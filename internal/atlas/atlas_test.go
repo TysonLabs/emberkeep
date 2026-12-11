@@ -1,0 +1,100 @@
+package atlas
+
+import (
+	"image"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+func TestUVsAreSeparateTiles(t *testing.T) {
+	type rect struct{ u0, v0, u1, v1 float32 }
+	var seen []rect
+	for tile := world.Tile(0); tile < world.TileCount; tile++ {
+		u0, v0, u1, v1 := UV(tile)
+		if u0 < 0 || v0 < 0 || u1 > 1 || v1 > 1 || u0 >= u1 || v0 >= v1 {
+			t.Fatalf("tile %d: bad rectangle (%v,%v)-(%v,%v)", tile, u0, v0, u1, v1)
+		}
+		// Just under one tile wide: the inset must not eat the texture.
+		if w := (u1 - u0) * Size; w < TileSize-1 || w >= TileSize {
+			t.Errorf("tile %d: width %v pixels, want just under %d", tile, w, TileSize)
+		}
+		for i, r := range seen {
+			if u0 < r.u1 && r.u0 < u1 && v0 < r.v1 && r.v0 < v1 {
+				t.Errorf("tile %d overlaps tile %d", tile, i)
+			}
+		}
+		seen = append(seen, rect{u0, v0, u1, v1})
+	}
+}
+
+func TestUnknownTileIsMissing(t *testing.T) {
+	au0, av0, au1, av1 := UV(world.TileCount + 3)
+	bu0, bv0, bu1, bv1 := UV(world.TileMissing)
+	if au0 != bu0 || av0 != bv0 || au1 != bu1 || av1 != bv1 {
+		t.Error("an undefined tile does not map to the missing tile")
+	}
+}
+
+// tilePixels returns the pixels of one tile, read through its UV rectangle so
+// the test covers UV and Image together.
+func tilePixels(img *image.RGBA, tile world.Tile) []uint8 {
+	u0, v0, _, _ := UV(tile)
+	ox, oy := int(u0*Size), int(v0*Size)
+	var out []uint8
+	for y := 0; y < TileSize; y++ {
+		i := img.PixOffset(ox, oy+y)
+		out = append(out, img.Pix[i:i+TileSize*4]...)
+	}
+	return out
+}
+
+func TestImage(t *testing.T) {
+	img := Image()
+	if b := img.Bounds(); b.Dx() != Size || b.Dy() != Size {
+		t.Fatalf("atlas is %dx%d, want %dx%d", b.Dx(), b.Dy(), Size, Size)
+	}
+	for i := 3; i < len(img.Pix); i += 4 {
+		if img.Pix[i] != 255 {
+			t.Fatalf("pixel %d is not opaque", i/4)
+		}
+	}
+	tiles := map[world.Tile][]uint8{}
+	for tile := world.Tile(0); tile < world.TileCount; tile++ {
+		px := tilePixels(img, tile)
+		colours := map[[3]uint8]bool{}
+		for i := 0; i < len(px); i += 4 {
+			colours[[3]uint8{px[i], px[i+1], px[i+2]}] = true
+		}
+		if len(colours) < 2 {
+			t.Errorf("tile %d is a single flat colour", tile)
+		}
+		for other, opx := range tiles {
+			if string(opx) == string(px) {
+				t.Errorf("tile %d is identical to tile %d", tile, other)
+			}
+		}
+		tiles[tile] = px
+	}
+}
+
+func TestGrassSideHasGrassOnTop(t *testing.T) {
+	img := Image()
+	px := tilePixels(img, world.TileGrassSide)
+	greener := func(row int) int {
+		n := 0
+		for x := 0; x < TileSize; x++ {
+			i := (row*TileSize + x) * 4
+			if px[i+1] > px[i] { // green above red
+				n++
+			}
+		}
+		return n
+	}
+	if got := greener(0); got != TileSize {
+		t.Errorf("top row has %d green pixels, want %d", got, TileSize)
+	}
+	if got := greener(TileSize - 1); got != 0 {
+		t.Errorf("bottom row has %d green pixels, want 0 (dirt)", got)
+	}
+}

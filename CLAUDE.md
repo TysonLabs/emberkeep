@@ -1,0 +1,24 @@
+# Emberkeep
+
+A co-op voxel dungeon RPG in Go. Read `docs/README.md` first; it indexes the
+game design, the architecture decisions, and the roadmap.
+
+## Commands
+
+- `make gate`: format check, vet, tests, and build. Run it before a pull request.
+- `make test`: tests only. Packages under `internal/` need no window.
+- `make run`: start the client.
+- `go run ./cmd/emberkeep -screenshot out.png`: draw the start view to a file
+  and exit. Use it to check a rendering change. It opens a window briefly.
+
+## Rules
+
+- Packages under `internal/` must not import the graphics library
+  (`raylib-go`). Only `cmd/` may.
+- World positions are in blocks. One block is 0.5 m (`world.BlocksPerMetre`).
+- Add new block types and atlas tiles at the end of their lists, so stored IDs
+  stay stable.
+- A change in behaviour updates `docs/` and the README in the same pull request.
+- The base branch is `main`.
+- Emberkeep is an original game. Do not use names, characters, art, or text
+  from other games.

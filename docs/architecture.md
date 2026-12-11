@@ -25,9 +25,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 - A chunk is 32 blocks per side. A chunk coordinate is a block coordinate
   divided by 32, rounded down.
 
-## Planned: code layout
-
-These packages arrive with milestone 1.
+## Code layout
 
 | Path | Contents |
 |---|---|
@@ -35,10 +33,24 @@ These packages arrive with milestone 1.
 | `internal/world` | Block types, the block registry, and chunks. Shared by client and server |
 | `internal/worldgen` | Terrain generation |
 | `internal/mesh` | Turns a chunk into triangles, drawing only visible faces. No graphics library dependency, so it is unit tested |
-| `internal/atlas` | Builds the block texture atlas |
+| `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
+| `internal/flycam` | The free-flying camera's maths |
 
-Packages under `internal/` do not import the graphics library, except code
-under `cmd/`. This keeps the shared code usable by a server with no window.
+Packages under `internal/` do not import the graphics library. Only code
+under `cmd/` does. This keeps the shared code usable by a server with no
+window, and lets it be unit tested without one.
+
+## Rendering today
+
+- The client draws one chunk, generated from the seed at chunk (0, 0, 0).
+- The mesher emits a face only where a solid block borders a non-solid one.
+  Blocks outside the chunk count as air, so the chunk's outer faces are drawn.
+- Faces are not merged. Each visible face is two triangles.
+- Lighting is a fixed brightness per face direction, stored in vertex colours.
+  It stands in for real lighting.
+- The atlas is point-filtered with no mipmaps, so distant textures shimmer.
+- A block ID with no definition is drawn solid with a magenta checker, so bad
+  data is visible.
 
 ## Planned: server and protocol
 

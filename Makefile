@@ -1,0 +1,19 @@
+.PHONY: run build test vet fmt-check gate
+
+run:
+	go run ./cmd/emberkeep
+
+build:
+	go build -o bin/emberkeep ./cmd/emberkeep
+
+test:
+	go test ./...
+
+vet:
+	go vet ./...
+
+fmt-check:
+	@test -z "$$(gofmt -l .)" || (echo "gofmt needed:"; gofmt -l .; exit 1)
+
+# The full check to run before a pull request.
+gate: fmt-check vet test build

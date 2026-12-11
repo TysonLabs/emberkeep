@@ -1,0 +1,144 @@
+// Package atlas builds the block texture atlas: one image holding every
+// 32×32 block texture, and the texture coordinates of each tile in it.
+//
+// The textures are generated in code, so the game ships with no image files.
+package atlas
+
+import (
+	"image"
+	"image/color"
+	"math"
+
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+const (
+	// TileSize is the width and height of one block texture, in pixels.
+	TileSize = 32
+	// tilesPerRow is the number of tiles along each side of the atlas.
+	tilesPerRow = 4
+	// Size is the width and height of the atlas image, in pixels.
+	Size = TileSize * tilesPerRow
+	// inset pulls texture coordinates in from the tile edge, in pixels, so a
+	// face never samples its neighbour in the atlas.
+	inset = 0.02
+)
+
+// origin returns the top-left pixel of a tile. A tile outside the defined
+// set maps to TileMissing.
+func origin(t world.Tile) (x, y int) {
+	if t >= world.TileCount {
+		t = world.TileMissing
+	}
+	return int(t) % tilesPerRow * TileSize, int(t) / tilesPerRow * TileSize
+}
+
+// UV returns the texture coordinates of a tile: (u0, v0) is its top-left
+// corner and (u1, v1) its bottom-right, with v growing downwards.
+func UV(t world.Tile) (u0, v0, u1, v1 float32) {
+	x, y := origin(t)
+	return (float32(x) + inset) / Size, (float32(y) + inset) / Size,
+		(float32(x+TileSize) - inset) / Size, (float32(y+TileSize) - inset) / Size
+}
+
+type rgb struct{ r, g, b float64 }
+
+func (c rgb) scale(s float64) rgb { return rgb{c.r * s, c.g * s, c.b * s} }
+
+func hash(x, y, seed int) float64 {
+	n := uint32(x)*374761393 + uint32(y)*668265263 + uint32(seed)*2246822519
+	n = (n ^ (n >> 13)) * 1274126177
+	n ^= n >> 16
+	return float64(n&0xffffff) / 16777216
+}
+
+func noise(x, y float64, seed int) float64 {
+	xi, yi := math.Floor(x), math.Floor(y)
+	fx, fy := x-xi, y-yi
+	fx, fy = fx*fx*(3-2*fx), fy*fy*(3-2*fy)
+	ix, iy := int(xi), int(yi)
+	a, b := hash(ix, iy, seed), hash(ix+1, iy, seed)
+	c, d := hash(ix, iy+1, seed), hash(ix+1, iy+1, seed)
+	return (a*(1-fx)+b*fx)*(1-fy) + (c*(1-fx)+d*fx)*fy
+}
+
+func dirt(px, py int) rgb {
+	if hash(px/2, py/2, 3) > 0.92 { // pebbles
+		return rgb{0.52, 0.45, 0.38}.scale(0.8 + 0.3*hash(px, py, 1))
+	}
+	return rgb{0.42, 0.29, 0.18}.scale(0.78 + 0.3*noise(float64(px)/4, float64(py)/4, 2) + 0.14*hash(px, py, 1))
+}
+
+func grassTop(px, py int) rgb {
+	c := rgb{0.27, 0.50, 0.16}.scale(0.75 + 0.35*noise(float64(px)/5, float64(py)/5, 4) + 0.15*hash(px, py, 1))
+	if hash(px, py, 5) > 0.93 { // lighter blades
+		c = c.scale(1.3)
+	}
+	return c
+}
+
+// grassSide is dirt with a ragged strip of grass hanging over the top edge.
+func grassSide(px, py int) rgb {
+	depth := (5 + int(hash(px/2, 0, 6)*5)) * world.BlocksPerMetre
+	if py < depth {
+		return grassTop(px, py).scale(0.95 - 0.012*float64(py))
+	}
+	return dirt(px, py)
+}
+
+func stone(px, py int) rgb {
+	c := rgb{0.5, 0.5, 0.52}.scale(0.72 + 0.35*noise(float64(px)/5, float64(py)/5, 8) + 0.1*hash(px, py, 1))
+	if math.Abs(noise(float64(px)/6, float64(py)/6, 9)-0.5) < 0.03 { // cracks
+		c = c.scale(0.6)
+	}
+	return c
+}
+
+func sand(px, py int) rgb {
+	c := rgb{0.85, 0.77, 0.52}.scale(0.9 + 0.12*hash(px, py, 1))
+	if hash(px, py, 10) > 0.95 {
+		c = c.scale(0.8)
+	}
+	return c
+}
+
+// missing is a magenta and black checker, so an undefined block is obvious.
+func missing(px, py int) rgb {
+	if (px/8+py/8)%2 == 0 {
+		return rgb{1, 0, 1}
+	}
+	return rgb{0, 0, 0}
+}
+
+var painters = [world.TileCount]func(px, py int) rgb{
+	world.TileMissing:   missing,
+	world.TileGrassTop:  grassTop,
+	world.TileGrassSide: grassSide,
+	world.TileDirt:      dirt,
+	world.TileStone:     stone,
+	world.TileSand:      sand,
+}
+
+func channel(v float64) uint8 {
+	return uint8(math.Min(1, math.Max(0, v))*255 + 0.5)
+}
+
+// Image paints the atlas. Cells with no tile are filled with the missing
+// pattern.
+func Image() *image.RGBA {
+	img := image.NewRGBA(image.Rect(0, 0, Size, Size))
+	for cell := 0; cell < tilesPerRow*tilesPerRow; cell++ {
+		paint := missing
+		if cell < int(world.TileCount) && painters[cell] != nil {
+			paint = painters[cell]
+		}
+		ox, oy := cell%tilesPerRow*TileSize, cell/tilesPerRow*TileSize
+		for py := 0; py < TileSize; py++ {
+			for px := 0; px < TileSize; px++ {
+				c := paint(px, py)
+				img.SetRGBA(ox+px, oy+py, color.RGBA{channel(c.r), channel(c.g), channel(c.b), 255})
+			}
+		}
+	}
+	return img
+}

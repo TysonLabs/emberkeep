@@ -4,7 +4,7 @@ Milestones in build order. Each one ends with something you can run.
 
 | # | Milestone | Status |
 |---|---|---|
-| 1 | One textured chunk and a fly camera | Not started |
+| 1 | One textured chunk and a fly camera | Done |
 | 2 | Generated valley terrain across many chunks | Not started |
 | 3 | Walking with collision; placing and breaking blocks | Not started |
 | 4 | Server split: the world lives in the server, the client loads chunks over a socket | Not started |
@@ -23,3 +23,6 @@ Milestones in build order. Each one ends with something you can run.
 - Every block face has a 32×32 texture from a generated atlas.
 - Only faces next to air are drawn.
 - A fly camera moves with the keyboard and looks with the mouse.
+
+Not in this milestone: more than one chunk, collision, editing blocks, saving,
+and the server.
