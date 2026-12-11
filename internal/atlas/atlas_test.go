@@ -98,3 +98,14 @@ func TestGrassSideHasGrassOnTop(t *testing.T) {
 		t.Errorf("bottom row has %d green pixels, want 0 (dirt)", got)
 	}
 }
+
+func TestEveryTileHasAPainter(t *testing.T) {
+	for tile := world.Tile(0); tile < world.TileCount; tile++ {
+		if painters[tile] == nil {
+			t.Errorf("tile %d has no painter, so it would draw as missing", tile)
+		}
+	}
+	if int(world.TileCount) > tilesPerRow*tilesPerRow {
+		t.Errorf("%d tiles do not fit in a %d×%d atlas", world.TileCount, tilesPerRow, tilesPerRow)
+	}
+}

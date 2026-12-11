@@ -50,12 +50,18 @@ func TestOutOfRange(t *testing.T) {
 }
 
 func TestBlockRegistry(t *testing.T) {
-	if Air.Solid() {
-		t.Error("air is solid")
+	if Air.Solid() || Air.Opaque() {
+		t.Error("air is solid or opaque")
+	}
+	if Water.Solid() || Water.Opaque() {
+		t.Error("water is solid or opaque")
 	}
 	for b := Grass; b < blockCount; b++ {
-		if !b.Solid() {
-			t.Errorf("%v is not solid", b)
+		if b != Water && (!b.Solid() || !b.Opaque()) {
+			t.Errorf("%v is not solid and opaque", b)
+		}
+		if b.String() == "" || b.String() == "unknown" {
+			t.Errorf("block %d has no name", b)
 		}
 		for f := FaceTop; f <= FaceBottom; f++ {
 			if tile := b.Tile(f); tile == TileMissing || tile >= TileCount {
@@ -73,8 +79,8 @@ func TestUnknownBlock(t *testing.T) {
 	if bad.Known() {
 		t.Fatal("ID 200 is known")
 	}
-	if !bad.Solid() {
-		t.Error("unknown block is not solid, so it would not be drawn")
+	if !bad.Solid() || !bad.Opaque() {
+		t.Error("unknown block is not solid and opaque, so it would not be drawn as a full block")
 	}
 	if got := bad.Tile(FaceTop); got != TileMissing {
 		t.Errorf("unknown block tile = %d, want TileMissing", got)
@@ -84,5 +90,68 @@ func TestUnknownBlock(t *testing.T) {
 	}
 	if bad.String() != "unknown" {
 		t.Errorf("String() = %q", bad.String())
+	}
+}
+
+func TestWorldSetAndAt(t *testing.T) {
+	w := new(World)
+	// One block in each of two neighbouring chunks, either side of a border.
+	if !w.Set(ChunkSize-1, 40, 70, Stone) || !w.Set(ChunkSize, 40, 70, Sand) {
+		t.Fatal("Set inside the world reported false")
+	}
+	if got := w.At(ChunkSize-1, 40, 70); got != Stone {
+		t.Errorf("block west of the border = %v, want stone", got)
+	}
+	if got := w.At(ChunkSize, 40, 70); got != Sand {
+		t.Errorf("block east of the border = %v, want sand", got)
+	}
+	// The same blocks through their chunks: chunk (0,1,2) and chunk (1,1,2).
+	if got := w.Chunk(0, 1, 2).At(ChunkSize-1, 8, 6); got != Stone {
+		t.Errorf("chunk (0,1,2) local block = %v, want stone", got)
+	}
+	if got := w.Chunk(1, 1, 2).At(0, 8, 6); got != Sand {
+		t.Errorf("chunk (1,1,2) local block = %v, want sand", got)
+	}
+	// Axes must not be swapped.
+	if w.At(70, 40, ChunkSize) != Air || w.At(40, ChunkSize, 70) != Air {
+		t.Error("a block showed up at swapped coordinates")
+	}
+}
+
+func TestWorldCorners(t *testing.T) {
+	w := new(World)
+	last := [3]int{WorldSizeX - 1, WorldSizeY - 1, WorldSizeZ - 1}
+	if !w.Set(0, 0, 0, Dirt) || !w.Set(last[0], last[1], last[2], Grass) {
+		t.Fatal("Set at a world corner reported false")
+	}
+	if w.At(0, 0, 0) != Dirt || w.At(last[0], last[1], last[2]) != Grass {
+		t.Error("world corners did not read back")
+	}
+	if got := w.Chunk(WorldChunksX-1, WorldChunksY-1, WorldChunksZ-1).At(ChunkSize-1, ChunkSize-1, ChunkSize-1); got != Grass {
+		t.Errorf("last chunk's last block = %v, want grass", got)
+	}
+}
+
+func TestWorldOutOfRange(t *testing.T) {
+	w := new(World)
+	outside := [][3]int{
+		{-1, 0, 0}, {0, -1, 0}, {0, 0, -1},
+		{WorldSizeX, 0, 0}, {0, WorldSizeY, 0}, {0, 0, WorldSizeZ},
+	}
+	for _, p := range outside {
+		if w.Set(p[0], p[1], p[2], Stone) {
+			t.Errorf("Set(%v) reported true outside the world", p)
+		}
+		if got := w.At(p[0], p[1], p[2]); got != Air {
+			t.Errorf("At(%v) = %v, want air", p, got)
+		}
+	}
+	if *w != (World{}) {
+		t.Error("an out-of-range Set wrote into the world")
+	}
+	for _, c := range [][3]int{{-1, 0, 0}, {0, -1, 0}, {0, 0, -1}, {WorldChunksX, 0, 0}, {0, WorldChunksY, 0}, {0, 0, WorldChunksZ}} {
+		if w.Chunk(c[0], c[1], c[2]) != nil {
+			t.Errorf("Chunk(%v) is not nil outside the world", c)
+		}
 	}
 }

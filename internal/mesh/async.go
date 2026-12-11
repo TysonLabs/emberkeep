@@ -1,0 +1,52 @@
+package mesh
+
+import (
+	"context"
+	"sync"
+	"sync/atomic"
+
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// Result is the mesh of one chunk, with the chunk's coordinates.
+type Result struct {
+	CX, CY, CZ int
+	Mesh       *ChunkMesh
+}
+
+// BuildAsync meshes the listed chunks on background workers. Chunks are
+// started in the order given, so list the ones wanted first at the front;
+// results arrive in roughly that order. The channel is closed when every
+// chunk is done, or soon after ctx is cancelled.
+//
+// The channel holds every result, so workers never wait for the reader, and
+// a caller that stops reading leaks nothing.
+//
+// Nothing may write to the world until the channel is closed.
+func BuildAsync(ctx context.Context, w *world.World, chunks [][3]int, workers int) <-chan Result {
+	if workers < 1 {
+		workers = 1
+	}
+	results := make(chan Result, len(chunks))
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for i := 0; i < workers; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for ctx.Err() == nil {
+				n := int(next.Add(1)) - 1
+				if n >= len(chunks) {
+					return
+				}
+				c := chunks[n]
+				results <- Result{c[0], c[1], c[2], Build(w, c[0], c[1], c[2])}
+			}
+		}()
+	}
+	go func() {
+		wg.Wait()
+		close(results)
+	}()
+	return results
+}
