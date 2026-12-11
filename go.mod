@@ -1,6 +1,6 @@
 module github.com/TysonLabs/emberkeep
 
-go 1.26.4
+go 1.26
 
 require github.com/gen2brain/raylib-go/raylib v0.63.0
 
