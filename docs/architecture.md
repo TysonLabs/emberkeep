@@ -32,10 +32,11 @@ Technical decisions made so far, with the reason for each. Sections marked
 | Path | Contents |
 |---|---|
 | `cmd/emberkeep` | The game client |
-| `internal/world` | Block types, the block registry, chunks, and the fixed-size world that holds them. Shared by client and server |
+| `internal/world` | Block types, the block registry, chunks, the fixed-size world that holds them, and chunk ordering by distance. Shared by client and server |
 | `internal/worldgen` | Generates the valley: terrain, the lake, and trees |
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
+| `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/flycam` | The free-flying camera's maths |
 
 Packages under `internal/` do not import the graphics library. Only code
@@ -58,8 +59,14 @@ window, and lets it be unit tested without one.
 
 ## Rendering today
 
-- The client generates the valley but draws only one chunk of it, on the lake
-  shore. Drawing every chunk is the next step of milestone 2.
+- The client generates the valley at start, then meshes every chunk on
+  background workers, one fewer than the number of processor cores. Chunks
+  nearest the camera go first.
+- Each frame, the main thread uploads finished meshes to the graphics card
+  for at most 4 ms, so loading does not freeze the camera. After an upload the
+  client drops its own copy of the mesh.
+- Every chunk is drawn every frame. There is no culling of chunks that are off
+  screen or hidden; the world is small enough not to need it yet.
 - The mesher emits a face of an opaque block only where it borders a block
   that is not opaque. It reads neighbouring chunks, so faces hidden across a
   chunk border are left out.
@@ -71,7 +78,17 @@ window, and lets it be unit tested without one.
 - Faces are not merged. Each visible face is two triangles.
 - Lighting is a fixed brightness per face direction, stored in vertex colours.
   It stands in for real lighting.
-- The atlas is point-filtered with no mipmaps, so distant textures shimmer.
+- Up close, texture pixels are point-filtered so they stay crisp squares. Far
+  away, mipmaps are used so the ground does not shimmer.
+- Blocks are drawn with the client's own shaders, for two reasons that both
+  come from keeping all textures in one atlas:
+  - With anti-aliasing on, a pixel on the edge of a face is sampled just
+    outside the face, which lands in the neighbouring tile. The shader
+    interpolates the texture coordinate at the centroid to stop this.
+  - The smallest mipmaps blend neighbouring tiles together. The shader picks
+    the mipmap level itself and stops at `atlas.MaxMipLevel`, where each tile
+    is one pixel.
+- Unused cells of the atlas are a muted ground colour.
 - A block ID with no definition is drawn solid with a magenta checker, so bad
   data is visible.
 

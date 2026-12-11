@@ -10,6 +10,7 @@ game design, the architecture decisions, and the roadmap.
 - `make run`: start the client.
 - `go run ./cmd/emberkeep -screenshot out.png`: draw the start view to a file
   and exit. Use it to check a rendering change. It opens a window briefly.
+  Unit tests cannot see shader or texture faults; this can.
 
 ## Rules
 
