@@ -9,8 +9,44 @@ cross the ice to take the Heartfire back.
 
 ## Status
 
-Early development. Nothing is playable yet. See the [roadmap](docs/roadmap.md)
-for what exists and what comes next.
+Early development. Milestone 1 is done: the client shows one generated chunk
+and lets you fly a camera around it. There is no gameplay yet. See the
+[roadmap](docs/roadmap.md) for what comes next.
+
+![One generated chunk: grass over dirt over stone](docs/images/milestone-1.png)
+
+## Run it
+
+You need Go 1.26 or later and a C compiler, because the graphics library is
+built from C source.
+
+- **macOS:** install the Xcode command line tools (`xcode-select --install`).
+- **Linux:** install a C compiler and the X11 and OpenGL development packages
+  that [raylib-go](https://github.com/gen2brain/raylib-go#requirements) lists.
+- **Windows:** install a MinGW-w64 C compiler.
+
+```sh
+make run          # build and start the client
+make gate         # format check, vet, tests, and build
+```
+
+The first build compiles the graphics library and takes about a minute.
+
+| Flag | Effect |
+|---|---|
+| `-seed N` | Generate the world from seed `N` (default 1) |
+| `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
+
+### Controls
+
+| Key | Action |
+|---|---|
+| W A S D | Move |
+| Space / Left Shift | Up / down |
+| Left Ctrl | Move faster |
+| Mouse | Look |
+| Tab | Free or capture the mouse |
+| Esc | Quit |
 
 ## What makes it different
 
