@@ -1,0 +1,20 @@
+# Build output
+/bin/
+/emberkeep
+/emberkeep-server
+*.exe
+*.test
+*.out
+
+# Screenshots and captures written by the client
+/screenshots/
+*.png
+!docs/**/*.png
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/
+
+# Local agent worktrees
+.claude/worktrees/
