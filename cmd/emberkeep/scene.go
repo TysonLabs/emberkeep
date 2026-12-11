@@ -90,8 +90,11 @@ func newScene() (*scene, error) {
 	rl.TextureParameters(texture.ID, rl.TextureMinFilter, rl.TextureFilterNearestMipLinear)
 
 	shader := rl.LoadShaderFromMemory(blockVertexShader, fmt.Sprintf(blockFragmentShader, atlas.Size, atlas.MaxMipLevel))
-	if shader.ID == rl.GetShaderIdDefault() {
-		// raylib falls back to its default shader when ours does not compile.
+	if shaderLoadFailed(shader.ID, rl.GetShaderIdDefault()) {
+		// A compile failure has ID zero; a link failure falls back to the
+		// default shader. UnloadShader also releases the locations raylib
+		// allocates for the zero-ID case.
+		rl.UnloadShader(shader)
 		rl.UnloadTexture(texture)
 		return nil, errors.New("could not compile the block shader")
 	}
@@ -100,6 +103,10 @@ func newScene() (*scene, error) {
 	s.material.Shader = shader
 	rl.SetMaterialTexture(&s.material, rl.MapDiffuse, texture)
 	return s, nil
+}
+
+func shaderLoadFailed(id, defaultID uint32) bool {
+	return id == 0 || id == defaultID
 }
 
 // unload frees everything the scene put on the graphics card.
