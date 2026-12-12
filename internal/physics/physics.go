@@ -15,12 +15,14 @@ import (
 // Tick is the length of one physics step, in seconds.
 const Tick = 1.0 / 60
 
-// The player's body, in blocks. One block is 0.5 m, so the player is 1.8 m
-// tall and 0.6 m wide.
+// The player's body, in blocks. One block is 0.5 m, so the player is just
+// under 1.5 m tall and 0.5 m wide: short and sturdy. The eye is in the
+// middle of the head. The character model in the client is sculpted to
+// these sizes (pose.Standard).
 const (
-	Height    = 3.6
-	HalfWidth = 0.6
-	EyeHeight = 3.3
+	Height    = 2.95
+	HalfWidth = 0.5
+	EyeHeight = 2.56
 )
 
 // Movement tuning. Distances are in blocks and times in seconds.

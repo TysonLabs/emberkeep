@@ -39,13 +39,14 @@ func TestStandingStillIsUprightAndOnTheGround(t *testing.T) {
 }
 
 func TestTheBodyHeightMatchesTheCollisionBox(t *testing.T) {
-	// The physics body is 3.6 blocks tall with eyes at 3.3. The standard
-	// figure must fill the same space, with its eyes in the middle of its head.
-	if math.Abs(Standard.Height()-3.6) > 1e-9 {
-		t.Errorf("the figure is %v blocks tall, want 3.6", Standard.Height())
+	// The physics body is 2.95 blocks tall with eyes at 2.56 (see the
+	// physics package). The standard figure must fill the same space, with
+	// its eyes in the middle of its head.
+	if math.Abs(Standard.Height()-2.95) > 0.02 {
+		t.Errorf("the figure is %v blocks tall, want 2.95", Standard.Height())
 	}
-	if eyes := Standard.EyeHeight(); math.Abs(eyes-3.3) > 0.02 {
-		t.Errorf("the middle of the head is at %v, want the eye height 3.3", eyes)
+	if eyes := Standard.EyeHeight(); math.Abs(eyes-2.56) > 0.02 {
+		t.Errorf("the middle of the head is at %v, want the eye height 2.56", eyes)
 	}
 }
 
@@ -53,6 +54,7 @@ func TestTheBodyHeightMatchesTheCollisionBox(t *testing.T) {
 // look as if it is skating: the same speed is more steps, not longer ones.
 func TestAShortBodyTakesQuickerShorterSteps(t *testing.T) {
 	short := Body{Thigh: 0.4, Shin: 0.4, Foot: 0.16, Torso: 0.8, Neck: 0.02, Head: 0.9, UpperArm: 0.4, Forearm: 0.36}
+	tall := Body{Thigh: 0.84, Shin: 0.78, Foot: 0.18, Torso: 1.12, Neck: 0.06, Head: 0.62, UpperArm: 0.62, Forearm: 0.6}
 	steps := func(b Body) (count int, bob float64) {
 		a := Animator{Body: b}
 		run(&a, Input{Forward: 9, Ground: true}, 1)
@@ -77,7 +79,7 @@ func TestAShortBodyTakesQuickerShorterSteps(t *testing.T) {
 		}
 		return count, hi - lo
 	}
-	tallSteps, tallBob := steps(Standard)
+	tallSteps, tallBob := steps(tall)
 	shortSteps, shortBob := steps(short)
 	if !(float64(shortSteps) > float64(tallSteps)*1.6) {
 		t.Errorf("in five seconds the short body took %d strides and the tall one %d: want clearly more", shortSteps, tallSteps)
@@ -116,7 +118,7 @@ func TestOnTheGroundFeetStayOutOfItAndNeverFloatHigh(t *testing.T) {
 			lifted = math.Max(lifted, math.Max(s[0], s[1]))
 		}
 		moving := in.Forward != 0 || in.Right != 0
-		if moving && lifted < 0.1 {
+		if moving && lifted < 0.05 {
 			t.Errorf("%+v: no foot ever left the ground (highest %v)", in, lifted)
 		}
 		if !moving && lifted > 1e-9 {
@@ -261,7 +263,7 @@ func TestAJumpTucksAndAFallSpreadsTheArms(t *testing.T) {
 	if !(up.Knee[Right] > 0.6) || !(up.Hip[Right] > 0.4) || up.Blended[1] < 0.9 {
 		t.Errorf("rising: right knee %v, right thigh %v, in the air %v: want a knee drawn up", up.Knee[Right], up.Hip[Right], up.Blended[1])
 	}
-	if s := up.Soles(); !(s[Right] > 0.2) {
+	if s := up.Soles(); !(s[Right] > 0.12) {
 		t.Errorf("rising: the right foot is %v above the box's feet, want it drawn up", s[Right])
 	}
 	run(&a, Input{Up: -30}, 0.3)
@@ -293,7 +295,7 @@ func TestLandingCrouchesByHowHardItWas(t *testing.T) {
 	if step > 0.02 {
 		t.Errorf("a step down crouches by %v, want nothing to notice", step)
 	}
-	if !(jump > 0.08) || !(drop > jump*1.5) || drop > 0.9 {
+	if !(jump > 0.05) || !(drop > jump*1.5) || drop > 0.9 {
 		t.Errorf("crouch after a jump %v and after a long drop %v: want both visible and the drop deeper", jump, drop)
 	}
 }

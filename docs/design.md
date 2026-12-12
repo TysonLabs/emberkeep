@@ -120,8 +120,8 @@ These skills are examples to show the shape. The real lists are not decided.
 
 ## Building
 
-- Blocks are 0.5 m, so a player is about 3.6 blocks tall. Doors are 4 blocks
-  high and 2 wide.
+- Blocks are 0.5 m, so a player is about 3 blocks tall. Doors are 3 blocks
+  high and 2 wide; 4 high for a grand one.
 - Tools place or dig a 2×2×2 group at a time by default, so building is not slow.
 - The valley is fully editable. Dungeon blocks are protected, so players cannot
   dig around a fight.
@@ -137,11 +137,11 @@ These skills are examples to show the shape. The real lists are not decided.
 5. Decided: the game is first person, with a key to switch to third person.
    Combat is designed for third person, because tab targeting and ground
    skills need the free cursor. Still open: how combat works in first person,
-   and what the character looks like. Direction: characters sculpted from small voxels,
-   with armour and weapons as the main thing to chase. A mock-up of three
-   gear tiers is in the game (M switches designs). Still open: the gear
-   slots, and whether parts are sculpted in a voxel editor and loaded from
-   files.
+   and what the character looks like. Decided: the character is short and sturdy and
+   sculpted from small voxels, with armour and weapons as the main thing to
+   chase. Three gear sets are in the game to show the range (M switches
+   between them). Still open: the gear slots, and whether parts are sculpted
+   in a voxel editor and loaded from files.
 6. How long is a season in real time?
 7. Tab will pick targets, but today it frees the mouse in first person and
    while flying. That key must move before combat is built.

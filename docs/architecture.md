@@ -69,7 +69,8 @@ window, and lets it be unit tested without one.
 The rules are in `internal/physics`. The numbers are constants at the top of
 `physics.go`; change the feel there.
 
-- The player is a box 1.8 m tall and 0.6 m wide. The eye is 1.65 m up.
+- The player is a box just under 1.5 m tall and 0.5 m wide (2.95 by 1
+  blocks). The eye is 1.28 m up, in the middle of the head.
 - Movement runs in fixed ticks of 1/60 s (`physics.Tick`), whatever the frame
   rate. `physics.Clock` turns frame times into ticks. The client draws the
   eye part of the way between the last two ticks, so the view is smooth at
@@ -135,23 +136,19 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   stops the camera 0.25 m short of the first solid one, so it never looks
   through a wall, even one the line only clips at a corner. The camera also
   stays inside the world. Water does not stop it; leaves do.
-- A character is built from boxes with joints at the hips, knees, shoulders,
-  elbows, waist and neck. `cmd/emberkeep/models.go` holds six designs to
-  choose from: each has its own bone lengths (`pose.Body`), thickness,
-  colours and outfit. M switches design. This is a choosing aid, not a
-  character creator.
-- `cmd/emberkeep/voxel.go` is a mock-up of fine-voxel characters: each body
-  part is sculpted in code from voxels of 1/16 block, meshed with hidden
-  faces removed, and hung on the same joints. Three gear sets show the same
-  body in three tiers of armour with a weapon. Glowing voxels are drawn at
-  full brightness. Nothing is an item yet: there are no gear slots, and the
-  parts are not loaded from files.
-- The animation scales with the body: shorter legs take shorter, quicker
+- The character is sculpted from voxels of 1/16 block, about 3 cm
+  (`cmd/emberkeep/voxel.go`). Each body part is its own small model, built in
+  code, meshed with hidden faces removed, and hung on a joint: hips, knees,
+  shoulders, elbows, waist and neck. Glowing voxels are drawn at full
+  brightness.
+- A gear set gives every part its look, and a weapon for the right hand.
+  Three sets exist to show the range: Hearth-cloth, Ironbound and
+  Emberforged. M switches between them. Nothing is an item yet: there are no
+  gear slots, and parts are not loaded from files.
+- The body is `pose.Standard`: 47 voxels tall, just under 1.5 m. The physics
+  body is the same size.
+- The animation scales with leg length: shorter legs take shorter, quicker
   steps and bounce less.
-- The physics body is 1.8 m tall for every design. The third-person camera
-  looks at the design's own head height. If a short design is chosen, the
-  physics body, the eye height and the door size in the game design must
-  follow; that is not done yet.
 - `internal/pose` gives its pose each frame from the body's speed, split
   into forwards and sideways, its upward speed, and whether it is on the
   ground or swimming. See "The character's animation" below.

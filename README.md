@@ -48,7 +48,7 @@ The valley fills in around you over the first second or two.
 | `-seed N` | Generate the world from seed `N` (default 1) |
 | `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
 | `-third` | Start in the third-person view |
-| `-model N` | Start with character design `N`, from 1 to 9 |
+| `-model N` | Start in gear set `N`, from 1 to 3 |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
@@ -114,18 +114,15 @@ it, and the next roll is ready 1.3 s after the last one started.
 In first person, backwards is slower than forwards and you can only sprint
 forwards.
 
-### Character designs
+### The character and its gear
 
-Six character designs are in the game to choose from. Press M in third
-person, or while flying, to switch to the next one. They differ in height,
-build and outfit. One will become the player character; the others may become
-roles or other people of the valley.
+Your character is short and sturdy, just under 1.5 m, and sculpted from
+small voxels of about 3 cm. Armour and weapons are separate sculpted pieces,
+because finding better-looking gear is a large part of the game.
 
-![Six character designs, each standing and running](docs/images/character-options.png)
-
-Designs 7 to 9 are a mock-up of the direction now preferred: a character
-sculpted from small voxels of about 3 cm, wearing gear in three tiers. The
-body is the same in all three; only the gear changes.
+There are no items yet. For now, press M in third person, or while flying,
+to see the same character in three sets of gear: starter cloth, mid-game
+iron, and end-game ember-forged plate.
 
 ![One voxel character in starter cloth, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
 

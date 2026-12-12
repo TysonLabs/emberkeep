@@ -32,7 +32,7 @@ const (
 	mouseSpeed     = 0.003 // radians per pixel of mouse movement
 
 	// The third-person camera's distance behind the player, in blocks.
-	boom = 9.0
+	boom = 8.0
 	// keyTurnSpeed is how fast the turn keys turn the character in third
 	// person, in radians a second: half a turn a second.
 	keyTurnSpeed = math.Pi
@@ -70,7 +70,7 @@ func main() {
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
-	design := flag.Int("model", 1, "which character design to start with, from 1")
+	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
 	flag.Parse()
@@ -191,9 +191,6 @@ func (g *game) aim() {
 	}
 	at := g.eye
 	if g.third {
-		// Look at this character's own head, which may be lower than the
-		// eyes of the physics body.
-		at[1] += models[g.model].body.EyeHeight() - physics.EyeHeight
 		fx, fy, fz := g.cam.Forward()
 		back := [3]float64{-float64(fx), -float64(fy), -float64(fz)}
 		at[1] += view.Reach(g.valley, at, [3]float64{0, 1, 0}, boomLift)
@@ -361,9 +358,13 @@ func (g *game) strike(name string, orbit float64) {
 	g.cam.Look(float32(orbit*math.Pi/180), 0)
 }
 
-// wear changes the character to one of the designs.
-func (g *game) wear(design int) {
-	g.model = ((design % len(models)) + len(models)) % len(models)
+// wear changes the character's gear to one of the sets, for looking at them.
+// There are no items yet.
+func (g *game) wear(set int) {
+	if len(models) == 0 {
+		return
+	}
+	g.model = ((set % len(models)) + len(models)) % len(models)
 	g.anim.Body = models[g.model].body
 }
 
@@ -710,7 +711,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		rl.DrawText(tools, 12, 60, 18, rl.RayWhite)
 		if g.third || g.flying {
 			m := &models[g.model]
-			rl.DrawText(fmt.Sprintf("M next character   %d of %d: %s, %s", g.model+1, len(models), m.name, m.note), 12, 84, 18, rl.RayWhite)
+			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.name, m.note), 12, 84, 18, rl.RayWhite)
 		}
 		status := fmt.Sprintf("%d faces   %d fps", sc.faces, rl.GetFPS())
 		if !done {

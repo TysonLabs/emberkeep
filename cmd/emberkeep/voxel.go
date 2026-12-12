@@ -166,20 +166,20 @@ type gear struct {
 
 var gearSets = []gear{
 	{
-		name: "Hearth-cloth", note: "voxel, starter gear: wool tunic and a hatchet",
+		name: "Hearth-cloth", note: "starter gear: wool tunic and a hatchet",
 		skin: rgb(226, 172, 132), hair: rgb(124, 66, 34),
 		cloth: rgb(176, 78, 44), clothDark: rgb(130, 56, 34), trim: rgb(222, 184, 96),
 		leather: rgb(84, 56, 36), metal: rgb(150, 154, 162), metalLow: rgb(100, 104, 114),
 	},
 	{
-		name: "Ironbound", note: "voxel, mid-game gear: plate over mail, sword and shield",
+		name: "Ironbound", note: "mid-game gear: plate over mail, sword and shield",
 		tier: 1,
 		skin: rgb(226, 172, 132), hair: rgb(124, 66, 34),
 		cloth: rgb(52, 84, 128), clothDark: rgb(38, 60, 96), trim: rgb(214, 176, 84),
 		leather: rgb(70, 48, 34), metal: rgb(168, 174, 184), metalLow: rgb(104, 110, 124),
 	},
 	{
-		name: "Emberforged", note: "voxel, end-game gear: dark plate lit from within, greatsword",
+		name: "Emberforged", note: "end-game gear: dark plate lit from within, greatsword",
 		tier: 2,
 		skin: rgb(226, 172, 132), hair: rgb(124, 66, 34),
 		cloth: rgb(44, 30, 34), clothDark: rgb(30, 22, 26), trim: rgb(196, 96, 40),
@@ -188,13 +188,9 @@ var gearSets = []gear{
 	},
 }
 
-// voxBody is the body every gear set is sculpted for: short and sturdy,
-// 47 voxels tall, which is about 1.47 m.
-var voxBody = pose.Body{
-	Thigh: 9 * vox, Shin: 8 * vox, Foot: 3 * vox,
-	Torso: 15 * vox, Neck: 0, Head: 12 * vox,
-	UpperArm: 8 * vox, Forearm: 7 * vox,
-}
+// voxBody is the body every gear set is sculpted for: the player's standard
+// body, 47 voxels tall.
+var voxBody = pose.Standard
 
 // voxParts is a sculpted character on the graphics card.
 type voxParts struct {
@@ -599,10 +595,11 @@ func (v *voxParts) draw(b *pose.Body, p *pose.Pose) {
 	part(v.head)
 }
 
-// loadVoxelModels sculpts every gear set and adds each to the character
-// designs. The window must be open.
+// loadVoxelModels sculpts the character in every gear set. The window must
+// be open.
 func loadVoxelModels() {
 	voxMaterial = rl.LoadMaterialDefault()
+	models = models[:0]
 	for i := range gearSets {
 		s := &gearSets[i]
 		models = append(models, model{name: s.name, note: s.note, body: voxBody, vox: s.build()})

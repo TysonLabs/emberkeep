@@ -21,9 +21,13 @@ type Body struct {
 	Forearm  float64
 }
 
-// Standard is a body 3.6 blocks (1.8 m) tall: the size of the physics body.
-// The legs make up the lower half.
-var Standard = Body{Thigh: 0.84, Shin: 0.78, Foot: 0.18, Torso: 1.12, Neck: 0.06, Head: 0.62, UpperArm: 0.62, Forearm: 0.60}
+// Standard is the player's body: short and sturdy, 47 sixteenths of a block
+// tall, which is just under 1.5 m. Its lengths are whole numbers of the
+// small voxels the character is sculpted from. The physics body is this size.
+var Standard = Body{Thigh: 9.0 / 16, Shin: 8.0 / 16, Foot: 3.0 / 16, Torso: 15.0 / 16, Neck: 0, Head: 12.0 / 16, UpperArm: 8.0 / 16, Forearm: 7.0 / 16}
+
+// longLegs is the leg length the stride was first tuned for, in blocks.
+const longLegs = 1.62
 
 // HipHeight is the height of the hips above the ground when standing with
 // straight legs.
@@ -35,9 +39,10 @@ func (b Body) Height() float64 { return b.HipHeight() + b.Torso + b.Neck + b.Hea
 // EyeHeight is the height of the middle of the head when standing.
 func (b Body) EyeHeight() float64 { return b.Height() - b.Head/2 }
 
-// scale is how long the legs are next to the standard body's. Shorter legs
+// scale is how long the legs are next to the length the stride was tuned
+// for. Shorter legs
 // take shorter, quicker steps and bounce less high.
-func (b Body) scale() float64 { return (b.Thigh + b.Shin) / (Standard.Thigh + Standard.Shin) }
+func (b Body) scale() float64 { return (b.Thigh + b.Shin) / longLegs }
 
 // Side indexes for the paired limbs.
 const (
