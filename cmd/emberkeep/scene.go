@@ -262,8 +262,9 @@ func (f *figure) draw() {
 
 // draw clears the frame and renders the scene from the camera. underwater
 // says the camera is in water, which changes the fog and tints the view.
-// who is the character to show, or nil for none.
-func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure) {
+// who is the character to show, or nil for none. reticule marks the middle
+// of the screen, which is where the camera is aimed.
+func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule bool) {
 	f := airFog
 	if underwater {
 		f = waterFog
@@ -298,4 +299,22 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure) {
 	if underwater {
 		rl.DrawRectangle(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()), rl.NewColor(20, 70, 130, 70))
 	}
+	if reticule {
+		drawReticule(int32(rl.GetScreenWidth())/2, int32(rl.GetScreenHeight())/2)
+	}
+}
+
+// drawReticule draws a small cross with a gap in the middle: light with a
+// dark edge, so it shows against both sky and shade.
+func drawReticule(cx, cy int32) {
+	const gap, arm, thick = 4, 7, 2
+	dark, light := rl.NewColor(0, 0, 0, 150), rl.NewColor(255, 255, 255, 230)
+	bar := func(x, y, w, h int32) {
+		rl.DrawRectangle(x-1, y-1, w+2, h+2, dark)
+		rl.DrawRectangle(x, y, w, h, light)
+	}
+	bar(cx-gap-arm, cy-thick/2, arm, thick) // left
+	bar(cx+gap, cy-thick/2, arm, thick)     // right
+	bar(cx-thick/2, cy-gap-arm, thick, arm) // top
+	bar(cx-thick/2, cy+gap, thick, arm)     // bottom
 }

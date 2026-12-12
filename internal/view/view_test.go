@@ -209,3 +209,65 @@ func TestGaitIgnoresBadValues(t *testing.T) {
 		t.Errorf("gait %+v walking backwards, %+v forwards", back, before)
 	}
 }
+
+func TestWrap(t *testing.T) {
+	for _, c := range [][2]float64{
+		{0, 0}, {1, 1}, {-1, -1},
+		{math.Pi + 0.5, -math.Pi + 0.5},
+		{-math.Pi - 0.5, math.Pi - 0.5},
+		{7 * math.Pi / 2, -math.Pi / 2},
+		{-9 * math.Pi / 2, -math.Pi / 2},
+		{math.NaN(), 0}, {math.Inf(1), 0}, {math.Inf(-1), 0},
+	} {
+		if got := Wrap(c[0]); math.Abs(got-c[1]) > 1e-9 {
+			t.Errorf("Wrap(%v) = %v, want %v", c[0], got, c[1])
+		}
+	}
+}
+
+func TestSettleBringsTheCameraBackTheShortWay(t *testing.T) {
+	for _, start := range []float64{2.5, -2.5, 0.3, math.Pi + 1} { // the last is 1 short of a full turn the other way
+		swing, last := Wrap(start), math.Abs(Wrap(start))
+		for i := 0; i < 600 && swing != 0; i++ {
+			swing = Settle(swing, 1.0/60)
+			if now := math.Abs(swing); now >= last {
+				t.Fatalf("from %v: the swing grew from %v to %v", start, last, now)
+			} else {
+				last = now
+			}
+			if swing*Wrap(start) < 0 {
+				t.Fatalf("from %v: the swing crossed to the other side (%v)", start, swing)
+			}
+		}
+		if swing != 0 {
+			t.Errorf("from %v: still %v away after ten seconds", start, swing)
+		}
+	}
+}
+
+func TestSettleDoesNotDependOnTheFrameRate(t *testing.T) {
+	a, b := 2.0, 2.0
+	for i := 0; i < 30; i++ {
+		a = Settle(a, 1.0/60)
+	}
+	for i := 0; i < 72; i++ {
+		b = Settle(b, 1.0/144)
+	}
+	if math.Abs(a-b) > 1e-9 {
+		t.Errorf("after half a second the swing is %v at 60 frames a second and %v at 144", a, b)
+	}
+	if a > 0.5 || a < 0.2 {
+		t.Errorf("after half a second a swing of 2 is %v, want most of the way back", a)
+	}
+}
+
+func TestSettleLeavesTheSwingAloneForABadFrameTime(t *testing.T) {
+	for _, dt := range []float64{0, -1, math.NaN(), math.Inf(1)} {
+		if got := Settle(1.25, dt); got != 1.25 {
+			t.Errorf("Settle(1.25, %v) = %v, want 1.25", dt, got)
+		}
+	}
+	if got := Settle(math.NaN(), 0.1); got != 0 {
+		t.Errorf("Settle(NaN, 0.1) = %v, want 0", got)
+	}
+}

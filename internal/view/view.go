@@ -111,3 +111,39 @@ func (g *Gait) Advance(speed, dt float64) {
 func (g *Gait) Swing() float64 {
 	return math.Sin(g.phase) * g.width * fullSwing
 }
+
+// Wrap returns an angle in radians brought into the range from -π to π. A
+// value that is not a finite number becomes 0.
+func Wrap(a float64) float64 {
+	if math.IsNaN(a) || math.IsInf(a, 0) {
+		return 0
+	}
+	a = math.Mod(a, 2*math.Pi)
+	switch {
+	case a > math.Pi:
+		a -= 2 * math.Pi
+	case a < -math.Pi:
+		a += 2 * math.Pi
+	}
+	return a
+}
+
+const (
+	settleRate = 3.5   // how fast a turned camera comes back, per second
+	settled    = 0.002 // an angle this small, in radians, counts as straight behind
+)
+
+// Settle returns a camera's swing away from straight behind the character,
+// dt seconds nearer to zero. It goes the short way round, and the result does
+// not depend on the frame rate.
+func Settle(swing, dt float64) float64 {
+	swing = Wrap(swing)
+	if !(dt > 0) || math.IsInf(dt, 0) {
+		return swing
+	}
+	swing *= math.Exp(-settleRate * dt)
+	if math.Abs(swing) < settled {
+		return 0
+	}
+	return swing
+}

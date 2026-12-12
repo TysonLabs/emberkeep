@@ -53,7 +53,8 @@ Done (3a, walking):
 - Sprinting.
 - The F key switches between walking and the fly camera.
 - The V key switches between first person and third person. A placeholder
-  character with a walking animation is shown in third person.
+  character with a walking animation is shown in third person, with an aiming
+  reticule. Holding Left Alt looks round the character without turning it.
 - Distance fog, and an underwater view.
 - Taller trees with headroom under every canopy.
 

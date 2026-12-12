@@ -100,18 +100,27 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 
 - First person is the default. The V key switches to third person and back.
 - In third person the camera turns about a point 0.6 m above the eye and sits
-  4.5 m behind it on the line of sight. The mouse wheel changes the distance
-  between 2 m and 12 m.
+  4.5 m behind it on the line of sight. The distance is fixed.
+- A reticule marks the middle of the screen in third person. That is where
+  the camera is aimed, which is not always where the character faces.
+- The mouse turns the character and the camera together. While Left Alt is
+  held it turns only the camera. The angle between the two is the camera's
+  swing. Movement keys follow the character's heading, not the camera's.
+- Walking with the key released brings the swing back to zero: the camera
+  moves, the character keeps its heading (`view.Settle`). Standing still
+  leaves the camera where it was put.
+- Switching view, or coming back from flying, turns the character to face
+  where the camera looks.
 - `view.Reach` visits every block the line passes through, in order, and
   stops the camera 0.25 m short of the first solid one, so it never looks
   through a wall, even one the line only clips at a corner. The camera also
   stays inside the world. Water does not stop it; leaves do.
 - The character is a placeholder built from boxes, drawn by the client in
-  `scene.go`. It faces where the camera looks. `view.Gait` swings its arms and
-  legs by the distance walked.
+  `scene.go`. `view.Gait` swings its arms and legs by the distance walked.
 - The character is drawn in third person and while flying. It is not drawn in
   first person, so the player has no visible hands or body there yet.
 - The character is not lit and takes no fog.
+- First person has no reticule yet. It comes with block editing.
 
 ## Rendering today
 
