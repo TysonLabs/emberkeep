@@ -16,7 +16,8 @@ game design, the architecture decisions, and the roadmap.
   and show the hotbar: it runs the same edit and re-mesh code as a click. Add
   `-pose run -orbit 120` (with `-third`) to check the character: `-pose`
   takes stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread,
-  and `-orbit` turns the camera round the character in degrees.
+  and `-orbit` turns the camera round the character in degrees. `-model N`
+  picks one of the character designs in `cmd/emberkeep/models.go`.
 
 ## Rules
 

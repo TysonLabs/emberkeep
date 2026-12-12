@@ -137,7 +137,8 @@ These skills are examples to show the shape. The real lists are not decided.
 5. Decided: the game is first person, with a key to switch to third person.
    Combat is designed for third person, because tab targeting and ground
    skills need the free cursor. Still open: how combat works in first person,
-   and what the character looks like. The current character is a placeholder.
+   and what the character looks like. Six designs are in the game to choose
+   from (M switches between them).
 6. How long is a season in real time?
 7. Tab will pick targets, but today it frees the mouse in first person and
    while flying. That key must move before combat is built.

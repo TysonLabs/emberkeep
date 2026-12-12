@@ -135,8 +135,17 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   stops the camera 0.25 m short of the first solid one, so it never looks
   through a wall, even one the line only clips at a corner. The camera also
   stays inside the world. Water does not stop it; leaves do.
-- The character is a placeholder built from boxes with joints at the hips,
-  knees, shoulders, elbows, waist and neck, drawn by the client in `scene.go`.
+- A character is built from boxes with joints at the hips, knees, shoulders,
+  elbows, waist and neck. `cmd/emberkeep/models.go` holds six designs to
+  choose from: each has its own bone lengths (`pose.Body`), thickness,
+  colours and outfit. M switches design. This is a choosing aid, not a
+  character creator.
+- The animation scales with the body: shorter legs take shorter, quicker
+  steps and bounce less.
+- The physics body is 1.8 m tall for every design. The third-person camera
+  looks at the design's own head height. If a short design is chosen, the
+  physics body, the eye height and the door size in the game design must
+  follow; that is not done yet.
 - `internal/pose` gives its pose each frame from the body's speed, split
   into forwards and sideways, its upward speed, and whether it is on the
   ground or swimming. See "The character's animation" below.

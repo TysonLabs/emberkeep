@@ -9,24 +9,35 @@ package pose
 
 import "math"
 
-// Body sizes in blocks. A block is 0.5 m, so the character is 3.6 blocks
-// (1.8 m) tall. The legs make up the lower half.
-const (
-	Thigh    = 0.84 // hip to knee
-	Shin     = 0.78 // knee to ankle
-	Foot     = 0.18 // ankle to the sole
-	Torso    = 1.12 // hip to shoulder
-	Neck     = 0.06
-	Head     = 0.62 // the head is a cube this size
-	UpperArm = 0.62
-	Forearm  = 0.60
+// Body is the lengths of a character's bones, in blocks. A block is 0.5 m.
+type Body struct {
+	Thigh    float64 // hip to knee
+	Shin     float64 // knee to ankle
+	Foot     float64 // ankle to the sole
+	Torso    float64 // hip to shoulder
+	Neck     float64
+	Head     float64 // the head is a cube this size
+	UpperArm float64
+	Forearm  float64
+}
 
-	// HipHeight is the height of the hips above the ground when standing
-	// with straight legs.
-	HipHeight = Thigh + Shin + Foot
-	// Height is the height of the top of the head when standing.
-	Height = HipHeight + Torso + Neck + Head
-)
+// Standard is a body 3.6 blocks (1.8 m) tall: the size of the physics body.
+// The legs make up the lower half.
+var Standard = Body{Thigh: 0.84, Shin: 0.78, Foot: 0.18, Torso: 1.12, Neck: 0.06, Head: 0.62, UpperArm: 0.62, Forearm: 0.60}
+
+// HipHeight is the height of the hips above the ground when standing with
+// straight legs.
+func (b Body) HipHeight() float64 { return b.Thigh + b.Shin + b.Foot }
+
+// Height is the height of the top of the head when standing.
+func (b Body) Height() float64 { return b.HipHeight() + b.Torso + b.Neck + b.Head }
+
+// EyeHeight is the height of the middle of the head when standing.
+func (b Body) EyeHeight() float64 { return b.Height() - b.Head/2 }
+
+// scale is how long the legs are next to the standard body's. Shorter legs
+// take shorter, quicker steps and bounce less high.
+func (b Body) scale() float64 { return (b.Thigh + b.Shin) / (Standard.Thigh + Standard.Shin) }
 
 // Side indexes for the paired limbs.
 const (
@@ -36,6 +47,9 @@ const (
 
 // Pose is one moment of the character. Angles are in radians.
 type Pose struct {
+	// Body is the body the pose is for.
+	Body Body
+
 	// Hips is the height of the hip joints above the feet of the body's
 	// collision box, in blocks.
 	Hips float64
@@ -72,8 +86,9 @@ type Input struct {
 	Roll    float64 // how far through a dodge roll: 0 for none, up to 1
 }
 
-// rollHeight is the height of the hips at the middle of a dodge roll.
-const rollHeight = 0.8
+// rollHeight is the height of the hips at the middle of a dodge roll, as a
+// share of their standing height.
+const rollHeight = 0.45
 
 // Tuning. Speeds are in blocks a second and rates are per second.
 const (
@@ -94,8 +109,11 @@ const (
 )
 
 // Animator carries a character's animation from frame to frame. The zero
-// value is a character standing still.
+// value is a character with the standard body, standing still.
 type Animator struct {
+	// Body is the body being animated. The zero value means Standard.
+	Body Body
+
 	phase  float64 // radians through the stride
 	stroke float64 // radians through the swimming stroke
 	breath float64 // radians through a breath
@@ -176,7 +194,7 @@ func (a *Animator) Advance(in Input, dt float64) {
 
 	// The stride runs with the distance covered, so feet do not slide. A
 	// faster body takes longer strides.
-	a.phase = math.Mod(a.phase+speed*dt/(strideBase+strideGain*speed)*2*math.Pi, 2*math.Pi)
+	a.phase = math.Mod(a.phase+speed*dt/((strideBase+strideGain*speed)*a.body().scale())*2*math.Pi, 2*math.Pi)
 	a.stroke = math.Mod(a.stroke+(0.55+0.09*speed)*dt*2*math.Pi, 2*math.Pi)
 	a.breath = math.Mod(a.breath+breathRate*dt*2*math.Pi, 2*math.Pi)
 	if a.moving < 0.02 && speed == 0 {
@@ -290,9 +308,17 @@ func (a *Animator) swimming() limbs {
 	return l
 }
 
+// body returns the body being animated.
+func (a *Animator) body() Body {
+	if a.Body == (Body{}) {
+		return Standard
+	}
+	return a.Body
+}
+
 // reach is how far below the hip a leg's sole is.
-func reach(hip, out, knee float64) float64 {
-	return (Thigh*math.Cos(hip)+Shin*math.Cos(hip-knee))*math.Cos(out) + Foot
+func (b Body) reach(hip, out, knee float64) float64 {
+	return (b.Thigh*math.Cos(hip)+b.Shin*math.Cos(hip-knee))*math.Cos(out) + b.Foot
 }
 
 // Pose returns the character's pose now.
@@ -320,7 +346,9 @@ func (a *Animator) Pose() Pose {
 		l.mix(&w, swim)
 	}
 
+	b := a.body()
 	p := Pose{
+		Body: b,
 		Lean: l.lean, Roll: a.roll * (1 - swim), Twist: l.twist,
 		HeadYaw: a.head[0], HeadPitch: a.head[1] + 0.5*l.lean, // the head stays level as the torso tips
 		Hip: l.hip, HipOut: l.hipOut, Knee: l.knee, Arm: l.arm, ArmOut: l.armOut, Elbow: l.elbow,
@@ -336,13 +364,13 @@ func (a *Animator) Pose() Pose {
 	// On the ground the hips sit where the lower foot just touches it, which
 	// gives the body its rise and fall through a stride. Off the ground the
 	// hips stay at standing height and the feet go where the legs take them.
-	grounded := math.Max(reach(p.Hip[Right], p.HipOut[Right], p.Knee[Right]), reach(p.Hip[Left], p.HipOut[Left], p.Knee[Left]))
+	grounded := math.Max(b.reach(p.Hip[Right], p.HipOut[Right], p.Knee[Right]), b.reach(p.Hip[Left], p.HipOut[Left], p.Knee[Left]))
 	free := math.Max(air, swim)
-	p.Hips = grounded + (HipHeight-grounded)*free
+	p.Hips = grounded + (b.HipHeight()-grounded)*free
 	// The bounce: both feet are off the ground for a moment as the legs
 	// pass their widest.
 	bounce := math.Sin(a.phase)
-	p.Hips += hop * a.moving * bounce * bounce * (1 - free)
+	p.Hips += hop * b.scale() * a.moving * bounce * bounce * (1 - free)
 
 	// A dodge roll: the body tucks into a ball, low to the ground, and turns
 	// right over. The tuck is gone at both ends, so the roll starts and ends
@@ -357,7 +385,7 @@ func (a *Animator) Pose() Pose {
 		now := limbs{hip: p.Hip, hipOut: p.HipOut, knee: p.Knee, arm: p.Arm, armOut: p.ArmOut, elbow: p.Elbow, lean: p.Lean, twist: p.Twist}
 		now.mix(&ball, tuck)
 		p.Hip, p.HipOut, p.Knee, p.Arm, p.ArmOut, p.Elbow, p.Lean, p.Twist = now.hip, now.hipOut, now.knee, now.arm, now.armOut, now.elbow, now.lean, now.twist
-		p.Hips += (rollHeight - p.Hips) * tuck
+		p.Hips += (rollHeight*b.HipHeight() - p.Hips) * tuck
 		p.HeadPitch += (-0.5 - p.HeadPitch) * tuck
 		p.Tumble = 2 * math.Pi * ease(a.dodge)
 	}
@@ -369,7 +397,7 @@ func (a *Animator) Pose() Pose {
 func (p *Pose) Soles() [2]float64 {
 	var s [2]float64
 	for side := range s {
-		s[side] = p.Hips - reach(p.Hip[side], p.HipOut[side], p.Knee[side])
+		s[side] = p.Hips - p.Body.reach(p.Hip[side], p.HipOut[side], p.Knee[side])
 	}
 	return s
 }

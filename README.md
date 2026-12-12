@@ -48,6 +48,7 @@ The valley fills in around you over the first second or two.
 | `-seed N` | Generate the world from seed `N` (default 1) |
 | `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
 | `-third` | Start in the third-person view |
+| `-model N` | Start with character design `N`, from 1 to 6 |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
@@ -112,6 +113,15 @@ it, and the next roll is ready 1.3 s after the last one started.
 
 In first person, backwards is slower than forwards and you can only sprint
 forwards.
+
+### Character designs
+
+Six character designs are in the game to choose from. Press M in third
+person, or while flying, to switch to the next one. They differ in height,
+build and outfit. One will become the player character; the others may become
+roles or other people of the valley.
+
+![Six character designs, each standing and running](docs/images/character-options.png)
 
 ### Building
 

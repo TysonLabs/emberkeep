@@ -66,6 +66,7 @@ func main() {
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
+	design := flag.Int("model", 1, "which character design to start with, from 1")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
 	flag.Parse()
 	if *seed > 1<<32-1 {
@@ -76,11 +77,15 @@ func main() {
 		fmt.Fprintln(os.Stderr, "emberkeep: -x and -z must be numbers")
 		os.Exit(2)
 	}
+	if *design < 1 || *design > len(models) {
+		fmt.Fprintf(os.Stderr, "emberkeep: -model must be from 1 to %d\n", len(models))
+		os.Exit(2)
+	}
 	if _, known := poses[*strike]; !known || math.IsNaN(*orbit) || math.IsInf(*orbit, 0) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -pose must be a pose that -help lists, and -orbit a number")
 		os.Exit(2)
 	}
-	if err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo, *strike, *orbit); err != nil {
+	if err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo, *strike, *orbit, *design-1); err != nil {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(1)
 	}
@@ -110,6 +115,7 @@ type game struct {
 	// moment, so the character turns and does not snap round.
 	turned float64
 	anim   pose.Animator
+	model  int // which of the character designs is shown
 
 	slot   int         // the chosen hotbar slot
 	brush  int         // the brush size, in blocks
@@ -175,6 +181,9 @@ func (g *game) aim() {
 	}
 	at := g.eye
 	if g.third {
+		// Look at this character's own head, which may be lower than the
+		// eyes of the physics body.
+		at[1] += models[g.model].body.EyeHeight() - physics.EyeHeight
 		fx, fy, fz := g.cam.Forward()
 		back := [3]float64{-float64(fx), -float64(fy), -float64(fz)}
 		at[1] += view.Reach(g.valley, at, [3]float64{0, 1, 0}, boomLift)
@@ -191,11 +200,12 @@ func (g *game) figure() *figure {
 		return nil
 	}
 	return &figure{
-		x:    float32(g.eye[0]),
-		y:    float32(g.eye[1] - physics.EyeHeight),
-		z:    float32(g.eye[2]),
-		yaw:  float32(g.turned),
-		pose: g.anim.Pose(),
+		model: &models[g.model],
+		x:     float32(g.eye[0]),
+		y:     float32(g.eye[1] - physics.EyeHeight),
+		z:     float32(g.eye[2]),
+		yaw:   float32(g.turned),
+		pose:  g.anim.Pose(),
 	}
 }
 
@@ -339,6 +349,12 @@ func (g *game) strike(name string, orbit float64) {
 		}
 	}
 	g.cam.Look(float32(orbit*math.Pi/180), 0)
+}
+
+// wear changes the character to one of the designs.
+func (g *game) wear(design int) {
+	g.model = ((design % len(models)) + len(models)) % len(models)
+	g.anim.Body = models[g.model].body
 }
 
 // turnRate is how fast the drawn body turns to the way it walks, per second.
@@ -552,10 +568,11 @@ func (g *game) showcase(sc *scene) {
 	g.target = g.look(0, 0)
 }
 
-func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64) error {
+func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int) error {
 	valley := worldgen.Generate(seed)
 	g := newGame(valley, x, z)
 	g.third = third
+	g.wear(design)
 	if strike != "" || orbit != 0 {
 		g.strike(strike, orbit)
 	}
@@ -605,6 +622,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if rl.IsKeyPressed(rl.KeyV) && !g.flying {
 				g.toggleThird()
+			}
+			if rl.IsKeyPressed(rl.KeyM) {
+				g.wear(g.model + 1)
 			}
 			if want := g.wantsMouse(toggled); want != captured {
 				captured = want
@@ -674,6 +694,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		rl.DrawText(help, 12, 12, 18, rl.RayWhite)
 		rl.DrawText(tools, 12, 60, 18, rl.RayWhite)
+		if g.third || g.flying {
+			m := &models[g.model]
+			rl.DrawText(fmt.Sprintf("M next character   %d of %d: %s, %s", g.model+1, len(models), m.name, m.note), 12, 84, 18, rl.RayWhite)
+		}
 		status := fmt.Sprintf("%d faces   %d fps", sc.faces, rl.GetFPS())
 		if !done {
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loaded, len(chunks), status)

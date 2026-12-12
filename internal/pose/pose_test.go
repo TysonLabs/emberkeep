@@ -24,8 +24,8 @@ func TestStandingStillIsUprightAndOnTheGround(t *testing.T) {
 	var a Animator
 	run(&a, Input{Ground: true}, 3)
 	p := a.Pose()
-	if math.Abs(p.Hips-HipHeight) > 1e-9 {
-		t.Errorf("hips at %v, want the standing height %v", p.Hips, HipHeight)
+	if math.Abs(p.Hips-Standard.HipHeight()) > 1e-9 {
+		t.Errorf("hips at %v, want the standing height %v", p.Hips, Standard.HipHeight())
 	}
 	for _, v := range []float64{p.Lean, p.Roll, p.Twist, p.Hip[0], p.Hip[1], p.Knee[0], p.Knee[1], p.Arm[0], p.Arm[1]} {
 		if math.Abs(v) > 1e-6 {
@@ -39,13 +39,55 @@ func TestStandingStillIsUprightAndOnTheGround(t *testing.T) {
 }
 
 func TestTheBodyHeightMatchesTheCollisionBox(t *testing.T) {
-	// The physics body is 3.6 blocks tall with eyes at 3.3. The figure must
-	// fill the same space, with its eyes in the middle of its head.
-	if math.Abs(Height-3.6) > 1e-9 {
-		t.Errorf("the figure is %v blocks tall, want 3.6", Height)
+	// The physics body is 3.6 blocks tall with eyes at 3.3. The standard
+	// figure must fill the same space, with its eyes in the middle of its head.
+	if math.Abs(Standard.Height()-3.6) > 1e-9 {
+		t.Errorf("the figure is %v blocks tall, want 3.6", Standard.Height())
 	}
-	if eyes := Height - Head/2; math.Abs(eyes-3.3) > 0.02 {
+	if eyes := Standard.EyeHeight(); math.Abs(eyes-3.3) > 0.02 {
 		t.Errorf("the middle of the head is at %v, want the eye height 3.3", eyes)
+	}
+}
+
+// TestAShortBodyTakesQuickerShorterSteps is why a short character does not
+// look as if it is skating: the same speed is more steps, not longer ones.
+func TestAShortBodyTakesQuickerShorterSteps(t *testing.T) {
+	short := Body{Thigh: 0.4, Shin: 0.4, Foot: 0.16, Torso: 0.8, Neck: 0.02, Head: 0.9, UpperArm: 0.4, Forearm: 0.36}
+	steps := func(b Body) (count int, bob float64) {
+		a := Animator{Body: b}
+		run(&a, Input{Forward: 9, Ground: true}, 1)
+		lo, hi, last := math.Inf(1), math.Inf(-1), 0.0
+		for i := 0; i < 600; i++ {
+			a.Advance(Input{Forward: 9, Ground: true}, frame)
+			p := a.Pose()
+			if p.Body != b {
+				t.Fatalf("the pose is for body %+v, want %+v", p.Body, b)
+			}
+			if last < 0 && p.Hip[Right] >= 0 {
+				count++
+			}
+			last = p.Hip[Right]
+			lo, hi = math.Min(lo, p.Hips), math.Max(hi, p.Hips)
+			if s := p.Soles(); math.Min(s[0], s[1]) < -1e-9 {
+				t.Fatalf("a sole of the %v-block body is under the ground: %v", b.Height(), s)
+			}
+			if p.Hips > b.HipHeight()+hop {
+				t.Fatalf("hips at %v, above standing height %v plus a hop", p.Hips, b.HipHeight())
+			}
+		}
+		return count, hi - lo
+	}
+	tallSteps, tallBob := steps(Standard)
+	shortSteps, shortBob := steps(short)
+	if !(float64(shortSteps) > float64(tallSteps)*1.6) {
+		t.Errorf("in five seconds the short body took %d strides and the tall one %d: want clearly more", shortSteps, tallSteps)
+	}
+	if !(shortBob < tallBob) || shortBob < 0.02 {
+		t.Errorf("the short body bobs by %v and the tall one by %v: want less, but still visible", shortBob, tallBob)
+	}
+	var zero Animator
+	if zero.Pose().Body != Standard {
+		t.Error("an animator with no body set does not use the standard body")
 	}
 }
 
@@ -104,8 +146,8 @@ func TestStridingBobsAndSwingsOppositeLimbs(t *testing.T) {
 	if bob := hi - lo; bob < 0.06 || bob > 0.4 {
 		t.Errorf("the hips rise and fall by %v blocks in a stride, want a visible but small bob", bob)
 	}
-	if hi > HipHeight+hop+1e-9 {
-		t.Errorf("the hips rose to %v, more than a hop above the standing height %v", hi, HipHeight)
+	if hi > Standard.HipHeight()+hop+1e-9 {
+		t.Errorf("the hips rose to %v, more than a hop above the standing height %v", hi, Standard.HipHeight())
 	}
 }
 
@@ -174,7 +216,7 @@ func TestJointsNeverBendTheWrongWay(t *testing.T) {
 						t.Fatalf("%+v: thigh at %v, out %v", in, p.Hip[side], p.HipOut[side])
 					}
 				}
-				if math.Abs(p.Lean) > 1 || math.Abs(p.Roll) > 0.3 || p.Hips < 0.6 || p.Hips > HipHeight+hop+1e-9 {
+				if math.Abs(p.Lean) > 1 || math.Abs(p.Roll) > 0.3 || p.Hips < 0.6 || p.Hips > Standard.HipHeight()+hop+1e-9 {
 					t.Fatalf("%+v: lean %v roll %v hips %v", in, p.Lean, p.Roll, p.Hips)
 				}
 			}
@@ -227,7 +269,7 @@ func TestAJumpTucksAndAFallSpreadsTheArms(t *testing.T) {
 	if !(down.ArmOut[Right] > up.ArmOut[Right]+0.3) || down.ArmOut[Right] != down.ArmOut[Left] {
 		t.Errorf("falling: arms out %v, rising %v: want them spread wider when falling", down.ArmOut, up.ArmOut)
 	}
-	if math.Abs(down.Hips-HipHeight) > 0.01 {
+	if math.Abs(down.Hips-Standard.HipHeight()) > 0.01 {
 		t.Errorf("in the air the hips are at %v, want the standing height", down.Hips)
 	}
 }
@@ -236,16 +278,16 @@ func TestLandingCrouchesByHowHardItWas(t *testing.T) {
 	crouch := func(fall float64) float64 {
 		var a Animator
 		run(&a, Input{Up: -fall}, 0.4)
-		deepest := HipHeight
+		deepest := Standard.HipHeight()
 		for i := 0; i < 60; i++ {
 			a.Advance(Input{Ground: true}, frame)
 			deepest = math.Min(deepest, a.Pose().Hips)
 		}
 		run(&a, Input{Ground: true}, 2)
-		if rest := a.Pose().Hips; math.Abs(rest-HipHeight) > 0.01 {
+		if rest := a.Pose().Hips; math.Abs(rest-Standard.HipHeight()) > 0.01 {
 			t.Errorf("after a fall at %v the hips settle at %v, want standing", fall, rest)
 		}
-		return HipHeight - deepest
+		return Standard.HipHeight() - deepest
 	}
 	step, jump, drop := crouch(3), crouch(18), crouch(40)
 	if step > 0.02 {
@@ -361,7 +403,7 @@ func TestADodgeRollTurnsRightOverLowToTheGround(t *testing.T) {
 	if before.Tumble != 0 {
 		t.Fatalf("tumble %v before a roll", before.Tumble)
 	}
-	lastTumble, lowest := 0.0, HipHeight
+	lastTumble, lowest := 0.0, Standard.HipHeight()
 	last := each(before)
 	const frames = 50 // a roll of about 0.42 s
 	for i := 1; i <= frames; i++ {
@@ -395,7 +437,7 @@ func TestADodgeRollTurnsRightOverLowToTheGround(t *testing.T) {
 	}
 	// After the roll the body is upright again, with no turn left over.
 	a.Advance(Input{Forward: 9, Ground: true}, frame)
-	if p := a.Pose(); p.Tumble != 0 || p.Hips < HipHeight-0.4 {
+	if p := a.Pose(); p.Tumble != 0 || p.Hips < Standard.HipHeight()-0.4 {
 		t.Errorf("after the roll: tumble %v, hips %v", p.Tumble, p.Hips)
 	}
 	// A roll value outside 0 to 1 is brought into range.
