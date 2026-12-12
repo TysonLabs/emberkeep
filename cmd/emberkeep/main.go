@@ -453,14 +453,21 @@ func (g *game) body() build.Box {
 // dig breaks the group of blocks aimed at. place fills the group in front of
 // it with the chosen block. Both report the chunks to draw again.
 func (g *game) dig() build.Edit {
-	if !g.target.ok {
+	if !g.reachable() {
 		return build.Edit{}
 	}
 	return build.Break(g.valley, g.target.hit, g.brush)
 }
 
+// reachable reports whether there is a target and it is still within reach.
+// In third person the target is the one aimed at when the button went down,
+// and the player may have run on since.
+func (g *game) reachable() bool {
+	return g.target.ok && view.Near(g.origin(), g.target.hit, armReach)
+}
+
 func (g *game) place() build.Edit {
-	if !g.target.ok {
+	if !g.reachable() {
 		return build.Edit{}
 	}
 	return build.Place(g.valley, g.target.before, g.brush, build.Palette[g.slot], g.body())
