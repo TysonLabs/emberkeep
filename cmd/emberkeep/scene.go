@@ -312,6 +312,12 @@ func (f *figure) draw() {
 	rl.Translatef(f.x, f.y+float32(p.Hips), f.z)
 	// A yaw of 0 faces +X, and a positive yaw turns towards +Z.
 	swivel(float64(f.yaw))
+	// A dodge roll turns the whole body over, about the middle of the ball
+	// it is tucked into, which is a little above the hips.
+	const ballCentre = 0.45
+	rl.Translatef(0, ballCentre, 0)
+	pitch(-p.Tumble)
+	rl.Translatef(0, -ballCentre, 0)
 
 	leg(p, pose.Right, 1)
 	leg(p, pose.Left, -1)

@@ -57,7 +57,7 @@ The valley fills in around you over the first second or two.
 |---|---|---|
 | W A S D | Walk | Fly |
 | Space | Jump. In water, swim up | Up |
-| Left Shift | | Down |
+| Left Shift | Dodge roll | Down |
 | Left Ctrl | Sprint | Five times faster |
 | V | Switch between first person and third person | |
 | F | Start flying | Drop back into your body where the camera is |
@@ -87,8 +87,9 @@ The cursor is free until you hold a mouse button.
 | Hold left mouse button | The mouse turns only the camera, round your character |
 | Hold both mouse buttons | Run forward |
 | W S | Walk forward and back |
-| A D | Turn. While the right mouse button is held, strafe |
-| Q E | Strafe |
+| A D | Turn. While the right mouse button is held, run to the side |
+| Q E | Run to the side |
+| Left Shift | Dodge roll |
 | Click the left mouse button | Break the blocks under the cursor |
 | Click the right mouse button | Place blocks against the blocks under the cursor |
 | 1 to 8, or the mouse wheel | Pick the block to place |
@@ -99,10 +100,18 @@ After you look round with the left button, the camera stays where you put
 it, also while you walk. Press the right button to turn your character to
 where the camera looks.
 
-Movement has a little weight. Speed builds up as you start and dies away as
-you stop. Backwards is slower than forwards, and you can only sprint
-forwards. In third person your character turns, leans into a run, bends its
-knees, jumps, lands and swims, and its head follows where you look.
+Movement is quick and bouncy, in the style of an action game. In third
+person your character turns to the way you move and runs there at full
+speed: S turns it round and runs towards the camera, and it never steps
+backwards. It bounces through each stride, swings its arms, jumps, lands with
+a crouch, and swims, and its head follows where you look.
+
+Left Shift is a dodge roll: a fast tumble the way you are moving, or the way
+your character looks when you stand still. You cannot steer or jump during
+it, and the next roll is ready 1.3 s after the last one started.
+
+In first person, backwards is slower than forwards and you can only sprint
+forwards.
 
 ### Building
 

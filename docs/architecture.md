@@ -78,8 +78,13 @@ The rules are in `internal/physics`. The numbers are constants at the top of
   run the same code and check what a client claims.
 - Running is 4.5 m/s and sprinting 7 m/s. Straight backwards is 65% of a
   run, and less slow on a backward diagonal. Sprinting needs forward movement.
-- Speed builds up over about a fifth of a second and dies away a little
-  faster. In the air there is far less control.
+- Speed builds up and dies away over about a tenth of a second: quick, but
+  not a jump in speed. In the air there is far less control.
+- A dodge roll (`Input.Roll`) is a burst of 9.5 m/s for 0.42 s along the
+  ground: the way the body is moving, or else the way it faces. It cannot be
+  steered, cut short or jumped out of. The next one may start 1.3 s after the
+  last one started. There is no roll in the air or in deep water.
+  `Player.Rolling` reports how far through it is.
 - A jump rises about 1.3 m: it clears a ledge of two blocks, not three.
 - Collision is tested one axis at a time, in moves shorter than one block, so
   the player stops exactly at a block face and slides along walls.
@@ -135,7 +140,12 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - `internal/pose` gives its pose each frame from the body's speed, split
   into forwards and sideways, its upward speed, and whether it is on the
   ground or swimming. See "The character's animation" below.
-- The drawn body turns to the way it walks over a moment (`pose.Turn`). The
+- In third person the character turns and runs (`view.Travel`): the movement
+  keys pick a direction relative to the heading, and the body faces that way
+  and runs forwards at full speed. It does not step backwards or sideways.
+  Standing still it keeps looking the way it last ran, until the player turns
+  the heading.
+- The drawn body turns to that direction over a moment (`pose.Turn`). The
   physics body turns at once.
 - The head looks where the camera looks, within limits.
 - The character is drawn in third person and while flying. It is not drawn in
@@ -149,11 +159,16 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 
 - An `Animator` holds the state between frames. `Advance` takes what the body
   is doing; `Pose` returns the joint angles and the height of the hips.
+- The style is a chunky, bouncy run: quick short strides, wide swings, and
+  nearly straight limbs.
 - The stride runs with the distance covered, so feet do not slide. A faster
   body takes longer strides, swings its limbs wider, and leans further.
-- Knees fold as a leg swings through. Each arm goes with the opposite leg.
-- On the ground the hips sit where the lower foot just touches it. That gives
-  the rise and fall of each step, and keeps feet out of the ground.
+- Knees fold a little as a leg swings through. Each arm goes with the
+  opposite leg.
+- On the ground the hips sit where the lower foot just touches it, plus a
+  small hop as the legs pass their widest. Feet never go into the ground.
+- A dodge roll tucks the body into a ball low to the ground and turns it
+  right over (`Pose.Tumble`).
 - Walking backwards and sideways use the same stride, pointed that way.
 - In the air: a knee comes up while rising, and the arms spread while falling.
 - A landing crouches by how fast the fall was. A step down does not crouch.

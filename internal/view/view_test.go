@@ -436,3 +436,34 @@ func TestTapCountsTheReleaseInterval(t *testing.T) {
 		t.Errorf("a press held past the limit clicked on frame %d", got)
 	}
 }
+
+func TestTravelTurnsTheBodyToTheWayItRuns(t *testing.T) {
+	const h = 0.5
+	for _, c := range []struct {
+		name           string
+		forward, right float64
+		turned         bool
+		push, yaw, aim float64
+	}{
+		{"forwards", 1, 0, false, 1, h, h},
+		{"backwards turns right round", -1, 0, false, 1, Wrap(h + math.Pi), Wrap(h + math.Pi)},
+		{"to the right", 0, 1, false, 1, h + math.Pi/2, h + math.Pi/2},
+		{"to the left", 0, -1, false, 1, h - math.Pi/2, h - math.Pi/2},
+		{"a diagonal is no faster", 1, 1, false, 1, h + math.Pi/4, h + math.Pi/4},
+		{"a light push is slower", 0.5, 0, false, 0.5, h, h},
+		{"standing still keeps the way the body looks", 0, 0, false, 0, 2, 2},
+		{"turning on the spot brings the body to the heading", 0, 0, true, 0, h, h},
+	} {
+		f, r, yaw, aim := Travel(c.forward, c.right, h, 2, c.turned)
+		if math.Abs(f-c.push) > 1e-9 || r != 0 || math.Abs(yaw-c.yaw) > 1e-9 || math.Abs(aim-c.aim) > 1e-9 {
+			t.Errorf("%s: forward %v right %v yaw %v aim %v, want forward %v right 0 yaw %v aim %v", c.name, f, r, yaw, aim, c.push, c.yaw, c.aim)
+		}
+	}
+	nan := math.NaN()
+	if f, r, yaw, aim := Travel(nan, 0, h, 2, false); f != 0 || r != 0 || yaw != h || aim != h {
+		t.Errorf("a bad key value gave %v %v %v %v, want no movement along the heading", f, r, yaw, aim)
+	}
+	if f, _, yaw, aim := Travel(1, 0, nan, 2, false); f != 0 || yaw != 0 || aim != 0 {
+		t.Errorf("a bad heading gave forward %v yaw %v aim %v, want 0 0 0", f, yaw, aim)
+	}
+}

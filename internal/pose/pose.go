@@ -47,12 +47,15 @@ type Pose struct {
 	HeadYaw   float64 // the head turns to the right (positive) of the torso
 	HeadPitch float64 // the head tips up (positive) or down
 
-	Hip     [2]float64 // the thigh swings forwards (positive) or back
-	HipOut  [2]float64 // the thigh swings out to its own side (positive)
-	Knee    [2]float64 // the shin folds back; never negative
-	Arm     [2]float64 // the upper arm swings forwards (positive) or back
-	ArmOut  [2]float64 // the upper arm lifts out to its own side; never negative
-	Elbow   [2]float64 // the forearm folds forwards; never negative
+	Hip    [2]float64 // the thigh swings forwards (positive) or back
+	HipOut [2]float64 // the thigh swings out to its own side (positive)
+	Knee   [2]float64 // the shin folds back; never negative
+	Arm    [2]float64 // the upper arm swings forwards (positive) or back
+	ArmOut [2]float64 // the upper arm lifts out to its own side; never negative
+	Elbow  [2]float64 // the forearm folds forwards; never negative
+	// Tumble is how far the whole body has turned forwards, head first,
+	// about its middle: a dodge roll goes from 0 to a full turn.
+	Tumble  float64
 	Breath  float64    // 0 to 1: how full the chest is
 	Blended [3]float64 // how much of the pose is walking, in the air, and swimming
 }
@@ -66,13 +69,18 @@ type Input struct {
 	Swim    bool    // deep enough in water to swim
 	LookYaw float64 // where the eyes look, to the right of the way the body faces
 	LookUp  float64 // where the eyes look, above level
+	Roll    float64 // how far through a dodge roll: 0 for none, up to 1
 }
+
+// rollHeight is the height of the hips at the middle of a dodge roll.
+const rollHeight = 0.8
 
 // Tuning. Speeds are in blocks a second and rates are per second.
 const (
 	jog         = 9.0  // the ordinary speed on foot
-	strideBase  = 4.4  // length of a full stride (two steps) at a standstill, in blocks
-	strideGain  = 0.25 // extra stride length for each block a second of speed
+	strideBase  = 3.2  // length of a full stride (two steps) at a standstill, in blocks
+	strideGain  = 0.18 // extra stride length for each block a second of speed
+	hop         = 0.12 // how high the body bounces off the ground in each step, in blocks
 	moveAt      = 2.0  // the speed at which the stride is at its full shape
 	blendRate   = 10.0 // how fast one kind of movement blends into another
 	leanRate    = 7.0  // how fast the torso follows a change of speed
@@ -104,6 +112,7 @@ type Animator struct {
 	rise   float64 // smoothed upward speed, as -1 (falling fast) to 1 (rising fast)
 	head   [2]float64
 	fell   float64 // the downward speed on the last frame in the air
+	dodge  float64 // how far through a dodge roll, 0 to 1
 	wasAir bool
 }
 
@@ -127,11 +136,12 @@ func toward(v, target, rate, dt float64) float64 {
 // is not a finite number, or a dt that is not positive, is ignored. A long
 // frame is taken as a tenth of a second.
 func (a *Animator) Advance(in Input, dt float64) {
-	if !finite(in.Forward, in.Right, in.Up, in.LookYaw, in.LookUp, dt) || dt <= 0 {
+	if !finite(in.Forward, in.Right, in.Up, in.LookYaw, in.LookUp, in.Roll, dt) || dt <= 0 {
 		return
 	}
 	dt = math.Min(dt, 0.1)
 	speed := math.Hypot(in.Forward, in.Right)
+	a.dodge = clamp(in.Roll, 0, 1)
 	airborne := !in.Ground && !in.Swim
 
 	// A landing: the faster the fall, the deeper the crouch.
@@ -174,7 +184,7 @@ func (a *Animator) Advance(in Input, dt float64) {
 	}
 
 	// The torso tips into the way it is going, more the faster it goes.
-	a.lean = toward(a.lean, clamp(in.Forward*0.02, -0.12, 0.3), leanRate, dt)
+	a.lean = toward(a.lean, clamp(in.Forward*0.024, -0.12, 0.34), leanRate, dt)
 	a.roll = toward(a.roll, clamp(in.Right*0.012, -0.14, 0.14), leanRate, dt)
 
 	a.head[0] = toward(a.head[0], clamp(in.LookYaw, -maxHeadYaw, maxHeadYaw), headRate, dt)
@@ -222,8 +232,9 @@ func (l *limbs) mix(o *limbs, share float64) {
 // or a run otherwise.
 func (a *Animator) stride() limbs {
 	var l limbs
-	swing := clamp(0.25+0.045*a.speed, 0, 0.95) * a.moving // how far the thighs swing
-	fold := clamp(0.5+0.06*a.speed, 0, 1.45) * a.moving    // how far the knee folds as the leg comes through
+	// Big swings and nearly straight limbs: a chunky, bouncy run.
+	swing := clamp(0.35+0.05*a.speed, 0, 1.05) * a.moving // how far the thighs swing
+	fold := clamp(0.3+0.035*a.speed, 0, 0.9) * a.moving   // how far the knee folds as the leg comes through
 	for side := range l.hip {
 		at := a.phase + float64(side)*math.Pi // the left leg is half a stride behind
 		s, c := math.Sincos(at)
@@ -233,12 +244,12 @@ func (a *Animator) stride() limbs {
 		// gives a little as it takes the weight.
 		l.knee[side] = fold*math.Max(0, c) + 0.14*a.moving*math.Max(0, -c)
 		// The arm goes with the opposite leg.
-		l.arm[side] = -swing * 0.85 * s * a.ahead
-		l.elbow[side] = 0.12 + a.moving*(0.3+0.04*a.speed) + 0.25*a.moving*math.Max(0, -s*a.ahead)
+		l.arm[side] = -swing * 1.1 * s * a.ahead
+		l.elbow[side] = 0.1 + a.moving*0.22 + 0.2*a.moving*math.Max(0, -s*a.ahead)
 		l.armOut[side] = 0.06 + 0.04*a.moving
 	}
 	l.lean = a.lean
-	l.twist = 0.16 * a.moving * math.Sin(a.phase) * a.ahead
+	l.twist = 0.28 * a.moving * math.Sin(a.phase) * a.ahead
 	return l
 }
 
@@ -328,6 +339,28 @@ func (a *Animator) Pose() Pose {
 	grounded := math.Max(reach(p.Hip[Right], p.HipOut[Right], p.Knee[Right]), reach(p.Hip[Left], p.HipOut[Left], p.Knee[Left]))
 	free := math.Max(air, swim)
 	p.Hips = grounded + (HipHeight-grounded)*free
+	// The bounce: both feet are off the ground for a moment as the legs
+	// pass their widest.
+	bounce := math.Sin(a.phase)
+	p.Hips += hop * a.moving * bounce * bounce * (1 - free)
+
+	// A dodge roll: the body tucks into a ball, low to the ground, and turns
+	// right over. The tuck is gone at both ends, so the roll starts and ends
+	// in whatever pose the body would have anyway.
+	if a.dodge > 0 {
+		tuck := math.Sin(math.Pi * a.dodge)
+		ball := limbs{
+			hip: [2]float64{1.45, 1.45}, knee: [2]float64{2.1, 2.1},
+			arm: [2]float64{0.9, 0.9}, elbow: [2]float64{1.7, 1.7},
+			hipOut: [2]float64{0.1, 0.1}, armOut: [2]float64{0.15, 0.15}, lean: 0.75,
+		}
+		now := limbs{hip: p.Hip, hipOut: p.HipOut, knee: p.Knee, arm: p.Arm, armOut: p.ArmOut, elbow: p.Elbow, lean: p.Lean, twist: p.Twist}
+		now.mix(&ball, tuck)
+		p.Hip, p.HipOut, p.Knee, p.Arm, p.ArmOut, p.Elbow, p.Lean, p.Twist = now.hip, now.hipOut, now.knee, now.arm, now.armOut, now.elbow, now.lean, now.twist
+		p.Hips += (rollHeight - p.Hips) * tuck
+		p.HeadPitch += (-0.5 - p.HeadPitch) * tuck
+		p.Tumble = 2 * math.Pi * ease(a.dodge)
+	}
 	return p
 }
 

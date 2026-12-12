@@ -65,7 +65,7 @@ func main() {
 	startZ := flag.Float64("z", world.WorldSizeZ/5, "where to start, in blocks from the south edge")
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
-	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, run, sprint, back, strafe, jump, fall, land, swim or tread")
+	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
 	flag.Parse()
 	if *seed > 1<<32-1 {
@@ -101,8 +101,12 @@ type game struct {
 	clock    physics.Clock
 	from, to [3]float64 // the eye before and after the latest tick
 	eye      [3]float64 // the eye as drawn this frame, between those two
-	facing   float32    // the way the body walks
-	// turned is the way the body is drawn facing. It follows facing over a
+	facing   float32    // the heading: the way the W key goes
+	// bodyAim is the way the body should look. In third person that is the
+	// way it is running, which need not be the heading: the character turns
+	// and runs, it does not step backwards or sideways.
+	bodyAim float64
+	// turned is the way the body is drawn facing. It follows bodyAim over a
 	// moment, so the character turns and does not snap round.
 	turned float64
 	anim   pose.Animator
@@ -130,7 +134,7 @@ func newGame(valley *world.World, x, z float64) *game {
 	g.to, g.eye = g.from, g.from
 	g.cam = flycam.Camera{X: float32(g.to[0]), Y: float32(g.to[1]), Z: float32(g.to[2])}
 	g.cam.LookAt(world.WorldSizeX/2, worldgen.WaterLevel+14, world.WorldSizeZ*0.62)
-	g.facing, g.turned = g.cam.Yaw, float64(g.cam.Yaw)
+	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
 	return g
 }
 
@@ -152,14 +156,14 @@ func (g *game) toggleFlying() {
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
 	g.clock = physics.Clock{}
-	g.facing, g.swing, g.turned = g.cam.Yaw, 0, float64(g.cam.Yaw)
+	g.facing, g.swing, g.turned, g.bodyAim = g.cam.Yaw, 0, float64(g.cam.Yaw), float64(g.cam.Yaw)
 }
 
 // toggleThird switches between first person and third person. The character
 // turns to face the way the camera looks.
 func (g *game) toggleThird() {
 	g.third = !g.third
-	g.facing, g.swing, g.turned = g.cam.Yaw, 0, float64(g.cam.Yaw)
+	g.facing, g.swing, g.turned, g.bodyAim = g.cam.Yaw, 0, float64(g.cam.Yaw), float64(g.cam.Yaw)
 }
 
 // aim puts the camera where this frame is seen from. On foot that is the
@@ -274,6 +278,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	} else {
 		g.swing = 0
 	}
+	turnedBy := g.cam.Yaw - float32(g.swing) - g.facing
 	g.facing = g.cam.Yaw - float32(g.swing)
 
 	// The body moves in fixed ticks. The view is drawn part of the way
@@ -284,6 +289,12 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		Yaw:     float64(g.facing),
 		Jump:    rl.IsKeyDown(rl.KeySpace),
 		Sprint:  fast,
+		Roll:    rl.IsKeyDown(rl.KeyLeftShift),
+	}
+	if g.third {
+		in.Forward, in.Right, in.Yaw, g.bodyAim = view.Travel(in.Forward, in.Right, in.Yaw, g.bodyAim, turnedBy != 0)
+	} else {
+		g.bodyAim = float64(g.facing)
 	}
 	ticks, into := g.clock.Advance(float64(dt))
 	for i := 0; i < ticks; i++ {
@@ -309,6 +320,7 @@ var poses = map[string][2]pose.Input{
 	"jump":   {{Forward: 9, Ground: true}, {Forward: 9, Up: 14}},
 	"fall":   {{Forward: 4, Up: 5}, {Forward: 4, Up: -30}},
 	"land":   {{Forward: 4, Up: -30}, {Forward: 4, Ground: true}},
+	"roll":   {{Forward: 9, Ground: true}, {Forward: 19, Ground: true, Roll: 0.4}},
 	"swim":   {{Forward: 5, Swim: true}, {Forward: 5, Swim: true}},
 	"tread":  {{Swim: true}, {Swim: true}},
 }
@@ -330,15 +342,15 @@ func (g *game) strike(name string, orbit float64) {
 }
 
 // turnRate is how fast the drawn body turns to the way it walks, per second.
-const turnRate = 14.0
+const turnRate = 20.0
 
 // animate moves the character's animation on by dt seconds from what the
 // body is doing now.
 func (g *game) animate(dt float64) {
 	if g.third {
-		g.turned = pose.Turn(g.turned, float64(g.facing), turnRate, dt)
+		g.turned = pose.Turn(g.turned, g.bodyAim, turnRate, dt)
 	} else {
-		g.turned = float64(g.facing)
+		g.turned = g.bodyAim
 	}
 	// The body's speed, split into forwards and to its right.
 	sin, cos := math.Sincos(g.turned)
@@ -349,6 +361,7 @@ func (g *game) animate(dt float64) {
 		Up:      v[1],
 		Ground:  g.player.OnGround,
 		Swim:    g.player.Swimming,
+		Roll:    g.player.Rolling(),
 	}
 	if g.third {
 		// The head looks where the camera looks.
@@ -646,10 +659,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 		}
 
-		help := "WASD walk   Space jump or swim up   Ctrl sprint   V third person   F fly   Tab free the mouse   Esc quit"
+		help := "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc quit"
 		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size"
 		if g.third {
-			help = "Hold right mouse turn   Hold left mouse look round   Both run   W S walk   A D turn   Q E strafe   Space jump   Ctrl sprint   V first person   F fly"
+			help = "Hold right mouse turn   Hold left mouse look round   Both run   W S walk   A D turn   Q E sidestep   Space jump   Ctrl sprint   Shift roll   V first person   F fly"
 			tools = "Left click break   Right click place   1-8 or wheel pick a block   B brush size"
 		}
 		if g.flying {

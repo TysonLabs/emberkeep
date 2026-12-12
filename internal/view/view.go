@@ -315,3 +315,33 @@ func (t *Tap) Update(down, spoil bool, dx, dy, dt float64) bool {
 	}
 	return false
 }
+
+// Travel turns third-person movement keys into "turn and run": the character
+// faces the way it goes and runs forwards, and does not step backwards or
+// sideways. forward and right are the keys, -1 to 1 each, relative to the
+// heading, an angle in radians. aim is the way the body looks now, and
+// turned says the heading changed this frame.
+//
+// It returns the movement to give the physics (always forwards, along yaw)
+// and the new way for the body to look: the way it runs while moving, the
+// heading when the player turned on the spot, and unchanged otherwise.
+// Values that are not finite numbers count as no movement.
+func Travel(forward, right, heading, aim float64, turned bool) (f, r, yaw, newAim float64) {
+	if !finite(forward, right, heading, aim) {
+		if !finite(heading) {
+			heading = 0
+		}
+		return 0, 0, heading, heading
+	}
+	push := math.Min(1, math.Hypot(forward, right))
+	switch {
+	case push > 0:
+		yaw = Wrap(heading + math.Atan2(right, forward))
+		return push, 0, yaw, yaw
+	case turned:
+		return 0, 0, heading, heading
+	default:
+		// Standing still: a dodge roll goes the way the body looks.
+		return 0, 0, aim, aim
+	}
+}

@@ -49,7 +49,7 @@ func TestTheBodyHeightMatchesTheCollisionBox(t *testing.T) {
 	}
 }
 
-func TestOnTheGroundALowerFootAlwaysTouchesIt(t *testing.T) {
+func TestOnTheGroundFeetStayOutOfItAndNeverFloatHigh(t *testing.T) {
 	for _, in := range []Input{
 		{Forward: 9, Ground: true}, {Forward: 14, Ground: true}, {Forward: -6, Ground: true},
 		{Right: 8, Ground: true}, {Forward: 6, Right: -6, Ground: true}, {Ground: true},
@@ -60,8 +60,13 @@ func TestOnTheGroundALowerFootAlwaysTouchesIt(t *testing.T) {
 			a.Advance(in, frame)
 			p := a.Pose()
 			s := p.Soles()
-			if low := math.Min(s[0], s[1]); math.Abs(low) > 1e-9 {
-				t.Fatalf("%+v frame %d: the lower sole is at %v, want 0", in, i, low)
+			// The lower foot is on the ground, or off it by no more than the
+			// bounce of a step.
+			if low := math.Min(s[0], s[1]); low > hop+1e-9 {
+				t.Fatalf("%+v frame %d: the lower sole is at %v, want no more than the hop %v", in, i, low, hop)
+			}
+			if p.Blended[0] < 1e-6 && math.Abs(math.Min(s[0], s[1])) > 1e-6 {
+				t.Fatalf("%+v frame %d: standing still with the lower sole at %v", in, i, math.Min(s[0], s[1]))
 			}
 			if s[0] < -1e-9 || s[1] < -1e-9 {
 				t.Fatalf("%+v frame %d: a sole is under the ground: %v", in, i, s)
@@ -96,11 +101,11 @@ func TestStridingBobsAndSwingsOppositeLimbs(t *testing.T) {
 			t.Fatalf("leaning %v while running forwards, want forwards", p.Lean)
 		}
 	}
-	if bob := hi - lo; bob < 0.03 || bob > 0.4 {
+	if bob := hi - lo; bob < 0.06 || bob > 0.4 {
 		t.Errorf("the hips rise and fall by %v blocks in a stride, want a visible but small bob", bob)
 	}
-	if hi > HipHeight+1e-9 {
-		t.Errorf("the hips rose to %v, above the standing height %v", hi, HipHeight)
+	if hi > HipHeight+hop+1e-9 {
+		t.Errorf("the hips rose to %v, more than a hop above the standing height %v", hi, HipHeight)
 	}
 }
 
@@ -169,7 +174,7 @@ func TestJointsNeverBendTheWrongWay(t *testing.T) {
 						t.Fatalf("%+v: thigh at %v, out %v", in, p.Hip[side], p.HipOut[side])
 					}
 				}
-				if math.Abs(p.Lean) > 1 || math.Abs(p.Roll) > 0.3 || p.Hips < 0.6 || p.Hips > HipHeight+1e-9 {
+				if math.Abs(p.Lean) > 1 || math.Abs(p.Roll) > 0.3 || p.Hips < 0.6 || p.Hips > HipHeight+hop+1e-9 {
 					t.Fatalf("%+v: lean %v roll %v hips %v", in, p.Lean, p.Roll, p.Hips)
 				}
 			}
@@ -346,5 +351,56 @@ func TestTurn(t *testing.T) {
 	}
 	if got := Turn(1, 2, 12, 0); got != 1 {
 		t.Errorf("with no time, Turn gave %v, want the facing unchanged", got)
+	}
+}
+
+func TestADodgeRollTurnsRightOverLowToTheGround(t *testing.T) {
+	var a Animator
+	run(&a, Input{Forward: 9, Ground: true}, 1)
+	before := a.Pose()
+	if before.Tumble != 0 {
+		t.Fatalf("tumble %v before a roll", before.Tumble)
+	}
+	lastTumble, lowest := 0.0, HipHeight
+	last := each(before)
+	const frames = 50 // a roll of about 0.42 s
+	for i := 1; i <= frames; i++ {
+		a.Advance(Input{Forward: 19, Ground: true, Roll: float64(i) / frames}, frame)
+		p := a.Pose()
+		if p.Tumble < lastTumble || p.Tumble > 2*math.Pi+1e-9 {
+			t.Fatalf("frame %d: tumble went from %v to %v", i, lastTumble, p.Tumble)
+		}
+		if d := p.Tumble - lastTumble; d > 0.35 {
+			t.Fatalf("frame %d: tumble jumped by %v", i, d)
+		}
+		now := each(p)
+		for j := range now {
+			// A roll is the fastest move there is, at twice a run.
+			if d := math.Abs(now[j] - last[j]); d > 0.3 {
+				t.Fatalf("frame %d: value %d jumped by %v", i, j, d)
+			}
+		}
+		last, lastTumble, lowest = now, p.Tumble, math.Min(lowest, p.Hips)
+		if i == frames/2 {
+			if !(p.Knee[0] > 1.5) || !(p.Hip[0] > 1) || !(p.Hips < 0.9) {
+				t.Errorf("half way: knee %v thigh %v hips %v, want a tight ball near the ground", p.Knee[0], p.Hip[0], p.Hips)
+			}
+			if math.Abs(p.Tumble-math.Pi) > 0.2 {
+				t.Errorf("half way: tumble %v, want about half a turn", p.Tumble)
+			}
+		}
+	}
+	if math.Abs(lastTumble-2*math.Pi) > 1e-9 {
+		t.Errorf("the roll ended at %v, want a full turn", lastTumble)
+	}
+	// After the roll the body is upright again, with no turn left over.
+	a.Advance(Input{Forward: 9, Ground: true}, frame)
+	if p := a.Pose(); p.Tumble != 0 || p.Hips < HipHeight-0.4 {
+		t.Errorf("after the roll: tumble %v, hips %v", p.Tumble, p.Hips)
+	}
+	// A roll value outside 0 to 1 is brought into range.
+	a.Advance(Input{Ground: true, Roll: 7}, frame)
+	if p := a.Pose(); math.Abs(p.Tumble-2*math.Pi) > 1e-9 {
+		t.Errorf("a roll of 7 gave tumble %v, want a full turn", p.Tumble)
 	}
 }

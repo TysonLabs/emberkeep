@@ -15,7 +15,7 @@ game design, the architecture decisions, and the roadmap.
   `-third` for the third-person view. Add `-demo` to build a small wall first
   and show the hotbar: it runs the same edit and re-mesh code as a click. Add
   `-pose run -orbit 120` (with `-third`) to check the character: `-pose`
-  takes stand, run, sprint, back, strafe, jump, fall, land, swim or tread,
+  takes stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread,
   and `-orbit` turns the camera round the character in degrees.
 
 ## Rules
