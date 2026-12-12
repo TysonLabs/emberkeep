@@ -75,8 +75,11 @@ The rules are in `internal/physics`. The numbers are constants at the top of
 - Collision is tested one axis at a time, in moves shorter than one block, so
   the player stops exactly at a block face and slides along walls.
 - A ledge of one block is walked up without a jump. The move is tried again
-  one block higher and kept if it gets further. The eye glides up over a few
-  ticks so stairs do not jolt the view.
+  one block higher and kept if it gets further.
+- A drop of one block is walked down without leaving the ground. A taller
+  drop is a fall.
+- The eye glides after the body over a few ticks on both, so stairs do not
+  jolt the view.
 - Leaves and trunks are solid. Water is not.
 - In water to the waist or deeper the player swims: slower, sinking slowly,
   and rising while the jump key is held. Pushing against a bank with the jump

@@ -233,6 +233,49 @@ func TestTheEyeGlidesUpAStep(t *testing.T) {
 	}
 }
 
+func TestWalksDownOneBlockStepsWithoutLeavingTheGround(t *testing.T) {
+	w := arena()
+	stairs(w, 1, 6)
+	p := Spawn(w, 95, 64) // on the top step, facing back down
+	p.Step(w, Input{})
+	_, last, _ := p.Eye()
+	for i := 0; i < 400 && p.Pos[0] > 64; i++ {
+		run(t, w, &p, Input{Forward: 1, Yaw: math.Pi}, 1)
+		if !p.OnGround {
+			t.Fatalf("tick %d: left the ground at %v while walking down one-block steps", i, p.Pos)
+		}
+		_, eye, _ := p.Eye()
+		if drop := last - eye; drop > 0.25 {
+			t.Fatalf("tick %d: the eye dropped %v blocks in one tick", i, drop)
+		}
+		last = eye
+	}
+	if p.Pos[1] != ground {
+		t.Errorf("height %v at the bottom, want %d", p.Pos[1], ground)
+	}
+}
+
+func TestFallsFromATwoBlockLedge(t *testing.T) {
+	w := arena()
+	stairs(w, 2, 1)
+	p := Spawn(w, 75, 64)
+	p.Step(w, Input{})
+	air := 0
+	for i := 0; i < 200; i++ {
+		before := p.Pos[1]
+		run(t, w, &p, Input{Forward: 1, Yaw: math.Pi}, 1)
+		if !p.OnGround {
+			air++
+		}
+		if drop := before - p.Pos[1]; drop > 0.6 {
+			t.Fatalf("tick %d: dropped %v blocks in one tick, which is a snap, not a fall", i, drop)
+		}
+	}
+	if air < 5 || p.Pos[1] != ground {
+		t.Errorf("%d ticks in the air, ended at height %v: want a real fall to %d", air, p.Pos[1], ground)
+	}
+}
+
 func TestJumpClearsTwoBlocksButNotThree(t *testing.T) {
 	w := arena()
 	p := Spawn(w, 64, 64)
@@ -271,6 +314,24 @@ func TestNoJumpInTheAir(t *testing.T) {
 			t.Fatalf("tick %d: moving up at %v while falling", i, p.Vel[1])
 		}
 	}
+}
+
+func TestCannotJumpAfterWalkingOffALedge(t *testing.T) {
+	w := &world.World{}
+	fill(w, 0, ground-1, 0, 70, ground, 128, world.Stone)
+	p := Spawn(w, 64, 64)
+
+	for i := 0; i < 120; i++ {
+		p.Step(w, Input{Forward: 1})
+		if !supported(w, p.Pos) {
+			p.Step(w, Input{Jump: true})
+			if p.Vel[1] > 0 {
+				t.Fatalf("jumped at speed %v after walking off the ledge", p.Vel[1])
+			}
+			return
+		}
+	}
+	t.Fatal("player did not walk off the ledge")
 }
 
 func TestACeilingStopsAJump(t *testing.T) {

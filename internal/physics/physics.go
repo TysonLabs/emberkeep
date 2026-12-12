@@ -67,7 +67,7 @@ type Player struct {
 	Swimming bool       // in water to the waist or deeper
 
 	againstWall bool    // the last sideways move was blocked
-	lift        float64 // how far the eye still lags below a recent step-up
+	lift        float64 // how far the eye still lags behind a recent step: below after a step up, above after a step down
 }
 
 // Input is what the player asks for during one tick.
@@ -101,6 +101,14 @@ func blocked(w *world.World, pos [3]float64) bool {
 		}
 	}
 	return false
+}
+
+// supported reports whether the player has solid ground immediately below
+// their feet. OnGround is cached for callers, but support can change between
+// ticks when the player walks off a ledge or the world is edited.
+func supported(w *world.World, pos [3]float64) bool {
+	pos[1] -= 2 * skin
+	return blocked(w, pos)
 }
 
 // extent returns how far the body reaches below and above Pos on an axis.
@@ -171,6 +179,7 @@ func usable(in Input) Input {
 // Step advances the player by one Tick.
 func (p *Player) Step(w *world.World, in Input) {
 	in = usable(in)
+	p.OnGround = supported(w, p.Pos)
 	p.Swimming = p.waterAt(w, Height/2)
 	wading := p.waterAt(w, 0.2)
 
@@ -225,6 +234,19 @@ func (p *Player) Step(w *world.World, in Input) {
 	}
 	p.lift *= liftKept
 	p.walk(w, p.Vel[0]*Tick, p.Vel[2]*Tick, p.OnGround || p.Swimming)
+
+	// Walking off a ledge no taller than a step: go straight down onto the
+	// ground below instead of falling to it. Downhill is then as smooth as
+	// uphill, and the player keeps their footing all the way.
+	if p.OnGround && !p.Swimming && !supported(w, p.Pos) {
+		edge := p.Pos
+		p.slide(w, 1, -stepHeight)
+		if supported(w, p.Pos) {
+			p.lift -= edge[1] - p.Pos[1] // the eye glides down after the body
+		} else {
+			p.Pos, p.OnGround = edge, false // a real drop: fall
+		}
+	}
 }
 
 // walk makes the sideways move. When a block is in the way and canStep is
@@ -263,8 +285,8 @@ func travelled(a, b [3]float64) float64 {
 	return dx*dx + dz*dz
 }
 
-// Eye returns the position the player sees from. After a step-up it trails
-// the body for a moment, so walking up stairs does not jolt the view.
+// Eye returns the position the player sees from. After a step up or down it
+// trails the body for a moment, so walking on stairs does not jolt the view.
 func (p *Player) Eye() (x, y, z float64) {
 	return p.Pos[0], p.Pos[1] + EyeHeight - p.lift, p.Pos[2]
 }

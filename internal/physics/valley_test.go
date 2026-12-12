@@ -79,8 +79,9 @@ func TestAPlayerCanCrossTheValleyOnFoot(t *testing.T) {
 		if ticks < 0 {
 			t.Fatalf("%s: stuck at %v, %.0f blocks short after %d ticks", leg.name, p.Pos, math.Hypot(leg.x-p.Pos[0], leg.z-p.Pos[2]), limit)
 		}
-		if leg.swim != p.Swimming {
-			t.Errorf("%s: swimming = %v at %v, want %v", leg.name, p.Swimming, p.Pos, leg.swim)
+		// A swimmer bobs at the surface, so "in the water" means the feet.
+		if wet := p.waterAt(w, 0.2); leg.swim != wet {
+			t.Errorf("%s: feet in water = %v at %v, want %v", leg.name, wet, p.Pos, leg.swim)
 		}
 		t.Logf("%s: %.0f blocks in %.1f s", leg.name, distance, float64(ticks)*Tick)
 	}
