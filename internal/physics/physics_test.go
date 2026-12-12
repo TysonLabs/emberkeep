@@ -1,0 +1,536 @@
+package physics
+
+import (
+	"math"
+	"math/rand"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
+)
+
+// ground is the height of the test floor's top surface.
+const ground = 10
+
+// arena returns an empty world with a stone floor one block thick over the
+// square from (0,0) to (128,128). Its top surface is at y = ground.
+func arena() *world.World {
+	w := &world.World{}
+	fill(w, 0, ground-1, 0, 128, ground, 128, world.Stone)
+	return w
+}
+
+// fill sets every cell from (x0,y0,z0) up to but not including (x1,y1,z1).
+func fill(w *world.World, x0, y0, z0, x1, y1, z1 int, b world.BlockID) {
+	for y := y0; y < y1; y++ {
+		for z := z0; z < z1; z++ {
+			for x := x0; x < x1; x++ {
+				w.Set(x, y, z, b)
+			}
+		}
+	}
+}
+
+// run steps the player n ticks with the same input and fails the test if the
+// body is ever inside a solid block.
+func run(t *testing.T, w *world.World, p *Player, in Input, n int) {
+	t.Helper()
+	for i := 0; i < n; i++ {
+		p.Step(w, in)
+		if blocked(w, p.Pos) {
+			t.Fatalf("tick %d: the player is inside a block at %v", i, p.Pos)
+		}
+	}
+}
+
+func near(a, b float64) bool { return math.Abs(a-b) < 1e-6 }
+
+func TestSpawnStandsOnTheGround(t *testing.T) {
+	p := Spawn(arena(), 64, 64)
+	if p.Pos != [3]float64{64, ground, 64} {
+		t.Errorf("spawned at %v, want feet at height %d", p.Pos, ground)
+	}
+}
+
+func TestSpawnBesideAWallIsNotInsideIt(t *testing.T) {
+	w := arena()
+	fill(w, 65, ground, 60, 66, ground+3, 70, world.Stone)
+	p := Spawn(w, 64.8, 64) // the column is free but the body overlaps the wall
+	if blocked(w, p.Pos) {
+		t.Fatalf("spawned inside a block at %v", p.Pos)
+	}
+	if p.Pos[1] != ground+3 {
+		t.Errorf("feet at %v, want lifted to the top of the wall at %d", p.Pos[1], ground+3)
+	}
+}
+
+func TestFallsAndLandsExactlyOnTheGround(t *testing.T) {
+	w := arena()
+	p := Player{Pos: [3]float64{64, 40, 64}}
+	run(t, w, &p, Input{}, 5)
+	if p.OnGround || p.Vel[1] >= 0 {
+		t.Fatalf("after 5 ticks in the air: on ground %v, speed %v", p.OnGround, p.Vel[1])
+	}
+	run(t, w, &p, Input{}, 200)
+	if !p.OnGround || p.Pos[1] != ground || p.Vel[1] != 0 {
+		t.Errorf("came to rest at height %v, speed %v, on ground %v", p.Pos[1], p.Vel[1], p.OnGround)
+	}
+}
+
+func TestAFastFallDoesNotPassThroughAThinFloor(t *testing.T) {
+	w := arena()
+	p := Player{Pos: [3]float64{64, 120, 64}, Vel: [3]float64{0, -maxFall, 0}}
+	for i := 0; i < 300; i++ {
+		run(t, w, &p, Input{}, 1)
+		if p.OnGround && p.Pos[1] != ground {
+			t.Fatalf("tick %d: on the ground at height %v, above the floor at %d", i, p.Pos[1], ground)
+		}
+	}
+	if p.Pos[1] != ground {
+		t.Errorf("came to rest at height %v, want %d", p.Pos[1], ground)
+	}
+}
+
+func TestWalkingReachesWalkSpeedInTheFacingDirection(t *testing.T) {
+	for _, c := range []struct {
+		name     string
+		in       Input
+		dx, dz   float64 // expected direction
+		wantFast float64
+	}{
+		{"forward facing +X", Input{Forward: 1}, 1, 0, walkSpeed},
+		{"forward facing +Z", Input{Forward: 1, Yaw: math.Pi / 2}, 0, 1, walkSpeed},
+		{"backward facing +X", Input{Forward: -1}, -1, 0, walkSpeed},
+		{"right facing +X", Input{Right: 1}, 0, 1, walkSpeed},
+		{"sprint", Input{Forward: 1, Sprint: true}, 1, 0, sprintSpeed},
+		{"diagonal is no faster", Input{Forward: 1, Right: 1}, math.Sqrt2 / 2, math.Sqrt2 / 2, walkSpeed},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			w := arena()
+			p := Spawn(w, 64, 64)
+			run(t, w, &p, c.in, 120)
+			if !near(p.Vel[0], c.dx*c.wantFast) || !near(p.Vel[2], c.dz*c.wantFast) {
+				t.Errorf("velocity (%v, %v), want (%v, %v)", p.Vel[0], p.Vel[2], c.dx*c.wantFast, c.dz*c.wantFast)
+			}
+			if p.Pos[1] != ground {
+				t.Errorf("height changed to %v while walking on flat ground", p.Pos[1])
+			}
+		})
+	}
+}
+
+func TestStopsWhenTheKeysAreReleased(t *testing.T) {
+	w := arena()
+	p := Spawn(w, 64, 64)
+	run(t, w, &p, Input{Forward: 1}, 60)
+	run(t, w, &p, Input{}, 60)
+	if math.Hypot(p.Vel[0], p.Vel[2]) > 1e-6 {
+		t.Errorf("still moving at (%v, %v) a second after letting go", p.Vel[0], p.Vel[2])
+	}
+}
+
+func TestAWallStopsThePlayerFlushAgainstIt(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		yaw  float64
+		axis int
+		want float64
+	}{
+		{"+X", 0, 0, 70 - HalfWidth},
+		{"-X", math.Pi, 0, 58 + HalfWidth},
+		{"+Z", math.Pi / 2, 2, 70 - HalfWidth},
+		{"-Z", -math.Pi / 2, 2, 58 + HalfWidth},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			w := arena()
+			// A square room of walls four blocks high around the spawn.
+			fill(w, 57, ground, 57, 71, ground+4, 58, world.Stone)
+			fill(w, 57, ground, 70, 71, ground+4, 71, world.Stone)
+			fill(w, 57, ground, 57, 58, ground+4, 71, world.Stone)
+			fill(w, 70, ground, 57, 71, ground+4, 71, world.Stone)
+			p := Spawn(w, 64, 64)
+			run(t, w, &p, Input{Forward: 1, Sprint: true, Yaw: c.yaw}, 240)
+			if !near(p.Pos[c.axis], c.want) {
+				t.Errorf("stopped at %v, want %v", p.Pos[c.axis], c.want)
+			}
+			if p.Pos[1] != ground {
+				t.Errorf("height %v, want %d: a four-block wall must not be climbed", p.Pos[1], ground)
+			}
+		})
+	}
+}
+
+func TestSlidesAlongAWallHitAtAnAngle(t *testing.T) {
+	w := arena()
+	fill(w, 70, ground, 0, 71, ground+4, 128, world.Stone)
+	p := Spawn(w, 64, 64)
+	run(t, w, &p, Input{Forward: 1, Yaw: math.Pi / 4}, 240)
+	if !near(p.Pos[0], 70-HalfWidth) {
+		t.Errorf("x = %v, want flush against the wall", p.Pos[0])
+	}
+	if p.Pos[2] < 80 {
+		t.Errorf("z = %v: the player should keep sliding along the wall", p.Pos[2])
+	}
+}
+
+// stairs builds steps that rise by `rise` blocks every 3 blocks along +X,
+// starting at x = 70.
+func stairs(w *world.World, rise, steps int) {
+	for i := 0; i < steps; i++ {
+		fill(w, 70+3*i, ground, 0, 128, ground+rise*(i+1), 128, world.Stone)
+	}
+}
+
+func TestWalksUpOneBlockStepsWithoutJumping(t *testing.T) {
+	w := arena()
+	stairs(w, 1, 6)
+	p := Spawn(w, 64, 64)
+	run(t, w, &p, Input{Forward: 1}, 400)
+	if p.Pos[1] != ground+6 {
+		t.Errorf("height %v, want the top of six steps at %d", p.Pos[1], ground+6)
+	}
+}
+
+func TestDoesNotWalkUpTwoBlockSteps(t *testing.T) {
+	w := arena()
+	stairs(w, 2, 3)
+	p := Spawn(w, 64, 64)
+	run(t, w, &p, Input{Forward: 1}, 400)
+	if p.Pos[1] != ground || !near(p.Pos[0], 70-HalfWidth) {
+		t.Errorf("at x %v height %v, want stopped at the foot of the first step", p.Pos[0], p.Pos[1])
+	}
+}
+
+func TestDoesNotStepUpWithoutHeadroom(t *testing.T) {
+	w := arena()
+	stairs(w, 1, 1)
+	// A ceiling that leaves room to stand on the floor but not on the step.
+	top := ground + int(math.Ceil(Height))
+	fill(w, 60, top, 0, 128, top+1, 128, world.Stone)
+	p := Spawn(w, 64, 64)
+	p.Pos[1] = ground // Spawn put the player on top of the ceiling
+	run(t, w, &p, Input{Forward: 1}, 240)
+	if p.Pos[1] != ground || !near(p.Pos[0], 70-HalfWidth) {
+		t.Errorf("at x %v height %v, want stopped at the step", p.Pos[0], p.Pos[1])
+	}
+}
+
+func TestTheEyeGlidesUpAStep(t *testing.T) {
+	w := arena()
+	stairs(w, 1, 1)
+	p := Spawn(w, 64, 64)
+	_, last, _ := p.Eye()
+	for i := 0; i < 240; i++ {
+		p.Step(w, Input{Forward: 1})
+		_, eye, _ := p.Eye()
+		if rise := eye - last; rise > 0.25 {
+			t.Fatalf("tick %d: the eye rose %v blocks in one tick", i, rise)
+		}
+		last = eye
+	}
+	if p.Pos[1] != ground+1 || !near(last, ground+1+EyeHeight) {
+		t.Errorf("feet at %v, eye at %v: want both settled on the step", p.Pos[1], last)
+	}
+}
+
+func TestJumpClearsTwoBlocksButNotThree(t *testing.T) {
+	w := arena()
+	p := Spawn(w, 64, 64)
+	p.Step(w, Input{}) // one tick to find the ground underfoot
+	peak := 0.0
+	p.Step(w, Input{Jump: true})
+	for i := 0; i < 120; i++ {
+		p.Step(w, Input{})
+		peak = math.Max(peak, p.Pos[1]-ground)
+	}
+	if peak <= 2 || peak >= 3 {
+		t.Errorf("a jump rises %v blocks, want more than 2 and less than 3", peak)
+	}
+	if !p.OnGround || p.Pos[1] != ground {
+		t.Errorf("did not land: height %v", p.Pos[1])
+	}
+
+	for rise, wantOver := range map[int]bool{2: true, 3: false} {
+		w := arena()
+		stairs(w, rise, 1)
+		p := Spawn(w, 64, 64)
+		run(t, w, &p, Input{Forward: 1, Jump: true}, 200)
+		run(t, w, &p, Input{}, 60) // let go and land
+		if over := p.Pos[1] == float64(ground+rise); over != wantOver {
+			t.Errorf("a %d-block ledge: got over = %v, want %v (height %v)", rise, over, wantOver, p.Pos[1])
+		}
+	}
+}
+
+func TestNoJumpInTheAir(t *testing.T) {
+	w := arena()
+	p := Player{Pos: [3]float64{64, 60, 64}}
+	for i := 0; i < 30; i++ {
+		p.Step(w, Input{Jump: true})
+		if p.Vel[1] > 0 {
+			t.Fatalf("tick %d: moving up at %v while falling", i, p.Vel[1])
+		}
+	}
+}
+
+func TestACeilingStopsAJump(t *testing.T) {
+	w := arena()
+	top := ground + int(math.Ceil(Height)) + 1 // 1.4 blocks of headroom
+	fill(w, 0, top, 0, 128, top+1, 128, world.Stone)
+	p := Player{Pos: [3]float64{64, ground, 64}}
+	highest := 0.0
+	for i := 0; i < 60; i++ {
+		in := Input{Jump: i == 1}
+		p.Step(w, in)
+		if blocked(w, p.Pos) {
+			t.Fatalf("tick %d: inside a block at %v", i, p.Pos)
+		}
+		highest = math.Max(highest, p.Pos[1]+Height)
+	}
+	if !near(highest, float64(top)) {
+		t.Errorf("the head reached %v, want it stopped at the ceiling at %d", highest, top)
+	}
+}
+
+func TestCannotLeaveTheWorld(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		yaw  float64
+		axis int
+	}{{"-X", math.Pi, 0}, {"-Z", -math.Pi / 2, 2}} {
+		t.Run(c.name, func(t *testing.T) {
+			w := arena()
+			p := Spawn(w, 6, 6)
+			run(t, w, &p, Input{Forward: 1, Sprint: true, Jump: true, Yaw: c.yaw}, 300)
+			if !near(p.Pos[c.axis], HalfWidth) {
+				t.Errorf("at %v, want stopped at the world edge at %v", p.Pos[c.axis], HalfWidth)
+			}
+		})
+	}
+	t.Run("the far corner", func(t *testing.T) {
+		w := &world.World{}
+		p := Player{Pos: [3]float64{world.WorldSizeX - 4, 0, world.WorldSizeZ - 4}}
+		run(t, w, &p, Input{Forward: 1, Sprint: true, Yaw: math.Pi / 4}, 300)
+		if !near(p.Pos[0], world.WorldSizeX-HalfWidth) || !near(p.Pos[2], world.WorldSizeZ-HalfWidth) || p.Pos[1] != 0 {
+			t.Errorf("at %v, want stopped in the corner on the world floor", p.Pos)
+		}
+	})
+}
+
+// pool digs nothing: it stacks water `depth` blocks deep on the arena floor
+// from x = 40 to 70, with a stone bank from x = 70 whose top is `bank` blocks
+// above the water surface.
+func pool(depth, bank int) *world.World {
+	w := arena()
+	fill(w, 40, ground, 40, 70, ground+depth, 90, world.Water)
+	fill(w, 70, ground, 40, 128, ground+depth+bank, 90, world.Stone)
+	return w
+}
+
+func TestSinksSlowlyAndSwimsUp(t *testing.T) {
+	w := pool(12, 1)
+	surface := float64(ground + 12)
+	p := Player{Pos: [3]float64{55, surface - 6, 64}}
+	for i := 0; i < 90; i++ {
+		p.Step(w, Input{})
+		if !p.Swimming {
+			t.Fatalf("tick %d: not swimming while under water", i)
+		}
+		if p.Vel[1] < -maxSink {
+			t.Fatalf("tick %d: sinking at %v, faster than %v", i, p.Vel[1], maxSink)
+		}
+	}
+	if p.Vel[1] >= 0 {
+		t.Fatalf("not sinking: speed %v", p.Vel[1])
+	}
+	low := p.Pos[1]
+	run(t, w, &p, Input{Jump: true}, 60)
+	if p.Pos[1] <= low+2 {
+		t.Errorf("swam up only %v blocks in a second", p.Pos[1]-low)
+	}
+
+	// Holding the swim key keeps the head above water and the feet in it.
+	for i := 0; i < 300; i++ {
+		p.Step(w, Input{Jump: true})
+		if i > 120 && (p.Pos[1] > surface || p.Pos[1]+Height < surface) {
+			t.Fatalf("tick %d: feet at %v with the surface at %v", i, p.Pos[1], surface)
+		}
+	}
+}
+
+func TestSwimmingIsSlowerThanWalking(t *testing.T) {
+	w := pool(12, 1)
+	p := Player{Pos: [3]float64{45, ground + 5, 64}}
+	run(t, w, &p, Input{Forward: 1}, 60)
+	if got := p.Vel[0]; got < 1 || got > walkSpeed*swimFactor+1e-6 {
+		t.Errorf("swimming at %v, want between 1 and %v", got, walkSpeed*swimFactor)
+	}
+}
+
+func TestClimbsOutOfDeepWaterOntoABank(t *testing.T) {
+	for bank, wantOut := range map[int]bool{1: true, 2: true, 3: false, 4: false} {
+		w := pool(12, bank)
+		p := Player{Pos: [3]float64{60, ground + 4, 64}}
+		out := false
+		for i := 0; i < 600 && !out; i++ {
+			run(t, w, &p, Input{Forward: 1, Jump: true}, 1)
+			out = p.OnGround && p.Pos[0] > 71 && p.Pos[1] == float64(ground+12+bank)
+		}
+		if out != wantOut {
+			t.Errorf("a bank %d above the water: got out = %v, want %v (at %v)", bank, out, wantOut, p.Pos)
+		}
+	}
+}
+
+func TestWalksOutOfShallowWaterUpABeach(t *testing.T) {
+	w := arena()
+	fill(w, 40, ground, 40, 70, ground+3, 90, world.Water)
+	stairs(w, 1, 5) // the beach rises one block at a time from under the water
+	p := Player{Pos: [3]float64{60, ground, 64}}
+	run(t, w, &p, Input{Forward: 1}, 300)
+	if p.Pos[1] != ground+5 {
+		t.Errorf("height %v, want the top of the beach at %d", p.Pos[1], ground+5)
+	}
+}
+
+func TestFreeLiftsAPlayerOutOfTheGround(t *testing.T) {
+	w := arena()
+	fill(w, 60, ground, 60, 68, ground+7, 68, world.Stone)
+	p := Player{Pos: [3]float64{64, ground + 2.5, 64}}
+	p.Free(w)
+	if p.Pos[1] != ground+7 {
+		t.Errorf("feet at %v, want the top of the block at %d", p.Pos[1], ground+7)
+	}
+	q := Player{Pos: [3]float64{20, ground + 2.5, 20}}
+	q.Free(w)
+	if q.Pos[1] != ground+2.5 {
+		t.Errorf("a player in open air was moved to %v", q.Pos[1])
+	}
+}
+
+func TestFreeAndSpawnBringAPlayerIntoTheWorld(t *testing.T) {
+	w := arena()
+	p := Player{Pos: [3]float64{-50, -20, world.WorldSizeZ + 9}}
+	p.Free(w)
+	if want := [3]float64{HalfWidth, 0, world.WorldSizeZ - HalfWidth}; p.Pos != want {
+		t.Errorf("freed to %v, want %v", p.Pos, want)
+	}
+	q := Spawn(w, -3, 1e9)
+	if blocked(w, q.Pos) || q.Pos[0] != HalfWidth || q.Pos[2] != world.WorldSizeZ-HalfWidth {
+		t.Errorf("spawned at %v, want the nearest column inside the world", q.Pos)
+	}
+}
+
+func TestFreeCopesWithAPositionThatIsNotANumber(t *testing.T) {
+	w := arena()
+	p := Player{Pos: [3]float64{math.NaN(), math.NaN(), math.Inf(1)}}
+	p.Free(w)
+	if want := [3]float64{HalfWidth, 0, world.WorldSizeZ - HalfWidth}; p.Pos != want { // no arena floor out there
+		t.Errorf("freed to %v, want %v", p.Pos, want)
+	}
+}
+
+func TestBadInputMovesNothing(t *testing.T) {
+	w := arena()
+	for _, in := range []Input{
+		{Forward: math.NaN()},
+		{Forward: 1, Right: math.Inf(1)},
+		{Forward: 1, Yaw: math.NaN()},
+		{Forward: 1, Yaw: math.Inf(-1)},
+	} {
+		p := Spawn(w, 64, 64)
+		run(t, w, &p, in, 30)
+		if p.Pos != [3]float64{64, ground, 64} {
+			t.Errorf("input %+v moved the player to %v", in, p.Pos)
+		}
+	}
+	// Input past full tilt is no faster than full tilt.
+	p := Spawn(w, 64, 64)
+	run(t, w, &p, Input{Forward: 50}, 120)
+	if !near(p.Vel[0], walkSpeed) {
+		t.Errorf("speed %v with an oversized input, want %v", p.Vel[0], walkSpeed)
+	}
+}
+
+func TestSameInputsGiveTheSameMovement(t *testing.T) {
+	walk := func() Player {
+		w := arena()
+		stairs(w, 1, 4)
+		p := Spawn(w, 64, 64)
+		rng := rand.New(rand.NewSource(7))
+		for i := 0; i < 600; i++ {
+			p.Step(w, Input{Forward: 1, Right: rng.Float64() - 0.5, Yaw: rng.Float64(), Jump: rng.Intn(9) == 0})
+		}
+		return p
+	}
+	if a, b := walk(), walk(); a != b {
+		t.Errorf("two identical runs ended differently:\n%+v\n%+v", a, b)
+	}
+}
+
+// TestNeverEntersABlockInTheValley wanders the generated valley with random
+// input and checks the body after every tick.
+func TestNeverEntersABlockInTheValley(t *testing.T) {
+	w := worldgen.Generate(1)
+	starts := [][2]float64{
+		{world.WorldSizeX / 2, world.WorldSizeZ / 5},      // south shore
+		{world.WorldSizeX / 2, world.WorldSizeZ * 0.42},   // the lake
+		{world.WorldSizeX / 2, world.WorldSizeZ * 0.86},   // the peak
+		{world.WorldSizeX * 0.25, world.WorldSizeZ * 0.3}, // wooded hills
+		{3, 3}, // a corner of the mountain ring
+	}
+	for n, at := range starts {
+		rng := rand.New(rand.NewSource(int64(n) + 1))
+		p := Spawn(w, at[0], at[1])
+		if blocked(w, p.Pos) {
+			t.Fatalf("start %d: spawned inside a block at %v", n, p.Pos)
+		}
+		in := Input{}
+		for i := 0; i < 6000; i++ {
+			if i%45 == 0 {
+				in = Input{
+					Forward: float64(rng.Intn(3) - 1),
+					Right:   float64(rng.Intn(3) - 1),
+					Yaw:     rng.Float64() * 2 * math.Pi,
+					Jump:    rng.Intn(3) == 0,
+					Sprint:  rng.Intn(2) == 0,
+				}
+			}
+			p.Step(w, in)
+			if blocked(w, p.Pos) {
+				t.Fatalf("start %d tick %d: inside a block at %v", n, i, p.Pos)
+			}
+			for a := 0; a < 3; a++ {
+				if math.IsNaN(p.Pos[a]) || math.IsNaN(p.Vel[a]) {
+					t.Fatalf("start %d tick %d: not a number in %+v", n, i, p)
+				}
+			}
+		}
+	}
+}
+
+func TestClockTurnsFramesIntoWholeTicks(t *testing.T) {
+	var c Clock
+	total := 0
+	for i := 0; i < 144; i++ { // one second of frames at 144 a second
+		ticks, into := c.Advance(1.0 / 144)
+		if into < 0 || into >= 1 {
+			t.Fatalf("frame %d: %v of the way into the next tick", i, into)
+		}
+		total += ticks
+	}
+	if total < 59 || total > 60 {
+		t.Errorf("%d ticks in one second, want 60", total)
+	}
+
+	var slow Clock
+	if ticks, _ := slow.Advance(10); ticks != 15 {
+		t.Errorf("a 10 second pause ran %d ticks, want it capped at 15", ticks)
+	}
+	var odd Clock
+	for _, dt := range []float64{0, -1, math.NaN()} {
+		if ticks, into := odd.Advance(dt); ticks != 0 || into != 0 {
+			t.Errorf("a frame time of %v ran %d ticks, %v into the next", dt, ticks, into)
+		}
+	}
+}
