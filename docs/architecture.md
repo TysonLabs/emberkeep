@@ -38,7 +38,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
-| `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, third-person steering, and the character's walking animation. No graphics library dependency |
+| `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
+| `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming. No graphics library dependency |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 
@@ -75,8 +76,11 @@ The rules are in `internal/physics`. The numbers are constants at the top of
   any frame rate. A pause longer than 0.25 s is dropped, not replayed.
 - The same inputs always give the same movement. This is what lets the server
   run the same code and check what a client claims.
-- Walking is 4.5 m/s and sprinting 7 m/s. A jump rises about 1.3 m: it clears
-  a ledge of two blocks, not three.
+- Running is 4.5 m/s and sprinting 7 m/s. Straight backwards is 65% of a
+  run, and less slow on a backward diagonal. Sprinting needs forward movement.
+- Speed builds up over about a fifth of a second and dies away a little
+  faster. In the air there is far less control.
+- A jump rises about 1.3 m: it clears a ledge of two blocks, not three.
 - Collision is tested one axis at a time, in moves shorter than one block, so
   the player stops exactly at a block face and slides along walls.
 - A ledge of one block is walked up without a jump. The move is tried again
@@ -126,12 +130,40 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   stops the camera 0.25 m short of the first solid one, so it never looks
   through a wall, even one the line only clips at a corner. The camera also
   stays inside the world. Water does not stop it; leaves do.
-- The character is a placeholder built from boxes, drawn by the client in
-  `scene.go`. `view.Gait` swings its arms and legs by the distance walked.
+- The character is a placeholder built from boxes with joints at the hips,
+  knees, shoulders, elbows, waist and neck, drawn by the client in `scene.go`.
+- `internal/pose` gives its pose each frame from the body's speed, split
+  into forwards and sideways, its upward speed, and whether it is on the
+  ground or swimming. See "The character's animation" below.
+- The drawn body turns to the way it walks over a moment (`pose.Turn`). The
+  physics body turns at once.
+- The head looks where the camera looks, within limits.
 - The character is drawn in third person and while flying. It is not drawn in
   first person, so the player has no visible hands or body there yet.
 - The character is not lit and takes no fog.
 - First person has no reticule yet. It comes with block editing.
+
+## The character's animation
+
+`internal/pose` is stylised, not simulated: each movement is a simple curve.
+
+- An `Animator` holds the state between frames. `Advance` takes what the body
+  is doing; `Pose` returns the joint angles and the height of the hips.
+- The stride runs with the distance covered, so feet do not slide. A faster
+  body takes longer strides, swings its limbs wider, and leans further.
+- Knees fold as a leg swings through. Each arm goes with the opposite leg.
+- On the ground the hips sit where the lower foot just touches it. That gives
+  the rise and fall of each step, and keeps feet out of the ground.
+- Walking backwards and sideways use the same stride, pointed that way.
+- In the air: a knee comes up while rising, and the arms spread while falling.
+- A landing crouches by how fast the fall was. A step down does not crouch.
+- In deep water: a stroke and a kick when moving, and treading water when
+  still.
+- The chest rises and falls with breathing.
+- One kind of movement blends into the next over a fraction of a second. A
+  test checks that no joint jumps between frames, whatever the input does.
+- The animation is for show only. It never changes where the body is, so the
+  server does not need it.
 
 ## Editing blocks
 

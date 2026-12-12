@@ -32,8 +32,15 @@ const (
 	sprintSpeed = 14.0
 	stepHeight  = 1.0 // the tallest ledge walked up without a jump
 
-	// grip is how much of the gap to the wanted speed closes each tick.
-	groundGrip = 0.30
+	// backFactor is the speed going straight backwards. People are slower
+	// backwards than forwards.
+	backFactor = 0.65
+
+	// grip is how much of the gap to the wanted speed closes each tick. On
+	// the ground it takes about a fifth of a second to reach a run, and a
+	// little less to stop.
+	groundGrip = 0.17
+	stopGrip   = 0.24
 	airGrip    = 0.04
 	waterGrip  = 0.10
 
@@ -189,14 +196,22 @@ func (p *Player) Step(w *world.World, in Input) {
 		forward, right = forward/l, right/l
 	}
 	speed, grip := walkSpeed, airGrip
-	if in.Sprint {
-		speed = sprintSpeed
+	if in.Sprint && forward > 0 {
+		speed = sprintSpeed // there is no sprinting backwards or sideways
+	}
+	if forward < 0 {
+		// Slower the more of the movement is backwards.
+		back := -forward / math.Hypot(forward, right)
+		speed *= 1 - (1-backFactor)*back
 	}
 	switch {
 	case p.Swimming:
 		speed, grip = speed*swimFactor, waterGrip
 	case p.OnGround:
 		grip = groundGrip
+		if forward == 0 && right == 0 {
+			grip = stopGrip
+		}
 		if wading {
 			speed *= wadeFactor
 		}

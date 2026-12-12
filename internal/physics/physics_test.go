@@ -100,7 +100,10 @@ func TestWalkingReachesWalkSpeedInTheFacingDirection(t *testing.T) {
 	}{
 		{"forward facing +X", Input{Forward: 1}, 1, 0, walkSpeed},
 		{"forward facing +Z", Input{Forward: 1, Yaw: math.Pi / 2}, 0, 1, walkSpeed},
-		{"backward facing +X", Input{Forward: -1}, -1, 0, walkSpeed},
+		{"backward is slower", Input{Forward: -1}, -1, 0, walkSpeed * backFactor},
+		{"backward does not sprint", Input{Forward: -1, Sprint: true}, -1, 0, walkSpeed * backFactor},
+		{"sideways does not sprint", Input{Right: 1, Sprint: true}, 0, 1, walkSpeed},
+		{"backward on a diagonal is part way", Input{Forward: -1, Right: 1}, -math.Sqrt2 / 2, math.Sqrt2 / 2, walkSpeed * (1 - (1-backFactor)*math.Sqrt2/2)},
 		{"right facing +X", Input{Right: 1}, 0, 1, walkSpeed},
 		{"sprint", Input{Forward: 1, Sprint: true}, 1, 0, sprintSpeed},
 		{"diagonal is no faster", Input{Forward: 1, Right: 1}, math.Sqrt2 / 2, math.Sqrt2 / 2, walkSpeed},
@@ -593,5 +596,51 @@ func TestClockTurnsFramesIntoWholeTicks(t *testing.T) {
 		if ticks, into := odd.Advance(dt); ticks != 0 || into != 0 {
 			t.Errorf("a frame time of %v ran %d ticks, %v into the next", dt, ticks, into)
 		}
+	}
+}
+
+// TestSpeedBuildsUpAndDiesAway is the feel of starting and stopping: not
+// instant, and not sluggish.
+func TestSpeedBuildsUpAndDiesAway(t *testing.T) {
+	w := arena()
+	p := Spawn(w, 64, 64)
+	run(t, w, &p, Input{}, 2)
+
+	// Ticks to reach 90% of a run from a standstill.
+	ticks := 0
+	for ; p.Vel[0] < 0.9*walkSpeed; ticks++ {
+		if ticks > 600 {
+			t.Fatal("never reached a run")
+		}
+		p.Step(w, Input{Forward: 1})
+		if ticks == 0 && p.Vel[0] > 0.25*walkSpeed {
+			t.Errorf("after one tick the speed is %v: that is a snap, not a start", p.Vel[0])
+		}
+	}
+	if s := float64(ticks) * Tick; s < 0.15 || s > 0.3 {
+		t.Errorf("reaching a run takes %.2f s, want 0.15 to 0.3", s)
+	}
+
+	run(t, w, &p, Input{Forward: 1}, 120)
+	ticks = 0
+	for ; p.Vel[0] > 0.1*walkSpeed; ticks++ {
+		if ticks > 600 {
+			t.Fatal("never stopped")
+		}
+		p.Step(w, Input{})
+	}
+	stop := float64(ticks) * Tick
+	if stop < 0.08 || stop > 0.22 {
+		t.Errorf("stopping takes %.2f s, want 0.08 to 0.22", stop)
+	}
+
+	// In the air there is far less control than on the ground.
+	q := Spawn(w, 64, 64)
+	q.Pos[1] += 40
+	for i := 0; i < 12; i++ {
+		q.Step(w, Input{Forward: 1})
+	}
+	if q.OnGround || q.Vel[0] > 0.5*walkSpeed {
+		t.Errorf("after 0.2 s in the air: on the ground %v, speed %v, want well under a run", q.OnGround, q.Vel[0])
 	}
 }

@@ -99,6 +99,11 @@ After you look round with the left button, the camera stays where you put
 it, also while you walk. Press the right button to turn your character to
 where the camera looks.
 
+Movement has a little weight. Speed builds up as you start and dies away as
+you stop. Backwards is slower than forwards, and you can only sprint
+forwards. In third person your character turns, leans into a run, bends its
+knees, jumps, lands and swims, and its head follows where you look.
+
 ### Building
 
 - A frame shows the blocks you aim at. In first person you aim with the

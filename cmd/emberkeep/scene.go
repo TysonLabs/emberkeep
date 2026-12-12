@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -240,17 +241,17 @@ func upload(m *mesh.Mesh) rl.Mesh {
 	return gpu
 }
 
-// figure is the player's character as seen from outside: where the feet are,
-// which way it faces, and how far the limbs are through their swing. Angles
-// are in radians.
+// figure is the player's character as seen from outside: where the feet of
+// its body are, which way it faces in radians, and its pose.
 type figure struct {
 	x, y, z float32
 	yaw     float32
-	swing   float32
+	pose    pose.Pose
 }
 
-// The character is a placeholder built from boxes, 3.6 blocks (1.8 m) tall.
-// Sizes are in blocks: x is forwards, y is up, z is to the character's right.
+// The character is a placeholder built from boxes with joints, 3.6 blocks
+// (1.8 m) tall. Sizes are in blocks: x is forwards, y is up, z is to the
+// character's right. The lengths of its bones are in the pose package.
 var (
 	skin   = rl.NewColor(226, 172, 132, 255)
 	hair   = rl.NewColor(84, 52, 30, 255)
@@ -270,38 +271,79 @@ func box(cx, cy, cz, sx, sy, sz float32, c rl.Color) {
 	rl.DrawCubeWiresV(at, size, edge)
 }
 
-// limb draws an arm or a leg hanging from a pivot and swung forwards by an
-// angle in radians. foot is the colour and height of its lowest part, or a
-// height of 0 for none.
-func limb(pivotY, z, angle, length, thick float32, c rl.Color, foot rl.Color, footHeight float32) {
+// Turns about the character's axes, by an angle in radians.
+func pitch(a float64)  { rl.Rotatef(float32(a)*rl.Rad2deg, 0, 0, 1) }  // positive lifts what points forwards
+func tilt(a float64)   { rl.Rotatef(float32(a)*rl.Rad2deg, 1, 0, 0) }  // positive tips the top to the right
+func swivel(a float64) { rl.Rotatef(-float32(a)*rl.Rad2deg, 0, 1, 0) } // positive turns to the right
+
+// leg draws one leg hanging from the hip joint at the origin. side is +1 for
+// the right leg and -1 for the left.
+func leg(p *pose.Pose, i int, side float32) {
 	rl.PushMatrix()
-	rl.Translatef(0, pivotY, z)
-	rl.Rotatef(angle*rl.Rad2deg, 0, 0, 1)
-	box(0, -(length-footHeight)/2, 0, thick, length-footHeight, thick, c)
-	if footHeight > 0 {
-		box(0.03, -length+footHeight/2, 0, thick+0.06, footHeight, thick+0.06, foot)
-	}
+	rl.Translatef(0, 0, side*0.21)
+	tilt(-float64(side) * p.HipOut[i])
+	pitch(p.Hip[i])
+	box(0, -pose.Thigh/2, 0, 0.4, pose.Thigh+0.06, 0.38, hose)
+	rl.Translatef(0, -pose.Thigh, 0)
+	pitch(-p.Knee[i])
+	box(0, -pose.Shin/2+0.12, 0, 0.34, pose.Shin-0.2, 0.34, hose)
+	box(0, -pose.Shin+0.14, 0, 0.4, 0.34, 0.4, boot)                // the top of the boot
+	box(0.1, -pose.Shin-pose.Foot/2, 0, 0.62, pose.Foot, 0.4, boot) // the foot, longer in front
+	rl.PopMatrix()
+}
+
+// arm draws one arm hanging from the shoulder joint at the origin.
+func arm(p *pose.Pose, i int, side float32) {
+	rl.PushMatrix()
+	tilt(-float64(side) * p.ArmOut[i])
+	pitch(p.Arm[i])
+	box(0, -pose.UpperArm/2+0.04, 0, 0.3, pose.UpperArm+0.08, 0.28, sleeve)
+	rl.Translatef(0, -pose.UpperArm, 0)
+	pitch(p.Elbow[i])
+	box(0, -pose.Forearm/2+0.08, 0, 0.25, pose.Forearm-0.12, 0.24, sleeve)
+	box(0, -pose.Forearm+0.04, 0, 0.23, 0.24, 0.2, skin) // the hand
 	rl.PopMatrix()
 }
 
 // draw renders the character. It must be called inside the 3D view.
 func (f *figure) draw() {
+	p := &f.pose
 	rl.PushMatrix()
-	rl.Translatef(f.x, f.y, f.z)
+	rl.Translatef(f.x, f.y+float32(p.Hips), f.z)
 	// A yaw of 0 faces +X, and a positive yaw turns towards +Z.
-	rl.Rotatef(-f.yaw*rl.Rad2deg, 0, 1, 0)
+	swivel(float64(f.yaw))
 
-	limb(1.5, 0.24, f.swing, 1.5, 0.42, hose, boot, 0.4)   // right leg
-	limb(1.5, -0.24, -f.swing, 1.5, 0.42, hose, boot, 0.4) // left leg
-	box(0, 2.15, 0, 0.5, 1.3, 0.92, tunic)
-	box(0, 1.58, 0, 0.56, 0.16, 0.98, belt)
-	limb(2.75, 0.63, -f.swing, 1.25, 0.3, sleeve, skin, 0.28) // right arm
-	limb(2.75, -0.63, f.swing, 1.25, 0.3, sleeve, skin, 0.28) // left arm
-	box(0, 3.18, 0, 0.76, 0.76, 0.76, skin)
-	box(-0.03, 3.5, 0, 0.84, 0.2, 0.84, hair)     // the top of the head
-	box(-0.36, 3.2, 0, 0.14, 0.6, 0.84, hair)     // the back of the head
-	box(0.385, 3.26, 0.17, 0.02, 0.1, 0.12, edge) // eyes
-	box(0.385, 3.26, -0.17, 0.02, 0.1, 0.12, edge)
+	leg(p, pose.Right, 1)
+	leg(p, pose.Left, -1)
+	box(0, 0, 0, 0.46, 0.3, 0.8, tunic) // the hips, which do not tip with the torso
+
+	// The torso and everything on it tips about the hips.
+	pitch(-p.Lean)
+	tilt(p.Roll)
+	box(0, 0.16, 0, 0.5, 0.14, 0.84, belt)
+	swivel(p.Twist)
+	chest := 0.5 + 0.035*float32(p.Breath)
+	box(0, 0.42, 0, 0.44, 0.44, 0.76, tunic)           // the waist
+	box(0, 0.86, 0, chest, pose.Torso-0.6, 0.9, tunic) // the chest
+	for i, side := range [2]float32{1, -1} {
+		rl.PushMatrix()
+		rl.Translatef(0, pose.Torso-0.1, side*0.59)
+		arm(p, i, side)
+		rl.PopMatrix()
+	}
+
+	rl.Translatef(0, pose.Torso, 0)
+	box(0, pose.Neck/2, 0, 0.24, pose.Neck+0.1, 0.26, skin)
+	rl.Translatef(0, pose.Neck, 0)
+	swivel(p.HeadYaw)
+	pitch(p.HeadPitch)
+	const h = pose.Head
+	box(0, h/2, 0, h, h, h, skin)
+	box(-0.03, h-0.06, 0, h+0.08, 0.2, h+0.08, hair)        // the top of the head
+	box(-h/2+0.03, h/2+0.04, 0, 0.14, h-0.12, h+0.08, hair) // the back of the head
+	box(h/2+0.005, h/2+0.06, 0.15, 0.02, 0.1, 0.11, edge)   // eyes
+	box(h/2+0.005, h/2+0.06, -0.15, 0.02, 0.1, 0.11, edge)
+	box(h/2+0.03, h/2-0.06, 0, 0.06, 0.1, 0.1, skin) // nose
 
 	rl.PopMatrix()
 }

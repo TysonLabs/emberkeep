@@ -50,10 +50,11 @@ Done (3a, walking):
 - Gravity, jumping, and collision with blocks.
 - Half-metre steps are walked up without a jump.
 - Swimming, and climbing out of the water onto a bank.
-- Sprinting.
+- Sprinting. Speed builds up and dies away, and backwards is slower.
 - The F key switches between walking and the fly camera.
 - The V key switches between first person and third person. A placeholder
-  character with a walking animation is shown in third person, with an aiming
+  character with joints is shown in third person. It runs, jumps, lands and
+  swims, and turns its head to where you look. There is an aiming
   reticule. The right mouse button turns the character, the left looks round
   it, and both together run forward.
 - Distance fog, and an underwater view.
