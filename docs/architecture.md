@@ -140,6 +140,12 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   choose from: each has its own bone lengths (`pose.Body`), thickness,
   colours and outfit. M switches design. This is a choosing aid, not a
   character creator.
+- `cmd/emberkeep/voxel.go` is a mock-up of fine-voxel characters: each body
+  part is sculpted in code from voxels of 1/16 block, meshed with hidden
+  faces removed, and hung on the same joints. Three gear sets show the same
+  body in three tiers of armour with a weapon. Glowing voxels are drawn at
+  full brightness. Nothing is an item yet: there are no gear slots, and the
+  parts are not loaded from files.
 - The animation scales with the body: shorter legs take shorter, quicker
   steps and bounce less.
 - The physics body is 1.8 m tall for every design. The third-person camera

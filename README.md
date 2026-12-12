@@ -48,7 +48,7 @@ The valley fills in around you over the first second or two.
 | `-seed N` | Generate the world from seed `N` (default 1) |
 | `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
 | `-third` | Start in the third-person view |
-| `-model N` | Start with character design `N`, from 1 to 6 |
+| `-model N` | Start with character design `N`, from 1 to 9 |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
@@ -122,6 +122,12 @@ build and outfit. One will become the player character; the others may become
 roles or other people of the valley.
 
 ![Six character designs, each standing and running](docs/images/character-options.png)
+
+Designs 7 to 9 are a mock-up of the direction now preferred: a character
+sculpted from small voxels of about 3 cm, wearing gear in three tiers. The
+body is the same in all three; only the gear changes.
+
+![One voxel character in starter cloth, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
 
 ### Building
 

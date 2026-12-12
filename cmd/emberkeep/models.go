@@ -36,6 +36,10 @@ type model struct {
 	cape      bool
 	apron     bool
 	lantern   bool // an ember lantern at the belt
+
+	// vox, when set, is a character sculpted from small voxels. It is drawn
+	// in place of the boxes.
+	vox *voxParts
 }
 
 const (
@@ -163,6 +167,10 @@ func (m *model) drawArm(p *pose.Pose, i int, side float32) {
 // draw renders the character in a pose with the hips at the origin, facing
 // +X. It must be called inside the 3D view.
 func (m *model) draw(p *pose.Pose) {
+	if m.vox != nil {
+		m.vox.draw(&m.body, p)
+		return
+	}
 	torso, neck, h := float32(m.body.Torso), float32(m.body.Neck), float32(m.body.Head)
 
 	m.drawLeg(p, pose.Right, 1)

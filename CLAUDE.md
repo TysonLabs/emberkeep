@@ -17,7 +17,8 @@ game design, the architecture decisions, and the roadmap.
   `-pose run -orbit 120` (with `-third`) to check the character: `-pose`
   takes stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread,
   and `-orbit` turns the camera round the character in degrees. `-model N`
-  picks one of the character designs in `cmd/emberkeep/models.go`.
+  picks one of the character designs in `cmd/emberkeep/models.go` and
+  `voxel.go`, and `-boom N` sets the camera distance for a closer picture.
 
 ## Rules
 

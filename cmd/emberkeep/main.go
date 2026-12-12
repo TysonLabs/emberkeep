@@ -53,6 +53,10 @@ const (
 	screenshotFrames = 10
 )
 
+// boomLength is the third-person camera's distance in use. It is boom
+// unless a screenshot asks for a closer look.
+var boomLength = boom
+
 func init() {
 	// The window and the graphics context must stay on the main thread.
 	runtime.LockOSThread()
@@ -67,6 +71,7 @@ func main() {
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
 	design := flag.Int("model", 1, "which character design to start with, from 1")
+	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
 	flag.Parse()
 	if *seed > 1<<32-1 {
@@ -77,10 +82,15 @@ func main() {
 		fmt.Fprintln(os.Stderr, "emberkeep: -x and -z must be numbers")
 		os.Exit(2)
 	}
-	if *design < 1 || *design > len(models) {
-		fmt.Fprintf(os.Stderr, "emberkeep: -model must be from 1 to %d\n", len(models))
+	if *design < 1 {
+		fmt.Fprintln(os.Stderr, "emberkeep: -model must be 1 or more")
 		os.Exit(2)
 	}
+	if !(*closeUp >= 1 && *closeUp <= 40) {
+		fmt.Fprintln(os.Stderr, "emberkeep: -boom must be from 1 to 40")
+		os.Exit(2)
+	}
+	boomLength = *closeUp
 	if _, known := poses[*strike]; !known || math.IsNaN(*orbit) || math.IsInf(*orbit, 0) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -pose must be a pose that -help lists, and -orbit a number")
 		os.Exit(2)
@@ -187,7 +197,7 @@ func (g *game) aim() {
 		fx, fy, fz := g.cam.Forward()
 		back := [3]float64{-float64(fx), -float64(fy), -float64(fz)}
 		at[1] += view.Reach(g.valley, at, [3]float64{0, 1, 0}, boomLift)
-		reach := view.Reach(g.valley, at, back, boom)
+		reach := view.Reach(g.valley, at, back, boomLength)
 		at = [3]float64{at[0] + back[0]*reach, at[1] + back[1]*reach, at[2] + back[2]*reach}
 	}
 	g.cam.X, g.cam.Y, g.cam.Z = float32(at[0]), float32(at[1]), float32(at[2])
@@ -572,7 +582,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	valley := worldgen.Generate(seed)
 	g := newGame(valley, x, z)
 	g.third = third
-	g.wear(design)
 	if strike != "" || orbit != 0 {
 		g.strike(strike, orbit)
 	}
@@ -598,6 +607,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return err
 	}
 	defer sc.unload()
+	loadVoxelModels()
+	if design >= len(models) {
+		return fmt.Errorf("-model must be from 1 to %d", len(models))
+	}
+	g.wear(design)
 
 	// toggled is the player's choice to let the mouse turn the view, where
 	// that is a choice. captured is what the cursor is doing now.
