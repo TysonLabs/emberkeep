@@ -6,7 +6,7 @@ Milestones in build order. Each one ends with something you can run.
 |---|---|---|
 | 1 | One textured chunk and a fly camera | Done |
 | 2 | Generated valley terrain across many chunks | Done |
-| 3 | Walking with collision; placing and breaking blocks | Not started |
+| 3 | Walking with collision; placing and breaking blocks | In progress |
 | 4 | Server split: the world lives in the server, the client loads chunks over a socket | Not started |
 | 5 | Saving, and a second player | Not started |
 | 6 | Entities: a simple monster that chases and can be hit | Not started |
@@ -41,3 +41,26 @@ and the server.
 Not in this milestone: collision, editing blocks, saving, and the server. The
 world is 256 m across, half the 500 m target; see the
 [architecture notes](architecture.md) for why.
+
+## Milestone 3 in detail
+
+Done (3a, walking):
+
+- You start on foot, in first person, on the south shore.
+- Gravity, jumping, and collision with blocks.
+- Half-metre steps are walked up without a jump.
+- Swimming, and climbing out of the water onto a bank.
+- Sprinting.
+- The F key switches between walking and the fly camera.
+- Distance fog, and an underwater view.
+- Taller trees with headroom under every canopy.
+
+Still to do (3b, building):
+
+- Aim at a block and see it highlighted.
+- Break a block, and place one next to it.
+- A 2 × 2 × 2 brush, so building with half-metre blocks is not slow.
+- Re-mesh only the chunks that changed.
+- A hotbar to pick the block type.
+
+Not in this milestone: saving, the server, health, and fall damage.

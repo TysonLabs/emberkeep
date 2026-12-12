@@ -105,5 +105,6 @@ Four roles. Together they teach how a group fights.
    frost dragon that stole the fire because it was cold would be stranger.
 3. Who lived in the valley before, and what happened to them?
 4. Are there friendly characters in the keep, such as a smith or a trader?
-5. First-person or third-person camera for combat?
+5. First-person or third-person camera for combat? The game is first-person
+   for now. Third person needs a character model and animation first.
 6. How long is a season in real time?
