@@ -38,7 +38,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
-| `internal/view` | Third-person maths: how far the camera can sit behind the player, and the character's walking animation. No graphics library dependency |
+| `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, third-person steering, and the character's walking animation. No graphics library dependency |
+| `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 
 Packages under `internal/` do not import the graphics library. Only code
@@ -131,6 +132,26 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   first person, so the player has no visible hands or body there yet.
 - The character is not lit and takes no fog.
 - First person has no reticule yet. It comes with block editing.
+
+## Editing blocks
+
+The rules are written and tested. The client does not use them yet.
+
+- `view.Pick` finds the block a line points at, and the empty cell just
+  before it, where a new block would go. It walks every cell on the line, the
+  same way the camera does. Water is looked through. Leaves are not.
+- `view.ScreenRay` gives the line of sight through any point on the screen,
+  for aiming with the cursor.
+- Edits work on groups: cubes of 1, 2 or 4 blocks a side, lined up on a grid
+  from the world's origin (`build.Group`). Two edits side by side never
+  overlap or leave a gap.
+- `build.Break` turns a group to air and leaves water alone.
+- `build.Place` fills the empty cells of a group and keeps blocks already
+  there. Water counts as empty. It changes nothing if any cell it would fill
+  overlaps a keep-out box, such as a player's body.
+- Each edit lists the chunks to draw again: the changed cells' own chunks, and
+  the neighbour chunk for a cell on a chunk border.
+- Two building blocks exist besides the natural ones: planks and brick.
 
 ## Rendering today
 
