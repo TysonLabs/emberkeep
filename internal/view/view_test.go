@@ -1,0 +1,187 @@
+package view
+
+import (
+	"math"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+func near(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
+
+func wall(w *world.World, x int) {
+	for y := 0; y < 40; y++ {
+		for z := 0; z < 128; z++ {
+			w.Set(x, y, z, world.Stone)
+		}
+	}
+}
+
+func TestReachIsTheFullLengthInOpenAir(t *testing.T) {
+	w := &world.World{}
+	for _, dir := range [][3]float64{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {0.6, 0.8, 0}} {
+		if got := Reach(w, [3]float64{64, 20, 64}, dir, 9); got != 9 {
+			t.Errorf("direction %v: reach %v, want the full 9", dir, got)
+		}
+	}
+}
+
+func TestReachStopsShortOfAWall(t *testing.T) {
+	w := &world.World{}
+	wall(w, 70) // its near face is at x = 70
+	wall(w, 58) // its near face is at x = 59
+	from := [3]float64{64, 20, 64}
+	for _, c := range []struct {
+		dir  [3]float64
+		face float64 // distance from the start to the wall's face
+	}{{[3]float64{1, 0, 0}, 6}, {[3]float64{-1, 0, 0}, 5}} {
+		got := Reach(w, from, c.dir, 20)
+		if got > c.face-margin+1e-9 || got < c.face-margin-probe {
+			t.Errorf("direction %v: reach %v, want just under %v (the face less the margin)", c.dir, got, c.face-margin)
+		}
+		// The camera position itself must be open.
+		p := [3]float64{from[0] + c.dir[0]*got, from[1], from[2]}
+		if !open(w, p) {
+			t.Errorf("direction %v: the camera at reach %v is inside a block", c.dir, got)
+		}
+	}
+}
+
+func TestReachDoesNotSkipAThinWall(t *testing.T) {
+	w := &world.World{}
+	wall(w, 70)
+	// Along a slanted line the wall is still one block thick in x.
+	dir := [3]float64{math.Sqrt(0.5), 0, math.Sqrt(0.5)}
+	if got := Reach(w, [3]float64{64, 20, 30}, dir, 40); got > 6*math.Sqrt2 {
+		t.Errorf("reach %v passes through the wall %v away", got, 6*math.Sqrt2)
+	}
+}
+
+func TestReachIsZeroWithNoRoom(t *testing.T) {
+	w := &world.World{}
+	wall(w, 65)
+	from := [3]float64{64.8, 20, 64} // 0.2 from the wall: less than the margin
+	if got := Reach(w, from, [3]float64{1, 0, 0}, 9); got != 0 {
+		t.Errorf("reach %v beside a wall, want 0", got)
+	}
+	if got := Reach(w, [3]float64{65.5, 20, 64}, [3]float64{1, 0, 0}, 9); got != 0 {
+		t.Errorf("reach %v from inside a block, want 0", got)
+	}
+	if got := Reach(w, [3]float64{64, 20, 64}, [3]float64{-1, 0, 0}, 0); got != 0 {
+		t.Errorf("reach %v for a length of 0, want 0", got)
+	}
+}
+
+func TestReachStaysInsideTheWorld(t *testing.T) {
+	w := &world.World{}
+	if got := Reach(w, [3]float64{3, 20, 64}, [3]float64{-1, 0, 0}, 9); got > 3-margin+1e-9 {
+		t.Errorf("reach %v goes past the world's west edge 3 away", got)
+	}
+	if got := Reach(w, [3]float64{64, 2, 64}, [3]float64{0, -1, 0}, 9); got > 2-margin+1e-9 {
+		t.Errorf("reach %v goes below the world floor 2 away", got)
+	}
+	if got := Reach(w, [3]float64{64, world.WorldSizeY - 2, 64}, [3]float64{0, 1, 0}, 9); got != 9 {
+		t.Errorf("reach %v above the world, want the full 9: the top is open", got)
+	}
+}
+
+func TestReachIgnoresWaterAndStopsAtLeaves(t *testing.T) {
+	w := &world.World{}
+	for x := 66; x < 70; x++ {
+		w.Set(x, 20, 64, world.Water)
+	}
+	if got := Reach(w, [3]float64{64.5, 20.5, 64.5}, [3]float64{1, 0, 0}, 9); got != 9 {
+		t.Errorf("reach %v through water, want the full 9", got)
+	}
+	w.Set(68, 20, 64, world.Leaves)
+	if got := Reach(w, [3]float64{64.5, 20.5, 64.5}, [3]float64{1, 0, 0}, 9); got >= 3.5 {
+		t.Errorf("reach %v passes leaves 3.5 away", got)
+	}
+}
+
+func TestReachWithValuesThatAreNotNumbers(t *testing.T) {
+	w := &world.World{}
+	nan, inf := math.NaN(), math.Inf(1)
+	ok := [3]float64{64, 20, 64}
+	for _, c := range []struct {
+		from, dir [3]float64
+		length    float64
+	}{
+		{[3]float64{nan, 20, 64}, [3]float64{1, 0, 0}, 9},
+		{ok, [3]float64{nan, 0, 0}, 9},
+		{ok, [3]float64{1, 0, 0}, nan},
+		{ok, [3]float64{1, 0, 0}, inf},
+		{ok, [3]float64{inf, 0, 0}, 9},
+	} {
+		if got := Reach(w, c.from, c.dir, c.length); got != 0 {
+			t.Errorf("Reach(%v, %v, %v) = %v, want 0", c.from, c.dir, c.length, got)
+		}
+	}
+}
+
+func TestGaitSwingsWhileWalkingAndRestsWhenStill(t *testing.T) {
+	var g Gait
+	if g.Swing() != 0 {
+		t.Fatalf("a new gait swings %v, want 0", g.Swing())
+	}
+	widest, forwards, backwards := 0.0, false, false
+	for i := 0; i < 240; i++ { // four seconds of walking
+		g.Advance(9, 1.0/60)
+		s := g.Swing()
+		widest = math.Max(widest, math.Abs(s))
+		forwards, backwards = forwards || s > 0.3, backwards || s < -0.3
+	}
+	if !forwards || !backwards {
+		t.Errorf("the limbs did not swing both ways (forwards %v, backwards %v)", forwards, backwards)
+	}
+	if widest > fullSwing+1e-9 || widest < fullSwing*0.9 {
+		t.Errorf("widest swing %v, want close to %v and never more", widest, fullSwing)
+	}
+	for i := 0; i < 120; i++ {
+		g.Advance(0, 1.0/60)
+	}
+	if g.Swing() != 0 || g != (Gait{}) {
+		t.Errorf("two seconds after stopping the gait is %+v, want at rest", g)
+	}
+}
+
+func TestGaitStrideMatchesTheDistanceWalked(t *testing.T) {
+	// The same distance at different frame rates ends at the same point.
+	var a, b Gait
+	for i := 0; i < 600; i++ {
+		a.Advance(9, 1.0/60)
+	}
+	for i := 0; i < 1440; i++ {
+		b.Advance(9, 1.0/144)
+	}
+	if d := math.Abs(a.phase - b.phase); d > 1e-6 && math.Abs(d-2*math.Pi) > 1e-6 {
+		t.Errorf("stride phase %v at 60 frames a second, %v at 144", a.phase, b.phase)
+	}
+	// A faster walk swings wider, up to the limit.
+	var slow, fast Gait
+	for i := 0; i < 120; i++ {
+		slow.Advance(3, 1.0/60)
+		fast.Advance(30, 1.0/60)
+	}
+	if !(slow.width < fast.width) || !near(fast.width, 1) {
+		t.Errorf("swing width %v slow, %v fast: want slow < fast = 1", slow.width, fast.width)
+	}
+}
+
+func TestGaitIgnoresBadValues(t *testing.T) {
+	var g Gait
+	g.Advance(9, 0.5)
+	before := g
+	for _, c := range [][2]float64{{math.NaN(), 0.1}, {math.Inf(1), 0.1}, {9, math.NaN()}, {9, -1}, {9, 0}, {9, math.Inf(1)}} {
+		g.Advance(c[0], c[1])
+		if g != before {
+			t.Fatalf("Advance(%v, %v) changed the gait to %+v", c[0], c[1], g)
+		}
+	}
+	// Walking backwards swings the same as forwards.
+	var back Gait
+	back.Advance(-9, 0.5)
+	if back != before {
+		t.Errorf("gait %+v walking backwards, %+v forwards", back, before)
+	}
+}

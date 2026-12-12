@@ -15,6 +15,8 @@ fight. See the [roadmap](docs/roadmap.md) for what comes next.
 
 ![Standing on the south shore: trees, the lake ahead, and hills fading into the distance](docs/images/milestone-3a.png)
 
+![Third person: the character on the shore, seen from behind](docs/images/third-person.png)
+
 ![The valley from above: a lake with sandy shores, trees on green hills, and grey mountains behind](docs/images/milestone-2.png)
 
 ## Run it
@@ -42,6 +44,7 @@ The valley fills in around you over the first second or two.
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
 | `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
+| `-third` | Start in the third-person view |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 
 ### Controls
@@ -52,10 +55,16 @@ The valley fills in around you over the first second or two.
 | Space | Jump. In water, swim up | Up |
 | Left Shift | | Down |
 | Left Ctrl | Sprint | Five times faster |
+| V | Switch between first person and third person | |
+| Mouse wheel | In third person, move the camera closer or further | |
 | F | Start flying | Drop back into your body where the camera is |
 | Mouse | Look | Look |
 | Tab | Free or capture the mouse | The same |
 | Esc | Quit | Quit |
+
+The game starts in first person. In third person the camera follows behind
+your character and moves closer when a wall or a tree is in the way. While
+flying you can see your character standing where you left it.
 
 On foot you walk up half-metre steps without jumping. A jump clears a ledge
 of 1 m. Hold Space against a bank to climb out of the water.

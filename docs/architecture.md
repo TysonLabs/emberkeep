@@ -38,6 +38,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
+| `internal/view` | Third-person maths: how far the camera can sit behind the player, and the character's walking animation. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 
 Packages under `internal/` do not import the graphics library. Only code
@@ -94,6 +95,22 @@ The rules are in `internal/physics`. The numbers are constants at the top of
   the body at the camera, or at the nearest place to it where a body fits.
 
 Not yet: fall damage, ladders, crouching, and any limit on swimming.
+
+## Point of view today
+
+- First person is the default. The V key switches to third person and back.
+- In third person the camera turns about a point 0.6 m above the eye and sits
+  4.5 m behind it on the line of sight. The mouse wheel changes the distance
+  between 2 m and 12 m.
+- `view.Reach` tests points along that line and stops the camera 0.25 m short
+  of the first solid block, so it never looks through a wall. The camera also
+  stays inside the world. Water does not stop it; leaves do.
+- The character is a placeholder built from boxes, drawn by the client in
+  `scene.go`. It faces where the camera looks. `view.Gait` swings its arms and
+  legs by the distance walked.
+- The character is drawn in third person and while flying. It is not drawn in
+  first person, so the player has no visible hands or body there yet.
+- The character is not lit and takes no fog.
 
 ## Rendering today
 

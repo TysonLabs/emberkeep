@@ -194,9 +194,76 @@ func (s *scene) add(list []part, m *mesh.Mesh, at rl.Matrix) []part {
 	return append(list, part{gpu, at})
 }
 
+// figure is the player's character as seen from outside: where the feet are,
+// which way it faces, and how far the limbs are through their swing. Angles
+// are in radians.
+type figure struct {
+	x, y, z float32
+	yaw     float32
+	swing   float32
+}
+
+// The character is a placeholder built from boxes, 3.6 blocks (1.8 m) tall.
+// Sizes are in blocks: x is forwards, y is up, z is to the character's right.
+var (
+	skin   = rl.NewColor(226, 172, 132, 255)
+	hair   = rl.NewColor(84, 52, 30, 255)
+	tunic  = rl.NewColor(196, 84, 40, 255)
+	sleeve = rl.NewColor(168, 68, 34, 255)
+	belt   = rl.NewColor(60, 40, 28, 255)
+	hose   = rl.NewColor(70, 74, 96, 255)
+	boot   = rl.NewColor(52, 36, 26, 255)
+	edge   = rl.NewColor(30, 22, 18, 255)
+)
+
+// box draws one part of the character with dark edges, so that parts of one
+// flat colour still read as separate shapes.
+func box(cx, cy, cz, sx, sy, sz float32, c rl.Color) {
+	at, size := rl.NewVector3(cx, cy, cz), rl.NewVector3(sx, sy, sz)
+	rl.DrawCubeV(at, size, c)
+	rl.DrawCubeWiresV(at, size, edge)
+}
+
+// limb draws an arm or a leg hanging from a pivot and swung forwards by an
+// angle in radians. foot is the colour and height of its lowest part, or a
+// height of 0 for none.
+func limb(pivotY, z, angle, length, thick float32, c rl.Color, foot rl.Color, footHeight float32) {
+	rl.PushMatrix()
+	rl.Translatef(0, pivotY, z)
+	rl.Rotatef(angle*rl.Rad2deg, 0, 0, 1)
+	box(0, -(length-footHeight)/2, 0, thick, length-footHeight, thick, c)
+	if footHeight > 0 {
+		box(0.03, -length+footHeight/2, 0, thick+0.06, footHeight, thick+0.06, foot)
+	}
+	rl.PopMatrix()
+}
+
+// draw renders the character. It must be called inside the 3D view.
+func (f *figure) draw() {
+	rl.PushMatrix()
+	rl.Translatef(f.x, f.y, f.z)
+	// A yaw of 0 faces +X, and a positive yaw turns towards +Z.
+	rl.Rotatef(-f.yaw*rl.Rad2deg, 0, 1, 0)
+
+	limb(1.5, 0.24, f.swing, 1.5, 0.42, hose, boot, 0.4)   // right leg
+	limb(1.5, -0.24, -f.swing, 1.5, 0.42, hose, boot, 0.4) // left leg
+	box(0, 2.15, 0, 0.5, 1.3, 0.92, tunic)
+	box(0, 1.58, 0, 0.56, 0.16, 0.98, belt)
+	limb(2.75, 0.63, -f.swing, 1.25, 0.3, sleeve, skin, 0.28) // right arm
+	limb(2.75, -0.63, f.swing, 1.25, 0.3, sleeve, skin, 0.28) // left arm
+	box(0, 3.18, 0, 0.76, 0.76, 0.76, skin)
+	box(-0.03, 3.5, 0, 0.84, 0.2, 0.84, hair)     // the top of the head
+	box(-0.36, 3.2, 0, 0.14, 0.6, 0.84, hair)     // the back of the head
+	box(0.385, 3.26, 0.17, 0.02, 0.1, 0.12, edge) // eyes
+	box(0.385, 3.26, -0.17, 0.02, 0.1, 0.12, edge)
+
+	rl.PopMatrix()
+}
+
 // draw clears the frame and renders the scene from the camera. underwater
 // says the camera is in water, which changes the fog and tints the view.
-func (s *scene) draw(cam *flycam.Camera, underwater bool) {
+// who is the character to show, or nil for none.
+func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure) {
 	f := airFog
 	if underwater {
 		f = waterFog
@@ -216,6 +283,12 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool) {
 	})
 	for i := range s.opaque {
 		rl.DrawMesh(s.opaque[i].mesh, s.material, s.opaque[i].transform)
+	}
+	if who != nil {
+		who.draw()
+		// Send the character to the graphics card now, before the water, so
+		// that water in front of it is blended over it.
+		rl.DrawRenderBatchActive()
 	}
 	// Water is see-through, so it is drawn after everything solid.
 	for i := range s.water {

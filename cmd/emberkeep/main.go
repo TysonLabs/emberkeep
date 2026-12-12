@@ -16,6 +16,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -27,6 +28,16 @@ const (
 	flySpeed       = 16.0  // blocks per second (8 m/s) with the fly camera
 	fastMultiplier = 5.0   // while the fast key is held, when flying
 	mouseSpeed     = 0.003 // radians per pixel of mouse movement
+
+	// The third-person camera's distance behind the player, in blocks.
+	boomStart = 9.0
+	boomMin   = 4.0
+	boomMax   = 24.0
+	boomStep  = 1.5 // per notch of the mouse wheel
+	// boomLift raises the point the third-person camera turns about above
+	// the eye, so the character stands below the middle of the screen and
+	// does not hide what the player is looking at.
+	boomLift = 1.2
 
 	// screenshotFrames is how many frames to draw after the last chunk has
 	// loaded before a -screenshot capture, so the picture has settled.
@@ -43,6 +54,7 @@ func main() {
 	screenshot := flag.String("screenshot", "", "draw the start view, save it to this PNG file, and exit")
 	startX := flag.Float64("x", world.WorldSizeX/2-30, "where to start, in blocks from the west edge")
 	startZ := flag.Float64("z", world.WorldSizeZ/5, "where to start, in blocks from the south edge")
+	third := flag.Bool("third", false, "start in the third-person view")
 	flag.Parse()
 	if *seed > 1<<32-1 {
 		fmt.Fprintln(os.Stderr, "emberkeep: -seed must fit in 32 bits")
@@ -52,7 +64,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "emberkeep: -x and -z must be numbers")
 		os.Exit(2)
 	}
-	if err := run(uint32(*seed), *screenshot, *startX, *startZ); err != nil {
+	if err := run(uint32(*seed), *screenshot, *startX, *startZ, *third); err != nil {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(1)
 	}
@@ -65,19 +77,26 @@ type game struct {
 	cam    flycam.Camera // the view; when walking it sits at the player's eye
 	flying bool          // the free camera instead of the player's body
 
+	third bool    // on foot: look from behind the player, not through their eyes
+	boom  float64 // how far behind, in blocks, when nothing is in the way
+
 	clock    physics.Clock
 	from, to [3]float64 // the eye before and after the latest tick
+	eye      [3]float64 // the eye as drawn this frame, between those two
+	facing   float32    // the way the body faces: the camera's yaw when last on foot
+	gait     view.Gait
 }
 
 // newGame stands the player on the ground at the column (x, z), or the
 // nearest one inside the world, facing the lake and the peak beyond it.
 func newGame(valley *world.World, x, z float64) *game {
-	g := &game{valley: valley}
+	g := &game{valley: valley, boom: boomStart}
 	g.player = physics.Spawn(valley, x, z)
 	g.from = eye(&g.player)
-	g.to = g.from
+	g.to, g.eye = g.from, g.from
 	g.cam = flycam.Camera{X: float32(g.to[0]), Y: float32(g.to[1]), Z: float32(g.to[2])}
 	g.cam.LookAt(world.WorldSizeX/2, worldgen.WaterLevel+14, world.WorldSizeZ*0.62)
+	g.facing = g.cam.Yaw
 	return g
 }
 
@@ -97,8 +116,42 @@ func (g *game) toggleFlying() {
 	g.player = physics.Player{Pos: [3]float64{float64(g.cam.X), float64(g.cam.Y) - physics.EyeHeight, float64(g.cam.Z)}}
 	g.player.Free(g.valley)
 	g.from = eye(&g.player)
-	g.to = g.from
+	g.to, g.eye = g.from, g.from
 	g.clock = physics.Clock{}
+}
+
+// aim puts the camera where this frame is seen from. On foot that is the
+// eye, or in third person a point above and behind it on the line of sight,
+// as far as the boom reaches before something solid is in the way.
+func (g *game) aim() {
+	if g.flying {
+		return
+	}
+	g.facing = g.cam.Yaw
+	at := g.eye
+	if g.third {
+		fx, fy, fz := g.cam.Forward()
+		back := [3]float64{-float64(fx), -float64(fy), -float64(fz)}
+		at[1] += view.Reach(g.valley, at, [3]float64{0, 1, 0}, boomLift)
+		reach := view.Reach(g.valley, at, back, g.boom)
+		at = [3]float64{at[0] + back[0]*reach, at[1] + back[1]*reach, at[2] + back[2]*reach}
+	}
+	g.cam.X, g.cam.Y, g.cam.Z = float32(at[0]), float32(at[1]), float32(at[2])
+}
+
+// figure returns the character to draw, or nil when the view is through the
+// character's own eyes.
+func (g *game) figure() *figure {
+	if !g.flying && !g.third {
+		return nil
+	}
+	return &figure{
+		x:     float32(g.eye[0]),
+		y:     float32(g.eye[1] - physics.EyeHeight),
+		z:     float32(g.eye[2]),
+		yaw:   g.facing,
+		swing: float32(g.gait.Swing()),
+	}
 }
 
 // update applies one frame of keyboard and mouse input.
@@ -121,6 +174,7 @@ func (g *game) update(captured bool, dt float32) {
 	fast := rl.IsKeyDown(rl.KeyLeftControl)
 
 	if g.flying {
+		g.gait.Advance(0, float64(dt)) // the body stands where it was left
 		step := flySpeed * dt
 		if fast {
 			step *= fastMultiplier
@@ -144,9 +198,17 @@ func (g *game) update(captured bool, dt float32) {
 		g.player.Step(g.valley, in)
 		g.to = eye(&g.player)
 	}
-	g.cam.X = float32(g.from[0] + (g.to[0]-g.from[0])*into)
-	g.cam.Y = float32(g.from[1] + (g.to[1]-g.from[1])*into)
-	g.cam.Z = float32(g.from[2] + (g.to[2]-g.from[2])*into)
+	for a := range g.eye {
+		g.eye[a] = g.from[a] + (g.to[a]-g.from[a])*into
+	}
+	g.gait.Advance(math.Hypot(g.player.Vel[0], g.player.Vel[2]), float64(dt))
+
+	if g.third {
+		wheel := float64(rl.GetMouseWheelMove())
+		if !math.IsNaN(wheel) {
+			g.boom = math.Max(boomMin, math.Min(boomMax, g.boom-wheel*boomStep))
+		}
+	}
 }
 
 // underwater reports whether the camera is in water.
@@ -155,9 +217,10 @@ func (g *game) underwater() bool {
 	return g.valley.At(int(x), int(y), int(z)) == world.Water
 }
 
-func run(seed uint32, screenshot string, x, z float64) error {
+func run(seed uint32, screenshot string, x, z float64, third bool) error {
 	valley := worldgen.Generate(seed)
 	g := newGame(valley, x, z)
+	g.third = third
 
 	// Mesh on every core but one, which is left for drawing. The chunks near
 	// the player go first, so the view fills in from the middle outwards.
@@ -203,11 +266,15 @@ func run(seed uint32, screenshot string, x, z float64) error {
 			if rl.IsKeyPressed(rl.KeyF) {
 				g.toggleFlying()
 			}
+			if rl.IsKeyPressed(rl.KeyV) && !g.flying {
+				g.third = !g.third
+			}
 			g.update(captured, rl.GetFrameTime())
 		}
+		g.aim()
 
 		rl.BeginDrawing()
-		sc.draw(&g.cam, g.underwater())
+		sc.draw(&g.cam, g.underwater(), g.figure())
 
 		if screenshot != "" && done {
 			if settled++; settled > screenshotFrames {
@@ -223,7 +290,10 @@ func run(seed uint32, screenshot string, x, z float64) error {
 			}
 		}
 
-		help := "WASD walk   Space jump or swim up   Ctrl sprint   F fly   Tab free the mouse   Esc quit"
+		help := "WASD walk   Space jump or swim up   Ctrl sprint   V third person   F fly   Tab free the mouse   Esc quit"
+		if g.third {
+			help = "WASD walk   Space jump or swim up   Ctrl sprint   V first person   Wheel zoom   F fly   Tab free the mouse   Esc quit"
+		}
 		if g.flying {
 			help = "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc quit"
 		}

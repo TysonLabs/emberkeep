@@ -52,6 +52,8 @@ Done (3a, walking):
 - Swimming, and climbing out of the water onto a bank.
 - Sprinting.
 - The F key switches between walking and the fly camera.
+- The V key switches between first person and third person. A placeholder
+  character with a walking animation is shown in third person.
 - Distance fog, and an underwater view.
 - Taller trees with headroom under every canopy.
 
