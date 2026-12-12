@@ -36,14 +36,8 @@ func TestReachStopsShortOfAWall(t *testing.T) {
 		face float64 // distance from the start to the wall's face
 	}{{[3]float64{1, 0, 0}, 6}, {[3]float64{-1, 0, 0}, 5}} {
 		got := Reach(w, from, c.dir, 20)
-		// Half a block short of the face, give or take one probe step.
-		if got > c.face-0.5+1e-9 || got < c.face-0.75 {
-			t.Errorf("direction %v: reach %v, want between %v and %v", c.dir, got, c.face-0.75, c.face-0.5)
-		}
-		// The camera position itself must be open.
-		p := [3]float64{from[0] + c.dir[0]*got, from[1], from[2]}
-		if !open(w, p) {
-			t.Errorf("direction %v: the camera at reach %v is inside a block", c.dir, got)
+		if !near(got, c.face-0.5) {
+			t.Errorf("direction %v: reach %v, want %v: half a block short of the face", c.dir, got, c.face-0.5)
 		}
 	}
 }
@@ -53,8 +47,36 @@ func TestReachDoesNotSkipAThinWall(t *testing.T) {
 	wall(w, 70)
 	// Along a slanted line the wall is still one block thick in x.
 	dir := [3]float64{math.Sqrt(0.5), 0, math.Sqrt(0.5)}
-	if got := Reach(w, [3]float64{64, 20, 30}, dir, 40); got > 6*math.Sqrt2 {
-		t.Errorf("reach %v passes through the wall %v away", got, 6*math.Sqrt2)
+	if got := Reach(w, [3]float64{64, 20, 30}, dir, 40); !near(got, 6*math.Sqrt2-0.5) {
+		t.Errorf("reach %v, want %v: half a block short of the wall", got, 6*math.Sqrt2-0.5)
+	}
+	// A direction of no length goes nowhere and must not hang.
+	if got := Reach(w, [3]float64{64, 20, 30}, [3]float64{}, 7); got != 7 {
+		t.Errorf("reach %v for a direction of no length, want the full 7", got)
+	}
+}
+
+// TestReachSeesABlockClippedAtItsCorner sends the line through the corner of
+// one lone block. The line is inside the block for only 0.03 of a block,
+// which is less than any spacing of test points along it would catch.
+func TestReachSeesABlockClippedAtItsCorner(t *testing.T) {
+	w := &world.World{}
+	w.Set(66, 20, 65, world.Stone)
+	dir := [3]float64{math.Sqrt(0.5), 0, math.Sqrt(0.5)}
+	// The line is z = x - 1.977. It enters the block at x = 66.977.
+	enters := 2.977 * math.Sqrt2
+	got := Reach(w, [3]float64{64, 20.5, 62.023}, dir, 9)
+	if math.Abs(got-(enters-0.5)) > 1e-6 {
+		t.Errorf("reach %v, want %v: half a block short of the corner %v away", got, enters-0.5, enters)
+	}
+}
+
+func TestReachStopsShortOfABlockJustPastItsLength(t *testing.T) {
+	w := &world.World{}
+	wall(w, 70)
+	// The wall is 6 away. A boom of 5.8 would end 0.2 from it.
+	if got := Reach(w, [3]float64{64, 20, 64}, [3]float64{1, 0, 0}, 5.8); math.Abs(got-5.5) > 1e-9 {
+		t.Errorf("reach %v, want 5.5: half a block short of the wall", got)
 	}
 }
 
@@ -76,11 +98,11 @@ func TestReachIsZeroWithNoRoom(t *testing.T) {
 
 func TestReachStaysInsideTheWorld(t *testing.T) {
 	w := &world.World{}
-	if got := Reach(w, [3]float64{3, 20, 64}, [3]float64{-1, 0, 0}, 9); got > 3-margin+1e-9 {
-		t.Errorf("reach %v goes past the world's west edge 3 away", got)
+	if got := Reach(w, [3]float64{3, 20, 64}, [3]float64{-1, 0, 0}, 9); !near(got, 2.5) {
+		t.Errorf("reach %v, want 2.5: half a block short of the world's west edge 3 away", got)
 	}
-	if got := Reach(w, [3]float64{64, 2, 64}, [3]float64{0, -1, 0}, 9); got > 2-margin+1e-9 {
-		t.Errorf("reach %v goes below the world floor 2 away", got)
+	if got := Reach(w, [3]float64{64, 2, 64}, [3]float64{0, -1, 0}, 9); !near(got, 1.5) {
+		t.Errorf("reach %v, want 1.5: half a block short of the world floor 2 away", got)
 	}
 	if got := Reach(w, [3]float64{64, world.WorldSizeY - 2, 64}, [3]float64{0, 1, 0}, 9); got != 9 {
 		t.Errorf("reach %v above the world, want the full 9: the top is open", got)
@@ -96,8 +118,8 @@ func TestReachIgnoresWaterAndStopsAtLeaves(t *testing.T) {
 		t.Errorf("reach %v through water, want the full 9", got)
 	}
 	w.Set(68, 20, 64, world.Leaves)
-	if got := Reach(w, [3]float64{64.5, 20.5, 64.5}, [3]float64{1, 0, 0}, 9); got >= 3.5 {
-		t.Errorf("reach %v passes leaves 3.5 away", got)
+	if got := Reach(w, [3]float64{64.5, 20.5, 64.5}, [3]float64{1, 0, 0}, 9); !near(got, 3) {
+		t.Errorf("reach %v, want 3: half a block short of leaves 3.5 away", got)
 	}
 }
 

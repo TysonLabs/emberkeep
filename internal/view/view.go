@@ -9,47 +9,68 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-const (
-	// probe is the distance between the points tested along the camera's
-	// line. It is well under one block, so no block is skipped.
-	probe = 0.2
-	// margin keeps the camera this far in front of whatever stopped it, so
-	// the view does not cut into the block's face.
-	margin = 0.5
-)
+// margin keeps the camera this far in front of whatever stopped it, so the
+// view does not cut into the block's face.
+const margin = 0.5
 
-// open reports whether a camera may be at a point: inside the world on X and
-// Z, above its floor, and not in a solid block. Above the world is open.
-func open(w *world.World, p [3]float64) bool {
-	x, y, z := int(math.Floor(p[0])), int(math.Floor(p[1])), int(math.Floor(p[2]))
+// open reports whether a camera may be in a cell: inside the world on X and
+// Z, above its floor, and not a solid block. Above the world is open.
+func open(w *world.World, x, y, z int) bool {
 	if y < 0 || x < 0 || x >= world.WorldSizeX || z < 0 || z >= world.WorldSizeZ {
 		return false
 	}
 	return !w.At(x, y, z).Solid()
 }
 
-// Reach returns how far a camera can go from a point along a direction before
-// something solid is in the way, up to length. The direction must be a unit
-// vector. The result is 0 when there is no room at all, or when an argument
-// is not a finite number.
+// Reach returns how far a camera can go from a point along a direction, up
+// to length, and stay half a block clear of anything solid on that line. The
+// direction must be a unit vector. The result is 0 when there is no room at
+// all, or when an argument is not a finite number.
+//
+// It visits every cell the line passes through, in order, so a block that
+// the line only clips at a corner still stops it.
 func Reach(w *world.World, from, dir [3]float64, length float64) float64 {
 	for _, v := range [...]float64{from[0], from[1], from[2], dir[0], dir[1], dir[2], length} {
 		if math.IsNaN(v) || math.IsInf(v, 0) {
 			return 0
 		}
 	}
-	if length <= 0 || !open(w, from) {
+	var cell, step [3]int
+	var next, each [3]float64 // distance to the next cell border on each axis, and between borders
+	for a := range cell {
+		cell[a] = int(math.Floor(from[a]))
+		switch {
+		case dir[a] > 0:
+			step[a], each[a] = 1, 1/dir[a]
+			next[a] = (float64(cell[a]+1) - from[a]) * each[a]
+		case dir[a] < 0:
+			step[a], each[a] = -1, -1/dir[a]
+			next[a] = (from[a] - float64(cell[a])) * each[a]
+		default:
+			next[a] = math.Inf(1) // the line never leaves this cell on this axis
+		}
+	}
+	if length <= 0 || !open(w, cell[0], cell[1], cell[2]) {
 		return 0
 	}
-	for d := probe; ; d += probe {
-		at := math.Min(d, length)
-		p := [3]float64{from[0] + dir[0]*at, from[1] + dir[1]*at, from[2] + dir[2]*at}
-		if !open(w, p) {
-			return math.Max(0, d-probe-margin)
+	for {
+		// Cross the nearest border.
+		a := 0
+		if next[1] < next[a] {
+			a = 1
 		}
-		if at == length {
-			return length
+		if next[2] < next[a] {
+			a = 2
 		}
+		at := next[a]
+		if at >= length+margin {
+			return length // nothing solid on the line, or within the margin past its end
+		}
+		cell[a] += step[a]
+		if !open(w, cell[0], cell[1], cell[2]) {
+			return math.Max(0, math.Min(length, at-margin))
+		}
+		next[a] += each[a]
 	}
 }
 

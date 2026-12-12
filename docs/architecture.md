@@ -102,8 +102,9 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - In third person the camera turns about a point 0.6 m above the eye and sits
   4.5 m behind it on the line of sight. The mouse wheel changes the distance
   between 2 m and 12 m.
-- `view.Reach` tests points along that line and stops the camera 0.25 m short
-  of the first solid block, so it never looks through a wall. The camera also
+- `view.Reach` visits every block the line passes through, in order, and
+  stops the camera 0.25 m short of the first solid one, so it never looks
+  through a wall, even one the line only clips at a corner. The camera also
   stays inside the world. Water does not stop it; leaves do.
 - The character is a placeholder built from boxes, drawn by the client in
   `scene.go`. It faces where the camera looks. `view.Gait` swings its arms and
