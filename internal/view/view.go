@@ -326,6 +326,16 @@ type Tap struct {
 // comes up, if the press was a click.
 func (t *Tap) Update(down, spoil bool, dx, dy, dt float64) bool {
 	if !down {
+		// The button was still down during the interval since the previous
+		// frame. Count that last interval and its movement before deciding
+		// whether the release completes a click.
+		if t.down {
+			t.held += dt
+			t.moved += math.Hypot(dx, dy)
+			if !(t.held <= tapTime) || !(t.moved <= tapTravel) {
+				t.spoiled = true
+			}
+		}
 		clicked := t.down && !t.spoiled && !spoil
 		*t = Tap{}
 		return clicked

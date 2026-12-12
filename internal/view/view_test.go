@@ -490,3 +490,16 @@ func TestTap(t *testing.T) {
 		t.Errorf("a press with bad movement clicked on frame %d", got)
 	}
 }
+
+func TestTapCountsTheReleaseInterval(t *testing.T) {
+	// A drag can finish between the last down frame and the release frame.
+	// That final movement must still rule out the click.
+	if got := press([][4]float64{{1, 0, 0, 0}, {0, 7, 0, 0.01}}, -1); got != -1 {
+		t.Errorf("movement on release clicked on frame %d", got)
+	}
+	// Likewise, the release interval is part of how long the button was
+	// held. Without it this 0.31 second press is reported as a click.
+	if got := press([][4]float64{{1, 0, 0, 0}, {1, 0, 0, 0.20}, {0, 0, 0, 0.11}}, -1); got != -1 {
+		t.Errorf("a press held past the limit clicked on frame %d", got)
+	}
+}

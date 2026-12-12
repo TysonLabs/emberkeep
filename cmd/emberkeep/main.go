@@ -306,8 +306,12 @@ func (g *game) origin() [3]float64 {
 // view.ScreenRay: 0, 0 is the middle of the screen. The camera must already
 // be in place for this frame.
 func (g *game) look(x, y float64) target {
+	return g.lookAt(x, y, float64(rl.GetScreenWidth())/float64(rl.GetScreenHeight()))
+}
+
+// lookAt is look for a screen of a given shape: its width over its height.
+func (g *game) lookAt(x, y, aspect float64) target {
 	fx, fy, fz := g.cam.Forward()
-	aspect := float64(rl.GetScreenWidth()) / float64(rl.GetScreenHeight())
 	dir := view.ScreenRay([3]float64{float64(fx), float64(fy), float64(fz)}, fieldOfView*math.Pi/180, aspect, x, y)
 	from := [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}
 	// The third-person camera is behind the player, so the line is longer
@@ -316,6 +320,14 @@ func (g *game) look(x, y float64) target {
 	t.hit, t.before, t.ok = view.Pick(g.valley, from, dir, armReach+boom+boomLift)
 	t.ok = t.ok && view.Near(g.origin(), t.hit, armReach)
 	return t
+}
+
+// aimAtPointer aims at what is under the cursor, given in pixels on a screen
+// of a size. It is also called just before the cursor is hidden, so a click
+// acts on where the press began, also when the mouse moved since the last
+// frame.
+func (g *game) aimAtPointer(x, y, width, height float64) {
+	g.target = g.lookAt(x/width*2-1, 1-y/height*2, width/height)
 }
 
 // body is the space the player's body fills, which nothing may be built in.
@@ -401,8 +413,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		switch {
 		case !captured:
 			m := rl.GetMousePosition()
-			w, h := float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight())
-			g.target = g.look(float64(m.X)/w*2-1, 1-float64(m.Y)/h*2)
+			g.aimAtPointer(float64(m.X), float64(m.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()))
 		case e.Changed > 0:
 			g.target = target{} // what was aimed at has changed
 		}
@@ -512,6 +523,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool) error {
 				captured = want
 				if captured {
 					pointer = rl.GetMousePosition()
+					if g.third && !g.flying && done {
+						g.aimAtPointer(float64(pointer.X), float64(pointer.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()))
+					}
 					rl.DisableCursor()
 				} else {
 					rl.EnableCursor()
