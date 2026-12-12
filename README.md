@@ -82,8 +82,9 @@ The cursor is free until you hold a mouse button.
 | Q E | Strafe |
 | Space, Left Ctrl, V, F, Esc | As on foot in first person |
 
-After you look round with the left button, walking on brings the camera back
-behind your character. Standing still leaves it where you put it.
+After you look round with the left button, the camera stays where you put
+it, also while you walk. Press the right button to turn your character to
+where the camera looks.
 
 On foot you walk up half-metre steps without jumping. A jump clears a ledge
 of 1 m. Hold Space against a bank to climb out of the water.

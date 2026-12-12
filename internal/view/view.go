@@ -128,26 +128,6 @@ func Wrap(a float64) float64 {
 	return a
 }
 
-const (
-	settleRate = 3.5   // how fast a turned camera comes back, per second
-	settled    = 0.002 // an angle this small, in radians, counts as straight behind
-)
-
-// Settle returns a camera's swing away from straight behind the character,
-// dt seconds nearer to zero. It goes the short way round, and the result does
-// not depend on the frame rate.
-func Settle(swing, dt float64) float64 {
-	swing = Wrap(swing)
-	if !(dt > 0) || math.IsInf(dt, 0) {
-		return swing
-	}
-	swing *= math.Exp(-settleRate * dt)
-	if math.Abs(swing) < settled {
-		return 0
-	}
-	return swing
-}
-
 // MouseDelta returns the mouse movement to apply to the view. The first
 // frame after capturing the cursor is ignored because locking a free cursor
 // recentres it, and that synthetic movement is not a turn by the player.

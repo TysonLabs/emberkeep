@@ -233,18 +233,10 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 			// Only the camera turned: it swings round the character.
 			g.swing = view.Wrap(g.swing + float64(turn))
 		}
-		// The turn keys turn the character and the camera together.
-		keyTurn := float32(st.KeyTurn) * keyTurnSpeed * dt
-		g.cam.Look(keyTurn, 0)
-		// Moving on with the camera swung away, and not being held there,
-		// brings it back behind the character. The character keeps its
-		// heading; the camera moves.
-		moving := forward != 0 || right != 0 || keyTurn != 0
-		if g.swing != 0 && moving && !captured {
-			settled := view.Settle(g.swing, float64(dt))
-			g.cam.Look(float32(settled-g.swing), 0)
-			g.swing = settled
-		}
+		// The turn keys turn the character and the camera together. The
+		// camera keeps whatever swing it was given: it never moves back
+		// behind the character by itself.
+		g.cam.Look(float32(st.KeyTurn)*keyTurnSpeed*dt, 0)
 	} else {
 		g.swing = 0
 	}

@@ -114,9 +114,9 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   - A and D turn the character at half a turn a second. With the right button
     held they strafe. Q and E always strafe.
 - Movement keys follow the character's heading, not the camera's.
-- Moving with no mouse button held brings the swing back to zero: the camera
-  moves, the character keeps its heading (`view.Settle`). Standing still
-  leaves the camera where it was put.
+- The camera keeps its swing. It never moves back behind the character by
+  itself, also while the character walks. Pressing the right button sets the
+  swing to zero by turning the character.
 - First person and the fly camera keep ordinary mouse-look, with Tab to free
   the cursor.
 - Switching view, or coming back from flying, turns the character to face
