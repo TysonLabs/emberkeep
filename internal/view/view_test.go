@@ -36,8 +36,9 @@ func TestReachStopsShortOfAWall(t *testing.T) {
 		face float64 // distance from the start to the wall's face
 	}{{[3]float64{1, 0, 0}, 6}, {[3]float64{-1, 0, 0}, 5}} {
 		got := Reach(w, from, c.dir, 20)
-		if got > c.face-margin+1e-9 || got < c.face-margin-probe {
-			t.Errorf("direction %v: reach %v, want just under %v (the face less the margin)", c.dir, got, c.face-margin)
+		// Half a block short of the face, give or take one probe step.
+		if got > c.face-0.5+1e-9 || got < c.face-0.75 {
+			t.Errorf("direction %v: reach %v, want between %v and %v", c.dir, got, c.face-0.75, c.face-0.5)
 		}
 		// The camera position itself must be open.
 		p := [3]float64{from[0] + c.dir[0]*got, from[1], from[2]}
@@ -64,7 +65,8 @@ func TestReachIsZeroWithNoRoom(t *testing.T) {
 	if got := Reach(w, from, [3]float64{1, 0, 0}, 9); got != 0 {
 		t.Errorf("reach %v beside a wall, want 0", got)
 	}
-	if got := Reach(w, [3]float64{65.5, 20, 64}, [3]float64{1, 0, 0}, 9); got != 0 {
+	// From inside the wall, just behind its far face, with open air ahead.
+	if got := Reach(w, [3]float64{65.9, 20, 64}, [3]float64{1, 0, 0}, 9); got != 0 {
 		t.Errorf("reach %v from inside a block, want 0", got)
 	}
 	if got := Reach(w, [3]float64{64, 20, 64}, [3]float64{-1, 0, 0}, 0); got != 0 {
