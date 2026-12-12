@@ -52,8 +52,9 @@ Done (3a, walking):
 - Swimming, and climbing out of the water onto a bank.
 - Sprinting, and a dodge roll on Left Shift.
 - The F key switches between walking and the fly camera.
-- The V key switches between first person and third person. A placeholder
-  character with joints is shown in third person. It turns to the way you
+- The V key switches between first person and third person. A short, sturdy
+  character sculpted from small voxels is shown in third person, in one of
+  three sets of gear. It turns to the way you
   move and runs there with a bounce, rolls, jumps, lands and swims, and
   turns its head to where you look. There is an aiming
   reticule. The right mouse button turns the character, the left looks round
