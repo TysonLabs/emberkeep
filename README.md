@@ -9,11 +9,12 @@ cross the ice to take the Heartfire back.
 
 ## Status
 
-Early development. Milestone 1 is done: the client shows one generated chunk
-and lets you fly a camera around it. There is no gameplay yet. See the
+Early development. Milestone 1 is done, and milestone 2 is in progress: the
+game generates the whole valley, but the client still shows only one chunk of
+it, on the lake shore, with a fly camera. There is no gameplay yet. See the
 [roadmap](docs/roadmap.md) for what comes next.
 
-![One generated chunk: grass over dirt over stone](docs/images/milestone-1.png)
+![One generated chunk from milestone 1: grass over dirt over stone](docs/images/milestone-1.png)
 
 ## Run it
 

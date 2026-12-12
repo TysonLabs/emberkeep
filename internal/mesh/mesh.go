@@ -1,11 +1,14 @@
-// Package mesh turns a chunk into triangles. It draws only the faces that
-// border a non-solid block, and it does not depend on a graphics library.
+// Package mesh turns chunks into triangles. It draws only the faces that can
+// be seen, and it does not depend on a graphics library.
 package mesh
 
 import (
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
+
+// waterAlpha is how see-through water is: 0 is invisible, 255 is solid.
+const waterAlpha = 190
 
 // Mesh is a list of triangles, three vertices each, wound counter-clockwise
 // when seen from outside the block. Positions are in blocks, relative to the
@@ -19,6 +22,13 @@ type Mesh struct {
 
 // VertexCount returns the number of vertices in the mesh.
 func (m *Mesh) VertexCount() int { return len(m.Positions) / 3 }
+
+// ChunkMesh is the two meshes of one chunk. Draw every chunk's Opaque mesh
+// first, then every Water mesh with alpha blending.
+type ChunkMesh struct {
+	Opaque Mesh
+	Water  Mesh
+}
 
 type vec [3]float32
 
@@ -44,31 +54,60 @@ var sides = [6]side{
 // corners of a face in (right, up) units, as two counter-clockwise triangles.
 var corners = [6][2]float32{{0, 0}, {1, 0}, {1, 1}, {0, 0}, {1, 1}, {0, 1}}
 
-// Build meshes a chunk. Blocks outside the chunk count as air, so faces on
-// the chunk's boundary are drawn.
-func Build(c *world.Chunk) *Mesh {
-	m := new(Mesh)
+// faceVisible reports whether block b shows the face that points at the
+// neighbour cell (x, y, z), given in world coordinates.
+//
+// The world's bottom and its four outer walls are never drawn: nobody is meant
+// to see the world from below or from outside. The top is open sky.
+func faceVisible(w *world.World, b world.BlockID, x, y, z int) bool {
+	if y < 0 || x < 0 || x >= world.WorldSizeX || z < 0 || z >= world.WorldSizeZ {
+		return false
+	}
+	neighbour := w.At(x, y, z)
+	if b.Opaque() {
+		return !neighbour.Opaque()
+	}
+	// Water shows a face only against air, so the inside of a lake has none.
+	return neighbour == world.Air
+}
+
+// Build meshes the chunk at chunk coordinates (cx, cy, cz). It reads the
+// neighbouring chunks, so faces hidden by a block across a chunk border are
+// left out. A chunk outside the world gives an empty mesh.
+//
+// Build only reads the world. Several Builds may run at once, as long as
+// nothing writes to the world while they do.
+func Build(w *world.World, cx, cy, cz int) *ChunkMesh {
+	out := new(ChunkMesh)
+	c := w.Chunk(cx, cy, cz)
+	if c == nil {
+		return out
+	}
+	ox, oy, oz := cx*world.ChunkSize, cy*world.ChunkSize, cz*world.ChunkSize
 	for y := 0; y < world.ChunkSize; y++ {
 		for z := 0; z < world.ChunkSize; z++ {
 			for x := 0; x < world.ChunkSize; x++ {
 				b := c.At(x, y, z)
-				if !b.Solid() {
+				if b == world.Air {
 					continue
+				}
+				m, alpha := &out.Opaque, uint8(255)
+				if !b.Opaque() {
+					m, alpha = &out.Water, waterAlpha
 				}
 				for i := range sides {
 					s := &sides[i]
-					if c.At(x+s.offset[0], y+s.offset[1], z+s.offset[2]).Solid() {
-						continue
+					if faceVisible(w, b, ox+x+s.offset[0], oy+y+s.offset[1], oz+z+s.offset[2]) {
+						m.addFace(x, y, z, s, b.Tile(s.face), alpha)
 					}
-					m.addFace(x, y, z, s, b.Tile(s.face))
 				}
 			}
 		}
 	}
-	return m
+	return out
 }
 
-func (m *Mesh) addFace(x, y, z int, s *side, tile world.Tile) {
+func (m *Mesh) addFace(x, y, z int, s *side, tile world.Tile, alpha uint8) {
 	u0, v0, u1, v1 := atlas.UV(tile)
 	centre := vec{float32(x) + 0.5, float32(y) + 0.5, float32(z) + 0.5}
 	for _, c := range corners {
@@ -87,6 +126,6 @@ func (m *Mesh) addFace(x, y, z int, s *side, tile world.Tile) {
 		}
 		m.UVs = append(m.UVs, u, v)
 		m.Normals = append(m.Normals, s.normal[0], s.normal[1], s.normal[2])
-		m.Colors = append(m.Colors, s.shade, s.shade, s.shade, 255)
+		m.Colors = append(m.Colors, s.shade, s.shade, s.shade, alpha)
 	}
 }

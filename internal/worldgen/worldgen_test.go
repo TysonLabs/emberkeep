@@ -1,96 +1,198 @@
 package worldgen
 
 import (
+	"sync"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-func TestChunkIsDeterministic(t *testing.T) {
-	a, b := Chunk(7, 0, 0, 0), Chunk(7, 0, 0, 0)
-	if *a != *b {
-		t.Error("the same seed gave two different chunks")
+const testSeed = 7
+
+// The world is about 32 MB and takes a moment to build, so the tests share one.
+var valley = sync.OnceValue(func() *world.World { return Generate(testSeed) })
+
+func isTree(b world.BlockID) bool { return b == world.Log || b == world.Leaves }
+
+func TestGenerateIsDeterministic(t *testing.T) {
+	if *Generate(testSeed) != *valley() {
+		t.Error("the same seed gave two different worlds")
 	}
-	if other := Chunk(8, 0, 0, 0); *a == *other {
-		t.Error("two different seeds gave the same chunk")
+	if *Generate(testSeed + 1) == *valley() {
+		t.Error("two different seeds gave the same world")
 	}
 }
 
-func TestColumnsMatchHeight(t *testing.T) {
-	const seed = 7
-	c := Chunk(seed, 0, 0, 0)
-	sawSurface := false
-	for x := 0; x < world.ChunkSize; x++ {
-		for z := 0; z < world.ChunkSize; z++ {
-			h := Height(seed, x, z)
-			if h < 1 {
-				t.Fatalf("Height(%d,%d) = %d, want at least 1", x, z, h)
-			}
-			for y := 0; y < world.ChunkSize; y++ {
-				solid := c.At(x, y, z).Solid()
-				if solid != (y < h) {
-					t.Fatalf("column (%d,%d) height %d: block at y=%d is %v", x, z, h, y, c.At(x, y, z))
-				}
-			}
-			if h <= world.ChunkSize {
-				sawSurface = true
-				top := c.At(x, h-1, z)
-				if top != world.Grass && top != world.Sand {
-					t.Fatalf("column (%d,%d): surface block is %v", x, z, top)
-				}
+func TestHeightRange(t *testing.T) {
+	for x := 0; x < world.WorldSizeX; x += 3 {
+		for z := 0; z < world.WorldSizeZ; z += 3 {
+			if h := Height(testSeed, x, z); h < 1 || h > maxHeight {
+				t.Fatalf("Height(%d,%d) = %d, want 1..%d", x, z, h, maxHeight)
 			}
 		}
-	}
-	if !sawSurface {
-		t.Fatal("no column had its surface inside the chunk, so the surface check never ran")
 	}
 }
 
 func TestLayers(t *testing.T) {
 	cases := []struct {
+		top       world.BlockID
 		height, y int
 		want      world.BlockID
 	}{
-		{20, 25, world.Air},
-		{20, 20, world.Air},
-		{20, 19, world.Grass},
-		{20, 18, world.Dirt},
-		{20, 13, world.Dirt},
-		{20, 12, world.Stone},
-		{20, 0, world.Stone},
-		{sandLevel, sandLevel - 1, world.Sand},
-		{sandLevel, sandLevel - 1 - soilDepth, world.Sand},
-		{sandLevel, sandLevel - 2 - soilDepth, world.Stone},
-		{sandLevel + 1, sandLevel, world.Grass},
+		{world.Grass, 40, 45, world.Air},
+		{world.Grass, 40, 40, world.Air},
+		{world.Grass, 40, 39, world.Grass},
+		{world.Grass, 40, 38, world.Dirt},
+		{world.Grass, 40, 33, world.Dirt},
+		{world.Grass, 40, 32, world.Stone},
+		{world.Grass, 40, 0, world.Stone},
+		{world.Sand, 20, 19, world.Sand},
+		{world.Sand, 20, 13, world.Sand},
+		{world.Sand, 20, 12, world.Stone},
+		{world.Sand, 20, 20, world.Water},
+		{world.Sand, 20, WaterLevel - 1, world.Water},
+		{world.Sand, 20, WaterLevel, world.Air},
+		{world.Stone, 90, 89, world.Stone},
+		{world.Stone, 90, 88, world.Stone},
 	}
 	for _, tc := range cases {
-		if got := blockAt(tc.height, tc.y); got != tc.want {
-			t.Errorf("blockAt(height %d, y %d) = %v, want %v", tc.height, tc.y, got, tc.want)
+		if got := blockAt(tc.top, tc.height, tc.y); got != tc.want {
+			t.Errorf("blockAt(%v, height %d, y %d) = %v, want %v", tc.top, tc.height, tc.y, got, tc.want)
 		}
 	}
 }
 
-func TestChunksJoinAcrossBoundaries(t *testing.T) {
-	const seed = 7
-	// The chunk above continues the same columns: a block at local y in chunk
-	// cy=1 is the block at world y+ChunkSize.
-	upper := Chunk(seed, 0, 1, 0)
-	for x := 0; x < world.ChunkSize; x += 5 {
-		for z := 0; z < world.ChunkSize; z += 5 {
-			h := Height(seed, x, z)
-			for y := 0; y < world.ChunkSize; y++ {
-				if got, want := upper.At(x, y, z), blockAt(h, y+world.ChunkSize); got != want {
-					t.Fatalf("upper chunk (%d,%d,%d) = %v, want %v", x, y, z, got, want)
+// Every column must match Height: ground below it, then water up to the lake
+// surface, then only air or trees.
+func TestColumnsMatchHeight(t *testing.T) {
+	w := valley()
+	tops := map[world.BlockID]int{}
+	for x := 0; x < world.WorldSizeX; x += 2 {
+		for z := 0; z < world.WorldSizeZ; z += 2 {
+			h := Height(testSeed, x, z)
+			top := w.At(x, h-1, z)
+			tops[top]++
+			if top != world.Grass && top != world.Sand && top != world.Stone {
+				t.Fatalf("column (%d,%d): surface block is %v", x, z, top)
+			}
+			if (top == world.Sand) != (h <= WaterLevel+beachHeight) {
+				t.Fatalf("column (%d,%d) height %d: surface is %v", x, z, h, top)
+			}
+			for y := 0; y < world.WorldSizeY; y++ {
+				b := w.At(x, y, z)
+				switch {
+				case y < h:
+					if !b.Opaque() || isTree(b) {
+						t.Fatalf("column (%d,%d) height %d: ground block at y=%d is %v", x, z, h, y, b)
+					}
+				case y < WaterLevel:
+					if b != world.Water {
+						t.Fatalf("column (%d,%d) height %d: block at y=%d is %v, want water", x, z, h, y, b)
+					}
+				default:
+					if b != world.Air && !isTree(b) {
+						t.Fatalf("column (%d,%d) height %d: block at y=%d is %v, want air or tree", x, z, h, y, b)
+					}
 				}
 			}
 		}
 	}
-	// A neighbour in x reads the world columns next door, including negatives.
-	west := Chunk(seed, -1, 0, 0)
-	for z := 0; z < world.ChunkSize; z += 5 {
-		h := Height(seed, -1, z)
-		if got := west.At(world.ChunkSize-1, 0, z); got != blockAt(h, 0) {
-			t.Fatalf("west chunk edge column z=%d = %v, want %v", z, got, blockAt(h, 0))
+	for _, b := range []world.BlockID{world.Grass, world.Sand, world.Stone} {
+		if tops[b] == 0 {
+			t.Errorf("no column has a %v surface", b)
 		}
+	}
+}
+
+func meanHeight(x0, z0, x1, z1 int) float64 {
+	sum, n := 0, 0
+	for x := x0; x < x1; x += 2 {
+		for z := z0; z < z1; z += 2 {
+			sum += Height(testSeed, x, z)
+			n++
+		}
+	}
+	return float64(sum) / float64(n)
+}
+
+// along returns the block a fraction of the way across a world axis.
+func along(fraction float64, size int) int { return int(fraction * float64(size)) }
+
+func TestValleyShape(t *testing.T) {
+	const X, Z = world.WorldSizeX, world.WorldSizeZ
+	lakeX, lakeZBlock := X/2, along(0.5+lakeZ, Z)
+	peakX, peakZBlock := X/2, along(0.5+peakZ, Z)
+
+	if h := Height(testSeed, lakeX, lakeZBlock); h >= WaterLevel-4 {
+		t.Errorf("lake centre height %d: want a basin well below the water level %d", h, WaterLevel)
+	}
+	if got := valley().At(lakeX, WaterLevel-1, lakeZBlock); got != world.Water {
+		t.Errorf("block at the lake surface = %v, want water", got)
+	}
+	if got := valley().At(lakeX, WaterLevel, lakeZBlock); got != world.Air {
+		t.Errorf("block above the lake surface = %v, want air", got)
+	}
+
+	floor := meanHeight(X/2-60, Z/2-60, X/2+60, Z/2+60)
+	for name, edge := range map[string]float64{
+		"west":  meanHeight(0, 0, 24, Z),
+		"east":  meanHeight(X-24, 0, X, Z),
+		"south": meanHeight(0, 0, X, 24),
+		"north": meanHeight(0, Z-24, X, Z),
+	} {
+		if edge < floor+25 {
+			t.Errorf("%s edge mean height %.1f is not a mountain ring above the valley floor %.1f", name, edge, floor)
+		}
+	}
+
+	peak := Height(testSeed, peakX, peakZBlock)
+	if peak < rockLine+10 {
+		t.Errorf("peak height %d: want well above the rock line %d", peak, rockLine)
+	}
+	if got := valley().At(peakX, peak-1, peakZBlock); got != world.Stone {
+		t.Errorf("peak surface = %v, want stone", got)
+	}
+	// The peak stands above the valley floor on its own side and the far side.
+	if south := Height(testSeed, peakX, along(0.5-peakZ, Z)); peak < south+20 {
+		t.Errorf("peak height %d is not well above the opposite end's %d", peak, south)
+	}
+}
+
+func TestTrees(t *testing.T) {
+	w := valley()
+	trunks, leaves := 0, 0
+	for x := 0; x < world.WorldSizeX; x++ {
+		for z := 0; z < world.WorldSizeZ; z++ {
+			h := Height(testSeed, x, z)
+			for y := h; y < world.WorldSizeY; y++ {
+				switch w.At(x, y, z) {
+				case world.Leaves:
+					leaves++
+				case world.Log:
+					if y != h {
+						continue
+					}
+					trunks++
+					if below := w.At(x, h-1, z); below != world.Grass {
+						t.Fatalf("trunk at (%d,%d) stands on %v, want grass", x, z, below)
+					}
+					if h <= WaterLevel {
+						t.Fatalf("trunk at (%d,%d) starts under water", x, z)
+					}
+					// A trunk is one unbroken column, at least 8 blocks tall.
+					for dy := 0; dy < 8; dy++ {
+						if got := w.At(x, h+dy, z); got != world.Log {
+							t.Fatalf("trunk at (%d,%d) has %v at height +%d", x, z, got, dy)
+						}
+					}
+				}
+			}
+		}
+	}
+	if trunks < 100 {
+		t.Errorf("%d trees in the valley, want at least 100", trunks)
+	}
+	if leaves < trunks*50 {
+		t.Errorf("%d leaf blocks for %d trees: canopies are missing", leaves, trunks)
 	}
 }

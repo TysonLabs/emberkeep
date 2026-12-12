@@ -102,6 +102,31 @@ func sand(px, py int) rgb {
 	return c
 }
 
+func water(px, py int) rgb {
+	return rgb{0.16, 0.42, 0.62}.scale(0.9 + 0.2*noise(float64(px)/7, float64(py)/3, 11) + 0.04*hash(px, py, 1))
+}
+
+func logSide(px, py int) rgb {
+	return rgb{0.35, 0.24, 0.13}.scale(0.7 + 0.5*noise(float64(px)/2, float64(py)/12, 12))
+}
+
+// logTop is the cut end of a trunk: growth rings inside a ring of bark.
+func logTop(px, py int) rgb {
+	d := math.Hypot(float64(px)-15.5, float64(py)-15.5)
+	if d > 13.5 {
+		return logSide(px, py)
+	}
+	return rgb{0.62, 0.48, 0.28}.scale(0.8 + 0.2*math.Sin(d*1.4))
+}
+
+func leaves(px, py int) rgb {
+	c := rgb{0.15, 0.42, 0.12}.scale(0.6 + 0.7*noise(float64(px)/3, float64(py)/3, 13) + 0.1*hash(px, py, 1))
+	if hash(px/2, py/2, 14) > 0.8 { // dark gaps between the leaves
+		c = c.scale(0.45)
+	}
+	return c
+}
+
 // missing is a magenta and black checker, so an undefined block is obvious.
 func missing(px, py int) rgb {
 	if (px/8+py/8)%2 == 0 {
@@ -117,6 +142,10 @@ var painters = [world.TileCount]func(px, py int) rgb{
 	world.TileDirt:      dirt,
 	world.TileStone:     stone,
 	world.TileSand:      sand,
+	world.TileWater:     water,
+	world.TileLogSide:   logSide,
+	world.TileLogTop:    logTop,
+	world.TileLeaves:    leaves,
 }
 
 func channel(v float64) uint8 {

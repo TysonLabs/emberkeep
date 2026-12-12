@@ -1,5 +1,5 @@
-// Command emberkeep is the game client. At this milestone it shows one
-// generated chunk and lets you fly a camera around it.
+// Command emberkeep is the game client. It generates the valley, shows one
+// chunk of it on the lake shore, and lets you fly a camera around it.
 package main
 
 import (
@@ -30,6 +30,9 @@ const (
 	// capture, so the window has settled.
 	screenshotFrames = 10
 )
+
+// The chunk on show: on the east shore of the lake, at water level.
+const shownX, shownY, shownZ = 9, 0, 6
 
 func init() {
 	// The window and the graphics context must stay on the main thread.
@@ -66,8 +69,8 @@ func upload(m *mesh.Mesh) rl.Mesh {
 }
 
 func run(seed uint32, screenshot string) error {
-	chunkMesh := mesh.Build(worldgen.Chunk(seed, 0, 0, 0))
-	if chunkMesh.VertexCount() == 0 {
+	chunkMesh := mesh.Build(worldgen.Generate(seed), shownX, shownY, shownZ)
+	if chunkMesh.Opaque.VertexCount() == 0 {
 		return errors.New("the generated chunk has no visible faces")
 	}
 
@@ -93,8 +96,14 @@ func run(seed uint32, screenshot string) error {
 	rl.SetMaterialTexture(&material, rl.MapDiffuse, texture)
 	defer rl.UnloadMaterial(material) // also unloads the texture
 
-	gpuMesh := upload(chunkMesh)
+	gpuMesh := upload(&chunkMesh.Opaque)
 	defer rl.UnloadMesh(&gpuMesh)
+	var waterMesh rl.Mesh
+	hasWater := chunkMesh.Water.VertexCount() > 0
+	if hasWater {
+		waterMesh = upload(&chunkMesh.Water)
+		defer rl.UnloadMesh(&waterMesh)
+	}
 
 	// Start outside one corner of the chunk, looking at its middle.
 	cam := flycam.Camera{X: -18, Y: 40, Z: -18}
@@ -129,6 +138,10 @@ func run(seed uint32, screenshot string) error {
 			Projection: rl.CameraPerspective,
 		})
 		rl.DrawMesh(gpuMesh, material, rl.MatrixIdentity())
+		if hasWater {
+			// Water is see-through, so it is drawn after everything solid.
+			rl.DrawMesh(waterMesh, material, rl.MatrixIdentity())
+		}
 		rl.EndMode3D()
 
 		if screenshot != "" && frame >= screenshotFrames {
@@ -144,7 +157,7 @@ func run(seed uint32, screenshot string) error {
 		}
 
 		rl.DrawText("WASD move   Space/Shift up/down   Ctrl fast   Tab free the mouse   Esc quit", 12, 12, 18, rl.RayWhite)
-		rl.DrawText(fmt.Sprintf("%d faces   %d fps", chunkMesh.VertexCount()/6, rl.GetFPS()), 12, 36, 18, rl.RayWhite)
+		rl.DrawText(fmt.Sprintf("%d faces   %d fps", (chunkMesh.Opaque.VertexCount()+chunkMesh.Water.VertexCount())/6, rl.GetFPS()), 12, 36, 18, rl.RayWhite)
 		rl.EndDrawing()
 	}
 	if screenshot != "" {

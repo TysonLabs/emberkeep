@@ -14,7 +14,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | Block size | 0.5 m | Visibly less blocky than 1 m blocks for 8× the data; 0.25 m would cost 64× |
 | Textures | 32×32 pixels per block face, in one atlas | The target look; point-filtered so pixels stay crisp |
 | Chunk size | 32×32×32 blocks (a 16 m cube) | Small enough to mesh and send quickly |
-| World size | Fixed and small (target about 500 m × 500 m) | No endless terrain to stream; the whole world can stay loaded |
+| World size | Fixed and small: 256 m × 256 m and 64 m tall today (16 × 4 × 16 chunks); the target is about 500 m × 500 m | No endless terrain to stream; the whole world stays loaded. Growing to the target needs smaller meshes first |
 | Client library | `raylib-go` to start | Window, input, textures, and audio through a small API with no editor |
 | Group size | Co-op for 2 to 8 players | A massive online world is out of scope |
 
@@ -24,15 +24,17 @@ Technical decisions made so far, with the reason for each. Sections marked
   says metres.
 - A chunk is 32 blocks per side. A chunk coordinate is a block coordinate
   divided by 32, rounded down.
+- The world is 512 × 128 × 512 blocks. X and Z are level; Y is up. The peak is
+  at the +Z end.
 
 ## Code layout
 
 | Path | Contents |
 |---|---|
 | `cmd/emberkeep` | The game client |
-| `internal/world` | Block types, the block registry, and chunks. Shared by client and server |
-| `internal/worldgen` | Terrain generation |
-| `internal/mesh` | Turns a chunk into triangles, drawing only visible faces. No graphics library dependency, so it is unit tested |
+| `internal/world` | Block types, the block registry, chunks, and the fixed-size world that holds them. Shared by client and server |
+| `internal/worldgen` | Generates the valley: terrain, the lake, and trees |
+| `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `internal/flycam` | The free-flying camera's maths |
 
@@ -40,11 +42,32 @@ Packages under `internal/` do not import the graphics library. Only code
 under `cmd/` does. This keeps the shared code usable by a server with no
 window, and lets it be unit tested without one.
 
+## The world today
+
+- `worldgen.Generate(seed)` builds the whole world in memory, about 32 MB.
+- The terrain is rolling hills with a lake basin near the middle, a ring of
+  mountains around the edge, and one peak at the +Z end.
+- Water fills every empty block below the lake surface. Sand lies at and just
+  above the water line, grass above that, and bare stone above the rock line.
+- Trees grow on grass: a one-block trunk with a rounded canopy of leaves.
+- The same seed gives the same world on the same machine. Results can differ
+  between processor types, because the terrain maths uses floating point. This
+  is acceptable because the server is the only source of the world.
+- Blocks have two separate properties. **Solid** means nothing can move through
+  it. **Opaque** means it hides what is behind it. Water is neither.
+
 ## Rendering today
 
-- The client draws one chunk, generated from the seed at chunk (0, 0, 0).
-- The mesher emits a face only where a solid block borders a non-solid one.
-  Blocks outside the chunk count as air, so the chunk's outer faces are drawn.
+- The client generates the valley but draws only one chunk of it, on the lake
+  shore. Drawing every chunk is the next step of milestone 2.
+- The mesher emits a face of an opaque block only where it borders a block
+  that is not opaque. It reads neighbouring chunks, so faces hidden across a
+  chunk border are left out.
+- Water goes into a second mesh per chunk, drawn after the opaque one with
+  alpha blending. Water shows a face only against air.
+- The world's bottom and its four outer walls are never drawn. The top is open.
+- `mesh.BuildAsync` meshes a list of chunks on background workers. The world
+  must not be written while it runs; there is no locking yet.
 - Faces are not merged. Each visible face is two triangles.
 - Lighting is a fixed brightness per face direction, stored in vertex colours.
   It stands in for real lighting.
