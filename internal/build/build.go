@@ -157,3 +157,30 @@ func result(changed [][3]int) Edit {
 	})
 	return Edit{Changed: len(changed), Chunks: chunks}
 }
+
+// Palette is the blocks a player can place, in hotbar order.
+var Palette = []world.BlockID{
+	world.Planks, world.Brick, world.Stone, world.Dirt, world.Grass, world.Sand, world.Log, world.Leaves,
+}
+
+// DefaultSize is the brush a player starts with: 2 blocks, which is 1 m.
+const DefaultSize = 2
+
+// NextSize steps through the brush sizes: 2, then 4, then 1, then 2 again.
+// Any other size gives DefaultSize.
+func NextSize(size int) int {
+	switch size {
+	case 2:
+		return 4
+	case 4:
+		return 1
+	default:
+		return DefaultSize
+	}
+}
+
+// Turn moves a hotbar slot by a number of places and wraps round at the ends.
+func Turn(slot, by int) int {
+	n := len(Palette)
+	return ((slot+by)%n + n) % n
+}

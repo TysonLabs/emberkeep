@@ -70,10 +70,13 @@ void main() {
 }
 `
 
-// part is one mesh on the graphics card and where to draw it.
-type part struct {
-	mesh      rl.Mesh
-	transform rl.Matrix
+// drawn is one chunk on the graphics card. A mesh with no vertices is not
+// there: the chunk has nothing of that kind to draw.
+type drawn struct {
+	at     rl.Matrix
+	opaque rl.Mesh
+	water  rl.Mesh
+	faces  int
 }
 
 // fog is how blocks fade with distance. Distances are in blocks.
@@ -99,9 +102,10 @@ type scene struct {
 	material rl.Material
 	fogColor int32 // shader locations
 	fogRange int32
-	opaque   []part
-	water    []part
-	faces    int // faces on the graphics card, for the overlay
+	atlas    rl.Texture2D
+	chunks   []drawn        // in the order they first arrived
+	where    map[[3]int]int // chunk coordinates to its place in chunks
+	faces    int            // faces on the graphics card, for the overlay
 }
 
 // newScene loads the block atlas. The window must be open.
@@ -129,13 +133,18 @@ func newScene() (*scene, error) {
 		return nil, errors.New("could not compile the block shader")
 	}
 
+	// The material is finished before it goes into the scene: the library
+	// may not be handed a pointer into a Go value that holds Go pointers.
+	material := rl.LoadMaterialDefault()
+	material.Shader = shader
+	rl.SetMaterialTexture(&material, rl.MapDiffuse, texture)
 	s := &scene{
-		material: rl.LoadMaterialDefault(),
+		material: material,
 		fogColor: rl.GetShaderLocation(shader, "fogColor"),
 		fogRange: rl.GetShaderLocation(shader, "fogRange"),
+		atlas:    texture,
+		where:    map[[3]int]int{},
 	}
-	s.material.Shader = shader
-	rl.SetMaterialTexture(&s.material, rl.MapDiffuse, texture)
 	return s, nil
 }
 
@@ -145,12 +154,22 @@ func shaderLoadFailed(id, defaultID uint32) bool {
 
 // unload frees everything the scene put on the graphics card.
 func (s *scene) unload() {
-	for _, list := range [][]part{s.opaque, s.water} {
-		for i := range list {
-			rl.UnloadMesh(&list[i].mesh)
-		}
+	for i := range s.chunks {
+		s.free(&s.chunks[i])
 	}
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
+}
+
+// free takes one chunk's meshes off the graphics card.
+func (s *scene) free(d *drawn) {
+	for _, m := range []*rl.Mesh{&d.opaque, &d.water} {
+		if m.VertexCount > 0 {
+			rl.UnloadMesh(m)
+		}
+		*m = rl.Mesh{}
+	}
+	s.faces -= d.faces
+	d.faces = 0
 }
 
 // receive uploads chunk meshes that the background workers have finished,
@@ -165,9 +184,7 @@ func (s *scene) receive(meshes <-chan mesh.Result) int {
 				return taken
 			}
 			taken++
-			at := rl.MatrixTranslate(float32(r.CX*world.ChunkSize), float32(r.CY*world.ChunkSize), float32(r.CZ*world.ChunkSize))
-			s.opaque = s.add(s.opaque, &r.Mesh.Opaque, at)
-			s.water = s.add(s.water, &r.Mesh.Water, at)
+			s.put([3]int{r.CX, r.CY, r.CZ}, r.Mesh)
 		default:
 			return taken
 		}
@@ -175,10 +192,40 @@ func (s *scene) receive(meshes <-chan mesh.Result) int {
 	return taken
 }
 
-// add uploads one mesh and appends it to a draw list. An empty mesh is skipped.
-func (s *scene) add(list []part, m *mesh.Mesh, at rl.Matrix) []part {
+// remesh builds the given chunks again from the world, at once, and swaps
+// them in. It is for the few chunks an edit touches. Nothing else may be
+// reading the world for meshing at the same time.
+func (s *scene) remesh(w *world.World, chunks [][3]int) {
+	for _, c := range chunks {
+		s.put(c, mesh.Build(w, c[0], c[1], c[2]))
+	}
+}
+
+// put uploads a chunk's meshes. A chunk that is already drawn keeps its place
+// in the drawing order and has its old meshes freed.
+func (s *scene) put(c [3]int, m *mesh.ChunkMesh) {
+	i, known := s.where[c]
+	if !known {
+		if m.Opaque.VertexCount() == 0 && m.Water.VertexCount() == 0 {
+			return
+		}
+		i = len(s.chunks)
+		s.where[c] = i
+		s.chunks = append(s.chunks, drawn{
+			at: rl.MatrixTranslate(float32(c[0]*world.ChunkSize), float32(c[1]*world.ChunkSize), float32(c[2]*world.ChunkSize)),
+		})
+	}
+	d := &s.chunks[i]
+	s.free(d)
+	d.opaque, d.water = upload(&m.Opaque), upload(&m.Water)
+	d.faces = (m.Opaque.VertexCount() + m.Water.VertexCount()) / 6
+	s.faces += d.faces
+}
+
+// upload sends one mesh to the graphics card. An empty mesh gives the zero Mesh.
+func upload(m *mesh.Mesh) rl.Mesh {
 	if m.VertexCount() == 0 {
-		return list
+		return rl.Mesh{}
 	}
 	gpu := rl.Mesh{
 		VertexCount:   int32(m.VertexCount()),
@@ -190,8 +237,7 @@ func (s *scene) add(list []part, m *mesh.Mesh, at rl.Matrix) []part {
 	rl.UploadMesh(&gpu, false)
 	// The graphics card has its own copy now. Drop ours so it can be freed.
 	gpu.Vertices, gpu.Texcoords, gpu.Colors = nil, nil, nil
-	s.faces += m.VertexCount() / 6
-	return append(list, part{gpu, at})
+	return gpu
 }
 
 // figure is the player's character as seen from outside: where the feet are,
@@ -264,7 +310,9 @@ func (f *figure) draw() {
 // says the camera is in water, which changes the fog and tints the view.
 // who is the character to show, or nil for none. reticule marks the middle
 // of the screen, which is where the camera is aimed.
-func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule bool) {
+//
+// mark, when not nil, is a group of blocks to outline: the one being aimed at.
+func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule bool, mark *outline) {
 	f := airFog
 	if underwater {
 		f = waterFog
@@ -282,18 +330,27 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 		Fovy:       fieldOfView,
 		Projection: rl.CameraPerspective,
 	})
-	for i := range s.opaque {
-		rl.DrawMesh(s.opaque[i].mesh, s.material, s.opaque[i].transform)
+	for i := range s.chunks {
+		if d := &s.chunks[i]; d.opaque.VertexCount > 0 {
+			rl.DrawMesh(d.opaque, s.material, d.at)
+		}
 	}
 	if who != nil {
 		who.draw()
-		// Send the character to the graphics card now, before the water, so
-		// that water in front of it is blended over it.
+	}
+	if mark != nil {
+		mark.draw()
+	}
+	if who != nil || mark != nil {
+		// Send these to the graphics card now, before the water, so that
+		// water in front of them is blended over them.
 		rl.DrawRenderBatchActive()
 	}
 	// Water is see-through, so it is drawn after everything solid.
-	for i := range s.water {
-		rl.DrawMesh(s.water[i].mesh, s.material, s.water[i].transform)
+	for i := range s.chunks {
+		if d := &s.chunks[i]; d.water.VertexCount > 0 {
+			rl.DrawMesh(d.water, s.material, d.at)
+		}
 	}
 	rl.EndMode3D()
 	if underwater {
@@ -317,4 +374,57 @@ func drawReticule(cx, cy int32) {
 	bar(cx+gap, cy-thick/2, arm, thick)     // right
 	bar(cx-thick/2, cy-gap-arm, thick, arm) // top
 	bar(cx-thick/2, cy+gap, thick, arm)     // bottom
+}
+
+// outline is a cube of blocks to draw a frame round: its lowest corner and
+// its size in blocks.
+type outline struct {
+	min  [3]int
+	size int
+}
+
+// draw frames the cube with a dark line and a light line just outside it, so
+// it shows on both pale and dark blocks.
+func (o *outline) draw() {
+	half := float32(o.size) / 2
+	centre := rl.NewVector3(float32(o.min[0])+half, float32(o.min[1])+half, float32(o.min[2])+half)
+	for _, line := range []struct {
+		grow  float32
+		color rl.Color
+	}{{0.02, rl.NewColor(0, 0, 0, 255)}, {0.06, rl.NewColor(255, 255, 255, 255)}} {
+		side := float32(o.size) + line.grow
+		rl.DrawCubeWiresV(centre, rl.NewVector3(side, side, side), line.color)
+	}
+}
+
+// Hotbar layout, in pixels.
+const (
+	slotSize = 48
+	slotGap  = 6
+	slotPad  = 5
+)
+
+// drawHotbar draws the blocks that can be placed along the bottom of the
+// screen, with the chosen one framed, and the brush size beside them.
+func (s *scene) drawHotbar(blocks []world.BlockID, chosen, brush int) {
+	width := int32(len(blocks))*(slotSize+slotGap) - slotGap
+	x0 := (int32(rl.GetScreenWidth()) - width) / 2
+	y := int32(rl.GetScreenHeight()) - slotSize - 16
+	for i, b := range blocks {
+		x := x0 + int32(i)*(slotSize+slotGap)
+		rl.DrawRectangle(x, y, slotSize, slotSize, rl.NewColor(0, 0, 0, 120))
+		u0, v0, u1, v1 := atlas.UV(b.Tile(world.FaceSide))
+		rl.DrawTexturePro(s.atlas,
+			rl.NewRectangle(u0*atlas.Size, v0*atlas.Size, (u1-u0)*atlas.Size, (v1-v0)*atlas.Size),
+			rl.NewRectangle(float32(x+slotPad), float32(y+slotPad), slotSize-2*slotPad, slotSize-2*slotPad),
+			rl.NewVector2(0, 0), 0, rl.White)
+		frame, thick := rl.NewColor(0, 0, 0, 170), float32(2)
+		if i == chosen {
+			frame, thick = rl.NewColor(255, 255, 255, 240), 3
+		}
+		rl.DrawRectangleLinesEx(rl.NewRectangle(float32(x), float32(y), slotSize, slotSize), thick, frame)
+		rl.DrawText(fmt.Sprint(i+1), x+4, y+2, 10, rl.RayWhite)
+	}
+	label := fmt.Sprintf("%s   brush %d (B)", blocks[chosen], brush)
+	rl.DrawText(label, x0+width/2-rl.MeasureText(label, 18)/2, y-24, 18, rl.RayWhite)
 }

@@ -292,3 +292,53 @@ func unit(v float64) float64 {
 	}
 	return math.Max(-1, math.Min(1, v))
 }
+
+// Near reports whether any part of a cell is within reach of a point.
+func Near(from [3]float64, cell [3]int, reach float64) bool {
+	sum := 0.0
+	for a := range from {
+		lo := float64(cell[a])
+		d := math.Max(0, math.Max(lo-from[a], from[a]-(lo+1))) // 0 when from is level with the cell
+		sum += d * d
+	}
+	return sum <= reach*reach // false when anything is not a number
+}
+
+// Click limits: a press counts as a click when the button comes up again
+// within tapTime seconds and the mouse moved less than tapTravel pixels.
+const (
+	tapTime   = 0.3
+	tapTravel = 6.0
+)
+
+// Tap tells a click from a drag for one mouse button. In third person a
+// drag turns the view, so only a click may act on the world.
+type Tap struct {
+	down    bool
+	spoiled bool    // this press can no longer be a click
+	held    float64 // seconds since the press
+	moved   float64 // pixels the mouse has travelled since the press
+}
+
+// Update takes one frame: whether the button is down, whether something else
+// rules a click out (the other button is down), the mouse movement in pixels
+// and the frame time in seconds. It reports true on the frame the button
+// comes up, if the press was a click.
+func (t *Tap) Update(down, spoil bool, dx, dy, dt float64) bool {
+	if !down {
+		clicked := t.down && !t.spoiled && !spoil
+		*t = Tap{}
+		return clicked
+	}
+	if !t.down {
+		*t = Tap{down: true, spoiled: spoil}
+		return false
+	}
+	t.held += dt
+	t.moved += math.Hypot(dx, dy)
+	// Written so that a value that is not a number spoils the click.
+	if spoil || !(t.held <= tapTime) || !(t.moved <= tapTravel) {
+		t.spoiled = true
+	}
+	return false
+}

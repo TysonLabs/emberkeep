@@ -12,7 +12,8 @@ game design, the architecture decisions, and the roadmap.
   and exit. Use it to check a rendering change. It opens a window briefly.
   Unit tests cannot see shader or texture faults; this can. Add `-x N -z N`
   to start somewhere else, for example `-x 282 -z 228` for the lake bed. Add
-  `-third` for the third-person view.
+  `-third` for the third-person view. Add `-demo` to build a small wall first
+  and show the hotbar: it runs the same edit and re-mesh code as a click.
 
 ## Rules
 

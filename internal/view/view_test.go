@@ -410,3 +410,83 @@ func TestScreenRayFallsBackToForward(t *testing.T) {
 		}
 	}
 }
+
+func TestNear(t *testing.T) {
+	cell := [3]int{10, 20, 30}
+	for _, c := range []struct {
+		name  string
+		from  [3]float64
+		reach float64
+		want  bool
+	}{
+		{"inside the cell", [3]float64{10.5, 20.5, 30.5}, 0, true},
+		{"straight out from a face, in reach", [3]float64{5, 20.5, 30.5}, 5, true},
+		{"straight out from a face, just out of reach", [3]float64{5, 20.5, 30.5}, 4.99, false},
+		{"past the far face", [3]float64{14, 20.5, 30.5}, 3, true}, // the far face is at 11
+		{"past the far face, out of reach", [3]float64{14, 20.5, 30.5}, 2.99, false},
+		{"off a corner", [3]float64{7, 16, 30.5}, 5, true}, // 3 and 4 away: 5 in all
+		{"off a corner, out of reach", [3]float64{7, 16, 30.5}, 4.99, false},
+		{"not a number", [3]float64{math.NaN(), 20.5, 30.5}, 5, false},
+	} {
+		if got := Near(c.from, cell, c.reach); got != c.want {
+			t.Errorf("%s: Near = %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+// press runs a button through a list of frames and reports the frame on
+// which a click was seen, or -1.
+func press(frames [][4]float64, spoilAt int) int {
+	var tap Tap
+	clicked := -1
+	for i, f := range frames {
+		if tap.Update(f[0] == 1, i == spoilAt, f[1], f[2], f[3]) {
+			clicked = i
+		}
+	}
+	return clicked
+}
+
+func TestTap(t *testing.T) {
+	const dt = 1.0 / 60
+	down, up := [4]float64{1, 0, 0, dt}, [4]float64{0, 0, 0, dt}
+	if got := press([][4]float64{up, down, down, down, up, up}, -1); got != 4 {
+		t.Errorf("a short press clicked on frame %d, want frame 4, when the button comes up", got)
+	}
+	if got := press([][4]float64{up, up, up}, -1); got != -1 {
+		t.Errorf("no press at all clicked on frame %d", got)
+	}
+	// Held too long: 0.3 s is 18 frames.
+	long := [][4]float64{up}
+	for i := 0; i < 25; i++ {
+		long = append(long, down)
+	}
+	if got := press(append(long, up), -1); got != -1 {
+		t.Errorf("a long press clicked on frame %d", got)
+	}
+	// Dragged: 4 pixels and then 4 more is past the limit of 6.
+	drag := [4]float64{1, 4, 0, dt}
+	if got := press([][4]float64{down, drag, drag, up}, -1); got != -1 {
+		t.Errorf("a drag clicked on frame %d", got)
+	}
+	// A small wobble is still a click.
+	wobble := [4]float64{1, 2, -2, dt}
+	if got := press([][4]float64{down, wobble, wobble, up}, -1); got != 3 {
+		t.Errorf("a press with a small wobble clicked on frame %d, want 3", got)
+	}
+	// The other button at any point rules the click out: at the press, in
+	// the middle, and at the release.
+	for _, at := range []int{0, 1, 3} {
+		if got := press([][4]float64{down, down, down, up}, at); got != -1 {
+			t.Errorf("a press with the other button down on frame %d clicked on frame %d", at, got)
+		}
+	}
+	// One click only, and the next press starts fresh.
+	if got := press([][4]float64{down, drag, drag, up, down, down, up}, -1); got != 6 {
+		t.Errorf("a click after a drag was seen on frame %d, want 6", got)
+	}
+	// Movement that is not a number never makes a click.
+	if got := press([][4]float64{down, {1, math.NaN(), 0, dt}, up}, -1); got != -1 {
+		t.Errorf("a press with bad movement clicked on frame %d", got)
+	}
+}

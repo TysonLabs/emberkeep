@@ -1,5 +1,5 @@
 // Command emberkeep is the game client. It generates the valley, draws all of
-// it, and lets you walk, swim and fly through it.
+// it, and lets you walk, swim and fly through it, and break and place blocks.
 package main
 
 import (
@@ -13,6 +13,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -39,6 +40,13 @@ const (
 	// does not hide what the player is looking at.
 	boomLift = 1.2
 
+	// armReach is how far from the eye a block can be and still be broken or
+	// built on, in blocks: 6 m.
+	armReach = 12.0
+	// repeatEvery is the time between edits while a mouse button is held in
+	// first person, in seconds.
+	repeatEvery = 0.22
+
 	// screenshotFrames is how many frames to draw after the last chunk has
 	// loaded before a -screenshot capture, so the picture has settled.
 	screenshotFrames = 10
@@ -55,6 +63,7 @@ func main() {
 	startX := flag.Float64("x", world.WorldSizeX/2-30, "where to start, in blocks from the west edge")
 	startZ := flag.Float64("z", world.WorldSizeZ/5, "where to start, in blocks from the south edge")
 	third := flag.Bool("third", false, "start in the third-person view")
+	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
 	flag.Parse()
 	if *seed > 1<<32-1 {
 		fmt.Fprintln(os.Stderr, "emberkeep: -seed must fit in 32 bits")
@@ -64,7 +73,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "emberkeep: -x and -z must be numbers")
 		os.Exit(2)
 	}
-	if err := run(uint32(*seed), *screenshot, *startX, *startZ, *third); err != nil {
+	if err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo); err != nil {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(1)
 	}
@@ -87,12 +96,25 @@ type game struct {
 	eye      [3]float64 // the eye as drawn this frame, between those two
 	facing   float32    // the way the body faces and walks
 	gait     view.Gait
+
+	slot   int         // the chosen hotbar slot
+	brush  int         // the brush size, in blocks
+	target target      // what the player is aiming at
+	taps   [2]view.Tap // clicks of the left and right buttons, in third person
+	repeat float64     // seconds until a held button edits again, in first person
+	mouse  [2]float64  // this frame's mouse movement while captured, in pixels
+}
+
+// target is the block being aimed at, and the empty cell in front of it.
+type target struct {
+	hit, before [3]int
+	ok          bool
 }
 
 // newGame stands the player on the ground at the column (x, z), or the
 // nearest one inside the world, facing the lake and the peak beyond it.
 func newGame(valley *world.World, x, z float64) *game {
-	g := &game{valley: valley}
+	g := &game{valley: valley, brush: build.DefaultSize}
 	g.player = physics.Spawn(valley, x, z)
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
@@ -203,9 +225,11 @@ func axis(positive, negative int32) float32 {
 // already hidden last frame, before any cursor lock recentered it.
 func (g *game) update(captured, wasCaptured bool, dt float32) {
 	var turn float32 // this frame's mouse turn, in radians
+	g.mouse = [2]float64{}
 	if captured {
 		d := rl.GetMouseDelta()
 		d.X, d.Y = view.MouseDelta(wasCaptured, d.X, d.Y)
+		g.mouse = [2]float64{float64(d.X), float64(d.Y)}
 		turn = d.X * mouseSpeed
 		g.cam.Look(turn, -d.Y*mouseSpeed)
 	}
@@ -269,7 +293,171 @@ func (g *game) underwater() bool {
 	return g.valley.At(int(x), int(y), int(z)) == world.Water
 }
 
-func run(seed uint32, screenshot string, x, z float64, third bool) error {
+// origin is the point reach is measured from: the eye, or the camera when
+// flying.
+func (g *game) origin() [3]float64 {
+	if g.flying {
+		return [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}
+	}
+	return g.eye
+}
+
+// look finds what a point on the screen aims at. x and y are as for
+// view.ScreenRay: 0, 0 is the middle of the screen. The camera must already
+// be in place for this frame.
+func (g *game) look(x, y float64) target {
+	fx, fy, fz := g.cam.Forward()
+	aspect := float64(rl.GetScreenWidth()) / float64(rl.GetScreenHeight())
+	dir := view.ScreenRay([3]float64{float64(fx), float64(fy), float64(fz)}, fieldOfView*math.Pi/180, aspect, x, y)
+	from := [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}
+	// The third-person camera is behind the player, so the line is longer
+	// than the arm. Reach is checked from the eye below.
+	var t target
+	t.hit, t.before, t.ok = view.Pick(g.valley, from, dir, armReach+boom+boomLift)
+	t.ok = t.ok && view.Near(g.origin(), t.hit, armReach)
+	return t
+}
+
+// body is the space the player's body fills, which nothing may be built in.
+func (g *game) body() build.Box {
+	p := g.player.Pos
+	return build.Box{
+		Min: [3]float64{p[0] - physics.HalfWidth, p[1], p[2] - physics.HalfWidth},
+		Max: [3]float64{p[0] + physics.HalfWidth, p[1] + physics.Height, p[2] + physics.HalfWidth},
+	}
+}
+
+// dig breaks the group of blocks aimed at. place fills the group in front of
+// it with the chosen block. Both report the chunks to draw again.
+func (g *game) dig() build.Edit {
+	if !g.target.ok {
+		return build.Edit{}
+	}
+	return build.Break(g.valley, g.target.hit, g.brush)
+}
+
+func (g *game) place() build.Edit {
+	if !g.target.ok {
+		return build.Edit{}
+	}
+	return build.Place(g.valley, g.target.before, g.brush, build.Palette[g.slot], g.body())
+}
+
+// work is one frame of building: the hotbar keys, then the mouse. It must
+// run after the camera is in place, and only once every chunk has loaded,
+// because the loading workers read the world.
+//
+// In first person and when flying, the middle of the screen aims, and a held
+// button repeats. In third person the free cursor aims and a click acts: a
+// drag turns the view, so it must not also dig.
+func (g *game) work(sc *scene, captured bool, dt float32) {
+	for i := range build.Palette {
+		if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
+			g.slot = i
+		}
+	}
+	if wheel := rl.GetMouseWheelMove(); wheel > 0 {
+		g.slot = build.Turn(g.slot, -1)
+	} else if wheel < 0 {
+		g.slot = build.Turn(g.slot, 1)
+	}
+	if rl.IsKeyPressed(rl.KeyB) {
+		g.brush = build.NextSize(g.brush)
+	}
+
+	left, right := rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)
+	var dig, place bool
+	if g.third && !g.flying {
+		// The clicks act on what the cursor aimed at before the press hid it.
+		dig = g.taps[0].Update(left, right, g.mouse[0], g.mouse[1], float64(dt))
+		place = g.taps[1].Update(right, left, g.mouse[0], g.mouse[1], float64(dt))
+		g.repeat = 0
+	} else {
+		g.taps = [2]view.Tap{}
+		g.target = target{}
+		if captured {
+			g.target = g.look(0, 0)
+		}
+		g.repeat -= float64(dt)
+		switch {
+		case !captured || left == right: // neither button, or both
+			g.repeat = 0
+		case g.repeat <= 0:
+			dig, place = left, right
+			g.repeat = repeatEvery
+		}
+	}
+
+	var e build.Edit
+	switch {
+	case dig:
+		e = g.dig()
+	case place:
+		e = g.place()
+	}
+	sc.remesh(g.valley, e.Chunks)
+
+	if g.third && !g.flying {
+		switch {
+		case !captured:
+			m := rl.GetMousePosition()
+			w, h := float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight())
+			g.target = g.look(float64(m.X)/w*2-1, 1-float64(m.Y)/h*2)
+		case e.Changed > 0:
+			g.target = target{} // what was aimed at has changed
+		}
+	} else if e.Changed > 0 {
+		g.target = g.look(0, 0)
+	}
+}
+
+// mark returns the frame to draw round what is aimed at, or nil. In third
+// person it goes while a button is held, once the press is no longer a
+// click, because the cursor is hidden and the view is turning.
+func (g *game) mark(captured bool) *outline {
+	if !g.target.ok {
+		return nil
+	}
+	if g.third && !g.flying && captured {
+		return nil
+	}
+	return &outline{min: build.Group(g.target.hit, g.brush), size: g.brush}
+}
+
+// showcase builds a small wall with a window in front of the player, the
+// same way a player's clicks would. It is for checking building in a
+// screenshot.
+func (g *game) showcase(sc *scene) {
+	fx, _, fz := g.cam.Forward()
+	n := math.Hypot(float64(fx), float64(fz))
+	if n == 0 {
+		return
+	}
+	ax, az := float64(fx)/n, float64(fz)/n
+	feet := g.player.Pos
+	var chunks [][3]int
+	for row := 0; row < 4; row++ {
+		for col := -3; col <= 3; col++ {
+			block := world.Brick
+			if row == 3 {
+				block = world.Planks
+			}
+			cell := [3]int{
+				int(math.Floor(feet[0] + ax*10 - az*float64(col)*2)),
+				int(math.Floor(feet[1])) + row*2,
+				int(math.Floor(feet[2] + az*10 + ax*float64(col)*2)),
+			}
+			chunks = append(chunks, build.Place(g.valley, cell, 2, block, g.body()).Chunks...)
+			if row == 2 && (col == -1 || col == 1) {
+				chunks = append(chunks, build.Break(g.valley, cell, 2).Chunks...)
+			}
+		}
+	}
+	sc.remesh(g.valley, chunks)
+	g.target = g.look(0, 0)
+}
+
+func run(seed uint32, screenshot string, x, z float64, third, demo bool) error {
 	valley := worldgen.Generate(seed)
 	g := newGame(valley, x, z)
 	g.third = third
@@ -299,6 +487,10 @@ func run(seed uint32, screenshot string, x, z float64, third bool) error {
 	// toggled is the player's choice to let the mouse turn the view, where
 	// that is a choice. captured is what the cursor is doing now.
 	toggled, captured := true, false
+	// pointer is where the cursor was when it was last hidden. The library
+	// puts the cursor in the middle of the window when it comes back.
+	var pointer rl.Vector2
+	shown := false // the -demo wall has been built
 
 	loaded, settled := 0, 0
 	for !rl.WindowShouldClose() {
@@ -319,17 +511,35 @@ func run(seed uint32, screenshot string, x, z float64, third bool) error {
 			if want := g.wantsMouse(toggled); want != captured {
 				captured = want
 				if captured {
+					pointer = rl.GetMousePosition()
 					rl.DisableCursor()
 				} else {
 					rl.EnableCursor()
+					if g.third && !g.flying {
+						// Aiming is with the cursor: put it back where it was.
+						rl.SetMousePosition(int(pointer.X), int(pointer.Y))
+					}
 				}
 			}
 			g.update(captured, wasCaptured, rl.GetFrameTime())
 		}
 		g.aim()
+		if done && screenshot == "" {
+			g.work(sc, captured, rl.GetFrameTime())
+		}
+		if done && demo && !shown {
+			g.showcase(sc)
+			shown = true
+		}
 
 		rl.BeginDrawing()
-		sc.draw(&g.cam, g.underwater(), g.figure(), g.third && !g.flying)
+		// The reticule marks the middle of the screen. A plain first-person
+		// screenshot leaves it out, so the picture is of the valley alone.
+		reticule := screenshot == "" || demo || (g.third && !g.flying)
+		sc.draw(&g.cam, g.underwater(), g.figure(), reticule, g.mark(captured))
+		if screenshot == "" || demo {
+			sc.drawHotbar(build.Palette, g.slot, g.brush)
+		}
 
 		if screenshot != "" && done {
 			if settled++; settled > screenshotFrames {
@@ -349,13 +559,20 @@ func run(seed uint32, screenshot string, x, z float64, third bool) error {
 		}
 
 		help := "WASD walk   Space jump or swim up   Ctrl sprint   V third person   F fly   Tab free the mouse   Esc quit"
+		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size"
 		if g.third {
-			help = "Right mouse turn   Left mouse look round   Both run   W S walk   A D turn   Q E strafe   Space jump   Ctrl sprint   V first person   F fly"
+			help = "Hold right mouse turn   Hold left mouse look round   Both run   W S walk   A D turn   Q E strafe   Space jump   Ctrl sprint   V first person   F fly"
+			tools = "Left click break   Right click place   1-8 or wheel pick a block   B brush size"
 		}
 		if g.flying {
 			help = "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc quit"
+			tools = "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size"
+		}
+		if !done {
+			tools = "Building starts when the valley has loaded"
 		}
 		rl.DrawText(help, 12, 12, 18, rl.RayWhite)
+		rl.DrawText(tools, 12, 60, 18, rl.RayWhite)
 		status := fmt.Sprintf("%d faces   %d fps", sc.faces, rl.GetFPS())
 		if !done {
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loaded, len(chunks), status)
