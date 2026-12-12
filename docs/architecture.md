@@ -184,6 +184,9 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   kind of server object with a position and state.
 - Combat is decided on the server. The client asks to use an ability; the
   server decides hits, damage, and loot.
+- An ability request names either a target entity or a point on the ground,
+  never a result. The server checks range, line of sight and facing itself.
+  See "Combat" in the [game design](design.md).
 - Characters, inventories, and progress live in a database, not in world save
   files.
 - Monsters, items, loot tables, and abilities are defined in data files.
