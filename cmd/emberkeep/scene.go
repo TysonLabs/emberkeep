@@ -24,6 +24,9 @@ const uploadBudget = 4 * time.Millisecond
 // anti-aliasing on, a pixel on the edge of a face is otherwise sampled just
 // outside the face, which lands in the neighbouring tile of the atlas.
 //
+// They also fade distant blocks into a fog colour, which gives the valley
+// depth in the air and hides everything but the near water when diving.
+//
 // Second, the fragment shader picks the mipmap level itself and never goes
 // past the last level that keeps tiles apart. It works the level out from a
 // second, ordinary copy of the coordinate, because the rate of change of a
@@ -36,11 +39,13 @@ uniform mat4 mvp;
 centroid out vec2 fragTexCoord;
 out vec2 smoothTexCoord;
 out vec4 fragColor;
+out float fragDepth;
 void main() {
     fragTexCoord = vertexTexCoord;
     smoothTexCoord = vertexTexCoord;
     fragColor = vertexColor;
     gl_Position = mvp * vec4(vertexPosition, 1.0);
+    fragDepth = gl_Position.w; // distance in front of the camera, in blocks
 }
 `
 
@@ -49,14 +54,19 @@ const blockFragmentShader = `#version 330
 centroid in vec2 fragTexCoord;
 in vec2 smoothTexCoord;
 in vec4 fragColor;
+in float fragDepth;
 uniform sampler2D texture0;
 uniform vec4 colDiffuse;
+uniform vec3 fogColor;
+uniform vec3 fogRange; // where fog starts, where it is thickest, and how thick
 out vec4 finalColor;
 void main() {
     vec2 px = smoothTexCoord * %d.0;
     vec2 dx = dFdx(px), dy = dFdy(px);
     float level = 0.5 * log2(max(dot(dx, dx), dot(dy, dy)));
-    finalColor = textureLod(texture0, fragTexCoord, clamp(level, 0.0, %d.0)) * colDiffuse * fragColor;
+    vec4 color = textureLod(texture0, fragTexCoord, clamp(level, 0.0, %d.0)) * colDiffuse * fragColor;
+    float fog = clamp((fragDepth - fogRange.x) / (fogRange.y - fogRange.x), 0.0, 1.0) * fogRange.z;
+    finalColor = vec4(mix(color.rgb, fogColor, fog), color.a);
 }
 `
 
@@ -66,9 +76,29 @@ type part struct {
 	transform rl.Matrix
 }
 
+// fog is how blocks fade with distance. Distances are in blocks.
+type fog struct {
+	color      rl.Color
+	start, end float32 // where it begins and where it is thickest
+	most       float32 // how much of the block colour it replaces at the end
+}
+
+var (
+	// airFog also gives the sky its colour. It never fully hides the far
+	// mountains: the whole valley should stay in view.
+	airFog = fog{rl.NewColor(135, 190, 235, 255), 90, 760, 0.8}
+	// waterFog is what the player sees with the eyes under water.
+	waterFog = fog{rl.NewColor(28, 78, 128, 255), 0, 56, 1}
+)
+
+// fieldOfView is the vertical view angle in degrees.
+const fieldOfView = 70
+
 // scene is everything drawn in the 3D view.
 type scene struct {
 	material rl.Material
+	fogColor int32 // shader locations
+	fogRange int32
 	opaque   []part
 	water    []part
 	faces    int // faces on the graphics card, for the overlay
@@ -99,7 +129,11 @@ func newScene() (*scene, error) {
 		return nil, errors.New("could not compile the block shader")
 	}
 
-	s := &scene{material: rl.LoadMaterialDefault()}
+	s := &scene{
+		material: rl.LoadMaterialDefault(),
+		fogColor: rl.GetShaderLocation(shader, "fogColor"),
+		fogRange: rl.GetShaderLocation(shader, "fogRange"),
+	}
 	s.material.Shader = shader
 	rl.SetMaterialTexture(&s.material, rl.MapDiffuse, texture)
 	return s, nil
@@ -160,14 +194,24 @@ func (s *scene) add(list []part, m *mesh.Mesh, at rl.Matrix) []part {
 	return append(list, part{gpu, at})
 }
 
-// draw renders the scene from the camera.
-func (s *scene) draw(cam *flycam.Camera) {
+// draw clears the frame and renders the scene from the camera. underwater
+// says the camera is in water, which changes the fog and tints the view.
+func (s *scene) draw(cam *flycam.Camera, underwater bool) {
+	f := airFog
+	if underwater {
+		f = waterFog
+	}
+	shader := s.material.Shader
+	rl.SetShaderValue(shader, s.fogColor, []float32{float32(f.color.R) / 255, float32(f.color.G) / 255, float32(f.color.B) / 255}, rl.ShaderUniformVec3)
+	rl.SetShaderValue(shader, s.fogRange, []float32{f.start, f.end, f.most}, rl.ShaderUniformVec3)
+
+	rl.ClearBackground(f.color)
 	fx, fy, fz := cam.Forward()
 	rl.BeginMode3D(rl.Camera3D{
 		Position:   rl.NewVector3(cam.X, cam.Y, cam.Z),
 		Target:     rl.NewVector3(cam.X+fx, cam.Y+fy, cam.Z+fz),
 		Up:         rl.NewVector3(0, 1, 0),
-		Fovy:       60,
+		Fovy:       fieldOfView,
 		Projection: rl.CameraPerspective,
 	})
 	for i := range s.opaque {
@@ -178,4 +222,7 @@ func (s *scene) draw(cam *flycam.Camera) {
 		rl.DrawMesh(s.water[i].mesh, s.material, s.water[i].transform)
 	}
 	rl.EndMode3D()
+	if underwater {
+		rl.DrawRectangle(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()), rl.NewColor(20, 70, 130, 70))
+	}
 }

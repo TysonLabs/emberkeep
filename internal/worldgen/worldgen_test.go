@@ -196,3 +196,28 @@ func TestTrees(t *testing.T) {
 		t.Errorf("%d leaf blocks for %d trees: canopies are missing", leaves, trunks)
 	}
 }
+
+// TestLeavesLeaveHeadroom checks that no canopy hangs low enough to stop a
+// player walking under it, including where the ground rises under the tree.
+func TestLeavesLeaveHeadroom(t *testing.T) {
+	const seed = 3
+	w := Generate(seed)
+	leaves := 0
+	for z := 0; z < world.WorldSizeZ; z++ {
+		for x := 0; x < world.WorldSizeX; x++ {
+			h := Height(seed, x, z)
+			for y := h; y < world.WorldSizeY; y++ {
+				if w.At(x, y, z) != world.Leaves {
+					continue
+				}
+				leaves++
+				if y < h+LeafClearance {
+					t.Fatalf("leaves at (%d,%d,%d) are %d blocks above the ground, want at least %d", x, y, z, y-h, LeafClearance)
+				}
+			}
+		}
+	}
+	if leaves == 0 {
+		t.Fatal("the valley has no leaves, so the test checked nothing")
+	}
+}

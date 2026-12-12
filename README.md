@@ -9,11 +9,13 @@ cross the ice to take the Heartfire back.
 
 ## Status
 
-Early development. Milestones 1 and 2 are done: the client generates the
-whole valley and lets you fly a camera through it. There is no gameplay yet.
-See the [roadmap](docs/roadmap.md) for what comes next.
+Early development. You can walk, jump, swim and fly through the whole
+generated valley. You cannot change the world yet, and there is nothing to
+fight. See the [roadmap](docs/roadmap.md) for what comes next.
 
-![The valley: a lake with sandy shores, trees on green hills, and grey mountains behind](docs/images/milestone-2.png)
+![Standing on the south shore: trees, the lake ahead, and hills fading into the distance](docs/images/milestone-3a.png)
+
+![The valley from above: a lake with sandy shores, trees on green hills, and grey mountains behind](docs/images/milestone-2.png)
 
 ## Run it
 
@@ -33,24 +35,30 @@ make gate         # format check, vet, tests, and build
 The first build compiles the graphics library and takes about a minute.
 The game needs a graphics card with OpenGL 3.3 or later.
 
-You start on the south shore of the lake, looking north to the peak. The
-valley fills in around you over the first second or two.
+You start on foot on the south shore of the lake, looking north to the peak.
+The valley fills in around you over the first second or two.
 
 | Flag | Effect |
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
+| `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 
 ### Controls
 
-| Key | Action |
-|---|---|
-| W A S D | Move |
-| Space / Left Shift | Up / down |
-| Left Ctrl | Move five times faster |
-| Mouse | Look |
-| Tab | Free or capture the mouse |
-| Esc | Quit |
+| Key | On foot | Flying |
+|---|---|---|
+| W A S D | Walk | Fly |
+| Space | Jump. In water, swim up | Up |
+| Left Shift | | Down |
+| Left Ctrl | Sprint | Five times faster |
+| F | Start flying | Drop back into your body where the camera is |
+| Mouse | Look | Look |
+| Tab | Free or capture the mouse | The same |
+| Esc | Quit | Quit |
+
+On foot you walk up half-metre steps without jumping. A jump clears a ledge
+of 1 m. Hold Space against a bank to climb out of the water.
 
 ## What makes it different
 

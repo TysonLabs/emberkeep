@@ -52,13 +52,16 @@ window, and lets it be unit tested without one.
 - Water fills every empty block below the lake surface. Sand lies at and just
   above the water line, grass above that, and bare stone above the rock line.
 - Trees grow on grass: a one-block trunk with a rounded canopy of leaves.
+  Leaves never grow within 3 m of the ground under them
+  (`worldgen.LeafClearance`), so a canopy never stops a player, even where
+  the ground rises under it.
 - The same seed gives the same world on the same machine. Results can differ
   between processor types, because the terrain maths uses floating point. This
   is acceptable because the server is the only source of the world.
 - Blocks have two separate properties. **Solid** means nothing can move through
   it. **Opaque** means it hides what is behind it. Water is neither.
 
-## Movement
+## Movement today
 
 The rules are in `internal/physics`. The numbers are constants at the top of
 `physics.go`; change the feel there.
@@ -87,9 +90,8 @@ The rules are in `internal/physics`. The numbers are constants at the top of
 - The world's floor and four outer walls are solid, so nobody can leave. The
   top is open.
 - Input that is not a finite number counts as no movement.
-
-The client does not use this package yet. It still flies a camera with no
-collision.
+- The fly camera is a debug tool. It ignores collision. Switching back puts
+  the body at the camera, or at the nearest place to it where a body fits.
 
 Not yet: fall damage, ladders, crouching, and any limit on swimming.
 
@@ -125,6 +127,10 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
     the mipmap level itself and stops at `atlas.MaxMipLevel`, where each tile
     is one pixel.
 - Unused cells of the atlas are a muted ground colour.
+- Distant blocks fade into the sky colour. The fade starts 45 m away and
+  never fully hides the far mountains. With the camera under water the fog is
+  blue and hides everything past 28 m, and the view has a blue tint.
+- The water surface is not drawn from below.
 - A block ID with no definition is drawn solid with a magenta checker, so bad
   data is visible.
 

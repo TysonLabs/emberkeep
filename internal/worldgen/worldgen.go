@@ -163,6 +163,11 @@ func Generate(seed uint32) *world.World {
 	return w
 }
 
+// LeafClearance is how many blocks of open air a tree leaves above the ground
+// under its canopy. It is taller than a player plus one step, so nobody is
+// stopped by a canopy, even where the ground rises under it.
+const LeafClearance = 6
+
 // plantTree grows a tree on the column at (x, z) if its surface is grass.
 // Leaves never replace another block; the trunk does.
 func plantTree(w *world.World, seed uint32, x, z int) {
@@ -170,14 +175,18 @@ func plantTree(w *world.World, seed uint32, x, z int) {
 	if w.At(x, base-1, z) != world.Grass {
 		return
 	}
-	trunk := 8 + int(hash(x, z, seed+saltTreeShape)*6)
+	trunk := 11 + int(hash(x, z, seed+saltTreeShape)*6)
 	radius := 4.2 + 1.6*hash(z, x, seed+saltTreeShape)
 	radiusY := radius * 0.8
 	crown := base + trunk - 1
 	reach := int(radius) + 1
-	for dy := -int(radiusY * 0.45); dy <= int(radiusY)+1; dy++ {
-		for dx := -reach; dx <= reach; dx++ {
-			for dz := -reach; dz <= reach; dz++ {
+	for dx := -reach; dx <= reach; dx++ {
+		for dz := -reach; dz <= reach; dz++ {
+			lowest := Height(seed, x+dx, z+dz) + LeafClearance
+			for dy := -int(radiusY * 0.45); dy <= int(radiusY)+1; dy++ {
+				if crown+dy < lowest {
+					continue
+				}
 				d := float64(dx*dx+dz*dz)/(radius*radius) + float64(dy*dy)/(radiusY*radiusY)
 				ragged := (hash(x+dx+(crown+dy)*57, z+dz, seed+saltLeaf) - 0.5) * 0.5
 				if d < 0.85+ragged && w.At(x+dx, crown+dy, z+dz) == world.Air {
