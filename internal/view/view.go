@@ -103,7 +103,7 @@ func Reach(w *world.World, from, dir [3]float64, length float64) float64 {
 }
 
 // Pick finds the block a line points at: the first block on it that is not
-// air or water, no further than length away. hit is that block's cell, and
+// air or water, and that the line enters before it has gone length. hit is that block's cell, and
 // before is the cell the line was in just before it, which is where a new
 // block would go. The direction must be a unit vector.
 //
