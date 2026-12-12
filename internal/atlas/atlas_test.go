@@ -28,6 +28,12 @@ func TestUVsAreSeparateTiles(t *testing.T) {
 	}
 }
 
+func TestMaxMipLevelIsOnePixelPerTile(t *testing.T) {
+	if got := TileSize >> MaxMipLevel; got != 1 {
+		t.Errorf("a tile is %d pixels wide at mip level %d, want exactly 1", got, MaxMipLevel)
+	}
+}
+
 func TestUnknownTileIsMissing(t *testing.T) {
 	au0, av0, au1, av1 := UV(world.TileCount + 3)
 	bu0, bv0, bu1, bv1 := UV(world.TileMissing)
@@ -107,5 +113,24 @@ func TestEveryTileHasAPainter(t *testing.T) {
 	}
 	if int(world.TileCount) > tilesPerRow*tilesPerRow {
 		t.Errorf("%d tiles do not fit in a %d×%d atlas", world.TileCount, tilesPerRow, tilesPerRow)
+	}
+}
+
+func TestUnusedCellsAreFiller(t *testing.T) {
+	if int(world.TileCount) >= tilesPerRow*tilesPerRow {
+		t.Skip("the atlas is full, so there are no unused cells")
+	}
+	img := Image()
+	want := img.RGBAAt(Size-1, Size-1) // the last cell is unused
+	if want.R == 255 && want.B == 255 {
+		t.Fatalf("unused cells are magenta (%v); they tint the small mipmaps", want)
+	}
+	for cell := int(world.TileCount); cell < tilesPerRow*tilesPerRow; cell++ {
+		ox, oy := cell%tilesPerRow*TileSize, cell/tilesPerRow*TileSize
+		for _, p := range [][2]int{{0, 0}, {TileSize - 1, TileSize - 1}, {7, 19}} {
+			if got := img.RGBAAt(ox+p[0], oy+p[1]); got != want {
+				t.Fatalf("unused cell %d pixel %v = %v, want the filler %v", cell, p, got, want)
+			}
+		}
 	}
 }

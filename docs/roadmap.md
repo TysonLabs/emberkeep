@@ -5,7 +5,7 @@ Milestones in build order. Each one ends with something you can run.
 | # | Milestone | Status |
 |---|---|---|
 | 1 | One textured chunk and a fly camera | Done |
-| 2 | Generated valley terrain across many chunks | In progress |
+| 2 | Generated valley terrain across many chunks | Done |
 | 3 | Walking with collision; placing and breaking blocks | Not started |
 | 4 | Server split: the world lives in the server, the client loads chunks over a socket | Not started |
 | 5 | Saving, and a second player | Not started |
@@ -29,16 +29,15 @@ and the server.
 
 ## Milestone 2 in detail
 
-Done:
-
 - A fixed-size world of 16 × 4 × 16 chunks (256 m × 64 m × 256 m).
 - Valley terrain: a lake basin, a ring of mountains, and a peak at the far end.
 - Water, sand at the water line, bare stone on high ground, and trees.
 - A mesher that hides faces across chunk borders and puts water in its own
   see-through mesh.
-- Meshing on background workers.
+- Meshing on background workers, nearest chunks first.
+- The client draws every chunk and loads them without freezing the camera.
+- Mipmaps on the texture atlas, so distant textures do not shimmer.
 
-Still to do:
-
-- Draw every chunk, not one.
-- Mipmaps on the texture atlas, to stop distant textures shimmering.
+Not in this milestone: collision, editing blocks, saving, and the server. The
+world is 256 m across, half the 500 m target; see the
+[architecture notes](architecture.md) for why.

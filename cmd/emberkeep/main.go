@@ -1,8 +1,9 @@
-// Command emberkeep is the game client. It generates the valley, shows one
-// chunk of it on the lake shore, and lets you fly a camera around it.
+// Command emberkeep is the game client. It generates the valley, draws all of
+// it, and lets you fly a camera through it.
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
@@ -11,7 +12,6 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
-	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -22,17 +22,14 @@ const (
 	windowWidth  = 1280
 	windowHeight = 720
 
-	moveSpeed      = 12.0  // blocks per second (6 m/s)
-	fastMultiplier = 4.0   // while the fast key is held
+	moveSpeed      = 16.0  // blocks per second (8 m/s)
+	fastMultiplier = 5.0   // while the fast key is held
 	mouseSpeed     = 0.003 // radians per pixel of mouse movement
 
-	// screenshotFrames is how many frames to draw before a -screenshot
-	// capture, so the window has settled.
+	// screenshotFrames is how many frames to draw after the last chunk has
+	// loaded before a -screenshot capture, so the picture has settled.
 	screenshotFrames = 10
 )
-
-// The chunk on show: on the east shore of the lake, at water level.
-const shownX, shownY, shownZ = 9, 0, 6
 
 func init() {
 	// The window and the graphics context must stay on the main thread.
@@ -53,26 +50,25 @@ func main() {
 	}
 }
 
-// upload sends a chunk mesh to the graphics card. The mesh must have at
-// least one vertex.
-func upload(m *mesh.Mesh) rl.Mesh {
-	out := rl.Mesh{
-		VertexCount:   int32(m.VertexCount()),
-		TriangleCount: int32(m.VertexCount() / 3),
-		Vertices:      &m.Positions[0],
-		Texcoords:     &m.UVs[0],
-		Normals:       &m.Normals[0],
-		Colors:        &m.Colors[0],
-	}
-	rl.UploadMesh(&out, false)
-	return out
+// startCamera stands on the south shore, above the ground, looking north
+// across the lake to the peak.
+func startCamera(seed uint32) flycam.Camera {
+	const x, z = world.WorldSizeX/2 - 30, world.WorldSizeZ / 5
+	cam := flycam.Camera{X: x, Y: float32(worldgen.Height(seed, x, z) + 24), Z: z}
+	cam.LookAt(world.WorldSizeX/2, worldgen.WaterLevel+14, world.WorldSizeZ*0.62)
+	return cam
 }
 
 func run(seed uint32, screenshot string) error {
-	chunkMesh := mesh.Build(worldgen.Generate(seed), shownX, shownY, shownZ)
-	if chunkMesh.Opaque.VertexCount() == 0 {
-		return errors.New("the generated chunk has no visible faces")
-	}
+	valley := worldgen.Generate(seed)
+	cam := startCamera(seed)
+
+	// Mesh on every core but one, which is left for drawing. The chunks near
+	// the camera go first, so the view fills in from the middle outwards.
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	chunks := world.ChunksNearestFirst(float64(cam.X), float64(cam.Y), float64(cam.Z))
+	meshes := mesh.BuildAsync(ctx, valley, chunks, runtime.NumCPU()-1)
 
 	rl.SetTraceLogLevel(rl.LogWarning)
 	rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint)
@@ -83,38 +79,22 @@ func run(seed uint32, screenshot string) error {
 	}
 	rl.SetTargetFPS(120)
 
-	atlasImage := rl.NewImageFromImage(atlas.Image())
-	texture := rl.LoadTextureFromImage(atlasImage)
-	rl.UnloadImage(atlasImage)
-	if texture.ID == 0 {
-		return errors.New("could not load the block texture atlas")
+	sc, err := newScene()
+	if err != nil {
+		return err
 	}
-	// Point filtering keeps the 32×32 pixels crisp.
-	rl.SetTextureFilter(texture, rl.FilterPoint)
-
-	material := rl.LoadMaterialDefault()
-	rl.SetMaterialTexture(&material, rl.MapDiffuse, texture)
-	defer rl.UnloadMaterial(material) // also unloads the texture
-
-	gpuMesh := upload(&chunkMesh.Opaque)
-	defer rl.UnloadMesh(&gpuMesh)
-	var waterMesh rl.Mesh
-	hasWater := chunkMesh.Water.VertexCount() > 0
-	if hasWater {
-		waterMesh = upload(&chunkMesh.Water)
-		defer rl.UnloadMesh(&waterMesh)
-	}
-
-	// Start outside one corner of the chunk, looking at its middle.
-	cam := flycam.Camera{X: -18, Y: 40, Z: -18}
-	cam.LookAt(world.ChunkSize/2, 12, world.ChunkSize/2)
+	defer sc.unload()
 
 	captured := screenshot == ""
 	if captured {
 		rl.DisableCursor()
 	}
 
-	for frame := 0; !rl.WindowShouldClose(); frame++ {
+	loaded, settled := 0, 0
+	for !rl.WindowShouldClose() {
+		loaded += sc.receive(meshes)
+		done := loaded == len(chunks)
+
 		if screenshot == "" {
 			if rl.IsKeyPressed(rl.KeyTab) {
 				captured = !captured
@@ -127,37 +107,30 @@ func run(seed uint32, screenshot string) error {
 			update(&cam, captured, rl.GetFrameTime())
 		}
 
-		fx, fy, fz := cam.Forward()
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.NewColor(135, 190, 235, 255))
-		rl.BeginMode3D(rl.Camera3D{
-			Position:   rl.NewVector3(cam.X, cam.Y, cam.Z),
-			Target:     rl.NewVector3(cam.X+fx, cam.Y+fy, cam.Z+fz),
-			Up:         rl.NewVector3(0, 1, 0),
-			Fovy:       60,
-			Projection: rl.CameraPerspective,
-		})
-		rl.DrawMesh(gpuMesh, material, rl.MatrixIdentity())
-		if hasWater {
-			// Water is see-through, so it is drawn after everything solid.
-			rl.DrawMesh(waterMesh, material, rl.MatrixIdentity())
-		}
-		rl.EndMode3D()
+		sc.draw(&cam)
 
-		if screenshot != "" && frame >= screenshotFrames {
-			// Capture before the frame is presented, without the overlay.
-			shot := rl.LoadImageFromScreen()
-			saved := rl.ExportImage(*shot, screenshot)
-			rl.UnloadImage(shot)
-			rl.EndDrawing()
-			if !saved {
-				return fmt.Errorf("could not save the screenshot to %s", screenshot)
+		if screenshot != "" && done {
+			if settled++; settled > screenshotFrames {
+				// Capture before the frame is presented, without the overlay.
+				shot := rl.LoadImageFromScreen()
+				saved := rl.ExportImage(*shot, screenshot)
+				rl.UnloadImage(shot)
+				rl.EndDrawing()
+				if !saved {
+					return fmt.Errorf("could not save the screenshot to %s", screenshot)
+				}
+				return nil
 			}
-			return nil
 		}
 
 		rl.DrawText("WASD move   Space/Shift up/down   Ctrl fast   Tab free the mouse   Esc quit", 12, 12, 18, rl.RayWhite)
-		rl.DrawText(fmt.Sprintf("%d faces   %d fps", (chunkMesh.Opaque.VertexCount()+chunkMesh.Water.VertexCount())/6, rl.GetFPS()), 12, 36, 18, rl.RayWhite)
+		status := fmt.Sprintf("%d faces   %d fps", sc.faces, rl.GetFPS())
+		if !done {
+			status = fmt.Sprintf("loading chunks %d/%d   %s", loaded, len(chunks), status)
+		}
+		rl.DrawText(status, 12, 36, 18, rl.RayWhite)
 		rl.EndDrawing()
 	}
 	if screenshot != "" {

@@ -9,12 +9,11 @@ cross the ice to take the Heartfire back.
 
 ## Status
 
-Early development. Milestone 1 is done, and milestone 2 is in progress: the
-game generates the whole valley, but the client still shows only one chunk of
-it, on the lake shore, with a fly camera. There is no gameplay yet. See the
-[roadmap](docs/roadmap.md) for what comes next.
+Early development. Milestones 1 and 2 are done: the client generates the
+whole valley and lets you fly a camera through it. There is no gameplay yet.
+See the [roadmap](docs/roadmap.md) for what comes next.
 
-![One generated chunk from milestone 1: grass over dirt over stone](docs/images/milestone-1.png)
+![The valley: a lake with sandy shores, trees on green hills, and grey mountains behind](docs/images/milestone-2.png)
 
 ## Run it
 
@@ -32,6 +31,10 @@ make gate         # format check, vet, tests, and build
 ```
 
 The first build compiles the graphics library and takes about a minute.
+The game needs a graphics card with OpenGL 3.3 or later.
+
+You start on the south shore of the lake, looking north to the peak. The
+valley fills in around you over the first second or two.
 
 | Flag | Effect |
 |---|---|
@@ -44,7 +47,7 @@ The first build compiles the graphics library and takes about a minute.
 |---|---|
 | W A S D | Move |
 | Space / Left Shift | Up / down |
-| Left Ctrl | Move faster |
+| Left Ctrl | Move five times faster |
 | Mouse | Look |
 | Tab | Free or capture the mouse |
 | Esc | Quit |

@@ -22,6 +22,10 @@ const (
 	// inset pulls texture coordinates in from the tile edge, in pixels, so a
 	// face never samples its neighbour in the atlas.
 	inset = 0.02
+	// MaxMipLevel is the smallest mipmap that still keeps tiles apart: at this
+	// level each tile is one pixel. Smaller levels blend neighbouring tiles
+	// together, so a renderer must not sample past it.
+	MaxMipLevel = 5
 )
 
 // origin returns the top-left pixel of a tile. A tile outside the defined
@@ -79,7 +83,7 @@ func grassTop(px, py int) rgb {
 
 // grassSide is dirt with a ragged strip of grass hanging over the top edge.
 func grassSide(px, py int) rgb {
-	depth := (5 + int(hash(px/2, 0, 6)*5)) * world.BlocksPerMetre
+	depth := (9 + int(hash(px/2, 0, 6)*4)) * world.BlocksPerMetre
 	if py < depth {
 		return grassTop(px, py).scale(0.95 - 0.012*float64(py))
 	}
@@ -152,14 +156,22 @@ func channel(v float64) uint8 {
 	return uint8(math.Min(1, math.Max(0, v))*255 + 0.5)
 }
 
-// Image paints the atlas. Cells with no tile are filled with the missing
-// pattern.
+// filler is the colour of atlas cells that hold no tile. No face ever shows
+// it, but the smallest mipmaps average the whole atlas, so it is a muted
+// ground colour and not something loud.
+func filler(px, py int) rgb { return rgb{0.36, 0.38, 0.30} }
+
+// Image paints the atlas. A tile with no painter gets the missing pattern;
+// cells past the last tile get the filler colour.
 func Image() *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, Size, Size))
 	for cell := 0; cell < tilesPerRow*tilesPerRow; cell++ {
-		paint := missing
-		if cell < int(world.TileCount) && painters[cell] != nil {
-			paint = painters[cell]
+		paint := filler
+		if cell < int(world.TileCount) {
+			paint = missing
+			if painters[cell] != nil {
+				paint = painters[cell]
+			}
 		}
 		ox, oy := cell%tilesPerRow*TileSize, cell/tilesPerRow*TileSize
 		for py := 0; py < TileSize; py++ {
