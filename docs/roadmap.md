@@ -6,7 +6,7 @@ Milestones in build order. Each one ends with something you can run.
 |---|---|---|
 | 1 | One textured chunk and a fly camera | Done |
 | 2 | Generated valley terrain across many chunks | Done |
-| 3 | Walking with collision; placing and breaking blocks | In progress |
+| 3 | Walking with collision; placing and breaking blocks | Done |
 | 4 | Server split: the world lives in the server, the client loads chunks over a socket | Not started |
 | 5 | Saving, and a second player | Not started |
 | 6 | Entities: a simple monster that chases and can be hit | Not started |
@@ -59,12 +59,15 @@ Done (3a, walking):
 - Distance fog, and an underwater view.
 - Taller trees with headroom under every canopy.
 
-Still to do (3b, building):
+Done (3b, building):
 
-- Aim at a block and see it highlighted.
-- Break a block, and place one next to it.
-- A 2 × 2 × 2 brush, so building with half-metre blocks is not slow.
-- Re-mesh only the chunks that changed.
-- A hotbar to pick the block type.
+- A frame shows the blocks you aim at: with the middle of the screen in first
+  person, and with the cursor in third person.
+- Break blocks, and place blocks against them.
+- A brush of 2 × 2 × 2 blocks, which B changes to 4 × 4 × 4 or a single block.
+- Only the chunks that changed are meshed again.
+- A hotbar of eight blocks, with planks and brick as the first building
+  blocks.
 
-Not in this milestone: saving, the server, health, and fall damage.
+Not in this milestone: saving, the server, health, fall damage, and a limit
+on how many blocks you have.

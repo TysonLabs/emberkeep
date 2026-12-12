@@ -135,7 +135,8 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 
 ## Editing blocks
 
-The rules are written and tested. The client does not use them yet.
+The rules live in `internal/view` and `internal/build`, with no graphics
+dependency. The client calls them.
 
 - `view.Pick` finds the block a line points at, and the empty cell just
   before it, where a new block would go. It walks every cell on the line, the
@@ -152,6 +153,25 @@ The rules are written and tested. The client does not use them yet.
 - Each edit lists the chunks to draw again: the changed cells' own chunks, and
   the neighbour chunk for a cell on a chunk border.
 - Two building blocks exist besides the natural ones: planks and brick.
+  `build.Palette` is the hotbar: the blocks a player can place.
+
+In the client:
+
+- In first person and when flying, the line of sight through the middle of
+  the screen aims. A held mouse button edits again every 0.22 s.
+- In third person the cursor aims, and only a click edits (`view.Tap`): a
+  press held longer than 0.3 s, or dragged more than 6 pixels, turns the view
+  and does nothing else. The click acts on what the cursor aimed at before
+  the press hid it. The cursor returns to where it was.
+- Reach is 12 blocks from the eye to the nearest part of the block
+  (`view.Near`), also in third person, where the line starts at the camera.
+- The body's box is passed to `build.Place` as a keep-out box.
+- After an edit the client meshes the listed chunks again at once, on the
+  main thread, and swaps them in (`scene.remesh`). A chunk keeps its place in
+  the drawing order.
+- Editing is off until every chunk has loaded, because the loading workers
+  read the world and it has no locking.
+- Blocks are unlimited, and nothing is saved.
 
 ## Rendering today
 

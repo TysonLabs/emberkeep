@@ -198,3 +198,39 @@ func TestPlaceable(t *testing.T) {
 		}
 	}
 }
+
+func TestPaletteHoldsOnlyPlaceableBlocksOnce(t *testing.T) {
+	seen := map[world.BlockID]bool{}
+	for _, b := range Palette {
+		if !Placeable(b) {
+			t.Errorf("%v is in the palette but cannot be placed", b)
+		}
+		if seen[b] {
+			t.Errorf("%v is in the palette twice", b)
+		}
+		seen[b] = true
+	}
+	if len(Palette) == 0 || len(Palette) > 9 {
+		t.Errorf("the palette has %d blocks, want 1 to 9 so the number keys reach them all", len(Palette))
+	}
+}
+
+func TestNextSizeCycles(t *testing.T) {
+	for from, want := range map[int]int{2: 4, 4: 1, 1: 2, 0: 2, 3: 2, -1: 2} {
+		if got := NextSize(from); got != want {
+			t.Errorf("NextSize(%d) = %d, want %d", from, got, want)
+		}
+	}
+	if usable(DefaultSize) != DefaultSize {
+		t.Errorf("the default size %d is not a usable brush", DefaultSize)
+	}
+}
+
+func TestTurnWrapsRound(t *testing.T) {
+	n := len(Palette)
+	for _, c := range [][3]int{{0, 1, 1}, {n - 1, 1, 0}, {0, -1, n - 1}, {2, -2, 0}, {0, -3 * n, 0}, {1, 2*n + 1, 2}} {
+		if got := Turn(c[0], c[1]); got != c[2] {
+			t.Errorf("Turn(%d, %d) = %d, want %d", c[0], c[1], got, c[2])
+		}
+	}
+}

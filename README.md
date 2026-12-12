@@ -10,8 +10,11 @@ cross the ice to take the Heartfire back.
 ## Status
 
 Early development. You can walk, jump, swim and fly through the whole
-generated valley. You cannot change the world yet, and there is nothing to
-fight. See the [roadmap](docs/roadmap.md) for what comes next.
+generated valley, and break and place blocks. What you build is not saved
+yet, and there is nothing to fight. See the [roadmap](docs/roadmap.md) for
+what comes next.
+
+![A brick wall with a plank top and two windows, built in the valley, with the hotbar below](docs/images/milestone-3b.png)
 
 ![Standing on the south shore: trees, the lake ahead, and hills fading into the distance](docs/images/milestone-3a.png)
 
@@ -46,6 +49,7 @@ The valley fills in around you over the first second or two.
 | `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
 | `-third` | Start in the third-person view |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
+| `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
 ### First-person and flying controls
 
@@ -58,12 +62,17 @@ The valley fills in around you over the first second or two.
 | V | Switch between first person and third person | |
 | F | Start flying | Drop back into your body where the camera is |
 | Mouse | Look | Look |
+| Left mouse button | Break blocks. Hold to keep breaking | The same |
+| Right mouse button | Place blocks. Hold to keep placing | The same |
+| 1 to 8, or the mouse wheel | Pick the block to place | The same |
+| B | Change the brush size | The same |
 | Tab | Free or capture the mouse | The same |
 | Esc | Quit | Quit |
 
 The game starts in first person. In third person the camera follows behind
 your character and moves closer when a wall or a tree is in the way. A
-reticule marks the middle of the screen, which is where you are aiming.
+reticule marks the middle of the screen. In first person and while flying,
+that is where you aim.
 
 While flying you can see your character standing where you left it.
 
@@ -80,11 +89,32 @@ The cursor is free until you hold a mouse button.
 | W S | Walk forward and back |
 | A D | Turn. While the right mouse button is held, strafe |
 | Q E | Strafe |
+| Click the left mouse button | Break the blocks under the cursor |
+| Click the right mouse button | Place blocks against the blocks under the cursor |
+| 1 to 8, or the mouse wheel | Pick the block to place |
+| B | Change the brush size |
 | Space, Left Ctrl, V, F, Esc | As on foot in first person |
 
 After you look round with the left button, the camera stays where you put
 it, also while you walk. Press the right button to turn your character to
 where the camera looks.
+
+### Building
+
+- A frame shows the blocks you aim at. In first person you aim with the
+  middle of the screen. In third person you aim with the cursor.
+- You can reach blocks up to 6 m from your eyes.
+- The brush is a cube of blocks. It starts at 2 blocks a side, which is 1 m.
+  Press B for 4 blocks, 1 block, and back to 2.
+- Brush cubes line up on a grid, so walls and floors fit together.
+- Placing fills the empty part of a cube and keeps the blocks already there.
+  You cannot place blocks where you stand.
+- In third person a short click breaks or places. A press that you hold or
+  drag only turns the view.
+- The hotbar holds planks, brick, stone, dirt, grass, sand, log and leaves.
+  Blocks are unlimited for now.
+- Building starts when the whole valley has loaded, a second or two after
+  the start.
 
 On foot you walk up half-metre steps without jumping. A jump clears a ledge
 of 1 m. Hold Space against a bank to climb out of the water.
