@@ -17,6 +17,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -31,7 +32,7 @@ const (
 	mouseSpeed     = 0.003 // radians per pixel of mouse movement
 
 	// The third-person camera's distance behind the player, in blocks.
-	boom = 9.0
+	boom = 8.0
 	// keyTurnSpeed is how fast the turn keys turn the character in third
 	// person, in radians a second: half a turn a second.
 	keyTurnSpeed = math.Pi
@@ -52,6 +53,10 @@ const (
 	screenshotFrames = 10
 )
 
+// boomLength is the third-person camera's distance in use. It is boom
+// unless a screenshot asks for a closer look.
+var boomLength = boom
+
 func init() {
 	// The window and the graphics context must stay on the main thread.
 	runtime.LockOSThread()
@@ -64,6 +69,10 @@ func main() {
 	startZ := flag.Float64("z", world.WorldSizeZ/5, "where to start, in blocks from the south edge")
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
+	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
+	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
+	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
+	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
 	flag.Parse()
 	if *seed > 1<<32-1 {
 		fmt.Fprintln(os.Stderr, "emberkeep: -seed must fit in 32 bits")
@@ -73,7 +82,20 @@ func main() {
 		fmt.Fprintln(os.Stderr, "emberkeep: -x and -z must be numbers")
 		os.Exit(2)
 	}
-	if err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo); err != nil {
+	if *design < 1 {
+		fmt.Fprintln(os.Stderr, "emberkeep: -model must be 1 or more")
+		os.Exit(2)
+	}
+	if !(*closeUp >= 1 && *closeUp <= 40) {
+		fmt.Fprintln(os.Stderr, "emberkeep: -boom must be from 1 to 40")
+		os.Exit(2)
+	}
+	boomLength = *closeUp
+	if _, known := poses[*strike]; !known || math.IsNaN(*orbit) || math.IsInf(*orbit, 0) {
+		fmt.Fprintln(os.Stderr, "emberkeep: -pose must be a pose that -help lists, and -orbit a number")
+		os.Exit(2)
+	}
+	if err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo, *strike, *orbit, *design-1); err != nil {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(1)
 	}
@@ -94,8 +116,16 @@ type game struct {
 	clock    physics.Clock
 	from, to [3]float64 // the eye before and after the latest tick
 	eye      [3]float64 // the eye as drawn this frame, between those two
-	facing   float32    // the way the body faces and walks
-	gait     view.Gait
+	facing   float32    // the heading: the way the W key goes
+	// bodyAim is the way the body should look. In third person that is the
+	// way it is running, which need not be the heading: the character turns
+	// and runs, it does not step backwards or sideways.
+	bodyAim float64
+	// turned is the way the body is drawn facing. It follows bodyAim over a
+	// moment, so the character turns and does not snap round.
+	turned float64
+	anim   pose.Animator
+	model  int // which of the character designs is shown
 
 	slot   int         // the chosen hotbar slot
 	brush  int         // the brush size, in blocks
@@ -120,7 +150,7 @@ func newGame(valley *world.World, x, z float64) *game {
 	g.to, g.eye = g.from, g.from
 	g.cam = flycam.Camera{X: float32(g.to[0]), Y: float32(g.to[1]), Z: float32(g.to[2])}
 	g.cam.LookAt(world.WorldSizeX/2, worldgen.WaterLevel+14, world.WorldSizeZ*0.62)
-	g.facing = g.cam.Yaw
+	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
 	return g
 }
 
@@ -142,14 +172,14 @@ func (g *game) toggleFlying() {
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
 	g.clock = physics.Clock{}
-	g.facing, g.swing = g.cam.Yaw, 0
+	g.facing, g.swing, g.turned, g.bodyAim = g.cam.Yaw, 0, float64(g.cam.Yaw), float64(g.cam.Yaw)
 }
 
 // toggleThird switches between first person and third person. The character
 // turns to face the way the camera looks.
 func (g *game) toggleThird() {
 	g.third = !g.third
-	g.facing, g.swing = g.cam.Yaw, 0
+	g.facing, g.swing, g.turned, g.bodyAim = g.cam.Yaw, 0, float64(g.cam.Yaw), float64(g.cam.Yaw)
 }
 
 // aim puts the camera where this frame is seen from. On foot that is the
@@ -164,7 +194,7 @@ func (g *game) aim() {
 		fx, fy, fz := g.cam.Forward()
 		back := [3]float64{-float64(fx), -float64(fy), -float64(fz)}
 		at[1] += view.Reach(g.valley, at, [3]float64{0, 1, 0}, boomLift)
-		reach := view.Reach(g.valley, at, back, boom)
+		reach := view.Reach(g.valley, at, back, boomLength)
 		at = [3]float64{at[0] + back[0]*reach, at[1] + back[1]*reach, at[2] + back[2]*reach}
 	}
 	g.cam.X, g.cam.Y, g.cam.Z = float32(at[0]), float32(at[1]), float32(at[2])
@@ -177,11 +207,12 @@ func (g *game) figure() *figure {
 		return nil
 	}
 	return &figure{
+		model: &models[g.model],
 		x:     float32(g.eye[0]),
 		y:     float32(g.eye[1] - physics.EyeHeight),
 		z:     float32(g.eye[2]),
-		yaw:   g.facing,
-		swing: float32(g.gait.Swing()),
+		yaw:   float32(g.turned),
+		pose:  g.anim.Pose(),
 	}
 }
 
@@ -237,7 +268,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	fast := rl.IsKeyDown(rl.KeyLeftControl)
 
 	if g.flying {
-		g.gait.Advance(0, float64(dt)) // the body stands where it was left
+		g.anim.Advance(pose.Input{Ground: true}, float64(dt)) // the body stands where it was left
 		step := flySpeed * dt
 		if fast {
 			step *= fastMultiplier
@@ -264,6 +295,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	} else {
 		g.swing = 0
 	}
+	turnedBy := g.cam.Yaw - float32(g.swing) - g.facing
 	g.facing = g.cam.Yaw - float32(g.swing)
 
 	// The body moves in fixed ticks. The view is drawn part of the way
@@ -274,6 +306,12 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		Yaw:     float64(g.facing),
 		Jump:    rl.IsKeyDown(rl.KeySpace),
 		Sprint:  fast,
+		Roll:    rl.IsKeyDown(rl.KeyLeftShift),
+	}
+	if g.third {
+		in.Forward, in.Right, in.Yaw, g.bodyAim = view.Travel(in.Forward, in.Right, in.Yaw, g.bodyAim, turnedBy != 0)
+	} else {
+		g.bodyAim = float64(g.facing)
 	}
 	ticks, into := g.clock.Advance(float64(dt))
 	for i := 0; i < ticks; i++ {
@@ -284,7 +322,80 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	for a := range g.eye {
 		g.eye[a] = g.from[a] + (g.to[a]-g.from[a])*into
 	}
-	g.gait.Advance(math.Hypot(g.player.Vel[0], g.player.Vel[2]), float64(dt))
+	g.animate(float64(dt))
+}
+
+// poses are the movements -pose can show, each as what the body does for a
+// moment and then what it does at the instant of the picture.
+var poses = map[string][2]pose.Input{
+	"":       {{Ground: true}, {Ground: true}},
+	"stand":  {{Ground: true}, {Ground: true}},
+	"run":    {{Forward: 9, Ground: true}, {Forward: 9, Ground: true}},
+	"sprint": {{Forward: 14, Ground: true}, {Forward: 14, Ground: true}},
+	"back":   {{Forward: -6, Ground: true}, {Forward: -6, Ground: true}},
+	"strafe": {{Right: 8, Ground: true}, {Right: 8, Ground: true}},
+	"jump":   {{Forward: 9, Ground: true}, {Forward: 9, Up: 14}},
+	"fall":   {{Forward: 4, Up: 5}, {Forward: 4, Up: -30}},
+	"land":   {{Forward: 4, Up: -30}, {Forward: 4, Ground: true}},
+	"roll":   {{Forward: 9, Ground: true}, {Forward: 19, Ground: true, Roll: 0.4}},
+	"swim":   {{Forward: 5, Swim: true}, {Forward: 5, Swim: true}},
+	"tread":  {{Swim: true}, {Swim: true}},
+}
+
+// strike puts the character in a named pose and turns the camera round it,
+// for a screenshot.
+func (g *game) strike(name string, orbit float64) {
+	const frame = 1.0 / 120
+	steps := [2]int{170, 30}
+	if name == "land" {
+		steps[1] = 12 // the bottom of the crouch
+	}
+	for part, in := range poses[name] {
+		for i := 0; i < steps[part]; i++ {
+			g.anim.Advance(in, frame)
+		}
+	}
+	g.cam.Look(float32(orbit*math.Pi/180), 0)
+}
+
+// wear changes the character's gear to one of the sets, for looking at them.
+// There are no items yet.
+func (g *game) wear(set int) {
+	if len(models) == 0 {
+		return
+	}
+	g.model = ((set % len(models)) + len(models)) % len(models)
+	g.anim.Body = models[g.model].body
+}
+
+// turnRate is how fast the drawn body turns to the way it walks, per second.
+const turnRate = 20.0
+
+// animate moves the character's animation on by dt seconds from what the
+// body is doing now.
+func (g *game) animate(dt float64) {
+	if g.third {
+		g.turned = pose.Turn(g.turned, g.bodyAim, turnRate, dt)
+	} else {
+		g.turned = g.bodyAim
+	}
+	// The body's speed, split into forwards and to its right.
+	sin, cos := math.Sincos(g.turned)
+	v := g.player.Vel
+	in := pose.Input{
+		Forward: v[0]*cos + v[2]*sin,
+		Right:   -v[0]*sin + v[2]*cos,
+		Up:      v[1],
+		Ground:  g.player.OnGround,
+		Swim:    g.player.Swimming,
+		Roll:    g.player.Rolling(),
+	}
+	if g.third {
+		// The head looks where the camera looks.
+		in.LookYaw = view.Wrap(float64(g.cam.Yaw) - g.turned)
+		in.LookUp = float64(g.cam.Pitch)
+	}
+	g.anim.Advance(in, dt)
 }
 
 // underwater reports whether the camera is in water.
@@ -475,10 +586,13 @@ func (g *game) showcase(sc *scene) {
 	g.target = g.look(0, 0)
 }
 
-func run(seed uint32, screenshot string, x, z float64, third, demo bool) error {
+func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int) error {
 	valley := worldgen.Generate(seed)
 	g := newGame(valley, x, z)
 	g.third = third
+	if strike != "" || orbit != 0 {
+		g.strike(strike, orbit)
+	}
 
 	// Mesh on every core but one, which is left for drawing. The chunks near
 	// the player go first, so the view fills in from the middle outwards.
@@ -501,6 +615,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool) error {
 		return err
 	}
 	defer sc.unload()
+	loadVoxelModels()
+	if design >= len(models) {
+		return fmt.Errorf("-model must be from 1 to %d", len(models))
+	}
+	g.wear(design)
 
 	// toggled is the player's choice to let the mouse turn the view, where
 	// that is a choice. captured is what the cursor is doing now.
@@ -525,6 +644,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool) error {
 			}
 			if rl.IsKeyPressed(rl.KeyV) && !g.flying {
 				g.toggleThird()
+			}
+			if rl.IsKeyPressed(rl.KeyM) {
+				g.wear(g.model + 1)
 			}
 			if want := g.wantsMouse(toggled); want != captured {
 				captured = want
@@ -579,10 +701,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool) error {
 			}
 		}
 
-		help := "WASD walk   Space jump or swim up   Ctrl sprint   V third person   F fly   Tab free the mouse   Esc quit"
+		help := "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc quit"
 		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size"
 		if g.third {
-			help = "Hold right mouse turn   Hold left mouse look round   Both run   W S walk   A D turn   Q E strafe   Space jump   Ctrl sprint   V first person   F fly"
+			help = "Hold right mouse turn   Hold left mouse look round   Both run   W S walk   A D turn   Q E sidestep   Space jump   Ctrl sprint   Shift roll   V first person   F fly"
 			tools = "Left click break   Right click place   1-8 or wheel pick a block   B brush size"
 		}
 		if g.flying {
@@ -594,6 +716,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool) error {
 		}
 		rl.DrawText(help, 12, 12, 18, rl.RayWhite)
 		rl.DrawText(tools, 12, 60, 18, rl.RayWhite)
+		if g.third || g.flying {
+			m := &models[g.model]
+			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.name, m.note), 12, 84, 18, rl.RayWhite)
+		}
 		status := fmt.Sprintf("%d faces   %d fps", sc.faces, rl.GetFPS())
 		if !done {
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loaded, len(chunks), status)

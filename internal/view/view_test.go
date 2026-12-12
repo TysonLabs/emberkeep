@@ -143,73 +143,6 @@ func TestReachWithValuesThatAreNotNumbers(t *testing.T) {
 	}
 }
 
-func TestGaitSwingsWhileWalkingAndRestsWhenStill(t *testing.T) {
-	var g Gait
-	if g.Swing() != 0 {
-		t.Fatalf("a new gait swings %v, want 0", g.Swing())
-	}
-	widest, forwards, backwards := 0.0, false, false
-	for i := 0; i < 240; i++ { // four seconds of walking
-		g.Advance(9, 1.0/60)
-		s := g.Swing()
-		widest = math.Max(widest, math.Abs(s))
-		forwards, backwards = forwards || s > 0.3, backwards || s < -0.3
-	}
-	if !forwards || !backwards {
-		t.Errorf("the limbs did not swing both ways (forwards %v, backwards %v)", forwards, backwards)
-	}
-	if widest > fullSwing+1e-9 || widest < fullSwing*0.9 {
-		t.Errorf("widest swing %v, want close to %v and never more", widest, fullSwing)
-	}
-	for i := 0; i < 120; i++ {
-		g.Advance(0, 1.0/60)
-	}
-	if g.Swing() != 0 || g != (Gait{}) {
-		t.Errorf("two seconds after stopping the gait is %+v, want at rest", g)
-	}
-}
-
-func TestGaitStrideMatchesTheDistanceWalked(t *testing.T) {
-	// The same distance at different frame rates ends at the same point.
-	var a, b Gait
-	for i := 0; i < 600; i++ {
-		a.Advance(9, 1.0/60)
-	}
-	for i := 0; i < 1440; i++ {
-		b.Advance(9, 1.0/144)
-	}
-	if d := math.Abs(a.phase - b.phase); d > 1e-6 && math.Abs(d-2*math.Pi) > 1e-6 {
-		t.Errorf("stride phase %v at 60 frames a second, %v at 144", a.phase, b.phase)
-	}
-	// A faster walk swings wider, up to the limit.
-	var slow, fast Gait
-	for i := 0; i < 120; i++ {
-		slow.Advance(3, 1.0/60)
-		fast.Advance(30, 1.0/60)
-	}
-	if !(slow.width < fast.width) || !near(fast.width, 1) {
-		t.Errorf("swing width %v slow, %v fast: want slow < fast = 1", slow.width, fast.width)
-	}
-}
-
-func TestGaitIgnoresBadValues(t *testing.T) {
-	var g Gait
-	g.Advance(9, 0.5)
-	before := g
-	for _, c := range [][2]float64{{math.NaN(), 0.1}, {math.Inf(1), 0.1}, {9, math.NaN()}, {9, -1}, {9, 0}, {9, math.Inf(1)}} {
-		g.Advance(c[0], c[1])
-		if g != before {
-			t.Fatalf("Advance(%v, %v) changed the gait to %+v", c[0], c[1], g)
-		}
-	}
-	// Walking backwards swings the same as forwards.
-	var back Gait
-	back.Advance(-9, 0.5)
-	if back != before {
-		t.Errorf("gait %+v walking backwards, %+v forwards", back, before)
-	}
-}
-
 func TestWrap(t *testing.T) {
 	for _, c := range [][2]float64{
 		{0, 0}, {1, 1}, {-1, -1},
@@ -501,5 +434,36 @@ func TestTapCountsTheReleaseInterval(t *testing.T) {
 	// held. Without it this 0.31 second press is reported as a click.
 	if got := press([][4]float64{{1, 0, 0, 0}, {1, 0, 0, 0.20}, {0, 0, 0, 0.11}}, -1); got != -1 {
 		t.Errorf("a press held past the limit clicked on frame %d", got)
+	}
+}
+
+func TestTravelTurnsTheBodyToTheWayItRuns(t *testing.T) {
+	const h = 0.5
+	for _, c := range []struct {
+		name           string
+		forward, right float64
+		turned         bool
+		push, yaw, aim float64
+	}{
+		{"forwards", 1, 0, false, 1, h, h},
+		{"backwards turns right round", -1, 0, false, 1, Wrap(h + math.Pi), Wrap(h + math.Pi)},
+		{"to the right", 0, 1, false, 1, h + math.Pi/2, h + math.Pi/2},
+		{"to the left", 0, -1, false, 1, h - math.Pi/2, h - math.Pi/2},
+		{"a diagonal is no faster", 1, 1, false, 1, h + math.Pi/4, h + math.Pi/4},
+		{"a light push is slower", 0.5, 0, false, 0.5, h, h},
+		{"standing still keeps the way the body looks", 0, 0, false, 0, 2, 2},
+		{"turning on the spot brings the body to the heading", 0, 0, true, 0, h, h},
+	} {
+		f, r, yaw, aim := Travel(c.forward, c.right, h, 2, c.turned)
+		if math.Abs(f-c.push) > 1e-9 || r != 0 || math.Abs(yaw-c.yaw) > 1e-9 || math.Abs(aim-c.aim) > 1e-9 {
+			t.Errorf("%s: forward %v right %v yaw %v aim %v, want forward %v right 0 yaw %v aim %v", c.name, f, r, yaw, aim, c.push, c.yaw, c.aim)
+		}
+	}
+	nan := math.NaN()
+	if f, r, yaw, aim := Travel(nan, 0, h, 2, false); f != 0 || r != 0 || yaw != h || aim != h {
+		t.Errorf("a bad key value gave %v %v %v %v, want no movement along the heading", f, r, yaw, aim)
+	}
+	if f, _, yaw, aim := Travel(1, 0, nan, 2, false); f != 0 || yaw != 0 || aim != 0 {
+		t.Errorf("a bad heading gave forward %v yaw %v aim %v, want 0 0 0", f, yaw, aim)
 	}
 }

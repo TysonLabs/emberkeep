@@ -1,6 +1,7 @@
 // Package view holds the maths for looking at the player from outside: how
-// far a third-person camera can sit from the player, and how the character's
-// limbs swing. It does not depend on a graphics library.
+// far a third-person camera can sit from the player, what a line of sight
+// points at, and how the controls steer. It does not depend on a graphics
+// library.
 package view
 
 import (
@@ -172,44 +173,6 @@ func ScreenRay(forward [3]float64, fovY, aspect, x, y float64) [3]float64 {
 	return [3]float64{d[0] / n, d[1] / n, d[2] / n}
 }
 
-// Gait tuning.
-const (
-	strideLength = 5.0  // blocks walked for one full swing of the legs
-	fullSwing    = 0.75 // the widest limb angle, in radians
-	swingAt      = 9.0  // the speed, in blocks a second, that gives the widest swing
-	settle       = 10.0 // how fast the swing follows a change of speed, per second
-)
-
-// Gait is the walking animation of a character: how far through a stride it
-// is, and how wide the limbs swing.
-type Gait struct {
-	phase float64 // radians through the stride
-	width float64 // 0 standing still, 1 at full swing
-}
-
-// Advance moves the gait on by dt seconds at a sideways speed in blocks a
-// second. Values that are not finite numbers are ignored.
-func (g *Gait) Advance(speed, dt float64) {
-	if math.IsNaN(speed) || math.IsInf(speed, 0) || !(dt > 0) || math.IsInf(dt, 0) {
-		return
-	}
-	speed = math.Abs(speed)
-	g.phase = math.Mod(g.phase+speed*dt/strideLength*2*math.Pi, 2*math.Pi)
-	want := math.Min(1, speed/swingAt)
-	g.width += (want - g.width) * math.Min(1, settle*dt)
-	if want == 0 && g.width < 0.01 {
-		// Standing still: come to rest with the limbs straight, ready to
-		// start the next walk from the middle of a stride.
-		g.width, g.phase = 0, 0
-	}
-}
-
-// Swing returns the angle of the right leg and left arm in radians, positive
-// forwards. The other leg and arm take the opposite angle.
-func (g *Gait) Swing() float64 {
-	return math.Sin(g.phase) * g.width * fullSwing
-}
-
 // Wrap returns an angle in radians brought into the range from -π to π. A
 // value that is not a finite number becomes 0.
 func Wrap(a float64) float64 {
@@ -351,4 +314,34 @@ func (t *Tap) Update(down, spoil bool, dx, dy, dt float64) bool {
 		t.spoiled = true
 	}
 	return false
+}
+
+// Travel turns third-person movement keys into "turn and run": the character
+// faces the way it goes and runs forwards, and does not step backwards or
+// sideways. forward and right are the keys, -1 to 1 each, relative to the
+// heading, an angle in radians. aim is the way the body looks now, and
+// turned says the heading changed this frame.
+//
+// It returns the movement to give the physics (always forwards, along yaw)
+// and the new way for the body to look: the way it runs while moving, the
+// heading when the player turned on the spot, and unchanged otherwise.
+// Values that are not finite numbers count as no movement.
+func Travel(forward, right, heading, aim float64, turned bool) (f, r, yaw, newAim float64) {
+	if !finite(forward, right, heading, aim) {
+		if !finite(heading) {
+			heading = 0
+		}
+		return 0, 0, heading, heading
+	}
+	push := math.Min(1, math.Hypot(forward, right))
+	switch {
+	case push > 0:
+		yaw = Wrap(heading + math.Atan2(right, forward))
+		return push, 0, yaw, yaw
+	case turned:
+		return 0, 0, heading, heading
+	default:
+		// Standing still: a dodge roll goes the way the body looks.
+		return 0, 0, aim, aim
+	}
 }

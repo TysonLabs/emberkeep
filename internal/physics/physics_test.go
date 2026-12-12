@@ -100,7 +100,10 @@ func TestWalkingReachesWalkSpeedInTheFacingDirection(t *testing.T) {
 	}{
 		{"forward facing +X", Input{Forward: 1}, 1, 0, walkSpeed},
 		{"forward facing +Z", Input{Forward: 1, Yaw: math.Pi / 2}, 0, 1, walkSpeed},
-		{"backward facing +X", Input{Forward: -1}, -1, 0, walkSpeed},
+		{"backward is slower", Input{Forward: -1}, -1, 0, walkSpeed * backFactor},
+		{"backward does not sprint", Input{Forward: -1, Sprint: true}, -1, 0, walkSpeed * backFactor},
+		{"sideways does not sprint", Input{Right: 1, Sprint: true}, 0, 1, walkSpeed},
+		{"backward on a diagonal is part way", Input{Forward: -1, Right: 1}, -math.Sqrt2 / 2, math.Sqrt2 / 2, walkSpeed * (1 - (1-backFactor)*math.Sqrt2/2)},
 		{"right facing +X", Input{Right: 1}, 0, 1, walkSpeed},
 		{"sprint", Input{Forward: 1, Sprint: true}, 1, 0, sprintSpeed},
 		{"diagonal is no faster", Input{Forward: 1, Right: 1}, math.Sqrt2 / 2, math.Sqrt2 / 2, walkSpeed},
@@ -593,5 +596,125 @@ func TestClockTurnsFramesIntoWholeTicks(t *testing.T) {
 		if ticks, into := odd.Advance(dt); ticks != 0 || into != 0 {
 			t.Errorf("a frame time of %v ran %d ticks, %v into the next", dt, ticks, into)
 		}
+	}
+}
+
+// TestStartingAndStoppingAreQuickButNotInstant is the feel of an action
+// game: the body answers at once, without a jump in speed.
+func TestStartingAndStoppingAreQuickButNotInstant(t *testing.T) {
+	w := arena()
+	p := Spawn(w, 64, 64)
+	run(t, w, &p, Input{}, 2)
+
+	ticks := 0
+	for ; p.Vel[0] < 0.9*walkSpeed; ticks++ {
+		if ticks > 600 {
+			t.Fatal("never reached a run")
+		}
+		p.Step(w, Input{Forward: 1})
+		if ticks == 0 && p.Vel[0] > 0.4*walkSpeed {
+			t.Errorf("after one tick the speed is %v: that is a jump in speed", p.Vel[0])
+		}
+	}
+	if s := float64(ticks) * Tick; s < 0.06 || s > 0.16 {
+		t.Errorf("reaching a run takes %.2f s, want 0.06 to 0.16", s)
+	}
+
+	run(t, w, &p, Input{Forward: 1}, 120)
+	ticks = 0
+	for ; p.Vel[0] > 0.1*walkSpeed; ticks++ {
+		if ticks > 600 {
+			t.Fatal("never stopped")
+		}
+		p.Step(w, Input{})
+	}
+	if stop := float64(ticks) * Tick; stop < 0.05 || stop > 0.14 {
+		t.Errorf("stopping takes %.2f s, want 0.05 to 0.14", stop)
+	}
+
+	// In the air there is far less control than on the ground.
+	q := Spawn(w, 64, 64)
+	q.Pos[1] += 40
+	for i := 0; i < 12; i++ {
+		q.Step(w, Input{Forward: 1})
+	}
+	if q.OnGround || q.Vel[0] > 0.5*walkSpeed {
+		t.Errorf("after 0.2 s in the air: on the ground %v, speed %v, want well under a run", q.OnGround, q.Vel[0])
+	}
+}
+
+func TestDodgeRoll(t *testing.T) {
+	w := arena()
+	ticksOf := func(seconds float64) int { return int(math.Round(seconds / Tick)) }
+
+	// Standing still, a roll goes the way the player faces.
+	p := Spawn(w, 64, 64)
+	run(t, w, &p, Input{}, 2)
+	start := p.Pos
+	p.Step(w, Input{Roll: true, Yaw: math.Pi / 2})
+	if r := p.Rolling(); !(r > 0 && r < 0.2) {
+		t.Fatalf("just after the key, Rolling is %v, want a little above 0", r)
+	}
+	last, fastest := p.Rolling(), 0.0
+	for i := 1; i < ticksOf(rollTime); i++ {
+		// Steering, jumping and the roll key are all ignored during a roll.
+		p.Step(w, Input{Forward: -1, Right: 1, Jump: true, Roll: true})
+		if r := p.Rolling(); i < ticksOf(rollTime)-1 && !(r > last) {
+			t.Fatalf("tick %d: Rolling went from %v to %v, want it to rise", i, last, r)
+		} else {
+			last = r
+		}
+		fastest = math.Max(fastest, p.Vel[2])
+		if p.Pos[1] != ground {
+			t.Fatalf("tick %d: left the ground during a roll: height %v", i, p.Pos[1])
+		}
+	}
+	if !near(fastest, rollSpeed) && !(fastest > sprintSpeed+2) {
+		t.Errorf("fastest roll speed %v, want near %v", fastest, rollSpeed)
+	}
+	if dz, dx := p.Pos[2]-start[2], p.Pos[0]-start[0]; dz < 5 || dz > 9 || math.Abs(dx) > 0.3 {
+		t.Errorf("the roll moved %v along +Z and %v along X, want 5 to 9 blocks straight along +Z", dz, dx)
+	}
+	run(t, w, &p, Input{}, 2)
+	if p.Rolling() != 0 {
+		t.Errorf("Rolling is %v after the roll ended", p.Rolling())
+	}
+
+	// The key does nothing until the wait is over.
+	run(t, w, &p, Input{}, ticksOf(rollWait-rollTime)-12)
+	p.Step(w, Input{Roll: true})
+	if p.Rolling() != 0 {
+		t.Error("a second roll started before the wait was over")
+	}
+	run(t, w, &p, Input{}, 20)
+	p.Step(w, Input{Roll: true})
+	if p.Rolling() == 0 {
+		t.Error("no roll after the wait was over")
+	}
+
+	// A roll goes the way the player is moving, not the way they face.
+	q := Spawn(w, 64, 64)
+	run(t, w, &q, Input{}, 2)
+	from := q.Pos
+	q.Step(w, Input{Roll: true, Right: 1})
+	run(t, w, &q, Input{}, ticksOf(rollTime))
+	if dz, dx := q.Pos[2]-from[2], q.Pos[0]-from[0]; dz < 5 || math.Abs(dx) > 0.3 {
+		t.Errorf("a roll while stepping right moved %v along +Z and %v along X", dz, dx)
+	}
+
+	// No roll in the air or in the water.
+	a := Spawn(w, 64, 64)
+	a.Pos[1] += 30
+	a.Step(w, Input{Roll: true})
+	if a.Rolling() != 0 {
+		t.Error("a roll started in the air")
+	}
+	// Input that is not a number still lets the roll key through, and the
+	// roll goes the way the body faces by default.
+	b := Spawn(w, 64, 64)
+	run(t, w, &b, Input{}, 2)
+	b.Step(w, Input{Roll: true, Forward: math.NaN()})
+	if b.Rolling() == 0 || math.IsNaN(b.Vel[0]) {
+		t.Errorf("with a bad input: Rolling %v, speed %v", b.Rolling(), b.Vel[0])
 	}
 }

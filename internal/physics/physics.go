@@ -15,12 +15,14 @@ import (
 // Tick is the length of one physics step, in seconds.
 const Tick = 1.0 / 60
 
-// The player's body, in blocks. One block is 0.5 m, so the player is 1.8 m
-// tall and 0.6 m wide.
+// The player's body, in blocks. One block is 0.5 m, so the player is just
+// under 1.5 m tall and 0.5 m wide: short and sturdy. The eye is in the
+// middle of the head. The character model in the client is sculpted to
+// these sizes (pose.Standard).
 const (
-	Height    = 3.6
-	HalfWidth = 0.6
-	EyeHeight = 3.3
+	Height    = 2.95
+	HalfWidth = 0.5
+	EyeHeight = 2.56
 )
 
 // Movement tuning. Distances are in blocks and times in seconds.
@@ -32,10 +34,23 @@ const (
 	sprintSpeed = 14.0
 	stepHeight  = 1.0 // the tallest ledge walked up without a jump
 
-	// grip is how much of the gap to the wanted speed closes each tick.
+	// backFactor is the speed going straight backwards. People are slower
+	// backwards than forwards.
+	backFactor = 0.65
+
+	// grip is how much of the gap to the wanted speed closes each tick. On
+	// the ground the body is at a run, or stopped, in about a tenth of a
+	// second: quick, as in an action game, but not a jump in speed.
 	groundGrip = 0.30
-	airGrip    = 0.04
-	waterGrip  = 0.10
+	stopGrip   = 0.34
+
+	// A dodge roll is a short burst along the ground, faster than a sprint.
+	rollTime  = 0.42 // seconds a roll lasts
+	rollSpeed = 19.0
+	rollWait  = 1.3 // seconds from the start of one roll to the next
+	rollGrip  = 0.5
+	airGrip   = 0.04
+	waterGrip = 0.10
 
 	wadeFactor   = 0.8  // speed with feet in water
 	swimFactor   = 0.6  // speed when swimming
@@ -68,6 +83,19 @@ type Player struct {
 
 	againstWall bool    // the last sideways move was blocked
 	lift        float64 // how far the eye still lags behind a recent step: below after a step up, above after a step down
+
+	rolling  float64    // seconds left of a dodge roll
+	rollWait float64    // seconds until the next roll may start
+	rollDir  [2]float64 // the roll's direction over the ground, x and z
+}
+
+// Rolling returns how far through a dodge roll the player is: above 0 and up
+// to 1 during a roll, and 0 otherwise.
+func (p *Player) Rolling() float64 {
+	if p.rolling <= 0 {
+		return 0
+	}
+	return math.Max(1e-9, 1-p.rolling/rollTime)
 }
 
 // Input is what the player asks for during one tick.
@@ -75,6 +103,7 @@ type Input struct {
 	Forward, Right float64 // -1 to 1 each
 	Yaw            float64 // facing direction in radians; 0 looks along +X
 	Jump, Sprint   bool
+	Roll           bool // start a dodge roll, if one is allowed now
 }
 
 // solid reports whether a cell stops the player. The world's floor and its
@@ -168,7 +197,7 @@ func (p *Player) depth(w *world.World) float64 {
 func usable(in Input) Input {
 	for _, v := range []float64{in.Forward, in.Right, in.Yaw} {
 		if math.IsNaN(v) || math.IsInf(v, 0) {
-			return Input{Jump: in.Jump, Sprint: in.Sprint}
+			return Input{Jump: in.Jump, Sprint: in.Sprint, Roll: in.Roll}
 		}
 	}
 	in.Forward = clamp(in.Forward, -1, 1)
@@ -189,21 +218,49 @@ func (p *Player) Step(w *world.World, in Input) {
 		forward, right = forward/l, right/l
 	}
 	speed, grip := walkSpeed, airGrip
-	if in.Sprint {
-		speed = sprintSpeed
+	if in.Sprint && forward > 0 {
+		speed = sprintSpeed // there is no sprinting backwards or sideways
+	}
+	if forward < 0 {
+		// Slower the more of the movement is backwards.
+		back := -forward / math.Hypot(forward, right)
+		speed *= 1 - (1-backFactor)*back
 	}
 	switch {
 	case p.Swimming:
 		speed, grip = speed*swimFactor, waterGrip
 	case p.OnGround:
 		grip = groundGrip
+		if forward == 0 && right == 0 {
+			grip = stopGrip
+		}
 		if wading {
 			speed *= wadeFactor
 		}
 	}
 	sin, cos := math.Sincos(in.Yaw)
-	p.Vel[0] += ((cos*forward-sin*right)*speed - p.Vel[0]) * grip
-	p.Vel[2] += ((sin*forward+cos*right)*speed - p.Vel[2]) * grip
+	wantX, wantZ := (cos*forward-sin*right)*speed, (sin*forward+cos*right)*speed
+
+	// A dodge roll starts on the ground, goes the way the player is moving
+	// or else the way they face, and cannot be steered or cut short.
+	p.rollWait = math.Max(0, p.rollWait-Tick)
+	p.rolling = math.Max(0, p.rolling-Tick)
+	if p.Swimming {
+		p.rolling = 0
+	}
+	if in.Roll && p.rollWait == 0 && p.OnGround && !p.Swimming {
+		p.rollDir = [2]float64{cos, sin}
+		if l := math.Hypot(wantX, wantZ); l > 0 {
+			p.rollDir = [2]float64{wantX / l, wantZ / l}
+		}
+		p.rolling, p.rollWait = rollTime, rollWait
+	}
+	if p.rolling > 0 {
+		wantX, wantZ, grip = p.rollDir[0]*rollSpeed, p.rollDir[1]*rollSpeed, rollGrip
+		in.Jump = false
+	}
+	p.Vel[0] += (wantX - p.Vel[0]) * grip
+	p.Vel[2] += (wantZ - p.Vel[2]) * grip
 
 	// Up and down.
 	if p.Swimming {

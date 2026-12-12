@@ -48,6 +48,7 @@ The valley fills in around you over the first second or two.
 | `-seed N` | Generate the world from seed `N` (default 1) |
 | `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
 | `-third` | Start in the third-person view |
+| `-model N` | Start in gear set `N`, from 1 to 3 |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
@@ -57,7 +58,7 @@ The valley fills in around you over the first second or two.
 |---|---|---|
 | W A S D | Walk | Fly |
 | Space | Jump. In water, swim up | Up |
-| Left Shift | | Down |
+| Left Shift | Dodge roll | Down |
 | Left Ctrl | Sprint | Five times faster |
 | V | Switch between first person and third person | |
 | F | Start flying | Drop back into your body where the camera is |
@@ -87,8 +88,9 @@ The cursor is free until you hold a mouse button.
 | Hold left mouse button | The mouse turns only the camera, round your character |
 | Hold both mouse buttons | Run forward |
 | W S | Walk forward and back |
-| A D | Turn. While the right mouse button is held, strafe |
-| Q E | Strafe |
+| A D | Turn. While the right mouse button is held, run to the side |
+| Q E | Run to the side |
+| Left Shift | Dodge roll |
 | Click the left mouse button | Break the blocks under the cursor |
 | Click the right mouse button | Place blocks against the blocks under the cursor |
 | 1 to 8, or the mouse wheel | Pick the block to place |
@@ -98,6 +100,31 @@ The cursor is free until you hold a mouse button.
 After you look round with the left button, the camera stays where you put
 it, also while you walk. Press the right button to turn your character to
 where the camera looks.
+
+Movement is quick and bouncy, in the style of an action game. In third
+person your character turns to the way you move and runs there at full
+speed: S turns it round and runs towards the camera, and it never steps
+backwards. It bounces through each stride, swings its arms, jumps, lands with
+a crouch, and swims, and its head follows where you look.
+
+Left Shift is a dodge roll: a fast tumble the way you are moving, or the way
+your character looks when you stand still. You cannot steer or jump during
+it, and the next roll is ready 1.3 s after the last one started.
+
+In first person, backwards is slower than forwards and you can only sprint
+forwards.
+
+### The character and its gear
+
+Your character is short and sturdy, just under 1.5 m, and sculpted from
+small voxels of about 3 cm. Armour and weapons are separate sculpted pieces,
+because finding better-looking gear is a large part of the game.
+
+There are no items yet. For now, press M in third person, or while flying,
+to see the same character in three sets of gear: starter cloth, mid-game
+iron, and end-game ember-forged plate.
+
+![One voxel character in starter cloth, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
 
 ### Building
 
