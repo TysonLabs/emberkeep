@@ -270,3 +270,143 @@ func TestSteer(t *testing.T) {
 		}
 	}
 }
+
+func TestPickFindsTheBlockAndTheCellBeforeIt(t *testing.T) {
+	w := &world.World{}
+	w.Set(70, 20, 64, world.Stone)
+	from := [3]float64{64.5, 20.5, 64.5}
+	hit, before, ok := Pick(w, from, [3]float64{1, 0, 0}, 12)
+	if !ok || hit != [3]int{70, 20, 64} || before != [3]int{69, 20, 64} {
+		t.Errorf("hit %v before %v ok %v, want the block at 70 and the cell at 69", hit, before, ok)
+	}
+	// From above, the cell before is the one on top.
+	hit, before, ok = Pick(w, [3]float64{70.5, 25.5, 64.5}, [3]float64{0, -1, 0}, 12)
+	if !ok || hit != [3]int{70, 20, 64} || before != [3]int{70, 21, 64} {
+		t.Errorf("from above: hit %v before %v ok %v", hit, before, ok)
+	}
+	// From the far side, looking back.
+	hit, before, ok = Pick(w, [3]float64{75.5, 20.5, 64.5}, [3]float64{-1, 0, 0}, 12)
+	if !ok || hit != [3]int{70, 20, 64} || before != [3]int{71, 20, 64} {
+		t.Errorf("from the far side: hit %v before %v ok %v", hit, before, ok)
+	}
+}
+
+func TestPickHasALimitedReach(t *testing.T) {
+	w := &world.World{}
+	w.Set(70, 20, 64, world.Stone) // its near face is 5.5 away
+	from := [3]float64{64.5, 20.5, 64.5}
+	if _, _, ok := Pick(w, from, [3]float64{1, 0, 0}, 5.4); ok {
+		t.Error("picked a block 5.5 away with a reach of 5.4")
+	}
+	if _, _, ok := Pick(w, from, [3]float64{1, 0, 0}, 5.6); !ok {
+		t.Error("did not pick a block 5.5 away with a reach of 5.6")
+	}
+	if _, _, ok := Pick(w, from, [3]float64{0, 1, 0}, 500); ok {
+		t.Error("picked something looking up into open sky")
+	}
+}
+
+func TestPickSeesThroughWaterAndStopsAtLeaves(t *testing.T) {
+	w := &world.World{}
+	w.Set(66, 20, 64, world.Water)
+	w.Set(68, 20, 64, world.Leaves)
+	w.Set(70, 20, 64, world.Stone)
+	hit, before, ok := Pick(w, [3]float64{64.5, 20.5, 64.5}, [3]float64{1, 0, 0}, 12)
+	if !ok || hit != [3]int{68, 20, 64} || before != [3]int{67, 20, 64} {
+		t.Errorf("hit %v before %v ok %v, want the leaves past the water", hit, before, ok)
+	}
+}
+
+func TestPickCatchesABlockClippedAtItsCorner(t *testing.T) {
+	w := &world.World{}
+	w.Set(66, 20, 65, world.Stone)
+	dir := [3]float64{math.Sqrt(0.5), 0, math.Sqrt(0.5)}
+	hit, before, ok := Pick(w, [3]float64{64, 20.5, 62.023}, dir, 9)
+	if !ok || hit != [3]int{66, 20, 65} || before != [3]int{66, 20, 64} {
+		t.Errorf("hit %v before %v ok %v, want the block at (66,20,65) entered from z = 64", hit, before, ok)
+	}
+}
+
+func TestPickRefusesBadStarts(t *testing.T) {
+	w := &world.World{}
+	w.Set(64, 20, 64, world.Stone)
+	w.Set(70, 20, 64, world.Stone)
+	if _, _, ok := Pick(w, [3]float64{64.5, 20.5, 64.5}, [3]float64{1, 0, 0}, 12); ok {
+		t.Error("picked from inside a block")
+	}
+	if _, _, ok := Pick(w, [3]float64{-5, 20.5, 64.5}, [3]float64{1, 0, 0}, 500); ok {
+		t.Error("picked from outside the world")
+	}
+	// The line leaves the world before it reaches anything.
+	if _, _, ok := Pick(w, [3]float64{3.5, 20.5, 3.5}, [3]float64{-1, 0, 0}, 500); ok {
+		t.Error("picked something past the world's edge")
+	}
+	nan := math.NaN()
+	for _, c := range [][2][3]float64{{{nan, 20, 64}, {1, 0, 0}}, {{66, 20.5, 64.5}, {nan, 0, 0}}, {{66, 20.5, 64.5}, {math.Inf(1), 0, 0}}} {
+		if _, _, ok := Pick(w, c[0], c[1], 12); ok {
+			t.Errorf("picked with from %v dir %v", c[0], c[1])
+		}
+	}
+	if _, _, ok := Pick(w, [3]float64{66, 20.5, 64.5}, [3]float64{1, 0, 0}, nan); ok {
+		t.Error("picked with a reach that is not a number")
+	}
+}
+
+func length(v [3]float64) float64 { return math.Sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]) }
+
+func TestScreenRay(t *testing.T) {
+	fov := 70 * math.Pi / 180
+	half := math.Tan(fov / 2)
+	const aspect = 16.0 / 9
+	east := [3]float64{1, 0, 0} // looking along +X: +Z is to the right
+
+	if got := ScreenRay(east, fov, aspect, 0, 0); got != east {
+		t.Errorf("the middle of the screen gives %v, want straight ahead", got)
+	}
+	for _, c := range []struct {
+		name string
+		x, y float64
+		want [3]float64 // before it is made a unit vector
+	}{
+		{"right edge", 1, 0, [3]float64{1, 0, half * aspect}},
+		{"left edge", -1, 0, [3]float64{1, 0, -half * aspect}},
+		{"top edge", 0, 1, [3]float64{1, half, 0}},
+		{"bottom edge", 0, -1, [3]float64{1, -half, 0}},
+		{"top right corner", 1, 1, [3]float64{1, half, half * aspect}},
+	} {
+		got := ScreenRay(east, fov, aspect, c.x, c.y)
+		n := length(c.want)
+		for a := range got {
+			if math.Abs(got[a]-c.want[a]/n) > 1e-9 {
+				t.Errorf("%s: %v, want %v", c.name, got, [3]float64{c.want[0] / n, c.want[1] / n, c.want[2] / n})
+				break
+			}
+		}
+		if math.Abs(length(got)-1) > 1e-9 {
+			t.Errorf("%s: length %v, want 1", c.name, length(got))
+		}
+	}
+
+	// Looking down at 45 degrees towards +Z: the top of the screen is nearer
+	// the horizon, and the right of the screen is towards -X.
+	down := [3]float64{0, -math.Sqrt(0.5), math.Sqrt(0.5)}
+	if top := ScreenRay(down, fov, aspect, 0, 0.5); !(top[1] > down[1]) || math.Abs(top[0]) > 1e-9 {
+		t.Errorf("above the middle while looking down gives %v, want it to point higher", top)
+	}
+	if right := ScreenRay(down, fov, aspect, 0.5, 0); !(right[0] < 0) {
+		t.Errorf("right of the middle while facing +Z gives %v, want it towards -X", right)
+	}
+}
+
+func TestScreenRayFallsBackToForward(t *testing.T) {
+	up := [3]float64{0, 1, 0}
+	if got := ScreenRay(up, 1.2, 1.5, 0.5, 0.5); got != up {
+		t.Errorf("looking straight up gives %v, want forward unchanged", got)
+	}
+	east := [3]float64{1, 0, 0}
+	for _, c := range [][4]float64{{math.NaN(), 1.5, 0, 0}, {1.2, math.Inf(1), 0, 0}, {1.2, 1.5, math.NaN(), 0}, {1.2, 1.5, 0, math.Inf(-1)}} {
+		if got := ScreenRay(east, c[0], c[1], c[2], c[3]); got != east {
+			t.Errorf("ScreenRay with %v gives %v, want forward unchanged", c, got)
+		}
+	}
+}

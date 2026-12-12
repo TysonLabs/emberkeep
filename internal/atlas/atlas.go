@@ -132,6 +132,30 @@ func leaves(px, py int) rgb {
 }
 
 // missing is a magenta and black checker, so an undefined block is obvious.
+// planks are four boards across the tile, each with its own shade and grain,
+// and a dark seam between them. Every other board has a joint part way along.
+func planks(px, py int) rgb {
+	board := py / 8
+	c := rgb{0.66, 0.48, 0.27}.scale(0.82 + 0.2*hash(board, 0, 20) + 0.14*noise(float64(px)/9, float64(py)/1.5, 21))
+	joint := 5 + int(hash(board, 1, 20)*22)
+	if py%8 == 7 || (board%2 == 1 && px == joint) {
+		c = c.scale(0.55)
+	}
+	return c
+}
+
+// brick is cut stone in courses eight pixels high, each course shifted half a
+// brick from the one below, with pale mortar between.
+func brick(px, py int) rgb {
+	course := py / 8
+	x := (px + course%2*8) % 16
+	if py%8 == 7 || x == 15 {
+		return rgb{0.62, 0.61, 0.58}.scale(0.9 + 0.1*hash(px, py, 22))
+	}
+	stone := (px + course%2*8) / 16 % 2
+	return rgb{0.46, 0.45, 0.47}.scale(0.8 + 0.22*hash(stone, course, 23) + 0.12*noise(float64(px)/3, float64(py)/3, 24))
+}
+
 func missing(px, py int) rgb {
 	if (px/8+py/8)%2 == 0 {
 		return rgb{1, 0, 1}
@@ -150,6 +174,8 @@ var painters = [world.TileCount]func(px, py int) rgb{
 	world.TileLogSide:   logSide,
 	world.TileLogTop:    logTop,
 	world.TileLeaves:    leaves,
+	world.TilePlanks:    planks,
+	world.TileBrick:     brick,
 }
 
 func channel(v float64) uint8 {

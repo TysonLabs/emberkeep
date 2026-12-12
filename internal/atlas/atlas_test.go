@@ -134,3 +134,24 @@ func TestUnusedCellsAreFiller(t *testing.T) {
 		}
 	}
 }
+
+// TestBuildingTilesHaveSeams checks that planks and brick are not flat: the
+// seam rows are clearly darker or lighter than the rows beside them.
+func TestBuildingTilesHaveSeams(t *testing.T) {
+	img := Image()
+	row := func(tile world.Tile, py int) float64 {
+		ox, oy := origin(tile)
+		sum := 0.0
+		for px := 0; px < TileSize; px++ {
+			c := img.RGBAAt(ox+px, oy+py)
+			sum += float64(c.R) + float64(c.G) + float64(c.B)
+		}
+		return sum / TileSize / 3
+	}
+	if seam, board := row(world.TilePlanks, 7), row(world.TilePlanks, 3); !(seam < board*0.8) {
+		t.Errorf("planks: the seam row is %v and a board row %v, want the seam clearly darker", seam, board)
+	}
+	if mortar, stone := row(world.TileBrick, 15), row(world.TileBrick, 11); !(mortar > stone*1.15) {
+		t.Errorf("brick: the mortar row is %v and a stone row %v, want the mortar clearly paler", mortar, stone)
+	}
+}

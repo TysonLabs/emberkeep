@@ -18,6 +18,8 @@ const (
 	Water
 	Log
 	Leaves
+	Planks
+	Brick
 
 	blockCount // number of defined block types; keep last
 )
@@ -48,6 +50,8 @@ const (
 	TileLogSide
 	TileLogTop
 	TileLeaves
+	TilePlanks
+	TileBrick
 
 	TileCount // number of tiles; keep last
 )
@@ -70,6 +74,8 @@ var blocks = [blockCount]blockInfo{
 	Water:  {name: "water", tiles: uniform(TileWater)},
 	Log:    {name: "log", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileLogTop, FaceSide: TileLogSide, FaceBottom: TileLogTop}},
 	Leaves: {name: "leaves", solid: true, opaque: true, tiles: uniform(TileLeaves)},
+	Planks: {name: "planks", solid: true, opaque: true, tiles: uniform(TilePlanks)},
+	Brick:  {name: "brick", solid: true, opaque: true, tiles: uniform(TileBrick)},
 }
 
 // Known reports whether b is a defined block type.

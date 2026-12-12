@@ -22,19 +22,14 @@ func open(w *world.World, x, y, z int) bool {
 	return !w.At(x, y, z).Solid()
 }
 
-// Reach returns how far a camera can go from a point along a direction, up
-// to length, and stay half a block clear of anything solid on that line. The
-// direction must be a unit vector. The result is 0 when there is no room at
-// all, or when an argument is not a finite number.
+// cells walks the line from a point along a direction and calls visit for
+// each cell the line enters after the one it starts in, in order, with the
+// distance at which it enters. It stops when visit returns false or the next
+// cell is at limit or further. All the numbers must be finite.
 //
-// It visits every cell the line passes through, in order, so a block that
-// the line only clips at a corner still stops it.
-func Reach(w *world.World, from, dir [3]float64, length float64) float64 {
-	for _, v := range [...]float64{from[0], from[1], from[2], dir[0], dir[1], dir[2], length} {
-		if math.IsNaN(v) || math.IsInf(v, 0) {
-			return 0
-		}
-	}
+// It visits every cell the line passes through, so a block that the line
+// only clips at a corner is not missed.
+func cells(from, dir [3]float64, limit float64, visit func(cell [3]int, at float64) bool) {
 	var cell, step [3]int
 	var next, each [3]float64 // distance to the next cell border on each axis, and between borders
 	for a := range cell {
@@ -50,9 +45,6 @@ func Reach(w *world.World, from, dir [3]float64, length float64) float64 {
 			next[a] = math.Inf(1) // the line never leaves this cell on this axis
 		}
 	}
-	if length <= 0 || !open(w, cell[0], cell[1], cell[2]) {
-		return 0
-	}
 	for {
 		// Cross the nearest border.
 		a := 0
@@ -63,15 +55,121 @@ func Reach(w *world.World, from, dir [3]float64, length float64) float64 {
 			a = 2
 		}
 		at := next[a]
-		if at >= length+margin {
-			return length // nothing solid on the line, or within the margin past its end
+		if at >= limit {
+			return
 		}
 		cell[a] += step[a]
-		if !open(w, cell[0], cell[1], cell[2]) {
-			return math.Max(0, math.Min(length, at-margin))
+		if !visit(cell, at) {
+			return
 		}
 		next[a] += each[a]
 	}
+}
+
+func finite(values ...float64) bool {
+	for _, v := range values {
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			return false
+		}
+	}
+	return true
+}
+
+func cellOf(p [3]float64) [3]int {
+	return [3]int{int(math.Floor(p[0])), int(math.Floor(p[1])), int(math.Floor(p[2]))}
+}
+
+// Reach returns how far a camera can go from a point along a direction, up
+// to length, and stay half a block clear of anything solid on that line. The
+// direction must be a unit vector. The result is 0 when there is no room at
+// all, or when an argument is not a finite number.
+func Reach(w *world.World, from, dir [3]float64, length float64) float64 {
+	if !finite(from[0], from[1], from[2], dir[0], dir[1], dir[2], length) {
+		return 0
+	}
+	start := cellOf(from)
+	if length <= 0 || !open(w, start[0], start[1], start[2]) {
+		return 0
+	}
+	reach := length // nothing solid on the line, or within the margin past its end
+	cells(from, dir, length+margin, func(c [3]int, at float64) bool {
+		if open(w, c[0], c[1], c[2]) {
+			return true
+		}
+		reach = math.Max(0, math.Min(length, at-margin))
+		return false
+	})
+	return reach
+}
+
+// Pick finds the block a line points at: the first block on it that is not
+// air or water, no further than length away. hit is that block's cell, and
+// before is the cell the line was in just before it, which is where a new
+// block would go. The direction must be a unit vector.
+//
+// ok is false when there is no such block in range, when the line starts
+// inside a block, when it leaves the world first, or when an argument is not
+// a finite number.
+func Pick(w *world.World, from, dir [3]float64, length float64) (hit, before [3]int, ok bool) {
+	if !finite(from[0], from[1], from[2], dir[0], dir[1], dir[2], length) {
+		return hit, before, false
+	}
+	before = cellOf(from)
+	if !world.InWorld(before[0], before[1], before[2]) || pickable(w, before) {
+		return hit, before, false
+	}
+	cells(from, dir, length, func(c [3]int, at float64) bool {
+		if !world.InWorld(c[0], c[1], c[2]) {
+			return false
+		}
+		if pickable(w, c) {
+			hit, ok = c, true
+			return false
+		}
+		before = c
+		return true
+	})
+	return hit, before, ok
+}
+
+func pickable(w *world.World, c [3]int) bool {
+	b := w.At(c[0], c[1], c[2])
+	return b != world.Air && b != world.Water
+}
+
+// ScreenRay returns the unit direction of the line of sight through a point
+// on the screen. forward is the unit vector the camera looks along, fovY is
+// the vertical field of view in radians, and aspect is the screen's width
+// over its height. x and y give the point: 0, 0 is the middle of the screen,
+// x is 1 at the right edge and y is 1 at the top edge.
+//
+// It returns forward when the camera looks straight up or down, or when an
+// argument is not a finite number.
+func ScreenRay(forward [3]float64, fovY, aspect, x, y float64) [3]float64 {
+	if !finite(forward[0], forward[1], forward[2], fovY, aspect, x, y) {
+		return forward
+	}
+	// right is level and at a right angle to forward; up completes the set.
+	level := math.Hypot(forward[0], forward[2])
+	if level < 1e-9 {
+		return forward
+	}
+	right := [3]float64{-forward[2] / level, 0, forward[0] / level}
+	up := [3]float64{
+		right[1]*forward[2] - right[2]*forward[1],
+		right[2]*forward[0] - right[0]*forward[2],
+		right[0]*forward[1] - right[1]*forward[0],
+	}
+	half := math.Tan(fovY / 2)
+	var d [3]float64
+	for a := range d {
+		d[a] = forward[a] + right[a]*x*half*aspect + up[a]*y*half
+	}
+	n := math.Sqrt(d[0]*d[0] + d[1]*d[1] + d[2]*d[2])
+	if !(n > 1e-9) || math.IsInf(n, 0) {
+		return forward
+	}
+	return [3]float64{d[0] / n, d[1] / n, d[2] / n}
 }
 
 // Gait tuning.
