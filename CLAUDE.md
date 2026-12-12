@@ -17,6 +17,9 @@ game design, the architecture decisions, and the roadmap.
 - Packages under `internal/` must not import the graphics library
   (`raylib-go`). Only `cmd/` may.
 - World positions are in blocks. One block is 0.5 m (`world.BlocksPerMetre`).
+- Player movement lives in `internal/physics` and advances only in fixed
+  ticks. Keep it free of frame time and of anything random, so the server can
+  run the same code and get the same result.
 - Add new block types and atlas tiles at the end of their lists, so stored IDs
   stay stable.
 - A change in behaviour updates `docs/` and the README in the same pull request.

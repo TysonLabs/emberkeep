@@ -1,0 +1,353 @@
+// Package physics moves a player through the world: gravity, jumping,
+// collision with blocks, stepping up single blocks, and swimming.
+//
+// It advances in fixed ticks, so the same inputs always give the same
+// movement. That lets a server run the same code later. It does not depend on
+// a graphics library.
+package physics
+
+import (
+	"math"
+
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// Tick is the length of one physics step, in seconds.
+const Tick = 1.0 / 60
+
+// The player's body, in blocks. One block is 0.5 m, so the player is 1.8 m
+// tall and 0.6 m wide.
+const (
+	Height    = 3.6
+	HalfWidth = 0.6
+	EyeHeight = 3.3
+)
+
+// Movement tuning. Distances are in blocks and times in seconds.
+const (
+	gravity     = 64.0  // downward acceleration in air
+	jumpSpeed   = 18.5  // upward speed at the start of a jump: clears 2 blocks, not 3
+	maxFall     = 110.0 // fastest fall
+	walkSpeed   = 9.0
+	sprintSpeed = 14.0
+	stepHeight  = 1.0 // the tallest ledge walked up without a jump
+
+	// grip is how much of the gap to the wanted speed closes each tick.
+	groundGrip = 0.30
+	airGrip    = 0.04
+	waterGrip  = 0.10
+
+	wadeFactor   = 0.8  // speed with feet in water
+	swimFactor   = 0.6  // speed when swimming
+	waterGravity = 14.0 // sinking acceleration
+	swimPush     = 50.0 // upward acceleration while swimming up
+	waterDrag    = 0.92 // vertical speed kept each tick in water
+	maxSink      = 6.0
+	maxSwimUp    = 7.0
+	// climbOutReach is how far above the water surface the push out of
+	// water lifts the feet: over a bank two blocks above the water, not three.
+	climbOutReach = 2.4
+
+	// liftKept is how much of the eye's lag behind a step-up is left after
+	// each tick. It turns the one-block snap of a step into a short glide.
+	liftKept = 0.8
+
+	// slideStep is the longest move tested in one go. It is under one block,
+	// so a fast player cannot pass through a wall between checks.
+	slideStep = 0.5
+	// skin is how far a box may reach into a cell without touching it. It
+	// absorbs rounding, so a player resting on a face is not inside it.
+	skin = 1e-7
+)
+
+// Player is a body in the world. Pos is the centre of the feet.
+type Player struct {
+	Pos, Vel [3]float64 // x, y, z; y is up
+	OnGround bool       // standing on a solid block
+	Swimming bool       // in water to the waist or deeper
+
+	againstWall bool    // the last sideways move was blocked
+	lift        float64 // how far the eye still lags behind a recent step: below after a step up, above after a step down
+}
+
+// Input is what the player asks for during one tick.
+type Input struct {
+	Forward, Right float64 // -1 to 1 each
+	Yaw            float64 // facing direction in radians; 0 looks along +X
+	Jump, Sprint   bool
+}
+
+// solid reports whether a cell stops the player. The world's floor and its
+// four outer walls are solid, so nobody can leave. Above the world is open.
+func solid(w *world.World, x, y, z int) bool {
+	if y < 0 || x < 0 || x >= world.WorldSizeX || z < 0 || z >= world.WorldSizeZ {
+		return true
+	}
+	return w.At(x, y, z).Solid()
+}
+
+// blocked reports whether a player with feet at pos would overlap a solid cell.
+func blocked(w *world.World, pos [3]float64) bool {
+	x0, x1 := int(math.Floor(pos[0]-HalfWidth+skin)), int(math.Floor(pos[0]+HalfWidth-skin))
+	y0, y1 := int(math.Floor(pos[1]+skin)), int(math.Floor(pos[1]+Height-skin))
+	z0, z1 := int(math.Floor(pos[2]-HalfWidth+skin)), int(math.Floor(pos[2]+HalfWidth-skin))
+	for y := y0; y <= y1; y++ {
+		for z := z0; z <= z1; z++ {
+			for x := x0; x <= x1; x++ {
+				if solid(w, x, y, z) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// supported reports whether the player has solid ground immediately below
+// their feet. OnGround is cached for callers, but support can change between
+// ticks when the player walks off a ledge or the world is edited.
+func supported(w *world.World, pos [3]float64) bool {
+	pos[1] -= 2 * skin
+	return blocked(w, pos)
+}
+
+// extent returns how far the body reaches below and above Pos on an axis.
+func extent(axis int) (lo, hi float64) {
+	if axis == 1 {
+		return 0, Height
+	}
+	return -HalfWidth, HalfWidth
+}
+
+// slide moves the player up to d along one axis and stops flush against the
+// first solid block in the way. It reports whether it was stopped.
+func (p *Player) slide(w *world.World, axis int, d float64) bool {
+	for d != 0 {
+		step := math.Max(-slideStep, math.Min(slideStep, d))
+		d -= step
+		next := p.Pos
+		next[axis] += step
+		if !blocked(w, next) {
+			p.Pos = next
+			continue
+		}
+		// The leading face crossed into a layer of cells that holds a solid
+		// block. Put that face exactly on the layer's near side.
+		lo, hi := extent(axis)
+		if step > 0 {
+			next[axis] = math.Floor(next[axis]+hi-skin) - hi
+		} else {
+			next[axis] = math.Floor(next[axis]+lo+skin) + 1 - lo
+		}
+		if (next[axis]-p.Pos[axis])*step >= 0 && !blocked(w, next) {
+			p.Pos = next
+		}
+		return true
+	}
+	return false
+}
+
+func (p *Player) waterAt(w *world.World, up float64) bool {
+	return w.At(int(math.Floor(p.Pos[0])), int(math.Floor(p.Pos[1]+up)), int(math.Floor(p.Pos[2]))) == world.Water
+}
+
+// depth returns how far the feet are below the water surface. Call it only
+// when the feet are in water.
+func (p *Player) depth(w *world.World) float64 {
+	x, z := int(math.Floor(p.Pos[0])), int(math.Floor(p.Pos[2]))
+	y := int(math.Floor(p.Pos[1] + 0.2))
+	for w.At(x, y, z) == world.Water {
+		y++
+	}
+	return float64(y) - p.Pos[1]
+}
+
+// usable returns the input with anything that is not a finite number
+// replaced by "no movement". One bad number would otherwise spread to the
+// position and never leave it.
+func usable(in Input) Input {
+	for _, v := range []float64{in.Forward, in.Right, in.Yaw} {
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			return Input{Jump: in.Jump, Sprint: in.Sprint}
+		}
+	}
+	in.Forward = clamp(in.Forward, -1, 1)
+	in.Right = clamp(in.Right, -1, 1)
+	return in
+}
+
+// Step advances the player by one Tick.
+func (p *Player) Step(w *world.World, in Input) {
+	in = usable(in)
+	p.OnGround = supported(w, p.Pos)
+	p.Swimming = p.waterAt(w, Height/2)
+	wading := p.waterAt(w, 0.2)
+
+	// Sideways: steer the current speed towards the wanted one.
+	forward, right := in.Forward, in.Right
+	if l := math.Hypot(forward, right); l > 1 {
+		forward, right = forward/l, right/l
+	}
+	speed, grip := walkSpeed, airGrip
+	if in.Sprint {
+		speed = sprintSpeed
+	}
+	switch {
+	case p.Swimming:
+		speed, grip = speed*swimFactor, waterGrip
+	case p.OnGround:
+		grip = groundGrip
+		if wading {
+			speed *= wadeFactor
+		}
+	}
+	sin, cos := math.Sincos(in.Yaw)
+	p.Vel[0] += ((cos*forward-sin*right)*speed - p.Vel[0]) * grip
+	p.Vel[2] += ((sin*forward+cos*right)*speed - p.Vel[2]) * grip
+
+	// Up and down.
+	if p.Swimming {
+		p.Vel[1] -= waterGravity * Tick
+		if in.Jump {
+			p.Vel[1] += swimPush * Tick
+		}
+		p.Vel[1] = math.Max(-maxSink, math.Min(maxSwimUp, p.Vel[1]*waterDrag))
+	} else {
+		// A jump needs ground underfoot. The one exception gets a swimmer
+		// out of the lake: pushing against a bank with feet still in water.
+		switch {
+		case in.Jump && p.OnGround:
+			p.Vel[1] = jumpSpeed
+		case in.Jump && wading && p.againstWall:
+			// Aim for a fixed height above the surface, however deep the
+			// feet are, so repeated pushes cannot add up to a higher climb.
+			p.Vel[1] = math.Sqrt(2 * gravity * (p.depth(w) + climbOutReach))
+		}
+		p.Vel[1] = math.Max(-maxFall, p.Vel[1]-gravity*Tick)
+	}
+
+	falling := p.Vel[1] < 0
+	hit := p.slide(w, 1, p.Vel[1]*Tick)
+	p.OnGround = hit && falling
+	if hit {
+		p.Vel[1] = 0
+	}
+	p.lift *= liftKept
+	p.walk(w, p.Vel[0]*Tick, p.Vel[2]*Tick, p.OnGround || p.Swimming)
+
+	// Walking off a ledge no taller than a step: go straight down onto the
+	// ground below instead of falling to it. Downhill is then as smooth as
+	// uphill, and the player keeps their footing all the way.
+	if p.OnGround && !p.Swimming && !supported(w, p.Pos) {
+		edge := p.Pos
+		p.slide(w, 1, -stepHeight)
+		if supported(w, p.Pos) {
+			p.lift -= edge[1] - p.Pos[1] // the eye glides down after the body
+		} else {
+			p.Pos, p.OnGround = edge, false // a real drop: fall
+		}
+	}
+}
+
+// walk makes the sideways move. When a block is in the way and canStep is
+// set, it also tries the move one step higher, and keeps whichever gets
+// further. That is what carries the player up half-metre steps.
+func (p *Player) walk(w *world.World, dx, dz float64, canStep bool) {
+	start := p.Pos
+	hitX, hitZ := p.slide(w, 0, dx), p.slide(w, 2, dz)
+
+	if (hitX || hitZ) && canStep {
+		flat := p.Pos
+		p.Pos = start
+		p.slide(w, 1, stepHeight) // rise, as far as the headroom allows
+		upX, upZ := p.slide(w, 0, dx), p.slide(w, 2, dz)
+		p.slide(w, 1, -stepHeight) // settle onto the step
+		if travelled(start, p.Pos) > travelled(start, flat)+1e-9 {
+			hitX, hitZ = upX, upZ
+			p.lift += math.Max(0, p.Pos[1]-start[1])
+		} else {
+			p.Pos = flat
+		}
+	}
+
+	if hitX {
+		p.Vel[0] = 0
+	}
+	if hitZ {
+		p.Vel[2] = 0
+	}
+	p.againstWall = hitX || hitZ
+}
+
+// travelled is the squared sideways distance between two positions.
+func travelled(a, b [3]float64) float64 {
+	dx, dz := b[0]-a[0], b[2]-a[2]
+	return dx*dx + dz*dz
+}
+
+// Eye returns the position the player sees from. After a step up or down it
+// trails the body for a moment, so walking on stairs does not jolt the view.
+func (p *Player) Eye() (x, y, z float64) {
+	return p.Pos[0], p.Pos[1] + EyeHeight - p.lift, p.Pos[2]
+}
+
+// Free moves the player to the nearest place the body fits: sideways into
+// the world if it is outside, then straight up until it is clear of solid
+// blocks. Use it after placing a player somewhere that may not be open.
+func (p *Player) Free(w *world.World) {
+	p.Pos[0] = clamp(p.Pos[0], HalfWidth, world.WorldSizeX-HalfWidth)
+	p.Pos[1] = clamp(p.Pos[1], 0, maxStartHeight)
+	p.Pos[2] = clamp(p.Pos[2], HalfWidth, world.WorldSizeZ-HalfWidth)
+	// Nothing is solid above the world, so the climb ends there at the latest.
+	for p.Pos[1] < world.WorldSizeY && blocked(w, p.Pos) {
+		p.Pos[1] = math.Floor(p.Pos[1]) + 1
+	}
+}
+
+// maxStartHeight is the highest Free leaves a player, in blocks.
+const maxStartHeight = 100000
+
+// clamp returns v held between lo and hi. A value that is not a number
+// becomes lo.
+func clamp(v, lo, hi float64) float64 {
+	if !(v >= lo) {
+		return lo
+	}
+	return math.Min(v, hi)
+}
+
+// Spawn returns a player standing still on the highest solid block at the
+// column (x, z), clear of anything beside it. A column outside the world is
+// moved to the nearest one inside.
+func Spawn(w *world.World, x, z float64) Player {
+	p := Player{Pos: [3]float64{x, 0, z}}
+	p.Free(w) // into the world, so the column below can be read
+	y := world.WorldSizeY
+	for y > 0 && !solid(w, int(math.Floor(p.Pos[0])), y-1, int(math.Floor(p.Pos[2]))) {
+		y--
+	}
+	p.Pos[1] = float64(y)
+	p.Free(w)
+	return p
+}
+
+// maxCatchUp is the most game time one frame may add, in seconds. A longer
+// pause (a dragged window, a slow frame) is dropped instead of replayed.
+const maxCatchUp = 0.25
+
+// Clock turns frames of any length into whole ticks.
+type Clock struct {
+	owed float64 // time not yet turned into ticks
+}
+
+// Advance adds a frame of dt seconds. It returns how many ticks to run now,
+// and how far the game is into the next tick, from 0 up to 1. Draw that far
+// between the last two tick results for smooth motion at any frame rate.
+func (c *Clock) Advance(dt float64) (ticks int, into float64) {
+	if dt > 0 { // a NaN or negative frame time adds nothing
+		c.owed += math.Min(dt, maxCatchUp)
+	}
+	ticks = int(c.owed / Tick)
+	c.owed -= float64(ticks) * Tick
+	return ticks, c.owed / Tick
+}

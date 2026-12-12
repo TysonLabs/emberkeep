@@ -37,6 +37,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
+| `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
 | `internal/flycam` | The free-flying camera's maths |
 
 Packages under `internal/` do not import the graphics library. Only code
@@ -56,6 +57,41 @@ window, and lets it be unit tested without one.
   is acceptable because the server is the only source of the world.
 - Blocks have two separate properties. **Solid** means nothing can move through
   it. **Opaque** means it hides what is behind it. Water is neither.
+
+## Movement
+
+The rules are in `internal/physics`. The numbers are constants at the top of
+`physics.go`; change the feel there.
+
+- The player is a box 1.8 m tall and 0.6 m wide. The eye is 1.65 m up.
+- Movement runs in fixed ticks of 1/60 s (`physics.Tick`), whatever the frame
+  rate. `physics.Clock` turns frame times into ticks. The client draws the
+  eye part of the way between the last two ticks, so the view is smooth at
+  any frame rate. A pause longer than 0.25 s is dropped, not replayed.
+- The same inputs always give the same movement. This is what lets the server
+  run the same code and check what a client claims.
+- Walking is 4.5 m/s and sprinting 7 m/s. A jump rises about 1.3 m: it clears
+  a ledge of two blocks, not three.
+- Collision is tested one axis at a time, in moves shorter than one block, so
+  the player stops exactly at a block face and slides along walls.
+- A ledge of one block is walked up without a jump. The move is tried again
+  one block higher and kept if it gets further.
+- A drop of one block is walked down without leaving the ground. A taller
+  drop is a fall.
+- The eye glides after the body over a few ticks on both, so stairs do not
+  jolt the view.
+- Leaves and trunks are solid. Water is not.
+- In water to the waist or deeper the player swims: slower, sinking slowly,
+  and rising while the jump key is held. Pushing against a bank with the jump
+  key held lifts the player onto a bank up to two blocks above the water.
+- The world's floor and four outer walls are solid, so nobody can leave. The
+  top is open.
+- Input that is not a finite number counts as no movement.
+
+The client does not use this package yet. It still flies a camera with no
+collision.
+
+Not yet: fall damage, ladders, crouching, and any limit on swimming.
 
 ## Rendering today
 
