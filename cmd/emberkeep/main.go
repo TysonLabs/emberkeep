@@ -31,6 +31,9 @@ const (
 
 	// The third-person camera's distance behind the player, in blocks.
 	boom = 9.0
+	// keyTurnSpeed is how fast the turn keys turn the character in third
+	// person, in radians a second: half a turn a second.
+	keyTurnSpeed = math.Pi
 	// boomLift raises the point the third-person camera turns about above
 	// the eye, so the character stands below the middle of the screen and
 	// does not hide what the player is looking at.
@@ -161,26 +164,48 @@ func (g *game) figure() *figure {
 }
 
 // update applies one frame of keyboard and mouse input.
+// wantsMouse reports whether the cursor should be hidden and the mouse turn
+// the view. In third person that is while a mouse button is held. Otherwise
+// it is the player's choice, toggled with a key.
+func (g *game) wantsMouse(toggled bool) bool {
+	if g.third && !g.flying {
+		return g.controls().MouseCaptured
+	}
+	return toggled
+}
+
+// controls reads the third-person steering for this frame.
+func (g *game) controls() view.Steering {
+	return view.Steer(view.Controls{
+		Forward:     float64(axis(rl.KeyW, rl.KeyS)),
+		Turn:        float64(axis(rl.KeyD, rl.KeyA)),
+		Strafe:      float64(axis(rl.KeyE, rl.KeyQ)),
+		LeftButton:  rl.IsMouseButtonDown(rl.MouseButtonLeft),
+		RightButton: rl.IsMouseButtonDown(rl.MouseButtonRight),
+	})
+}
+
+// axis is 1 while the positive key is held, -1 for the negative key, and 0
+// for both or neither.
+func axis(positive, negative int32) float32 {
+	var v float32
+	if rl.IsKeyDown(positive) {
+		v++
+	}
+	if rl.IsKeyDown(negative) {
+		v--
+	}
+	return v
+}
+
+// update applies one frame of keyboard and mouse input. captured says the
+// cursor is hidden and the mouse turns the view.
 func (g *game) update(captured bool, dt float32) {
-	// In third person, holding the free-look key turns the camera round the
-	// character without turning the character.
-	freeLook := g.third && !g.flying && rl.IsKeyDown(rl.KeyLeftAlt)
+	var turn float32 // this frame's mouse turn, in radians
 	if captured {
 		d := rl.GetMouseDelta()
-		g.cam.Look(d.X*mouseSpeed, -d.Y*mouseSpeed)
-		if freeLook {
-			g.swing = view.Wrap(g.swing + float64(d.X*mouseSpeed))
-		}
-	}
-	axis := func(positive, negative int32) float32 {
-		var v float32
-		if rl.IsKeyDown(positive) {
-			v++
-		}
-		if rl.IsKeyDown(negative) {
-			v--
-		}
-		return v
+		turn = d.X * mouseSpeed
+		g.cam.Look(turn, -d.Y*mouseSpeed)
 	}
 	forward, right := axis(rl.KeyW, rl.KeyS), axis(rl.KeyD, rl.KeyA)
 	fast := rl.IsKeyDown(rl.KeyLeftControl)
@@ -195,12 +220,31 @@ func (g *game) update(captured bool, dt float32) {
 		return
 	}
 
-	// Walking on with the camera turned away brings it back behind the
-	// character. The character keeps its heading; the camera moves.
-	if g.swing != 0 && !freeLook && (forward != 0 || right != 0) {
-		settled := view.Settle(g.swing, float64(dt))
-		g.cam.Look(float32(settled-g.swing), 0)
-		g.swing = settled
+	if g.third {
+		st := g.controls()
+		forward, right = float32(st.Forward), float32(st.Right)
+		switch {
+		case st.MouseTurnsCharacter:
+			// The character faces where the camera looks, at once.
+			g.swing = 0
+		case captured:
+			// Only the camera turned: it swings round the character.
+			g.swing = view.Wrap(g.swing + float64(turn))
+		}
+		// The turn keys turn the character and the camera together.
+		keyTurn := float32(st.KeyTurn) * keyTurnSpeed * dt
+		g.cam.Look(keyTurn, 0)
+		// Moving on with the camera swung away, and not being held there,
+		// brings it back behind the character. The character keeps its
+		// heading; the camera moves.
+		moving := forward != 0 || right != 0 || keyTurn != 0
+		if g.swing != 0 && moving && !captured {
+			settled := view.Settle(g.swing, float64(dt))
+			g.cam.Look(float32(settled-g.swing), 0)
+			g.swing = settled
+		}
+	} else {
+		g.swing = 0
 	}
 	g.facing = g.cam.Yaw - float32(g.swing)
 
@@ -258,10 +302,9 @@ func run(seed uint32, screenshot string, x, z float64, third bool) error {
 	}
 	defer sc.unload()
 
-	captured := screenshot == ""
-	if captured {
-		rl.DisableCursor()
-	}
+	// toggled is the player's choice to let the mouse turn the view, where
+	// that is a choice. captured is what the cursor is doing now.
+	toggled, captured := true, false
 
 	loaded, settled := 0, 0
 	for !rl.WindowShouldClose() {
@@ -270,18 +313,21 @@ func run(seed uint32, screenshot string, x, z float64, third bool) error {
 
 		if screenshot == "" {
 			if rl.IsKeyPressed(rl.KeyTab) {
-				captured = !captured
-				if captured {
-					rl.DisableCursor()
-				} else {
-					rl.EnableCursor()
-				}
+				toggled = !toggled
 			}
 			if rl.IsKeyPressed(rl.KeyF) {
 				g.toggleFlying()
 			}
 			if rl.IsKeyPressed(rl.KeyV) && !g.flying {
 				g.toggleThird()
+			}
+			if want := g.wantsMouse(toggled); want != captured {
+				captured = want
+				if captured {
+					rl.DisableCursor()
+				} else {
+					rl.EnableCursor()
+				}
 			}
 			g.update(captured, rl.GetFrameTime())
 		}
@@ -309,7 +355,7 @@ func run(seed uint32, screenshot string, x, z float64, third bool) error {
 
 		help := "WASD walk   Space jump or swim up   Ctrl sprint   V third person   F fly   Tab free the mouse   Esc quit"
 		if g.third {
-			help = "WASD walk   Space jump or swim up   Ctrl sprint   V first person   Alt look round   F fly   Tab free the mouse   Esc quit"
+			help = "Right mouse turn   Left mouse look round   Both run   W S walk   A D turn   Q E strafe   Space jump   Ctrl sprint   V first person   F fly"
 		}
 		if g.flying {
 			help = "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc quit"

@@ -103,12 +103,22 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   4.5 m behind it on the line of sight. The distance is fixed.
 - A reticule marks the middle of the screen in third person. That is where
   the camera is aimed, which is not always where the character faces.
-- The mouse turns the character and the camera together. While Left Alt is
-  held it turns only the camera. The angle between the two is the camera's
-  swing. Movement keys follow the character's heading, not the camera's.
-- Walking with the key released brings the swing back to zero: the camera
+- Third-person steering follows the usual rules of online role-playing
+  games. `view.Steer` holds them, and is unit tested:
+  - With no mouse button held, the cursor is free and the mouse turns nothing.
+  - The right button makes the mouse turn the character and the camera
+    together. Pressing it turns the character to where the camera looks.
+  - The left button alone makes the mouse turn only the camera. The angle
+    between camera and character is the camera's swing.
+  - Both buttons together run forward.
+  - A and D turn the character at half a turn a second. With the right button
+    held they strafe. Q and E always strafe.
+- Movement keys follow the character's heading, not the camera's.
+- Moving with no mouse button held brings the swing back to zero: the camera
   moves, the character keeps its heading (`view.Settle`). Standing still
   leaves the camera where it was put.
+- First person and the fly camera keep ordinary mouse-look, with Tab to free
+  the cursor.
 - Switching view, or coming back from flying, turns the character to face
   where the camera looks.
 - `view.Reach` visits every block the line passes through, in order, and

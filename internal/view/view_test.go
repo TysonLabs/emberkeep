@@ -271,3 +271,40 @@ func TestSettleLeavesTheSwingAloneForABadFrameTime(t *testing.T) {
 		t.Errorf("Settle(NaN, 0.1) = %v, want 0", got)
 	}
 }
+
+func TestSteer(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		in   Controls
+		want Steering
+	}{
+		{"nothing pressed", Controls{}, Steering{}},
+		{"forward key, free cursor", Controls{Forward: 1}, Steering{Forward: 1}},
+		{"turn keys turn without the right button", Controls{Turn: -1}, Steering{KeyTurn: -1}},
+		{"strafe keys always strafe", Controls{Strafe: 1}, Steering{Right: 1}},
+		{"right button: mouse turns the character", Controls{RightButton: true},
+			Steering{MouseCaptured: true, MouseTurnsCharacter: true}},
+		{"right button: turn keys strafe", Controls{RightButton: true, Turn: 1},
+			Steering{Right: 1, MouseCaptured: true, MouseTurnsCharacter: true}},
+		{"right button: turn and strafe keys do not add up", Controls{RightButton: true, Turn: 1, Strafe: 1},
+			Steering{Right: 1, MouseCaptured: true, MouseTurnsCharacter: true}},
+		{"right button: opposite keys cancel", Controls{RightButton: true, Turn: 1, Strafe: -1},
+			Steering{MouseCaptured: true, MouseTurnsCharacter: true}},
+		{"left button: mouse turns only the camera", Controls{LeftButton: true},
+			Steering{MouseCaptured: true}},
+		{"left button: turn keys still turn", Controls{LeftButton: true, Turn: 1},
+			Steering{KeyTurn: 1, MouseCaptured: true}},
+		{"both buttons walk forward", Controls{LeftButton: true, RightButton: true},
+			Steering{Forward: 1, MouseCaptured: true, MouseTurnsCharacter: true}},
+		{"both buttons and the forward key are no faster", Controls{LeftButton: true, RightButton: true, Forward: 1},
+			Steering{Forward: 1, MouseCaptured: true, MouseTurnsCharacter: true}},
+		{"both buttons and the back key stand still", Controls{LeftButton: true, RightButton: true, Forward: -1},
+			Steering{MouseCaptured: true, MouseTurnsCharacter: true}},
+		{"values that are not numbers count as nothing", Controls{Forward: math.NaN(), Turn: math.NaN(), Strafe: math.NaN()}, Steering{}},
+		{"oversized values are held to full", Controls{Forward: 9, Turn: -9, Strafe: 9}, Steering{Forward: 1, Right: 1, KeyTurn: -1}},
+	} {
+		if got := Steer(c.in); got != c.want {
+			t.Errorf("%s:\n got  %+v\n want %+v", c.name, got, c.want)
+		}
+	}
+}

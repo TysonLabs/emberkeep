@@ -56,7 +56,6 @@ The valley fills in around you over the first second or two.
 | Left Shift | | Down |
 | Left Ctrl | Sprint | Five times faster |
 | V | Switch between first person and third person | |
-| Left Alt (hold) | In third person, look round your character without turning it | |
 | F | Start flying | Drop back into your body where the camera is |
 | Mouse | Look | Look |
 | Tab | Free or capture the mouse | The same |
@@ -66,11 +65,25 @@ The game starts in first person. In third person the camera follows behind
 your character and moves closer when a wall or a tree is in the way. A
 reticule marks the middle of the screen, which is where you are aiming.
 
-In third person the mouse turns your character. Hold Left Alt and the mouse
-turns only the camera, so you can look at your character from the side or the
-front, and keep walking the way it faces. Let go and walk on, and the camera
-comes back behind you. While flying you can see your character standing where
-you left it.
+While flying you can see your character standing where you left it.
+
+### Third-person controls
+
+In third person the mouse works as it does in most online role-playing games.
+The cursor is free until you hold a mouse button.
+
+| Input | Action |
+|---|---|
+| Hold right mouse button | The mouse turns your character, and the camera with it |
+| Hold left mouse button | The mouse turns only the camera, round your character |
+| Hold both mouse buttons | Run forward |
+| W S | Walk forward and back |
+| A D | Turn. While the right mouse button is held, strafe |
+| Q E | Strafe |
+| Space, Left Ctrl, V, F, Esc | As on foot in first person |
+
+After you look round with the left button, walking on brings the camera back
+behind your character. Standing still leaves it where you put it.
 
 On foot you walk up half-metre steps without jumping. A jump clears a ledge
 of 1 m. Hold Space against a bank to climb out of the water.

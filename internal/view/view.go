@@ -147,3 +147,60 @@ func Settle(swing, dt float64) float64 {
 	}
 	return swing
 }
+
+// Controls is what the player is pressing in third person. Each axis is -1,
+// 0 or 1.
+type Controls struct {
+	Forward     float64 // forward key less back key
+	Turn        float64 // turn-right key less turn-left key
+	Strafe      float64 // strafe-right key less strafe-left key
+	LeftButton  bool    // mouse buttons held
+	RightButton bool
+}
+
+// Steering is what those controls mean.
+type Steering struct {
+	Forward, Right float64 // how the character walks, each from -1 to 1
+	KeyTurn        float64 // the character and camera turn together: 1 right, -1 left
+	// MouseCaptured: the cursor is hidden and the mouse turns the view.
+	MouseCaptured bool
+	// MouseTurnsCharacter: the character turns with the camera. When false
+	// and the mouse is captured, only the camera turns.
+	MouseTurnsCharacter bool
+}
+
+// Steer works out third-person steering. Its rules are the usual ones for
+// this kind of game:
+//
+//   - With no mouse button held the cursor is free and the mouse turns nothing.
+//   - The right button makes the mouse turn the character, and the camera
+//     with it. It also makes the turn keys strafe.
+//   - The left button alone makes the mouse turn only the camera.
+//   - Both buttons together walk forward.
+//   - Without the right button, the turn keys turn the character.
+func Steer(c Controls) Steering {
+	s := Steering{
+		Forward:             c.Forward,
+		Right:               c.Strafe,
+		MouseCaptured:       c.LeftButton || c.RightButton,
+		MouseTurnsCharacter: c.RightButton,
+	}
+	if c.LeftButton && c.RightButton {
+		s.Forward++
+	}
+	if c.RightButton {
+		s.Right += c.Turn
+	} else {
+		s.KeyTurn = unit(c.Turn)
+	}
+	s.Forward, s.Right = unit(s.Forward), unit(s.Right)
+	return s
+}
+
+// unit holds a value between -1 and 1. A value that is not a number is 0.
+func unit(v float64) float64 {
+	if math.IsNaN(v) {
+		return 0
+	}
+	return math.Max(-1, math.Min(1, v))
+}
