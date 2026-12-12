@@ -272,6 +272,15 @@ func TestSettleLeavesTheSwingAloneForABadFrameTime(t *testing.T) {
 	}
 }
 
+func TestMouseDeltaIgnoresTheCursorRecenteringWhenCaptureStarts(t *testing.T) {
+	if x, y := MouseDelta(false, 430, -210); x != 0 || y != 0 {
+		t.Errorf("first captured frame returned (%v, %v), want no turn", x, y)
+	}
+	if x, y := MouseDelta(true, 3, -2); x != 3 || y != -2 {
+		t.Errorf("continued capture returned (%v, %v), want the real delta (3, -2)", x, y)
+	}
+}
+
 func TestSteer(t *testing.T) {
 	for _, c := range []struct {
 		name string

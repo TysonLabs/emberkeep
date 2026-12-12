@@ -148,6 +148,16 @@ func Settle(swing, dt float64) float64 {
 	return swing
 }
 
+// MouseDelta returns the mouse movement to apply to the view. The first
+// frame after capturing the cursor is ignored because locking a free cursor
+// recentres it, and that synthetic movement is not a turn by the player.
+func MouseDelta(wasCaptured bool, x, y float32) (float32, float32) {
+	if !wasCaptured {
+		return 0, 0
+	}
+	return x, y
+}
+
 // Controls is what the player is pressing in third person. Each axis is -1,
 // 0 or 1.
 type Controls struct {

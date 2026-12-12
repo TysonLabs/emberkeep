@@ -199,11 +199,13 @@ func axis(positive, negative int32) float32 {
 }
 
 // update applies one frame of keyboard and mouse input. captured says the
-// cursor is hidden and the mouse turns the view.
-func (g *game) update(captured bool, dt float32) {
+// cursor is hidden and the mouse turns the view; wasCaptured says it was
+// already hidden last frame, before any cursor lock recentered it.
+func (g *game) update(captured, wasCaptured bool, dt float32) {
 	var turn float32 // this frame's mouse turn, in radians
 	if captured {
 		d := rl.GetMouseDelta()
+		d.X, d.Y = view.MouseDelta(wasCaptured, d.X, d.Y)
 		turn = d.X * mouseSpeed
 		g.cam.Look(turn, -d.Y*mouseSpeed)
 	}
@@ -312,6 +314,7 @@ func run(seed uint32, screenshot string, x, z float64, third bool) error {
 		done := loaded == len(chunks)
 
 		if screenshot == "" {
+			wasCaptured := captured
 			if rl.IsKeyPressed(rl.KeyTab) {
 				toggled = !toggled
 			}
@@ -329,7 +332,7 @@ func run(seed uint32, screenshot string, x, z float64, third bool) error {
 					rl.EnableCursor()
 				}
 			}
-			g.update(captured, rl.GetFrameTime())
+			g.update(captured, wasCaptured, rl.GetFrameTime())
 		}
 		g.aim()
 

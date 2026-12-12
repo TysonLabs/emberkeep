@@ -47,9 +47,9 @@ The valley fills in around you over the first second or two.
 | `-third` | Start in the third-person view |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 
-### Controls
+### First-person and flying controls
 
-| Key | On foot | Flying |
+| Key | First person | Flying |
 |---|---|---|
 | W A S D | Walk | Fly |
 | Space | Jump. In water, swim up | Up |
