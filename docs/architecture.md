@@ -38,6 +38,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
+| `internal/view` | Third-person maths: how far the camera can sit behind the player, and the character's walking animation. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 
 Packages under `internal/` do not import the graphics library. Only code
@@ -95,6 +96,42 @@ The rules are in `internal/physics`. The numbers are constants at the top of
 
 Not yet: fall damage, ladders, crouching, and any limit on swimming.
 
+## Point of view today
+
+- First person is the default. The V key switches to third person and back.
+- In third person the camera turns about a point 0.6 m above the eye and sits
+  4.5 m behind it on the line of sight. The distance is fixed.
+- A reticule marks the middle of the screen in third person. That is where
+  the camera is aimed, which is not always where the character faces.
+- Third-person steering follows the usual rules of online role-playing
+  games. `view.Steer` holds them, and is unit tested:
+  - With no mouse button held, the cursor is free and the mouse turns nothing.
+  - The right button makes the mouse turn the character and the camera
+    together. Pressing it turns the character to where the camera looks.
+  - The left button alone makes the mouse turn only the camera. The angle
+    between camera and character is the camera's swing.
+  - Both buttons together run forward.
+  - A and D turn the character at half a turn a second. With the right button
+    held they strafe. Q and E always strafe.
+- Movement keys follow the character's heading, not the camera's.
+- The camera keeps its swing. It never moves back behind the character by
+  itself, also while the character walks. Pressing the right button sets the
+  swing to zero by turning the character.
+- First person and the fly camera keep ordinary mouse-look, with Tab to free
+  the cursor.
+- Switching view, or coming back from flying, turns the character to face
+  where the camera looks.
+- `view.Reach` visits every block the line passes through, in order, and
+  stops the camera 0.25 m short of the first solid one, so it never looks
+  through a wall, even one the line only clips at a corner. The camera also
+  stays inside the world. Water does not stop it; leaves do.
+- The character is a placeholder built from boxes, drawn by the client in
+  `scene.go`. `view.Gait` swings its arms and legs by the distance walked.
+- The character is drawn in third person and while flying. It is not drawn in
+  first person, so the player has no visible hands or body there yet.
+- The character is not lit and takes no fog.
+- First person has no reticule yet. It comes with block editing.
+
 ## Rendering today
 
 - The client generates the valley at start, then meshes every chunk on
@@ -147,6 +184,9 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   kind of server object with a position and state.
 - Combat is decided on the server. The client asks to use an ability; the
   server decides hits, damage, and loot.
+- An ability request names either a target entity or a point on the ground,
+  never a result. The server checks range, line of sight and facing itself.
+  See "Combat" in the [game design](design.md).
 - Characters, inventories, and progress live in a database, not in world save
   files.
 - Monsters, items, loot tables, and abilities are defined in data files.

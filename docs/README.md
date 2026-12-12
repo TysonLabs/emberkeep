@@ -2,7 +2,7 @@
 
 | Document | What it covers |
 |---|---|
-| [Game design](design.md) | The world, the story, the game loop, roles, seasons, and open design questions |
+| [Game design](design.md) | The world, the story, the game loop, roles, combat, seasons, and open design questions |
 | [Architecture](architecture.md) | Technical decisions: language, client and server split, block and chunk sizes, rendering plan |
 | [Roadmap](roadmap.md) | Milestones in build order, with the current status of each |
 

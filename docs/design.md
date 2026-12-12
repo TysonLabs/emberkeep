@@ -82,6 +82,35 @@ Four roles. Together they teach how a group fights.
 | Delver | Fast and fragile, deals the damage |
 | Wright | Builder and crafter, sets traps and repairs |
 
+## Combat
+
+Combat is not built yet. This is the decided direction.
+
+- **Tab targeting.** You fight a selected target. Tab picks the next enemy,
+  and a click on an enemy picks that one. Most skills act on the target. You
+  do not have to aim them, only be in range and facing the right way.
+- **Ground skills.** Some skills are placed on the ground with the cursor:
+  an area that burns, a trap, a wall of fire, a healing circle. A marker shows
+  where the skill will land before you confirm it.
+- **Why both.** Targeted skills are easy to learn, and they match the games
+  this one is an introduction to. Ground skills make position matter: where
+  the group stands, and where it must not stand.
+- **Enemies use ground skills too.** Bosses mark the ground before a heavy
+  attack. Moving out of the mark is the first group lesson the game teaches.
+- **The controls already fit.** In third person the cursor is free until a
+  mouse button is held, so it can pick targets and place ground skills.
+
+Each role gets both kinds:
+
+| Role | A targeted skill | A ground skill |
+|---|---|---|
+| Warden | A taunt that makes one enemy attack the Warden | A stand that slows enemies inside it |
+| Kindler | A heal on one friend | A circle of warmth that heals everyone in it |
+| Delver | A strike on the target | A patch of fire under a group of enemies |
+| Wright | A repair on a wall or a friend's armour | A trap, or a barricade |
+
+These skills are examples to show the shape. The real lists are not decided.
+
 ## Goals
 
 - **Each session:** run a dungeon, bring back embers and materials, improve something.
@@ -105,6 +134,13 @@ Four roles. Together they teach how a group fights.
    frost dragon that stole the fire because it was cold would be stranger.
 3. Who lived in the valley before, and what happened to them?
 4. Are there friendly characters in the keep, such as a smith or a trader?
-5. First-person or third-person camera for combat? The game is first-person
-   for now. Third person needs a character model and animation first.
+5. Decided: the game is first person, with a key to switch to third person.
+   Combat is designed for third person, because tab targeting and ground
+   skills need the free cursor. Still open: how combat works in first person,
+   and what the character looks like. The current character is a placeholder.
 6. How long is a season in real time?
+7. Tab will pick targets, but today it frees the mouse in first person and
+   while flying. That key must move before combat is built.
+8. In third person the screen has both a reticule and a free cursor. Decide
+   what the reticule is for once targets and ground skills exist. Blocks are
+   expected to be aimed with the cursor in third person.

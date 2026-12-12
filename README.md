@@ -15,6 +15,8 @@ fight. See the [roadmap](docs/roadmap.md) for what comes next.
 
 ![Standing on the south shore: trees, the lake ahead, and hills fading into the distance](docs/images/milestone-3a.png)
 
+![Third person: the character on the shore, seen from behind](docs/images/third-person.png)
+
 ![The valley from above: a lake with sandy shores, trees on green hills, and grey mountains behind](docs/images/milestone-2.png)
 
 ## Run it
@@ -42,20 +44,47 @@ The valley fills in around you over the first second or two.
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
 | `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
+| `-third` | Start in the third-person view |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 
-### Controls
+### First-person and flying controls
 
-| Key | On foot | Flying |
+| Key | First person | Flying |
 |---|---|---|
 | W A S D | Walk | Fly |
 | Space | Jump. In water, swim up | Up |
 | Left Shift | | Down |
 | Left Ctrl | Sprint | Five times faster |
+| V | Switch between first person and third person | |
 | F | Start flying | Drop back into your body where the camera is |
 | Mouse | Look | Look |
 | Tab | Free or capture the mouse | The same |
 | Esc | Quit | Quit |
+
+The game starts in first person. In third person the camera follows behind
+your character and moves closer when a wall or a tree is in the way. A
+reticule marks the middle of the screen, which is where you are aiming.
+
+While flying you can see your character standing where you left it.
+
+### Third-person controls
+
+In third person the mouse works as it does in most online role-playing games.
+The cursor is free until you hold a mouse button.
+
+| Input | Action |
+|---|---|
+| Hold right mouse button | The mouse turns your character, and the camera with it |
+| Hold left mouse button | The mouse turns only the camera, round your character |
+| Hold both mouse buttons | Run forward |
+| W S | Walk forward and back |
+| A D | Turn. While the right mouse button is held, strafe |
+| Q E | Strafe |
+| Space, Left Ctrl, V, F, Esc | As on foot in first person |
+
+After you look round with the left button, the camera stays where you put
+it, also while you walk. Press the right button to turn your character to
+where the camera looks.
 
 On foot you walk up half-metre steps without jumping. A jump clears a ledge
 of 1 m. Hold Space against a bank to climb out of the water.

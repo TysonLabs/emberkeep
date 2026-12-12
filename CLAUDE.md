@@ -11,7 +11,8 @@ game design, the architecture decisions, and the roadmap.
 - `go run ./cmd/emberkeep -screenshot out.png`: draw the start view to a file
   and exit. Use it to check a rendering change. It opens a window briefly.
   Unit tests cannot see shader or texture faults; this can. Add `-x N -z N`
-  to start somewhere else, for example `-x 282 -z 228` for the lake bed.
+  to start somewhere else, for example `-x 282 -z 228` for the lake bed. Add
+  `-third` for the third-person view.
 
 ## Rules
 
