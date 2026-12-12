@@ -448,3 +448,15 @@ func TestADodgeRollTurnsRightOverLowToTheGround(t *testing.T) {
 		t.Errorf("a roll of 7 gave tumble %v, want a full turn", p.Tumble)
 	}
 }
+
+func TestADodgeRollKeepsTheSolesAboveTheGround(t *testing.T) {
+	var a Animator
+	run(&a, Input{Forward: 9, Ground: true}, 1)
+	for i := 1; i <= 50; i++ {
+		a.Advance(Input{Forward: 19, Ground: true, Roll: float64(i) / 50}, frame)
+		p := a.Pose()
+		if soles := p.Soles(); soles[Right] < -1e-9 || soles[Left] < -1e-9 {
+			t.Fatalf("frame %d: a grounded roll put a sole below the ground: %v", i, soles)
+		}
+	}
+}

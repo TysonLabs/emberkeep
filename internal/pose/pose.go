@@ -391,6 +391,12 @@ func (a *Animator) Pose() Pose {
 		now.mix(&ball, tuck)
 		p.Hip, p.HipOut, p.Knee, p.Arm, p.ArmOut, p.Elbow, p.Lean, p.Twist = now.hip, now.hipOut, now.knee, now.arm, now.armOut, now.elbow, now.lean, now.twist
 		p.Hips += (rollHeight*b.HipHeight() - p.Hips) * tuck
+		// The tuck changes the legs after their ground clearance was found.
+		// Keep the lowered body high enough that neither sole enters the ground.
+		p.Hips = math.Max(p.Hips, math.Max(
+			b.reach(p.Hip[Right], p.HipOut[Right], p.Knee[Right]),
+			b.reach(p.Hip[Left], p.HipOut[Left], p.Knee[Left]),
+		))
 		p.HeadPitch += (-0.5 - p.HeadPitch) * tuck
 		p.Tumble = 2 * math.Pi * ease(a.dodge)
 	}
