@@ -93,8 +93,11 @@ Delver, Wright).
   more than one family.
 - **A party is one to four players.**
 - **There are two kinds of dungeon.**
-  - A **solo dungeon** is for one player. It is where a player gains
-    levels and gear.
+  - A **solo dungeon** is made for one player, and is where a player
+    gains levels and gear. A party of up to four may enter it too. Its
+    difficulty then rises with the size of the party, but by less than
+    an end dungeon's does, so a party finds it easier than an end
+    dungeon.
   - An **end dungeon** closes a tier of the game: completing it lets the
     party move on to the next tier. It needs at least two players, and
     its difficulty is set by the size of the party that starts it, from
@@ -116,9 +119,9 @@ Delver, Wright).
 - **If a player drops out, the rest choose.** They may try to go on
   without that player, or quit the dungeon. The player who left cannot
   come back into that run.
-- **A dungeon is not changed after it starts.** An end dungeon's
-  difficulty is set by the size of the party when it starts and stays the
-  same, whoever leaves.
+- **A dungeon is not changed after it starts.** Its difficulty is set by
+  the size of the party when it starts and stays the same, whoever
+  leaves.
 - **Levels are capped at 10 for now.** This holds for the player's level
   and for each weapon type. The proposed ceiling for the finished game is
   100. How long a level takes is not decided.
@@ -203,8 +206,7 @@ Open:
 - What is a tier? Proposed: each season is a tier. Its named dungeon (see
   "Seasons and weather") is the end dungeon, and smaller solo dungeons
   round the land prepare players for it.
-- May a party enter a solo dungeon together, or is it for one player
-  only? Proposed: one player only, so each learns their weapon alone.
+- Does a party in a solo dungeon gain levels as fast as a player alone?
 - Does each player have to complete a tier's end dungeon to move on, or
   does one completion open the next tier for the whole server?
 - How many players may one server hold? Six hexagons fit today. More than
