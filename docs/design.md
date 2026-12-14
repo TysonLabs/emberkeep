@@ -303,16 +303,25 @@ Open:
 - **Ember-forged gear is the best of a tier.** It comes from the end boss
   in two ways: as a finished piece, by luck, or forged at the hearth from
   fragments.
+- **Gear has three qualities: common, uncommon and ember-forged.**
+- **Enemies in dungeons drop common and uncommon materials.** They are
+  used to craft gear and to gild it.
+- **The boss drops the rare thing.** The end boss of a tier drops what
+  ember-forged gear needs: a fragment, or by luck a finished piece.
+- **Common and uncommon gear is the path to the end dungeon.** A player
+  crafts common and then uncommon pieces from materials. Each is a small
+  upgrade, and together they make the player strong enough to face the
+  tier's end dungeon.
 - **Everything is done at the hearth.** There are no separate stations
-  and no traders who sell gear. The hearth crafts plain gear for a little
+  and no traders who sell gear. The hearth crafts common gear for a little
   ember essence.
   A player crafts, forges from fragments, gilds, and breaks gear down at
   their own hearth, and upgrades it with each tier's ember.
 - **Ember-forged gear can be gilded.** Gilding raises the power of an
   ember-forged piece further, in steps.
 - **Gilding never fails, and it is very costly.** A step always works and
-  never harms the piece. It costs fragments and ember essence, a very
-  large amount of both, and each further step on the same piece costs
+  never harms the piece. It costs fragments, materials and ember
+  essence, a very large amount of each, and each further step on the same piece costs
   far more than the one before: the cost grows exponentially.
 - **Gilding is a choice to weigh.** Fragments spent on gilding are not
   forging a missing piece, and essence spent on it is not going into
@@ -354,10 +363,10 @@ The four lines of armour:
 Where the luck is:
 
 - **What drops.** A drop is random in its slot and its quality. Solo
-  dungeons give plain and fine pieces. The end boss gives each
+  dungeons give common and uncommon pieces. The end boss gives each
   player a finished ember-forged piece, or a fragment.
 - **How good it is.** The numbers on a piece fall within a range for its
-  tier and quality. A fine or ember-forged piece also carries one or two
+  tier and quality. An uncommon or ember-forged piece also carries one or two
   traits drawn at random from a list, such as "burning ground lasts
   longer". Two helms of the same name are seldom equal.
 - **Forging is a roll too.** With fragments, the hearth makes the slot and
@@ -367,7 +376,7 @@ The protection against bad luck, kept small:
 
 - A piece costs about ten fragments, so a player with no luck at all
   still forges one piece in about ten runs of the end dungeon.
-- Fragments are for ember-forged gear only. Plain and fine gear has no
+- Fragments are for ember-forged gear only. Common and uncommon gear has no
   protection but crafting.
 - Every run gives some ember essence, whatever else it gives.
 - Gear that is not wanted can be broken down for ember essence.
@@ -378,10 +387,10 @@ How gear is got:
 
 | Way | What it gives |
 |---|---|
-| Solo dungeons | Plain and fine pieces of the tier, materials, and ember essence. The main source |
-| Crafting at the hearth | A piece of a chosen slot and line, for ember essence. A plain piece costs little, so a new player is never stuck |
+| Solo dungeons | From enemies: common and uncommon materials, and ember essence. From chests: now and then a common or uncommon piece. The main source |
+| Crafting at the hearth | A piece of a chosen slot and line, for materials and ember essence. A common piece costs little, so a new player is never stuck |
 | The end dungeon | For each player, a finished ember-forged piece or a fragment. The best of the tier |
-| The start | A plain set of cloth and one plain weapon of each of the four first types |
+| The start | A common set of cloth and one common weapon of each of the four first types |
 
 Gilding:
 
@@ -409,6 +418,11 @@ Other:
   they may wear its look over whatever they have on.
 - Gear does not wear out or break.
 - The pack holds other weapons, spare armour, materials and embers.
+
+- Common materials come from every enemy. Uncommon materials come from
+  the stronger enemies and the bosses of solo dungeons.
+- An uncommon piece is crafted from the common piece of the same slot,
+  with uncommon materials: an upgrade, not a replacement.
 
 ### Open
 
