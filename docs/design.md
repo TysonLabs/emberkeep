@@ -48,7 +48,7 @@ everything rare.
 | Embers are scattered in the deeps | Dungeon runs are the source of rare materials |
 | The hearth needs embers | Feeding the hearth upgrades the keep and unlocks crafting |
 | Dark things fear the light | Lanterns make an area safe, so lighting your land is part of play |
-| The seasons are broken | Each season changes the valley and opens a different dungeon |
+| The seasons are broken | Each season changes the land above. A dungeon keeps the climate of the elemental that rules it |
 | Winters get worse each year | The game gets harder on a clock, so players prepare all year |
 | The dragon sleeps under the peak | The final boss, reachable only at midwinter when the lake freezes |
 
@@ -71,8 +71,10 @@ valley looks and plays differently in each season.
 | Autumn | A rotting forest that has grown underground |
 | Winter | Frozen deeps, and the road across the ice to the dragon |
 
-This table is an early sketch. Only spring is decided, as the first tier
-below. The others are ideas for later tiers.
+This table is an early sketch, from when a season opened a dungeon. That
+is no longer so: the seasons belong to the world above, and a dungeon's
+climate belongs to its tier (see "Tiers"). Only spring is decided, as the
+first tier. The others are ideas for later tiers.
 
 ## Tiers
 
@@ -88,15 +90,21 @@ Decided.
 - **The first tier is spring, and it is small and simple.** It takes one
   part of the season as its theme: flowers and growing things. Its
   dungeons are places of nature in spring.
-- **The first end boss is a creature of nature:** a nature dragon or a
-  nature elemental. Which one is not decided.
+- **An elemental rules each tier.** It waits at the end of the tier's end
+  dungeon, and it sets the climate and biome of that tier's dungeons. The
+  spring tier's dungeons are green and growing because a nature elemental
+  rules them, whatever the season is above.
+- **The world above turns on its own clock.** The seasons change the open
+  world, where players build and shape their land. They do not change the
+  dungeons. A player may be in the spring tier while it is winter above.
+- **The first end boss is a nature elemental.**
 
 Proposed, not yet decided:
 
-- The first end boss is an elemental, not a dragon: a great body of roots,
-  thorns and blossom that has grown round a lost ember and will not give
-  it up. That keeps "dragon" for the one under the mountain, and it fits
-  the story: the creatures of the deep gather round the embers.
+- The nature elemental is a great body of roots, thorns and blossom that
+  has grown round a lost ember. That fits the story: the creatures of the
+  deep gather round the embers.
+- "Dragon" is kept for the one under the mountain.
 - The first tier has two or three solo dungeons and one end dungeon: a
   flooded root cellar, an overgrown glasshouse, a hollow under an old
   tree, and then the elemental's garden.
