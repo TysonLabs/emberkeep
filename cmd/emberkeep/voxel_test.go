@@ -185,3 +185,17 @@ func TestTone(t *testing.T) {
 		t.Errorf("shares: dark %.2f, light %.2f, plain %.2f; want mostly plain with some of each", d, l, m)
 	}
 }
+
+// Props carry baked world light and must keep the default shader when the
+// separate character material gets its moving-light shader.
+func TestPropsDoNotUseTheCharacterShader(t *testing.T) {
+	base := rl.Material{Shader: rl.Shader{ID: 17}}
+	shader := rl.Shader{ID: 23}
+	props, figure := voxelMaterials(base, shader)
+	if props.Shader.ID != base.Shader.ID {
+		t.Errorf("prop shader %d, want default shader %d", props.Shader.ID, base.Shader.ID)
+	}
+	if figure.Shader.ID != shader.ID {
+		t.Errorf("figure shader %d, want character shader %d", figure.Shader.ID, shader.ID)
+	}
+}

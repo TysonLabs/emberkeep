@@ -648,10 +648,20 @@ func (s *gear) build() *voxParts {
 }
 
 var (
-	voxMaterial rl.Material
-	voxSunShare int32 // where the shader keeps how much sun reaches the character
-	identity    = rl.MatrixIdentity()
+	voxMaterial  rl.Material
+	propMaterial rl.Material // props are already lit when their mesh is built
+	voxSunShare  int32       // where the shader keeps how much sun reaches the character
+	identity     = rl.MatrixIdentity()
 )
+
+// voxelMaterials keeps the default material for props, whose vertex colours
+// already contain the world's light, and puts the moving-character shader on
+// a copy for the figure meshes.
+func voxelMaterials(base rl.Material, shader rl.Shader) (props, figure rl.Material) {
+	figure = base
+	figure.Shader = shader
+	return base, figure
+}
 
 // The character is lit as the land is: the sky lights every face a little,
 // more from above, and the sun adds a warm light to the faces turned to it,
@@ -755,9 +765,9 @@ func (v *voxParts) draw(b *pose.Body, p *pose.Pose) {
 // loadVoxelModels sculpts the character in every gear set. The window must
 // be open.
 func loadVoxelModels() {
-	voxMaterial = rl.LoadMaterialDefault()
+	base := rl.LoadMaterialDefault()
 	shader := rl.LoadShaderFromMemory(voxVertexShader, voxFragmentShader)
-	voxMaterial.Shader = shader
+	propMaterial, voxMaterial = voxelMaterials(base, shader)
 	dir, sky, direct := mesh.Sun()
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunDir"), dir[:], rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "skyLight"), sky[:], rl.ShaderUniformVec3)

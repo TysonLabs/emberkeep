@@ -262,7 +262,7 @@ func (p *props) draw(x, z float32) {
 				p.patches[k] = m
 			}
 			if m.VertexCount > 0 {
-				rl.DrawMesh(m, voxMaterial, identity)
+				rl.DrawMesh(m, propMaterial, identity)
 			}
 		}
 	}

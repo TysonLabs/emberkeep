@@ -44,7 +44,7 @@ func Sun() (dir, sky, direct [3]float32) { return sun, skyLight, sunLight }
 // SunAt reports how much of the sun reaches a point in the world, in
 // blocks: 1 in the open and 0 in the shadow of the land.
 func SunAt(w *world.World, x, y, z float64) float32 {
-	return sunlit(w, vec{float32(x), float32(y), float32(z)})
+	return sunlitFrom(w, vec{float32(x), float32(y), float32(z)}, 0)
 }
 
 func unit(v vec) vec {
@@ -103,7 +103,14 @@ func sunlit(w *world.World, p vec) float32 {
 	// Start some way towards the sun. That clears the blocks the point
 	// itself belongs to, and it lets a single step go unnoticed, so the
 	// land's many small steps do not each lay a dark line at their foot.
-	for d := float32(shadowStart); d < shadowReach; d += shadowStep {
+	return sunlitFrom(w, p, shadowStart)
+}
+
+// sunlitFrom traces towards the sun beginning at start blocks from p.
+// Terrain corners deliberately use shadowStart, while points in open air
+// must begin at the point so a nearby roof is not skipped.
+func sunlitFrom(w *world.World, p vec, start float32) float32 {
+	for d := start; d < shadowReach; d += shadowStep {
 		x, y, z := p[0]+sun[0]*d, p[1]+sun[1]*d, p[2]+sun[2]*d
 		if y >= world.WorldSizeY {
 			return 1
