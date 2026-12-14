@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"math"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -11,6 +12,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -75,6 +77,7 @@ void main() {
 // there: the chunk has nothing of that kind to draw.
 type drawn struct {
 	at     rl.Matrix
+	middle [3]float64 // the chunk's middle, in blocks
 	opaque rl.Mesh
 	water  rl.Mesh
 	faces  int
@@ -98,6 +101,9 @@ var (
 // fieldOfView is the vertical view angle in degrees.
 const fieldOfView = 70
 
+// chunkRadius is the distance from a chunk's middle to its corners, in blocks.
+var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
+
 // scene is everything drawn in the 3D view.
 type scene struct {
 	material rl.Material
@@ -107,6 +113,8 @@ type scene struct {
 	chunks   []drawn        // in the order they first arrived
 	where    map[[3]int]int // chunk coordinates to its place in chunks
 	faces    int            // faces on the graphics card, for the overlay
+	shown    int            // chunks in view in the last frame drawn
+	inView   []int          // their places in chunks; kept to spare the memory
 	look     look           // how chunks are meshed and the sky is drawn
 	props    *props         // what grows on the ground in the lit look; may be nil
 	plot     *plot          // the preview of a player's hexagon; may be nil
@@ -164,6 +172,17 @@ func (s *scene) unload() {
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
 }
 
+// held returns how many chunks have anything to draw.
+func (s *scene) held() int {
+	n := 0
+	for i := range s.chunks {
+		if s.chunks[i].faces > 0 {
+			n++
+		}
+	}
+	return n
+}
+
 // free takes one chunk's meshes off the graphics card.
 func (s *scene) free(d *drawn) {
 	for _, m := range []*rl.Mesh{&d.opaque, &d.water} {
@@ -219,7 +238,8 @@ func (s *scene) put(c [3]int, m *mesh.ChunkMesh) {
 		i = len(s.chunks)
 		s.where[c] = i
 		s.chunks = append(s.chunks, drawn{
-			at: rl.MatrixTranslate(float32(c[0]*world.ChunkSize), float32(c[1]*world.ChunkSize), float32(c[2]*world.ChunkSize)),
+			at:     rl.MatrixTranslate(float32(c[0]*world.ChunkSize), float32(c[1]*world.ChunkSize), float32(c[2]*world.ChunkSize)),
+			middle: [3]float64{(float64(c[0]) + 0.5) * world.ChunkSize, (float64(c[1]) + 0.5) * world.ChunkSize, (float64(c[2]) + 0.5) * world.ChunkSize},
 		})
 	}
 	d := &s.chunks[i]
@@ -301,11 +321,23 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 		Fovy:       fieldOfView,
 		Projection: rl.CameraPerspective,
 	})
+	// Chunks behind or beside the camera are left out. The rest are noted,
+	// so the water pass below draws the same ones.
+	eye := [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)}
+	ahead := [3]float64{float64(fx), float64(fy), float64(fz)}
+	aspect := float64(rl.GetScreenWidth()) / float64(max(1, rl.GetScreenHeight()))
+	s.inView = s.inView[:0]
 	for i := range s.chunks {
-		if d := &s.chunks[i]; d.opaque.VertexCount > 0 {
+		d := &s.chunks[i]
+		if d.faces == 0 || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) {
+			continue
+		}
+		s.inView = append(s.inView, i)
+		if d.opaque.VertexCount > 0 {
 			rl.DrawMesh(d.opaque, s.material, d.at)
 		}
 	}
+	s.shown = len(s.inView)
 	if s.prepareProps(cam.X, cam.Z) {
 		s.props.draw(cam.X, cam.Z)
 	}
@@ -325,7 +357,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 		rl.DrawRenderBatchActive()
 	}
 	// Water is see-through, so it is drawn after everything solid.
-	for i := range s.chunks {
+	for _, i := range s.inView {
 		if d := &s.chunks[i]; d.water.VertexCount > 0 {
 			rl.DrawMesh(d.water, s.material, d.at)
 		}

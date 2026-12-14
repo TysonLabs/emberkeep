@@ -50,7 +50,9 @@ window, and lets it be unit tested without one.
 
 ## The world today
 
-- `worldgen.Generate(seed)` builds the whole world in memory, about 32 MB.
+- `worldgen.Generate(seed)` builds the whole world in memory, about 26 MB.
+  A chunk takes memory only once it holds a block that is not air, so open
+  sky, and land that is not there, cost nothing.
 - The terrain is rolling hills with a lake basin near the middle, a ring of
   mountains around the edge, and one peak at the +Z end.
 - Water fills every empty block below the lake surface. Sand lies at and just
@@ -241,8 +243,8 @@ In the client:
 - Each frame, the main thread uploads finished meshes to the graphics card
   for at most 4 ms, so loading does not freeze the camera. After an upload the
   client drops its own copy of the mesh.
-- Every chunk is drawn every frame. There is no culling of chunks that are off
-  screen or hidden; the world is small enough not to need it yet.
+- Chunks behind or beside the camera are not drawn (`view.InView`). Chunks
+  hidden behind a hill, and chunks far away, still are.
 - The mesher emits a face of an opaque block only where it borders a block
   that is not opaque. It reads neighbouring chunks, so faces hidden across a
   chunk border are left out.
@@ -335,8 +337,10 @@ in. This replaces the fixed 512 x 128 x 512 world.
   the client (the H key). Nothing is owned, loaded or saved by hexagon yet.
 - **Loading.** Only the hexagons that have a player in or near them are
   kept in memory, by the server once there is one. The client meshes and
-  draws only chunks near the player, and skips those outside the view. Today every chunk is loaded,
-  meshed and drawn all the time, which is why the world cannot grow.
+  draws only chunks near the player, and skips those outside the view.
+  Built so far: empty chunks take no memory, and chunks outside the view
+  are not drawn. Every chunk that holds blocks is still loaded and meshed
+  at the start.
 - **Saving.** One record per hexagon: its blocks, its parted blocks, its
   owner and its biome.
 - **Simulation.** Creatures, growth and weather run only in loaded hexagons.
@@ -353,12 +357,20 @@ in. This replaces the fixed 512 x 128 x 512 world.
   meet at the borders. Light, ground cover and meshes already work across
   chunk borders and need nothing new for hexagon borders.
 
-Measured on an M3 Max before this work, with the whole valley loaded: 1.3 s
-from start to a fully drawn valley in the lit look, 0.5 s in the plain look,
-and about 540 MB of memory. Frame rate under load and on a weaker machine is
-not measured yet.
+**Measuring.** `emberkeep -bench 10` flies a fixed path round the middle of
+the world for 10 seconds, without waiting for the screen, and prints how
+long frames took. Use it before and after any change that could cost or
+save time, on the same machine. On an M3 Max, today's valley, lit look:
 
-Known limits to remove on the way: every chunk is drawn every frame; each
+| | Mean frame | Slowest 1% of frames | Chunks drawn a frame |
+|---|---|---|---|
+| Every chunk drawn | 1.6 ms | 4.3 ms | 422 of 422 |
+| Chunks in view only | 1.2 ms | 3.6 ms | 222 of 422 |
+
+That is far inside the 8 ms a frame that 120 frames a second allows, on a
+fast machine. A weaker machine is not measured yet.
+
+Known limits to remove on the way: far and hidden chunks are still drawn; each
 block face is two triangles with no merging; the sun's light is baked into
 the colours, so a moving sun would mean meshing everything again; a chipped
 block can cost several hundred faces.

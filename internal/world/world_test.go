@@ -146,12 +146,63 @@ func TestWorldOutOfRange(t *testing.T) {
 			t.Errorf("At(%v) = %v, want air", p, got)
 		}
 	}
-	if w.chunks != (World{}).chunks || len(w.parts) != 0 {
+	if w.Chunks() != 0 || len(w.parts) != 0 {
 		t.Error("an out-of-range Set wrote into the world")
 	}
 	for _, c := range [][3]int{{-1, 0, 0}, {0, -1, 0}, {0, 0, -1}, {WorldChunksX, 0, 0}, {0, WorldChunksY, 0}, {0, 0, WorldChunksZ}} {
 		if w.Chunk(c[0], c[1], c[2]) != nil {
 			t.Errorf("Chunk(%v) is not nil outside the world", c)
 		}
+	}
+}
+
+func TestChunksTakeMemoryOnlyWhenTheyHoldBlocks(t *testing.T) {
+	w := new(World)
+	if w.Chunks() != 0 || w.Chunk(0, 0, 0) != nil {
+		t.Fatal("a new world has chunks")
+	}
+	// Storing Air where there is nothing stores nothing, and is not an error.
+	if !w.Set(5, 5, 5, Air) {
+		t.Fatal("Set(Air) inside the world reported false")
+	}
+	if w.Chunks() != 0 {
+		t.Fatal("storing Air made a chunk")
+	}
+	if !w.Set(5, 5, 5, Stone) || w.Chunks() != 1 || w.Chunk(0, 0, 0) == nil {
+		t.Fatal("storing a block did not make its chunk")
+	}
+	if w.Chunk(1, 0, 0) != nil || w.Chunk(0, 1, 0) != nil || w.Chunk(0, 0, 1) != nil {
+		t.Fatal("storing a block made a neighbouring chunk")
+	}
+	if w.At(5, 5, 5) != Stone || w.At(6, 5, 5) != Air || w.At(5+ChunkSize, 5, 5) != Air {
+		t.Fatal("blocks read back wrong")
+	}
+	// Air can be stored in a chunk that exists.
+	if !w.Set(5, 5, 5, Air) || w.At(5, 5, 5) != Air {
+		t.Fatal("a block could not be cleared")
+	}
+}
+
+func TestSameTreatsAnEmptyChunkAndNoChunkAlike(t *testing.T) {
+	a, b := new(World), new(World)
+	if !a.Same(b) {
+		t.Fatal("two new worlds differ")
+	}
+	a.Set(40, 3, 9, Stone)
+	if a.Same(b) || b.Same(a) {
+		t.Fatal("a world with a block is the same as an empty one")
+	}
+	a.Set(40, 3, 9, Air) // the chunk stays, holding only Air
+	if a.Chunks() != 1 || !a.Same(b) || !b.Same(a) {
+		t.Fatal("a chunk of Air differs from no chunk")
+	}
+	a.Set(40, 3, 9, Dirt)
+	b.Set(40, 3, 9, Dirt)
+	if !a.Same(b) {
+		t.Fatal("worlds with the same block differ")
+	}
+	b.Set(40, 3, 9, Sand)
+	if a.Same(b) {
+		t.Fatal("worlds with different blocks are the same")
 	}
 }

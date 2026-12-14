@@ -10,6 +10,7 @@ import (
 	"math"
 	"os"
 	"runtime"
+	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -75,6 +76,7 @@ func main() {
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
 	style := flag.String("look", "lit", "how the world is lit: lit (sun, shadows and ground cover) or plain (every face lit the same, no ground cover)")
 	plotFlag := flag.Bool("plot", false, "show the border of a player's hexagon of land from the start")
+	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	flag.Parse()
 	switch *style {
@@ -105,6 +107,11 @@ func main() {
 	boomLength = *closeUp
 	chipDemo = *chips
 	showPlot = *plotFlag
+	if !(*bench >= 0 && *bench <= 600) || (*bench > 0 && *screenshot != "") {
+		fmt.Fprintln(os.Stderr, "emberkeep: -bench must be from 0 to 600 seconds, and not used with -screenshot")
+		os.Exit(2)
+	}
+	benchSeconds = *bench
 	if _, known := poses[*strike]; !known || math.IsNaN(*orbit) || math.IsInf(*orbit, 0) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -pose must be a pose that -help lists, and -orbit a number")
 		os.Exit(2)
@@ -654,6 +661,7 @@ var showPlot bool
 var startLook look
 
 func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int) error {
+	began := time.Now()
 	valley := worldgen.Generate(seed)
 	g := newGame(valley, x, z)
 	g.third = third
@@ -669,13 +677,26 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	meshes := mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, startLook.build())
 
 	rl.SetTraceLogLevel(rl.LogWarning)
-	rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint)
+	if benchSeconds > 0 {
+		// Measure the frames themselves: do not wait for the screen.
+		rl.SetConfigFlags(rl.FlagMsaa4xHint)
+	} else {
+		rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint)
+	}
 	rl.InitWindow(windowWidth, windowHeight, "Emberkeep")
 	defer rl.CloseWindow()
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
 	}
-	rl.SetTargetFPS(120)
+	if benchSeconds == 0 {
+		rl.SetTargetFPS(120)
+	}
+	var (
+		loadTime   float64   // seconds until the whole world was drawn
+		flightAt   time.Time // when the measuring flight began
+		frameTimes []float32
+		shownTotal int
+	)
 
 	sc, err := newScene()
 	if err != nil {
@@ -757,6 +778,25 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if done && demo && !shown {
 			g.showcase(sc)
 			shown = true
+		}
+
+		if benchSeconds > 0 && done {
+			if flightAt.IsZero() {
+				loadTime, flightAt = time.Since(began).Seconds(), time.Now()
+			}
+			flown := time.Since(flightAt).Seconds()
+			if flown >= benchSeconds {
+				st := measure(frameTimes)
+				var mem runtime.MemStats
+				runtime.ReadMemStats(&mem)
+				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(max(1, len(frameTimes))), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
+				return nil
+			}
+			if settled++; settled > benchWarmUp {
+				frameTimes = append(frameTimes, rl.GetFrameTime())
+				shownTotal += sc.shown
+			}
+			benchPath(&g.cam, flown)
 		}
 
 		rl.BeginDrawing()

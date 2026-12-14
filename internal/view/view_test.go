@@ -467,3 +467,36 @@ func TestTravelTurnsTheBodyToTheWayItRuns(t *testing.T) {
 		t.Errorf("a bad heading gave forward %v yaw %v aim %v, want 0 0 0", f, yaw, aim)
 	}
 }
+
+func TestInView(t *testing.T) {
+	eye, forward := [3]float64{10, 20, 30}, [3]float64{1, 0, 0}
+	fov, aspect := 70*math.Pi/180, 16.0/9
+	at := func(x, y, z float64) [3]float64 { return [3]float64{eye[0] + x, eye[1] + y, eye[2] + z} }
+	for _, tc := range []struct {
+		name   string
+		centre [3]float64
+		radius float64
+		want   bool
+	}{
+		{"straight ahead", at(100, 0, 0), 1, true},
+		{"straight behind", at(-100, 0, 0), 1, false},
+		{"behind, but the camera is inside it", at(-5, 0, 0), 6, true},
+		{"beside", at(0, 0, 100), 1, false},
+		{"above", at(0, 100, 0), 1, false},
+		// The picture's edge at the middle height is at atan(tan(35°)·16/9), about 51°.
+		{"inside the side edge", at(100, 0, 100*math.Tan(50*math.Pi/180)), 0.01, true},
+		// The corner of the picture is at about 55°: a ball at 58° is out.
+		{"past the corner", at(100, 0, 100*math.Tan(58*math.Pi/180)), 0.01, false},
+		{"past the corner, but big enough to reach in", at(100, 0, 100*math.Tan(58*math.Pi/180)), 30, true},
+		{"the corner itself", at(100, 100*math.Tan(35*math.Pi/180)*0.99, 100*math.Tan(35*math.Pi/180)*aspect*0.99), 0.01, true},
+		{"behind and big, not reaching", at(-100, 0, 0), 50, false},
+	} {
+		if got := InView(eye, forward, fov, aspect, tc.centre, tc.radius); got != tc.want {
+			t.Errorf("%s: InView = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+	nan := math.NaN()
+	if !InView(eye, forward, fov, aspect, [3]float64{nan, 0, 0}, 1) || !InView(eye, forward, nan, aspect, at(-100, 0, 0), 1) {
+		t.Error("a value that is not a number did not give true")
+	}
+}

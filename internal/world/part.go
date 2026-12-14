@@ -123,8 +123,22 @@ func (w *World) forget(x, y, z int) {
 // Same reports whether two worlds hold the same blocks, with the same
 // pieces missing.
 func (w *World) Same(o *World) bool {
-	if w.chunks != o.chunks || len(w.parts) != len(o.parts) {
+	if len(w.parts) != len(o.parts) {
 		return false
+	}
+	// A chunk that was never stored to is the same as one that is all Air.
+	var air Chunk
+	for i, c := range w.chunks {
+		d := o.chunks[i]
+		if c == nil {
+			c = &air
+		}
+		if d == nil {
+			d = &air
+		}
+		if c != d && *c != *d {
+			return false
+		}
 	}
 	for k, p := range w.parts {
 		if q := o.parts[k]; q == nil || *q != *p {
