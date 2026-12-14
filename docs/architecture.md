@@ -324,9 +324,9 @@ in. This replaces the fixed 512 x 128 x 512 world.
 - Chunks stay square. A hexagon is a rule from a column (x, z) to hexagon
   coordinates, so ownership, biome and roads are looked up, not stored per
   block.
-- **Loading.** The server keeps in memory the hexagons that have a player in
-  or near them. The client is sent, meshes and draws only chunks near the
-  player, and skips those outside the view. Today every chunk is loaded,
+- **Loading.** Only the hexagons that have a player in or near them are
+  kept in memory, by the server once there is one. The client meshes and
+  draws only chunks near the player, and skips those outside the view. Today every chunk is loaded,
   meshed and drawn all the time, which is why the world cannot grow.
 - **Saving.** One record per hexagon: its blocks, its parted blocks, its
   owner and its biome.
@@ -355,6 +355,13 @@ the colours, so a moving sun would mean meshing everything again; a chipped
 block can cost several hundred faces.
 
 ## Planned: server and protocol
+
+Not started, and put off until the game is ready to test with players other
+than ourselves (see the roadmap). Until then one program holds the world and
+draws it. To keep the split cheap later: world rules stay in `internal/`
+packages that import no graphics library, every change to the world goes
+through a function that could run on a server (`build`, `physics`), and the
+client keeps no rule that is not also there.
 
 - The server generates and saves the world, validates every block change, runs
   the simulation tick, and broadcasts updates.

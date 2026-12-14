@@ -134,6 +134,14 @@ stand in the new land is still to be settled.
   hexagon, and all the roads connect, so players can explore and travel to
   each other's land.
 
+- **A heart.** The first hexagon is the server's own: shared ground with the
+  keep, traders and the ways down to dungeons. Players' hexagons are placed
+  round it in a spiral, so the land stays compact.
+- **The road rule.** From the middle of a hexagon a road runs to the middle
+  of each neighbour that exists, and is made when the neighbour is placed.
+  The owner cannot block it. Proposed details: a road is about 3 m wide,
+  follows the ground, bridges water, and the owner may later choose what it
+  is paved with.
 - **A ring of fogged land round the edge.** Past every outer edge of the
   players' land lies one more hexagon of generated terrain that nobody
   controls, covered in fog of war. The land is really there, so the world
@@ -151,13 +159,6 @@ two acres on open land, with the fogged land round them in grey.
 
 Proposed, not yet decided:
 
-- **A heart.** The first hexagon is the server's own: shared ground with the
-  keep, traders and the ways down to dungeons. Players' hexagons are placed
-  round it in a spiral, so the land stays compact.
-- **Roads.** From the middle of a hexagon a road runs to the middle of each
-  neighbour that exists, and is made when the neighbour is placed. A road
-  is about 3 m wide, follows the ground, and bridges water. The owner cannot
-  block it, and may later choose what it is paved with.
 - **Biome is climate, not ground.** Choosing a biome changes colours, ground
   cover, trees that grow, weather and creatures. It never reshapes the land,
   so it never damages what is built. Borders between biomes blend over a few
