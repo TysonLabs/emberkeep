@@ -115,6 +115,23 @@ Delver, Wright).
   the one built to hold enemies and take their hits, and the one a party
   wants its melee player to bring to a dungeon. The other melee weapons
   survive alone and are not built to guard others.
+- **The game does not warn; players learn by trying.** A party may start a
+  dungeon without a sword and shield, and nothing tells them it is
+  unwise. They find out. Failure teaches, in the game as in life. The
+  rule covers more than this case: the game does not stop or warn a
+  player before a poor choice that the rules allow.
+- **There are sixteen weapon types, four in each family** (the table
+  below). Only the sword and shield has a skill that makes enemies attack
+  its user.
+- **Four are built first:** the sword and shield, the bow, the fire staff
+  and the ember censer. The others come over time.
+- **A weapon type has six skills, and four are in use.** The player
+  chooses the four outside combat. The survival skill is one of the six
+  and is there from level 1.
+- **A weapon type's ten levels, to start with:** two skills at level 1; a
+  new skill at levels 2, 4, 6 and 8; a perk, picked from two, at levels
+  3, 5, 7 and 9; and at level 10 a mastery, which is a stronger form of
+  one skill the player chooses.
 - **The fourth family is support, not "healer".** Support helps friends
   and hinders enemies in many ways, of which healing is one. Each support
   weapon has a mix of skills that mend, protect or strengthen friends and
@@ -122,14 +139,10 @@ Delver, Wright).
   has a way to fight, and can level a support weapon alone. A skill is
   named for what it is, and is not one flash of light that either heals
   or harms.
-- **The support weapons are the ember censer, the warding bell, the war
-  drum and the herb satchel.** They differ in their mix. An ember censer
+- **The support weapons differ in their mix.** An ember censer
   mostly heals, a warding bell mostly protects, a war drum mostly
   strengthens friends, and a herb satchel mends friends and poisons
   enemies. Their skills are not decided.
-
-Proposed, not yet decided, but for the support weapons. Four weapon types
-in each family, each with a job of its own:
 
 | Family | Weapon | What it is best at | How it survives alone |
 |---|---|---|---|
@@ -150,19 +163,11 @@ in each family, each with a job of its own:
 | Support | War drum | Mostly strengthens friends | A beat that knocks enemies back |
 | Support | Herb satchel | Mends friends, poisons enemies | A draught that mends over time |
 
-- Only the sword and shield has a skill that makes enemies attack its
-  user. Whether a dungeon may be started without one is open.
-- The survival skill is one of a weapon's six skills, and is there from
-  level 1.
-- Levels 1 to 10 for a weapon type: two skills at level 1 (one is the
-  survival skill); a new skill at levels 2, 4, 6 and 8; a perk, picked
-  from two, at levels 3, 5, 7 and 9; and at level 10 a mastery, which is a
-  stronger form of one skill the player chooses.
+Proposed, not yet decided:
+
 - One weapon is in the hand and any number are in the pack.
-- Build one weapon of each family first: sword and shield, bow, fire
-  staff and ember censer. Add the others over time.
-- A weapon type has six skills, and the player slots four to use outside
-  combat (see "Combat": few skills, big shapes).
+- The way each weapon survives alone, in the table above, is an example.
+  The skills themselves are not designed.
 - Each weapon type has one job in its family that is clearest. A sword and
   shield guards, a great axe deals damage, twin daggers are fast and
   fragile.
@@ -181,8 +186,6 @@ in each family, each with a job of its own:
 
 Open:
 
-- May a party start a dungeon when its melee player does not hold a sword
-  and shield? Proposed: yes, with a warning; it is desired, not required.
 - The pitch says two to eight players, and a party is now at most four.
   Do more than four play as two parties, in separate dungeon runs or in
   one larger one?
