@@ -5,8 +5,8 @@ to Emberkeep and everything can change. Open questions are listed at the end.
 
 ## The pitch
 
-Emberkeep is a co-op dungeon RPG in a small voxel world, for two to eight
-players. It is meant to be a friendly first dungeon RPG: it teaches group
+Emberkeep is a co-op dungeon RPG in a small voxel world, played alone or
+in a party of up to four. It is meant to be a friendly first dungeon RPG: it teaches group
 roles, ability use, loot, quests, and boss fights at a gentle pace.
 
 ## The world
@@ -33,22 +33,24 @@ take the Heartfire back.
 
 ## The core loop
 
-1. Run a dungeon with your group.
-2. Bring back embers and materials that only dungeons give.
-3. Use them to build and upgrade the keep.
-4. A better keep opens harder dungeons.
+1. Run dungeons, alone or with a party, for levels, gear and ember
+   essence.
+2. Complete the tier's challenges to unlock new decorations, and build
+   with them on your land.
+3. Defeat the tier's elemental and bring its ember home to your hearth.
+4. The upgraded hearth opens the next tier.
 
-The valley supplies the basics: wood, stone, and food. Dungeons supply
-everything rare.
+Building on your own land is free. Dungeons supply gear, and the
+decorations that show where you have been.
 
 ## How the story drives the game
 
 | Story | Mechanic |
 |---|---|
 | Embers are scattered in the deeps | Dungeon runs are the source of rare materials |
-| The hearth needs embers | Feeding the hearth upgrades the keep and unlocks crafting |
+| The hearth needs embers | Each tier's end dungeon gives an ember. It upgrades the hearth, which opens the next tier and unlocks crafting |
 | Dark things fear the light | Lanterns make an area safe, so lighting your land is part of play |
-| The seasons are broken | Each season changes the valley and opens a different dungeon |
+| The seasons are broken | Each season changes the land above. A dungeon keeps the climate of the elemental that rules it |
 | Winters get worse each year | The game gets harder on a clock, so players prepare all year |
 | The dragon sleeps under the peak | The final boss, reachable only at midwinter when the lake freezes |
 
@@ -71,16 +73,361 @@ valley looks and plays differently in each season.
 | Autumn | A rotting forest that has grown underground |
 | Winter | Frozen deeps, and the road across the ice to the dragon |
 
-## Roles
+This table is an early sketch, from when a season opened a dungeon. That
+is no longer so: the seasons belong to the world above, and a dungeon's
+climate belongs to its tier (see "Tiers"). Only spring is decided, as the
+first tier. The others are ideas for later tiers.
 
-Four roles. Together they teach how a group fights.
+## Tiers
 
-| Role | Job |
+Decided.
+
+- **The game grows in tiers.** A tier is a set of dungeons with one end
+  dungeon that closes it (see "The player and their weapons" for the two
+  kinds of dungeon). The number of tiers is open ended: new tiers are
+  added as new content is released.
+- **A player moves on by completing the end dungeon.** Each player who
+  completes a tier's end dungeon may enter the next tier. A player who
+  was not in that run has not moved on.
+- **The end dungeon always gives the item that opens the next tier.**
+  Every player who completes it gets one, every time: there is no luck in
+  it. The player upgrades their hearth with it, and the upgraded hearth
+  opens the next tier. Progress through the tiers is never held back by
+  a drop, and never costs ember essence.
+- **The first tier is spring, and it is small and simple.** It takes one
+  part of the season as its theme: flowers and growing things. Its
+  dungeons are places of nature in spring.
+- **An elemental rules each tier.** It waits at the end of the tier's end
+  dungeon, and it sets the climate and biome of that tier's dungeons. The
+  spring tier's dungeons are green and growing because a nature elemental
+  rules them, whatever the season is above.
+- **The world above turns on its own clock.** The seasons change the open
+  world, where players build and shape their land. They do not change the
+  dungeons. A player may be in the spring tier while it is winter above.
+- **The elementals are malevolent.** Each is a monster that the party
+  must defeat to close its tier. It is not a trial set by a friendly
+  spirit.
+- **The first end boss is a nature elemental.**
+
+Proposed, not yet decided:
+
+- The nature elemental is a great body of roots, thorns and blossom that
+  has grown round a lost ember and will not give it up. That fits the
+  story: the creatures of the
+  deep gather round the embers.
+- "Dragon" is kept for the one under the mountain.
+- The item is the ember the elemental grew round: a whole ember of the
+  Heartfire. The story already says that embers were scattered into the
+  deeps and that the hearth needs them. So there is one ember for each
+  tier, it is certain, and it goes to the hearth. Ember essence is the
+  common dust of the same fire, and is what players gather and spend.
+- The first tier has two or three solo dungeons and one end dungeon: a
+  flooded root cellar, an overgrown glasshouse, a hollow under an old
+  tree, and then the elemental's garden.
+- The first tier uses levels 1 to 10. A later tier may raise the cap
+  toward the ceiling of 100.
+
+## The player and their weapons
+
+Decided. This replaces an earlier plan of four fixed roles (Warden, Kindler,
+Delver, Wright).
+
+- **There are no classes.** Everyone is simply a player. Nothing is chosen
+  at the start that cannot be changed.
+- **The weapon is the role.** Skills, abilities and perks belong to the
+  weapon in the player's hands. Swapping weapons changes what the player
+  does for the group, or how they play alone.
+- **Four families of weapon:** melee, ranged, magic and support. Each family
+  has several weapon types, and each type plays in its own way.
+- **A weapon type grows with use.** Using a weapon and its abilities levels
+  that weapon type up. Levels unlock more of its skills and make the player
+  stronger with it. The levels belong to the player, not to the item: a
+  better sword found later starts at the player's sword level.
+- **One of each family in a party.** A party has at most one melee player,
+  one ranged, one magic and one support, whatever weapon type each uses. So
+  every member has a different job, and players have a reason to level
+  more than one family.
+- **A party is one to four players.**
+- **There are two kinds of dungeon.**
+  - A **solo dungeon** is made for one player, and is where a player
+    gains levels and gear. A party of up to four may enter it too. Its
+    difficulty then rises with the size of the party, but by less than
+    an end dungeon's does, so a party finds it easier than an end
+    dungeon.
+  - An **end dungeon** closes a tier of the game: completing it lets the
+    party move on to the next tier. It needs at least two players, and
+    its difficulty is set by the size of the party that starts it, from
+    two to four.
+- **Weapons are swapped outside combat and outside dungeons.** A player can
+  change weapon at any time in the open world when not in a fight. Inside
+  a dungeon the weapon is fixed: the party chooses its jobs before it goes
+  in.
+- **Players have a level too.** Besides weapon levels, the player has a
+  level of their own, which is an overall gain in power whatever weapon
+  they hold.
+- **The party sorts out its jobs before a dungeon starts.** The members
+  decide between themselves who plays which family, and swap weapons until
+  they agree. Nothing is assigned for them.
+- **A dungeon starts only when the rules are met.** The dungeon instance
+  cannot be started while two members hold weapons of the same family.
+- **Nobody joins a dungeon that has started.** The party that starts it is
+  the party that finishes it.
+- **If a player drops out, the rest choose.** They may try to go on
+  without that player, or quit the dungeon. The player who left cannot
+  come back into that run.
+- **A dungeon is not changed after it starts.** Its difficulty is set by
+  the size of the party when it starts and stays the same, whoever
+  leaves.
+- **Levels are capped at 10 for now.** This holds for the player's level
+  and for each weapon type. The proposed ceiling for the finished game is
+  100. How long a level takes is not decided.
+- **Every weapon has a survival skill.** Each weapon type has one skill or
+  ability of its own that keeps its user alive: a block, a dodge, a ward,
+  a way to mend. So every weapon is a sound choice for playing alone.
+- **The sword and shield is the weapon for the front of a group.** It is
+  the one built to hold enemies and take their hits, and the one a party
+  wants its melee player to bring to a dungeon. The other melee weapons
+  survive alone and are not built to guard others.
+- **The game does not warn; players learn by trying.** A party may start a
+  dungeon without a sword and shield, and nothing tells them it is
+  unwise. They find out. Failure teaches, in the game as in life. The
+  rule covers more than this case: the game does not stop or warn a
+  player before a poor choice that the rules allow.
+- **There are sixteen weapon types, four in each family** (the table
+  below). Only the sword and shield has a skill that makes enemies attack
+  its user.
+- **Four are built first:** the sword and shield, the bow, the fire staff
+  and the ember censer. The others come over time.
+- **A weapon type has six skills, and four are in use.** The player
+  chooses the four outside combat. The survival skill is one of the six
+  and is there from level 1.
+- **A weapon type's ten levels, to start with:** two skills at level 1; a
+  new skill at levels 2, 4, 6 and 8; a perk, picked from two, at levels
+  3, 5, 7 and 9; and at level 10 a mastery, which is a stronger form of
+  one skill the player chooses.
+- **The fourth family is support, not "healer".** Support helps friends
+  and hinders enemies in many ways, of which healing is one. Each support
+  weapon has a mix of skills that mend, protect or strengthen friends and
+  skills that harm, slow or weaken enemies. So a support player always
+  has a way to fight, and can level a support weapon alone. A skill is
+  named for what it is, and is not one flash of light that either heals
+  or harms.
+- **The support weapons differ in their mix.** An ember censer
+  mostly heals, a warding bell mostly protects, a war drum mostly
+  strengthens friends, and a herb satchel mends friends and poisons
+  enemies. Their skills are not decided.
+
+| Family | Weapon | What it is best at | How it survives alone |
+|---|---|---|---|
+| Melee | Sword and shield | Guarding: holds enemies and blocks hits | Raises the shield |
+| Melee | Great axe | Heavy sweeps that hit several enemies | Heals a little with each heavy hit |
+| Melee | Spear | Reach: long lines, keeps enemies back | Vaults back out of reach |
+| Melee | Twin daggers | Fast, mobile, high damage to one enemy | Dodges through an attack |
+| Ranged | Bow | Long, precise shots | Leaps backward |
+| Ranged | Crossbow | Slow, heavy bolts that pierce a line of enemies | Pins an enemy to the spot |
+| Ranged | Throwing axes | Short range, fast, hits and returns | Sidesteps and throws |
+| Ranged | Sling | Lobbed pots that burst in a circle | A smoke pot that hides the player |
+| Magic | Fire staff | Burning ground, damage over time | A ring of fire round the player |
+| Magic | Frost staff | Slows and freezes, controls where enemies go | Freezes enemies that are close |
+| Magic | Storm rod | Sudden bursts that jump between enemies | Blinks a short way |
+| Magic | Stone wand | Raises walls and spikes from the ground | A wall of real blocks that crumbles |
+| Support | Ember censer | Mostly heals | Heals its user |
+| Support | Warding bell | Mostly protects | A ward on its user |
+| Support | War drum | Mostly strengthens friends | A beat that knocks enemies back |
+| Support | Herb satchel | Mends friends, poisons enemies | A draught that mends over time |
+
+Proposed, not yet decided:
+
+- One weapon is in the hand and any number are in the pack.
+- The way each weapon survives alone, in the table above, is an example.
+  The skills themselves are not designed.
+- Each weapon type has one job in its family that is clearest. A sword and
+  shield guards, a great axe deals damage, twin daggers are fast and
+  fragile.
+- Perks are small lasting bonuses, chosen as the weapon levels: a few
+  choices, each between two options, so two players with the same weapon
+  need not be the same.
+- Gear found in dungeons gives the numbers (damage, armour). The weapon's
+  level gives the skills. Both matter, and neither replaces the other.
+- A support skill may still do two things with one shape where that fits
+  the skill: a ring of embers that warms friends inside it and burns
+  enemies that cross it. That is a choice for each skill, not a rule.
+- A player's level gives health and a small bonus to everything. Weapon
+  levels give skills, and stay the larger part of a player's power.
+- Building and crafting are not a weapon. Every player can build on their
+  own land. Tools level in the same way as weapons, later.
+
+Open:
+
+- Does a party in a solo dungeon gain levels as fast as a player alone?
+- How many players may one server hold? Six hexagons fit today. More than
+  four players would play as more than one party.
+- How long does a level take, for a player and for a weapon type?
+
+## Gear
+
+### Decided
+
+- **Getting gear is a grind, and it is random.** Players run dungeons
+  many times for the pieces they want. What drops is a matter of luck.
+- **There is a small amount of protection against bad luck.** Enough that
+  a long run of poor luck ends; not so much that luck stops mattering.
+- **The protection is fragments.** When the end boss of a tier does not
+  drop a finished piece of ember-forged gear for a player, it drops a
+  fragment for them. A set number of fragments forges, at the hearth, the
+  piece the player is missing. The number is not set.
+- **A finished piece from the end boss is rare.** It should be a thrill
+  when it drops, not something a player expects. Fragments are the usual
+  reward. How rare is set by play testing.
+- **Loot is for the weapon the player is using.** A weapon that drops is
+  of the weapon type in the player's hands, and armour that drops is of
+  that weapon's family. Fragments are free of this: they forge any piece.
+- **A second copy breaks down into a few fragments.** The end boss may
+  drop a finished piece that the player already has. They can break it
+  down, so a repeat is never wasted.
+- **Seven slots** (the table below).
+- **Armour belongs to a family.** There is a line of armour for melee, for
+  ranged, for magic and for support. Each gives clear advantages to
+  weapons of its own family. Any player may wear any armour, and armour
+  of another family still protects; it is weaker for them, not useless.
+- **Each player gets their own loot.** A chest or a boss gives every
+  member of the party their own drop. Nobody rolls against a friend.
+- **Gear can be given to a friend, but for ember-forged gear.** Each
+  player earns their own ember-forged pieces.
+- **There is no coin. The currency is ember essence.** Players gather it
+  as they play. It is the limit on how fast things can be made.
+- **Ember essence is for gear.** It crafts and gilds gear. It buys nothing
+  on a player's land: building is free (see "Building"). An earlier
+  decision, that players choose between spending essence on gear and on
+  land, was replaced by this one.
+- **Ember-forged gear is the best of a tier.** It comes from the end boss
+  in two ways: as a finished piece, by luck, or forged at the hearth from
+  fragments.
+- **Gear has three qualities: common, uncommon and ember-forged.**
+- **Enemies in dungeons drop common and uncommon materials.** They are
+  used to craft gear and to gild it.
+- **The boss drops the rare thing.** The end boss of a tier drops what
+  ember-forged gear needs: a fragment, or by luck a finished piece.
+- **Common and uncommon gear is the path to the end dungeon.** A player
+  crafts common and then uncommon pieces from materials. Each is a small
+  upgrade, and together they make the player strong enough to face the
+  tier's end dungeon.
+- **Everything is done at the hearth.** There are no separate stations
+  and no traders who sell gear. The hearth crafts common gear for a little
+  ember essence.
+  A player crafts, forges from fragments, gilds, and breaks gear down at
+  their own hearth, and upgrades it with each tier's ember.
+- **Ember-forged gear can be gilded.** Gilding raises the power of an
+  ember-forged piece further, in steps.
+- **Gilding never fails, and it is very costly.** A step always works and
+  never harms the piece. It costs fragments, materials and ember
+  essence, a very large amount of each, and each further step on the same piece costs
+  far more than the one before: the cost grows exponentially.
+- **Gilding is a choice to weigh.** Fragments spent on gilding are not
+  forging a missing piece, and essence spent on it is not going into
+  other gear or the land. A player gilds because they judge it worth it,
+  for power or for how the piece looks.
+- **A new tier does not make old gear worthless.** The more a piece is
+  gilded, the longer it stays worth wearing in later tiers. Each player
+  decides how much time and effort to put into gear.
+- **Charms are extras.** A charm is a fun trinket with a side effect. It
+  is not a source of power, and no player needs a certain charm.
+
+| Slot | What goes in it | What it gives |
+|---|---|---|
+| Weapon | One weapon type, held in one or both hands. A sword and shield is one item | Damage, and the weapon's skills |
+| Head | A hood, cap or helm | Armour and health |
+| Chest | A tunic, coat or breastplate | Armour and health, the most of any piece |
+| Arms | Sleeves, bracers or pauldrons | Armour and health |
+| Hands | Gloves or gauntlets | Armour and health |
+| Legs | Trousers, greaves and boots, as one piece | Armour and health |
+| Charm | One small thing: a ring, a token, a lantern | One special effect, and no armour |
+
+The five armour slots match the parts of the character that are sculpted
+apart, so each piece shows on the body.
+
+### Proposed, not yet decided
+
+The four lines of armour:
+
+| Line | Made of | Its advantage for its own family |
+|---|---|---|
+| Melee | Plate | The most armour, and stronger blocks |
+| Ranged | Leather | Faster movement, and longer range |
+| Magic | Robes | Larger shapes, and skills ready sooner |
+| Support | Vestments | Stronger mending and wards, with a wider reach |
+
+- Every line gives armour and health to anyone. The advantage in the last
+  column works only with a weapon of that family.
+
+Where the luck is:
+
+- **What drops.** A drop is random in its slot and its quality. Solo
+  dungeons give common and uncommon pieces. The end boss gives each
+  player a finished ember-forged piece, or a fragment.
+- **How good it is.** The numbers on a piece fall within a range for its
+  tier and quality. An uncommon or ember-forged piece also carries one or two
+  traits drawn at random from a list, such as "burning ground lasts
+  longer". Two helms of the same name are seldom equal.
+- **Forging is a roll too.** With fragments, the hearth makes the slot and
+  line the player chooses. The numbers and traits are rolled.
+
+The protection against bad luck, kept small:
+
+- A piece costs about ten fragments, so a player with no luck at all
+  still forges one piece in about ten runs of the end dungeon.
+- Fragments are for ember-forged gear only. Common and uncommon gear has no
+  protection but crafting.
+- Every run gives some ember essence, whatever else it gives.
+- Gear that is not wanted can be broken down for ember essence.
+- Crafting lets a player choose the slot and the line, so no slot stays
+  empty for ever. It does not let them choose the roll.
+
+How gear is got:
+
+| Way | What it gives |
 |---|---|
-| Warden | Stands in front and takes the hits |
-| Kindler | Tends the fire, heals and protects |
-| Delver | Fast and fragile, deals the damage |
-| Wright | Builder and crafter, sets traps and repairs |
+| Solo dungeons | From enemies: common and uncommon materials, and ember essence. From chests: now and then a common or uncommon piece. The main source |
+| Crafting at the hearth | A piece of a chosen slot and line, for materials and ember essence. A common piece costs little, so a new player is never stuck |
+| The end dungeon | For each player, a finished ember-forged piece or a fragment. The best of the tier |
+| The start | A common set of cloth and one common weapon of each of the four first types |
+
+Gilding:
+
+- An ember-forged piece can be gilded five times. Each step raises its
+  numbers and is shown on the piece: a little more gold on it each time.
+- The cost about triples with each step. If the first step costs 1, the
+  five steps cost 1, 3, 9, 27 and 81. The last step alone costs twice as
+  much as the four before it together. Most players will stop at two or
+  three; the fifth is for the most devoted.
+- A second copy broken down gives about three fragments.
+- How gilding carries into the next tier: a new ember-forged piece of the
+  next tier is about as strong as a piece of this tier gilded three
+  times. So a piece gilded four or five times is still better than new
+  gear a tier later, and one gilded once or twice is replaced.
+- Examples of charms: a lantern that burns a different colour in each
+  tier; a ring that leaves flowers where its wearer walks; a token that
+  makes a defeated enemy burst into embers; a bell that rings when a
+  chest is near.
+- A gilded piece keeps its traits. A player who wants other traits forges
+  a new piece and gilds again.
+
+Other:
+
+- Looks are kept apart from numbers. Once a player has owned a piece,
+  they may wear its look over whatever they have on.
+- Gear does not wear out or break.
+- The pack holds other weapons, spare armour, materials and embers.
+
+- Common materials come from every enemy. Uncommon materials come from
+  the stronger enemies and the bosses of solo dungeons.
+- An uncommon piece is crafted from the common piece of the same slot,
+  with uncommon materials: an upgrade, not a replacement.
+
+### Open
+
+- How many fragments make a piece? Set by play testing.
+- Are lanterns a charm or a tool of their own?
 
 ## Combat
 
@@ -95,7 +442,8 @@ earlier plan of tab targeting with some ground skills.
   lesson the game teaches. The dragon's breath is a cone that sweeps.
 - **Soft aim assist.** A basic attack leans towards the enemy nearest the
   aim, so a new or young player lands hits without exact aim.
-- **Few skills, big shapes.** Each role has four to six skills. Enemy shapes
+- **Few skills, big shapes.** Each weapon type has about six skills, and a
+  player uses four at a time. Enemy shapes
   are slow and easy to read. This keeps the ground clear and long sessions
   comfortable.
 - **Healing is a place, not an aim.** A heal is a circle on the ground or
@@ -110,16 +458,16 @@ of blocks, and co-op fights against monsters forgive network delay. It
 costs more to build than targeted skills: shapes to draw and test, a dodge,
 and more care for each monster.
 
-Each role gets shapes of its own:
+Each weapon gets shapes of its own. These are examples to show the shape;
+the real lists are not decided.
 
-| Role | A close shape | A placed shape |
+| Weapon | A close shape | A placed shape |
 |---|---|---|
-| Warden | A shield sweep in a cone that makes enemies it hits attack the Warden | A stand that slows enemies inside it |
-| Kindler | A line of flame that also warms friends it passes | A circle of warmth that heals everyone in it |
-| Delver | A fast strike in a narrow cone | A patch of fire under a group of enemies |
-| Wright | A hammer blow in a small circle that also repairs a wall | A trap, or a barricade |
-
-These skills are examples to show the shape. The real lists are not decided.
+| Sword and shield | A shield sweep in a cone that makes enemies it hits attack the player | A stand that slows enemies inside it |
+| Bow | A fast shot along a narrow line | A rain of arrows on a circle |
+| Fire staff | A line of flame | A patch of fire under a group of enemies |
+| Ember censer | A wave of heat in a cone that burns enemies | A ring of embers that warms friends inside it and burns enemies that cross it |
+| Warding bell | A peal in a circle round the player that knocks enemies back | A ward on the ground that shields friends who stand in it |
 
 ## The land: one hexagon for each player
 
@@ -149,7 +497,7 @@ stand in the new land is still to be settled.
   each other's land.
 
 - **A heart.** The first hexagon is the server's own: shared ground with the
-  keep, traders and the ways down to dungeons. Players' hexagons are placed
+  keep and the ways down to dungeons. Players' hexagons are placed
   round it in a spiral, so the land stays compact.
 - **The road rule.** From the middle of a hexagon a road runs to the middle
   of each neighbour that exists, and is made when the neighbour is placed.
@@ -199,6 +547,49 @@ Open:
 
 ## Building
 
+Decided:
+
+- **A player's land is for creative expression and freedom.** Building
+  and landscaping cost nothing: no materials are used up, and no ember
+  essence. Blocks are without limit on a player's own land.
+- **Decorations are unlocked by challenges.** Each tier has challenges.
+  Completing one unlocks something new to build with on the player's
+  land: a patterned building block, a new kind of tree, a statue of an
+  enemy they faced.
+- **What a challenge unlocks is for show.** It gives no power in a fight.
+  A player's land shows what they have done.
+- **Challenges are known, and they are extras.** A player can see every
+  challenge of a tier and what it unlocks. Nothing has to be chosen or
+  declared before a run: a challenge is earned whenever its conditions
+  are met. A party may earn more than one in the same run.
+- **A challenge is a different and harder way to play.** Each one asks
+  the player to tackle the tier in a way of its own: a "hard mode" of a
+  fight, such as leaving a boss's lesser enemies alive and defeating the
+  boss first. It is not a count of things done many times.
+- **A decoration is placed only on the land of the player who unlocked
+  it.** It cannot be given to a friend or placed on their land.
+
+Proposed, not yet decided:
+
+- A tier has about eight challenges. Each player completes their own.
+  Once unlocked, a decoration can be used without limit.
+- Examples for the spring tier:
+
+| Challenge | The different way to play | Unlocks |
+|---|---|---|
+| Let them grow | Defeat the nature elemental without destroying any of the seedlings it raises | A statue of the elemental |
+| Root and branch | Destroy every seedling before touching the elemental, while it is at its strongest | The statue in gold |
+| Untouched garden | Finish the glasshouse without breaking a single pane | A patterned glass block |
+| Against the flood | Finish the root cellar while the water is still rising, without draining it | A water lily that grows on ponds |
+| Lights out | Finish the hollow under the old tree with no lantern lit | A lantern in the tier's colour |
+| Short-handed | Defeat the elemental with a party of two at the difficulty for four | Banners of the tier |
+| Wrong tools | Defeat the elemental with no fire staff in the party, though it burns | A blossom tree |
+| No way back | Finish a solo dungeon without using a survival skill | A mosaic block of petals |
+
+- Every member of the party who was in the run earns the challenge.
+
+Sizes and tools:
+
 - Blocks are 0.5 m, so a player is about 3 blocks tall. Doors are 3 blocks
   high and 2 wide; 4 high for a grand one.
 - Tools place or dig a 2×2×2 group at a time by default, so building is not slow.
@@ -212,14 +603,15 @@ Open:
 2. What is the dragon's name, and what does it look like? Fire is expected. A
    frost dragon that stole the fire because it was cold would be stranger.
 3. Who lived in the valley before, and what happened to them?
-4. Are there friendly characters in the keep, such as a smith or a trader?
+4. Are there friendly characters in the keep? Decided: none of them sells
+   or makes gear; the hearth does that.
 5. Decided: the game is first person, with a key to switch to third person.
    Combat is designed for third person, where the shapes on the ground are
    easy to see. Still open: how skills are aimed in first person,
    and what the character looks like. Decided: the character is short and sturdy and
    sculpted from small voxels, with armour and weapons as the main thing to
    chase. Three gear sets are in the game to show the range (M switches
-   between them). Still open: the gear slots, and whether parts are sculpted
+   between them). The gear slots are proposed in "Gear". Still open: whether parts are sculpted
    in a voxel editor and loaded from files.
 6. How long is a season in real time?
 7. Closed: Tab is not needed to pick targets, because skills are aimed
