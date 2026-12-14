@@ -146,7 +146,7 @@ func TestWorldOutOfRange(t *testing.T) {
 			t.Errorf("At(%v) = %v, want air", p, got)
 		}
 	}
-	if *w != (World{}) {
+	if w.chunks != (World{}).chunks || len(w.parts) != 0 {
 		t.Error("an out-of-range Set wrote into the world")
 	}
 	for _, c := range [][3]int{{-1, 0, 0}, {0, -1, 0}, {0, 0, -1}, {WorldChunksX, 0, 0}, {0, WorldChunksY, 0}, {0, 0, WorldChunksZ}} {

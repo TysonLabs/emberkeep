@@ -14,8 +14,22 @@ Milestones in build order. Each one ends with something you can run.
 | 8 | A generated dungeon instance with a boss and a loot chest | Not started |
 | 9 | Seasons and weather | Not started |
 | 10 | Roles, abilities, and quests | Not started |
-| 11 | Ray traced lighting | Not started |
+| 11 | Ray traced lighting | Not started (baked sun light and shadows are in) |
 | 12 | The dragon | Not started |
+
+## The look of the world
+
+Decided after milestone 3, by trying mock-ups, and built before milestone 4:
+
+- The world stays blocky, with 0.5 m blocks.
+- A sun, shadows and darker nooks, worked out when chunks are meshed.
+- Ground cover sculpted from small voxels: grass tufts, flowers, bushes and
+  stones.
+- Blocks can lose pieces: each is a grid of 8 by 8 by 8 small cubes, and the
+  C key makes the left mouse button knock pieces out.
+
+Still to do for these: movement and aiming that know about missing pieces,
+saving them, a sun that moves, and shadows from the character.
 
 ## Milestone 1 in detail
 

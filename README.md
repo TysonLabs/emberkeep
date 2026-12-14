@@ -49,6 +49,8 @@ The valley fills in around you over the first second or two.
 | `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
 | `-third` | Start in the third-person view |
 | `-model N` | Start in gear set `N`, from 1 to 3 |
+| `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
+| `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
@@ -125,6 +127,28 @@ to see the same character in three sets of gear: starter cloth, mid-game
 iron, and end-game ember-forged plate.
 
 ![One voxel character in starter cloth, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
+
+### Light, ground cover and chipping
+
+The world is made of cubes and stays that way. Three things make it richer.
+
+- **Light.** A sun lights the valley. Trees, hills and buildings cast
+  shadows, and nooks are darker. Press L for the plain look, where every
+  face is lit the same, to compare or to spare a slow machine. A change
+  takes a few seconds while the valley is drawn again.
+- **Ground cover.** Grass tufts, flowers, bushes and stones stand on the
+  ground, sculpted from the same small voxels as the character. You walk
+  through them.
+- **Chipping.** Every block is a grid of small cubes, 8 along each side,
+  about 6 cm each. Press C, then use the left mouse button: each hit knocks
+  a ball-shaped piece out of what you aim at, and further hits dig deeper. A
+  block with nothing left is gone. Press C again to break whole blocks.
+
+![The lit valley, a chipped wall and chipped ground, and a view from a tree top](docs/images/world-chips.png)
+
+Limits for now: you still stand on, and aim at, whole cubes, so you cannot
+walk into a hole smaller than a block. Chips are not saved and drop nothing.
+The sun does not move yet.
 
 ### Building
 

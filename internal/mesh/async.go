@@ -24,6 +24,14 @@ type Result struct {
 //
 // Nothing may write to the world until the channel is closed.
 func BuildAsync(ctx context.Context, w *world.World, chunks [][3]int, workers int) <-chan Result {
+	return BuildAsyncWith(ctx, w, chunks, workers, Build)
+}
+
+// Builder meshes one chunk: Build, or BuildLit.
+type Builder func(w *world.World, cx, cy, cz int) *ChunkMesh
+
+// BuildAsyncWith is BuildAsync with a choice of how chunks are meshed.
+func BuildAsyncWith(ctx context.Context, w *world.World, chunks [][3]int, workers int, build Builder) <-chan Result {
 	if workers < 1 {
 		workers = 1
 	}
@@ -40,7 +48,7 @@ func BuildAsync(ctx context.Context, w *world.World, chunks [][3]int, workers in
 					return
 				}
 				c := chunks[n]
-				results <- Result{c[0], c[1], c[2], Build(w, c[0], c[1], c[2])}
+				results <- Result{c[0], c[1], c[2], build(w, c[0], c[1], c[2])}
 			}
 		}()
 	}

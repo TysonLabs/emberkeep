@@ -22,6 +22,11 @@ const (
 // nothing writes to it.
 type World struct {
 	chunks [WorldChunksX * WorldChunksY * WorldChunksZ]Chunk
+
+	// Blocks that have lost pieces (see part.go). parted counts them in each
+	// chunk, so a chunk with none costs nothing to ask about.
+	parts  map[[3]int32]*Part
+	parted [WorldChunksX * WorldChunksY * WorldChunksZ]int32
 }
 
 // InWorld reports whether the block coordinates are inside the world.
@@ -47,10 +52,12 @@ func (w *World) At(x, y, z int) BlockID {
 }
 
 // Set stores a block at world block coordinates. It reports false, and stores
-// nothing, when the coordinates are outside the world.
+// nothing, when the coordinates are outside the world. The block it stores is
+// whole: pieces the old block had lost are forgotten.
 func (w *World) Set(x, y, z int, b BlockID) bool {
 	if !InWorld(x, y, z) {
 		return false
 	}
+	w.forget(x, y, z)
 	return w.Chunk(x/ChunkSize, y/ChunkSize, z/ChunkSize).Set(x%ChunkSize, y%ChunkSize, z%ChunkSize, b)
 }
