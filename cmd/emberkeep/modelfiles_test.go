@@ -235,7 +235,7 @@ func TestAFinerCharacterWithExactColours(t *testing.T) {
 	data, _ := os.ReadFile(path)
 	var doc modelJSON
 	json.Unmarshal(data, &doc)
-	doc.VoxelsPerBlock, doc.VaryShades = 32, false
+	doc.VoxelsPerBlock, doc.VaryShades = 64, false
 	data, _ = json.Marshal(&doc)
 	os.WriteFile(path, data, 0o644)
 	var report bytes.Buffer
@@ -244,7 +244,7 @@ func TestAFinerCharacterWithExactColours(t *testing.T) {
 			continue
 		}
 		g := m.sculpt.head
-		if g.voxel() != 1.0/32 || !g.exact {
+		if g.voxel() != 1.0/64 || !g.exact {
 			t.Fatalf("voxel %v, exact %v", g.voxel(), g.exact)
 		}
 		pos, _, _ := g.faces()
@@ -252,7 +252,7 @@ func TestAFinerCharacterWithExactColours(t *testing.T) {
 		for i := 1; i < len(pos); i += 3 {
 			hi = max(hi, pos[i])
 		}
-		coarse, _, _ := gearSets[0].head().faces()
+		coarse, _, _ := gearSets[0].sculpt().head.faces()
 		was := float32(0)
 		for i := 1; i < len(coarse); i += 3 {
 			was = max(was, coarse[i])
