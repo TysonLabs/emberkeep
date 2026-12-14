@@ -33,13 +33,15 @@ take the Heartfire back.
 
 ## The core loop
 
-1. Run a dungeon with your group.
-2. Bring back embers and materials that only dungeons give.
-3. Use them to build and upgrade the keep.
-4. A better keep opens harder dungeons.
+1. Run dungeons, alone or with a party, for levels, gear and ember
+   essence.
+2. Complete the tier's challenges to unlock new decorations, and build
+   with them on your land.
+3. Defeat the tier's elemental and bring its ember home to your hearth.
+4. The upgraded hearth opens the next tier.
 
-The valley supplies the basics: wood, stone, and food. Dungeons supply
-everything rare.
+Building on your own land is free. Dungeons supply gear, and the
+decorations that show where you have been.
 
 ## How the story drives the game
 
@@ -294,10 +296,10 @@ Open:
   player earns their own ember-forged pieces.
 - **There is no coin. The currency is ember essence.** Players gather it
   as they play. It is the limit on how fast things can be made.
-- **Ember essence is spent on gear or on land, and the player chooses.**
-  The same essence crafts and gilds gear, and improves the player's keep
-  and land. There is never enough for everything, so a player decides
-  what matters more to them.
+- **Ember essence is for gear.** It crafts and gilds gear. It buys nothing
+  on a player's land: building is free (see "Building"). An earlier
+  decision, that players choose between spending essence on gear and on
+  land, was replaced by this one.
 - **Ember-forged gear is the best of a tier.** It comes from the end boss
   in two ways: as a finished piece, by luck, or forged at the hearth from
   fragments.
@@ -408,8 +410,6 @@ Other:
 
 - How many fragments make a piece? Set by play testing.
 - Are lanterns a charm or a tool of their own?
-- What on a player's land costs ember essence: only the keep's stations,
-  or building blocks too?
 
 ## Combat
 
@@ -528,6 +528,49 @@ Open:
 - **After the dragon:** it returns stronger, which gives harder versions to chase.
 
 ## Building
+
+Decided:
+
+- **A player's land is for creative expression and freedom.** Building
+  and landscaping cost nothing: no materials are used up, and no ember
+  essence.
+- **Decorations are unlocked by challenges.** Each tier has challenges.
+  Completing one unlocks something new to build with on the player's
+  land: a patterned building block, a new kind of tree, a statue of an
+  enemy they faced.
+- **What a challenge unlocks is for show.** It gives no power in a fight.
+  A player's land shows what they have done.
+
+Proposed, not yet decided:
+
+- A tier has about eight challenges. Each player completes their own.
+  Once unlocked, a decoration can be used without limit.
+- Examples for the spring tier:
+
+| Challenge | Unlocks |
+|---|---|
+| Complete each solo dungeon of the tier | The tier's tree: a blossom tree |
+| Defeat the nature elemental | A statue of the elemental |
+| Defeat it with nobody in the party falling | The statue in gold |
+| Defeat 100 of one kind of enemy | A small statue of that enemy |
+| Find every hidden flower in the dungeons | A mosaic block of petals |
+| Complete the end dungeon once with each family | Four banners, one for each family |
+| Reach level 10 with a weapon type | A weapon rack that shows that weapon |
+| Complete a solo dungeon without being hit | A lantern in the tier's colour |
+
+- Challenges are not shown as a list of warnings or hints on how to do
+  them (see "The game does not warn"): a challenge has a name and what it
+  unlocks, and players work out the rest.
+
+Open:
+
+- Are plain blocks without limit on a player's own land, as they are
+  today, or gathered from the land first?
+- Do the hearth's stations, such as a forge, come with each ember, or are
+  they built freely too?
+- May a player place an unlocked decoration on a friend's land as a gift?
+
+Sizes and tools:
 
 - Blocks are 0.5 m, so a player is about 3 blocks tall. Doors are 3 blocks
   high and 2 wide; 4 high for a grand one.
