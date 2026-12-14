@@ -781,20 +781,27 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 
 		if benchSeconds > 0 && done {
-			if flightAt.IsZero() {
-				loadTime, flightAt = time.Since(began).Seconds(), time.Now()
+			if loadTime == 0 {
+				loadTime = time.Since(began).Seconds()
 			}
-			flown := time.Since(flightAt).Seconds()
-			if flown >= benchSeconds {
+			// The first frames are not counted, and the clock starts after
+			// them, so the flight is measured for its whole length.
+			flown := 0.0
+			if settled++; settled > benchWarmUp {
+				if flightAt.IsZero() {
+					flightAt = time.Now()
+				} else {
+					frameTimes = append(frameTimes, rl.GetFrameTime())
+					shownTotal += sc.shown
+				}
+				flown = time.Since(flightAt).Seconds()
+			}
+			if flown >= benchSeconds && len(frameTimes) > 0 {
 				st := measure(frameTimes)
 				var mem runtime.MemStats
 				runtime.ReadMemStats(&mem)
-				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(max(1, len(frameTimes))), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
+				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(len(frameTimes)), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
 				return nil
-			}
-			if settled++; settled > benchWarmUp {
-				frameTimes = append(frameTimes, rl.GetFrameTime())
-				shownTotal += sc.shown
 			}
 			benchPath(&g.cam, flown)
 		}
