@@ -39,6 +39,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
 | `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
+| `internal/vox` | Reads and writes MagicaVoxel `.vox` files, checking every length in a file it reads. No graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming. No graphics library dependency |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
@@ -204,6 +205,17 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - The drawn body turns to that direction over a moment (`pose.Turn`). The
   physics body turns at once.
 - The head looks where the camera looks, within limits.
+- A character can also come from files (`cmd/emberkeep/modelfiles.go`): a
+  folder with one `.vox` file for each part and a `model.json` with the
+  joints and the voxel size. `-export-models` writes the built-in
+  characters in that form, and they read back voxel for voxel.
+  - Each part has its own voxel size (`grid.size`), so a character from
+    files can be finer than 1/16 block.
+  - The files are not trusted. Sizes and counts have limits, a part's file
+    is opened only inside its character's folder (`os.Root`), and a
+    character that fails is reported and left out.
+  - [Making a character](models.md) is the guide for the people who make
+    them.
 - The character is drawn in third person and while flying. It is not drawn in
   first person, so the player has no visible hands or body there yet.
 - The character takes no fog.
