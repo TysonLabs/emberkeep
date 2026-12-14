@@ -315,7 +315,53 @@ A block can lose pieces (`internal/world/part.go`).
 - **Not done.** Physics and picking treat a parted block as whole. Parted
   blocks let sunlight through. Nothing is saved, and chips drop nothing.
 
+## Planned: a world of hexagons
+
+The design gives each player a hexagon of land in a world the server owns
+(see design.md, "The land"). The hexagon is also the unit the engine works
+in. This replaces the fixed 512 x 128 x 512 world.
+
+- Chunks stay square. A hexagon is a rule from a column (x, z) to hexagon
+  coordinates, so ownership, biome and roads are looked up, not stored per
+  block.
+- **Loading.** Only the hexagons that have a player in or near them are
+  kept in memory, by the server once there is one. The client meshes and
+  draws only chunks near the player, and skips those outside the view. Today every chunk is loaded,
+  meshed and drawn all the time, which is why the world cannot grow.
+- **Saving.** One record per hexagon: its blocks, its parted blocks, its
+  owner and its biome.
+- **Simulation.** Creatures, growth and weather run only in loaded hexagons.
+- **Permissions.** The server checks every edit against the owner of the
+  hexagon it falls in. The client checks too, only to give quick feedback.
+- **The fogged ring.** Every hexagon next to a player's hexagon or the
+  heart, and not itself placed, is generated from the same seed and kept as
+  fogged land: sent to clients near it, drawn under thick fog, and closed to
+  all edits. Players cannot enter it: its border with placed land is solid
+  to movement, on the server and in the client. Land beyond that ring is not generated. When a fogged hexagon
+  is given to a new player it keeps its terrain, so what was glimpsed
+  through the fog is what they get.
+- **Edges.** Land is generated from one seed across all hexagons, so heights
+  meet at the borders. Light, ground cover and meshes already work across
+  chunk borders and need nothing new for hexagon borders.
+
+Measured on an M3 Max before this work, with the whole valley loaded: 1.3 s
+from start to a fully drawn valley in the lit look, 0.5 s in the plain look,
+and about 540 MB of memory. Frame rate under load and on a weaker machine is
+not measured yet.
+
+Known limits to remove on the way: every chunk is drawn every frame; each
+block face is two triangles with no merging; the sun's light is baked into
+the colours, so a moving sun would mean meshing everything again; a chipped
+block can cost several hundred faces.
+
 ## Planned: server and protocol
+
+Not started, and put off until the game is ready to test with players other
+than ourselves (see the roadmap). Until then one program holds the world and
+draws it. To keep the split cheap later: world rules stay in `internal/`
+packages that import no graphics library, every change to the world goes
+through a function that could run on a server (`build`, `physics`), and the
+client keeps no rule that is not also there.
 
 - The server generates and saves the world, validates every block change, runs
   the simulation tick, and broadcasts updates.

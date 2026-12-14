@@ -7,8 +7,8 @@ Milestones in build order. Each one ends with something you can run.
 | 1 | One textured chunk and a fly camera | Done |
 | 2 | Generated valley terrain across many chunks | Done |
 | 3 | Walking with collision; placing and breaking blocks | Done |
-| 4 | Server split: the world lives in the server, the client loads chunks over a socket | Not started |
-| 5 | Saving, and a second player | Not started |
+| 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads, the fogged ring, and loading only what is near | Not started |
+| 5 | Saving the world to disk | Not started |
 | 6 | Entities: a simple monster that chases and can be hit | Not started |
 | 7 | Characters: health, stats, inventory, and gear, stored in a database | Not started |
 | 8 | A generated dungeon instance with a boss and a loot chest | Not started |
@@ -16,6 +16,12 @@ Milestones in build order. Each one ends with something you can run.
 | 10 | Roles, abilities, and quests | Not started |
 | 11 | Ray traced lighting | Not started (baked sun light and shadows are in) |
 | 12 | The dragon | Not started |
+
+**The server split is put off on purpose.** The world is designed to belong
+to a server, and the code keeps world rules apart from drawing so that it
+can. The split itself (a server program, a socket, other players joining)
+is built when the game is ready to test with players other than ourselves,
+not before. Until then one program holds both sides.
 
 ## The look of the world
 

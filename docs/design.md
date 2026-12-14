@@ -111,6 +111,71 @@ Each role gets both kinds:
 
 These skills are examples to show the shape. The real lists are not decided.
 
+## The land: one hexagon for each player
+
+Decided. This replaces "the valley is the whole world" above: the story of
+the Heartfire and the dragon stays, and where the mountain and the keep
+stand in the new land is still to be settled.
+
+- **The world belongs to the server.** It is always there, whoever is
+  playing.
+- **A new hexagon for each player.** When a player joins the server for the
+  first time, a new hexagon of land is placed next to the ones already
+  there. It is that player's own, for good.
+- **A hexagon is an acre or two.** Two acres is 97 m from side to side, 193
+  blocks. That is room for a keep, fields, a mine and gardens.
+- **The owner shapes it.** The owner builds and landscapes as they like, and
+  chooses the hexagon's biome and environment. All of the hexagon is the
+  owner's to edit, right up to every edge. There is no rim that is held
+  back, and no mountain wall round the land.
+- **Nobody else can change it.** Another player can walk through and look,
+  and cannot build, break or chip there.
+- **Dirt roads join everything.** A road runs to the middle of every
+  hexagon, and all the roads connect, so players can explore and travel to
+  each other's land.
+
+- **A heart.** The first hexagon is the server's own: shared ground with the
+  keep, traders and the ways down to dungeons. Players' hexagons are placed
+  round it in a spiral, so the land stays compact.
+- **The road rule.** From the middle of a hexagon a road runs to the middle
+  of each neighbour that exists, and is made when the neighbour is placed.
+  The owner cannot block it. Proposed details: a road is about 3 m wide,
+  follows the ground, bridges water, and the owner may later choose what it
+  is paved with.
+- **A ring of fogged land round the edge.** Past every outer edge of the
+  players' land lies one more hexagon of generated terrain that nobody
+  controls, covered in fog of war. The land is really there, so the world
+  fades into mist and does not end at an invisible wall. Players can look
+  at it and cannot enter it: the border of the players' land stops them.
+  Nobody can build, break or chip in it.
+- **A new player's hexagon comes out of the fog.** When a player joins, one
+  of the fogged hexagons becomes theirs: its fog lifts, a road goes through,
+  and a new fogged hexagon is generated wherever the edge has moved out.
+
+![Seven hexagons placed in order of joining, each with its own biome, and dirt roads between their middles](images/hex-plan.png)
+
+The picture is a plan, not the game: a heart and six players' hexagons of
+two acres on open land, with the fogged land round them in grey.
+
+Proposed, not yet decided:
+
+- **Biome is climate, not ground.** Choosing a biome changes colours, ground
+  cover, trees that grow, weather and creatures. It never reshapes the land,
+  so it never damages what is built. Borders between biomes blend over a few
+  metres.
+- **Claiming.** A hexagon's middle is a hearth, lit with an ember. Its light
+  is what keeps the dark off the land.
+
+Open:
+
+- Who plays on one server: family and friends, or strangers too?
+- One acre or two? Can a player earn a second hexagon?
+- Can an owner let named friends build on their land?
+- Can monsters, weather or the dragon damage a player's land?
+- Does anything live in the fogged land, or do monsters live only in
+  dungeons and the heart?
+- What happens to the hexagon of a player who stops playing?
+
 ## Goals
 
 - **Each session:** run a dungeon, bring back embers and materials, improve something.
@@ -123,8 +188,8 @@ These skills are examples to show the shape. The real lists are not decided.
 - Blocks are 0.5 m, so a player is about 3 blocks tall. Doors are 3 blocks
   high and 2 wide; 4 high for a grand one.
 - Tools place or dig a 2×2×2 group at a time by default, so building is not slow.
-- The valley is fully editable. Dungeon blocks are protected, so players cannot
-  dig around a fight.
+- A player can edit their own hexagon only (see "The land"). Dungeon blocks
+  are protected, so players cannot dig around a fight.
 
 ## Open questions
 
