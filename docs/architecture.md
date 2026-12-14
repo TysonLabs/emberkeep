@@ -383,8 +383,10 @@ client keeps no rule that is not also there.
   kind of server object with a position and state.
 - Combat is decided on the server. The client asks to use an ability; the
   server decides hits, damage, and loot.
-- An ability request names where the shape is aimed: a point on the ground
-  and a direction. The server works out who stands in the shape.
+- An ability request names where the shape is aimed, as a point on the
+  ground and a direction, never a result. The server checks range and line
+  of sight itself, and works out who stands in the shape. See "Combat" in
+  the [game design](design.md).
 - Characters, inventories, and progress live in a database, not in world save
   files.
 - Monsters, items, loot tables, and abilities are defined in data files.
