@@ -134,6 +134,12 @@ stand in the new land is still to be settled.
   hexagon, and all the roads connect, so players can explore and travel to
   each other's land.
 
+- **Fog at the outer edge, for now.** Where a hexagon has no neighbour yet,
+  its outer edge is a wall of fog. Nothing is seen or reached beyond it.
+  When a new player joins and a hexagon is placed there, the fog on that
+  edge lifts and a road goes through. What lies in the fog later, such as
+  wild land, is not decided.
+
 ![Seven hexagons placed in order of joining, each with its own biome, and dirt roads between their middles](images/hex-plan.png)
 
 The picture is a plan, not the game: a heart and six players' hexagons of
@@ -161,8 +167,8 @@ Open:
 - One acre or two? Can a player earn a second hexagon?
 - Can an owner let named friends build on their land?
 - Can monsters, weather or the dragon damage a player's land?
-- Is there wild land between hexagons, where monsters live, or only inside
-  dungeons and the heart?
+- Is there wild land beyond the fog, where monsters live, or only dungeons
+  and the heart?
 - What happens to the hexagon of a player who stops playing?
 
 ## Goals

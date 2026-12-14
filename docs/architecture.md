@@ -333,6 +333,9 @@ in. This replaces the fixed 512 x 128 x 512 world.
 - **Simulation.** Creatures, growth and weather run only in loaded hexagons.
 - **Permissions.** The server checks every edit against the owner of the
   hexagon it falls in. The client checks too, only to give quick feedback.
+- **The outer edge.** A hexagon edge with no neighbour is closed by fog:
+  the client draws a fog wall there and the server lets nothing past it.
+  Land beyond it is not generated, loaded or sent.
 - **Edges.** Land is generated from one seed across all hexagons, so heights
   meet at the borders. Light, ground cover and meshes already work across
   chunk borders and need nothing new for hexagon borders.
