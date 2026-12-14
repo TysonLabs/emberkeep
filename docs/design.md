@@ -260,6 +260,10 @@ Open:
   many times for the pieces they want. What drops is a matter of luck.
 - **There is a small amount of protection against bad luck.** Enough that
   a long run of poor luck ends; not so much that luck stops mattering.
+- **The protection is fragments.** When the end boss of a tier does not
+  drop a finished piece of ember-forged gear for a player, it drops a
+  fragment for them. A set number of fragments forges, at the hearth, the
+  piece the player is missing. The number is not set.
 - **Seven slots** (the table below).
 - **Armour belongs to a family.** There is a line of armour for melee, for
   ranged, for magic and for support. Each gives clear advantages to
@@ -272,8 +276,9 @@ Open:
 - **There is no coin. The currency is ember essence.** Players gather it
   as they play and spend it on crafting. It is the limit on how fast gear
   can be made.
-- **Ember-forged gear is the best of a tier,** made at the hearth from
-  what the end dungeon gives.
+- **Ember-forged gear is the best of a tier.** It comes from the end boss
+  in two ways: as a finished piece, by luck, or forged at the hearth from
+  fragments.
 - **Ember-forged gear can be gilded.** Gilding raises the power of an
   ember-forged piece further, in steps.
 
@@ -306,19 +311,22 @@ The four lines of armour:
 
 Where the luck is:
 
-- **What drops.** A drop is random in its slot, its line and its quality:
-  plain, fine, or the ember needed for an ember-forged piece.
+- **What drops.** A drop is random in its slot, its line and its quality.
+  Solo dungeons give plain and fine pieces. The end boss gives each
+  player a finished ember-forged piece, or a fragment.
 - **How good it is.** The numbers on a piece fall within a range for its
   tier and quality. A fine or ember-forged piece also carries one or two
   traits drawn at random from a list, such as "burning ground lasts
   longer". Two helms of the same name are seldom equal.
-- **Forging is a roll too.** The hearth makes the slot and line the player
-  chooses. The numbers and traits are rolled.
+- **Forging is a roll too.** With fragments, the hearth makes the slot and
+  line the player chooses. The numbers and traits are rolled.
 
 The protection against bad luck, kept small:
 
-- Every run that gives nothing fine or better raises the chance on the
-  next run, until one drops. Then the chance goes back to normal.
+- A piece costs about ten fragments, so a player with no luck at all
+  still forges one piece in about ten runs of the end dungeon.
+- Fragments are for ember-forged gear only. Plain and fine gear has no
+  protection but crafting.
 - Every run gives some ember essence, whatever else it gives.
 - Gear that is not wanted can be broken down for ember essence.
 - Crafting lets a player choose the slot and the line, so no slot stays
@@ -330,7 +338,7 @@ How gear is got:
 |---|---|
 | Solo dungeons | Plain and fine pieces of the tier, materials, and ember essence. The main source |
 | Crafting at the hearth | A piece of a chosen slot and line, for materials and ember essence |
-| The end dungeon | Embers for ember-forged pieces, and what gilding needs. The best of the tier |
+| The end dungeon | For each player, a finished ember-forged piece or a fragment; and what gilding needs. The best of the tier |
 | Traders at the heart | Plain pieces for ember essence, so a new player is never stuck |
 | The start | A plain set of cloth and one plain weapon of each of the four first types |
 
@@ -354,6 +362,10 @@ Other:
 
 ### Open
 
+- How many fragments make a piece, and how often does the end boss drop a
+  finished one?
+- Can the end boss drop a finished piece for a slot the player has
+  already filled? If so, is a second copy broken down into fragments?
 - Does loot lean toward the family a player held in the run, or is the
   line fully random?
 - May gilding fail? A chance to fail suits a game of luck, and is harsh.
