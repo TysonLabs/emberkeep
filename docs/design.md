@@ -97,12 +97,16 @@ Decided.
 - **The world above turns on its own clock.** The seasons change the open
   world, where players build and shape their land. They do not change the
   dungeons. A player may be in the spring tier while it is winter above.
+- **The elementals are malevolent.** Each is a monster that the party
+  must defeat to close its tier. It is not a trial set by a friendly
+  spirit.
 - **The first end boss is a nature elemental.**
 
 Proposed, not yet decided:
 
 - The nature elemental is a great body of roots, thorns and blossom that
-  has grown round a lost ember. That fits the story: the creatures of the
+  has grown round a lost ember and will not give it up. That fits the
+  story: the creatures of the
   deep gather round the embers.
 - "Dragon" is kept for the one under the mountain.
 - The first tier has two or three solo dungeons and one end dungeon: a
