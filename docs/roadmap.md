@@ -7,8 +7,8 @@ Milestones in build order. Each one ends with something you can run.
 | 1 | One textured chunk and a fly camera | Done |
 | 2 | Generated valley terrain across many chunks | Done |
 | 3 | Walking with collision; placing and breaking blocks | Done |
-| 4 | Server split: the world lives in the server, the client loads chunks over a socket | Not started |
-| 5 | Saving, and a second player | Not started |
+| 4 | Server split: the world lives in the server as hexagons of land, and the client loads what is near over a socket | Not started |
+| 5 | Saving, a second player with their own hexagon, and roads between hexagons | Not started |
 | 6 | Entities: a simple monster that chases and can be hit | Not started |
 | 7 | Characters: health, stats, inventory, and gear, stored in a database | Not started |
 | 8 | A generated dungeon instance with a boss and a loot chest | Not started |
