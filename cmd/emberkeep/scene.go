@@ -46,8 +46,10 @@ out vec2 smoothTexCoord;
 out vec4 fragColor;
 out float fragDepth;
 out vec2 fragPlace; // where the point is on the ground plane, in blocks
+out vec3 fragWorld; // where the point is in the world, in blocks
 void main() {
-    fragPlace = (matModel * vec4(vertexPosition, 1.0)).xz;
+    fragWorld = (matModel * vec4(vertexPosition, 1.0)).xyz;
+    fragPlace = fragWorld.xz;
     fragTexCoord = vertexTexCoord;
     smoothTexCoord = vertexTexCoord;
     fragColor = vertexColor;
@@ -74,12 +76,22 @@ uniform vec2 placed[%d];
 uniform int placedCount;
 uniform vec3 mist;
 in vec2 fragPlace;
+in vec3 fragWorld;
+uniform vec3 sunDir;
+// SHADOW
 out vec4 finalColor;
 void main() {
     vec2 px = smoothTexCoord * %d.0;
     vec2 dx = dFdx(px), dy = dFdy(px);
     float level = 0.5 * log2(max(dot(dx, dx), dot(dy, dy)));
     vec4 color = textureLod(texture0, fragTexCoord, clamp(level, 0.0, %d.0)) * colDiffuse * fragColor;
+    if (shadowTint.a > 0.0) {
+        // The character's shadow falls only on faces the sun reaches. The
+        // way a face points is found from how the place changes across it.
+        vec3 n = normalize(cross(dFdx(fragWorld), dFdy(fragWorld)));
+        float shade = figureShade(fragWorld) * smoothstep(0.0, 0.15, dot(n, sunDir));
+        color.rgb = mix(color.rgb, color.rgb * shadowTint.rgb, shade * shadowTint.a);
+    }
     float fog = clamp((fragDepth - fogRange.x) / (fogRange.y - fogRange.x), 0.0, 1.0) * fogRange.z;
     if (placedCount > 0) {
         // How far outside the nearest placed hexagon (hexgrid.Grid.Outside).
@@ -130,6 +142,7 @@ var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
 // scene is everything drawn in the 3D view.
 type scene struct {
 	material rl.Material
+	shadowed bool  // the material has been told where the character's shadow is kept
 	fogColor int32 // shader locations
 	fogRange int32
 	placed   int32
@@ -161,7 +174,7 @@ func newScene() (*scene, error) {
 	rl.SetTextureFilter(texture, rl.FilterPoint)
 	rl.TextureParameters(texture.ID, rl.TextureMinFilter, rl.TextureFilterNearestMipLinear)
 
-	shader := rl.LoadShaderFromMemory(blockVertexShader, fmt.Sprintf(blockFragmentShader, worldgen.MaxPlayers+1, atlas.Size, atlas.MaxMipLevel))
+	shader := rl.LoadShaderFromMemory(blockVertexShader, withShadow(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlayers+1, atlas.Size, atlas.MaxMipLevel)))
 	if shaderLoadFailed(shader.ID, rl.GetShaderIdDefault()) {
 		// A compile failure has ID zero; a link failure falls back to the
 		// default shader. UnloadShader also releases the locations raylib
@@ -176,6 +189,8 @@ func newScene() (*scene, error) {
 	material := rl.LoadMaterialDefault()
 	material.Shader = shader
 	rl.SetMaterialTexture(&material, rl.MapDiffuse, texture)
+	dir, _, _ := mesh.Sun()
+	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunDir"), dir[:], rl.ShaderUniformVec3)
 	s := &scene{
 		material: material,
 		fogColor: rl.GetShaderLocation(shader, "fogColor"),
@@ -198,6 +213,8 @@ func (s *scene) unload() {
 	for i := range s.chunks {
 		s.free(&s.chunks[i])
 	}
+	// The shadow's picture is not the material's to unload.
+	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
 }
 
@@ -313,44 +330,23 @@ func upload(m *mesh.Mesh) rl.Mesh {
 
 // figure is the player's character as seen from outside: which design it
 // is, where the feet of its body are, which way it faces in radians, and its
-// pose. sun is how much of the sun reaches it, from 0 to 1, and ground is
-// the height of the ground under it, where its shadow falls.
+// pose. sun is how much of the sun reaches it, from 0 to 1.
 type figure struct {
 	model   *model
 	x, y, z float32
 	yaw     float32
 	pose    pose.Pose
 	sun     float32
-	ground  float32
 }
 
-// shadowFade is the height above the ground, in blocks, at which the
-// character's shadow has faded away.
-const shadowFade = 8
-
-// shadow draws a soft dark patch on the ground under the character, a
-// little away from the sun. The land's own shadows are worked out when it
-// is meshed, so a moving character cannot cast one of those.
-func (f *figure) shadow() {
-	up := f.y - f.ground
-	if up < -0.5 || up >= shadowFade {
-		return
-	}
-	up = max(up, 0)
-	dark := (0.16 + 0.22*f.sun) * (1 - up/shadowFade)
-	dir, _, _ := mesh.Sun()
-	rl.PushMatrix()
-	rl.Translatef(f.x-dir[0]*0.3, f.ground+0.03, f.z-dir[2]*0.3)
-	rl.Rotatef(-float32(math.Atan2(float64(dir[2]), float64(dir[0])))*rl.Rad2deg, 0, 1, 0)
-	rl.Scalef(1.3, 1, 0.9)
-	rl.DrawCylinder(rl.Vector3{}, 0.5, 0.5, 0.004, 20, rl.NewColor(0, 0, 0, uint8(dark*255)))
-	rl.PopMatrix()
-}
-
-// draw renders the character. It must be called inside the 3D view.
+// draw renders the character, lit by the sun and the sky.
 func (f *figure) draw() {
-	f.shadow()
 	lightFigure(f.sun)
+	f.body()
+}
+
+// body draws the character's parts with whatever material is in use.
+func (f *figure) body() {
 	p := &f.pose
 	rl.PushMatrix()
 	rl.Translatef(f.x, f.y+float32(p.Hips), f.z)
@@ -377,6 +373,11 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 	if underwater {
 		f = waterFog
 	}
+	if !s.shadowed && figShadow.ok {
+		figShadow.users = append(figShadow.users, newShadowUser(&s.material))
+		s.shadowed = true
+	}
+	castShadow(who)
 	shader := s.material.Shader
 	rl.SetShaderValue(shader, s.fogColor, []float32{float32(f.color.R) / 255, float32(f.color.G) / 255, float32(f.color.B) / 255}, rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, s.fogRange, []float32{f.start, f.end, f.most}, rl.ShaderUniformVec3)

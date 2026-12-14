@@ -180,9 +180,18 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   - The land's shadows fall on it: `mesh.SunAt` asks whether the sun
     reaches three points up the body, and the answer is followed smoothly
     (`game.lightFigure`), so walking under a tree dims the sun's share.
-  - It cannot cast a shadow of the land's kind, which is worked out when a
-    chunk is meshed. It has a soft dark patch on the ground under it
-    (`figure.shadow`), fainter in shade and as it rises.
+  - It casts a shadow with its own outline (`cmd/emberkeep/shadow.go`).
+    The land's shadows are worked out when a chunk is meshed, so a moving
+    body cannot use those. Each frame the character is drawn once more,
+    seen from the sun, into a picture of 1024 points each way that keeps
+    only how far from the sun each point is. The block shader and the
+    character's shader look each point up in it: where the character is
+    nearer the sun, the point is in shadow.
+  - So the shadow follows the pose, falls across steps and walls, and the
+    character shades itself: a hat brim shades the face.
+  - The shadow falls only on faces turned to the sun, and fades as the
+    character walks into the land's shade. Ground cover and other props do
+    not take it.
   - Creases are darkened when a part is meshed (`grid.crease`): a corner
     of a face is darker the more cells crowd it. This is within one part;
     an arm does not darken the body beside it.
@@ -363,8 +372,9 @@ In the client:
   the sun. Broad patches of slightly lighter and darker ground break up
   large areas of one block.
 - **Limits.** The sun does not move. A shadow is only worked out again when
-  its own chunk is meshed again, so an edit can leave a stale shadow in
-  another chunk. The character and the ground cover cast no shadows.
+  its own chunk is meshed again, so an edit can leave a stale land shadow in
+  another chunk. The character's moving shadow is separate, as described
+  above. Ground cover casts no shadow.
 - **Ground cover.** `cmd/emberkeep/props.go` scatters tufts, flowers, bushes
   and stones on natural ground, by a hash of the column, and lights each by
   `mesh.TopLight`. Each patch of 32 by 32 columns is one mesh, made when the

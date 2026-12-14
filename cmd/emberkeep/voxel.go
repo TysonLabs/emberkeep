@@ -933,6 +933,7 @@ func (c *sculpt) upload() *voxParts {
 
 var (
 	voxMaterial  rl.Material
+	partMaterial rl.Material // what parts are drawn with: voxMaterial, or the shadow's while it is cast
 	propMaterial rl.Material // props are already lit when their mesh is built
 	voxSunShare  int32       // where the shader keeps how much sun reaches the character
 	identity     = rl.MatrixIdentity()
@@ -940,11 +941,10 @@ var (
 
 // voxelMaterials keeps the default material for props, whose vertex colours
 // already contain the world's light, and puts the moving-character shader on
-// a copy for the figure meshes.
-func voxelMaterials(base rl.Material, shader rl.Shader) (props, figure rl.Material) {
-	figure = base
-	figure.Shader = shader
-	return base, figure
+// a material of its own for the figure meshes.
+func voxelMaterials(forProps, forFigure rl.Material, shader rl.Shader) (props, figure rl.Material) {
+	forFigure.Shader = shader
+	return forProps, forFigure
 }
 
 // The character is lit as the land is: the sky lights every face a little,
@@ -957,9 +957,12 @@ in vec3 vertexNormal;
 in vec4 vertexColor;
 uniform mat4 mvp;
 uniform mat4 matNormal;
+uniform mat4 matModel;
 out vec4 fragColor;
 out vec3 fragNormal;
+out vec3 fragWorld;
 void main() {
+    fragWorld = (matModel * vec4(vertexPosition, 1.0)).xyz;
     fragColor = vertexColor;
     fragNormal = normalize(vec3(matNormal * vec4(vertexNormal, 0.0)));
     gl_Position = mvp * vec4(vertexPosition, 1.0);
@@ -972,6 +975,8 @@ uniform vec3 sunDir;
 uniform vec3 skyLight;
 uniform vec3 sunLight;
 uniform float sunShare;
+in vec3 fragWorld;
+// SHADOW
 out vec4 finalColor;
 void main() {
     if (fragColor.a < 0.5) {
@@ -980,6 +985,11 @@ void main() {
     }
     vec3 n = normalize(fragNormal);
     float toSun = max(dot(n, sunDir), 0.0);
+    if (shadowTint.a > 0.0 && toSun > 0.0) {
+        // The character shades itself. The point looked up is moved off
+        // its face a little, so that a face does not shade itself.
+        toSun *= 1.0 - figureShade(fragWorld + n * 0.04);
+    }
     vec3 light = skyLight * (0.86 + 0.14 * n.y) + sunLight * toSun * sunShare;
     finalColor = vec4(fragColor.rgb * light, 1.0);
 }`
@@ -1000,7 +1010,7 @@ const (
 // part draws one sculpted part at the current joint.
 func part(m rl.Mesh) {
 	if m.VertexCount > 0 {
-		rl.DrawMesh(m, voxMaterial, identity)
+		rl.DrawMesh(m, partMaterial, identity)
 	}
 }
 
@@ -1062,9 +1072,15 @@ func (v *voxParts) draw(b *pose.Body, p *pose.Pose) {
 // loadVoxelModels sculpts the character in every gear set. The window must
 // be open.
 func loadVoxelModels() {
-	base := rl.LoadMaterialDefault()
-	shader := rl.LoadShaderFromMemory(voxVertexShader, voxFragmentShader)
-	propMaterial, voxMaterial = voxelMaterials(base, shader)
+	// The character has a material of its own: it carries the shadow's
+	// picture, which the props do not use.
+	shader := rl.LoadShaderFromMemory(voxVertexShader, withShadow(voxFragmentShader))
+	propMaterial, voxMaterial = voxelMaterials(rl.LoadMaterialDefault(), rl.LoadMaterialDefault(), shader)
+	loadShadow()
+	if figShadow.ok {
+		figShadow.users = append(figShadow.users[:0], newShadowUser(&voxMaterial))
+	}
+	partMaterial = voxMaterial
 	dir, sky, direct := mesh.Sun()
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunDir"), dir[:], rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "skyLight"), sky[:], rl.ShaderUniformVec3)

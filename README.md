@@ -130,7 +130,7 @@ Your character has a human shape in a heroic style: long legs, broad
 shoulders and a sculpted face. It is just under 1.5 m tall and is built
 from small voxels of about 1.5 cm, the size of one pixel of a block's
 texture. The sun and the shade of the land fall
-on it as they do on the world. Armour and weapons are separate sculpted pieces,
+on it as they do on the world, and it casts a shadow of its own shape. Armour and weapons are separate sculpted pieces,
 because finding better-looking gear is a large part of the game.
 
 There are no items yet. For now, press M in third person, or while flying,
