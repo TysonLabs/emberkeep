@@ -264,6 +264,9 @@ Open:
   drop a finished piece of ember-forged gear for a player, it drops a
   fragment for them. A set number of fragments forges, at the hearth, the
   piece the player is missing. The number is not set.
+- **A second copy breaks down into a few fragments.** The end boss may
+  drop a finished piece that the player already has. They can break it
+  down, so a repeat is never wasted.
 - **Seven slots** (the table below).
 - **Armour belongs to a family.** There is a line of armour for melee, for
   ranged, for magic and for support. Each gives clear advantages to
@@ -281,6 +284,10 @@ Open:
   fragments.
 - **Ember-forged gear can be gilded.** Gilding raises the power of an
   ember-forged piece further, in steps.
+- **Gilding never fails, and it is very costly.** A step always works and
+  never harms the piece. It costs a very large amount of materials and
+  ember essence, and each further step on the same piece costs far more
+  than the one before: the cost grows exponentially.
 
 | Slot | What goes in it | What it gives |
 |---|---|---|
@@ -347,9 +354,12 @@ Gilding:
 - An ember-forged piece can be gilded five times. Each step raises its
   numbers and is shown on the piece: a little more gold on it each time.
 - Each step costs ember essence and gilt. Gilt drops only in end
-  dungeons, a little at a time. Each step costs more than the last.
-- Gilding does not fail and never destroys a piece. The grind is in
-  gathering what it costs.
+  dungeons, a little at a time.
+- The cost about triples with each step. If the first step costs 1, the
+  five steps cost 1, 3, 9, 27 and 81. The last step alone costs twice as
+  much as the four before it together. Most players will stop at two or
+  three; the fifth is for the most devoted.
+- A second copy broken down gives about three fragments.
 - A gilded piece keeps its traits. A player who wants other traits forges
   a new piece and gilds again.
 
@@ -364,11 +374,8 @@ Other:
 
 - How many fragments make a piece, and how often does the end boss drop a
   finished one?
-- Can the end boss drop a finished piece for a slot the player has
-  already filled? If so, is a second copy broken down into fragments?
 - Does loot lean toward the family a player held in the run, or is the
   line fully random?
-- May gilding fail? A chance to fail suits a game of luck, and is harsh.
 - Does a new tier make the old tier's gilded gear worthless, or does
   gilding carry some worth forward?
 - What do charms do, and are lanterns a charm or a tool of their own?
