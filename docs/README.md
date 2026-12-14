@@ -3,6 +3,7 @@
 | Document | What it covers |
 |---|---|
 | [Game design](design.md) | The world, the story, the game loop, roles, combat, seasons, and open design questions |
+| [Making a character](models.md) | How to make or change a character in a voxel editor, and the files a character is made of |
 | [Architecture](architecture.md) | Technical decisions: language, client and server split, block and chunk sizes, rendering plan |
 | [Roadmap](roadmap.md) | Milestones in build order, with the current status of each |
 

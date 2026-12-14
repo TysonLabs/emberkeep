@@ -70,7 +70,7 @@ func TestFacesOfOneCell(t *testing.T) {
 	if len(pos) != 6*6*3 || len(nrm) != len(pos) || len(col) != 6*6*4 {
 		t.Fatalf("one cell gave %d positions, %d normals, %d colours", len(pos)/3, len(nrm)/3, len(col)/4)
 	}
-	k := tone(1, 1, 1, true)
+	k := tone(1, 1, 1, true, 1)
 	want := [4]uint8{shadeByte(200, k), shadeByte(100, k), shadeByte(50, k), 255}
 	for i := 0; i < len(col); i += 4 {
 		if got := [4]uint8(col[i : i+4]); got != want {
@@ -158,7 +158,7 @@ func TestTone(t *testing.T) {
 	for x := 0; x < n; x++ {
 		for y := 0; y < n; y++ {
 			for z := 0; z < n; z++ {
-				k := tone(x, y, z, false)
+				k := tone(x, y, z, false, 1)
 				lo, hi = min(lo, k), max(hi, k)
 				switch {
 				case k < 0.92:
@@ -168,10 +168,10 @@ func TestTone(t *testing.T) {
 				default:
 					mid++
 				}
-				if s := tone(x, y, z, true); s < 0.97 || s > 1.03 {
+				if s := tone(x, y, z, true, 1); s < 0.97 || s > 1.03 {
 					t.Fatalf("smooth tone %v at %d,%d,%d", s, x, y, z)
 				}
-				if tone(x, y, z, false) != k {
+				if tone(x, y, z, false, 1) != k {
 					t.Fatal("tone is not the same each time")
 				}
 			}
@@ -197,5 +197,121 @@ func TestPropsDoNotUseTheCharacterShader(t *testing.T) {
 	}
 	if figure.Shader.ID != shader.ID {
 		t.Errorf("figure shader %d, want character shader %d", figure.Shader.ID, shader.ID)
+	}
+}
+
+func count(g *grid) (n int) {
+	for _, c := range g.cells {
+		if c.A != 0 {
+			n++
+		}
+	}
+	return n
+}
+
+// Cutting a part finer keeps its shape and its joint: every voxel becomes
+// eight of half the size.
+func TestFinerKeepsTheShape(t *testing.T) {
+	g := newGrid(3, 4, 5, 1.5, 2, 0.5)
+	g.box(0, 0, 0, 1, 2, 3, rgb(10, 20, 30))
+	g.set(2, 3, 4, glow(1, 2, 3))
+	f := g.finer()
+	if f.nx != 6 || f.ny != 8 || f.nz != 10 || f.px != 3 || f.py != 4 || f.pz != 1 || f.voxel() != vox/2 {
+		t.Fatalf("finer grid %dx%dx%d, joint %v,%v,%v, voxel %v", f.nx, f.ny, f.nz, f.px, f.py, f.pz, f.voxel())
+	}
+	if count(f) != 8*count(g) {
+		t.Errorf("%d fine voxels from %d", count(f), count(g))
+	}
+	for _, at := range [][3]int{{4, 6, 8}, {5, 7, 9}} {
+		if c := f.cells[(at[1]*f.nz+at[2])*f.nx+at[0]]; c != glow(1, 2, 3) {
+			t.Errorf("fine cell %v is %v, want the glowing voxel it was cut from", at, c)
+		}
+	}
+	// The same place in blocks: the far corner of the box, from the joint.
+	gp, _, _ := g.faces()
+	fp, _, _ := f.faces()
+	far := func(pos []float32) (m float32) {
+		for i := 0; i < len(pos); i += 3 {
+			m = max(m, pos[i])
+		}
+		return
+	}
+	if far(gp) != far(fp) {
+		t.Errorf("the part reaches %v blocks, and %v when cut finer", far(gp), far(fp))
+	}
+}
+
+// Softening takes the edges off what is thick and leaves what is thin.
+func TestSoftenRoundsThickPartsOnly(t *testing.T) {
+	g := newGrid(12, 12, 12, 0, 0, 0)
+	g.box(2, 2, 2, 9, 9, 9, rgb(9, 9, 9)) // a block 8 each way
+	g.soften()
+	if g.filled(2, 2, 2) || g.filled(9, 9, 9) || g.filled(2, 5, 2) {
+		t.Error("a corner or an edge of a thick block was left sharp")
+	}
+	if !g.filled(2, 5, 5) || !g.filled(3, 5, 3) || !g.filled(5, 5, 5) {
+		t.Error("softening cut into a face or the inside of the block")
+	}
+	if want := 8*8*8 - (12*6 + 8); count(g) != want {
+		t.Errorf("%d voxels left of 512, want %d: the 12 edges of 6 and the 8 corners gone", count(g), want)
+	}
+
+	plate := newGrid(12, 4, 12, 0, 0, 0)
+	plate.box(1, 1, 1, 10, 2, 10, rgb(9, 9, 9)) // a brim: wide, and 2 thick
+	before := count(plate)
+	plate.soften()
+	if count(plate) != before {
+		t.Errorf("a thin plate lost %d voxels, want none: it has nothing to spare", before-count(plate))
+	}
+
+	stud := newGrid(12, 12, 12, 0, 0, 0)
+	stud.box(2, 2, 2, 9, 9, 9, rgb(9, 9, 9))
+	stud.box(10, 5, 5, 11, 6, 6, rgb(200, 200, 200)) // a buckle 2 each way, proud of a face
+	stud.soften()
+	for _, at := range [][3]int{{10, 5, 5}, {11, 6, 6}, {11, 5, 6}} {
+		if !stud.filled(at[0], at[1], at[2]) {
+			t.Errorf("the buckle lost its voxel at %v", at)
+		}
+	}
+}
+
+// The built-in characters are made of fine voxels, face and all, and both
+// sides of a face are the same.
+func TestBuiltInCharactersAreFine(t *testing.T) {
+	for i := range gearSets {
+		s := &gearSets[i]
+		c := s.sculpt()
+		for _, part := range partNames {
+			g := *c.part(part)
+			if g == nil {
+				continue
+			}
+			if g.voxel() != fineVoxel {
+				t.Errorf("%s %s: voxels of %v blocks, want %v", s.name, part, g.voxel(), fineVoxel)
+			}
+		}
+		if s.tier == 2 {
+			continue
+		}
+		head := c.head
+		for y := 0; y < 14; y++ {
+			for out := 0; out <= 7; out++ {
+				for x := 25; x <= 27; x++ {
+					l, r := head.cells[(y*head.nz+17-out)*head.nx+x], head.cells[(y*head.nz+18+out)*head.nx+x]
+					if l != r {
+						t.Fatalf("%s: the face is not the same on both sides at x %d, y %d, %d from the middle: %v and %v", s.name, x, y, out, l, r)
+					}
+				}
+			}
+		}
+		iris := 0
+		for _, c := range head.cells {
+			if c == smooth(rgb(86, 110, 128)) {
+				iris++
+			}
+		}
+		if iris != 2 {
+			t.Errorf("%s: %d iris voxels, want one in each eye", s.name, iris)
+		}
 	}
 }
