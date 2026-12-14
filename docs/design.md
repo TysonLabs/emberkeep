@@ -84,30 +84,40 @@ Four roles. Together they teach how a group fights.
 
 ## Combat
 
-Combat is not built yet. This is the decided direction.
+Combat is not built yet. This is the decided direction. It replaces an
+earlier plan of tab targeting with some ground skills.
 
-- **Tab targeting.** You fight a selected target. Tab picks the next enemy,
-  and a click on an enemy picks that one. Most skills act on the target. You
-  do not have to aim them, only be in range and facing the right way.
-- **Ground skills.** Some skills are placed on the ground with the cursor:
-  an area that burns, a trap, a wall of fire, a healing circle. A marker shows
-  where the skill will land before you confirm it.
-- **Why both.** Targeted skills are easy to learn, and they match the games
-  this one is an introduction to. Ground skills make position matter: where
-  the group stands, and where it must not stand.
-- **Enemies use ground skills too.** Bosses mark the ground before a heavy
-  attack. Moving out of the mark is the first group lesson the game teaches.
-- **The controls already fit.** In third person the cursor is free until a
-  mouse button is held, so it can pick targets and place ground skills.
+- **Every skill is an aimed shape.** A skill covers a shape on the ground: a
+  cone, a line or a circle. The shape is shown before the skill lands, and
+  whoever stands in it is hit. There is no selected target.
+- **Enemies fight the same way.** A monster's attack shows its shape on the
+  ground first. Reading the shape and stepping out of it is the first
+  lesson the game teaches. The dragon's breath is a cone that sweeps.
+- **Soft aim assist.** A basic attack leans towards the enemy nearest the
+  aim, so a new or young player lands hits without exact aim.
+- **Few skills, big shapes.** Each role has four to six skills. Enemy shapes
+  are slow and easy to read. This keeps the ground clear and long sessions
+  comfortable.
+- **Healing is a place, not an aim.** A heal is a circle on the ground or
+  an object that heals those near it. Nobody chases a friend with a cursor.
+- **Shapes can mark the world.** A heavy strike chips the blocks it lands
+  on. Players' hexagons and dungeon blocks are protected from this.
+- **A dodge.** Players have a quick move out of a shape. The roll that is
+  already in the game is the start of it.
 
-Each role gets both kinds:
+Why: aimed combat is active and its skill is easy to see, it suits a world
+of blocks, and co-op fights against monsters forgive network delay. It
+costs more to build than targeted skills: shapes to draw and test, a dodge,
+and more care for each monster.
 
-| Role | A targeted skill | A ground skill |
+Each role gets shapes of its own:
+
+| Role | A close shape | A placed shape |
 |---|---|---|
-| Warden | A taunt that makes one enemy attack the Warden | A stand that slows enemies inside it |
-| Kindler | A heal on one friend | A circle of warmth that heals everyone in it |
-| Delver | A strike on the target | A patch of fire under a group of enemies |
-| Wright | A repair on a wall or a friend's armour | A trap, or a barricade |
+| Warden | A shield sweep in a cone that makes enemies it hits attack the Warden | A stand that slows enemies inside it |
+| Kindler | A line of flame that also warms friends it passes | A circle of warmth that heals everyone in it |
+| Delver | A fast strike in a narrow cone | A patch of fire under a group of enemies |
+| Wright | A hammer blow in a small circle that also repairs a wall | A trap, or a barricade |
 
 These skills are examples to show the shape. The real lists are not decided.
 
@@ -204,18 +214,18 @@ Open:
 3. Who lived in the valley before, and what happened to them?
 4. Are there friendly characters in the keep, such as a smith or a trader?
 5. Decided: the game is first person, with a key to switch to third person.
-   Combat is designed for third person, because tab targeting and ground
-   skills need the free cursor. Still open: how combat works in first person,
+   Combat is designed for third person, where the shapes on the ground are
+   easy to see. Still open: how skills are aimed in first person,
    and what the character looks like. Decided: the character is short and sturdy and
    sculpted from small voxels, with armour and weapons as the main thing to
    chase. Three gear sets are in the game to show the range (M switches
    between them). Still open: the gear slots, and whether parts are sculpted
    in a voxel editor and loaded from files.
 6. How long is a season in real time?
-7. Tab will pick targets, but today it frees the mouse in first person and
-   while flying. That key must move before combat is built.
+7. Closed: Tab is not needed to pick targets, because skills are aimed
+   shapes. It keeps its use of freeing the mouse.
 8. In third person the screen has both a reticule and a free cursor. Decide
-   what the reticule is for once targets and ground skills exist. Blocks are
+   whether skills are aimed with the reticule or with the cursor. Blocks are
    expected to be aimed with the cursor in third person.
 9. Decided: the world stays blocky. Blocks are 0.5 m cubes. A sun, shadows
    and sculpted voxel ground cover make it richer. A softened, sloped
