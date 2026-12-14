@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"math"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -11,7 +12,9 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 // uploadBudget is the longest one frame spends sending new chunk meshes to
@@ -37,11 +40,14 @@ in vec3 vertexPosition;
 in vec2 vertexTexCoord;
 in vec4 vertexColor;
 uniform mat4 mvp;
+uniform mat4 matModel;
 centroid out vec2 fragTexCoord;
 out vec2 smoothTexCoord;
 out vec4 fragColor;
 out float fragDepth;
+out vec2 fragPlace; // where the point is on the ground plane, in blocks
 void main() {
+    fragPlace = (matModel * vec4(vertexPosition, 1.0)).xz;
     fragTexCoord = vertexTexCoord;
     smoothTexCoord = vertexTexCoord;
     fragColor = vertexColor;
@@ -50,7 +56,8 @@ void main() {
 }
 `
 
-// The two %d are the atlas size in pixels and the last usable mipmap level.
+// The three %d are the most placed hexagons there can be, the atlas size in
+// pixels and the last usable mipmap level.
 const blockFragmentShader = `#version 330
 centroid in vec2 fragTexCoord;
 in vec2 smoothTexCoord;
@@ -60,6 +67,13 @@ uniform sampler2D texture0;
 uniform vec4 colDiffuse;
 uniform vec3 fogColor;
 uniform vec3 fogRange; // where fog starts, where it is thickest, and how thick
+// The fog over land that is not placed (worldgen.Land.Mist): the middles of
+// the placed hexagons, how many there are, and half the distance across a
+// hexagon, the depth of the fog and its thickness at the border.
+uniform vec2 placed[%d];
+uniform int placedCount;
+uniform vec3 mist;
+in vec2 fragPlace;
 out vec4 finalColor;
 void main() {
     vec2 px = smoothTexCoord * %d.0;
@@ -67,6 +81,17 @@ void main() {
     float level = 0.5 * log2(max(dot(dx, dx), dot(dy, dy)));
     vec4 color = textureLod(texture0, fragTexCoord, clamp(level, 0.0, %d.0)) * colDiffuse * fragColor;
     float fog = clamp((fragDepth - fogRange.x) / (fogRange.y - fogRange.x), 0.0, 1.0) * fogRange.z;
+    if (placedCount > 0) {
+        // How far outside the nearest placed hexagon (hexgrid.Grid.Outside).
+        float outside = 1.0e9;
+        for (int i = 0; i < placedCount; i++) {
+            vec2 d = abs(fragPlace - placed[i]);
+            outside = min(outside, max(d.y - mist.x, d.x * 0.8660254 + d.y * 0.5 - mist.x));
+        }
+        if (outside > 0.0) {
+            fog = max(fog, mist.z + (1.0 - mist.z) * min(1.0, outside / mist.y));
+        }
+    }
     finalColor = vec4(mix(color.rgb, fogColor, fog), color.a);
 }
 `
@@ -75,6 +100,7 @@ void main() {
 // there: the chunk has nothing of that kind to draw.
 type drawn struct {
 	at     rl.Matrix
+	middle [3]float64 // the chunk's middle, in blocks
 	opaque rl.Mesh
 	water  rl.Mesh
 	faces  int
@@ -98,15 +124,23 @@ var (
 // fieldOfView is the vertical view angle in degrees.
 const fieldOfView = 70
 
+// chunkRadius is the distance from a chunk's middle to its corners, in blocks.
+var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
+
 // scene is everything drawn in the 3D view.
 type scene struct {
 	material rl.Material
 	fogColor int32 // shader locations
 	fogRange int32
+	placed   int32
+	placedN  int32
+	mist     int32
 	atlas    rl.Texture2D
 	chunks   []drawn        // in the order they first arrived
 	where    map[[3]int]int // chunk coordinates to its place in chunks
 	faces    int            // faces on the graphics card, for the overlay
+	shown    int            // chunks in view in the last frame drawn
+	inView   []int          // their places in chunks; kept to spare the memory
 	look     look           // how chunks are meshed and the sky is drawn
 	props    *props         // what grows on the ground in the lit look; may be nil
 	plot     *plot          // the preview of a player's hexagon; may be nil
@@ -127,7 +161,7 @@ func newScene() (*scene, error) {
 	rl.SetTextureFilter(texture, rl.FilterPoint)
 	rl.TextureParameters(texture.ID, rl.TextureMinFilter, rl.TextureFilterNearestMipLinear)
 
-	shader := rl.LoadShaderFromMemory(blockVertexShader, fmt.Sprintf(blockFragmentShader, atlas.Size, atlas.MaxMipLevel))
+	shader := rl.LoadShaderFromMemory(blockVertexShader, fmt.Sprintf(blockFragmentShader, worldgen.MaxPlayers+1, atlas.Size, atlas.MaxMipLevel))
 	if shaderLoadFailed(shader.ID, rl.GetShaderIdDefault()) {
 		// A compile failure has ID zero; a link failure falls back to the
 		// default shader. UnloadShader also releases the locations raylib
@@ -146,6 +180,9 @@ func newScene() (*scene, error) {
 		material: material,
 		fogColor: rl.GetShaderLocation(shader, "fogColor"),
 		fogRange: rl.GetShaderLocation(shader, "fogRange"),
+		placed:   rl.GetShaderLocation(shader, "placed"),
+		placedN:  rl.GetShaderLocation(shader, "placedCount"),
+		mist:     rl.GetShaderLocation(shader, "mist"),
 		atlas:    texture,
 		where:    map[[3]int]int{},
 	}
@@ -162,6 +199,32 @@ func (s *scene) unload() {
 		s.free(&s.chunks[i])
 	}
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
+}
+
+// setLand tells the block shader which hexagons are placed, so that it draws
+// fog over the land that is not. Call it at the start and when a player
+// joins.
+func (s *scene) setLand(l worldgen.Land) {
+	shader := s.material.Shader
+	var middles []float32
+	for _, p := range l.Placed() {
+		middles = append(middles, float32(p[0]), float32(p[1]))
+	}
+	rl.SetShaderValueV(shader, s.placed, middles, rl.ShaderUniformVec2, int32(len(middles)/2))
+	// The library takes every value as float32s: an integer goes as its bits.
+	rl.SetShaderValue(shader, s.placedN, []float32{math.Float32frombits(uint32(len(middles) / 2))}, rl.ShaderUniformInt)
+	rl.SetShaderValue(shader, s.mist, []float32{float32(l.Grid().Across() / 2), worldgen.MistDepth, worldgen.MistEdge}, rl.ShaderUniformVec3)
+}
+
+// held returns how many chunks have anything to draw.
+func (s *scene) held() int {
+	n := 0
+	for i := range s.chunks {
+		if s.chunks[i].faces > 0 {
+			n++
+		}
+	}
+	return n
 }
 
 // free takes one chunk's meshes off the graphics card.
@@ -219,7 +282,8 @@ func (s *scene) put(c [3]int, m *mesh.ChunkMesh) {
 		i = len(s.chunks)
 		s.where[c] = i
 		s.chunks = append(s.chunks, drawn{
-			at: rl.MatrixTranslate(float32(c[0]*world.ChunkSize), float32(c[1]*world.ChunkSize), float32(c[2]*world.ChunkSize)),
+			at:     rl.MatrixTranslate(float32(c[0]*world.ChunkSize), float32(c[1]*world.ChunkSize), float32(c[2]*world.ChunkSize)),
+			middle: [3]float64{(float64(c[0]) + 0.5) * world.ChunkSize, (float64(c[1]) + 0.5) * world.ChunkSize, (float64(c[2]) + 0.5) * world.ChunkSize},
 		})
 	}
 	d := &s.chunks[i]
@@ -301,11 +365,23 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 		Fovy:       fieldOfView,
 		Projection: rl.CameraPerspective,
 	})
+	// Chunks behind or beside the camera are left out. The rest are noted,
+	// so the water pass below draws the same ones.
+	eye := [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)}
+	ahead := [3]float64{float64(fx), float64(fy), float64(fz)}
+	aspect := float64(rl.GetScreenWidth()) / float64(max(1, rl.GetScreenHeight()))
+	s.inView = s.inView[:0]
 	for i := range s.chunks {
-		if d := &s.chunks[i]; d.opaque.VertexCount > 0 {
+		d := &s.chunks[i]
+		if d.faces == 0 || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) {
+			continue
+		}
+		s.inView = append(s.inView, i)
+		if d.opaque.VertexCount > 0 {
 			rl.DrawMesh(d.opaque, s.material, d.at)
 		}
 	}
+	s.shown = len(s.inView)
 	if s.prepareProps(cam.X, cam.Z) {
 		s.props.draw(cam.X, cam.Z)
 	}
@@ -315,7 +391,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 	if mark != nil {
 		mark.draw()
 	}
-	if s.plot != nil && s.plot.choice >= 0 {
+	if s.plot != nil && s.plot.shown {
 		s.plot.draw()
 		rl.DrawRenderBatchActive() // before the water, as for the frame above
 	}
@@ -325,7 +401,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 		rl.DrawRenderBatchActive()
 	}
 	// Water is see-through, so it is drawn after everything solid.
-	for i := range s.chunks {
+	for _, i := range s.inView {
 		if d := &s.chunks[i]; d.water.VertexCount > 0 {
 			rl.DrawMesh(d.water, s.material, d.at)
 		}

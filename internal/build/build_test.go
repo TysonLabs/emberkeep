@@ -347,3 +347,68 @@ func TestChipPassesThroughWater(t *testing.T) {
 		t.Error("the water was taken, or the stone was not")
 	}
 }
+
+func TestEditsStopAtWhatMayNotBeChanged(t *testing.T) {
+	// The player may change blocks where x is under 10.
+	may := func(x, y, z int) bool { return x < 10 }
+	solid := func() *world.World {
+		w := new(world.World)
+		for x := 0; x < 20; x++ {
+			for y := 0; y < 8; y++ {
+				for z := 0; z < 8; z++ {
+					w.Set(x, y, z, world.Stone)
+				}
+			}
+		}
+		return w
+	}
+
+	// A group of four that lies across the border, from x = 8 to 11.
+	w := solid()
+	e := BreakIf(w, [3]int{9, 4, 4}, 4, may)
+	if e.Changed != 2*4*4 {
+		t.Errorf("breaking across the border changed %d blocks, want %d", e.Changed, 2*4*4)
+	}
+	if w.At(8, 4, 4) != world.Air || w.At(9, 4, 4) != world.Air || w.At(10, 4, 4) != world.Stone || w.At(11, 4, 4) != world.Stone {
+		t.Error("breaking did not stop at the border")
+	}
+	// Wholly on the far side nothing happens, and no chunk is listed.
+	if e := BreakIf(w, [3]int{14, 4, 4}, 2, may); e.Changed != 0 || len(e.Chunks) != 0 {
+		t.Errorf("breaking what may not be changed gave %+v", e)
+	}
+
+	// Placing fills only the cells that may be changed.
+	w = new(world.World)
+	e = PlaceIf(w, [3]int{9, 4, 4}, 4, world.Brick, may)
+	if e.Changed != 2*4*4 || w.At(9, 4, 4) != world.Brick || w.At(10, 4, 4) != world.Air {
+		t.Errorf("placing across the border changed %d blocks", e.Changed)
+	}
+	if e := PlaceIf(w, [3]int{14, 4, 4}, 2, world.Brick, may); e.Changed != 0 || w.At(14, 4, 4) != world.Air {
+		t.Errorf("placing where it is not allowed gave %+v", e)
+	}
+	// A body in the way still stops the whole group.
+	body := Box{Min: [3]float64{8.2, 4, 4}, Max: [3]float64{8.8, 6, 5}}
+	if e := PlaceIf(new(world.World), [3]int{9, 4, 4}, 4, world.Brick, may, body); e.Changed != 0 {
+		t.Errorf("placing over a body changed %d blocks", e.Changed)
+	}
+
+	// A chip on the border takes pieces from one side only.
+	w = solid()
+	e = ChipIf(w, [3]float64{10, 12, 4.5}, [3]float64{0, -1, 0}, 10, 0.9, may)
+	if e.Changed == 0 || w.PartAt(9, 7, 4) == nil {
+		t.Fatal("the chip took nothing from the block that may be changed")
+	}
+	for x := 10; x < 13; x++ {
+		for y := 5; y < 8; y++ {
+			if w.PartAt(x, y, 4) != nil || w.At(x, y, 4) != world.Stone {
+				t.Fatalf("the chip took from (%d,%d,4), which may not be changed", x, y)
+			}
+		}
+	}
+
+	// With no rule, the plain functions change everything, as before.
+	w = solid()
+	if Break(w, [3]int{9, 4, 4}, 4).Changed != 4*4*4 {
+		t.Error("Break with no rule did not break the whole group")
+	}
+}

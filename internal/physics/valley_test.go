@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -38,39 +39,55 @@ func walkTo(t *testing.T, w *world.World, p *Player, x, z float64, limit int) in
 	return -1
 }
 
-// TestAPlayerCanCrossTheValleyOnFoot walks and swims a tour of the generated
-// valley with the real terrain and trees: from the start on the south shore
-// into the lake, across it, and round the hills on both sides. Each leg has
-// time for the distance at walking speed twice over.
-func TestAPlayerCanCrossTheValleyOnFoot(t *testing.T) {
+// TestAPlayerCanCrossTheLandOnFoot walks and swims a tour of the generated
+// land with the real terrain, trees and roads: from the player's hearth
+// along the road to the heart, into a pond, and back home across country.
+// Each leg has time for the distance at walking speed twice over.
+func TestAPlayerCanCrossTheLandOnFoot(t *testing.T) {
 	const seed = 1
-	w := worldgen.Generate(seed)
+	land := worldgen.New(seed, 1)
+	w := land.Generate()
+	g := land.Grid()
+	heartX, heartZ := g.Centre(hexgrid.Hex{})
+	homeX, homeZ := g.Centre(hexgrid.Place(1))
 
-	// The middle of the lake: the average of every column under water.
-	var lakeX, lakeZ, wet float64
+	// The middle of the nearest deep pond to the heart: the average of the
+	// deep columns within 40 blocks of the nearest one.
+	nearX, nearZ, best := 0.0, 0.0, math.Inf(1)
 	for z := 0; z < world.WorldSizeZ; z++ {
 		for x := 0; x < world.WorldSizeX; x++ {
-			if worldgen.Height(seed, x, z) < worldgen.WaterLevel-4 {
-				lakeX, lakeZ, wet = lakeX+float64(x), lakeZ+float64(z), wet+1
+			if k := land.KindAt(x, z); k != worldgen.Heart && k != worldgen.Plot {
+				continue
+			}
+			if d := math.Hypot(float64(x)-heartX, float64(z)-heartZ); d < best && worldgen.Height(seed, x, z) < worldgen.WaterLevel-4 {
+				nearX, nearZ, best = float64(x), float64(z), d
 			}
 		}
 	}
-	if wet == 0 {
-		t.Fatal("the valley has no deep water")
+	if math.IsInf(best, 1) {
+		t.Fatal("the placed land has no deep water")
 	}
-	lakeX, lakeZ = lakeX/wet, lakeZ/wet
+	var pondX, pondZ, wet float64
+	for z := int(nearZ) - 40; z <= int(nearZ)+40; z++ {
+		for x := int(nearX) - 40; x <= int(nearX)+40; x++ {
+			if math.Hypot(float64(x)-nearX, float64(z)-nearZ) <= 12 && worldgen.Height(seed, x, z) < worldgen.WaterLevel-4 {
+				pondX, pondZ, wet = pondX+float64(x), pondZ+float64(z), wet+1
+			}
+		}
+	}
+	pondX, pondZ = pondX/wet, pondZ/wet
 
-	p := Spawn(w, world.WorldSizeX/2-30, world.WorldSizeZ/5)
+	// Start a few blocks from the hearth, clear of its stones.
+	p := Spawn(w, homeX+6, homeZ)
 	legs := []struct {
 		name string
 		x, z float64
 		swim bool // the leg must end in the water
 	}{
-		{"shore to the middle of the lake", lakeX, lakeZ, true},
-		{"across the lake to the north hills", lakeX, world.WorldSizeZ * 0.66, false},
-		{"to the west hills", world.WorldSizeX * 0.25, world.WorldSizeZ * 0.5, false},
-		{"to the east hills", world.WorldSizeX * 0.75, world.WorldSizeZ * 0.45, false},
-		{"back to the start", world.WorldSizeX/2 - 30, world.WorldSizeZ / 5, false},
+		{"home to the border, along the road's line", (homeX + heartX) / 2, (homeZ + heartZ) / 2, false},
+		{"on to the heart", heartX + 6, heartZ, false},
+		{"into the nearest pond", pondX, pondZ, true},
+		{"back home across country", homeX + 6, homeZ, false},
 	}
 	for _, leg := range legs {
 		distance := math.Hypot(leg.x-p.Pos[0], leg.z-p.Pos[2])

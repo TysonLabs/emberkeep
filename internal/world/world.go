@@ -1,27 +1,30 @@
 package world
 
-// The world is a fixed box of chunks. These sizes are in chunks.
+// The world is a fixed box of chunks. These sizes are in chunks. The box is
+// room for land to be placed in, not land: only chunks that hold blocks take
+// memory. It holds the heart and two rings of 5 acre hexagons round it.
 const (
-	WorldChunksX = 16
+	WorldChunksX = 48
 	WorldChunksY = 4
-	WorldChunksZ = 16
+	WorldChunksZ = 48
 )
 
-// The world's size in blocks: 512 × 128 × 512, which is 256 m × 64 m × 256 m.
+// The world's size in blocks: 1536 × 128 × 1536, which is 768 m × 64 m × 768 m.
 const (
 	WorldSizeX = WorldChunksX * ChunkSize
 	WorldSizeY = WorldChunksY * ChunkSize
 	WorldSizeZ = WorldChunksZ * ChunkSize
 )
 
-// World holds every chunk of the fixed-size world. It is about 32 MB, so
-// allocate it with new(World) and pass it by pointer. The zero value is all
-// Air.
+// World holds the chunks of the fixed-size world. A chunk takes memory (32 KB)
+// only once a block that is not Air has been stored in it, so open sky and
+// land that is not there cost nothing. Allocate a World with new(World) and
+// pass it by pointer. The zero value is all Air.
 //
 // A World has no locking. Reading from several goroutines is safe only while
 // nothing writes to it.
 type World struct {
-	chunks [WorldChunksX * WorldChunksY * WorldChunksZ]Chunk
+	chunks [WorldChunksX * WorldChunksY * WorldChunksZ]*Chunk
 
 	// Blocks that have lost pieces (see part.go). parted counts them in each
 	// chunk, so a chunk with none costs nothing to ask about.
@@ -34,12 +37,24 @@ func InWorld(x, y, z int) bool {
 	return x >= 0 && x < WorldSizeX && y >= 0 && y < WorldSizeY && z >= 0 && z < WorldSizeZ
 }
 
-// Chunk returns the chunk at chunk coordinates, or nil outside the world.
+// Chunk returns the chunk at chunk coordinates. It returns nil outside the
+// world, and for a chunk that has only ever held Air.
 func (w *World) Chunk(cx, cy, cz int) *Chunk {
 	if cx < 0 || cx >= WorldChunksX || cy < 0 || cy >= WorldChunksY || cz < 0 || cz >= WorldChunksZ {
 		return nil
 	}
-	return &w.chunks[(cy*WorldChunksZ+cz)*WorldChunksX+cx]
+	return w.chunks[(cy*WorldChunksZ+cz)*WorldChunksX+cx]
+}
+
+// Chunks returns how many chunks hold blocks, and so take memory.
+func (w *World) Chunks() int {
+	n := 0
+	for _, c := range w.chunks {
+		if c != nil {
+			n++
+		}
+	}
+	return n
 }
 
 // At returns the block at world block coordinates. Coordinates outside the
@@ -48,7 +63,11 @@ func (w *World) At(x, y, z int) BlockID {
 	if !InWorld(x, y, z) {
 		return Air
 	}
-	return w.Chunk(x/ChunkSize, y/ChunkSize, z/ChunkSize).At(x%ChunkSize, y%ChunkSize, z%ChunkSize)
+	c := w.chunks[chunkIndex(x, y, z)]
+	if c == nil {
+		return Air
+	}
+	return c.At(x%ChunkSize, y%ChunkSize, z%ChunkSize)
 }
 
 // Set stores a block at world block coordinates. It reports false, and stores
@@ -59,5 +78,12 @@ func (w *World) Set(x, y, z int, b BlockID) bool {
 		return false
 	}
 	w.forget(x, y, z)
-	return w.Chunk(x/ChunkSize, y/ChunkSize, z/ChunkSize).Set(x%ChunkSize, y%ChunkSize, z%ChunkSize, b)
+	i := chunkIndex(x, y, z)
+	if w.chunks[i] == nil {
+		if b == Air {
+			return true // it is Air already
+		}
+		w.chunks[i] = new(Chunk)
+	}
+	return w.chunks[i].Set(x%ChunkSize, y%ChunkSize, z%ChunkSize, b)
 }

@@ -60,10 +60,22 @@ func each(cell [3]int, size int, do func(x, y, z int)) {
 	}
 }
 
+// May says whether the block at (x, y, z) may be changed: whether it is on
+// the player's own land, and not part of a road. A nil May allows all.
+type May func(x, y, z int) bool
+
+func (m May) allows(x, y, z int) bool { return m == nil || m(x, y, z) }
+
 // Break turns every block in a cell's group to air. Water is left alone.
-func Break(w *world.World, cell [3]int, size int) Edit {
+func Break(w *world.World, cell [3]int, size int) Edit { return BreakIf(w, cell, size, nil) }
+
+// BreakIf is Break for the blocks that may be changed. The others are left.
+func BreakIf(w *world.World, cell [3]int, size int, may May) Edit {
 	var changed [][3]int
 	each(cell, size, func(x, y, z int) {
+		if !may.allows(x, y, z) {
+			return
+		}
 		if b := w.At(x, y, z); b != world.Air && b != world.Water && w.Set(x, y, z, world.Air) {
 			changed = append(changed, [3]int{x, y, z})
 		}
@@ -81,13 +93,19 @@ func Placeable(b world.BlockID) bool {
 // type cannot be placed, or when a cell it would fill overlaps one of the
 // keepOut boxes, such as a player's body.
 func Place(w *world.World, cell [3]int, size int, b world.BlockID, keepOut ...Box) Edit {
+	return PlaceIf(w, cell, size, b, nil, keepOut...)
+}
+
+// PlaceIf is Place for the cells that may be changed. The others are left
+// empty, so a group placed across a border is cut at the border.
+func PlaceIf(w *world.World, cell [3]int, size int, b world.BlockID, may May, keepOut ...Box) Edit {
 	if !Placeable(b) {
 		return Edit{}
 	}
 	var fill [][3]int
 	blocked := false
 	each(cell, size, func(x, y, z int) {
-		if !world.InWorld(x, y, z) {
+		if !world.InWorld(x, y, z) || !may.allows(x, y, z) {
 			return
 		}
 		if at := w.At(x, y, z); at != world.Air && at != world.Water {
@@ -200,6 +218,12 @@ const ChipStep = 1.0 / (2 * world.Parts)
 // A line that starts inside something solid, that meets nothing, or that is
 // not a real direction, changes nothing.
 func Chip(w *world.World, from, dir [3]float64, reach, radius float64) Edit {
+	return ChipIf(w, from, dir, reach, radius, nil)
+}
+
+// ChipIf is Chip for the blocks that may be changed. The ball takes nothing
+// from the others.
+func ChipIf(w *world.World, from, dir [3]float64, reach, radius float64, may May) Edit {
 	length := math.Sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2])
 	if !(length > 0) || math.IsInf(length, 0) || !(reach > 0) || !(radius > 0) || math.IsInf(reach, 0) || radius > MaxSize {
 		return Edit{}
@@ -243,6 +267,9 @@ func Chip(w *world.World, from, dir [3]float64, reach, radius float64) Edit {
 	for y := lo[1]; y <= hi[1]; y++ {
 		for z := lo[2]; z <= hi[2]; z++ {
 			for x := lo[0]; x <= hi[0]; x++ {
+				if !may.allows(x, y, z) {
+					continue
+				}
 				took := w.Carve(x, y, z, func(sx, sy, sz int) bool {
 					dx := float64(x) + (float64(sx)+0.5)/world.Parts - hit[0]
 					dy := float64(y) + (float64(sy)+0.5)/world.Parts - hit[1]

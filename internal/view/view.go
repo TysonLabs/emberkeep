@@ -345,3 +345,25 @@ func Travel(forward, right, heading, aim float64, turned bool) (f, r, yaw, newAi
 		return 0, 0, aim, aim
 	}
 }
+
+// InView reports whether a ball might be seen by a camera: one at eye that
+// looks along forward (of any length but none), with a vertical view angle
+// of fovY radians and a picture aspect times as wide as it is high. It is for
+// leaving out what is behind or beside the camera, so it errs towards true:
+// it tests against the cone that just holds the picture's corners. Values
+// that are not finite numbers give true.
+func InView(eye, forward [3]float64, fovY, aspect float64, centre [3]float64, radius float64) bool {
+	d := [3]float64{centre[0] - eye[0], centre[1] - eye[1], centre[2] - eye[2]}
+	dist := math.Sqrt(d[0]*d[0] + d[1]*d[1] + d[2]*d[2])
+	along := d[0]*forward[0] + d[1]*forward[1] + d[2]*forward[2]
+	forwardLength := math.Sqrt(forward[0]*forward[0] + forward[1]*forward[1] + forward[2]*forward[2])
+	if !finite(dist, along, forwardLength, fovY, aspect, radius) || dist <= radius || forwardLength == 0 {
+		return true
+	}
+	// The half angle of the cone through the picture's corners.
+	corner := math.Atan(math.Tan(fovY/2) * math.Sqrt(1+aspect*aspect))
+	// The angle from the line of sight to the ball's middle, less the angle
+	// the ball itself covers.
+	off := math.Acos(min(1, max(-1, along/(dist*forwardLength)))) - math.Asin(radius/dist)
+	return off <= corner
+}
