@@ -7,10 +7,10 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-// Props are the small things that grow and lie on the ground in the soft
-// look: tufts of grass, flowers, bushes and stones. They are sculpted from
-// the same small voxels as the character. They are part of the mock-up: they
-// are only drawn, nothing collides with them, and they are not items.
+// Props are the small things that grow and lie on the ground: tufts of
+// grass, flowers, bushes and stones. They are sculpted from the same small
+// voxels as the character. They are only drawn: nothing collides with them,
+// and they are not items.
 
 // slab is one box of a prop, in voxels. x and z are measured from the
 // middle of the prop and y from the ground. Both corners are included.
@@ -99,7 +99,6 @@ const propReach = 3
 type props struct {
 	w       *world.World
 	patches map[[2]int]rl.Mesh // by patch coordinates; an empty patch has no vertices
-	shaped  bool               // the patches were made for softened ground
 }
 
 func newProps(w *world.World) *props {
@@ -181,7 +180,7 @@ func (p *props) patch(px, pz int) rl.Mesh {
 			if kind == nil {
 				continue
 			}
-			top, light := mesh.SoftTop(p.w, x, y, z, p.shaped)
+			top, light := float32(y+1), mesh.TopLight(p.w, x, y, z)
 			// Stand it a little off the middle of the block, sunk a touch
 			// into the ground, and turned one of four ways.
 			cx := float32(x) + 0.5 + (chance(x, z, 3)-0.5)*0.4
@@ -207,7 +206,7 @@ func (p *props) patch(px, pz int) rl.Mesh {
 						}
 						pos = append(pos, cx+vx*vox, top-vox+v[1]*vox, cz+vz*vox)
 						for ch, base := range [3]uint8{s.c.R, s.c.G, s.c.B} {
-							col = append(col, shadeByte(base, f.shade*tone*light[ch]))
+							col = append(col, shadeByte(base, f.shade*tone*float32(light[ch])/255))
 						}
 						col = append(col, 255)
 					}
@@ -226,11 +225,7 @@ func (p *props) patch(px, pz int) rl.Mesh {
 
 // draw renders the patches near a point, sculpting those not yet made and
 // dropping those now far away. It must be called inside the 3D view.
-func (p *props) draw(x, z float32, shaped bool) {
-	if shaped != p.shaped {
-		p.unload() // the ground under them has changed shape
-		p.shaped = shaped
-	}
+func (p *props) draw(x, z float32) {
 	const reach = propReach
 	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for k, m := range p.patches {

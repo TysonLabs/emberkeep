@@ -27,7 +27,7 @@ func BuildAsync(ctx context.Context, w *world.World, chunks [][3]int, workers in
 	return BuildAsyncWith(ctx, w, chunks, workers, Build)
 }
 
-// Builder meshes one chunk: Build, or BuildSoft.
+// Builder meshes one chunk: Build, or BuildLit.
 type Builder func(w *world.World, cx, cy, cz int) *ChunkMesh
 
 // BuildAsyncWith is BuildAsync with a choice of how chunks are meshed.

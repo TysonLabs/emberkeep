@@ -49,7 +49,7 @@ The valley fills in around you over the first second or two.
 | `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
 | `-third` | Start in the third-person view |
 | `-model N` | Start in gear set `N`, from 1 to 3 |
-| `-look NAME` | Start in the `lit` or `soft` look, both mock-ups (see "Looks and chipping" below). The default is `blocky` |
+| `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
@@ -128,31 +128,27 @@ iron, and end-game ember-forged plate.
 
 ![One voxel character in starter cloth, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
 
-### Looks and chipping (mock-ups)
+### Light, ground cover and chipping
 
-These are mock-ups, to choose how the world should look and break.
+The world is made of cubes and stays that way. Three things make it richer.
 
-**Three looks.** Press L to step through them. Each change takes a few
-seconds while the valley is drawn again.
+- **Light.** A sun lights the valley. Trees, hills and buildings cast
+  shadows, and nooks are darker. Press L for the plain look, where every
+  face is lit the same, to compare or to spare a slow machine. A change
+  takes a few seconds while the valley is drawn again.
+- **Ground cover.** Grass tufts, flowers, bushes and stones stand on the
+  ground, sculpted from the same small voxels as the character. You walk
+  through them.
+- **Chipping.** Every block is a grid of small cubes, 8 along each side,
+  about 6 cm each. Press C, then use the left mouse button: each hit knocks
+  a ball-shaped piece out of what you aim at, and further hits dig deeper. A
+  block with nothing left is gone. Press C again to break whole blocks.
 
-| Look | What you see |
-|---|---|
-| `blocky` | Plain cubes, as before. This is the default |
-| `lit` | The same cubes with a sun, shadows, darker nooks, a deeper sky, and grass tufts, flowers, bushes and stones sculpted from small voxels |
-| `soft` | As `lit`, and natural ground and tree tops lose their stair-steps and become chunky slopes. Built blocks and trunks stay sharp |
-
-![Blocky on the left and soft on the right](docs/images/world-look.png)
-
-**Chipping.** Every block is a grid of small cubes, 8 along each side, about
-6 cm each. Press C, then use the left mouse button: each hit knocks a
-ball-shaped piece out of whatever you aim at, and further hits dig deeper.
-A block with nothing left is gone. Press C again to break whole blocks.
-
-![A wall and the ground with pieces knocked out, in the blocky and lit looks, and two views of the lit look](docs/images/world-chips.png)
+![The lit valley, a chipped wall and chipped ground, and a view from a tree top](docs/images/world-chips.png)
 
 Limits for now: you still stand on, and aim at, whole cubes, so you cannot
-walk into a hole smaller than a block. In the soft look your feet can be a
-little above or below a slope.
+walk into a hole smaller than a block. Chips are not saved and drop nothing.
+The sun does not move yet.
 
 ### Building
 

@@ -73,18 +73,16 @@ func main() {
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
-	style := flag.String("look", "blocky", "how the world is drawn: blocky, lit (a mock-up: cubes with sun, shadow and ground cover) or soft (a mock-up: as lit, with softened ground)")
+	style := flag.String("look", "lit", "how the world is lit: lit (sun, shadows and ground cover) or plain (every face lit the same, no ground cover)")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	flag.Parse()
 	switch *style {
-	case "blocky":
-		startLook = blocky
 	case "lit":
 		startLook = lit
-	case "soft":
-		startLook = soft
+	case "plain":
+		startLook = plain
 	default:
-		fmt.Fprintln(os.Stderr, "emberkeep: -look must be blocky, lit or soft")
+		fmt.Fprintln(os.Stderr, "emberkeep: -look must be lit or plain")
 		os.Exit(2)
 	}
 	if *seed > 1<<32-1 {
@@ -641,7 +639,7 @@ func (g *game) showcase(sc *scene) {
 // chipDemo makes -demo also chip the wall and the ground.
 var chipDemo bool
 
-// startLook is how the world is drawn at the start. L changes it.
+// startLook is how the world is lit at the start. L changes it.
 var startLook look
 
 func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int) error {
@@ -693,7 +691,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	loaded, settled := 0, 0
 	for !rl.WindowShouldClose() {
 		if screenshot == "" && loaded == len(chunks) && rl.IsKeyPressed(rl.KeyL) {
-			// Change the look: mesh the whole valley again in the other
+			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.
 			sc.look = (sc.look + 1) % looks
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())

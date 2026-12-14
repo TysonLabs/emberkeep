@@ -39,7 +39,7 @@ type side struct {
 	normal, right, up vec
 	offset            [3]int // neighbour cell in the direction of the normal
 	face              world.Face
-	shade             uint8 // brightness; a stand-in until real lighting
+	shade             uint8 // brightness in the plain look; BuildLit works out its own
 }
 
 var sides = [6]side{

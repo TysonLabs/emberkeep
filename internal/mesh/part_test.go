@@ -12,7 +12,7 @@ const small = world.Parts
 func topHalfGone(_, sy, _ int) bool { return sy >= small/2 }
 
 func TestAPartedBlockIsDrawnAsItsSmallCubes(t *testing.T) {
-	for name, build := range map[string]Builder{"blocky": Build, "lit": BuildLit, "soft": BuildSoft} {
+	for name, build := range map[string]Builder{"blocky": Build, "lit": BuildLit} {
 		w := worldWith(t, map[[3]int]world.BlockID{{40, 10, 40}: world.Stone})
 		w.Carve(40, 10, 40, topHalfGone)
 		m := build(w, 1, 0, 1).Opaque
@@ -103,7 +103,7 @@ func TestTheInsideOfAGrassBlockIsEarth(t *testing.T) {
 	}
 }
 
-func TestAHollowIsNotBlackInTheLitLooks(t *testing.T) {
+func TestAHollowIsNotBlackInTheLitLook(t *testing.T) {
 	w := ground(t, world.Stone, 10)
 	for y := 5; y < 10; y++ {
 		for x := 100; x < 125; x++ {
@@ -114,7 +114,7 @@ func TestAHollowIsNotBlackInTheLitLooks(t *testing.T) {
 	}
 	// A pit in the middle of the top of a thick slab.
 	w.Carve(112, 10, 112, func(sx, sy, sz int) bool { return sx > 1 && sx < 6 && sz > 1 && sz < 6 && sy > 2 })
-	for name, build := range map[string]Builder{"lit": BuildLit, "soft": BuildSoft} {
+	for name, build := range map[string]Builder{"lit": BuildLit} {
 		m := build(w, 3, 0, 3).Opaque
 		checked := 0
 		for i := 0; i < m.VertexCount(); i++ {
