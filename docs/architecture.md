@@ -16,7 +16,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | Chunk size | 32×32×32 blocks (a 16 m cube) | Small enough to mesh and send quickly |
 | World size | A fixed box of 768 m × 768 m and 64 m tall (48 × 4 × 48 chunks), which holds the heart and two rings of 5 acre hexagons. Only land that is placed takes memory | Room for six players' hexagons and the fogged land round them. Growing past that needs land that loads and unloads by distance |
 | Client library | `raylib-go` to start | Window, input, textures, and audio through a small API with no editor |
-| Group size | Co-op for 2 to 8 players | A massive online world is out of scope |
+| Group size | Alone or in a party of up to 4; a server holds a few parties at most | A massive online world is out of scope |
 
 ## Units
 

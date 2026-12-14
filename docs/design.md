@@ -5,8 +5,8 @@ to Emberkeep and everything can change. Open questions are listed at the end.
 
 ## The pitch
 
-Emberkeep is a co-op dungeon RPG in a small voxel world, for two to eight
-players. It is meant to be a friendly first dungeon RPG: it teaches group
+Emberkeep is a co-op dungeon RPG in a small voxel world, played alone or
+in a party of up to four. It is meant to be a friendly first dungeon RPG: it teaches group
 roles, ability use, loot, quests, and boss fights at a gentle pace.
 
 ## The world
@@ -89,8 +89,9 @@ Delver, Wright).
   better sword found later starts at the player's sword level.
 - **One of each family in a party.** A party has at most one melee player,
   one ranged, one magic and one support, whatever weapon type each uses. So
-  a party is at most four, every member has a different job, and players
-  have a reason to level more than one family.
+  every member has a different job, and players have a reason to level
+  more than one family.
+- **A party is one to four players.** A dungeon can be played alone.
 - **Weapons are swapped outside combat and outside dungeons.** A player can
   change weapon at any time in the open world when not in a fight. Inside
   a dungeon the weapon is fixed: the party chooses its jobs before it goes
@@ -105,6 +106,11 @@ Delver, Wright).
   cannot be started while two members hold weapons of the same family.
 - **Nobody joins a dungeon that has started.** The party that starts it is
   the party that finishes it.
+- **If a player drops out, the rest choose.** They may try to go on
+  without that player, or quit the dungeon. The player who left cannot
+  come back into that run.
+- **A dungeon is not changed after it starts.** Its difficulty is set when
+  it starts and stays the same, whoever leaves.
 - **Levels are capped at 10 for now.** This holds for the player's level
   and for each weapon type. The proposed ceiling for the finished game is
   100. How long a level takes is not decided.
@@ -186,11 +192,11 @@ Proposed, not yet decided:
 
 Open:
 
-- The pitch says two to eight players, and a party is now at most four.
-  Do more than four play as two parties, in separate dungeon runs or in
-  one larger one?
-- What happens to a dungeon run when a player leaves or loses their
-  connection part of the way through?
+- Is a dungeon's difficulty set by the size of the party that starts it,
+  or is it the same for one player as for four? Proposed: set by the size
+  of the party at the start.
+- How many players may one server hold? Six hexagons fit today. More than
+  four players would play as more than one party.
 - How long does a level take, for a player and for a weapon type?
 
 ## Combat
