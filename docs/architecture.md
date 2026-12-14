@@ -206,7 +206,7 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - The head looks where the camera looks, within limits.
 - The character is drawn in third person and while flying. It is not drawn in
   first person, so the player has no visible hands or body there yet.
-- The character is not lit and takes no fog.
+- The character takes no fog.
 - First person has no reticule yet. It comes with block editing.
 
 ## The character's animation
