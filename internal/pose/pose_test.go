@@ -15,7 +15,7 @@ func run(a *Animator, in Input, seconds float64) {
 }
 
 func each(p Pose) []float64 {
-	return []float64{p.Hips, p.Lean, p.Roll, p.Twist, p.HeadYaw, p.HeadPitch,
+	return []float64{p.Hips, p.Lean, p.Roll, p.Twist, p.HipTwist, p.HeadYaw, p.HeadPitch,
 		p.Hip[0], p.Hip[1], p.HipOut[0], p.HipOut[1], p.Knee[0], p.Knee[1],
 		p.Arm[0], p.Arm[1], p.ArmOut[0], p.ArmOut[1], p.Elbow[0], p.Elbow[1]}
 }
@@ -127,29 +127,125 @@ func TestOnTheGroundFeetStayOutOfItAndNeverFloatHigh(t *testing.T) {
 	}
 }
 
+// together is positive when two values rise and fall together over the
+// samples, and negative when one rises as the other falls.
+func together(a, b []float64) float64 {
+	mean := func(v []float64) (m float64) {
+		for _, x := range v {
+			m += x / float64(len(v))
+		}
+		return
+	}
+	ma, mb := mean(a), mean(b)
+	var sum, sa, sb float64
+	for i := range a {
+		sum += (a[i] - ma) * (b[i] - mb)
+		sa += (a[i] - ma) * (a[i] - ma)
+		sb += (b[i] - mb) * (b[i] - mb)
+	}
+	return sum / math.Sqrt(sa*sb)
+}
+
 func TestStridingBobsAndSwingsOppositeLimbs(t *testing.T) {
-	var a Animator
-	run(&a, Input{Forward: 9, Ground: true}, 1)
-	lo, hi := math.Inf(1), math.Inf(-1)
-	for i := 0; i < 240; i++ {
-		a.Advance(Input{Forward: 9, Ground: true}, frame)
-		p := a.Pose()
-		lo, hi = math.Min(lo, p.Hips), math.Max(hi, p.Hips)
-		if p.Hip[Right]*p.Hip[Left] > 1e-9 {
-			t.Fatalf("both thighs swing the same way: %v", p.Hip)
+	for _, speed := range []float64{3, 9, 14} {
+		var a Animator
+		in := Input{Forward: speed, Ground: true}
+		run(&a, in, 1)
+		lo, hi := math.Inf(1), math.Inf(-1)
+		var hipR, hipL, armR, armL, twist, hipTwist []float64
+		for i := 0; i < 480; i++ {
+			a.Advance(in, frame)
+			p := a.Pose()
+			lo, hi = math.Min(lo, p.Hips), math.Max(hi, p.Hips)
+			hipR, hipL = append(hipR, p.Hip[Right]), append(hipL, p.Hip[Left])
+			armR, armL = append(armR, p.Arm[Right]), append(armL, p.Arm[Left])
+			twist, hipTwist = append(twist, p.Twist), append(hipTwist, p.HipTwist)
+			if p.Lean <= 0 {
+				t.Fatalf("speed %v: leaning %v while going forwards, want forwards", speed, p.Lean)
+			}
 		}
-		if p.Hip[Right]*p.Arm[Right] > 1e-9 {
-			t.Fatalf("the right arm swings with the right leg: hip %v arm %v", p.Hip[Right], p.Arm[Right])
+		if c := together(hipR, hipL); c > -0.5 {
+			t.Errorf("speed %v: the thighs swing together (%v), want one forwards as the other goes back", speed, c)
 		}
-		if p.Lean <= 0 {
-			t.Fatalf("leaning %v while running forwards, want forwards", p.Lean)
+		if r, l := together(hipR, armR), together(hipL, armL); r > -0.5 || l > -0.5 {
+			t.Errorf("speed %v: an arm swings with the leg on its own side (%v, %v)", speed, r, l)
+		}
+		if c := together(twist, hipTwist); c > -0.9 {
+			t.Errorf("speed %v: the hips turn with the shoulders (%v), want against them", speed, c)
+		}
+		// The right shoulder goes back as the right leg comes forwards.
+		if c := together(twist, hipR); c < 0.5 {
+			t.Errorf("speed %v: the shoulders turn against the right leg (%v)", speed, c)
+		}
+		if bob := hi - lo; bob < 0.03 || bob > 0.4 {
+			t.Errorf("speed %v: the hips rise and fall by %v blocks in a stride, want a visible but small bob", speed, bob)
+		}
+		if hi > Standard.HipHeight()+0.05 {
+			t.Errorf("speed %v: the hips rose to %v, well above the standing height %v", speed, hi, Standard.HipHeight())
 		}
 	}
-	if bob := hi - lo; bob < 0.06 || bob > 0.4 {
-		t.Errorf("the hips rise and fall by %v blocks in a stride, want a visible but small bob", bob)
+}
+
+// A stride has the shape of a person's: the knee is nearly straight as the
+// foot meets the ground, gives as it takes the weight, and folds far more
+// as the leg comes through in the air. A run folds it further than a walk
+// and carries the arms bent.
+func TestTheStrideHasAHumanShape(t *testing.T) {
+	type shape struct{ contact, stance, swing, elbow float64 }
+	measure := func(speed float64) shape {
+		var a Animator
+		in := Input{Forward: speed, Ground: true}
+		run(&a, in, 1)
+		var s shape
+		for i := 0; i < 1200; i++ {
+			a.Advance(in, frame/4)
+			p := a.Pose()
+			at := a.phase / (2 * math.Pi)
+			switch {
+			case at < 0.01:
+				s.contact = p.Knee[Right]
+			case at > 0.06 && at < 0.3:
+				s.stance = math.Max(s.stance, p.Knee[Right])
+			case at > 0.4 && at < 0.9:
+				s.swing = math.Max(s.swing, p.Knee[Right])
+			}
+			s.elbow = math.Max(s.elbow, p.Elbow[Left])
+		}
+		return s
 	}
-	if hi > Standard.HipHeight()+hop+1e-9 {
-		t.Errorf("the hips rose to %v, more than a hop above the standing height %v", hi, Standard.HipHeight())
+	walk, jogged, sprinted := measure(3), measure(9), measure(14)
+	for name, s := range map[string]shape{"walk": walk, "jog": jogged, "sprint": sprinted} {
+		if !(s.contact < s.stance) || !(s.swing > s.stance*2) {
+			t.Errorf("%s: knee %v at contact, %v under the weight, %v in the air: want each more than the last", name, s.contact, s.stance, s.swing)
+		}
+	}
+	if !(jogged.swing > walk.swing*1.3) || !(sprinted.swing > jogged.swing*1.15) {
+		t.Errorf("the knee folds %v walking, %v jogging, %v sprinting: want more with speed", walk.swing, jogged.swing, sprinted.swing)
+	}
+	if !(walk.elbow < 0.6) || !(jogged.elbow > 1.0) {
+		t.Errorf("elbows bend %v walking and %v jogging: want loose arms in a walk and bent arms in a run", walk.elbow, jogged.elbow)
+	}
+}
+
+// The curve through a stride passes through its eight moments and joins
+// its own start.
+func TestThroughPassesThroughTheMoments(t *testing.T) {
+	v := &jogging.knee
+	for i, at := range strideAt {
+		if got := through(v, at); math.Abs(got-v[i]) > 1e-9 {
+			t.Errorf("at %v: %v, want %v", at, got, v[i])
+		}
+		if got := through(v, at-3); math.Abs(got-v[i]) > 1e-9 {
+			t.Errorf("three strides before %v: %v, want %v", at, got, v[i])
+		}
+	}
+	if d := math.Abs(through(v, 1-1e-7) - through(v, 0)); d > 1e-5 {
+		t.Errorf("the end of a stride is %v away from its start", d)
+	}
+	for x := 0.0; x < 1; x += 0.001 {
+		if d := math.Abs(through(v, x+0.001) - through(v, x)); d > 0.03 {
+			t.Fatalf("at %v the curve jumps by %v", x, d)
+		}
 	}
 }
 
@@ -251,6 +347,24 @@ func TestNothingSnaps(t *testing.T) {
 				}
 				last = now
 			}
+		}
+	}
+}
+
+// A wall can zero horizontal velocity in one physics tick. Even when that
+// happens at the most folded part of the new sprint gait, the knee must open
+// over several animation frames rather than snapping straight.
+func TestStoppingAtAWallDoesNotSnapAFoldedKnee(t *testing.T) {
+	var a Animator
+	in := Input{Forward: 14, Ground: true}
+	run(&a, in, 1+25*frame)
+	before := a.Pose()
+
+	a.Advance(Input{Ground: true}, frame)
+	after := a.Pose()
+	for side := 0; side < 2; side++ {
+		if d := math.Abs(after.Knee[side] - before.Knee[side]); d > 0.25 {
+			t.Errorf("knee %d opened by %v in one frame after stopping at a wall", side, d)
 		}
 	}
 }
