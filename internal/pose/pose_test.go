@@ -351,6 +351,24 @@ func TestNothingSnaps(t *testing.T) {
 	}
 }
 
+// A wall can zero horizontal velocity in one physics tick. Even when that
+// happens at the most folded part of the new sprint gait, the knee must open
+// over several animation frames rather than snapping straight.
+func TestStoppingAtAWallDoesNotSnapAFoldedKnee(t *testing.T) {
+	var a Animator
+	in := Input{Forward: 14, Ground: true}
+	run(&a, in, 1+25*frame)
+	before := a.Pose()
+
+	a.Advance(Input{Ground: true}, frame)
+	after := a.Pose()
+	for side := 0; side < 2; side++ {
+		if d := math.Abs(after.Knee[side] - before.Knee[side]); d > 0.25 {
+			t.Errorf("knee %d opened by %v in one frame after stopping at a wall", side, d)
+		}
+	}
+}
+
 func TestAJumpTucksAndAFallSpreadsTheArms(t *testing.T) {
 	var a Animator
 	run(&a, Input{Ground: true}, 0.5)

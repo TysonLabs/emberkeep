@@ -112,6 +112,7 @@ const (
 	hop         = 0.3  // the most the lower foot leaves the ground in a running step, in blocks
 	moveAt      = 2.0  // the speed at which the stride is at its full shape
 	blendRate   = 10.0 // how fast one kind of movement blends into another
+	moveRate    = 7.0  // how fast limbs open and close at the start and end of a stride
 	leanRate    = 7.0  // how fast the torso follows a change of speed
 	headRate    = 9.0  // how fast the head follows the eyes
 	landFade    = 4.0  // how fast a landing crouch recovers
@@ -196,7 +197,7 @@ func (a *Animator) Advance(in Input, dt float64) {
 	}
 	a.ahead = toward(a.ahead, ahead, blendRate, dt)
 	a.aside = toward(a.aside, aside, blendRate, dt)
-	a.moving = toward(a.moving, clamp(speed/moveAt, 0, 1), blendRate, dt)
+	a.moving = toward(a.moving, clamp(speed/moveAt, 0, 1), moveRate, dt)
 	// Leaving the ground is gentle. Meeting it is quick, as in life.
 	if airborne {
 		a.air = toward(a.air, 1, blendRate*1.4, dt)
