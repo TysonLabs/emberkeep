@@ -51,7 +51,9 @@ and your hexagon, and cross ponds on plank bridges.
 | `-seed N` | Generate the world from seed `N` (default 1) |
 | `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and south edges of the world (default beside your hearth). The world is 1536 blocks each way, with the heart's hearth at 768, 768 |
 | `-third` | Start in the third-person view |
-| `-model N` | Start in gear set `N`, from 1 to 3 |
+| `-model N` | Start as character `N`, from 1. The first three are the built-in gear sets |
+| `-models FOLDER` | Read characters made in a voxel editor from this folder (default `models`) |
+| `-export-models FOLDER` | Write the built-in characters as `.vox` files for a voxel editor, and exit |
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
 | `-plot` | Show the border of your land from the start |
@@ -126,7 +128,8 @@ forwards.
 
 Your character has a human shape in a heroic style: long legs, broad
 shoulders and a sculpted face. It is just under 1.5 m tall and is built
-from small voxels of about 3 cm. The sun and the shade of the land fall
+from small voxels of about 1.5 cm, the size of one pixel of a block's
+texture. The sun and the shade of the land fall
 on it as they do on the world. Armour and weapons are separate sculpted pieces,
 because finding better-looking gear is a large part of the game.
 
@@ -135,6 +138,11 @@ to see the same character in three sets of gear: a starter tunic and hat, mid-ga
 iron, and end-game ember-forged plate.
 
 ![One voxel character in a starter tunic and hat, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
+
+You can also make a character yourself in a voxel editor such as
+MagicaVoxel. The game writes its own characters out as a starting point, and
+reads yours from a `models` folder. See
+[Making a character](docs/models.md).
 
 ### The land
 
@@ -227,6 +235,7 @@ of 1 m. Hold Space against a bank to climb out of the water.
 Start at the [documentation index](docs/README.md).
 
 - [Game design](docs/design.md): the world, the story, and how the game plays.
+- [Making a character](docs/models.md): make or change a character in a voxel editor.
 - [Architecture](docs/architecture.md): technical decisions and the reasons for them.
 - [Roadmap](docs/roadmap.md): milestones in build order.
 

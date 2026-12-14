@@ -39,6 +39,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
 | `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
+| `internal/vox` | Reads and writes MagicaVoxel `.vox` files, checking every length in a file it reads. No graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming. No graphics library dependency |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
@@ -160,8 +161,16 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   stops the camera 0.25 m short of the first solid one, so it never looks
   through a wall, even one the line only clips at a corner. The camera also
   stays inside the world. Water does not stop it; leaves do.
-- The character is sculpted from voxels of 1/16 block, about 3 cm
-  (`cmd/emberkeep/voxel.go`). Each body part is its own small model, built in
+- The character is sculpted from voxels of 1/32 block, about 1.5 cm
+  (`cmd/emberkeep/voxel.go`). That is the size of one pixel of a block's
+  texture, so the character and the land have the same grain.
+  - Each part is blocked out in boxes at 1/16 block, cut into voxels of
+    half the size (`grid.finer`), and softened: voxels on the edges of
+    thick parts are removed, so a limb is eight-sided, not square
+    (`grid.soften`). Thin things such as a brim or a buckle are left.
+  - What only fine voxels can show is then sculpted on (`gear.fineHead`):
+    eyes with an iris, lids, brows, a nose, lips and a chin, and a round
+    hat brim that curls at the sides. Each body part is its own small model, built in
   code, meshed with hidden faces removed, and hung on a joint: hips, knees,
   shoulders, elbows, waist and neck.
 - The character is lit as the land is, by a shader of its own
@@ -185,9 +194,9 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   Three sets exist to show the range: Wayfarer, Ironbound and
   Emberforged. M switches between them. Nothing is an item yet: there are no
   gear slots, and parts are not loaded from files.
-- The body is `pose.Standard`: 47 voxels tall, just under 1.5 m, with human
+- The body is `pose.Standard`: 94 voxels tall, just under 1.5 m, with human
   proportions in a heroic style: about six heads high, long legs, a neck,
-  and shoulders broader than the waist. The head is 8 voxels each way. The
+  and shoulders broader than the waist. The head is 16 voxels each way. The
   physics body is the same size.
 - The face is sculpted, not painted: the brows and the nose stand out from
   it, so the eyes sit in sockets.
@@ -204,6 +213,17 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - The drawn body turns to that direction over a moment (`pose.Turn`). The
   physics body turns at once.
 - The head looks where the camera looks, within limits.
+- A character can also come from files (`cmd/emberkeep/modelfiles.go`): a
+  folder with one `.vox` file for each part and a `model.json` with the
+  joints and the voxel size. `-export-models` writes the built-in
+  characters in that form, and they read back voxel for voxel.
+  - Each part has its own voxel size (`grid.size`), so a character from
+    files can be finer or coarser than the built-in ones.
+  - The files are not trusted. Sizes and counts have limits, a part's file
+    is opened only inside its character's folder (`os.Root`), and a
+    character that fails is reported and left out.
+  - [Making a character](models.md) is the guide for the people who make
+    them.
 - The character is drawn in third person and while flying. It is not drawn in
   first person, so the player has no visible hands or body there yet.
 - The character takes no fog.

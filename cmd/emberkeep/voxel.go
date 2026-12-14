@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"os"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -23,6 +24,16 @@ type grid struct {
 	nx, ny, nz int
 	px, py, pz float32 // the joint the part turns about, in voxels
 	cells      []rl.Color
+	size       float32 // the side of one voxel, in blocks; 0 means vox
+	exact      bool    // draw each colour as it is, with no change of tone
+}
+
+// voxel returns the side of one of the part's voxels, in blocks.
+func (g *grid) voxel() float32 {
+	if g.size == 0 {
+		return vox
+	}
+	return g.size
 }
 
 func newGrid(nx, ny, nz int, px, py, pz float32) *grid {
@@ -70,6 +81,7 @@ func (g *grid) shell(x0, y0, z0, x1, y1, z1 int, c rl.Color) {
 // mirror returns the part as it is on the other side of the body.
 func (g *grid) mirror() *grid {
 	m := newGrid(g.nx, g.ny, g.nz, g.px, g.py, float32(g.nz)-g.pz)
+	m.size, m.exact = g.size, g.exact
 	for y := 0; y < g.ny; y++ {
 		for z := 0; z < g.nz; z++ {
 			for x := 0; x < g.nx; x++ {
@@ -106,13 +118,21 @@ func scatter(x, y, z int) float32 {
 // colour looks painted, not flat: most voxels keep the colour, some are a
 // darker shade and a few a lighter one, in small patches. Smooth voxels,
 // such as skin, vary only a little.
-func tone(x, y, z int, smooth bool) float32 {
+//
+// patch is how many voxels across a patch of one shade is, as a power of
+// two: finer voxels have more to a patch, so a patch stays about 6 cm.
+func tone(x, y, z int, smooth bool, patch uint) float32 {
 	fine := scatter(x, y, z)
 	k := 0.97 + 0.06*fine
 	if smooth {
 		return k
 	}
-	switch r := 0.6*scatter(x>>1, y>>1, z>>1) + 0.4*fine; {
+	if patch > 1 {
+		// Finer voxels vary less one by one, or the surface looks noisy.
+		fine = 0.5*fine + 0.5*scatter(x>>1, y>>1, z>>1)
+		k = 0.98 + 0.04*fine
+	}
+	switch r := 0.6*scatter(x>>patch, y>>patch, z>>patch) + 0.4*fine; {
 	case r < toneDarkShare:
 		return k * toneDark
 	case r > 1-toneLightShare:
@@ -146,6 +166,11 @@ func smooth(c rl.Color) rl.Color { c.A = alphaSmooth; return c }
 // darkened in creases. Its alpha is 0 for a cell that glows and 255 for one
 // that is lit.
 func (g *grid) faces() (pos, nrm []float32, col []uint8) {
+	vox := g.voxel()
+	patch := uint(1)
+	if vox < fineVoxel*1.5 {
+		patch = 2
+	}
 	for y := 0; y < g.ny; y++ {
 		for z := 0; z < g.nz; z++ {
 			for x := 0; x < g.nx; x++ {
@@ -153,7 +178,10 @@ func (g *grid) faces() (pos, nrm []float32, col []uint8) {
 				if c.A == 0 {
 					continue
 				}
-				k := tone(x, y, z, c.A == alphaSmooth)
+				k := float32(1)
+				if !g.exact {
+					k = tone(x, y, z, c.A == alphaSmooth, patch)
+				}
 				for _, f := range cubeFaces {
 					if g.filled(x+f.dir[0], y+f.dir[1], z+f.dir[2]) {
 						continue
@@ -624,25 +652,281 @@ func (s *gear) shieldGrid() *grid {
 }
 
 // build sculpts the whole character and uploads it. The window must be open.
-func (s *gear) build() *voxParts {
-	p := &voxParts{hips: s.hipsGrid().mesh(), torso: s.torsoGrid().mesh(), head: s.head().mesh()}
-	for i, g := range []*grid{s.thighGrid(), s.shinGrid(), s.upperArmGrid(), s.forearmGrid()} {
-		pair := [2]rl.Mesh{g.mesh(), g.mirror().mesh()}
-		switch i {
-		case 0:
-			p.thigh = pair
-		case 1:
-			p.shin = pair
-		case 2:
-			p.upperArm = pair
-		case 3:
-			p.forearm = pair
+// fineVoxel is the side of the voxels the built-in characters are made of:
+// half of vox, about 1.5 cm. That is the size of one pixel of a block's
+// texture, so the character and the land have the same grain.
+const fineVoxel = vox / 2
+
+// finer returns the part with every voxel cut into eight of half the size.
+// It is the same shape; it only makes room for detail.
+func (g *grid) finer() *grid {
+	f := newGrid(g.nx*2, g.ny*2, g.nz*2, g.px*2, g.py*2, g.pz*2)
+	f.size, f.exact = g.voxel()/2, g.exact
+	for y := 0; y < f.ny; y++ {
+		for z := 0; z < f.nz; z++ {
+			for x := 0; x < f.nx; x++ {
+				f.cells[(y*f.nz+z)*f.nx+x] = g.cells[((y/2)*g.nz+z/2)*g.nx+x/2]
+			}
 		}
 	}
+	return f
+}
+
+// soften takes the sharp edge off the part: a voxel on an outside edge or
+// corner is removed, when the part is thick enough there to spare it. A
+// limb that was square becomes eight-sided. Thin things, such as a buckle
+// or the brim of a hat, are left as they are.
+func (g *grid) soften() *grid {
+	const thick = 4 // voxels the part must be deep along an axis to lose one
+	var cut []int
+	for y := 0; y < g.ny; y++ {
+		for z := 0; z < g.nz; z++ {
+			for x := 0; x < g.nx; x++ {
+				if !g.filled(x, y, z) {
+					continue
+				}
+				open := 0
+				spare := true
+				for _, d := range [3][3]int{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}} {
+					fore, back := g.filled(x+d[0], y+d[1], z+d[2]), g.filled(x-d[0], y-d[1], z-d[2])
+					if fore && back {
+						continue
+					}
+					open++
+					if !fore && !back {
+						spare = false // one voxel thick here
+						break
+					}
+					in := -1 // the way into the part along this axis
+					if fore {
+						in = 1
+					}
+					for k := 1; k < thick; k++ {
+						if !g.filled(x+in*k*d[0], y+in*k*d[1], z+in*k*d[2]) {
+							spare = false
+						}
+					}
+
+				}
+				if spare && open >= 2 {
+					cut = append(cut, (y*g.nz+z)*g.nx+x)
+				}
+			}
+		}
+	}
+	for _, i := range cut {
+		g.cells[i] = rl.Color{}
+	}
+	return g
+}
+
+// paint recolours a cell if it is filled, and leaves an empty one empty.
+func (g *grid) paint(x, y, z int, c rl.Color) {
+	if g.filled(x, y, z) {
+		g.set(x, y, z, c)
+	}
+}
+
+// fineHead adds what only fine voxels can show to a head that has been
+// cut finer: a face with eyes that have an iris, lids, brows, a nose with
+// a bridge and a tip, two lips and a chin; and for the hat a round brim
+// that curls at the sides and a round, pinched crown.
+//
+// The skull runs from 10 to 25 on x and z and from 0 to 15 on y. Its front
+// is the plane x = 25, and z = 17.5 is the middle of the face.
+func (s *gear) fineHead(g *grid) {
+	if s.tier == 2 {
+		return // a closed helm: there is no face to see
+	}
+	const front, lo, hi = 25, 10, 25
+	skin, shade := smooth(s.skin), smooth(rgb(196, 142, 108))
+	deep := smooth(rgb(168, 116, 88))
+	stubble := rgb(150, 108, 84)
+	// Take the blocked-out face off: the features in front of the skull,
+	// and what was painted on it.
+	for y := 0; y <= 13; y++ {
+		for z := lo; z <= hi; z++ {
+			g.paint(front, y, z, skin)
+			for x := front + 1; x <= front+2; x++ {
+				if c := g.cells[(y*g.nz+z)*g.nx+x]; c == shade || c == s.hair {
+					g.set(x, y, z, rl.Color{})
+				}
+			}
+		}
+	}
+	// Both sides of the face are the same, so each feature is given for
+	// the right side, by how far it is from the middle, and mirrored.
+	both := func(x, y, out int, c rl.Color, proud bool) {
+		for _, z := range [2]int{17 - out, 18 + out} {
+			if proud {
+				g.set(x, y, z, c)
+			} else {
+				g.paint(x, y, z, c)
+			}
+		}
+	}
+	// Eyes: a white, an iris with the pupil in its upper half, a white.
+	white, iris, pupil := smooth(rgb(240, 240, 234)), smooth(rgb(86, 110, 128)), smooth(rgb(30, 24, 24))
+	lash := smooth(rgb(96, 62, 48))
+	for y := 8; y <= 9; y++ {
+		both(front, y, 3, white, false)
+		both(front, y, 5, white, false)
+	}
+	both(front, 9, 4, pupil, false)
+	both(front, 8, 4, iris, false)
+	for out := 3; out <= 5; out++ {
+		both(front, 10, out, lash, false) // the upper lid
+	}
+	both(front, 7, 3, shade, false) // the hollow under the eye
+	both(front, 7, 4, shade, false)
+	both(front, 7, 5, shade, false)
+	// Brows stand out over the eyes, lower at the nose for a set look.
+	for out := 2; out <= 6; out++ {
+		both(front+1, 11, out, s.hair, true)
+	}
+	both(front+1, 10, 2, s.hair, true)
+	both(front+1, 12, 5, s.hair, true)
+	both(front+1, 12, 6, s.hair, true)
+	// The nose: a bridge from between the brows, a tip, and the wings.
+	for y := 6; y <= 10; y++ {
+		both(front+1, y, 0, skin, true)
+	}
+	both(front+2, 6, 0, skin, true)
+	both(front+2, 7, 0, skin, true)
+	both(front+1, 6, 1, shade, true)
+	both(front+1, 5, 0, deep, true) // under the nose
+	// The mouth: an upper lip, a fuller lower lip, and dark corners.
+	lip, lower := rgb(150, 92, 78), rgb(176, 116, 100)
+	for out := 0; out <= 2; out++ {
+		both(front, 3, out, lip, false)
+	}
+	both(front, 3, 3, deep, false)
+	both(front, 2, 0, lower, false)
+	both(front, 2, 1, lower, false)
+	// Cheekbones, and the line of the jaw.
+	for y := 5; y <= 6; y++ {
+		both(front, y, 6, shade, false)
+		both(front, y, 7, shade, false)
+	}
+	// Stubble along the jaw and round the mouth, and a chin that stands out.
+	for out := 0; out <= 7; out++ {
+		both(front, 0, out, stubble, false)
+		both(front, 1, out, stubble, false)
+		if out >= 4 {
+			both(front, 2, out, stubble, false)
+			both(front, 3, out, stubble, false)
+		}
+		if out >= 6 {
+			both(front, 4, out, stubble, false)
+		}
+	}
+	for out := 0; out <= 2; out++ {
+		both(front+1, 0, out, stubble, true)
+		both(front+1, 1, out, stubble, true)
+		both(front, 4, out, stubble, false) // a moustache's shadow
+	}
+	if s.tier == 1 {
+		// The helm's nose guard goes back on over the nose.
+		g.box(front+1, 6, 16, front+4, 13, 19, s.metal)
+		return
+	}
+	// The hat. The brim is a round disc that curls up at the sides.
+	hat, band := rgb(120, 78, 46), rgb(72, 46, 30)
+	const mid = 17.5
+	for y := 14; y < g.ny; y++ { // the blocked-out hat comes off
+		for z := 0; z < g.nz; z++ {
+			for x := 0; x < g.nx; x++ {
+				if c := g.cells[(y*g.nz+z)*g.nx+x]; c == hat || c == band || c == s.trim {
+					g.set(x, y, z, rl.Color{})
+				}
+			}
+		}
+	}
+	for z := 0; z < g.nz; z++ {
+		for x := 0; x < g.nx; x++ {
+			dx, dz := float64(x)-mid, float64(z)-mid
+			r := math.Hypot(dx, dz)
+			// The brim.
+			if r <= 17.3 {
+				up := 0
+				if math.Abs(dz) > 12.5 {
+					up = 1 // curled at the sides
+				}
+				if math.Abs(dz) > 15.5 {
+					up = 2
+				}
+				g.set(x, 14+up, z, hat)
+				if r <= 16.2 {
+					g.set(x, 15+up, z, hat)
+				}
+			}
+			// The crown: round, wider at the band than at the top.
+			for y := 16; y <= 24; y++ {
+				reach := 10.4 - 0.22*float64(y-16)
+				if y >= 23 {
+					reach -= 1.2 * float64(y-22)
+				}
+				if math.Pow(math.Abs(dx), 3)+math.Pow(math.Abs(dz), 3) <= math.Pow(reach, 3) {
+					c := hat
+					if y <= 17 {
+						c = band
+					}
+					g.set(x, y, z, c)
+				}
+			}
+		}
+	}
+	// The pinch along the top of the crown, front to back.
+	for x := 11; x <= 24; x++ {
+		for z := 17; z <= 18; z++ {
+			g.set(x, 24, z, rl.Color{})
+			g.paint(x, 23, z, band)
+		}
+	}
+	// The band's buckle, at the front.
+	g.box(28, 16, 17, 28, 17, 18, s.trim)
+}
+
+// sculpt is a character in one set of gear as grids of voxels, before it
+// is put on the graphics card. The limbs are the right-hand ones; the left
+// are their mirror images. shield may be nil.
+type sculpt struct {
+	hips, torso, head              *grid
+	thigh, shin, upperArm, forearm *grid
+	weapon, shield                 *grid
+	weaponTilt                     float64
+}
+
+func (s *gear) sculpt() *sculpt {
+	// Each part is blocked out at 1/16 block, cut finer, and softened.
+	fine := func(g *grid) *grid {
+		if g == nil {
+			return nil
+		}
+		return g.finer().soften()
+	}
+	head := fine(s.head())
+	s.fineHead(head)
+	c := &sculpt{
+		hips: fine(s.hipsGrid()), torso: fine(s.torsoGrid()), head: head,
+		thigh: fine(s.thighGrid()), shin: fine(s.shinGrid()), upperArm: fine(s.upperArmGrid()), forearm: fine(s.forearmGrid()),
+		shield: fine(s.shieldGrid()),
+	}
 	w, tilt := s.weaponGrid()
-	p.weapon, p.weaponTilt = w.mesh(), tilt
-	if sh := s.shieldGrid(); sh != nil {
-		p.shield = sh.mesh()
+	c.weapon, c.weaponTilt = fine(w), tilt
+	return c
+}
+
+// upload puts the sculpt on the graphics card. The window must be open.
+func (c *sculpt) upload() *voxParts {
+	pair := func(g *grid) [2]rl.Mesh { return [2]rl.Mesh{g.mesh(), g.mirror().mesh()} }
+	p := &voxParts{
+		hips: c.hips.mesh(), torso: c.torso.mesh(), head: c.head.mesh(),
+		thigh: pair(c.thigh), shin: pair(c.shin), upperArm: pair(c.upperArm), forearm: pair(c.forearm),
+		weapon: c.weapon.mesh(), weaponTilt: c.weaponTilt,
+	}
+	if c.shield != nil {
+		p.shield = c.shield.mesh()
 	}
 	return p
 }
@@ -790,6 +1074,9 @@ func loadVoxelModels() {
 	models = models[:0]
 	for i := range gearSets {
 		s := &gearSets[i]
-		models = append(models, model{name: s.name, note: s.note, body: voxBody, vox: s.build()})
+		models = append(models, model{name: s.name, note: s.note, body: voxBody, vox: s.sculpt().upload()})
+	}
+	for _, m := range loadModelFiles(modelsDir, modelsDirAsked, os.Stderr) {
+		models = append(models, model{name: m.name, note: m.note, body: voxBody, vox: m.sculpt.upload()})
 	}
 }

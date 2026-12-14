@@ -81,7 +81,18 @@ func main() {
 	players := flag.Int("players", 1, "how many players' hexagons are placed at the start, from 1 to 6")
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
+	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
+	exportTo := flag.String("export-models", "", "write the built-in characters to this folder as .vox files for a voxel editor, and exit")
 	flag.Parse()
+	modelsDir = *modelsFlag
+	flag.Visit(func(f *flag.Flag) { modelsDirAsked = modelsDirAsked || f.Name == "models" })
+	if *exportTo != "" {
+		if err := exportModels(*exportTo, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, "emberkeep:", err)
+			os.Exit(1)
+		}
+		return
+	}
 	switch *style {
 	case "lit":
 		startLook = lit
