@@ -87,9 +87,20 @@ Delver, Wright).
   that weapon type up. Levels unlock more of its skills and make the player
   stronger with it. The levels belong to the player, not to the item: a
   better sword found later starts at the player's sword level.
-- **One of each weapon type in a party.** In a party, two players cannot
-  use the same weapon type at once. Every member brings something
-  different, and players have a reason to level more than one weapon.
+- **One of each family in a party.** A party has at most one melee player,
+  one ranged, one magic and one healer, whatever weapon type each uses. So
+  a party is at most four, every member has a different job, and players
+  have a reason to level more than one family.
+- **Weapons are swapped outside combat and outside dungeons.** A player can
+  change weapon at any time in the open world when not in a fight. Inside
+  a dungeon the weapon is fixed: the party chooses its jobs before it goes
+  in.
+- **Players have a level too.** Besides weapon levels, the player has a
+  level of their own, which is an overall gain in power whatever weapon
+  they hold.
+- **A healing skill has two sides.** Each healing skill heals friends for
+  one amount or damages enemies for another. A healer is never without a
+  way to fight, and can level a healing weapon alone.
 
 Proposed, not yet decided. The weapon types are examples to show the shape:
 
@@ -98,7 +109,7 @@ Proposed, not yet decided. The weapon types are examples to show the shape:
 | Melee | Stands in front, holds enemies, hits hard up close | Sword and shield, great axe, spear, twin daggers |
 | Ranged | Deals damage from a distance, picks off the dangerous ones | Bow, crossbow, thrown axes |
 | Magic | Damage over an area, and control of where enemies can stand | Fire staff, frost staff, storm rod |
-| Healing | Keeps the group alive and makes it stronger | Ember censer, warding bell, herb satchel |
+| Healing | Keeps the group alive, and harms enemies with the same skills | Ember censer, warding bell, herb satchel |
 
 - A weapon type has about six skills. A new one unlocks every few levels,
   and the player slots four to use (see "Combat": few skills, big shapes).
@@ -110,22 +121,26 @@ Proposed, not yet decided. The weapon types are examples to show the shape:
   need not be the same.
 - Gear found in dungeons gives the numbers (damage, armour). The weapon's
   level gives the skills. Both matter, and neither replaces the other.
+- A two-sided healing skill is one shape on the ground: friends standing
+  in it are healed, and enemies standing in it are hurt. The player aims
+  it and does not choose a side.
+- A player's level gives health and a small bonus to everything. Weapon
+  levels give skills, and stay the larger part of a player's power.
 - Building and crafting are not a weapon. Every player can build on their
   own land. Tools level in the same way as weapons, later.
 
 Open:
 
-- Does "one of each weapon type" also mean at most one healer and one
-  guard, or only no two of the same type?
-- Can a player swap weapons in the middle of a fight, or only out of
-  combat? Proposed: carry two, swap out of combat, and the party rule is
-  checked at each swap.
-- If two players both want the bow, who gets it? Proposed: the first to
-  equip it; the other is told and must pick another.
-- How many levels does a weapon type have, and how long does one take?
-- Does a player have a level of their own besides weapon levels (health,
-  carrying), or is all growth in weapons and gear?
-- How does a healing weapon level when played alone?
+- The pitch says two to eight players, and a party is now at most four.
+  Do more than four play as two parties, in separate dungeon runs or in
+  one larger one?
+- If two players both want to be the melee player, who is? Proposed: the
+  first to hold a melee weapon when the party forms; the other is told and
+  must pick another family.
+- What does a player who dies or joins late in a dungeon do about their
+  weapon?
+- How many levels do a player and a weapon type have, and how long does one
+  take?
 
 ## Combat
 
@@ -164,7 +179,7 @@ the real lists are not decided.
 | Sword and shield | A shield sweep in a cone that makes enemies it hits attack the player | A stand that slows enemies inside it |
 | Bow | A fast shot along a narrow line | A rain of arrows on a circle |
 | Fire staff | A line of flame | A patch of fire under a group of enemies |
-| Ember censer | A wave of warmth in a cone that heals friends it passes | A circle of warmth that heals everyone in it |
+| Ember censer | A wave of heat in a cone that heals friends it passes and burns enemies | A circle of warmth that heals friends in it and scorches enemies |
 
 ## The land: one hexagon for each player
 
