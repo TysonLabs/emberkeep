@@ -51,6 +51,7 @@ The valley fills in around you over the first second or two.
 | `-model N` | Start in gear set `N`, from 1 to 3 |
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
+| `-plot` | Show the border of a player's hexagon of land from the start |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
@@ -127,6 +128,18 @@ to see the same character in three sets of gear: starter cloth, mid-game
 iron, and end-game ember-forged plate.
 
 ![One voxel character in starter cloth, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
+
+### A player's land
+
+In the design each player owns a hexagon of land, 5 acres for now (see
+[the game design](docs/design.md)). None of that is built yet, but you can
+see the size. Press H: a border of light is drawn on the ground round the
+middle of the valley, with a tall marker at the middle. Press H again for 2
+acres, again for 10, and again to hide it. The top left of the screen says
+which size is shown and whether you stand inside it. The border stops
+nobody.
+
+![A 5 acre hexagon's border of light across the valley, seen from a tree top](docs/images/plot-border.png)
 
 ### Light, ground cover and chipping
 

@@ -122,8 +122,12 @@ stand in the new land is still to be settled.
 - **A new hexagon for each player.** When a player joins the server for the
   first time, a new hexagon of land is placed next to the ones already
   there. It is that player's own, for good.
-- **A hexagon is an acre or two.** Two acres is 97 m from side to side, 193
-  blocks. That is room for a keep, fields, a mine and gardens.
+- **A hexagon is 5 acres, for now.** That is 153 m from side to side, 306
+  blocks, and a run of about 27 seconds. It should feel large and
+  fulfilling: land to be proud of, with room for a keep, fields, a mine and
+  gardens, and projects that take several sessions. The size can still
+  change before worlds are saved; the H key in the game shows it on the
+  ground.
 - **The owner shapes it.** The owner builds and landscapes as they like, and
   chooses the hexagon's biome and environment. All of the hexagon is the
   owner's to edit, right up to every edge. There is no rim that is held
@@ -154,8 +158,8 @@ stand in the new land is still to be settled.
 
 ![Seven hexagons placed in order of joining, each with its own biome, and dirt roads between their middles](images/hex-plan.png)
 
-The picture is a plan, not the game: a heart and six players' hexagons of
-two acres on open land, with the fogged land round them in grey.
+The picture is a plan, not the game, and not to scale: a heart and six
+players' hexagons on open land, with the fogged land round them in grey.
 
 Proposed, not yet decided:
 
@@ -169,7 +173,7 @@ Proposed, not yet decided:
 Open:
 
 - Who plays on one server: family and friends, or strangers too?
-- One acre or two? Can a player earn a second hexagon?
+- Can a player earn a second hexagon?
 - Can an owner let named friends build on their land?
 - Can monsters, weather or the dragon damage a player's land?
 - Does anything live in the fogged land, or do monsters live only in
