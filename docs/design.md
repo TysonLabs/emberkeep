@@ -303,6 +303,9 @@ Open:
 - **Ember-forged gear is the best of a tier.** It comes from the end boss
   in two ways: as a finished piece, by luck, or forged at the hearth from
   fragments.
+- **Everything is done at the hearth.** There are no separate stations.
+  A player crafts, forges from fragments, gilds, and breaks gear down at
+  their own hearth, and upgrades it with each tier's ember.
 - **Ember-forged gear can be gilded.** Gilding raises the power of an
   ember-forged piece further, in steps.
 - **Gilding never fails, and it is very costly.** A step always works and
@@ -540,9 +543,10 @@ Decided:
   enemy they faced.
 - **What a challenge unlocks is for show.** It gives no power in a fight.
   A player's land shows what they have done.
-- **Challenges are known.** A player can see every challenge of a tier
-  and what it unlocks, and sets one as their goal for a dungeon or for
-  the tier.
+- **Challenges are known, and they are extras.** A player can see every
+  challenge of a tier and what it unlocks. Nothing has to be chosen or
+  declared before a run: a challenge is earned whenever its conditions
+  are met. A party may earn more than one in the same run.
 - **A challenge is a different and harder way to play.** Each one asks
   the player to tackle the tier in a way of its own: a "hard mode" of a
   fight, such as leaving a boss's lesser enemies alive and defeating the
@@ -554,9 +558,6 @@ Proposed, not yet decided:
 
 - A tier has about eight challenges. Each player completes their own.
   Once unlocked, a decoration can be used without limit.
-- A party names the challenge it is attempting before the dungeon
-  starts. That fits the rule that nothing changes after the start. If
-  the challenge is failed, the run goes on as a plain run.
 - Examples for the spring tier:
 
 | Challenge | The different way to play | Unlocks |
@@ -570,11 +571,7 @@ Proposed, not yet decided:
 | Wrong tools | Defeat the elemental with no fire staff in the party, though it burns | A blossom tree |
 | No way back | Finish a solo dungeon without using a survival skill | A mosaic block of petals |
 
-Open:
-
-- May a party attempt more than one challenge in the same run?
-- Do the hearth's stations, such as a forge, come with each ember, or are
-  they built freely too?
+- Every member of the party who was in the run earns the challenge.
 
 Sizes and tools:
 
