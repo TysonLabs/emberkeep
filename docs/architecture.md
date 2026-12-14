@@ -240,21 +240,35 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 
 ## The character's animation
 
-`internal/pose` is stylised, not simulated: each movement is a simple curve.
+`internal/pose` is drawn, not simulated: each movement is a curve, and no
+forces are worked out.
 
 - An `Animator` holds the state between frames. `Advance` takes what the body
   is doing; `Pose` returns the joint angles and the height of the hips.
-- The style is a chunky, bouncy run: quick short strides, wide swings, and
-  nearly straight limbs.
-- The stride runs with the distance covered, so feet do not slide. A faster
-  body takes longer strides, swings its limbs wider, and leans further.
-- Knees fold a little as a leg swings through. Each arm goes with the
-  opposite leg.
-- On the ground the hips sit where the lower foot just touches it, plus a
-  small hop as the legs pass their widest. Feet never go into the ground.
+- The stride is drawn from life. A leg's stride is eight moments (`strideAt`):
+  the foot meets the ground, the knee gives under the weight, the body
+  passes over the foot, the foot pushes off, the heel kicks up, the folded
+  leg comes through, the knee drives up, and the shin reaches for the
+  ground. A smooth curve joins them (`through`).
+- There are three gaits, a walk, a jog and a sprint, each a set of angles
+  for those moments. The stride is blended from them by speed. A run folds
+  the knee far more than a walk and carries the arms bent.
+- Each arm goes with the opposite leg. The shoulders turn against the hips
+  (`Pose.Twist`, `Pose.HipTwist`), and the head stays facing ahead.
+- The stride runs with the distance covered. A faster body takes longer
+  strides and leans further. At a run the feet still slide a little: the
+  character is quick for its size, and a stride with no slide would be
+  too hurried to look human.
+- On the ground the hips sit where the lower foot touches it. In a run the
+  body also sinks as a leg takes the weight and floats between steps, with
+  both feet off the ground. Feet never go into the ground.
+- The legs have no ankle joint. The push off the toes shows as the foot
+  leaving the ground a little early.
+- The wrist keeps the weapon about level as the elbow bends.
+- Going backwards is the same stride run the other way, and smaller.
+  Sideways, the legs open and close.
 - A dodge roll tucks the body into a ball low to the ground and turns it
   right over (`Pose.Tumble`).
-- Walking backwards and sideways use the same stride, pointed that way.
 - In the air: a knee comes up while rising, and the arms spread while falling.
 - A landing crouches by how fast the fall was. A step down does not crouch.
 - In deep water: a stroke and a kick when moving, and treading water when

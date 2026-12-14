@@ -2,8 +2,8 @@
 // the angles of its joints. It draws nothing and does not depend on a
 // graphics library.
 //
-// The movement is stylised, not simulated. A stride, a jump, a landing and a
-// swimming stroke are each a simple curve, and the poses blend into one
+// The movement is drawn, not simulated. A stride, a jump, a landing and a
+// swimming stroke are each a curve, and the poses blend into one
 // another over a short time so nothing snaps.
 package pose
 
@@ -62,7 +62,11 @@ type Pose struct {
 
 	Lean  float64 // the torso tips forwards (positive) or back
 	Roll  float64 // the torso tips to the character's right (positive) or left
-	Twist float64 // the shoulders turn to the right (positive) of the hips
+	Twist float64 // the shoulders turn to the right (positive) of the way the body faces
+	// HipTwist is the turn of the hips, and the legs with them, to the
+	// right (positive) of the way the body faces. In a stride the hips
+	// turn one way as the shoulders turn the other.
+	HipTwist float64
 
 	HeadYaw   float64 // the head turns to the right (positive) of the torso
 	HeadPitch float64 // the head tips up (positive) or down
@@ -99,11 +103,16 @@ const rollHeight = 0.45
 // Tuning. Speeds are in blocks a second and rates are per second.
 const (
 	jog         = 9.0  // the ordinary speed on foot
-	strideBase  = 3.2  // length of a full stride (two steps) at a standstill, in blocks
-	strideGain  = 0.18 // extra stride length for each block a second of speed
-	hop         = 0.12 // how high the body bounces off the ground in each step, in blocks
+	strideBase  = 3.4  // length of a full stride (two steps) at a standstill, in blocks
+	strideGain  = 0.34 // extra stride length for each block a second of speed
+	sprint      = 14.0 // the speed of a flat-out run
+	stroll      = 3.0  // at this speed and under, the stride is a walk
+	sink        = 0.12 // how far the hips sink as a running leg takes the weight, in blocks
+	flight      = 0.13 // how far they rise from there to the top of the float between steps
+	hop         = 0.3  // the most the lower foot leaves the ground in a running step, in blocks
 	moveAt      = 2.0  // the speed at which the stride is at its full shape
 	blendRate   = 10.0 // how fast one kind of movement blends into another
+	moveRate    = 7.0  // how fast limbs open and close at the start and end of a stride
 	leanRate    = 7.0  // how fast the torso follows a change of speed
 	headRate    = 9.0  // how fast the head follows the eyes
 	landFade    = 4.0  // how fast a landing crouch recovers
@@ -188,12 +197,12 @@ func (a *Animator) Advance(in Input, dt float64) {
 	}
 	a.ahead = toward(a.ahead, ahead, blendRate, dt)
 	a.aside = toward(a.aside, aside, blendRate, dt)
-	a.moving = toward(a.moving, clamp(speed/moveAt, 0, 1), blendRate, dt)
+	a.moving = toward(a.moving, clamp(speed/moveAt, 0, 1), moveRate, dt)
 	// Leaving the ground is gentle. Meeting it is quick, as in life.
 	if airborne {
 		a.air = toward(a.air, 1, blendRate*1.4, dt)
 	} else {
-		a.air = toward(a.air, 0, blendRate*2.5, dt)
+		a.air = toward(a.air, 0, blendRate*1.6, dt)
 	}
 	a.swim = toward(a.swim, b2f(in.Swim), blendRate*0.6, dt)
 	a.rise = toward(a.rise, clamp(in.Up/12, -1, 1), blendRate, dt)
@@ -208,7 +217,7 @@ func (a *Animator) Advance(in Input, dt float64) {
 	}
 
 	// The torso tips into the way it is going, more the faster it goes.
-	a.lean = toward(a.lean, clamp(in.Forward*0.024, -0.12, 0.34), leanRate, dt)
+	a.lean = toward(a.lean, clamp(in.Forward*0.017, -0.1, 0.26), leanRate, dt)
 	a.roll = toward(a.roll, clamp(in.Right*0.012, -0.14, 0.14), leanRate, dt)
 
 	a.head[0] = toward(a.head[0], clamp(in.LookYaw, -maxHeadYaw, maxHeadYaw), headRate, dt)
@@ -232,7 +241,7 @@ func b2f(b bool) float64 {
 // limbs is the pose of the paired limbs for one kind of movement.
 type limbs struct {
 	hip, hipOut, knee, arm, armOut, elbow [2]float64
-	lean, twist                           float64
+	lean, twist, hipTwist                 float64
 }
 
 // mix adds a share of one set of limbs into another.
@@ -250,30 +259,141 @@ func (l *limbs) mix(o *limbs, share float64) {
 	each(&l.elbow, &o.elbow)
 	l.lean += (o.lean - l.lean) * share
 	l.twist += (o.twist - l.twist) * share
+	l.hipTwist += (o.hipTwist - l.hipTwist) * share
+}
+
+// A leg's stride is drawn from life, not from a sine wave. It is eight
+// moments, each a share of the way through the stride from the foot
+// meeting the ground:
+//
+//	0.00  the foot meets the ground ahead of the body
+//	0.08  the knee gives as it takes the weight
+//	0.16  the body passes over the foot
+//	0.32  the foot pushes off behind
+//	0.46  the heel kicks up as the leg starts forwards
+//	0.64  the folded leg passes under the body
+//	0.82  the knee drives up in front
+//	0.93  the shin swings out to reach for the ground
+//
+// The leg is on the ground for the first third and in the air for the
+// rest, so in a run both feet are off the ground twice in a stride.
+var strideAt = [8]float64{0, 0.08, 0.16, 0.32, 0.46, 0.64, 0.82, 0.93}
+
+// gait is the angle of the thigh and of the knee at each of those moments.
+type gait struct {
+	thigh, knee [8]float64
+	arm         float64 // how far the upper arm swings each way
+	elbow       float64 // how far the elbow is bent
+	twist       float64 // how far the shoulders turn each way
+}
+
+// The three gaits a stride is blended from, by speed.
+var (
+	walking = gait{
+		thigh: [8]float64{0.40, 0.26, 0.08, -0.32, -0.24, 0.14, 0.42, 0.44},
+		knee:  [8]float64{0.06, 0.22, 0.14, 0.22, 0.80, 1.00, 0.45, 0.10},
+		arm:   0.32, elbow: 0.25, twist: 0.10,
+	}
+	jogging = gait{
+		thigh: [8]float64{0.56, 0.36, 0.10, -0.52, -0.36, 0.32, 0.78, 0.68},
+		knee:  [8]float64{0.24, 0.50, 0.52, 0.22, 1.20, 1.50, 0.90, 0.38},
+		arm:   0.55, elbow: 1.25, twist: 0.20,
+	}
+	sprinting = gait{
+		thigh: [8]float64{0.62, 0.38, 0.08, -0.68, -0.48, 0.48, 1.02, 0.82},
+		knee:  [8]float64{0.26, 0.52, 0.54, 0.20, 1.65, 1.95, 1.15, 0.42},
+		arm:   0.85, elbow: 1.5, twist: 0.26,
+	}
+)
+
+// between returns the gait a share of the way from one to another.
+func between(a, b *gait, share float64) gait {
+	mid := func(x, y float64) float64 { return x + (y-x)*share }
+	g := gait{arm: mid(a.arm, b.arm), elbow: mid(a.elbow, b.elbow), twist: mid(a.twist, b.twist)}
+	for i := range g.thigh {
+		g.thigh[i], g.knee[i] = mid(a.thigh[i], b.thigh[i]), mid(a.knee[i], b.knee[i])
+	}
+	return g
+}
+
+// through returns the value a share t of the way through a stride, on a
+// smooth curve that passes through the eight values and joins its own
+// start, so a stride runs into the next with no jerk.
+func through(v *[8]float64, t float64) float64 {
+	t -= math.Floor(t)
+	const n = len(strideAt)
+	i := n - 1
+	for k := 1; k < n; k++ {
+		if t < strideAt[k] {
+			i = k - 1
+			break
+		}
+	}
+	at := func(k int) (float64, float64) { // the moment and value of key k, which may be a stride away
+		turn := math.Floor(float64(k) / float64(n))
+		k -= int(turn) * n
+		return strideAt[k] + turn, v[k]
+	}
+	t0, v0 := at(i)
+	t1, v1 := at(i + 1)
+	slope := func(k int) float64 {
+		ta, va := at(k - 1)
+		tb, vb := at(k + 1)
+		return (vb - va) / (tb - ta)
+	}
+	h := t1 - t0
+	x := (t - t0) / h
+	m0, m1 := slope(i)*h, slope(i+1)*h
+	x2, x3 := x*x, x*x*x
+	return (2*x3-3*x2+1)*v0 + (x3-2*x2+x)*m0 + (-2*x3+3*x2)*v1 + (x3-x2)*m1
+}
+
+// run is how much of the stride is a run, from 0 for a walk to 1.
+func (a *Animator) run() float64 { return ease((a.speed - stroll) / (jog - stroll)) }
+
+// gait returns the stride for the speed the body is going at.
+func (a *Animator) gait() gait {
+	if a.speed <= jog {
+		return between(&walking, &jogging, a.run())
+	}
+	return between(&jogging, &sprinting, clamp((a.speed-jog)/(sprint-jog), 0, 1))
 }
 
 // stride is the pose on the ground: standing when moving is 0, and a walk
 // or a run otherwise.
 func (a *Animator) stride() limbs {
 	var l limbs
-	// Big swings and nearly straight limbs: a chunky, bouncy run.
-	swing := clamp(0.35+0.05*a.speed, 0, 1.05) * a.moving // how far the thighs swing
-	fold := clamp(0.3+0.035*a.speed, 0, 0.9) * a.moving   // how far the knee folds as the leg comes through
+	g := a.gait()
+	// Going backwards is the same stride run the other way, and smaller.
+	// The change from one to the other is spread over a little sideways
+	// movement, so that turning about does not snap.
+	fwd := ease(0.5 + a.ahead/0.6)
+	size := a.moving * math.Abs(a.ahead) * (0.6 + 0.4*fwd)
+	var swing [2]float64 // 1 as a leg reaches forwards, -1 as it trails
 	for side := range l.hip {
-		at := a.phase + float64(side)*math.Pi // the left leg is half a stride behind
-		s, c := math.Sincos(at)
-		l.hip[side] = swing * s * a.ahead
-		l.hipOut[side] = swing * 0.45 * s * a.aside * (1 - 2*float64(side))
-		// The knee folds while the leg swings through to the front, and
-		// gives a little as it takes the weight.
-		l.knee[side] = fold*math.Max(0, c) + 0.14*a.moving*math.Max(0, -c)
-		// The arm goes with the opposite leg.
-		l.arm[side] = -swing * 1.1 * s * a.ahead
-		l.elbow[side] = 0.1 + a.moving*0.22 + 0.2*a.moving*math.Max(0, -s*a.ahead)
-		l.armOut[side] = 0.06 + 0.04*a.moving
+		t := a.phase/(2*math.Pi) + 0.5*float64(side) // the left leg is half a stride behind
+		thigh := through(&g.thigh, t)*fwd + through(&g.thigh, -t)*(1-fwd)
+		knee := through(&g.knee, t)*fwd + through(&g.knee, -t)*(1-fwd)
+		swing[side] = math.Cos(2 * math.Pi * (t - 0.9))
+		l.hip[side] = thigh * size
+		l.knee[side] = knee * a.moving * (0.45 + 0.55*math.Max(math.Abs(a.ahead), 0))
+		// Sideways, the legs open and close.
+		l.hipOut[side] = 0.4 * a.moving * math.Sin(2*math.Pi*t) * a.aside * (1 - 2*float64(side))
 	}
-	l.lean = a.lean
-	l.twist = 0.28 * a.moving * math.Sin(a.phase) * a.ahead
+	for side := range l.arm {
+		// The arm goes with the opposite leg. It bends more as it comes
+		// forwards and opens as it goes back, and in a run it is carried
+		// bent, as a runner's is.
+		c := swing[side] * a.ahead
+		l.arm[side] = a.moving * (-g.arm*c - 0.12*g.elbow)
+		l.elbow[side] = 0.1 + a.moving*(g.elbow-0.1-0.2*g.elbow*c)
+		l.armOut[side] = 0.06 + 0.07*a.moving
+	}
+	// The shoulders turn against the hips, and the torso nods a little as
+	// each foot lands.
+	l.twist = g.twist * a.moving * swing[Right] * a.ahead
+	l.hipTwist = -0.45 * l.twist
+	l.lean = a.lean + 0.03*a.moving*a.run()*math.Cos(4*math.Pi*(a.phase/(2*math.Pi)-0.04))
 	return l
 }
 
@@ -355,8 +475,8 @@ func (a *Animator) Pose() Pose {
 	b := a.body()
 	p := Pose{
 		Body: b,
-		Lean: l.lean, Roll: a.roll * (1 - swim), Twist: l.twist,
-		HeadYaw: a.head[0], HeadPitch: a.head[1] + 0.5*l.lean, // the head stays level as the torso tips
+		Lean: l.lean, Roll: a.roll * (1 - swim), Twist: l.twist, HipTwist: l.hipTwist,
+		HeadYaw: a.head[0] - 0.6*l.twist, HeadPitch: a.head[1] + 0.7*l.lean, // the head stays level and looks ahead as the torso tips and turns
 		Hip: l.hip, HipOut: l.hipOut, Knee: l.knee, Arm: l.arm, ArmOut: l.armOut, Elbow: l.elbow,
 		Breath:  0.5 - 0.5*math.Cos(a.breath),
 		Blended: [3]float64{a.moving, air, swim},
@@ -372,11 +492,16 @@ func (a *Animator) Pose() Pose {
 	// hips stay at standing height and the feet go where the legs take them.
 	grounded := math.Max(b.reach(p.Hip[Right], p.HipOut[Right], p.Knee[Right]), b.reach(p.Hip[Left], p.HipOut[Left], p.Knee[Left]))
 	free := math.Max(air, swim)
+	// In a run the body sinks as each leg takes its weight, and floats
+	// with both feet off the ground between steps. The legs have no
+	// ankles, so the push off the toes shows as the foot leaving the
+	// ground a little early.
+	float := 0.5 - 0.5*math.Cos(4*math.Pi*(a.phase/(2*math.Pi)-0.16))
+	running := b.HipHeight() - b.scale()*(sink-flight*float)
+	lift := clamp(running-grounded, 0, hop*b.scale())
+	// A landing crouch keeps the feet down.
+	grounded += lift * a.moving * a.run() * math.Abs(a.ahead) * (1 - clamp(a.crouch, 0, 1))
 	p.Hips = grounded + (b.HipHeight()-grounded)*free
-	// The bounce: both feet are off the ground for a moment as the legs
-	// pass their widest.
-	bounce := math.Sin(a.phase)
-	p.Hips += hop * b.scale() * a.moving * bounce * bounce * (1 - free)
 
 	// A dodge roll: the body tucks into a ball, low to the ground, and turns
 	// right over. The tuck is gone at both ends, so the roll starts and ends
@@ -388,9 +513,9 @@ func (a *Animator) Pose() Pose {
 			arm: [2]float64{0.9, 0.9}, elbow: [2]float64{1.7, 1.7},
 			hipOut: [2]float64{0.1, 0.1}, armOut: [2]float64{0.15, 0.15}, lean: 0.75,
 		}
-		now := limbs{hip: p.Hip, hipOut: p.HipOut, knee: p.Knee, arm: p.Arm, armOut: p.ArmOut, elbow: p.Elbow, lean: p.Lean, twist: p.Twist}
+		now := limbs{hip: p.Hip, hipOut: p.HipOut, knee: p.Knee, arm: p.Arm, armOut: p.ArmOut, elbow: p.Elbow, lean: p.Lean, twist: p.Twist, hipTwist: p.HipTwist}
 		now.mix(&ball, tuck)
-		p.Hip, p.HipOut, p.Knee, p.Arm, p.ArmOut, p.Elbow, p.Lean, p.Twist = now.hip, now.hipOut, now.knee, now.arm, now.armOut, now.elbow, now.lean, now.twist
+		p.Hip, p.HipOut, p.Knee, p.Arm, p.ArmOut, p.Elbow, p.Lean, p.Twist, p.HipTwist = now.hip, now.hipOut, now.knee, now.arm, now.armOut, now.elbow, now.lean, now.twist, now.hipTwist
 		p.Hips += (rollHeight*b.HipHeight() - p.Hips) * tuck
 		// The tuck changes the legs after their ground clearance was found.
 		// Keep the lowered body high enough that neither sole enters the ground.
