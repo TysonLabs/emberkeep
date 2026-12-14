@@ -264,6 +264,12 @@ Open:
   drop a finished piece of ember-forged gear for a player, it drops a
   fragment for them. A set number of fragments forges, at the hearth, the
   piece the player is missing. The number is not set.
+- **A finished piece from the end boss is rare.** It should be a thrill
+  when it drops, not something a player expects. Fragments are the usual
+  reward. How rare is set by play testing.
+- **Loot is for the weapon the player is using.** A weapon that drops is
+  of the weapon type in the player's hands, and armour that drops is of
+  that weapon's family. Fragments are free of this: they forge any piece.
 - **A second copy breaks down into a few fragments.** The end boss may
   drop a finished piece that the player already has. They can break it
   down, so a repeat is never wasted.
@@ -288,6 +294,11 @@ Open:
   never harms the piece. It costs a very large amount of materials and
   ember essence, and each further step on the same piece costs far more
   than the one before: the cost grows exponentially.
+- **A new tier does not make old gear worthless.** The more a piece is
+  gilded, the longer it stays worth wearing in later tiers. Each player
+  decides how much time and effort to put into gear.
+- **Charms are extras.** A charm is a fun trinket with a side effect. It
+  is not a source of power, and no player needs a certain charm.
 
 | Slot | What goes in it | What it gives |
 |---|---|---|
@@ -318,8 +329,8 @@ The four lines of armour:
 
 Where the luck is:
 
-- **What drops.** A drop is random in its slot, its line and its quality.
-  Solo dungeons give plain and fine pieces. The end boss gives each
+- **What drops.** A drop is random in its slot and its quality. Solo
+  dungeons give plain and fine pieces. The end boss gives each
   player a finished ember-forged piece, or a fragment.
 - **How good it is.** The numbers on a piece fall within a range for its
   tier and quality. A fine or ember-forged piece also carries one or two
@@ -360,6 +371,14 @@ Gilding:
   much as the four before it together. Most players will stop at two or
   three; the fifth is for the most devoted.
 - A second copy broken down gives about three fragments.
+- How gilding carries into the next tier: a new ember-forged piece of the
+  next tier is about as strong as a piece of this tier gilded three
+  times. So a piece gilded four or five times is still better than new
+  gear a tier later, and one gilded once or twice is replaced.
+- Examples of charms: a lantern that burns a different colour in each
+  tier; a ring that leaves flowers where its wearer walks; a token that
+  makes a defeated enemy burst into embers; a bell that rings when a
+  chest is near.
 - A gilded piece keeps its traits. A player who wants other traits forges
   a new piece and gilds again.
 
@@ -372,13 +391,8 @@ Other:
 
 ### Open
 
-- How many fragments make a piece, and how often does the end boss drop a
-  finished one?
-- Does loot lean toward the family a player held in the run, or is the
-  line fully random?
-- Does a new tier make the old tier's gilded gear worthless, or does
-  gilding carry some worth forward?
-- What do charms do, and are lanterns a charm or a tool of their own?
+- How many fragments make a piece? Set by play testing.
+- Are lanterns a charm or a tool of their own?
 - Is ember essence the same thing as the embers fed to the hearth, or a
   second thing made from them?
 
