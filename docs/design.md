@@ -71,16 +71,61 @@ valley looks and plays differently in each season.
 | Autumn | A rotting forest that has grown underground |
 | Winter | Frozen deeps, and the road across the ice to the dragon |
 
-## Roles
+## The player and their weapons
 
-Four roles. Together they teach how a group fights.
+Decided. This replaces an earlier plan of four fixed roles (Warden, Kindler,
+Delver, Wright).
 
-| Role | Job |
-|---|---|
-| Warden | Stands in front and takes the hits |
-| Kindler | Tends the fire, heals and protects |
-| Delver | Fast and fragile, deals the damage |
-| Wright | Builder and crafter, sets traps and repairs |
+- **There are no classes.** Everyone is simply a player. Nothing is chosen
+  at the start that cannot be changed.
+- **The weapon is the role.** Skills, abilities and perks belong to the
+  weapon in the player's hands. Swapping weapons changes what the player
+  does for the group, or how they play alone.
+- **Four families of weapon:** melee, ranged, magic and healing. Each family
+  has several weapon types, and each type plays in its own way.
+- **A weapon type grows with use.** Using a weapon and its abilities levels
+  that weapon type up. Levels unlock more of its skills and make the player
+  stronger with it. The levels belong to the player, not to the item: a
+  better sword found later starts at the player's sword level.
+- **One of each weapon type in a party.** In a party, two players cannot
+  use the same weapon type at once. Every member brings something
+  different, and players have a reason to level more than one weapon.
+
+Proposed, not yet decided. The weapon types are examples to show the shape:
+
+| Family | Job in a group | Weapon types |
+|---|---|---|
+| Melee | Stands in front, holds enemies, hits hard up close | Sword and shield, great axe, spear, twin daggers |
+| Ranged | Deals damage from a distance, picks off the dangerous ones | Bow, crossbow, thrown axes |
+| Magic | Damage over an area, and control of where enemies can stand | Fire staff, frost staff, storm rod |
+| Healing | Keeps the group alive and makes it stronger | Ember censer, warding bell, herb satchel |
+
+- A weapon type has about six skills. A new one unlocks every few levels,
+  and the player slots four to use (see "Combat": few skills, big shapes).
+- Each weapon type has one job in its family that is clearest. A sword and
+  shield guards, a great axe deals damage, twin daggers are fast and
+  fragile.
+- Perks are small lasting bonuses, chosen as the weapon levels: a few
+  choices, each between two options, so two players with the same weapon
+  need not be the same.
+- Gear found in dungeons gives the numbers (damage, armour). The weapon's
+  level gives the skills. Both matter, and neither replaces the other.
+- Building and crafting are not a weapon. Every player can build on their
+  own land. Tools level in the same way as weapons, later.
+
+Open:
+
+- Does "one of each weapon type" also mean at most one healer and one
+  guard, or only no two of the same type?
+- Can a player swap weapons in the middle of a fight, or only out of
+  combat? Proposed: carry two, swap out of combat, and the party rule is
+  checked at each swap.
+- If two players both want the bow, who gets it? Proposed: the first to
+  equip it; the other is told and must pick another.
+- How many levels does a weapon type have, and how long does one take?
+- Does a player have a level of their own besides weapon levels (health,
+  carrying), or is all growth in weapons and gear?
+- How does a healing weapon level when played alone?
 
 ## Combat
 
@@ -95,7 +140,8 @@ earlier plan of tab targeting with some ground skills.
   lesson the game teaches. The dragon's breath is a cone that sweeps.
 - **Soft aim assist.** A basic attack leans towards the enemy nearest the
   aim, so a new or young player lands hits without exact aim.
-- **Few skills, big shapes.** Each role has four to six skills. Enemy shapes
+- **Few skills, big shapes.** Each weapon type has about six skills, and a
+  player uses four at a time. Enemy shapes
   are slow and easy to read. This keeps the ground clear and long sessions
   comfortable.
 - **Healing is a place, not an aim.** A heal is a circle on the ground or
@@ -110,16 +156,15 @@ of blocks, and co-op fights against monsters forgive network delay. It
 costs more to build than targeted skills: shapes to draw and test, a dodge,
 and more care for each monster.
 
-Each role gets shapes of its own:
+Each weapon gets shapes of its own. These are examples to show the shape;
+the real lists are not decided.
 
-| Role | A close shape | A placed shape |
+| Weapon | A close shape | A placed shape |
 |---|---|---|
-| Warden | A shield sweep in a cone that makes enemies it hits attack the Warden | A stand that slows enemies inside it |
-| Kindler | A line of flame that also warms friends it passes | A circle of warmth that heals everyone in it |
-| Delver | A fast strike in a narrow cone | A patch of fire under a group of enemies |
-| Wright | A hammer blow in a small circle that also repairs a wall | A trap, or a barricade |
-
-These skills are examples to show the shape. The real lists are not decided.
+| Sword and shield | A shield sweep in a cone that makes enemies it hits attack the player | A stand that slows enemies inside it |
+| Bow | A fast shot along a narrow line | A rain of arrows on a circle |
+| Fire staff | A line of flame | A patch of fire under a group of enemies |
+| Ember censer | A wave of warmth in a cone that heals friends it passes | A circle of warmth that heals everyone in it |
 
 ## The land: one hexagon for each player
 

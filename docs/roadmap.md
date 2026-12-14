@@ -13,7 +13,7 @@ Milestones in build order. Each one ends with something you can run.
 | 7 | Characters: health, stats, inventory, and gear, stored in a database | Not started |
 | 8 | A generated dungeon instance with a boss and a loot chest | Not started |
 | 9 | Seasons and weather | Not started |
-| 10 | Roles, abilities, and quests | Not started |
+| 10 | Weapons with their own skills and levels, and quests | Not started |
 | 11 | Ray traced lighting | Not started (baked sun light and shadows are in) |
 | 12 | The dragon | Not started |
 
