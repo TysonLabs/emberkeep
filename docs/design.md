@@ -71,6 +71,38 @@ valley looks and plays differently in each season.
 | Autumn | A rotting forest that has grown underground |
 | Winter | Frozen deeps, and the road across the ice to the dragon |
 
+This table is an early sketch. Only spring is decided, as the first tier
+below. The others are ideas for later tiers.
+
+## Tiers
+
+Decided.
+
+- **The game grows in tiers.** A tier is a set of dungeons with one end
+  dungeon that closes it (see "The player and their weapons" for the two
+  kinds of dungeon). The number of tiers is open ended: new tiers are
+  added as new content is released.
+- **A player moves on by completing the end dungeon.** Each player who
+  completes a tier's end dungeon may enter the next tier. A player who
+  was not in that run has not moved on.
+- **The first tier is spring, and it is small and simple.** It takes one
+  part of the season as its theme: flowers and growing things. Its
+  dungeons are places of nature in spring.
+- **The first end boss is a creature of nature:** a nature dragon or a
+  nature elemental. Which one is not decided.
+
+Proposed, not yet decided:
+
+- The first end boss is an elemental, not a dragon: a great body of roots,
+  thorns and blossom that has grown round a lost ember and will not give
+  it up. That keeps "dragon" for the one under the mountain, and it fits
+  the story: the creatures of the deep gather round the embers.
+- The first tier has two or three solo dungeons and one end dungeon: a
+  flooded root cellar, an overgrown glasshouse, a hollow under an old
+  tree, and then the elemental's garden.
+- The first tier uses levels 1 to 10. A later tier may raise the cap
+  toward the ceiling of 100.
+
 ## The player and their weapons
 
 Decided. This replaces an earlier plan of four fixed roles (Warden, Kindler,
@@ -203,12 +235,7 @@ Proposed, not yet decided:
 
 Open:
 
-- What is a tier? Proposed: each season is a tier. Its named dungeon (see
-  "Seasons and weather") is the end dungeon, and smaller solo dungeons
-  round the land prepare players for it.
 - Does a party in a solo dungeon gain levels as fast as a player alone?
-- Does each player have to complete a tier's end dungeon to move on, or
-  does one completion open the next tier for the whole server?
 - How many players may one server hold? Six hexagons fit today. More than
   four players would play as more than one party.
 - How long does a level take, for a player and for a weapon type?
