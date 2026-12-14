@@ -223,9 +223,10 @@ func (p *props) patch(px, pz int) rl.Mesh {
 	return m
 }
 
-// draw renders the patches near a point, sculpting those not yet made and
-// dropping those now far away. It must be called inside the 3D view.
-func (p *props) draw(x, z float32) {
+// trim drops patches that are now far from a point. It also runs in the plain
+// look, when props are not drawn, so changing looks does not keep distant GPU
+// meshes alive.
+func (p *props) trim(x, z float32) {
 	const reach = propReach
 	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for k, m := range p.patches {
@@ -236,6 +237,13 @@ func (p *props) draw(x, z float32) {
 			delete(p.patches, k)
 		}
 	}
+}
+
+// draw renders the patches near a point, sculpting those not yet made. It
+// must be called inside the 3D view.
+func (p *props) draw(x, z float32) {
+	const reach = propReach
+	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for pz := mz - reach; pz <= mz+reach; pz++ {
 		for px := mx - reach; px <= mx+reach; px++ {
 			if px < 0 || pz < 0 || px >= world.WorldSizeX/propSpan || pz >= world.WorldSizeZ/propSpan {

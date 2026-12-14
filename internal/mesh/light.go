@@ -213,6 +213,13 @@ func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
 				}
 				for i := range sides {
 					s := &sides[i]
+					if !b.Opaque() {
+						nx, ny, nz := l.ox+x+s.offset[0], l.oy+y+s.offset[1], l.oz+z+s.offset[2]
+						if p := w.PartAt(nx, ny, nz); p != nil {
+							out.Water.addPartGapFace(b, p, [3]int{x, y, z}, s, waterAlpha)
+							continue
+						}
+					}
 					if !faceVisible(w, b, l.ox+x+s.offset[0], l.oy+y+s.offset[1], l.oz+z+s.offset[2]) {
 						continue
 					}

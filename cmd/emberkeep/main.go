@@ -486,7 +486,13 @@ func (g *game) chipAway() build.Edit {
 	if !g.reachable() {
 		return build.Edit{}
 	}
-	return build.Chip(g.valley, g.rayFrom, g.rayDir, armReach+boom+boomLift, chipRadius)
+	reach := armReach
+	if g.third && !g.flying {
+		// The third-person ray starts behind and above the eye, so it needs
+		// enough line to reach the same blocks as the player's arm.
+		reach += boom + boomLift
+	}
+	return build.Chip(g.valley, g.rayFrom, g.rayDir, reach, chipRadius)
 }
 
 // reachable reports whether there is a target and it is still within reach.

@@ -47,7 +47,38 @@ func (m *Mesh) addPart(w *world.World, b world.BlockID, p *world.Part, cell, ori
 						float32(wx) + (float32(sx)+0.5+s.normal[0]*0.5)/n,
 						float32(wy) + (float32(sy)+0.5+s.normal[1]*0.5)/n,
 						float32(wz) + (float32(sz)+0.5+s.normal[2]*0.5)/n,
-					}))
+					}), 255)
+				}
+			}
+		}
+	}
+}
+
+// addPartGapFace adds the pieces of a whole block face that meet holes in a
+// parted neighbour. It is used for water: water normally hides its face
+// against an opaque block, but must remain visible through pieces chipped out
+// of that block.
+func (m *Mesh) addPartGapFace(b world.BlockID, p *world.Part, cell [3]int, s *side, alpha uint8) {
+	const n = world.Parts
+	for sy := 0; sy < n; sy++ {
+		for sz := 0; sz < n; sz++ {
+			for sx := 0; sx < n; sx++ {
+				small := [3]int{sx, sy, sz}
+				neighbour := small
+				onFace := false
+				for axis, d := range s.offset {
+					switch d {
+					case -1:
+						onFace = small[axis] == 0
+						neighbour[axis] = n - 1
+					case 1:
+						onFace = small[axis] == n-1
+						neighbour[axis] = 0
+					}
+				}
+				if onFace && !p.Has(neighbour[0], neighbour[1], neighbour[2]) {
+					colour := [3]uint8{s.shade, s.shade, s.shade}
+					m.addSmallFace(cell, small, s, b.Tile(s.face), colour, alpha)
 				}
 			}
 		}
@@ -72,7 +103,7 @@ func partFaceVisible(w *world.World, x, y, z, sx, sy, sz int) bool {
 // addSmallFace adds one face of a small cube. The texture is the piece of
 // the block's tile that the face covers, so a parted block's pattern lines
 // up with its neighbours'.
-func (m *Mesh) addSmallFace(cell, small [3]int, s *side, tile world.Tile, colour [3]uint8) {
+func (m *Mesh) addSmallFace(cell, small [3]int, s *side, tile world.Tile, colour [3]uint8, alpha uint8) {
 	const n = world.Parts
 	u0, v0, u1, v1 := atlas.UV(tile)
 	// The middle of the small cube, measured in blocks from the middle of
@@ -92,6 +123,6 @@ func (m *Mesh) addSmallFace(cell, small [3]int, s *side, tile world.Tile, colour
 		across, along = across+0.5, along+0.5
 		m.UVs = append(m.UVs, u0+(u1-u0)*across, v1+(v0-v1)*along)
 		m.Normals = append(m.Normals, s.normal[0], s.normal[1], s.normal[2])
-		m.Colors = append(m.Colors, colour[0], colour[1], colour[2], 255)
+		m.Colors = append(m.Colors, colour[0], colour[1], colour[2], alpha)
 	}
 }

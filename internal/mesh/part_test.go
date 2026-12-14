@@ -83,6 +83,37 @@ func TestSmallCubesAreHiddenAndShownLikeBlocks(t *testing.T) {
 	}
 }
 
+func TestWaterShowsThroughHolesInAPartedNeighbour(t *testing.T) {
+	for name, build := range map[string]Builder{"blocky": Build, "lit": BuildLit} {
+		w := worldWith(t, map[[3]int]world.BlockID{
+			{40, 10, 40}: world.Water,
+			{41, 10, 40}: world.Stone,
+		})
+		w.Carve(41, 10, 40, topHalfGone)
+		m := build(w, 1, 0, 1).Water
+		seen := 0
+		for i := 0; i < m.VertexCount(); i += vertsPerFace {
+			if m.Normals[i*3] != 1 {
+				continue
+			}
+			seen++
+			for j := 0; j < vertsPerFace; j++ {
+				v := vertex(&m, i+j)
+				if v[0] != 9 || v[1] < 10.5 || v[1] > 11 || v[2] < 8 || v[2] > 9 {
+					t.Fatalf("%s: water face through the chipped block is at %v", name, v)
+				}
+				if m.Colors[(i+j)*4+3] != waterAlpha {
+					t.Fatalf("%s: water face through the chipped block has alpha %d", name, m.Colors[(i+j)*4+3])
+				}
+			}
+		}
+		if seen != small*small/2 {
+			t.Errorf("%s: found %d water faces through the chipped half, want %d", name, seen, small*small/2)
+		}
+		checkShape(t, &m)
+	}
+}
+
 func TestTheInsideOfAGrassBlockIsEarth(t *testing.T) {
 	w := worldWith(t, map[[3]int]world.BlockID{{40, 10, 40}: world.Grass})
 	w.Carve(40, 10, 40, topHalfGone)

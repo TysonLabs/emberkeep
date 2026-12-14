@@ -305,7 +305,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 			rl.DrawMesh(d.opaque, s.material, d.at)
 		}
 	}
-	if s.look == lit && s.props != nil {
+	if s.prepareProps(cam.X, cam.Z) {
 		s.props.draw(cam.X, cam.Z)
 	}
 	if who != nil {
@@ -332,6 +332,16 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 	if reticule {
 		drawReticule(int32(rl.GetScreenWidth())/2, int32(rl.GetScreenHeight())/2)
 	}
+}
+
+// prepareProps maintains the GPU patch cache for every look, and reports
+// whether the patches should be drawn in this one.
+func (s *scene) prepareProps(x, z float32) bool {
+	if s.props == nil {
+		return false
+	}
+	s.props.trim(x, z)
+	return s.look == lit
 }
 
 // look is how the world is lit.

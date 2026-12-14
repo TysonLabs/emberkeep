@@ -101,6 +101,13 @@ func Build(w *world.World, cx, cy, cz int) *ChunkMesh {
 				}
 				for i := range sides {
 					s := &sides[i]
+					if !b.Opaque() {
+						nx, ny, nz := ox+x+s.offset[0], oy+y+s.offset[1], oz+z+s.offset[2]
+						if p := w.PartAt(nx, ny, nz); p != nil {
+							m.addPartGapFace(b, p, [3]int{x, y, z}, s, alpha)
+							continue
+						}
+					}
 					if faceVisible(w, b, ox+x+s.offset[0], oy+y+s.offset[1], oz+z+s.offset[2]) {
 						m.addFace(x, y, z, s, b.Tile(s.face), alpha)
 					}
