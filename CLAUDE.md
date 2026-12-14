@@ -17,7 +17,7 @@ game design, the architecture decisions, and the roadmap.
   `-pose run -orbit 120` (with `-third`) to check the character: `-pose`
   takes stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread,
   and `-orbit` turns the camera round the character in degrees. `-model N`
-  picks one of the gear sets in `cmd/emberkeep/voxel.go`, and `-boom N` sets
+  picks one of the gear sets in `cmd/internal/figure/voxel.go`, and `-boom N` sets
   the camera distance for a closer picture. `-look plain` draws the world without the
   sun, shadows and ground cover (`internal/mesh/light.go`,
   `cmd/emberkeep/props.go`), and `-demo -chips` also knocks pieces out of the
