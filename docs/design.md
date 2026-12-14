@@ -115,8 +115,14 @@ Delver, Wright).
   has a way to fight, and can level a support weapon alone. A skill is
   named for what it is, and is not one flash of light that either heals
   or harms.
+- **The support weapons are the ember censer, the warding bell, the war
+  drum and the herb satchel.** They differ in their mix. An ember censer
+  mostly heals, a warding bell mostly protects, a war drum mostly
+  strengthens friends, and a herb satchel mends friends and poisons
+  enemies. Their skills are not decided.
 
-Proposed, not yet decided. The weapon types are examples to show the shape:
+Proposed, not yet decided, but for the support row. The melee, ranged and
+magic weapon types are examples to show the shape:
 
 | Family | Job in a group | Weapon types |
 |---|---|---|
@@ -135,9 +141,6 @@ Proposed, not yet decided. The weapon types are examples to show the shape:
   need not be the same.
 - Gear found in dungeons gives the numbers (damage, armour). The weapon's
   level gives the skills. Both matter, and neither replaces the other.
-- Support weapons differ in their mix. An ember censer mostly heals, a
-  warding bell mostly protects, a war drum mostly strengthens friends, and
-  a herb satchel mends friends and poisons enemies.
 - A support skill may still do two things with one shape where that fits
   the skill: a ring of embers that warms friends inside it and burns
   enemies that cross it. That is a choice for each skill, not a rule.
