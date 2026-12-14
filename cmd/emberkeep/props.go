@@ -1,0 +1,286 @@
+package main
+
+import (
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/mesh"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// Props are the small things that grow and lie on the ground in the soft
+// look: tufts of grass, flowers, bushes and stones. They are sculpted from
+// the same small voxels as the character. They are part of the mock-up: they
+// are only drawn, nothing collides with them, and they are not items.
+
+// slab is one box of a prop, in voxels. x and z are measured from the
+// middle of the prop and y from the ground. Both corners are included.
+type slab struct {
+	x0, y0, z0, x1, y1, z1 int
+	c                      rl.Color
+}
+
+// prop is one thing to scatter.
+type prop []slab
+
+var (
+	blade  = rgb(86, 168, 62)
+	blade2 = rgb(66, 146, 52)
+	blade3 = rgb(112, 188, 74)
+	stem   = rgb(58, 128, 48)
+	rock   = rgb(132, 134, 140)
+	rock2  = rgb(108, 110, 118)
+	moss   = rgb(84, 140, 70)
+	leaf   = rgb(44, 118, 48)
+	leaf2  = rgb(60, 138, 56)
+)
+
+// tufts of grass: a few blades of different heights.
+var tufts = []prop{
+	{{-3, 0, -1, -3, 4, -1, blade}, {0, 0, 0, 0, 7, 0, blade2}, {2, 0, -3, 2, 5, -3, blade3}, {-1, 0, 3, -1, 3, 3, blade}, {3, 0, 2, 3, 6, 2, blade2}},
+	{{-2, 0, 2, -2, 6, 2, blade3}, {1, 0, -2, 1, 4, -2, blade}, {3, 0, 1, 3, 3, 1, blade2}, {-4, 0, -3, -4, 5, -3, blade2}},
+	{{0, 0, -4, 0, 3, -4, blade}, {-3, 0, 0, -3, 8, 0, blade2}, {2, 0, 3, 2, 5, 3, blade3}, {4, 0, -1, 4, 4, -1, blade}, {-1, 0, 4, -1, 2, 4, blade3}, {1, 0, 0, 1, 5, 0, blade}},
+}
+
+// flower gives a flower on a stem, with petals of one colour.
+func flower(petal rl.Color, tall int) prop {
+	heart := rgb(250, 214, 80)
+	return prop{
+		{0, 0, 0, 0, tall, 0, stem},
+		{1, 2, 0, 2, 2, 0, blade}, // a leaf
+		{-1, tall + 1, 0, 1, tall + 1, 0, petal},
+		{0, tall + 1, -1, 0, tall + 1, 1, petal},
+		{0, tall + 1, 0, 0, tall + 2, 0, heart},
+		{-3, 0, 2, -3, 3, 2, blade2},
+		{2, 0, -3, 2, 4, -3, blade3},
+	}
+}
+
+var flowers = []prop{
+	flower(rgb(226, 70, 62), 6),
+	flower(rgb(244, 236, 240), 5),
+	flower(rgb(120, 130, 232), 7),
+	flower(rgb(246, 176, 60), 5),
+}
+
+var stones = []prop{
+	{{-4, 0, -3, 3, 2, 2, rock}, {-3, 3, -2, 2, 3, 1, rock}, {-2, 4, -1, 0, 4, 0, rock2}, {-5, 0, -1, -5, 1, 1, rock2}, {1, 4, -2, 2, 4, -1, moss}},
+	{{-2, 0, -2, 2, 1, 2, rock2}, {-1, 2, -1, 1, 2, 1, rock}, {3, 0, -1, 4, 0, 0, rock}},
+	{{-6, 0, -4, 5, 3, 4, rock}, {-5, 4, -3, 3, 5, 3, rock}, {-3, 6, -2, 1, 7, 1, rock2}, {-7, 0, -2, -7, 2, 1, rock2}, {6, 0, -1, 6, 1, 2, rock2}, {-4, 6, -3, -2, 6, -3, moss}, {2, 6, 0, 3, 6, 2, moss}},
+}
+
+var bushes = []prop{
+	{{-4, 1, -4, 4, 5, 4, leaf}, {-5, 2, -3, 5, 4, 3, leaf}, {-3, 2, -5, 3, 4, 5, leaf2}, {-3, 6, -3, 3, 7, 3, leaf2}, {-1, 8, -1, 1, 8, 1, leaf}, {0, 0, 0, 0, 0, 0, stem}},
+	{{-3, 1, -3, 3, 4, 3, leaf2}, {-4, 2, -2, 4, 3, 2, leaf}, {-2, 5, -2, 2, 5, 2, leaf}, {-1, 6, -1, 0, 6, 0, leaf2}},
+}
+
+// The five faces of a box that can be seen from above the ground, each with
+// its brightness and four corners. A corner picks the low (0) or high (1) end
+// of the box on each axis. Corners run anticlockwise seen from outside.
+var slabFaces = [5]struct {
+	shade   float32
+	corners [4][3]int
+}{
+	{1.00, [4][3]int{{0, 1, 0}, {0, 1, 1}, {1, 1, 1}, {1, 1, 0}}}, // top
+	{0.84, [4][3]int{{1, 0, 0}, {1, 1, 0}, {1, 1, 1}, {1, 0, 1}}}, // +x
+	{0.70, [4][3]int{{0, 0, 1}, {0, 1, 1}, {0, 1, 0}, {0, 0, 0}}}, // -x
+	{0.78, [4][3]int{{1, 0, 1}, {1, 1, 1}, {0, 1, 1}, {0, 0, 1}}}, // +z
+	{0.90, [4][3]int{{0, 0, 0}, {0, 1, 0}, {1, 1, 0}, {1, 0, 0}}}, // -z
+}
+
+// propSpan is the side of one patch of props, in blocks. Each patch is one
+// mesh.
+const propSpan = world.ChunkSize
+
+// propReach is how many patches away from the camera's own patch props are
+// drawn: about 110 blocks.
+const propReach = 3
+
+// props holds the patches near the camera.
+type props struct {
+	w       *world.World
+	patches map[[2]int]rl.Mesh // by patch coordinates; an empty patch has no vertices
+}
+
+func newProps(w *world.World) *props {
+	return &props{w: w, patches: make(map[[2]int]rl.Mesh)}
+}
+
+// chance turns a column and a salt into a number from 0 up to 1, the same
+// every time.
+func chance(x, z int, salt uint32) float32 {
+	h := uint32(x)*0x9E3779B1 ^ uint32(z)*0x85EBCA77 ^ salt*0xC2B2AE3D
+	h ^= h >> 15
+	h *= 0x2C1B3C6D
+	h ^= h >> 12
+	h *= 0x297A2D39
+	h ^= h >> 15
+	return float32(h&0xFFFFFF) / 0x1000000
+}
+
+// ground finds the natural block a prop can stand on in a column: the
+// highest one with open air above it. Leaves and trunks overhead are passed
+// by; anything built overhead means there is no such place.
+func ground(w *world.World, x, z int) (y int, b world.BlockID, ok bool) {
+	above := world.Air
+	for y := world.WorldSizeY - 1; y >= 0; y-- {
+		b := w.At(x, y, z)
+		switch b {
+		case world.Grass, world.Sand, world.Stone:
+			return y, b, above == world.Air
+		case world.Air, world.Leaves, world.Log, world.Water:
+		default:
+			return 0, world.Air, false
+		}
+		above = b
+	}
+	return 0, world.Air, false
+}
+
+// pick chooses what, if anything, stands on a block.
+func pick(b world.BlockID, x, z int) prop {
+	r, which := chance(x, z, 1), chance(x, z, 2)
+	from := func(list []prop) prop { return list[int(which*float32(len(list)))%len(list)] }
+	// Grass grows thicker in some places than in others.
+	lush := 0.5 + mesh.Patchiness(float32(x), float32(z))
+	switch b {
+	case world.Grass:
+		switch {
+		case r < 0.11*lush:
+			return from(tufts)
+		case r < 0.11*lush+0.02:
+			return from(flowers)
+		case r < 0.11*lush+0.026:
+			return from(bushes)
+		case r < 0.11*lush+0.031:
+			return from(stones)
+		}
+	case world.Sand:
+		if r < 0.008 {
+			return from(stones)
+		}
+	case world.Stone:
+		if r < 0.02 {
+			return from(stones)
+		}
+	}
+	return nil
+}
+
+// patch sculpts every prop in one patch into a single mesh.
+func (p *props) patch(px, pz int) rl.Mesh {
+	var pos []float32
+	var col []uint8
+	for z := pz * propSpan; z < (pz+1)*propSpan; z++ {
+		for x := px * propSpan; x < (px+1)*propSpan; x++ {
+			y, b, ok := ground(p.w, x, z)
+			if !ok {
+				continue
+			}
+			kind := pick(b, x, z)
+			if kind == nil {
+				continue
+			}
+			top, light := mesh.SoftTop(p.w, x, y, z)
+			// Stand it a little off the middle of the block, sunk a touch
+			// into the ground, and turned one of four ways.
+			cx := float32(x) + 0.5 + (chance(x, z, 3)-0.5)*0.4
+			cz := float32(z) + 0.5 + (chance(x, z, 4)-0.5)*0.4
+			turn := int(chance(x, z, 5) * 4)
+			for i, s := range kind {
+				tone := 0.92 + 0.16*chance(x*7+i, z*13+i, 6)
+				lo := [3]float32{float32(s.x0), float32(s.y0), float32(s.z0)}
+				hi := [3]float32{float32(s.x1 + 1), float32(s.y1 + 1), float32(s.z1 + 1)}
+				for _, f := range slabFaces {
+					for _, k := range [6]int{0, 1, 2, 0, 2, 3} {
+						var v [3]float32
+						for a := 0; a < 3; a++ {
+							v[a] = lo[a]
+							if f.corners[k][a] == 1 {
+								v[a] = hi[a]
+							}
+						}
+						// Blades stand on the middle of their voxel.
+						vx, vz := v[0]-0.5, v[2]-0.5
+						for t := 0; t < turn; t++ {
+							vx, vz = -vz, vx
+						}
+						pos = append(pos, cx+vx*vox, top-vox+v[1]*vox, cz+vz*vox)
+						for ch, base := range [3]uint8{s.c.R, s.c.G, s.c.B} {
+							col = append(col, shadeByte(base, f.shade*tone*light[ch]))
+						}
+						col = append(col, 255)
+					}
+				}
+			}
+		}
+	}
+	if len(pos) == 0 {
+		return rl.Mesh{}
+	}
+	m := rl.Mesh{VertexCount: int32(len(pos) / 3), TriangleCount: int32(len(pos) / 9), Vertices: &pos[0], Colors: &col[0]}
+	rl.UploadMesh(&m, false)
+	m.Vertices, m.Colors = nil, nil
+	return m
+}
+
+// draw renders the patches near a point, sculpting those not yet made and
+// dropping those now far away. It must be called inside the 3D view.
+func (p *props) draw(x, z float32) {
+	const reach = propReach
+	mx, mz := int(x)/propSpan, int(z)/propSpan
+	for k, m := range p.patches {
+		if abs(k[0]-mx) > reach+1 || abs(k[1]-mz) > reach+1 {
+			if m.VertexCount > 0 {
+				rl.UnloadMesh(&m)
+			}
+			delete(p.patches, k)
+		}
+	}
+	for pz := mz - reach; pz <= mz+reach; pz++ {
+		for px := mx - reach; px <= mx+reach; px++ {
+			if px < 0 || pz < 0 || px >= world.WorldSizeX/propSpan || pz >= world.WorldSizeZ/propSpan {
+				continue
+			}
+			k := [2]int{px, pz}
+			m, made := p.patches[k]
+			if !made {
+				m = p.patch(px, pz)
+				p.patches[k] = m
+			}
+			if m.VertexCount > 0 {
+				rl.DrawMesh(m, voxMaterial, identity)
+			}
+		}
+	}
+}
+
+// forget drops the patches over the given chunks, so they are sculpted again
+// from the world as it now is.
+func (p *props) forget(chunks [][3]int) {
+	for _, c := range chunks {
+		k := [2]int{c[0], c[2]}
+		if m, made := p.patches[k]; made {
+			if m.VertexCount > 0 {
+				rl.UnloadMesh(&m)
+			}
+			delete(p.patches, k)
+		}
+	}
+}
+
+// unload frees every patch.
+func (p *props) unload() {
+	for k, m := range p.patches {
+		if m.VertexCount > 0 {
+			rl.UnloadMesh(&m)
+		}
+		delete(p.patches, k)
+	}
+}
+
+func abs(v int) int {
+	if v < 0 {
+		return -v
+	}
+	return v
+}

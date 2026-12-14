@@ -49,6 +49,7 @@ The valley fills in around you over the first second or two.
 | `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
 | `-third` | Start in the third-person view |
 | `-model N` | Start in gear set `N`, from 1 to 3 |
+| `-look soft` | Start in the soft look, a mock-up (see "The soft look" below). The default is `blocky` |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
@@ -125,6 +126,25 @@ to see the same character in three sets of gear: starter cloth, mid-game
 iron, and end-game ember-forged plate.
 
 ![One voxel character in starter cloth, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
+
+### The soft look (a mock-up)
+
+Press L to switch between two ways of drawing the world. `blocky` is plain
+cubes. `soft` is a mock-up of a look half-way between plain cubes and a
+smooth, realistic world:
+
+- Natural ground and tree tops lose their stair-steps and become chunky
+  slopes.
+- Blocks you build with, and tree trunks, stay sharp cubes.
+- A sun lights the land, and trees, hills and buildings cast shadows.
+- Grass tufts, flowers, bushes and stones stand on the ground, sculpted from
+  the same small voxels as the character.
+
+![The same two views in the blocky look, left, and the soft look, right](docs/images/world-look.png)
+
+It only changes the picture. You still stand on, break and place cubes, so
+your feet can be a little above or below a slope, and the aim frame shows
+the cube. Switching takes a few seconds while the valley is drawn again.
 
 ### Building
 

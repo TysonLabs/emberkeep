@@ -148,3 +148,8 @@ These skills are examples to show the shape. The real lists are not decided.
 8. In third person the screen has both a reticule and a free cursor. Decide
    what the reticule is for once targets and ground skills exist. Blocks are
    expected to be aimed with the cursor in third person.
+9. How should the world look? The direction being explored is half-way
+   between plain cubes and a smooth, realistic world: softened natural
+   ground, sharp built blocks, sun and shadow, and sculpted voxel props. A
+   mock-up is in the game (L switches the look). If it is chosen, the player
+   must also stand on the slopes that are drawn.

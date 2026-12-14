@@ -18,7 +18,8 @@ game design, the architecture decisions, and the roadmap.
   takes stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread,
   and `-orbit` turns the camera round the character in degrees. `-model N`
   picks one of the gear sets in `cmd/emberkeep/voxel.go`, and `-boom N` sets
-  the camera distance for a closer picture.
+  the camera distance for a closer picture. `-look soft` draws the world in
+  the soft look, a mock-up (`internal/mesh/soft.go`, `cmd/emberkeep/props.go`).
 
 ## Rules
 

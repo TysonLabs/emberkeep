@@ -271,6 +271,33 @@ In the client:
 - A block ID with no definition is drawn solid with a magenta checker, so bad
   data is visible.
 
+## The soft look (a mock-up)
+
+`-look soft`, or the L key, draws the world another way. It is a mock-up to
+judge an art direction, and it changes drawing only.
+
+- `mesh.BuildSoft` meshes a chunk in this look; `mesh.BuildAsyncWith` takes
+  the choice of mesher. Changing the look meshes the whole valley again.
+- **Soft ground.** Each corner of the block grid moves to the middle of the
+  places where the surface crosses between the eight cells round it. Flat
+  ground does not move, and a step becomes a slope. A corner that touches a
+  log, planks, brick or an unknown block does not move, so built things stay
+  sharp. Faces are still the faces of blocks, so the triangle count is the
+  same. A tilted face is textured by which way it now points.
+- **Light.** Each corner gets sky light, less in a nook, and sun light if a
+  walk towards the sun through the blocks finds nothing in the way within
+  72 blocks. The result is stored in the vertex colours. The sun does not
+  move. A shadow is only worked out again when its own chunk is meshed again,
+  so an edit can leave a stale shadow in another chunk.
+- **Props.** `cmd/emberkeep/props.go` scatters tufts, flowers, bushes and
+  stones on natural ground, by a hash of the column. Each patch of 32 by 32
+  columns is one mesh, made when the camera comes near and freed when it
+  leaves. Props are only drawn: nothing collides with them.
+- **Not done.** Physics, picking and the aim frame still use cubes. The
+  character and the props cast no shadows. An edit on a chunk's corner edge
+  can leave a hairline gap to the chunk diagonally across until that chunk
+  is meshed again.
+
 ## Planned: server and protocol
 
 - The server generates and saves the world, validates every block change, runs

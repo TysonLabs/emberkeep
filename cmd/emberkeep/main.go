@@ -73,7 +73,17 @@ func main() {
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
+	style := flag.String("look", "blocky", "how the world is drawn: blocky, or soft (a mock-up: softened ground, sun and shadow)")
 	flag.Parse()
+	switch *style {
+	case "blocky":
+		startLook = blocky
+	case "soft":
+		startLook = soft
+	default:
+		fmt.Fprintln(os.Stderr, "emberkeep: -look must be blocky or soft")
+		os.Exit(2)
+	}
 	if *seed > 1<<32-1 {
 		fmt.Fprintln(os.Stderr, "emberkeep: -seed must fit in 32 bits")
 		os.Exit(2)
@@ -586,6 +596,9 @@ func (g *game) showcase(sc *scene) {
 	g.target = g.look(0, 0)
 }
 
+// startLook is how the world is drawn at the start. L changes it.
+var startLook look
+
 func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int) error {
 	valley := worldgen.Generate(seed)
 	g := newGame(valley, x, z)
@@ -599,7 +612,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	chunks := world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
-	meshes := mesh.BuildAsync(ctx, valley, chunks, runtime.NumCPU()-1)
+	meshes := mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, startLook.build())
 
 	rl.SetTraceLogLevel(rl.LogWarning)
 	rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint)
@@ -615,7 +628,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return err
 	}
 	defer sc.unload()
+	sc.look = startLook
 	loadVoxelModels()
+	sc.props = newProps(valley)
+	defer sc.props.unload()
 	if design >= len(models) {
 		return fmt.Errorf("-model must be from 1 to %d", len(models))
 	}
@@ -631,6 +647,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 
 	loaded, settled := 0, 0
 	for !rl.WindowShouldClose() {
+		if screenshot == "" && loaded == len(chunks) && rl.IsKeyPressed(rl.KeyL) {
+			// Change the look: mesh the whole valley again in the other
+			// one. Building waits until that is done, as at the start.
+			sc.look = soft - sc.look
+			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
+			loaded = 0
+		}
 		loaded += sc.receive(meshes)
 		done := loaded == len(chunks)
 
@@ -720,7 +743,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			m := &models[g.model]
 			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.name, m.note), 12, 84, 18, rl.RayWhite)
 		}
-		status := fmt.Sprintf("%d faces   %d fps", sc.faces, rl.GetFPS())
+		status := fmt.Sprintf("%d faces   %d fps   L look: %s", sc.faces, rl.GetFPS(), sc.look)
 		if !done {
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loaded, len(chunks), status)
 		}

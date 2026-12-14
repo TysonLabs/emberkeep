@@ -107,6 +107,8 @@ type scene struct {
 	chunks   []drawn        // in the order they first arrived
 	where    map[[3]int]int // chunk coordinates to its place in chunks
 	faces    int            // faces on the graphics card, for the overlay
+	look     look           // how chunks are meshed and the sky is drawn
+	props    *props         // what grows on the ground in the soft look; may be nil
 }
 
 // newScene loads the block atlas. The window must be open.
@@ -198,7 +200,10 @@ func (s *scene) receive(meshes <-chan mesh.Result) int {
 // reading the world for meshing at the same time.
 func (s *scene) remesh(w *world.World, chunks [][3]int) {
 	for _, c := range chunks {
-		s.put(c, mesh.Build(w, c[0], c[1], c[2]))
+		s.put(c, s.look.build()(w, c[0], c[1], c[2]))
+	}
+	if s.props != nil {
+		s.props.forget(chunks)
 	}
 }
 
@@ -284,6 +289,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 	rl.SetShaderValue(shader, s.fogRange, []float32{f.start, f.end, f.most}, rl.ShaderUniformVec3)
 
 	rl.ClearBackground(f.color)
+	if s.look == soft && !underwater {
+		drawSky(f.color)
+	}
 	fx, fy, fz := cam.Forward()
 	rl.BeginMode3D(rl.Camera3D{
 		Position:   rl.NewVector3(cam.X, cam.Y, cam.Z),
@@ -296,6 +304,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 		if d := &s.chunks[i]; d.opaque.VertexCount > 0 {
 			rl.DrawMesh(d.opaque, s.material, d.at)
 		}
+	}
+	if s.look == soft && s.props != nil {
+		s.props.draw(cam.X, cam.Z)
 	}
 	if who != nil {
 		who.draw()
@@ -321,6 +332,35 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 	if reticule {
 		drawReticule(int32(rl.GetScreenWidth())/2, int32(rl.GetScreenHeight())/2)
 	}
+}
+
+// look is how the world is drawn.
+type look int
+
+const (
+	blocky look = iota // plain cubes, lit the same everywhere
+	soft               // softened ground, sun and shadow: a mock-up
+)
+
+func (l look) build() mesh.Builder {
+	if l == soft {
+		return mesh.BuildSoft
+	}
+	return mesh.Build
+}
+
+func (l look) String() string {
+	if l == soft {
+		return "soft"
+	}
+	return "blocky"
+}
+
+// drawSky fills the frame with a sky that is deeper blue overhead and fades
+// to the fog's colour at the horizon, so far hills still melt into it.
+func drawSky(horizon rl.Color) {
+	w, h := int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight())
+	rl.DrawRectangleGradientV(0, 0, w, h*6/10, rl.NewColor(70, 132, 214, 255), horizon)
 }
 
 // drawReticule draws a small cross with a gap in the middle: light with a
