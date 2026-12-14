@@ -42,6 +42,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming. No graphics library dependency |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
+| `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
 
 Packages under `internal/` do not import the graphics library. Only code
 under `cmd/` does. This keeps the shared code usable by a server with no
@@ -323,7 +324,15 @@ in. This replaces the fixed 512 x 128 x 512 world.
 
 - Chunks stay square. A hexagon is a rule from a column (x, z) to hexagon
   coordinates, so ownership, biome and roads are looked up, not stored per
-  block.
+  block. `internal/hexgrid` holds that rule. Hexagons have flat tops, are
+  named by axial coordinates with the heart at (0, 0), and are 5 acres
+  (`hexgrid.PlotAcres`): a side of 176.5 blocks, 305.7 blocks across.
+- **Order of placing.** `hexgrid.Place(n)` gives the hexagon of the nth to
+  arrive: the heart, then a spiral outwards ring by ring, so each new
+  hexagon touches one placed before it. A saved world will depend on this
+  order, so it is fixed by a test.
+- **Built so far:** the geometry, and a preview of one hexagon's border in
+  the client (the H key). Nothing is owned, loaded or saved by hexagon yet.
 - **Loading.** Only the hexagons that have a player in or near them are
   kept in memory, by the server once there is one. The client meshes and
   draws only chunks near the player, and skips those outside the view. Today every chunk is loaded,

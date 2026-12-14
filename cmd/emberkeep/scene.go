@@ -109,6 +109,7 @@ type scene struct {
 	faces    int            // faces on the graphics card, for the overlay
 	look     look           // how chunks are meshed and the sky is drawn
 	props    *props         // what grows on the ground in the lit look; may be nil
+	plot     *plot          // the preview of a player's hexagon; may be nil
 }
 
 // newScene loads the block atlas. The window must be open.
@@ -313,6 +314,10 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 	}
 	if mark != nil {
 		mark.draw()
+	}
+	if s.plot != nil && s.plot.choice >= 0 {
+		s.plot.draw()
+		rl.DrawRenderBatchActive() // before the water, as for the frame above
 	}
 	if who != nil || mark != nil {
 		// Send these to the graphics card now, before the water, so that

@@ -74,6 +74,7 @@ func main() {
 	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
 	style := flag.String("look", "lit", "how the world is lit: lit (sun, shadows and ground cover) or plain (every face lit the same, no ground cover)")
+	plotFlag := flag.Bool("plot", false, "show the border of a player's hexagon of land from the start")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	flag.Parse()
 	switch *style {
@@ -103,6 +104,7 @@ func main() {
 	}
 	boomLength = *closeUp
 	chipDemo = *chips
+	showPlot = *plotFlag
 	if _, known := poses[*strike]; !known || math.IsNaN(*orbit) || math.IsInf(*orbit, 0) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -pose must be a pose that -help lists, and -orbit a number")
 		os.Exit(2)
@@ -645,6 +647,9 @@ func (g *game) showcase(sc *scene) {
 // chipDemo makes -demo also chip the wall and the ground.
 var chipDemo bool
 
+// showPlot shows the hexagon preview from the start.
+var showPlot bool
+
 // startLook is how the world is lit at the start. L changes it.
 var startLook look
 
@@ -680,6 +685,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.look = startLook
 	loadVoxelModels()
 	sc.props = newProps(valley)
+	sc.plot = newPlot()
+	if showPlot {
+		sc.plot.next(valley)
+	}
 	defer sc.props.unload()
 	if design >= len(models) {
 		return fmt.Errorf("-model must be from 1 to %d", len(models))
@@ -716,6 +725,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if rl.IsKeyPressed(rl.KeyV) && !g.flying {
 				g.toggleThird()
+			}
+			if rl.IsKeyPressed(rl.KeyH) && done {
+				sc.plot.next(valley)
 			}
 			if rl.IsKeyPressed(rl.KeyM) {
 				g.wear(g.model + 1)
@@ -801,6 +813,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loaded, len(chunks), status)
 		}
 		rl.DrawText(status, 12, 36, 18, rl.RayWhite)
+		rl.DrawText(sc.plot.label(g.player.Pos[0], g.player.Pos[2]), 12, 108, 18, rl.RayWhite)
 		rl.EndDrawing()
 	}
 	if screenshot != "" {
