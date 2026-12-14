@@ -1,0 +1,170 @@
+package main
+
+import (
+	"math"
+	"strings"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/pose"
+)
+
+var three = []string{"Wayfarer", "Ironbound", "Emberforged"}
+
+func TestPickTakesANumberOrAName(t *testing.T) {
+	for asked, want := range map[string]int{"1": 0, "3": 2, "ironbound": 1, "Emberforged": 2} {
+		if got, err := pick(asked, three); err != nil || got != want {
+			t.Errorf("pick(%q) = %d, %v; want %d", asked, got, err, want)
+		}
+	}
+	for _, asked := range []string{"0", "4", "-1", "nobody", ""} {
+		if _, err := pick(asked, three); err == nil {
+			t.Errorf("pick(%q) gave no error", asked)
+		}
+	}
+}
+
+func TestLayoutFitsEveryCellOnTheSheet(t *testing.T) {
+	for _, n := range []int{1, 3, 5, 8, 9, 12, 24, 64} {
+		g, err := layout(n, 360, 480)
+		if err != nil {
+			t.Fatalf("%d cells: %v", n, err)
+		}
+		if g.cols*g.rows < n || g.cols*(g.rows-1) >= n {
+			t.Errorf("%d cells: %d columns by %d rows", n, g.cols, g.rows)
+		}
+		w, h := g.size()
+		if w > maxSheet || h > maxSheet {
+			t.Errorf("%d cells: the sheet is %dx%d, over %d", n, w, h, maxSheet)
+		}
+		seen := map[[2]int]bool{}
+		for i := 0; i < n; i++ {
+			x, y := g.place(i)
+			if x < 0 || y < titleRoom || x+g.cellW > w || y+g.cellH+labelRoom > h || seen[[2]int{x, y}] {
+				t.Errorf("%d cells: cell %d is at %d,%d on a sheet of %dx%d", n, i, x, y, w, h)
+			}
+			seen[[2]int{x, y}] = true
+		}
+	}
+	// Wide cells are held to the widest a sheet can be.
+	if g, err := layout(12, 1024, 256); err != nil || g.cols > maxSheet/1024 {
+		t.Errorf("wide cells: %+v, %v", g, err)
+	}
+	for _, bad := range [][3]int{{0, 360, 480}, {4, 32, 480}, {4, 360, 2000}, {64, 1024, 1024}} {
+		if _, err := layout(bad[0], bad[1], bad[2]); err == nil {
+			t.Errorf("layout%v gave no error", bad)
+		}
+	}
+}
+
+func TestParseCell(t *testing.T) {
+	if w, h, err := parseCell("360x480"); err != nil || w != 360 || h != 480 {
+		t.Errorf("got %d, %d, %v", w, h, err)
+	}
+	if w, h, err := parseCell("200X100"); err != nil || w != 200 || h != 100 {
+		t.Errorf("got %d, %d, %v", w, h, err)
+	}
+	for _, bad := range []string{"", "360", "x", "360x", "ax4", "3.5x4"} {
+		if _, _, err := parseCell(bad); err == nil {
+			t.Errorf("parseCell(%q) gave no error", bad)
+		}
+	}
+}
+
+// The camera stands where it is asked to, looks at the middle of the part,
+// and is far enough back to see all of it.
+func TestTheCameraSeesTheWholePart(t *testing.T) {
+	b := pose.Standard
+	for _, part := range focusNames {
+		f, err := focusOn(part, b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if f.middle <= 0 || f.middle > b.Height() || f.span <= 0 {
+			t.Errorf("%s: middle %v, span %v", part, f.middle, f.span)
+		}
+		for _, angle := range []float64{0, 90, 180, 320} {
+			from, at := f.eye(angle)
+			dx, dy, dz := float64(from[0]-at[0]), float64(from[1]-at[1]), float64(from[2]-at[2])
+			flat := math.Hypot(dx, dz)
+			seen := 2 * math.Hypot(flat, dy) * math.Tan(fieldOfView/2*math.Pi/180)
+			if seen < f.span {
+				t.Errorf("%s at %v: the camera sees %v blocks, the part is %v", part, angle, seen, f.span)
+			}
+			got := math.Mod(math.Atan2(dz, dx)*180/math.Pi+360, 360)
+			if math.Abs(got-angle) > 1e-3 {
+				t.Errorf("%s: asked to stand at %v, stands at %v", part, angle, got)
+			}
+			if at[0] != 0 || at[2] != 0 || math.Abs(float64(at[1])-f.middle) > 1e-6 || dy <= 0 {
+				t.Errorf("%s: looks at %v from %v", part, at, from)
+			}
+		}
+	}
+	// The whole body's picture has the feet and the top of the head in it.
+	f, _ := focusOn("body", b)
+	if f.middle-f.span/2 > 0 || f.middle+f.span/2 < b.Height() {
+		t.Errorf("the body's picture runs from %v to %v; the body from 0 to %v", f.middle-f.span/2, f.middle+f.span/2, b.Height())
+	}
+	if _, err := focusOn("tail", b); err == nil {
+		t.Error("an unknown part gave no error")
+	}
+}
+
+func TestCellsOfEachKindOfSheet(t *testing.T) {
+	b := pose.Standard
+	views, title, err := request{kind: "views", model: 1, motion: "stand"}.cells(three, b)
+	if err != nil || len(views) != len(rounds) || !strings.Contains(title, "Ironbound") {
+		t.Fatalf("views: %d cells, %q, %v", len(views), title, err)
+	}
+	for i, c := range views {
+		if c.model != 1 || c.angle != rounds[i].angle || c.label != rounds[i].name || c.pose != views[0].pose {
+			t.Errorf("view %d: %+v", i, c)
+		}
+	}
+
+	line, _, err := request{kind: "lineup", motion: "run", angle: 40}.cells(three, b)
+	if err != nil || len(line) != 3 {
+		t.Fatalf("lineup: %d cells, %v", len(line), err)
+	}
+	for i, c := range line {
+		if c.model != i || c.angle != 40 || !strings.Contains(c.label, three[i]) {
+			t.Errorf("lineup %d: %+v", i, c)
+		}
+	}
+
+	run, title, err := request{kind: "motion", motion: "run", frames: 10, every: 0.05, angle: 90}.cells(three, b)
+	if err != nil || len(run) != 10 || !strings.Contains(title, "0.05") {
+		t.Fatalf("motion: %d cells, %q, %v", len(run), title, err)
+	}
+	if run[0].pose == run[4].pose {
+		t.Error("the moments of a run are all the same pose")
+	}
+	if run[3].label != "4  0.15 s" {
+		t.Errorf("the fourth moment is labelled %q", run[3].label)
+	}
+
+	roll, title, err := request{kind: "motion", motion: "roll", frames: 5, every: 0.05}.cells(three, b)
+	if err != nil || roll[0].label != "1  0%" || roll[4].label != "5  100%" || !strings.Contains(title, "start to end") {
+		t.Errorf("roll: %v, %q, %v", roll, title, err)
+	}
+
+	for name, bad := range map[string]request{
+		"movement": {kind: "views", motion: "moonwalk"},
+		"frames":   {kind: "motion", motion: "run", frames: 0, every: 0.05},
+		"many":     {kind: "motion", motion: "run", frames: maxFrames + 1, every: 0.05},
+		"every":    {kind: "motion", motion: "run", frames: 4, every: 0},
+		"nan":      {kind: "motion", motion: "run", frames: 4, every: math.NaN()},
+		"slow":     {kind: "motion", motion: "run", frames: 4, every: 5},
+		"kind":     {kind: "poster", motion: "run"},
+	} {
+		if _, _, err := bad.cells(three, b); err == nil {
+			t.Errorf("%s: no error", name)
+		}
+	}
+}
+
+// The stage's shader has one place for the shadow lookup, as the game's has.
+func TestTheStageShaderHasAPlaceForTheShadow(t *testing.T) {
+	if strings.Count(stageFragmentShader, "// SHADOW\n") != 1 {
+		t.Error("the stage shader has no one place for the shadow lookup")
+	}
+}

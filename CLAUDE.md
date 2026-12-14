@@ -15,13 +15,17 @@ game design, the architecture decisions, and the roadmap.
   `-third` for the third-person view. Add `-demo` to build a small wall first
   and show the hotbar: it runs the same edit and re-mesh code as a click. Add
   `-pose run -orbit 120` (with `-third`) to check the character: `-pose`
-  takes stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread,
+  takes stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread,
   and `-orbit` turns the camera round the character in degrees. `-model N`
   picks one of the gear sets in `cmd/internal/figure/voxel.go`, and `-boom N` sets
   the camera distance for a closer picture. `-look plain` draws the world without the
   sun, shadows and ground cover (`internal/mesh/light.go`,
   `cmd/emberkeep/props.go`), and `-demo -chips` also knocks pieces out of the
   wall and the ground (`internal/world/part.go`, `internal/mesh/part.go`).
+- To check a character or a movement without the world, use the playground:
+  `go run ./cmd/playground -motion run -out /tmp/run.png` saves a sheet of the
+  movement moment by moment, and with no `-motion` a sheet of the character
+  from five sides. `-focus head` gives a close-up. See `docs/playground.md`.
 
 ## Rules
 

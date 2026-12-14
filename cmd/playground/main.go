@@ -1,0 +1,173 @@
+// Command playground shows characters on their own, on a small plain
+// stage, with no world to load. It saves sheets of pictures: a character
+// from every side, a movement moment by moment, or every character side by
+// side. It is a tool for making and checking characters, not part of play.
+package main
+
+import (
+	"errors"
+	"flag"
+	"fmt"
+	"math"
+	"os"
+	"strings"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/internal/pose"
+)
+
+func main() {
+	out := flag.String("out", "", "save the sheet to this PNG file")
+	list := flag.Bool("list", false, "print the characters, movements and parts that can be asked for, and exit")
+	model := flag.String("model", "1", "the character: its number, from 1, or its name")
+	models := flag.String("models", "models", "a folder of characters made in a voxel editor")
+	motion := flag.String("motion", "", "show this movement moment by moment: "+strings.Join(pose.MotionNames(), ", "))
+	hold := flag.String("pose", "stand", "for a sheet of views or a line-up: the movement to hold the character in")
+	lineup := flag.Bool("lineup", false, "show every character side by side")
+	frames := flag.Int("frames", 12, "with -motion: how many moments to show")
+	every := flag.Float64("every", 0.05, "with -motion: seconds between moments")
+	angle := flag.Float64("angle", 90, "with -motion or -lineup: where the camera stands, in degrees round the character: 0 in front, 90 on its right, 180 behind")
+	part := flag.String("focus", "body", "the part to show: "+strings.Join(focusNames, ", "))
+	light := flag.String("light", "sun", "the light: sun or shade")
+	size := flag.String("cell", "360x480", "the size of one cell, in points")
+	flag.Parse()
+	asked := false
+	flag.Visit(func(f *flag.Flag) { asked = asked || f.Name == "models" })
+
+	fail := func(err error) {
+		fmt.Fprintln(os.Stderr, "playground:", err)
+		os.Exit(1)
+	}
+	if flag.NArg() > 0 {
+		fail(fmt.Errorf("unexpected argument %q", flag.Arg(0)))
+	}
+	if *out == "" && !*list {
+		fail(errors.New("say where to save the sheet with -out, or use -list"))
+	}
+	r := request{kind: "views", motion: *hold, frames: *frames, every: *every, angle: *angle}
+	switch {
+	case *motion != "" && *lineup:
+		fail(errors.New("-motion and -lineup do not go together"))
+	case *motion != "":
+		r.kind, r.motion = "motion", *motion
+	case *lineup:
+		r.kind = "lineup"
+	}
+	if math.IsNaN(r.angle) || math.IsInf(r.angle, 0) {
+		fail(errors.New("-angle must be a number of degrees"))
+	}
+	var sun float32
+	switch *light {
+	case "sun":
+		sun = 1
+	case "shade":
+	default:
+		fail(errors.New("-light must be sun or shade"))
+	}
+	cellW, cellH, err := parseCell(*size)
+	if err != nil {
+		fail(err)
+	}
+	if err := run(r, *model, *models, asked, *part, sun, cellW, cellH, *out, *list); err != nil {
+		fail(err)
+	}
+}
+
+// run opens a window that is not shown, draws the sheet and saves it.
+func run(r request, model, dir string, asked bool, part string, sun float32, cellW, cellH int, out string, list bool) error {
+	rl.SetTraceLogLevel(rl.LogWarning)
+	rl.SetConfigFlags(rl.FlagWindowHidden)
+	rl.InitWindow(320, 240, "Emberkeep playground")
+	defer rl.CloseWindow()
+	if !rl.IsWindowReady() {
+		return errors.New("could not open a window to draw in")
+	}
+	models := figure.Load(dir, asked, os.Stderr)
+	names := make([]string, len(models))
+	for i := range models {
+		names[i] = models[i].Name
+	}
+	if list {
+		fmt.Println("characters:")
+		for i := range models {
+			fmt.Printf("  %d  %s: %s\n", i+1, models[i].Name, models[i].Note)
+		}
+		fmt.Println("movements:", strings.Join(pose.MotionNames(), ", "))
+		fmt.Println("parts:", strings.Join(focusNames, ", "))
+		return nil
+	}
+	which, err := pick(model, names)
+	if err != nil {
+		return err
+	}
+	r.model = which
+	body := models[which].Body
+	cells, title, err := r.cells(names, body)
+	if err != nil {
+		return err
+	}
+	f, err := focusOn(part, body)
+	if err != nil {
+		return err
+	}
+	g, err := layout(len(cells), cellW, cellH)
+	if err != nil {
+		return err
+	}
+	if part != "body" {
+		title += ", " + part
+	}
+	if sun == 0 {
+		title += ", in shade"
+	}
+
+	st, err := newStage()
+	if err != nil {
+		return err
+	}
+	defer st.unload()
+	w, h := g.size()
+	sheet := rl.LoadRenderTexture(int32(w), int32(h))
+	defer rl.UnloadRenderTexture(sheet)
+	// A cell is drawn at twice its size and then made smaller, which
+	// smooths the edges of the voxels.
+	const over = 2
+	shot := rl.LoadRenderTexture(int32(cellW*over), int32(cellH*over))
+	defer rl.UnloadRenderTexture(shot)
+	if sheet.ID == 0 || shot.ID == 0 {
+		return errors.New("the graphics card could not make a picture to draw the sheet in")
+	}
+	rl.SetTextureFilter(shot.Texture, rl.FilterBilinear)
+
+	rl.BeginTextureMode(sheet)
+	rl.ClearBackground(paper)
+	rl.DrawText(title, 10, 6, 20, ink)
+	rl.EndTextureMode()
+	for i, c := range cells {
+		who := &figure.Figure{Model: &models[c.model], Pose: c.pose, Sun: sun}
+		from, at := f.eye(c.angle)
+		st.draw(shot, who, from, at)
+		x, y := g.place(i)
+		rl.BeginTextureMode(sheet)
+		// A picture drawn into a texture is upside down; a height below
+		// zero turns it over.
+		src := rl.NewRectangle(0, 0, float32(shot.Texture.Width), -float32(shot.Texture.Height))
+		dst := rl.NewRectangle(float32(x), float32(y), float32(cellW), float32(cellH))
+		rl.DrawTexturePro(shot.Texture, src, dst, rl.Vector2{}, 0, rl.White)
+		rl.DrawText(c.label, int32(x)+8, int32(y+cellH)+3, 16, ink)
+		rl.EndTextureMode()
+	}
+	img := rl.LoadImageFromTexture(sheet.Texture)
+	if img == nil || img.Width == 0 {
+		return errors.New("could not read the sheet back from the graphics card")
+	}
+	defer rl.UnloadImage(img)
+	rl.ImageFlipVertical(img)
+	if !rl.ExportImage(*img, out) {
+		return fmt.Errorf("could not save the sheet to %s", out)
+	}
+	fmt.Printf("%s: %d cells, %dx%d\n", out, len(cells), w, h)
+	return nil
+}

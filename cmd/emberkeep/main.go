@@ -73,7 +73,7 @@ func main() {
 	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the south edge of the world")
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
-	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
+	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
@@ -132,7 +132,7 @@ func main() {
 		os.Exit(2)
 	}
 	benchSeconds = *bench
-	if _, known := poses[*strike]; !known || math.IsNaN(*orbit) || math.IsInf(*orbit, 0) {
+	if _, known := pose.Motions[*strike]; (!known && *strike != "") || math.IsNaN(*orbit) || math.IsInf(*orbit, 0) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -pose must be a pose that -help lists, and -orbit a number")
 		os.Exit(2)
 	}
@@ -430,36 +430,13 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	g.animate(float64(dt))
 }
 
-// poses are the movements -pose can show, each as what the body does for a
-// moment and then what it does at the instant of the picture.
-var poses = map[string][2]pose.Input{
-	"":       {{Ground: true}, {Ground: true}},
-	"stand":  {{Ground: true}, {Ground: true}},
-	"run":    {{Forward: 9, Ground: true}, {Forward: 9, Ground: true}},
-	"sprint": {{Forward: 14, Ground: true}, {Forward: 14, Ground: true}},
-	"back":   {{Forward: -6, Ground: true}, {Forward: -6, Ground: true}},
-	"strafe": {{Right: 8, Ground: true}, {Right: 8, Ground: true}},
-	"jump":   {{Forward: 9, Ground: true}, {Forward: 9, Up: 14}},
-	"fall":   {{Forward: 4, Up: 5}, {Forward: 4, Up: -30}},
-	"land":   {{Forward: 4, Up: -30}, {Forward: 4, Ground: true}},
-	"roll":   {{Forward: 9, Ground: true}, {Forward: 19, Ground: true, Roll: 0.4}},
-	"swim":   {{Forward: 5, Swim: true}, {Forward: 5, Swim: true}},
-	"tread":  {{Swim: true}, {Swim: true}},
-}
-
 // strike puts the character in a named pose and turns the camera round it,
 // for a screenshot.
 func (g *game) strike(name string, orbit float64) {
-	const frame = 1.0 / 120
-	steps := [2]int{170, 30}
-	if name == "land" {
-		steps[1] = 12 // the bottom of the crouch
+	if name == "" {
+		name = "stand"
 	}
-	for part, in := range poses[name] {
-		for i := 0; i < steps[part]; i++ {
-			g.anim.Advance(in, frame)
-		}
-	}
+	g.anim.Strike(pose.Motions[name])
 	g.cam.Look(float32(orbit*math.Pi/180), 0)
 }
 

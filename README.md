@@ -144,6 +144,17 @@ MagicaVoxel. The game writes its own characters out as a starting point, and
 reads yours from a `models` folder. See
 [Making a character](docs/models.md).
 
+To look at a character without loading the world, use the playground. It
+saves a sheet of pictures: a character from every side, a movement one
+moment at a time, or every character side by side.
+
+```sh
+make build
+./bin/playground -motion run -out run.png
+```
+
+See [The playground](docs/playground.md).
+
 ### The land
 
 The world is made of hexagons of land, 5 acres each (see
@@ -236,6 +247,7 @@ Start at the [documentation index](docs/README.md).
 
 - [Game design](docs/design.md): the world, the story, and how the game plays.
 - [Making a character](docs/models.md): make or change a character in a voxel editor.
+- [The playground](docs/playground.md): see a character on its own, and save sheets of pictures.
 - [Architecture](docs/architecture.md): technical decisions and the reasons for them.
 - [Roadmap](docs/roadmap.md): milestones in build order.
 
