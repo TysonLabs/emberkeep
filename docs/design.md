@@ -252,6 +252,72 @@ Open:
   four players would play as more than one party.
 - How long does a level take, for a player and for a weapon type?
 
+## Gear
+
+Proposed, not yet decided. The owner asked for the slots and the ways to
+get gear to be written down; this is the first outline.
+
+### What a player wears
+
+Seven slots. The five armour slots match the parts of the character that
+are sculpted apart, so each piece shows on the body.
+
+| Slot | What goes in it | What it gives |
+|---|---|---|
+| Weapon | One weapon type, held in one or both hands. A sword and shield is one item | Damage, and the weapon's skills |
+| Head | A hood, cap or helm | Armour and health |
+| Chest | A tunic, coat or breastplate | Armour and health, the most of any piece |
+| Arms | Sleeves, bracers or pauldrons | Armour and health |
+| Hands | Gloves or gauntlets | Armour and health |
+| Legs | Trousers, greaves and boots, as one piece | Armour and health |
+| Charm | One small thing: a ring, a token, a lantern | One special effect, and no armour |
+
+- **Armour is not tied to a family.** Any player wears any armour with any
+  weapon. A player who swaps from a bow to a fire staff keeps the same
+  armour, and does not need a second set.
+- **A piece has a tier and a quality.** The tier is the tier of the game
+  it comes from. The quality is one of three: plain, fine and
+  ember-forged. Those two say how strong it is. There are no random
+  numbers on a piece to compare.
+- **Looks are kept apart from numbers.** Once a player has owned a piece,
+  they may wear its look over whatever they have on. Finding
+  better-looking gear is a large part of the game, and nobody should have
+  to look worse to be stronger.
+- **The pack holds everything else:** other weapons, spare armour,
+  materials and embers.
+
+### How gear is got
+
+| Way | What it gives |
+|---|---|
+| Solo dungeons | Plain and fine pieces of the tier, and the materials to craft with. The main source |
+| Crafting at the hearth | Any piece of the tier, from materials. The sure way to fill a slot that will not drop |
+| The end dungeon | The tier's ember-forged pieces, and the elemental's own weapon looks. The best of the tier |
+| Traders at the heart | Plain pieces for coin, so a new player is never stuck |
+| The start | A plain set of cloth and one plain weapon of each of the four first types |
+
+- **Each player gets their own loot.** A chest or a boss gives every
+  member of the party something. Nobody rolls against a friend, and
+  nobody takes another's drop.
+- **Loot leans toward what a player uses.** A weapon drop is more often of
+  the family the player held in that run.
+- **Ember-forged pieces are made, not only found.** The end dungeon gives
+  the ember; the hearth forges it into the piece the player chooses. That
+  ties the best gear to the keep and to the story.
+- **Gear can be given to a friend.** A parent can hand a child a spare
+  helm. Ember-forged pieces cannot be given: each player earns their own.
+- **Gear does not wear out or break.**
+
+Open:
+
+- Is seven slots the right number? Fewer is simpler; more gives more to
+  find.
+- Should armour be tied to a family after all (plate for melee, robes for
+  magic), so a role is seen at a glance?
+- What do charms do, and are lanterns a charm or a tool of their own?
+- Is there coin, or are materials and embers the only things of value?
+- May ember-forged pieces be given away?
+
 ## Combat
 
 Combat is not built yet. This is the decided direction. It replaces an
@@ -390,7 +456,7 @@ Open:
    and what the character looks like. Decided: the character is short and sturdy and
    sculpted from small voxels, with armour and weapons as the main thing to
    chase. Three gear sets are in the game to show the range (M switches
-   between them). Still open: the gear slots, and whether parts are sculpted
+   between them). The gear slots are proposed in "Gear". Still open: whether parts are sculpted
    in a voxel editor and loaded from files.
 6. How long is a season in real time?
 7. Closed: Tab is not needed to pick targets, because skills are aimed
