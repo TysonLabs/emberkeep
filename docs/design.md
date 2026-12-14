@@ -134,16 +134,19 @@ stand in the new land is still to be settled.
   hexagon, and all the roads connect, so players can explore and travel to
   each other's land.
 
-- **Fog at the outer edge, for now.** Where a hexagon has no neighbour yet,
-  its outer edge is a wall of fog. Nothing is seen or reached beyond it.
-  When a new player joins and a hexagon is placed there, the fog on that
-  edge lifts and a road goes through. What lies in the fog later, such as
-  wild land, is not decided.
+- **A ring of fogged land round the edge.** Past every outer edge of the
+  players' land lies one more hexagon of generated terrain that nobody
+  controls, covered in fog of war. The land is really there, so the world
+  fades into mist and does not end at an invisible wall. Nobody can build,
+  break or chip in it.
+- **A new player's hexagon comes out of the fog.** When a player joins, one
+  of the fogged hexagons becomes theirs: its fog lifts, a road goes through,
+  and a new fogged hexagon is generated wherever the edge has moved out.
 
 ![Seven hexagons placed in order of joining, each with its own biome, and dirt roads between their middles](images/hex-plan.png)
 
 The picture is a plan, not the game: a heart and six players' hexagons of
-two acres on open land, with land not yet placed in grey.
+two acres on open land, with the fogged land round them in grey.
 
 Proposed, not yet decided:
 
@@ -167,8 +170,11 @@ Open:
 - One acre or two? Can a player earn a second hexagon?
 - Can an owner let named friends build on their land?
 - Can monsters, weather or the dragon damage a player's land?
-- Is there wild land beyond the fog, where monsters live, or only dungeons
-  and the heart?
+- Can a player walk into the fogged land, and how far? Proposed: yes, the
+  fog thickens with every step, and at the far side of the fogged hexagon
+  the player is turned gently back.
+- Does anything live in the fogged land, or do monsters live only in
+  dungeons and the heart?
 - What happens to the hexagon of a player who stops playing?
 
 ## Goals
