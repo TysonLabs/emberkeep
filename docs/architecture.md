@@ -338,8 +338,9 @@ In the client:
   the sun. Broad patches of slightly lighter and darker ground break up
   large areas of one block.
 - **Limits.** The sun does not move. A shadow is only worked out again when
-  its own chunk is meshed again, so an edit can leave a stale shadow in
-  another chunk. The character and the ground cover cast no shadows.
+  its own chunk is meshed again, so an edit can leave a stale land shadow in
+  another chunk. The character's moving shadow is separate, as described
+  above. Ground cover casts no shadow.
 - **Ground cover.** `cmd/emberkeep/props.go` scatters tufts, flowers, bushes
   and stones on natural ground, by a hash of the column, and lights each by
   `mesh.TopLight`. Each patch of 32 by 32 columns is one mesh, made when the
