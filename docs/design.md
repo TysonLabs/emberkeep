@@ -98,6 +98,16 @@ Delver, Wright).
 - **Players have a level too.** Besides weapon levels, the player has a
   level of their own, which is an overall gain in power whatever weapon
   they hold.
+- **The party sorts out its jobs before a dungeon starts.** The members
+  decide between themselves who plays which family, and swap weapons until
+  they agree. Nothing is assigned for them.
+- **A dungeon starts only when the rules are met.** The dungeon instance
+  cannot be started while two members hold weapons of the same family.
+- **Nobody joins a dungeon that has started.** The party that starts it is
+  the party that finishes it.
+- **Levels are capped at 10 for now.** This holds for the player's level
+  and for each weapon type. The proposed ceiling for the finished game is
+  100. How long a level takes is not decided.
 - **A healing skill has two sides.** Each healing skill heals friends for
   one amount or damages enemies for another. A healer is never without a
   way to fight, and can level a healing weapon alone.
@@ -134,13 +144,9 @@ Open:
 - The pitch says two to eight players, and a party is now at most four.
   Do more than four play as two parties, in separate dungeon runs or in
   one larger one?
-- If two players both want to be the melee player, who is? Proposed: the
-  first to hold a melee weapon when the party forms; the other is told and
-  must pick another family.
-- What does a player who dies or joins late in a dungeon do about their
-  weapon?
-- How many levels do a player and a weapon type have, and how long does one
-  take?
+- What happens to a dungeon run when a player leaves or loses their
+  connection part of the way through?
+- How long does a level take, for a player and for a weapon type?
 
 ## Combat
 
