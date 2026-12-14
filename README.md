@@ -49,7 +49,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Flag | Effect |
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
-| `-x N`, `-z N` | Start at this place, in blocks from the west and south edges of the world (default beside your hearth). The world is 1536 blocks each way, with the heart's hearth at 768, 768 |
+| `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and south edges of the world (default beside your hearth). The world is 1536 blocks each way, with the heart's hearth at 768, 768 |
 | `-third` | Start in the third-person view |
 | `-model N` | Start in gear set `N`, from 1 to 3 |
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |

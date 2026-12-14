@@ -195,6 +195,9 @@ const me = 1
 // may says which blocks this player may change.
 func (g *game) may(x, y, z int) bool { return g.land.MayEdit(me, x, y, z) }
 
+// open says whether the whole player's footprint fits on open land.
+func (g *game) open(x, z float64) bool { return g.land.FitsOpen(x, z, physics.HalfWidth) }
+
 func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
 	g := &game{valley: valley, land: land, brush: build.DefaultSize}
 	g.player = physics.Spawn(valley, x, z)
@@ -216,7 +219,7 @@ func eye(p *physics.Player) [3]float64 {
 // camera starts at the eye. The body comes back at the camera, or at the
 // nearest place to it where a body fits.
 func (g *game) toggleFlying() {
-	if g.flying && !g.land.Open(float64(g.cam.X), float64(g.cam.Z)) {
+	if g.flying && !g.open(float64(g.cam.X), float64(g.cam.Z)) {
 		return // the body may not come down on land that is closed
 	}
 	g.flying = !g.flying
@@ -229,6 +232,19 @@ func (g *game) toggleFlying() {
 	g.to, g.eye = g.from, g.from
 	g.clock = physics.Clock{}
 	g.facing, g.swing, g.turned, g.bodyAim = g.cam.Yaw, 0, float64(g.cam.Yaw), float64(g.cam.Yaw)
+}
+
+// changeLand adopts a new layout after it has rewritten the world. Ground
+// raised by a new road may otherwise be left inside the player's body.
+func (g *game) changeLand(next worldgen.Land) {
+	g.land = next
+	if g.flying {
+		return
+	}
+	g.player.Free(g.valley)
+	g.from = eye(&g.player)
+	g.to, g.eye = g.from, g.from
+	g.clock = physics.Clock{}
 }
 
 // toggleThird switches between first person and third person. The character
@@ -374,7 +390,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		g.from = g.to
 		before := g.player.Pos
 		g.player.Step(g.valley, in)
-		g.player.Confine(g.valley, before, g.land.Open)
+		g.player.Confine(g.valley, before, g.open)
 		g.to = eye(&g.player)
 	}
 	for a := range g.eye {
@@ -695,9 +711,23 @@ var startPlayers = 1
 // startLook is how the world is lit at the start. L changes it.
 var startLook look
 
+// loadProgress is the current whole-world meshing pass. Its done result must
+// be read at the point of use: joining restarts the pass partway through a
+// frame, after input handling has begun.
+type loadProgress struct {
+	loaded, total int
+}
+
+func (p loadProgress) done() bool { return p.loaded == p.total }
+func (p *loadProgress) add(n int) { p.loaded += n }
+func (p *loadProgress) restart()  { p.loaded = 0 }
+
 func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int) error {
 	began := time.Now()
 	land := worldgen.New(seed, startPlayers)
+	if !land.FitsOpen(x, z, physics.HalfWidth) {
+		return errors.New("the starting place must leave the whole player on the heart or a player's land")
+	}
 	valley := land.Generate()
 	g := newGame(land, valley, x, z)
 	g.third = third
@@ -762,17 +792,16 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	var pointer rl.Vector2
 	shown := false // the -demo wall has been built
 
-	loaded, settled := 0, 0
+	loading, settled := loadProgress{total: len(chunks)}, 0
 	for !rl.WindowShouldClose() {
-		if screenshot == "" && loaded == len(chunks) && rl.IsKeyPressed(rl.KeyL) {
+		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
 			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.
 			sc.look = (sc.look + 1) % looks
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
-			loaded = 0
+			loading.restart()
 		}
-		loaded += sc.receive(meshes)
-		done := loaded == len(chunks)
+		loading.add(sc.receive(meshes))
 
 		if screenshot == "" {
 			wasCaptured := captured
@@ -785,21 +814,21 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if rl.IsKeyPressed(rl.KeyV) && !g.flying {
 				g.toggleThird()
 			}
-			if rl.IsKeyPressed(rl.KeyH) && done {
+			if rl.IsKeyPressed(rl.KeyH) && loading.done() {
 				sc.plot.toggle(valley, g.land.Grid(), hexgrid.Place(me))
 			}
-			if rl.IsKeyPressed(rl.KeyJ) && done {
+			if rl.IsKeyPressed(rl.KeyJ) && loading.done() {
 				// A player joins: their hexagon comes out of the fog, with
 				// a road to it. Everything is drawn again, as at the start.
 				if next, ok := g.land.Join(valley); ok {
-					g.land = next
+					g.changeLand(next)
 					sc.setLand(next)
 					sc.props.forget(chunks)
 					if sc.plot.shown {
 						sc.plot.show(valley, next.Grid(), hexgrid.Place(me))
 					}
 					meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
-					loaded = 0
+					loading.restart()
 				}
 			}
 			if rl.IsKeyPressed(rl.KeyM) {
@@ -809,7 +838,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				captured = want
 				if captured {
 					pointer = rl.GetMousePosition()
-					if g.third && !g.flying && done {
+					if g.third && !g.flying && loading.done() {
 						g.aimAtPointer(float64(pointer.X), float64(pointer.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()))
 					}
 					rl.DisableCursor()
@@ -824,15 +853,15 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			g.update(captured, wasCaptured, rl.GetFrameTime())
 		}
 		g.aim()
-		if done && screenshot == "" {
+		if loading.done() && screenshot == "" {
 			g.work(sc, captured, rl.GetFrameTime())
 		}
-		if done && demo && !shown {
+		if loading.done() && demo && !shown {
 			g.showcase(sc)
 			shown = true
 		}
 
-		if benchSeconds > 0 && done {
+		if benchSeconds > 0 && loading.done() {
 			if loadTime == 0 {
 				loadTime = time.Since(began).Seconds()
 			}
@@ -871,7 +900,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			sc.drawHotbar(build.Palette, g.slot, brush)
 		}
 
-		if screenshot != "" && done {
+		if screenshot != "" && loading.done() {
 			if settled++; settled > screenshotFrames {
 				// Capture before the frame is presented, without the overlay.
 				// Flat shapes (the reticule, the underwater tint) are queued
@@ -898,7 +927,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			help = "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc quit"
 			tools = "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		}
-		if !done {
+		if !loading.done() {
 			tools = "Building starts when the land has loaded"
 		}
 		rl.DrawText(help, 12, 12, 18, rl.RayWhite)
@@ -908,8 +937,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.name, m.note), 12, 84, 18, rl.RayWhite)
 		}
 		status := fmt.Sprintf("%d faces   %d fps   L look: %s", sc.faces, rl.GetFPS(), sc.look)
-		if !done {
-			status = fmt.Sprintf("loading chunks %d/%d   %s", loaded, len(chunks), status)
+		if !loading.done() {
+			status = fmt.Sprintf("loading chunks %d/%d   %s", loading.loaded, loading.total, status)
 		}
 		rl.DrawText(status, 12, 36, 18, rl.RayWhite)
 		joining := fmt.Sprintf("J a player joins (%d of %d)", g.land.Players, worldgen.MaxPlayers)

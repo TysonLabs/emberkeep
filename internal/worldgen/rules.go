@@ -33,6 +33,41 @@ func (l Land) Open(x, z float64) bool {
 	return k == Heart || k == Plot
 }
 
+// FitsOpen reports whether an axis-aligned square centred at (x, z) lies
+// wholly on open land. half is the distance from its centre to each side.
+// Checking only its corners is insufficient at a concave vertex where two
+// placed hexagons meet and a closed hexagon forms a narrow notch between
+// them.
+func (l Land) FitsOpen(x, z, half float64) bool {
+	if !(half >= 0) || math.IsInf(half, 0) || !l.Open(x, z) {
+		return false
+	}
+	for _, dx := range []float64{-half, half} {
+		for _, dz := range []float64{-half, half} {
+			if !l.Open(x+dx, z+dz) {
+				return false
+			}
+		}
+	}
+	// A straight hexagon edge cannot enter and leave a square without
+	// putting one of its corners on the closed side. The remaining case is
+	// a grid vertex inside the square. Probe its six incident sectors.
+	g := l.Grid()
+	for _, v := range g.Corners(g.At(x, z)) {
+		if math.Abs(v[0]-x) >= half || math.Abs(v[1]-z) >= half {
+			continue
+		}
+		const probe = 1e-4
+		for i := 0; i < 6; i++ {
+			a := (float64(i) + 0.5) * math.Pi / 3
+			if !l.Open(v[0]+probe*math.Cos(a), v[1]+probe*math.Sin(a)) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 // MayEdit reports whether a player, numbered from 1, may change the block
 // at (x, y, z). A player changes blocks only in their own hexagon, and not
 // the roads through it, the air a road needs, or the hearth at its middle.
@@ -103,6 +138,11 @@ func (l Land) Join(w *world.World) (Land, bool) {
 	next := Land{Seed: l.Seed, Players: l.Players + 1}
 	before, after := l.Generate(), next.Generate()
 	x0, z0, x1, z1 := bounds(next.Grid(), next.Hexes())
+	// Trees rooted in the outermost hexagons can hang over these bounds.
+	// Include their whole canopy so Join also installs or removes those
+	// generated leaves.
+	x0, z0 = max(0, x0-maxTreeReach), max(0, z0-maxTreeReach)
+	x1, z1 = min(world.WorldSizeX, x1+maxTreeReach), min(world.WorldSizeZ, z1+maxTreeReach)
 	for x := x0; x < x1; x++ {
 		for z := z0; z < z1; z++ {
 			same := true

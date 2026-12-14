@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -48,6 +49,79 @@ func TestAimAtPointerUsesThePressPosition(t *testing.T) {
 	g.aimAtPointer(75, 50, 100, 100)
 	if !g.target.ok || g.target.hit != [3]int{16, 10, 12} {
 		t.Fatalf("press target = %+v, want (16,10,12)", g.target)
+	}
+}
+
+func TestFreeFlightCannotLandWithTheBodyAcrossTheBorder(t *testing.T) {
+	land := worldgen.New(1, 1)
+	grid := land.Grid()
+	cx, cz := grid.Centre(hexgrid.Place(1))
+	// Player 1 is directly south of the heart. Put the camera's centre just
+	// inside the outer horizontal side, but less than half a body from it.
+	x, z := cx, cz-grid.Across()/2+physics.HalfWidth/2
+	if !land.Open(x, z) || land.Open(x, z-physics.HalfWidth) {
+		t.Fatal("border fixture is not centred just inside the land")
+	}
+	g := &game{valley: new(world.World), land: land, flying: true}
+	g.cam.X, g.cam.Y, g.cam.Z = float32(x), 20, float32(z)
+	g.toggleFlying()
+	if !g.flying {
+		t.Fatal("free flight put the body down partly on closed land")
+	}
+}
+
+func TestFreeFlightCannotLandAcrossAConcaveBorderVertex(t *testing.T) {
+	land := worldgen.New(1, 1)
+	grid := land.Grid()
+	hx, hz := grid.Centre(hexgrid.Hex{})
+	x := hx - grid.Side/2 + 0.22
+	z := hz - grid.Across()/2 - 0.01
+	if !physics.FitsOpen(x, z, land.Open) || land.FitsOpen(x, z, physics.HalfWidth) {
+		t.Fatal("concave-border fixture does not have open corners around a closed notch")
+	}
+	g := &game{valley: new(world.World), land: land, flying: true}
+	g.cam.X, g.cam.Y, g.cam.Z = float32(x), 20, float32(z)
+	g.toggleFlying()
+	if !g.flying {
+		t.Fatal("free flight put the body down over a closed notch between placed hexagons")
+	}
+}
+
+func TestRunRefusesAStartingPlaceOnClosedLand(t *testing.T) {
+	old := startPlayers
+	startPlayers = 1
+	defer func() { startPlayers = old }()
+	if err := run(1, "", 1, 1, false, false, "", 0, 0); err == nil {
+		t.Fatal("run accepted a starting place where there is no land")
+	}
+}
+
+func TestChangingLandFreesPlayerFromARaisedRoad(t *testing.T) {
+	// With this real seed, the road created for player 3 raises this open
+	// column by one block.
+	land := worldgen.New(0, 2)
+	w := land.Generate()
+	const x, z = 775, 773
+	g := newGame(land, w, x+0.5, z+0.5)
+	before := g.player.Pos[1]
+	next, ok := land.Join(w)
+	if !ok || next.Ground(x, z) <= land.Ground(x, z) {
+		t.Fatal("raised-road fixture changed")
+	}
+	g.changeLand(next)
+	if g.player.Pos[1] <= before || g.player.Pos[1] < float64(next.Ground(x, z)) {
+		t.Fatalf("player remained at y=%v inside ground raised to %d", g.player.Pos[1], next.Ground(x, z))
+	}
+}
+
+func TestRestartedLoadingIsNotDone(t *testing.T) {
+	p := loadProgress{loaded: 10, total: 10}
+	if !p.done() {
+		t.Fatal("completed loading is not done")
+	}
+	p.restart()
+	if p.done() {
+		t.Fatal("a restarted meshing pass still permits world edits")
 	}
 }
 

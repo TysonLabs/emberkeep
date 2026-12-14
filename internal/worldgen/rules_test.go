@@ -46,6 +46,27 @@ func TestOpen(t *testing.T) {
 	}
 }
 
+func TestFitsOpenFindsAClosedNotchBetweenOpenCorners(t *testing.T) {
+	l := New(testSeed, 1)
+	g := l.Grid()
+	hx, hz := g.Centre(hexgrid.Hex{})
+	// The endpoint of the heart/player-1 shared side is a concave vertex of
+	// their union. This one-block square covers a sliver of the fogged hexagon
+	// at that vertex even though all four corners belong to placed land.
+	x := hx - g.Side/2 + 0.22
+	z := hz - g.Across()/2 - 0.01
+	for _, dx := range []float64{-0.5, 0.5} {
+		for _, dz := range []float64{-0.5, 0.5} {
+			if !l.Open(x+dx, z+dz) {
+				t.Fatal("concave-border fixture does not have four open corners")
+			}
+		}
+	}
+	if l.FitsOpen(x, z, 0.5) {
+		t.Fatal("a body covering a closed notch was reported wholly open")
+	}
+}
+
 func TestMayEdit(t *testing.T) {
 	l := New(testSeed, 2)
 	g := l.Grid()
@@ -214,5 +235,24 @@ func TestJoin(t *testing.T) {
 	full := New(testSeed, MaxPlayers)
 	if got, ok := full.Join(w); ok || got != full {
 		t.Errorf("a full land took another player: %+v", got)
+	}
+}
+
+func TestJoinIncludesCanopiesPastTheLandBounds(t *testing.T) {
+	// With this real seed, a tree rooted at the edge of player 3's new
+	// fogged ring hangs leaves just beyond the hexagons' bounding box.
+	const seed = 0
+	const x, y, z = 955, 40, 1381
+	l := New(seed, 2)
+	w := l.Generate()
+	fresh := New(seed, 3).Generate()
+	if w.At(x, y, z) != world.Air || fresh.At(x, y, z) != world.Leaves {
+		t.Fatalf("canopy fixture changed: before %v, after %v", w.At(x, y, z), fresh.At(x, y, z))
+	}
+	if _, ok := l.Join(w); !ok {
+		t.Fatal("player 3 did not join")
+	}
+	if got := w.At(x, y, z); got != world.Leaves {
+		t.Errorf("Join left %v where the new layout generates canopy leaves", got)
 	}
 }
