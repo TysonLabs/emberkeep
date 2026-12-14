@@ -109,10 +109,10 @@ After you look round with the left button, the camera stays where you put
 it, also while you walk. Press the right button to turn your character to
 where the camera looks.
 
-Movement is quick and bouncy, in the style of an action game. In third
+Movement is quick, in the style of an action game. In third
 person your character turns to the way you move and runs there at full
 speed: S turns it round and runs towards the camera, and it never steps
-backwards. It bounces through each stride, swings its arms, jumps, lands with
+backwards. It walks, jogs and sprints with a human stride, swings its arms, jumps, lands with
 a crouch, and swims, and its head follows where you look.
 
 Left Shift is a dodge roll: a fast tumble the way you are moving, or the way

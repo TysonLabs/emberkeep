@@ -706,6 +706,13 @@ func lightFigure(sun float32) {
 	rl.SetShaderValue(voxMaterial.Shader, voxSunShare, []float32{sun}, rl.ShaderUniformFloat)
 }
 
+// How the wrist keeps the weapon level: past wristFree radians of bend in
+// the elbow, it takes up wristGive of the rest.
+const (
+	wristFree = 0.35
+	wristGive = 0.8
+)
+
 // part draws one sculpted part at the current joint.
 func part(m rl.Mesh) {
 	if m.VertexCount > 0 {
@@ -720,6 +727,9 @@ func (v *voxParts) draw(b *pose.Body, p *pose.Pose) {
 	// drawn at once.
 	rl.DrawRenderBatchActive()
 	thigh, torso := float32(b.Thigh), float32(b.Torso)
+	// The hips, and the legs with them, turn against the shoulders.
+	rl.PushMatrix()
+	swivel(p.HipTwist)
 	for i, side := range [2]float32{1, -1} {
 		rl.PushMatrix()
 		rl.Translatef(0, 0, side*3.5*vox)
@@ -732,6 +742,7 @@ func (v *voxParts) draw(b *pose.Body, p *pose.Pose) {
 		rl.PopMatrix()
 	}
 	part(v.hips)
+	rl.PopMatrix()
 
 	pitch(-p.Lean)
 	tilt(p.Roll)
@@ -748,7 +759,9 @@ func (v *voxParts) draw(b *pose.Body, p *pose.Pose) {
 		part(v.forearm[i])
 		rl.Translatef(0, -float32(b.Forearm)+1.5*vox, 0)
 		if i == pose.Right {
-			pitch(-math.Pi/2 + v.weaponTilt) // the weapon points ahead and up
+			// The weapon points ahead and up. The wrist gives as the elbow
+			// bends, so a runner's bent arm does not point it at the sky.
+			pitch(-math.Pi/2 + v.weaponTilt - wristGive*math.Max(0, p.Elbow[i]-wristFree))
 			part(v.weapon)
 		} else if v.shield.VertexCount > 0 {
 			rl.Translatef(0, 3*vox, side*3.5*vox)
