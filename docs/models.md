@@ -41,12 +41,12 @@ up. Each file holds one model.
 {
   "name": "Wayfarer",
   "note": "starter gear: a leather hat, a red tunic and a plain sword",
-  "voxels_per_block": 16,
+  "voxels_per_block": 32,
   "vary_shades": true,
   "smooth": ["#dea882"],
   "weapon_raise": 0.5,
   "parts": {
-    "head": { "file": "head.vox", "joint": [9, 9, 0] }
+    "head": { "file": "head.vox", "joint": [18, 18, 0] }
   }
 }
 ```
@@ -54,7 +54,7 @@ up. Each file holds one model.
 | Setting | Meaning |
 |---|---|
 | `name`, `note` | Shown on the screen when you switch character |
-| `voxels_per_block` | The size of a voxel. 16 makes a voxel about 3 cm; 32 makes it about 1.5 cm. From 8 to 64 |
+| `voxels_per_block` | The size of a voxel. 32 makes a voxel about 1.5 cm, which is what the built-in characters use; 16 makes it about 3 cm. From 8 to 64 |
 | `vary_shades` | `true`: the game varies the shade of each voxel a little, so one colour looks painted. `false`: every voxel is drawn exactly as you coloured it |
 | `smooth` | Colours that vary only a little when `vary_shades` is on. Use it for skin and eyes |
 | `weapon_raise` | How far the weapon points up from straight ahead, in radians |
@@ -75,7 +75,7 @@ the model along the editor's X, Y and Z axes. Half voxels are allowed.
 The body's joints are a fixed distance apart, so that every character runs,
 jumps and swims the same way. Keep each part about the length of the part
 you started from. A finer character has more voxels in the same length: at
-32 voxels to the block, a part is twice as many voxels long as at 16.
+64 voxels to the block, a part is twice as many voxels long as at 32.
 
 ## Colours and glow
 
