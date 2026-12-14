@@ -335,3 +335,51 @@ func TestGroundAtSkipsTreesAndStopsOnWater(t *testing.T) {
 		t.Errorf("a column outside the world has ground at %v, want 0", got)
 	}
 }
+
+func TestGroundUnder(t *testing.T) {
+	w := new(world.World)
+	w.Set(10, 20, 10, world.Stone)
+	if got := groundUnder(w, 10.5, 21, 10.5); got != 21 {
+		t.Errorf("standing on the block: ground %v, want 21", got)
+	}
+	if got := groundUnder(w, 10.5, 24.3, 10.5); got != 21 {
+		t.Errorf("in the air above it: ground %v, want 21", got)
+	}
+	if got := groundUnder(w, 10.5, 21+shadowFade+3, 10.5); got > 21+3-1 {
+		t.Errorf("far above it: ground %v, want too far down for a shadow", got)
+	}
+	if got := groundUnder(w, 12.5, 21, 10.5); got > 21-shadowFade {
+		t.Errorf("beside it, over nothing: ground %v, want too far down for a shadow", got)
+	}
+}
+
+// The light on the character follows it into shadow smoothly, and ends at
+// the light of where it stands.
+func TestTheLightOnTheCharacterFollowsTheLand(t *testing.T) {
+	w := new(world.World)
+	for x := 0; x < 64; x++ {
+		for z := 0; z < 64; z++ {
+			w.Set(x, 10, z, world.Stone)
+			if x < 32 {
+				w.Set(x, 30, z, world.Stone) // a roof over the west half
+			}
+		}
+	}
+	g := &game{valley: w, sun: 1}
+	g.eye = [3]float64{10.5, 11 + physics.EyeHeight, 10.5}
+	g.lightFigure(1.0 / 60)
+	if g.sun >= 1 || g.sun < 0.8 {
+		t.Errorf("one frame under the roof: sun %v, want a little less than 1", g.sun)
+	}
+	for i := 0; i < 120; i++ {
+		g.lightFigure(1.0 / 60)
+	}
+	if g.sun > 0.01 {
+		t.Errorf("two seconds under the roof: sun %v, want about 0", g.sun)
+	}
+	g.eye = [3]float64{60.5, 11 + physics.EyeHeight, 60.5}
+	g.lightFigure(5) // a long frame goes all the way, and no further
+	if g.sun != 1 {
+		t.Errorf("in the open after a long frame: sun %v, want 1", g.sun)
+	}
+}

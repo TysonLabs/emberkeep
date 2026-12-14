@@ -5,6 +5,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -84,28 +85,67 @@ func (g *grid) mirror() *grid {
 var cubeFaces = [6]struct {
 	dir     [3]int
 	corners [4][3]float32
-	shade   float32
 }{
-	{[3]int{1, 0, 0}, [4][3]float32{{1, 0, 0}, {1, 1, 0}, {1, 1, 1}, {1, 0, 1}}, 0.9},
-	{[3]int{-1, 0, 0}, [4][3]float32{{0, 0, 0}, {0, 0, 1}, {0, 1, 1}, {0, 1, 0}}, 0.66},
-	{[3]int{0, 1, 0}, [4][3]float32{{0, 1, 0}, {0, 1, 1}, {1, 1, 1}, {1, 1, 0}}, 1},
-	{[3]int{0, -1, 0}, [4][3]float32{{0, 0, 0}, {1, 0, 0}, {1, 0, 1}, {0, 0, 1}}, 0.5},
-	{[3]int{0, 0, 1}, [4][3]float32{{0, 0, 1}, {1, 0, 1}, {1, 1, 1}, {0, 1, 1}}, 0.78},
-	{[3]int{0, 0, -1}, [4][3]float32{{0, 0, 0}, {0, 1, 0}, {1, 1, 0}, {1, 0, 0}}, 0.78},
+	{[3]int{1, 0, 0}, [4][3]float32{{1, 0, 0}, {1, 1, 0}, {1, 1, 1}, {1, 0, 1}}},
+	{[3]int{-1, 0, 0}, [4][3]float32{{0, 0, 0}, {0, 0, 1}, {0, 1, 1}, {0, 1, 0}}},
+	{[3]int{0, 1, 0}, [4][3]float32{{0, 1, 0}, {0, 1, 1}, {1, 1, 1}, {1, 1, 0}}},
+	{[3]int{0, -1, 0}, [4][3]float32{{0, 0, 0}, {1, 0, 0}, {1, 0, 1}, {0, 0, 1}}},
+	{[3]int{0, 0, 1}, [4][3]float32{{0, 0, 1}, {1, 0, 1}, {1, 1, 1}, {0, 1, 1}}},
+	{[3]int{0, 0, -1}, [4][3]float32{{0, 0, 0}, {0, 1, 0}, {1, 1, 0}, {1, 0, 0}}},
 }
 
-func speckle(x, y, z int) float32 {
+// scatter gives a number from 0 to 1 for a cell. It is the same each time.
+func scatter(x, y, z int) float32 {
 	n := uint32(x)*374761393 + uint32(y)*668265263 + uint32(z)*2246822519
 	n = (n ^ (n >> 13)) * 1274126177
 	n ^= n >> 16
-	return 0.95 + 0.1*float32(n&0xffff)/65535
+	return float32(n&0xffff) / 65535
 }
 
-// mesh turns the part into triangles: one square for every face of a filled
-// cell that has no filled neighbour. The window must be open.
-func (g *grid) mesh() rl.Mesh {
-	var pos []float32
-	var col []uint8
+// tone gives a voxel its shade of its colour, so that a surface of one
+// colour looks painted, not flat: most voxels keep the colour, some are a
+// darker shade and a few a lighter one, in small patches. Smooth voxels,
+// such as skin, vary only a little.
+func tone(x, y, z int, smooth bool) float32 {
+	fine := scatter(x, y, z)
+	k := 0.97 + 0.06*fine
+	if smooth {
+		return k
+	}
+	switch r := 0.6*scatter(x>>1, y>>1, z>>1) + 0.4*fine; {
+	case r < toneDarkShare:
+		return k * toneDark
+	case r > 1-toneLightShare:
+		return k * toneLight
+	}
+	return k
+}
+
+const (
+	toneDark, toneLight           = 0.84, 1.1
+	toneDarkShare, toneLightShare = 0.3, 0.2
+)
+
+// creaseLight is how much light a corner of a face keeps when 3, 2, 1 or 0
+// of the three cells round it are filled: the more that crowd it, the
+// darker it is. That darkens the creases between the pieces of a part.
+var creaseLight = [4]float32{0.55, 0.72, 0.87, 1}
+
+// Alpha values that mark a cell. Any other alpha but 0 is an ordinary cell.
+const (
+	alphaGlow   = 254 // drawn at full brightness
+	alphaSmooth = 253 // varies little in tone
+)
+
+// smooth marks a colour as one that varies little from voxel to voxel.
+func smooth(c rl.Color) rl.Color { c.A = alphaSmooth; return c }
+
+// faces turns the part into triangles: one square for every face of a
+// filled cell that has no filled neighbour. Each corner has a position, the
+// way its face points, and a colour. The colour is the cell's, in its tone,
+// darkened in creases. Its alpha is 0 for a cell that glows and 255 for one
+// that is lit.
+func (g *grid) faces() (pos, nrm []float32, col []uint8) {
 	for y := 0; y < g.ny; y++ {
 		for z := 0; z < g.nz; z++ {
 			for x := 0; x < g.nx; x++ {
@@ -113,13 +153,10 @@ func (g *grid) mesh() rl.Mesh {
 				if c.A == 0 {
 					continue
 				}
+				k := tone(x, y, z, c.A == alphaSmooth)
 				for _, f := range cubeFaces {
 					if g.filled(x+f.dir[0], y+f.dir[1], z+f.dir[2]) {
 						continue
-					}
-					k := f.shade * speckle(x, y, z)
-					if c.A == 254 {
-						k = 1 // it glows
 					}
 					q := f.corners
 					// Make the corners run anticlockwise seen from outside.
@@ -132,18 +169,57 @@ func (g *grid) mesh() rl.Mesh {
 					for _, i := range [6]int{0, 1, 2, 0, 2, 3} {
 						pos = append(pos,
 							(float32(x)+q[i][0]-g.px)*vox, (float32(y)+q[i][1]-g.py)*vox, (float32(z)+q[i][2]-g.pz)*vox)
-						col = append(col, shadeByte(c.R, k), shadeByte(c.G, k), shadeByte(c.B, k), 255)
+						nrm = append(nrm, float32(f.dir[0]), float32(f.dir[1]), float32(f.dir[2]))
+						if c.A == alphaGlow {
+							col = append(col, c.R, c.G, c.B, 0)
+							continue
+						}
+						l := k * g.crease(x, y, z, f.dir, q[i])
+						col = append(col, shadeByte(c.R, l), shadeByte(c.G, l), shadeByte(c.B, l), 255)
 					}
 				}
 			}
 		}
 	}
+	return pos, nrm, col
+}
+
+// crease returns how much light reaches one corner of a face of the cell
+// at (x, y, z). The face points along dir, and the corner is given as 0 or
+// 1 on each axis.
+func (g *grid) crease(x, y, z int, dir [3]int, corner [3]float32) float32 {
+	at := [3]int{x + dir[0], y + dir[1], z + dir[2]} // the cell in front of the face
+	var side [2][3]int
+	n := 0
+	for a := 0; a < 3; a++ {
+		if dir[a] == 0 {
+			side[n][a] = int(corner[a])*2 - 1
+			n++
+		}
+	}
+	full := func(d [3]int) int {
+		if g.filled(at[0]+d[0], at[1]+d[1], at[2]+d[2]) {
+			return 1
+		}
+		return 0
+	}
+	both := [3]int{side[0][0] + side[1][0], side[0][1] + side[1][1], side[0][2] + side[1][2]}
+	a, b := full(side[0]), full(side[1])
+	if a+b == 2 {
+		return creaseLight[0]
+	}
+	return creaseLight[3-a-b-full(both)]
+}
+
+// mesh puts the part on the graphics card. The window must be open.
+func (g *grid) mesh() rl.Mesh {
+	pos, nrm, col := g.faces()
 	if len(pos) == 0 {
 		return rl.Mesh{}
 	}
-	m := rl.Mesh{VertexCount: int32(len(pos) / 3), TriangleCount: int32(len(pos) / 9), Vertices: &pos[0], Colors: &col[0]}
+	m := rl.Mesh{VertexCount: int32(len(pos) / 3), TriangleCount: int32(len(pos) / 9), Vertices: &pos[0], Normals: &nrm[0], Colors: &col[0]}
 	rl.UploadMesh(&m, false)
-	m.Vertices, m.Colors = nil, nil
+	m.Vertices, m.Normals, m.Colors = nil, nil, nil
 	return m
 }
 
@@ -151,7 +227,7 @@ func shadeByte(v uint8, k float32) uint8 {
 	return uint8(math.Max(0, math.Min(255, float64(float32(v)*k))))
 }
 
-func glow(r, g, b uint8) rl.Color { return rl.NewColor(r, g, b, 254) }
+func glow(r, g, b uint8) rl.Color { return rl.NewColor(r, g, b, alphaGlow) }
 
 // gear is one set of things to wear and carry: its colours and how heavy it is.
 type gear struct {
@@ -203,15 +279,15 @@ type voxParts struct {
 }
 
 // bone is the colour of horn and spikes.
-var bone = rgb(230, 222, 200)
+var bone = smooth(rgb(230, 222, 200))
 
 func (s *gear) head() *grid {
 	// The skull is 8 voxels each way, from a to b on x and z, with room
 	// round it for a hat brim, a helm and horns. Its front is +x.
 	g := newGrid(18, 16, 18, 9, 0, 9)
 	const a, b = 5, 12
-	shade := rgb(196, 142, 108)
-	g.box(a, 0, a, b, 7, b, s.skin)
+	shade, skin := smooth(rgb(196, 142, 108)), smooth(s.skin)
+	g.box(a, 0, a, b, 7, b, skin)
 	g.box(a+3, 3, a-1, a+4, 4, a-1, shade) // ears
 	g.box(a+3, 3, b+1, a+4, 4, b+1, shade)
 	hair := func() {
@@ -225,7 +301,7 @@ func (s *gear) head() *grid {
 	// The face is sculpted, not painted: the brows and the nose stand out
 	// from it, so the eyes sit in sockets.
 	face := func(stubble bool) {
-		white, dark := rgb(246, 246, 240), rgb(38, 28, 24)
+		white, dark := smooth(rgb(246, 246, 240)), smooth(rgb(38, 28, 24))
 		g.set(b, 4, a+1, white)
 		g.set(b, 4, a+2, dark)
 		g.set(b, 4, a+5, dark)
@@ -270,9 +346,9 @@ func (s *gear) head() *grid {
 		// An open-faced iron helm with a brow band, a nose guard, cheek
 		// plates and a crest.
 		g.box(a-1, 2, a-1, b+1, 8, b+1, s.metal)
-		g.box(a, 0, a, b, 7, b, s.skin)
+		g.box(a, 0, a, b, 7, b, skin)
 		g.box(b+1, 0, a, b+1, 5, b, rl.Color{}) // the face is open
-		g.box(a, 0, a, b, 1, b, s.skin)
+		g.box(a, 0, a, b, 1, b, skin)
 		g.box(a, 1, a, a+1, 1, b, s.hair)
 		face(true)
 		g.box(a-1, 6, a-1, b+1, 6, b+1, s.trim)     // the brow band
@@ -314,14 +390,14 @@ func (s *gear) torsoGrid() *grid {
 	g.box(2, 0, 4, 7, 4, 13, s.cloth)
 	g.box(2, 5, 4, 7, 7, 13, s.cloth)
 	g.box(2, 8, 3, 7, 14, 14, s.cloth)
-	g.box(3, 15, 7, 6, 16, 10, s.skin)   // the neck
-	g.box(1, 1, 3, 8, 2, 14, s.leather)  // a belt
-	g.box(9, 1, 8, 9, 2, 9, s.trim)      // its buckle
-	g.box(8, 0, 12, 8, 2, 13, s.leather) // a pouch
+	g.box(3, 15, 7, 6, 16, 10, smooth(s.skin)) // the neck
+	g.box(1, 1, 3, 8, 2, 14, s.leather)        // a belt
+	g.box(9, 1, 8, 9, 2, 9, s.trim)            // its buckle
+	g.box(8, 0, 12, 8, 2, 13, s.leather)       // a pouch
 	switch s.tier {
 	case 0:
-		g.box(7, 13, 8, 7, 14, 9, s.skin)     // an open collar
-		g.box(7, 4, 7, 7, 14, 7, s.clothDark) // the edges of the tunic's front
+		g.box(7, 13, 8, 7, 14, 9, smooth(s.skin)) // an open collar
+		g.box(7, 4, 7, 7, 14, 7, s.clothDark)     // the edges of the tunic's front
 		g.box(7, 4, 10, 7, 14, 10, s.clothDark)
 		for y := 4; y <= 12; y += 2 {
 			g.box(7, y, 8, 7, y, 9, s.leather) // lacing
@@ -456,7 +532,7 @@ func (s *gear) upperArmGrid() *grid {
 func (s *gear) forearmGrid() *grid {
 	g := newGrid(8, 9, 8, 4, 8, 4)
 	g.box(2, 3, 2, 5, 8, 5, s.cloth)
-	hand := s.skin
+	hand := smooth(s.skin)
 	if s.tier > 0 {
 		hand = s.leather // gloves
 	}
@@ -573,8 +649,52 @@ func (s *gear) build() *voxParts {
 
 var (
 	voxMaterial rl.Material
+	voxSunShare int32 // where the shader keeps how much sun reaches the character
 	identity    = rl.MatrixIdentity()
 )
+
+// The character is lit as the land is: the sky lights every face a little,
+// more from above, and the sun adds a warm light to the faces turned to it,
+// unless the land shades the character. The colours come in already toned
+// and darkened in the creases. An alpha of 0 marks a voxel that glows.
+const voxVertexShader = `#version 330
+in vec3 vertexPosition;
+in vec3 vertexNormal;
+in vec4 vertexColor;
+uniform mat4 mvp;
+uniform mat4 matNormal;
+out vec4 fragColor;
+out vec3 fragNormal;
+void main() {
+    fragColor = vertexColor;
+    fragNormal = normalize(vec3(matNormal * vec4(vertexNormal, 0.0)));
+    gl_Position = mvp * vec4(vertexPosition, 1.0);
+}`
+
+const voxFragmentShader = `#version 330
+in vec4 fragColor;
+in vec3 fragNormal;
+uniform vec3 sunDir;
+uniform vec3 skyLight;
+uniform vec3 sunLight;
+uniform float sunShare;
+out vec4 finalColor;
+void main() {
+    if (fragColor.a < 0.5) {
+        finalColor = vec4(fragColor.rgb, 1.0);
+        return;
+    }
+    vec3 n = normalize(fragNormal);
+    float toSun = max(dot(n, sunDir), 0.0);
+    vec3 light = skyLight * (0.86 + 0.14 * n.y) + sunLight * toSun * sunShare;
+    finalColor = vec4(fragColor.rgb * light, 1.0);
+}`
+
+// lightFigure tells the shader how much of the sun reaches the character,
+// from 0 in shadow to 1 in the open.
+func lightFigure(sun float32) {
+	rl.SetShaderValue(voxMaterial.Shader, voxSunShare, []float32{sun}, rl.ShaderUniformFloat)
+}
 
 // part draws one sculpted part at the current joint.
 func part(m rl.Mesh) {
@@ -636,6 +756,14 @@ func (v *voxParts) draw(b *pose.Body, p *pose.Pose) {
 // be open.
 func loadVoxelModels() {
 	voxMaterial = rl.LoadMaterialDefault()
+	shader := rl.LoadShaderFromMemory(voxVertexShader, voxFragmentShader)
+	voxMaterial.Shader = shader
+	dir, sky, direct := mesh.Sun()
+	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunDir"), dir[:], rl.ShaderUniformVec3)
+	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "skyLight"), sky[:], rl.ShaderUniformVec3)
+	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunLight"), direct[:], rl.ShaderUniformVec3)
+	voxSunShare = rl.GetShaderLocation(shader, "sunShare")
+	lightFigure(1)
 	models = models[:0]
 	for i := range gearSets {
 		s := &gearSets[i]

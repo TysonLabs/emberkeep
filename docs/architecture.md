@@ -163,8 +163,24 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - The character is sculpted from voxels of 1/16 block, about 3 cm
   (`cmd/emberkeep/voxel.go`). Each body part is its own small model, built in
   code, meshed with hidden faces removed, and hung on a joint: hips, knees,
-  shoulders, elbows, waist and neck. Glowing voxels are drawn at full
-  brightness.
+  shoulders, elbows, waist and neck.
+- The character is lit as the land is, by a shader of its own
+  (`voxFragmentShader`), from the same sun and sky (`mesh.Sun`). The sky
+  lights every face a little, more from above. The sun lights the faces
+  turned to it, wherever the character turns.
+  - The land's shadows fall on it: `mesh.SunAt` asks whether the sun
+    reaches three points up the body, and the answer is followed smoothly
+    (`game.lightFigure`), so walking under a tree dims the sun's share.
+  - It cannot cast a shadow of the land's kind, which is worked out when a
+    chunk is meshed. It has a soft dark patch on the ground under it
+    (`figure.shadow`), fainter in shade and as it rises.
+  - Creases are darkened when a part is meshed (`grid.crease`): a corner
+    of a face is darker the more cells crowd it. This is within one part;
+    an arm does not darken the body beside it.
+  - Each voxel is one colour in one of three shades, in small patches
+    (`tone`), so a surface looks painted. Skin, eyes and bone are marked
+    smooth and vary little. Glowing voxels skip all of this and are drawn
+    at full brightness.
 - A gear set gives every part its look, and a weapon for the right hand.
   Three sets exist to show the range: Wayfarer, Ironbound and
   Emberforged. M switches between them. Nothing is an item yet: there are no

@@ -36,6 +36,17 @@ var (
 	sunLight = vec{0.69, 0.62, 0.48}
 )
 
+// Sun returns the direction that points at the sun, and the colours of the
+// light from the sky and from the sun. It is for lighting things that move,
+// so that they are lit as the land is.
+func Sun() (dir, sky, direct [3]float32) { return sun, skyLight, sunLight }
+
+// SunAt reports how much of the sun reaches a point in the world, in
+// blocks: 1 in the open and 0 in the shadow of the land.
+func SunAt(w *world.World, x, y, z float64) float32 {
+	return sunlit(w, vec{float32(x), float32(y), float32(z)})
+}
+
 func unit(v vec) vec {
 	l := float32(math.Sqrt(float64(v[0]*v[0] + v[1]*v[1] + v[2]*v[2])))
 	if l == 0 {
