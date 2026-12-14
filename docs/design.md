@@ -125,7 +125,9 @@ stand in the new land is still to be settled.
 - **A hexagon is an acre or two.** Two acres is 97 m from side to side, 193
   blocks. That is room for a keep, fields, a mine and gardens.
 - **The owner shapes it.** The owner builds and landscapes as they like, and
-  chooses the hexagon's biome and environment.
+  chooses the hexagon's biome and environment. All of the hexagon is the
+  owner's to edit, right up to every edge. There is no rim that is held
+  back, and no mountain wall round the land.
 - **Nobody else can change it.** Another player can walk through and look,
   and cannot build, break or chip there.
 - **Dirt roads join everything.** A road runs to the middle of every
@@ -134,8 +136,8 @@ stand in the new land is still to be settled.
 
 ![Seven hexagons placed in order of joining, each with its own biome, and dirt roads between their middles](images/hex-plan.png)
 
-The picture is a plan drawn over today's valley, not the game: a heart and
-six players' hexagons of two acres, with land not yet placed in grey.
+The picture is a plan, not the game: a heart and six players' hexagons of
+two acres on open land, with land not yet placed in grey.
 
 Proposed, not yet decided:
 
