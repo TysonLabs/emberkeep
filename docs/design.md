@@ -254,13 +254,28 @@ Open:
 
 ## Gear
 
-Proposed, not yet decided. The owner asked for the slots and the ways to
-get gear to be written down; this is the first outline.
+### Decided
 
-### What a player wears
-
-Seven slots. The five armour slots match the parts of the character that
-are sculpted apart, so each piece shows on the body.
+- **Getting gear is a grind, and it is random.** Players run dungeons
+  many times for the pieces they want. What drops is a matter of luck.
+- **There is a small amount of protection against bad luck.** Enough that
+  a long run of poor luck ends; not so much that luck stops mattering.
+- **Seven slots** (the table below).
+- **Armour belongs to a family.** There is a line of armour for melee, for
+  ranged, for magic and for support. Each gives clear advantages to
+  weapons of its own family. Any player may wear any armour, and armour
+  of another family still protects; it is weaker for them, not useless.
+- **Each player gets their own loot.** A chest or a boss gives every
+  member of the party their own drop. Nobody rolls against a friend.
+- **Gear can be given to a friend, but for ember-forged gear.** Each
+  player earns their own ember-forged pieces.
+- **There is no coin. The currency is ember essence.** Players gather it
+  as they play and spend it on crafting. It is the limit on how fast gear
+  can be made.
+- **Ember-forged gear is the best of a tier,** made at the hearth from
+  what the end dungeon gives.
+- **Ember-forged gear can be gilded.** Gilding raises the power of an
+  ember-forged piece further, in steps.
 
 | Slot | What goes in it | What it gives |
 |---|---|---|
@@ -272,51 +287,81 @@ are sculpted apart, so each piece shows on the body.
 | Legs | Trousers, greaves and boots, as one piece | Armour and health |
 | Charm | One small thing: a ring, a token, a lantern | One special effect, and no armour |
 
-- **Armour is not tied to a family.** Any player wears any armour with any
-  weapon. A player who swaps from a bow to a fire staff keeps the same
-  armour, and does not need a second set.
-- **A piece has a tier and a quality.** The tier is the tier of the game
-  it comes from. The quality is one of three: plain, fine and
-  ember-forged. Those two say how strong it is. There are no random
-  numbers on a piece to compare.
-- **Looks are kept apart from numbers.** Once a player has owned a piece,
-  they may wear its look over whatever they have on. Finding
-  better-looking gear is a large part of the game, and nobody should have
-  to look worse to be stronger.
-- **The pack holds everything else:** other weapons, spare armour,
-  materials and embers.
+The five armour slots match the parts of the character that are sculpted
+apart, so each piece shows on the body.
 
-### How gear is got
+### Proposed, not yet decided
+
+The four lines of armour:
+
+| Line | Made of | Its advantage for its own family |
+|---|---|---|
+| Melee | Plate | The most armour, and stronger blocks |
+| Ranged | Leather | Faster movement, and longer range |
+| Magic | Robes | Larger shapes, and skills ready sooner |
+| Support | Vestments | Stronger mending and wards, with a wider reach |
+
+- Every line gives armour and health to anyone. The advantage in the last
+  column works only with a weapon of that family.
+
+Where the luck is:
+
+- **What drops.** A drop is random in its slot, its line and its quality:
+  plain, fine, or the ember needed for an ember-forged piece.
+- **How good it is.** The numbers on a piece fall within a range for its
+  tier and quality. A fine or ember-forged piece also carries one or two
+  traits drawn at random from a list, such as "burning ground lasts
+  longer". Two helms of the same name are seldom equal.
+- **Forging is a roll too.** The hearth makes the slot and line the player
+  chooses. The numbers and traits are rolled.
+
+The protection against bad luck, kept small:
+
+- Every run that gives nothing fine or better raises the chance on the
+  next run, until one drops. Then the chance goes back to normal.
+- Every run gives some ember essence, whatever else it gives.
+- Gear that is not wanted can be broken down for ember essence.
+- Crafting lets a player choose the slot and the line, so no slot stays
+  empty for ever. It does not let them choose the roll.
+
+How gear is got:
 
 | Way | What it gives |
 |---|---|
-| Solo dungeons | Plain and fine pieces of the tier, and the materials to craft with. The main source |
-| Crafting at the hearth | Any piece of the tier, from materials. The sure way to fill a slot that will not drop |
-| The end dungeon | The tier's ember-forged pieces, and the elemental's own weapon looks. The best of the tier |
-| Traders at the heart | Plain pieces for coin, so a new player is never stuck |
+| Solo dungeons | Plain and fine pieces of the tier, materials, and ember essence. The main source |
+| Crafting at the hearth | A piece of a chosen slot and line, for materials and ember essence |
+| The end dungeon | Embers for ember-forged pieces, and what gilding needs. The best of the tier |
+| Traders at the heart | Plain pieces for ember essence, so a new player is never stuck |
 | The start | A plain set of cloth and one plain weapon of each of the four first types |
 
-- **Each player gets their own loot.** A chest or a boss gives every
-  member of the party something. Nobody rolls against a friend, and
-  nobody takes another's drop.
-- **Loot leans toward what a player uses.** A weapon drop is more often of
-  the family the player held in that run.
-- **Ember-forged pieces are made, not only found.** The end dungeon gives
-  the ember; the hearth forges it into the piece the player chooses. That
-  ties the best gear to the keep and to the story.
-- **Gear can be given to a friend.** A parent can hand a child a spare
-  helm. Ember-forged pieces cannot be given: each player earns their own.
-- **Gear does not wear out or break.**
+Gilding:
 
-Open:
+- An ember-forged piece can be gilded five times. Each step raises its
+  numbers and is shown on the piece: a little more gold on it each time.
+- Each step costs ember essence and gilt. Gilt drops only in end
+  dungeons, a little at a time. Each step costs more than the last.
+- Gilding does not fail and never destroys a piece. The grind is in
+  gathering what it costs.
+- A gilded piece keeps its traits. A player who wants other traits forges
+  a new piece and gilds again.
 
-- Is seven slots the right number? Fewer is simpler; more gives more to
-  find.
-- Should armour be tied to a family after all (plate for melee, robes for
-  magic), so a role is seen at a glance?
+Other:
+
+- Looks are kept apart from numbers. Once a player has owned a piece,
+  they may wear its look over whatever they have on.
+- Gear does not wear out or break.
+- The pack holds other weapons, spare armour, materials and embers.
+
+### Open
+
+- Does loot lean toward the family a player held in the run, or is the
+  line fully random?
+- May gilding fail? A chance to fail suits a game of luck, and is harsh.
+- Does a new tier make the old tier's gilded gear worthless, or does
+  gilding carry some worth forward?
 - What do charms do, and are lanterns a charm or a tool of their own?
-- Is there coin, or are materials and embers the only things of value?
-- May ember-forged pieces be given away?
+- Is ember essence the same thing as the embers fed to the hearth, or a
+  second thing made from them?
 
 ## Combat
 
