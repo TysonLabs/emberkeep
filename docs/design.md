@@ -46,7 +46,7 @@ everything rare.
 | Story | Mechanic |
 |---|---|
 | Embers are scattered in the deeps | Dungeon runs are the source of rare materials |
-| The hearth needs embers | Feeding the hearth upgrades the keep and unlocks crafting |
+| The hearth needs embers | Each tier's end dungeon gives an ember. It upgrades the hearth, which opens the next tier and unlocks crafting |
 | Dark things fear the light | Lanterns make an area safe, so lighting your land is part of play |
 | The seasons are broken | Each season changes the land above. A dungeon keeps the climate of the elemental that rules it |
 | Winters get worse each year | The game gets harder on a clock, so players prepare all year |
@@ -87,6 +87,11 @@ Decided.
 - **A player moves on by completing the end dungeon.** Each player who
   completes a tier's end dungeon may enter the next tier. A player who
   was not in that run has not moved on.
+- **The end dungeon always gives the item that opens the next tier.**
+  Every player who completes it gets one, every time: there is no luck in
+  it. The player upgrades their hearth with it, and the upgraded hearth
+  opens the next tier. Progress through the tiers is never held back by
+  a drop, and never costs ember essence.
 - **The first tier is spring, and it is small and simple.** It takes one
   part of the season as its theme: flowers and growing things. Its
   dungeons are places of nature in spring.
@@ -109,6 +114,11 @@ Proposed, not yet decided:
   story: the creatures of the
   deep gather round the embers.
 - "Dragon" is kept for the one under the mountain.
+- The item is the ember the elemental grew round: a whole ember of the
+  Heartfire. The story already says that embers were scattered into the
+  deeps and that the hearth needs them. So there is one ember for each
+  tier, it is certain, and it goes to the hearth. Ember essence is the
+  common dust of the same fire, and is what players gather and spend.
 - The first tier has two or three solo dungeons and one end dungeon: a
   flooded root cellar, an overgrown glasshouse, a hollow under an old
   tree, and then the elemental's garden.
@@ -283,8 +293,11 @@ Open:
 - **Gear can be given to a friend, but for ember-forged gear.** Each
   player earns their own ember-forged pieces.
 - **There is no coin. The currency is ember essence.** Players gather it
-  as they play and spend it on crafting. It is the limit on how fast gear
-  can be made.
+  as they play. It is the limit on how fast things can be made.
+- **Ember essence is spent on gear or on land, and the player chooses.**
+  The same essence crafts and gilds gear, and improves the player's keep
+  and land. There is never enough for everything, so a player decides
+  what matters more to them.
 - **Ember-forged gear is the best of a tier.** It comes from the end boss
   in two ways: as a finished piece, by luck, or forged at the hearth from
   fragments.
@@ -393,8 +406,11 @@ Other:
 
 - How many fragments make a piece? Set by play testing.
 - Are lanterns a charm or a tool of their own?
-- Is ember essence the same thing as the embers fed to the hearth, or a
-  second thing made from them?
+- Should gilding cost fragments in place of gilt? Fragments would then
+  stay useful after every piece is forged, and there is one thing fewer
+  to collect.
+- What on a player's land costs ember essence: only the keep's stations,
+  or building blocks too?
 
 ## Combat
 
