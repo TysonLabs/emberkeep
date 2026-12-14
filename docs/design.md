@@ -533,42 +533,48 @@ Decided:
 
 - **A player's land is for creative expression and freedom.** Building
   and landscaping cost nothing: no materials are used up, and no ember
-  essence.
+  essence. Blocks are without limit on a player's own land.
 - **Decorations are unlocked by challenges.** Each tier has challenges.
   Completing one unlocks something new to build with on the player's
   land: a patterned building block, a new kind of tree, a statue of an
   enemy they faced.
 - **What a challenge unlocks is for show.** It gives no power in a fight.
   A player's land shows what they have done.
+- **Challenges are known.** A player can see every challenge of a tier
+  and what it unlocks, and sets one as their goal for a dungeon or for
+  the tier.
+- **A challenge is a different and harder way to play.** Each one asks
+  the player to tackle the tier in a way of its own: a "hard mode" of a
+  fight, such as leaving a boss's lesser enemies alive and defeating the
+  boss first. It is not a count of things done many times.
+- **A decoration is placed only on the land of the player who unlocked
+  it.** It cannot be given to a friend or placed on their land.
 
 Proposed, not yet decided:
 
 - A tier has about eight challenges. Each player completes their own.
   Once unlocked, a decoration can be used without limit.
+- A party names the challenge it is attempting before the dungeon
+  starts. That fits the rule that nothing changes after the start. If
+  the challenge is failed, the run goes on as a plain run.
 - Examples for the spring tier:
 
-| Challenge | Unlocks |
-|---|---|
-| Complete each solo dungeon of the tier | The tier's tree: a blossom tree |
-| Defeat the nature elemental | A statue of the elemental |
-| Defeat it with nobody in the party falling | The statue in gold |
-| Defeat 100 of one kind of enemy | A small statue of that enemy |
-| Find every hidden flower in the dungeons | A mosaic block of petals |
-| Complete the end dungeon once with each family | Four banners, one for each family |
-| Reach level 10 with a weapon type | A weapon rack that shows that weapon |
-| Complete a solo dungeon without being hit | A lantern in the tier's colour |
-
-- Challenges are not shown as a list of warnings or hints on how to do
-  them (see "The game does not warn"): a challenge has a name and what it
-  unlocks, and players work out the rest.
+| Challenge | The different way to play | Unlocks |
+|---|---|---|
+| Let them grow | Defeat the nature elemental without destroying any of the seedlings it raises | A statue of the elemental |
+| Root and branch | Destroy every seedling before touching the elemental, while it is at its strongest | The statue in gold |
+| Untouched garden | Finish the glasshouse without breaking a single pane | A patterned glass block |
+| Against the flood | Finish the root cellar while the water is still rising, without draining it | A water lily that grows on ponds |
+| Lights out | Finish the hollow under the old tree with no lantern lit | A lantern in the tier's colour |
+| Short-handed | Defeat the elemental with a party of two at the difficulty for four | Banners of the tier |
+| Wrong tools | Defeat the elemental with no fire staff in the party, though it burns | A blossom tree |
+| No way back | Finish a solo dungeon without using a survival skill | A mosaic block of petals |
 
 Open:
 
-- Are plain blocks without limit on a player's own land, as they are
-  today, or gathered from the land first?
+- May a party attempt more than one challenge in the same run?
 - Do the hearth's stations, such as a forge, come with each ember, or are
   they built freely too?
-- May a player place an unlocked decoration on a friend's land as a gift?
 
 Sizes and tools:
 
