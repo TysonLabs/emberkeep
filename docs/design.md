@@ -108,6 +108,13 @@ Delver, Wright).
 - **Levels are capped at 10 for now.** This holds for the player's level
   and for each weapon type. The proposed ceiling for the finished game is
   100. How long a level takes is not decided.
+- **Every weapon has a survival skill.** Each weapon type has one skill or
+  ability of its own that keeps its user alive: a block, a dodge, a ward,
+  a way to mend. So every weapon is a sound choice for playing alone.
+- **The sword and shield is the weapon for the front of a group.** It is
+  the one built to hold enemies and take their hits, and the one a party
+  wants its melee player to bring to a dungeon. The other melee weapons
+  survive alone and are not built to guard others.
 - **The fourth family is support, not "healer".** Support helps friends
   and hinders enemies in many ways, of which healing is one. Each support
   weapon has a mix of skills that mend, protect or strengthen friends and
@@ -121,18 +128,41 @@ Delver, Wright).
   strengthens friends, and a herb satchel mends friends and poisons
   enemies. Their skills are not decided.
 
-Proposed, not yet decided, but for the support row. The melee, ranged and
-magic weapon types are examples to show the shape:
+Proposed, not yet decided, but for the support weapons. Four weapon types
+in each family, each with a job of its own:
 
-| Family | Job in a group | Weapon types |
-|---|---|---|
-| Melee | Stands in front, holds enemies, hits hard up close | Sword and shield, great axe, spear, twin daggers |
-| Ranged | Deals damage from a distance, picks off the dangerous ones | Bow, crossbow, thrown axes |
-| Magic | Damage over an area, and control of where enemies can stand | Fire staff, frost staff, storm rod |
-| Support | Keeps the group alive and stronger, and makes enemies weaker | Ember censer, warding bell, herb satchel, war drum |
+| Family | Weapon | What it is best at | How it survives alone |
+|---|---|---|---|
+| Melee | Sword and shield | Guarding: holds enemies and blocks hits | Raises the shield |
+| Melee | Great axe | Heavy sweeps that hit several enemies | Heals a little with each heavy hit |
+| Melee | Spear | Reach: long lines, keeps enemies back | Vaults back out of reach |
+| Melee | Twin daggers | Fast, mobile, high damage to one enemy | Dodges through an attack |
+| Ranged | Bow | Long, precise shots | Leaps backward |
+| Ranged | Crossbow | Slow, heavy bolts that pierce a line of enemies | Pins an enemy to the spot |
+| Ranged | Throwing axes | Short range, fast, hits and returns | Sidesteps and throws |
+| Ranged | Sling | Lobbed pots that burst in a circle | A smoke pot that hides the player |
+| Magic | Fire staff | Burning ground, damage over time | A ring of fire round the player |
+| Magic | Frost staff | Slows and freezes, controls where enemies go | Freezes enemies that are close |
+| Magic | Storm rod | Sudden bursts that jump between enemies | Blinks a short way |
+| Magic | Stone wand | Raises walls and spikes from the ground | A wall of real blocks that crumbles |
+| Support | Ember censer | Mostly heals | Heals its user |
+| Support | Warding bell | Mostly protects | A ward on its user |
+| Support | War drum | Mostly strengthens friends | A beat that knocks enemies back |
+| Support | Herb satchel | Mends friends, poisons enemies | A draught that mends over time |
 
-- A weapon type has about six skills. A new one unlocks every few levels,
-  and the player slots four to use (see "Combat": few skills, big shapes).
+- Only the sword and shield has a skill that makes enemies attack its
+  user. Whether a dungeon may be started without one is open.
+- The survival skill is one of a weapon's six skills, and is there from
+  level 1.
+- Levels 1 to 10 for a weapon type: two skills at level 1 (one is the
+  survival skill); a new skill at levels 2, 4, 6 and 8; a perk, picked
+  from two, at levels 3, 5, 7 and 9; and at level 10 a mastery, which is a
+  stronger form of one skill the player chooses.
+- One weapon is in the hand and any number are in the pack.
+- Build one weapon of each family first: sword and shield, bow, fire
+  staff and ember censer. Add the others over time.
+- A weapon type has six skills, and the player slots four to use outside
+  combat (see "Combat": few skills, big shapes).
 - Each weapon type has one job in its family that is clearest. A sword and
   shield guards, a great axe deals damage, twin daggers are fast and
   fragile.
@@ -151,6 +181,8 @@ magic weapon types are examples to show the shape:
 
 Open:
 
+- May a party start a dungeon when its melee player does not hold a sword
+  and shield? Proposed: yes, with a warning; it is desired, not required.
 - The pitch says two to eight players, and a party is now at most four.
   Do more than four play as two parties, in separate dungeon runs or in
   one larger one?
