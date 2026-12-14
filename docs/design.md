@@ -91,7 +91,14 @@ Delver, Wright).
   one ranged, one magic and one support, whatever weapon type each uses. So
   every member has a different job, and players have a reason to level
   more than one family.
-- **A party is one to four players.** A dungeon can be played alone.
+- **A party is one to four players.**
+- **There are two kinds of dungeon.**
+  - A **solo dungeon** is for one player. It is where a player gains
+    levels and gear.
+  - An **end dungeon** closes a tier of the game: completing it lets the
+    party move on to the next tier. It needs at least two players, and
+    its difficulty is set by the size of the party that starts it, from
+    two to four.
 - **Weapons are swapped outside combat and outside dungeons.** A player can
   change weapon at any time in the open world when not in a fight. Inside
   a dungeon the weapon is fixed: the party chooses its jobs before it goes
@@ -109,8 +116,9 @@ Delver, Wright).
 - **If a player drops out, the rest choose.** They may try to go on
   without that player, or quit the dungeon. The player who left cannot
   come back into that run.
-- **A dungeon is not changed after it starts.** Its difficulty is set when
-  it starts and stays the same, whoever leaves.
+- **A dungeon is not changed after it starts.** An end dungeon's
+  difficulty is set by the size of the party when it starts and stays the
+  same, whoever leaves.
 - **Levels are capped at 10 for now.** This holds for the player's level
   and for each weapon type. The proposed ceiling for the finished game is
   100. How long a level takes is not decided.
@@ -192,9 +200,13 @@ Proposed, not yet decided:
 
 Open:
 
-- Is a dungeon's difficulty set by the size of the party that starts it,
-  or is it the same for one player as for four? Proposed: set by the size
-  of the party at the start.
+- What is a tier? Proposed: each season is a tier. Its named dungeon (see
+  "Seasons and weather") is the end dungeon, and smaller solo dungeons
+  round the land prepare players for it.
+- May a party enter a solo dungeon together, or is it for one player
+  only? Proposed: one player only, so each learns their weapon alone.
+- Does each player have to complete a tier's end dungeon to move on, or
+  does one completion open the next tier for the whole server?
 - How many players may one server hold? Six hexagons fit today. More than
   four players would play as more than one party.
 - How long does a level take, for a player and for a weapon type?
