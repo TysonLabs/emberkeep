@@ -22,7 +22,7 @@ const Tick = 1.0 / 60
 const (
 	Height    = 2.95
 	HalfWidth = 0.5
-	EyeHeight = 2.56
+	EyeHeight = 2.69
 )
 
 // Movement tuning. Distances are in blocks and times in seconds.

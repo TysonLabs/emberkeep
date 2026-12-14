@@ -94,7 +94,7 @@ The rules are in `internal/physics`. The numbers are constants at the top of
 `physics.go`; change the feel there.
 
 - The player is a box just under 1.5 m tall and 0.5 m wide (2.95 by 1
-  blocks). The eye is 1.28 m up, in the middle of the head.
+  blocks). The eye is 1.34 m up, in the middle of the head.
 - Movement runs in fixed ticks of 1/60 s (`physics.Tick`), whatever the frame
   rate. `physics.Clock` turns frame times into ticks. The client draws the
   eye part of the way between the last two ticks, so the view is smooth at
@@ -166,11 +166,15 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   shoulders, elbows, waist and neck. Glowing voxels are drawn at full
   brightness.
 - A gear set gives every part its look, and a weapon for the right hand.
-  Three sets exist to show the range: Hearth-cloth, Ironbound and
+  Three sets exist to show the range: Wayfarer, Ironbound and
   Emberforged. M switches between them. Nothing is an item yet: there are no
   gear slots, and parts are not loaded from files.
-- The body is `pose.Standard`: 47 voxels tall, just under 1.5 m. The physics
-  body is the same size.
+- The body is `pose.Standard`: 47 voxels tall, just under 1.5 m, with human
+  proportions in a heroic style: about six heads high, long legs, a neck,
+  and shoulders broader than the waist. The head is 8 voxels each way. The
+  physics body is the same size.
+- The face is sculpted, not painted: the brows and the nose stand out from
+  it, so the eyes sit in sockets.
 - The animation scales with leg length: shorter legs take shorter, quicker
   steps and bounce less.
 - `internal/pose` gives its pose each frame from the body's speed, split
@@ -387,7 +391,8 @@ in. This replaces the valley the game began with.
   draws only chunks near the player, and skips those outside the view.
   Built so far: empty chunks take no memory, and chunks outside the view
   are not drawn. Every chunk that holds blocks is still loaded and meshed
-  at the start.
+  at the start. The rest is put off to the server split (see the
+  roadmap).
 - **Saving.** One record per hexagon: its blocks, its parted blocks, its
   owner and its biome.
 - **Simulation.** Creatures, growth and weather run only in loaded hexagons.

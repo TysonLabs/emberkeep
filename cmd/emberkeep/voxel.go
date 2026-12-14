@@ -160,36 +160,37 @@ type gear struct {
 
 	skin, hair               rl.Color
 	cloth, clothDark, trim   rl.Color
+	legs                     rl.Color // trousers, or mail on the legs
 	leather, metal, metalLow rl.Color
 	lit                      rl.Color // what glows, on the top tier
 }
 
 var gearSets = []gear{
 	{
-		name: "Hearth-cloth", note: "starter gear: wool tunic and a hatchet",
-		skin: rgb(226, 172, 132), hair: rgb(124, 66, 34),
-		cloth: rgb(176, 78, 44), clothDark: rgb(130, 56, 34), trim: rgb(222, 184, 96),
-		leather: rgb(84, 56, 36), metal: rgb(150, 154, 162), metalLow: rgb(100, 104, 114),
+		name: "Wayfarer", note: "starter gear: a leather hat, a red tunic and a plain sword",
+		skin: rgb(222, 168, 130), hair: rgb(70, 42, 28),
+		cloth: rgb(142, 50, 38), clothDark: rgb(104, 38, 30), trim: rgb(134, 124, 108),
+		leather: rgb(100, 64, 40), legs: rgb(128, 78, 48), metal: rgb(150, 154, 162), metalLow: rgb(100, 104, 114),
 	},
 	{
 		name: "Ironbound", note: "mid-game gear: plate over mail, sword and shield",
 		tier: 1,
-		skin: rgb(226, 172, 132), hair: rgb(124, 66, 34),
+		skin: rgb(222, 168, 130), hair: rgb(70, 42, 28),
 		cloth: rgb(52, 84, 128), clothDark: rgb(38, 60, 96), trim: rgb(214, 176, 84),
-		leather: rgb(70, 48, 34), metal: rgb(168, 174, 184), metalLow: rgb(104, 110, 124),
+		leather: rgb(70, 48, 34), legs: rgb(104, 110, 124), metal: rgb(168, 174, 184), metalLow: rgb(104, 110, 124),
 	},
 	{
 		name: "Emberforged", note: "end-game gear: dark plate lit from within, greatsword",
 		tier: 2,
-		skin: rgb(226, 172, 132), hair: rgb(124, 66, 34),
+		skin: rgb(222, 168, 130), hair: rgb(70, 42, 28),
 		cloth: rgb(44, 30, 34), clothDark: rgb(30, 22, 26), trim: rgb(196, 96, 40),
-		leather: rgb(40, 30, 28), metal: rgb(66, 62, 70), metalLow: rgb(40, 38, 46),
+		leather: rgb(40, 30, 28), legs: rgb(40, 38, 46), metal: rgb(66, 62, 70), metalLow: rgb(40, 38, 46),
 		lit: glow(255, 150, 40),
 	},
 }
 
 // voxBody is the body every gear set is sculpted for: the player's standard
-// body, 47 voxels tall.
+// body, 47 voxels tall and about six heads high.
 var voxBody = pose.Standard
 
 // voxParts is a sculpted character on the graphics card.
@@ -201,237 +202,276 @@ type voxParts struct {
 	weaponTilt        float64 // how far the weapon is raised from pointing straight ahead
 }
 
+// bone is the colour of horn and spikes.
+var bone = rgb(230, 222, 200)
+
 func (s *gear) head() *grid {
-	// The head is 12 voxels each way, with room round it for hair, a helmet
-	// and horns. Its front is +x.
-	g := newGrid(18, 20, 18, 9, 0, 9)
-	const a, b = 3, 14 // the head runs from a to b on x and z
-	g.box(a, 0, a, b, 11, b, s.skin)
-	dark := rgb(40, 28, 24)
-	face := func() {
-		for _, z := range [2]int{5, 11} {
-			g.box(b, 6, z, b, 7, z+1, rgb(250, 250, 245)) // the whites
-		}
-		g.box(b, 6, 6, b, 7, 6, dark)
-		g.box(b, 6, 11, b, 7, 11, dark)
-		g.box(b, 8, 5, b, 8, 6, s.hair) // brows
-		g.box(b, 8, 11, b, 8, 12, s.hair)
-		g.box(b+1, 4, 8, b+1, 5, 9, rgb(206, 150, 112)) // nose
-		g.box(b, 2, 7, b, 2, 10, rgb(150, 90, 76))      // mouth
+	// The skull is 8 voxels each way, from a to b on x and z, with room
+	// round it for a hat brim, a helm and horns. Its front is +x.
+	g := newGrid(18, 16, 18, 9, 0, 9)
+	const a, b = 5, 12
+	shade := rgb(196, 142, 108)
+	g.box(a, 0, a, b, 7, b, s.skin)
+	g.box(a+3, 3, a-1, a+4, 4, a-1, shade) // ears
+	g.box(a+3, 3, b+1, a+4, 4, b+1, shade)
+	hair := func() {
+		g.box(a, 7, a, b, 7, b, s.hair)   // the top
+		g.box(a, 1, a, a+1, 7, b, s.hair) // the back, down to the neck
+		g.box(a, 5, a, a+5, 7, a, s.hair) // the sides
+		g.box(a, 5, b, a+5, 7, b, s.hair)
+		g.box(a+5, 2, a, a+5, 5, a, s.hair) // sideburns
+		g.box(a+5, 2, b, a+5, 5, b, s.hair)
 	}
-	face()
-	beard := func() {
-		g.box(b, 0, 5, b, 1, 12, s.hair)
-		g.box(b+1, 0, 6, b+1, 2, 11, s.hair)
-		g.box(b, 2, 5, b, 3, 6, s.hair)
-		g.box(b, 2, 11, b, 3, 12, s.hair)
-		g.box(a+8, 0, a, b, 3, a, s.hair)
-		g.box(a+8, 0, b, b, 3, b, s.hair)
-		g.box(b+1, -1+1, 7, b+1, 0, 10, s.hair)
+	// The face is sculpted, not painted: the brows and the nose stand out
+	// from it, so the eyes sit in sockets.
+	face := func(stubble bool) {
+		white, dark := rgb(246, 246, 240), rgb(38, 28, 24)
+		g.set(b, 4, a+1, white)
+		g.set(b, 4, a+2, dark)
+		g.set(b, 4, a+5, dark)
+		g.set(b, 4, a+6, white)
+		g.box(b+1, 5, a+1, b+1, 5, a+2, s.hair) // the brow ridge
+		g.box(b+1, 5, a+5, b+1, 5, a+6, s.hair)
+		g.box(b+1, 3, a+3, b+1, 4, a+4, shade)        // the nose
+		g.box(b, 1, a+2, b, 1, a+5, rgb(150, 92, 78)) // the mouth
+		g.box(b, 3, a, b, 3, a, shade)                // the cheekbones
+		g.box(b, 3, b, b, 3, b, shade)
+		if stubble {
+			jaw := rgb(150, 108, 84)
+			g.box(b, 0, a, b, 0, b, jaw)
+			g.box(b, 1, a, b, 1, a+1, jaw)
+			g.box(b, 1, b-1, b, 1, b, jaw)
+			g.box(a+5, 0, a, b, 1, a, jaw)
+			g.box(a+5, 0, b, b, 1, b, jaw)
+		}
 	}
 	switch s.tier {
 	case 0:
-		beard()
-		g.box(a-1, 10, a-1, b, 12, b+1, s.hair) // a thick mop of hair
-		g.box(a-1, 3, a-1, a, 11, b+1, s.hair)  // down the back
-		g.box(a, 6, a-1, a+6, 11, a-1, s.hair)  // over the ears
-		g.box(a, 6, b+1, a+6, 11, b+1, s.hair)
-		g.box(b, 10, a, b+1, 11, b, s.hair)           // a fringe
-		g.box(a-1, 9, a-1, b+1, 9, b+1, s.trim)       // a woven headband
-		g.box(b+1, 9, 8, b+1, 9, 9, rgb(200, 60, 40)) // with a red stone
+		hair()
+		face(true)
+		// A wide-brimmed leather hat. The brim is round and the crown is
+		// pinched at the top.
+		hat, band := rgb(120, 78, 46), rgb(72, 46, 30)
+		for x := 0; x < g.nx; x++ {
+			for z := 0; z < g.nz; z++ {
+				if math.Hypot(float64(x)-8.5, float64(z)-8.5) <= 8.3 {
+					g.set(x, 7, z, hat)
+				}
+			}
+		}
+		g.box(a-1, 8, a-1, b+1, 10, b+1, hat)
+		g.box(a, 11, a, b, 11, b, hat)
+		g.box(a+1, 11, a+3, b-1, 11, a+4, band) // the crease along the top
+		g.box(a-1, 8, a-1, b+1, 8, b+1, band)   // the band
+		g.box(b+2, 8, a+3, b+2, 8, a+4, s.trim) // its buckle
+		g.box(b+1, 8, a+3, b+1, 8, a+4, s.trim)
 	case 1:
-		beard()
-		// An open-faced iron helm with a brow band, cheek plates and a crest.
-		g.shell(a-1, 8, a-1, b+1, 12, b+1, s.metal)
-		g.box(a-1, 2, a-1, a, 8, b+1, s.metal) // the back
-		g.box(a, 2, a-1, a+7, 8, a-1, s.metal) // the sides
-		g.box(a, 2, b+1, a+7, 8, b+1, s.metal)
-		g.box(a-1, 8, a-1, b+1, 8, b+1, s.trim)   // the brow band
-		g.box(b+1, 4, 8, b+2, 9, 9, s.metal)      // the nose guard
-		g.box(b-2, 2, a-1, b, 7, a-1, s.metalLow) // cheek plates
-		g.box(b-2, 2, b+1, b, 7, b+1, s.metalLow)
-		g.box(a, 13, 8, b, 13, 9, s.trim)      // a low crest
-		g.box(a+2, 14, 8, b-3, 14, 9, s.cloth) // with a plume along it
-		g.box(a+3, 15, 8, b-5, 15, 9, s.cloth)
+		hair()
+		// An open-faced iron helm with a brow band, a nose guard, cheek
+		// plates and a crest.
+		g.box(a-1, 2, a-1, b+1, 8, b+1, s.metal)
+		g.box(a, 0, a, b, 7, b, s.skin)
+		g.box(b+1, 0, a, b+1, 5, b, rl.Color{}) // the face is open
+		g.box(a, 0, a, b, 1, b, s.skin)
+		g.box(a, 1, a, a+1, 1, b, s.hair)
+		face(true)
+		g.box(a-1, 6, a-1, b+1, 6, b+1, s.trim)     // the brow band
+		g.box(b+1, 3, a+3, b+2, 6, a+4, s.metal)    // the nose guard
+		g.box(b-1, 1, a-1, b+1, 4, a-1, s.metalLow) // cheek plates
+		g.box(b-1, 1, b+1, b+1, 4, b+1, s.metalLow)
+		g.box(a, 9, a+3, b, 9, a+4, s.trim)        // a low crest
+		g.box(a+1, 10, a+3, b-2, 10, a+4, s.cloth) // with a plume along it
+		g.box(a+2, 11, a+3, b-4, 11, a+4, s.cloth)
 		for _, z := range [2]int{a - 1, b + 1} { // rivets
-			g.set(a+3, 10, z, s.metalLow)
-			g.set(b-2, 10, z, s.metalLow)
+			g.set(a+2, 7, z, s.metalLow)
+			g.set(b-2, 7, z, s.metalLow)
 		}
 	case 2:
 		// A closed dark helm: only a lit slit for the eyes, and two horns.
-		g.shell(a-1, 0, a-1, b+1, 12, b+1, s.metal)
-		g.box(b+1, 6, 4, b+1, 7, 13, s.lit)     // the eye slit
-		g.box(b+1, 0, 8, b+2, 5, 9, s.metalLow) // a ridge down the face
-		g.box(b+1, 2, 5, b+1, 2, 6, s.metalLow) // breathing slots
-		g.box(b+1, 2, 11, b+1, 2, 12, s.metalLow)
-		g.box(a-1, 13, 7, b+1, 13, 10, s.metalLow) // a ridge over the top
-		g.box(a+1, 14, 8, b-1, 14, 9, s.lit)
-		g.box(a-1, 8, a-1, b+1, 8, b+1, s.trim) // a band of copper
-		for _, z := range [2]int{0, 16} {       // horns: out, then up and forward
-			g.box(8, 9, z, 10, 11, z+1, s.metalLow)
-			g.box(9, 12, z, 11, 14, z+1, s.metalLow)
-			g.box(10, 15, z, 12, 17, z+1, rgb(200, 190, 170))
-			g.box(12, 18, z, 13, 19, z+1, rgb(230, 222, 200))
+		g.box(a-1, 0, a-1, b+1, 8, b+1, s.metal)
+		g.box(b+1, 4, a, b+1, 4, b, s.lit)          // the eye slit
+		g.box(b+2, 0, a+3, b+2, 3, a+4, s.metalLow) // a ridge down the face
+		g.set(b+1, 1, a+1, s.metalLow)              // breathing slots
+		g.set(b+1, 1, b-1, s.metalLow)
+		g.box(a-1, 9, a+2, b+1, 9, a+5, s.metalLow) // a ridge over the top
+		g.box(a+1, 10, a+3, b-1, 10, a+4, s.lit)
+		g.box(a-1, 6, a-1, b+1, 6, b+1, s.trim)  // a band of copper
+		for _, z := range [2]int{a - 3, b + 2} { // horns: out, then up and forward
+			g.box(8, 5, z, 9, 6, z+1, s.metalLow)
+			g.box(9, 7, z, 10, 9, z+1, s.metalLow)
+			g.box(10, 10, z, 11, 12, z+1, bone)
+			g.box(12, 13, z, 12, 14, z+1, bone)
 		}
 	}
 	return g
 }
 
 func (s *gear) torsoGrid() *grid {
-	// The body runs from 1 to 8 front to back and 1 to 14 side to side.
-	g := newGrid(10, 17, 16, 5, 0, 8)
-	g.box(1, 0, 1, 8, 14, 14, s.cloth)
-	g.box(1, 0, 1, 8, 4, 14, s.clothDark) // the skirt of the tunic
-	g.shell(0, 5, 0, 9, 6, 15, s.leather) // a belt
-	g.box(9, 5, 7, 9, 6, 8, s.trim)       // its buckle
-	g.box(9, 3, 11, 9, 5, 12, s.leather)  // a pouch
+	// Front to back the body runs from 2 to 7. It is 10 wide at the waist
+	// and 12 at the chest and shoulders, about z = 9. The neck stands
+	// on top of it.
+	g := newGrid(10, 18, 18, 5, 0, 9)
+	g.box(2, 0, 4, 7, 4, 13, s.cloth)
+	g.box(2, 5, 4, 7, 7, 13, s.cloth)
+	g.box(2, 8, 3, 7, 14, 14, s.cloth)
+	g.box(3, 15, 7, 6, 16, 10, s.skin)   // the neck
+	g.box(1, 1, 3, 8, 2, 14, s.leather)  // a belt
+	g.box(9, 1, 8, 9, 2, 9, s.trim)      // its buckle
+	g.box(8, 0, 12, 8, 2, 13, s.leather) // a pouch
 	switch s.tier {
 	case 0:
-		g.box(8, 13, 4, 8, 14, 11, s.trim)     // a collar
-		g.box(1, 13, 1, 8, 14, 3, s.clothDark) // shoulder seams
-		g.box(1, 13, 12, 8, 14, 14, s.clothDark)
-		for y := 8; y <= 12; y += 2 { // lacing down the chest
-			g.box(8, y, 7, 8, y, 8, s.leather)
+		g.box(7, 13, 8, 7, 14, 9, s.skin)     // an open collar
+		g.box(7, 4, 7, 7, 14, 7, s.clothDark) // the edges of the tunic's front
+		g.box(7, 4, 10, 7, 14, 10, s.clothDark)
+		for y := 4; y <= 12; y += 2 {
+			g.box(7, y, 8, 7, y, 9, s.leather) // lacing
+			g.set(7, y+1, 7, s.trim)           // studs
+			g.set(7, y+1, 10, s.trim)
 		}
-		g.box(1, 0, 1, 8, 0, 14, s.trim)     // a hem
-		g.box(0, 7, 3, 0, 12, 12, s.leather) // a pack on the back
-		g.box(0, 13, 2, 0, 14, 13, s.trim)   // with a bedroll
+		for _, z := range [2]int{3, 13} { // leather over the shoulders
+			g.box(1, 13, z, 8, 14, z+1, s.leather)
+			g.box(1, 12, z, 8, 12, z+1, s.trim)
+		}
+		g.box(1, 6, 5, 1, 12, 12, s.leather) // a pack on the back
+		g.box(1, 13, 5, 1, 14, 12, s.legs)   // with a bedroll
 	case 1:
-		g.box(1, 7, 1, 8, 8, 14, s.metalLow) // mail showing at the waist
-		g.box(9, 8, 2, 9, 14, 13, s.metal)   // the breastplate
-		g.box(0, 8, 2, 0, 14, 13, s.metal)   // the back plate
-		g.box(2, 9, 0, 7, 13, 0, s.metal)    // side plates
-		g.box(2, 9, 15, 7, 13, 15, s.metal)
-		g.box(9, 8, 2, 9, 8, 13, s.trim) // edged in brass
-		g.box(9, 14, 2, 9, 14, 13, s.trim)
-		g.box(9, 9, 7, 9, 13, 8, s.metalLow) // a ridge down the middle
-		for _, z := range [2]int{3, 12} {    // rivets
-			g.set(9, 13, z, s.metalLow)
-			g.set(9, 9, z, s.metalLow)
+		g.box(2, 3, 4, 7, 4, 13, s.metalLow) // mail showing at the waist
+		g.box(8, 5, 4, 8, 14, 13, s.metal)   // the breastplate
+		g.box(1, 5, 4, 1, 14, 13, s.metal)   // the back plate
+		g.box(3, 8, 2, 6, 13, 2, s.metal)    // side plates
+		g.box(3, 8, 15, 6, 13, 15, s.metal)
+		g.box(8, 5, 4, 8, 5, 13, s.trim) // edged in brass
+		g.box(8, 14, 4, 8, 14, 13, s.trim)
+		g.box(9, 6, 8, 9, 13, 9, s.metalLow) // a ridge down the middle
+		for _, z := range [2]int{5, 12} {    // rivets
+			g.set(8, 13, z, s.metalLow)
+			g.set(8, 6, z, s.metalLow)
 		}
-		g.box(9, 10, 4, 9, 12, 5, s.cloth)  // the keep's colours on the chest
-		g.box(1, 15, 3, 8, 15, 12, s.metal) // a gorget at the neck
-		g.box(1, 0, 1, 8, 0, 14, s.trim)
+		g.box(8, 9, 5, 8, 11, 6, s.cloth)   // the keep's colours on the chest
+		g.box(2, 15, 6, 7, 15, 11, s.metal) // a gorget at the neck
 	case 2:
-		g.box(9, 7, 1, 9, 14, 14, s.metal) // dark plate, front and back
-		g.box(0, 7, 1, 0, 14, 14, s.metal)
-		g.box(1, 7, 0, 8, 14, 0, s.metal)
-		g.box(1, 7, 15, 8, 14, 15, s.metal)
-		g.box(9, 7, 1, 9, 7, 14, s.trim)
-		g.box(9, 14, 1, 9, 14, 14, s.trim)
-		g.box(9, 10, 7, 9, 11, 8, s.lit) // the ember at the heart
+		g.box(8, 3, 4, 8, 14, 13, s.metal) // dark plate, front and back
+		g.box(1, 3, 4, 1, 14, 13, s.metal)
+		g.box(2, 8, 2, 7, 14, 2, s.metal)
+		g.box(2, 8, 15, 7, 14, 15, s.metal)
+		g.box(8, 3, 4, 8, 3, 13, s.trim)
+		g.box(8, 14, 4, 8, 14, 13, s.trim)
+		g.box(8, 9, 8, 8, 10, 9, s.lit) // the ember at the heart
 		// Cracks of light running out from it.
-		for _, c := range [][2]int{{12, 6}, {13, 5}, {12, 9}, {13, 10}, {9, 6}, {8, 5}, {9, 9}, {8, 10}, {8, 11}, {13, 11}, {11, 4}, {10, 11}} {
-			g.set(9, c[0], c[1], s.lit)
+		for _, c := range [][2]int{{11, 7}, {12, 6}, {11, 10}, {12, 11}, {8, 7}, {7, 6}, {8, 10}, {7, 11}, {6, 12}, {13, 12}, {10, 5}, {9, 12}} {
+			g.set(8, c[0], c[1], s.lit)
 		}
-		for _, c := range [][2]int{{12, 4}, {11, 5}, {10, 6}, {9, 9}, {8, 10}, {12, 11}} {
-			g.set(0, c[0], c[1], s.lit)
+		for _, c := range [][2]int{{12, 5}, {11, 6}, {10, 7}, {8, 10}, {7, 11}, {11, 12}} {
+			g.set(1, c[0], c[1], s.lit)
 		}
-		g.box(1, 15, 2, 8, 16, 13, s.metalLow) // a high collar
-		g.box(2, 15, 4, 7, 16, 11, rl.Color{})
-		g.box(1, 0, 1, 8, 0, 14, s.lit) // a hem that smoulders
+		g.box(2, 15, 5, 7, 16, 12, s.metalLow) // a high collar
+		g.box(3, 15, 6, 7, 16, 11, rl.Color{})
+		g.box(3, 15, 7, 6, 16, 10, s.metal) // the neck, in mail
 	}
 	return g
 }
 
+// hipsGrid sculpts the pelvis and the skirt of the tunic, which is wider
+// than the waist above it.
 func (s *gear) hipsGrid() *grid {
-	g := newGrid(10, 4, 16, 5, 2, 8)
-	g.box(1, 0, 1, 8, 3, 14, s.clothDark)
-	if s.tier >= 1 {
-		g.box(9, 0, 3, 9, 3, 12, s.metal) // a plate skirt
-		g.box(0, 0, 3, 0, 3, 12, s.metal)
-		g.box(9, 0, 3, 9, 0, 12, s.trim)
+	g := newGrid(10, 5, 18, 5, 4, 9)
+	g.box(2, 0, 3, 7, 4, 14, s.clothDark)
+	switch s.tier {
+	case 0:
+		g.box(2, 0, 3, 7, 0, 14, s.trim) // a hem
+		g.box(7, 0, 8, 7, 3, 9, s.cloth) // where the front of the tunic parts
+	default:
+		g.box(8, 0, 4, 8, 4, 13, s.metal) // a plate skirt
+		g.box(1, 0, 4, 1, 4, 13, s.metal)
+		g.box(8, 0, 4, 8, 0, 13, s.trim)
+		if s.tier == 2 {
+			g.box(2, 0, 3, 7, 0, 14, s.lit) // a hem that smoulders
+		}
 	}
 	return g
 }
 
 // thighGrid sculpts the right thigh. The outer side is +z.
 func (s *gear) thighGrid() *grid {
-	g := newGrid(8, 11, 8, 4, 10, 4)
-	legs := rgb(92, 72, 52)
-	if s.tier > 0 {
-		legs = s.metalLow // mail
-	}
-	g.box(1, 0, 1, 6, 10, 6, legs)
+	g := newGrid(9, 13, 9, 4.5, 12, 4.5)
+	g.box(2, 0, 2, 6, 12, 6, s.legs)
 	if s.tier >= 1 {
-		g.box(7, 3, 1, 7, 9, 6, s.metal) // a plate on the front
-		g.box(2, 4, 7, 6, 9, 7, s.metal) // and on the outside
-		g.box(7, 3, 1, 7, 3, 6, s.trim)
+		g.box(7, 3, 2, 7, 10, 6, s.metal) // a plate on the front
+		g.box(3, 4, 7, 5, 10, 7, s.metal) // and on the outside
+		g.box(7, 3, 2, 7, 3, 6, s.trim)
 	}
 	if s.tier == 2 {
-		g.box(7, 5, 3, 7, 8, 4, s.lit)
+		g.box(7, 5, 4, 7, 9, 4, s.lit)
 	}
 	return g
 }
 
 func (s *gear) shinGrid() *grid {
-	g := newGrid(10, 11, 8, 4, 11, 4)
-	legs := rgb(92, 72, 52)
-	if s.tier > 0 {
-		legs = s.metalLow
-	}
-	g.box(1, 6, 1, 6, 10, 6, legs)
-	g.box(1, 0, 1, 6, 6, 6, s.leather)       // the boot
-	g.box(1, 0, 1, 8, 2, 6, s.leather)       // its toe
-	g.box(0, 6, 0, 7, 6, 7, s.clothDark)     // the turned-down top
-	g.box(1, 0, 1, 8, 0, 6, rgb(36, 28, 24)) // the sole
+	g := newGrid(11, 12, 9, 4.5, 12, 4.5)
+	g.box(2, 7, 2, 6, 11, 6, s.legs)
+	g.box(2, 0, 2, 6, 7, 6, s.leather)       // the boot
+	g.box(2, 0, 2, 8, 2, 6, s.leather)       // its toe
+	g.box(2, 0, 2, 8, 0, 6, rgb(36, 28, 24)) // the sole
+	g.box(1, 7, 1, 7, 8, 7, rgb(72, 46, 30)) // the turned-down top
+	g.box(2, 8, 2, 6, 8, 6, s.legs)
 	if s.tier == 0 {
-		g.box(7, 3, 3, 7, 5, 4, s.trim) // a buckle
+		g.box(1, 4, 1, 7, 4, 7, rgb(72, 46, 30)) // a strap
+		g.set(7, 4, 4, s.trim)                   // and its buckle
 	}
 	if s.tier >= 1 {
-		g.box(7, 3, 1, 7, 9, 6, s.metal)  // a greave
-		g.box(7, 9, 1, 8, 10, 6, s.metal) // a knee cap
-		g.box(8, 0, 1, 9, 2, 6, s.metal)  // a toe cap
-		g.box(7, 3, 1, 7, 3, 6, s.trim)
+		g.box(7, 3, 2, 7, 10, 6, s.metal)  // a greave
+		g.box(7, 10, 2, 8, 11, 6, s.metal) // a knee cap
+		g.box(9, 0, 2, 9, 2, 6, s.metal)   // a toe cap
+		g.box(7, 3, 2, 7, 3, 6, s.trim)
 	}
 	if s.tier == 2 {
-		g.box(7, 4, 3, 7, 8, 4, s.lit)
-		g.box(9, 9, 3, 9, 10, 4, rgb(230, 222, 200)) // a spike at the knee
+		g.box(7, 4, 4, 7, 9, 4, s.lit)
+		g.box(9, 10, 4, 9, 11, 4, bone) // a spike at the knee
 	}
 	return g
 }
 
 // upperArmGrid sculpts the right upper arm. The outer side is +z.
 func (s *gear) upperArmGrid() *grid {
-	g := newGrid(9, 12, 10, 4.5, 8, 4.5)
-	g.box(2, 0, 2, 6, 8, 6, s.cloth)
-	g.box(2, 0, 2, 6, 0, 6, s.clothDark) // the cuff of the upper sleeve
+	g := newGrid(8, 13, 9, 4, 9, 4)
+	g.box(2, 0, 2, 5, 10, 5, s.cloth)
 	switch s.tier {
 	case 0:
-		g.box(2, 7, 2, 6, 8, 6, s.clothDark)
-		g.box(2, 5, 7, 6, 5, 7, s.trim) // an arm band
+		g.box(1, 8, 2, 6, 10, 6, s.leather)  // a leather cap on the shoulder
+		g.box(2, 0, 2, 5, 0, 5, s.clothDark) // the cuff of the upper sleeve
 	case 1:
-		g.box(1, 6, 1, 7, 9, 8, s.metal) // a pauldron
-		g.box(1, 6, 1, 7, 6, 8, s.trim)
-		g.box(2, 4, 7, 6, 5, 8, s.metal) // a second plate under it
-		g.set(4, 9, 8, s.metalLow)
+		g.box(1, 7, 1, 6, 11, 7, s.metal) // a pauldron
+		g.box(1, 7, 1, 6, 7, 7, s.trim)
+		g.box(2, 4, 6, 5, 5, 6, s.metal) // a second plate under it
+		g.set(3, 11, 7, s.metalLow)
 	case 2:
-		g.box(0, 5, 1, 8, 9, 9, s.metal) // a great pauldron
-		g.box(0, 5, 1, 8, 5, 9, s.lit)
-		g.box(3, 10, 6, 5, 10, 8, s.metalLow)
-		g.box(4, 10, 8, 4, 11, 9, rgb(230, 222, 200)) // a spike
-		g.box(2, 3, 7, 6, 4, 8, s.metal)
+		g.box(0, 6, 1, 7, 11, 8, s.metal) // a great pauldron
+		g.box(0, 6, 1, 7, 6, 8, s.lit)
+		g.box(3, 12, 6, 4, 12, 8, bone) // a spike
+		g.box(2, 3, 6, 5, 4, 6, s.metal)
 	}
 	return g
 }
 
 func (s *gear) forearmGrid() *grid {
-	g := newGrid(7, 8, 7, 3.5, 8, 3.5)
-	g.box(1, 3, 1, 5, 7, 5, s.cloth)
+	g := newGrid(8, 9, 8, 4, 8, 4)
+	g.box(2, 3, 2, 5, 8, 5, s.cloth)
 	hand := s.skin
 	if s.tier > 0 {
 		hand = s.leather // gloves
 	}
-	g.box(1, 0, 1, 5, 2, 5, hand)
-	g.box(1, 3, 1, 5, 3, 5, s.clothDark)
-	if s.tier >= 1 {
-		g.shell(0, 3, 0, 6, 6, 6, s.metal) // a bracer
-		g.box(1, 4, 1, 5, 5, 5, s.cloth)
-		g.shell(0, 3, 0, 6, 3, 6, s.trim)
-	}
-	if s.tier == 2 {
-		g.box(6, 4, 2, 6, 5, 4, s.lit)
-		g.box(3, 0, 6, 3, 2, 6, rgb(230, 222, 200)) // knuckle spikes
+	g.box(2, 0, 2, 5, 2, 5, hand)
+	switch s.tier {
+	case 0:
+		g.box(1, 3, 1, 6, 6, 6, s.leather) // a leather bracer
+		g.box(1, 6, 1, 6, 6, 6, s.trim)
+	default:
+		g.box(1, 3, 1, 6, 7, 6, s.metal) // a plate bracer
+		g.box(1, 3, 1, 6, 3, 6, s.trim)
+		if s.tier == 2 {
+			g.box(6, 4, 3, 6, 6, 4, s.lit)
+			g.box(3, 0, 6, 4, 2, 6, bone) // knuckle spikes
+		}
 	}
 	return g
 }
@@ -439,16 +479,16 @@ func (s *gear) forearmGrid() *grid {
 // weaponGrid sculpts what is carried in the right hand, with its grip at the
 // joint and its length along y.
 func (s *gear) weaponGrid() (*grid, float64) {
-	wood := rgb(112, 76, 44)
 	switch s.tier {
-	case 0: // a woodcutter's hatchet
-		g := newGrid(7, 16, 3, 1.5, 2, 1.5)
-		g.box(1, 0, 1, 1, 14, 1, wood)
-		g.box(1, 0, 1, 1, 1, 1, s.leather)
-		g.box(2, 10, 1, 4, 14, 1, s.metal)
-		g.box(5, 9, 1, 5, 15, 1, rgb(214, 218, 226)) // the edge
-		g.box(0, 11, 1, 0, 13, 1, s.metalLow)
-		return g, 0.6
+	case 0: // a plain straight sword
+		g := newGrid(7, 24, 3, 3.5, 2, 1.5)
+		g.box(3, 0, 1, 3, 3, 1, s.leather)
+		g.box(2, 0, 0, 4, 0, 2, s.metalLow) // the pommel
+		g.box(1, 4, 0, 5, 4, 2, s.metalLow) // the guard
+		g.box(2, 5, 1, 4, 19, 1, s.metal)
+		g.box(3, 5, 1, 3, 20, 1, rgb(196, 200, 208)) // the flat catches the light
+		g.set(3, 21, 1, s.metal)
+		return g, 0.5
 	case 1: // an arming sword
 		g := newGrid(7, 26, 3, 3.5, 2, 1.5)
 		g.box(3, 0, 1, 3, 3, 1, s.leather)
@@ -566,13 +606,10 @@ func (v *voxParts) draw(b *pose.Body, p *pose.Pose) {
 	pitch(-p.Lean)
 	tilt(p.Roll)
 	swivel(p.Twist)
-	rl.PushMatrix()
-	rl.Translatef(0, 1*vox, 0)
 	part(v.torso)
-	rl.PopMatrix()
 	for i, side := range [2]float32{1, -1} {
 		rl.PushMatrix()
-		rl.Translatef(0, torso-1*vox, side*10*vox)
+		rl.Translatef(0, torso-2*vox, side*8*vox)
 		tilt(-float64(side) * p.ArmOut[i])
 		pitch(p.Arm[i])
 		part(v.upperArm[i])
@@ -584,12 +621,12 @@ func (v *voxParts) draw(b *pose.Body, p *pose.Pose) {
 			pitch(-math.Pi/2 + v.weaponTilt) // the weapon points ahead and up
 			part(v.weapon)
 		} else if v.shield.VertexCount > 0 {
-			rl.Translatef(0, 3*vox, side*4.5*vox)
+			rl.Translatef(0, 3*vox, side*3.5*vox)
 			part(v.shield)
 		}
 		rl.PopMatrix()
 	}
-	rl.Translatef(0, torso+1*vox, 0)
+	rl.Translatef(0, torso+float32(b.Neck), 0)
 	swivel(p.HeadYaw)
 	pitch(p.HeadPitch)
 	part(v.head)
