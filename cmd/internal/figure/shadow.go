@@ -1,4 +1,4 @@
-package main
+package figure
 
 import (
 	"fmt"
@@ -93,8 +93,8 @@ void main() {
     finalColor = vec4(c, 1.0);
 }`
 
-// withShadow puts the lookup into a shader, in place of its SHADOW line.
-func withShadow(source string) string {
+// WithShadow puts the lookup into a shader, in place of its SHADOW line.
+func WithShadow(source string) string {
 	lookup := strings.NewReplacer(
 		"SPREAD", fmt.Sprintf("%.8f", 1.5/float32(shadowSize)),
 		"BIAS", fmt.Sprintf("%.8f", shadowBias/(shadowFar-shadowNear)),
@@ -161,20 +161,20 @@ func loadShadow() {
 	figShadow.material.Shader = shader
 }
 
-// castShadow draws the character into the sun's picture and tells the
+// CastShadow draws the character into the sun's picture and tells the
 // shaders how to read it. With no character, or one in the shade, it
 // tells them there is no shadow.
-func castShadow(who *figure) {
+func CastShadow(who *Figure) {
 	if !figShadow.ok {
 		return
 	}
-	if who == nil || who.sun <= 0 {
+	if who == nil || who.Sun <= 0 {
 		for i := range figShadow.users {
 			figShadow.users[i].set(rl.MatrixIdentity(), 0)
 		}
 		return
 	}
-	view, proj := shadowView(who.x, who.y, who.z)
+	view, proj := shadowView(who.X, who.Y, who.Z)
 	rl.BeginTextureMode(figShadow.target)
 	rl.ClearBackground(rl.White) // as far away as can be
 	rl.SetMatrixProjection(proj)
@@ -187,6 +187,15 @@ func castShadow(who *figure) {
 	rl.EndTextureMode()
 	vp := rl.MatrixMultiply(view, proj)
 	for i := range figShadow.users {
-		figShadow.users[i].set(vp, who.sun)
+		figShadow.users[i].set(vp, who.Sun)
+	}
+}
+
+// UseShadow makes a material's shader read the character's shadow. The
+// shader must have been built with WithShadow. Call it once for a
+// material, after Load. With no shadow picture it does nothing.
+func UseShadow(material *rl.Material) {
+	if figShadow.ok {
+		figShadow.users = append(figShadow.users, newShadowUser(material))
 	}
 }

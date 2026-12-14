@@ -1,4 +1,4 @@
-package main
+package figure
 
 import (
 	"bytes"
@@ -39,10 +39,10 @@ func sameGrid(t *testing.T, what string, got, want *grid) {
 // with nothing changed: each voxel, colour, glow and joint.
 func TestBuiltInCharactersComeBackFromFiles(t *testing.T) {
 	dir := t.TempDir()
-	if err := exportModels(dir, io.Discard); err != nil {
+	if err := Export(dir, io.Discard); err != nil {
 		t.Fatal(err)
 	}
-	if err := exportModels(dir, io.Discard); err == nil {
+	if err := Export(dir, io.Discard); err == nil {
 		t.Error("a second export wrote over the first")
 	}
 	var report bytes.Buffer
@@ -112,7 +112,7 @@ func TestAGlowingColourKeepsItsOwnPlaceInThePalette(t *testing.T) {
 func change(t *testing.T, alter func(dir string, doc *modelJSON)) (int, string) {
 	t.Helper()
 	top := t.TempDir()
-	if err := exportModels(top, io.Discard); err != nil {
+	if err := Export(top, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	dir := filepath.Join(top, "wayfarer")
@@ -228,7 +228,7 @@ func TestAFinerCharacterWithExactColours(t *testing.T) {
 		t.Fatalf("an unchanged export loaded %d characters", n)
 	}
 	top := t.TempDir()
-	if err := exportModels(top, io.Discard); err != nil {
+	if err := Export(top, io.Discard); err != nil {
 		t.Fatal(err)
 	}
 	path := filepath.Join(top, "wayfarer", modelFile)

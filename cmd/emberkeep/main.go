@@ -14,6 +14,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -87,7 +88,7 @@ func main() {
 	modelsDir = *modelsFlag
 	flag.Visit(func(f *flag.Flag) { modelsDirAsked = modelsDirAsked || f.Name == "models" })
 	if *exportTo != "" {
-		if err := exportModels(*exportTo, os.Stdout); err != nil {
+		if err := figure.Export(*exportTo, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, "emberkeep:", err)
 			os.Exit(1)
 		}
@@ -286,19 +287,19 @@ func (g *game) aim() {
 
 // figure returns the character to draw, or nil when the view is through the
 // character's own eyes.
-func (g *game) figure() *figure {
+func (g *game) figure() *figure.Figure {
 	if !g.flying && !g.third {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
-	return &figure{
-		model: &models[g.model],
-		x:     float32(g.eye[0]),
-		y:     float32(feet),
-		z:     float32(g.eye[2]),
-		yaw:   float32(g.turned),
-		pose:  g.anim.Pose(),
-		sun:   g.sun,
+	return &figure.Figure{
+		Model: &models[g.model],
+		X:     float32(g.eye[0]),
+		Y:     float32(feet),
+		Z:     float32(g.eye[2]),
+		Yaw:   float32(g.turned),
+		Pose:  g.anim.Pose(),
+		Sun:   g.sun,
 	}
 }
 
@@ -469,7 +470,7 @@ func (g *game) wear(set int) {
 		return
 	}
 	g.model = ((set % len(models)) + len(models)) % len(models)
-	g.anim.Body = models[g.model].body
+	g.anim.Body = models[g.model].Body
 }
 
 // turnRate is how fast the drawn body turns to the way it walks, per second.
@@ -800,7 +801,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	}
 	defer sc.unload()
 	sc.look = startLook
-	loadVoxelModels()
+	models = figure.Load(modelsDir, modelsDirAsked, os.Stderr)
+	propMaterial = rl.LoadMaterialDefault()
 	sc.setLand(g.land)
 	sc.props = newProps(valley)
 	sc.props.grows = func(x, z int) bool { return g.land.Mist(float64(x)+0.5, float64(z)+0.5) == 0 }
@@ -965,7 +967,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		rl.DrawText(tools, 12, 60, 18, rl.RayWhite)
 		if g.third || g.flying {
 			m := &models[g.model]
-			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.name, m.note), 12, 84, 18, rl.RayWhite)
+			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.Name, m.Note), 12, 84, 18, rl.RayWhite)
 		}
 		status := fmt.Sprintf("%d faces   %d fps   L look: %s", sc.faces, rl.GetFPS(), sc.look)
 		if !loading.done() {

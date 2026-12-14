@@ -2,10 +2,12 @@ package main
 
 import (
 	"math"
+	"strings"
 	"testing"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -364,5 +366,21 @@ func TestTheLightOnTheCharacterFollowsTheLand(t *testing.T) {
 	g.lightFigure(5) // a long frame goes all the way, and no further
 	if g.sun != 1 {
 		t.Errorf("in the open after a long frame: sun %v, want 1", g.sun)
+	}
+}
+
+// The block shader has one place for the lookup of the character's shadow,
+// and uses it once the lookup is put in.
+func TestTheBlockShaderLooksTheShadowUp(t *testing.T) {
+	if strings.Count(blockFragmentShader, "// SHADOW\n") != 1 {
+		t.Fatal("the block shader has no one place for the shadow lookup")
+	}
+	got := figure.WithShadow(blockFragmentShader)
+	if strings.Contains(got, "// SHADOW") {
+		t.Error("the block shader still has the placeholder")
+	}
+	def, use := strings.Index(got, "float figureShade(vec3 world)"), strings.Index(got, "figureShade(fragWorld")
+	if def < 0 || use < 0 || def > use {
+		t.Errorf("the block shader does not define the lookup (%d) before it uses it (%d)", def, use)
 	}
 }

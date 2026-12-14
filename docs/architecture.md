@@ -36,6 +36,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/worldgen` | Generates the land: which hexagons exist and whose they are, terrain, ponds, trees, roads and hearths |
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
+| `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
 | `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
@@ -46,7 +47,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
 
 Packages under `internal/` do not import the graphics library. Only code
-under `cmd/` does. This keeps the shared code usable by a server with no
+under `cmd/` does. Drawing code that more than one program needs is in
+`cmd/internal/`, which only programs under `cmd/` can import. This keeps the shared code usable by a server with no
 window, and lets it be unit tested without one.
 
 ## The world today
@@ -162,7 +164,7 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   through a wall, even one the line only clips at a corner. The camera also
   stays inside the world. Water does not stop it; leaves do.
 - The character is sculpted from voxels of 1/32 block, about 1.5 cm
-  (`cmd/emberkeep/voxel.go`). That is the size of one pixel of a block's
+  (`cmd/internal/figure/voxel.go`). That is the size of one pixel of a block's
   texture, so the character and the land have the same grain.
   - Each part is blocked out in boxes at 1/16 block, cut into voxels of
     half the size (`grid.finer`), and softened: voxels on the edges of
@@ -180,7 +182,7 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   - The land's shadows fall on it: `mesh.SunAt` asks whether the sun
     reaches three points up the body, and the answer is followed smoothly
     (`game.lightFigure`), so walking under a tree dims the sun's share.
-  - It casts a shadow with its own outline (`cmd/emberkeep/shadow.go`).
+  - It casts a shadow with its own outline (`cmd/internal/figure/shadow.go`).
     The land's shadows are worked out when a chunk is meshed, so a moving
     body cannot use those. Each frame the character is drawn once more,
     seen from the sun, into a picture of 1024 points each way that keeps
@@ -222,7 +224,7 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - The drawn body turns to that direction over a moment (`pose.Turn`). The
   physics body turns at once.
 - The head looks where the camera looks, within limits.
-- A character can also come from files (`cmd/emberkeep/modelfiles.go`): a
+- A character can also come from files (`cmd/internal/figure/modelfiles.go`): a
   folder with one `.vox` file for each part and a `model.json` with the
   joints and the voxel size. `-export-models` writes the built-in
   characters in that form, and they read back voxel for voxel.
