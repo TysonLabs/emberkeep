@@ -25,7 +25,7 @@ const benchWarmUp = 20
 // round the middle of the world, above the hills, once every 20 seconds,
 // looking ahead along the circle and a little down and inwards.
 func benchPath(cam *flycam.Camera, t float64) {
-	const lap, radius, height = 20.0, 120.0, worldgen.WaterLevel + 62
+	const lap, radius, height = 20.0, 120.0, worldgen.WaterLevel + 70
 	cx, cz := float64(world.WorldSizeX)/2, float64(world.WorldSizeZ)/2
 	a := 2 * math.Pi * t / lap
 	cam.X, cam.Y, cam.Z = float32(cx+radius*math.Cos(a)), height, float32(cz+radius*math.Sin(a))

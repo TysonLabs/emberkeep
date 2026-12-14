@@ -16,6 +16,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -66,8 +67,9 @@ func init() {
 func main() {
 	seed := flag.Uint("seed", 1, "world seed")
 	screenshot := flag.String("screenshot", "", "draw the start view, save it to this PNG file, and exit")
-	startX := flag.Float64("x", world.WorldSizeX/2-30, "where to start, in blocks from the west edge")
-	startZ := flag.Float64("z", world.WorldSizeZ/5, "where to start, in blocks from the south edge")
+	homeX, homeZ := home()
+	startX := flag.Float64("x", homeX, "where to start, in blocks from the west edge of the world (default: beside your hearth)")
+	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the south edge of the world")
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
@@ -169,13 +171,24 @@ type target struct {
 
 // newGame stands the player on the ground at the column (x, z), or the
 // nearest one inside the world, facing the lake and the peak beyond it.
+// home returns where the first player starts: on the road at their own
+// hearth, on the side towards the heart.
+func home() (x, z float64) {
+	g := worldgen.New(0, 1).Grid()
+	x, z = g.Centre(hexgrid.Place(1))
+	hx, hz := g.Centre(hexgrid.Hex{})
+	d := math.Hypot(hx-x, hz-z)
+	return x + (hx-x)/d*9, z + (hz-z)/d*9
+}
+
 func newGame(valley *world.World, x, z float64) *game {
 	g := &game{valley: valley, brush: build.DefaultSize}
 	g.player = physics.Spawn(valley, x, z)
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
 	g.cam = flycam.Camera{X: float32(g.to[0]), Y: float32(g.to[1]), Z: float32(g.to[2])}
-	g.cam.LookAt(world.WorldSizeX/2, worldgen.WaterLevel+14, world.WorldSizeZ*0.62)
+	// Look along the road, towards the heart.
+	g.cam.LookAt(world.WorldSizeX/2, float32(g.to[1])-4, world.WorldSizeZ/2)
 	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
 	return g
 }
@@ -662,7 +675,7 @@ var startLook look
 
 func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int) error {
 	began := time.Now()
-	valley := worldgen.Generate(seed)
+	valley := worldgen.New(seed, 1).Generate()
 	g := newGame(valley, x, z)
 	g.third = third
 	if strike != "" || orbit != 0 {
@@ -847,7 +860,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			tools = "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		}
 		if !done {
-			tools = "Building starts when the valley has loaded"
+			tools = "Building starts when the land has loaded"
 		}
 		rl.DrawText(help, 12, 12, 18, rl.RayWhite)
 		rl.DrawText(tools, 12, 60, 18, rl.RayWhite)

@@ -40,13 +40,18 @@ make gate         # format check, vet, tests, and build
 The first build compiles the graphics library and takes about a minute.
 The game needs a graphics card with OpenGL 3.3 or later.
 
-You start on foot on the south shore of the lake, looking north to the peak.
-The valley fills in around you over the first second or two.
+You start on foot beside the hearth at the middle of your own hexagon of
+land, on the dirt road, looking along it towards the heart. The land fills
+in around you over the first second or two.
+
+The land is the heart in the middle, your 5 acre hexagon next to it, and
+the hexagons that touch either. Dirt roads join the middles of the heart
+and your hexagon, and cross ponds on plank bridges.
 
 | Flag | Effect |
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
-| `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
+| `-x N`, `-z N` | Start at this place, in blocks from the west and south edges of the world (default beside your hearth). The world is 1536 blocks each way, with the heart's hearth at 768, 768 |
 | `-third` | Start in the third-person view |
 | `-model N` | Start in gear set `N`, from 1 to 3 |
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |

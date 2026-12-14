@@ -141,3 +141,25 @@ func Place(n int) Hex {
 	}
 	return h
 }
+
+// Index returns the place of a hexagon in the order of placing: the n for
+// which Place(n) is h. The heart is 0.
+func Index(h Hex) int {
+	ring := h.Ring()
+	if ring == 0 {
+		return 0
+	}
+	// Walk the ring as Place does, counting.
+	n := 3*(ring-1)*ring + 1
+	at := Hex{steps[4].Q * ring, steps[4].R * ring}
+	for side := 0; side < 6; side++ {
+		for step := 0; step < ring; step++ {
+			if at == h {
+				return n
+			}
+			at = Hex{at.Q + steps[side].Q, at.R + steps[side].R}
+			n++
+		}
+	}
+	return n // not reached: every hexagon of a ring is on the walk
+}

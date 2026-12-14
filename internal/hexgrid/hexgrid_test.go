@@ -159,3 +159,18 @@ func TestPlaceWindsOutwardsWithoutGapsOrRepeats(t *testing.T) {
 		t.Fatalf("%d hexagons placed, want %d", len(placed), 1+3*6*7)
 	}
 }
+
+func TestIndexUndoesPlace(t *testing.T) {
+	for n := 0; n <= 3*8*9; n++ { // eight whole rings
+		if got := Index(Place(n)); got != n {
+			t.Fatalf("Index(Place(%d)) = %d", n, got)
+		}
+	}
+	for q := -6; q <= 6; q++ {
+		for r := -6; r <= 6; r++ {
+			if h := (Hex{q, r}); Place(Index(h)) != h {
+				t.Fatalf("Place(Index(%v)) = %v", h, Place(Index(h)))
+			}
+		}
+	}
+}

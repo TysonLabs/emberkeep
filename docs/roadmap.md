@@ -58,9 +58,10 @@ and the server.
 - The client draws every chunk and loads them without freezing the camera.
 - Mipmaps on the texture atlas, so distant textures do not shimmer.
 
-Not in this milestone: collision, editing blocks, saving, and the server. The
-world is 256 m across, half the 500 m target; see the
-[architecture notes](architecture.md) for why.
+Not in this milestone: collision, editing blocks, saving, and the server.
+
+The valley of this milestone has since been replaced by land in hexagons
+(milestone 4); see the [architecture notes](architecture.md).
 
 ## Milestone 3 in detail
 

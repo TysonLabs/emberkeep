@@ -5,6 +5,7 @@ import (
 	"math/rand"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -532,16 +533,23 @@ func TestSameInputsGiveTheSameMovement(t *testing.T) {
 	}
 }
 
-// TestNeverEntersABlockInTheValley wanders the generated valley with random
+// TestNeverEntersABlockOnTheLand wanders the generated land with random
 // input and checks the body after every tick.
-func TestNeverEntersABlockInTheValley(t *testing.T) {
-	w := worldgen.Generate(1)
+func TestNeverEntersABlockOnTheLand(t *testing.T) {
+	land := worldgen.New(1, 2)
+	w := land.Generate()
+	g := land.Grid()
+	heartX, heartZ := g.Centre(hexgrid.Hex{})
+	homeX, homeZ := g.Centre(hexgrid.Place(1))
+	fogX, fogZ := g.Centre(hexgrid.Place(4))
 	starts := [][2]float64{
-		{world.WorldSizeX / 2, world.WorldSizeZ / 5},      // south shore
-		{world.WorldSizeX / 2, world.WorldSizeZ * 0.42},   // the lake
-		{world.WorldSizeX / 2, world.WorldSizeZ * 0.86},   // the peak
-		{world.WorldSizeX * 0.25, world.WorldSizeZ * 0.3}, // wooded hills
-		{3, 3}, // a corner of the mountain ring
+		{heartX, heartZ},                             // on the heart's hearth
+		{homeX + 5, homeZ + 5},                       // beside a player's hearth
+		{(heartX + homeX) / 2, (heartZ + homeZ) / 2}, // on the road at a border
+		{heartX + 60, heartZ - 40},                   // open country
+		{fogX, fogZ},                                 // fogged land
+		{fogX + g.Side*0.98, fogZ},                   // the edge of the land
+		{3, 3},                                       // where no land is
 	}
 	for n, at := range starts {
 		rng := rand.New(rand.NewSource(int64(n) + 1))

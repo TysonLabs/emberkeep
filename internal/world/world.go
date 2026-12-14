@@ -1,13 +1,15 @@
 package world
 
-// The world is a fixed box of chunks. These sizes are in chunks.
+// The world is a fixed box of chunks. These sizes are in chunks. The box is
+// room for land to be placed in, not land: only chunks that hold blocks take
+// memory. It holds the heart and two rings of 5 acre hexagons round it.
 const (
-	WorldChunksX = 16
+	WorldChunksX = 48
 	WorldChunksY = 4
-	WorldChunksZ = 16
+	WorldChunksZ = 48
 )
 
-// The world's size in blocks: 512 × 128 × 512, which is 256 m × 64 m × 256 m.
+// The world's size in blocks: 1536 × 128 × 1536, which is 768 m × 64 m × 768 m.
 const (
 	WorldSizeX = WorldChunksX * ChunkSize
 	WorldSizeY = WorldChunksY * ChunkSize
