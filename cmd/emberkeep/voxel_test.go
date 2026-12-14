@@ -191,7 +191,7 @@ func TestTone(t *testing.T) {
 func TestPropsDoNotUseTheCharacterShader(t *testing.T) {
 	base := rl.Material{Shader: rl.Shader{ID: 17}}
 	shader := rl.Shader{ID: 23}
-	props, figure := voxelMaterials(base, shader)
+	props, figure := voxelMaterials(base, base, shader)
 	if props.Shader.ID != base.Shader.ID {
 		t.Errorf("prop shader %d, want default shader %d", props.Shader.ID, base.Shader.ID)
 	}

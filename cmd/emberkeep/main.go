@@ -281,28 +281,14 @@ func (g *game) figure() *figure {
 	}
 	feet := g.eye[1] - physics.EyeHeight
 	return &figure{
-		model:  &models[g.model],
-		x:      float32(g.eye[0]),
-		y:      float32(feet),
-		z:      float32(g.eye[2]),
-		yaw:    float32(g.turned),
-		pose:   g.anim.Pose(),
-		sun:    g.sun,
-		ground: float32(groundUnder(g.valley, g.eye[0], feet, g.eye[2])),
+		model: &models[g.model],
+		x:     float32(g.eye[0]),
+		y:     float32(feet),
+		z:     float32(g.eye[2]),
+		yaw:   float32(g.turned),
+		pose:  g.anim.Pose(),
+		sun:   g.sun,
 	}
-}
-
-// groundUnder returns the height of the top of the first solid block at or
-// below a point, looking no further down than a shadow shows. With none
-// there, it returns a height too far down for a shadow.
-func groundUnder(w *world.World, x, y, z float64) float64 {
-	bx, bz := int(math.Floor(x)), int(math.Floor(z))
-	for by := int(math.Floor(y + 0.5)); by >= int(math.Floor(y))-shadowFade-1; by-- {
-		if w.At(bx, by, bz).Solid() {
-			return float64(by + 1)
-		}
-	}
-	return y - shadowFade - 1
 }
 
 // sunFollow is how fast the light on the character follows it into and out

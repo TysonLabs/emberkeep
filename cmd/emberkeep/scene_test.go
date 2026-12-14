@@ -336,23 +336,6 @@ func TestGroundAtSkipsTreesAndStopsOnWater(t *testing.T) {
 	}
 }
 
-func TestGroundUnder(t *testing.T) {
-	w := new(world.World)
-	w.Set(10, 20, 10, world.Stone)
-	if got := groundUnder(w, 10.5, 21, 10.5); got != 21 {
-		t.Errorf("standing on the block: ground %v, want 21", got)
-	}
-	if got := groundUnder(w, 10.5, 24.3, 10.5); got != 21 {
-		t.Errorf("in the air above it: ground %v, want 21", got)
-	}
-	if got := groundUnder(w, 10.5, 21+shadowFade+3, 10.5); got > 21+3-1 {
-		t.Errorf("far above it: ground %v, want too far down for a shadow", got)
-	}
-	if got := groundUnder(w, 12.5, 21, 10.5); got > 21-shadowFade {
-		t.Errorf("beside it, over nothing: ground %v, want too far down for a shadow", got)
-	}
-}
-
 // The light on the character follows it into shadow smoothly, and ends at
 // the light of where it stands.
 func TestTheLightOnTheCharacterFollowsTheLand(t *testing.T) {
