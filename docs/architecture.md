@@ -271,32 +271,59 @@ In the client:
 - A block ID with no definition is drawn solid with a magenta checker, so bad
   data is visible.
 
-## The soft look (a mock-up)
+## Looks and chipping (mock-ups)
 
-`-look soft`, or the L key, draws the world another way. It is a mock-up to
-judge an art direction, and it changes drawing only.
+These exist to judge an art direction. The default look, `blocky`, is
+unchanged.
 
-- `mesh.BuildSoft` meshes a chunk in this look; `mesh.BuildAsyncWith` takes
-  the choice of mesher. Changing the look meshes the whole valley again.
-- **Soft ground.** Each corner of the block grid moves to the middle of the
-  places where the surface crosses between the eight cells round it. Flat
-  ground does not move, and a step becomes a slope. A corner that touches a
-  log, planks, brick or an unknown block does not move, so built things stay
-  sharp. Faces are still the faces of blocks, so the triangle count is the
-  same. A tilted face is textured by which way it now points.
-- **Light.** Each corner gets sky light, less in a nook, and sun light if a
-  walk towards the sun through the blocks finds nothing in the way within
-  72 blocks. The result is stored in the vertex colours. The sun does not
-  move. A shadow is only worked out again when its own chunk is meshed again,
-  so an edit can leave a stale shadow in another chunk.
-- **Props.** `cmd/emberkeep/props.go` scatters tufts, flowers, bushes and
-  stones on natural ground, by a hash of the column. Each patch of 32 by 32
-  columns is one mesh, made when the camera comes near and freed when it
-  leaves. Props are only drawn: nothing collides with them.
-- **Not done.** Physics, picking and the aim frame still use cubes. The
-  character and the props cast no shadows. An edit on a chunk's corner edge
-  can leave a hairline gap to the chunk diagonally across until that chunk
-  is meshed again.
+### Looks
+
+`-look lit` or `-look soft`, or the L key, draws the world another way.
+`mesh.BuildAsyncWith` takes the mesher: `Build`, `BuildLit` or `BuildSoft`.
+Changing the look meshes the whole valley again.
+
+- **Light (lit and soft).** Each corner of the block grid gets sky light,
+  less in a nook, and sun light if a walk towards the sun through the blocks
+  finds nothing in the way within 72 blocks. The result is stored in the
+  vertex colours. The sun does not move. A shadow is only worked out again
+  when its own chunk is meshed again, so an edit can leave a stale shadow in
+  another chunk.
+- **Soft ground (soft only).** Each corner moves to the middle of the places
+  where the surface crosses between the eight cells round it. Flat ground
+  does not move, and a step becomes a slope. A corner that touches a log,
+  planks, brick, an unknown block or a parted block does not move, so those
+  stay sharp. Faces are still the faces of blocks, so the triangle count is
+  the same. A tilted face is textured by which way it now points.
+- **Props (lit and soft).** `cmd/emberkeep/props.go` scatters tufts,
+  flowers, bushes and stones on natural ground, by a hash of the column.
+  Each patch of 32 by 32 columns is one mesh, made when the camera comes
+  near and freed when it leaves. Props are only drawn: nothing collides with
+  them.
+- **Not done.** In the soft look, physics, picking and the aim frame still
+  use cubes. The character and the props cast no shadows. An edit on a
+  chunk's corner edge can leave a hairline gap to the chunk diagonally
+  across until that chunk is meshed again.
+
+### Parted blocks
+
+A block can lose pieces (`internal/world/part.go`).
+
+- A parted block is a grid of `world.Parts` = 8 small cubes along each side,
+  stored as 64 bytes of bits. Only blocks that have lost something store a
+  grid, in a map on the world, with a count per chunk so that a chunk with
+  none costs nothing to ask about. `Set` makes a block whole again.
+- `World.Carve` takes small cubes out. A block with none left becomes air.
+  `World.Covers` reports whether a block hides what is behind it: a parted
+  block does not.
+- `build.Chip` follows a line to the first small cube that is still there
+  and takes a ball of them, from every block the ball reaches. The C key
+  makes the left mouse button do this.
+- Every mesher draws a parted block as the faces of its small cubes
+  (`internal/mesh/part.go`). An outer face keeps the block's texture, lined
+  up with its neighbours. A face that was inside shows the block's underside
+  texture, so the inside of grass is earth.
+- **Not done.** Physics and picking treat a parted block as whole. Parted
+  blocks let sunlight through. Nothing is saved.
 
 ## Planned: server and protocol
 

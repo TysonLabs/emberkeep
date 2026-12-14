@@ -49,7 +49,8 @@ The valley fills in around you over the first second or two.
 | `-x N`, `-z N` | Start at this place, in blocks from the west and south edges (default the south shore). The world is 512 blocks each way |
 | `-third` | Start in the third-person view |
 | `-model N` | Start in gear set `N`, from 1 to 3 |
-| `-look soft` | Start in the soft look, a mock-up (see "The soft look" below). The default is `blocky` |
+| `-look NAME` | Start in the `lit` or `soft` look, both mock-ups (see "Looks and chipping" below). The default is `blocky` |
+| `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
@@ -127,24 +128,31 @@ iron, and end-game ember-forged plate.
 
 ![One voxel character in starter cloth, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
 
-### The soft look (a mock-up)
+### Looks and chipping (mock-ups)
 
-Press L to switch between two ways of drawing the world. `blocky` is plain
-cubes. `soft` is a mock-up of a look half-way between plain cubes and a
-smooth, realistic world:
+These are mock-ups, to choose how the world should look and break.
 
-- Natural ground and tree tops lose their stair-steps and become chunky
-  slopes.
-- Blocks you build with, and tree trunks, stay sharp cubes.
-- A sun lights the land, and trees, hills and buildings cast shadows.
-- Grass tufts, flowers, bushes and stones stand on the ground, sculpted from
-  the same small voxels as the character.
+**Three looks.** Press L to step through them. Each change takes a few
+seconds while the valley is drawn again.
 
-![The same two views in the blocky look, left, and the soft look, right](docs/images/world-look.png)
+| Look | What you see |
+|---|---|
+| `blocky` | Plain cubes, as before. This is the default |
+| `lit` | The same cubes with a sun, shadows, darker nooks, a deeper sky, and grass tufts, flowers, bushes and stones sculpted from small voxels |
+| `soft` | As `lit`, and natural ground and tree tops lose their stair-steps and become chunky slopes. Built blocks and trunks stay sharp |
 
-It only changes the picture. You still stand on, break and place cubes, so
-your feet can be a little above or below a slope, and the aim frame shows
-the cube. Switching takes a few seconds while the valley is drawn again.
+![Blocky on the left and soft on the right](docs/images/world-look.png)
+
+**Chipping.** Every block is a grid of small cubes, 8 along each side, about
+6 cm each. Press C, then use the left mouse button: each hit knocks a
+ball-shaped piece out of whatever you aim at, and further hits dig deeper.
+A block with nothing left is gone. Press C again to break whole blocks.
+
+![A wall and the ground with pieces knocked out, in the blocky and lit looks, and two views of the lit look](docs/images/world-chips.png)
+
+Limits for now: you still stand on, and aim at, whole cubes, so you cannot
+walk into a hole smaller than a block. In the soft look your feet can be a
+little above or below a slope.
 
 ### Building
 

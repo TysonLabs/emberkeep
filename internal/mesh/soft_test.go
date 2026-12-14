@@ -64,8 +64,8 @@ func TestSoftTurnsAStepIntoASlope(t *testing.T) {
 		}
 	}
 	// The top edge of the step moves down and in; its foot moves up and out.
-	top := cornerOf(w, 112, 12, 120)
-	foot := cornerOf(w, 112, 11, 120)
+	top := cornerOf(w, 112, 12, 120, true)
+	foot := cornerOf(w, 112, 11, 120, true)
 	if !top.moved || !near(top.pos, vec{112.25, 11.75, 120}) {
 		t.Errorf("the top edge is at %v, want (112.25, 11.75, 120)", top.pos)
 	}
@@ -73,7 +73,7 @@ func TestSoftTurnsAStepIntoASlope(t *testing.T) {
 		t.Errorf("the foot is at %v, want (111.75, 11.25, 120)", foot.pos)
 	}
 	// Away from the step nothing moves.
-	if c := cornerOf(w, 100, 11, 120); c.moved {
+	if c := cornerOf(w, 100, 11, 120, true); c.moved {
 		t.Errorf("a corner on flat ground moved to %v", c.pos)
 	}
 
@@ -109,7 +109,7 @@ func TestSoftKeepsBuiltBlocksSharp(t *testing.T) {
 		w.Set(112, 11, 112, tc.b)
 		// A top corner of the lone block, and the ground corner under it.
 		for _, y := range []int{12, 11} {
-			if c := cornerOf(w, 112, y, 112); c.moved != tc.moves {
+			if c := cornerOf(w, 112, y, 112, true); c.moved != tc.moves {
 				t.Errorf("block %d: the corner at height %d moved = %v, want %v", tc.b, y, c.moved, tc.moves)
 			}
 		}
@@ -123,15 +123,15 @@ func TestSoftCastsShadows(t *testing.T) {
 			w.Set(x, 20, z, world.Stone) // a roof, high over the ground
 		}
 	}
-	under, open := cornerOf(w, 112, 11, 112), cornerOf(w, 150, 11, 150)
+	under, open := cornerOf(w, 112, 11, 112, true), cornerOf(w, 150, 11, 150, true)
 	if under.light != 0 {
 		t.Errorf("under the roof the light is %v, want 0", under.light)
 	}
 	if open.light != 1 {
 		t.Errorf("in the open the light is %v, want 1", open.light)
 	}
-	_, shade := SoftTop(w, 112, 10, 112)
-	height, sunny := SoftTop(w, 150, 10, 150)
+	_, shade := SoftTop(w, 112, 10, 112, true)
+	height, sunny := SoftTop(w, 150, 10, 150, true)
 	if height != 11 {
 		t.Errorf("the top of flat ground is at %v, want 11", height)
 	}
@@ -151,7 +151,7 @@ func TestSoftCastsShadows(t *testing.T) {
 			w.Set(x, 11, z, world.Grass)
 		}
 	}
-	if c := cornerOf(w, 112, 11, 150); c.light != 1 {
+	if c := cornerOf(w, 112, 11, 150, true); c.light != 1 {
 		t.Errorf("the foot of a single step is in shadow")
 	}
 	// The same holds for one row of built blocks, which stays a sharp step.
@@ -159,7 +159,7 @@ func TestSoftCastsShadows(t *testing.T) {
 	for z := 100; z < 125; z++ {
 		w.Set(112, 11, z, world.Brick)
 	}
-	if c := cornerOf(w, 112, 11, 112); c.light != 1 {
+	if c := cornerOf(w, 112, 11, 112, true); c.light != 1 {
 		t.Errorf("the foot of one row of bricks is in shadow")
 	}
 }
@@ -172,7 +172,7 @@ func TestSoftDoesNotCurlTheGroundAtTheWorldsEdge(t *testing.T) {
 		}
 	}
 	for _, p := range [][3]int{{0, 11, 20}, {20, 11, 0}, {0, 11, 0}} {
-		if c := cornerOf(w, p[0], p[1], p[2]); c.moved {
+		if c := cornerOf(w, p[0], p[1], p[2], true); c.moved {
 			t.Errorf("the corner at %v on the world's edge moved to %v", p, c.pos)
 		}
 	}
@@ -185,7 +185,7 @@ func TestSoftDarkensNooks(t *testing.T) {
 			w.Set(112, y, z, world.Brick) // a wall
 		}
 	}
-	foot, open := cornerOf(w, 112, 11, 112), cornerOf(w, 105, 11, 112)
+	foot, open := cornerOf(w, 112, 11, 112, true), cornerOf(w, 105, 11, 112, true)
 	if !(foot.dark < open.dark) || open.dark != 1 {
 		t.Errorf("at the foot of a wall dark is %v and in the open %v: want the foot darker and the open 1", foot.dark, open.dark)
 	}
@@ -265,4 +265,38 @@ func TestBuildAsyncWithUsesTheBuilder(t *testing.T) {
 		return
 	}
 	t.Fatal("no result")
+}
+
+func TestLitKeepsEveryBlockACube(t *testing.T) {
+	w := ground(t, world.Dirt, 10)
+	for x := 112; x < 192; x++ {
+		for z := 64; z < 192; z++ {
+			w.Set(x, 11, z, world.Dirt)
+		}
+	}
+	lit, blocky := BuildLit(w, 3, 0, 3).Opaque, Build(w, 3, 0, 3).Opaque
+	if len(lit.Positions) != len(blocky.Positions) {
+		t.Fatalf("lit has %d positions, blocky %d", len(lit.Positions), len(blocky.Positions))
+	}
+	seen := make(map[vec]bool)
+	for i := 0; i < blocky.VertexCount(); i++ {
+		seen[vertex(&blocky, i)] = true
+	}
+	for i := 0; i < lit.VertexCount(); i++ {
+		if v := vertex(&lit, i); !seen[v] {
+			t.Fatalf("lit has a vertex at %v that the blocky mesh does not", v)
+		}
+	}
+	// It is lit, all the same: the wall of the step that faces away from
+	// the sun is darker than the open top.
+	if c := cornerOf(w, 112, 12, 120, false); c.moved {
+		t.Error("a corner moved")
+	}
+	bright, dim := uint8(0), uint8(255)
+	for i := 0; i < lit.VertexCount(); i++ {
+		bright, dim = max(bright, lit.Colors[i*4]), min(dim, lit.Colors[i*4])
+	}
+	if !(int(bright)-int(dim) > 60) {
+		t.Errorf("the brightest red is %d and the darkest %d: want clear light and shade", bright, dim)
+	}
 }

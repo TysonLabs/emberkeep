@@ -99,6 +99,7 @@ const propReach = 3
 type props struct {
 	w       *world.World
 	patches map[[2]int]rl.Mesh // by patch coordinates; an empty patch has no vertices
+	shaped  bool               // the patches were made for softened ground
 }
 
 func newProps(w *world.World) *props {
@@ -118,7 +119,7 @@ func chance(x, z int, salt uint32) float32 {
 }
 
 // ground finds the natural block a prop can stand on in a column: the
-// highest one with open air above it. Leaves and trunks overhead are passed
+// highest one with open air above it, if it has lost no pieces. Leaves and trunks overhead are passed
 // by; anything built overhead means there is no such place.
 func ground(w *world.World, x, z int) (y int, b world.BlockID, ok bool) {
 	above := world.Air
@@ -126,7 +127,7 @@ func ground(w *world.World, x, z int) (y int, b world.BlockID, ok bool) {
 		b := w.At(x, y, z)
 		switch b {
 		case world.Grass, world.Sand, world.Stone:
-			return y, b, above == world.Air
+			return y, b, above == world.Air && w.PartAt(x, y, z) == nil
 		case world.Air, world.Leaves, world.Log, world.Water:
 		default:
 			return 0, world.Air, false
@@ -180,7 +181,7 @@ func (p *props) patch(px, pz int) rl.Mesh {
 			if kind == nil {
 				continue
 			}
-			top, light := mesh.SoftTop(p.w, x, y, z)
+			top, light := mesh.SoftTop(p.w, x, y, z, p.shaped)
 			// Stand it a little off the middle of the block, sunk a touch
 			// into the ground, and turned one of four ways.
 			cx := float32(x) + 0.5 + (chance(x, z, 3)-0.5)*0.4
@@ -225,7 +226,11 @@ func (p *props) patch(px, pz int) rl.Mesh {
 
 // draw renders the patches near a point, sculpting those not yet made and
 // dropping those now far away. It must be called inside the 3D view.
-func (p *props) draw(x, z float32) {
+func (p *props) draw(x, z float32, shaped bool) {
+	if shaped != p.shaped {
+		p.unload() // the ground under them has changed shape
+		p.shaped = shaped
+	}
 	const reach = propReach
 	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for k, m := range p.patches {

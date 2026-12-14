@@ -15,10 +15,10 @@ var valley = sync.OnceValue(func() *world.World { return Generate(testSeed) })
 func isTree(b world.BlockID) bool { return b == world.Log || b == world.Leaves }
 
 func TestGenerateIsDeterministic(t *testing.T) {
-	if *Generate(testSeed) != *valley() {
+	if !Generate(testSeed).Same(valley()) {
 		t.Error("the same seed gave two different worlds")
 	}
-	if *Generate(testSeed + 1) == *valley() {
+	if Generate(testSeed + 1).Same(valley()) {
 		t.Error("two different seeds gave the same world")
 	}
 }

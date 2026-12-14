@@ -289,7 +289,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 	rl.SetShaderValue(shader, s.fogRange, []float32{f.start, f.end, f.most}, rl.ShaderUniformVec3)
 
 	rl.ClearBackground(f.color)
-	if s.look == soft && !underwater {
+	if s.look != blocky && !underwater {
 		drawSky(f.color)
 	}
 	fx, fy, fz := cam.Forward()
@@ -305,8 +305,8 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 			rl.DrawMesh(d.opaque, s.material, d.at)
 		}
 	}
-	if s.look == soft && s.props != nil {
-		s.props.draw(cam.X, cam.Z)
+	if s.look != blocky && s.props != nil {
+		s.props.draw(cam.X, cam.Z, s.look == soft)
 	}
 	if who != nil {
 		who.draw()
@@ -339,22 +339,22 @@ type look int
 
 const (
 	blocky look = iota // plain cubes, lit the same everywhere
-	soft               // softened ground, sun and shadow: a mock-up
+	lit                // plain cubes with sun, shadow and ground cover: a mock-up
+	soft               // as lit, with softened ground: a mock-up
+	looks              // how many there are; keep last
 )
 
 func (l look) build() mesh.Builder {
-	if l == soft {
+	switch l {
+	case lit:
+		return mesh.BuildLit
+	case soft:
 		return mesh.BuildSoft
 	}
 	return mesh.Build
 }
 
-func (l look) String() string {
-	if l == soft {
-		return "soft"
-	}
-	return "blocky"
-}
+func (l look) String() string { return [looks]string{"blocky", "lit", "soft"}[l] }
 
 // drawSky fills the frame with a sky that is deeper blue overhead and fades
 // to the fog's colour at the horizon, so far hills still melt into it.
@@ -427,6 +427,9 @@ func (s *scene) drawHotbar(blocks []world.BlockID, chosen, brush int) {
 		rl.DrawRectangleLinesEx(rl.NewRectangle(float32(x), float32(y), slotSize, slotSize), thick, frame)
 		rl.DrawText(fmt.Sprint(i+1), x+4, y+2, 10, rl.RayWhite)
 	}
-	label := fmt.Sprintf("%s   brush %d (B)", blocks[chosen], brush)
+	label := fmt.Sprintf("%s   brush %d (B)   C chip", blocks[chosen], brush)
+	if brush == 0 {
+		label = fmt.Sprintf("%s   chipping: left mouse knocks pieces off (C)", blocks[chosen])
+	}
 	rl.DrawText(label, x0+width/2-rl.MeasureText(label, 18)/2, y-24, 18, rl.RayWhite)
 }

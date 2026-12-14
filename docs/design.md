@@ -148,8 +148,13 @@ These skills are examples to show the shape. The real lists are not decided.
 8. In third person the screen has both a reticule and a free cursor. Decide
    what the reticule is for once targets and ground skills exist. Blocks are
    expected to be aimed with the cursor in third person.
-9. How should the world look? The direction being explored is half-way
-   between plain cubes and a smooth, realistic world: softened natural
-   ground, sharp built blocks, sun and shadow, and sculpted voxel props. A
-   mock-up is in the game (L switches the look). If it is chosen, the player
-   must also stand on the slopes that are drawn.
+9. How should the world look? Three mock-ups are in the game (L steps
+   through them): plain cubes; cubes with sun, shadow and sculpted voxel
+   ground cover; and the same with softened natural ground. The leaning is
+   to stay blocky. If the soft look is chosen, the player must also stand on
+   the slopes that are drawn.
+10. Should damage take part of a block? A mock-up is in the game (C): every
+    block is a grid of 8 by 8 by 8 small cubes, and a hit knocks a piece
+    out. If it is chosen, decide what chips: tools, skills, monsters, the
+    dragon; whether chips drop anything; and whether a damaged block mends.
+    Movement and aiming must then know about the missing pieces.

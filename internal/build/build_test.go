@@ -1,6 +1,7 @@
 package build
 
 import (
+	"math"
 	"reflect"
 	"testing"
 
@@ -232,5 +233,117 @@ func TestTurnWrapsRound(t *testing.T) {
 		if got := Turn(c[0], c[1]); got != c[2] {
 			t.Errorf("Turn(%d, %d) = %d, want %d", c[0], c[1], got, c[2])
 		}
+	}
+}
+
+func chipWorld() *world.World {
+	w := new(world.World)
+	for x := 30; x < 50; x++ {
+		for z := 30; z < 50; z++ {
+			w.Set(x, 10, z, world.Stone)
+			w.Set(x, 9, z, world.Stone)
+		}
+	}
+	return w
+}
+
+func TestChipTakesAPieceAndGoesDeeperEachTime(t *testing.T) {
+	w := chipWorld()
+	from, down := [3]float64{40.5, 14, 40.5}, [3]float64{0, -3, 0} // any length of direction will do
+	e := Chip(w, from, down, 12, 0.3)
+	p := w.PartAt(40, 10, 40)
+	if p == nil || e.Changed != 1 || len(e.Chunks) != 1 || e.Chunks[0] != [3]int{1, 0, 1} {
+		t.Fatalf("first chip: grid %v, edit %+v", p, e)
+	}
+	// The piece comes off the top, in the middle, and not from the corners.
+	half := world.Parts / 2
+	if p.Has(half, world.Parts-1, half) || !p.Has(0, world.Parts-1, 0) || !p.Has(half, 0, half) {
+		t.Error("the first chip took the wrong small cubes")
+	}
+	// The piece is a ball of the size asked for: three small cubes out from
+	// the middle is outside it.
+	if !p.Has(half-3, world.Parts-1, half) || !p.Has(half, world.Parts-1, half+2) || p.Has(half-2, world.Parts-1, half) {
+		t.Error("the first chip is not the size asked for")
+	}
+	left := p.Left()
+	if w.At(40, 10, 40) != world.Stone || w.PartAt(41, 10, 40) != nil {
+		t.Error("a small chip changed more than the one block")
+	}
+
+	// Each further chip along the same line starts where the last one
+	// stopped, so it digs on down, into the block below in the end.
+	for i := 0; i < 12 && w.PartAt(40, 9, 40) == nil; i++ {
+		if e := Chip(w, from, down, 12, 0.3); e.Changed == 0 {
+			t.Fatalf("chip %d changed nothing", i+2)
+		}
+	}
+	if w.PartAt(40, 9, 40) == nil {
+		t.Fatal("twelve more chips did not reach the block below")
+	}
+	if q := w.PartAt(40, 10, 40); q == nil || q.Left() >= left {
+		t.Errorf("the top block has %v small cubes left, want fewer than %d and some", q, left)
+	}
+}
+
+func TestABigChipReachesNeighboursAndLeavesAir(t *testing.T) {
+	w := chipWorld()
+	e := Chip(w, [3]float64{40.5, 14, 40.5}, [3]float64{0, -1, 0}, 12, 1.2)
+	if e.Changed < 5 {
+		t.Fatalf("a chip wider than a block changed %d blocks", e.Changed)
+	}
+	if w.PartAt(41, 10, 40) == nil || w.PartAt(40, 10, 41) == nil {
+		t.Error("the blocks beside the hit lost nothing")
+	}
+	if w.At(40, 10, 40) != world.Air || w.PartAt(40, 10, 40) != nil {
+		t.Error("the block at the middle of a big chip is not plain air")
+	}
+	// A chip on a chunk border asks for the chunk next door as well.
+	w = new(world.World)
+	w.Set(32, 10, 40, world.Stone)
+	e = Chip(w, [3]float64{32.5, 14, 40.5}, [3]float64{0, -1, 0}, 12, 0.3)
+	if len(e.Chunks) != 2 {
+		t.Errorf("a chip on a chunk border drew %v again, want two chunks", e.Chunks)
+	}
+}
+
+func TestChipThatDoesNothing(t *testing.T) {
+	nan, inf := math.NaN(), math.Inf(1)
+	for name, c := range map[string]struct {
+		from, dir     [3]float64
+		reach, radius float64
+	}{
+		"misses":             {[3]float64{40.5, 14, 40.5}, [3]float64{0, 1, 0}, 12, 0.3},
+		"too far":            {[3]float64{40.5, 14, 40.5}, [3]float64{0, -1, 0}, 2.9, 0.3},
+		"starts inside":      {[3]float64{40.5, 10.5, 40.5}, [3]float64{0, -1, 0}, 12, 0.3},
+		"no direction":       {[3]float64{40.5, 14, 40.5}, [3]float64{0, 0, 0}, 12, 0.3},
+		"direction not real": {[3]float64{40.5, 14, 40.5}, [3]float64{0, nan, 0}, 12, 0.3},
+		"endless direction":  {[3]float64{40.5, 14, 40.5}, [3]float64{0, -inf, 0}, 12, 0.3},
+		"start not real":     {[3]float64{nan, 14, 40.5}, [3]float64{0, -1, 0}, 12, 0.3},
+		"no reach":           {[3]float64{40.5, 14, 40.5}, [3]float64{0, -1, 0}, 0, 0.3},
+		"endless reach":      {[3]float64{40.5, 14, 40.5}, [3]float64{0, -1, 0}, inf, 0.3},
+		"reach not real":     {[3]float64{40.5, 14, 40.5}, [3]float64{0, -1, 0}, nan, 0.3},
+		"no size":            {[3]float64{40.5, 14, 40.5}, [3]float64{0, -1, 0}, 12, 0},
+		"size not real":      {[3]float64{40.5, 14, 40.5}, [3]float64{0, -1, 0}, 12, nan},
+		"too big":            {[3]float64{40.5, 14, 40.5}, [3]float64{0, -1, 0}, 12, 4.5},
+	} {
+		w := chipWorld()
+		if e := Chip(w, c.from, c.dir, c.reach, c.radius); e.Changed != 0 || len(e.Chunks) != 0 {
+			t.Errorf("%s: changed %+v", name, e)
+		}
+		if !w.Same(chipWorld()) {
+			t.Errorf("%s: the world changed", name)
+		}
+	}
+}
+
+func TestChipPassesThroughWater(t *testing.T) {
+	w := chipWorld()
+	w.Set(40, 11, 40, world.Water)
+	w.Set(40, 12, 40, world.Water)
+	if e := Chip(w, [3]float64{40.5, 14, 40.5}, [3]float64{0, -1, 0}, 12, 0.3); e.Changed != 1 {
+		t.Fatalf("a chip through water changed %d blocks, want the stone under it", e.Changed)
+	}
+	if w.At(40, 11, 40) != world.Water || w.At(40, 12, 40) != world.Water || w.PartAt(40, 10, 40) == nil {
+		t.Error("the water was taken, or the stone was not")
 	}
 }

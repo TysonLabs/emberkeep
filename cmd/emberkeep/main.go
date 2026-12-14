@@ -73,15 +73,18 @@ func main() {
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
-	style := flag.String("look", "blocky", "how the world is drawn: blocky, or soft (a mock-up: softened ground, sun and shadow)")
+	style := flag.String("look", "blocky", "how the world is drawn: blocky, lit (a mock-up: cubes with sun, shadow and ground cover) or soft (a mock-up: as lit, with softened ground)")
+	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	flag.Parse()
 	switch *style {
 	case "blocky":
 		startLook = blocky
+	case "lit":
+		startLook = lit
 	case "soft":
 		startLook = soft
 	default:
-		fmt.Fprintln(os.Stderr, "emberkeep: -look must be blocky or soft")
+		fmt.Fprintln(os.Stderr, "emberkeep: -look must be blocky, lit or soft")
 		os.Exit(2)
 	}
 	if *seed > 1<<32-1 {
@@ -101,6 +104,7 @@ func main() {
 		os.Exit(2)
 	}
 	boomLength = *closeUp
+	chipDemo = *chips
 	if _, known := poses[*strike]; !known || math.IsNaN(*orbit) || math.IsInf(*orbit, 0) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -pose must be a pose that -help lists, and -orbit a number")
 		os.Exit(2)
@@ -143,6 +147,11 @@ type game struct {
 	taps   [2]view.Tap // clicks of the left and right buttons, in third person
 	repeat float64     // seconds until a held button edits again, in first person
 	mouse  [2]float64  // this frame's mouse movement while captured, in pixels
+	chip   bool        // the left button knocks pieces off and does not break whole blocks
+
+	// The line of the last aim: from the camera, through the reticule or
+	// the cursor.
+	rayFrom, rayDir [3]float64
 }
 
 // target is the block being aimed at, and the empty cell in front of it.
@@ -437,6 +446,7 @@ func (g *game) lookAt(x, y, aspect float64) target {
 	from := [3]float64{float64(g.cam.X), float64(g.cam.Y), float64(g.cam.Z)}
 	// The third-person camera is behind the player, so the line is longer
 	// than the arm. Reach is checked from the eye below.
+	g.rayFrom, g.rayDir = from, dir
 	var t target
 	t.hit, t.before, t.ok = view.Pick(g.valley, from, dir, armReach+boom+boomLift)
 	t.ok = t.ok && view.Near(g.origin(), t.hit, armReach)
@@ -467,6 +477,18 @@ func (g *game) dig() build.Edit {
 		return build.Edit{}
 	}
 	return build.Break(g.valley, g.target.hit, g.brush)
+}
+
+// chipRadius is the size of the piece one chip knocks out, in blocks.
+const chipRadius = 0.45
+
+// chipAway knocks a piece out of what is aimed at, along the line of the
+// last aim. Unlike dig it can take part of a block.
+func (g *game) chipAway() build.Edit {
+	if !g.reachable() {
+		return build.Edit{}
+	}
+	return build.Chip(g.valley, g.rayFrom, g.rayDir, armReach+boom+boomLift, chipRadius)
 }
 
 // reachable reports whether there is a target and it is still within reach.
@@ -504,6 +526,9 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	if rl.IsKeyPressed(rl.KeyB) {
 		g.brush = build.NextSize(g.brush)
 	}
+	if rl.IsKeyPressed(rl.KeyC) {
+		g.chip = !g.chip
+	}
 
 	left, right := rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)
 	var dig, place bool
@@ -530,6 +555,8 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 
 	var e build.Edit
 	switch {
+	case dig && g.chip:
+		e = g.chipAway()
 	case dig:
 		e = g.dig()
 	case place:
@@ -559,6 +586,9 @@ func (g *game) mark(captured bool) *outline {
 	}
 	if g.third && !g.flying && captured {
 		return nil
+	}
+	if g.chip {
+		return nil // a chip is not a whole block: there is no frame for it
 	}
 	return &outline{min: build.Group(g.target.hit, g.brush), size: g.brush}
 }
@@ -592,9 +622,24 @@ func (g *game) showcase(sc *scene) {
 			}
 		}
 	}
+	if chipDemo {
+		// Knock pieces out of the wall and the ground, along lines from
+		// the eye through places on the screen.
+		cx, cy, cz := g.cam.Forward()
+		fwd := [3]float64{float64(cx), float64(cy), float64(cz)}
+		for _, at := range [][3]float64{{-0.55, 0.05, 4}, {-0.2, -0.25, 3}, {0.3, 0.1, 5}, {0.62, -0.1, 2}, {0.05, -0.62, 4}, {-0.5, -0.7, 3}, {0.45, -0.75, 2}, {0, 0.3, 1}} {
+			dir := view.ScreenRay(fwd, fieldOfView*math.Pi/180, float64(windowWidth)/windowHeight, at[0], at[1])
+			for n := 0; n < int(at[2]); n++ {
+				chunks = append(chunks, build.Chip(g.valley, g.origin(), dir, 40, chipRadius).Chunks...)
+			}
+		}
+	}
 	sc.remesh(g.valley, chunks)
 	g.target = g.look(0, 0)
 }
+
+// chipDemo makes -demo also chip the wall and the ground.
+var chipDemo bool
 
 // startLook is how the world is drawn at the start. L changes it.
 var startLook look
@@ -650,7 +695,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if screenshot == "" && loaded == len(chunks) && rl.IsKeyPressed(rl.KeyL) {
 			// Change the look: mesh the whole valley again in the other
 			// one. Building waits until that is done, as at the start.
-			sc.look = soft - sc.look
+			sc.look = (sc.look + 1) % looks
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
 			loaded = 0
 		}
@@ -704,7 +749,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		reticule := screenshot == "" || demo || (g.third && !g.flying)
 		sc.draw(&g.cam, g.underwater(), g.figure(), reticule, g.mark(captured))
 		if screenshot == "" || demo {
-			sc.drawHotbar(build.Palette, g.slot, g.brush)
+			brush := g.brush
+			if g.chip {
+				brush = 0
+			}
+			sc.drawHotbar(build.Palette, g.slot, brush)
 		}
 
 		if screenshot != "" && done {
@@ -725,14 +774,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 
 		help := "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc quit"
-		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size"
+		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		if g.third {
 			help = "Hold right mouse turn   Hold left mouse look round   Both run   W S walk   A D turn   Q E sidestep   Space jump   Ctrl sprint   Shift roll   V first person   F fly"
-			tools = "Left click break   Right click place   1-8 or wheel pick a block   B brush size"
+			tools = "Left click break   Right click place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		}
 		if g.flying {
 			help = "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc quit"
-			tools = "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size"
+			tools = "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		}
 		if !done {
 			tools = "Building starts when the valley has loaded"

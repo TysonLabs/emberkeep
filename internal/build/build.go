@@ -4,6 +4,7 @@
 package build
 
 import (
+	"math"
 	"sort"
 
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -183,4 +184,78 @@ func NextSize(size int) int {
 func Turn(slot, by int) int {
 	n := len(Palette)
 	return ((slot+by)%n + n) % n
+}
+
+// ChipStep is the distance between the places Chip looks at along its line,
+// in blocks: half a small cube.
+const ChipStep = 1.0 / (2 * world.Parts)
+
+// Chip knocks a ball-shaped piece out of whatever a line first meets. It
+// follows the line from a point, in a direction, for at most reach blocks,
+// and stops at the first small cube that is still there; a whole block is
+// all small cubes. Every small cube whose middle is within radius of that
+// place is taken, from any block the ball reaches. A block left with nothing
+// becomes air. Water is passed through and is never taken.
+//
+// A line that starts inside something solid, that meets nothing, or that is
+// not a real direction, changes nothing.
+func Chip(w *world.World, from, dir [3]float64, reach, radius float64) Edit {
+	length := math.Sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2])
+	if !(length > 0) || math.IsInf(length, 0) || !(reach > 0) || !(radius > 0) || math.IsInf(reach, 0) || radius > MaxSize {
+		return Edit{}
+	}
+	there := func(p [3]float64) bool {
+		x, y, z := int(math.Floor(p[0])), int(math.Floor(p[1])), int(math.Floor(p[2]))
+		if !w.At(x, y, z).Opaque() {
+			return false
+		}
+		part := w.PartAt(x, y, z)
+		if part == nil {
+			return true
+		}
+		return part.Has(int((p[0]-float64(x))*world.Parts), int((p[1]-float64(y))*world.Parts), int((p[2]-float64(z))*world.Parts))
+	}
+	for i := range from {
+		if math.IsNaN(from[i]) || math.IsInf(from[i], 0) {
+			return Edit{}
+		}
+	}
+	if there(from) {
+		return Edit{}
+	}
+	var hit [3]float64
+	found := false
+	for d := ChipStep; d <= reach && !found; d += ChipStep {
+		for i := range hit {
+			hit[i] = from[i] + dir[i]/length*d
+		}
+		found = there(hit)
+	}
+	if !found {
+		return Edit{}
+	}
+
+	var changed [][3]int
+	lo, hi := [3]int{}, [3]int{}
+	for i := range hit {
+		lo[i], hi[i] = int(math.Floor(hit[i]-radius)), int(math.Floor(hit[i]+radius))
+	}
+	for y := lo[1]; y <= hi[1]; y++ {
+		for z := lo[2]; z <= hi[2]; z++ {
+			for x := lo[0]; x <= hi[0]; x++ {
+				took := w.Carve(x, y, z, func(sx, sy, sz int) bool {
+					dx := float64(x) + (float64(sx)+0.5)/world.Parts - hit[0]
+					dy := float64(y) + (float64(sy)+0.5)/world.Parts - hit[1]
+					dz := float64(z) + (float64(sz)+0.5)/world.Parts - hit[2]
+					return dx*dx+dy*dy+dz*dz <= radius*radius
+				})
+				if took > 0 {
+					changed = append(changed, [3]int{x, y, z})
+				}
+			}
+		}
+	}
+	e := result(changed)
+	e.Changed = len(changed)
+	return e
 }

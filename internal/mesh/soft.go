@@ -33,6 +33,8 @@ const (
 	shadowStep = 0.7
 	// cornerDark is how much the deepest corner is darkened.
 	cornerDark = 0.5
+	// hollowDark is the least sky light inside a block that has lost pieces.
+	hollowDark = 0.7
 	// slopeDark is the share of that darkening a softened corner keeps.
 	slopeDark = 0.4
 )
@@ -87,6 +89,7 @@ type corner struct {
 // softer holds the corners worked out so far for one chunk.
 type softer struct {
 	w          *world.World
+	shaped     bool // false keeps every corner on the grid: light only
 	ox, oy, oz int
 	corners    []corner
 }
@@ -97,14 +100,14 @@ func (s *softer) at(x, y, z int) *corner {
 	lx, ly, lz := x-s.ox, y-s.oy, z-s.oz
 	c := &s.corners[(ly*cornersPerSide+lz)*cornersPerSide+lx]
 	if !c.done {
-		*c = cornerOf(s.w, x, y, z)
+		*c = cornerOf(s.w, x, y, z, s.shaped)
 	}
 	return c
 }
 
 // cornerOf works out one corner of the block grid: where it sits in the soft
 // look, and how much light reaches it.
-func cornerOf(w *world.World, x, y, z int) corner {
+func cornerOf(w *world.World, x, y, z int, shaped bool) corner {
 	c := corner{done: true, pos: vec{float32(x), float32(y), float32(z)}}
 
 	// The eight cells that meet at this corner.
@@ -118,7 +121,7 @@ func cornerOf(w *world.World, x, y, z int) corner {
 					solid[dx][dy][dz] = true
 					filled++
 				}
-				sharp = sharp || crisp(b)
+				sharp = sharp || crisp(b) || w.PartAt(x-1+dx, y-1+dy, z-1+dz) != nil
 			}
 		}
 	}
@@ -130,7 +133,7 @@ func cornerOf(w *world.World, x, y, z int) corner {
 		c.dark = 1 - cornerDark*float32(filled-4)/3
 	}
 
-	if !sharp {
+	if shaped && !sharp {
 		// Put the corner at the middle of the places where the surface
 		// crosses between neighbouring cells. On flat ground that is the
 		// corner itself. On a step it is half-way down the step.
@@ -177,9 +180,12 @@ func cornerOf(w *world.World, x, y, z int) corner {
 // SoftTop describes the top of the block at (x, y, z) in the soft look, for
 // things that stand on it: how high its middle is, in blocks, and the colour
 // of the light that falls on it, where 1 is full brightness.
-func SoftTop(w *world.World, x, y, z int) (height float32, light [3]float32) {
+//
+// shaped says whether the ground is softened, as in BuildSoft, or only lit,
+// as in BuildLit.
+func SoftTop(w *world.World, x, y, z int, shaped bool) (height float32, light [3]float32) {
 	for _, d := range [4][2]int{{0, 0}, {1, 0}, {1, 1}, {0, 1}} {
-		c := cornerOf(w, x+d[0], y+1, z+d[1])
+		c := cornerOf(w, x+d[0], y+1, z+d[1], shaped)
 		height += c.pos[1] / 4
 		tone := patch(c.pos[0], c.pos[2]) / 4
 		for ch := range light {
@@ -204,7 +210,9 @@ func sunlit(w *world.World, p vec) float32 {
 		if cx < 0 || cx >= world.WorldSizeX || cz < 0 || cz >= world.WorldSizeZ {
 			return 1
 		}
-		if w.At(cx, cy, cz).Opaque() {
+		// A block that has lost pieces lets the light by: working out which
+		// pieces are in the way is not worth it for a mock-up.
+		if w.Covers(cx, cy, cz) {
 			return 0
 		}
 	}
@@ -244,14 +252,20 @@ func lattice(x, z int32) float32 {
 // BuildSoft meshes a chunk in the soft look. It reads the world as Build
 // does, and further: shadows look up to shadowReach blocks towards the sun.
 // The same rules about reading and writing the world apply.
-func BuildSoft(w *world.World, cx, cy, cz int) *ChunkMesh {
+func BuildSoft(w *world.World, cx, cy, cz int) *ChunkMesh { return buildLit(w, cx, cy, cz, true) }
+
+// BuildLit meshes a chunk as plain cubes with the soft look's light: sun,
+// shadows and darker nooks, and nothing moved.
+func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh { return buildLit(w, cx, cy, cz, false) }
+
+func buildLit(w *world.World, cx, cy, cz int, shaped bool) *ChunkMesh {
 	out := new(ChunkMesh)
 	c := w.Chunk(cx, cy, cz)
 	if c == nil {
 		return out
 	}
 	s := &softer{
-		w:  w,
+		w: w, shaped: shaped,
 		ox: cx * world.ChunkSize, oy: cy * world.ChunkSize, oz: cz * world.ChunkSize,
 		corners: make([]corner, cornersPerSide*cornersPerSide*cornersPerSide),
 	}
@@ -260,6 +274,10 @@ func BuildSoft(w *world.World, cx, cy, cz int) *ChunkMesh {
 			for x := 0; x < world.ChunkSize; x++ {
 				b := c.At(x, y, z)
 				if b == world.Air {
+					continue
+				}
+				if p := w.PartAt(s.ox+x, s.oy+y, s.oz+z); p != nil && b.Opaque() {
+					out.Opaque.addPart(w, b, p, [3]int{x, y, z}, [3]int{s.ox, s.oy, s.oz}, s.shade)
 					continue
 				}
 				for i := range sides {
@@ -277,6 +295,29 @@ func BuildSoft(w *world.World, cx, cy, cz int) *ChunkMesh {
 		}
 	}
 	return out
+}
+
+// shade lights one face of a small cube of a parted block. It borrows the
+// light of the nearest corner of the block grid, so a parted block sits in
+// the same light and shadow as its neighbours.
+func (s *softer) shade(side *side, at vec) [3]uint8 {
+	near := func(v float32, origin int) int {
+		return min(max(int(v+0.5), origin), origin+world.ChunkSize)
+	}
+	k := s.at(near(at[0], s.ox), near(at[1], s.oy), near(at[2], s.oz))
+	// That corner may be deep inside the block as it was. The face is in a
+	// hollow, which is a nook but not a buried one, and the sun is looked
+	// for from the face itself.
+	dark := max(k.dark, hollowDark)
+	light := sunlit(s.w, at)
+	facing := max(side.normal[0]*sun[0]+side.normal[1]*sun[1]+side.normal[2]*sun[2], 0)
+	tone := patch(at[0], at[2])
+	var c [3]uint8
+	for ch := range c {
+		l := (skyLight[ch]*dark + sunLight[ch]*facing*light) * tone
+		c[ch] = uint8(min(max(l, 0), 1) * 255)
+	}
+	return c
 }
 
 // face adds one face of an opaque block, with its corners moved and lit.
