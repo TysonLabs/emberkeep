@@ -336,7 +336,8 @@ in. This replaces the fixed 512 x 128 x 512 world.
 - **The fogged ring.** Every hexagon next to a player's hexagon or the
   heart, and not itself placed, is generated from the same seed and kept as
   fogged land: sent to clients near it, drawn under thick fog, and closed to
-  all edits. Land beyond that ring is not generated. When a fogged hexagon
+  all edits. Players cannot enter it: its border with placed land is solid
+  to movement, on the server and in the client. Land beyond that ring is not generated. When a fogged hexagon
   is given to a new player it keeps its terrain, so what was glimpsed
   through the fog is what they get.
 - **Edges.** Land is generated from one seed across all hexagons, so heights

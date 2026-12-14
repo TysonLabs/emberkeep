@@ -137,8 +137,9 @@ stand in the new land is still to be settled.
 - **A ring of fogged land round the edge.** Past every outer edge of the
   players' land lies one more hexagon of generated terrain that nobody
   controls, covered in fog of war. The land is really there, so the world
-  fades into mist and does not end at an invisible wall. Nobody can build,
-  break or chip in it.
+  fades into mist and does not end at an invisible wall. Players can look
+  at it and cannot enter it: the border of the players' land stops them.
+  Nobody can build, break or chip in it.
 - **A new player's hexagon comes out of the fog.** When a player joins, one
   of the fogged hexagons becomes theirs: its fog lifts, a road goes through,
   and a new fogged hexagon is generated wherever the edge has moved out.
@@ -170,9 +171,6 @@ Open:
 - One acre or two? Can a player earn a second hexagon?
 - Can an owner let named friends build on their land?
 - Can monsters, weather or the dragon damage a player's land?
-- Can a player walk into the fogged land, and how far? Proposed: yes, the
-  fog thickens with every step, and at the far side of the fogged hexagon
-  the player is turned gently back.
 - Does anything live in the fogged land, or do monsters live only in
   dungeons and the heart?
 - What happens to the hexagon of a player who stops playing?
