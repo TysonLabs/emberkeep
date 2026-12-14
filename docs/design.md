@@ -81,14 +81,14 @@ Delver, Wright).
 - **The weapon is the role.** Skills, abilities and perks belong to the
   weapon in the player's hands. Swapping weapons changes what the player
   does for the group, or how they play alone.
-- **Four families of weapon:** melee, ranged, magic and healing. Each family
+- **Four families of weapon:** melee, ranged, magic and support. Each family
   has several weapon types, and each type plays in its own way.
 - **A weapon type grows with use.** Using a weapon and its abilities levels
   that weapon type up. Levels unlock more of its skills and make the player
   stronger with it. The levels belong to the player, not to the item: a
   better sword found later starts at the player's sword level.
 - **One of each family in a party.** A party has at most one melee player,
-  one ranged, one magic and one healer, whatever weapon type each uses. So
+  one ranged, one magic and one support, whatever weapon type each uses. So
   a party is at most four, every member has a different job, and players
   have a reason to level more than one family.
 - **Weapons are swapped outside combat and outside dungeons.** A player can
@@ -108,9 +108,13 @@ Delver, Wright).
 - **Levels are capped at 10 for now.** This holds for the player's level
   and for each weapon type. The proposed ceiling for the finished game is
   100. How long a level takes is not decided.
-- **A healing skill has two sides.** Each healing skill heals friends for
-  one amount or damages enemies for another. A healer is never without a
-  way to fight, and can level a healing weapon alone.
+- **The fourth family is support, not "healer".** Support helps friends
+  and hinders enemies in many ways, of which healing is one. Each support
+  weapon has a mix of skills that mend, protect or strengthen friends and
+  skills that harm, slow or weaken enemies. So a support player always
+  has a way to fight, and can level a support weapon alone. A skill is
+  named for what it is, and is not one flash of light that either heals
+  or harms.
 
 Proposed, not yet decided. The weapon types are examples to show the shape:
 
@@ -119,7 +123,7 @@ Proposed, not yet decided. The weapon types are examples to show the shape:
 | Melee | Stands in front, holds enemies, hits hard up close | Sword and shield, great axe, spear, twin daggers |
 | Ranged | Deals damage from a distance, picks off the dangerous ones | Bow, crossbow, thrown axes |
 | Magic | Damage over an area, and control of where enemies can stand | Fire staff, frost staff, storm rod |
-| Healing | Keeps the group alive, and harms enemies with the same skills | Ember censer, warding bell, herb satchel |
+| Support | Keeps the group alive and stronger, and makes enemies weaker | Ember censer, warding bell, herb satchel, war drum |
 
 - A weapon type has about six skills. A new one unlocks every few levels,
   and the player slots four to use (see "Combat": few skills, big shapes).
@@ -131,9 +135,12 @@ Proposed, not yet decided. The weapon types are examples to show the shape:
   need not be the same.
 - Gear found in dungeons gives the numbers (damage, armour). The weapon's
   level gives the skills. Both matter, and neither replaces the other.
-- A two-sided healing skill is one shape on the ground: friends standing
-  in it are healed, and enemies standing in it are hurt. The player aims
-  it and does not choose a side.
+- Support weapons differ in their mix. An ember censer mostly heals, a
+  warding bell mostly protects, a war drum mostly strengthens friends, and
+  a herb satchel mends friends and poisons enemies.
+- A support skill may still do two things with one shape where that fits
+  the skill: a ring of embers that warms friends inside it and burns
+  enemies that cross it. That is a choice for each skill, not a rule.
 - A player's level gives health and a small bonus to everything. Weapon
   levels give skills, and stay the larger part of a player's power.
 - Building and crafting are not a weapon. Every player can build on their
@@ -185,7 +192,8 @@ the real lists are not decided.
 | Sword and shield | A shield sweep in a cone that makes enemies it hits attack the player | A stand that slows enemies inside it |
 | Bow | A fast shot along a narrow line | A rain of arrows on a circle |
 | Fire staff | A line of flame | A patch of fire under a group of enemies |
-| Ember censer | A wave of heat in a cone that heals friends it passes and burns enemies | A circle of warmth that heals friends in it and scorches enemies |
+| Ember censer | A wave of heat in a cone that burns enemies | A ring of embers that warms friends inside it and burns enemies that cross it |
+| Warding bell | A peal in a circle round the player that knocks enemies back | A ward on the ground that shields friends who stand in it |
 
 ## The land: one hexagon for each player
 
