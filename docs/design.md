@@ -608,8 +608,10 @@ Sizes and tools:
 5. Decided: the game is first person, with a key to switch to third person.
    Combat is designed for third person, where the shapes on the ground are
    easy to see. Still open: how skills are aimed in first person,
-   and what the character looks like. Decided: the character is short and sturdy and
-   sculpted from small voxels, with armour and weapons as the main thing to
+   and what the character looks like. Decided: the character has human proportions in a
+   heroic style (about six heads high, long legs, defined shoulders, a
+   neck, and a face with sculpted brows, nose and mouth), and is
+   sculpted from voxels large enough to read at a distance, with armour and weapons as the main thing to
    chase. Three gear sets are in the game to show the range (M switches
    between them). The gear slots are proposed in "Gear". Still open: whether parts are sculpted
    in a voxel editor and loaded from files.

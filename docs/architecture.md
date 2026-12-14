@@ -94,7 +94,7 @@ The rules are in `internal/physics`. The numbers are constants at the top of
 `physics.go`; change the feel there.
 
 - The player is a box just under 1.5 m tall and 0.5 m wide (2.95 by 1
-  blocks). The eye is 1.28 m up, in the middle of the head.
+  blocks). The eye is 1.34 m up, in the middle of the head.
 - Movement runs in fixed ticks of 1/60 s (`physics.Tick`), whatever the frame
   rate. `physics.Clock` turns frame times into ticks. The client draws the
   eye part of the way between the last two ticks, so the view is smooth at
@@ -163,14 +163,34 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - The character is sculpted from voxels of 1/16 block, about 3 cm
   (`cmd/emberkeep/voxel.go`). Each body part is its own small model, built in
   code, meshed with hidden faces removed, and hung on a joint: hips, knees,
-  shoulders, elbows, waist and neck. Glowing voxels are drawn at full
-  brightness.
+  shoulders, elbows, waist and neck.
+- The character is lit as the land is, by a shader of its own
+  (`voxFragmentShader`), from the same sun and sky (`mesh.Sun`). The sky
+  lights every face a little, more from above. The sun lights the faces
+  turned to it, wherever the character turns.
+  - The land's shadows fall on it: `mesh.SunAt` asks whether the sun
+    reaches three points up the body, and the answer is followed smoothly
+    (`game.lightFigure`), so walking under a tree dims the sun's share.
+  - It cannot cast a shadow of the land's kind, which is worked out when a
+    chunk is meshed. It has a soft dark patch on the ground under it
+    (`figure.shadow`), fainter in shade and as it rises.
+  - Creases are darkened when a part is meshed (`grid.crease`): a corner
+    of a face is darker the more cells crowd it. This is within one part;
+    an arm does not darken the body beside it.
+  - Each voxel is one colour in one of three shades, in small patches
+    (`tone`), so a surface looks painted. Skin, eyes and bone are marked
+    smooth and vary little. Glowing voxels skip all of this and are drawn
+    at full brightness.
 - A gear set gives every part its look, and a weapon for the right hand.
-  Three sets exist to show the range: Hearth-cloth, Ironbound and
+  Three sets exist to show the range: Wayfarer, Ironbound and
   Emberforged. M switches between them. Nothing is an item yet: there are no
   gear slots, and parts are not loaded from files.
-- The body is `pose.Standard`: 47 voxels tall, just under 1.5 m. The physics
-  body is the same size.
+- The body is `pose.Standard`: 47 voxels tall, just under 1.5 m, with human
+  proportions in a heroic style: about six heads high, long legs, a neck,
+  and shoulders broader than the waist. The head is 8 voxels each way. The
+  physics body is the same size.
+- The face is sculpted, not painted: the brows and the nose stand out from
+  it, so the eyes sit in sockets.
 - The animation scales with leg length: shorter legs take shorter, quicker
   steps and bounce less.
 - `internal/pose` gives its pose each frame from the body's speed, split
@@ -186,7 +206,7 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - The head looks where the camera looks, within limits.
 - The character is drawn in third person and while flying. It is not drawn in
   first person, so the player has no visible hands or body there yet.
-- The character is not lit and takes no fog.
+- The character takes no fog.
 - First person has no reticule yet. It comes with block editing.
 
 ## The character's animation
@@ -387,7 +407,8 @@ in. This replaces the valley the game began with.
   draws only chunks near the player, and skips those outside the view.
   Built so far: empty chunks take no memory, and chunks outside the view
   are not drawn. Every chunk that holds blocks is still loaded and meshed
-  at the start.
+  at the start. The rest is put off to the server split (see the
+  roadmap).
 - **Saving.** One record per hexagon: its blocks, its parted blocks, its
   owner and its biome.
 - **Simulation.** Creatures, growth and weather run only in loaded hexagons.

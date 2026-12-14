@@ -155,7 +155,8 @@ type game struct {
 	// moment, so the character turns and does not snap round.
 	turned float64
 	anim   pose.Animator
-	model  int // which of the character designs is shown
+	sun    float32 // how much of the sun reaches the character, smoothed
+	model  int     // which of the character designs is shown
 
 	slot   int         // the chosen hotbar slot
 	brush  int         // the brush size, in blocks
@@ -199,7 +200,7 @@ func (g *game) may(x, y, z int) bool { return g.land.MayEdit(me, x, y, z) }
 func (g *game) open(x, z float64) bool { return g.land.FitsOpen(x, z, physics.HalfWidth) }
 
 func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
-	g := &game{valley: valley, land: land, brush: build.DefaultSize}
+	g := &game{valley: valley, land: land, brush: build.DefaultSize, sun: 1}
 	g.player = physics.Spawn(valley, x, z)
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
@@ -278,14 +279,46 @@ func (g *game) figure() *figure {
 	if !g.flying && !g.third {
 		return nil
 	}
+	feet := g.eye[1] - physics.EyeHeight
 	return &figure{
-		model: &models[g.model],
-		x:     float32(g.eye[0]),
-		y:     float32(g.eye[1] - physics.EyeHeight),
-		z:     float32(g.eye[2]),
-		yaw:   float32(g.turned),
-		pose:  g.anim.Pose(),
+		model:  &models[g.model],
+		x:      float32(g.eye[0]),
+		y:      float32(feet),
+		z:      float32(g.eye[2]),
+		yaw:    float32(g.turned),
+		pose:   g.anim.Pose(),
+		sun:    g.sun,
+		ground: float32(groundUnder(g.valley, g.eye[0], feet, g.eye[2])),
 	}
+}
+
+// groundUnder returns the height of the top of the first solid block at or
+// below a point, looking no further down than a shadow shows. With none
+// there, it returns a height too far down for a shadow.
+func groundUnder(w *world.World, x, y, z float64) float64 {
+	bx, bz := int(math.Floor(x)), int(math.Floor(z))
+	for by := int(math.Floor(y + 0.5)); by >= int(math.Floor(y))-shadowFade-1; by-- {
+		if w.At(bx, by, bz).Solid() {
+			return float64(by + 1)
+		}
+	}
+	return y - shadowFade - 1
+}
+
+// sunFollow is how fast the light on the character follows it into and out
+// of shadow, as a share of the difference each second.
+const sunFollow = 6
+
+// lightFigure works out how much of the sun reaches the character: the
+// share of three points up the body that the land does not shade. It
+// changes smoothly, so that walking under a tree does not flick the light.
+func (g *game) lightFigure(dt float32) {
+	feet := g.eye[1] - physics.EyeHeight
+	var share float32
+	for _, up := range [3]float64{0.5, 1.5, 2.6} {
+		share += mesh.SunAt(g.valley, g.eye[0], feet+up, g.eye[2]) / 3
+	}
+	g.sun += (share - g.sun) * min(1, sunFollow*dt)
 }
 
 // update applies one frame of keyboard and mouse input.
@@ -891,6 +924,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		// The reticule marks the middle of the screen. A plain first-person
 		// screenshot leaves it out, so the picture is of the valley alone.
 		reticule := screenshot == "" || demo || (g.third && !g.flying)
+		g.lightFigure(rl.GetFrameTime())
 		sc.draw(&g.cam, g.underwater(), g.figure(), reticule, g.mark(captured))
 		if screenshot == "" || demo {
 			brush := g.brush

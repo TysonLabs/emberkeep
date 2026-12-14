@@ -21,10 +21,11 @@ type Body struct {
 	Forearm  float64
 }
 
-// Standard is the player's body: short and sturdy, 47 sixteenths of a block
-// tall, which is just under 1.5 m. Its lengths are whole numbers of the
-// small voxels the character is sculpted from. The physics body is this size.
-var Standard = Body{Thigh: 9.0 / 16, Shin: 8.0 / 16, Foot: 3.0 / 16, Torso: 15.0 / 16, Neck: 0, Head: 12.0 / 16, UpperArm: 8.0 / 16, Forearm: 7.0 / 16}
+// Standard is the player's body: a human shape about six heads high, with
+// long legs. It is 47 sixteenths of a block tall, which is just under
+// 1.5 m. Its lengths are whole numbers of the small voxels the character is
+// sculpted from. The physics body is this size.
+var Standard = Body{Thigh: 11.0 / 16, Shin: 10.0 / 16, Foot: 2.0 / 16, Torso: 15.0 / 16, Neck: 1.0 / 16, Head: 8.0 / 16, UpperArm: 8.0 / 16, Forearm: 8.0 / 16}
 
 // longLegs is the leg length the stride was first tuned for, in blocks.
 const longLegs = 1.62

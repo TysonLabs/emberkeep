@@ -39,14 +39,14 @@ func TestStandingStillIsUprightAndOnTheGround(t *testing.T) {
 }
 
 func TestTheBodyHeightMatchesTheCollisionBox(t *testing.T) {
-	// The physics body is 2.95 blocks tall with eyes at 2.56 (see the
+	// The physics body is 2.95 blocks tall with eyes at 2.69 (see the
 	// physics package). The standard figure must fill the same space, with
 	// its eyes in the middle of its head.
 	if math.Abs(Standard.Height()-2.95) > 0.02 {
 		t.Errorf("the figure is %v blocks tall, want 2.95", Standard.Height())
 	}
-	if eyes := Standard.EyeHeight(); math.Abs(eyes-2.56) > 0.02 {
-		t.Errorf("the middle of the head is at %v, want the eye height 2.56", eyes)
+	if eyes := Standard.EyeHeight(); math.Abs(eyes-2.69) > 0.02 {
+		t.Errorf("the middle of the head is at %v, want the eye height 2.69", eyes)
 	}
 }
 
@@ -439,7 +439,7 @@ func TestADodgeRollTurnsRightOverLowToTheGround(t *testing.T) {
 	}
 	// After the roll the body is upright again, with no turn left over.
 	a.Advance(Input{Forward: 9, Ground: true}, frame)
-	if p := a.Pose(); p.Tumble != 0 || p.Hips < Standard.HipHeight()-0.4 {
+	if p := a.Pose(); p.Tumble != 0 || p.Hips < Standard.HipHeight()*0.65 {
 		t.Errorf("after the roll: tumble %v, hips %v", p.Tumble, p.Hips)
 	}
 	// A roll value outside 0 to 1 is brought into range.

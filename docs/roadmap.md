@@ -7,7 +7,7 @@ Milestones in build order. Each one ends with something you can run.
 | 1 | One textured chunk and a fly camera | Done |
 | 2 | Generated valley terrain across many chunks | Done |
 | 3 | Walking with collision; placing and breaking blocks | Done |
-| 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads, the fogged ring, and loading only what is near | In progress |
+| 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads and the fogged ring | Done |
 | 5 | Saving the world to disk | Not started |
 | 6 | Entities: a simple monster that chases and can be hit | Not started |
 | 7 | Characters: health, stats, inventory, and gear, stored in a database | Not started |
@@ -16,6 +16,11 @@ Milestones in build order. Each one ends with something you can run.
 | 10 | Weapons with their own skills and levels, and quests | Not started |
 | 11 | Ray traced lighting | Not started (baked sun light and shadows are in) |
 | 12 | The dragon | Not started |
+
+**Loading only the land near a player is put off too.** It was part of
+milestone 4, and moves to the server split, where it belongs: the server
+decides which hexagons are in memory. Until then the whole land is loaded
+at the start.
 
 **The server split is put off on purpose.** The world is designed to belong
 to a server, and the code keeps world rules apart from drawing so that it
@@ -73,7 +78,7 @@ Done (3a, walking):
 - Swimming, and climbing out of the water onto a bank.
 - Sprinting, and a dodge roll on Left Shift.
 - The F key switches between walking and the fly camera.
-- The V key switches between first person and third person. A short, sturdy
+- The V key switches between first person and third person. A human
   character sculpted from small voxels is shown in third person, in one of
   three sets of gear. It turns to the way you
   move and runs there with a bounce, rolls, jumps, lands and swims, and

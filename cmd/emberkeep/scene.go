@@ -313,16 +313,44 @@ func upload(m *mesh.Mesh) rl.Mesh {
 
 // figure is the player's character as seen from outside: which design it
 // is, where the feet of its body are, which way it faces in radians, and its
-// pose.
+// pose. sun is how much of the sun reaches it, from 0 to 1, and ground is
+// the height of the ground under it, where its shadow falls.
 type figure struct {
 	model   *model
 	x, y, z float32
 	yaw     float32
 	pose    pose.Pose
+	sun     float32
+	ground  float32
+}
+
+// shadowFade is the height above the ground, in blocks, at which the
+// character's shadow has faded away.
+const shadowFade = 8
+
+// shadow draws a soft dark patch on the ground under the character, a
+// little away from the sun. The land's own shadows are worked out when it
+// is meshed, so a moving character cannot cast one of those.
+func (f *figure) shadow() {
+	up := f.y - f.ground
+	if up < -0.5 || up >= shadowFade {
+		return
+	}
+	up = max(up, 0)
+	dark := (0.16 + 0.22*f.sun) * (1 - up/shadowFade)
+	dir, _, _ := mesh.Sun()
+	rl.PushMatrix()
+	rl.Translatef(f.x-dir[0]*0.3, f.ground+0.03, f.z-dir[2]*0.3)
+	rl.Rotatef(-float32(math.Atan2(float64(dir[2]), float64(dir[0])))*rl.Rad2deg, 0, 1, 0)
+	rl.Scalef(1.3, 1, 0.9)
+	rl.DrawCylinder(rl.Vector3{}, 0.5, 0.5, 0.004, 20, rl.NewColor(0, 0, 0, uint8(dark*255)))
+	rl.PopMatrix()
 }
 
 // draw renders the character. It must be called inside the 3D view.
 func (f *figure) draw() {
+	f.shadow()
+	lightFigure(f.sun)
 	p := &f.pose
 	rl.PushMatrix()
 	rl.Translatef(f.x, f.y+float32(p.Hips), f.z)
