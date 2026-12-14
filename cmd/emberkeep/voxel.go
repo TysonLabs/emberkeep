@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"os"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -23,6 +24,16 @@ type grid struct {
 	nx, ny, nz int
 	px, py, pz float32 // the joint the part turns about, in voxels
 	cells      []rl.Color
+	size       float32 // the side of one voxel, in blocks; 0 means vox
+	exact      bool    // draw each colour as it is, with no change of tone
+}
+
+// voxel returns the side of one of the part's voxels, in blocks.
+func (g *grid) voxel() float32 {
+	if g.size == 0 {
+		return vox
+	}
+	return g.size
 }
 
 func newGrid(nx, ny, nz int, px, py, pz float32) *grid {
@@ -70,6 +81,7 @@ func (g *grid) shell(x0, y0, z0, x1, y1, z1 int, c rl.Color) {
 // mirror returns the part as it is on the other side of the body.
 func (g *grid) mirror() *grid {
 	m := newGrid(g.nx, g.ny, g.nz, g.px, g.py, float32(g.nz)-g.pz)
+	m.size, m.exact = g.size, g.exact
 	for y := 0; y < g.ny; y++ {
 		for z := 0; z < g.nz; z++ {
 			for x := 0; x < g.nx; x++ {
@@ -146,6 +158,7 @@ func smooth(c rl.Color) rl.Color { c.A = alphaSmooth; return c }
 // darkened in creases. Its alpha is 0 for a cell that glows and 255 for one
 // that is lit.
 func (g *grid) faces() (pos, nrm []float32, col []uint8) {
+	vox := g.voxel()
 	for y := 0; y < g.ny; y++ {
 		for z := 0; z < g.nz; z++ {
 			for x := 0; x < g.nx; x++ {
@@ -153,7 +166,10 @@ func (g *grid) faces() (pos, nrm []float32, col []uint8) {
 				if c.A == 0 {
 					continue
 				}
-				k := tone(x, y, z, c.A == alphaSmooth)
+				k := float32(1)
+				if !g.exact {
+					k = tone(x, y, z, c.A == alphaSmooth)
+				}
 				for _, f := range cubeFaces {
 					if g.filled(x+f.dir[0], y+f.dir[1], z+f.dir[2]) {
 						continue
@@ -624,25 +640,36 @@ func (s *gear) shieldGrid() *grid {
 }
 
 // build sculpts the whole character and uploads it. The window must be open.
-func (s *gear) build() *voxParts {
-	p := &voxParts{hips: s.hipsGrid().mesh(), torso: s.torsoGrid().mesh(), head: s.head().mesh()}
-	for i, g := range []*grid{s.thighGrid(), s.shinGrid(), s.upperArmGrid(), s.forearmGrid()} {
-		pair := [2]rl.Mesh{g.mesh(), g.mirror().mesh()}
-		switch i {
-		case 0:
-			p.thigh = pair
-		case 1:
-			p.shin = pair
-		case 2:
-			p.upperArm = pair
-		case 3:
-			p.forearm = pair
-		}
+// sculpt is a character in one set of gear as grids of voxels, before it
+// is put on the graphics card. The limbs are the right-hand ones; the left
+// are their mirror images. shield may be nil.
+type sculpt struct {
+	hips, torso, head              *grid
+	thigh, shin, upperArm, forearm *grid
+	weapon, shield                 *grid
+	weaponTilt                     float64
+}
+
+func (s *gear) sculpt() *sculpt {
+	c := &sculpt{
+		hips: s.hipsGrid(), torso: s.torsoGrid(), head: s.head(),
+		thigh: s.thighGrid(), shin: s.shinGrid(), upperArm: s.upperArmGrid(), forearm: s.forearmGrid(),
+		shield: s.shieldGrid(),
 	}
-	w, tilt := s.weaponGrid()
-	p.weapon, p.weaponTilt = w.mesh(), tilt
-	if sh := s.shieldGrid(); sh != nil {
-		p.shield = sh.mesh()
+	c.weapon, c.weaponTilt = s.weaponGrid()
+	return c
+}
+
+// upload puts the sculpt on the graphics card. The window must be open.
+func (c *sculpt) upload() *voxParts {
+	pair := func(g *grid) [2]rl.Mesh { return [2]rl.Mesh{g.mesh(), g.mirror().mesh()} }
+	p := &voxParts{
+		hips: c.hips.mesh(), torso: c.torso.mesh(), head: c.head.mesh(),
+		thigh: pair(c.thigh), shin: pair(c.shin), upperArm: pair(c.upperArm), forearm: pair(c.forearm),
+		weapon: c.weapon.mesh(), weaponTilt: c.weaponTilt,
+	}
+	if c.shield != nil {
+		p.shield = c.shield.mesh()
 	}
 	return p
 }
@@ -777,6 +804,9 @@ func loadVoxelModels() {
 	models = models[:0]
 	for i := range gearSets {
 		s := &gearSets[i]
-		models = append(models, model{name: s.name, note: s.note, body: voxBody, vox: s.build()})
+		models = append(models, model{name: s.name, note: s.note, body: voxBody, vox: s.sculpt().upload()})
+	}
+	for _, m := range loadModelFiles(modelsDir, modelsDirAsked, os.Stderr) {
+		models = append(models, model{name: m.name, note: m.note, body: voxBody, vox: m.sculpt.upload()})
 	}
 }
