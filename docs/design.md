@@ -304,9 +304,13 @@ Open:
 - **Ember-forged gear can be gilded.** Gilding raises the power of an
   ember-forged piece further, in steps.
 - **Gilding never fails, and it is very costly.** A step always works and
-  never harms the piece. It costs a very large amount of materials and
-  ember essence, and each further step on the same piece costs far more
-  than the one before: the cost grows exponentially.
+  never harms the piece. It costs fragments and ember essence, a very
+  large amount of both, and each further step on the same piece costs
+  far more than the one before: the cost grows exponentially.
+- **Gilding is a choice to weigh.** Fragments spent on gilding are not
+  forging a missing piece, and essence spent on it is not going into
+  other gear or the land. A player gilds because they judge it worth it,
+  for power or for how the piece looks.
 - **A new tier does not make old gear worthless.** The more a piece is
   gilded, the longer it stays worth wearing in later tiers. Each player
   decides how much time and effort to put into gear.
@@ -369,7 +373,7 @@ How gear is got:
 |---|---|
 | Solo dungeons | Plain and fine pieces of the tier, materials, and ember essence. The main source |
 | Crafting at the hearth | A piece of a chosen slot and line, for materials and ember essence |
-| The end dungeon | For each player, a finished ember-forged piece or a fragment; and what gilding needs. The best of the tier |
+| The end dungeon | For each player, a finished ember-forged piece or a fragment. The best of the tier |
 | Traders at the heart | Plain pieces for ember essence, so a new player is never stuck |
 | The start | A plain set of cloth and one plain weapon of each of the four first types |
 
@@ -377,8 +381,6 @@ Gilding:
 
 - An ember-forged piece can be gilded five times. Each step raises its
   numbers and is shown on the piece: a little more gold on it each time.
-- Each step costs ember essence and gilt. Gilt drops only in end
-  dungeons, a little at a time.
 - The cost about triples with each step. If the first step costs 1, the
   five steps cost 1, 3, 9, 27 and 81. The last step alone costs twice as
   much as the four before it together. Most players will stop at two or
@@ -406,9 +408,6 @@ Other:
 
 - How many fragments make a piece? Set by play testing.
 - Are lanterns a charm or a tool of their own?
-- Should gilding cost fragments in place of gilt? Fragments would then
-  stay useful after every piece is forged, and there is one thing fewer
-  to collect.
 - What on a player's land costs ember essence: only the keep's stations,
   or building blocks too?
 
