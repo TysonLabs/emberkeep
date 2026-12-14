@@ -7,7 +7,7 @@ Milestones in build order. Each one ends with something you can run.
 | 1 | One textured chunk and a fly camera | Done |
 | 2 | Generated valley terrain across many chunks | Done |
 | 3 | Walking with collision; placing and breaking blocks | Done |
-| 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads, the fogged ring, and loading only what is near | Not started |
+| 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads, the fogged ring, and loading only what is near | In progress |
 | 5 | Saving the world to disk | Not started |
 | 6 | Entities: a simple monster that chases and can be hit | Not started |
 | 7 | Characters: health, stats, inventory, and gear, stored in a database | Not started |
@@ -58,9 +58,10 @@ and the server.
 - The client draws every chunk and loads them without freezing the camera.
 - Mipmaps on the texture atlas, so distant textures do not shimmer.
 
-Not in this milestone: collision, editing blocks, saving, and the server. The
-world is 256 m across, half the 500 m target; see the
-[architecture notes](architecture.md) for why.
+Not in this milestone: collision, editing blocks, saving, and the server.
+
+The valley of this milestone has since been replaced by land in hexagons
+(milestone 4); see the [architecture notes](architecture.md).
 
 ## Milestone 3 in detail
 

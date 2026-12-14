@@ -14,7 +14,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | Block size | 0.5 m | Visibly less blocky than 1 m blocks for 8× the data; 0.25 m would cost 64× |
 | Textures | 32×32 pixels per block face, in one atlas | The target look; point-filtered so pixels stay crisp |
 | Chunk size | 32×32×32 blocks (a 16 m cube) | Small enough to mesh and send quickly |
-| World size | Fixed and small: 256 m × 256 m and 64 m tall today (16 × 4 × 16 chunks); the target is about 500 m × 500 m | No endless terrain to stream; the whole world stays loaded. Growing to the target needs smaller meshes first |
+| World size | A fixed box of 768 m × 768 m and 64 m tall (48 × 4 × 48 chunks), which holds the heart and two rings of 5 acre hexagons. Only land that is placed takes memory | Room for six players' hexagons and the fogged land round them. Growing past that needs land that loads and unloads by distance |
 | Client library | `raylib-go` to start | Window, input, textures, and audio through a small API with no editor |
 | Group size | Co-op for 2 to 8 players | A massive online world is out of scope |
 
@@ -24,8 +24,8 @@ Technical decisions made so far, with the reason for each. Sections marked
   says metres.
 - A chunk is 32 blocks per side. A chunk coordinate is a block coordinate
   divided by 32, rounded down.
-- The world is 512 × 128 × 512 blocks. X and Z are level; Y is up. The peak is
-  at the +Z end.
+- The world is 1536 × 128 × 1536 blocks. X and Z are level; Y is up. The
+  middle of the heart is at the middle of the world.
 
 ## Code layout
 
@@ -33,7 +33,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 |---|---|
 | `cmd/emberkeep` | The game client |
 | `internal/world` | Block types, the block registry, chunks, the fixed-size world that holds them, and chunk ordering by distance. Shared by client and server |
-| `internal/worldgen` | Generates the valley: terrain, the lake, and trees |
+| `internal/worldgen` | Generates the land: which hexagons exist and whose they are, terrain, ponds, trees, roads and hearths |
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
@@ -50,12 +50,33 @@ window, and lets it be unit tested without one.
 
 ## The world today
 
-- `worldgen.Generate(seed)` builds the whole world in memory, about 26 MB.
-  A chunk takes memory only once it holds a block that is not air, so open
-  sky, and land that is not there, cost nothing.
-- The terrain is rolling hills with a lake basin near the middle, a ring of
-  mountains around the edge, and one peak at the +Z end.
-- Water fills every empty block below the lake surface. Sand lies at and just
+- `worldgen.New(seed, players)` is the layout: a `Land`. Its `Kind` says
+  what a hexagon is: the `Heart`, a player's `Plot`, `Fog` (generated land
+  that touches a placed hexagon), or `Beyond` (nothing). `Owner` gives the
+  player's number. There is room for six players (`MaxPlayers`).
+- `Land.Generate()` builds the whole world in memory: about 56 MB of blocks
+  for one player (ten hexagons). A chunk takes memory only once it holds a
+  block that is not air, so open sky, and land that is not there, cost
+  nothing. Where no land exists there is nothing at all.
+- The natural terrain (`worldgen.Height`) is rolling hills with ponds in the
+  hollows and here and there a higher, rocky hill. It is one function of
+  the seed for the whole world, so land placed later meets land placed
+  earlier.
+- **Hearths.** The ground at the middle of the heart and of each plot is
+  level, at least one block above the water, with a brick floor, a ring of
+  stones and logs. Fogged hexagons have none.
+- **Roads.** A dirt road 3 m wide joins the middles of every two placed
+  neighbours. It sways once to each side of the straight line, and is on
+  the line at both ends and at the border. Its height is the ground along
+  its middle line, averaged so it rises and falls by single steps, and
+  never below one block above the water. The ground beside it is eased to
+  meet it. Over a pond the road is a plank deck with the water left under
+  it. The line is the same from either end, so the halves meet at the
+  border. `Land.Ground` is the height with roads and hearths counted.
+- Placing a player changes only their hexagon, the fogged land that comes
+  into being round it, and a strip where each new road runs. A test holds
+  this.
+- Water fills every empty block below the water level. Sand lies at and just
   above the water line, grass above that, and bare stone above the rock line.
 - Trees grow on grass: a one-block trunk with a rounded canopy of leaves.
   Leaves never grow within 3 m of the ground under them
@@ -237,7 +258,7 @@ In the client:
 
 ## Rendering today
 
-- The client generates the valley at start, then meshes every chunk on
+- The client generates the land at start, then meshes every chunk on
   background workers, one fewer than the number of processor cores. Chunks
   nearest the camera go first.
 - Each frame, the main thread uploads finished meshes to the graphics card
@@ -279,7 +300,7 @@ In the client:
 - `mesh.BuildLit` draws the same cubes as `mesh.Build`, with light in the
   vertex colours. `mesh.BuildAsyncWith` takes the mesher. The L key, or
   `-look plain`, switches to `Build`: every face lit by its direction only,
-  and no ground cover. Changing the look meshes the whole valley again.
+  and no ground cover. Changing the look meshes the whole land again.
 - **Light.** Each corner of the block grid gets sky light, less in a nook
   (more than four of the eight cells round it full), and sun light if a walk
   towards the sun through the blocks finds nothing in the way within 72
@@ -318,11 +339,11 @@ A block can lose pieces (`internal/world/part.go`).
 - **Not done.** Physics and picking treat a parted block as whole. Parted
   blocks let sunlight through. Nothing is saved, and chips drop nothing.
 
-## Planned: a world of hexagons
+## The world as hexagons
 
 The design gives each player a hexagon of land in a world the server owns
 (see design.md, "The land"). The hexagon is also the unit the engine works
-in. This replaces the fixed 512 x 128 x 512 world.
+in. This replaces the valley the game began with.
 
 - Chunks stay square. A hexagon is a rule from a column (x, z) to hexagon
   coordinates, so ownership, biome and roads are looked up, not stored per
@@ -333,8 +354,10 @@ in. This replaces the fixed 512 x 128 x 512 world.
   arrive: the heart, then a spiral outwards ring by ring, so each new
   hexagon touches one placed before it. A saved world will depend on this
   order, so it is fixed by a test.
-- **Built so far:** the geometry, and a preview of one hexagon's border in
-  the client (the H key). Nothing is owned, loaded or saved by hexagon yet.
+- **Built so far:** the geometry; the land generated by hexagon, with
+  roads and hearths; and a preview of one hexagon's border in the client
+  (the H key). Not yet: fog over the fogged land, a border that stops the
+  player, edits limited to the owner, and loading or saving by hexagon.
 - **Loading.** Only the hexagons that have a player in or near them are
   kept in memory, by the server once there is one. The client meshes and
   draws only chunks near the player, and skips those outside the view.
@@ -360,7 +383,8 @@ in. This replaces the fixed 512 x 128 x 512 world.
 **Measuring.** `emberkeep -bench 10` flies a fixed path round the middle of
 the world for 10 seconds, without waiting for the screen, and prints how
 long frames took. Use it before and after any change that could cost or
-save time, on the same machine. On an M3 Max, today's valley, lit look:
+save time, on the same machine. The last recorded benchmark was on the
+valley this land replaced, on an M3 Max with the lit look:
 
 | | Mean frame | Slowest 1% of frames | Chunks drawn a frame |
 |---|---|---|---|
@@ -390,7 +414,7 @@ client keeps no rule that is not also there.
   the local player's movement.
 - The protocol starts as length-prefixed binary messages over TCP.
 - Every message carries a **world ID** from the first version. A dungeon
-  instance is another world the server runs beside the valley.
+  instance is another world the server runs beside the land.
 - Players, monsters, quest givers, and dropped items are all **entities**: one
   kind of server object with a position and state.
 - Combat is decided on the server. The client asks to use an ability; the

@@ -1,35 +1,153 @@
 package worldgen
 
 import (
+	"math"
 	"sync"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 const testSeed = 7
 
-// The world is about 32 MB and takes a moment to build, so the tests share one.
-var valley = sync.OnceValue(func() *world.World { return Generate(testSeed) })
+// A world takes a moment to build, so the tests share these.
+var (
+	three     = New(testSeed, 3)
+	land      = sync.OnceValue(func() *world.World { return three.Generate() })
+	two       = sync.OnceValue(func() *world.World { return New(testSeed, 2).Generate() })
+	isRoadTop = map[world.BlockID]bool{world.Dirt: true, world.Planks: true, world.Brick: true}
+)
 
 func isTree(b world.BlockID) bool { return b == world.Log || b == world.Leaves }
 
-func TestGenerateIsDeterministic(t *testing.T) {
-	if !Generate(testSeed).Same(valley()) {
-		t.Error("the same seed gave two different worlds")
+// grounds is three.Ground for every column, worked out once on every core.
+var grounds = sync.OnceValue(func() []int16 {
+	out := make([]int16, world.WorldSizeX*world.WorldSizeZ)
+	var wg sync.WaitGroup
+	const strip = 64
+	for x0 := 0; x0 < world.WorldSizeX; x0 += strip {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for x := x0; x < x0+strip; x++ {
+				for z := 0; z < world.WorldSizeZ; z++ {
+					out[x*world.WorldSizeZ+z] = int16(three.Ground(x, z))
+				}
+			}
+		}()
 	}
-	if Generate(testSeed + 1).Same(valley()) {
+	wg.Wait()
+	return out
+})
+
+func groundOf(x, z int) int { return int(grounds()[x*world.WorldSizeZ+z]) }
+
+// eachColumn calls visit for every stepth column of the world.
+func eachColumn(step int, visit func(x, z int)) {
+	for x := 0; x < world.WorldSizeX; x += step {
+		for z := 0; z < world.WorldSizeZ; z += step {
+			visit(x, z)
+		}
+	}
+}
+
+func TestGenerateIsDeterministic(t *testing.T) {
+	if !three.Generate().Same(land()) {
+		t.Error("the same seed and players gave two different worlds")
+	}
+	if two().Same(land()) {
+		t.Error("two different numbers of players gave the same world")
+	}
+	// Seeds are compared on the smallest world, to save time.
+	if New(testSeed+1, 0).Generate().Same(New(testSeed, 0).Generate()) {
 		t.Error("two different seeds gave the same world")
 	}
 }
 
-func TestHeightRange(t *testing.T) {
-	for x := 0; x < world.WorldSizeX; x += 3 {
-		for z := 0; z < world.WorldSizeZ; z += 3 {
-			if h := Height(testSeed, x, z); h < 1 || h > maxHeight {
-				t.Fatalf("Height(%d,%d) = %d, want 1..%d", x, z, h, maxHeight)
+func TestKindsOfHexagon(t *testing.T) {
+	if New(1, -4).Players != 0 || New(1, 99).Players != MaxPlayers {
+		t.Fatal("the number of players is not brought into range")
+	}
+	l := New(1, 2)
+	one, two, next := hexgrid.Place(1), hexgrid.Place(2), hexgrid.Place(3)
+	for _, tc := range []struct {
+		hex   hexgrid.Hex
+		kind  Kind
+		owner int
+	}{
+		{hexgrid.Hex{}, Heart, 0},
+		{one, Plot, 1},
+		{two, Plot, 2},
+		{next, Fog, 0},                 // touches the heart
+		{hexgrid.Place(6), Fog, 0},     // touches the heart and the first plot
+		{hexgrid.Place(7), Fog, 0},     // ring 2, touches the first plot
+		{hexgrid.Place(13), Beyond, 0}, // ring 2, on the far side
+		{hexgrid.Place(19), Beyond, 0}, // ring 3
+		{hexgrid.Hex{Q: 40, R: -3}, Beyond, 0},
+	} {
+		if got := l.Kind(tc.hex); got != tc.kind {
+			t.Errorf("Kind(%v) = %v, want %v", tc.hex, got, tc.kind)
+		}
+		if got := l.Owner(tc.hex); got != tc.owner {
+			t.Errorf("Owner(%v) = %v, want %v", tc.hex, got, tc.owner)
+		}
+	}
+	// Every fogged hexagon touches a placed one, and every neighbour of a
+	// placed one exists.
+	hexes := l.Hexes()
+	if len(hexes) < 3 || hexes[0] != (hexgrid.Hex{}) || hexes[1] != one || hexes[2] != two {
+		t.Fatalf("Hexes starts %v", hexes[:min(3, len(hexes))])
+	}
+	seen := map[hexgrid.Hex]bool{}
+	for i, h := range hexes {
+		if seen[h] {
+			t.Fatalf("Hexes lists %v twice", h)
+		}
+		seen[h] = true
+		if want := map[bool]Kind{true: Fog, false: Plot}[i > 2]; i > 0 && l.Kind(h) != want {
+			t.Errorf("hexagon %d, %v, is %v, want %v", i, h, l.Kind(h), want)
+		}
+	}
+	for _, h := range hexes[:3] {
+		for _, n := range h.Neighbours() {
+			if !seen[n] {
+				t.Errorf("%v, next to %v, does not exist", n, h)
 			}
 		}
+	}
+	// With the heart alone there are the heart and the six round it.
+	if got := len(New(1, 0).Hexes()); got != 7 {
+		t.Errorf("an empty world has %d hexagons, want 7", got)
+	}
+	// With every player the whole of rings 0 to 2 exists, and fits the world.
+	full := New(1, MaxPlayers)
+	if got := len(full.Hexes()); got != 19 {
+		t.Errorf("a full world has %d hexagons, want 19", got)
+	}
+	g := full.Grid()
+	for _, h := range full.Hexes() {
+		for _, c := range g.Corners(h) {
+			if c[0] < 0 || c[0] > world.WorldSizeX || c[1] < 0 || c[1] > world.WorldSizeZ {
+				t.Fatalf("a corner of %v is outside the world: %v", h, c)
+			}
+		}
+	}
+}
+
+func TestHeightRange(t *testing.T) {
+	low, high := maxHeight, 0
+	eachColumn(3, func(x, z int) {
+		h := Height(testSeed, x, z)
+		if h < 1 || h > maxHeight {
+			t.Fatalf("Height(%d,%d) = %d, want 1..%d", x, z, h, maxHeight)
+		}
+		low, high = min(low, h), max(high, h)
+	})
+	// There is water to swim in and a hill to climb, and room above the
+	// highest ground for a tree and a tower.
+	if low >= WaterLevel-3 || high < rockLine+4 || high > 96 {
+		t.Errorf("heights run from %d to %d", low, high)
 	}
 }
 
@@ -46,6 +164,10 @@ func TestLayers(t *testing.T) {
 		{world.Grass, 40, 33, world.Dirt},
 		{world.Grass, 40, 32, world.Stone},
 		{world.Grass, 40, 0, world.Stone},
+		{world.Dirt, 40, 39, world.Dirt},
+		{world.Dirt, 40, 36, world.Dirt},
+		{world.Brick, 40, 39, world.Brick},
+		{world.Brick, 40, 38, world.Dirt},
 		{world.Sand, 20, 19, world.Sand},
 		{world.Sand, 20, 13, world.Sand},
 		{world.Sand, 20, 12, world.Stone},
@@ -62,135 +184,322 @@ func TestLayers(t *testing.T) {
 	}
 }
 
-// Every column must match Height: ground below it, then water up to the lake
-// surface, then only air or trees.
-func TestColumnsMatchHeight(t *testing.T) {
-	w := valley()
+// Every column must match Ground and its kind: nothing where no land exists;
+// elsewhere ground, then water up to the surface, then only air, trees or a
+// hearth.
+func TestColumnsMatchTheLand(t *testing.T) {
+	w := land()
+	g := three.Grid()
 	tops := map[world.BlockID]int{}
-	for x := 0; x < world.WorldSizeX; x += 2 {
-		for z := 0; z < world.WorldSizeZ; z += 2 {
-			h := Height(testSeed, x, z)
-			top := w.At(x, h-1, z)
-			tops[top]++
-			if top != world.Grass && top != world.Sand && top != world.Stone {
-				t.Fatalf("column (%d,%d): surface block is %v", x, z, top)
-			}
-			if (top == world.Sand) != (h <= WaterLevel+beachHeight) {
-				t.Fatalf("column (%d,%d) height %d: surface is %v", x, z, h, top)
-			}
+	kinds := map[Kind]int{}
+	eachColumn(2, func(x, z int) {
+		kind := three.KindAt(x, z)
+		kinds[kind]++
+		if kind == Beyond {
 			for y := 0; y < world.WorldSizeY; y++ {
-				b := w.At(x, y, z)
-				switch {
-				case y < h:
-					if !b.Opaque() || isTree(b) {
-						t.Fatalf("column (%d,%d) height %d: ground block at y=%d is %v", x, z, h, y, b)
-					}
-				case y < WaterLevel:
-					if b != world.Water {
-						t.Fatalf("column (%d,%d) height %d: block at y=%d is %v, want water", x, z, h, y, b)
-					}
-				default:
-					if b != world.Air && !isTree(b) {
-						t.Fatalf("column (%d,%d) height %d: block at y=%d is %v, want air or tree", x, z, h, y, b)
-					}
+				// A tree at the edge may hang its leaves over the edge.
+				if b := w.At(x, y, z); b != world.Air && b != world.Leaves {
+					t.Fatalf("column (%d,%d) is beyond the land and holds %v at y=%d", x, z, b, y)
+				}
+			}
+			return
+		}
+		h := groundOf(x, z)
+		top := w.At(x, h-1, z)
+		tops[top]++
+		hex := three.HexAt(x, z)
+		cx, cz := g.Centre(hex)
+		hearth := three.placed(hex) && math.Hypot(float64(x)+0.5-cx, float64(z)+0.5-cz) < 4
+		switch top {
+		case world.Grass, world.Sand, world.Stone:
+		case world.Dirt, world.Planks, world.Brick:
+			if kind == Fog {
+				t.Fatalf("column (%d,%d) is fogged land with a road or hearth: %v", x, z, top)
+			}
+			if h-1 <= WaterLevel {
+				t.Fatalf("column (%d,%d): a road or hearth at height %d is not above the water", x, z, h)
+			}
+		default:
+			t.Fatalf("column (%d,%d): surface block is %v", x, z, top)
+		}
+		bridge := top == world.Planks
+		for y := 0; y < world.WorldSizeY; y++ {
+			b := w.At(x, y, z)
+			switch {
+			case y == h-1:
+			case y < h && bridge:
+				// Under a deck: the pond and its bed.
+				want := world.Air
+				if y < WaterLevel {
+					want = world.Water
+				}
+				if y < Height(testSeed, x, z) {
+					want = world.Sand
+				}
+				if b != want {
+					t.Fatalf("column (%d,%d): under the bridge at y=%d is %v, want %v", x, z, y, b, want)
+				}
+			case y < h:
+				if !b.Opaque() || isTree(b) {
+					t.Fatalf("column (%d,%d) height %d: ground block at y=%d is %v", x, z, h, y, b)
+				}
+			case y < WaterLevel:
+				if b != world.Water {
+					t.Fatalf("column (%d,%d) height %d: block at y=%d is %v, want water", x, z, h, y, b)
+				}
+			default:
+				if b != world.Air && !isTree(b) && !(hearth && y == h && b == world.Stone) {
+					t.Fatalf("column (%d,%d) height %d: block at y=%d is %v, want air or tree", x, z, h, y, b)
 				}
 			}
 		}
-	}
-	for _, b := range []world.BlockID{world.Grass, world.Sand, world.Stone} {
+	})
+	for _, b := range []world.BlockID{world.Grass, world.Sand, world.Stone, world.Dirt, world.Planks, world.Brick} {
 		if tops[b] == 0 {
 			t.Errorf("no column has a %v surface", b)
 		}
 	}
-}
-
-func meanHeight(x0, z0, x1, z1 int) float64 {
-	sum, n := 0, 0
-	for x := x0; x < x1; x += 2 {
-		for z := z0; z < z1; z += 2 {
-			sum += Height(testSeed, x, z)
-			n++
+	for _, k := range []Kind{Beyond, Heart, Plot, Fog} {
+		if kinds[k] == 0 {
+			t.Errorf("no column is of kind %v", k)
 		}
 	}
-	return float64(sum) / float64(n)
 }
 
-// along returns the block a fraction of the way across a world axis.
-func along(fraction float64, size int) int { return int(fraction * float64(size)) }
-
-func TestValleyShape(t *testing.T) {
-	const X, Z = world.WorldSizeX, world.WorldSizeZ
-	lakeX, lakeZBlock := X/2, along(0.5+lakeZ, Z)
-	peakX, peakZBlock := X/2, along(0.5+peakZ, Z)
-
-	if h := Height(testSeed, lakeX, lakeZBlock); h >= WaterLevel-4 {
-		t.Errorf("lake centre height %d: want a basin well below the water level %d", h, WaterLevel)
+// A road joins the middles of every two placed neighbours: it can be walked
+// from end to end on road blocks alone, never stepping more than one block
+// up or down, and never under water.
+func TestRoadsJoinEveryPlacedNeighbour(t *testing.T) {
+	w := land()
+	g := three.Grid()
+	// Every column whose surface is road, deck or hearth floor.
+	type col struct{ x, z int }
+	road := map[col]int{}
+	eachColumn(1, func(x, z int) {
+		if k := three.KindAt(x, z); k != Heart && k != Plot {
+			return
+		}
+		h := groundOf(x, z)
+		if isRoadTop[w.At(x, h-1, z)] {
+			road[col{x, z}] = h
+		}
+	})
+	// Flood from the heart's middle, by steps a player can take.
+	cx, cz := g.Centre(hexgrid.Hex{})
+	start := col{int(cx), int(cz)}
+	if _, ok := road[start]; !ok {
+		t.Fatal("the middle of the heart is not paved")
 	}
-	if got := valley().At(lakeX, WaterLevel-1, lakeZBlock); got != world.Water {
-		t.Errorf("block at the lake surface = %v, want water", got)
-	}
-	if got := valley().At(lakeX, WaterLevel, lakeZBlock); got != world.Air {
-		t.Errorf("block above the lake surface = %v, want air", got)
-	}
-
-	floor := meanHeight(X/2-60, Z/2-60, X/2+60, Z/2+60)
-	for name, edge := range map[string]float64{
-		"west":  meanHeight(0, 0, 24, Z),
-		"east":  meanHeight(X-24, 0, X, Z),
-		"south": meanHeight(0, 0, X, 24),
-		"north": meanHeight(0, Z-24, X, Z),
-	} {
-		if edge < floor+25 {
-			t.Errorf("%s edge mean height %.1f is not a mountain ring above the valley floor %.1f", name, edge, floor)
+	reached := map[col]bool{start: true}
+	queue := []col{start}
+	for len(queue) > 0 {
+		c := queue[0]
+		queue = queue[1:]
+		for _, d := range [4]col{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			n := col{c.x + d.x, c.z + d.z}
+			h, ok := road[n]
+			if !ok || reached[n] || h-road[c] > 1 || road[c]-h > 1 {
+				continue
+			}
+			reached[n] = true
+			queue = append(queue, n)
 		}
 	}
+	for n := 1; n <= three.Players; n++ {
+		px, pz := g.Centre(hexgrid.Place(n))
+		if !reached[col{int(px), int(pz)}] {
+			t.Errorf("no road reaches the middle of player %d's hexagon from the heart", n)
+		}
+	}
+	// Nearly all the road is on that one network: a road is not left in
+	// pieces by steps too high to take.
+	if len(reached) < len(road)*98/100 {
+		t.Errorf("%d of %d road columns can be reached from the heart", len(reached), len(road))
+	}
+	// Roads are narrow: they take a small part of the land.
+	area := 4 * three.Grid().Acres() * 4046.86 * 4 // blocks in four hexagons
+	if share := float64(len(road)) / area; share < 0.005 || share > 0.04 {
+		t.Errorf("roads cover %.1f%% of the placed land", share*100)
+	}
+	// Neighbours placed later than each other are joined too: player 1 and
+	// player 2 touch, so a road crosses their border.
+	one, two := hexgrid.Place(1), hexgrid.Place(2)
+	ax, az := g.Centre(one)
+	bx, bz := g.Centre(two)
+	mid := col{int((ax + bx) / 2), int((az + bz) / 2)}
+	found := false
+	for dx := -3; dx <= 3; dx++ {
+		for dz := -3; dz <= 3; dz++ {
+			found = found || reached[col{mid.x + dx, mid.z + dz}]
+		}
+	}
+	if !found {
+		t.Error("no road crosses the border between players 1 and 2")
+	}
+}
 
-	peak := Height(testSeed, peakX, peakZBlock)
-	if peak < rockLine+10 {
-		t.Errorf("peak height %d: want well above the rock line %d", peak, rockLine)
+// A road is gentler than the ground it crosses, and the ground beside it is
+// eased to meet it.
+func TestRoadsAreGentleAndTheGroundMeetsThem(t *testing.T) {
+	g := three.Grid()
+	ax, az := g.Centre(hexgrid.Hex{})
+	for n := 1; n <= three.Players; n++ {
+		bx, bz := g.Centre(hexgrid.Place(n))
+		length := math.Hypot(bx-ax, bz-az)
+		ux, uz := (bx-ax)/length, (bz-az)/length
+		roadClimb, groundClimb, cliff := 0, 0, 0
+		last, lastGround := -1, -1
+		for s := hearthFlat + hearthEase; s < length-hearthFlat-hearthEase; s++ {
+			x, z := roadLine(ax, az, ux, uz, s, length)
+			h, natural := groundOf(int(x), int(z)), Height(testSeed, int(x), int(z))
+			if last >= 0 {
+				roadClimb += max(h-last, last-h)
+				groundClimb += max(natural-lastGround, lastGround-natural)
+			}
+			last, lastGround = h, natural
+			// Step off the road to each side, to just past its edge and on
+			// across the shoulder: no step is a cliff.
+			for _, side := range [2]float64{1, -1} {
+				prev := h
+				for d := roadHalfWidth + 0.5; d <= roadHalfWidth+roadShoulder+1; d++ {
+					px, pz := x+uz*side*d, z-ux*side*d
+					if Height(testSeed, int(px), int(pz)) < WaterLevel {
+						break // a bridge has no shoulder
+					}
+					here := groundOf(int(px), int(pz))
+					cliff = max(cliff, here-prev, prev-here)
+					prev = here
+				}
+			}
+		}
+		if roadClimb*100 > groundClimb*55 {
+			t.Errorf("the road to player %d goes up and down %d blocks, and the ground under it %d: the road is not gentler", n, roadClimb, groundClimb)
+		}
+		if cliff > 2 {
+			t.Errorf("beside the road to player %d the ground steps %d blocks at once", n, cliff)
+		}
 	}
-	if got := valley().At(peakX, peak-1, peakZBlock); got != world.Stone {
-		t.Errorf("peak surface = %v, want stone", got)
+}
+
+// Placing a player changes the land only in their hexagon, in the fogged
+// land that comes into being round it, and where new roads run.
+func TestANewPlayerChangesOnlyTheirLandAndTheRoadsToIt(t *testing.T) {
+	before, after := New(testSeed, 2), three
+	old, w := two(), land()
+	g := three.Grid()
+	newcomer := hexgrid.Place(3)
+	changed, inOldLand := 0, 0
+	eachColumn(1, func(x, z int) {
+		same := true
+		for y := 0; y < world.WorldSizeY && same; y++ {
+			same = old.At(x, y, z) == w.At(x, y, z)
+		}
+		if same {
+			return
+		}
+		changed++
+		hex := after.HexAt(x, z)
+		switch {
+		case hex == newcomer, before.Kind(hex) == Beyond:
+		case before.placed(hex):
+			// Only a new road, with its shoulders, may change placed land,
+			// and trees give way to it.
+			inOldLand++
+			cx, cz := g.Centre(hex)
+			nx, nz := g.Centre(newcomer)
+			if hexgrid.Index(hex) != 0 && hexgrid.Index(hex) != 2 {
+				t.Fatalf("column (%d,%d) changed in %v, which does not touch the new hexagon", x, z, hex)
+			}
+			// Within the road's reach of the straight line to the newcomer.
+			ux, uz := (nx-cx)/math.Hypot(nx-cx, nz-cz), (nz-cz)/math.Hypot(nx-cx, nz-cz)
+			off := math.Abs((float64(x)+0.5-cx)*uz - (float64(z)+0.5-cz)*ux)
+			if reach := roadSway + roadHalfWidth + roadShoulder + 8; off > reach {
+				t.Fatalf("column (%d,%d) changed %v blocks from the line of the new road", x, z, off)
+			}
+		default:
+			// Fogged land that stays fogged does not change, but for the
+			// leaves of trees that stood across the border.
+			for y := 0; y < world.WorldSizeY; y++ {
+				a, b := old.At(x, y, z), w.At(x, y, z)
+				if a != b && a != world.Leaves && b != world.Leaves {
+					t.Fatalf("column (%d,%d) in fogged %v changed %v to %v at y=%d", x, z, hex, a, b, y)
+				}
+			}
+		}
+	})
+	if changed == 0 || inOldLand == 0 {
+		t.Fatalf("%d columns changed, %d of them in land placed before", changed, inOldLand)
 	}
-	// The peak stands above the valley floor on its own side and the far side.
-	if south := Height(testSeed, peakX, along(0.5-peakZ, Z)); peak < south+20 {
-		t.Errorf("peak height %d is not well above the opposite end's %d", peak, south)
+}
+
+func TestHearths(t *testing.T) {
+	w := land()
+	g := three.Grid()
+	for n := 0; n <= three.Players; n++ {
+		cx, cz := g.Centre(hexgrid.Place(n))
+		x, z := int(cx), int(cz)
+		h := groundOf(x, z)
+		if h-1 <= WaterLevel {
+			t.Errorf("the hearth of hexagon %d is at height %d, not above the water", n, h)
+		}
+		if w.At(x, h-1, z) != world.Brick || w.At(x, h, z) != world.Log || w.At(x, h+1, z) != world.Air {
+			t.Errorf("hexagon %d has no hearth at its middle", n)
+		}
+		if w.At(x+2, h, z) != world.Stone || w.At(x, h, z-2) != world.Stone {
+			t.Errorf("the hearth of hexagon %d has no ring of stones", n)
+		}
+		// The ground round it is level.
+		for _, d := range [][2]int{{6, 0}, {-6, 0}, {0, 6}, {0, -6}, {4, 4}} {
+			if got := three.Ground(x+d[0], z+d[1]); got != h {
+				t.Errorf("hexagon %d: the ground %v from the hearth is at %d, not %d", n, d, got, h)
+			}
+		}
+	}
+	// A fogged hexagon has none.
+	fx, fz := g.Centre(hexgrid.Place(4))
+	x, z := int(fx), int(fz)
+	if h := groundOf(x, z); w.At(x, h-1, z) == world.Brick || w.At(x, h, z) == world.Log && w.At(x, h-1, z) != world.Grass {
+		t.Error("a fogged hexagon has a hearth")
 	}
 }
 
 func TestTrees(t *testing.T) {
-	w := valley()
+	w := land()
 	trunks, leaves := 0, 0
-	for x := 0; x < world.WorldSizeX; x++ {
-		for z := 0; z < world.WorldSizeZ; z++ {
-			h := Height(testSeed, x, z)
-			for y := h; y < world.WorldSizeY; y++ {
-				switch w.At(x, y, z) {
-				case world.Leaves:
-					leaves++
-				case world.Log:
-					if y != h {
-						continue
-					}
-					trunks++
-					if below := w.At(x, h-1, z); below != world.Grass {
-						t.Fatalf("trunk at (%d,%d) stands on %v, want grass", x, z, below)
-					}
-					if h <= WaterLevel {
-						t.Fatalf("trunk at (%d,%d) starts under water", x, z)
-					}
-					// A trunk is one unbroken column, at least 8 blocks tall.
-					for dy := 0; dy < 8; dy++ {
-						if got := w.At(x, h+dy, z); got != world.Log {
-							t.Fatalf("trunk at (%d,%d) has %v at height +%d", x, z, got, dy)
-						}
+	eachColumn(1, func(x, z int) {
+		if three.KindAt(x, z) == Beyond {
+			return
+		}
+		h := groundOf(x, z)
+		if w.At(x, h-1, z) == world.Brick {
+			return // the hearth's logs are not a tree
+		}
+		for y := h; y < world.WorldSizeY; y++ {
+			switch w.At(x, y, z) {
+			case world.Leaves:
+				leaves++
+			case world.Log:
+				if y != h {
+					continue
+				}
+				trunks++
+				if below := w.At(x, h-1, z); below != world.Grass {
+					t.Fatalf("trunk at (%d,%d) stands on %v, want grass", x, z, below)
+				}
+				if h <= WaterLevel {
+					t.Fatalf("trunk at (%d,%d) starts under water", x, z)
+				}
+				// A trunk is one unbroken column, at least 8 blocks tall.
+				for dy := 0; dy < 8; dy++ {
+					if got := w.At(x, h+dy, z); got != world.Log {
+						t.Fatalf("trunk at (%d,%d) has %v at height +%d", x, z, got, dy)
 					}
 				}
 			}
 		}
-	}
-	if trunks < 100 {
-		t.Errorf("%d trees in the valley, want at least 100", trunks)
+	})
+	if trunks < 1000 {
+		t.Errorf("%d trees on the land, want at least 1000", trunks)
 	}
 	if leaves < trunks*50 {
 		t.Errorf("%d leaf blocks for %d trees: canopies are missing", leaves, trunks)
@@ -198,26 +507,24 @@ func TestTrees(t *testing.T) {
 }
 
 // TestLeavesLeaveHeadroom checks that no canopy hangs low enough to stop a
-// player walking under it, including where the ground rises under the tree.
+// player walking under it, including where the ground rises under the tree
+// and where a road passes.
 func TestLeavesLeaveHeadroom(t *testing.T) {
-	const seed = 3
-	w := Generate(seed)
+	w := land()
 	leaves := 0
-	for z := 0; z < world.WorldSizeZ; z++ {
-		for x := 0; x < world.WorldSizeX; x++ {
-			h := Height(seed, x, z)
-			for y := h; y < world.WorldSizeY; y++ {
-				if w.At(x, y, z) != world.Leaves {
-					continue
-				}
-				leaves++
-				if y < h+LeafClearance {
-					t.Fatalf("leaves at (%d,%d,%d) are %d blocks above the ground, want at least %d", x, y, z, y-h, LeafClearance)
-				}
+	eachColumn(1, func(x, z int) {
+		h := groundOf(x, z)
+		for y := h; y < world.WorldSizeY; y++ {
+			if w.At(x, y, z) != world.Leaves {
+				continue
+			}
+			leaves++
+			if y < h+LeafClearance {
+				t.Fatalf("leaves at (%d,%d,%d) are %d blocks above the ground, want at least %d", x, y, z, y-h, LeafClearance)
 			}
 		}
-	}
+	})
 	if leaves == 0 {
-		t.Fatal("the valley has no leaves, so the test checked nothing")
+		t.Fatal("the land has no leaves, so the test checked nothing")
 	}
 }
