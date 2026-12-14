@@ -303,7 +303,9 @@ Open:
 - **Ember-forged gear is the best of a tier.** It comes from the end boss
   in two ways: as a finished piece, by luck, or forged at the hearth from
   fragments.
-- **Everything is done at the hearth.** There are no separate stations.
+- **Everything is done at the hearth.** There are no separate stations
+  and no traders who sell gear. The hearth crafts plain gear for a little
+  ember essence.
   A player crafts, forges from fragments, gilds, and breaks gear down at
   their own hearth, and upgrades it with each tier's ember.
 - **Ember-forged gear can be gilded.** Gilding raises the power of an
@@ -377,9 +379,8 @@ How gear is got:
 | Way | What it gives |
 |---|---|
 | Solo dungeons | Plain and fine pieces of the tier, materials, and ember essence. The main source |
-| Crafting at the hearth | A piece of a chosen slot and line, for materials and ember essence |
+| Crafting at the hearth | A piece of a chosen slot and line, for ember essence. A plain piece costs little, so a new player is never stuck |
 | The end dungeon | For each player, a finished ember-forged piece or a fragment. The best of the tier |
-| Traders at the heart | Plain pieces for ember essence, so a new player is never stuck |
 | The start | A plain set of cloth and one plain weapon of each of the four first types |
 
 Gilding:
@@ -482,7 +483,7 @@ stand in the new land is still to be settled.
   each other's land.
 
 - **A heart.** The first hexagon is the server's own: shared ground with the
-  keep, traders and the ways down to dungeons. Players' hexagons are placed
+  keep and the ways down to dungeons. Players' hexagons are placed
   round it in a spiral, so the land stays compact.
 - **The road rule.** From the middle of a hexagon a road runs to the middle
   of each neighbour that exists, and is made when the neighbour is placed.
@@ -588,7 +589,8 @@ Sizes and tools:
 2. What is the dragon's name, and what does it look like? Fire is expected. A
    frost dragon that stole the fire because it was cold would be stranger.
 3. Who lived in the valley before, and what happened to them?
-4. Are there friendly characters in the keep, such as a smith or a trader?
+4. Are there friendly characters in the keep? Decided: none of them sells
+   or makes gear; the hearth does that.
 5. Decided: the game is first person, with a key to switch to third person.
    Combat is designed for third person, where the shapes on the ground are
    easy to see. Still open: how skills are aimed in first person,
