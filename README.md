@@ -14,13 +14,11 @@ hexagons, and break and place blocks. What you build is not saved yet, and
 there is nothing to fight. See the [roadmap](docs/roadmap.md) for what comes
 next.
 
-![A brick wall with a plank top and two windows, built in the valley, with the hotbar below](docs/images/milestone-3b.png)
+![A brick wall with a plank top and two windows, built on the player's own land, with the hotbar below](docs/images/milestone-3b.png)
 
-![Standing on the south shore: trees, the lake ahead, and hills fading into the distance](docs/images/milestone-3a.png)
+![Standing at the hearth on the dirt road, looking towards the heart](docs/images/milestone-3a.png)
 
-![Third person: the character on the shore, seen from behind](docs/images/third-person.png)
-
-![The valley from above: a lake with sandy shores, trees on green hills, and grey mountains behind](docs/images/milestone-2.png)
+![Third person: the character on the road, seen from behind](docs/images/third-person.png)
 
 ## Run it
 
@@ -51,12 +49,13 @@ and your hexagon, and cross ponds on plank bridges.
 | Flag | Effect |
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
-| `-x N`, `-z N` | Start at this place, in blocks from the west and south edges of the world (default beside your hearth). The world is 1536 blocks each way, with the heart's hearth at 768, 768 |
+| `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and south edges of the world (default beside your hearth). The world is 1536 blocks each way, with the heart's hearth at 768, 768 |
 | `-third` | Start in the third-person view |
 | `-model N` | Start in gear set `N`, from 1 to 3 |
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
-| `-plot` | Preview the size of a player's hexagon from the start |
+| `-plot` | Show the border of your land from the start |
+| `-players N` | Place `N` players' hexagons at the start, from 1 to 6 (default 1) |
 | `-bench N` | Fly a fixed path for `N` seconds once the world has loaded, print how long frames took, and exit. For comparing one build with another |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
@@ -135,18 +134,36 @@ iron, and end-game ember-forged plate.
 
 ![One voxel character in starter cloth, iron plate, and ember-forged plate](docs/images/voxel-gear.png)
 
-### A player's land
+### The land
 
-Each player owns a hexagon of land, 5 acres for now (see
-[the game design](docs/design.md)). The game currently generates the heart,
-the first player's hexagon, the fogged land round them, and roads and hearths.
-Ownership restrictions and visible fog are not built yet. Press H to preview
-a hexagon's size: a border of light is drawn round the heart, with a tall
-marker at the middle. Press H again for 2 acres, again for 10, and again to
-hide it. The top left of the screen says which size is shown and whether you
-stand inside it. The border stops nobody.
+The world is made of hexagons of land, 5 acres each (see
+[the game design](docs/design.md)).
 
-![A 5 acre hexagon's border of light across the valley, seen from a tree top](docs/images/plot-border.png)
+- **The heart** is in the middle. It belongs to the server: nobody builds
+  there.
+- **Your land** is the hexagon next to it. You start at the hearth at its
+  middle. You can break, place and chip blocks anywhere on your own land,
+  but for three things: the roads, the open air above a road, and your
+  hearth.
+- **Roads** of dirt join the middles of all placed hexagons, and cross ponds
+  on plank bridges.
+- **Fogged land** lies round the edge: real land that nobody owns yet, seen
+  through fog that thickens with distance. You can look at it and cannot
+  walk into it or change it. Beyond it there is nothing.
+
+Press H to show the border of your own land as a low fence of light, and H
+again to hide it. The top left of the screen says whose land you stand on.
+
+Press J to see what happens when another player joins: one of the fogged
+hexagons becomes theirs, its fog lifts, roads run to it, and new fogged land
+appears beyond. The land is drawn again, which takes a few seconds. Up to
+six players' hexagons fit. Nobody plays them yet: you can walk through
+their land and cannot change it. A road to a new neighbour is cut through
+whatever stood in its way.
+
+![The edge of your land: a fence of light on the border, and fogged land fading into mist beyond](docs/images/fog-border.png)
+
+![The hearth at the middle of the heart, with a dirt road leading to it](docs/images/hearth.png)
 
 ### Light, ground cover and chipping
 
@@ -164,7 +181,7 @@ The world is made of cubes and stays that way. Three things make it richer.
   a ball-shaped piece out of what you aim at, and further hits dig deeper. A
   block with nothing left is gone. Press C again to break whole blocks.
 
-![The lit valley, a chipped wall and chipped ground, and a view from a tree top](docs/images/world-chips.png)
+![A chipped wall and chipped ground in sunlight, and a view from a tree top](docs/images/world-chips.png)
 
 Limits for now: you still stand on, and aim at, whole cubes, so you cannot
 walk into a hole smaller than a block. Chips are not saved and drop nothing.

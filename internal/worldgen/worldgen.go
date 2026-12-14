@@ -26,6 +26,9 @@ const (
 	maxHeight = world.WorldSizeY - 2
 	// treeChance is the chance that a grass column grows a tree.
 	treeChance = 0.0035
+	// maxTreeReach is the furthest a canopy reaches from its trunk. Trees
+	// rooted at the edge of generated land may put leaves this far beyond it.
+	maxTreeReach = 6
 )
 
 // Salts keep the noise fields independent of each other.
@@ -143,7 +146,7 @@ func (l Land) plantTree(w *world.World, x, z int) {
 	radius := 4.2 + 1.6*hash(z, x, seed+saltTreeShape)
 	radiusY := radius * 0.8
 	crown := base + trunk - 1
-	reach := int(radius) + 1
+	reach := int(radius) + 1 // at most maxTreeReach
 	for dx := -reach; dx <= reach; dx++ {
 		for dz := -reach; dz <= reach; dz++ {
 			lowest := l.Ground(x+dx, z+dz) + LeafClearance

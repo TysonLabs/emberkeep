@@ -408,3 +408,37 @@ func (c *Clock) Advance(dt float64) (ticks int, into float64) {
 	c.owed -= float64(ticks) * Tick
 	return ticks, c.owed / Tick
 }
+
+// FitsOpen reports whether the four corners of a player's footprint centred
+// at (x, z) are on open ground. That is the whole footprint when the edge
+// of open ground is straight. Where it has corners, give Confine a test
+// that knows them.
+func FitsOpen(x, z float64, open func(x, z float64) bool) bool {
+	return open(x-HalfWidth, z-HalfWidth) && open(x+HalfWidth, z-HalfWidth) &&
+		open(x-HalfWidth, z+HalfWidth) && open(x+HalfWidth, z+HalfWidth)
+}
+
+// Confine keeps the player on open ground after a Step. before is where the
+// player was before the step, and fits says whether the whole footprint of
+// a player centred at a place is on ground that may be stood on. A step that would take any part of the body off
+// open ground is undone along the axis that left it, so the player slides
+// along the edge. A player who was not on open ground to begin with is left
+// alone, so that they can walk back.
+func (p *Player) Confine(w *world.World, before [3]float64, fits func(x, z float64) bool) {
+	if fits(p.Pos[0], p.Pos[2]) || !fits(before[0], before[2]) {
+		return
+	}
+	after := *p
+	switch {
+	case fits(after.Pos[0], before[2]):
+		p.Pos[2], p.Vel[2] = before[2], 0
+	case fits(before[0], after.Pos[2]):
+		p.Pos[0], p.Vel[0] = before[0], 0
+	default:
+		p.Pos[0], p.Pos[2], p.Vel[0], p.Vel[2] = before[0], before[2], 0, 0
+	}
+	if blocked(w, p.Pos) {
+		// The ground is not the same height there: go back altogether.
+		p.Pos, p.Vel = before, [3]float64{}
+	}
+}

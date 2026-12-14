@@ -726,3 +726,63 @@ func TestDodgeRoll(t *testing.T) {
 		t.Errorf("with a bad input: Rolling %v, speed %v", b.Rolling(), b.Vel[0])
 	}
 }
+
+// corners makes the footprint test Confine takes from a test of one point.
+func corners(open func(x, z float64) bool) func(x, z float64) bool {
+	return func(x, z float64) bool { return FitsOpen(x, z, open) }
+}
+
+func TestConfine(t *testing.T) {
+	w := new(world.World)
+	for x := 0; x < 40; x++ {
+		for z := 0; z < 40; z++ {
+			w.Set(x, 0, z, world.Stone)
+		}
+	}
+	// Open ground is where x is under 20.
+	open := func(x, z float64) bool { return x < 20 }
+	at := func(x, z float64) Player { return Player{Pos: [3]float64{x, 1, z}, Vel: [3]float64{3, 0, 2}} }
+
+	// A step that stays on open ground is kept.
+	p := at(10, 10)
+	p.Confine(w, [3]float64{9, 1, 9}, corners(open))
+	if p != at(10, 10) {
+		t.Errorf("a step on open ground was changed: %+v", p)
+	}
+	// The body counts, not only its middle: its edge may not cross.
+	p = at(20-HalfWidth+0.1, 12)
+	p.Confine(w, [3]float64{19, 1, 11}, corners(open))
+	if p.Pos != [3]float64{19, 1, 12} || p.Vel != [3]float64{0, 0, 2} {
+		t.Errorf("a step over the edge: %+v, want to slide along it", p)
+	}
+	// The same along the other axis.
+	openZ := func(x, z float64) bool { return z < 20 }
+	p = at(12, 20.2)
+	p.Confine(w, [3]float64{11, 1, 19}, corners(openZ))
+	if p.Pos != [3]float64{12, 1, 19} || p.Vel != [3]float64{3, 0, 0} {
+		t.Errorf("a step over the other edge: %+v", p)
+	}
+	// Into a corner: neither axis alone is open, so the step is undone.
+	p = at(20.1, 20.1)
+	p.Confine(w, [3]float64{19, 1, 19}, corners(func(x, z float64) bool { return x < 19.9 && z < 19.9 }))
+	if p.Pos != [3]float64{19, 1, 19} || p.Vel != [3]float64{} {
+		t.Errorf("a step into a corner: %+v", p)
+	}
+	// A player who starts off open ground is left alone, to walk back.
+	p = at(25, 10)
+	p.Confine(w, [3]float64{26, 1, 10}, corners(open))
+	if p != at(25, 10) {
+		t.Errorf("a player off open ground was moved: %+v", p)
+	}
+	// Sliding back must not put the body inside a block: where the ground
+	// behind is higher, the whole step is undone.
+	for y := 1; y < 4; y++ {
+		w.Set(18, y, 12, world.Stone)
+		w.Set(19, y, 12, world.Stone)
+	}
+	p = Player{Pos: [3]float64{20.2, 1, 12.5}, Vel: [3]float64{3, -1, 0}}
+	p.Confine(w, [3]float64{19, 4, 12.5}, corners(open))
+	if p.Pos != [3]float64{19, 4, 12.5} || p.Vel != [3]float64{} || blocked(w, p.Pos) {
+		t.Errorf("a slide back into higher ground: %+v", p)
+	}
+}

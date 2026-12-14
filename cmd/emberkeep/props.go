@@ -99,6 +99,9 @@ const propReach = 3
 type props struct {
 	w       *world.World
 	patches map[[2]int]rl.Mesh // by patch coordinates; an empty patch has no vertices
+	// grows says whether anything stands in a column. Nil means everywhere.
+	// Nothing stands on fogged land: ground cover is not drawn through fog.
+	grows func(x, z int) bool
 }
 
 func newProps(w *world.World) *props {
@@ -172,6 +175,9 @@ func (p *props) patch(px, pz int) rl.Mesh {
 	var col []uint8
 	for z := pz * propSpan; z < (pz+1)*propSpan; z++ {
 		for x := px * propSpan; x < (px+1)*propSpan; x++ {
+			if p.grows != nil && !p.grows(x, z) {
+				continue
+			}
 			y, b, ok := ground(p.w, x, z)
 			if !ok {
 				continue

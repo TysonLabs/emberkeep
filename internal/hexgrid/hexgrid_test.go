@@ -174,3 +174,48 @@ func TestIndexUndoesPlace(t *testing.T) {
 		}
 	}
 }
+
+func TestOutside(t *testing.T) {
+	g := grid(t, 5)
+	h := Hex{1, -2}
+	cx, cz := g.Centre(h)
+	half := g.Across() / 2
+	near := func(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
+	if got := g.Outside(h, cx, cz); !near(got, -half) {
+		t.Errorf("at the middle Outside = %v, want %v", got, -half)
+	}
+	// Straight out through the middle of each side, the number is the
+	// distance past the side.
+	for i, c := range g.Corners(h) {
+		n := g.Corners(h)[(i+1)%6]
+		mx, mz := (c[0]+n[0])/2-cx, (c[1]+n[1])/2-cz
+		for _, past := range []float64{-30, 0, 12.5, 200} {
+			k := (half + past) / half
+			if got := g.Outside(h, cx+mx*k, cz+mz*k); !near(got, past) {
+				t.Errorf("side %d, %v past it: Outside = %v", i, past, got)
+			}
+		}
+		// A corner is on the edge.
+		if got := g.Outside(h, c[0], c[1]); !near(got, 0) {
+			t.Errorf("corner %d: Outside = %v, want 0", i, got)
+		}
+	}
+	// It agrees with At about which side of the border a point is on, and
+	// outside it is never more than the true distance to the hexagon.
+	for x := cx - 400; x < cx+400; x += 3.7 {
+		for z := cz - 400; z < cz+400; z += 4.3 {
+			out := g.Outside(h, x, z)
+			if in := g.At(x, z) == h; in != (out < 0) && math.Abs(out) > 1e-6 {
+				t.Fatalf("(%v, %v): Outside = %v, but At says inside is %v", x, z, out, in)
+			}
+			if out > 0 {
+				// The nearest corner or side middle is no nearer than that.
+				for _, c := range g.Corners(h) {
+					if d := math.Hypot(x-c[0], z-c[1]); d < out-1e-6 {
+						t.Fatalf("(%v, %v): Outside = %v, but a corner is %v away", x, z, out, d)
+					}
+				}
+			}
+		}
+	}
+}

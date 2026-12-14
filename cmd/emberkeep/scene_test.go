@@ -1,15 +1,16 @@
 package main
 
 import (
-	"fmt"
 	"math"
-	"strings"
 	"testing"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 func TestShaderLoadFailed(t *testing.T) {
@@ -51,47 +52,174 @@ func TestAimAtPointerUsesThePressPosition(t *testing.T) {
 	}
 }
 
+func TestFreeFlightCannotLandWithTheBodyAcrossTheBorder(t *testing.T) {
+	land := worldgen.New(1, 1)
+	grid := land.Grid()
+	cx, cz := grid.Centre(hexgrid.Place(1))
+	// Player 1 is directly south of the heart. Put the camera's centre just
+	// inside the outer horizontal side, but less than half a body from it.
+	x, z := cx, cz-grid.Across()/2+physics.HalfWidth/2
+	if !land.Open(x, z) || land.Open(x, z-physics.HalfWidth) {
+		t.Fatal("border fixture is not centred just inside the land")
+	}
+	g := &game{valley: new(world.World), land: land, flying: true}
+	g.cam.X, g.cam.Y, g.cam.Z = float32(x), 20, float32(z)
+	g.toggleFlying()
+	if !g.flying {
+		t.Fatal("free flight put the body down partly on closed land")
+	}
+}
+
+func TestFreeFlightCannotLandAcrossAConcaveBorderVertex(t *testing.T) {
+	land := worldgen.New(1, 1)
+	grid := land.Grid()
+	hx, hz := grid.Centre(hexgrid.Hex{})
+	x := hx - grid.Side/2 + 0.22
+	z := hz - grid.Across()/2 - 0.01
+	if !physics.FitsOpen(x, z, land.Open) || land.FitsOpen(x, z, physics.HalfWidth) {
+		t.Fatal("concave-border fixture does not have open corners around a closed notch")
+	}
+	g := &game{valley: new(world.World), land: land, flying: true}
+	g.cam.X, g.cam.Y, g.cam.Z = float32(x), 20, float32(z)
+	g.toggleFlying()
+	if !g.flying {
+		t.Fatal("free flight put the body down over a closed notch between placed hexagons")
+	}
+}
+
+func TestRunRefusesAStartingPlaceOnClosedLand(t *testing.T) {
+	old := startPlayers
+	startPlayers = 1
+	defer func() { startPlayers = old }()
+	if err := run(1, "", 1, 1, false, false, "", 0, 0); err == nil {
+		t.Fatal("run accepted a starting place where there is no land")
+	}
+}
+
+func TestChangingLandFreesPlayerFromARaisedRoad(t *testing.T) {
+	// With this real seed, the road created for player 3 raises this open
+	// column by one block.
+	land := worldgen.New(0, 2)
+	w := land.Generate()
+	const x, z = 775, 773
+	g := newGame(land, w, x+0.5, z+0.5)
+	before := g.player.Pos[1]
+	next, ok := land.Join(w)
+	if !ok || next.Ground(x, z) <= land.Ground(x, z) {
+		t.Fatal("raised-road fixture changed")
+	}
+	g.changeLand(next)
+	if g.player.Pos[1] <= before || g.player.Pos[1] < float64(next.Ground(x, z)) {
+		t.Fatalf("player remained at y=%v inside ground raised to %d", g.player.Pos[1], next.Ground(x, z))
+	}
+}
+
+func TestRestartedLoadingIsNotDone(t *testing.T) {
+	p := loadProgress{loaded: 10, total: 10}
+	if !p.done() {
+		t.Fatal("completed loading is not done")
+	}
+	p.restart()
+	if p.done() {
+		t.Fatal("a restarted meshing pass still permits world edits")
+	}
+}
+
+// ownX and ownZ are a place on player 1's land, clear of the road and the
+// hearth, where the tests below build.
+const ownX, ownZ = 700, 410
+
 func TestAnEditNeedsTheTargetStillInReach(t *testing.T) {
 	w := new(world.World)
-	w.Set(20, 10, 10, world.Stone)
-	g := &game{valley: w, eye: [3]float64{10.5, 10.5, 10.5}, brush: 1}
-	g.target = target{hit: [3]int{20, 10, 10}, before: [3]int{19, 10, 10}, ok: true}
+	w.Set(ownX+20, 10, ownZ, world.Stone)
+	g := &game{valley: w, land: worldgen.New(1, 1), eye: [3]float64{ownX + 10.5, 10.5, ownZ + 0.5}, brush: 1}
+	g.target = target{hit: [3]int{ownX + 20, 10, ownZ}, before: [3]int{ownX + 19, 10, ownZ}, ok: true}
 
 	// The player ran on after the press: the block is now 14.5 blocks away.
-	g.eye[0] = 5.5
-	if e := g.dig(); e.Changed != 0 || w.At(20, 10, 10) != world.Stone {
+	g.eye[0] = ownX + 5.5
+	if e := g.dig(); e.Changed != 0 || w.At(ownX+20, 10, ownZ) != world.Stone {
 		t.Errorf("broke a block out of reach: %+v", e)
 	}
-	if e := g.place(); e.Changed != 0 || w.At(19, 10, 10) != world.Air {
+	if e := g.place(); e.Changed != 0 || w.At(ownX+19, 10, ownZ) != world.Air {
 		t.Errorf("placed a block out of reach: %+v", e)
 	}
 	// Back in reach, both work.
-	g.eye[0] = 10.5
-	if e := g.place(); e.Changed != 1 || w.At(19, 10, 10) != world.Planks {
-		t.Errorf("in reach, place changed %d blocks and left %v", e.Changed, w.At(19, 10, 10))
+	g.eye[0] = ownX + 10.5
+	if e := g.place(); e.Changed != 1 || w.At(ownX+19, 10, ownZ) != world.Planks {
+		t.Errorf("in reach, place changed %d blocks and left %v", e.Changed, w.At(ownX+19, 10, ownZ))
 	}
-	if e := g.dig(); e.Changed != 1 || w.At(20, 10, 10) != world.Air {
+	if e := g.dig(); e.Changed != 1 || w.At(ownX+20, 10, ownZ) != world.Air {
 		t.Errorf("in reach, dig changed %d blocks", e.Changed)
+	}
+}
+
+// A player changes blocks on their own land only: not on the heart, not on
+// another player's land, and not on a road.
+func TestEditsAreRefusedOffThePlayersOwnLand(t *testing.T) {
+	land := worldgen.New(1, 2)
+	grid := land.Grid()
+	for name, n := range map[string]int{"the heart": 0, "another player's land": 2, "the road at their own hearth": 1} {
+		cx, cz := grid.Centre(hexgrid.Place(n))
+		x, z := int(cx)+40, int(cz)+40
+		if n == 1 {
+			hx, hz := home()
+			x, z = int(hx), int(hz)
+		}
+		w := new(world.World)
+		w.Set(x, 10, z, world.Stone)
+		g := &game{valley: w, land: land, brush: 1, eye: [3]float64{float64(x) + 0.5, 13.5, float64(z) + 0.5}}
+		g.target = target{hit: [3]int{x, 10, z}, before: [3]int{x, 11, z}, ok: true}
+		g.rayFrom, g.rayDir = g.eye, [3]float64{0, -1, 0}
+		if e := g.dig(); e.Changed != 0 || w.At(x, 10, z) != world.Stone {
+			t.Errorf("%s: dig changed %d blocks", name, e.Changed)
+		}
+		if e := g.place(); e.Changed != 0 || w.At(x, 11, z) != world.Air {
+			t.Errorf("%s: place changed %d blocks", name, e.Changed)
+		}
+		if e := g.chipAway(); e.Changed != 0 || w.PartAt(x, 10, z) != nil {
+			t.Errorf("%s: chip changed %d blocks", name, e.Changed)
+		}
+	}
+	// The same three edits on the player's own open land all work.
+	w := new(world.World)
+	w.Set(ownX, 10, ownZ, world.Stone)
+	g := &game{valley: w, land: land, brush: 1, eye: [3]float64{ownX + 0.5, 13.5, ownZ + 0.5}}
+	g.target = target{hit: [3]int{ownX, 10, ownZ}, before: [3]int{ownX, 11, ownZ}, ok: true}
+	g.rayFrom, g.rayDir = g.eye, [3]float64{0, -1, 0}
+	if e := g.chipAway(); e.Changed == 0 {
+		t.Error("on the player's own land, chip changed nothing")
+	}
+	if e := g.place(); e.Changed != 1 {
+		t.Errorf("on the player's own land, place changed %d blocks", e.Changed)
+	}
+	if e := g.dig(); e.Changed != 1 {
+		t.Errorf("on the player's own land, dig changed %d blocks", e.Changed)
 	}
 }
 
 func TestChipDoesNotReachPastTheArmInFirstPerson(t *testing.T) {
 	w := new(world.World)
-	if !w.Set(11, 10, 10, world.Stone) || !w.Set(28, 10, 10, world.Stone) {
+	if !w.Set(ownX+11, 10, ownZ, world.Stone) || !w.Set(ownX+28, 10, ownZ, world.Stone) {
 		t.Fatal("could not arrange targets")
 	}
 	// Picking still sees the near block as whole, but its centre has already
 	// been chipped away. Chip follows that hole to the next remaining piece.
-	w.Carve(11, 10, 10, func(_, sy, sz int) bool { return sy == 4 && sz == 4 })
+	w.Carve(ownX+11, 10, ownZ, func(_, sy, sz int) bool { return sy == 4 && sz == 4 })
 	g := &game{
 		valley:  w,
-		eye:     [3]float64{10.5, 10.5, 10.5},
-		target:  target{hit: [3]int{11, 10, 10}, ok: true},
-		rayFrom: [3]float64{10.5, 10.5, 10.5},
+		land:    worldgen.New(1, 1),
+		eye:     [3]float64{ownX + 10.5, 10.5, ownZ + 0.5},
+		target:  target{hit: [3]int{ownX + 11, 10, ownZ}, ok: true},
+		rayFrom: [3]float64{ownX + 10.5, 10.5, ownZ + 0.5},
 		rayDir:  [3]float64{1, 0, 0},
 	}
-	if e := g.chipAway(); e.Changed != 0 || w.PartAt(28, 10, 10) != nil {
+	if e := g.chipAway(); e.Changed != 0 || w.PartAt(ownX+28, 10, ownZ) != nil {
 		t.Fatalf("first-person chip reached a block beyond the arm: %+v", e)
+	}
+	// With the arm's reach taken away as the reason, the far block is one
+	// the player may change: the same chip with a long reach takes it.
+	if e := build.ChipIf(w, g.rayFrom, g.rayDir, 40, chipRadius, g.may); e.Changed == 0 {
+		t.Fatal("the far block could not be chipped at all, so the test above proves nothing")
 	}
 }
 
@@ -108,62 +236,80 @@ func TestPlainLookDropsDistantPropPatches(t *testing.T) {
 	}
 }
 
-func TestPlotPreviewStepsThroughSizesAndFollowsTheGround(t *testing.T) {
+func TestBorderOfAHexagonFollowsTheGround(t *testing.T) {
+	land := worldgen.New(1, 1)
+	g := land.Grid()
+	mine := hexgrid.Place(1)
+	cx, cz := g.Centre(mine)
+	// Flat ground 10 high under the whole hexagon and a little beyond.
 	w := new(world.World)
-	// Flat ground 10 high.
-	for x := 0; x < world.WorldSizeX; x++ {
-		for z := 0; z < world.WorldSizeZ; z++ {
+	for x := int(cx - g.Side - 4); x < int(cx+g.Side+4); x++ {
+		for z := int(cz - g.Side - 4); z < int(cz+g.Side+4); z++ {
 			for y := 0; y < 10; y++ {
 				w.Set(x, y, z, world.Stone)
 			}
 		}
 	}
 	p := newPlot()
-	if p.choice != -1 || len(p.lines) != 0 {
-		t.Fatal("a new preview shows something")
+	if p.shown || len(p.lines) != 0 {
+		t.Fatal("a new border shows something")
 	}
-	if got := p.label(0, 0); !strings.Contains(got, "H show") {
-		t.Fatalf("label with nothing shown: %q", got)
+	p.toggle(w, g, mine)
+	if !p.shown || len(p.lines) == 0 || len(p.lines)%2 != 0 || len(p.posts) < 6 {
+		t.Fatalf("shown %v, %d line points and %d posts", p.shown, len(p.lines), len(p.posts))
 	}
-	for i, acres := range plotSizes {
-		p.next(w)
-		if p.choice != i || math.Abs(p.grid.Acres()-acres) > 1e-9 {
-			t.Fatalf("step %d shows choice %d of %v acres, want %v", i, p.choice, p.grid.Acres(), acres)
+	// The border is a closed loop on the hexagon's edge, on the ground.
+	for j := 0; j < len(p.lines); j += 2 {
+		a, b := p.lines[j], p.lines[j+1]
+		if next := p.lines[(j+2)%len(p.lines)]; b != next {
+			t.Fatalf("segment %d ends at %v and the next starts at %v", j/2, b, next)
 		}
-		if len(p.lines) == 0 || len(p.lines)%2 != 0 || len(p.posts) < 6 {
-			t.Fatalf("step %d: %d line points and %d posts", i, len(p.lines), len(p.posts))
+		if out := g.Outside(mine, float64(a.X), float64(a.Z)); math.Abs(out) > 1e-3 {
+			t.Fatalf("a border point is %v blocks off the hexagon's edge", out)
 		}
-		// The border is a closed loop on the hexagon's edge, on the ground.
-		cx, cz := p.grid.Centre(hexgrid.Hex{})
-		for j := 0; j < len(p.lines); j += 2 {
-			a, b := p.lines[j], p.lines[j+1]
-			next := p.lines[(j+2)%len(p.lines)]
-			if b != next {
-				t.Fatalf("step %d: segment %d ends at %v and the next starts at %v", i, j/2, b, next)
+		if a.Y != 10 {
+			t.Fatalf("a border point is at height %v, want 10", a.Y)
+		}
+	}
+	// It takes the ground just inside: with the land outside gone, the
+	// border stays up.
+	for x := 0; x < world.WorldSizeX; x += 1 {
+		for z := 0; z < world.WorldSizeZ; z += 1 {
+			if w.At(x, 0, z) != world.Air && g.Outside(mine, float64(x)+0.5, float64(z)+0.5) > 0 {
+				for y := 0; y < 10; y++ {
+					w.Set(x, y, z, world.Air)
+				}
 			}
-			d := math.Hypot(float64(a.X)-cx, float64(a.Z)-cz)
-			if d > p.grid.Side+1e-3 || d < p.grid.Across()/2-1e-3 {
-				t.Fatalf("step %d: a border point is %v from the middle; a side is %v", i, d, p.grid.Side)
-			}
-			inWorld := a.X >= 0 && a.X < world.WorldSizeX && a.Z >= 0 && a.Z < world.WorldSizeZ
-			if want := float32(10); inWorld && a.Y != want {
-				t.Fatalf("step %d: a border point is at height %v, want %v", i, a.Y, want)
-			}
-		}
-		if got := p.label(cx, cz); !strings.Contains(got, "inside it") || !strings.Contains(got, fmt.Sprintf("%.0f acres", acres)) {
-			t.Fatalf("label at the middle: %q", got)
-		}
-		if got := p.label(cx+p.grid.Side*1.2, cz); !strings.Contains(got, "outside it") {
-			t.Fatalf("label past a corner: %q", got)
 		}
 	}
-	p.next(w)
-	if p.choice != -1 || len(p.lines) != 0 || len(p.posts) != 0 {
-		t.Fatal("stepping past the last size still shows a border")
+	p.show(w, g, mine)
+	low := 0
+	for _, at := range p.lines {
+		if at.Y != 10 {
+			low++
+		}
 	}
-	p.next(w)
-	if p.choice != 0 {
-		t.Fatal("the sizes do not come round again")
+	if low > len(p.lines)/50 {
+		t.Errorf("%d of %d border points fell where the land outside is gone", low, len(p.lines))
+	}
+	p.toggle(w, g, mine)
+	if p.shown || len(p.lines) != 0 || len(p.posts) != 0 {
+		t.Fatal("the border did not hide")
+	}
+}
+
+func TestWhose(t *testing.T) {
+	land := worldgen.New(1, 2)
+	g := land.Grid()
+	for n, want := range map[int]string{0: "the heart", 1: "your own land", 2: "the land of player 2", 3: "fogged land", 13: "no land"} {
+		x, z := g.Centre(hexgrid.Place(n))
+		if got := whose(land, 1, x, z); got != want {
+			t.Errorf("hexagon %d is %q, want %q", n, got, want)
+		}
+	}
+	x, z := g.Centre(hexgrid.Place(1))
+	if got := whose(land, 2, x, z); got != "the land of player 1" {
+		t.Errorf("to player 2, player 1's land is %q", got)
 	}
 }
 
