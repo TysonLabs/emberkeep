@@ -7,7 +7,7 @@ Milestones in build order. Each one ends with something you can run.
 | 1 | One textured chunk and a fly camera | Done |
 | 2 | Generated valley terrain across many chunks | Done |
 | 3 | Walking with collision; placing and breaking blocks | Done |
-| 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads, the fogged ring, and loading only what is near | Not started |
+| 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads, the fogged ring, and loading only what is near | In progress |
 | 5 | Saving the world to disk | Not started |
 | 6 | Entities: a simple monster that chases and can be hit | Not started |
 | 7 | Characters: health, stats, inventory, and gear, stored in a database | Not started |

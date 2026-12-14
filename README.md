@@ -9,10 +9,10 @@ cross the ice to take the Heartfire back.
 
 ## Status
 
-Early development. You can walk, jump, swim and fly through the whole
-generated valley, and break and place blocks. What you build is not saved
-yet, and there is nothing to fight. See the [roadmap](docs/roadmap.md) for
-what comes next.
+Early development. You can walk, jump, swim and fly across generated land in
+hexagons, and break and place blocks. What you build is not saved yet, and
+there is nothing to fight. See the [roadmap](docs/roadmap.md) for what comes
+next.
 
 ![A brick wall with a plank top and two windows, built in the valley, with the hotbar below](docs/images/milestone-3b.png)
 
@@ -56,7 +56,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-model N` | Start in gear set `N`, from 1 to 3 |
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
-| `-plot` | Show the border of a player's hexagon of land from the start |
+| `-plot` | Preview the size of a player's hexagon from the start |
 | `-bench N` | Fly a fixed path for `N` seconds once the world has loaded, print how long frames took, and exit. For comparing one build with another |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
@@ -137,13 +137,14 @@ iron, and end-game ember-forged plate.
 
 ### A player's land
 
-In the design each player owns a hexagon of land, 5 acres for now (see
-[the game design](docs/design.md)). None of that is built yet, but you can
-see the size. Press H: a border of light is drawn on the ground round the
-middle of the valley, with a tall marker at the middle. Press H again for 2
-acres, again for 10, and again to hide it. The top left of the screen says
-which size is shown and whether you stand inside it. The border stops
-nobody.
+Each player owns a hexagon of land, 5 acres for now (see
+[the game design](docs/design.md)). The game currently generates the heart,
+the first player's hexagon, the fogged land round them, and roads and hearths.
+Ownership restrictions and visible fog are not built yet. Press H to preview
+a hexagon's size: a border of light is drawn round the heart, with a tall
+marker at the middle. Press H again for 2 acres, again for 10, and again to
+hide it. The top left of the screen says which size is shown and whether you
+stand inside it. The border stops nobody.
 
 ![A 5 acre hexagon's border of light across the valley, seen from a tree top](docs/images/plot-border.png)
 
@@ -151,10 +152,10 @@ nobody.
 
 The world is made of cubes and stays that way. Three things make it richer.
 
-- **Light.** A sun lights the valley. Trees, hills and buildings cast
+- **Light.** A sun lights the land. Trees, hills and buildings cast
   shadows, and nooks are darker. Press L for the plain look, where every
   face is lit the same, to compare or to spare a slow machine. A change
-  takes a few seconds while the valley is drawn again.
+  takes a few seconds while the land is drawn again.
 - **Ground cover.** Grass tufts, flowers, bushes and stones stand on the
   ground, sculpted from the same small voxels as the character. You walk
   through them.
@@ -183,7 +184,7 @@ The sun does not move yet.
   drag only turns the view.
 - The hotbar holds planks, brick, stone, dirt, grass, sand, log and leaves.
   Blocks are unlimited for now.
-- Building starts when the whole valley has loaded, a second or two after
+- Building starts when the whole land has loaded, a second or two after
   the start.
 
 On foot you walk up half-metre steps without jumping. A jump clears a ledge
@@ -193,7 +194,7 @@ of 1 m. Hold Space against a bank to climb out of the water.
 
 - **Half-metre blocks.** Blocks are 0.5 m, each with a 32×32 texture, so the
   world is clearly made of blocks but hills roll and roofs slope.
-- **One small world.** A single hand-sized valley with seasons and weather,
+- **One small world.** A compact cluster of hexagons with seasons and weather,
   not an endless map of biomes.
 - **Dungeons feed the base.** Rare building materials only come from dungeon
   runs, so fighting and building depend on each other.

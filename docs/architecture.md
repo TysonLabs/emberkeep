@@ -258,7 +258,7 @@ In the client:
 
 ## Rendering today
 
-- The client generates the valley at start, then meshes every chunk on
+- The client generates the land at start, then meshes every chunk on
   background workers, one fewer than the number of processor cores. Chunks
   nearest the camera go first.
 - Each frame, the main thread uploads finished meshes to the graphics card
@@ -300,7 +300,7 @@ In the client:
 - `mesh.BuildLit` draws the same cubes as `mesh.Build`, with light in the
   vertex colours. `mesh.BuildAsyncWith` takes the mesher. The L key, or
   `-look plain`, switches to `Build`: every face lit by its direction only,
-  and no ground cover. Changing the look meshes the whole valley again.
+  and no ground cover. Changing the look meshes the whole land again.
 - **Light.** Each corner of the block grid gets sky light, less in a nook
   (more than four of the eight cells round it full), and sun light if a walk
   towards the sun through the blocks finds nothing in the way within 72
@@ -339,7 +339,7 @@ A block can lose pieces (`internal/world/part.go`).
 - **Not done.** Physics and picking treat a parted block as whole. Parted
   blocks let sunlight through. Nothing is saved, and chips drop nothing.
 
-## Planned: a world of hexagons
+## The world as hexagons
 
 The design gives each player a hexagon of land in a world the server owns
 (see design.md, "The land"). The hexagon is also the unit the engine works
@@ -383,7 +383,8 @@ in. This replaces the valley the game began with.
 **Measuring.** `emberkeep -bench 10` flies a fixed path round the middle of
 the world for 10 seconds, without waiting for the screen, and prints how
 long frames took. Use it before and after any change that could cost or
-save time, on the same machine. On an M3 Max, today's valley, lit look:
+save time, on the same machine. The last recorded benchmark was on the
+valley this land replaced, on an M3 Max with the lit look:
 
 | | Mean frame | Slowest 1% of frames | Chunks drawn a frame |
 |---|---|---|---|
@@ -413,7 +414,7 @@ client keeps no rule that is not also there.
   the local player's movement.
 - The protocol starts as length-prefixed binary messages over TCP.
 - Every message carries a **world ID** from the first version. A dungeon
-  instance is another world the server runs beside the valley.
+  instance is another world the server runs beside the land.
 - Players, monsters, quest givers, and dropped items are all **entities**: one
   kind of server object with a position and state.
 - Combat is decided on the server. The client asks to use an ability; the
