@@ -163,3 +163,18 @@ func Index(h Hex) int {
 	}
 	return n // not reached: every hexagon of a ring is on the walk
 }
+
+// Outside returns how far the point (x, z) is outside a hexagon, in blocks:
+// the distance to the nearest of the lines its sides lie on that the point
+// is beyond. It is negative inside, by the distance to the nearest side.
+// Near a corner, outside, it is a little less than the true distance.
+//
+// The block shader works out the same number, to draw fog over land that is
+// not placed.
+func (g Grid) Outside(h Hex, x, z float64) float64 {
+	cx, cz := g.Centre(h)
+	x, z = math.Abs(x-cx), math.Abs(z-cz)
+	half := g.Across() / 2
+	// Two of the sides are level with the X axis. The others slope.
+	return math.Max(z-half, x*math.Sqrt(3)/2+z/2-half)
+}

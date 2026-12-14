@@ -136,8 +136,8 @@ stand in the new land is still to be settled.
   blocks, and a run of about 27 seconds. It should feel large and
   fulfilling: land to be proud of, with room for a keep, fields, a mine and
   gardens, and projects that take several sessions. The size can still
-  change before worlds are saved; the H key in the game shows it on the
-  ground.
+  change before worlds are saved; the H key in the game shows the border
+  on the ground.
 - **The owner shapes it.** The owner builds and landscapes as they like, and
   chooses the hexagon's biome and environment. All of the hexagon is the
   owner's to edit, right up to every edge. There is no rim that is held
