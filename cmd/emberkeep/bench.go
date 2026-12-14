@@ -56,10 +56,14 @@ func measure(seconds []float32) frameStats {
 		return frameStats{}
 	}
 	sort.Float64s(ms)
+	median := ms[len(ms)/2]
+	if len(ms)%2 == 0 {
+		median = (ms[len(ms)/2-1] + median) / 2
+	}
 	return frameStats{
 		frames: len(ms),
 		mean:   total / float64(len(ms)),
-		median: ms[len(ms)/2],
+		median: median,
 		slow:   ms[min(len(ms)-1, len(ms)*99/100)],
 		worst:  ms[len(ms)-1],
 	}

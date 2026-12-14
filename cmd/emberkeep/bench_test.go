@@ -22,7 +22,7 @@ func TestMeasure(t *testing.T) {
 	times = append(times, 0, -1, float32(math.Inf(1)), float32(math.NaN()))
 	got := measure(times)
 	near := func(a, b float64) bool { return math.Abs(a-b) < 1e-3 }
-	if got.frames != 100 || !near(got.mean, 50.5) || !near(got.median, 51) || !near(got.slow, 100) || !near(got.worst, 100) {
+	if got.frames != 100 || !near(got.mean, 50.5) || !near(got.median, 50.5) || !near(got.slow, 100) || !near(got.worst, 100) {
 		t.Fatalf("measure = %+v", got)
 	}
 	// With 200 frames the slow 1% mark is below the worst.
@@ -41,6 +41,13 @@ func TestMeasure(t *testing.T) {
 		if !strings.Contains(text, want) {
 			t.Errorf("the report lacks %q:\n%s", want, text)
 		}
+	}
+}
+
+func TestMeasureEvenMedianAveragesTheMiddleFrames(t *testing.T) {
+	got := measure([]float32{0.001, 0.001, 0.1, 0.1})
+	if math.Abs(got.median-50.5) > 1e-3 {
+		t.Fatalf("median = %v ms, want 50.5 ms", got.median)
 	}
 }
 

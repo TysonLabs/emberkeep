@@ -500,3 +500,25 @@ func TestInView(t *testing.T) {
 		t.Error("a value that is not a number did not give true")
 	}
 }
+
+func TestInViewDoesNotNeedAUnitDirection(t *testing.T) {
+	// A camera's direction comes as float32 numbers, so its length is only
+	// nearly one. The answer must not depend on the length.
+	fov, aspect := 70*math.Pi/180, 16.0/9
+	for _, scale := range []float64{1, 0.25, 3, 0.9999999} {
+		forward := [3]float64{scale, 0, 0}
+		// The picture's corner is at about 55 degrees: 54 is in, 57 is out.
+		in := [3]float64{100, 0, 100 * math.Tan(54*math.Pi/180)}
+		out := [3]float64{100, 0, 100 * math.Tan(57*math.Pi/180)}
+		if !InView([3]float64{}, forward, fov, aspect, in, 0.01) {
+			t.Errorf("scale %v: a ball inside the corner is not in view", scale)
+		}
+		if InView([3]float64{}, forward, fov, aspect, out, 0.01) {
+			t.Errorf("scale %v: a ball outside the corner is in view", scale)
+		}
+	}
+	// A direction of no length says nothing: draw.
+	if !InView([3]float64{}, [3]float64{}, fov, aspect, [3]float64{-100, 0, 0}, 1) {
+		t.Error("a direction of no length did not give true")
+	}
+}
