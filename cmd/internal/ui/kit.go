@@ -50,6 +50,9 @@ type Kit struct {
 	// picture could catch.
 	forced *state
 	ringed bool
+	// shown says the kit only shows: the pointer and the keys belong to
+	// the game, as they do while a player walks and builds.
+	shown bool
 }
 
 type tip struct {
@@ -101,8 +104,24 @@ func (k *Kit) SetScale(s float32) { k.scale = ClampScale(s) }
 func (k *Kit) W() float32 { return float32(rl.GetScreenWidth()) / k.scale }
 func (k *Kit) H() float32 { return float32(rl.GetScreenHeight()) / k.scale }
 
+// ShowOnly says whether the kit only shows. A HUD drawn while the player
+// walks and builds is only shown: no part is under the pointer, none takes
+// the keyboard, none is used, and the kit reads no key, so Tab and what is
+// typed stay the game's. A menu turns it off.
+func (k *Kit) ShowOnly(on bool) { k.shown = on }
+
 // Begin starts a frame: it reads the pointer and the keys.
 func (k *Kit) Begin() {
+	k.caretT += rl.GetFrameTime()
+	k.tip = nil
+	if k.shown {
+		k.mx, k.my = -1, -1 // on no part
+		k.down, k.released, k.activate, k.erase, k.keys = false, false, false, false, false
+		k.typed = k.typed[:0]
+		k.focus.begin(0)
+		k.focus.drop()
+		return
+	}
 	m := rl.GetMousePosition()
 	moved := m.X/k.scale != k.mx || m.Y/k.scale != k.my
 	k.mx, k.my = m.X/k.scale, m.Y/k.scale
@@ -126,8 +145,6 @@ func (k *Kit) Begin() {
 		k.typed = append(k.typed, r)
 	}
 	k.erase = rl.IsKeyPressed(rl.KeyBackspace) || rl.IsKeyPressedRepeat(rl.KeyBackspace)
-	k.caretT += rl.GetFrameTime()
-	k.tip = nil
 }
 
 // End ends a frame: it draws what lies over everything else.
