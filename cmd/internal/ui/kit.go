@@ -257,6 +257,9 @@ func (k *Kit) part(r Rect, can bool) (s state, focused, used bool) {
 		return *k.forced, k.ringed, false
 	}
 	over := r.Has(k.mx, k.my)
+	// Enter uses a part only while its ring shows. Once the pointer has
+	// moved the ring is hidden, and a part nobody can see is marked must
+	// not be used by a key: Tab shows the ring again.
 	focused = k.focus.take(can) && k.keys
 	s = look(can, over, k.down)
 	used = can && ((over && k.released) || (focused && k.activate))
@@ -277,11 +280,11 @@ const (
 	Destructive             // quit, delete
 )
 
-// Button draws a button and reports whether it was used. A button that
-// cannot be used is drawn faint and never reports true.
-func (k *Kit) Button(r Rect, label string, kind Kind, can bool) bool {
-	s, focused, used := k.part(r, can)
-	body, edge, word := PanelRaised, Border, Text
+// buttonColours gives the opaque text and body pair for a button, plus
+// its edge. Disabled buttons lose their kind's colour instead of losing
+// the contrast needed to read their label.
+func buttonColours(kind Kind, s state) (body, edge, word color.RGBA) {
+	body, edge, word = PanelRaised, Border, Text
 	switch kind {
 	case Primary:
 		body, edge, word = Copper, Gold, TextOnLight
@@ -293,9 +296,21 @@ func (k *Kit) Button(r Rect, label string, kind Kind, can bool) bool {
 		body, edge = lit(body, 0.14), Gold
 	case pressed:
 		body, edge = lit(body, 0.06), Gold
-		r.Y++
 	case disabled:
-		body, edge, word = faded(body, DisabledAlpha), faded(edge, DisabledAlpha), faded(word, DisabledAlpha)
+		body, edge, word = PanelRaised, faded(edge, DisabledAlpha), TextDim
+	}
+	return body, edge, word
+}
+
+// Button draws a button and reports whether it was used. A button that
+// cannot be used is drawn plain and dim, whatever its kind, and never
+// reports true.
+func (k *Kit) Button(r Rect, label string, kind Kind, can bool) bool {
+	s, focused, used := k.part(r, can)
+	body, edge, word := buttonColours(kind, s)
+	switch s {
+	case pressed:
+		r.Y++
 	}
 	k.fill(r, body)
 	k.line(r, BorderWidth, edge)
