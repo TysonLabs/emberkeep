@@ -349,8 +349,20 @@ Open:
 | Legs | Trousers, greaves and boots, as one piece | Armour and health |
 | Charm | One small thing: a ring, a token, a lantern | One special effect, and no armour |
 
-The five armour slots match the parts of the character that are sculpted
-apart, so each piece shows on the body.
+The five armour slots are meant to match parts of the character that are
+sculpted apart, so each piece shows on the body. That is not so yet: a
+gear set today is a whole character, and the hand is the end of the
+forearm. Decided, 15 December 2026: the hands slot stays, and the hand
+becomes a part of its own. Not built.
+
+A character designer, with male and female variants, is a future
+improvement. Decided, 15 December 2026: the female body has its own head,
+limbs, hands, torso and hips, so it has a distinct look of its own. So
+every armour piece is sculpted once for each body. Both bodies share the
+same joints in name and order, the same moves, and the same size in play
+(the space the player fills), so they play alike. Models made before the
+designer should paint bare skin in one agreed colour and keep headwear
+apart from the face, so they need not be made again.
 
 ### Proposed, not yet decided
 
@@ -459,6 +471,10 @@ plan of tab targeting with some ground skills.
   an object that heals those near it. Nobody chases a friend with a cursor.
 - **Shapes can mark the world.** A heavy strike chips the blocks it lands
   on. Players' hexagons and dungeon blocks are protected from this.
+  Tyson's lean, 15 December 2026, not final: a heavy hit throws pieces
+  out as an effect everywhere, changing no block; and in dungeons and the
+  training grounds it also chips the blocks, which mend after a time. A
+  player's own land stays protected. Neither is built.
 - **A dodge.** Players have a quick move out of a shape. The roll that is
   already in the game is the start of it.
 
@@ -646,9 +662,12 @@ make there, are in [User interface standards](ui.md#open-decisions).
 6. How long is a season in real time?
 7. Closed: Tab is not needed to pick targets, because skills are aimed
    shapes. It keeps its use of freeing the mouse.
-8. In third person the screen has both a reticule and a free cursor. Decide
-   whether skills are aimed with the reticule or with the cursor. Blocks are
-   expected to be aimed with the cursor in third person.
+8. Decided, 15 December 2026: every skill is aimed toward the cursor. A
+   placed shape lands at the cursor. A cone or a line starts at the player
+   and points toward the cursor. In first person the middle of the screen
+   stands in for the cursor. This is the simple rule for now, and may
+   change when combat grows. Not built: today the shield slam goes the way
+   the character faces. It needs a new protocol version.
 9. Decided: the world stays blocky. Blocks are 0.5 m cubes. A sun, shadows
    and sculpted voxel ground cover make it richer. A softened, sloped
    ground was tried and dropped.

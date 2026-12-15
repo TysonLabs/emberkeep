@@ -489,13 +489,28 @@ func (k *Kit) Tag(x, y float32, text string, body, word color.RGBA) float32 {
 
 // KeyCap draws the name of a key in a small box, and gives its width.
 func (k *Kit) KeyCap(x, y float32, key string) float32 {
+	return k.keyCap(x, y, key, Text)
+}
+
+// KeyCapOff draws a key that does nothing here, and gives its width.
+func (k *Kit) KeyCapOff(x, y float32, key string) float32 {
+	return k.keyCap(x, y, key, TextDim)
+}
+
+// KeyCapWidth gives the width of a key cap without drawing it.
+func (k *Kit) KeyCapWidth(key string) float32 {
 	w := k.Measure(key, Small, Strong) + 3*Grid
 	if w < 6*Grid {
 		w = 6 * Grid
 	}
+	return w
+}
+
+func (k *Kit) keyCap(x, y float32, key string, word color.RGBA) float32 {
+	w := k.KeyCapWidth(key)
 	r := Rect{x, y, w, 6 * Grid}
 	k.line(r, BorderWidth, Border)
-	k.LabelIn(r, key, Small, Strong, Text)
+	k.LabelIn(r, key, Small, Strong, word)
 	return w
 }
 
