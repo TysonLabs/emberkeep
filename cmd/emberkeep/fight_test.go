@@ -1,0 +1,256 @@
+package main
+
+import (
+	"math"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
+)
+
+// fighter gives a game with a player on their own land, on a stone floor
+// whose top is at a height of 11, holding the first weapon.
+func fighter() *game {
+	w := new(world.World)
+	for x := ownX - 12; x <= ownX+12; x++ {
+		for z := ownZ - 12; z <= ownZ+12; z++ {
+			w.Set(x, 10, z, world.Stone)
+		}
+	}
+	g := &game{valley: w, land: worldgen.New(1, 1), eye: [3]float64{ownX + 0.5, 11 + physics.EyeHeight, ownZ + 0.5}}
+	g.player.Pos = [3]float64{ownX + 0.5, 11, ownZ + 0.5}
+	g.fight.Hold(combat.SwordAndShield)
+	return g
+}
+
+// pass lets time pass for the body and the waits.
+func (g *game) pass(seconds float64) {
+	for t := 0.0; t < seconds; t += 1.0 / 60 {
+		g.fight.Advance(1.0 / 60)
+		g.anim.Advance(pose.Input{Ground: true}, 1.0/60)
+	}
+}
+
+func TestTheModeChanges(t *testing.T) {
+	g := fighter()
+	if g.mode != building {
+		t.Fatal("a game does not start in build mode")
+	}
+	g.target = target{ok: true}
+	g.changeMode()
+	if g.mode != fighting || g.target.ok {
+		t.Fatalf("mode %v, and a block is still aimed at: %v", g.mode, g.target.ok)
+	}
+	if g.mark(false) != nil {
+		t.Error("a block is framed in fighting mode")
+	}
+	// Back on the player's own land, with a skill put away.
+	g.fight.Aim(1)
+	g.changeMode()
+	if _, n := g.fight.Aimed(); g.mode != building || n != 0 || g.saidFor != 0 {
+		t.Fatalf("mode %v, skill %d aimed, said %q", g.mode, n, g.said)
+	}
+	// Away from it, build mode is refused, and the player is told.
+	g.changeMode()
+	g.player.Pos[0], g.player.Pos[2] = world.WorldSizeX/2, world.WorldSizeZ/2 // the heart
+	if g.ownLand() {
+		t.Fatal("the heart is the player's own land")
+	}
+	g.changeMode()
+	if g.mode != fighting || g.said == "" || !(g.saidFor > 0) {
+		t.Errorf("away from home: mode %v, said %q for %v s", g.mode, g.said, g.saidFor)
+	}
+	// What is said goes away.
+	g.animate(sayTime + 0.1)
+	if g.saidFor != 0 {
+		t.Errorf("the line still shows for %v s", g.saidFor)
+	}
+}
+
+func TestTheModeChangeWaitsForHeldButtonsToBeReleased(t *testing.T) {
+	g := fighter()
+	g.repeat = 1
+	g.changeMode()
+	if left, right := g.modeButtons(true, false); left || right {
+		t.Fatal("the button held across the mode change was accepted")
+	}
+	if g.repeat != 0 {
+		t.Error("a held build action can still repeat after the mode change")
+	}
+	if left, right := g.modeButtons(false, false); left || right {
+		t.Fatal("releasing the held button acted")
+	}
+	if left, right := g.modeButtons(true, false); !left || right {
+		t.Error("a new press after the release was not accepted")
+	}
+}
+
+func TestAClickSwingsAndAnAimedClickSlams(t *testing.T) {
+	g := fighter()
+	g.mode = fighting
+	if !g.attack() {
+		t.Fatal("a click started nothing")
+	}
+	if act, _, _, _ := g.anim.Acting(); act != pose.Slash {
+		t.Fatalf("a click started %+v", act)
+	}
+	// In the middle of a blow, a click starts nothing and an aim is kept.
+	g.fight.Aim(1)
+	if g.attack() {
+		t.Error("a blow started in the middle of another")
+	}
+	if _, n := g.fight.Aimed(); n != 1 {
+		t.Error("the aim was lost")
+	}
+	if left, _ := g.fight.Waiting(1); left != 0 {
+		t.Error("the slam waits, and was not used")
+	}
+	g.pass(pose.Slash.Length() + 0.05)
+	if !g.free() {
+		t.Fatal("the body is not free after the swing")
+	}
+	if !g.attack() {
+		t.Fatal("the aimed click started nothing")
+	}
+	if act, _, _, _ := g.anim.Acting(); act != pose.Slam {
+		t.Fatalf("the aimed click started %+v", act)
+	}
+	if left, _ := g.fight.Waiting(1); left != combat.SwordAndShield.Skills[0].Wait {
+		t.Errorf("the slam waits %v s", left)
+	}
+	// While it waits its key aims nothing, and a click swings.
+	g.pass(pose.Slam.Length() + 0.05)
+	if g.fight.Aim(1) {
+		t.Error("the slam was aimed while it waits")
+	}
+	if !g.attack() {
+		t.Fatal("a click started nothing after the slam")
+	}
+	if act, _, _, _ := g.anim.Acting(); act != pose.Slash {
+		t.Errorf("a click while the slam waits started %+v", act)
+	}
+	// After the wait it can be aimed again.
+	g.pass(combat.SwordAndShield.Skills[0].Wait)
+	if !g.fight.Aim(1) {
+		t.Error("the slam was not aimed after its wait")
+	}
+	// A body that flies or swims starts nothing.
+	g.flying = true
+	if g.free() || g.attack() {
+		t.Error("a flying body struck")
+	}
+	g.flying, g.player.Swimming = false, true
+	if g.free() || g.attack() {
+		t.Error("a swimming body struck")
+	}
+	if _, n := g.fight.Aimed(); n != 1 {
+		t.Error("the aim was lost by a click that started nothing")
+	}
+}
+
+func TestTheShapeOnTheGround(t *testing.T) {
+	g := fighter()
+	if g.cover() != nil {
+		t.Error("a shape shows in build mode")
+	}
+	g.mode = fighting
+	if g.cover() != nil {
+		t.Error("a shape shows with nothing aimed and no blow")
+	}
+	// The aimed slam: in front of the body, on the floor.
+	g.fight.Aim(1)
+	g.turned = 0 // facing +X
+	s := g.cover()
+	if s == nil || len(s.squares) == 0 || s.colour != aimColour || s.side != coverStep {
+		t.Fatalf("the aimed slam shows %+v", s)
+	}
+	far := 0.0
+	for _, q := range s.squares {
+		if q[1] != 11 {
+			t.Fatalf("a square is at a height of %v, and the floor is at 11", q[1])
+		}
+		dx, dz := float64(q[0])+coverStep/2-g.eye[0], float64(q[2])+coverStep/2-g.eye[2]
+		if dx < 0 || !pose.Slam.Hits(pose.Slam.Reach, dx, dz) {
+			t.Fatalf("the square at %v, %v is not in front and in reach", dx, dz)
+		}
+		far = math.Max(far, math.Hypot(dx, dz))
+	}
+	if far < pose.Slam.Reach-coverStep {
+		t.Errorf("the shape ends at %v, and the slam reaches %v", far, pose.Slam.Reach)
+	}
+	// A step up is covered at its own height; a deep pit and what is past
+	// the edge of the ground are left out.
+	whole := len(s.squares)
+	g.valley.Set(ownX+2, 11, ownZ, world.Stone)
+	for y := 0; y <= 10; y++ {
+		g.valley.Set(ownX+1, y, ownZ+1, world.Air)
+	}
+	s = g.cover()
+	step, pit := false, false
+	for _, q := range s.squares {
+		x, z := int(math.Floor(float64(q[0])+coverStep/2)), int(math.Floor(float64(q[2])+coverStep/2))
+		if x == ownX+2 && z == ownZ {
+			step = step || q[1] == 12
+			if q[1] != 12 {
+				t.Errorf("the step is covered at %v", q[1])
+			}
+		}
+		pit = pit || (x == ownX+1 && z == ownZ+1)
+	}
+	if !step || pit || len(s.squares) >= whole {
+		t.Errorf("a step covered: %v; a pit covered: %v; %d squares of %d", step, pit, len(s.squares), whole)
+	}
+	// A blow under way shows its own shape, bright when it lands.
+	g = fighter()
+	g.mode = fighting
+	g.attack()
+	if s := g.cover(); s == nil || s.colour != blowColour {
+		t.Fatalf("a swing under way shows %+v", s)
+	}
+	g.pass(pose.Slash.HitTime() + 0.02)
+	if s := g.cover(); s == nil || s.colour != hitColour {
+		t.Errorf("at the hit the shape is %+v", s)
+	}
+	g.pass(pose.Slash.Length())
+	if g.cover() != nil {
+		t.Error("the shape stays after the blow")
+	}
+	// Nothing shows for a body that flies.
+	g.fight.Aim(1)
+	g.flying = true
+	if g.cover() != nil {
+		t.Error("a shape shows under a flying body")
+	}
+}
+
+func TestTheGroundNearTheFeet(t *testing.T) {
+	w := new(world.World)
+	w.Set(5, 10, 5, world.Stone)
+	w.Set(5, 20, 5, world.Stone) // a roof
+	w.Set(6, 10, 6, world.Leaves)
+	w.Set(7, 10, 7, world.Water)
+	for _, c := range []struct {
+		name    string
+		x, z    int
+		feet    float64
+		want    float32
+		wantHas bool
+	}{
+		{"the floor under the feet", 5, 5, 11, 11, true},
+		{"from a step above", 5, 5, 13, 11, true},
+		{"from too far above", 5, 5, 15.5, 0, false},
+		{"under a roof the floor counts, not the roof", 5, 5, 11.5, 11, true},
+		{"leaves are not ground", 6, 6, 11, 0, false},
+		{"water is", 7, 7, 11, 11, true},
+		{"nothing there", 9, 9, 11, 0, false},
+		{"at the bottom of the world", 5, 5, 0, 0, false},
+	} {
+		got, has := floorNear(w, c.x, c.z, c.feet)
+		if got != c.want || has != c.wantHas {
+			t.Errorf("%s: %v, %v; want %v, %v", c.name, got, has, c.want, c.wantHas)
+		}
+	}
+}

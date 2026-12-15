@@ -77,7 +77,7 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 	if brush == 0 {
 		note("C", "chipping: left mouse knocks pieces off")
 	} else {
-		note("B", fmt.Sprintf("brush %d", brush))
+		note("R", fmt.Sprintf("brush %d", brush))
 		note("C", "chip")
 	}
 

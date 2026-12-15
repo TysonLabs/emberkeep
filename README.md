@@ -78,10 +78,11 @@ and your hexagon, and cross ponds on plank bridges.
 | V | Switch between first person and third person | |
 | F | Start flying | Drop back into your body where the camera is |
 | Mouse | Look | Look |
-| Left mouse button | Break blocks. Hold to keep breaking | The same |
-| Right mouse button | Place blocks. Hold to keep placing | The same |
-| 1 to 8, or the mouse wheel | Pick the block to place | The same |
-| B | Change the brush size | The same |
+| Left mouse button | Break blocks. Hold to keep breaking. In fighting mode: swing, or use the skill that is aimed | Break blocks |
+| Right mouse button | Place blocks. Hold to keep placing. In fighting mode: cancel the skill that is aimed | Place blocks |
+| 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam | Pick the block to place |
+| R | Change the brush size | The same |
+| B | Change between build mode and fighting mode | The same |
 | Tab | Free or capture the mouse | The same |
 | Esc | Quit | Quit |
 
@@ -106,10 +107,11 @@ The cursor is free until you hold a mouse button.
 | A D | Turn. While the right mouse button is held, run to the side |
 | Q E | Run to the side |
 | Left Shift | Dodge roll |
-| Click the left mouse button | Break the blocks under the cursor |
-| Click the right mouse button | Place blocks against the blocks under the cursor |
-| 1 to 8, or the mouse wheel | Pick the block to place |
-| B | Change the brush size |
+| Click the left mouse button | Break the blocks under the cursor. In fighting mode: swing, or use the skill that is aimed |
+| Click the right mouse button | Place blocks against the blocks under the cursor. In fighting mode: cancel the skill that is aimed |
+| 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam |
+| R | Change the brush size |
+| B | Change between build mode and fighting mode |
 | Space, Left Ctrl, V, F, Esc | As on foot in first person |
 
 After you look round with the left button, the camera stays where you put
@@ -246,7 +248,7 @@ The sun does not move yet.
   middle of the screen. In third person you aim with the cursor.
 - You can reach blocks up to 6 m from your eyes.
 - The brush is a cube of blocks. It starts at 2 blocks a side, which is 1 m.
-  Press B for 4 blocks, 1 block, and back to 2.
+  Press R for 4 blocks, 1 block, and back to 2.
 - Brush cubes line up on a grid, so walls and floors fit together.
 - Placing fills the empty part of a cube and keeps the blocks already there.
   You cannot place blocks where you stand.
@@ -261,6 +263,33 @@ The sun does not move yet.
 
 On foot you walk up half-metre steps without jumping. A jump clears a ledge
 of 1 m. Hold Space against a bank to climb out of the water.
+
+### Fighting
+
+![A character with a sword and a shield, the cone of the shield slam marked in gold on the ground in front, and the fighting bar below](docs/images/fighting-aim.png)
+
+The game has two modes, and one action bar shows at a time. Press B to
+change. The game starts in build mode.
+
+- **Build mode** is for your own land. Away from it, B does not go back to
+  build mode, and a line on the screen says why.
+- **Fighting mode** puts a sword and a shield in your character's hands.
+  The sword and shield is the first weapon, and the only one for now.
+- **Left click swings the sword.** This is the basic attack. It has no
+  wait: you can swing again as soon as the swing has ended.
+- **1 aims the shield slam.** A gold shape on the ground shows what it
+  will reach: a cone in front of your character. Left click uses it.
+  Right click, or 1 again, cancels.
+- After a shield slam its slot counts down 6 seconds before you can aim it
+  again.
+- While a blow is under way, a red shape shows what it reaches. It is
+  bright at the moment the hit lands.
+- You cannot start a blow while you roll, swim or fly, or in the middle
+  of another blow.
+
+Limits for now: there is nothing to hit, so a blow does no damage. Other
+players do not see your blows or your sword and shield. In first person
+you do not see your own character, only the shapes on the ground.
 
 ## What makes it different
 

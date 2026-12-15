@@ -142,6 +142,9 @@ var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
 
 // scene is everything drawn in the 3D view.
 type scene struct {
+	// ground is the shape to draw on the ground this frame, or nil.
+	ground *groundShape
+
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
 	hud *ui.Kit
@@ -401,6 +404,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	}
 	if mark != nil {
 		mark.draw()
+	}
+	if s.ground != nil {
+		s.ground.draw()
 	}
 	if s.plot != nil && s.plot.shown {
 		s.plot.draw()
