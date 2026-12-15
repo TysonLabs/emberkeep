@@ -215,7 +215,7 @@ func TestPuttingACopyBackFromTheWindow(t *testing.T) {
 	os.WriteFile(save, []byte("the castle, fallen"), 0o600)
 
 	u.at = atHost
-	u.showBackups()
+	u.showBackups(u.world)
 	if u.at != atBackups || u.backTo != atHost {
 		t.Fatalf("the screen: %v, back to %v", u.at, u.backTo)
 	}

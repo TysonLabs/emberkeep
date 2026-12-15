@@ -227,8 +227,11 @@ func worldDir(dir string) string { return filepath.Join(dir, "world") }
 //
 // addr is the address it listens on; with none it listens on every
 // address of this computer, on the usual port.
-func startServer(path, dir, password, addr string) (*proc, *served, error) {
-	world := worldDir(dir)
+//
+// home is the folder of the world it opens; dir is the launcher's own,
+// where the log is kept.
+func startServer(path, dir, home, password, addr string) (*proc, *served, error) {
+	world := worldDir(home)
 	if err := os.MkdirAll(world, 0o755); err != nil {
 		return nil, nil, err
 	}

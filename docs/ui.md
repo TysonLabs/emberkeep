@@ -322,7 +322,7 @@ Not chosen: see "Open decisions".
 | HUD text | Lines of plain white text, top left: help, status, tools | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, keyboard focus, UI scale 100% to 150%. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
-| Launcher | Six screens: home, join, host, hosting, files, world backups. Flat buttons, text fields, the pixel font | `cmd/launcher/window.go` |
+| Launcher | Eight screens: home, join, host, hosting, files, worlds, world name, world backups. Flat buttons, text fields, the pixel font | `cmd/launcher/window.go` |
 
 Neither program has an icon set, gamepad support or a sound. The kit has
 a UI scale, and no screen sets it yet.

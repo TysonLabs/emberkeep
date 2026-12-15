@@ -12,9 +12,11 @@ import (
 
 const backupsShown = 5 // how many copies the screen lists
 
-// showBackups opens the screen, and remembers the screen to go back to.
-func (u *ui) showBackups() {
+// showBackups opens the screen for a world's copies, and remembers the
+// screen to go back to.
+func (u *ui) showBackups(id string) {
 	u.backTo = u.at
+	u.backOf = chosenWorld(u.worlds, id)
 	u.restoring = ""
 	u.say("", false)
 	u.show(atBackups)
@@ -23,10 +25,13 @@ func (u *ui) showBackups() {
 // worldBusy says, for the player, why the world cannot be changed now,
 // or "" if it can.
 func (u *ui) worldBusy() string {
+	// This launcher's own game and server have the chosen world open, and
+	// no other.
+	mine := u.backOf == u.world
 	switch {
-	case u.game != nil || u.waiting:
+	case mine && (u.game != nil || u.waiting):
 		return "Close the game first."
-	case u.srv != nil:
+	case mine && u.srv != nil:
 		return "Stop your server first."
 	case u.otherServer(time.Now()):
 		return "A server is running on this computer. Stop it first."
@@ -46,7 +51,7 @@ func (u *ui) otherServer(now time.Time) bool {
 
 // backUpNow makes a copy of the world because the player asked.
 func (u *ui) backUpNow() {
-	name, err := copyWorld(u.dir, byHand, time.Now())
+	name, err := copyWorld(u.backHome(), byHand, time.Now())
 	switch {
 	case errors.Is(err, fs.ErrExist):
 		u.say("That copy was made a moment ago.", false)
@@ -56,8 +61,8 @@ func (u *ui) backUpNow() {
 	case name == "":
 		u.say("There is no world yet. Play first, and it is made.", false)
 	default:
-		llog.Printf("the player copied the world to %s", filepath.Join(backupsDir(u.dir), name))
-		u.say("Your world was copied.", false)
+		llog.Printf("the player copied the world to %s", filepath.Join(backupsDir(u.backHome()), name))
+		u.say(u.named(u.backOf)+" was copied.", false)
 	}
 }
 
@@ -73,12 +78,15 @@ func (u *ui) restore() {
 		u.say(why, true)
 		return
 	}
-	undo, err := restoreWorld(u.dir, name, time.Now())
+	undo, err := restoreWorld(u.backHome(), name, time.Now())
 	if err != nil {
 		llog.Printf("the copy %s could not be put back: %v", name, err)
 		u.say("The copy could not be put back: "+err.Error(), true)
 		return
 	}
 	llog.Printf("put back the world from %s; the world before it is in %q", name, undo)
-	u.say("Your world is as it was on "+describe(name, time.Local)+".", false)
+	u.say(u.named(u.backOf)+" is as it was on "+describe(name, time.Local)+".", false)
 }
+
+// backHome is the folder of the world whose copies are shown.
+func (u *ui) backHome() string { return worldHome(u.dir, u.backOf) }

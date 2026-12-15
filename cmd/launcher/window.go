@@ -58,12 +58,14 @@ func wrap(text string, width int) []string {
 type screen int
 
 const (
-	atHome    screen = iota // the name, and the three ways to play
-	atJoin                  // the address of a server to join
-	atHost                  // before a server is started
-	atHosting               // a server is running
-	atFiles                 // where the game's files are kept
-	atBackups               // the copies of the world
+	atHome      screen = iota // the name, and the three ways to play
+	atJoin                    // the address of a server to join
+	atHost                    // before a server is started
+	atHosting                 // a server is running
+	atFiles                   // where the game's files are kept
+	atBackups                 // the copies of a world
+	atWorlds                  // the list of worlds
+	atWorldName               // a name for a new world, or a new name for one
 )
 
 // field is a line of text the player types.
@@ -94,6 +96,13 @@ type ui struct {
 	msg    string // what last went wrong, or was done
 	msgBad bool
 
+	worlds   []world // the list of worlds
+	world    string  // the id of the one that is chosen
+	backOf   string  // the id of the world whose copies are shown
+	wname    field   // on the name screen
+	renaming bool    // the name screen renames the chosen world; if not, it makes a new one
+	removing bool    // the player is asked about removing the chosen world
+
 	picker    *picker // the window for choosing a folder, while it is open
 	backTo    screen  // the screen WORLD BACKUPS was opened from
 	restoring string  // the copy the player is asked about putting back
@@ -122,7 +131,11 @@ func newUI(f *flow, dir string) *ui {
 		hostPass: field{label: "A password for your server (may be empty)", max: passMax, secret: true},
 		path:     field{label: "Move the game to this folder (choose it, or type its path)", max: pathMax},
 		files:    set.Files,
+		wname:    field{label: "The world's name", max: nameMax},
+		worlds:   tidyWorlds(set.Worlds), // settings that were never written have no list
 	}
+	u.world = chosenWorld(u.worlds, set.World)
+	u.backOf = u.world
 	u.focus = &u.name
 	u.recent = set.Recent
 	return u
@@ -143,7 +156,7 @@ func (u *ui) remember() {
 // save writes the settings as they are now.
 func (u *ui) save() error {
 	name, _ := u.player()
-	return (settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent, Files: u.files}).save(u.dir)
+	return (settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent, Files: u.files, Worlds: u.worlds, World: u.world}).save(u.dir)
 }
 
 // join starts the game on the server whose address is typed. The server
@@ -212,25 +225,26 @@ func (u *ui) serve(password, addr string) bool {
 	// A version that has not opened this world before gets a copy of it
 	// first. With no copy the server is not started: a world is worth more
 	// than an evening.
-	copied, err := backupWorld(u.dir, s.version, time.Now())
+	home := u.home()
+	copied, err := backupWorld(home, s.version, time.Now())
 	if err != nil {
 		llog.Printf("the world could not be copied before version %s opens it: %v", s.version, err)
 		u.say("The world could not be copied before this version opens it, so it was not opened: "+err.Error(), true)
 		return false
 	}
 	if copied != "" {
-		llog.Printf("copied the world to %s before version %s opens it", filepath.Join(backupsDir(u.dir), copied), s.version)
+		llog.Printf("copied the world to %s before version %s opens it", filepath.Join(backupsDir(home), copied), s.version)
 	}
-	p, info, err := startServer(s.server, u.dir, password, addr)
+	p, info, err := startServer(s.server, u.dir, home, password, addr)
 	if err != nil {
 		llog.Printf("the server %s could not be started: %v", s.server, err)
 		u.say("The server could not be started: "+err.Error(), true)
 		return false
 	}
-	if err := hosted(u.dir, s.version); err != nil {
+	if err := hosted(home, s.version); err != nil {
 		llog.Printf("the version that opened the world was not noted: %v", err)
 	}
-	llog.Printf("started the server %s, process %d, listening on %q", s.server, p.cmd.Process.Pid, addr)
+	llog.Printf("started the server %s, process %d, listening on %q, on the world %q in %s", s.server, p.cmd.Process.Pid, addr, u.named(u.world), home)
 	u.srv, u.info = p, info
 	u.say("", false)
 	if copied != "" {
@@ -316,6 +330,8 @@ func (u *ui) fields() []*field {
 		return []*field{&u.hostPass}
 	case atFiles:
 		return []*field{&u.path}
+	case atWorldName:
+		return []*field{&u.wname}
 	}
 	return nil
 }
@@ -481,7 +497,7 @@ func (u *ui) frame() {
 		if u.msgBad {
 			colour = bad
 		}
-		if u.at == atBackups {
+		if u.at == atBackups || u.at == atWorlds && !u.removing {
 			// The list has the middle of this screen.
 			rl.DrawText(u.msg, left, winH-26, 16, colour)
 		} else {
@@ -503,7 +519,7 @@ func (u *ui) frame() {
 		}
 		u.drawField(&u.name, left, 236, 300)
 		if !named {
-			rl.DrawText("1 to 24 letters, digits, spaces, - or _", left+316, 268, 16, bad)
+			rl.DrawText("1 to 24 letters, digits, spaces, - or _", left, 298, 16, bad)
 		}
 		// Where the logs are, for a player who is asked to send one.
 		if button("LOGS", winW-left-96, 30, 96, true) {
@@ -516,13 +532,17 @@ func (u *ui) frame() {
 			u.say("", false)
 			u.show(atFiles)
 		}
-		if button("BACKUPS", winW-left-96-12-96-12-130, 30, 130, true) {
-			u.showBackups()
+		// The world PLAY ALONE and HOST A GAME open. The button opens the list.
+		rl.DrawText("Your world (press it)", last, 236, 16, dim)
+		if press(u.named(u.world), last, 258, third, 36, true) {
+			u.say("", false)
+			u.removing = false
+			u.show(atWorlds)
 		}
 		if s.rejected != "" && s.stage == ready {
 			// The note on this screen names the version. The button stays
 			// clear of the title.
-			if button("TRY AGAIN", winW-left-140, 250, 140, u.game == nil && u.srv == nil) {
+			if button("TRY AGAIN", winW-left-96-12-96-12-140, 30, 140, u.game == nil && u.srv == nil) {
 				u.tryAgain()
 			}
 		}
@@ -608,12 +628,84 @@ func (u *ui) frame() {
 			u.show(atHome)
 		}
 		if button("WORLD BACKUPS", last, row, third, true) {
-			u.showBackups()
+			u.showBackups(u.world)
 		}
 		rl.DrawText("Anyone who can reach this computer can join, unless you set a password.", left, winH-26, 16, dim)
 
+	case atWorlds:
+		rl.DrawText("Your worlds", left, 124, 26, ink)
+		open := u.worldOpen()
+		if u.removing {
+			lines("Remove "+u.named(u.world)+" from the list? Its files are not deleted: they are kept in the launcher's folder, under worlds/removed.", left, 170, ink)
+			if button("YES, REMOVE IT", left, row, third+60, true) {
+				u.dropWorld()
+			}
+			if button("NO", left+third+60+gap, row, third, true) {
+				u.removing = false
+			}
+			break
+		}
+		for i, w := range u.worlds {
+			y := int32(162 + i*36)
+			colour, mark := ink, "PLAY THIS"
+			if w.ID == u.world {
+				colour, mark = ember, "CHOSEN"
+			}
+			rl.DrawText(w.Name, left, y+6, 20, colour)
+			if press("BACKUPS", winW-left-150-12-120, y, 120, 30, true) {
+				u.showBackups(w.ID)
+			}
+			if press(mark, winW-left-150, y, 150, 30, w.ID != u.world && !open) {
+				u.chooseWorld(w.ID)
+			}
+		}
+		const fourth = (winW - 2*left - 3*12) / 4
+		if press("NEW WORLD", left, row, fourth, 48, !open && len(u.worlds) < worldsMax) {
+			u.renaming, u.wname.text = false, ""
+			u.say("", false)
+			u.show(atWorldName)
+		}
+		if press("RENAME", left+fourth+12, row, fourth, 48, true) {
+			u.renaming, u.wname.text = true, u.named(u.world)
+			u.say("", false)
+			u.show(atWorldName)
+		}
+		if press("REMOVE", left+2*(fourth+12), row, fourth, 48, !open && u.world != firstWorld) {
+			u.say("", false)
+			u.removing = true
+		}
+		if press("BACK", left+3*(fourth+12), row, fourth, 48, true) {
+			u.say("", false)
+			u.show(atHome)
+		}
+		if u.msg == "" {
+			hint := "PLAY ALONE and HOST A GAME open the chosen world."
+			if open {
+				hint = "Close the game and stop the server to choose another world."
+			} else if len(u.worlds) >= worldsMax {
+				hint = fmt.Sprintf("The list holds %d worlds. Remove one to make another.", worldsMax)
+			}
+			rl.DrawText(hint, left, winH-26, 16, dim)
+		}
+
+	case atWorldName:
+		title := "A new world"
+		if u.renaming {
+			title = "A new name for " + u.named(u.world)
+		}
+		rl.DrawText(title, left, 124, 26, ink)
+		u.drawField(&u.wname, left, 180, 360)
+		_, can := worldName(u.wname.text)
+		if button("OK", left, row, third, can) || (enter && can) {
+			u.nameWorld()
+		}
+		if button("CANCEL", second, row, third, true) {
+			u.say("", false)
+			u.show(atWorlds)
+		}
+
 	case atBackups:
-		rl.DrawText("World backups", left, 124, 26, ink)
+		rl.DrawText("Backups of "+u.named(u.backOf), left, 124, 26, ink)
 		if u.restoring != "" {
 			lines("Put back the world of "+describe(u.restoring, time.Local)+"? The world as it is now is copied first, so you can undo this.", left, 170, ink)
 			if button("YES, PUT IT BACK", left, row, third+60, true) {
@@ -624,7 +716,7 @@ func (u *ui) frame() {
 			}
 			break
 		}
-		list := backups(u.dir)
+		list := backups(u.backHome())
 		busy := u.worldBusy()
 		if len(list) == 0 {
 			lines("There are no copies yet. One is made by itself before a new version opens your world. BACK UP NOW makes one.", left, 170, dim)
@@ -655,7 +747,7 @@ func (u *ui) frame() {
 			u.backUpNow()
 		}
 		if button("OPEN FOLDER", second, row, third, true) {
-			if err := openFolder(backupsDir(u.dir)); err != nil {
+			if err := openFolder(backupsDir(u.backHome())); err != nil {
 				llog.Printf("the backups folder could not be shown: %v", err)
 				u.say("The folder could not be opened.", true)
 			}
@@ -751,7 +843,9 @@ func window(u *ui, snap, snapOf string) (again bool, err error) {
 			case "files":
 				u.show(atFiles)
 			case "backups":
-				u.showBackups()
+				u.showBackups(u.world)
+			case "worlds":
+				u.show(atWorlds)
 			case "hosting":
 				u.host()
 			}

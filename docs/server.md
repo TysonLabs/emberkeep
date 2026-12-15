@@ -140,8 +140,10 @@ before (HOST A GAME or PLAY ALONE), it copies the world first.
 
 ### WORLD BACKUPS: see the copies and put one back (the launcher)
 
-**BACKUPS** on the first screen, or **WORLD BACKUPS** on the host screen,
-lists the copies, the newest first. Each line says when the copy was made
+**BACKUPS** beside a world on the WORLDS screen, or **WORLD BACKUPS** on
+the host screen, lists that world's copies, the newest first. Each world
+has its own copies: the first world's are in `backups`, another world's in
+`worlds/<id>/backups`. Each line says when the copy was made
 and why:
 
 | The line says | The copy was made |
@@ -158,8 +160,9 @@ and why:
 - The world as it is now is copied first, so a restore can be undone: put
   back the copy that says "before a copy was put back".
 - The copy that is put back stays in the list.
-- PUT BACK is off while the game or a server on this computer has the
-  world open. The screen says what to stop.
+- PUT BACK is off while the game or your server has that world open, and
+  while any other server runs on this computer. The screen says what to
+  stop. A world that is not open can be put back while you host another.
 - The launcher keeps the 5 newest copies made before a version, and the 5
   newest of the other two kinds. Older ones are removed.
 - The screen lists the 5 newest copies. OPEN FOLDER shows all of them.
