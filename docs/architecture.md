@@ -14,7 +14,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | Block size | 0.5 m | Visibly less blocky than 1 m blocks for 8× the data; 0.25 m would cost 64× |
 | Textures | 32×32 pixels per block face, in one atlas | The target look; point-filtered so pixels stay crisp |
 | Chunk size | 32×32×32 blocks (a 16 m cube) | Small enough to mesh and send quickly |
-| World size | A fixed box of 768 m × 768 m and 64 m tall (48 × 4 × 48 chunks), which holds the heart and two rings of 5 acre hexagons. Only land that is placed takes memory | Room for six players' hexagons and the fogged land round them. Growing past that needs land that loads and unloads by distance |
+| World size | A fixed box of 1120 m × 1120 m and 64 m tall (70 × 4 × 70 chunks), which holds the heart and three rings of 5 acre hexagons. Only land that is placed takes memory | Room for 18 players' hexagons in two rings, and the fogged land round them. Measured: 12 players take 153 MB and 6.4 s to generate, 18 take 194 MB and 9.9 s. Growing past that needs land that loads and unloads by distance |
 | Client library | `raylib-go` to start | Window, input, textures, and audio through a small API with no editor |
 | Group size | Alone or in a party of up to 4; a server holds a few parties at most | A massive online world is out of scope |
 
@@ -24,8 +24,11 @@ Technical decisions made so far, with the reason for each. Sections marked
   says metres.
 - A chunk is 32 blocks per side. A chunk coordinate is a block coordinate
   divided by 32, rounded down.
-- The world is 1536 × 128 × 1536 blocks. X and Z are level; Y is up. The
+- The world is 2240 × 128 × 2240 blocks. X and Z are level; Y is up. The
   middle of the heart is at the middle of the world.
+- The box was 1536 blocks across at first. The look of the land is still
+  measured from the old middle (`world.LandShift`), so a seed gives the
+  same valley round the heart as it did then.
 
 ## Code layout
 
@@ -59,7 +62,8 @@ window, and lets it be unit tested without one.
 - `worldgen.New(seed, players)` is the layout: a `Land`. Its `Kind` says
   what a hexagon is: the `Heart`, a player's `Plot`, `Fog` (generated land
   that touches a placed hexagon), or `Beyond` (nothing). `Owner` gives the
-  player's number. There is room for six players (`MaxPlayers`).
+  player's number. There is room for 18 players (`MaxPlayers`): six in the ring round the
+  heart, then twelve in the ring after it.
 - `Land.Generate()` builds the whole world in memory: about 56 MB of blocks
   for one player (ten hexagons). A chunk takes memory only once it holds a
   block that is not air, so open sky, and land that is not there, cost

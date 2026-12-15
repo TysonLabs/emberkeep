@@ -135,6 +135,14 @@ func newProps(w *world.World) *props {
 // chance turns a column and a salt into a number from 0 up to 1, the same
 // every time.
 func chance(x, z int, salt uint32) float32 {
+	x, z = x-world.LandShift, z-world.LandShift // see world.LandShift
+	return landChance(x, z, salt)
+}
+
+// landChance is chance at coordinates measured from the old world origin.
+// Keeping the unshifted hash separate matters when coordinates are scaled:
+// the world shift must come off before the scaling.
+func landChance(x, z int, salt uint32) float32 {
 	h := uint32(x)*0x9E3779B1 ^ uint32(z)*0x85EBCA77 ^ salt*0xC2B2AE3D
 	h ^= h >> 15
 	h *= 0x2C1B3C6D
@@ -142,6 +150,11 @@ func chance(x, z int, salt uint32) float32 {
 	h *= 0x297A2D39
 	h ^= h >> 15
 	return float32(h&0xFFFFFF) / 0x1000000
+}
+
+func propVoxelChance(x, z, voxel int) float32 {
+	x, z = x-world.LandShift, z-world.LandShift
+	return landChance(x*7+voxel, z*13+voxel, 6)
 }
 
 // ground finds the natural block a prop can stand on in a column: the
@@ -217,7 +230,7 @@ func (p *props) patch(px, pz int) rl.Mesh {
 			cz := float32(z) + 0.5 + (chance(x, z, 4)-0.5)*0.4
 			turn := int(chance(x, z, 5) * 4)
 			for i, s := range kind {
-				tone := 0.92 + 0.16*chance(x*7+i, z*13+i, 6)
+				tone := 0.92 + 0.16*propVoxelChance(x, z, i)
 				lo := [3]float32{float32(s.x0), float32(s.y0), float32(s.z0)}
 				hi := [3]float32{float32(s.x1 + 1), float32(s.y1 + 1), float32(s.z1 + 1)}
 				for _, f := range slabFaces {

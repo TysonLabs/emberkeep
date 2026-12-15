@@ -49,7 +49,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Flag | Effect |
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
-| `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and south edges of the world (default beside your hearth). The world is 1536 blocks each way, with the heart's hearth at 768, 768 |
+| `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and south edges of the world (default beside your hearth). The world is 2240 blocks each way, with the heart's hearth at 1120, 1120 |
 | `-third` | Start in the third-person view |
 | `-model N` | Start as character `N`, from 1. The first three are the built-in gear sets |
 | `-models FOLDER` | Read characters made in a voxel editor from this folder (default `models`) |
@@ -57,7 +57,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
 | `-plot` | Show the border of your land from the start |
-| `-players N` | Place `N` players' hexagons at the start, from 1 to 6 (default 1) |
+| `-players N` | Place `N` players' hexagons at the start, from 1 to 18 (default 1) |
 | `-bench N` | Fly a fixed path for `N` seconds once the world has loaded, print how long frames took, and exit. For comparing one build with another |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
@@ -181,7 +181,7 @@ again to hide it. The top left of the screen says whose land you stand on.
 Press J to see what happens when another player joins: one of the fogged
 hexagons becomes theirs, its fog lifts, roads run to it, and new fogged land
 appears beyond. The land is drawn again, which takes a few seconds. Up to
-six players' hexagons fit. Nobody plays them yet: you can walk through
+18 players' hexagons fit: six round the heart, then twelve round those. Nobody plays them yet: you can walk through
 their land and cannot change it. A road to a new neighbour is cut through
 whatever stood in its way.
 

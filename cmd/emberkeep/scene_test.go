@@ -103,7 +103,7 @@ func TestChangingLandFreesPlayerFromARaisedRoad(t *testing.T) {
 	// column by one block.
 	land := worldgen.New(0, 2)
 	w := land.Generate()
-	const x, z = 775, 773
+	const x, z = 775 + 352, 773 + 352 // 352 is how far the heart moved when the world grew
 	g := newGame(land, w, x+0.5, z+0.5)
 	before := g.player.Pos[1]
 	next, ok := land.Join(w)
@@ -129,7 +129,7 @@ func TestRestartedLoadingIsNotDone(t *testing.T) {
 
 // ownX and ownZ are a place on player 1's land, clear of the road and the
 // hearth, where the tests below build.
-const ownX, ownZ = 700, 410
+const ownX, ownZ = 700 + 352, 410 + 352
 
 func TestAnEditNeedsTheTargetStillInReach(t *testing.T) {
 	w := new(world.World)
@@ -235,6 +235,16 @@ func TestPlainLookDropsDistantPropPatches(t *testing.T) {
 	}
 	if len(p.patches) != 0 {
 		t.Fatalf("plain look kept %d distant prop patches", len(p.patches))
+	}
+}
+
+// Growing the world moves the same ground cover without changing the
+// per-voxel colour variation within a prop.
+func TestPropVoxelColourMovesWithTheLand(t *testing.T) {
+	const oldX, oldZ, voxel = 700, 410, 3
+	want := float32(15589057) / 0x1000000 // the old hash at (oldX*7+voxel, oldZ*13+voxel)
+	if got := propVoxelChance(oldX+world.LandShift, oldZ+world.LandShift, voxel); got != want {
+		t.Errorf("moved prop voxel chance = %v, want the old value %v", got, want)
 	}
 }
 

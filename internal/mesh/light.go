@@ -159,6 +159,7 @@ func TopLight(w *world.World, x, y, z int) [3]uint8 {
 // large areas of one block do not look like wallpaper. It is between 0.9 and
 // 1.06, and it is the same wherever it is asked for.
 func patch(x, z float32) float32 {
+	x, z = x-world.LandShift, z-world.LandShift // see world.LandShift
 	n := noise(x/23, z/23)*0.65 + noise(x/7+40, z/7-13)*0.35
 	return 0.9 + 0.16*n
 }

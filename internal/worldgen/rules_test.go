@@ -242,7 +242,7 @@ func TestJoinIncludesCanopiesPastTheLandBounds(t *testing.T) {
 	// With this real seed, a tree rooted at the edge of player 3's new
 	// fogged ring hangs leaves just beyond the hexagons' bounding box.
 	const seed = 0
-	const x, y, z = 955, 40, 1381
+	const x, y, z = 955 + landShift, 40, 1381 + landShift
 	l := New(seed, 2)
 	w := l.Generate()
 	fresh := New(seed, 3).Generate()
@@ -254,5 +254,83 @@ func TestJoinIncludesCanopiesPastTheLandBounds(t *testing.T) {
 	}
 	if got := w.At(x, y, z); got != world.Leaves {
 		t.Errorf("Join left %v where the new layout generates canopy leaves", got)
+	}
+}
+
+// The second ring holds players 7 to 18. Each has a hexagon of their own,
+// with a road to it, and fog past it.
+func TestTheSecondRingOfPlayers(t *testing.T) {
+	if MaxPlayers != 18 {
+		t.Fatalf("there is room for %d players", MaxPlayers)
+	}
+	twelve := New(testSeed, 12)
+	g := twelve.Grid()
+	owned := map[hexgrid.Hex]int{}
+	for n := 1; n <= 12; n++ {
+		h := hexgrid.Place(n)
+		if twelve.Kind(h) != Plot || twelve.Owner(h) != n {
+			t.Errorf("player %d: the hexagon is %v, owned by %d", n, twelve.Kind(h), twelve.Owner(h))
+		}
+		if want := 1 + (n-1)/6; h.Ring() != want {
+			t.Errorf("player %d is in ring %d, want %d", n, h.Ring(), want)
+		}
+		owned[h] = n
+		// A player builds on their own land, and nobody else does.
+		x, z := g.Centre(h)
+		bx, bz := int(x)+40, int(z)+40
+		for who := 1; who <= 12; who++ {
+			if got := twelve.MayEdit(who, bx, twelve.Ground(bx, bz), bz); got != (who == n) && twelve.Owner(g.At(float64(bx)+0.5, float64(bz)+0.5)) == n {
+				t.Errorf("player %d may build on player %d's land: %v", who, n, got)
+			}
+		}
+		if !twelve.Open(x+30, z+30) {
+			t.Errorf("player %d cannot walk on their own land", n)
+		}
+	}
+	if len(owned) != 12 {
+		t.Errorf("12 players have %d hexagons", len(owned))
+	}
+	// The thirteenth hexagon is not there yet: it is fog, beside the twelfth.
+	if h := hexgrid.Place(13); twelve.Kind(h) != Fog || twelve.Owner(h) != 0 {
+		t.Errorf("the hexagon of a player who has not come is %v", twelve.Kind(h))
+	}
+	// Past the second ring there is fog, and it fits the world.
+	for _, h := range twelve.Hexes() {
+		if h.Ring() > 3 {
+			t.Errorf("land in ring %d", h.Ring())
+		}
+		for _, c := range g.Corners(h) {
+			if c[0] < 0 || c[0] > world.WorldSizeX || c[1] < 0 || c[1] > world.WorldSizeZ {
+				t.Fatalf("hexagon %v is outside the world", h)
+			}
+		}
+	}
+}
+
+// A seventh player joins a full first ring: their land comes into being
+// in the second, and what the others built is kept.
+func TestJoiningIntoTheSecondRing(t *testing.T) {
+	six := New(testSeed, 6)
+	w := six.Generate()
+	g := six.Grid()
+	x, z := g.Centre(hexgrid.Place(2))
+	bx, bz := int(x)+40, int(z)+40
+	by := six.Ground(bx, bz) + 3
+	w.Set(bx, by, bz, world.Brick)
+
+	seven, ok := six.Join(w)
+	if !ok || seven.Players != 7 {
+		t.Fatalf("the seventh player did not join: %v, %d players", ok, seven.Players)
+	}
+	if !w.Same(func() *world.World { f := seven.Generate(); f.Set(bx, by, bz, world.Brick); return f }()) {
+		t.Error("after joining, the world is not the land for seven with what was built")
+	}
+	hx, hz := g.Centre(hexgrid.Place(7))
+	if six.Open(hx+30, hz+30) || !seven.Open(hx+30, hz+30) || !seven.MayEdit(7, int(hx)+40, seven.Ground(int(hx)+40, int(hz)+40), int(hz)+40) {
+		t.Error("the seventh player's land is not theirs to walk and build on")
+	}
+	full := New(testSeed, MaxPlayers)
+	if _, ok := full.Join(new(world.World)); ok {
+		t.Error("a player joined a full world")
 	}
 }

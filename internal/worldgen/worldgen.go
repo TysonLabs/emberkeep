@@ -84,11 +84,16 @@ func smoothstep(e0, e1, x float64) float64 {
 //
 // The land is rolling hills, with ponds in the hollows and here and there a
 // higher, rocky hill.
+// landShift keeps the shape of the land where it was when the world box
+// grew: see world.LandShift.
+const landShift = world.LandShift
+
 func Height(seed uint32, x, z int) int {
 	return int(natural(seed, float64(x)+0.5, float64(z)+0.5))
 }
 
 func natural(seed uint32, fx, fz float64) float64 {
+	fx, fz = fx-landShift, fz-landShift
 	h := 34 + (fbm(fx/90, fz/90, seed+saltHills)-0.5)*38
 	h += 26 * smoothstep(0.6, 0.8, fbm(fx/170, fz/170, seed+saltRidge))
 	h += (fbm(fx/14, fz/14, seed+saltDetail) - 0.5) * 5
@@ -97,6 +102,7 @@ func natural(seed uint32, fx, fz float64) float64 {
 
 // surface returns the block on top of a column of the given height.
 func surface(seed uint32, x, z, height int) world.BlockID {
+	x, z = x-landShift, z-landShift
 	switch {
 	case height <= WaterLevel+beachHeight:
 		return world.Sand
@@ -142,8 +148,9 @@ func (l Land) plantTree(w *world.World, x, z int) {
 	if w.At(x, base-1, z) != world.Grass {
 		return
 	}
-	trunk := 11 + int(hash(x, z, seed+saltTreeShape)*6)
-	radius := 4.2 + 1.6*hash(z, x, seed+saltTreeShape)
+	sx, sz := x-landShift, z-landShift // where the tree is in the shape of the land
+	trunk := 11 + int(hash(sx, sz, seed+saltTreeShape)*6)
+	radius := 4.2 + 1.6*hash(sz, sx, seed+saltTreeShape)
 	radiusY := radius * 0.8
 	crown := base + trunk - 1
 	reach := int(radius) + 1 // at most maxTreeReach
@@ -155,7 +162,7 @@ func (l Land) plantTree(w *world.World, x, z int) {
 					continue
 				}
 				d := float64(dx*dx+dz*dz)/(radius*radius) + float64(dy*dy)/(radiusY*radiusY)
-				ragged := (hash(x+dx+(crown+dy)*57, z+dz, seed+saltLeaf) - 0.5) * 0.5
+				ragged := (hash(sx+dx+(crown+dy)*57, sz+dz, seed+saltLeaf) - 0.5) * 0.5
 				if d < 0.85+ragged && w.At(x+dx, crown+dy, z+dz) == world.Air {
 					w.Set(x+dx, crown+dy, z+dz, world.Leaves)
 				}
