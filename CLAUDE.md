@@ -43,6 +43,9 @@ game design, the architecture decisions, and the roadmap.
 - Add new block types and atlas tiles at the end of their lists, so stored IDs
   stay stable.
 - A change in behaviour updates `docs/` and the README in the same pull request.
+- Any work on a screen, in the game or the launcher, follows `docs/ui.md`:
+  its tokens, its interaction rules and its work packages. Where a
+  reference picture there and `docs/design.md` differ, the game design wins.
 - The base branch is `main`.
 - Emberkeep is an original game. Do not use names, characters, art, or text
   from other games.
