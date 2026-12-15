@@ -169,6 +169,25 @@ func TestAnItemNeedsASheet(t *testing.T) {
 	}
 }
 
+func TestViewerStartsAnActionWithoutAnInitialRest(t *testing.T) {
+	v := viewer{
+		models:  []figure.Model{{Body: pose.Standard}},
+		motions: []string{"slash"},
+	}
+	v.start()
+	if act, phase, _, since := v.anim.Acting(); act != pose.Slash || phase != pose.WindUp || since != 0 {
+		t.Fatalf("the window started with %v in %s at %v s, want the slash at its start", act, phase, since)
+	}
+	// -snap draws for about this long before saving. The action must still
+	// be visible then, rather than waiting through the inter-action rest.
+	for i := 0; i <= snapAfter; i++ {
+		v.advance(stepTime)
+	}
+	if act, _, _, _ := v.anim.Acting(); act != pose.Slash {
+		t.Error("the slash is not visible when -snap saves the window")
+	}
+}
+
 func TestTurnGoesRoundTheEnd(t *testing.T) {
 	for _, c := range [][4]int{{0, 1, 3, 1}, {2, 1, 3, 0}, {0, -1, 3, 2}, {1, 0, 3, 1}, {0, -1, 1, 0}} {
 		if got := turn(c[0], c[1], c[2]); got != c[3] {

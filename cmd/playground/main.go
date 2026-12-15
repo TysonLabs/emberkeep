@@ -97,6 +97,14 @@ func main() {
 	}
 }
 
+// length is how far a held thing reaches past the hand, in blocks.
+func length(it *figure.Item) float64 {
+	if it == nil {
+		return 0
+	}
+	return it.Hi[1]
+}
+
 // run opens a window that is not shown, draws the sheet and saves it, or
 // with list prints what can be asked for.
 func run(r request, model, item, hold, dir string, asked bool, part string, sun float32, cellW, cellH int, out string, list bool) error {
@@ -153,6 +161,9 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	if err != nil {
 		return err
 	}
+	if m := pose.Motions[r.motion]; r.kind == "motion" && m.Act != nil && part == "body" {
+		f = f.wider(actionRoom) // room for the swing and the ground it reaches
+	}
 	if r.item >= 0 {
 		f = focusBox(items[r.item].Lo, items[r.item].Hi)
 	} else if held >= 0 {
@@ -200,7 +211,11 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		} else {
 			who := &figure.Figure{Model: &models[c.model], Pose: c.pose, Sun: sun}
 			who.Main, who.Off = hands(who.Model, items, held)
-			st.draw(shot, showFigure(who), from, at)
+			s := showFigure(who)
+			if c.act != nil {
+				s.reach, s.arc, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.hit
+			}
+			st.draw(shot, s, from, at)
 		}
 		x, y := g.place(i)
 		rl.BeginTextureMode(sheet)

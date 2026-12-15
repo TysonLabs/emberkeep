@@ -63,6 +63,14 @@ func focusOn(part string, b pose.Body) (focus, error) {
 	return focus{}, fmt.Errorf("-focus must be one of %s", strings.Join(focusNames, ", "))
 }
 
+// actionRoom is how much more space the picture of an action shows than
+// the picture of a body: a swing and the ground it reaches go well past the
+// body.
+const actionRoom = 1.5
+
+// wider gives the same middle with more space round it.
+func (f focus) wider(by float64) focus { return focus{middle: f.middle, span: f.span * by} }
+
 // focusBox is the space to show for a thing that fits in a box standing
 // on the ground: lo and hi are its corners, in blocks.
 func focusBox(lo, hi [3]float64) focus {
@@ -188,6 +196,10 @@ func pickFrom(asked string, names []string, flag, what string) (int, error) {
 // cell is what one cell of a sheet shows.
 type cell struct {
 	alone int // the item shown on its own, or -1 for a character
+	// act is the action the character is in the middle of, if any, and hit
+	// says its hit lands at this moment.
+	act   *pose.Action
+	hit   bool
 	model int
 	pose  pose.Pose
 	angle float64
@@ -250,16 +262,33 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 		}
 		out := make([]cell, 0, r.frames)
 		a := pose.Animator{Body: body}
+		was := -1.0 // when the moment before was, in an action
 		a.Watch(m, r.frames, r.every, func(i int, p pose.Pose) {
-			label := fmt.Sprintf("%d  %.2f s", i+1, float64(i)*r.every)
+			c := cell{alone: -1, model: r.model, pose: p, angle: r.angle}
+			c.label = fmt.Sprintf("%d  %.2f s", i+1, float64(i)*r.every)
 			if m.Through {
-				label = fmt.Sprintf("%d  %d%%", i+1, int(math.Round(100*float64(i)/float64(max(r.frames-1, 1)))))
+				c.label = fmt.Sprintf("%d  %d%%", i+1, int(math.Round(100*float64(i)/float64(max(r.frames-1, 1)))))
 			}
-			out = append(out, cell{alone: -1, model: r.model, pose: p, angle: r.angle, label: label})
+			if act, phase, _, since := a.Acting(); act != nil {
+				c.act = act
+				c.label = fmt.Sprintf("%d  %.2f s  %s", i+1, since, phase)
+				// The hit lands in the first moment at or after its time.
+				if c.hit = act.Lands(was, since); c.hit {
+					c.label += "  HIT"
+				}
+				was = since
+			}
+			out = append(out, c)
 		})
 		step := fmt.Sprintf("every %.3g s", r.every)
 		if m.Through {
 			step = "start to end"
+		}
+		if m.Act != nil {
+			step = fmt.Sprintf("start to end, %.2f s; the hit lands at %.2f s", m.Act.Length(), m.Act.HitTime())
+			if m.Act.Reach <= 0 {
+				step = fmt.Sprintf("start to end, %.2f s", m.Act.Length())
+			}
 		}
 		return out, fmt.Sprintf("%s: %s, %s", names[r.model], r.motion, step), nil
 	}

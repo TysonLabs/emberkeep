@@ -94,7 +94,7 @@ func (p *Pose) Stance(s rig.Stance) rig.Stance {
 		s[upper] = rig.Turns{{Axis: rig.Tilt, Angle: -side * p.ArmOut[i]}, {Axis: rig.Pitch, Angle: p.Arm[i]}}
 		s[fore] = rig.Turns{{Axis: rig.Pitch, Angle: p.Elbow[i]}}
 		if i == Right { // the hand that holds the weapon
-			s[hand] = rig.Turns{{Axis: rig.Pitch, Angle: -wristGive * math.Max(0, p.Elbow[i]-wristFree)}}
+			s[hand] = rig.Turns{{Axis: rig.Pitch, Angle: p.Wrist - wristGive*math.Max(0, p.Elbow[i]-wristFree)}}
 		}
 	}
 	return s

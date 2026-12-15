@@ -260,6 +260,14 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 
 ## The character's animation
 
+An action (`internal/pose/action.go`) is laid over the movement: a slash, a
+chop, a thrust, a block, a cast. It takes over the arms and the turn of the
+shoulders, and the legs carry on under it. Each has a wind-up, a strike
+and a recovery, and one moment when its hit lands. `Action.Hits` says
+whether a hit reaches a place, from the reach and the arc alone, with no
+graphics: a server can judge a hit with it. The game does not start
+actions yet.
+
 `internal/pose` is drawn, not simulated: each movement is a curve, and no
 forces are worked out.
 

@@ -17,7 +17,12 @@ type Motion struct {
 	// Through is set for a movement that Input.Roll carries from start to
 	// end, such as a dodge roll: to watch it, Roll must go from 0 to 1.
 	Through bool
+	// Act is the action the body does while it is watched, if any. It is
+	// watched from its start to its end.
+	Act *Action
 }
+
+var standing = Input{Ground: true}
 
 // StrikeFrame is the length of one frame of a Motion, in seconds.
 const StrikeFrame = 1.0 / 120
@@ -39,6 +44,12 @@ var Motions = map[string]Motion{
 	"roll":   {Lead: Input{Forward: 9, Ground: true}, Then: Input{Forward: 19, Ground: true, Roll: 0.4}, Still: 30, Through: true},
 	"swim":   {Lead: Input{Forward: 5, Swim: true}, Then: Input{Forward: 5, Swim: true}, Still: 30},
 	"tread":  {Lead: Input{Swim: true}, Then: Input{Swim: true}, Still: 30},
+
+	"slash":  {Lead: standing, Then: standing, Act: Slash},
+	"chop":   {Lead: standing, Then: standing, Act: Chop},
+	"thrust": {Lead: standing, Then: standing, Act: Thrust},
+	"block":  {Lead: standing, Then: standing, Act: Block},
+	"cast":   {Lead: standing, Then: standing, Act: Cast},
 }
 
 // MotionNames returns the names of the Motions, in order.
@@ -60,11 +71,32 @@ func (a *Animator) Settle(m Motion) {
 }
 
 // Strike puts the body into a movement at the moment that shows it best in
-// one picture.
+// one picture. For an action that is the moment its hit lands, or the
+// middle of its strike if it hits nothing.
 func (a *Animator) Strike(m Motion) {
 	a.Settle(m)
+	if m.Act != nil {
+		a.Start(m.Act)
+		till := m.Act.HitTime()
+		if m.Act.Reach <= 0 {
+			till = m.Act.WindUp + m.Act.Strike/2
+		}
+		a.pass(m.Then, till)
+		return
+	}
 	for i := 0; i < m.Still; i++ {
 		a.Advance(m.Then, StrikeFrame)
+	}
+}
+
+// pass moves the body on by a time, a frame at a time.
+func (a *Animator) pass(in Input, time float64) {
+	steps := int(time / StrikeFrame)
+	for s := 0; s < steps; s++ {
+		a.Advance(in, StrikeFrame)
+	}
+	if rest := time - float64(steps)*StrikeFrame; rest > 1e-9 {
+		a.Advance(in, rest)
 	}
 }
 
@@ -76,6 +108,11 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)
 	if every < StrikeFrame {
 		every = StrikeFrame
 	}
+	var times []float64
+	if m.Act != nil {
+		a.Start(m.Act)
+		times = m.Act.Moments(n)
+	}
 	for i := 0; i < n; i++ {
 		in := m.Then
 		if m.Through {
@@ -86,17 +123,32 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)
 			// Roll says how far through; nothing has to pass between
 			// moments for it to move on.
 			a.Advance(in, StrikeFrame)
+		} else if times != nil {
+			if i > 0 {
+				a.pass(in, times[i]-times[i-1])
+			}
 		} else if i > 0 {
-			steps := int(every / StrikeFrame)
-			for s := 0; s < steps; s++ {
-				a.Advance(in, StrikeFrame)
-			}
-			if rest := every - float64(steps)*StrikeFrame; rest > 0 {
-				a.Advance(in, rest)
-			}
+			a.pass(in, every)
 		}
 		see(i, a.Pose())
 	}
+}
+
+// actionRest is how long the body rests between one playing of an action
+// and the next, in seconds.
+const actionRest = 0.7
+
+// Play moves a movement on by a time, when it is played over and over.
+// clock is how long it has been playing, in seconds. An action is begun
+// again each time the body has rested after the last.
+func (a *Animator) Play(m Motion, clock, dt float64) {
+	if m.Act != nil && a.act == nil {
+		if a.rest += dt; a.rest >= actionRest {
+			a.rest = 0
+			a.Start(m.Act)
+		}
+	}
+	a.Advance(m.Loop(clock), dt)
 }
 
 // How long each part of a movement plays when it is shown over and over.

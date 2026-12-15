@@ -164,7 +164,13 @@ func (v *viewer) restoreHold(name string, was int) {
 // start begins the chosen movement from its lead.
 func (v *viewer) start() {
 	v.anim = pose.Animator{Body: v.models[v.model].Body}
-	v.anim.Settle(pose.Motions[v.motions[v.motion]])
+	m := pose.Motions[v.motions[v.motion]]
+	v.anim.Settle(m)
+	// The rest belongs between repetitions. Begin the first action now, so
+	// the window (and especially a -snap) does not open on an idle body.
+	if m.Act != nil {
+		v.anim.Start(m.Act)
+	}
 	v.clock = 0
 }
 
@@ -240,7 +246,7 @@ func (v *viewer) advance(dt float64) {
 		}
 	}
 	if dt > 0 {
-		v.anim.Advance(pose.Motions[v.motions[v.motion]].Loop(v.clock), dt)
+		v.anim.Play(pose.Motions[v.motions[v.motion]], v.clock, dt)
 		v.clock += dt
 	}
 }
@@ -389,9 +395,15 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		who := &figure.Figure{Model: m, Pose: v.anim.Pose(), Sun: v.sun}
 		who.Main, who.Off = hands(m, v.items, v.hold)
 		rl.BeginDrawing()
-		st.light(showFigure(who))
+		s := showFigure(who)
+		if act, _, _, since := v.anim.Acting(); act != nil {
+			// Bright for a moment from when the hit lands.
+			s.reach, s.arc = act.ReachWith(length(who.Main)), act.Arc
+			s.hit = since >= act.HitTime() && since < act.HitTime()+0.08
+		}
+		st.light(s)
 		rl.ClearBackground(sky)
-		st.scene(showFigure(who), from, at)
+		st.scene(s, from, at)
 		v.words()
 		rl.EndDrawing()
 

@@ -227,3 +227,53 @@ func TestFocusBoxShowsTheWholeItem(t *testing.T) {
 		}
 	}
 }
+
+// A sheet of an action shows it from start to end, names the part of it at
+// each moment, and marks the one moment the hit lands.
+func TestASheetOfAnActionMarksTheHit(t *testing.T) {
+	cells, title, err := request{kind: "motion", item: -1, motion: "slash", frames: 8, every: 0.05, angle: 60}.cells(three, gear, pose.Standard)
+	if err != nil || len(cells) != 8 || !strings.Contains(title, "the hit lands at") {
+		t.Fatalf("%d cells, %q, %v", len(cells), title, err)
+	}
+	hits := 0
+	for i, c := range cells {
+		if c.act != pose.Slash {
+			t.Fatalf("cell %d is not in the slash", i)
+		}
+		if c.hit {
+			hits++
+			if !strings.HasSuffix(c.label, "strike  HIT") {
+				t.Errorf("the hit is labelled %q", c.label)
+			}
+		}
+	}
+	if hits != 1 {
+		t.Errorf("%d cells are marked as the hit", hits)
+	}
+	if !strings.Contains(cells[0].label, "wind-up") || !strings.Contains(cells[7].label, "recovery") {
+		t.Errorf("the first and last cells are labelled %q and %q", cells[0].label, cells[7].label)
+	}
+	// A block hits nothing: no cell is marked and the title does not say so.
+	cells, title, _ = request{kind: "motion", item: -1, motion: "block", frames: 6, every: 0.05}.cells(three, gear, pose.Standard)
+	for _, c := range cells {
+		if c.hit || c.act != pose.Block {
+			t.Errorf("a block's cell: %+v", c.label)
+		}
+	}
+	if strings.Contains(title, "hit") {
+		t.Errorf("a block's title is %q", title)
+	}
+	// A run is in no action.
+	cells, _, _ = request{kind: "motion", item: -1, motion: "run", frames: 4, every: 0.05}.cells(three, gear, pose.Standard)
+	if cells[2].act != nil || cells[2].hit {
+		t.Error("a run's cell is in an action")
+	}
+	// Held for a sheet of views, an action is at its hit.
+	views, _, _ := request{kind: "views", item: -1, motion: "thrust"}.cells(three, gear, pose.Standard)
+	if !(views[0].pose.Arm[pose.Right] > 1) {
+		t.Errorf("held at the hit of a thrust, the right arm is at %v", views[0].pose.Arm[pose.Right])
+	}
+	if f := (focus{middle: 2, span: 4}).wider(1.5); f.middle != 2 || f.span != 6 {
+		t.Errorf("wider gave %+v", f)
+	}
+}
