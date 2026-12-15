@@ -316,6 +316,7 @@ Not chosen: see "Open decisions".
 | Screen | Today | Where in the code |
 |---|---|---|
 | Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag | `cmd/emberkeep/buildbar.go` |
+| Fighting bar | Drawn with the kit: four skill slots (one in use), the wait counting down on a slot, FIGHTING MODE or AIMING tag, LMB and RMB hints, and a line that tells the player why something was refused | `cmd/emberkeep/fightbar.go` |
 | HUD text | Lines of plain white text, top left: help, status, tools | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, keyboard focus, UI scale 100% to 150%. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
