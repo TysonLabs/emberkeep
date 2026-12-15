@@ -52,6 +52,15 @@ func example() string {
 	return "/Volumes/Games"
 }
 
+// samePlace says whether two names identify the same existing folder. It
+// also works for symlinks and differently-cased names on filesystems where
+// names are case-insensitive.
+func samePlace(a, b string) bool {
+	aInfo, aErr := os.Stat(a)
+	bInfo, bErr := os.Stat(b)
+	return aErr == nil && bErr == nil && os.SameFile(aInfo, bInfo)
+}
+
 // filesDir gives the folder the game's files are kept in: the one in the
 // settings if it can be used, and the launcher's own folder if not.
 func filesDir(dir string, set settings) string {
@@ -121,9 +130,9 @@ func (u *ui) moveTo() {
 		return
 	}
 	was := u.files
-	err = u.f.move(dir, func(to string) error {
+	keep := func(to string) error {
 		u.files = to
-		if to == u.dir {
+		if samePlace(to, u.dir) {
 			u.files = "" // the launcher's own folder is where the game is kept unless another is noted
 		}
 		if err := u.save(); err != nil {
@@ -131,7 +140,15 @@ func (u *ui) moveTo() {
 			return err
 		}
 		return nil
-	})
+	}
+	if samePlace(dir, u.f.store.Dir) {
+		// This happens when an unavailable configured disk made this start
+		// fall back to the launcher's folder. There is nothing to copy, but
+		// the player must still be able to make that choice permanent.
+		err = keep(dir)
+	} else {
+		err = u.f.move(dir, keep)
+	}
 	switch {
 	case errors.Is(err, update.ErrSpace):
 		u.say("There is not enough room on that disk for the game.", true)

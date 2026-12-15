@@ -57,6 +57,23 @@ func within(path, dir string) bool {
 	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
+// inFolder says whether a path that exists is a folder or inside it, by
+// what the folders are and not by how their names are written.
+func inFolder(path, dir string) bool {
+	want, err := os.Stat(dir)
+	if err != nil {
+		return false
+	}
+	for at := path; ; at = filepath.Dir(at) {
+		if got, err := os.Stat(at); err == nil && os.SameFile(got, want) {
+			return true
+		}
+		if filepath.Dir(at) == at {
+			return false
+		}
+	}
+}
+
 // copyFile copies a file to a place, whole or not at all, and checks that
 // what was written is what was read.
 func copyFile(from, to string) error {
@@ -129,6 +146,14 @@ func (st Store) MoveTo(dir string) (Store, error) {
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return Store{}, fmt.Errorf("%w: %v", ErrPlace, err)
+	}
+	// The same folder under another name: other letter case on a disk
+	// that does not tell cases apart, or a link. A copy onto itself would
+	// end with the game removed.
+	for _, own := range []string{old, filepath.Join(old, "versions"), filepath.Join(old, "launcher")} {
+		if inFolder(dir, own) {
+			return Store{}, fmt.Errorf("%w: it is where the game is now", ErrPlace)
+		}
 	}
 	files, size := st.own()
 	if room, err := free(dir); err == nil && room < uint64(size)+SpaceMargin {

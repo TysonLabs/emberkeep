@@ -140,3 +140,34 @@ func TestAFolderInTheSettingsThatCannotBeUsed(t *testing.T) {
 		t.Errorf("a folder that cannot be made: %q", got)
 	}
 }
+
+func TestTheFallbackFolderCanBeMadePermanent(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "Emberkeep")
+	versionDir := filepath.Join(dir, "versions", "0.2.0")
+	if err := os.MkdirAll(versionDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	game := filepath.Join(versionDir, update.FileName(update.Client, "windows", "amd64"))
+	if err := os.WriteFile(game, []byte("the game"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "current"), []byte("0.2.0\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	unavailable := filepath.Join(t.TempDir(), "unavailable", "Emberkeep")
+	if err := (settings{Files: unavailable}).save(dir); err != nil {
+		t.Fatal(err)
+	}
+	f := &flow{store: update.Store{Dir: dir}, os: "windows", arch: "amd64"}
+	f.set(status{stage: ready, version: "0.2.0", path: game})
+	u := newUI(f, dir)
+	u.path.text = dir
+	u.moveTo()
+
+	if u.msgBad || u.files != "" || loadSettings(dir).Files != "" {
+		t.Fatalf("making the fallback permanent: %q; noted %q", u.msg, u.files)
+	}
+	if data, err := os.ReadFile(game); err != nil || string(data) != "the game" {
+		t.Fatalf("the game in the fallback folder changed: %q, %v", data, err)
+	}
+}

@@ -134,3 +134,31 @@ func TestAMoveWithoutRoomOrThatFailsLeavesNothingBehind(t *testing.T) {
 		t.Error("a failed move changed the old place")
 	}
 }
+
+func TestTheSameFolderUnderAnotherNameIsNotMovedTo(t *testing.T) {
+	root := t.TempDir()
+	st := Store{Dir: filepath.Join(root, "Emberkeep")}
+	if err := put(t, st, "0.2.0"); err != nil {
+		t.Fatal(err)
+	}
+	// A link to the folder is the folder.
+	link := filepath.Join(root, "Link")
+	if err := os.Symlink(st.Dir, link); err == nil {
+		if _, err := st.MoveTo(link); !errors.Is(err, ErrPlace) {
+			t.Errorf("to a link to itself: %v", err)
+		}
+	}
+	// So is its name in other letters, on a disk that does not tell them apart.
+	loud := filepath.Join(root, "EMBERKEEP")
+	if _, err := os.Stat(loud); err == nil {
+		if _, err := st.MoveTo(loud); !errors.Is(err, ErrPlace) {
+			t.Errorf("to itself in capitals: %v", err)
+		}
+		if _, err := st.MoveTo(filepath.Join(loud, "VERSIONS", "x")); !errors.Is(err, ErrPlace) {
+			t.Errorf("inside its versions in capitals: %v", err)
+		}
+	}
+	if path, ok := st.Path("emberkeep-darwin-arm64"); !ok || st.Current() != "0.2.0" {
+		t.Errorf("the game is gone: %s", path)
+	}
+}
