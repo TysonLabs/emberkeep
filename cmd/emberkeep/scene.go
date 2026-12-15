@@ -8,10 +8,10 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
-	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -174,7 +174,7 @@ func newScene() (*scene, error) {
 	rl.SetTextureFilter(texture, rl.FilterPoint)
 	rl.TextureParameters(texture.ID, rl.TextureMinFilter, rl.TextureFilterNearestMipLinear)
 
-	shader := rl.LoadShaderFromMemory(blockVertexShader, withShadow(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlayers+1, atlas.Size, atlas.MaxMipLevel)))
+	shader := rl.LoadShaderFromMemory(blockVertexShader, figure.WithShadow(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlayers+1, atlas.Size, atlas.MaxMipLevel)))
 	if shaderLoadFailed(shader.ID, rl.GetShaderIdDefault()) {
 		// A compile failure has ID zero; a link failure falls back to the
 		// default shader. UnloadShader also releases the locations raylib
@@ -328,56 +328,22 @@ func upload(m *mesh.Mesh) rl.Mesh {
 	return gpu
 }
 
-// figure is the player's character as seen from outside: which design it
-// is, where the feet of its body are, which way it faces in radians, and its
-// pose. sun is how much of the sun reaches it, from 0 to 1.
-type figure struct {
-	model   *model
-	x, y, z float32
-	yaw     float32
-	pose    pose.Pose
-	sun     float32
-}
-
-// draw renders the character, lit by the sun and the sky.
-func (f *figure) draw() {
-	lightFigure(f.sun)
-	f.body()
-}
-
-// body draws the character's parts with whatever material is in use.
-func (f *figure) body() {
-	p := &f.pose
-	rl.PushMatrix()
-	rl.Translatef(f.x, f.y+float32(p.Hips), f.z)
-	// A yaw of 0 faces +X, and a positive yaw turns towards +Z.
-	swivel(float64(f.yaw))
-	// A dodge roll turns the whole body over, about the middle of the ball
-	// it is tucked into, which is a little above the hips.
-	ball := float32(f.model.body.Torso) * 0.4
-	rl.Translatef(0, ball, 0)
-	pitch(-p.Tumble)
-	rl.Translatef(0, -ball, 0)
-	f.model.draw(p)
-	rl.PopMatrix()
-}
-
 // draw clears the frame and renders the scene from the camera. underwater
 // says the camera is in water, which changes the fog and tints the view.
 // who is the character to show, or nil for none. reticule marks the middle
 // of the screen, which is where the camera is aimed.
 //
 // mark, when not nil, is a group of blocks to outline: the one being aimed at.
-func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule bool, mark *outline) {
+func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, reticule bool, mark *outline) {
 	f := airFog
 	if underwater {
 		f = waterFog
 	}
-	if !s.shadowed && figShadow.ok {
-		figShadow.users = append(figShadow.users, newShadowUser(&s.material))
+	if !s.shadowed {
+		figure.UseShadow(&s.material)
 		s.shadowed = true
 	}
-	castShadow(who)
+	figure.CastShadow(who)
 	shader := s.material.Shader
 	rl.SetShaderValue(shader, s.fogColor, []float32{float32(f.color.R) / 255, float32(f.color.G) / 255, float32(f.color.B) / 255}, rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, s.fogRange, []float32{f.start, f.end, f.most}, rl.ShaderUniformVec3)
@@ -415,7 +381,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure, reticule 
 		s.props.draw(cam.X, cam.Z)
 	}
 	if who != nil {
-		who.draw()
+		who.Draw()
 	}
 	if mark != nil {
 		mark.draw()

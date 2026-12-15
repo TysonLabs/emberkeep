@@ -1,4 +1,4 @@
-package main
+package figure
 
 import (
 	"bytes"
@@ -32,12 +32,6 @@ const (
 	maxPartSide     = 128 // voxels along one side of a part
 	minVoxelsABlock = 8
 	maxVoxelsABlock = 64
-)
-
-// Where characters are read from, and whether the player named the folder.
-var (
-	modelsDir      = "models"
-	modelsDirAsked bool
 )
 
 // modelJSON is the content of a model.json.
@@ -360,9 +354,9 @@ func loadModelFiles(path string, asked bool, report io.Writer) []*loadedModel {
 	return out
 }
 
-// exportModels writes the built-in characters to a folder, one folder for
+// Export writes the built-in characters to a folder, one folder for
 // each. It does not write over a character that is already there.
-func exportModels(path string, report io.Writer) error {
+func Export(path string, report io.Writer) error {
 	if err := os.MkdirAll(path, 0o755); err != nil {
 		return err
 	}

@@ -1,8 +1,8 @@
-package main
+package figure
 
 import (
+	"io"
 	"math"
-	"os"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -934,18 +934,9 @@ func (c *sculpt) upload() *voxParts {
 var (
 	voxMaterial  rl.Material
 	partMaterial rl.Material // what parts are drawn with: voxMaterial, or the shadow's while it is cast
-	propMaterial rl.Material // props are already lit when their mesh is built
 	voxSunShare  int32       // where the shader keeps how much sun reaches the character
 	identity     = rl.MatrixIdentity()
 )
-
-// voxelMaterials keeps the default material for props, whose vertex colours
-// already contain the world's light, and puts the moving-character shader on
-// a material of its own for the figure meshes.
-func voxelMaterials(forProps, forFigure rl.Material, shader rl.Shader) (props, figure rl.Material) {
-	forFigure.Shader = shader
-	return forProps, forFigure
-}
 
 // The character is lit as the land is: the sky lights every face a little,
 // more from above, and the sun adds a warm light to the faces turned to it,
@@ -1069,30 +1060,35 @@ func (v *voxParts) draw(b *pose.Body, p *pose.Pose) {
 	part(v.head)
 }
 
-// loadVoxelModels sculpts the character in every gear set. The window must
-// be open.
-func loadVoxelModels() {
+// Load puts the built-in characters on the graphics card, and after them
+// the characters made in a voxel editor that are in the folder dir. The
+// window must be open. asked says the player named the folder, so that it
+// is reported if it is not there. Problems with a character's files are
+// written to report, and that character is left out.
+func Load(dir string, asked bool, report io.Writer) []Model {
 	// The character has a material of its own: it carries the shadow's
-	// picture, which the props do not use.
-	shader := rl.LoadShaderFromMemory(voxVertexShader, withShadow(voxFragmentShader))
-	propMaterial, voxMaterial = voxelMaterials(rl.LoadMaterialDefault(), rl.LoadMaterialDefault(), shader)
+	// picture.
+	shader := rl.LoadShaderFromMemory(voxVertexShader, WithShadow(voxFragmentShader))
+	voxMaterial = rl.LoadMaterialDefault()
+	voxMaterial.Shader = shader
 	loadShadow()
 	if figShadow.ok {
 		figShadow.users = append(figShadow.users[:0], newShadowUser(&voxMaterial))
 	}
 	partMaterial = voxMaterial
-	dir, sky, direct := mesh.Sun()
-	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunDir"), dir[:], rl.ShaderUniformVec3)
+	sun, sky, direct := mesh.Sun()
+	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunDir"), sun[:], rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "skyLight"), sky[:], rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunLight"), direct[:], rl.ShaderUniformVec3)
 	voxSunShare = rl.GetShaderLocation(shader, "sunShare")
 	lightFigure(1)
-	models = models[:0]
+	var models []Model
 	for i := range gearSets {
 		s := &gearSets[i]
-		models = append(models, model{name: s.name, note: s.note, body: voxBody, vox: s.sculpt().upload()})
+		models = append(models, Model{Name: s.name, Note: s.note, Body: voxBody, vox: s.sculpt().upload()})
 	}
-	for _, m := range loadModelFiles(modelsDir, modelsDirAsked, os.Stderr) {
-		models = append(models, model{name: m.name, note: m.note, body: voxBody, vox: m.sculpt.upload()})
+	for _, m := range loadModelFiles(dir, asked, report) {
+		models = append(models, Model{Name: m.name, Note: m.note, Body: voxBody, vox: m.sculpt.upload()})
 	}
+	return models
 }

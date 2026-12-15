@@ -1,4 +1,4 @@
-package main
+package figure
 
 import (
 	"math"
@@ -74,12 +74,12 @@ func TestAShadowIsDarkerAndBluer(t *testing.T) {
 	}
 }
 
-func TestBothShadersLookTheShadowUp(t *testing.T) {
-	for name, source := range map[string]string{"block": blockFragmentShader, "character": voxFragmentShader} {
+func TestTheCharacterShaderLooksTheShadowUp(t *testing.T) {
+	for name, source := range map[string]string{"character": voxFragmentShader} {
 		if strings.Count(source, "// SHADOW\n") != 1 {
 			t.Fatalf("the %s shader has no one place for the shadow lookup", name)
 		}
-		got := withShadow(source)
+		got := WithShadow(source)
 		if strings.Contains(got, "// SHADOW") || strings.Contains(got, "SPREAD") || strings.Contains(got, "BIAS") {
 			t.Errorf("the %s shader still has a placeholder", name)
 		}

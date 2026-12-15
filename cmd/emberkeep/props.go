@@ -2,10 +2,34 @@ package main
 
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
+	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/world"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 )
+
+// What the props are drawn with, and how they are sized and shaded. They
+// carry the land's light in their colours, so they use the plain material.
+var (
+	propMaterial rl.Material
+	identity     = rl.MatrixIdentity()
+	models       []figure.Model // the characters to switch between
+	// Where characters made in a voxel editor are read from, and whether
+	// the player named the folder.
+	modelsDir      = "models"
+	modelsDirAsked bool
+)
+
+// propVoxel is the side of one voxel of a prop, in blocks.
+const propVoxel = 1.0 / 16
+
+func rgb(r, g, b uint8) rl.Color { return rl.NewColor(r, g, b, 255) }
+
+func shadeByte(v uint8, k float32) uint8 {
+	return uint8(math.Max(0, math.Min(255, float64(float32(v)*k))))
+}
 
 // Props are the small things that grow and lie on the ground: tufts of
 // grass, flowers, bushes and stones. They are sculpted from the same small
@@ -210,7 +234,7 @@ func (p *props) patch(px, pz int) rl.Mesh {
 						for t := 0; t < turn; t++ {
 							vx, vz = -vz, vx
 						}
-						pos = append(pos, cx+vx*vox, top-vox+v[1]*vox, cz+vz*vox)
+						pos = append(pos, cx+vx*propVoxel, top-propVoxel+v[1]*propVoxel, cz+vz*propVoxel)
 						for ch, base := range [3]uint8{s.c.R, s.c.G, s.c.B} {
 							col = append(col, shadeByte(base, f.shade*tone*float32(light[ch])/255))
 						}
