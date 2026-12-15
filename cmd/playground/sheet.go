@@ -48,6 +48,13 @@ var focusNames = []string{"body", "head", "torso", "hands", "legs"}
 
 // focusOn works out the space to show for a part of a body.
 func focusOn(part string, b pose.Body) (focus, error) {
+	// A zero body means the standard human body to pose.Animator. Keep the
+	// same meaning here: a line-up can be requested with a creature selected,
+	// whose model has no human Body of its own, but is still framed for the
+	// people standing beside it.
+	if b == (pose.Body{}) {
+		b = pose.Standard
+	}
 	hips := b.HipHeight()
 	switch part {
 	case "body":
@@ -232,6 +239,20 @@ func focusKind(part string, k *creature.Kind) (focus, error) {
 		return focus{}, fmt.Errorf("a creature is looked at whole: -focus %s is for a character", part)
 	}
 	return focus{middle: k.Tall * 0.45, span: math.Max(k.Long*1.25, k.Tall*1.6)}, nil
+}
+
+// checkCreatureOptions checks the character-only choices for a creature.
+// Sheet and window mode share this check so neither silently ignores a
+// command-line choice that it cannot draw.
+func checkCreatureOptions(k *creature.Kind, part string, held int) error {
+	if k == nil {
+		return nil
+	}
+	if held != ownItems {
+		return fmt.Errorf("a creature holds nothing: leave out -hold")
+	}
+	_, err := focusKind(part, k)
+	return err
 }
 
 // request is everything asked for on the command line.

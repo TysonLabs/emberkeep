@@ -173,12 +173,10 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	}
 	var f focus
 	if kind != nil {
-		if held != ownItems {
-			return errors.New("a creature holds nothing: leave out -hold")
-		}
-		if f, err = focusKind(part, kind); err != nil {
+		if err = checkCreatureOptions(kind, part, held); err != nil {
 			return err
 		}
+		f, _ = focusKind(part, kind) // checked just above
 		if r.kind == "motion" && creature.Motions[r.motion].Bite {
 			f = f.wider(actionRoom) // room for the lunge and the ground it reaches
 		}

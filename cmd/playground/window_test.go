@@ -235,7 +235,10 @@ func TestTheCameraStaysWithinItsLimits(t *testing.T) {
 // Going from a character to a creature gives the creature's movements, and
 // keeps the movement when both have it.
 func TestViewerFollowsACreature(t *testing.T) {
-	v := viewer{models: []figure.Model{{Body: pose.Standard}, {Kind: creature.Cinderhound, Rig: creature.Cinderhound.Rig}}}
+	v := viewer{
+		models: []figure.Model{{Body: pose.Standard}, {Kind: creature.Cinderhound, Rig: creature.Cinderhound.Rig}},
+		items:  []*figure.Item{{Name: "sword"}}, hold: ownItems,
+	}
 	v.follow()
 	at := func(name string) int {
 		for i, n := range v.motions {
@@ -255,6 +258,10 @@ func TestViewerFollowsACreature(t *testing.T) {
 	if v.motions[v.motion] != "walk" || len(v.motions) != len(creature.Motions) || v.beast.Kind != creature.Cinderhound {
 		t.Fatalf("the hound is in %q of %d", v.motions[v.motion], len(v.motions))
 	}
+	v.nextHold()
+	if v.hold != ownItems {
+		t.Errorf("W changed a creature's hold choice to %d", v.hold)
+	}
 	v.motion = at("bite")
 	v.start()
 	if act, _, _ := v.beast.Biting(); act == nil {
@@ -269,6 +276,10 @@ func TestViewerFollowsACreature(t *testing.T) {
 	// A character has no bite: it stands.
 	v.model = 0
 	v.follow()
+	v.nextHold()
+	if v.hold != 0 {
+		t.Errorf("W did not give the character the first item: hold is %d", v.hold)
+	}
 	if v.motions[v.motion] != "stand" || v.beast.Kind != nil {
 		t.Errorf("back on a character it is in %q", v.motions[v.motion])
 	}

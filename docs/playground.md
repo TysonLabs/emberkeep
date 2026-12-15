@@ -175,8 +175,8 @@ as they are, with `-model`.
 - In the window, left and right go through the characters and then the
   creatures. Going from one to the other keeps the movement when both have
   it, and stands otherwise.
-- A creature holds nothing, so `-hold` and the W key do nothing for it. It
-  is looked at whole: `-focus` takes only `body`.
+- A creature holds nothing, so leave out `-hold`; the W key does nothing
+  while it is shown. It is looked at whole: `-focus` takes only `body`.
 
 The hound's skeleton is in `internal/creature/hound.go` and its sculpting
 in `cmd/internal/figure/creatures.go`. Neither can be read from a file yet.

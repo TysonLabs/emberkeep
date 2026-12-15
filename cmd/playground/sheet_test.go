@@ -110,6 +110,14 @@ func TestTheCameraSeesTheWholePart(t *testing.T) {
 	if _, err := focusOn("tail", b); err == nil {
 		t.Error("an unknown part gave no error")
 	}
+	// A creature has no human Body. When it is the selected model for a
+	// line-up, the line-up still uses the standard human framing rather than
+	// putting the camera at the origin with a span of zero.
+	standard, _ := focusOn("body", pose.Standard)
+	selectedCreature, _ := focusOn("body", pose.Body{})
+	if selectedCreature != standard {
+		t.Errorf("a line-up selected through a creature is framed %+v, want %+v", selectedCreature, standard)
+	}
 }
 
 func TestCellsOfEachKindOfSheet(t *testing.T) {
@@ -341,5 +349,16 @@ func TestSheetsOfACreature(t *testing.T) {
 	}
 	if f, err := focusKind("body", creature.Cinderhound); err != nil || !(f.span >= creature.Cinderhound.Long && f.middle > 0) {
 		t.Errorf("the hound is framed %+v, %v", f, err)
+	}
+	if err := checkCreatureOptions(creature.Cinderhound, "body", ownItems); err != nil {
+		t.Errorf("the hound's default options were refused: %v", err)
+	}
+	for _, option := range []struct {
+		part string
+		hold int
+	}{{"head", ownItems}, {"body", noItems}, {"body", 0}} {
+		if err := checkCreatureOptions(creature.Cinderhound, option.part, option.hold); err == nil {
+			t.Errorf("the creature accepted -focus %s with hold %d", option.part, option.hold)
+		}
 	}
 }

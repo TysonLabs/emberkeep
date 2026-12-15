@@ -197,6 +197,23 @@ func (v *viewer) restoreHold(name string, was int) {
 	}
 }
 
+// nextHold moves to the next thing a character can hold. A creature has
+// no hands, so the choice is left alone while one is shown.
+func (v *viewer) nextHold() {
+	if v.models[v.model].Kind != nil {
+		return
+	}
+	// Its own, then each item, then empty hands, and round again.
+	switch {
+	case v.hold == noItems:
+		v.hold = ownItems
+	case v.hold+1 >= len(v.items):
+		v.hold = noItems
+	default:
+		v.hold++
+	}
+}
+
 // start begins the chosen movement from its lead.
 func (v *viewer) start() {
 	v.clock, v.rest = 0, 0
@@ -245,15 +262,7 @@ func (v *viewer) keys() {
 		v.sun = 1 - v.sun
 	}
 	if rl.IsKeyPressed(rl.KeyW) {
-		// Its own, then each item, then empty hands, and round again.
-		switch {
-		case v.hold == noItems:
-			v.hold = ownItems
-		case v.hold+1 >= len(v.items):
-			v.hold = noItems
-		default:
-			v.hold++
-		}
+		v.nextHold()
 	}
 	if rl.IsKeyPressed(rl.KeyF) {
 		v.part = turn(v.part, 1, len(focusNames))
@@ -402,6 +411,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	}
 	v.model = which
 	v.chosen = v.names[which]
+	if err := checkCreatureOptions(v.models[which].Kind, part, v.hold); err != nil {
+		return err
+	}
 	v.follow() // the movements are those of what was chosen
 	v.motion = -1
 	for i, name := range v.motions {
