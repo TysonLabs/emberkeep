@@ -583,8 +583,10 @@ stop cheating: it is there so that everyone sees one world.
   is. A server opens with a challenge: a number it has never sent before.
   The client answers with its name, its key, and a signature of that
   number, which proves it holds the key. If the server has a password, the
-  client also sends a proof of it made from that number, so the password
-  itself never crosses the network. Every length is checked before it is
+  client also sends a proof of it, so the password itself never crosses
+  the network. The proof is made from that number and from a secret the
+  two sides agree on for this one join (an X25519 exchange), so that
+  someone who records a join cannot try passwords against it afterwards. Every length is checked before it is
   believed, and a frame over its limit is refused before it is read.
 
 - **The network** (`internal/host`, `internal/client`). A server listens

@@ -107,7 +107,9 @@ address. Set a password if you do this.
 is never sent over the network: the game proves it knows the password. But
 the connection is not encrypted. Someone who can read the traffic between
 a player and the server can see what is built. They cannot join as a
-player, and cannot learn the password from what they see.
+player, and cannot work out the password from what they see, even a short
+one. Someone who can also change the traffic on its way could: for a
+server on the open internet, use a long password.
 
 ## What the server does not do yet
 

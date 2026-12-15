@@ -34,11 +34,21 @@ func TestAPlayerProvesWhoTheyAre(t *testing.T) {
 
 func TestAPasswordIsProvedNotSent(t *testing.T) {
 	n1, n2 := [32]byte{1}, [32]byte{2}
-	if !SameProof(Proof("hearth", n1), Proof("hearth", n1)) {
+	s1, s2 := [32]byte{3}, [32]byte{4}
+	if !SameProof(Proof("hearth", n1, s1), Proof("hearth", n1, s1)) {
 		t.Fatal("the same password gave two proofs")
 	}
-	if SameProof(Proof("hearth", n1), Proof("Hearth", n1)) || SameProof(Proof("hearth", n1), Proof("hearth", n2)) || SameProof(Proof("", n1), Proof("x", n1)) {
-		t.Error("a proof was taken for another password or another number")
+	if SameProof(Proof("hearth", n1, s1), Proof("Hearth", n1, s1)) || SameProof(Proof("hearth", n1, s1), Proof("hearth", n2, s1)) || SameProof(Proof("hearth", n1, s1), Proof("hearth", n1, s2)) || SameProof(Proof("", n1, s1), Proof("x", n1, s1)) {
+		t.Error("a proof was taken for another password, number or private exchange")
+	}
+	// The public halves cross the wire, but the proof needs the shared
+	// secret, which a recorder cannot derive from them.
+	a, _ := NewExchange()
+	b, _ := NewExchange()
+	aSecret, errA := a.Shared(b.Public())
+	bSecret, errB := b.Shared(a.Public())
+	if errA != nil || errB != nil || aSecret != bSecret || aSecret == ([32]byte{}) {
+		t.Fatalf("the two sides did not make one secret: %v, %v", errA, errB)
 	}
 }
 

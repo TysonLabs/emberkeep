@@ -53,16 +53,18 @@ const (
 type Challenge struct {
 	Version  int      // the server's proto.Version
 	Nonce    [32]byte // a number the server has never sent before
+	Exchange [32]byte // server's ephemeral password-exchange key
 	Password bool     // whether the server asks for a password
 }
 
 // Join is a client's answer to a Challenge.
 type Join struct {
-	Version int
-	Name    string
-	Key     [32]byte // the player's public key
-	Sig     [64]byte // identity.Sign of the challenge's nonce
-	Proof   [32]byte // identity.Proof of the password and the nonce; zeros if none is asked
+	Version  int
+	Name     string
+	Key      [32]byte // the player's public key
+	Sig      [64]byte // identity.Sign of the challenge's nonce
+	Exchange [32]byte // client's ephemeral password-exchange key
+	Proof    [32]byte // identity.Proof of the password; zeros if none is asked
 }
 
 // Refused says why a server did not let a player in. The server closes the
@@ -157,11 +159,13 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return u(append(dst, tGone), zig(m.Who)), nil
 	case Challenge:
 		dst = append(u(append(dst, tChallenge), zig(m.Version)), m.Nonce[:]...)
+		dst = append(dst, m.Exchange[:]...)
 		return append(dst, flag(m.Password)), nil
 	case Join:
 		dst = u(u(append(dst, tJoin), zig(m.Version)), uint64(len(m.Name)))
 		dst = append(append(dst, m.Name...), m.Key[:]...)
-		return append(append(dst, m.Sig[:]...), m.Proof[:]...), nil
+		dst = append(dst, m.Sig[:]...)
+		return append(append(dst, m.Exchange[:]...), m.Proof[:]...), nil
 	case Refused:
 		return append(dst, tRefused, byte(m.Reason)), nil
 	}
@@ -257,12 +261,14 @@ func Parse(b []byte) (any, error) {
 	case tChallenge:
 		c := Challenge{Version: r.int()}
 		r.fill(c.Nonce[:])
+		r.fill(c.Exchange[:])
 		c.Password = r.byte() == 1
 		m = c
 	case tJoin:
 		j := Join{Version: r.int(), Name: r.name()}
 		r.fill(j.Key[:])
 		r.fill(j.Sig[:])
+		r.fill(j.Exchange[:])
 		r.fill(j.Proof[:])
 		m = j
 	case tRefused:
