@@ -48,6 +48,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/rig` | A skeleton: bones in a tree, each turning about its joint. Works out where every bone is from how far each is turned. Knows nothing about people, and has no graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming. No graphics library dependency |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. No graphics library dependency |
+| `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values for now; their form as bytes is not written |
+| `internal/server` | Owns a world, its land and its players. The one place a block changes. Takes requests, decides by the rules of the land, and tells every player what changed. No window, no network, no graphics library |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
@@ -530,33 +532,51 @@ block face is two triangles with no merging; the sun's light is baked into
 the colours, so a moving sun would mean meshing everything again; a chipped
 block can cost several hundred faces.
 
-## Planned: server and protocol
+## Server and client
 
-Not started, and put off until the game is ready to test with players other
-than ourselves (see the roadmap). Until then one program holds the world and
-draws it. To keep the split cheap later: world rules stay in `internal/`
-packages that import no graphics library, every change to the world goes
-through a function that could run on a server (`build`, `physics`), and the
-client keeps no rule that is not also there.
+The game is being split into a server and a client. Each family or group
+of friends hosts its own server, on a machine of theirs, with no window.
+The players on a server know each other, so the server does not try to
+stop cheating: it is there so that everyone sees one world.
 
-- The server generates and saves the world, validates every block change, runs
-  the simulation tick, and broadcasts updates.
-- The client receives chunks, builds meshes, renders, reads input, and predicts
-  the local player's movement.
-- The protocol starts as length-prefixed binary messages over TCP.
-- Every message carries a **world ID** from the first version. A dungeon
-  instance is another world the server runs beside the land.
-- Players, monsters, quest givers, and dropped items are all **entities**: one
-  kind of server object with a position and state.
-- Combat is decided on the server. The client asks to use an ability; the
-  server decides hits, damage, and loot.
-- An ability request names where the shape is aimed, as a point on the
-  ground and a direction, never a result. The server checks range and line
-  of sight itself, and works out who stands in the shape. See "Combat" in
-  the [game design](design.md).
-- Characters, inventories, and progress live in a database, not in world save
-  files.
-- Monsters, items, loot tables, and abilities are defined in data files.
+**Built so far** (`internal/server`, `internal/proto`, and the chunk form
+in `internal/world`):
+
+- The server owns the world and the land. A client asks to break, place or
+  chip; the server checks whose land it is and that nobody is walled into
+  a block, changes the world, and sends every player each chunk whose look
+  changed, whole.
+- A server has a capacity: how many players may have land, 12 unless its
+  host says, 18 at most. A new name is given the next hexagon, which comes
+  into being as they arrive. A name that has been here before gets its own
+  land back.
+- A joining player is sent the whole world: for six players it is 1.6 MB
+  deflated. The client does not generate land from the seed, because
+  arithmetic can round differently on different processors.
+- A client says where its own player is, and the server passes it on. The
+  server takes a player's word for it, so there is no prediction to correct.
+- Requests that make no sense (a size of zero, a number that is not one, a
+  reach of a million blocks) change nothing.
+
+**Not built yet:**
+
+- The game still holds the world itself; it does not use the server.
+- The messages have no form as bytes, and there is no network.
+- Nothing is saved. Who has which land is forgotten when the server stops.
+- A new player's arrival builds the whole land twice to find what changed,
+  which takes 14 s with twelve players. It must be made quick before a
+  server runs for real.
+- Creatures, health and hits on the server.
+
+**Decided, for later:**
+
+- The protocol is length-prefixed binary messages over TCP.
+- Every message will carry a **world ID**. A dungeon instance is another
+  world the server runs beside the land.
+- Players, monsters, quest givers and dropped items are all **entities**.
+- Combat is decided on the server. An ability request names where the shape
+  is aimed, never a result. See "Combat" in the [game design](design.md).
+- A small launcher updates the client, and hosts or joins a server.
 
 ## Planned: lighting
 
