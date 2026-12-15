@@ -1,7 +1,10 @@
 // Command playground shows characters on their own, on a small plain
-// stage, with no world to load. It saves sheets of pictures: a character
-// from every side, a movement moment by moment, or every character side by
-// side. It is a tool for making and checking characters, not part of play.
+// stage, with no world to load. With no -out it opens a window: the
+// character moves, the mouse turns the camera, and a character made in a
+// voxel editor is read again when its files change. With -out it saves a
+// sheet of pictures: a character from every side, a movement moment by
+// moment, or every character side by side. It is a tool for making and
+// checking characters, not part of play.
 package main
 
 import (
@@ -19,7 +22,8 @@ import (
 )
 
 func main() {
-	out := flag.String("out", "", "save the sheet to this PNG file")
+	out := flag.String("out", "", "save a sheet to this PNG file and exit; with no -out, a window opens")
+	snap := flag.String("snap", "", "with no -out: save a picture of the window to this PNG file and exit, to check the window itself")
 	list := flag.Bool("list", false, "print the characters, movements and parts that can be asked for, and exit")
 	model := flag.String("model", "1", "the character: its number, from 1, or its name")
 	models := flag.String("models", "models", "a folder of characters made in a voxel editor")
@@ -43,8 +47,8 @@ func main() {
 	if flag.NArg() > 0 {
 		fail(fmt.Errorf("unexpected argument %q", flag.Arg(0)))
 	}
-	if *out == "" && !*list {
-		fail(errors.New("say where to save the sheet with -out, or use -list"))
+	if *snap != "" && (*out != "" || *list) {
+		fail(errors.New("-snap is for the window: it does not go with -out or -list"))
 	}
 	r := request{kind: "views", motion: *hold, frames: *frames, every: *every, angle: *angle}
 	switch {
@@ -70,12 +74,29 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
+	if *out == "" && !*list {
+		if *lineup {
+			fail(errors.New("-lineup makes a sheet: say where to save it with -out"))
+		}
+		// Checked here so that a mistake does not flash a window open.
+		if _, known := pose.Motions[r.motion]; !known {
+			fail(fmt.Errorf("there is no movement called %q; the movements are %s", r.motion, strings.Join(pose.MotionNames(), ", ")))
+		}
+		if _, err := focusOn(*part, pose.Standard); err != nil {
+			fail(err)
+		}
+		if err := show(*models, asked, *model, r.motion, *part, sun, *snap); err != nil {
+			fail(err)
+		}
+		return
+	}
 	if err := run(r, *model, *models, asked, *part, sun, cellW, cellH, *out, *list); err != nil {
 		fail(err)
 	}
 }
 
-// run opens a window that is not shown, draws the sheet and saves it.
+// run opens a window that is not shown, draws the sheet and saves it, or
+// with list prints what can be asked for.
 func run(r request, model, dir string, asked bool, part string, sun float32, cellW, cellH int, out string, list bool) error {
 	rl.SetTraceLogLevel(rl.LogWarning)
 	rl.SetConfigFlags(rl.FlagWindowHidden)

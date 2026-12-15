@@ -1,6 +1,9 @@
 package pose
 
-import "sort"
+import (
+	"math"
+	"sort"
+)
 
 // Motion is a movement to look at, by name: what the body does to get into
 // it, and then what it does while it is watched. It is for pictures and
@@ -94,4 +97,37 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)
 		}
 		see(i, a.Pose())
 	}
+}
+
+// How long each part of a movement plays when it is shown over and over.
+const (
+	loopLead    = 0.9 // seconds of the lead
+	loopThen    = 0.7 // seconds of the movement itself
+	loopThrough = 0.5 // seconds a movement that runs Through takes
+)
+
+// Loop gives what the body does at a time, in seconds, when a movement is
+// played over and over. A movement that is the same all the way through,
+// such as a run, just carries on. One that has a lead, such as a jump,
+// plays its lead and then itself, and starts again.
+func (m Motion) Loop(t float64) Input {
+	if !m.Through && m.Lead == m.Then {
+		return m.Then
+	}
+	then := loopThen
+	if m.Through {
+		then = loopThrough
+	}
+	at := math.Mod(t, loopLead+then)
+	if at < 0 || math.IsNaN(at) {
+		at = 0
+	}
+	if at < loopLead {
+		return m.Lead
+	}
+	in := m.Then
+	if m.Through {
+		in.Roll = (at - loopLead) / then
+	}
+	return in
 }

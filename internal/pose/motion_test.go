@@ -88,3 +88,30 @@ func TestStrikeIsTheSameEachTime(t *testing.T) {
 		t.Error("two strikes of the same motion gave different poses")
 	}
 }
+
+func TestLoopPlaysTheLeadAndThenTheMovement(t *testing.T) {
+	run := Motions["run"]
+	for _, at := range []float64{0, 0.3, 5, 1e6, -2} {
+		if run.Loop(at) != run.Then {
+			t.Errorf("a run at %v is %+v", at, run.Loop(at))
+		}
+	}
+	jump := Motions["jump"]
+	if jump.Loop(0.1) != jump.Lead || jump.Loop(loopLead+0.1) != jump.Then || jump.Loop(loopLead+loopThen+0.1) != jump.Lead {
+		t.Error("a jump does not play its lead, then itself, then its lead again")
+	}
+	roll := Motions["roll"]
+	if got := roll.Loop(0.2); got.Roll != 0 {
+		t.Errorf("before the roll, Roll is %v", got.Roll)
+	}
+	early, late := roll.Loop(loopLead+0.1).Roll, roll.Loop(loopLead+0.4).Roll
+	if !(early > 0 && late > early && late < 1) {
+		t.Errorf("through the roll, Roll goes %v then %v", early, late)
+	}
+	for _, at := range []float64{math.NaN(), math.Inf(1), -1e9} {
+		in := roll.Loop(at)
+		if math.IsNaN(in.Roll) || in.Roll < 0 || in.Roll >= 1 {
+			t.Errorf("at %v, Roll is %v", at, in.Roll)
+		}
+	}
+}

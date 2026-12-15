@@ -1060,12 +1060,12 @@ func (v *voxParts) draw(b *pose.Body, p *pose.Pose) {
 	part(v.head)
 }
 
-// Load puts the built-in characters on the graphics card, and after them
-// the characters made in a voxel editor that are in the folder dir. The
-// window must be open. asked says the player named the folder, so that it
-// is reported if it is not there. Problems with a character's files are
-// written to report, and that character is left out.
-func Load(dir string, asked bool, report io.Writer) []Model {
+// ready says the shader, the material and the shadow's picture are made.
+// They are made once, however many times the characters are loaded.
+var ready bool
+
+// setUp makes what every character is drawn with.
+func setUp() {
 	// The character has a material of its own: it carries the shadow's
 	// picture.
 	shader := rl.LoadShaderFromMemory(voxVertexShader, WithShadow(voxFragmentShader))
@@ -1082,6 +1082,21 @@ func Load(dir string, asked bool, report io.Writer) []Model {
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunLight"), direct[:], rl.ShaderUniformVec3)
 	voxSunShare = rl.GetShaderLocation(shader, "sunShare")
 	lightFigure(1)
+}
+
+// Load puts the built-in characters on the graphics card, and after them
+// the characters made in a voxel editor that are in the folder dir. The
+// window must be open. asked says the player named the folder, so that it
+// is reported if it is not there. Problems with a character's files are
+// written to report, and that character is left out.
+//
+// Load can be called again to read the folder again. Unload the characters
+// it gave before, or their parts stay on the graphics card.
+func Load(dir string, asked bool, report io.Writer) []Model {
+	if !ready {
+		setUp()
+		ready = true
+	}
 	var models []Model
 	for i := range gearSets {
 		s := &gearSets[i]
@@ -1091,4 +1106,28 @@ func Load(dir string, asked bool, report io.Writer) []Model {
 		models = append(models, Model{Name: m.name, Note: m.note, Body: voxBody, vox: m.sculpt.upload()})
 	}
 	return models
+}
+
+// Unload takes characters off the graphics card. They must not be drawn
+// again.
+func Unload(models []Model) {
+	for i := range models {
+		if v := models[i].vox; v != nil {
+			v.unload()
+			models[i].vox = nil
+		}
+	}
+}
+
+func (v *voxParts) unload() {
+	all := []*rl.Mesh{&v.hips, &v.torso, &v.head, &v.weapon, &v.shield}
+	for i := 0; i < 2; i++ {
+		all = append(all, &v.thigh[i], &v.shin[i], &v.upperArm[i], &v.forearm[i])
+	}
+	for _, m := range all {
+		if m.VertexCount > 0 {
+			rl.UnloadMesh(m)
+		}
+		*m = rl.Mesh{}
+	}
 }

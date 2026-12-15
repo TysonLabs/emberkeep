@@ -1,0 +1,345 @@
+package main
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/internal/pose"
+)
+
+// The window shows one character moving on the stage. The mouse turns the
+// camera round it, the keys change the character, the movement, the speed
+// and the light, and a character made in a voxel editor is read again when
+// its files change.
+
+const (
+	windowW, windowH = 1100, 800
+	slowShare        = 0.25     // of full speed, in slow motion
+	stepTime         = 1.0 / 60 // one step with the movement stopped
+	lookEvery        = 0.3      // seconds between looks at the models folder
+	snapAfter        = 20       // frames drawn before -snap saves the picture
+
+	turnPerPoint = 0.4   // degrees the camera turns for a point the mouse moves
+	risePerPoint = 0.004 // how much higher it goes
+	zoomPerNotch = 0.9   // how much nearer one notch of the wheel brings it
+)
+
+// camera is where the window's camera stands: how far round the character,
+// how far above the middle of what it looks at, as a share of its distance,
+// and how near, as a share of the distance that shows the whole part.
+type camera struct {
+	angle, rise, zoom float64
+}
+
+var homeCamera = camera{angle: 40, rise: 0.18, zoom: 1.15}
+
+// moved gives the camera after the mouse is dragged and the wheel turned.
+func (c camera) moved(dx, dy, wheel float64) camera {
+	c.angle -= dx * turnPerPoint
+	for c.angle < 0 {
+		c.angle += 360
+	}
+	for c.angle >= 360 {
+		c.angle -= 360
+	}
+	c.rise = max(-0.05, min(1.5, c.rise+dy*risePerPoint))
+	for ; wheel >= 1; wheel-- {
+		c.zoom *= zoomPerNotch
+	}
+	for ; wheel <= -1; wheel++ {
+		c.zoom /= zoomPerNotch
+	}
+	c.zoom = max(0.25, min(4, c.zoom))
+	return c
+}
+
+type viewer struct {
+	dir   string
+	asked bool
+
+	models []figure.Model
+	names  []string
+	model  int
+	chosen string // the name the player chose, retained while its files are broken
+
+	motions []string
+	motion  int
+	anim    pose.Animator
+	clock   float64 // seconds into the movement's loop
+
+	paused, slow bool
+	sun          float32
+	part         int
+	cam          camera
+
+	watch   watcher
+	looked  float64 // seconds since the last look at the folder
+	trouble string  // what the last read of the folder reported
+}
+
+// load reads the characters, again if they were read before, and keeps the
+// same one chosen.
+func (v *viewer) load() {
+	figure.Unload(v.models)
+	var said bytes.Buffer
+	v.models = figure.Load(v.dir, v.asked, io.MultiWriter(os.Stderr, &said))
+	v.trouble = strings.TrimSpace(said.String())
+	v.names = v.names[:0]
+	for i := range v.models {
+		v.names = append(v.names, v.models[i].Name)
+	}
+	v.keepChoice()
+	v.anim.Body = v.models[v.model].Body
+}
+
+// keepChoice finds the character the player chose after a reload. The
+// chosen name is kept when a broken character is temporarily left out, so
+// it can be selected again when its files are fixed.
+func (v *viewer) keepChoice() {
+	wanted := v.chosen
+	v.model = keep(wanted, v.names, v.model)
+	found := false
+	for _, name := range v.names {
+		found = found || name == wanted
+	}
+	// With no load error, a missing name was removed or renamed rather than
+	// temporarily rejected. Adopt the valid fallback instead of waiting for
+	// a name that will not return.
+	if wanted == "" || (!found && v.trouble == "") {
+		v.chosen = v.names[v.model]
+	}
+}
+
+// start begins the chosen movement from its lead.
+func (v *viewer) start() {
+	v.anim = pose.Animator{Body: v.models[v.model].Body}
+	v.anim.Settle(pose.Motions[v.motions[v.motion]])
+	v.clock = 0
+}
+
+// turn moves a choice on by one, round the end.
+func turn(at, by, n int) int { return ((at+by)%n + n) % n }
+
+// keys acts on the keys and the mouse for one frame.
+func (v *viewer) keys() {
+	if by := btoi(rl.IsKeyPressed(rl.KeyRight)) - btoi(rl.IsKeyPressed(rl.KeyLeft)); by != 0 {
+		v.model = turn(v.model, by, len(v.models))
+		v.chosen = v.names[v.model]
+		v.anim.Body = v.models[v.model].Body
+	}
+	if by := btoi(rl.IsKeyPressed(rl.KeyDown)) - btoi(rl.IsKeyPressed(rl.KeyUp)); by != 0 {
+		v.motion = turn(v.motion, by, len(v.motions))
+		v.start()
+	}
+	if rl.IsKeyPressed(rl.KeySpace) {
+		v.paused = !v.paused
+	}
+	if rl.IsKeyPressed(rl.KeyS) {
+		v.slow = !v.slow
+	}
+	if rl.IsKeyPressed(rl.KeyL) {
+		v.sun = 1 - v.sun
+	}
+	if rl.IsKeyPressed(rl.KeyF) {
+		v.part = turn(v.part, 1, len(focusNames))
+	}
+	if rl.IsKeyPressed(rl.KeyC) {
+		v.cam = homeCamera
+	}
+	if rl.IsKeyPressed(rl.KeyR) {
+		v.load()
+		v.watch.loaded = stamp(v.dir)
+	}
+	var dx, dy float64
+	if rl.IsMouseButtonDown(rl.MouseButtonLeft) {
+		d := rl.GetMouseDelta()
+		dx, dy = float64(d.X), float64(d.Y)
+	}
+	v.cam = v.cam.moved(dx, dy, float64(rl.GetMouseWheelMove()))
+}
+
+func btoi(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+// advance moves the movement on by the time of one frame.
+func (v *viewer) advance(dt float64) {
+	dt = min(dt, 0.1) // a long stall does not throw the body about
+	if v.slow {
+		dt *= slowShare
+	}
+	if v.paused {
+		dt = 0
+		if rl.IsKeyPressed(rl.KeyPeriod) {
+			dt = stepTime
+		}
+	}
+	if dt > 0 {
+		v.anim.Advance(pose.Motions[v.motions[v.motion]].Loop(v.clock), dt)
+		v.clock += dt
+	}
+}
+
+// look reads the models folder again when its files have changed and
+// settled.
+func (v *viewer) look(dt float64) {
+	if v.looked += dt; v.looked < lookEvery {
+		return
+	}
+	v.looked = 0
+	if v.watch.settled(stamp(v.dir)) {
+		v.load()
+	}
+}
+
+// words draws what is chosen, the keys, and any trouble with the files.
+func (v *viewer) words() {
+	m := &v.models[v.model]
+	speed := "full speed"
+	switch {
+	case v.paused:
+		speed = "stopped"
+	case v.slow:
+		speed = "slow motion"
+	}
+	light := "sun"
+	if v.sun == 0 {
+		light = "shade"
+	}
+	lines := []string{
+		fmt.Sprintf("%d of %d: %s, %s", v.model+1, len(v.models), m.Name, m.Note),
+		fmt.Sprintf("%s   %s   %s   %s", v.motions[v.motion], speed, light, focusNames[v.part]),
+	}
+	for i, l := range lines {
+		rl.DrawText(l, 12, int32(10+i*24), 20, ink)
+	}
+	help := []string{
+		"left, right  character",
+		"up, down  movement",
+		"space  stop and go",
+		".  one step when stopped",
+		"S  slow motion",
+		"L  sun or shade",
+		"F  part to look at",
+		"drag  turn the camera",
+		"wheel  nearer and further",
+		"C  camera back to the start",
+		"R  read the models again",
+	}
+	h := int32(rl.GetScreenHeight())
+	for i, l := range help {
+		rl.DrawText(l, 12, h-int32((len(help)-i)*20)-8, 16, ink)
+	}
+	if v.trouble != "" {
+		said := strings.Split(v.trouble, "\n")
+		if len(said) > 5 {
+			said = append(said[:5], fmt.Sprintf("and %d more", len(said)-5))
+		}
+		for i, l := range said {
+			if len(l) > 120 {
+				l = l[:120] + "..."
+			}
+			rl.DrawText(l, 12, int32(66+i*20), 16, warn)
+		}
+	}
+}
+
+// show opens the window and runs it until it is closed. snap, when not
+// empty, saves a picture of the window to that file and ends.
+func show(dir string, asked bool, model, motion, part string, sun float32, snap string) error {
+	rl.SetTraceLogLevel(rl.LogWarning)
+	rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint | rl.FlagWindowResizable)
+	rl.InitWindow(windowW, windowH, "Emberkeep playground")
+	defer rl.CloseWindow()
+	if !rl.IsWindowReady() {
+		return errors.New("could not open a window")
+	}
+	v := &viewer{dir: dir, asked: asked, motions: pose.MotionNames(), sun: sun, cam: homeCamera}
+	v.load()
+	defer func() { figure.Unload(v.models) }()
+	which, err := pick(model, v.names)
+	if err != nil {
+		return err
+	}
+	v.model = which
+	v.chosen = v.names[which]
+	v.motion = -1
+	for i, name := range v.motions {
+		if name == motion {
+			v.motion = i
+		}
+	}
+	if v.motion < 0 {
+		return fmt.Errorf("there is no movement called %q; the movements are %s", motion, strings.Join(v.motions, ", "))
+	}
+	v.part = -1
+	for i, name := range focusNames {
+		if name == part {
+			v.part = i
+		}
+	}
+	if v.part < 0 {
+		_, err := focusOn(part, pose.Standard)
+		return err
+	}
+	v.start()
+	v.watch.loaded = stamp(dir)
+	v.watch.last = v.watch.loaded
+
+	st, err := newStage()
+	if err != nil {
+		return err
+	}
+	defer st.unload()
+	for frame := 0; !rl.WindowShouldClose(); frame++ {
+		dt := float64(rl.GetFrameTime())
+		if snap != "" {
+			dt = stepTime // the same picture every time
+		} else {
+			v.keys()
+			v.look(dt)
+		}
+		v.advance(dt)
+
+		m := &v.models[v.model]
+		f, err := focusOn(focusNames[v.part], m.Body)
+		if err != nil {
+			return err
+		}
+		from, at := f.eyeAt(v.cam.angle, v.cam.rise, v.cam.zoom)
+		who := &figure.Figure{Model: m, Pose: v.anim.Pose(), Sun: v.sun}
+		rl.BeginDrawing()
+		st.light(who)
+		rl.ClearBackground(sky)
+		st.scene(who, from, at)
+		v.words()
+		rl.EndDrawing()
+
+		if snap != "" && frame >= snapAfter {
+			img := rl.LoadImageFromScreen()
+			if img == nil || img.Width == 0 {
+				return errors.New("could not read the window's picture")
+			}
+			saved := rl.ExportImage(*img, snap)
+			rl.UnloadImage(img)
+			if !saved {
+				return fmt.Errorf("could not save the picture to %s", snap)
+			}
+			return nil
+		}
+	}
+	if snap != "" {
+		return errors.New("the window closed before the picture was taken")
+	}
+	return nil
+}

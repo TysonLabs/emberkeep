@@ -144,13 +144,16 @@ MagicaVoxel. The game writes its own characters out as a starting point, and
 reads yours from a `models` folder. See
 [Making a character](docs/models.md).
 
-To look at a character without loading the world, use the playground. It
-saves a sheet of pictures: a character from every side, a movement one
-moment at a time, or every character side by side.
+To look at a character without loading the world, use the playground. Its
+window shows a character moving, and shows your own character again each
+time you save it in a voxel editor. It also saves sheets of pictures: a
+character from every side, a movement one moment at a time, or every
+character side by side.
 
 ```sh
 make build
-./bin/playground -motion run -out run.png
+./bin/playground                            # the window
+./bin/playground -motion run -out run.png   # a sheet
 ```
 
 See [The playground](docs/playground.md).
