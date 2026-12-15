@@ -57,6 +57,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
 | `-plot` | Show the border of your land from the start |
+| `-grounds` | Go to the training grounds as soon as the land is drawn |
 | `-players N` | In a world of your own: place `N` players' hexagons, from 1 to 18 (default 1) |
 | `-join ADDRESS` | Play on a server: its address, as `192.168.1.20` or `name:port`. Without it you play in a world of your own |
 | `-name NAME` | With `-join`: the name other players see. 1 to 24 letters, digits, spaces, `-` or `_` |
@@ -83,6 +84,7 @@ and your hexagon, and cross ponds on plank bridges.
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam | Pick the block to place |
 | R | Change the brush size | The same |
 | B | Change between build mode and fighting mode | The same |
+| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home | The same |
 | Tab | Free or capture the mouse | The same |
 | Esc | Quit | Quit |
 
@@ -112,6 +114,7 @@ The cursor is free until you hold a mouse button.
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam |
 | R | Change the brush size |
 | B | Change between build mode and fighting mode |
+| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home |
 | Space, Left Ctrl, V, F, Esc | As on foot in first person |
 
 After you look round with the left button, the camera stays where you put
@@ -291,9 +294,36 @@ Other players see your sword and shield in fighting mode, and see your
 blows. The server works out what a blow lands on: a swing takes 10 health
 and a shield slam 25.
 
-Limits for now: there is nothing to hit yet. In first person you do not
-see your own character, only the shapes on the ground. A game and a server
-of different versions cannot play together: update both.
+Limits for now: the only thing to hit is the target in the training
+grounds. In first person you do not see your own character, only the
+shapes on the ground. A game and a server of different versions cannot
+play together: update both.
+
+### The training grounds
+
+![A character with a sword and a shield in a round arena of sand with a brick wall, facing a target dummy with its health above it](docs/images/training-grounds.png)
+
+The training grounds are a small arena with a target dummy to practise
+on. They are the first place of the game that is not the land.
+
+1. Stand beside your own hearth, in the middle of your land. A game
+   starts there. The **T Hearth** hint shows above the action bar.
+2. Press T. The hearth's menu opens.
+3. Click **Go to the training grounds**.
+4. Walk up to the dummy and hit it. Its health shows above it, and each
+   hit shows the health it took.
+5. Press T and click **Go home** to return to where you stood.
+
+- The dummy has 100 health. When a blow takes the last of it, the dummy
+  is whole again.
+- You are in fighting mode in the grounds. Nothing can be built or broken
+  there.
+- On a server, every player who goes is in the same grounds, and sees the
+  others and their blows. Players on the land do not see players in the
+  grounds.
+- The grounds are made new when a server starts. They are not saved.
+- `-grounds` starts a game and goes to the grounds as soon as the land is
+  drawn.
 
 ## What makes it different
 

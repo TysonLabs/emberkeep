@@ -26,8 +26,9 @@ const (
 )
 
 // HearthReach is how far from the middle of their own hearth a player may
-// stand and still travel from it, in blocks.
-const HearthReach = 9.0
+// stand and still travel from it, in blocks. Where a player first stands
+// on their land is in reach.
+const HearthReach = 12.0
 
 // GroundsStart is where a player arrives in the training grounds, and the
 // way they face: towards the target.
