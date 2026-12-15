@@ -1,0 +1,57 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func quiet(string, ...any) {}
+
+func TestOpeningAWorld(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "worlds", "ours")
+	// A folder with no world: a new one is made, with the seed asked for.
+	s, path, err := open(dir, 7, 1, quiet)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Land().Seed != 7 || s.Capacity() != 1 || filepath.Base(path) != worldFile {
+		t.Fatalf("a new world: seed %d, capacity %d, at %s", s.Land().Seed, s.Capacity(), path)
+	}
+	if err := s.Snapshot().SaveFile(path); err != nil {
+		t.Fatal(err)
+	}
+	// The next start loads it, whatever seed is asked for.
+	again, _, err := open(dir, 99, 0, quiet)
+	if err != nil || again.Land().Seed != 7 || !again.World().Same(s.World()) {
+		t.Fatalf("the second start: %v", err)
+	}
+	// With no seed asked for, one is picked, and it is not zero.
+	if r, _, err := open(t.TempDir(), 0, 1, quiet); err != nil || r.Land().Seed == 0 {
+		t.Errorf("a seed picked at random: %v", err)
+	}
+	if _, _, err := open(t.TempDir(), 1<<32, 1, quiet); err == nil {
+		t.Error("a seed over 32 bits was allowed")
+	}
+	if _, _, err := open(t.TempDir(), 1, 99, quiet); err == nil {
+		t.Error("a capacity of 99 was allowed")
+	}
+
+	// A world that cannot be read is never replaced by a new one.
+	os.WriteFile(path, []byte("this is not a world"), 0o644)
+	if _, _, err := open(dir, 7, 1, quiet); err == nil || !strings.Contains(err.Error(), ".bak") {
+		t.Errorf("a damaged world: %v", err)
+	}
+	if data, _ := os.ReadFile(path); string(data) != "this is not a world" {
+		t.Error("a damaged world was written over")
+	}
+	// Nor is one made when only the file from the save before is there.
+	os.Rename(path, path+".bak")
+	if _, _, err := open(dir, 7, 1, quiet); err == nil || !strings.Contains(err.Error(), "half way") {
+		t.Errorf("only a .bak file: %v", err)
+	}
+	if got := addresses(27400); len(got) > 0 && !strings.HasSuffix(got[0], ":27400") {
+		t.Errorf("this computer's addresses: %v", got)
+	}
+}
