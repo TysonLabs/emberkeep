@@ -36,9 +36,15 @@ jobs:
       - name: Format
         run: test -z "$(gofmt -l .)" || (echo "gofmt needed:"; gofmt -l .; exit 1)
       - name: Vet
-        run: go vet ./internal/...
+        run: go vet ./internal/... ./cmd/emberkeep-server/...
       - name: Test
-        run: go test ./internal/...
+        run: go test ./internal/... ./cmd/emberkeep-server/...
+      # The server uses no C code: it builds for every system from here.
+      - name: Build the server
+        run: |
+          for target in linux/amd64 linux/arm64 windows/amd64 darwin/arm64; do
+            CGO_ENABLED=0 GOOS="${target%/*}" GOARCH="${target#*/}" go build -o /dev/null ./cmd/emberkeep-server
+          done
 
   mac:
     name: game (Mac)

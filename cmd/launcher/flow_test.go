@@ -183,7 +183,7 @@ func TestReleaseSourceRequiresHTTPSOrLoopback(t *testing.T) {
 		}
 	}
 
-	c := client()
+	c := web()
 	remote, _ := http.NewRequest(http.MethodGet, "https://releases.example/manifest.json", nil)
 	req, _ := http.NewRequest(http.MethodGet, "http://releases.example/manifest.json", nil)
 	if err := c.CheckRedirect(req, []*http.Request{remote}); !errors.Is(err, http.ErrUseLastResponse) {

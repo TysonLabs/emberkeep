@@ -1,0 +1,227 @@
+package main
+
+import (
+	"errors"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/TysonLabs/emberkeep/internal/host"
+)
+
+// tail takes what a program writes, passes it on, and keeps its last line.
+type tail struct {
+	out  io.Writer         // where it is passed on to; may be nil
+	each func(line string) // told every whole line; may be nil
+
+	mu      sync.Mutex
+	partial []byte
+	last    string
+}
+
+func (t *tail) Write(p []byte) (int, error) {
+	if t.out != nil {
+		t.out.Write(p)
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.partial = append(t.partial, p...)
+	for {
+		i := strings.IndexByte(string(t.partial), '\n')
+		if i < 0 {
+			break
+		}
+		line := strings.TrimSpace(string(t.partial[:i]))
+		t.partial = t.partial[i+1:]
+		if line != "" {
+			t.last = line
+			if t.each != nil {
+				t.each(line)
+			}
+		}
+	}
+	if len(t.partial) > 4096 { // a line with no end is not kept for ever
+		t.partial = t.partial[:0]
+	}
+	return len(p), nil
+}
+
+// lastLine gives the last whole line, at most 200 letters of it.
+func (t *tail) lastLine() string {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return typeInto("", []rune(t.last), 0, 200)
+}
+
+// proc is a program the launcher has started.
+type proc struct {
+	cmd   *exec.Cmd
+	said  *tail
+	stdin io.WriteCloser // for a server: closing it stops the server
+	done  chan struct{}  // closed when the program has ended
+	err   error          // how it ended; read after done is closed
+}
+
+func begin(cmd *exec.Cmd, said *tail) (*proc, error) {
+	quiet(cmd)
+	cmd.Stderr = said
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+	p := &proc{cmd: cmd, said: said, done: make(chan struct{})}
+	go func() {
+		p.err = cmd.Wait()
+		close(p.done)
+	}()
+	return p, nil
+}
+
+// ended says whether the program has ended, and how.
+func (p *proc) ended() (bool, error) {
+	select {
+	case <-p.done:
+		return true, p.err
+	default:
+		return false, nil
+	}
+}
+
+// environment gives the environment for a game or a server: this
+// program's, with the password a server asks for, or with none.
+func environment(password string) []string {
+	var env []string
+	for _, v := range os.Environ() {
+		if !strings.HasPrefix(v, host.PasswordEnv+"=") {
+			env = append(env, v)
+		}
+	}
+	if password != "" {
+		env = append(env, host.PasswordEnv+"="+password)
+	}
+	return env
+}
+
+// choice is how the player chose to play.
+type choice struct {
+	name     string
+	join     string // the server's address; empty to play alone
+	password string
+}
+
+// gameArgs gives the arguments the game is started with. The password is
+// not one of them: it goes in the environment.
+func gameArgs(dir string, c choice) []string {
+	var args []string
+	if c.name != "" {
+		args = append(args, "-name", c.name)
+	}
+	if c.join != "" {
+		// The player's key is kept with the game, so that a launcher told
+		// to use another folder is another player.
+		args = append(args, "-join", c.join, "-key", filepath.Join(dir, "player.key"))
+	}
+	return args
+}
+
+// startGame runs the game.
+func startGame(path, dir string, c choice) (*proc, error) {
+	cmd := exec.Command(path, gameArgs(dir, c)...)
+	cmd.Dir = dir // the game looks for a models folder here
+	cmd.Env = environment(c.password)
+	cmd.Stdout = os.Stdout
+	return begin(cmd, &tail{out: os.Stderr})
+}
+
+// served is what a server the launcher started has said of itself.
+type served struct {
+	mu        sync.Mutex
+	listening bool
+	addrs     []string // where players on this network join
+}
+
+func (s *served) hear(line string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	// A line of the server's log is a date, a time, and what it says.
+	if i := strings.Index(line, host.SaysJoinAt); i >= 0 {
+		if a := strings.TrimSpace(line[i+len(host.SaysJoinAt):]); a != "" && len(s.addrs) < 4 {
+			s.addrs = append(s.addrs, typeInto("", []rune(a), 0, addrMax))
+		}
+	} else if strings.Contains(line, host.SaysListening) {
+		s.listening = true
+	}
+}
+
+func (s *served) state() (listening bool, addrs []string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.listening, append([]string(nil), s.addrs...)
+}
+
+// worldDir is where a server the launcher starts keeps its world.
+func worldDir(dir string) string { return filepath.Join(dir, "world") }
+
+// startServer runs the server program. It stops when its standard input
+// is closed, which also happens if the launcher dies.
+func startServer(path, dir, password string) (*proc, *served, error) {
+	world := worldDir(dir)
+	if err := os.MkdirAll(world, 0o755); err != nil {
+		return nil, nil, err
+	}
+	cmd := exec.Command(path, "-dir", world, "-stop-with-stdin")
+	cmd.Dir = dir
+	cmd.Env = environment(password)
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		return nil, nil, err
+	}
+	// The server writes its log to standard output and what stops it from
+	// starting to standard error. Both are read as one.
+	s := &served{}
+	said := &tail{out: os.Stderr, each: s.hear}
+	cmd.Stdout = said
+	p, err := begin(cmd, said)
+	if err != nil {
+		stdin.Close()
+		return nil, nil, err
+	}
+	p.stdin = stdin
+	return p, s, nil
+}
+
+// stopTime is how long a server is given to save and stop.
+const stopTime = 20 * time.Second
+
+// stop asks a server to save and stop, and waits for it. A server that
+// does not stop in time is ended.
+func (p *proc) stop(wait time.Duration) error {
+	if p.stdin != nil {
+		p.stdin.Close()
+	}
+	select {
+	case <-p.done:
+		return p.err
+	case <-time.After(wait):
+		p.cmd.Process.Kill()
+		<-p.done
+		return errors.New("the server did not stop in time and was ended")
+	}
+}
+
+// why says, for the player, why a program ended with an error.
+func (p *proc) why(what string) string {
+	line := p.said.lastLine()
+	// The server's lines begin with a date and a time.
+	if f := strings.Fields(line); len(f) > 2 && strings.Count(f[0], "/") == 2 && strings.Count(f[1], ":") == 2 {
+		line = strings.Join(f[2:], " ")
+	}
+	line = strings.TrimPrefix(strings.TrimPrefix(line, "emberkeep: "), "emberkeep-server: ")
+	if line == "" {
+		return what + " stopped with an error."
+	}
+	return what + " stopped: " + line
+}

@@ -25,6 +25,18 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/wire"
 )
 
+// PasswordEnv is the environment variable a server's password may be given
+// in, to the server program and to a game, so that it is not in a command
+// line.
+const PasswordEnv = "EMBERKEEP_PASSWORD"
+
+// What the server program says when players can join. A program that
+// starts the server reads these lines, so they do not change.
+const (
+	SaysListening = "listening on "
+	SaysJoinAt    = "players on this network join at "
+)
+
 // DefaultPort is the port a server listens on unless its host says.
 const DefaultPort = 27400
 

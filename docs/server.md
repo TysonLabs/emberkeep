@@ -8,6 +8,14 @@ on. Everyone's game connects to it.
 join it, build, see each other and each other's buildings, leave and come
 back. It has not been tried between two computers, or on Windows.
 
+There are two ways to host. **From the launcher:** press HOST A GAME; the
+server runs while the launcher's window is open. See
+[The launcher and releases](launcher.md). **By itself,** as below: for a
+computer that hosts all day, such as a Mac mini or a Linux box with no
+screen. A release has the server program for Windows, for a Mac with an
+Apple chip, and for Linux (`emberkeep-server-linux-amd64`,
+`emberkeep-server-linux-arm64`).
+
 ## Start it
 
 ```sh
@@ -35,6 +43,7 @@ Stop it with Ctrl-C. It saves the world before it ends.
 | `-addr <address>` | The address to listen on. Default `:27400`: port 27400 on every address of the computer |
 | `-seed <n>` | The seed of a new world. Default: one picked at random. A saved world keeps its own |
 | `-save-every <time>` | How often the world is saved if it changed. Default `1m` |
+| `-stop-with-stdin` | Save and stop when standard input ends. The launcher uses it, so that a server it started never runs on after the launcher has gone. Do not use it for a server started in the background with no input: it stops at once |
 
 ## Join it
 
