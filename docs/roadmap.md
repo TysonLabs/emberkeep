@@ -33,10 +33,10 @@ server that one of them hosts, so the split is being built now. In order:
 | 4 | Saving and backups on the server | Done: saved every minute, with the save before kept |
 | 5 | Builds for Windows, Mac and Linux, checked on every pull request | Done |
 | 6 | The launcher: gets the newest game, checks it, starts it | Done |
-| 7 | Releases published on a version tag | Built, never run: no release has been made. See [The launcher and releases](launcher.md) |
+| 7 | Releases published on a version tag | Done: 0.1.0 is the first. See [The launcher and releases](launcher.md) |
 | 8 | Host and Join in the launcher, and the launcher updating itself | Done on one Mac; not tried on Windows or between two computers |
 
-Until step 3 one program holds both sides.
+A world of your own still runs both sides in one program; a server program runs the server side alone.
 
 ## The foundation for gear, enemies and combat
 

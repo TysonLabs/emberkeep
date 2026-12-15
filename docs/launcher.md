@@ -7,10 +7,21 @@ launcher keeps the game, the server program and itself current.
 
 ![The launcher: the name of the game, one line that says what it did, a field for the player's name, and three buttons: PLAY ALONE, HOST A GAME, JOIN A GAME](images/launcher.png)
 
-**Status.** The launcher, the update check, the release key and the workflow
-that publishes a release are built. **No release has been made yet**, so
-today the launcher has nothing to download. The workflow has never run: the
-first version tag is its first real test.
+**Status.** Built and in use. The first release is 0.1.0, on the
+[releases page](https://github.com/TysonLabs/emberkeep/releases). A launcher
+built from this code fetched it, checked it and installed it on a Mac. The
+launcher has not been run on Windows yet.
+
+## Getting the game
+
+1. Open the [newest release](https://github.com/TysonLabs/emberkeep/releases/latest).
+2. Download the launcher: `emberkeep-launcher-windows-amd64.exe` for
+   Windows, `emberkeep-launcher-darwin-arm64` for a Mac with an Apple chip.
+3. Start it. On Windows, "Windows protected your PC" is shown the first
+   time: choose "More info", then "Run anyway". On a Mac, start it from
+   Terminal: `chmod +x emberkeep-launcher-darwin-arm64`, then
+   `./emberkeep-launcher-darwin-arm64`.
+4. Press PLAY.
 
 ## What it does
 
@@ -208,7 +219,6 @@ until players have it, then sign with the new key and remove the old one.
 
 ## What is not built
 
-- **A first release.** The workflow has not run.
 - **A Mac program a player can double-click.** The Mac files are plain
   programs, not an app in a `.app` folder. They are started from Terminal.
 - **More than one player on one computer.** The launcher keeps one name
