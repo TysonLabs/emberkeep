@@ -356,9 +356,13 @@ forearm. Decided, 15 December 2026: the hands slot stays, and the hand
 becomes a part of its own. Not built.
 
 A character designer, with male and female variants, is a future
-improvement. Models made before it should paint bare skin in one agreed
-colour and keep headwear apart from the face, so they need not be made
-again.
+improvement. Decided, 15 December 2026: the female body has its own head,
+limbs, hands, torso and hips, so it has a distinct look of its own. So
+every armour piece is sculpted once for each body. Both bodies share the
+same joints in name and order, the same moves, and the same size in play
+(the space the player fills), so they play alike. Models made before the
+designer should paint bare skin in one agreed colour and keep headwear
+apart from the face, so they need not be made again.
 
 ### Proposed, not yet decided
 
