@@ -1,0 +1,71 @@
+# Builds and tests the game on every pull request, and on main.
+#
+# The game is played on Windows and hosted on a Mac, and is written on a
+# Mac. Without this, a change that breaks Windows is found when a family
+# tries to play.
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# The jobs only read the code.
+permissions:
+  contents: read
+
+# A new push to a branch stops the run for the push before it.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The world, its rules and the server use no graphics library. They are
+  # checked on Linux, where a server may run, and where a run is quickest.
+  rules:
+    name: rules and server (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Format
+        run: test -z "$(gofmt -l .)" || (echo "gofmt needed:"; gofmt -l .; exit 1)
+      - name: Vet
+        run: go vet ./internal/...
+      - name: Test
+        run: go test ./internal/...
+
+  mac:
+    name: game (Mac)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Vet
+        run: go vet ./...
+      - name: Build
+        run: go build ./cmd/...
+      - name: Test
+        run: go test ./...
+
+  windows:
+    name: game (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Vet
+        run: go vet ./...
+      - name: Build
+        run: go build ./cmd/...
+      - name: Test
+        run: go test ./...

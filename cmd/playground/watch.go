@@ -37,7 +37,11 @@ scan:
 		if !f.IsDir() {
 			continue
 		}
-		if !add(f.Name(), f) {
+		// A folder is in the stamp by its name alone. Its own time is left
+		// out: Windows changes it a moment after a file in it is written,
+		// which would look like a second change. The files show every change.
+		lines = append(lines, f.Name()+"\x00folder")
+		if len(lines) >= maxWatched {
 			break
 		}
 		files, err := os.ReadDir(filepath.Join(dir, f.Name()))
