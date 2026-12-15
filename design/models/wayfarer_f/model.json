@@ -1,0 +1,84 @@
+{
+  "name": "Wayfarer (female)",
+  "note": "test sculpt: starter gear on the female body, #70 proportions approved 2026-12-15",
+  "voxels_per_block": 32,
+  "vary_shades": true,
+  "smooth": [
+    "#1e1818",
+    "#261c18",
+    "#566e80",
+    "#603e30",
+    "#a87458",
+    "#c48e6c",
+    "#dea882",
+    "#f0f0ea",
+    "#f6f6f0"
+  ],
+  "weapon_raise": 0.5,
+  "parts": {
+    "forearm": {
+      "file": "forearm.vox",
+      "joint": [
+        8,
+        8,
+        16
+      ]
+    },
+    "head": {
+      "file": "head.vox",
+      "joint": [
+        18.0,
+        18.0,
+        8.0
+      ]
+    },
+    "hips": {
+      "file": "hips.vox",
+      "joint": [
+        18,
+        10,
+        8
+      ]
+    },
+    "shin": {
+      "file": "shin.vox",
+      "joint": [
+        9,
+        13,
+        24
+      ]
+    },
+    "thigh": {
+      "file": "thigh.vox",
+      "joint": [
+        9,
+        9,
+        24
+      ]
+    },
+    "torso": {
+      "file": "torso.vox",
+      "joint": [
+        18,
+        10,
+        0
+      ]
+    },
+    "upper_arm": {
+      "file": "upper_arm.vox",
+      "joint": [
+        10,
+        8,
+        18
+      ]
+    },
+    "weapon": {
+      "file": "weapon.vox",
+      "joint": [
+        3,
+        7,
+        4
+      ]
+    }
+  }
+}
