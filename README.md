@@ -158,6 +158,13 @@ make build
 
 See [The playground](docs/playground.md).
 
+### The launcher
+
+A small program that gets the newest version of the game, checks that it is
+the real one, and starts it. It is built, but no release has been made yet,
+so today it has nothing to download. See
+[The launcher and releases](docs/launcher.md).
+
 ### The land
 
 The world is made of hexagons of land, 5 acres each (see
