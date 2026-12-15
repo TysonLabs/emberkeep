@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/host"
+	"github.com/TysonLabs/emberkeep/internal/logfile"
 	"github.com/TysonLabs/emberkeep/internal/update"
 )
 
@@ -46,6 +47,8 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	case "game": // a game that is played and closed
 		fmt.Fprintln(os.Stderr, strings.Join(os.Args[1:], " ")+"|"+os.Getenv(host.PasswordEnv))
+	case "logs": // a program that says where it was told to keep its logs
+		fmt.Fprintln(os.Stderr, "game:"+os.Getenv(logfile.GameEnv)+" server:"+os.Getenv(logfile.ServerEnv))
 	}
 	os.Exit(0)
 }
@@ -126,10 +129,10 @@ func TestHowTheGameIsStarted(t *testing.T) {
 		}
 		return n, value
 	}
-	if n, v := count(environment("hearth")); n != 1 || v != "hearth" {
+	if n, v := count(environment("hearth", "", "")); n != 1 || v != "hearth" {
 		t.Errorf("with a password: %d of them, %q", n, v)
 	}
-	if n, _ := count(environment("")); n != 0 {
+	if n, _ := count(environment("", "", "")); n != 0 {
 		t.Errorf("with no password, %d are passed on", n)
 	}
 
@@ -403,4 +406,57 @@ func TestANewerLauncher(t *testing.T) {
 			t.Errorf("%+v", st)
 		}
 	})
+}
+
+func TestWhereTheLogsGo(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv(logfile.GameEnv, "")
+	t.Setenv(logfile.ServerEnv, "")
+	kept, err := logfile.Open(logOf(dir, "launcher.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	llog = kept
+	defer func() { llog.Close(); llog = nil }()
+
+	// A game is told to keep its log beside the launcher's, and what it
+	// prints when it fails is kept in the launcher's log.
+	t.Setenv(actEnv, "logs")
+	p, err := startGame(os.Args[0], dir, choice{name: "Ann", password: "hearth"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wait(t, "the game to end", func() bool { over, _ := p.ended(); return over })
+	want := "game:" + filepath.Join(dir, "logs", "game.log") + " server:"
+	if got := p.said.lastLine(); got != want {
+		t.Errorf("the game was told %q, want %q", got, want)
+	}
+	if got, _ := os.ReadFile(logOf(dir, "launcher.log")); !strings.Contains(string(got), want) || strings.Contains(string(got), "hearth") {
+		t.Errorf("the launcher's log holds %q", got)
+	}
+	// A server likewise.
+	s, _, err := startServer(os.Args[0], dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wait(t, "the server to end", func() bool { over, _ := s.ended(); return over })
+	if got, want := s.said.lastLine(), "game: server:"+filepath.Join(dir, "logs", "server.log"); got != want {
+		t.Errorf("the server was told %q, want %q", got, want)
+	}
+	// Where a player has said where a log goes, that is kept.
+	t.Setenv(logfile.GameEnv, "mine.log")
+	for _, v := range environment("", logfile.GameEnv, "theirs.log") {
+		if v == logfile.GameEnv+"=theirs.log" {
+			t.Error("the player's own choice of log was put aside")
+		}
+	}
+	// What the flow says is in the log, but not each step of a download.
+	f := &flow{}
+	f.set(status{stage: downloading, note: "Getting version 0.2.0."})
+	f.set(status{stage: downloading, note: "Getting version 0.2.0: half way."})
+	f.set(status{stage: ready, note: "Version 0.2.0 is ready."})
+	got, _ := os.ReadFile(logOf(dir, "launcher.log"))
+	if !strings.Contains(string(got), "Getting version 0.2.0.\n") || strings.Contains(string(got), "half way") || !strings.Contains(string(got), "Version 0.2.0 is ready.") {
+		t.Errorf("the launcher's log holds %q", got)
+	}
 }

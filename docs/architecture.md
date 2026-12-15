@@ -59,6 +59,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/server` | Owns a world, its land and its players. The one place a block changes. Takes requests, decides by the rules of the land, and tells every player what changed. No window, no network, no graphics library |
 | `internal/update` | Finds a release, checks its signature, downloads a file and checks it, and keeps each version in a folder. No graphics library |
 | `internal/version` | The version a program was built as. A release sets it |
+| `internal/logfile` | A program's log file: keeps the logs of the runs before, stops at a size, takes crash output. No graphics library. See [Logs](logs.md) |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |

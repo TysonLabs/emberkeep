@@ -57,6 +57,9 @@ func (f *flow) status() status {
 
 func (f *flow) set(s status) {
 	f.mu.Lock()
+	if s.stage != f.st.stage || (s.note != f.st.note && s.stage != downloading) {
+		llog.Printf("%s", s.note)
+	}
 	f.st = s
 	f.mu.Unlock()
 }

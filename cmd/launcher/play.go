@@ -6,11 +6,13 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/host"
+	"github.com/TysonLabs/emberkeep/internal/logfile"
 )
 
 // tail takes what a program writes, passes it on, and keeps its last line.
@@ -91,8 +93,9 @@ func (p *proc) ended() (bool, error) {
 }
 
 // environment gives the environment for a game or a server: this
-// program's, with the password a server asks for, or with none.
-func environment(password string) []string {
+// program's, with the password a server asks for, or with none, and with
+// where the program is to keep its log, unless that is set already.
+func environment(password, logEnv, logPath string) []string {
 	var env []string
 	for _, v := range os.Environ() {
 		if !strings.HasPrefix(v, host.PasswordEnv+"=") {
@@ -102,7 +105,39 @@ func environment(password string) []string {
 	if password != "" {
 		env = append(env, host.PasswordEnv+"="+password)
 	}
+	if logEnv != "" && os.Getenv(logEnv) == "" {
+		env = append(env, logEnv+"="+logPath)
+	}
 	return env
+}
+
+// llog is the launcher's own log. It is nil when none is kept.
+var llog *logfile.Log
+
+// logOf gives where a program the launcher starts keeps its log.
+func logOf(dir, name string) string { return filepath.Join(logfile.Dir(dir), name) }
+
+// openFolder shows a folder in the system's file browser.
+func openFolder(dir string) error {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	name := "xdg-open"
+	switch runtime.GOOS {
+	case "windows":
+		name = "explorer.exe"
+		if root := os.Getenv("SystemRoot"); root != "" {
+			name = filepath.Join(root, "explorer.exe")
+		}
+	case "darwin":
+		name = "/usr/bin/open"
+	}
+	cmd := exec.Command(name, dir)
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	go cmd.Wait() // the file browser says nothing useful when it ends
+	return nil
 }
 
 // choice is how the player chose to play.
@@ -131,9 +166,10 @@ func gameArgs(dir string, c choice) []string {
 func startGame(path, dir string, c choice) (*proc, error) {
 	cmd := exec.Command(path, gameArgs(dir, c)...)
 	cmd.Dir = dir // the game looks for a models folder here
-	cmd.Env = environment(c.password)
+	cmd.Env = environment(c.password, logfile.GameEnv, logOf(dir, "game.log"))
 	cmd.Stdout = os.Stdout
-	return begin(cmd, &tail{out: os.Stderr})
+	// What the game prints when it fails is kept in the launcher's log.
+	return begin(cmd, &tail{out: io.MultiWriter(os.Stderr, llog)})
 }
 
 // served is what a server the launcher started has said of itself.
@@ -174,7 +210,7 @@ func startServer(path, dir, password string) (*proc, *served, error) {
 	}
 	cmd := exec.Command(path, "-dir", world, "-stop-with-stdin")
 	cmd.Dir = dir
-	cmd.Env = environment(password)
+	cmd.Env = environment(password, logfile.ServerEnv, logOf(dir, "server.log"))
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
 		return nil, nil, err
