@@ -1,0 +1,469 @@
+# User interface standards
+
+How every screen of Emberkeep looks and behaves: the game's HUD and menus,
+and the launcher. A session that builds or changes any screen reads this
+first.
+
+**Status.** These are standards and plans. The UI kit is built, and little
+uses it yet. The launcher still draws flat buttons in a pixel font. "What
+is built today" lists what there is.
+
+**The direction is decided.** Tyson saw a mock-up drawn from this document
+on 15 December 2026 and chose to keep its style: dark warm panels, gold
+and copper accents, a serif for titles and a condensed sans-serif for
+text. That mock-up is the reference for the look. See "The approved
+mock-up".
+
+**Where this came from.** Tyson's design feedback of 15 December 2026: a
+written standard, two pictures of game menus, and two pictures of a new
+launcher. The pictures are in "Reference pictures". The standard is
+recorded as given. Where a picture shows something that the
+[game design](design.md) has decided differently, the game design wins:
+see "Where the pictures and the game design differ".
+
+## How to use this document
+
+- **Building a screen:** take a work package from "Work packages". Each
+  says what it needs first and whether it can start now.
+- **A number or colour you need is missing:** add it to "Tokens" in the
+  same pull request. Do not put a one-off value in a screen.
+- **A choice is listed under "Open decisions":** it is Tyson's. Build what
+  does not depend on it, and ask.
+- **Changing a standard:** change this document in the same pull request.
+
+## The idea
+
+A refined fantasy HUD that could sit in a voxel world.
+
+- Clean, slightly stylised panels with soft edges and a little depth.
+- **Not voxel UI.** Blocky panels and pixel letters hurt reading.
+- **Not realistic either.** No leather, metal or parchment photographs.
+- The UI belongs to the world and does not compete with it. The land stays
+  the brightest and most detailed thing on the screen.
+
+## Tokens
+
+One set of values for the game and the launcher. They are **starting
+values**, read off the reference pictures and the launcher of today; they
+change here, in one place.
+
+### Colour
+
+| Token | Value | Use |
+|---|---|---|
+| `panel` | `#1C1814` at 70–85% opacity | The body of every panel. Dark warm brown to charcoal |
+| `panelRaised` | `#2A241E` | A slot, a field, a row inside a panel |
+| `border` | `#6B5A3A` | The line round a panel or a slot |
+| `gold` | `#D9A441` | Titles, the selected outline, interactive highlights |
+| `copper` | `#C8742C` | A second accent, for the primary button and active states |
+| `ember` | `#FF8A24` | The game's own orange: the logo, a call to action. In the launcher today |
+| `text` | `#ECE4D6` | Primary text: warm off-white |
+| `textDim` | `#968E84` | Secondary text and labels |
+| `danger` | `#E86050` | Damage, low health, an error, a destructive button |
+| `good` | `#5CB85C` | Up to date, learned, online |
+| `scrim` | black at 45% | Drawn over the world behind a full-screen menu |
+
+- Accents are warm gold or copper. Reds and earth tones are for damage,
+  health and important states.
+- Quality colours for gear (common, uncommon, ember-forged) are not chosen:
+  see "Open decisions".
+- Colour is never the only signal. A state also has a shape, an icon or a
+  word, so the colour-blind modes in Settings need no redesign.
+
+### Type
+
+- A clear, slightly condensed sans-serif, or a clean fantasy-leaning face,
+  that reads well at small sizes. **No decorative face for working text.**
+- **The pixel font goes.** The launcher and the game use the graphics
+  library's built-in pixel font today. Both move to the chosen faces.
+- A serif display face for titles only (EMBERKEEP, SKILLS, CHARACTER), as
+  the pictures show.
+- The faces are not chosen: see "Open decisions". A face must have a
+  licence that lets it ship inside the game (such as the SIL Open Font
+  License), and its licence file goes in the repository beside it.
+
+| Token | Size at 100% scale | Use |
+|---|---|---|
+| `title` | 32 px | The title of a full-screen menu |
+| `heading` | 20 px | A panel's heading, a button's label |
+| `body` | 16 px | Text, tooltips |
+| `small` | 13 px | Labels, key hints, stack counts. Nothing is smaller |
+
+### Shape, depth and space
+
+| Token | Value | Rule |
+|---|---|---|
+| `radius` | 6 px | **Every** panel, slot, button and field. One value |
+| `borderWidth` | 1 px, 2 px when selected | One weight for all panels |
+| `shadow` | soft, 8 px, black at 40% | Under every panel. Or a very slight inner bevel. One style |
+| `grid` | 4 px | Every padding and margin is a multiple of 4. Prefer 8, 16, 24 |
+| `texture` | optional | A very light noise or paper grain on panels, so they are not dead flat |
+
+### Icons
+
+- 32 to 48 px, one size within one screen.
+- A clear silhouette that reads at a glance.
+- Slightly stylised, and related to the voxel art of the characters and
+  items **without being plain cubes**.
+- The same icon for the same thing everywhere: the action bar, the skills
+  menu, the map, tooltips.
+- Icons are original work made for Emberkeep. The pictures here show a
+  style; no icon is copied from them or from another game.
+
+### Motion and time
+
+| Token | Value |
+|---|---|
+| `tooltipDelay` | 150–200 ms |
+| `hoverScale` | up to 1.04 |
+| `fade` | 120 ms for a panel opening or closing |
+
+"Reduced motion" in Settings turns off scaling, sweeps and fades.
+
+## Interaction
+
+| State | How it looks |
+|---|---|
+| Hover | Brighter, with a slight scale or a gold border |
+| Selected or active | A gold or copper outline and a soft glow |
+| Disabled | 40–50% opacity |
+| Pressed | The hover look, moved down 1 px |
+
+- **Tooltips** come quickly (`tooltipDelay`): a dark panel with a clear
+  title and a short description.
+- **Keyboard and gamepad.** Every major panel is fully usable without a
+  mouse: a visible focus, movement between controls, confirm and back.
+- **Scaling.** The UI scales cleanly with the screen, and has a UI scale
+  setting of at least 100% to 150%. Sizes in this document are at 100%.
+- **Escape** closes the top panel. Each full-screen menu shows its key
+  hints (`ESC Close`), as the skills picture does.
+
+### Layers
+
+From the top down:
+
+1. The action bar and critical combat elements. Always on top.
+2. Tooltips and anything being dragged.
+3. Full-screen menus: inventory, character, skills, map, settings. They
+   draw `scrim` over the world, which stays faintly visible.
+4. The world.
+
+### Sound
+
+Subtle and consistent: one sound each for open, close, hover and confirm.
+Nothing loud or cartoonish, unless that becomes a deliberate tone. No
+sound exists in the game yet (roadmap, foundation step I).
+
+## The game's screens
+
+Build order, as given:
+
+1. Action bar and basic inventory (the core loop)
+2. Character pane (equipment and stats)
+3. Skills menu
+4. Map
+5. Settings (may start small and grow)
+
+### Action bar
+
+**Decided: the action bar has two modes, and they are kept apart.**
+
+| Mode | What its bar holds | Where it is used |
+|---|---|---|
+| **Fighting mode** | The skills of the weapon in the player's hands | In dungeons. Fighting is not expected anywhere else today |
+| **Build mode** | Blocks | On the player's own land only |
+
+- The two are distinct kinds of bar, so that they are easy to manage and
+  never confused. **A slot belongs to one mode.** A block never sits on
+  the fighting bar, and a skill never sits on the build bar.
+- **One bar is on screen at a time.** The mode is always named beside the
+  bar, in words, and the key that changes it is shown.
+- **B changes the mode.** Decided.
+- **Build mode is refused away from the player's own land.** Decided.
+  Pressing B there does not change the mode, and the game says why in one
+  short line.
+- **Fighting outside dungeons is not planned.** Decided for now: no need is
+  seen for fighting mode outside a dungeon. **If monsters or combat are
+  ever added to the open world, a fight ends build mode:** a player who
+  is attacked while building is put in fighting mode.
+- The block hotbar of today is the build bar. The fighting bar does not
+  exist yet.
+- Each mode has its own code and its own settings: a change to one does
+  not touch the other.
+
+For both bars:
+
+- **Where:** bottom centre, always visible.
+- **Slots:** 8 to 12; 10 is recommended. The build bar has 8 today. How
+  many the fighting bar has, beyond the four skills a weapon has in use,
+  is open.
+- **Size:** large enough that an icon reads at a glance. The key for a
+  slot is clearly shown on it or under it.
+- **Feedback:** a cooldown sweep, what a skill costs, and a clear "ready"
+  state.
+- **A second bar,** smaller or hidden by default, for consumables and
+  utility. Optional.
+
+### Character pane
+
+- **Layout:** equipment slots at the left, round a figure of the character
+  (a "paper doll"). Stats and attributes at the right or below.
+- **Slots:** a clear silhouette for each, in the style of the voxel gear.
+  **An empty slot still shows what goes in it.**
+- **Stats:** primary stats in one group, derived stats (damage, armour,
+  resistances) in another. The most important numbers are large.
+- **Comparison:** hovering an item in the inventory shows a clean
+  comparison with the piece now worn.
+- The figure is the player's real character with its real gear, drawn by
+  the game.
+
+### Inventory
+
+- **Grid:** 6 by 8 or 8 by 8 slots. Pages or bags may come later.
+- **Filters:** at least weapons, armour, consumables and materials.
+- **Stacks:** the count is clearly shown on the slot.
+- **Drag and drop,** with a ghost of the item under the cursor.
+- **Quick actions:** right-click equips or uses. Shift-click moves an item
+  between the inventory and the character pane.
+
+### Skills menu
+
+- **Layout:** one of two, not both: a tree or constellation, or a list in
+  categories with large icons. The reference picture is a list in rows,
+  with lines that join each skill to the next. See "Open decisions".
+- **Icons:** the same as on the action bar.
+- **States:** locked, available, learned and maxed. Each is told apart at
+  once, and not by colour alone: the picture uses a padlock with the level
+  needed, a tick, and an "active" tag.
+- **Tooltip or side panel:** the current rank, a preview of the next
+  rank, and what is required.
+
+### Map
+
+- A full-screen overlay. The world is still faintly visible behind it.
+- The player's marker is clear. The map is centred on the player, or one
+  key centres it.
+- Icons for places, quests and discoveries are in the common icon style.
+- At least two or three zoom levels: local, regional, world.
+- Optional: fog over what is not yet discovered, in a form that suits the
+  voxel world. The land already has a fogged outer ring.
+
+### Settings
+
+- **Categories:** Gameplay, Controls, Graphics, Audio, Accessibility.
+- Sliders and toggles preview at once where they can, above all graphics
+  and UI scale.
+- **Key bindings** for keyboard and for gamepad.
+- **Accessibility:** UI scale, colour-blind modes, subtitle options and
+  reduced motion.
+
+## The launcher
+
+The launcher follows every standard above. It keeps its warm orange and
+gold on a dark ground, and loses the pixel font.
+
+### What changes from the launcher of today
+
+| Change | State today |
+|---|---|
+| A readable font in place of the pixel font | Not built |
+| The version, and whether it is up to date, shown as a status | Partly: one line of text says what the check did |
+| The player's name saved and loaded | **Built** (`launcher.json`) |
+| **Recent hosts:** a list of servers joined before, so nobody types an address again | Not built. Only the last address is kept |
+| **Settings** | Not built. May start as a small panel: resolution, full screen, UI scale |
+| **Changelog** | Not built |
+| **Discord** link | Not built. There is no invitation link yet |
+| An explicit **Quit** | Not built. The window's own close button is used |
+| A clearer order of importance, and more even spacing | Not built |
+| **Logs** button | **Built:** it opens the folder of log files. It needs a place in the new layout, with Settings, Changelog and Discord |
+
+### Order to build in, as given
+
+1. The version shown, and a basic check for an update
+2. The player's name saved and loaded
+3. The recent hosts list
+4. A Settings button, even if its panel is small
+5. A Discord link and a short changelog
+
+Items 1 and 2 work today and need only the new look.
+
+### Two layouts
+
+Not chosen: see "Open decisions".
+
+- **Version 1, with more on show.** The three buttons of today stay
+  prominent: PLAY ALONE, HOST A GAME, JOIN A GAME. The version, recent
+  hosts, Settings, Changelog and Discord sit at the side and below. Quit
+  is at the bottom.
+- **Version 2, cleaner and centred.** One large PLAY, with HOST and JOIN
+  smaller under it. Version, recent servers, Settings and Discord are
+  quieter, so the screen is less crowded.
+
+### Recent hosts
+
+- A row for each server joined: its address and when it was last joined.
+  Choosing a row joins it.
+- Emberkeep's servers are private and have no name of their own, so a row
+  shows the address. A name the player gives a server is an open decision.
+- The rows of the Version 2 picture show players online and ping. A
+  launcher cannot know these today: a server answers nobody before the
+  join. Not planned.
+- The list is kept in `launcher.json`, newest first, with a small limit.
+- A password is never kept.
+
+## What is built today
+
+| Screen | Today | Where in the code |
+|---|---|---|
+| Block hotbar | Eight blocks, bottom centre, a number on each slot | `cmd/emberkeep/scene.go` |
+| HUD text | Lines of plain white text, top left: help, status, tools | `cmd/emberkeep/main.go` |
+| The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, keyboard focus, UI scale 100% to 150%. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
+| Inventory, character pane, skills, map, settings | Nothing | |
+| Launcher | Four screens: home, join, host, hosting. Flat buttons, text fields, the pixel font | `cmd/launcher/window.go` |
+
+Neither program has an icon set, gamepad support or a sound. The kit has
+a UI scale, and no screen sets it yet.
+
+## Where the pictures and the game design differ
+
+The pictures were drawn from the written standard, without the game
+design. They are right about **look and layout**. Their **content** is
+only an example. A session must not build these parts from a picture:
+
+| The picture shows | The game design says | Build this |
+|---|---|---|
+| A class and a title: "Emberwarden", "Stoneguard" | There are no classes. The weapon is the role | No class anywhere. Show the player's name and level, and the weapon held |
+| Skills in Combat, Nature, Arcane, Crafting and Survival, bought with skill points | Skills belong to a weapon type. Using the weapon levels it; levels unlock skills. Six skills for a weapon type, four in use | Skills grouped by weapon family and weapon type. No skill points |
+| "Respec all" for 10,000 coins | A player picks four of six skills freely, outside combat. Perks at levels 3, 5, 7 and 9 are picked from two | No cost to change skills. Whether a perk can be picked again is not decided |
+| Ranks on a skill ("Rank 2 / 3") | A weapon type has levels, and a mastery at level 10 makes one skill stronger | Show the weapon's level, and mark the mastered skill |
+| Level 24, level 12 | Levels are capped at 10 for now | The real level |
+| Gold coins, and a coin total | **There is no coin.** The currency is ember essence | An ember essence total |
+| Eight gear slots: head, torso, legs, feet, main hand, off hand, amulet, ring | **Seven slots:** weapon, head, chest, arms, hands, legs, charm. A sword and shield is one item. Legs and boots are one piece | The seven slots of the game design |
+| A weight limit on the inventory | Nothing about weight | No weight, unless it is decided |
+| Inventory tabs: Items, Tools, Materials, Quest | The standard asks for weapons, armour, consumables, materials | The standard's filters. Tools and quest items when they exist |
+| ATK and DEF numbers | Gear gives damage, armour and health. Traits are proposed | Stats as the game design has them when characters are built (roadmap 7) |
+| A blocky character with a cube head | The character has human proportions in a heroic style, about six heads high | The game's own character |
+| Pickaxes, ingots, potions, apples | No tools, food or potions are designed | Only items the game has |
+| Servers with names, players online and ping | Private servers for a family or friends, joined by address | Addresses and when they were last joined |
+| Port 27015 | Emberkeep's port is 27400 | 27400 |
+| Mottoes under the name | None is decided | No motto until one is chosen |
+| "Character name" | A player has a name, and no separate character | "Your name" |
+
+## Open decisions
+
+Tyson's to make. A session does not choose for him.
+
+1. **The launcher's layout:** Version 1 (three buttons, more on show) or
+   Version 2 (one large PLAY).
+2. **The fonts:** one face for text, and one for titles. The approved
+   mock-up uses Cinzel for titles and Barlow Semi Condensed for text, both
+   under the SIL Open Font License. They were shown and not named in the
+   approval, so confirm them before U0 puts them in the game.
+3. **The fighting bar's slots.** Decided: fighting and building are two
+   separate modes, each with a bar of its own. Still open: the standard
+   asks for 8 to 12 slots, and a weapon has four skills in use. What else
+   is on the fighting bar: the basic attack, the dodge, consumables? The
+   mock-up shows six: the attack, four skills and the roll.
+13. Decided: B changes between fighting mode and build mode, and build
+    mode is refused away from the player's own land.
+14. Decided: fighting mode is not needed outside dungeons for now. If
+    open-world monsters or combat are ever added, a fight ends build mode.
+15. **Which bar is shown in the open world, away from the player's own
+    land and outside a dungeon?** Build mode is refused there and no
+    fighting is expected. Proposed: the fighting bar, since that is where
+    a player changes weapon and picks the four skills in use.
+4. **The skills menu:** a tree, or a list in categories. The picture is a
+   list in rows.
+5. **Quality colours** for common, uncommon and ember-forged gear.
+6. **Weight** in the inventory: yes or no.
+7. **A name for a recent host,** given by the player: yes or no.
+8. **Discord:** the invitation link.
+9. **The changelog's source:** the notes of each release on GitHub, or a
+   file in the repository.
+10. **The launcher's window:** the system's own frame as today, or a frame
+    the launcher draws itself, as the Version 1 picture shows.
+11. **A motto** under the name, if any.
+12. **Gamepad:** which pads are supported first, and whether the launcher
+    needs one too.
+
+## Work packages
+
+Sized so that separate sessions can take one each. A package is one pull
+request, or a small stack. "Needs" is what must be merged first.
+
+| # | Package | Needs | Can start now |
+|---|---|---|---|
+| U0 | **The UI kit.** A package the game and the launcher share: the tokens above, the fonts, a panel, a button, a text field, a slot, a tooltip, focus for keyboard, UI scale. A sheet of every part in every state, as a picture, for review | Decision 2 | **Built.** Fonts: Cinzel Bold for titles, Barlow Semi Condensed for the rest; confirm them (decision 2) |
+| L1 | **The launcher in the new look,** in the chosen layout: status of the version, name, the three ways to play, Quit, a place for Logs | U0, decision 1 | After U0 |
+| L2 | **Recent hosts** in the launcher: kept, listed, joined with one press | — for the data; L1 for the look | Yes: the list in `launcher.json` and its tests need no new look |
+| L3 | **The launcher's Settings panel:** UI scale first. Resolution and full screen need the game to take them | U0, G6 | After U0 |
+| L4 | **Changelog and Discord** in the launcher | L1, decisions 8 and 9 | No |
+| G1 | **The build bar:** today's block hotbar drawn with the kit, with its slots, key hints, selected state and the "build mode" tag | U0 | After U0 |
+| G1b | **The two modes:** a mode in the game's state, B to change it, build mode refused off the player's own land, and one bar shown at a time. The fighting bar may be empty until combat exists | G1 | After G1 |
+| G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
+| G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | After U0. The server already knows the land |
+| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | After U0 |
+| G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | No |
+| G5 | **Character pane** | G4, and armour as items (foundation F) | No |
+| G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | No |
+| G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | No |
+| A1 | **Gamepad** through every panel | U0, decision 12 | No |
+| A2 | **UI sounds** | Sound (foundation I) | No |
+
+**Where the kit goes.** `cmd/internal/ui`, beside `cmd/internal/figure`:
+it draws with the graphics library, so it is not under `internal/`, where
+packages do not use it. Tokens are Go constants in one file.
+
+**Each UI pull request:**
+
+- uses tokens and kit parts only, with no colour or size of its own;
+- adds or updates a picture in `docs/images`, taken by the program itself
+  (`-screenshot` for the game, `-snap` for the launcher);
+- works with the keyboard alone;
+- is checked at 100% and at 150% scale;
+- updates this document: "What is built today", and the package's row.
+
+## The approved mock-up
+
+A design canvas with six boards, drawn from the tokens here and from the
+game design: the launcher in both layouts, the HUD in fighting mode, the
+HUD in build mode, the character pane with the inventory, and the skills
+menu. Tyson approved its style on 15 December 2026.
+
+- It is at <https://claude.ai/artifact/MKC6VuXHs6UGpPXvjsBCWR>. It is
+  private to Tyson's account: a session of his can read it; nobody else
+  can open the link.
+- Its content follows the game design: seven gear slots, ember essence,
+  skills by weapon, recent hosts by address.
+- **Stand-ins in it, not decisions:** the world behind the panels, the
+  figure of the character, the line icons, the names and numbers of
+  skills and stats, and the colours of gear quality.
+- Where the mock-up and the older pictures below differ, the mock-up wins
+  for look, and the game design wins for content.
+
+## Reference pictures
+
+Made outside the project to show a look. They are **not** screenshots and
+not a specification of content. Nothing in them is used as an asset.
+
+**Skills menu.** For the panel style, the states of a skill, the detail
+panel at the right, and the key hints.
+
+![A mock-up of a skills menu: a title, rows of skill icons joined by lines, some with a tick and some with a padlock and a level, a tall panel at the right that describes one skill and its next rank, and key hints in the corners](images/ui-ref-skills.jpg)
+
+**Character pane and inventory.** For the two panels side by side over a
+dimmed world, the slots round the figure, the grid, the counts on stacks
+and the tabs.
+
+![A mock-up of a character pane and an inventory: at the left a figure with gear slots on both sides and a block of stats below; at the right a grid of items with counts, tabs above it and a bar and a total below](images/ui-ref-character-inventory.jpg)
+
+**Launcher, Version 1.** More on show.
+
+![A mock-up of a launcher: the name of the game, a name field, three buttons to play alone, host or join, a panel of recent hosts with addresses and when each was joined, buttons for settings, changelog and Discord, and a quit button](images/ui-ref-launcher-v1-dense.jpg)
+
+**Launcher, Version 2.** Cleaner and centred.
+
+![A mock-up of a launcher: a flame and castle mark over the name of the game, a name field, one large play button with smaller host and join buttons under it, the version and a list of recent servers at the right, and small buttons for settings and Discord](images/ui-ref-launcher-v2-centred.jpg)
+
+A picture of the action bar was described with these and has not been
+added to the repository.
