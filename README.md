@@ -58,6 +58,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
+| `-hits` | With `-screenshot -grounds`: land blows on the dummy just before the picture, to check how a hit looks |
 | `-players N` | In a world of your own: place `N` players' hexagons, from 1 to 18 (default 1) |
 | `-join ADDRESS` | Play on a server: its address, as `192.168.1.20` or `name:port`. Without it you play in a world of your own |
 | `-name NAME` | With `-join`: the name other players see. 1 to 24 letters, digits, spaces, `-` or `_` |

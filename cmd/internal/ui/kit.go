@@ -212,6 +212,21 @@ func (k *Kit) Label(x, y float32, text string, size Size, face Face, c color.RGB
 	rl.DrawTextEx(k.faces[face], text, rl.NewVector2(k.px(x), k.px(y)), float32(size)*k.scale, k.track(face, size), c)
 }
 
+// Outlined draws text with a dark outline round it and a shadow below,
+// so it reads over any ground: a number over a target in the world. The
+// outline and shadow take the text's opacity, so they fade with it.
+func (k *Kit) Outlined(x, y float32, text string, size Size, face Face, c color.RGBA) {
+	dark := Ground
+	dark.A = c.A
+	shade := Ground
+	shade.A = uint8(int(c.A) * 3 / 5)
+	k.Label(x, y+OutlineWidth+ShadowDrop, text, size, face, shade)
+	for _, d := range [8][2]float32{{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}} {
+		k.Label(x+d[0]*OutlineWidth, y+d[1]*OutlineWidth, text, size, face, dark)
+	}
+	k.Label(x, y, text, size, face, c)
+}
+
 // LabelIn draws one line of text in the middle of a box.
 func (k *Kit) LabelIn(r Rect, text string, size Size, face Face, c color.RGBA) {
 	w := k.Measure(text, size, face)
@@ -517,21 +532,38 @@ func (k *Kit) keyCap(x, y float32, key string, word color.RGBA) float32 {
 // Bar draws a bar that is part full: health, the way to a level, a
 // download.
 func (k *Kit) Bar(r Rect, share float32, c color.RGBA) {
-	if !(share > 0) {
-		share = 0
-	}
-	if share > 1 {
-		share = 1
-	}
+	k.BarTrail(r, share, 0, c)
+}
+
+// BarTrail draws a bar that is part full, with a pale trail behind the
+// fill out to trail: what was just lost. A trail no longer than the fill
+// is not drawn.
+func (k *Kit) BarTrail(r Rect, share, trail float32, c color.RGBA) {
+	share, trail = clampShare(share), clampShare(trail)
 	k.fill(r, Well)
+	in := r.Inset(1)
+	if trail > share {
+		t := in
+		t.W *= trail
+		if t.W >= 2 {
+			k.fill(t, Trail)
+		}
+	}
 	if share > 0 {
-		in := r.Inset(1)
 		in.W *= share
 		if in.W >= 2 {
 			k.fill(in, c)
 		}
 	}
 	k.line(r, BorderWidth, Border)
+}
+
+// clampShare keeps a share of a bar between 0 and 1. Not a number is 0.
+func clampShare(s float32) float32 {
+	if !(s > 0) {
+		return 0
+	}
+	return min(s, 1)
 }
 
 // Tooltip asks for a tooltip for a part the pointer is over. It shows once

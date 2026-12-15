@@ -108,6 +108,10 @@ type seen struct {
 	health, most int
 	struck       float64 // seconds since a blow last landed on it
 	marks        []mark  // the harm of the last blows, on their way up
+	// The health bar's trail: the health it showed before the last blows,
+	// and how long ago the last one landed.
+	trailFrom float64
+	trailAge  float64
 }
 
 // mark is the harm of one blow, shown over a thing for a moment.
@@ -115,15 +119,75 @@ type mark struct {
 	harm int
 	mine bool    // the blow was this player's
 	age  float64 // seconds
+	side float32 // how far to the side of the middle it shows, in design units
 }
 
-// How a blow on a thing is shown.
+// How a blow on a thing is shown. See issue #78 and "Hit feedback" in
+// docs/ui.md.
 const (
-	markTime  = 0.9 // seconds a blow's harm shows
-	maxMarks  = 8   // the most that show over one thing
-	maxThings = 256 // the most things a game keeps: a server has far fewer
-	neverHit  = 1e9 // the time since a blow, for a thing no blow has landed on
+	markTime  = 0.9  // seconds a blow's harm shows
+	markPop   = 0.12 // seconds it takes to shrink from popScale to its size
+	popScale  = 1.4  // how large it starts
+	markRise  = 48   // how far it rises, in design units
+	markFade  = 0.65 // seconds after which it fades out
+	markSide  = 24   // how far a blow's harm stands from the last one's
+	hitFlash  = 0.08 // seconds a thing is drawn white when a blow lands
+	trailHold = 0.6  // seconds the health bar's trail stays
+	trailEase = 0.25 // seconds it takes to ease out after that
+	maxMarks  = 8    // the most that show over one thing
+	maxThings = 256  // the most things a game keeps: a server has far fewer
+	neverHit  = 1e9  // the time since a blow, for a thing no blow has landed on
 )
+
+// markLook gives how a blow's harm is drawn at an age, in seconds: its
+// size against its own, how far it has risen, and its opacity, 0 to 1.
+func markLook(age float64) (scale, rise, alpha float32) {
+	age = max(0, min(age, markTime))
+	scale = 1
+	if age < markPop {
+		scale = float32(1 + (popScale-1)*(1-easeOut(age/markPop)))
+	}
+	if age > markPop {
+		rise = float32(markRise * easeOut((age-markPop)/(markTime-markPop)))
+	}
+	alpha = 1
+	if age > markFade {
+		alpha = float32(1 - (age-markFade)/(markTime-markFade))
+	}
+	return scale, rise, alpha
+}
+
+// easeOut goes from 0 to 1 as t does, fast at first and slow at the end.
+func easeOut(t float64) float64 {
+	t = max(0, min(t, 1))
+	return 1 - (1-t)*(1-t)*(1-t)
+}
+
+// nextSide gives where a new blow's harm shows: in the middle when none
+// is showing, and otherwise beside the last one, on the other side of the
+// middle from it.
+func nextSide(marks []mark) float32 {
+	if len(marks) == 0 {
+		return 0
+	}
+	if marks[len(marks)-1].side > 0 {
+		return -markSide
+	}
+	return markSide
+}
+
+// trail gives the health the bar's pale trail reaches to: the health
+// before the last blows while it holds, then easing down to the health.
+func (t *seen) trail() float64 {
+	h := float64(t.health)
+	switch {
+	case t.trailFrom <= h || t.trailAge >= trailHold+trailEase:
+		return h
+	case t.trailAge <= trailHold:
+		return t.trailFrom
+	}
+	return t.trailFrom + (h-t.trailFrom)*easeOut((t.trailAge-trailHold)/trailEase)
+}
 
 // sees takes what the server says of a thing: a new one, or one that has
 // changed.
@@ -143,6 +207,9 @@ func (g *game) sees(e proto.Thing) {
 		g.things[e.ID] = t
 	}
 	t.kind, t.pos, t.yaw, t.health, t.most = e.Kind, e.Pos, e.Yaw, e.Health, e.Most
+	if t.trailFrom < float64(t.health) {
+		t.trailFrom = float64(t.health) // healed or made whole: nothing was lost
+	}
 }
 
 // hurts takes a blow that landed on a thing.
@@ -151,17 +218,21 @@ func (g *game) hurts(e proto.Hurt) {
 	if t == nil || e.Harm < 0 || e.Health < 0 || e.Health > t.most {
 		return
 	}
+	// The trail keeps what was shown before this blow, so blows close
+	// together make one trail from the health before the first.
+	t.trailFrom, t.trailAge = max(t.trail(), float64(t.health)), 0
 	t.health, t.struck = e.Health, 0
 	if len(t.marks) == maxMarks {
 		t.marks = t.marks[1:]
 	}
-	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me})
+	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me, side: nextSide(t.marks)})
 }
 
 // ageThings lets time pass for what is shown of blows on things.
 func (g *game) ageThings(dt float64) {
 	for _, t := range g.things {
 		t.struck = math.Min(neverHit, t.struck+dt)
+		t.trailAge = math.Min(neverHit, t.trailAge+dt)
 		keep := t.marks[:0]
 		for _, m := range t.marks {
 			if m.age += dt; m.age < markTime {

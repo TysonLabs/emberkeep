@@ -90,7 +90,7 @@ func TestWhatTheServerSaysOfAFight(t *testing.T) {
 	if len(g.things) != 1 || d == nil {
 		t.Fatalf("the game sees %d things", len(g.things))
 	}
-	if d.health != 65 || d.struck != 0 || len(d.marks) != 2 || d.marks[0] != (mark{harm: 10}) || d.marks[1] != (mark{harm: 25, mine: true}) {
+	if d.health != 65 || d.struck != 0 || len(d.marks) != 2 || d.marks[0] != (mark{harm: 10}) || d.marks[1] != (mark{harm: 25, mine: true, side: markSide}) {
 		t.Errorf("the dummy is %+v", d)
 	}
 	// The marks go, and the time since the blow runs.

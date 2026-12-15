@@ -23,6 +23,7 @@ var (
 	Copper      = color.RGBA{0xC8, 0x74, 0x2C, 0xFF} // the primary button
 	Ember       = color.RGBA{0xFF, 0x8A, 0x24, 0xFF} // the game's own orange
 	Text        = color.RGBA{0xEC, 0xE4, 0xD6, 0xFF}
+	White       = color.RGBA{0xFF, 0xFF, 0xFF, 0xFF} // the harm of a blow, over the world
 	TextDim     = color.RGBA{0xA6, 0x9E, 0x93, 0xFF} // secondary text and labels
 	TextOnLight = color.RGBA{0x1A, 0x12, 0x0A, 0xFF} // text on gold or copper
 	Danger      = color.RGBA{0xEB, 0x73, 0x65, 0xFF} // damage, an error; light enough to read on a panel over bright land
@@ -32,6 +33,7 @@ var (
 	Ground      = color.RGBA{0x14, 0x11, 0x0F, 0xFF} // behind everything, where there is no world
 	Scrim       = color.RGBA{0x00, 0x00, 0x00, 0x73} // over the world behind a full-screen menu
 	Well        = color.RGBA{0x1A, 0x15, 0x12, 0xFF} // the empty part of a bar
+	Trail       = color.RGBA{0xF5, 0xE8, 0xC1, 0xFF} // the part of a bar just lost, before it eases out
 )
 
 // Size is a size of type.
@@ -43,6 +45,10 @@ const (
 	Heading Size = 20
 	Body    Size = 16
 	Small   Size = 13
+
+	// Over a target in the world: the harm of a blow, and a strong one.
+	Harm    Size = 36
+	HarmBig Size = 44
 )
 
 // Shape, depth and space.
@@ -52,6 +58,9 @@ const (
 	SelectWidth = 2 // the border of what is selected or focused
 	Grid        = 4 // every padding and margin is a multiple of this
 	ShadowReach = 8
+
+	OutlineWidth = 3 // round text drawn over the world
+	ShadowDrop   = 2 // how far below that text its shadow falls
 
 	ButtonHeight = 48
 	FieldHeight  = 48
