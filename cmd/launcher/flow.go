@@ -55,6 +55,7 @@ type flow struct {
 	mu      sync.Mutex
 	st      status
 	running bool // a check is under way
+	rerun   bool // another check was asked for while it was under way
 }
 
 func (f *flow) status() status {
@@ -116,7 +117,12 @@ func (f *flow) run(ctx context.Context) {
 	defer func() {
 		f.mu.Lock()
 		f.running = false
+		rerun, next := f.rerun, f.ctx
+		f.rerun = false
 		f.mu.Unlock()
+		if rerun && next != nil {
+			go f.run(next)
+		}
 	}()
 	if n := f.store.Tidy(time.Now()); n > 0 {
 		llog.Printf("cleared away %d things a stopped launcher left behind", n)

@@ -74,11 +74,15 @@ func (u *ui) tryAgain() {
 	u.f.again()
 }
 
-// again runs the check for the newest version once more, if none is
-// running. It does nothing in a launcher that was given no way to.
+// again runs the check for the newest version once more. A request made
+// during a check is remembered and runs when that check ends. It does
+// nothing in a launcher that was given no way to run later checks.
 func (f *flow) again() {
 	f.mu.Lock()
 	busy, ctx := f.running, f.ctx
+	if busy && ctx != nil {
+		f.rerun = true
+	}
 	f.mu.Unlock()
 	if busy || ctx == nil {
 		return

@@ -69,6 +69,7 @@ var (
 var (
 	versionForm = regexp.MustCompile(`^(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$`)
 	nameForm    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$`)
+	releaseForm = regexp.MustCompile(`^emberkeep(-server|-launcher)?-[a-z0-9]+-[a-z0-9]+(\.exe)?$`)
 	hashForm    = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	wordForm    = regexp.MustCompile(`^[a-z0-9]{1,16}$`)
 )
@@ -361,6 +362,19 @@ func (st Store) Install(ctx context.Context, s Source, m *Manifest, f File, prog
 	path, err := s.Fetch(ctx, f, st.versionDir(m.Version), progress)
 	if err != nil {
 		return "", err
+	}
+	// Another launcher may have rejected this release or installed a newer
+	// one while this launcher was downloading. Check again before changing
+	// which version is in use.
+	if m.Version == st.Rejected() {
+		return "", ErrRejected
+	}
+	if cur := st.Current(); cur != "" {
+		if c, err := Compare(m.Version, cur); err != nil {
+			return "", err
+		} else if c < 0 {
+			return "", ErrOlder
+		}
 	}
 	// The version before is remembered, to go back to if this one does
 	// not start.

@@ -2,11 +2,13 @@ package update
 
 import (
 	"context"
-	"crypto/ed25519"
 	"errors"
+	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -14,14 +16,12 @@ import (
 // put installs the game of a version from a release made for the test.
 func put(t *testing.T, st Store, version string) error {
 	t.Helper()
-	pub, priv := key('a')
-	_, src := publish(t, version, priv)
-	m, err := src.Latest(context.Background(), []ed25519.PublicKey{pub})
-	if err != nil {
-		t.Fatal(err)
-	}
-	f, _ := m.For(Client, "darwin", "arm64")
-	_, err = st.Install(context.Background(), src, m, f, nil)
+	f := File{Name: FileName(Client, "darwin", "arm64"), Kind: Client, OS: "darwin", Arch: "arm64", Size: int64(len(game)), SHA256: hashOf(game)}
+	m := &Manifest{Version: version, Files: []File{f}}
+	src := Source{Base: "https://release.invalid", Client: &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(game)), Header: make(http.Header)}, nil
+	})}}
+	_, err := st.Install(context.Background(), src, m, f, nil)
 	return err
 }
 
@@ -54,9 +54,16 @@ func TestTheVersionBeforeIsKeptAndOlderOnesGo(t *testing.T) {
 	// Things in the versions folder that are not the launcher's stay.
 	other := filepath.Join(st.Dir, "versions", "notes")
 	inside := filepath.Join(st.versionDir("0.1.0"), "mods")
+	foreign := filepath.Join(st.versionDir("0.1.0"), "notes.txt")
+	active := filepath.Join(st.versionDir("0.1.0"), ".download-active")
 	newer := st.versionDir("0.11.0") // a newer version, half put in
 	for _, d := range []string{other, inside, newer} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, p := range []string{foreign, active} {
+		if err := os.WriteFile(p, []byte("not the launcher's"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -67,9 +74,19 @@ func TestTheVersionBeforeIsKeptAndOlderOnesGo(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(st.versionDir("0.1.0"), "emberkeep-darwin-arm64")); err == nil {
 		t.Error("the game of the old version is still there")
 	}
+	for _, p := range []string{foreign, active} {
+		if _, err := os.Stat(p); err != nil {
+			t.Errorf("%s was removed: %v", filepath.Base(p), err)
+		}
+	}
 	os.Remove(inside)
-	if got := st.Prune(); !reflect.DeepEqual(got, []string{"0.1.0"}) {
+	if got := st.Prune(); len(got) != 0 {
 		t.Errorf("removed %v", got)
+	}
+	os.Remove(foreign)
+	os.Remove(active)
+	if got := st.Prune(); !reflect.DeepEqual(got, []string{"0.1.0"}) {
+		t.Errorf("after removing things that were not the launcher's, removed %v", got)
 	}
 	if got := versionsOn(t, st); !reflect.DeepEqual(got, []string{"0.10.0", "0.11.0", "0.2.0", "notes"}) {
 		t.Errorf("left on disk: %v", got)
@@ -106,6 +123,10 @@ func TestAVersionThatDoesNotStart(t *testing.T) {
 	if st.MarkRan("0.3.0") == nil || st.MarkRan("../x") == nil || st.Ran("../x") {
 		t.Error("a version that is not there has run")
 	}
+	if _, err := st.Reject("0.2.0"); !errors.Is(err, ErrRan) || st.Current() != "0.2.0" || st.Rejected() != "" {
+		t.Fatalf("rejecting a version that has run: %v, in use %s, rejected %q", err, st.Current(), st.Rejected())
+	}
+	os.Remove(filepath.Join(st.versionDir("0.2.0"), ranName)) // the remaining test is of an unproven version
 	back, err := st.Reject("0.2.0")
 	if err != nil || back != "0.1.0" || st.Current() != "0.1.0" || st.Rejected() != "0.2.0" || st.Previous() != "" {
 		t.Fatalf("went back to %q (%v): in use %s, rejected %s, before %q", back, err, st.Current(), st.Rejected(), st.Previous())
@@ -170,16 +191,23 @@ func TestWhatAStoppedLauncherLeftIsClearedAway(t *testing.T) {
 		filepath.Join(st.versionDir("0.1.0"), "emberkeep-darwin-arm64"),
 		filepath.Join(st.Dir, "current"),
 	}
-	fetched := make(filepath.Join(st.Dir, "launcher", "0.2.0", "launcher-darwin-arm64"), long)
+	fetched := make(filepath.Join(st.Dir, "launcher", "0.2.0", FileName(Launcher, "darwin", "arm64")), long)
+	foreign := make(filepath.Join(st.Dir, "launcher", "0.2.0", "notes.txt"), long)
 	os.Chtimes(filepath.Dir(fetched), long, long)
 	os.Chtimes(filepath.Join(st.Dir, "launcher"), long, long)
 	if n := st.Tidy(now); n != 4 {
 		t.Errorf("cleared %d things", n)
 	}
 	for _, p := range append(gone, fetched, filepath.Join(st.Dir, "launcher")) {
+		if p == filepath.Join(st.Dir, "launcher") {
+			continue // a file that is not the launcher's keeps the folder here
+		}
 		if _, err := os.Stat(p); err == nil {
 			t.Errorf("%s is still there", p)
 		}
+	}
+	if _, err := os.Stat(foreign); err != nil {
+		t.Errorf("a file that is not the launcher's is gone: %v", err)
 	}
 	for _, p := range kept {
 		if _, err := os.Stat(p); err != nil {

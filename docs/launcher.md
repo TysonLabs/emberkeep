@@ -152,8 +152,9 @@ Emberkeep/
   stops half way is never taken for the game.
 - **One version is kept to go back to.** After an update the launcher
   keeps the version in use and the one before it, and removes the older
-  ones. It removes only its own files: a folder inside a version's folder,
-  and anything in `versions` whose name is not a version, are left alone.
+  ones. It removes only its own programs and marker: other files or folders
+  inside a version's folder, and anything in `versions` whose name is not a
+  version, are left alone.
 - A program that is still running from an old version is not harmed. On
   Windows its file cannot be removed while it runs, so it is left and
   removed at a later start. On a Mac and on Linux the file goes and the

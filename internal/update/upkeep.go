@@ -25,6 +25,7 @@ import (
 var (
 	ErrRejected   = errors.New("update: this version did not start on this computer")
 	ErrNoPrevious = errors.New("update: there is no version before this one to go back to")
+	ErrRan        = errors.New("update: this version has run on this computer")
 )
 
 // StrayAge is how old a half-made file must be before it is cleared away.
@@ -88,12 +89,16 @@ func (st Store) Previous() string {
 func (st Store) Rejected() string { return st.note("rejected") }
 
 // Reject marks the version in use as one that does not start on this
-// computer, and makes the version before it the one in use. It gives that
-// version. Install refuses the rejected version until Forgive.
+// computer, if it has never run, and makes the version before it the one
+// in use. It gives that version. Install refuses the rejected version
+// until Forgive.
 func (st Store) Reject(version string) (string, error) {
 	prev := st.Previous()
 	if version == "" || version != st.Current() || prev == "" {
 		return "", ErrNoPrevious
+	}
+	if st.Ran(version) {
+		return "", ErrRan
 	}
 	if err := st.write("rejected", version); err != nil {
 		return "", err
@@ -159,7 +164,9 @@ func (st Store) Prune() []string {
 		dir := st.versionDir(v)
 		files, _ := os.ReadDir(dir)
 		for _, f := range files {
-			if !f.IsDir() {
+			// Release programs and the marker the launcher made are its own.
+			// A player's file, and another launcher's partial download, stay.
+			if !f.IsDir() && (releaseForm.MatchString(f.Name()) || f.Name() == ranName) {
 				os.Remove(filepath.Join(dir, f.Name()))
 			}
 		}
@@ -200,18 +207,26 @@ func (st Store) Tidy(now time.Time) int {
 			stray(st.versionDir(v.Name()), ".download-")
 		}
 	}
-	// A newer launcher is copied to its place before it is started, so
-	// what is in this folder is never needed again.
+	// A newer launcher is copied to its place before it is started, so its
+	// old files are not needed again. Remove each owned file separately:
+	// RemoveAll after a walk could erase a second launcher's fresh download
+	// that began between the walk and the removal.
 	fetched := filepath.Join(st.Dir, "launcher")
-	if info, err := os.Lstat(fetched); err == nil && info.IsDir() {
-		fresh := false
-		filepath.Walk(fetched, func(_ string, info os.FileInfo, err error) error {
-			fresh = fresh || !old(info, err)
-			return nil
-		})
-		if !fresh && os.RemoveAll(fetched) == nil {
-			n++
+	versions, _ = os.ReadDir(fetched)
+	for _, v := range versions {
+		if !v.IsDir() || !versionForm.MatchString(v.Name()) {
+			continue
 		}
+		dir := filepath.Join(fetched, v.Name())
+		stray(dir, ".download-")
+		files, _ := os.ReadDir(dir)
+		for _, f := range files {
+			if f.Type().IsRegular() && releaseForm.MatchString(f.Name()) && old(f.Info()) && os.Remove(filepath.Join(dir, f.Name())) == nil {
+				n++
+			}
+		}
+		os.Remove(dir) // only when it is empty
 	}
+	os.Remove(fetched) // only when it is empty
 	return n
 }

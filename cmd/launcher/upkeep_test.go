@@ -142,6 +142,17 @@ func settle(t *testing.T, f *flow) status {
 	return f.status()
 }
 
+func TestACheckRequestedWhileOneIsRunningIsRemembered(t *testing.T) {
+	f := &flow{ctx: context.Background(), running: true}
+	f.again()
+	f.mu.Lock()
+	remembered := f.rerun
+	f.mu.Unlock()
+	if !remembered {
+		t.Error("the later check was dropped")
+	}
+}
+
 func TestANewVersionThatDoesNotStartIsGoneBackFrom(t *testing.T) {
 	f, s, _ := newFlow(t)
 	f.ctx = context.Background()
