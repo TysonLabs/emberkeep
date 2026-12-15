@@ -114,7 +114,7 @@ func backupWorld(dir, version string, now time.Time) (string, error) {
 
 // copyWorld copies the world aside. why is the end of the copy's name. It
 // gives the name of the copy, and "" if there is no world to copy.
-func copyWorld(dir, why string, now time.Time) (string, error) {
+func copyWorld(dir, why string, now time.Time, keep ...string) (string, error) {
 	world := worldDir(dir)
 	files := saves(world)
 	if len(files) == 0 {
@@ -147,10 +147,14 @@ func copyWorld(dir, why string, now time.Time) (string, error) {
 	// and five of the others, so that neither kind pushes the other out.
 	// Only the files in a copy are removed, and a copy's folder only when
 	// it is then empty.
+	keptForNow := make(map[string]bool, len(keep))
+	for _, old := range keep {
+		keptForNow[old] = true
+	}
 	kept := map[bool]int{}
 	for _, old := range backups(dir) {
 		kind := byVersion(old)
-		if kept[kind]++; kept[kind] <= backupsKept || old == name {
+		if kept[kind]++; kept[kind] <= backupsKept || old == name || keptForNow[old] {
 			continue // the copy just made stays, whatever the clock says
 		}
 		gone := filepath.Join(backupsDir(dir), old)
@@ -177,7 +181,9 @@ func restoreWorld(dir, name string, now time.Time) (string, error) {
 	if len(files) == 0 {
 		return "", errors.New("that copy holds no world")
 	}
-	undo, err := copyWorld(dir, beforeRestore, now)
+	// The safety copy participates in retention, but the selected copy
+	// must remain until it has been read (and remains afterwards too).
+	undo, err := copyWorld(dir, beforeRestore, now, name)
 	if err != nil {
 		return "", fmt.Errorf("the world as it is now could not be copied first: %w", err)
 	}

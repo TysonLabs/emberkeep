@@ -210,3 +210,39 @@ func TestWhatACopyIsCalled(t *testing.T) {
 		}
 	}
 }
+
+func TestTheCopyBeingRestoredIsNotRemovedByRetention(t *testing.T) {
+	dir := t.TempDir()
+	at := time.Date(2026, 12, 15, 17, 30, 0, 0, time.UTC)
+	world := worldDir(dir)
+	save := filepath.Join(world, "world.emberkeep")
+	if err := os.MkdirAll(world, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var oldest string
+	for i := 0; i < backupsKept; i++ {
+		want := fmt.Sprintf("world %d", i)
+		if err := os.WriteFile(save, []byte(want), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		name, err := copyWorld(dir, byHand, at.Add(time.Duration(i)*time.Minute))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 {
+			oldest = name
+		}
+	}
+	if err := os.WriteFile(save, []byte("world now"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := restoreWorld(dir, oldest, at.Add(time.Hour)); err != nil {
+		t.Fatalf("restoring the fifth visible copy: %v", err)
+	}
+	if data, err := os.ReadFile(save); err != nil || string(data) != "world 0" {
+		t.Errorf("the restored world is %q, %v", data, err)
+	}
+	if data, err := os.ReadFile(filepath.Join(backupsDir(dir), oldest, "world.emberkeep")); err != nil || string(data) != "world 0" {
+		t.Errorf("the copy put back was removed: %q, %v", data, err)
+	}
+}
