@@ -204,7 +204,7 @@ func (st Store) Tidy(now time.Time) int {
 			}
 			// The part of a download is kept longer: it is there to be
 			// gone on with.
-			if info, err := e.Info(); strings.HasPrefix(e.Name(), ".part-") && err == nil && now.Sub(info.ModTime()) >= PartAge &&
+			if info, err := e.Info(); partForm.MatchString(e.Name()) && err == nil && now.Sub(info.ModTime()) >= PartAge &&
 				os.Remove(filepath.Join(dir, e.Name())) == nil {
 				n++
 			}

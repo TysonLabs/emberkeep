@@ -219,7 +219,7 @@ func (f *flow) run(ctx context.Context) {
 	host, hosts := m.For(update.Server, f.os, f.arch)
 	v, have, ok := f.installed()
 	ok = ok && v == m.Version // the game of the newest version is here
-	if ok && (!hosts || f.serverPath() != "") {
+	if ok {
 		// The files are checked against the release each time: one that
 		// is damaged is fetched again.
 		wrong, _ := f.store.Check(m, f.os, f.arch)

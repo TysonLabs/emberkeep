@@ -72,6 +72,7 @@ var (
 	nameForm    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$`)
 	releaseForm = regexp.MustCompile(`^emberkeep(-server|-launcher)?-[a-z0-9]+-[a-z0-9]+(\.exe)?$`)
 	hashForm    = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	partForm    = regexp.MustCompile(`^\.part-[0-9a-f]{16}$`)
 	wordForm    = regexp.MustCompile(`^[a-z0-9]{1,16}$`)
 )
 

@@ -256,11 +256,15 @@ func TestOldPartsAreClearedAwayInTheEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 	now := time.Now()
-	young, old := filepath.Join(st.versionDir("0.1.0"), ".part-aaaa"), filepath.Join(st.versionDir("0.1.0"), ".part-bbbb")
+	young := filepath.Join(st.versionDir("0.1.0"), ".part-aaaaaaaaaaaaaaaa")
+	old := filepath.Join(st.versionDir("0.1.0"), ".part-bbbbbbbbbbbbbbbb")
+	foreign := filepath.Join(st.versionDir("0.1.0"), ".part-player-notes")
 	for p, when := range map[string]time.Time{young: now.Add(-PartAge / 2), old: now.Add(-PartAge - time.Hour)} {
 		os.WriteFile(p, []byte("x"), 0o644)
 		os.Chtimes(p, when, when)
 	}
+	os.WriteFile(foreign, []byte("not the launcher's"), 0o644)
+	os.Chtimes(foreign, now.Add(-PartAge-time.Hour), now.Add(-PartAge-time.Hour))
 	if n := st.Tidy(now); n != 1 {
 		t.Errorf("cleared %d things", n)
 	}
@@ -269,5 +273,8 @@ func TestOldPartsAreClearedAwayInTheEnd(t *testing.T) {
 	}
 	if _, err := os.Stat(old); err == nil {
 		t.Error("a part of last week is still there")
+	}
+	if data, err := os.ReadFile(foreign); err != nil || string(data) != "not the launcher's" {
+		t.Errorf("a player's file was changed: %q, %v", data, err)
 	}
 }
