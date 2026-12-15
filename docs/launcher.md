@@ -251,6 +251,14 @@ the code.
 keys. To change the key: add the new public key, release a launcher, wait
 until players have it, then sign with the new key and remove the old one.
 
+## Planned: a new look
+
+The launcher is to get a readable font, a status for the version, a list
+of recent hosts, Settings, a changelog, a Discord link and a Quit button.
+The standard, two layouts to choose between, the order to build in and the
+work packages are in
+[User interface standards](ui.md#the-launcher). None of it is built.
+
 ## What is not built
 
 - **A Mac program a player can double-click.** The Mac files are plain
