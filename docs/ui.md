@@ -184,6 +184,11 @@ Build order, as given:
   the fighting bar, and a skill never sits on the build bar.
 - **One bar is on screen at a time.** The mode is always named beside the
   bar, in words, and the key that changes it is shown.
+- **The key is shown with the mode it leads to.** Decided, 15 December
+  2026: `[B] Fighting mode` on the build bar and `[B] Build mode` on the
+  fighting bar, at the right end of the bar's first line. Where build
+  mode is refused the key is drawn dim. While a skill is aimed the first
+  line shows how to use it and put it away, and the key is left out.
 - **B changes the mode.** Decided.
 - **Build mode is refused away from the player's own land.** Decided.
   Pressing B there does not change the mode, and the game says why in one
@@ -321,8 +326,8 @@ Not chosen: see "Open decisions".
 
 | Screen | Today | Where in the code |
 |---|---|---|
-| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag | `cmd/emberkeep/buildbar.go` |
-| Fighting bar | Drawn with the kit: four skill slots (one in use), the wait counting down on a slot, FIGHTING MODE or AIMING tag, LMB and RMB hints, and a line that tells the player why something was refused | `cmd/emberkeep/fightbar.go` |
+| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
+| Fighting bar | Drawn with the kit: four skill slots (one in use), the wait counting down on a slot, FIGHTING MODE or AIMING tag, LMB and RMB hints, the B key with the mode it leads to (dim away from the player's own land), and a line that tells the player why something was refused | `cmd/emberkeep/fightbar.go` |
 | Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
 | Health over a thing | A bar, the numbers, and the harm of each blow rising and fading | `cmd/emberkeep/travel.go` |
 | HUD text | Lines of plain white text, top left: help, status, tools | `cmd/emberkeep/main.go` |

@@ -43,6 +43,9 @@ func (s *scene) drawFightBar(g *game) {
 		if w != nil {
 			note("LMB", w.Basic.Name)
 		}
+		// Not while a skill is aimed: that line needs the room, and the
+		// player is busy with the skill.
+		s.drawModeKey(p, "Build mode", g.ownLand())
 	}
 
 	for i, box := range p.slots {

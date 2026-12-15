@@ -50,6 +50,30 @@ func planBar(n int, w, h float32) barPlan {
 	return p
 }
 
+// modeKey is the key that changes the mode. docs/ui.md asks that it is
+// shown beside the bar.
+const modeKey = "B"
+
+// drawModeKey draws the key that changes the mode and the mode it leads
+// to, at the right end of a bar's first line. can is false where the
+// change is refused: the key is then drawn as one that does nothing. It
+// gives where it starts, so that what is left of it can keep clear.
+func (s *scene) drawModeKey(p barPlan, leadsTo string, can bool) float32 {
+	k := s.hud
+	wide := k.KeyCapWidth(modeKey) + 2*ui.Grid + k.Measure(leadsTo, ui.Body, ui.Strong)
+	x := p.panel.X + p.panel.W - barPad - wide
+	start := x
+	word := ui.Text
+	if can {
+		x += k.KeyCap(x, p.head, modeKey) + 2*ui.Grid
+	} else {
+		x += k.KeyCapOff(x, p.head, modeKey) + 2*ui.Grid
+		word = ui.TextDim
+	}
+	k.Label(x, p.head+(barHead-float32(ui.Body))/2, leadsTo, ui.Body, ui.Strong, word)
+	return start
+}
+
 // title gives a name with its first letter large, as a label shows it.
 func title(name string) string {
 	if name == "" {
@@ -74,8 +98,15 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 		k.Label(x, p.head+(barHead-float32(ui.Body))/2, text, ui.Body, ui.Strong, ui.Text)
 		x += k.Measure(text, ui.Body, ui.Strong) + 4*ui.Grid
 	}
+	limit := s.drawModeKey(p, "Fighting mode", true)
 	if brush == 0 {
-		note("C", "chipping: left mouse knocks pieces off")
+		// The long line is for a bar wide enough to hold it beside the
+		// mode key.
+		line := "chipping: left mouse knocks pieces off"
+		if x+k.KeyCapWidth("C")+2*ui.Grid+k.Measure(line, ui.Body, ui.Strong)+4*ui.Grid > limit {
+			line = "chipping"
+		}
+		note("C", line)
 	} else {
 		note("R", fmt.Sprintf("brush %d", brush))
 		note("C", "chip")
