@@ -22,10 +22,12 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"syscall"
 	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/host"
+	"github.com/TysonLabs/emberkeep/internal/logfile"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/version"
@@ -98,6 +100,7 @@ func run() error {
 	seed := flag.Uint("seed", 0, "the seed of a new world (default: one picked at random)")
 	password := flag.String("password", "", "a password every player must give (or set "+PasswordEnv+")")
 	every := flag.Duration("save-every", time.Minute, "how often the world is saved if it has changed")
+	logTo := flag.String("log", "", "the file to keep the log in as well as printing it, or none (default: "+logfile.ServerEnv+", then logs/server.log in the world's folder)")
 	leash := flag.Bool("stop-with-stdin", false, "save and stop when standard input ends: for a program that starts the server and must be able to stop it on any system")
 	flag.Parse()
 	if flag.NArg() > 0 {
@@ -109,8 +112,21 @@ func run() error {
 	if *every < time.Second {
 		return errors.New("-save-every must be a second or more")
 	}
-	logger := log.New(os.Stdout, "", log.LstdFlags)
-	logger.Printf("emberkeep-server %s, protocol %d", version.Version, proto.Version)
+	// The log is printed, and kept in a file too: what a server said
+	// before it stopped can then be read afterwards.
+	var out io.Writer = os.Stdout
+	if path := logfile.Path(*logTo, logfile.ServerEnv, filepath.Join(logfile.Dir(*dir), "server.log")); path != "" {
+		kept, err := logfile.Open(path)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "emberkeep-server: no log file is kept:", err)
+		} else {
+			defer kept.Close()
+			kept.Crashes()
+			out = io.MultiWriter(os.Stdout, kept)
+		}
+	}
+	logger := log.New(out, "", log.LstdFlags)
+	logger.Printf("emberkeep-server %s, protocol %d, on %s %s with %d cores, process %d", version.Version, proto.Version, runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), os.Getpid())
 
 	s, path, err := open(*dir, *seed, *capacity, logger.Printf)
 	if err != nil {
@@ -143,8 +159,12 @@ func run() error {
 		}()
 	}
 	err = host.Serve(ctx, ln, s, host.Options{Password: *password, SavePath: path, SaveEvery: *every, Log: logger.Printf})
+	if err != nil {
+		logger.Printf("stopped with an error: %v", err)
+		return err
+	}
 	logger.Printf("stopped")
-	return err
+	return nil
 }
 
 func main() {

@@ -91,6 +91,7 @@ func main() {
 	name := flag.String("name", "", "with -join: the name other players see, 1 to 24 letters, digits, spaces, - or _")
 	password := flag.String("password", "", "with -join: the server's password, if it has one (or set "+PasswordEnv+")")
 	key := flag.String("key", "", "with -join: the file that holds your player's key (default: player.key in the Emberkeep folder); it is made if it is not there")
+	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
 	joinAddr, playerName, joinPassword, keyFile = *join, *name, *password, *key
 	if joinPassword == "" {
@@ -156,10 +157,20 @@ func main() {
 		fmt.Fprintln(os.Stderr, "emberkeep: -pose must be a pose that -help lists, and -orbit a number")
 		os.Exit(2)
 	}
-	if err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo, *strike, *orbit, *design-1); err != nil {
+	// A run that only makes a picture or a measurement keeps no log,
+	// unless it is told where.
+	if *logTo != "" || (*screenshot == "" && *bench == 0) {
+		startLog(logPath(*logTo))
+	}
+	err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo, *strike, *orbit, *design-1)
+	if err != nil {
+		glog.Printf("stopped with an error: %v", err)
+		glog.Close()
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(1)
 	}
+	glog.Printf("stopped")
+	glog.Close()
 }
 
 // game is the player and the camera that shows what they see.
@@ -819,8 +830,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	defer cancel()
 	chunks := world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
 	meshes := mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, startLook.build())
+	watch := newLoadWatch(chunks, time.Now())
+	glog.Printf("drawing the land: %d chunks on %d workers, player %d of %d at %.1f %.1f", len(chunks), max(1, runtime.NumCPU()-1), me, land.Players, x, z)
 
 	rl.SetTraceLogLevel(rl.LogWarning)
+	logGraphics(true)
 	if benchSeconds > 0 {
 		// Measure the frames themselves: do not wait for the screen.
 		rl.SetConfigFlags(rl.FlagMsaa4xHint)
@@ -832,6 +846,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
 	}
+	logGraphics(false)
 	if benchSeconds == 0 {
 		rl.SetTargetFPS(120)
 	}
@@ -872,6 +887,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	shown := false // the -demo wall has been built
 
 	loading, settled := loadProgress{total: len(chunks)}, 0
+	sc.took = func(c [3]int) { watch.took(c) }
+	var alive pulse
+	stalled := false
 	for !rl.WindowShouldClose() {
 		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
 			// Change the look: mesh the whole valley again in the next
@@ -879,8 +897,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			sc.look = (sc.look + 1) % looks
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
 			loading.restart()
+			watch = newLoadWatch(chunks, time.Now())
+			glog.Printf("the look is now %s: drawing the land again", sc.look)
 		}
 		loading.add(sc.receive(meshes))
+		stalled = watch.look(loading.loaded, sc.faces, time.Now())
+		alive.beat(g, sc, time.Now())
 
 		if screenshot == "" {
 			wasCaptured := captured
@@ -1005,6 +1027,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		if !loading.done() {
 			tools = "Building starts when the land has loaded"
+		}
+		if stalled {
+			tools = "The land has stopped loading. Close the game and start it again; the log says what happened"
 		}
 		rl.DrawText(help, 12, 12, 18, rl.RayWhite)
 		rl.DrawText(tools, 12, 60, 18, rl.RayWhite)

@@ -3,6 +3,7 @@ package host_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net"
 	"path/filepath"
 	"strings"
@@ -52,9 +53,8 @@ func start(t *testing.T, s *server.Server, o host.Options) *hosted {
 	h := &hosted{t: t, s: s, addr: ln.Addr().String(), path: o.SavePath}
 	o.Log = func(f string, a ...any) {
 		h.mu.Lock()
-		h.logs = append(h.logs, strings.TrimSpace(f)+" "+strings.Join(strings.Fields(strings.Repeat("%v ", len(a))), ""))
+		h.logs = append(h.logs, fmt.Sprintf(f, a...))
 		h.mu.Unlock()
-		_ = a
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
@@ -435,5 +435,56 @@ func TestAddresses(t *testing.T) {
 	}
 	if _, err := client.Dial(context.Background(), "127.0.0.1:1", newID(t), "Ann", ""); err == nil {
 		t.Error("a server that is not there was joined")
+	}
+}
+
+func TestWhatTheLogSays(t *testing.T) {
+	h := start(t, newServer(t, 1), host.Options{Password: "hearth"})
+	waitFor := func(part string) {
+		t.Helper()
+		for began := time.Now(); !h.said(part); time.Sleep(5 * time.Millisecond) {
+			if time.Since(began) > 10*time.Second {
+				h.mu.Lock()
+				defer h.mu.Unlock()
+				t.Fatalf("the log does not say %q:\n%s", part, strings.Join(h.logs, "\n"))
+			}
+		}
+	}
+	// Why a player was turned away, and from where.
+	if _, err := h.join(newID(t), "Ann", "wrong"); err == nil {
+		t.Fatal("a wrong password was let in")
+	}
+	waitFor(`turned away 127.0.0.1:`)
+	waitFor(`who gave the name "Ann": the password is wrong`)
+	// A name is what a stranger typed: it cannot make a line of its own.
+	// The server does not read a join with such a name at all.
+	if _, err := h.join(newID(t), "x\n2026/12/15 10:00:00 Ann joined as player 1", "wrong"); err == nil {
+		t.Fatal("a name of two lines was let in")
+	}
+	waitFor("ended before it joined: it sent a message that cannot be read")
+	// A player who is let in: where from, how much was sent, how it ended.
+	p, err := h.join(newID(t), "Ann", "hearth")
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitFor("Ann joined as player 1 from 127.0.0.1:")
+	waitFor("sending the world to Ann: ")
+	p.link.Close()
+	waitFor("the connection of Ann ended: ")
+	waitFor("Ann left (0 here)")
+	// The full server, to a second player.
+	if _, err := h.join(newID(t), "Bo", "hearth"); err == nil {
+		t.Fatal("a second player was let in to a server of one")
+	}
+	waitFor(`who gave the name "Bo": every place on this server is taken`)
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, l := range h.logs {
+		if strings.Contains(l, "hearth") || strings.Contains(l, "wrong") && !strings.Contains(l, "is wrong") {
+			t.Errorf("a password is in the log: %q", l)
+		}
+		if strings.ContainsAny(l, "\r\n") {
+			t.Errorf("a line of the log is more than one line: %q", l)
+		}
 	}
 }

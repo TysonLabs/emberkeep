@@ -15,7 +15,9 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
 	"net"
+	"os"
 	"sync"
 	"time"
 
@@ -49,6 +51,8 @@ const (
 	// spare is how many connections may be joining beyond the server's
 	// capacity before more are turned away.
 	spare = 4
+	// reportEvery is how often the log says how the server is doing.
+	reportEvery = time.Minute
 )
 
 // Options are how a server is hosted.
@@ -70,6 +74,9 @@ type peer struct {
 	conn net.Conn
 	who  int    // the player's number once they have joined
 	name string // for the log
+	// fresh says that the world has not yet been sent to this player. It
+	// is used by the loop only.
+	fresh bool
 
 	mu      sync.Mutex
 	wake    chan struct{} // told when there is something to send
@@ -80,11 +87,11 @@ type peer struct {
 
 // queue adds frames to send. It reports false if too much is waiting: the
 // player is not taking what is sent.
-func (p *peer) queue(frames [][]byte, size int) bool {
+func (p *peer) queue(frames [][]byte, size int) (ok bool, held int) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.closed || p.bytes+size > maxWaiting {
-		return false
+		return false, p.bytes
 	}
 	p.waiting = append(p.waiting, frames...)
 	p.bytes += size
@@ -92,7 +99,15 @@ func (p *peer) queue(frames [][]byte, size int) bool {
 	case p.wake <- struct{}{}:
 	default:
 	}
-	return true
+	return true, p.bytes
+}
+
+// from gives the address a connection comes from.
+func (p *peer) from() string {
+	if a := p.conn.RemoteAddr(); a != nil {
+		return a.String()
+	}
+	return "an unknown address"
 }
 
 // close ends the connection. It may be called more than once.
@@ -140,7 +155,17 @@ type (
 		p *peer
 		r proto.Request
 	}
-	leaveAsk struct{ p *peer }
+	leaveAsk struct {
+		p   *peer
+		why string // how the connection ended
+	}
+	// noteAsk is a line for the log from a connection, so that everything
+	// is logged from the one loop. refused is true once per connection that
+	// was turned away; a connection may have another explanatory note too.
+	noteAsk struct {
+		line    string
+		refused bool
+	}
 	savedAsk struct {
 		err  error
 		took time.Duration
@@ -158,6 +183,10 @@ type hosting struct {
 	// saveFailed says that the last save could not be written. The server
 	// no longer counts what was in it as changed, so it is tried again.
 	saveFailed bool
+	// What has happened since the log last said how the server is doing.
+	requests, changed int // requests taken, and blocks changed
+	refused           int // connections turned away
+	waiting           int // the most bytes any player had waiting to be sent
 }
 
 func (h *hosting) log(format string, args ...any) {
@@ -251,10 +280,14 @@ func (h *hosting) saved(a savedAsk) {
 func (h *hosting) loop(ctx context.Context, accepted <-chan error) error {
 	save := time.NewTicker(h.o.SaveEvery)
 	defer save.Stop()
+	report := time.NewTicker(reportEvery)
+	defer report.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			return nil
+		case <-report.C:
+			h.report()
 		case err := <-accepted:
 			if ctx.Err() != nil {
 				return nil
@@ -286,6 +319,16 @@ func (h *hosting) loop(ctx context.Context, accepted <-chan error) error {
 	}
 }
 
+// report says in the log how the server has been doing, if anything
+// happened: a quiet server says nothing.
+func (h *hosting) report() {
+	if h.requests > 0 || h.refused > 0 {
+		h.log("since the last report: %d here, %d requests (%d changed blocks), %d connections turned away, at most %d KB waiting to be sent to one player",
+			len(h.peers), h.requests, h.changed, h.refused, h.waiting>>10)
+	}
+	h.requests, h.changed, h.refused, h.waiting = 0, 0, 0, 0
+}
+
 func (h *hosting) answer(a any) {
 	switch a := a.(type) {
 	case joinAsk:
@@ -293,14 +336,24 @@ func (h *hosting) answer(a any) {
 		if err == nil {
 			a.p.who = who
 			h.peers[who] = a.p
-			h.log("%s joined as player %d (%d here)", a.p.name, who, len(h.peers))
+			a.p.fresh = true
+			h.log("%s joined as player %d from %s (%d here)", a.p.name, who, a.p.from(), len(h.peers))
 		}
 		a.reply <- err
 	case requestAsk:
 		if h.peers[a.p.who] == a.p {
-			h.s.Handle(a.p.who, a.r)
+			h.requests++
+			h.changed += h.s.Handle(a.p.who, a.r)
 		}
+	case noteAsk:
+		if a.refused {
+			h.refused++
+		}
+		h.log("%s", a.line)
 	case leaveAsk:
+		if a.why != "" && a.p.who != 0 && h.peers[a.p.who] == a.p {
+			h.log("the connection of %s ended: %s", a.p.name, a.why)
+		}
 		h.drop(a.p)
 	case savedAsk:
 		h.saved(a)
@@ -334,7 +387,13 @@ func (h *hosting) send() {
 			frames, size = append(frames, f), size+len(f)
 			events[i] = nil // a chunk's bytes are in the frame now
 		}
-		if !p.queue(frames, size) {
+		if p.fresh {
+			p.fresh = false
+			h.log("sending the world to %s: %d events, %.1f MB", p.name, len(frames), float64(size)/(1<<20))
+		}
+		ok, held := p.queue(frames, size)
+		h.waiting = max(h.waiting, held)
+		if !ok {
 			h.log("%s is not taking what is sent, and was dropped", p.name)
 			h.drop(p)
 		}
@@ -369,17 +428,42 @@ func reason(err error) wire.Reason {
 	return wire.Other
 }
 
+// ended says, for the log, how a connection came to its end.
+func ended(err error) string {
+	switch {
+	case err == nil:
+		return "it sent what a game does not send"
+	case errors.Is(err, io.EOF):
+		return "the game closed it"
+	case errors.Is(err, wire.ErrMessage):
+		return "it sent a message that cannot be read"
+	case errors.Is(err, os.ErrDeadlineExceeded):
+		return "it did not answer in time"
+	}
+	return err.Error()
+}
+
 // connection is the life of one connection: the challenge, the join, then
 // requests until it ends.
 func (h *hosting) connection(conn net.Conn) {
 	p := &peer{conn: conn, wake: make(chan struct{}, 1)}
+	why := ""
 	defer func() {
 		if p.who != 0 {
-			h.ask(leaveAsk{p})
+			h.ask(leaveAsk{p, why})
 		}
 		p.close()
 	}()
-	refuse := func(r wire.Reason) {
+	// What a connection says of itself is not to be believed: a name is
+	// logged in quotes and cut short.
+	named := func(name string) string {
+		if len(name) > 2*proto.MaxNameBytes {
+			name = name[:2*proto.MaxNameBytes]
+		}
+		return fmt.Sprintf("%q", name)
+	}
+	refuse := func(r wire.Reason, name string) {
+		h.ask(noteAsk{fmt.Sprintf("turned away %s, who gave the name %s: %s", p.from(), named(name), r), true})
 		conn.SetWriteDeadline(time.Now().Add(time.Second))
 		wire.Write(conn, wire.Refused{Reason: r})
 	}
@@ -403,20 +487,22 @@ func (h *hosting) connection(conn net.Conn) {
 	m, err := wire.Read(conn, wire.MaxJoin)
 	j, ok := m.(wire.Join)
 	if err != nil || !ok {
+		h.ask(noteAsk{fmt.Sprintf("a connection from %s ended before it joined: %s", p.from(), ended(err)), true})
 		return
 	}
 	switch {
 	case j.Version != proto.Version:
-		refuse(wire.Version)
+		h.ask(noteAsk{line: fmt.Sprintf("%s has version %d of the messages, and this server has %d", p.from(), j.Version, proto.Version)})
+		refuse(wire.Version, j.Name)
 		return
 	case !identity.Verify(j.Key, c.Nonce, j.Sig):
-		refuse(wire.Identity)
+		refuse(wire.Identity, j.Name)
 		return
 	}
 	if h.o.Password != "" {
 		secret, err := exchange.Shared(j.Exchange)
 		if err != nil || !identity.SameProof(j.Proof, identity.Proof(h.o.Password, c.Nonce, secret)) {
-			refuse(wire.Password)
+			refuse(wire.Password, j.Name)
 			return
 		}
 	}
@@ -433,7 +519,7 @@ func (h *hosting) connection(conn net.Conn) {
 		return
 	}
 	if err != nil {
-		refuse(reason(err))
+		refuse(reason(err), j.Name)
 		return
 	}
 	conn.SetDeadline(time.Time{})
@@ -441,10 +527,12 @@ func (h *hosting) connection(conn net.Conn) {
 	for {
 		m, err := wire.Read(conn, wire.MaxRequest)
 		if err != nil {
+			why = ended(err)
 			return
 		}
 		r, ok := m.(proto.Request)
 		if !ok {
+			why = "it sent what a game does not send"
 			return // a client sends requests and nothing else
 		}
 		if !h.ask(requestAsk{p, r}) {

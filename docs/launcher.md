@@ -5,13 +5,20 @@ starts it: alone, on a server it starts on this computer, or on someone
 else's server. A player downloads the launcher once. After that the
 launcher keeps the game, the server program and itself current.
 
-![The launcher: the name of the game, one line that says what it did, a field for the player's name, and three buttons: PLAY ALONE, HOST A GAME, JOIN A GAME](images/launcher.png)
+![The launcher: the name of the game, one line that says what it did, a LOGS button in the top corner, a field for the player's name, and three buttons: PLAY ALONE, HOST A GAME, JOIN A GAME](images/launcher.png)
 
 **Status.** Built and in use. The first release is 0.1.0, on the
 [releases page](https://github.com/TysonLabs/emberkeep/releases). A launcher
 built from this code fetched it, checked it and installed it on a Mac; the
-game and the server of the release then ran together there. Nothing of a
-release has been run on a Windows PC yet.
+game and the server of the release then ran together there. On a Windows
+PC, the launcher of release 0.1.0 installed the game, PLAY ALONE ran it,
+and JOIN A GAME joined a server on a Mac on the same network, where a block
+was placed and kept. HOST A GAME has not been run on Windows yet.
+
+**A known fault, seen once.** On that Windows PC, after leaving the server
+and joining again, the land never finished loading and nothing could be
+built. It did not happen again, on Windows or on a Mac. The game now writes
+what it needs to explain it: see [Logs](logs.md#loading-that-stops).
 
 ## Getting the game
 
@@ -122,6 +129,7 @@ Emberkeep/
   launcher.json                your name and the last address you joined
   player.key                   your player: see "Join it" in Hosting a server
   world/                       the world of the server you host, and its last save before
+  logs/                        what the game, the server and the launcher did: see Logs
   launcher/                    a newer launcher, while it is put in place
 ```
 
@@ -132,6 +140,9 @@ Emberkeep/
 - The version before is left on disk. Nothing removes old versions yet.
 - The game is started with the `Emberkeep` folder as its working folder, so
   a `models` folder there is read. See [Making a character](models.md).
+- The **LOGS** button on the first screen opens the `logs` folder. The
+  launcher tells the game and the server to keep their logs there. See
+  [Logs](logs.md).
 
 ## The launcher updates itself
 
