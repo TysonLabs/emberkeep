@@ -42,7 +42,9 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/playground` | The playground: shows characters on a plain stage, in a window or as sheets of pictures. See [The playground](playground.md) |
 | `cmd/launcher` | The launcher: gets the newest game, server and launcher, checks them, and starts the game alone, on a server it hosts, or on a server it joins. See [The launcher and releases](launcher.md) |
 | `cmd/mkrelease` | Writes and signs the list of a release's files |
+| `cmd/uisheet` | Draws every part of the UI kit in every state and saves the picture: `go run ./cmd/uisheet -out sheet.png` |
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
+| `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
 | `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
