@@ -95,6 +95,41 @@ func TestHowAPartLooks(t *testing.T) {
 	}
 }
 
+func TestEnterUsesOnlyAPartWhoseRingShows(t *testing.T) {
+	box := Rect{0, 0, 40, 40}
+	// The keyboard was used last: the ring shows, and Enter uses the part.
+	k := &Kit{focus: focus{at: 0}, mx: -1, my: -1, activate: true, keys: true}
+	if _, ringed, used := k.part(box, true); !ringed || !used {
+		t.Errorf("with the ring showing: ringed %v, used %v", ringed, used)
+	}
+	// The pointer moved: the ring is hidden, and Enter uses nothing.
+	k = &Kit{focus: focus{at: 0}, mx: -1, my: -1, activate: true, keys: false}
+	if _, ringed, used := k.part(box, true); ringed || used {
+		t.Errorf("with the ring hidden: ringed %v, used %v", ringed, used)
+	}
+	// A part that cannot be used is never used.
+	k = &Kit{focus: focus{at: 0}, mx: 5, my: 5, released: true, activate: true, keys: true}
+	if s, _, used := k.part(box, false); used || s != disabled {
+		t.Errorf("a part that cannot be used: state %v, used %v", s, used)
+	}
+	// The pointer uses the part it is released on.
+	k = &Kit{focus: focus{at: -1}, mx: 5, my: 5, released: true}
+	if _, _, used := k.part(box, true); !used {
+		t.Error("a click did not use the part")
+	}
+}
+
+func TestEveryButtonLabelHasTextContrast(t *testing.T) {
+	for _, kind := range []Kind{Quiet, Primary, Destructive} {
+		for _, state := range []state{idle, hovered, pressed, disabled} {
+			body, _, word := buttonColours(kind, state)
+			if c := Contrast(word, body); c < 4.5 {
+				t.Errorf("kind %d in state %d has text contrast %.2f", kind, state, c)
+			}
+		}
+	}
+}
+
 // frame draws parts for one frame and reports which one has the keyboard.
 func frame(f *focus, move int, can ...bool) int {
 	f.begin(move)
