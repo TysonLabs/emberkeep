@@ -4,9 +4,9 @@ How every screen of Emberkeep looks and behaves: the game's HUD and menus,
 and the launcher. A session that builds or changes any screen reads this
 first.
 
-**Status.** These are standards and plans. Almost none of it is built: the
-game draws a block hotbar and lines of plain text, and the launcher draws
-flat buttons in a pixel font. "What is built today" lists both.
+**Status.** These are standards and plans. The UI kit is built, and little
+uses it yet. The launcher still draws flat buttons in a pixel font. "What
+is built today" lists what there is.
 
 **The direction is decided.** Tyson saw a mock-up drawn from this document
 on 15 December 2026 and chose to keep its style: dark warm panels, gold
@@ -317,11 +317,12 @@ Not chosen: see "Open decisions".
 |---|---|---|
 | Block hotbar | Eight blocks, bottom centre, a number on each slot | `cmd/emberkeep/scene.go` |
 | HUD text | Lines of plain white text, top left: help, status, tools | `cmd/emberkeep/main.go` |
+| The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, keyboard focus, UI scale 100% to 150%. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
 | Launcher | Four screens: home, join, host, hosting. Flat buttons, text fields, the pixel font | `cmd/launcher/window.go` |
 
-Neither program has a font file, an icon, a panel, a tooltip, gamepad
-support, a UI scale or a sound.
+Neither program has an icon set, gamepad support or a sound. The kit has
+a UI scale, and no screen sets it yet.
 
 ## Where the pictures and the game design differ
 
@@ -392,7 +393,7 @@ request, or a small stack. "Needs" is what must be merged first.
 
 | # | Package | Needs | Can start now |
 |---|---|---|---|
-| U0 | **The UI kit.** A package the game and the launcher share: the tokens above, the fonts, a panel, a button, a text field, a slot, a tooltip, focus for keyboard, UI scale. A sheet of every part in every state, as a picture, for review | Decision 2 | Yes, once the fonts are chosen |
+| U0 | **The UI kit.** A package the game and the launcher share: the tokens above, the fonts, a panel, a button, a text field, a slot, a tooltip, focus for keyboard, UI scale. A sheet of every part in every state, as a picture, for review | Decision 2 | **Built.** Fonts: Cinzel Bold for titles, Barlow Semi Condensed for the rest; confirm them (decision 2) |
 | L1 | **The launcher in the new look,** in the chosen layout: status of the version, name, the three ways to play, Quit, a place for Logs | U0, decision 1 | After U0 |
 | L2 | **Recent hosts** in the launcher: kept, listed, joined with one press | — for the data; L1 for the look | Yes: the list in `launcher.json` and its tests need no new look |
 | L3 | **The launcher's Settings panel:** UI scale first. Resolution and full screen need the game to take them | U0, G6 | After U0 |
