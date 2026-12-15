@@ -14,11 +14,11 @@ import (
 )
 
 func messages() []any {
-	var nonce, key, proof [32]byte
+	var nonce, key, exchange, proof [32]byte
 	var sig [64]byte
 	for i := range sig {
 		sig[i] = byte(i + 1)
-		nonce[i%32], key[i%32], proof[i%32] = byte(i), byte(200-i), byte(3*i)
+		nonce[i%32], key[i%32], exchange[i%32], proof[i%32] = byte(i), byte(200-i), byte(100+i), byte(3*i)
 	}
 	return []any{
 		proto.Break{Cell: [3]int{1, 2, 3}, Size: 2},
@@ -33,9 +33,9 @@ func messages() []any {
 		proto.Player{Who: 2, Name: "Ann the Second", Pos: [3]float64{4, 5, 6}, Yaw: 1},
 		proto.Player{Who: 18, Name: strings.Repeat("é", 12)},
 		proto.Gone{Who: 7},
-		Challenge{Version: proto.Version, Nonce: nonce, Password: true},
+		Challenge{Version: proto.Version, Nonce: nonce, Exchange: exchange, Password: true},
 		Challenge{},
-		Join{Version: 2, Name: "Bob", Key: key, Sig: sig, Proof: proof},
+		Join{Version: 2, Name: "Bob", Key: key, Sig: sig, Exchange: exchange, Proof: proof},
 		Refused{Reason: Password},
 	}
 }
