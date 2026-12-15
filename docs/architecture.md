@@ -32,7 +32,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | Path | Contents |
 |---|---|
 | `cmd/emberkeep` | The game client |
-| `internal/world` | Block types, the block registry, chunks, the fixed-size world that holds them, and chunk ordering by distance. Shared by client and server |
+| `internal/world` | Block types, the block registry, chunks, the fixed-size world that holds them, and chunk ordering by distance. Shared by client and server. A chunk can be written as bytes and read back (`AppendChunk`, `LoadChunk`), for sending to a player and for saving; every length is checked on the way in |
 | `internal/worldgen` | Generates the land: which hexagons exist and whose they are, terrain, ponds, trees, roads and hearths |
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
