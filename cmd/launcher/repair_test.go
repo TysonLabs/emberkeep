@@ -49,6 +49,30 @@ func TestADamagedGameIsRepaired(t *testing.T) {
 	}
 }
 
+func TestAMissingServerDoesNotSkipRepairingTheGame(t *testing.T) {
+	f, s, _ := newFlow(t)
+	s.publishAll("0.2.0", map[string]string{update.Client: "game 2", update.Server: "server 2"})
+	f.run(context.Background())
+	st := f.status()
+	if st.stage != ready {
+		t.Fatalf("installing the version: %+v", st)
+	}
+	if err := os.WriteFile(st.path, []byte("broken"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(st.server); err != nil {
+		t.Fatal(err)
+	}
+
+	f.run(context.Background())
+	st = f.status()
+	game, _ := os.ReadFile(st.path)
+	server, _ := os.ReadFile(st.server)
+	if st.stage != ready || string(game) != "game 2" || string(server) != "server 2" || !strings.Contains(st.note, "was repaired") {
+		t.Errorf("after repairing a damaged game and missing server: %+v, game %q, server %q", st, game, server)
+	}
+}
+
 func TestWhyADownloadDidNotEnd(t *testing.T) {
 	if got := notGot(update.ErrSpace); !strings.Contains(got, "not enough room") {
 		t.Errorf("no room: %q", got)
