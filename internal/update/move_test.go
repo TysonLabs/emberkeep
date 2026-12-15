@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -65,7 +66,8 @@ func TestMovingTheGameToAnotherFolder(t *testing.T) {
 	if data, _ := os.ReadFile(path); !ok || string(data) != game {
 		t.Error("the game at the new place is not the game")
 	}
-	if info, _ := os.Stat(path); info.Mode().Perm()&0o100 == 0 {
+	// Windows has no mark for a file that can be run.
+	if info, _ := os.Stat(path); runtime.GOOS != "windows" && info.Mode().Perm()&0o100 == 0 {
 		t.Error("the game at the new place cannot be run")
 	}
 	// The old place is whole until it is left.
@@ -117,8 +119,8 @@ func TestAMoveWithoutRoomOrThatFailsLeavesNothingBehind(t *testing.T) {
 	bad := filepath.Join(st.versionDir("0.2.0"), "emberkeep-darwin-arm64")
 	os.Chmod(bad, 0)
 	defer os.Chmod(bad, 0o755)
-	if os.Getuid() == 0 {
-		t.Skip("the root user reads every file")
+	if os.Getuid() == 0 || runtime.GOOS == "windows" {
+		t.Skip("here a file cannot be made unreadable this way")
 	}
 	dir = filepath.Join(root, "Other")
 	if _, err := st.MoveTo(dir); err == nil {
