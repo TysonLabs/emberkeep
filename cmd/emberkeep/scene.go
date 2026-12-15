@@ -143,6 +143,8 @@ var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
 type scene struct {
 	// others are the other players to draw this frame.
 	others []*figure.Figure
+	// took, if set, is told each chunk that comes from the mesher.
+	took func(c [3]int)
 
 	material rl.Material
 	shadowed bool  // the material has been told where the character's shadow is kept
@@ -271,6 +273,9 @@ func (s *scene) receive(meshes <-chan mesh.Result) int {
 				return taken
 			}
 			taken++
+			if s.took != nil {
+				s.took([3]int{r.CX, r.CY, r.CZ})
+			}
 			s.put([3]int{r.CX, r.CY, r.CZ}, r.Mesh)
 		default:
 			return taken

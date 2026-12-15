@@ -9,6 +9,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
+	"github.com/TysonLabs/emberkeep/internal/logfile"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/version"
 )
@@ -125,10 +126,12 @@ func (u *ui) play(join, password string) {
 	u.remember()
 	g, err := startGame(s.path, u.dir, choice{name: name, join: join, password: password})
 	if err != nil {
+		llog.Printf("the game %s could not be started: %v", s.path, err)
 		u.say("The game could not be started: "+err.Error(), true)
 		return
 	}
 	u.game = g
+	llog.Printf("started the game %s with %q, process %d", s.path, gameArgs(u.dir, choice{name: name, join: join}), g.cmd.Process.Pid)
 	u.say("The game is running.", false)
 }
 
@@ -140,9 +143,11 @@ func (u *ui) host() {
 	}
 	p, info, err := startServer(s.server, u.dir, u.hostPass.text)
 	if err != nil {
+		llog.Printf("the server %s could not be started: %v", s.server, err)
 		u.say("The server could not be started: "+err.Error(), true)
 		return
 	}
+	llog.Printf("started the server %s, process %d", s.server, p.cmd.Process.Pid)
 	u.srv, u.info, u.at = p, info, atHosting
 	u.say("", false)
 }
@@ -156,15 +161,18 @@ func (u *ui) watch() {
 	if u.game != nil {
 		if over, err := u.game.ended(); over {
 			if err != nil {
+				llog.Printf("%s (%v)", u.game.why("The game"), err)
 				u.say(u.game.why("The game"), true)
 			} else {
+				llog.Printf("the game ended")
 				u.say("", false)
 			}
 			u.game = nil
 		}
 	}
 	if u.srv != nil {
-		if over, _ := u.srv.ended(); over {
+		if over, err := u.srv.ended(); over {
+			llog.Printf("%s (%v)", u.srv.why("The server"), err)
 			u.say(u.srv.why("The server"), true)
 			u.srv, u.info, u.at = nil, nil, atHost
 		}
@@ -177,8 +185,10 @@ func (u *ui) stopServer() {
 		return
 	}
 	if err := u.srv.stop(stopTime); err != nil {
+		llog.Printf("%s (%v)", u.srv.why("The server"), err)
 		u.say(u.srv.why("The server"), true)
 	} else {
+		llog.Printf("the server saved the world and stopped")
 		u.say("The server saved the world and stopped.", false)
 	}
 	u.srv, u.info = nil, nil
@@ -330,6 +340,13 @@ func (u *ui) frame() {
 		u.drawField(&u.name, left, 236, 300)
 		if !named {
 			rl.DrawText("1 to 24 letters, digits, spaces, - or _", left+316, 268, 16, bad)
+		}
+		// Where the logs are, for a player who is asked to send one.
+		if button("LOGS", winW-left-96, 30, 96, true) {
+			if err := openFolder(logfile.Dir(u.dir)); err != nil {
+				llog.Printf("the logs folder could not be shown: %v", err)
+				u.say("The logs are in "+logfile.Dir(u.dir), false)
+			}
 		}
 		if button("PLAY ALONE", left, row, third, free && named) || (enter && free && named) {
 			u.play("", "")

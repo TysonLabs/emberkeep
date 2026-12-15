@@ -43,6 +43,7 @@ Stop it with Ctrl-C. It saves the world before it ends.
 | `-addr <address>` | The address to listen on. Default `:27400`: port 27400 on every address of the computer |
 | `-seed <n>` | The seed of a new world. Default: one picked at random. A saved world keeps its own |
 | `-save-every <time>` | How often the world is saved if it changed. Default `1m` |
+| `-log <file>` | The file the log is kept in, as well as being printed. Default: `logs/server.log` in the world's folder. `none` keeps no file. See [Logs](logs.md) |
 | `-stop-with-stdin` | Save and stop when standard input ends. The launcher uses it, so that a server it started never runs on after the launcher has gone. Do not use it for a server started in the background with no input: it stops at once |
 
 ## Join it
@@ -104,6 +105,15 @@ The world is one file, `world.emberkeep`, in the server's folder.
 
 If `world.emberkeep` cannot be read, the server does not start, and does
 not make a new world over it. It names the `.bak` file to use.
+
+## The log
+
+The server prints what happens and keeps the same lines in
+`logs/server.log` in the world's folder: each join with the address it
+came from, each connection turned away with the reason, each leave, each
+save, and once a minute how busy it was. The logs of the five runs before
+are kept beside it. [Logs](logs.md) lists every line and what is never
+written.
 
 ## Players outside your home
 

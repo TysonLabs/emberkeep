@@ -90,14 +90,19 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 			return nil, none, nil, nil, err
 		}
 		fmt.Fprintf(os.Stderr, "emberkeep: joined %s; the world is coming\n", addr)
+		glog.Printf("joined the server at %s as %q; the world is coming", addr, playerName)
 	}
+	if joinAddr == "" {
+		glog.Printf("playing alone: a server in this program, seed %d, %d places", seed, startPlayers)
+	}
+	began := time.Now()
 	var (
 		welcome proto.Welcome
 		rest    []proto.Event
 		got     int
 		valley  = new(world.World)
 	)
-	for began := time.Now(); welcome.You == 0 || got < welcome.Chunks; {
+	for welcome.You == 0 || got < welcome.Chunks {
 		events := link.Events()
 		for _, e := range events {
 			switch e := e.(type) {
@@ -129,6 +134,8 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 		link.Close()
 		return nil, none, nil, nil, errors.New("the server's welcome makes no sense")
 	}
+	glog.Printf("the world has come: player %d of %d, seed %d, %d chunks (the welcome said %d), %d other events, %.1f s",
+		welcome.You, welcome.Players, welcome.Seed, got, welcome.Chunks, len(rest), time.Since(began).Seconds())
 	return link, welcome, valley, rest, nil
 }
 

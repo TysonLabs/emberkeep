@@ -22,6 +22,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/TysonLabs/emberkeep/internal/logfile"
 	"github.com/TysonLabs/emberkeep/internal/update"
 	"github.com/TysonLabs/emberkeep/internal/version"
 )
@@ -108,6 +109,15 @@ func run() error {
 	if err := os.MkdirAll(*dir, 0o755); err != nil {
 		return err
 	}
+	if kept, err := logfile.Open(logOf(*dir, "launcher.log")); err != nil {
+		fmt.Fprintln(os.Stderr, "launcher: no log is kept:", err)
+	} else {
+		llog = kept
+		defer llog.Close()
+		llog.Crashes()
+		llog.Start("launcher", version.Version)
+		llog.Printf("the game is kept in %s; releases come from %s", *dir, base)
+	}
 	f := &flow{
 		store:  update.Store{Dir: *dir},
 		source: update.Source{Base: base, Client: web()},
@@ -146,8 +156,15 @@ func run() error {
 	case <-time.After(3 * time.Second):
 	}
 	if err != nil || !again {
+		if err != nil {
+			llog.Printf("stopped with an error: %v", err)
+		} else {
+			llog.Printf("stopped")
+		}
 		return err
 	}
+	llog.Printf("a newer launcher is in this one's place: starting it")
+	llog.Close() // the newer launcher keeps a log of its own
 	return startAgain(exe)
 }
 
