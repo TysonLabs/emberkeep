@@ -37,7 +37,7 @@ make build
 |---|---|
 | `-check` | Update with no window, print the path of the game, and exit. Exit code 1 means there is no game to play |
 | `-dir <folder>` | Keep the game in this folder |
-| `-from <address>` | Ask this address for releases. It must be `https`, except an address on this computer |
+| `-from <address>` | Ask this address for releases. It must be `https`, except an address on this computer. A redirect to an address that breaks this rule is not followed |
 | `-snap <file>` | Save a picture of the window once the check has ended, and exit |
 
 ## Where the game is kept

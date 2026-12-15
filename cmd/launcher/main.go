@@ -12,7 +12,9 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -43,7 +45,43 @@ func home() (string, error) {
 func client() *http.Client {
 	t := http.DefaultTransport.(*http.Transport).Clone()
 	t.ResponseHeaderTimeout = 20 * time.Second
-	return &http.Client{Transport: t}
+	return &http.Client{
+		Transport: t,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if !allowedSourceURL(req.URL) {
+				return http.ErrUseLastResponse
+			}
+			// A remote HTTPS site must not turn the launcher into a way to
+			// make requests to services on this computer.
+			if req.URL.Scheme == "http" && (len(via) == 0 || via[0].URL.Scheme != "http" || !allowedSourceURL(via[0].URL)) {
+				return http.ErrUseLastResponse
+			}
+			return nil
+		},
+	}
+}
+
+func allowedSourceURL(u *url.URL) bool {
+	if u == nil || u.Host == "" || u.User != nil {
+		return false
+	}
+	if u.Scheme == "https" {
+		return true
+	}
+	if u.Scheme != "http" {
+		return false
+	}
+	host := u.Hostname()
+	ip := net.ParseIP(host)
+	return strings.EqualFold(host, "localhost") || ip != nil && ip.IsLoopback()
+}
+
+func sourceBase(raw string) (string, error) {
+	u, err := url.Parse(raw)
+	if err != nil || u.RawQuery != "" || u.Fragment != "" || !allowedSourceURL(u) {
+		return "", errors.New("-from must be an https address, except for a loopback address")
+	}
+	return strings.TrimRight(raw, "/"), nil
 }
 
 // start runs the game and does not wait for it.
@@ -69,15 +107,16 @@ func run() error {
 	}
 	// A release is checked by its signature, not by where it comes from.
 	// All the same, nothing but https is asked, except on this computer.
-	if !strings.HasPrefix(*from, "https://") && !strings.HasPrefix(*from, "http://127.0.0.1:") && !strings.HasPrefix(*from, "http://localhost:") {
-		return errors.New("-from must be an https address")
+	base, err := sourceBase(*from)
+	if err != nil {
+		return err
 	}
 	if err := os.MkdirAll(*dir, 0o755); err != nil {
 		return err
 	}
 	f := &flow{
 		store:  update.Store{Dir: *dir},
-		source: update.Source{Base: strings.TrimRight(*from, "/"), Client: client()},
+		source: update.Source{Base: base, Client: client()},
 		keys:   keys(append(append([]string{}, releaseKeys...), buildKey)),
 		os:     runtime.GOOS, arch: runtime.GOARCH,
 	}

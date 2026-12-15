@@ -580,6 +580,13 @@ in `internal/world`):
 - Players, monsters, quest givers and dropped items are all **entities**.
 - Combat is decided on the server. An ability request names where the shape
   is aimed, never a result. See "Combat" in the [game design](design.md).
+- **A player's progress belongs to the player, not to the name.** A player
+  can change their name and keep their land and character. Planned way, not
+  built: the game makes a key pair on first run and keeps it in the
+  `Emberkeep` folder; the server stores progress under the public key, and
+  the name is a label. A fingerprint of the hardware was considered and not
+  chosen: it changes with a new part or a reinstall, and two players on one
+  computer would share it.
 - A small launcher updates the client, and hosts or joins a server. The
   update part is built: see [The launcher and releases](launcher.md). Host
   and Join wait for the server program.

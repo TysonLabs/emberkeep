@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -155,5 +156,49 @@ func TestKeysAndWrapping(t *testing.T) {
 	}
 	if len(lines) != 3 || strings.Join(lines, " ") != "The newest version could not be looked for. Is this computer online?" || wrap("", 10) != nil {
 		t.Errorf("wrapped to %q", lines)
+	}
+}
+
+func TestReleaseSourceRequiresHTTPSOrLoopback(t *testing.T) {
+	for _, address := range []string{
+		"https://releases.example/game",
+		"http://localhost:8080/releases",
+		"http://127.0.0.1:8080/releases",
+		"http://[::1]:8080/releases",
+	} {
+		if _, err := sourceBase(address); err != nil {
+			t.Errorf("sourceBase(%q): %v", address, err)
+		}
+	}
+	for _, address := range []string{
+		"http://releases.example/game",
+		"http://localhost:80@releases.example/game",
+		"http://127.0.0.1:80@releases.example/game",
+		"ftp://localhost/releases",
+		"https://",
+		"https://releases.example/game?channel=test",
+	} {
+		if _, err := sourceBase(address); err == nil {
+			t.Errorf("sourceBase(%q) was allowed", address)
+		}
+	}
+
+	c := client()
+	remote, _ := http.NewRequest(http.MethodGet, "https://releases.example/manifest.json", nil)
+	req, _ := http.NewRequest(http.MethodGet, "http://releases.example/manifest.json", nil)
+	if err := c.CheckRedirect(req, []*http.Request{remote}); !errors.Is(err, http.ErrUseLastResponse) {
+		t.Errorf("an HTTPS source could redirect to insecure HTTP: %v", err)
+	}
+	req, _ = http.NewRequest(http.MethodGet, "http://127.0.0.1:8080/manifest.json", nil)
+	if err := c.CheckRedirect(req, []*http.Request{remote}); !errors.Is(err, http.ErrUseLastResponse) {
+		t.Errorf("a remote source could redirect to a loopback service: %v", err)
+	}
+	local, _ := http.NewRequest(http.MethodGet, "http://localhost:8080/manifest.json", nil)
+	if err := c.CheckRedirect(req, []*http.Request{local}); err != nil {
+		t.Errorf("a loopback redirect from a loopback source was refused: %v", err)
+	}
+	req, _ = http.NewRequest(http.MethodGet, "https://cdn.example/manifest.json", nil)
+	if err := c.CheckRedirect(req, []*http.Request{remote}); err != nil {
+		t.Errorf("an HTTPS redirect was refused: %v", err)
 	}
 }
