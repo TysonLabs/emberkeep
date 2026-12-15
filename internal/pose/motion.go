@@ -70,9 +70,8 @@ func (a *Animator) Strike(m Motion) {
 // goes from its start to its end over the n moments.
 func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)) {
 	a.Settle(m)
-	steps := int(every/StrikeFrame + 0.5)
-	if steps < 1 {
-		steps = 1
+	if every < StrikeFrame {
+		every = StrikeFrame
 	}
 	for i := 0; i < n; i++ {
 		in := m.Then
@@ -85,8 +84,12 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)
 			// moments for it to move on.
 			a.Advance(in, StrikeFrame)
 		} else if i > 0 {
+			steps := int(every / StrikeFrame)
 			for s := 0; s < steps; s++ {
 				a.Advance(in, StrikeFrame)
+			}
+			if rest := every - float64(steps)*StrikeFrame; rest > 0 {
+				a.Advance(in, rest)
 			}
 		}
 		see(i, a.Pose())

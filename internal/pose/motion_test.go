@@ -61,6 +61,23 @@ func TestWatchMovesOnBetweenMoments(t *testing.T) {
 	}
 }
 
+func TestWatchUsesTheExactTimeBetweenMoments(t *testing.T) {
+	interval := StrikeFrame * 1.5
+	var watched []Pose
+	var a Animator
+	a.Watch(Motions["run"], 2, interval, func(_ int, p Pose) {
+		watched = append(watched, p)
+	})
+
+	var want Animator
+	want.Settle(Motions["run"])
+	want.Advance(Motions["run"].Then, StrikeFrame)
+	want.Advance(Motions["run"].Then, interval-StrikeFrame)
+	if watched[1] != want.Pose() {
+		t.Error("the second moment was not exactly the requested interval after the first")
+	}
+}
+
 // Strike gives the same pose every time: pictures made with it can be
 // compared.
 func TestStrikeIsTheSameEachTime(t *testing.T) {
