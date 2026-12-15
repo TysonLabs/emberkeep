@@ -3,6 +3,7 @@ package server
 import (
 	"errors"
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -122,7 +123,7 @@ func TestNames(t *testing.T) {
 			t.Errorf("%q became %q, %v", in, got, ok)
 		}
 	}
-	for _, in := range []string{"", "   ", "1234567890123456789012345", "a\nb", "a/b", "<b>", "a\x00", "\xff\xfe", "tab\there!"} {
+	for _, in := range []string{"", "   ", "1234567890123456789012345", strings.Repeat(" ", proto.MaxName) + "a", "a\nb", "a/b", "<b>", "a\x00", "\xff\xfe", "tab\there!"} {
 		if got, ok := CleanName(in); ok {
 			t.Errorf("%q was allowed, as %q", in, got)
 		}

@@ -87,8 +87,12 @@ func (s *Server) World() *world.World { return s.world }
 
 // CleanName gives a name as the server keeps it, and whether it is one: 1
 // to proto.MaxName bytes of letters, digits, spaces, - and _, with no space
-// at either end and no two together.
+// at either end and no two together. A name that is too long as it is given
+// is refused before it is looked at, so a huge one costs nothing.
 func CleanName(name string) (string, bool) {
+	if len(name) > proto.MaxName {
+		return "", false
+	}
 	if !utf8.ValidString(name) || strings.ContainsFunc(name, unicode.IsControl) {
 		return "", false // a tab or a new line is not a space
 	}
