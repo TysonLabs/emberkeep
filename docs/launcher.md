@@ -75,7 +75,7 @@ what other players see. The launcher remembers it.
 
 | Button | What it does |
 |---|---|
-| **PLAY ALONE** | Starts the game in a world of your own. That world is not saved yet |
+| **PLAY ALONE** | Opens your world for you only, and starts the game in it. The world is saved |
 | **HOST A GAME** | Starts the server program on this computer, then shows the addresses others join at. Press PLAY to play on it yourself |
 | **JOIN A GAME** | Asks for the host's address, and the password if the host set one, and starts the game on that server |
 
@@ -84,6 +84,19 @@ what other players see. The launcher remembers it.
 **The launcher stays open while you play.** If the game stops with an
 error, such as a wrong password or a server that is not there, the launcher
 says why in red.
+
+**Playing alone.** The launcher starts the server program for this
+computer only (`127.0.0.1`), waits until the world is open, and starts the
+game on it. Nobody else can join. When you close the game, the server
+saves the world and stops, and the launcher says "Your world is saved."
+
+- It is the same world that HOST A GAME opens. What you build alone is
+  there when others join.
+- If you host already, PLAY ALONE plays on your server.
+- If another server already runs on this computer, the launcher says so
+  and starts nothing: two servers must not write one world.
+- A version with no server program for the computer plays as before, in a
+  world that is not saved. The launcher says so.
 
 **Hosting.** The server runs for as long as the launcher's window is open.
 STOP SERVER, or closing the window, saves the world and stops it; so does
@@ -181,7 +194,8 @@ the version, how much room the files take, and how much room the disk has.
   "Downloads and damaged files".
 - **MOVE** takes the game to another folder, for example on a larger disk.
   1. Close the game and stop the server.
-  2. Type or paste the whole path of a folder, such as `D:\Games`. A path
+  2. Press **CHOOSE FOLDER** and pick a folder in the system's own
+     window. Or type or paste the whole path, such as `D:\Games`. A path
      that begins with `~` is in your own folder.
   3. Press MOVE.
 
@@ -397,9 +411,10 @@ work packages are in
   certificate from Microsoft or Apple. Windows shows "Windows protected your
   PC" the first time the launcher runs; a Mac needs a right-click and Open.
   The game itself, which the launcher downloads, is not stopped this way.
-- **A folder picker.** The folder to move the game to is typed or pasted,
+- **A folder window on every Linux desktop.** CHOOSE FOLDER needs
+  `zenity` or `kdialog` on Linux. Without them the folder is typed or pasted,
   and its path can hold only English letters.
 - **Moving the launcher's own folder** (settings, logs, world) in the
   window. `-dir` does it from a command line.
-- **Restoring a world backup in the window.** It is done by hand: see
-  [Hosting a server](server.md#the-saved-world).
+- **More than one world.** The launcher keeps one world, for playing alone
+  and for hosting.

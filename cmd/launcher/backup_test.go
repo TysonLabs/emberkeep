@@ -1,9 +1,13 @@
 package main
 
 import (
+	"errors"
+	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -79,5 +83,166 @@ func TestTheWorldIsCopiedBeforeANewVersionHostsIt(t *testing.T) {
 	}
 	if data, _ := os.ReadFile(filepath.Join(backupsDir(dir), first, "world.emberkeep")); string(data) != "the world" {
 		t.Error("the first copy is gone")
+	}
+}
+
+func TestCopiesByHandAndPuttingOneBack(t *testing.T) {
+	dir := t.TempDir()
+	at := time.Date(2026, 12, 15, 17, 30, 0, 0, time.UTC)
+	world := worldDir(dir)
+	save := filepath.Join(world, "world.emberkeep")
+	write := func(what string) {
+		os.MkdirAll(world, 0o755)
+		os.WriteFile(save, []byte(what), 0o600)
+		os.WriteFile(save+".bak", []byte(what+", before"), 0o600)
+	}
+	// No world: nothing to copy, nothing to put back.
+	if name, err := copyWorld(dir, byHand, at); name != "" || err != nil {
+		t.Fatalf("with no world: %q, %v", name, err)
+	}
+	write("the castle")
+	hosted(dir, "0.2.0")
+	first, err := copyWorld(dir, byHand, at)
+	if err != nil || first != "world-20261215-173000-by-hand" {
+		t.Fatalf("a copy by hand: %q, %v", first, err)
+	}
+	// The same second again: the copy that is there is not written over.
+	if _, err := copyWorld(dir, byHand, at); !errors.Is(err, fs.ErrExist) {
+		t.Errorf("a second copy in the same second: %v", err)
+	}
+	write("the castle, fallen")
+	undo, err := restoreWorld(dir, first, at.Add(time.Hour))
+	if err != nil || undo != "world-20261215-183000-before-restore" {
+		t.Fatalf("putting it back: %q, %v", undo, err)
+	}
+	if data, _ := os.ReadFile(save); string(data) != "the castle" {
+		t.Errorf("the world is %q", data)
+	}
+	if data, _ := os.ReadFile(save + ".bak"); string(data) != "the castle, before" {
+		t.Errorf("the save before is %q", data)
+	}
+	// The restore can be undone, the copy put back is still there, the
+	// note of the version stays, and nothing half-made is left.
+	if data, _ := os.ReadFile(filepath.Join(backupsDir(dir), undo, "world.emberkeep")); string(data) != "the castle, fallen" {
+		t.Errorf("the world before the restore was kept as %q", data)
+	}
+	if data, _ := os.ReadFile(filepath.Join(backupsDir(dir), first, "world.emberkeep")); string(data) != "the castle" {
+		t.Error("the copy that was put back is gone")
+	}
+	if hostedBy(world) != "0.2.0" {
+		t.Error("the note of the version is gone")
+	}
+	entries, _ := os.ReadDir(world)
+	for _, e := range entries {
+		if strings.HasPrefix(e.Name(), ".restore-") {
+			t.Errorf("%s was left in the world", e.Name())
+		}
+	}
+	if _, err := restoreWorld(dir, undo, at.Add(2*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(save); string(data) != "the castle, fallen" {
+		t.Errorf("after undoing the restore the world is %q", data)
+	}
+	// What is not a copy is not put back, and the world is not touched.
+	os.MkdirAll(filepath.Join(backupsDir(dir), "world-20261215-173000-by-hand-2"), 0o755)
+	os.MkdirAll(filepath.Join(backupsDir(dir), "world-20270101-000000-by-hand"), 0o755) // empty
+	for _, name := range []string{"", "..", "../world", "world-20261215-173000-by-hand-2", "world-20270101-000000-by-hand", "world-20990101-000000-by-hand"} {
+		if _, err := restoreWorld(dir, name, at.Add(3*time.Hour)); err == nil {
+			t.Errorf("%q was put back", name)
+		}
+	}
+	if data, _ := os.ReadFile(save); string(data) != "the castle, fallen" {
+		t.Errorf("a restore that was refused changed the world to %q", data)
+	}
+	// With no world left, a copy can still be put back.
+	os.Remove(save)
+	os.Remove(save + ".bak")
+	if undo, err := restoreWorld(dir, first, at.Add(4*time.Hour)); err != nil || undo != "" {
+		t.Errorf("putting back into an empty folder: %q, %v", undo, err)
+	}
+	if data, _ := os.ReadFile(save); string(data) != "the castle" {
+		t.Errorf("the world is %q", data)
+	}
+}
+
+func TestCopiesOfEachKindAreKeptApart(t *testing.T) {
+	dir := t.TempDir()
+	at := time.Date(2026, 12, 15, 17, 30, 0, 0, time.UTC)
+	os.MkdirAll(worldDir(dir), 0o755)
+	os.WriteFile(filepath.Join(worldDir(dir), "world.emberkeep"), []byte("w"), 0o600)
+	for i := 0; i < 3; i++ {
+		if _, err := copyWorld(dir, fmt.Sprintf("before-0.%d.0", i+1), at.Add(time.Duration(i)*time.Minute)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// A child who presses BACK UP NOW many times does not push out the
+	// copies made before a version.
+	for i := 0; i < 9; i++ {
+		if _, err := copyWorld(dir, byHand, at.Add(time.Hour+time.Duration(i)*time.Minute)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	versions, hands := 0, 0
+	for _, name := range backups(dir) {
+		if byVersion(name) {
+			versions++
+		} else {
+			hands++
+		}
+	}
+	if versions != 3 || hands != backupsKept {
+		t.Errorf("%d copies before a version and %d others are kept", versions, hands)
+	}
+}
+
+func TestWhatACopyIsCalled(t *testing.T) {
+	east := time.FixedZone("east", 2*3600)
+	for name, want := range map[string]string{
+		"world-20261215-173000-before-0.2.0":   "Dec 15, 7:30 PM  -  before version 0.2.0",
+		"world-20261231-233000-by-hand":        "Jan 1, 1:30 AM  -  you made it",
+		"world-20261215-173000-before-restore": "Dec 15, 7:30 PM  -  before a copy was put back",
+		"world-20269999-999999-by-hand":        "20269999-999999  -  you made it",
+		"something else":                       "something else",
+	} {
+		if got := describe(name, east); got != want {
+			t.Errorf("%s: %q, want %q", name, got, want)
+		}
+	}
+}
+
+func TestTheCopyBeingRestoredIsNotRemovedByRetention(t *testing.T) {
+	dir := t.TempDir()
+	at := time.Date(2026, 12, 15, 17, 30, 0, 0, time.UTC)
+	world := worldDir(dir)
+	save := filepath.Join(world, "world.emberkeep")
+	if err := os.MkdirAll(world, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var oldest string
+	for i := 0; i < backupsKept; i++ {
+		want := fmt.Sprintf("world %d", i)
+		if err := os.WriteFile(save, []byte(want), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		name, err := copyWorld(dir, byHand, at.Add(time.Duration(i)*time.Minute))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 {
+			oldest = name
+		}
+	}
+	if err := os.WriteFile(save, []byte("world now"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := restoreWorld(dir, oldest, at.Add(time.Hour)); err != nil {
+		t.Fatalf("restoring the fifth visible copy: %v", err)
+	}
+	if data, err := os.ReadFile(save); err != nil || string(data) != "world 0" {
+		t.Errorf("the restored world is %q, %v", data, err)
+	}
+	if data, err := os.ReadFile(filepath.Join(backupsDir(dir), oldest, "world.emberkeep")); err != nil || string(data) != "world 0" {
+		t.Errorf("the copy put back was removed: %q, %v", data, err)
 	}
 }

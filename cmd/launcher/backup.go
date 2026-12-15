@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -11,21 +12,28 @@ import (
 	"time"
 )
 
-// A copy of the hosted world, made before a server of another version
-// first opens it. A new version reads an old save; if it ever read one
-// wrongly, the copy is the way back.
+// Copies of the world. One is made before a server of another version
+// first opens the world, one before a copy is put back, and one whenever
+// the player asks. A new version reads an old save; if it ever read one
+// wrongly, or a build went wrong, a copy is the way back.
 //
 //	Emberkeep/
-//	  world/.hosted              the version that last hosted this world
-//	  backups/world-20261215-173000-before-0.2.0/   a copy, and what it was made before
+//	  world/.hosted              the version that last opened this world
+//	  backups/world-20261215-173000-before-0.2.0/   made before version 0.2.0 opened it
+//	  backups/world-20261216-090000-by-hand/        made with BACK UP NOW
+//	  backups/world-20261216-091500-before-restore/ the world as it was before a copy was put back
 
 const (
 	hostedNote  = ".hosted"
-	backupsKept = 5         // how many copies are kept; the oldest go
+	backupsKept = 5         // how many copies of each kind are kept; the oldest go
 	backupMax   = 512 << 20 // a file larger than this is not a save, and is not copied
+
+	byHand        = "by-hand"
+	beforeRestore = "before-restore"
+	stamp         = "20060102-150405"
 )
 
-var backupForm = regexp.MustCompile(`^world-[0-9]{8}-[0-9]{6}-before-[0-9]+\.[0-9]+\.[0-9]+$`)
+var backupForm = regexp.MustCompile(`^world-([0-9]{8}-[0-9]{6})-(before-[0-9]+\.[0-9]+\.[0-9]+|before-restore|by-hand)$`)
 
 func backupsDir(dir string) string { return filepath.Join(dir, "backups") }
 
@@ -46,7 +54,7 @@ func saves(world string) []string {
 	return out
 }
 
-// hostedBy gives the version that last hosted a world, and "" if that is
+// hostedBy gives the version that last opened a world, and "" if that is
 // not known.
 func hostedBy(world string) string {
 	data, _ := os.ReadFile(filepath.Join(world, hostedNote))
@@ -66,19 +74,55 @@ func backups(dir string) []string {
 	return out
 }
 
-// backupWorld copies the hosted world aside if a server of this version
-// has not hosted it yet. It gives the name of the copy, or "" when none
-// was needed: no world yet, or this version has hosted it before. An
-// error means there is a world and it could not be copied.
+// byVersion says whether a copy was made before a version opened the
+// world, and not for the player or before a restore.
+func byVersion(name string) bool {
+	m := backupForm.FindStringSubmatch(name)
+	return m != nil && m[2] != byHand && m[2] != beforeRestore
+}
+
+// describe says, for the player, when a copy was made and why.
+func describe(name string, in *time.Location) string {
+	m := backupForm.FindStringSubmatch(name)
+	if m == nil {
+		return name
+	}
+	when := m[1]
+	if at, err := time.ParseInLocation(stamp, m[1], time.UTC); err == nil {
+		when = at.In(in).Format("Jan 2, 3:04 PM")
+	}
+	switch m[2] {
+	case byHand:
+		return when + "  -  you made it"
+	case beforeRestore:
+		return when + "  -  before a copy was put back"
+	}
+	return when + "  -  before version " + strings.TrimPrefix(m[2], "before-")
+}
+
+// backupWorld copies the world aside if a server of this version has not
+// opened it yet. It gives the name of the copy, or "" when none was
+// needed: no world yet, or this version has opened it before. An error
+// means there is a world and it could not be copied.
 func backupWorld(dir, version string, now time.Time) (string, error) {
 	world := worldDir(dir)
-	files := saves(world)
-	if len(files) == 0 || hostedBy(world) == version {
+	if len(saves(world)) == 0 || hostedBy(world) == version {
 		return "", nil
 	}
-	name := fmt.Sprintf("world-%s-before-%s", now.UTC().Format("20060102-150405"), version)
+	return copyWorld(dir, "before-"+version, now)
+}
+
+// copyWorld copies the world aside. why is the end of the copy's name. It
+// gives the name of the copy, and "" if there is no world to copy.
+func copyWorld(dir, why string, now time.Time, keep ...string) (string, error) {
+	world := worldDir(dir)
+	files := saves(world)
+	if len(files) == 0 {
+		return "", nil
+	}
+	name := "world-" + now.UTC().Format(stamp) + "-" + why
 	if !backupForm.MatchString(name) {
-		return "", fmt.Errorf("%q is not a version", version)
+		return "", fmt.Errorf("%q cannot name a copy", why)
 	}
 	to := filepath.Join(backupsDir(dir), name)
 	if err := os.MkdirAll(backupsDir(dir), 0o755); err != nil {
@@ -99,11 +143,18 @@ func backupWorld(dir, version string, now time.Time) (string, error) {
 			return "", err
 		}
 	}
-	// The oldest copies go. Only the files in a copy are removed, and a
-	// copy's folder only when it is then empty.
-	kept := 0
+	// The oldest copies go: five are kept of those made before a version,
+	// and five of the others, so that neither kind pushes the other out.
+	// Only the files in a copy are removed, and a copy's folder only when
+	// it is then empty.
+	keptForNow := make(map[string]bool, len(keep))
+	for _, old := range keep {
+		keptForNow[old] = true
+	}
+	kept := map[bool]int{}
 	for _, old := range backups(dir) {
-		if kept++; kept <= backupsKept || old == name {
+		kind := byVersion(old)
+		if kept[kind]++; kept[kind] <= backupsKept || old == name || keptForNow[old] {
 			continue // the copy just made stays, whatever the clock says
 		}
 		gone := filepath.Join(backupsDir(dir), old)
@@ -116,6 +167,44 @@ func backupWorld(dir, version string, now time.Time) (string, error) {
 		os.Remove(gone)
 	}
 	return name, nil
+}
+
+// restoreWorld puts a copy back as the world. The world as it is now is
+// copied aside first, so a restore can itself be undone; it gives the
+// name of that copy. The copy that is put back stays where it is.
+func restoreWorld(dir, name string, now time.Time) (string, error) {
+	if !backupForm.MatchString(name) {
+		return "", fmt.Errorf("%q is not a copy of the world", name)
+	}
+	from := filepath.Join(backupsDir(dir), name)
+	files := saves(from)
+	if len(files) == 0 {
+		return "", errors.New("that copy holds no world")
+	}
+	// The safety copy participates in retention, but the selected copy
+	// must remain until it has been read (and remains afterwards too).
+	undo, err := copyWorld(dir, beforeRestore, now, name)
+	if err != nil {
+		return "", fmt.Errorf("the world as it is now could not be copied first: %w", err)
+	}
+	world := worldDir(dir)
+	if err := os.MkdirAll(world, 0o755); err != nil {
+		return undo, err
+	}
+	// Each file is written under another name and put in place in one
+	// step, so a restore that stops never leaves half a file.
+	for _, f := range files {
+		tmp := filepath.Join(world, ".restore-"+f)
+		os.Remove(tmp) // of a restore that stopped
+		if err := copyAside(filepath.Join(from, f), tmp); err != nil {
+			return undo, err
+		}
+		if err := os.Rename(tmp, filepath.Join(world, f)); err != nil {
+			os.Remove(tmp)
+			return undo, err
+		}
+	}
+	return undo, nil
 }
 
 // hosted notes that a server of a version has opened the world.
