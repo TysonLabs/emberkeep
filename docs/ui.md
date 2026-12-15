@@ -317,6 +317,8 @@ Not chosen: see "Open decisions".
 |---|---|---|
 | Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag | `cmd/emberkeep/buildbar.go` |
 | Fighting bar | Drawn with the kit: four skill slots (one in use), the wait counting down on a slot, FIGHTING MODE or AIMING tag, LMB and RMB hints, and a line that tells the player why something was refused | `cmd/emberkeep/fightbar.go` |
+| Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
+| Health over a thing | A bar, the numbers, and the harm of each blow rising and fading | `cmd/emberkeep/travel.go` |
 | HUD text | Lines of plain white text, top left: help, status, tools | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, keyboard focus, UI scale 100% to 150%. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
