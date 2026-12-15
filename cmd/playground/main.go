@@ -87,7 +87,7 @@ func main() {
 		if _, err := focusOn(*part, pose.Standard); err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *hold, sun, *snap); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap); err != nil {
 			fail(err)
 		}
 		return

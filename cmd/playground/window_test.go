@@ -4,9 +4,11 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -133,6 +135,37 @@ func TestViewerRestoresChosenCharacterAfterBrokenReload(t *testing.T) {
 	v.keepChoice()
 	if v.model != 3 || v.chosen != "Archer" {
 		t.Fatalf("after a valid rename, selection is index %d and choice %q", v.model, v.chosen)
+	}
+}
+
+func TestViewerTakesTheCommandLineHoldChoice(t *testing.T) {
+	v := viewer{items: []*figure.Item{{Name: "sword"}, {Name: "shield", Slot: figure.OffHand}}, hold: ownItems}
+	for asked, want := range map[string]int{"none": noItems, "own": ownItems, "2": 1, "SWORD": 0} {
+		if err := v.chooseHold(asked); err != nil || v.hold != want {
+			t.Errorf("-hold %q selected %d, %v; want %d", asked, v.hold, err, want)
+		}
+	}
+	if err := v.chooseHold("spoon"); err == nil {
+		t.Error("an unknown -hold item gave no error")
+	}
+}
+
+func TestViewerKeepsTheSameItemWhenNamesAreDuplicated(t *testing.T) {
+	v := viewer{items: []*figure.Item{{Name: "Ranger's weapon"}, {Name: "Ranger's weapon"}}}
+	v.restoreHold("Ranger's weapon", 0)
+	if v.hold != 0 {
+		t.Errorf("after reload the first of two same-named items became item %d", v.hold)
+	}
+	v.restoreHold("missing", 0)
+	if v.hold != ownItems {
+		t.Errorf("after the chosen item disappeared, hold is %d, want own items", v.hold)
+	}
+}
+
+func TestAnItemNeedsASheet(t *testing.T) {
+	err := show("", false, "1", "stand", "body", "Plain sword", "own", 1, "")
+	if err == nil || !strings.Contains(err.Error(), "-out") {
+		t.Fatalf("-item without -out gave %v", err)
 	}
 }
 
