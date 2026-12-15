@@ -43,6 +43,7 @@ const (
 	tMoved     = 4
 	tStance    = 5
 	tStrike    = 6
+	tTravel    = 7
 	tWelcome   = 16
 	tChunk     = 17
 	tPlayer    = 18
@@ -51,6 +52,7 @@ const (
 	tBlow      = 21
 	tThing     = 22
 	tHurt      = 23
+	tEntered   = 24
 	tChallenge = 32
 	tJoin      = 33
 	tRefused   = 34
@@ -166,6 +168,11 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return u(append(dst, tGone), zig(m.Who)), nil
 	case proto.Stance:
 		return append(append(dst, tStance), flag(m.Fighting)), nil
+	case proto.Travel:
+		return u(append(dst, tTravel), zig(m.To)), nil
+	case proto.Entered:
+		dst = reals(u(append(dst, tEntered), zig(m.World)), m.At[0], m.At[1], m.At[2], m.Yaw)
+		return u(dst, zig(m.Chunks)), nil
 	case proto.Strike:
 		return reals(u(append(dst, tStrike), zig(m.Skill)), m.Yaw), nil
 	case proto.Stanced:
@@ -292,6 +299,10 @@ func Parse(b []byte) (any, error) {
 		m = proto.Gone{Who: r.int()}
 	case tStance:
 		m = proto.Stance{Fighting: r.flag()}
+	case tTravel:
+		m = proto.Travel{To: r.int()}
+	case tEntered:
+		m = proto.Entered{World: r.int(), At: r.place(), Yaw: r.real(), Chunks: r.int()}
 	case tStrike:
 		m = proto.Strike{Skill: r.int(), Yaw: r.real()}
 	case tStanced:
