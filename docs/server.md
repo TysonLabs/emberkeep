@@ -4,10 +4,9 @@ A server is one world for a family or a group of friends. One computer runs
 `emberkeep-server`. It has no window, so it can be a computer nobody plays
 on. Everyone's game connects to it.
 
-**Status.** The server program is built and tested: players join, build,
-see each other's buildings, leave and come back, and the world is saved.
-**The game cannot connect to it yet.** That is the next step. Until then a
-server can be started, but only the tests talk to it.
+**Status.** Built and tested on one Mac: a server program, and games that
+join it, build, see each other and each other's buildings, leave and come
+back. It has not been tried between two computers, or on Windows.
 
 ## Start it
 
@@ -36,6 +35,33 @@ Stop it with Ctrl-C. It saves the world before it ends.
 | `-addr <address>` | The address to listen on. Default `:27400`: port 27400 on every address of the computer |
 | `-seed <n>` | The seed of a new world. Default: one picked at random. A saved world keeps its own |
 | `-save-every <time>` | How often the world is saved if it changed. Default `1m` |
+
+## Join it
+
+On each player's computer:
+
+```sh
+./bin/emberkeep -join 192.168.1.20 -name Ann
+```
+
+- `-join` is the address the server printed. The port may be left out when
+  it is 27400.
+- `-name` is what the other players see.
+- `-password` is needed if the server has one.
+
+The first time, the game makes the player's key and saves it as
+`player.key` in the `Emberkeep` folder (`%AppData%\Emberkeep` on Windows,
+`~/Library/Application Support/Emberkeep` on a Mac). **That file is the
+player.** Copy it to another computer to be the same player there. Keep a
+copy: if it is lost, the server no longer knows whose land it was.
+
+Two people on one computer each need a key of their own: start the game
+with `-key` and a file for each.
+
+What a player sees of the others: where they stand and walk, and every
+block they place or break, as it happens. Every player looks the same for
+now, and no names are shown above them; the top left of the screen lists
+who is here.
 
 ## Who the players are
 

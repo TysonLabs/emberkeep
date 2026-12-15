@@ -1,0 +1,169 @@
+package main
+
+import (
+	"math"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
+)
+
+// said keeps what a game asks a server, for a test.
+type said struct {
+	asked []proto.Request
+}
+
+func (s *said) Send(r proto.Request)  { s.asked = append(s.asked, r) }
+func (s *said) Events() []proto.Event { return nil }
+func (s *said) Err() error            { return nil }
+func (s *said) Close()                {}
+
+func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
+	oldPlayers, oldJoin := startPlayers, joinAddr
+	startPlayers, joinAddr = 2, ""
+	defer func() { startPlayers, joinAddr = oldPlayers, oldJoin }()
+	link, welcome, valley, rest, err := enter(5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer link.Close()
+	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) != 0 {
+		t.Fatalf("the welcome is %+v, with %d other events", welcome, len(rest))
+	}
+	// The copy of the world is the land of that seed, whole.
+	if !valley.Same(worldgen.New(5, 2).Generate()) || welcome.Chunks != len(valley.StoredChunks()) {
+		t.Error("the world that came is not the land of the seed")
+	}
+	// What the game builds in its copy, the server builds too, and has
+	// nothing to put right.
+	l := worldgen.New(5, 2)
+	g := newGame(l, valley, welcome.At[0], welcome.At[2])
+	g.link = link
+	x, z := l.Grid().Centre(hexgrid.Place(1))
+	cell := [3]int{int(x) + 40, l.Ground(int(x)+40, int(z)+40), int(z) + 40}
+	g.target, g.brush = target{hit: cell, before: cell, ok: true}, 1
+	g.player.Pos = [3]float64{float64(cell[0]) - 2, float64(cell[1]), float64(cell[2])}
+	g.from = eye(&g.player)
+	g.to, g.eye = g.from, g.from
+	if e := g.place(); e.Changed != 1 {
+		t.Fatalf("placing on her own land changed %d", e.Changed)
+	}
+	g.tell(proto.Place{Cell: cell, Size: 1, Block: build.Palette[g.slot]})
+	if again := g.hear(link.Events()); again != nil {
+		t.Errorf("the server's chunk differed from the game's own: %v", again)
+	}
+	// A block the game has and the server refused is taken out again.
+	off := [3]int{cell[0], cell[1] + 1, cell[2]}
+	valley.Set(off[0], off[1], off[2], world.Brick)
+	g.tell(proto.Place{Cell: off, Size: 1, Block: world.Water}) // not a block to build with
+	if again := g.hear(link.Events()); len(again) != 1 || valley.At(off[0], off[1], off[2]) != world.Air {
+		t.Errorf("the game's copy was not put right: %v", again)
+	}
+}
+
+func TestWhatTheServerSays(t *testing.T) {
+	l := worldgen.New(1, 2)
+	w := l.Generate()
+	x, z := l.Grid().Centre(hexgrid.Place(1))
+	g := newGame(l, w, x, z)
+	old := me
+	me = 1
+	defer func() { me = old }()
+
+	nan := math.NaN()
+	g.hear([]proto.Event{
+		proto.Player{Who: 2, Name: "Bob", Pos: [3]float64{x + 3, 40, z}, Yaw: 1},
+		proto.Player{Who: 1, Name: "Me", Pos: [3]float64{x, 40, z}},    // this player: not another
+		proto.Player{Who: 3, Name: "Nan", Pos: [3]float64{nan, 40, z}}, // nowhere
+		proto.Player{Who: 4, Name: "Inf", Pos: [3]float64{x, 40, z}, Yaw: math.Inf(1)},
+	})
+	if len(g.others) != 1 || g.others[2].name != "Bob" || g.here() != "here: Bob" {
+		t.Fatalf("the others are %+v", g.others)
+	}
+	// He is told of again: the same player, moved.
+	g.hear([]proto.Event{proto.Player{Who: 2, Name: "Robert", Pos: [3]float64{x + 5, 40, z}, Yaw: 2}})
+	if o := g.others[2]; len(g.others) != 1 || o.name != "Robert" || o.pos[0] != x+5 || o.shown[0] != x+3 {
+		t.Errorf("after he moved: %+v", g.others[2])
+	}
+	// Nobody places a block into him.
+	feet := [3]int{int(x) + 5, 40, int(z)}
+	g.target, g.brush = target{hit: feet, before: feet, ok: true}, 1
+	g.player.Pos = [3]float64{x + 2, 40, z}
+	g.from = eye(&g.player)
+	g.to, g.eye = g.from, g.from
+	if len(g.bodies()) != 2 {
+		t.Fatalf("%d bodies", len(g.bodies()))
+	}
+	if e := g.place(); e.Changed != 0 {
+		t.Error("a block was placed into another player")
+	}
+	g.hear([]proto.Event{proto.Gone{Who: 2}, proto.Gone{Who: 9}})
+	if len(g.others) != 0 || g.here() != "nobody else is here" {
+		t.Errorf("after he left: %+v", g.others)
+	}
+
+	// A chunk that is as the game has it is not drawn again. One that
+	// differs is loaded, and every chunk named with it is drawn again.
+	c := [3]int{int(x) / world.ChunkSize, 1, int(z) / world.ChunkSize}
+	same := w.AppendChunk(nil, c[0], c[1], c[2])
+	if again := g.hear([]proto.Event{proto.Chunk{At: c, Data: same}}); again != nil {
+		t.Errorf("a chunk that is the same is drawn again: %v", again)
+	}
+	other := new(world.World)
+	other.LoadChunk(c[0], c[1], c[2], same)
+	other.Set(c[0]*world.ChunkSize+1, c[1]*world.ChunkSize+1, c[2]*world.ChunkSize+1, world.Brick)
+	differs := other.AppendChunk(nil, c[0], c[1], c[2])
+	beside := [3]int{c[0] + 1, c[1], c[2]}
+	again := g.hear([]proto.Event{
+		proto.Chunk{At: beside, Data: w.AppendChunk(nil, beside[0], beside[1], beside[2])},
+		proto.Chunk{At: c, Data: differs},
+		proto.Chunk{At: [3]int{-1, 0, 0}, Data: differs},      // nowhere
+		proto.Chunk{At: [3]int{1 << 40, 0, 0}, Data: differs}, // nowhere
+		proto.Chunk{At: c, Data: []byte{9, 9, 9}},             // not a chunk
+	})
+	if len(again) != 2 || w.At(c[0]*world.ChunkSize+1, c[1]*world.ChunkSize+1, c[2]*world.ChunkSize+1) != world.Brick {
+		t.Errorf("after a chunk that differs, drawn again: %v", again)
+	}
+}
+
+func TestTheServerIsToldWhereThePlayerIs(t *testing.T) {
+	l := worldgen.New(1, 1)
+	x, z := l.Grid().Centre(hexgrid.Place(1))
+	g := newGame(l, l.Generate(), x, z)
+	link := &said{}
+	g.link = link
+	g.report(1) // the first time: where they stand
+	if len(link.asked) != 1 || link.asked[0].(proto.Moved).Pos != g.player.Pos {
+		t.Fatalf("at the start the server was told %v", link.asked)
+	}
+	for i := 0; i < 100; i++ {
+		g.report(0.01) // standing still for a second
+	}
+	if len(link.asked) != 1 {
+		t.Fatalf("standing still, the server was told %d times", len(link.asked))
+	}
+	// Walking for a second: told about 20 times, not 100.
+	for i := 0; i < 100; i++ {
+		g.player.Pos[0] += 0.05
+		g.report(0.01)
+	}
+	if n := len(link.asked) - 1; n < 15 || n > 21 {
+		t.Errorf("walking for a second, the server was told %d times", n)
+	}
+	if last := link.asked[len(link.asked)-1].(proto.Moved); math.Abs(last.Pos[0]-g.player.Pos[0]) > 0.3 {
+		t.Errorf("the server thinks the player is at %v, and they are at %v", last.Pos[0], g.player.Pos[0])
+	}
+	// Turning on the spot is told too.
+	g.turned += 1
+	g.report(1)
+	if last := link.asked[len(link.asked)-1].(proto.Moved); last.Yaw != g.turned {
+		t.Error("a turn was not told")
+	}
+	// A game with no server asks nothing and does not fall over.
+	alone := newGame(l, g.valley, x, z)
+	alone.tell(proto.Break{})
+	alone.report(1)
+}

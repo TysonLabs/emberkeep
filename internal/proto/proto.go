@@ -14,8 +14,12 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // have the same one.
 const Version = 2
 
-// MaxName is the most bytes a player's name may have.
-const MaxName = 24
+const (
+	// MaxName is the most characters a player's name may have.
+	MaxName = 24
+	// MaxNameBytes is the most bytes those UTF-8 characters may take.
+	MaxNameBytes = 4 * MaxName
+)
 
 // Hello is what a player gives to join.
 type Hello struct {
@@ -76,6 +80,9 @@ type Welcome struct {
 	Seed    uint32     // the seed of the land
 	Players int        // how many hexagons of land there are: one for each player the server has room for
 	At      [3]float64 // where the player's feet are
+	// Chunks is how many Chunk events follow at once: the whole world as
+	// it is now. A game has the world when it has taken that many.
+	Chunks int
 }
 
 // Chunk gives the blocks of one chunk, as world.AppendChunk writes them.

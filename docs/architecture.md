@@ -603,9 +603,25 @@ stop cheating: it is there so that everyone sees one world.
 - A game's line to a server (`client.Link`) is the same whether the server
   is in the same program or across a network.
 
+- **The game plays on a server, always** (`cmd/emberkeep/online.go`). With
+  `-join` it is one across a network. Without, it is one inside the
+  program, with one player. The game keeps its own copy of the world, made
+  from the chunks the server sends; the welcome says how many make the
+  whole world.
+- **A block appears at once.** When a player builds, the game changes its
+  own copy first and then asks the server for the same. The server sends
+  every chunk it changes, whole, so a copy that differs is put right. If
+  the server refuses a place (another player stood there), it sends that
+  chunk back as it is, which takes the block out again. Chunks that already
+  agree are not drawn again.
+- The game tells the server where its player is 20 times a second while
+  they move, and draws the other players moving smoothly to where the
+  server last said.
+
 **Not built yet:**
 
-- The game still holds the world itself; it does not use the server.
+- Every other player is drawn as the same character, with no name above.
+- A world of your own is not saved: only a server program saves.
 - A host cannot yet hand a player's land to a new key if they lose theirs.
 - The connection is not encrypted. Anyone on the path can read what is
   built and said, but cannot join as someone else, and cannot learn the

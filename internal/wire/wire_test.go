@@ -27,11 +27,11 @@ func messages() []any {
 		proto.Chip{From: [3]float64{1.5, -2.25, 3}, Dir: [3]float64{0, -1, 0}, Reach: 10, Radius: 0.45},
 		proto.Chip{From: [3]float64{math.Inf(1), 0, 0}, Reach: math.MaxFloat64},
 		proto.Moved{Pos: [3]float64{1120.5, 33, 823.29}, Yaw: -3.1},
-		proto.Welcome{You: 3, Seed: math.MaxUint32, Players: 12, At: [3]float64{1, 2, 3}},
+		proto.Welcome{You: 3, Seed: math.MaxUint32, Players: 12, At: [3]float64{1, 2, 3}, Chunks: 19600},
 		proto.Chunk{At: [3]int{69, 3, 0}, Data: []byte{1, 0, 128, 128, 2, 0}},
 		proto.Chunk{At: [3]int{0, 0, 0}, Data: []byte{}},
 		proto.Player{Who: 2, Name: "Ann the Second", Pos: [3]float64{4, 5, 6}, Yaw: 1},
-		proto.Player{Who: 18, Name: strings.Repeat("é", 12)},
+		proto.Player{Who: 18, Name: strings.Repeat("界", proto.MaxName)},
 		proto.Gone{Who: 7},
 		Challenge{Version: proto.Version, Nonce: nonce, Exchange: exchange, Password: true},
 		Challenge{},
@@ -96,7 +96,7 @@ func TestWhatIsNotAMessage(t *testing.T) {
 	if _, err := Append(nil, nil); err == nil {
 		t.Error("nothing was sent as a message")
 	}
-	long, _ := Append(nil, proto.Player{Who: 1, Name: strings.Repeat("x", proto.MaxName+1)})
+	long, _ := Append(nil, proto.Player{Who: 1, Name: strings.Repeat("界", proto.MaxName+1)})
 	huge := []byte{tGone, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01}
 	for name, b := range map[string][]byte{
 		"nothing":                 nil,
