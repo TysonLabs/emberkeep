@@ -50,6 +50,19 @@ type player struct {
 
 	fighting bool   // the weapon is out
 	blows    []blow // blows that have started and not yet landed
+
+	in      int        // the world they are in: proto.Land, or another
+	left    [3]float64 // away from the land: where they stood on it
+	leftYaw float64
+}
+
+// onLand gives where a player stands on the land, or stood when they left
+// it for another world. It is the place that is saved.
+func (p *player) onLand() ([3]float64, float64) {
+	if p.in != proto.Land {
+		return p.left, p.leftYaw
+	}
+	return p.pos, p.yaw
 }
 
 // Server is one world and the players on it.
@@ -61,7 +74,10 @@ type Server struct {
 	dirty    bool      // something has changed since the last Snapshot
 
 	now    float64  // seconds the server has run, as Tick has counted them
-	things []*thing // what is in the world that is not a player
+	things []*thing // what is in the worlds that is not a player
+	lastID int      // the ID of the newest thing
+
+	grounds *world.World // the training grounds, beside the land
 }
 
 // Errors that Join gives.
@@ -85,7 +101,9 @@ func New(c Config) (*Server, error) {
 	// The land for every place is made now, so that nothing but a start
 	// of the server ever has to wait for land.
 	land := worldgen.New(c.Seed, c.Capacity)
-	return &Server{capacity: c.Capacity, land: land, world: land.Generate(), dirty: true}, nil
+	s := &Server{capacity: c.Capacity, land: land, world: land.Generate(), dirty: true}
+	s.openGrounds()
+	return s, nil
 }
 
 // Land returns the land as it is now.
@@ -186,18 +204,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 	}
 	p.fighting, p.blows = false, nil
-	for _, o := range s.players {
-		if o.here && o != p {
-			p.out = append(p.out, proto.Player{Who: o.number, Name: o.name, Pos: o.pos, Yaw: o.yaw})
-			if o.fighting {
-				p.out = append(p.out, proto.Stanced{Who: o.number, Fighting: true})
-			}
-			o.out = append(o.out, proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw})
-		}
-	}
-	for _, t := range s.things {
-		p.out = append(p.out, t.said())
-	}
+	s.meet(p)
 	return p.number, nil
 }
 
@@ -219,11 +226,10 @@ func (s *Server) Leave(who int) {
 	}
 	p.here, p.out, s.dirty = false, nil, true
 	p.fighting, p.blows = false, nil
-	for _, o := range s.players {
-		if o.here {
-			o.out = append(o.out, proto.Gone{Who: who})
-		}
-	}
+	s.tell(p, proto.Gone{Who: who})
+	// A player always comes back on the land, where they stood on it.
+	p.pos, p.yaw = p.onLand()
+	p.in = proto.Land
 }
 
 // Events gives what the server has to tell a player since the last call,
@@ -255,19 +261,21 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	if p == nil {
 		return 0
 	}
-	may := func(x, y, z int) bool { return s.land.MayEdit(who, x, y, z) }
+	// Building is on the land alone: in another world nothing may be edited.
+	building := p.in == proto.Land
+	may := func(x, y, z int) bool { return building && s.land.MayEdit(who, x, y, z) }
 	var e build.Edit
 	switch r := r.(type) {
 	case proto.Moved:
 		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw) {
 			return 0
 		}
-		p.pos, p.yaw, s.dirty = r.Pos, r.Yaw, true
-		for _, o := range s.players {
-			if o.here && o != p {
-				o.out = append(o.out, proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw})
-			}
-		}
+		p.pos, p.yaw = r.Pos, r.Yaw
+		s.dirty = s.dirty || p.in == proto.Land
+		s.tell(p, proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw})
+		return 0
+	case proto.Travel:
+		s.travel(p, r.To)
 		return 0
 	case proto.Stance:
 		s.stance(p, r.Fighting)
@@ -287,7 +295,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		// Nobody is walled into a block: not the builder, not anyone else.
 		var bodies []build.Box
 		for _, o := range s.players {
-			if o.here {
+			if o.here && o.in == proto.Land {
 				bodies = append(bodies, build.Box{
 					Min: [3]float64{o.pos[0] - physics.HalfWidth, o.pos[1], o.pos[2] - physics.HalfWidth},
 					Max: [3]float64{o.pos[0] + physics.HalfWidth, o.pos[1] + physics.Height, o.pos[2] + physics.HalfWidth},
@@ -299,7 +307,11 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			// A game places the blocks in its own copy of the world before
 			// it asks, and may have thought nobody was in the way. Tell it
 			// how those chunks are, so its copy is put right.
-			s.resend(p, r.Cell, r.Size)
+			// In another world the game is told nothing: it does not
+			// place blocks there, and the land's chunks are not that world's.
+			if building {
+				s.resend(p, r.Cell, r.Size)
+			}
 			return 0
 		}
 	case proto.Chip:
@@ -319,7 +331,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	for _, c := range e.Chunks {
 		ev := proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])}
 		for _, o := range s.players {
-			if o.here {
+			if o.here && o.in == proto.Land {
 				o.out = append(o.out, ev)
 			}
 		}

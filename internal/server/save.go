@@ -63,7 +63,8 @@ func (s *Server) Changed() bool { return s.dirty }
 func (s *Server) Snapshot() *Snapshot {
 	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, at: s.world.StoredChunks()}
 	for _, p := range s.players {
-		n.players = append(n.players, savedPlayer{p.key, p.name, p.pos, p.yaw})
+		pos, yaw := p.onLand()
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendChunk(nil, c[0], c[1], c[2]))

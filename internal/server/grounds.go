@@ -1,0 +1,112 @@
+package server
+
+import (
+	"math"
+
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// The training grounds: a small arena beside the land, with a target to
+// practise on. It is the first world of a server that is not the land.
+// It is made new each time the server starts and is never saved; nothing
+// in it can be built on or broken.
+//
+// A player goes there from beside their own hearth, and comes back to
+// where they stood.
+
+// The shape of the grounds, in blocks.
+const (
+	groundsX, groundsZ = 96, 96 // the middle
+	groundsFloor       = 8      // the height of the floor's top: feet stand here
+	groundsRadius      = 20     // to the outside of the wall
+	groundsRing        = 13     // the sand in the middle
+	groundsWall        = 4      // how high the wall stands
+)
+
+// HearthReach is how far from the middle of their own hearth a player may
+// stand and still travel from it, in blocks.
+const HearthReach = 9.0
+
+// GroundsStart is where a player arrives in the training grounds, and the
+// way they face: towards the target.
+var (
+	GroundsStart    = [3]float64{groundsX + 0.5, groundsFloor, groundsZ - 7.5}
+	GroundsStartYaw = math.Pi / 2
+	groundsDummy    = [3]float64{groundsX + 0.5, groundsFloor, groundsZ + 0.5}
+)
+
+// buildGrounds makes the arena: a round floor of stone with sand in the
+// middle, and a wall of brick around it.
+func buildGrounds() *world.World {
+	w := new(world.World)
+	for dx := -groundsRadius; dx <= groundsRadius; dx++ {
+		for dz := -groundsRadius; dz <= groundsRadius; dz++ {
+			far := math.Hypot(float64(dx), float64(dz))
+			if far > groundsRadius {
+				continue
+			}
+			x, z := groundsX+dx, groundsZ+dz
+			for y := 0; y < groundsFloor; y++ {
+				b := world.Stone
+				if y == groundsFloor-1 && far <= groundsRing {
+					b = world.Sand
+				}
+				w.Set(x, y, z, b)
+			}
+			if far > groundsRadius-2 {
+				for y := groundsFloor; y < groundsFloor+groundsWall; y++ {
+					w.Set(x, y, z, world.Brick)
+				}
+			}
+		}
+	}
+	return w
+}
+
+// openGrounds makes the training grounds and stands the target in them.
+func (s *Server) openGrounds() {
+	s.grounds = buildGrounds()
+	s.spawn(proto.Grounds, proto.Dummy, groundsDummy, -math.Pi/2)
+}
+
+// Grounds returns the training grounds, to read.
+func (s *Server) Grounds() *world.World { return s.grounds }
+
+// travel takes a player to another world of the server.
+func (s *Server) travel(p *player, to int) {
+	if to == p.in {
+		return
+	}
+	var w *world.World
+	switch to {
+	case proto.Grounds:
+		// From beside their own hearth.
+		hx, hz := s.land.Grid().Centre(hexgrid.Place(p.number))
+		if math.Hypot(p.pos[0]-hx, p.pos[2]-hz) > HearthReach {
+			return
+		}
+		w = s.grounds
+	case proto.Land:
+		w = s.world
+	default:
+		return
+	}
+	// Those in the world the player leaves see them go.
+	s.tell(p, proto.Gone{Who: p.number})
+	p.blows = nil
+	if to == proto.Land {
+		p.pos, p.yaw = p.left, p.leftYaw
+	} else {
+		p.left, p.leftYaw = p.pos, p.yaw
+		p.pos, p.yaw = GroundsStart, GroundsStartYaw
+	}
+	p.in = to
+	stored := w.StoredChunks()
+	p.out = append(p.out, proto.Entered{World: to, At: p.pos, Yaw: p.yaw, Chunks: len(stored)})
+	for _, c := range stored {
+		p.out = append(p.out, proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])})
+	}
+	s.meet(p)
+}

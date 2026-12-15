@@ -30,8 +30,8 @@ func fight(t *testing.T) (s *Server, ann, bob *client, dummy int) {
 	at := ann.welcome.At
 	s.Handle(ann.who, proto.Moved{Pos: at, Yaw: 0})
 	dummy = s.Spawn(proto.Dummy, [3]float64{at[0] + 2, at[1], at[2]}, math.Pi)
-	if dummy != 1 {
-		t.Fatalf("the dummy is thing %d", dummy)
+	if dummy == 0 {
+		t.Fatal("no dummy was made")
 	}
 	s.Handle(ann.who, proto.Stance{Fighting: true})
 	heard(s, ann.who)
@@ -217,15 +217,16 @@ func TestADummyIsWholeAgain(t *testing.T) {
 		last = heard(s, ann.who)
 	}
 	// The last blow takes it to nothing, and then it is whole.
-	whole := proto.Thing{ID: dummy, Kind: proto.Dummy, Pos: s.things[0].pos, Yaw: math.Pi, Health: dummyHealth, Most: dummyHealth}
+	it := s.things[len(s.things)-1]
+	whole := proto.Thing{ID: dummy, Kind: proto.Dummy, Pos: it.pos, Yaw: math.Pi, Health: dummyHealth, Most: dummyHealth}
 	if len(last) != 2 || last[0] != (proto.Hurt{ID: dummy, By: ann.who, Harm: swing.Harm, Health: 0}) || last[1] != whole {
 		t.Fatalf("the last blow: %v", last)
 	}
-	if s.things[0].health != dummyHealth {
-		t.Errorf("the dummy has %d health", s.things[0].health)
+	if it.health != dummyHealth {
+		t.Errorf("the dummy has %d health", it.health)
 	}
 	// A blow never takes more than is there.
-	s.things[0].health = 3
+	it.health = 3
 	s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0})
 	s.Tick(1)
 	got := heard(s, ann.who)
