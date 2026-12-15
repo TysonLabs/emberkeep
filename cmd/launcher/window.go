@@ -309,6 +309,16 @@ func (u *ui) drawField(f *field, x, y, w int32) {
 	}
 }
 
+// selectRecent types a remembered server's address. A password belongs to
+// one server, so one typed for another server is cleared: it is not sent
+// to this one. A click on the server already typed keeps it.
+func (u *ui) selectRecent(addr string) {
+	if !strings.EqualFold(strings.TrimSpace(u.addr.text), addr) {
+		u.joinPass.text = ""
+	}
+	u.addr.text, u.focus = addr, &u.joinPass
+}
+
 // drawRecent draws the servers joined before, the latest first. A click on
 // one types its address, and puts the keyboard in the password.
 func (u *ui) drawRecent(now time.Time) {
@@ -334,7 +344,7 @@ func (u *ui) drawRecent(now time.Time) {
 		rl.DrawText(addr, x+10, 334, 16, ink)
 		rl.DrawText(ago(r.At, now), x+10, 354, 16, dim)
 		if over && rl.IsMouseButtonReleased(rl.MouseButtonLeft) {
-			u.addr.text, u.focus = r.Addr, &u.joinPass
+			u.selectRecent(r.Addr)
 		}
 	}
 }

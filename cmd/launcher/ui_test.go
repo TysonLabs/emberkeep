@@ -132,6 +132,23 @@ func TestTheServersJoinedAreRemembered(t *testing.T) {
 	}
 }
 
+func TestSelectingARecentServerClearsTheOtherServersPassword(t *testing.T) {
+	u := readyUI(t, false)
+	u.addr.text, u.joinPass.text = "first.example.org", "first-server-secret"
+
+	u.selectRecent("second.example.org")
+
+	if u.addr.text != "second.example.org" || u.joinPass.text != "" || u.focus != &u.joinPass {
+		t.Errorf("selected address %q, password %q, focus %p", u.addr.text, u.joinPass.text, u.focus)
+	}
+	// A click on the server already typed keeps what was typed for it.
+	u.joinPass.text = "second-server-secret"
+	u.selectRecent("Second.example.org")
+	if u.joinPass.text != "second-server-secret" || u.addr.text != "Second.example.org" {
+		t.Errorf("the same server again: address %q, password %q", u.addr.text, u.joinPass.text)
+	}
+}
+
 func TestHostingAGame(t *testing.T) {
 	t.Setenv(actEnv, "server")
 	u := readyUI(t, true)

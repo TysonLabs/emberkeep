@@ -101,7 +101,8 @@ password.
 Under the fields, **Joined before** shows the last three servers that let
 you in, the latest first, with how long ago: today, yesterday, a number of
 days, or long ago. Click one to type its address; then type the password
-if it has one, and press JOIN. A server goes in the list only when it has
+if it has one, and press JOIN. A password typed for another server is
+cleared by the click. A server goes in the list only when it has
 let you in: an address that was wrong, or a wrong password, adds nothing.
 The launcher keeps the last eight, each once. A game on the server this
 launcher hosts is not in the list.
