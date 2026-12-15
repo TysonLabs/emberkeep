@@ -20,6 +20,10 @@ type settings struct {
 	// Files is the folder the game's files are kept in, if it is not the
 	// launcher's own folder.
 	Files string `json:"files,omitempty"`
+	// Worlds are the worlds of the list, and World the id of the one that
+	// is chosen. With none, there is the first world only.
+	Worlds []world `json:"worlds,omitempty"`
+	World  string  `json:"world,omitempty"`
 }
 
 // recent is a server the player has joined.
@@ -104,6 +108,8 @@ func loadSettings(dir string) settings {
 		return settings{}
 	}
 	s.Name, s.Join, s.Recent = clip(s.Name, nameMax), clip(s.Join, addrMax), tidy(s.Recent)
+	s.Worlds = tidyWorlds(s.Worlds)
+	s.World = chosenWorld(s.Worlds, s.World)
 	if !filepath.IsAbs(s.Files) || len(s.Files) > 4*pathMax {
 		s.Files = "" // not a folder the launcher noted
 	}

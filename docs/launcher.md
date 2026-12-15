@@ -75,7 +75,7 @@ what other players see. The launcher remembers it.
 
 | Button | What it does |
 |---|---|
-| **PLAY ALONE** | Opens your world for you only, and starts the game in it. The world is saved |
+| **PLAY ALONE** | Opens the chosen world for you only, and starts the game in it. The world is saved |
 | **HOST A GAME** | Starts the server program on this computer, then shows the addresses others join at. Press PLAY to play on it yourself |
 | **JOIN A GAME** | Asks for the host's address, and the password if the host set one, and starts the game on that server |
 
@@ -90,18 +90,40 @@ computer only (`127.0.0.1`), waits until the world is open, and starts the
 game on it. Nobody else can join. When you close the game, the server
 saves the world and stops, and the launcher says "Your world is saved."
 
-- It is the same world that HOST A GAME opens. What you build alone is
-  there when others join.
+- PLAY ALONE and HOST A GAME open the same world: the chosen one. What
+  you build alone is there when others join.
 - If you host already, PLAY ALONE plays on your server.
 - If another server already runs on this computer, the launcher says so
   and starts nothing: two servers must not write one world.
 - A version with no server program for the computer plays as before, in a
   world that is not saved. The launcher says so.
 
+**Worlds.** The button under "Your world" on the first screen shows the
+chosen world and opens the list of worlds.
+
+| On the WORLDS screen | What it does |
+|---|---|
+| **PLAY THIS** | Makes that world the chosen one. PLAY ALONE and HOST A GAME open it |
+| **BACKUPS** | Shows that world's copies: see [Hosting a server](server.md#the-saved-world) |
+| **NEW WORLD** | Asks for a name, makes the world, and chooses it. The world itself is made the first time it is played |
+| **RENAME** | Gives the chosen world a new name |
+| **REMOVE** | Takes the chosen world off the list, after a question |
+
+- The list holds 6 worlds. Remove one to make another.
+- **REMOVE deletes nothing.** The world's folder is moved to
+  `worlds/removed/<id>-<date>-<time>` in the launcher's folder. To get it
+  back, move that folder to `worlds/<id>` and add it to `launcher.json`.
+- The first world cannot be removed: its files are in the launcher's own
+  folder.
+- A world cannot be chosen, made or removed while the game or your server
+  runs. It can be renamed.
+- Every world has the same player: your name and player key do not change.
+
 **Hosting.** The server runs for as long as the launcher's window is open.
 STOP SERVER, or closing the window, saves the world and stops it; so does
-anything that ends the launcher. The world is kept in the `world` folder of
-the `Emberkeep` folder, and is loaded the next time you host. A password is
+anything that ends the launcher. The first world is kept in the `world`
+folder of the `Emberkeep` folder, and each other world in
+`worlds/<id>/world`. The chosen world is loaded the next time you host. A password is
 optional and is not remembered. On a Mac or a Windows PC the system may ask
 once whether the server may accept connections: allow it. For a computer
 that hosts all day with no screen, run the server program itself: see
@@ -152,10 +174,13 @@ Emberkeep/
     0.4.1/emberkeep-windows-amd64.exe
     0.4.2/emberkeep-windows-amd64.exe
     0.4.2/emberkeep-server-windows-amd64.exe
-  launcher.json                your name, the last address, the servers you joined, and the game's folder if you moved it
+  launcher.json                your name, the last address, the servers you joined, the list of worlds, and the game's folder if you moved it
   player.key                   your player: see "Join it" in Hosting a server
   world/                       the world of the server you host, and its last save before
-  backups/                     copies of that world, made before a new version opens it
+  backups/                     copies of that world: see WORLD BACKUPS in Hosting a server
+  worlds/w1/world/             another world of the list, and
+  worlds/w1/backups/           its copies
+  worlds/removed/              worlds taken off the list: nothing is deleted
   logs/                        what the game, the server and the launcher did: see Logs
   launcher/                    a newer launcher, while it is put in place
 ```
@@ -416,5 +441,5 @@ work packages are in
   and its path can hold only English letters.
 - **Moving the launcher's own folder** (settings, logs, world) in the
   window. `-dir` does it from a command line.
-- **More than one world.** The launcher keeps one world, for playing alone
-  and for hosting.
+- **Putting a removed world back in the window.** It is done by hand.
+- **More than 6 worlds,** and a different player per world.
