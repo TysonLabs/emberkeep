@@ -16,7 +16,7 @@ Design proposal for a new launcher, made on 15 December 2026 after the owner ask
 | `launcher_news_clean.png`, `launcher_news_annotated.png` | What's new |
 | `launcher_settings_clean.png`, `launcher_settings_annotated.png` | Settings, Player tab |
 | `launcher_files_clean.png` | Settings, Files and logs tab |
-| `launcher_states_sheet.png` | Every part in every state, with colours |
+| `launcher_states_sheet.png` | Every part in every state, with colours (1600x1440) |
 | `backdrop.png` | The dusk backdrop alone, 1280x720 |
 
 Clean screens are 1280x720. Annotated screens are 1720x720: the screen with numbered pins and a legend on the right.
