@@ -143,6 +143,7 @@ var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
 // scene is everything drawn in the 3D view.
 type scene struct {
 	// ground is the shape to draw on the ground this frame, or nil.
+	things map[int]*seen // what is in the world besides players
 	ground *groundShape
 
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
@@ -401,6 +402,10 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	}
 	for _, o := range s.others {
 		o.Draw()
+	}
+	if len(s.things) > 0 {
+		drawThings(s.things)
+		rl.DrawRenderBatchActive() // before the water, as below
 	}
 	if mark != nil {
 		mark.draw()

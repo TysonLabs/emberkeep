@@ -43,6 +43,12 @@ take the Heartfire back.
 Building on your own land is free. Dungeons supply gear, and the
 decorations that show where you have been.
 
+**The hearth is the door.** The training grounds, an arena with a target
+dummy to practise on, are entered from the menu of the player's own
+hearth, and the player comes home to the hearth. This is decided for the
+training grounds. Dungeons are expected to be entered the same way; that
+is not decided yet.
+
 ## How the story drives the game
 
 | Story | Mechanic |

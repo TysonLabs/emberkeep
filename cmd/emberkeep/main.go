@@ -82,6 +82,7 @@ func main() {
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
+	flag.BoolVar(&startInGrounds, "grounds", false, "go to the training grounds as soon as the land is drawn")
 	aim := flag.Int("aim", 0, "with -fight: the skill that is aimed at the start, from 1")
 	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
@@ -230,6 +231,7 @@ type game struct {
 	said    string         // a line for the player, and how long it still shows
 	saidFor float64
 	things  map[int]*seen // what the server has said is in the world besides players
+	at      travel        // which world the player is in, and the way to another
 
 	slot   int         // the chosen hotbar slot
 	brush  int         // the brush size, in blocks
@@ -276,11 +278,20 @@ func home() (x, z float64) {
 // gave it.
 var me = 1
 
+// startInGrounds is the -grounds flag: go to the training grounds as soon
+// as the land is drawn.
+var startInGrounds bool
+
 // may says which blocks this player may change.
-func (g *game) may(x, y, z int) bool { return g.land.MayEdit(me, x, y, z) }
+func (g *game) may(x, y, z int) bool {
+	return g.at.realm == proto.Land && g.land.MayEdit(me, x, y, z)
+}
 
 // open says whether the whole player's footprint fits on open land.
-func (g *game) open(x, z float64) bool { return g.land.FitsOpen(x, z, physics.HalfWidth) }
+// Only the land has land that is closed.
+func (g *game) open(x, z float64) bool {
+	return g.at.realm != proto.Land || g.land.FitsOpen(x, z, physics.HalfWidth)
+}
 
 func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
 	g := &game{valley: valley, land: land, brush: build.DefaultSize, sun: 1}
@@ -404,6 +415,9 @@ func (g *game) lightFigure(dt float32) {
 // the view. In third person that is while a mouse button is held. Otherwise
 // it is the player's choice, toggled with a key.
 func (g *game) wantsMouse(toggled bool) bool {
+	if g.at.menu {
+		return false // a menu is used with the pointer
+	}
 	if g.third && !g.flying {
 		return g.controls().MouseCaptured
 	}
@@ -929,7 +943,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	propMaterial = rl.LoadMaterialDefault()
 	sc.setLand(g.land)
 	sc.props = newProps(valley)
-	sc.props.grows = func(x, z int) bool { return g.land.Mist(float64(x)+0.5, float64(z)+0.5) == 0 }
+	sc.props.grows = func(x, z int) bool {
+		return g.at.realm == proto.Land && g.land.Mist(float64(x)+0.5, float64(z)+0.5) == 0
+	}
 	sc.plot = newPlot()
 	if showPlot {
 		sc.plot.show(valley, g.land.Grid(), hexgrid.Place(me))
@@ -952,6 +968,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.took = func(c [3]int) { watch.took(c) }
 	var alive pulse
 	stalled := false
+	wantGrounds := false // -grounds was given: a screenshot waits for the grounds
 	for !rl.WindowShouldClose() {
 		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
 			// Change the look: mesh the whole valley again in the next
@@ -971,19 +988,25 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if rl.IsKeyPressed(rl.KeyTab) {
 				toggled = !toggled
 			}
-			if rl.IsKeyPressed(rl.KeyF) {
+			if rl.IsKeyPressed(rl.KeyF) && !g.busy() {
 				g.toggleFlying()
 			}
 			if rl.IsKeyPressed(rl.KeyV) && !g.flying {
 				g.toggleThird()
 			}
-			if rl.IsKeyPressed(rl.KeyH) && loading.done() {
+			if rl.IsKeyPressed(rl.KeyT) && loading.done() {
+				g.toggleMenu()
+			}
+			if g.at.menu && !g.mayTravel() {
+				g.closeMenu() // the player was moved away from the hearth
+			}
+			if rl.IsKeyPressed(rl.KeyH) && loading.done() && g.at.realm == proto.Land {
 				sc.plot.toggle(valley, g.land.Grid(), hexgrid.Place(me))
 			}
 			if rl.IsKeyPressed(rl.KeyM) {
 				g.wear(g.model + 1)
 			}
-			if rl.IsKeyPressed(rl.KeyB) {
+			if rl.IsKeyPressed(rl.KeyB) && !g.at.menu && !g.busy() {
 				g.changeMode()
 			}
 			if want := g.wantsMouse(toggled); want != captured {
@@ -1002,10 +1025,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					}
 				}
 			}
-			g.update(captured, wasCaptured, rl.GetFrameTime())
+			// Between two worlds, and with a menu open, the body stays.
+			if !g.busy() && !g.at.menu {
+				g.update(captured, wasCaptured, rl.GetFrameTime())
+			}
 		}
+		g.wait(float64(rl.GetFrameTime()))
 		g.aim()
-		if loading.done() && screenshot == "" {
+		if loading.done() && screenshot == "" && !g.busy() && !g.at.menu {
 			g.work(sc, captured, rl.GetFrameTime())
 		}
 		if loading.done() && demo && !shown {
@@ -1016,6 +1043,25 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		// in the background: the meshing reads the world.
 		if loading.done() {
 			sc.remesh(valley, g.hear(link.Events()))
+		}
+		if g.at.cleared {
+			// The player is in another world: forget how the old one looked.
+			g.at.cleared = false
+			sc.clear()
+			if g.at.realm == proto.Land {
+				sc.setLand(g.land)
+			} else {
+				sc.noLand()
+			}
+		}
+		if g.at.arrived {
+			// The new world has come whole: draw it, from the player outwards.
+			g.at.arrived = false
+			chunks = world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
+			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
+			loading.restart()
+			watch = newLoadWatch(chunks, time.Now())
+			glog.Printf("the player is in world %d: drawing %d chunks of it", g.at.realm, valley.Chunks())
 		}
 		g.report(float64(rl.GetFrameTime()))
 		if err := link.Err(); err != nil {
@@ -1059,9 +1105,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		g.lightFigure(rl.GetFrameTime())
 		sc.others = g.crowd(float64(rl.GetFrameTime()))
 		sc.ground = g.cover()
+		sc.things = g.things
 		sc.draw(&g.cam, g.underwater(), g.figure(), reticule, g.mark(captured))
 		if screenshot == "" || demo || g.mode == fighting {
+			sc.hud.ShowOnly(!g.at.menu)
 			sc.hud.Begin()
+			sc.drawHealth(&g.cam, g.things)
 			if g.mode == fighting {
 				sc.drawFightBar(g)
 			} else {
@@ -1074,10 +1123,16 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if g.saidFor > 0 {
 				sc.drawSaid(g.said)
 			}
+			sc.drawTravel(g)
 			sc.hud.End()
 		}
 
-		if screenshot != "" && loading.done() {
+		if startInGrounds && loading.done() && g.at.realm == proto.Land && !g.busy() {
+			startInGrounds = false
+			g.travel(proto.Grounds)
+			wantGrounds = true
+		}
+		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) {
 			if settled++; settled > screenshotFrames {
 				// Capture before the frame is presented, without the overlay.
 				// Flat shapes (the reticule, the underwater tint) are queued
