@@ -14,11 +14,11 @@ import (
 )
 
 func messages() []any {
-	var nonce, key, proof [32]byte
+	var nonce, key, exchange, proof [32]byte
 	var sig [64]byte
 	for i := range sig {
 		sig[i] = byte(i + 1)
-		nonce[i%32], key[i%32], proof[i%32] = byte(i), byte(200-i), byte(3*i)
+		nonce[i%32], key[i%32], exchange[i%32], proof[i%32] = byte(i), byte(200-i), byte(100+i), byte(3*i)
 	}
 	return []any{
 		proto.Break{Cell: [3]int{1, 2, 3}, Size: 2},
@@ -31,11 +31,11 @@ func messages() []any {
 		proto.Chunk{At: [3]int{69, 3, 0}, Data: []byte{1, 0, 128, 128, 2, 0}},
 		proto.Chunk{At: [3]int{0, 0, 0}, Data: []byte{}},
 		proto.Player{Who: 2, Name: "Ann the Second", Pos: [3]float64{4, 5, 6}, Yaw: 1},
-		proto.Player{Who: 18, Name: strings.Repeat("é", 12)},
+		proto.Player{Who: 18, Name: strings.Repeat("界", proto.MaxName)},
 		proto.Gone{Who: 7},
-		Challenge{Version: proto.Version, Nonce: nonce, Password: true},
+		Challenge{Version: proto.Version, Nonce: nonce, Exchange: exchange, Password: true},
 		Challenge{},
-		Join{Version: 2, Name: "Bob", Key: key, Sig: sig, Proof: proof},
+		Join{Version: 2, Name: "Bob", Key: key, Sig: sig, Exchange: exchange, Proof: proof},
 		Refused{Reason: Password},
 	}
 }
@@ -96,7 +96,7 @@ func TestWhatIsNotAMessage(t *testing.T) {
 	if _, err := Append(nil, nil); err == nil {
 		t.Error("nothing was sent as a message")
 	}
-	long, _ := Append(nil, proto.Player{Who: 1, Name: strings.Repeat("x", proto.MaxName+1)})
+	long, _ := Append(nil, proto.Player{Who: 1, Name: strings.Repeat("界", proto.MaxName+1)})
 	huge := []byte{tGone, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01}
 	for name, b := range map[string][]byte{
 		"nothing":                 nil,

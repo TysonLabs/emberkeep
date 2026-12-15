@@ -13,6 +13,7 @@
 package identity
 
 import (
+	"crypto/ecdh"
 	"crypto/ed25519"
 	"crypto/hmac"
 	"crypto/rand"
@@ -63,12 +64,50 @@ func Verify(key [32]byte, nonce [32]byte, sig [64]byte) bool {
 	return ed25519.Verify(key[:], append([]byte(joinContext), nonce[:]...), sig[:])
 }
 
+// Exchange is one side of an ephemeral key exchange used while joining. Its
+// private key is never sent or saved.
+type Exchange struct {
+	private *ecdh.PrivateKey
+}
+
+// NewExchange makes one side of a password key exchange.
+func NewExchange() (*Exchange, error) {
+	private, err := ecdh.X25519().GenerateKey(rand.Reader)
+	if err != nil {
+		return nil, err
+	}
+	return &Exchange{private: private}, nil
+}
+
+// Public gives the half of an exchange that is sent to the other side.
+func (x *Exchange) Public() (public [32]byte) {
+	copy(public[:], x.private.PublicKey().Bytes())
+	return public
+}
+
+// Shared gives the secret known to both sides of an exchange. An invalid
+// public half is an error.
+func (x *Exchange) Shared(peer [32]byte) (secret [32]byte, err error) {
+	public, err := ecdh.X25519().NewPublicKey(peer[:])
+	if err != nil {
+		return secret, err
+	}
+	shared, err := x.private.ECDH(public)
+	if err != nil {
+		return secret, err
+	}
+	copy(secret[:], shared)
+	return secret, nil
+}
+
 // Proof is what a game sends to show it knows a server's password, without
-// sending the password: it is different for every number the server sends.
-func Proof(password string, nonce [32]byte) (p [32]byte) {
+// sending the password. The shared exchange secret prevents someone who only
+// records the connection from checking password guesses offline.
+func Proof(password string, nonce, secret [32]byte) (p [32]byte) {
 	m := hmac.New(sha256.New, []byte(password))
 	m.Write([]byte(joinContext))
 	m.Write(nonce[:])
+	m.Write(secret[:])
 	copy(p[:], m.Sum(nil))
 	return p
 }

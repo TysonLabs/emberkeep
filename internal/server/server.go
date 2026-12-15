@@ -92,18 +92,18 @@ func (s *Server) Capacity() int { return s.capacity }
 func (s *Server) World() *world.World { return s.world }
 
 // CleanName gives a name as the server keeps it, and whether it is one: 1
-// to proto.MaxName bytes of letters, digits, spaces, - and _, with no space
-// at either end and no two together. A name that is too long as it is given
-// is refused before it is looked at, so a huge one costs nothing.
+// to proto.MaxName characters of letters, digits, spaces, - and _, with no
+// space at either end and no two together. A name that is too long as it is
+// given is refused before it is looked at, so a huge one costs nothing.
 func CleanName(name string) (string, bool) {
-	if len(name) > proto.MaxName {
+	if len(name) > proto.MaxNameBytes || utf8.RuneCountInString(name) > proto.MaxName {
 		return "", false
 	}
 	if !utf8.ValidString(name) || strings.ContainsFunc(name, unicode.IsControl) {
 		return "", false // a tab or a new line is not a space
 	}
 	name = strings.Join(strings.Fields(name), " ")
-	if name == "" || len(name) > proto.MaxName {
+	if name == "" || utf8.RuneCountInString(name) > proto.MaxName {
 		return "", false
 	}
 	for _, r := range name {
@@ -312,16 +312,28 @@ func (s *Server) Handle(who int, r proto.Request) int {
 func (s *Server) resend(p *player, cell [3]int, size int) {
 	low := build.Group(cell, size)
 	seen := map[[3]int]bool{}
-	for _, dx := range [2]int{0, size - 1} {
-		for _, dy := range [2]int{0, size - 1} {
-			for _, dz := range [2]int{0, size - 1} {
-				x, y, z := low[0]+dx, low[1]+dy, low[2]+dz
-				c := [3]int{x / world.ChunkSize, y / world.ChunkSize, z / world.ChunkSize}
-				if !world.InWorld(x, y, z) || seen[c] {
-					continue
+	appendAt := func(x, y, z int) {
+		if !world.InWorld(x, y, z) {
+			return
+		}
+		c := [3]int{x / world.ChunkSize, y / world.ChunkSize, z / world.ChunkSize}
+		if seen[c] {
+			return
+		}
+		seen[c] = true
+		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
+	}
+	for y := low[1]; y < low[1]+size; y++ {
+		for z := low[2]; z < low[2]+size; z++ {
+			for x := low[0]; x < low[0]+size; x++ {
+				appendAt(x, y, z)
+				for axis := 0; axis < 3; axis++ {
+					for _, d := range [2]int{-1, 1} {
+						n := [3]int{x, y, z}
+						n[axis] += d
+						appendAt(n[0], n[1], n[2])
+					}
 				}
-				seen[c] = true
-				p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 			}
 		}
 	}

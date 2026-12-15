@@ -14,8 +14,12 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // have the same one.
 const Version = 2
 
-// MaxName is the most bytes a player's name may have.
-const MaxName = 24
+const (
+	// MaxName is the most characters a player's name may have.
+	MaxName = 24
+	// MaxNameBytes is the most bytes those UTF-8 characters may take.
+	MaxNameBytes = 4 * MaxName
+)
 
 // Hello is what a player gives to join.
 type Hello struct {

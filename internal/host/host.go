@@ -155,6 +155,9 @@ type hosting struct {
 	peers  map[int]*peer // by player number
 	open   chan struct{} // one token for each connection that may be open
 	saving bool
+	// saveFailed says that the last save could not be written. The server
+	// no longer counts what was in it as changed, so it is tried again.
+	saveFailed bool
 }
 
 func (h *hosting) log(format string, args ...any) {
@@ -179,7 +182,11 @@ func Serve(ctx context.Context, ln net.Listener, s *server.Server, o Options) er
 	}
 	var conns sync.WaitGroup
 	accepted := make(chan error, 1)
+	// The accepting goroutine is one of the group, so that a connection
+	// taken as the server stops is counted before the group is waited for.
+	conns.Add(1)
 	go func() {
+		defer conns.Done()
 		for {
 			conn, err := ln.Accept()
 			if err != nil {
@@ -210,7 +217,7 @@ func Serve(ctx context.Context, ln net.Listener, s *server.Server, o Options) er
 		p.close()
 	}
 	conns.Wait()
-	if h.o.SavePath != "" && (h.s.Changed() || h.saving) {
+	if h.o.SavePath != "" && (h.s.Changed() || h.saving || h.saveFailed) {
 		// A save that was being written when the loop ended may be older
 		// than the world: write the world as it is now.
 		for h.saving {
@@ -232,9 +239,11 @@ func Serve(ctx context.Context, ln net.Listener, s *server.Server, o Options) er
 func (h *hosting) saved(a savedAsk) {
 	h.saving = false
 	if a.err != nil {
+		h.saveFailed = true
 		h.log("the world could not be saved: %v", a.err)
 		return
 	}
+	h.saveFailed = false
 	h.log("saved the world in %v", a.took.Round(time.Millisecond))
 }
 
@@ -252,7 +261,7 @@ func (h *hosting) loop(ctx context.Context, accepted <-chan error) error {
 			}
 			return fmt.Errorf("host: the listener failed: %w", err)
 		case <-save.C:
-			if h.o.SavePath != "" && h.s.Changed() && !h.saving {
+			if h.o.SavePath != "" && (h.s.Changed() || h.saveFailed) && !h.saving {
 				h.saving = true
 				snap, began := h.s.Snapshot(), time.Now()
 				go func() {
@@ -379,6 +388,15 @@ func (h *hosting) connection(conn net.Conn) {
 	if _, err := rand.Read(c.Nonce[:]); err != nil {
 		return
 	}
+	var exchange *identity.Exchange
+	if c.Password {
+		var err error
+		exchange, err = identity.NewExchange()
+		if err != nil {
+			return
+		}
+		c.Exchange = exchange.Public()
+	}
 	if wire.Write(conn, c) != nil {
 		return
 	}
@@ -394,9 +412,13 @@ func (h *hosting) connection(conn net.Conn) {
 	case !identity.Verify(j.Key, c.Nonce, j.Sig):
 		refuse(wire.Identity)
 		return
-	case h.o.Password != "" && !identity.SameProof(j.Proof, identity.Proof(h.o.Password, c.Nonce)):
-		refuse(wire.Password)
-		return
+	}
+	if h.o.Password != "" {
+		secret, err := exchange.Shared(j.Exchange)
+		if err != nil || !identity.SameProof(j.Proof, identity.Proof(h.o.Password, c.Nonce, secret)) {
+			refuse(wire.Password)
+			return
+		}
 	}
 	if name, ok := server.CleanName(j.Name); ok {
 		p.name = name

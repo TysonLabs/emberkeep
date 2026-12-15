@@ -145,7 +145,16 @@ func Dial(ctx context.Context, addr string, id *identity.Identity, name, passwor
 	}
 	j := wire.Join{Version: proto.Version, Name: name, Key: id.Key(), Sig: id.Sign(c.Nonce)}
 	if c.Password {
-		j.Proof = identity.Proof(password, c.Nonce)
+		exchange, err := identity.NewExchange()
+		if err != nil {
+			return fail(err)
+		}
+		secret, err := exchange.Shared(c.Exchange)
+		if err != nil {
+			return fail(fmt.Errorf("%s gave an invalid password challenge: %w", addr, err))
+		}
+		j.Exchange = exchange.Public()
+		j.Proof = identity.Proof(password, c.Nonce, secret)
 	}
 	if err := wire.Write(conn, j); err != nil {
 		return fail(err)
