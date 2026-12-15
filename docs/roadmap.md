@@ -22,11 +22,21 @@ milestone 4, and moves to the server split, where it belongs: the server
 decides which hexagons are in memory. Until then the whole land is loaded
 at the start.
 
-**The server split is put off on purpose.** The world is designed to belong
-to a server, and the code keeps world rules apart from drawing so that it
-can. The split itself (a server program, a socket, other players joining)
-is built when the game is ready to test with players other than ourselves,
-not before. Until then one program holds both sides.
+**The server split has started.** Three families will test the game, on a
+server that one of them hosts, so the split is being built now. In order:
+
+| Step | What | Status |
+|---|---|---|
+| 1 | The server as a package: it owns the world and decides every change | Done. See "Server and client" in the [architecture](architecture.md) |
+| 2 | The game talks to that server through messages, in one program | Not started |
+| 3 | Messages as bytes over a network, and a server program with no window | Not started |
+| 4 | Saving and backups on the server | Not started |
+| 5 | Builds for Windows, Mac and Linux, checked on every pull request | Done |
+| 6 | The launcher: gets the newest game, checks it, starts it | Done, but no release has been made. See [The launcher and releases](launcher.md) |
+| 7 | Releases published on a version tag | Not started |
+| 8 | Host and Join in the launcher | Not started |
+
+Until step 3 one program holds both sides.
 
 ## The foundation for gear, enemies and combat
 

@@ -40,6 +40,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `cmd/playground` | The playground: shows characters on a plain stage, in a window or as sheets of pictures. See [The playground](playground.md) |
+| `cmd/launcher` | The launcher: gets the newest game, checks it, and starts it. See [The launcher and releases](launcher.md) |
+| `cmd/mkrelease` | Writes and signs the list of a release's files |
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
@@ -50,6 +52,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. No graphics library dependency |
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values for now; their form as bytes is not written |
 | `internal/server` | Owns a world, its land and its players. The one place a block changes. Takes requests, decides by the rules of the land, and tells every player what changed. No window, no network, no graphics library |
+| `internal/update` | Finds a release, checks its signature, downloads a file and checks it, and keeps each version in a folder. No graphics library |
+| `internal/version` | The version a program was built as. A release sets it |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
@@ -576,7 +580,16 @@ in `internal/world`):
 - Players, monsters, quest givers and dropped items are all **entities**.
 - Combat is decided on the server. An ability request names where the shape
   is aimed, never a result. See "Combat" in the [game design](design.md).
-- A small launcher updates the client, and hosts or joins a server.
+- **A player's progress belongs to the player, not to the name.** A player
+  can change their name and keep their land and character. Planned way, not
+  built: the game makes a key pair on first run and keeps it in the
+  `Emberkeep` folder; the server stores progress under the public key, and
+  the name is a label. A fingerprint of the hardware was considered and not
+  chosen: it changes with a new part or a reinstall, and two players on one
+  computer would share it.
+- A small launcher updates the client, and hosts or joins a server. The
+  update part is built: see [The launcher and releases](launcher.md). Host
+  and Join wait for the server program.
 
 ## Planned: lighting
 
