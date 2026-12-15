@@ -14,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
+	"github.com/TysonLabs/emberkeep/internal/host"
 	playerkey "github.com/TysonLabs/emberkeep/internal/identity"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -44,7 +45,7 @@ var (
 
 // PasswordEnv is the environment variable a server's password may be given
 // in, so that it is not in the command line.
-const PasswordEnv = "EMBERKEEP_PASSWORD"
+const PasswordEnv = host.PasswordEnv
 
 // localKey is the key of the one player of a server inside this program.
 var localKey = [32]byte{'a', 'l', 'o', 'n', 'e'}

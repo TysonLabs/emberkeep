@@ -15,6 +15,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"net"
@@ -36,7 +37,7 @@ const worldFile = "world.emberkeep"
 // PasswordEnv is the environment variable a password may be given in, so
 // that it is not in the command line for other users of the computer to
 // see.
-const PasswordEnv = "EMBERKEEP_PASSWORD"
+const PasswordEnv = host.PasswordEnv
 
 // open loads the world in a folder, or makes a new one there.
 func open(dir string, seed uint, capacity int, logf func(string, ...any)) (*server.Server, string, error) {
@@ -97,6 +98,7 @@ func run() error {
 	seed := flag.Uint("seed", 0, "the seed of a new world (default: one picked at random)")
 	password := flag.String("password", "", "a password every player must give (or set "+PasswordEnv+")")
 	every := flag.Duration("save-every", time.Minute, "how often the world is saved if it has changed")
+	leash := flag.Bool("stop-with-stdin", false, "save and stop when standard input ends: for a program that starts the server and must be able to stop it on any system")
 	flag.Parse()
 	if flag.NArg() > 0 {
 		return fmt.Errorf("unexpected argument %q", flag.Arg(0))
@@ -119,10 +121,10 @@ func run() error {
 		return err
 	}
 	at := ln.Addr().(*net.TCPAddr)
-	logger.Printf("listening on %s", at)
+	logger.Printf(host.SaysListening+"%s", at)
 	if at.IP.IsUnspecified() { // every address of this computer
 		for _, a := range addresses(at.Port) {
-			logger.Printf("players on this network join at %s", a)
+			logger.Printf(host.SaysJoinAt+"%s", a)
 		}
 	}
 	if *password == "" {
@@ -131,6 +133,15 @@ func run() error {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	if *leash {
+		// The program that started the server holds the other end of
+		// standard input. When it closes it, or dies, the server stops.
+		go func() {
+			io.Copy(io.Discard, os.Stdin)
+			logger.Printf("standard input ended: stopping")
+			stop()
+		}()
+	}
 	err = host.Serve(ctx, ln, s, host.Options{Password: *password, SavePath: path, SaveEvery: *every, Log: logger.Printf})
 	logger.Printf("stopped")
 	return err

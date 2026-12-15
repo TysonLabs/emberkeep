@@ -5,6 +5,7 @@ import (
 	"crypto/ed25519"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"sync"
 
 	"github.com/TysonLabs/emberkeep/internal/update"
@@ -18,6 +19,7 @@ const (
 	downloading              // fetching it
 	ready                    // there is a game to play
 	failed                   // there is no game to play
+	restarting               // a newer launcher is in this one's place: start it
 )
 
 // status is what the window shows.
@@ -27,6 +29,7 @@ type status struct {
 	done, of int64  // bytes, while downloading
 	version  string // of the game that will be played
 	path     string // where that game is
+	server   string // where the server program is; empty if there is none
 }
 
 // flow finds the game to play: the newest release if it can be had, and
@@ -36,6 +39,11 @@ type flow struct {
 	source   update.Source
 	keys     []ed25519.PublicKey
 	os, arch string
+	// launcher is the version of this launcher, and swap puts a newer
+	// launcher, downloaded and checked, in this one's place. With no swap
+	// the launcher never changes itself for another.
+	launcher string
+	swap     func(newer string) error
 
 	mu sync.Mutex
 	st status
@@ -59,11 +67,17 @@ func (f *flow) installed() (version, path string, ok bool) {
 	return f.store.Current(), path, ok
 }
 
+// serverPath gives the server program that is on disk, or "".
+func (f *flow) serverPath() string {
+	path, _ := f.store.Path(update.FileName(update.Server, f.os, f.arch))
+	return path
+}
+
 // fallBack ends a check that could not get the newest release: the game
 // on disk is played if there is one.
 func (f *flow) fallBack(why string) {
 	if v, path, ok := f.installed(); ok {
-		f.set(status{stage: ready, version: v, path: path, note: why + " Playing version " + v + ", which is installed."})
+		f.set(status{stage: ready, version: v, path: path, server: f.serverPath(), note: why + " Playing version " + v + ", which is installed."})
 		return
 	}
 	f.set(status{stage: failed, note: why})
@@ -89,18 +103,61 @@ func (f *flow) run(ctx context.Context) {
 		f.fallBack("The newest version could not be looked for. Is this computer online?")
 		return
 	}
+	// A newer launcher comes first: it may know things this one does not.
+	if self, ok := m.For(update.Launcher, f.os, f.arch); ok && f.swap != nil {
+		if c, err := update.Compare(m.Version, f.launcher); err == nil && c > 0 {
+			f.set(status{stage: downloading, version: m.Version, of: self.Size, note: "Getting a newer launcher..."})
+			path, err := f.source.Fetch(ctx, self, filepath.Join(f.store.Dir, "launcher", m.Version), func(done, of int64) {
+				f.set(status{stage: downloading, version: m.Version, done: done, of: of, note: "Getting a newer launcher..."})
+			})
+			if err == nil && f.swap(path) == nil {
+				f.set(status{stage: restarting, version: m.Version, note: "Starting the newer launcher..."})
+				return
+			}
+			// The game can still be played with this launcher.
+		}
+	}
 	file, ok := m.For(update.Client, f.os, f.arch)
 	if !ok {
 		f.fallBack(fmt.Sprintf("Version %s has no game for this kind of computer (%s, %s).", m.Version, f.os, f.arch))
 		return
 	}
-	if v, path, ok := f.installed(); ok && v == m.Version {
-		f.set(status{stage: ready, version: v, path: path, note: "Version " + v + " is the newest."})
+	host, hosts := m.For(update.Server, f.os, f.arch)
+	v, have, ok := f.installed()
+	ok = ok && v == m.Version // the game of the newest version is here
+	if ok && (!hosts || f.serverPath() != "") {
+		f.set(status{stage: ready, version: v, path: have, server: f.serverPath(), note: "Version " + v + " is the newest."})
 		return
 	}
-	f.set(status{stage: downloading, version: m.Version, of: file.Size, note: "Getting version " + m.Version + "..."})
+	note := "Getting version " + m.Version + "..."
+	var total int64
+	if !ok {
+		total = file.Size
+	}
+	if hosts {
+		total += host.Size
+	}
+	f.set(status{stage: downloading, version: m.Version, of: total, note: note})
+	// The server program comes first: the game is what makes a version the
+	// one in use, so a version in use always has both.
+	var before int64
+	if hosts {
+		if _, err := f.source.Fetch(ctx, host, f.store.VersionDir(m.Version), func(done, of int64) {
+			f.set(status{stage: downloading, version: m.Version, done: done, of: total, note: note})
+		}); err != nil {
+			f.fallBack("The new version could not be downloaded.")
+			return
+		}
+		before = host.Size
+	}
+	if ok {
+		// Only the server program was missing. The game is not fetched
+		// again: it may be running.
+		f.set(status{stage: ready, version: v, path: have, server: f.serverPath(), note: "Version " + v + " is the newest."})
+		return
+	}
 	path, err := f.store.Install(ctx, f.source, m, file, func(done, of int64) {
-		f.set(status{stage: downloading, version: m.Version, done: done, of: of, note: "Getting version " + m.Version + "..."})
+		f.set(status{stage: downloading, version: m.Version, done: before + done, of: total, note: note})
 	})
 	switch {
 	case errors.Is(err, update.ErrOlder):
@@ -110,6 +167,6 @@ func (f *flow) run(ctx context.Context) {
 	case err != nil:
 		f.fallBack("The new version could not be downloaded.")
 	default:
-		f.set(status{stage: ready, version: m.Version, path: path, note: "Version " + m.Version + " is installed."})
+		f.set(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), note: "Version " + m.Version + " is installed."})
 	}
 }

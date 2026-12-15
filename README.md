@@ -165,7 +165,9 @@ See [The playground](docs/playground.md).
 ### The launcher
 
 A small program that gets the newest version of the game, checks that it is
-the real one, and starts it. A release is published by pushing a version
+the real one, and starts it: alone (PLAY ALONE), on a server it starts on
+this computer (HOST A GAME), or on someone else's (JOIN A GAME). It also
+keeps itself current. A release is published by pushing a version
 tag. No release has been made yet, so today it has nothing to download. See
 [The launcher and releases](docs/launcher.md).
 

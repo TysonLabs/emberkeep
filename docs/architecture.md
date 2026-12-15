@@ -40,7 +40,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `cmd/playground` | The playground: shows characters on a plain stage, in a window or as sheets of pictures. See [The playground](playground.md) |
-| `cmd/launcher` | The launcher: gets the newest game, checks it, and starts it. See [The launcher and releases](launcher.md) |
+| `cmd/launcher` | The launcher: gets the newest game, server and launcher, checks them, and starts the game alone, on a server it hosts, or on a server it joins. See [The launcher and releases](launcher.md) |
 | `cmd/mkrelease` | Writes and signs the list of a release's files |
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
@@ -637,9 +637,13 @@ stop cheating: it is there so that everyone sees one world.
 - A fingerprint of the computer was considered for knowing a player, and
   not chosen: it changes with a new part or a reinstall, and two players on
   one computer would share it. A key file is used instead.
-- A small launcher updates the client, and hosts or joins a server. The
-  update part is built: see [The launcher and releases](launcher.md). Host
-  and Join wait for the server program.
+- A small launcher updates the client, and hosts or joins a server. It is
+  built: see [The launcher and releases](launcher.md). To host, the
+  launcher starts the server program as a program of its own and holds its
+  standard input; the server saves and stops when that closes, so a server
+  never outlives its launcher. The launcher reads two fixed lines of the
+  server's log (`host.SaysListening`, `host.SaysJoinAt`) to know when
+  players can join, and where.
 
 ## Planned: lighting
 
