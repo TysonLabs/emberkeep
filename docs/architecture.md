@@ -42,12 +42,15 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/playground` | The playground: shows characters on a plain stage, in a window or as sheets of pictures. See [The playground](playground.md) |
 | `cmd/launcher` | The launcher: gets the newest game, server and launcher, checks them, and starts the game alone, on a server it hosts, or on a server it joins. See [The launcher and releases](launcher.md) |
 | `cmd/mkrelease` | Writes and signs the list of a release's files |
+| `cmd/uisheet` | Draws every part of the UI kit in every state and saves the picture: `go run ./cmd/uisheet -out sheet.png` |
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
+| `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
 | `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
 | `internal/vox` | Reads and writes MagicaVoxel `.vox` files, checking every length in a file it reads. No graphics library dependency |
 | `internal/rig` | A skeleton: bones in a tree, each turning about its joint. Works out where every bone is from how far each is turned. Knows nothing about people, and has no graphics library dependency |
+| `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, and whether a blow lands on a body. The game and the server both use them. No graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming. No graphics library dependency |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. No graphics library dependency |
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values for now; their form as bytes is not written |
@@ -352,7 +355,8 @@ dependency. The client calls them.
 - Each edit lists the chunks to draw again: the changed cells' own chunks, and
   the neighbour chunk for a cell on a chunk border.
 - Two building blocks exist besides the natural ones: planks and brick.
-  `build.Palette` is the hotbar: the blocks a player can place.
+  `build.Palette` is the build bar: the blocks a player can place. The
+  game draws it with the UI kit (`cmd/emberkeep/buildbar.go`).
 
 In the client:
 
@@ -573,6 +577,24 @@ stop cheating: it is there so that everyone sees one world.
   server takes a player's word for it, so there is no prediction to correct.
 - Requests that make no sense (a size of zero, a number that is not one, a
   reach of a million blocks) change nothing.
+- **Fighting** (protocol 3). A client says when its weapon comes out or
+  goes away (`Stance`) and when a blow starts (`Strike`: which skill, and
+  the way the body faces). The server tells the other players (`Stanced`,
+  `Blow`), and their games play the blow on that player's body. As with
+  where a player stands, the server takes a player's word for when a blow
+  may start.
+- **What a blow lands on is the server's to say.** The server has time of
+  its own: `Tick` moves it on, from the host's loop every 50 ms, and from
+  the link of a server inside the game. When a blow's hit moment comes, the
+  server tests it against each thing with `combat.Lands`, from where the
+  player stands then, and sends `Hurt` to everyone. The length of the
+  weapon is in `internal/combat`; a test holds it to the drawn sword.
+- **Things.** What is in the world and is not a player is a thing: it has
+  an ID, a kind, a place and health (`Thing`). The one kind so far is the
+  dummy, a target that takes blows and is whole again when its health is
+  gone. Nothing puts a dummy in the world yet. Things are not saved.
+- A game and a server must have the same protocol number. A game of
+  another number is refused when it joins.
 - **Saving.** A world is saved as one file: who the players are, where they
   stand, and every chunk, packed with gzip. A save is written under another
   name and put in place in one step, and the file from before is kept
@@ -627,7 +649,9 @@ stop cheating: it is there so that everyone sees one world.
 - The connection is not encrypted. Anyone on the path can read what is
   built and said, but cannot join as someone else, and cannot learn the
   password from what they read.
-- Creatures, health and hits on the server.
+- Creatures that move and strike back, and players' health.
+- A world ID on messages: there is one world, so a dummy can only stand on
+  the land.
 
 **Decided, for later:**
 

@@ -41,10 +41,16 @@ const (
 	tPlace     = 2
 	tChip      = 3
 	tMoved     = 4
+	tStance    = 5
+	tStrike    = 6
 	tWelcome   = 16
 	tChunk     = 17
 	tPlayer    = 18
 	tGone      = 19
+	tStanced   = 20
+	tBlow      = 21
+	tThing     = 22
+	tHurt      = 23
 	tChallenge = 32
 	tJoin      = 33
 	tRefused   = 34
@@ -158,6 +164,19 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return reals(append(dst, m.Name...), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw), nil
 	case proto.Gone:
 		return u(append(dst, tGone), zig(m.Who)), nil
+	case proto.Stance:
+		return append(append(dst, tStance), flag(m.Fighting)), nil
+	case proto.Strike:
+		return reals(u(append(dst, tStrike), zig(m.Skill)), m.Yaw), nil
+	case proto.Stanced:
+		return append(u(append(dst, tStanced), zig(m.Who)), flag(m.Fighting)), nil
+	case proto.Blow:
+		return u(u(append(dst, tBlow), zig(m.Who)), zig(m.Skill)), nil
+	case proto.Thing:
+		dst = reals(u(u(append(dst, tThing), zig(m.ID)), zig(m.Kind)), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw)
+		return u(u(dst, zig(m.Health)), zig(m.Most)), nil
+	case proto.Hurt:
+		return u(u(u(u(append(dst, tHurt), zig(m.ID)), zig(m.By)), zig(m.Harm)), zig(m.Health)), nil
 	case Challenge:
 		dst = append(u(append(dst, tChallenge), zig(m.Version)), m.Nonce[:]...)
 		dst = append(dst, m.Exchange[:]...)
@@ -224,6 +243,13 @@ func (r *reader) rest() []byte         { return r.take(len(r.b)) }
 func (r *reader) done() bool           { return !r.bad && len(r.b) == 0 }
 func (r *reader) block() world.BlockID { return world.BlockID(r.byte()) }
 
+// flag reads a yes or a no. Any byte but 0 and 1 is not a message.
+func (r *reader) flag() bool {
+	b := r.byte()
+	r.bad = r.bad || b > 1
+	return b == 1
+}
+
 func (r *reader) name() string {
 	n := r.uint()
 	if n > proto.MaxNameBytes {
@@ -264,6 +290,18 @@ func Parse(b []byte) (any, error) {
 		m = proto.Player{Who: r.int(), Name: r.name(), Pos: r.place(), Yaw: r.real()}
 	case tGone:
 		m = proto.Gone{Who: r.int()}
+	case tStance:
+		m = proto.Stance{Fighting: r.flag()}
+	case tStrike:
+		m = proto.Strike{Skill: r.int(), Yaw: r.real()}
+	case tStanced:
+		m = proto.Stanced{Who: r.int(), Fighting: r.flag()}
+	case tBlow:
+		m = proto.Blow{Who: r.int(), Skill: r.int()}
+	case tThing:
+		m = proto.Thing{ID: r.int(), Kind: r.int(), Pos: r.place(), Yaw: r.real(), Health: r.int(), Most: r.int()}
+	case tHurt:
+		m = proto.Hurt{ID: r.int(), By: r.int(), Harm: r.int(), Health: r.int()}
 	case tChallenge:
 		c := Challenge{Version: r.int()}
 		r.fill(c.Nonce[:])

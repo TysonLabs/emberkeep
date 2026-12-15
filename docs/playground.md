@@ -141,11 +141,14 @@ An action is a swing, a block or a spell. It has three parts:
 | `chop` | 0.30 s | 0.13 s | 0.38 s | Narrow: about 20 degrees to each side |
 | `thrust` | 0.20 s | 0.10 s | 0.28 s | Long and thin: about 13 degrees to each side |
 | `block` | 0.12 s | 0.50 s held | 0.20 s | None |
+| `slam` | 0.26 s | 0.12 s | 0.42 s | A cone from the shield: about 46 degrees to each side. A longer weapon does not change it |
 | `cast` | 0.35 s | 0.16 s | 0.40 s | None yet |
 
 These are first drafts of the shapes and times. They are in
-`internal/pose/action.go`. Nothing in the game uses them yet: the player
-cannot swing, and there is nothing to hit.
+`internal/pose/action.go`. The game uses two of them, in fighting mode: the
+slash is the basic attack of the sword and shield, and the slam is its
+first skill (see "Fighting" in the README). The server works out what a
+blow lands on at its hit moment.
 
 A dodge roll is shown from its start to its end across the moments asked
 for, so `-every` does not change it.

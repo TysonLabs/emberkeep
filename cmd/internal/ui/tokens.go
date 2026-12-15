@@ -1,0 +1,103 @@
+// Package ui is the kit every screen of Emberkeep is drawn with: the game's
+// HUD and menus, and the launcher. It holds the tokens of
+// docs/ui.md (colours, type sizes, radius, spacing, timings) and the parts
+// built from them: a panel, a button, a text field, a slot, a tooltip, a
+// tag, a key cap and a bar.
+//
+// A screen uses these and nothing else: no colour, size or font of its own.
+// A value that is missing is added here, and to docs/ui.md.
+//
+// Sizes are in design units: pixels at a UI scale of 100%. The kit
+// multiplies by its scale when it draws, so a screen is laid out once.
+package ui
+
+import "image/color"
+
+// The colours. See "Tokens" in docs/ui.md.
+var (
+	Panel       = color.RGBA{0x1C, 0x18, 0x14, 0xDB} // the body of a panel, 86% opaque
+	PanelRaised = color.RGBA{0x2A, 0x24, 0x1E, 0xFF} // a slot, a field, a row
+	PanelActive = color.RGBA{0x3A, 0x2F, 0x1F, 0xFF} // a raised part that is selected
+	Border      = color.RGBA{0x6B, 0x5A, 0x3A, 0xFF}
+	Gold        = color.RGBA{0xD9, 0xA4, 0x41, 0xFF} // titles, the selected outline
+	Copper      = color.RGBA{0xC8, 0x74, 0x2C, 0xFF} // the primary button
+	Ember       = color.RGBA{0xFF, 0x8A, 0x24, 0xFF} // the game's own orange
+	Text        = color.RGBA{0xEC, 0xE4, 0xD6, 0xFF}
+	TextDim     = color.RGBA{0xA6, 0x9E, 0x93, 0xFF} // secondary text and labels
+	TextOnLight = color.RGBA{0x1A, 0x12, 0x0A, 0xFF} // text on gold or copper
+	Danger      = color.RGBA{0xEB, 0x73, 0x65, 0xFF} // damage, an error; light enough to read on a panel over bright land
+	DangerPanel = color.RGBA{0x3A, 0x1B, 0x17, 0xFF} // the body of a destructive button
+	DangerText  = color.RGBA{0xF2, 0xB8, 0xAE, 0xFF}
+	Good        = color.RGBA{0x6C, 0xC4, 0x6C, 0xFF}
+	Ground      = color.RGBA{0x14, 0x11, 0x0F, 0xFF} // behind everything, where there is no world
+	Scrim       = color.RGBA{0x00, 0x00, 0x00, 0x73} // over the world behind a full-screen menu
+	Well        = color.RGBA{0x1A, 0x15, 0x12, 0xFF} // the empty part of a bar
+)
+
+// Size is a size of type.
+type Size float32
+
+// The sizes of type, at 100% scale. Nothing is smaller than Small.
+const (
+	Title   Size = 32
+	Heading Size = 20
+	Body    Size = 16
+	Small   Size = 13
+)
+
+// Shape, depth and space.
+const (
+	Radius      = 6 // every panel, slot, button and field
+	BorderWidth = 1
+	SelectWidth = 2 // the border of what is selected or focused
+	Grid        = 4 // every padding and margin is a multiple of this
+	ShadowReach = 8
+
+	ButtonHeight = 48
+	FieldHeight  = 48
+	SlotSize     = 64
+	MinTarget    = 44 // nothing a player presses is smaller
+)
+
+// Time.
+const (
+	TooltipDelay = 0.175 // seconds a pointer rests before a tooltip shows
+)
+
+// The UI scales a player may choose.
+const (
+	MinScale = 1.0
+	MaxScale = 1.5
+)
+
+// DisabledAlpha is how opaque a disabled part is.
+const DisabledAlpha = 0.45
+
+// ClampScale gives a scale the kit can draw at.
+func ClampScale(s float32) float32 {
+	if !(s >= MinScale) { // also when s is not a number
+		return MinScale
+	}
+	if s > MaxScale {
+		return MaxScale
+	}
+	return s
+}
+
+// faded gives a colour at a share of its opacity.
+func faded(c color.RGBA, share float32) color.RGBA {
+	c.A = uint8(float32(c.A) * share)
+	return c
+}
+
+// lit gives a colour made brighter, for a part the pointer is over.
+func lit(c color.RGBA, by float32) color.RGBA {
+	up := func(v uint8) uint8 {
+		f := float32(v) + (255-float32(v))*by
+		if f > 255 {
+			f = 255
+		}
+		return uint8(f)
+	}
+	return color.RGBA{up(c.R), up(c.G), up(c.B), c.A}
+}

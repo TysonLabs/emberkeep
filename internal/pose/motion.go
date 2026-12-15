@@ -49,6 +49,7 @@ var Motions = map[string]Motion{
 	"chop":   {Lead: standing, Then: standing, Act: Chop},
 	"thrust": {Lead: standing, Then: standing, Act: Thrust},
 	"block":  {Lead: standing, Then: standing, Act: Block},
+	"slam":   {Lead: standing, Then: standing, Act: Slam},
 	"cast":   {Lead: standing, Then: standing, Act: Cast},
 }
 

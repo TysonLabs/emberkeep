@@ -9,6 +9,7 @@ build:
 	go build -o bin/emberkeep-server ./cmd/emberkeep-server
 	go build -o bin/launcher ./cmd/launcher
 	go build -o bin/mkrelease ./cmd/mkrelease
+	go build -o bin/uisheet ./cmd/uisheet
 
 test:
 	go test ./...

@@ -33,6 +33,15 @@ func messages() []any {
 		proto.Player{Who: 2, Name: "Ann the Second", Pos: [3]float64{4, 5, 6}, Yaw: 1},
 		proto.Player{Who: 18, Name: strings.Repeat("界", proto.MaxName)},
 		proto.Gone{Who: 7},
+		proto.Stance{Fighting: true},
+		proto.Stance{},
+		proto.Strike{Skill: 1, Yaw: -2.5},
+		proto.Strike{Skill: -7, Yaw: math.Inf(-1)},
+		proto.Stanced{Who: 3, Fighting: true},
+		proto.Blow{Who: 18, Skill: 1},
+		proto.Thing{ID: 1, Kind: proto.Dummy, Pos: [3]float64{1120.5, 40, 1100.25}, Yaw: 1.5, Health: 75, Most: 100},
+		proto.Thing{ID: -1, Health: -5},
+		proto.Hurt{ID: 1, By: 2, Harm: 25, Health: 0},
 		Challenge{Version: proto.Version, Nonce: nonce, Exchange: exchange, Password: true},
 		Challenge{},
 		Join{Version: 2, Name: "Bob", Key: key, Sig: sig, Exchange: exchange, Proof: proof},
@@ -105,6 +114,11 @@ func TestWhatIsNotAMessage(t *testing.T) {
 		"a name that is too long": long,
 		"a number over 32 bits":   huge,
 		"a varint with no end":    {tGone, 0x80, 0x80, 0x80},
+		"a flag that is not one":  {tStance, 2},
+		"a stance with no flag":   {tStance},
+		"a strike cut short":      {tStrike, 2, 0, 0, 0},
+		"a stance with more":      {tStance, 1, 0},
+		"a hurt cut short":        {tHurt, 2, 4},
 	} {
 		if m, err := Parse(b); !errors.Is(err, ErrMessage) {
 			t.Errorf("%s was read as %#v", name, m)
