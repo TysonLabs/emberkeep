@@ -158,9 +158,13 @@ func (u *ui) play(join, password string) {
 	g, err := startGame(s.path, u.dir, choice{name: name, join: join, password: password})
 	if err != nil {
 		llog.Printf("the game %s could not be started: %v", s.path, err)
-		u.say("The game could not be started: "+err.Error(), true)
+		// A new version that cannot even be started: go back one.
+		if u.f.store.Ran(s.version) || !u.goBack(s.version) {
+			u.say("The game could not be started: "+err.Error(), true)
+		}
 		return
 	}
+	g.version, g.proven = s.version, u.f.store.Ran(s.version)
 	u.game = g
 	llog.Printf("started the game %s with %q, process %d", s.path, gameArgs(u.dir, choice{name: name, join: join}), g.cmd.Process.Pid)
 	u.say("The game is running.", false)
@@ -192,16 +196,33 @@ func (u *ui) watch() {
 	if u.game != nil {
 		over, err := u.game.ended()
 		u.joined() // after ended: a game that has ended has said all it will
+		g, ran := u.game, time.Since(u.game.began)
+		if !g.proven && (ran >= startWindow || (over && err == nil)) {
+			// This version starts on this computer: it is never taken
+			// for one that does not.
+			g.proven = u.f.store.MarkRan(g.version) == nil
+		}
 		if over {
 			u.joining = ""
+			u.game = nil
+			how := judge(err, ran, g.proven, g.said.lastLine())
 			if err != nil {
-				llog.Printf("%s (%v)", u.game.why("The game"), err)
-				u.say(u.game.why("The game"), true)
-			} else {
+				llog.Printf("%s (%v)", g.why("The game"), err)
+			}
+			switch how {
+			case endedWell:
 				llog.Printf("the game ended")
 				u.say("", false)
+			case endedOlder:
+				u.say("The server is newer than this game. Looking for a newer version...", true)
+				u.f.again()
+			case endedUnstarted:
+				if !u.goBack(g.version) {
+					u.say(g.why("The game"), true)
+				}
+			default:
+				u.say(g.why("The game"), true)
 			}
-			u.game = nil
 		}
 	}
 	if u.srv != nil {
@@ -420,6 +441,11 @@ func (u *ui) frame() {
 			if err := openFolder(logfile.Dir(u.dir)); err != nil {
 				llog.Printf("the logs folder could not be shown: %v", err)
 				u.say("The logs are in "+logfile.Dir(u.dir), false)
+			}
+		}
+		if s.rejected != "" && s.stage == ready {
+			if button("TRY "+s.rejected+" AGAIN", winW-left-96-12-200, 30, 200, u.game == nil && u.srv == nil) {
+				u.tryAgain()
 			}
 		}
 		if button("PLAY ALONE", left, row, third, free && named) || (enter && free && named) {

@@ -167,10 +167,25 @@ func main() {
 		glog.Printf("stopped with an error: %v", err)
 		glog.Close()
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
-		os.Exit(1)
+		os.Exit(exitCode(err))
 	}
 	glog.Printf("stopped")
 	glog.Close()
+}
+
+// outside is an error that is not the game's own: a server that could not
+// be joined, or was lost. The game worked.
+type outside struct{ error }
+
+func (o outside) Unwrap() error { return o.error }
+
+// exitCode gives the code the game ends with for an error. A launcher
+// tells a game that cannot start from one that a server turned away.
+func exitCode(err error) int {
+	if errors.As(err, new(outside)) {
+		return client.ExitOutside
+	}
+	return 1
 }
 
 // game is the player and the camera that shows what they see.
@@ -805,6 +820,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	}
 	link, welcome, valley, early, err := enter(seed)
 	if err != nil {
+		if joinAddr != "" {
+			return outside{err} // the server, the address or the player's key: not this game
+		}
 		return err
 	}
 	defer link.Close()
@@ -954,7 +972,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		g.report(float64(rl.GetFrameTime()))
 		if err := link.Err(); err != nil {
-			return fmt.Errorf("the game lost its server: %w", err)
+			lost := fmt.Errorf("the game lost its server: %w", err)
+			if joinAddr != "" {
+				return outside{lost}
+			}
+			return lost
 		}
 
 		if benchSeconds > 0 && loading.done() {

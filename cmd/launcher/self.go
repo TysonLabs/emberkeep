@@ -5,6 +5,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/TysonLabs/emberkeep/internal/update"
 )
 
 // swappedEnv is set for a launcher that was started by an older one that
@@ -27,7 +31,7 @@ func replaceWith(exe, newer string) error {
 	}
 	defer in.Close()
 	// The newer launcher is written beside the old one first, whole.
-	tmp, err := os.CreateTemp(filepath.Dir(exe), ".launcher-new-*")
+	tmp, err := os.CreateTemp(filepath.Dir(exe), halfLauncher+"*")
 	if err != nil {
 		return err
 	}
@@ -54,6 +58,28 @@ func replaceWith(exe, newer string) error {
 		return err
 	}
 	return nil
+}
+
+// halfLauncher begins the name of a newer launcher while it is written
+// beside the old one.
+const halfLauncher = ".launcher-new-"
+
+// clearHalfLaunchers removes newer launchers that were never put in
+// place, from beside this one. Only files at least an hour old go: a
+// younger one may be another launcher's, at work now.
+func clearHalfLaunchers(exe string, now time.Time) int {
+	dir := filepath.Dir(exe)
+	entries, _ := os.ReadDir(dir)
+	n := 0
+	for _, e := range entries {
+		if !e.Type().IsRegular() || !strings.HasPrefix(e.Name(), halfLauncher) {
+			continue
+		}
+		if info, err := e.Info(); err == nil && now.Sub(info.ModTime()) >= update.StrayAge && os.Remove(filepath.Join(dir, e.Name())) == nil {
+			n++
+		}
+	}
+	return n
 }
 
 // self gives where this launcher's own file is.

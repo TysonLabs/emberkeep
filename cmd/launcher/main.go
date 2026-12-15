@@ -130,6 +130,7 @@ func run() error {
 	exe, exeErr := self()
 	if exeErr == nil {
 		os.Remove(oldName(exe)) // the launcher this one took the place of
+		clearHalfLaunchers(exe, time.Now())
 	}
 	if exeErr == nil && version.Version != "0.0.0" && !*only && os.Getenv(swappedEnv) == "" {
 		f.swap = func(newer string) error { return replaceWith(exe, newer) }
@@ -146,6 +147,7 @@ func run() error {
 		fmt.Println(s.path)
 		return nil
 	}
+	f.ctx = ctx // for the checks the window asks for later
 	finished := make(chan struct{})
 	go func() { f.run(ctx); close(finished) }()
 	again, err := window(newUI(f, *dir), *snap, *snapOf)

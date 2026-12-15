@@ -18,7 +18,9 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	"github.com/TysonLabs/emberkeep/internal/logfile"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/update"
+	"github.com/TysonLabs/emberkeep/internal/wire"
 )
 
 // The test program stands in for the game and the server: started with
@@ -45,7 +47,13 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	case "refused": // a game the server did not let in
 		fmt.Fprintln(os.Stderr, "emberkeep: the server said: the password is wrong")
-		os.Exit(1)
+		os.Exit(client.ExitOutside)
+	case "older": // a game that is older than the server it tried to join
+		fmt.Fprintln(os.Stderr, "emberkeep:", client.Refused{Reason: wire.Version, Server: proto.Version + 1})
+		os.Exit(client.ExitOutside)
+	case "crash": // a game that does not start
+		fmt.Fprintln(os.Stderr, "panic: runtime error: invalid memory address or nil pointer dereference")
+		os.Exit(2)
 	case "joined": // a game a server let in, played and closed
 		fmt.Fprintln(os.Stderr, client.JoinedLine("10.0.0.9:27400"))
 	case "dropped": // a game a server let in, and then lost

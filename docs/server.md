@@ -46,6 +46,20 @@ Stop it with Ctrl-C. It saves the world before it ends.
 | `-log <file>` | The file the log is kept in, as well as being printed. Default: `logs/server.log` in the world's folder. `none` keeps no file. See [Logs](logs.md) |
 | `-stop-with-stdin` | Save and stop when standard input ends. The launcher uses it, so that a server it started never runs on after the launcher has gone. Do not use it for a server started in the background with no input: it stops at once |
 
+## Update it
+
+A server and the games that join it must be the same version.
+
+1. Stop the server: Ctrl-C in its window. It saves the world.
+2. Get the newest `emberkeep-server` for the computer: from the
+   [newest release](https://github.com/TysonLabs/emberkeep/releases/latest),
+   or from the launcher's folder, in `versions/<newest>/`, on a computer
+   where the launcher has run.
+3. Start it again with the same `-dir`. The saved world is loaded.
+
+A game that is newer than the server is told "the server is older than
+this game", and is not let in until the server is updated.
+
 ## Join it
 
 On each player's computer:
