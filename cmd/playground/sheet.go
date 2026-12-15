@@ -1,0 +1,217 @@
+package main
+
+import (
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+
+	"github.com/TysonLabs/emberkeep/internal/pose"
+)
+
+// A sheet is one picture made of cells: the same character seen from
+// several sides, or at several moments of a movement, or several characters
+// side by side. This file works out what goes in each cell. It does not
+// draw, so it can be tested with no window.
+
+// Limits on what can be asked for, so that a sheet fits in one texture.
+const (
+	minCell     = 64
+	maxCell     = 1024
+	maxFrames   = 64
+	maxSheet    = 8192 // the longest side of a sheet, in points
+	labelRoom   = 22   // the strip under each cell for its label
+	titleRoom   = 30   // the strip along the top for the title
+	fieldOfView = 30.0 // of the camera, up and down, in degrees
+)
+
+// view is one side to see a character from: how far round it the camera
+// stands, in degrees. 0 is in front, 90 is on its right, 180 is behind.
+type view struct {
+	name  string
+	angle float64
+}
+
+// rounds are the sides a character is shown from on a sheet of views.
+var rounds = []view{{"front", 0}, {"three-quarter", 40}, {"right side", 90}, {"back", 180}, {"left three-quarter", 320}}
+
+// focus is the part of the body a picture is of: where its middle is, as a
+// height above the feet, and how tall a space it shows, both in blocks.
+type focus struct {
+	middle, span float64
+}
+
+// focusNames are the parts that can be asked for, in the order to list them.
+var focusNames = []string{"body", "head", "torso", "hands", "legs"}
+
+// focusOn works out the space to show for a part of a body.
+func focusOn(part string, b pose.Body) (focus, error) {
+	hips := b.HipHeight()
+	switch part {
+	case "body":
+		// Room above for a hat and a raised weapon, and below for the ground.
+		return focus{middle: b.Height() * 0.52, span: b.Height() * 1.35}, nil
+	case "head":
+		return focus{middle: b.EyeHeight() + b.Head*0.1, span: b.Head * 2.4}, nil
+	case "torso":
+		return focus{middle: hips + b.Torso*0.5, span: b.Torso * 1.7}, nil
+	case "hands":
+		return focus{middle: hips, span: (b.UpperArm + b.Forearm) * 1.5}, nil
+	case "legs":
+		return focus{middle: hips * 0.5, span: hips * 1.35}, nil
+	}
+	return focus{}, fmt.Errorf("-focus must be one of %s", strings.Join(focusNames, ", "))
+}
+
+// eye is where the camera stands to see a space from an angle, and what it
+// looks at. The character stands at the origin and faces +X; its right is +Z.
+func (f focus) eye(angle float64) (from, at [3]float32) {
+	back := f.span / 2 / math.Tan(fieldOfView/2*math.Pi/180)
+	a := angle * math.Pi / 180
+	// A little above the middle, looking down: a level view hides the tops
+	// of things, and the ground the shadow falls on.
+	const rise = 0.18
+	at = [3]float32{0, float32(f.middle), 0}
+	from = [3]float32{float32(back * math.Cos(a)), float32(f.middle + back*rise), float32(back * math.Sin(a))}
+	return from, at
+}
+
+// grid is how the cells of a sheet are laid out.
+type grid struct {
+	cols, rows   int
+	cellW, cellH int
+}
+
+// layout arranges n cells of a size in rows, as near to a wide page as it
+// can, within the longest side a sheet may have.
+func layout(n, cellW, cellH int) (grid, error) {
+	if n < 1 {
+		return grid{}, fmt.Errorf("a sheet needs at least one cell")
+	}
+	if cellW < minCell || cellW > maxCell || cellH < minCell || cellH > maxCell {
+		return grid{}, fmt.Errorf("-cell must be from %dx%d to %dx%d", minCell, minCell, maxCell, maxCell)
+	}
+	most := maxSheet / cellW
+	cols := n
+	if cols > 8 {
+		cols = int(math.Ceil(math.Sqrt(float64(n) * 2))) // about twice as wide as tall
+	}
+	cols = min(cols, most, n)
+	rows := (n + cols - 1) / cols
+	g := grid{cols: cols, rows: rows, cellW: cellW, cellH: cellH}
+	if _, h := g.size(); h > maxSheet {
+		return grid{}, fmt.Errorf("%d cells of %dx%d do not fit on one sheet; ask for fewer or smaller", n, cellW, cellH)
+	}
+	return g, nil
+}
+
+// size is the width and height of the whole sheet, in points.
+func (g grid) size() (w, h int) {
+	return g.cols * g.cellW, titleRoom + g.rows*(g.cellH+labelRoom)
+}
+
+// place is the top left corner of cell i on the sheet.
+func (g grid) place(i int) (x, y int) {
+	return (i % g.cols) * g.cellW, titleRoom + (i/g.cols)*(g.cellH+labelRoom)
+}
+
+// parseCell reads a cell size such as 360x480.
+func parseCell(s string) (w, h int, err error) {
+	a, b, ok := strings.Cut(strings.ToLower(s), "x")
+	if ok {
+		w, err = strconv.Atoi(a)
+		if err == nil {
+			h, err = strconv.Atoi(b)
+		}
+	}
+	if !ok || err != nil {
+		return 0, 0, fmt.Errorf("-cell must be a width and a height in points, such as 360x480")
+	}
+	return w, h, nil
+}
+
+// pick finds the character asked for: by its number, from 1, or by its
+// name, in any case.
+func pick(asked string, names []string) (int, error) {
+	if n, err := strconv.Atoi(asked); err == nil {
+		if n < 1 || n > len(names) {
+			return 0, fmt.Errorf("-model must be from 1 to %d, or a name", len(names))
+		}
+		return n - 1, nil
+	}
+	for i, name := range names {
+		if strings.EqualFold(name, asked) {
+			return i, nil
+		}
+	}
+	return 0, fmt.Errorf("there is no character called %q; the characters are %s", asked, strings.Join(names, ", "))
+}
+
+// cell is what one cell of a sheet shows.
+type cell struct {
+	model int
+	pose  pose.Pose
+	angle float64
+	label string
+}
+
+// request is everything asked for on the command line.
+type request struct {
+	kind   string // views, motion or lineup
+	model  int
+	motion string  // the movement, or the pose to hold
+	frames int     // moments of a movement to show
+	every  float64 // seconds between them
+	angle  float64 // the side to see a movement or a line-up from
+}
+
+// cells works out every cell of the sheet asked for, and its title.
+func (r request) cells(names []string, body pose.Body) ([]cell, string, error) {
+	m, known := pose.Motions[r.motion]
+	if !known {
+		return nil, "", fmt.Errorf("there is no movement called %q; the movements are %s", r.motion, strings.Join(pose.MotionNames(), ", "))
+	}
+	held := func() pose.Pose {
+		a := pose.Animator{Body: body}
+		a.Strike(m)
+		return a.Pose()
+	}
+	switch r.kind {
+	case "views":
+		p := held()
+		out := make([]cell, 0, len(rounds))
+		for _, v := range rounds {
+			out = append(out, cell{model: r.model, pose: p, angle: v.angle, label: v.name})
+		}
+		return out, fmt.Sprintf("%s: %s", names[r.model], r.motion), nil
+	case "lineup":
+		p := held()
+		out := make([]cell, 0, len(names))
+		for i, name := range names {
+			out = append(out, cell{model: i, pose: p, angle: r.angle, label: fmt.Sprintf("%d %s", i+1, name)})
+		}
+		return out, fmt.Sprintf("every character: %s", r.motion), nil
+	case "motion":
+		if r.frames < 1 || r.frames > maxFrames {
+			return nil, "", fmt.Errorf("-frames must be from 1 to %d", maxFrames)
+		}
+		if !(r.every >= pose.StrikeFrame && r.every <= 1) {
+			return nil, "", fmt.Errorf("-every must be from %.4f to 1 second", pose.StrikeFrame)
+		}
+		out := make([]cell, 0, r.frames)
+		a := pose.Animator{Body: body}
+		a.Watch(m, r.frames, r.every, func(i int, p pose.Pose) {
+			label := fmt.Sprintf("%d  %.2f s", i+1, float64(i)*r.every)
+			if m.Through {
+				label = fmt.Sprintf("%d  %d%%", i+1, int(math.Round(100*float64(i)/float64(max(r.frames-1, 1)))))
+			}
+			out = append(out, cell{model: r.model, pose: p, angle: r.angle, label: label})
+		})
+		step := fmt.Sprintf("every %.3g s", r.every)
+		if m.Through {
+			step = "start to end"
+		}
+		return out, fmt.Sprintf("%s: %s, %s", names[r.model], r.motion, step), nil
+	}
+	return nil, "", fmt.Errorf("unknown kind of sheet %q", r.kind)
+}

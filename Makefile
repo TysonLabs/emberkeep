@@ -5,6 +5,7 @@ run:
 
 build:
 	go build -o bin/emberkeep ./cmd/emberkeep
+	go build -o bin/playground ./cmd/playground
 
 test:
 	go test ./...
