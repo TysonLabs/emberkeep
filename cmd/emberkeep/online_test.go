@@ -4,9 +4,13 @@ import (
 	"math"
 	"testing"
 
+	"errors"
+	"fmt"
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/wire"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -166,4 +170,25 @@ func TestTheServerIsToldWhereThePlayerIs(t *testing.T) {
 	alone := newGame(l, g.valley, x, z)
 	alone.tell(proto.Break{})
 	alone.report(1)
+}
+
+func TestTheExitCodeTellsAServersFaultFromTheGames(t *testing.T) {
+	refused := client.Refused{Reason: wire.Password}
+	if got := exitCode(outside{refused}); got != client.ExitOutside {
+		t.Errorf("a server that turned the game away: exit code %d", got)
+	}
+	if got := exitCode(fmt.Errorf("could not join: %w", outside{refused})); got != client.ExitOutside {
+		t.Errorf("the same, wrapped: exit code %d", got)
+	}
+	if got := exitCode(errors.New("could not open a window")); got != 1 {
+		t.Errorf("a game that cannot start: exit code %d", got)
+	}
+	// The player still reads the server's own words.
+	if got := (outside{refused}).Error(); got != refused.Error() {
+		t.Errorf("the error says %q", got)
+	}
+	var r client.Refused
+	if !errors.As(error(outside{refused}), &r) || r.Reason != wire.Password {
+		t.Error("the reason is lost")
+	}
 }

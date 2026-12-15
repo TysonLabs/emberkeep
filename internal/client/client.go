@@ -80,9 +80,36 @@ func (l *local) Close() {
 // Refused is the error of a server that did not let the player in.
 type Refused struct {
 	Reason wire.Reason
+	// Server is the server's protocol number, when the reason is Version
+	// and the server said it. 0 means it is not known.
+	Server int
 }
 
-func (r Refused) Error() string { return "the server said: " + r.Reason.String() }
+// What a game says when it and the server are different versions. The
+// launcher looks for olderGame in what a game said, to look for an update.
+const (
+	olderGame   = "this game is older than the server"
+	olderServer = "the server is older than this game"
+)
+
+func (r Refused) Error() string {
+	switch {
+	case r.Reason == wire.Version && r.Server > proto.Version:
+		return olderGame + ": close it and start it from the launcher, which gets the newest version"
+	case r.Reason == wire.Version && r.Server > 0 && r.Server < proto.Version:
+		return olderServer + ": whoever hosts it must update the server and start it again"
+	}
+	return "the server said: " + r.Reason.String()
+}
+
+// SaysOlderGame says whether a line a game printed says that the game is
+// older than the server it tried to join.
+func SaysOlderGame(line string) bool { return strings.Contains(line, olderGame) }
+
+// ExitOutside is the exit code of a game that worked, and stopped because
+// of something outside it: a server that could not be joined, or was
+// lost. A launcher does not take it for a game that cannot start.
+const ExitOutside = 3
 
 const (
 	dialTime = 10 * time.Second
@@ -155,14 +182,14 @@ func Dial(ctx context.Context, addr string, id *identity.Identity, name, passwor
 		return fail(fmt.Errorf("%s did not answer as an Emberkeep server: %w", addr, err))
 	}
 	if r, ok := m.(wire.Refused); ok {
-		return fail(Refused{r.Reason})
+		return fail(Refused{Reason: r.Reason})
 	}
 	c, ok := m.(wire.Challenge)
 	if !ok {
 		return fail(fmt.Errorf("%s did not answer as an Emberkeep server", addr))
 	}
 	if c.Version != proto.Version {
-		return fail(Refused{wire.Version})
+		return fail(Refused{Reason: wire.Version, Server: c.Version})
 	}
 	j := wire.Join{Version: proto.Version, Name: name, Key: id.Key(), Sig: id.Sign(c.Nonce)}
 	if c.Password {
@@ -185,7 +212,7 @@ func Dial(ctx context.Context, addr string, id *identity.Identity, name, passwor
 		return fail(fmt.Errorf("the server at %s hung up: %w", addr, err))
 	}
 	if r, ok := m.(wire.Refused); ok {
-		return fail(Refused{r.Reason})
+		return fail(Refused{Reason: r.Reason})
 	}
 	w, ok := m.(proto.Welcome)
 	if !ok {

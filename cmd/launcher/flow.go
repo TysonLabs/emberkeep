@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"sync"
+	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/update"
 )
@@ -30,6 +32,7 @@ type status struct {
 	version  string // of the game that will be played
 	path     string // where that game is
 	server   string // where the server program is; empty if there is none
+	rejected string // a newer version that did not start here, and is held back
 }
 
 // flow finds the game to play: the newest release if it can be had, and
@@ -45,8 +48,14 @@ type flow struct {
 	launcher string
 	swap     func(newer string) error
 
-	mu sync.Mutex
-	st status
+	// ctx is what a check started later runs under. With none, only the
+	// first check is ever run.
+	ctx context.Context
+
+	mu      sync.Mutex
+	st      status
+	running bool // a check is under way
+	rerun   bool // another check was asked for while it was under way
 }
 
 func (f *flow) status() status {
@@ -86,9 +95,38 @@ func (f *flow) fallBack(why string) {
 	f.set(status{stage: failed, note: why})
 }
 
+// newest ends a check that has the newest version in use: the versions
+// that are no longer wanted are removed. The version before is kept.
+func (f *flow) newest(s status) {
+	if gone := f.store.Prune(); len(gone) > 0 {
+		llog.Printf("removed old versions: %s", strings.Join(gone, ", "))
+	}
+	f.set(s)
+}
+
 // run checks for the newest release and installs it. It ends in ready or
 // failed.
 func (f *flow) run(ctx context.Context) {
+	f.mu.Lock()
+	if f.running {
+		f.mu.Unlock()
+		return
+	}
+	f.running = true
+	f.mu.Unlock()
+	defer func() {
+		f.mu.Lock()
+		f.running = false
+		rerun, next := f.rerun, f.ctx
+		f.rerun = false
+		f.mu.Unlock()
+		if rerun && next != nil {
+			go f.run(next)
+		}
+	}()
+	if n := f.store.Tidy(time.Now()); n > 0 {
+		llog.Printf("cleared away %d things a stopped launcher left behind", n)
+	}
 	f.set(status{stage: checking, note: "Looking for the newest version..."})
 	if len(f.keys) == 0 {
 		f.fallBack("This launcher was built with no release key, so it cannot check a download.")
@@ -120,6 +158,14 @@ func (f *flow) run(ctx context.Context) {
 			// The game can still be played with this launcher.
 		}
 	}
+	// A version that did not start here is not put in again by itself.
+	if bad := f.store.Rejected(); bad == m.Version {
+		if v, path, ok := f.installed(); ok {
+			f.set(status{stage: ready, version: v, path: path, server: f.serverPath(), rejected: bad, note: held(bad, v)})
+			return
+		}
+		f.store.Forgive() // there is nothing else to play
+	}
 	file, ok := m.For(update.Client, f.os, f.arch)
 	if !ok {
 		f.fallBack(fmt.Sprintf("Version %s has no game for this kind of computer (%s, %s).", m.Version, f.os, f.arch))
@@ -129,7 +175,7 @@ func (f *flow) run(ctx context.Context) {
 	v, have, ok := f.installed()
 	ok = ok && v == m.Version // the game of the newest version is here
 	if ok && (!hosts || f.serverPath() != "") {
-		f.set(status{stage: ready, version: v, path: have, server: f.serverPath(), note: "Version " + v + " is the newest."})
+		f.newest(status{stage: ready, version: v, path: have, server: f.serverPath(), note: "Version " + v + " is the newest."})
 		return
 	}
 	note := "Getting version " + m.Version + "..."
@@ -156,7 +202,7 @@ func (f *flow) run(ctx context.Context) {
 	if ok {
 		// Only the server program was missing. The game is not fetched
 		// again: it may be running.
-		f.set(status{stage: ready, version: v, path: have, server: f.serverPath(), note: "Version " + v + " is the newest."})
+		f.newest(status{stage: ready, version: v, path: have, server: f.serverPath(), note: "Version " + v + " is the newest."})
 		return
 	}
 	path, err := f.store.Install(ctx, f.source, m, file, func(done, of int64) {
@@ -170,6 +216,6 @@ func (f *flow) run(ctx context.Context) {
 	case err != nil:
 		f.fallBack("The new version could not be downloaded.")
 	default:
-		f.set(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), note: "Version " + m.Version + " is installed."})
+		f.newest(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), note: "Version " + m.Version + " is installed."})
 	}
 }

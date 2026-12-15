@@ -69,6 +69,10 @@ type proc struct {
 	done  chan struct{}  // closed when the program has ended
 	err   error          // how it ended; read after done is closed
 	in    *atomic.Bool   // for a game: a server has let it in
+
+	began   time.Time // when it was started
+	version string    // for a game: its version
+	proven  bool      // for a game: its version is noted as one that runs
 }
 
 // letIn says whether a server has let a game in.
@@ -80,7 +84,7 @@ func begin(cmd *exec.Cmd, said *tail) (*proc, error) {
 	if err := cmd.Start(); err != nil {
 		return nil, err
 	}
-	p := &proc{cmd: cmd, said: said, done: make(chan struct{})}
+	p := &proc{cmd: cmd, said: said, done: make(chan struct{}), began: time.Now()}
 	go func() {
 		p.err = cmd.Wait()
 		close(p.done)

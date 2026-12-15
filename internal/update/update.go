@@ -11,7 +11,6 @@
 package update
 
 import (
-	"bytes"
 	"context"
 	"crypto/ed25519"
 	"crypto/sha256"
@@ -70,6 +69,7 @@ var (
 var (
 	versionForm = regexp.MustCompile(`^(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$`)
 	nameForm    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$`)
+	releaseForm = regexp.MustCompile(`^emberkeep(-server|-launcher)?-[a-z0-9]+-[a-z0-9]+(\.exe)?$`)
 	hashForm    = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	wordForm    = regexp.MustCompile(`^[a-z0-9]{1,16}$`)
 )
@@ -346,8 +346,12 @@ func (st Store) Path(name string) (string, bool) {
 // Install fetches a file of a release and makes that release the version
 // in use. A release older than the version in use is refused: an old
 // release with a known fault is still signed, and must not be put back by
-// whoever serves the files. The version before is left on disk.
+// whoever serves the files. The version before is left on disk and noted
+// as the one to go back to. A version that was rejected is refused.
 func (st Store) Install(ctx context.Context, s Source, m *Manifest, f File, progress func(done, of int64)) (string, error) {
+	if m.Version == st.Rejected() {
+		return "", ErrRejected
+	}
 	if cur := st.Current(); cur != "" {
 		if c, err := Compare(m.Version, cur); err != nil {
 			return "", err
@@ -359,20 +363,33 @@ func (st Store) Install(ctx context.Context, s Source, m *Manifest, f File, prog
 	if err != nil {
 		return "", err
 	}
-	// The note of the version in use is replaced in one step.
-	tmp, err := os.CreateTemp(st.Dir, ".current-*")
-	if err != nil {
+	// Another launcher may have rejected this release or installed a newer
+	// one while this launcher was downloading. Check again before changing
+	// which version is in use.
+	if m.Version == st.Rejected() {
+		return "", ErrRejected
+	}
+	if cur := st.Current(); cur != "" {
+		if c, err := Compare(m.Version, cur); err != nil {
+			return "", err
+		} else if c < 0 {
+			return "", ErrOlder
+		}
+	}
+	// The version before is remembered, to go back to if this one does
+	// not start.
+	if cur := st.Current(); cur != "" && cur != m.Version {
+		if err := st.write("previous", cur); err != nil {
+			return "", err
+		}
+	}
+	if err := st.write("current", m.Version); err != nil {
 		return "", err
 	}
-	_, werr := io.Copy(tmp, bytes.NewReader([]byte(m.Version+"\n")))
-	cerr := tmp.Close()
-	if werr != nil || cerr != nil {
-		os.Remove(tmp.Name())
-		return "", errors.Join(werr, cerr)
-	}
-	if err := os.Rename(tmp.Name(), filepath.Join(st.Dir, "current")); err != nil {
-		os.Remove(tmp.Name())
-		return "", err
+	if bad := st.Rejected(); bad != "" {
+		if c, err := Compare(m.Version, bad); err == nil && c > 0 {
+			st.Forgive() // a newer version is in use: the old fault is over
+		}
 	}
 	return path, nil
 }

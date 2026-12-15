@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -32,6 +33,10 @@ const game = "this is the game"
 type release struct {
 	files map[string]string
 }
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 func (r *release) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	data, ok := r.files[strings.TrimPrefix(req.URL.Path, "/")]
@@ -224,6 +229,77 @@ func TestInstallingARelease(t *testing.T) {
 	os.WriteFile(filepath.Join(st.Dir, "current"), []byte("../../etc\n"), 0o644)
 	if st.Current() != "" {
 		t.Error("a note that is not a version was believed")
+	}
+}
+
+func TestAnOlderDownloadCannotReplaceANewerConcurrentInstall(t *testing.T) {
+	st := Store{Dir: filepath.Join(t.TempDir(), "Emberkeep")}
+	for _, v := range []string{"0.1.0", "0.3.0"} {
+		if err := os.MkdirAll(st.versionDir(v), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(st.versionDir("0.1.0"), "emberkeep-darwin-arm64"), []byte("old"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.write("current", "0.1.0"); err != nil {
+		t.Fatal(err)
+	}
+
+	f := File{Name: "emberkeep-darwin-arm64", Kind: Client, OS: "darwin", Arch: "arm64", Size: int64(len(game)), SHA256: hashOf(game)}
+	m := &Manifest{Version: "0.2.0", Files: []File{f}}
+	src := Source{Base: "https://release.invalid", Client: &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(game)), Header: make(http.Header)}, nil
+	})}}
+	newerInstalled := false
+	_, err := st.Install(context.Background(), src, m, f, func(_, _ int64) {
+		if newerInstalled {
+			return
+		}
+		newerInstalled = true
+		if werr := os.WriteFile(filepath.Join(st.versionDir("0.3.0"), f.Name), []byte("newer"), 0o755); werr != nil {
+			t.Error(werr)
+		}
+		if werr := st.write("current", "0.3.0"); werr != nil {
+			t.Error(werr)
+		}
+	})
+	if !errors.Is(err, ErrOlder) || st.Current() != "0.3.0" {
+		t.Fatalf("the older download finished with %v and made %s current", err, st.Current())
+	}
+}
+
+func TestADownloadRejectedWhileInProgressIsNotInstalled(t *testing.T) {
+	st := Store{Dir: filepath.Join(t.TempDir(), "Emberkeep")}
+	for _, v := range []string{"0.1.0", "0.2.0"} {
+		if err := os.MkdirAll(st.versionDir(v), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(st.versionDir("0.1.0"), "emberkeep-darwin-arm64"), []byte("old"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.write("current", "0.1.0"); err != nil {
+		t.Fatal(err)
+	}
+
+	f := File{Name: "emberkeep-darwin-arm64", Kind: Client, OS: "darwin", Arch: "arm64", Size: int64(len(game)), SHA256: hashOf(game)}
+	m := &Manifest{Version: "0.2.0", Files: []File{f}}
+	src := Source{Base: "https://release.invalid", Client: &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(game)), Header: make(http.Header)}, nil
+	})}}
+	rejected := false
+	_, err := st.Install(context.Background(), src, m, f, func(_, _ int64) {
+		if rejected {
+			return
+		}
+		rejected = true
+		if werr := st.write("rejected", "0.2.0"); werr != nil {
+			t.Error(werr)
+		}
+	})
+	if !errors.Is(err, ErrRejected) || st.Current() != "0.1.0" || st.Rejected() != "0.2.0" {
+		t.Fatalf("the rejected download finished with %v; current %s, rejected %s", err, st.Current(), st.Rejected())
 	}
 }
 

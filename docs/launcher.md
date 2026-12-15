@@ -133,6 +133,8 @@ on a Mac, `~/.config/Emberkeep` on Linux.
 ```text
 Emberkeep/
   current                      the version in use: one line, such as 0.4.2
+  previous                     the version that was in use before it
+  rejected                     a version that did not start on this computer, if there is one
   versions/
     0.4.1/emberkeep-windows-amd64.exe
     0.4.2/emberkeep-windows-amd64.exe
@@ -148,7 +150,19 @@ Emberkeep/
   that works.
 - A download has another name until it has been checked, so a download that
   stops half way is never taken for the game.
-- The version before is left on disk. Nothing removes old versions yet.
+- **One version is kept to go back to.** After an update the launcher
+  keeps the version in use and the one before it, and removes the older
+  ones. It removes only its own programs and marker: other files or folders
+  inside a version's folder, and anything in `versions` whose name is not a
+  version, are left alone.
+- A program that is still running from an old version is not harmed. On
+  Windows its file cannot be removed while it runs, so it is left and
+  removed at a later start. On a Mac and on Linux the file goes and the
+  program runs on.
+- **Stray files are cleared at each start:** a download that never ended,
+  a newer launcher that was never put in place, and the `launcher` folder.
+  Only files at least an hour old go, so a second launcher that is at work
+  loses nothing.
 - The game is started with the `Emberkeep` folder as its working folder, so
   a `models` folder there is read. See [Making a character](models.md).
 - The **LOGS** button on the first screen opens the `logs` folder. The
@@ -262,6 +276,45 @@ the code.
 keys. To change the key: add the new public key, release a launcher, wait
 until players have it, then sign with the new key and remove the old one.
 
+## When a new version does not start
+
+A new version can be broken on one kind of computer. The launcher goes
+back by itself:
+
+1. A version counts as one that starts once its game has run for 20
+   seconds, or has been closed without an error. The launcher notes this
+   in the version's folder (a file named `.ran`).
+2. If a version that has never run ends with an error in its first 20
+   seconds, or its file cannot be started at all, the launcher marks it
+   `rejected` and makes the version before it the one in use.
+3. The home screen says so. PLAY starts the older version.
+4. The rejected version is not downloaded again. **TRY x.y.z AGAIN** on
+   the home screen forgets the mark and gets it once more. A newer release
+   is tried by itself.
+
+A game that a server turned away has not failed to start. The game ends
+with exit code 3 for a server that could not be joined or was lost, and
+the launcher does not go back for it.
+
+If there is no version before, nothing is gone back to, and the error is
+shown as it is. An older version may not be able to join a server that
+runs the new one: see the next section.
+
+## When the game and a server are different versions
+
+A game and a server must be the same version to play together. The game
+says which of the two is older:
+
+| The game says | What to do |
+|---|---|
+| "this game is older than the server" | Nothing: the launcher looks for the newest version at once. Press JOIN again when it is ready. Started by hand, get the newest game |
+| "the server is older than this game" | Whoever hosts updates the server and starts it again |
+
+A server the launcher hosts is always the launcher's own version: stop it
+and press HOST A GAME again after an update. A server program that is run
+by itself is updated by hand: see "Update it" in
+[Hosting a server](server.md).
+
 ## Planned: a new look
 
 The launcher is to get a readable font, a status for the version, a list
@@ -289,4 +342,8 @@ work packages are in
   certificate from Microsoft or Apple. Windows shows "Windows protected your
   PC" the first time the launcher runs; a Mac needs a right-click and Open.
   The game itself, which the launcher downloads, is not stopped this way.
-- **Removing old versions.**
+- **Choosing the folder,** and moving the game to another one, in the
+  window. `-dir` does it from a command line.
+- **Checking and repairing** the files of the version in use.
+- **Going on with a download** that stopped. It starts again from the
+  beginning.
