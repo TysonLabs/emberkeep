@@ -48,7 +48,7 @@ func TestStampChangesWhenAFileDoes(t *testing.T) {
 		return s
 	}
 	write("model.json", "{}", day)
-	check("a file was added")
+	one := check("a file was added")
 	write("head.vox", "VOX ", day)
 	two := check("a second file was added")
 	if stamp(dir) != two {
@@ -57,11 +57,20 @@ func TestStampChangesWhenAFileDoes(t *testing.T) {
 	write("head.vox", "VOX 2", day)
 	check("a file grew")
 	write("head.vox", "VOX 2", day.Add(time.Second))
-	check("a file was written again")
+	again := check("a file was written again")
 	if err := os.Remove(filepath.Join(model, "head.vox")); err != nil {
 		t.Fatal(err)
 	}
-	check("a file was taken away")
+	// The folder holds what it held with one file: the stamp is that one
+	// again, which is a change from the stamp before.
+	if got := stamp(dir); got == again || got != one {
+		t.Error("with a file taken away the stamp is not what it was with one file")
+	}
+	// An empty folder is in the stamp by its name.
+	if err := os.Mkdir(filepath.Join(dir, "empty"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	check("an empty folder was added")
 	// A file beside the folders is not part of any character.
 	before := stamp(dir)
 	if err := os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("x"), 0o644); err != nil {
