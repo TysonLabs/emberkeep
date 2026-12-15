@@ -1,0 +1,279 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"math"
+	"os"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/client"
+	"github.com/TysonLabs/emberkeep/internal/host"
+	playerkey "github.com/TysonLabs/emberkeep/internal/identity"
+	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// The game always plays on a server. With -join it is one across a network.
+// Without, it is one inside this program, with this player alone on it.
+//
+// The game keeps its own copy of the world, made from what the server
+// sends. When the player builds, the game changes its copy at once, so the
+// block is there without a wait, and asks the server for the same. The
+// server sends every chunk it changes, whole, which puts the copy right if
+// the two ever differ.
+
+// How to join, as the command line gave it.
+var (
+	joinAddr     string // the server's address; empty for a server in this program
+	playerName   string
+	joinPassword string
+	keyFile      string // the player's key file; empty for the default place
+	// startAtWelcome stands the player where the server says, and not at
+	// -x and -z.
+	startAtWelcome bool
+)
+
+// PasswordEnv is the environment variable a server's password may be given
+// in, so that it is not in the command line.
+const PasswordEnv = host.PasswordEnv
+
+// localKey is the key of the one player of a server inside this program.
+var localKey = [32]byte{'a', 'l', 'o', 'n', 'e'}
+
+// worldTime is how long the whole world may take to come from a server.
+const worldTime = 3 * time.Minute
+
+// enter joins the server and takes the whole world from it. It returns
+// the link, the welcome, the world, and whatever else the server said
+// meanwhile.
+func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event, error) {
+	var link client.Link
+	var none proto.Welcome
+	if joinAddr == "" {
+		s, err := server.New(server.Config{Seed: seed, Capacity: startPlayers})
+		if err != nil {
+			return nil, none, nil, nil, err
+		}
+		name := playerName
+		if name == "" {
+			name = "Player"
+		}
+		if link, err = client.Local(s, proto.Hello{Version: proto.Version, Name: name, Key: localKey}); err != nil {
+			return nil, none, nil, nil, err
+		}
+	} else {
+		addr, err := client.Address(joinAddr)
+		if err != nil {
+			return nil, none, nil, nil, err
+		}
+		path := keyFile
+		if path == "" {
+			if path, err = playerkey.DefaultPath(); err != nil {
+				return nil, none, nil, nil, err
+			}
+		}
+		id, err := playerkey.LoadOrCreate(path)
+		if err != nil {
+			return nil, none, nil, nil, err
+		}
+		if link, err = client.Dial(context.Background(), addr, id, playerName, joinPassword); err != nil {
+			return nil, none, nil, nil, err
+		}
+		fmt.Fprintf(os.Stderr, "emberkeep: joined %s; the world is coming\n", addr)
+	}
+	var (
+		welcome proto.Welcome
+		rest    []proto.Event
+		got     int
+		valley  = new(world.World)
+	)
+	for began := time.Now(); welcome.You == 0 || got < welcome.Chunks; {
+		events := link.Events()
+		for _, e := range events {
+			switch e := e.(type) {
+			case proto.Welcome:
+				welcome = e
+			case proto.Chunk:
+				if err := valley.LoadChunk(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
+					link.Close()
+					return nil, none, nil, nil, fmt.Errorf("the server sent a chunk that does not load: %w", err)
+				}
+				got++
+			default:
+				rest = append(rest, e)
+			}
+		}
+		if len(events) > 0 {
+			continue
+		}
+		if err := link.Err(); err != nil {
+			return nil, none, nil, nil, err
+		}
+		if time.Since(began) > worldTime {
+			link.Close()
+			return nil, none, nil, nil, errors.New("the world did not come from the server")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if welcome.You < 1 || welcome.Players < welcome.You {
+		link.Close()
+		return nil, none, nil, nil, errors.New("the server's welcome makes no sense")
+	}
+	return link, welcome, valley, rest, nil
+}
+
+// other is another player on the server, as this game shows them.
+type other struct {
+	name   string
+	pos    [3]float64 // where the server last said their feet are
+	shown  [3]float64 // where they are drawn: it follows pos
+	yaw    float64    // the way the server last said they face
+	turned float64    // the way they are drawn facing
+	anim   pose.Animator
+}
+
+// tell asks the server for something.
+func (g *game) tell(r proto.Request) {
+	if g.link != nil {
+		g.link.Send(r)
+	}
+}
+
+// hear takes what the server has said. It returns the chunks to draw
+// again, which is none if the game's copy of the world already agreed.
+func (g *game) hear(events []proto.Event) [][3]int {
+	var (
+		named   [][3]int
+		differs bool
+		buf     []byte
+	)
+	for _, e := range events {
+		switch e := e.(type) {
+		case proto.Chunk:
+			c := e.At
+			if !world.InWorld(c[0]*world.ChunkSize, c[1]*world.ChunkSize, c[2]*world.ChunkSize) {
+				continue
+			}
+			if buf = g.valley.AppendChunk(buf[:0], c[0], c[1], c[2]); !bytes.Equal(buf, e.Data) {
+				if g.valley.LoadChunk(c[0], c[1], c[2], e.Data) != nil {
+					continue
+				}
+				differs = true
+			}
+			named = append(named, c)
+		case proto.Player:
+			if e.Who == me || !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw) {
+				continue
+			}
+			o := g.others[e.Who]
+			if o == nil {
+				o = &other{shown: e.Pos, turned: e.Yaw}
+				if g.others == nil {
+					g.others = map[int]*other{}
+				}
+				g.others[e.Who] = o
+			}
+			o.name, o.pos, o.yaw = e.Name, e.Pos, e.Yaw
+		case proto.Gone:
+			delete(g.others, e.Who)
+		}
+	}
+	if !differs {
+		return nil
+	}
+	return named
+}
+
+func finite(v ...float64) bool {
+	for _, f := range v {
+		if math.IsNaN(f) || math.IsInf(f, 0) {
+			return false
+		}
+	}
+	return true
+}
+
+// reportEvery is how often the server is told where the player is.
+const reportEvery = 0.05
+
+// report tells the server where the player is, if they have moved.
+func (g *game) report(dt float64) {
+	if g.sinceReport += dt; g.sinceReport < reportEvery {
+		return
+	}
+	if pos, yaw := g.player.Pos, g.turned; pos != g.reported || yaw != g.reportedYaw {
+		g.tell(proto.Moved{Pos: pos, Yaw: yaw})
+		g.reported, g.reportedYaw, g.sinceReport = pos, yaw, 0
+	}
+}
+
+// bodies lists the boxes of every player the game knows of, this one
+// first: nobody places a block into one.
+func (g *game) bodies() []build.Box {
+	out := []build.Box{g.body()}
+	for _, o := range g.others {
+		out = append(out, build.Box{
+			Min: [3]float64{o.pos[0] - physics.HalfWidth, o.pos[1], o.pos[2] - physics.HalfWidth},
+			Max: [3]float64{o.pos[0] + physics.HalfWidth, o.pos[1] + physics.Height, o.pos[2] + physics.HalfWidth},
+		})
+	}
+	return out
+}
+
+// follow is how fast another player is drawn moving to where the server
+// says they are, as a share of the way each second.
+const follow = 14
+
+// crowd moves the other players on by dt seconds and returns them to draw.
+func (g *game) crowd(dt float64) []*figure.Figure {
+	if len(g.others) == 0 || dt <= 0 || len(models) == 0 {
+		return nil
+	}
+	out := make([]*figure.Figure, 0, len(g.others))
+	for _, o := range g.others {
+		share := min(1, follow*dt)
+		var step [3]float64
+		for i := range step {
+			step[i] = (o.pos[i] - o.shown[i]) * share
+			o.shown[i] += step[i]
+		}
+		o.turned = pose.Turn(o.turned, o.yaw, turnRate, dt)
+		sin, cos := math.Sincos(o.turned)
+		vx, vz := step[0]/dt, step[2]/dt
+		o.anim.Advance(pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true}, dt)
+		m := &models[0]
+		out = append(out, &figure.Figure{
+			Model: m,
+			X:     float32(o.shown[0]), Y: float32(o.shown[1]), Z: float32(o.shown[2]),
+			Yaw:  float32(o.turned),
+			Pose: o.anim.Pose(),
+			Sun:  1,
+			Main: m.Weapon,
+			Off:  m.Shield,
+		})
+	}
+	return out
+}
+
+// here names the other players, for the words on the screen.
+func (g *game) here() string {
+	if len(g.others) == 0 {
+		return "nobody else is here"
+	}
+	names := make([]string, 0, len(g.others))
+	for _, o := range g.others {
+		names = append(names, o.name)
+	}
+	sort.Strings(names)
+	return "here: " + strings.Join(names, ", ")
+}

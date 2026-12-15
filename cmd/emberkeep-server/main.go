@@ -1,0 +1,155 @@
+// emberkeep-server hosts a world for a family or a group of friends. It
+// has no window: it runs on any computer, and the players' games connect
+// to it.
+//
+//	emberkeep-server                       # a world in this folder, 12 places, port 27400
+//	emberkeep-server -dir ~/emberkeep -capacity 6 -password hearth
+//
+// Stop it with Ctrl-C. It saves the world before it ends.
+package main
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/binary"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"io/fs"
+	"log"
+	"net"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"syscall"
+	"time"
+
+	"github.com/TysonLabs/emberkeep/internal/host"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/version"
+)
+
+// worldFile is the name of the saved world in the server's folder.
+const worldFile = "world.emberkeep"
+
+// PasswordEnv is the environment variable a password may be given in, so
+// that it is not in the command line for other users of the computer to
+// see.
+const PasswordEnv = host.PasswordEnv
+
+// open loads the world in a folder, or makes a new one there.
+func open(dir string, seed uint, capacity int, logf func(string, ...any)) (*server.Server, string, error) {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, "", err
+	}
+	path := filepath.Join(dir, worldFile)
+	began := time.Now()
+	s, err := server.LoadFile(path, capacity)
+	switch {
+	case err == nil:
+		logf("loaded the world in %s: %d places (%v)", path, s.Capacity(), time.Since(began).Round(time.Millisecond))
+		return s, path, nil
+	case !errors.Is(err, fs.ErrNotExist):
+		// Never make a new world over one that cannot be read.
+		return nil, "", fmt.Errorf("%s cannot be loaded: %w\nThe file from the save before is %s.bak", path, err, path)
+	}
+	// A save that stopped between its two steps leaves the world only as
+	// the file from before. A new world must not be made over that.
+	if _, err := os.Stat(path + ".bak"); err == nil {
+		return nil, "", fmt.Errorf("%s is not there, but %s.bak is: a save was stopped half way.\nRename the .bak file to %s and start again", path, path, worldFile)
+	}
+	if seed == 0 {
+		var b [4]byte
+		if _, err := rand.Read(b[:]); err != nil {
+			return nil, "", err
+		}
+		seed = uint(binary.LittleEndian.Uint32(b[:]) | 1)
+	}
+	if seed > 1<<32-1 {
+		return nil, "", errors.New("-seed must fit in 32 bits")
+	}
+	s, err = server.New(server.Config{Seed: uint32(seed), Capacity: capacity})
+	if err != nil {
+		return nil, "", err
+	}
+	logf("made a new world with seed %d: %d places (%v)", seed, s.Capacity(), time.Since(began).Round(time.Millisecond))
+	return s, path, nil
+}
+
+// addresses lists the addresses of this computer that players on the same
+// network can connect to.
+func addresses(port int) []string {
+	var out []string
+	addrs, _ := net.InterfaceAddrs()
+	for _, a := range addrs {
+		if n, ok := a.(*net.IPNet); ok && n.IP.To4() != nil && !n.IP.IsLoopback() && !n.IP.IsLinkLocalUnicast() {
+			out = append(out, net.JoinHostPort(n.IP.String(), fmt.Sprint(port)))
+		}
+	}
+	return out
+}
+
+func run() error {
+	dir := flag.String("dir", ".", "the folder the world is saved in")
+	addr := flag.String("addr", fmt.Sprintf(":%d", host.DefaultPort), "the address to listen on")
+	capacity := flag.Int("capacity", 0, "how many players may have land, from 1 to 18 (default: as the saved world has, or 12 for a new one)")
+	seed := flag.Uint("seed", 0, "the seed of a new world (default: one picked at random)")
+	password := flag.String("password", "", "a password every player must give (or set "+PasswordEnv+")")
+	every := flag.Duration("save-every", time.Minute, "how often the world is saved if it has changed")
+	leash := flag.Bool("stop-with-stdin", false, "save and stop when standard input ends: for a program that starts the server and must be able to stop it on any system")
+	flag.Parse()
+	if flag.NArg() > 0 {
+		return fmt.Errorf("unexpected argument %q", flag.Arg(0))
+	}
+	if *password == "" {
+		*password = os.Getenv(PasswordEnv)
+	}
+	if *every < time.Second {
+		return errors.New("-save-every must be a second or more")
+	}
+	logger := log.New(os.Stdout, "", log.LstdFlags)
+	logger.Printf("emberkeep-server %s, protocol %d", version.Version, proto.Version)
+
+	s, path, err := open(*dir, *seed, *capacity, logger.Printf)
+	if err != nil {
+		return err
+	}
+	ln, err := net.Listen("tcp", *addr)
+	if err != nil {
+		return err
+	}
+	at := ln.Addr().(*net.TCPAddr)
+	logger.Printf(host.SaysListening+"%s", at)
+	if at.IP.IsUnspecified() { // every address of this computer
+		for _, a := range addresses(at.Port) {
+			logger.Printf(host.SaysJoinAt+"%s", a)
+		}
+	}
+	if *password == "" {
+		logger.Printf("no password is set: anyone who can reach this address can join")
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if *leash {
+		// The program that started the server holds the other end of
+		// standard input. When it closes it, or dies, the server stops.
+		go func() {
+			io.Copy(io.Discard, os.Stdin)
+			logger.Printf("standard input ended: stopping")
+			stop()
+		}()
+	}
+	err = host.Serve(ctx, ln, s, host.Options{Password: *password, SavePath: path, SaveEvery: *every, Log: logger.Printf})
+	logger.Printf("stopped")
+	return err
+}
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "emberkeep-server:", err)
+		os.Exit(1)
+	}
+}

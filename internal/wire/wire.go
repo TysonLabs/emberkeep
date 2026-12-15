@@ -1,0 +1,324 @@
+// Package wire is the messages of package proto as bytes, for a network.
+//
+// On a connection each message is a frame: its length as four bytes, low
+// byte first, then that many bytes. The first byte of a message says what
+// it is. Whole numbers are varints, places are float64 bits, low byte
+// first.
+//
+// Besides the requests and events of package proto there are three
+// messages for joining. A server opens with a Challenge. The client
+// answers with a Join. The server answers with a Welcome event, or with a
+// Refused and then closes.
+//
+// Every length is checked before it is believed. Parse never panics,
+// whatever the bytes.
+//
+// It does not use the graphics library.
+package wire
+
+import (
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"unicode/utf8"
+
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// The most bytes a message may have, by who sends it and when.
+const (
+	MaxJoin    = 512     // a client's answer to the challenge
+	MaxRequest = 128     // a client's request
+	MaxEvent   = 4 << 20 // anything from a server: a chunk with every block parted fits
+)
+
+// The first byte of each message.
+const (
+	tBreak     = 1
+	tPlace     = 2
+	tChip      = 3
+	tMoved     = 4
+	tWelcome   = 16
+	tChunk     = 17
+	tPlayer    = 18
+	tGone      = 19
+	tChallenge = 32
+	tJoin      = 33
+	tRefused   = 34
+)
+
+// Challenge is the first message on a connection, from the server.
+type Challenge struct {
+	Version  int      // the server's proto.Version
+	Nonce    [32]byte // a number the server has never sent before
+	Exchange [32]byte // server's ephemeral password-exchange key
+	Password bool     // whether the server asks for a password
+}
+
+// Join is a client's answer to a Challenge.
+type Join struct {
+	Version  int
+	Name     string
+	Key      [32]byte // the player's public key
+	Sig      [64]byte // identity.Sign of the challenge's nonce
+	Exchange [32]byte // client's ephemeral password-exchange key
+	Proof    [32]byte // identity.Proof of the password; zeros if none is asked
+}
+
+// Refused says why a server did not let a player in. The server closes the
+// connection after it.
+type Refused struct {
+	Reason Reason
+}
+
+// Reason is why a player was refused.
+type Reason byte
+
+const (
+	Other    Reason = iota // not one of the reasons below
+	Version                // the game and the server are different versions
+	Name                   // the name is not a name
+	Taken                  // another player has the name
+	Here                   // the player is here already
+	Full                   // every place is taken
+	Identity               // the player did not prove who they are
+	Password               // the password is wrong
+	Busy                   // the server has too many connections just now
+)
+
+func (r Reason) String() string {
+	switch r {
+	case Version:
+		return "the game and the server are different versions: update both"
+	case Name:
+		return "a name is 1 to 24 letters, digits, spaces, - or _"
+	case Taken:
+		return "another player on this server has that name"
+	case Here:
+		return "this player is on the server already"
+	case Full:
+		return "every place on this server is taken"
+	case Identity:
+		return "the server could not check who you are"
+	case Password:
+		return "the password is wrong"
+	case Busy:
+		return "the server is busy: try again in a moment"
+	}
+	return "the server refused"
+}
+
+// ErrMessage is wrapped by every error about the bytes of a message.
+var ErrMessage = errors.New("wire: not a message")
+
+func zig(v int) uint64   { return uint64((int64(v) << 1) ^ (int64(v) >> 63)) }
+func unzig(u uint64) int { return int(int64(u>>1) ^ -int64(u&1)) }
+
+func reals(dst []byte, vs ...float64) []byte {
+	for _, v := range vs {
+		dst = binary.LittleEndian.AppendUint64(dst, math.Float64bits(v))
+	}
+	return dst
+}
+
+// Append adds a message to dst as bytes. m is a proto.Request, a
+// proto.Event, a Challenge, a Join or a Refused.
+func Append(dst []byte, m any) ([]byte, error) {
+	u := binary.AppendUvarint
+	flag := func(b bool) byte {
+		if b {
+			return 1
+		}
+		return 0
+	}
+	switch m := m.(type) {
+	case proto.Break:
+		dst = append(dst, tBreak)
+		dst = u(u(u(dst, zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
+		return u(dst, zig(m.Size)), nil
+	case proto.Place:
+		dst = append(dst, tPlace)
+		dst = u(u(u(dst, zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
+		return append(u(dst, zig(m.Size)), byte(m.Block)), nil
+	case proto.Chip:
+		return reals(append(dst, tChip), m.From[0], m.From[1], m.From[2], m.Dir[0], m.Dir[1], m.Dir[2], m.Reach, m.Radius), nil
+	case proto.Moved:
+		return reals(append(dst, tMoved), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw), nil
+	case proto.Welcome:
+		dst = u(u(u(append(dst, tWelcome), zig(m.You)), uint64(m.Seed)), zig(m.Players))
+		return u(reals(dst, m.At[0], m.At[1], m.At[2]), zig(m.Chunks)), nil
+	case proto.Chunk:
+		dst = u(u(u(append(dst, tChunk), zig(m.At[0])), zig(m.At[1])), zig(m.At[2]))
+		return append(dst, m.Data...), nil
+	case proto.Player:
+		dst = u(u(append(dst, tPlayer), zig(m.Who)), uint64(len(m.Name)))
+		return reals(append(dst, m.Name...), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw), nil
+	case proto.Gone:
+		return u(append(dst, tGone), zig(m.Who)), nil
+	case Challenge:
+		dst = append(u(append(dst, tChallenge), zig(m.Version)), m.Nonce[:]...)
+		dst = append(dst, m.Exchange[:]...)
+		return append(dst, flag(m.Password)), nil
+	case Join:
+		dst = u(u(append(dst, tJoin), zig(m.Version)), uint64(len(m.Name)))
+		dst = append(append(dst, m.Name...), m.Key[:]...)
+		dst = append(dst, m.Sig[:]...)
+		return append(append(dst, m.Exchange[:]...), m.Proof[:]...), nil
+	case Refused:
+		return append(dst, tRefused, byte(m.Reason)), nil
+	}
+	return dst, fmt.Errorf("wire: %T is not a message", m)
+}
+
+// reader takes values off the front of a message. After a value that is
+// not there, every later value is zero and bad is set.
+type reader struct {
+	b   []byte
+	bad bool
+}
+
+func (r *reader) take(n int) []byte {
+	if r.bad || n < 0 || n > len(r.b) {
+		r.bad = true
+		return make([]byte, max(min(n, 64), 1))
+	}
+	out := r.b[:n]
+	r.b = r.b[n:]
+	return out
+}
+
+func (r *reader) uint() uint64 {
+	v, n := binary.Uvarint(r.b)
+	if r.bad || n <= 0 {
+		r.bad = true
+		return 0
+	}
+	r.b = r.b[n:]
+	return v
+}
+
+func (r *reader) int() int {
+	v := unzig(r.uint())
+	// A number that does not fit in 32 bits is no place, size or player.
+	if v > math.MaxInt32 || v < math.MinInt32 {
+		r.bad = true
+		return 0
+	}
+	return v
+}
+
+func (r *reader) real() float64 {
+	var b [8]byte
+	copy(b[:], r.take(8)) // a copy: what is taken is part of the message
+	return math.Float64frombits(binary.LittleEndian.Uint64(b[:]))
+}
+
+func (r *reader) cell() [3]int         { return [3]int{r.int(), r.int(), r.int()} }
+func (r *reader) place() [3]float64    { return [3]float64{r.real(), r.real(), r.real()} }
+func (r *reader) fill(dst []byte)      { copy(dst, r.take(len(dst))) }
+func (r *reader) byte() byte           { return r.take(1)[0] }
+func (r *reader) rest() []byte         { return r.take(len(r.b)) }
+func (r *reader) done() bool           { return !r.bad && len(r.b) == 0 }
+func (r *reader) block() world.BlockID { return world.BlockID(r.byte()) }
+
+func (r *reader) name() string {
+	n := r.uint()
+	if n > proto.MaxNameBytes {
+		r.bad = true
+		return ""
+	}
+	b := r.take(int(n))
+	if !utf8.Valid(b) || utf8.RuneCount(b) > proto.MaxName {
+		r.bad = true
+		return ""
+	}
+	return string(b)
+}
+
+// Parse reads one message from its bytes. The whole of b must be the
+// message. What it returns is a proto.Request, a proto.Event, a Challenge,
+// a Join or a Refused. A Chunk's Data is a part of b, not a copy.
+func Parse(b []byte) (any, error) {
+	if len(b) == 0 {
+		return nil, fmt.Errorf("%w: it is empty", ErrMessage)
+	}
+	r := &reader{b: b[1:]}
+	var m any
+	switch b[0] {
+	case tBreak:
+		m = proto.Break{Cell: r.cell(), Size: r.int()}
+	case tPlace:
+		m = proto.Place{Cell: r.cell(), Size: r.int(), Block: r.block()}
+	case tChip:
+		m = proto.Chip{From: r.place(), Dir: r.place(), Reach: r.real(), Radius: r.real()}
+	case tMoved:
+		m = proto.Moved{Pos: r.place(), Yaw: r.real()}
+	case tWelcome:
+		m = proto.Welcome{You: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Players: r.int(), At: r.place(), Chunks: r.int()}
+	case tChunk:
+		m = proto.Chunk{At: r.cell(), Data: r.rest()}
+	case tPlayer:
+		m = proto.Player{Who: r.int(), Name: r.name(), Pos: r.place(), Yaw: r.real()}
+	case tGone:
+		m = proto.Gone{Who: r.int()}
+	case tChallenge:
+		c := Challenge{Version: r.int()}
+		r.fill(c.Nonce[:])
+		r.fill(c.Exchange[:])
+		c.Password = r.byte() == 1
+		m = c
+	case tJoin:
+		j := Join{Version: r.int(), Name: r.name()}
+		r.fill(j.Key[:])
+		r.fill(j.Sig[:])
+		r.fill(j.Exchange[:])
+		r.fill(j.Proof[:])
+		m = j
+	case tRefused:
+		m = Refused{Reason: Reason(r.byte())}
+	default:
+		return nil, fmt.Errorf("%w: its kind is %d", ErrMessage, b[0])
+	}
+	if !r.done() {
+		return nil, fmt.Errorf("%w: a message of kind %d is too short or too long", ErrMessage, b[0])
+	}
+	return m, nil
+}
+
+// Write sends one message as a frame.
+func Write(w io.Writer, m any) error {
+	frame, err := Append(make([]byte, 4, 64), m)
+	if err != nil {
+		return err
+	}
+	if len(frame)-4 > MaxEvent {
+		return fmt.Errorf("wire: a message of %d bytes is too long to send", len(frame)-4)
+	}
+	binary.LittleEndian.PutUint32(frame, uint32(len(frame)-4))
+	_, err = w.Write(frame)
+	return err
+}
+
+// Read takes one frame and parses it. A frame of more than limit bytes is
+// refused before any of it is read.
+func Read(r io.Reader, limit int) (any, error) {
+	var head [4]byte
+	if _, err := io.ReadFull(r, head[:]); err != nil {
+		return nil, err
+	}
+	n := binary.LittleEndian.Uint32(head[:])
+	if n == 0 || int64(n) > int64(limit) {
+		return nil, fmt.Errorf("%w: a frame of %d bytes, where at most %d are allowed", ErrMessage, n, limit)
+	}
+	body := make([]byte, n)
+	if _, err := io.ReadFull(r, body); err != nil {
+		if err == io.EOF {
+			err = io.ErrUnexpectedEOF
+		}
+		return nil, err
+	}
+	return Parse(body)
+}

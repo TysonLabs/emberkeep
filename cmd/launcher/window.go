@@ -1,0 +1,483 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/client"
+	"github.com/TysonLabs/emberkeep/internal/host"
+	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/version"
+)
+
+const (
+	winW, winH = 720, 470
+
+	nameMax = 24
+	addrMax = 80
+	passMax = 64
+)
+
+var (
+	paper = rl.NewColor(24, 22, 26, 255)
+	panel = rl.NewColor(60, 56, 62, 255)
+	ink   = rl.NewColor(236, 228, 214, 255)
+	dim   = rl.NewColor(150, 142, 132, 255)
+	ember = rl.NewColor(255, 138, 36, 255)
+	glow  = rl.NewColor(255, 170, 80, 255)
+	bad   = rl.NewColor(232, 96, 80, 255)
+)
+
+// wrap breaks a line into lines of at most width letters, at spaces.
+func wrap(text string, width int) []string {
+	var out []string
+	line := ""
+	for _, word := range strings.Fields(text) {
+		if line != "" && len(line)+1+len(word) > width {
+			out = append(out, line)
+			line = ""
+		}
+		if line != "" {
+			line += " "
+		}
+		line += word
+	}
+	if line != "" {
+		out = append(out, line)
+	}
+	return out
+}
+
+// The screens of the launcher.
+type screen int
+
+const (
+	atHome    screen = iota // the name, and the three ways to play
+	atJoin                  // the address of a server to join
+	atHost                  // before a server is started
+	atHosting               // a server is running
+)
+
+// field is a line of text the player types.
+type field struct {
+	label  string
+	text   string
+	max    int
+	secret bool // shown as stars
+}
+
+// ui is what the window is showing and what it has started.
+type ui struct {
+	f   *flow
+	dir string
+
+	at                             screen
+	name, addr, joinPass, hostPass field
+	focus                          *field
+
+	game *proc // the game, while it runs
+	srv  *proc // the server, while this launcher hosts
+	info *served
+
+	msg    string // what last went wrong, or was done
+	msgBad bool
+}
+
+func newUI(f *flow, dir string) *ui {
+	set := loadSettings(dir)
+	if set.Name == "" {
+		set.Name = "Player"
+	}
+	u := &ui{
+		f: f, dir: dir,
+		name:     field{label: "Your name", text: set.Name, max: nameMax},
+		addr:     field{label: "The server's address", text: set.Join, max: addrMax},
+		joinPass: field{label: "Password, if the server has one", max: passMax, secret: true},
+		hostPass: field{label: "A password for your server (may be empty)", max: passMax, secret: true},
+	}
+	u.focus = &u.name
+	return u
+}
+
+// player gives the name as a server takes it, and whether it is one.
+func (u *ui) player() (string, bool) { return server.CleanName(u.name.text) }
+
+func (u *ui) say(msg string, isBad bool) { u.msg, u.msgBad = msg, isBad }
+
+// remember keeps the name and the address for the next run.
+func (u *ui) remember() {
+	name, _ := u.player()
+	if err := (settings{Name: name, Join: strings.TrimSpace(u.addr.text)}).save(u.dir); err != nil {
+		fmt.Fprintln(stderr, "launcher: the settings were not saved:", err)
+	}
+}
+
+// play starts the game: alone, or on the server at an address.
+func (u *ui) play(join, password string) {
+	s := u.f.status()
+	name, ok := u.player()
+	if s.stage != ready || !ok || u.game != nil {
+		return
+	}
+	u.remember()
+	g, err := startGame(s.path, u.dir, choice{name: name, join: join, password: password})
+	if err != nil {
+		u.say("The game could not be started: "+err.Error(), true)
+		return
+	}
+	u.game = g
+	u.say("The game is running.", false)
+}
+
+// host starts a server on this computer.
+func (u *ui) host() {
+	s := u.f.status()
+	if s.stage != ready || s.server == "" || u.srv != nil {
+		return
+	}
+	p, info, err := startServer(s.server, u.dir, u.hostPass.text)
+	if err != nil {
+		u.say("The server could not be started: "+err.Error(), true)
+		return
+	}
+	u.srv, u.info, u.at = p, info, atHosting
+	u.say("", false)
+}
+
+// local is the address of a server this launcher started, for a game on
+// the same computer.
+func local() string { return fmt.Sprintf("127.0.0.1:%d", host.DefaultPort) }
+
+// watch sees to the programs that have ended.
+func (u *ui) watch() {
+	if u.game != nil {
+		if over, err := u.game.ended(); over {
+			if err != nil {
+				u.say(u.game.why("The game"), true)
+			} else {
+				u.say("", false)
+			}
+			u.game = nil
+		}
+	}
+	if u.srv != nil {
+		if over, _ := u.srv.ended(); over {
+			u.say(u.srv.why("The server"), true)
+			u.srv, u.info, u.at = nil, nil, atHost
+		}
+	}
+}
+
+// stopServer saves the world and stops the server this launcher started.
+func (u *ui) stopServer() {
+	if u.srv == nil {
+		return
+	}
+	if err := u.srv.stop(stopTime); err != nil {
+		u.say(u.srv.why("The server"), true)
+	} else {
+		u.say("The server saved the world and stopped.", false)
+	}
+	u.srv, u.info = nil, nil
+}
+
+// fields gives the fields of the screen being shown, in order.
+func (u *ui) fields() []*field {
+	switch u.at {
+	case atHome:
+		return []*field{&u.name}
+	case atJoin:
+		return []*field{&u.addr, &u.joinPass}
+	case atHost:
+		return []*field{&u.hostPass}
+	}
+	return nil
+}
+
+func (u *ui) show(at screen) {
+	u.at = at
+	u.focus = nil
+	if f := u.fields(); len(f) > 0 {
+		u.focus = f[0]
+	}
+}
+
+// typing puts what was typed this frame into the field in use.
+func (u *ui) typing() {
+	fields := u.fields()
+	if len(fields) == 0 {
+		return
+	}
+	if rl.IsKeyPressed(rl.KeyTab) {
+		for i, f := range fields {
+			if f == u.focus {
+				u.focus = fields[(i+1)%len(fields)]
+				break
+			}
+		}
+	}
+	if u.focus == nil {
+		return
+	}
+	var typed []rune
+	for c := rl.GetCharPressed(); c != 0; c = rl.GetCharPressed() {
+		typed = append(typed, c)
+	}
+	command := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl) ||
+		rl.IsKeyDown(rl.KeyLeftSuper) || rl.IsKeyDown(rl.KeyRightSuper)
+	if command && rl.IsKeyPressed(rl.KeyV) {
+		typed = []rune(strings.TrimSpace(rl.GetClipboardText()))
+	} else if command {
+		typed = nil
+	}
+	back := 0
+	if rl.IsKeyPressed(rl.KeyBackspace) || rl.IsKeyPressedRepeat(rl.KeyBackspace) {
+		back = 1
+	}
+	u.focus.text = typeInto(u.focus.text, typed, back, u.focus.max)
+}
+
+// Drawing. Each of these draws one thing and says whether it was clicked.
+
+func (u *ui) drawField(f *field, x, y, w int32) {
+	box := rl.NewRectangle(float32(x), float32(y+22), float32(w), 36)
+	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && rl.CheckCollisionPointRec(rl.GetMousePosition(), box) {
+		u.focus = f
+	}
+	rl.DrawText(f.label, x, y, 16, dim)
+	rl.DrawRectangleRec(box, panel)
+	text := f.text
+	if f.secret {
+		text = strings.Repeat("*", len([]rune(text)))
+	}
+	for rl.MeasureText(text, 20) > w-28 && len(text) > 0 {
+		text = text[1:] // the end of a long text is what is shown
+	}
+	rl.DrawText(text, x+10, y+30, 20, ink)
+	if u.focus == f {
+		rl.DrawRectangleLinesEx(box, 2, ember)
+		if int(rl.GetTime()*2)%2 == 0 {
+			rl.DrawRectangle(x+12+rl.MeasureText(text, 20), y+29, 2, 22, ink)
+		}
+	}
+}
+
+func button(label string, x, y, w int32, can bool) bool {
+	box := rl.NewRectangle(float32(x), float32(y), float32(w), 48)
+	over := can && rl.CheckCollisionPointRec(rl.GetMousePosition(), box)
+	face, word := panel, dim
+	if can {
+		face, word = ember, paper
+		if over {
+			face = glow
+		}
+	}
+	rl.DrawRectangleRec(box, face)
+	rl.DrawText(label, x+(w-rl.MeasureText(label, 20))/2, y+14, 20, word)
+	return over && rl.IsMouseButtonReleased(rl.MouseButtonLeft)
+}
+
+func lines(text string, x, y int32, colour rl.Color) {
+	for i, line := range wrap(text, 62) {
+		rl.DrawText(line, x, y+int32(i*26), 20, colour)
+	}
+}
+
+const (
+	left   = 42
+	third  = 200 // the width of one of three buttons
+	gap    = 18
+	row    = 388 // where the buttons are
+	second = left + third + gap
+	last   = second + third + gap
+)
+
+// frame draws the window once and does what the player asked.
+func (u *ui) frame() {
+	s := u.f.status()
+	u.watch()
+	u.typing()
+	_, named := u.player()
+	free := s.stage == ready && u.game == nil
+	enter := rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)
+
+	rl.ClearBackground(paper)
+	rl.DrawText("EMBERKEEP", left, 30, 44, ember)
+	rl.DrawText("launcher "+version.Version, left+2, 82, 16, dim)
+	if u.msg != "" {
+		colour := dim
+		if u.msgBad {
+			colour = bad
+		}
+		lines(u.msg, left, 322, colour)
+	}
+
+	switch u.at {
+	case atHome:
+		colour := ink
+		if s.stage == failed {
+			colour = bad
+		}
+		lines(s.note, left, 124, colour)
+		if s.stage == downloading && s.of > 0 {
+			rl.DrawRectangle(left, 190, winW-2*left, 14, panel)
+			rl.DrawRectangle(left, 190, int32(float64(winW-2*left)*float64(s.done)/float64(s.of)), 14, ember)
+			rl.DrawText(fmt.Sprintf("%.1f of %.1f MB", float64(s.done)/(1<<20), float64(s.of)/(1<<20)), left, 210, 16, dim)
+		}
+		u.drawField(&u.name, left, 236, 300)
+		if !named {
+			rl.DrawText("1 to 24 letters, digits, spaces, - or _", left+316, 268, 16, bad)
+		}
+		if button("PLAY ALONE", left, row, third, free && named) || (enter && free && named) {
+			u.play("", "")
+		}
+		if button("HOST A GAME", second, row, third, free && named && s.server != "") {
+			u.show(atHost)
+			if u.srv != nil {
+				u.at = atHosting
+			}
+		}
+		if button("JOIN A GAME", last, row, third, free && named) {
+			u.show(atJoin)
+		}
+		hint := "Enter plays alone. Close the window to leave."
+		if s.stage == ready && s.server == "" {
+			hint = "This version has no server program for this kind of computer."
+		}
+		rl.DrawText(hint, left, winH-26, 16, dim)
+
+	case atJoin:
+		rl.DrawText("Join a game", left, 124, 26, ink)
+		u.drawField(&u.addr, left, 166, winW-2*left)
+		u.drawField(&u.joinPass, left, 240, winW-2*left)
+		addr, err := client.Address(u.addr.text)
+		can := free && named && err == nil
+		if button("JOIN", left, row, third, can) || (enter && can) {
+			u.play(addr, u.joinPass.text)
+		}
+		if button("BACK", second, row, third, true) {
+			u.show(atHome)
+		}
+		rl.DrawText("The host's window shows the address: numbers such as 192.168.1.20", left, winH-26, 16, dim)
+
+	case atHost:
+		rl.DrawText("Host a game", left, 124, 26, ink)
+		lines("This computer runs the server. Keep it on, and this window open, while others play. The world is saved when you stop.", left, 162, dim)
+		u.drawField(&u.hostPass, left, 250, winW-2*left)
+		can := s.stage == ready && s.server != "" && u.srv == nil
+		if button("START", left, row, third, can) || (enter && can) {
+			u.host()
+		}
+		if button("BACK", second, row, third, true) {
+			u.show(atHome)
+		}
+		rl.DrawText("Anyone who can reach this computer can join, unless you set a password.", left, winH-26, 16, dim)
+
+	case atHosting:
+		listening, addrs := false, []string(nil)
+		if u.info != nil {
+			listening, addrs = u.info.state()
+		}
+		if !listening {
+			rl.DrawText("Starting your server...", left, 124, 26, ink)
+			lines("A new world takes a few seconds to make.", left, 162, dim)
+		} else {
+			rl.DrawText("Your server is running", left, 124, 26, ink)
+			rl.DrawText("Players on your network join at:", left, 166, 18, dim)
+			if len(addrs) == 0 {
+				addrs = []string{"this computer only: " + local()}
+			}
+			for i, a := range addrs {
+				rl.DrawText(a, left, int32(192+i*30), 26, ember)
+			}
+		}
+		can := listening && free && named
+		if button("PLAY", left, row, third, can) || (enter && can) {
+			u.play(local(), u.hostPass.text)
+		}
+		if button("STOP SERVER", second, row, third, u.srv != nil && u.game == nil) {
+			u.saving()
+			u.stopServer()
+			u.show(atHost)
+		}
+		rl.DrawText("Closing this window saves the world and stops the server.", left, winH-26, 16, dim)
+	}
+}
+
+// saving shows, at once, that the world is being saved: stopping a server
+// can take a moment, and nothing else is drawn meanwhile.
+func (u *ui) saving() {
+	rl.EndDrawing()
+	rl.BeginDrawing()
+	rl.ClearBackground(paper)
+	rl.DrawText("EMBERKEEP", left, 30, 44, ember)
+	rl.DrawText("Saving the world...", left, 124, 26, ink)
+	rl.EndDrawing()
+	rl.BeginDrawing()
+	rl.ClearBackground(paper)
+}
+
+// window shows the launcher until the player closes it. It reports
+// whether a newer launcher is to be started in its place. With snap it
+// saves a picture of the window, of the screen named, and ends.
+func window(u *ui, snap, snapOf string) (again bool, err error) {
+	rl.SetTraceLogLevel(rl.LogWarning)
+	rl.SetConfigFlags(rl.FlagVsyncHint)
+	rl.InitWindow(winW, winH, "Emberkeep")
+	defer rl.CloseWindow()
+	if !rl.IsWindowReady() {
+		return false, errors.New("could not open a window")
+	}
+	rl.SetTargetFPS(60)
+	rl.SetExitKey(0) // Escape does not close a window with fields in it
+	defer u.stopServer()
+	settled, asked := 0, false
+	for !rl.WindowShouldClose() {
+		s := u.f.status()
+		if s.stage == restarting {
+			return true, nil
+		}
+		rl.BeginDrawing()
+		u.frame()
+		rl.EndDrawing()
+		if snap == "" || (s.stage != ready && s.stage != failed) {
+			continue
+		}
+		// For a picture: go to the screen asked for, and wait until it
+		// shows what it will show.
+		if !asked {
+			asked = true
+			switch snapOf {
+			case "join":
+				u.show(atJoin)
+			case "host":
+				u.show(atHost)
+			case "hosting":
+				u.host()
+			}
+		}
+		if snapOf == "hosting" && u.srv != nil && rl.GetTime() < 90 {
+			if listening, _ := u.info.state(); !listening {
+				continue
+			}
+		}
+		if settled++; settled > 3 {
+			img := rl.LoadImageFromScreen()
+			saved := rl.ExportImage(*img, snap)
+			rl.UnloadImage(img)
+			if !saved {
+				return false, fmt.Errorf("could not save the picture to %s", snap)
+			}
+			return false, nil
+		}
+	}
+	if u.srv != nil {
+		rl.BeginDrawing()
+		u.saving()
+		rl.EndDrawing()
+	}
+	return false, nil
+}

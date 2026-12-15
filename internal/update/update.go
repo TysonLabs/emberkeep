@@ -316,6 +316,9 @@ type Store struct {
 
 func (st Store) versionDir(version string) string { return filepath.Join(st.Dir, "versions", version) }
 
+// VersionDir gives the folder that the files of a version are kept in.
+func (st Store) VersionDir(version string) string { return st.versionDir(version) }
+
 // Current gives the version in use, and "" when there is none.
 func (st Store) Current() string {
 	data, err := os.ReadFile(filepath.Join(st.Dir, "current"))

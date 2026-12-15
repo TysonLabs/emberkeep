@@ -28,15 +28,15 @@ server that one of them hosts, so the split is being built now. In order:
 | Step | What | Status |
 |---|---|---|
 | 1 | The server as a package: it owns the world and decides every change | Done. See "Server and client" in the [architecture](architecture.md) |
-| 2 | The game talks to that server through messages, in one program | Not started |
-| 3 | Messages as bytes over a network, and a server program with no window | Not started |
-| 4 | Saving and backups on the server | Not started |
+| 2 | The game talks to that server through messages, in one program | Done |
+| 3 | Messages as bytes over a network, and a server program with no window | Done on one Mac; not tried between two computers. See [Hosting a server](server.md) |
+| 4 | Saving and backups on the server | Done: saved every minute, with the save before kept |
 | 5 | Builds for Windows, Mac and Linux, checked on every pull request | Done |
 | 6 | The launcher: gets the newest game, checks it, starts it | Done |
 | 7 | Releases published on a version tag | Done: 0.1.0 is the first. See [The launcher and releases](launcher.md) |
-| 8 | Host and Join in the launcher | Not started |
+| 8 | Host and Join in the launcher, and the launcher updating itself | Done on one Mac; not tried on Windows or between two computers |
 
-Until step 3 one program holds both sides.
+A world of your own still runs both sides in one program; a server program runs the server side alone.
 
 ## The foundation for gear, enemies and combat
 

@@ -6,6 +6,7 @@ run:
 build:
 	go build -o bin/emberkeep ./cmd/emberkeep
 	go build -o bin/playground ./cmd/playground
+	go build -o bin/emberkeep-server ./cmd/emberkeep-server
 	go build -o bin/launcher ./cmd/launcher
 	go build -o bin/mkrelease ./cmd/mkrelease
 

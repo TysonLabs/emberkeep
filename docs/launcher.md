@@ -1,10 +1,11 @@
 # The launcher and releases
 
 The launcher is a small program that gets the newest version of the game and
-starts it. A player downloads the launcher once. After that the launcher
-keeps the game current.
+starts it: alone, on a server it starts on this computer, or on someone
+else's server. A player downloads the launcher once. After that the
+launcher keeps the game, the server program and itself current.
 
-![The launcher: the name of the game, one line that says what it did, and a PLAY button](images/launcher.png)
+![The launcher: the name of the game, one line that says what it did, a field for the player's name, and three buttons: PLAY ALONE, HOST A GAME, JOIN A GAME](images/launcher.png)
 
 **Status.** Built and in use. The first release is 0.1.0, on the
 [releases page](https://github.com/TysonLabs/emberkeep/releases). A launcher
@@ -28,16 +29,49 @@ launcher has not been run on Windows yet.
    release's files, and for the signature of that list.
 2. It checks the signature. A list that is not signed by the makers of the
    game is refused.
-3. If the game for this computer is already installed at that version, it
-   downloads nothing.
-4. Otherwise it downloads the game, and keeps it only if it is exactly the
+3. If the release has a newer launcher, it downloads it, checks it the same
+   way, puts it in its own place, and starts again. See "The launcher
+   updates itself" below.
+4. If the game and the server program for this computer are already
+   installed at that version, it downloads nothing.
+5. Otherwise it downloads them, and keeps each only if it is exactly the
    size and has exactly the hash the list gives.
-5. It shows PLAY. Press Enter or click to start the game. The launcher then
-   closes.
+6. It shows three ways to play.
 
 If any step fails, the launcher plays the version that is already installed,
 and says why in one line. With no network a player can still play. If no
-version is installed, PLAY stays grey.
+version is installed, the buttons stay grey.
+
+## Three ways to play
+
+Type your name first: 1 to 24 letters, digits, spaces, `-` or `_`. It is
+what other players see. The launcher remembers it.
+
+| Button | What it does |
+|---|---|
+| **PLAY ALONE** | Starts the game in a world of your own. That world is not saved yet |
+| **HOST A GAME** | Starts the server program on this computer, then shows the addresses others join at. Press PLAY to play on it yourself |
+| **JOIN A GAME** | Asks for the host's address, and the password if the host set one, and starts the game on that server |
+
+![The Join screen: a field for the server's address, a field for the password, and JOIN and BACK buttons](images/launcher-join.png)
+
+**The launcher stays open while you play.** If the game stops with an
+error, such as a wrong password or a server that is not there, the launcher
+says why in red.
+
+**Hosting.** The server runs for as long as the launcher's window is open.
+STOP SERVER, or closing the window, saves the world and stops it; so does
+anything that ends the launcher. The world is kept in the `world` folder of
+the `Emberkeep` folder, and is loaded the next time you host. A password is
+optional and is not remembered. On a Mac or a Windows PC the system may ask
+once whether the server may accept connections: allow it. For a computer
+that hosts all day with no screen, run the server program itself: see
+[Hosting a server](server.md).
+
+**Joining.** The address is the one the host's launcher shows, such as
+`192.168.1.20`. The launcher remembers the last address, and never the
+password. Your player is known to a server by a key, not by your name: see
+"Join it" in [Hosting a server](server.md).
 
 ```sh
 make build
@@ -51,6 +85,7 @@ make build
 | `-dir <folder>` | Keep the game in this folder |
 | `-from <address>` | Ask this address for releases. It must be `https`, except an address on this computer. A redirect to an address that breaks this rule is not followed |
 | `-snap <file>` | Save a picture of the window once the check has ended, and exit |
+| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `join`, `host`, or `hosting`, which starts a server for the picture |
 
 ## Where the game is kept
 
@@ -64,6 +99,11 @@ Emberkeep/
   versions/
     0.4.1/emberkeep-windows-amd64.exe
     0.4.2/emberkeep-windows-amd64.exe
+    0.4.2/emberkeep-server-windows-amd64.exe
+  launcher.json                your name and the last address you joined
+  player.key                   your player: see "Join it" in Hosting a server
+  world/                       the world of the server you host, and its last save before
+  launcher/                    a newer launcher, while it is put in place
 ```
 
 - Each version has a folder of its own. An update never writes over a game
@@ -73,6 +113,22 @@ Emberkeep/
 - The version before is left on disk. Nothing removes old versions yet.
 - The game is started with the `Emberkeep` folder as its working folder, so
   a `models` folder there is read. See [Making a character](models.md).
+
+## The launcher updates itself
+
+When a release holds a launcher newer than the one running, the launcher:
+
+1. Downloads it and checks its size and hash against the signed list.
+2. Gives its own file another name (`.old` at the end), and puts the new
+   one in its place. If that fails, the old one is put back and the game is
+   played with the old launcher.
+3. Starts the new launcher and ends. The new launcher removes the `.old`
+   file.
+
+A launcher that was started this way does not replace itself again in the
+same run, so two launchers can never start each other for ever. A launcher
+built by hand (version `0.0.0`) and `-check` never replace anything. The
+launcher of release 0.1.0 does not have this step: replace it by hand once.
 
 ## What a release is
 
@@ -114,8 +170,9 @@ git push origin v0.4.2
 
 1. Checks that the tag is on the default branch. A release holds only code
    that was merged.
-2. On a Windows machine and on a Mac: runs the tests, and builds the game
-   and the launcher with the version set from the tag.
+2. On a Windows machine and on a Mac: runs the tests, and builds the game,
+   the launcher and the server with the version set from the tag. On a
+   Linux machine: tests and builds the server alone.
 3. On a third machine: writes the list of files and signs it, checks the
    result as a launcher will (`mkrelease -verify`), and publishes the files
    as a release on GitHub.
@@ -125,8 +182,9 @@ version number; a version is never published twice.
 
 | Built today | Not yet |
 |---|---|
-| The game and the launcher for Windows (`windows-amd64`) | The server: there is no server program yet |
-| The game and the launcher for a Mac with an Apple chip (`darwin-arm64`) | Linux, and a Mac with an Intel chip |
+| The game, the launcher and the server for Windows (`windows-amd64`) | The game and the launcher for Linux |
+| The game, the launcher and the server for a Mac with an Apple chip (`darwin-arm64`) | A Mac with an Intel chip |
+| The server for Linux (`linux-amd64`, `linux-arm64`) | |
 
 **The release key.** The secret half is a secret of the `release`
 environment of the repository on GitHub (`EMBERKEEP_RELEASE_KEY`). GitHub
@@ -163,10 +221,16 @@ until players have it, then sign with the new key and remove the old one.
 
 - **A Mac program a player can double-click.** The Mac files are plain
   programs, not an app in a `.app` folder. They are started from Terminal.
-- **Host and Join.** The launcher only starts the game. There is no server
-  program to host or join yet. See "Server and client" in the
-  [architecture](architecture.md).
-- **The launcher updating itself.** A new launcher is downloaded by hand.
+- **More than one player on one computer.** The launcher keeps one name
+  and one player key. Two people who share a computer are one player to a
+  server, unless the game is started by hand with `-key`.
+- **Letters outside English in the launcher's fields.** The launcher's
+  font has none, so a name typed there is English letters, digits, spaces,
+  `-` and `_`. The game itself takes other letters: start it by hand with
+  `-name`.
+- **Choices for a hosted server.** The launcher hosts on port 27400 with
+  room for 12 players. For another port or size, run the server program
+  itself.
 - **Channels.** There is one line of releases, not `stable` and `test`.
 - **Signing for Windows and macOS.** The programs are not signed with a
   certificate from Microsoft or Apple. Windows shows "Windows protected your

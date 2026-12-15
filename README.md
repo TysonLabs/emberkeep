@@ -57,7 +57,11 @@ and your hexagon, and cross ponds on plank bridges.
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
 | `-plot` | Show the border of your land from the start |
-| `-players N` | Place `N` players' hexagons at the start, from 1 to 18 (default 1) |
+| `-players N` | In a world of your own: place `N` players' hexagons, from 1 to 18 (default 1) |
+| `-join ADDRESS` | Play on a server: its address, as `192.168.1.20` or `name:port`. Without it you play in a world of your own |
+| `-name NAME` | With `-join`: the name other players see. 1 to 24 letters, digits, spaces, `-` or `_` |
+| `-password WORD` | With `-join`: the server's password, if it has one. The environment variable `EMBERKEEP_PASSWORD` does the same |
+| `-key FILE` | With `-join`: the file that holds your player's key. Default: `player.key` in the `Emberkeep` folder. It is made if it is not there |
 | `-bench N` | Fly a fixed path for `N` seconds once the world has loaded, print how long frames took, and exit. For comparing one build with another |
 | `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
@@ -161,7 +165,9 @@ See [The playground](docs/playground.md).
 ### The launcher
 
 A small program that gets the newest version of the game, checks that it is
-the real one, and starts it. Download it from the
+the real one, and starts it: alone (PLAY ALONE), on a server it starts on
+this computer (HOST A GAME), or on someone else's (JOIN A GAME). It also
+keeps itself current. Download it from the
 [newest release](https://github.com/TysonLabs/emberkeep/releases/latest). See
 [The launcher and releases](docs/launcher.md).
 
@@ -185,12 +191,27 @@ The world is made of hexagons of land, 5 acres each (see
 Press H to show the border of your own land as a low fence of light, and H
 again to hide it. The top left of the screen says whose land you stand on.
 
-Press J to see what happens when another player joins: one of the fogged
-hexagons becomes theirs, its fog lifts, roads run to it, and new fogged land
-appears beyond. The land is drawn again, which takes a few seconds. Up to
-18 players' hexagons fit: six round the heart, then twelve round those. Nobody plays them yet: you can walk through
-their land and cannot change it. A road to a new neighbour is cut through
-whatever stood in its way.
+Start with `-players N` to see the land with `N` players' hexagons: each
+has its own land out of the fog, with roads to it, and fogged land beyond.
+Up to 18 players' hexagons fit: six round the heart, then twelve round
+those. You can walk through another player's land and cannot change it.
+
+### Playing together
+
+One computer runs the server, and everyone's game joins it. See
+[Hosting a server](docs/server.md).
+
+```sh
+./bin/emberkeep-server -dir ~/emberkeep-world        # on the computer that hosts
+./bin/emberkeep -join 192.168.1.20 -name Ann         # on each player's computer
+```
+
+Each player gets a hexagon of their own, builds on it, and sees the others
+and what they build. A player is known to the server by a key that the game
+makes the first time it joins, so a player can change their name and keep
+their land.
+
+![Another player seen from behind, standing on the road in front of a brick wall they built](docs/images/two-players.png)
 
 ![The edge of your land: a fence of light on the border, and fogged land fading into mist beyond](docs/images/fog-border.png)
 

@@ -1,0 +1,127 @@
+# Hosting a server
+
+A server is one world for a family or a group of friends. One computer runs
+`emberkeep-server`. It has no window, so it can be a computer nobody plays
+on. Everyone's game connects to it.
+
+**Status.** Built and tested on one Mac: a server program, and games that
+join it, build, see each other and each other's buildings, leave and come
+back. It has not been tried between two computers, or on Windows.
+
+There are two ways to host. **From the launcher:** press HOST A GAME; the
+server runs while the launcher's window is open. See
+[The launcher and releases](launcher.md). **By itself,** as below: for a
+computer that hosts all day, such as a Mac mini or a Linux box with no
+screen. A release has the server program for Windows, for a Mac with an
+Apple chip, and for Linux (`emberkeep-server-linux-amd64`,
+`emberkeep-server-linux-arm64`).
+
+## Start it
+
+```sh
+make build
+./bin/emberkeep-server -dir ~/emberkeep-world
+```
+
+It prints the addresses that players on the same network join at:
+
+```text
+emberkeep-server 0.2.0, protocol 2
+made a new world with seed 2917884501: 12 places (3.4s)
+listening on [::]:27400
+players on this network join at 192.168.1.20:27400
+no password is set: anyone who can reach this address can join
+```
+
+Stop it with Ctrl-C. It saves the world before it ends.
+
+| Option | What it does |
+|---|---|
+| `-dir <folder>` | The folder the world is saved in. Default: the folder it is started in |
+| `-capacity <n>` | How many players may have land, from 1 to 18. Default: as the saved world has, or 12 for a new one |
+| `-password <word>` | A password every player must give. The environment variable `EMBERKEEP_PASSWORD` does the same and is not seen in the list of running programs |
+| `-addr <address>` | The address to listen on. Default `:27400`: port 27400 on every address of the computer |
+| `-seed <n>` | The seed of a new world. Default: one picked at random. A saved world keeps its own |
+| `-save-every <time>` | How often the world is saved if it changed. Default `1m` |
+| `-stop-with-stdin` | Save and stop when standard input ends. The launcher uses it, so that a server it started never runs on after the launcher has gone. Do not use it for a server started in the background with no input: it stops at once |
+
+## Join it
+
+On each player's computer:
+
+```sh
+./bin/emberkeep -join 192.168.1.20 -name Ann
+```
+
+- `-join` is the address the server printed. The port may be left out when
+  it is 27400.
+- `-name` is what the other players see.
+- `-password` is needed if the server has one.
+
+The first time, the game makes the player's key and saves it as
+`player.key` in the `Emberkeep` folder (`%AppData%\Emberkeep` on Windows,
+`~/Library/Application Support/Emberkeep` on a Mac). **That file is the
+player.** Copy it to another computer to be the same player there. Keep a
+copy: if it is lost, the server no longer knows whose land it was.
+
+Two people on one computer each need a key of their own: start the game
+with `-key` and a file for each.
+
+What a player sees of the others: where they stand and walk, and every
+block they place or break, as it happens. Every player looks the same for
+now, and no names are shown above them; the top left of the screen lists
+who is here.
+
+## Who the players are
+
+A player is known by a key that their game makes the first time it runs,
+not by their name. A player who changes their name keeps their land. See
+"Server and client" in the [architecture](architecture.md).
+
+- The first time a player joins, they get the next hexagon of land that has
+  no owner. It is theirs for good.
+- Two players may not use the same name at once.
+- When every place is taken, a new player is refused. Players who have
+  land can always come back.
+
+**More places.** Stop the server and start it with a bigger `-capacity`.
+The land for the new places is added at that start, which takes some
+seconds for each. Nothing that was built is lost. A smaller capacity takes
+no land away.
+
+## The saved world
+
+The world is one file, `world.emberkeep`, in the server's folder.
+
+- It is saved every minute if something changed, and when the server is
+  stopped.
+- A save is written under another name and put in place in one step. A
+  power cut during a save leaves the file that was there.
+- The file from the save before is kept as `world.emberkeep.bak`.
+- **To back up:** copy `world.emberkeep` anywhere, at any time.
+- **To go back:** stop the server, put a copy in place of
+  `world.emberkeep`, and start it.
+
+If `world.emberkeep` cannot be read, the server does not start, and does
+not make a new world over it. It names the `.bak` file to use.
+
+## Players outside your home
+
+Players on the same network join at the address the server prints. For
+players elsewhere, the home router must send port 27400 (TCP) to the
+computer that runs the server, and those players join at the home's public
+address. Set a password if you do this.
+
+**What a password does and does not do.** Nobody joins without it, and it
+is never sent over the network: the game proves it knows the password. But
+the connection is not encrypted. Someone who can read the traffic between
+a player and the server can see what is built. They cannot join as a
+player, and cannot work out the password from what they see, even a short
+one. Someone who can also change the traffic on its way could: for a
+server on the open internet, use a long password.
+
+## What the server does not do yet
+
+- Hand a player's land to a new key, for a player who lost their key file.
+- Remove a player, or give their land to someone else.
+- Creatures and fights.

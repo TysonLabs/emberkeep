@@ -41,6 +41,7 @@ type Config struct {
 // player is someone with land on the server, here now or not.
 type player struct {
 	number int // from 1; the hexagon of this number is theirs
+	key    [32]byte
 	name   string
 	here   bool
 	pos    [3]float64
@@ -54,13 +55,16 @@ type Server struct {
 	land     worldgen.Land
 	world    *world.World
 	players  []*player // by number, less one
+	dirty    bool      // something has changed since the last Snapshot
 }
 
 // Errors that Join gives.
 var (
 	ErrFull    = errors.New("server: every place on this server is taken")
 	ErrName    = errors.New("server: a name is 1 to 24 letters, digits, spaces, - or _")
-	ErrHere    = errors.New("server: a player of that name is here already")
+	ErrHere    = errors.New("server: this player is here already")
+	ErrTaken   = errors.New("server: another player has that name")
+	ErrKey     = errors.New("server: the player gave no key")
 	ErrVersion = errors.New("server: the game and the server are different versions")
 )
 
@@ -72,8 +76,10 @@ func New(c Config) (*Server, error) {
 	if c.Capacity < 1 || c.Capacity > worldgen.MaxPlayers {
 		return nil, fmt.Errorf("server: the capacity must be from 1 to %d", worldgen.MaxPlayers)
 	}
-	land := worldgen.New(c.Seed, 0)
-	return &Server{capacity: c.Capacity, land: land, world: land.Generate()}, nil
+	// The land for every place is made now, so that nothing but a start
+	// of the server ever has to wait for land.
+	land := worldgen.New(c.Seed, c.Capacity)
+	return &Server{capacity: c.Capacity, land: land, world: land.Generate(), dirty: true}, nil
 }
 
 // Land returns the land as it is now.
@@ -86,18 +92,18 @@ func (s *Server) Capacity() int { return s.capacity }
 func (s *Server) World() *world.World { return s.world }
 
 // CleanName gives a name as the server keeps it, and whether it is one: 1
-// to proto.MaxName bytes of letters, digits, spaces, - and _, with no space
-// at either end and no two together. A name that is too long as it is given
-// is refused before it is looked at, so a huge one costs nothing.
+// to proto.MaxName characters of letters, digits, spaces, - and _, with no
+// space at either end and no two together. A name that is too long as it is
+// given is refused before it is looked at, so a huge one costs nothing.
 func CleanName(name string) (string, bool) {
-	if len(name) > proto.MaxName {
+	if len(name) > proto.MaxNameBytes || utf8.RuneCountInString(name) > proto.MaxName {
 		return "", false
 	}
 	if !utf8.ValidString(name) || strings.ContainsFunc(name, unicode.IsControl) {
 		return "", false // a tab or a new line is not a space
 	}
 	name = strings.Join(strings.Fields(name), " ")
-	if name == "" || len(name) > proto.MaxName {
+	if name == "" || utf8.RuneCountInString(name) > proto.MaxName {
 		return "", false
 	}
 	for _, r := range name {
@@ -109,7 +115,18 @@ func CleanName(name string) (string, bool) {
 }
 
 // find gives the player of a name, whatever its case.
-func (s *Server) find(name string) *player {
+// byKey gives the player with a key, here or not.
+func (s *Server) byKey(key [32]byte) *player {
+	for _, p := range s.players {
+		if p.key == key {
+			return p
+		}
+	}
+	return nil
+}
+
+// named gives the player with a name, here or not. Capitals do not count.
+func (s *Server) named(name string) *player {
 	for _, p := range s.players {
 		if strings.EqualFold(p.name, name) {
 			return p
@@ -118,7 +135,6 @@ func (s *Server) find(name string) *player {
 	return nil
 }
 
-// at gives the player of a number who is here, or nil.
 func (s *Server) at(who int) *player {
 	if who < 1 || who > len(s.players) || !s.players[who-1].here {
 		return nil
@@ -126,52 +142,43 @@ func (s *Server) at(who int) *player {
 	return s.players[who-1]
 }
 
-// Join brings a player onto the server, and returns their number. A name
-// that has been here before gets its own land back. A new name is given
-// the next hexagon, which comes into being as they arrive.
-//
-// version is the client's proto.Version. The events for the player to
-// start from (a Welcome, then every chunk) are waiting in Events.
-func (s *Server) Join(name string, version int) (int, error) {
-	if version != proto.Version {
+// Join lets a player in and gives their number. A player is known by
+// their key: one who was here before gets their number, their land and
+// their place back, under whatever name they give now. A new player gets
+// the next hexagon. The player's first events are a Welcome, every chunk
+// of the world, and the players who are here.
+func (s *Server) Join(h proto.Hello) (int, error) {
+	if h.Version != proto.Version {
 		return 0, ErrVersion
 	}
-	name, ok := CleanName(name)
+	if h.Key == ([32]byte{}) {
+		return 0, ErrKey
+	}
+	name, ok := CleanName(h.Name)
 	if !ok {
 		return 0, ErrName
 	}
-	p := s.find(name)
+	p := s.byKey(h.Key)
+	if other := s.named(name); other != nil && other != p {
+		return 0, ErrTaken
+	}
 	switch {
 	case p != nil && p.here:
 		return 0, ErrHere
 	case p == nil && len(s.players) >= s.capacity:
 		return 0, ErrFull
 	case p == nil:
-		before := s.snapshot()
-		next, ok := s.land.Join(s.world)
-		if !ok {
-			return 0, ErrFull
-		}
-		s.land = next
-		p = &player{number: next.Players, name: name}
+		p = &player{number: len(s.players) + 1, key: h.Key}
 		s.players = append(s.players, p)
-		// Tell those already here that the land has grown.
-		changed := s.changedSince(before)
-		for _, o := range s.players {
-			if o.here {
-				o.out = append(o.out, proto.Land{Players: next.Players})
-				o.out = append(o.out, changed...)
-			}
-		}
 		x, z := s.home(p.number)
 		p.pos = physics.Spawn(s.world, x, z).Pos
 	}
-	p.here = true
-	p.out = append(p.out[:0], proto.Welcome{You: p.number, Seed: s.land.Seed, Players: s.land.Players, Capacity: s.capacity, At: p.pos})
-	for _, c := range s.world.StoredChunks() {
+	p.name, p.here, s.dirty = name, true, true
+	stored := s.world.StoredChunks()
+	p.out = append(p.out[:0], proto.Welcome{You: p.number, Seed: s.land.Seed, Players: s.land.Players, At: p.pos, Chunks: len(stored)})
+	for _, c := range stored {
 		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 	}
-	// Each learns where the other is.
 	for _, o := range s.players {
 		if o.here && o != p {
 			p.out = append(p.out, proto.Player{Who: o.number, Name: o.name, Pos: o.pos, Yaw: o.yaw})
@@ -191,44 +198,13 @@ func (s *Server) home(number int) (x, z float64) {
 	return x + (hx-x)/d*9, z + (hz-z)/d*9
 }
 
-// snapshot writes every stored chunk, to find later which have changed.
-func (s *Server) snapshot() map[[3]int]string {
-	out := map[[3]int]string{}
-	var buf []byte
-	for _, c := range s.world.StoredChunks() {
-		buf = s.world.AppendChunk(buf[:0], c[0], c[1], c[2])
-		out[c] = string(buf)
-	}
-	return out
-}
-
-// changedSince gives a Chunk event for each chunk that is not as it was in
-// a snapshot.
-func (s *Server) changedSince(before map[[3]int]string) []proto.Event {
-	var out []proto.Event
-	seen := map[[3]int]bool{}
-	for _, c := range s.world.StoredChunks() {
-		seen[c] = true
-		data := s.world.AppendChunk(nil, c[0], c[1], c[2])
-		if before[c] != string(data) {
-			out = append(out, proto.Chunk{At: c, Data: data})
-		}
-	}
-	for c := range before { // a chunk that is now all air
-		if !seen[c] {
-			out = append(out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
-		}
-	}
-	return out
-}
-
 // Leave takes a player off the server. Their land stays theirs.
 func (s *Server) Leave(who int) {
 	p := s.at(who)
 	if p == nil {
 		return
 	}
-	p.here, p.out = false, nil
+	p.here, p.out, s.dirty = false, nil, true
 	for _, o := range s.players {
 		if o.here {
 			o.out = append(o.out, proto.Gone{Who: who})
@@ -272,7 +248,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw) {
 			return 0
 		}
-		p.pos, p.yaw = r.Pos, r.Yaw
+		p.pos, p.yaw, s.dirty = r.Pos, r.Yaw, true
 		for _, o := range s.players {
 			if o.here && o != p {
 				o.out = append(o.out, proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw})
@@ -299,6 +275,13 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			}
 		}
 		e = build.PlaceIf(s.world, r.Cell, r.Size, r.Block, may, bodies...)
+		if e.Changed == 0 {
+			// A game places the blocks in its own copy of the world before
+			// it asks, and may have thought nobody was in the way. Tell it
+			// how those chunks are, so its copy is put right.
+			s.resend(p, r.Cell, r.Size)
+			return 0
+		}
 	case proto.Chip:
 		if !finite(r.From[0], r.From[1], r.From[2], r.Dir[0], r.Dir[1], r.Dir[2], r.Reach, r.Radius) || r.Reach > MaxReach {
 			return 0
@@ -310,6 +293,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	if e.Changed == 0 {
 		return 0
 	}
+	s.dirty = true
 	// Every chunk whose look changed is sent whole: at most a few, and each
 	// is small. A client draws again exactly the chunks it is sent.
 	for _, c := range e.Chunks {
@@ -321,6 +305,38 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		}
 	}
 	return e.Changed
+}
+
+// resend gives a player the chunks that a group of blocks is in, as they
+// are now.
+func (s *Server) resend(p *player, cell [3]int, size int) {
+	low := build.Group(cell, size)
+	seen := map[[3]int]bool{}
+	appendAt := func(x, y, z int) {
+		if !world.InWorld(x, y, z) {
+			return
+		}
+		c := [3]int{x / world.ChunkSize, y / world.ChunkSize, z / world.ChunkSize}
+		if seen[c] {
+			return
+		}
+		seen[c] = true
+		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
+	}
+	for y := low[1]; y < low[1]+size; y++ {
+		for z := low[2]; z < low[2]+size; z++ {
+			for x := low[0]; x < low[0]+size; x++ {
+				appendAt(x, y, z)
+				for axis := 0; axis < 3; axis++ {
+					for _, d := range [2]int{-1, 1} {
+						n := [3]int{x, y, z}
+						n[axis] += d
+						appendAt(n[0], n[1], n[2])
+					}
+				}
+			}
+		}
+	}
 }
 
 // MaxReach is the furthest a chip may be asked to reach, in blocks. It
