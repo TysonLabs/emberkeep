@@ -298,6 +298,15 @@ func flashed(c color.RGBA) color.RGBA {
 	return color.RGBA{mix(c.R), mix(c.G), mix(c.B), c.A}
 }
 
+// markTop gives the top of a harm number. It leaves a grid step above the
+// health words even at the number's largest pop, including its outline and
+// shadow, while keeping the pop centred on itself.
+func markTop(wordsY float32, nominal, size ui.Size, rise float32) float32 {
+	bottom := wordsY - ui.Grid - ui.OutlineWidth - ui.ShadowDrop
+	middle := bottom - float32(nominal)*popScale/2 - rise
+	return middle - float32(size)/2
+}
+
 // drawHealth draws, over each thing in view, its health and the harm of
 // the blows that have just landed on it.
 func (s *scene) drawHealth(cam *flycam.Camera, things map[int]*seen) {
@@ -323,23 +332,21 @@ func (s *scene) drawHealth(cam *flycam.Camera, things map[int]*seen) {
 		bar := ui.Rect{X: x - wide/2, Y: y - tall, W: wide, H: tall}
 		k.BarTrail(bar, float32(t.health)/most, float32(t.trail())/most, ui.Danger)
 		words := fmt.Sprintf("%d / %d", t.health, t.most)
-		k.Label(x-k.Measure(words, ui.Small, ui.Strong)/2, bar.Y-20, words, ui.Small, ui.Strong, ui.Text)
+		wordsY := bar.Y - 20
+		k.Label(x-k.Measure(words, ui.Small, ui.Strong)/2, wordsY, words, ui.Small, ui.Strong, ui.Text)
 		// A blow's harm starts above the health in words, so it never
 		// covers it. The player's own blows are the larger.
-		base := bar.Y - 20 - ui.Grid
 		for _, m := range t.marks {
-			size := ui.Harm
+			nominal := ui.Harm
 			if !m.mine {
-				size = ui.Heading + 8
+				nominal = ui.Heading + 8
 			}
 			grow, rise, alpha := markLook(m.age)
-			size = ui.Size(float32(size) * grow)
+			size := ui.Size(float32(nominal) * grow)
 			colour := ui.White
 			colour.A = uint8(255 * alpha)
 			words := fmt.Sprintf("-%d", m.harm)
-			// It grows and shrinks about its own middle.
-			mid := base - float32(ui.Harm)/2 - rise
-			k.Outlined(x+m.side-k.Measure(words, size, ui.Strong)/2, mid-float32(size)/2, words, size, ui.Strong, colour)
+			k.Outlined(x+m.side-k.Measure(words, size, ui.Strong)/2, markTop(wordsY, nominal, size, rise), words, size, ui.Strong, colour)
 		}
 	}
 }

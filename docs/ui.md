@@ -238,8 +238,9 @@ gold kept for critical blows.
   drawn as before at once. It also rocks back, as it did before. This is
   built for anything that can be struck; today that is the dummy.
 - **The health bar over a target** leaves a pale `trail` where the fill
-  was. The trail holds 600 ms, then eases out over 250 ms. Blows close
-  together make one trail, from the health before the first.
+  was. The trail holds 600 ms, then eases out over 250 ms. A blow while
+  it holds keeps it at the health before the first blow. A blow while it
+  eases out keeps it where it is drawn, so the trail never grows back.
 - **Not built:** critical blows (gold, 44 px), harm the player takes
   (`danger`) and healing (`+n`, `good`). Nothing in the game makes them
   yet.

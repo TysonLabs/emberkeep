@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -96,6 +97,19 @@ func TestTheHealthBarLeavesATrailThatEasesOut(t *testing.T) {
 	}
 }
 
+func TestABlowWhileTheTrailEasesKeepsItWhereItIs(t *testing.T) {
+	g := &game{}
+	g.sees(proto.Thing{ID: 1, Kind: proto.Dummy, Health: 100, Most: 100})
+	d := g.things[1]
+	g.hurts(proto.Hurt{ID: 1, By: me, Harm: 10, Health: 90})
+	g.ageThings(trailHold + trailEase/2)
+	shown := d.trail()
+	g.hurts(proto.Hurt{ID: 1, By: me + 1, Harm: 10, Health: 80})
+	if tr := d.trail(); tr != shown {
+		t.Errorf("after a blow while the trail eased, it reaches %v, want where it was shown, %v: it must not grow back", tr, shown)
+	}
+}
+
 func TestAThingMadeWholeHasNoTrail(t *testing.T) {
 	g := &game{}
 	g.sees(proto.Thing{ID: 1, Kind: proto.Dummy, Health: 10, Most: 100})
@@ -112,5 +126,17 @@ func TestAFlashedColourIsNearWhite(t *testing.T) {
 	c := flashed(dummyMark)
 	if c.R < 220 || c.G < 200 || c.B < 200 || c.A != dummyMark.A {
 		t.Errorf("the flashed mark is %v", c)
+	}
+}
+
+func TestAPoppedHarmNumberStaysAboveTheHealthWords(t *testing.T) {
+	const wordsY = 100
+	for _, nominal := range []ui.Size{ui.Harm, ui.Heading + 8} {
+		scale, rise, _ := markLook(0)
+		size := ui.Size(float32(nominal) * scale)
+		bottom := markTop(wordsY, nominal, size, rise) + float32(size) + ui.OutlineWidth + ui.ShadowDrop
+		if bottom > wordsY-ui.Grid {
+			t.Errorf("a %v px harm number reaches y=%v; want at or above %v", nominal, bottom, wordsY-ui.Grid)
+		}
 	}
 }
