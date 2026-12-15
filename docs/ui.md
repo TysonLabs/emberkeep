@@ -170,16 +170,22 @@ Build order, as given:
 
 | Mode | What its bar holds | Where it is used |
 |---|---|---|
-| **Fighting mode** | The skills of the weapon in the player's hands | Anywhere |
-| **Build mode** | Blocks | On the player's own land, where building is allowed |
+| **Fighting mode** | The skills of the weapon in the player's hands | In dungeons. Fighting is not expected anywhere else today |
+| **Build mode** | Blocks | On the player's own land only |
 
 - The two are distinct kinds of bar, so that they are easy to manage and
   never confused. **A slot belongs to one mode.** A block never sits on
   the fighting bar, and a skill never sits on the build bar.
 - **One bar is on screen at a time.** The mode is always named beside the
   bar, in words, and the key that changes it is shown.
-- The player changes mode with one key. The key is not chosen: see "Open
-  decisions".
+- **B changes the mode.** Decided.
+- **Build mode is refused away from the player's own land.** Decided.
+  Pressing B there does not change the mode, and the game says why in one
+  short line.
+- **Fighting outside dungeons is not planned.** Decided for now: no need is
+  seen for fighting mode outside a dungeon. **If monsters or combat are
+  ever added to the open world, a fight ends build mode:** a player who
+  is attacked while building is put in fighting mode.
 - The block hotbar of today is the build bar. The fighting bar does not
   exist yet.
 - Each mode has its own code and its own settings: a change to one does
@@ -357,11 +363,14 @@ Tyson's to make. A session does not choose for him.
    asks for 8 to 12 slots, and a weapon has four skills in use. What else
    is on the fighting bar: the basic attack, the dodge, consumables? The
    mock-up shows six: the attack, four skills and the roll.
-13. **The key that changes between fighting mode and build mode.** And
-    what happens to build mode away from the player's own land: is it
-    refused, or shown with nothing to place?
-14. **Does a fight end build mode?** For example, when a monster attacks
-    a player who is building.
+13. Decided: B changes between fighting mode and build mode, and build
+    mode is refused away from the player's own land.
+14. Decided: fighting mode is not needed outside dungeons for now. If
+    open-world monsters or combat are ever added, a fight ends build mode.
+15. **Which bar is shown in the open world, away from the player's own
+    land and outside a dungeon?** Build mode is refused there and no
+    fighting is expected. Proposed: the fighting bar, since that is where
+    a player changes weapon and picks the four skills in use.
 4. **The skills menu:** a tree, or a list in categories. The picture is a
    list in rows.
 5. **Quality colours** for common, uncommon and ember-forged gear.
@@ -389,7 +398,7 @@ request, or a small stack. "Needs" is what must be merged first.
 | L3 | **The launcher's Settings panel:** UI scale first. Resolution and full screen need the game to take them | U0, G6 | After U0 |
 | L4 | **Changelog and Discord** in the launcher | L1, decisions 8 and 9 | No |
 | G1 | **The build bar:** today's block hotbar drawn with the kit, with its slots, key hints, selected state and the "build mode" tag | U0 | After U0 |
-| G1b | **The two modes:** a mode in the game's state, the key that changes it, and one bar shown at a time. The fighting bar may be empty until combat exists | G1, decision 13 | After G1 |
+| G1b | **The two modes:** a mode in the game's state, B to change it, build mode refused off the player's own land, and one bar shown at a time. The fighting bar may be empty until combat exists | G1 | After G1 |
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
 | G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | After U0. The server already knows the land |
 | G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | After U0 |
@@ -427,8 +436,7 @@ menu. Tyson approved its style on 15 December 2026.
   skills by weapon, recent hosts by address.
 - **Stand-ins in it, not decisions:** the world behind the panels, the
   figure of the character, the line icons, the names and numbers of
-  skills and stats, the colours of gear quality, and the key B for
-  changing mode.
+  skills and stats, and the colours of gear quality.
 - Where the mock-up and the older pictures below differ, the mock-up wins
   for look, and the game design wins for content.
 
