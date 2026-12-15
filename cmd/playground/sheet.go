@@ -6,7 +6,9 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/rig"
 )
 
 // A sheet is one picture made of cells: the same character seen from
@@ -46,6 +48,13 @@ var focusNames = []string{"body", "head", "torso", "hands", "legs"}
 
 // focusOn works out the space to show for a part of a body.
 func focusOn(part string, b pose.Body) (focus, error) {
+	// A zero body means the standard human body to pose.Animator. Keep the
+	// same meaning here: a line-up can be requested with a creature selected,
+	// whose model has no human Body of its own, but is still framed for the
+	// people standing beside it.
+	if b == (pose.Body{}) {
+		b = pose.Standard
+	}
 	hips := b.HipHeight()
 	switch part {
 	case "body":
@@ -204,6 +213,46 @@ type cell struct {
 	pose  pose.Pose
 	angle float64
 	label string
+	// beast is how a creature stands, when the model is one.
+	beast *beast
+}
+
+// beast is how a creature stands at one moment: how far each bone is
+// turned, how high its root is, and how far a bite has thrown it forwards.
+type beast struct {
+	stance      rig.Stance
+	lift, shift float64
+}
+
+func standing(a *creature.Animator) *beast {
+	s, lift := a.Stance(nil)
+	return &beast{stance: s, lift: lift, shift: a.Shift()}
+}
+
+// lineRoom is how much wider a line-up is seen when a creature is in it.
+const lineRoom = 1.3
+
+// focusKind gives the part of a creature to look at. A creature is looked
+// at whole.
+func focusKind(part string, k *creature.Kind) (focus, error) {
+	if part != "body" {
+		return focus{}, fmt.Errorf("a creature is looked at whole: -focus %s is for a character", part)
+	}
+	return focus{middle: k.Tall * 0.45, span: math.Max(k.Long*1.25, k.Tall*1.6)}, nil
+}
+
+// checkCreatureOptions checks the character-only choices for a creature.
+// Sheet and window mode share this check so neither silently ignores a
+// command-line choice that it cannot draw.
+func checkCreatureOptions(k *creature.Kind, part string, held int) error {
+	if k == nil {
+		return nil
+	}
+	if held != ownItems {
+		return fmt.Errorf("a creature holds nothing: leave out -hold")
+	}
+	_, err := focusKind(part, k)
+	return err
 }
 
 // request is everything asked for on the command line.
@@ -215,6 +264,72 @@ type request struct {
 	every  float64 // seconds between them
 	angle  float64 // the side to see a movement or a line-up from
 	item   int     // the item to show on its own, or -1
+	// kinds is the kind of each model that is a creature, by the model's
+	// place. It may be short: a model past its end is a character.
+	kinds []*creature.Kind
+}
+
+func (r request) kindOf(model int) *creature.Kind {
+	if model < 0 || model >= len(r.kinds) {
+		return nil
+	}
+	return r.kinds[model]
+}
+
+// moments checks how many moments of a movement are asked for, and how
+// far apart.
+func (r request) moments() error {
+	if r.frames < 1 || r.frames > maxFrames {
+		return fmt.Errorf("-frames must be from 1 to %d", maxFrames)
+	}
+	if !(r.every >= pose.StrikeFrame && r.every <= 1) {
+		return fmt.Errorf("-every must be from %.4f to 1 second", pose.StrikeFrame)
+	}
+	return nil
+}
+
+// beastCells gives the cells of a sheet of one creature.
+func (r request) beastCells(k *creature.Kind) ([]cell, string, error) {
+	m, known := creature.Motions[r.motion]
+	if !known {
+		return nil, "", fmt.Errorf("a creature has no movement called %q; its movements are %s", r.motion, strings.Join(creature.MotionNames(), ", "))
+	}
+	if m.Bite && k.Bite == nil {
+		return nil, "", fmt.Errorf("%s has no bite", k.Name)
+	}
+	a := creature.Animator{Kind: k}
+	if r.kind == "views" {
+		a.Strike(m)
+		b := standing(&a)
+		out := make([]cell, 0, len(rounds))
+		for _, v := range rounds {
+			out = append(out, cell{alone: -1, model: r.model, beast: b, angle: v.angle, label: v.name})
+		}
+		return out, fmt.Sprintf("%s: %s", k.Name, r.motion), nil
+	}
+	if err := r.moments(); err != nil {
+		return nil, "", err
+	}
+	out := make([]cell, 0, r.frames)
+	was := -1.0 // when the moment before was, in a bite
+	a.Watch(m, r.frames, r.every, func(i int) {
+		c := cell{alone: -1, model: r.model, beast: standing(&a), angle: r.angle}
+		c.label = fmt.Sprintf("%d  %.2f s", i+1, float64(i)*r.every)
+		if bite, phase, since := a.Biting(); bite != nil {
+			c.act = bite
+			c.label = fmt.Sprintf("%d  %.2f s  %s", i+1, since, phase)
+			if c.hit = bite.Lands(was, since); c.hit {
+				c.label += "  HIT"
+			}
+			was = since
+		}
+		out = append(out, c)
+	})
+	step := fmt.Sprintf("every %.3g s", r.every)
+	if m.Bite {
+		step = fmt.Sprintf("start to end, %.2f s; the hit lands at %.2f s", k.Bite.Length(), k.Bite.HitTime())
+	}
+	return out, fmt.Sprintf("%s: %s, %s", k.Name, r.motion, step), nil
 }
 
 // cells works out every cell of the sheet asked for, and its title.
@@ -228,6 +343,9 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 			out = append(out, cell{alone: r.item, angle: v.angle, label: v.name})
 		}
 		return out, items[r.item], nil
+	}
+	if k := r.kindOf(r.model); k != nil && (r.kind == "views" || r.kind == "motion") {
+		return r.beastCells(k)
 	}
 	m, known := pose.Motions[r.motion]
 	if !known {
@@ -250,15 +368,23 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 		p := held()
 		out := make([]cell, 0, len(names))
 		for i, name := range names {
-			out = append(out, cell{alone: -1, model: i, pose: p, angle: r.angle, label: fmt.Sprintf("%d %s", i+1, name)})
+			c := cell{alone: -1, model: i, pose: p, angle: r.angle, label: fmt.Sprintf("%d %s", i+1, name)}
+			if k := r.kindOf(i); k != nil {
+				// A creature is in the line when it has the movement too.
+				cm, has := creature.Motions[r.motion]
+				if !has || (cm.Bite && k.Bite == nil) {
+					continue
+				}
+				a := creature.Animator{Kind: k}
+				a.Strike(cm)
+				c.beast = standing(&a)
+			}
+			out = append(out, c)
 		}
 		return out, fmt.Sprintf("every character: %s", r.motion), nil
 	case "motion":
-		if r.frames < 1 || r.frames > maxFrames {
-			return nil, "", fmt.Errorf("-frames must be from 1 to %d", maxFrames)
-		}
-		if !(r.every >= pose.StrikeFrame && r.every <= 1) {
-			return nil, "", fmt.Errorf("-every must be from %.4f to 1 second", pose.StrikeFrame)
+		if err := r.moments(); err != nil {
+			return nil, "", err
 		}
 		out := make([]cell, 0, r.frames)
 		a := pose.Animator{Body: body}

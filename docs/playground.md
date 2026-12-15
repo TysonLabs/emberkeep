@@ -150,6 +150,38 @@ cannot swing, and there is nothing to hit.
 A dodge roll is shown from its start to its end across the moments asked
 for, so `-every` does not change it.
 
+## Creatures
+
+A creature is a body that is not a person. The first is the Cinderhound, a
+hound on four legs. It comes after the characters in `-list`, and is chosen
+as they are, with `-model`.
+
+```sh
+./bin/playground -model Cinderhound -out hound.png
+./bin/playground -model Cinderhound -motion bite -frames 8 -angle 60 -out bite.png
+./bin/playground -lineup -out everyone.png      # the hound beside the characters
+./bin/playground -model Cinderhound             # the window
+```
+
+![The Cinderhound from five sides](images/playground-creature.png)
+
+- A creature has its own movements: `stand`, `walk`, `run`, `turn` and
+  `bite`. It has none of a character's, and a character has no bite.
+- At a walk each paw lands in turn. At a run the fore pair land nearly
+  together and then the hind pair: a gallop.
+- A bite is an action as a slash is. Its sheet runs from start to end,
+  marks the moment the hit lands, and shows the ground the hit reaches.
+- A creature stands in a line-up when it has the movement asked for.
+- In the window, left and right go through the characters and then the
+  creatures. Going from one to the other keeps the movement when both have
+  it, and stands otherwise.
+- A creature holds nothing, so leave out `-hold`; the W key does nothing
+  while it is shown. It is looked at whole: `-focus` takes only `body`.
+
+The hound's skeleton is in `internal/creature/hound.go` and its sculpting
+in `cmd/internal/figure/creatures.go`. Neither can be read from a file yet.
+Nothing in the game uses a creature yet.
+
 ## Reading a sheet
 
 - The ground has a line at every block. A block is half a metre.
@@ -181,8 +213,10 @@ for, so `-every` does not change it.
 
 - The light is the game's sun or its shade. The game has no sunset and no
   lamp light on a character yet, so the playground has none.
-- It shows characters and the items they hold. Blocks, decorations and
-  monsters are not in it yet.
+- It shows characters, the items they hold, and creatures. Blocks and
+  decorations are not in it yet.
+- A creature is built into the program. It cannot be made in a voxel editor
+  yet, as a character can.
 - An item is a weapon or a shield. Armour is still part of a character's
   body: a helmet cannot be moved to another character yet.
 - It needs a graphics card and a desktop session, as the game does. For a

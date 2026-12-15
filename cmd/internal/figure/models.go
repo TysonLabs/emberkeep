@@ -11,6 +11,7 @@ package figure
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
 )
@@ -22,6 +23,9 @@ type Model struct {
 	Note string // one line to show the player
 	Body pose.Body
 	Rig  *rig.Rig // its skeleton
+	// Kind is set for a creature that is not a person. Its pose comes from
+	// a creature.Animator, by way of the Figure's Stance and Lift.
+	Kind *creature.Kind
 	// Weapon and Shield are the items the character came with. Either may
 	// be nil. Any character can hold them.
 	Weapon, Shield *Item
@@ -59,6 +63,11 @@ type Figure struct {
 	// Main and Off are what the character holds in its right hand and its
 	// left. Nil is an empty hand.
 	Main, Off *Item
+	// Stance and Lift place a creature that is not a person, in place of
+	// Pose: how far each bone of its rig is turned, and how high the rig's
+	// root is above the ground.
+	Stance rig.Stance
+	Lift   float64
 }
 
 // Draw renders the character, lit by the sun and the sky. It must be
@@ -71,6 +80,9 @@ func (f *Figure) Draw() {
 // frame is where the character's skeleton stands in the world: at the
 // hips, facing the way the character faces.
 func (f *Figure) frame() rig.Mat {
+	if f.Model.Kind != nil {
+		return rig.Shift(float64(f.X), float64(f.Y)+f.Lift, float64(f.Z)).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(f.Yaw)}))
+	}
 	p := &f.Pose
 	// A yaw of 0 faces +X, and a positive yaw turns towards +Z.
 	m := rig.Shift(float64(f.X), float64(f.Y)+p.Hips, float64(f.Z)).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(f.Yaw)}))
@@ -86,6 +98,10 @@ func (f *Figure) frame() rig.Mat {
 // place works out where every bone of the character is in the world.
 func (f *Figure) place() []rig.Mat {
 	m := f.Model
+	if m.Kind != nil {
+		m.placed = m.Rig.Place(f.Stance, f.frame(), m.placed)
+		return m.placed
+	}
 	m.stance = f.Pose.Stance(m.stance)
 	m.placed = m.Rig.Place(m.stance, f.frame(), m.placed)
 	return m.placed
@@ -103,6 +119,10 @@ func (f *Figure) Where(bone string) (at [3]float64, ok bool) {
 
 // body draws the character's parts with whatever material is in use.
 func (f *Figure) body() {
+	if f.Model.Kind != nil {
+		f.Model.vox.draw(f.place(), [slotCount]*Item{}) // a creature holds nothing
+		return
+	}
 	f.Model.vox.draw(f.place(), [slotCount]*Item{MainHand: f.Main, OffHand: f.Off})
 }
 

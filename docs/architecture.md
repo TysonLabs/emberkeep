@@ -44,6 +44,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/vox` | Reads and writes MagicaVoxel `.vox` files, checking every length in a file it reads. No graphics library dependency |
 | `internal/rig` | A skeleton: bones in a tree, each turning about its joint. Works out where every bone is from how far each is turned. Knows nothing about people, and has no graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming. No graphics library dependency |
+| `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. No graphics library dependency |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
@@ -267,6 +268,14 @@ and a recovery, and one moment when its hit lands. `Action.Hits` says
 whether a hit reaches a place, from the reach and the arc alone, with no
 graphics: a server can judge a hit with it. The game does not start
 actions yet.
+
+A creature that is not a person (`internal/creature`) uses the same
+skeleton code with its own list of bones. Each leg swings through one
+cycle, and the legs are set apart in time: one after another at a walk,
+in pairs at a gallop. The drawing code (`cmd/internal/figure`) puts one
+sculpted part on each bone, whatever the skeleton, so a new creature needs
+a list of bones, a sculpt and no new drawing code. The game does not place
+creatures in the world yet.
 
 `internal/pose` is drawn, not simulated: each movement is a curve, and no
 forces are worked out.

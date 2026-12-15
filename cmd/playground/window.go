@@ -11,7 +11,9 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/rig"
 )
 
 // The window shows one character moving on the stage. The mouse turns the
@@ -75,6 +77,11 @@ type viewer struct {
 	motion  int
 	anim    pose.Animator
 	clock   float64 // seconds into the movement's loop
+	// beast moves the chosen model when it is a creature: its Kind is nil
+	// while a character is shown. rest is the time since its last bite.
+	beast  creature.Animator
+	rest   float64
+	stance rig.Stance
 
 	paused, slow bool
 	sun          float32
@@ -92,7 +99,8 @@ func (v *viewer) load() {
 	held, hold := v.held(), v.hold
 	figure.Unload(v.models)
 	var said bytes.Buffer
-	v.models = figure.Load(v.dir, v.asked, io.MultiWriter(os.Stderr, &said))
+	// The creatures come after the characters, and are chosen as they are.
+	v.models = append(figure.Load(v.dir, v.asked, io.MultiWriter(os.Stderr, &said)), figure.LoadCreatures()...)
 	v.trouble = strings.TrimSpace(said.String())
 	v.names = v.names[:0]
 	for i := range v.models {
@@ -103,7 +111,35 @@ func (v *viewer) load() {
 		v.restoreHold(held, hold)
 	}
 	v.keepChoice()
-	v.anim.Body = v.models[v.model].Body
+	v.follow()
+}
+
+// follow is called when the chosen model may have changed. A character and
+// a creature each have their own movements: going from one to the other
+// keeps the movement when both have it, and starts it afresh.
+func (v *viewer) follow() {
+	m := &v.models[v.model]
+	v.anim.Body = m.Body
+	if m.Kind == v.beast.Kind && len(v.motions) > 0 {
+		return
+	}
+	name := "stand"
+	if v.motion >= 0 && v.motion < len(v.motions) {
+		name = v.motions[v.motion]
+	}
+	v.motions = pose.MotionNames()
+	if m.Kind != nil {
+		v.motions = creature.MotionNames()
+	}
+	v.motion = 0
+	for _, want := range []string{"stand", name} { // the last found wins
+		for i, n := range v.motions {
+			if n == want {
+				v.motion = i
+			}
+		}
+	}
+	v.start()
 }
 
 // keepChoice finds the character the player chose after a reload. The
@@ -161,8 +197,36 @@ func (v *viewer) restoreHold(name string, was int) {
 	}
 }
 
+// nextHold moves to the next thing a character can hold. A creature has
+// no hands, so the choice is left alone while one is shown.
+func (v *viewer) nextHold() {
+	if v.models[v.model].Kind != nil {
+		return
+	}
+	// Its own, then each item, then empty hands, and round again.
+	switch {
+	case v.hold == noItems:
+		v.hold = ownItems
+	case v.hold+1 >= len(v.items):
+		v.hold = noItems
+	default:
+		v.hold++
+	}
+}
+
 // start begins the chosen movement from its lead.
 func (v *viewer) start() {
+	v.clock, v.rest = 0, 0
+	v.beast = creature.Animator{}
+	if k := v.models[v.model].Kind; k != nil {
+		v.beast.Kind = k
+		m := creature.Motions[v.motions[v.motion]]
+		v.beast.Settle(m)
+		if m.Bite {
+			v.beast.StartBite() // at once, as a character's action is
+		}
+		return
+	}
 	v.anim = pose.Animator{Body: v.models[v.model].Body}
 	m := pose.Motions[v.motions[v.motion]]
 	v.anim.Settle(m)
@@ -182,7 +246,7 @@ func (v *viewer) keys() {
 	if by := btoi(rl.IsKeyPressed(rl.KeyRight)) - btoi(rl.IsKeyPressed(rl.KeyLeft)); by != 0 {
 		v.model = turn(v.model, by, len(v.models))
 		v.chosen = v.names[v.model]
-		v.anim.Body = v.models[v.model].Body
+		v.follow()
 	}
 	if by := btoi(rl.IsKeyPressed(rl.KeyDown)) - btoi(rl.IsKeyPressed(rl.KeyUp)); by != 0 {
 		v.motion = turn(v.motion, by, len(v.motions))
@@ -198,15 +262,7 @@ func (v *viewer) keys() {
 		v.sun = 1 - v.sun
 	}
 	if rl.IsKeyPressed(rl.KeyW) {
-		// Its own, then each item, then empty hands, and round again.
-		switch {
-		case v.hold == noItems:
-			v.hold = ownItems
-		case v.hold+1 >= len(v.items):
-			v.hold = noItems
-		default:
-			v.hold++
-		}
+		v.nextHold()
 	}
 	if rl.IsKeyPressed(rl.KeyF) {
 		v.part = turn(v.part, 1, len(focusNames))
@@ -245,7 +301,10 @@ func (v *viewer) advance(dt float64) {
 			dt = stepTime
 		}
 	}
-	if dt > 0 {
+	if dt > 0 && v.beast.Kind != nil {
+		v.rest = v.beast.Play(creature.Motions[v.motions[v.motion]], v.rest, dt)
+		v.clock += dt
+	} else if dt > 0 {
 		v.anim.Play(pose.Motions[v.motions[v.motion]], v.clock, dt)
 		v.clock += dt
 	}
@@ -284,15 +343,19 @@ func (v *viewer) words() {
 	case v.hold >= 0:
 		holding = "holding " + v.held()
 	}
+	part := focusNames[v.part]
+	if m.Kind != nil { // a creature is looked at whole, and holds nothing
+		part, holding = "body", "a creature"
+	}
 	lines := []string{
 		fmt.Sprintf("%d of %d: %s, %s", v.model+1, len(v.models), m.Name, m.Note),
-		fmt.Sprintf("%s   %s   %s   %s   %s", v.motions[v.motion], speed, light, focusNames[v.part], holding),
+		fmt.Sprintf("%s   %s   %s   %s   %s", v.motions[v.motion], speed, light, part, holding),
 	}
 	for i, l := range lines {
 		rl.DrawText(l, 12, int32(10+i*24), 20, ink)
 	}
 	help := []string{
-		"left, right  character",
+		"left, right  character or creature",
 		"up, down  movement",
 		"space  stop and go",
 		".  one step when stopped",
@@ -336,7 +399,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
 	}
-	v := &viewer{dir: dir, asked: asked, motions: pose.MotionNames(), sun: sun, cam: homeCamera, hold: ownItems}
+	v := &viewer{dir: dir, asked: asked, sun: sun, cam: homeCamera, hold: ownItems}
 	v.load()
 	defer func() { figure.Unload(v.models) }()
 	if err := v.chooseHold(hold); err != nil {
@@ -348,6 +411,10 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	}
 	v.model = which
 	v.chosen = v.names[which]
+	if err := checkCreatureOptions(v.models[which].Kind, part, v.hold); err != nil {
+		return err
+	}
+	v.follow() // the movements are those of what was chosen
 	v.motion = -1
 	for i, name := range v.motions {
 		if name == motion {
@@ -387,16 +454,30 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		v.advance(dt)
 
 		m := &v.models[v.model]
-		f, err := focusOn(focusNames[v.part], m.Body)
+		who := &figure.Figure{Model: m, Sun: v.sun}
+		var f focus
+		var err error
+		var act *pose.Action // what it is in the middle of, and for how long
+		var since float64
+		if m.Kind != nil {
+			f, err = focusKind("body", m.Kind)
+			var lift float64
+			v.stance, lift = v.beast.Stance(v.stance)
+			who.Stance, who.Lift, who.X = v.stance, lift, float32(v.beast.Shift())
+			act, _, since = v.beast.Biting()
+		} else {
+			f, err = focusOn(focusNames[v.part], m.Body)
+			who.Pose = v.anim.Pose()
+			who.Main, who.Off = hands(m, v.items, v.hold)
+			act, _, _, since = v.anim.Acting()
+		}
 		if err != nil {
 			return err
 		}
 		from, at := f.eyeAt(v.cam.angle, v.cam.rise, v.cam.zoom)
-		who := &figure.Figure{Model: m, Pose: v.anim.Pose(), Sun: v.sun}
-		who.Main, who.Off = hands(m, v.items, v.hold)
 		rl.BeginDrawing()
 		s := showFigure(who)
-		if act, _, _, since := v.anim.Acting(); act != nil {
+		if act != nil {
 			// Bright for a moment from when the hit lands.
 			s.reach, s.arc = act.ReachWith(length(who.Main)), act.Arc
 			s.hit = since >= act.HitTime() && since < act.HitTime()+0.08

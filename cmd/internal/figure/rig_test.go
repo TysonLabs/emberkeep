@@ -1,6 +1,7 @@
 package figure
 
 import (
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"math"
 	"testing"
 
@@ -78,6 +79,46 @@ func TestEveryPartIsDrawnOnce(t *testing.T) {
 		pose.BoneShinL, pose.BoneUpperArmR, pose.BoneUpperArmL, pose.BoneForearmR, pose.BoneForearmL} {
 		if !seen[b] {
 			t.Errorf("bone %d has a part and is not drawn", b)
+		}
+	}
+}
+
+// Every creature has its parts sculpted, each on a bone it has, and can be
+// placed by its own stance.
+func TestEveryCreatureIsSculpted(t *testing.T) {
+	for _, k := range creature.Kinds {
+		make, ok := sculpted[k]
+		if !ok {
+			t.Fatalf("%s is not sculpted", k.Name)
+		}
+		parts := make()
+		for bone, g := range parts {
+			if bone <= 0 || bone >= len(k.Rig.Bones) || g == nil {
+				t.Errorf("%s has a part on bone %d", k.Name, bone)
+			}
+		}
+		for _, l := range k.Legs {
+			if parts[l.Upper] == nil || parts[l.Lower] == nil {
+				t.Errorf("%s has a leg with no part", k.Name)
+			}
+		}
+		m := newCreature(k, parts, false)
+		if m.Kind != k || m.Rig != k.Rig || m.Name != k.Name || m.Weapon != nil {
+			t.Errorf("the model of %s is wrong", k.Name)
+		}
+		a := creature.Animator{Kind: k}
+		a.Settle(creature.Motions["stand"])
+		f := Figure{Model: &m, X: 10, Y: 2, Z: -3}
+		f.Stance, f.Lift = a.Stance(nil)
+		body, _ := f.Where("body")
+		head, ok := f.Where("head")
+		if !ok || math.Abs(body[1]-(2+k.Stand)) > 1e-9 || !(head[0] > body[0]+0.5) || math.Abs(head[2]-body[2]) > 1e-9 {
+			t.Errorf("%s: body at %v, head at %v", k.Name, body, head)
+		}
+		// Turned to face +Z, its head is that way.
+		f.Yaw = math.Pi / 2
+		if head, _ = f.Where("head"); !(head[2] > -3+0.5) {
+			t.Errorf("%s turned, its head is at %v", k.Name, head)
 		}
 	}
 }

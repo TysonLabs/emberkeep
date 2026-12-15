@@ -306,7 +306,9 @@ var voxBody = pose.Standard
 // voxParts is a sculpted character on the graphics card: a part for each
 // bone that has one.
 type voxParts struct {
-	bones [pose.BoneCount]rl.Mesh
+	bones []rl.Mesh // by the place of the bone in the rig
+	// order is the order the parts are drawn in: the bones that have one.
+	order []int
 }
 
 // bone is the colour of horn and spikes.
@@ -924,7 +926,7 @@ func (s *gear) sculpt() *sculpt {
 
 // upload puts the sculpt on the graphics card. The window must be open.
 func (c *sculpt) upload() *voxParts {
-	p := &voxParts{}
+	p := &voxParts{bones: make([]rl.Mesh, pose.BoneCount), order: drawOrder[:]}
 	p.bones[pose.BonePelvis], p.bones[pose.BoneTorso], p.bones[pose.BoneHead] = c.hips.mesh(), c.torso.mesh(), c.head.mesh()
 	// The left of each pair is the right in a mirror.
 	for _, pair := range []struct {
@@ -999,7 +1001,7 @@ func lightFigure(sun float32) {
 	rl.SetShaderValue(voxMaterial.Shader, voxSunShare, []float32{sun}, rl.ShaderUniformFloat)
 }
 
-// drawOrder is the order the parts are drawn in. Where two parts share a
+// drawOrder is the order a person's parts are drawn in. Where two parts share a
 // face, such as the top of a thigh inside the hips, the one drawn first
 // shows: the legs go before the hips, so the hem of a tunic does not hide
 // them.
@@ -1031,7 +1033,7 @@ func (v *voxParts) draw(placed []rig.Mat, holds [slotCount]*Item) {
 	// Anything queued by the flat-shape drawing must go first: meshes are
 	// drawn at once.
 	rl.DrawRenderBatchActive()
-	for _, bone := range drawOrder {
+	for _, bone := range v.order {
 		part(v.bones[bone], placed[bone])
 		// What a hand holds is drawn after the arm that carries it.
 		for slot, arm := range [slotCount]int{MainHand: pose.BoneForearmR, OffHand: pose.BoneForearmL} {
