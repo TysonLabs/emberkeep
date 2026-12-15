@@ -214,6 +214,10 @@ until players have it, then sign with the new key and remove the old one.
 - **More than one player on one computer.** The launcher keeps one name
   and one player key. Two people who share a computer are one player to a
   server, unless the game is started by hand with `-key`.
+- **Letters outside English in the launcher's fields.** The launcher's
+  font has none, so a name typed there is English letters, digits, spaces,
+  `-` and `_`. The game itself takes other letters: start it by hand with
+  `-name`.
 - **Choices for a hosted server.** The launcher hosts on port 27400 with
   room for 12 players. For another port or size, run the server program
   itself.
