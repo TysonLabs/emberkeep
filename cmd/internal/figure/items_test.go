@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/pose"
+
+	"github.com/TysonLabs/emberkeep/internal/combat"
 )
 
 // Every built-in character comes with a weapon of its own name, and the
@@ -76,4 +78,22 @@ func TestADisplayedItemStandsOnTheGround(t *testing.T) {
 	if top := f.Apply([3]float64{0, m.Weapon.Hi[1], 0}); math.Abs(top[1]-(5+m.Weapon.Hi[1]-m.Weapon.Lo[1])) > 1e-9 {
 		t.Errorf("the top of the item is at %v", top)
 	}
+}
+
+func TestTheSwordIsAsLongAsTheRulesSay(t *testing.T) {
+	// The server judges a hit with combat's length; the game draws the
+	// sword. They are the same sword.
+	var models []Model
+	for _, s := range gearSets {
+		models = append(models, newModel(s.name, s.note, s.sculpt(), false))
+	}
+	for _, it := range Items(models) {
+		if it.Name == "Arming sword" {
+			if it.Hi[1] != combat.SwordAndShield.Length {
+				t.Errorf("the arming sword is %v long, and the rules say %v", it.Hi[1], combat.SwordAndShield.Length)
+			}
+			return
+		}
+	}
+	t.Error("there is no arming sword")
 }

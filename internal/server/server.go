@@ -47,6 +47,9 @@ type player struct {
 	pos    [3]float64
 	yaw    float64
 	out    []proto.Event // what has not been sent to them yet
+
+	fighting bool   // the weapon is out
+	blows    []blow // blows that have started and not yet landed
 }
 
 // Server is one world and the players on it.
@@ -56,6 +59,9 @@ type Server struct {
 	world    *world.World
 	players  []*player // by number, less one
 	dirty    bool      // something has changed since the last Snapshot
+
+	now    float64  // seconds the server has run, as Tick has counted them
+	things []*thing // what is in the world that is not a player
 }
 
 // Errors that Join gives.
@@ -179,11 +185,18 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	for _, c := range stored {
 		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 	}
+	p.fighting, p.blows = false, nil
 	for _, o := range s.players {
 		if o.here && o != p {
 			p.out = append(p.out, proto.Player{Who: o.number, Name: o.name, Pos: o.pos, Yaw: o.yaw})
+			if o.fighting {
+				p.out = append(p.out, proto.Stanced{Who: o.number, Fighting: true})
+			}
 			o.out = append(o.out, proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw})
 		}
+	}
+	for _, t := range s.things {
+		p.out = append(p.out, t.said())
 	}
 	return p.number, nil
 }
@@ -205,6 +218,7 @@ func (s *Server) Leave(who int) {
 		return
 	}
 	p.here, p.out, s.dirty = false, nil, true
+	p.fighting, p.blows = false, nil
 	for _, o := range s.players {
 		if o.here {
 			o.out = append(o.out, proto.Gone{Who: who})
@@ -254,6 +268,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 				o.out = append(o.out, proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw})
 			}
 		}
+		return 0
+	case proto.Stance:
+		s.stance(p, r.Fighting)
+		return 0
+	case proto.Strike:
+		s.strike(p, r)
 		return 0
 	case proto.Break:
 		if r.Size < 1 || r.Size > build.MaxSize {

@@ -41,6 +41,7 @@ type local struct {
 	s      *server.Server
 	who    int
 	closed bool
+	ticked time.Time // when the server's time was last moved on
 }
 
 // Local joins a server in the same program. Nothing else may use the
@@ -50,7 +51,7 @@ func Local(s *server.Server, h proto.Hello) (Link, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &local{s: s, who: who}, nil
+	return &local{s: s, who: who, ticked: time.Now()}, nil
 }
 
 func (l *local) Send(r proto.Request) {
@@ -59,8 +60,16 @@ func (l *local) Send(r proto.Request) {
 	}
 }
 
-func (l *local) Events() []proto.Event { return l.s.Events(l.who) }
-func (l *local) Err() error            { return nil }
+// Events moves the server's time on as well: a server in the same program
+// has no loop of its own.
+func (l *local) Events() []proto.Event {
+	if now := time.Now(); !l.closed {
+		l.s.Tick(now.Sub(l.ticked).Seconds())
+		l.ticked = now
+	}
+	return l.s.Events(l.who)
+}
+func (l *local) Err() error { return nil }
 func (l *local) Close() {
 	if !l.closed {
 		l.closed = true

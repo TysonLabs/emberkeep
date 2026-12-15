@@ -9,6 +9,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
@@ -141,6 +142,13 @@ var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
 
 // scene is everything drawn in the 3D view.
 type scene struct {
+	// ground is the shape to draw on the ground this frame, or nil.
+	ground *groundShape
+
+	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
+	// and the keys are the game's.
+	hud *ui.Kit
+
 	// others are the other players to draw this frame.
 	others []*figure.Figure
 	// took, if set, is told each chunk that comes from the mesher.
@@ -397,6 +405,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	if mark != nil {
 		mark.draw()
 	}
+	if s.ground != nil {
+		s.ground.draw()
+	}
 	if s.plot != nil && s.plot.shown {
 		s.plot.draw()
 		rl.DrawRenderBatchActive() // before the water, as for the frame above
@@ -490,39 +501,4 @@ func (o *outline) draw() {
 		side := float32(o.size) + line.grow
 		rl.DrawCubeWiresV(centre, rl.NewVector3(side, side, side), line.color)
 	}
-}
-
-// Hotbar layout, in pixels.
-const (
-	slotSize = 48
-	slotGap  = 6
-	slotPad  = 5
-)
-
-// drawHotbar draws the blocks that can be placed along the bottom of the
-// screen, with the chosen one framed, and the brush size beside them.
-func (s *scene) drawHotbar(blocks []world.BlockID, chosen, brush int) {
-	width := int32(len(blocks))*(slotSize+slotGap) - slotGap
-	x0 := (int32(rl.GetScreenWidth()) - width) / 2
-	y := int32(rl.GetScreenHeight()) - slotSize - 16
-	for i, b := range blocks {
-		x := x0 + int32(i)*(slotSize+slotGap)
-		rl.DrawRectangle(x, y, slotSize, slotSize, rl.NewColor(0, 0, 0, 120))
-		u0, v0, u1, v1 := atlas.UV(b.Tile(world.FaceSide))
-		rl.DrawTexturePro(s.atlas,
-			rl.NewRectangle(u0*atlas.Size, v0*atlas.Size, (u1-u0)*atlas.Size, (v1-v0)*atlas.Size),
-			rl.NewRectangle(float32(x+slotPad), float32(y+slotPad), slotSize-2*slotPad, slotSize-2*slotPad),
-			rl.NewVector2(0, 0), 0, rl.White)
-		frame, thick := rl.NewColor(0, 0, 0, 170), float32(2)
-		if i == chosen {
-			frame, thick = rl.NewColor(255, 255, 255, 240), 3
-		}
-		rl.DrawRectangleLinesEx(rl.NewRectangle(float32(x), float32(y), slotSize, slotSize), thick, frame)
-		rl.DrawText(fmt.Sprint(i+1), x+4, y+2, 10, rl.RayWhite)
-	}
-	label := fmt.Sprintf("%s   brush %d (B)   C chip", blocks[chosen], brush)
-	if brush == 0 {
-		label = fmt.Sprintf("%s   chipping: left mouse knocks pieces off (C)", blocks[chosen])
-	}
-	rl.DrawText(label, x0+width/2-rl.MeasureText(label, 18)/2, y-24, 18, rl.RayWhite)
 }
