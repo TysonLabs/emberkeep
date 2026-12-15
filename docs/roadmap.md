@@ -2,13 +2,37 @@
 
 Milestones in build order. Each one ends with something you can run.
 
+## Where we are
+
+As of 15 December 2026:
+
+- **Released:** 0.1.0, the first release. Players get it with the
+  launcher. See [The launcher and releases](launcher.md).
+- **Works:** a world of hexagons with a place for each player; walking,
+  flying and building on your own land; a server a family hosts; joining
+  it from another computer by address; the world saved on the server; the
+  launcher, which updates the game and itself.
+- **Tried between two computers:** a Windows PC joined a server on a Mac
+  on the same network, and a block placed there was kept.
+- **The server split is finished** (the table below).
+- **Being added now:** log files for the game, the server and the launcher.
+- **Not started:** monsters, combat, items, gear, dungeons, seasons.
+
+**What is next is not chosen.** The two candidates are milestone 6 (a
+monster that chases and can be hit) and foundation steps E and F (weapons
+and armour made in a voxel editor). The screens of the game and the new
+look of the launcher are a third track, which can run beside either: see
+"The user interface" below.
+
+## Milestones
+
 | # | Milestone | Status |
 |---|---|---|
 | 1 | One textured chunk and a fly camera | Done |
 | 2 | Generated valley terrain across many chunks | Done |
 | 3 | Walking with collision; placing and breaking blocks | Done |
 | 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads and the fogged ring | Done |
-| 5 | Saving the world to disk | Not started |
+| 5 | Saving the world to disk | Done on a server: see step 4 of the server split. A world of your own, played alone, is not saved |
 | 6 | Entities: a simple monster that chases and can be hit | Not started |
 | 7 | Characters: health, stats, inventory, and gear, stored in a database | Not started |
 | 8 | A generated dungeon instance with a boss and a loot chest | Not started |
@@ -29,14 +53,40 @@ server that one of them hosts, so the split is being built now. In order:
 |---|---|---|
 | 1 | The server as a package: it owns the world and decides every change | Done. See "Server and client" in the [architecture](architecture.md) |
 | 2 | The game talks to that server through messages, in one program | Done |
-| 3 | Messages as bytes over a network, and a server program with no window | Done on one Mac; not tried between two computers. See [Hosting a server](server.md) |
+| 3 | Messages as bytes over a network, and a server program with no window | Done. A Windows PC joined a server on a Mac across a home network. See [Hosting a server](server.md) |
 | 4 | Saving and backups on the server | Done: saved every minute, with the save before kept |
 | 5 | Builds for Windows, Mac and Linux, checked on every pull request | Done |
 | 6 | The launcher: gets the newest game, checks it, starts it | Done |
 | 7 | Releases published on a version tag | Done: 0.1.0 is the first. See [The launcher and releases](launcher.md) |
-| 8 | Host and Join in the launcher, and the launcher updating itself | Done on one Mac; not tried on Windows or between two computers |
+| 8 | Host and Join in the launcher, and the launcher updating itself | Done. Join was tried from a Windows PC to a Mac. Host on Windows, and a launcher of a release updating itself, have not been tried |
 
 A world of your own still runs both sides in one program; a server program runs the server side alone.
+
+## The user interface
+
+The standards, the pictures they came from, the open decisions and the
+full list of work packages are in
+[User interface standards](ui.md). In short:
+
+| Step | What | Status |
+|---|---|---|
+| U0 | The UI kit: colours, fonts, panels, buttons, slots, tooltips, scale, shared by the game and the launcher | Not started. Waits for the fonts to be chosen |
+| L1–L4 | The launcher's new look, recent hosts, Settings, changelog and Discord | Not started. Recent hosts can start now |
+| G1–G3, G6 | The action bar, the HUD text, the map and a small Settings, drawn with the kit | Not started. Each needs U0 |
+| G4, G5, G7, G8 | Inventory, character pane, skills menu, cooldowns | Not started. Each waits for the part of the game it shows |
+
+## Asked for, not built
+
+Smaller things that have been asked for or promised, in no order:
+
+- A command for the host to hand a player's land to a new key, for a
+  player who lost their key file.
+- A way for the host to remove a player.
+- More than one player on one computer.
+- A Mac program that is started with a double click.
+- Saving a world of your own, played alone.
+- Choices for a server hosted from the launcher: its port and its size.
+- Removing old versions of the game from disk.
 
 ## The foundation for gear, enemies and combat
 

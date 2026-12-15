@@ -610,6 +610,9 @@ Sizes and tools:
 
 ## Open questions
 
+Questions about how the screens look and behave, and the choices still to
+make there, are in [User interface standards](ui.md#open-decisions).
+
 1. Is the dragon simply the villain, or is there a twist, such as it guarding
    the fire from something worse?
 2. What is the dragon's name, and what does it look like? Fire is expected. A
