@@ -315,6 +315,14 @@ and press HOST A GAME again after an update. A server program that is run
 by itself is updated by hand: see "Update it" in
 [Hosting a server](server.md).
 
+## Planned: a new look
+
+The launcher is to get a readable font, a status for the version, a list
+of recent hosts, Settings, a changelog, a Discord link and a Quit button.
+The standard, two layouts to choose between, the order to build in and the
+work packages are in
+[User interface standards](ui.md#the-launcher). None of it is built.
+
 ## What is not built
 
 - **A Mac program a player can double-click.** The Mac files are plain

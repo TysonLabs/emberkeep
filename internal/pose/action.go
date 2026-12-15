@@ -107,9 +107,12 @@ func (a *Action) Moments(n int) []float64 {
 	at := int(math.Round(float64(n-1) * hit / end))
 	at = max(1, min(n-2, at))
 	for i := 1; i < n; i++ {
-		if i <= at {
+		switch {
+		case i == at:
+			out[i] = hit // exactly: hit*3/3 is not always hit
+		case i < at:
 			out[i] = hit * float64(i) / float64(at)
-		} else {
+		default:
 			out[i] = hit + (end-hit)*float64(i-at)/float64(n-1-at)
 		}
 	}
@@ -227,6 +230,14 @@ var (
 		Wound:  Grip{Arm: [2]float64{0, 1.05}, ArmOut: [2]float64{0, 0.1}, Elbow: [2]float64{0, 1.35}, Twist: 0.3, Lean: 0.08},
 		Struck: Grip{Arm: [2]float64{0, 1.05}, ArmOut: [2]float64{0, 0.1}, Elbow: [2]float64{0, 1.35}, Twist: 0.3, Lean: 0.08},
 	}
+	// Slam drives the shield forward. It is the shield's own blow: the
+	// length of the weapon in the other hand adds nothing to its reach.
+	Slam = &Action{
+		Name: "slam", WindUp: 0.26, Strike: 0.12, Recover: 0.42, HitAt: 0.85, Arms: [2]bool{false, true},
+		Wound:  Grip{Arm: [2]float64{0, 0.35}, ArmOut: [2]float64{0, 0.3}, Elbow: [2]float64{0, 2.0}, Twist: -0.55, Lean: -0.08},
+		Struck: Grip{Arm: [2]float64{0, 1.45}, ArmOut: [2]float64{0, 0.05}, Elbow: [2]float64{0, 0.2}, Twist: 0.5, Lean: 0.3},
+		Reach:  3.2, Arc: 0.8,
+	}
 	Cast = &Action{
 		Name: "cast", WindUp: 0.35, Strike: 0.16, Recover: 0.40, HitAt: 0.6, Arms: [2]bool{true, true},
 		Wound:  Grip{Arm: [2]float64{0.45, 0.45}, ArmOut: [2]float64{0.35, 0.35}, Elbow: [2]float64{2.0, 2.0}, Wrist: -0.6, Lean: -0.08},
@@ -235,4 +246,4 @@ var (
 )
 
 // Actions are the actions by name.
-var Actions = map[string]*Action{"slash": Slash, "chop": Chop, "thrust": Thrust, "block": Block, "cast": Cast}
+var Actions = map[string]*Action{"slash": Slash, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast}
