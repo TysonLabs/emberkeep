@@ -1,0 +1,213 @@
+package main
+
+import (
+	"math"
+	"testing"
+	"time"
+
+	"github.com/TysonLabs/emberkeep/internal/client"
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// joined gives a game on a real server inside the program, with its own
+// copy of the world made from what the server sent.
+func joined(t *testing.T) (*game, *server.Server, proto.Welcome) {
+	t.Helper()
+	s, err := server.New(server.Config{Seed: 3, Capacity: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	link, err := client.Local(s, proto.Hello{Version: proto.Version, Name: "Ann", Key: localKey})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(link.Close)
+	g := &game{valley: new(world.World), land: s.Land(), link: link}
+	var welcome proto.Welcome
+	for _, e := range link.Events() {
+		switch e := e.(type) {
+		case proto.Welcome:
+			welcome = e
+		case proto.Chunk:
+			if err := g.valley.LoadChunk(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	old := me
+	me = welcome.You
+	t.Cleanup(func() { me = old })
+	g.player.Pos = welcome.At
+	g.eye = [3]float64{welcome.At[0], welcome.At[1] + physics.EyeHeight, welcome.At[2]}
+	g.fight.Hold(combat.SwordAndShield)
+	return g, s, welcome
+}
+
+func TestToTheTrainingGroundsAndHome(t *testing.T) {
+	g, s, welcome := joined(t)
+
+	// Away from the hearth there is no way.
+	g.player.Pos[0] += 40
+	if g.atHearth() || g.mayTravel() {
+		t.Fatal("there is a way 40 blocks from the hearth")
+	}
+	g.toggleMenu()
+	if g.at.menu || g.said == "" {
+		t.Errorf("the menu opened: %v; the player was told %q", g.at.menu, g.said)
+	}
+	// Where a player first stands is beside the hearth.
+	g.player.Pos = welcome.At
+	if !g.atHearth() {
+		t.Fatal("where a player first stands is not beside their hearth")
+	}
+	g.fight.Aim(1)
+	g.toggleMenu()
+	if _, aimed := g.fight.Aimed(); !g.at.menu || aimed != 0 || g.wantsMouse(true) {
+		t.Fatalf("the menu is open: %v, with a skill aimed: %d, and the mouse turning the view: %v", g.at.menu, aimed, g.wantsMouse(true))
+	}
+	g.toggleMenu()
+	if g.at.menu || !g.changingMode {
+		t.Error("the menu did not close, or the click that closed it can be a blow")
+	}
+
+	// She goes. Until the server answers she is between worlds.
+	g.travel(proto.Grounds)
+	if !g.busy() || g.at.menu {
+		t.Fatal("after asking she is not on the way")
+	}
+	g.travel(proto.Land) // asked twice: nothing more
+	remesh := g.hear(g.link.Events())
+	if g.busy() || g.at.realm != proto.Grounds || !g.at.cleared || !g.at.arrived || len(remesh) != 0 {
+		t.Fatalf("in the grounds: %+v, with %d chunks to draw again", g.at, len(remesh))
+	}
+	if !g.valley.Same(s.Grounds()) {
+		t.Error("her copy of the world is not the training grounds")
+	}
+	if g.player.Pos != server.GroundsStart || g.turned != server.GroundsStartYaw || g.mode != fighting {
+		t.Errorf("she stands at %v facing %v in mode %v", g.player.Pos, g.turned, g.mode)
+	}
+	var dummy *seen
+	for _, th := range g.things {
+		dummy = th
+	}
+	if len(g.things) != 1 || dummy.kind != proto.Dummy {
+		t.Fatalf("she sees %d things", len(g.things))
+	}
+	// There is nothing to build on, no land that is closed, and no build mode.
+	if g.may(int(g.player.Pos[0]), int(g.player.Pos[1])-1, int(g.player.Pos[2])) || !g.open(3, 3) || g.ownLand() || g.atHearth() {
+		t.Error("the rules of the land hold in the grounds")
+	}
+	g.changeMode()
+	if g.mode != fighting {
+		t.Error("she is in build mode in the grounds")
+	}
+
+	// She walks up to the target and swings.
+	g.player.Pos = [3]float64{dummy.pos[0], dummy.pos[1], dummy.pos[2] - 2.5}
+	g.turned = math.Pi / 2
+	g.report(1)
+	g.changingMode = false
+	if !g.attack() {
+		t.Fatal("the swing did not start")
+	}
+	for end := time.Now().Add(5 * time.Second); dummy.health == dummy.most; {
+		if time.Now().After(end) {
+			t.Fatal("the swing did not land in 5 s")
+		}
+		time.Sleep(10 * time.Millisecond)
+		g.hear(g.link.Events())
+	}
+	if dummy.health != dummy.most-combat.SwordAndShield.Basic.Harm {
+		t.Errorf("the target has %d health", dummy.health)
+	}
+
+	// Home: T opens the way anywhere in the grounds.
+	if !g.mayTravel() {
+		t.Fatal("there is no way home")
+	}
+	g.at.cleared, g.at.arrived = false, false
+	g.travel(proto.Land)
+	g.hear(g.link.Events())
+	if g.at.realm != proto.Land || !g.at.arrived || !g.valley.Same(s.World()) || len(g.things) != 0 {
+		t.Fatalf("home: %+v; her copy is the land: %v; she sees %d things", g.at, g.valley.Same(s.World()), len(g.things))
+	}
+	if g.player.Pos != welcome.At {
+		t.Errorf("she came home to %v, not %v", g.player.Pos, welcome.At)
+	}
+}
+
+func TestAWorldThatComesInPieces(t *testing.T) {
+	g := fighter()
+	chunk := g.valley.StoredChunks()[0]
+	data := g.valley.AppendChunk(nil, chunk[0], chunk[1], chunk[2])
+	at := [3]float64{10, 20, 30}
+
+	// What is no Entered changes nothing.
+	before := g.at
+	for name, e := range map[string]proto.Entered{
+		"a world there is none of": {World: 9, At: at},
+		"no place":                 {World: proto.Grounds, At: [3]float64{math.NaN(), 0, 0}},
+		"fewer chunks than none":   {World: proto.Grounds, At: at, Chunks: -1},
+		"more chunks than a world": {World: proto.Grounds, At: at, Chunks: maxArriving + 1},
+	} {
+		g.hear([]proto.Event{e})
+		if g.at != before || g.valley.Chunks() == 0 {
+			t.Errorf("%s was taken as a new world", name)
+		}
+	}
+
+	g.hear([]proto.Event{
+		proto.Player{Who: 2, Name: "Bob", Pos: at},
+		proto.Entered{World: proto.Grounds, At: at, Yaw: 1, Chunks: 2},
+		proto.Chunk{At: chunk, Data: data},
+	})
+	if g.at.arriving != 1 || g.at.arrived || !g.at.cleared || !g.busy() || len(g.others) != 0 {
+		t.Fatalf("with one chunk of two: %+v, and %d others", g.at, len(g.others))
+	}
+	// Between worlds nothing is said to the server.
+	link := &said{}
+	g.link = link
+	g.player.Pos[0]++
+	g.report(1)
+	g.travel(proto.Land)
+	if len(link.asked) != 0 {
+		t.Errorf("between worlds the server was told %+v", link.asked)
+	}
+	// A chunk that is none still counts: the server said how many come.
+	remesh := g.hear([]proto.Event{proto.Chunk{At: [3]int{-5, 0, 0}, Data: data}})
+	if g.busy() || !g.at.arrived || len(remesh) != 0 || g.valley.Chunks() != 1 {
+		t.Errorf("with both: %+v, %d to draw again, %d chunks", g.at, len(remesh), g.valley.Chunks())
+	}
+	// After that a chunk is a change to the world, as always.
+	if remesh = g.hear([]proto.Event{proto.Chunk{At: [3]int{chunk[0] + 1, chunk[1], chunk[2]}, Data: data}}); len(remesh) != 1 {
+		t.Errorf("a chunk after the world had come: %d to draw again", len(remesh))
+	}
+}
+
+func TestAServerThatDoesNotAnswerKeepsTheGameBetweenWorlds(t *testing.T) {
+	g := fighter()
+	link := &said{}
+	g.link = link
+	g.travel(proto.Grounds)
+	g.wait(askWait / 2)
+	if !g.busy() {
+		t.Fatal("she gave up at once")
+	}
+	g.wait(askWait)
+	if !g.busy() || g.said == "" || !g.at.warned || g.at.realm != proto.Land {
+		t.Errorf("after the wait: %+v, told %q", g.at, g.said)
+	}
+	// The server may already have moved her and only its answer is late.
+	// Resuming reports or another travel would be taken in the new world.
+	before := len(link.asked)
+	g.player.Pos[0]++
+	g.report(1)
+	g.travel(proto.Land)
+	if len(link.asked) != before {
+		t.Errorf("while the answer was late the game sent %+v", link.asked[before:])
+	}
+}
