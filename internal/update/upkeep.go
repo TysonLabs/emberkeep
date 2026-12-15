@@ -28,6 +28,10 @@ var (
 	ErrRan        = errors.New("update: this version has run on this computer")
 )
 
+// PartAge is how long the part of a download that stopped is kept to be
+// gone on with.
+const PartAge = 7 * 24 * time.Hour
+
 // StrayAge is how old a half-made file must be before it is cleared away.
 // A file younger than this may be another launcher's, at work now.
 const StrayAge = time.Hour
@@ -197,6 +201,12 @@ func (st Store) Tidy(now time.Time) int {
 				if strings.HasPrefix(e.Name(), p) && old(e.Info()) && os.Remove(filepath.Join(dir, e.Name())) == nil {
 					n++
 				}
+			}
+			// The part of a download is kept longer: it is there to be
+			// gone on with.
+			if info, err := e.Info(); partForm.MatchString(e.Name()) && err == nil && now.Sub(info.ModTime()) >= PartAge &&
+				os.Remove(filepath.Join(dir, e.Name())) == nil {
+				n++
 			}
 		}
 	}

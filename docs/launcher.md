@@ -276,6 +276,24 @@ the code.
 keys. To change the key: add the new public key, release a launcher, wait
 until players have it, then sign with the new key and remove the old one.
 
+## Downloads and damaged files
+
+- **The files are checked at each start.** When the launcher can reach
+  the releases and the version in use is the newest, it compares the game
+  and the server program on disk with the sizes and hashes the signed
+  release lists. A file that is missing or differs is fetched again, and
+  the home screen says that the version was repaired. On Windows a program
+  that is running cannot be replaced: close the game and any server first.
+- **A download that stops is gone on with.** What has come is kept as a
+  file named `.part-…` in the version's folder. The next start asks the
+  server for the rest only. If the server cannot give the rest, or the
+  part does not fit the file, the download begins again. The whole file
+  is checked against the release's hash either way, so a part can never
+  make a wrong game. A part that is not used for 7 days is removed.
+- **Room on the disk is checked first.** A download is not started unless
+  the disk has room for what is still to come and 16 MB more. The launcher
+  says how much is needed.
+
 ## When a new version does not start
 
 A new version can be broken on one kind of computer. The launcher goes
@@ -344,6 +362,5 @@ work packages are in
   The game itself, which the launcher downloads, is not stopped this way.
 - **Choosing the folder,** and moving the game to another one, in the
   window. `-dir` does it from a command line.
-- **Checking and repairing** the files of the version in use.
-- **Going on with a download** that stopped. It starts again from the
-  beginning.
+- **A button to check the files.** The check runs by itself at each start;
+  there is no button for it yet.

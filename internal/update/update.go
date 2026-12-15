@@ -64,6 +64,7 @@ var (
 	ErrManifest  = errors.New("update: the list of the release's files is wrong")
 	ErrFile      = errors.New("update: a downloaded file is not the one the release lists")
 	ErrOlder     = errors.New("update: the release is older than the game that is installed")
+	ErrSpace     = errors.New("update: there is not enough room on the disk")
 )
 
 var (
@@ -71,6 +72,7 @@ var (
 	nameForm    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$`)
 	releaseForm = regexp.MustCompile(`^emberkeep(-server|-launcher)?-[a-z0-9]+-[a-z0-9]+(\.exe)?$`)
 	hashForm    = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	partForm    = regexp.MustCompile(`^\.part-[0-9a-f]{16}$`)
 	wordForm    = regexp.MustCompile(`^[a-z0-9]{1,16}$`)
 )
 
@@ -236,56 +238,187 @@ func (s Source) Latest(ctx context.Context, keys []ed25519.PublicKey) (*Manifest
 	return Parse(manifest, sig, keys)
 }
 
+// getFrom asks for a file from a byte onwards. It gives the answer and
+// whether the server sent only the rest, as asked; if not, the answer is
+// the whole file.
+func (s Source) getFrom(ctx context.Context, name string, from int64) (*http.Response, bool, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.Base+"/"+name, nil)
+	if err != nil {
+		return nil, false, err
+	}
+	req.Header.Set("User-Agent", "emberkeep-launcher")
+	if from > 0 {
+		req.Header.Set("Range", fmt.Sprintf("bytes=%d-", from))
+	}
+	c := s.Client
+	if c == nil {
+		c = http.DefaultClient
+	}
+	resp, err := c.Do(req)
+	if err != nil {
+		return nil, false, err
+	}
+	switch {
+	case resp.StatusCode == http.StatusOK:
+		return resp, false, nil
+	case resp.StatusCode == http.StatusPartialContent && from > 0 &&
+		strings.HasPrefix(resp.Header.Get("Content-Range"), fmt.Sprintf("bytes %d-", from)):
+		return resp, true, nil
+	}
+	resp.Body.Close()
+	if from > 0 {
+		// A server that cannot give the rest is asked for the whole.
+		return s.getFrom(ctx, name, 0)
+	}
+	return nil, false, fmt.Errorf("update: fetching %s: the answer was %s", name, resp.Status)
+}
+
+// partName is the name a download that stopped half way is kept under,
+// to be gone on with. It is named by the hash of the file it is part of,
+// so a part is only ever gone on with for the same file.
+func partName(f File) string { return ".part-" + f.SHA256[:16] }
+
+// SpaceMargin is how much room must be left on the disk after a download.
+const SpaceMargin = 16 << 20
+
+// free is Free, and can be changed by a test.
+var free = Free
+
+// claim takes the part of a file that an earlier download left in a
+// folder, under a name of this download's own, and gives how much of it
+// there is. With no part, or one that cannot be used, it gives an empty
+// file. Two launchers cannot claim the same part: a rename gives it to one.
+func claim(dir string, f File, h io.Writer) (*os.File, int64, error) {
+	tmp, err := os.CreateTemp(dir, ".download-*")
+	if err != nil {
+		return nil, 0, err
+	}
+	name := tmp.Name()
+	tmp.Close()
+	if os.Rename(filepath.Join(dir, partName(f)), name) != nil {
+		// There was no part.
+		tmp, err = os.OpenFile(name, os.O_RDWR|os.O_TRUNC, 0o644)
+		return tmp, 0, err
+	}
+	tmp, err = os.OpenFile(name, os.O_RDWR, 0o644)
+	if err != nil {
+		os.Remove(name)
+		return nil, 0, err
+	}
+	have, err := io.Copy(h, io.LimitReader(tmp, f.Size+1))
+	if err != nil || have > f.Size {
+		// Not a part of this file: begin again.
+		have = -1
+	}
+	return tmp, have, nil
+}
+
 // Fetch downloads a file of a release into a folder, and returns where it
 // is. The file is kept only if it is exactly the size and has exactly the
 // hash the manifest gives; until then it has another name, so a download
 // that stops half way never looks like the real thing. progress, if not
 // nil, is told how many bytes have come.
+//
+// A download that stops half way is kept as a part, and the next Fetch of
+// the same file goes on from it, if the server can give the rest. Before
+// anything is asked for, the disk must have room for what is still to
+// come: if not, the error is ErrSpace.
 func (s Source) Fetch(ctx context.Context, f File, dir string, progress func(done, of int64)) (string, error) {
-	if !nameForm.MatchString(f.Name) || strings.Contains(f.Name, "..") || f.Size < 1 || f.Size > MaxFile {
+	if !nameForm.MatchString(f.Name) || strings.Contains(f.Name, "..") || f.Size < 1 || f.Size > MaxFile || !hashForm.MatchString(f.SHA256) {
 		return "", ErrManifest
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	resp, err := s.get(ctx, f.Name)
+	h := sha256.New()
+	tmp, done, err := claim(dir, f, h)
 	if err != nil {
 		return "", err
 	}
-	defer resp.Body.Close()
-	tmp, err := os.CreateTemp(dir, ".download-*")
-	if err != nil {
-		return "", err
-	}
-	kept := false
+	// keep says what becomes of the file when Fetch ends: the game, a part
+	// to go on with, or nothing.
+	const (
+		drop = iota
+		asPart
+		whole
+	)
+	keep := drop
 	defer func() {
 		tmp.Close()
-		if !kept {
+		switch keep {
+		case drop:
 			os.Remove(tmp.Name())
+		case asPart:
+			if os.Rename(tmp.Name(), filepath.Join(dir, partName(f))) != nil {
+				os.Remove(tmp.Name())
+			}
 		}
 	}()
-	h := sha256.New()
-	var done int64
-	buf := make([]byte, 64<<10)
-	for {
-		n, err := resp.Body.Read(buf)
-		if n > 0 {
-			if done += int64(n); done > f.Size {
-				return "", fmt.Errorf("%w: %s is longer than %d bytes", ErrFile, f.Name, f.Size)
-			}
-			h.Write(buf[:n])
-			if _, werr := tmp.Write(buf[:n]); werr != nil {
-				return "", werr
-			}
-			if progress != nil {
-				progress(done, f.Size)
-			}
+	restart := func() error {
+		h.Reset()
+		done = 0
+		if _, err := tmp.Seek(0, io.SeekStart); err != nil {
+			return err
 		}
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
+		return tmp.Truncate(0)
+	}
+	if done < 0 {
+		if err := restart(); err != nil {
 			return "", err
+		}
+	}
+	if room, err := free(dir); err == nil && room < uint64(f.Size-done)+SpaceMargin {
+		if done > 0 {
+			keep = asPart
+		}
+		return "", fmt.Errorf("%w: %s needs %d MB and the disk has %d MB", ErrSpace, f.Name, (f.Size-done+SpaceMargin)>>20+1, room>>20)
+	}
+	if done < f.Size {
+		resp, rest, err := s.getFrom(ctx, f.Name, done)
+		if err != nil {
+			if done > 0 {
+				keep = asPart
+			}
+			return "", err
+		}
+		defer resp.Body.Close()
+		if !rest && done > 0 {
+			if err := restart(); err != nil {
+				return "", err
+			}
+		}
+		if _, err := tmp.Seek(done, io.SeekStart); err != nil {
+			return "", err
+		}
+		if progress != nil && done > 0 {
+			progress(done, f.Size)
+		}
+		buf := make([]byte, 64<<10)
+		for {
+			n, err := resp.Body.Read(buf)
+			if n > 0 {
+				if done += int64(n); done > f.Size {
+					return "", fmt.Errorf("%w: %s is longer than %d bytes", ErrFile, f.Name, f.Size)
+				}
+				h.Write(buf[:n])
+				if _, werr := tmp.Write(buf[:n]); werr != nil {
+					return "", werr
+				}
+				if progress != nil {
+					progress(done, f.Size)
+				}
+			}
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				// The link broke, or the launcher was closed: what has
+				// come is kept, to go on from.
+				if done > 0 {
+					keep = asPart
+				}
+				return "", err
+			}
 		}
 	}
 	if done != f.Size {
@@ -304,8 +437,46 @@ func (s Source) Fetch(ctx context.Context, f File, dir string, progress func(don
 	if err := os.Rename(tmp.Name(), path); err != nil {
 		return "", err
 	}
-	kept = true
+	keep = whole
 	return path, nil
+}
+
+// Check looks at the files of the version in use that a release lists for
+// a kind of computer, and gives those that are not on disk as the release
+// has them: missing, or with another size or hash. The release must be of
+// the version in use.
+func (st Store) Check(m *Manifest, goos, goarch string) ([]File, error) {
+	if m == nil || m.Version != st.Current() {
+		return nil, ErrOlder
+	}
+	var wrong []File
+	for _, kind := range []string{Client, Server} {
+		f, ok := m.For(kind, goos, goarch)
+		if !ok {
+			continue
+		}
+		if !same(filepath.Join(st.versionDir(m.Version), f.Name), f) {
+			wrong = append(wrong, f)
+		}
+	}
+	return wrong, nil
+}
+
+// same says whether a file on disk is the one a release lists.
+func same(path string, f File) bool {
+	in, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer in.Close()
+	if info, err := in.Stat(); err != nil || !info.Mode().IsRegular() || info.Size() != f.Size {
+		return false
+	}
+	h := sha256.New()
+	if _, err := io.Copy(h, in); err != nil {
+		return false
+	}
+	return hex.EncodeToString(h.Sum(nil)) == f.SHA256
 }
 
 // Store is the folder the launcher keeps the game in. Each version has a

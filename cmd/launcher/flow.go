@@ -104,6 +104,51 @@ func (f *flow) newest(s status) {
 	f.set(s)
 }
 
+// notGot says, for the player, why a download did not end.
+func notGot(err error) string {
+	if errors.Is(err, update.ErrSpace) {
+		return "There is not enough room on the disk for the new version. Free some room, then start the launcher again."
+	}
+	return "The new version could not be downloaded. What came is kept, and the download goes on from there next time."
+}
+
+// repair fetches again the files of the version in use that are not as
+// the release has them.
+func (f *flow) repair(ctx context.Context, m *update.Manifest, wrong []update.File) {
+	note := "Repairing version " + m.Version + "..."
+	var total, before int64
+	for _, w := range wrong {
+		total += w.Size
+	}
+	names := make([]string, 0, len(wrong))
+	f.set(status{stage: downloading, version: m.Version, of: total, note: note})
+	for _, w := range wrong {
+		names = append(names, w.Name)
+		if _, err := f.source.Fetch(ctx, w, f.store.VersionDir(m.Version), func(done, of int64) {
+			f.set(status{stage: downloading, version: m.Version, done: before + done, of: total, note: note})
+		}); err != nil {
+			llog.Printf("%s could not be repaired: %v", w.Name, err)
+			why := "A file of version " + m.Version + " is damaged and could not be fetched again."
+			if errors.Is(err, update.ErrSpace) {
+				why = "A file of version " + m.Version + " is damaged, and there is not enough room on the disk to fetch it again."
+			}
+			// The game file may be the damaged one: say so, and let the
+			// player try. Nothing is run that the launcher did not check
+			// when it was downloaded.
+			if _, path, ok := f.installed(); ok {
+				f.set(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), note: why + " Close the game and any server, then start the launcher again."})
+			} else {
+				f.set(status{stage: failed, note: why})
+			}
+			return
+		}
+		before += w.Size
+	}
+	llog.Printf("repaired version %s: %s", m.Version, strings.Join(names, ", "))
+	_, path, _ := f.installed()
+	f.newest(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), note: fmt.Sprintf("Version %s was repaired: %d of its files were damaged or missing.", m.Version, len(wrong))})
+}
+
 // run checks for the newest release and installs it. It ends in ready or
 // failed.
 func (f *flow) run(ctx context.Context) {
@@ -174,8 +219,15 @@ func (f *flow) run(ctx context.Context) {
 	host, hosts := m.For(update.Server, f.os, f.arch)
 	v, have, ok := f.installed()
 	ok = ok && v == m.Version // the game of the newest version is here
-	if ok && (!hosts || f.serverPath() != "") {
-		f.newest(status{stage: ready, version: v, path: have, server: f.serverPath(), note: "Version " + v + " is the newest."})
+	if ok {
+		// The files are checked against the release each time: one that
+		// is damaged is fetched again.
+		wrong, _ := f.store.Check(m, f.os, f.arch)
+		if len(wrong) == 0 {
+			f.newest(status{stage: ready, version: v, path: have, server: f.serverPath(), note: "Version " + v + " is the newest."})
+			return
+		}
+		f.repair(ctx, m, wrong)
 		return
 	}
 	note := "Getting version " + m.Version + "..."
@@ -194,7 +246,7 @@ func (f *flow) run(ctx context.Context) {
 		if _, err := f.source.Fetch(ctx, host, f.store.VersionDir(m.Version), func(done, of int64) {
 			f.set(status{stage: downloading, version: m.Version, done: done, of: total, note: note})
 		}); err != nil {
-			f.fallBack("The new version could not be downloaded.")
+			f.fallBack(notGot(err))
 			return
 		}
 		before = host.Size
@@ -214,7 +266,7 @@ func (f *flow) run(ctx context.Context) {
 	case errors.Is(err, update.ErrFile):
 		f.fallBack("The download was not the file the release lists. It was not kept.")
 	case err != nil:
-		f.fallBack("The new version could not be downloaded.")
+		f.fallBack(notGot(err))
 	default:
 		f.newest(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), note: "Version " + m.Version + " is installed."})
 	}
