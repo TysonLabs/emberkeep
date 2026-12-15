@@ -106,7 +106,46 @@ of.
 
 The movements are the same ones the game's `-pose` option takes: `stand`,
 `walk`, `run`, `sprint`, `back`, `strafe`, `jump`, `fall`, `land`, `roll`,
-`swim` and `tread`.
+`swim` and `tread`. The actions are movements too: `slash`, `chop`,
+`thrust`, `block` and `cast`.
+
+## Actions
+
+An action is a swing, a block or a spell. It has three parts:
+
+1. **Wind-up.** The body draws back. This is what tells an enemy, or
+   another player, what is coming.
+2. **Strike.** The body goes through. At one moment of the strike the hit
+   lands.
+3. **Recovery.** The body comes back to rest.
+
+```sh
+./bin/playground -motion slash -frames 8 -angle 60 -out slash.png
+```
+
+![A slash, eight moments from start to end](images/playground-slash.png)
+
+- The sheet shows the action from its start to its end, so `-every` does
+  not change it. One moment is exactly when the hit lands.
+- The label under each cell gives the time, the part of the action, and
+  `HIT` at the moment the hit lands.
+- The red shape on the ground is what the hit reaches: how far, and how
+  wide. It is bright at the moment the hit lands. A longer weapon reaches
+  further: try `-hold "Ember greatsword"`.
+- A block and a cast hit nothing yet, so they have no red shape.
+- In the window, an action plays over and over with a short rest between.
+
+| Action | Wind-up | Strike | Recovery | Reach |
+|---|---|---|---|---|
+| `slash` | 0.22 s | 0.14 s | 0.30 s | Wide: about 57 degrees to each side |
+| `chop` | 0.30 s | 0.13 s | 0.38 s | Narrow: about 20 degrees to each side |
+| `thrust` | 0.20 s | 0.10 s | 0.28 s | Long and thin: about 13 degrees to each side |
+| `block` | 0.12 s | 0.50 s held | 0.20 s | None |
+| `cast` | 0.35 s | 0.16 s | 0.40 s | None yet |
+
+These are first drafts of the shapes and times. They are in
+`internal/pose/action.go`. Nothing in the game uses them yet: the player
+cannot swing, and there is nothing to hit.
 
 A dodge roll is shown from its start to its end across the moments asked
 for, so `-every` does not change it.
