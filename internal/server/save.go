@@ -222,6 +222,9 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 		s.land, s.dirty = next, true
 	}
 	s.capacity = s.land.Players
+	// The grounds are not saved: they are made new whenever a server starts,
+	// whether the land was generated above or loaded from a save.
+	s.openGrounds()
 	return s, nil
 }
 

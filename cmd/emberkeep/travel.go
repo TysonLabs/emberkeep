@@ -29,6 +29,7 @@ type travel struct {
 	realm    int     // the world the player is in: proto.Land or proto.Grounds
 	menu     bool    // the hearth's menu is open
 	asked    float64 // seconds since the server was asked; 0 when it was not
+	warned   bool    // the player was told that the answer is taking a while
 	arriving int     // chunks of the new world still to come
 	cleared  bool    // the old world is gone: the scene has to forget it
 	arrived  bool    // the new world has come whole: the scene has to draw it
@@ -39,7 +40,7 @@ const (
 	// use it: a block inside what the server allows, so that a step taken
 	// while the request is on its way does not matter.
 	hearthNear = server.HearthReach - 1
-	// askWait is how long the game waits for the server to answer.
+	// askWait is how long before the game says the answer is taking a while.
 	askWait = 6.0
 	// maxArriving is the most chunks a world has.
 	maxArriving = world.WorldChunksX * world.WorldChunksY * world.WorldChunksZ
@@ -102,15 +103,17 @@ func (g *game) travel(to int) {
 	g.closeMenu()
 }
 
-// wait counts how long the server has been asked. A server that does not
-// answer has refused: the player is told, and goes on where they are.
+// wait counts how long the server has been asked. A slow answer cannot be
+// taken as a refusal: the server may already be in the new world, so the
+// game must remain still and say nothing until Entered arrives.
 func (g *game) wait(dt float64) {
 	if g.at.asked == 0 {
 		return
 	}
-	if g.at.asked += dt; g.at.asked > askWait {
-		g.at.asked = 0
-		g.say("The way did not open")
+	g.at.asked += dt
+	if g.at.asked > askWait && !g.at.warned {
+		g.at.warned = true
+		g.say("The way is taking a while to open")
 	}
 }
 

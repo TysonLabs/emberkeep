@@ -188,16 +188,26 @@ func TestAWorldThatComesInPieces(t *testing.T) {
 	}
 }
 
-func TestAServerThatDoesNotAnswer(t *testing.T) {
+func TestAServerThatDoesNotAnswerKeepsTheGameBetweenWorlds(t *testing.T) {
 	g := fighter()
-	g.link = &said{}
+	link := &said{}
+	g.link = link
 	g.travel(proto.Grounds)
 	g.wait(askWait / 2)
 	if !g.busy() {
 		t.Fatal("she gave up at once")
 	}
 	g.wait(askWait)
-	if g.busy() || g.said == "" || g.at.realm != proto.Land {
+	if !g.busy() || g.said == "" || !g.at.warned || g.at.realm != proto.Land {
 		t.Errorf("after the wait: %+v, told %q", g.at, g.said)
+	}
+	// The server may already have moved her and only its answer is late.
+	// Resuming reports or another travel would be taken in the new world.
+	before := len(link.asked)
+	g.player.Pos[0]++
+	g.report(1)
+	g.travel(proto.Land)
+	if len(link.asked) != before {
+		t.Errorf("while the answer was late the game sent %+v", link.asked[before:])
 	}
 }

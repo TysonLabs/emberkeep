@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"math"
 	"testing"
 
@@ -203,5 +204,29 @@ func TestGoingToTheGroundsAndBack(t *testing.T) {
 	}
 	if b := s.players[again-1]; b.in != proto.Land || b.pos != left {
 		t.Errorf("Bob came back in world %d at %v, not on the land at %v", b.in, b.pos, left)
+	}
+}
+
+func TestALoadedServerMakesNewTrainingGrounds(t *testing.T) {
+	s := newServer(t, 1)
+	var saved bytes.Buffer
+	if _, err := s.Snapshot().WriteTo(&saved); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := Load(bytes.NewReader(saved.Bytes()), 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ann := join(t, loaded, "Ann")
+	loaded.Events(ann.who)
+	atHearth(loaded, ann.who)
+	loaded.Events(ann.who)
+	loaded.Handle(ann.who, proto.Travel{To: proto.Grounds})
+	e, rest := entered(t, loaded, ann.who, loaded.Grounds())
+	if e.World != proto.Grounds || len(rest) != 1 {
+		t.Fatalf("after loading, she entered %+v and was told %v", e, rest)
+	}
+	if target, ok := rest[0].(proto.Thing); !ok || target.Kind != proto.Dummy {
+		t.Errorf("the loaded server's new grounds have no target: %v", rest[0])
 	}
 }

@@ -551,7 +551,7 @@ block can cost several hundred faces.
 The game is being split into a server and a client. Each family or group
 of friends hosts its own server, on a machine of theirs, with no window.
 The players on a server know each other, so the server does not try to
-stop cheating: it is there so that everyone sees one world.
+stop cheating: it is there so that everyone in a world sees the same one.
 
 **Built so far** (`internal/server`, `internal/proto`, `internal/wire`,
 `internal/identity`, and the chunk form in `internal/world`):
@@ -612,8 +612,9 @@ stop cheating: it is there so that everyone sees one world.
 - **In the game**, `Entered` empties the game's copy of the world. The
   body stands still until every chunk has come, then the world is drawn
   from the player outwards as at the start (`cmd/emberkeep/travel.go`).
-  A server that does not answer in 6 seconds has refused, and the player
-  is told.
+  If the answer takes more than 6 seconds the player is told it is slow,
+  but the body stays still and the game stays silent: the server may
+  already have moved the player even though `Entered` is late.
 - A game and a server must have the same protocol number. A game of
   another number is refused when it joins.
 - **Saving.** A world is saved as one file: who the players are, where they
