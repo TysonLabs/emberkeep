@@ -477,13 +477,17 @@ stand in the new land is still to be settled.
 
 - **The world belongs to the server.** It is always there, whoever is
   playing.
-- **A new hexagon for each player.** When a player joins the server for the
-  first time, a new hexagon of land is placed next to the ones already
-  there. It is that player's own, for good.
+- **A hexagon for each player.** When a player joins the server for the
+  first time, the next hexagon of land that has no owner becomes theirs. It
+  is that player's own, for good.
 - **A server has a capacity, which its host sets.** It is how many players
-  may have land there. A world has room for 18 today. A host who raises the
-  capacity and starts the server again loses nothing: land is added as each
-  new player arrives.
+  may have land there. A world has room for 18 today. The land for every
+  place is made when the server starts, so nobody waits for land while
+  playing. A host who raises the capacity and starts the server again loses
+  nothing: the land for the new places is added at that start.
+- **A player is known by a key, not by a name.** The game makes the key the
+  first time it runs. A player can change their name and keep their land
+  and everything they have done.
 - **Each family or group of friends hosts its own server.** It is not one
   world for everybody, always online. The players on a server know each
   other, so the game does not try to stop cheating.
@@ -517,9 +521,10 @@ stand in the new land is still to be settled.
   fades into mist and does not end at an invisible wall. Players can look
   at it and cannot enter it: the border of the players' land stops them.
   Nobody can build, break or chip in it.
-- **A new player's hexagon comes out of the fog.** When a player joins, one
-  of the fogged hexagons becomes theirs: its fog lifts, a road goes through,
-  and a new fogged hexagon is generated wherever the edge has moved out.
+- **A new place's hexagon comes out of the fog.** When a host raises the
+  capacity, a fogged hexagon becomes land for each new place: its fog lifts,
+  a road goes through, and a new fogged hexagon is generated wherever the
+  edge has moved out.
 
 ![Seven hexagons placed in order of joining, each with its own biome, and dirt roads between their middles](images/hex-plan.png)
 

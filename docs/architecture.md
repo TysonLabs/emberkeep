@@ -51,6 +51,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming. No graphics library dependency |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. No graphics library dependency |
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values for now; their form as bytes is not written |
+| `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
+| `internal/identity` | A player's key pair: makes it, keeps it in a file, signs to join, and checks a signature |
 | `internal/server` | Owns a world, its land and its players. The one place a block changes. Takes requests, decides by the rules of the land, and tells every player what changed. No window, no network, no graphics library |
 | `internal/update` | Finds a release, checks its signature, downloads a file and checks it, and keeps each version in a folder. No graphics library |
 | `internal/version` | The version a program was built as. A release sets it |
@@ -543,17 +545,23 @@ of friends hosts its own server, on a machine of theirs, with no window.
 The players on a server know each other, so the server does not try to
 stop cheating: it is there so that everyone sees one world.
 
-**Built so far** (`internal/server`, `internal/proto`, and the chunk form
-in `internal/world`):
+**Built so far** (`internal/server`, `internal/proto`, `internal/wire`,
+`internal/identity`, and the chunk form in `internal/world`):
 
 - The server owns the world and the land. A client asks to break, place or
   chip; the server checks whose land it is and that nobody is walled into
   a block, changes the world, and sends every player each chunk whose look
   changed, whole.
 - A server has a capacity: how many players may have land, 12 unless its
-  host says, 18 at most. A new name is given the next hexagon, which comes
-  into being as they arrive. A name that has been here before gets its own
-  land back.
+  host says, 18 at most. The land for every place is made when the server
+  starts. A new player is given the next hexagon that has no owner.
+- **A player is known by a key.** The game makes an Ed25519 key pair the
+  first time it runs and keeps it in `player.key` in the `Emberkeep`
+  folder. The server keeps a player's land and place under the public
+  half. The name is a label: a player who joins with the same key and
+  another name is the same player. Two players may not have the same name
+  at once. The key file is the player: copied to another computer, it is
+  the same player there; lost, the server no longer knows them.
 - A joining player is sent the whole world: for six players it is 1.6 MB
   deflated. The client does not generate land from the seed, because
   arithmetic can round differently on different processors.
@@ -561,32 +569,42 @@ in `internal/world`):
   server takes a player's word for it, so there is no prediction to correct.
 - Requests that make no sense (a size of zero, a number that is not one, a
   reach of a million blocks) change nothing.
+- **Saving.** A world is saved as one file: who the players are, where they
+  stand, and every chunk, packed with gzip. A save is written under another
+  name and put in place in one step, and the file from before is kept
+  beside it as `.bak`. A file that is damaged is refused and never loaded
+  in part. Started with a bigger capacity, a saved world gains the land for
+  the new places; with a smaller one it loses nothing.
+- **The messages as bytes** (`internal/wire`). Each message is a frame:
+  four bytes of length, then the message, whose first byte says what it
+  is. A server opens with a challenge: a number it has never sent before.
+  The client answers with its name, its key, and a signature of that
+  number, which proves it holds the key. If the server has a password, the
+  client also sends a proof of it made from that number, so the password
+  itself never crosses the network. Every length is checked before it is
+  believed, and a frame over its limit is refused before it is read.
 
 **Not built yet:**
 
 - The game still holds the world itself; it does not use the server.
-- The messages have no form as bytes, and there is no network.
-- Nothing is saved. Who has which land is forgotten when the server stops.
-- A new player's arrival builds the whole land twice to find what changed,
-  which takes 14 s with twelve players. It must be made quick before a
-  server runs for real.
+- There is no network: nothing listens and nothing connects.
+- Nothing saves by itself: a program must ask.
+- A host cannot yet hand a player's land to a new key if they lose theirs.
+- The connection is not encrypted. Anyone on the path can read what is
+  built and said, but cannot join as someone else.
 - Creatures, health and hits on the server.
 
 **Decided, for later:**
 
-- The protocol is length-prefixed binary messages over TCP.
+- The frames of `internal/wire` go over TCP.
 - Every message will carry a **world ID**. A dungeon instance is another
   world the server runs beside the land.
 - Players, monsters, quest givers and dropped items are all **entities**.
 - Combat is decided on the server. An ability request names where the shape
   is aimed, never a result. See "Combat" in the [game design](design.md).
-- **A player's progress belongs to the player, not to the name.** A player
-  can change their name and keep their land and character. Planned way, not
-  built: the game makes a key pair on first run and keeps it in the
-  `Emberkeep` folder; the server stores progress under the public key, and
-  the name is a label. A fingerprint of the hardware was considered and not
-  chosen: it changes with a new part or a reinstall, and two players on one
-  computer would share it.
+- A fingerprint of the computer was considered for knowing a player, and
+  not chosen: it changes with a new part or a reinstall, and two players on
+  one computer would share it. A key file is used instead.
 - A small launcher updates the client, and hosts or joins a server. The
   update part is built: see [The launcher and releases](launcher.md). Host
   and Join wait for the server program.
