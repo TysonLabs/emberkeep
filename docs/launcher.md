@@ -17,11 +17,29 @@ launcher has not been run on Windows yet.
 1. Open the [newest release](https://github.com/TysonLabs/emberkeep/releases/latest).
 2. Download the launcher: `emberkeep-launcher-windows-amd64.exe` for
    Windows, `emberkeep-launcher-darwin-arm64` for a Mac with an Apple chip.
-3. Start it. On Windows, "Windows protected your PC" is shown the first
-   time: choose "More info", then "Run anyway". On a Mac, start it from
-   Terminal: `chmod +x emberkeep-launcher-darwin-arm64`, then
-   `./emberkeep-launcher-darwin-arm64`.
-4. Press PLAY.
+3. Start it.
+   - **Windows:** "Windows protected your PC" is shown the first time.
+     Choose "More info", then "Run anyway".
+   - **Mac:** it is a plain program, not an app, so it is started from
+     Terminal, in the folder it was downloaded to:
+
+     ```sh
+     chmod +x emberkeep-launcher-darwin-arm64
+     xattr -d com.apple.quarantine emberkeep-launcher-darwin-arm64
+     ./emberkeep-launcher-darwin-arm64
+     ```
+
+     The second line takes off the mark macOS puts on a download; without
+     it macOS refuses a program that is not signed by Apple's rules.
+4. Type your name and choose how to play.
+
+**What a computer needs.**
+
+| | |
+|---|---|
+| Windows | Windows 10 or 11, 64-bit, with a graphics driver that has OpenGL 3.3 |
+| Mac | An Apple chip (M1 or newer) and macOS 12 or newer. Release 0.1.0 as first published needed macOS 26 |
+| Linux | The server only |
 
 ## What it does
 
