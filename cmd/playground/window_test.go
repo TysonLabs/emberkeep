@@ -1,0 +1,157 @@
+package main
+
+import (
+	"math"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/TysonLabs/emberkeep/internal/pose"
+)
+
+func TestStampChangesWhenAFileDoes(t *testing.T) {
+	dir := t.TempDir()
+	if got := stamp(filepath.Join(dir, "nothing")); got != "" {
+		t.Errorf("a folder that is not there has the stamp %q", got)
+	}
+	empty := stamp(dir)
+	if empty == "" {
+		t.Fatal("an empty folder has no stamp")
+	}
+	model := filepath.Join(dir, "ranger")
+	if err := os.Mkdir(model, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write := func(name, content string, at time.Time) {
+		t.Helper()
+		p := filepath.Join(model, name)
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(p, at, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	day := time.Date(2026, 12, 14, 9, 0, 0, 0, time.UTC)
+	seen := map[string]string{empty: "empty"}
+	check := func(what string) string {
+		t.Helper()
+		s := stamp(dir)
+		if was, dup := seen[s]; dup {
+			t.Fatalf("after %s the stamp is the same as after %s", what, was)
+		}
+		seen[s] = what
+		return s
+	}
+	write("model.json", "{}", day)
+	check("a file was added")
+	write("head.vox", "VOX ", day)
+	two := check("a second file was added")
+	if stamp(dir) != two {
+		t.Error("the stamp changed with nothing done")
+	}
+	write("head.vox", "VOX 2", day)
+	check("a file grew")
+	write("head.vox", "VOX 2", day.Add(time.Second))
+	check("a file was written again")
+	if err := os.Remove(filepath.Join(model, "head.vox")); err != nil {
+		t.Fatal(err)
+	}
+	check("a file was taken away")
+	// A file beside the folders is not part of any character.
+	before := stamp(dir)
+	if err := os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if stamp(dir) != before {
+		t.Error("a file that is in no character's folder changed the stamp")
+	}
+}
+
+// The folder is read again only once it has changed and then stayed still
+// for one look.
+func TestWatcherWaitsForTheFilesToSettle(t *testing.T) {
+	w := watcher{loaded: "a", last: "a"}
+	for i, step := range []struct {
+		now  string
+		want bool
+	}{
+		{"a", false}, // nothing has changed
+		{"b", false}, // changed just now: it may still be being written
+		{"c", false}, // still changing
+		{"c", true},  // still for one look: read it
+		{"c", false}, // already read
+		{"a", false}, // changed back
+		{"a", true},  // and settled
+		{"", false},  // the folder went away
+		{"", true},   // and stayed away: read it, to show there is nothing
+		{"", false},
+	} {
+		if got := w.settled(step.now); got != step.want {
+			t.Errorf("look %d at %q: read again is %v, want %v", i, step.now, got, step.want)
+		}
+	}
+}
+
+func TestKeepFindsTheCharacterAgain(t *testing.T) {
+	names := []string{"Wayfarer", "Ironbound", "Ranger"}
+	for _, c := range []struct {
+		name string
+		was  int
+		want int
+	}{
+		{"Ranger", 0, 2}, // by name, wherever it now is
+		{"Gone", 1, 1},   // not there: the same place
+		{"Gone", 9, 2},   // not there, and past the end: the last
+		{"Gone", -3, 0},  // never below the first
+		{"Wayfarer", 2, 0},
+	} {
+		if got := keep(c.name, names, c.was); got != c.want {
+			t.Errorf("keep(%q, was %d) = %d, want %d", c.name, c.was, got, c.want)
+		}
+	}
+}
+
+func TestTurnGoesRoundTheEnd(t *testing.T) {
+	for _, c := range [][4]int{{0, 1, 3, 1}, {2, 1, 3, 0}, {0, -1, 3, 2}, {1, 0, 3, 1}, {0, -1, 1, 0}} {
+		if got := turn(c[0], c[1], c[2]); got != c[3] {
+			t.Errorf("turn(%d, %d, %d) = %d, want %d", c[0], c[1], c[2], got, c[3])
+		}
+	}
+}
+
+func TestTheCameraStaysWithinItsLimits(t *testing.T) {
+	c := homeCamera
+	if c.moved(0, 0, 0) != c {
+		t.Error("the camera moved with nothing done")
+	}
+	if got, want := c.moved(50, 0, 0).angle, homeCamera.angle-50*turnPerPoint; math.Abs(got-want) > 1e-9 {
+		t.Errorf("a drag of 50 points turned the camera to %v, want %v", got, want)
+	}
+	if got, want := c.moved(200, 0, 0).angle, homeCamera.angle-200*turnPerPoint+360; math.Abs(got-want) > 1e-9 {
+		t.Errorf("a drag of 200 points turned the camera to %v, want %v", got, want)
+	}
+	if got := c.moved(0, 50, 0); got.rise <= c.rise {
+		t.Error("dragging down did not raise the camera")
+	}
+	if got := c.moved(0, 0, 1); got.zoom >= c.zoom {
+		t.Error("the wheel did not bring the camera nearer")
+	}
+	for _, far := range [][3]float64{{1e4, 1e7, 500}, {-1e4, -1e7, -500}, {3, -2, 0.4}} {
+		got := c.moved(far[0], far[1], far[2])
+		if !(got.angle >= 0 && got.angle < 360) || !(got.rise >= -0.05 && got.rise <= 1.5) || !(got.zoom >= 0.25 && got.zoom <= 4) {
+			t.Errorf("after moving by %v the camera is %+v", far, got)
+		}
+	}
+	// A nearer camera is nearer, and still looks at the same place.
+	f, _ := focusOn("body", pose.Standard)
+	far, at := f.eyeAt(40, 0.18, 1)
+	near, at2 := f.eyeAt(40, 0.18, 0.5)
+	if at != at2 || math.Abs(float64(near[0])*2-float64(far[0])) > 1e-4 {
+		t.Errorf("at half the distance the camera is at %v, was %v", near, far)
+	}
+	if from, _ := f.eye(40); from != far {
+		t.Error("eye is not eyeAt at the usual height and distance")
+	}
+}

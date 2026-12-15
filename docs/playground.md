@@ -1,12 +1,17 @@
 # The playground
 
 The playground is a second program. It shows a character on its own, on a
-plain stage, and saves a sheet of pictures. It does not load the world, so it
-starts at once, and the light is the same every time. Two sheets made from
-the same commands differ only by what changed in the character.
+plain stage. It does not load the world, so it starts at once, and the light
+is the same every time.
 
-Use it to check a character you made in a voxel editor, to compare gear sets,
-and to see a movement one moment at a time.
+It works in two ways:
+
+- **A window.** The character moves, you turn the camera with the mouse, and
+  a character you are making in a voxel editor shows again each time you
+  save it.
+- **A sheet of pictures.** One PNG file with the character from every side,
+  or a movement one moment at a time. Two sheets made from the same commands
+  differ only by what changed in the character.
 
 It does not show how movement feels in the world: stopping at a wall, or a
 shadow across a step. Use the game for that.
@@ -15,12 +20,53 @@ shadow across a step. Use the game for that.
 
 ```sh
 make build
+./bin/playground
 ./bin/playground -list
 ./bin/playground -out views.png
 ```
 
-`make build` builds `bin/playground` beside the game. `-list` prints the
-characters, the movements and the parts that can be asked for.
+`make build` builds `bin/playground` beside the game. With no `-out` the
+window opens. `-list` prints the characters, the movements and the parts
+that can be asked for.
+
+## The window
+
+![The playground's window](images/playground-window.png)
+
+| Key or mouse | What it does |
+|---|---|
+| Left, Right | The character before, the character after |
+| Up, Down | The movement before, the movement after |
+| Space | Stop the movement, or let it go |
+| `.` | Move on by one step, when the movement is stopped |
+| S | Slow motion, at a quarter of full speed |
+| L | Sun or shade |
+| F | The part to look at: body, head, torso, hands, legs |
+| Drag with the left button | Turn the camera round the character, and raise or lower it |
+| Wheel | Bring the camera nearer or take it further |
+| C | Put the camera back where it started |
+| R | Read the models folder again now |
+| Escape | Close the window |
+
+A movement with a start and an end, such as a jump or a dodge roll, plays
+over and over with a short run between.
+
+`-model`, `-motion` (or `-pose`), `-focus`, `-light` and `-models` choose
+what the window opens on.
+
+### Working with a voxel editor
+
+1. Start the window on your models folder: `./bin/playground -models models`.
+2. Open a part of your character in the voxel editor, for example
+   `models/ranger/head.vox`.
+3. Change it and save.
+4. The window reads the folder again within a second, and shows the change.
+   It keeps the same character chosen.
+
+If a character's files have a mistake, the window says what is wrong in red
+and leaves that character out. Fix the file and save: the character comes
+back. See [Making a character](models.md) for the files a character is made
+of.
 
 ## The three kinds of sheet
 
@@ -38,7 +84,7 @@ characters, the movements and the parts that can be asked for.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `-out FILE` | none | The PNG file to save. Required, unless `-list` is given |
+| `-out FILE` | none | Save a sheet to this PNG file and exit. With no `-out`, the window opens |
 | `-model N` or `-model NAME` | `1` | The character: its number in `-list`, or its name |
 | `-models DIR` | `models` | The folder of characters made in a voxel editor. See [Making a character](models.md) |
 | `-pose NAME` | `stand` | For views and a line-up: the movement to hold the character in |
@@ -49,7 +95,8 @@ characters, the movements and the parts that can be asked for.
 | `-focus PART` | `body` | The part to show: `body`, `head`, `torso`, `hands` or `legs` |
 | `-light NAME` | `sun` | `sun` for full sun, or `shade` for no sun |
 | `-cell WxH` | `360x480` | The size of one cell, in points, from 64 to 1024 each way |
-| `-lineup` | off | Make a line-up |
+| `-lineup` | off | Make a line-up. Needs `-out` |
+| `-snap FILE` | none | Save a picture of the window to this PNG file and exit. It is for checking the window itself |
 
 The movements are the same ones the game's `-pose` option takes: `stand`,
 `walk`, `run`, `sprint`, `back`, `strafe`, `jump`, `fall`, `land`, `roll`,
@@ -88,5 +135,8 @@ for, so `-every` does not change it.
   lamp light on a character yet, so the playground has none.
 - It shows characters only. Blocks, decorations and monsters are not in it
   yet.
-- It needs a graphics card and a desktop session, as the game does. It opens
-  a window that is not shown.
+- It needs a graphics card and a desktop session, as the game does. For a
+  sheet it opens a window that is not shown.
+- The window sees a change by a file's size and the time it was written. It
+  looks about three times a second, and waits for the files to stop changing
+  before it reads them.

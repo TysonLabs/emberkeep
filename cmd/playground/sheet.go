@@ -66,11 +66,17 @@ func focusOn(part string, b pose.Body) (focus, error) {
 // eye is where the camera stands to see a space from an angle, and what it
 // looks at. The character stands at the origin and faces +X; its right is +Z.
 func (f focus) eye(angle float64) (from, at [3]float32) {
-	back := f.span / 2 / math.Tan(fieldOfView/2*math.Pi/180)
-	a := angle * math.Pi / 180
 	// A little above the middle, looking down: a level view hides the tops
 	// of things, and the ground the shadow falls on.
-	const rise = 0.18
+	return f.eyeAt(angle, 0.18, 1)
+}
+
+// eyeAt is eye with the camera's height and distance chosen: rise is how
+// far above the middle it stands, as a share of its distance, and zoom is
+// its distance as a share of the one that just shows the whole space.
+func (f focus) eyeAt(angle, rise, zoom float64) (from, at [3]float32) {
+	back := f.span / 2 / math.Tan(fieldOfView/2*math.Pi/180) * zoom
+	a := angle * math.Pi / 180
 	at = [3]float32{0, float32(f.middle), 0}
 	from = [3]float32{float32(back * math.Cos(a)), float32(f.middle + back*rise), float32(back * math.Sin(a))}
 	return from, at

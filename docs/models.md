@@ -17,6 +17,11 @@ programming.
 4. Start the game from the folder that holds `models`. Press **M** to step
    through the characters. Yours come after the three built-in ones.
 
+To see each change as you save it, without starting the game again, keep
+the playground's window open while you work: `./bin/playground`. It reads
+the `models` folder again when a file in it changes. See
+[The playground](playground.md).
+
 To make a new character, copy a folder inside `models`, give the copy a new
 name, and change the `name` in its `model.json`.
 

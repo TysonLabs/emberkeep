@@ -25,7 +25,9 @@ game design, the architecture decisions, and the roadmap.
 - To check a character or a movement without the world, use the playground:
   `go run ./cmd/playground -motion run -out /tmp/run.png` saves a sheet of the
   movement moment by moment, and with no `-motion` a sheet of the character
-  from five sides. `-focus head` gives a close-up. See `docs/playground.md`.
+  from five sides. `-focus head` gives a close-up. With no `-out` it opens a
+  window; `-snap /tmp/window.png` saves a picture of that window and exits.
+  See `docs/playground.md`.
 
 ## Rules
 

@@ -15,6 +15,7 @@ import (
 var (
 	paper  = rl.NewColor(236, 236, 232, 255) // behind the cells
 	ink    = rl.NewColor(40, 44, 52, 255)    // the writing
+	warn   = rl.NewColor(150, 30, 24, 255)   // trouble with a character's files
 	sky    = rl.NewColor(156, 170, 186, 255)
 	ground = [3]float32{0.50, 0.52, 0.46}
 )
@@ -74,10 +75,23 @@ func newStage() (*stage, error) {
 
 // draw renders the character on the stage into a picture, seen from a place.
 func (s *stage) draw(into rl.RenderTexture2D, who *figure.Figure, from, at [3]float32) {
-	figure.CastShadow(who)
-	rl.SetShaderValue(s.material.Shader, s.sun, []float32{who.Sun}, rl.ShaderUniformFloat)
+	s.light(who)
 	rl.BeginTextureMode(into)
 	rl.ClearBackground(sky)
+	s.scene(who, from, at)
+	rl.EndTextureMode()
+}
+
+// light casts the character's shadow and sets the stage's light. It draws
+// into the shadow's own picture, so it comes before the view is drawn.
+func (s *stage) light(who *figure.Figure) {
+	figure.CastShadow(who)
+	rl.SetShaderValue(s.material.Shader, s.sun, []float32{who.Sun}, rl.ShaderUniformFloat)
+}
+
+// scene draws the stage and the character on it, seen from a place, into
+// whatever is being drawn into.
+func (s *stage) scene(who *figure.Figure, from, at [3]float32) {
 	rl.BeginMode3D(rl.Camera3D{
 		Position:   rl.NewVector3(from[0], from[1], from[2]),
 		Target:     rl.NewVector3(at[0], at[1], at[2]),
@@ -88,7 +102,6 @@ func (s *stage) draw(into rl.RenderTexture2D, who *figure.Figure, from, at [3]fl
 	rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity())
 	who.Draw()
 	rl.EndMode3D()
-	rl.EndTextureMode()
 }
 
 func (s *stage) unload() {
