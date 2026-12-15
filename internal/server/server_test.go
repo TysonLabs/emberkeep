@@ -419,8 +419,15 @@ func TestBuilding(t *testing.T) {
 		t.Errorf("she built %d blocks into Bob", n)
 	}
 	ann.hear()
-	if ann.chunks != 0 || ann.others[2].Pos != stand || ann.others[2].Yaw != 1 {
+	// For each place she was refused she is sent the chunk again, in case
+	// her game had placed the block in its own copy. Nothing in them has
+	// changed: hear checks her copy against the server's world.
+	if ann.chunks != 3 || ann.others[2].Pos != stand || ann.others[2].Yaw != 1 {
 		t.Errorf("refused requests sent %d chunks; Bob is at %v", ann.chunks, ann.others[2].Pos)
+	}
+	bob.hear()
+	if bob.chunks != 0 {
+		t.Errorf("Bob was sent %d chunks for what Ann was refused", bob.chunks)
 	}
 	// Requests that make no sense change nothing.
 	nan := math.NaN()
@@ -445,7 +452,7 @@ func TestBuilding(t *testing.T) {
 	}
 	ann.hear()
 	bob.hear()
-	if ann.chunks != 0 || bob.chunks != 0 || bob.others[1].Pos != ann.welcome.At {
+	if bob.chunks != 0 || bob.others[1].Pos != ann.welcome.At {
 		t.Error("requests that make no sense were passed on")
 	}
 }

@@ -174,8 +174,9 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 		p.pos = physics.Spawn(s.world, x, z).Pos
 	}
 	p.name, p.here, s.dirty = name, true, true
-	p.out = append(p.out[:0], proto.Welcome{You: p.number, Seed: s.land.Seed, Players: s.land.Players, At: p.pos})
-	for _, c := range s.world.StoredChunks() {
+	stored := s.world.StoredChunks()
+	p.out = append(p.out[:0], proto.Welcome{You: p.number, Seed: s.land.Seed, Players: s.land.Players, At: p.pos, Chunks: len(stored)})
+	for _, c := range stored {
 		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 	}
 	for _, o := range s.players {
@@ -274,6 +275,13 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			}
 		}
 		e = build.PlaceIf(s.world, r.Cell, r.Size, r.Block, may, bodies...)
+		if e.Changed == 0 {
+			// A game places the blocks in its own copy of the world before
+			// it asks, and may have thought nobody was in the way. Tell it
+			// how those chunks are, so its copy is put right.
+			s.resend(p, r.Cell, r.Size)
+			return 0
+		}
 	case proto.Chip:
 		if !finite(r.From[0], r.From[1], r.From[2], r.Dir[0], r.Dir[1], r.Dir[2], r.Reach, r.Radius) || r.Reach > MaxReach {
 			return 0
@@ -297,6 +305,26 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		}
 	}
 	return e.Changed
+}
+
+// resend gives a player the chunks that a group of blocks is in, as they
+// are now.
+func (s *Server) resend(p *player, cell [3]int, size int) {
+	low := build.Group(cell, size)
+	seen := map[[3]int]bool{}
+	for _, dx := range [2]int{0, size - 1} {
+		for _, dy := range [2]int{0, size - 1} {
+			for _, dz := range [2]int{0, size - 1} {
+				x, y, z := low[0]+dx, low[1]+dy, low[2]+dz
+				c := [3]int{x / world.ChunkSize, y / world.ChunkSize, z / world.ChunkSize}
+				if !world.InWorld(x, y, z) || seen[c] {
+					continue
+				}
+				seen[c] = true
+				p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
+			}
+		}
+	}
 }
 
 // MaxReach is the furthest a chip may be asked to reach, in blocks. It

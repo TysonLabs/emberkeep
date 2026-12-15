@@ -146,7 +146,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return reals(append(dst, tMoved), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw), nil
 	case proto.Welcome:
 		dst = u(u(u(append(dst, tWelcome), zig(m.You)), uint64(m.Seed)), zig(m.Players))
-		return reals(dst, m.At[0], m.At[1], m.At[2]), nil
+		return u(reals(dst, m.At[0], m.At[1], m.At[2]), zig(m.Chunks)), nil
 	case proto.Chunk:
 		dst = u(u(u(append(dst, tChunk), zig(m.At[0])), zig(m.At[1])), zig(m.At[2]))
 		return append(dst, m.Data...), nil
@@ -247,7 +247,7 @@ func Parse(b []byte) (any, error) {
 	case tMoved:
 		m = proto.Moved{Pos: r.place(), Yaw: r.real()}
 	case tWelcome:
-		m = proto.Welcome{You: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Players: r.int(), At: r.place()}
+		m = proto.Welcome{You: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Players: r.int(), At: r.place(), Chunks: r.int()}
 	case tChunk:
 		m = proto.Chunk{At: r.cell(), Data: r.rest()}
 	case tPlayer:

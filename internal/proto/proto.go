@@ -76,6 +76,9 @@ type Welcome struct {
 	Seed    uint32     // the seed of the land
 	Players int        // how many hexagons of land there are: one for each player the server has room for
 	At      [3]float64 // where the player's feet are
+	// Chunks is how many Chunk events follow at once: the whole world as
+	// it is now. A game has the world when it has taken that many.
+	Chunks int
 }
 
 // Chunk gives the blocks of one chunk, as world.AppendChunk writes them.

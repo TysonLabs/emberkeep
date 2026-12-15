@@ -141,6 +141,9 @@ var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
 
 // scene is everything drawn in the 3D view.
 type scene struct {
+	// others are the other players to draw this frame.
+	others []*figure.Figure
+
 	material rl.Material
 	shadowed bool  // the material has been told where the character's shadow is kept
 	fogColor int32 // shader locations
@@ -382,6 +385,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	}
 	if who != nil {
 		who.Draw()
+	}
+	for _, o := range s.others {
+		o.Draw()
 	}
 	if mark != nil {
 		mark.draw()

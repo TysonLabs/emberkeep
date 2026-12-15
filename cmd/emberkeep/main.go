@@ -16,11 +16,14 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -84,7 +87,24 @@ func main() {
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
 	exportTo := flag.String("export-models", "", "write the built-in characters to this folder as .vox files for a voxel editor, and exit")
+	join := flag.String("join", "", "play on a server: its address, as 192.168.1.20 or name:port (default: a world of your own inside this program)")
+	name := flag.String("name", "", "with -join: the name other players see, 1 to 24 letters, digits, spaces, - or _")
+	password := flag.String("password", "", "with -join: the server's password, if it has one (or set "+PasswordEnv+")")
+	key := flag.String("key", "", "with -join: the file that holds your player's key (default: player.key in the Emberkeep folder); it is made if it is not there")
 	flag.Parse()
+	joinAddr, playerName, joinPassword, keyFile = *join, *name, *password, *key
+	if joinPassword == "" {
+		joinPassword = os.Getenv(PasswordEnv)
+	}
+	if joinAddr != "" {
+		if _, ok := server.CleanName(playerName); !ok {
+			fmt.Fprintln(os.Stderr, "emberkeep: -join needs -name: 1 to 24 letters, digits, spaces, - or _")
+			os.Exit(2)
+		}
+	}
+	// With no -x or -z the player stands where the server says.
+	startAtWelcome = true
+	flag.Visit(func(f *flag.Flag) { startAtWelcome = startAtWelcome && f.Name != "x" && f.Name != "z" })
 	modelsDir = *modelsFlag
 	flag.Visit(func(f *flag.Flag) { modelsDirAsked = modelsDirAsked || f.Name == "models" })
 	if *exportTo != "" {
@@ -181,6 +201,13 @@ type game struct {
 	// The line of the last aim: from the camera, through the reticule or
 	// the cursor.
 	rayFrom, rayDir [3]float64
+
+	link   client.Link    // the line to the server; nil in a test
+	others map[int]*other // the other players, by number
+	// What the server was last told of this player, and how long ago.
+	reported    [3]float64
+	reportedYaw float64
+	sinceReport float64
 }
 
 // target is the block being aimed at, and the empty cell in front of it.
@@ -201,9 +228,9 @@ func home() (x, z float64) {
 	return x + (hx-x)/d*9, z + (hz-z)/d*9
 }
 
-// me is the number of the player at this computer. Until there is a server
-// there is one, and the others are places kept for them.
-const me = 1
+// me is the number of the player at this computer, as the server's welcome
+// gave it.
+var me = 1
 
 // may says which blocks this player may change.
 func (g *game) may(x, y, z int) bool { return g.land.MayEdit(me, x, y, z) }
@@ -553,13 +580,17 @@ func (g *game) chipAway() build.Edit {
 	if !g.reachable() {
 		return build.Edit{}
 	}
-	reach := armReach
+	return build.ChipIf(g.valley, g.rayFrom, g.rayDir, g.chipReach(), chipRadius, g.may)
+}
+
+// chipReach is how long the line of a chip is.
+func (g *game) chipReach() float64 {
 	if g.third && !g.flying {
 		// The third-person ray starts behind and above the eye, so it needs
 		// enough line to reach the same blocks as the player's arm.
-		reach += boom + boomLift
+		return armReach + boom + boomLift
 	}
-	return build.ChipIf(g.valley, g.rayFrom, g.rayDir, reach, chipRadius, g.may)
+	return armReach
 }
 
 // reachable reports whether there is a target and it is still within reach.
@@ -573,7 +604,7 @@ func (g *game) place() build.Edit {
 	if !g.reachable() {
 		return build.Edit{}
 	}
-	return build.PlaceIf(g.valley, g.target.before, g.brush, build.Palette[g.slot], g.may, g.body())
+	return build.PlaceIf(g.valley, g.target.before, g.brush, build.Palette[g.slot], g.may, g.bodies()...)
 }
 
 // work is one frame of building: the hotbar keys, then the mouse. It must
@@ -624,14 +655,23 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		}
 	}
 
+	// The game's own copy of the world is changed at once. If that changed
+	// anything, the server is asked for the same.
 	var e build.Edit
+	var ask proto.Request
 	switch {
 	case dig && g.chip:
+		ask = proto.Chip{From: g.rayFrom, Dir: g.rayDir, Reach: g.chipReach(), Radius: chipRadius}
 		e = g.chipAway()
 	case dig:
+		ask = proto.Break{Cell: g.target.hit, Size: g.brush}
 		e = g.dig()
 	case place:
+		ask = proto.Place{Cell: g.target.before, Size: g.brush, Block: build.Palette[g.slot]}
 		e = g.place()
+	}
+	if e.Changed > 0 {
+		g.tell(ask)
 	}
 	sc.remesh(g.valley, e.Chunks)
 
@@ -664,10 +704,21 @@ func (g *game) mark(captured bool) *outline {
 	return &outline{min: build.Group(g.target.hit, g.brush), size: g.brush}
 }
 
-// showcase builds a small wall with a window in front of the player, the
-// same way a player's clicks would. It is for checking building in a
-// screenshot.
+// showcase builds a small wall with a window in front of the player. It is
+// for checking building in a screenshot.
+//
+// In a world of the player's own the wall is put in the game's copy of the
+// world and the server is not asked: the wall stands across the road, where
+// no player may build, so that the picture shows the same wall whatever the
+// rules of the land become. On a server across a network the server is
+// asked, and the part it allows is what stays: that checks building for
+// real.
 func (g *game) showcase(sc *scene) {
+	tell := func(r proto.Request) {
+		if joinAddr != "" {
+			g.tell(r)
+		}
+	}
 	fx, _, fz := g.cam.Forward()
 	n := math.Hypot(float64(fx), float64(fz))
 	if n == 0 {
@@ -688,8 +739,10 @@ func (g *game) showcase(sc *scene) {
 				int(math.Floor(feet[2] + az*10 + ax*float64(col)*2)),
 			}
 			chunks = append(chunks, build.Place(g.valley, cell, 2, block, g.body()).Chunks...)
+			tell(proto.Place{Cell: cell, Size: 2, Block: block})
 			if row == 2 && (col == -1 || col == 1) {
 				chunks = append(chunks, build.Break(g.valley, cell, 2).Chunks...)
+				tell(proto.Break{Cell: cell, Size: 2})
 			}
 		}
 	}
@@ -702,6 +755,7 @@ func (g *game) showcase(sc *scene) {
 			dir := view.ScreenRay(fwd, fieldOfView*math.Pi/180, float64(windowWidth)/windowHeight, at[0], at[1])
 			for n := 0; n < int(at[2]); n++ {
 				chunks = append(chunks, build.Chip(g.valley, g.origin(), dir, 40, chipRadius).Chunks...)
+				tell(proto.Chip{From: g.origin(), Dir: dir, Reach: 40, Radius: chipRadius})
 			}
 		}
 	}
@@ -734,12 +788,26 @@ func (p *loadProgress) restart()  { p.loaded = 0 }
 
 func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int) error {
 	began := time.Now()
-	land := worldgen.New(seed, startPlayers)
-	if !land.FitsOpen(x, z, physics.HalfWidth) {
-		return errors.New("the starting place must leave the whole player on the heart or a player's land")
+	closed := errors.New("the starting place must leave the whole player on the heart or a player's land")
+	if joinAddr == "" && !startAtWelcome && !worldgen.New(seed, startPlayers).FitsOpen(x, z, physics.HalfWidth) {
+		return closed // known before any land is made
 	}
-	valley := land.Generate()
+	link, welcome, valley, early, err := enter(seed)
+	if err != nil {
+		return err
+	}
+	defer link.Close()
+	me = welcome.You
+	land := worldgen.New(welcome.Seed, welcome.Players)
+	if startAtWelcome {
+		x, z = welcome.At[0], welcome.At[2]
+	}
+	if !land.FitsOpen(x, z, physics.HalfWidth) {
+		return closed
+	}
 	g := newGame(land, valley, x, z)
+	g.link = link
+	g.hear(early)
 	g.third = third
 	if strike != "" || orbit != 0 {
 		g.strike(strike, orbit)
@@ -828,20 +896,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if rl.IsKeyPressed(rl.KeyH) && loading.done() {
 				sc.plot.toggle(valley, g.land.Grid(), hexgrid.Place(me))
 			}
-			if rl.IsKeyPressed(rl.KeyJ) && loading.done() {
-				// A player joins: their hexagon comes out of the fog, with
-				// a road to it. Everything is drawn again, as at the start.
-				if next, ok := g.land.Join(valley); ok {
-					g.changeLand(next)
-					sc.setLand(next)
-					sc.props.forget(chunks)
-					if sc.plot.shown {
-						sc.plot.show(valley, next.Grid(), hexgrid.Place(me))
-					}
-					meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
-					loading.restart()
-				}
-			}
 			if rl.IsKeyPressed(rl.KeyM) {
 				g.wear(g.model + 1)
 			}
@@ -870,6 +924,15 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if loading.done() && demo && !shown {
 			g.showcase(sc)
 			shown = true
+		}
+		// What the server says is taken only when no chunk is being meshed
+		// in the background: the meshing reads the world.
+		if loading.done() {
+			sc.remesh(valley, g.hear(link.Events()))
+		}
+		g.report(float64(rl.GetFrameTime()))
+		if err := link.Err(); err != nil {
+			return fmt.Errorf("the game lost its server: %w", err)
 		}
 
 		if benchSeconds > 0 && loading.done() {
@@ -903,6 +966,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		// screenshot leaves it out, so the picture is of the valley alone.
 		reticule := screenshot == "" || demo || (g.third && !g.flying)
 		g.lightFigure(rl.GetFrameTime())
+		sc.others = g.crowd(float64(rl.GetFrameTime()))
 		sc.draw(&g.cam, g.underwater(), g.figure(), reticule, g.mark(captured))
 		if screenshot == "" || demo {
 			brush := g.brush
@@ -953,11 +1017,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loading.loaded, loading.total, status)
 		}
 		rl.DrawText(status, 12, 36, 18, rl.RayWhite)
-		joining := fmt.Sprintf("J a player joins (%d of %d)", g.land.Players, worldgen.MaxPlayers)
-		if g.land.Players >= worldgen.MaxPlayers {
-			joining = "the land is full"
-		}
-		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), joining), 12, 108, 18, rl.RayWhite)
+		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here()), 12, 108, 18, rl.RayWhite)
 		rl.EndDrawing()
 	}
 	if screenshot != "" {
