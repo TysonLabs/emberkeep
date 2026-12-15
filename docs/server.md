@@ -127,24 +127,42 @@ not make a new world over it. It names the `.bak` file to use.
 
 ### A copy before each new version (the launcher)
 
-When you press HOST A GAME with a version that has not hosted your world
-before, the launcher copies the world first.
+When the launcher opens your world with a version that has not opened it
+before (HOST A GAME or PLAY ALONE), it copies the world first.
 
 - The copy is a folder in the launcher's folder:
   `backups/world-<date>-<time>-before-<version>`. The date and time are
   UTC. It holds `world.emberkeep` and `world.emberkeep.bak`.
-- The 5 newest copies are kept. Older ones are removed.
-- If the copy cannot be made, the server is not started and the launcher
-  says why. Free room on the disk, then press HOST A GAME again.
-- A world hosted before this feature is copied once, at the next HOST.
-- **To go back to a copy:**
-  1. Stop the server.
-  2. Open the launcher's folder: LOGS on the first screen opens `logs`,
-     and `backups` and `world` are beside it.
-  3. Copy `world.emberkeep` from the backup folder over the one in `world`.
-  4. Press HOST A GAME.
+- If the copy cannot be made, the world is not opened and the launcher
+  says why. Free room on the disk, then try again.
 - A server program that you run by hand makes no such copy. Copy
   `world.emberkeep` yourself before you update it.
+
+### WORLD BACKUPS: see the copies and put one back (the launcher)
+
+**BACKUPS** on the first screen, or **WORLD BACKUPS** on the host screen,
+lists the copies, the newest first. Each line says when the copy was made
+and why:
+
+| The line says | The copy was made |
+|---|---|
+| before version x.y.z | by itself, before that version first opened the world |
+| you made it | when you pressed BACK UP NOW |
+| before a copy was put back | by itself, before a restore |
+
+- **BACK UP NOW** copies the world as it is. It works while you play.
+- **PUT BACK** restores a copy:
+  1. Close the game and stop the server.
+  2. Press PUT BACK on the line of the copy.
+  3. Press YES, PUT IT BACK.
+- The world as it is now is copied first, so a restore can be undone: put
+  back the copy that says "before a copy was put back".
+- The copy that is put back stays in the list.
+- PUT BACK is off while the game or a server on this computer has the
+  world open. The screen says what to stop.
+- The launcher keeps the 5 newest copies made before a version, and the 5
+  newest of the other two kinds. Older ones are removed.
+- The screen lists the 5 newest copies. OPEN FOLDER shows all of them.
 
 ## The log
 

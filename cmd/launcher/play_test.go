@@ -186,7 +186,7 @@ func TestAGameThatIsRefused(t *testing.T) {
 func TestAServerTheLauncherStarts(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv(actEnv, "server")
-	p, info, err := startServer(os.Args[0], dir, "hearth")
+	p, info, err := startServer(os.Args[0], dir, "hearth", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -209,7 +209,7 @@ func TestAServerTheLauncherStarts(t *testing.T) {
 
 	t.Run("that does not stop", func(t *testing.T) {
 		t.Setenv(actEnv, "deaf")
-		p, info, err := startServer(os.Args[0], t.TempDir(), "")
+		p, info, err := startServer(os.Args[0], t.TempDir(), "", "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -224,7 +224,7 @@ func TestAServerTheLauncherStarts(t *testing.T) {
 	})
 	t.Run("that cannot listen", func(t *testing.T) {
 		t.Setenv(actEnv, "busy")
-		p, info, err := startServer(os.Args[0], t.TempDir(), "")
+		p, info, err := startServer(os.Args[0], t.TempDir(), "", "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -450,7 +450,7 @@ func TestWhereTheLogsGo(t *testing.T) {
 		t.Errorf("the launcher's log holds %q", got)
 	}
 	// A server likewise.
-	s, _, err := startServer(os.Args[0], dir, "")
+	s, _, err := startServer(os.Args[0], dir, "", "")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -224,12 +224,19 @@ func worldDir(dir string) string { return filepath.Join(dir, "world") }
 
 // startServer runs the server program. It stops when its standard input
 // is closed, which also happens if the launcher dies.
-func startServer(path, dir, password string) (*proc, *served, error) {
+//
+// addr is the address it listens on; with none it listens on every
+// address of this computer, on the usual port.
+func startServer(path, dir, password, addr string) (*proc, *served, error) {
 	world := worldDir(dir)
 	if err := os.MkdirAll(world, 0o755); err != nil {
 		return nil, nil, err
 	}
-	cmd := exec.Command(path, "-dir", world, "-stop-with-stdin")
+	args := []string{"-dir", world, "-stop-with-stdin"}
+	if addr != "" {
+		args = append(args, "-addr", addr)
+	}
+	cmd := exec.Command(path, args...)
 	cmd.Dir = dir
 	cmd.Env = environment(password, logfile.ServerEnv, logOf(dir, "server.log"))
 	stdin, err := cmd.StdinPipe()
