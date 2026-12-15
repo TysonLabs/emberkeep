@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -77,6 +78,35 @@ func newStage() (*stage, error) {
 type shown struct {
 	cast, draw func()
 	sun        float32
+	// The ground a hit reaches, when the character is in an action that
+	// hits: how far, how wide to each side in radians, and whether the hit
+	// lands at this moment.
+	reach, arc float64
+	hit        bool
+}
+
+// fan marks on the ground how far a hit reaches from a body at the middle
+// of the stage, facing +X. It is bright at the moment the hit lands.
+func fan(reach, arc float64, hit bool) {
+	if !(reach > 0) || !(arc > 0) {
+		return
+	}
+	c := rl.NewColor(214, 64, 40, 70)
+	if hit {
+		c = rl.NewColor(240, 60, 30, 200)
+	}
+	const lift = 0.02 // above the ground, so that it shows
+	const pieces = 24
+	mid := rl.NewVector3(0, lift, 0)
+	edge := func(i int) rl.Vector3 {
+		a := -arc + 2*arc*float64(i)/pieces
+		return rl.NewVector3(float32(reach*math.Cos(a)), lift, float32(reach*math.Sin(a)))
+	}
+	for i := 0; i < pieces; i++ {
+		a, b := edge(i), edge(i+1)
+		rl.DrawTriangle3D(mid, b, a, c) // seen from above
+		rl.DrawTriangle3D(mid, a, b, c) // and from below
+	}
 }
 
 func showFigure(f *figure.Figure) shown {
@@ -133,6 +163,7 @@ func (s *stage) scene(who shown, from, at [3]float32) {
 		Projection: rl.CameraPerspective,
 	})
 	rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity())
+	fan(who.reach, who.arc, who.hit)
 	who.draw()
 	rl.EndMode3D()
 }

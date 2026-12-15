@@ -216,7 +216,7 @@ func (v *viewer) advance(dt float64) {
 		}
 	}
 	if dt > 0 {
-		v.anim.Advance(pose.Motions[v.motions[v.motion]].Loop(v.clock), dt)
+		v.anim.Play(pose.Motions[v.motions[v.motion]], v.clock, dt)
 		v.clock += dt
 	}
 }
@@ -359,9 +359,15 @@ func show(dir string, asked bool, model, motion, part, hold string, sun float32,
 		who := &figure.Figure{Model: m, Pose: v.anim.Pose(), Sun: v.sun}
 		who.Main, who.Off = hands(m, v.items, v.hold)
 		rl.BeginDrawing()
-		st.light(showFigure(who))
+		s := showFigure(who)
+		if act, _, _, since := v.anim.Acting(); act != nil {
+			// Bright for a moment from when the hit lands.
+			s.reach, s.arc = act.ReachWith(length(who.Main)), act.Arc
+			s.hit = since >= act.HitTime() && since < act.HitTime()+0.08
+		}
+		st.light(s)
 		rl.ClearBackground(sky)
-		st.scene(showFigure(who), from, at)
+		st.scene(s, from, at)
 		v.words()
 		rl.EndDrawing()
 

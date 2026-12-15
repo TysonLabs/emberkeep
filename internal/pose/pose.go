@@ -77,6 +77,9 @@ type Pose struct {
 	Arm    [2]float64 // the upper arm swings forwards (positive) or back
 	ArmOut [2]float64 // the upper arm lifts out to its own side; never negative
 	Elbow  [2]float64 // the forearm folds forwards; never negative
+	// Wrist turns the weapon hand: positive raises the blade. Only an
+	// action sets it.
+	Wrist float64
 	// Tumble is how far the whole body has turned forwards, head first,
 	// about its middle: a dodge roll goes from 0 to a full turn.
 	Tumble  float64
@@ -147,6 +150,10 @@ type Animator struct {
 	fell   float64 // the downward speed on the last frame in the air
 	dodge  float64 // how far through a dodge roll, 0 to 1
 	wasAir bool
+
+	act   *Action // the action that is going, if any
+	actAt float64 // seconds since it began
+	rest  float64 // seconds since the last one ended, when one is played over and over
 }
 
 func finite(values ...float64) bool {
@@ -173,6 +180,7 @@ func (a *Animator) Advance(in Input, dt float64) {
 		return
 	}
 	dt = math.Min(dt, 0.1)
+	a.advanceAction(dt)
 	speed := math.Hypot(in.Forward, in.Right)
 	a.dodge = clamp(in.Roll, 0, 1)
 	airborne := !in.Ground && !in.Swim
@@ -502,6 +510,9 @@ func (a *Animator) Pose() Pose {
 	// A landing crouch keeps the feet down.
 	grounded += lift * a.moving * a.run() * math.Abs(a.ahead) * (1 - clamp(a.crouch, 0, 1))
 	p.Hips = grounded + (b.HipHeight()-grounded)*free
+
+	// An action takes the arms; a dodge roll, below, tucks them in over it.
+	a.overlay(&p)
 
 	// A dodge roll: the body tucks into a ball, low to the ground, and turns
 	// right over. The tuck is gone at both ends, so the roll starts and ends
