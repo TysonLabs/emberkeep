@@ -48,6 +48,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
 | `internal/vox` | Reads and writes MagicaVoxel `.vox` files, checking every length in a file it reads. No graphics library dependency |
 | `internal/rig` | A skeleton: bones in a tree, each turning about its joint. Works out where every bone is from how far each is turned. Knows nothing about people, and has no graphics library dependency |
+| `internal/combat` | The rules of fighting: a weapon's basic attack and skills, aiming a skill and confirming it, the wait after a use, and the squares of ground a blow covers. No graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming. No graphics library dependency |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. No graphics library dependency |
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values for now; their form as bytes is not written |

@@ -49,7 +49,7 @@ are built first, in this order. Each step can be seen in
 | A | The playground: see a character on its own, in a window or as sheets of pictures | Done |
 | B | A general skeleton, so that a body is a list of bones and not fixed code | Done |
 | C | Weapons and shields as items that any character can hold | Done |
-| D | Actions on top of movement: a swing, a thrust, a block, a cast, each with a wind-up, a hit moment and a recovery. The playground shows the hit moment and the reach | Done in the playground: first drafts of five actions. The game does not start them yet |
+| D | Actions on top of movement: a swing, a thrust, a block, a cast, each with a wind-up, a hit moment and a recovery. The playground shows the hit moment and the reach | Done in the playground: first drafts of six actions. The game starts two of them in fighting mode, the slash and the shield slam; they hit nothing yet |
 | E | Items from files, so a weapon can be made in a voxel editor | Not started |
 | F | Armour as items: a helmet or a chest piece that moves between characters | Not started |
 | G | A creature that is not a person, with its skeleton described in a file | Part done: the Cinderhound walks, gallops and bites in the playground, on the same skeleton and hit code as a person. Its skeleton and sculpt are in the program, not in a file, and the game does not place it yet |

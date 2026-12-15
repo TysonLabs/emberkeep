@@ -10,6 +10,7 @@ import (
 	"math"
 	"os"
 	"runtime"
+	"strings"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -18,6 +19,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
@@ -79,6 +81,8 @@ func main() {
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
+	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
+	aim := flag.Int("aim", 0, "with -fight: the skill that is aimed at the start, from 1")
 	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
 	style := flag.String("look", "lit", "how the world is lit: lit (sun, shadows and ground cover) or plain (every face lit the same, no ground cover)")
@@ -163,7 +167,11 @@ func main() {
 	if *logTo != "" || (*screenshot == "" && *bench == 0) {
 		startLog(logPath(*logTo))
 	}
-	err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo, *strike, *orbit, *design-1)
+	if *aim != 0 && (!*fight || *aim < 1 || *aim > len(combat.SwordAndShield.Skills)) {
+		fmt.Fprintf(os.Stderr, "emberkeep: -aim needs -fight, and is from 1 to %d\n", len(combat.SwordAndShield.Skills))
+		os.Exit(2)
+	}
+	err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo, *strike, *orbit, *design-1, *fight, *aim)
 	if err != nil {
 		glog.Printf("stopped with an error: %v", err)
 		glog.Close()
@@ -201,6 +209,11 @@ type game struct {
 	anim   pose.Animator
 	sun    float32 // how much of the sun reaches the character, smoothed
 	model  int     // which of the character designs is shown
+
+	mode    mode           // what the hands are for: building or fighting
+	fight   combat.Fighter // the weapon, the skill that is aimed, and the waits
+	said    string         // a line for the player, and how long it still shows
+	saidFor float64
 
 	slot   int         // the chosen hotbar slot
 	brush  int         // the brush size, in blocks
@@ -252,6 +265,7 @@ func (g *game) open(x, z float64) bool { return g.land.FitsOpen(x, z, physics.Ha
 
 func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
 	g := &game{valley: valley, land: land, brush: build.DefaultSize, sun: 1}
+	g.fight.Hold(combat.SwordAndShield)
 	g.player = physics.Spawn(valley, x, z)
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
@@ -331,6 +345,12 @@ func (g *game) figure() *figure.Figure {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
+	// A character that builds holds what its gear set came with. One that
+	// fights holds the sword and the shield.
+	main, off := models[g.model].Weapon, models[g.model].Shield
+	if g.mode == fighting {
+		main, off = arms(&models[g.model])
+	}
 	return &figure.Figure{
 		Model: &models[g.model],
 		X:     float32(g.eye[0]),
@@ -339,8 +359,8 @@ func (g *game) figure() *figure.Figure {
 		Yaw:   float32(g.turned),
 		Pose:  g.anim.Pose(),
 		Sun:   g.sun,
-		Main:  models[g.model].Weapon,
-		Off:   models[g.model].Shield,
+		Main:  main,
+		Off:   off,
 	}
 }
 
@@ -497,6 +517,8 @@ const turnRate = 20.0
 // animate moves the character's animation on by dt seconds from what the
 // body is doing now.
 func (g *game) animate(dt float64) {
+	g.fight.Advance(dt)
+	g.saidFor = math.Max(0, g.saidFor-dt)
 	if g.third {
 		g.turned = pose.Turn(g.turned, g.bodyAim, turnRate, dt)
 	} else {
@@ -627,6 +649,10 @@ func (g *game) place() build.Edit {
 // button repeats. In third person the free cursor aims and a click acts: a
 // drag turns the view, so it must not also dig.
 func (g *game) work(sc *scene, captured bool, dt float32) {
+	if g.mode == fighting {
+		g.fightWork(captured, dt)
+		return
+	}
 	for i := range build.Palette {
 		if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
 			g.slot = i
@@ -637,7 +663,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	} else if wheel < 0 {
 		g.slot = build.Turn(g.slot, 1)
 	}
-	if rl.IsKeyPressed(rl.KeyB) {
+	if rl.IsKeyPressed(rl.KeyR) { // B changes the mode
 		g.brush = build.NextSize(g.brush)
 	}
 	if rl.IsKeyPressed(rl.KeyC) {
@@ -704,7 +730,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 // person it goes while a button is held, once the press is no longer a
 // click, because the cursor is hidden and the view is turning.
 func (g *game) mark(captured bool) *outline {
-	if !g.target.ok {
+	if !g.target.ok || g.mode == fighting {
 		return nil
 	}
 	if g.third && !g.flying && captured {
@@ -798,7 +824,7 @@ func (p loadProgress) done() bool { return p.loaded == p.total }
 func (p *loadProgress) add(n int) { p.loaded += n }
 func (p *loadProgress) restart()  { p.loaded = 0 }
 
-func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int) error {
+func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int, fight bool, aim int) error {
 	began := time.Now()
 	closed := errors.New("the starting place must leave the whole player on the heart or a player's land")
 	if joinAddr == "" && !startAtWelcome && !worldgen.New(seed, startPlayers).FitsOpen(x, z, physics.HalfWidth) {
@@ -821,6 +847,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	g.link = link
 	g.hear(early)
 	g.third = third
+	if fight {
+		g.mode = fighting
+		g.fight.Aim(aim)
+	}
 	if strike != "" || orbit != 0 {
 		g.strike(strike, orbit)
 	}
@@ -925,6 +955,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if rl.IsKeyPressed(rl.KeyM) {
 				g.wear(g.model + 1)
 			}
+			if rl.IsKeyPressed(rl.KeyB) {
+				g.changeMode()
+			}
 			if want := g.wantsMouse(toggled); want != captured {
 				captured = want
 				if captured {
@@ -993,14 +1026,22 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		reticule := screenshot == "" || demo || (g.third && !g.flying)
 		g.lightFigure(rl.GetFrameTime())
 		sc.others = g.crowd(float64(rl.GetFrameTime()))
+		sc.ground = g.cover()
 		sc.draw(&g.cam, g.underwater(), g.figure(), reticule, g.mark(captured))
-		if screenshot == "" || demo {
-			brush := g.brush
-			if g.chip {
-				brush = 0
-			}
+		if screenshot == "" || demo || g.mode == fighting {
 			sc.hud.Begin()
-			sc.drawBuildBar(build.Palette, g.slot, brush)
+			if g.mode == fighting {
+				sc.drawFightBar(g)
+			} else {
+				brush := g.brush
+				if g.chip {
+					brush = 0
+				}
+				sc.drawBuildBar(build.Palette, g.slot, brush)
+			}
+			if g.saidFor > 0 {
+				sc.drawSaid(g.said)
+			}
 			sc.hud.End()
 		}
 
@@ -1031,8 +1072,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			help = "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc quit"
 			tools = "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		}
+		tools = strings.Replace(tools, "B brush size", "R brush size", 1) + "   B fighting mode"
+		if g.mode == fighting {
+			tools = "Left click swing   1 aim the shield slam: left click uses it, right click cancels   B build mode"
+		}
 		if !loading.done() {
-			tools = "Building starts when the land has loaded"
+			tools = "Building and fighting start when the land has loaded"
 		}
 		if stalled {
 			tools = "The land has stopped loading. Close the game and start it again; the log says what happened"
