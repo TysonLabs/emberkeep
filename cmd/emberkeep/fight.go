@@ -8,6 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -57,6 +58,7 @@ func (g *game) changeMode() {
 	g.taps = [2]view.Tap{}
 	g.repeat = 0
 	g.changingMode = true
+	g.tell(proto.Stance{Fighting: g.mode == fighting})
 }
 
 // modeButtons suppresses a mouse press that was already held when the mode
@@ -82,9 +84,89 @@ func (g *game) free() bool {
 
 // attack is a click of the attack button: the skill that is aimed, or the
 // basic attack. It reports whether a blow started.
+//
+// The server is told that the blow starts, and with which skill. It works
+// out what the blow lands on.
 func (g *game) attack() bool {
-	s := g.fight.Click(g.free())
-	return s != nil && g.anim.Start(s.Act)
+	s, n := g.fight.Use(g.free())
+	if s == nil || !g.anim.Start(s.Act) {
+		return false
+	}
+	g.tell(proto.Strike{Skill: n, Yaw: g.turned})
+	return true
+}
+
+// seen is a thing in the world that is not a player, as this game shows
+// it.
+type seen struct {
+	kind         int
+	pos          [3]float64
+	yaw          float64
+	health, most int
+	struck       float64 // seconds since a blow last landed on it
+	marks        []mark  // the harm of the last blows, on their way up
+}
+
+// mark is the harm of one blow, shown over a thing for a moment.
+type mark struct {
+	harm int
+	mine bool    // the blow was this player's
+	age  float64 // seconds
+}
+
+// How a blow on a thing is shown.
+const (
+	markTime  = 0.9 // seconds a blow's harm shows
+	maxMarks  = 8   // the most that show over one thing
+	maxThings = 256 // the most things a game keeps: a server has far fewer
+	neverHit  = 1e9 // the time since a blow, for a thing no blow has landed on
+)
+
+// sees takes what the server says of a thing: a new one, or one that has
+// changed.
+func (g *game) sees(e proto.Thing) {
+	if e.Kind != proto.Dummy || !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw) || e.Most < 1 || e.Health < 0 || e.Health > e.Most {
+		return
+	}
+	t := g.things[e.ID]
+	if t == nil {
+		if len(g.things) >= maxThings {
+			return
+		}
+		if g.things == nil {
+			g.things = map[int]*seen{}
+		}
+		t = &seen{struck: neverHit}
+		g.things[e.ID] = t
+	}
+	t.kind, t.pos, t.yaw, t.health, t.most = e.Kind, e.Pos, e.Yaw, e.Health, e.Most
+}
+
+// hurts takes a blow that landed on a thing.
+func (g *game) hurts(e proto.Hurt) {
+	t := g.things[e.ID]
+	if t == nil || e.Harm < 0 || e.Health < 0 || e.Health > t.most {
+		return
+	}
+	t.health, t.struck = e.Health, 0
+	if len(t.marks) == maxMarks {
+		t.marks = t.marks[1:]
+	}
+	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me})
+}
+
+// ageThings lets time pass for what is shown of blows on things.
+func (g *game) ageThings(dt float64) {
+	for _, t := range g.things {
+		t.struck = math.Min(neverHit, t.struck+dt)
+		keep := t.marks[:0]
+		for _, m := range t.marks {
+			if m.age += dt; m.age < markTime {
+				keep = append(keep, m)
+			}
+		}
+		t.marks = keep
+	}
 }
 
 // fightWork is one frame of fighting: the keys that aim a skill, then the
@@ -135,14 +217,6 @@ func arms(own *figure.Model) (main, off *figure.Item) {
 	return main, off
 }
 
-// length gives how far an item reaches past the hand.
-func length(it *figure.Item) float64 {
-	if it == nil {
-		return 0
-	}
-	return it.Hi[1]
-}
-
 // groundShape is a shape on the ground: the squares a blow covers.
 type groundShape struct {
 	squares [][3]float32 // the lowest corner of each, at the height of the ground
@@ -185,19 +259,20 @@ func (g *game) cover() *groundShape {
 	if g.mode != fighting || g.flying {
 		return nil
 	}
-	var main *figure.Item // with no models, as in a test, the hand is empty
-	if g.model < len(models) {
-		main, _ = arms(&models[g.model])
+	// The reach is the rules', as the server judges it.
+	long := 0.0
+	if w := g.fight.Weapon(); w != nil {
+		long = w.Length
 	}
 	var reach, arc float64
 	var colour rl.Color
 	if act, _, _, since := g.anim.Acting(); act != nil && act.Reach > 0 {
-		reach, arc, colour = act.ReachWith(length(main)), act.Arc, blowColour
+		reach, arc, colour = act.ReachWith(long), act.Arc, blowColour
 		if since >= act.HitTime() && since < act.HitTime()+hitGlow {
 			colour = hitColour
 		}
 	} else if s, _ := g.fight.Aimed(); s != nil {
-		reach, arc, colour = s.Act.ReachWith(length(main)), s.Act.Arc, aimColour
+		reach, arc, colour = s.Act.ReachWith(long), s.Act.Arc, aimColour
 	} else {
 		return nil
 	}

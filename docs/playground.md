@@ -147,7 +147,8 @@ An action is a swing, a block or a spell. It has three parts:
 These are first drafts of the shapes and times. They are in
 `internal/pose/action.go`. The game uses two of them, in fighting mode: the
 slash is the basic attack of the sword and shield, and the slam is its
-first skill (see "Fighting" in the README). There is nothing to hit yet.
+first skill (see "Fighting" in the README). The server works out what a
+blow lands on at its hit moment.
 
 A dodge roll is shown from its start to its end across the moments asked
 for, so `-every` does not change it.

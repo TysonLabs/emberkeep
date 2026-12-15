@@ -141,6 +141,8 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 
 // other is another player on the server, as this game shows them.
 type other struct {
+	fighting bool // their weapon is out
+
 	name   string
 	pos    [3]float64 // where the server last said their feet are
 	shown  [3]float64 // where they are drawn: it follows pos
@@ -193,6 +195,21 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			o.name, o.pos, o.yaw = e.Name, e.Pos, e.Yaw
 		case proto.Gone:
 			delete(g.others, e.Who)
+		case proto.Stanced:
+			if o := g.others[e.Who]; o != nil {
+				o.fighting = e.Fighting
+			}
+		case proto.Blow:
+			// The other player's body does the blow. What it lands on is
+			// the server's to say.
+			if o, s := g.others[e.Who], g.fight.Weapon().Pick(e.Skill); o != nil && s != nil {
+				o.fighting = true
+				o.anim.Start(s.Act)
+			}
+		case proto.Thing:
+			g.sees(e)
+		case proto.Hurt:
+			g.hurts(e)
 		}
 	}
 	if !differs {
@@ -259,14 +276,18 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		vx, vz := step[0]/dt, step[2]/dt
 		o.anim.Advance(pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true}, dt)
 		m := &models[0]
+		main, off := m.Weapon, m.Shield
+		if o.fighting {
+			main, off = arms(m)
+		}
 		out = append(out, &figure.Figure{
 			Model: m,
 			X:     float32(o.shown[0]), Y: float32(o.shown[1]), Z: float32(o.shown[2]),
 			Yaw:  float32(o.turned),
 			Pose: o.anim.Pose(),
 			Sun:  1,
-			Main: m.Weapon,
-			Off:  m.Shield,
+			Main: main,
+			Off:  off,
 		})
 	}
 	return out
