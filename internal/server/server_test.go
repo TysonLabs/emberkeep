@@ -128,7 +128,8 @@ func TestANewServer(t *testing.T) {
 func TestNames(t *testing.T) {
 	for in, want := range map[string]string{
 		"Tyson": "Tyson", "  Sir   Bob ": "Sir Bob", "a": "a", "x_y-9": "x_y-9", "Zoë": "Zoë",
-		"123456789012345678901234": "123456789012345678901234",
+		"123456789012345678901234":         "123456789012345678901234",
+		strings.Repeat("界", proto.MaxName): strings.Repeat("界", proto.MaxName),
 	} {
 		if got, ok := CleanName(in); !ok || got != want {
 			t.Errorf("%q became %q, %v", in, got, ok)
@@ -138,6 +139,23 @@ func TestNames(t *testing.T) {
 		if got, ok := CleanName(in); ok {
 			t.Errorf("%q was allowed, as %q", in, got)
 		}
+	}
+}
+
+func TestAMultibyteNameIsSaved(t *testing.T) {
+	name := strings.Repeat("界", proto.MaxName)
+	s := newServer(t, 1)
+	join(t, s, name)
+	var saved bytes.Buffer
+	if _, err := s.Snapshot().WriteTo(&saved); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := Load(bytes.NewReader(saved.Bytes()), 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := loaded.players[0].name; got != name {
+		t.Errorf("saved name is %q, want %q", got, name)
 	}
 }
 
@@ -454,5 +472,32 @@ func TestBuilding(t *testing.T) {
 	bob.hear()
 	if bob.chunks != 0 || bob.others[1].Pos != ann.welcome.At {
 		t.Error("requests that make no sense were passed on")
+	}
+}
+
+func TestResendIncludesChunksWhoseFacesMayChange(t *testing.T) {
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	ann.hear() // the welcome and initial world
+
+	// A game may have optimistically placed this block before the server
+	// refuses it. At the low corner of a chunk, removing it can reveal a
+	// face in each of the three neighbouring chunks, so those meshes must
+	// be rebuilt too.
+	s.resend(s.at(ann.who), [3]int{world.ChunkSize, world.ChunkSize, world.ChunkSize}, 1)
+	got := map[[3]int]bool{}
+	for _, e := range s.Events(ann.who) {
+		if c, ok := e.(proto.Chunk); ok {
+			got[c.At] = true
+		}
+	}
+	want := [][3]int{{1, 1, 1}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0}}
+	if len(got) != len(want) {
+		t.Fatalf("resent chunks are %v, want %v", got, want)
+	}
+	for _, c := range want {
+		if !got[c] {
+			t.Errorf("chunk %v was not resent", c)
+		}
 	}
 }

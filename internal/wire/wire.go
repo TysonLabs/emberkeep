@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"unicode/utf8"
 
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -225,11 +226,16 @@ func (r *reader) block() world.BlockID { return world.BlockID(r.byte()) }
 
 func (r *reader) name() string {
 	n := r.uint()
-	if n > proto.MaxName {
+	if n > proto.MaxNameBytes {
 		r.bad = true
 		return ""
 	}
-	return string(r.take(int(n)))
+	b := r.take(int(n))
+	if !utf8.Valid(b) || utf8.RuneCount(b) > proto.MaxName {
+		r.bad = true
+		return ""
+	}
+	return string(b)
 }
 
 // Parse reads one message from its bytes. The whole of b must be the

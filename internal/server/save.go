@@ -177,7 +177,7 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	for i := 0; i < count && failed == nil; i++ {
 		p := &player{number: i + 1}
 		copy(p.key[:], bytes(32))
-		raw := string(bytes(num(proto.MaxName)))
+		raw := string(bytes(num(proto.MaxNameBytes)))
 		name, ok := CleanName(raw)
 		p.pos = [3]float64{real(), real(), real()}
 		p.yaw = real()
