@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/rig"
 )
 
 // Fine-voxel characters: every body part and piece of gear is a small model
@@ -297,13 +298,12 @@ var gearSets = []gear{
 // body, 47 voxels tall and about six heads high.
 var voxBody = pose.Standard
 
-// voxParts is a sculpted character on the graphics card.
+// voxParts is a sculpted character on the graphics card: a part for each
+// bone that has one, and what it holds.
 type voxParts struct {
-	hips, torso, head rl.Mesh
-	thigh, shin       [2]rl.Mesh // right, left
-	upperArm, forearm [2]rl.Mesh
-	weapon, shield    rl.Mesh
-	weaponTilt        float64 // how far the weapon is raised from pointing straight ahead
+	bones          [pose.BoneCount]rl.Mesh
+	weapon, shield rl.Mesh
+	weaponTilt     float64 // how far the weapon is raised from pointing straight ahead
 }
 
 // bone is the colour of horn and spikes.
@@ -919,11 +919,17 @@ func (s *gear) sculpt() *sculpt {
 
 // upload puts the sculpt on the graphics card. The window must be open.
 func (c *sculpt) upload() *voxParts {
-	pair := func(g *grid) [2]rl.Mesh { return [2]rl.Mesh{g.mesh(), g.mirror().mesh()} }
-	p := &voxParts{
-		hips: c.hips.mesh(), torso: c.torso.mesh(), head: c.head.mesh(),
-		thigh: pair(c.thigh), shin: pair(c.shin), upperArm: pair(c.upperArm), forearm: pair(c.forearm),
-		weapon: c.weapon.mesh(), weaponTilt: c.weaponTilt,
+	p := &voxParts{weapon: c.weapon.mesh(), weaponTilt: c.weaponTilt}
+	p.bones[pose.BonePelvis], p.bones[pose.BoneTorso], p.bones[pose.BoneHead] = c.hips.mesh(), c.torso.mesh(), c.head.mesh()
+	// The left of each pair is the right in a mirror.
+	for _, pair := range []struct {
+		g           *grid
+		right, left int
+	}{
+		{c.thigh, pose.BoneThighR, pose.BoneThighL}, {c.shin, pose.BoneShinR, pose.BoneShinL},
+		{c.upperArm, pose.BoneUpperArmR, pose.BoneUpperArmL}, {c.forearm, pose.BoneForearmR, pose.BoneForearmL},
+	} {
+		p.bones[pair.right], p.bones[pair.left] = pair.g.mesh(), pair.g.mirror().mesh()
 	}
 	if c.shield != nil {
 		p.shield = c.shield.mesh()
@@ -991,73 +997,50 @@ func lightFigure(sun float32) {
 	rl.SetShaderValue(voxMaterial.Shader, voxSunShare, []float32{sun}, rl.ShaderUniformFloat)
 }
 
-// How the wrist keeps the weapon level: past wristFree radians of bend in
-// the elbow, it takes up wristGive of the rest.
-const (
-	wristFree = 0.35
-	wristGive = 0.8
-)
+// Where the shield sits on the hand that carries it, in blocks.
+var shieldAt = rig.Shift(0, 3*vox, -3.5*vox)
 
-// part draws one sculpted part at the current joint.
-func part(m rl.Mesh) {
+// drawOrder is the order the parts are drawn in. Where two parts share a
+// face, such as the top of a thigh inside the hips, the one drawn first
+// shows: the legs go before the hips, so the hem of a tunic does not hide
+// them.
+var drawOrder = [...]int{
+	pose.BoneThighR, pose.BoneShinR, pose.BoneThighL, pose.BoneShinL, pose.BonePelvis, pose.BoneTorso,
+	pose.BoneUpperArmR, pose.BoneForearmR, pose.BoneUpperArmL, pose.BoneForearmL, pose.BoneHead,
+}
+
+// part draws one sculpted part where a bone is.
+func part(m rl.Mesh, at rig.Mat) {
 	if m.VertexCount > 0 {
-		rl.DrawMesh(m, partMaterial, identity)
+		rl.DrawMesh(m, partMaterial, matrix(at))
 	}
 }
 
-// draw renders a sculpted character in a pose with the hips at the origin,
-// facing +X. It hangs the parts on the same joints as the box characters.
-func (v *voxParts) draw(b *pose.Body, p *pose.Pose) {
+// matrix gives a placing to the graphics library.
+func matrix(m rig.Mat) rl.Matrix {
+	return rl.Matrix{
+		M0: float32(m[0]), M4: float32(m[1]), M8: float32(m[2]), M12: float32(m[9]),
+		M1: float32(m[3]), M5: float32(m[4]), M9: float32(m[5]), M13: float32(m[10]),
+		M2: float32(m[6]), M6: float32(m[7]), M10: float32(m[8]), M14: float32(m[11]),
+		M15: 1,
+	}
+}
+
+// draw renders a sculpted character whose bones have been placed.
+func (v *voxParts) draw(placed []rig.Mat) {
 	// Anything queued by the flat-shape drawing must go first: meshes are
 	// drawn at once.
 	rl.DrawRenderBatchActive()
-	thigh, torso := float32(b.Thigh), float32(b.Torso)
-	// The hips, and the legs with them, turn against the shoulders.
-	rl.PushMatrix()
-	swivel(p.HipTwist)
-	for i, side := range [2]float32{1, -1} {
-		rl.PushMatrix()
-		rl.Translatef(0, 0, side*3.5*vox)
-		tilt(-float64(side) * p.HipOut[i])
-		pitch(p.Hip[i])
-		part(v.thigh[i])
-		rl.Translatef(0, -thigh, 0)
-		pitch(-p.Knee[i])
-		part(v.shin[i])
-		rl.PopMatrix()
-	}
-	part(v.hips)
-	rl.PopMatrix()
-
-	pitch(-p.Lean)
-	tilt(p.Roll)
-	swivel(p.Twist)
-	part(v.torso)
-	for i, side := range [2]float32{1, -1} {
-		rl.PushMatrix()
-		rl.Translatef(0, torso-2*vox, side*8*vox)
-		tilt(-float64(side) * p.ArmOut[i])
-		pitch(p.Arm[i])
-		part(v.upperArm[i])
-		rl.Translatef(0, -float32(b.UpperArm), 0)
-		pitch(p.Elbow[i])
-		part(v.forearm[i])
-		rl.Translatef(0, -float32(b.Forearm)+1.5*vox, 0)
-		if i == pose.Right {
-			// The weapon points ahead and up. The wrist gives as the elbow
-			// bends, so a runner's bent arm does not point it at the sky.
-			pitch(-math.Pi/2 + v.weaponTilt - wristGive*math.Max(0, p.Elbow[i]-wristFree))
-			part(v.weapon)
-		} else if v.shield.VertexCount > 0 {
-			rl.Translatef(0, 3*vox, side*3.5*vox)
-			part(v.shield)
+	for _, bone := range drawOrder {
+		part(v.bones[bone], placed[bone])
+		switch bone {
+		case pose.BoneForearmR:
+			// The weapon points ahead and up from the hand.
+			part(v.weapon, placed[pose.BoneHandR].Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: -math.Pi/2 + v.weaponTilt})))
+		case pose.BoneForearmL:
+			part(v.shield, placed[pose.BoneHandL].Then(shieldAt))
 		}
-		rl.PopMatrix()
 	}
-	rl.Translatef(0, torso+float32(b.Neck), 0)
-	swivel(p.HeadYaw)
-	pitch(p.HeadPitch)
-	part(v.head)
 }
 
 // ready says the shader, the material and the shadow's picture are made.
@@ -1100,10 +1083,10 @@ func Load(dir string, asked bool, report io.Writer) []Model {
 	var models []Model
 	for i := range gearSets {
 		s := &gearSets[i]
-		models = append(models, Model{Name: s.name, Note: s.note, Body: voxBody, vox: s.sculpt().upload()})
+		models = append(models, newModel(s.name, s.note, s.sculpt().upload()))
 	}
 	for _, m := range loadModelFiles(dir, asked, report) {
-		models = append(models, Model{Name: m.name, Note: m.note, Body: voxBody, vox: m.sculpt.upload()})
+		models = append(models, newModel(m.name, m.note, m.sculpt.upload()))
 	}
 	return models
 }
@@ -1120,9 +1103,9 @@ func Unload(models []Model) {
 }
 
 func (v *voxParts) unload() {
-	all := []*rl.Mesh{&v.hips, &v.torso, &v.head, &v.weapon, &v.shield}
-	for i := 0; i < 2; i++ {
-		all = append(all, &v.thigh[i], &v.shin[i], &v.upperArm[i], &v.forearm[i])
+	all := []*rl.Mesh{&v.weapon, &v.shield}
+	for i := range v.bones {
+		all = append(all, &v.bones[i])
 	}
 	for _, m := range all {
 		if m.VertexCount > 0 {

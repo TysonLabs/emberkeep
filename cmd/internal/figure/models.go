@@ -12,6 +12,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/rig"
 )
 
 // Model is a character in one set of gear, sculpted and on the graphics
@@ -20,19 +21,19 @@ type Model struct {
 	Name string
 	Note string // one line to show the player
 	Body pose.Body
+	Rig  *rig.Rig // its skeleton
 	vox  *voxParts
+
+	// Room that is used again each time the character is placed.
+	stance rig.Stance
+	placed []rig.Mat
+}
+
+func newModel(name, note string, parts *voxParts) Model {
+	return Model{Name: name, Note: note, Body: voxBody, Rig: voxBody.Rig(), vox: parts}
 }
 
 func rgb(r, g, b uint8) rl.Color { return rl.NewColor(r, g, b, 255) }
-
-// Turns about the character's axes, by an angle in radians.
-func pitch(a float64)  { rl.Rotatef(float32(a)*rl.Rad2deg, 0, 0, 1) }  // positive lifts what points forwards
-func tilt(a float64)   { rl.Rotatef(float32(a)*rl.Rad2deg, 1, 0, 0) }  // positive tips the top to the right
-func swivel(a float64) { rl.Rotatef(-float32(a)*rl.Rad2deg, 0, 1, 0) } // positive turns to the right
-
-// draw renders the character in a pose with the hips at the origin, facing
-// +X. It must be called inside the 3D view.
-func (m *Model) draw(p *pose.Pose) { m.vox.draw(&m.Body, p) }
 
 // Figure is a character as seen from outside: which Model it is, where the
 // feet of its body are, which way it faces in radians, and its pose. Sun is
@@ -52,21 +53,42 @@ func (f *Figure) Draw() {
 	f.body()
 }
 
+// frame is where the character's skeleton stands in the world: at the
+// hips, facing the way the character faces.
+func (f *Figure) frame() rig.Mat {
+	p := &f.Pose
+	// A yaw of 0 faces +X, and a positive yaw turns towards +Z.
+	m := rig.Shift(float64(f.X), float64(f.Y)+p.Hips, float64(f.Z)).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(f.Yaw)}))
+	if p.Tumble != 0 {
+		// A dodge roll turns the whole body over, about the middle of the
+		// ball it is tucked into, which is a little above the hips.
+		ball := f.Model.Body.Torso * 0.4
+		m = m.Then(rig.Shift(0, ball, 0)).Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: -p.Tumble})).Then(rig.Shift(0, -ball, 0))
+	}
+	return m
+}
+
+// place works out where every bone of the character is in the world.
+func (f *Figure) place() []rig.Mat {
+	m := f.Model
+	m.stance = f.Pose.Stance(m.stance)
+	m.placed = m.Rig.Place(m.stance, f.frame(), m.placed)
+	return m.placed
+}
+
+// Where gives the place in the world of a bone's joint, by the bone's
+// name, and whether the character has that bone.
+func (f *Figure) Where(bone string) (at [3]float64, ok bool) {
+	i, ok := f.Model.Rig.Find(bone)
+	if !ok {
+		return at, false
+	}
+	return f.place()[i].Origin(), true
+}
+
 // body draws the character's parts with whatever material is in use.
 func (f *Figure) body() {
-	p := &f.Pose
-	rl.PushMatrix()
-	rl.Translatef(f.X, f.Y+float32(p.Hips), f.Z)
-	// A yaw of 0 faces +X, and a positive yaw turns towards +Z.
-	swivel(float64(f.Yaw))
-	// A dodge roll turns the whole body over, about the middle of the ball
-	// it is tucked into, which is a little above the hips.
-	ball := float32(f.Model.Body.Torso) * 0.4
-	rl.Translatef(0, ball, 0)
-	pitch(-p.Tumble)
-	rl.Translatef(0, -ball, 0)
-	f.Model.draw(p)
-	rl.PopMatrix()
+	f.Model.vox.draw(f.place())
 }
 
 func shaderLoadFailed(id, defaultID uint32) bool {
