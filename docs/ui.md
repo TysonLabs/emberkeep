@@ -219,6 +219,36 @@ For both bars:
 - **A second bar,** smaller or hidden by default, for consumables and
   utility. Optional.
 
+### HUD
+
+Decided with the design lead and the owner, 15 December 2026 (issue
+#79). Sizes are at 1280 by 720.
+
+- **In build mode only what is about building shows:** the build bar,
+  and the lines that answer the player. The player's health, the dodge
+  and the health over things are left out. The hearth's key hint (T)
+  stays in both modes: it is how a player travels.
+- **The player's health,** in fighting mode: top left, 16 px from the
+  edges. A bar 280 by 20 in a frame 296 by 32 with gold corners, and
+  "n / most" in 18 px, 8 px to its right. Green (`good`); below 25% it
+  turns `danger` and pulses from full to 70% opacity and back each
+  second. It keeps a `trail` of what was lost, as the health over a
+  target does. **The server does not hurt players yet,** so the bar is
+  always whole; it shows a loss as soon as one is told.
+- **The dodge,** in fighting mode: a 64 by 64 slot, 16 px to the right of
+  the fighting bar, its foot level with the bar's. A roll mark, the key
+  cap "Shift", and "Dodge" above it. A gold ring when a roll is ready;
+  after a roll, a dark sweep (black at 67%) over what is left of the wait,
+  clearing clockwise from the top.
+- **Debug text** (the keys, the frame rate, the gear set and whose land
+  this is) is hidden at the start. F3 shows and hides it. While it is
+  hidden, "F3 debug" shows at the bottom left in `textDim` at 70%, with a
+  thin dark outline. The design asked for 40%, which could not be read
+  over sand. A message about the land loading always shows.
+- Small text on the HUD that lies over the world, such as "Dodge", has a
+  thin dark outline so it reads over bright ground.
+- **Not built:** the small map at the top right (see issue #68).
+
 ### Hit feedback
 
 Decided with the design lead (issue #78). The owner had not chosen
@@ -360,7 +390,8 @@ Not chosen: see "Open decisions".
 | Fighting bar | Drawn with the kit: four skill slots (one in use), the wait counting down on a slot, FIGHTING MODE or AIMING tag, LMB and RMB hints, the B key with the mode it leads to (dim away from the player's own land), and a line that tells the player why something was refused | `cmd/emberkeep/fightbar.go` |
 | Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
-| HUD text | Lines of plain white text, top left: help, status, tools | `cmd/emberkeep/main.go` |
+| HUD | In fighting mode: the player's health at the top left and the dodge beside the fighting bar. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go` |
+| Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, keyboard focus, UI scale 100% to 150%. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
 | Launcher | Eight screens: home, join, host, hosting, files, worlds, world name, world backups. Flat buttons, text fields, the pixel font | `cmd/launcher/window.go` |

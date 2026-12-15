@@ -76,7 +76,8 @@ full list of work packages are in
 | U0 | The UI kit: colours, fonts, panels, buttons, slots, tooltips, scale, shared by the game and the launcher | Built. The fonts in use still wait for the owner's confirmation |
 | L1–L4 | The launcher's new look, recent hosts, Settings, changelog and Discord | Not started. Recent hosts can start now |
 | G1 | The action bar, drawn with the kit | Built: a build bar and a fighting bar |
-| G2, G3, G6 | The HUD text, the map and a small Settings, drawn with the kit | Not started |
+| G2 | The HUD: the player's health, the dodge, and the debug text behind F3 | Built. The old text is still plain text, hidden until F3 |
+| G3, G6 | The map and a small Settings, drawn with the kit | Not started |
 | G4, G5, G7, G8 | Inventory, character pane, skills menu, cooldowns | Not started. Each waits for the part of the game it shows |
 
 ## Asked for, not built

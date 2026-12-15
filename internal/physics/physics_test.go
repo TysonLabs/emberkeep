@@ -688,6 +688,11 @@ func TestDodgeRoll(t *testing.T) {
 		t.Errorf("Rolling is %v after the roll ended", p.Rolling())
 	}
 
+	// RollWait tells how much of the wait is left, for the HUD.
+	if wait := p.RollWait(); !(wait > 0 && wait < 1) {
+		t.Errorf("RollWait is %v after the roll ended, want part of the wait", wait)
+	}
+
 	// The key does nothing until the wait is over.
 	run(t, w, &p, Input{}, ticksOf(rollWait-rollTime)-12)
 	p.Step(w, Input{Roll: true})
@@ -695,6 +700,9 @@ func TestDodgeRoll(t *testing.T) {
 		t.Error("a second roll started before the wait was over")
 	}
 	run(t, w, &p, Input{}, 20)
+	if wait := p.RollWait(); wait != 0 {
+		t.Errorf("RollWait is %v once the wait is over, want 0", wait)
+	}
 	p.Step(w, Input{Roll: true})
 	if p.Rolling() == 0 {
 		t.Error("no roll after the wait was over")

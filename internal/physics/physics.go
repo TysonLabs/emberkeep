@@ -89,6 +89,12 @@ type Player struct {
 	rollDir  [2]float64 // the roll's direction over the ground, x and z
 }
 
+// RollWait returns how much of the wait before the next roll is left: 1
+// just after a roll starts, falling to 0 when a roll may start again.
+func (p *Player) RollWait() float64 {
+	return math.Max(0, math.Min(1, p.rollWait/rollWait))
+}
+
 // Rolling returns how far through a dodge roll the player is: above 0 and up
 // to 1 during a roll, and 0 otherwise.
 func (p *Player) Rolling() float64 {

@@ -87,6 +87,7 @@ and your hexagon, and cross ponds on plank bridges.
 | B | Change between build mode and fighting mode | The same |
 | T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home | The same |
 | Tab | Free or capture the mouse | The same |
+| F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | Esc | Quit | Quit |
 
 The game starts in first person. In third person the camera follows behind
