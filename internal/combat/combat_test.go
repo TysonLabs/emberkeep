@@ -228,3 +228,69 @@ func TestTheGroundABlowCovers(t *testing.T) {
 		}
 	}
 }
+
+func TestPickAndUse(t *testing.T) {
+	w := SwordAndShield
+	if w.Pick(0) != &w.Basic || w.Pick(1) != &w.Skills[0] || w.Pick(2) != nil || w.Pick(-1) != nil {
+		t.Error("a skill is not picked by its place")
+	}
+	var none *Weapon
+	if none.Pick(0) != nil {
+		t.Error("no weapon has a skill")
+	}
+	if got, want := w.Reach(&w.Basic), pose.Slash.Reach+w.Length; got != want {
+		t.Errorf("the sword reaches %v, want %v", got, want)
+	}
+	if got := w.Reach(&w.Skills[0]); got != pose.Slam.Reach {
+		t.Errorf("the slam reaches %v, and the sword adds nothing to it", got)
+	}
+	for _, s := range append([]Skill{w.Basic}, w.Skills...) {
+		if s.Harm <= 0 {
+			t.Errorf("%s does no harm", s.Name)
+		}
+	}
+	var f Fighter
+	f.Hold(w)
+	if s, n := f.Use(true); s != &w.Basic || n != 0 {
+		t.Errorf("with nothing aimed: %v, %d", s, n)
+	}
+	f.Aim(1)
+	if s, n := f.Use(false); s != nil || n != 0 {
+		t.Errorf("a body that is not free: %v, %d", s, n)
+	}
+	if s, n := f.Use(true); s != &w.Skills[0] || n != 1 {
+		t.Errorf("with the slam aimed: %v, %d", s, n)
+	}
+}
+
+func TestWhatABlowLandsOn(t *testing.T) {
+	from := [3]float64{100, 20, 100}
+	const reach = 3.0
+	act := pose.Slam // 0.8 to each side
+	for _, c := range []struct {
+		name  string
+		yaw   float64
+		to    [3]float64
+		girth float64
+		want  bool
+	}{
+		{"in front", 0, [3]float64{102, 20, 100}, 0.5, true},
+		{"behind", 0, [3]float64{98, 20, 100}, 0.5, false},
+		{"turned to face it", math.Pi, [3]float64{98, 20, 100}, 0.5, true},
+		{"just past the reach, and wide enough to be touched", 0, [3]float64{103.4, 20, 100}, 0.5, true},
+		{"past the reach", 0, [3]float64{103.6, 20, 100}, 0.5, false},
+		{"a thin thing just past the reach", 0, [3]float64{103.1, 20, 100}, 0, false},
+		{"to the side, out of the arc", 0, [3]float64{100.5, 20, 102}, 0.3, false},
+		{"standing in it", 0, [3]float64{99.8, 20, 100.1}, 0.5, true},
+		{"a step up", 0, [3]float64{102, 21, 100}, 0.5, true},
+		{"a floor above", 0, [3]float64{102, 20 + Tall + 0.1, 100}, 0.5, false},
+		{"a floor below", 0, [3]float64{102, 20 - Tall - 0.1, 100}, 0.5, false},
+	} {
+		if got := Lands(act, reach, from, c.yaw, c.to, c.girth); got != c.want {
+			t.Errorf("%s: %v, want %v", c.name, got, c.want)
+		}
+	}
+	if Lands(nil, reach, from, 0, from, 1) || Lands(act, 0, from, 0, from, 1) || Lands(act, reach, from, 0, from, math.NaN()) {
+		t.Error("what is no blow landed")
+	}
+}

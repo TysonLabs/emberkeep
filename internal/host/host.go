@@ -276,16 +276,28 @@ func (h *hosting) saved(a savedAsk) {
 	h.log("saved the world in %v", a.took.Round(time.Millisecond))
 }
 
+// tickEvery is how often the server's own time moves on.
+const tickEvery = 50 * time.Millisecond
+
 // loop is the one goroutine that uses the server.
 func (h *hosting) loop(ctx context.Context, accepted <-chan error) error {
 	save := time.NewTicker(h.o.SaveEvery)
 	defer save.Stop()
 	report := time.NewTicker(reportEvery)
 	defer report.Stop()
+	// The server's own time: blows land when their moment comes, whether
+	// or not a game says anything.
+	tick := time.NewTicker(tickEvery)
+	defer tick.Stop()
+	ticked := time.Now()
 	for {
 		select {
 		case <-ctx.Done():
 			return nil
+		case now := <-tick.C:
+			h.s.Tick(now.Sub(ticked).Seconds())
+			ticked = now
+			h.send()
 		case <-report.C:
 			h.report()
 		case err := <-accepted:
