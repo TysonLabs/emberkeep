@@ -15,7 +15,8 @@ As of 15 December 2026:
 - **Tried between two computers:** a Windows PC joined a server on a Mac
   on the same network, and a block placed there was kept.
 - **The server split is finished** (the table below).
-- **Being added now:** log files for the game, the server and the launcher.
+- **Built, not yet in a release:** log files for the game, the server and
+  the launcher. See [Logs](logs.md).
 - **Not started:** monsters, combat, items, gear, dungeons, seasons.
 
 **What is next is not chosen.** The two candidates are milestone 6 (a

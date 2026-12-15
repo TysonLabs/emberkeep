@@ -275,7 +275,7 @@ gold on a dark ground, and loses the pixel font.
 | **Discord** link | Not built. There is no invitation link yet |
 | An explicit **Quit** | Not built. The window's own close button is used |
 | A clearer order of importance, and more even spacing | Not built |
-| **Logs** button | Being added now, in the logging pull request. It needs a place in the new layout, with Settings, Changelog and Discord |
+| **Logs** button | **Built:** it opens the folder of log files. It needs a place in the new layout, with Settings, Changelog and Discord |
 
 ### Order to build in, as given
 
