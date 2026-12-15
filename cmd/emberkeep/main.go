@@ -15,6 +15,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
@@ -862,6 +863,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return err
 	}
 	defer sc.unload()
+	sc.hud = ui.Load(1)
+	sc.hud.ShowOnly(true)
+	defer sc.hud.Unload()
 	sc.look = startLook
 	models = figure.Load(modelsDir, modelsDirAsked, os.Stderr)
 	propMaterial = rl.LoadMaterialDefault()
@@ -995,7 +999,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if g.chip {
 				brush = 0
 			}
-			sc.drawHotbar(build.Palette, g.slot, brush)
+			sc.hud.Begin()
+			sc.drawBuildBar(build.Palette, g.slot, brush)
+			sc.hud.End()
 		}
 
 		if screenshot != "" && loading.done() {
