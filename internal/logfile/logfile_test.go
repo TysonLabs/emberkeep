@@ -101,6 +101,26 @@ func TestALogStopsAtItsSize(t *testing.T) {
 	}
 }
 
+func TestTheFullNoticeIsInsideTheSizeLimit(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "game.log")
+	l, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const limit = 100
+	l.left = limit
+	l.Write(bytes.Repeat([]byte{'x'}, 90))
+	l.Write([]byte("one write too many"))
+	l.Close()
+	got := read(t, path)
+	if len(got) > limit {
+		t.Errorf("the %d-byte log grew to %d bytes", limit, len(got))
+	}
+	if strings.Count(got, fullLine) != 1 {
+		t.Errorf("the log does not end with one full notice: %q", got)
+	}
+}
+
 func TestNoLog(t *testing.T) {
 	var l *Log
 	l.Printf("nothing")

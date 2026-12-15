@@ -28,6 +28,8 @@ const (
 	Keep = 5
 	// Max is the most bytes one log holds.
 	Max = 8 << 20
+	// fullLine is kept inside Max, not added after the log has reached Max.
+	fullLine = "the log is full: nothing more is kept from this run\n"
 )
 
 // Log is a log file. A nil Log takes everything and keeps nothing, so a
@@ -100,9 +102,15 @@ func (l *Log) write(p []byte) {
 	if l.f == nil || l.full {
 		return
 	}
-	if int64(len(p)) > l.left {
+	// Leave room for the notice that explains why the rest of this write,
+	// and all later writes, were not kept. The notice is part of the size
+	// limit too.
+	if int64(len(p)+len(fullLine)) > l.left {
 		l.full = true
-		l.f.WriteString("the log is full: nothing more is kept from this run\n")
+		if int64(len(fullLine)) <= l.left {
+			n, _ := l.f.WriteString(fullLine)
+			l.left -= int64(n)
+		}
 		return
 	}
 	n, _ := l.f.Write(p)

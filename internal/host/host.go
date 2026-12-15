@@ -160,8 +160,12 @@ type (
 		why string // how the connection ended
 	}
 	// noteAsk is a line for the log from a connection, so that everything
-	// is logged from the one loop.
-	noteAsk  struct{ line string }
+	// is logged from the one loop. refused is true once per connection that
+	// was turned away; a connection may have another explanatory note too.
+	noteAsk struct {
+		line    string
+		refused bool
+	}
 	savedAsk struct {
 		err  error
 		took time.Duration
@@ -180,7 +184,7 @@ type hosting struct {
 	// no longer counts what was in it as changed, so it is tried again.
 	saveFailed bool
 	// What has happened since the log last said how the server is doing.
-	requests, changed int // requests taken, and those that changed the world
+	requests, changed int // requests taken, and blocks changed
 	refused           int // connections turned away
 	waiting           int // the most bytes any player had waiting to be sent
 }
@@ -339,12 +343,12 @@ func (h *hosting) answer(a any) {
 	case requestAsk:
 		if h.peers[a.p.who] == a.p {
 			h.requests++
-			if h.s.Handle(a.p.who, a.r) > 0 {
-				h.changed++
-			}
+			h.changed += h.s.Handle(a.p.who, a.r)
 		}
 	case noteAsk:
-		h.refused++
+		if a.refused {
+			h.refused++
+		}
 		h.log("%s", a.line)
 	case leaveAsk:
 		if a.why != "" && a.p.who != 0 && h.peers[a.p.who] == a.p {
@@ -459,7 +463,7 @@ func (h *hosting) connection(conn net.Conn) {
 		return fmt.Sprintf("%q", name)
 	}
 	refuse := func(r wire.Reason, name string) {
-		h.ask(noteAsk{fmt.Sprintf("turned away %s, who gave the name %s: %s", p.from(), named(name), r)})
+		h.ask(noteAsk{fmt.Sprintf("turned away %s, who gave the name %s: %s", p.from(), named(name), r), true})
 		conn.SetWriteDeadline(time.Now().Add(time.Second))
 		wire.Write(conn, wire.Refused{Reason: r})
 	}
@@ -483,12 +487,12 @@ func (h *hosting) connection(conn net.Conn) {
 	m, err := wire.Read(conn, wire.MaxJoin)
 	j, ok := m.(wire.Join)
 	if err != nil || !ok {
-		h.ask(noteAsk{fmt.Sprintf("a connection from %s ended before it joined: %s", p.from(), ended(err))})
+		h.ask(noteAsk{fmt.Sprintf("a connection from %s ended before it joined: %s", p.from(), ended(err)), true})
 		return
 	}
 	switch {
 	case j.Version != proto.Version:
-		h.ask(noteAsk{fmt.Sprintf("%s has version %d of the messages, and this server has %d", p.from(), j.Version, proto.Version)})
+		h.ask(noteAsk{line: fmt.Sprintf("%s has version %d of the messages, and this server has %d", p.from(), j.Version, proto.Version)})
 		refuse(wire.Version, j.Name)
 		return
 	case !identity.Verify(j.Key, c.Nonce, j.Sig):
