@@ -12,7 +12,7 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 
 // Version is the version of these messages. A client and a server must
 // have the same one.
-const Version = 2
+const Version = 3
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -65,10 +65,26 @@ type Moved struct {
 	Yaw float64    // the way the body faces, in radians
 }
 
-func (Break) request() {}
-func (Place) request() {}
-func (Chip) request()  {}
-func (Moved) request() {}
+// Stance says whether the player's weapon is out: fighting mode, or not.
+type Stance struct {
+	Fighting bool
+}
+
+// Strike says that the player starts a blow. It names what is aimed and
+// never a result: the server works out what the blow lands on, when its
+// hit moment comes. As with Moved, the server takes a player's word for
+// when a blow may start.
+type Strike struct {
+	Skill int     // the place of the skill in the weapon: 0 is the basic attack
+	Yaw   float64 // the way the body faces, in radians
+}
+
+func (Break) request()  {}
+func (Place) request()  {}
+func (Chip) request()   {}
+func (Moved) request()  {}
+func (Stance) request() {}
+func (Strike) request() {}
 
 // Event is something a server tells a client.
 type Event interface{ event() }
@@ -105,7 +121,48 @@ type Gone struct {
 	Who int
 }
 
+// Stanced says whether another player's weapon is out.
+type Stanced struct {
+	Who      int
+	Fighting bool
+}
+
+// Blow says that another player starts a blow.
+type Blow struct {
+	Who   int
+	Skill int // as in Strike
+}
+
+// The kinds of thing.
+const (
+	Dummy = 1 // a target to practise on: it takes blows and is whole again
+)
+
+// Thing says that something that is not a player is in the world, where
+// it is and how it is. It is sent when the thing is first seen, and again
+// when it changes other than by a blow.
+type Thing struct {
+	ID     int // from 1; not a player's number
+	Kind   int
+	Pos    [3]float64 // its feet
+	Yaw    float64
+	Health int
+	Most   int // its health when whole
+}
+
+// Hurt says that a blow landed on a thing.
+type Hurt struct {
+	ID     int // the thing
+	By     int // the player whose blow it was
+	Harm   int // the health it took
+	Health int // the thing's health after it
+}
+
 func (Welcome) event() {}
 func (Chunk) event()   {}
 func (Player) event()  {}
 func (Gone) event()    {}
+func (Stanced) event() {}
+func (Blow) event()    {}
+func (Thing) event()   {}
+func (Hurt) event()    {}

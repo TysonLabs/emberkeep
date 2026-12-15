@@ -287,9 +287,13 @@ change. The game starts in build mode.
 - You cannot start a blow while you roll, swim or fly, or in the middle
   of another blow.
 
-Limits for now: there is nothing to hit, so a blow does no damage. Other
-players do not see your blows or your sword and shield. In first person
-you do not see your own character, only the shapes on the ground.
+Other players see your sword and shield in fighting mode, and see your
+blows. The server works out what a blow lands on: a swing takes 10 health
+and a shield slam 25.
+
+Limits for now: there is nothing to hit yet. In first person you do not
+see your own character, only the shapes on the ground. A game and a server
+of different versions cannot play together: update both.
 
 ## What makes it different
 

@@ -84,6 +84,7 @@ type player struct {
 	welcome proto.Welcome
 	world   *world.World
 	others  map[int]proto.Player
+	chunks  int // how many chunks have come
 }
 
 func (h *hosted) join(id *identity.Identity, name, password string) (*player, error) {
@@ -93,7 +94,9 @@ func (h *hosted) join(id *identity.Identity, name, password string) (*player, er
 	}
 	p := &player{t: h.t, link: link, world: new(world.World), others: map[int]proto.Player{}}
 	h.t.Cleanup(link.Close)
-	p.until("the welcome", func() bool { return p.welcome.You != 0 })
+	// A player has joined when the whole world has come: until then the
+	// copy is not the server's, however soon it is looked at.
+	p.until("the welcome and the world", func() bool { return p.welcome.You != 0 && p.chunks >= p.welcome.Chunks })
 	return p, nil
 }
 
@@ -104,6 +107,7 @@ func (p *player) hear() {
 		case proto.Welcome:
 			p.welcome = e
 		case proto.Chunk:
+			p.chunks++
 			if err := p.world.LoadChunk(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
 				p.t.Fatalf("a chunk from the server does not load: %v", err)
 			}

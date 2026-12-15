@@ -214,6 +214,7 @@ type game struct {
 	fight   combat.Fighter // the weapon, the skill that is aimed, and the waits
 	said    string         // a line for the player, and how long it still shows
 	saidFor float64
+	things  map[int]*seen // what the server has said is in the world besides players
 
 	slot   int         // the chosen hotbar slot
 	brush  int         // the brush size, in blocks
@@ -525,6 +526,7 @@ const turnRate = 20.0
 func (g *game) animate(dt float64) {
 	g.fight.Advance(dt)
 	g.saidFor = math.Max(0, g.saidFor-dt)
+	g.ageThings(dt)
 	if g.third {
 		g.turned = pose.Turn(g.turned, g.bodyAim, turnRate, dt)
 	} else {
@@ -855,7 +857,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	g.hear(early)
 	g.third = third
 	if fight {
-		g.mode = fighting
+		g.changeMode()
+		g.changingMode = false // no button was held: the game has just started
 		g.fight.Aim(aim)
 	}
 	if strike != "" || orbit != 0 {

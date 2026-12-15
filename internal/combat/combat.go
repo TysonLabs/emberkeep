@@ -20,23 +20,64 @@ type Skill struct {
 	Note string       // one line for a tooltip: what it does
 	Act  *pose.Action // how the body does it, and what it reaches
 	Wait float64      // seconds after a use before the next; 0 for none
+	Harm int          // the health it takes from what it hits
 }
 
 // Weapon is a weapon type: its basic attack and its skills, in the order
 // of the keys that aim them.
 type Weapon struct {
 	Name   string
+	Length float64 // how far the weapon reaches past the hand, in blocks
 	Basic  Skill
 	Skills []Skill
 }
 
+// Pick gives a skill by its place: 0 is the basic attack, and the skills
+// are from 1. It gives nil for a place the weapon does not have.
+func (w *Weapon) Pick(n int) *Skill {
+	switch {
+	case w == nil || n < 0 || n > len(w.Skills):
+		return nil
+	case n == 0:
+		return &w.Basic
+	}
+	return &w.Skills[n-1]
+}
+
+// Reach gives how far a skill of this weapon reaches, in blocks.
+func (w *Weapon) Reach(s *Skill) float64 { return s.Act.ReachWith(w.Length) }
+
 // SwordAndShield is the first weapon. It has one skill so far.
 var SwordAndShield = &Weapon{
-	Name:  "Sword and shield",
-	Basic: Skill{Name: "Swing", Note: "A sweep of the sword in front of you.", Act: pose.Slash},
+	Name:   "Sword and shield",
+	Length: 1.5, // the arming sword: a test in the figure package holds the two together
+	Basic:  Skill{Name: "Swing", Note: "A sweep of the sword in front of you.", Act: pose.Slash, Harm: 10},
 	Skills: []Skill{
-		{Name: "Shield slam", Note: "Drive the shield into what stands in front of you.", Act: pose.Slam, Wait: 6},
+		{Name: "Shield slam", Note: "Drive the shield into what stands in front of you.", Act: pose.Slam, Wait: 6, Harm: 25},
 	},
+}
+
+// Tall is how far above or below the striker's feet a blow still lands,
+// in blocks.
+const Tall = 3.0
+
+// Lands says whether a blow reaches a body. The striker's feet are at
+// from and it faces yaw; the body's feet are at to, and it is as wide as
+// twice its girth. The blow reaches the body if it reaches the nearest
+// part of it.
+func Lands(act *pose.Action, reach float64, from [3]float64, yaw float64, to [3]float64, girth float64) bool {
+	if act == nil || !(reach > 0) || math.Abs(to[1]-from[1]) > Tall || !(girth >= 0) {
+		return false
+	}
+	dx, dz := to[0]-from[0], to[2]-from[2]
+	far := math.Hypot(dx, dz)
+	if far <= girth {
+		return true // the striker stands in it
+	}
+	// The nearest part of the body is girth nearer, along the same line.
+	near := (far - girth) / far
+	sin, cos := math.Sincos(yaw)
+	return act.Hits(reach, (dx*cos+dz*sin)*near, (-dx*sin+dz*cos)*near)
 }
 
 // Fighter is one player's fighting: the weapon, the skill that is aimed,
@@ -102,16 +143,23 @@ func (f *Fighter) Aimed() (*Skill, int) {
 // whether the body can start a blow. If it cannot, nothing starts, and
 // what is aimed stays aimed.
 func (f *Fighter) Click(free bool) *Skill {
+	s, _ := f.Use(free)
+	return s
+}
+
+// Use is Click, and gives the place of the skill as well: 0 for the basic
+// attack. A server is told the place.
+func (f *Fighter) Use(free bool) (*Skill, int) {
 	if f.weapon == nil || !free {
-		return nil
+		return nil, 0
 	}
 	if f.aimed == 0 {
-		return &f.weapon.Basic
+		return &f.weapon.Basic, 0
 	}
 	n := f.aimed
 	f.aimed = 0
 	f.waits[n-1] = f.weapon.Skills[n-1].Wait
-	return &f.weapon.Skills[n-1]
+	return &f.weapon.Skills[n-1], n
 }
 
 // Waiting gives how long a skill, by its place from 1, has still to wait,
