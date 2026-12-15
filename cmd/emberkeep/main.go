@@ -91,6 +91,7 @@ func main() {
 	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
+	flag.BoolVar(&hitsDemo, "hits", false, "with -screenshot -grounds: land blows on the dummy just before the picture, to check how a hit looks")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
 	exportTo := flag.String("export-models", "", "write the built-in characters to this folder as .vox files for a voxel editor, and exit")
 	join := flag.String("join", "", "play on a server: its address, as 192.168.1.20 or name:port (default: a world of your own inside this program)")
@@ -839,6 +840,22 @@ func (g *game) showcase(sc *scene) {
 	g.target = g.look(0, 0)
 }
 
+// hitsDemo is the -hits flag: the picture shows blows landing.
+var hitsDemo bool
+
+// showHits lands blows on every thing in view, as a server would tell of
+// them: one by another player a little while ago, then one by this player
+// that has just landed, so the picture shows both kinds of number, the
+// flash and the health bar's trail.
+func showHits(g *game) {
+	for id, t := range g.things {
+		g.hurts(proto.Hurt{ID: id, By: me + 1, Harm: 10, Health: max(0, t.health-10)})
+		g.ageThings(0.35)
+		g.hurts(proto.Hurt{ID: id, By: me, Harm: 25, Health: max(0, t.health-25)})
+		g.ageThings(0.02)
+	}
+}
+
 // chipDemo makes -demo also chip the wall and the ground.
 var chipDemo bool
 
@@ -1133,7 +1150,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			wantGrounds = true
 		}
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) {
-			if settled++; settled > screenshotFrames {
+			if settled++; hitsDemo && settled == screenshotFrames {
+				showHits(g) // drawn in the last frame, the one captured
+			}
+			if settled > screenshotFrames {
 				// Capture before the frame is presented, without the overlay.
 				// Flat shapes (the reticule, the underwater tint) are queued
 				// until the frame ends. Send them now so they are in the image.

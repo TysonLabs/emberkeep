@@ -263,6 +263,10 @@ func drawThings(things map[int]*seen) {
 // with a round mark, arms on a bar and a sack for a head. It faces +X
 // before it is turned, and rocks back from a blow.
 func drawDummy(t *seen) {
+	wood, straw, sack, target := dummyWood, dummyStraw, dummySack, dummyMark
+	if t.struck < hitFlash {
+		wood, straw, sack, target = flashed(wood), flashed(straw), flashed(sack), flashed(target)
+	}
 	lean := float32(0)
 	if t.struck < dummyRock {
 		left := 1 - t.struck/dummyRock
@@ -275,16 +279,32 @@ func drawDummy(t *seen) {
 	rl.PushMatrix()
 	rl.Translatef(float32(t.pos[0]), float32(t.pos[1]), float32(t.pos[2]))
 	rl.Rotatef(float32(-t.yaw*180/math.Pi), 0, 1, 0)
-	box(0, 0, 0, 0.9, 0.12, 0.9, dummyWood)
+	box(0, 0, 0, 0.9, 0.12, 0.9, wood)
 	rl.Rotatef(lean, 0, 0, 1) // back, away from where it faces
-	box(0, 0.12, 0, 0.2, 1.7, 0.2, dummyWood)
-	box(0, 0.75, 0, 0.5, 0.95, 0.75, dummyStraw)
-	box(0, 1.42, 0, 0.16, 0.16, 1.6, dummyWood)
-	box(0, 1.75, 0, 0.44, 0.46, 0.44, dummySack)
+	box(0, 0.12, 0, 0.2, 1.7, 0.2, wood)
+	box(0, 0.75, 0, 0.5, 0.95, 0.75, straw)
+	box(0, 1.42, 0, 0.16, 0.16, 1.6, wood)
+	box(0, 1.75, 0, 0.44, 0.46, 0.44, sack)
 	// The mark to aim at, on its front.
-	rl.DrawCubeV(rl.NewVector3(0.26, 1.22, 0), rl.NewVector3(0.02, 0.34, 0.34), dummyMark)
-	rl.DrawCubeV(rl.NewVector3(0.27, 1.22, 0), rl.NewVector3(0.02, 0.14, 0.14), dummyStraw)
+	rl.DrawCubeV(rl.NewVector3(0.26, 1.22, 0), rl.NewVector3(0.02, 0.34, 0.34), target)
+	rl.DrawCubeV(rl.NewVector3(0.27, 1.22, 0), rl.NewVector3(0.02, 0.14, 0.14), straw)
 	rl.PopMatrix()
+}
+
+// flashed gives a colour as it is drawn in the moment a blow lands: near
+// white, with a trace of the colour so the shape still reads.
+func flashed(c color.RGBA) color.RGBA {
+	mix := func(v uint8) uint8 { return uint8(int(v)/5 + 255*4/5) }
+	return color.RGBA{mix(c.R), mix(c.G), mix(c.B), c.A}
+}
+
+// markTop gives the top of a harm number. It leaves a grid step above the
+// health words even at the number's largest pop, including its outline and
+// shadow, while keeping the pop centred on itself.
+func markTop(wordsY float32, nominal, size ui.Size, rise float32) float32 {
+	bottom := wordsY - ui.Grid - ui.OutlineWidth - ui.ShadowDrop
+	middle := bottom - float32(nominal)*popScale/2 - rise
+	return middle - float32(size)/2
 }
 
 // drawHealth draws, over each thing in view, its health and the harm of
@@ -308,18 +328,25 @@ func (s *scene) drawHealth(cam *flycam.Camera, things map[int]*seen) {
 		at := rl.GetWorldToScreen(rl.NewVector3(float32(t.pos[0]), float32(t.pos[1])+dummyTall+0.35, float32(t.pos[2])), lens)
 		x, y := at.X/k.Scale(), at.Y/k.Scale()
 		const wide, tall = 120, 10
+		most := float32(max(1, t.most))
 		bar := ui.Rect{X: x - wide/2, Y: y - tall, W: wide, H: tall}
-		k.Bar(bar, float32(t.health)/float32(max(1, t.most)), ui.Danger)
+		k.BarTrail(bar, float32(t.health)/most, float32(t.trail())/most, ui.Danger)
 		words := fmt.Sprintf("%d / %d", t.health, t.most)
-		k.Label(x-k.Measure(words, ui.Small, ui.Strong)/2, bar.Y-20, words, ui.Small, ui.Strong, ui.Text)
+		wordsY := bar.Y - 20
+		k.Label(x-k.Measure(words, ui.Small, ui.Strong)/2, wordsY, words, ui.Small, ui.Strong, ui.Text)
+		// A blow's harm starts above the health in words, so it never
+		// covers it. The player's own blows are the larger.
 		for _, m := range t.marks {
-			colour := ui.Text
-			if m.mine {
-				colour = ui.Gold
+			nominal := ui.Harm
+			if !m.mine {
+				nominal = ui.Heading + 8
 			}
-			colour.A = uint8(255 * (1 - m.age/markTime))
+			grow, rise, alpha := markLook(m.age)
+			size := ui.Size(float32(nominal) * grow)
+			colour := ui.White
+			colour.A = uint8(255 * alpha)
 			words := fmt.Sprintf("-%d", m.harm)
-			k.Label(x-k.Measure(words, ui.Heading, ui.Strong)/2, bar.Y-48-float32(m.age/markTime)*40, words, ui.Heading, ui.Strong, colour)
+			k.Outlined(x+m.side-k.Measure(words, size, ui.Strong)/2, markTop(wordsY, nominal, size, rise), words, size, ui.Strong, colour)
 		}
 	}
 }

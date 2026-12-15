@@ -67,6 +67,8 @@ change here, in one place.
 | `good` | `#6CC46C` | Up to date, learned, online |
 | `ground` | `#14110F` | Behind everything, where there is no world |
 | `well` | `#1A1512` | The empty part of a bar |
+| `trail` | `#F5E8C1` | The part of a health bar just lost, before it eases out |
+| `white` | `#FFFFFF` | The harm of a blow, over the world |
 | `scrim` | black at 45% | Drawn over the world behind a full-screen menu |
 
 - Accents are warm gold or copper. Reds and earth tones are for damage,
@@ -94,6 +96,8 @@ change here, in one place.
 | `heading` | 20 px | A panel's heading, a button's label |
 | `body` | 16 px | Text, tooltips |
 | `small` | 13 px | Labels, key hints, stack counts. Nothing is smaller |
+| `harm` | 36 px | The harm of the player's own blow, over a target |
+| `harmBig` | 44 px | Kept for a critical blow. Not used yet |
 
 ### Shape, depth and space
 
@@ -215,6 +219,32 @@ For both bars:
 - **A second bar,** smaller or hidden by default, for consumables and
   utility. Optional.
 
+### Hit feedback
+
+Decided with the design lead (issue #78). The owner had not chosen
+between white and gold for the player's own blows; white is built, with
+gold kept for critical blows.
+
+- **The harm of a blow** shows over the target as `-n`, above its health
+  in words so it never covers it. The player's own blow is white, 36 px,
+  with a 3 px outline in `ground` and a 2 px shadow below. Another
+  player's blow is the same, at 28 px.
+- **Its motion, 900 ms in all:** it starts at 140% and shrinks to its size
+  in 120 ms; it rises 48 px, easing out, until the end; it fades out from
+  650 ms.
+- **Blows close together** stand apart: each new one 24 px to the side of
+  the middle, on the other side from the last.
+- **The target flashes** near white for 80 ms when a blow lands, then is
+  drawn as before at once. It also rocks back, as it did before. This is
+  built for anything that can be struck; today that is the dummy.
+- **The health bar over a target** leaves a pale `trail` where the fill
+  was. The trail holds 600 ms, then eases out over 250 ms. A blow while
+  it holds keeps it at the health before the first blow. A blow while it
+  eases out keeps it where it is drawn, so the trail never grows back.
+- **Not built:** critical blows (gold, 44 px), harm the player takes
+  (`danger`) and healing (`+n`, `good`). Nothing in the game makes them
+  yet.
+
 ### Character pane
 
 - **Layout:** equipment slots at the left, round a figure of the character
@@ -329,7 +359,7 @@ Not chosen: see "Open decisions".
 | Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
 | Fighting bar | Drawn with the kit: four skill slots (one in use), the wait counting down on a slot, FIGHTING MODE or AIMING tag, LMB and RMB hints, the B key with the mode it leads to (dim away from the player's own land), and a line that tells the player why something was refused | `cmd/emberkeep/fightbar.go` |
 | Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
-| Health over a thing | A bar, the numbers, and the harm of each blow rising and fading | `cmd/emberkeep/travel.go` |
+| Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | HUD text | Lines of plain white text, top left: help, status, tools | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, keyboard focus, UI scale 100% to 150%. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
