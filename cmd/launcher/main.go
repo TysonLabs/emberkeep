@@ -117,7 +117,7 @@ func run() error {
 	f := &flow{
 		store:  update.Store{Dir: *dir},
 		source: update.Source{Base: base, Client: client()},
-		keys:   keys(append(append([]string{}, releaseKeys...), buildKey)),
+		keys:   update.Keys(append(append([]string{}, update.ReleaseKeys...), buildKey)),
 		os:     runtime.GOOS, arch: runtime.GOARCH,
 	}
 	ctx, cancel := context.WithCancel(context.Background())

@@ -32,8 +32,8 @@ server that one of them hosts, so the split is being built now. In order:
 | 3 | Messages as bytes over a network, and a server program with no window | Not started |
 | 4 | Saving and backups on the server | Not started |
 | 5 | Builds for Windows, Mac and Linux, checked on every pull request | Done |
-| 6 | The launcher: gets the newest game, checks it, starts it | Done, but no release has been made. See [The launcher and releases](launcher.md) |
-| 7 | Releases published on a version tag | Not started |
+| 6 | The launcher: gets the newest game, checks it, starts it | Done |
+| 7 | Releases published on a version tag | Built, never run: no release has been made. See [The launcher and releases](launcher.md) |
 | 8 | Host and Join in the launcher | Not started |
 
 Until step 3 one program holds both sides.

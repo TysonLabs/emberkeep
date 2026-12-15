@@ -6,9 +6,10 @@ keeps the game current.
 
 ![The launcher: the name of the game, one line that says what it did, and a PLAY button](images/launcher.png)
 
-**Status.** The launcher, the update check and the tool that signs a release
-are built and tested. **No release has been made yet**, and the launcher
-holds no release key, so today it downloads nothing. See "What is not built".
+**Status.** The launcher, the update check, the release key and the workflow
+that publishes a release are built. **No release has been made yet**, so
+today the launcher has nothing to download. The workflow has never run: the
+first version tag is its first real test.
 
 ## What it does
 
@@ -88,10 +89,46 @@ EMBERKEEP_RELEASE_KEY=<the secret key> go run ./cmd/mkrelease -version 0.4.2 -di
 It reads the list back as a launcher will, and writes nothing if a launcher
 would refuse it.
 
+## Making a release
+
+A release is made by pushing a version tag. Nothing else publishes one.
+
+```sh
+git switch main && git pull
+git tag v0.4.2
+git push origin v0.4.2
+```
+
+`.github/workflows/release.yml` then:
+
+1. Checks that the tag is on the default branch. A release holds only code
+   that was merged.
+2. On a Windows machine and on a Mac: runs the tests, and builds the game
+   and the launcher with the version set from the tag.
+3. On a third machine: writes the list of files and signs it, checks the
+   result as a launcher will (`mkrelease -verify`), and publishes the files
+   as a release on GitHub.
+
+If any step fails, nothing is published. Fix the cause and push the next
+version number; a version is never published twice.
+
+| Built today | Not yet |
+|---|---|
+| The game and the launcher for Windows (`windows-amd64`) | The server: there is no server program yet |
+| The game and the launcher for a Mac with an Apple chip (`darwin-arm64`) | Linux, and a Mac with an Intel chip |
+
+**The release key.** The secret half is a secret of the `release`
+environment of the repository on GitHub (`EMBERKEEP_RELEASE_KEY`). GitHub
+gives it only to the last job of the release workflow, and only for a tag
+of the form `v*`. It is in no file and no person has a copy: it was made
+and sent to GitHub in one step. GitHub does not show a secret again, so if
+it must be replaced, make a new pair and follow "Changing the key" below.
+The public half is in `internal/update/keys.go`.
+
 ## What is trusted
 
 The launcher trusts one thing: the public half of the release key, which is
-built into it (`cmd/launcher/keys.go`). It does not trust the place the files
+built into it (`internal/update/keys.go`). It does not trust the place the files
 come from.
 
 | If someone | Then |
@@ -113,8 +150,9 @@ until players have it, then sign with the new key and remove the old one.
 
 ## What is not built
 
-- **Releases.** No workflow builds the files and publishes them on a version
-  tag yet. The key pair has not been made.
+- **A first release.** The workflow has not run.
+- **A Mac program a player can double-click.** The Mac files are plain
+  programs, not an app in a `.app` folder. They are started from Terminal.
 - **Host and Join.** The launcher only starts the game. There is no server
   program to host or join yet. See "Server and client" in the
   [architecture](architecture.md).
