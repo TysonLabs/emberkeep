@@ -249,6 +249,13 @@ func TestSavingAndLoading(t *testing.T) {
 	if s.Changed() {
 		t.Error("a server that was just saved says something changed")
 	}
+	// Position is saved state too. A save loop that checks Changed must not
+	// miss a move made after its last snapshot.
+	later := [3]float64{walked[0] + 1, walked[1], walked[2]}
+	s.Handle(1, proto.Moved{Pos: later, Yaw: 2})
+	if !s.Changed() {
+		t.Fatal("a player moved after the snapshot, but the server says nothing changed")
+	}
 	if _, err := os.Stat(path + ".bak"); err == nil {
 		t.Error("a first save left a file from before")
 	}
@@ -279,6 +286,17 @@ func TestSavingAndLoading(t *testing.T) {
 	}
 	if again, err := LoadFile(path, 0); err != nil || len(again.players) != 2 || again.players[0].name != "Ann the Second" {
 		t.Errorf("the second save: %v", err)
+	}
+	// A third save, with a file from before already there. The Windows
+	// run of this test is what shows that it is replaced there too.
+	if err := l.Snapshot().SaveFile(path); err != nil {
+		t.Fatalf("a third save with a backup already there: %v", err)
+	}
+	if current, err := LoadFile(path, 0); err != nil || len(current.players) != 2 {
+		t.Errorf("the third save: %v", err)
+	}
+	if previous, err := LoadFile(path+".bak", 0); err != nil || len(previous.players) != 2 {
+		t.Errorf("the backup of the second save: %v", err)
 	}
 
 	// A bigger capacity adds land, and keeps what was built. A smaller one

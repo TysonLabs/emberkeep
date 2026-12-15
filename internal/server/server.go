@@ -247,7 +247,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw) {
 			return 0
 		}
-		p.pos, p.yaw = r.Pos, r.Yaw
+		p.pos, p.yaw, s.dirty = r.Pos, r.Yaw, true
 		for _, o := range s.players {
 			if o.here && o != p {
 				o.out = append(o.out, proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw})
