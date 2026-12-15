@@ -44,6 +44,41 @@ func TestTheListOfWorldsReadFromAFile(t *testing.T) {
 	}
 }
 
+func TestTheListOfWorldsReservesANewFolder(t *testing.T) {
+	// Two launchers with the same stale list cannot allocate the same
+	// folder: making the first world reserves its id before settings save.
+	list := []world{{firstWorld, firstName}}
+	shared := t.TempDir()
+	firstList, first, err := addWorld(shared, list, "Moon")
+	if err != nil || first.ID != "w1" || len(firstList) != 2 {
+		t.Fatalf("first new world: list %v, world %v, error %v", firstList, first, err)
+	}
+	secondList, second, err := addWorld(shared, list, "Mars")
+	if err != nil || second.ID != "w2" || len(secondList) != 2 {
+		t.Errorf("second launcher reused the first new world's folder: list %v, world %v, error %v", secondList, second, err)
+	}
+}
+
+func TestTheListOfWorldsDoesNotMistakeOurServerForAnother(t *testing.T) {
+	u := &ui{
+		worlds: []world{{firstWorld, firstName}, {"w1", "Moon"}},
+		world:  firstWorld,
+		backOf: "w1",
+		srv:    &proc{},
+		info:   &served{listening: true},
+		// This is the cached result the real port probe gets from our server.
+		askedAt:   time.Now(),
+		askedBusy: true,
+	}
+	if why := u.worldBusy(); why != "" {
+		t.Errorf("the other world's restore was refused because our server owns the port: %s", why)
+	}
+	u.backOf = firstWorld
+	if why := u.worldBusy(); why != "Stop your server first." {
+		t.Errorf("the open world's restore was allowed: %q", why)
+	}
+}
+
 func TestMakingNamingChoosingAndRemovingWorlds(t *testing.T) {
 	port(t, false)
 	t.Setenv(actEnv, "server")

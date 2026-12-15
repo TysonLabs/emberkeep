@@ -89,8 +89,8 @@ func chosenWorld(list []world, id string) string {
 var errWorlds = fmt.Errorf("the list holds %d worlds: remove one first", worldsMax)
 
 // addWorld gives the list with a new world at the end, and the new world.
-// Its folder is one that is not in the list and not on disk: a world
-// never gets the saves of another.
+// It reserves an empty folder that is not in the list and was not on disk,
+// so two launchers cannot give different new worlds the same folder.
 func addWorld(dir string, list []world, name string) ([]world, world, error) {
 	name, ok := worldName(name)
 	if !ok {
@@ -103,13 +103,18 @@ func addWorld(dir string, list []world, name string) ([]world, world, error) {
 	for _, w := range list {
 		used[w.ID] = true
 	}
+	if err := os.MkdirAll(filepath.Join(dir, "worlds"), 0o755); err != nil {
+		return list, world{}, fmt.Errorf("make the worlds folder: %w", err)
+	}
 	for n := 1; n <= 9999; n++ {
 		id := fmt.Sprintf("w%d", n)
 		if used[id] {
 			continue
 		}
-		if _, err := os.Lstat(worldHome(dir, id)); err == nil {
+		if err := os.Mkdir(worldHome(dir, id), 0o755); errors.Is(err, os.ErrExist) {
 			continue // a folder from before, perhaps put back by hand
+		} else if err != nil {
+			return list, world{}, fmt.Errorf("reserve the new world's folder: %w", err)
 		}
 		w := world{ID: id, Name: name}
 		return append(append([]world(nil), list...), w), w, nil
@@ -204,6 +209,11 @@ func (u *ui) nameWorld() {
 		u.worlds, u.world = list, w.ID // a new world is the one to play next
 	}
 	if err := u.save(); err != nil {
+		if !u.renaming {
+			// addWorld reserved only this empty container. Remove it when
+			// possible so a failed settings write does not consume an id.
+			_ = os.Remove(worldHome(u.dir, u.world))
+		}
 		u.worlds, u.world = was, chosen
 		u.say("The name could not be kept: "+err.Error(), true)
 		return

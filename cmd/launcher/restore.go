@@ -28,11 +28,19 @@ func (u *ui) worldBusy() string {
 	// This launcher's own game and server have the chosen world open, and
 	// no other.
 	mine := u.backOf == u.world
+	// Once our server says it is listening, it is the server that the port
+	// probe would find. That must not make a different world look busy.
+	ours := false
+	if u.srv != nil && u.info != nil {
+		ours, _ = u.info.state()
+	}
 	switch {
 	case mine && (u.game != nil || u.waiting):
 		return "Close the game first."
 	case mine && u.srv != nil:
 		return "Stop your server first."
+	case ours:
+		return ""
 	case u.otherServer(time.Now()):
 		return "A server is running on this computer. Stop it first."
 	}
