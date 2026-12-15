@@ -84,6 +84,11 @@ func (w *watcher) settled(now string) bool {
 // keep finds a character again after the folder was read again: by its
 // name, or failing that the one in the same place, or the last.
 func keep(name string, names []string, was int) int {
+	// The same place first, when it still has the name: two characters may
+	// share a name, and the first of them is not always the one chosen.
+	if was >= 0 && was < len(names) && names[was] == name {
+		return was
+	}
 	for i, n := range names {
 		if n == name {
 			return i

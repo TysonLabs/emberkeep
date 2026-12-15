@@ -78,6 +78,13 @@ func main() {
 		if *lineup {
 			fail(errors.New("-lineup makes a sheet: say where to save it with -out"))
 		}
+		// Checked here so that a mistake does not flash a window open.
+		if _, known := pose.Motions[r.motion]; !known {
+			fail(fmt.Errorf("there is no movement called %q; the movements are %s", r.motion, strings.Join(pose.MotionNames(), ", ")))
+		}
+		if _, err := focusOn(*part, pose.Standard); err != nil {
+			fail(err)
+		}
 		if err := show(*models, asked, *model, r.motion, *part, sun, *snap); err != nil {
 			fail(err)
 		}

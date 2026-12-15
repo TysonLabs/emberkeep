@@ -111,6 +111,29 @@ func TestKeepFindsTheCharacterAgain(t *testing.T) {
 			t.Errorf("keep(%q, was %d) = %d, want %d", c.name, c.was, got, c.want)
 		}
 	}
+	if got := keep("Ranger", []string{"Ranger", "Ranger"}, 1); got != 1 {
+		t.Errorf("with duplicate names, keep changed index 1 to %d", got)
+	}
+}
+
+func TestViewerRestoresChosenCharacterAfterBrokenReload(t *testing.T) {
+	v := viewer{model: 3, chosen: "Ranger", trouble: "model.json: unexpected end"}
+	v.names = []string{"Wayfarer", "Ironbound", "Emberforged"}
+	v.keepChoice()
+	if v.model != 2 || v.chosen != "Ranger" {
+		t.Fatalf("while Ranger is broken, selection is index %d and choice %q", v.model, v.chosen)
+	}
+	v.names = append(v.names, "Ranger")
+	v.keepChoice()
+	if v.model != 3 {
+		t.Fatalf("after Ranger was fixed, selection is index %d, want 3", v.model)
+	}
+
+	v = viewer{model: 3, chosen: "Ranger", names: []string{"Wayfarer", "Ironbound", "Emberforged", "Archer"}}
+	v.keepChoice()
+	if v.model != 3 || v.chosen != "Archer" {
+		t.Fatalf("after a valid rename, selection is index %d and choice %q", v.model, v.chosen)
+	}
 }
 
 func TestTurnGoesRoundTheEnd(t *testing.T) {

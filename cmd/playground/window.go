@@ -67,6 +67,7 @@ type viewer struct {
 	models []figure.Model
 	names  []string
 	model  int
+	chosen string // the name the player chose, retained while its files are broken
 
 	motions []string
 	motion  int
@@ -86,10 +87,6 @@ type viewer struct {
 // load reads the characters, again if they were read before, and keeps the
 // same one chosen.
 func (v *viewer) load() {
-	name := ""
-	if v.model < len(v.names) {
-		name = v.names[v.model]
-	}
 	figure.Unload(v.models)
 	var said bytes.Buffer
 	v.models = figure.Load(v.dir, v.asked, io.MultiWriter(os.Stderr, &said))
@@ -98,8 +95,26 @@ func (v *viewer) load() {
 	for i := range v.models {
 		v.names = append(v.names, v.models[i].Name)
 	}
-	v.model = keep(name, v.names, v.model)
+	v.keepChoice()
 	v.anim.Body = v.models[v.model].Body
+}
+
+// keepChoice finds the character the player chose after a reload. The
+// chosen name is kept when a broken character is temporarily left out, so
+// it can be selected again when its files are fixed.
+func (v *viewer) keepChoice() {
+	wanted := v.chosen
+	v.model = keep(wanted, v.names, v.model)
+	found := false
+	for _, name := range v.names {
+		found = found || name == wanted
+	}
+	// With no load error, a missing name was removed or renamed rather than
+	// temporarily rejected. Adopt the valid fallback instead of waiting for
+	// a name that will not return.
+	if wanted == "" || (!found && v.trouble == "") {
+		v.chosen = v.names[v.model]
+	}
 }
 
 // start begins the chosen movement from its lead.
@@ -116,6 +131,7 @@ func turn(at, by, n int) int { return ((at+by)%n + n) % n }
 func (v *viewer) keys() {
 	if by := btoi(rl.IsKeyPressed(rl.KeyRight)) - btoi(rl.IsKeyPressed(rl.KeyLeft)); by != 0 {
 		v.model = turn(v.model, by, len(v.models))
+		v.chosen = v.names[v.model]
 		v.anim.Body = v.models[v.model].Body
 	}
 	if by := btoi(rl.IsKeyPressed(rl.KeyDown)) - btoi(rl.IsKeyPressed(rl.KeyUp)); by != 0 {
@@ -256,6 +272,7 @@ func show(dir string, asked bool, model, motion, part string, sun float32, snap 
 		return err
 	}
 	v.model = which
+	v.chosen = v.names[which]
 	v.motion = -1
 	for i, name := range v.motions {
 		if name == motion {
