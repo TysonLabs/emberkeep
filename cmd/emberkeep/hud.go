@@ -53,6 +53,16 @@ func planHealth() healthPlan {
 	}
 }
 
+// debugTop gives the first line of the old debug text. In fighting mode
+// it starts below the player's health instead of drawing through it.
+func debugTop(m mode) int32 {
+	if m != fighting {
+		return 12
+	}
+	p := planHealth()
+	return int32(p.frame.Y + p.frame.H + 2*ui.Grid)
+}
+
 // healthColour gives the fill of the player's health bar at a share of
 // health, at a time in seconds: green, or red and pulsing when low.
 func healthColour(share float32, now float64) color.RGBA {

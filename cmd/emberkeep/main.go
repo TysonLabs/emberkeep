@@ -1206,30 +1206,31 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if stalled {
 			tools = "The land has stopped loading. Close the game and start it again; the log says what happened"
 		}
+		debugY := debugTop(g.mode)
 		// The debug text shows only when F3 has asked for it. A message
 		// about loading is not debug, so it always shows.
 		if !showDebug {
 			if !loading.done() || stalled {
-				rl.DrawText(tools, 12, 12, 18, rl.RayWhite)
+				rl.DrawText(tools, 12, debugY, 18, rl.RayWhite)
 				if !loading.done() {
-					rl.DrawText(fmt.Sprintf("loading chunks %d/%d", loading.loaded, loading.total), 12, 36, 18, rl.RayWhite)
+					rl.DrawText(fmt.Sprintf("loading chunks %d/%d", loading.loaded, loading.total), 12, debugY+24, 18, rl.RayWhite)
 				}
 			}
 			rl.EndDrawing()
 			continue
 		}
-		rl.DrawText(help, 12, 12, 18, rl.RayWhite)
-		rl.DrawText(tools, 12, 60, 18, rl.RayWhite)
+		rl.DrawText(help, 12, debugY, 18, rl.RayWhite)
+		rl.DrawText(tools, 12, debugY+48, 18, rl.RayWhite)
 		if g.third || g.flying {
 			m := &models[g.model]
-			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.Name, m.Note), 12, 84, 18, rl.RayWhite)
+			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.Name, m.Note), 12, debugY+72, 18, rl.RayWhite)
 		}
 		status := fmt.Sprintf("%d faces   %d fps   L look: %s", sc.faces, rl.GetFPS(), sc.look)
 		if !loading.done() {
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loading.loaded, loading.total, status)
 		}
-		rl.DrawText(status, 12, 36, 18, rl.RayWhite)
-		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here()), 12, 108, 18, rl.RayWhite)
+		rl.DrawText(status, 12, debugY+24, 18, rl.RayWhite)
+		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here()), 12, debugY+96, 18, rl.RayWhite)
 		rl.EndDrawing()
 	}
 	if screenshot != "" {

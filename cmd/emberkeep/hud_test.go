@@ -19,6 +19,16 @@ func TestWhereThePlayersHealthGoes(t *testing.T) {
 	}
 }
 
+func TestDebugTextDoesNotCoverThePlayersHealth(t *testing.T) {
+	p := planHealth()
+	if top := float32(debugTop(fighting)); top < p.frame.Y+p.frame.H {
+		t.Errorf("fighting debug text starts at %v, over the health frame ending at %v", top, p.frame.Y+p.frame.H)
+	}
+	if top := debugTop(building); top != 12 {
+		t.Errorf("building debug text starts at %v, want its old position 12", top)
+	}
+}
+
 func TestLowHealthTurnsRedAndPulses(t *testing.T) {
 	if c := healthColour(1, 0); c != ui.Good {
 		t.Errorf("whole health is %v, want good", c)
