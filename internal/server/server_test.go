@@ -1,8 +1,11 @@
 package server
 
 import (
+	"bytes"
 	"errors"
 	"math"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -20,14 +23,30 @@ type client struct {
 	who     int
 	world   *world.World
 	welcome proto.Welcome
-	land    int
 	others  map[int]proto.Player
 	chunks  int // Chunk events since the last call of hear
 }
 
+// key gives a player's key for a test: the same for the same text.
+func key(of string) (k [32]byte) {
+	copy(k[:], "key of "+of)
+	return k
+}
+
+func hello(name string) proto.Hello {
+	return proto.Hello{Version: proto.Version, Name: name, Key: key(strings.ToLower(strings.TrimSpace(name)))}
+}
+
+// join lets in a player whose key goes with their name.
 func join(t *testing.T, s *Server, name string) *client {
 	t.Helper()
-	who, err := s.Join(name, proto.Version)
+	return joinAs(t, s, hello(name))
+}
+
+func joinAs(t *testing.T, s *Server, h proto.Hello) *client {
+	t.Helper()
+	name := h.Name
+	who, err := s.Join(h)
 	if err != nil {
 		t.Fatalf("%s could not join: %v", name, err)
 	}
@@ -37,7 +56,7 @@ func join(t *testing.T, s *Server, name string) *client {
 	if !ok || w.You != who {
 		t.Fatalf("the first event for %s is %#v", name, events[0])
 	}
-	c.welcome, c.land = w, w.Players
+	c.welcome = w
 	c.take(events[1:])
 	return c
 }
@@ -52,8 +71,6 @@ func (c *client) take(events []proto.Event) {
 			if err := c.world.LoadChunk(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
 				c.t.Fatalf("a chunk from the server does not load: %v", err)
 			}
-		case proto.Land:
-			c.land = e.Players
 		case proto.Player:
 			c.others[e.Who] = e
 		case proto.Gone:
@@ -71,9 +88,6 @@ func (c *client) hear() {
 	c.take(c.s.Events(c.who))
 	if !c.world.Same(c.s.World()) {
 		c.t.Fatalf("player %d's copy of the world is not the server's", c.who)
-	}
-	if c.land != c.s.Land().Players {
-		c.t.Fatalf("player %d thinks %d players have land", c.who, c.land)
 	}
 }
 
@@ -101,17 +115,14 @@ func TestANewServer(t *testing.T) {
 			t.Errorf("a capacity of %d was allowed", c)
 		}
 	}
-	s, err := New(Config{Seed: 7})
-	if err != nil || s.Capacity() != DefaultCapacity || DefaultCapacity != 12 {
-		t.Fatalf("a server with no capacity said: %v, %d", err, s.Capacity())
+	if s, err := New(Config{}); err != nil || s.Capacity() != DefaultCapacity {
+		t.Errorf("no capacity given: %v", err)
 	}
-	if s.Land().Players != 0 || s.Land().Seed != 7 || !s.World().Same(worldgen.New(7, 0).Generate()) {
-		t.Error("a new server is not the heart alone")
+	// The land for every place is there from the start.
+	s := newServer(t, 3)
+	if s.Land().Players != 3 || s.Land().Seed != 7 || !s.World().Same(worldgen.New(7, 3).Generate()) || !s.Changed() {
+		t.Error("a new server does not hold the land for each of its places")
 	}
-	if s.Events(1) != nil || s.Handle(1, proto.Break{Size: 1}) != 0 {
-		t.Error("a player who is not here was served")
-	}
-	s.Leave(1) // nobody: nothing happens
 }
 
 func TestNames(t *testing.T) {
@@ -132,70 +143,217 @@ func TestNames(t *testing.T) {
 
 func TestJoining(t *testing.T) {
 	s := newServer(t, 2)
-	if _, err := s.Join("Ann", proto.Version+1); !errors.Is(err, ErrVersion) {
-		t.Errorf("another version: %v", err)
+	for _, c := range []struct {
+		h    proto.Hello
+		want error
+	}{
+		{proto.Hello{Version: proto.Version + 1, Name: "Ann", Key: key("ann")}, ErrVersion},
+		{proto.Hello{Version: proto.Version, Name: "a/b", Key: key("ann")}, ErrName},
+		{proto.Hello{Version: proto.Version, Name: "Ann"}, ErrKey},
+	} {
+		if _, err := s.Join(c.h); !errors.Is(err, c.want) {
+			t.Errorf("%+v: %v", c.h, err)
+		}
 	}
-	if _, err := s.Join("a/b", proto.Version); !errors.Is(err, ErrName) {
-		t.Errorf("a bad name: %v", err)
+	if len(s.players) != 0 {
+		t.Fatal("a refused player was given a place")
 	}
-	if s.Land().Players != 0 {
-		t.Fatal("a refused player was given land")
-	}
-
-	ann := join(t, s, " Ann ")
-	if ann.who != 1 || ann.welcome.Capacity != 2 || ann.welcome.Seed != 7 || ann.welcome.Players != 1 {
-		t.Fatalf("the first player was welcomed with %+v", ann.welcome)
-	}
-	if ann.chunks != s.World().Chunks() || !ann.world.Same(s.World()) {
-		t.Fatalf("she was sent %d chunks of %d, or they are not the world", ann.chunks, s.World().Chunks())
-	}
-	// She stands on her own land, on the ground.
-	l := s.Land()
-	at := ann.welcome.At
-	if l.Owner(l.Grid().At(at[0], at[2])) != 1 || math.Abs(at[1]-float64(l.Ground(int(at[0]), int(at[2])))) > 3 {
-		t.Errorf("she stands at %v", at)
-	}
-	if _, err := s.Join("ANN", proto.Version); !errors.Is(err, ErrHere) {
-		t.Errorf("a second Ann: %v", err)
+	before := new(world.World)
+	for _, c := range s.World().StoredChunks() {
+		before.LoadChunk(c[0], c[1], c[2], s.World().AppendChunk(nil, c[0], c[1], c[2]))
 	}
 
-	// A second player: land comes into being, and the first is told.
-	bob := join(t, s, "Bob")
-	if bob.who != 2 || bob.welcome.Players != 2 || !bob.world.Same(s.World()) {
-		t.Fatalf("the second player was welcomed with %+v", bob.welcome)
-	}
+	ann := join(t, s, "  Ann  ")
 	ann.hear()
-	if ann.chunks == 0 || ann.chunks >= s.World().Chunks() {
-		t.Errorf("when Bob's land came, Ann was sent %d chunks of %d", ann.chunks, s.World().Chunks())
+	if ann.who != 1 || ann.welcome.Players != 2 || ann.welcome.Seed != 7 {
+		t.Fatalf("Ann was welcomed with %+v", ann.welcome)
 	}
-	if ann.others[2].Name != "Bob" || bob.others[1].Name != "Ann" || bob.others[1].Pos != ann.welcome.At {
-		t.Errorf("they do not know of each other: %+v, %+v", ann.others, bob.others)
+	// She stands on the ground of her own hexagon.
+	l := s.Land()
+	if at := ann.welcome.At; l.HexAt(int(at[0]), int(at[2])) != hexgrid.Place(1) {
+		t.Errorf("Ann starts at %v, which is not her own land", at)
 	}
-
-	// The server is full for a new name, and not for one who has land.
-	if _, err := s.Join("Cy", proto.Version); !errors.Is(err, ErrFull) {
+	// Joining makes no land: it was all there.
+	if !s.World().Same(before) {
+		t.Error("a player joining changed the world")
+	}
+	if _, err := s.Join(hello("Ann")); !errors.Is(err, ErrHere) {
+		t.Errorf("Ann joined twice: %v", err)
+	}
+	// Another player may not take her name, in any capitals.
+	if _, err := s.Join(proto.Hello{Version: proto.Version, Name: "ANN", Key: key("bob")}); !errors.Is(err, ErrTaken) {
+		t.Errorf("Bob joined as ANN: %v", err)
+	}
+	bob := join(t, s, "Bob")
+	bob.hear()
+	ann.hear()
+	if bob.who != 2 || ann.others[2].Name != "Bob" || bob.others[1].Name != "Ann" || ann.chunks != 0 {
+		t.Fatalf("Bob is player %d; Ann sees %+v and got %d chunks", bob.who, ann.others, ann.chunks)
+	}
+	if _, err := s.Join(hello("Cy")); !errors.Is(err, ErrFull) {
 		t.Errorf("a third player on a server for two: %v", err)
 	}
+
+	// Ann builds, walks, and leaves. Bob is told.
+	cell := own(s, 1)
+	s.Handle(1, proto.Place{Cell: cell, Size: 1, Block: world.Brick})
+	walked := [3]float64{ann.welcome.At[0] + 3, ann.welcome.At[1], ann.welcome.At[2]}
+	s.Handle(1, proto.Moved{Pos: walked, Yaw: 2})
 	s.Leave(1)
+	s.Leave(1)
+	s.Leave(99)
 	bob.hear()
-	if _, there := bob.others[1]; there || s.Events(1) != nil {
-		t.Error("Bob was not told Ann left, or she is still served")
+	if _, there := bob.others[1]; there || s.Events(1) != nil || s.Handle(1, proto.Break{Cell: cell, Size: 1}) != 0 {
+		t.Fatal("Ann left, and is still here")
 	}
-	if _, err := s.Join("Cy", proto.Version); !errors.Is(err, ErrFull) {
+	if _, err := s.Join(hello("Cy")); !errors.Is(err, ErrFull) {
 		t.Errorf("Cy took the place of a player who is away: %v", err)
 	}
-	// What is built while she is away is there when she comes back.
-	cell := own(s, 2)
-	if s.Handle(2, proto.Place{Cell: cell, Size: 1, Block: world.Brick}) != 1 {
-		t.Fatal("Bob could not build on his own land")
-	}
-	back := join(t, s, "ann")
-	if back.who != 1 || s.Land().Players != 2 || back.world.At(cell[0], cell[1], cell[2]) != world.Brick {
-		t.Errorf("Ann came back as player %d of %d", back.who, s.Land().Players)
-	}
+
+	// She comes back under another name, with the same key: the same
+	// player, the same land, the same place, and what she built.
+	back := joinAs(t, s, proto.Hello{Version: proto.Version, Name: "Annabel", Key: key("ann")})
+	back.hear()
 	bob.hear()
-	if bob.others[1].Name != "Ann" {
-		t.Error("Bob was not told Ann came back")
+	if back.who != 1 || back.welcome.At != walked || back.world.At(cell[0], cell[1], cell[2]) != world.Brick || bob.others[1].Name != "Annabel" {
+		t.Errorf("Ann came back as player %d at %v; Bob sees %+v", back.who, back.welcome.At, bob.others[1])
+	}
+	if s.Handle(1, proto.Break{Cell: cell, Size: 1}) != 1 {
+		t.Error("under her new name she may not break what she built")
+	}
+	// Her old name is free again, and her new one is hers.
+	s.Leave(2)
+	if _, err := s.Join(proto.Hello{Version: proto.Version, Name: "annabel", Key: key("bob")}); !errors.Is(err, ErrTaken) {
+		t.Errorf("Bob took her new name: %v", err)
+	}
+	if who, err := s.Join(proto.Hello{Version: proto.Version, Name: "Ann", Key: key("bob")}); err != nil || who != 2 {
+		t.Errorf("Bob could not take the name she gave up: %d, %v", who, err)
+	}
+}
+
+func TestSavingAndLoading(t *testing.T) {
+	s := newServer(t, 2)
+	ann := join(t, s, "Ann")
+	cell := own(s, 1)
+	s.Handle(1, proto.Place{Cell: cell, Size: 2, Block: world.Brick})
+	s.Handle(1, proto.Chip{From: [3]float64{float64(cell[0]) + 0.5, float64(cell[1]) + 6, float64(cell[2]) + 0.5}, Dir: [3]float64{0, -1, 0}, Reach: 10, Radius: 0.4})
+	walked := [3]float64{ann.welcome.At[0] + 2, ann.welcome.At[1], ann.welcome.At[2]}
+	s.Handle(1, proto.Moved{Pos: walked, Yaw: 1.5})
+	if !s.Changed() {
+		t.Fatal("a server that was built on says nothing changed")
+	}
+	path := filepath.Join(t.TempDir(), "world.emberkeep")
+	if err := s.Snapshot().SaveFile(path); err != nil {
+		t.Fatal(err)
+	}
+	if s.Changed() {
+		t.Error("a server that was just saved says something changed")
+	}
+	// Position is saved state too. A save loop that checks Changed must not
+	// miss a move made after its last snapshot.
+	later := [3]float64{walked[0] + 1, walked[1], walked[2]}
+	s.Handle(1, proto.Moved{Pos: later, Yaw: 2})
+	if !s.Changed() {
+		t.Fatal("a player moved after the snapshot, but the server says nothing changed")
+	}
+	if _, err := os.Stat(path + ".bak"); err == nil {
+		t.Error("a first save left a file from before")
+	}
+
+	l, err := LoadFile(path, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !l.World().Same(s.World()) || l.Land() != s.Land() || l.Capacity() != 2 || l.Changed() {
+		t.Fatal("the loaded world is not the saved one")
+	}
+	// Nobody is here after a load. Ann comes back to her place; a new
+	// player gets the next hexagon.
+	if l.Events(1) != nil {
+		t.Error("a player is here on a server that was just loaded")
+	}
+	back := joinAs(t, l, proto.Hello{Version: proto.Version, Name: "Ann the Second", Key: key("ann")})
+	bob := join(t, l, "Bob")
+	if back.who != 1 || back.welcome.At != walked || bob.who != 2 || !back.world.Same(s.World()) {
+		t.Errorf("after a load Ann is player %d at %v, and Bob is player %d", back.who, back.welcome.At, bob.who)
+	}
+	// Saved again, the file from before is kept beside it.
+	if err := l.Snapshot().SaveFile(path); err != nil {
+		t.Fatal(err)
+	}
+	if old, err := LoadFile(path+".bak", 0); err != nil || len(old.players) != 1 {
+		t.Errorf("the file from before: %v", err)
+	}
+	if again, err := LoadFile(path, 0); err != nil || len(again.players) != 2 || again.players[0].name != "Ann the Second" {
+		t.Errorf("the second save: %v", err)
+	}
+	// A third save, with a file from before already there. The Windows
+	// run of this test is what shows that it is replaced there too.
+	if err := l.Snapshot().SaveFile(path); err != nil {
+		t.Fatalf("a third save with a backup already there: %v", err)
+	}
+	if current, err := LoadFile(path, 0); err != nil || len(current.players) != 2 {
+		t.Errorf("the third save: %v", err)
+	}
+	if previous, err := LoadFile(path+".bak", 0); err != nil || len(previous.players) != 2 {
+		t.Errorf("the backup of the second save: %v", err)
+	}
+
+	// A bigger capacity adds land, and keeps what was built. A smaller one
+	// takes no land away.
+	bigger, err := LoadFile(path, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bigger.Capacity() != 3 || bigger.Land().Players != 3 || !bigger.Changed() || bigger.World().At(cell[0], cell[1], cell[2]) != world.Brick {
+		t.Errorf("loaded for three: capacity %d", bigger.Capacity())
+	}
+	if !bigger.Land().MayEdit(3, own(bigger, 3)[0], own(bigger, 3)[1], own(bigger, 3)[2]) {
+		t.Error("the third hexagon is not land a third player may build on")
+	}
+	if smaller, err := LoadFile(path, 1); err != nil || smaller.Capacity() != 2 {
+		t.Errorf("loaded for one: %v", err)
+	}
+	if _, err := LoadFile(path, worldgen.MaxPlayers+1); err == nil {
+		t.Error("a capacity over the most was allowed")
+	}
+	if _, err := LoadFile(filepath.Join(t.TempDir(), "none"), 2); err == nil || errors.Is(err, ErrSave) {
+		t.Errorf("a file that is not there: %v", err)
+	}
+}
+
+// A file that is not a saved world is refused, and never crashes a server.
+func TestASavedWorldThatIsDamaged(t *testing.T) {
+	s := newServer(t, 1)
+	join(t, s, "Ann")
+	var good bytes.Buffer
+	if _, err := s.Snapshot().WriteTo(&good); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(bytes.NewReader(good.Bytes()), 0); err != nil {
+		t.Fatal(err)
+	}
+	data := good.Bytes()
+	cut := func(n int) []byte { return data[:n] }
+	flip := func(i int) []byte {
+		out := append([]byte{}, data...)
+		out[i] ^= 0x40
+		return out
+	}
+	for name, bad := range map[string][]byte{
+		"empty":                nil,
+		"only the first line":  cut(len(saveMagic)),
+		"another first line":   append([]byte("EMBERKEEP-WORLD?"), data[len(saveMagic):]...),
+		"half of it":           cut(len(data) / 2),
+		"its last byte gone":   cut(len(data) - 1),
+		"a byte changed":       flip(len(data) / 2),
+		"its checksum changed": flip(len(data) - 6),
+		"more after the end":   append(append([]byte{}, data...), data[len(saveMagic):]...),
+		"not gzip":             []byte(saveMagic + "hello, this is not packed"),
+	} {
+		if _, err := Load(bytes.NewReader(bad), 0); !errors.Is(err, ErrSave) {
+			t.Errorf("%s: %v", name, err)
+		}
 	}
 }
 

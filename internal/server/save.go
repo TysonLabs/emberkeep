@@ -1,0 +1,264 @@
+package server
+
+import (
+	"bufio"
+	"compress/gzip"
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"os"
+	"path/filepath"
+
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
+)
+
+// A saved world is one file: a line that names it, then, packed with gzip:
+//
+//	the form (a number), the seed, how many hexagons of land there are
+//	each player: key, name, where they stand, the way they face
+//	each chunk that is not all air: where it is, and its blocks as
+//	world.AppendChunk writes them
+//
+// Every chunk is saved, not only the changed ones, so a saved world does
+// not change when the way land is made changes.
+
+const (
+	saveMagic = "EMBERKEEP-WORLD\n"
+	saveForm  = 1
+	// maxSavedChunk is the most bytes one chunk may take in a file. It is
+	// more than a chunk with every block parted.
+	maxSavedChunk = 4 << 20
+)
+
+// ErrSave is wrapped by every error about what a saved world holds.
+var ErrSave = errors.New("server: not a saved world")
+
+// savedPlayer is a player as a saved world holds them.
+type savedPlayer struct {
+	key  [32]byte
+	name string
+	pos  [3]float64
+	yaw  float64
+}
+
+// Snapshot is a world at one moment, ready to be written. Taking it is
+// quick; writing it is slow and may be done on another goroutine while the
+// server goes on.
+type Snapshot struct {
+	seed    uint32
+	hexes   int
+	players []savedPlayer
+	at      [][3]int
+	chunks  [][]byte
+}
+
+// Changed reports whether anything has changed since the last Snapshot.
+func (s *Server) Changed() bool { return s.dirty }
+
+// Snapshot copies the world as it is now.
+func (s *Server) Snapshot() *Snapshot {
+	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, at: s.world.StoredChunks()}
+	for _, p := range s.players {
+		n.players = append(n.players, savedPlayer{p.key, p.name, p.pos, p.yaw})
+	}
+	for _, c := range n.at {
+		n.chunks = append(n.chunks, s.world.AppendChunk(nil, c[0], c[1], c[2]))
+	}
+	s.dirty = false
+	return n
+}
+
+// WriteTo writes the snapshot as a saved world.
+func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
+	count := &counter{w: w}
+	if _, err := io.WriteString(count, saveMagic); err != nil {
+		return count.n, err
+	}
+	z, _ := gzip.NewWriterLevel(count, gzip.BestSpeed)
+	b := bufio.NewWriterSize(z, 1<<16)
+	var buf []byte
+	num := func(v uint64) { buf = binary.AppendUvarint(buf[:0], v); b.Write(buf) }
+	real := func(v float64) { buf = binary.LittleEndian.AppendUint64(buf[:0], math.Float64bits(v)); b.Write(buf) }
+	num(saveForm)
+	num(uint64(n.seed))
+	num(uint64(n.hexes))
+	num(uint64(len(n.players)))
+	for _, p := range n.players {
+		b.Write(p.key[:])
+		num(uint64(len(p.name)))
+		b.WriteString(p.name)
+		for _, v := range p.pos {
+			real(v)
+		}
+		real(p.yaw)
+	}
+	num(uint64(len(n.at)))
+	for i, c := range n.at {
+		num(uint64(c[0]))
+		num(uint64(c[1]))
+		num(uint64(c[2]))
+		num(uint64(len(n.chunks[i])))
+		b.Write(n.chunks[i])
+	}
+	if err := b.Flush(); err != nil {
+		return count.n, err
+	}
+	return count.n, z.Close()
+}
+
+type counter struct {
+	w io.Writer
+	n int64
+}
+
+func (c *counter) Write(p []byte) (int, error) {
+	n, err := c.w.Write(p)
+	c.n += int64(n)
+	return n, err
+}
+
+// Load reads a saved world. If capacity is more than the hexagons the
+// saved world has, the land for the new places is added now, which takes
+// some seconds for each. A saved world never loses land: if capacity is
+// less, the server has room for as many players as there are hexagons.
+// Zero means: as the saved world has.
+func Load(r io.Reader, capacity int) (*Server, error) {
+	bad := func(what string, args ...any) (*Server, error) {
+		return nil, fmt.Errorf("%w: %s", ErrSave, fmt.Sprintf(what, args...))
+	}
+	if capacity < 0 || capacity > worldgen.MaxPlayers {
+		return nil, fmt.Errorf("server: the capacity must be from 1 to %d", worldgen.MaxPlayers)
+	}
+	magic := make([]byte, len(saveMagic))
+	if _, err := io.ReadFull(r, magic); err != nil || string(magic) != saveMagic {
+		return bad("it does not start as one")
+	}
+	z, err := gzip.NewReader(r)
+	if err != nil {
+		return bad("%v", err)
+	}
+	b := bufio.NewReaderSize(z, 1<<16)
+	var failed error
+	num := func(most uint64) uint64 {
+		v, err := binary.ReadUvarint(b)
+		if failed == nil && (err != nil || v > most) {
+			failed = fmt.Errorf("a number is missing or too big")
+		}
+		return v
+	}
+	bytes := func(n uint64) []byte {
+		out := make([]byte, n)
+		if _, err := io.ReadFull(b, out); err != nil && failed == nil {
+			failed = fmt.Errorf("it stops short")
+		}
+		return out
+	}
+	real := func() float64 {
+		v := math.Float64frombits(binary.LittleEndian.Uint64(bytes(8)))
+		if failed == nil && !finite(v) {
+			failed = fmt.Errorf("a place is not a number")
+		}
+		return v
+	}
+	if form := num(math.MaxUint32); failed == nil && form != saveForm {
+		return bad("it is form %d, and this server reads form %d", form, saveForm)
+	}
+	seed := uint32(num(math.MaxUint32))
+	hexes := int(num(worldgen.MaxPlayers))
+	count := int(num(uint64(hexes)))
+	if failed != nil || hexes < 1 {
+		return bad("its first numbers are wrong")
+	}
+	s := &Server{capacity: hexes, land: worldgen.New(seed, hexes), world: new(world.World)}
+	for i := 0; i < count && failed == nil; i++ {
+		p := &player{number: i + 1}
+		copy(p.key[:], bytes(32))
+		raw := string(bytes(num(proto.MaxName)))
+		name, ok := CleanName(raw)
+		p.pos = [3]float64{real(), real(), real()}
+		p.yaw = real()
+		switch {
+		case failed != nil:
+		case !ok || name != raw:
+			failed = fmt.Errorf("player %d has a name that is not a name", p.number)
+		case p.key == [32]byte{} || s.byKey(p.key) != nil:
+			failed = fmt.Errorf("player %d has no key, or another player's", p.number)
+		case s.named(name) != nil:
+			failed = fmt.Errorf("two players are named %s", name)
+		}
+		p.name = name
+		s.players = append(s.players, p)
+	}
+	chunks := int(num(world.WorldChunksX * world.WorldChunksY * world.WorldChunksZ))
+	for i := 0; i < chunks && failed == nil; i++ {
+		cx, cy, cz := int(num(world.WorldChunksX)), int(num(world.WorldChunksY)), int(num(world.WorldChunksZ))
+		data := bytes(num(maxSavedChunk))
+		if failed != nil {
+			break
+		}
+		if err := s.world.LoadChunk(cx, cy, cz, data); err != nil {
+			failed = fmt.Errorf("chunk %d: %v", i, err)
+		}
+	}
+	if failed == nil {
+		// The end of the gzip stream is where its checksum is checked.
+		if _, err := b.ReadByte(); err != io.EOF {
+			failed = fmt.Errorf("there is more after the last chunk, or the file is damaged")
+		}
+	}
+	if failed != nil {
+		return bad("%v", failed)
+	}
+	for s.land.Players < capacity {
+		next, ok := s.land.Join(s.world)
+		if !ok {
+			break
+		}
+		s.land, s.dirty = next, true
+	}
+	s.capacity = s.land.Players
+	return s, nil
+}
+
+// SaveFile writes a snapshot to a file. The file is written under another
+// name and put in place in one step, so a stop half way leaves the file
+// that was there. The file that was there is kept beside it, with .bak
+// added to its name.
+func (n *Snapshot) SaveFile(path string) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".saving-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name()) // does nothing once it has been renamed
+	if _, err := n.WriteTo(tmp); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if _, err := os.Stat(path); err == nil {
+		if err := os.Rename(path, path+".bak"); err != nil {
+			return err
+		}
+	}
+	return os.Rename(tmp.Name(), path)
+}
+
+// LoadFile reads a saved world from a file. See Load.
+func LoadFile(path string, capacity int) (*Server, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return Load(bufio.NewReader(f), capacity)
+}

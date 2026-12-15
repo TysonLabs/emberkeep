@@ -4,18 +4,30 @@
 // request is; the server works that out and tells everyone.
 //
 // These are the messages as Go values. A program that holds both the client
-// and the server passes them as they are. Their form as bytes, for a
-// network, is not written yet.
+// and the server passes them as they are. Package wire is their form as
+// bytes, for a network.
 package proto
 
 import "github.com/TysonLabs/emberkeep/internal/world"
 
 // Version is the version of these messages. A client and a server must
 // have the same one.
-const Version = 1
+const Version = 2
 
 // MaxName is the most bytes a player's name may have.
 const MaxName = 24
+
+// Hello is what a player gives to join.
+type Hello struct {
+	Version int
+	// Name is what other players see. A player may change it: their land
+	// and progress are kept by Key, not by Name.
+	Name string
+	// Key says who the player is: the public half of a key pair that the
+	// game makes the first time it runs. Whoever passes a Hello to a server
+	// has already checked that the player holds the other half.
+	Key [32]byte
+}
 
 // Request is something a client asks for.
 type Request interface{ request() }
@@ -60,11 +72,10 @@ type Event interface{ event() }
 // Welcome is the first event a client gets. It says which player the
 // client is, what the land is, and where the player stands.
 type Welcome struct {
-	You      int        // the player's number, from 1: it owns the hexagon of that number
-	Seed     uint32     // the seed of the land
-	Players  int        // how many players have land
-	Capacity int        // how many may
-	At       [3]float64 // where the player's feet are
+	You     int        // the player's number, from 1: it owns the hexagon of that number
+	Seed    uint32     // the seed of the land
+	Players int        // how many hexagons of land there are: one for each player the server has room for
+	At      [3]float64 // where the player's feet are
 }
 
 // Chunk gives the blocks of one chunk, as world.AppendChunk writes them.
@@ -72,12 +83,6 @@ type Welcome struct {
 type Chunk struct {
 	At   [3]int // chunk coordinates
 	Data []byte
-}
-
-// Land says that the number of players with land has changed. The chunks
-// that changed with it follow.
-type Land struct {
-	Players int
 }
 
 // Player says where another player is.
@@ -95,6 +100,5 @@ type Gone struct {
 
 func (Welcome) event() {}
 func (Chunk) event()   {}
-func (Land) event()    {}
 func (Player) event()  {}
 func (Gone) event()    {}

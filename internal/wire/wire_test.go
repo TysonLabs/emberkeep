@@ -1,0 +1,175 @@
+package wire
+
+import (
+	"bytes"
+	"errors"
+	"io"
+	"math"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+func messages() []any {
+	var nonce, key, proof [32]byte
+	var sig [64]byte
+	for i := range sig {
+		sig[i] = byte(i + 1)
+		nonce[i%32], key[i%32], proof[i%32] = byte(i), byte(200-i), byte(3*i)
+	}
+	return []any{
+		proto.Break{Cell: [3]int{1, 2, 3}, Size: 2},
+		proto.Break{Cell: [3]int{-1, 0, -2147483648}, Size: -5},
+		proto.Place{Cell: [3]int{2239, 127, 0}, Size: 4, Block: world.Brick},
+		proto.Chip{From: [3]float64{1.5, -2.25, 3}, Dir: [3]float64{0, -1, 0}, Reach: 10, Radius: 0.45},
+		proto.Chip{From: [3]float64{math.Inf(1), 0, 0}, Reach: math.MaxFloat64},
+		proto.Moved{Pos: [3]float64{1120.5, 33, 823.29}, Yaw: -3.1},
+		proto.Welcome{You: 3, Seed: math.MaxUint32, Players: 12, At: [3]float64{1, 2, 3}},
+		proto.Chunk{At: [3]int{69, 3, 0}, Data: []byte{1, 0, 128, 128, 2, 0}},
+		proto.Chunk{At: [3]int{0, 0, 0}, Data: []byte{}},
+		proto.Player{Who: 2, Name: "Ann the Second", Pos: [3]float64{4, 5, 6}, Yaw: 1},
+		proto.Player{Who: 18, Name: strings.Repeat("é", 12)},
+		proto.Gone{Who: 7},
+		Challenge{Version: proto.Version, Nonce: nonce, Password: true},
+		Challenge{},
+		Join{Version: 2, Name: "Bob", Key: key, Sig: sig, Proof: proof},
+		Refused{Reason: Password},
+	}
+}
+
+func same(a, b any) bool {
+	if ca, ok := a.(proto.Chunk); ok {
+		cb, ok := b.(proto.Chunk)
+		return ok && ca.At == cb.At && bytes.Equal(ca.Data, cb.Data)
+	}
+	return reflect.DeepEqual(a, b)
+}
+
+func TestEveryMessageGoesToBytesAndBack(t *testing.T) {
+	var stream bytes.Buffer
+	for _, m := range messages() {
+		b, err := Append(nil, m)
+		if err != nil {
+			t.Fatalf("%#v: %v", m, err)
+		}
+		got, err := Parse(b)
+		if err != nil || !same(got, m) {
+			t.Errorf("%#v came back as %#v, %v", m, got, err)
+		}
+		// Cut short anywhere, or with a byte more, it is not a message.
+		for n := 0; n < len(b); n++ {
+			if _, isChunk := m.(proto.Chunk); isChunk && n >= 4 {
+				break // the rest of a chunk is its blocks, of any length
+			}
+			if _, err := Parse(b[:n]); !errors.Is(err, ErrMessage) {
+				t.Errorf("%T cut to %d of %d bytes was read: %v", m, n, len(b), err)
+			}
+		}
+		if _, isChunk := m.(proto.Chunk); !isChunk {
+			if _, err := Parse(append(b, 0)); !errors.Is(err, ErrMessage) {
+				t.Errorf("%T with a byte more was read", m)
+			}
+		}
+		if err := Write(&stream, m); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// As frames, one after another on a connection.
+	for _, m := range messages() {
+		got, err := Read(&stream, MaxEvent)
+		if err != nil || !same(got, m) {
+			t.Fatalf("from the stream %#v came as %#v, %v", m, got, err)
+		}
+	}
+	if _, err := Read(&stream, MaxEvent); err != io.EOF {
+		t.Errorf("after the last frame: %v", err)
+	}
+}
+
+func TestWhatIsNotAMessage(t *testing.T) {
+	if _, err := Append(nil, "hello"); err == nil {
+		t.Error("a string was sent as a message")
+	}
+	if _, err := Append(nil, nil); err == nil {
+		t.Error("nothing was sent as a message")
+	}
+	long, _ := Append(nil, proto.Player{Who: 1, Name: strings.Repeat("x", proto.MaxName+1)})
+	huge := []byte{tGone, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01}
+	for name, b := range map[string][]byte{
+		"nothing":                 nil,
+		"an unknown kind":         {99, 1, 2, 3},
+		"kind zero":               {0},
+		"a name that is too long": long,
+		"a number over 32 bits":   huge,
+		"a varint with no end":    {tGone, 0x80, 0x80, 0x80},
+	} {
+		if m, err := Parse(b); !errors.Is(err, ErrMessage) {
+			t.Errorf("%s was read as %#v", name, m)
+		}
+	}
+	// Frames: the length is checked before anything is read or kept.
+	for name, c := range map[string]struct {
+		frame []byte
+		limit int
+	}{
+		"a frame over the limit": {[]byte{200, 0, 0, 0, 1, 2}, MaxRequest},
+		"a frame of 4 GB":        {[]byte{0xff, 0xff, 0xff, 0xff}, MaxEvent},
+		"a frame of nothing":     {[]byte{0, 0, 0, 0}, MaxEvent},
+		"a frame that stops":     {[]byte{9, 0, 0, 0, tGone}, MaxEvent},
+		"a length that stops":    {[]byte{9, 0}, MaxEvent},
+		"a frame of rubbish":     {[]byte{2, 0, 0, 0, 99, 99}, MaxEvent},
+	} {
+		if m, err := Read(bytes.NewReader(c.frame), c.limit); err == nil || err == io.EOF {
+			t.Errorf("%s was read as %#v, %v", name, m, err)
+		}
+	}
+	// Every request fits the limit a server reads requests with, and a
+	// Join fits its own.
+	for _, m := range messages() {
+		b, _ := Append(nil, m)
+		switch m.(type) {
+		case proto.Request:
+			if len(b) > MaxRequest {
+				t.Errorf("%T takes %d bytes, over the limit for a request", m, len(b))
+			}
+		case Join:
+			if len(b) > MaxJoin {
+				t.Errorf("a Join takes %d bytes", len(b))
+			}
+		}
+	}
+	for r := Other; r <= Busy+1; r++ {
+		if r.String() == "" {
+			t.Errorf("reason %d says nothing", r)
+		}
+	}
+}
+
+func FuzzParse(f *testing.F) {
+	for _, m := range messages() {
+		b, _ := Append(nil, m)
+		f.Add(b)
+	}
+	f.Fuzz(func(t *testing.T, b []byte) {
+		m, err := Parse(b)
+		if err != nil {
+			return
+		}
+		// What was read goes back to bytes, and those read as the same.
+		again, err := Append(nil, m)
+		if err != nil {
+			t.Fatalf("%#v was read and cannot be written: %v", m, err)
+		}
+		m2, err := Parse(again)
+		if err != nil {
+			t.Fatalf("%#v written again is not a message: %v", m, err)
+		}
+		a1, _ := Append(nil, m2)
+		if !bytes.Equal(again, a1) {
+			t.Fatalf("%#v does not come back the same", m)
+		}
+	})
+}
