@@ -1,0 +1,420 @@
+// Package host puts a server on a network. It listens, lets players join
+// over connections, carries their requests to the server and the server's
+// events back, and saves the world as it goes.
+//
+// One goroutine, the loop, owns the server: a Server is not safe for use
+// from more than one. Each connection has a goroutine that reads and one
+// that writes; they talk to the loop through channels.
+//
+// It does not use the graphics library.
+package host
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"net"
+	"sync"
+	"time"
+
+	"github.com/TysonLabs/emberkeep/internal/identity"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/wire"
+)
+
+// DefaultPort is the port a server listens on unless its host says.
+const DefaultPort = 27400
+
+const (
+	joinTime  = 10 * time.Second // a connection has this long to join
+	writeTime = 30 * time.Second // a player who takes nothing for this long is dropped
+	// maxWaiting is the most bytes that may wait to be sent to one player.
+	// The whole world waits when a player joins.
+	maxWaiting = 512 << 20
+	// spare is how many connections may be joining beyond the server's
+	// capacity before more are turned away.
+	spare = 4
+)
+
+// Options are how a server is hosted.
+type Options struct {
+	// Password is asked of every player who joins. Empty means none.
+	Password string
+	// SavePath is the file the world is saved to. Empty means never.
+	SavePath string
+	// SaveEvery is how often the world is saved if it has changed. Zero
+	// means every minute.
+	SaveEvery time.Duration
+	// Log is told what happens: who joins, who leaves, each save. Nil
+	// means nothing is told.
+	Log func(format string, args ...any)
+}
+
+// peer is one connection.
+type peer struct {
+	conn net.Conn
+	who  int    // the player's number once they have joined
+	name string // for the log
+
+	mu      sync.Mutex
+	wake    chan struct{} // told when there is something to send
+	waiting [][]byte      // frames not yet sent
+	bytes   int
+	closed  bool
+}
+
+// queue adds frames to send. It reports false if too much is waiting: the
+// player is not taking what is sent.
+func (p *peer) queue(frames [][]byte, size int) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.closed || p.bytes+size > maxWaiting {
+		return false
+	}
+	p.waiting = append(p.waiting, frames...)
+	p.bytes += size
+	select {
+	case p.wake <- struct{}{}:
+	default:
+	}
+	return true
+}
+
+// close ends the connection. It may be called more than once.
+func (p *peer) close() {
+	p.mu.Lock()
+	already := p.closed
+	p.closed, p.waiting, p.bytes = true, nil, 0
+	p.mu.Unlock()
+	if !already {
+		p.conn.Close()
+		close(p.wake)
+	}
+}
+
+// write sends what is queued until the connection is closed.
+func (p *peer) write() {
+	for range p.wake {
+		for {
+			p.mu.Lock()
+			frames := p.waiting
+			p.waiting, p.bytes = nil, 0
+			p.mu.Unlock()
+			if len(frames) == 0 {
+				break
+			}
+			for _, f := range frames {
+				p.conn.SetWriteDeadline(time.Now().Add(writeTime))
+				if _, err := p.conn.Write(f); err != nil {
+					p.close()
+					return
+				}
+			}
+		}
+	}
+}
+
+// What the connections ask of the loop.
+type (
+	joinAsk struct {
+		p     *peer
+		hello proto.Hello
+		reply chan error
+	}
+	requestAsk struct {
+		p *peer
+		r proto.Request
+	}
+	leaveAsk struct{ p *peer }
+	savedAsk struct {
+		err  error
+		took time.Duration
+	}
+)
+
+type hosting struct {
+	s      *server.Server
+	o      Options
+	asks   chan any
+	done   chan struct{} // closed when the loop has ended
+	peers  map[int]*peer // by player number
+	open   chan struct{} // one token for each connection that may be open
+	saving bool
+}
+
+func (h *hosting) log(format string, args ...any) {
+	if h.o.Log != nil {
+		h.o.Log(format, args...)
+	}
+}
+
+// Serve hosts a server on a listener until ctx is done. Then it saves the
+// world, closes every connection and the listener, and returns. The
+// caller must not use the server while Serve runs.
+func Serve(ctx context.Context, ln net.Listener, s *server.Server, o Options) error {
+	if o.SaveEvery <= 0 {
+		o.SaveEvery = time.Minute
+	}
+	h := &hosting{
+		s: s, o: o,
+		asks:  make(chan any, 64),
+		done:  make(chan struct{}),
+		peers: map[int]*peer{},
+		open:  make(chan struct{}, s.Capacity()+spare),
+	}
+	var conns sync.WaitGroup
+	accepted := make(chan error, 1)
+	go func() {
+		for {
+			conn, err := ln.Accept()
+			if err != nil {
+				accepted <- err
+				return
+			}
+			select {
+			case h.open <- struct{}{}:
+				conns.Add(1)
+				go func() {
+					defer conns.Done()
+					defer func() { <-h.open }()
+					h.connection(conn)
+				}()
+			default:
+				// Too many connections: say so and hang up.
+				conn.SetWriteDeadline(time.Now().Add(time.Second))
+				wire.Write(conn, wire.Refused{Reason: wire.Busy})
+				conn.Close()
+			}
+		}
+	}()
+
+	err := h.loop(ctx, accepted)
+	ln.Close()
+	close(h.done)
+	for _, p := range h.peers {
+		p.close()
+	}
+	conns.Wait()
+	if h.o.SavePath != "" && (h.s.Changed() || h.saving) {
+		// A save that was being written when the loop ended may be older
+		// than the world: write the world as it is now.
+		for h.saving {
+			if a, ok := (<-h.asks).(savedAsk); ok {
+				h.saved(a)
+			}
+		}
+		began := time.Now()
+		if serr := h.s.Snapshot().SaveFile(h.o.SavePath); serr != nil {
+			h.log("the world could not be saved: %v", serr)
+			err = errors.Join(err, serr)
+		} else {
+			h.log("saved the world in %v", time.Since(began).Round(time.Millisecond))
+		}
+	}
+	return err
+}
+
+func (h *hosting) saved(a savedAsk) {
+	h.saving = false
+	if a.err != nil {
+		h.log("the world could not be saved: %v", a.err)
+		return
+	}
+	h.log("saved the world in %v", a.took.Round(time.Millisecond))
+}
+
+// loop is the one goroutine that uses the server.
+func (h *hosting) loop(ctx context.Context, accepted <-chan error) error {
+	save := time.NewTicker(h.o.SaveEvery)
+	defer save.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return nil
+		case err := <-accepted:
+			if ctx.Err() != nil {
+				return nil
+			}
+			return fmt.Errorf("host: the listener failed: %w", err)
+		case <-save.C:
+			if h.o.SavePath != "" && h.s.Changed() && !h.saving {
+				h.saving = true
+				snap, began := h.s.Snapshot(), time.Now()
+				go func() {
+					err := snap.SaveFile(h.o.SavePath)
+					h.asks <- savedAsk{err, time.Since(began)}
+				}()
+			}
+		case a := <-h.asks:
+			h.answer(a)
+			// Take whatever else has come before sending, so that many
+			// requests make one round of sending.
+			for more := true; more; {
+				select {
+				case a := <-h.asks:
+					h.answer(a)
+				default:
+					more = false
+				}
+			}
+			h.send()
+		}
+	}
+}
+
+func (h *hosting) answer(a any) {
+	switch a := a.(type) {
+	case joinAsk:
+		who, err := h.s.Join(a.hello)
+		if err == nil {
+			a.p.who = who
+			h.peers[who] = a.p
+			h.log("%s joined as player %d (%d here)", a.p.name, who, len(h.peers))
+		}
+		a.reply <- err
+	case requestAsk:
+		if h.peers[a.p.who] == a.p {
+			h.s.Handle(a.p.who, a.r)
+		}
+	case leaveAsk:
+		h.drop(a.p)
+	case savedAsk:
+		h.saved(a)
+	}
+}
+
+// drop takes a player off the server and closes their connection.
+func (h *hosting) drop(p *peer) {
+	if p.who != 0 && h.peers[p.who] == p {
+		delete(h.peers, p.who)
+		h.s.Leave(p.who)
+		h.log("%s left (%d here)", p.name, len(h.peers))
+	}
+	p.close()
+}
+
+// send gives every player the events the server has for them.
+func (h *hosting) send() {
+	for who, p := range h.peers {
+		events := h.s.Events(who)
+		if len(events) == 0 {
+			continue
+		}
+		frames, size := make([][]byte, 0, len(events)), 0
+		for i, e := range events {
+			f, err := wire.Append(make([]byte, 4, 64), e)
+			if err != nil || len(f)-4 > wire.MaxEvent {
+				continue // no event the server makes is one of these
+			}
+			binary.LittleEndian.PutUint32(f, uint32(len(f)-4))
+			frames, size = append(frames, f), size+len(f)
+			events[i] = nil // a chunk's bytes are in the frame now
+		}
+		if !p.queue(frames, size) {
+			h.log("%s is not taking what is sent, and was dropped", p.name)
+			h.drop(p)
+		}
+	}
+}
+
+// ask passes something to the loop. It reports false if the loop has ended.
+func (h *hosting) ask(a any) bool {
+	select {
+	case h.asks <- a:
+		return true
+	case <-h.done:
+		return false
+	}
+}
+
+func reason(err error) wire.Reason {
+	switch {
+	case errors.Is(err, server.ErrVersion):
+		return wire.Version
+	case errors.Is(err, server.ErrName):
+		return wire.Name
+	case errors.Is(err, server.ErrTaken):
+		return wire.Taken
+	case errors.Is(err, server.ErrHere):
+		return wire.Here
+	case errors.Is(err, server.ErrFull):
+		return wire.Full
+	case errors.Is(err, server.ErrKey):
+		return wire.Identity
+	}
+	return wire.Other
+}
+
+// connection is the life of one connection: the challenge, the join, then
+// requests until it ends.
+func (h *hosting) connection(conn net.Conn) {
+	p := &peer{conn: conn, wake: make(chan struct{}, 1)}
+	defer func() {
+		if p.who != 0 {
+			h.ask(leaveAsk{p})
+		}
+		p.close()
+	}()
+	refuse := func(r wire.Reason) {
+		conn.SetWriteDeadline(time.Now().Add(time.Second))
+		wire.Write(conn, wire.Refused{Reason: r})
+	}
+	conn.SetDeadline(time.Now().Add(joinTime))
+	c := wire.Challenge{Version: proto.Version, Password: h.o.Password != ""}
+	if _, err := rand.Read(c.Nonce[:]); err != nil {
+		return
+	}
+	if wire.Write(conn, c) != nil {
+		return
+	}
+	m, err := wire.Read(conn, wire.MaxJoin)
+	j, ok := m.(wire.Join)
+	if err != nil || !ok {
+		return
+	}
+	switch {
+	case j.Version != proto.Version:
+		refuse(wire.Version)
+		return
+	case !identity.Verify(j.Key, c.Nonce, j.Sig):
+		refuse(wire.Identity)
+		return
+	case h.o.Password != "" && !identity.SameProof(j.Proof, identity.Proof(h.o.Password, c.Nonce)):
+		refuse(wire.Password)
+		return
+	}
+	if name, ok := server.CleanName(j.Name); ok {
+		p.name = name
+	}
+	reply := make(chan error, 1)
+	if !h.ask(joinAsk{p, proto.Hello{Version: j.Version, Name: j.Name, Key: j.Key}, reply}) {
+		return
+	}
+	select {
+	case err = <-reply:
+	case <-h.done:
+		return
+	}
+	if err != nil {
+		refuse(reason(err))
+		return
+	}
+	conn.SetDeadline(time.Time{})
+	go p.write()
+	for {
+		m, err := wire.Read(conn, wire.MaxRequest)
+		if err != nil {
+			return
+		}
+		r, ok := m.(proto.Request)
+		if !ok {
+			return // a client sends requests and nothing else
+		}
+		if !h.ask(requestAsk{p, r}) {
+			return
+		}
+	}
+}

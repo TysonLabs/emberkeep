@@ -6,6 +6,7 @@
 | [Making a character](models.md) | How to make or change a character in a voxel editor, and the files a character is made of |
 | [The playground](playground.md) | A tool that shows a character on its own: a window that follows a voxel editor as you save, and sheets of pictures of every side or of a movement moment by moment |
 | [The launcher and releases](launcher.md) | The program that gets the newest game and starts it, what a release is made of, and what is checked before a download is kept |
+| [Hosting a server](server.md) | How to run a world for your family or friends, how players join it, where it is saved, and how to back it up |
 | [Architecture](architecture.md) | Technical decisions: language, client and server split, block and chunk sizes, rendering plan |
 | [Roadmap](roadmap.md) | Milestones in build order, with the current status of each |
 
