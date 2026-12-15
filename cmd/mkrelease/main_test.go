@@ -53,6 +53,33 @@ func TestAReleaseIsListedAndALauncherReadsIt(t *testing.T) {
 	if f, ok := m.For(update.Client, "windows", "amd64"); !ok || f.Size != 8 {
 		t.Errorf("the game is listed as %+v", f)
 	}
+	// Written to the folder, it is taken as a launcher takes it; with a
+	// file changed, with another key, or with no signature, it is not.
+	pub := []ed25519.PublicKey{key.Public().(ed25519.PublicKey)}
+	os.WriteFile(filepath.Join(dir, "manifest.json"), data, 0o644)
+	if _, err := verify(dir, pub); err == nil {
+		t.Error("a release with no signature was taken")
+	}
+	os.WriteFile(filepath.Join(dir, "manifest.json.sig"), update.Sign(data, key), 0o644)
+	if m, err := verify(dir, pub); err != nil || len(m.Files) != 2 {
+		t.Errorf("a good release: %v", err)
+	}
+	if _, err := verify(dir, update.Keys(update.ReleaseKeys)); err == nil {
+		t.Error("a release signed by a test key was taken with the real keys")
+	}
+	os.WriteFile(filepath.Join(dir, "emberkeep-windows-amd64.exe"), []byte("the gamf"), 0o755)
+	if _, err := verify(dir, pub); err == nil {
+		t.Error("a release with a changed file was taken")
+	}
+	os.Remove(filepath.Join(dir, "emberkeep-server-linux-amd64"))
+	os.WriteFile(filepath.Join(dir, "emberkeep-windows-amd64.exe"), []byte("the game"), 0o755)
+	if _, err := verify(dir, pub); err == nil {
+		t.Error("a release with a file missing was taken")
+	}
+	os.WriteFile(filepath.Join(dir, "emberkeep-server-linux-amd64"), []byte("the server"), 0o755)
+	os.Remove(filepath.Join(dir, "manifest.json"))
+	os.Remove(filepath.Join(dir, "manifest.json.sig"))
+
 	// Made again it is the same bytes, so the same signature holds.
 	if again, _ := manifest("0.4.2", dir); string(again) != string(data) {
 		t.Error("the list is different the second time")

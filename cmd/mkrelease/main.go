@@ -2,6 +2,7 @@
 // workflow runs it; a person seldom does.
 //
 //	mkrelease -version 0.4.2 -dir dist     # writes dist/manifest.json and dist/manifest.json.sig
+//	mkrelease -verify -dir dist            # checks it as a launcher will
 //	mkrelease -newkey                      # prints a new key pair
 //
 // The key that signs is read from the environment, EMBERKEEP_RELEASE_KEY,
@@ -95,11 +96,54 @@ func readKey(text string) (ed25519.PrivateKey, error) {
 	return ed25519.NewKeyFromSeed(seed), nil
 }
 
+// verify reads a release in a folder as a launcher will: the list must be
+// signed by one of the keys, and every file it lists must be there with
+// the size and the hash it gives.
+func verify(dir string, keys []ed25519.PublicKey) (*update.Manifest, error) {
+	data, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+	if err != nil {
+		return nil, err
+	}
+	sig, err := os.ReadFile(filepath.Join(dir, "manifest.json.sig"))
+	if err != nil {
+		return nil, err
+	}
+	m, err := update.Parse(data, sig, keys)
+	if err != nil {
+		return nil, err
+	}
+	for _, f := range m.Files {
+		in, err := os.Open(filepath.Join(dir, f.Name))
+		if err != nil {
+			return nil, err
+		}
+		h := sha256.New()
+		size, err := io.Copy(h, in)
+		in.Close()
+		if err != nil {
+			return nil, err
+		}
+		if size != f.Size || hex.EncodeToString(h.Sum(nil)) != f.SHA256 {
+			return nil, fmt.Errorf("%s is not the file the list gives", f.Name)
+		}
+	}
+	return m, nil
+}
+
 func run() error {
 	version := flag.String("version", "", "the version of the release, as in 0.4.2")
 	dir := flag.String("dir", "dist", "the folder that holds the release's files")
 	newKey := flag.Bool("newkey", false, "print a new key pair and exit")
+	check := flag.Bool("verify", false, "check the release in -dir as a launcher will, with the keys launchers hold, and exit")
 	flag.Parse()
+	if *check {
+		m, err := verify(*dir, update.Keys(update.ReleaseKeys))
+		if err != nil {
+			return err
+		}
+		fmt.Printf("release %s: %d files, as a launcher will take them\n", m.Version, len(m.Files))
+		return nil
+	}
 	if *newKey {
 		pub, priv, err := ed25519.GenerateKey(rand.Reader)
 		if err != nil {
@@ -107,7 +151,7 @@ func run() error {
 		}
 		fmt.Println("The key that signs. Keep it secret: put it in the repository's secret", KeyEnv)
 		fmt.Println(base64.StdEncoding.EncodeToString(priv.Seed()))
-		fmt.Println("The key the launcher checks with. Put it in cmd/launcher/keys.go:")
+		fmt.Println("The key the launcher checks with. Put it in internal/update/keys.go:")
 		fmt.Println(base64.StdEncoding.EncodeToString(pub))
 		return nil
 	}

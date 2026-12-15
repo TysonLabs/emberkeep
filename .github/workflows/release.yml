@@ -1,0 +1,114 @@
+# Builds and publishes a release when a version tag is pushed: v0.4.2.
+#
+# The build jobs hold no secret. Only the last job, which signs the list of
+# the release's files, can read the release key, and only for a version
+# tag: the key is a secret of the "release" environment.
+name: release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+# Two releases are never made at once, and one that has started is finished.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: Windows
+            runner: windows-latest
+            target: windows-amd64
+            ext: .exe
+            # No black console window behind the game.
+            flags: -H=windowsgui
+          - name: Mac
+            runner: macos-latest
+            target: darwin-arm64
+            ext: ''
+            flags: ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # A release is made only of code that is on the default branch.
+      - name: The tag is on the default branch
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git fetch --no-tags origin "$DEFAULT_BRANCH"
+          git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD || {
+            echo "::error::the tag is not on $DEFAULT_BRANCH"; exit 1; }
+      - name: Test
+        run: go test ./...
+      - name: Build
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          EXT: ${{ matrix.ext }}
+          FLAGS: ${{ matrix.flags }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # The runner must be the system the files are named for.
+          test "$(go env GOOS)-$(go env GOARCH)" = "$TARGET"
+          set_version="-X github.com/TysonLabs/emberkeep/internal/version.Version=$version"
+          mkdir dist
+          go build -trimpath -ldflags "$set_version $FLAGS" -o "dist/emberkeep-$TARGET$EXT" ./cmd/emberkeep
+          go build -trimpath -ldflags "$set_version $FLAGS" -o "dist/emberkeep-launcher-$TARGET$EXT" ./cmd/launcher
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 5
+
+  publish:
+    name: sign and publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write # to make the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - name: Sign the list of files
+        env:
+          EMBERKEEP_RELEASE_KEY: ${{ secrets.EMBERKEEP_RELEASE_KEY }}
+        run: go run ./cmd/mkrelease -version "${GITHUB_REF_NAME#v}" -dir dist
+      # The launcher of this release must take this release: the list is
+      # read back with the keys in cmd/launcher/keys.go.
+      - name: A launcher takes the release
+        run: go run ./cmd/mkrelease -verify -dir dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l dist
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag --title "Emberkeep ${GITHUB_REF_NAME#v}" --generate-notes
