@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -275,5 +276,70 @@ func TestASheetOfAnActionMarksTheHit(t *testing.T) {
 	}
 	if f := (focus{middle: 2, span: 4}).wider(1.5); f.middle != 2 || f.span != 6 {
 		t.Errorf("wider gave %+v", f)
+	}
+}
+
+// A creature is chosen as a character is, and has its own movements.
+func TestSheetsOfACreature(t *testing.T) {
+	names := append(append([]string{}, three...), creature.Cinderhound.Name)
+	kinds := []*creature.Kind{nil, nil, nil, creature.Cinderhound}
+	views, title, err := request{kind: "views", item: -1, model: 3, motion: "stand", kinds: kinds}.cells(names, gear, pose.Body{})
+	if err != nil || len(views) != len(rounds) || title != "Cinderhound: stand" {
+		t.Fatalf("%d cells, %q, %v", len(views), title, err)
+	}
+	for _, c := range views {
+		if c.beast == nil || len(c.beast.stance) != creature.HoundBones || c.beast.lift != creature.Cinderhound.Stand || c.model != 3 {
+			t.Fatalf("a view of the hound: %+v", c)
+		}
+	}
+	bite, title, err := request{kind: "motion", item: -1, model: 3, motion: "bite", frames: 8, every: 0.05, kinds: kinds}.cells(names, gear, pose.Body{})
+	if err != nil || len(bite) != 8 || !strings.Contains(title, "the hit lands at") {
+		t.Fatalf("%d cells, %q, %v", len(bite), title, err)
+	}
+	hits := 0
+	for _, c := range bite {
+		if c.act != creature.Cinderhound.Bite || c.beast == nil {
+			t.Fatal("a cell of the bite is not in it")
+		}
+		if c.hit {
+			hits++
+			if !strings.HasSuffix(c.label, "strike  HIT") || !(c.beast.shift > 0.15) {
+				t.Errorf("the hit: %q, thrown forwards %v", c.label, c.beast.shift)
+			}
+		}
+	}
+	if hits != 1 || !(bite[2].beast.shift < 0) {
+		t.Errorf("%d hits; in the wind-up it is thrown %v", hits, bite[2].beast.shift)
+	}
+	walk, title, err := request{kind: "motion", item: -1, model: 3, motion: "walk", frames: 4, every: 0.1, kinds: kinds}.cells(names, gear, pose.Body{})
+	if err != nil || len(walk) != 4 || walk[1].act != nil || walk[3].label != "4  0.30 s" || !strings.HasSuffix(title, "every 0.1 s") {
+		t.Errorf("a walk: %d cells, %q, %v", len(walk), title, err)
+	}
+	// It has no slash, and a character has no bite.
+	for _, r := range []request{
+		{kind: "motion", item: -1, model: 3, motion: "slash", frames: 4, every: 0.1, kinds: kinds},
+		{kind: "views", item: -1, model: 3, motion: "swim", kinds: kinds},
+		{kind: "motion", item: -1, model: 0, motion: "bite", frames: 4, every: 0.1, kinds: kinds},
+		{kind: "motion", item: -1, model: 3, motion: "walk", frames: 0, every: 0.1, kinds: kinds},
+		{kind: "motion", item: -1, model: 3, motion: "walk", frames: 4, every: 5, kinds: kinds},
+	} {
+		if _, _, err := r.cells(names, gear, pose.Standard); err == nil {
+			t.Errorf("%+v was allowed", r)
+		}
+	}
+	// It stands in a line-up with the characters when it has the movement.
+	line, _, err := request{kind: "lineup", item: -1, motion: "stand", kinds: kinds}.cells(names, gear, pose.Standard)
+	if err != nil || len(line) != 4 || line[3].beast == nil || line[0].beast != nil || line[3].label != "4 Cinderhound" {
+		t.Errorf("a line-up standing: %d cells, %v", len(line), err)
+	}
+	line, _, err = request{kind: "lineup", item: -1, motion: "slash", kinds: kinds}.cells(names, gear, pose.Standard)
+	if err != nil || len(line) != 3 {
+		t.Errorf("a line-up slashing: %d cells, %v", len(line), err)
+	}
+	if _, err := focusKind("head", creature.Cinderhound); err == nil {
+		t.Error("a creature's head was looked at alone")
+	}
+	if f, err := focusKind("body", creature.Cinderhound); err != nil || !(f.span >= creature.Cinderhound.Long && f.middle > 0) {
+		t.Errorf("the hound is framed %+v, %v", f, err)
 	}
 }

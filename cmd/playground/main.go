@@ -18,6 +18,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -29,7 +30,7 @@ func main() {
 	models := flag.String("models", "models", "a folder of characters made in a voxel editor")
 	item := flag.String("item", "", "show this item on its own from every side: its number in -list, or its name")
 	hold := flag.String("hold", "own", "what the character holds: an item's number or name, own for what it came with, or none")
-	motion := flag.String("motion", "", "show this movement moment by moment: "+strings.Join(pose.MotionNames(), ", "))
+	motion := flag.String("motion", "", "show this movement moment by moment: "+strings.Join(pose.MotionNames(), ", ")+"; for a creature: "+strings.Join(creature.MotionNames(), ", "))
 	stood := flag.String("pose", "stand", "for a sheet of views or a line-up: the movement to hold the character in")
 	lineup := flag.Bool("lineup", false, "show every character side by side")
 	frames := flag.Int("frames", 12, "with -motion: how many moments to show")
@@ -81,7 +82,8 @@ func main() {
 			fail(errors.New("-lineup makes a sheet: say where to save it with -out"))
 		}
 		// Checked here so that a mistake does not flash a window open.
-		if _, known := pose.Motions[r.motion]; !known {
+		_, creatures := creature.Motions[r.motion] // which it is for is checked when the models are read
+		if _, known := pose.Motions[r.motion]; !known && !creatures {
 			fail(fmt.Errorf("there is no movement called %q; the movements are %s", r.motion, strings.Join(pose.MotionNames(), ", ")))
 		}
 		if _, err := focusOn(*part, pose.Standard); err != nil {
@@ -115,10 +117,13 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window to draw in")
 	}
-	models := figure.Load(dir, asked, os.Stderr)
+	// The creatures come after the characters, and are chosen as they are.
+	models := append(figure.Load(dir, asked, os.Stderr), figure.LoadCreatures()...)
+	defer func() { figure.Unload(models) }()
 	names := make([]string, len(models))
+	r.kinds = make([]*creature.Kind, len(models))
 	for i := range models {
-		names[i] = models[i].Name
+		names[i], r.kinds[i] = models[i].Name, models[i].Kind
 	}
 	items := figure.Items(models)
 	itemNames := make([]string, len(items))
@@ -126,15 +131,20 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		itemNames[i] = it.Name
 	}
 	if list {
-		fmt.Println("characters:")
-		for i := range models {
-			fmt.Printf("  %d  %s: %s\n", i+1, models[i].Name, models[i].Note)
+		for _, creatures := range []bool{false, true} {
+			fmt.Println(map[bool]string{false: "characters:", true: "creatures:"}[creatures])
+			for i := range models {
+				if (models[i].Kind != nil) == creatures {
+					fmt.Printf("  %d  %s: %s\n", i+1, models[i].Name, models[i].Note)
+				}
+			}
 		}
 		fmt.Println("items:")
 		for i, it := range items {
 			fmt.Printf("  %d  %s (%s)\n", i+1, it.Name, it.Slot)
 		}
 		fmt.Println("movements:", strings.Join(pose.MotionNames(), ", "))
+		fmt.Println("movements of a creature:", strings.Join(creature.MotionNames(), ", "))
 		fmt.Println("parts:", strings.Join(focusNames, ", "))
 		return nil
 	}
@@ -157,12 +167,28 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	if err != nil {
 		return err
 	}
-	f, err := focusOn(part, body)
-	if err != nil {
-		return err
+	kind := r.kindOf(which)
+	if r.kind == "lineup" || r.item >= 0 {
+		kind = nil // a line-up is framed for a person, and an item for itself
 	}
-	if m := pose.Motions[r.motion]; r.kind == "motion" && m.Act != nil && part == "body" {
-		f = f.wider(actionRoom) // room for the swing and the ground it reaches
+	var f focus
+	if kind != nil {
+		if held != ownItems {
+			return errors.New("a creature holds nothing: leave out -hold")
+		}
+		if f, err = focusKind(part, kind); err != nil {
+			return err
+		}
+		if r.kind == "motion" && creature.Motions[r.motion].Bite {
+			f = f.wider(actionRoom) // room for the lunge and the ground it reaches
+		}
+	} else {
+		if f, err = focusOn(part, body); err != nil {
+			return err
+		}
+		if m := pose.Motions[r.motion]; r.kind == "motion" && m.Act != nil && part == "body" {
+			f = f.wider(actionRoom) // room for the swing and the ground it reaches
+		}
 	}
 	if r.item >= 0 {
 		f = focusBox(items[r.item].Lo, items[r.item].Hi)
@@ -170,6 +196,14 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		title += ", holding " + itemNames[held]
 	} else if held == noItems {
 		title += ", empty hands"
+	}
+	if r.kind == "lineup" {
+		for _, c := range cells {
+			if c.beast != nil {
+				f = f.wider(lineRoom) // a creature is longer than a person is wide
+				break
+			}
+		}
 	}
 	g, err := layout(len(cells), cellW, cellH)
 	if err != nil {
@@ -210,7 +244,11 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 			st.draw(shot, showItem(&figure.Display{Item: items[c.alone], Sun: sun}), from, at)
 		} else {
 			who := &figure.Figure{Model: &models[c.model], Pose: c.pose, Sun: sun}
-			who.Main, who.Off = hands(who.Model, items, held)
+			if b := c.beast; b != nil {
+				who.Stance, who.Lift, who.X = b.stance, b.lift, float32(b.shift)
+			} else {
+				who.Main, who.Off = hands(who.Model, items, held)
+			}
 			s := showFigure(who)
 			if c.act != nil {
 				s.reach, s.arc, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.hit

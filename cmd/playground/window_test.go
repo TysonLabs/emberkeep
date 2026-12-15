@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -228,5 +229,56 @@ func TestTheCameraStaysWithinItsLimits(t *testing.T) {
 	}
 	if from, _ := f.eye(40); from != far {
 		t.Error("eye is not eyeAt at the usual height and distance")
+	}
+}
+
+// Going from a character to a creature gives the creature's movements, and
+// keeps the movement when both have it.
+func TestViewerFollowsACreature(t *testing.T) {
+	v := viewer{models: []figure.Model{{Body: pose.Standard}, {Kind: creature.Cinderhound, Rig: creature.Cinderhound.Rig}}}
+	v.follow()
+	at := func(name string) int {
+		for i, n := range v.motions {
+			if n == name {
+				return i
+			}
+		}
+		t.Fatalf("there is no %s in %v", name, v.motions)
+		return -1
+	}
+	if v.motions[v.motion] != "stand" || len(v.motions) != len(pose.Motions) {
+		t.Fatalf("a character starts in %q of %d", v.motions[v.motion], len(v.motions))
+	}
+	v.motion = at("walk")
+	v.model = 1
+	v.follow()
+	if v.motions[v.motion] != "walk" || len(v.motions) != len(creature.Motions) || v.beast.Kind != creature.Cinderhound {
+		t.Fatalf("the hound is in %q of %d", v.motions[v.motion], len(v.motions))
+	}
+	v.motion = at("bite")
+	v.start()
+	if act, _, _ := v.beast.Biting(); act == nil {
+		t.Error("the window does not open on the bite")
+	}
+	for i := 0; i < 400; i++ {
+		v.advance(stepTime)
+	}
+	if v.clock <= 0 || v.rest < 0 {
+		t.Error("the hound did not move on")
+	}
+	// A character has no bite: it stands.
+	v.model = 0
+	v.follow()
+	if v.motions[v.motion] != "stand" || v.beast.Kind != nil {
+		t.Errorf("back on a character it is in %q", v.motions[v.motion])
+	}
+	// Between two characters the movement carries on.
+	v.models = append(v.models, figure.Model{Body: pose.Standard})
+	v.motion = at("run")
+	v.clock = 3
+	v.model = 2
+	v.follow()
+	if v.motions[v.motion] != "run" || v.clock != 3 {
+		t.Error("going to another character started the movement afresh")
 	}
 }

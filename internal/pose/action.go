@@ -116,6 +116,12 @@ func (a *Action) Moments(n int) []float64 {
 	return out
 }
 
+// PhaseAt is the part of the action at a time, in seconds from its start.
+func (a *Action) PhaseAt(t float64) Phase {
+	phase, _, _, _ := a.at(t)
+	return phase
+}
+
 // at gives the part of the action at a time, how far through that part,
 // what the body is asked for, and how much of the pose it takes over.
 func (a *Action) at(t float64) (phase Phase, share float64, g Grip, weight float64) {
