@@ -42,6 +42,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
 | `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
 | `internal/vox` | Reads and writes MagicaVoxel `.vox` files, checking every length in a file it reads. No graphics library dependency |
+| `internal/rig` | A skeleton: bones in a tree, each turning about its joint. Works out where every bone is from how far each is turned. Knows nothing about people, and has no graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming. No graphics library dependency |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
 | `internal/flycam` | The free-flying camera's maths |
@@ -214,6 +215,17 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   it, so the eyes sit in sockets.
 - The animation scales with leg length: shorter legs take shorter, quicker
   steps and bounce less.
+- The body is a skeleton (`internal/rig`): a list of bones, each with a
+  parent and the place of its joint. A person is 14 bones
+  (`internal/pose/bones.go`). A creature with another shape is another
+  list of bones, with no new drawing code.
+  - Each frame the pose becomes a stance: how far each bone is turned.
+    The rig then works out where every bone is, in ordinary arithmetic
+    with no graphics library.
+  - The client draws each part where its bone is. `Figure.Where` gives
+    the place of any bone in the world, for example a hand. A server can
+    ask the same question with no window: that is how a hit will be
+    judged.
 - `internal/pose` gives its pose each frame from the body's speed, split
   into forwards and sideways, its upward speed, and whether it is on the
   ground or swimming. See "The character's animation" below.
