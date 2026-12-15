@@ -547,7 +547,11 @@ Open:
 - Can an owner let named friends build on their land?
 - Can monsters, weather or the dragon damage a player's land?
 - Does anything live in the fogged land, or do monsters live only in
-  dungeons and the heart?
+  dungeons and the heart? Tyson's lean, 15 December 2026: no fighting is
+  needed outside dungeons for now; monsters in the open world may be added
+  later. Whether the heart has any is still open. See "Action bar" in
+  [User interface standards](ui.md#action-bar) for what this means for
+  the two modes.
 - What happens to the hexagon of a player who stops playing?
 
 ## Goals
@@ -609,6 +613,9 @@ Sizes and tools:
   are protected, so players cannot dig around a fight.
 
 ## Open questions
+
+Questions about how the screens look and behave, and the choices still to
+make there, are in [User interface standards](ui.md#open-decisions).
 
 1. Is the dragon simply the villain, or is there a twist, such as it guarding
    the fire from something worse?
