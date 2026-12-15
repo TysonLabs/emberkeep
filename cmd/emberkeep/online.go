@@ -169,6 +169,9 @@ func (g *game) hear(events []proto.Event) [][3]int {
 	for _, e := range events {
 		switch e := e.(type) {
 		case proto.Chunk:
+			if g.arrives(e) {
+				continue // a chunk of a world that is still coming
+			}
 			c := e.At
 			if !world.InWorld(c[0]*world.ChunkSize, c[1]*world.ChunkSize, c[2]*world.ChunkSize) {
 				continue
@@ -206,6 +209,11 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				o.fighting = true
 				o.anim.Start(s.Act)
 			}
+		case proto.Entered:
+			if g.enters(e) {
+				// What was to be drawn again was of the old world.
+				named, differs = nil, false
+			}
 		case proto.Thing:
 			g.sees(e)
 		case proto.Hurt:
@@ -232,6 +240,9 @@ const reportEvery = 0.05
 
 // report tells the server where the player is, if they have moved.
 func (g *game) report(dt float64) {
+	if g.busy() {
+		return // the server would take it as said in the world being left
+	}
 	if g.sinceReport += dt; g.sinceReport < reportEvery {
 		return
 	}

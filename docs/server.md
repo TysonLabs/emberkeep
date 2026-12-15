@@ -1,8 +1,9 @@
 # Hosting a server
 
-A server is one world for a family or a group of friends. One computer runs
-`emberkeep-server`. It has no window, so it can be a computer nobody plays
-on. Everyone's game connects to it.
+A server is one shared game for a family or a group of friends: the land
+and the training grounds beside it. One computer runs `emberkeep-server`.
+It has no window, so it can be a computer nobody plays on. Everyone's game
+connects to it.
 
 **Status.** Built and tested on one Mac: a server program, and games that
 join it, build, see each other and each other's buildings, leave and come

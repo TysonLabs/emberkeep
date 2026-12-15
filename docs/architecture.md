@@ -551,7 +551,7 @@ block can cost several hundred faces.
 The game is being split into a server and a client. Each family or group
 of friends hosts its own server, on a machine of theirs, with no window.
 The players on a server know each other, so the server does not try to
-stop cheating: it is there so that everyone sees one world.
+stop cheating: it is there so that everyone in a world sees the same one.
 
 **Built so far** (`internal/server`, `internal/proto`, `internal/wire`,
 `internal/identity`, and the chunk form in `internal/world`):
@@ -592,7 +592,29 @@ stop cheating: it is there so that everyone sees one world.
 - **Things.** What is in the world and is not a player is a thing: it has
   an ID, a kind, a place and health (`Thing`). The one kind so far is the
   dummy, a target that takes blows and is whole again when its health is
-  gone. Nothing puts a dummy in the world yet. Things are not saved.
+  gone. Things are not saved.
+- **More than one world.** The server keeps the land and, beside it, the
+  training grounds: a small arena that is built when the server starts
+  (`internal/server/grounds.go`), with one dummy in it. Each player is in
+  one world. `Travel` asks to go to the other: to the grounds from within
+  12 blocks of the middle of the player's own hearth, and back to where
+  the player stood. The server answers with `Entered`, then every chunk
+  of that world, then the players and things there.
+- **Messages carry no world ID.** The server knows which world each
+  player is in. It takes a request as said in that world, and sends a
+  player only what happens there. So a game that has asked to travel says
+  nothing more until it hears `Entered`; what it said would be taken as
+  said in the world it is leaving. This replaces the earlier plan of a
+  world ID on every message.
+- Building is on the land alone. What is saved for a player who is in the
+  grounds is where they stood on the land, and a player who leaves the
+  server from the grounds comes back on the land.
+- **In the game**, `Entered` empties the game's copy of the world. The
+  body stands still until every chunk has come, then the world is drawn
+  from the player outwards as at the start (`cmd/emberkeep/travel.go`).
+  If the answer takes more than 6 seconds the player is told it is slow,
+  but the body stays still and the game stays silent: the server may
+  already have moved the player even though `Entered` is late.
 - A game and a server must have the same protocol number. A game of
   another number is refused when it joins.
 - **Saving.** A world is saved as one file: who the players are, where they
@@ -650,14 +672,16 @@ stop cheating: it is there so that everyone sees one world.
   built and said, but cannot join as someone else, and cannot learn the
   password from what they read.
 - Creatures that move and strike back, and players' health.
-- A world ID on messages: there is one world, so a dummy can only stand on
-  the land.
+- More worlds than the two, and one made for a party when it is asked
+  for: the grounds are one place that every player shares.
+- The dummy is drawn with plain boxes. It is not a sculpted model and has
+  no shadow.
 
 **Decided, for later:**
 
 - The frames of `internal/wire` go over TCP.
-- Every message will carry a **world ID**. A dungeon instance is another
-  world the server runs beside the land.
+- A dungeon instance is another world the server runs beside the land,
+  as the training grounds are.
 - Players, monsters, quest givers and dropped items are all **entities**.
 - Combat is decided on the server. An ability request names where the shape
   is aimed, never a result. See "Combat" in the [game design](design.md).
