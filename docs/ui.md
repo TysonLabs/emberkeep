@@ -8,6 +8,12 @@ first.
 game draws a block hotbar and lines of plain text, and the launcher draws
 flat buttons in a pixel font. "What is built today" lists both.
 
+**The direction is decided.** Tyson saw a mock-up drawn from this document
+on 15 December 2026 and chose to keep its style: dark warm panels, gold
+and copper accents, a serif for titles and a condensed sans-serif for
+text. That mock-up is the reference for the look. See "The approved
+mock-up".
+
 **Where this came from.** Tyson's design feedback of 15 December 2026: a
 written standard, two pictures of game menus, and two pictures of a new
 launcher. The pictures are in "Reference pictures". The standard is
@@ -160,9 +166,31 @@ Build order, as given:
 
 ### Action bar
 
+**Decided: the action bar has two modes, and they are kept apart.**
+
+| Mode | What its bar holds | Where it is used |
+|---|---|---|
+| **Fighting mode** | The skills of the weapon in the player's hands | Anywhere |
+| **Build mode** | Blocks | On the player's own land, where building is allowed |
+
+- The two are distinct kinds of bar, so that they are easy to manage and
+  never confused. **A slot belongs to one mode.** A block never sits on
+  the fighting bar, and a skill never sits on the build bar.
+- **One bar is on screen at a time.** The mode is always named beside the
+  bar, in words, and the key that changes it is shown.
+- The player changes mode with one key. The key is not chosen: see "Open
+  decisions".
+- The block hotbar of today is the build bar. The fighting bar does not
+  exist yet.
+- Each mode has its own code and its own settings: a change to one does
+  not touch the other.
+
+For both bars:
+
 - **Where:** bottom centre, always visible.
-- **Slots:** 8 to 12; 10 is recommended. See "Open decisions" for how this
-  meets the four skills a weapon has in use.
+- **Slots:** 8 to 12; 10 is recommended. The build bar has 8 today. How
+  many the fighting bar has, beyond the four skills a weapon has in use,
+  is open.
 - **Size:** large enough that an icon reads at a glance. The key for a
   slot is clearly shown on it or under it.
 - **Feedback:** a cooldown sweep, what a skill costs, and a clear "ready"
@@ -320,11 +348,20 @@ Tyson's to make. A session does not choose for him.
 
 1. **The launcher's layout:** Version 1 (three buttons, more on show) or
    Version 2 (one large PLAY).
-2. **The fonts:** one face for text, and one for titles.
-3. **The action bar and the four skills.** The standard asks for 8 to 12
-   slots, and a weapon has four skills in use. What fills the rest: a
-   basic attack, the dodge, consumables, blocks? And is the block hotbar
-   of today the same bar in a building mode, or a bar of its own?
+2. **The fonts:** one face for text, and one for titles. The approved
+   mock-up uses Cinzel for titles and Barlow Semi Condensed for text, both
+   under the SIL Open Font License. They were shown and not named in the
+   approval, so confirm them before U0 puts them in the game.
+3. **The fighting bar's slots.** Decided: fighting and building are two
+   separate modes, each with a bar of its own. Still open: the standard
+   asks for 8 to 12 slots, and a weapon has four skills in use. What else
+   is on the fighting bar: the basic attack, the dodge, consumables? The
+   mock-up shows six: the attack, four skills and the roll.
+13. **The key that changes between fighting mode and build mode.** And
+    what happens to build mode away from the player's own land: is it
+    refused, or shown with nothing to place?
+14. **Does a fight end build mode?** For example, when a monster attacks
+    a player who is building.
 4. **The skills menu:** a tree, or a list in categories. The picture is a
    list in rows.
 5. **Quality colours** for common, uncommon and ember-forged gear.
@@ -351,14 +388,15 @@ request, or a small stack. "Needs" is what must be merged first.
 | L2 | **Recent hosts** in the launcher: kept, listed, joined with one press | — for the data; L1 for the look | Yes: the list in `launcher.json` and its tests need no new look |
 | L3 | **The launcher's Settings panel:** UI scale first. Resolution and full screen need the game to take them | U0, G6 | After U0 |
 | L4 | **Changelog and Discord** in the launcher | L1, decisions 8 and 9 | No |
-| G1 | **The action bar,** drawn with the kit, holding today's blocks: slots, key hints, the selected state | U0 | After U0 |
+| G1 | **The build bar:** today's block hotbar drawn with the kit, with its slots, key hints, selected state and the "build mode" tag | U0 | After U0 |
+| G1b | **The two modes:** a mode in the game's state, the key that changes it, and one bar shown at a time. The fighting bar may be empty until combat exists | G1, decision 13 | After G1 |
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
 | G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | After U0. The server already knows the land |
 | G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | After U0 |
 | G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | No |
 | G5 | **Character pane** | G4, and armour as items (foundation F) | No |
 | G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | No |
-| G8 | **Cooldowns and costs on the action bar** | G1, combat (roadmap 6 and 10), decision 3 | No |
+| G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | No |
 | A1 | **Gamepad** through every panel | U0, decision 12 | No |
 | A2 | **UI sounds** | Sound (foundation I) | No |
 
@@ -374,6 +412,25 @@ packages do not use it. Tokens are Go constants in one file.
 - works with the keyboard alone;
 - is checked at 100% and at 150% scale;
 - updates this document: "What is built today", and the package's row.
+
+## The approved mock-up
+
+A design canvas with six boards, drawn from the tokens here and from the
+game design: the launcher in both layouts, the HUD in fighting mode, the
+HUD in build mode, the character pane with the inventory, and the skills
+menu. Tyson approved its style on 15 December 2026.
+
+- It is at <https://claude.ai/artifact/MKC6VuXHs6UGpPXvjsBCWR>. It is
+  private to Tyson's account: a session of his can read it; nobody else
+  can open the link.
+- Its content follows the game design: seven gear slots, ember essence,
+  skills by weapon, recent hosts by address.
+- **Stand-ins in it, not decisions:** the world behind the panels, the
+  figure of the character, the line icons, the names and numbers of
+  skills and stats, the colours of gear quality, and the key B for
+  changing mode.
+- Where the mock-up and the older pictures below differ, the mock-up wins
+  for look, and the game design wins for content.
 
 ## Reference pictures
 
