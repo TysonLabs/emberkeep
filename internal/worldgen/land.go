@@ -7,9 +7,13 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-// MaxPlayers is how many players' hexagons the world has room for: the ring
-// round the heart. The ring after it is room for the fogged land.
-const MaxPlayers = 6
+// MaxPlayers is how many players' hexagons the world has room for: the two
+// rings round the heart, of 6 and of 12. The ring after them is room for the
+// fogged land.
+const MaxPlayers = 18
+
+// plotRings is how many rings round the heart hold players' hexagons.
+const plotRings = 2
 
 // Kind is what a hexagon of land is.
 type Kind uint8
@@ -68,7 +72,7 @@ func (l Land) Grid() hexgrid.Grid {
 
 // placed reports whether a hexagon is the heart or a player's.
 func (l Land) placed(h hexgrid.Hex) bool {
-	return h.Ring() <= 1 && hexgrid.Index(h) <= l.Players
+	return h.Ring() <= plotRings && hexgrid.Index(h) <= l.Players
 }
 
 // Kind returns what a hexagon is.
@@ -296,7 +300,7 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	}
 	for x := x0; x < x1; x++ {
 		for z := z0; z < z1; z++ {
-			if want[g.At(float64(x)+0.5, float64(z)+0.5)] && hash(x, z, l.Seed+saltTree) < treeChance {
+			if want[g.At(float64(x)+0.5, float64(z)+0.5)] && hash(x-landShift, z-landShift, l.Seed+saltTree) < treeChance {
 				l.plantTree(w, x, z)
 			}
 		}

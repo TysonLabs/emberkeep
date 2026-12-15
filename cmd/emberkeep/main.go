@@ -79,7 +79,7 @@ func main() {
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
 	style := flag.String("look", "lit", "how the world is lit: lit (sun, shadows and ground cover) or plain (every face lit the same, no ground cover)")
 	plotFlag := flag.Bool("plot", false, "show the border of your hexagon of land from the start")
-	players := flag.Int("players", 1, "how many players' hexagons are placed at the start, from 1 to 6")
+	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")

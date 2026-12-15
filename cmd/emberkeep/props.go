@@ -135,6 +135,7 @@ func newProps(w *world.World) *props {
 // chance turns a column and a salt into a number from 0 up to 1, the same
 // every time.
 func chance(x, z int, salt uint32) float32 {
+	x, z = x-world.LandShift, z-world.LandShift // see world.LandShift
 	h := uint32(x)*0x9E3779B1 ^ uint32(z)*0x85EBCA77 ^ salt*0xC2B2AE3D
 	h ^= h >> 15
 	h *= 0x2C1B3C6D

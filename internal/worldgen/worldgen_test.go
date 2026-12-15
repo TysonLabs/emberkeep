@@ -120,10 +120,10 @@ func TestKindsOfHexagon(t *testing.T) {
 	if got := len(New(1, 0).Hexes()); got != 7 {
 		t.Errorf("an empty world has %d hexagons, want 7", got)
 	}
-	// With every player the whole of rings 0 to 2 exists, and fits the world.
+	// With every player the whole of rings 0 to 3 exists, and fits the world.
 	full := New(1, MaxPlayers)
-	if got := len(full.Hexes()); got != 19 {
-		t.Errorf("a full world has %d hexagons, want 19", got)
+	if got := len(full.Hexes()); got != 37 {
+		t.Errorf("a full world has %d hexagons, want 37", got)
 	}
 	g := full.Grid()
 	for _, h := range full.Hexes() {

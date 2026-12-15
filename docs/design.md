@@ -260,8 +260,8 @@ Proposed, not yet decided:
 Open:
 
 - Does a party in a solo dungeon gain levels as fast as a player alone?
-- How many players may one server hold? Six hexagons fit today. More than
-  four players would play as more than one party.
+- More than four players would play as more than one party. How do
+  parties form on a server of twelve?
 - How long does a level take, for a player and for a weapon type?
 
 ## Gear
@@ -480,6 +480,13 @@ stand in the new land is still to be settled.
 - **A new hexagon for each player.** When a player joins the server for the
   first time, a new hexagon of land is placed next to the ones already
   there. It is that player's own, for good.
+- **A server has a capacity, which its host sets.** It is how many players
+  may have land there. A world has room for 18 today. A host who raises the
+  capacity and starts the server again loses nothing: land is added as each
+  new player arrives.
+- **Each family or group of friends hosts its own server.** It is not one
+  world for everybody, always online. The players on a server know each
+  other, so the game does not try to stop cheating.
 - **A hexagon is 5 acres, for now.** That is 153 m from side to side, 306
   blocks, and a run of about 27 seconds. It should feel large and
   fulfilling: land to be proud of, with room for a keep, fields, a mine and

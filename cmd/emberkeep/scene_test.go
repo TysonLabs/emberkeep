@@ -103,7 +103,7 @@ func TestChangingLandFreesPlayerFromARaisedRoad(t *testing.T) {
 	// column by one block.
 	land := worldgen.New(0, 2)
 	w := land.Generate()
-	const x, z = 775, 773
+	const x, z = 775 + 352, 773 + 352 // 352 is how far the heart moved when the world grew
 	g := newGame(land, w, x+0.5, z+0.5)
 	before := g.player.Pos[1]
 	next, ok := land.Join(w)
@@ -129,7 +129,7 @@ func TestRestartedLoadingIsNotDone(t *testing.T) {
 
 // ownX and ownZ are a place on player 1's land, clear of the road and the
 // hearth, where the tests below build.
-const ownX, ownZ = 700, 410
+const ownX, ownZ = 700 + 352, 410 + 352
 
 func TestAnEditNeedsTheTargetStillInReach(t *testing.T) {
 	w := new(world.World)
