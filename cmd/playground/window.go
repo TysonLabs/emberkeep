@@ -164,7 +164,13 @@ func (v *viewer) restoreHold(name string, was int) {
 // start begins the chosen movement from its lead.
 func (v *viewer) start() {
 	v.anim = pose.Animator{Body: v.models[v.model].Body}
-	v.anim.Settle(pose.Motions[v.motions[v.motion]])
+	m := pose.Motions[v.motions[v.motion]]
+	v.anim.Settle(m)
+	// The rest belongs between repetitions. Begin the first action now, so
+	// the window (and especially a -snap) does not open on an idle body.
+	if m.Act != nil {
+		v.anim.Start(m.Act)
+	}
 	v.clock = 0
 }
 
