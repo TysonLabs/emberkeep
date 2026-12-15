@@ -79,6 +79,20 @@ type Strike struct {
 	Yaw   float64 // the way the body faces, in radians
 }
 
+// The worlds of a server.
+const (
+	Land    = 0 // the land: everyone's hexagons around the heart
+	Grounds = 1 // the training grounds: an arena with a target to practise on
+)
+
+// Travel asks to go to another world of the server. A player goes to the
+// training grounds from beside their own hearth, and comes back to where
+// they left.
+type Travel struct {
+	To int // Land or Grounds
+}
+
+func (Travel) request() {}
 func (Break) request()  {}
 func (Place) request()  {}
 func (Chip) request()   {}
@@ -158,6 +172,20 @@ type Hurt struct {
 	Health int // the thing's health after it
 }
 
+// Entered says that the player is now in another world of the server.
+// Everything the game knew of the world it was in is over: the chunks, the
+// other players and the things. What follows is the new world's chunks,
+// then the players and the things that are there. Until a game has heard
+// Entered, the server still takes what it says as said in the old world,
+// so a game that has asked to travel says nothing more until it hears.
+type Entered struct {
+	World  int        // Land or Grounds
+	At     [3]float64 // where the player's feet are
+	Yaw    float64
+	Chunks int // how many Chunk events follow
+}
+
+func (Entered) event() {}
 func (Welcome) event() {}
 func (Chunk) event()   {}
 func (Player) event()  {}

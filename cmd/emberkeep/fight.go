@@ -37,6 +37,9 @@ func (g *game) say(line string) { g.said, g.saidFor = line, sayTime }
 
 // ownLand says whether the player stands on their own land.
 func (g *game) ownLand() bool {
+	if g.at.realm != proto.Land {
+		return false
+	}
 	h := g.land.Grid().At(g.player.Pos[0], g.player.Pos[2])
 	return g.land.Kind(h) == worldgen.Plot && g.land.Owner(h) == me
 }

@@ -29,6 +29,7 @@ const maxTick = 1.0
 
 // thing is something in the world that is not a player.
 type thing struct {
+	in           int // the world it is in
 	id, kind     int
 	pos          [3]float64
 	yaw          float64
@@ -53,23 +54,55 @@ const (
 	dummyGirth  = 0.6
 )
 
-// Spawn puts a thing in the world and tells everyone here. It gives the
+// Spawn puts a thing on the land and tells everyone there. It gives the
 // thing's ID, or 0 for a kind there is none of or a place that is none.
 func (s *Server) Spawn(kind int, pos [3]float64, yaw float64) int {
+	return s.spawn(proto.Land, kind, pos, yaw)
+}
+
+func (s *Server) spawn(in, kind int, pos [3]float64, yaw float64) int {
 	if kind != proto.Dummy || !finite(pos[0], pos[1], pos[2], yaw) {
 		return 0
 	}
-	t := &thing{id: len(s.things) + 1, kind: kind, pos: pos, yaw: yaw, health: dummyHealth, most: dummyHealth, girth: dummyGirth}
+	s.lastID++
+	t := &thing{in: in, id: s.lastID, kind: kind, pos: pos, yaw: yaw, health: dummyHealth, most: dummyHealth, girth: dummyGirth}
 	s.things = append(s.things, t)
-	s.tell(nil, t.said())
+	s.tellIn(in, nil, t.said())
 	return t.id
 }
 
-// tell queues an event for every player who is here, but for one.
-func (s *Server) tell(but *player, e proto.Event) {
+// tell queues an event for every player who is here in the same world as
+// a player, but for that player.
+func (s *Server) tell(p *player, e proto.Event) { s.tellIn(p.in, p, e) }
+
+// tellIn queues an event for every player who is here in a world, but for
+// one.
+func (s *Server) tellIn(in int, but *player, e proto.Event) {
 	for _, o := range s.players {
-		if o.here && o != but {
+		if o.here && o.in == in && o != but {
 			o.out = append(o.out, e)
+		}
+	}
+}
+
+// meet tells a player who has come into a world of who and what is there,
+// and tells those who are there of the player.
+func (s *Server) meet(p *player) {
+	for _, o := range s.players {
+		if o.here && o.in == p.in && o != p {
+			p.out = append(p.out, proto.Player{Who: o.number, Name: o.name, Pos: o.pos, Yaw: o.yaw})
+			if o.fighting {
+				p.out = append(p.out, proto.Stanced{Who: o.number, Fighting: true})
+			}
+			o.out = append(o.out, proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw})
+			if p.fighting {
+				o.out = append(o.out, proto.Stanced{Who: p.number, Fighting: true})
+			}
+		}
+	}
+	for _, t := range s.things {
+		if t.in == p.in {
+			p.out = append(p.out, t.said())
 		}
 	}
 }
@@ -123,16 +156,16 @@ func (s *Server) Tick(dt float64) {
 func (s *Server) hit(p *player, b blow) {
 	reach := weapon.Reach(b.skill)
 	for _, t := range s.things {
-		if !combat.Lands(b.skill.Act, reach, p.pos, b.yaw, t.pos, t.girth) {
+		if t.in != p.in || !combat.Lands(b.skill.Act, reach, p.pos, b.yaw, t.pos, t.girth) {
 			continue
 		}
 		harm := min(b.skill.Harm, t.health)
 		t.health -= harm
-		s.tell(nil, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health})
+		s.tellIn(t.in, nil, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health})
 		if t.health == 0 && t.kind == proto.Dummy {
 			// A target to practise on is whole again at once.
 			t.health = t.most
-			s.tell(nil, t.said())
+			s.tellIn(t.in, nil, t.said())
 		}
 	}
 }
