@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -61,6 +62,7 @@ const (
 	atJoin                  // the address of a server to join
 	atHost                  // before a server is started
 	atHosting               // a server is running
+	atFiles                 // where the game's files are kept
 )
 
 // field is a line of text the player types.
@@ -78,6 +80,10 @@ type ui struct {
 
 	at                             screen
 	name, addr, joinPass, hostPass field
+	path                           field  // on the files screen: the folder to move the game to
+	files                          string // the folder noted in the settings, "" for the launcher's own
+	aboutAt                        time.Time
+	aboutOf, aboutText             string
 	focus                          *field
 
 	game *proc // the game, while it runs
@@ -102,6 +108,8 @@ func newUI(f *flow, dir string) *ui {
 		addr:     field{label: "The server's address", text: set.Join, max: addrMax},
 		joinPass: field{label: "Password, if the server has one", max: passMax, secret: true},
 		hostPass: field{label: "A password for your server (may be empty)", max: passMax, secret: true},
+		path:     field{label: "Move the game to this folder (type or paste the whole path)", max: pathMax},
+		files:    set.Files,
 	}
 	u.focus = &u.name
 	u.recent = set.Recent
@@ -115,10 +123,15 @@ func (u *ui) say(msg string, isBad bool) { u.msg, u.msgBad = msg, isBad }
 
 // remember keeps the name and the address for the next run.
 func (u *ui) remember() {
-	name, _ := u.player()
-	if err := (settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent}).save(u.dir); err != nil {
+	if err := u.save(); err != nil {
 		fmt.Fprintln(stderr, "launcher: the settings were not saved:", err)
 	}
+}
+
+// save writes the settings as they are now.
+func (u *ui) save() error {
+	name, _ := u.player()
+	return (settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent, Files: u.files}).save(u.dir)
 }
 
 // join starts the game on the server whose address is typed. The server
@@ -176,15 +189,33 @@ func (u *ui) host() {
 	if s.stage != ready || s.server == "" || u.srv != nil {
 		return
 	}
+	// A version that has not hosted this world before gets a copy of it
+	// first. With no copy the server is not started: a world is worth more
+	// than an evening.
+	copied, err := backupWorld(u.dir, s.version, time.Now())
+	if err != nil {
+		llog.Printf("the world could not be copied before version %s hosts it: %v", s.version, err)
+		u.say("The world could not be copied before this version opens it, so the server was not started: "+err.Error(), true)
+		return
+	}
+	if copied != "" {
+		llog.Printf("copied the world to %s before version %s hosts it", filepath.Join(backupsDir(u.dir), copied), s.version)
+	}
 	p, info, err := startServer(s.server, u.dir, u.hostPass.text)
 	if err != nil {
 		llog.Printf("the server %s could not be started: %v", s.server, err)
 		u.say("The server could not be started: "+err.Error(), true)
 		return
 	}
+	if err := hosted(u.dir, s.version); err != nil {
+		llog.Printf("the version that hosts the world was not noted: %v", err)
+	}
 	llog.Printf("started the server %s, process %d", s.server, p.cmd.Process.Pid)
 	u.srv, u.info, u.at = p, info, atHosting
 	u.say("", false)
+	if copied != "" {
+		u.say("Your world was copied before version "+s.version+" opened it. The copy is in the launcher's folder, under backups.", false)
+	}
 }
 
 // local is the address of a server this launcher started, for a game on
@@ -258,6 +289,8 @@ func (u *ui) fields() []*field {
 		return []*field{&u.addr, &u.joinPass}
 	case atHost:
 		return []*field{&u.hostPass}
+	case atFiles:
+		return []*field{&u.path}
 	}
 	return nil
 }
@@ -443,8 +476,14 @@ func (u *ui) frame() {
 				u.say("The logs are in "+logfile.Dir(u.dir), false)
 			}
 		}
+		if button("FILES", winW-left-96-12-96, 30, 96, true) {
+			u.say("", false)
+			u.show(atFiles)
+		}
 		if s.rejected != "" && s.stage == ready {
-			if button("TRY "+s.rejected+" AGAIN", winW-left-96-12-200, 30, 200, u.game == nil && u.srv == nil) {
+			// The note on this screen names the version. The button stays
+			// clear of the title.
+			if button("TRY AGAIN", winW-left-96-12-96-12-140, 30, 140, u.game == nil && u.srv == nil) {
 				u.tryAgain()
 			}
 		}
@@ -465,6 +504,40 @@ func (u *ui) frame() {
 			hint = "This version has no server program for this kind of computer."
 		}
 		rl.DrawText(hint, left, winH-26, 16, dim)
+
+	case atFiles:
+		rl.DrawText("The game's files", left, 124, 26, ink)
+		kept := u.f.store.Dir
+		for rl.MeasureText(kept, 18) > winW-2*left && len(kept) > 4 {
+			kept = "..." + kept[4:] // the end of a long path is what is shown
+		}
+		rl.DrawText(kept, left, 162, 18, ink)
+		rl.DrawText(u.about(time.Now()), left, 190, 16, dim)
+		u.drawField(&u.path, left, 228, winW-2*left)
+		rl.DrawText("Your settings, logs and hosted world stay in the launcher's folder.", left, 294, 16, dim)
+		if button("OPEN FOLDER", left, row, third, true) {
+			if err := openFolder(u.f.store.Dir); err != nil {
+				llog.Printf("the game's folder could not be shown: %v", err)
+				u.say("The folder could not be opened.", true)
+			}
+		}
+		idle := u.game == nil && u.srv == nil && (s.stage == ready || s.stage == failed)
+		// The check compares the files with the release and fetches again
+		// what is damaged. The first screen shows how it goes.
+		if button("CHECK FILES", winW-left-170, 30, 170, idle) {
+			llog.Printf("a check of the files was asked for")
+			u.f.again()
+			u.say("", false)
+			u.show(atHome)
+		}
+		can := idle && strings.TrimSpace(u.path.text) != ""
+		if button("MOVE", second, row, third, can) || (enter && can) {
+			u.moveTo()
+		}
+		if button("BACK", last, row, third, true) {
+			u.say("", false)
+			u.show(atHome)
+		}
 
 	case atJoin:
 		rl.DrawText("Join a game", left, 124, 26, ink)
@@ -573,6 +646,8 @@ func window(u *ui, snap, snapOf string) (again bool, err error) {
 				u.show(atJoin)
 			case "host":
 				u.show(atHost)
+			case "files":
+				u.show(atFiles)
 			case "hosting":
 				u.host()
 			}

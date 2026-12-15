@@ -91,11 +91,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	dir := flag.String("dir", def, "the folder to keep the game in")
+	dir := flag.String("dir", def, "the launcher's folder: settings, logs, the hosted world and, unless it was moved, the game")
 	from := flag.String("from", releases, "where releases are published")
 	only := flag.Bool("check", false, "get the newest version, print where the game is, and exit: no window")
 	snap := flag.String("snap", "", "save a picture of the window to this file once the check has ended, and exit")
-	snapOf := flag.String("screen", "home", "with -snap: the screen to take the picture of: home, join, host, or hosting (which starts a server)")
+	snapOf := flag.String("screen", "home", "with -snap: the screen to take the picture of: home, join, host, files, or hosting (which starts a server)")
 	flag.Parse()
 	if flag.NArg() > 0 {
 		return fmt.Errorf("unexpected argument %q", flag.Arg(0))
@@ -116,10 +116,11 @@ func run() error {
 		defer llog.Close()
 		llog.Crashes()
 		llog.Start("launcher", version.Version)
-		llog.Printf("the game is kept in %s; releases come from %s", *dir, base)
 	}
+	files := filesDir(*dir, loadSettings(*dir))
+	llog.Printf("the launcher's folder is %s; the game is kept in %s; releases come from %s", *dir, files, base)
 	f := &flow{
-		store:  update.Store{Dir: *dir},
+		store:  update.Store{Dir: files},
 		source: update.Source{Base: base, Client: web()},
 		keys:   update.Keys(append(append([]string{}, update.ReleaseKeys...), buildKey)),
 		os:     runtime.GOOS, arch: runtime.GOARCH,
