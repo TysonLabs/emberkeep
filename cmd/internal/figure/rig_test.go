@@ -11,7 +11,7 @@ import (
 // Where a bone is in the world follows the character's place, the way it
 // faces, and its pose. No window is needed to ask.
 func TestWhereFollowsTheCharacter(t *testing.T) {
-	m := newModel("test", "", nil)
+	m := newModel("test", "", nil, false)
 	b := m.Body
 	f := Figure{Model: &m, X: 10, Y: 4, Z: -3, Pose: pose.Pose{Body: b, Hips: b.HipHeight()}}
 	hand, ok := f.Where("hand_r")

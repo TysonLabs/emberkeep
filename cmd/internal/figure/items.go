@@ -1,0 +1,145 @@
+package figure
+
+import (
+	"math"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/rig"
+)
+
+// Slot is a place on the body where a thing is held.
+type Slot uint8
+
+const (
+	MainHand Slot = iota // the right hand: a weapon
+	OffHand              // the left hand: a shield
+	slotCount
+)
+
+func (s Slot) String() string {
+	if s == OffHand {
+		return "off hand"
+	}
+	return "main hand"
+}
+
+// bone is the bone a slot's thing is carried on.
+func (s Slot) bone() int {
+	if s == OffHand {
+		return pose.BoneHandL
+	}
+	return pose.BoneHandR
+}
+
+// Item is a thing a character holds: a weapon or a shield. It is not part
+// of any one character: any character can hold any item.
+type Item struct {
+	Name string
+	Slot Slot
+	// Lo and Hi are the corners of the box the item fits in, measured from
+	// its grip, in blocks, as it was sculpted: a sword's blade runs up +Y.
+	Lo, Hi [3]float64
+
+	mesh rl.Mesh
+	at   rig.Mat // how it sits in the hand: from the hand's frame to its own
+}
+
+// shieldAt is where a shield sits on the hand that carries it, in blocks.
+var shieldAt = rig.Shift(0, 3*vox, -3.5*vox)
+
+// held gives how a thing sits in the hand of its slot. raise is how far a
+// weapon points up from straight ahead, in radians.
+func held(slot Slot, raise float64) rig.Mat {
+	if slot == OffHand {
+		return shieldAt
+	}
+	// The arm hangs down, so straight ahead is a quarter turn up from it.
+	return rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: -math.Pi/2 + raise})
+}
+
+// newItem describes a sculpted thing. It is not yet on the graphics card.
+func newItem(name string, slot Slot, g *grid, raise float64) *Item {
+	v := float64(g.voxel())
+	return &Item{
+		Name: name, Slot: slot, at: held(slot, raise),
+		Lo: [3]float64{-float64(g.px) * v, -float64(g.py) * v, -float64(g.pz) * v},
+		Hi: [3]float64{(float64(g.nx) - float64(g.px)) * v, (float64(g.ny) - float64(g.py)) * v, (float64(g.nz) - float64(g.pz)) * v},
+	}
+}
+
+// items makes the things a sculpted character came with, and puts them on
+// the graphics card when upload is set.
+func (c *sculpt) items(upload bool) (weapon, shield *Item) {
+	if c.weapon != nil {
+		weapon = newItem(c.weaponName, MainHand, c.weapon, c.weaponTilt)
+		if upload {
+			weapon.mesh = c.weapon.mesh()
+		}
+	}
+	if c.shield != nil {
+		shield = newItem(c.shieldName, OffHand, c.shield, 0)
+		if upload {
+			shield.mesh = c.shield.mesh()
+		}
+	}
+	return weapon, shield
+}
+
+func (it *Item) unload() {
+	if it != nil && it.mesh.VertexCount > 0 {
+		rl.UnloadMesh(&it.mesh)
+		it.mesh = rl.Mesh{}
+	}
+}
+
+// Items lists every item the characters came with, in the characters'
+// order, each once.
+func Items(models []Model) []*Item {
+	var out []*Item
+	for i := range models {
+		for _, it := range []*Item{models[i].Weapon, models[i].Shield} {
+			if it != nil {
+				out = append(out, it)
+			}
+		}
+	}
+	return out
+}
+
+// Display is an item on its own, standing on its end at a place, to be
+// looked at. Sun is how much of the sun reaches it, from 0 to 1.
+type Display struct {
+	Item    *Item
+	X, Y, Z float32
+	Yaw     float32
+	Sun     float32
+}
+
+// frame is where the item stands: its lowest point on the ground.
+func (d *Display) frame() rig.Mat {
+	return rig.Shift(float64(d.X), float64(d.Y)-d.Item.Lo[1], float64(d.Z)).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(d.Yaw)}))
+}
+
+// Draw renders the item, lit by the sun and the sky. It must be called
+// inside the 3D view.
+func (d *Display) Draw() {
+	lightFigure(d.Sun)
+	d.body()
+}
+
+func (d *Display) body() {
+	rl.DrawRenderBatchActive()
+	part(d.Item.mesh, d.frame())
+}
+
+// CastShadow draws the item as the sun sees it, as CastShadow does for a
+// character.
+func (d *Display) CastShadow() {
+	if d == nil {
+		castShadow(0, 0, 0, 0, nil)
+		return
+	}
+	castShadow(d.X, d.Y, d.Z, d.Sun, d.body)
+}

@@ -10,6 +10,8 @@ import (
 
 var three = []string{"Wayfarer", "Ironbound", "Emberforged"}
 
+var gear = []string{"Plain sword", "Arming sword", "Keep shield"}
+
 func TestPickTakesANumberOrAName(t *testing.T) {
 	for asked, want := range map[string]int{"1": 0, "3": 2, "ironbound": 1, "Emberforged": 2} {
 		if got, err := pick(asked, three); err != nil || got != want {
@@ -111,7 +113,7 @@ func TestTheCameraSeesTheWholePart(t *testing.T) {
 
 func TestCellsOfEachKindOfSheet(t *testing.T) {
 	b := pose.Standard
-	views, title, err := request{kind: "views", model: 1, motion: "stand"}.cells(three, b)
+	views, title, err := request{kind: "views", item: -1, model: 1, motion: "stand"}.cells(three, gear, b)
 	if err != nil || len(views) != len(rounds) || !strings.Contains(title, "Ironbound") {
 		t.Fatalf("views: %d cells, %q, %v", len(views), title, err)
 	}
@@ -121,7 +123,7 @@ func TestCellsOfEachKindOfSheet(t *testing.T) {
 		}
 	}
 
-	line, _, err := request{kind: "lineup", motion: "run", angle: 40}.cells(three, b)
+	line, _, err := request{kind: "lineup", item: -1, motion: "run", angle: 40}.cells(three, gear, b)
 	if err != nil || len(line) != 3 {
 		t.Fatalf("lineup: %d cells, %v", len(line), err)
 	}
@@ -131,7 +133,7 @@ func TestCellsOfEachKindOfSheet(t *testing.T) {
 		}
 	}
 
-	run, title, err := request{kind: "motion", motion: "run", frames: 10, every: 0.05, angle: 90}.cells(three, b)
+	run, title, err := request{kind: "motion", item: -1, motion: "run", frames: 10, every: 0.05, angle: 90}.cells(three, gear, b)
 	if err != nil || len(run) != 10 || !strings.Contains(title, "0.05") {
 		t.Fatalf("motion: %d cells, %q, %v", len(run), title, err)
 	}
@@ -142,21 +144,23 @@ func TestCellsOfEachKindOfSheet(t *testing.T) {
 		t.Errorf("the fourth moment is labelled %q", run[3].label)
 	}
 
-	roll, title, err := request{kind: "motion", motion: "roll", frames: 5, every: 0.05}.cells(three, b)
+	roll, title, err := request{kind: "motion", item: -1, motion: "roll", frames: 5, every: 0.05}.cells(three, gear, b)
 	if err != nil || roll[0].label != "1  0%" || roll[4].label != "5  100%" || !strings.Contains(title, "start to end") {
 		t.Errorf("roll: %v, %q, %v", roll, title, err)
 	}
 
 	for name, bad := range map[string]request{
-		"movement": {kind: "views", motion: "moonwalk"},
-		"frames":   {kind: "motion", motion: "run", frames: 0, every: 0.05},
-		"many":     {kind: "motion", motion: "run", frames: maxFrames + 1, every: 0.05},
-		"every":    {kind: "motion", motion: "run", frames: 4, every: 0},
-		"nan":      {kind: "motion", motion: "run", frames: 4, every: math.NaN()},
-		"slow":     {kind: "motion", motion: "run", frames: 4, every: 5},
-		"kind":     {kind: "poster", motion: "run"},
+		"item moving": {kind: "motion", item: 0, motion: "run", frames: 4, every: 0.05},
+		"item lineup": {kind: "lineup", item: 0, motion: "stand"},
+		"movement":    {kind: "views", item: -1, motion: "moonwalk"},
+		"frames":      {kind: "motion", item: -1, motion: "run", frames: 0, every: 0.05},
+		"many":        {kind: "motion", item: -1, motion: "run", frames: maxFrames + 1, every: 0.05},
+		"every":       {kind: "motion", item: -1, motion: "run", frames: 4, every: 0},
+		"nan":         {kind: "motion", item: -1, motion: "run", frames: 4, every: math.NaN()},
+		"slow":        {kind: "motion", item: -1, motion: "run", frames: 4, every: 5},
+		"kind":        {kind: "poster", item: -1, motion: "run"},
 	} {
-		if _, _, err := bad.cells(three, b); err == nil {
+		if _, _, err := bad.cells(three, gear, b); err == nil {
 			t.Errorf("%s: no error", name)
 		}
 	}
@@ -166,5 +170,60 @@ func TestCellsOfEachKindOfSheet(t *testing.T) {
 func TestTheStageShaderHasAPlaceForTheShadow(t *testing.T) {
 	if strings.Count(stageFragmentShader, "// SHADOW\n") != 1 {
 		t.Error("the stage shader has no one place for the shadow lookup")
+	}
+}
+
+func TestPickItemTakesOwnAndNoneForWhatIsHeld(t *testing.T) {
+	for asked, want := range map[string]int{"": ownItems, "own": ownItems, "none": noItems, "2": 1, "keep shield": 2} {
+		if got, err := pickItem(asked, gear, "-hold"); err != nil || got != want {
+			t.Errorf("-hold %q = %d, %v; want %d", asked, got, err, want)
+		}
+	}
+	// An item to show on its own must be an item.
+	for _, asked := range []string{"own", "none", "0", "9", "Spoon"} {
+		if _, err := pickItem(asked, gear, "-item"); err == nil {
+			t.Errorf("-item %q gave no error", asked)
+		}
+	}
+	if _, err := pickItem("Spoon", gear, "-hold"); err == nil || !strings.Contains(err.Error(), "item") {
+		t.Errorf("an unknown item gave %v", err)
+	}
+}
+
+func TestAnItemOnItsOwnIsShownFromEverySide(t *testing.T) {
+	cells, title, err := request{kind: "views", item: 2, motion: "stand"}.cells(three, gear, pose.Standard)
+	if err != nil || len(cells) != len(rounds) || title != "Keep shield" {
+		t.Fatalf("%d cells, %q, %v", len(cells), title, err)
+	}
+	for i, c := range cells {
+		if c.alone != 2 || c.angle != rounds[i].angle {
+			t.Errorf("cell %d: %+v", i, c)
+		}
+	}
+	// A character's cells show no item on its own.
+	cells, _, _ = request{kind: "views", item: -1, motion: "stand"}.cells(three, gear, pose.Standard)
+	for _, c := range cells {
+		if c.alone != -1 {
+			t.Errorf("a character's cell shows item %d alone", c.alone)
+		}
+	}
+	if _, _, err := (request{kind: "views", item: 7, motion: "stand"}).cells(three, gear, pose.Standard); err == nil {
+		t.Error("an item past the end gave no error")
+	}
+}
+
+// The picture of an item on its own has all of it in view.
+func TestFocusBoxShowsTheWholeItem(t *testing.T) {
+	for _, box := range [][2][3]float64{
+		{{-0.1, -0.2, -0.05}, {0.1, 2.3, 0.05}},   // a greatsword
+		{{-0.45, -0.45, -0.1}, {0.45, 0.45, 0.1}}, // a shield
+		{{0, 0, 0}, {0.01, 0.01, 0.01}},           // a speck
+	} {
+		f := focusBox(box[0], box[1])
+		tall := box[1][1] - box[0][1]
+		wide := math.Max(box[1][0]-box[0][0], box[1][2]-box[0][2])
+		if f.span < tall || f.span < wide || math.Abs(f.middle-tall/2) > 1e-9 || f.span < 0.3 {
+			t.Errorf("a box of %v: %+v", box, f)
+		}
 	}
 }

@@ -147,8 +147,8 @@ reads yours from a `models` folder. See
 To look at a character without loading the world, use the playground. Its
 window shows a character moving, and shows your own character again each
 time you save it in a voxel editor. It also saves sheets of pictures: a
-character from every side, a movement one moment at a time, or every
-character side by side.
+character from every side, a movement one moment at a time, every
+character side by side, or a weapon on its own.
 
 ```sh
 make build

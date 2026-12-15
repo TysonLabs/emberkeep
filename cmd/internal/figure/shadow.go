@@ -165,29 +165,39 @@ func loadShadow() {
 // shaders how to read it. With no character, or one in the shade, it
 // tells them there is no shadow.
 func CastShadow(who *Figure) {
+	if who == nil {
+		castShadow(0, 0, 0, 0, nil)
+		return
+	}
+	castShadow(who.X, who.Y, who.Z, who.Sun, who.body)
+}
+
+// castShadow draws a body at a place as the sun sees it. With no sun on it,
+// or no body, the shadow is taken away.
+func castShadow(x, y, z, sun float32, body func()) {
 	if !figShadow.ok {
 		return
 	}
-	if who == nil || who.Sun <= 0 {
+	if body == nil || sun <= 0 {
 		for i := range figShadow.users {
 			figShadow.users[i].set(rl.MatrixIdentity(), 0)
 		}
 		return
 	}
-	view, proj := shadowView(who.X, who.Y, who.Z)
+	view, proj := shadowView(x, y, z)
 	rl.BeginTextureMode(figShadow.target)
 	rl.ClearBackground(rl.White) // as far away as can be
 	rl.SetMatrixProjection(proj)
 	rl.SetMatrixModelview(view)
 	rl.EnableDepthTest()
 	partMaterial = figShadow.material
-	who.body()
+	body()
 	partMaterial = voxMaterial
 	rl.DisableDepthTest()
 	rl.EndTextureMode()
 	vp := rl.MatrixMultiply(view, proj)
 	for i := range figShadow.users {
-		figShadow.users[i].set(vp, who.Sun)
+		figShadow.users[i].set(vp, sun)
 	}
 }
 

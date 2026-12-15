@@ -264,7 +264,7 @@ func readModel(dir *os.Root) (*loadedModel, error) {
 			return nil, fmt.Errorf("%s: %q is not a part; the parts are %s", modelFile, part, strings.Join(partNames, ", "))
 		}
 	}
-	c := &sculpt{weaponTilt: doc.WeaponRaise}
+	c := &sculpt{weaponTilt: doc.WeaponRaise, weaponName: doc.Name + "'s weapon", shieldName: doc.Name + "'s shield"}
 	for _, part := range partNames {
 		p, ok := doc.Parts[part]
 		if !ok {

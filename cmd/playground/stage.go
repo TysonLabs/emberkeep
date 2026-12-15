@@ -73,8 +73,41 @@ func newStage() (*stage, error) {
 	return s, nil
 }
 
-// draw renders the character on the stage into a picture, seen from a place.
-func (s *stage) draw(into rl.RenderTexture2D, who *figure.Figure, from, at [3]float32) {
+// shown is what stands on the stage: a character or an item on its own.
+type shown struct {
+	cast, draw func()
+	sun        float32
+}
+
+func showFigure(f *figure.Figure) shown {
+	return shown{cast: func() { figure.CastShadow(f) }, draw: f.Draw, sun: f.Sun}
+}
+
+func showItem(d *figure.Display) shown {
+	return shown{cast: d.CastShadow, draw: d.Draw, sun: d.Sun}
+}
+
+// hands gives what a character holds: the items it came with, or the item
+// chosen in the hand that item goes in. hold is the place of the chosen
+// item, ownItems for the character's own, or noItems for empty hands.
+func hands(m *figure.Model, items []*figure.Item, hold int) (main, off *figure.Item) {
+	switch {
+	case hold == noItems:
+		return nil, nil
+	case hold < 0 || hold >= len(items):
+		return m.Weapon, m.Shield
+	}
+	main, off = m.Weapon, m.Shield
+	if it := items[hold]; it.Slot == figure.OffHand {
+		off = it
+	} else {
+		main = it
+	}
+	return main, off
+}
+
+// draw renders what is shown on the stage into a picture, seen from a place.
+func (s *stage) draw(into rl.RenderTexture2D, who shown, from, at [3]float32) {
 	s.light(who)
 	rl.BeginTextureMode(into)
 	rl.ClearBackground(sky)
@@ -84,14 +117,14 @@ func (s *stage) draw(into rl.RenderTexture2D, who *figure.Figure, from, at [3]fl
 
 // light casts the character's shadow and sets the stage's light. It draws
 // into the shadow's own picture, so it comes before the view is drawn.
-func (s *stage) light(who *figure.Figure) {
-	figure.CastShadow(who)
-	rl.SetShaderValue(s.material.Shader, s.sun, []float32{who.Sun}, rl.ShaderUniformFloat)
+func (s *stage) light(who shown) {
+	who.cast()
+	rl.SetShaderValue(s.material.Shader, s.sun, []float32{who.sun}, rl.ShaderUniformFloat)
 }
 
 // scene draws the stage and the character on it, seen from a place, into
 // whatever is being drawn into.
-func (s *stage) scene(who *figure.Figure, from, at [3]float32) {
+func (s *stage) scene(who shown, from, at [3]float32) {
 	rl.BeginMode3D(rl.Camera3D{
 		Position:   rl.NewVector3(from[0], from[1], from[2]),
 		Target:     rl.NewVector3(at[0], at[1], at[2]),
@@ -100,7 +133,7 @@ func (s *stage) scene(who *figure.Figure, from, at [3]float32) {
 		Projection: rl.CameraPerspective,
 	})
 	rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity())
-	who.Draw()
+	who.draw()
 	rl.EndMode3D()
 }
 

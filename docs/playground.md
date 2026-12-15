@@ -42,6 +42,7 @@ that can be asked for.
 | S | Slow motion, at a quarter of full speed |
 | L | Sun or shade |
 | F | The part to look at: body, head, torso, hands, legs |
+| W | What the character holds: its own items, then each item in turn, then empty hands |
 | Drag with the left button | Turn the camera round the character, and raise or lower it |
 | Wheel | Bring the camera nearer or take it further |
 | C | Put the camera back where it started |
@@ -75,10 +76,13 @@ of.
 | Views | `./bin/playground -out views.png` | One character from the front, three-quarter, right side, back and left three-quarter |
 | Movement | `./bin/playground -motion run -out run.png` | One character at several moments of a movement |
 | Line-up | `./bin/playground -lineup -out all.png` | Every character side by side |
+| Item | `./bin/playground -item "Ember greatsword" -out sword.png` | One weapon or shield on its own, from five sides |
 
 ![The starter character from five sides](images/playground-views.png)
 
 ![A run, twelve moments 0.05 seconds apart](images/playground-run.png)
+
+![A greatsword on its own](images/playground-item.png)
 
 ## Options
 
@@ -92,6 +96,8 @@ of.
 | `-frames N` | `12` | With `-motion`: how many moments to show, from 1 to 64 |
 | `-every S` | `0.05` | With `-motion`: seconds between moments |
 | `-angle D` | `90` | With `-motion` or `-lineup`: where the camera stands, in degrees round the character. 0 is in front, 90 is on its right, 180 is behind |
+| `-item N` or `-item NAME` | none | Show this item on its own, from five sides. Needs `-out` |
+| `-hold N`, `-hold NAME`, `-hold own`, `-hold none` | `own` | What the character holds: an item by its number in `-list` or its name, the items it came with, or nothing. A weapon goes in the right hand and a shield in the left |
 | `-focus PART` | `body` | The part to show: `body`, `head`, `torso`, `hands` or `legs` |
 | `-light NAME` | `sun` | `sun` for full sun, or `shade` for no sun |
 | `-cell WxH` | `360x480` | The size of one cell, in points, from 64 to 1024 each way |
@@ -125,6 +131,9 @@ for, so `-every` does not change it.
 # The second gear set, mid-jump, from every side, in shade.
 ./bin/playground -model 2 -pose jump -light shade -out jump.png
 
+# Every character with the same shield.
+./bin/playground -lineup -hold "Keep shield" -angle 40 -out shields.png
+
 # A character from your own models folder.
 ./bin/playground -models my-models -model Ranger -out ranger.png
 ```
@@ -133,8 +142,10 @@ for, so `-every` does not change it.
 
 - The light is the game's sun or its shade. The game has no sunset and no
   lamp light on a character yet, so the playground has none.
-- It shows characters only. Blocks, decorations and monsters are not in it
-  yet.
+- It shows characters and the items they hold. Blocks, decorations and
+  monsters are not in it yet.
+- An item is a weapon or a shield. Armour is still part of a character's
+  body: a helmet cannot be moved to another character yet.
 - It needs a graphics card and a desktop session, as the game does. For a
   sheet it opens a window that is not shown.
 - The window sees a change by a file's size and the time it was written. It
