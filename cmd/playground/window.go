@@ -67,6 +67,8 @@ type viewer struct {
 	models []figure.Model
 	names  []string
 	model  int
+	items  []*figure.Item
+	hold   int    // the place of the item held, ownItems or noItems
 	chosen string // the name the player chose, retained while its files are broken
 
 	motions []string
@@ -87,6 +89,7 @@ type viewer struct {
 // load reads the characters, again if they were read before, and keeps the
 // same one chosen.
 func (v *viewer) load() {
+	held, hold := v.held(), v.hold
 	figure.Unload(v.models)
 	var said bytes.Buffer
 	v.models = figure.Load(v.dir, v.asked, io.MultiWriter(os.Stderr, &said))
@@ -94,6 +97,10 @@ func (v *viewer) load() {
 	v.names = v.names[:0]
 	for i := range v.models {
 		v.names = append(v.names, v.models[i].Name)
+	}
+	v.items = figure.Items(v.models)
+	if hold >= 0 { // the same item again, by its name, or the character's own
+		v.restoreHold(held, hold)
 	}
 	v.keepChoice()
 	v.anim.Body = v.models[v.model].Body
@@ -114,6 +121,43 @@ func (v *viewer) keepChoice() {
 	// a name that will not return.
 	if wanted == "" || (!found && v.trouble == "") {
 		v.chosen = v.names[v.model]
+	}
+}
+
+// held names what the character holds, when it is a chosen item.
+func (v *viewer) held() string {
+	if v.hold >= 0 && v.hold < len(v.items) {
+		return v.items[v.hold].Name
+	}
+	return ""
+}
+
+// chooseHold applies the command-line choice to the items now loaded.
+func (v *viewer) chooseHold(asked string) error {
+	names := make([]string, len(v.items))
+	for i, it := range v.items {
+		names[i] = it.Name
+	}
+	hold, err := pickItem(asked, names, "-hold")
+	if err != nil {
+		return err
+	}
+	v.hold = hold
+	return nil
+}
+
+// restoreHold finds a chosen item after a reload. The old place wins when
+// names are duplicated, as it does for the chosen character.
+func (v *viewer) restoreHold(name string, was int) {
+	names := make([]string, len(v.items))
+	found := false
+	for i, it := range v.items {
+		names[i] = it.Name
+		found = found || it.Name == name
+	}
+	v.hold = ownItems
+	if found {
+		v.hold = keep(name, names, was)
 	}
 }
 
@@ -146,6 +190,17 @@ func (v *viewer) keys() {
 	}
 	if rl.IsKeyPressed(rl.KeyL) {
 		v.sun = 1 - v.sun
+	}
+	if rl.IsKeyPressed(rl.KeyW) {
+		// Its own, then each item, then empty hands, and round again.
+		switch {
+		case v.hold == noItems:
+			v.hold = ownItems
+		case v.hold+1 >= len(v.items):
+			v.hold = noItems
+		default:
+			v.hold++
+		}
 	}
 	if rl.IsKeyPressed(rl.KeyF) {
 		v.part = turn(v.part, 1, len(focusNames))
@@ -216,9 +271,16 @@ func (v *viewer) words() {
 	if v.sun == 0 {
 		light = "shade"
 	}
+	holding := "its own items"
+	switch {
+	case v.hold == noItems:
+		holding = "empty hands"
+	case v.hold >= 0:
+		holding = "holding " + v.held()
+	}
 	lines := []string{
 		fmt.Sprintf("%d of %d: %s, %s", v.model+1, len(v.models), m.Name, m.Note),
-		fmt.Sprintf("%s   %s   %s   %s", v.motions[v.motion], speed, light, focusNames[v.part]),
+		fmt.Sprintf("%s   %s   %s   %s   %s", v.motions[v.motion], speed, light, focusNames[v.part], holding),
 	}
 	for i, l := range lines {
 		rl.DrawText(l, 12, int32(10+i*24), 20, ink)
@@ -231,6 +293,7 @@ func (v *viewer) words() {
 		"S  slow motion",
 		"L  sun or shade",
 		"F  part to look at",
+		"W  what it holds",
 		"drag  turn the camera",
 		"wheel  nearer and further",
 		"C  camera back to the start",
@@ -256,7 +319,10 @@ func (v *viewer) words() {
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part string, sun float32, snap string) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string) error {
+	if item != "" {
+		return errors.New("-item makes a sheet: say where to save it with -out")
+	}
 	rl.SetTraceLogLevel(rl.LogWarning)
 	rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint | rl.FlagWindowResizable)
 	rl.InitWindow(windowW, windowH, "Emberkeep playground")
@@ -264,9 +330,12 @@ func show(dir string, asked bool, model, motion, part string, sun float32, snap 
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
 	}
-	v := &viewer{dir: dir, asked: asked, motions: pose.MotionNames(), sun: sun, cam: homeCamera}
+	v := &viewer{dir: dir, asked: asked, motions: pose.MotionNames(), sun: sun, cam: homeCamera, hold: ownItems}
 	v.load()
 	defer func() { figure.Unload(v.models) }()
+	if err := v.chooseHold(hold); err != nil {
+		return err
+	}
 	which, err := pick(model, v.names)
 	if err != nil {
 		return err
@@ -318,10 +387,11 @@ func show(dir string, asked bool, model, motion, part string, sun float32, snap 
 		}
 		from, at := f.eyeAt(v.cam.angle, v.cam.rise, v.cam.zoom)
 		who := &figure.Figure{Model: m, Pose: v.anim.Pose(), Sun: v.sun}
+		who.Main, who.Off = hands(m, v.items, v.hold)
 		rl.BeginDrawing()
-		st.light(who)
+		st.light(showFigure(who))
 		rl.ClearBackground(sky)
-		st.scene(who, from, at)
+		st.scene(showFigure(who), from, at)
 		v.words()
 		rl.EndDrawing()
 

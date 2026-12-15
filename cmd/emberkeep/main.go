@@ -300,6 +300,8 @@ func (g *game) figure() *figure.Figure {
 		Yaw:   float32(g.turned),
 		Pose:  g.anim.Pose(),
 		Sun:   g.sun,
+		Main:  models[g.model].Weapon,
+		Off:   models[g.model].Shield,
 	}
 }
 

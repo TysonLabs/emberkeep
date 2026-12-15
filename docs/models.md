@@ -34,7 +34,7 @@ The export does not write over a character that is already in the folder.
 | `model.json` | How the parts go together |
 | `hips.vox`, `torso.vox`, `head.vox` | The middle of the body |
 | `thigh.vox`, `shin.vox`, `upper_arm.vox`, `forearm.vox` | The right-hand limbs. The game mirrors them for the left |
-| `weapon.vox` | The weapon in the right hand |
+| `weapon.vox` | The weapon in the right hand. It becomes an item named after the character, for example "Ranger's weapon", that any character can hold |
 | `shield.vox` | A shield on the left arm. Leave it out for no shield |
 
 In the editor, the front of a part faces you in the default view, and up is

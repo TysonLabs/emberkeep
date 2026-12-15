@@ -27,8 +27,10 @@ func main() {
 	list := flag.Bool("list", false, "print the characters, movements and parts that can be asked for, and exit")
 	model := flag.String("model", "1", "the character: its number, from 1, or its name")
 	models := flag.String("models", "models", "a folder of characters made in a voxel editor")
+	item := flag.String("item", "", "show this item on its own from every side: its number in -list, or its name")
+	hold := flag.String("hold", "own", "what the character holds: an item's number or name, own for what it came with, or none")
 	motion := flag.String("motion", "", "show this movement moment by moment: "+strings.Join(pose.MotionNames(), ", "))
-	hold := flag.String("pose", "stand", "for a sheet of views or a line-up: the movement to hold the character in")
+	stood := flag.String("pose", "stand", "for a sheet of views or a line-up: the movement to hold the character in")
 	lineup := flag.Bool("lineup", false, "show every character side by side")
 	frames := flag.Int("frames", 12, "with -motion: how many moments to show")
 	every := flag.Float64("every", 0.05, "with -motion: seconds between moments")
@@ -50,7 +52,7 @@ func main() {
 	if *snap != "" && (*out != "" || *list) {
 		fail(errors.New("-snap is for the window: it does not go with -out or -list"))
 	}
-	r := request{kind: "views", motion: *hold, frames: *frames, every: *every, angle: *angle}
+	r := request{kind: "views", item: -1, motion: *stood, frames: *frames, every: *every, angle: *angle}
 	switch {
 	case *motion != "" && *lineup:
 		fail(errors.New("-motion and -lineup do not go together"))
@@ -85,19 +87,19 @@ func main() {
 		if _, err := focusOn(*part, pose.Standard); err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, sun, *snap); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap); err != nil {
 			fail(err)
 		}
 		return
 	}
-	if err := run(r, *model, *models, asked, *part, sun, cellW, cellH, *out, *list); err != nil {
+	if err := run(r, *model, *item, *hold, *models, asked, *part, sun, cellW, cellH, *out, *list); err != nil {
 		fail(err)
 	}
 }
 
 // run opens a window that is not shown, draws the sheet and saves it, or
 // with list prints what can be asked for.
-func run(r request, model, dir string, asked bool, part string, sun float32, cellW, cellH int, out string, list bool) error {
+func run(r request, model, item, hold, dir string, asked bool, part string, sun float32, cellW, cellH int, out string, list bool) error {
 	rl.SetTraceLogLevel(rl.LogWarning)
 	rl.SetConfigFlags(rl.FlagWindowHidden)
 	rl.InitWindow(320, 240, "Emberkeep playground")
@@ -110,10 +112,19 @@ func run(r request, model, dir string, asked bool, part string, sun float32, cel
 	for i := range models {
 		names[i] = models[i].Name
 	}
+	items := figure.Items(models)
+	itemNames := make([]string, len(items))
+	for i, it := range items {
+		itemNames[i] = it.Name
+	}
 	if list {
 		fmt.Println("characters:")
 		for i := range models {
 			fmt.Printf("  %d  %s: %s\n", i+1, models[i].Name, models[i].Note)
+		}
+		fmt.Println("items:")
+		for i, it := range items {
+			fmt.Printf("  %d  %s (%s)\n", i+1, it.Name, it.Slot)
 		}
 		fmt.Println("movements:", strings.Join(pose.MotionNames(), ", "))
 		fmt.Println("parts:", strings.Join(focusNames, ", "))
@@ -125,7 +136,16 @@ func run(r request, model, dir string, asked bool, part string, sun float32, cel
 	}
 	r.model = which
 	body := models[which].Body
-	cells, title, err := r.cells(names, body)
+	if item != "" {
+		if r.item, err = pickItem(item, itemNames, "-item"); err != nil {
+			return err
+		}
+	}
+	held, err := pickItem(hold, itemNames, "-hold")
+	if err != nil {
+		return err
+	}
+	cells, title, err := r.cells(names, itemNames, body)
 	if err != nil {
 		return err
 	}
@@ -133,11 +153,18 @@ func run(r request, model, dir string, asked bool, part string, sun float32, cel
 	if err != nil {
 		return err
 	}
+	if r.item >= 0 {
+		f = focusBox(items[r.item].Lo, items[r.item].Hi)
+	} else if held >= 0 {
+		title += ", holding " + itemNames[held]
+	} else if held == noItems {
+		title += ", empty hands"
+	}
 	g, err := layout(len(cells), cellW, cellH)
 	if err != nil {
 		return err
 	}
-	if part != "body" {
+	if part != "body" && r.item < 0 {
 		title += ", " + part
 	}
 	if sun == 0 {
@@ -167,9 +194,14 @@ func run(r request, model, dir string, asked bool, part string, sun float32, cel
 	rl.DrawText(title, 10, 6, 20, ink)
 	rl.EndTextureMode()
 	for i, c := range cells {
-		who := &figure.Figure{Model: &models[c.model], Pose: c.pose, Sun: sun}
 		from, at := f.eye(c.angle)
-		st.draw(shot, who, from, at)
+		if c.alone >= 0 {
+			st.draw(shot, showItem(&figure.Display{Item: items[c.alone], Sun: sun}), from, at)
+		} else {
+			who := &figure.Figure{Model: &models[c.model], Pose: c.pose, Sun: sun}
+			who.Main, who.Off = hands(who.Model, items, held)
+			st.draw(shot, showFigure(who), from, at)
+		}
 		x, y := g.place(i)
 		rl.BeginTextureMode(sheet)
 		// A picture drawn into a texture is upside down; a height below

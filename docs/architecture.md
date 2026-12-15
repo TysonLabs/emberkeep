@@ -226,6 +226,11 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
     the place of any bone in the world, for example a hand. A server can
     ask the same question with no window: that is how a hit will be
     judged.
+- A weapon or a shield is an item (`cmd/internal/figure/items.go`), not a
+  part of a character. Each character comes with its own, and any
+  character can hold any item: a `Figure` says what is in its main hand
+  and its off hand. An item sits on a hand bone of the skeleton. Armour is
+  still sculpted into the body's parts.
 - `internal/pose` gives its pose each frame from the body's speed, split
   into forwards and sideways, its upward speed, and whether it is on the
   ground or swimming. See "The character's animation" below.

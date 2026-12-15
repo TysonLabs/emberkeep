@@ -63,6 +63,14 @@ func focusOn(part string, b pose.Body) (focus, error) {
 	return focus{}, fmt.Errorf("-focus must be one of %s", strings.Join(focusNames, ", "))
 }
 
+// focusBox is the space to show for a thing that fits in a box standing
+// on the ground: lo and hi are its corners, in blocks.
+func focusBox(lo, hi [3]float64) focus {
+	tall := hi[1] - lo[1]
+	wide := math.Max(hi[0]-lo[0], hi[2]-lo[2])
+	return focus{middle: tall / 2, span: math.Max(math.Max(tall, wide), 0.25) * 1.4}
+}
+
 // eye is where the camera stands to see a space from an angle, and what it
 // looks at. The character stands at the origin and faces +X; its right is +Z.
 func (f focus) eye(angle float64) (from, at [3]float32) {
@@ -139,9 +147,33 @@ func parseCell(s string) (w, h int, err error) {
 // pick finds the character asked for: by its number, from 1, or by its
 // name, in any case.
 func pick(asked string, names []string) (int, error) {
+	return pickFrom(asked, names, "-model", "character")
+}
+
+// What -hold can be besides an item.
+const (
+	ownItems = -1 // what the character came with
+	noItems  = -2 // empty hands
+)
+
+// pickItem finds the item asked for, as pick does. For what is held, "own"
+// and "none" are answers too.
+func pickItem(asked string, names []string, flag string) (int, error) {
+	if flag == "-hold" {
+		switch asked {
+		case "", "own":
+			return ownItems, nil
+		case "none":
+			return noItems, nil
+		}
+	}
+	return pickFrom(asked, names, flag, "item")
+}
+
+func pickFrom(asked string, names []string, flag, what string) (int, error) {
 	if n, err := strconv.Atoi(asked); err == nil {
 		if n < 1 || n > len(names) {
-			return 0, fmt.Errorf("-model must be from 1 to %d, or a name", len(names))
+			return 0, fmt.Errorf("%s must be from 1 to %d, or a name", flag, len(names))
 		}
 		return n - 1, nil
 	}
@@ -150,11 +182,12 @@ func pick(asked string, names []string) (int, error) {
 			return i, nil
 		}
 	}
-	return 0, fmt.Errorf("there is no character called %q; the characters are %s", asked, strings.Join(names, ", "))
+	return 0, fmt.Errorf("there is no %s called %q; the %ss are %s", what, asked, what, strings.Join(names, ", "))
 }
 
 // cell is what one cell of a sheet shows.
 type cell struct {
+	alone int // the item shown on its own, or -1 for a character
 	model int
 	pose  pose.Pose
 	angle float64
@@ -169,10 +202,21 @@ type request struct {
 	frames int     // moments of a movement to show
 	every  float64 // seconds between them
 	angle  float64 // the side to see a movement or a line-up from
+	item   int     // the item to show on its own, or -1
 }
 
 // cells works out every cell of the sheet asked for, and its title.
-func (r request) cells(names []string, body pose.Body) ([]cell, string, error) {
+func (r request) cells(names, items []string, body pose.Body) ([]cell, string, error) {
+	if r.item >= 0 {
+		if r.kind != "views" || r.item >= len(items) {
+			return nil, "", fmt.Errorf("-item shows an item on its own from every side: it does not go with -motion or -lineup")
+		}
+		out := make([]cell, 0, len(rounds))
+		for _, v := range rounds {
+			out = append(out, cell{alone: r.item, angle: v.angle, label: v.name})
+		}
+		return out, items[r.item], nil
+	}
 	m, known := pose.Motions[r.motion]
 	if !known {
 		return nil, "", fmt.Errorf("there is no movement called %q; the movements are %s", r.motion, strings.Join(pose.MotionNames(), ", "))
@@ -187,14 +231,14 @@ func (r request) cells(names []string, body pose.Body) ([]cell, string, error) {
 		p := held()
 		out := make([]cell, 0, len(rounds))
 		for _, v := range rounds {
-			out = append(out, cell{model: r.model, pose: p, angle: v.angle, label: v.name})
+			out = append(out, cell{alone: -1, model: r.model, pose: p, angle: v.angle, label: v.name})
 		}
 		return out, fmt.Sprintf("%s: %s", names[r.model], r.motion), nil
 	case "lineup":
 		p := held()
 		out := make([]cell, 0, len(names))
 		for i, name := range names {
-			out = append(out, cell{model: i, pose: p, angle: r.angle, label: fmt.Sprintf("%d %s", i+1, name)})
+			out = append(out, cell{alone: -1, model: i, pose: p, angle: r.angle, label: fmt.Sprintf("%d %s", i+1, name)})
 		}
 		return out, fmt.Sprintf("every character: %s", r.motion), nil
 	case "motion":
@@ -211,7 +255,7 @@ func (r request) cells(names []string, body pose.Body) ([]cell, string, error) {
 			if m.Through {
 				label = fmt.Sprintf("%d  %d%%", i+1, int(math.Round(100*float64(i)/float64(max(r.frames-1, 1)))))
 			}
-			out = append(out, cell{model: r.model, pose: p, angle: r.angle, label: label})
+			out = append(out, cell{alone: -1, model: r.model, pose: p, angle: r.angle, label: label})
 		})
 		step := fmt.Sprintf("every %.3g s", r.every)
 		if m.Through {

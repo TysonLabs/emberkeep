@@ -22,15 +22,27 @@ type Model struct {
 	Note string // one line to show the player
 	Body pose.Body
 	Rig  *rig.Rig // its skeleton
-	vox  *voxParts
+	// Weapon and Shield are the items the character came with. Either may
+	// be nil. Any character can hold them.
+	Weapon, Shield *Item
+	vox            *voxParts
 
 	// Room that is used again each time the character is placed.
 	stance rig.Stance
 	placed []rig.Mat
 }
 
-func newModel(name, note string, parts *voxParts) Model {
-	return Model{Name: name, Note: note, Body: voxBody, Rig: voxBody.Rig(), vox: parts}
+// newModel makes a character from its sculpt. With upload set its parts
+// are put on the graphics card, which needs the window open.
+func newModel(name, note string, c *sculpt, upload bool) Model {
+	m := Model{Name: name, Note: note, Body: voxBody, Rig: voxBody.Rig()}
+	if c != nil {
+		m.Weapon, m.Shield = c.items(upload)
+		if upload {
+			m.vox = c.upload()
+		}
+	}
+	return m
 }
 
 func rgb(r, g, b uint8) rl.Color { return rl.NewColor(r, g, b, 255) }
@@ -44,6 +56,9 @@ type Figure struct {
 	Yaw     float32
 	Pose    pose.Pose
 	Sun     float32
+	// Main and Off are what the character holds in its right hand and its
+	// left. Nil is an empty hand.
+	Main, Off *Item
 }
 
 // Draw renders the character, lit by the sun and the sky. It must be
@@ -88,7 +103,7 @@ func (f *Figure) Where(bone string) (at [3]float64, ok bool) {
 
 // body draws the character's parts with whatever material is in use.
 func (f *Figure) body() {
-	f.Model.vox.draw(f.place())
+	f.Model.vox.draw(f.place(), [slotCount]*Item{MainHand: f.Main, OffHand: f.Off})
 }
 
 func shaderLoadFailed(id, defaultID uint32) bool {
