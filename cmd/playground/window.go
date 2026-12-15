@@ -89,6 +89,7 @@ type viewer struct {
 // load reads the characters, again if they were read before, and keeps the
 // same one chosen.
 func (v *viewer) load() {
+	held, hold := v.held(), v.hold
 	figure.Unload(v.models)
 	var said bytes.Buffer
 	v.models = figure.Load(v.dir, v.asked, io.MultiWriter(os.Stderr, &said))
@@ -97,15 +98,9 @@ func (v *viewer) load() {
 	for i := range v.models {
 		v.names = append(v.names, v.models[i].Name)
 	}
-	held := v.held()
 	v.items = figure.Items(v.models)
-	if v.hold >= 0 { // the same item again, by its name, or the character's own
-		v.hold = ownItems
-		for i, it := range v.items {
-			if it.Name == held {
-				v.hold = i
-			}
-		}
+	if hold >= 0 { // the same item again, by its name, or the character's own
+		v.restoreHold(held, hold)
 	}
 	v.keepChoice()
 	v.anim.Body = v.models[v.model].Body
@@ -135,6 +130,35 @@ func (v *viewer) held() string {
 		return v.items[v.hold].Name
 	}
 	return ""
+}
+
+// chooseHold applies the command-line choice to the items now loaded.
+func (v *viewer) chooseHold(asked string) error {
+	names := make([]string, len(v.items))
+	for i, it := range v.items {
+		names[i] = it.Name
+	}
+	hold, err := pickItem(asked, names, "-hold")
+	if err != nil {
+		return err
+	}
+	v.hold = hold
+	return nil
+}
+
+// restoreHold finds a chosen item after a reload. The old place wins when
+// names are duplicated, as it does for the chosen character.
+func (v *viewer) restoreHold(name string, was int) {
+	names := make([]string, len(v.items))
+	found := false
+	for i, it := range v.items {
+		names[i] = it.Name
+		found = found || it.Name == name
+	}
+	v.hold = ownItems
+	if found {
+		v.hold = keep(name, names, was)
+	}
 }
 
 // start begins the chosen movement from its lead.
@@ -295,7 +319,10 @@ func (v *viewer) words() {
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, hold string, sun float32, snap string) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string) error {
+	if item != "" {
+		return errors.New("-item makes a sheet: say where to save it with -out")
+	}
 	rl.SetTraceLogLevel(rl.LogWarning)
 	rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint | rl.FlagWindowResizable)
 	rl.InitWindow(windowW, windowH, "Emberkeep playground")
@@ -306,6 +333,9 @@ func show(dir string, asked bool, model, motion, part, hold string, sun float32,
 	v := &viewer{dir: dir, asked: asked, motions: pose.MotionNames(), sun: sun, cam: homeCamera, hold: ownItems}
 	v.load()
 	defer func() { figure.Unload(v.models) }()
+	if err := v.chooseHold(hold); err != nil {
+		return err
+	}
 	which, err := pick(model, v.names)
 	if err != nil {
 		return err
