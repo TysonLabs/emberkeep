@@ -1,0 +1,101 @@
+package main
+
+import (
+	"fmt"
+	"strings"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/atlas"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// The build bar is the action bar of build mode: the blocks that can be
+// placed, along the bottom of the screen. See "Action bar" in docs/ui.md.
+// It is drawn with the UI kit, in design units.
+
+// barPlan is where the parts of an action bar go.
+type barPlan struct {
+	panel ui.Rect
+	slots []ui.Rect
+	names float32 // the top of the line of names under the slots
+	head  float32 // the top of the first line in the panel: the mode and its keys
+}
+
+const (
+	barPad    = 3 * ui.Grid
+	barGap    = 2 * ui.Grid
+	barMargin = 4 * ui.Grid // between the bar and the bottom of the screen
+	barHead   = 6 * ui.Grid // the height of the first line: the mode and its keys
+)
+
+// planBar lays out an action bar of n slots at the bottom centre of a
+// screen of w by h design units.
+func planBar(n int, w, h float32) barPlan {
+	width := float32(n*ui.SlotSize+(n-1)*barGap) + 2*barPad
+	// From the top: the first line, the slots, the names.
+	const nameLine = 4 * ui.Grid
+	height := float32(barPad + barHead + barGap + ui.SlotSize + ui.Grid + nameLine + barGap)
+	p := barPlan{panel: ui.Rect{X: (w - width) / 2, Y: h - barMargin - height, W: width, H: height}}
+	p.head = p.panel.Y + barPad
+	top := p.head + barHead + barGap
+	for i := 0; i < n; i++ {
+		p.slots = append(p.slots, ui.Rect{
+			X: p.panel.X + barPad + float32(i*(ui.SlotSize+barGap)),
+			Y: top, W: ui.SlotSize, H: ui.SlotSize,
+		})
+	}
+	p.names = top + ui.SlotSize + ui.Grid
+	return p
+}
+
+// title gives a name with its first letter large, as a label shows it.
+func title(name string) string {
+	if name == "" {
+		return name
+	}
+	return strings.ToUpper(name[:1]) + name[1:]
+}
+
+// drawBuildBar draws the build bar: the mode, the keys that matter to it,
+// and a slot for each block with the chosen one marked. brush is the size
+// of the brush, or 0 while chipping.
+func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
+	k := s.hud
+	p := planBar(len(blocks), k.W(), k.H())
+
+	k.Panel(p.panel)
+	// The first line: which mode this is, then what the brush is doing.
+	x := p.panel.X + barPad
+	x += k.Tag(x, p.head, "BUILD MODE", ui.Gold, ui.TextOnLight) + 3*ui.Grid
+	note := func(key, text string) {
+		x += k.KeyCap(x, p.head, key) + 2*ui.Grid
+		k.Label(x, p.head+(barHead-float32(ui.Body))/2, text, ui.Body, ui.Strong, ui.Text)
+		x += k.Measure(text, ui.Body, ui.Strong) + 4*ui.Grid
+	}
+	if brush == 0 {
+		note("C", "chipping: left mouse knocks pieces off")
+	} else {
+		note("B", fmt.Sprintf("brush %d", brush))
+		note("C", "chip")
+	}
+
+	for i, b := range blocks {
+		u0, v0, u1, v1 := atlas.UV(b.Tile(world.FaceSide))
+		src := rl.NewRectangle(u0*atlas.Size, v0*atlas.Size, (u1-u0)*atlas.Size, (v1-v0)*atlas.Size)
+		k.Slot(p.slots[i], ui.Slot{
+			Key:      fmt.Sprint(i + 1),
+			Selected: i == chosen,
+			Draw: func(box rl.Rectangle) {
+				rl.DrawTexturePro(s.atlas, src, box, rl.NewVector2(0, 0), 0, rl.White)
+			},
+		})
+		name, colour := title(b.String()), ui.TextDim
+		if i == chosen {
+			colour = ui.Gold
+		}
+		w := k.Measure(name, ui.Small, ui.Plain)
+		k.Label(p.slots[i].X+(ui.SlotSize-w)/2, p.names, name, ui.Small, ui.Plain, colour)
+	}
+}
