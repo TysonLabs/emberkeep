@@ -17,7 +17,9 @@ As of 15 December 2026:
 - **The server split is finished** (the table below).
 - **Built, not yet in a release:** log files for the game, the server and
   the launcher. See [Logs](logs.md).
-- **Not started:** monsters, combat, items, gear, dungeons, seasons.
+- **Started:** combat. Fighting mode, a basic swing and one skill are
+  built, and are tried on a target dummy in the training grounds.
+- **Not started:** monsters, items, gear, dungeons, seasons.
 
 **What is next is not chosen.** The two candidates are milestone 6 (a
 monster that chases and can be hit) and foundation steps E and F (weapons
@@ -71,9 +73,10 @@ full list of work packages are in
 
 | Step | What | Status |
 |---|---|---|
-| U0 | The UI kit: colours, fonts, panels, buttons, slots, tooltips, scale, shared by the game and the launcher | Not started. Waits for the fonts to be chosen |
+| U0 | The UI kit: colours, fonts, panels, buttons, slots, tooltips, scale, shared by the game and the launcher | Built. The fonts in use still wait for the owner's confirmation |
 | L1–L4 | The launcher's new look, recent hosts, Settings, changelog and Discord | Not started. Recent hosts can start now |
-| G1–G3, G6 | The action bar, the HUD text, the map and a small Settings, drawn with the kit | Not started. Each needs U0 |
+| G1 | The action bar, drawn with the kit | Built: a build bar and a fighting bar |
+| G2, G3, G6 | The HUD text, the map and a small Settings, drawn with the kit | Not started |
 | G4, G5, G7, G8 | Inventory, character pane, skills menu, cooldowns | Not started. Each waits for the part of the game it shows |
 
 ## Asked for, not built
