@@ -139,9 +139,10 @@ Emberkeep/
     0.4.1/emberkeep-windows-amd64.exe
     0.4.2/emberkeep-windows-amd64.exe
     0.4.2/emberkeep-server-windows-amd64.exe
-  launcher.json                your name, the last address, and the servers you joined
+  launcher.json                your name, the last address, the servers you joined, and the game's folder if you moved it
   player.key                   your player: see "Join it" in Hosting a server
   world/                       the world of the server you host, and its last save before
+  backups/                     copies of that world, made before a new version opens it
   logs/                        what the game, the server and the launcher did: see Logs
   launcher/                    a newer launcher, while it is put in place
 ```
@@ -168,6 +169,41 @@ Emberkeep/
 - The **LOGS** button on the first screen opens the `logs` folder. The
   launcher tells the game and the server to keep their logs there. See
   [Logs](logs.md).
+
+### The FILES screen: see, open and move the game's folder
+
+**FILES** on the first screen shows the folder the game's files are in,
+the version, how much room the files take, and how much room the disk has.
+
+- **OPEN FOLDER** shows the folder in the system's file browser.
+- **CHECK FILES** compares the files with the release now and fetches
+  again what is damaged. The first screen shows how it goes. See
+  "Downloads and damaged files".
+- **MOVE** takes the game to another folder, for example on a larger disk.
+  1. Close the game and stop the server.
+  2. Type or paste the whole path of a folder, such as `D:\Games`. A path
+     that begins with `~` is in your own folder.
+  3. Press MOVE.
+
+What a move does:
+
+- The game goes in a folder named `Emberkeep`. If the folder you typed has
+  another name, an `Emberkeep` folder is made inside it.
+- The files are copied, each copy is read back and compared, and only then
+  is the new folder used and the old one cleared. If anything fails, what
+  was copied is removed and the game stays where it was.
+- **Only the game moves:** `current`, `previous`, `rejected`, `versions`
+  and `launcher`. Your settings, player key, logs, hosted world and its
+  backups stay in the launcher's own folder.
+- Only the launcher's own files are removed from the old folder. Other
+  files there are left alone.
+- The move needs room for the game and 16 MB more on the new disk.
+- If the folder cannot be used at a later start (a disk that is not
+  plugged in), the launcher keeps the game in its own folder that time and
+  downloads it there. The log says so.
+- To move the game back, type the launcher's own folder.
+- A path with letters outside English cannot be typed: see "What is not
+  built".
 
 ## The launcher updates itself
 
@@ -278,7 +314,8 @@ until players have it, then sign with the new key and remove the old one.
 
 ## Downloads and damaged files
 
-- **The files are checked at each start.** When the launcher can reach
+- **The files are checked at each start, and when you press CHECK FILES**
+  on the FILES screen. When the launcher can reach
   the releases and the version in use is the newest, it compares the game
   and the server program on disk with the sizes and hashes the signed
   release lists. A file that is missing or differs is fetched again, and
@@ -306,7 +343,7 @@ back by itself:
    seconds, or its file cannot be started at all, the launcher marks it
    `rejected` and makes the version before it the one in use.
 3. The home screen says so. PLAY starts the older version.
-4. The rejected version is not downloaded again. **TRY x.y.z AGAIN** on
+4. The rejected version is not downloaded again. **TRY AGAIN** on
    the home screen forgets the mark and gets it once more. A newer release
    is tried by itself.
 
@@ -360,7 +397,9 @@ work packages are in
   certificate from Microsoft or Apple. Windows shows "Windows protected your
   PC" the first time the launcher runs; a Mac needs a right-click and Open.
   The game itself, which the launcher downloads, is not stopped this way.
-- **Choosing the folder,** and moving the game to another one, in the
+- **A folder picker.** The folder to move the game to is typed or pasted,
+  and its path can hold only English letters.
+- **Moving the launcher's own folder** (settings, logs, world) in the
   window. `-dir` does it from a command line.
-- **A button to check the files.** The check runs by itself at each start;
-  there is no button for it yet.
+- **Restoring a world backup in the window.** It is done by hand: see
+  [Hosting a server](server.md#the-saved-world).

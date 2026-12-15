@@ -60,6 +60,10 @@ A server and the games that join it must be the same version.
 A game that is newer than the server is told "the server is older than
 this game", and is not let in until the server is updated.
 
+A server hosted from the launcher needs none of these steps. The launcher
+gets the new server program, and copies the world before the new version
+opens it: see "A copy before each new version".
+
 ## Join it
 
 On each player's computer:
@@ -119,6 +123,27 @@ The world is one file, `world.emberkeep`, in the server's folder.
 
 If `world.emberkeep` cannot be read, the server does not start, and does
 not make a new world over it. It names the `.bak` file to use.
+
+### A copy before each new version (the launcher)
+
+When you press HOST A GAME with a version that has not hosted your world
+before, the launcher copies the world first.
+
+- The copy is a folder in the launcher's folder:
+  `backups/world-<date>-<time>-before-<version>`. The date and time are
+  UTC. It holds `world.emberkeep` and `world.emberkeep.bak`.
+- The 5 newest copies are kept. Older ones are removed.
+- If the copy cannot be made, the server is not started and the launcher
+  says why. Free room on the disk, then press HOST A GAME again.
+- A world hosted before this feature is copied once, at the next HOST.
+- **To go back to a copy:**
+  1. Stop the server.
+  2. Open the launcher's folder: LOGS on the first screen opens `logs`,
+     and `backups` and `world` are beside it.
+  3. Copy `world.emberkeep` from the backup folder over the one in `world`.
+  4. Press HOST A GAME.
+- A server program that you run by hand makes no such copy. Copy
+  `world.emberkeep` yourself before you update it.
 
 ## The log
 
