@@ -437,8 +437,11 @@ Other:
 
 ## Combat
 
-Combat is not built yet. This is the decided direction. It replaces an
-earlier plan of tab targeting with some ground skills.
+Combat is built in part: fighting mode, a basic swing and the shield
+slam of the sword and shield, with its cone shown on the ground, tried on
+a target dummy in the training grounds. There are no enemies yet. The
+rest of this section is the decided direction. It replaces an earlier
+plan of tab targeting with some ground skills.
 
 - **Every skill is an aimed shape.** A skill covers a shape on the ground: a
   cone, a line or a circle. The shape is shown before the skill lands, and
@@ -638,8 +641,8 @@ make there, are in [User interface standards](ui.md#open-decisions).
    neck, and a face with sculpted brows, nose and mouth), and is
    sculpted from voxels large enough to read at a distance, with armour and weapons as the main thing to
    chase. Three gear sets are in the game to show the range (M switches
-   between them). The gear slots are proposed in "Gear". Still open: whether parts are sculpted
-   in a voxel editor and loaded from files.
+   between them). The gear slots are proposed in "Gear". Decided and built: parts can be sculpted
+   in a voxel editor and loaded from files (see [Models](models.md)).
 6. How long is a season in real time?
 7. Closed: Tab is not needed to pick targets, because skills are aimed
    shapes. It keeps its use of freeing the mouse.

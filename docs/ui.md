@@ -51,16 +51,22 @@ change here, in one place.
 
 | Token | Value | Use |
 |---|---|---|
-| `panel` | `#1C1814` at 70–85% opacity | The body of every panel. Dark warm brown to charcoal |
+| `panel` | `#1C1814` at 86% opacity | The body of every panel. Dark warm brown to charcoal |
 | `panelRaised` | `#2A241E` | A slot, a field, a row inside a panel |
+| `panelActive` | `#3A2F1F` | A raised part that is selected |
 | `border` | `#6B5A3A` | The line round a panel or a slot |
 | `gold` | `#D9A441` | Titles, the selected outline, interactive highlights |
 | `copper` | `#C8742C` | A second accent, for the primary button and active states |
 | `ember` | `#FF8A24` | The game's own orange: the logo, a call to action. In the launcher today |
 | `text` | `#ECE4D6` | Primary text: warm off-white |
-| `textDim` | `#968E84` | Secondary text and labels |
-| `danger` | `#E86050` | Damage, low health, an error, a destructive button |
-| `good` | `#5CB85C` | Up to date, learned, online |
+| `textDim` | `#A69E93` | Secondary text and labels |
+| `textOnLight` | `#1A120A` | Text on gold, copper or ember |
+| `danger` | `#EB7365` | Damage, low health, an error. Light enough to read on a panel over bright land |
+| `dangerPanel` | `#3A1B17` | The body of a destructive button |
+| `dangerText` | `#F2B8AE` | The words on a destructive button |
+| `good` | `#6CC46C` | Up to date, learned, online |
+| `ground` | `#14110F` | Behind everything, where there is no world |
+| `well` | `#1A1512` | The empty part of a bar |
 | `scrim` | black at 45% | Drawn over the world behind a full-screen menu |
 
 - Accents are warm gold or copper. Reds and earth tones are for damage,
@@ -186,8 +192,8 @@ Build order, as given:
   seen for fighting mode outside a dungeon. **If monsters or combat are
   ever added to the open world, a fight ends build mode:** a player who
   is attacked while building is put in fighting mode.
-- The block hotbar of today is the build bar. The fighting bar does not
-  exist yet.
+- The block hotbar of today is the build bar. The fighting bar is built
+  with the weapon's skills: see "What is built today".
 - Each mode has its own code and its own settings: a change to one does
   not touch the other.
 
