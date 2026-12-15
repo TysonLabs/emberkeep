@@ -14,7 +14,7 @@ hexagons, and break and place blocks. What you build is not saved yet, and
 there is nothing to fight. See the [roadmap](docs/roadmap.md) for what comes
 next.
 
-![A brick wall with a plank top and two windows, built on the player's own land, with the hotbar below](docs/images/milestone-3b.png)
+![A brick wall with a plank top and two windows, built on the player's own land, with the build bar below](docs/images/milestone-3b.png)
 
 ![Standing at the hearth on the dirt road, looking towards the heart](docs/images/milestone-3a.png)
 
@@ -252,8 +252,10 @@ The sun does not move yet.
   You cannot place blocks where you stand.
 - In third person a short click breaks or places. A press that you hold or
   drag only turns the view.
-- The hotbar holds planks, brick, stone, dirt, grass, sand, log and leaves.
-  Blocks are unlimited for now.
+- The build bar, at the bottom of the screen, holds planks, brick, stone,
+  dirt, grass, sand, log and leaves. Each slot shows its key and its name,
+  and the chosen block has a gold outline. The line above the slots shows
+  the brush size, or that you are chipping. Blocks are unlimited for now.
 - Building starts when the whole land has loaded, a second or two after
   the start.
 

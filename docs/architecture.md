@@ -352,7 +352,8 @@ dependency. The client calls them.
 - Each edit lists the chunks to draw again: the changed cells' own chunks, and
   the neighbour chunk for a cell on a chunk border.
 - Two building blocks exist besides the natural ones: planks and brick.
-  `build.Palette` is the hotbar: the blocks a player can place.
+  `build.Palette` is the build bar: the blocks a player can place. The
+  game draws it with the UI kit (`cmd/emberkeep/buildbar.go`).
 
 In the client:
 
