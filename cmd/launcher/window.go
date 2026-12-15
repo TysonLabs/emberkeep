@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -85,6 +86,9 @@ type ui struct {
 
 	msg    string // what last went wrong, or was done
 	msgBad bool
+
+	recent  []recent // the servers joined before, the latest first
+	joining string   // the address typed for the game that runs, until its server lets it in
 }
 
 func newUI(f *flow, dir string) *ui {
@@ -100,6 +104,7 @@ func newUI(f *flow, dir string) *ui {
 		hostPass: field{label: "A password for your server (may be empty)", max: passMax, secret: true},
 	}
 	u.focus = &u.name
+	u.recent = set.Recent
 	return u
 }
 
@@ -111,9 +116,35 @@ func (u *ui) say(msg string, isBad bool) { u.msg, u.msgBad = msg, isBad }
 // remember keeps the name and the address for the next run.
 func (u *ui) remember() {
 	name, _ := u.player()
-	if err := (settings{Name: name, Join: strings.TrimSpace(u.addr.text)}).save(u.dir); err != nil {
+	if err := (settings{Name: name, Join: strings.TrimSpace(u.addr.text), Recent: u.recent}).save(u.dir); err != nil {
 		fmt.Fprintln(stderr, "launcher: the settings were not saved:", err)
 	}
+}
+
+// join starts the game on the server whose address is typed. The server
+// goes in the list of those joined before once it has let the game in:
+// an address that was wrong, or a password that was, adds nothing.
+func (u *ui) join() {
+	addr, err := client.Address(u.addr.text)
+	if err != nil {
+		return
+	}
+	before := u.game
+	u.play(addr, u.joinPass.text)
+	if u.game != nil && u.game != before {
+		u.joining = strings.TrimSpace(u.addr.text)
+	}
+}
+
+// joined puts the server the game is on first in the list of those joined
+// before, once, when the server has let the game in.
+func (u *ui) joined() {
+	if u.joining == "" || u.game == nil || !u.game.letIn() {
+		return
+	}
+	u.recent = addRecent(u.recent, u.joining, time.Now())
+	u.joining = ""
+	u.remember()
 }
 
 // play starts the game: alone, or on the server at an address.
@@ -159,7 +190,10 @@ func local() string { return fmt.Sprintf("127.0.0.1:%d", host.DefaultPort) }
 // watch sees to the programs that have ended.
 func (u *ui) watch() {
 	if u.game != nil {
-		if over, err := u.game.ended(); over {
+		over, err := u.game.ended()
+		u.joined() // after ended: a game that has ended has said all it will
+		if over {
+			u.joining = ""
 			if err != nil {
 				llog.Printf("%s (%v)", u.game.why("The game"), err)
 				u.say(u.game.why("The game"), true)
@@ -275,6 +309,46 @@ func (u *ui) drawField(f *field, x, y, w int32) {
 	}
 }
 
+// selectRecent types a remembered server's address. A password belongs to
+// one server, so one typed for another server is cleared: it is not sent
+// to this one. A click on the server already typed keeps it.
+func (u *ui) selectRecent(addr string) {
+	if !strings.EqualFold(strings.TrimSpace(u.addr.text), addr) {
+		u.joinPass.text = ""
+	}
+	u.addr.text, u.focus = addr, &u.joinPass
+}
+
+// drawRecent draws the servers joined before, the latest first. A click on
+// one types its address, and puts the keyboard in the password.
+func (u *ui) drawRecent(now time.Time) {
+	if len(u.recent) == 0 {
+		return
+	}
+	rl.DrawText("Joined before", left, 306, 16, dim)
+	for i, r := range u.recent {
+		if i == recentShown {
+			break
+		}
+		x := int32(left + i*(third+gap))
+		box := rl.NewRectangle(float32(x), 328, third, 46)
+		over := rl.CheckCollisionPointRec(rl.GetMousePosition(), box)
+		rl.DrawRectangleRec(box, panel)
+		if over {
+			rl.DrawRectangleLinesEx(box, 2, ember)
+		}
+		addr := r.Addr
+		for rl.MeasureText(addr, 16) > third-20 && len(addr) > 1 {
+			addr = addr[:len(addr)-1] // the start of a long address is what is shown
+		}
+		rl.DrawText(addr, x+10, 334, 16, ink)
+		rl.DrawText(ago(r.At, now), x+10, 354, 16, dim)
+		if over && rl.IsMouseButtonReleased(rl.MouseButtonLeft) {
+			u.selectRecent(r.Addr)
+		}
+	}
+}
+
 func button(label string, x, y, w int32, can bool) bool {
 	box := rl.NewRectangle(float32(x), float32(y), float32(w), 48)
 	over := can && rl.CheckCollisionPointRec(rl.GetMousePosition(), box)
@@ -370,11 +444,12 @@ func (u *ui) frame() {
 		rl.DrawText("Join a game", left, 124, 26, ink)
 		u.drawField(&u.addr, left, 166, winW-2*left)
 		u.drawField(&u.joinPass, left, 240, winW-2*left)
-		addr, err := client.Address(u.addr.text)
+		_, err := client.Address(u.addr.text)
 		can := free && named && err == nil
 		if button("JOIN", left, row, third, can) || (enter && can) {
-			u.play(addr, u.joinPass.text)
+			u.join()
 		}
+		u.drawRecent(time.Now())
 		if button("BACK", second, row, third, true) {
 			u.show(atHome)
 		}

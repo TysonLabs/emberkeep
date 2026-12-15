@@ -2,16 +2,87 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
+	"strings"
+	"time"
 )
 
 // settings is what the launcher remembers between runs. A password is
 // never one of them.
 type settings struct {
-	Name string `json:"name"` // the player's name
-	Join string `json:"join"` // the address last joined
+	Name   string   `json:"name"`             // the player's name
+	Join   string   `json:"join"`             // the address last typed
+	Recent []recent `json:"recent,omitempty"` // the servers joined, the latest first
+}
+
+// recent is a server the player has joined.
+type recent struct {
+	Addr string `json:"addr"` // as the player typed it
+	At   int64  `json:"at"`   // when it was last joined, in seconds since 1970
+}
+
+const (
+	recentKept  = 8 // how many servers are remembered
+	recentShown = 3 // how many the join screen shows
+)
+
+// addRecent gives the list with a server joined now put first. A server
+// is in the list once, whatever the case of its letters, and the list
+// holds at most recentKept.
+func addRecent(list []recent, addr string, now time.Time) []recent {
+	addr = clip(strings.TrimSpace(addr), addrMax)
+	if addr == "" {
+		return list
+	}
+	out := []recent{{Addr: addr, At: now.Unix()}}
+	for _, r := range list {
+		if len(out) < recentKept && r.Addr != "" && !strings.EqualFold(r.Addr, addr) {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// tidy gives a list read from a file as addRecent would have made it:
+// what a field can hold, each server once, no more than are kept.
+func tidy(list []recent) []recent {
+	var out []recent
+	for _, r := range list {
+		r.Addr = clip(strings.TrimSpace(r.Addr), addrMax)
+		again := false
+		for _, o := range out {
+			again = again || strings.EqualFold(o.Addr, r.Addr)
+		}
+		if r.Addr != "" && !again && len(out) < recentKept {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// ago says how long ago a time was, in the words the join screen shows.
+func ago(at int64, now time.Time) string {
+	if at <= 0 {
+		return ""
+	}
+	midnight := func(t time.Time) time.Time {
+		y, m, d := t.In(now.Location()).Date()
+		return time.Date(y, m, d, 0, 0, 0, 0, now.Location())
+	}
+	// Whole days between the two dates. A day is 23 to 25 hours long.
+	switch days := int(math.Round(midnight(now).Sub(midnight(time.Unix(at, 0))).Hours() / 24)); {
+	case days <= 0:
+		return "today" // or a clock that was wrong: not worth a word
+	case days == 1:
+		return "yesterday"
+	case days < 60:
+		return fmt.Sprintf("%d days ago", days)
+	}
+	return "long ago"
 }
 
 const settingsFile = "launcher.json"
@@ -29,7 +100,7 @@ func loadSettings(dir string) settings {
 	if err != nil || json.Unmarshal(b, &s) != nil {
 		return settings{}
 	}
-	s.Name, s.Join = clip(s.Name, nameMax), clip(s.Join, addrMax)
+	s.Name, s.Join, s.Recent = clip(s.Name, nameMax), clip(s.Join, addrMax), tidy(s.Recent)
 	return s
 }
 

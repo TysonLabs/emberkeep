@@ -79,7 +79,7 @@ what other players see. The launcher remembers it.
 | **HOST A GAME** | Starts the server program on this computer, then shows the addresses others join at. Press PLAY to play on it yourself |
 | **JOIN A GAME** | Asks for the host's address, and the password if the host set one, and starts the game on that server |
 
-![The Join screen: a field for the server's address, a field for the password, and JOIN and BACK buttons](images/launcher-join.png)
+![The Join screen: a field for the server's address, a field for the password, three servers joined before with how long ago, and JOIN and BACK buttons](images/launcher-join.png)
 
 **The launcher stays open while you play.** If the game stops with an
 error, such as a wrong password or a server that is not there, the launcher
@@ -96,7 +96,18 @@ that hosts all day with no screen, run the server program itself: see
 
 **Joining.** The address is the one the host's launcher shows, such as
 `192.168.1.20`. The launcher remembers the last address, and never the
-password. Your player is known to a server by a key, not by your name: see
+password.
+
+Under the fields, **Joined before** shows the last three servers that let
+you in, the latest first, with how long ago: today, yesterday, a number of
+days, or long ago. Click one to type its address; then type the password
+if it has one, and press JOIN. A password typed for another server is
+cleared by the click. A server goes in the list only when it has
+let you in: an address that was wrong, or a wrong password, adds nothing.
+The launcher keeps the last eight, each once. A game on the server this
+launcher hosts is not in the list.
+
+Your player is known to a server by a key, not by your name: see
 "Join it" in [Hosting a server](server.md).
 
 ```sh
@@ -126,7 +137,7 @@ Emberkeep/
     0.4.1/emberkeep-windows-amd64.exe
     0.4.2/emberkeep-windows-amd64.exe
     0.4.2/emberkeep-server-windows-amd64.exe
-  launcher.json                your name and the last address you joined
+  launcher.json                your name, the last address, and the servers you joined
   player.key                   your player: see "Join it" in Hosting a server
   world/                       the world of the server you host, and its last save before
   logs/                        what the game, the server and the launcher did: see Logs

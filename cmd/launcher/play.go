@@ -9,8 +9,10 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
+	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	"github.com/TysonLabs/emberkeep/internal/logfile"
 )
@@ -66,7 +68,11 @@ type proc struct {
 	stdin io.WriteCloser // for a server: closing it stops the server
 	done  chan struct{}  // closed when the program has ended
 	err   error          // how it ended; read after done is closed
+	in    *atomic.Bool   // for a game: a server has let it in
 }
+
+// letIn says whether a server has let a game in.
+func (p *proc) letIn() bool { return p.in != nil && p.in.Load() }
 
 func begin(cmd *exec.Cmd, said *tail) (*proc, error) {
 	quiet(cmd)
@@ -169,7 +175,18 @@ func startGame(path, dir string, c choice) (*proc, error) {
 	cmd.Env = environment(c.password, logfile.GameEnv, logOf(dir, "game.log"))
 	cmd.Stdout = os.Stdout
 	// What the game prints when it fails is kept in the launcher's log.
-	return begin(cmd, &tail{out: io.MultiWriter(os.Stderr, llog)})
+	// One line says that a server let it in.
+	in := new(atomic.Bool)
+	p, err := begin(cmd, &tail{out: io.MultiWriter(os.Stderr, llog), each: func(line string) {
+		if client.SaysJoined(line) {
+			in.Store(true)
+		}
+	}})
+	if err != nil {
+		return nil, err
+	}
+	p.in = in
+	return p, nil
 }
 
 // served is what a server the launcher started has said of itself.

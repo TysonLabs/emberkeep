@@ -269,7 +269,7 @@ gold on a dark ground, and loses the pixel font.
 | A readable font in place of the pixel font | Not built |
 | The version, and whether it is up to date, shown as a status | Partly: one line of text says what the check did |
 | The player's name saved and loaded | **Built** (`launcher.json`) |
-| **Recent hosts:** a list of servers joined before, so nobody types an address again | Not built. Only the last address is kept |
+| **Recent hosts:** a list of servers joined before, so nobody types an address again | **Built**, in the old look: the join screen lists the last three servers that let you in, and a click fills the address |
 | **Settings** | Not built. May start as a small panel: resolution, full screen, UI scale |
 | **Changelog** | Not built |
 | **Discord** link | Not built. There is no invitation link yet |

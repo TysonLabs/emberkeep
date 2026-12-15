@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -78,6 +79,73 @@ func TestJoiningAGameThatRefuses(t *testing.T) {
 	saved, _ := os.ReadFile(u.dir + "/" + settingsFile)
 	if got := loadSettings(u.dir); got.Join != "10.0.0.9" || strings.Contains(string(saved), "wrong") {
 		t.Errorf("remembered: %s", saved)
+	}
+}
+
+func TestTheServersJoinedAreRemembered(t *testing.T) {
+	// A server that refuses is not one the player has joined.
+	t.Setenv(actEnv, "refused")
+	u := readyUI(t, false)
+	u.addr.text, u.joinPass.text = " 10.0.0.9 ", "wrong"
+	u.join()
+	if u.game == nil || u.joining != "10.0.0.9" {
+		t.Fatalf("the game was not started: %q, joining %q", u.msg, u.joining)
+	}
+	u.settle(t, "the game to end", func() bool { return u.game == nil })
+	if len(u.recent) != 0 || u.joining != "" || len(loadSettings(u.dir).Recent) != 0 {
+		t.Errorf("a server that refused is remembered: %+v", u.recent)
+	}
+	// One that lets the game in is, also when the game then loses it.
+	for i, act := range []string{"joined", "dropped", "joined"} {
+		t.Setenv(actEnv, act)
+		u.addr.text = []string{"10.0.0.9", "play.example.org:27500", "10.0.0.9"}[i]
+		u.join()
+		u.settle(t, "the game to end", func() bool { return u.game == nil })
+		if len(u.recent) == 0 || u.recent[0].Addr != u.addr.text || u.joining != "" {
+			t.Fatalf("after a game that %s on %s the list is %+v", act, u.addr.text, u.recent)
+		}
+	}
+	saved, _ := os.ReadFile(u.dir + "/" + settingsFile)
+	got := loadSettings(u.dir).Recent
+	if len(got) != 2 || got[0].Addr != "10.0.0.9" || got[1].Addr != "play.example.org:27500" || got[0].At < got[1].At || got[1].At == 0 {
+		t.Errorf("remembered: %s", saved)
+	}
+	if strings.Contains(string(saved), "wrong") {
+		t.Errorf("the password was kept: %s", saved)
+	}
+	// The next run has the list.
+	if again := newUI(u.f, u.dir); !reflect.DeepEqual(again.recent, got) {
+		t.Errorf("the next run starts with %+v", again.recent)
+	}
+	// What is typed is no address: nothing starts.
+	u.addr.text = ""
+	if u.join(); u.game != nil {
+		t.Error("a game was started for what is no address")
+	}
+	// A game played alone, or on this computer's own server, adds nothing.
+	t.Setenv(actEnv, "joined")
+	u.addr.text = "10.0.0.50"
+	u.play(local(), "")
+	u.settle(t, "the game to end", func() bool { return u.game == nil })
+	if len(u.recent) != 2 {
+		t.Errorf("a game on this computer's own server is remembered: %+v", u.recent)
+	}
+}
+
+func TestSelectingARecentServerClearsTheOtherServersPassword(t *testing.T) {
+	u := readyUI(t, false)
+	u.addr.text, u.joinPass.text = "first.example.org", "first-server-secret"
+
+	u.selectRecent("second.example.org")
+
+	if u.addr.text != "second.example.org" || u.joinPass.text != "" || u.focus != &u.joinPass {
+		t.Errorf("selected address %q, password %q, focus %p", u.addr.text, u.joinPass.text, u.focus)
+	}
+	// A click on the server already typed keeps what was typed for it.
+	u.joinPass.text = "second-server-secret"
+	u.selectRecent("Second.example.org")
+	if u.joinPass.text != "second-server-secret" || u.addr.text != "Second.example.org" {
+		t.Errorf("the same server again: address %q, password %q", u.addr.text, u.joinPass.text)
 	}
 }
 

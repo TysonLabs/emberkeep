@@ -10,10 +10,12 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	"github.com/TysonLabs/emberkeep/internal/logfile"
 	"github.com/TysonLabs/emberkeep/internal/update"
@@ -42,8 +44,13 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, "emberkeep-server: listen tcp :27400: bind: address already in use")
 		os.Exit(1)
 	case "refused": // a game the server did not let in
-		fmt.Fprintln(os.Stderr, "emberkeep: joined 10.0.0.9:27400; the world is coming")
 		fmt.Fprintln(os.Stderr, "emberkeep: the server said: the password is wrong")
+		os.Exit(1)
+	case "joined": // a game a server let in, played and closed
+		fmt.Fprintln(os.Stderr, client.JoinedLine("10.0.0.9:27400"))
+	case "dropped": // a game a server let in, and then lost
+		fmt.Fprintln(os.Stderr, client.JoinedLine("10.0.0.9:27400"))
+		fmt.Fprintln(os.Stderr, "emberkeep: the server went away")
 		os.Exit(1)
 	case "game": // a game that is played and closed
 		fmt.Fprintln(os.Stderr, strings.Join(os.Args[1:], " ")+"|"+os.Getenv(host.PasswordEnv))
@@ -83,14 +90,14 @@ func TestTyping(t *testing.T) {
 
 func TestSettings(t *testing.T) {
 	dir := t.TempDir()
-	if got := loadSettings(dir); got != (settings{}) {
+	if got := loadSettings(dir); !reflect.DeepEqual(got, settings{}) {
 		t.Errorf("with no file: %+v", got)
 	}
-	want := settings{Name: "Ann", Join: "192.168.1.20"}
+	want := settings{Name: "Ann", Join: "192.168.1.20", Recent: []recent{{"192.168.1.20", 1765800000}, {"play.example.org:27500", 1765000000}}}
 	if err := want.save(dir); err != nil {
 		t.Fatal(err)
 	}
-	if got := loadSettings(dir); got != want {
+	if got := loadSettings(dir); !reflect.DeepEqual(got, want) {
 		t.Errorf("saved %+v, loaded %+v", want, got)
 	}
 	if left, _ := filepath.Glob(filepath.Join(dir, ".launcher-*")); len(left) != 0 {
@@ -103,7 +110,7 @@ func TestSettings(t *testing.T) {
 		t.Errorf("a long file gave a name of %d and an address of %d", len(got.Name), len(got.Join))
 	}
 	os.WriteFile(filepath.Join(dir, settingsFile), []byte("{not json"), 0o644)
-	if got := loadSettings(dir); got != (settings{}) {
+	if got := loadSettings(dir); !reflect.DeepEqual(got, settings{}) {
 		t.Errorf("a broken file gave %+v", got)
 	}
 }
@@ -458,5 +465,70 @@ func TestWhereTheLogsGo(t *testing.T) {
 	got, _ := os.ReadFile(logOf(dir, "launcher.log"))
 	if !strings.Contains(string(got), "Getting version 0.2.0.\n") || strings.Contains(string(got), "half way") || !strings.Contains(string(got), "Version 0.2.0 is ready.") {
 		t.Errorf("the launcher's log holds %q", got)
+	}
+}
+
+func TestServersJoinedBefore(t *testing.T) {
+	now := time.Date(2026, 12, 15, 10, 0, 0, 0, time.UTC)
+	var list []recent
+	for i, a := range []string{"10.0.0.1", "play.example.org", " 10.0.0.2 ", "PLAY.example.org", ""} {
+		list = addRecent(list, a, now.Add(time.Duration(i)*time.Minute))
+	}
+	// The latest first, each server once, with the address as last typed.
+	want := []recent{{"PLAY.example.org", now.Unix() + 180}, {"10.0.0.2", now.Unix() + 120}, {"10.0.0.1", now.Unix()}}
+	if !reflect.DeepEqual(list, want) {
+		t.Errorf("the list is %+v", list)
+	}
+	// No more than are kept; the oldest goes.
+	for i := 0; i < recentKept+3; i++ {
+		list = addRecent(list, fmt.Sprintf("host%d", i), now)
+	}
+	if len(list) != recentKept || list[0].Addr != fmt.Sprintf("host%d", recentKept+2) || list[recentKept-1].Addr != "host3" {
+		t.Errorf("a full list is %+v", list)
+	}
+	if recentShown > recentKept {
+		t.Error("more servers are shown than are kept")
+	}
+	// A file somebody changed by hand.
+	var many []recent
+	for i := 0; i < 40; i++ {
+		many = append(many, recent{Addr: fmt.Sprintf("h%d", i%20), At: int64(i)})
+	}
+	many = append([]recent{{Addr: "  "}, {Addr: strings.Repeat("a", 500) + "\x07"}, {Addr: "H0", At: 9}}, many...)
+	got := tidy(many)
+	if len(got) != recentKept || len(got[0].Addr) != addrMax || got[1] != (recent{"H0", 9}) || got[2] != (recent{"h1", 1}) {
+		t.Errorf("a list changed by hand became %+v", got)
+	}
+	if tidy(nil) != nil {
+		t.Error("no list became a list")
+	}
+
+	day := 24 * time.Hour
+	for _, c := range []struct {
+		at   time.Time
+		want string
+	}{
+		{now, "today"}, {now.Add(-9 * time.Hour), "today"}, {now.Add(-11 * time.Hour), "yesterday"},
+		{now.Add(-day), "yesterday"}, {now.Add(-2 * day), "2 days ago"}, {now.Add(-59 * day), "59 days ago"},
+		{now.Add(-60 * day), "long ago"}, {now.Add(3 * day), "today"},
+	} {
+		if got := ago(c.at.Unix(), now); got != c.want {
+			t.Errorf("%v before is %q, want %q", now.Sub(c.at), got, c.want)
+		}
+	}
+	if ago(0, now) != "" || ago(-5, now) != "" {
+		t.Error("no time has words")
+	}
+	// The day changes at the player's midnight, also when a day is 23 hours long.
+	ny, err := time.LoadLocation("America/New_York")
+	if err != nil {
+		t.Skip("no time zones on this computer")
+	}
+	spring := time.Date(2026, 3, 9, 0, 30, 0, 0, ny) // the day after the clocks went forward
+	if got := ago(spring.Add(-time.Hour).Unix(), spring); got != "yesterday" {
+		t.Errorf("an hour before, across midnight, is %q", got)
+	}
+	if got := ago(spring.Add(-47*time.Hour).Unix(), spring); got != "2 days ago" {
+		t.Errorf("47 hours before, across a short day, is %q", got)
 	}
 }

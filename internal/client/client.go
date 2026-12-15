@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"net"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -121,6 +122,17 @@ func Address(typed string) (string, error) {
 	}
 	return addr, nil
 }
+
+// joined is how the line a game prints starts when a server has let it in.
+const joined = "emberkeep: joined "
+
+// JoinedLine gives the line a game prints when the server at an address
+// has let it in. The launcher reads it: see SaysJoined.
+func JoinedLine(addr string) string { return joined + addr + "; the world is coming" }
+
+// SaysJoined reports whether a line a game printed says that a server let
+// it in.
+func SaysJoined(line string) bool { return strings.HasPrefix(line, joined) }
 
 // Dial joins a server across a network as the player of an identity. It
 // returns when the server has let the player in or refused: a refusal is

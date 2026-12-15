@@ -89,7 +89,7 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 		if link, err = client.Dial(context.Background(), addr, id, playerName, joinPassword); err != nil {
 			return nil, none, nil, nil, err
 		}
-		fmt.Fprintf(os.Stderr, "emberkeep: joined %s; the world is coming\n", addr)
+		fmt.Fprintln(os.Stderr, client.JoinedLine(addr))
 		glog.Printf("joined the server at %s as %q; the world is coming", addr, playerName)
 	}
 	if joinAddr == "" {
