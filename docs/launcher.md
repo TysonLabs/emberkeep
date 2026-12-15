@@ -9,8 +9,9 @@ launcher keeps the game, the server program and itself current.
 
 **Status.** Built and in use. The first release is 0.1.0, on the
 [releases page](https://github.com/TysonLabs/emberkeep/releases). A launcher
-built from this code fetched it, checked it and installed it on a Mac. The
-launcher has not been run on Windows yet.
+built from this code fetched it, checked it and installed it on a Mac; the
+game and the server of the release then ran together there. Nothing of a
+release has been run on a Windows PC yet.
 
 ## Getting the game
 
@@ -38,7 +39,7 @@ launcher has not been run on Windows yet.
 | | |
 |---|---|
 | Windows | Windows 10 or 11, 64-bit, with a graphics driver that has OpenGL 3.3 |
-| Mac | An Apple chip (M1 or newer) and macOS 12 or newer. Release 0.1.0 as first published needed macOS 26 |
+| Mac | An Apple chip (M1 or newer) and macOS 12 or newer. |
 | Linux | The server only |
 
 ## What it does
@@ -145,8 +146,7 @@ When a release holds a launcher newer than the one running, the launcher:
 
 A launcher that was started this way does not replace itself again in the
 same run, so two launchers can never start each other for ever. A launcher
-built by hand (version `0.0.0`) and `-check` never replace anything. The
-launcher of release 0.1.0 does not have this step: replace it by hand once.
+built by hand (version `0.0.0`) and `-check` never replace anything.
 
 ## What a release is
 
@@ -197,6 +197,11 @@ git push origin v0.4.2
 
 If any step fails, nothing is published. Fix the cause and push the next
 version number; a version is never published twice.
+
+**The one exception.** Release 0.1.0 was published twice on its first day,
+before anyone but its makers had it. The first had no server, no Host or
+Join, and Mac files that needed macOS 26. It was deleted and the number
+given to the release that has them right.
 
 | Built today | Not yet |
 |---|---|
