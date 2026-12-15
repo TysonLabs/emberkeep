@@ -238,6 +238,16 @@ func TestPlainLookDropsDistantPropPatches(t *testing.T) {
 	}
 }
 
+// Growing the world moves the same ground cover without changing the
+// per-voxel colour variation within a prop.
+func TestPropVoxelColourMovesWithTheLand(t *testing.T) {
+	const oldX, oldZ, voxel = 700, 410, 3
+	want := float32(15589057) / 0x1000000 // the old hash at (oldX*7+voxel, oldZ*13+voxel)
+	if got := propVoxelChance(oldX+world.LandShift, oldZ+world.LandShift, voxel); got != want {
+		t.Errorf("moved prop voxel chance = %v, want the old value %v", got, want)
+	}
+}
+
 func TestBorderOfAHexagonFollowsTheGround(t *testing.T) {
 	land := worldgen.New(1, 1)
 	g := land.Grid()
