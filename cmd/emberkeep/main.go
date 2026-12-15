@@ -220,8 +220,11 @@ type game struct {
 	target target      // what the player is aiming at
 	taps   [2]view.Tap // clicks of the left and right buttons, in third person
 	repeat float64     // seconds until a held button edits again, in first person
-	mouse  [2]float64  // this frame's mouse movement while captured, in pixels
-	chip   bool        // the left button knocks pieces off and does not break whole blocks
+	// changingMode is set until both mouse buttons have been released after
+	// a mode change, so one press cannot act in both modes.
+	changingMode bool
+	mouse        [2]float64 // this frame's mouse movement while captured, in pixels
+	chip         bool       // the left button knocks pieces off and does not break whole blocks
 
 	// The line of the last aim: from the camera, through the reticule or
 	// the cursor.
@@ -419,6 +422,9 @@ func axis(positive, negative int32) float32 {
 // cursor is hidden and the mouse turns the view; wasCaptured says it was
 // already hidden last frame, before any cursor lock recentered it.
 func (g *game) update(captured, wasCaptured bool, dt float32) {
+	// Work is paused while the land loads, but a button released during that
+	// pause must still end the hold-off created by a mode change.
+	g.modeButtons(rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight))
 	var turn float32 // this frame's mouse turn, in radians
 	g.mouse = [2]float64{}
 	if captured {
@@ -671,6 +677,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	}
 
 	left, right := rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)
+	left, right = g.modeButtons(left, right)
 	var dig, place bool
 	if g.third && !g.flying {
 		// The clicks act on what the cursor aimed at before the press hid it.

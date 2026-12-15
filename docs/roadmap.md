@@ -121,7 +121,7 @@ Done (3b, building):
 - A frame shows the blocks you aim at: with the middle of the screen in first
   person, and with the cursor in third person.
 - Break blocks, and place blocks against them.
-- A brush of 2 × 2 × 2 blocks, which B changes to 4 × 4 × 4 or a single block.
+- A brush of 2 × 2 × 2 blocks, which R changes to 4 × 4 × 4 or a single block.
 - Only the chunks that changed are meshed again.
 - A hotbar of eight blocks, with planks and brick as the first building
   blocks.

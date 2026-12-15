@@ -56,6 +56,21 @@ func (g *game) changeMode() {
 	}
 	g.taps = [2]view.Tap{}
 	g.repeat = 0
+	g.changingMode = true
+}
+
+// modeButtons suppresses a mouse press that was already held when the mode
+// changed. It is accepted only after both buttons have first been released.
+func (g *game) modeButtons(left, right bool) (bool, bool) {
+	if !g.changingMode {
+		return left, right
+	}
+	g.taps = [2]view.Tap{}
+	g.repeat = 0
+	if !left && !right {
+		g.changingMode = false
+	}
+	return false, false
 }
 
 // free says whether the body can start a blow: it is on its feet, or in
@@ -86,14 +101,15 @@ func (g *game) fightWork(captured bool, dt float32) {
 		}
 	}
 	left, right := rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)
+	left, right = g.modeButtons(left, right)
 	var hit, away bool
 	if g.third && !g.flying {
 		hit = g.taps[0].Update(left, right, g.mouse[0], g.mouse[1], float64(dt))
 		away = g.taps[1].Update(right, left, g.mouse[0], g.mouse[1], float64(dt))
 	} else {
 		g.taps = [2]view.Tap{}
-		hit = captured && rl.IsMouseButtonPressed(rl.MouseButtonLeft)
-		away = captured && rl.IsMouseButtonPressed(rl.MouseButtonRight)
+		hit = captured && left && rl.IsMouseButtonPressed(rl.MouseButtonLeft)
+		away = captured && right && rl.IsMouseButtonPressed(rl.MouseButtonRight)
 	}
 	g.target = target{}
 	if away {

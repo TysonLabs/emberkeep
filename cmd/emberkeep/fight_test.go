@@ -70,6 +70,24 @@ func TestTheModeChanges(t *testing.T) {
 	}
 }
 
+func TestTheModeChangeWaitsForHeldButtonsToBeReleased(t *testing.T) {
+	g := fighter()
+	g.repeat = 1
+	g.changeMode()
+	if left, right := g.modeButtons(true, false); left || right {
+		t.Fatal("the button held across the mode change was accepted")
+	}
+	if g.repeat != 0 {
+		t.Error("a held build action can still repeat after the mode change")
+	}
+	if left, right := g.modeButtons(false, false); left || right {
+		t.Fatal("releasing the held button acted")
+	}
+	if left, right := g.modeButtons(true, false); !left || right {
+		t.Error("a new press after the release was not accepted")
+	}
+}
+
 func TestAClickSwingsAndAnAimedClickSlams(t *testing.T) {
 	g := fighter()
 	g.mode = fighting
