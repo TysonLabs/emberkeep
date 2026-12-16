@@ -20,3 +20,8 @@ var Challenges embed.FS
 //
 //go:embed animation/*.json
 var Animation embed.FS
+
+// Effects holds the effect settings: how a hit looks and feels.
+//
+//go:embed effects/*.json
+var Effects embed.FS

@@ -1,4 +1,4 @@
-# Clip files
+# Clip files and effect settings
 
 An action's timing and its poses are kept in a clip file: one JSON file
 per action, in `data/animation/`. The game, the server and the playground
@@ -135,9 +135,39 @@ The first files hold the actions exactly as the code held them before.
 Their angles were in radians, so most have many decimals. A value typed in
 the pose editor is written as typed.
 
-## Changing a clip
+## Effect settings
 
-Until the playground can save clips, edit the JSON and rebuild. A test
+How a hit looks and feels is kept in one file, `data/effects/impact.json`:
+the hit-stop, the camera shake, the debris, the dust, the ground flash,
+the cracks, the shape on the ground and the training dummy. The game and
+the playground are built with it. "Combat impact" in the
+[user interface standards](ui.md) says what each effect does.
+
+Each name ends in its unit: `_ms` milliseconds, `_px` pixels of a 720 high
+screen, `_blocks`, `_blocks_s` blocks a second, `_blocks_s2` blocks a
+second a second, `_radians`, `_turns_s` turns a second, `_degrees`. A
+`_share`, an `opacity` or a `_fill` is from 0 to 1. A pair is the least and
+the most, or the start and the end. A colour is written `#RRGGBB`.
+
+| Part | What it holds |
+|---|---|
+| `kinds` | For `light` (a swing on a target), `heavy` (the slam on a target) and `ground` (the slam in the ground): the hit-stop (`hold_ms`), the shake (`shake_px`, `shake_ms`), how many `pieces` and `puffs` it throws up, and its ground flash (`flash_ms`, 0 for none) |
+| `debris` | How long a piece lasts and is whole, how it falls, flies out and up, fans out, spins and bounces, its sizes, how bright its edge is, and how many there are at most |
+| `dust` | How long a puff lasts, how high it rises, how it grows, how far apart puffs are, and how many at most |
+| `flash` | The ground flash: its colour and how opaque it starts |
+| `cracks` | How many blocks a slam cracks, how long a crack stays and fades, and how many at most |
+| `ground_shape` | The colour of a friendly shape and its edge, how opaque its fill is while aimed, during a blow and at the hit, and how long the hit glows and fades |
+| `target` | How long a thing that is hit is drawn white, and how long and how far the dummy rocks |
+
+The file is read as strictly as a clip: a field missing, unknown, twice or
+in the wrong case, a time below 0, a share above 1, a least above its most
+or a colour not written `#RRGGBB` stops the program with a message that
+names the field. It is written the same way every time, and a test checks
+that it holds the numbers the code held before.
+
+## Changing a clip or a setting
+
+Until the playground can save, edit the JSON and rebuild. A test
 (`TestTheClipFilesPlayAsTheGameDid` in `internal/pose`) checks that each
 file still plays exactly as the code did before clip files. When an action
 is re-posed on purpose, take it out of that test's `legacy` table.

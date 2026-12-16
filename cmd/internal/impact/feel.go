@@ -26,11 +26,10 @@ const (
 
 // Feels gives, for each kind of hit, how long the body holds and how the
 // view shakes: by how many pixels of a 720 high screen, and for how long.
-var Feels = [...]struct{ Hold, Shake, Last float64 }{
-	Light:  {0.040, 2, 0.090},
-	Heavy:  {0.080, 5, 0.160},
-	Ground: {0.060, 6, 0.200},
-}
+var Feels [3]Feel
+
+// Feel is how one kind of hit is felt, in seconds and pixels.
+type Feel struct{ Hold, Shake, Last float64 }
 
 // Felt is the hit-stop and the shake under way. The zero value is still.
 type Felt struct {

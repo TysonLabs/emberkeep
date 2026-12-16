@@ -15,28 +15,29 @@ import (
 //go:embed effects/crack_1.png effects/crack_2.png effects/crack_3.png
 var pictures embed.FS
 
-const (
-	debrisLife  = 0.70 // seconds a piece lasts
-	debrisWhole = 0.45 // seconds it is whole, before it shrinks and fades
-	debrisFall  = 20.0 // blocks a second a second
-	debrisSpin  = 3 * math.Pi
-	maxPieces   = 64 // pieces at once; the oldest go first
-	maxPuffs    = 32 // puffs at once, so 96 counting the pieces
-	PuffLife    = 0.50
-	puffRise    = 0.3
-	flashShare  = 0.35 // how opaque the flash over the shape is at its start
-	pieceEdge   = 0.55 // how bright a piece's edge is beside its face
+// Set from the effect settings (settings.go).
+var (
+	debrisLife  float64 // seconds a piece lasts
+	debrisWhole float64 // seconds it is whole, before it shrinks and fades
+	debrisFall  float64 // blocks a second a second
+	debrisSpin  float64 // radians a second, the fastest
+	maxPieces   int     // pieces at once; the oldest go first
+	maxPuffs    int     // puffs at once
+	PuffLife    float64 // seconds
+	puffRise    float64 // blocks
+	flashShare  float64 // how opaque the flash over the shape is at its start
+	flashColour rl.Color
+	pieceEdge   float64 // how bright a piece's edge is beside its face
 )
 
 // Throws gives how much a hit throws up: pieces of the ground, puffs, and
 // how long the flash over the shape lasts (0 for none).
-var Throws = [...]struct {
+var Throws [3]Throw
+
+// Throw is what one kind of hit throws up.
+type Throw struct {
 	Pieces, Puffs int
-	Flash         float64
-}{
-	Light:  {0, 1, 0},
-	Heavy:  {0, 2, 0},
-	Ground: {10, 4, 0.15},
+	Flash         float64 // seconds
 }
 
 // piece is one small cube of the ground, thrown up.
@@ -133,10 +134,11 @@ func (e *Effects) Burst(squares [][3]float32, side float32, from [3]float64, n i
 			dx, dz = math.Cos(a), math.Sin(a)
 		}
 		// Spread the way out a little, so the pieces fan.
-		a := e.between(-0.6, 0.6)
+		d := tuned.Debris
+		a := e.between(-d.SpreadRadians, d.SpreadRadians)
 		dx, dz = dx*math.Cos(a)-dz*math.Sin(a), dx*math.Sin(a)+dz*math.Cos(a)
-		out, up := e.between(2, 4), e.between(2, 3)
-		size := [3]float64{1.0 / 8, 1.5 / 8, 2.0 / 8}[int(e.next()*3)%3]
+		out, up := e.between(d.OutBlocksS[0], d.OutBlocksS[1]), e.between(d.UpBlocksS[0], d.UpBlocksS[1])
+		size := d.SizesBlocks[int(e.next()*float64(len(d.SizesBlocks)))%len(d.SizesBlocks)]
 		p := piece{
 			pos:    [3]float64{at[0], at[1] + size/2, at[2]},
 			vel:    [3]float64{dx * out, up, dz * out},
@@ -156,7 +158,8 @@ func (e *Effects) Burst(squares [][3]float32, side float32, from [3]float64, n i
 // Dust puts n puffs of dust about a place.
 func (e *Effects) Dust(at [3]float64, n int) {
 	for i := 0; i < n; i++ {
-		p := puff{pos: [3]float64{at[0] + e.between(-0.6, 0.6), at[1], at[2] + e.between(-0.6, 0.6)}}
+		r := tuned.Dust.SpreadBlocks
+		p := puff{pos: [3]float64{at[0] + e.between(-r, r), at[1], at[2] + e.between(-r, r)}}
 		if len(e.puffs) == maxPuffs {
 			e.puffs = e.puffs[1:]
 		}
@@ -217,9 +220,10 @@ func (e *Effects) Pass(dt float64) {
 			if p.bounced {
 				p.vel = [3]float64{}
 			} else {
-				// One bounce, at 30% of the speed.
+				// One bounce, keeping a share of the speed.
+				k := tuned.Debris.BounceShare
 				p.bounced = true
-				p.vel = [3]float64{p.vel[0] * 0.3, -p.vel[1] * 0.3, p.vel[2] * 0.3}
+				p.vel = [3]float64{p.vel[0] * k, -p.vel[1] * k, p.vel[2] * k}
 			}
 		}
 		keep = append(keep, p)
@@ -257,7 +261,8 @@ func pieceLook(size, age float64) (now, share float64) {
 func puffLook(age float64) (frame int, size, rise float64) {
 	share := math.Min(1, math.Max(0, age/PuffLife))
 	frame = min(3, int(share*4))
-	return frame, 0.6 + 0.6*share, puffRise * share
+	lo, hi := tuned.Dust.SizeBlocks[0], tuned.Dust.SizeBlocks[1]
+	return frame, lo + (hi-lo)*share, puffRise * share
 }
 
 // Frames are the pictures of a puff of dust and of the three stages of a
@@ -312,7 +317,7 @@ func (e *Effects) Draw(lens rl.Camera3D, f *Frames) {
 		e.drawCracks(&f.cracks)
 	}
 	for _, fl := range e.flashes {
-		c := WithShare(EdgePale, flashShare*(1-fl.age/fl.last))
+		c := WithShare(flashColour, flashShare*(1-fl.age/fl.last))
 		for _, q := range fl.shape.Squares {
 			Flat(q[0], q[2], q[0]+fl.shape.Side, q[2]+fl.shape.Side, q[1]+Lift/2, c)
 		}

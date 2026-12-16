@@ -19,11 +19,14 @@ var (
 	DummyMark = rl.NewColor(0xB2, 0x3A, 0x2E, 255)
 )
 
-const (
-	DummyTall = 2.3  // to the top of its head, in blocks
-	DummyRock = 0.35 // seconds it rocks after a blow
-	dummyLean = 14.0 // degrees it leans back at the blow
-	HitFlash  = 0.08 // seconds a thing is drawn white when a blow lands
+// DummyTall is to the top of its head, in blocks.
+const DummyTall = 2.3
+
+// Set from the effect settings (settings.go).
+var (
+	DummyRock float64 // seconds it rocks after a blow
+	dummyLean float64 // degrees it leans back at the blow
+	HitFlash  float64 // seconds a thing is drawn white when a blow lands
 )
 
 // DrawDummy draws a target to practise on: a post on a foot, a straw body

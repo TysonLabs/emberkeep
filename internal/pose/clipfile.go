@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"math"
 	"path"
@@ -14,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
 
 // Clip files: each action's timing and keys, one JSON file per action in
@@ -29,25 +29,25 @@ const clipVersion = 1
 // clipFile is a clip file as it is read. A pointer is a field that must be
 // there: a field left out is not read as 0.
 type clipFile struct {
-	Version *int       `json:"$schema_version"`
-	Action  *string    `json:"action"`
-	Layer   *string    `json:"layer"`
-	Phases  *phaseFile `json:"phases"`
-	HitMS   *float64   `json:"hit_ms"`
-	Keys    []keyFile  `json:"keys"`
+	Version *int       `json:"$schema_version,omitempty"`
+	Action  *string    `json:"action,omitempty"`
+	Layer   *string    `json:"layer,omitempty"`
+	Phases  *phaseFile `json:"phases,omitempty"`
+	HitMS   *float64   `json:"hit_ms,omitempty"`
+	Keys    []keyFile  `json:"keys,omitempty"`
 }
 
 type phaseFile struct {
-	WindUp  *float64 `json:"windup_ms"`
-	Strike  *float64 `json:"strike_ms"`
-	Recover *float64 `json:"recover_ms"`
+	WindUp  *float64 `json:"windup_ms,omitempty"`
+	Strike  *float64 `json:"strike_ms,omitempty"`
+	Recover *float64 `json:"recover_ms,omitempty"`
 }
 
 type keyFile struct {
-	MS     *float64           `json:"ms"`
-	Name   string             `json:"name"`
-	Ease   *string            `json:"ease"`
-	Joints map[string]float64 `json:"joints"`
+	MS     *float64           `json:"ms,omitempty"`
+	Name   string             `json:"name,omitempty"`
+	Ease   *string            `json:"ease,omitempty"`
+	Joints map[string]float64 `json:"joints,omitempty"`
 }
 
 // ReadClip reads an action from a clip file. name is the file's name, for
@@ -61,20 +61,11 @@ func ReadClip(name string, b []byte) (*Action, error) {
 }
 
 func readClip(name string, b []byte) (*Action, error) {
-	if err := noTwinKeys(b); err != nil {
-		return nil, err
-	}
-	if err := exactFieldNames(b); err != nil {
-		return nil, err
-	}
-	d := json.NewDecoder(bytes.NewReader(b))
-	d.DisallowUnknownFields()
+	// The clip's own checks below say what is missing; strictjson refuses
+	// what is twice, misspelled, unknown or after the clip.
 	var f clipFile
-	if err := d.Decode(&f); err != nil {
+	if err := strictjson.Decode(b, &f); err != nil {
 		return nil, err
-	}
-	if _, err := d.Token(); err != io.EOF {
-		return nil, errors.New("more after the clip")
 	}
 	switch {
 	case f.Version == nil:
@@ -140,54 +131,6 @@ func readClip(name string, b []byte) (*Action, error) {
 	return a, nil
 }
 
-// exactFieldNames checks object field names before decoding into structs.
-// encoding/json also matches struct fields without regard to case, which
-// would otherwise let a misspelling such as "Action" pass strict loading.
-func exactFieldNames(b []byte) error {
-	var clip map[string]json.RawMessage
-	if err := json.Unmarshal(b, &clip); err != nil {
-		return nil // the typed decoder below gives the syntax or type error
-	}
-	if unknown := unknownField(clip, "$schema_version", "action", "layer", "phases", "hit_ms", "keys"); unknown != "" {
-		return fmt.Errorf("unknown field %q", unknown)
-	}
-	if raw := clip["phases"]; raw != nil {
-		var phases map[string]json.RawMessage
-		if json.Unmarshal(raw, &phases) == nil {
-			if unknown := unknownField(phases, "windup_ms", "strike_ms", "recover_ms"); unknown != "" {
-				return fmt.Errorf("phases: unknown field %q", unknown)
-			}
-		}
-	}
-	if raw := clip["keys"]; raw != nil {
-		var keys []json.RawMessage
-		if json.Unmarshal(raw, &keys) == nil {
-			for i, raw := range keys {
-				var key map[string]json.RawMessage
-				if json.Unmarshal(raw, &key) == nil {
-					if unknown := unknownField(key, "ms", "name", "ease", "joints"); unknown != "" {
-						return fmt.Errorf("key %d: unknown field %q", i+1, unknown)
-					}
-				}
-			}
-		}
-	}
-	return nil
-}
-
-func unknownField(fields map[string]json.RawMessage, allowed ...string) string {
-	for name := range fields {
-		known := false
-		for _, want := range allowed {
-			known = known || name == want
-		}
-		if !known {
-			return name
-		}
-	}
-	return ""
-}
-
 // readKey reads one key of a clip. The last key has no easing: nothing
 // comes after it.
 func readKey(kf keyFile, last, full bool) (Key, error) {
@@ -227,56 +170,6 @@ func readKey(kf keyFile, last, full bool) (Key, error) {
 		k.vals[i], k.has[i] = j.ToInner(v), true
 	}
 	return k, nil
-}
-
-// noTwinKeys reports an error when an object in a JSON document has the
-// same name twice: encoding/json keeps the last one, so the first would be
-// lost without a word.
-func noTwinKeys(b []byte) error {
-	d := json.NewDecoder(bytes.NewReader(b))
-	d.UseNumber()
-	type frame struct {
-		object bool
-		names  map[string]bool
-		key    bool // the next token in an object is a name
-	}
-	var stack []*frame
-	for {
-		t, err := d.Token()
-		if err == io.EOF {
-			return nil
-		}
-		if err != nil {
-			return err
-		}
-		var top *frame
-		if len(stack) > 0 {
-			top = stack[len(stack)-1]
-		}
-		if top != nil && top.object && top.key {
-			if name, ok := t.(string); ok {
-				if top.names[name] {
-					return fmt.Errorf("%q is written twice in one object", name)
-				}
-				top.names[name] = true
-				top.key = false
-				continue
-			}
-		}
-		switch t {
-		case json.Delim('{'):
-			stack = append(stack, &frame{object: true, names: map[string]bool{}, key: true})
-			continue
-		case json.Delim('['):
-			stack = append(stack, &frame{})
-			continue
-		case json.Delim('}'), json.Delim(']'):
-			stack = stack[:len(stack)-1]
-		}
-		if len(stack) > 0 && stack[len(stack)-1].object {
-			stack[len(stack)-1].key = true // a value ended; a name comes next
-		}
-	}
 }
 
 // WriteClip writes an action as a clip file, always the same way for the

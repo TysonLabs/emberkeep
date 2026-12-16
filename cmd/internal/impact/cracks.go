@@ -12,14 +12,18 @@ import (
 // the chip the hit would make, at the stage that chip's depth would show,
 // and goes when the chip would mend. See "Combat impact" in docs/ui.md.
 
+// Set from the effect settings (settings.go).
+var (
+	crackBlocks int     // blocks a heavy hit cracks, the nearest the shape's middle first
+	maxCracks   int     // cracked blocks at once; the oldest go first
+	crackHold   float64 // seconds a crack stays: as long as a chip takes to mend
+	crackFade   float64 // seconds it fades at the end: as long as the mend shimmer
+)
+
 const (
-	crackBlocks = 6    // blocks a heavy hit cracks, the nearest the shape's middle first
-	maxCracks   = 96   // cracked blocks at once; the oldest go first
-	crackHold   = 20.0 // seconds a crack stays: as long as a chip takes to mend
-	crackFade   = 0.8  // seconds it fades at the end: as long as the mend shimmer
-	heavyDepth  = 2    // eighths of a block a heavy hit would chip at the edge of its shape
-	deepest     = 4    // eighths a chip never goes past
-	crackLift   = Lift / 4
+	heavyDepth = 2 // eighths of a block a heavy hit would chip at the edge of its shape
+	deepest    = 4 // eighths a chip never goes past
+	crackLift  = Lift / 4
 )
 
 // block is a block, by its lowest corner.

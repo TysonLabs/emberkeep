@@ -58,7 +58,7 @@ func TestEffectsEndWhileFlying(t *testing.T) {
 	g := fighter()
 	g.flying = true
 	g.thrown.Dust(g.eye, 1)
-	g.update(false, false, impact.PuffLife)
+	g.update(false, false, float32(impact.PuffLife))
 	if puffs(g) != 0 {
 		t.Errorf("%d puffs remain after their lifetime in the flying view", puffs(g))
 	}
