@@ -53,7 +53,7 @@ func spotOf(at screen) spot {
 func (u *ui) goTo(p spot) {
 	u.say("", false)
 	u.removing, u.restoring, u.ff.stopAsk = false, "", false
-	u.moving, u.path.text = false, ""
+	u.closeMove()
 	switch p {
 	case spotHome:
 		u.show(atHome)
@@ -87,7 +87,7 @@ func (u *ui) escape() {
 	case u.restoring != "":
 		u.restoring = ""
 	case u.moving:
-		u.moving, u.path.text = false, ""
+		u.closeMove()
 		u.say("", false)
 	case u.at != atHome:
 		u.goTo(spotHome)

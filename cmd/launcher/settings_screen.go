@@ -31,8 +31,19 @@ const (
 // openSettings opens Settings at a tab.
 func (u *ui) openSettings(t tab) {
 	u.say("", false)
-	u.tab, u.moving = t, false
+	u.closeMove()
+	u.tab = t
 	u.show(atFiles)
+}
+
+// closeMove puts away the new-folder row and the system's window for a
+// folder, if it is open: its answer would otherwise fill the path later.
+func (u *ui) closeMove() {
+	u.moving, u.path.text = false, ""
+	if u.picker != nil {
+		u.picker.close()
+		u.picker = nil
+	}
 }
 
 // startMove opens the row where a new folder for the game is typed.
@@ -154,8 +165,7 @@ func (u *ui) moveRow(x, y, w float32, idle, enter bool) float32 {
 	entered := k.Field(field, &u.folder)
 	u.path.text = u.folder.Text
 	if k.Button(kit.Rect{X: x + w - bw, Y: y, W: bw, H: kit.ButtonHeight}, "CANCEL", kit.Quiet, true) {
-		u.moving = false
-		u.path.text = ""
+		u.closeMove()
 		u.say("", false)
 		return y + kit.FieldHeight + 40
 	}

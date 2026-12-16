@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"os/exec"
+	"testing"
+)
 
 func TestSettingsTabsAndTheNewFolderRow(t *testing.T) {
 	u := readyUI(t, false)
@@ -48,5 +51,22 @@ func TestAChosenFolderShowsInTheField(t *testing.T) {
 	u.syncFolder()
 	if u.folder.Text != dir || u.path.text != dir {
 		t.Errorf("the chosen folder: field %q, path %q, want %q", u.folder.Text, u.path.text, dir)
+	}
+}
+
+func TestClosingTheNewFolderRowDiscardsAnOutstandingPicker(t *testing.T) {
+	u := readyUI(t, false)
+	u.openSettings(tabFiles)
+	u.startMove()
+	p := &picker{cmd: &exec.Cmd{}, done: make(chan pick, 1)}
+	u.picker = p
+	u.path.text = "/typed/first"
+
+	u.escape()
+	p.done <- pick{dir: t.TempDir()}
+	u.chosen()
+
+	if u.moving || u.picker != nil || u.path.text != "" {
+		t.Fatalf("after Esc and a late picker reply: moving %v, picker %v, path %q", u.moving, u.picker != nil, u.path.text)
 	}
 }
