@@ -480,6 +480,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 
 	if g.flying {
 		g.anim.Advance(pose.Input{Ground: true}, float64(dt)) // the body stands where it was left
+		g.thrown.pass(float64(dt))
 		step := flySpeed * dt
 		if fast {
 			step *= fastMultiplier
@@ -880,7 +881,7 @@ func showSlam(g *game) {
 		return
 	}
 	act, _, _, _ := g.anim.Acting()
-	for t := 0.0; t < act.HitTime()+0.2; t += 1.0 / 60 {
+	for t := 0.0; t < act.HitTime()+0.05; t += 1.0 / 60 {
 		g.animate(1.0 / 60)
 	}
 }
@@ -1114,6 +1115,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// Between two worlds, and with a menu open, the body stays.
 			if !g.busy() && !g.at.menu {
 				g.update(captured, wasCaptured, rl.GetFrameTime())
+			} else {
+				// The world still moves behind the menu and while travel is
+				// pending; short-lived effects must not be paused with the body.
+				g.thrown.pass(float64(rl.GetFrameTime()))
 			}
 		}
 		g.wait(float64(rl.GetFrameTime()))

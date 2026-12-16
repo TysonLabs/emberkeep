@@ -118,6 +118,28 @@ func TestASlamThrowsUpItsOwnGround(t *testing.T) {
 	}
 }
 
+func TestShowSlamStillHasItsGroundFlash(t *testing.T) {
+	g := fighter()
+	g.mode = fighting
+	showSlam(g)
+	if len(g.thrown.flashes) != 1 {
+		t.Fatalf("the -slam picture has %d ground flashes, want 1", len(g.thrown.flashes))
+	}
+	if f := g.thrown.flashes[0]; !(f.age > 0 && f.age < f.last) {
+		t.Errorf("the -slam picture's ground flash is at %v of %v seconds", f.age, f.last)
+	}
+}
+
+func TestEffectsEndWhileFlying(t *testing.T) {
+	g := fighter()
+	g.flying = true
+	g.thrown.dust(g.eye, 1)
+	g.update(false, false, puffLife)
+	if len(g.thrown.puffs) != 0 {
+		t.Errorf("%d puffs remain after their lifetime in the flying view", len(g.thrown.puffs))
+	}
+}
+
 func TestAHitOnATargetRaisesDustThere(t *testing.T) {
 	g := fighter()
 	g.things = map[int]*seen{7: {pos: [3]float64{3, 11, 4}, health: 100, most: 100, struck: neverHit}}
@@ -136,5 +158,17 @@ func TestAHitOnATargetRaisesDustThere(t *testing.T) {
 	}
 	if len(g.thrown.pieces) != 0 {
 		t.Error("a hit on a target threw pieces of ground")
+	}
+}
+
+func TestWhatWasThrownStaysInTheOldWorld(t *testing.T) {
+	g := fighter()
+	g.thrown.dust(g.eye, 2)
+	g.thrown.burst([][3]float32{{0, 1, 0}}, 0.5, g.eye, 3, func([3]float32) rl.Color { return brown })
+	if !g.enters(proto.Entered{World: proto.Grounds, At: [3]float64{1, 2, 3}}) {
+		t.Fatal("the game did not enter the grounds")
+	}
+	if len(g.thrown.pieces)+len(g.thrown.puffs)+len(g.thrown.flashes) != 0 {
+		t.Error("debris from the old world came along")
 	}
 }
