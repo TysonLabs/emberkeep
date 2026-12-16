@@ -1,0 +1,530 @@
+diff --git a/cmd/emb17render/fx.go b/cmd/emb17render/fx.go
+new file mode 100644
+index 0000000..b05ef10
+--- /dev/null
++++ b/cmd/emb17render/fx.go
+@@ -0,0 +1,176 @@
++package main
++
++// Telegraph drawn after telegraphs_v1.md (approved 16 Dec 2026), simplified
++// for review mock-ups: double edge, ember line, inward spikes, wash, fill.
++
++import (
++	"math"
++
++	rl "github.com/gen2brain/raylib-go/raylib"
++)
++
++const gy = 0.012
++
++func V(x, y, z float64) rl.Vector3 { return rl.NewVector3(float32(x), float32(y), float32(z)) }
++
++// ring band between radii r0 and r1
++func band(cx, cz, r0, r1 float64, c rl.Color) {
++	n := 96
++	for i := 0; i < n; i++ {
++		a0 := 2 * math.Pi * float64(i) / float64(n)
++		a1 := 2 * math.Pi * float64(i+1) / float64(n)
++		quad(V(cx+r0*math.Cos(a0), gy, cz+r0*math.Sin(a0)), V(cx+r1*math.Cos(a0), gy, cz+r1*math.Sin(a0)), V(cx+r1*math.Cos(a1), gy, cz+r1*math.Sin(a1)), V(cx+r0*math.Cos(a1), gy, cz+r0*math.Sin(a1)), c)
++	}
++}
++
++func disc(cx, cz, r float64, c rl.Color) {
++	n := 96
++	for i := 0; i < n; i++ {
++		a0 := 2 * math.Pi * float64(i) / float64(n)
++		a1 := 2 * math.Pi * float64(i+1) / float64(n)
++		rl.DrawTriangle3D(V(cx, gy, cz), V(cx+r*math.Cos(a1), gy, cz+r*math.Sin(a1)), V(cx+r*math.Cos(a0), gy, cz+r*math.Sin(a0)), c)
++	}
++}
++
++func rect(x0, z0, x1, z1 float64, c rl.Color) {
++	quad(V(x0, gy, z0), V(x1, gy, z0), V(x1, gy, z1), V(x0, gy, z1), c)
++}
++
++func tri(a, b, c [2]float64, col rl.Color) {
++	rl.DrawTriangle3D(V(a[0], gy, a[1]), V(c[0], gy, c[1]), V(b[0], gy, b[1]), col)
++	rl.DrawTriangle3D(V(a[0], gy, a[1]), V(b[0], gy, b[1]), V(c[0], gy, c[1]), col)
++}
++
++func drawTelegraph(t *tele, f frame) {
++	if !f.TeleOn {
++		return
++	}
++	a := f.TeleA
++	if a == 0 {
++		a = 1
++	}
++	flash := f.TeleFlash
++	washA := 0.18
++	if flash {
++		washA = 0.32
++	}
++	ember := uint32(0xFF8A24)
++	if flash {
++		ember = 0xFF5A1F
++	}
++	pale := 0.05
++	if flash {
++		pale = 0.10
++	}
++	dark, paleC, emberC := col(0x14110F, 0.92*a), col(0xFFF4DC, 0.95*a), col(ember, 0.95*a)
++	if t.Kind == "circle" {
++		R := t.R
++		disc(t.X, t.Z, R, col(0xFF8A24, washA*a))
++		if flash {
++			disc(t.X, t.Z, R, col(0xFF5A1F, 0.75*a))
++		} else if f.TeleP > 0 {
++			disc(t.X, t.Z, R*f.TeleP, col(0xFF8A24, 0.47*a))
++			if f.TeleP < 1 {
++				band(t.X, t.Z, R*f.TeleP-0.035, R*f.TeleP+0.035, col(0xFFF4DC, 0.86*a))
++			}
++		}
++		e := R
++		band(t.X, t.Z, e-0.03, e+0.05, emberC)
++		band(t.X, t.Z, e+0.05, e+0.05+pale, paleC)
++		band(t.X, t.Z, e+0.05+pale, e+0.11+pale, dark)
++		n := int(2 * math.Pi * R / 0.75)
++		for i := 0; i < n; i++ {
++			ang := 2 * math.Pi * float64(i) / float64(n)
++			cx, sx := math.Cos(ang), math.Sin(ang)
++			tx, tz := -sx, cx
++			base := R - 0.03
++			tip := [2]float64{t.X + (base-0.30)*cx, t.Z + (base-0.30)*sx}
++			b1 := [2]float64{t.X + base*cx + 0.13*tx, t.Z + base*sx + 0.13*tz}
++			b2 := [2]float64{t.X + base*cx - 0.13*tx, t.Z + base*sx - 0.13*tz}
++			tri(tip, b1, b2, emberC)
++		}
++		return
++	}
++	// rectangle along +X from t.X
++	x0, x1 := t.X, t.X+t.Len
++	hw := t.Wide / 2
++	z0, z1 := t.Z-hw, t.Z+hw
++	rect(x0, z0, x1, z1, col(0xFF8A24, washA*a))
++	if flash {
++		rect(x0, z0, x1, z1, col(0xFF5A1F, 0.75*a))
++	} else if f.TeleP > 0 {
++		rect(x0, z0, x0+t.Len*f.TeleP, z1, col(0xFF8A24, 0.47*a))
++	}
++	// edges: draw bands as rects around the outline
++	layers := []struct {
++		o0, o1 float64
++		c      rl.Color
++	}{{-0.03, 0.05, emberC}, {0.05, 0.05 + pale, paleC}, {0.05 + pale, 0.11 + pale, dark}}
++	for _, l := range layers {
++		rect(x0-l.o1, z0-l.o1, x1+l.o1, z0-l.o0, l.c)
++		rect(x0-l.o1, z1+l.o0, x1+l.o1, z1+l.o1, l.c)
++		rect(x0-l.o1, z0-l.o0, x0-l.o0, z1+l.o0, l.c)
++		rect(x1+l.o0, z0-l.o0, x1+l.o1, z1+l.o0, l.c)
++	}
++	n := int(t.Len / 0.75)
++	for i := 0; i < n; i++ {
++		x := x0 + (float64(i)+0.5)*t.Len/float64(n)
++		tri([2]float64{x, z0 + 0.27}, [2]float64{x - 0.13, z0 - 0.03}, [2]float64{x + 0.13, z0 - 0.03}, emberC)
++		tri([2]float64{x, z1 - 0.27}, [2]float64{x - 0.13, z1 + 0.03}, [2]float64{x + 0.13, z1 + 0.03}, emberC)
++	}
++	m := int(t.Wide / 0.75)
++	for i := 0; i < m; i++ {
++		z := z0 + (float64(i)+0.5)*t.Wide/float64(m)
++		tri([2]float64{x1 - 0.27, z}, [2]float64{x1 + 0.03, z - 0.13}, [2]float64{x1 + 0.03, z + 0.13}, emberC)
++	}
++}
++
++// stars: three 5-point stars circling above the head. Pale cream #FFF4DC
++// with a dark #14110F outline.
++func starPoly(cx, cy, cz, r, rot float64, c rl.Color, cam rl.Vector3) {
++	// billboard facing camera: build basis
++	dx, dz := float64(cam.X)-cx, float64(cam.Z)-cz
++	l := math.Hypot(dx, dz)
++	rx, rz := dz/l, -dx/l // right vector
++	var pts [][3]float64
++	for i := 0; i < 10; i++ {
++		a := rot + float64(i)*math.Pi/5
++		rr := r
++		if i%2 == 1 {
++			rr = r * 0.45
++		}
++		u, v := rr*math.Cos(a), rr*math.Sin(a)
++		pts = append(pts, [3]float64{cx + u*rx, cy + v, cz + u*rz})
++	}
++	for i := 0; i < 10; i++ {
++		p, q := pts[i], pts[(i+1)%10]
++		rl.DrawTriangle3D(V(cx, cy, cz), V(q[0], q[1], q[2]), V(p[0], p[1], p[2]), c)
++		rl.DrawTriangle3D(V(cx, cy, cz), V(p[0], p[1], p[2]), V(q[0], q[1], q[2]), c)
++	}
++}
++
++var camPos rl.Vector3
++
++func drawStars(f frame, creature string) {
++	h := map[string]float64{"Cinderhound": 2.3, "Sproutling": 1.9, "Brambleback": 2.2}[creature]
++	cx := f.X + map[string]float64{"Cinderhound": 1.0, "Sproutling": 0, "Brambleback": 0.2}[creature]
++	for i := 0; i < 3; i++ {
++		a := f.StarPhase*2*math.Pi + float64(i)*2*math.Pi/3
++		x := cx + 0.7*math.Cos(a)
++		z := f.Z + 0.7*math.Sin(a)
++		y := h + 0.08*math.Sin(a*2)
++		starPoly(x, y, z, 0.36, f.StarPhase*3, col(0x14110F, 0.9*f.Stars), camPos)
++		starPoly(x, y, z, 0.28, f.StarPhase*3, col(0xFFF4DC, f.Stars), camPos)
++	}
++}
++
++func drawDust(f frame) {
++	n := 5
++	for i := 0; i < n; i++ {
++		a := float64(i) * 1.3
++		x := f.X - 0.6 + 0.4*math.Cos(a)
++		z := f.Z + 0.5*math.Sin(a)
++		s := 0.12 + 0.18*f.Dust
++		rl.DrawCube(V(x, s/2, z), float32(s), float32(s), float32(s), col(0xC9B98E, 0.8*f.Dust))
++	}
++}
+diff --git a/cmd/emb17render/main.go b/cmd/emb17render/main.go
+new file mode 100644
+index 0000000..1cb7cc0
+--- /dev/null
++++ b/cmd/emb17render/main.go
+@@ -0,0 +1,167 @@
++// EMB-17 design tool only (not for the branch): renders posed creatures on
++// the playground-style stage from a JSON list of frames.
++package main
++
++import (
++	"encoding/json"
++	"fmt"
++	"image"
++	"image/png"
++	"math"
++	"os"
++
++	rl "github.com/gen2brain/raylib-go/raylib"
++	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
++	"github.com/TysonLabs/emberkeep/internal/rig"
++)
++
++type bonePose struct {
++	Pitch, Tilt, Yaw float64
++}
++
++type frame struct {
++	Name   string
++	Bones  map[string]bonePose
++	Root   bonePose // turns of the root bone: pitch, tilt (roll), yaw, degrees
++	Lift   *float64 // root height above ground, blocks; default Stand
++	X, Z   float64  // world offset, blocks (+X forward)
++	ScaleY float64  // squash/stretch of the whole body about the ground; 0 = 1
++	Stars  float64  // 0..1 opacity of the dizzy stars cue
++	StarPhase float64
++	Dust   float64 // 0..1 skid/landing dust
++	Wobble float64
++	TeleP    float64 // telegraph fill 0..1
++	TeleOn   bool
++	TeleFlash bool
++	TeleA    float64 // telegraph alpha multiplier (fade)
++	StarY    float64
++	LookX    *float64
++	Span     float64
++}
++
++type tele struct {
++	Kind       string  // circle or rect
++	X, Z       float64 // circle: centre; rect: start (creature middle at wind-up start)
++	R          float64
++	Len, Wide  float64
++	Dir        float64 // rect direction, degrees
++}
++
++type job struct {
++	Telegraph *tele
++	Creature string
++	W, H     int
++	Angle    float64 // camera angle degrees, 90 = right side
++	Rise     float64
++	Span     float64
++	Middle   float64
++	LookX    float64
++	Frames   []frame
++	Out      string
++}
++
++func main() {
++	var j job
++	if err := json.NewDecoder(os.Stdin).Decode(&j); err != nil {
++		panic(err)
++	}
++	rl.SetConfigFlags(rl.FlagWindowHidden | rl.FlagMsaa4xHint)
++	rl.InitWindow(int32(j.W), int32(j.H), "emb17")
++	figure.LoadCreatures()
++	m := figure.StandIn(j.Creature)
++	fmt.Fprintln(os.Stderr, "MODEL", m.Name, m.Kind, figure.BoneNames(m), j)
++	rt := rl.LoadRenderTexture(int32(j.W), int32(j.H))
++	for i, f := range j.Frames {
++		rl.BeginTextureMode(rt)
++		rl.ClearBackground(rl.NewColor(156, 170, 186, 255))
++		back := j.Span / 2 / math.Tan(30.0/2*math.Pi/180)
++		lx := j.LookX
++		if f.LookX != nil {
++			lx = *f.LookX
++		}
++		if f.Span > 0 {
++			back = f.Span / 2 / math.Tan(30.0/2*math.Pi/180)
++		}
++		a := j.Angle * math.Pi / 180
++		cam := rl.Camera3D{
++			Position: rl.NewVector3(float32(lx+back*math.Cos(a)), float32(j.Middle+back*j.Rise), float32(back*math.Sin(a))),
++			Target:   rl.NewVector3(float32(lx), float32(j.Middle), 0),
++			Up:       rl.NewVector3(0, 1, 0), Fovy: 30, Projection: rl.CameraPerspective,
++		}
++		camPos = cam.Position
++		rl.BeginMode3D(cam)
++		drawGround()
++		d := math.Pi / 180
++		n := len(m.Rig.Bones)
++		s := make(rig.Stance, n)
++		for bi, b := range m.Rig.Bones {
++			p, ok := f.Bones[b.Name]
++			if bi == 0 {
++				p, ok = f.Root, true
++			}
++			if ok {
++				s[bi] = rig.Turns{{Axis: rig.Pitch, Angle: p.Pitch * d}, {Axis: rig.Tilt, Angle: p.Tilt * d}, {Axis: rig.Yaw, Angle: p.Yaw * d}}
++			}
++		}
++		lift := m.Kind.Stand
++		if f.Lift != nil {
++			lift = *f.Lift
++		}
++		sy := f.ScaleY
++		if sy == 0 {
++			sy = 1
++		}
++		root := rig.Shift(f.X, lift*sy, f.Z)
++		if sy != 1 {
++			root = root.Then(rig.Mat{1, 0, 0, 0, sy, 0, 0, 0, 1, 0, 0, 0})
++		}
++		for _, t := range s[0] {
++			if t.Axis != rig.None && t.Angle != 0 {
++				root = root.Then(rig.Turned(t))
++			}
++		}
++		s[0] = rig.Turns{}
++		placed := m.Rig.Place(s, root, nil)
++		figure.DrawPlaced(m, placed, 1)
++		if j.Telegraph != nil {
++			drawTelegraph(j.Telegraph, f)
++		}
++		if f.Dust > 0 {
++			drawDust(f)
++		}
++		if f.Stars > 0 {
++			drawStars(f, j.Creature)
++		}
++		rl.EndMode3D()
++		rl.EndTextureMode()
++		img := rl.LoadImageFromTexture(rt.Texture)
++		rl.ImageFlipVertical(img)
++		rl.ExportImage(*img, fmt.Sprintf("%s_%02d.png", j.Out, i))
++	}
++	rl.CloseWindow()
++}
++
++
++func drawGround() {
++	rl.DrawPlane(rl.NewVector3(0, 0, 0), rl.NewVector2(40, 40), rl.NewColor(150, 156, 130, 255))
++	for i := -20; i <= 20; i++ {
++		c := rl.NewColor(134, 140, 116, 255)
++		rl.DrawLine3D(rl.NewVector3(float32(i), 0.002, -20), rl.NewVector3(float32(i), 0.002, 20), c)
++		rl.DrawLine3D(rl.NewVector3(-20, 0.002, float32(i)), rl.NewVector3(20, 0.002, float32(i)), c)
++	}
++}
++
++var _ = png.Encode
++var _ image.Image
++
++func col(hex uint32, a float64) rl.Color {
++	return rl.NewColor(uint8(hex>>16), uint8(hex>>8&255), uint8(hex&255), uint8(math.Max(0, math.Min(1, a))*255))
++}
++
++func quad(a, b, c, d rl.Vector3, cl rl.Color) {
++	rl.DrawTriangle3D(a, c, b, cl)
++	rl.DrawTriangle3D(a, b, c, cl)
++	rl.DrawTriangle3D(a, d, c, cl)
++	rl.DrawTriangle3D(a, c, d, cl)
++}
++
+diff --git a/cmd/internal/figure/emb17_draw.go b/cmd/internal/figure/emb17_draw.go
+new file mode 100644
+index 0000000..c02629c
+--- /dev/null
++++ b/cmd/internal/figure/emb17_draw.go
+@@ -0,0 +1,25 @@
++package figure
++
++// EMB-17 design tool only: draw a creature from matrices worked out by the
++// caller, so design poses can add whole-body squash and root turns.
++
++import "github.com/TysonLabs/emberkeep/internal/rig"
++
++func DrawPlaced(m Model, placed []rig.Mat, sun float32) {
++	if !ready {
++		setUp()
++		ready = true
++	}
++	lightFigure(sun)
++	m.vox.draw(placed, [slotCount]*Item{})
++}
++
++func BoneNames(m Model) []string {
++	var out []string
++	for _, b := range m.Rig.Bones {
++		out = append(out, b.Name)
++	}
++	return out
++}
++
++func StandOf(m Model) float64 { return m.Kind.Stand }
+diff --git a/cmd/internal/figure/emb17_standins.go b/cmd/internal/figure/emb17_standins.go
+new file mode 100644
+index 0000000..91b1c03
+--- /dev/null
++++ b/cmd/internal/figure/emb17_standins.go
+@@ -0,0 +1,138 @@
++package figure
++
++// EMB-17 design tool only (not for the branch): stand-in voxel models for
++// the Sproutling and the Brambleback, which have no model in the game yet,
++// plus a loader for the real Cinderhound.
++
++import (
++	"github.com/TysonLabs/emberkeep/internal/creature"
++	"github.com/TysonLabs/emberkeep/internal/rig"
++)
++
++const v = 1.0 / 16
++
++func e17bone(name string, parent int, x, y, z float64) rig.Bone {
++	return rig.Bone{Name: name, Parent: parent, At: [3]float64{x, y, z}}
++}
++
++// Sproutling bones: root, body, sprout, foot_r, foot_l.
++var SproutlingKind = func() *creature.Kind {
++	r, err := rig.New([]rig.Bone{
++		e17bone("root", -1, 0, 0, 0),
++		e17bone("body", 0, 0, 0, 0),
++		e17bone("sprout", 1, -1*v, 8.5*v, 0),
++		e17bone("foot_r", 1, 0, -6.5*v, 4*v),
++		e17bone("foot_l", 1, 0, -6.5*v, -4*v),
++	})
++	if err != nil {
++		panic(err)
++	}
++	return &creature.Kind{Name: "Sproutling", Note: "stand-in", Rig: r, Stand: 6.5 * v, Long: 1.2, Tall: 1.6, Wide: 1.1, Body: 1, Head: -1, Jaw: -1}
++}()
++
++func sproutParts() map[int]*grid {
++	leaf, leafd := rgb(104, 160, 62), rgb(70, 120, 44)
++	stem := rgb(118, 92, 58)
++	cream, dark := rgb(226, 214, 170), rgb(40, 34, 30)
++	body := newGrid(18, 22, 18, 9, 6, 9)
++	// round bulb: an ellipsoid
++	for x := 0; x < 18; x++ {
++		for y := 0; y < 16; y++ {
++			for z := 0; z < 18; z++ {
++				dx, dy, dz := (float64(x)-8.5)/8.5, (float64(y)-7.5)/7.5, (float64(z)-8.5)/8.5
++				if dx*dx+dy*dy+dz*dz <= 1 {
++					c := leaf
++					if y < 4 {
++						c = leafd
++					}
++					body.set(x, y, z, c)
++				}
++			}
++		}
++	}
++	// face on the front (+x)
++	body.box(15, 8, 4, 16, 10, 5, cream)
++	body.box(15, 8, 12, 16, 10, 13, cream)
++	body.set(16, 9, 5, dark)
++	body.set(16, 9, 12, dark)
++	body.box(16, 6, 8, 16, 6, 9, dark)
++	sp := newGrid(12, 10, 12, 6, 0, 6)
++	sp.box(5, 0, 5, 6, 4, 6, stem)
++	sp.box(0, 4, 5, 5, 5, 6, leaf)   // leaf back
++	sp.box(7, 5, 5, 11, 6, 6, leafd) // leaf front
++	foot := newGrid(5, 3, 4, 2, 2, 2)
++	foot.box(0, 0, 0, 4, 2, 3, stem)
++	return map[int]*grid{1: body, 2: sp, 3: foot, 4: foot.mirror()}
++}
++
++// Brambleback bones: root, body, head, and four legs.
++var BramblebackKind = func() *creature.Kind {
++	r, err := rig.New([]rig.Bone{
++		e17bone("root", -1, 0, 0, 0),
++		e17bone("body", 0, 0, 0, 0),
++		e17bone("head", 1, 13*v, -3*v, 0),
++		e17bone("leg_fr", 1, 7*v, -7*v, 9*v),
++		e17bone("leg_fl", 1, 7*v, -7*v, -9*v),
++		e17bone("leg_br", 1, -8*v, -7*v, 9*v),
++		e17bone("leg_bl", 1, -8*v, -7*v, -9*v),
++	})
++	if err != nil {
++		panic(err)
++	}
++	return &creature.Kind{Name: "Brambleback", Note: "stand-in", Rig: r, Stand: 13 * v, Long: 2.4, Tall: 1.7, Wide: 1.8, Body: 1, Head: 2, Jaw: -1}
++}()
++
++func brambleParts() map[int]*grid {
++	shell, shelld := rgb(96, 70, 48), rgb(66, 48, 34)
++	thorn := rgb(150, 120, 70)
++	belly := rgb(214, 190, 140)
++	dark := rgb(30, 26, 24)
++	body := newGrid(30, 22, 30, 15, 11, 15)
++	for x := 0; x < 30; x++ {
++		for y := 0; y < 22; y++ {
++			for z := 0; z < 30; z++ {
++				dx, dy, dz := (float64(x)-14.5)/14.5, (float64(y)-10.5)/10.5, (float64(z)-14.5)/14.5
++				if dx*dx+dy*dy+dz*dz <= 1 {
++					c := shell
++					if y < 6 {
++						c = belly // soft underside
++					} else if (x+z)%5 == 0 && y > 12 {
++						c = shelld
++					}
++					body.set(x, y, z, c)
++				}
++			}
++		}
++	}
++	// thorns on top
++	for _, p := range [][2]int{{8, 15}, {15, 9}, {15, 21}, {21, 15}, {14, 15}} {
++		for y := 19; y < 22; y++ {
++			if body.filled(p[0], y-1, p[1]) || y == 19 {
++				body.set(p[0], y, p[1], thorn)
++			}
++		}
++	}
++	head := newGrid(8, 7, 8, 0, 3, 4)
++	head = newGrid(9, 8, 10, 0, 4, 5)
++	head.box(0, 0, 1, 8, 6, 8, shelld)
++	head.box(7, 4, 2, 8, 5, 3, rgb(240, 230, 190))
++	head.box(7, 4, 6, 8, 5, 7, rgb(240, 230, 190))
++	head.set(8, 4, 2, dark)
++	head.set(8, 4, 7, dark)
++	leg := newGrid(6, 8, 6, 3, 7, 3)
++	leg.box(0, 0, 0, 5, 7, 5, shelld)
++	leg.box(0, 0, 0, 5, 1, 5, thorn)
++	return map[int]*grid{1: body, 2: head, 3: leg, 4: leg.mirror(), 5: leg, 6: leg.mirror()}
++}
++
++// StandIn gives a model by name: Cinderhound (real), Sproutling or
++// Brambleback (stand-ins).
++func StandIn(name string) Model {
++	switch name {
++	case "Sproutling":
++		return newCreature(SproutlingKind, sproutParts(), true)
++	case "Brambleback":
++		return newCreature(BramblebackKind, brambleParts(), true)
++	}
++	return LoadCreatures()[0]
++}
