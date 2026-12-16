@@ -400,7 +400,7 @@ Silhouette of "safe", per creature:
 Notes on the keys:
 - **Cinderhound travel:** the middle moves 4.0 blocks by 800 ms, then slides 0.5 more to 4.5 blocks by 1000 ms. The jaws are about 1.9 blocks ahead of the middle, so they reach the far end of the 6-block line at the hit. Proposed; check against the real reach.
 - **Sproutling travel:** the circle in the sheet is 3 blocks ahead, a spot chosen for the picture. In play it is drawn under where the player stood, up to about 8 blocks away, so the leap distance changes.
-- **Brambleback travel:** the middle moves from 0 to 8 blocks over 600–1000 ms, speeding up (ease-in), so it reaches the far end of the 8-block strip exactly at the 1000 ms hit. Between the keys at 600, 800 and 1000 ms the forward move follows X = 8 × u², where u = (t − 600) / 400; at 800 ms it is 2 blocks along. The root turns −720° (two full forward turns) during the roll.
+- **Brambleback travel:** the middle moves from 0 to 8 blocks over 600–1000 ms, speeding up (ease-in), so it reaches the far end of the 8-block strip exactly at the 1000 ms hit. The keys are 0 blocks at 600 ms, 2 blocks at 800 ms and 8 blocks at 1000 ms, straight lines between them, so it speeds up from the first half of the roll to the second. At 800 ms it is 2 blocks along. The root turns −720° (two full forward turns) during the roll.
 - **Brambleback roll pitch −720°** stays on the root afterwards; at 3500 ms the body is upright again because −720° is two full turns.
 
 ## 6. Review sheets
