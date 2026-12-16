@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"testing"
+
+	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
+)
 
 func TestTheKitFieldsKeepWhatIsTypedWhereItWasKept(t *testing.T) {
 	u := readyUI(t, false)
@@ -36,6 +40,13 @@ func TestJoinIsOnlyForAnAddressThatCanBeJoined(t *testing.T) {
 	u.game, u.name.text = nil, ""
 	if u.canJoin(s) {
 		t.Error("joined with no allowed name")
+	}
+}
+
+func TestHostPasswordFieldDoesNotOverlapHostButton(t *testing.T) {
+	field, button := hostControls(kit.Rect{X: 100, Y: friendsTop, W: 380, H: friendsCardH})
+	if field.Y+field.H > button.Y {
+		t.Fatalf("password field ends at %v, over the button starting at %v", field.Y+field.H, button.Y)
 	}
 }
 

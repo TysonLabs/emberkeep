@@ -80,6 +80,15 @@ func (u *ui) canJoin(s status) bool {
 	return s.stage == ready && u.game == nil && !u.waiting && named && err == nil
 }
 
+// hostControls lays out the password field and button without letting their
+// pointer targets overlap. A release in an overlap would focus the field and
+// press the button in the same frame.
+func hostControls(card kit.Rect) (password, button kit.Rect) {
+	password = kit.Rect{X: card.X + 24, Y: card.Y + 106, W: card.W - 48, H: kit.FieldHeight}
+	button = kit.Rect{X: card.X + 24, Y: card.Y + card.H - 18 - kit.ButtonHeight, W: card.W - 48, H: kit.ButtonHeight}
+	return password, button
+}
+
 // drawFriends draws Friends: host a game, join a friend, and the friends
 // joined before.
 func (u *ui) drawFriends(s status, enter bool) {
@@ -103,12 +112,12 @@ func (u *ui) drawFriends(s status, enter bool) {
 		say = "This version has no server program for this kind of computer."
 	}
 	hostCan := s.stage == ready && s.server != "" && u.srv == nil && free && named
-	hostButton := kit.Rect{X: hostCard.X + 24, Y: hostCard.Y + hostCard.H - 24 - kit.ButtonHeight, W: hw - 48, H: kit.ButtonHeight}
+	hostPassword, hostButton := hostControls(hostCard)
 	hostEntered := false
 	if ff.hostPassOpen || u.hostPass.text != "" {
 		ff.hostPassOpen = true
 		k.Lines(hostCard.X+24, hostCard.Y+68, hw-48, "Friends type this password to join.", kit.Small, kit.Plain, kit.TextDim)
-		hostEntered = k.Field(kit.Rect{X: hostCard.X + 24, Y: hostCard.Y + 106, W: hw - 48, H: kit.FieldHeight}, &ff.hostPass)
+		hostEntered = k.Field(hostPassword, &ff.hostPass)
 	} else {
 		k.Lines(hostCard.X+24, hostCard.Y+68, hw-48, say, kit.Body, kit.Plain, kit.TextDim)
 		if s.server != "" && u.more(hostCard.X+24, hostCard.Y+124, "A password, if you want one ›") {
@@ -123,7 +132,7 @@ func (u *ui) drawFriends(s status, enter bool) {
 		}
 	} else if k.Button(hostButton, "HOST A GAME", kit.Quiet, hostCan) || (hostEntered && hostCan) {
 		u.syncOut()
-		u.host()
+		u.host(u.hostPass.text)
 		return
 	}
 

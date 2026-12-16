@@ -224,9 +224,13 @@ func (u *ui) play(join, password string) {
 	u.say("The game is running.", false)
 }
 
-// host starts a server on this computer for others to join.
-func (u *ui) host() {
-	if u.serve(u.hostPass.text, "") {
+// host starts a server on this computer for others to join, with password.
+func (u *ui) host(password string) {
+	if u.serve(password, "") {
+		// Keep the password of the server that actually started. In
+		// particular, Home starts one without a password even if Friends
+		// still held one from an earlier visit.
+		u.hostPass.text, u.ff.hostPass.Text = password, password
 		u.at = atHosting
 	}
 }
@@ -757,7 +761,7 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 			case "worlds":
 				u.show(atWorlds)
 			case "hosting":
-				u.host()
+				u.host("")
 			case "name":
 				u.firstRun = true
 				u.openName()

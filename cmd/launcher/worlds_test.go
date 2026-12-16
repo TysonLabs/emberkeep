@@ -106,7 +106,7 @@ func TestMakingNamingChoosingAndRemovingWorlds(t *testing.T) {
 	}
 	// Hosting opens the chosen world, in its own folder, and its copies
 	// are its own.
-	u.host()
+	u.host(u.hostPass.text)
 	if u.srv == nil {
 		t.Fatalf("the server was not started: %q", u.msg)
 	}
@@ -155,7 +155,7 @@ func TestMakingNamingChoosingAndRemovingWorlds(t *testing.T) {
 	}
 	// A world that this launcher has open is not put back; another one is.
 	u.chooseWorld(firstWorld)
-	u.host()
+	u.host(u.hostPass.text)
 	u.showBackups(firstWorld)
 	if u.worldBusy() == "" {
 		t.Error("the open world could be put back")
