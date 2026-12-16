@@ -75,15 +75,15 @@
           "ArmR": 60,
           "ArmOutR": 0,
           "ElbowR": 85,
-          "Wrist": -40,
+          "Wrist": -25,
           "ArmL": 60,
           "ArmOutL": 0,
           "ElbowL": 75
         },
         "right": {
-          "roll": 55,
+          "roll": 45,
           "out": 0.12,
-          "up": 0.12
+          "up": 0.14
         }
       },
       {
