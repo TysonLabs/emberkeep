@@ -1304,7 +1304,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawHealth(&seen, g.things)
 				sc.drawPlayerHealth(g.vitals, rl.GetTime())
 				sc.drawFightBar(g)
-				sc.drawDodge(g.player.RollWait())
+				sc.drawDodge(g.player.RollWait(), g.settings.ReducedMotion)
 			} else {
 				brush := g.brush
 				if g.chip {

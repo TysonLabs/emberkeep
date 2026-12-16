@@ -130,8 +130,15 @@ change here, in one place.
 | `fade` | 120 ms for a panel opening or closing |
 
 "Reduced motion" in Settings turns off motion. Today it turns off the
-camera shake, the hit-stop and the game menu's 120 ms fade (issue #88).
-Hover scaling and the dodge sweep do not follow it yet.
+camera shake, the hit-stop, the game menu's 120 ms fade and the dodge's
+sweep (issue #88). Design rule (16 December 2026): every UI motion
+follows it, including any new scaling, sliding or sweeping.
+
+- **Hover** never changes size. A hovered part brightens its fill or its
+  edge only, with or without reduced motion. `hoverScale` above is not
+  used.
+- **The dodge** has no sweep with reduced motion: its ring is dim
+  (#8A8178) while it recharges, and turns gold at once when it is ready.
 
 ## Interaction
 
@@ -305,7 +312,8 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   the fighting bar, its foot level with the bar's. A roll mark, the key
   cap "Shift", and "Dodge" above it. A gold ring when a roll is ready;
   after a roll, a dark sweep (black at 67%) over what is left of the wait,
-  clearing clockwise from the top.
+  clearing clockwise from the top. With reduced motion there is no sweep:
+  the ring is dim (#8A8178) until the roll is ready, then gold at once.
 - **Debug text** (the keys, the frame rate, the gear set and whose land
   this is) is hidden at the start. F3 shows and hides it. While it is
   hidden, "F3 debug" shows at the bottom left in `textDim` at 70%, with a
