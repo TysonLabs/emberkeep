@@ -77,7 +77,7 @@ var Cinderhound = func() *Kind {
 			{Upper: HoundHindUpperL, Lower: HoundHindLowerL, Walk: 0.25, Gallop: 0.62, Fold: -1, Rest: [2]float64{-houndHindBend, 2 * houndHindBend}},
 		},
 		Trot: 7, Stride: 2.0,
-		Bite: &pose.Action{Name: "bite", WindUp: 0.28, Strike: 0.10, Recover: 0.34, HitAt: 0.85, Reach: 2.4, Arc: 0.5},
+		Bite: &pose.Action{Name: "bite", WindUp: 0.28, Strike: 0.10, Recover: 0.34, Hit: 0.365, Reach: 2.4, Arc: 0.5},
 	}
 	if err := k.Check(); err != nil {
 		panic("creature: " + err.Error())

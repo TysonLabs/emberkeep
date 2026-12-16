@@ -14,3 +14,9 @@ var Codex embed.FS
 //
 //go:embed challenges/*.json
 var Challenges embed.FS
+
+// Animation holds each action's clip: its timing and its keys, one JSON
+// file per action, in animation/. See docs/animation.md.
+//
+//go:embed animation/*.json
+var Animation embed.FS

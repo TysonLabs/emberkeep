@@ -11,26 +11,22 @@ import "math"
 // the end, and at one moment of the strike the hit lands. In the recovery
 // it comes back to rest.
 
-// Grip is what an action asks of the upper body at one moment. Angles are
-// as in Pose.
-type Grip struct {
-	Arm, ArmOut, Elbow [2]float64
-	Wrist              float64 // the weapon hand: positive raises the blade
-	Twist              float64 // of the shoulders, in place of the stride's
-	Lean               float64 // added to the body's lean
-}
-
 // Action is one action.
 type Action struct {
 	Name string
 	// How long each part lasts, in seconds.
 	WindUp, Strike, Recover float64
-	// HitAt is how far through the strike the hit lands, from 0 to 1.
-	HitAt float64
-	// Wound is the body at the end of the wind-up, and Struck at the end of
-	// the strike.
-	Wound, Struck Grip
-	// Arms says which arms the action takes over: right, left.
+	// Hit is when the hit lands, in seconds from the start: in the strike.
+	Hit float64
+	// Keys are the body at chosen moments, from the start of the action to
+	// its end. An action from a clip file has at least two; one with none
+	// (a creature's bite) lays nothing over the pose.
+	Keys []Key
+	// Full says the action may set the legs and the hips too. Otherwise it
+	// is laid over the upper body, and the legs carry on under it.
+	Full bool
+	// Arms says which arms the action takes over: right, left. It follows
+	// from the keys.
 	Arms [2]bool
 	// Reach is how far from the middle of the body the hit reaches with an
 	// empty hand, in blocks; what is held adds its length when Armed is
@@ -63,7 +59,7 @@ func (p Phase) String() string {
 func (a *Action) Length() float64 { return a.WindUp + a.Strike + a.Recover }
 
 // HitTime is when the hit lands, in seconds from the start.
-func (a *Action) HitTime() float64 { return a.WindUp + a.Strike*clamp(a.HitAt, 0, 1) }
+func (a *Action) HitTime() float64 { return clamp(a.Hit, a.WindUp, a.WindUp+a.Strike) }
 
 // Lands says whether the hit lands in the time from was to now, both in
 // seconds from the start of the action. Each hit lands once.
@@ -131,36 +127,23 @@ func (a *Action) Moments(n int) []float64 {
 
 // PhaseAt is the part of the action at a time, in seconds from its start.
 func (a *Action) PhaseAt(t float64) Phase {
-	phase, _, _, _ := a.at(t)
+	phase, _ := a.at(t)
 	return phase
 }
 
-// at gives the part of the action at a time, how far through that part,
-// what the body is asked for, and how much of the pose it takes over.
-func (a *Action) at(t float64) (phase Phase, share float64, g Grip, weight float64) {
+// at gives the part of the action at a time, and how far through that
+// part.
+func (a *Action) at(t float64) (phase Phase, share float64) {
 	switch {
 	case t < 0 || t >= a.Length():
-		return Idle, 0, Grip{}, 0
+		return Idle, 0
 	case t < a.WindUp:
-		share = t / a.WindUp
-		return WindUp, share, a.Wound, ease(share)
+		return WindUp, t / a.WindUp
 	case t < a.WindUp+a.Strike:
-		share = (t - a.WindUp) / a.Strike
-		return Striking, share, a.Wound.toward(&a.Struck, ease(share)), 1
+		return Striking, (t - a.WindUp) / a.Strike
 	}
 	// Rounding can put the first moment of the recovery a hair before it.
-	share = clamp((t-a.WindUp-a.Strike)/a.Recover, 0, 1)
-	return Recovering, share, a.Struck, 1 - ease(share)
-}
-
-// toward gives the grip a share of the way from g to h.
-func (g Grip) toward(h *Grip, k float64) Grip {
-	mid := func(a, b float64) float64 { return a + (b-a)*k }
-	out := Grip{Wrist: mid(g.Wrist, h.Wrist), Twist: mid(g.Twist, h.Twist), Lean: mid(g.Lean, h.Lean)}
-	for i := range g.Arm {
-		out.Arm[i], out.ArmOut[i], out.Elbow[i] = mid(g.Arm[i], h.Arm[i]), mid(g.ArmOut[i], h.ArmOut[i]), mid(g.Elbow[i], h.Elbow[i])
-	}
-	return out
+	return Recovering, clamp((t-a.WindUp-a.Strike)/a.Recover, 0, 1)
 }
 
 // Start begins an action. It says no when an action is already going, or
@@ -180,7 +163,7 @@ func (a *Animator) Acting() (act *Action, phase Phase, share, since float64) {
 	if a.act == nil {
 		return nil, Idle, 0, 0
 	}
-	phase, share, _, _ = a.act.at(a.actAt)
+	phase, share = a.act.at(a.actAt)
 	return a.act, phase, share, a.actAt
 }
 
@@ -196,64 +179,25 @@ func (a *Animator) advanceAction(dt float64) {
 
 // overlay lays the action over a pose of the body.
 func (a *Animator) overlay(p *Pose) {
-	if a.act == nil {
-		return
+	if a.act != nil {
+		lay(a.act.Keys, a.actAt, p)
 	}
-	_, _, g, w := a.act.at(a.actAt)
-	if w <= 0 {
-		return
-	}
-	for i, taken := range a.act.Arms {
-		if taken {
-			p.Arm[i] += (g.Arm[i] - p.Arm[i]) * w
-			p.ArmOut[i] += (math.Max(0, g.ArmOut[i]) - p.ArmOut[i]) * w
-			p.Elbow[i] += (math.Max(0, g.Elbow[i]) - p.Elbow[i]) * w
-		}
-	}
-	p.Wrist = g.Wrist * w
-	p.Twist += (g.Twist - p.Twist) * w
-	p.Lean += g.Lean * w
 }
 
-// The actions that can be asked for by name.
+// The actions that can be asked for by name. Their timing and their keys
+// come from the clip files in data/animation, read when the program
+// starts (see clipfile.go); what each hits is set here, in the code, as
+// issue #131 keeps the hit shapes out of the files.
 var (
-	Slash = &Action{
-		Name: "slash", WindUp: 0.22, Strike: 0.14, Recover: 0.30, HitAt: 0.8, Arms: [2]bool{true, false},
-		Wound:  Grip{Arm: [2]float64{0.5, 0}, ArmOut: [2]float64{1.3, 0}, Elbow: [2]float64{1.3, 0}, Wrist: 0.2, Twist: 0.75},
-		Struck: Grip{Arm: [2]float64{1.25, 0}, ArmOut: [2]float64{0.1, 0}, Elbow: [2]float64{0.25, 0}, Wrist: -1.5, Twist: -0.45, Lean: 0.12},
-		Reach:  3.0, Arc: 65 * math.Pi / 180, Armed: true, // 4.5 blocks with the arming sword
-	}
-	Chop = &Action{
-		Name: "chop", WindUp: 0.30, Strike: 0.13, Recover: 0.38, HitAt: 0.9, Arms: [2]bool{true, false},
-		Wound:  Grip{Arm: [2]float64{2.6, 0}, ArmOut: [2]float64{0.15, 0}, Elbow: [2]float64{1.1, 0}, Wrist: 0.5, Twist: 0.15, Lean: -0.12},
-		Struck: Grip{Arm: [2]float64{0.95, 0}, ArmOut: [2]float64{0.05, 0}, Elbow: [2]float64{0.2, 0}, Wrist: -1.25, Twist: -0.1, Lean: 0.28},
-		Reach:  2.5, Arc: 25 * math.Pi / 180, Armed: true, // 4.0 blocks with the arming sword
-	}
-	Thrust = &Action{
-		Name: "thrust", WindUp: 0.20, Strike: 0.10, Recover: 0.28, HitAt: 0.9, Arms: [2]bool{true, false},
-		Wound:  Grip{Arm: [2]float64{-0.55, 0}, ArmOut: [2]float64{0.25, 0}, Elbow: [2]float64{1.9, 0}, Wrist: 0.4, Twist: 0.45},
-		Struck: Grip{Arm: [2]float64{1.4, 0}, ArmOut: [2]float64{0.05, 0}, Elbow: [2]float64{0.05, 0}, Wrist: -1.75, Twist: -0.35, Lean: 0.22},
-		Reach:  3.5, Arc: 15 * math.Pi / 180, Armed: true, // 5.0 blocks with the arming sword
-	}
-	Block = &Action{
-		Name: "block", WindUp: 0.12, Strike: 0.50, Recover: 0.20, Arms: [2]bool{false, true},
-		Wound:  Grip{Arm: [2]float64{0, 1.05}, ArmOut: [2]float64{0, 0.1}, Elbow: [2]float64{0, 1.35}, Twist: 0.3, Lean: 0.08},
-		Struck: Grip{Arm: [2]float64{0, 1.05}, ArmOut: [2]float64{0, 0.1}, Elbow: [2]float64{0, 1.35}, Twist: 0.3, Lean: 0.08},
-	}
+	Slash  = &Action{Name: "slash", Reach: 3.0, Arc: 65 * math.Pi / 180, Armed: true}  // 4.5 blocks with the arming sword
+	Chop   = &Action{Name: "chop", Reach: 2.5, Arc: 25 * math.Pi / 180, Armed: true}   // 4.0 blocks with the arming sword
+	Thrust = &Action{Name: "thrust", Reach: 3.5, Arc: 15 * math.Pi / 180, Armed: true} // 5.0 blocks with the arming sword
+	Block  = &Action{Name: "block"}
 	// Slam drives the shield forward. It is the shield's own blow: the
 	// length of the weapon in the other hand adds nothing to its reach. It
 	// hits a straight strip of ground in front, 6 blocks long and 3 wide.
-	Slam = &Action{
-		Name: "slam", WindUp: 0.26, Strike: 0.12, Recover: 0.42, HitAt: 0.85, Arms: [2]bool{false, true},
-		Wound:  Grip{Arm: [2]float64{0, 0.35}, ArmOut: [2]float64{0, 0.3}, Elbow: [2]float64{0, 2.0}, Twist: -0.55, Lean: -0.08},
-		Struck: Grip{Arm: [2]float64{0, 1.45}, ArmOut: [2]float64{0, 0.05}, Elbow: [2]float64{0, 0.2}, Twist: 0.5, Lean: 0.3},
-		Reach:  6, Wide: 3,
-	}
-	Cast = &Action{
-		Name: "cast", WindUp: 0.35, Strike: 0.16, Recover: 0.40, HitAt: 0.6, Arms: [2]bool{true, true},
-		Wound:  Grip{Arm: [2]float64{0.45, 0.45}, ArmOut: [2]float64{0.35, 0.35}, Elbow: [2]float64{2.0, 2.0}, Wrist: -0.6, Lean: -0.08},
-		Struck: Grip{Arm: [2]float64{1.5, 1.5}, ArmOut: [2]float64{0.12, 0.12}, Elbow: [2]float64{0.15, 0.15}, Wrist: -1.2, Lean: 0.14},
-	}
+	Slam = &Action{Name: "slam", Reach: 6, Wide: 3}
+	Cast = &Action{Name: "cast"}
 )
 
 // Actions are the actions by name.
