@@ -33,8 +33,8 @@ var menuRow = [menuRows]struct {
 	rowResume:       {"Resume", ui.IconPlay, true},
 	rowCodex:        {"Codex", ui.IconBook, true},
 	rowProgress:     {"Progress", ui.IconChart, true},
-	rowAchievements: {"Achievements", ui.IconTrophy, false},
-	rowChallenges:   {"Challenges", ui.IconFlag, false},
+	rowAchievements: {"Achievements", ui.IconTrophy, true},
+	rowChallenges:   {"Challenges", ui.IconFlag, true},
 	rowSettings:     {"Settings", ui.IconGear, false},
 	rowExit:         {"Save and Exit", ui.IconDoor, true},
 }
@@ -50,6 +50,7 @@ type gameMenu struct {
 	unsaved bool // the world is not saved when the game ends
 	pane    int  // which pane shows: the hub or the Codex
 	codex   codexView
+	goals   goalsView
 }
 
 // where says where the player plays, which says what leaving does.
@@ -92,6 +93,10 @@ func (g *game) escape() {
 		g.codexBack()
 	case g.menu.open && g.menu.pane == paneProgress:
 		g.menu.pane, g.menu.row = paneHub, rowProgress
+	case g.menu.open && g.menu.pane == paneAchievements:
+		g.menu.pane, g.menu.row = paneHub, rowAchievements
+	case g.menu.open && g.menu.pane == paneChallenges:
+		g.menu.pane, g.menu.row = paneHub, rowChallenges
 	case g.menu.asking:
 		g.menu.asking, g.menu.row = false, rowExit
 	case g.menu.open:
@@ -126,8 +131,12 @@ func (g *game) press(k menuKeys) {
 	if k.up || k.down || k.left || k.right || k.next || k.back || k.choose || k.space {
 		m.keys = true
 	}
-	if m.pane == paneProgress {
+	switch m.pane {
+	case paneProgress:
 		return // nothing to move over: Esc goes back
+	case paneAchievements, paneChallenges:
+		g.pressGoals(k)
+		return
 	}
 	if m.pane == paneCodex {
 		if m.codex.on != onSearch || m.codex.entry != nil {
@@ -181,6 +190,10 @@ func (g *game) choose(row int) {
 		g.openCodex()
 	case rowProgress:
 		g.openProgress()
+	case rowAchievements:
+		g.menu.pane = paneAchievements
+	case rowChallenges:
+		g.menu.pane = paneChallenges
 	case rowExit:
 		g.menu.asking, g.menu.leave = true, false // Stay has the keys
 	}
@@ -261,6 +274,12 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 		return
 	case paneProgress:
 		s.drawProgress(g, name, w)
+		return
+	case paneAchievements:
+		s.drawAchievements(g)
+		return
+	case paneChallenges:
+		s.drawChallenges(g)
 		return
 	}
 	rowH := menuRowHeight(k.H())

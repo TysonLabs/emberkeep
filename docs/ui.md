@@ -465,8 +465,8 @@ in `cmd/internal/ui/menu.go`.
 - **Hub:** 640 wide and solid, centred. The title MENU with a rule and a
   small flame, a strip with the player's name and where they play, and
   seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
-  (these three are dimmed and tagged "Coming soon"; the keys skip them and
-  clicks do nothing) and Save and Exit, in danger colours, 16 more below.
+  (dimmed and tagged "Coming soon"; the keys skip it and clicks do
+  nothing) and Save and Exit, in danger colours, 16 more below.
   Rows are 56 tall and shrink to fit a short window, never below 44.
 - **Keys:** Up and Down, or Tab and Shift+Tab, move over the rows that
   work. Enter or Space chooses. A click on a row chooses it. Key hints
@@ -484,7 +484,7 @@ in `cmd/internal/ui/menu.go`.
 - **Not built:** the 120 ms fade (it opens at once, as reduced motion
   would), the title's letter spacing, the panel's nine-slice picture (the
   kit's gold-cornered frame stands in), gamepad keys, and the panes behind
-  the "Coming soon" rows (Achievements and Challenges in #90, Settings).
+  the Settings pane.
 
 ### Progress
 
@@ -510,6 +510,49 @@ Built from issue #90. Code: `cmd/emberkeep/progress.go` (the pane) and
   a picture.
 - **Not built:** saving the stats per player (they last one game), and the
   later rows: tier, weapon levels, ember essence, dungeons finished.
+
+### Achievements
+
+Built from issue #90. Code: `cmd/emberkeep/goals.go`.
+
+- Friendly milestones that give no power and nothing to build with. The
+  first six come from the design, each from a stat Progress counts:
+  First steps (walk 100 blocks), Builder (place 100 blocks), Chip off the
+  old block (chip 50 pieces), Practice makes perfect (hit the dummy 50
+  times), Roll with it (roll 25 times), Welcome home (visit the training
+  grounds).
+- "Earned N of 6" at the right of the header. Filters All, Earned and Not
+  yet: the one shown is filled gold. Left and Right change it.
+- Cards in as many columns of 352 as fit (three at 1280 wide). Earned: a
+  gold trophy and an "Earned" chip. Not yet: a dim trophy with a padlock,
+  and a bar with "12 / 50" (or "Not yet" for a goal of one). The state
+  shows by shape and words, not colour alone.
+- Earned lasts one game, like the stats it comes from. No achievement is
+  hidden yet, so the design's "???" card is not used.
+- `-screenshot … -menu achievements` takes a picture (with made-up stats,
+  to show both kinds of card).
+
+### Challenges
+
+Built from issue #90. Code: `cmd/emberkeep/goals.go`; the challenges are
+data, one JSON file per tier in `data/challenges/`.
+
+- The tier at the top ("‹ Spring tier ›"; the arrows are dim where there
+  is no other tier) and "Done N of 8" at the right.
+- The list at the left, 520 wide: an empty square and "Not yet", or a
+  filled green square and "Done", the name, and "Unlocks: …". It scrolls
+  to keep the chosen row in view.
+- The details at the right: the name, what to do, what it unlocks with a
+  96 by 96 preview (a ? until there is art), whether it is done, and
+  "Earned by everyone in the party who was in the run."
+- The spring list is the one proposed in docs/design.md, marked in the
+  pane as proposed. Nothing can complete a challenge yet: there are no
+  dungeons, and nothing saves it per player. So every one is "Not yet".
+- Up and Down move; Left and Right change the tier; the pointer clicks a
+  row. `-screenshot … -menu challenges` takes a picture.
+- The file: `{"$schema_version": 1, "tier": {"id", "name", "order"},
+  "challenges": [{"id", "name", "body", "unlocks"}]}`. A wrong file or
+  challenge is left out, and a test fails on any in the shipped data.
 
 ### Codex
 
@@ -614,7 +657,7 @@ Not chosen: see "Open decisions".
 |---|---|---|
 | Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
 | Fighting bar | Drawn with the kit: four skill slots (one in use), the wait counting down on a slot, FIGHTING MODE or AIMING tag, LMB and RMB hints, the B key with the mode it leads to (dim away from the player's own land), and a line that tells the player why something was refused | `cmd/emberkeep/fightbar.go` |
-| Game menu | Esc: Resume, the Codex, Progress and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
+| Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
 | Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |

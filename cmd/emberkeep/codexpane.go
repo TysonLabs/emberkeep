@@ -15,6 +15,8 @@ const (
 	paneHub = iota
 	paneCodex
 	paneProgress
+	paneAchievements
+	paneChallenges
 )
 
 // Where the keys are in the Codex.
@@ -202,6 +204,11 @@ func showMenu(g *game, what string) {
 		g.choose(rowExit)
 	case "progress":
 		g.choose(rowProgress)
+	case "achievements":
+		g.stats = stats{walked: 140, placed: 37, hits: 50, visits: 1} // a picture with both kinds of card
+		g.choose(rowAchievements)
+	case "challenges":
+		g.choose(rowChallenges)
 	case "codex", "entry", "locked", "search":
 		g.choose(rowCodex)
 		v := &g.menu.codex
