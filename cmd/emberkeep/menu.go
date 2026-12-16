@@ -122,6 +122,10 @@ type menuKeys struct {
 	space                                     bool // chooses, except where it is typed
 }
 
+// enterChooses says whether either Enter key chooses a menu item. With Alt it
+// belongs only to the full-screen shortcut.
+func enterChooses(alt, enter, keypad bool) bool { return !alt && (enter || keypad) }
+
 // press moves the menu by the keys.
 func (g *game) press(k menuKeys) {
 	m := &g.menu
