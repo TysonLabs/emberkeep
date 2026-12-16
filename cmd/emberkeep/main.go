@@ -250,10 +250,12 @@ type game struct {
 	// last press began, or 0 for none. A click there picks the slot (or
 	// aims its skill) and does nothing in the world. See issue #81.
 	onSlot int
-	brush  int         // the brush size, in blocks
-	target target      // what the player is aiming at
-	taps   [2]view.Tap // clicks of the left and right buttons, in third person
-	repeat float64     // seconds until a held button edits again, in first person
+	// refused is a press of a waiting skill being shown. See issue #83.
+	refused refusal
+	brush   int         // the brush size, in blocks
+	target  target      // what the player is aiming at
+	taps    [2]view.Tap // clicks of the left and right buttons, in third person
+	repeat  float64     // seconds until a held button edits again, in first person
 	// changingMode is set until both mouse buttons have been released after
 	// a mode change, so one press cannot act in both modes.
 	changingMode bool
@@ -596,6 +598,7 @@ const turnRate = 20.0
 // body is doing now.
 func (g *game) animate(dt float64) {
 	g.fight.Advance(dt)
+	g.refused.pass(dt)
 	g.saidFor = math.Max(0, g.saidFor-dt)
 	g.ageThings(dt)
 	g.vitals.loss.pass(dt)
