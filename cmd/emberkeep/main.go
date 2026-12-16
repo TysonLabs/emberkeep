@@ -97,6 +97,7 @@ func main() {
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges) or Settings (settings)")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
+	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
 	flag.BoolVar(&hitsDemo, "hits", false, "with -screenshot -grounds: land blows on the dummy just before the picture, to check how a hit looks")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
 	exportTo := flag.String("export-models", "", "write the built-in characters to this folder as .vox files for a voxel editor, and exit")
@@ -265,10 +266,13 @@ type game struct {
 	onSlot int
 	// refused is a press of a waiting skill being shown. See issue #83.
 	refused refusal
-	brush   int         // the brush size, in blocks
-	target  target      // what the player is aiming at
-	taps    [2]view.Tap // clicks of the left and right buttons, in third person
-	repeat  float64     // seconds until a held button edits again, in first person
+	// spar is what a Sparring round shows on the HUD, or nil outside one.
+	// No mode sets it yet but the -sparring picture.
+	spar   *sparring
+	brush  int         // the brush size, in blocks
+	target target      // what the player is aiming at
+	taps   [2]view.Tap // clicks of the left and right buttons, in third person
+	repeat float64     // seconds until a held button edits again, in first person
 	// changingMode is set until both mouse buttons have been released after
 	// a mode change, so one press cannot act in both modes.
 	changingMode bool
@@ -528,6 +532,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	// Refusal feedback is UI time: it keeps going even when flying returns
 	// before the body's animation below.
 	g.refused.pass(float64(dt))
+	g.spar.pass(float64(dt))
 	// Work is paused while the land loads, but a button released during that
 	// pause must still end the hold-off created by a mode change.
 	g.modeButtons(rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight))
@@ -864,7 +869,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 
 	if g.third && !g.flying {
 		switch {
-		case !captured && sc.slotUnder(rl.GetMousePosition(), building) >= 0:
+		case !captured && sc.slotUnder(rl.GetMousePosition(), building, 0) >= 0:
 			g.target = target{} // the pointer is on the bar, not the world
 		case !captured:
 			m := rl.GetMousePosition()
@@ -963,6 +968,9 @@ var hitsDemo bool
 // slamDemo is the -slam flag: the picture shows a slam just landed.
 var slamDemo bool
 
+// sparDemo is the -sparring flag: the picture shows the Sparring HUD.
+var sparDemo bool
+
 // menuDemo is the -menu flag: the picture shows the game menu (hub) or
 // its question (ask).
 var menuDemo string
@@ -1045,6 +1053,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		g.changeMode()
 		g.changingMode = false // no button was held: the game has just started
 		g.fight.Aim(aim)
+		if sparDemo && screenshot != "" {
+			g.spar = &sparring{waves: waveTrack{total: 3, cleared: 1}, dodges: dodgeTally{n: 3}}
+		}
 	}
 	if strike != "" || orbit != 0 {
 		g.strike(strike, orbit)
@@ -1113,6 +1124,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.hud = ui.Load(1)
 	sc.hud.ShowOnly(true)
 	defer sc.hud.Unload()
+	sc.icons = loadIcons()
+	defer sc.icons.unload()
 	sc.look = startLook
 	models = figure.Load(modelsDir, modelsDirAsked, os.Stderr)
 	propMaterial = rl.LoadMaterialDefault()
@@ -1214,7 +1227,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					pointer = rl.GetMousePosition()
 					g.onSlot = 0
 					if g.third && !g.flying {
-						g.onSlot = 1 + sc.slotUnder(pointer, g.mode)
+						g.onSlot = 1 + sc.slotUnder(pointer, g.mode, g.fightSlots())
 					}
 					if g.third && !g.flying && loading.done() {
 						g.aimAtPointer(float64(pointer.X), float64(pointer.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()))
@@ -1236,6 +1249,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				// pending; short-lived effects must not be paused with the body.
 				g.thrown.Pass(float64(rl.GetFrameTime()))
 				g.refused.pass(float64(rl.GetFrameTime()))
+				g.spar.pass(float64(rl.GetFrameTime()))
 			}
 		}
 		g.wait(float64(rl.GetFrameTime()))
@@ -1338,9 +1352,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			} else if g.mode == fighting {
 				sc.drawHealth(&seen, g.things)
-				sc.drawPlayerHealth(g.vitals, rl.GetTime())
-				sc.drawFightBar(g)
-				sc.drawDodge(g.player.RollWait(), g.settings.ReducedMotion)
+				row := sc.drawFightBar(g)
+				sc.drawPlayerHealth(g.vitals, rl.GetTime(), row[0])
+				sc.drawSparring(g.spar, row[len(row)-1], g.settings.ReducedMotion)
 			} else {
 				brush := g.brush
 				if g.chip {
@@ -1414,7 +1428,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if stalled {
 			tools = "The land has stopped loading. Close the game and start it again; the log says what happened"
 		}
-		debugY := debugTop(g.mode)
+		debugY := int32(debugTop)
 		// The debug text shows only when F3 has asked for it. A message
 		// about loading is not debug, so it always shows.
 		if !showDebug {

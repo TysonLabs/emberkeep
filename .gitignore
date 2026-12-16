@@ -15,6 +15,7 @@
 # Pictures the game embeds
 !cmd/emberkeep/effects/*.png
 !cmd/launcher/art/*.png
+!cmd/emberkeep/art/*.png
 
 # Editor and OS files
 .DS_Store

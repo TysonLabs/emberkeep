@@ -164,6 +164,8 @@ type scene struct {
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
 	hud *ui.Kit
+	// icons are the pictures of the fighting bar's skills.
+	icons icons
 	// menuLayer is what the game menu is drawn into while it fades in.
 	menuLayer menuLayer
 	// border is how far the land border's label has faded in, 0 to 1.

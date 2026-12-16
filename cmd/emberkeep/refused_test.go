@@ -36,7 +36,7 @@ func TestAPressOfAWaitingSkillIsRefused(t *testing.T) {
 	}
 	// A slot with no skill refuses nothing.
 	g.refused = refusal{}
-	g.tryAim(fightSlots)
+	g.tryAim(len(combat.SwordAndShield.Skills) + 1)
 	if g.refused.slot != 0 {
 		t.Error("an empty slot was refused")
 	}

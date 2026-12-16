@@ -10,7 +10,7 @@ import (
 func TestTheSlotUnderAPoint(t *testing.T) {
 	p := planBar(len(build.Palette), 1280, 720)
 	for i, r := range p.slots {
-		if got := slotAt(p, r.X+r.W/2, r.Y+r.H/2); got != i {
+		if got := slotAt(p.slots, r.X+r.W/2, r.Y+r.H/2); got != i {
 			t.Errorf("the middle of slot %d is slot %d", i, got)
 		}
 	}
@@ -23,7 +23,7 @@ func TestTheSlotUnderAPoint(t *testing.T) {
 		{p.panel.X + 10, p.panel.Y + 10},      // on the panel, not a slot
 		{640, 300},                            // the world
 	} {
-		if got := slotAt(p, c[0], c[1]); got != -1 {
+		if got := slotAt(p.slots, c[0], c[1]); got != -1 {
 			t.Errorf("(%v, %v) is on slot %d, want none", c[0], c[1], got)
 		}
 	}
@@ -81,12 +81,12 @@ func TestAClickOnASkillSlotAimsItAndNeverSwings(t *testing.T) {
 		t.Errorf("off the bar a click gives %v %v", hit, away)
 	}
 	// A left click on the slam's slot aims it, and swings at nothing.
-	g.onSlot = 1
+	g.onSlot = 2
 	if hit, away := g.fightBarClick(true, false); hit || away {
-		t.Errorf("a click on slot 1 gives %v %v", hit, away)
+		t.Errorf("a click on slot 2 gives %v %v", hit, away)
 	}
 	if _, aimed := g.fight.Aimed(); aimed != 1 {
-		t.Errorf("a click on slot 1 aimed %d, want the slam", aimed)
+		t.Errorf("a click on slot 2 aimed %d, want the slam", aimed)
 	}
 	// A right click on the bar puts nothing away.
 	if hit, away := g.fightBarClick(false, true); hit || away {
@@ -95,16 +95,38 @@ func TestAClickOnASkillSlotAimsItAndNeverSwings(t *testing.T) {
 	if _, aimed := g.fight.Aimed(); aimed != 1 {
 		t.Error("a right click on the bar put the aimed skill away")
 	}
-	// A slot with no skill yet does nothing, and swings at nothing.
+	// The swing's slot and the dodge's do nothing, and swing at nothing.
 	g.fight.PutAway()
-	g.onSlot = fightSlots
+	for _, n := range []int{1, 3} {
+		g.onSlot = n
+		if hit, _ := g.fightBarClick(true, false); hit {
+			t.Errorf("a click on slot %d swung", n)
+		}
+		if _, aimed := g.fight.Aimed(); aimed != 0 {
+			t.Errorf("a click on slot %d aimed %d", n, aimed)
+		}
+	}
+	// A slot past the bar does nothing either.
+	g.onSlot = 9
 	if hit, _ := g.fightBarClick(true, false); hit {
-		t.Error("a click on an empty slot swung")
+		t.Error("a click past the bar swung")
 	}
 	if _, aimed := g.fight.Aimed(); aimed != 0 {
-		t.Error("a click on an empty slot aimed something")
+		t.Error("a click past the bar aimed something")
 	}
-	if barSlots(fighting) != fightSlots || barSlots(building) != len(build.Palette) {
-		t.Error("the bars have the wrong number of slots")
+}
+
+func TestTheSlotUnderAPointOfTheFightingBar(t *testing.T) {
+	boxes := barBoxes(fighting, 3, 1280, 720)
+	for i, want := range []float32{536, 608, 680} {
+		if got := slotAt(boxes, want+32, 648); got != i {
+			t.Errorf("the middle of slot %d is slot %d", i, got)
+		}
+	}
+	if got := slotAt(boxes, 604, 648); got != -1 {
+		t.Errorf("the gap between slots is slot %d", got)
+	}
+	if n := len(barBoxes(building, 3, 1280, 720)); n != len(build.Palette) {
+		t.Errorf("the build bar has %d slots", n)
 	}
 }

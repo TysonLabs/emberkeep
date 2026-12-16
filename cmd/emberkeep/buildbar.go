@@ -128,26 +128,28 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 }
 
 // slotUnder gives the slot of the bar of a mode under a point of the
-// screen, in pixels, or -1 for none.
-func (s *scene) slotUnder(at rl.Vector2, m mode) int {
+// screen, in pixels, or -1 for none. fightN is how many slots the
+// fighting bar has.
+func (s *scene) slotUnder(at rl.Vector2, m mode, fightN int) int {
 	if s.hud == nil {
 		return -1
 	}
 	k := s.hud
-	return slotAt(planBar(barSlots(m), k.W(), k.H()), at.X/k.Scale(), at.Y/k.Scale())
+	return slotAt(barBoxes(m, fightN, k.W(), k.H()), at.X/k.Scale(), at.Y/k.Scale())
 }
 
-// barSlots gives how many slots the bar of a mode has.
-func barSlots(m mode) int {
+// barBoxes gives the slots of the bar of a mode on a screen of w by h
+// design units.
+func barBoxes(m mode, fightN int, w, h float32) []ui.Rect {
 	if m == fighting {
-		return fightSlots
+		return ui.FightRow(fightN, w, h)
 	}
-	return len(build.Palette)
+	return planBar(len(build.Palette), w, h).slots
 }
 
-// slotAt gives the slot of a bar under a point, in design units, or -1.
-func slotAt(p barPlan, x, y float32) int {
-	for i, r := range p.slots {
+// slotAt gives the slot under a point, in design units, or -1.
+func slotAt(slots []ui.Rect, x, y float32) int {
+	for i, r := range slots {
 		if r.Has(x, y) {
 			return i
 		}
@@ -177,14 +179,16 @@ func (g *game) barClick(dig, place bool) (bool, bool) {
 
 // fightBarClick is barClick for the fighting bar: a left click that began
 // on a skill's slot aims that skill, as its number key does, and never
-// swings; a right click there puts nothing away. A slot with no skill
-// does nothing. See issue #81.
+// swings; a right click there puts nothing away. A click on the basic
+// attack's slot or the dodge's does nothing. See issue #81.
 func (g *game) fightBarClick(hit, away bool) (bool, bool) {
 	if g.onSlot == 0 || !(hit || away) {
 		return hit, away
 	}
-	if w := g.fight.Weapon(); hit && w != nil && g.onSlot <= len(w.Skills) {
-		g.tryAim(g.onSlot)
+	if row := fightRow(g.fight.Weapon()); hit && g.onSlot <= len(row) {
+		if sl := row[g.onSlot-1]; sl.kind == skillSlot {
+			g.tryAim(sl.skill)
+		}
 	}
 	return false, false
 }

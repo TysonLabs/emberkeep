@@ -6,26 +6,25 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 )
 
-func TestWhereThePlayersHealthGoes(t *testing.T) {
-	p := planHealth()
-	if p.frame != (ui.Rect{X: 16, Y: 16, W: 296, H: 32}) {
-		t.Errorf("the frame is %+v, want 296 by 32 at 16, 16", p.frame)
+func TestThePlayersHealthIsAtTheBottomLeftOfTheBar(t *testing.T) {
+	row := ui.FightRow(3, 1280, 720)
+	p := planHealth(row[0])
+	if p.heart != (ui.Rect{X: 214, Y: 638, W: 24, H: 24}) {
+		t.Errorf("the heart is %+v, want 24 across at 214, 638", p.heart)
 	}
-	if p.bar.W != 280 || p.bar.H != 20 || p.bar.X != p.frame.X+8 || p.bar.Y != p.frame.Y+6 {
-		t.Errorf("the bar is %+v, want 280 by 20, centred in the frame", p.bar)
+	if p.bar != (ui.Rect{X: 246, Y: 638, W: 200, H: 20}) {
+		t.Errorf("the bar is %+v, want 200 by 20 at 246, 638", p.bar)
 	}
-	if p.wordsX != p.frame.X+p.frame.W+8 {
-		t.Errorf("the words start at %v, want 8 past the frame", p.wordsX)
+	if p.frame != (ui.Rect{X: 242, Y: 634, W: 208, H: 28}) {
+		t.Errorf("the frame is %+v, want 4 round the bar", p.frame)
 	}
-}
-
-func TestDebugTextDoesNotCoverThePlayersHealth(t *testing.T) {
-	p := planHealth()
-	if top := float32(debugTop(fighting)); top < p.frame.Y+p.frame.H {
-		t.Errorf("fighting debug text starts at %v, over the health frame ending at %v", top, p.frame.Y+p.frame.H)
+	if p.wordsX != 458 {
+		t.Errorf("the words start at %v, want 458", p.wordsX)
 	}
-	if top := debugTop(building); top != 12 {
-		t.Errorf("building debug text starts at %v, want its old position 12", top)
+	// With more slots the bar is wider, and the health moves out with it.
+	wide := planHealth(ui.FightRow(6, 1280, 720)[0])
+	if wide.heart.X != p.heart.X-3*36 || wide.heart.X < 0 {
+		t.Errorf("with six slots the heart is at %v", wide.heart.X)
 	}
 }
 
@@ -47,20 +46,6 @@ func TestLowHealthTurnsRedAndPulses(t *testing.T) {
 	want := 255 * pulseDim
 	if hi != 255 || float64(lo) > want+1 || float64(lo) < want-1 {
 		t.Errorf("low health pulses from %v to %v, want from 255 to about %v", lo, hi, 255*pulseDim)
-	}
-}
-
-func TestTheDodgeStandsBesideTheFightingBar(t *testing.T) {
-	p := planBar(fightSlots, 1280, 720)
-	d := dodgeBox(p)
-	if d.X != p.panel.X+p.panel.W+16 || d.W != 64 || d.H != 64 {
-		t.Errorf("the dodge is %+v, want 64 by 64, 16 past the bar", d)
-	}
-	if d.Y+d.H != p.panel.Y+p.panel.H {
-		t.Errorf("the dodge's foot is at %v, want the bar's, %v", d.Y+d.H, p.panel.Y+p.panel.H)
-	}
-	if d.X+d.W > 1280-16 {
-		t.Error("the dodge runs off the screen")
 	}
 }
 
