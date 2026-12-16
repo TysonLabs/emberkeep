@@ -2,6 +2,8 @@
 /bin/
 /emberkeep
 /emberkeep-server
+/playground
+/launcher
 *.exe
 *.test
 *.out
