@@ -85,7 +85,9 @@ func (m *impact) shaken(cam flycam.Camera, fov float64) flycam.Camera {
 	// A pixel of a 720 high screen is this many radians of view.
 	per := 2 * math.Tan(fov*math.Pi/360) / 720
 	t := m.age
-	cam.Yaw += float32(math.Atan(px*per) * math.Sin(t*2*math.Pi*23))
-	cam.Pitch += float32(math.Atan(px*per) * math.Cos(t*2*math.Pi*17))
+	cam.Look(
+		float32(math.Atan(px*per)*math.Sin(t*2*math.Pi*23)),
+		float32(math.Atan(px*per)*math.Cos(t*2*math.Pi*17)),
+	)
 	return cam
 }

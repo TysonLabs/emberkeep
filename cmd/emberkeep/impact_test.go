@@ -66,6 +66,16 @@ func TestTheShakeFadesAndAHarderHitTakesOver(t *testing.T) {
 	}
 }
 
+func TestTheShakeDoesNotTurnTheCameraPastStraightUp(t *testing.T) {
+	cam := flycam.Camera{}
+	cam.Look(0, 10) // the furthest up the camera permits
+	var m impact
+	m.kick(groundHit) // its first sample shakes upward
+	if got := m.shaken(cam, fieldOfView); got.Pitch > cam.Pitch {
+		t.Errorf("the shake turned the camera past its upper limit: %v to %v", cam.Pitch, got.Pitch)
+	}
+}
+
 func abs32(v float32) float32 {
 	if v < 0 {
 		return -v
