@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"math"
 	"strings"
 
@@ -114,21 +115,12 @@ func (v *viewer) drawBar() {
 		if a.Reach > 0 {
 			rl.DrawRectangleRec(rl.NewRectangle(x(start+a.HitTime())-2, r.Y-5, 4, r.Height+10), hitInk)
 		}
-		// The keys of the clip, as diamonds above the bar; the one at the
-		// time shown is larger.
-		_, now, editing := v.editing()
-		for _, k := range a.Keys {
-			at := k.At
-			if hold := v.clip.fx.hold(a); hold > 0 && at > a.HitTime()+nearly {
-				at += hold
-			}
-			size := float32(4)
-			if editing && math.Abs(k.At-now) < 0.0005 {
-				size = 7
-			}
-			c := rl.NewVector2(x(start+at), r.Y-14)
-			rl.DrawPoly(c, 4, size, 0, jointInk)
+		v.drawKeyDiamonds(a, x, r)
+	} else if st := v.clip.m.Stance; st != nil {
+		for _, m := range v.clip.marks() {
+			rl.DrawRectangleRec(rl.NewRectangle(x(start+m)-1, r.Y-3, 2, r.Height+6), ink)
 		}
+		v.drawKeyDiamonds(st, x, r)
 	}
 	now := x(v.clock)
 	rl.DrawTriangle(rl.NewVector2(now, r.Y-2), rl.NewVector2(now-6, r.Y-10), rl.NewVector2(now+6, r.Y-10), ink)
@@ -137,6 +129,29 @@ func (v *viewer) drawBar() {
 	rl.DrawText(ms(0), int32(r.X), int32(r.Y+r.Height+3), 14, ink)
 	end := ms(length)
 	rl.DrawText(end, int32(r.X+r.Width)-rl.MeasureText(end, 14), int32(r.Y+r.Height+3), 14, ink)
+}
+
+// drawKeyDiamonds draws the keys of a clip as diamonds above the bar,
+// later by the hold after the hit as the time line lays them out; the one
+// at the time shown is larger.
+func (v *viewer) drawKeyDiamonds(a *pose.Action, x func(float64) float32, r rl.Rectangle) {
+	start, _ := v.span()
+	_, now, editing := v.editing()
+	hold := 0.0
+	if !a.Loop {
+		hold = v.clip.fx.hold(a)
+	}
+	for _, k := range a.Keys {
+		at := k.At
+		if hold > 0 && at > a.HitTime()+nearly {
+			at += hold
+		}
+		size := float32(4)
+		if editing && math.Abs(k.At-now) < 0.0005 {
+			size = 7
+		}
+		rl.DrawPoly(rl.NewVector2(x(start+at), r.Y-14), 4, size, 0, jointInk)
+	}
 }
 
 // readout draws, at the top right, where the time is: in ms from the start

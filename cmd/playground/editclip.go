@@ -76,10 +76,13 @@ func (e *editor) changed() bool { return len(e.dirty) > 0 || e.tuned }
 // editing gives the action being posed and how far into it the moment is,
 // when the pose is held at a moment of an action.
 func (v *viewer) editing() (a *pose.Action, t float64, ok bool) {
-	if !v.posed.on || v.clip == nil || v.beast.Kind != nil || v.clip.m.Act == nil {
+	if !v.posed.on || v.clip == nil || v.beast.Kind != nil || v.clip.edited() == nil {
 		return nil, 0, false
 	}
 	_, into := v.clip.cycle(v.clock)
+	if s := v.clip.m.Stance; v.clip.m.Act == nil {
+		return s, math.Min(into, s.Length()), true
+	}
 	if into >= v.clip.phaseEnds()[2]-nearly {
 		return nil, 0, false // resting after the action
 	}
@@ -91,6 +94,9 @@ func (v *viewer) editing() (a *pose.Action, t float64, ok bool) {
 func (v *viewer) clockAt(t float64) float64 {
 	start, _ := v.clip.cycle(v.clock)
 	a := v.clip.m.Act
+	if a == nil {
+		return start + t // a stance: no hit, no hold
+	}
 	if hold := v.clip.fx.hold(a); hold > 0 && t > a.HitTime()+nearly {
 		t += hold
 	}
@@ -106,7 +112,13 @@ func (v *viewer) change(done string, do func(a *pose.Action, t float64, under po
 		return
 	}
 	before := snapshot{act: a, clip: a.State(), posed: v.posed.pose}
-	if err := do(a, t, v.anim.Under()); err != nil {
+	// An action's keys are laid over the stance and the movement; the
+	// stance's own over the movement alone.
+	under := v.anim.Under()
+	if a.Loop {
+		under = v.anim.UnderStance()
+	}
+	if err := do(a, t, under); err != nil {
 		a.SetState(before.clip)
 		v.ed.say(err.Error(), true)
 		return
@@ -277,14 +289,15 @@ func (v *viewer) save() {
 			v.ed.say(err.Error(), true)
 			return
 		}
-		for _, a := range pose.Actions {
+		for _, a := range pose.Clips() {
 			acts = append(acts, a)
 		}
 	} else {
-		for _, name := range v.ed.unsaved() {
-			acts = append(acts, pose.Actions[name])
+		for a := range v.ed.dirty {
+			acts = append(acts, a)
 		}
 	}
+	sort.Slice(acts, func(i, j int) bool { return acts[i].Name < acts[j].Name })
 	if len(acts) == 0 && len(saved) == 0 {
 		v.ed.say("nothing to save", false)
 		return

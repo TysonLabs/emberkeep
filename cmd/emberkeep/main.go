@@ -634,6 +634,7 @@ func (g *game) animate(dt float64) {
 		Ground:  g.player.OnGround,
 		Swim:    g.player.Swimming,
 		Roll:    g.player.Rolling(),
+		Ready:   g.mode == fighting, // the weapon is out: the body takes the Ready stance
 	}
 	if g.third {
 		// The head looks where the camera looks.

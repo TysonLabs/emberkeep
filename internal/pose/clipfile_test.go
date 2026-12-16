@@ -187,7 +187,7 @@ func TestTheClipFilesPlayAsTheGameDid(t *testing.T) {
 				at := a.Length() * float64(i) / 1000
 				want, got := under, under
 				l.lay(at, &want)
-				lay(a.Keys, at, &got)
+				lay(a.Keys, at, &got, a.Full)
 				for j := range Joints {
 					w, g := *Joints[j].Field(&want), *Joints[j].Field(&got)
 					if math.Abs(w-g) > 1e-12 {
@@ -203,8 +203,8 @@ func TestTheClipFilesPlayAsTheGameDid(t *testing.T) {
 // playground's Save changes only what was changed.
 func TestClipFilesWriteBackTheSame(t *testing.T) {
 	names, _ := filepathGlob()
-	if len(names) != len(Actions) {
-		t.Fatalf("%d clip files for %d actions", len(names), len(Actions))
+	if len(names) != len(Clips()) {
+		t.Fatalf("%d clip files for %d actions and stances", len(names), len(Clips()))
 	}
 	for _, n := range names {
 		b, err := data.Animation.ReadFile("animation/" + n)
@@ -261,7 +261,8 @@ func TestAWrongClipFileIsRefused(t *testing.T) {
 		{"a field twice", swap(`"layer": "upper",`, `"layer": "upper", "layer": "upper",`), "twice"},
 		{"a joint twice", swap(`"Twist":`, `"Twist": 1, "Twist":`), "twice"},
 		{"a misspelled joint", swap(`"Twist":`, `"Twsit":`), "no joint"},
-		{"a leg in an upper layer", swap(`"Twist":`, `"KneeR": 10, "Twist":`), "legs"},
+		{"a leg shift past its range in an upper layer", swap(`"Twist":`, `"KneeR": -190, "Twist":`), "added to the movement"},
+		{"an arm across the body too far", swap(`"Twist":`, `"ArmOutL": -95, "Twist":`), "from -90"},
 		{"an elbow bent back", swap(`"ElbowR": `, `"ElbowR": -5, "ArmOutL": `), "from 0 to 180"},
 		{"no wind-up", swap(`"windup_ms": 220,`, ``), "windup_ms"},
 		{"a wind-up of 0", swap(`"windup_ms": 220`, `"windup_ms": 0`), "above 0"},
@@ -306,7 +307,7 @@ func TestAKeyNameCanBeLeftOut(t *testing.T) {
 // does not exist.
 func TestEveryActionHasAClipFile(t *testing.T) {
 	sub := map[string][]byte{}
-	for _, n := range []string{"slash", "chop", "thrust", "block", "slam"} {
+	for _, n := range []string{"slash", "chop", "thrust", "block", "slam", "ready"} {
 		b, _ := data.Animation.ReadFile("animation/" + n + ".json")
 		sub[n+".json"] = b
 	}
@@ -319,7 +320,7 @@ func TestEveryActionHasAClipFile(t *testing.T) {
 		t.Errorf("with every file: %v", err)
 	}
 	sub["kick.json"] = []byte(strings.Replace(string(b), `"action": "cast"`, `"action": "kick"`, 1))
-	if _, err := LoadClips(mapFS(sub)); err == nil || !strings.Contains(err.Error(), "no action called") {
+	if _, err := LoadClips(mapFS(sub)); err == nil || !strings.Contains(err.Error(), "no action or stance called") {
 		t.Errorf("with kick.json: %v", err)
 	}
 }

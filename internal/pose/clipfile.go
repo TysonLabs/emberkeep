@@ -34,6 +34,8 @@ type clipFile struct {
 	Layer   *string    `json:"layer,omitempty"`
 	Phases  *phaseFile `json:"phases,omitempty"`
 	HitMS   *float64   `json:"hit_ms,omitempty"`
+	Loop    *bool      `json:"loop,omitempty"`
+	BlendMS *float64   `json:"blend_ms,omitempty"`
 	Keys    []keyFile  `json:"keys,omitempty"`
 }
 
@@ -80,6 +82,12 @@ func readClip(name string, b []byte) (*Action, error) {
 		return nil, errors.New("no layer: upper or full")
 	case *f.Layer != "upper" && *f.Layer != "full":
 		return nil, fmt.Errorf("layer %q: it is upper or full", *f.Layer)
+	case f.Loop != nil && !*f.Loop:
+		return nil, errors.New("loop is written only for a stance, as true")
+	case f.Loop != nil:
+		return readLoop(&f)
+	case f.BlendMS != nil:
+		return nil, errors.New("blend_ms is for a stance that loops, not an action")
 	case f.Phases == nil || f.Phases.WindUp == nil || f.Phases.Strike == nil || f.Phases.Recover == nil:
 		return nil, errors.New("phases needs windup_ms, strike_ms and recover_ms")
 	}
@@ -101,30 +109,65 @@ func readClip(name string, b []byte) (*Action, error) {
 	if !(a.Hit >= a.WindUp && a.Hit <= a.WindUp+a.Strike) {
 		return nil, fmt.Errorf("hit_ms %v is not in the strike, from %v to %v", *f.HitMS, *f.Phases.WindUp, *f.Phases.WindUp+*f.Phases.Strike)
 	}
-	if len(f.Keys) < 2 {
-		return nil, errors.New("a clip needs at least two keys: its start and its end")
+	if err := readKeys(a, f.Keys, a.Length()); err != nil {
+		return nil, err
 	}
-	length := a.Length()
+	a.derive()
+	return a, nil
+}
+
+// readLoop reads a stance that loops: keys, a blend time, and neither
+// phases nor a hit. Its length is its last key's time.
+func readLoop(f *clipFile) (*Action, error) {
+	switch {
+	case f.Phases != nil:
+		return nil, errors.New("a stance that loops has no phases: its length is its last key's time")
+	case f.HitMS != nil:
+		return nil, errors.New("a stance that loops has no hit_ms")
+	case f.BlendMS == nil:
+		return nil, errors.New("no blend_ms: how long the body takes to go into the stance and out of it")
+	case !(*f.BlendMS >= 0 && *f.BlendMS <= 2000):
+		return nil, fmt.Errorf("blend_ms is %v: it is from 0 to 2000", *f.BlendMS)
+	}
+	a := &Action{Name: *f.Action, Full: *f.Layer == "full", Loop: true, Blend: *f.BlendMS / 1000}
+	if len(f.Keys) > 0 && f.Keys[len(f.Keys)-1].MS != nil {
+		if end := *f.Keys[len(f.Keys)-1].MS; !(end > 0) {
+			return nil, fmt.Errorf("key %d: a loop's last key is after 0 ms", len(f.Keys))
+		}
+	}
+	if err := readKeys(a, f.Keys, -1); err != nil {
+		return nil, err
+	}
+	a.derive()
+	return a, nil
+}
+
+// readKeys reads a clip's keys into a. length is where the last key must
+// be, or below 0 for anywhere after the key before it (a loop).
+func readKeys(a *Action, keys []keyFile, length float64) error {
+	f := struct{ Keys []keyFile }{keys}
+	if len(f.Keys) < 2 { // two keys at least: the start and the end
+		return errors.New("a clip needs at least two keys: its start and its end")
+	}
 	for i, kf := range f.Keys {
 		k, err := readKey(kf, i == len(f.Keys)-1, a.Full)
 		if err != nil {
-			return nil, fmt.Errorf("key %d: %w", i+1, err)
+			return fmt.Errorf("key %d: %w", i+1, err)
 		}
 		switch {
 		case i == 0 && k.At != 0:
-			return nil, errors.New("key 1: the first key is at 0 ms")
+			return errors.New("key 1: the first key is at 0 ms")
 		case i > 0 && !(k.At > a.Keys[i-1].At):
-			return nil, fmt.Errorf("key %d: at %v ms, not after the key before", i+1, *kf.MS)
-		case i == len(f.Keys)-1 && math.Abs(k.At-length) > 1e-9:
-			return nil, fmt.Errorf("key %d: the last key is at the end, %v ms", i+1, length*1000)
+			return fmt.Errorf("key %d: at %v ms, not after the key before", i+1, *kf.MS)
+		case i == len(f.Keys)-1 && length >= 0 && math.Abs(k.At-length) > 1e-9:
+			return fmt.Errorf("key %d: the last key is at the end, %v ms", i+1, length*1000)
 		}
-		if i == len(f.Keys)-1 {
+		if i == len(f.Keys)-1 && length >= 0 {
 			k.At = length // exactly, whatever the rounding of the sum
 		}
 		a.Keys = append(a.Keys, k)
 	}
-	a.derive()
-	return a, nil
+	return nil
 }
 
 // readKey reads one key of a clip. The last key has no easing: nothing
@@ -157,11 +200,12 @@ func readKey(kf keyFile, last, full bool) (Key, error) {
 			return k, fmt.Errorf("no joint called %q", name)
 		}
 		j := &Joints[i]
-		switch {
-		case j.Leg && !full:
-			return k, fmt.Errorf("%s moves the legs: only a full layer may set it", name)
-		case math.IsNaN(v) || math.IsInf(v, 0) || v < j.Lo || v > j.Hi:
-			return k, fmt.Errorf("%s is %v: it is from %v to %v", name, v, j.Lo, j.Hi)
+		if lo, hi := j.Range(full); math.IsNaN(v) || math.IsInf(v, 0) || v < lo || v > hi {
+			what := ""
+			if j.adds(full) && !j.Adds {
+				what = ", added to the movement in an upper layer"
+			}
+			return k, fmt.Errorf("%s is %v: it is from %v to %v%s", name, v, lo, hi, what)
 		}
 		k.vals[i], k.has[i] = j.ToInner(v), true
 	}
@@ -180,8 +224,12 @@ func WriteClip(a *Action) []byte {
 	}
 	ms := func(s float64) string { return shortest(s*1000, func(v float64) float64 { return v / 1000 }, s) }
 	fmt.Fprintf(&b, "{\n  \"$schema_version\": %d,\n  \"action\": %q,\n  \"layer\": %q,\n", clipVersion, a.Name, layer)
-	fmt.Fprintf(&b, "  \"phases\": {\n    \"windup_ms\": %s,\n    \"strike_ms\": %s,\n    \"recover_ms\": %s\n  },\n", ms(a.WindUp), ms(a.Strike), ms(a.Recover))
-	fmt.Fprintf(&b, "  \"hit_ms\": %s,\n", ms(a.Hit))
+	if a.Loop {
+		fmt.Fprintf(&b, "  \"loop\": true,\n  \"blend_ms\": %s,\n", ms(a.Blend))
+	} else {
+		fmt.Fprintf(&b, "  \"phases\": {\n    \"windup_ms\": %s,\n    \"strike_ms\": %s,\n    \"recover_ms\": %s\n  },\n", ms(a.WindUp), ms(a.Strike), ms(a.Recover))
+		fmt.Fprintf(&b, "  \"hit_ms\": %s,\n", ms(a.Hit))
+	}
 	b.WriteString("  \"keys\": [\n")
 	keys := append([]Key(nil), a.Keys...)
 	sort.SliceStable(keys, func(i, j int) bool { return keys[i].At < keys[j].At })
@@ -195,7 +243,7 @@ func WriteClip(a *Action) []byte {
 	for i := range keys {
 		k := &keys[i]
 		at := ms(k.At)
-		if i == len(keys)-1 {
+		if i == len(keys)-1 && !a.Loop {
 			at = strconv.FormatFloat(end, 'f', -1, 64)
 		}
 		fmt.Fprintf(&b, "    {\n      \"ms\": %s,\n", at)
@@ -260,7 +308,7 @@ func shortest(v float64, back func(float64) float64, want float64) string {
 }
 
 // LoadClips reads every clip file in a folder of a file system, and checks
-// that there is one for each action with a name and none for an action
+// that there is one for each action and stance (Clips) and none for one
 // that does not exist.
 func LoadClips(fsys fs.FS) (map[string]*Action, error) {
 	names, err := fs.Glob(fsys, "*.json")
@@ -277,12 +325,18 @@ func LoadClips(fsys fs.FS) (map[string]*Action, error) {
 		if err != nil {
 			return nil, err
 		}
-		if Actions[a.Name] == nil {
-			return nil, fmt.Errorf("%s: there is no action called %q", n, a.Name)
+		shell := Clips()[a.Name]
+		switch {
+		case shell == nil:
+			return nil, fmt.Errorf("%s: there is no action or stance called %q", n, a.Name)
+		case shell.Loop && !a.Loop:
+			return nil, fmt.Errorf("%s: %s is a stance: it loops (\"loop\": true, with blend_ms and no phases)", n, a.Name)
+		case !shell.Loop && a.Loop:
+			return nil, fmt.Errorf("%s: %s is an action, with phases and a hit: it does not loop", n, a.Name)
 		}
 		out[a.Name] = a
 	}
-	for name := range Actions {
+	for name := range Clips() {
 		if out[name] == nil {
 			return nil, fmt.Errorf("no clip file for %s: it is %s.json", name, name)
 		}
@@ -294,13 +348,13 @@ func LoadClips(fsys fs.FS) (map[string]*Action, error) {
 // actions' timing and keys, keeping what each hits. Every *Action handed
 // out before (a weapon's skill, a movement) sees the new clip.
 func UseClips(clips map[string]*Action) {
-	for name, a := range Actions {
+	for name, a := range Clips() {
 		c := clips[name]
 		if c == nil {
 			continue
 		}
 		a.WindUp, a.Strike, a.Recover, a.Hit = c.WindUp, c.Strike, c.Recover, c.Hit
-		a.Keys, a.Full, a.Arms = c.Keys, c.Full, c.Arms
+		a.Keys, a.Full, a.Arms, a.Blend = c.Keys, c.Full, c.Arms, c.Blend
 	}
 }
 

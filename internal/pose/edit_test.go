@@ -75,7 +75,6 @@ func TestAKeyCannotLeaveItsPlace(t *testing.T) {
 		{"add at the start", func() error { _, err := a.AddKey(0, Pose{}); return err }, "between the start and the end"},
 		{"add on a key", func() error { _, err := a.AddKey(a.Keys[1].At, Pose{}); return err }, "already"},
 		{"ease the last", func() error { return a.SetEase(n-1, Linear) }, "no easing"},
-		{"a leg in an upper layer", func() error { return a.KeyJoint(1, JointNamed("KneeR"), 30, Pose{}) }, "full layer"},
 		{"a hit before the strike", func() error { return a.SetHit(a.WindUp - 0.01) }, "in the strike"},
 		{"a wind-up past the strike", func() error { return a.EndWindUp(a.WindUp + a.Strike) }, "before the strike ends"},
 		{"an end before the last key but one", func() error { return a.EndAt(a.Keys[n-2].At) }, "or later"},

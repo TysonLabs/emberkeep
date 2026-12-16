@@ -25,6 +25,12 @@ type Action struct {
 	// Full says the action may set the legs and the hips too. Otherwise it
 	// is laid over the upper body, and the legs carry on under it.
 	Full bool
+	// Loop marks a stance that plays round and round, as long as the body
+	// is in it, such as the fighting Ready: it has keys but no phases and
+	// no hit, and its length is its last key's time. Blend is how long the
+	// body takes to go into the stance and out of it, in seconds.
+	Loop  bool
+	Blend float64
 	// Arms says which arms the action takes over: right, left. It follows
 	// from the keys.
 	Arms [2]bool
@@ -56,7 +62,15 @@ func (p Phase) String() string {
 }
 
 // Length is how long the whole action lasts, in seconds.
-func (a *Action) Length() float64 { return a.WindUp + a.Strike + a.Recover }
+func (a *Action) Length() float64 {
+	if a.Loop {
+		if n := len(a.Keys); n > 0 {
+			return a.Keys[n-1].At
+		}
+		return 0
+	}
+	return a.WindUp + a.Strike + a.Recover
+}
 
 // HitTime is when the hit lands, in seconds from the start.
 func (a *Action) HitTime() float64 { return clamp(a.Hit, a.WindUp, a.WindUp+a.Strike) }
@@ -189,8 +203,61 @@ func (a *Animator) Under() Pose {
 
 func (a *Animator) overlay(p *Pose) {
 	if a.act != nil {
-		lay(a.act.Keys, a.actAt, p)
+		lay(a.act.Keys, a.actAt, p, a.act.Full)
 	}
+}
+
+// stance lays the fighting Ready over the movement, as far as the body has
+// gone into it. Actions are laid over it in turn, so an action's joints
+// that a key leaves out follow Ready: an attack starts from Ready and goes
+// back to it. In the air and in the water the movement's own arms win.
+func (a *Animator) stance(p *Pose) {
+	w := ease(a.readyW) * (1 - a.air) * (1 - a.swim)
+	if w <= 0 || len(Ready.Keys) < 2 || !(Ready.Length() > 0) {
+		return
+	}
+	laid := *p
+	lay(Ready.Keys, math.Mod(a.readyAt, Ready.Length()), &laid, Ready.Full)
+	for j := range Joints {
+		f := Joints[j].Field
+		*f(p) += (*f(&laid) - *f(p)) * w
+	}
+}
+
+// advanceStance moves the body into the Ready stance or out of it, over
+// the stance's blend time, and the stance's own loop on. A dodge roll
+// leaves the stance, and the body goes back into it after.
+func (a *Animator) advanceStance(in Input, dt float64) {
+	target := 0.0
+	if in.Ready && !(in.Roll > 0) {
+		target = 1
+	}
+	// At one speed, so the blend takes exactly Blend; the stance eases it.
+	if step := dt / Ready.Blend; Ready.Blend > 0 && math.Abs(target-a.readyW) > step {
+		a.readyW += math.Copysign(step, target-a.readyW)
+	} else {
+		a.readyW = target
+	}
+	if a.readyW > 0 {
+		a.readyAt += dt
+		if l := Ready.Length(); l > 0 {
+			a.readyAt = math.Mod(a.readyAt, l)
+		}
+	} else {
+		a.readyAt = 0
+	}
+}
+
+// Stance gives how far the body is in the Ready stance, from 0 to 1, and
+// how far through the stance's loop, in seconds.
+func (a *Animator) Stance() (weight, at float64) { return a.readyW, a.readyAt }
+
+// UnderStance gives the pose of the movement alone, with neither the
+// stance nor an action laid over it: what the stance's keys are laid on.
+func (a *Animator) UnderStance() Pose {
+	c := *a
+	c.act, c.readyW = nil, 0
+	return c.Pose()
 }
 
 // The actions that can be asked for by name. Their timing and their keys
@@ -211,3 +278,23 @@ var (
 
 // Actions are the actions by name.
 var Actions = map[string]*Action{"slash": Slash, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast}
+
+// Ready is the fighting stance: the sword up and the shield in front,
+// held while the body is in fighting mode (Input.Ready). Its keys come
+// from data/animation/ready.json.
+var Ready = &Action{Name: "ready", Loop: true}
+
+// Stances are the stances by name: clips that loop, under the actions.
+var Stances = map[string]*Action{"ready": Ready}
+
+// Clips gives every action and stance that has a clip file, by name.
+func Clips() map[string]*Action {
+	out := make(map[string]*Action, len(Actions)+len(Stances))
+	for n, a := range Actions {
+		out[n] = a
+	}
+	for n, a := range Stances {
+		out[n] = a
+	}
+	return out
+}

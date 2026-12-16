@@ -75,7 +75,7 @@ type Pose struct {
 	HipOut [2]float64 // the thigh swings out to its own side (positive)
 	Knee   [2]float64 // the shin folds back; never negative
 	Arm    [2]float64 // the upper arm swings forwards (positive) or back
-	ArmOut [2]float64 // the upper arm lifts out to its own side; never negative
+	ArmOut [2]float64 // the upper arm lifts out to its own side; below 0, across the body (a clip's key only)
 	Elbow  [2]float64 // the forearm folds forwards; never negative
 	// Wrist turns the weapon hand: positive raises the blade. Only an
 	// action sets it.
@@ -97,6 +97,7 @@ type Input struct {
 	LookYaw float64 // where the eyes look, to the right of the way the body faces
 	LookUp  float64 // where the eyes look, above level
 	Roll    float64 // how far through a dodge roll: 0 for none, up to 1
+	Ready   bool    // in fighting mode: the body takes the Ready stance
 }
 
 // rollHeight is the height of the hips at the middle of a dodge roll, as a
@@ -153,7 +154,10 @@ type Animator struct {
 
 	act   *Action // the action that is going, if any
 	actAt float64 // seconds since it began
-	rest  float64 // seconds since the last one ended, when one is played over and over
+
+	readyW  float64 // 0 to 1: how far the body has gone into the Ready stance
+	readyAt float64 // seconds through the stance's loop
+	rest    float64 // seconds since the last one ended, when one is played over and over
 }
 
 func finite(values ...float64) bool {
@@ -181,6 +185,7 @@ func (a *Animator) Advance(in Input, dt float64) {
 	}
 	dt = math.Min(dt, 0.1)
 	a.advanceAction(dt)
+	a.advanceStance(in, dt)
 	speed := math.Hypot(in.Forward, in.Right)
 	a.dodge = clamp(in.Roll, 0, 1)
 	airborne := !in.Ground && !in.Swim
@@ -512,6 +517,7 @@ func (a *Animator) Pose() Pose {
 	p.Hips = grounded + (b.HipHeight()-grounded)*free
 
 	// An action takes the arms; a dodge roll, below, tucks them in over it.
+	a.stance(&p)
 	a.overlay(&p)
 
 	// A dodge roll: the body tucks into a ball, low to the ground, and turns

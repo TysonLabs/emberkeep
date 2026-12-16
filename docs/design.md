@@ -457,7 +457,8 @@ Other:
 
 ## Combat
 
-Combat is built in part: fighting mode, a basic swing and the shield
+Combat is built in part: fighting mode (the body takes the Ready stance,
+`data/animation/ready.json`), a basic swing and the shield
 slam of the sword and shield, tried on a target dummy in the training
 grounds. The ground shows each shape: a wide sector for the swing and a
 straight strip for the slam. There are no enemies yet. The

@@ -143,11 +143,28 @@ func (c *clip) cycle(t float64) (start, into float64) {
 	return n * p, t - n*p
 }
 
+// edited is the clip file the movement shows: its action's or its
+// stance's, or nil.
+func (c *clip) edited() *pose.Action {
+	if c.m.Act != nil {
+		return c.m.Act
+	}
+	return c.m.Stance
+}
+
 // marks gives the times in one playing that the window can jump to: the
 // start, the end of the wind-up, the hit, the end of the strike and the
-// end of the action. A movement with no action has only its start.
+// end of the action. A stance has its keys; any other movement with no
+// action has only its start.
 func (c *clip) marks() []float64 {
 	a := c.m.Act
+	if s := c.m.Stance; a == nil && s != nil {
+		out := []float64{0}
+		for _, k := range s.Keys[1:] {
+			out = append(out, k.At)
+		}
+		return out
+	}
 	if a == nil {
 		return []float64{0}
 	}

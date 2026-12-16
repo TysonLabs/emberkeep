@@ -32,11 +32,11 @@ var Joints = []Joint{
 	{Name: "HeadYaw", Bone: "head", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.HeadYaw }},
 	{Name: "HeadPitch", Bone: "head", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.HeadPitch }},
 	{Name: "ArmR", Bone: "upper_arm_r", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.Arm[Right] }},
-	{Name: "ArmOutR", Bone: "upper_arm_r", Lo: 0, Hi: 180, Field: func(p *Pose) *float64 { return &p.ArmOut[Right] }},
+	{Name: "ArmOutR", Bone: "upper_arm_r", Lo: -90, Hi: 180, Field: func(p *Pose) *float64 { return &p.ArmOut[Right] }},
 	{Name: "ElbowR", Bone: "forearm_r", Lo: 0, Hi: 180, Field: func(p *Pose) *float64 { return &p.Elbow[Right] }},
 	{Name: "Wrist", Bone: "hand_r", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.Wrist }},
 	{Name: "ArmL", Bone: "upper_arm_l", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.Arm[Left] }},
-	{Name: "ArmOutL", Bone: "upper_arm_l", Lo: 0, Hi: 180, Field: func(p *Pose) *float64 { return &p.ArmOut[Left] }},
+	{Name: "ArmOutL", Bone: "upper_arm_l", Lo: -90, Hi: 180, Field: func(p *Pose) *float64 { return &p.ArmOut[Left] }},
 	{Name: "ElbowL", Bone: "forearm_l", Lo: 0, Hi: 180, Field: func(p *Pose) *float64 { return &p.Elbow[Left] }},
 	{Name: "HipR", Bone: "thigh_r", Lo: -180, Hi: 180, Leg: true, Field: func(p *Pose) *float64 { return &p.Hip[Right] }},
 	{Name: "HipOutR", Bone: "thigh_r", Lo: -90, Hi: 90, Leg: true, Field: func(p *Pose) *float64 { return &p.HipOut[Right] }},
@@ -92,4 +92,21 @@ func (j *Joint) FromInner(v float64) float64 {
 		return v
 	}
 	return v * 180 / math.Pi
+}
+
+// adds reports whether a key's value for a joint is added to the movement
+// under the action rather than put in its place: Lean always, and the legs
+// in an upper layer, where they are small shifts of weight on top of the
+// walk (design's #124 tables).
+func (j *Joint) adds(full bool) bool { return j.Adds || (j.Leg && !full) }
+
+// Range gives the least and the most a key may set a joint to, in degrees
+// or blocks. A joint that adds to the movement may go either way: as far
+// as the joint's own range is wide.
+func (j *Joint) Range(full bool) (lo, hi float64) {
+	if j.adds(full) && !j.Adds {
+		w := math.Max(math.Abs(j.Lo), math.Abs(j.Hi))
+		return -w, w
+	}
+	return j.Lo, j.Hi
 }

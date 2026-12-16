@@ -16,10 +16,14 @@ import (
 
 // posingSlash gives a window posing the slash at a time into it, and puts
 // every clip back when the test ends.
-func posingSlash(t *testing.T, at float64) *viewer {
+func posingSlash(t *testing.T, at float64) *viewer { return posingIn(t, "slash", at) }
+
+// posingIn starts the window on a movement, stopped at a time and posing,
+// and puts every clip back when the test ends.
+func posingIn(t *testing.T, motion string, at float64) *viewer {
 	t.Helper()
 	was := map[*pose.Action]pose.ClipState{}
-	for _, a := range pose.Actions {
+	for _, a := range pose.Clips() {
 		was[a] = a.State()
 	}
 	t.Cleanup(func() {
@@ -29,13 +33,13 @@ func posingSlash(t *testing.T, at float64) *viewer {
 	})
 	v := &viewer{
 		models:  []figure.Model{{Name: "Wayfarer", Body: pose.Standard}},
-		motions: []string{"slash"},
+		motions: []string{motion},
 	}
 	v.start()
 	v.jump(at)
 	v.togglePose()
 	if _, _, ok := v.editing(); !ok {
-		t.Fatal("not editing the slash")
+		t.Fatalf("not editing the %s", motion)
 	}
 	return v
 }
@@ -213,5 +217,49 @@ func TestTheMarksStopOnEachKey(t *testing.T) {
 	}
 	if got := v.clip.nextMark(0.33, true); math.Abs(got-0.3) > 1e-9 {
 		t.Errorf("[ from 330 ms stops at %v, want the key at 0.3", got)
+	}
+}
+
+func TestTheReadyStanceIsEditedAndSaved(t *testing.T) {
+	v := posingIn(t, "ready", 0.5)
+	if a, at, _ := v.editing(); a != pose.Ready || math.Abs(at-0.5) > 1e-9 {
+		t.Fatalf("editing %v at %v, want Ready at 0.5", a.Name, at)
+	}
+	dir := t.TempDir()
+	d, err := datadir.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	devData = d
+	t.Cleanup(func() { devData = nil })
+	if err := os.Remove(dir); err != nil {
+		t.Fatal(err)
+	}
+
+	// A breath in the middle of the loop: the arm a little lower.
+	keys := len(pose.Ready.Keys)
+	joints[arm].set(&v.posed.pose, 24)
+	v.keyPose()
+	if v.ed.noteBad || len(pose.Ready.Keys) != keys+1 {
+		t.Fatalf("keying Ready: %s (%d keys)", v.ed.note, len(pose.Ready.Keys))
+	}
+	if got := joints[arm].value(&v.posed.pose); math.Abs(got-24) > 1e-9 {
+		t.Errorf("the arm shows %v after keying, want 24", got)
+	}
+	// A stance has no hit and no phases to move.
+	v.change("hit", func(a *pose.Action, t float64, _ pose.Pose) error { return a.SetHit(t) })
+	if !v.ed.noteBad {
+		t.Error("a hit was set on Ready")
+	}
+	v.save()
+	if v.ed.noteBad || len(v.ed.dirty) != 0 {
+		t.Fatalf("not saved: %s", v.ed.note)
+	}
+	clips, err := pose.LoadClips(os.DirFS(filepath.Join(dir, "animation")))
+	if err != nil {
+		t.Fatalf("the saved folder does not load: %v", err)
+	}
+	if got, want := string(pose.WriteClip(clips["ready"])), string(pose.WriteClip(pose.Ready)); got != want {
+		t.Errorf("the saved Ready differs from the one edited:\n%s", got)
 	}
 }

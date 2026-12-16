@@ -119,7 +119,10 @@ blocks. The skeleton shows, with the chosen joint in red.
 ### Editing a clip
 
 Pose at a moment of an action (`slash`, `slam`, `cast` and the rest) to
-change its clip: its keys, their easing and its timing. Every change plays
+change its clip: its keys, their easing and its timing. The actions play
+from the Ready stance, as in the game's fighting mode. Pose in the `ready`
+movement to change the stance itself: a loop, so it has keys and an end
+(Ctrl 3) but no hit and no phases. Every change plays
 at once, with the hit preview (E) and in sheets, and can be taken back.
 Start the playground with `-data DIR` to save (see "Trying changes
 without building the game" in [Clip files](animation.md)).

@@ -23,17 +23,18 @@ type ClipState struct {
 	WindUp, Strike, Recover, Hit float64
 	Keys                         []Key
 	Full                         bool
+	Blend                        float64
 }
 
 // State gives a copy of the action's clip, sharing nothing with it.
 func (a *Action) State() ClipState {
-	return ClipState{a.WindUp, a.Strike, a.Recover, a.Hit, append([]Key(nil), a.Keys...), a.Full}
+	return ClipState{a.WindUp, a.Strike, a.Recover, a.Hit, append([]Key(nil), a.Keys...), a.Full, a.Blend}
 }
 
 // SetState puts a clip back, as State gave it.
 func (a *Action) SetState(s ClipState) {
 	a.WindUp, a.Strike, a.Recover, a.Hit = s.WindUp, s.Strike, s.Recover, s.Hit
-	a.Keys, a.Full = append([]Key(nil), s.Keys...), s.Full
+	a.Keys, a.Full, a.Blend = append([]Key(nil), s.Keys...), s.Full, s.Blend
 	a.derive()
 }
 
@@ -87,7 +88,7 @@ func (a *Action) KeyBefore(t float64) int {
 // Laid gives the pose of the action at a time, laid over the pose of the
 // movement under it.
 func (a *Action) Laid(t float64, under Pose) Pose {
-	lay(a.Keys, t, &under)
+	lay(a.Keys, t, &under, a.Full)
 	return under
 }
 
@@ -115,10 +116,11 @@ func (a *Action) AddKey(t float64, under Pose) (int, error) {
 		}
 		joint := &Joints[j]
 		v := *joint.Field(&laid)
-		if joint.Adds {
+		if joint.adds(a.Full) {
 			v -= *joint.Field(&under)
 		}
-		k.Set(j, joint.FromInner(v))
+		lo, hi := joint.Range(a.Full)
+		k.Set(j, clamp(joint.FromInner(v), lo, hi))
 	}
 	a.Keys = append(a.Keys[:i+1], append([]Key{k}, a.Keys[i+1:]...)...)
 	a.derive()
@@ -191,14 +193,13 @@ func (a *Action) KeyJoint(i, j int, shown float64, under Pose) error {
 		return errors.New("no key there")
 	case j < 0 || j >= jointCount:
 		return errors.New("no such joint")
-	case Joints[j].Leg && !a.Full:
-		return fmt.Errorf("%s is a leg joint: it needs the full layer (F in the editor)", Joints[j].Name)
 	}
 	joint := &Joints[j]
-	if joint.Adds {
+	if joint.adds(a.Full) {
 		shown -= joint.Value(&under)
 	}
-	a.Keys[i].Set(j, shown)
+	lo, hi := joint.Range(a.Full)
+	a.Keys[i].Set(j, clamp(shown, lo, hi))
 	a.derive()
 	return nil
 }
@@ -213,15 +214,14 @@ func (a *Action) UnsetJoint(i, j int) error {
 	return nil
 }
 
-// SetFull lets the action set the legs and the hips, or stops it. It
-// cannot stop while a key sets a leg joint.
+// SetFull makes the action set the legs and the hips (full), or shift them
+// on top of the movement under it (upper). A leg value a key holds cannot
+// mean both, so the layer changes only while no key sets a leg joint.
 func (a *Action) SetFull(full bool) error {
-	if !full {
-		for i := range a.Keys {
-			for j := range Joints {
-				if Joints[j].Leg && a.Keys[i].has[j] {
-					return fmt.Errorf("key %d sets %s, a leg joint: clear it first", i+1, Joints[j].Name)
-				}
+	for i := range a.Keys {
+		for j := range Joints {
+			if Joints[j].Leg && a.Keys[i].has[j] {
+				return fmt.Errorf("key %d sets %s, a leg joint: clear the leg joints first (U)", i+1, Joints[j].Name)
 			}
 		}
 	}
@@ -231,6 +231,9 @@ func (a *Action) SetFull(full bool) error {
 
 // SetHit moves the hit to a time in the strike.
 func (a *Action) SetHit(t float64) error {
+	if a.Loop {
+		return errors.New("a stance has no hit")
+	}
 	t = toMS(t)
 	if t < a.WindUp-keyGap/2 || t > a.WindUp+a.Strike+keyGap/2 {
 		return fmt.Errorf("the hit lands in the strike, from %v to %v ms", toMS(a.WindUp)*1000, toMS(a.WindUp+a.Strike)*1000)
@@ -242,6 +245,9 @@ func (a *Action) SetHit(t float64) error {
 // EndWindUp ends the wind-up at a time, so the strike starts there and
 // still ends where it did. A hit before it moves to it.
 func (a *Action) EndWindUp(t float64) error {
+	if a.Loop {
+		return errors.New("a stance has no wind-up: it loops")
+	}
 	t = toMS(t)
 	end := cleanMS(a.WindUp + a.Strike)
 	if !(t >= keyGap && t <= end-keyGap) {
@@ -255,6 +261,9 @@ func (a *Action) EndWindUp(t float64) error {
 // EndStrike ends the strike at a time, so the recovery starts there and
 // still ends where it did. A hit after it moves to it.
 func (a *Action) EndStrike(t float64) error {
+	if a.Loop {
+		return errors.New("a stance has no strike: it loops")
+	}
 	t = toMS(t)
 	length := cleanMS(a.Length())
 	if !(t >= a.WindUp+keyGap && t <= length-keyGap) {
@@ -269,15 +278,23 @@ func (a *Action) EndStrike(t float64) error {
 // but the last, which moves there.
 func (a *Action) EndAt(t float64) error {
 	t = toMS(t)
+	n := len(a.Keys)
+	if a.Loop {
+		if n < 2 || t < a.Keys[n-2].At+keyGap-keyGap/2 {
+			return errors.New("a stance's loop ends after its last key but one")
+		}
+		a.Keys[n-1].At = t
+		return nil
+	}
 	least := a.WindUp + a.Strike + keyGap
-	if n := len(a.Keys); n >= 2 {
+	if n >= 2 {
 		least = math.Max(least, a.Keys[n-2].At+keyGap)
 	}
 	if t < least-keyGap/2 {
 		return fmt.Errorf("the action ends after the strike and after the last key but one, at %v ms or later", toMS(least)*1000)
 	}
 	a.Recover = cleanMS(t - a.WindUp - a.Strike)
-	if n := len(a.Keys); n >= 1 {
+	if n >= 1 {
 		a.Keys[n-1].At = a.Length()
 	}
 	return nil

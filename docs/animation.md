@@ -20,9 +20,10 @@ actions.
 | `block.json` | The shield held up |
 | `slam.json` | The shield driven forward: the sword and shield's first skill |
 | `cast.json` | A spell cast with both hands |
+| `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance") |
 
-There is one file for each action, and none for an action that does not
-exist. The game will not start if one is missing.
+There is one file for each action and stance, and none for one that does
+not exist. The game will not start if one is missing.
 
 ## A clip
 
@@ -90,21 +91,59 @@ copied from the editor goes straight into a key.
 |---|---|---|---|
 | `Twist`, `Roll`, `HeadYaw`, `HeadPitch`, `ArmR`, `ArmL`, `Wrist` | −180 | 180 | upper or full |
 | `Lean` | −180 | 180 | upper or full. Added to the lean of the movement under the action, so an action leans on top of a run |
-| `ArmOutR`, `ArmOutL`, `ElbowR`, `ElbowL` | 0 | 180 | upper or full |
-| `HipTwist`, `HipR`, `HipL` | −180 | 180 | full only |
-| `HipOutR`, `HipOutL` | −90 | 90 | full only |
-| `KneeR`, `KneeL` | 0 | 180 | full only |
+| `ArmOutR`, `ArmOutL` | −90 | 180 | upper or full. Below 0 the arm crosses in front of the body, as in the slash's follow-through. Only a key sets it there: the walk never does |
+| `ElbowR`, `ElbowL` | 0 | 180 | upper or full |
+| `HipTwist`, `HipR`, `HipL` | −180 | 180 | full; in upper, a shift of −180 to 180 |
+| `HipOutR`, `HipOutL` | −90 | 90 | full; in upper, a shift of −90 to 90 |
+| `KneeR`, `KneeL` | 0 | 180 | full; in upper, a shift of −180 to 180 |
 | `Tumble` | −360 | 360 | full only |
 | `Hips` | 0 | 2.5 blocks | full only |
 
+**Legs in an upper layer are added.** In an `upper` layer, `HipTwist`,
+`HipR`, `HipL`, `HipOutR`, `HipOutL`, `KneeR` and `KneeL` are shifts
+added to the walk or the stand under the action, as the design's tables
+write them: `KneeR: 10` bends the knee 10 degrees more than the stride
+does. In a `full` layer they are the joint's own value. `Tumble` and
+`Hips` are full only. The editor changes the layer (Ctrl F) only while no
+key sets a leg joint, as the same number means something else in each.
+
 **A joint left out of a key is not set.** It follows the movement under
-the action: the walk, the stand, or later the Ready stance. So an action
+the action: the walk, the stand, or the Ready stance. So an action
 whose first and last keys set no joints starts from whatever the body was
 doing and goes back to it. Between two keys a joint moves from its value
 in the first to its value in the second, with the first key's easing.
 
 An action takes over an arm when any key sets that arm's `Arm`, `ArmOut`
 or `Elbow`.
+
+## The Ready stance
+
+`ready.json` is the fighting stance: the sword up and the shield in
+front. The body takes it in fighting mode (the weapon out), standing or
+walking, and leaves it in the water, in the air and in a dodge roll. Other
+players' bodies take it when their weapon is out.
+
+```json
+{
+  "$schema_version": 1,
+  "action": "ready",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [ ... ]
+}
+```
+
+| Field | What it is |
+|---|---|
+| `loop` | `true`: the keys play round and round while the body is in the stance. It has no `phases` and no `hit_ms` |
+| `blend_ms` | How long the body takes to go into the stance and out of it, from 0 to 2000 |
+| `keys` | As in an action. The first is at 0; the last is the loop's length, and it should be the same pose as the first, so the loop has no jump |
+
+Actions are laid over Ready. **A joint an attack's key leaves out follows
+Ready**, so an attack whose first and last keys set no arm joints starts
+from Ready and goes back to it, with no blend of its own. The shipped
+Ready is a still pose of two keys, a first guess for design to replace.
 
 ## What is checked
 
@@ -116,8 +155,11 @@ program with a message that names the file and the key:
 - an action that does not match the file's name, or does not exist;
 - a time that is not above 0, a hit outside the strike, keys out of
   order, or a first or last key in the wrong place;
-- a joint that does not exist, a value outside the joint's least and
-  most, or a leg joint in an `upper` layer;
+- a joint that does not exist, or a value outside the joint's least and
+  most (for a leg shift in an `upper` layer, outside its shift);
+- a stance with phases or a hit, without `blend_ms`, or with `loop` not
+  `true`; an action with `loop` or `blend_ms`; `ready.json` written as an
+  action, or an action's file written as a stance;
 - a missing `ease`, an unknown one, or an `ease` on the last key;
 - anything after the clip.
 
