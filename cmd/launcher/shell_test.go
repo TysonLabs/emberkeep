@@ -12,7 +12,11 @@ import (
 func TestEveryScreenIsInOnePlace(t *testing.T) {
 	want := map[screen]spot{
 		atHome: spotHome, atWorlds: spotWorlds, atWorldName: spotWorlds, atBackups: spotWorlds,
-		atJoin: spotFriends, atHost: spotFriends, atHosting: spotFriends, atFiles: spotSettings,
+		atJoin: spotFriends, atHost: spotFriends, atHosting: spotFriends, atNews: spotNews,
+		atFiles: spotSettings,
+	}
+	if spotNames[spotNews] != "What's new" || spotNews != spotFriends+1 || spotSettings != spotNews+1 {
+		t.Error("What's new is not between Friends and Settings")
 	}
 	for at, p := range want {
 		if got := spotOf(at); got != p {

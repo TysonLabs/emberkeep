@@ -15,6 +15,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/version"
 )
 
 const (
@@ -36,6 +37,7 @@ const (
 	atWorlds                  // the list of worlds
 	atWorldName               // a name for a new world, or a new name for one
 	atName                    // the player's name: on the first start, or to change it
+	atNews                    // What's new: the notes of each version
 )
 
 // field is a line of text the player types.
@@ -97,6 +99,12 @@ type ui struct {
 	folder     kit.Field    // the new folder of the game, as typed or chosen
 	worldCard  kit.Field    // the name on the world's name screen
 	onNewWorld bool         // the keys are on New world, not on the chosen world
+
+	notes      []note  // What's new, newest first
+	build      string  // this launcher's version, which a "next" note is shown as
+	newsAt     int     // the note What's new shows
+	newsScroll float32 // how far its notes are scrolled
+	newsTall   float32 // how tall its notes were when last drawn
 }
 
 func newUI(f *flow, dir string) *ui {
@@ -120,6 +128,7 @@ func newUI(f *flow, dir string) *ui {
 	u.world = chosenWorld(u.worlds, set.World)
 	u.backOf = u.world
 	u.recent = set.Recent
+	u.notes, u.build = loadNotes(), version.Version
 	return u
 }
 
@@ -362,6 +371,8 @@ func (u *ui) frame() {
 		u.drawSettings(s, enter)
 	case atBackups:
 		u.drawBackups()
+	case atNews:
+		u.drawNews(s)
 	}
 	u.hints()
 	k.End()
@@ -459,6 +470,8 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.showBackups(u.world)
 			case "worlds":
 				u.show(atWorlds)
+			case "news":
+				u.openNews()
 			case "hosting":
 				u.host("")
 			case "name":

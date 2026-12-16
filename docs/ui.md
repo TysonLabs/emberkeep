@@ -684,17 +684,16 @@ Code: `cmd/launcher/shell.go`.
   darkened 30% on Home and 45% elsewhere, with a dark fade at the bottom
   for the key hints.
 - **Sidebar**, 240 wide at 92%: the flame and EMBERKEEP, "LAUNCHER" and
-  the launcher's own version, then Home, Worlds, Friends and Settings
-  (52 tall, 8 apart, from y 120). The open one has the active fill, a
-  gold icon and a 3 px gold bar at its left; one under the pointer has a
-  lighter fill. What's new is hidden until its notes have a source (open
-  question 2 in #92). Below 1100 design units wide the sidebar is a
-  72 px rail of icons, with each name as a tooltip.
+  the launcher's own version, then Home, Worlds, Friends, What's new
+  (the book icon) and Settings (52 tall, 8 apart, from y 120). The open
+  one has the active fill, a gold icon and a 3 px gold bar at its left;
+  one under the pointer has a lighter fill. Below 1100 design units wide
+  the sidebar is a 72 px rail of icons, with each name as a tooltip.
 - **The places open the screens:** Home the new Home (below); Worlds
   the list (and its name and backups screens); Friends the new Friends
-  (below), or the hosting screen while this launcher hosts; Settings
-  Settings (below). Going to a place puts away a question
-  that was asked, as BACK does.
+  (below), or the hosting screen while this launcher hosts; What's new
+  What's new (below), at the newest version; Settings Settings (below).
+  Going to a place puts away a question that was asked, as BACK does.
 - **Player chip** near the bottom: the initial, "Playing as" and the name.
   A press opens the name card (it moves to Settings, Player in phase 5).
 - **Version status** at the bottom, with a dot: green "Version 0.1.1 ·
@@ -703,7 +702,8 @@ Code: `cmd/launcher/shell.go`.
   could not be had; grey "Looking for updates…"; red "Update failed ·
   Try again", which a press tries again when no game or server runs.
 - **Key hints** at the bottom right: Enter Play, Tab Move, Esc Quit on
-  Home; Tab Move, Esc Home elsewhere.
+  Home; the arrows Choose, Esc Home on Worlds and What's new; Tab Move,
+  Esc Home elsewhere.
 - **Esc** puts away a question, or goes Home, or on Home ends the
   launcher. It does not end it while the game or a server runs: closing
   the window does that, and saves a hosted world.
@@ -748,7 +748,14 @@ Code: `cmd/launcher/home.go`.
 - **Compact Home** below 680 tall: the cards start higher, the line under
   the greeting shows only when it says something, and HOST and JOIN sit
   side by side in a 100 tall card.
-- The What's new card is hidden until its notes have a source.
+- **What's new card** above the friends card, in the right column: WHAT'S
+  NEW, the newest version in Cinzel 24, its title, its first new thing
+  (at most two lines, cut with "…"), and "See all updates ›", which opens
+  What's new. It takes the height that the friends card leaves beside
+  the continue card: 204 at 1280x720, 196 at 1024x600. When it would be
+  less than 180 beside the tall friends card, the friends card is the
+  short one (HOST and JOIN side by side). When it would be less than 180
+  even then, it is hidden; no window of 1024x600 or more is that low.
 - `-snap FILE -screen name` takes a picture of the first start.
 
 ### Friends and hosting (#92 phase 3, built)
@@ -855,6 +862,34 @@ Code: `cmd/launcher/settings_screen.go`.
   - **The name** is not typed in Settings: CHANGE opens the name card,
     so a name is checked and kept in one place.
 
+### What's new (#92 phase 6, built)
+
+Code: `cmd/launcher/news.go`; the notes are `cmd/launcher/notes.json`,
+built into the launcher. See "What's new" in
+[The launcher and releases](launcher.md#whats-new) for the file and the
+release step.
+
+- "What's new", "What changed in each version of Emberkeep.", then two
+  panels from y 132 to 56 above the bottom.
+- **Versions** (280 wide): VERSIONS, then a row 56 tall for each version,
+  newest first: "Version 0.2.0" and "15 Dec". The installed game's
+  version has a green INSTALLED tag. The chosen row has the active fill
+  and a 2 px gold outline; a row under the pointer has a lighter fill.
+  Rows that do not fit show the ones around the chosen one.
+- **Notes** (the rest, 672 wide at 1280): the version in Cinzel 28,
+  "Released 15 December 2026", the title, then NEW, BETTER and FIXED in
+  gold small caps, each item wrapped beside a gold dot. The grown-ups
+  line is dim at the end. Empty parts are left out.
+- **Scrolling:** notes taller than their panel are clipped to it, and
+  the mouse wheel, Page Up and Page Down scroll them. A thin bar at the
+  right shows where they are. At 1024x600 the notes of 0.2.0 scroll.
+- **Keys:** Up and Down (or Left and Right) choose a version; a click
+  chooses one; Esc goes Home.
+- **"next":** the notes of the release being made. A launcher of a
+  release shows it as its own version; a launcher built by hand shows
+  "Coming next" and "Not released yet".
+- `-snap FILE -screen news` takes a picture of What's new.
+
 ### What changes from the launcher of today
 
 | Change | State today |
@@ -864,7 +899,7 @@ Code: `cmd/launcher/settings_screen.go`.
 | The player's name saved and loaded | **Built** (`launcher.json`) |
 | **Recent hosts:** a list of servers joined before, so nobody types an address again | **Built**, in the old look: the join screen lists the last three servers that let you in, and a click fills the address |
 | **Settings** | **Built:** Player (the name) and Files and logs. Display and Sound wait for question E in #92 |
-| **Changelog** | Not built |
+| **Changelog** | **Built:** What's new, from `cmd/launcher/notes.json` (#92 phase 6) |
 | **Discord** link | Not built. There is no invitation link yet |
 | An explicit **Quit** | Not built. The window's own close button is used |
 | A clearer order of importance, and more even spacing | Not built |
@@ -977,8 +1012,8 @@ Tyson's to make. A session does not choose for him.
 6. **Weight** in the inventory: yes or no.
 7. **A name for a recent host,** given by the player: yes or no.
 8. **Discord:** the invitation link.
-9. **The changelog's source:** the notes of each release on GitHub, or a
-   file in the repository.
+9. Decided in #92: **the changelog's source** is a file in the
+   repository, `cmd/launcher/notes.json`, built into the launcher.
 10. **The launcher's window:** the system's own frame as today, or a frame
     the launcher draws itself, as the Version 1 picture shows.
 11. **A motto** under the name, if any.
@@ -996,7 +1031,7 @@ request, or a small stack. "Needs" is what must be merged first.
 | L1 | **The launcher in the new look,** in the chosen layout: status of the version, name, the three ways to play, Quit, a place for Logs | U0, decision 1 | After U0 |
 | L2 | **Recent hosts** in the launcher: kept, listed, joined with one press | — for the data; L1 for the look | Yes: the list in `launcher.json` and its tests need no new look |
 | L3 | **The launcher's Settings panel:** UI scale first. Resolution and full screen need the game to take them | U0, G6 | After U0 |
-| L4 | **Changelog and Discord** in the launcher | L1, decisions 8 and 9 | No |
+| L4 | **Changelog and Discord** in the launcher | L1, decisions 8 and 9 | The changelog is **built** (What's new). Discord waits for decision 8 |
 | G1 | **The build bar:** today's block hotbar drawn with the kit, with its slots, key hints, selected state and the "build mode" tag | U0 | **Built** |
 | G1b | **The two modes:** a mode in the game's state, B to change it, build mode refused off the player's own land, and one bar shown at a time. The fighting bar may be empty until combat exists | G1 | After G1 |
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |

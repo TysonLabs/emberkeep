@@ -55,6 +55,33 @@ func homeCard(h float32, compact bool) float32 {
 	return min(max(h-top-160, low), 480)
 }
 
+// The heights of the friends card: with HOST and JOIN one above the other,
+// or side by side.
+const (
+	friendsTall  = 164
+	friendsShort = 100
+)
+
+// homeRight gives the heights of Home's right column, beside a continue
+// card ch tall: the friends card, and the WHAT'S NEW card above it (0 when
+// it is not shown). WHAT'S NEW takes what the friends card leaves; the
+// friends card is the short one when the compact Home asks for it, or when
+// WHAT'S NEW would not fit beside the tall one. WHAT'S NEW is hidden when
+// it does not fit even then.
+func homeRight(ch float32, compact, news bool) (friends, whatsNew float32) {
+	friends = friendsTall
+	if compact {
+		friends = friendsShort
+	}
+	if !news || ch-newsCardGap-friendsShort < newsCardNeed {
+		return friends, 0
+	}
+	if ch-newsCardGap-friends < newsCardNeed {
+		friends = friendsShort
+	}
+	return friends, ch - newsCardGap - friends
+}
+
 // playLabel gives PLAY's words, and whether it can be pressed.
 func (u *ui) playLabel(s status) (string, bool) {
 	_, named := u.player()
@@ -152,23 +179,28 @@ func (u *ui) drawHome(s status, enter bool) {
 		k.Bar(kit.Rect{X: play.X, Y: play.Y + playH + 8, W: play.W, H: 6}, float32(s.done)/float32(s.of), kit.Gold)
 	}
 
+	// What's new, above playing with friends, as tall as the continue card
+	// leaves; the friends card is the short one when it would not fit.
+	rx := x + lw + columnGap
+	fh, nh := homeRight(ch, compact, len(u.notes) > 0)
+	fy := top
+	if nh > 0 {
+		u.newsCard(kit.Rect{X: rx, Y: top, W: rw, H: nh})
+		fy += nh + newsCardGap
+	}
+
 	// Playing with friends.
 	free := s.stage == ready && u.game == nil && !u.waiting
 	_, named := u.player()
-	rx := x + lw + columnGap
-	fh := float32(164)
-	if compact {
-		fh = 100
-	}
-	friends := kit.Rect{X: rx, Y: top, W: rw, H: fh}
+	friends := kit.Rect{X: rx, Y: fy, W: rw, H: fh}
 	k.Box(friends, kit.Panel, kit.Border, kit.BorderWidth)
-	k.Label(rx+24, top+20, "PLAY WITH FRIENDS", kit.Small, kit.Strong, kit.Gold)
-	host := kit.Rect{X: rx + 24, Y: top + 48, W: rw - 48, H: kit.ButtonHeight}
-	join := kit.Rect{X: rx + 24, Y: top + 104, W: rw - 48, H: kit.ButtonHeight}
-	if compact {
+	k.Label(rx+24, fy+20, "PLAY WITH FRIENDS", kit.Small, kit.Strong, kit.Gold)
+	host := kit.Rect{X: rx + 24, Y: fy + 48, W: rw - 48, H: kit.ButtonHeight}
+	join := kit.Rect{X: rx + 24, Y: fy + 104, W: rw - 48, H: kit.ButtonHeight}
+	if fh < friendsTall {
 		half := (rw - 48 - 12) / 2
-		host = kit.Rect{X: rx + 24, Y: top + 40, W: half, H: kit.ButtonHeight}
-		join = kit.Rect{X: rx + 24 + half + 12, Y: top + 40, W: half, H: kit.ButtonHeight}
+		host = kit.Rect{X: rx + 24, Y: fy + 40, W: half, H: kit.ButtonHeight}
+		join = kit.Rect{X: rx + 24 + half + 12, Y: fy + 40, W: half, H: kit.ButtonHeight}
 	}
 	if k.Button(host, "HOST A GAME", kit.Quiet, free && named && s.server != "") {
 		u.hostFromHome()

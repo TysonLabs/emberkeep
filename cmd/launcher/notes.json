@@ -1,0 +1,20 @@
+[
+  {
+    "version": "0.2.0",
+    "date": "2026-12-15",
+    "title": "A new menu and a fresh new look!",
+    "new": [
+      "Press Esc to open a new game menu with your Codex, progress, achievements and challenges.",
+      "Fill your Codex by finding things: hit the dummy, place blocks and visit your hearth."
+    ],
+    "better": [
+      "Your hits feel mightier, with a shake, flying bits and cracks from your shield slam.",
+      "The launcher has a big PLAY button and shiny new screens for worlds, friends and settings.",
+      "Make the window any size, or press F11 for full screen."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: Codex finds, stats and achievements are kept for the current play session only, for now."
+  }
+]
