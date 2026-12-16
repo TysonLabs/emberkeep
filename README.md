@@ -83,6 +83,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Left mouse button | Break blocks. Hold to keep breaking. In fighting mode: swing, or use the skill that is aimed | Break blocks |
 | Right mouse button | Place blocks. Hold to keep placing. In fighting mode: cancel the skill that is aimed | Place blocks |
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam | Pick the block to place |
+| Click a slot of the build bar | Pick that block (third person) | |
 | R | Change the brush size | The same |
 | B | Change between build mode and fighting mode | The same |
 | T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home | The same |
@@ -114,6 +115,7 @@ The cursor is free until you hold a mouse button.
 | Click the left mouse button | Break the blocks under the cursor. In fighting mode: swing, or use the skill that is aimed |
 | Click the right mouse button | Place blocks against the blocks under the cursor. In fighting mode: cancel the skill that is aimed |
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam |
+| Click a slot of the build bar | Pick that block. The click breaks and places nothing |
 | R | Change the brush size |
 | B | Change between build mode and fighting mode |
 | T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home |

@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -129,4 +130,44 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 		w := k.Measure(name, ui.Small, ui.Plain)
 		k.Label(p.slots[i].X+(ui.SlotSize-w)/2, p.names, name, ui.Small, ui.Plain, colour)
 	}
+}
+
+// slotUnder gives the build bar's slot under a point of the screen, in
+// pixels, or -1 for none.
+func (s *scene) slotUnder(at rl.Vector2) int {
+	if s.hud == nil {
+		return -1
+	}
+	k := s.hud
+	return slotAt(planBar(len(build.Palette), k.W(), k.H()), at.X/k.Scale(), at.Y/k.Scale())
+}
+
+// slotAt gives the slot of a bar under a point, in design units, or -1.
+func slotAt(p barPlan, x, y float32) int {
+	for i, r := range p.slots {
+		if r.Has(x, y) {
+			return i
+		}
+	}
+	return -1
+}
+
+// pointerFree says whether the pointer is the player's to point with: in
+// third person, on foot, with no button held and no menu open.
+func (g *game) pointerFree(captured bool) bool {
+	return g.third && !g.flying && !captured && !g.at.menu
+}
+
+// barClick takes the clicks of a frame in third person. A click that began
+// on the build bar is for the bar, not the world: a left click picks the
+// slot, and neither click digs or places. It gives what is left for the
+// world.
+func (g *game) barClick(dig, place bool) (bool, bool) {
+	if g.onSlot == 0 || !(dig || place) {
+		return dig, place
+	}
+	if dig {
+		g.slot = g.onSlot - 1
+	}
+	return false, false
 }

@@ -54,6 +54,9 @@ type Kit struct {
 	// shown says the kit only shows: the pointer and the keys belong to
 	// the game, as they do while a player walks and builds.
 	shown bool
+	// hovers says that a kit that only shows still follows the pointer,
+	// so that a part under it looks hovered. Nothing is used by it.
+	hovers bool
 }
 
 type tip struct {
@@ -111,12 +114,21 @@ func (k *Kit) H() float32 { return float32(rl.GetScreenHeight()) / k.scale }
 // typed stay the game's. A menu turns it off.
 func (k *Kit) ShowOnly(on bool) { k.shown = on }
 
+// Hovers says whether a kit that only shows follows the pointer: a part
+// under it looks hovered, but no part is used and no key is read. The game
+// does what a click on the HUD does. See issue #81.
+func (k *Kit) Hovers(on bool) { k.hovers = on }
+
 // Begin starts a frame: it reads the pointer and the keys.
 func (k *Kit) Begin() {
 	k.caretT += rl.GetFrameTime()
 	k.tip = nil
 	if k.shown {
 		k.mx, k.my = -1, -1 // on no part
+		if k.hovers {
+			m := rl.GetMousePosition()
+			k.mx, k.my = m.X/k.scale, m.Y/k.scale
+		}
 		k.down, k.released, k.activate, k.erase, k.keys = false, false, false, false, false
 		k.typed = k.typed[:0]
 		k.focus.begin(0)
