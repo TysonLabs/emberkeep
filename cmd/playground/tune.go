@@ -1,7 +1,10 @@
 package main
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
@@ -10,6 +13,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 )
 
 // Tuning the effects (issue #131): T opens a panel of every number of the
@@ -24,13 +28,13 @@ type setting struct {
 	lo, hi      float64 // the slider's ends; a typed value may go past them where the file allows
 	whole       bool    // a count, set in whole numbers
 	colour      bool    // a colour, typed as #RRGGBB
-	num         func(s *impact.Settings) *float64
-	count       func(s *impact.Settings) *int
-	text        func(s *impact.Settings) *string
+	num         func(s *tunables) *float64
+	count       func(s *tunables) *int
+	text        func(s *tunables) *string
 }
 
 // value gives a setting's value as a number (0 for a colour).
-func (t setting) value(s *impact.Settings) float64 {
+func (t setting) value(s *tunables) float64 {
 	switch {
 	case t.num != nil:
 		return *t.num(s)
@@ -41,7 +45,7 @@ func (t setting) value(s *impact.Settings) float64 {
 }
 
 // set sets a setting to a number, rounded for a count.
-func (t setting) set(s *impact.Settings, v float64) {
+func (t setting) set(s *tunables, v float64) {
 	switch {
 	case t.num != nil:
 		*t.num(s) = v
@@ -51,7 +55,7 @@ func (t setting) set(s *impact.Settings, v float64) {
 }
 
 // shown gives a setting's value as the panel shows it.
-func (t setting) shown(s *impact.Settings) string {
+func (t setting) shown(s *tunables) string {
 	if t.colour {
 		return *t.text(s)
 	}
@@ -82,80 +86,87 @@ func (t setting) step(fine, coarse bool) float64 {
 }
 
 // tuneRows lists the settings, in the order of the file.
-func tuneRows(s *impact.Settings) []setting {
+func tuneRows(s *tunables) []setting {
 	var rows []setting
 	kinds := []struct {
 		name string
-		of   func(*impact.Settings) *impact.KindFile
+		of   func(*tunables) *impact.KindFile
 	}{
-		{"light", func(s *impact.Settings) *impact.KindFile { return &s.Kinds.Light }},
-		{"heavy", func(s *impact.Settings) *impact.KindFile { return &s.Kinds.Heavy }},
-		{"ground", func(s *impact.Settings) *impact.KindFile { return &s.Kinds.Ground }},
+		{"light", func(s *tunables) *impact.KindFile { return &s.FX.Kinds.Light }},
+		{"heavy", func(s *tunables) *impact.KindFile { return &s.FX.Kinds.Heavy }},
+		{"ground", func(s *tunables) *impact.KindFile { return &s.FX.Kinds.Ground }},
 	}
 	for _, k := range kinds {
 		of := k.of
 		g := "hit: " + k.name
 		rows = append(rows,
-			setting{group: g, name: "hold ms", hi: 300, num: func(s *impact.Settings) *float64 { return &of(s).HoldMS }},
-			setting{group: g, name: "shake px", hi: 20, num: func(s *impact.Settings) *float64 { return &of(s).ShakePX }},
-			setting{group: g, name: "shake ms", hi: 600, num: func(s *impact.Settings) *float64 { return &of(s).ShakeMS }},
-			setting{group: g, name: "pieces", hi: 40, whole: true, count: func(s *impact.Settings) *int { return &of(s).Pieces }},
-			setting{group: g, name: "puffs", hi: 16, whole: true, count: func(s *impact.Settings) *int { return &of(s).Puffs }},
-			setting{group: g, name: "flash ms", hi: 600, num: func(s *impact.Settings) *float64 { return &of(s).FlashMS }},
+			setting{group: g, name: "hold ms", hi: 300, num: func(s *tunables) *float64 { return &of(s).HoldMS }},
+			setting{group: g, name: "shake px", hi: 20, num: func(s *tunables) *float64 { return &of(s).ShakePX }},
+			setting{group: g, name: "shake ms", hi: 600, num: func(s *tunables) *float64 { return &of(s).ShakeMS }},
+			setting{group: g, name: "pieces", hi: 40, whole: true, count: func(s *tunables) *int { return &of(s).Pieces }},
+			setting{group: g, name: "puffs", hi: 16, whole: true, count: func(s *tunables) *int { return &of(s).Puffs }},
+			setting{group: g, name: "flash ms", hi: 600, num: func(s *tunables) *float64 { return &of(s).FlashMS }},
 		)
 	}
-	f := func(group, name string, hi float64, p func(*impact.Settings) *float64) {
+	f := func(group, name string, hi float64, p func(*tunables) *float64) {
 		rows = append(rows, setting{group: group, name: name, hi: hi, num: p})
 	}
-	n := func(group, name string, lo, hi float64, p func(*impact.Settings) *int) {
+	n := func(group, name string, lo, hi float64, p func(*tunables) *int) {
 		rows = append(rows, setting{group: group, name: name, lo: lo, hi: hi, whole: true, count: p})
 	}
-	c := func(group, name string, p func(*impact.Settings) *string) {
+	c := func(group, name string, p func(*tunables) *string) {
 		rows = append(rows, setting{group: group, name: name, colour: true, text: p})
 	}
-	f("debris", "life ms", 2000, func(s *impact.Settings) *float64 { return &s.Debris.LifeMS })
-	f("debris", "whole ms", 2000, func(s *impact.Settings) *float64 { return &s.Debris.WholeMS })
-	f("debris", "gravity", 60, func(s *impact.Settings) *float64 { return &s.Debris.Gravity })
-	f("debris", "out least", 12, func(s *impact.Settings) *float64 { return &s.Debris.OutBlocksS[0] })
-	f("debris", "out most", 12, func(s *impact.Settings) *float64 { return &s.Debris.OutBlocksS[1] })
-	f("debris", "up least", 12, func(s *impact.Settings) *float64 { return &s.Debris.UpBlocksS[0] })
-	f("debris", "up most", 12, func(s *impact.Settings) *float64 { return &s.Debris.UpBlocksS[1] })
-	f("debris", "spread rad", math.Pi, func(s *impact.Settings) *float64 { return &s.Debris.SpreadRadians })
-	for i := range s.Debris.SizesBlocks {
-		f("debris", fmt.Sprintf("size %d", i+1), 1, func(s *impact.Settings) *float64 {
-			if i >= len(s.Debris.SizesBlocks) {
+	f("debris", "life ms", 2000, func(s *tunables) *float64 { return &s.FX.Debris.LifeMS })
+	f("debris", "whole ms", 2000, func(s *tunables) *float64 { return &s.FX.Debris.WholeMS })
+	f("debris", "gravity", 60, func(s *tunables) *float64 { return &s.FX.Debris.Gravity })
+	f("debris", "out least", 12, func(s *tunables) *float64 { return &s.FX.Debris.OutBlocksS[0] })
+	f("debris", "out most", 12, func(s *tunables) *float64 { return &s.FX.Debris.OutBlocksS[1] })
+	f("debris", "up least", 12, func(s *tunables) *float64 { return &s.FX.Debris.UpBlocksS[0] })
+	f("debris", "up most", 12, func(s *tunables) *float64 { return &s.FX.Debris.UpBlocksS[1] })
+	f("debris", "spread rad", math.Pi, func(s *tunables) *float64 { return &s.FX.Debris.SpreadRadians })
+	for i := range s.FX.Debris.SizesBlocks {
+		f("debris", fmt.Sprintf("size %d", i+1), 1, func(s *tunables) *float64 {
+			if i >= len(s.FX.Debris.SizesBlocks) {
 				return new(float64) // the list was made shorter by undo or a read
 			}
-			return &s.Debris.SizesBlocks[i]
+			return &s.FX.Debris.SizesBlocks[i]
 		})
 	}
-	f("debris", "spin turns/s", 6, func(s *impact.Settings) *float64 { return &s.Debris.SpinTurnsS })
-	f("debris", "bounce", 1, func(s *impact.Settings) *float64 { return &s.Debris.BounceShare })
-	f("debris", "edge shade", 1, func(s *impact.Settings) *float64 { return &s.Debris.EdgeShade })
-	n("debris", "most", 1, 256, func(s *impact.Settings) *int { return &s.Debris.Most })
-	f("dust", "life ms", 2000, func(s *impact.Settings) *float64 { return &s.Dust.LifeMS })
-	f("dust", "rise blocks", 2, func(s *impact.Settings) *float64 { return &s.Dust.RiseBlocks })
-	f("dust", "size start", 3, func(s *impact.Settings) *float64 { return &s.Dust.SizeBlocks[0] })
-	f("dust", "size end", 3, func(s *impact.Settings) *float64 { return &s.Dust.SizeBlocks[1] })
-	f("dust", "spread blocks", 3, func(s *impact.Settings) *float64 { return &s.Dust.SpreadBlocks })
-	n("dust", "most", 1, 128, func(s *impact.Settings) *int { return &s.Dust.Most })
-	f("flash", "opacity", 1, func(s *impact.Settings) *float64 { return &s.Flash.Opacity })
-	c("flash", "colour", func(s *impact.Settings) *string { return &s.Flash.Colour })
-	n("cracks", "blocks", 0, 24, func(s *impact.Settings) *int { return &s.Cracks.Blocks })
-	f("cracks", "stay ms", 60000, func(s *impact.Settings) *float64 { return &s.Cracks.StayMS })
-	f("cracks", "fade ms", 5000, func(s *impact.Settings) *float64 { return &s.Cracks.FadeMS })
-	n("cracks", "most", 1, 256, func(s *impact.Settings) *int { return &s.Cracks.Most })
-	c("ground shape", "colour", func(s *impact.Settings) *string { return &s.Shape.Colour })
-	c("ground shape", "edge dark", func(s *impact.Settings) *string { return &s.Shape.EdgeDark })
-	c("ground shape", "edge pale", func(s *impact.Settings) *string { return &s.Shape.EdgePale })
-	f("ground shape", "aim fill", 1, func(s *impact.Settings) *float64 { return &s.Shape.AimFill })
-	f("ground shape", "blow fill", 1, func(s *impact.Settings) *float64 { return &s.Shape.BlowFill })
-	f("ground shape", "hit fill", 1, func(s *impact.Settings) *float64 { return &s.Shape.HitFill })
-	f("ground shape", "hit glow ms", 600, func(s *impact.Settings) *float64 { return &s.Shape.HitGlowMS })
-	f("ground shape", "hit fade ms", 600, func(s *impact.Settings) *float64 { return &s.Shape.HitFadeMS })
-	f("target", "flash ms", 400, func(s *impact.Settings) *float64 { return &s.Target.FlashMS })
-	f("target", "rock ms", 1500, func(s *impact.Settings) *float64 { return &s.Target.RockMS })
-	f("target", "rock degrees", 45, func(s *impact.Settings) *float64 { return &s.Target.RockDegrees })
+	f("debris", "spin turns/s", 6, func(s *tunables) *float64 { return &s.FX.Debris.SpinTurnsS })
+	f("debris", "bounce", 1, func(s *tunables) *float64 { return &s.FX.Debris.BounceShare })
+	f("debris", "edge shade", 1, func(s *tunables) *float64 { return &s.FX.Debris.EdgeShade })
+	n("debris", "most", 1, 256, func(s *tunables) *int { return &s.FX.Debris.Most })
+	f("dust", "life ms", 2000, func(s *tunables) *float64 { return &s.FX.Dust.LifeMS })
+	f("dust", "rise blocks", 2, func(s *tunables) *float64 { return &s.FX.Dust.RiseBlocks })
+	f("dust", "size start", 3, func(s *tunables) *float64 { return &s.FX.Dust.SizeBlocks[0] })
+	f("dust", "size end", 3, func(s *tunables) *float64 { return &s.FX.Dust.SizeBlocks[1] })
+	f("dust", "spread blocks", 3, func(s *tunables) *float64 { return &s.FX.Dust.SpreadBlocks })
+	n("dust", "most", 1, 128, func(s *tunables) *int { return &s.FX.Dust.Most })
+	f("flash", "opacity", 1, func(s *tunables) *float64 { return &s.FX.Flash.Opacity })
+	c("flash", "colour", func(s *tunables) *string { return &s.FX.Flash.Colour })
+	n("cracks", "blocks", 0, 24, func(s *tunables) *int { return &s.FX.Cracks.Blocks })
+	f("cracks", "stay ms", 60000, func(s *tunables) *float64 { return &s.FX.Cracks.StayMS })
+	f("cracks", "fade ms", 5000, func(s *tunables) *float64 { return &s.FX.Cracks.FadeMS })
+	n("cracks", "most", 1, 256, func(s *tunables) *int { return &s.FX.Cracks.Most })
+	c("ground shape", "colour", func(s *tunables) *string { return &s.FX.Shape.Colour })
+	c("ground shape", "edge dark", func(s *tunables) *string { return &s.FX.Shape.EdgeDark })
+	c("ground shape", "edge pale", func(s *tunables) *string { return &s.FX.Shape.EdgePale })
+	f("ground shape", "aim fill", 1, func(s *tunables) *float64 { return &s.FX.Shape.AimFill })
+	f("ground shape", "blow fill", 1, func(s *tunables) *float64 { return &s.FX.Shape.BlowFill })
+	f("ground shape", "hit fill", 1, func(s *tunables) *float64 { return &s.FX.Shape.HitFill })
+	f("ground shape", "hit glow ms", 600, func(s *tunables) *float64 { return &s.FX.Shape.HitGlowMS })
+	f("ground shape", "hit fade ms", 600, func(s *tunables) *float64 { return &s.FX.Shape.HitFadeMS })
+	f("target", "flash ms", 400, func(s *tunables) *float64 { return &s.FX.Target.FlashMS })
+	f("target", "rock ms", 1500, func(s *tunables) *float64 { return &s.FX.Target.RockMS })
+	f("target", "rock degrees", 45, func(s *tunables) *float64 { return &s.FX.Target.RockDegrees })
+	for _, side := range []string{"right", "left"} {
+		left := side == "left"
+		for _, fl := range viewmodel.Fields {
+			rows = append(rows, setting{group: "first person: " + side, name: fl.Name, lo: fl.Lo, hi: fl.Hi,
+				num: func(s *tunables) *float64 { return fl.Of(s.View.Side(left)) }})
+		}
+	}
 	return rows
 }
 
@@ -168,8 +179,8 @@ type tuning struct {
 	text        string // what has been typed
 	drag        bool   // a slider is being dragged
 	dragChanged bool   // this press has made a valid change and recorded its undo
-	dragFrom    impact.Settings
-	from        impact.Settings
+	dragFrom    tunables
+	from        tunables
 }
 
 // toggleTune opens or closes the tuning panel. Opening it shows the hit
@@ -190,17 +201,17 @@ func (v *viewer) toggleTune() {
 		fx.on = true
 		v.preview(fx)
 	}
-	v.tune = tuning{on: true, row: v.tune.row, from: impact.Tuned()}
+	v.tune = tuning{on: true, row: v.tune.row, from: tunedNow()}
 }
 
 // retune puts changed settings in use, once they pass the same checks as
 // the file, and lays the movement out again: the hold of a hit changes
 // its timing. A change that fails changes nothing and says why.
-func (v *viewer) retune(done string, change func(s *impact.Settings)) {
-	was := impact.Tuned()
-	s := cloneSettings(was)
+func (v *viewer) retune(done string, change func(s *tunables)) {
+	was := tunedNow()
+	s := cloneTunables(was)
 	change(&s)
-	checked, err := impact.ReadSettings("impact.json", impact.WriteSettings(s))
+	checked, err := checkTunables(s)
 	if err != nil {
 		v.ed.say(err.Error(), true)
 		return
@@ -208,15 +219,44 @@ func (v *viewer) retune(done string, change func(s *impact.Settings)) {
 	v.ed.undo = append(v.ed.undo, snapshot{settings: &was})
 	v.ed.redo = nil
 	v.ed.tuned = true
-	impact.Use(checked)
+	checked.use()
 	v.relayout()
 	v.ed.say(done, false)
 }
 
-// cloneSettings copies settings, sharing nothing.
-func cloneSettings(s impact.Settings) impact.Settings {
-	s.Debris.SizesBlocks = append([]float64(nil), s.Debris.SizesBlocks...)
-	return s
+// tunables are what the tuning panel tunes: the effect settings, and
+// where the first-person arms are placed.
+type tunables struct {
+	FX   impact.Settings
+	View viewmodel.Settings
+}
+
+// tunedNow gives what is in use.
+func tunedNow() tunables { return tunables{impact.Tuned(), viewmodel.Tuned()} }
+
+// cloneTunables copies settings, sharing nothing.
+func cloneTunables(t tunables) tunables {
+	t.FX.Debris.SizesBlocks = append([]float64(nil), t.FX.Debris.SizesBlocks...)
+	return t
+}
+
+// checkTunables passes settings through the same checks as their files.
+func checkTunables(t tunables) (tunables, error) {
+	fx, err := impact.ReadSettings("impact.json", impact.WriteSettings(t.FX))
+	if err != nil {
+		return tunables{}, err
+	}
+	view, err := viewmodel.Read("viewmodel.json", viewmodel.Write(t.View))
+	if err != nil {
+		return tunables{}, err
+	}
+	return tunables{fx, view}, nil
+}
+
+// use puts checked settings in use.
+func (t tunables) use() {
+	impact.Use(t.FX)
+	viewmodel.Use(t.View)
 }
 
 // tuneKeys acts on the keys while the tuning panel is open.
@@ -241,7 +281,7 @@ func (v *viewer) tuneKeys() {
 		}
 		return
 	}
-	rows := tuneRows(ptr(impact.Tuned()))
+	rows := tuneRows(ptr(tunedNow()))
 	shift := rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
 	ctrl := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)
 	pressed := func(k int32) bool { return rl.IsKeyPressed(k) || rl.IsKeyPressedRepeat(k) }
@@ -254,7 +294,7 @@ func (v *viewer) tuneKeys() {
 	v.tune.row = min(v.tune.row, len(rows)-1)
 	r := rows[v.tune.row]
 	if by := btoi(pressed(rl.KeyRight)) - btoi(pressed(rl.KeyLeft)); by != 0 && !r.colour {
-		v.retune(r.group+" "+r.name, func(s *impact.Settings) { r.set(s, r.value(s)+float64(by)*r.step(shift, ctrl)) })
+		v.retune(r.group+" "+r.name, func(s *tunables) { r.set(s, r.value(s)+float64(by)*r.step(shift, ctrl)) })
 	}
 	if rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter) {
 		v.tune.typing, v.tune.text = true, ""
@@ -263,9 +303,9 @@ func (v *viewer) tuneKeys() {
 	if rl.IsKeyPressed(rl.KeyBackspace) {
 		from := v.tune.from
 		if shift {
-			v.retune("every setting put back", func(s *impact.Settings) { *s = cloneSettings(from) })
+			v.retune("every setting put back", func(s *tunables) { *s = cloneTunables(from) })
 		} else {
-			v.retune(r.group+" "+r.name+" put back", func(s *impact.Settings) {
+			v.retune(r.group+" "+r.name+" put back", func(s *tunables) {
 				if r.colour {
 					*r.text(s) = *r.text(&from)
 				} else {
@@ -278,14 +318,14 @@ func (v *viewer) tuneKeys() {
 
 // typedSetting sets the chosen setting to what was typed.
 func (v *viewer) typedSetting(text string) {
-	rows := tuneRows(ptr(impact.Tuned()))
+	rows := tuneRows(ptr(tunedNow()))
 	r := rows[min(v.tune.row, len(rows)-1)]
 	if r.colour {
 		text = strings.ToUpper(strings.TrimSpace(text))
 		if !strings.HasPrefix(text, "#") {
 			text = "#" + text
 		}
-		v.retune(r.group+" "+r.name, func(s *impact.Settings) { *r.text(s) = text })
+		v.retune(r.group+" "+r.name, func(s *tunables) { *r.text(s) = text })
 		return
 	}
 	n, ok := typed(text)
@@ -293,10 +333,10 @@ func (v *viewer) typedSetting(text string) {
 		v.ed.say(fmt.Sprintf("%q is not a number", text), true)
 		return
 	}
-	v.retune(r.group+" "+r.name, func(s *impact.Settings) { r.set(s, n) })
+	v.retune(r.group+" "+r.name, func(s *tunables) { r.set(s, n) })
 }
 
-func ptr(s impact.Settings) *impact.Settings { return &s }
+func ptr(s tunables) *tunables { return &s }
 
 // The tuning panel, at the right of the window, above the time bar.
 func tuneRect(w, h int) rl.Rectangle {
@@ -325,7 +365,7 @@ func (v *viewer) tuneMouse() bool {
 	}
 	panel := tuneRect(rl.GetScreenWidth(), rl.GetScreenHeight())
 	at := rl.GetMousePosition()
-	rows := tuneRows(ptr(impact.Tuned()))
+	rows := tuneRows(ptr(tunedNow()))
 	shown := tuneShown(panel)
 	over := rl.CheckCollisionPointRec(at, panel)
 	var wheelUsed bool
@@ -353,7 +393,7 @@ func (v *viewer) tuneMouse() bool {
 			v.tune.drag = !rows[i].colour && rl.CheckCollisionPointRec(at, grab)
 			if v.tune.drag {
 				v.tune.dragChanged = false
-				v.tune.dragFrom = cloneSettings(impact.Tuned())
+				v.tune.dragFrom = cloneTunables(tunedNow())
 			}
 		}
 	}
@@ -370,24 +410,24 @@ func (v *viewer) tuneMouse() bool {
 // dragSetting applies one position of a slider drag. The settings at the
 // press are recorded only when the drag first reaches a valid new value.
 func (v *viewer) dragSetting(r setting, want float64) {
-	current := impact.Tuned()
-	next := cloneSettings(current)
+	current := tunedNow()
+	next := cloneTunables(current)
 	r.set(&next, want)
 	if r.value(&next) == r.value(&current) {
 		return
 	}
-	checked, err := impact.ReadSettings("impact.json", impact.WriteSettings(next))
+	checked, err := checkTunables(next)
 	if err != nil {
 		v.ed.say(err.Error(), true)
 		return
 	}
 	if !v.tune.dragChanged {
-		before := cloneSettings(v.tune.dragFrom)
+		before := cloneTunables(v.tune.dragFrom)
 		v.ed.undo = append(v.ed.undo, snapshot{settings: &before})
 		v.ed.redo = nil
 		v.tune.dragChanged = true
 	}
-	impact.Use(checked)
+	checked.use()
 	v.ed.tuned = true
 	v.relayout()
 	v.ed.say(r.group+" "+r.name, false)
@@ -398,7 +438,7 @@ func (v *viewer) drawTune() {
 	if !v.tune.on {
 		return
 	}
-	s := impact.Tuned()
+	s := tunedNow()
 	rows := tuneRows(&s)
 	panel := tuneRect(rl.GetScreenWidth(), rl.GetScreenHeight())
 	rl.DrawRectangleRec(panel, panelBack)
@@ -451,18 +491,45 @@ func (v *viewer) drawTune() {
 	}
 }
 
-// saveSettings writes the effect settings into the -data folder.
-func saveSettings() (string, error) {
-	path := filepath.Join(devData.Path(), "effects", "impact.json")
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return "", err
+// saveSettings writes into the -data folder each settings file whose
+// settings differ from the folder's (or, with no file, the program's).
+func saveSettings() ([]string, error) {
+	now := tunedNow()
+	var saved []string
+	for _, f := range []struct {
+		name    string
+		b       []byte
+		builtIn func() ([]byte, error)
+		check   func(string, []byte) error
+	}{
+		{"effects/impact.json", impact.WriteSettings(now.FX),
+			func() ([]byte, error) { s, err := impact.BuiltInSettings(); return impact.WriteSettings(s), err },
+			func(p string, b []byte) error { _, err := impact.ReadSettings(p, b); return err }},
+		{"viewmodel/viewmodel.json", viewmodel.Write(now.View),
+			func() ([]byte, error) { s, err := viewmodel.BuiltIn(); return viewmodel.Write(s), err },
+			func(p string, b []byte) error { _, err := viewmodel.Read(p, b); return err }},
+	} {
+		path := filepath.Join(devData.Path(), filepath.FromSlash(f.name))
+		was, err := os.ReadFile(path)
+		if errors.Is(err, fs.ErrNotExist) {
+			was, err = f.builtIn()
+		}
+		if err != nil {
+			return saved, err
+		}
+		if bytes.Equal(was, f.b) {
+			continue
+		}
+		if err := f.check(path, f.b); err != nil {
+			return saved, err
+		}
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return saved, err
+		}
+		if err := writeFileWhole(path, f.b); err != nil {
+			return saved, err
+		}
+		saved = append(saved, path)
 	}
-	b := impact.WriteSettings(impact.Tuned())
-	if _, err := impact.ReadSettings(path, b); err != nil {
-		return "", err
-	}
-	if err := writeFileWhole(path, b); err != nil {
-		return "", err
-	}
-	return path, nil
+	return saved, nil
 }

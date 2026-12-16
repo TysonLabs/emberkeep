@@ -8,6 +8,7 @@
 //
 //	DIR/animation/*.json   one clip file for each action (all of them)
 //	DIR/effects/impact.json   the effect settings
+//	DIR/viewmodel/viewmodel.json  where the first-person arms are placed
 //
 // A part that is not in the folder comes from the program. Nothing is put
 // in use until every part read is good, so a mistake never leaves the game
@@ -24,9 +25,11 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -37,7 +40,11 @@ const Every = 0.3
 const (
 	animationDir = "animation"
 	effectsFile  = "effects/impact.json"
+	viewFile     = "viewmodel/viewmodel.json"
 )
+
+// dataFiles are the data files read one by one, besides the clips' folder.
+var dataFiles = []string{effectsFile, viewFile}
 
 // Dir is a data folder in use.
 type Dir struct {
@@ -99,9 +106,26 @@ func (d *Dir) load() error {
 	if err != nil {
 		return err
 	}
+	view, err := d.viewmodel()
+	if err != nil {
+		return err
+	}
 	pose.UseClips(clips)
 	impact.Use(settings)
+	viewmodel.Use(view)
 	return nil
+}
+
+func (d *Dir) viewmodel() (viewmodel.Settings, error) {
+	path := filepath.Join(d.path, filepath.FromSlash(viewFile))
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return viewmodel.BuiltIn()
+	}
+	if err != nil {
+		return viewmodel.Settings{}, err
+	}
+	return viewmodel.Read(path, b)
 }
 
 func (d *Dir) clips() (map[string]*pose.Action, error) {
@@ -132,12 +156,16 @@ func (d *Dir) settings() (impact.Settings, error) {
 	return impact.ReadSettings(path, b)
 }
 
-// stamp sums up the files of both parts that are read: the name, size and
+// stamp sums up the files of every part that is read: the name, size and
 // time of each.
 // Two stamps differ when a file was added, taken away or written.
 func (d *Dir) stamp() string {
 	var lines []string
-	for _, part := range []string{animationDir, filepath.Dir(effectsFile)} {
+	parts := []string{animationDir}
+	for _, f := range dataFiles {
+		parts = append(parts, filepath.Dir(f))
+	}
+	for _, part := range parts {
 		files, err := os.ReadDir(filepath.Join(d.path, part))
 		if err != nil {
 			lines = append(lines, part+"\x00none")
@@ -146,7 +174,7 @@ func (d *Dir) stamp() string {
 		for _, f := range files {
 			// Only the files the folder is read for: a folder of other
 			// files (notes, an editor's copies) costs nothing to watch.
-			if filepath.Ext(f.Name()) != ".json" || (part != animationDir && f.Name() != filepath.Base(effectsFile)) {
+			if filepath.Ext(f.Name()) != ".json" || (part != animationDir && !slices.Contains(dataFiles, part+"/"+f.Name())) {
 				continue
 			}
 			// Reading a data file follows a symbolic link, so the stamp must

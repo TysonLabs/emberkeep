@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
@@ -253,5 +254,39 @@ func TestOtherFilesAreNotWatched(t *testing.T) {
 	d.Poll(Every)
 	if read, err := d.Poll(Every); read || err != nil {
 		t.Errorf("a file that is not read made the folder be read again: %v %v", read, err)
+	}
+}
+
+func TestTheViewmodelFileIsReadAndWatched(t *testing.T) {
+	t.Cleanup(func() {
+		s, _ := viewmodel.BuiltIn()
+		viewmodel.Use(s)
+	})
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "viewmodel"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	s, _ := viewmodel.BuiltIn()
+	s.Right.Scale = 1.5
+	path := filepath.Join(dir, "viewmodel", "viewmodel.json")
+	if err := os.WriteFile(path, viewmodel.Write(s), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := viewmodel.Tuned().Right.Scale; got != 1.5 {
+		t.Fatalf("right scale %v after Open, want 1.5", got)
+	}
+	s.Right.Scale = 2
+	if err := os.WriteFile(path, viewmodel.Write(s), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if got := viewmodel.Tuned().Right.Scale; got != 2 {
+		t.Errorf("right scale %v after a change, want 2", got)
 	}
 }

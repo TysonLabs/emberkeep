@@ -106,8 +106,12 @@ type viewer struct {
 	looked  float64 // seconds since the last look at the folder
 	trouble string  // what the last read of the folder reported
 
-	ed   editor // the clip editor
-	tune tuning // the effect settings' panel
+	ed     editor // the clip editor
+	tune   tuning // the effect settings' panel
+	view   int    // third person, first person, or both side by side (V)
+	noHelp bool   // the keys are hidden (F1); first person starts so
+	fp     firstPerson
+	side   figure.Canvas // the third-person view, beside the first
 
 	dataTrouble string  // a mistake in the -data folder, until it is mended
 	dataNote    float64 // seconds the window still says the -data folder was read
@@ -283,6 +287,16 @@ func (v *viewer) keys() {
 	}
 	if !mod && rl.IsKeyPressed(rl.KeyT) {
 		v.toggleTune()
+	}
+	if !mod && rl.IsKeyPressed(rl.KeyV) && v.beast.Kind == nil {
+		v.view = (v.view + 1) % viewCount
+		v.noHelp = v.view != thirdView // the keys would lie over the arms
+	}
+	if rl.IsKeyPressed(rl.KeyF1) {
+		v.noHelp = !v.noHelp
+	}
+	if !mod && rl.IsKeyPressed(rl.KeyO) {
+		v.fp.overlay = !v.fp.overlay
 	}
 	if rl.IsKeyPressed(rl.KeyE) {
 		fx := v.fx
@@ -533,6 +547,9 @@ func (v *viewer) words() {
 	if v.tune.on {
 		columns[1] = tuneHelp
 	}
+	if v.noHelp {
+		columns = [2][]string{{"F1  the keys"}, nil}
+	}
 	for _, help := range columns {
 		wide := int32(0)
 		for i, l := range help {
@@ -586,11 +603,13 @@ var helpColumns = [2][]string{{
 	"E  the hit as the game shows it",
 	"G  the ground, with E",
 	"M  reduced motion, with E",
+	"V  first person, side by side, third",
+	"O  the safe areas, in first person",
 }}
 
 // tuneHelp takes the place of the second column while tuning the effects.
 var tuneHelp = []string{
-	"up, down  the setting (wheel scrolls)",
+	"up, down  the setting (wheel chooses)",
 	"left, right  change it (shift finer, ctrl ten times)",
 	"drag a slider  set it",
 	"enter  type a value (a colour as #RRGGBB)",
@@ -622,7 +641,7 @@ var poseHelp = []string{
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, skeleton, tune bool, fx preview) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, skeleton, tune bool, view int, overlay bool, fx preview) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -642,6 +661,8 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	if skeleton {
 		v.bones = 2
 	}
+	v.view, v.fp.overlay = view, overlay
+	v.noHelp = view != thirdView
 	v.load()
 	defer func() { figure.Unload(v.models) }()
 	if err := v.chooseHold(hold); err != nil {
@@ -688,6 +709,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		return err
 	}
 	defer st.unload()
+	defer v.fp.world.Unload()
+	defer v.fp.arms.Unload()
+	defer v.side.Unload()
 	for frame := 0; !rl.WindowShouldClose(); frame++ {
 		dt := float64(rl.GetFrameTime())
 		if snap != "" {
@@ -747,10 +771,35 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		if !fx {
 			st.paint(ground)
 		}
-		st.light(s)
+		// The first-person view shakes as the game's does.
+		var swayX, swayY float32
+		if fx && !v.fx.reduced {
+			swayX, swayY = v.mo.felt.Sway(eyeFieldOfView)
+		}
+		view := v.view
+		if m.Kind != nil {
+			view = thirdView // a creature has no eyes to see through yet
+		}
+		sw, sh := float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight())
 		rl.ClearBackground(sky)
-		st.scene(s, from, at)
-		if v.bones > 0 || v.posed.on {
+		switch view {
+		case firstView:
+			v.drawFirst(st, s, who, swayX, swayY, fpBox(0, 0, sw, sh), frame)
+		case bothView:
+			box := fpBox(sw/2, 0, sw/2, sh)
+			v.drawFirst(st, s, who, swayX, swayY, box, frame)
+			third := rl.NewRectangle(0, box.Y, sw/2, box.Height)
+			st.light(s)
+			v.side.Begin(int32(third.Width), int32(third.Height))
+			rl.ClearBackground(sky)
+			st.scene(s, from, at)
+			v.side.End()
+			v.side.Lay(third)
+		default:
+			st.light(s)
+			st.scene(s, from, at)
+		}
+		if (v.bones > 0 || v.posed.on) && view == thirdView {
 			mark := ""
 			if v.posed.on {
 				mark = joints[v.posed.joint].bone

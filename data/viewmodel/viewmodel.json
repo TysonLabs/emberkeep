@@ -1,0 +1,21 @@
+{
+  "$schema_version": 1,
+  "right": {
+    "forward": 0.64,
+    "up": -0.46,
+    "out": 0.9,
+    "yaw": 39,
+    "pitch": -23,
+    "roll": -46,
+    "scale": 0.5
+  },
+  "left": {
+    "forward": 1.39,
+    "up": -0.76,
+    "out": 0.84,
+    "yaw": -54,
+    "pitch": -4,
+    "roll": 49,
+    "scale": 0.5
+  }
+}

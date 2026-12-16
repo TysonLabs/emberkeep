@@ -25,3 +25,9 @@ var Animation embed.FS
 //
 //go:embed effects/*.json
 var Effects embed.FS
+
+// Viewmodel holds where the first-person arms are placed in the view.
+// See "The first-person view" in docs/animation.md.
+//
+//go:embed viewmodel/*.json
+var Viewmodel embed.FS

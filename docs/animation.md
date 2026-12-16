@@ -208,6 +208,52 @@ or a colour not written `#RRGGBB` stops the program with a message that
 names the field. It is written the same way every time, and a test checks
 that it holds the numbers the code held before.
 
+## The first-person view
+
+In first person, while the weapon is out, the player sees the character's
+own arms and what they hold: the viewmodel. It is drawn from the real arm,
+hand, sword and shield parts, not stand-ins.
+
+**How the arms are placed.** Each arm is bent by the body's pose, as in
+third person: the same clip files, so an attack's keys move it. The arm
+hangs from its shoulder, and the shoulder is put where the view needs it,
+in the camera's frame, by `data/viewmodel/viewmodel.json`. So placing the
+arms for first person never changes the third-person pose, and an
+attack's arm joints keep their whole travel.
+
+```json
+{
+  "$schema_version": 1,
+  "right": { "forward": 0.64, "up": -0.46, "out": 0.9, "yaw": 39, "pitch": -23, "roll": -46, "scale": 0.5 },
+  "left":  { "forward": 1.39, "up": -0.76, "out": 0.84, "yaw": -54, "pitch": -4, "roll": 49, "scale": 0.5 }
+}
+```
+
+| Field | Least | Most | What it is |
+|---|---|---|---|
+| `forward` | −1 | 3 | Blocks from the eye along the view to the shoulder |
+| `up` | −3 | 3 | Blocks up (below 0, down) |
+| `out` | −2 | 3 | Blocks out to the arm's own side: the right arm to the right |
+| `yaw` | −180 | 180 | Degrees, about the shoulder: turns the arm in toward the middle of the view |
+| `pitch` | −180 | 180 | Degrees: tips the arm down |
+| `roll` | −180 | 180 | Degrees: rolls the arm's top out to its own side |
+| `scale` | 0.25 | 3 | The arm and what it holds, bigger or smaller |
+
+The turns are mirrored for the left arm, so the same numbers on both arms
+are a mirror image. The camera is the game's: at the eye, 2.69 blocks above
+the feet, with a 70° field of view up and down.
+
+The shipped numbers put the sword and the shield on the boxes measured on
+the #124 first-person sheet at 1280x720 (shield x 213 to 370, sword x 925
+to 1210), with the third-person Ready pose. They are a start for design to
+tune in the playground (see "The first-person view" in
+[the playground's guide](playground.md)).
+
+Not yet: a `first_person` block in a clip file, with its own keys for the
+arms and the placement (the first-person Ready joints, the slash's turn
+of the blade, the slam's growth); the walk bob and the idle sway; Reduced
+motion's smaller travel.
+
 ## Trying changes without building the game
 
 Copy the source's `data` folder (or work in it), then start the game or
@@ -218,10 +264,11 @@ the playground with `-data` and the folder:
 ./bin/playground -data ~/emberkeep-data -motion slash -effects
 ```
 
-- Both play the clip files in `animation/` and the settings in
-  `effects/impact.json` of that folder. A part the folder does not have
-  (no `animation` folder, or no `effects/impact.json`) comes from the
-  program, so a folder can hold only the effect settings.
+- Both play the clip files in `animation/`, the settings in
+  `effects/impact.json` and the first-person placement in
+  `viewmodel/viewmodel.json` of that folder. A part the folder does not
+  have comes from the program, so a folder can hold only the effect
+  settings.
 - `animation/` holds a file for every action, as `data/animation` does.
 - Save a file and the window plays it a moment later: the folder is looked
   at three times a second and read once a change has stayed the same from

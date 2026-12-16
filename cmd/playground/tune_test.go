@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/datadir"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -16,8 +17,8 @@ import (
 // settings back when the test ends.
 func tuningSlam(t *testing.T) *viewer {
 	t.Helper()
-	was := cloneSettings(impact.Tuned())
-	t.Cleanup(func() { impact.Use(was) })
+	was := cloneTunables(tunedNow())
+	t.Cleanup(was.use)
 	v := &viewer{
 		models:  []figure.Model{{Name: "Wayfarer", Body: pose.Standard}},
 		motions: []string{"slam"},
@@ -28,7 +29,7 @@ func tuningSlam(t *testing.T) *viewer {
 }
 
 func TestEverySettingCanBeTuned(t *testing.T) {
-	s := cloneSettings(impact.Tuned())
+	s := cloneTunables(tunedNow())
 	rows := tuneRows(&s)
 	if len(rows) < 40 {
 		t.Fatalf("%d settings, want every one in the file", len(rows))
@@ -69,7 +70,7 @@ func TestTuningShowsTheHitAndStopsPosing(t *testing.T) {
 func TestATunedValuePlaysAndCanBeUndone(t *testing.T) {
 	v := tuningSlam(t)
 	hold := v.fx.hold(pose.Slam)
-	v.retune("hold", func(s *impact.Settings) { s.Kinds.Heavy.HoldMS = 200; s.Kinds.Ground.HoldMS = 200 })
+	v.retune("hold", func(s *tunables) { s.FX.Kinds.Heavy.HoldMS = 200; s.FX.Kinds.Ground.HoldMS = 200 })
 	if v.ed.noteBad {
 		t.Fatal(v.ed.note)
 	}
@@ -95,7 +96,7 @@ func TestATunedValuePlaysAndCanBeUndone(t *testing.T) {
 func TestABadTunedValueIsRefused(t *testing.T) {
 	v := tuningSlam(t)
 	was := impact.Tuned().Debris.BounceShare
-	v.retune("bounce", func(s *impact.Settings) { s.Debris.BounceShare = 2 })
+	v.retune("bounce", func(s *tunables) { s.FX.Debris.BounceShare = 2 })
 	if !v.ed.noteBad || !strings.Contains(v.ed.note, "bounce_share") {
 		t.Errorf("note %q", v.ed.note)
 	}
@@ -115,9 +116,9 @@ func TestABadTunedValueIsRefused(t *testing.T) {
 
 func TestARefusedSliderDragChangesNothingAndKeepsHistory(t *testing.T) {
 	v := tuningSlam(t)
-	r := tuneRows(ptr(impact.Tuned()))[rowNamed(t, "debris", "life ms")]
-	v.tune.dragFrom = cloneSettings(impact.Tuned())
-	v.ed.redo = []snapshot{{settings: ptr(cloneSettings(impact.Tuned()))}}
+	r := tuneRows(ptr(tunedNow()))[rowNamed(t, "debris", "life ms")]
+	v.tune.dragFrom = cloneTunables(tunedNow())
+	v.ed.redo = []snapshot{{settings: ptr(cloneTunables(tunedNow()))}}
 	was := impact.Tuned().Debris.LifeMS
 
 	// Life must be longer than whole_ms, so this point on the slider is
@@ -163,7 +164,7 @@ func TestTheTuneWheelChoosesRowsAndIsNotAlsoForTheCamera(t *testing.T) {
 // rowNamed gives the place of a setting in the panel.
 func rowNamed(t *testing.T, group, name string) int {
 	t.Helper()
-	for i, r := range tuneRows(ptr(impact.Tuned())) {
+	for i, r := range tuneRows(ptr(tunedNow())) {
 		if r.group == group && r.name == name {
 			return i
 		}
@@ -181,7 +182,7 @@ func TestSavingWritesTheSettingsForTheGame(t *testing.T) {
 	}
 	devData = d
 	t.Cleanup(func() { devData = nil })
-	v.retune("shake", func(s *impact.Settings) { s.Kinds.Light.ShakePX = 4 })
+	v.retune("shake", func(s *tunables) { s.FX.Kinds.Light.ShakePX = 4 })
 	v.save()
 	if v.ed.noteBad || v.ed.tuned {
 		t.Fatalf("not saved: %s", v.ed.note)
@@ -196,5 +197,44 @@ func TestSavingWritesTheSettingsForTheGame(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, "animation")); err == nil {
 		t.Error("saving the settings alone wrote the clips too")
+	}
+}
+
+func TestTheFirstPersonPlacementIsTunedAndSavedAlone(t *testing.T) {
+	v := tuningSlam(t)
+	for _, side := range []string{"right", "left"} {
+		for _, f := range viewmodel.Fields {
+			rowNamed(t, "first person: "+side, f.Name)
+		}
+	}
+	dir := t.TempDir()
+	d, err := datadir.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	devData = d
+	t.Cleanup(func() { devData = nil })
+	v.tune.row = rowNamed(t, "first person: left", "out")
+	v.typedSetting("0.9")
+	if v.ed.noteBad || viewmodel.Tuned().Left.Out != 0.9 {
+		t.Fatalf("not tuned: %s", v.ed.note)
+	}
+	v.typedSetting("9")
+	if !v.ed.noteBad || viewmodel.Tuned().Left.Out != 0.9 {
+		t.Errorf("out 9 was not refused: %s", v.ed.note)
+	}
+	v.save()
+	if v.ed.noteBad {
+		t.Fatalf("not saved: %s", v.ed.note)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "viewmodel", "viewmodel.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s, err := viewmodel.Read("viewmodel.json", b); err != nil || s.Left.Out != 0.9 {
+		t.Errorf("the saved file: %v, left out %v", err, s.Left.Out)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "effects")); err == nil {
+		t.Error("saving the placement alone wrote the effect settings too")
 	}
 }

@@ -178,7 +178,11 @@ func (s *stage) light(who shown) {
 // scene draws the stage and the character on it, seen from a place, into
 // whatever is being drawn into.
 func (s *stage) scene(who shown, from, at [3]float32) {
-	l := lens(from, at)
+	s.sceneThrough(who, lens(from, at))
+}
+
+// sceneThrough draws the stage and the character through a camera.
+func (s *stage) sceneThrough(who shown, l rl.Camera3D) {
 	rl.BeginMode3D(l)
 	rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity())
 	fan(who.reach, who.arc, who.wide, who.hit)

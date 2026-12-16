@@ -18,6 +18,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/cmd/internal/winkeep"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
@@ -399,6 +400,27 @@ func (g *game) aim() {
 		at = [3]float64{at[0] + back[0]*reach, at[1] + back[1]*reach, at[2] + back[2]*reach}
 	}
 	g.cam.X, g.cam.Y, g.cam.Z = float32(at[0]), float32(at[1]), float32(at[2])
+}
+
+// viewmodel returns the player's own arms to draw in first person, seen
+// from a camera, or nil. They show while the weapon is out: fighting mode
+// is the one the first-person arms are designed for (#124).
+func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
+	if g.flying || g.third || g.mode != fighting {
+		return nil
+	}
+	main, off := arms(&models[g.model])
+	return &figure.FirstPerson{
+		Model: &models[g.model],
+		Pose:  g.anim.Pose(),
+		Sun:   g.sun,
+		Main:  main,
+		Off:   off,
+		Eye:   [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)},
+		Yaw:   float64(cam.Yaw),
+		Pitch: float64(cam.Pitch),
+		View:  viewmodel.Tuned(),
+	}
 }
 
 // figure returns the character to draw, or nil when the view is through the
@@ -1290,6 +1312,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.thrown = &g.thrown
 		sc.things = g.things
 		seen := g.impact.Shaken(g.cam, fieldOfView)
+		sc.arms = g.viewmodel(seen)
 		sc.draw(&seen, g.underwater(), g.figure(), reticule, g.mark(captured))
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {

@@ -16,7 +16,7 @@ func TestWhereTheBuildBarGoes(t *testing.T) {
 		if mid := p.panel.X + p.panel.W/2; mid != w/2 {
 			t.Errorf("on %v the bar is centred on %v", screen, mid)
 		}
-		if p.panel.X < 0 || p.panel.Y < 0 || p.panel.Y+p.panel.H != h-barMargin {
+		if p.panel.X < 0 || p.panel.Y < 0 || p.panel.Y+p.panel.H != h-ui.BarMargin {
 			t.Errorf("on %v the bar is at %v", screen, p.panel)
 		}
 		if len(p.slots) != n {

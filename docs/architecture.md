@@ -44,7 +44,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/mkrelease` | Writes and signs the list of a release's files |
 | `cmd/uisheet` | Draws every part of the UI kit in every state and saves the picture: `go run ./cmd/uisheet -out sheet.png` |
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
-| `cmd/internal/datadir` | For design: reads the clip files and effect settings from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground |
+| `cmd/internal/datadir` | For design: reads the clip files, effect settings and viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground |
+| `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
 | `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust, the ground flash and cracks, the shape of a blow on the ground, and the training dummy. Shared by the game and the playground, so the playground previews what the game plays |
 | `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
@@ -277,8 +278,13 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
     character that fails is reported and left out.
   - [Making a character](models.md) is the guide for the people who make
     them.
-- The character is drawn in third person and while flying. It is not drawn in
-  first person, so the player has no visible hands or body there yet.
+- The character is drawn in third person and while flying. In first person
+  only its arms and what they hold are drawn, while the weapon is out
+  (fighting mode): the viewmodel (`figure.FirstPerson`). Each arm is bent by
+  the body's pose and placed in the camera's frame by
+  `data/viewmodel/viewmodel.json`, and drawn into its own picture with its
+  own depth, laid over the world, so a wall close by never cuts it. Build
+  mode has no hands yet.
 - The character takes no fog.
 - First person has no reticule yet. It comes with block editing.
 

@@ -56,6 +56,9 @@ that can be asked for.
 | E | Show the hit as the game does: the dummy, the gold shape, the hold, the shake and what the hit throws up. See "Previewing a hit" |
 | G | With E: the next ground block, for the colour of the debris and the floor |
 | M | With E: Reduced motion, as in the game's Settings: no hold and no shake |
+| V | First person, first and third person side by side, then third person again. See "The first-person view" |
+| O | In first person: show the HUD's safe areas, and the arms' pixels in each |
+| F1 | Show or hide the keys' help (hidden in first person) |
 | R | Read the models folder again now |
 | Escape | Close the window |
 
@@ -183,7 +186,7 @@ with Home, step to it with H, or play it slowly with S.
 | Enter | Type a value, then Enter. A colour is typed as `#RRGGBB` |
 | Backspace | Put the setting back where it was when the panel opened. With Shift, every setting |
 | Ctrl Z, Ctrl Y | Undo, redo (shared with the clip editor) |
-| Ctrl S | Save the settings into the `-data` folder as `effects/impact.json`, with any clips changed |
+| Ctrl S | Save the settings into the `-data` folder (`effects/impact.json`, and `viewmodel/viewmodel.json` for the first-person rows), with any clips changed. A file is written only when its settings changed |
 | T | Close the panel |
 
 - A value that changed since the panel opened shows in red.
@@ -193,7 +196,38 @@ with Home, step to it with H, or play it slowly with S.
   allows it.
 - The panel and the joints' panel share the right of the window: P closes
   one, T the other.
-- Saving the settings alone writes only `effects/impact.json`.
+- Saving the effect settings alone writes only `effects/impact.json`.
+
+### The first-person view
+
+Press **V**, or start with `-view first` or `-view both`, to see the
+movement as the player sees it in the game: from the character's eye,
+with the game's 70° field of view, and the arms and what they hold drawn
+by the game's own viewmodel. **V** goes through first person, first and
+third person side by side, and third person again. Both views play the
+same moment: play, stop, step, the bar, slow motion, the hit preview (E)
+with its hit-stop and shake, and Reduced motion (M) all work in each.
+
+The view is laid out at 16:9, as the game's at 1280x720, with the
+crosshair in the middle. Under it:
+
+- **Shield on screen**: how much of the shield's box is in the view, and
+  how much of its height from the top, for the rule that a medium shield
+  shows about its top 30% in Ready.
+- With the safe areas shown (**O**, or `-overlay`): the safe centre, the
+  centre third, the fighting bar and the travel prompt (T Leave), outlined
+  over the view, and the viewmodel's pixels inside each, counted as at
+  1280x720, as in the #124 mask check. The fighting bar and the prompt are
+  laid out by the game's own code (`ui.BarPanel`, `ui.PromptAbove`).
+
+The keys' help is hidden in first person, so it does not lie over the
+arms: **F1** shows it.
+
+To move the arms, open the effect settings (**T**): the rows "first
+person: right" and "first person: left" are the numbers of
+`viewmodel/viewmodel.json` (see "The first-person view" in
+[Clip files](animation.md)), with the same sliders, typing, undo and Save.
+Saving the placement alone writes only `viewmodel/viewmodel.json`.
 
 ### Previewing a hit
 
@@ -278,6 +312,8 @@ of.
 | `-cell WxH` | `360x480` | The size of one cell, in points, from 64 to 1024 each way |
 | `-lineup` | off | Make a line-up. Needs `-out` |
 | `-skeleton` | off | With no `-out`: open the window with the skeleton and the bones' names shown |
+| `-view NAME` | `third` | With no `-out`: the window's view: `third`, `first` (the game's first-person view, with the arms the player sees) or `both`, side by side. See "The first-person view" |
+| `-overlay` | off | With no `-out`: show the HUD's safe areas over the first-person view, as O does |
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`: the ground block: grass, dirt, stone, sand, planks or brick |
 | `-reduced` | off | With `-effects`: Reduced motion: no hold and no shake |

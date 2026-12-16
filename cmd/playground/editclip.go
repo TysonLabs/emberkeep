@@ -12,7 +12,6 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
-	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -38,7 +37,7 @@ type snapshot struct {
 	act      *pose.Action
 	clip     pose.ClipState
 	posed    pose.Pose
-	settings *impact.Settings
+	settings *tunables
 }
 
 // editor is what the clip editor keeps.
@@ -245,9 +244,9 @@ func (v *viewer) undoOrRedo(redo bool) {
 	s := (*from)[len(*from)-1]
 	*from = (*from)[:len(*from)-1]
 	if s.settings != nil {
-		now := cloneSettings(impact.Tuned())
+		now := cloneTunables(tunedNow())
 		*to = append(*to, snapshot{settings: &now})
-		impact.Use(*s.settings)
+		s.settings.use()
 		v.ed.tuned = true
 		v.relayout()
 		v.ed.say(word, false)
@@ -272,13 +271,13 @@ func (v *viewer) save() {
 	}
 	var saved []string
 	if v.ed.tuned {
-		path, err := saveSettings()
+		paths, err := saveSettings()
+		saved = append(saved, paths...)
 		if err != nil {
 			v.ed.say("not saved: "+err.Error(), true)
 			return
 		}
 		v.ed.tuned = false
-		saved = append(saved, path)
 	}
 	dir := filepath.Join(devData.Path(), "animation")
 	var acts []*pose.Action

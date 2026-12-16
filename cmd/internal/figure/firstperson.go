@@ -1,0 +1,123 @@
+package figure
+
+import (
+	"math"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
+	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/rig"
+)
+
+// FirstPerson is a character's arms, and what they hold, as the player
+// sees them through the character's own eyes: the viewmodel. Each arm is
+// bent by the body's pose, as in third person, and hangs from its
+// shoulder; the shoulder is placed in the camera's frame by View (see
+// package viewmodel). Nothing else of the body is drawn.
+type FirstPerson struct {
+	Model     *Model
+	Pose      pose.Pose
+	Sun       float32
+	Main, Off *Item // what the right hand and the left hold
+	// The camera: where the eye is in the world, and which way it looks, in
+	// radians, as the game's camera has them (a yaw of 0 looks along +X, a
+	// positive pitch looks up).
+	Eye        [3]float64
+	Yaw, Pitch float64
+	View       viewmodel.Settings
+
+	placed []rig.Mat
+}
+
+// armBones are the bones of the right arm and of the left, from the
+// shoulder out.
+var armBones = [2][3]int{
+	{pose.BoneUpperArmR, pose.BoneForearmR, pose.BoneHandR},
+	{pose.BoneUpperArmL, pose.BoneForearmL, pose.BoneHandL},
+}
+
+// Camera gives the camera's frame in the world: +X ahead, +Y up and +Z to
+// the right.
+func (f *FirstPerson) Camera() rig.Mat {
+	return rig.Shift(f.Eye[0], f.Eye[1], f.Eye[2]).
+		Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: f.Yaw})).
+		Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: f.Pitch}))
+}
+
+// place works out where each arm bone is in the world. The other bones
+// are left where the body has them, at the origin, and are not drawn.
+func (f *FirstPerson) place() []rig.Mat {
+	m := f.Model
+	m.stance = f.Pose.Stance(m.stance)
+	body := m.Rig.Place(m.stance, rig.Shift(0, f.Pose.Hips, 0), m.placed)
+	m.placed = body
+	f.placed = append(f.placed[:0], body...)
+	cam := f.Camera()
+	for side, bones := range armBones {
+		p := f.View.Side(side == 1)
+		out := 1.0 // the right arm's own side is +Z
+		if side == 1 {
+			out = -1
+		}
+		rad := func(deg float64) float64 { return deg * math.Pi / 180 }
+		shoulder := body[bones[0]].Origin()
+		s := p.Scale
+		put := cam.
+			Then(rig.Shift(p.Forward, p.Up, out*p.Out)).
+			Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: -out * rad(p.Yaw)})).  // in toward the middle
+			Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: -rad(p.Pitch)})).    // tips down
+			Then(rig.Turned(rig.Turn{Axis: rig.Tilt, Angle: out * rad(p.Roll)})). // top out to its side
+			Then(rig.Mat{s, 0, 0, 0, s, 0, 0, 0, s, 0, 0, 0}).
+			Then(rig.Shift(-shoulder[0], -shoulder[1], -shoulder[2]))
+		for _, b := range bones {
+			f.placed[b] = put.Then(body[b])
+		}
+	}
+	return f.placed
+}
+
+// isArm reports whether a bone is a bone of an arm.
+func isArm(bone int) bool {
+	for _, bones := range armBones {
+		for _, b := range bones {
+			if b == bone {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// Draw draws the arms and what they hold. It must be called inside a 3D
+// view seen from the eye.
+func (f *FirstPerson) Draw() {
+	placed := f.place()
+	if f.Model.vox == nil {
+		return
+	}
+	lightFigure(f.Sun)
+	f.Model.vox.drawSome(placed, [slotCount]*Item{MainHand: f.Main, OffHand: f.Off}, isArm)
+}
+
+// ItemCorners gives the eight corners, in the world, of the box of the
+// item held in a slot, as the viewmodel shows it, and whether a hand
+// holds one there.
+func (f *FirstPerson) ItemCorners(slot Slot) (corners [8][3]float64, ok bool) {
+	it := f.Main
+	if slot == OffHand {
+		it = f.Off
+	}
+	if it == nil {
+		return corners, false
+	}
+	at := f.place()[slot.bone()].Then(it.at)
+	for i := range corners {
+		p := it.Lo
+		for k := range 3 {
+			if i&(1<<k) != 0 {
+				p[k] = it.Hi[k]
+			}
+		}
+		corners[i] = at.Apply(p)
+	}
+	return corners, true
+}
