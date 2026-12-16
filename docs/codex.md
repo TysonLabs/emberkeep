@@ -6,9 +6,9 @@ dungeons and seasons. Each entry is locked until the player meets what it
 is about. A locked entry never shows its name, its picture or its words,
 and search never finds it. The design is issue #89.
 
-Built so far: the entries, the loader, search, and finding entries in
-play. The screens in the game menu are not built yet: the Codex row there
-still says "Coming soon".
+Built: the entries, the loader, search, finding entries in play, and the
+Codex pane of the game menu (Esc, then Codex). How it looks and the keys
+are in "Codex" in docs/ui.md.
 
 ## Where it lives
 
@@ -17,6 +17,7 @@ still says "Coming soon".
 | The entries, one JSON file per category | `data/codex/*.json`, built into the game by `data/data.go` |
 | Loading, checking, finding and search | `internal/codex` |
 | What finds an entry in play | `cmd/emberkeep/discover.go` and the places that call `g.meet` |
+| The pane in the game menu | `cmd/emberkeep/codexpane.go` (state and keys), `codexdraw.go` (drawing) |
 
 ## The file format
 
@@ -52,10 +53,10 @@ still says "Coming soon".
 | `category.icon`, `category.order` | no | The list is in `order`. A category with no entries is hidden |
 | `id` | yes | snake_case, used once in the whole Codex, never shown |
 | `name`, `body` | yes | Shown text. `summary` is for search and lists |
-| `icon`, `art` | no | An icon name, and a picture for the entry's card |
+| `icon`, `art` | no | An icon name, and a picture for the entry's card. Icons: `play`, `book`, `chart`, `trophy`, `flag`, `gear`, `door`, `sword`, `shield`, `skull`, `target`, `block`, `hexagon`, `flame`, `map`, `lock`, `search`, or `block_<name>` for a block's colour. A test fails on any other. `art` is not drawn yet: the icon stands in |
 | `chips` | no | Short labels shown on the entry, and searched |
 | `facts` | no | Label and value rows on the entry's card |
-| `skills` | no | Skills shown on a weapon's entry. Not in the design's schema: added for the entry page's skill slots |
+| `skills` | no | Skills shown on a weapon's entry: `name`, `note`, `icon`. Not in the design's schema: added for the entry page's skill slots |
 | `unlock` | yes | What finds it: see below |
 | `locked_hint`, `locked_chips` | no | What a locked entry may show. A hint never names the entry |
 | `see_also` | no | Ids of related entries |

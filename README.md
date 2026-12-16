@@ -58,7 +58,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
-| `-menu hub` or `-menu ask` | With `-screenshot`: the picture shows the game menu, or its Save and Exit question |
+| `-menu hub`, `ask`, `codex`, `entry`, `locked` or `search` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, or a Codex screen |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
 | `-hits` | With `-screenshot -grounds`: land blows on the dummy just before the picture, to check how a hit looks |
 | `-players N` | In a world of your own: place `N` players' hexagons, from 1 to 18 (default 1) |
@@ -92,7 +92,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Tab | Free or capture the mouse | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
-| Esc | Open the game menu: Resume, or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
+| Esc | Open the game menu: Resume, the Codex (the book of what you have found), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
 
 The game starts in first person. In third person the camera follows behind
 your character and moves closer when a wall or a tree is in the way. A

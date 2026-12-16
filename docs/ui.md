@@ -465,7 +465,7 @@ in `cmd/internal/ui/menu.go`.
 - **Hub:** 640 wide and solid, centred. The title MENU with a rule and a
   small flame, a strip with the player's name and where they play, and
   seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
-  (these five are dimmed and tagged "Coming soon"; the keys skip them and
+  (these four are dimmed and tagged "Coming soon"; the keys skip them and
   clicks do nothing) and Save and Exit, in danger colours, 16 more below.
   Rows are 56 tall and shrink to fit a short window, never below 44.
 - **Keys:** Up and Down, or Tab and Shift+Tab, move over the rows that
@@ -484,7 +484,41 @@ in `cmd/internal/ui/menu.go`.
 - **Not built:** the 120 ms fade (it opens at once, as reduced motion
   would), the title's letter spacing, the panel's nine-slice picture (the
   kit's gold-cornered frame stands in), gamepad keys, and the panes behind
-  the "Coming soon" rows (#89, #90, Settings).
+  the "Coming soon" rows (#90, Settings).
+
+### Codex
+
+Built from issue #89. The entries and their format are in docs/codex.md.
+Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
+
+- **Layout:** a solid panel up to 1152 by 640, centred. The header has
+  Back, the title (CODEX, or CODEX › WEAPONS on a page) and the search box.
+  The categories are at the left with "found / total"; a category's
+  entries are tiles at the right, as many columns as fit, with "Found 4 of
+  16". Rows that do not fit scroll with the keys, with "More below".
+- **A locked tile** shows a large ? and a padlock and reads ???. Its page
+  shows ???, its `locked_chips`, "Not found yet", what finds it in plain
+  words, and its hint. Nothing shows its name, picture or words, and
+  search never finds it. A link to a locked entry reads ??? and cannot be
+  followed.
+- **A found page** shows the icon and the facts on the card, the name,
+  chips and "Found", the words, the skills and See also. Previous and Next
+  step through the category, locked entries too.
+- **Search** looks in the names, chips, summaries and words of found
+  entries, whatever the capitals, and lists them under their category.
+  Nothing found: "Nothing found. Try another word."
+- **Keys:** Up and Down move in the list; Right or Enter go into the tiles;
+  the arrows move between tiles; Enter or Space opens one; Left from the
+  first column goes back to the list. Tab goes to the search box, where
+  typing (Space too) goes; Down or Enter go into the results. On a page,
+  Left and Right turn pages, Tab moves over the links, Enter follows one.
+  Esc and Back go back one level: a page to where it was opened from,
+  then search text is cleared, then the hub. The pointer clicks anything.
+- `-screenshot … -menu codex`, `entry`, `locked` or `search` takes a
+  picture.
+- **Not built:** entry art (the icon stands in), skills not unlocked yet
+  (no weapon has levels), saving what was found (it lasts one game; see
+  docs/codex.md), and gamepad keys.
 
 ### Settings
 
@@ -555,7 +589,8 @@ Not chosen: see "Open decisions".
 |---|---|---|
 | Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
 | Fighting bar | Drawn with the kit: four skill slots (one in use), the wait counting down on a slot, FIGHTING MODE or AIMING tag, LMB and RMB hints, the B key with the mode it leads to (dim away from the player's own land), and a line that tells the player why something was refused | `cmd/emberkeep/fightbar.go` |
-| Game menu | Esc: Resume and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
+| Game menu | Esc: Resume, the Codex and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
+| Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
 | Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | HUD | In fighting mode: the player's health at the top left and the dodge beside the fighting bar. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go` |
