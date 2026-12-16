@@ -1,0 +1,52 @@
+{
+  "$schema_version": 1,
+  "action": "ready",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "ready",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 15,
+        "Lean": 5,
+        "ArmR": 30,
+        "ArmOutR": 25,
+        "ElbowR": 60,
+        "Wrist": 10,
+        "ArmL": 50,
+        "ArmOutL": 15,
+        "ElbowL": 75,
+        "HipR": -10,
+        "HipOutR": 8,
+        "KneeR": 10,
+        "HipL": 15,
+        "HipOutL": 10,
+        "KneeL": 8
+      }
+    },
+    {
+      "ms": 1000,
+      "name": "ready",
+      "joints": {
+        "Twist": 15,
+        "Lean": 5,
+        "ArmR": 30,
+        "ArmOutR": 25,
+        "ElbowR": 60,
+        "Wrist": 10,
+        "ArmL": 50,
+        "ArmOutL": 15,
+        "ElbowL": 75,
+        "HipR": -10,
+        "HipOutR": 8,
+        "KneeR": 10,
+        "HipL": 15,
+        "HipOutL": 10,
+        "KneeL": 8
+      }
+    }
+  ]
+}

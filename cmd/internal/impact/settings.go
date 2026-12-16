@@ -158,7 +158,7 @@ func (s *Settings) check() error {
 		}
 	}
 	colour := func(name, v string) {
-		if _, err := hexColour(v); err != nil {
+		if _, err := HexColour(v); err != nil {
 			problems = append(problems, fmt.Sprintf("%s: %v", name, err))
 		}
 	}
@@ -244,8 +244,8 @@ func (s *Settings) check() error {
 	return nil
 }
 
-// hexColour reads a colour written as #RRGGBB.
-func hexColour(s string) (rl.Color, error) {
+// HexColour reads a colour written as #RRGGBB.
+func HexColour(s string) (rl.Color, error) {
 	if len(s) != 7 || s[0] != '#' {
 		return rl.Color{}, fmt.Errorf("%q is not a colour written as #RRGGBB", s)
 	}
@@ -278,17 +278,17 @@ func Use(s Settings) {
 	PuffLife, puffRise = ms(s.Dust.LifeMS), s.Dust.RiseBlocks
 	flashShare, pieceEdge = s.Flash.Opacity, s.Debris.EdgeShade
 	crackBlocks, crackHold, crackFade, maxCracks = s.Cracks.Blocks, ms(s.Cracks.StayMS), ms(s.Cracks.FadeMS), s.Cracks.Most
-	Friendly, _ = hexColour(s.Shape.Colour)
-	EdgeDark, _ = hexColour(s.Shape.EdgeDark)
-	EdgePale, _ = hexColour(s.Shape.EdgePale)
-	flashColour, _ = hexColour(s.Flash.Colour)
+	Friendly, _ = HexColour(s.Shape.Colour)
+	EdgeDark, _ = HexColour(s.Shape.EdgeDark)
+	EdgePale, _ = HexColour(s.Shape.EdgePale)
+	flashColour, _ = HexColour(s.Flash.Colour)
 	AimFill, BlowFill, HitFill = s.Shape.AimFill, s.Shape.BlowFill, s.Shape.HitFill
 	HitGlow, HitFade = ms(s.Shape.HitGlowMS), ms(s.Shape.HitFadeMS)
 	HitFlash, DummyRock, dummyLean = ms(s.Target.FlashMS), ms(s.Target.RockMS), s.Target.RockDegrees
 }
 
-// builtInSettings reads the settings built into the program.
-func builtInSettings() (Settings, error) {
+// BuiltInSettings reads the effect settings built into the program.
+func BuiltInSettings() (Settings, error) {
 	b, err := data.Effects.ReadFile("effects/impact.json")
 	if err != nil {
 		return Settings{}, err
@@ -297,7 +297,7 @@ func builtInSettings() (Settings, error) {
 }
 
 func init() {
-	s, err := builtInSettings()
+	s, err := BuiltInSettings()
 	if err != nil {
 		panic("emberkeep: the built-in effect settings: " + err.Error())
 	}

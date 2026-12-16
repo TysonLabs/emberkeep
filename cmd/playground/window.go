@@ -11,6 +11,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/datadir"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/creature"
@@ -28,6 +29,7 @@ const (
 	slowShare        = 0.25     // of full speed, in slow motion
 	stepTime         = 1.0 / 60 // one step with the movement stopped
 	lookEvery        = 0.3      // seconds between looks at the models folder
+	dataNoteTime     = 3.0      // seconds the window says the -data folder was read
 	snapAfter        = 20       // frames drawn before -snap saves the picture
 
 	turnPerPoint = 0.4   // degrees the camera turns for a point the mouse moves
@@ -103,7 +105,20 @@ type viewer struct {
 	watch   watcher
 	looked  float64 // seconds since the last look at the folder
 	trouble string  // what the last read of the folder reported
+
+	ed     editor // the clip editor
+	tune   tuning // the effect settings' panel
+	view   int    // third person, first person, or both side by side (V)
+	noHelp bool   // the keys are hidden (F1); first person starts so
+	fp     firstPerson
+	side   figure.Canvas // the third-person view, beside the first
+
+	dataTrouble string  // a mistake in the -data folder, until it is mended
+	dataNote    float64 // seconds the window still says the -data folder was read
 }
+
+// devData is the folder -data names, or nil.
+var devData *datadir.Dir
 
 // load reads the characters, again if they were read before, and keeps the
 // same one chosen.
@@ -260,13 +275,36 @@ func (v *viewer) keys() {
 		v.typeKeys() // every key goes to the number until it is entered
 		return
 	}
+	if v.tune.typing {
+		v.tuneKeys()
+		return
+	}
+	v.editKeys()
+	mod := modDown()
 	if rl.IsKeyPressed(rl.KeyP) {
+		v.tune.on = false // posing and tuning share the right of the window
 		v.togglePose()
+	}
+	if !mod && rl.IsKeyPressed(rl.KeyT) {
+		v.toggleTune()
+	}
+	if !mod && rl.IsKeyPressed(rl.KeyV) && v.beast.Kind == nil {
+		v.view = (v.view + 1) % viewCount
+		v.noHelp = v.view != thirdView // the keys would lie over the arms
+	}
+	if rl.IsKeyPressed(rl.KeyF1) {
+		v.noHelp = !v.noHelp
+	}
+	if !mod && rl.IsKeyPressed(rl.KeyO) {
+		v.fp.overlay = !v.fp.overlay
 	}
 	if rl.IsKeyPressed(rl.KeyE) {
 		fx := v.fx
 		fx.on = !fx.on
 		v.preview(fx)
+		if !fx.on {
+			v.tune.on = false
+		}
 	}
 	if rl.IsKeyPressed(rl.KeyG) && v.fx.on {
 		fx := v.fx
@@ -278,7 +316,9 @@ func (v *viewer) keys() {
 		fx.reduced = !fx.reduced
 		v.preview(fx)
 	}
-	if v.posed.on {
+	if v.tune.on {
+		v.tuneKeys() // the arrows choose and change a setting
+	} else if v.posed.on {
 		v.poseKeys() // the arrows choose and turn a joint
 	} else {
 		if by := btoi(rl.IsKeyPressed(rl.KeyRight)) - btoi(rl.IsKeyPressed(rl.KeyLeft)); by != 0 {
@@ -306,21 +346,21 @@ func (v *viewer) keys() {
 			v.jump(v.clip.nextMark(v.clock, false))
 		case rl.IsKeyPressed(rl.KeyLeftBracket):
 			v.jump(v.clip.nextMark(v.clock, true))
-		case rl.IsKeyPressed(rl.KeyH):
+		case !mod && rl.IsKeyPressed(rl.KeyH):
 			v.jumpToHit()
 		case rl.IsKeyPressed(rl.KeyHome):
 			v.restart()
 		}
 	}
 	for i, angle := range presetAngles {
-		if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
+		if !mod && rl.IsKeyPressed(int32(rl.KeyOne+i)) {
 			v.cam.angle = angle
 		}
 	}
 	if rl.IsKeyPressed(rl.KeyB) {
 		v.bones = (v.bones + 1) % 3
 	}
-	if rl.IsKeyPressed(rl.KeyS) {
+	if !mod && rl.IsKeyPressed(rl.KeyS) {
 		v.slow = !v.slow
 	}
 	if rl.IsKeyPressed(rl.KeyL) {
@@ -329,7 +369,7 @@ func (v *viewer) keys() {
 	if rl.IsKeyPressed(rl.KeyW) {
 		v.nextHold()
 	}
-	if rl.IsKeyPressed(rl.KeyF) {
+	if !mod && rl.IsKeyPressed(rl.KeyF) {
 		v.part = turn(v.part, 1, len(focusNames))
 	}
 	if rl.IsKeyPressed(rl.KeyC) {
@@ -341,12 +381,17 @@ func (v *viewer) keys() {
 	}
 	v.scrub()
 	v.panelMouse()
+	wheelUsed := v.tuneMouse()
 	var dx, dy float64
 	if rl.IsMouseButtonDown(rl.MouseButtonLeft) && !v.scrubbing && !v.panelHeld {
 		d := rl.GetMouseDelta()
 		dx, dy = float64(d.X), float64(d.Y)
 	}
-	v.cam = v.cam.moved(dx, dy, float64(rl.GetMouseWheelMove()))
+	wheel := float64(rl.GetMouseWheelMove())
+	if wheelUsed {
+		wheel = 0
+	}
+	v.cam = v.cam.moved(dx, dy, wheel)
 }
 
 func btoi(b bool) int {
@@ -437,6 +482,21 @@ func (v *viewer) jumpToHit() {
 // look reads the models folder again when its files have changed and
 // settled.
 func (v *viewer) look(dt float64) {
+	v.dataNote = max(0, v.dataNote-dt)
+	v.ed.noteFor = max(0, v.ed.noteFor-dt)
+	if devData != nil && !v.ed.changed() { // unsaved edits are not read over
+		read, err := devData.Poll(dt)
+		switch {
+		case err != nil:
+			v.dataTrouble = "data files not read, still playing the last good ones: " + err.Error()
+			fmt.Fprintln(os.Stderr, "playground:", err)
+		case read:
+			v.dataTrouble, v.dataNote = "", dataNoteTime
+			// Lay the movement out again: its timing may have changed, and
+			// the moments kept from the old clips would be wrong.
+			v.preview(v.fx)
+		}
+	}
 	if v.looked += dt; v.looked < lookEvery {
 		return
 	}
@@ -484,6 +544,12 @@ func (v *viewer) words() {
 	if v.posed.on {
 		columns[1] = poseHelp
 	}
+	if v.tune.on {
+		columns[1] = tuneHelp
+	}
+	if v.noHelp {
+		columns = [2][]string{{"F1  the keys"}, nil}
+	}
 	for _, help := range columns {
 		wide := int32(0)
 		for i, l := range help {
@@ -492,8 +558,13 @@ func (v *viewer) words() {
 		}
 		x += wide + 32
 	}
-	if v.trouble != "" {
-		said := strings.Split(v.trouble, "\n")
+	top := int32(66)
+	if v.dataNote > 0 {
+		rl.DrawText("data read again from "+devData.Path(), 12, top, 16, ink)
+		top += 20
+	}
+	if trouble := strings.TrimSpace(v.dataTrouble + "\n" + v.trouble); trouble != "" {
+		said := strings.Split(strings.ReplaceAll(trouble, "; ", "\n"), "\n")
 		if len(said) > 5 {
 			said = append(said[:5], fmt.Sprintf("and %d more", len(said)-5))
 		}
@@ -501,7 +572,7 @@ func (v *viewer) words() {
 			if len(l) > 120 {
 				l = l[:120] + "..."
 			}
-			rl.DrawText(l, 12, int32(66+i*20), 16, warn)
+			rl.DrawText(l, 12, top+int32(i*20), 16, warn)
 		}
 	}
 }
@@ -528,10 +599,26 @@ var helpColumns = [2][]string{{
 	"drag the bar  go to a time",
 	"B  skeleton, then with names",
 	"P  pose by hand",
+	"T  tune the effects",
 	"E  the hit as the game shows it",
 	"G  the ground, with E",
 	"M  reduced motion, with E",
+	"V  first person, side by side, third",
+	"O  the safe areas, in first person",
 }}
+
+// tuneHelp takes the place of the second column while tuning the effects.
+var tuneHelp = []string{
+	"up, down  the setting (wheel chooses)",
+	"left, right  change it (shift finer, ctrl ten times)",
+	"drag a slider  set it",
+	"enter  type a value (a colour as #RRGGBB)",
+	"backspace  put it back (shift: every setting)",
+	"space, H, ] [  play, the hit, the marks",
+	"G  the ground;  M  reduced motion",
+	"ctrl Z, ctrl Y  undo, redo;  ctrl S  save to -data",
+	"T  close the settings",
+}
 
 // poseHelp takes the place of the second column while posing.
 var poseHelp = []string{
@@ -541,12 +628,20 @@ var poseHelp = []string{
 	"enter  type a value",
 	"backspace  put it back (shift: every joint)",
 	"cmd C or ctrl C  copy the joints as a table",
+	"K  key the pose here (in an action)",
+	"U  leave the joint to the movement, in the key here",
+	"delete  delete the key here",
+	"I  the easing from the key before",
+	"alt left, right  move the key here (shift 1 ms)",
+	"ctrl H, 1, 2, 3  hit, wind-up end, strike end, end here",
+	"ctrl F  upper or whole body",
+	"ctrl Z, ctrl Y  undo, redo;  ctrl S  save to -data",
 	"P  back to the movement",
 }
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, skeleton bool, fx preview) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, skeleton, tune bool, view int, overlay bool, fx preview) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -566,6 +661,8 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	if skeleton {
 		v.bones = 2
 	}
+	v.view, v.fp.overlay = view, overlay
+	v.noHelp = view != thirdView
 	v.load()
 	defer func() { figure.Unload(v.models) }()
 	if err := v.chooseHold(hold); err != nil {
@@ -601,6 +698,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		return err
 	}
 	v.start()
+	if tune {
+		v.toggleTune()
+	}
 	v.watch.loaded = stamp(dir)
 	v.watch.last = v.watch.loaded
 
@@ -609,6 +709,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		return err
 	}
 	defer st.unload()
+	defer v.fp.world.Unload()
+	defer v.fp.arms.Unload()
+	defer v.side.Unload()
 	for frame := 0; !rl.WindowShouldClose(); frame++ {
 		dt := float64(rl.GetFrameTime())
 		if snap != "" {
@@ -618,6 +721,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			v.look(dt)
 		}
 		v.advance(dt)
+		v.followClock()
 
 		m := &v.models[v.model]
 		who := &figure.Figure{Model: m, Sun: v.sun}
@@ -667,10 +771,35 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		if !fx {
 			st.paint(ground)
 		}
-		st.light(s)
+		// The first-person view shakes as the game's does.
+		var swayX, swayY float32
+		if fx && !v.fx.reduced {
+			swayX, swayY = v.mo.felt.Sway(eyeFieldOfView)
+		}
+		view := v.view
+		if m.Kind != nil {
+			view = thirdView // a creature has no eyes to see through yet
+		}
+		sw, sh := float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight())
 		rl.ClearBackground(sky)
-		st.scene(s, from, at)
-		if v.bones > 0 || v.posed.on {
+		switch view {
+		case firstView:
+			v.drawFirst(st, s, who, swayX, swayY, fpBox(0, 0, sw, sh), frame)
+		case bothView:
+			box := fpBox(sw/2, 0, sw/2, sh)
+			v.drawFirst(st, s, who, swayX, swayY, box, frame)
+			third := rl.NewRectangle(0, box.Y, sw/2, box.Height)
+			st.light(s)
+			v.side.Begin(int32(third.Width), int32(third.Height))
+			rl.ClearBackground(sky)
+			st.scene(s, from, at)
+			v.side.End()
+			v.side.Lay(third)
+		default:
+			st.light(s)
+			st.scene(s, from, at)
+		}
+		if (v.bones > 0 || v.posed.on) && view == thirdView {
 			mark := ""
 			if v.posed.on {
 				mark = joints[v.posed.joint].bone
@@ -678,6 +807,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			drawSkeleton(who, lens(from, at), v.bones == 2, mark)
 		}
 		v.drawPanel()
+		v.drawTune()
 		v.words()
 		v.readout()
 		v.drawBar()

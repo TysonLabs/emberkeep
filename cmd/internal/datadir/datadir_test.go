@@ -1,0 +1,292 @@
+package datadir
+
+import (
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
+	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/pose"
+)
+
+// copyData writes the built-in data files to a new folder, as design would
+// copy the source's data folder.
+func copyData(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	for _, src := range []fs.FS{data.Animation, data.Effects} {
+		err := fs.WalkDir(src, ".", func(p string, e fs.DirEntry, err error) error {
+			if err != nil || e.IsDir() {
+				return err
+			}
+			b, err := fs.ReadFile(src, p)
+			if err != nil {
+				return err
+			}
+			to := filepath.Join(dir, filepath.FromSlash(p))
+			if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
+				return err
+			}
+			return os.WriteFile(to, b, 0o644)
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+// builtIn puts the built-in data back in use when a test ends.
+func builtIn(t *testing.T) {
+	t.Cleanup(func() {
+		clips, err := pose.BuiltInClips()
+		if err != nil {
+			t.Fatal(err)
+		}
+		pose.UseClips(clips)
+		s, err := impact.BuiltInSettings()
+		if err != nil {
+			t.Fatal(err)
+		}
+		impact.Use(s)
+	})
+}
+
+// change replaces text in a file of the folder.
+func change(t *testing.T, dir, file, from, to string) {
+	t.Helper()
+	p := filepath.Join(dir, filepath.FromSlash(file))
+	b, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := strings.Replace(string(b), from, to, 1)
+	if s == string(b) {
+		t.Fatalf("%s: %q is not in it", file, from)
+	}
+	if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// settle looks at the folder twice, as two looks a moment apart: once to
+// see the change, once to see it has stayed.
+func settle(t *testing.T, d *Dir) (bool, error) {
+	t.Helper()
+	if read, err := d.Poll(Every); read || err != nil {
+		t.Fatalf("read on the first look at a change: %v %v", read, err)
+	}
+	return d.Poll(Every)
+}
+
+func TestAChangedFileIsPlayedOnceItSettles(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if read, err := d.Poll(Every); read || err != nil {
+		t.Fatalf("read with nothing changed: %v %v", read, err)
+	}
+	change(t, dir, "animation/slash.json", `"hit_ms": 332`, `"hit_ms": 300`)
+	change(t, dir, "effects/impact.json", `"shake_px": 2,`, `"shake_px": 3.5,`)
+	read, err := settle(t, d)
+	if !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if pose.Slash.Hit != 0.3 {
+		t.Errorf("the slash's hit is at %v s, want 0.3", pose.Slash.Hit)
+	}
+	if impact.Feels[impact.Light].Shake != 3.5 {
+		t.Errorf("the light shake is %v, want 3.5", impact.Feels[impact.Light].Shake)
+	}
+	if read, _ := d.Poll(Every); read {
+		t.Error("read again with nothing changed")
+	}
+}
+
+func TestAChangedFileIsFoundAmongManyEntries(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	// Put slash.json after the old 256-entry watcher limit. These files
+	// are not clips, so they are valid neighbours of the clip files.
+	for i := range 252 {
+		name := filepath.Join(dir, "animation", fmt.Sprintf("%03d.note", i))
+		if err := os.WriteFile(name, nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	change(t, dir, "animation/slash.json", `"hit_ms": 332`, `"hit_ms": 300`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if pose.Slash.Hit != 0.3 {
+		t.Errorf("the slash's hit is at %v s, want 0.3", pose.Slash.Hit)
+	}
+}
+
+func TestAChangedSymbolicLinkTargetIsPlayed(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	path := filepath.Join(dir, "effects", "impact.json")
+	target := filepath.Join(t.TempDir(), "impact.json")
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(target, b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, path); err != nil {
+		t.Fatal(err)
+	}
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	change(t, dir, "effects/impact.json", `"shake_px": 2,`, `"shake_px": 3.5,`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if impact.Feels[impact.Light].Shake != 3.5 {
+		t.Errorf("the light shake is %v, want 3.5", impact.Feels[impact.Light].Shake)
+	}
+}
+
+func TestAMistakeKeepsWhatWasInUse(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	was, shake := pose.Slash.Hit, impact.Feels[impact.Light].Shake
+	// A good effect change beside a bad clip: neither is put in use.
+	change(t, dir, "effects/impact.json", `"shake_px": 2,`, `"shake_px": 3.5,`)
+	change(t, dir, "animation/slash.json", `"hit_ms": 332`, `"hit_ms": 9999`)
+	read, err := settle(t, d)
+	if !read || err == nil || !strings.Contains(err.Error(), "slash.json") {
+		t.Fatalf("got %v %v, want a mistake naming slash.json", read, err)
+	}
+	if pose.Slash.Hit != was || impact.Feels[impact.Light].Shake != shake {
+		t.Errorf("half changed: hit %v, shake %v", pose.Slash.Hit, impact.Feels[impact.Light].Shake)
+	}
+	if read, err := d.Poll(Every); read || err != nil {
+		t.Errorf("the same mistake read again: %v %v", read, err)
+	}
+	// Mending it puts both in use.
+	change(t, dir, "animation/slash.json", `"hit_ms": 9999`, `"hit_ms": 300`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read after the mend: %v %v", read, err)
+	}
+	if pose.Slash.Hit != 0.3 || impact.Feels[impact.Light].Shake != 3.5 {
+		t.Errorf("after the mend: hit %v, shake %v", pose.Slash.Hit, impact.Feels[impact.Light].Shake)
+	}
+}
+
+func TestAPartLeftOutComesFromTheProgram(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	change(t, dir, "animation/slash.json", `"hit_ms": 332`, `"hit_ms": 300`)
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if pose.Slash.Hit != 0.3 {
+		t.Fatalf("hit %v", pose.Slash.Hit)
+	}
+	if err := os.RemoveAll(filepath.Join(dir, "animation")); err != nil {
+		t.Fatal(err)
+	}
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if pose.Slash.Hit != 0.332 {
+		t.Errorf("hit %v, want the built-in 0.332", pose.Slash.Hit)
+	}
+}
+
+func TestOpenRefusesAMistake(t *testing.T) {
+	builtIn(t)
+	if _, err := Open(filepath.Join(t.TempDir(), "none")); err == nil {
+		t.Error("a folder that is not there was opened")
+	}
+	dir := copyData(t)
+	if err := os.Remove(filepath.Join(dir, "animation", "cast.json")); err != nil {
+		t.Fatal(err)
+	}
+	was := pose.Slash.Hit
+	change(t, dir, "animation/slash.json", `"hit_ms": 332`, `"hit_ms": 300`)
+	if _, err := Open(dir); err == nil || !strings.Contains(err.Error(), "cast") {
+		t.Errorf("got %v, want a mistake about the missing cast", err)
+	}
+	if pose.Slash.Hit != was {
+		t.Error("a folder with a mistake was put in use")
+	}
+}
+
+func TestOtherFilesAreNotWatched(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "animation", "notes.txt"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "effects", "old.json"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d.Poll(Every)
+	if read, err := d.Poll(Every); read || err != nil {
+		t.Errorf("a file that is not read made the folder be read again: %v %v", read, err)
+	}
+}
+
+func TestTheViewmodelFileIsReadAndWatched(t *testing.T) {
+	t.Cleanup(func() {
+		s, _ := viewmodel.BuiltIn()
+		viewmodel.Use(s)
+	})
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "viewmodel"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	s, _ := viewmodel.BuiltIn()
+	s.Right.Scale = 1.5
+	path := filepath.Join(dir, "viewmodel", "viewmodel.json")
+	if err := os.WriteFile(path, viewmodel.Write(s), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := viewmodel.Tuned().Right.Scale; got != 1.5 {
+		t.Fatalf("right scale %v after Open, want 1.5", got)
+	}
+	s.Right.Scale = 2
+	if err := os.WriteFile(path, viewmodel.Write(s), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if got := viewmodel.Tuned().Right.Scale; got != 2 {
+		t.Errorf("right scale %v after a change, want 2", got)
+	}
+}

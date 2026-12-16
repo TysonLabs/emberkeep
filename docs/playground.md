@@ -56,6 +56,9 @@ that can be asked for.
 | E | Show the hit as the game does: the dummy, the gold shape, the hold, the shake and what the hit throws up. See "Previewing a hit" |
 | G | With E: the next ground block, for the colour of the debris and the floor |
 | M | With E: Reduced motion, as in the game's Settings: no hold and no shake |
+| V | First person, first and third person side by side, then third person again. See "The first-person view" |
+| O | In first person: show the HUD's safe areas, and the arms' pixels in each |
+| F1 | Show or hide the keys' help (hidden in first person) |
 | R | Read the models folder again now |
 | Escape | Close the window |
 
@@ -112,8 +115,119 @@ blocks. The skeleton shows, with the chosen joint in red.
   arm out to the side (`ArmOut`) never go below 0. A value past a limit is
   set to the limit. So a design value of `ArmOutR -80` shows as 0: the
   game cannot put the arm across the body that way yet.
-- Posing does not change the movement or save anything yet. Saving clips
-  comes in phase 2 of issue #131.
+- Posing a movement that is not an action (a walk, a jump) changes
+  nothing and saves nothing. Posing an action can change its clip: see
+  "Editing a clip".
+
+### Editing a clip
+
+Pose at a moment of an action (`slash`, `slam`, `cast` and the rest) to
+change its clip: its keys, their easing and its timing. The actions play
+from the Ready stance, as in the game's fighting mode. Pose in the `ready`
+movement to change the stance itself: a loop, so it has keys and an end
+(Ctrl 3) but no hit and no phases. Every change plays
+at once, with the hit preview (E) and in sheets, and can be taken back.
+Start the playground with `-data DIR` to save (see "Trying changes
+without building the game" in [Clip files](animation.md)).
+
+The bar shows each key of the clip as a gold diamond above it; the key at
+the moment shown is larger. `]` and `[` stop on each key as well as at the
+ends of the phases and the hit. While posing an action, the top right says
+the key at the moment shown (or the keys either side), its easing, and the
+action's timing. In the joints' panel a dot marks a joint the key here
+sets, and a grey value a joint it leaves to the movement under the action.
+
+| Key | What it does |
+|---|---|
+| K | Key the joints set by hand into the key at the moment shown. With no key here, it makes one: a new key holds the pose as it is now, so adding one does not change how the action looks |
+| U | Leave the chosen joint to the movement, in the key here |
+| Delete | Delete the key here. The first and the last keys stay |
+| I | Change the easing from the key before the moment shown: in-out, linear, in, out, hold |
+| Alt Left, Alt Right | Move the key here by 10 ms; with Shift by 1 ms. The time goes with it |
+| Ctrl H | Move the hit to the moment shown. It stays in the strike |
+| Ctrl 1, Ctrl 2, Ctrl 3 | End the wind-up, the strike or the whole action at the moment shown. Ending the wind-up keeps where the strike ends; a hit outside the strike moves into it |
+| Ctrl F | Change between the upper layer, where leg keys are shifts on top of the movement, and the full layer, where leg keys are absolute. Clear every leg key first |
+| Ctrl Z, Ctrl Y (or Ctrl Shift Z) | Undo, redo |
+| Ctrl S | Save the clips changed into the `-data` folder |
+
+Cmd works in place of Ctrl on a Mac.
+
+- A change that would make a clip the game cannot read is refused, with
+  the reason at the top right, and nothing changes: a key past the next
+  one, a hit outside the strike, `Tumble` or `Hips` in an upper layer, and
+  so on. Upper-layer keys may shift `HipTwist`, `HipR`, `HipL`, `HipOutR`,
+  `HipOutL`, `KneeR` and `KneeL` on top of the movement; `Tumble` and
+  `Hips` remain full-layer only.
+- The time cannot move away from a pose set by hand and not keyed: press
+  K to key it, or Shift Backspace to drop it.
+- Times are kept to whole milliseconds.
+- Changes live in the window until they are saved. The top right lists
+  the clips not saved. While any are, the `-data` folder is not read
+  again, so a change is never read over.
+- Save writes each changed clip whole, as the game reads it, after
+  checking it reads back. A `-data` folder with no `animation` folder gets
+  one with every clip, as the folder is read whole.
+- What an action hits (its reach and its shape) is not in a clip, and is
+  not changed here.
+
+### Tuning the effects
+
+Press **T**, or start with `-tune`, to open the effect settings beside the
+hit preview: every number and colour of `data/effects/impact.json` (see
+"Effect settings" in [Clip files](animation.md)), each with a slider. The
+hit preview (E) comes on with it. A change plays at once: replay the hit
+with Home, step to it with H, or play it slowly with S.
+
+| Key or mouse | What it does |
+|---|---|
+| Up, Down, the wheel | Choose the setting before or after; over the panel the wheel chooses, and does not zoom |
+| Left, Right | Change it by a hundredth of its slider; with Shift by a thousandth, with Control by a tenth. A count changes by one, or ten |
+| Press or drag on a slider | Set it |
+| Enter | Type a value, then Enter. A colour is typed as `#RRGGBB` |
+| Backspace | Put the setting back where it was when the panel opened. With Shift, every setting |
+| Ctrl Z, Ctrl Y | Undo, redo (shared with the clip editor) |
+| Ctrl S | Save the settings into the `-data` folder (`effects/impact.json`, and `viewmodel/viewmodel.json` for the first-person rows), with any clips changed. A file is written only when its settings changed |
+| T | Close the panel |
+
+- A value that changed since the panel opened shows in red.
+- A value the game cannot use (a share above 1, a least above its most,
+  a time below 0) is refused, with the reason at the top right, and
+  nothing changes. A slider can be typed past its end where the file
+  allows it.
+- The panel and the joints' panel share the right of the window: P closes
+  one, T the other.
+- Saving the effect settings alone writes only `effects/impact.json`.
+
+### The first-person view
+
+Press **V**, or start with `-view first` or `-view both`, to see the
+movement as the player sees it in the game: from the character's eye,
+with the game's 70° field of view, and the arms and what they hold drawn
+by the game's own viewmodel. **V** goes through first person, first and
+third person side by side, and third person again. Both views play the
+same moment: play, stop, step, the bar, slow motion, the hit preview (E)
+with its hit-stop and shake, and Reduced motion (M) all work in each.
+
+The view is laid out at 16:9, as the game's at 1280x720, with the
+crosshair in the middle. Under it:
+
+- **Shield on screen**: how much of the shield's box is in the view, and
+  how much of its height from the top, for the rule that a medium shield
+  shows about its top 30% in Ready.
+- With the safe areas shown (**O**, or `-overlay`): the safe centre, the
+  centre third, the fighting bar and the travel prompt (T Leave), outlined
+  over the view, and the viewmodel's pixels inside each, counted as at
+  1280x720, as in the #124 mask check. The fighting bar and the prompt are
+  laid out by the game's own code (`ui.BarPanel`, `ui.PromptAbove`).
+
+The keys' help is hidden in first person, so it does not lie over the
+arms: **F1** shows it.
+
+To move the arms, open the effect settings (**T**): the rows "first
+person: right" and "first person: left" are the numbers of
+`viewmodel/viewmodel.json` (see "The first-person view" in
+[Clip files](animation.md)), with the same sliders, typing, undo and Save.
+Saving the placement alone writes only `viewmodel/viewmodel.json`.
 
 ### Previewing a hit
 
@@ -198,9 +312,13 @@ of.
 | `-cell WxH` | `360x480` | The size of one cell, in points, from 64 to 1024 each way |
 | `-lineup` | off | Make a line-up. Needs `-out` |
 | `-skeleton` | off | With no `-out`: open the window with the skeleton and the bones' names shown |
+| `-view NAME` | `third` | With no `-out`: the window's view: `third`, `first` (the game's first-person view, with the arms the player sees) or `both`, side by side. See "The first-person view" |
+| `-overlay` | off | With no `-out`: show the HUD's safe areas over the first-person view, as O does |
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`: the ground block: grass, dirt, stone, sand, planks or brick |
 | `-reduced` | off | With `-effects`: Reduced motion: no hold and no shake |
+| `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
+| `-data DIR` | none | Play the clip files and effect settings in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. See "Trying changes without building the game" in [Clip files](animation.md) |
 | `-at LIST` | none | With `-motion` and `-out`: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. It is for checking the window itself |
 

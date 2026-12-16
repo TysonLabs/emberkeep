@@ -25,20 +25,15 @@ type barPlan struct {
 }
 
 const (
-	barPad    = 3 * ui.Grid
-	barGap    = 2 * ui.Grid
-	barMargin = 4 * ui.Grid // between the bar and the bottom of the screen
-	barHead   = 6 * ui.Grid // the height of the first line: the mode and its keys
+	barPad  = ui.BarPad
+	barGap  = ui.BarGap
+	barHead = ui.BarHead
 )
 
 // planBar lays out an action bar of n slots at the bottom centre of a
 // screen of w by h design units.
 func planBar(n int, w, h float32) barPlan {
-	width := float32(n*ui.SlotSize+(n-1)*barGap) + 2*barPad
-	// From the top: the first line, the slots, the names.
-	const nameLine = 4 * ui.Grid
-	height := float32(barPad + barHead + barGap + ui.SlotSize + ui.Grid + nameLine + barGap)
-	p := barPlan{panel: ui.Rect{X: (w - width) / 2, Y: h - barMargin - height, W: width, H: height}}
+	p := barPlan{panel: ui.BarPanel(n, w, h)}
 	p.head = p.panel.Y + barPad
 	top := p.head + barHead + barGap
 	for i := 0; i < n; i++ {

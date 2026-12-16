@@ -1,18 +1,19 @@
 # Clip files and effect settings
 
-An action's timing and its poses are kept in a clip file: one JSON file
-per action, in `data/animation/`. The game, the server and the playground
-are all built with the same files, so they play the same action and land
-its hit at the same moment. This is phase 2 of issue #131.
+An action's timing and poses, or a looping stance's timing and poses, are
+kept in a clip file: one JSON file per action or stance, in
+`data/animation/`. The game, the server and the playground are all built
+with the same files, so they play the same animation. This is phase 2 of
+issue #131.
 
 What an action hits (its reach, and the arc or width of its shape) stays
 in the code (`internal/pose/action.go`), not in the file. Walking,
 running, jumping and the dodge roll stay as code too: clips are for
-actions.
+actions and stances.
 
 ## The files
 
-| File | Action |
+| File | Clip |
 |---|---|
 | `slash.json` | The sword's sweep: the basic attack of the sword and shield |
 | `chop.json` | An overhead chop |
@@ -20,9 +21,10 @@ actions.
 | `block.json` | The shield held up |
 | `slam.json` | The shield driven forward: the sword and shield's first skill |
 | `cast.json` | A spell cast with both hands |
+| `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance") |
 
-There is one file for each action, and none for an action that does not
-exist. The game will not start if one is missing.
+There is one file for each action and stance, and none for one that does
+not exist. The game will not start if one is missing.
 
 ## A clip
 
@@ -65,8 +67,8 @@ exist. The game will not start if one is missing.
 | Field | What it is |
 |---|---|
 | `$schema_version` | The version of this format: `1` |
-| `action` | The action's name. The file is named after it: `slash.json` |
-| `layer` | `upper`: the action is laid over the upper body, and the legs carry on walking or standing under it. `full`: it may set the legs and the hips too |
+| `action` | The action or stance's name. The file is named after it: `slash.json` |
+| `layer` | `upper`: the clip is laid over the movement; arm and torso values replace it, while permitted leg values are shifts added to it. `full`: every permitted value replaces the movement |
 | `phases` | How long the wind-up, the strike and the recovery last, in milliseconds. Each is above 0 |
 | `hit_ms` | When the hit lands, in milliseconds from the start. It is in the strike. Every action has it, even one that reaches nothing, such as the block |
 | `keys` | The body at chosen moments, in time order. At least two |
@@ -90,21 +92,59 @@ copied from the editor goes straight into a key.
 |---|---|---|---|
 | `Twist`, `Roll`, `HeadYaw`, `HeadPitch`, `ArmR`, `ArmL`, `Wrist` | −180 | 180 | upper or full |
 | `Lean` | −180 | 180 | upper or full. Added to the lean of the movement under the action, so an action leans on top of a run |
-| `ArmOutR`, `ArmOutL`, `ElbowR`, `ElbowL` | 0 | 180 | upper or full |
-| `HipTwist`, `HipR`, `HipL` | −180 | 180 | full only |
-| `HipOutR`, `HipOutL` | −90 | 90 | full only |
-| `KneeR`, `KneeL` | 0 | 180 | full only |
+| `ArmOutR`, `ArmOutL` | −90 | 180 | upper or full. Below 0 the arm crosses in front of the body, as in the slash's follow-through. Only a key sets it there: the walk never does |
+| `ElbowR`, `ElbowL` | 0 | 180 | upper or full |
+| `HipTwist`, `HipR`, `HipL` | −180 | 180 | full; in upper, a shift of −180 to 180 |
+| `HipOutR`, `HipOutL` | −90 | 90 | full; in upper, a shift of −90 to 90 |
+| `KneeR`, `KneeL` | 0 | 180 | full; in upper, a shift of −180 to 180 |
 | `Tumble` | −360 | 360 | full only |
 | `Hips` | 0 | 2.5 blocks | full only |
 
+**Legs in an upper layer are added.** In an `upper` layer, `HipTwist`,
+`HipR`, `HipL`, `HipOutR`, `HipOutL`, `KneeR` and `KneeL` are shifts
+added to the walk or the stand under the action, as the design's tables
+write them: `KneeR: 10` bends the knee 10 degrees more than the stride
+does. In a `full` layer they are the joint's own value. `Tumble` and
+`Hips` are full only. The editor changes the layer (Ctrl F) only while no
+key sets a leg joint, as the same number means something else in each.
+
 **A joint left out of a key is not set.** It follows the movement under
-the action: the walk, the stand, or later the Ready stance. So an action
+the action: the walk, the stand, or the Ready stance. So an action
 whose first and last keys set no joints starts from whatever the body was
 doing and goes back to it. Between two keys a joint moves from its value
 in the first to its value in the second, with the first key's easing.
 
 An action takes over an arm when any key sets that arm's `Arm`, `ArmOut`
 or `Elbow`.
+
+## The Ready stance
+
+`ready.json` is the fighting stance: the sword up and the shield in
+front. The body takes it in fighting mode (the weapon out), standing or
+walking, and leaves it in the water, in the air and in a dodge roll. Other
+players' bodies take it when their weapon is out.
+
+```json
+{
+  "$schema_version": 1,
+  "action": "ready",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [ ... ]
+}
+```
+
+| Field | What it is |
+|---|---|
+| `loop` | `true`: the keys play round and round while the body is in the stance. It has no `phases` and no `hit_ms` |
+| `blend_ms` | How long the body takes to go into the stance and out of it, from 0 to 2000 |
+| `keys` | As in an action. The first is at 0; the last is the loop's length, and it should be the same pose as the first, so the loop has no jump |
+
+Actions are laid over Ready. **A joint an attack's key leaves out follows
+Ready**, so an attack whose first and last keys set no arm joints starts
+from Ready and goes back to it, with no blend of its own. The shipped
+Ready is a still pose of two keys, a first guess for design to replace.
 
 ## What is checked
 
@@ -116,8 +156,11 @@ program with a message that names the file and the key:
 - an action that does not match the file's name, or does not exist;
 - a time that is not above 0, a hit outside the strike, keys out of
   order, or a first or last key in the wrong place;
-- a joint that does not exist, a value outside the joint's least and
-  most, or a leg joint in an `upper` layer;
+- a joint that does not exist, or a value outside the joint's least and
+  most (for a leg shift in an `upper` layer, outside its shift);
+- a stance with phases or a hit, without `blend_ms`, or with `loop` not
+  `true`; an action with `loop` or `blend_ms`; `ready.json` written as an
+  action, or an action's file written as a stance;
 - a missing `ease`, an unknown one, or an `ease` on the last key;
 - anything after the clip.
 
@@ -165,9 +208,93 @@ or a colour not written `#RRGGBB` stops the program with a message that
 names the field. It is written the same way every time, and a test checks
 that it holds the numbers the code held before.
 
+## The first-person view
+
+In first person, while the weapon is out, the player sees the character's
+own arms and what they hold: the viewmodel. It is drawn from the real arm,
+hand, sword and shield parts, not stand-ins.
+
+**How the arms are placed.** Each arm is bent by the body's pose, as in
+third person: the same clip files, so an attack's keys move it. The arm
+hangs from its shoulder, and the shoulder is put where the view needs it,
+in the camera's frame, by `data/viewmodel/viewmodel.json`. So placing the
+arms for first person never changes the third-person pose, and an
+attack's arm joints keep their whole travel.
+
+```json
+{
+  "$schema_version": 1,
+  "right": { "forward": 0.64, "up": -0.46, "out": 0.9, "yaw": 39, "pitch": -23, "roll": -46, "scale": 0.5 },
+  "left":  { "forward": 1.39, "up": -0.76, "out": 0.84, "yaw": -54, "pitch": -4, "roll": 49, "scale": 0.5 }
+}
+```
+
+| Field | Least | Most | What it is |
+|---|---|---|---|
+| `forward` | −1 | 3 | Blocks from the eye along the view to the shoulder |
+| `up` | −3 | 3 | Blocks up (below 0, down) |
+| `out` | −2 | 3 | Blocks out to the arm's own side: the right arm to the right |
+| `yaw` | −180 | 180 | Degrees, about the shoulder: turns the arm in toward the middle of the view |
+| `pitch` | −180 | 180 | Degrees: tips the arm down |
+| `roll` | −180 | 180 | Degrees: rolls the arm's top out to its own side |
+| `scale` | 0.25 | 3 | The arm and what it holds, bigger or smaller |
+
+The turns are mirrored for the left arm, so the same numbers on both arms
+are a mirror image. The camera is the game's: at the eye, 2.69 blocks above
+the feet, with a 70° field of view up and down.
+
+The shipped numbers put the sword and the shield on the boxes measured on
+the #124 first-person sheet at 1280x720 (shield x 213 to 370, sword x 925
+to 1210), with the third-person Ready pose. They are a start for design to
+tune in the playground (see "The first-person view" in
+[the playground's guide](playground.md)).
+
+Not yet: a `first_person` block in a clip file, with its own keys for the
+arms and the placement (the first-person Ready joints, the slash's turn
+of the blade, the slam's growth); the walk bob and the idle sway; Reduced
+motion's smaller travel.
+
+## Trying changes without building the game
+
+Copy the source's `data` folder (or work in it), then start the game or
+the playground with `-data` and the folder:
+
+```
+./bin/emberkeep -data ~/emberkeep-data -fight -grounds
+./bin/playground -data ~/emberkeep-data -motion slash -effects
+```
+
+- Both play the clip files in `animation/`, the settings in
+  `effects/impact.json` and the first-person placement in
+  `viewmodel/viewmodel.json` of that folder. A part the folder does not
+  have comes from the program, so a folder can hold only the effect
+  settings.
+- `animation/` holds a file for every action, as `data/animation` does.
+- Save a file and the window plays it a moment later: the folder is looked
+  at three times a second and read once a change has stayed the same from
+  one look to the next.
+- A mistake at the start stops the program with a message that names the
+  file and the field. A mistake in a later save is shown at the top of
+  the window and written in the log, and the last good files go on
+  playing until it is mended. Nothing is half used: a good effect change
+  beside a bad clip waits for the clip.
+- `-data` is for design. It is not listed by `emberkeep -h`, and the
+  launcher never passes it. It plays alone only: with `-join` it is
+  refused, as a server across a network keeps its own clips and its hits
+  would not match what is shown.
+- An action under way when its file is read again carries on with the new
+  keys.
+
+To keep a change, copy the files back into the source's `data` folder (or
+work there to begin with) and commit them.
+
 ## Changing a clip or a setting
 
-Until the playground can save, edit the JSON and rebuild. A test
+Edit a clip in the playground and save it into a `-data` folder (see
+"Editing a clip" in [the playground](playground.md)), or edit the JSON by
+hand, with `-data` to see it at once. Tune the effect settings in the
+playground with T and save them the same way (see "Tuning the effects"
+in [the playground](playground.md)). A test
 (`TestTheClipFilesPlayAsTheGameDid` in `internal/pose`) checks that each
 file still plays exactly as the code did before clip files. When an action
 is re-posed on purpose, take it out of that test's `legacy` table.

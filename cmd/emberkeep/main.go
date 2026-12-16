@@ -18,6 +18,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/cmd/internal/winkeep"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
@@ -103,6 +104,8 @@ func main() {
 	name := flag.String("name", "", "with -join: the name other players see, 1 to 24 letters, digits, spaces, - or _")
 	password := flag.String("password", "", "with -join: the server's password, if it has one (or set "+PasswordEnv+")")
 	key := flag.String("key", "", "with -join: the file that holds your player's key (default: player.key in the Emberkeep folder); it is made if it is not there")
+	dataDir := flag.String(devFlag, "", "for design: play the clip files and effect settings in this folder (laid out as the source's data folder), and play them again when they are saved")
+	hideDevFlag()
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
 	joinAddr, playerName, joinPassword, keyFile = *join, *name, *password, *key
@@ -119,6 +122,9 @@ func main() {
 	startAtWelcome = true
 	flag.Visit(func(f *flag.Flag) { startAtWelcome = startAtWelcome && f.Name != "x" && f.Name != "z" })
 	modelsDir = *modelsFlag
+	if *dataDir != "" {
+		openDevData(*dataDir)
+	}
 	flag.Visit(func(f *flag.Flag) { modelsDirAsked = modelsDirAsked || f.Name == "models" })
 	if *exportTo != "" {
 		if err := figure.Export(*exportTo, os.Stdout); err != nil {
@@ -396,6 +402,27 @@ func (g *game) aim() {
 	g.cam.X, g.cam.Y, g.cam.Z = float32(at[0]), float32(at[1]), float32(at[2])
 }
 
+// viewmodel returns the player's own arms to draw in first person, seen
+// from a camera, or nil. They show while the weapon is out: fighting mode
+// is the one the first-person arms are designed for (#124).
+func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
+	if g.flying || g.third || g.mode != fighting {
+		return nil
+	}
+	main, off := arms(&models[g.model])
+	return &figure.FirstPerson{
+		Model: &models[g.model],
+		Pose:  g.anim.Pose(),
+		Sun:   g.sun,
+		Main:  main,
+		Off:   off,
+		Eye:   [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)},
+		Yaw:   float64(cam.Yaw),
+		Pitch: float64(cam.Pitch),
+		View:  viewmodel.Tuned(),
+	}
+}
+
 // figure returns the character to draw, or nil when the view is through the
 // character's own eyes.
 func (g *game) figure() *figure.Figure {
@@ -629,6 +656,7 @@ func (g *game) animate(dt float64) {
 		Ground:  g.player.OnGround,
 		Swim:    g.player.Swimming,
 		Roll:    g.player.Rolling(),
+		Ready:   g.mode == fighting, // the weapon is out: the body takes the Ready stance
 	}
 	if g.third {
 		// The head looks where the camera looks.
@@ -1109,6 +1137,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	stalled := false
 	wantGrounds := false // -grounds was given: a screenshot waits for the grounds
 	for !rl.WindowShouldClose() && !g.menu.quit {
+		pollDevData(float64(rl.GetFrameTime()))
 		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
 			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.
@@ -1283,6 +1312,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.thrown = &g.thrown
 		sc.things = g.things
 		seen := g.impact.Shaken(g.cam, fieldOfView)
+		sc.arms = g.viewmodel(seen)
 		sc.draw(&seen, g.underwater(), g.figure(), reticule, g.mark(captured))
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {
@@ -1321,6 +1351,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				}
 			}
 			sc.hud.End()
+			drawDevData()
 		}
 
 		if startInGrounds && loading.done() && g.at.realm == proto.Land && !g.busy() {

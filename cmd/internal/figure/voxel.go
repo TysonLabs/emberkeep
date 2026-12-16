@@ -1030,10 +1030,19 @@ func matrix(m rig.Mat) rl.Matrix {
 // draw renders a sculpted character whose bones have been placed, with
 // what it holds in each slot.
 func (v *voxParts) draw(placed []rig.Mat, holds [slotCount]*Item) {
+	v.drawSome(placed, holds, nil)
+}
+
+// drawSome draws the parts of the bones keep says to, or every part when
+// keep is nil, and what the hands hold when their arm is drawn.
+func (v *voxParts) drawSome(placed []rig.Mat, holds [slotCount]*Item, keep func(bone int) bool) {
 	// Anything queued by the flat-shape drawing must go first: meshes are
 	// drawn at once.
 	rl.DrawRenderBatchActive()
 	for _, bone := range v.order {
+		if keep != nil && !keep(bone) {
+			continue
+		}
 		part(v.bones[bone], placed[bone])
 		// What a hand holds is drawn after the arm that carries it.
 		for slot, arm := range [slotCount]int{MainHand: pose.BoneForearmR, OffHand: pose.BoneForearmL} {

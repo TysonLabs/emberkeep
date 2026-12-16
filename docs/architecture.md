@@ -44,6 +44,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/mkrelease` | Writes and signs the list of a release's files |
 | `cmd/uisheet` | Draws every part of the UI kit in every state and saves the picture: `go run ./cmd/uisheet -out sheet.png` |
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
+| `cmd/internal/datadir` | For design: reads the clip files, effect settings and viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground |
+| `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
 | `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust, the ground flash and cracks, the shape of a blow on the ground, and the training dummy. Shared by the game and the playground, so the playground previews what the game plays |
 | `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
@@ -52,9 +54,9 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/vox` | Reads and writes MagicaVoxel `.vox` files, checking every length in a file it reads. No graphics library dependency |
 | `internal/rig` | A skeleton: bones in a tree, each turning about its joint. Works out where every bone is from how far each is turned. Knows nothing about people, and has no graphics library dependency |
 | `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, and whether a blow lands on a body. The game and the server both use them. No graphics library dependency |
-| `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, and lays actions over it from their clip files. No graphics library dependency |
+| `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, then lays the Ready stance and actions over it from their clip files. No graphics library dependency |
 | `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
-| `data` | The game's data files, built into the program: Codex entries, challenges, each action's clip file (`data/animation/`) and the effect settings of a hit (`data/effects/impact.json`); see [Clip files](animation.md) |
+| `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings of a hit (`data/effects/impact.json`); see [Clip files](animation.md) |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. No graphics library dependency |
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values for now; their form as bytes is not written |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
@@ -276,18 +278,25 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
     character that fails is reported and left out.
   - [Making a character](models.md) is the guide for the people who make
     them.
-- The character is drawn in third person and while flying. It is not drawn in
-  first person, so the player has no visible hands or body there yet.
+- The character is drawn in third person and while flying. In first person
+  only its arms and what they hold are drawn, while the weapon is out
+  (fighting mode): the viewmodel (`figure.FirstPerson`). Each arm is bent by
+  the body's pose and placed in the camera's frame by
+  `data/viewmodel/viewmodel.json`, and drawn into its own picture with its
+  own depth, laid over the world, so a wall close by never cuts it. Build
+  mode has no hands yet.
 - The character takes no fog.
 - First person has no reticule yet. It comes with block editing.
 
 ## The character's animation
 
-An action (`internal/pose/action.go`) is laid over the movement: a slash, a
-chop, a thrust, a block, a cast. It takes over the arms and the turn of the
-shoulders, and the legs carry on under it. Each has a wind-up, a strike
-and a recovery, and one moment when its hit lands. Its timing and its
-poses, as keys at chosen moments, come from a clip file in
+The looping Ready stance (`internal/pose/action.go`) is laid over the
+movement in fighting mode, and an action is laid over that: a slash, a
+chop, a thrust, a block, a cast. An upper-layer action takes over the arms
+and the turn of the shoulders; its leg keys are shifts added to the
+movement. Each action has a wind-up, a strike and a recovery, and one
+moment when its hit lands. Timing and poses, as keys at chosen moments,
+come from clip files in
 `data/animation/`, built into the game and the server alike (see
 [Clip files](animation.md)); what it hits stays in the code. `Action.Hits` says
 whether a hit reaches a place, from the reach and the shape alone, with

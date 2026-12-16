@@ -20,9 +20,16 @@ type Motion struct {
 	// Act is the action the body does while it is watched, if any. It is
 	// watched from its start to its end.
 	Act *Action
+	// Stance is the stance the movement shows, if any: the body holds it,
+	// and one playing is one turn of its loop.
+	Stance *Action
 }
 
 var standing = Input{Ground: true}
+
+// readyStanding stands in fighting mode: in the Ready stance, as the body
+// is when it attacks in the game.
+var readyStanding = Input{Ground: true, Ready: true}
 
 // StrikeFrame is the length of one frame of a Motion, in seconds.
 const StrikeFrame = 1.0 / 120
@@ -45,12 +52,13 @@ var Motions = map[string]Motion{
 	"swim":   {Lead: Input{Forward: 5, Swim: true}, Then: Input{Forward: 5, Swim: true}, Still: 30},
 	"tread":  {Lead: Input{Swim: true}, Then: Input{Swim: true}, Still: 30},
 
-	"slash":  {Lead: standing, Then: standing, Act: Slash},
-	"chop":   {Lead: standing, Then: standing, Act: Chop},
-	"thrust": {Lead: standing, Then: standing, Act: Thrust},
-	"block":  {Lead: standing, Then: standing, Act: Block},
-	"slam":   {Lead: standing, Then: standing, Act: Slam},
-	"cast":   {Lead: standing, Then: standing, Act: Cast},
+	"ready":  {Lead: readyStanding, Then: readyStanding, Still: 30, Stance: Ready},
+	"slash":  {Lead: readyStanding, Then: readyStanding, Act: Slash},
+	"chop":   {Lead: readyStanding, Then: readyStanding, Act: Chop},
+	"thrust": {Lead: readyStanding, Then: readyStanding, Act: Thrust},
+	"block":  {Lead: readyStanding, Then: readyStanding, Act: Block},
+	"slam":   {Lead: readyStanding, Then: readyStanding, Act: Slam},
+	"cast":   {Lead: readyStanding, Then: readyStanding, Act: Cast},
 }
 
 // MotionNames returns the names of the Motions, in order.
@@ -68,6 +76,11 @@ func MotionNames() []string {
 func (a *Animator) Settle(m Motion) {
 	for i := 0; i < leadFrames; i++ {
 		a.Advance(m.Lead, StrikeFrame)
+	}
+	if m.Lead.Ready {
+		// Fully in the stance, at the start of its loop, so a playing
+		// starts where the stance's clip does.
+		a.readyW, a.readyAt = 1, 0
 	}
 }
 
@@ -167,6 +180,8 @@ func (m Motion) Period() float64 {
 	switch {
 	case m.Act != nil:
 		return m.Act.Length() + ActionRest
+	case m.Stance != nil:
+		return m.Stance.Length()
 	case m.Through:
 		return loopLead + loopThrough
 	case m.Lead != m.Then:

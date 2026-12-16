@@ -1,5 +1,7 @@
 package pose
 
+import "math"
+
 // Keys: an action's poses at chosen moments. Between two keys each joint
 // moves from its value in the first to its value in the second, with the
 // first key's easing. A key that does not set a joint leaves it to the
@@ -72,15 +74,15 @@ func (k *Key) Value(joint int) (v float64, ok bool) {
 	return Joints[joint].FromInner(k.vals[joint]), true
 }
 
-// Set makes the key set a joint to a value in degrees or blocks, kept
-// between the joint's least and most.
+// Set makes the key set a joint to a value in degrees or blocks. A value
+// that is not a number is not set. It is not kept to the joint's range:
+// what may be set depends on the clip's layer (see Joint.Range), so the
+// clip's own checks keep it.
 func (k *Key) Set(joint int, v float64) {
-	if joint < 0 || joint >= jointCount {
+	if joint < 0 || joint >= jointCount || math.IsNaN(v) || math.IsInf(v, 0) {
 		return
 	}
-	var p Pose
-	Joints[joint].Set(&p, v)
-	k.vals[joint], k.has[joint] = *Joints[joint].Field(&p), true
+	k.vals[joint], k.has[joint] = Joints[joint].ToInner(v), true
 }
 
 // Unset leaves a joint to the movement under the action.
@@ -100,8 +102,9 @@ func (k *Key) setsAny(names ...string) bool {
 	return false
 }
 
-// lay lays keys over a pose at a time from the start of the action.
-func lay(keys []Key, t float64, p *Pose) {
+// lay lays keys over a pose at a time from the start of the action. full
+// is the clip's layer: in an upper layer the legs add to the pose.
+func lay(keys []Key, t float64, p *Pose, full bool) {
 	if len(keys) < 2 || t < keys[0].At || t >= keys[len(keys)-1].At {
 		return
 	}
@@ -122,7 +125,7 @@ func lay(keys []Key, t float64, p *Pose) {
 			switch {
 			case !key.has[j]:
 				return base
-			case joint.Adds:
+			case joint.adds(full):
 				return base + key.vals[j]
 			}
 			return key.vals[j]

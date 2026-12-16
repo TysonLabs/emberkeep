@@ -15,6 +15,8 @@ import (
 	"os"
 	"strings"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/datadir"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
@@ -40,12 +42,24 @@ func main() {
 	part := flag.String("focus", "body", "the part to show: "+strings.Join(focusNames, ", "))
 	light := flag.String("light", "sun", "the light: sun or shade")
 	size := flag.String("cell", "360x480", "the size of one cell, in points")
+	tune := flag.Bool("tune", false, "with no -out: open the window with the effect settings' panel (T), to tune how a hit looks and feels")
+	viewName := flag.String("view", "third", "with no -out: the window's view: third (third person), first (the game's first-person view, with the arms the player sees) or both, side by side")
+	overlay := flag.Bool("overlay", false, "with no -out: show the HUD's safe areas over the first-person view (O)")
 	skeleton := flag.Bool("skeleton", false, "with no -out: open the window with the skeleton and the bones' names shown")
 	effects := flag.Bool("effects", false, "show a hit as the game does: the dummy, the gold shape, and the hit's debris, dust, flash and cracks; the window also holds and shakes")
 	groundName := flag.String("ground", "grass", "with -effects: the block the ground is made of, for the colour of its debris: "+groundNames())
 	reduced := flag.Bool("reduced", false, "with -effects: Reduced motion, as in the game's Settings: no hold and no shake")
+	dataDir := flag.String("data", "", "play the clip files and effect settings in this folder (laid out as the source's data folder) instead of the built-in ones; the window plays them again when they are saved")
 	at := flag.String("at", "", "with -motion and -out: the moments to show, by name (start, windup, hit, strike, end) or in ms from the start, split by commas")
 	flag.Parse()
+	if *dataDir != "" {
+		d, err := datadir.Open(*dataDir)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "playground: -data:", err)
+			os.Exit(1)
+		}
+		devData = d
+	}
 	asked := false
 	flag.Visit(func(f *flag.Flag) { asked = asked || f.Name == "models" })
 
@@ -106,7 +120,11 @@ func main() {
 		if _, err := focusOn(*part, pose.Standard); err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, *skeleton, r.fx); err != nil {
+		view, err := viewNamed(*viewName)
+		if err != nil {
+			fail(err)
+		}
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, *skeleton, *tune, view, *overlay, r.fx); err != nil {
 			fail(err)
 		}
 		return

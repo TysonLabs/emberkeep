@@ -96,6 +96,22 @@ func TestAnActionPlaysAgainAfterItsRest(t *testing.T) {
 	}
 }
 
+func TestAStanceCycleKeepsItsExactMillisecondLength(t *testing.T) {
+	was := pose.Ready.State()
+	t.Cleanup(func() { pose.Ready.SetState(was) })
+	if err := pose.Ready.EndAt(0.803); err != nil {
+		t.Fatal(err)
+	}
+	c := newClip(pose.Motions["ready"], pose.Standard)
+	if got := c.length(); got != 0.803 {
+		t.Fatalf("the 803 ms stance has a %v s time-line cycle", got)
+	}
+	start, into := c.cycle(0.805)
+	if math.Abs(start-0.803) > nearly || math.Abs(into-0.002) > nearly {
+		t.Errorf("at 805 ms the editor is in the loop from %v, at %v; want 803 and 2 ms", start, into)
+	}
+}
+
 // Stepping reaches each mark exactly, and the marks are the parts of the
 // action. HIT shows on one frame only.
 func TestSteppingReachesTheHitExactly(t *testing.T) {

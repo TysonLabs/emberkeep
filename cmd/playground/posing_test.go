@@ -86,9 +86,13 @@ func TestAJointIsKeptWithinItsLimits(t *testing.T) {
 		return joint{}
 	}
 	out := byName("ArmOutR")
-	out.set(&p, -80) // the melee spec asks for this; the pose never goes below 0
-	if p.ArmOut[pose.Right] != 0 {
+	out.set(&p, -80) // the melee spec's slash follow-through, across the body
+	if math.Abs(p.ArmOut[pose.Right]+80*math.Pi/180) > 1e-12 {
 		t.Errorf("ArmOutR set to -80 is %v rad", p.ArmOut[pose.Right])
+	}
+	out.set(&p, -100)
+	if math.Abs(p.ArmOut[pose.Right]+90*math.Pi/180) > 1e-12 {
+		t.Errorf("ArmOutR set to -100 is %v rad, want the least, -90", p.ArmOut[pose.Right])
 	}
 	arm := byName("ArmR")
 	arm.set(&p, 30)

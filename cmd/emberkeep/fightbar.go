@@ -12,7 +12,7 @@ import (
 // The fighting bar is the action bar of fighting mode: the skills of the
 // weapon in hand. See "Action bar" in docs/ui.md. A weapon has four
 // skills in use; those it does not have yet are empty slots.
-const fightSlots = 4
+const fightSlots = ui.FightSlots
 
 // drawFightBar draws the fighting bar: the mode, the basic attack's
 // button, and a slot for each skill, with the aimed one marked and the

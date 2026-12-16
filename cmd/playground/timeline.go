@@ -129,8 +129,15 @@ func (c *clip) at(t float64) moment {
 }
 
 // length is how long one playing of the clip is, in seconds, or 0 for a
-// movement that does not start again.
-func (c *clip) length() float64 { return float64(c.period) * tick }
+// movement that does not start again. Actions start only on whole ticks,
+// but a stance's own loop may end on any millisecond and the editor's
+// clock must stay on that exact loop time.
+func (c *clip) length() float64 {
+	if c.m.Stance != nil {
+		return c.m.Stance.Length()
+	}
+	return float64(c.period) * tick
+}
 
 // cycle gives when the playing a time falls in began, and how far into
 // it the time is.
@@ -143,11 +150,28 @@ func (c *clip) cycle(t float64) (start, into float64) {
 	return n * p, t - n*p
 }
 
+// edited is the clip file the movement shows: its action's or its
+// stance's, or nil.
+func (c *clip) edited() *pose.Action {
+	if c.m.Act != nil {
+		return c.m.Act
+	}
+	return c.m.Stance
+}
+
 // marks gives the times in one playing that the window can jump to: the
 // start, the end of the wind-up, the hit, the end of the strike and the
-// end of the action. A movement with no action has only its start.
+// end of the action. A stance has its keys; any other movement with no
+// action has only its start.
 func (c *clip) marks() []float64 {
 	a := c.m.Act
+	if s := c.m.Stance; a == nil && s != nil {
+		out := []float64{0}
+		for _, k := range s.Keys[1:] {
+			out = append(out, k.At)
+		}
+		return out
+	}
 	if a == nil {
 		return []float64{0}
 	}
@@ -156,7 +180,20 @@ func (c *clip) marks() []float64 {
 		out = append(out, a.HitTime())
 	}
 	ends := c.phaseEnds()
-	return append(out, ends[1], ends[2])
+	out = append(out, ends[1], ends[2])
+	// The keys of the clip, later by the hold after the hit, as the time
+	// line lays them out.
+	hold := c.fx.hold(a)
+	for _, k := range a.Keys {
+		at := k.At
+		if hold > 0 && at > a.HitTime()+nearly {
+			at += hold
+		}
+		if !slices.ContainsFunc(out, func(m float64) bool { return math.Abs(m-at) < nearly }) {
+			out = append(out, at)
+		}
+	}
+	return out
 }
 
 // phaseEnds gives the end of the wind-up, strike and recovery on the

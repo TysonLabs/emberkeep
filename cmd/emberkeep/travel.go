@@ -245,7 +245,7 @@ func (s *scene) drawTravel(g *game) {
 		}
 		const h = 9 * ui.Grid
 		wide := 36 + k.Measure(word, ui.Body, ui.Strong) + 2*barPad
-		r := ui.Rect{X: (k.W() - wide) / 2, Y: p.panel.Y - barGap - h, W: wide, H: h}
+		r := ui.PromptAbove(p.panel, wide, k.W())
 		k.Panel(r)
 		cap := k.KeyCap(r.X+barPad, r.Y+(h-24)/2, "T")
 		k.Label(r.X+barPad+cap+8, r.Y+(h-20)/2, word, ui.Body, ui.Strong, ui.Text)

@@ -143,6 +143,10 @@ var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
 
 // scene is everything drawn in the 3D view.
 type scene struct {
+	// arms are the player's own arms, and what they hold, in first person
+	// this frame, or nil; armsLayer is the picture they are drawn into.
+	arms      *figure.FirstPerson
+	armsLayer figure.Canvas
 	// ground is the shape to draw on the ground this frame, or nil.
 	things map[int]*seen // what is in the world besides players
 	ground *impact.Shape
@@ -241,6 +245,7 @@ func (s *scene) unload() {
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
 	s.frames.Unload()
 	s.menuLayer.unload()
+	s.armsLayer.Unload()
 }
 
 // setLand tells the block shader which hexagons are placed, so that it draws
@@ -448,6 +453,18 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		}
 	}
 	rl.EndMode3D()
+	if s.arms != nil {
+		// The arms are drawn with their own depth and laid over the world,
+		// so a wall close by never cuts them.
+		w, h := int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight())
+		s.armsLayer.Begin(w, h)
+		rl.ClearBackground(rl.Blank)
+		rl.BeginMode3D(lens)
+		s.arms.Draw()
+		rl.EndMode3D()
+		s.armsLayer.End()
+		s.armsLayer.Lay(rl.NewRectangle(0, 0, float32(w), float32(h)))
+	}
 	if underwater {
 		rl.DrawRectangle(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()), rl.NewColor(20, 70, 130, 70))
 	}
