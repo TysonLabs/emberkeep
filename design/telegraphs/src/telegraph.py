@@ -15,8 +15,8 @@ def hexc(h):
 
 # colours
 EMBER = hexc('#FF8A24')        # enemy fill, spikes, inner ember line
-FLASH = hexc('#FFD27A')        # proposed: fill in the final 150 ms
-FLASH_EDGE = hexc('#FFF1C2')   # proposed: ember line and spikes in the final 150 ms
+FLASH = hexc('#FF5A1F')        # review 16 Dec: hot red-orange fill in the final 150 ms
+FLASH_EDGE = hexc('#FF5A1F')   # review 16 Dec: ember line and spikes in the final 150 ms
 DARK = hexc('#14110F')         # outer edge
 PALE = hexc('#FFF4DC')         # pale edge and leading edge of the fill
 GOLD = hexc('#D9A441')         # player/friendly shapes, for comparison
@@ -29,7 +29,8 @@ W_EMBER_IN = 0.03  # thin ember line just inside the boundary
 SPIKE_LEN = 0.30
 SPIKE_BASE = 0.26
 SPIKE_GAP = 0.75
-W_LEAD = 0.07      # pale leading edge of the growing fill
+W_LEAD = 0.07      # pale leading edge of the growing fill (circles)
+W_LEAD_RECT = 0.05 # review 16 Dec: rectangles
 STRIPE_W = 0.22
 STRIPE_PERIOD = 0.55
 
@@ -40,7 +41,9 @@ A_STRIPE_ADD = 0.22
 A_EDGE = 0.95
 A_DARK = 0.92
 A_WASH_FLASH = 0.32
-A_FILL_FLASH = 0.72
+A_FILL_FLASH = 0.75
+W_PALE_FLASH = 0.10   # review 16 Dec: pale line doubles in the flash
+LEAD_RECTS = 'none'   # 'thin' (0.05) or 'none'
 A_LEAD = 0.86
 
 SS = 3  # supersampling
@@ -212,7 +215,11 @@ def render(world_xy, px_blocks, size, shapes, progress, flash=None, friendly=Fal
         col = FLASH if fl else (EMBER if not friendly else GOLD)
         fill_rgb = np.where(take[..., None], col, fill_rgb)
         if p < 1.0:
-            ld = np.abs(lvl - p) * sh.fill_scale() - W_LEAD / 2
+            wl = W_LEAD
+            if sh.kind == 'rect':
+                if LEAD_RECTS == 'none': continue
+                wl = W_LEAD_RECT
+            ld = np.abs(lvl - p) * sh.fill_scale() - wl / 2
             lead = np.maximum(lead, ins * _cov(ld, px_blocks))
     fa = np.clip(fill_a, 0, 1) * fade
     dst_a = acc[..., 3]
@@ -229,8 +236,9 @@ def render(world_xy, px_blocks, size, shapes, progress, flash=None, friendly=Fal
             sd = np.minimum(d, spk)
         else:
             sd = d
-        over(DARK, _cov(sd - (W_EMBER + W_PALE + W_DARK), px_blocks) * _cov(-(sd - (W_EMBER + W_PALE)), px_blocks) * A_DARK)
-        over(PALE, _cov(sd - (W_EMBER + W_PALE), px_blocks) * _cov(-(sd - W_EMBER), px_blocks) * A_EDGE)
+        wp = W_PALE_FLASH if fl else W_PALE
+        over(DARK, _cov(sd - (W_EMBER + wp + W_DARK), px_blocks) * _cov(-(sd - (W_EMBER + wp)), px_blocks) * A_DARK)
+        over(PALE, _cov(sd - (W_EMBER + wp), px_blocks) * _cov(-(sd - W_EMBER), px_blocks) * A_EDGE)
         ecol = FLASH_EDGE if fl else (EMBER if not friendly else GOLD)
         band = _cov(sd - W_EMBER, px_blocks) * _cov(-(sd + W_EMBER_IN), px_blocks)
         if not friendly and spikes:

@@ -2,6 +2,8 @@
 
 Proposal, 16 December 2026, head of design. Nothing here is built yet.
 
+**Change note, 16 December 2026 (head of design review):** the flash got hotter, not paler. The old flash (#FFD27A fill, #FFF1C2 edge) was pale cream and had less contrast on sand than the 50% frame, so the most dangerous moment read the weakest. Now the flash fill is #FF5A1F at 75%, the pale inner line doubles to 0.10 blocks during the flash, the ember line and spikes turn #FF5A1F, and the 100% hit frame is the same as the flash. The pale leading edge is removed from the rectangles. See section 4a for the contrast check.
+
 Sources: `docs/design.md` (Combat), `design/combat/skillshot_rules.md` (units, shapes, telegraph rules), the ground-shape decision of 15 December 2026 (#69, #80), `design/ui/action_bar_v2.md` (palette), and HearthKeeper's `/workspace/emberkeep-notes/spring-enemy-attack-specs.md` section 1 (creature attacks). The game code on main (28b74cb) has no enemies and no enemy telegraphs yet. Its ground shapes are plain 0.5-block squares (`groundShape`, `cmd/emberkeep/fight.go`).
 
 ## 1. Shapes
@@ -30,14 +32,14 @@ From the true edge of the shape, outward:
 | Band | Width, blocks | Colour | Alpha |
 |---|---|---|---|
 | Dark outer line | 0.06 | `#14110F` | 92% |
-| Pale line | 0.05 | `#FFF4DC` | 95% |
+| Pale line | 0.05 (0.10 during the flash) | `#FFF4DC` | 95% |
 | Ember line | 0.05 outside the edge + 0.03 inside | `#FF8A24` | 95% |
 
 The whole edge is about 0.19 blocks thick: about 11 px at the player's feet and about 7 px 4-5 blocks ahead.
 
 - **Inward spikes** (enemy mark): ember triangles pointing into the shape, 0.30 blocks long, 0.26 blocks at the base, one every 0.75 blocks around the edge. On a rectangle they sit on both long sides and the far end. They have the dark outer line around them.
 - **Wash:** the whole shape is filled with `#FF8A24` at 18% from the moment it appears, so the full danger area is visible from the start.
-- **Growing fill:** `#FF8A24` at 47%, with a leading edge of `#FFF4DC` at 86%, 0.07 blocks wide, at the front of the fill. The leading edge goes away at 100%.
+- **Growing fill:** `#FF8A24` at 47%. On the **circle**, a leading edge of `#FFF4DC` at 86%, 0.07 blocks wide, marks the front of the fill; it goes away at 100%. **Rectangles have no leading edge** (review, 16 Dec): at 0.05 blocks it barely showed, and without it the fill front reads cleanly against the wash.
 
 ## 3. Fill timing
 
@@ -48,9 +50,25 @@ The whole edge is about 0.19 blocks thick: about 11 px at the player's feet and 
 ## 4. "About to hit" flash: the final 150 ms
 
 - Starts 150 ms before the hit: at 850 ms for a 1,000 ms wind-up (85%), and at 650 ms for the 800 ms lunge (81%).
-- The fill turns `#FFD27A` and goes to 72% alpha. The wash goes to 32%. The ember line and spikes turn `#FFF1C2`.
+- The fill turns hot red-orange `#FF5A1F` at 75% alpha. The wash goes to 32% (still `#FF8A24`).
+- Edge during the flash: the `#14110F` outer line stays; the inner `#FFF4DC` line thickens from 0.05 to **0.10 blocks**; the ember line and the spikes turn `#FF5A1F`. The thicker pale line makes the flash readable by shape, not only by colour, for colour-blind players.
+- The 100% hit frame looks the same as the flash.
 - It changes over 40 ms and then holds. It does not blink, which keeps it safe for photosensitive players and calm for children.
 - The hit lands at 100%.
+
+## 4a. Contrast check (review, 16 December 2026)
+
+WCAG relative-luminance contrast of the fill blended over the ground. "Direct" blends the fill straight over the ground; "as drawn" puts the 18% (flash: 32%) wash under the fill first, as the renderer does.
+
+| Fill | Over sand (206, 187, 126), direct | Sand, as drawn | Over stone `#26262B`, direct | Stone, as drawn |
+|---|---|---|---|---|
+| 50% fill: `#FF8A24` at 47% | 1.13:1 | 1.15:1 | 2.47:1 | 2.98:1 |
+| Old flash: `#FFD27A` at 72% | 1.24:1 | 1.21:1 | 6.20:1 | 7.06:1 |
+| **New flash: `#FF5A1F` at 75%** | **1.52:1** | **1.53:1** | **3.27:1** | **3.81:1** |
+| New flash at 85% (not used) | 1.57:1 | 1.58:1 | 3.84:1 | 4.19:1 |
+
+- **Sand:** by eye, the 90% and 100% frames now have clearly more contrast than the 50% frame: a deeper, hotter red-orange against the pale fill of the 50% frame. So the alpha stays at 75%. Luminance ratios on sand are all low, because ember and sand are close in brightness; the difference is carried by hue and saturation, plus the thicker pale line.
+- **Stone:** the new flash is 3.27:1, above the 50% fill at 2.47:1. The old cream flash scored higher on luminance (6.20:1) because it was much lighter than dark stone, but it failed on sand, which is where the playtest happens. On stone the hot fill still stands out clearly by colour on `review/telegraphs_stone_sheet.png`.
 
 ## 5. Fade on hit or cancel (proposal)
 
@@ -63,9 +81,9 @@ The whole edge is about 0.19 blocks thick: about 11 px at the player's feet and 
 | State | Look |
 |---|---|
 | Wind-up, 0% | outline, spikes, 18% wash |
-| Filling | fill grows from the origin, pale leading edge |
-| Final 150 ms | flash colours, fill 72% |
-| Hit | hold 80 ms, fade 120 ms |
+| Filling | fill grows from the origin; pale leading edge on the circle only |
+| Final 150 ms | hot `#FF5A1F` fill 75%, pale line 0.10 blocks, `#FF5A1F` spikes |
+| Hit | same look as the flash; hold 80 ms, fade 120 ms |
 | Cancelled | fade 120 ms, no flash |
 
 ## 7. Overlaps (wave 3: a Cinderhound and two Sproutlings)
