@@ -479,7 +479,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		s := showFigure(who)
 		if act != nil {
 			// Bright for a moment from when the hit lands.
-			s.reach, s.arc = act.ReachWith(length(who.Main)), act.Arc
+			s.reach, s.arc, s.wide = act.ReachWith(length(who.Main)), act.Arc, act.Wide
 			s.hit = since >= act.HitTime() && since < act.HitTime()+0.08
 		}
 		st.light(s)

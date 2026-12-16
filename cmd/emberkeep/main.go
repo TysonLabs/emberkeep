@@ -1331,6 +1331,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			wantGrounds = true
 		}
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) {
+			if settled == 0 && wantGrounds && (strike != "" || orbit != 0) {
+				g.strike(strike, orbit) // arriving in the grounds turned the camera back
+			}
 			if settled == screenshotFrames-1 && slamDemo {
 				showSlam(g)
 			}

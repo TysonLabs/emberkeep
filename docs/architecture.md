@@ -284,8 +284,12 @@ An action (`internal/pose/action.go`) is laid over the movement: a slash, a
 chop, a thrust, a block, a cast. It takes over the arms and the turn of the
 shoulders, and the legs carry on under it. Each has a wind-up, a strike
 and a recovery, and one moment when its hit lands. `Action.Hits` says
-whether a hit reaches a place, from the reach and the arc alone, with no
-graphics: a server can judge a hit with it. The game does not start
+whether a hit reaches a place, from the reach and the shape alone, with
+no graphics: a server can judge a hit with it. The shape is a sector,
+given by `Arc` to each side, or a rectangle from the body's middle,
+given by its whole width `Wide`. `combat.Lands` adds the width of the
+body that is hit, and `combat.Cover` gives the squares of the shape on
+the ground. The game does not start
 actions yet.
 
 A creature that is not a person (`internal/creature`) uses the same

@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -405,18 +406,18 @@ func (g *game) cover() *groundShape {
 	if w := g.fight.Weapon(); w != nil {
 		long = w.Length
 	}
-	var reach, arc float64
+	var shape *pose.Action
 	var colour rl.Color
 	if act, _, _, since := g.anim.Acting(); act != nil && act.Reach > 0 {
-		reach, arc, colour = act.ReachWith(long), act.Arc, withShare(friendly, fillShare(since, act.HitTime()))
+		shape, colour = act, withShare(friendly, fillShare(since, act.HitTime()))
 	} else if s, _ := g.fight.Aimed(); s != nil {
-		reach, arc, colour = s.Act.ReachWith(long), s.Act.Arc, withShare(friendly, aimFill)
+		shape, colour = s.Act, withShare(friendly, aimFill)
 	} else {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
 	out := &groundShape{side: coverStep, colour: colour}
-	for _, c := range combat.Cover(g.eye[0], g.eye[2], g.turned, reach, arc, coverStep) {
+	for _, c := range combat.Cover(g.eye[0], g.eye[2], g.turned, shape, shape.ReachWith(long), coverStep) {
 		x, z := int(math.Floor(c[0]+coverStep/2)), int(math.Floor(c[1]+coverStep/2))
 		if y, ok := floorNear(g.valley, x, z, feet); ok {
 			out.squares = append(out.squares, [3]float32{float32(c[0]), y, float32(c[1])})

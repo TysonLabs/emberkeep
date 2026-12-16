@@ -79,16 +79,18 @@ type shown struct {
 	cast, draw func()
 	sun        float32
 	// The ground a hit reaches, when the character is in an action that
-	// hits: how far, how wide to each side in radians, and whether the hit
-	// lands at this moment.
-	reach, arc float64
-	hit        bool
+	// hits: how far, how wide to each side in radians or, for a
+	// rectangle, its whole width in blocks, and whether the hit lands at
+	// this moment.
+	reach, arc, wide float64
+	hit              bool
 }
 
 // fan marks on the ground how far a hit reaches from a body at the middle
-// of the stage, facing +X. It is bright at the moment the hit lands.
-func fan(reach, arc float64, hit bool) {
-	if !(reach > 0) || !(arc > 0) {
+// of the stage, facing +X: a sector, or a rectangle when wide is set. It
+// is bright at the moment the hit lands.
+func fan(reach, arc, wide float64, hit bool) {
+	if !(reach > 0) || !(arc > 0 || wide > 0) {
 		return
 	}
 	c := rl.NewColor(214, 64, 40, 70)
@@ -96,6 +98,16 @@ func fan(reach, arc float64, hit bool) {
 		c = rl.NewColor(240, 60, 30, 200)
 	}
 	const lift = 0.02 // above the ground, so that it shows
+	if wide > 0 {
+		h := float32(wide / 2)
+		a, b := rl.NewVector3(0, lift, -h), rl.NewVector3(float32(reach), lift, -h)
+		d, e := rl.NewVector3(float32(reach), lift, h), rl.NewVector3(0, lift, h)
+		for _, t := range [][3]rl.Vector3{{a, e, d}, {a, d, b}} {
+			rl.DrawTriangle3D(t[0], t[1], t[2], c) // one side up
+			rl.DrawTriangle3D(t[0], t[2], t[1], c) // and the other
+		}
+		return
+	}
 	const pieces = 24
 	mid := rl.NewVector3(0, lift, 0)
 	edge := func(i int) rl.Vector3 {
@@ -163,7 +175,7 @@ func (s *stage) scene(who shown, from, at [3]float32) {
 		Projection: rl.CameraPerspective,
 	})
 	rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity())
-	fan(who.reach, who.arc, who.hit)
+	fan(who.reach, who.arc, who.wide, who.hit)
 	who.draw()
 	rl.EndMode3D()
 }

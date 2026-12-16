@@ -346,8 +346,16 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
 - **Enemy** (ember, spiked edge, stripes, a fill that grows) and
   **healing** (sky, dashed edge, a plus mark) are designed and not built:
   nothing makes them yet.
-- The shape is made of squares half a block wide, so its border is
-  stepped, not the smooth curve of the design sheet.
+- The shape is made of squares half a block wide. A square shows when
+  the blow reaches its middle. The sector's curved border is stepped, not
+  the smooth curve of the design sheet.
+- **The two shapes so far** (issue #120):
+  - The swing is a sector: 4.5 blocks from the body's middle, 65° to
+    each side.
+  - The shield slam is a straight strip from the body's middle, centred
+    on the way the character faces: 6 blocks long and 3 wide. That is
+    12 × 6 squares, with straight edges. It reads clearly apart from the
+    swing.
 - In first person the near part of a shape is below the view or behind
   the action bar. A low wall of light on the edge is the next step if
   that proves too hard to read.
@@ -380,6 +388,8 @@ flash, and step 3, crack decals.
 - **Reduced motion** in Settings turns off the hit-stop and the shake.
   The body never holds and the view never shakes. Turning it on stops a
   shake under way. Debris, dust, the flash and cracks still show.
+- The slam's debris, dust, flash and cracks all follow its shape: the
+  6 × 3 strip in front of the player.
 - **Debris** (`cmd/emberkeep/effects.go`): a slam that lands throws 10
   small cubes (1/8, 1.5/8 or 2/8 block) from the squares of its shape,
   in the colour of the block under each (`atlas.Average` of its top),

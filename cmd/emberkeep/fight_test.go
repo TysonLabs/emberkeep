@@ -167,7 +167,9 @@ func TestTheShapeOnTheGround(t *testing.T) {
 	if s == nil || len(s.squares) == 0 || s.colour != withShare(friendly, aimFill) || s.side != coverStep {
 		t.Fatalf("the aimed slam shows %+v", s)
 	}
-	far := 0.0
+	// It is a straight strip: as long as the slam reaches, and as wide as
+	// it is, on both sides of the facing line.
+	far, left, right := 0.0, 0.0, 0.0
 	for _, q := range s.squares {
 		if q[1] != 11 {
 			t.Fatalf("a square is at a height of %v, and the floor is at 11", q[1])
@@ -176,10 +178,13 @@ func TestTheShapeOnTheGround(t *testing.T) {
 		if dx < 0 || !pose.Slam.Hits(pose.Slam.Reach, dx, dz) {
 			t.Fatalf("the square at %v, %v is not in front and in reach", dx, dz)
 		}
-		far = math.Max(far, math.Hypot(dx, dz))
+		far, left, right = math.Max(far, dx), math.Min(left, dz), math.Max(right, dz)
 	}
 	if far < pose.Slam.Reach-coverStep {
 		t.Errorf("the shape ends at %v, and the slam reaches %v", far, pose.Slam.Reach)
+	}
+	if half := pose.Slam.Wide / 2; right < half-coverStep || left > -half+coverStep {
+		t.Errorf("the shape goes from %v to %v across, and the slam is %v wide", left, right, pose.Slam.Wide)
 	}
 	// A step up is covered at its own height; a deep pit and what is past
 	// the edge of the ground are left out.

@@ -34,10 +34,15 @@ type Action struct {
 	Arms [2]bool
 	// Reach is how far from the middle of the body the hit reaches with an
 	// empty hand, in blocks; what is held adds its length when Armed is
-	// set. Arc is how far to each side of straight ahead it reaches, in
-	// radians. An action that hits nothing has a Reach of 0.
-	Reach, Arc float64
-	Armed      bool
+	// set. An action that hits nothing has a Reach of 0.
+	//
+	// The shape of the hit is a sector or a rectangle. A sector has an Arc:
+	// how far to each side of straight ahead it reaches, in radians. A
+	// rectangle has a Wide: its whole width in blocks, centred on the way
+	// the body faces. It starts at the middle of the body and is Reach
+	// long. A Wide of 0 makes a sector.
+	Reach, Arc, Wide float64
+	Armed            bool
 }
 
 // Phase is a part of an action.
@@ -70,10 +75,15 @@ func (a *Action) Lands(was, now float64) bool {
 // it is from the middle of the body, along the way the body faces and to
 // its right, in blocks. reach is how far the hit reaches: see ReachWith.
 func (a *Action) Hits(reach, forward, right float64) bool {
-	if !(reach > 0) || !(a.Arc > 0) {
+	switch {
+	case !(reach > 0):
 		return false
+	case a.Wide > 0:
+		return forward >= 0 && forward <= reach && math.Abs(right) <= a.Wide/2
+	case a.Arc > 0:
+		return math.Hypot(forward, right) <= reach && math.Abs(math.Atan2(right, forward)) <= a.Arc
 	}
-	return math.Hypot(forward, right) <= reach && math.Abs(math.Atan2(right, forward)) <= a.Arc
+	return false
 }
 
 // ReachWith is how far the hit reaches with something of a length in the
@@ -211,19 +221,19 @@ var (
 		Name: "slash", WindUp: 0.22, Strike: 0.14, Recover: 0.30, HitAt: 0.8, Arms: [2]bool{true, false},
 		Wound:  Grip{Arm: [2]float64{0.5, 0}, ArmOut: [2]float64{1.3, 0}, Elbow: [2]float64{1.3, 0}, Wrist: 0.2, Twist: 0.75},
 		Struck: Grip{Arm: [2]float64{1.25, 0}, ArmOut: [2]float64{0.1, 0}, Elbow: [2]float64{0.25, 0}, Wrist: -1.5, Twist: -0.45, Lean: 0.12},
-		Reach:  1.3, Arc: 1.0, Armed: true,
+		Reach:  3.0, Arc: 65 * math.Pi / 180, Armed: true, // 4.5 blocks with the arming sword
 	}
 	Chop = &Action{
 		Name: "chop", WindUp: 0.30, Strike: 0.13, Recover: 0.38, HitAt: 0.9, Arms: [2]bool{true, false},
 		Wound:  Grip{Arm: [2]float64{2.6, 0}, ArmOut: [2]float64{0.15, 0}, Elbow: [2]float64{1.1, 0}, Wrist: 0.5, Twist: 0.15, Lean: -0.12},
 		Struck: Grip{Arm: [2]float64{0.95, 0}, ArmOut: [2]float64{0.05, 0}, Elbow: [2]float64{0.2, 0}, Wrist: -1.25, Twist: -0.1, Lean: 0.28},
-		Reach:  1.3, Arc: 0.35, Armed: true,
+		Reach:  2.5, Arc: 25 * math.Pi / 180, Armed: true, // 4.0 blocks with the arming sword
 	}
 	Thrust = &Action{
 		Name: "thrust", WindUp: 0.20, Strike: 0.10, Recover: 0.28, HitAt: 0.9, Arms: [2]bool{true, false},
 		Wound:  Grip{Arm: [2]float64{-0.55, 0}, ArmOut: [2]float64{0.25, 0}, Elbow: [2]float64{1.9, 0}, Wrist: 0.4, Twist: 0.45},
 		Struck: Grip{Arm: [2]float64{1.4, 0}, ArmOut: [2]float64{0.05, 0}, Elbow: [2]float64{0.05, 0}, Wrist: -1.75, Twist: -0.35, Lean: 0.22},
-		Reach:  1.5, Arc: 0.22, Armed: true,
+		Reach:  3.5, Arc: 15 * math.Pi / 180, Armed: true, // 5.0 blocks with the arming sword
 	}
 	Block = &Action{
 		Name: "block", WindUp: 0.12, Strike: 0.50, Recover: 0.20, Arms: [2]bool{false, true},
@@ -231,12 +241,13 @@ var (
 		Struck: Grip{Arm: [2]float64{0, 1.05}, ArmOut: [2]float64{0, 0.1}, Elbow: [2]float64{0, 1.35}, Twist: 0.3, Lean: 0.08},
 	}
 	// Slam drives the shield forward. It is the shield's own blow: the
-	// length of the weapon in the other hand adds nothing to its reach.
+	// length of the weapon in the other hand adds nothing to its reach. It
+	// hits a straight strip of ground in front, 6 blocks long and 3 wide.
 	Slam = &Action{
 		Name: "slam", WindUp: 0.26, Strike: 0.12, Recover: 0.42, HitAt: 0.85, Arms: [2]bool{false, true},
 		Wound:  Grip{Arm: [2]float64{0, 0.35}, ArmOut: [2]float64{0, 0.3}, Elbow: [2]float64{0, 2.0}, Twist: -0.55, Lean: -0.08},
 		Struck: Grip{Arm: [2]float64{0, 1.45}, ArmOut: [2]float64{0, 0.05}, Elbow: [2]float64{0, 0.2}, Twist: 0.5, Lean: 0.3},
-		Reach:  3.2, Arc: 0.8,
+		Reach:  6, Wide: 3,
 	}
 	Cast = &Action{
 		Name: "cast", WindUp: 0.35, Strike: 0.16, Recover: 0.40, HitAt: 0.6, Arms: [2]bool{true, true},
