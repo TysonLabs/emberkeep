@@ -156,7 +156,8 @@ mock-ups, are in the comment on #92.
 - The window can be resized and maximised, down to 1024 by 600. F11, or
   Alt+Enter, makes it full screen without a border, and back.
 - Its size, place and whether it was maximised are kept in `window.json`
-  in the game's folder (beside `logs`), and the game opens that way next
+  in the game's folder (beside `logs`; code in `cmd/internal/winkeep`,
+  which the launcher shares), and the game opens that way next
   time. A window kept on a screen that is gone opens where the system
   puts it. Full screen is not kept: the game starts in a window.
 - **UI scale** = the window over 1280 by 720, snapped down to quarters,
@@ -189,8 +190,6 @@ mock-ups, are in the comment on #92.
   Retina Mac it is drawn at the window's size in points and the system
   scales it up. Turning it on needs a check that the pointer and the
   drawing use the same units.
-- The launcher (#92) has the same resizable window, minimum and scale. It
-  does not remember its size yet, and has no F11.
 - **Escape** closes the top panel. Each full-screen menu shows its key
   hints (`ESC Close`), as the skills picture does.
 
@@ -613,7 +612,12 @@ It is built in phases; each keeps every launcher flow working.
 Code: `cmd/launcher/shell.go`.
 
 - **Window:** opens at 1280x720, resizable, minimum 1024x600, with the
-  kit's UI scale from the window size (`AutoScale`), as the game.
+  kit's UI scale from the window size (`AutoScale`), as the game. Since
+  phase 7 it is kept as the game's is (`cmd/internal/winkeep`, the file
+  `launcher-window.json` beside `launcher.json`), and F11 or Alt+Enter
+  makes it full screen without a border. Alt+Enter presses nothing on
+  the screen, in the launcher or the game. Pictures (`-snap`) keep a
+  fixed window and keep nothing.
 - **Backdrop:** the original dusk art (`cmd/launcher/art/backdrop.png`,
   CC0 / MIT, from the design branch), scaled to cover the window,
   darkened 30% on Home and 45% elsewhere, with a dark fade at the bottom

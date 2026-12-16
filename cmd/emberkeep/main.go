@@ -17,6 +17,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/cmd/internal/winkeep"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/codex"
@@ -1027,12 +1028,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return errors.New("could not open a window")
 	}
 	rl.SetExitKey(0) // Esc opens the game menu; the menu or the close button ends the game
-	var win windowWatch
+	var win winkeep.Watch
 	if resizable {
 		rl.SetWindowMinSize(ui.MinWidth, ui.MinHeight)
-		win.restore(windowPath())
+		win.Restore(winkeep.GamePath())
 		defer func() {
-			if err := saveWindow(windowPath(), win.kept()); err != nil {
+			if err := winkeep.Save(winkeep.GamePath(), win.Kept()); err != nil {
 				glog.Printf("could not keep the window: %v", err)
 			}
 		}()
@@ -1149,7 +1150,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				showDebug = !showDebug
 			}
 			alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
-			win.followFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && rl.IsKeyPressed(rl.KeyEnter)))
+			win.FollowFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && rl.IsKeyPressed(rl.KeyEnter)))
 			if rl.IsKeyPressed(rl.KeyB) && !g.inMenu() && !g.busy() {
 				g.changeMode()
 			}

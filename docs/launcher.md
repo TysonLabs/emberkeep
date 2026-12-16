@@ -427,13 +427,18 @@ and press HOST A GAME again after an update. A server program that is run
 by itself is updated by hand: see "Update it" in
 [Hosting a server](server.md).
 
-## Planned: a new look
+## The window and the new look
 
-The launcher is to get a readable font, a status for the version, a list
-of recent hosts, Settings, a changelog, a Discord link and a Quit button.
-The standard, two layouts to choose between, the order to build in and the
-work packages are in
-[User interface standards](ui.md#the-launcher). None of it is built.
+- **The window** can be resized and maximised, down to 1024 by 600. F11,
+  or Alt+Enter, makes it full screen without a border, and back. Its
+  size, place and whether it was maximised are kept in
+  `launcher-window.json` beside `launcher.json`, and it opens that way
+  next time. Full screen is not kept.
+- **The new look** (issue #92) is built: a sidebar with Home, Worlds,
+  Friends and Settings, a readable font, the version as a status, and the
+  friends joined before. Still to come: What's new (release notes),
+  world pictures and a Discord link. The details are in
+  [User interface standards](ui.md#the-launcher).
 
 ## What is not built
 

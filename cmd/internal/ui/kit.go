@@ -152,7 +152,10 @@ func (k *Kit) Begin() {
 		k.keys = false
 	}
 	k.focus.begin(move)
-	k.activate = rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)
+	// Alt+Enter is full screen, in the game and the launcher: it uses
+	// nothing on the screen.
+	alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
+	k.activate = (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)) && !alt
 	k.typed = k.typed[:0]
 	for r := rl.GetCharPressed(); r != 0; r = rl.GetCharPressed() {
 		k.typed = append(k.typed, r)

@@ -10,6 +10,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/cmd/internal/winkeep"
 
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
@@ -342,7 +343,8 @@ func (u *ui) frame() {
 	if !(u.firstRun && u.at == atName) {
 		u.sidebar(s, u.game == nil && u.srv == nil)
 	}
-	enter := rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)
+	// Alt+Enter is full screen: it plays nothing.
+	enter := (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)) && !altDown()
 	switch u.at {
 	case atHome:
 		u.drawHome(s, enter)
@@ -399,6 +401,19 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	if w, h, ok := snapSize(size); ok {
 		rl.SetWindowSize(w, h)
 	}
+	// The window opens as it was left, and is kept when it closes. A
+	// picture has a fixed window, and keeps nothing.
+	var win winkeep.Watch
+	kept := snap == ""
+	if kept {
+		path := filepath.Join(u.dir, winkeep.LauncherFile)
+		win.Restore(path)
+		defer func() {
+			if err := winkeep.Save(path, win.Kept()); err != nil {
+				llog.Printf("the launcher's window could not be kept: %v", err)
+			}
+		}()
+	}
 	u.kit = kit.Load(1)
 	defer u.kit.Unload()
 	u.startUp()
@@ -420,6 +435,7 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 		rl.BeginDrawing()
 		u.frame()
 		rl.EndDrawing()
+		win.FollowFrame(kept, fullKey())
 		if snap == "" || (s.stage != ready && s.stage != failed) {
 			continue
 		}
@@ -476,4 +492,13 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 		rl.EndDrawing()
 	}
 	return false, nil
+}
+
+// altDown says whether an Alt key is held.
+func altDown() bool { return rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt) }
+
+// fullKey says whether F11 or Alt+Enter was pressed: they make the window
+// full screen without a border, and back, as in the game.
+func fullKey() bool {
+	return rl.IsKeyPressed(rl.KeyF11) || (altDown() && (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)))
 }
