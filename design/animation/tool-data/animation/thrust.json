@@ -74,17 +74,19 @@
           "Lean": -5,
           "ArmR": 60,
           "ArmOutR": 0,
-          "ElbowR": 90,
-          "Wrist": -40,
+          "ElbowR": 75.0,
+          "Wrist": -80.0,
           "ArmL": 60,
           "ArmOutL": 0,
           "ElbowL": 75
         },
         "right": {
-          "up": -0.05,
-          "out": 0.0,
-          "forward": 0.0,
-          "pitch": 20.0
+          "up": -0.04,
+          "out": -0.42,
+          "forward": 0.1,
+          "pitch": -50.0,
+          "roll": -175.0,
+          "scale": 0.65
         }
       },
       {
@@ -97,17 +99,19 @@
           "ArmR": 60,
           "ArmOutR": 0,
           "ElbowR": 75,
-          "Wrist": -40,
+          "Wrist": -80.0,
           "ArmL": 60,
           "ArmOutL": 0,
           "ElbowL": 75
         },
         "right": {
-          "forward": 0.1,
-          "out": -0.62,
-          "up": 0.28,
-          "pitch": 30.0,
-          "scale": 0.75
+          "forward": 0.3,
+          "out": -0.72,
+          "up": 0.12,
+          "pitch": -50.0,
+          "scale": 0.65,
+          "yaw": 0.0,
+          "roll": -175.0
         }
       },
       {
