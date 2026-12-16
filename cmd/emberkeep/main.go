@@ -235,7 +235,11 @@ type game struct {
 	things  map[int]*seen // what the server has said is in the world besides players
 	at      travel        // which world the player is in, and the way to another
 
-	slot   int         // the chosen hotbar slot
+	slot int // the chosen hotbar slot
+	// onSlot is 1 + the build bar's slot the pointer was on when the
+	// last press began, or 0 for none. A click there picks the slot and
+	// does nothing in the world. See issue #81.
+	onSlot int
 	brush  int         // the brush size, in blocks
 	target target      // what the player is aiming at
 	taps   [2]view.Tap // clicks of the left and right buttons, in third person
@@ -719,6 +723,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		dig = g.taps[0].Update(left, right, g.mouse[0], g.mouse[1], float64(dt))
 		place = g.taps[1].Update(right, left, g.mouse[0], g.mouse[1], float64(dt))
 		g.repeat = 0
+		dig, place = g.barClick(dig, place)
 	} else {
 		g.taps = [2]view.Tap{}
 		g.target = target{}
@@ -757,6 +762,8 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 
 	if g.third && !g.flying {
 		switch {
+		case !captured && sc.slotUnder(rl.GetMousePosition()) >= 0:
+			g.target = target{} // the pointer is on the bar, not the world
 		case !captured:
 			m := rl.GetMousePosition()
 			g.aimAtPointer(float64(m.X), float64(m.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()))
@@ -1041,6 +1048,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				captured = want
 				if captured {
 					pointer = rl.GetMousePosition()
+					g.onSlot = 0
+					if g.third && !g.flying && g.mode == building {
+						g.onSlot = 1 + sc.slotUnder(pointer)
+					}
 					if g.third && !g.flying && loading.done() {
 						g.aimAtPointer(float64(pointer.X), float64(pointer.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()))
 					}
@@ -1137,6 +1148,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.draw(&g.cam, g.underwater(), g.figure(), reticule, g.mark(captured))
 		if screenshot == "" || demo || g.mode == fighting {
 			sc.hud.ShowOnly(!g.at.menu)
+			sc.hud.Hovers(g.pointerFree(captured) && g.mode == building)
 			sc.hud.Begin()
 			// In build mode only what is about building shows.
 			if g.mode == fighting {
