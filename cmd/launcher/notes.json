@@ -1,6 +1,7 @@
 [
   {
-    "version": "next",
+    "version": "0.2.1",
+    "date": "2026-12-16",
     "title": "New Settings and a smoother world!",
     "new": [
       "Press Esc and open Settings to turn on Reduced motion, which turns off screen shake, the pause on a hit, the menu fade and the dodge sweep."
