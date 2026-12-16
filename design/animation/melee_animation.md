@@ -150,10 +150,12 @@ Design placement used for the mock-up (viewmodel units, for the engineer to matc
 | Item | Value |
 |---|---|
 | Camera-space placement | fwd 1.0, up -1.0, spread 1.0, scale 1.0 |
-| Each forearm, about its elbow | rolled 35° outward, pitched 15° down, shifted 0.3 outward |
+| Sword arm (right), about its elbow | rolled 35° outward, pitched 15° down, shifted 0.3 outward, yawed 45° so the blade's flat faces the camera |
+| Shield arm (left), about its elbow | rolled 15° outward, pitched 15° down, yawed 90° so the shield face turns toward the camera, shifted 0.8 outward and 0.2 back |
+| Rendering | fully opaque, model palette colours, same height shading as the third-person sheet with a light face shading (0.86 to 1.0) |
 | Ready joints | ArmR 40, ArmOutR 10, ElbowR 50, Wrist 40; ArmL 45, ArmOutL 15, ElbowL 60 |
 
-Measured bounds at 1280x720, Ready: shield side x 0 to 364, y 520 to 719; sword side x 900 to 1279, y 432 to 719.
+Measured bounds at 1280x720, Ready: shield x 213 to 370, y 549 to 705 (all of the shield on screen, its face toward the camera); sword x 925 to 1210, y 399 to 611 (grip, guard and blade on screen). Shield arm group x 91 to 370, y 515 to 705; sword arm group x 925 to 1243, y 399 to 639.
 
 ### 3.2 Safe areas
 
@@ -182,10 +184,10 @@ Attacks sweep inward from the side and return to the side.
 
 | Attack | Wind-up | Hit frame | Return |
 |---|---|---|---|
-| Slash | The sword arm draws back out to the right edge (shift 0.55 outward, ArmR 10, ArmOutR 40, ElbowR 30, Wrist 70). The blade is mostly off the right edge. | The blade sweeps inward from the right, turning flat (yaw 40° inward, roll -30, Wrist -80), low across the lower right, above the fighting bar and clear of the safe centre. | Back out to the right side, to Ready. |
+| Slash | The sword arm draws back out to the right edge (shift 0.55 outward, ArmR 10, ArmOutR 40, ElbowR 30, Wrist 70). The hand, guard and part of the blade stay visible at the right edge. | The blade sweeps inward from the right, turning flat (yaw 60°, roll -30, Wrist -80, raised 0.35), low across the lower right, above the fighting bar and clear of the safe centre. | Back out to the right side, to Ready. |
 | Chop | The sword draws back and up at the right edge, blade raised behind. | The blade chops down inward from the right, ending low on the right, clear of the safe centre. | Back to the right side. |
 | Thrust | The sword pulls back toward the right edge, point forward. | The sword pushes forward along the right side, point toward the target, staying right of the centre third. | Back to the right side. |
-| Shield Slam | The shield draws back toward the left edge (shift 0.15 outward, ArmL 30, ArmOutL 25, ElbowL 80). | The shield drives forward from the left, toward the camera, growing about 18% (shield scale 1.18) and tilting forward 15°. It moves only a little inward: its right edge reaches x 402, left of the fighting bar (x 566) and the Leave prompt. Its top reaches y 502, below the safe centre (y 480). The sword pulls back slightly to the right (shift 0.45 outward). | Back to the left side. |
+| Shield Slam | The shield draws back toward the left edge (shift 0.15 outward, ArmL 30, ArmOutL 25, ElbowL 80). | The shield drives forward from the left, toward the camera, growing about 18% (shield scale 1.18) and tilting forward 15°. It moves only a little inward: its right edge reaches x 402, left of the fighting bar (x 566) and the Leave prompt. Its top reaches y 527, below the safe centre (y 480). The sword pulls back slightly to the right (shift 0.45 outward). | Back to the left side. |
 
 Chop and Thrust in first person follow the same side rules; only Slash and Shield Slam are drawn on the sheet.
 
