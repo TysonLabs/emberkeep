@@ -126,6 +126,11 @@ func (v *viewer) drawBar() {
 // of the playing, the part of the action, and HIT on the frame the hit
 // lands.
 func (v *viewer) readout() {
+	if v.posed.on {
+		const size = 28
+		rl.DrawText("POSING", int32(rl.GetScreenWidth())-16-rl.MeasureText("POSING", size), 12, size, jointInk)
+		return
+	}
 	if v.clip == nil || v.beast.Kind != nil {
 		return
 	}
@@ -146,8 +151,9 @@ func (v *viewer) readout() {
 }
 
 // drawSkeleton draws the character's bones and joints over it, through
-// whatever is in front, and the bones' names when names is set.
-func drawSkeleton(who *figure.Figure, lens rl.Camera3D, names bool) {
+// whatever is in front, and the bones' names when names is set. The bone
+// named mark, the one being set by hand, is marked in red.
+func drawSkeleton(who *figure.Figure, lens rl.Camera3D, names bool, mark string) {
 	joints := who.Joints()
 	at := func(p [3]float64) rl.Vector3 { return rl.NewVector3(float32(p[0]), float32(p[1]), float32(p[2])) }
 	rl.BeginMode3D(lens)
@@ -159,7 +165,11 @@ func drawSkeleton(who *figure.Figure, lens rl.Camera3D, names bool) {
 		}
 	}
 	for _, j := range joints {
-		rl.DrawSphere(at(j.At), 0.045, jointInk)
+		c, r := jointInk, float32(0.045)
+		if j.Name == mark {
+			c, r = hitInk, 0.08 // the joint being set by hand
+		}
+		rl.DrawSphere(at(j.At), r, c)
 	}
 	rl.DrawRenderBatchActive()
 	rl.EnableDepthTest()

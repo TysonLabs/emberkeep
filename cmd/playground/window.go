@@ -91,6 +91,9 @@ type viewer struct {
 	cam          camera
 	bones        int  // the skeleton drawn over the character: 0 none, 1 bones, 2 with names
 	scrubbing    bool // the time bar is being dragged
+	posed        posing
+	copied       float32 // seconds the panel still says the joints were copied
+	panelHeld    bool    // the mouse was pressed on the joints' panel and is still down
 
 	watch   watcher
 	looked  float64 // seconds since the last look at the folder
@@ -245,14 +248,25 @@ func turn(at, by, n int) int { return ((at+by)%n + n) % n }
 
 // keys acts on the keys and the mouse for one frame.
 func (v *viewer) keys() {
-	if by := btoi(rl.IsKeyPressed(rl.KeyRight)) - btoi(rl.IsKeyPressed(rl.KeyLeft)); by != 0 {
-		v.model = turn(v.model, by, len(v.models))
-		v.chosen = v.names[v.model]
-		v.follow()
+	if v.posed.typing {
+		v.typeKeys() // every key goes to the number until it is entered
+		return
 	}
-	if by := btoi(rl.IsKeyPressed(rl.KeyDown)) - btoi(rl.IsKeyPressed(rl.KeyUp)); by != 0 {
-		v.motion = turn(v.motion, by, len(v.motions))
-		v.start()
+	if rl.IsKeyPressed(rl.KeyP) {
+		v.togglePose()
+	}
+	if v.posed.on {
+		v.poseKeys() // the arrows choose and turn a joint
+	} else {
+		if by := btoi(rl.IsKeyPressed(rl.KeyRight)) - btoi(rl.IsKeyPressed(rl.KeyLeft)); by != 0 {
+			v.model = turn(v.model, by, len(v.models))
+			v.chosen = v.names[v.model]
+			v.follow()
+		}
+		if by := btoi(rl.IsKeyPressed(rl.KeyDown)) - btoi(rl.IsKeyPressed(rl.KeyUp)); by != 0 {
+			v.motion = turn(v.motion, by, len(v.motions))
+			v.start()
+		}
 	}
 	if rl.IsKeyPressed(rl.KeySpace) {
 		v.paused = !v.paused
@@ -304,8 +318,9 @@ func (v *viewer) keys() {
 		v.watch.loaded = stamp(v.dir)
 	}
 	v.scrub()
+	v.panelMouse()
 	var dx, dy float64
-	if rl.IsMouseButtonDown(rl.MouseButtonLeft) && !v.scrubbing {
+	if rl.IsMouseButtonDown(rl.MouseButtonLeft) && !v.scrubbing && !v.panelHeld {
 		d := rl.GetMouseDelta()
 		dx, dy = float64(d.X), float64(d.Y)
 	}
@@ -418,7 +433,11 @@ func (v *viewer) words() {
 	}
 	h := int32(rl.GetScreenHeight()) - barBelow - 14
 	x := int32(12)
-	for _, help := range helpColumns {
+	columns := helpColumns
+	if v.posed.on {
+		columns[1] = poseHelp
+	}
+	for _, help := range columns {
 		wide := int32(0)
 		for i, l := range help {
 			rl.DrawText(l, x, h-int32((len(help)-i)*20), 16, ink)
@@ -461,7 +480,19 @@ var helpColumns = [2][]string{{
 	"H  the frame the hit lands",
 	"drag the bar  go to a time",
 	"B  skeleton, then with names",
+	"P  pose by hand",
 }}
+
+// poseHelp takes the place of the second column while posing.
+var poseHelp = []string{
+	"up, down  the joint",
+	"left, right  turn it (shift finer, ctrl ten)",
+	"drag a slider  set it",
+	"enter  type a value",
+	"backspace  put it back (shift: every joint)",
+	"cmd C or ctrl C  copy the joints as a table",
+	"P  back to the movement",
+}
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
@@ -548,6 +579,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		} else {
 			f, err = focusOn(focusNames[v.part], m.Body)
 			who.Pose = v.anim.Pose()
+			if v.posed.on {
+				who.Pose = v.posed.pose
+			}
 			who.Main, who.Off = hands(m, v.items, v.hold)
 			act, _, _, since = v.anim.Acting()
 		}
@@ -565,9 +599,14 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		st.light(s)
 		rl.ClearBackground(sky)
 		st.scene(s, from, at)
-		if v.bones > 0 {
-			drawSkeleton(who, lens(from, at), v.bones == 2)
+		if v.bones > 0 || v.posed.on {
+			mark := ""
+			if v.posed.on {
+				mark = joints[v.posed.joint].bone
+			}
+			drawSkeleton(who, lens(from, at), v.bones == 2, mark)
 		}
+		v.drawPanel()
 		v.words()
 		v.readout()
 		v.drawBar()

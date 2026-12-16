@@ -52,6 +52,7 @@ that can be asked for.
 | 1, 2, 3, 4 | Put the camera in front, at three-quarter, on the right side, or behind |
 | C | Put the camera back where it started |
 | B | Show the skeleton, then the skeleton with the bones' names, then neither |
+| P | Pose by hand: hold the pose shown and set its joints. P again goes back to the movement. See "Posing by hand" |
 | R | Read the models folder again now |
 | Escape | Close the window |
 
@@ -78,8 +79,38 @@ The window is also a tool for making movements (issue #131).
 - **The skeleton** (B, or `-skeleton`) is drawn through the body: each bone
   as a pale line from its parent's joint, each joint as a gold dot. The
   places come from the same code that draws the character.
-- A creature plays and steps on as before. Going back, the marks and the
-  time bar are for characters for now.
+- A creature plays and steps on as before. Going back, the marks, the
+  time bar and posing by hand are for characters for now.
+
+### Posing by hand
+
+Press **P** to hold the pose on the screen and set it joint by joint. Stop
+on the moment you want first, for example with H for the hit. The panel on
+the right lists the joints with the names and the signs the design uses in
+its tables (`Twist`, `Lean`, `ArmR`, `ArmOutR`, `ElbowR`, `Wrist`, `HipL`,
+`KneeL` and so on), in degrees, and `Hips`, the height of the hips, in
+blocks. The skeleton shows, with the chosen joint in red.
+
+| Key or mouse | What it does |
+|---|---|
+| Up, Down | Choose the joint before or after |
+| Left, Right | Turn it by a degree; with Shift by a tenth, with Control by ten |
+| Press a row | Choose its joint |
+| Press or drag on a slider | Set its joint |
+| Enter | Type a value for the chosen joint, then Enter to set it. Escape stops |
+| Backspace | Put the chosen joint back where it was when P was pressed. With Shift, every joint |
+| Cmd C or Ctrl C | Copy the joints as the design's table, with a line saying what the pose was held from |
+| P | Go back to the movement |
+
+- A value that was changed shows in red.
+- The pose is drawn by the game's own figure code, so it is the pose the
+  game would draw.
+- A joint keeps to the limits of the game's pose: a knee, an elbow and an
+  arm out to the side (`ArmOut`) never go below 0. A value past a limit is
+  set to the limit. So a design value of `ArmOutR -80` shows as 0: the
+  game cannot put the arm across the body that way yet.
+- Posing does not change the movement or save anything yet. Saving clips
+  comes in phase 2 of issue #131.
 
 `-model`, `-motion` (or `-pose`), `-focus`, `-light` and `-models` choose
 what the window opens on.
