@@ -19,6 +19,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
+	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -209,6 +210,7 @@ type game struct {
 	vitals vitals        // the player's own health, as the HUD shows it
 	impact impact        // the hit-stop and shake of the player's own hits
 	thrown effects       // the debris, dust and flashes the player's hits throw up
+	found  codex.Found   // the Codex entries the player has found, this game
 	menu   gameMenu      // the game menu Esc opens
 	blow   int           // the skill of the player's last blow: 0 the swing
 	cam    flycam.Camera // the view; when walking it sits at the player's eye
@@ -309,6 +311,8 @@ func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
 	g := &game{valley: valley, land: land, brush: build.DefaultSize, sun: 1}
 	g.vitals = vitals{health: playerMost, most: playerMost}
 	g.fight.Hold(combat.SwordAndShield)
+	g.meet(codex.HoldWeapon, weaponCodex[combat.SwordAndShield])
+	g.meet(codex.EnterPlace, placeCodex[proto.Land]) // every game starts on the land
 	g.player = physics.Spawn(valley, x, z)
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
@@ -783,6 +787,9 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	}
 	if e.Changed > 0 {
 		g.tell(ask)
+		if _, placed := ask.(proto.Place); placed {
+			g.meet(codex.PlaceBlock, build.Palette[g.slot].String())
+		}
 	}
 	sc.remesh(g.valley, e.Chunks)
 

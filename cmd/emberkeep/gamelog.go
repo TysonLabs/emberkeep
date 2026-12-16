@@ -52,6 +52,7 @@ func startLog(path string) {
 	glog.Crashes()
 	glog.Start("emberkeep", version.Version)
 	glog.Printf("started with: %s", startedWith())
+	sayCodexWrong()
 }
 
 // option gives one option as the log shows it.

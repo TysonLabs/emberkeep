@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "category": {"id": "weapon_families", "name": "Weapon families", "icon": "families", "order": 2},
+  "entries": [
+    {
+      "id": "family_melee",
+      "name": "Melee",
+      "icon": "sword",
+      "chips": ["Family"],
+      "summary": "Weapons for close fighting.",
+      "body": "Weapons for close fighting. There are no classes in Emberkeep: the weapon in your hands is your job. A party has at most one player of each family, so the melee player is the one at the front.",
+      "facts": [{"label": "Weapons", "value": "Sword and shield"}],
+      "unlock": {"type": "hold_weapon", "target": "sword_and_shield"},
+      "locked_hint": "Hold a weapon of this family.",
+      "see_also": ["sword_and_shield"],
+      "order": 1
+    }
+  ]
+}

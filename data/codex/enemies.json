@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "category": {"id": "enemies", "name": "Enemies", "icon": "skull", "order": 3},
+  "entries": [
+    {
+      "id": "training_dummy",
+      "name": "Training dummy",
+      "icon": "target",
+      "chips": ["Practice"],
+      "summary": "A target of straw and sacking that never hits back.",
+      "body": "A target of straw and sacking on a wooden post. It never hits back, and it mends between visits, so it is the place to learn how far a swing reaches and when a slam lands.",
+      "facts": [{"label": "Health", "value": "100"}, {"label": "Found in", "value": "Training grounds"}],
+      "unlock": {"type": "hit_enemy", "target": "dummy"},
+      "locked_hint": "Something in the training grounds is waiting to be hit.",
+      "see_also": ["place_training_grounds"],
+      "order": 1
+    }
+  ]
+}

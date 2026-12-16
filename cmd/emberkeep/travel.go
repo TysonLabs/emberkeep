@@ -8,6 +8,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -79,6 +80,9 @@ func (g *game) toggleMenu() {
 	}
 	g.at.menu = true
 	g.fight.PutAway()
+	if g.at.realm == proto.Land {
+		g.meet(codex.EnterPlace, "hearth")
+	}
 }
 
 // closeMenu closes the menu. The click that closed it is not also a blow.
@@ -136,6 +140,7 @@ func (g *game) enters(e proto.Entered) bool {
 	g.thrown = effects{} // what was thrown up stays in the old world
 	g.target = target{}
 	g.at = travel{realm: e.World, arriving: e.Chunks, cleared: true, arrived: e.Chunks == 0}
+	g.meet(codex.EnterPlace, placeCodex[e.World])
 
 	g.flying = false
 	g.player = physics.Player{Pos: e.At}

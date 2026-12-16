@@ -6,6 +6,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -247,6 +248,9 @@ func (g *game) hurts(e proto.Hurt) {
 		t.marks = t.marks[1:]
 	}
 	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me, side: nextSide(t.marks)})
+	if e.By == me && t.kind == proto.Dummy {
+		g.meet(codex.HitEnemy, "dummy")
+	}
 	if e.By == me {
 		k := lightHit
 		if g.blow > 0 {
