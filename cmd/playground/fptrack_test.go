@@ -77,9 +77,9 @@ func TestFirstPersonKeysArePosedAndKeyedApart(t *testing.T) {
 }
 
 func TestKeyingFirstPersonMakesTheBlock(t *testing.T) {
-	v := posingIn(t, "chop", 0.1)
-	if len(pose.Chop.FP) != 0 {
-		t.Fatal("the chop has a first-person block already")
+	v := posingIn(t, "cast", 0.1)
+	if len(pose.Cast.FP) != 0 {
+		t.Fatal("the cast has a first-person block already")
 	}
 	v.toggleTrack()
 	if words := strings.Join(v.clipWords(), " "); !strings.Contains(words, "no first-person keys yet") {
@@ -91,14 +91,14 @@ func TestKeyingFirstPersonMakesTheBlock(t *testing.T) {
 	if v.ed.noteBad {
 		t.Fatalf("refused: %s", v.ed.note)
 	}
-	if n := len(pose.Chop.FP); n != 3 {
+	if n := len(pose.Cast.FP); n != 3 {
 		t.Fatalf("%d first-person keys, want the start, this one and the end", n)
 	}
-	if b, err := pose.ReadClip("chop.json", pose.WriteClip(pose.Chop)); err != nil || len(b.FP) != 3 {
+	if b, err := pose.ReadClip("cast.json", pose.WriteClip(pose.Cast)); err != nil || len(b.FP) != 3 {
 		t.Errorf("written and read again: %v", err)
 	}
 	v.undoOrRedo(false)
-	if len(pose.Chop.FP) != 0 {
+	if len(pose.Cast.FP) != 0 {
 		t.Error("undo did not take the block away")
 	}
 }

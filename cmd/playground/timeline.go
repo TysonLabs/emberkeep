@@ -261,15 +261,21 @@ func (c *clip) nextMark(t float64, back bool) float64 {
 
 // stepFrom gives the time one frame on from t, or back when back is set,
 // stopping at a mark on the way, so stepping reaches the hit exactly.
+//
+// Steps keep to the frame grid (multiples of stepTime) and stop at each
+// mark on the way, so a mark off the grid (a first-person key at 470 ms)
+// does not shift the frames after it: ten steps on and ten back come back
+// to the same frame.
 func (c *clip) stepFrom(t float64, back bool) float64 {
+	const onGrid = 1e-6 // in frames: t is on the grid within this
 	if back {
-		to := math.Max(0, t-stepTime)
+		to := math.Max(0, (math.Ceil(t/stepTime-onGrid)-1)*stepTime)
 		if m := c.nextMark(t, true); m >= to-nearly && m < t-nearly {
 			return m
 		}
 		return to
 	}
-	to := t + stepTime
+	to := (math.Floor(t/stepTime+onGrid) + 1) * stepTime
 	if m := c.nextMark(t, false); m > t+nearly && m <= to+nearly {
 		return m
 	}
@@ -284,15 +290,15 @@ func (c *clip) phaseAt(t float64) (phase string, hit bool) {
 	if a == nil {
 		return "", false
 	}
-	_, into := c.cycle(t)
+	start, into := c.cycle(t)
 	acted := c.actionTime(into)
 	if acted >= a.Length()-nearly {
 		return "rest", false
 	}
 	hitAt := a.HitTime()
-	// A mark can fall less than a frame after the hit. Stepping stops there,
-	// so end HIT at that mark rather than showing it on a second step.
-	hitEnd := min(hitAt+stepTime, a.WindUp+a.Strike+c.fx.hold(a))
+	// HIT shows until the next stop after the hit: a grid frame or a mark
+	// can fall less than a frame after it, and stepping stops there.
+	hitEnd := min(hitAt+stepTime, c.stepFrom(start+hitAt, false)-start, a.WindUp+a.Strike+c.fx.hold(a))
 	hit = a.Reach > 0 && into >= hitAt-nearly && into < hitEnd-nearly
 	return a.PhaseAt(acted + nearly).String(), hit
 }

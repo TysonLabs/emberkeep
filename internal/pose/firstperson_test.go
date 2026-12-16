@@ -70,7 +70,7 @@ func TestAFirstPersonBlockReadsAndWritesBackTheSame(t *testing.T) {
 	if twice := WriteClip(b); string(twice) != string(once) {
 		t.Errorf("written twice differs:\n%s\n---\n%s", once, twice)
 	}
-	if plain := WriteClip(Chop); strings.Contains(string(plain), "first_person") {
+	if plain := WriteClip(Cast); strings.Contains(string(plain), "first_person") {
 		t.Error("a clip with no block writes one")
 	}
 }
@@ -182,6 +182,7 @@ func TestAddingAFirstPersonKeyKeepsTheView(t *testing.T) {
 		t.Fatal(err)
 	}
 	tr := a.Track(true)
+	keys := len(a.Keys)
 	var under Pose
 	at := 0.15
 	before, beforeOff := under, NoOffsets
@@ -201,7 +202,7 @@ func TestAddingAFirstPersonKeyKeepsTheView(t *testing.T) {
 	if _, ok := a.FP[i].Place(1, PlaceChannel("forward")); ok {
 		t.Error("the new key holds the left forward, which no key sets")
 	}
-	if len(a.Keys) != 4 {
+	if len(a.Keys) != keys {
 		t.Errorf("the clip's own keys changed: %d", len(a.Keys))
 	}
 }

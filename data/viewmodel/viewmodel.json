@@ -1,22 +1,22 @@
 {
   "$schema_version": 1,
   "right": {
-    "forward": 1.31,
-    "up": -0.39,
-    "out": 0.92,
-    "yaw": -49,
-    "pitch": 16,
-    "roll": 62,
-    "scale": 0.5
+    "forward": 0.55,
+    "up": -0.52,
+    "out": 0.95,
+    "yaw": 15,
+    "pitch": 0,
+    "roll": 0,
+    "scale": 0.75
   },
   "left": {
-    "forward": 1.52,
-    "up": -0.62,
-    "out": 1.33,
-    "yaw": 75,
-    "pitch": 14,
-    "roll": 10,
-    "scale": 0.5
+    "forward": 0.988,
+    "up": -0.71,
+    "out": 1.3,
+    "yaw": 70.3,
+    "pitch": 19,
+    "roll": 10.5,
+    "scale": 0.8
   },
   "motion": {
     "sway_x_px": 4,

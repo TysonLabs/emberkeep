@@ -20,12 +20,25 @@
       "name": "wind-up ends",
       "ease": "in-out",
       "joints": {
-        "Twist": 25.783100780887047,
+        "Twist": 0,
         "Lean": 0,
-        "ArmR": -31.51267873219528,
-        "ArmOutR": 14.32394487827058,
-        "ElbowR": 108.86198107485642,
-        "Wrist": 22.91831180523293
+        "ArmR": -30,
+        "ArmOutR": 10,
+        "ElbowR": 100,
+        "Wrist": -30
+      }
+    },
+    {
+      "ms": 290,
+      "name": "hit",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 0,
+        "Lean": 12,
+        "ArmR": 90,
+        "ArmOutR": 3,
+        "ElbowR": 0,
+        "Wrist": -100
       }
     },
     {
@@ -33,12 +46,12 @@
       "name": "strike ends",
       "ease": "in-out",
       "joints": {
-        "Twist": -20.05352282957881,
-        "Lean": 12.60507149287811,
-        "ArmR": 80.21409131831524,
-        "ArmOutR": 2.864788975654116,
-        "ElbowR": 2.864788975654116,
-        "Wrist": -100.26761414789407
+        "Twist": 0,
+        "Lean": 12,
+        "ArmR": 90,
+        "ArmOutR": 3,
+        "ElbowR": 0,
+        "Wrist": -100
       }
     },
     {
@@ -46,5 +59,14 @@
       "name": "end",
       "joints": {}
     }
-  ]
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "start", "ease": "in-out", "joints": {"Twist": 0, "Lean": 5, "ArmR": 60, "ArmOutR": 0, "ElbowR": 75, "Wrist": -40, "ArmL": 60, "ArmOutL": 0, "ElbowL": 75}},
+      {"ms": 200, "name": "wind-up ends", "ease": "in", "joints": {"Twist": 0, "Lean": 0, "ArmR": 60, "ArmOutR": 0, "ElbowR": 75, "Wrist": -80, "ArmL": 60, "ArmOutL": 0, "ElbowL": 75}, "right": {"forward": 0.1, "up": -0.04, "out": -0.42, "pitch": -50, "roll": -175, "scale": 0.65}},
+      {"ms": 290, "name": "hit", "ease": "out", "joints": {"Twist": 0, "Lean": 0.1, "ArmR": 60, "ArmOutR": 0, "ElbowR": 75, "Wrist": -80, "ArmL": 60, "ArmOutL": 0, "ElbowL": 75}, "right": {"forward": 0.3, "up": 0.12, "out": -0.72, "yaw": 0, "pitch": -50, "roll": -175, "scale": 0.65}},
+      {"ms": 420, "name": "recovery", "ease": "in-out", "joints": {"Twist": 0, "Lean": -0.1, "ArmR": 60, "ArmOutR": 0, "ElbowR": 75, "Wrist": -40, "ArmL": 60, "ArmOutL": 0, "ElbowL": 75}},
+      {"ms": 580, "name": "end", "joints": {"Twist": 0, "Lean": 5, "ArmR": 60, "ArmOutR": 0, "ElbowR": 75, "Wrist": -40, "ArmL": 60, "ArmOutL": 0, "ElbowL": 75}}
+    ]
+  }
 }
