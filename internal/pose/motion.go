@@ -135,16 +135,16 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)
 	}
 }
 
-// actionRest is how long the body rests between one playing of an action
+// ActionRest is how long the body rests between one playing of an action
 // and the next, in seconds.
-const actionRest = 0.7
+const ActionRest = 0.7
 
 // Play moves a movement on by a time, when it is played over and over.
 // clock is how long it has been playing, in seconds. An action is begun
 // again each time the body has rested after the last.
 func (a *Animator) Play(m Motion, clock, dt float64) {
 	if m.Act != nil && a.act == nil {
-		if a.rest += dt; a.rest >= actionRest {
+		if a.rest += dt; a.rest >= ActionRest {
 			a.rest = 0
 			a.Start(m.Act)
 		}
@@ -158,6 +158,22 @@ const (
 	loopThen    = 0.7 // seconds of the movement itself
 	loopThrough = 0.5 // seconds a movement that runs Through takes
 )
+
+// Period is how long a movement takes before it starts again when it is
+// played over and over, in seconds: an action and the rest after it, or a
+// lead and the movement after it. A movement that is the same all the way
+// through, such as a run, does not start again: its Period is 0.
+func (m Motion) Period() float64 {
+	switch {
+	case m.Act != nil:
+		return m.Act.Length() + ActionRest
+	case m.Through:
+		return loopLead + loopThrough
+	case m.Lead != m.Then:
+		return loopLead + loopThen
+	}
+	return 0
+}
 
 // Loop gives what the body does at a time, in seconds, when a movement is
 // played over and over. A movement that is the same all the way through,

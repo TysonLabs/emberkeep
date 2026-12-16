@@ -31,26 +31,121 @@ that can be asked for.
 
 ## The window
 
-![The playground's window](images/playground-window.png)
+![The playground's window: a slash on the frame its hit lands, with the skeleton shown](images/playground-window.png)
 
 | Key or mouse | What it does |
 |---|---|
 | Left, Right | The character before, the character after |
 | Up, Down | The movement before, the movement after |
 | Space | Stop the movement, or let it go |
-| `.` | Move on by one step, when the movement is stopped |
+| `.` and `,` | Move on by one frame (1/60 s), or back by one, when the movement is stopped. A step stops at a mark on the way |
+| `]` and `[` | Jump to the next mark, or the mark before: the start, the end of the wind-up, the hit, the end of the strike, the end of the action |
+| H | Jump to the frame the hit lands |
+| Home | Play from the start |
+| Drag the time bar | Go to a time. The movement stops there |
 | S | Slow motion, at a quarter of full speed |
 | L | Sun or shade |
 | F | The part to look at: body, head, torso, hands, legs |
 | W | What the character holds: its own items, then each item in turn, then empty hands |
 | Drag with the left button | Turn the camera round the character, and raise or lower it |
 | Wheel | Bring the camera nearer or take it further |
+| 1, 2, 3, 4 | Put the camera in front, at three-quarter, on the right side, or behind |
 | C | Put the camera back where it started |
+| B | Show the skeleton, then the skeleton with the bones' names, then neither |
+| P | Pose by hand: hold the pose shown and set its joints. P again goes back to the movement. See "Posing by hand" |
+| E | Show the hit as the game does: the dummy, the gold shape, the hold, the shake and what the hit throws up. See "Previewing a hit" |
+| G | With E: the next ground block, for the colour of the debris and the floor |
+| M | With E: Reduced motion, as in the game's Settings: no hold and no shake |
 | R | Read the models folder again now |
 | Escape | Close the window |
 
 A movement with a start and an end, such as a jump or a dodge roll, plays
 over and over with a short run between.
+
+### Working on a movement
+
+The window is also a tool for making movements (issue #131).
+
+- **Where the time is.** The top right shows the time in ms from the start
+  of the playing, the part of the action (wind-up, strike, recovery, or
+  rest after it), and **HIT** on the one frame in which the hit lands.
+- **The time bar** along the bottom shows one playing: the wind-up in blue,
+  the strike in gold, the recovery in green and the rest in grey. A dark
+  line marks each place `]` and `[` jump to, and the red line is the hit.
+  A movement that does not start again, such as a run, shows four seconds
+  at a time.
+- **Going back.** The window works out the pose at a time from the start of
+  the movement, with the game's own animation code. A time gives the same
+  pose however you reach it: by playing, stepping, jumping or dragging.
+  Stepping frame by frame stops at each mark, so it reaches the hit
+  exactly.
+- **The skeleton** (B, or `-skeleton`) is drawn through the body: each bone
+  as a pale line from its parent's joint, each joint as a gold dot. The
+  places come from the same code that draws the character.
+- A creature plays and steps on as before. Going back, the marks, the
+  time bar and posing by hand are for characters for now.
+
+### Posing by hand
+
+Press **P** to hold the pose on the screen and set it joint by joint. Stop
+on the moment you want first, for example with H for the hit. The panel on
+the right lists the joints with the names and the signs the design uses in
+its tables (`Twist`, `Lean`, `ArmR`, `ArmOutR`, `ElbowR`, `Wrist`, `HipL`,
+`KneeL` and so on), in degrees, and `Hips`, the height of the hips, in
+blocks. The skeleton shows, with the chosen joint in red.
+
+| Key or mouse | What it does |
+|---|---|
+| Up, Down | Choose the joint before or after |
+| Left, Right | Turn it by a degree; with Shift by a tenth, with Control by ten |
+| Press a row | Choose its joint |
+| Press or drag on a slider | Set its joint |
+| Enter | Type a value for the chosen joint, then Enter to set it. Escape stops |
+| Backspace | Put the chosen joint back where it was when P was pressed. With Shift, every joint |
+| Cmd C or Ctrl C | Copy the joints as the design's table, with a line saying what the pose was held from |
+| P | Go back to the movement |
+
+- A value that was changed shows in red.
+- The pose is drawn by the game's own figure code, so it is the pose the
+  game would draw.
+- A joint keeps to the limits of the game's pose: a knee, an elbow and an
+  arm out to the side (`ArmOut`) never go below 0. A value past a limit is
+  set to the limit. So a design value of `ArmOutR -80` shows as 0: the
+  game cannot put the arm across the body that way yet.
+- Posing does not change the movement or save anything yet. Saving clips
+  comes in phase 2 of issue #131.
+
+### Previewing a hit
+
+Press **E**, or start with `-effects`, to see an action's hit as the game
+shows it. The window frames wider, and a training dummy stands 3 blocks in
+front of the character. Every blow of the sword and shield reaches it.
+
+![The window with E on, just after the slam lands on stone](images/playground-effects.png)
+
+- **The gold shape** on the ground is the game's shape of the blow:
+  bright when the hit lands, then easing back.
+- **On the hit's frame** the hit lands as the server judges it
+  (`combat.Lands`, with the dummy's real girth). The basic attack lands
+  light and a skill lands heavy, as in the game. A skill, like the slam, is
+  also felt in the ground: it throws up debris in the ground's colour, a
+  flash and cracks over its shape.
+- **The dummy** flashes white and rocks. Dust is thrown up from it.
+- **The hold and the shake:** the body holds at the hit for the game's
+  hit-stop (0.04 s light, 0.08 s heavy), and the view shakes. Everything
+  after the hit comes that much later: the marks, the time bar and the
+  readout show it.
+- **G** changes the ground block: grass, dirt, stone, sand, planks or
+  brick. The floor and the debris take its colour.
+- **M** is Reduced motion, as in the game's Settings: no hold and no
+  shake. Debris, dust, the flash and cracks still show.
+- The readout says the preview is on, and on which ground.
+
+The look and the numbers are the game's own: the window draws them with
+`cmd/internal/impact`, the code the game uses. A change there shows here
+at once. Going back in time shows the same hit as playing on to it.
+
+A creature's bite is not previewed yet.
 
 `-model`, `-motion` (or `-pose`), `-focus`, `-light` and `-models` choose
 what the window opens on.
@@ -102,6 +197,11 @@ of.
 | `-light NAME` | `sun` | `sun` for full sun, or `shade` for no sun |
 | `-cell WxH` | `360x480` | The size of one cell, in points, from 64 to 1024 each way |
 | `-lineup` | off | Make a line-up. Needs `-out` |
+| `-skeleton` | off | With no `-out`: open the window with the skeleton and the bones' names shown |
+| `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
+| `-ground NAME` | `grass` | With `-effects`: the ground block: grass, dirt, stone, sand, planks or brick |
+| `-reduced` | off | With `-effects`: Reduced motion: no hold and no shake |
+| `-at LIST` | none | With `-motion` and `-out`: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. It is for checking the window itself |
 
 The movements are the same ones the game's `-pose` option takes: `stand`,
@@ -207,6 +307,9 @@ Nothing in the game uses a creature yet.
 
 # Every character with the same shield.
 ./bin/playground -lineup -hold "Keep shield" -angle 40 -out shields.png
+
+# The slam on dirt, as the game shows the hit, at its marks and at 400 ms.
+./bin/playground -motion slam -effects -ground dirt -at start,windup,hit,400,strike,end -out slam.png
 
 # A character from your own models folder.
 ./bin/playground -models my-models -model Ranger -out ranger.png

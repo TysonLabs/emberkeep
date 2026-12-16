@@ -265,7 +265,7 @@ func TestPlayBeginsAnActionAgainAfterARest(t *testing.T) {
 		}
 		was = phase != Idle
 	}
-	want := 5 / (Chop.Length() + actionRest)
+	want := 5 / (Chop.Length() + ActionRest)
 	if math.Abs(float64(begun)-want) > 1.01 {
 		t.Errorf("in 5 s the chop began %d times, want about %.1f", begun, want)
 	}

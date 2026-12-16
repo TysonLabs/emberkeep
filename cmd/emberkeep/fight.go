@@ -6,6 +6,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -131,7 +132,6 @@ const (
 	markRise  = 48   // how far it rises, in design units
 	markFade  = 0.65 // seconds after which it fades out
 	markSide  = 24   // how far a blow's harm stands from the last one's
-	hitFlash  = 0.08 // seconds a thing is drawn white when a blow lands
 	trailHold = 0.6  // seconds the health bar's trail stays
 	trailEase = 0.25 // seconds it takes to ease out after that
 	maxMarks  = 8    // the most that show over one thing
@@ -254,12 +254,12 @@ func (g *game) hurts(e proto.Hurt) {
 		g.stats.hits++
 	}
 	if e.By == me {
-		k := lightHit
+		k := impact.Light
 		if g.blow > 0 {
-			k = heavyHit
+			k = impact.Heavy
 		}
 		g.feel(k)
-		g.thrown.dust(t.pos, hitThrow[k].puffs)
+		g.thrown.Dust(t.pos, impact.Throws[k].Puffs)
 	}
 }
 
@@ -327,59 +327,12 @@ func arms(own *figure.Model) (main, off *figure.Item) {
 	return main, off
 }
 
-// groundShape is a shape on the ground: the squares a blow covers, with
-// a double edge round them so the shape reads on any ground. See "Ground
-// shapes" in docs/ui.md and issue #80.
-type groundShape struct {
-	squares [][3]float32 // the lowest corner of each, at the height of the ground
-	side    float32
-	colour  rl.Color // the fill
-}
-
-// The shape of a blow on the ground.
+// The shape of a blow on the ground: how far above and below the feet
+// ground still counts. How it is drawn is in cmd/internal/impact.
 const (
-	coverStep = 0.5  // the side of a square, in blocks
-	coverUp   = 1.5  // how far above the feet ground still counts
-	coverDown = 3.0  // and how far below
-	coverLift = 0.04 // above the ground, so that it shows
-	edgeLift  = 0.05 // the edge, a little above the fill
-	edgeWidth = 0.03 // each of the two lines of the edge, in blocks
-	hitGlow   = 0.10 // seconds the fill is bright when the hit lands
-	hitFade   = 0.15 // seconds it takes to fade back after that
+	coverUp   = 1.5 // how far above the feet ground still counts
+	coverDown = 3.0 // and how far below
 )
-
-// The fill of a friendly shape: the player's aim and the player's own
-// blows. Enemy and healing shapes are designed but not built: nothing
-// makes them yet.
-var (
-	friendly = rl.NewColor(0xD9, 0xA4, 0x41, 255) // the kit's gold
-	edgeDark = rl.NewColor(0x14, 0x11, 0x0F, 255) // the outer line of the edge
-	edgePale = rl.NewColor(0xFF, 0xF4, 0xDC, 255) // the inner line
-	aimFill  = 0.35                               // the share of opacity while a skill is aimed
-	blowFill = 0.50                               // while a blow is under way
-	hitFill  = 0.80                               // in the moment it lands
-)
-
-// fillShare gives how opaque the fill of a blow is, at a time since the
-// blow started, for a blow that lands at hitAt: bright at the hit, then
-// easing back.
-func fillShare(since, hitAt float64) float64 {
-	switch d := since - hitAt; {
-	case d < 0:
-		return blowFill
-	case d < hitGlow:
-		return hitFill
-	case d < hitGlow+hitFade:
-		return hitFill + (blowFill-hitFill)*(d-hitGlow)/hitFade
-	}
-	return blowFill
-}
-
-// withShare gives a colour at a share of full opacity.
-func withShare(c rl.Color, share float64) rl.Color {
-	c.A = uint8(math.Round(255 * max(0, min(share, 1))))
-	return c
-}
 
 // floorNear gives the height of the top of the ground in a column, near
 // the height of the feet: what a blow at that height would sweep over. A
@@ -397,7 +350,7 @@ func floorNear(w *world.World, x, z int, feet float64) (float32, bool) {
 
 // cover gives the shape to show on the ground: what the skill that is
 // aimed would reach, or what the blow under way reaches. Nil is none.
-func (g *game) cover() *groundShape {
+func (g *game) cover() *impact.Shape {
 	if g.mode != fighting || g.flying {
 		return nil
 	}
@@ -409,104 +362,18 @@ func (g *game) cover() *groundShape {
 	var shape *pose.Action
 	var colour rl.Color
 	if act, _, _, since := g.anim.Acting(); act != nil && act.Reach > 0 {
-		shape, colour = act, withShare(friendly, fillShare(since, act.HitTime()))
+		shape, colour = act, impact.WithShare(impact.Friendly, impact.FillShare(since, act.HitTime()))
 	} else if s, _ := g.fight.Aimed(); s != nil {
-		shape, colour = s.Act, withShare(friendly, aimFill)
+		shape, colour = s.Act, impact.WithShare(impact.Friendly, impact.AimFill)
 	} else {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
-	out := &groundShape{side: coverStep, colour: colour}
-	for _, c := range combat.Cover(g.eye[0], g.eye[2], g.turned, shape, shape.ReachWith(long), coverStep) {
-		x, z := int(math.Floor(c[0]+coverStep/2)), int(math.Floor(c[1]+coverStep/2))
+	out := &impact.Shape{Side: impact.Step, Colour: colour}
+	for _, c := range combat.Cover(g.eye[0], g.eye[2], g.turned, shape, shape.ReachWith(long), impact.Step) {
+		x, z := int(math.Floor(c[0]+impact.Step/2)), int(math.Floor(c[1]+impact.Step/2))
 		if y, ok := floorNear(g.valley, x, z, feet); ok {
-			out.squares = append(out.squares, [3]float32{float32(c[0]), y, float32(c[1])})
-		}
-	}
-	return out
-}
-
-// draw draws the shape, seen from above and from below: the fill, then
-// its edge.
-func (s *groundShape) draw() {
-	for _, q := range s.squares {
-		flat(q[0], q[2], q[0]+s.side, q[2]+s.side, q[1]+coverLift, s.colour)
-	}
-	for _, e := range s.edges() {
-		flat(e.inner[0], e.inner[1], e.inner[2], e.inner[3], e.y+edgeLift, edgePale)
-		flat(e.outer[0], e.outer[1], e.outer[2], e.outer[3], e.y+edgeLift, edgeDark)
-	}
-}
-
-// flat draws a flat rectangle on the ground from (x0, z0) to (x1, z1) at
-// height y, seen from above and from below.
-func flat(x0, z0, x1, z1, y float32, c rl.Color) {
-	a := rl.NewVector3(x0, y, z0)
-	b := rl.NewVector3(x1, y, z0)
-	cc := rl.NewVector3(x1, y, z1)
-	d := rl.NewVector3(x0, y, z1)
-	rl.DrawTriangle3D(a, cc, b, c)
-	rl.DrawTriangle3D(a, d, cc, c)
-	rl.DrawTriangle3D(a, b, cc, c)
-	rl.DrawTriangle3D(a, cc, d, c)
-}
-
-// edge is one side of a square that is on the shape's border: a pale
-// line inside it and a dark line outside it, as rectangles x0, z0, x1, z1.
-type edge struct {
-	y            float32
-	inner, outer [4]float32
-}
-
-// edges gives the border of the shape: each side of a square with no
-// square of the shape beside it. The dark line runs on past a corner
-// that points out, so the edge has no gap there.
-func (s *groundShape) edges() []edge {
-	at := func(q [3]float32) [2]int {
-		return [2]int{int(math.Round(float64(q[0] / s.side))), int(math.Round(float64(q[2] / s.side)))}
-	}
-	in := make(map[[2]int]bool, len(s.squares))
-	for _, q := range s.squares {
-		in[at(q)] = true
-	}
-	const w = edgeWidth
-	var out []edge
-	for _, q := range s.squares {
-		k := at(q)
-		x0, z0, x1, z1 := q[0], q[2], q[0]+s.side, q[2]+s.side
-		// Each side: the way out of the square, then the way along it.
-		for _, d := range [4]struct{ out, along [2]int }{
-			{[2]int{0, -1}, [2]int{1, 0}}, {[2]int{0, 1}, [2]int{1, 0}},
-			{[2]int{-1, 0}, [2]int{0, 1}}, {[2]int{1, 0}, [2]int{0, 1}},
-		} {
-			if in[[2]int{k[0] + d.out[0], k[1] + d.out[1]}] {
-				continue
-			}
-			// Run on past an end where the border turns away: a corner
-			// that points out.
-			var lo, hi float32
-			if !in[[2]int{k[0] - d.along[0], k[1] - d.along[1]}] {
-				lo = w
-			}
-			if !in[[2]int{k[0] + d.along[0], k[1] + d.along[1]}] {
-				hi = w
-			}
-			e := edge{y: q[1]}
-			switch d.out {
-			case [2]int{0, -1}:
-				e.inner = [4]float32{x0, z0, x1, z0 + w}
-				e.outer = [4]float32{x0 - lo, z0 - w, x1 + hi, z0}
-			case [2]int{0, 1}:
-				e.inner = [4]float32{x0, z1 - w, x1, z1}
-				e.outer = [4]float32{x0 - lo, z1, x1 + hi, z1 + w}
-			case [2]int{-1, 0}:
-				e.inner = [4]float32{x0, z0, x0 + w, z1}
-				e.outer = [4]float32{x0 - w, z0 - lo, x0, z1 + hi}
-			default:
-				e.inner = [4]float32{x1 - w, z0, x1, z1}
-				e.outer = [4]float32{x1, z0 - lo, x1 + w, z1 + hi}
-			}
-			out = append(out, e)
+			out.Squares = append(out.Squares, [3]float32{float32(c[0]), y, float32(c[1])})
 		}
 	}
 	return out

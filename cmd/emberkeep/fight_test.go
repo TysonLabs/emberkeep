@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -164,39 +165,39 @@ func TestTheShapeOnTheGround(t *testing.T) {
 	g.fight.Aim(1)
 	g.turned = 0 // facing +X
 	s := g.cover()
-	if s == nil || len(s.squares) == 0 || s.colour != withShare(friendly, aimFill) || s.side != coverStep {
+	if s == nil || len(s.Squares) == 0 || s.Colour != impact.WithShare(impact.Friendly, impact.AimFill) || s.Side != impact.Step {
 		t.Fatalf("the aimed slam shows %+v", s)
 	}
 	// It is a straight strip: as long as the slam reaches, and as wide as
 	// it is, on both sides of the facing line.
 	far, left, right := 0.0, 0.0, 0.0
-	for _, q := range s.squares {
+	for _, q := range s.Squares {
 		if q[1] != 11 {
 			t.Fatalf("a square is at a height of %v, and the floor is at 11", q[1])
 		}
-		dx, dz := float64(q[0])+coverStep/2-g.eye[0], float64(q[2])+coverStep/2-g.eye[2]
+		dx, dz := float64(q[0])+impact.Step/2-g.eye[0], float64(q[2])+impact.Step/2-g.eye[2]
 		if dx < 0 || !pose.Slam.Hits(pose.Slam.Reach, dx, dz) {
 			t.Fatalf("the square at %v, %v is not in front and in reach", dx, dz)
 		}
 		far, left, right = math.Max(far, dx), math.Min(left, dz), math.Max(right, dz)
 	}
-	if far < pose.Slam.Reach-coverStep {
+	if far < pose.Slam.Reach-impact.Step {
 		t.Errorf("the shape ends at %v, and the slam reaches %v", far, pose.Slam.Reach)
 	}
-	if half := pose.Slam.Wide / 2; right < half-coverStep || left > -half+coverStep {
+	if half := pose.Slam.Wide / 2; right < half-impact.Step || left > -half+impact.Step {
 		t.Errorf("the shape goes from %v to %v across, and the slam is %v wide", left, right, pose.Slam.Wide)
 	}
 	// A step up is covered at its own height; a deep pit and what is past
 	// the edge of the ground are left out.
-	whole := len(s.squares)
+	whole := len(s.Squares)
 	g.valley.Set(ownX+2, 11, ownZ, world.Stone)
 	for y := 0; y <= 10; y++ {
 		g.valley.Set(ownX+1, y, ownZ+1, world.Air)
 	}
 	s = g.cover()
 	step, pit := false, false
-	for _, q := range s.squares {
-		x, z := int(math.Floor(float64(q[0])+coverStep/2)), int(math.Floor(float64(q[2])+coverStep/2))
+	for _, q := range s.Squares {
+		x, z := int(math.Floor(float64(q[0])+impact.Step/2)), int(math.Floor(float64(q[2])+impact.Step/2))
 		if x == ownX+2 && z == ownZ {
 			step = step || q[1] == 12
 			if q[1] != 12 {
@@ -205,18 +206,18 @@ func TestTheShapeOnTheGround(t *testing.T) {
 		}
 		pit = pit || (x == ownX+1 && z == ownZ+1)
 	}
-	if !step || pit || len(s.squares) >= whole {
-		t.Errorf("a step covered: %v; a pit covered: %v; %d squares of %d", step, pit, len(s.squares), whole)
+	if !step || pit || len(s.Squares) >= whole {
+		t.Errorf("a step covered: %v; a pit covered: %v; %d squares of %d", step, pit, len(s.Squares), whole)
 	}
 	// A blow under way shows its own shape, bright when it lands.
 	g = fighter()
 	g.mode = fighting
 	g.attack()
-	if s := g.cover(); s == nil || s.colour != withShare(friendly, blowFill) {
+	if s := g.cover(); s == nil || s.Colour != impact.WithShare(impact.Friendly, impact.BlowFill) {
 		t.Fatalf("a swing under way shows %+v", s)
 	}
 	g.pass(pose.Slash.HitTime() + 0.02)
-	if s := g.cover(); s == nil || s.colour != withShare(friendly, hitFill) {
+	if s := g.cover(); s == nil || s.Colour != impact.WithShare(impact.Friendly, impact.HitFill) {
 		t.Errorf("at the hit the shape is %+v", s)
 	}
 	g.pass(pose.Slash.Length())

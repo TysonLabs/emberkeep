@@ -117,6 +117,32 @@ func (f *Figure) Where(bone string) (at [3]float64, ok bool) {
 	return f.place()[i].Origin(), true
 }
 
+// Joint is one bone of a character, placed in the world: its name, where
+// its joint is, and where its parent's joint is. The root has no parent:
+// Parent is then its own joint.
+type Joint struct {
+	Name       string
+	At, Parent [3]float64
+	Root       bool
+}
+
+// Joints gives every bone of the character as it is placed now, in the
+// rig's order, from the same placing that draws it.
+func (f *Figure) Joints() []Joint {
+	placed := f.place()
+	bones := f.Model.Rig.Bones
+	out := make([]Joint, len(bones))
+	for i, b := range bones {
+		j := Joint{Name: b.Name, At: placed[i].Origin(), Root: b.Parent < 0}
+		j.Parent = j.At
+		if b.Parent >= 0 {
+			j.Parent = placed[b.Parent].Origin()
+		}
+		out[i] = j
+	}
+	return out
+}
+
 // body draws the character's parts with whatever material is in use.
 func (f *Figure) body() {
 	if f.Model.Kind != nil {

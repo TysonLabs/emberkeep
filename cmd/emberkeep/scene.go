@@ -9,6 +9,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
@@ -144,11 +145,10 @@ var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
 type scene struct {
 	// ground is the shape to draw on the ground this frame, or nil.
 	things map[int]*seen // what is in the world besides players
-	ground *groundShape
-	// thrown is what the player's hits throw up, and dust its pictures.
-	thrown *effects
-	dust   dustFrames
-	cracks crackFrames
+	ground *impact.Shape
+	// thrown is what the player's hits throw up, and frames its pictures.
+	thrown *impact.Effects
+	frames impact.Frames
 
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
@@ -239,8 +239,7 @@ func (s *scene) unload() {
 	// The shadow's picture is not the material's to unload.
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
-	s.dust.unload()
-	s.cracks.unload()
+	s.frames.Unload()
 	s.menuLayer.unload()
 }
 
@@ -428,10 +427,10 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		mark.draw()
 	}
 	if s.thrown != nil {
-		s.thrown.draw(lens, &s.dust, &s.cracks)
+		s.thrown.Draw(lens, &s.frames)
 	}
 	if s.ground != nil {
-		s.ground.draw()
+		s.ground.Draw()
 	}
 	if s.plot != nil && s.plot.shown {
 		s.plot.draw()
