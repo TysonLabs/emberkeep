@@ -249,6 +249,7 @@ func (u *ui) openName() {
 	}
 	u.nameCard.Focus()
 	u.show(atName)
+	u.nameOpened = true
 }
 
 // nameOK says whether a name can be taken.
@@ -263,16 +264,39 @@ func (u *ui) takeName() {
 	if !ok {
 		return
 	}
+	old := u.name.text
 	u.name.text = name
+	if !u.remember() {
+		u.name.text = old
+		u.say("Your name could not be saved. Try again.", true)
+		return
+	}
 	u.firstRun = false
-	u.remember()
 	u.show(atHome)
+}
+
+// nameAction carries out a name-card button. The card can be opened by
+// Enter on the player chip while that same Enter is still live. Its first
+// draw only clears that opening press; a later Enter may save the name.
+func (u *ui) nameAction(cancel, save bool) {
+	if u.nameOpened {
+		u.nameOpened = false
+		return
+	}
+	if cancel {
+		u.show(atHome)
+		return
+	}
+	if save {
+		u.takeName()
+	}
 }
 
 // drawName draws the name card: "Welcome, adventurer!" on the first
 // start, in the middle of the window; "Your name" when it is changed.
 func (u *ui) drawName(enter bool) {
 	k := u.kit
+	opened := u.nameOpened
 	x, w := u.content()
 	if u.firstRun {
 		x, w = 0, k.W()
@@ -293,21 +317,25 @@ func (u *ui) drawName(enter bool) {
 	entered := k.Field(field, &u.nameCard)
 	ok := nameOK(u.nameCard.Text)
 	help, ink := "1 to 24 letters, digits, spaces, - or _", kit.TextDim
-	if !ok && u.nameCard.Text != "" {
+	if u.msgBad && u.msg != "" {
+		help, ink = u.msg, kit.Danger
+	} else if !ok && u.nameCard.Text != "" {
 		ink = kit.Danger
 	}
 	k.Label(field.X, field.Y+field.H+8, help, kit.Small, kit.Plain, ink)
 	bw := card.W - 64
+	cancel := false
 	if !u.firstRun {
 		bw = (card.W - 64 - 12) / 2
-		if k.Button(kit.Rect{X: card.X + 32 + bw + 12, Y: card.Y + card.H - 32 - kit.ButtonHeight, W: bw, H: kit.ButtonHeight}, "CANCEL", kit.Quiet, true) {
-			u.show(atHome)
-			return
-		}
+		cancel = k.Button(kit.Rect{X: card.X + 32 + bw + 12, Y: card.Y + card.H - 32 - kit.ButtonHeight, W: bw, H: kit.ButtonHeight}, "CANCEL", kit.Quiet, true)
 	}
 	start := kit.Rect{X: card.X + 32, Y: card.Y + card.H - 32 - kit.ButtonHeight, W: bw, H: kit.ButtonHeight}
-	if k.Button(start, button, kit.Primary, ok) || (ok && (entered || (enter && !k.Keys()))) {
-		u.takeName()
+	save := k.Button(start, button, kit.Primary, ok) || (ok && (entered || (enter && !k.Keys())))
+	u.nameAction(cancel, save)
+	if opened {
+		// A pointer release on the player chip also reaches Field during this
+		// first draw. Keep the field ready to type in as openName intended.
+		u.nameCard.Focus()
 	}
 }
 
@@ -315,6 +343,9 @@ func (u *ui) drawName(enter bool) {
 func (u *ui) startUp() {
 	if u.firstRun {
 		u.openName()
+		// startUp runs before input is read, so there is no opening key press
+		// to discard on the first frame.
+		u.nameOpened = false
 	}
 }
 

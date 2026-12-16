@@ -51,6 +51,45 @@ func TestEscOnTheFirstStartQuitsAndOnTheNameCardGoesHome(t *testing.T) {
 	}
 }
 
+func TestEnterThatOpensTheNameCardDoesNotAlsoSaveIt(t *testing.T) {
+	u := readyUI(t, false)
+	u.firstRun = false
+	u.openName()
+	u.nameCard.Text = "A New Name"
+
+	// This is the Enter which activated the focused player chip. The card
+	// is drawn later in the same frame and must not reuse it as SAVE.
+	u.nameAction(false, true)
+	if u.at != atName || u.name.text != "Player" {
+		t.Fatalf("the opening Enter also saved: screen %d, name %q", u.at, u.name.text)
+	}
+	u.nameAction(false, true)
+	if u.at != atHome || u.name.text != "A New Name" {
+		t.Fatalf("a later Enter did not save: screen %d, name %q", u.at, u.name.text)
+	}
+}
+
+func TestFirstStartStaysOnTheNameCardWhenItCannotKeepTheName(t *testing.T) {
+	u := readyUI(t, false)
+	u.startUp()
+	u.nameCard.Text = "Ardyn"
+
+	// A file cannot contain launcher.json. This deterministically models
+	// the same save failure as a full or read-only data volume.
+	blocked := filepath.Join(t.TempDir(), "not-a-folder")
+	if err := os.WriteFile(blocked, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	u.dir = blocked
+	u.takeName()
+	if u.at != atName || !u.firstRun || u.name.text != "Player" {
+		t.Fatalf("after the save failed: screen %d, first %v, name %q", u.at, u.firstRun, u.name.text)
+	}
+	if !u.msgBad || u.msg == "" {
+		t.Fatal("the player was not told that the name could not be saved")
+	}
+}
+
 func TestWhatPlaySays(t *testing.T) {
 	u := readyUI(t, false)
 	for _, c := range []struct {

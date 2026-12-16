@@ -123,8 +123,9 @@ type ui struct {
 	back rl.Texture2D // the backdrop
 	quit bool         // Esc on Home asked to end the launcher
 
-	nameCard kit.Field // the name on the name card
-	firstRun bool      // no name was ever kept: the name card comes first
+	nameCard   kit.Field // the name on the name card
+	firstRun   bool      // no name was ever kept: the name card comes first
+	nameOpened bool      // the name card opened during this frame: do not reuse its key press
 }
 
 func newUI(f *flow, dir string) *ui {
@@ -157,11 +158,14 @@ func (u *ui) player() (string, bool) { return server.CleanName(u.name.text) }
 
 func (u *ui) say(msg string, isBad bool) { u.msg, u.msgBad = msg, isBad }
 
-// remember keeps the name and the address for the next run.
-func (u *ui) remember() {
+// remember keeps the name and the address for the next run, and says
+// whether it could be kept.
+func (u *ui) remember() bool {
 	if err := u.save(); err != nil {
 		fmt.Fprintln(stderr, "launcher: the settings were not saved:", err)
+		return false
 	}
+	return true
 }
 
 // save writes the settings as they are now.
