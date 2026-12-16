@@ -577,7 +577,7 @@ data, one JSON file per tier in `data/challenges/`.
 Built from issue #89. The entries and their format are in docs/codex.md.
 Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 
-- **Layout:** a solid panel up to 1152 by 640, centred. The header has
+- **Layout:** a solid panel up to 1100 by 640, centred. The header has
   Back, the title (CODEX, or CODEX › WEAPONS on a page) and the search box.
   The categories are at the left with "found / total"; a category's
   entries are tiles at the right, as many columns as fit, with "Found 4 of
@@ -732,14 +732,17 @@ both Friends now.
   card: a green dot and "Your server is running"; FRIENDS JOIN AT with the
   address in Cinzel 34 gold in a well, and COPY, which puts it on the
   clipboard; other addresses of the computer in the line under it; the
-  PASSWORD (none, or set); PLAY (joins your own game; Enter does the
-  same) and STOP HOSTING, which asks first: "Stop hosting? Anyone playing
-  is sent back, and the world is saved." Esc puts the question away.
-- **Not as in the mock-up:** the password is set before hosting, in the
-  host card, not with SET PASSWORD on the hosting screen: a running
-  server cannot change its password without a restart. STOP HOSTING
-  always asks, since the launcher cannot know whether friends are
-  connected. WORLD BACKUPS left the host screen; BACKUPS on Worlds has it.
+  PASSWORD (none, or set) and "To change the password, stop hosting
+  first."; PLAY (joins your own game; Enter does the same) and STOP
+  HOSTING, which asks first: "Stop hosting? Anyone playing is sent back,
+  and the world is saved." with STAY (copper, first, the default: Enter
+  stays) and YES, STOP HOSTING. Esc puts the question away too.
+- **Not as in the mock-up** (all confirmed by design on #92): the
+  password is set before hosting, in the host card, not with SET
+  PASSWORD on the hosting screen, since a running server cannot change
+  its password without dropping the friends in it. STOP HOSTING always
+  asks, since the launcher cannot know whether friends are connected.
+  WORLD BACKUPS left the host screen; BACKUPS on Worlds has it.
 - `-snap FILE -screen hosting-look` takes a picture of the hosting screen
   with a made-up address and no server.
 
