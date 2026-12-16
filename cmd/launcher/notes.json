@@ -1,6 +1,7 @@
 [
   {
-    "version": "next",
+    "version": "0.3.0",
+    "date": "2026-12-16",
     "title": "See the world through your hero's eyes!",
     "new": [
       "Play in first person! Open Settings and pick First person under Camera view, or press V at any time.",
