@@ -46,6 +46,7 @@ def slot(c, x, y, icon, key, state='ready', secs=None, share=0.0, s=None, glow=F
     if state=='pressed': body=K.hexc('#211C17'); edge=GOLD
     if state=='unlock': glow=True
     # backing and body
+    c.rr(x-1,y-1,SLOT+2,SLOT+2,RAD+1,fill=GROUND)
     c.rr(x,y,SLOT,SLOT,RAD,fill=body)
     if glow:
         g=K.hexc('#D9A441',71)

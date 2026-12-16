@@ -26,7 +26,7 @@ def names(c,x,name,col=DIM):
 def new_hud(im, slam='ready', secs=None, share=0, dodge='ready', waves_done=1, dodges=3, pop=False, health_share=1.0, hn='100 / 100', low=False, aimed=False):
     c=C(im)
     mode_pill(c,640,580)
-    xs=[528,600,672]
+    xs=[536,608,680]
     # slots shadows
     for x in xs: c.shadow(x,SY,SLOT,SLOT,RAD,8,0.45,3)
     slot(c,xs[0],SY,swing(),'LMB','ready')
@@ -35,10 +35,10 @@ def new_hud(im, slam='ready', secs=None, share=0, dodge='ready', waves_done=1, d
     slot(c,xs[2],SY,roll(GOLD if dodge=='ready' else DODGEDIM),'Shift',dodge,glow=(dodge=='ready'))
     names(c,xs[0],'Swing'); names(c,xs[1],'Shield slam', GOLD if aimed else DIM); names(c,xs[2],'Dodge')
     # health left
-    health(c,238,SY+22,health_share,hn,low)
+    health(c,214,SY+22,health_share,hn,low)
     # waves + counter right
-    waves(c,772,SY+8,waves_done)
-    dodge_counter(c,772,SY+36,dodges,pop)
+    waves(c,784,SY+8,waves_done)
+    dodge_counter(c,784,SY+36,dodges,pop)
     return im
 
 if __name__=='__main__':
