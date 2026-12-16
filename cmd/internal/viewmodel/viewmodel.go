@@ -21,10 +21,38 @@ const version = 1
 
 // Settings is the viewmodel file.
 type Settings struct {
-	Version int    `json:"$schema_version"`
-	Right   Place  `json:"right"`
-	Left    Place  `json:"left"`
-	Motion  Motion `json:"motion"`
+	Version    int    `json:"$schema_version"`
+	Right      Place  `json:"right"`
+	Left       Place  `json:"left"`
+	ShieldGrip Grip   `json:"shield_grip"`
+	Motion     Motion `json:"motion"`
+}
+
+// Grip moves the shield on the hand that carries it, in first person
+// only, in voxels (1/16 block, before the arm's scale) along the shield's
+// own frame: out away from the fist, toward the shield's face; up along
+// the shield's face; side across it. So the fist can sit behind the
+// shield rather than show through it as a lump (#131, gap 6). A file with
+// no "shield_grip" moves nothing.
+type Grip struct {
+	Out  float64 `json:"out"`
+	Up   float64 `json:"up"`
+	Side float64 `json:"side"`
+}
+
+// GripField is one number of Grip: its name in the file, its least and
+// most, and how to reach it.
+type GripField struct {
+	Name   string
+	Lo, Hi float64
+	Of     func(*Grip) *float64
+}
+
+// GripFields are the numbers of Grip, in the order of the file.
+var GripFields = []GripField{
+	{"out", -8, 8, func(g *Grip) *float64 { return &g.Out }},
+	{"up", -8, 8, func(g *Grip) *float64 { return &g.Up }},
+	{"side", -8, 8, func(g *Grip) *float64 { return &g.Side }},
 }
 
 // Motion is how the arms move on their own in first person: the idle
@@ -68,12 +96,14 @@ var MotionFields = []MotionField{
 	{"reduced_growth", 0, 1, func(m *Motion) *float64 { return &m.ReducedGrowth }},
 }
 
-// file is the viewmodel file as read: "motion" may be left out.
+// file is the viewmodel file as read: "shield_grip" and "motion" may be
+// left out.
 type file struct {
-	Version int     `json:"$schema_version"`
-	Right   Place   `json:"right"`
-	Left    Place   `json:"left"`
-	Motion  *Motion `json:"motion,omitempty"`
+	Version    int     `json:"$schema_version"`
+	Right      Place   `json:"right"`
+	Left       Place   `json:"left"`
+	ShieldGrip *Grip   `json:"shield_grip,omitempty"`
+	Motion     *Motion `json:"motion,omitempty"`
 }
 
 // Place is where one arm's shoulder is in the view, and how it is turned.
@@ -122,6 +152,9 @@ func Read(name string, b []byte) (Settings, error) {
 	if f.Motion != nil {
 		s.Motion = *f.Motion
 	}
+	if f.ShieldGrip != nil {
+		s.ShieldGrip = *f.ShieldGrip
+	}
 	if err := s.check(); err != nil {
 		return Settings{}, fmt.Errorf("%s: %w", name, err)
 	}
@@ -140,6 +173,11 @@ func (s *Settings) check() error {
 			if v := *f.Of(side.p); math.IsNaN(v) || v < f.Lo || v > f.Hi {
 				return fmt.Errorf("%s.%s is %v: it is from %v to %v", side.name, f.Name, v, f.Lo, f.Hi)
 			}
+		}
+	}
+	for _, f := range GripFields {
+		if v := *f.Of(&s.ShieldGrip); math.IsNaN(v) || v < f.Lo || v > f.Hi {
+			return fmt.Errorf("shield_grip.%s is %v: it is from %v to %v", f.Name, v, f.Lo, f.Hi)
 		}
 	}
 	for _, f := range MotionFields {

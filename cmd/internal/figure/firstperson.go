@@ -95,7 +95,21 @@ func (f *FirstPerson) Draw() {
 		return
 	}
 	lightFigure(f.Sun)
-	f.Model.vox.drawSome(placed, [slotCount]*Item{MainHand: f.Main, OffHand: f.Off}, isArm)
+	f.Model.vox.drawSome(placed, [slotCount]*Item{MainHand: f.Main, OffHand: f.gripped()}, isArm)
+}
+
+// gripped gives the shield as first person holds it: moved on the hand by
+// the viewmodel's shield grip. Third person keeps it where it was.
+func (f *FirstPerson) gripped() *Item {
+	if f.Off == nil {
+		return nil
+	}
+	g := f.View.ShieldGrip
+	it := *f.Off // the same mesh; only where it sits changes
+	// The shield is flat in its x-y plane, its face toward +z: the side
+	// the fist pokes through.
+	it.at = it.at.Then(rig.Shift(g.Side*vox, g.Up*vox, g.Out*vox))
+	return &it
 }
 
 // ItemCorners gives the eight corners, in the world, of the box of the
@@ -104,7 +118,7 @@ func (f *FirstPerson) Draw() {
 func (f *FirstPerson) ItemCorners(slot Slot) (corners [8][3]float64, ok bool) {
 	it := f.Main
 	if slot == OffHand {
-		it = f.Off
+		it = f.gripped()
 	}
 	if it == nil {
 		return corners, false

@@ -140,3 +140,22 @@ func TestPlacedTurnsPixelsIntoBlocksAndKeepsReducedLimits(t *testing.T) {
 		t.Errorf("full motion: the shield grows to %v, want 18%%", got/s.Left.Scale)
 	}
 }
+
+// "shield_grip" may be left out, moving nothing; when it is there it is
+// read, kept to its range and written back.
+func TestTheShieldGripIsReadAndChecked(t *testing.T) {
+	b, _ := data.Viewmodel.ReadFile("viewmodel/viewmodel.json")
+	s, err := Read("viewmodel.json", b)
+	if err != nil || s.ShieldGrip != (Grip{}) {
+		t.Fatalf("without a grip: %+v, %v", s.ShieldGrip, err)
+	}
+	s.ShieldGrip = Grip{Out: 7, Up: -1.5, Side: 0.5}
+	again, err := Read("viewmodel.json", Write(s))
+	if err != nil || again.ShieldGrip != s.ShieldGrip {
+		t.Errorf("written and read again: %+v, %v", again.ShieldGrip, err)
+	}
+	s.ShieldGrip.Out = 9
+	if _, err := Read("viewmodel.json", Write(s)); err == nil || !strings.Contains(err.Error(), "shield_grip.out is 9") {
+		t.Errorf("a grip too far: %v", err)
+	}
+}
