@@ -495,9 +495,8 @@ Built from issue #90. Code: `cmd/emberkeep/progress.go` (the pane) and
   or "On a friend's server" at the right of the header.
 - **This game** (left): where you are, the weapon in hand, the mode, the
   gear set shown, how many other players are in your world ("None"), and
-  the world: "Saved by the server every minute" when alone, "Kept on the
-  server" on a friend's server (its save interval is not known to the
-  game), or "This world won't be saved."
+  the world: "Kept on the server" when joined to one (its save interval is
+  not known to the game), or "This world won't be saved."
 - **Your stats** (right), marked "This session": time played (with the
   land loaded), blocks placed, blocks broken and pieces chipped (each edit
   the game makes and sends counts once), dummy hits (the player's own

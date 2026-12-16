@@ -72,6 +72,9 @@ func TestTheWordsOfProgress(t *testing.T) {
 	if g.gameFacts(friends)[5][1] != "Kept on the server" {
 		t.Error("a friend's server says it saves every minute, which this game cannot know")
 	}
+	if got := g.gameFacts(playingWhere("localhost:27400"))[5][1]; got != "Kept on the server" {
+		t.Errorf("a server on this computer says %q: -save-every can change its save interval", got)
+	}
 	for _, tile := range g.stats.tiles() {
 		if tile[1] == "" || tile[1] == "—" {
 			t.Errorf("%s shows %q: every stat is counted", tile[0], tile[1])

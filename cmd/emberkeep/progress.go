@@ -32,11 +32,8 @@ func (g *game) gameFacts(w where) [][2]string {
 	if n := len(g.others); n > 0 {
 		online = fmt.Sprint(n)
 	}
-	world := "Saved by the server every minute"
-	switch w {
-	case friends:
-		world = "Kept on the server"
-	case aloneNoSave:
+	world := "Kept on the server"
+	if w == aloneNoSave {
 		world = "This world won't be saved."
 	}
 	gear := ""
