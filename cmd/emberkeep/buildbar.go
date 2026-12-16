@@ -132,14 +132,22 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 	}
 }
 
-// slotUnder gives the build bar's slot under a point of the screen, in
-// pixels, or -1 for none.
-func (s *scene) slotUnder(at rl.Vector2) int {
+// slotUnder gives the slot of the bar of a mode under a point of the
+// screen, in pixels, or -1 for none.
+func (s *scene) slotUnder(at rl.Vector2, m mode) int {
 	if s.hud == nil {
 		return -1
 	}
 	k := s.hud
-	return slotAt(planBar(len(build.Palette), k.W(), k.H()), at.X/k.Scale(), at.Y/k.Scale())
+	return slotAt(planBar(barSlots(m), k.W(), k.H()), at.X/k.Scale(), at.Y/k.Scale())
+}
+
+// barSlots gives how many slots the bar of a mode has.
+func barSlots(m mode) int {
+	if m == fighting {
+		return fightSlots
+	}
+	return len(build.Palette)
 }
 
 // slotAt gives the slot of a bar under a point, in design units, or -1.
@@ -168,6 +176,20 @@ func (g *game) barClick(dig, place bool) (bool, bool) {
 	}
 	if dig {
 		g.slot = g.onSlot - 1
+	}
+	return false, false
+}
+
+// fightBarClick is barClick for the fighting bar: a left click that began
+// on a skill's slot aims that skill, as its number key does, and never
+// swings; a right click there puts nothing away. A slot with no skill
+// does nothing. See issue #81.
+func (g *game) fightBarClick(hit, away bool) (bool, bool) {
+	if g.onSlot == 0 || !(hit || away) {
+		return hit, away
+	}
+	if w := g.fight.Weapon(); hit && w != nil && g.onSlot <= len(w.Skills) {
+		g.fight.Aim(g.onSlot)
 	}
 	return false, false
 }

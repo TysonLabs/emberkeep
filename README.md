@@ -119,6 +119,7 @@ The cursor is free until you hold a mouse button.
 | Click the right mouse button | Place blocks against the blocks under the cursor. In fighting mode: cancel the skill that is aimed |
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam |
 | Click a slot of the build bar | Pick that block. The click breaks and places nothing |
+| Click a skill on the fighting bar | Aim that skill, as its number key does. The click does not swing |
 | R | Change the brush size |
 | B | Change between build mode and fighting mode |
 | T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home |

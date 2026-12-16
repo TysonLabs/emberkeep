@@ -296,6 +296,7 @@ func (g *game) fightWork(captured bool, dt float32) {
 	if g.third && !g.flying {
 		hit = g.taps[0].Update(left, right, g.mouse[0], g.mouse[1], float64(dt))
 		away = g.taps[1].Update(right, left, g.mouse[0], g.mouse[1], float64(dt))
+		hit, away = g.fightBarClick(hit, away)
 	} else {
 		g.taps = [2]view.Tap{}
 		hit = captured && left && rl.IsMouseButtonPressed(rl.MouseButtonLeft)
