@@ -14,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/datadir"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
@@ -118,6 +119,9 @@ type viewer struct {
 	noHelp bool   // the keys are hidden (F1); first person starts so
 	fp     firstPerson
 	side   figure.Canvas // the third-person view, beside the first
+	// telegraph shows a creature's bite as the game's ground telegraph
+	// (-telegraph), in place of the red mark of its reach.
+	telegraph bool
 
 	dataTrouble string  // a mistake in the -data folder, until it is mended
 	dataNote    float64 // seconds the window still says the -data folder was read
@@ -485,6 +489,11 @@ func (v *viewer) preview(fx preview) {
 
 // jump stops the movement at a time.
 func (v *viewer) jump(t float64) {
+	if v.beast.Kind != nil {
+		v.clock, v.paused = max(0, t), true
+		v.beast.At(creature.Motions[v.motions[v.motion]], v.clock)
+		return
+	}
 	v.clock, v.paused = max(0, t), true
 	v.show(v.clip.at(v.clock))
 }
@@ -670,7 +679,7 @@ var poseHelp = []string{
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, tune bool, view int, overlay bool, onion int, fx preview) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -705,6 +714,13 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	v.chosen = v.names[which]
 	if err := checkCreatureOptions(v.models[which].Kind, part, v.hold, fx.on); err != nil {
 		return err
+	}
+	if showTelegraph {
+		if err := checkTelegraph(v.models[which].Kind, motion); err != nil {
+			return err
+		}
+		v.telegraph = true
+		v.cam.rise = telegraphRise
 	}
 	v.follow() // the movements are those of what was chosen
 	v.motion = -1
@@ -773,6 +789,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		var since float64
 		if m.Kind != nil {
 			f, err = focusKind("body", m.Kind)
+			if v.telegraph && m.Kind.Bite != nil {
+				f = telegraphFocus(m.Kind, float64(rl.GetScreenWidth())/float64(max(1, rl.GetScreenHeight())))
+			}
 			var lift float64
 			v.stance, lift = v.beast.Stance(v.stance)
 			who.Stance, who.Lift, who.X = v.stance, lift, float32(v.beast.Shift())
@@ -805,12 +824,16 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 				side, up := mo.felt.Sway(fieldOfView)
 				at = shook(from, at, side, up)
 			}
+		case act != nil && v.telegraph && m.Kind != nil:
+			tg := []telegraph.Telegraph{lunge(m.Kind)}
+			s.extra = func(rl.Camera3D) { telegraph.Draw(tg, since) }
+			st.paint(groundColour(v.fx.block))
 		case act != nil:
 			// Bright for a moment from when the hit lands.
 			s.reach, s.arc, s.wide = act.ReachWith(length(who.Main)), act.Arc, act.Wide
 			s.hit = since >= act.HitTime() && since < act.HitTime()+0.08
 		}
-		if !fx {
+		if !fx && !(v.telegraph && m.Kind != nil) {
 			st.paint(ground)
 		}
 		// The first-person view shakes as the game's does.

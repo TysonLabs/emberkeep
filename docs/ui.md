@@ -344,9 +344,9 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   aimed, 50% while a blow is under way, 80% for 100 ms when the hit
   lands, then back to 50% over 150 ms. The swing is the player's own
   blow, so it is gold, not red.
-- **Enemy** (ember, spiked edge, stripes, a fill that grows) and
-  **healing** (sky, dashed edge, a plus mark) are designed and not built:
-  nothing makes them yet.
+- **Enemy** (ember, spiked edge, a fill that grows): the drawing is
+  built, see "Telegraphs". **Healing** (sky, dashed edge, a plus mark) is
+  designed and not built: nothing makes it yet.
 - The shape is made of squares half a block wide. A square shows when
   the blow reaches its middle. The sector's curved border is stepped, not
   the smooth curve of the design sheet.
@@ -362,6 +362,88 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   that proves too hard to read.
 - `cmd/playground` still shows the reach of an action in red: it is a
   tool for checking animations, not part of the game.
+
+### Telegraphs
+
+Ember ground telegraphs, for the Sparring playtest. Approved by Tyson,
+16 December 2026 (issue #163). The full design is
+`design/telegraphs/telegraphs_v1.md` on the branch `design/ui-pass-1`.
+An enemy's shape on the ground fills in over the creature's wind-up, so a
+player can see where the attack lands and step out of it.
+
+**Built:** the drawing, in `cmd/internal/telegraph`, and its preview in
+the playground ("Previewing a telegraph" in [playground.md](playground.md)).
+**Not built:** the game has no creatures and no enemy AI, so nothing in
+the game makes a telegraph yet. The server sends no wind-up events yet.
+
+- **Shapes.** A circle round a point, and a rectangle from the creature's
+  middle along its attack, in blocks. A shape is fixed once shown. The
+  design's sizes (content proposals): the Sproutling's hop, a circle of
+  radius 1.5 (1,000 ms); the Cinderhound's lunge, 6 x 1.5 (800 ms); the
+  Brambleback's roll, 8 x 2 (1,000 ms).
+- **Edge,** from the true edge outward: the ember line `#FF8A24`
+  (0.03 inside, 0.05 outside), the pale line `#FFF4DC` (0.05; 0.10 in the
+  flash), the dark line `#14110F` (0.06). Smooth along the true shape: a
+  circle is a polygon with sides of 0.1 block at most. It is not stepped
+  in half-block squares as the gold shapes are.
+- **Spikes:** ember triangles pointing in, 0.30 long, 0.26 at the base,
+  one every 0.75 blocks: round a circle, and on both long sides and the
+  far end of a rectangle. They are plain triangles: no shader. As on the
+  design's review sheets, they have no dark line of their own.
+- **Wash:** `#FF8A24` at 18% over the whole shape from the start.
+- **Fill:** `#FF8A24` at 47%, growing in a straight line with time, full
+  exactly when the hit lands. A circle fills from its middle, with a pale
+  leading edge (`#FFF4DC` at 86%, 0.07 wide). A rectangle fills from the
+  creature's end, at full width, with no leading edge.
+- **Flash,** the last 150 ms: the fill `#FF5A1F` at 75%, the wash 32%,
+  the ember line and spikes `#FF5A1F`, the pale line 0.10. It changes over
+  40 ms and then holds. It does not blink.
+- **Hit:** the flash look holds 80 ms, then fades over 120 ms. **Cancel:**
+  the shape fades over 120 ms from what it showed, with no flash.
+- **Reduced motion** changes nothing: the fill carries the timing, and
+  nothing moves or blinks.
+- **Overlaps:** the washes and fills take the highest opacity, not the
+  sum. Where any overlapping shape is in its flash, the overlap shows the
+  flash colour. Every edge and spike is drawn after every fill, so each
+  shape keeps its edge where they cross.
+
+**Driven by time only.** A telegraph is worked out from when the wind-up
+began, how long it is, the time now, and when it was cancelled, if it was
+(`telegraph.Telegraph`). So an event from the server can drive it, and
+every player sees the same fill. The hit lands at the end of the wind-up.
+
+**Highest opacity, with no shader.** The frame keeps an opacity beside
+each pixel's colour. `telegraph.Draw` uses it in passes: it clears that
+opacity under the shapes, keeps the highest opacity drawn (OpenGL's MAX
+blending), lays each colour once at that opacity, draws the edges, and
+then makes the frame's opacity whole again. This is exact, not an
+approximation. It needs a frame with an opacity channel: the window's
+frame and a render texture both have one.
+
+**Draw order in the game.** `scene.draw` (`cmd/emberkeep/scene.go`)
+draws the telegraphs after the ground and the cracks and the pieces a hit
+throws up (`impact.Effects.Draw`), from the fields `telegraphs` and
+`telegraphNow`. They test against the depth there but write none. So:
+
+1. The ground, cracks and decals: drawn before, under the shapes.
+2. Washes and fills, then edges and spikes.
+3. Bodies: drawn earlier, and in front of the shapes through the depth
+   test. A body stands over the shape, and the edge round it shows.
+4. Pieces thrown up: drawn earlier with depth, so they stay in front.
+5. The HUD: drawn after.
+
+Shadows differ from the design. A body's shadow is part of the ground's
+shader (`figure.UseShadow`), so it is under the shape, not over it.
+
+**To hook up the game later:** when the server says a creature began a
+wind-up, add a `telegraph.Telegraph` with its shape, start and length to
+`scene.telegraphs`; on a cancel set `Cancelled` and `CancelAt`; set
+`telegraphNow` each frame on the same clock; drop a telegraph when
+`Done` reports true.
+
+**Not done yet:** a shape is flat at one height. It does not follow steps
+as the gold squares do; the training grounds are flat. The numbers are in
+the code, not in an effect settings file.
 
 ### Combat impact
 
@@ -985,6 +1067,7 @@ Not chosen: see "Open decisions".
 | Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | HUD | In fighting mode: the player's health at the top left and the dodge beside the fighting bar. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go` |
+| Enemy telegraphs | The drawing and the playground preview. Nothing in the game makes one yet: there are no creatures. See "Telegraphs" | `cmd/internal/telegraph` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |

@@ -321,10 +321,60 @@ The look and the numbers are the game's own: the window draws them with
 `cmd/internal/impact`, the code the game uses. A change there shows here
 at once. Going back in time shows the same hit as playing on to it.
 
-A creature's bite is not previewed yet.
+A creature's bite has no hit preview yet. Its ground telegraph shows
+with `-telegraph`: see "Previewing a telegraph".
 
 `-model`, `-motion` (or `-pose`), `-focus`, `-light` and `-models` choose
 what the window opens on.
+
+### Previewing a telegraph
+
+A telegraph is an enemy's ember shape on the ground. It fills in over the
+creature's wind-up, so a player can see where the attack lands (issue
+#163, "Telegraphs" in [ui.md](ui.md)). The playground draws it with
+`cmd/internal/telegraph`, the code the game uses. A change there shows
+here at once. It shows in two ways.
+
+**Under the Cinderhound's bite.** `-telegraph` with
+`-model Cinderhound -motion bite` draws the design's Ember Lunge under the
+bite: a rectangle 6 blocks long and 1.5 wide, from the hound's middle,
+the way it faces. It fills over the bite's own wind-up and is full when
+the bite's hit lands (365 ms). Then it holds 80 ms and fades over 120 ms.
+It takes the place of the red mark of the bite's reach. The hound's bite
+reaches only 2.4 blocks: the lunge is the design's shape, not the bite's
+reach.
+
+- In the window the camera starts higher and frames the whole lunge. The
+  bite plays over and over, and the telegraph with it.
+- In a sheet each cell shows the telegraph at the cell's moment.
+- `-at` picks moments of the bite, in a sheet or with `-snap`: `start`,
+  `windup`, `hit`, `strike`, `end` or a time in ms from the start. Each
+  label gives the time, the part of the bite, the telegraph's fill and
+  HIT on the hit.
+- `-ground` gives the floor's colour: `sand` for the training grounds,
+  `stone` for a dark ground.
+- A wide cell suits the long shape: `-cell 480x300`.
+
+```sh
+./bin/playground -model Cinderhound -motion bite -telegraph -ground sand -cell 480x300 -angle 120 -at start,200,250,hit,445,505 -out lunge.png
+./bin/playground -model Cinderhound -motion bite -telegraph -ground sand -at 250,hit -snap lunge-window.png
+./bin/playground -model Cinderhound -motion bite -telegraph    # the window
+```
+
+**Every designed shape, from above.** `-telegraphs FILE` saves a sheet
+to set beside the design's review sheets: 44 points a block, seen
+straight down, with a line every block. The rows are the Sproutling's
+hop (a circle, radius 1.5, 1,000 ms), the Cinderhound's lunge (6 x 1.5,
+800 ms), the Brambleback's roll (8 x 2, 1,000 ms), and wave 3's overlap
+(a lunge over two hops). The columns are 0%, 50%, 90% (in the flash),
+100% (the hit) and 140 ms after the hit (fading). `-at` gives times in
+ms from the start of each wind-up in place of those columns. The ground
+is sand unless `-ground` names another.
+
+```sh
+./bin/playground -telegraphs telegraphs.png
+./bin/playground -telegraphs telegraphs-stone.png -ground stone -at 0,400,700,800,900
+```
 
 ### Working with a voxel editor
 
@@ -378,11 +428,13 @@ of.
 | `-overlay` | off | With no `-out`: show the HUD's safe areas over the first-person view, as O does |
 | `-onion NAME` | none | With no `-out`: onion skin the movement, as N does: `keys` or `paths` |
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
-| `-ground NAME` | `grass` | With `-effects`: the ground block: grass, dirt, stone, sand, planks or brick |
+| `-ground NAME` | `grass` | With `-effects`, `-telegraph` or `-telegraphs`: the ground block: grass, dirt, stone, sand, planks or brick. `-telegraphs` uses sand when it is not given |
+| `-telegraph` | off | With a creature's bite (`-model Cinderhound -motion bite`): show the game's ember ground telegraph under it, in the window, a sheet or a `-snap`. See "Previewing a telegraph" |
+| `-telegraphs FILE` | none | Save a sheet of every designed telegraph from above to this PNG file and exit. Goes only with `-ground` and `-at` (times in ms) |
 | `-reduced` | off | With `-effects` or `-view`: Reduced motion, as M does |
 | `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
 | `-data DIR` | none | Play the clip files and effect settings in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. See "Trying changes without building the game" in [Clip files](animation.md) |
-| `-at LIST` | none | With `-motion`, and `-out` for a sheet or `-snap` for the window's pictures: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start |
+| `-at LIST` | none | With `-motion`, and `-out` for a sheet or `-snap` for the window's pictures: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start. For a creature, the moments of its bite |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. With `-at`, at those moments: one moment is one picture, more are a sheet of them. See "Pictures for review" |
 | `-pictures DIR` | `.` (the folder the playground runs in) | Where Ctrl P saves pictures. The folder is made if it is not there |
 
@@ -497,6 +549,8 @@ as they are, with `-model`.
   together and then the hind pair: a gallop.
 - A bite is an action as a slash is. Its sheet runs from start to end,
   marks the moment the hit lands, and shows the ground the hit reaches.
+  `-at` picks moments of it, and `-telegraph` shows its ground telegraph
+  (see "Previewing a telegraph").
 - A creature stands in a line-up when it has the movement asked for.
 - In the window, left and right go through the characters and then the
   creatures. Going from one to the other keeps the movement when both have

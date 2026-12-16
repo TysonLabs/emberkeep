@@ -300,3 +300,23 @@ func TestWatchAndPlay(t *testing.T) {
 		t.Error("a walk began a bite")
 	}
 }
+
+// At puts a bite at a moment, the same however often it is asked.
+func TestABiteAtAMoment(t *testing.T) {
+	var a Animator
+	a.Kind = Cinderhound
+	for _, at := range []float64{0, 0.2, Cinderhound.Bite.HitTime(), 0.5} {
+		a.At(Motions["bite"], at)
+		if bite, _, since := a.Biting(); bite == nil || math.Abs(since-at) > 1e-9 {
+			t.Errorf("at %v s the bite is at %v s", at, since)
+		}
+	}
+	a.At(Motions["bite"], Cinderhound.Bite.Length()+0.01)
+	if bite, _, _ := a.Biting(); bite != nil {
+		t.Error("past its end the bite still goes")
+	}
+	a.At(Motions["walk"], 0.3)
+	if bite, _, _ := a.Biting(); bite != nil {
+		t.Error("a walk bites")
+	}
+}
