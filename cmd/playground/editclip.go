@@ -445,9 +445,9 @@ func (v *viewer) clipWords() []string {
 		return nil
 	}
 	ms := func(s float64) int { return int(math.Round(s * 1000)) }
-	layer := "upper body"
+	layer := "upper layer"
 	if a.Full {
-		layer = "whole body"
+		layer = "full layer"
 	}
 	var here string
 	if i := a.KeyAt(t); i >= 0 {
@@ -462,10 +462,11 @@ func (v *viewer) clipWords() []string {
 	} else if i := a.KeyBefore(t); i >= 0 && i < len(a.Keys)-1 {
 		here = fmt.Sprintf("between keys %d and %d, %s", i+1, i+2, a.Keys[i].Ease)
 	}
-	return []string{
-		fmt.Sprintf("%s at %d ms: %s", a.Name, ms(t), here),
-		fmt.Sprintf("wind-up %d, strike %d, recovery %d ms; hit at %d ms; %s", ms(a.WindUp), ms(a.Strike), ms(a.Recover), ms(a.Hit), layer),
+	timing := fmt.Sprintf("wind-up %d, strike %d, recovery %d ms; hit at %d ms; %s", ms(a.WindUp), ms(a.Strike), ms(a.Recover), ms(a.Hit), layer)
+	if a.Loop {
+		timing = fmt.Sprintf("loop %d ms; blend %d ms; %s", ms(a.Length()), ms(a.Blend), layer)
 	}
+	return []string{fmt.Sprintf("%s at %d ms: %s", a.Name, ms(t), here), timing}
 }
 
 // keySets reports whether the key at the moment shown sets a joint, for

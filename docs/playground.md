@@ -143,7 +143,7 @@ sets, and a grey value a joint it leaves to the movement under the action.
 | Alt Left, Alt Right | Move the key here by 10 ms; with Shift by 1 ms. The time goes with it |
 | Ctrl H | Move the hit to the moment shown. It stays in the strike |
 | Ctrl 1, Ctrl 2, Ctrl 3 | End the wind-up, the strike or the whole action at the moment shown. Ending the wind-up keeps where the strike ends; a hit outside the strike moves into it |
-| Ctrl F | The upper body only (the legs walk on under it), or the whole body, with the legs and the hips |
+| Ctrl F | Change between the upper layer, where leg keys are shifts on top of the movement, and the full layer, where leg keys are absolute. Clear every leg key first |
 | Ctrl Z, Ctrl Y (or Ctrl Shift Z) | Undo, redo |
 | Ctrl S | Save the clips changed into the `-data` folder |
 
@@ -151,13 +151,15 @@ Cmd works in place of Ctrl on a Mac.
 
 - A change that would make a clip the game cannot read is refused, with
   the reason at the top right, and nothing changes: a key past the next
-  one, a hit outside the strike, a leg joint while only the upper body is
-  keyed, and so on.
+  one, a hit outside the strike, `Tumble` or `Hips` in an upper layer, and
+  so on. Upper-layer keys may shift `HipTwist`, `HipR`, `HipL`, `HipOutR`,
+  `HipOutL`, `KneeR` and `KneeL` on top of the movement; `Tumble` and
+  `Hips` remain full-layer only.
 - The time cannot move away from a pose set by hand and not keyed: press
   K to key it, or Shift Backspace to drop it.
 - Times are kept to whole milliseconds.
 - Changes live in the window until they are saved. The top right lists
-  the actions not saved. While any are, the `-data` folder is not read
+  the clips not saved. While any are, the `-data` folder is not read
   again, so a change is never read over.
 - Save writes each changed clip whole, as the game reads it, after
   checking it reads back. A `-data` folder with no `animation` folder gets

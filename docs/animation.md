@@ -1,18 +1,19 @@
 # Clip files and effect settings
 
-An action's timing and its poses are kept in a clip file: one JSON file
-per action, in `data/animation/`. The game, the server and the playground
-are all built with the same files, so they play the same action and land
-its hit at the same moment. This is phase 2 of issue #131.
+An action's timing and poses, or a looping stance's timing and poses, are
+kept in a clip file: one JSON file per action or stance, in
+`data/animation/`. The game, the server and the playground are all built
+with the same files, so they play the same animation. This is phase 2 of
+issue #131.
 
 What an action hits (its reach, and the arc or width of its shape) stays
 in the code (`internal/pose/action.go`), not in the file. Walking,
 running, jumping and the dodge roll stay as code too: clips are for
-actions.
+actions and stances.
 
 ## The files
 
-| File | Action |
+| File | Clip |
 |---|---|
 | `slash.json` | The sword's sweep: the basic attack of the sword and shield |
 | `chop.json` | An overhead chop |
@@ -66,8 +67,8 @@ not exist. The game will not start if one is missing.
 | Field | What it is |
 |---|---|
 | `$schema_version` | The version of this format: `1` |
-| `action` | The action's name. The file is named after it: `slash.json` |
-| `layer` | `upper`: the action is laid over the upper body, and the legs carry on walking or standing under it. `full`: it may set the legs and the hips too |
+| `action` | The action or stance's name. The file is named after it: `slash.json` |
+| `layer` | `upper`: the clip is laid over the movement; arm and torso values replace it, while permitted leg values are shifts added to it. `full`: every permitted value replaces the movement |
 | `phases` | How long the wind-up, the strike and the recovery last, in milliseconds. Each is above 0 |
 | `hit_ms` | When the hit lands, in milliseconds from the start. It is in the strike. Every action has it, even one that reaches nothing, such as the block |
 | `keys` | The body at chosen moments, in time order. At least two |

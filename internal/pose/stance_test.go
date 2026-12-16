@@ -1,6 +1,7 @@
 package pose
 
 import (
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -109,6 +110,23 @@ func TestLegsShiftOnTopOfTheWalkInAnUpperLayer(t *testing.T) {
 		t.Errorf("the knee shifts by %v over another step, want 12", got)
 	}
 	stillValid(t, a)
+}
+
+func TestWholeBodyJointsNeedAFullLayer(t *testing.T) {
+	slash, err := data.Animation.ReadFile("animation/slash.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"Tumble", "Hips"} {
+		file := strings.Replace(string(slash), `"Twist":`, fmt.Sprintf("%q: 1, \"Twist\":", name), 1)
+		if _, err := ReadClip("slash.json", []byte(file)); err == nil || !strings.Contains(err.Error(), "only a full layer") {
+			t.Errorf("an upper-layer %s in a clip: %v", name, err)
+		}
+		a := fresh(t, Slash)
+		if err := a.KeyJoint(1, JointNamed(name), 1, Pose{}); err == nil || !strings.Contains(err.Error(), "full layer") {
+			t.Errorf("keying upper-layer %s in the editor: %v", name, err)
+		}
+	}
 }
 
 func TestAWrongLoopIsRefused(t *testing.T) {

@@ -200,6 +200,9 @@ func readKey(kf keyFile, last, full bool) (Key, error) {
 			return k, fmt.Errorf("no joint called %q", name)
 		}
 		j := &Joints[i]
+		if j.Leg && !j.Shift && !full {
+			return k, fmt.Errorf("%s moves the whole body: only a full layer may set it", name)
+		}
 		if lo, hi := j.Range(full); math.IsNaN(v) || math.IsInf(v, 0) || v < lo || v > hi {
 			what := ""
 			if j.adds(full) && !j.Adds {

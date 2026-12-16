@@ -263,3 +263,14 @@ func TestTheReadyStanceIsEditedAndSaved(t *testing.T) {
 		t.Errorf("the saved Ready differs from the one edited:\n%s", got)
 	}
 }
+
+func TestTheReadyReadoutHasLoopTiming(t *testing.T) {
+	v := posingIn(t, "ready", 0.5)
+	words := v.clipWords()
+	if len(words) != 2 || !strings.Contains(words[1], "loop 1000 ms; blend 150 ms; upper layer") {
+		t.Fatalf("Ready readout: %q", words)
+	}
+	if strings.Contains(words[1], "hit") || strings.Contains(words[1], "strike") {
+		t.Errorf("Ready readout gives action timing: %q", words[1])
+	}
+}

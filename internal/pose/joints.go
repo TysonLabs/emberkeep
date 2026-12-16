@@ -12,8 +12,12 @@ type Joint struct {
 	Lo, Hi float64 // the least and the most it may be, in degrees, or blocks for a length
 	Blocks bool    // a length in blocks, not an angle
 	// Leg says the joint moves the legs or the hips. An action laid over
-	// the upper body leaves these to the movement under it.
+	// the upper body leaves these to the movement under it unless Shift is
+	// set, in which case a key may add a shift to it.
 	Leg bool
+	// Shift says an upper-layer key may add this leg joint to the movement.
+	// Whole-body placement (Tumble and Hips) remains full-layer only.
+	Shift bool
 	// Adds says a clip adds the joint to the movement under it rather than
 	// setting it: the lean, so that an action leans on top of a run.
 	Adds  bool
@@ -28,7 +32,7 @@ var Joints = []Joint{
 	{Name: "Twist", Bone: "torso", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.Twist }},
 	{Name: "Lean", Bone: "torso", Lo: -180, Hi: 180, Adds: true, Field: func(p *Pose) *float64 { return &p.Lean }},
 	{Name: "Roll", Bone: "torso", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.Roll }},
-	{Name: "HipTwist", Bone: "pelvis", Lo: -180, Hi: 180, Leg: true, Field: func(p *Pose) *float64 { return &p.HipTwist }},
+	{Name: "HipTwist", Bone: "pelvis", Lo: -180, Hi: 180, Leg: true, Shift: true, Field: func(p *Pose) *float64 { return &p.HipTwist }},
 	{Name: "HeadYaw", Bone: "head", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.HeadYaw }},
 	{Name: "HeadPitch", Bone: "head", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.HeadPitch }},
 	{Name: "ArmR", Bone: "upper_arm_r", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.Arm[Right] }},
@@ -38,12 +42,12 @@ var Joints = []Joint{
 	{Name: "ArmL", Bone: "upper_arm_l", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.Arm[Left] }},
 	{Name: "ArmOutL", Bone: "upper_arm_l", Lo: -90, Hi: 180, Field: func(p *Pose) *float64 { return &p.ArmOut[Left] }},
 	{Name: "ElbowL", Bone: "forearm_l", Lo: 0, Hi: 180, Field: func(p *Pose) *float64 { return &p.Elbow[Left] }},
-	{Name: "HipR", Bone: "thigh_r", Lo: -180, Hi: 180, Leg: true, Field: func(p *Pose) *float64 { return &p.Hip[Right] }},
-	{Name: "HipOutR", Bone: "thigh_r", Lo: -90, Hi: 90, Leg: true, Field: func(p *Pose) *float64 { return &p.HipOut[Right] }},
-	{Name: "KneeR", Bone: "shin_r", Lo: 0, Hi: 180, Leg: true, Field: func(p *Pose) *float64 { return &p.Knee[Right] }},
-	{Name: "HipL", Bone: "thigh_l", Lo: -180, Hi: 180, Leg: true, Field: func(p *Pose) *float64 { return &p.Hip[Left] }},
-	{Name: "HipOutL", Bone: "thigh_l", Lo: -90, Hi: 90, Leg: true, Field: func(p *Pose) *float64 { return &p.HipOut[Left] }},
-	{Name: "KneeL", Bone: "shin_l", Lo: 0, Hi: 180, Leg: true, Field: func(p *Pose) *float64 { return &p.Knee[Left] }},
+	{Name: "HipR", Bone: "thigh_r", Lo: -180, Hi: 180, Leg: true, Shift: true, Field: func(p *Pose) *float64 { return &p.Hip[Right] }},
+	{Name: "HipOutR", Bone: "thigh_r", Lo: -90, Hi: 90, Leg: true, Shift: true, Field: func(p *Pose) *float64 { return &p.HipOut[Right] }},
+	{Name: "KneeR", Bone: "shin_r", Lo: 0, Hi: 180, Leg: true, Shift: true, Field: func(p *Pose) *float64 { return &p.Knee[Right] }},
+	{Name: "HipL", Bone: "thigh_l", Lo: -180, Hi: 180, Leg: true, Shift: true, Field: func(p *Pose) *float64 { return &p.Hip[Left] }},
+	{Name: "HipOutL", Bone: "thigh_l", Lo: -90, Hi: 90, Leg: true, Shift: true, Field: func(p *Pose) *float64 { return &p.HipOut[Left] }},
+	{Name: "KneeL", Bone: "shin_l", Lo: 0, Hi: 180, Leg: true, Shift: true, Field: func(p *Pose) *float64 { return &p.Knee[Left] }},
 	{Name: "Tumble", Bone: "root", Lo: -360, Hi: 360, Leg: true, Field: func(p *Pose) *float64 { return &p.Tumble }},
 	{Name: "Hips", Bone: "pelvis", Lo: 0, Hi: 2.5, Blocks: true, Leg: true, Field: func(p *Pose) *float64 { return &p.Hips }},
 }
@@ -98,7 +102,7 @@ func (j *Joint) FromInner(v float64) float64 {
 // under the action rather than put in its place: Lean always, and the legs
 // in an upper layer, where they are small shifts of weight on top of the
 // walk (design's #124 tables).
-func (j *Joint) adds(full bool) bool { return j.Adds || (j.Leg && !full) }
+func (j *Joint) adds(full bool) bool { return j.Adds || (j.Shift && !full) }
 
 // Range gives the least and the most a key may set a joint to, in degrees
 // or blocks. A joint that adds to the movement may go either way: as far

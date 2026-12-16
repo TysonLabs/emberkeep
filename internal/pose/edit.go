@@ -9,9 +9,9 @@ import (
 // Editing an action's clip, for the playground's clip editor (issue #131).
 // Each change keeps the action one a clip file can hold: keys in order,
 // the first at the start and the last at the end, the hit in the strike,
-// and leg joints only in a full layer. A change that would break that
-// returns an error and changes nothing. Times are kept to whole
-// milliseconds, as a person sets them.
+// upper-layer leg joints held as shifts, and whole-body placement only in
+// a full layer. A change that would break that returns an error and changes
+// nothing. Times are kept to whole milliseconds, as a person sets them.
 
 // keyGap is the least time between two keys, and the least length of a
 // phase: one millisecond.
@@ -195,6 +195,9 @@ func (a *Action) KeyJoint(i, j int, shown float64, under Pose) error {
 		return errors.New("no such joint")
 	}
 	joint := &Joints[j]
+	if joint.Leg && !joint.Shift && !a.Full {
+		return fmt.Errorf("%s moves the whole body: it needs the full layer (F in the editor)", joint.Name)
+	}
 	if joint.adds(a.Full) {
 		shown -= joint.Value(&under)
 	}

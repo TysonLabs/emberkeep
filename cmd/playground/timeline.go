@@ -129,8 +129,15 @@ func (c *clip) at(t float64) moment {
 }
 
 // length is how long one playing of the clip is, in seconds, or 0 for a
-// movement that does not start again.
-func (c *clip) length() float64 { return float64(c.period) * tick }
+// movement that does not start again. Actions start only on whole ticks,
+// but a stance's own loop may end on any millisecond and the editor's
+// clock must stay on that exact loop time.
+func (c *clip) length() float64 {
+	if c.m.Stance != nil {
+		return c.m.Stance.Length()
+	}
+	return float64(c.period) * tick
+}
 
 // cycle gives when the playing a time falls in began, and how far into
 // it the time is.
