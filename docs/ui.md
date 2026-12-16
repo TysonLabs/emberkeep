@@ -423,6 +423,19 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   aimed, 50% while a blow is under way, 80% for 100 ms when the hit
   lands, then back to 50% over 150 ms. The swing is the player's own
   blow, so it is gold, not red.
+- **The flash on release** (issue #167): when the player releases a
+  skill, the pale inner line of the friendly shape doubles in width, from
+  0.03 to 0.06 block, at full `#FFF4DC`. It holds 80 ms, then goes back
+  to 0.03 over 120 ms. One flash for each release, no blinking. The
+  release is the moment the blow starts, the same moment the server is
+  told: the left click that fires an aimed skill, or the click of the
+  swing. The swing has no aim, so its shape shows first at its click,
+  with the line already wide. An aimed skill shows the normal line; a
+  cancel (right click or Esc) starts no blow, so it gives no flash. The
+  line grows inward, and the dark line does not change. The fill's
+  brightening at the hit is separate and comes later. The flash shows
+  with Reduced motion too: it is a change of width, not a movement. The
+  width, the hold and the fade are in `data/effects/impact.json`.
 - **Enemy** (ember, spiked edge, stripes, a fill that grows) and
   **healing** (sky, dashed edge, a plus mark) are designed and not built:
   nothing makes them yet.

@@ -626,7 +626,7 @@ work, not decisions to reopen.
 | 3. Swing (Slash) | A sector of 4.5 blocks (3.0 + the sword's 1.5), 130° | Matches |
 | 3. Chop and Thrust | Exist as poses: 4.0 blocks, 50°; 5.0 blocks, 30°. No skill uses them yet | Matches |
 | 3. Shield slam | A rectangle from the body's middle, 6 blocks long × 3 blocks wide (`pose.Action.Wide`). The sword adds nothing | Matches |
-| 5. Friendly outline | Gold double edge while aimed (issue #80) | Matches. The flash on release is not built |
+| 5. Friendly outline | Gold double edge while aimed (issue #80). On release the pale inner line doubles in width for 80 ms, then eases back over 120 ms (issue #167) | Matches |
 | 6. Aim and fire | Key or slot click aims; a left click fires; a right click or Esc cancels, with no cooldown spent | Matches |
 | 6. Facing | Shapes face the way the character faces, not the mouse | Differs in third person |
 | 7. Moving | Walking does not stop during a blow | Matches |
