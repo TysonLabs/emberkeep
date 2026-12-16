@@ -163,6 +163,7 @@ type posing struct {
 	from   pose.Pose // the pose it started from, to put a joint back
 	what   string    // what it started from: the character, the movement and the time
 	joint  int       // the joint chosen
+	paused bool      // whether the movement was stopped before posing
 	typing bool      // a number is being typed for the chosen joint
 	text   string    // what has been typed
 	drag   bool      // a slider is being dragged
@@ -191,6 +192,25 @@ func (s *posing) choose(by int) { s.joint = turn(s.joint, by, len(joints)) }
 func (s *posing) nudge(steps int, fine, coarse bool) {
 	j := joints[s.joint]
 	j.set(&s.pose, j.value(&s.pose)+float64(steps)*j.step(fine, coarse))
+}
+
+// typedMost is the most characters a typed value can have.
+const typedMost = 12
+
+// typeRune takes one character typed for a joint. Every character shows,
+// even one no number has, so that Enter turns 4x5 down rather than
+// setting 45.
+func (s *posing) typeRune(r rune) {
+	if r >= ' ' && len([]rune(s.text)) < typedMost {
+		s.text += string(r)
+	}
+}
+
+// unType takes back the last character typed.
+func (s *posing) unType() {
+	if r := []rune(s.text); len(r) > 0 {
+		s.text = string(r[:len(r)-1])
+	}
 }
 
 // enter takes what was typed for the chosen joint. It says no, and keeps

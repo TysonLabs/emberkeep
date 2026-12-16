@@ -29,6 +29,14 @@ var (
 	panelChosen = rl.NewColor(255, 244, 220, 255)
 )
 
+type mousePressTarget int
+
+const (
+	mouseScene mousePressTarget = iota
+	mouseTimeline
+	mousePosePanel
+)
+
 // panelRect gives where the panel is in a window of a width.
 func panelRect(w int) rl.Rectangle {
 	return rl.NewRectangle(float32(w-panelEdge-panelWide), panelTop, panelWide, float32(panelHeader+len(joints)*panelRow+panelPad))
@@ -43,6 +51,22 @@ func rowRect(panel rl.Rectangle, i int) rl.Rectangle {
 func sliderRect(row rl.Rectangle) rl.Rectangle {
 	left := row.X + panelPad + panelName + panelValue
 	return rl.NewRectangle(left, row.Y+(row.Height-sliderTall)/2, row.X+row.Width-panelPad-left, sliderTall)
+}
+
+// mouseTargetAt decides which overlapping control owns a new press. The pose
+// panel is drawn over the timeline in a short window, so it gets the press too.
+func mouseTargetAt(w, h int, at rl.Vector2, panel, timeline bool) mousePressTarget {
+	if panel && rl.CheckCollisionPointRec(at, panelRect(w)) {
+		return mousePosePanel
+	}
+	if timeline {
+		bar := barRect(w, h)
+		grab := rl.NewRectangle(bar.X, bar.Y-barGrab, bar.Width, bar.Height+2*barGrab)
+		if rl.CheckCollisionPointRec(at, grab) {
+			return mouseTimeline
+		}
+	}
+	return mouseScene
 }
 
 // rowAt gives the row under a place on the panel, or -1.
@@ -79,12 +103,15 @@ func (v *viewer) describe() string {
 func (v *viewer) togglePose() {
 	if v.posed.on {
 		v.posed.on = false
+		v.paused = v.posed.paused
 		return
 	}
 	if v.beast.Kind != nil || v.clip == nil {
 		return
 	}
+	paused := v.paused
 	v.posed.start(v.anim.Pose(), v.describe())
+	v.posed.paused = paused
 	v.paused = true
 }
 
@@ -116,18 +143,14 @@ func (v *viewer) poseKeys() {
 	}
 }
 
-// typeKeys takes the keys while a number is typed: digits, a point and a
-// sign, Backspace to take one back, Enter to set the joint, Escape to stop.
+// typeKeys takes the keys while a number is typed: the characters typed,
+// Backspace to take one back, Enter to set the joint, Escape to stop.
 func (v *viewer) typeKeys() {
 	for r := rl.GetCharPressed(); r > 0; r = rl.GetCharPressed() {
-		if (r >= '0' && r <= '9') || r == '.' || r == '-' {
-			if len(v.posed.text) < 12 {
-				v.posed.text += string(rune(r))
-			}
-		}
+		v.posed.typeRune(rune(r))
 	}
-	if (rl.IsKeyPressed(rl.KeyBackspace) || rl.IsKeyPressedRepeat(rl.KeyBackspace)) && v.posed.text != "" {
-		v.posed.text = v.posed.text[:len(v.posed.text)-1]
+	if rl.IsKeyPressed(rl.KeyBackspace) || rl.IsKeyPressedRepeat(rl.KeyBackspace) {
+		v.posed.unType()
 	}
 	done := false
 	if rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter) {
@@ -155,7 +178,8 @@ func (v *viewer) panelMouse() {
 	}
 	panel := panelRect(rl.GetScreenWidth())
 	at := rl.GetMousePosition()
-	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && rl.CheckCollisionPointRec(at, panel) && !v.scrubbing {
+	timeline := v.clip != nil && v.beast.Kind == nil
+	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && mouseTargetAt(rl.GetScreenWidth(), rl.GetScreenHeight(), at, true, timeline) == mousePosePanel && !v.scrubbing {
 		v.panelHeld = true
 		if i := rowAt(panel, at.X, at.Y); i >= 0 {
 			v.posed.joint = i

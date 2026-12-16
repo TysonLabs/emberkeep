@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
 // Each joint sets its own part of the pose, and marks a bone the rig has.
@@ -167,6 +168,27 @@ func TestPosingByHand(t *testing.T) {
 	}
 }
 
+func TestLeavingPoseModeRestoresPlayback(t *testing.T) {
+	for _, paused := range []bool{false, true} {
+		clip := newClip(pose.Motions["stand"], pose.Standard)
+		v := viewer{
+			models:  []figure.Model{{Name: "Wayfarer", Body: pose.Standard}},
+			motions: []string{"stand"},
+			clip:    clip,
+			anim:    clip.at(0).anim,
+			paused:  paused,
+		}
+		v.togglePose()
+		if !v.posed.on || !v.paused {
+			t.Fatalf("starting from paused=%v did not hold the movement", paused)
+		}
+		v.togglePose()
+		if v.posed.on || v.paused != paused {
+			t.Errorf("starting from paused=%v, leaving pose mode set paused=%v", paused, v.paused)
+		}
+	}
+}
+
 func TestATypedNumberIsANumber(t *testing.T) {
 	for in, want := range map[string]bool{
 		"12": true, "-3": true, "4.5": true, " 7 ": true, ".5": true, "-0.25": true,
@@ -178,6 +200,39 @@ func TestATypedNumberIsANumber(t *testing.T) {
 	}
 	if v, _ := typed("-12.5"); v != -12.5 {
 		t.Errorf("typed(-12.5) = %v", v)
+	}
+}
+
+func TestAForbiddenTypedCharacterLeavesTheJointUnchanged(t *testing.T) {
+	start := pose.Pose{Arm: [2]float64{0.5, 0.2}}
+	s := posing{on: true, pose: start, from: start, joint: 6, typing: true}
+	for _, r := range "4x5" {
+		s.typeRune(r)
+	}
+	if s.enter() {
+		t.Fatal("typing 4x5 was accepted as a number")
+	}
+	if s.pose.Arm[pose.Right] != start.Arm[pose.Right] {
+		t.Errorf("typing 4x5 changed ArmR to %v", s.pose.Arm[pose.Right])
+	}
+	// What is typed shows as typed, up to typedMost characters, and
+	// Backspace takes back a whole character.
+	s.typing = true
+	for _, r := range "1é" {
+		s.typeRune(r)
+	}
+	if s.text != "1é" {
+		t.Errorf("typing 1é shows %q", s.text)
+	}
+	s.unType()
+	if s.text != "1" {
+		t.Errorf("Backspace after 1é leaves %q", s.text)
+	}
+	for range typedMost + 5 {
+		s.typeRune('9')
+	}
+	if n := len([]rune(s.text)); n != typedMost {
+		t.Errorf("typing on and on keeps %d characters", n)
 	}
 }
 
@@ -216,5 +271,20 @@ func TestThePanelFindsTheRowUnderThePointer(t *testing.T) {
 	}
 	if got := rowAt(panel, r.X+10, panel.Y+panel.Height-2); got != -1 && got != len(joints)-1 {
 		t.Errorf("the bottom of the panel is row %d", got)
+	}
+}
+
+func TestThePanelOwnsAPressWhereItOverlapsTheTimeline(t *testing.T) {
+	const w, h = 1100, 500
+	panel, bar := panelRect(w), barRect(w, h)
+	at := rl.NewVector2(panel.X+panelPad, bar.Y)
+	if !rl.CheckCollisionPointRec(at, panel) || !rl.CheckCollisionPointRec(at, bar) {
+		t.Fatal("test point does not overlap the panel and timeline")
+	}
+	if got := mouseTargetAt(w, h, at, true, true); got != mousePosePanel {
+		t.Errorf("overlapping press went to target %d, want the pose panel", got)
+	}
+	if got := mouseTargetAt(w, h, at, false, true); got != mouseTimeline {
+		t.Errorf("press without a pose panel went to target %d, want the timeline", got)
 	}
 }

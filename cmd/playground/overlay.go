@@ -75,8 +75,8 @@ func (v *viewer) scrub() {
 	}
 	r := barRect(rl.GetScreenWidth(), rl.GetScreenHeight())
 	at := rl.GetMousePosition()
-	grab := rl.NewRectangle(r.X, r.Y-barGrab, r.Width, r.Height+2*barGrab)
-	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && rl.CheckCollisionPointRec(at, grab) {
+	panel := v.posed.on && !v.posed.typing
+	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && mouseTargetAt(rl.GetScreenWidth(), rl.GetScreenHeight(), at, panel, true) == mouseTimeline {
 		v.scrubbing = true
 	}
 	if !rl.IsMouseButtonDown(rl.MouseButtonLeft) {
