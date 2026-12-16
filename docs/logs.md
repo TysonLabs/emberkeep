@@ -70,8 +70,10 @@ server, send its `server.log` too.
   opens, which names the graphics card and its driver. After that, only
   warnings and errors.
 - **Loading:** how far it is, every 5 seconds, and one line when it is done.
-- **Running:** one line a minute: frames a second, faces, other players,
-  and where the player is.
+- **Running:** one line a minute: frames a second, faces on the graphics
+  card, faces drawn in the last frame (chunks in view and the ground cover
+  in view), other players, and where the player is. The example above is
+  from before the faces drawn were added.
 - **End:** `stopped`, or `stopped with an error:` and the error.
 - **A crash:** what Go prints when a program fails outright, with where
   every part of the program was.
