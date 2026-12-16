@@ -14,7 +14,7 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
-## What to try in 0.3.0
+## What to try in 0.3.1
 
 - **First person.** Settings, Camera view, First person; or press V. Check
   that the arms, the sword and the shield look right standing still,
@@ -29,3 +29,10 @@ How playtesters report what they see, and what to try in the current build.
   first person and only a small bob.
 - **The view is kept.** Quit in one view and start again: the game should
   start in the view you used last.
+- **The action bar.** Swing, Shield slam and Dodge at the bottom, with
+  health beside them on the left. Check the key caps, the names, the
+  cooldown sweep and the seconds left, and that a press of a waiting skill
+  shakes its slot (with Reduced motion: its edge flashes red instead).
+- **The flash on release.** When a swing or a Shield slam fires, its gold
+  outline on the ground flashes once. Aiming and then cancelling (right
+  click or Esc) gives no flash.

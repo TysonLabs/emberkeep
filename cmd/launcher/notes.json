@@ -1,6 +1,6 @@
 [
   {
-    "version": "0.3.0",
+    "version": "0.3.1",
     "date": "2026-12-16",
     "title": "See the world through your hero's eyes!",
     "new": [
@@ -11,7 +11,9 @@
       "Brand-new sword and shield moves: a sweeping slash, a big overhead chop, a straight thrust and a mighty shield slam.",
       "Your hero stands ready to fight, and every attack starts from that stance.",
       "Hits look better: flying bits catch the sunlight, and the dust, flashes and cracks are tuned up.",
-      "The game remembers the view you played in last."
+      "The game remembers the view you played in last.",
+      "A new action bar: Swing, Shield slam and Dodge sit side by side at the bottom, with your health just beside them.",
+      "When you use a skill, its gold outline on the ground flashes."
     ],
     "fixed": [
       "Lots of little fixes."
