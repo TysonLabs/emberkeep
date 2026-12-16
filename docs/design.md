@@ -168,9 +168,10 @@ Delver, Wright).
     an end dungeon's does, so a party finds it easier than an end
     dungeon.
   - An **end dungeon** closes a tier of the game: completing it lets the
-    party move on to the next tier. It needs at least two players, and
-    its difficulty is set by the size of the party that starts it, from
-    two to four.
+    party move on to the next tier. One player can finish it alone, but
+    it is tuned hard, so a party has an easier time; a party is never
+    required. Its difficulty is set by the size of the party that starts
+    it, from one to four.
 - **Weapons are swapped outside combat and outside dungeons.** A player can
   change weapon at any time in the open world when not in a fight. Inside
   a dungeon the weapon is fixed: the party chooses its jobs before it goes
