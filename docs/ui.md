@@ -280,6 +280,33 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
 - `cmd/playground` still shows the reach of an action in red: it is a
   tool for checking animations, not part of the game.
 
+### Combat impact
+
+Decided by the design lead (issues #73 and #87). Built so far: step 1,
+the hit-stop and the camera shake.
+
+| | Light on a target | Heavy on a target | Heavy on the ground |
+|---|---|---|---|
+| Hit-stop | 40 ms | 80 ms | 60 ms |
+| Camera shake | 2 px, 90 ms | 5 px, 160 ms | 6 px, 200 ms |
+
+- Only the player's own hits are felt. The swing is light and the
+  shield slam is heavy.
+- A hit on a target is felt when the server says it landed (`Hurt` with
+  the player's number). A slam is felt in the ground at the moment it
+  lands in the game, whether or not it meets anything. A swing at the air
+  is not felt.
+- Hit-stop holds the player's own body only. The world, other players,
+  the health bars and the damage numbers carry on.
+- The shake turns the view a little, by the table's pixels of a 720 high
+  screen whatever the window's size, and fades to nothing over its time.
+  A harder hit takes over from a softer one; a softer one never cuts a
+  harder one short.
+- **Not built:** the massive hit (nothing makes one yet), debris and dust,
+  the ground flash, crack decals, real chips that mend, the low effects
+  setting, sounds, and the reduced-motion setting that turns the shake
+  and the hold off.
+
 ### Hit feedback
 
 Decided with the design lead (issue #78). The owner had not chosen

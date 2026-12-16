@@ -96,6 +96,7 @@ func (g *game) attack() bool {
 		return false
 	}
 	g.tell(proto.Strike{Skill: n, Yaw: g.turned})
+	g.blow = n
 	return true
 }
 
@@ -246,6 +247,13 @@ func (g *game) hurts(e proto.Hurt) {
 		t.marks = t.marks[1:]
 	}
 	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me, side: nextSide(t.marks)})
+	if e.By == me {
+		if g.blow > 0 {
+			g.impact.kick(heavyHit)
+		} else {
+			g.impact.kick(lightHit)
+		}
+	}
 }
 
 // ageThings lets time pass for what is shown of blows on things.
