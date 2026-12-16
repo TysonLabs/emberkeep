@@ -457,8 +457,9 @@ Other:
 ## Combat
 
 Combat is built in part: fighting mode, a basic swing and the shield
-slam of the sword and shield, with its cone shown on the ground, tried on
-a target dummy in the training grounds. There are no enemies yet. The
+slam of the sword and shield, tried on a target dummy in the training
+grounds. The ground shows each shape: a wide sector for the swing and a
+straight strip for the slam. There are no enemies yet. The
 rest of this section is the decided direction. "Skill-shot rules v1"
 below are the basic rules every attack is built from. It replaces an earlier
 plan of tab targeting with some ground skills.
@@ -620,9 +621,9 @@ work, not decisions to reopen.
 | Rule | Today | |
 |---|---|---|
 | 1. Units, ±3 blocks, any part of the width | Blocks are 0.5 m. A blow lands within 3 blocks up or down (`combat.Tall`), and reaches a body at its nearest part (`combat.Lands`) | Matches |
-| 3. Swing (Slash) | 2.8 blocks (1.3 + the sword's 1.5), about 115° | Differs: #120 |
-| 3. Chop and Thrust | Exist as poses (2.8 blocks, about 40°; 3.0 blocks, about 25°). No skill uses them yet | Differs: #120 |
-| 3. Shield slam | A sector of 3.2 blocks, about 92° | Differs: #120 makes it a rectangle |
+| 3. Swing (Slash) | A sector of 4.5 blocks (3.0 + the sword's 1.5), 130° | Matches |
+| 3. Chop and Thrust | Exist as poses: 4.0 blocks, 50°; 5.0 blocks, 30°. No skill uses them yet | Matches |
+| 3. Shield slam | A rectangle from the body's middle, 6 blocks long × 3 blocks wide (`pose.Action.Wide`). The sword adds nothing | Matches |
 | 5. Friendly outline | Gold double edge while aimed (issue #80) | Matches. The flash on release is not built |
 | 6. Aim and fire | Key or slot click aims; a left click fires; a right click or Esc cancels, with no cooldown spent | Matches |
 | 6. Facing | Shapes face the way the character faces, not the mouse | Differs in third person |

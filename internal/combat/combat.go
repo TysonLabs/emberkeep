@@ -74,10 +74,18 @@ func Lands(act *pose.Action, reach float64, from [3]float64, yaw float64, to [3]
 	if far <= girth {
 		return true // the striker stands in it
 	}
+	sin, cos := math.Sincos(yaw)
+	forward, right := dx*cos+dz*sin, -dx*sin+dz*cos
+	if act.Wide > 0 {
+		// A rectangle: the blow lands if the nearest point of it to the
+		// middle of the body is within girth.
+		half := act.Wide / 2
+		off := math.Hypot(forward-max(0, min(forward, reach)), right-max(-half, min(right, half)))
+		return off <= girth
+	}
 	// The nearest part of the body is girth nearer, along the same line.
 	near := (far - girth) / far
-	sin, cos := math.Sincos(yaw)
-	return act.Hits(reach, (dx*cos+dz*sin)*near, (-dx*sin+dz*cos)*near)
+	return act.Hits(reach, forward*near, right*near)
 }
 
 // Fighter is one player's fighting: the weapon, the skill that is aimed,
@@ -185,20 +193,31 @@ func Turn(yaw, forward, right float64) (dx, dz float64) {
 }
 
 // Cover gives the ground a blow covers, as the squares of a grid whose
-// middle is within reach. The body stands at x, z and faces yaw; reach is
-// in blocks and arc is the angle to each side, in radians. A square has
-// sides of step, and is given by the place of its lowest corner.
-func Cover(x, z, yaw, reach, arc, step float64) [][2]float64 {
-	if !(reach > 0) || !(arc > 0) || !(step > 0) || reach/step > 400 {
+// middle the blow reaches: see pose.Action.Hits. The body stands at x, z
+// and faces yaw; act gives the shape, and reach is how far it reaches, in
+// blocks. A square has sides of step, and is given by the place of its
+// lowest corner.
+func Cover(x, z, yaw float64, act *pose.Action, reach, step float64) [][2]float64 {
+	if act == nil || !(reach > 0) || !(step > 0) {
 		return nil
 	}
-	shape := pose.Action{Arc: arc}
+	// How far from the body the shape can go, in any direction.
+	bound := reach
+	switch {
+	case act.Wide > 0:
+		bound = math.Hypot(reach, act.Wide/2)
+	case !(act.Arc > 0):
+		return nil
+	}
+	if !(bound/step <= 400) {
+		return nil
+	}
 	sin, cos := math.Sincos(yaw)
 	var out [][2]float64
-	for cz := math.Floor((z-reach)/step) * step; cz <= z+reach; cz += step {
-		for cx := math.Floor((x-reach)/step) * step; cx <= x+reach; cx += step {
+	for cz := math.Floor((z-bound)/step) * step; cz <= z+bound; cz += step {
+		for cx := math.Floor((x-bound)/step) * step; cx <= x+bound; cx += step {
 			dx, dz := cx+step/2-x, cz+step/2-z
-			if shape.Hits(reach, dx*cos+dz*sin, -dx*sin+dz*cos) {
+			if act.Hits(reach, dx*cos+dz*sin, -dx*sin+dz*cos) {
 				out = append(out, [2]float64{cx, cz})
 			}
 		}

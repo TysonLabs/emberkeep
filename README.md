@@ -279,7 +279,7 @@ of 1 m. Hold Space against a bank to climb out of the water.
 
 ### Fighting
 
-![A character with a sword and a shield, the cone of the shield slam marked in gold on the ground in front, and the fighting bar below](docs/images/fighting-aim.png)
+![A character with a sword and a shield in the training grounds, the straight strip of the shield slam marked in gold on the ground in front, and the fighting bar below](docs/images/fighting-aim.png)
 
 The game has two modes, and one action bar shows at a time. Press B to
 change. The game starts in build mode.
@@ -288,10 +288,12 @@ change. The game starts in build mode.
   build mode, and a line on the screen says why.
 - **Fighting mode** puts a sword and a shield in your character's hands.
   The sword and shield is the first weapon, and the only one for now.
-- **Left click swings the sword.** This is the basic attack. It has no
-  wait: you can swing again as soon as the swing has ended.
+- **Left click swings the sword.** This is the basic attack. It reaches
+  4.5 blocks in a wide arc in front of you. It has no wait: you can swing
+  again as soon as the swing has ended.
 - **1 aims the shield slam.** A gold shape on the ground shows what it
-  will reach: a cone in front of your character. Left click uses it.
+  will reach: a straight strip in front of your character, 6 blocks long
+  and 3 wide. Left click uses it.
   Right click, or 1 again, cancels.
 - After a shield slam its slot counts down 6 seconds before you can aim it
   again.

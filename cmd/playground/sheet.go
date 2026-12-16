@@ -77,6 +77,10 @@ func focusOn(part string, b pose.Body) (focus, error) {
 // body.
 const actionRoom = 1.5
 
+// swingRoom is the same for an action of a person: a swing reaches 4.5
+// blocks, and a shield slam 6.
+const swingRoom = 2.6
+
 // wider gives the same middle with more space round it.
 func (f focus) wider(by float64) focus { return focus{middle: f.middle, span: f.span * by} }
 

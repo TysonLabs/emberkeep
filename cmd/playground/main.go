@@ -185,7 +185,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 			return err
 		}
 		if m := pose.Motions[r.motion]; r.kind == "motion" && m.Act != nil && part == "body" {
-			f = f.wider(actionRoom) // room for the swing and the ground it reaches
+			f = f.wider(swingRoom) // room for the swing and the ground it reaches
 		}
 	}
 	if r.item >= 0 {
@@ -249,7 +249,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 			}
 			s := showFigure(who)
 			if c.act != nil {
-				s.reach, s.arc, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.hit
+				s.reach, s.arc, s.wide, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.act.Wide, c.hit
 			}
 			st.draw(shot, s, from, at)
 		}

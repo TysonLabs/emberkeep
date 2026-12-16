@@ -137,11 +137,11 @@ An action is a swing, a block or a spell. It has three parts:
 
 | Action | Wind-up | Strike | Recovery | Reach |
 |---|---|---|---|---|
-| `slash` | 0.22 s | 0.14 s | 0.30 s | Wide: about 57 degrees to each side |
-| `chop` | 0.30 s | 0.13 s | 0.38 s | Narrow: about 20 degrees to each side |
-| `thrust` | 0.20 s | 0.10 s | 0.28 s | Long and thin: about 13 degrees to each side |
+| `slash` | 0.22 s | 0.14 s | 0.30 s | Wide: 65 degrees to each side, 4.5 blocks with the arming sword |
+| `chop` | 0.30 s | 0.13 s | 0.38 s | Narrow: 25 degrees to each side, 4.0 blocks with the arming sword |
+| `thrust` | 0.20 s | 0.10 s | 0.28 s | Long and thin: 15 degrees to each side, 5.0 blocks with the arming sword |
 | `block` | 0.12 s | 0.50 s held | 0.20 s | None |
-| `slam` | 0.26 s | 0.12 s | 0.42 s | A cone from the shield: about 46 degrees to each side. A longer weapon does not change it |
+| `slam` | 0.26 s | 0.12 s | 0.42 s | A straight strip from the body's middle, 6 blocks long and 3 wide. A longer weapon does not change it |
 | `cast` | 0.35 s | 0.16 s | 0.40 s | None yet |
 
 These are first drafts of the shapes and times. They are in

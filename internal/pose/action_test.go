@@ -16,8 +16,11 @@ func TestEveryActionIsWellMade(t *testing.T) {
 		if !a.Arms[Right] && !a.Arms[Left] {
 			t.Errorf("%s uses neither arm", name)
 		}
-		if a.Reach > 0 && !(a.Arc > 0 && a.Arc <= math.Pi && a.HitTime() > a.WindUp && a.HitTime() < a.WindUp+a.Strike) {
-			t.Errorf("%s hits, with an arc of %v at %v s", name, a.Arc, a.HitTime())
+		// A hit has one shape: a sector with an arc, or a rectangle with a
+		// width and no arc.
+		shaped := (a.Arc > 0 && a.Arc <= math.Pi && a.Wide == 0) || (a.Wide > 0 && a.Arc == 0)
+		if a.Reach > 0 && !(shaped && a.HitTime() > a.WindUp && a.HitTime() < a.WindUp+a.Strike) {
+			t.Errorf("%s hits, with an arc of %v, a width of %v, at %v s", name, a.Arc, a.Wide, a.HitTime())
 		}
 		if m, ok := Motions[name]; !ok || m.Act != a {
 			t.Errorf("%s cannot be asked for as a movement", name)
@@ -101,8 +104,72 @@ func TestWhatAHitReaches(t *testing.T) {
 			t.Errorf("%s: %v", name, got)
 		}
 	}
-	if Slash.Hits(0, 0.1, 0) || Slash.Hits(math.NaN(), 0.1, 0) || Block.Hits(5, 1, 0) {
+	if Slash.Hits(0, 0.1, 0) || Slash.Hits(math.NaN(), 0.1, 0) || Block.Hits(5, 1, 0) || Slam.Hits(0, 0.1, 0) || Slam.Hits(math.NaN(), 0.1, 0) {
 		t.Error("a hit with no reach reached something")
+	}
+}
+
+// The reach of each blow, as issue #120 decided: in blocks from the middle
+// of the body, with the arming sword (1.5 blocks) in hand.
+func TestTheReachOfEachBlow(t *testing.T) {
+	const sword = 1.5
+	deg := func(d float64) float64 { return d * math.Pi / 180 }
+	const e = 0.01
+	for _, c := range []struct {
+		act        *Action
+		reach, arc float64 // arc in degrees to each side
+	}{
+		{Slash, 4.5, 65}, {Chop, 4.0, 25}, {Thrust, 5.0, 15},
+	} {
+		reach := c.act.ReachWith(sword)
+		if math.Abs(reach-c.reach) > 1e-9 || math.Abs(c.act.Arc-deg(c.arc)) > 1e-9 || c.act.Wide != 0 {
+			t.Errorf("%s reaches %v with an arc of %v and a width of %v", c.act.Name, reach, c.act.Arc, c.act.Wide)
+			continue
+		}
+		// Straight ahead: just inside and just outside the reach.
+		if !c.act.Hits(reach, c.reach-e, 0) || c.act.Hits(reach, c.reach+e, 0) {
+			t.Errorf("%s: the edge of the reach is not at %v", c.act.Name, c.reach)
+		}
+		// At the side edges: just inside and just outside the arc, both
+		// sides, a little short of the reach.
+		for _, side := range []float64{1, -1} {
+			in, out := deg(c.arc)-0.01, deg(c.arc)+0.01
+			r := c.reach - 0.1
+			if !c.act.Hits(reach, r*math.Cos(in), side*r*math.Sin(in)) || c.act.Hits(reach, r*math.Cos(out), side*r*math.Sin(out)) {
+				t.Errorf("%s: the edge of the arc is not at %v degrees", c.act.Name, c.arc)
+			}
+		}
+	}
+	// The slam is a rectangle 6 long and 3 wide, and the sword adds
+	// nothing.
+	reach := Slam.ReachWith(sword)
+	if reach != 6 || Slam.Wide != 3 || Slam.Armed || Slam.Arc != 0 {
+		t.Fatalf("the slam reaches %v, %v wide, armed %v, arc %v", reach, Slam.Wide, Slam.Armed, Slam.Arc)
+	}
+	for name, c := range map[string]struct {
+		forward, right float64
+		want           bool
+	}{
+		"at the body's middle":           {0, 0, true},
+		"just in front of the end":       {6 - e, 0, true},
+		"just past the end":              {6 + e, 0, false},
+		"just inside the right side":     {3, 1.5 - e, true},
+		"just outside the right side":    {3, 1.5 + e, false},
+		"just inside the left side":      {3, -1.5 + e, true},
+		"just outside the left side":     {3, -1.5 - e, false},
+		"in the far corner":              {6 - e, 1.5 - e, true},
+		"just behind the body":           {-e, 0, false},
+		"far to the side, close in":      {0.5, 2, false},
+		"where the swing's arc would be": {4, 1.6, false},
+	} {
+		if got := Slam.Hits(reach, c.forward, c.right); got != c.want {
+			t.Errorf("slam %s: %v", name, got)
+		}
+	}
+	// A rectangle is a rectangle with any reach: it ends where the reach
+	// does.
+	if !Slam.Hits(2, 2, 1) || Slam.Hits(2, 2.1, 0) {
+		t.Error("the slam's length does not follow its reach")
 	}
 }
 
