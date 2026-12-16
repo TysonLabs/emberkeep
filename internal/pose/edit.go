@@ -124,7 +124,7 @@ func (tr Track) KeyBefore(t float64) int {
 
 // Laid gives the pose of the track at a time, laid over the pose under it.
 func (tr Track) Laid(t float64, under Pose) Pose {
-	lay(*tr.keys(), t, &under, tr.full())
+	lay(*tr.keys(), t, &under, tr.full(), tr.FP)
 	return under
 }
 
@@ -153,7 +153,7 @@ func (tr Track) AddKey(t float64, under Pose, off Offsets) (int, error) {
 	if tr.FP {
 		layFP(ks, t, &laid, &moved)
 	} else {
-		lay(ks, t, &laid, full)
+		lay(ks, t, &laid, full, false)
 	}
 	k := Key{At: t, Ease: ks[i].Ease}
 	for j := range Joints {
@@ -162,7 +162,7 @@ func (tr Track) AddKey(t float64, under Pose, off Offsets) (int, error) {
 		}
 		joint := &Joints[j]
 		v := *joint.Field(&laid)
-		if joint.adds(full) {
+		if joint.adds(full) && !tr.FP {
 			v -= *joint.Field(&under)
 		}
 		lo, hi := joint.Range(full)
@@ -260,7 +260,7 @@ func (tr Track) KeyJoint(i, j int, shown float64, under Pose) error {
 	case joint.Leg && !joint.Shift && !full:
 		return fmt.Errorf("%s moves the whole body: it needs the full layer (F in the editor)", joint.Name)
 	}
-	if joint.adds(full) {
+	if joint.adds(full) && !tr.FP { // a first-person key puts every joint in place
 		shown -= joint.Value(&under)
 	}
 	lo, hi := joint.Range(full)

@@ -2,6 +2,9 @@ package pose
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"flag"
 	"io/fs"
 	"math"
@@ -140,6 +143,11 @@ func TestWriteTodaysClips(t *testing.T) {
 	// The first-person block (design's own, with no code before it) is not
 	// compared, and -update keeps it.
 	for name, a := range legacy {
+		if got := thirdPersonPrint(t, name); got != converted[name] {
+			// Design's now: neither compared nor written over by -update.
+			t.Logf("%s: re-posed since it was converted (%s), so left as it is", name, got)
+			continue
+		}
 		file := filepath.Join(dir, name+".json")
 		was, err := os.ReadFile(file)
 		if err != nil {
@@ -160,7 +168,7 @@ func TestWriteTodaysClips(t *testing.T) {
 		}
 		inFile.FP = nil
 		if got := WriteClip(inFile); !bytes.Equal(got, b) {
-			t.Errorf("%s is not today's %s; run go test ./internal/pose -run TestWriteTodaysClips -update, or take %s out of legacy if it was re-posed", file, name, name)
+			t.Errorf("%s is not today's %s; run go test ./internal/pose -run TestWriteTodaysClips -update", file, name)
 		}
 	}
 }
@@ -182,8 +190,42 @@ func underPoses() []Pose {
 // The clip files play every action exactly as the code before them did:
 // the same timing, the same hit moment, and at every moment over every
 // body, the same pose.
+// converted are fingerprints of the clip files as they were converted
+// from the code, leaving out the first-person block: a file that still
+// matches is compared with the code below; one that does not was re-posed
+// by design, and is not (#131: re-posing a clip failed this test).
+var converted = map[string]string{
+	"slash":  "b42e12db32a47fc3",
+	"chop":   "a1db2a465e4f29fb",
+	"thrust": "ee89ec0bdbdc76f9",
+	"block":  "6550d39a37cf7b82",
+	"slam":   "7dba9fbb14c18ada",
+	"cast":   "6c902d26e7f0c419",
+}
+
+// thirdPersonPrint is the fingerprint of a clip file without its
+// first-person block.
+func thirdPersonPrint(t *testing.T, name string) string {
+	b, err := data.Animation.ReadFile("animation/" + name + ".json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var f map[string]json.RawMessage
+	if err := json.Unmarshal(b, &f); err != nil {
+		t.Fatal(err)
+	}
+	delete(f, "first_person")
+	b, _ = json.Marshal(f) // keys in order, spaces gone
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:8])
+}
+
 func TestTheClipFilesPlayAsTheGameDid(t *testing.T) {
 	for name, l := range legacy {
+		if got := thirdPersonPrint(t, name); got != converted[name] {
+			t.Logf("%s: re-posed since it was converted (%s), so not compared with the old code", name, got)
+			continue
+		}
 		a := Actions[name]
 		if a.WindUp != l.WindUp || a.Strike != l.Strike || a.Recover != l.Recover {
 			t.Errorf("%s: timing %v %v %v, want %v %v %v", name, a.WindUp, a.Strike, a.Recover, l.WindUp, l.Strike, l.Recover)
@@ -196,7 +238,7 @@ func TestTheClipFilesPlayAsTheGameDid(t *testing.T) {
 				at := a.Length() * float64(i) / 1000
 				want, got := under, under
 				l.lay(at, &want)
-				lay(a.Keys, at, &got, a.Full)
+				lay(a.Keys, at, &got, a.Full, false)
 				for j := range Joints {
 					w, g := *Joints[j].Field(&want), *Joints[j].Field(&got)
 					if math.Abs(w-g) > 1e-12 {

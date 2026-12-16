@@ -106,8 +106,11 @@ func (k *Key) setsAny(names ...string) bool {
 }
 
 // lay lays keys over a pose at a time from the start of the action. full
-// is the clip's layer: in an upper layer the legs add to the pose.
-func lay(keys []Key, t float64, p *Pose, full bool) {
+// is the clip's layer: in an upper layer the legs add to the pose. fp says
+// the keys are a first-person block's, where every joint is put in place:
+// Lean there replaces the body's lean rather than adding to it (#131), so
+// the third-person clip's lean does not tip the first-person arms.
+func lay(keys []Key, t float64, p *Pose, full, fp bool) {
 	if len(keys) < 2 || t < keys[0].At || t >= keys[len(keys)-1].At {
 		return
 	}
@@ -128,7 +131,7 @@ func lay(keys []Key, t float64, p *Pose, full bool) {
 			switch {
 			case !key.has[j]:
 				return base
-			case joint.adds(full):
+			case joint.adds(full) && !fp:
 				return base + key.vals[j]
 			}
 			return key.vals[j]

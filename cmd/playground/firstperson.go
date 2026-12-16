@@ -284,7 +284,7 @@ func drawCross(box rl.Rectangle) {
 	rl.DrawRectangle(cx-1, cy-8, 2, 16, rl.White)
 }
 
-// firstWords are the lines under the first-person view: the shield on
+// firstWords are the lines on the first-person view: the shield on
 // screen and, with the safe areas shown, the viewmodel's pixels in each.
 func (v *viewer) firstWords() []string {
 	var out []string
@@ -294,20 +294,29 @@ func (v *viewer) firstWords() []string {
 	case s.behind:
 		out = append(out, "shield: behind the eye")
 	default:
-		out = append(out, fmt.Sprintf("shield on screen: %.0f%% of it; %.0f%% of its height from the top", 100*s.area, 100*s.top))
+		out = append(out, fmt.Sprintf("shield on screen: %.0f%% of it", 100*s.area), fmt.Sprintf("%.0f%% of its height from the top", 100*s.top))
 	}
 	if v.fp.overlay {
-		var parts []string
-		for i, a := range safeAreas() {
-			parts = append(parts, fmt.Sprintf("%s %d", a.name, v.fp.counted[i]))
+		// Short lines, two areas to a line, so they keep left of the
+		// centre third.
+		out = append(out, "viewmodel pixels at 1280x720:")
+		areas := safeAreas()
+		for i := 0; i < len(areas); i += 2 {
+			var parts []string
+			for k := i; k < min(i+2, len(areas)); k++ {
+				parts = append(parts, fmt.Sprintf("%s %d", areas[k].name, v.fp.counted[k]))
+			}
+			out = append(out, strings.Join(parts, ", "))
 		}
-		out = append(out, "viewmodel pixels at 1280x720: "+strings.Join(parts, ", "))
 	}
 	return out
 }
 
+// drawFirstWords writes the lines at the top left of the first-person
+// view, clear of the shield and the sword, which sit low at the sides
+// (#131: at the bottom left they covered the shield).
 func (v *viewer) drawFirstWords(box rl.Rectangle) {
-	y := int32(box.Y+box.Height) - 22*int32(len(v.firstWords())) - 6
+	y := int32(box.Y) + 8
 	for _, l := range v.firstWords() {
 		rl.DrawText(l, int32(box.X)+9, y+1, 18, rl.Black)
 		rl.DrawText(l, int32(box.X)+8, y, 18, rl.White)

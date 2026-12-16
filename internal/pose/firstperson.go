@@ -79,7 +79,7 @@ func layFP(keys []Key, t float64, p *Pose, off *Offsets) {
 	if len(keys) < 2 || t < keys[0].At || t >= keys[len(keys)-1].At {
 		return
 	}
-	lay(keys, t, p, false)
+	lay(keys, t, p, false, true)
 	i := 0
 	for i+2 < len(keys) && t >= keys[i+1].At {
 		i++

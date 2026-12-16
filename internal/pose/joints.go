@@ -26,8 +26,8 @@ type Joint struct {
 
 // Joints are the joints in the order the design's tables and the editor
 // list them: the body, the head, the weapon arm, the shield arm, the legs,
-// then the whole body. The least and the most follow Pose: a knee, an
-// elbow and an arm out to the side are never below 0.
+// then the whole body. The least and the most follow Pose: a knee and an
+// elbow are never below 0; an arm out to the side goes to −90, across the body.
 var Joints = []Joint{
 	{Name: "Twist", Bone: "torso", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.Twist }},
 	{Name: "Lean", Bone: "torso", Lo: -180, Hi: 180, Adds: true, Field: func(p *Pose) *float64 { return &p.Lean }},
