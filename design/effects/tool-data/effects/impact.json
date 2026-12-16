@@ -1,0 +1,87 @@
+{
+  "$schema_version": 1,
+  "kinds": {
+    "light": {
+      "hold_ms": 40,
+      "shake_px": 2,
+      "shake_ms": 90,
+      "pieces": 0,
+      "puffs": 2,
+      "flash_ms": 0
+    },
+    "heavy": {
+      "hold_ms": 80,
+      "shake_px": 5,
+      "shake_ms": 160,
+      "pieces": 0,
+      "puffs": 2,
+      "flash_ms": 0
+    },
+    "ground": {
+      "hold_ms": 60,
+      "shake_px": 6,
+      "shake_ms": 200,
+      "pieces": 12,
+      "puffs": 4,
+      "flash_ms": 150
+    }
+  },
+  "debris": {
+    "life_ms": 700,
+    "whole_ms": 450,
+    "gravity_blocks_s2": 20,
+    "out_blocks_s": [
+      2,
+      4
+    ],
+    "up_blocks_s": [
+      2,
+      3
+    ],
+    "spread_radians": 0.6,
+    "sizes_blocks": [
+      0.15625,
+      0.21875,
+      0.28125
+    ],
+    "spin_turns_s": 1.5,
+    "bounce_share": 0.3,
+    "edge_shade": 0.55,
+    "most": 64
+  },
+  "dust": {
+    "life_ms": 500,
+    "rise_blocks": 0.3,
+    "size_blocks": [
+      0.8,
+      1.2
+    ],
+    "spread_blocks": 0.6,
+    "most": 32
+  },
+  "flash": {
+    "opacity": 0.35,
+    "colour": "#FFF4DC"
+  },
+  "cracks": {
+    "blocks": 6,
+    "stay_ms": 20000,
+    "fade_ms": 800,
+    "most": 96
+  },
+  "ground_shape": {
+    "colour": "#D9A441",
+    "edge_dark": "#14110F",
+    "edge_pale": "#FFF4DC",
+    "aim_fill": 0.35,
+    "blow_fill": 0.5,
+    "hit_fill": 0.8,
+    "hit_glow_ms": 100,
+    "hit_fade_ms": 150
+  },
+  "target": {
+    "flash_ms": 80,
+    "rock_ms": 350,
+    "rock_degrees": 14
+  }
+}
