@@ -92,20 +92,21 @@
         "ease": "out",
         "joints": {
           "Twist": 0,
-          "Lean": 0,
+          "Lean": -6.2,
           "ArmR": 60,
           "ArmOutR": 0,
           "ElbowR": 75,
-          "Wrist": -45,
+          "Wrist": -52,
           "ArmL": 60,
           "ArmOutL": 0,
           "ElbowL": 75
         },
         "right": {
-          "roll": -100,
-          "out": -0.15,
-          "up": 0.22,
-          "forward": 0.35
+          "roll": -118,
+          "out": 0.35,
+          "up": 0.1,
+          "forward": 0.1,
+          "pitch": -16
         }
       },
       {
@@ -114,7 +115,7 @@
         "ease": "in-out",
         "joints": {
           "Twist": 0,
-          "Lean": 0,
+          "Lean": -6.5,
           "ArmR": 60,
           "ArmOutR": 0,
           "ElbowR": 75,
@@ -140,7 +141,7 @@
         },
         "joints": {
           "Twist": 0,
-          "Lean": 0,
+          "Lean": -4.6,
           "ArmR": 60,
           "ArmOutR": 0,
           "ElbowR": 75,
@@ -161,7 +162,7 @@
         },
         "joints": {
           "Twist": 0,
-          "Lean": 0,
+          "Lean": -2,
           "ArmR": 60,
           "ArmOutR": 0,
           "ElbowR": 75,
