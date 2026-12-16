@@ -171,11 +171,7 @@ func (u *ui) drawHome(s status, enter bool) {
 		join = kit.Rect{X: rx + 24 + half + 12, Y: top + 40, W: half, H: kit.ButtonHeight}
 	}
 	if k.Button(host, "HOST A GAME", kit.Quiet, free && named && s.server != "") {
-		u.say("", false)
-		u.show(atHost)
-		if u.srv != nil {
-			u.at = atHosting
-		}
+		u.hostFromHome()
 	}
 	if k.Button(join, "JOIN A FRIEND", kit.Quiet, free && named) {
 		u.say("", false)
@@ -214,6 +210,17 @@ func (u *ui) drawHome(s status, enter bool) {
 			u.joinRecent(r.Addr)
 		}
 	}
+}
+
+// hostFromHome opens an existing hosted game, or starts one without a
+// password. Friends is where a password is deliberately chosen first.
+func (u *ui) hostFromHome() {
+	u.say("", false)
+	if u.srv != nil {
+		u.show(atHosting)
+		return
+	}
+	u.host("")
 }
 
 // picture draws the chosen world's picture. There is no picture of a

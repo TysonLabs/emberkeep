@@ -77,10 +77,16 @@ remembers it; press your name at the bottom of the sidebar to change it.
 | On Home | What it does |
 |---|---|
 | **PLAY** (or Enter) | Opens the chosen world for you only, and starts the game in it. The world is saved. It is the PLAY ALONE of older launchers |
-| **HOST A GAME** | Shows the hosting screen: START starts the server program on this computer, then shows the addresses others join at. Press PLAY there to play on it yourself |
-| **JOIN A FRIEND** | Asks for the host's address, and the password if the host set one, and starts the game on that server. A server under **Recent friends** on Home is joined with one press |
+| **HOST A GAME** | Starts the server program on this computer, with no password, then shows the address others join at, with COPY. Press PLAY there to play on it yourself. To set a password first, host from **Friends** |
+| **JOIN A FRIEND** | Opens **Friends**, where you type the host's address (and the password, if the host set one) and press JOIN. A server under **Recent friends** on Home is joined with one press |
 
-![The Join screen: a field for the server's address, a field for the password, three servers joined before with how long ago, and JOIN and BACK buttons](images/launcher-join.png)
+![Friends: a card to host a game, a card to join a friend with the address field and JOIN, and the friends joined before, each with JOIN](images/launcher-join.png)
+
+**Friends** (in the sidebar) has both: **Host a game**, with "A password,
+if you want one ›" to set one before hosting, and **Join a friend**, with
+"Password, if your friend set one ›". Under them are the servers joined
+before, newest first, each with JOIN. Enter joins the address typed, or
+the newest server if no address is typed.
 
 **The launcher stays open while you play.** If the game stops with an
 error, such as a wrong password or a server that is not there, the launcher
@@ -121,7 +127,7 @@ saves the world and stops, and the launcher says "Your world is saved."
 - Every world has the same player: your name and player key do not change.
 
 **Hosting.** The server runs for as long as the launcher's window is open.
-STOP SERVER, or closing the window, saves the world and stops it; so does
+STOP HOSTING (after a question), or closing the window, saves the world and stops it; so does
 anything that ends the launcher. The first world is kept in the `world`
 folder of the `Emberkeep` folder, and each other world in
 `worlds/<id>/world`. The chosen world is loaded the next time you host. A password is
@@ -158,7 +164,7 @@ make build
 | `-dir <folder>` | Keep the game in this folder |
 | `-from <address>` | Ask this address for releases. It must be `https`, except an address on this computer. A redirect to an address that breaks this rule is not followed |
 | `-snap <file>` | Save a picture of the window once the check has ended, and exit |
-| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `name` (the first start), `join`, `host`, `files`, `backups`, `worlds`, or `hosting`, which starts a server for the picture |
+| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `name` (the first start), `join` (Friends), `files`, `backups`, `worlds`, `hosting`, which starts a server for the picture, or `hosting-look`, the hosting screen with a made-up address and no server |
 | `-size <W>x<H>` | With `-snap`: the window's size, such as `1024x600` (at least 1024x600) |
 
 ## Where the game is kept

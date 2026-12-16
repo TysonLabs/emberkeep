@@ -52,7 +52,7 @@ func spotOf(at screen) spot {
 // put away, and a running server is shown where friends are.
 func (u *ui) goTo(p spot) {
 	u.say("", false)
-	u.removing, u.restoring = false, ""
+	u.removing, u.restoring, u.ff.stopAsk = false, "", false
 	switch p {
 	case spotHome:
 		u.show(atHome)
@@ -76,6 +76,8 @@ func (u *ui) escape() {
 	switch {
 	case u.at == atName && u.firstRun:
 		u.quit = true // nothing runs before there is a name
+	case u.ff.stopAsk:
+		u.ff.stopAsk = false
 	case u.removing:
 		u.removing = false
 	case u.restoring != "":
@@ -276,8 +278,13 @@ func (u *ui) sidebar(s status, nothingRuns bool) {
 func (u *ui) hints() {
 	k := u.kit
 	pairs := [][2]string{{"Tab", "Move"}, {"Esc", "Home"}}
-	if u.at == atHome || u.at == atName {
+	switch u.at {
+	case atHome, atName:
 		pairs = u.homeHints()
+	case atJoin, atHost:
+		pairs = [][2]string{{"Enter", "Join"}, {"Tab", "Move"}, {"Esc", "Home"}}
+	case atHosting:
+		pairs = [][2]string{{"Enter", "Play"}, {"Esc", "Home"}}
 	}
 	wide := float32(0)
 	for _, p := range pairs {

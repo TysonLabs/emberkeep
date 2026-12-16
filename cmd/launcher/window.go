@@ -123,9 +123,10 @@ type ui struct {
 	back rl.Texture2D // the backdrop
 	quit bool         // Esc on Home asked to end the launcher
 
-	nameCard   kit.Field // the name on the name card
-	firstRun   bool      // no name was ever kept: the name card comes first
-	nameOpened bool      // the name card opened during this frame: do not reuse its key press
+	ff         friendFields // what Friends and hosting show and ask
+	nameCard   kit.Field    // the name on the name card
+	firstRun   bool         // no name was ever kept: the name card comes first
+	nameOpened bool         // the name card opened during this frame: do not reuse its key press
 }
 
 func newUI(f *flow, dir string) *ui {
@@ -223,9 +224,13 @@ func (u *ui) play(join, password string) {
 	u.say("The game is running.", false)
 }
 
-// host starts a server on this computer for others to join.
-func (u *ui) host() {
-	if u.serve(u.hostPass.text, "") {
+// host starts a server on this computer for others to join, with password.
+func (u *ui) host(password string) {
+	if u.serve(password, "") {
+		// Keep the password of the server that actually started. In
+		// particular, Home starts one without a password even if Friends
+		// still held one from an earlier visit.
+		u.hostPass.text, u.ff.hostPass.Text = password, password
 		u.at = atHosting
 	}
 }
@@ -337,10 +342,6 @@ func (u *ui) stopServer() {
 // fields gives the fields of the screen being shown, in order.
 func (u *ui) fields() []*field {
 	switch u.at {
-	case atJoin:
-		return []*field{&u.addr, &u.joinPass}
-	case atHost:
-		return []*field{&u.hostPass}
 	case atFiles:
 		return []*field{&u.path}
 	case atWorldName:
@@ -427,36 +428,6 @@ func (u *ui) selectRecent(addr string) {
 	u.addr.text, u.focus = addr, &u.joinPass
 }
 
-// drawRecent draws the servers joined before, the latest first. A click on
-// one types its address, and puts the keyboard in the password.
-func (u *ui) drawRecent(now time.Time) {
-	if len(u.recent) == 0 {
-		return
-	}
-	rl.DrawText("Joined before", left, 306, 16, dim)
-	for i, r := range u.recent {
-		if i == recentShown {
-			break
-		}
-		x := int32(left + i*(third+gap))
-		box := rl.NewRectangle(float32(x), 328, third, 46)
-		over := rl.CheckCollisionPointRec(rl.GetMousePosition(), box)
-		rl.DrawRectangleRec(box, panel)
-		if over {
-			rl.DrawRectangleLinesEx(box, 2, ember)
-		}
-		addr := r.Addr
-		for rl.MeasureText(addr, 16) > third-20 && len(addr) > 1 {
-			addr = addr[:len(addr)-1] // the start of a long address is what is shown
-		}
-		rl.DrawText(addr, x+10, 334, 16, ink)
-		rl.DrawText(ago(r.At, now), x+10, 354, 16, dim)
-		if over && rl.IsMouseButtonReleased(rl.MouseButtonLeft) {
-			u.selectRecent(r.Addr)
-		}
-	}
-}
-
 func button(label string, x, y, w int32, can bool) bool {
 	return press(label, x, y, w, 48, can)
 }
@@ -518,6 +489,10 @@ func (u *ui) frame() {
 		u.drawHome(s, enter)
 	case atName:
 		u.drawName(enter)
+	case atJoin, atHost:
+		u.drawFriends(s, enter)
+	case atHosting:
+		u.drawHosting(s, enter)
 	default:
 		u.onCanvas(func() { u.screen(s) })
 	}
@@ -527,8 +502,6 @@ func (u *ui) frame() {
 
 // screen draws the screen of today that is open, on the canvas.
 func (u *ui) screen(s status) {
-	_, named := u.player()
-	free := s.stage == ready && u.game == nil && !u.waiting
 	enter := rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)
 
 	if u.msg != "" {
@@ -588,37 +561,6 @@ func (u *ui) screen(s status) {
 			u.say("", false)
 			u.show(atHome)
 		}
-
-	case atJoin:
-		rl.DrawText("Join a game", left, 124, 26, ink)
-		u.drawField(&u.addr, left, 166, winW-2*left)
-		u.drawField(&u.joinPass, left, 240, winW-2*left)
-		_, err := client.Address(u.addr.text)
-		can := free && named && err == nil
-		if button("JOIN", left, row, third, can) || (enter && can) {
-			u.join()
-		}
-		u.drawRecent(time.Now())
-		if button("BACK", second, row, third, true) {
-			u.show(atHome)
-		}
-		rl.DrawText("The host's window shows the address: numbers such as 192.168.1.20", left, winH-26, 16, dim)
-
-	case atHost:
-		rl.DrawText("Host a game", left, 124, 26, ink)
-		lines("This computer runs the server. Keep it on, and this window open, while others play. The world is saved when you stop.", left, 162, dim)
-		u.drawField(&u.hostPass, left, 250, winW-2*left)
-		can := s.stage == ready && s.server != "" && u.srv == nil
-		if button("START", left, row, third, can) || (enter && can) {
-			u.host()
-		}
-		if button("BACK", second, row, third, true) {
-			u.show(atHome)
-		}
-		if button("WORLD BACKUPS", last, row, third, true) {
-			u.showBackups(u.world)
-		}
-		rl.DrawText("Anyone who can reach this computer can join, unless you set a password.", left, winH-26, 16, dim)
 
 	case atWorlds:
 		rl.DrawText("Your worlds", left, 124, 26, ink)
@@ -745,34 +687,6 @@ func (u *ui) screen(s status) {
 			u.show(u.backTo)
 		}
 
-	case atHosting:
-		listening, addrs := false, []string(nil)
-		if u.info != nil {
-			listening, addrs = u.info.state()
-		}
-		if !listening {
-			rl.DrawText("Starting your server...", left, 124, 26, ink)
-			lines("A new world takes a few seconds to make.", left, 162, dim)
-		} else {
-			rl.DrawText("Your server is running", left, 124, 26, ink)
-			rl.DrawText("Players on your network join at:", left, 166, 18, dim)
-			if len(addrs) == 0 {
-				addrs = []string{"this computer only: " + local()}
-			}
-			for i, a := range addrs {
-				rl.DrawText(a, left, int32(192+i*30), 26, ember)
-			}
-		}
-		can := listening && free && named
-		if button("PLAY", left, row, third, can) || (enter && can) {
-			u.play(local(), u.hostPass.text)
-		}
-		if button("STOP SERVER", second, row, third, u.srv != nil && u.game == nil) {
-			u.saving()
-			u.stopServer()
-			u.show(atHost)
-		}
-		rl.DrawText("Closing this window saves the world and stops the server.", left, winH-26, 16, dim)
 	}
 }
 
@@ -847,10 +761,15 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 			case "worlds":
 				u.show(atWorlds)
 			case "hosting":
-				u.host()
+				u.host("")
 			case "name":
 				u.firstRun = true
 				u.openName()
+			case "hosting-look":
+				// The hosting screen as it looks, with a made-up address
+				// and no server: for a picture where the port is taken.
+				u.info = &served{listening: true, addrs: []string{"192.168.1.20:27400"}}
+				u.at = atHosting
 			}
 		}
 		if snapOf == "hosting" && u.srv != nil && rl.GetTime() < 90 {

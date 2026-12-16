@@ -64,7 +64,7 @@ func TestPlayingAloneWhenThereIsAServerAlready(t *testing.T) {
 	t.Setenv(actEnv, "server")
 	u := readyUI(t, true)
 	u.hostPass.text = "hearth"
-	u.host()
+	u.host(u.hostPass.text)
 	hosted := u.srv
 	u.settle(t, "the server to listen", func() bool { l, _ := u.info.state(); return l })
 	t.Setenv(actEnv, "game")
@@ -220,7 +220,7 @@ func TestPuttingACopyBackFromTheWindow(t *testing.T) {
 		t.Fatalf("the screen: %v, back to %v", u.at, u.backTo)
 	}
 	// Not while a server has the world open: it would save over it.
-	u.host()
+	u.host(u.hostPass.text)
 	u.restoring = list[0]
 	u.restore()
 	if !u.msgBad || !strings.Contains(u.msg, "Stop your server") || u.restoring != "" {

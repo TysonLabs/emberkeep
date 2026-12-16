@@ -626,9 +626,9 @@ Code: `cmd/launcher/shell.go`.
   question 2 in #92). Below 1100 design units wide the sidebar is a
   72 px rail of icons, with each name as a tooltip.
 - **The places open the screens:** Home the new Home (below); Worlds
-  the list (and its name and backups screens); Friends the join screen,
-  or the hosting screen while this launcher hosts (host is reached from
-  Home); Settings the files screen. Going to a place puts away a question
+  the list (and its name and backups screens); Friends the new Friends
+  (below), or the hosting screen while this launcher hosts; Settings the
+  files screen. Going to a place puts away a question
   that was asked, as BACK does.
 - **Player chip** near the bottom: the initial, "Playing as" and the name.
   A press opens the name card (it moves to Settings, Player in phase 5).
@@ -676,8 +676,9 @@ Code: `cmd/launcher/home.go`.
   "PLAYING…"; while the check runs "LOOKING FOR UPDATES…". It is dim when
   there is no game to play.
 - **Play with friends** card on the right (408 wide; 360 when the content
-  is narrower than 940): HOST A GAME (the hosting screen if this launcher
-  already hosts) and JOIN A FRIEND.
+  is narrower than 940): HOST A GAME starts hosting at once, with no
+  password (the hosting screen if this launcher already hosts); JOIN A
+  FRIEND opens Friends.
 - **Recent friends** under the card: up to two servers joined before, by
   address with "Last joined yesterday". One press joins it.
 - **Compact Home** below 680 tall: the cards start higher, the line under
@@ -685,6 +686,42 @@ Code: `cmd/launcher/home.go`.
   side by side in a 100 tall card.
 - The What's new card is hidden until its notes have a source.
 - `-snap FILE -screen name` takes a picture of the first start.
+
+### Friends and hosting (#92 phase 3, built)
+
+Code: `cmd/launcher/friends.go`. The join and host screens of before are
+both Friends now.
+
+- **Friends:** "Play with friends", and two cards 220 tall.
+  - **Host a game** (44% of the width): "Your friends join the chosen
+    world, Willow Meadow. Keep this computer on while they play." "A
+    password, if you want one ›" opens a password field in the card.
+    HOST A GAME starts the server and opens the hosting screen; while
+    this launcher hosts the button reads SHOW YOUR GAME.
+  - **Join a friend:** "Type the address shown on your friend's screen.",
+    the address field and JOIN (copper). "Password, if your friend set
+    one ›" opens the password field only when it is needed.
+  - **Friends you joined before:** rows 64 tall, newest first, each with
+    the address, "Last joined …" and JOIN. The newest is outlined gold
+    and its JOIN is copper. As many rows show as fit.
+  - Enter joins the address typed, or the newest server when no address
+    can be joined. "Servers are listed by address, newest first. A
+    password is never saved."
+- **Hosting:** "Your game is open" ("Starting your game…" until the
+  server listens), "Friends on your network can join Willow Meadow." A
+  card: a green dot and "Your server is running"; FRIENDS JOIN AT with the
+  address in Cinzel 34 gold in a well, and COPY, which puts it on the
+  clipboard; other addresses of the computer in the line under it; the
+  PASSWORD (none, or set); PLAY (joins your own game; Enter does the
+  same) and STOP HOSTING, which asks first: "Stop hosting? Anyone playing
+  is sent back, and the world is saved." Esc puts the question away.
+- **Not as in the mock-up:** the password is set before hosting, in the
+  host card, not with SET PASSWORD on the hosting screen: a running
+  server cannot change its password without a restart. STOP HOSTING
+  always asks, since the launcher cannot know whether friends are
+  connected. WORLD BACKUPS left the host screen; BACKUPS on Worlds has it.
+- `-snap FILE -screen hosting-look` takes a picture of the hosting screen
+  with a made-up address and no server.
 
 ### What changes from the launcher of today
 

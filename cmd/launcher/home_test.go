@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -29,6 +30,25 @@ func TestTheFirstStartAsksForAName(t *testing.T) {
 	again := newUI(u.f, u.dir)
 	if again.firstRun || again.name.text != "Ardyn" {
 		t.Errorf("the name was not kept: first %v, name %q", again.firstRun, again.name.text)
+	}
+}
+
+func TestHomeHostsWithoutAPasswordKeptFromFriends(t *testing.T) {
+	t.Setenv(actEnv, "server")
+	u := readyUI(t, true)
+	u.hostPass.text, u.ff.hostPass.Text = "friends-secret", "friends-secret"
+
+	u.hostFromHome()
+	if u.srv == nil || u.at != atHosting || u.hostPass.text != "" || u.ff.hostPass.Text != "" {
+		t.Fatalf("Home hosted with server %v, screen %d, password %q", u.srv != nil, u.at, u.hostPass.text)
+	}
+	u.stopServer()
+	started, err := os.ReadFile(filepath.Join(worldDir(u.dir), "ended"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(started), "friends-secret") {
+		t.Errorf("Home passed the Friends password to the server: %q", started)
 	}
 }
 

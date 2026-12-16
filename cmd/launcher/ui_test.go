@@ -154,12 +154,12 @@ func TestHostingAGame(t *testing.T) {
 	u := readyUI(t, true)
 	u.show(atHost)
 	u.hostPass.text = "hearth"
-	u.host()
+	u.host(u.hostPass.text)
 	if u.at != atHosting || u.srv == nil {
 		t.Fatalf("the server was not started: %q", u.msg)
 	}
 	hosted := u.srv
-	if u.host(); u.srv != hosted {
+	if u.host(u.hostPass.text); u.srv != hosted {
 		t.Error("a second server was started")
 	}
 	u.settle(t, "the server to listen", func() bool { l, _ := u.info.state(); return l })
@@ -191,7 +191,7 @@ func TestHostingAGame(t *testing.T) {
 		t.Setenv(actEnv, "busy")
 		u := readyUI(t, true)
 		u.show(atHost)
-		u.host()
+		u.host(u.hostPass.text)
 		u.settle(t, "the server to end", func() bool { return u.srv == nil })
 		if u.at != atHost || !u.msgBad || !strings.Contains(u.msg, "address already in use") {
 			t.Errorf("on screen %d the player is told %q", u.at, u.msg)
@@ -199,7 +199,7 @@ func TestHostingAGame(t *testing.T) {
 	})
 	t.Run("with no server program", func(t *testing.T) {
 		u := readyUI(t, false)
-		if u.host(); u.srv != nil || u.at != atHome {
+		if u.host(u.hostPass.text); u.srv != nil || u.at != atHome {
 			t.Error("a server was started from nothing")
 		}
 	})
