@@ -314,15 +314,16 @@ its own in-between moments without moving the hit.
 
 The shipped clips are design's signed-off sword-and-shield set (#131,
 from `design/ui-pass-1`): Ready, Slash, Chop, Thrust and Slam, in both
-views, with the Ready layout in `viewmodel.json` (the shield 29% on
-screen). Design keyed the first-person `Lean` before it replaced the body's
+views, with the Ready layout in `viewmodel.json` (the shield 30% on
+screen, clear of the centre third and the fighting bar) and the shield
+grip (`out` 7, `up` −5) that hides the fist (#131, 6cfaf40). Design keyed the first-person `Lean` before it replaced the body's
 lean, as counter-leans; on import each was turned into the lean design saw
 at that key: the counter-lean plus the body's lean there, under the
 third-person clips design posed over (the converted ones, before the
 third-person re-poses). Between keys the two leans eased differently, so
 the arms can differ from design's view by a few degrees for a frame or
-two of a strike (at most 5°, the Chop's at 375 ms). The Slam's first-person hit waits on a grip offset for the
-shield (#131, gap 6). The playground plays the
+two of a strike (at most 5°, the Chop's at 375 ms). The Slam's first-person hit, re-rendered with the grip, shows 40% of the
+shield. The playground plays the
 blocks in its first-person view, and edits them: press Tab while posing
 (see "Editing the first-person keys" in [the playground's
 guide](playground.md)).
