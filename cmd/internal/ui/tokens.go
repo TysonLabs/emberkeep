@@ -34,6 +34,7 @@ var (
 	Scrim       = color.RGBA{0x00, 0x00, 0x00, 0x73} // over the world behind a full-screen menu
 	Well        = color.RGBA{0x1A, 0x15, 0x12, 0xFF} // the empty part of a bar
 	Trail       = color.RGBA{0xF5, 0xE8, 0xC1, 0xFF} // the part of a bar just lost, before it eases out
+	CoolShade   = color.RGBA{0x00, 0x00, 0x00, 0xAB} // over what is left of a wait, 67%
 )
 
 // Size is a size of type.

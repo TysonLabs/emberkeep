@@ -3,6 +3,7 @@ package ui
 import (
 	_ "embed"
 	"image/color"
+	"math"
 	"unicode/utf8"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -216,13 +217,25 @@ func (k *Kit) Label(x, y float32, text string, size Size, face Face, c color.RGB
 // so it reads over any ground: a number over a target in the world. The
 // outline and shadow take the text's opacity, so they fade with it.
 func (k *Kit) Outlined(x, y float32, text string, size Size, face Face, c color.RGBA) {
+	k.outlined(x, y, text, size, face, c, OutlineWidth, ShadowDrop)
+}
+
+// OutlinedThin draws small text with a one-unit dark outline and no
+// shadow: a hint or a label on the HUD that may lie over bright ground.
+func (k *Kit) OutlinedThin(x, y float32, text string, size Size, face Face, c color.RGBA) {
+	k.outlined(x, y, text, size, face, c, 1, 0)
+}
+
+func (k *Kit) outlined(x, y float32, text string, size Size, face Face, c color.RGBA, width, drop float32) {
 	dark := Ground
 	dark.A = c.A
-	shade := Ground
-	shade.A = uint8(int(c.A) * 3 / 5)
-	k.Label(x, y+OutlineWidth+ShadowDrop, text, size, face, shade)
+	if drop > 0 {
+		shade := Ground
+		shade.A = uint8(int(c.A) * 3 / 5)
+		k.Label(x, y+width+drop, text, size, face, shade)
+	}
 	for _, d := range [8][2]float32{{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}} {
-		k.Label(x+d[0]*OutlineWidth, y+d[1]*OutlineWidth, text, size, face, dark)
+		k.Label(x+d[0]*width, y+d[1]*width, text, size, face, dark)
 	}
 	k.Label(x, y, text, size, face, c)
 }
@@ -564,6 +577,38 @@ func clampShare(s float32) float32 {
 		return 0
 	}
 	return min(s, 1)
+}
+
+// Frame draws the frame of a meter on the HUD, such as the player's
+// health: a dark body, a border, and gold marks on its corners.
+func (k *Kit) Frame(r Rect) {
+	k.fill(r, Panel)
+	k.line(r, BorderWidth, Border)
+	const arm, thick = 2 * Grid, 2
+	for _, c := range [4][2]float32{{0, 0}, {1, 0}, {0, 1}, {1, 1}} {
+		x := r.X + c[0]*(r.W-thick)
+		y := r.Y + c[1]*(r.H-thick)
+		ax := r.X + c[0]*(r.W-arm)
+		ay := r.Y + c[1]*(r.H-arm)
+		rl.DrawRectangleRec(k.rec(Rect{ax, y, arm, thick}), Gold)
+		rl.DrawRectangleRec(k.rec(Rect{x, ay, thick, arm}), Gold)
+	}
+}
+
+// Sweep darkens what is left of a wait over a square part, as a sector
+// that clears clockwise from the top: left is from 0 to 1.
+func (k *Kit) Sweep(r Rect, left float32) {
+	left = clampShare(left)
+	if left <= 0 {
+		return
+	}
+	box := k.rec(r)
+	rl.BeginScissorMode(int32(box.X), int32(box.Y), int32(box.Width), int32(box.Height))
+	centre := rl.NewVector2(box.X+box.Width/2, box.Y+box.Height/2)
+	reach := float32(math.Hypot(float64(box.Width), float64(box.Height))) / 2
+	// Angles run clockwise on the screen; the top is -90.
+	rl.DrawCircleSector(centre, reach, -90+360*(1-left), 270, 48, CoolShade)
+	rl.EndScissorMode()
 }
 
 // Tooltip asks for a tooltip for a part the pointer is over. It shows once

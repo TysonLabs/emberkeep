@@ -204,6 +204,7 @@ type game struct {
 	valley *world.World
 	land   worldgen.Land // which hexagons exist, and whose they are
 	player physics.Player
+	vitals vitals        // the player's own health, as the HUD shows it
 	cam    flycam.Camera // the view; when walking it sits at the player's eye
 	flying bool          // the free camera instead of the player's body
 
@@ -296,6 +297,7 @@ func (g *game) open(x, z float64) bool {
 
 func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
 	g := &game{valley: valley, land: land, brush: build.DefaultSize, sun: 1}
+	g.vitals = vitals{health: playerMost, most: playerMost}
 	g.fight.Hold(combat.SwordAndShield)
 	g.player = physics.Spawn(valley, x, z)
 	g.from = eye(&g.player)
@@ -557,6 +559,7 @@ func (g *game) animate(dt float64) {
 	g.fight.Advance(dt)
 	g.saidFor = math.Max(0, g.saidFor-dt)
 	g.ageThings(dt)
+	g.vitals.loss.pass(dt)
 	if g.third {
 		g.turned = pose.Turn(g.turned, g.bodyAim, turnRate, dt)
 	} else {
@@ -840,6 +843,11 @@ func (g *game) showcase(sc *scene) {
 	g.target = g.look(0, 0)
 }
 
+// showDebug is whether the debug text shows: the keys, the frame rate,
+// the gear set and whose land this is. F3 turns it on and off; it starts
+// hidden.
+var showDebug bool
+
 // hitsDemo is the -hits flag: the picture shows blows landing.
 var hitsDemo bool
 
@@ -1023,6 +1031,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if rl.IsKeyPressed(rl.KeyM) {
 				g.wear(g.model + 1)
 			}
+			if rl.IsKeyPressed(rl.KeyF3) {
+				showDebug = !showDebug
+			}
 			if rl.IsKeyPressed(rl.KeyB) && !g.at.menu && !g.busy() {
 				g.changeMode()
 			}
@@ -1127,9 +1138,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if screenshot == "" || demo || g.mode == fighting {
 			sc.hud.ShowOnly(!g.at.menu)
 			sc.hud.Begin()
-			sc.drawHealth(&g.cam, g.things)
+			// In build mode only what is about building shows.
 			if g.mode == fighting {
+				sc.drawHealth(&g.cam, g.things)
+				sc.drawPlayerHealth(g.vitals, rl.GetTime())
 				sc.drawFightBar(g)
+				sc.drawDodge(g.player.RollWait())
 			} else {
 				brush := g.brush
 				if g.chip {
@@ -1141,6 +1155,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawSaid(g.said)
 			}
 			sc.drawTravel(g)
+			if !showDebug {
+				sc.drawDebugHint()
+			}
 			sc.hud.End()
 		}
 
@@ -1189,18 +1206,31 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if stalled {
 			tools = "The land has stopped loading. Close the game and start it again; the log says what happened"
 		}
-		rl.DrawText(help, 12, 12, 18, rl.RayWhite)
-		rl.DrawText(tools, 12, 60, 18, rl.RayWhite)
+		debugY := debugTop(g.mode)
+		// The debug text shows only when F3 has asked for it. A message
+		// about loading is not debug, so it always shows.
+		if !showDebug {
+			if !loading.done() || stalled {
+				rl.DrawText(tools, 12, debugY, 18, rl.RayWhite)
+				if !loading.done() {
+					rl.DrawText(fmt.Sprintf("loading chunks %d/%d", loading.loaded, loading.total), 12, debugY+24, 18, rl.RayWhite)
+				}
+			}
+			rl.EndDrawing()
+			continue
+		}
+		rl.DrawText(help, 12, debugY, 18, rl.RayWhite)
+		rl.DrawText(tools, 12, debugY+48, 18, rl.RayWhite)
 		if g.third || g.flying {
 			m := &models[g.model]
-			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.Name, m.Note), 12, 84, 18, rl.RayWhite)
+			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.Name, m.Note), 12, debugY+72, 18, rl.RayWhite)
 		}
 		status := fmt.Sprintf("%d faces   %d fps   L look: %s", sc.faces, rl.GetFPS(), sc.look)
 		if !loading.done() {
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loading.loaded, loading.total, status)
 		}
-		rl.DrawText(status, 12, 36, 18, rl.RayWhite)
-		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here()), 12, 108, 18, rl.RayWhite)
+		rl.DrawText(status, 12, debugY+24, 18, rl.RayWhite)
+		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here()), 12, debugY+96, 18, rl.RayWhite)
 		rl.EndDrawing()
 	}
 	if screenshot != "" {

@@ -106,12 +106,9 @@ type seen struct {
 	pos          [3]float64
 	yaw          float64
 	health, most int
-	struck       float64 // seconds since a blow last landed on it
-	marks        []mark  // the harm of the last blows, on their way up
-	// The health bar's trail: the health it showed before the last blows,
-	// and how long ago the last one landed.
-	trailFrom float64
-	trailAge  float64
+	struck       float64   // seconds since a blow last landed on it
+	marks        []mark    // the harm of the last blows, on their way up
+	loss         lossTrail // the health bar's trail of what was just lost
 }
 
 // mark is the harm of one blow, shown over a thing for a moment.
@@ -176,18 +173,45 @@ func nextSide(marks []mark) float32 {
 	return markSide
 }
 
-// trail gives the health the bar's pale trail reaches to: the health
-// before the last blows while it holds, then easing down to the health.
-func (t *seen) trail() float64 {
-	h := float64(t.health)
-	switch {
-	case t.trailFrom <= h || t.trailAge >= trailHold+trailEase:
-		return h
-	case t.trailAge <= trailHold:
-		return t.trailFrom
-	}
-	return t.trailFrom + (h-t.trailFrom)*easeOut((t.trailAge-trailHold)/trailEase)
+// trail gives the health the bar's pale trail reaches to.
+func (t *seen) trail() float64 { return t.loss.reach(t.health) }
+
+// lossTrail is the pale part of a health bar that shows what was just
+// lost. The bar over a thing and the player's own bar use it alike.
+type lossTrail struct {
+	from float64 // the health it reaches to while it holds
+	age  float64 // seconds since the last loss
 }
+
+// reach gives the health the trail reaches to, for a bar now at health:
+// the health before the last losses while it holds, then easing down.
+func (l *lossTrail) reach(health int) float64 {
+	h := float64(health)
+	switch {
+	case l.from <= h || l.age >= trailHold+trailEase:
+		return h
+	case l.age <= trailHold:
+		return l.from
+	}
+	return l.from + (h-l.from)*easeOut((l.age-trailHold)/trailEase)
+}
+
+// lose starts a trail for a loss from health before. It keeps what is
+// drawn, so losses close together make one trail, and a loss while the
+// trail eases out does not make it grow back.
+func (l *lossTrail) lose(before int) {
+	l.from, l.age = max(l.reach(before), float64(before)), 0
+}
+
+// mend ends the trail below health: what is healed was not lost.
+func (l *lossTrail) mend(health int) {
+	if l.from < float64(health) {
+		l.from = float64(health)
+	}
+}
+
+// pass lets time pass for the trail.
+func (l *lossTrail) pass(dt float64) { l.age = math.Min(neverHit, l.age+dt) }
 
 // sees takes what the server says of a thing: a new one, or one that has
 // changed.
@@ -207,9 +231,7 @@ func (g *game) sees(e proto.Thing) {
 		g.things[e.ID] = t
 	}
 	t.kind, t.pos, t.yaw, t.health, t.most = e.Kind, e.Pos, e.Yaw, e.Health, e.Most
-	if t.trailFrom < float64(t.health) {
-		t.trailFrom = float64(t.health) // healed or made whole: nothing was lost
-	}
+	t.loss.mend(t.health) // healed or made whole: nothing was lost
 }
 
 // hurts takes a blow that landed on a thing.
@@ -218,9 +240,7 @@ func (g *game) hurts(e proto.Hurt) {
 	if t == nil || e.Harm < 0 || e.Health < 0 || e.Health > t.most {
 		return
 	}
-	// The trail keeps what was shown before this blow, so blows close
-	// together make one trail from the health before the first.
-	t.trailFrom, t.trailAge = max(t.trail(), float64(t.health)), 0
+	t.loss.lose(t.health)
 	t.health, t.struck = e.Health, 0
 	if len(t.marks) == maxMarks {
 		t.marks = t.marks[1:]
@@ -232,7 +252,7 @@ func (g *game) hurts(e proto.Hurt) {
 func (g *game) ageThings(dt float64) {
 	for _, t := range g.things {
 		t.struck = math.Min(neverHit, t.struck+dt)
-		t.trailAge = math.Min(neverHit, t.trailAge+dt)
+		t.loss.pass(dt)
 		keep := t.marks[:0]
 		for _, m := range t.marks {
 			if m.age += dt; m.age < markTime {
