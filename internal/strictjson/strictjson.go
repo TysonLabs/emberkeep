@@ -9,6 +9,8 @@
 //   - a field the struct does not have;
 //   - a struct field left out, unless its tag says omitempty (a field
 //     left out is not read as 0);
+//   - null for a required field or a Go value that cannot be nil;
+//   - the wrong number of values for a fixed-size array;
 //   - anything after the document.
 package strictjson
 
@@ -48,7 +50,17 @@ func Decode(b []byte, v any) error {
 // names of every object that is read into a struct.
 func check(doc any, t reflect.Type, at string) error {
 	for t.Kind() == reflect.Pointer {
+		if doc == nil {
+			return nil
+		}
 		t = t.Elem()
+	}
+	if doc == nil {
+		switch t.Kind() {
+		case reflect.Interface, reflect.Map, reflect.Slice:
+			return nil
+		}
+		return fmt.Errorf("%snull is not a %s", where(at), t)
 	}
 	switch t.Kind() {
 	case reflect.Struct:
@@ -79,8 +91,12 @@ func check(doc any, t reflect.Type, at string) error {
 			}
 		}
 		for _, name := range required {
-			if _, there := obj[name]; !there {
+			v, there := obj[name]
+			if !there {
 				return fmt.Errorf("%sno %q", where(at), name)
+			}
+			if v == nil {
+				return fmt.Errorf("%s%q is null", where(at), name)
 			}
 		}
 		for name, v := range obj {
@@ -88,10 +104,23 @@ func check(doc any, t reflect.Type, at string) error {
 				return err
 			}
 		}
-	case reflect.Slice, reflect.Array:
+	case reflect.Slice:
 		arr, ok := doc.([]any)
 		if !ok {
 			return nil
+		}
+		for i, v := range arr {
+			if err := check(v, t.Elem(), fmt.Sprintf("%s[%d]", at, i+1)); err != nil {
+				return err
+			}
+		}
+	case reflect.Array:
+		arr, ok := doc.([]any)
+		if !ok {
+			return nil
+		}
+		if len(arr) != t.Len() {
+			return fmt.Errorf("%s: has %d values, want %d", at, len(arr), t.Len())
 		}
 		for i, v := range arr {
 			if err := check(v, t.Elem(), fmt.Sprintf("%s[%d]", at, i+1)); err != nil {

@@ -208,8 +208,11 @@ func (s *Settings) check() error {
 		problems = append(problems, "dust.life_ms is 0: a puff lasts some time")
 	}
 	amount("dust.rise_blocks", s.Dust.RiseBlocks, 10)
-	amount("dust.size_blocks", s.Dust.SizeBlocks[0], 10)
-	amount("dust.size_blocks", s.Dust.SizeBlocks[1], 10)
+	for _, v := range s.Dust.SizeBlocks {
+		if !(v > 0 && v <= 10) {
+			problems = append(problems, fmt.Sprintf("dust.size_blocks has %v: a size above 0, at most 10 blocks", v))
+		}
+	}
 	amount("dust.spread_blocks", s.Dust.SpreadBlocks, 10)
 	count("dust.most", s.Dust.Most, 1, 1000)
 	share("flash.opacity", s.Flash.Opacity)

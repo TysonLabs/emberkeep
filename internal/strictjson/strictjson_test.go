@@ -36,12 +36,28 @@ func TestAMistakeIsRefused(t *testing.T) {
 		{"a wrong case in a map", strings.Replace(good, `{"ms": 40}`, `{"ms": 40, "Ms": 1}`, 1), "kinds.light: unknown field"},
 		{"an unknown field", strings.Replace(good, `"hit_ms": 332`, `"hit_ms": 332, "speed": 2`, 1), `unknown field "speed"`},
 		{"a field left out", strings.Replace(good, `"hit_ms": 332, `, ``, 1), `no "hit_ms"`},
+		{"a required field set to null", strings.Replace(good, `"hit_ms": 332`, `"hit_ms": null`, 1), `"hit_ms" is null`},
 		{"more after", good + ` {}`, "more after"},
 		{"the wrong type", strings.Replace(good, `332`, `"332"`, 1), "cannot unmarshal"},
 	} {
 		var d doc
 		if err := Decode([]byte(c.file), &d); err == nil || !strings.Contains(err.Error(), c.says) {
 			t.Errorf("%s: got %v, want an error saying %q", c.name, err, c.says)
+		}
+	}
+}
+
+func TestAnArrayHasItsDeclaredLength(t *testing.T) {
+	for _, c := range []struct{ file, says string }{
+		{`{"pair": [1]}`, "want 2"},
+		{`{"pair": [1, 2, 3]}`, "want 2"},
+		{`{"pair": [null, 2]}`, "null"},
+	} {
+		var d struct {
+			Pair [2]float64 `json:"pair"`
+		}
+		if err := Decode([]byte(c.file), &d); err == nil || !strings.Contains(err.Error(), c.says) {
+			t.Errorf("Decode(%s) = %v, want an error saying %q", c.file, err, c.says)
 		}
 	}
 }

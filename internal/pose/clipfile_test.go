@@ -284,6 +284,24 @@ func TestAWrongClipFileIsRefused(t *testing.T) {
 	}
 }
 
+func TestAKeyNameCanBeLeftOut(t *testing.T) {
+	good, err := data.Animation.ReadFile("animation/slash.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	without := bytes.Replace(good, []byte("      \"name\": \"start\",\n"), nil, 1)
+	if bytes.Equal(without, good) {
+		t.Fatal("slash.json has no start key name")
+	}
+	a, err := ReadClip("slash.json", without)
+	if err != nil {
+		t.Fatalf("an optional key name was refused: %v", err)
+	}
+	if a.Keys[0].Name != "" {
+		t.Errorf("the unnamed key is named %q", a.Keys[0].Name)
+	}
+}
+
 // LoadClips wants one file for each action, and none for an action that
 // does not exist.
 func TestEveryActionHasAClipFile(t *testing.T) {

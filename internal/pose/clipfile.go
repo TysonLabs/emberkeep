@@ -45,7 +45,7 @@ type phaseFile struct {
 
 type keyFile struct {
 	MS     *float64           `json:"ms,omitempty"`
-	Name   string             `json:"name"`
+	Name   string             `json:"name,omitempty"`
 	Ease   *string            `json:"ease,omitempty"`
 	Joints map[string]float64 `json:"joints,omitempty"`
 }

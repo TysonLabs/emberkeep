@@ -105,6 +105,9 @@ func TestWrongSettingsAreRefused(t *testing.T) {
       0.25
     ]`, `"sizes_blocks": []`, "no sizes"},
 		{"a size of 0", `0.1875`, `0`, "debris.sizes_blocks"},
+		{"a dust size of 0", `"size_blocks": [
+      0.6,`, `"size_blocks": [
+      0,`, "dust.size_blocks"},
 		{"the least above the most", `"out_blocks_s": [
       2,`, `"out_blocks_s": [
       5,`, "least is above"},
