@@ -221,6 +221,22 @@ func TestViewerStartsAnActionWithoutAnInitialRest(t *testing.T) {
 	}
 }
 
+// Playing does not stop at marks as stepping does. The readout still shows
+// HIT on the frame whose elapsed time crosses the hit.
+func TestPlayingShowsTheHitAtSixtyFramesPerSecond(t *testing.T) {
+	v := viewer{clip: newClip(pose.Motions["slash"], pose.Standard)}
+	hits := 0
+	for range 60 {
+		v.advance(stepTime)
+		if _, hit := v.clip.phaseAt(v.clock); hit {
+			hits++
+		}
+	}
+	if hits != 1 {
+		t.Errorf("playing slash at 60 frames per second showed HIT on %d frames", hits)
+	}
+}
+
 func TestTurnGoesRoundTheEnd(t *testing.T) {
 	for _, c := range [][4]int{{0, 1, 3, 1}, {2, 1, 3, 0}, {0, -1, 3, 2}, {1, 0, 3, 1}, {0, -1, 1, 0}} {
 		if got := turn(c[0], c[1], c[2]); got != c[3] {
