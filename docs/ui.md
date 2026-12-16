@@ -336,7 +336,8 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
 ### Combat impact
 
 Decided by the design lead (issues #73 and #87). Built so far: step 1,
-the hit-stop and the camera shake.
+the hit-stop and the camera shake, and step 2, debris, dust and the
+ground flash.
 
 | | Light on a target | Heavy on a target | Heavy on the ground |
 |---|---|---|---|
@@ -355,10 +356,27 @@ the hit-stop and the camera shake.
   screen whatever the window's size, and fades to nothing over its time.
   A harder hit takes over from a softer one; a softer one never cuts a
   harder one short.
-- **Not built:** the massive hit (nothing makes one yet), debris and dust,
-  the ground flash, crack decals, real chips that mend, the low effects
-  setting, sounds, and the reduced-motion setting that turns the shake
-  and the hold off.
+- **Debris** (`cmd/emberkeep/effects.go`): a slam that lands throws 10
+  small cubes (1/8, 1.5/8 or 2/8 block) from the squares of its shape,
+  in the colour of the block under each (`atlas.Average` of its top),
+  with a darker edge so a piece shows on its own ground. They fly out from
+  the player at 2 to 4 blocks a second and up at 2 to 3, fall at 20,
+  spin, bounce once at 30% speed, and last 700 ms: whole for 450 ms, then
+  shrinking and fading. At most 64 at once; the oldest go first.
+- **Dust:** the design's four puff pictures (`cmd/emberkeep/effects/`,
+  CC0), drawn facing the camera over 500 ms, rising 0.3 block and
+  growing from 0.6 to 1.2. A slam in the ground raises 4 in its shape, a
+  slam on a target 2 at the target, a swing on a target 1. At most 32.
+- **Ground flash:** a slam that lands covers its shape in pale `#FFF4DC`
+  at 35%, fading to nothing over 150 ms.
+- All of it is made by each game from the hits it sees; nothing new is
+  sent. It is drawn before the shapes on the ground, so they stay on top.
+- `-slam` (with `-screenshot -fight`) takes a picture just after a slam.
+- **Not built:** the massive hit (nothing makes one yet), a swing's 3
+  pieces when it meets the ground (a swing never meets the ground yet),
+  throwing pieces away from the camera's side, crack decals, real chips
+  that mend, the low effects setting, sounds, and the reduced-motion
+  setting that turns the shake and the hold off.
 
 ### Hit feedback
 

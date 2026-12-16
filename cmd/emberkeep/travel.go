@@ -127,6 +127,7 @@ func (g *game) enters(e proto.Entered) bool {
 	// Everything known of the old world is over.
 	*g.valley = world.World{}
 	g.others, g.things = nil, nil
+	g.thrown = effects{} // what was thrown up stays in the old world
 	g.target = target{}
 	g.at = travel{realm: e.World, arriving: e.Chunks, cleared: true, arrived: e.Chunks == 0}
 

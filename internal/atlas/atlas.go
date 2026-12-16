@@ -209,3 +209,32 @@ func Image() *image.RGBA {
 	}
 	return img
 }
+
+// averages holds each tile's mean colour, worked out once.
+var averages = func() (out [world.TileCount]color.RGBA) {
+	for t := range out {
+		paint := missing
+		if painters[t] != nil {
+			paint = painters[t]
+		}
+		var sum rgb
+		for py := 0; py < TileSize; py++ {
+			for px := 0; px < TileSize; px++ {
+				c := paint(px, py)
+				sum = rgb{sum.r + c.r, sum.g + c.g, sum.b + c.b}
+			}
+		}
+		n := float64(TileSize * TileSize)
+		out[t] = color.RGBA{channel(sum.r / n), channel(sum.g / n), channel(sum.b / n), 255}
+	}
+	return out
+}()
+
+// Average gives the mean colour of a tile: the colour a small piece of
+// that block shows from afar, such as debris thrown from a hit.
+func Average(t world.Tile) color.RGBA {
+	if int(t) >= len(averages) {
+		return averages[world.TileMissing]
+	}
+	return averages[t]
+}

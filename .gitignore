@@ -10,6 +10,8 @@
 /screenshots/
 *.png
 !docs/**/*.png
+# Pictures the game embeds
+!cmd/emberkeep/effects/*.png
 
 # Editor and OS files
 .DS_Store

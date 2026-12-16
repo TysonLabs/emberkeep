@@ -91,6 +91,7 @@ func main() {
 	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
+	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&hitsDemo, "hits", false, "with -screenshot -grounds: land blows on the dummy just before the picture, to check how a hit looks")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
 	exportTo := flag.String("export-models", "", "write the built-in characters to this folder as .vox files for a voxel editor, and exit")
@@ -206,6 +207,7 @@ type game struct {
 	player physics.Player
 	vitals vitals        // the player's own health, as the HUD shows it
 	impact impact        // the hit-stop and shake of the player's own hits
+	thrown effects       // the debris, dust and flashes the player's hits throw up
 	blow   int           // the skill of the player's last blow: 0 the swing
 	cam    flycam.Camera // the view; when walking it sits at the player's eye
 	flying bool          // the free camera instead of the player's body
@@ -478,6 +480,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 
 	if g.flying {
 		g.anim.Advance(pose.Input{Ground: true}, float64(dt)) // the body stands where it was left
+		g.thrown.pass(float64(dt))
 		step := flySpeed * dt
 		if fast {
 			step *= fastMultiplier
@@ -593,7 +596,9 @@ func (g *game) animate(dt float64) {
 	g.anim.Advance(in, g.impact.pass(dt))
 	if _, _, _, now := g.anim.Acting(); act != nil && g.blow > 0 && act.Lands(was, now) {
 		g.impact.kick(groundHit)
+		g.throw(groundHit, g.cover())
 	}
+	g.thrown.pass(dt)
 }
 
 // underwater reports whether the camera is in water.
@@ -866,6 +871,21 @@ var showDebug bool
 // hitsDemo is the -hits flag: the picture shows blows landing.
 var hitsDemo bool
 
+// slamDemo is the -slam flag: the picture shows a slam just landed.
+var slamDemo bool
+
+// showSlam uses the shield slam and lets time run until just after it
+// lands, so that what it throws up is in the air.
+func showSlam(g *game) {
+	if !g.fight.Aim(1) || !g.attack() {
+		return
+	}
+	act, _, _, _ := g.anim.Acting()
+	for t := 0.0; t < act.HitTime()+0.05; t += 1.0 / 60 {
+		g.animate(1.0 / 60)
+	}
+}
+
 // showHits lands blows on every thing in view, as a server would tell of
 // them: one by another player a little while ago, then one by this player
 // that has just landed, so the picture shows both kinds of number, the
@@ -990,6 +1010,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return err
 	}
 	defer sc.unload()
+	if sc.dust, err = loadDust(); err != nil {
+		return err
+	}
 	sc.hud = ui.Load(1)
 	sc.hud.ShowOnly(true)
 	defer sc.hud.Unload()
@@ -1092,6 +1115,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// Between two worlds, and with a menu open, the body stays.
 			if !g.busy() && !g.at.menu {
 				g.update(captured, wasCaptured, rl.GetFrameTime())
+			} else {
+				// The world still moves behind the menu and while travel is
+				// pending; short-lived effects must not be paused with the body.
+				g.thrown.pass(float64(rl.GetFrameTime()))
 			}
 		}
 		g.wait(float64(rl.GetFrameTime()))
@@ -1169,6 +1196,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		g.lightFigure(rl.GetFrameTime())
 		sc.others = g.crowd(float64(rl.GetFrameTime()))
 		sc.ground = g.cover()
+		sc.thrown = &g.thrown
 		sc.things = g.things
 		seen := g.impact.shaken(g.cam, fieldOfView)
 		sc.draw(&seen, g.underwater(), g.figure(), reticule, g.mark(captured))
@@ -1207,6 +1235,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			wantGrounds = true
 		}
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) {
+			if settled == screenshotFrames-1 && slamDemo {
+				showSlam(g)
+			}
 			if settled++; hitsDemo && settled == screenshotFrames {
 				showHits(g) // drawn in the last frame, the one captured
 			}

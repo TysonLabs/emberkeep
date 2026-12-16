@@ -145,6 +145,9 @@ type scene struct {
 	// ground is the shape to draw on the ground this frame, or nil.
 	things map[int]*seen // what is in the world besides players
 	ground *groundShape
+	// thrown is what the player's hits throw up, and dust its pictures.
+	thrown *effects
+	dust   dustFrames
 
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
@@ -233,6 +236,7 @@ func (s *scene) unload() {
 	// The shadow's picture is not the material's to unload.
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
+	s.dust.unload()
 }
 
 // setLand tells the block shader which hexagons are placed, so that it draws
@@ -373,13 +377,14 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		drawSky(f.color)
 	}
 	fx, fy, fz := cam.Forward()
-	rl.BeginMode3D(rl.Camera3D{
+	lens := rl.Camera3D{
 		Position:   rl.NewVector3(cam.X, cam.Y, cam.Z),
 		Target:     rl.NewVector3(cam.X+fx, cam.Y+fy, cam.Z+fz),
 		Up:         rl.NewVector3(0, 1, 0),
 		Fovy:       fieldOfView,
 		Projection: rl.CameraPerspective,
-	})
+	}
+	rl.BeginMode3D(lens)
 	// Chunks behind or beside the camera are left out. The rest are noted,
 	// so the water pass below draws the same ones.
 	eye := [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)}
@@ -416,6 +421,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	}
 	if mark != nil {
 		mark.draw()
+	}
+	if s.thrown != nil {
+		s.thrown.draw(lens, &s.dust)
 	}
 	if s.ground != nil {
 		s.ground.draw()

@@ -248,11 +248,12 @@ func (g *game) hurts(e proto.Hurt) {
 	}
 	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me, side: nextSide(t.marks)})
 	if e.By == me {
+		k := lightHit
 		if g.blow > 0 {
-			g.impact.kick(heavyHit)
-		} else {
-			g.impact.kick(lightHit)
+			k = heavyHit
 		}
+		g.impact.kick(k)
+		g.thrown.dust(t.pos, hitThrow[k].puffs)
 	}
 }
 
