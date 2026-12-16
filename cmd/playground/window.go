@@ -312,7 +312,7 @@ func (v *viewer) keys() {
 		fx.block = grounds[(slices.Index(grounds, fx.block)+1)%len(grounds)]
 		v.preview(fx)
 	}
-	if rl.IsKeyPressed(rl.KeyM) && v.fx.on {
+	if rl.IsKeyPressed(rl.KeyM) && (v.fx.on || v.view != thirdView) { // reduced motion changes the hit and first person
 		fx := v.fx
 		fx.reduced = !fx.reduced
 		v.preview(fx)

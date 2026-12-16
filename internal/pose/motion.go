@@ -52,13 +52,17 @@ var Motions = map[string]Motion{
 	"swim":   {Lead: Input{Forward: 5, Swim: true}, Then: Input{Forward: 5, Swim: true}, Still: 30},
 	"tread":  {Lead: Input{Swim: true}, Then: Input{Swim: true}, Still: 30},
 
-	"ready":  {Lead: readyStanding, Then: readyStanding, Still: 30, Stance: Ready},
-	"slash":  {Lead: readyStanding, Then: readyStanding, Act: Slash},
-	"chop":   {Lead: readyStanding, Then: readyStanding, Act: Chop},
-	"thrust": {Lead: readyStanding, Then: readyStanding, Act: Thrust},
-	"block":  {Lead: readyStanding, Then: readyStanding, Act: Block},
-	"slam":   {Lead: readyStanding, Then: readyStanding, Act: Slam},
-	"cast":   {Lead: readyStanding, Then: readyStanding, Act: Cast},
+	"ready": {Lead: readyStanding, Then: readyStanding, Still: 30, Stance: Ready},
+	// On foot and sprinting in fighting mode: Ready held, for the
+	// first-person bob.
+	"ready run":    {Lead: Input{Forward: 9, Ground: true, Ready: true}, Then: Input{Forward: 9, Ground: true, Ready: true}, Still: 30},
+	"ready sprint": {Lead: Input{Forward: 14, Ground: true, Ready: true}, Then: Input{Forward: 14, Ground: true, Ready: true}, Still: 30},
+	"slash":        {Lead: readyStanding, Then: readyStanding, Act: Slash},
+	"chop":         {Lead: readyStanding, Then: readyStanding, Act: Chop},
+	"thrust":       {Lead: readyStanding, Then: readyStanding, Act: Thrust},
+	"block":        {Lead: readyStanding, Then: readyStanding, Act: Block},
+	"slam":         {Lead: readyStanding, Then: readyStanding, Act: Slam},
+	"cast":         {Lead: readyStanding, Then: readyStanding, Act: Cast},
 }
 
 // MotionNames returns the names of the Motions, in order.

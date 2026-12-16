@@ -213,6 +213,9 @@ func (v *viewer) readout() {
 		}
 		const small = 18
 		rl.DrawText(fx, int32(rl.GetScreenWidth())-16-rl.MeasureText(fx, small), 44, small, ink)
+	} else if v.fx.reduced && v.view != thirdView {
+		const small, l = 18, "reduced motion, in first person"
+		rl.DrawText(l, int32(rl.GetScreenWidth())-16-rl.MeasureText(l, small), 44, small, ink)
 	}
 }
 

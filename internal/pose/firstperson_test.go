@@ -255,3 +255,50 @@ func TestUnderFirstPersonLeavesOutTheBlockKeyed(t *testing.T) {
 		t.Error("UnderFirstPerson changed the animator")
 	}
 }
+
+func TestTheGaitLetsTheBobBackInOverTheRecovery(t *testing.T) {
+	fight := Input{Ground: true, Ready: true}
+	var a Animator
+	settle(&a, fight, 1)
+	before := a.Gait().Clock
+	if g := a.Gait(); g.Settled != 1 || before < 0.99 {
+		t.Fatalf("at rest: %+v", g)
+	}
+	a.Start(Slash)
+	settle(&a, fight, Slash.WindUp+Slash.Strike/2)
+	if g := a.Gait(); g.Settled != 0 {
+		t.Errorf("in the strike the bob is %v back", g.Settled)
+	}
+	settle(&a, fight, Slash.Strike/2+Slash.Recover/2)
+	if g := a.Gait(); math.Abs(g.Settled-0.5) > 0.05 {
+		t.Errorf("halfway through the recovery the bob is %v back, want about 0.5", g.Settled)
+	}
+	var w Animator
+	settle(&w, Input{Ground: true, Forward: 4.3}, 1)
+	if g := w.Gait(); g.Moving < 0.9 || math.Abs(g.Speed-4.3) > 0.3 {
+		t.Errorf("walking: %+v", g)
+	}
+}
+
+func TestReducedTravelMovesAnActionPartOfTheWay(t *testing.T) {
+	fight := Input{Ground: true, Ready: true}
+	var a Animator
+	settle(&a, fight, 1)
+	rest, _ := a.FirstPerson()
+	a.Start(Slash)
+	settle(&a, fight, Slash.WindUp)
+	full, _ := a.FirstPerson()
+	part, _ := a.FirstPersonTravel(0.6)
+	for _, j := range []string{"ArmR", "ArmOutR", "Wrist"} {
+		if d := deg(full, j) - deg(rest, j); math.Abs(d) > 1 {
+			if got, want := deg(part, j)-deg(rest, j), 0.6*d; math.Abs(got-want) > 0.6*math.Abs(d)*0.05+0.5 {
+				t.Errorf("%s moves %v with Reduced motion, want about %v of %v", j, got, want, d)
+			}
+		}
+	}
+	third := a.Pose()
+	a.FirstPersonTravel(0.6)
+	if a.Pose() != third {
+		t.Error("FirstPersonTravel changed the third-person pose")
+	}
+}

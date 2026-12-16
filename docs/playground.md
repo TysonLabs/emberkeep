@@ -56,7 +56,7 @@ that can be asked for.
 | P | Pose by hand: hold the pose shown and set its joints. P again goes back to the movement. See "Posing by hand" |
 | E | Show the hit as the game does: the dummy, the gold shape, the hold, the shake and what the hit throws up. See "Previewing a hit" |
 | G | With E: the next ground block, for the colour of the debris and the floor |
-| M | With E: Reduced motion, as in the game's Settings: no hold and no shake |
+| M | With E, or in first person: Reduced motion, as in the game's Settings: no hold and no shake; in first person no sway, a smaller bob and a smaller travel |
 | V | First person, first and third person side by side, then third person again. See "The first-person view" |
 | O | In first person: show the HUD's safe areas, and the arms' pixels in each |
 | F1 | Show or hide the keys' help (hidden in first person) |
@@ -279,6 +279,9 @@ To move the arms, open the effect settings (**T**): the rows "first
 person: right" and "first person: left" are the numbers of
 `viewmodel/viewmodel.json` (see "The first-person view" in
 [Clip files](animation.md)), with the same sliders, typing, undo and Save.
+The rows "first person: motion" are its bob, sway and Reduced motion
+numbers; watch them with `ready run`, `ready sprint` or `ready`, and M.
+Posing (P) holds the arms still.
 Saving the placement alone writes only `viewmodel/viewmodel.json`.
 
 ### Previewing a hit
@@ -369,7 +372,7 @@ of.
 | `-onion NAME` | none | With no `-out`: onion skin the movement, as N does: `keys` or `paths` |
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`: the ground block: grass, dirt, stone, sand, planks or brick |
-| `-reduced` | off | With `-effects`: Reduced motion: no hold and no shake |
+| `-reduced` | off | With `-effects` or `-view`: Reduced motion, as M does |
 | `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
 | `-data DIR` | none | Play the clip files and effect settings in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. See "Trying changes without building the game" in [Clip files](animation.md) |
 | `-at LIST` | none | With `-motion` and `-out`: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start |
@@ -377,7 +380,9 @@ of.
 
 The movements are the same ones the game's `-pose` option takes: `stand`,
 `walk`, `run`, `sprint`, `back`, `strafe`, `jump`, `fall`, `land`, `roll`,
-`swim` and `tread`. The actions are movements too: `slash`, `chop`,
+`swim` and `tread`. `ready` holds the fighting stance, and `ready run` and
+`ready sprint` move with it held, as in fighting mode: for the
+first-person bob. The actions are movements too: `slash`, `chop`,
 `thrust`, `block` and `cast`.
 
 ## Actions
