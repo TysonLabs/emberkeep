@@ -113,10 +113,10 @@ blocks. The skeleton shows, with the chosen joint in red.
 - A value that was changed shows in red.
 - The pose is drawn by the game's own figure code, so it is the pose the
   game would draw.
-- A joint keeps to the limits of the game's pose: a knee, an elbow and an
-  arm out to the side (`ArmOut`) never go below 0. A value past a limit is
-  set to the limit. So a design value of `ArmOutR -80` shows as 0: the
-  game cannot put the arm across the body that way yet.
+- A joint keeps to the limits in "Joints" in [Clip files](animation.md):
+  a knee and an elbow never go below 0; an arm out to the side
+  (`ArmOut`) goes down to −90, across the body, as in the slash's
+  follow-through. A value past a limit is set to the limit.
 - Posing a movement that is not an action (a walk, a jump) changes
   nothing and saves nothing. Posing an action can change its clip: see
   "Editing a clip".
@@ -262,7 +262,8 @@ with its hit-stop and shake, and Reduced motion (M) all work in each.
 The view is laid out at 16:9, as the game's at 1280x720, with the
 crosshair in the middle. It plays each clip's `first_person` block (see
 "The `first_person` block" in [Clip files](animation.md)); posing by hand
-(P) shows the pose held, with the placement as the file has it. Under it:
+(P) shows the pose held, with the placement as the file has it. At its
+top left, clear of the arms:
 
 - **Shield on screen**: how much of the shield's box is in the view, and
   how much of its height from the top, for the rule that a medium shield

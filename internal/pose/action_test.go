@@ -52,7 +52,7 @@ func TestAnActionGoesThroughItsThreeParts(t *testing.T) {
 	struck, _ := a.Keys[2].Value(twist)
 	at := func(t float64) float64 {
 		p := Pose{Twist: 0.1}
-		lay(a.Keys, t, &p, a.Full)
+		lay(a.Keys, t, &p, a.Full, false)
 		return Joints[twist].Value(&p)
 	}
 	under := Joints[twist].FromInner(0.1)

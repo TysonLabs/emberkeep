@@ -212,7 +212,7 @@ func (a *Animator) overlay(p *Pose) {
 	if a.fp != nil {
 		underOff = *a.fp
 	}
-	lay(a.act.Keys, a.actAt, p, a.act.Full)
+	lay(a.act.Keys, a.actAt, p, a.act.Full, false)
 	if a.fp != nil && a.act != a.fpSkip {
 		layFP(a.act.FP, a.actAt, p, a.fp)
 	}
@@ -244,7 +244,7 @@ func (a *Animator) stance(p *Pose) {
 	}
 	laid := *p
 	at := math.Mod(a.readyAt, Ready.Length())
-	lay(Ready.Keys, at, &laid, Ready.Full)
+	lay(Ready.Keys, at, &laid, Ready.Full, false)
 	if a.fp != nil && len(Ready.FP) > 0 && a.fpSkip != Ready {
 		off := *a.fp
 		layFP(Ready.FP, at, &laid, &off)

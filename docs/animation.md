@@ -91,7 +91,7 @@ copied from the editor goes straight into a key.
 | Joint | Least | Most | Layer |
 |---|---|---|---|
 | `Twist`, `Roll`, `HeadYaw`, `HeadPitch`, `ArmR`, `ArmL`, `Wrist` | −180 | 180 | upper or full |
-| `Lean` | −180 | 180 | upper or full. Added to the lean of the movement under the action, so an action leans on top of a run |
+| `Lean` | −180 | 180 | upper or full. Added to the lean of the movement under the action, so an action leans on top of a run. In a `first_person` block it replaces the lean instead (see there) |
 | `ArmOutR`, `ArmOutL` | −90 | 180 | upper or full. Below 0 the arm crosses in front of the body, as in the slash's follow-through. Only a key sets it there: the walk never does |
 | `ElbowR`, `ElbowL` | 0 | 180 | upper or full |
 | `HipTwist`, `HipR`, `HipL` | −180 | 180 | full; in upper, a shift of −180 to 180 |
@@ -274,6 +274,11 @@ its own in-between moments without moving the hit.
   loop's end), and each key is after the one before.
 - `joints` sets arm and body joints, as in an upper layer. Not the legs:
   the legs are not seen in first person.
+- Every joint a first-person key sets is put in place, **`Lean` too**: a
+  first-person `Lean` replaces the lean under it rather than adding to
+  it (design, #131). So `"Lean": 0` holds the arms level through an
+  attack whose third-person body leans 22°; no counter-lean is needed. A
+  key that leaves `Lean` out follows the third-person lean.
 - `right` and `left` move that arm's placement from
   `viewmodel/viewmodel.json`: `forward`, `up`, `out`, `yaw`, `pitch` and
   `roll` are added to the file's numbers (−3 to 3 blocks, −180 to 180
@@ -369,5 +374,8 @@ hand, with `-data` to see it at once. Tune the effect settings in the
 playground with T and save them the same way (see "Tuning the effects"
 in [the playground](playground.md)). A test
 (`TestTheClipFilesPlayAsTheGameDid` in `internal/pose`) checks that each
-file still plays exactly as the code did before clip files. When an action
-is re-posed on purpose, take it out of that test's `legacy` table.
+file still plays exactly as the code did before clip files. It compares
+only the files that are still as they were converted (a fingerprint of
+each, without its `first_person` block); a re-posed clip is design's now
+and is left out by itself, with a note in the test's log. `-update` never
+writes over one.

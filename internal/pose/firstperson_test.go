@@ -302,3 +302,42 @@ func TestReducedTravelMovesAnActionPartOfTheWay(t *testing.T) {
 		t.Error("FirstPersonTravel changed the third-person pose")
 	}
 }
+
+func TestAFirstPersonLeanReplacesTheBodysLean(t *testing.T) {
+	fight := Input{Ground: true, Ready: true}
+	act := *Slam
+	act.Keys = append([]Key(nil), Slam.Keys...)
+	act.FP = append([]Key(nil), Slam.FP...)
+	slam := &act
+	var a Animator
+	settle(&a, fight, 1)
+	a.Start(slam)
+	settle(&a, fight, slam.HitTime())
+	body := deg(a.Pose(), "Lean")
+	if math.Abs(body) < 5 {
+		t.Fatalf("the slam's body lean is %v: the test needs one", body)
+	}
+	fp := slam.Track(true)
+	i := fp.KeyAt(slam.HitTime())
+	if i < 0 {
+		var err error
+		if i, err = fp.AddKey(slam.HitTime(), a.Under(), NoOffsets); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for k := range fp.Keys() { // as design keys it: Lean 0 on every key
+		if err := fp.KeyJoint(k, JointNamed("Lean"), 0, a.Pose()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, _ := fp.Keys()[i].Value(JointNamed("Lean")); got != 0 {
+		t.Errorf("the key holds %v, want the 0 shown", got)
+	}
+	f, _ := a.FirstPerson()
+	if got := deg(f, "Lean"); math.Abs(got) > 0.01 {
+		t.Errorf("a first-person Lean of 0 shows %v: the body's %v was added", got, body)
+	}
+	if got := deg(a.Pose(), "Lean"); math.Abs(got-body) > 1e-9 {
+		t.Errorf("the third-person lean went from %v to %v", body, got)
+	}
+}
