@@ -99,12 +99,19 @@ func dodgeBox(p barPlan) ui.Rect {
 
 // drawDodge draws the dodge beside the fighting bar: a ring of gold when
 // a roll is ready, and a sweep that clears as the wait runs out.
-func (s *scene) drawDodge(wait float64) {
+//
+// With reduced motion there is no sweep: while the dodge recharges its
+// ring is dim, and it turns gold at once when it is ready (design answer
+// on #88).
+func (s *scene) drawDodge(wait float64, still bool) {
 	k := s.hud
 	box := dodgeBox(planBar(fightSlots, k.W(), k.H()))
 	ready := wait <= 0
-	k.Slot(box, ui.Slot{Selected: ready, Draw: rollGlyph})
-	k.Sweep(box, float32(wait))
+	sweep, ink := dodgeLook(wait, still)
+	k.Slot(box, ui.Slot{Selected: ready, Draw: func(r rl.Rectangle) { rollGlyph(r, ink) }})
+	if sweep {
+		k.Sweep(box, float32(wait))
+	}
 	key := "Shift"
 	w := k.KeyCapWidth(key)
 	k.KeyCap(box.X+(box.W-w)/2, box.Y+box.H-6*ui.Grid-ui.Grid, key)
@@ -112,13 +119,28 @@ func (s *scene) drawDodge(wait float64) {
 	k.OutlinedThin(box.X+(box.W-k.Measure(word, ui.Small, ui.Strong))/2, box.Y-float32(ui.Small)-ui.Grid, word, ui.Small, ui.Strong, ui.Text)
 }
 
+// dodgeDim is the dodge's ring while it recharges, with reduced motion.
+var dodgeDim = color.RGBA{0x8A, 0x81, 0x78, 0xFF}
+
+// dodgeLook gives how the dodge shows: whether its wait is swept, and the
+// colour of its ring. still is reduced motion.
+func dodgeLook(wait float64, still bool) (sweep bool, ink color.RGBA) {
+	if !still {
+		return wait > 0, ui.Gold
+	}
+	if wait > 0 {
+		return false, dodgeDim
+	}
+	return false, ui.Gold
+}
+
 // rollGlyph draws a roll: an arrow that turns most of the way round, in
 // the upper part of the box.
-func rollGlyph(box rl.Rectangle) {
+func rollGlyph(box rl.Rectangle, ink color.RGBA) {
 	r := box.Width * 0.2
 	centre := rl.NewVector2(box.X+box.Width/2, box.Y+box.Height*0.36)
 	thick := box.Width * 0.06
-	rl.DrawRing(centre, r-thick, r, 200, 480, 32, ui.Gold)
+	rl.DrawRing(centre, r-thick, r, 200, 480, 32, ink)
 	// The head, at the end of the turn, pointing on round.
 	end := 480 * math.Pi / 180
 	tip := rl.NewVector2(centre.X+float32(math.Cos(end))*(r-thick/2), centre.Y+float32(math.Sin(end))*(r-thick/2))
@@ -128,8 +150,8 @@ func rollGlyph(box rl.Rectangle) {
 	a := rl.NewVector2(tip.X+float32(ahead[0]*h), tip.Y+float32(ahead[1]*h))
 	b := rl.NewVector2(tip.X+float32(out[0]*h), tip.Y+float32(out[1]*h))
 	c := rl.NewVector2(tip.X-float32(out[0]*h), tip.Y-float32(out[1]*h))
-	rl.DrawTriangle(a, c, b, ui.Gold)
-	rl.DrawTriangle(a, b, c, ui.Gold)
+	rl.DrawTriangle(a, c, b, ink)
+	rl.DrawTriangle(a, b, c, ink)
 }
 
 // drawDebugHint draws the small hint for the debug text, at the bottom
