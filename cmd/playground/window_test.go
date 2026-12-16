@@ -222,18 +222,47 @@ func TestViewerStartsAnActionWithoutAnInitialRest(t *testing.T) {
 }
 
 // Playing does not stop at marks as stepping does. The readout still shows
-// HIT on the frame whose elapsed time crosses the hit.
+// HIT on the one frame that crosses the hit, for every action with a hit,
+// though the hit falls between frames.
 func TestPlayingShowsTheHitAtSixtyFramesPerSecond(t *testing.T) {
-	v := viewer{clip: newClip(pose.Motions["slash"], pose.Standard)}
-	hits := 0
-	for range 60 {
-		v.advance(stepTime)
-		if _, hit := v.clip.phaseAt(v.clock); hit {
-			hits++
+	for name, a := range pose.Actions {
+		if a.Reach <= 0 {
+			continue
+		}
+		v := viewer{clip: newClip(pose.Motions[name], pose.Standard)}
+		hits := 0
+		for range int(a.Length()/stepTime) + 2 {
+			v.advance(stepTime)
+			if _, hit := v.phase(); hit {
+				hits++
+			}
+		}
+		if hits != 1 {
+			t.Errorf("playing %s at 60 frames per second showed HIT on %d frames", name, hits)
 		}
 	}
-	if hits != 1 {
-		t.Errorf("playing slash at 60 frames per second showed HIT on %d frames", hits)
+}
+
+// Stopped on a frame playing reached, ten steps on and ten back come back
+// to it, and stepping shows HIT on the hit alone, even with a key in the
+// hit's frame.
+func TestSteppingFromAPlayedFrameComesBack(t *testing.T) {
+	v := viewer{clip: newClip(pose.Motions["slash"], pose.Standard)}
+	for range 20 {
+		v.advance(stepTime)
+	}
+	at := v.clock
+	for range 10 {
+		v.clock = v.clip.stepFrom(v.clock, false)
+	}
+	for range 10 {
+		v.clock = v.clip.stepFrom(v.clock, true)
+	}
+	if math.Abs(v.clock-at) > nearly {
+		t.Errorf("from %v, ten on and ten back is %v", at, v.clock)
+	}
+	if _, hit := v.phase(); !hit {
+		t.Errorf("back on the played frame %v that crossed the hit, HIT is gone", at)
 	}
 }
 
