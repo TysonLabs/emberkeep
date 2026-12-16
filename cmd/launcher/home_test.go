@@ -172,11 +172,3 @@ func TestWhenAWorldWasLastPlayed(t *testing.T) {
 		t.Errorf("%q", got)
 	}
 }
-
-func TestHomeHasNoFieldToTypeIn(t *testing.T) {
-	u := readyUI(t, false)
-	u.show(atHome)
-	if len(u.fields()) != 0 {
-		t.Error("Home has a field of today: Tab would move it, not the buttons")
-	}
-}

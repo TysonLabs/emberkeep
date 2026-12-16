@@ -53,6 +53,7 @@ func spotOf(at screen) spot {
 func (u *ui) goTo(p spot) {
 	u.say("", false)
 	u.removing, u.restoring, u.ff.stopAsk = false, "", false
+	u.closeMove()
 	switch p {
 	case spotHome:
 		u.show(atHome)
@@ -85,6 +86,9 @@ func (u *ui) escape() {
 		u.removing = false
 	case u.restoring != "":
 		u.restoring = ""
+	case u.moving:
+		u.closeMove()
+		u.say("", false)
 	case u.at != atHome:
 		u.goTo(spotHome)
 	case u.game == nil && u.srv == nil:
@@ -315,30 +319,6 @@ func (u *ui) hints() {
 		k.Label(x, y+4, p[1], kit.Small, kit.Plain, kit.TextDim)
 		x += k.Measure(p[1], kit.Small, kit.Plain) + 24
 	}
-}
-
-// The screens of today are drawn on a canvas of this size, in the content
-// area, until each gets its new look.
-const canvasW, canvasH = winW, winH
-
-// canvasAt gives where the canvas is, in design units.
-func (u *ui) canvasAt() (x, y float32) {
-	return sideWidth(u.kit.W()) + pageLeft, pageTop
-}
-
-// onCanvas draws the screens of today on the canvas: the camera and the
-// pointer are moved and scaled to it, and put back after.
-func (u *ui) onCanvas(draw func()) {
-	sc := u.kit.Scale()
-	x, y := u.canvasAt()
-	u.kit.Box(kit.Rect{X: x, Y: y, W: canvasW, H: canvasH}, kit.Panel, kit.Border, kit.BorderWidth)
-	rl.SetMouseOffset(-int(x*sc), -int(y*sc))
-	rl.SetMouseScale(1/sc, 1/sc)
-	rl.BeginMode2D(rl.Camera2D{Offset: rl.NewVector2(x*sc, y*sc), Zoom: sc})
-	draw()
-	rl.EndMode2D()
-	rl.SetMouseOffset(0, 0)
-	rl.SetMouseScale(1, 1)
 }
 
 // snapSize reads a window size such as 1024x600, for a picture.

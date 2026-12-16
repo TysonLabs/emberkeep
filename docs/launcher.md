@@ -213,25 +213,34 @@ Emberkeep/
   loses nothing.
 - The game is started with the `Emberkeep` folder as its working folder, so
   a `models` folder there is read. See [Making a character](models.md).
-- The **LOGS** button on the FILES screen (Settings in the sidebar) opens the `logs` folder. The
+- **OPEN LOGS** in **Settings**, **Files and logs**, opens the `logs` folder. The
   launcher tells the game and the server to keep their logs there. See
   [Logs](logs.md).
 
-### The FILES screen: see, open and move the game's folder
+### Settings: your name, and the game's folder
 
-**Settings** in the sidebar shows the folder the game's files are in,
-the version, how much room the files take, and how much room the disk has.
+**Settings** in the sidebar has two tabs.
+
+- **Player** shows your name. **CHANGE** opens the name card, as the
+  player chip at the bottom of the sidebar does.
+- **Files and logs** shows the folder the game's files are in, the
+  version, how much room the files take, and how much room the disk has.
+
+![Settings, Files and logs: the game's folder with OPEN FOLDER and CHANGE FOLDER…, the row for a new folder with CHOOSE…, MOVE and CANCEL, CHECK FILES and OPEN LOGS](images/launcher-settings.png)
 
 - **OPEN FOLDER** shows the folder in the system's file browser.
 - **CHECK FILES** compares the files with the release now and fetches
   again what is damaged. The version at the bottom of the sidebar shows how it goes. See
   "Downloads and damaged files".
-- **MOVE** takes the game to another folder, for example on a larger disk.
+- **OPEN LOGS** opens the folder of log files. See [Logs](logs.md).
+- **CHANGE FOLDER…** takes the game to another folder, for example on a
+  larger disk.
   1. Close the game and stop the server.
-  2. Press **CHOOSE FOLDER** and pick a folder in the system's own
-     window. Or type or paste the whole path, such as `D:\Games`. A path
-     that begins with `~` is in your own folder.
-  3. Press MOVE.
+  2. Press **CHANGE FOLDER…**. A row for the new folder opens.
+  3. Press **CHOOSE…** and pick a folder in the system's own window. Or
+     type or paste the whole path, such as `D:\Games`. A path that begins
+     with `~` is in your own folder.
+  4. Press **MOVE** (or Enter). **CANCEL** or Esc closes the row.
 
 What a move does:
 
@@ -363,7 +372,7 @@ until players have it, then sign with the new key and remove the old one.
 ## Downloads and damaged files
 
 - **The files are checked at each start, and when you press CHECK FILES**
-  on the FILES screen. When the launcher can reach
+  in Settings, Files and logs. When the launcher can reach
   the releases and the version in use is the newest, it compares the game
   and the server program on disk with the sizes and hashes the signed
   release lists. A file that is missing or differs is fetched again, and
@@ -445,7 +454,7 @@ work packages are in
   certificate from Microsoft or Apple. Windows shows "Windows protected your
   PC" the first time the launcher runs; a Mac needs a right-click and Open.
   The game itself, which the launcher downloads, is not stopped this way.
-- **A folder window on every Linux desktop.** CHOOSE FOLDER needs
+- **A folder window on every Linux desktop.** CHOOSE… needs
   `zenity` or `kdialog` on Linux. Without them the folder is typed or pasted,
   and its path can hold only English letters.
 - **Moving the launcher's own folder** (settings, logs, world) in the
