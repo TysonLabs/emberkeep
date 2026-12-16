@@ -2,6 +2,7 @@ package creature
 
 import (
 	"math"
+	"reflect"
 	"sort"
 	"testing"
 
@@ -318,5 +319,24 @@ func TestABiteAtAMoment(t *testing.T) {
 	a.At(Motions["walk"], 0.3)
 	if bite, _, _ := a.Biting(); bite != nil {
 		t.Error("a walk bites")
+	}
+}
+
+// At rebuilds a picked moment from the start, so a window snapshot does
+// not depend on which moment was picked before it.
+func TestAtRebuildsThePickedMoment(t *testing.T) {
+	a := Animator{Kind: Cinderhound}
+	a.At(Motions["bite"], 0.2)
+	want, wantLift := a.Stance(nil)
+
+	// Put all of the animator's carried state somewhere else before asking
+	// for the same moment again, as successive -snap -at pictures do.
+	for i := 0; i < 37; i++ {
+		a.Advance(Input{Forward: Cinderhound.Trot, Turn: 1}, frame)
+	}
+	a.At(Motions["bite"], 0.2)
+	got, gotLift := a.Stance(nil)
+	if math.Abs(gotLift-wantLift) > 1e-12 || !reflect.DeepEqual(got, want) {
+		t.Errorf("the same picked moment changed after another animation: lift %v, stance %v; want lift %v, stance %v", gotLift, got, wantLift, want)
 	}
 }

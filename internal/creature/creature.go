@@ -329,6 +329,8 @@ func (a *Animator) Strike(m Motion) {
 // At puts the creature into a movement at a time: for a bite, that long
 // after the bite began, so one moment of it can be pictured.
 func (a *Animator) At(m Motion, t float64) {
+	k := a.Kind
+	*a = Animator{Kind: k}
 	a.Settle(m)
 	if m.Bite && a.StartBite() {
 		a.pass(m, math.Max(0, t))

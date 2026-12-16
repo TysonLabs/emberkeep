@@ -128,7 +128,11 @@ func saveShots(path, title string, shots []shot, pics []*rl.Image) error {
 // shotTitleFor is a sheet's title: the character, the movement, the view
 // and the moments.
 func (v *viewer) shotTitleFor(at []string) string {
-	title := fmt.Sprintf("%s: %s, %s, at %s", v.models[v.model].Name, v.motions[v.motion], viewNames[v.view], strings.Join(at, ", "))
+	view := v.view
+	if v.beast.Kind != nil {
+		view = thirdView // creatures are always drawn in third person
+	}
+	title := fmt.Sprintf("%s: %s, %s, at %s", v.models[v.model].Name, v.motions[v.motion], viewNames[view], strings.Join(at, ", "))
 	if v.telegraph && v.beast.Kind != nil {
 		title += ", the telegraph on " + strings.ToLower(v.fx.block.String())
 	}

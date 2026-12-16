@@ -29,6 +29,20 @@ import (
 
 const atUsage = "with -motion, and -out for a sheet or -snap for the window's pictures: the moments to show, by name (start, windup, hit, strike, end) or in ms from the start, split by commas"
 
+// checkTelegraphSheetOptions enforces that -telegraphs is a standalone
+// sheet. given is the set of flags the caller explicitly supplied; defaults
+// for the ordinary playground do not count.
+func checkTelegraphSheetOptions(given []string) error {
+	for _, name := range given {
+		switch name {
+		case "telegraphs", "ground", "at":
+		default:
+			return fmt.Errorf("-telegraphs makes a sheet of its own: -%s does not go with it; use only -ground and -at", name)
+		}
+	}
+	return nil
+}
+
 func main() {
 	out := flag.String("out", "", "save a sheet to this PNG file and exit; with no -out, a window opens")
 	pictures := flag.String("pictures", ".", "the folder Ctrl+P saves the window's pictures in")
@@ -69,9 +83,11 @@ func main() {
 		devData = d
 	}
 	asked, groundGiven := false, false
+	var given []string
 	flag.Visit(func(f *flag.Flag) {
 		asked = asked || f.Name == "models"
 		groundGiven = groundGiven || f.Name == "ground"
+		given = append(given, f.Name)
 	})
 
 	fail := func(err error) {
@@ -92,8 +108,8 @@ func main() {
 	r.fx = preview{on: *effects, reduced: *reduced, block: block}
 	r.telegraph = *showTelegraph
 	if *telegraphs != "" {
-		if *out != "" || *snap != "" || *list || *motion != "" || *lineup || *item != "" || *effects || *showTelegraph {
-			fail(errors.New("-telegraphs makes a sheet of its own: it goes only with -ground and -at"))
+		if err := checkTelegraphSheetOptions(given); err != nil {
+			fail(err)
 		}
 		if !groundGiven {
 			block = world.Sand // the training grounds
