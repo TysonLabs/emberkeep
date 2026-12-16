@@ -33,8 +33,8 @@ import (
 )
 
 const (
-	windowWidth  = 1280
-	windowHeight = 720
+	windowWidth  = ui.RefWidth // the window at the start; it can be resized
+	windowHeight = ui.RefHeight
 
 	flySpeed       = 16.0  // blocks per second (8 m/s) with the fly camera
 	fastMultiplier = 5.0   // while the fast key is held, when flying
@@ -832,7 +832,7 @@ func (g *game) showcase(sc *scene) {
 		cx, cy, cz := g.cam.Forward()
 		fwd := [3]float64{float64(cx), float64(cy), float64(cz)}
 		for _, at := range [][3]float64{{-0.55, 0.05, 4}, {-0.2, -0.25, 3}, {0.3, 0.1, 5}, {0.62, -0.1, 2}, {0.05, -0.62, 4}, {-0.5, -0.7, 3}, {0.45, -0.75, 2}, {0, 0.3, 1}} {
-			dir := view.ScreenRay(fwd, fieldOfView*math.Pi/180, float64(windowWidth)/windowHeight, at[0], at[1])
+			dir := view.ScreenRay(fwd, fieldOfView*math.Pi/180, float64(rl.GetScreenWidth())/float64(rl.GetScreenHeight()), at[0], at[1])
 			for n := 0; n < int(at[2]); n++ {
 				chunks = append(chunks, build.Chip(g.valley, g.origin(), dir, 40, chipRadius).Chunks...)
 				tell(proto.Chip{From: g.origin(), Dir: dir, Reach: 40, Radius: chipRadius})
@@ -933,9 +933,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 
 	rl.SetTraceLogLevel(rl.LogWarning)
 	logGraphics(true)
+	// A picture and a measurement are made in the window as it opens, the
+	// same every time. A player's window can be resized.
+	resizable := screenshot == "" && benchSeconds == 0
 	if benchSeconds > 0 {
 		// Measure the frames themselves: do not wait for the screen.
 		rl.SetConfigFlags(rl.FlagMsaa4xHint)
+	} else if resizable {
+		rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint | rl.FlagWindowResizable)
 	} else {
 		rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint)
 	}
@@ -943,6 +948,16 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	defer rl.CloseWindow()
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
+	}
+	var win windowWatch
+	if resizable {
+		rl.SetWindowMinSize(ui.MinWidth, ui.MinHeight)
+		win.restore(windowPath())
+		defer func() {
+			if err := saveWindow(windowPath(), win.kept()); err != nil {
+				glog.Printf("could not keep the window: %v", err)
+			}
+		}()
 	}
 	logGraphics(false)
 	if benchSeconds == 0 {
@@ -1034,6 +1049,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if rl.IsKeyPressed(rl.KeyF3) {
 				showDebug = !showDebug
 			}
+			alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
+			if rl.IsKeyPressed(rl.KeyF11) || (alt && rl.IsKeyPressed(rl.KeyEnter)) {
+				win.toggleFull()
+			}
+			win.follow()
 			if rl.IsKeyPressed(rl.KeyB) && !g.at.menu && !g.busy() {
 				g.changeMode()
 			}
@@ -1136,6 +1156,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.things = g.things
 		sc.draw(&g.cam, g.underwater(), g.figure(), reticule, g.mark(captured))
 		if screenshot == "" || demo || g.mode == fighting {
+			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
 			sc.hud.ShowOnly(!g.at.menu)
 			sc.hud.Begin()
 			// In build mode only what is about building shows.

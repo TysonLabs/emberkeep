@@ -11,7 +11,10 @@
 // multiplies by its scale when it draws, so a screen is laid out once.
 package ui
 
-import "image/color"
+import (
+	"image/color"
+	"math"
+)
 
 // The colours. See "Tokens" in docs/ui.md.
 var (
@@ -74,11 +77,35 @@ const (
 	TooltipDelay = 0.175 // seconds a pointer rests before a tooltip shows
 )
 
-// The UI scales a player may choose.
+// The UI scales the kit draws at. 3 keeps the UI on a 4K screen as large
+// as on a 1080p one. See "Window and scale" in docs/ui.md.
 const (
 	MinScale = 1.0
-	MaxScale = 1.5
+	MaxScale = 3.0
 )
+
+// The window sizes the scale is worked out from, in pixels: the reference
+// the design is drawn at, and the smallest window.
+const (
+	RefWidth, RefHeight = 1280, 720
+	MinWidth, MinHeight = 1024, 600
+)
+
+// AutoScale gives the UI scale for a window of w by h pixels, with an
+// offset the player chose (0 for Auto, -0.5 Small, +0.5 Large, +1 Extra
+// large). It is the window over the reference size, snapped down to
+// quarters so that edges land on whole pixels, never below 1 and never
+// so large that the smallest layout would not fit.
+func AutoScale(w, h int, offset float32) float32 {
+	quarter := func(v float64) float32 { return float32(math.Floor(v*4) / 4) }
+	fit := quarter(math.Min(float64(w)/RefWidth, float64(h)/RefHeight))
+	most := min(MaxScale, quarter(math.Min(float64(w)/MinWidth, float64(h)/MinHeight)))
+	s := fit + offset
+	if !(s <= most) { // also when s is not a number
+		s = most
+	}
+	return ClampScale(s)
+}
 
 // DisabledAlpha is how opaque a disabled part is.
 const DisabledAlpha = 0.45

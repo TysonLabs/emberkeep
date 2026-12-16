@@ -64,7 +64,7 @@ func TestSizes(t *testing.T) {
 	if Small < 13 || !(Small < Body && Body < Heading && Heading < Title) {
 		t.Error("the sizes of type are out of order")
 	}
-	for in, want := range map[float32]float32{0: 1, 0.5: 1, 1: 1, 1.25: 1.25, 1.5: 1.5, 3: 1.5, float32(math.NaN()): 1, float32(math.Inf(1)): 1.5} {
+	for in, want := range map[float32]float32{0: 1, 0.5: 1, 1: 1, 1.25: 1.25, 1.5: 1.5, 3: 3, 4: 3, float32(math.NaN()): 1, float32(math.Inf(1)): 3} {
 		if got := ClampScale(in); got != want {
 			t.Errorf("a scale of %v is drawn at %v, want %v", in, got, want)
 		}
@@ -247,5 +247,37 @@ func TestWhereATooltipGoes(t *testing.T) {
 	}
 	if !a.Has(600, 400) || a.Has(664, 400) || a.Has(599, 400) || a.Inset(4) != (Rect{604, 404, 56, 56}) {
 		t.Error("a box does not know what is in it")
+	}
+}
+
+// The table of scales in "Window and scale", docs/ui.md (issue #92).
+func TestTheScaleFollowsTheWindow(t *testing.T) {
+	for _, c := range []struct {
+		w, h int
+		want float32
+	}{
+		{1024, 600, 1}, {1280, 720, 1}, {1366, 768, 1}, {1600, 900, 1.25},
+		{1920, 1080, 1.5}, {2560, 1440, 2}, {3440, 1440, 2}, {3840, 2160, 3},
+		{800, 500, 1},   // smaller than the least window: never below 1
+		{7680, 4320, 3}, // never above the most
+		{0, 0, 1},
+	} {
+		if got := AutoScale(c.w, c.h, 0); got != c.want {
+			t.Errorf("%dx%d is drawn at %v, want %v", c.w, c.h, got, c.want)
+		}
+	}
+	// The player's choice moves the scale, within what fits.
+	for _, c := range []struct {
+		w, h   int
+		offset float32
+		want   float32
+	}{
+		{1920, 1080, -0.5, 1}, {1920, 1080, 0.5, 1.75}, {1920, 1080, 1, 1.75},
+		{1280, 720, 0.5, 1}, {1024, 600, 1, 1}, {1280, 720, -0.5, 1},
+		{3840, 2160, 1, 3},
+	} {
+		if got := AutoScale(c.w, c.h, c.offset); got != c.want {
+			t.Errorf("%dx%d with %+v is drawn at %v, want %v", c.w, c.h, c.offset, got, c.want)
+		}
 	}
 }
