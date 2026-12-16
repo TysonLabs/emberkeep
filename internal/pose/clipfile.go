@@ -64,6 +64,9 @@ func readClip(name string, b []byte) (*Action, error) {
 	if err := noTwinKeys(b); err != nil {
 		return nil, err
 	}
+	if err := exactFieldNames(b); err != nil {
+		return nil, err
+	}
 	d := json.NewDecoder(bytes.NewReader(b))
 	d.DisallowUnknownFields()
 	var f clipFile
@@ -135,6 +138,54 @@ func readClip(name string, b []byte) (*Action, error) {
 		}
 	}
 	return a, nil
+}
+
+// exactFieldNames checks object field names before decoding into structs.
+// encoding/json also matches struct fields without regard to case, which
+// would otherwise let a misspelling such as "Action" pass strict loading.
+func exactFieldNames(b []byte) error {
+	var clip map[string]json.RawMessage
+	if err := json.Unmarshal(b, &clip); err != nil {
+		return nil // the typed decoder below gives the syntax or type error
+	}
+	if unknown := unknownField(clip, "$schema_version", "action", "layer", "phases", "hit_ms", "keys"); unknown != "" {
+		return fmt.Errorf("unknown field %q", unknown)
+	}
+	if raw := clip["phases"]; raw != nil {
+		var phases map[string]json.RawMessage
+		if json.Unmarshal(raw, &phases) == nil {
+			if unknown := unknownField(phases, "windup_ms", "strike_ms", "recover_ms"); unknown != "" {
+				return fmt.Errorf("phases: unknown field %q", unknown)
+			}
+		}
+	}
+	if raw := clip["keys"]; raw != nil {
+		var keys []json.RawMessage
+		if json.Unmarshal(raw, &keys) == nil {
+			for i, raw := range keys {
+				var key map[string]json.RawMessage
+				if json.Unmarshal(raw, &key) == nil {
+					if unknown := unknownField(key, "ms", "name", "ease", "joints"); unknown != "" {
+						return fmt.Errorf("key %d: unknown field %q", i+1, unknown)
+					}
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func unknownField(fields map[string]json.RawMessage, allowed ...string) string {
+	for name := range fields {
+		known := false
+		for _, want := range allowed {
+			known = known || name == want
+		}
+		if !known {
+			return name
+		}
+	}
+	return ""
 }
 
 // readKey reads one key of a clip. The last key has no easing: nothing
