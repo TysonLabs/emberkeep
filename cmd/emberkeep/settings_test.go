@@ -1,6 +1,8 @@
 package main
 
 import (
+	"github.com/TysonLabs/emberkeep/internal/pose"
+
 	"os"
 	"path/filepath"
 	"strings"
@@ -60,12 +62,72 @@ func TestTheKeysChangeReducedMotion(t *testing.T) {
 	if g.settings.ReducedMotion {
 		t.Fatal("Left did not pick Off")
 	}
-	// With one setting, moving stays on it and changes nothing.
+	// Moving round the rows comes back and changes nothing.
 	g.press(menuKeys{down: true})
 	g.press(menuKeys{next: true})
+	if g.menu.set.row != setReducedMotion || g.settings.ReducedMotion || g.third {
+		t.Errorf("moving: row %d, reduced motion %v, third %v", g.menu.set.row, g.settings.ReducedMotion, g.third)
+	}
+}
+
+func TestTheCameraViewSettingPicksTheView(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "Emberkeep", settingsFile)
+	g := fighter()
+	g.keepAt = path
+	g.escape()
+	g.choose(rowSettings)
+	g.press(menuKeys{down: true})
+	if g.menu.set.row != setCameraView {
+		t.Fatalf("Down went to row %d", g.menu.set.row)
+	}
+	g.press(menuKeys{right: true})
+	if !g.settings.ThirdPerson || !g.third || g.settings.ReducedMotion {
+		t.Fatalf("Right: setting %v, view %v, reduced motion %v", g.settings.ThirdPerson, g.third, g.settings.ReducedMotion)
+	}
+	if got := loadSettings(path); !got.ThirdPerson {
+		t.Error("Third person was not kept")
+	}
+	g.press(menuKeys{choose: true})
+	if g.settings.ThirdPerson || g.third {
+		t.Error("Enter did not go back to First person")
+	}
 	g.press(menuKeys{up: true})
-	if g.menu.set.row != setReducedMotion || g.settings.ReducedMotion {
-		t.Errorf("moving: row %d, reduced motion %v", g.menu.set.row, g.settings.ReducedMotion)
+	if g.menu.set.row != setReducedMotion {
+		t.Errorf("Up went to row %d", g.menu.set.row)
+	}
+}
+
+func TestVSwitchesTheViewButNotTheSetting(t *testing.T) {
+	g := fighter()
+	g.setCameraView(true)
+	g.toggleThird()
+	if g.third || !g.settings.ThirdPerson {
+		t.Errorf("after V: view %v, setting %v", g.third, g.settings.ThirdPerson)
+	}
+}
+
+func TestChangingTheViewMidAttackKeepsItsPhase(t *testing.T) {
+	g := fighter()
+	if !g.attack() {
+		t.Fatal("no attack")
+	}
+	for range 10 {
+		g.anim.Advance(pose.Input{Ground: true, Ready: true}, 1.0/60)
+	}
+	act, phase, share, since := g.anim.Acting()
+	g.setCameraView(true)
+	act2, phase2, share2, since2 := g.anim.Acting()
+	if !g.third || act2 != act || phase2 != phase || share2 != share || since2 != since {
+		t.Errorf("the attack went from %v %v %v to %v %v %v", phase, share, since, phase2, share2, since2)
+	}
+}
+
+func TestFlyingKeepsItsViewWhenTheSettingChanges(t *testing.T) {
+	g := fighter()
+	g.flying = true
+	g.setCameraView(true)
+	if g.third || !g.settings.ThirdPerson {
+		t.Errorf("flying: view %v, setting %v", g.third, g.settings.ThirdPerson)
 	}
 }
 
@@ -142,7 +204,7 @@ func TestSettingsAreKeptBetweenGames(t *testing.T) {
 		t.Fatal("turning reduced motion on was not kept")
 	}
 	b, err := os.ReadFile(path)
-	if err != nil || string(b) != `{"reduced_motion":true}` {
+	if err != nil || string(b) != `{"reduced_motion":true,"third_person":false}` {
 		t.Errorf("the file holds %q, %v", b, err)
 	}
 	if _, err := os.Stat(path + ".new"); !os.IsNotExist(err) {

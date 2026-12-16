@@ -21,7 +21,12 @@ type settings struct {
 	// ReducedMotion reduces the first-person arms' motion and turns off the
 	// screen shake, the hit-stop, the menu fade and the dodge sweep.
 	ReducedMotion bool `json:"reduced_motion"`
+	// ThirdPerson is the Camera view the game starts in: false is first
+	// person. V still switches views for the game being played.
+	ThirdPerson bool `json:"third_person"`
 }
+
+const cameraViewDescription = "The view each game starts in. V switches views while you play."
 
 const reducedMotionDescription = "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
 
@@ -75,6 +80,7 @@ func saveSettings(path string, s settings) error {
 // The rows of the Settings pane, top to bottom.
 const (
 	setReducedMotion = iota
+	setCameraView
 	settingRows
 )
 
@@ -104,6 +110,38 @@ func (g *game) setReducedMotion(on bool) {
 	}
 }
 
+// setCameraView picks the view games start in, and keeps the choice. The
+// game being played switches to it too; an attack under way carries on.
+func (g *game) setCameraView(third bool) {
+	if g.third != third && !g.flying {
+		g.toggleThird()
+	}
+	if g.settings.ThirdPerson == third {
+		return
+	}
+	g.settings.ThirdPerson = third
+	if err := saveSettings(g.keepAt, g.settings); err != nil {
+		glog.Printf("could not keep the settings: %v", err)
+	}
+}
+
+// pick sets the setting on the row: second is On, or Third person.
+func (g *game) pick(row int, second bool) {
+	if row == setCameraView {
+		g.setCameraView(second)
+		return
+	}
+	g.setReducedMotion(second)
+}
+
+// picked gives the setting on the row: true is On, or Third person.
+func (g *game) picked(row int) bool {
+	if row == setCameraView {
+		return g.settings.ThirdPerson
+	}
+	return g.settings.ReducedMotion
+}
+
 // pressSettings moves the Settings pane by the keys: Up, Down and Tab move
 // between settings, Left and Right pick Off or On, and Enter or Space
 // changes the setting.
@@ -115,11 +153,11 @@ func (g *game) pressSettings(k menuKeys) {
 	case k.down || k.next:
 		v.row = (v.row + 1) % settingRows
 	case k.left:
-		g.setReducedMotion(false)
+		g.pick(v.row, false)
 	case k.right:
-		g.setReducedMotion(true)
+		g.pick(v.row, true)
 	case k.choose || k.space:
-		g.setReducedMotion(!g.settings.ReducedMotion)
+		g.pick(v.row, !g.picked(v.row))
 	}
 }
 
@@ -128,6 +166,7 @@ const (
 	settingWide   = 640
 	settingTall   = 72
 	settingButton = 96
+	viewButton    = 150 // "First person" and "Third person"
 )
 
 // drawSettings draws the Settings pane.
@@ -141,30 +180,37 @@ func (s *scene) drawSettings(g *game) {
 	}
 	left, top := p.X+codexEdge, p.Y+codexHead+20
 	wide := min(float32(settingWide), p.W-2*codexEdge)
-	k.Label(left, top, "MOTION", ui.Heading, ui.Display, ui.Gold)
-	r := ui.Rect{X: left, Y: top + 36, W: wide, H: settingTall}
-	edge, edgeWidth := ui.Border, float32(ui.BorderWidth)
-	if m.set.row == setReducedMotion {
-		edge, edgeWidth = ui.Gold, ui.SelectWidth
+	y := top
+	row := func(heading string, at int, name, first, second string, button float32, about string) {
+		k.Label(left, y, heading, ui.Heading, ui.Display, ui.Gold)
+		r := ui.Rect{X: left, Y: y + 36, W: wide, H: settingTall}
+		edge, edgeWidth := ui.Border, float32(ui.BorderWidth)
+		if m.set.row == at {
+			edge, edgeWidth = ui.Gold, ui.SelectWidth
+		}
+		k.Box(r, ui.PanelRaised, edge, edgeWidth)
+		k.Label(r.X+20, r.Y+(r.H-float32(ui.Item))/2-2, name, ui.Item, ui.Strong, ui.Text)
+		on := g.picked(at)
+		ring := m.keys && m.set.row == at
+		b := ui.Rect{X: r.X + r.W - 16 - 2*button - 8, Y: r.Y + (r.H-ui.ButtonHeight)/2, W: button, H: ui.ButtonHeight}
+		if k.Choice(b, first, chosenKind(!on), ring && !on) {
+			m.keys = false
+			m.set.row = at
+			g.pick(at, false)
+		}
+		b.X += button + 8
+		if k.Choice(b, second, chosenKind(on), ring && on) {
+			m.keys = false
+			m.set.row = at
+			g.pick(at, true)
+		}
+		y = r.Y + r.H + 10
+		y += k.Lines(left+4, y, wide-8, about, ui.Body, ui.Plain, ui.TextDim) + 24
 	}
-	k.Box(r, ui.PanelRaised, edge, edgeWidth)
-	k.Label(r.X+20, r.Y+(r.H-float32(ui.Item))/2-2, "Reduced motion", ui.Item, ui.Strong, ui.Text)
-	on := g.settings.ReducedMotion
-	ring := m.keys && m.set.row == setReducedMotion
-	b := ui.Rect{X: r.X + r.W - 16 - 2*settingButton - 8, Y: r.Y + (r.H-ui.ButtonHeight)/2, W: settingButton, H: ui.ButtonHeight}
-	if k.Choice(b, "Off", chosenKind(!on), ring && !on) {
-		m.keys = false
-		g.setReducedMotion(false)
-	}
-	b.X += settingButton + 8
-	if k.Choice(b, "On", chosenKind(on), ring && on) {
-		m.keys = false
-		g.setReducedMotion(true)
-	}
-	y := r.Y + r.H + 10
-	y += k.Lines(left+4, y, wide-8, reducedMotionDescription, ui.Body, ui.Plain, ui.TextDim)
-	k.Label(left+4, y+24, "More settings are coming.", ui.Body, ui.Plain, ui.TextDim)
-	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Change"}, {key: "Enter", words: "Change"}, {key: "Mouse", words: "Click"}})
+	row("MOTION", setReducedMotion, "Reduced motion", "Off", "On", settingButton, reducedMotionDescription)
+	row("CAMERA", setCameraView, "Camera view", "First person", "Third person", viewButton, cameraViewDescription)
+	k.Label(left+4, y, "More settings are coming.", ui.Body, ui.Plain, ui.TextDim)
+	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {arrows: []ui.Arrow{ui.ArrowUp, ui.ArrowDown}, words: "Move"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Change"}, {key: "Enter", words: "Change"}, {key: "Mouse", words: "Click"}})
 }
 
 // chosenKind gives the look of an Off or On button: gold for the one

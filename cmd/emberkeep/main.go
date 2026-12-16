@@ -1084,6 +1084,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		win.Restore(winkeep.GamePath())
 		g.keepAt = settingsPath()
 		g.settings = loadSettings(g.keepAt)
+		g.third = g.third || g.settings.ThirdPerson // -third starts in third person whatever the setting
 		defer func() {
 			if err := winkeep.Save(winkeep.GamePath(), win.Kept()); err != nil {
 				glog.Printf("could not keep the window: %v", err)
