@@ -28,7 +28,7 @@
     {
       "id": "place_training_grounds",
       "name": "Training grounds",
-      "icon": "arena",
+      "icon": "target",
       "chips": ["Arena"],
       "summary": "An arena with a target to practise on.",
       "body": "A sand arena behind stone walls, with a target to practise on. Nothing here can hurt you. Press T to go home.",

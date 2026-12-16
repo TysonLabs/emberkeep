@@ -1,0 +1,218 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/TysonLabs/emberkeep/internal/codex"
+)
+
+// The Codex pane of the game menu: the categories at the left, the
+// entries of one as tiles at the right, a page for one entry, and search.
+// The design is issue #89; see "Codex" in docs/ui.md.
+
+// Which pane of the game menu shows.
+const (
+	paneHub = iota
+	paneCodex
+)
+
+// Where the keys are in the Codex.
+const (
+	onList    = iota // the categories
+	onTiles          // the entries of a category
+	onSearch         // the search box: what is typed goes there
+	onResults        // what search found
+	onPage           // an entry's page: Left and Right turn pages
+	onLinks          // an entry's "See also" links
+)
+
+// codexView is the state of the Codex pane.
+type codexView struct {
+	cat   int          // the category shown, in the book's order
+	on    int          // where the keys are
+	tile  int          // the tile the keys are on
+	hit   int          // the search result the keys are on
+	link  int          // the link the keys are on, among those that can be used
+	text  string       // what is in the search box
+	entry *codex.Entry // the page open, or nil
+	cols  int          // tiles in a row, as last drawn
+}
+
+// openCodex shows the Codex, on the first category.
+func (g *game) openCodex() {
+	g.menu.pane = paneCodex
+	g.menu.codex = codexView{on: onList, cols: 4}
+}
+
+// codexBack goes back one level: an entry to where it was opened from,
+// search text is cleared, and the Codex goes back to the hub.
+func (g *game) codexBack() {
+	v := &g.menu.codex
+	switch {
+	case v.entry != nil:
+		v.tile, v.entry, v.on = v.entry.Index(), nil, onTiles
+		if v.text != "" {
+			v.on = onResults
+		}
+	case v.text != "":
+		v.text, v.hit, v.on = "", 0, onList
+	default:
+		g.menu.pane, g.menu.row = paneHub, rowCodex
+	}
+}
+
+// links gives an entry's links that can be followed: those to entries the
+// player has found.
+func links(e *codex.Entry, f codex.Found) []*codex.Entry {
+	var out []*codex.Entry
+	for _, id := range e.SeeAlso {
+		if to := codexBook.Entry(id); to != nil && f[id] {
+			out = append(out, to)
+		}
+	}
+	return out
+}
+
+// open opens an entry's page.
+func (v *codexView) open(e *codex.Entry) {
+	for i, c := range codexBook.Categories {
+		if c == e.Category {
+			v.cat = i
+		}
+	}
+	v.entry, v.tile, v.link, v.on = e, e.Index(), 0, onPage
+}
+
+// press moves the Codex by the keys.
+func (v *codexView) press(k menuKeys, f codex.Found) {
+	cats := codexBook.Categories
+	if len(cats) == 0 {
+		return
+	}
+	v.cat = min(max(v.cat, 0), len(cats)-1)
+	entries := cats[v.cat].Entries
+	if v.cols < 1 {
+		v.cols = 1
+	}
+	if e := v.entry; e != nil {
+		near := links(e, f)
+		i := e.Index()
+		switch {
+		case k.left && i > 0:
+			v.open(e.Category.Entries[i-1])
+		case k.right && i+1 < len(e.Category.Entries):
+			v.open(e.Category.Entries[i+1])
+		case (k.next || k.back) && len(near) > 0:
+			switch {
+			case v.on != onLinks:
+				v.on, v.link = onLinks, 0
+			case k.next:
+				v.link = (v.link + 1) % len(near)
+			default:
+				v.link = (v.link + len(near) - 1) % len(near)
+			}
+		case k.choose && v.on == onLinks && v.link < len(near):
+			v.open(near[v.link])
+		}
+		return
+	}
+	switch v.on {
+	case onList:
+		switch {
+		case k.up && v.cat > 0:
+			v.cat, v.tile = v.cat-1, 0
+		case k.down && v.cat+1 < len(cats):
+			v.cat, v.tile = v.cat+1, 0
+		case k.right || k.choose:
+			v.on, v.tile = onTiles, 0
+		case k.next:
+			v.on = onSearch
+		}
+	case onTiles:
+		v.tile = min(max(v.tile, 0), len(entries)-1)
+		switch {
+		case k.left && v.tile%v.cols == 0, k.back:
+			v.on = onList
+		case k.left:
+			v.tile--
+		case k.right && v.tile+1 < len(entries):
+			v.tile++
+		case k.up && v.tile-v.cols >= 0:
+			v.tile -= v.cols
+		case k.down && v.tile+v.cols < len(entries):
+			v.tile += v.cols
+		case k.choose:
+			v.open(entries[v.tile])
+		case k.next:
+			v.on = onSearch
+		}
+	case onSearch:
+		switch {
+		case (k.down || k.choose) && len(codexBook.Search(f, v.text)) > 0:
+			v.on, v.hit = onResults, 0
+		case k.next, k.back:
+			v.on = onList
+		}
+	case onResults:
+		found := codexBook.Search(f, v.text)
+		v.hit = min(max(v.hit, 0), len(found)-1)
+		switch {
+		case len(found) == 0, k.up && v.hit == 0, k.next, k.back:
+			v.on = onSearch
+		case k.up:
+			v.hit--
+		case k.down && v.hit+1 < len(found):
+			v.hit++
+		case k.choose:
+			v.open(found[v.hit])
+		}
+	}
+}
+
+// howToFind says in plain words what finds an entry.
+func howToFind(e *codex.Entry) string {
+	switch e.Unlock.Type {
+	case codex.HoldWeapon:
+		return "Hold or use this weapon to add it to your Codex."
+	case codex.EnterPlace:
+		return "Go there to add it to your Codex."
+	case codex.HitEnemy:
+		return "Land a blow on it to add it to your Codex."
+	case codex.PlaceBlock:
+		return "Place a block of it to add it to your Codex."
+	case codex.SeeSeason:
+		return "Live through this season to add it to your Codex."
+	}
+	return "Keep playing to add it to your Codex."
+}
+
+// pageOf says which page of its category an entry is: "1 of 16".
+func pageOf(e *codex.Entry) string {
+	return fmt.Sprintf("%d of %d", e.Index()+1, len(e.Category.Entries))
+}
+
+// showMenu opens what the -menu flag names, for a picture.
+func showMenu(g *game, what string) {
+	g.escape()
+	switch what {
+	case "ask":
+		g.choose(rowExit)
+	case "codex", "entry", "locked", "search":
+		g.choose(rowCodex)
+		v := &g.menu.codex
+		switch what {
+		case "codex":
+			v.on = onTiles
+		case "entry":
+			if e := codexBook.Entry("sword_and_shield"); e != nil {
+				v.open(e)
+			}
+		case "locked":
+			if e := codexBook.Entry("place_training_grounds"); e != nil {
+				v.open(e)
+			}
+		case "search":
+			v.text, v.on = "sword", onSearch
+		}
+	}
+}

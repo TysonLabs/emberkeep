@@ -24,7 +24,29 @@ const (
 	IconFlag
 	IconGear
 	IconDoor
+	IconSword
+	IconShield
+	IconSkull
+	IconTarget
+	IconBlock
+	IconHexagon
+	IconFlame
+	IconMap
+	IconLock
+	IconSearch
 )
+
+// iconNames are the names data files give icons by.
+var iconNames = map[string]Icon{
+	"play": IconPlay, "book": IconBook, "chart": IconChart, "trophy": IconTrophy,
+	"flag": IconFlag, "gear": IconGear, "door": IconDoor, "sword": IconSword,
+	"shield": IconShield, "skull": IconSkull, "target": IconTarget, "block": IconBlock,
+	"hexagon": IconHexagon, "flame": IconFlame, "map": IconMap, "lock": IconLock,
+	"search": IconSearch,
+}
+
+// IconNamed gives the icon a data file names, or NoIcon.
+func IconNamed(name string) Icon { return iconNames[name] }
 
 // The sizes of a menu row, in design units.
 const (
@@ -103,7 +125,13 @@ func (k *Kit) MenuRow(r Rect, row Row) (used bool) {
 // Choice draws a button that only the pointer uses, and reports whether it
 // was used. marked draws the focus ring: the keys are on it.
 func (k *Kit) Choice(r Rect, label string, kind Kind, marked bool) bool {
-	s, used := k.pointed(r, true)
+	return k.ChoiceIf(r, label, kind, true, marked)
+}
+
+// ChoiceIf is Choice for a button that may not be usable now: can false
+// draws it disabled, and the pointer cannot use it.
+func (k *Kit) ChoiceIf(r Rect, label string, kind Kind, can, marked bool) bool {
+	s, used := k.pointed(r, can)
 	body, edge, word := buttonColours(kind, s)
 	if s == pressed {
 		r.Y++
@@ -218,6 +246,48 @@ func (k *Kit) Icon(x, y, side float32, i Icon, c color.RGBA) {
 		}
 		rl.DrawCircleV(mid, k.px(side*0.32), c)
 		rl.DrawCircleV(mid, k.px(side*0.13), PanelRaised)
+	case IconSword:
+		rl.DrawLineEx(p(0.22, 0.78), p(0.84, 0.16), k.px(side*0.1), c)
+		rl.DrawLineEx(p(0.14, 0.58), p(0.42, 0.86), k.px(side*0.08), c)
+		rl.DrawLineEx(p(0.1, 0.9), p(0.24, 0.76), k.px(side*0.1), c)
+	case IconShield:
+		rl.DrawLineEx(p(0.18, 0.14), p(0.82, 0.14), thick, c)
+		rl.DrawLineEx(p(0.18, 0.14), p(0.18, 0.5), thick, c)
+		rl.DrawLineEx(p(0.82, 0.14), p(0.82, 0.5), thick, c)
+		rl.DrawLineEx(p(0.18, 0.5), p(0.5, 0.88), thick, c)
+		rl.DrawLineEx(p(0.82, 0.5), p(0.5, 0.88), thick, c)
+	case IconSkull:
+		rl.DrawCircleV(p(0.5, 0.42), k.px(side*0.32), c)
+		box(0.32, 0.6, 0.36, 0.24)
+		rl.DrawCircleV(p(0.38, 0.44), k.px(side*0.08), PanelRaised)
+		rl.DrawCircleV(p(0.62, 0.44), k.px(side*0.08), PanelRaised)
+	case IconTarget:
+		rl.DrawRing(p(0.5, 0.5), k.px(side*0.32), k.px(side*0.42), 0, 360, 32, c)
+		rl.DrawRing(p(0.5, 0.5), k.px(side*0.12), k.px(side*0.2), 0, 360, 24, c)
+	case IconBlock:
+		rl.DrawTriangle(p(0.5, 0.1), p(0.12, 0.3), p(0.88, 0.3), c)
+		rl.DrawTriangle(p(0.12, 0.3), p(0.5, 0.5), p(0.88, 0.3), c)
+		box(0.12, 0.34, 0.36, 0.5)
+		box(0.52, 0.34, 0.36, 0.5)
+	case IconHexagon:
+		for t := 0; t < 6; t++ {
+			a0, a1 := float64(t)*math.Pi/3+math.Pi/6, float64(t+1)*math.Pi/3+math.Pi/6
+			rl.DrawLineEx(p(0.5+0.4*float32(math.Cos(a0)), 0.5+0.4*float32(math.Sin(a0))),
+				p(0.5+0.4*float32(math.Cos(a1)), 0.5+0.4*float32(math.Sin(a1))), thick, c)
+		}
+	case IconFlame:
+		rl.DrawCircleV(p(0.5, 0.64), k.px(side*0.26), c)
+		rl.DrawTriangle(p(0.5, 0.08), p(0.25, 0.6), p(0.75, 0.6), c)
+	case IconMap:
+		rl.DrawCircleV(p(0.5, 0.38), k.px(side*0.26), c)
+		rl.DrawTriangle(p(0.26, 0.46), p(0.5, 0.92), p(0.74, 0.46), c)
+		rl.DrawCircleV(p(0.5, 0.38), k.px(side*0.1), PanelRaised)
+	case IconLock:
+		rl.DrawRing(p(0.5, 0.4), k.px(side*0.16), k.px(side*0.24), 180, 360, 16, c)
+		box(0.22, 0.42, 0.56, 0.46)
+	case IconSearch:
+		rl.DrawRing(p(0.42, 0.42), k.px(side*0.22), k.px(side*0.3), 0, 360, 24, c)
+		rl.DrawLineEx(p(0.62, 0.62), p(0.88, 0.88), k.px(side*0.12), c)
 	case IconDoor:
 		outline(0.12, 0.1, 0.45, 0.8)
 		box(0.4, 0.46, 0.42, 0.08)
@@ -233,4 +303,93 @@ func (k *Kit) SolidFrame(r Rect) {
 	solid.A = 0xFF
 	k.fill(r, solid)
 	k.Frame(r)
+}
+
+// Chip draws a small outlined label in a colour, and gives its width.
+func (k *Kit) Chip(x, y float32, text string, c color.RGBA) float32 {
+	w := k.Measure(text, Small, Strong) + 4*Grid
+	r := Rect{x, y, w, 6 * Grid}
+	k.fill(r, faded(c, 0.12))
+	k.line(r, BorderWidth, c)
+	k.LabelIn(r, text, Small, Strong, c)
+	return w
+}
+
+// ChipWidth gives the width of a chip without drawing it.
+func (k *Kit) ChipWidth(text string) float32 { return k.Measure(text, Small, Strong) + 4*Grid }
+
+// ChipButton draws a chip the pointer can use, and reports whether it was.
+// can false draws it dim and unusable; marked draws the focus ring.
+func (k *Kit) ChipButton(x, y float32, text string, can, marked bool) bool {
+	r := Rect{x, y, k.ChipWidth(text), 6 * Grid}
+	s, used := k.pointed(r, can)
+	c := Gold
+	switch {
+	case !can:
+		c = TextDim
+	case s == hovered || s == pressed:
+		c = lit(Gold, 0.3)
+	}
+	k.Chip(x, y, text, c)
+	if marked && can {
+		k.ring(r)
+	}
+	return used
+}
+
+// Search draws a search box. It takes what is typed while on, and reports
+// whether the pointer pressed it. An empty box shows its hint.
+func (k *Kit) Search(r Rect, text *string, on bool, hint string) (pressed bool) {
+	_, pressed = k.pointed(r, true)
+	if on {
+		t := []rune(*text)
+		for _, c := range k.typed {
+			if len(t) < 40 && c >= 32 {
+				t = append(t, c)
+			}
+		}
+		if k.erase && len(t) > 0 {
+			t = t[:len(t)-1]
+		}
+		*text = string(t)
+	}
+	k.fill(r, Well)
+	edge := Border
+	if on {
+		edge = Gold
+	}
+	k.line(r, BorderWidth, edge)
+	k.Icon(r.X+4*Grid, r.Y+(r.H-5*Grid)/2, 5*Grid, IconSearch, TextDim)
+	tx, ty := r.X+11*Grid, r.Y+(r.H-float32(Body))/2-1
+	if *text == "" {
+		k.Label(tx, ty, hint, Body, Plain, TextDim)
+	} else {
+		k.Label(tx, ty, *text, Body, Plain, Text)
+	}
+	if on && int(k.caretT*2)%2 == 0 {
+		cx := tx + k.Measure(*text, Body, Plain) + 1
+		rl.DrawRectangleRec(k.rec(Rect{cx, ty, 2, float32(Body)}), Gold)
+	}
+	return pressed
+}
+
+// Box draws a box with a body and an edge.
+func (k *Kit) Box(r Rect, body, edge color.RGBA, width float32) {
+	k.fill(r, body)
+	k.line(r, width, edge)
+}
+
+// Swatch draws a square of a colour with a darker edge: a block's colour.
+func (k *Kit) Swatch(r Rect, c color.RGBA) {
+	dark := color.RGBA{c.R / 2, c.G / 2, c.B / 2, 0xFF}
+	rl.DrawRectangleRec(k.rec(r), c)
+	rl.DrawRectangleLinesEx(k.rec(r), k.px(2), dark)
+}
+
+// Pressed reports whether the pointer used a box this frame, for a part
+// the caller draws itself; can false never does. over says the pointer is
+// on it.
+func (k *Kit) Pressed(r Rect, can bool) (used, over bool) {
+	s, used := k.pointed(r, can)
+	return used, s == hovered || s == pressed
 }

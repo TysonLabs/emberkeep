@@ -19,7 +19,7 @@
         "type": "place_block",
         "target": "planks"
       },
-      "locked_hint": "Place a block of it to add it to your Codex.",
+      "locked_hint": "It is on your build bar.",
       "order": 1
     },
     {
@@ -34,7 +34,7 @@
         "type": "place_block",
         "target": "brick"
       },
-      "locked_hint": "Place a block of it to add it to your Codex.",
+      "locked_hint": "It is on your build bar.",
       "order": 2
     },
     {
@@ -49,7 +49,7 @@
         "type": "place_block",
         "target": "stone"
       },
-      "locked_hint": "Place a block of it to add it to your Codex.",
+      "locked_hint": "It is on your build bar.",
       "order": 3
     },
     {
@@ -64,7 +64,7 @@
         "type": "place_block",
         "target": "dirt"
       },
-      "locked_hint": "Place a block of it to add it to your Codex.",
+      "locked_hint": "It is on your build bar.",
       "order": 4
     },
     {
@@ -79,7 +79,7 @@
         "type": "place_block",
         "target": "grass"
       },
-      "locked_hint": "Place a block of it to add it to your Codex.",
+      "locked_hint": "It is on your build bar.",
       "order": 5
     },
     {
@@ -94,7 +94,7 @@
         "type": "place_block",
         "target": "sand"
       },
-      "locked_hint": "Place a block of it to add it to your Codex.",
+      "locked_hint": "It is on your build bar.",
       "order": 6
     },
     {
@@ -109,7 +109,7 @@
         "type": "place_block",
         "target": "log"
       },
-      "locked_hint": "Place a block of it to add it to your Codex.",
+      "locked_hint": "It is on your build bar.",
       "order": 7
     },
     {
@@ -124,7 +124,7 @@
         "type": "place_block",
         "target": "leaves"
       },
-      "locked_hint": "Place a block of it to add it to your Codex.",
+      "locked_hint": "It is on your build bar.",
       "order": 8
     }
   ]

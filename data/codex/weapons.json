@@ -1,28 +1,64 @@
 {
   "$schema_version": 1,
-  "category": {"id": "weapons", "name": "Weapons", "icon": "sword", "order": 1},
+  "category": {
+    "id": "weapons",
+    "name": "Weapons",
+    "icon": "sword",
+    "order": 1
+  },
   "entries": [
     {
       "id": "sword_and_shield",
       "name": "Sword and shield",
       "icon": "shield",
-      "chips": ["Melee", "Weapon"],
+      "chips": [
+        "Melee",
+        "Weapon"
+      ],
       "summary": "The weapon for the front of a group.",
       "body": "The weapon for the front of a group. It is built to hold enemies and take their hits, and it is the one a party wants its melee player to bring to a dungeon. Alone, the shield keeps its holder standing.",
       "facts": [
-        {"label": "Family", "value": "Melee"},
-        {"label": "Best at", "value": "Guarding"},
-        {"label": "Swing", "value": "10 harm"},
-        {"label": "Shield slam", "value": "25 harm, waits 6 s"}
+        {
+          "label": "Family",
+          "value": "Melee"
+        },
+        {
+          "label": "Best at",
+          "value": "Guarding"
+        },
+        {
+          "label": "Swing",
+          "value": "10 harm"
+        },
+        {
+          "label": "Shield slam",
+          "value": "25 harm, waits 6 s"
+        }
       ],
       "skills": [
-        {"name": "Swing", "note": "A sweep of the sword in front of you."},
-        {"name": "Shield slam", "note": "Drive the shield into what stands in front of you."}
+        {
+          "name": "Swing",
+          "note": "A sweep of the sword in front of you.",
+          "icon": "sword"
+        },
+        {
+          "name": "Shield slam",
+          "note": "Drive the shield into what stands in front of you.",
+          "icon": "shield"
+        }
       ],
-      "unlock": {"type": "hold_weapon", "target": "sword_and_shield"},
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "sword_and_shield"
+      },
       "locked_hint": "Every player starts with one.",
-      "locked_chips": ["Melee"],
-      "see_also": ["family_melee", "place_training_grounds"],
+      "locked_chips": [
+        "Melee"
+      ],
+      "see_also": [
+        "family_melee",
+        "place_training_grounds"
+      ],
       "order": 1
     }
   ]

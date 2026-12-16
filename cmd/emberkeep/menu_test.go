@@ -67,8 +67,12 @@ func TestTheKeysSkipRowsNotBuilt(t *testing.T) {
 	g := fighter()
 	g.escape()
 	g.press(menuKeys{down: true})
-	if g.menu.row != rowExit || !g.menu.keys {
-		t.Fatalf("Down from Resume went to row %d, want Save and Exit", g.menu.row)
+	if g.menu.row != rowCodex || !g.menu.keys {
+		t.Fatalf("Down from Resume went to row %d, want the Codex", g.menu.row)
+	}
+	g.press(menuKeys{down: true})
+	if g.menu.row != rowExit {
+		t.Fatalf("Down from the Codex went to row %d, want Save and Exit (the rows between are not built)", g.menu.row)
 	}
 	g.press(menuKeys{down: true})
 	if g.menu.row != rowResume {
@@ -78,10 +82,11 @@ func TestTheKeysSkipRowsNotBuilt(t *testing.T) {
 	if g.menu.row != rowExit {
 		t.Errorf("Shift+Tab from Resume went to %d", g.menu.row)
 	}
-	g.choose(rowCodex)
+	g.choose(rowProgress)
 	if g.menu.row != rowExit || g.menu.asking {
 		t.Error("a row not built yet could be chosen")
 	}
+	g.press(menuKeys{up: true})
 	g.press(menuKeys{up: true})
 	g.press(menuKeys{choose: true})
 	if g.menu.open {
@@ -92,7 +97,7 @@ func TestTheKeysSkipRowsNotBuilt(t *testing.T) {
 func TestLeavingNeedsTheSecondChoice(t *testing.T) {
 	g := fighter()
 	g.escape()
-	g.press(menuKeys{down: true})
+	g.press(menuKeys{up: true})
 	g.press(menuKeys{choose: true})
 	g.press(menuKeys{choose: true}) // Enter right away keeps the player in
 	if g.menu.quit || g.menu.asking || !g.menu.open || g.menu.row != rowExit {
