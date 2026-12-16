@@ -1,11 +1,28 @@
 package main
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
+
+func TestEveryViewSaysEscOpensTheMenu(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		game game
+	}{
+		{"first person", game{}},
+		{"third person", game{third: true}},
+		{"flying", game{flying: true}},
+	} {
+		help := c.game.controlHelp()
+		if !strings.Contains(help, "Esc menu") {
+			t.Errorf("%s help does not say Esc menu: %q", c.name, help)
+		}
+	}
+}
 
 func TestEscOpensTheMenuAndClosesTheInnermostThing(t *testing.T) {
 	g := fighter()

@@ -437,6 +437,17 @@ func (g *game) wantsMouse(toggled bool) bool {
 	return toggled
 }
 
+// controlHelp is the first line of the debug help for the current view.
+func (g *game) controlHelp() string {
+	if g.flying {
+		return "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc menu"
+	}
+	if g.third {
+		return "Esc menu   Hold right mouse turn   Hold left mouse look round   Both run   W S walk   A D turn   Q E sidestep   Space jump   Ctrl sprint   Shift roll   V first person   F fly"
+	}
+	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc menu"
+}
+
 // controls reads the third-person steering for this frame.
 func (g *game) controls() view.Steering {
 	return view.Steer(view.Controls{
@@ -1292,14 +1303,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 		}
 
-		help := "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc menu"
+		help := g.controlHelp()
 		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		if g.third {
-			help = "Hold right mouse turn   Hold left mouse look round   Both run   W S walk   A D turn   Q E sidestep   Space jump   Ctrl sprint   Shift roll   V first person   F fly"
 			tools = "Left click break   Right click place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		}
 		if g.flying {
-			help = "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc menu"
 			tools = "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		}
 		tools = strings.Replace(tools, "B brush size", "R brush size", 1) + "   B fighting mode"
