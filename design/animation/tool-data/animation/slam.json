@@ -94,13 +94,13 @@
         "name": "hit",
         "ease": "out",
         "left": {
-          "forward": 0.0,
-          "up": 0.42,
-          "out": -0.55,
-          "yaw": 20.0,
-          "roll": -10.5,
+          "forward": 0.15,
+          "up": 0.3,
+          "out": -0.2,
+          "yaw": 0.0,
+          "roll": -6.0,
           "pitch": 0.0,
-          "scale": 0.75
+          "scale": 1.0
         },
         "right": {
           "up": -1.6,
@@ -115,7 +115,7 @@
           "Wrist": -40,
           "ArmL": 60.0,
           "ArmOutL": 0.0,
-          "ElbowL": 105.0
+          "ElbowL": 75.0
         }
       },
       {
