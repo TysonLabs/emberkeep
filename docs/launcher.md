@@ -157,7 +157,8 @@ make build
 | `-dir <folder>` | Keep the game in this folder |
 | `-from <address>` | Ask this address for releases. It must be `https`, except an address on this computer. A redirect to an address that breaks this rule is not followed |
 | `-snap <file>` | Save a picture of the window once the check has ended, and exit |
-| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `join`, `host`, or `hosting`, which starts a server for the picture |
+| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `join`, `host`, `files`, `backups`, `worlds`, or `hosting`, which starts a server for the picture |
+| `-size <W>x<H>` | With `-snap`: the window's size, such as `1024x600` (at least 1024x600) |
 
 ## Where the game is kept
 

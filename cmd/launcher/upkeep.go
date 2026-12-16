@@ -59,6 +59,13 @@ func (u *ui) goBack(version string) bool {
 	}
 	llog.Printf("version %s did not start: going back to version %s", version, prev)
 	u.say("Version "+version+" did not start on this computer. The launcher went back to version "+prev+". Press PLAY.", true)
+	// Reject changes the version in use before the check below starts. Keep
+	// the status in step with the store so the shell cannot call the rejected
+	// version up to date in the meantime (or forever when later checks are
+	// unavailable).
+	if v, path, ok := u.f.installed(); ok {
+		u.f.set(status{stage: ready, version: v, path: path, server: u.f.serverPath(), rejected: version, note: held(version, v)})
+	}
 	u.f.again()
 	return true
 }
