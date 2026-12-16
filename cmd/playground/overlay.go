@@ -114,6 +114,21 @@ func (v *viewer) drawBar() {
 		if a.Reach > 0 {
 			rl.DrawRectangleRec(rl.NewRectangle(x(start+a.HitTime())-2, r.Y-5, 4, r.Height+10), hitInk)
 		}
+		// The keys of the clip, as diamonds above the bar; the one at the
+		// time shown is larger.
+		_, now, editing := v.editing()
+		for _, k := range a.Keys {
+			at := k.At
+			if hold := v.clip.fx.hold(a); hold > 0 && at > a.HitTime()+nearly {
+				at += hold
+			}
+			size := float32(4)
+			if editing && math.Abs(k.At-now) < 0.0005 {
+				size = 7
+			}
+			c := rl.NewVector2(x(start+at), r.Y-14)
+			rl.DrawPoly(c, 4, size, 0, jointInk)
+		}
 	}
 	now := x(v.clock)
 	rl.DrawTriangle(rl.NewVector2(now, r.Y-2), rl.NewVector2(now-6, r.Y-10), rl.NewVector2(now+6, r.Y-10), ink)
@@ -130,9 +145,15 @@ func (v *viewer) drawBar() {
 func (v *viewer) readout() {
 	if v.posed.on {
 		const size = 28
-		rl.DrawText("POSING", int32(rl.GetScreenWidth())-16-rl.MeasureText("POSING", size), 12, size, jointInk)
+		right := int32(rl.GetScreenWidth()) - 16 - int32(panelRect(rl.GetScreenWidth()).Width) - 16
+		rl.DrawText("POSING", right-rl.MeasureText("POSING", size), 12, size, jointInk)
+		for i, l := range v.clipWords() {
+			rl.DrawText(l, right-rl.MeasureText(l, 18), int32(46+i*22), 18, ink)
+		}
+		v.drawEditNotes(right)
 		return
 	}
+	v.drawEditNotes(int32(rl.GetScreenWidth()) - 16)
 	if v.clip == nil || v.beast.Kind != nil {
 		return
 	}

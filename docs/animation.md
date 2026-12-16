@@ -200,8 +200,10 @@ work there to begin with) and commit them.
 
 ## Changing a clip or a setting
 
-Until the playground can save, edit the JSON, with `-data` to see it at
-once. A test
+Edit a clip in the playground and save it into a `-data` folder (see
+"Editing a clip" in [the playground](playground.md)), or edit the JSON by
+hand, with `-data` to see it at once. The effect settings are edited by
+hand for now. A test
 (`TestTheClipFilesPlayAsTheGameDid` in `internal/pose`) checks that each
 file still plays exactly as the code did before clip files. When an action
 is re-posed on purpose, take it out of that test's `legacy` table.

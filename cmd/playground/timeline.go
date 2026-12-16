@@ -156,7 +156,20 @@ func (c *clip) marks() []float64 {
 		out = append(out, a.HitTime())
 	}
 	ends := c.phaseEnds()
-	return append(out, ends[1], ends[2])
+	out = append(out, ends[1], ends[2])
+	// The keys of the clip, later by the hold after the hit, as the time
+	// line lays them out.
+	hold := c.fx.hold(a)
+	for _, k := range a.Keys {
+		at := k.At
+		if hold > 0 && at > a.HitTime()+nearly {
+			at += hold
+		}
+		if !slices.ContainsFunc(out, func(m float64) bool { return math.Abs(m-at) < nearly }) {
+			out = append(out, at)
+		}
+	}
+	return out
 }
 
 // phaseEnds gives the end of the wind-up, strike and recovery on the

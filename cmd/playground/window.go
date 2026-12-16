@@ -106,6 +106,8 @@ type viewer struct {
 	looked  float64 // seconds since the last look at the folder
 	trouble string  // what the last read of the folder reported
 
+	ed editor // the clip editor
+
 	dataTrouble string  // a mistake in the -data folder, until it is mended
 	dataNote    float64 // seconds the window still says the -data folder was read
 }
@@ -268,6 +270,8 @@ func (v *viewer) keys() {
 		v.typeKeys() // every key goes to the number until it is entered
 		return
 	}
+	v.editKeys()
+	mod := modDown()
 	if rl.IsKeyPressed(rl.KeyP) {
 		v.togglePose()
 	}
@@ -314,21 +318,21 @@ func (v *viewer) keys() {
 			v.jump(v.clip.nextMark(v.clock, false))
 		case rl.IsKeyPressed(rl.KeyLeftBracket):
 			v.jump(v.clip.nextMark(v.clock, true))
-		case rl.IsKeyPressed(rl.KeyH):
+		case !mod && rl.IsKeyPressed(rl.KeyH):
 			v.jumpToHit()
 		case rl.IsKeyPressed(rl.KeyHome):
 			v.restart()
 		}
 	}
 	for i, angle := range presetAngles {
-		if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
+		if !mod && rl.IsKeyPressed(int32(rl.KeyOne+i)) {
 			v.cam.angle = angle
 		}
 	}
 	if rl.IsKeyPressed(rl.KeyB) {
 		v.bones = (v.bones + 1) % 3
 	}
-	if rl.IsKeyPressed(rl.KeyS) {
+	if !mod && rl.IsKeyPressed(rl.KeyS) {
 		v.slow = !v.slow
 	}
 	if rl.IsKeyPressed(rl.KeyL) {
@@ -337,7 +341,7 @@ func (v *viewer) keys() {
 	if rl.IsKeyPressed(rl.KeyW) {
 		v.nextHold()
 	}
-	if rl.IsKeyPressed(rl.KeyF) {
+	if !mod && rl.IsKeyPressed(rl.KeyF) {
 		v.part = turn(v.part, 1, len(focusNames))
 	}
 	if rl.IsKeyPressed(rl.KeyC) {
@@ -446,7 +450,8 @@ func (v *viewer) jumpToHit() {
 // settled.
 func (v *viewer) look(dt float64) {
 	v.dataNote = max(0, v.dataNote-dt)
-	if devData != nil {
+	v.ed.noteFor = max(0, v.ed.noteFor-dt)
+	if devData != nil && len(v.ed.dirty) == 0 { // unsaved edits are not read over
 		read, err := devData.Poll(dt)
 		switch {
 		case err != nil:
@@ -568,6 +573,14 @@ var poseHelp = []string{
 	"enter  type a value",
 	"backspace  put it back (shift: every joint)",
 	"cmd C or ctrl C  copy the joints as a table",
+	"K  key the pose here (in an action)",
+	"U  leave the joint to the movement, in the key here",
+	"delete  delete the key here",
+	"I  the easing from the key before",
+	"alt left, right  move the key here (shift 1 ms)",
+	"ctrl H, 1, 2, 3  hit, wind-up end, strike end, end here",
+	"ctrl F  upper or whole body",
+	"ctrl Z, ctrl Y  undo, redo;  ctrl S  save to -data",
 	"P  back to the movement",
 }
 
@@ -645,6 +658,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			v.look(dt)
 		}
 		v.advance(dt)
+		v.followClock()
 
 		m := &v.models[v.model]
 		who := &figure.Figure{Model: m, Sun: v.sun}

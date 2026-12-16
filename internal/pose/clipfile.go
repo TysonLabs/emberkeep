@@ -123,11 +123,7 @@ func readClip(name string, b []byte) (*Action, error) {
 		}
 		a.Keys = append(a.Keys, k)
 	}
-	for side, names := range armJoints {
-		for i := range a.Keys {
-			a.Arms[side] = a.Arms[side] || a.Keys[i].setsAny(names[:]...)
-		}
-	}
+	a.derive()
 	return a, nil
 }
 

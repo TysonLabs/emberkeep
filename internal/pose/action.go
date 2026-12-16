@@ -178,6 +178,15 @@ func (a *Animator) advanceAction(dt float64) {
 }
 
 // overlay lays the action over a pose of the body.
+// Under gives the pose of the movement alone, without the action laid over
+// it: what a joint a key leaves out follows. The clip editor keys a pose
+// against it.
+func (a *Animator) Under() Pose {
+	c := *a
+	c.act = nil
+	return c.Pose()
+}
+
 func (a *Animator) overlay(p *Pose) {
 	if a.act != nil {
 		lay(a.act.Keys, a.actAt, p)

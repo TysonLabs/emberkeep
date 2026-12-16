@@ -112,8 +112,55 @@ blocks. The skeleton shows, with the chosen joint in red.
   arm out to the side (`ArmOut`) never go below 0. A value past a limit is
   set to the limit. So a design value of `ArmOutR -80` shows as 0: the
   game cannot put the arm across the body that way yet.
-- Posing does not change the movement or save anything yet. Saving clips
-  comes in phase 2 of issue #131.
+- Posing a movement that is not an action (a walk, a jump) changes
+  nothing and saves nothing. Posing an action can change its clip: see
+  "Editing a clip".
+
+### Editing a clip
+
+Pose at a moment of an action (`slash`, `slam`, `cast` and the rest) to
+change its clip: its keys, their easing and its timing. Every change plays
+at once, with the hit preview (E) and in sheets, and can be taken back.
+Start the playground with `-data DIR` to save (see "Trying changes
+without building the game" in [Clip files](animation.md)).
+
+The bar shows each key of the clip as a gold diamond above it; the key at
+the moment shown is larger. `]` and `[` stop on each key as well as at the
+ends of the phases and the hit. While posing an action, the top right says
+the key at the moment shown (or the keys either side), its easing, and the
+action's timing. In the joints' panel a dot marks a joint the key here
+sets, and a grey value a joint it leaves to the movement under the action.
+
+| Key | What it does |
+|---|---|
+| K | Key the joints set by hand into the key at the moment shown. With no key here, it makes one: a new key holds the pose as it is now, so adding one does not change how the action looks |
+| U | Leave the chosen joint to the movement, in the key here |
+| Delete | Delete the key here. The first and the last keys stay |
+| I | Change the easing from the key before the moment shown: in-out, linear, in, out, hold |
+| Alt Left, Alt Right | Move the key here by 10 ms; with Shift by 1 ms. The time goes with it |
+| Ctrl H | Move the hit to the moment shown. It stays in the strike |
+| Ctrl 1, Ctrl 2, Ctrl 3 | End the wind-up, the strike or the whole action at the moment shown. Ending the wind-up keeps where the strike ends; a hit outside the strike moves into it |
+| Ctrl F | The upper body only (the legs walk on under it), or the whole body, with the legs and the hips |
+| Ctrl Z, Ctrl Y (or Ctrl Shift Z) | Undo, redo |
+| Ctrl S | Save the clips changed into the `-data` folder |
+
+Cmd works in place of Ctrl on a Mac.
+
+- A change that would make a clip the game cannot read is refused, with
+  the reason at the top right, and nothing changes: a key past the next
+  one, a hit outside the strike, a leg joint while only the upper body is
+  keyed, and so on.
+- The time cannot move away from a pose set by hand and not keyed: press
+  K to key it, or Shift Backspace to drop it.
+- Times are kept to whole milliseconds.
+- Changes live in the window until they are saved. The top right lists
+  the actions not saved. While any are, the `-data` folder is not read
+  again, so a change is never read over.
+- Save writes each changed clip whole, as the game reads it, after
+  checking it reads back. A `-data` folder with no `animation` folder gets
+  one with every clip, as the folder is read whole.
+- What an action hits (its reach and its shape) is not in a clip, and is
+  not changed here.
 
 ### Previewing a hit
 

@@ -113,6 +113,7 @@ func (v *viewer) togglePose() {
 	v.posed.start(v.anim.Pose(), v.describe())
 	v.posed.paused = paused
 	v.paused = true
+	v.ed.posedAt = v.clock
 }
 
 // poseKeys acts on the keys that set the pose.
@@ -127,7 +128,8 @@ func (v *viewer) poseKeys() {
 	if pressed(rl.KeyUp) {
 		v.posed.choose(-1)
 	}
-	if by := btoi(pressed(rl.KeyRight)) - btoi(pressed(rl.KeyLeft)); by != 0 {
+	alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
+	if by := btoi(pressed(rl.KeyRight)) - btoi(pressed(rl.KeyLeft)); by != 0 && !alt { // alt moves a key
 		v.posed.nudge(by, shift, ctrl)
 	}
 	if rl.IsKeyPressed(rl.KeyBackspace) {
@@ -233,6 +235,11 @@ func (v *viewer) drawPanel() {
 			value = v.posed.text + "_"
 		}
 		c := ink
+		if keyed, here := v.keySets(i); here && !keyed {
+			c = barBack // the key here leaves it to the movement
+		} else if keyed {
+			rl.DrawCircle(int32(row.X+panelPad+panelName-8), y+8, 3, jointInk) // the key here sets it
+		}
 		if *j.field(&v.posed.pose) != *j.field(&v.posed.from) {
 			c = hitInk // changed by hand
 		}
