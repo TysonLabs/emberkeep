@@ -114,6 +114,9 @@ func TestWrongSettingsAreRefused(t *testing.T) {
 		{"a whole longer than the life", `"whole_ms": 450`, `"whole_ms": 900`, "not longer"},
 		{"no room for one piece", `"most": 64`, `"most": 0`, "debris.most"},
 		{"a dust that never lasts", `"life_ms": 500`, `"life_ms": 0`, "dust.life_ms"},
+		{"no release line", `"release_line_blocks": 0.06`, `"release_line_blocks": 0`, "ground_shape.release_line_blocks"},
+		{"a release line wider than half a square", `"release_line_blocks": 0.06`, `"release_line_blocks": 0.3`, "ground_shape.release_line_blocks"},
+		{"a negative release hold", `"release_hold_ms": 80`, `"release_hold_ms": -1`, "ground_shape.release_hold_ms"},
 	} {
 		f := strings.Replace(string(good), c.from, c.to, 1)
 		if f == string(good) {

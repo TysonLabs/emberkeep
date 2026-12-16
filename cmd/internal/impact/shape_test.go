@@ -18,6 +18,45 @@ func TestABlowsFillIsBrightAtTheHitThenEasesBack(t *testing.T) {
 	}
 }
 
+func TestThePaleLineFlashesWideOnReleaseThenEasesBack(t *testing.T) {
+	if ReleaseLine != 0.06 || !near(ReleaseHold, 0.08, 1e-12) || !near(ReleaseFade, 0.12, 1e-12) {
+		t.Fatalf("the flash is %v wide for %v s, fading %v s; want 0.06, 0.08 and 0.12", ReleaseLine, ReleaseHold, ReleaseFade)
+	}
+	for _, c := range []struct {
+		since float64
+		want  float32
+	}{
+		{-0.01, EdgeWidth}, {0, ReleaseLine}, {ReleaseHold - 0.001, ReleaseLine},
+		{ReleaseHold + ReleaseFade/2, (ReleaseLine + EdgeWidth) / 2},
+		{ReleaseHold + ReleaseFade, EdgeWidth}, {1, EdgeWidth},
+	} {
+		if got := PaleWidth(c.since); !near(float64(got), float64(c.want), 1e-6) {
+			t.Errorf("at %v s the pale line is %v wide, want %v", c.since, got, c.want)
+		}
+	}
+}
+
+func TestAWidePaleLineStaysInsideAndTheDarkLineKeepsItsWidth(t *testing.T) {
+	sq := [][3]float32{{0, 0, 0}}
+	normal := (&Shape{Side: 0.5, Squares: sq}).Edges()
+	wide := (&Shape{Side: 0.5, Squares: sq, Pale: 0.06}).Edges()
+	for i := range wide {
+		in, out := wide[i].Inner, wide[i].Outer
+		if w := min(in[2]-in[0], in[3]-in[1]); !near(float64(w), 0.06, 1e-6) {
+			t.Errorf("a wide pale line is %v across, want 0.06", w)
+		}
+		if in[0] < 0 || in[1] < 0 || in[2] > 0.5 || in[3] > 0.5 {
+			t.Errorf("a wide pale line %v is outside the square", in)
+		}
+		if out != normal[i].Outer {
+			t.Errorf("the dark line moved: %v, was %v", out, normal[i].Outer)
+		}
+		if w := min(normal[i].Inner[2]-normal[i].Inner[0], normal[i].Inner[3]-normal[i].Inner[1]); !near(float64(w), EdgeWidth, 1e-6) {
+			t.Errorf("a normal pale line is %v across, want %v", w, EdgeWidth)
+		}
+	}
+}
+
 func TestOwnShapesAreGoldNotRed(t *testing.T) {
 	for _, share := range []float64{AimFill, BlowFill, HitFill} {
 		c := WithShare(Friendly, share)
