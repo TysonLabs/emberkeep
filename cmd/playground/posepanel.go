@@ -95,7 +95,7 @@ func (v *viewer) describe() string {
 	}
 	_, into := v.clip.cycle(v.clock)
 	words += fmt.Sprintf(" at %d ms", int(math.Round(into*1000)))
-	if phase, hit := v.clip.phaseAt(v.clock); hit {
+	if phase, hit := v.phase(); hit {
 		words += " (hit)"
 	} else if phase != "" {
 		words += " (" + phase + ")"

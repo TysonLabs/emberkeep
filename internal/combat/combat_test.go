@@ -25,8 +25,10 @@ func TestTheFirstWeapon(t *testing.T) {
 			t.Errorf("%s waits %v s, and its blow takes %v s", s.Name, s.Wait, s.Act.Length())
 		}
 	}
-	// The slam is the shield's: the left arm, and no longer with a longer sword.
-	if s := pose.Slam; s.Arms != [2]bool{false, true} || s.Armed || s.ReachWith(5) != s.Reach {
+	// The slam is the shield's: the left arm, and no longer with a longer
+	// sword. (Design's re-pose holds the sword arm back too, so the slam
+	// takes over both arms.)
+	if s := pose.Slam; !s.Arms[1] || s.Armed || s.ReachWith(5) != s.Reach {
 		t.Errorf("the slam is %+v", s)
 	}
 }

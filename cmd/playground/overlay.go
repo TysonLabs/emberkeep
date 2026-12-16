@@ -194,7 +194,7 @@ func (v *viewer) readout() {
 	}
 	_, into := v.clip.cycle(v.clock)
 	words := fmt.Sprintf("%d ms", int(math.Round(into*1000)))
-	phase, hit := v.clip.phaseAt(v.clock)
+	phase, hit := v.phase()
 	if phase != "" {
 		words += "   " + phase
 	}

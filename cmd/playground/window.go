@@ -83,6 +83,9 @@ type viewer struct {
 	clip    *clip         // a character's movement laid out in time
 	clock   float64       // seconds into the movement
 	nudge   int           // a step asked for while stopped: 1 on, -1 back
+	// landed is the clock of the playing frame that crossed the hit, or
+	// 0: HIT shows while the clock is still there, however it got moved.
+	landed float64
 	// beast moves the chosen model when it is a creature: its Kind is nil
 	// while a character is shown. rest is the time since its last bite.
 	beast  creature.Animator
@@ -437,11 +440,22 @@ func (v *viewer) advance(dt float64) {
 	case nudge != 0:
 		v.clock = v.clip.stepFrom(v.clock, nudge < 0)
 	case dt > 0:
+		from := v.clock
 		v.clock += dt
+		if v.clip.hitBetween(from, v.clock) {
+			v.landed = v.clock
+		}
 	default:
 		return
 	}
 	v.show(v.clip.at(v.clock))
+}
+
+// phase names the part of the playing the clock is in, and whether to
+// show HIT: at the hit itself, or on the playing frame that crossed it.
+func (v *viewer) phase() (phase string, hit bool) {
+	phase, hit = v.clip.phaseAt(v.clock)
+	return phase, hit || (v.landed == v.clock && v.clock > 0)
 }
 
 // show makes a moment of the time line the one on the screen.

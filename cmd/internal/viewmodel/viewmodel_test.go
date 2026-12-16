@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -31,14 +32,25 @@ func TestTheBuiltInFileReadsAndWritesBackTheSame(t *testing.T) {
 func TestAWrongFileIsRefused(t *testing.T) {
 	b, _ := data.Viewmodel.ReadFile("viewmodel/viewmodel.json")
 	good := string(b)
-	for _, c := range []struct{ name, from, to, says string }{
-		{"another version", `"$schema_version": 1`, `"$schema_version": 2`, "version 1"},
-		{"a scale too small", `"scale": 0.5`, `"scale": 0.1`, "right.scale is 0.1"},
-		{"a turn too far", `"yaw": 75`, `"yaw": -200`, "left.yaw is -200"},
-		{"an unknown field", `"forward": 1.31,`, `"forward": 1.31, "fov": 90,`, "fov"},
-		{"a missing field", `"forward": 1.31,`, ``, "forward"},
+	// Each change is made to a field by its name, in the right or the left
+	// block, whatever design's numbers are.
+	for _, c := range []struct{ name, side, from, to, says string }{
+		{"another version", "", `"\$schema_version": 1`, `"$$schema_version": 2`, "version 1"},
+		{"a scale too small", "right", `"scale": [-0-9.]+`, `"scale": 0.1`, "right.scale is 0.1"},
+		{"a turn too far", "left", `"yaw": [-0-9.]+`, `"yaw": -200`, "left.yaw is -200"},
+		{"an unknown field", "left", `"forward": ([-0-9.]+),`, `"forward": $1, "fov": 90,`, "fov"},
+		{"a missing field", "left", `"forward": [-0-9.]+,`, ``, "forward"},
 	} {
-		f := strings.Replace(good, c.from, c.to, 1)
+		at := 0
+		if c.side != "" {
+			at = strings.Index(good, `"`+c.side+`"`)
+		}
+		re := regexp.MustCompile(c.from)
+		loc := re.FindStringIndex(good[at:])
+		f := good
+		if loc != nil {
+			f = good[:at+loc[0]] + re.ReplaceAllString(good[at+loc[0]:at+loc[1]], c.to) + good[at+loc[1]:]
+		}
 		if f == good {
 			t.Fatalf("%s: the change did not apply", c.name)
 		}

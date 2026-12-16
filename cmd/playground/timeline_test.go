@@ -3,6 +3,7 @@ package main
 import (
 	"math"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -116,7 +117,14 @@ func TestAStanceCycleKeepsItsExactMillisecondLength(t *testing.T) {
 // action. HIT shows on one frame only.
 func TestSteppingReachesTheHitExactly(t *testing.T) {
 	c := newClip(pose.Motions["slash"], pose.Standard)
-	want := []float64{0, 0.22, pose.Slash.HitTime(), 0.36, pose.Slash.Length()}
+	// The parts of the action, then every key of the clip and of its
+	// first-person block, each once, in no set order.
+	want := []float64{0, pose.Slash.WindUp, pose.Slash.HitTime(), pose.Slash.WindUp + pose.Slash.Strike, pose.Slash.Length()}
+	for _, k := range slices.Concat(pose.Slash.Keys, pose.Slash.FP) {
+		if !slices.ContainsFunc(want, func(m float64) bool { return math.Abs(m-k.At) < nearly }) {
+			want = append(want, k.At)
+		}
+	}
 	got := c.marks()
 	if len(got) != len(want) {
 		t.Fatalf("the marks are %v", got)
@@ -163,9 +171,10 @@ func TestSteppingReachesTheHitExactly(t *testing.T) {
 	if b := c.nextMark(c.length()+0.01, true); math.Abs(b-c.length()) > 1e-9 {
 		t.Errorf("just into the second playing the mark before is %v", b)
 	}
-	// Stepping back from just past the hit stops on it.
-	if b := c.stepFrom(pose.Slash.HitTime()+0.005, true); b != pose.Slash.HitTime() {
-		t.Errorf("a frame back from just past the hit is %v", b)
+	// Stepping back from the frame after the hit stops on it.
+	after := c.stepFrom(pose.Slash.HitTime(), false)
+	if b := c.stepFrom(after, true); b != pose.Slash.HitTime() {
+		t.Errorf("a frame back from %v, the frame after the hit, is %v", after, b)
 	}
 }
 

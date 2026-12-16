@@ -230,7 +230,7 @@ func TestAnActionLaysOverTheMovement(t *testing.T) {
 	if q.Arm[Left] != p.Arm[Left] || q.Elbow[Left] != p.Elbow[Left] {
 		t.Error("a slash moved the left arm")
 	}
-	if !(q.ArmOut[Right] > 1 && q.Twist > 0.5) {
+	if !(q.ArmOut[Right] > 0.5 && q.Twist > 0.5) { // drawn back and out
 		t.Errorf("wound up, the right arm is out by %v and the twist is %v", q.ArmOut[Right], q.Twist)
 	}
 	if act, phase, _, since := armed.Acting(); act != Slash || phase != WindUp || since <= 0 {

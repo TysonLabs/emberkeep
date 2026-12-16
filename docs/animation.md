@@ -224,8 +224,8 @@ attack's arm joints keep their whole travel.
 ```json
 {
   "$schema_version": 1,
-  "right": { "forward": 1.31, "up": -0.39, "out": 0.92, "yaw": -49, "pitch": 16, "roll": 62, "scale": 0.5 },
-  "left":  { "forward": 1.52, "up": -0.62, "out": 1.33, "yaw": 75, "pitch": 14, "roll": 10, "scale": 0.5 }
+  "right": { "forward": 0.55, "up": -0.52, "out": 0.95, "yaw": 15, "pitch": 0, "roll": 0, "scale": 0.75 },
+  "left":  { "forward": 0.988, "up": -0.71, "out": 1.3, "yaw": 70.3, "pitch": 19, "roll": 10.5, "scale": 0.8 }
 }
 ```
 
@@ -292,13 +292,17 @@ its own in-between moments without moving the hit.
 - Changing a clip's length in the editor moves its block's last key with
   it. The clip cannot end before the block's last key but one.
 
-The shipped blocks are design's numbers from the #124 sheet that use the
-editor's joints: the first-person Ready joints in `ready.json`; the
-slash's wind-up and hit wrist in `slash.json`, with the blade's flat
-turned 15° more at the hit; the slam's wind-up and its shield growth of
-18% in `slam.json`. The sheet's shifts (the sword drawn out to the edge,
-raised at the hit) are not in them yet: its units are not the viewmodel
-file's, so they are for design to set by eye. The playground plays the
+The shipped clips are design's signed-off sword-and-shield set (#131,
+from `design/ui-pass-1`): Ready, Slash, Chop, Thrust and Slam, in both
+views, with the Ready layout in `viewmodel.json` (the shield 29% on
+screen). Design keyed the first-person `Lean` before it replaced the body's
+lean, as counter-leans; on import each was turned into the lean design saw
+at that key: the counter-lean plus the body's lean there, under the
+third-person clips design posed over (the converted ones, before the
+third-person re-poses). Between keys the two leans eased differently, so
+the arms can differ from design's view by a few degrees for a frame or
+two of a strike (at most 5°, the Chop's at 375 ms). The Slam's first-person hit waits on a grip offset for the
+shield (#131, gap 6). The playground plays the
 blocks in its first-person view, and edits them: press Tab while posing
 (see "Editing the first-person keys" in [the playground's
 guide](playground.md)).

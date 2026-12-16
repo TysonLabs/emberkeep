@@ -261,15 +261,21 @@ func (c *clip) nextMark(t float64, back bool) float64 {
 
 // stepFrom gives the time one frame on from t, or back when back is set,
 // stopping at a mark on the way, so stepping reaches the hit exactly.
+//
+// Steps keep to the frame grid (multiples of stepTime) and stop at each
+// mark on the way, so a mark off the grid (a first-person key at 470 ms)
+// does not shift the frames after it: ten steps on and ten back come back
+// to the same frame.
 func (c *clip) stepFrom(t float64, back bool) float64 {
+	const onGrid = 1e-6 // in frames: t is on the grid within this
 	if back {
-		to := math.Max(0, t-stepTime)
+		to := math.Max(0, (math.Ceil(t/stepTime-onGrid)-1)*stepTime)
 		if m := c.nextMark(t, true); m >= to-nearly && m < t-nearly {
 			return m
 		}
 		return to
 	}
-	to := t + stepTime
+	to := (math.Floor(t/stepTime+onGrid) + 1) * stepTime
 	if m := c.nextMark(t, false); m > t+nearly && m <= to+nearly {
 		return m
 	}
@@ -289,12 +295,30 @@ func (c *clip) phaseAt(t float64) (phase string, hit bool) {
 	if acted >= a.Length()-nearly {
 		return "rest", false
 	}
-	hitAt := a.HitTime()
-	// A mark can fall less than a frame after the hit. Stepping stops there,
-	// so end HIT at that mark rather than showing it on a second step.
-	hitEnd := min(hitAt+stepTime, a.WindUp+a.Strike+c.fx.hold(a))
-	hit = a.Reach > 0 && into >= hitAt-nearly && into < hitEnd-nearly
+	// HIT is the hit's own moment: stepping stops on it, and a sheet or -at
+	// asks for it. Playing passes it between frames; the viewer shows HIT
+	// on the frame that crossed it (see hitBetween).
+	hit = a.Reach > 0 && math.Abs(into-a.HitTime()) < nearly
 	return a.PhaseAt(acted + nearly).String(), hit
+}
+
+// hitBetween reports whether the action's hit falls after from and no
+// later than to: a frame of playing that crossed it.
+func (c *clip) hitBetween(from, to float64) bool {
+	a := c.m.Act
+	if a == nil || a.Reach <= 0 || !(to > from) {
+		return false
+	}
+	start, _ := c.cycle(from)
+	for hit := start + a.HitTime(); hit <= to+nearly; hit += c.length() {
+		if hit > from+nearly {
+			return true
+		}
+		if c.period == 0 {
+			break // played once: no hit after this one
+		}
+	}
+	return false
 }
 
 // moments are the names -at gives the marks of an action by, in order,

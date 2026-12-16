@@ -38,7 +38,7 @@ that can be asked for.
 | Left, Right | The character before, the character after |
 | Up, Down | The movement before, the movement after |
 | Space | Stop the movement, or let it go |
-| `.` and `,` | Move on by one frame (1/60 s), or back by one, when the movement is stopped. A step stops at a mark on the way |
+| `.` and `,` | Move on by one frame (1/60 s), or back by one, when the movement is stopped. A step stops at a mark on the way, then goes on to the next frame of the 1/60 s grid, so ten steps on and ten back come back to the same frame |
 | `]` and `[` | Jump to the next mark, or the mark before: the start, the end of the wind-up, the hit, the end of the strike, the end of the action |
 | H | Jump to the frame the hit lands |
 | Home | Play from the start |
