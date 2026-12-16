@@ -205,6 +205,8 @@ type game struct {
 	land   worldgen.Land // which hexagons exist, and whose they are
 	player physics.Player
 	vitals vitals        // the player's own health, as the HUD shows it
+	impact impact        // the hit-stop and shake of the player's own hits
+	blow   int           // the skill of the player's last blow: 0 the swing
 	cam    flycam.Camera // the view; when walking it sits at the player's eye
 	flying bool          // the free camera instead of the player's body
 
@@ -585,7 +587,13 @@ func (g *game) animate(dt float64) {
 		in.LookYaw = view.Wrap(float64(g.cam.Yaw) - g.turned)
 		in.LookUp = float64(g.cam.Pitch)
 	}
-	g.anim.Advance(in, dt)
+	// The body holds while a hit lands. A slam that lands is felt in the
+	// ground, whether or not it hits anything.
+	act, _, _, was := g.anim.Acting()
+	g.anim.Advance(in, g.impact.pass(dt))
+	if _, _, _, now := g.anim.Acting(); act != nil && g.blow > 0 && act.Lands(was, now) {
+		g.impact.kick(groundHit)
+	}
 }
 
 // underwater reports whether the camera is in water.
@@ -1162,7 +1170,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.others = g.crowd(float64(rl.GetFrameTime()))
 		sc.ground = g.cover()
 		sc.things = g.things
-		sc.draw(&g.cam, g.underwater(), g.figure(), reticule, g.mark(captured))
+		seen := g.impact.shaken(g.cam, fieldOfView)
+		sc.draw(&seen, g.underwater(), g.figure(), reticule, g.mark(captured))
 		if screenshot == "" || demo || g.mode == fighting {
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
 			sc.hud.ShowOnly(!g.at.menu)
@@ -1170,7 +1179,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			sc.hud.Begin()
 			// In build mode only what is about building shows.
 			if g.mode == fighting {
-				sc.drawHealth(&g.cam, g.things)
+				sc.drawHealth(&seen, g.things)
 				sc.drawPlayerHealth(g.vitals, rl.GetTime())
 				sc.drawFightBar(g)
 				sc.drawDodge(g.player.RollWait())

@@ -469,12 +469,17 @@ plan of tab targeting with some ground skills.
   comfortable.
 - **Healing is a place, not an aim.** A heal is a circle on the ground or
   an object that heals those near it. Nobody chases a friend with a cursor.
-- **Shapes can mark the world.** A heavy strike chips the blocks it lands
-  on. Players' hexagons and dungeon blocks are protected from this.
-  Tyson's lean, 15 December 2026, not final: a heavy hit throws pieces
-  out as an effect everywhere, changing no block; and in dungeons and the
-  training grounds it also chips the blocks, which mend after a time. A
-  player's own land stays protected. Neither is built.
+- **Shapes can mark the world.** Decided, 15 December 2026 (issues #73
+  and #87): a heavy hit throws pieces out as an effect everywhere,
+  changing no block. In the training grounds (the floor only) and in
+  dungeons it also chips the blocks: the top 2/8 of up to 6 blocks, or
+  4/8 of up to 12 for a massive hit, never a whole block, nothing
+  dropped. A chipped block mends 20 s after its last chip, and every chip
+  mends when the fight ends; chips are never saved. Players' land, other
+  players' builds, the hearth, roads, the heart and fogged land are
+  never chipped. Built so far: the hit-stop and the camera shake (see
+  "Combat impact" in docs/ui.md). Debris, cracks and real chips are not
+  built.
 - **A dodge.** Players have a quick move out of a shape. The roll that is
   already in the game is the start of it.
 
@@ -673,6 +678,7 @@ make there, are in [User interface standards](ui.md#open-decisions).
    ground was tried and dropped.
 10. Decided: damage can take part of a block. Every block is a grid of 8 by
     8 by 8 small cubes, and a hit knocks a piece out (C in the game today).
-    Still open: what chips blocks (tools, skills, monsters, the dragon),
-    whether chips drop anything, and whether a damaged block mends.
+    Heavy hits chip blocks in the training grounds and dungeons, chips
+    drop nothing, and they mend (see "Shapes can mark the world"). Still
+    open: whether tools, monsters or the dragon chip blocks.
     Movement and aiming do not yet know about missing pieces.
