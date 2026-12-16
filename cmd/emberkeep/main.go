@@ -249,6 +249,7 @@ type game struct {
 	saidFor float64
 	things  map[int]*seen // what the server has said is in the world besides players
 	at      travel        // which world the player is in, and the way to another
+	coming  arrival       // the fade from black on coming into a world
 
 	slot int // the chosen hotbar slot
 	// onSlot is 1 + the slot of the bar in use the pointer was on when the
@@ -1285,6 +1286,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.things = g.things
 		seen := g.impact.shaken(g.cam, fieldOfView)
 		sc.draw(&seen, g.underwater(), g.figure(), reticule, g.mark(captured))
+		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
+		if screenshot == "" {
+			g.coming.draw() // a picture is taken before a fade would end
+		}
 		if screenshot == "" || demo || g.mode == fighting || g.menu.open {
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
 			sc.hud.ShowOnly(!g.inMenu())

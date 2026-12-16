@@ -49,6 +49,13 @@ hearth, and the player comes home to the hearth. This is decided for the
 training grounds. Dungeons are expected to be entered the same way; that
 is not decided yet.
 
+**Every arrival fades in** (design answer on #84). When the player comes
+into the training grounds or back home, the screen goes black while the
+new world is drawn, then fades from black over 300 ms. The "Going home"
+or "Going to the training grounds" panel stays on top. The black never
+lasts more than 3 s: a slow computer sees the rest of the world come in.
+Pictures taken with `-screenshot` leave the fade out.
+
 ## How the story drives the game
 
 | Story | Mechanic |
