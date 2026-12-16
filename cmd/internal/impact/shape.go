@@ -21,24 +21,28 @@ const (
 	Lift      = 0.04 // above the ground, so that it shows
 	edgeLift  = 0.05 // the edge, a little above the fill
 	EdgeWidth = 0.03 // each of the two lines of the edge, in blocks
-	HitGlow   = 0.10 // seconds the fill is bright when the hit lands
-	HitFade   = 0.15 // seconds it takes to fade back after that
+)
+
+// Set from the effect settings (settings.go).
+var (
+	HitGlow float64 // seconds the fill is bright when the hit lands
+	HitFade float64 // seconds it takes to fade back after that
 )
 
 // The fill of a friendly shape: the player's aim and the player's own
 // blows. Enemy and healing shapes are designed but not built: nothing
 // makes them yet.
 var (
-	Friendly = rl.NewColor(0xD9, 0xA4, 0x41, 255) // the kit's gold
-	EdgeDark = rl.NewColor(0x14, 0x11, 0x0F, 255) // the outer line of the edge
-	EdgePale = rl.NewColor(0xFF, 0xF4, 0xDC, 255) // the inner line
+	Friendly rl.Color // the kit's gold
+	EdgeDark rl.Color // the outer line of the edge
+	EdgePale rl.Color // the inner line
 )
 
-// How opaque a friendly fill is.
-const (
-	AimFill  = 0.35 // while a skill is aimed
-	BlowFill = 0.50 // while a blow is under way
-	HitFill  = 0.80 // in the moment it lands
+// How opaque a friendly fill is. Set from the effect settings.
+var (
+	AimFill  float64 // while a skill is aimed
+	BlowFill float64 // while a blow is under way
+	HitFill  float64 // in the moment it lands
 )
 
 // FillShare gives how opaque the fill of a blow is, at a time since the

@@ -394,6 +394,10 @@ flash, and step 3, crack decals.
   training dummy are drawn by `cmd/internal/impact`. The game and the
   playground share it, so the playground previews what the game plays
   (issue #131).
+- Every number and colour in this section is kept in
+  `data/effects/impact.json`, not in the code (see "Effect settings" in
+  [Clip files](animation.md)). The values below are the ones in that
+  file.
 - **Debris** (`cmd/internal/impact/effects.go`): a slam that lands throws 10
   small cubes (1/8, 1.5/8 or 2/8 block) from the squares of its shape,
   in the colour of the block under each (`atlas.Average` of its top),

@@ -53,7 +53,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/rig` | A skeleton: bones in a tree, each turning about its joint. Works out where every bone is from how far each is turned. Knows nothing about people, and has no graphics library dependency |
 | `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, and whether a blow lands on a body. The game and the server both use them. No graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, and lays actions over it from their clip files. No graphics library dependency |
-| `data` | The game's data files, built into the program: Codex entries, challenges, and each action's clip file (`data/animation/`, see [Clip files](animation.md)) |
+| `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
+| `data` | The game's data files, built into the program: Codex entries, challenges, each action's clip file (`data/animation/`) and the effect settings of a hit (`data/effects/impact.json`); see [Clip files](animation.md) |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. No graphics library dependency |
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values for now; their form as bytes is not written |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
