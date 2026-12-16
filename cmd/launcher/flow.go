@@ -33,6 +33,7 @@ type status struct {
 	path     string // where that game is
 	server   string // where the server program is; empty if there is none
 	rejected string // a newer version that did not start here, and is held back
+	behind   string // why the version played may not be the newest, in two words: "" when it is
 }
 
 // flow finds the game to play: the newest release if it can be had, and
@@ -89,7 +90,7 @@ func (f *flow) serverPath() string {
 // on disk is played if there is one.
 func (f *flow) fallBack(why string) {
 	if v, path, ok := f.installed(); ok {
-		f.set(status{stage: ready, version: v, path: path, server: f.serverPath(), note: why + " Playing version " + v + ", which is installed."})
+		f.set(status{stage: ready, version: v, path: path, server: f.serverPath(), behind: "Offline", note: why + " Playing version " + v + ", which is installed."})
 		return
 	}
 	f.set(status{stage: failed, note: why})
@@ -136,7 +137,7 @@ func (f *flow) repair(ctx context.Context, m *update.Manifest, wrong []update.Fi
 			// player try. Nothing is run that the launcher did not check
 			// when it was downloaded.
 			if _, path, ok := f.installed(); ok {
-				f.set(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), note: why + " Close the game and any server, then start the launcher again."})
+				f.set(status{stage: ready, version: m.Version, path: path, server: f.serverPath(), behind: "Damaged files", note: why + " Close the game and any server, then start the launcher again."})
 			} else {
 				f.set(status{stage: failed, note: why})
 			}

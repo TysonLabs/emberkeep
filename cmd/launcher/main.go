@@ -95,7 +95,8 @@ func run() error {
 	from := flag.String("from", releases, "where releases are published")
 	only := flag.Bool("check", false, "get the newest version, print where the game is, and exit: no window")
 	snap := flag.String("snap", "", "save a picture of the window to this file once the check has ended, and exit")
-	snapOf := flag.String("screen", "home", "with -snap: the screen to take the picture of: home, join, host, files, backups, or hosting (which starts a server)")
+	snapOf := flag.String("screen", "home", "with -snap: the screen to take the picture of: home, join, host, files, backups, worlds, or hosting (which starts a server)")
+	snapAt := flag.String("size", "", "with -snap: the window's size, such as 1024x600")
 	flag.Parse()
 	if flag.NArg() > 0 {
 		return fmt.Errorf("unexpected argument %q", flag.Arg(0))
@@ -151,7 +152,7 @@ func run() error {
 	f.ctx = ctx // for the checks the window asks for later
 	finished := make(chan struct{})
 	go func() { f.run(ctx); close(finished) }()
-	again, err := window(newUI(f, *dir), *snap, *snapOf)
+	again, err := window(newUI(f, *dir), *snap, *snapOf, *snapAt)
 	cancel()
 	// A download that was stopped is left to end, so no half file is kept.
 	select {

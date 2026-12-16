@@ -9,15 +9,16 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
+
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	"github.com/TysonLabs/emberkeep/internal/logfile"
 	"github.com/TysonLabs/emberkeep/internal/server"
-	"github.com/TysonLabs/emberkeep/internal/version"
 )
 
 const (
-	winW, winH = 720, 470
+	winW, winH = 720, 470 // the canvas the screens of today are drawn on
 
 	nameMax = 24
 	addrMax = 80
@@ -116,6 +117,10 @@ type ui struct {
 
 	recent  []recent // the servers joined before, the latest first
 	joining string   // the address typed for the game that runs, until its server lets it in
+
+	kit  *kit.Kit     // the UI kit, while there is a window
+	back rl.Texture2D // the backdrop
+	quit bool         // Esc on Home asked to end the launcher
 }
 
 func newUI(f *flow, dir string) *ui {
@@ -485,13 +490,26 @@ func (u *ui) frame() {
 	u.watch()
 	u.chosen()
 	u.typing()
+	if rl.IsKeyPressed(rl.KeyEscape) {
+		u.escape()
+	}
+	rl.ClearBackground(rl.Color(kit.Ground))
+	k := u.kit
+	k.SetScale(kit.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
+	k.Begin()
+	u.backdrop()
+	u.sidebar(s, u.game == nil && u.srv == nil)
+	u.onCanvas(func() { u.screen(s) })
+	u.hints()
+	k.End()
+}
+
+// screen draws the screen of today that is open, on the canvas.
+func (u *ui) screen(s status) {
 	_, named := u.player()
 	free := s.stage == ready && u.game == nil && !u.waiting
 	enter := rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)
 
-	rl.ClearBackground(paper)
-	rl.DrawText("EMBERKEEP", left, 30, 44, ember)
-	rl.DrawText("launcher "+version.Version, left+2, 82, 16, dim)
 	if u.msg != "" {
 		colour := dim
 		if u.msgBad {
@@ -807,20 +825,31 @@ func (u *ui) saving() {
 // window shows the launcher until the player closes it. It reports
 // whether a newer launcher is to be started in its place. With snap it
 // saves a picture of the window, of the screen named, and ends.
-func window(u *ui, snap, snapOf string) (again bool, err error) {
+func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	rl.SetTraceLogLevel(rl.LogWarning)
-	rl.SetConfigFlags(rl.FlagVsyncHint)
-	rl.InitWindow(winW, winH, "Emberkeep")
+	rl.SetConfigFlags(rl.FlagVsyncHint | rl.FlagWindowResizable)
+	rl.InitWindow(kit.RefWidth, kit.RefHeight, "Emberkeep")
 	defer rl.CloseWindow()
 	if !rl.IsWindowReady() {
 		return false, errors.New("could not open a window")
+	}
+	rl.SetWindowMinSize(kit.MinWidth, kit.MinHeight)
+	if w, h, ok := snapSize(size); ok {
+		rl.SetWindowSize(w, h)
+	}
+	u.kit = kit.Load(1)
+	defer u.kit.Unload()
+	if img := rl.LoadImageFromMemory(".png", backdropPNG, int32(len(backdropPNG))); img.Data != nil {
+		u.back = rl.LoadTextureFromImage(img)
+		rl.UnloadImage(img)
+		defer rl.UnloadTexture(u.back)
 	}
 	rl.SetTargetFPS(60)
 	rl.SetExitKey(0) // Escape does not close a window with fields in it
 	defer u.stopServer()
 	defer func() { u.picker.close() }() // the window for a folder does not outlive this one
 	settled, asked := 0, false
-	for !rl.WindowShouldClose() {
+	for !rl.WindowShouldClose() && !u.quit {
 		s := u.f.status()
 		if s.stage == restarting {
 			return true, nil

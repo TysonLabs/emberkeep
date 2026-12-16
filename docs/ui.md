@@ -5,8 +5,9 @@ and the launcher. A session that builds or changes any screen reads this
 first.
 
 **Status.** These are standards and plans. The UI kit is built, and little
-uses it yet. The launcher still draws flat buttons in a pixel font. "What
-is built today" lists what there is.
+uses it yet. The launcher has its new shell (sidebar, version status,
+backdrop) on the kit, and its screens of today still draw flat buttons in
+a pixel font inside it. "What is built today" lists what there is.
 
 **The direction is decided.** Tyson saw a mock-up drawn from this document
 on 15 December 2026 and chose to keep its style: dark warm panels, gold
@@ -188,7 +189,8 @@ mock-ups, are in the comment on #92.
   Retina Mac it is drawn at the window's size in points and the system
   scales it up. Turning it on needs a check that the pointer and the
   drawing use the same units.
-- The launcher (#92) still has a fixed window.
+- The launcher (#92) has the same resizable window, minimum and scale. It
+  does not remember its size yet, and has no F11.
 - **Escape** closes the top panel. Each full-screen menu shows its key
   hints (`ESC Close`), as the skills picture does.
 
@@ -602,6 +604,50 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 The launcher follows every standard above. It keeps its warm orange and
 gold on a dark ground, and loses the pixel font.
 
+Decided in #92 (the design lead, under the owner's delegation): a left
+sidebar with one large PLAY on Home, the spec and mock-ups in that issue.
+It is built in phases; each keeps every launcher flow working.
+
+### The shell (#92 phase 1, built)
+
+Code: `cmd/launcher/shell.go`.
+
+- **Window:** opens at 1280x720, resizable, minimum 1024x600, with the
+  kit's UI scale from the window size (`AutoScale`), as the game.
+- **Backdrop:** the original dusk art (`cmd/launcher/art/backdrop.png`,
+  CC0 / MIT, from the design branch), scaled to cover the window,
+  darkened 30% on Home and 45% elsewhere, with a dark fade at the bottom
+  for the key hints.
+- **Sidebar**, 240 wide at 92%: the flame and EMBERKEEP, "LAUNCHER" and
+  the launcher's own version, then Home, Worlds, Friends and Settings
+  (52 tall, 8 apart, from y 120). The open one has the active fill, a
+  gold icon and a 3 px gold bar at its left; one under the pointer has a
+  lighter fill. What's new is hidden until its notes have a source (open
+  question 2 in #92). Below 1100 design units wide the sidebar is a
+  72 px rail of icons, with each name as a tooltip.
+- **The places open the screens of today:** Home the home screen; Worlds
+  the list (and its name and backups screens); Friends the join screen,
+  or the hosting screen while this launcher hosts (host is reached from
+  Home); Settings the files screen. Going to a place puts away a question
+  that was asked, as BACK does.
+- **Player chip** near the bottom: the initial, "Playing as" and the name.
+  A press goes Home with the name field ready (the name moves to first
+  start and Settings in phase 2).
+- **Version status** at the bottom, with a dot: green "Version 0.1.1 ·
+  Up to date"; gold "Getting version 0.1.2 · 62%" with a bar; grey
+  "Offline · Playing 0.1.1" (or "Damaged files · …") when the newest
+  could not be had; grey "Looking for updates…"; red "Update failed ·
+  Try again", which a press tries again when no game or server runs.
+- **Key hints** at the bottom right: Enter Play, Tab Move, Esc Quit on
+  Home; Tab Move, Esc Home elsewhere.
+- **Esc** puts away a question, or goes Home, or on Home ends the
+  launcher. It does not end it while the game or a server runs: closing
+  the window does that, and saves a hosted world.
+- **The screens of today** are drawn as they were, on a 720x470 panel at
+  the top left of the content area, scaled with the UI. Their old logo
+  line is gone: the sidebar has it.
+- `-snap FILE -size 1024x600` takes a picture at a window size.
+
 ### What changes from the launcher of today
 
 | Change | State today |
@@ -665,10 +711,10 @@ Not chosen: see "Open decisions".
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
-| Launcher | Eight screens: home, join, host, hosting, files, worlds, world name, world backups. Flat buttons, text fields, the pixel font | `cmd/launcher/window.go` |
+| Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 
 Neither program has an icon set, gamepad support or a sound. The game's
-HUD takes its scale from the window; the launcher does not use it yet.
+HUD and the launcher's shell take their scale from the window.
 
 ## Where the pictures and the game design differ
 
@@ -699,8 +745,8 @@ only an example. A session must not build these parts from a picture:
 
 Tyson's to make. A session does not choose for him.
 
-1. **The launcher's layout:** Version 1 (three buttons, more on show) or
-   Version 2 (one large PLAY).
+1. Decided in #92: **the launcher's layout** is Version 2, one large PLAY
+   with host and join smaller, in a sidebar layout.
 2. **The fonts:** one face for text, and one for titles. The approved
    mock-up uses Cinzel for titles and Barlow Semi Condensed for text, both
    under the SIL Open Font License. They were shown and not named in the
