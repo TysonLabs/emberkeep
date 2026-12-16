@@ -55,6 +55,15 @@ func (v *viewer) snapShots(at []string) ([]shot, error) {
 func shotJump(frame, k int) bool { return frame == snapAfter+k*shotEvery-shotSettle }
 func shotTake(frame, k int) bool { return frame == snapAfter+k*shotEvery }
 
+// jumpForShot selects a picture's moment and makes the first-person safe-area
+// counts refresh while that moment is drawn. Shots are closer together than
+// the counts' ordinary refresh interval, so leaving the old count current
+// would label later pictures with an earlier moment's pixels.
+func (v *viewer) jumpForShot(s shot, frame int) {
+	v.jump(s.t)
+	v.fp.countedAt = frame + 1 // drawFirst treats a future count as stale
+}
+
 // The sizes of a sheet of window pictures, in pixels.
 const (
 	shotTitle = 34 // the title's band at the top

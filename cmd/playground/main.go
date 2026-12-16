@@ -25,6 +25,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
+const atUsage = "with -motion, and -out for a sheet or -snap for the window's pictures: the moments to show, by name (start, windup, hit, strike, end) or in ms from the start, split by commas"
+
 func main() {
 	out := flag.String("out", "", "save a sheet to this PNG file and exit; with no -out, a window opens")
 	pictures := flag.String("pictures", ".", "the folder Ctrl+P saves the window's pictures in")
@@ -52,7 +54,7 @@ func main() {
 	groundName := flag.String("ground", "grass", "with -effects: the block the ground is made of, for the colour of its debris: "+groundNames())
 	reduced := flag.Bool("reduced", false, "with -effects or -view: Reduced motion, as in the game's Settings: no hold and no shake; in first person no sway, a smaller bob and a smaller travel")
 	dataDir := flag.String("data", "", "play the clip files and effect settings in this folder (laid out as the source's data folder) instead of the built-in ones; the window plays them again when they are saved")
-	at := flag.String("at", "", "with -motion and -out: the moments to show, by name (start, windup, hit, strike, end) or in ms from the start, split by commas")
+	at := flag.String("at", "", atUsage)
 	flag.Parse()
 	if *dataDir != "" {
 		d, err := datadir.Open(*dataDir)

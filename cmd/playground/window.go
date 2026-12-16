@@ -742,7 +742,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		if snap != "" {
 			dt = stepTime // the same picture every time
 			if len(pics) < len(shots) && shotJump(frame, len(pics)) {
-				v.jump(shots[len(pics)].t)
+				v.jumpForShot(shots[len(pics)], frame)
 			}
 		} else {
 			v.keys()
