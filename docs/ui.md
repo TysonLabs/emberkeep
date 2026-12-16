@@ -654,7 +654,7 @@ setting. Code: `cmd/emberkeep/settings.go`.
   MOTION is one row: **Reduced motion**, with two buttons, Off and On.
   The chosen one is gold. It is off by default.
 - A dim line under the row says what it does: "Turns off screen shake,
-  the pause on a hit, and menu fades." Below that: "More settings are
+  the pause on a hit, the menu fade and the dodge sweep." Below that: "More settings are
   coming."
 - **Keys:** Up, Down and Tab move between settings (there is one today).
   Left picks Off, Right picks On, and Enter or Space changes the setting.

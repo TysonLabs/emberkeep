@@ -1,5 +1,23 @@
 [
   {
+    "version": "next",
+    "title": "New Settings and a smoother world!",
+    "new": [
+      "Press Esc and open Settings to turn on Reduced motion, which turns off screen shake, the pause on a hit, the menu fade and the dodge sweep."
+    ],
+    "better": [
+      "Your sword swings reach farther, and the Shield slam hits a long, straight strip in front of you.",
+      "The Esc menu now gently fades in when you open it.",
+      "Travel to the training grounds or back home, and the world fades in from black.",
+      "Press a skill that is still waiting, and its slot shakes to tell you.",
+      "The launcher has a new What's new page, plus a What's new card on Home."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: Reduced motion is saved, so it stays on the next time your child plays."
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-15",
     "title": "A new menu and a fresh new look!",

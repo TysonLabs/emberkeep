@@ -159,7 +159,7 @@ func (s *scene) drawSettings(g *game) {
 		g.setReducedMotion(true)
 	}
 	y := r.Y + r.H + 10
-	y += k.Lines(left+4, y, wide-8, "Turns off screen shake, the pause on a hit, and menu fades.", ui.Body, ui.Plain, ui.TextDim)
+	y += k.Lines(left+4, y, wide-8, "Turns off screen shake, the pause on a hit, the menu fade and the dodge sweep.", ui.Body, ui.Plain, ui.TextDim)
 	k.Label(left+4, y+24, "More settings are coming.", ui.Body, ui.Plain, ui.TextDim)
 	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Change"}, {key: "Enter", words: "Change"}, {key: "Mouse", words: "Click"}})
 }
