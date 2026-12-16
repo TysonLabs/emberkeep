@@ -94,8 +94,9 @@ and your hexagon, and cross ponds on plank bridges.
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
 | Esc | Open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Camera view picks the view a game starts in), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
 
-The game starts in first person. In third person the camera follows behind
-your character and moves closer when a wall or a tree is in the way. A
+By default, the game starts in first person; the Camera view setting changes
+the starting view. In third person the camera follows behind your character
+and moves closer when a wall or a tree is in the way. A
 reticule marks the middle of the screen. In first person and while flying,
 that is where you aim.
 
