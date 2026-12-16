@@ -4,6 +4,7 @@
 |---|---|
 | [Game design](design.md) | The world, the story, the game loop, roles, combat, seasons, and open design questions |
 | [User interface standards](ui.md) | How every screen looks and behaves, in the game and the launcher: colours, type, spacing, each menu, the launcher's new look, what is still to decide, and work packages for building it |
+| [The Codex](codex.md) | The in-game book of what the player has met: where its entries live, the JSON format, what finds an entry, and what is checked |
 | [Making a character](models.md) | How to make or change a character in a voxel editor, and the files a character is made of |
 | [The playground](playground.md) | A tool that shows a character on its own: a window that follows a voxel editor as you save, and sheets of pictures of every side or of a movement moment by moment |
 | [The launcher and releases](launcher.md) | The program that gets the newest game and starts it, what a release is made of, and what is checked before a download is kept |

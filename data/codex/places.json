@@ -1,0 +1,41 @@
+{
+  "$schema_version": 1,
+  "category": {"id": "places", "name": "Places", "icon": "map", "order": 8},
+  "entries": [
+    {
+      "id": "place_your_land",
+      "name": "Your land",
+      "icon": "hexagon",
+      "chips": ["Land"],
+      "summary": "Your own hexagon of the land, around the heart.",
+      "body": "Each player has a hexagon of their own, set around the heart of the land with the others. Only you can build or dig on yours. Press H to see its border.",
+      "unlock": {"type": "enter_place", "target": "land"},
+      "see_also": ["place_hearth"],
+      "order": 1
+    },
+    {
+      "id": "place_hearth",
+      "name": "Hearth",
+      "icon": "flame",
+      "chips": ["Land"],
+      "summary": "Your land's fire, and the way to the training grounds.",
+      "body": "Your land's fire. Stand beside it and press T to use it. Today it takes you to the training grounds; more will be done here.",
+      "unlock": {"type": "enter_place", "target": "hearth"},
+      "locked_hint": "Every land has one. Look for a fire.",
+      "see_also": ["place_your_land", "place_training_grounds"],
+      "order": 2
+    },
+    {
+      "id": "place_training_grounds",
+      "name": "Training grounds",
+      "icon": "arena",
+      "chips": ["Arena"],
+      "summary": "An arena with a target to practise on.",
+      "body": "A sand arena behind stone walls, with a target to practise on. Nothing here can hurt you. Press T to go home.",
+      "unlock": {"type": "enter_place", "target": "grounds"},
+      "locked_hint": "Your hearth can take you there.",
+      "see_also": ["training_dummy", "place_hearth"],
+      "order": 3
+    }
+  ]
+}
