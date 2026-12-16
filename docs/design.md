@@ -620,18 +620,20 @@ Proposed, not yet decided:
 
 - A tier has about eight challenges. Each player completes their own.
   Once unlocked, a decoration can be used without limit.
-- Examples for the spring tier:
+- The spring tier, as the content lead wrote it for players 6 and up
+  (#90; the data is `data/challenges/spring.json`):
 
-| Challenge | The different way to play | Unlocks |
+| Challenge | What to do | Unlocks |
 |---|---|---|
-| Let them grow | Defeat the nature elemental without destroying any of the seedlings it raises | A statue of the elemental |
-| Root and branch | Destroy every seedling before touching the elemental, while it is at its strongest | The statue in gold |
-| Untouched garden | Finish the glasshouse without breaking a single pane | A patterned glass block |
-| Against the flood | Finish the root cellar while the water is still rising, without draining it | A water lily that grows on ponds |
-| Lights out | Finish the hollow under the old tree with no lantern lit | A lantern in the tier's colour |
-| Short-handed | Defeat the elemental with a party of two at the difficulty for four | Banners of the tier |
-| Wrong tools | Defeat the elemental with no fire staff in the party, though it burns | A blossom tree |
-| No way back | Finish a solo dungeon without using a survival skill | A mosaic block of petals |
+| Let them grow | Beat the nature elemental without breaking any of its seedlings | A statue of the elemental |
+| Root and branch | Break every seedling first, then beat the elemental | The statue in gold |
+| Untouched garden | Finish the glasshouse without breaking any glass | A patterned glass block |
+| Against the flood | Finish the root cellar before the water goes down | A water lily that grows on ponds |
+| Lights out | Finish the hollow under the old tree without lighting a lantern | A lantern in the tier's colour |
+| Two is plenty | Beat the elemental with just 2 players, while it is strong enough for 4 | Banners of the tier |
+| Wrong tools | Beat the elemental with no fire staff in the party | A blossom tree |
+| Brave and bold | Finish a dungeon alone without using your shield or dodge skill | A mosaic block of petals |
+| Alone in the garden | Beat the nature elemental all by yourself | A lone-keeper's banner |
 
 - Every member of the party who was in the run earns the challenge.
 

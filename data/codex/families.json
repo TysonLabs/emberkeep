@@ -8,7 +8,7 @@
       "icon": "sword",
       "chips": ["Family"],
       "summary": "Weapons for close fighting.",
-      "body": "Weapons for close fighting. There are no classes in Emberkeep: the weapon in your hands is your job. A party has at most one player of each family, so the melee player is the one at the front.",
+      "body": "Weapons for fighting up close. In Emberkeep, your weapon is your job! Melee fighters like to stand at the front.",
       "facts": [{"label": "Weapons", "value": "Sword and shield"}],
       "unlock": {"type": "hold_weapon", "target": "sword_and_shield"},
       "locked_hint": "Hold a weapon of this family.",

@@ -15,6 +15,7 @@ type stats struct {
 	hits    int     // the player's own blows that landed on a dummy
 	rolls   int
 	visits  int     // times the player arrived at the training grounds
+	backs   int     // times the player came home from the training grounds
 	walked  float64 // blocks moved on the ground
 }
 

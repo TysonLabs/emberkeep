@@ -9,12 +9,12 @@ import (
 )
 
 func TestAchievementsAreEarnedFromTheStats(t *testing.T) {
-	s := stats{walked: 140, placed: 37, hits: 50, visits: 1}
+	s := stats{walked: 140, placed: 37, hits: 50, visits: 1, backs: 1}
 	earned := map[string]bool{}
 	for _, a := range shown(showEarned, &s) {
 		earned[a.name] = true
 	}
-	for _, want := range []string{"First steps", "Practice makes perfect", "Welcome home"} {
+	for _, want := range []string{"First steps", "Practice makes perfect", "Home sweet home"} {
 		if !earned[want] {
 			t.Errorf("%s is not earned", want)
 		}
@@ -32,7 +32,7 @@ func TestEveryChallengeFileLoads(t *testing.T) {
 	for _, err := range tiersWrong {
 		t.Error(err)
 	}
-	if len(gameTiers) == 0 || gameTiers[0].Name != "Spring tier" || len(gameTiers[0].Challenges) != 8 {
+	if len(gameTiers) == 0 || gameTiers[0].Name != "Spring tier" || len(gameTiers[0].Challenges) != 9 {
 		t.Fatalf("tiers: %v", gameTiers)
 	}
 	tiers, errs := loadTiers(fstest.MapFS{
@@ -80,5 +80,23 @@ func TestTheChosenRowIsAlwaysInView(t *testing.T) {
 		if got := listStart(c.sel, c.fits, c.rows); got != c.want {
 			t.Errorf("listStart(%d, %d, %d) = %d, want %d", c.sel, c.fits, c.rows, got, c.want)
 		}
+	}
+}
+
+func TestOnlyComingBackHomeEarnsHomeSweetHome(t *testing.T) {
+	var home *achievement
+	for i := range achievements {
+		if achievements[i].name == "Home sweet home" {
+			home = &achievements[i]
+		}
+	}
+	if home == nil {
+		t.Fatal("no Home sweet home")
+	}
+	if done, _ := home.earned(&stats{visits: 1}); done {
+		t.Error("earned by going to the training grounds without coming back")
+	}
+	if done, _ := home.earned(&stats{visits: 1, backs: 1}); !done {
+		t.Error("not earned after coming back home")
 	}
 }
