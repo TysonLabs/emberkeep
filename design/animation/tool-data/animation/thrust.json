@@ -34,8 +34,8 @@
       "ease": "in-out",
       "joints": {
         "Twist": 0,
-        "Lean": 10,
-        "ArmR": 80,
+        "Lean": 12,
+        "ArmR": 90,
         "ArmOutR": 3,
         "ElbowR": 0,
         "Wrist": -100
@@ -47,8 +47,8 @@
       "ease": "in-out",
       "joints": {
         "Twist": 0,
-        "Lean": 10,
-        "ArmR": 80,
+        "Lean": 12,
+        "ArmR": 90,
         "ArmOutR": 3,
         "ElbowR": 0,
         "Wrist": -100
