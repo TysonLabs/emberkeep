@@ -69,7 +69,7 @@
         "ease": "in",
         "joints": {
           "Twist": 0,
-          "Lean": 0,
+          "Lean": -0.4,
           "ArmR": 60,
           "ArmOutR": 0,
           "ElbowR": 75,
@@ -80,7 +80,7 @@
         },
         "left": {
           "out": 0.2,
-          "up": -0.1,
+          "up": 0.07,
           "forward": -0.1
         },
         "right": {
@@ -132,7 +132,7 @@
         },
         "joints": {
           "Twist": 0,
-          "Lean": 0,
+          "Lean": -19.7,
           "ArmR": 60,
           "ArmOutR": 0,
           "ElbowR": 75,
