@@ -56,11 +56,11 @@ def button(c, x, y, w, h, label, kind='quiet', state='normal', size=20, icon=Non
     tw = c.tw(label, size)
     iw = 0
     if icon is not None:
-        s = int(round(28 * c.s)); iw = 28 + 8
+        s = int(round(48 * c.s)); iw = 48 + 10
     tx = x + (w - tw - iw) / 2 + iw
     if icon is not None:
         ic = icon if state != 'disabled' else fade(icon, 0.6)
-        c.im.alpha_composite(ic.resize((s, s), Image.LANCZOS), (int(round(c.X(tx - iw))), int(round(c.Y(y + h / 2 - 14)))))
+        c.im.alpha_composite(ic.resize((s, s), Image.LANCZOS), (int(round(c.X(tx - iw))), int(round(c.Y(y + h / 2 - 24)))))
         c.d = ImageDraw.Draw(c.im, 'RGBA')
     c.text(tx, y + h / 2, label, size, True, word, anchor='lm')
     if focus:
@@ -125,16 +125,24 @@ def ember(size=64, lit_=True):
     return im.resize((size, size), Image.LANCZOS)
 
 def crossed_swords(size=28, col=(26, 18, 10, 255)):
+    """two crossed swords: blade, crossguard, grip and pommel, with a gap where they cross."""
     S = 4; n = size * S
-    im = Image.new('RGBA', (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    w = int(n * 0.09)
-    for (x0, y0, x1, y1) in [(0.16, 0.84, 0.80, 0.16), (0.84, 0.84, 0.20, 0.16)]:
-        d.line([(x0 * n, y0 * n), (x1 * n, y1 * n)], fill=col, width=w)
-        # guard
-        gx, gy = x0 + (x1 - x0) * 0.22, y0 + (y1 - y0) * 0.22
-        px, py = -(y1 - y0), (x1 - x0)
-        L = math.hypot(px, py); px, py = px / L * 0.13, py / L * 0.13
-        d.line([((gx - px) * n, (gy - py) * n), ((gx + px) * n, (gy + py) * n)], fill=col, width=int(w * 0.8))
+    im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+    def one():
+        m = Image.new('RGBA', (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(m)
+        cx = n * 0.5
+        bw = n * 0.075
+        d.polygon([(cx, n * 0.02), (cx + bw, n * 0.12), (cx + bw, n * 0.58), (cx - bw, n * 0.58), (cx - bw, n * 0.12)], fill=col)
+        d.rounded_rectangle([cx - n * 0.27, n * 0.57, cx + n * 0.27, n * 0.68], radius=n * 0.04, fill=col)
+        d.rectangle([cx - n * 0.045, n * 0.66, cx + n * 0.045, n * 0.86], fill=col)
+        d.ellipse([cx - n * 0.075, n * 0.84, cx + n * 0.075, n * 0.98], fill=col)
+        return m
+    a = one().rotate(32, resample=Image.BICUBIC)
+    b = one().rotate(-32, resample=Image.BICUBIC)
+    from PIL import ImageChops as IC
+    gap = a.getchannel('A').filter(ImageFilter.MaxFilter(int(S * 1.25) * 2 + 1))
+    bb = b.copy(); bb.putalpha(IC.subtract(bb.getchannel('A'), gap))
+    im.alpha_composite(bb); im.alpha_composite(a)
     return im.resize((size, size), Image.LANCZOS)
 
 def arrow(c, x0, y0, x1, y1, col=TEXT, width=4, head=12):
@@ -180,6 +188,7 @@ def portrait(name, size=48):
 
 # ---------- bottom HUD (EMB-15, approved) ----------
 import hud as HUD
+from hud import names
 def sparring_hud(im, waves_done=0, dodges=0, pop=False, health_share=1.0, hn='100 / 100', low=False, total=3, slam='ready', secs=None, share=0):
     c = C(im)
     SY = 616
