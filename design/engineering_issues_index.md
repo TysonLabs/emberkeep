@@ -1,0 +1,33 @@
+# Engineering issues index (design audit)
+
+Audit by Emberkeeper (head of design), 16 December 2026. Checked against `main` at 28b74cb and `design/ui-pass-1` at 1de615c. Tyson's rule: any work engineering needs to do is documented in a GitHub issue.
+
+Status: **shipped** = on main (checked by comparing files and reading docs/ui.md and docs/design.md; the game was not run). **Open issue** = tracked by an open issue. **New issue** = filed by this audit.
+
+| Deliverable | Status | Issue |
+|---|---|---|
+| Third-person melee: Ready, Slash, Chop, Thrust, Slam (7a7c3fb, beb05fb, c92b968, 28e954b) | Shipped on main (#158); body tracks match design's files | [#124](https://github.com/TysonLabs/emberkeep/issues/124), [#131](https://github.com/TysonLabs/emberkeep/issues/131) |
+| First-person melee clips: Slash, Chop, Thrust | Shipped on main (#158); only `Lean` differs, from the counter-lean conversion | [#124](https://github.com/TysonLabs/emberkeep/issues/124), [#131](https://github.com/TysonLabs/emberkeep/issues/131) |
+| First-person viewmodel placement, `shield_grip` (out 7, up −5, side 0), Slam first-person keys (6cfaf40) | Shipped on main (#161); files identical | [#131](https://github.com/TysonLabs/emberkeep/issues/131) |
+| First-person bob, sway and Reduced motion | Shipped on main (#149); values match the spec | [#124](https://github.com/TysonLabs/emberkeep/issues/124) |
+| Camera view setting, V saving the view | Shipped on main (#150, #152) | [#124](https://github.com/TysonLabs/emberkeep/issues/124) |
+| Tuned hit effects (`impact.json`) | Shipped on main (#155); identical | [#131](https://github.com/TysonLabs/emberkeep/issues/131) |
+| Action bar v2 and Shield Slam icon | Open issue | [#162](https://github.com/TysonLabs/emberkeep/issues/162) |
+| Ember ground telegraphs v1 | Open issue | [#163](https://github.com/TysonLabs/emberkeep/issues/163) |
+| Combat impact, remaining steps 4–7 | Open issue | [#87](https://github.com/TysonLabs/emberkeep/issues/87) |
+| Launcher redesign and responsive layout | Open issue (phases 1–7 merged) | [#92](https://github.com/TysonLabs/emberkeep/issues/92) |
+| Female body and `hand.vox` part (decided, not built) | Open issue | [#70](https://github.com/TysonLabs/emberkeep/issues/70) |
+| UI pass 1: HUD, hit feedback, friendly ground shapes, build bar, land border label, window, Esc menu, Codex, Progress, game menu | Shipped on main; #86 closed as done | [#78](https://github.com/TysonLabs/emberkeep/issues/78)–[#90](https://github.com/TysonLabs/emberkeep/issues/90) |
+| Combat reach (#120) and skill-shot rules v1 (#121) | Shipped on main (#127, #123) | closed |
+| Small map, top right (#68 decision) | New issue (was not covered; #68 and #79 closed) | [#165](https://github.com/TysonLabs/emberkeep/issues/165) |
+| Aiming skills toward the cursor (#67 owner decision; needs a new protocol version) | New issue (was not covered) | [#166](https://github.com/TysonLabs/emberkeep/issues/166) |
+| Friendly outline flash on release (skill-shot rule 5.4) | New issue (was not covered) | [#167](https://github.com/TysonLabs/emberkeep/issues/167) |
+| Deferred: healing ground shapes, damage-number variants (critical, harm taken, healing), UI size setting, menu close fade, title letter spacing, nine-slice frame | Deferred until after the Sparring playtest; tracked in one backlog issue | [#168](https://github.com/TysonLabs/emberkeep/issues/168) |
+
+## Not included
+- EMB-17 creature wind-up and "open" poses: in progress, not yet delivered or approved.
+- Sparring HUD and screens (EMB-18) and the audio set (EMB-19): not yet designed.
+- Open questions waiting on design on #131: the first-person shield rule wording, and the Cinderhound bite timing.
+
+## Not verified
+- In-game behaviour, such as hit-frame sync, was not run; "shipped" rests on files, merged PRs and the docs on main.
