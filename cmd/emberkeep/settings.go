@@ -7,6 +7,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/cmd/internal/winkeep"
 )
@@ -94,7 +95,7 @@ func (g *game) setReducedMotion(on bool) {
 	}
 	g.settings.ReducedMotion = on
 	if on {
-		g.impact = impact{}
+		g.impact = impact.Felt{}
 	}
 	if err := saveSettings(g.keepAt, g.settings); err != nil {
 		glog.Printf("could not keep the settings: %v", err)

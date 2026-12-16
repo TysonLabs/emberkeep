@@ -1,4 +1,4 @@
-package main
+package impact
 
 import "testing"
 
@@ -56,14 +56,14 @@ func TestASlamCracksTheBlocksUnderItsMiddle(t *testing.T) {
 }
 
 func TestCracksDeepenOnlyToHalfAndGoAfterTheirTime(t *testing.T) {
-	var e effects
-	e.crackUnder(slamSquares(), 0.25)
+	var e Effects
+	e.CrackUnder(slamSquares(), 0.25)
 	if len(e.cracks) != crackBlocks || e.cracks[0].depth != heavyDepth+1 || e.cracks[1].depth != heavyDepth {
 		t.Fatalf("one slam: %+v", e.cracks)
 	}
 	e.passCracks(5)
 	for range 5 {
-		e.crackUnder(slamSquares(), 0.25)
+		e.CrackUnder(slamSquares(), 0.25)
 	}
 	if len(e.cracks) != crackBlocks {
 		t.Fatalf("slams on the same blocks made %d cracks", len(e.cracks))
@@ -84,13 +84,13 @@ func TestCracksDeepenOnlyToHalfAndGoAfterTheirTime(t *testing.T) {
 }
 
 func TestCracksAreCapped(t *testing.T) {
-	var e effects
+	var e Effects
 	for i := range maxCracks/crackBlocks + 3 {
 		var sq [][3]float32
 		for _, q := range slamSquares() {
 			sq = append(sq, [3]float32{q[0] + float32(10*i), q[1], q[2]})
 		}
-		e.crackUnder(sq, 0.25)
+		e.CrackUnder(sq, 0.25)
 	}
 	if len(e.cracks) != maxCracks {
 		t.Errorf("%d cracks, want the cap of %d", len(e.cracks), maxCracks)

@@ -390,23 +390,27 @@ flash, and step 3, crack decals.
   shake under way. Debris, dust, the flash and cracks still show.
 - The slam's debris, dust, flash and cracks all follow its shape: the
   6 × 3 strip in front of the player.
-- **Debris** (`cmd/emberkeep/effects.go`): a slam that lands throws 10
+- The hit-stop, the shake, the effects, the ground shapes and the
+  training dummy are drawn by `cmd/internal/impact`. The game and the
+  playground share it, so the playground previews what the game plays
+  (issue #131).
+- **Debris** (`cmd/internal/impact/effects.go`): a slam that lands throws 10
   small cubes (1/8, 1.5/8 or 2/8 block) from the squares of its shape,
   in the colour of the block under each (`atlas.Average` of its top),
   with a darker edge so a piece shows on its own ground. They fly out from
   the player at 2 to 4 blocks a second and up at 2 to 3, fall at 20,
   spin, bounce once at 30% speed, and last 700 ms: whole for 450 ms, then
   shrinking and fading. At most 64 at once; the oldest go first.
-- **Dust:** the design's four puff pictures (`cmd/emberkeep/effects/`,
+- **Dust:** the design's four puff pictures (`cmd/internal/impact/effects/`,
   CC0), drawn facing the camera over 500 ms, rising 0.3 block and
   growing from 0.6 to 1.2. A slam in the ground raises 4 in its shape, a
   slam on a target 2 at the target, a swing on a target 1. At most 32.
 - **Ground flash:** a slam that lands covers its shape in pale `#FFF4DC`
   at 35%, fading to nothing over 150 ms.
-- **Cracks** (`cmd/emberkeep/cracks.go`): until blocks really chip, a
+- **Cracks** (`cmd/internal/impact/cracks.go`): until blocks really chip, a
   slam that lands cracks the tops of the 6 blocks under its shape that
   are nearest its middle, as a stand-in for the chip it would make. The
-  design's three crack pictures (`cmd/emberkeep/effects/crack_*.png`,
+  design's three crack pictures (`cmd/internal/impact/effects/crack_*.png`,
   CC0) lie flat on each block's top. The stage follows the depth the chip
   would have: 2/8 at the edge (stage 1) and 3/8 in the middle (stage 2),
   one more eighth for each slam on the same block, never past 4/8, so a

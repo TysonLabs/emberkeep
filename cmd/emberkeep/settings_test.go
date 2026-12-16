@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -59,21 +60,21 @@ func TestReducedMotionStopsShakeAndHitStop(t *testing.T) {
 	g.things = map[int]*seen{7: {health: 100, most: 100, struck: neverHit}}
 	g.setReducedMotion(true)
 	g.hurts(proto.Hurt{ID: 7, By: me, Harm: 10, Health: 90})
-	if g.impact.now() != 0 || g.impact.hold != 0 {
-		t.Errorf("with reduced motion a hit shakes %v px and holds %v s", g.impact.now(), g.impact.hold)
+	if g.impact.Now() != 0 || g.impact.Holding() != 0 {
+		t.Errorf("with reduced motion a hit shakes %v px and holds %v s", g.impact.Now(), g.impact.Holding())
 	}
-	g.feel(groundHit)
-	if g.impact.now() != 0 || g.impact.pass(0.1) != 0.1 {
+	g.feel(impact.Ground)
+	if g.impact.Now() != 0 || g.impact.Pass(0.1) != 0.1 {
 		t.Error("with reduced motion a slam on the ground is felt")
 	}
 	// Turned on during a shake, it stops the shake at once.
 	g.setReducedMotion(false)
-	g.feel(heavyHit)
-	if g.impact.now() == 0 {
+	g.feel(impact.Heavy)
+	if g.impact.Now() == 0 {
 		t.Fatal("with reduced motion off a slam is not felt")
 	}
 	g.setReducedMotion(true)
-	if g.impact.now() != 0 || g.impact.hold != 0 {
+	if g.impact.Now() != 0 || g.impact.Holding() != 0 {
 		t.Error("turning reduced motion on left a shake under way")
 	}
 }

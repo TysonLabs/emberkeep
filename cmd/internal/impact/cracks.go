@@ -1,8 +1,6 @@
-package main
+package impact
 
 import (
-	"embed"
-	"fmt"
 	"math"
 	"sort"
 
@@ -14,9 +12,6 @@ import (
 // the chip the hit would make, at the stage that chip's depth would show,
 // and goes when the chip would mend. See "Combat impact" in docs/ui.md.
 
-//go:embed effects/crack_1.png effects/crack_2.png effects/crack_3.png
-var crackFiles embed.FS
-
 const (
 	crackBlocks = 6    // blocks a heavy hit cracks, the nearest the shape's middle first
 	maxCracks   = 96   // cracked blocks at once; the oldest go first
@@ -24,7 +19,7 @@ const (
 	crackFade   = 0.8  // seconds it fades at the end: as long as the mend shimmer
 	heavyDepth  = 2    // eighths of a block a heavy hit would chip at the edge of its shape
 	deepest     = 4    // eighths a chip never goes past
-	crackLift   = coverLift / 4
+	crackLift   = Lift / 4
 )
 
 // block is a block, by its lowest corner.
@@ -82,10 +77,10 @@ func underShape(squares [][3]float32, side float32, n int) []block {
 	return out[:min(n, len(out))]
 }
 
-// crackUnder cracks the blocks under a heavy hit's shape: a shallow bowl,
+// CrackUnder cracks the blocks under a heavy hit's shape: a shallow bowl,
 // the middle block one eighth deeper than the rest. A block cracked again
 // goes one eighth deeper, never past half, and stays its time again.
-func (e *effects) crackUnder(squares [][3]float32, side float32) {
+func (e *Effects) CrackUnder(squares [][3]float32, side float32) {
 	for i, b := range underShape(squares, side, crackBlocks) {
 		depth := heavyDepth
 		if i == 0 {
@@ -109,7 +104,7 @@ func (e *effects) crackUnder(squares [][3]float32, side float32) {
 }
 
 // passCracks ages the cracks by dt seconds, and lets go of those over.
-func (e *effects) passCracks(dt float64) {
+func (e *Effects) passCracks(dt float64) {
 	keep := e.cracks[:0]
 	for _, c := range e.cracks {
 		if c.age += dt; c.age < crackHold {
@@ -119,37 +114,9 @@ func (e *effects) passCracks(dt float64) {
 	e.cracks = keep
 }
 
-// crackFrames are the pictures of the three stages. The window must be
-// open.
-type crackFrames [3]rl.Texture2D
-
-func loadCracks() (f crackFrames, err error) {
-	for i := range f {
-		b, err := crackFiles.ReadFile(fmt.Sprintf("effects/crack_%d.png", i+1))
-		if err != nil {
-			return f, err
-		}
-		img := rl.LoadImageFromMemory(".png", b, int32(len(b)))
-		f[i] = rl.LoadTextureFromImage(img)
-		rl.UnloadImage(img)
-	}
-	return f, nil
-}
-
-func (f *crackFrames) unload() {
-	for _, t := range f {
-		if t.ID != 0 {
-			rl.UnloadTexture(t)
-		}
-	}
-}
-
 // drawCracks draws each crack flat on its block's top, under the flashes
 // and the shapes on the ground.
-func (e *effects) drawCracks(f *crackFrames) {
-	if f == nil {
-		return
-	}
+func (e *Effects) drawCracks(f *[3]rl.Texture2D) {
 	for _, c := range e.cracks {
 		t := f[crackStage(c.depth)-1]
 		if t.ID == 0 {

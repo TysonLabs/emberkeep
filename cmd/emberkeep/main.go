@@ -16,6 +16,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/cmd/internal/winkeep"
 	"github.com/TysonLabs/emberkeep/internal/build"
@@ -208,15 +209,15 @@ type game struct {
 	valley *world.World
 	land   worldgen.Land // which hexagons exist, and whose they are
 	player physics.Player
-	vitals vitals        // the player's own health, as the HUD shows it
-	impact impact        // the hit-stop and shake of the player's own hits
-	thrown effects       // the debris, dust and flashes the player's hits throw up
-	found  codex.Found   // the Codex entries the player has found, this game
-	stats  stats         // what the player has done, this game
-	menu   gameMenu      // the game menu Esc opens
-	blow   int           // the skill of the player's last blow: 0 the swing
-	cam    flycam.Camera // the view; when walking it sits at the player's eye
-	flying bool          // the free camera instead of the player's body
+	vitals vitals         // the player's own health, as the HUD shows it
+	impact impact.Felt    // the hit-stop and shake of the player's own hits
+	thrown impact.Effects // the debris, dust and flashes the player's hits throw up
+	found  codex.Found    // the Codex entries the player has found, this game
+	stats  stats          // what the player has done, this game
+	menu   gameMenu       // the game menu Esc opens
+	blow   int            // the skill of the player's last blow: 0 the swing
+	cam    flycam.Camera  // the view; when walking it sits at the player's eye
+	flying bool           // the free camera instead of the player's body
 
 	// settings are the player's choices, kept in the file keepAt between
 	// games. keepAt is "" for a picture or a measurement: nothing is saved.
@@ -510,7 +511,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 
 	if g.flying {
 		g.anim.Advance(pose.Input{Ground: true}, float64(dt)) // the body stands where it was left
-		g.thrown.pass(float64(dt))
+		g.thrown.Pass(float64(dt))
 		step := flySpeed * dt
 		if fast {
 			step *= fastMultiplier
@@ -637,12 +638,12 @@ func (g *game) animate(dt float64) {
 	// The body holds while a hit lands. A slam that lands is felt in the
 	// ground, whether or not it hits anything.
 	act, _, _, was := g.anim.Acting()
-	g.anim.Advance(in, g.impact.pass(dt))
+	g.anim.Advance(in, g.impact.Pass(dt))
 	if _, _, _, now := g.anim.Acting(); act != nil && g.blow > 0 && act.Lands(was, now) {
-		g.feel(groundHit)
-		g.throw(groundHit, g.cover())
+		g.feel(impact.Ground)
+		g.throw(impact.Ground, g.cover())
 	}
-	g.thrown.pass(dt)
+	g.thrown.Pass(dt)
 }
 
 // underwater reports whether the camera is in water.
@@ -1070,10 +1071,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return err
 	}
 	defer sc.unload()
-	if sc.dust, err = loadDust(); err != nil {
-		return err
-	}
-	if sc.cracks, err = loadCracks(); err != nil {
+	if sc.frames, err = impact.LoadFrames(); err != nil {
 		return err
 	}
 	sc.hud = ui.Load(1)
@@ -1199,7 +1197,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			} else {
 				// The world still moves behind the menu and while travel is
 				// pending; short-lived effects must not be paused with the body.
-				g.thrown.pass(float64(rl.GetFrameTime()))
+				g.thrown.Pass(float64(rl.GetFrameTime()))
 				g.refused.pass(float64(rl.GetFrameTime()))
 			}
 		}
@@ -1284,7 +1282,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.ground = g.cover()
 		sc.thrown = &g.thrown
 		sc.things = g.things
-		seen := g.impact.shaken(g.cam, fieldOfView)
+		seen := g.impact.Shaken(g.cam, fieldOfView)
 		sc.draw(&seen, g.underwater(), g.figure(), reticule, g.mark(captured))
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {

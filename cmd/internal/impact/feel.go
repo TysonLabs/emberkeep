@@ -1,0 +1,106 @@
+// Package impact is how a hit looks and feels: the body holds for a
+// moment when a blow lands (hit-stop), the view shakes, pieces of the
+// ground fly up, dust puffs, the ground flashes and cracks, the shape of
+// the blow shows on the ground, and the training dummy flashes and rocks.
+//
+// The game and the playground both draw hits with this package, so what
+// the playground previews is what the game plays. Nothing here is sent
+// over the network: each game makes its own from the hits it sees. See
+// issues #73, #78, #87 and #131, and "Combat impact" in docs/ui.md.
+package impact
+
+import (
+	"math"
+
+	"github.com/TysonLabs/emberkeep/internal/flycam"
+)
+
+// Kind is how hard a hit lands.
+type Kind int
+
+const (
+	Light  Kind = iota // the swing, on a target
+	Heavy              // the shield slam, on a target
+	Ground             // the shield slam, on the ground
+)
+
+// Feels gives, for each kind of hit, how long the body holds and how the
+// view shakes: by how many pixels of a 720 high screen, and for how long.
+var Feels = [...]struct{ Hold, Shake, Last float64 }{
+	Light:  {0.040, 2, 0.090},
+	Heavy:  {0.080, 5, 0.160},
+	Ground: {0.060, 6, 0.200},
+}
+
+// Felt is the hit-stop and the shake under way. The zero value is still.
+type Felt struct {
+	hold  float64 // seconds the body still holds
+	shake float64 // the shake at its start, in pixels at 720 high
+	last  float64 // seconds the whole shake takes
+	age   float64 // seconds since it began
+}
+
+// Kick starts the feel of a hit. A harder hit takes over from a softer
+// one under way, and a softer one does not cut a harder one short.
+func (m *Felt) Kick(k Kind) {
+	f := Feels[k]
+	m.hold = math.Max(m.hold, f.Hold)
+	if f.Shake >= m.Now() {
+		m.shake, m.last, m.age = f.Shake, f.Last, 0
+	}
+}
+
+// Pass lets dt seconds go by, and gives how many of them the body may
+// move: none while it holds.
+func (m *Felt) Pass(dt float64) float64 {
+	if !(dt > 0) {
+		return 0
+	}
+	if m.last > 0 {
+		m.age += dt
+		if m.age >= m.last {
+			m.shake, m.last, m.age = 0, 0, 0
+		}
+	}
+	if m.hold <= 0 {
+		return dt
+	}
+	held := math.Min(m.hold, dt)
+	m.hold -= held
+	return dt - held
+}
+
+// Holding gives how many seconds the body still holds.
+func (m *Felt) Holding() float64 { return m.hold }
+
+// Now gives how far the view is shaken now, in pixels at 720 high: the
+// shake fades away to nothing over its time.
+func (m *Felt) Now() float64 {
+	if m.last <= 0 {
+		return 0
+	}
+	return m.shake * (1 - m.age/m.last)
+}
+
+// Sway gives how far the shake turns the view now, to the side and up or
+// down, in radians, on a screen with the field of view fov degrees.
+func (m *Felt) Sway(fov float64) (side, up float32) {
+	px := m.Now()
+	if px <= 0 {
+		return 0, 0
+	}
+	// A pixel of a 720 high screen is this many radians of view.
+	per := 2 * math.Tan(fov*math.Pi/360) / 720
+	t := m.age
+	return float32(math.Atan(px*per) * math.Sin(t*2*math.Pi*23)),
+		float32(math.Atan(px*per) * math.Cos(t*2*math.Pi*17))
+}
+
+// Shaken gives the camera shaken: turned a little by Sway.
+func (m *Felt) Shaken(cam flycam.Camera, fov float64) flycam.Camera {
+	if m.Now() <= 0 {
+		return cam
+	}
+	cam.Look(m.Sway(fov))
+	return cam
+}

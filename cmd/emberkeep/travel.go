@@ -2,11 +2,11 @@ package main
 
 import (
 	"fmt"
-	"image/color"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
@@ -137,7 +137,7 @@ func (g *game) enters(e proto.Entered) bool {
 	// Everything known of the old world is over.
 	*g.valley = world.World{}
 	g.others, g.things = nil, nil
-	g.thrown = effects{} // what was thrown up stays in the old world
+	g.thrown = impact.Effects{} // what was thrown up stays in the old world
 	g.target = target{}
 	if g.at.realm == proto.Grounds && e.World == proto.Land {
 		g.stats.backs++
@@ -254,67 +254,15 @@ func (s *scene) drawTravel(g *game) {
 
 // Things: what the server says is in the world besides players.
 
-var (
-	dummyWood  = rl.NewColor(0x6E, 0x4C, 0x2A, 255)
-	dummyDark  = rl.NewColor(0x3F, 0x2B, 0x17, 255)
-	dummyStraw = rl.NewColor(0xC9, 0xA2, 0x4B, 255)
-	dummySack  = rl.NewColor(0xA8, 0x84, 0x3A, 255)
-	dummyMark  = rl.NewColor(0xB2, 0x3A, 0x2E, 255)
-)
-
-const (
-	dummyTall  = 2.3  // to the top of its head, in blocks
-	dummyRock  = 0.35 // seconds it rocks after a blow
-	dummyLean  = 14.0 // degrees it leans back at the blow
-	thingsSeen = 60.0 // how far a thing's health shows, in blocks
-)
+const thingsSeen = 60.0 // how far a thing's health shows, in blocks
 
 // drawThings draws the things in the 3D scene.
 func drawThings(things map[int]*seen) {
 	for _, t := range things {
 		if t.kind == proto.Dummy {
-			drawDummy(t)
+			impact.DrawDummy(t.pos, t.yaw, t.struck)
 		}
 	}
-}
-
-// drawDummy draws a target to practise on: a post on a foot, a straw body
-// with a round mark, arms on a bar and a sack for a head. It faces +X
-// before it is turned, and rocks back from a blow.
-func drawDummy(t *seen) {
-	wood, straw, sack, target := dummyWood, dummyStraw, dummySack, dummyMark
-	if t.struck < hitFlash {
-		wood, straw, sack, target = flashed(wood), flashed(straw), flashed(sack), flashed(target)
-	}
-	lean := float32(0)
-	if t.struck < dummyRock {
-		left := 1 - t.struck/dummyRock
-		lean = float32(dummyLean * left * math.Cos(t.struck*30))
-	}
-	box := func(x, y, z, w, h, d float32, c color.RGBA) {
-		rl.DrawCubeV(rl.NewVector3(x, y+h/2, z), rl.NewVector3(w, h, d), c)
-		rl.DrawCubeWiresV(rl.NewVector3(x, y+h/2, z), rl.NewVector3(w, h, d), dummyDark)
-	}
-	rl.PushMatrix()
-	rl.Translatef(float32(t.pos[0]), float32(t.pos[1]), float32(t.pos[2]))
-	rl.Rotatef(float32(-t.yaw*180/math.Pi), 0, 1, 0)
-	box(0, 0, 0, 0.9, 0.12, 0.9, wood)
-	rl.Rotatef(lean, 0, 0, 1) // back, away from where it faces
-	box(0, 0.12, 0, 0.2, 1.7, 0.2, wood)
-	box(0, 0.75, 0, 0.5, 0.95, 0.75, straw)
-	box(0, 1.42, 0, 0.16, 0.16, 1.6, wood)
-	box(0, 1.75, 0, 0.44, 0.46, 0.44, sack)
-	// The mark to aim at, on its front.
-	rl.DrawCubeV(rl.NewVector3(0.26, 1.22, 0), rl.NewVector3(0.02, 0.34, 0.34), target)
-	rl.DrawCubeV(rl.NewVector3(0.27, 1.22, 0), rl.NewVector3(0.02, 0.14, 0.14), straw)
-	rl.PopMatrix()
-}
-
-// flashed gives a colour as it is drawn in the moment a blow lands: near
-// white, with a trace of the colour so the shape still reads.
-func flashed(c color.RGBA) color.RGBA {
-	mix := func(v uint8) uint8 { return uint8(int(v)/5 + 255*4/5) }
-	return color.RGBA{mix(c.R), mix(c.G), mix(c.B), c.A}
 }
 
 // markTop gives the top of a harm number. It leaves a grid step above the
@@ -339,12 +287,12 @@ func (s *scene) drawHealth(cam *flycam.Camera, things map[int]*seen) {
 		Projection: rl.CameraPerspective,
 	}
 	for _, t := range things {
-		dx, dy, dz := float32(t.pos[0])-cam.X, float32(t.pos[1])+dummyTall-cam.Y, float32(t.pos[2])-cam.Z
+		dx, dy, dz := float32(t.pos[0])-cam.X, float32(t.pos[1])+impact.DummyTall-cam.Y, float32(t.pos[2])-cam.Z
 		far := math.Sqrt(float64(dx*dx + dy*dy + dz*dz))
 		if dx*fx+dy*fy+dz*fz <= 0 || far > thingsSeen {
 			continue // behind the camera, or too far to matter
 		}
-		at := rl.GetWorldToScreen(rl.NewVector3(float32(t.pos[0]), float32(t.pos[1])+dummyTall+0.35, float32(t.pos[2])), lens)
+		at := rl.GetWorldToScreen(rl.NewVector3(float32(t.pos[0]), float32(t.pos[1])+impact.DummyTall+0.35, float32(t.pos[2])), lens)
 		x, y := at.X/k.Scale(), at.Y/k.Scale()
 		const wide, tall = 120, 10
 		most := float32(max(1, t.most))

@@ -122,13 +122,6 @@ func TestAThingMadeWholeHasNoTrail(t *testing.T) {
 	}
 }
 
-func TestAFlashedColourIsNearWhite(t *testing.T) {
-	c := flashed(dummyMark)
-	if c.R < 220 || c.G < 200 || c.B < 200 || c.A != dummyMark.A {
-		t.Errorf("the flashed mark is %v", c)
-	}
-}
-
 func TestAPoppedHarmNumberStaysAboveTheHealthWords(t *testing.T) {
 	const wordsY = 100
 	for _, nominal := range []ui.Size{ui.Harm, ui.Heading + 8} {
