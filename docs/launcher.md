@@ -5,7 +5,7 @@ starts it: alone, on a server it starts on this computer, or on someone
 else's server. A player downloads the launcher once. After that the
 launcher keeps the game, the server program and itself current.
 
-![The launcher: the name of the game, one line that says what it did, a LOGS button in the top corner, a field for the player's name, and three buttons: PLAY ALONE, HOST A GAME, JOIN A GAME](images/launcher.png)
+![The launcher's Home: a sidebar with Home, Worlds, Friends and Settings, the player and the version; a greeting; the chosen world with a large PLAY; a card with HOST A GAME and JOIN A FRIEND; and two servers joined before](images/launcher.png)
 
 **Status.** Built and in use. The first release is 0.1.0, on the
 [releases page](https://github.com/TysonLabs/emberkeep/releases). A launcher
@@ -70,14 +70,15 @@ version is installed, the buttons stay grey.
 
 ## Three ways to play
 
-Type your name first: 1 to 24 letters, digits, spaces, `-` or `_`. It is
-what other players see. The launcher remembers it.
+On the first start the launcher asks for your name: 1 to 24 letters,
+digits, spaces, `-` or `_`. It is what other players see. The launcher
+remembers it; press your name at the bottom of the sidebar to change it.
 
-| Button | What it does |
+| On Home | What it does |
 |---|---|
-| **PLAY ALONE** | Opens the chosen world for you only, and starts the game in it. The world is saved |
-| **HOST A GAME** | Starts the server program on this computer, then shows the addresses others join at. Press PLAY to play on it yourself |
-| **JOIN A GAME** | Asks for the host's address, and the password if the host set one, and starts the game on that server |
+| **PLAY** (or Enter) | Opens the chosen world for you only, and starts the game in it. The world is saved. It is the PLAY ALONE of older launchers |
+| **HOST A GAME** | Shows the hosting screen: START starts the server program on this computer, then shows the addresses others join at. Press PLAY there to play on it yourself |
+| **JOIN A FRIEND** | Asks for the host's address, and the password if the host set one, and starts the game on that server. A server under **Recent friends** on Home is joined with one press |
 
 ![The Join screen: a field for the server's address, a field for the password, three servers joined before with how long ago, and JOIN and BACK buttons](images/launcher-join.png)
 
@@ -90,20 +91,20 @@ computer only (`127.0.0.1`), waits until the world is open, and starts the
 game on it. Nobody else can join. When you close the game, the server
 saves the world and stops, and the launcher says "Your world is saved."
 
-- PLAY ALONE and HOST A GAME open the same world: the chosen one. What
-  you build alone is there when others join.
-- If you host already, PLAY ALONE plays on your server.
+- PLAY and HOST A GAME open the same world: the chosen one. What you
+  build alone is there when others join.
+- If you host already, PLAY plays on your server.
 - If another server already runs on this computer, the launcher says so
   and starts nothing: two servers must not write one world.
 - A version with no server program for the computer plays as before, in a
   world that is not saved. The launcher says so.
 
-**Worlds.** The button under "Your world" on the first screen shows the
-chosen world and opens the list of worlds.
+**Worlds.** Home shows the chosen world, with when it was last played.
+**Worlds** in the sidebar opens the list of worlds.
 
 | On the WORLDS screen | What it does |
 |---|---|
-| **PLAY THIS** | Makes that world the chosen one. PLAY ALONE and HOST A GAME open it |
+| **PLAY THIS** | Makes that world the chosen one. PLAY and HOST A GAME open it |
 | **BACKUPS** | Shows that world's copies: see [Hosting a server](server.md#the-saved-world) |
 | **NEW WORLD** | Asks for a name, makes the world, and chooses it. The world itself is made the first time it is played |
 | **RENAME** | Gives the chosen world a new name |
@@ -157,7 +158,7 @@ make build
 | `-dir <folder>` | Keep the game in this folder |
 | `-from <address>` | Ask this address for releases. It must be `https`, except an address on this computer. A redirect to an address that breaks this rule is not followed |
 | `-snap <file>` | Save a picture of the window once the check has ended, and exit |
-| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `join`, `host`, `files`, `backups`, `worlds`, or `hosting`, which starts a server for the picture |
+| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `name` (the first start), `join`, `host`, `files`, `backups`, `worlds`, or `hosting`, which starts a server for the picture |
 | `-size <W>x<H>` | With `-snap`: the window's size, such as `1024x600` (at least 1024x600) |
 
 ## Where the game is kept
@@ -205,18 +206,18 @@ Emberkeep/
   loses nothing.
 - The game is started with the `Emberkeep` folder as its working folder, so
   a `models` folder there is read. See [Making a character](models.md).
-- The **LOGS** button on the first screen opens the `logs` folder. The
+- The **LOGS** button on the FILES screen (Settings in the sidebar) opens the `logs` folder. The
   launcher tells the game and the server to keep their logs there. See
   [Logs](logs.md).
 
 ### The FILES screen: see, open and move the game's folder
 
-**FILES** on the first screen shows the folder the game's files are in,
+**Settings** in the sidebar shows the folder the game's files are in,
 the version, how much room the files take, and how much room the disk has.
 
 - **OPEN FOLDER** shows the folder in the system's file browser.
 - **CHECK FILES** compares the files with the release now and fetches
-  again what is damaged. The first screen shows how it goes. See
+  again what is damaged. The version at the bottom of the sidebar shows how it goes. See
   "Downloads and damaged files".
 - **MOVE** takes the game to another folder, for example on a larger disk.
   1. Close the game and stop the server.

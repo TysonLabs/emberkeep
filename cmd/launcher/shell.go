@@ -74,6 +74,8 @@ func (u *ui) goTo(p spot) {
 // server runs: closing the window does that, and saves the world.
 func (u *ui) escape() {
 	switch {
+	case u.at == atName && u.firstRun:
+		u.quit = true // nothing runs before there is a name
 	case u.removing:
 		u.removing = false
 	case u.restoring != "":
@@ -204,7 +206,8 @@ func (u *ui) sidebar(s status, nothingRuns bool) {
 		}
 	}
 
-	// The player: a press goes to the name, which is on Home for now.
+	// The player: a press opens the name card (it moves to Settings, Player
+	// in phase 5).
 	name, _ := u.player()
 	if name == "" {
 		name = "?"
@@ -232,9 +235,8 @@ func (u *ui) sidebar(s status, nothingRuns bool) {
 	} else if over {
 		k.ShowTooltip(chip, "Playing as "+name, "")
 	}
-	if used {
-		u.goTo(spotHome)
-		u.focus = &u.name
+	if used && u.at != atName {
+		u.openName()
 	}
 
 	// The version.
@@ -274,8 +276,8 @@ func (u *ui) sidebar(s status, nothingRuns bool) {
 func (u *ui) hints() {
 	k := u.kit
 	pairs := [][2]string{{"Tab", "Move"}, {"Esc", "Home"}}
-	if u.at == atHome {
-		pairs = [][2]string{{"Enter", "Play"}, {"Tab", "Move"}, {"Esc", "Quit"}}
+	if u.at == atHome || u.at == atName {
+		pairs = u.homeHints()
 	}
 	wide := float32(0)
 	for _, p := range pairs {
