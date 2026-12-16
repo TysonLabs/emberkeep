@@ -1,5 +1,23 @@
 [
   {
+    "version": "next",
+    "title": "See the world through your hero's eyes!",
+    "new": [
+      "Play in first person! Open Settings and pick First person under Camera view, or press V at any time.",
+      "In first person you see your own sword and shield, and they swing, chop, thrust and slam with you."
+    ],
+    "better": [
+      "Brand-new sword and shield moves: a sweeping slash, a big overhead chop, a straight thrust and a mighty shield slam.",
+      "Your hero stands ready to fight, and every attack starts from that stance.",
+      "Hits look better: flying bits catch the sunlight, and the dust, flashes and cracks are tuned up.",
+      "The game remembers the view you played in last."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: with Reduced motion on, the arms in first person do not sway, and they bob only a little."
+  },
+  {
     "version": "0.2.1",
     "date": "2026-12-16",
     "title": "New Settings and a smoother world!",
