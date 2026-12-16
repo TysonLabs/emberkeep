@@ -96,6 +96,7 @@ func sq(v float64) float64         { return v * v }
 // sword stay, and the item keeps where third person holds it.
 func TestTheShieldGripMovesTheShieldOnly(t *testing.T) {
 	f := firstPerson(t)
+	f.View.ShieldGrip = viewmodel.Grip{} // from no grip, whatever ships
 	shieldWas, _ := f.ItemCorners(OffHand)
 	swordWas, _ := f.ItemCorners(MainHand)
 	hand := f.place()[pose.BoneHandL]
