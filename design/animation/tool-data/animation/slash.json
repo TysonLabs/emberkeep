@@ -96,17 +96,18 @@
           "ArmR": 60,
           "ArmOutR": 0,
           "ElbowR": 75,
-          "Wrist": -54,
+          "Wrist": -54.0,
           "ArmL": 60,
           "ArmOutL": 0,
           "ElbowL": 75
         },
         "right": {
           "roll": -140,
-          "out": 0,
-          "up": 0.25,
+          "out": -0.32,
+          "up": 0.15,
           "forward": 0.1,
-          "pitch": -16
+          "pitch": -16,
+          "scale": 0.65
         }
       },
       {
