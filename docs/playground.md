@@ -299,7 +299,10 @@ front of the character. Every blow of the sword and shield reaches it.
   (`combat.Lands`, with the dummy's real girth). The basic attack lands
   light and a skill lands heavy, as in the game. A skill, like the slam, is
   also felt in the ground: it throws up debris in the ground's colour, a
-  flash and cracks over its shape.
+  flash and cracks over its shape. Each piece's faces are lit by the sun
+  as the land is (the top shows the ground's colour, the sides are
+  darker), with a darker edge, so a piece reads as a solid block against
+  the ground it came from.
 - **The dummy** flashes white and rocks. Dust is thrown up from it.
 - **The hold and the shake:** the body holds at the hit for the game's
   hit-stop (0.04 s light, 0.08 s heavy), and the view shakes. Everything

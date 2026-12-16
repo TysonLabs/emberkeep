@@ -327,11 +327,18 @@ func (e *Effects) Draw(lens rl.Camera3D, f *Frames) {
 		if size <= 0 {
 			continue
 		}
+		// Each face lit by the sun as the land is, so a piece reads as a
+		// solid block even against the ground it came from, which is the
+		// same colour (#131: flat faces showed only the edges there).
+		for _, f := range pieceFaces(p.pos, size, p.turn, p.axis) {
+			c := WithShare(shaded(p.colour, f.light), share)
+			rl.DrawTriangle3D(f.at[0], f.at[1], f.at[2], c)
+			rl.DrawTriangle3D(f.at[0], f.at[2], f.at[3], c)
+		}
 		rl.PushMatrix()
 		rl.Translatef(float32(p.pos[0]), float32(p.pos[1]), float32(p.pos[2]))
 		rl.Rotatef(float32(p.turn), p.axis[0], p.axis[1], p.axis[2])
 		s := float32(size)
-		rl.DrawCube(rl.NewVector3(0, 0, 0), s, s, s, WithShare(p.colour, share))
 		// A darker edge, so that a piece shows against the ground it came from.
 		rl.DrawCubeWires(rl.NewVector3(0, 0, 0), s, s, s, WithShare(shaded(p.colour, pieceEdge), share))
 		rl.PopMatrix()
