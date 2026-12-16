@@ -274,12 +274,12 @@ func turn(at, by, n int) int { return ((at+by)%n + n) % n }
 
 // keys acts on the keys and the mouse for one frame.
 func (v *viewer) keys() {
-	if v.posed.typing {
-		v.typeKeys() // every key goes to the number until it is entered
+	if modDown() && rl.IsKeyPressed(rl.KeyP) {
+		v.takePicture = true // in every mode, typing a number too
 		return
 	}
-	if modDown() && rl.IsKeyPressed(rl.KeyP) {
-		v.takePicture = true // in every mode, tuning and posing too
+	if v.posed.typing {
+		v.typeKeys() // every key goes to the number until it is entered
 		return
 	}
 	if v.tune.typing {
