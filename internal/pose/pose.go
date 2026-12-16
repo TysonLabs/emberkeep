@@ -139,6 +139,10 @@ type Animator struct {
 	// fpSkip is a clip whose first-person block is not laid: the one
 	// being keyed, for UnderFirstPerson.
 	fpSkip *Action
+	// travel, while FirstPerson works out a pose with Reduced motion, is
+	// how much of an action's movement is laid: 0 means all of it.
+	travel float64
+	clock  float64 // seconds the animator has run, for the idle sway
 
 	phase  float64 // radians through the stride
 	stroke float64 // radians through the swimming stroke
@@ -191,6 +195,7 @@ func (a *Animator) Advance(in Input, dt float64) {
 		return
 	}
 	dt = math.Min(dt, 0.1)
+	a.clock += dt
 	a.advanceAction(dt)
 	a.advanceStance(in, dt)
 	speed := math.Hypot(in.Forward, in.Right)

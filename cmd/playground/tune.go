@@ -167,6 +167,10 @@ func tuneRows(s *tunables) []setting {
 				num: func(s *tunables) *float64 { return fl.Of(s.View.Side(left)) }})
 		}
 	}
+	for _, fl := range viewmodel.MotionFields {
+		rows = append(rows, setting{group: "first person: motion", name: fl.Name, lo: fl.Lo, hi: fl.Hi,
+			num: func(s *tunables) *float64 { return fl.Of(&s.View.Motion) }})
+	}
 	return rows
 }
 

@@ -18,10 +18,12 @@ import (
 
 // settings are the player's choices, kept between games.
 type settings struct {
-	// ReducedMotion turns off the screen shake, the hit-stop and the menu
-	// fade.
+	// ReducedMotion reduces the first-person arms' motion and turns off the
+	// screen shake, the hit-stop, the menu fade and the dodge sweep.
 	ReducedMotion bool `json:"reduced_motion"`
 }
+
+const reducedMotionDescription = "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
 
 // settingsFile is the file the settings are kept in, beside the window's.
 const settingsFile = "settings.json"
@@ -160,7 +162,7 @@ func (s *scene) drawSettings(g *game) {
 		g.setReducedMotion(true)
 	}
 	y := r.Y + r.H + 10
-	y += k.Lines(left+4, y, wide-8, "Turns off screen shake, the pause on a hit, the menu fade and the dodge sweep.", ui.Body, ui.Plain, ui.TextDim)
+	y += k.Lines(left+4, y, wide-8, reducedMotionDescription, ui.Body, ui.Plain, ui.TextDim)
 	k.Label(left+4, y+24, "More settings are coming.", ui.Body, ui.Plain, ui.TextDim)
 	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Change"}, {key: "Enter", words: "Change"}, {key: "Mouse", words: "Click"}})
 }

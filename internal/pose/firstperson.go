@@ -242,3 +242,38 @@ func (a *Animator) UnderFirstPerson(clip *Action) (Pose, Offsets) {
 	c.fpSkip = clip
 	return c.FirstPerson()
 }
+
+// FirstPersonTravel is FirstPerson with an action's movement laid only a
+// share of the way (0 to 1) from what is under it: Reduced motion's
+// smaller travel in first person. The third-person pose is not changed.
+func (a *Animator) FirstPersonTravel(share float64) (Pose, Offsets) {
+	c := *a
+	c.travel = clamp(share, 0.01, 1)
+	return c.FirstPerson()
+}
+
+// Gait is what the first-person bob and sway follow: how far through the
+// stride and how much the body is striding, how fast, how long the
+// animator has run, and how far an action has let the bob back in.
+type Gait struct {
+	Phase    float64 // radians through the stride; a step every half turn
+	Moving   float64 // 0 standing, 1 striding; fades to 0 in the air or the water
+	Grounded float64 // 1 on the ground, 0 in the air or the water
+	Speed    float64 // blocks a second over the ground
+	Clock    float64 // seconds
+	Settled  float64 // 0 while an action's wind-up and strike play, back to 1 over its recovery
+}
+
+// Gait gives the stride and the action now, for the bob and the sway.
+func (a *Animator) Gait() Gait {
+	grounded := (1 - a.air) * (1 - a.swim)
+	g := Gait{Phase: a.phase, Moving: a.moving * grounded, Grounded: grounded, Speed: a.speed, Clock: a.clock, Settled: 1}
+	if act := a.act; act != nil {
+		into := a.actAt - act.WindUp - act.Strike
+		g.Settled = 0
+		if into > 0 && act.Recover > 0 {
+			g.Settled = clamp(into/act.Recover, 0, 1)
+		}
+	}
+	return g
+}

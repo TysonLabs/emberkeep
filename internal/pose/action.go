@@ -205,10 +205,30 @@ func (a *Animator) Under() Pose {
 }
 
 func (a *Animator) overlay(p *Pose) {
-	if a.act != nil {
-		lay(a.act.Keys, a.actAt, p, a.act.Full)
-		if a.fp != nil && a.act != a.fpSkip {
-			layFP(a.act.FP, a.actAt, p, a.fp)
+	if a.act == nil {
+		return
+	}
+	under, underOff := *p, Offsets{}
+	if a.fp != nil {
+		underOff = *a.fp
+	}
+	lay(a.act.Keys, a.actAt, p, a.act.Full)
+	if a.fp != nil && a.act != a.fpSkip {
+		layFP(a.act.FP, a.actAt, p, a.fp)
+	}
+	// Reduced motion: the action moves only part of the way from what is
+	// under it, joints and placement alike.
+	if w := a.travel; w > 0 && w < 1 {
+		for j := range Joints {
+			f := Joints[j].Field
+			*f(p) = *f(&under) + (*f(p)-*f(&under))*w
+		}
+		if a.fp != nil {
+			for side := range a.fp {
+				for c := range a.fp[side] {
+					a.fp[side][c] = underOff[side][c] + (a.fp[side][c]-underOff[side][c])*w
+				}
+			}
 		}
 	}
 }

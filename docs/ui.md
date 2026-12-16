@@ -129,10 +129,11 @@ change here, in one place.
 | `hoverScale` | up to 1.04 |
 | `fade` | 120 ms for a panel opening or closing |
 
-"Reduced motion" in Settings turns off motion. Today it turns off the
-camera shake, the hit-stop, the game menu's 120 ms fade and the dodge's
-sweep (issue #88). Design rule (16 December 2026): every UI motion
-follows it, including any new scaling, sliding or sweeping.
+"Reduced motion" in Settings reduces the first-person arms' bob and action
+travel, removes their sway, and turns off the camera shake, the hit-stop,
+the game menu's 120 ms fade and the dodge's sweep (issues #88 and #124).
+Design rule (16 December 2026): every UI motion follows it, including any
+new scaling, sliding or sweeping.
 
 - **Hover** never changes size. A hovered part brightens its fill or its
   edge only, with or without reduced motion. `hoverScale` above is not
@@ -661,9 +662,7 @@ setting. Code: `cmd/emberkeep/settings.go`.
 - The same frame as the other panes, titled SETTINGS. Under the heading
   MOTION is one row: **Reduced motion**, with two buttons, Off and On.
   The chosen one is gold. It is off by default.
-- A dim line under the row says what it does: "Turns off screen shake,
-  the pause on a hit, the menu fade and the dodge sweep." Below that: "More settings are
-  coming."
+- A dim line under the row says what it does: "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps." Below that: "More settings are coming."
 - **Keys:** Up, Down and Tab move between settings (there is one today).
   Left picks Off, Right picks On, and Enter or Space changes the setting.
   A click on Off or On picks it. Esc or Back goes back to the hub, on the

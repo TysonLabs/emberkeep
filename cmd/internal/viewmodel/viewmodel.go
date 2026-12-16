@@ -21,9 +21,59 @@ const version = 1
 
 // Settings is the viewmodel file.
 type Settings struct {
-	Version int   `json:"$schema_version"`
-	Right   Place `json:"right"`
-	Left    Place `json:"left"`
+	Version int    `json:"$schema_version"`
+	Right   Place  `json:"right"`
+	Left    Place  `json:"left"`
+	Motion  Motion `json:"motion"`
+}
+
+// Motion is how the arms move on their own in first person: the idle
+// sway, the walk bob, and Reduced motion's limits (issue #124, 3.4 and
+// 3.5). Movements are in pixels at 1280x720, as the design measures them;
+// the game turns them into blocks at the arm's own distance. A file with
+// no "motion" gets DefaultMotion.
+type Motion struct {
+	SwayXPX       float64 `json:"sway_x_px"`      // the idle sway, side to side, at most
+	SwayYPX       float64 `json:"sway_y_px"`      // and up and down: a slow figure-eight
+	SwayPeriodMS  float64 `json:"sway_period_ms"` // once round the figure-eight
+	BobXPX        float64 `json:"bob_x_px"`       // the walk bob, side to side, once a stride
+	BobYPX        float64 `json:"bob_y_px"`       // and up and down, once a step
+	SprintBob     float64 `json:"sprint_bob"`     // the bob at a sprint, times the bob on foot
+	ReducedBobPX  float64 `json:"reduced_bob_px"` // Reduced motion: the bob at most, and no sway
+	ReducedTravel float64 `json:"reduced_travel"` // Reduced motion: the share of an action's travel
+	ReducedGrowth float64 `json:"reduced_growth"` // Reduced motion: the most an action makes an arm bigger, as a share
+}
+
+// DefaultMotion is the spec's: #124, 3.4 and 3.5.
+var DefaultMotion = Motion{SwayXPX: 4, SwayYPX: 3, SwayPeriodMS: 4000, BobXPX: 4, BobYPX: 6, SprintBob: 1.5, ReducedBobPX: 2, ReducedTravel: 0.6, ReducedGrowth: 0.1}
+
+// MotionField is one number of Motion: its name in the file, its least
+// and most, and how to reach it.
+type MotionField struct {
+	Name   string
+	Lo, Hi float64
+	Of     func(*Motion) *float64
+}
+
+// MotionFields are the numbers of Motion, in the order of the file.
+var MotionFields = []MotionField{
+	{"sway_x_px", 0, 20, func(m *Motion) *float64 { return &m.SwayXPX }},
+	{"sway_y_px", 0, 20, func(m *Motion) *float64 { return &m.SwayYPX }},
+	{"sway_period_ms", 500, 20000, func(m *Motion) *float64 { return &m.SwayPeriodMS }},
+	{"bob_x_px", 0, 20, func(m *Motion) *float64 { return &m.BobXPX }},
+	{"bob_y_px", 0, 20, func(m *Motion) *float64 { return &m.BobYPX }},
+	{"sprint_bob", 1, 3, func(m *Motion) *float64 { return &m.SprintBob }},
+	{"reduced_bob_px", 0, 20, func(m *Motion) *float64 { return &m.ReducedBobPX }},
+	{"reduced_travel", 0.1, 1, func(m *Motion) *float64 { return &m.ReducedTravel }},
+	{"reduced_growth", 0, 1, func(m *Motion) *float64 { return &m.ReducedGrowth }},
+}
+
+// file is the viewmodel file as read: "motion" may be left out.
+type file struct {
+	Version int     `json:"$schema_version"`
+	Right   Place   `json:"right"`
+	Left    Place   `json:"left"`
+	Motion  *Motion `json:"motion,omitempty"`
 }
 
 // Place is where one arm's shoulder is in the view, and how it is turned.
@@ -64,9 +114,13 @@ var Fields = []Field{
 
 // Read reads a viewmodel file. name is for messages.
 func Read(name string, b []byte) (Settings, error) {
-	var s Settings
-	if err := strictjson.Decode(b, &s); err != nil {
+	var f file
+	if err := strictjson.Decode(b, &f); err != nil {
 		return Settings{}, fmt.Errorf("%s: %w", name, err)
+	}
+	s := Settings{Version: f.Version, Right: f.Right, Left: f.Left, Motion: DefaultMotion}
+	if f.Motion != nil {
+		s.Motion = *f.Motion
 	}
 	if err := s.check(); err != nil {
 		return Settings{}, fmt.Errorf("%s: %w", name, err)
@@ -86,6 +140,11 @@ func (s *Settings) check() error {
 			if v := *f.Of(side.p); math.IsNaN(v) || v < f.Lo || v > f.Hi {
 				return fmt.Errorf("%s.%s is %v: it is from %v to %v", side.name, f.Name, v, f.Lo, f.Hi)
 			}
+		}
+	}
+	for _, f := range MotionFields {
+		if v := *f.Of(&s.Motion); math.IsNaN(v) || v < f.Lo || v > f.Hi {
+			return fmt.Errorf("motion.%s is %v: it is from %v to %v", f.Name, v, f.Lo, f.Hi)
 		}
 	}
 	return nil
@@ -147,4 +206,66 @@ func (s Settings) Moved(o pose.Offsets) Settings {
 		p.Scale *= d[6]
 	}
 	return s
+}
+
+// bobMostPX is the most the bob may move an arm, at any speed: under 10
+// pixels at 1280x720 (#124, 3.4).
+const bobMostPX = 9.99
+
+// The game's first-person camera sees 70 degrees up and down across the
+// 720 pixels the design measures in.
+const viewPX, viewDegrees = 720.0, 70.0
+
+// Placed gives where the arms are in the view now: moved by the clips'
+// first-person offsets, then by the bob and the sway of a gait. With
+// reduced (Reduced motion) there is no sway, the bob is at most
+// ReducedBobPX, and an arm grows at most ReducedGrowth. The smaller
+// travel of an action is the pose's: see pose.Animator.FirstPersonTravel.
+func (s Settings) Placed(o pose.Offsets, g pose.Gait, reduced bool) Settings {
+	m := s.Motion
+	if reduced {
+		for side := range o {
+			o[side][len(o[side])-1] = math.Min(o[side][len(o[side])-1], 1+m.ReducedGrowth)
+		}
+	}
+	s = s.Moved(o)
+	x, y := m.Bob(g, reduced)
+	if !reduced {
+		sx, sy := m.Sway(g)
+		x, y = x+sx, y+sy
+	}
+	// A pixel is as many blocks as the view is wide at the arm's own
+	// distance, over the pixels across it.
+	// Out is to each arm's own side, so the two arms mirror each other.
+	for _, p := range []*Place{&s.Right, &s.Left} {
+		per := 2 * math.Max(p.Forward, 0.05) * math.Tan(viewDegrees/2*math.Pi/180) / viewPX
+		p.Out += x * per
+		p.Up += y * per
+	}
+	return s
+}
+
+// Bob gives how far the walk bob moves the arms now, in pixels: x out to
+// each arm's own side, y up. It is in step with the stride, a dip each
+// step and a sway each stride; bigger at a sprint, up to SprintBob times;
+// gone while an action's wind-up and strike play, and back over its
+// recovery.
+func (m Motion) Bob(g pose.Gait, reduced bool) (x, y float64) {
+	const move, sprint = 9.0, 14.0 // the game's speeds on foot and sprinting, blocks a second
+	k := 1 + (m.SprintBob-1)*math.Max(0, math.Min(1, (g.Speed-move)/(sprint-move)))
+	ax, ay := math.Min(m.BobXPX*k, bobMostPX), math.Min(m.BobYPX*k, bobMostPX)
+	if reduced {
+		ax, ay = math.Min(ax, m.ReducedBobPX), math.Min(ay, m.ReducedBobPX)
+	}
+	w := g.Moving * g.Settled
+	return ax * math.Sin(g.Phase) * w, -ay * (1 - math.Cos(2*g.Phase)) / 2 * w
+}
+
+// Sway gives how far the idle sway moves the arms now, in pixels: a slow
+// figure-eight while the body stands, gone as it strides and while an
+// action plays.
+func (m Motion) Sway(g pose.Gait) (x, y float64) {
+	t := 2 * math.Pi * g.Clock * 1000 / m.SwayPeriodMS
+	w := (g.Grounded - g.Moving) * g.Settled
+	return m.SwayXPX * math.Sin(t) * w, m.SwayYPX * math.Sin(2*t) * w
 }

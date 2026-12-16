@@ -1,6 +1,9 @@
 package viewmodel
 
 import (
+	"math"
+
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"strings"
 	"testing"
 
@@ -42,5 +45,98 @@ func TestAWrongFileIsRefused(t *testing.T) {
 		if _, err := Read("viewmodel.json", []byte(f)); err == nil || !strings.Contains(err.Error(), c.says) {
 			t.Errorf("%s: got %v, want an error saying %q", c.name, err, c.says)
 		}
+	}
+}
+
+func TestAFileWithNoMotionGetsTheSpecs(t *testing.T) {
+	s, err := Read("v.json", []byte(`{"$schema_version": 1,
+		"right": {"forward": 1, "up": 0, "out": 1, "yaw": 0, "pitch": 0, "roll": 0, "scale": 0.5},
+		"left": {"forward": 1, "up": 0, "out": 1, "yaw": 0, "pitch": 0, "roll": 0, "scale": 0.5}}`))
+	if err != nil || s.Motion != DefaultMotion {
+		t.Errorf("read %+v, %v", s.Motion, err)
+	}
+	b, _ := data.Viewmodel.ReadFile("viewmodel/viewmodel.json")
+	bad := strings.Replace(string(b), `"sprint_bob": 1.5`, `"sprint_bob": 5`, 1)
+	if _, err := Read("v.json", []byte(bad)); err == nil || !strings.Contains(err.Error(), "motion.sprint_bob is 5") {
+		t.Errorf("a sprint bob of 5: %v", err)
+	}
+}
+
+func TestTheBobFollowsTheStride(t *testing.T) {
+	m := DefaultMotion
+	near := func(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
+	if x, y := m.Bob(pose.Gait{Phase: 1, Settled: 1}, false); x != 0 || y != 0 {
+		t.Errorf("standing: %v %v", x, y)
+	}
+	walk := pose.Gait{Phase: math.Pi / 2, Moving: 1, Speed: 9, Settled: 1}
+	if x, y := m.Bob(walk, false); !near(x, 4) || !near(y, -6) {
+		t.Errorf("a walk's step: %v %v, want 4 and -6", x, y)
+	}
+	run := walk
+	run.Speed = 14
+	if _, y := m.Bob(run, false); !near(y, -9) {
+		t.Errorf("a sprint's step: %v, want 1.5 times the walk's", y)
+	}
+	big := m
+	big.BobYPX = 8
+	if _, y := big.Bob(run, false); y < -10 {
+		t.Errorf("the bob at a run is %v px: it stays under 10", y)
+	}
+	if x, y := m.Bob(run, true); math.Abs(x) > 2 || math.Abs(y) > 2 {
+		t.Errorf("Reduced motion: %v %v, want at most 2", x, y)
+	}
+	walk.Settled = 0
+	if x, y := m.Bob(walk, false); x != 0 || y != 0 {
+		t.Errorf("in an action's strike: %v %v", x, y)
+	}
+}
+
+func TestTheSwayIsAFigureEightWhileStanding(t *testing.T) {
+	m := DefaultMotion
+	quarter := pose.Gait{Clock: 1, Grounded: 1, Settled: 1} // a quarter of 4 s
+	if x, y := m.Sway(quarter); math.Abs(x-4) > 1e-9 || math.Abs(y) > 1e-9 {
+		t.Errorf("a quarter round: %v %v, want 4 and 0", x, y)
+	}
+	if x, _ := m.Sway(pose.Gait{Clock: 0.5, Settled: 1}); math.Abs(x) >= 4 {
+		t.Errorf("an eighth round: %v", x)
+	}
+	quarter.Moving = 1
+	if x, y := m.Sway(quarter); x != 0 || y != 0 {
+		t.Errorf("striding: %v %v", x, y)
+	}
+}
+
+func TestTheSwayFadesOutInTheAir(t *testing.T) {
+	var a pose.Animator
+	for range 10 {
+		a.Advance(pose.Input{Ground: true}, 0.1)
+	}
+	for range 5 {
+		a.Advance(pose.Input{}, 0.1)
+	}
+	x, y := DefaultMotion.Sway(a.Gait())
+	if math.Abs(x) > 0.01 || math.Abs(y) > 0.01 {
+		t.Errorf("half a second into a jump the idle sway is %v %v px, want it faded out", x, y)
+	}
+}
+
+func TestPlacedTurnsPixelsIntoBlocksAndKeepsReducedLimits(t *testing.T) {
+	s, _ := BuiltIn()
+	walk := pose.Gait{Phase: math.Pi / 2, Moving: 1, Speed: 9, Settled: 1}
+	p := s.Placed(pose.NoOffsets, walk, false)
+	for side, was := range []Place{s.Right, s.Left} {
+		got := []Place{p.Right, p.Left}[side]
+		per := 2 * was.Forward * math.Tan(35*math.Pi/180) / 720
+		if math.Abs(got.Up-(was.Up-6*per)) > 1e-9 || math.Abs(got.Out-(was.Out+4*per)) > 1e-9 {
+			t.Errorf("side %d: up %v out %v, want %v %v", side, got.Up, got.Out, was.Up-6*per, was.Out+4*per)
+		}
+	}
+	grow := pose.NoOffsets
+	grow[1][6] = 1.18
+	if got := s.Placed(grow, pose.Gait{}, true).Left.Scale; math.Abs(got-s.Left.Scale*1.1) > 1e-9 {
+		t.Errorf("Reduced motion: the shield grows to %v, want at most 10%%", got/s.Left.Scale)
+	}
+	if got := s.Placed(grow, pose.Gait{}, false).Left.Scale; math.Abs(got-s.Left.Scale*1.18) > 1e-9 {
+		t.Errorf("full motion: the shield grows to %v, want 18%%", got/s.Left.Scale)
 	}
 }

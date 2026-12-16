@@ -17,5 +17,16 @@
     "pitch": 14,
     "roll": 10,
     "scale": 0.5
+  },
+  "motion": {
+    "sway_x_px": 4,
+    "sway_y_px": 3,
+    "sway_period_ms": 4000,
+    "bob_x_px": 4,
+    "bob_y_px": 6,
+    "sprint_bob": 1.5,
+    "reduced_bob_px": 2,
+    "reduced_travel": 0.6,
+    "reduced_growth": 0.1
   }
 }

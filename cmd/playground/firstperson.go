@@ -116,11 +116,11 @@ func eyeLens(side, up float32) (l rl.Camera3D, yaw, pitch float64) {
 
 // viewmodelOf gives the arms of a character as the first-person view draws
 // them, in a pose and moved by the clips' first-person keys.
-func viewmodelOf(who *figure.Figure, p pose.Pose, off pose.Offsets, yaw, pitch float64) *figure.FirstPerson {
+func viewmodelOf(who *figure.Figure, p pose.Pose, off pose.Offsets, g pose.Gait, reduced bool, yaw, pitch float64) *figure.FirstPerson {
 	return &figure.FirstPerson{
 		Model: who.Model, Pose: p, Sun: who.Sun, Main: who.Main, Off: who.Off,
 		Eye: [3]float64{0, physics.EyeHeight, 0}, Yaw: yaw, Pitch: pitch,
-		View: viewmodel.Tuned().Moved(off),
+		View: viewmodel.Tuned().Placed(off, g, reduced),
 	}
 }
 
@@ -135,6 +135,8 @@ func (v *viewer) firstPose(who *figure.Figure) (pose.Pose, pose.Offsets) {
 		return v.posed.pose, v.posed.off
 	case v.posed.on:
 		return who.Pose, pose.NoOffsets
+	case v.fx.reduced:
+		return v.anim.FirstPersonTravel(viewmodel.Tuned().Motion.ReducedTravel)
 	}
 	return v.anim.FirstPerson()
 }
@@ -163,7 +165,12 @@ func (v *viewer) drawFirst(st *stage, s shown, who *figure.Figure, side, up floa
 	v.fp.world.End()
 
 	p, off := v.firstPose(who)
-	fp := viewmodelOf(who, p, off, yaw, pitch)
+	// Posing holds the arms still: no bob and no sway.
+	g := pose.Gait{}
+	if !v.posed.on {
+		g = v.anim.Gait()
+	}
+	fp := viewmodelOf(who, p, off, g, v.fx.reduced, yaw, pitch)
 	v.fp.arms.Begin(w, h)
 	rl.ClearBackground(rl.Blank)
 	rl.BeginMode3D(l)

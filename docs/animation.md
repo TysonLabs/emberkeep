@@ -298,7 +298,34 @@ blocks in its first-person view, and edits them: press Tab while posing
 (see "Editing the first-person keys" in [the playground's
 guide](playground.md)).
 
-Not yet: the walk bob and the idle sway; Reduced motion's smaller travel.
+### Bob, sway and Reduced motion
+
+The arms also move on their own in first person, by the `motion` block of
+`viewmodel/viewmodel.json` (#124, 3.4 and 3.5). Movements are in pixels at
+1280x720, as the sheet measures them; the game turns a pixel into blocks
+at each arm's own distance. A file with no `motion` block gets the
+numbers below.
+
+```json
+"motion": {"sway_x_px": 4, "sway_y_px": 3, "sway_period_ms": 4000, "bob_x_px": 4, "bob_y_px": 6, "sprint_bob": 1.5, "reduced_bob_px": 2, "reduced_travel": 0.6, "reduced_growth": 0.1}
+```
+
+| Field | Least | Most | What it is |
+|---|---|---|---|
+| `sway_x_px`, `sway_y_px` | 0 | 20 | The idle sway at most, side to side and up and down: a slow figure-eight while standing |
+| `sway_period_ms` | 500 | 20000 | Once round the figure-eight |
+| `bob_x_px`, `bob_y_px` | 0 | 20 | The bob on foot at most: out to each arm's side once a stride, down once a step |
+| `sprint_bob` | 1 | 3 | The bob at a sprint (14 blocks a second), times the bob on foot (9); between, in proportion. Never 10 px or more |
+| `reduced_bob_px` | 0 | 20 | With Reduced motion: the bob at most, each way. There is no sway |
+| `reduced_travel` | 0.1 | 1 | With Reduced motion: the share of an action's travel in first person, joints and placement |
+| `reduced_growth` | 0 | 1 | With Reduced motion: the most a first-person key makes an arm bigger, as a share (the slam's shield: 18%, kept to 10%) |
+
+- The two arms mirror each other: both move out, and both dip.
+- The bob fades with the stride, and in the air and the water. An action
+  stops the bob and the sway through its wind-up and strike, and lets
+  them back in over its recovery.
+- Reduced motion is the game's setting. The third-person body is not
+  changed by it.
 
 ## Trying changes without building the game
 

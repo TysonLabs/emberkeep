@@ -410,7 +410,13 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 		return nil
 	}
 	main, off := arms(&models[g.model])
+	// Reduced motion: a smaller travel, no sway, a smaller bob (#124, 3.5).
+	reduced := g.settings.ReducedMotion
+	view := viewmodel.Tuned()
 	p, moved := g.anim.FirstPerson()
+	if reduced {
+		p, moved = g.anim.FirstPersonTravel(view.Motion.ReducedTravel)
+	}
 	return &figure.FirstPerson{
 		Model: &models[g.model],
 		Pose:  p,
@@ -420,7 +426,7 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 		Eye:   [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)},
 		Yaw:   float64(cam.Yaw),
 		Pitch: float64(cam.Pitch),
-		View:  viewmodel.Tuned().Moved(moved),
+		View:  view.Placed(moved, g.anim.Gait(), reduced),
 	}
 }
 
