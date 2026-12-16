@@ -99,3 +99,18 @@ func TestTheBorderLabelFadesInAndOut(t *testing.T) {
 		t.Errorf("the label stays at %v after it has faded out", v)
 	}
 }
+
+func TestTheDodgeFollowsReducedMotion(t *testing.T) {
+	// Normally a recharging dodge is swept, and its ring stays gold.
+	if sweep, ink := dodgeLook(0.5, false); !sweep || ink != ui.Gold {
+		t.Errorf("recharging: sweep %v, ink %v", sweep, ink)
+	}
+	// With reduced motion it is never swept: dim while it recharges, gold
+	// at once when it is ready.
+	if sweep, ink := dodgeLook(0.5, true); sweep || ink != dodgeDim {
+		t.Errorf("recharging, reduced: sweep %v, ink %v", sweep, ink)
+	}
+	if sweep, ink := dodgeLook(0, true); sweep || ink != ui.Gold {
+		t.Errorf("ready, reduced: sweep %v, ink %v", sweep, ink)
+	}
+}
