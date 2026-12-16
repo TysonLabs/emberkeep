@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -57,5 +58,40 @@ func TestOnionKeysAreTheTrackPosedOnTheClock(t *testing.T) {
 	v.toggleTrack()
 	if got := len(v.onionKeys()); got != len(pose.Slash.FP) {
 		t.Errorf("posing first person: %d ghost keys, want %d", got, len(pose.Slash.FP))
+	}
+}
+
+func TestOnionKeysReturnToTheOwnTrackAfterPosing(t *testing.T) {
+	v := posingSlash(t, 0.15)
+	v.toggleTrack()
+	v.togglePose()
+	keys := v.onionKeys()
+	if len(keys) != len(pose.Slash.Keys) {
+		t.Fatalf("after posing: %d ghost keys, want %d", len(keys), len(pose.Slash.Keys))
+	}
+	for i, k := range pose.Slash.Keys {
+		if want := v.clockAt(k.At); math.Abs(keys[i]-want) > 1e-9 {
+			t.Errorf("after posing, key %d at %v, want own-track key at %v", i, keys[i], want)
+		}
+	}
+}
+
+func TestOnionPathsReachTheEndOfThePlaying(t *testing.T) {
+	v := posingSlash(t, 0.15)
+	v.models[v.model].Rig = pose.Standard.Rig()
+	who := &figure.Figure{Model: &v.models[v.model], Pose: v.anim.Pose()}
+	v.tracePaths(who)
+	from, to := v.playing()
+	wantPoints := int(math.Ceil((to-from)/pathStep-nearly)) + 1
+	if got := len(v.onion.main); got != wantPoints {
+		t.Fatalf("%d path points, want %d including the end", got, wantPoints)
+	}
+	end := v.ghostAt(who, to)
+	want := end.Tip(figure.MainHand)
+	got := v.onion.main[len(v.onion.main)-1]
+	for i, coordinate := range []float32{got.X, got.Y, got.Z} {
+		if math.Abs(float64(coordinate)-want[i]) > 1e-6 {
+			t.Errorf("last path point[%d] = %v, want end point %v", i, coordinate, want[i])
+		}
 	}
 }

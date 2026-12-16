@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"math"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -94,7 +93,7 @@ func (v *viewer) onionKeys() []float64 {
 		return nil
 	}
 	var out []float64
-	for _, k := range a.Track(v.posed.fp).Keys() {
+	for _, k := range a.Track(v.posed.on && v.posed.fp).Keys() {
 		out = append(out, v.clockAt(k.At))
 	}
 	return out
@@ -116,17 +115,24 @@ func keysAround(keys []float64, now float64) (before, after float64, hasBefore, 
 // tracePaths works out the paths, when what they trace has changed.
 func (v *viewer) tracePaths(who *figure.Figure) {
 	from, to := v.playing()
-	key := onionKey{c: v.clip, start: from, model: who.Model, main: who.Main, off: who.Off, fp: v.posed.fp}
+	key := onionKey{c: v.clip, start: from, model: who.Model, main: who.Main, off: who.Off, fp: v.posed.on && v.posed.fp}
 	if key == v.onion.for_ && v.onion.main != nil {
 		return
 	}
 	v.onion.for_ = key
 	v.onion.main, v.onion.off = v.onion.main[:0], v.onion.off[:0]
 	vec := func(p [3]float64) rl.Vector3 { return rl.NewVector3(float32(p[0]), float32(p[1]), float32(p[2])) }
-	for t := from; t <= to+nearly; t += pathStep {
-		g := v.ghostAt(who, math.Min(t, to))
+	appendAt := func(t float64) {
+		g := v.ghostAt(who, t)
 		v.onion.main = append(v.onion.main, vec(g.Tip(figure.MainHand)))
 		v.onion.off = append(v.onion.off, vec(g.Tip(figure.OffHand)))
+	}
+	appendAt(from)
+	for t := from + pathStep; t < to-nearly; t += pathStep {
+		appendAt(t)
+	}
+	if to > from+nearly {
+		appendAt(to)
 	}
 	v.onion.keys = v.onionKeys()
 }
