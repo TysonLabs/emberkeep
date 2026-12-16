@@ -3,11 +3,25 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
+
+func TestReducedMotionDescriptionIncludesFirstPerson(t *testing.T) {
+	if !strings.Contains(reducedMotionDescription, "first-person arm motion") {
+		t.Errorf("the Settings pane says %q", reducedMotionDescription)
+	}
+	doc, err := os.ReadFile("../../docs/ui.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(doc), reducedMotionDescription) {
+		t.Error("the UI guide does not pin the Settings pane's Reduced motion description")
+	}
+}
 
 func TestSettingsOpensAPaneAndEscGoesBack(t *testing.T) {
 	g := fighter()

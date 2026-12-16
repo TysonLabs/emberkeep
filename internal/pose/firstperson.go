@@ -256,16 +256,18 @@ func (a *Animator) FirstPersonTravel(share float64) (Pose, Offsets) {
 // stride and how much the body is striding, how fast, how long the
 // animator has run, and how far an action has let the bob back in.
 type Gait struct {
-	Phase   float64 // radians through the stride; a step every half turn
-	Moving  float64 // 0 standing, 1 striding; 0 in the air or the water
-	Speed   float64 // blocks a second over the ground
-	Clock   float64 // seconds
-	Settled float64 // 0 while an action's wind-up and strike play, back to 1 over its recovery
+	Phase    float64 // radians through the stride; a step every half turn
+	Moving   float64 // 0 standing, 1 striding; fades to 0 in the air or the water
+	Grounded float64 // 1 on the ground, 0 in the air or the water
+	Speed    float64 // blocks a second over the ground
+	Clock    float64 // seconds
+	Settled  float64 // 0 while an action's wind-up and strike play, back to 1 over its recovery
 }
 
 // Gait gives the stride and the action now, for the bob and the sway.
 func (a *Animator) Gait() Gait {
-	g := Gait{Phase: a.phase, Moving: a.moving * (1 - a.air) * (1 - a.swim), Speed: a.speed, Clock: a.clock, Settled: 1}
+	grounded := (1 - a.air) * (1 - a.swim)
+	g := Gait{Phase: a.phase, Moving: a.moving * grounded, Grounded: grounded, Speed: a.speed, Clock: a.clock, Settled: 1}
 	if act := a.act; act != nil {
 		into := a.actAt - act.WindUp - act.Strike
 		g.Settled = 0

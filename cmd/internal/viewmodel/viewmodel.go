@@ -266,6 +266,6 @@ func (m Motion) Bob(g pose.Gait, reduced bool) (x, y float64) {
 // action plays.
 func (m Motion) Sway(g pose.Gait) (x, y float64) {
 	t := 2 * math.Pi * g.Clock * 1000 / m.SwayPeriodMS
-	w := (1 - g.Moving) * g.Settled
+	w := (g.Grounded - g.Moving) * g.Settled
 	return m.SwayXPX * math.Sin(t) * w, m.SwayYPX * math.Sin(2*t) * w
 }

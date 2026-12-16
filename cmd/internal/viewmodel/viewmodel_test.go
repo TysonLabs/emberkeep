@@ -93,7 +93,7 @@ func TestTheBobFollowsTheStride(t *testing.T) {
 
 func TestTheSwayIsAFigureEightWhileStanding(t *testing.T) {
 	m := DefaultMotion
-	quarter := pose.Gait{Clock: 1, Settled: 1} // a quarter of 4 s
+	quarter := pose.Gait{Clock: 1, Grounded: 1, Settled: 1} // a quarter of 4 s
 	if x, y := m.Sway(quarter); math.Abs(x-4) > 1e-9 || math.Abs(y) > 1e-9 {
 		t.Errorf("a quarter round: %v %v, want 4 and 0", x, y)
 	}
@@ -103,6 +103,20 @@ func TestTheSwayIsAFigureEightWhileStanding(t *testing.T) {
 	quarter.Moving = 1
 	if x, y := m.Sway(quarter); x != 0 || y != 0 {
 		t.Errorf("striding: %v %v", x, y)
+	}
+}
+
+func TestTheSwayFadesOutInTheAir(t *testing.T) {
+	var a pose.Animator
+	for range 10 {
+		a.Advance(pose.Input{Ground: true}, 0.1)
+	}
+	for range 5 {
+		a.Advance(pose.Input{}, 0.1)
+	}
+	x, y := DefaultMotion.Sway(a.Gait())
+	if math.Abs(x) > 0.01 || math.Abs(y) > 0.01 {
+		t.Errorf("half a second into a jump the idle sway is %v %v px, want it faded out", x, y)
 	}
 }
 
