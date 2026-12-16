@@ -287,8 +287,9 @@ change. The game starts in build mode.
   Right click, or 1 again, cancels.
 - After a shield slam its slot counts down 6 seconds before you can aim it
   again.
-- While a blow is under way, a red shape shows what it reaches. It is
-  bright at the moment the hit lands.
+- While a blow is under way, a gold shape shows what it reaches. It is
+  bright at the moment the hit lands. Every shape has a dark and a pale
+  edge, so it shows on sand and in shade.
 - You cannot start a blow while you roll, swim or fly, or in the middle
   of another blow.
 

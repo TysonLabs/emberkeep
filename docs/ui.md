@@ -249,6 +249,30 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   thin dark outline so it reads over bright ground.
 - **Not built:** the small map at the top right (see issue #68).
 
+### Ground shapes
+
+Decided by the design lead, 15 December 2026 (issues #69 and #80).
+
+- **Every shape has a double edge:** a dark line (`#14110F`) just outside
+  its border and a pale line (`#FFF4DC`) just inside, each 0.03 block
+  wide (about 2 px at the usual third-person distance). The fill alone
+  could not be seen on sand.
+- **Friendly** (the player's aim and the player's own blows): gold
+  `#D9A441`, solid edge, plain fill. The fill is 35% while a skill is
+  aimed, 50% while a blow is under way, 80% for 100 ms when the hit
+  lands, then back to 50% over 150 ms. The swing is the player's own
+  blow, so it is gold, not red.
+- **Enemy** (ember, spiked edge, stripes, a fill that grows) and
+  **healing** (sky, dashed edge, a plus mark) are designed and not built:
+  nothing makes them yet.
+- The shape is made of squares half a block wide, so its border is
+  stepped, not the smooth curve of the design sheet.
+- In first person the near part of a shape is below the view or behind
+  the action bar. A low wall of light on the edge is the next step if
+  that proves too hard to read.
+- `cmd/playground` still shows the reach of an action in red: it is a
+  tool for checking animations, not part of the game.
+
 ### Hit feedback
 
 Decided with the design lead (issue #78). The owner had not chosen
