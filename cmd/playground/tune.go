@@ -495,41 +495,65 @@ func (v *viewer) drawTune() {
 // settings differ from the folder's (or, with no file, the program's).
 func saveSettings() ([]string, error) {
 	now := tunedNow()
-	var saved []string
-	for _, f := range []struct {
+	type file struct {
 		name    string
 		b       []byte
 		builtIn func() ([]byte, error)
-		check   func(string, []byte) error
-	}{
+		clean   func(string, []byte) ([]byte, error)
+	}
+	files := []file{
 		{"effects/impact.json", impact.WriteSettings(now.FX),
 			func() ([]byte, error) { s, err := impact.BuiltInSettings(); return impact.WriteSettings(s), err },
-			func(p string, b []byte) error { _, err := impact.ReadSettings(p, b); return err }},
+			func(p string, b []byte) ([]byte, error) {
+				s, err := impact.ReadSettings(p, b)
+				return impact.WriteSettings(s), err
+			}},
 		{"viewmodel/viewmodel.json", viewmodel.Write(now.View),
 			func() ([]byte, error) { s, err := viewmodel.BuiltIn(); return viewmodel.Write(s), err },
-			func(p string, b []byte) error { _, err := viewmodel.Read(p, b); return err }},
-	} {
+			func(p string, b []byte) ([]byte, error) {
+				s, err := viewmodel.Read(p, b)
+				return viewmodel.Write(s), err
+			}},
+	}
+	type write struct {
+		path string
+		b    []byte
+	}
+	var writes []write
+	// Validate and compare every file before writing any of them. Comparing
+	// their canonical forms means whitespace and object formatting are not
+	// mistaken for a settings change.
+	for _, f := range files {
 		path := filepath.Join(devData.Path(), filepath.FromSlash(f.name))
+		want, err := f.clean(path, f.b)
+		if err != nil {
+			return nil, err
+		}
 		was, err := os.ReadFile(path)
 		if errors.Is(err, fs.ErrNotExist) {
 			was, err = f.builtIn()
 		}
 		if err != nil {
+			return nil, err
+		}
+		// A file the game cannot read (a mistake made while editing it by
+		// hand) is not the same settings: the good ones are written over it.
+		if was, err = f.clean(path, was); err != nil {
+			was = nil
+		}
+		if !bytes.Equal(was, want) {
+			writes = append(writes, write{path, want})
+		}
+	}
+	var saved []string
+	for _, f := range writes {
+		if err := os.MkdirAll(filepath.Dir(f.path), 0o755); err != nil {
 			return saved, err
 		}
-		if bytes.Equal(was, f.b) {
-			continue
-		}
-		if err := f.check(path, f.b); err != nil {
+		if err := writeFileWhole(f.path, f.b); err != nil {
 			return saved, err
 		}
-		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-			return saved, err
-		}
-		if err := writeFileWhole(path, f.b); err != nil {
-			return saved, err
-		}
-		saved = append(saved, path)
+		saved = append(saved, f.path)
 	}
 	return saved, nil
 }

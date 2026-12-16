@@ -49,6 +49,18 @@ func TestTheFirstPersonBoxIsTheGamesShape(t *testing.T) {
 	}
 }
 
+func TestTheFirstPersonSceneKeepsTheStageLightAndHidesTheBody(t *testing.T) {
+	drew := false
+	s := firstPersonScene(shown{sun: 0.75, draw: func() { drew = true }})
+	if s.sun != 0.75 {
+		t.Errorf("first-person stage light is %v, want 0.75", s.sun)
+	}
+	s.draw()
+	if drew {
+		t.Error("the body is drawn in the first-person world")
+	}
+}
+
 // A box's share on screen: whole in the middle, half when it hangs off
 // the bottom, none behind the eye.
 func TestAShareOfABoxIsOnScreen(t *testing.T) {

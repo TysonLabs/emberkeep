@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -236,5 +237,74 @@ func TestTheFirstPersonPlacementIsTunedAndSavedAlone(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, "effects")); err == nil {
 		t.Error("saving the placement alone wrote the effect settings too")
+	}
+}
+
+func TestSavingDoesNotRewriteUnchangedSettingsWithDifferentFormatting(t *testing.T) {
+	was := cloneTunables(tunedNow())
+	t.Cleanup(was.use)
+	dir := t.TempDir()
+	path := filepath.Join(dir, "viewmodel", "viewmodel.json")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	s, err := viewmodel.BuiltIn()
+	if err != nil {
+		t.Fatal(err)
+	}
+	compact, err := json.Marshal(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, compact, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d, err := datadir.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	devData = d
+	t.Cleanup(func() { devData = nil })
+
+	saved, err := saveSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(saved) != 0 {
+		t.Fatalf("saved unchanged settings: %v", saved)
+	}
+	again, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(again) != string(compact) {
+		t.Error("saving rewrote an unchanged viewmodel file")
+	}
+}
+
+func TestSavingWritesOverABrokenSettingsFile(t *testing.T) {
+	v := tuningSlam(t)
+	dir := t.TempDir()
+	d, err := datadir.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	devData = d
+	t.Cleanup(func() { devData = nil })
+	path := filepath.Join(dir, "effects", "impact.json")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("{ half a file"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	v.retune("shake", func(s *tunables) { s.FX.Kinds.Light.ShakePX = 4 })
+	v.save()
+	if v.ed.noteBad {
+		t.Fatalf("not saved: %s", v.ed.note)
+	}
+	b, _ := os.ReadFile(path)
+	if s, err := impact.ReadSettings(path, b); err != nil || s.Kinds.Light.ShakePX != 4 {
+		t.Errorf("the file after saving: %v, shake %v", err, s.Kinds.Light.ShakePX)
 	}
 }

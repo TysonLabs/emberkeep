@@ -123,6 +123,15 @@ func viewmodelOf(who *figure.Figure, yaw, pitch float64) *figure.FirstPerson {
 	}
 }
 
+// firstPersonScene keeps the stage and effects but removes the body and
+// its shadow. It keeps the light value so the first-person ground is lit
+// the same way as the third-person stage.
+func firstPersonScene(s shown) shown {
+	s.cast = func() { figure.CastShadow(nil) }
+	s.draw = func() {}
+	return s
+}
+
 // drawFirst draws the first-person view into a box of the window: the
 // stage as the eye sees it, with no body and no body's shadow, as the
 // game draws it, then the arms over it with their own depth, so they are
@@ -130,9 +139,8 @@ func viewmodelOf(who *figure.Figure, yaw, pitch float64) *figure.FirstPerson {
 func (v *viewer) drawFirst(st *stage, s shown, who *figure.Figure, side, up float32, box rl.Rectangle, frame int) {
 	l, yaw, pitch := eyeLens(side, up)
 	w, h := int32(box.Width), int32(box.Height)
-	figure.CastShadow(nil)
-	world := s
-	world.draw = func() {}
+	world := firstPersonScene(s)
+	st.light(world)
 	v.fp.world.Begin(w, h)
 	rl.ClearBackground(sky)
 	st.sceneThrough(world, l)
