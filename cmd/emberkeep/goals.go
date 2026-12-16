@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	rl "github.com/gen2brain/raylib-go/raylib"
 	"image/color"
 	"io/fs"
 	"sort"
@@ -25,12 +26,12 @@ type achievement struct {
 // achievements are the design's first set, each from a stat the game
 // counts.
 var achievements = []achievement{
-	{"First steps", "Walk 100 blocks.", 100, func(s *stats) int { return int(s.walked) }},
+	{"First steps", "Walk 100 steps.", 100, func(s *stats) int { return int(s.walked) }},
 	{"Builder", "Place 100 blocks.", 100, func(s *stats) int { return s.placed }},
-	{"Chip off the old block", "Chip 50 pieces off blocks.", 50, func(s *stats) int { return s.chipped }},
+	{"Chip off the old block", "Chip 50 bits off blocks.", 50, func(s *stats) int { return s.chipped }},
 	{"Practice makes perfect", "Hit the training dummy 50 times.", 50, func(s *stats) int { return s.hits }},
 	{"Roll with it", "Roll 25 times.", 25, func(s *stats) int { return s.rolls }},
-	{"Welcome home", "Visit the training grounds.", 1, func(s *stats) int { return s.visits }},
+	{"Home sweet home", "Visit the training grounds and come back home.", 1, func(s *stats) int { return s.backs }},
 }
 
 // earned says whether an achievement is earned, and how far the player is,
@@ -312,13 +313,13 @@ func (s *scene) drawChallenges(g *game) {
 	k.Label(preview.X+(96-k.Measure("?", ui.Title, ui.Display))/2, preview.Y+28, "?", ui.Title, ui.Display, ui.Unknown)
 	k.Lines(x+112, dy+8, wide-112, c.Unlocks, ui.Body, ui.Strong, ui.Text)
 	dy += 112
-	state := "Not yet: there are no dungeons to try it in."
+	state := comingSoon + "."
 	if g.done(c) {
 		state = "Done."
 	}
 	k.Label(x, dy, state, ui.Body, ui.Strong, ui.TextDim)
 	dy += 28
-	k.Lines(x, dy, wide, "Earned by everyone in the party who was in the run. These challenges are proposed and may change.", ui.Small, ui.Plain, ui.TextDim)
+	k.Lines(x, dy, wide, "Earned by everyone in the party who was in the run.", ui.Small, ui.Plain, ui.TextDim)
 	s.drawHintRow(hints)
 }
 
@@ -337,12 +338,13 @@ func (s *scene) challengeRow(r ui.Rect, c *challenge, done, selected, focused bo
 	}
 	k.Box(r, body, edge, width)
 	mark := ui.Rect{X: r.X + 16, Y: r.Y + (r.H-24)/2, W: 24, H: 24}
-	state := "Not yet"
+	state := ""
 	if done {
 		k.Box(mark, ui.Good, ui.Good, 0) // filled: done
 		state = "Done"
 	} else {
-		k.Box(mark, ui.PanelRaised, ui.TextDim, ui.SelectWidth) // empty: not yet
+		s.ring(mark, ui.Gold) // an empty ring: coming, never a failure
+		state = "Coming soon"
 	}
 	k.Label(r.X+56, r.Y+16, c.Name, ui.Body, ui.Strong, ui.Text)
 	k.Label(r.X+56, r.Y+40, "Unlocks: "+c.Unlocks, ui.Small, ui.Plain, ui.TextDim)
@@ -366,4 +368,16 @@ func dimUnless(on bool) color.RGBA {
 // in view: from the top until it would fall off the bottom.
 func listStart(selected, fits, rows int) int {
 	return max(0, min(selected-fits+1, rows-fits))
+}
+
+// comingSoon says why no challenge can be done yet: each needs a dungeon.
+// It reads as a promise, not as something the player failed (content
+// decision on #90).
+const comingSoon = "Coming with the first dungeon"
+
+// ring draws an empty circle in a square.
+func (s *scene) ring(r ui.Rect, c color.RGBA) {
+	sc := s.hud.Scale()
+	cx, cy := (r.X+r.W/2)*sc, (r.Y+r.H/2)*sc
+	rl.DrawRing(rl.NewVector2(cx, cy), (r.W/2-3)*sc, (r.W/2)*sc, 0, 360, 36, rl.Color(c))
 }

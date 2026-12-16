@@ -13,7 +13,7 @@ import (
 
 // The sizes of the Codex, in design units, from the design.
 const (
-	codexWide    = 1152
+	codexWide    = 1100
 	codexTall    = 640
 	codexEdge    = 24  // from the panel's side to what is in it
 	codexHead    = 76  // the header's height

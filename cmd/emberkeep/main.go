@@ -599,6 +599,9 @@ func (g *game) animate(dt float64) {
 	g.saidFor = math.Max(0, g.saidFor-dt)
 	g.ageThings(dt)
 	g.vitals.loss.pass(dt)
+	if !g.busy() && g.atHearth() {
+		g.meet(codex.EnterPlace, "hearth") // walking up to it is enough
+	}
 	if g.third {
 		g.turned = pose.Turn(g.turned, g.bodyAim, turnRate, dt)
 	} else {

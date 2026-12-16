@@ -139,6 +139,9 @@ func (g *game) enters(e proto.Entered) bool {
 	g.others, g.things = nil, nil
 	g.thrown = effects{} // what was thrown up stays in the old world
 	g.target = target{}
+	if g.at.realm == proto.Grounds && e.World == proto.Land {
+		g.stats.backs++
+	}
 	g.at = travel{realm: e.World, arriving: e.Chunks, cleared: true, arrived: e.Chunks == 0}
 	g.meet(codex.EnterPlace, placeCodex[e.World])
 	if e.World == proto.Grounds {

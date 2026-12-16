@@ -274,17 +274,22 @@ func (u *ui) drawHosting(s status, enter bool) {
 		pass = "Set. Friends type it under Friends, Join a friend, Password."
 	}
 	k.Label(cx, y+24, pass, kit.Body, kit.Plain, kit.TextDim)
+	// A running server cannot change its password (design answer C on #92).
+	k.Label(cx, y+50, "To change the password, stop hosting first.", kit.Small, kit.Plain, kit.TextDim)
 	y = card.Y + card.H - 24 - 56
 	if u.ff.stopAsk {
+		// STAY is the default (design answer D on #92): it comes first, and
+		// Enter stays.
 		k.Label(cx, y-34, "Stop hosting? Anyone playing is sent back, and the world is saved.", kit.Body, kit.Strong, kit.Text)
-		if k.Button(kit.Rect{X: cx, Y: y, W: 220, H: 56}, "YES, STOP HOSTING", kit.Destructive, true) {
+		if k.Button(kit.Rect{X: cx, Y: y, W: 160, H: 56}, "STAY", kit.Primary, true) || (enter && !k.Keys()) {
+			u.ff.stopAsk = false
+			return
+		}
+		if k.Button(kit.Rect{X: cx + 176, Y: y, W: 220, H: 56}, "YES, STOP HOSTING", kit.Destructive, true) {
 			u.ff.stopAsk = false
 			u.saving()
 			u.stopServer()
 			u.show(atHost)
-		}
-		if k.Button(kit.Rect{X: cx + 236, Y: y, W: 160, H: 56}, "NO", kit.Quiet, true) {
-			u.ff.stopAsk = false
 		}
 		return
 	}

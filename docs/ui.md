@@ -532,11 +532,13 @@ Built from issue #90. Code: `cmd/emberkeep/progress.go` (the pane) and
 Built from issue #90. Code: `cmd/emberkeep/goals.go`.
 
 - Friendly milestones that give no power and nothing to build with. The
-  first six come from the design, each from a stat Progress counts:
-  First steps (walk 100 blocks), Builder (place 100 blocks), Chip off the
-  old block (chip 50 pieces), Practice makes perfect (hit the dummy 50
-  times), Roll with it (roll 25 times), Welcome home (visit the training
-  grounds).
+  first six come from the design, each from a stat the game counts, in
+  the content lead's words for players 6 and up: First steps ("Walk 100
+  steps.", a step being a block walked), Builder ("Place 100 blocks."),
+  Chip off the old block ("Chip 50 bits off blocks."), Practice makes
+  perfect ("Hit the training dummy 50 times."), Roll with it ("Roll 25
+  times."), Home sweet home ("Visit the training grounds and come back
+  home.", earned on the first trip home from the grounds).
 - "Earned N of 6" at the right of the header. Filters All, Earned and Not
   yet: the one shown is filled gold. Left and Right change it.
 - Cards in as many columns of 352 as fit (three at 1280 wide). Earned: a
@@ -554,16 +556,20 @@ Built from issue #90. Code: `cmd/emberkeep/goals.go`; the challenges are
 data, one JSON file per tier in `data/challenges/`.
 
 - The tier at the top ("‹ Spring tier ›"; the arrows are dim where there
-  is no other tier) and "Done N of 8" at the right.
-- The list at the left, 520 wide: an empty square and "Not yet", or a
-  filled green square and "Done", the name, and "Unlocks: …". It scrolls
+  is no other tier) and "Done N of 9" at the right.
+- The list at the left, 520 wide: an empty gold ring and "Coming soon",
+  or a filled green square and "Done", the name, and "Unlocks: …". It scrolls
   to keep the chosen row in view.
 - The details at the right: the name, what to do, what it unlocks with a
-  96 by 96 preview (a ? until there is art), whether it is done, and
-  "Earned by everyone in the party who was in the run."
-- The spring list is the one proposed in docs/design.md, marked in the
-  pane as proposed. Nothing can complete a challenge yet: there are no
-  dungeons, and nothing saves it per player. So every one is "Not yet".
+  96 by 96 preview (a ? until there is art), "Coming with the first
+  dungeon." or "Done.", and "Earned by everyone in the party who was in
+  the run."
+- The spring list is the content lead's (#90): nine challenges, among
+  them "Two is plenty" for two players and "Alone in the garden" for one.
+  Nothing can complete a challenge yet: there are no dungeons, and
+  nothing saves it per player. So each reads as a friendly preview,
+  "Coming with the first dungeon", never as a failure (no cross, not
+  dimmed).
 - Up and Down move; Left and Right change the tier; the pointer clicks a
   row. `-screenshot … -menu challenges` takes a picture.
 - The file: `{"$schema_version": 1, "tier": {"id", "name", "order"},
@@ -575,7 +581,7 @@ data, one JSON file per tier in `data/challenges/`.
 Built from issue #89. The entries and their format are in docs/codex.md.
 Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 
-- **Layout:** a solid panel up to 1152 by 640, centred. The header has
+- **Layout:** a solid panel up to 1100 by 640, centred. The header has
   Back, the title (CODEX, or CODEX › WEAPONS on a page) and the search box.
   The categories are at the left with "found / total"; a category's
   entries are tiles at the right, as many columns as fit, with "Found 4 of
@@ -730,14 +736,17 @@ both Friends now.
   card: a green dot and "Your server is running"; FRIENDS JOIN AT with the
   address in Cinzel 34 gold in a well, and COPY, which puts it on the
   clipboard; other addresses of the computer in the line under it; the
-  PASSWORD (none, or set); PLAY (joins your own game; Enter does the
-  same) and STOP HOSTING, which asks first: "Stop hosting? Anyone playing
-  is sent back, and the world is saved." Esc puts the question away.
-- **Not as in the mock-up:** the password is set before hosting, in the
-  host card, not with SET PASSWORD on the hosting screen: a running
-  server cannot change its password without a restart. STOP HOSTING
-  always asks, since the launcher cannot know whether friends are
-  connected. WORLD BACKUPS left the host screen; BACKUPS on Worlds has it.
+  PASSWORD (none, or set) and "To change the password, stop hosting
+  first."; PLAY (joins your own game; Enter does the same) and STOP
+  HOSTING, which asks first: "Stop hosting? Anyone playing is sent back,
+  and the world is saved." with STAY (copper, first, the default: Enter
+  stays) and YES, STOP HOSTING. Esc puts the question away too.
+- **Not as in the mock-up** (all confirmed by design on #92): the
+  password is set before hosting, in the host card, not with SET
+  PASSWORD on the hosting screen, since a running server cannot change
+  its password without dropping the friends in it. STOP HOSTING always
+  asks, since the launcher cannot know whether friends are connected.
+  WORLD BACKUPS left the host screen; BACKUPS on Worlds has it.
 - `-snap FILE -screen hosting-look` takes a picture of the hosting screen
   with a made-up address and no server.
 
