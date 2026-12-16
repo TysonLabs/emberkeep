@@ -83,8 +83,8 @@ func main() {
 	r.fx = preview{on: *effects, reduced: *reduced, block: block}
 	if *at != "" {
 		r.at = strings.Split(*at, ",")
-		if *out == "" || *motion == "" {
-			fail(errors.New("-at picks the moments of a sheet: it goes with -motion and -out"))
+		if (*out == "" && *snap == "") || *motion == "" {
+			fail(errors.New("-at picks moments: it goes with -motion, and -out for a sheet or -snap for the window's pictures"))
 		}
 	}
 	switch {
@@ -130,7 +130,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, *pictures, *skeleton, *tune, view, *overlay, onion, r.fx); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *tune, view, *overlay, onion, r.fx); err != nil {
 			fail(err)
 		}
 		return

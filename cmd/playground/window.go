@@ -656,7 +656,7 @@ var poseHelp = []string{
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap, pictures string, skeleton, tune bool, view int, overlay bool, onion int, fx preview) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, tune bool, view int, overlay bool, onion int, fx preview) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -716,6 +716,16 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	if tune {
 		v.toggleTune()
 	}
+	shots, err := v.snapShots(snapAt)
+	if err != nil {
+		return err
+	}
+	var pics []*rl.Image
+	defer func() {
+		for _, p := range pics {
+			rl.UnloadImage(p)
+		}
+	}()
 	v.watch.loaded = stamp(dir)
 	v.watch.last = v.watch.loaded
 
@@ -731,6 +741,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		dt := float64(rl.GetFrameTime())
 		if snap != "" {
 			dt = stepTime // the same picture every time
+			if len(pics) < len(shots) && shotJump(frame, len(pics)) {
+				v.jump(shots[len(pics)].t)
+			}
 		} else {
 			v.keys()
 			v.look(dt)
@@ -837,6 +850,19 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			} else {
 				v.ed.say("saved the picture "+path, false)
 			}
+		}
+		if len(shots) > 0 {
+			if shotTake(frame, len(pics)) {
+				img := rl.LoadImageFromScreen()
+				if img == nil || img.Width == 0 {
+					return errors.New("could not read the window's picture")
+				}
+				pics = append(pics, img)
+				if len(pics) == len(shots) {
+					return saveShots(snap, v.shotTitleFor(snapAt), shots, pics)
+				}
+			}
+			continue
 		}
 		if snap != "" && frame >= snapAfter {
 			img := rl.LoadImageFromScreen()

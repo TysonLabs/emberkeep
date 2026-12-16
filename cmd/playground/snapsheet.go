@@ -1,0 +1,117 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
+
+// -snap with -at takes the window's picture at chosen moments of the
+// movement, in whatever view the window shows: first person, side by side
+// or third person, with the hit preview and the overlays. One moment saves
+// one picture; more save a sheet of them, each labelled as an action sheet
+// labels its cells. This is how first-person moments are pictured without
+// driving the window by hand.
+
+// shot is one moment -snap -at pictures.
+type shot struct {
+	t     float64 // seconds into the first playing
+	label string
+	hit   bool
+}
+
+// The frames a -snap -at takes: the first picture at snapAfter, then one
+// every shotEvery frames. Each moment is jumped to shotSettle frames before
+// its picture, so the drawing has caught up with it.
+const (
+	shotEvery  = 4
+	shotSettle = 2
+)
+
+// snapShots gives the moments -at asks the window to picture.
+func (v *viewer) snapShots(at []string) ([]shot, error) {
+	if len(at) == 0 {
+		return nil, nil
+	}
+	if v.beast.Kind != nil {
+		return nil, errors.New("-at with -snap: a creature has no time line yet, so its moments cannot be picked")
+	}
+	out := make([]shot, 0, len(at))
+	for i, asked := range at {
+		t, said, err := v.clip.timeNamed(asked)
+		if err != nil {
+			return nil, err
+		}
+		label, hit := v.clip.momentLabel(i, t, said)
+		out = append(out, shot{t: t, label: label, hit: hit})
+	}
+	return out, nil
+}
+
+// shotJump and shotTake say whether frame is when the k'th moment is
+// jumped to, and when it is pictured.
+func shotJump(frame, k int) bool { return frame == snapAfter+k*shotEvery-shotSettle }
+func shotTake(frame, k int) bool { return frame == snapAfter+k*shotEvery }
+
+// The sizes of a sheet of window pictures, in pixels.
+const (
+	shotTitle = 34 // the title's band at the top
+	shotLabel = 26 // each picture's label below it
+	shotGap   = 8
+	shotWrap  = 3 // pictures in a row, at most
+)
+
+// shotSheetSize gives the size of a sheet of n pictures, each w by h, and
+// how many are in a row.
+func shotSheetSize(n, w, h int) (sw, sh, cols int) {
+	cols = min(n, shotWrap)
+	rows := (n + cols - 1) / cols
+	return shotGap + cols*(w+shotGap), shotTitle + rows*(h+shotLabel+shotGap), cols
+}
+
+// saveShots saves the pictures taken: the one picture as it is, or more on
+// a sheet at half size, titled and labelled.
+func saveShots(path, title string, shots []shot, pics []*rl.Image) error {
+	if len(pics) == 1 {
+		if !rl.ExportImage(*pics[0], path) {
+			return fmt.Errorf("could not save the picture to %s", path)
+		}
+		return nil
+	}
+	w, h := int(pics[0].Width)/2, int(pics[0].Height)/2
+	sw, sh, cols := shotSheetSize(len(pics), w, h)
+	sheet := rl.GenImageColor(sw, sh, paper)
+	defer rl.UnloadImage(sheet)
+	rl.ImageDrawText(sheet, shotGap, 8, title, 20, ink)
+	for i, p := range pics {
+		x := shotGap + (i%cols)*(w+shotGap)
+		y := shotTitle + (i/cols)*(h+shotLabel+shotGap)
+		src := rl.Rectangle{Width: float32(p.Width), Height: float32(p.Height)}
+		dst := rl.Rectangle{X: float32(x), Y: float32(y), Width: float32(w), Height: float32(h)}
+		rl.ImageDrawImagePro(sheet, p, src, dst, rl.Vector2{}, 0, rl.White)
+		col := ink
+		if shots[i].hit {
+			col = hitInk
+		}
+		rl.ImageDrawText(sheet, int32(x)+4, int32(y+h)+5, shots[i].label, 16, col)
+	}
+	if !rl.ExportImage(*sheet, path) {
+		return fmt.Errorf("could not save the sheet to %s", path)
+	}
+	return nil
+}
+
+// shotTitleFor is a sheet's title: the character, the movement, the view
+// and the moments.
+func (v *viewer) shotTitleFor(at []string) string {
+	title := fmt.Sprintf("%s: %s, %s, at %s", v.models[v.model].Name, v.motions[v.motion], viewNames[v.view], strings.Join(at, ", "))
+	if v.fx.on {
+		title += ", the hit on " + strings.ToLower(v.fx.block.String())
+		if v.fx.reduced {
+			title += ", reduced motion"
+		}
+	}
+	return title
+}
