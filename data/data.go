@@ -8,3 +8,9 @@ import "embed"
 //
 //go:embed codex/*.json
 var Codex embed.FS
+
+// Challenges holds each tier's challenges, one JSON file per tier, in
+// challenges/. See "Challenges" in docs/ui.md.
+//
+//go:embed challenges/*.json
+var Challenges embed.FS

@@ -1,0 +1,15 @@
+{
+  "$schema_version": 1,
+  "tier": {"id": "spring", "name": "Spring tier", "order": 1},
+  "note": "Proposed in docs/design.md, not decided yet. Nothing can complete these until dungeons exist.",
+  "challenges": [
+    {"id": "let_them_grow", "name": "Let them grow", "body": "Defeat the nature elemental without destroying any of the seedlings it raises.", "unlocks": "A statue of the elemental"},
+    {"id": "root_and_branch", "name": "Root and branch", "body": "Destroy every seedling before touching the elemental, while it is at its strongest.", "unlocks": "The statue in gold"},
+    {"id": "untouched_garden", "name": "Untouched garden", "body": "Finish the glasshouse without breaking a single pane.", "unlocks": "A patterned glass block"},
+    {"id": "against_the_flood", "name": "Against the flood", "body": "Finish the root cellar while the water is still rising, without draining it.", "unlocks": "A water lily that grows on ponds"},
+    {"id": "lights_out", "name": "Lights out", "body": "Finish the hollow under the old tree with no lantern lit.", "unlocks": "A lantern in the tier's colour"},
+    {"id": "short_handed", "name": "Short-handed", "body": "Defeat the elemental with a party of two at the difficulty for four.", "unlocks": "Banners of the tier"},
+    {"id": "wrong_tools", "name": "Wrong tools", "body": "Defeat the elemental with no fire staff in the party, though it burns.", "unlocks": "A blossom tree"},
+    {"id": "no_way_back", "name": "No way back", "body": "Finish a solo dungeon without using a survival skill.", "unlocks": "A mosaic block of petals"}
+  ]
+}
