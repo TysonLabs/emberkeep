@@ -63,6 +63,9 @@ type Key struct {
 	Ease Ease    // how the joints move from here to the next key
 	vals [jointCount]float64
 	has  [jointCount]bool
+	// The first-person block's keys only: the arms' placement in the view.
+	place    [2][placeCount]float64
+	placeHas [2][placeCount]bool
 }
 
 // Value gives a joint the key sets, in degrees or blocks, by its place in

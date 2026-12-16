@@ -209,7 +209,9 @@ same moment: play, stop, step, the bar, slow motion, the hit preview (E)
 with its hit-stop and shake, and Reduced motion (M) all work in each.
 
 The view is laid out at 16:9, as the game's at 1280x720, with the
-crosshair in the middle. Under it:
+crosshair in the middle. It plays each clip's `first_person` block (see
+"The `first_person` block" in [Clip files](animation.md)); posing by hand
+(P) shows the pose held, with the placement as the file has it. Under it:
 
 - **Shield on screen**: how much of the shield's box is in the view, and
   how much of its height from the top, for the rule that a medium shield

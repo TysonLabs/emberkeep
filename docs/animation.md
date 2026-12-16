@@ -224,8 +224,8 @@ attack's arm joints keep their whole travel.
 ```json
 {
   "$schema_version": 1,
-  "right": { "forward": 0.64, "up": -0.46, "out": 0.9, "yaw": 39, "pitch": -23, "roll": -46, "scale": 0.5 },
-  "left":  { "forward": 1.39, "up": -0.76, "out": 0.84, "yaw": -54, "pitch": -4, "roll": 49, "scale": 0.5 }
+  "right": { "forward": 1.31, "up": -0.39, "out": 0.92, "yaw": -49, "pitch": 16, "roll": 62, "scale": 0.5 },
+  "left":  { "forward": 1.52, "up": -0.62, "out": 1.33, "yaw": 75, "pitch": 14, "roll": 10, "scale": 0.5 }
 }
 ```
 
@@ -245,14 +245,59 @@ the feet, with a 70° field of view up and down.
 
 The shipped numbers put the sword and the shield on the boxes measured on
 the #124 first-person sheet at 1280x720 (shield x 213 to 370, sword x 925
-to 1210), with the third-person Ready pose. They are a start for design to
-tune in the playground (see "The first-person view" in
-[the playground's guide](playground.md)).
+to 1210), with the first-person Ready joints of `ready.json`'s
+`first_person` block: the blade's tip up and to the right, the shield's
+face to the camera. They are a start for design to tune in the playground
+(see "The first-person view" in [the playground's guide](playground.md)).
 
-Not yet: a `first_person` block in a clip file, with its own keys for the
-arms and the placement (the first-person Ready joints, the slash's turn
-of the blade, the slam's growth); the walk bob and the idle sway; Reduced
-motion's smaller travel.
+### The `first_person` block
+
+A clip can have a `first_person` block: keys that change only how the
+arms look in first person. Both views share the clip's timing and its hit;
+a first-person key can sit at a time of its own, so the viewmodel can have
+its own in-between moments without moving the hit.
+
+```json
+"first_person": {
+  "keys": [
+    {"ms": 0, "name": "start", "ease": "in-out", "joints": {}},
+    {"ms": 220, "name": "wind-up ends", "ease": "in", "joints": {"ArmR": 10, "ArmOutR": 40, "ElbowR": 30, "Wrist": 70}},
+    {"ms": 332, "name": "hit", "ease": "out", "joints": {"Wrist": -80}, "right": {"yaw": 15}},
+    {"ms": 660, "name": "end", "joints": {}}
+  ]
+}
+```
+
+- It comes after `keys`. Its keys are written as the clip's keys are:
+  `ms`, an optional `name`, `ease` (not on the last key) and `joints`. The
+  first key is at 0 and the last at the clip's end (for a stance, its
+  loop's end), and each key is after the one before.
+- `joints` sets arm and body joints, as in an upper layer. Not the legs:
+  the legs are not seen in first person.
+- `right` and `left` move that arm's placement from
+  `viewmodel/viewmodel.json`: `forward`, `up`, `out`, `yaw`, `pitch` and
+  `roll` are added to the file's numbers (−3 to 3 blocks, −180 to 180
+  degrees), and `scale` multiplies the file's scale (0.25 to 3; 1 leaves
+  it).
+- What a key leaves out follows what is under it: the third-person keys
+  of the same clip, and under an action, Ready's own first-person block.
+  So `"joints": {}` on a start and an end key means "as the third-person
+  clip has it", and an attack goes from first-person Ready and back to it.
+- Ready's block fades in and out with Ready, as its third-person keys do.
+- Changing a clip's length in the editor moves its block's last key with
+  it. The clip cannot end before the block's last key but one.
+
+The shipped blocks are design's numbers from the #124 sheet that use the
+editor's joints: the first-person Ready joints in `ready.json`; the
+slash's wind-up and hit wrist in `slash.json`, with the blade's flat
+turned 15° more at the hit; the slam's wind-up and its shield growth of
+18% in `slam.json`. The sheet's shifts (the sword drawn out to the edge,
+raised at the hit) are not in them yet: its units are not the viewmodel
+file's, so they are for design to set by eye. The playground plays the
+blocks in its first-person view; editing them there is the next layer.
+Until then they can be written by hand in a `-data` folder.
+
+Not yet: the walk bob and the idle sway; Reduced motion's smaller travel.
 
 ## Trying changes without building the game
 

@@ -31,9 +31,9 @@ func TestAWrongFileIsRefused(t *testing.T) {
 	for _, c := range []struct{ name, from, to, says string }{
 		{"another version", `"$schema_version": 1`, `"$schema_version": 2`, "version 1"},
 		{"a scale too small", `"scale": 0.5`, `"scale": 0.1`, "right.scale is 0.1"},
-		{"a turn too far", `"yaw": -54`, `"yaw": -200`, "left.yaw is -200"},
-		{"an unknown field", `"forward": 0.64,`, `"forward": 0.64, "fov": 90,`, "fov"},
-		{"a missing field", `"forward": 0.64,`, ``, "forward"},
+		{"a turn too far", `"yaw": 75`, `"yaw": -200`, "left.yaw is -200"},
+		{"an unknown field", `"forward": 1.31,`, `"forward": 1.31, "fov": 90,`, "fov"},
+		{"a missing field", `"forward": 1.31,`, ``, "forward"},
 	} {
 		f := strings.Replace(good, c.from, c.to, 1)
 		if f == good {

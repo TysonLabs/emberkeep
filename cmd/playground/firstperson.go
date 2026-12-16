@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"math"
 	"strings"
 
@@ -114,13 +115,24 @@ func eyeLens(side, up float32) (l rl.Camera3D, yaw, pitch float64) {
 }
 
 // viewmodelOf gives the arms of a character as the first-person view draws
-// them.
-func viewmodelOf(who *figure.Figure, yaw, pitch float64) *figure.FirstPerson {
+// them, in a pose and moved by the clips' first-person keys.
+func viewmodelOf(who *figure.Figure, p pose.Pose, off pose.Offsets, yaw, pitch float64) *figure.FirstPerson {
 	return &figure.FirstPerson{
-		Model: who.Model, Pose: who.Pose, Sun: who.Sun, Main: who.Main, Off: who.Off,
+		Model: who.Model, Pose: p, Sun: who.Sun, Main: who.Main, Off: who.Off,
 		Eye: [3]float64{0, physics.EyeHeight, 0}, Yaw: yaw, Pitch: pitch,
-		View: viewmodel.Tuned(),
+		View: viewmodel.Tuned().Moved(off),
 	}
+}
+
+// firstPose gives the pose and placement offsets the first-person view
+// shows: the movement's, with the first-person blocks of its clips; or,
+// while posing by hand, the pose held, with the placement as the file has
+// it.
+func (v *viewer) firstPose(who *figure.Figure) (pose.Pose, pose.Offsets) {
+	if v.posed.on {
+		return who.Pose, pose.NoOffsets
+	}
+	return v.anim.FirstPerson()
 }
 
 // firstPersonScene keeps the stage and effects but removes the body and
@@ -146,7 +158,8 @@ func (v *viewer) drawFirst(st *stage, s shown, who *figure.Figure, side, up floa
 	st.sceneThrough(world, l)
 	v.fp.world.End()
 
-	fp := viewmodelOf(who, yaw, pitch)
+	p, off := v.firstPose(who)
+	fp := viewmodelOf(who, p, off, yaw, pitch)
 	v.fp.arms.Begin(w, h)
 	rl.ClearBackground(rl.Blank)
 	rl.BeginMode3D(l)

@@ -9,6 +9,7 @@ package viewmodel
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"math"
 
 	"github.com/TysonLabs/emberkeep/data"
@@ -130,4 +131,20 @@ func init() {
 		panic("emberkeep: the built-in viewmodel settings: " + err.Error())
 	}
 	Use(s)
+}
+
+// Moved gives the placement moved by a clip's first-person keys (see
+// pose.Offsets): each channel added, and the scale multiplied.
+func (s Settings) Moved(o pose.Offsets) Settings {
+	for side, p := range []*Place{&s.Right, &s.Left} {
+		d := o[side]
+		p.Forward += d[0]
+		p.Up += d[1]
+		p.Out += d[2]
+		p.Yaw += d[3]
+		p.Pitch += d[4]
+		p.Roll += d[5]
+		p.Scale *= d[6]
+	}
+	return s
 }

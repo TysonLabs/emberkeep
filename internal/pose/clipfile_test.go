@@ -137,20 +137,29 @@ func (a legacyAction) clip(name string) *Action {
 // -update. Without it, it checks the files are what it would write.
 func TestWriteTodaysClips(t *testing.T) {
 	dir := filepath.Join("..", "..", "data", "animation")
+	// The first-person block (design's own, with no code before it) is not
+	// compared, and -update keeps it.
 	for name, a := range legacy {
-		b := WriteClip(a.clip(name))
 		file := filepath.Join(dir, name+".json")
+		was, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		inFile, err := ReadClip(name+".json", was)
+		if err != nil {
+			t.Fatal(err)
+		}
+		today := a.clip(name)
+		b := WriteClip(today)
 		if *update {
-			if err := os.WriteFile(file, b, 0o644); err != nil {
+			today.FP = inFile.FP
+			if err := os.WriteFile(file, WriteClip(today), 0o644); err != nil {
 				t.Fatal(err)
 			}
 			continue
 		}
-		got, err := os.ReadFile(file)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !bytes.Equal(got, b) {
+		inFile.FP = nil
+		if got := WriteClip(inFile); !bytes.Equal(got, b) {
 			t.Errorf("%s is not today's %s; run go test ./internal/pose -run TestWriteTodaysClips -update, or take %s out of legacy if it was re-posed", file, name, name)
 		}
 	}

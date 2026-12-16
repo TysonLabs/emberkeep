@@ -37,6 +37,8 @@ type clipFile struct {
 	Loop    *bool      `json:"loop,omitempty"`
 	BlendMS *float64   `json:"blend_ms,omitempty"`
 	Keys    []keyFile  `json:"keys,omitempty"`
+	// FirstPerson is the optional first-person block (firstperson.go).
+	FirstPerson *fpFile `json:"first_person,omitempty"`
 }
 
 type phaseFile struct {
@@ -112,6 +114,9 @@ func readClip(name string, b []byte) (*Action, error) {
 	if err := readKeys(a, f.Keys, a.Length()); err != nil {
 		return nil, err
 	}
+	if err := readFP(a, f.FirstPerson, a.Length()); err != nil {
+		return nil, err
+	}
 	a.derive()
 	return a, nil
 }
@@ -136,6 +141,9 @@ func readLoop(f *clipFile) (*Action, error) {
 		}
 	}
 	if err := readKeys(a, f.Keys, -1); err != nil {
+		return nil, err
+	}
+	if err := readFP(a, f.FirstPerson, a.Length()); err != nil {
 		return nil, err
 	}
 	a.derive()
@@ -276,7 +284,17 @@ func WriteClip(a *Action) []byte {
 		}
 		b.WriteByte('\n')
 	}
-	b.WriteString("  ]\n}\n")
+	if len(a.FP) == 0 {
+		b.WriteString("  ]\n}\n")
+		return b.Bytes()
+	}
+	last := strconv.FormatFloat(end, 'f', -1, 64)
+	if a.Loop {
+		last = ms(a.Length())
+	}
+	b.WriteString("  ],\n")
+	writeFP(&b, a, ms, last)
+	b.WriteString("\n}\n")
 	return b.Bytes()
 }
 
@@ -357,7 +375,7 @@ func UseClips(clips map[string]*Action) {
 			continue
 		}
 		a.WindUp, a.Strike, a.Recover, a.Hit = c.WindUp, c.Strike, c.Recover, c.Hit
-		a.Keys, a.Full, a.Arms, a.Blend = c.Keys, c.Full, c.Arms, c.Blend
+		a.Keys, a.Full, a.Arms, a.Blend, a.FP = c.Keys, c.Full, c.Arms, c.Blend, c.FP
 	}
 }
 

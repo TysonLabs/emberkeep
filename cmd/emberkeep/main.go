@@ -410,16 +410,17 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 		return nil
 	}
 	main, off := arms(&models[g.model])
+	p, moved := g.anim.FirstPerson()
 	return &figure.FirstPerson{
 		Model: &models[g.model],
-		Pose:  g.anim.Pose(),
+		Pose:  p,
 		Sun:   g.sun,
 		Main:  main,
 		Off:   off,
 		Eye:   [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)},
 		Yaw:   float64(cam.Yaw),
 		Pitch: float64(cam.Pitch),
-		View:  viewmodel.Tuned(),
+		View:  viewmodel.Tuned().Moved(moved),
 	}
 }
 

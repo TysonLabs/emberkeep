@@ -44,5 +44,13 @@
       "name": "end",
       "joints": {}
     }
-  ]
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "start", "ease": "in-out", "joints": {}},
+      {"ms": 260, "name": "wind-up ends", "ease": "in", "joints": {"ArmL": 30, "ArmOutL": 25, "ElbowL": 80}},
+      {"ms": 362, "name": "hit", "ease": "out", "joints": {}, "left": {"scale": 1.18}},
+      {"ms": 800, "name": "end", "joints": {}}
+    ]
+  }
 }

@@ -24,17 +24,19 @@ type ClipState struct {
 	Keys                         []Key
 	Full                         bool
 	Blend                        float64
+	FP                           []Key
 }
 
 // State gives a copy of the action's clip, sharing nothing with it.
 func (a *Action) State() ClipState {
-	return ClipState{a.WindUp, a.Strike, a.Recover, a.Hit, append([]Key(nil), a.Keys...), a.Full, a.Blend}
+	return ClipState{a.WindUp, a.Strike, a.Recover, a.Hit, append([]Key(nil), a.Keys...), a.Full, a.Blend, append([]Key(nil), a.FP...)}
 }
 
 // SetState puts a clip back, as State gave it.
 func (a *Action) SetState(s ClipState) {
 	a.WindUp, a.Strike, a.Recover, a.Hit = s.WindUp, s.Strike, s.Recover, s.Hit
 	a.Keys, a.Full, a.Blend = append([]Key(nil), s.Keys...), s.Full, s.Blend
+	a.FP = append([]Key(nil), s.FP...)
 	a.derive()
 }
 
@@ -282,14 +284,24 @@ func (a *Action) EndStrike(t float64) error {
 func (a *Action) EndAt(t float64) error {
 	t = toMS(t)
 	n := len(a.Keys)
+	// The first-person block ends with the clip, after its own last key
+	// but one.
+	fpLeast := 0.0
+	if f := len(a.FP); f >= 2 {
+		fpLeast = a.FP[f-2].At + keyGap
+	}
 	if a.Loop {
 		if n < 2 || t < a.Keys[n-2].At+keyGap-keyGap/2 {
 			return errors.New("a stance's loop ends after its last key but one")
 		}
+		if t < fpLeast-keyGap/2 {
+			return errors.New("a stance's loop ends after its first-person block's last key but one")
+		}
 		a.Keys[n-1].At = t
+		a.endFP()
 		return nil
 	}
-	least := a.WindUp + a.Strike + keyGap
+	least := math.Max(a.WindUp+a.Strike+keyGap, fpLeast)
 	if n >= 2 {
 		least = math.Max(least, a.Keys[n-2].At+keyGap)
 	}
@@ -300,5 +312,13 @@ func (a *Action) EndAt(t float64) error {
 	if n >= 1 {
 		a.Keys[n-1].At = a.Length()
 	}
+	a.endFP()
 	return nil
+}
+
+// endFP puts the first-person block's last key at the clip's end.
+func (a *Action) endFP() {
+	if f := len(a.FP); f >= 1 {
+		a.FP[f-1].At = a.Length()
+	}
 }
