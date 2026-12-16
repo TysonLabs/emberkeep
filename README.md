@@ -50,7 +50,7 @@ and your hexagon, and cross ponds on plank bridges.
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
 | `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and south edges of the world (default beside your hearth). The world is 2240 blocks each way, with the heart's hearth at 1120, 1120 |
-| `-third` | Start in the third-person view |
+| `-third` | Start in the third-person view, whatever the Camera view setting says |
 | `-model N` | Start as character `N`, from 1. The first three are the built-in gear sets |
 | `-models FOLDER` | Read characters made in a voxel editor from this folder (default `models`) |
 | `-export-models FOLDER` | Write the built-in characters as `.vox` files for a voxel editor, and exit |
@@ -79,7 +79,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Space | Jump. In water, swim up | Up |
 | Left Shift | Dodge roll | Down |
 | Left Ctrl | Sprint | Five times faster |
-| V | Switch between first person and third person | |
+| V | Switch between first person and third person. The Camera view setting picks the view a game starts in | |
 | F | Start flying | Drop back into your body where the camera is |
 | Mouse | Look | Look |
 | Left mouse button | Break blocks. Hold to keep breaking. In fighting mode: swing, or use the skill that is aimed | Break blocks |
@@ -92,7 +92,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Tab | Free or capture the mouse | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
-| Esc | Open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
+| Esc | Open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Camera view picks the view a game starts in), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
 
 The game starts in first person. In third person the camera follows behind
 your character and moves closer when a wall or a tree is in the way. A

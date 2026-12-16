@@ -656,20 +656,28 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 
 ### Settings
 
-**Built (issue #88):** the Settings pane of the game menu, with one
-setting. Code: `cmd/emberkeep/settings.go`.
+**Built (issues #88 and #124):** the Settings pane of the game menu, with
+two settings. Code: `cmd/emberkeep/settings.go`.
 
 - The same frame as the other panes, titled SETTINGS. Under the heading
   MOTION is one row: **Reduced motion**, with two buttons, Off and On.
   The chosen one is gold. It is off by default.
-- A dim line under the row says what it does: "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps." Below that: "More settings are coming."
-- **Keys:** Up, Down and Tab move between settings (there is one today).
-  Left picks Off, Right picks On, and Enter or Space changes the setting.
-  A click on Off or On picks it. Esc or Back goes back to the hub, on the
+- A dim line under the row says what it does: "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
+- Under the heading CAMERA is one row: **Camera view**, with two buttons,
+  First person and Third person (150 wide). First person is the default.
+  Its dim line: "The view each game starts in. V switches views while you
+  play." Picking it also switches the view now, keeping an attack under
+  way at the same moment; while flying the view does not change. V does
+  not change the setting. `-third` starts in third person whatever the
+  setting says.
+- Below the rows: "More settings are coming."
+- **Keys:** Up, Down and Tab move between settings. Left picks the first
+  button (Off, First person), Right the second (On, Third person), and
+  Enter or Space changes the setting. A click on a button picks it. Esc or Back goes back to the hub, on the
   Settings row.
 - A change takes effect at once and is kept at once in `settings.json`,
   beside `window.json` in the game's folder, for example
-  `{"reduced_motion":true}`. The file is replaced in one step. A missing
+  `{"reduced_motion":true,"third_person":false}`. The file is replaced in one step. A missing
   or broken file gives the defaults. A picture (`-screenshot`) or a
   measurement (`-bench`) does not read or write the file.
 - `-screenshot … -menu settings` takes a picture.
