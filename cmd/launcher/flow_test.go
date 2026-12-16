@@ -140,22 +140,13 @@ func TestWithNoGameAndNoReleaseThereIsNothingToPlay(t *testing.T) {
 	}
 }
 
-func TestKeysAndWrapping(t *testing.T) {
+func TestKeysAreRead(t *testing.T) {
 	good := base64.StdEncoding.EncodeToString(priv.Public().(ed25519.PublicKey))
 	if got := update.Keys([]string{good, "", "not a key", base64.StdEncoding.EncodeToString([]byte("short"))}); len(got) != 1 {
 		t.Errorf("%d keys were read, want 1", len(got))
 	}
 	if len(update.ReleaseKeys) == 0 || len(update.Keys(update.ReleaseKeys)) != len(update.ReleaseKeys) {
 		t.Error("a release key in internal/update/keys.go is not a key, or there is none")
-	}
-	lines := wrap("The newest version could not be looked for. Is this computer online?", 30)
-	for _, l := range lines {
-		if len(l) > 30 {
-			t.Errorf("a line of %d letters: %q", len(l), l)
-		}
-	}
-	if len(lines) != 3 || strings.Join(lines, " ") != "The newest version could not be looked for. Is this computer online?" || wrap("", 10) != nil {
-		t.Errorf("wrapped to %q", lines)
 	}
 }
 

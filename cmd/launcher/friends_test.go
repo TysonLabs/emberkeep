@@ -73,11 +73,4 @@ func TestFriendsAndHostingAreWhereFriendsAre(t *testing.T) {
 			t.Errorf("screen %d is not under Friends", at)
 		}
 	}
-	u := readyUI(t, false)
-	for _, at := range []screen{atJoin, atHost} {
-		u.show(at)
-		if len(u.fields()) != 0 {
-			t.Errorf("screen %d has fields of before: the old typing would take the keys", at)
-		}
-	}
 }

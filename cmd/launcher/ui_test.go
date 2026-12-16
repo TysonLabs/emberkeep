@@ -29,7 +29,7 @@ func (u *ui) settle(t *testing.T, what string, ok func() bool) {
 func TestPlayingAlone(t *testing.T) {
 	t.Setenv(actEnv, "game")
 	u := readyUI(t, false)
-	if u.name.text != "Player" || u.focus != &u.name {
+	if u.name.text != "Player" {
 		t.Fatalf("a first run starts with the name %q", u.name.text)
 	}
 	u.name.text = "  Ann  "
@@ -138,8 +138,8 @@ func TestSelectingARecentServerClearsTheOtherServersPassword(t *testing.T) {
 
 	u.selectRecent("second.example.org")
 
-	if u.addr.text != "second.example.org" || u.joinPass.text != "" || u.focus != &u.joinPass {
-		t.Errorf("selected address %q, password %q, focus %p", u.addr.text, u.joinPass.text, u.focus)
+	if u.addr.text != "second.example.org" || u.joinPass.text != "" {
+		t.Errorf("selected address %q, password %q", u.addr.text, u.joinPass.text)
 	}
 	// A click on the server already typed keeps what was typed for it.
 	u.joinPass.text = "second-server-secret"

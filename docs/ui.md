@@ -627,8 +627,8 @@ Code: `cmd/launcher/shell.go`.
   72 px rail of icons, with each name as a tooltip.
 - **The places open the screens:** Home the new Home (below); Worlds
   the list (and its name and backups screens); Friends the new Friends
-  (below), or the hosting screen while this launcher hosts; Settings the
-  files screen. Going to a place puts away a question
+  (below), or the hosting screen while this launcher hosts; Settings
+  Settings (below). Going to a place puts away a question
   that was asked, as BACK does.
 - **Player chip** near the bottom: the initial, "Playing as" and the name.
   A press opens the name card (it moves to Settings, Player in phase 5).
@@ -642,10 +642,9 @@ Code: `cmd/launcher/shell.go`.
 - **Esc** puts away a question, or goes Home, or on Home ends the
   launcher. It does not end it while the game or a server runs: closing
   the window does that, and saves a hosted world.
-- **The screens of today** (all but Home and the name card) are drawn as
-  they were, on a 720x470 panel at the top left of the content area,
-  scaled with the UI. Their old logo line is gone: the sidebar has it.
-  The files screen has the LOGS button that was on the old Home.
+- **Every screen has the new look** since phase 5. The 720x470 canvas
+  that held the screens of before while they waited is gone, and with it
+  the launcher's own text fields: every field is the kit's.
 - `-snap FILE -size 1024x600` takes a picture at a window size.
 
 ### Home and first start (#92 phase 2, built)
@@ -752,7 +751,41 @@ Code: `cmd/launcher/worldscreen.go`.
   (RENAME), the name field with the keyboard in it, and CANCEL. Enter
   takes the name; Esc goes back to Worlds.
 - **Not as in the mock-up:** no menu (⋮) on each card; the details repeat
-  its actions. The backups screen keeps the look of before for now.
+  its actions.
+
+### Settings and backups (#92 phase 5, built)
+
+Code: `cmd/launcher/settings_screen.go`.
+
+- "Settings", "Changes are kept as you make them.", then tabs 44 tall:
+  **Player** and **Files and logs**, the open one gold-outlined. Settings
+  opens at the tab last used.
+- **Player:** "Your name", its rule, and the name in Cinzel with CHANGE,
+  which opens the name card. "More settings" says controls, sound and
+  the size of the menus are set in the game for now.
+- **Files and logs:** rows with a gold heading in small caps and a rule
+  between:
+  - THE GAME'S FILES: the folder, the version and the room, with OPEN
+    FOLDER and CHANGE FOLDER…. CHANGE FOLDER… opens a row with the new
+    folder's field (the keyboard in it), CHOOSE…, MOVE (Enter) and
+    CANCEL. Esc closes the row first; going to another place closes it
+    too. A message (a move done, or why not) shows under the row.
+  - CHECK THE FILES, with CHECK FILES: it goes Home, where the version
+    line shows the check.
+  - LOGS, with OPEN LOGS.
+- **Backups of a world:** the copies in a panel, newest first, each row
+  with its date and what made it, and PUT BACK; the question "Put back
+  the world of …?" with YES, PUT IT BACK and NO; under the panel BACK UP
+  NOW, OPEN FOLDER, a line on why a copy cannot be put back now, and
+  BACK (to Worlds).
+- **Saving the world…** (while a hosted world is saved as the launcher
+  closes) is drawn on the backdrop in gold Cinzel.
+- **Not as in the mock-up:**
+  - **Display and Sound tabs** are left out: the launcher has nothing to
+    set there yet (question E in #92).
+  - **Older version** is left out: the launcher keeps no older version.
+  - **The name** is not typed in Settings: CHANGE opens the name card,
+    so a name is checked and kept in one place.
 
 ### What changes from the launcher of today
 
@@ -762,7 +795,7 @@ Code: `cmd/launcher/worldscreen.go`.
 | The version, and whether it is up to date, shown as a status | Partly: one line of text says what the check did |
 | The player's name saved and loaded | **Built** (`launcher.json`) |
 | **Recent hosts:** a list of servers joined before, so nobody types an address again | **Built**, in the old look: the join screen lists the last three servers that let you in, and a click fills the address |
-| **Settings** | Not built. May start as a small panel: resolution, full screen, UI scale |
+| **Settings** | **Built:** Player (the name) and Files and logs. Display and Sound wait for question E in #92 |
 | **Changelog** | Not built |
 | **Discord** link | Not built. There is no invitation link yet |
 | An explicit **Quit** | Not built. The window's own close button is used |

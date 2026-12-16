@@ -13,47 +13,14 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
-	"github.com/TysonLabs/emberkeep/internal/logfile"
 	"github.com/TysonLabs/emberkeep/internal/server"
 )
 
 const (
-	winW, winH = 720, 470 // the canvas the screens of today are drawn on
-
 	nameMax = 24
 	addrMax = 80
 	passMax = 64
 )
-
-var (
-	paper = rl.NewColor(24, 22, 26, 255)
-	panel = rl.NewColor(60, 56, 62, 255)
-	ink   = rl.NewColor(236, 228, 214, 255)
-	dim   = rl.NewColor(150, 142, 132, 255)
-	ember = rl.NewColor(255, 138, 36, 255)
-	glow  = rl.NewColor(255, 170, 80, 255)
-	bad   = rl.NewColor(232, 96, 80, 255)
-)
-
-// wrap breaks a line into lines of at most width letters, at spaces.
-func wrap(text string, width int) []string {
-	var out []string
-	line := ""
-	for _, word := range strings.Fields(text) {
-		if line != "" && len(line)+1+len(word) > width {
-			out = append(out, line)
-			line = ""
-		}
-		if line != "" {
-			line += " "
-		}
-		line += word
-	}
-	if line != "" {
-		out = append(out, line)
-	}
-	return out
-}
 
 // The screens of the launcher.
 type screen int
@@ -72,10 +39,8 @@ const (
 
 // field is a line of text the player types.
 type field struct {
-	label  string
-	text   string
-	max    int
-	secret bool // shown as stars
+	text string
+	max  int
 }
 
 // ui is what the window is showing and what it has started.
@@ -89,7 +54,6 @@ type ui struct {
 	files                          string // the folder noted in the settings, "" for the launcher's own
 	aboutAt                        time.Time
 	aboutOf, aboutText             string
-	focus                          *field
 
 	game *proc // the game, while it runs
 	srv  *proc // the server, while this launcher hosts
@@ -127,6 +91,9 @@ type ui struct {
 	nameCard   kit.Field    // the name on the name card
 	firstRun   bool         // no name was ever kept: the name card comes first
 	nameOpened bool         // the name card opened during this frame: do not reuse its key press
+	tab        tab          // the part of Settings that is open
+	moving     bool         // Settings shows the row for a new folder of the game
+	folder     kit.Field    // the new folder of the game, as typed or chosen
 	worldCard  kit.Field    // the name on the world's name screen
 	onNewWorld bool         // the keys are on New world, not on the chosen world
 }
@@ -139,19 +106,18 @@ func newUI(f *flow, dir string) *ui {
 	}
 	u := &ui{
 		f: f, dir: dir,
-		name:     field{label: "Your name", text: set.Name, max: nameMax},
-		addr:     field{label: "The server's address", text: set.Join, max: addrMax},
-		joinPass: field{label: "Password, if the server has one", max: passMax, secret: true},
-		hostPass: field{label: "A password for your server (may be empty)", max: passMax, secret: true},
-		path:     field{label: "Move the game to this folder (choose it, or type its path)", max: pathMax},
+		name:     field{text: set.Name, max: nameMax},
+		addr:     field{text: set.Join, max: addrMax},
+		joinPass: field{max: passMax},
+		hostPass: field{max: passMax},
+		path:     field{max: pathMax},
 		files:    set.Files,
-		wname:    field{label: "The world's name", max: nameMax},
+		wname:    field{max: nameMax},
 		worlds:   tidyWorlds(set.Worlds), // settings that were never written have no list
 	}
 	u.firstRun = firstRun
 	u.world = chosenWorld(u.worlds, set.World)
 	u.backOf = u.world
-	u.focus = &u.name
 	u.recent = set.Recent
 	return u
 }
@@ -341,82 +307,11 @@ func (u *ui) stopServer() {
 	u.srv, u.info = nil, nil
 }
 
-// fields gives the fields of the screen being shown, in order.
-func (u *ui) fields() []*field {
-	switch u.at {
-	case atFiles:
-		return []*field{&u.path}
-	}
-	return nil
-}
-
 func (u *ui) show(at screen) {
 	u.at = at
-	u.focus = nil
-	if f := u.fields(); len(f) > 0 {
-		u.focus = f[0]
-	}
-}
-
-// typing puts what was typed this frame into the field in use.
-func (u *ui) typing() {
-	fields := u.fields()
-	if len(fields) == 0 {
-		return
-	}
-	if rl.IsKeyPressed(rl.KeyTab) {
-		for i, f := range fields {
-			if f == u.focus {
-				u.focus = fields[(i+1)%len(fields)]
-				break
-			}
-		}
-	}
-	if u.focus == nil {
-		return
-	}
-	var typed []rune
-	for c := rl.GetCharPressed(); c != 0; c = rl.GetCharPressed() {
-		typed = append(typed, c)
-	}
-	command := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl) ||
-		rl.IsKeyDown(rl.KeyLeftSuper) || rl.IsKeyDown(rl.KeyRightSuper)
-	if command && rl.IsKeyPressed(rl.KeyV) {
-		typed = []rune(strings.TrimSpace(rl.GetClipboardText()))
-	} else if command {
-		typed = nil
-	}
-	back := 0
-	if rl.IsKeyPressed(rl.KeyBackspace) || rl.IsKeyPressedRepeat(rl.KeyBackspace) {
-		back = 1
-	}
-	u.focus.text = typeInto(u.focus.text, typed, back, u.focus.max)
 }
 
 // Drawing. Each of these draws one thing and says whether it was clicked.
-
-func (u *ui) drawField(f *field, x, y, w int32) {
-	box := rl.NewRectangle(float32(x), float32(y+22), float32(w), 36)
-	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && rl.CheckCollisionPointRec(rl.GetMousePosition(), box) {
-		u.focus = f
-	}
-	rl.DrawText(f.label, x, y, 16, dim)
-	rl.DrawRectangleRec(box, panel)
-	text := f.text
-	if f.secret {
-		text = strings.Repeat("*", len([]rune(text)))
-	}
-	for rl.MeasureText(text, 20) > w-28 && len(text) > 0 {
-		text = text[1:] // the end of a long text is what is shown
-	}
-	rl.DrawText(text, x+10, y+30, 20, ink)
-	if u.focus == f {
-		rl.DrawRectangleLinesEx(box, 2, ember)
-		if int(rl.GetTime()*2)%2 == 0 {
-			rl.DrawRectangle(x+12+rl.MeasureText(text, 20), y+29, 2, 22, ink)
-		}
-	}
-}
 
 // selectRecent types a remembered server's address. A password belongs to
 // one server, so one typed for another server is cleared: it is not sent
@@ -425,49 +320,13 @@ func (u *ui) selectRecent(addr string) {
 	if !strings.EqualFold(strings.TrimSpace(u.addr.text), addr) {
 		u.joinPass.text = ""
 	}
-	u.addr.text, u.focus = addr, &u.joinPass
+	u.addr.text = addr
 }
-
-func button(label string, x, y, w int32, can bool) bool {
-	return press(label, x, y, w, 48, can)
-}
-
-// press is a button of any height.
-func press(label string, x, y, w, h int32, can bool) bool {
-	box := rl.NewRectangle(float32(x), float32(y), float32(w), float32(h))
-	over := can && rl.CheckCollisionPointRec(rl.GetMousePosition(), box)
-	face, word := panel, dim
-	if can {
-		face, word = ember, paper
-		if over {
-			face = glow
-		}
-	}
-	rl.DrawRectangleRec(box, face)
-	rl.DrawText(label, x+(w-rl.MeasureText(label, 20))/2, y+(h-20)/2, 20, word)
-	return over && rl.IsMouseButtonReleased(rl.MouseButtonLeft)
-}
-
-func lines(text string, x, y int32, colour rl.Color) {
-	for i, line := range wrap(text, 62) {
-		rl.DrawText(line, x, y+int32(i*26), 20, colour)
-	}
-}
-
-const (
-	left   = 42
-	third  = 200 // the width of one of three buttons
-	gap    = 18
-	row    = 388 // where the buttons are
-	second = left + third + gap
-	last   = second + third + gap
-)
 
 // frame draws the window once and does what the player asked.
 func (u *ui) frame() {
 	u.watch()
 	u.chosen()
-	u.typing()
 	if rl.IsKeyPressed(rl.KeyEscape) {
 		u.escape()
 	}
@@ -497,129 +356,13 @@ func (u *ui) frame() {
 		u.drawWorlds(s, enter)
 	case atWorldName:
 		u.drawWorldName(enter)
-	default:
-		u.onCanvas(func() { u.screen(s) })
+	case atFiles:
+		u.drawSettings(s, enter)
+	case atBackups:
+		u.drawBackups()
 	}
 	u.hints()
 	k.End()
-}
-
-// screen draws the screen of today that is open, on the canvas.
-func (u *ui) screen(s status) {
-	enter := rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)
-
-	if u.msg != "" {
-		colour := dim
-		if u.msgBad {
-			colour = bad
-		}
-		if u.at == atBackups {
-			// The list has the middle of this screen.
-			rl.DrawText(u.msg, left, winH-26, 16, colour)
-		} else {
-			lines(u.msg, left, 322, colour)
-		}
-	}
-
-	switch u.at {
-	case atFiles:
-		rl.DrawText("The game's files", left, 124, 26, ink)
-		kept := u.f.store.Dir
-		for rl.MeasureText(kept, 18) > winW-2*left && len(kept) > 4 {
-			kept = "..." + kept[4:] // the end of a long path is what is shown
-		}
-		rl.DrawText(kept, left, 162, 18, ink)
-		rl.DrawText(u.about(time.Now()), left, 190, 16, dim)
-		u.drawField(&u.path, left, 228, winW-2*left-third-gap)
-		if button("CHOOSE FOLDER", last, 244, third, u.picker == nil) {
-			u.choose()
-		}
-		rl.DrawText("Your settings, logs and hosted world stay in the launcher's folder.", left, 294, 16, dim)
-		if button("OPEN FOLDER", left, row, third, true) {
-			if err := openFolder(u.f.store.Dir); err != nil {
-				llog.Printf("the game's folder could not be shown: %v", err)
-				u.say("The folder could not be opened.", true)
-			}
-		}
-		idle := u.game == nil && u.srv == nil && (s.stage == ready || s.stage == failed)
-		// The check compares the files with the release and fetches again
-		// what is damaged. The first screen shows how it goes.
-		// Where the logs are, for a player who is asked to send one.
-		if button("LOGS", winW-left-170-12-96, 30, 96, true) {
-			if err := openFolder(logfile.Dir(u.dir)); err != nil {
-				llog.Printf("the logs folder could not be shown: %v", err)
-				u.say("The logs are in "+logfile.Dir(u.dir), false)
-			}
-		}
-		if button("CHECK FILES", winW-left-170, 30, 170, idle) {
-			llog.Printf("a check of the files was asked for")
-			u.f.again()
-			u.say("", false)
-			u.show(atHome)
-		}
-		can := idle && u.picker == nil && strings.TrimSpace(u.path.text) != ""
-		if button("MOVE", second, row, third, can) || (enter && can) {
-			u.moveTo()
-		}
-		if button("BACK", last, row, third, true) {
-			u.say("", false)
-			u.show(atHome)
-		}
-
-	case atBackups:
-		rl.DrawText("Backups of "+u.named(u.backOf), left, 124, 26, ink)
-		if u.restoring != "" {
-			lines("Put back the world of "+describe(u.restoring, time.Local)+"? The world as it is now is copied first, so you can undo this.", left, 170, ink)
-			if button("YES, PUT IT BACK", left, row, third+60, true) {
-				u.restore()
-			}
-			if button("NO", left+third+60+gap, row, third, true) {
-				u.restoring = ""
-			}
-			break
-		}
-		list := backups(u.backHome())
-		busy := u.worldBusy()
-		if len(list) == 0 {
-			lines("There are no copies yet. One is made by itself before a new version opens your world. BACK UP NOW makes one.", left, 170, dim)
-		}
-		for i, name := range list {
-			if i == backupsShown {
-				break
-			}
-			y := int32(166 + i*40)
-			rl.DrawText(describe(name, time.Local), left, y+6, 20, ink)
-			if press("PUT BACK", winW-left-130, y, 130, 32, busy == "") {
-				u.say("", false)
-				u.restoring = name
-			}
-		}
-		if u.msg == "" {
-			hint := busy
-			if hint != "" && len(list) > 0 {
-				hint += " Then a copy can be put back."
-			} else if len(list) > backupsShown {
-				hint = fmt.Sprintf("%d older copies are in the folder.", len(list)-backupsShown)
-			} else {
-				hint = ""
-			}
-			rl.DrawText(hint, left, winH-26, 16, dim)
-		}
-		if button("BACK UP NOW", left, row, third, true) {
-			u.backUpNow()
-		}
-		if button("OPEN FOLDER", second, row, third, true) {
-			if err := openFolder(backupsDir(u.backHome())); err != nil {
-				llog.Printf("the backups folder could not be shown: %v", err)
-				u.say("The folder could not be opened.", true)
-			}
-		}
-		if button("BACK", last, row, third, true) {
-			u.say("", false)
-			u.show(u.backTo)
-		}
-
-	}
 }
 
 // saving shows, at once, that the world is being saved: stopping a server
@@ -628,14 +371,17 @@ func (u *ui) saving() {
 	if !rl.IsWindowReady() {
 		return // a launcher with no window, as in a test
 	}
-	rl.EndDrawing()
-	rl.BeginDrawing()
-	rl.ClearBackground(paper)
-	rl.DrawText("EMBERKEEP", left, 30, 44, ember)
-	rl.DrawText("Saving the world...", left, 124, 26, ink)
-	rl.EndDrawing()
-	rl.BeginDrawing()
-	rl.ClearBackground(paper)
+	k := u.kit
+	for range 2 { // both buffers, so it shows whichever is presented
+		rl.EndDrawing()
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.Color(kit.Ground))
+		k.Begin()
+		u.backdrop()
+		word := "Saving the world…"
+		k.Label((k.W()-k.Measure(word, kit.Title, kit.Display))/2, k.H()/2-20, word, kit.Title, kit.Display, kit.Gold)
+		k.End()
+	}
 }
 
 // window shows the launcher until the player closes it. It reports
@@ -687,7 +433,12 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 			case "host":
 				u.show(atHost)
 			case "files":
-				u.show(atFiles)
+				u.openSettings(tabFiles)
+			case "settings":
+				u.openSettings(tabPlayer)
+			case "move":
+				u.openSettings(tabFiles)
+				u.startMove()
 			case "backups":
 				u.showBackups(u.world)
 			case "worlds":

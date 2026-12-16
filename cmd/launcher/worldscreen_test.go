@@ -79,7 +79,7 @@ func TestTheArrowsChooseAWorld(t *testing.T) {
 func TestTheWorldNameScreen(t *testing.T) {
 	u := threeWorlds(t)
 	u.renameWorld()
-	if u.at != atWorldName || !u.renaming || u.worldCard.Text != "Willow Meadow" || len(u.fields()) != 0 {
+	if u.at != atWorldName || !u.renaming || u.worldCard.Text != "Willow Meadow" {
 		t.Fatalf("rename: screen %d, renaming %v, text %q", u.at, u.renaming, u.worldCard.Text)
 	}
 	u.escape()
