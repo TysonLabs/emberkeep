@@ -162,6 +162,34 @@ Cmd works in place of Ctrl on a Mac.
 - What an action hits (its reach and its shape) is not in a clip, and is
   not changed here.
 
+### Tuning the effects
+
+Press **T**, or start with `-tune`, to open the effect settings beside the
+hit preview: every number and colour of `data/effects/impact.json` (see
+"Effect settings" in [Clip files](animation.md)), each with a slider. The
+hit preview (E) comes on with it. A change plays at once: replay the hit
+with Home, step to it with H, or play it slowly with S.
+
+| Key or mouse | What it does |
+|---|---|
+| Up, Down, the wheel | Choose the setting before or after; the wheel scrolls the panel |
+| Left, Right | Change it by a hundredth of its slider; with Shift by a thousandth, with Control by a tenth. A count changes by one, or ten |
+| Press or drag on a slider | Set it |
+| Enter | Type a value, then Enter. A colour is typed as `#RRGGBB` |
+| Backspace | Put the setting back where it was when the panel opened. With Shift, every setting |
+| Ctrl Z, Ctrl Y | Undo, redo (shared with the clip editor) |
+| Ctrl S | Save the settings into the `-data` folder as `effects/impact.json`, with any clips changed |
+| T | Close the panel |
+
+- A value that changed since the panel opened shows in red.
+- A value the game cannot use (a share above 1, a least above its most,
+  a time below 0) is refused, with the reason at the top right, and
+  nothing changes. A slider can be typed past its end where the file
+  allows it.
+- The panel and the joints' panel share the right of the window: P closes
+  one, T the other.
+- Saving the settings alone writes only `effects/impact.json`.
+
 ### Previewing a hit
 
 Press **E**, or start with `-effects`, to see an action's hit as the game
@@ -248,6 +276,7 @@ of.
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`: the ground block: grass, dirt, stone, sand, planks or brick |
 | `-reduced` | off | With `-effects`: Reduced motion: no hold and no shake |
+| `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
 | `-data DIR` | none | Play the clip files and effect settings in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. See "Trying changes without building the game" in [Clip files](animation.md) |
 | `-at LIST` | none | With `-motion` and `-out`: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. It is for checking the window itself |

@@ -1,0 +1,438 @@
+package main
+
+import (
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"strings"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+)
+
+// Tuning the effects (issue #131): T opens a panel of every number of the
+// effect settings, each with a slider, beside the hit preview. A change
+// plays at once, can be taken back with the clip editor's undo, and Ctrl S
+// saves it into the -data folder as effects/impact.json. See "Tuning the
+// effects" in docs/playground.md.
+
+// setting is one value of the effect settings that can be tuned.
+type setting struct {
+	group, name string
+	lo, hi      float64 // the slider's ends; a typed value may go past them where the file allows
+	whole       bool    // a count, set in whole numbers
+	colour      bool    // a colour, typed as #RRGGBB
+	num         func(s *impact.Settings) *float64
+	count       func(s *impact.Settings) *int
+	text        func(s *impact.Settings) *string
+}
+
+// value gives a setting's value as a number (0 for a colour).
+func (t setting) value(s *impact.Settings) float64 {
+	switch {
+	case t.num != nil:
+		return *t.num(s)
+	case t.count != nil:
+		return float64(*t.count(s))
+	}
+	return 0
+}
+
+// set sets a setting to a number, rounded for a count.
+func (t setting) set(s *impact.Settings, v float64) {
+	switch {
+	case t.num != nil:
+		*t.num(s) = v
+	case t.count != nil:
+		*t.count(s) = int(math.Round(v))
+	}
+}
+
+// shown gives a setting's value as the panel shows it.
+func (t setting) shown(s *impact.Settings) string {
+	if t.colour {
+		return *t.text(s)
+	}
+	v := t.value(s)
+	if t.whole {
+		return fmt.Sprintf("%d", int(math.Round(v)))
+	}
+	return fmt.Sprintf("%.3g", v)
+}
+
+// step is how far Left and Right move a setting: a hundredth of its
+// slider, a thousandth with Shift, a tenth with Control; a count by one.
+func (t setting) step(fine, coarse bool) float64 {
+	if t.whole {
+		if coarse {
+			return 10
+		}
+		return 1
+	}
+	span := (t.hi - t.lo) / 100
+	switch {
+	case fine:
+		return span / 10
+	case coarse:
+		return span * 10
+	}
+	return span
+}
+
+// tuneRows lists the settings, in the order of the file.
+func tuneRows(s *impact.Settings) []setting {
+	var rows []setting
+	kinds := []struct {
+		name string
+		of   func(*impact.Settings) *impact.KindFile
+	}{
+		{"light", func(s *impact.Settings) *impact.KindFile { return &s.Kinds.Light }},
+		{"heavy", func(s *impact.Settings) *impact.KindFile { return &s.Kinds.Heavy }},
+		{"ground", func(s *impact.Settings) *impact.KindFile { return &s.Kinds.Ground }},
+	}
+	for _, k := range kinds {
+		of := k.of
+		g := "hit: " + k.name
+		rows = append(rows,
+			setting{group: g, name: "hold ms", hi: 300, num: func(s *impact.Settings) *float64 { return &of(s).HoldMS }},
+			setting{group: g, name: "shake px", hi: 20, num: func(s *impact.Settings) *float64 { return &of(s).ShakePX }},
+			setting{group: g, name: "shake ms", hi: 600, num: func(s *impact.Settings) *float64 { return &of(s).ShakeMS }},
+			setting{group: g, name: "pieces", hi: 40, whole: true, count: func(s *impact.Settings) *int { return &of(s).Pieces }},
+			setting{group: g, name: "puffs", hi: 16, whole: true, count: func(s *impact.Settings) *int { return &of(s).Puffs }},
+			setting{group: g, name: "flash ms", hi: 600, num: func(s *impact.Settings) *float64 { return &of(s).FlashMS }},
+		)
+	}
+	f := func(group, name string, hi float64, p func(*impact.Settings) *float64) {
+		rows = append(rows, setting{group: group, name: name, hi: hi, num: p})
+	}
+	n := func(group, name string, lo, hi float64, p func(*impact.Settings) *int) {
+		rows = append(rows, setting{group: group, name: name, lo: lo, hi: hi, whole: true, count: p})
+	}
+	c := func(group, name string, p func(*impact.Settings) *string) {
+		rows = append(rows, setting{group: group, name: name, colour: true, text: p})
+	}
+	f("debris", "life ms", 2000, func(s *impact.Settings) *float64 { return &s.Debris.LifeMS })
+	f("debris", "whole ms", 2000, func(s *impact.Settings) *float64 { return &s.Debris.WholeMS })
+	f("debris", "gravity", 60, func(s *impact.Settings) *float64 { return &s.Debris.Gravity })
+	f("debris", "out least", 12, func(s *impact.Settings) *float64 { return &s.Debris.OutBlocksS[0] })
+	f("debris", "out most", 12, func(s *impact.Settings) *float64 { return &s.Debris.OutBlocksS[1] })
+	f("debris", "up least", 12, func(s *impact.Settings) *float64 { return &s.Debris.UpBlocksS[0] })
+	f("debris", "up most", 12, func(s *impact.Settings) *float64 { return &s.Debris.UpBlocksS[1] })
+	f("debris", "spread rad", math.Pi, func(s *impact.Settings) *float64 { return &s.Debris.SpreadRadians })
+	for i := range s.Debris.SizesBlocks {
+		f("debris", fmt.Sprintf("size %d", i+1), 1, func(s *impact.Settings) *float64 {
+			if i >= len(s.Debris.SizesBlocks) {
+				return new(float64) // the list was made shorter by undo or a read
+			}
+			return &s.Debris.SizesBlocks[i]
+		})
+	}
+	f("debris", "spin turns/s", 6, func(s *impact.Settings) *float64 { return &s.Debris.SpinTurnsS })
+	f("debris", "bounce", 1, func(s *impact.Settings) *float64 { return &s.Debris.BounceShare })
+	f("debris", "edge shade", 1, func(s *impact.Settings) *float64 { return &s.Debris.EdgeShade })
+	n("debris", "most", 1, 256, func(s *impact.Settings) *int { return &s.Debris.Most })
+	f("dust", "life ms", 2000, func(s *impact.Settings) *float64 { return &s.Dust.LifeMS })
+	f("dust", "rise blocks", 2, func(s *impact.Settings) *float64 { return &s.Dust.RiseBlocks })
+	f("dust", "size start", 3, func(s *impact.Settings) *float64 { return &s.Dust.SizeBlocks[0] })
+	f("dust", "size end", 3, func(s *impact.Settings) *float64 { return &s.Dust.SizeBlocks[1] })
+	f("dust", "spread blocks", 3, func(s *impact.Settings) *float64 { return &s.Dust.SpreadBlocks })
+	n("dust", "most", 1, 128, func(s *impact.Settings) *int { return &s.Dust.Most })
+	f("flash", "opacity", 1, func(s *impact.Settings) *float64 { return &s.Flash.Opacity })
+	c("flash", "colour", func(s *impact.Settings) *string { return &s.Flash.Colour })
+	n("cracks", "blocks", 0, 24, func(s *impact.Settings) *int { return &s.Cracks.Blocks })
+	f("cracks", "stay ms", 60000, func(s *impact.Settings) *float64 { return &s.Cracks.StayMS })
+	f("cracks", "fade ms", 5000, func(s *impact.Settings) *float64 { return &s.Cracks.FadeMS })
+	n("cracks", "most", 1, 256, func(s *impact.Settings) *int { return &s.Cracks.Most })
+	c("ground shape", "colour", func(s *impact.Settings) *string { return &s.Shape.Colour })
+	c("ground shape", "edge dark", func(s *impact.Settings) *string { return &s.Shape.EdgeDark })
+	c("ground shape", "edge pale", func(s *impact.Settings) *string { return &s.Shape.EdgePale })
+	f("ground shape", "aim fill", 1, func(s *impact.Settings) *float64 { return &s.Shape.AimFill })
+	f("ground shape", "blow fill", 1, func(s *impact.Settings) *float64 { return &s.Shape.BlowFill })
+	f("ground shape", "hit fill", 1, func(s *impact.Settings) *float64 { return &s.Shape.HitFill })
+	f("ground shape", "hit glow ms", 600, func(s *impact.Settings) *float64 { return &s.Shape.HitGlowMS })
+	f("ground shape", "hit fade ms", 600, func(s *impact.Settings) *float64 { return &s.Shape.HitFadeMS })
+	f("target", "flash ms", 400, func(s *impact.Settings) *float64 { return &s.Target.FlashMS })
+	f("target", "rock ms", 1500, func(s *impact.Settings) *float64 { return &s.Target.RockMS })
+	f("target", "rock degrees", 45, func(s *impact.Settings) *float64 { return &s.Target.RockDegrees })
+	return rows
+}
+
+// tuning is the state of the tuning panel.
+type tuning struct {
+	on     bool
+	row    int    // the setting chosen
+	top    int    // the first row shown
+	typing bool   // a value is being typed
+	text   string // what has been typed
+	drag   bool   // a slider is being dragged
+	from   impact.Settings
+}
+
+// toggleTune opens or closes the tuning panel. Opening it shows the hit
+// preview, and stops posing: the two share the right of the window.
+func (v *viewer) toggleTune() {
+	if v.tune.on {
+		v.tune.on = false
+		return
+	}
+	if v.beast.Kind != nil {
+		return
+	}
+	if v.posed.on {
+		v.togglePose()
+	}
+	if !v.fx.on {
+		fx := v.fx
+		fx.on = true
+		v.preview(fx)
+	}
+	v.tune = tuning{on: true, row: v.tune.row, from: impact.Tuned()}
+}
+
+// retune puts changed settings in use, once they pass the same checks as
+// the file, and lays the movement out again: the hold of a hit changes
+// its timing. A change that fails changes nothing and says why.
+func (v *viewer) retune(done string, change func(s *impact.Settings)) {
+	was := impact.Tuned()
+	s := cloneSettings(was)
+	change(&s)
+	checked, err := impact.ReadSettings("impact.json", impact.WriteSettings(s))
+	if err != nil {
+		v.ed.say(err.Error(), true)
+		return
+	}
+	v.ed.undo = append(v.ed.undo, snapshot{settings: &was})
+	v.ed.redo = nil
+	v.ed.tuned = true
+	impact.Use(checked)
+	v.relayout()
+	v.ed.say(done, false)
+}
+
+// cloneSettings copies settings, sharing nothing.
+func cloneSettings(s impact.Settings) impact.Settings {
+	s.Debris.SizesBlocks = append([]float64(nil), s.Debris.SizesBlocks...)
+	return s
+}
+
+// tuneKeys acts on the keys while the tuning panel is open.
+func (v *viewer) tuneKeys() {
+	if v.tune.typing {
+		for r := rl.GetCharPressed(); r > 0; r = rl.GetCharPressed() {
+			if r >= ' ' && len(v.tune.text) < typedMost {
+				v.tune.text += string(r)
+			}
+		}
+		if (rl.IsKeyPressed(rl.KeyBackspace) || rl.IsKeyPressedRepeat(rl.KeyBackspace)) && len(v.tune.text) > 0 {
+			v.tune.text = v.tune.text[:len(v.tune.text)-1]
+		}
+		if rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter) {
+			v.typedSetting(v.tune.text)
+			v.tune.typing, v.tune.text = false, ""
+			rl.SetExitKey(rl.KeyEscape)
+		}
+		if rl.IsKeyPressed(rl.KeyEscape) {
+			v.tune.typing, v.tune.text = false, ""
+			rl.SetExitKey(rl.KeyEscape)
+		}
+		return
+	}
+	rows := tuneRows(ptr(impact.Tuned()))
+	shift := rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
+	ctrl := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)
+	pressed := func(k int32) bool { return rl.IsKeyPressed(k) || rl.IsKeyPressedRepeat(k) }
+	if pressed(rl.KeyDown) {
+		v.tune.row = turn(v.tune.row, 1, len(rows))
+	}
+	if pressed(rl.KeyUp) {
+		v.tune.row = turn(v.tune.row, -1, len(rows))
+	}
+	v.tune.row = min(v.tune.row, len(rows)-1)
+	r := rows[v.tune.row]
+	if by := btoi(pressed(rl.KeyRight)) - btoi(pressed(rl.KeyLeft)); by != 0 && !r.colour {
+		v.retune(r.group+" "+r.name, func(s *impact.Settings) { r.set(s, r.value(s)+float64(by)*r.step(shift, ctrl)) })
+	}
+	if rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter) {
+		v.tune.typing, v.tune.text = true, ""
+		rl.SetExitKey(0)
+	}
+	if rl.IsKeyPressed(rl.KeyBackspace) {
+		from := v.tune.from
+		if shift {
+			v.retune("every setting put back", func(s *impact.Settings) { *s = cloneSettings(from) })
+		} else {
+			v.retune(r.group+" "+r.name+" put back", func(s *impact.Settings) {
+				if r.colour {
+					*r.text(s) = *r.text(&from)
+				} else {
+					r.set(s, r.value(&from))
+				}
+			})
+		}
+	}
+}
+
+// typedSetting sets the chosen setting to what was typed.
+func (v *viewer) typedSetting(text string) {
+	rows := tuneRows(ptr(impact.Tuned()))
+	r := rows[min(v.tune.row, len(rows)-1)]
+	if r.colour {
+		text = strings.ToUpper(strings.TrimSpace(text))
+		if !strings.HasPrefix(text, "#") {
+			text = "#" + text
+		}
+		v.retune(r.group+" "+r.name, func(s *impact.Settings) { *r.text(s) = text })
+		return
+	}
+	n, ok := typed(text)
+	if !ok {
+		v.ed.say(fmt.Sprintf("%q is not a number", text), true)
+		return
+	}
+	v.retune(r.group+" "+r.name, func(s *impact.Settings) { r.set(s, n) })
+}
+
+func ptr(s impact.Settings) *impact.Settings { return &s }
+
+// The tuning panel, at the right of the window, above the time bar.
+func tuneRect(w, h int) rl.Rectangle {
+	const top = panelTop + 20 // under the line that says the hit is shown
+	return rl.NewRectangle(float32(w-panelEdge-panelWide), top, panelWide, float32(h-barBelow-24-top))
+}
+
+// tuneShown is how many rows the panel has room for.
+func tuneShown(panel rl.Rectangle) int {
+	return max(1, int((panel.Height-panelHeader-panelPad)/panelRow))
+}
+
+// tuneMouse lets the panel be pressed and dragged, and the wheel scroll it.
+func (v *viewer) tuneMouse() {
+	if !v.tune.on {
+		return
+	}
+	panel := tuneRect(rl.GetScreenWidth(), rl.GetScreenHeight())
+	at := rl.GetMousePosition()
+	rows := tuneRows(ptr(impact.Tuned()))
+	shown := tuneShown(panel)
+	over := rl.CheckCollisionPointRec(at, panel)
+	if over {
+		v.tune.top -= int(rl.GetMouseWheelMove())
+	}
+	// Keep the chosen row in view.
+	if v.tune.row < v.tune.top {
+		v.tune.top = v.tune.row
+	}
+	if v.tune.row >= v.tune.top+shown {
+		v.tune.top = v.tune.row - shown + 1
+	}
+	v.tune.top = max(0, min(v.tune.top, len(rows)-shown))
+	if !rl.IsMouseButtonDown(rl.MouseButtonLeft) {
+		v.tune.drag = false
+		return
+	}
+	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && over && !v.scrubbing {
+		v.panelHeld = true
+		i := int((at.Y-panel.Y-panelHeader)/panelRow) + v.tune.top
+		if at.Y >= panel.Y+panelHeader && i >= 0 && i < len(rows) {
+			v.tune.row = i
+			row := rowRect(panel, i-v.tune.top)
+			grab := sliderRect(row)
+			grab.Y, grab.Height = grab.Y-6, grab.Height+12
+			v.tune.drag = !rows[i].colour && rl.CheckCollisionPointRec(at, grab)
+			if v.tune.drag {
+				v.ed.undo = append(v.ed.undo, snapshot{settings: ptr(cloneSettings(impact.Tuned()))})
+				v.ed.redo = nil
+			}
+		}
+	}
+	if v.tune.drag {
+		r := rows[v.tune.row]
+		s := sliderRect(rowRect(panel, v.tune.row-v.tune.top))
+		share := float64(max(0, min(1, (at.X-s.X)/s.Width)))
+		want := r.lo + share*(r.hi-r.lo)
+		// A drag is one change to undo: its snapshot was taken on the press.
+		next := cloneSettings(impact.Tuned())
+		r.set(&next, want)
+		if checked, err := impact.ReadSettings("impact.json", impact.WriteSettings(next)); err == nil {
+			impact.Use(checked)
+			v.ed.tuned = true
+			v.relayout()
+		}
+	}
+}
+
+// drawTune draws the tuning panel.
+func (v *viewer) drawTune() {
+	if !v.tune.on {
+		return
+	}
+	s := impact.Tuned()
+	rows := tuneRows(&s)
+	panel := tuneRect(rl.GetScreenWidth(), rl.GetScreenHeight())
+	rl.DrawRectangleRec(panel, panelBack)
+	rl.DrawRectangleLinesEx(panel, 1, ink)
+	rl.DrawText("EFFECT SETTINGS", int32(panel.X+panelPad), int32(panel.Y+6), 16, ink)
+	shown := tuneShown(panel)
+	first := v.tune.top
+	group := ""
+	if first < len(rows) {
+		group = rows[first].group
+	}
+	rl.DrawText(fmt.Sprintf("%s   (%d to %d of %d)", group, first+1, min(len(rows), first+shown), len(rows)), int32(panel.X+panelPad), int32(panel.Y+26), 14, ink)
+	for i := first; i < len(rows) && i < first+shown; i++ {
+		r := rows[i]
+		row := rowRect(panel, i-first)
+		if i == v.tune.row {
+			rl.DrawRectangleRec(row, panelChosen)
+		}
+		y := int32(row.Y + 4)
+		name := r.name
+		if i == first || rows[i-1].group != r.group {
+			name = strings.ToUpper(r.group[:1]) + r.group[1:] + ": " + r.name
+		}
+		for rl.MeasureText(name, 14) > panelName+panelValue-12 && len(name) > 4 {
+			name = name[:len(name)-2] + "…"
+		}
+		rl.DrawText(name, int32(row.X+panelPad), y+1, 14, ink)
+		value := r.shown(&s)
+		if i == v.tune.row && v.tune.typing {
+			value = v.tune.text + "_"
+		}
+		c := ink
+		if r.colour && *r.text(&s) != *r.text(&v.tune.from) || !r.colour && r.value(&s) != r.value(&v.tune.from) {
+			c = hitInk // changed since the panel opened
+		}
+		vx := int32(row.X + panelPad + panelName + panelValue - 8 - float32(rl.MeasureText(value, 14)))
+		rl.DrawText(value, vx, y+1, 14, c)
+		sl := sliderRect(row)
+		if r.colour {
+			if col, err := impact.HexColour(*r.text(&s)); err == nil {
+				rl.DrawRectangleRec(sl, col)
+				rl.DrawRectangleLinesEx(sl, 1, ink)
+			}
+			continue
+		}
+		rl.DrawRectangleRec(sl, barBack)
+		share := float32((r.value(&s) - r.lo) / (r.hi - r.lo))
+		knob := sl.X + sl.Width*max(0, min(1, share))
+		rl.DrawRectangleRec(rl.NewRectangle(knob-3, sl.Y-4, 6, sl.Height+8), jointInk)
+	}
+}
+
+// saveSettings writes the effect settings into the -data folder.
+func saveSettings() (string, error) {
+	path := filepath.Join(devData.Path(), "effects", "impact.json")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return "", err
+	}
+	b := impact.WriteSettings(impact.Tuned())
+	if _, err := impact.ReadSettings(path, b); err != nil {
+		return "", err
+	}
+	if err := writeFileWhole(path, b); err != nil {
+		return "", err
+	}
+	return path, nil
+}

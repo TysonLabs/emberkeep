@@ -12,6 +12,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -31,17 +32,20 @@ const (
 	keyStepFine = 0.001
 )
 
-// snapshot is an action's clip and the pose being set, before a change.
+// snapshot is what a change changed, before it: an action's clip and the
+// pose being set, or the effect settings when settings is not nil.
 type snapshot struct {
-	act   *pose.Action
-	clip  pose.ClipState
-	posed pose.Pose
+	act      *pose.Action
+	clip     pose.ClipState
+	posed    pose.Pose
+	settings *impact.Settings
 }
 
 // editor is what the clip editor keeps.
 type editor struct {
 	undo, redo []snapshot
 	dirty      map[*pose.Action]bool // changed since the last save
+	tuned      bool                  // the effect settings changed since the last save
 	note       string
 	noteFor    float64
 	noteBad    bool
@@ -60,8 +64,14 @@ func (e *editor) unsaved() []string {
 		out = append(out, a.Name)
 	}
 	sort.Strings(out)
+	if e.tuned {
+		out = append(out, "effect settings")
+	}
 	return out
 }
+
+// changed reports whether anything is not saved.
+func (e *editor) changed() bool { return len(e.dirty) > 0 || e.tuned }
 
 // editing gives the action being posed and how far into it the moment is,
 // when the pose is held at a moment of an action.
@@ -95,7 +105,7 @@ func (v *viewer) change(done string, do func(a *pose.Action, t float64, under po
 		v.ed.say("go to a moment of an action, and pose (P), to change its clip", true)
 		return
 	}
-	before := snapshot{a, a.State(), v.posed.pose}
+	before := snapshot{act: a, clip: a.State(), posed: v.posed.pose}
 	if err := do(a, t, v.anim.Under()); err != nil {
 		a.SetState(before.clip)
 		v.ed.say(err.Error(), true)
@@ -222,7 +232,16 @@ func (v *viewer) undoOrRedo(redo bool) {
 	}
 	s := (*from)[len(*from)-1]
 	*from = (*from)[:len(*from)-1]
-	*to = append(*to, snapshot{s.act, s.act.State(), v.posed.pose})
+	if s.settings != nil {
+		now := cloneSettings(impact.Tuned())
+		*to = append(*to, snapshot{settings: &now})
+		impact.Use(*s.settings)
+		v.ed.tuned = true
+		v.relayout()
+		v.ed.say(word, false)
+		return
+	}
+	*to = append(*to, snapshot{act: s.act, clip: s.act.State(), posed: v.posed.pose})
 	s.act.SetState(s.clip)
 	v.markDirty(s.act)
 	v.relayout()
@@ -236,12 +255,24 @@ func (v *viewer) undoOrRedo(redo bool) {
 // animation folder gets one with every clip, as the folder is read whole.
 func (v *viewer) save() {
 	if devData == nil {
-		v.ed.say("start the playground with -data DIR to save clips", true)
+		v.ed.say("start the playground with -data DIR to save", true)
 		return
+	}
+	var saved []string
+	if v.ed.tuned {
+		path, err := saveSettings()
+		if err != nil {
+			v.ed.say("not saved: "+err.Error(), true)
+			return
+		}
+		v.ed.tuned = false
+		saved = append(saved, path)
 	}
 	dir := filepath.Join(devData.Path(), "animation")
 	var acts []*pose.Action
-	if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
+	if len(v.ed.dirty) == 0 {
+		// Only the settings, or nothing at all.
+	} else if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			v.ed.say(err.Error(), true)
 			return
@@ -254,7 +285,7 @@ func (v *viewer) save() {
 			acts = append(acts, pose.Actions[name])
 		}
 	}
-	if len(acts) == 0 {
+	if len(acts) == 0 && len(saved) == 0 {
 		v.ed.say("nothing to save", false)
 		return
 	}
@@ -268,17 +299,17 @@ func (v *viewer) save() {
 		}
 		files[name] = b
 	}
-	var saved []string
+	var clips []string
 	for name, b := range files {
 		if err := writeFileWhole(filepath.Join(dir, name), b); err != nil {
 			v.ed.say("not saved: "+err.Error(), true)
 			return
 		}
-		saved = append(saved, name)
+		clips = append(clips, filepath.Join(dir, name))
 	}
-	sort.Strings(saved)
+	sort.Strings(clips)
 	v.ed.dirty = nil
-	v.ed.say(fmt.Sprintf("saved %s to %s", strings.Join(saved, ", "), dir), false)
+	v.ed.say("saved "+strings.Join(append(saved, clips...), ", "), false)
 }
 
 // writeFileWhole writes a file so that a reader never sees half of it: to

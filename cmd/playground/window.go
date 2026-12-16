@@ -106,7 +106,8 @@ type viewer struct {
 	looked  float64 // seconds since the last look at the folder
 	trouble string  // what the last read of the folder reported
 
-	ed editor // the clip editor
+	ed   editor // the clip editor
+	tune tuning // the effect settings' panel
 
 	dataTrouble string  // a mistake in the -data folder, until it is mended
 	dataNote    float64 // seconds the window still says the -data folder was read
@@ -270,15 +271,26 @@ func (v *viewer) keys() {
 		v.typeKeys() // every key goes to the number until it is entered
 		return
 	}
+	if v.tune.typing {
+		v.tuneKeys()
+		return
+	}
 	v.editKeys()
 	mod := modDown()
 	if rl.IsKeyPressed(rl.KeyP) {
+		v.tune.on = false // posing and tuning share the right of the window
 		v.togglePose()
+	}
+	if !mod && rl.IsKeyPressed(rl.KeyT) {
+		v.toggleTune()
 	}
 	if rl.IsKeyPressed(rl.KeyE) {
 		fx := v.fx
 		fx.on = !fx.on
 		v.preview(fx)
+		if !fx.on {
+			v.tune.on = false
+		}
 	}
 	if rl.IsKeyPressed(rl.KeyG) && v.fx.on {
 		fx := v.fx
@@ -290,7 +302,9 @@ func (v *viewer) keys() {
 		fx.reduced = !fx.reduced
 		v.preview(fx)
 	}
-	if v.posed.on {
+	if v.tune.on {
+		v.tuneKeys() // the arrows choose and change a setting
+	} else if v.posed.on {
 		v.poseKeys() // the arrows choose and turn a joint
 	} else {
 		if by := btoi(rl.IsKeyPressed(rl.KeyRight)) - btoi(rl.IsKeyPressed(rl.KeyLeft)); by != 0 {
@@ -353,6 +367,7 @@ func (v *viewer) keys() {
 	}
 	v.scrub()
 	v.panelMouse()
+	v.tuneMouse()
 	var dx, dy float64
 	if rl.IsMouseButtonDown(rl.MouseButtonLeft) && !v.scrubbing && !v.panelHeld {
 		d := rl.GetMouseDelta()
@@ -451,7 +466,7 @@ func (v *viewer) jumpToHit() {
 func (v *viewer) look(dt float64) {
 	v.dataNote = max(0, v.dataNote-dt)
 	v.ed.noteFor = max(0, v.ed.noteFor-dt)
-	if devData != nil && len(v.ed.dirty) == 0 { // unsaved edits are not read over
+	if devData != nil && !v.ed.changed() { // unsaved edits are not read over
 		read, err := devData.Poll(dt)
 		switch {
 		case err != nil:
@@ -511,6 +526,9 @@ func (v *viewer) words() {
 	if v.posed.on {
 		columns[1] = poseHelp
 	}
+	if v.tune.on {
+		columns[1] = tuneHelp
+	}
 	for _, help := range columns {
 		wide := int32(0)
 		for i, l := range help {
@@ -560,10 +578,24 @@ var helpColumns = [2][]string{{
 	"drag the bar  go to a time",
 	"B  skeleton, then with names",
 	"P  pose by hand",
+	"T  tune the effects",
 	"E  the hit as the game shows it",
 	"G  the ground, with E",
 	"M  reduced motion, with E",
 }}
+
+// tuneHelp takes the place of the second column while tuning the effects.
+var tuneHelp = []string{
+	"up, down  the setting (wheel scrolls)",
+	"left, right  change it (shift finer, ctrl ten times)",
+	"drag a slider  set it",
+	"enter  type a value (a colour as #RRGGBB)",
+	"backspace  put it back (shift: every setting)",
+	"space, H, ] [  play, the hit, the marks",
+	"G  the ground;  M  reduced motion",
+	"ctrl Z, ctrl Y  undo, redo;  ctrl S  save to -data",
+	"T  close the settings",
+}
 
 // poseHelp takes the place of the second column while posing.
 var poseHelp = []string{
@@ -586,7 +618,7 @@ var poseHelp = []string{
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, skeleton bool, fx preview) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, skeleton, tune bool, fx preview) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -641,6 +673,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		return err
 	}
 	v.start()
+	if tune {
+		v.toggleTune()
+	}
 	v.watch.loaded = stamp(dir)
 	v.watch.last = v.watch.loaded
 
@@ -719,6 +754,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			drawSkeleton(who, lens(from, at), v.bones == 2, mark)
 		}
 		v.drawPanel()
+		v.drawTune()
 		v.words()
 		v.readout()
 		v.drawBar()

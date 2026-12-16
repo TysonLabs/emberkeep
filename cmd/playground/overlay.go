@@ -153,7 +153,11 @@ func (v *viewer) readout() {
 		v.drawEditNotes(right)
 		return
 	}
-	v.drawEditNotes(int32(rl.GetScreenWidth()) - 16)
+	notesRight := int32(rl.GetScreenWidth()) - 16
+	if v.tune.on {
+		notesRight -= panelWide + 16 // beside the settings' panel
+	}
+	v.drawEditNotes(notesRight)
 	if v.clip == nil || v.beast.Kind != nil {
 		return
 	}

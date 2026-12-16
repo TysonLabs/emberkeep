@@ -42,6 +42,7 @@ func main() {
 	part := flag.String("focus", "body", "the part to show: "+strings.Join(focusNames, ", "))
 	light := flag.String("light", "sun", "the light: sun or shade")
 	size := flag.String("cell", "360x480", "the size of one cell, in points")
+	tune := flag.Bool("tune", false, "with no -out: open the window with the effect settings' panel (T), to tune how a hit looks and feels")
 	skeleton := flag.Bool("skeleton", false, "with no -out: open the window with the skeleton and the bones' names shown")
 	effects := flag.Bool("effects", false, "show a hit as the game does: the dummy, the gold shape, and the hit's debris, dust, flash and cracks; the window also holds and shakes")
 	groundName := flag.String("ground", "grass", "with -effects: the block the ground is made of, for the colour of its debris: "+groundNames())
@@ -117,7 +118,7 @@ func main() {
 		if _, err := focusOn(*part, pose.Standard); err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, *skeleton, r.fx); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, *skeleton, *tune, r.fx); err != nil {
 			fail(err)
 		}
 		return
