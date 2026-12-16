@@ -1,21 +1,21 @@
 {
   "$schema_version": 1,
   "right": {
-    "forward": 0.64,
-    "up": -0.46,
-    "out": 0.9,
-    "yaw": 39,
-    "pitch": -23,
-    "roll": -46,
+    "forward": 1.31,
+    "up": -0.39,
+    "out": 0.92,
+    "yaw": -49,
+    "pitch": 16,
+    "roll": 62,
     "scale": 0.5
   },
   "left": {
-    "forward": 1.39,
-    "up": -0.76,
-    "out": 0.84,
-    "yaw": -54,
-    "pitch": -4,
-    "roll": 49,
+    "forward": 1.52,
+    "up": -0.62,
+    "out": 1.33,
+    "yaw": 75,
+    "pitch": 14,
+    "roll": 10,
     "scale": 0.5
   }
 }

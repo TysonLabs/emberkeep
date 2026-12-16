@@ -93,7 +93,8 @@ type viewer struct {
 	sun          float32
 	part         int
 	cam          camera
-	bones        int  // the skeleton drawn over the character: 0 none, 1 bones, 2 with names
+	bones        int // the skeleton drawn over the character: 0 none, 1 bones, 2 with names
+	onion        onion
 	scrubbing    bool // the time bar is being dragged
 	posed        posing
 	fx           preview        // how a hit is shown
@@ -360,6 +361,9 @@ func (v *viewer) keys() {
 	if rl.IsKeyPressed(rl.KeyB) {
 		v.bones = (v.bones + 1) % 3
 	}
+	if !mod && rl.IsKeyPressed(rl.KeyN) {
+		v.onion.mode = (v.onion.mode + 1) % onionModes
+	}
 	if !mod && rl.IsKeyPressed(rl.KeyS) {
 		v.slow = !v.slow
 	}
@@ -535,6 +539,9 @@ func (v *viewer) words() {
 		fmt.Sprintf("%d of %d: %s, %s", v.model+1, len(v.models), m.Name, m.Note),
 		fmt.Sprintf("%s   %s   %s   %s   %s", v.motions[v.motion], speed, light, part, holding),
 	}
+	if v.onion.mode != onionOff && m.Kind == nil {
+		lines[1] += "   " + onionNames[v.onion.mode]
+	}
 	for i, l := range lines {
 		rl.DrawText(l, 12, int32(10+i*24), 20, ink)
 	}
@@ -598,6 +605,7 @@ var helpColumns = [2][]string{{
 	"H  the frame the hit lands",
 	"drag the bar  go to a time",
 	"B  skeleton, then with names",
+	"N  onion skin: keys, paths, off",
 	"P  pose by hand",
 	"T  tune the effects",
 	"E  the hit as the game shows it",
@@ -641,7 +649,7 @@ var poseHelp = []string{
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, skeleton, tune bool, view int, overlay bool, fx preview) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, skeleton, tune bool, view int, overlay bool, onion int, fx preview) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -661,7 +669,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	if skeleton {
 		v.bones = 2
 	}
-	v.view, v.fp.overlay = view, overlay
+	v.view, v.fp.overlay, v.onion.mode = view, overlay, onion
 	v.noHelp = view != thirdView
 	v.load()
 	defer func() { figure.Unload(v.models) }()
@@ -793,16 +801,18 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			v.side.Begin(int32(third.Width), int32(third.Height))
 			rl.ClearBackground(sky)
 			st.scene(s, from, at)
+			v.drawOnion(who, lens(from, at))
 			v.side.End()
 			v.side.Lay(third)
 		default:
 			st.light(s)
 			st.scene(s, from, at)
+			v.drawOnion(who, lens(from, at))
 		}
 		if (v.bones > 0 || v.posed.on) && view == thirdView {
 			mark := ""
 			if v.posed.on {
-				mark = joints[v.posed.joint].bone
+				mark = v.posed.row().bone()
 			}
 			drawSkeleton(who, lens(from, at), v.bones == 2, mark)
 		}

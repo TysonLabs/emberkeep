@@ -127,42 +127,193 @@ func (j joint) sliderShare(p *pose.Pose) float32 {
 	return float32((j.value(p) - j.lo) / (j.hi - j.lo))
 }
 
+// row is a row of the joints' panel: a joint (j, its place in joints),
+// or, when the first-person keys are posed, a placement channel of an arm
+// (j is -1; side 0 is the right arm, 1 the left; ch is the place in
+// pose.PlaceChannels).
+type row struct{ j, side, ch int }
+
+// placeRows are the placement rows, the right arm's then the left's.
+var placeRows = func() []row {
+	var out []row
+	for side := range 2 {
+		for ch := range pose.PlaceChannels {
+			out = append(out, row{j: -1, side: side, ch: ch})
+		}
+	}
+	return out
+}()
+
+// placeRange is how far a placement row's slider goes: as the clip files
+// allow.
+var placeRange = [...][2]float64{{-3, 3}, {-3, 3}, {-3, 3}, {-180, 180}, {-180, 180}, {-180, 180}, {0.25, 3}}
+
+func (r row) joint() *joint {
+	if r.j < 0 {
+		return nil
+	}
+	return &joints[r.j]
+}
+
+func (r row) isScale() bool { return r.j < 0 && pose.PlaceChannels[r.ch] == "scale" }
+
+// name gives the row's name as the panel shows it.
+func (r row) name() string {
+	if j := r.joint(); j != nil {
+		return j.name
+	}
+	return [2]string{"R ", "L "}[r.side] + pose.PlaceChannels[r.ch]
+}
+
+// bone gives the bone a joint row turns, or "".
+func (r row) bone() string {
+	if j := r.joint(); j != nil {
+		return j.bone
+	}
+	return ""
+}
+
+func (r row) blocks() bool {
+	if j := r.joint(); j != nil {
+		return j.blocks
+	}
+	return r.ch < 3
+}
+
+func (r row) bounds() (lo, hi float64) {
+	if j := r.joint(); j != nil {
+		return j.lo, j.hi
+	}
+	return placeRange[r.ch][0], placeRange[r.ch][1]
+}
+
+// value gives the row's value in a pose and placement offsets.
+func (r row) value(p *pose.Pose, o *pose.Offsets) float64 {
+	if j := r.joint(); j != nil {
+		return j.value(p)
+	}
+	return o[r.side][r.ch]
+}
+
+// set sets the row's value, kept within its bounds.
+func (r row) set(p *pose.Pose, o *pose.Offsets, v float64) {
+	if j := r.joint(); j != nil {
+		j.set(p, v)
+		return
+	}
+	lo, hi := r.bounds()
+	o[r.side][r.ch] = max(lo, min(hi, v))
+}
+
+func (r row) step(fine, coarse bool) float64 {
+	if j := r.joint(); j != nil {
+		return j.step(fine, coarse)
+	}
+	s := 1.0
+	if r.blocks() || r.isScale() {
+		s = 0.01
+	}
+	switch {
+	case fine:
+		return s / 10
+	case coarse:
+		return s * 10
+	}
+	return s
+}
+
+func (r row) shown(p *pose.Pose, o *pose.Offsets) string {
+	if j := r.joint(); j != nil {
+		return j.shown(p)
+	}
+	v := r.value(p, o)
+	if r.blocks() || r.isScale() {
+		return strconv.FormatFloat(v, 'f', 2, 64)
+	}
+	v = math.Round(v*10) / 10
+	if v == 0 {
+		v = 0
+	}
+	return strconv.FormatFloat(v, 'f', -1, 64)
+}
+
+func (r row) sliderValue(x, left, wide float32) float64 {
+	lo, hi := r.bounds()
+	share := float64((x - left) / wide)
+	return lo + max(0, min(share, 1))*(hi-lo)
+}
+
+func (r row) sliderShare(p *pose.Pose, o *pose.Offsets) float32 {
+	lo, hi := r.bounds()
+	return float32((r.value(p, o) - lo) / (hi - lo))
+}
+
 // posing is a pose held to be set by hand.
 type posing struct {
 	on     bool
-	pose   pose.Pose // the pose shown and set
-	from   pose.Pose // the pose it started from, to put a joint back
-	what   string    // what it started from: the character, the movement and the time
-	joint  int       // the joint chosen
-	paused bool      // whether the movement was stopped before posing
-	typing bool      // a number is being typed for the chosen joint
-	text   string    // what has been typed
-	drag   bool      // a slider is being dragged
+	fp     bool         // the first-person keys are posed: the first-person pose, and the placement
+	pose   pose.Pose    // the pose shown and set
+	from   pose.Pose    // the pose it started from, to put a joint back
+	off    pose.Offsets // with fp: the placement offsets shown and set
+	offAt  pose.Offsets // and where they started
+	what   string       // what it started from: the character, the movement and the time
+	joint  int          // the row chosen
+	paused bool         // whether the movement was stopped before posing
+	typing bool         // a number is being typed for the chosen row
+	text   string       // what has been typed
+	drag   bool         // a slider is being dragged
 }
 
-// start holds a pose to be set by hand.
-func (s *posing) start(p pose.Pose, what string) {
-	*s = posing{on: true, pose: p, from: p, what: what, joint: s.joint}
+// start holds a pose, and the placement offsets, to be set by hand.
+func (s *posing) start(p pose.Pose, off pose.Offsets, what string) {
+	*s = posing{on: true, fp: s.fp, pose: p, from: p, off: off, offAt: off, what: what, joint: s.joint}
+	s.joint = min(s.joint, len(s.rows())-1)
 }
 
-// putBack puts the chosen joint back where it started, or every joint
-// when all is set.
+// rows gives the panel's rows: every joint; or, with fp, the joints that
+// are not the legs (first person does not show them), then the placement.
+func (s *posing) rows() []row {
+	var out []row
+	for j := range joints {
+		if !s.fp || !joints[j].of.Leg {
+			out = append(out, row{j: j})
+		}
+	}
+	if s.fp {
+		out = append(out, placeRows...)
+	}
+	return out
+}
+
+// row gives the row chosen.
+func (s *posing) row() row { return s.rows()[s.joint] }
+
+// changed reports whether a row was set by hand.
+func (s *posing) changed(r row) bool {
+	return r.value(&s.pose, &s.off) != r.value(&s.from, &s.offAt)
+}
+
+// setByHand reports whether anything was set by hand.
+func (s *posing) setByHand() bool { return s.pose != s.from || s.off != s.offAt }
+
+// putBack puts the chosen row back where it started, or every row when
+// all is set.
 func (s *posing) putBack(all bool) {
 	if all {
-		s.pose = s.from
+		s.pose, s.off = s.from, s.offAt
 		return
 	}
-	j := joints[s.joint]
-	*j.field(&s.pose) = *j.field(&s.from)
+	r := s.row()
+	r.set(&s.pose, &s.off, r.value(&s.from, &s.offAt))
 }
 
-// choose moves the choice of joint on by one, round the end.
-func (s *posing) choose(by int) { s.joint = turn(s.joint, by, len(joints)) }
+// choose moves the choice of row on by one, round the end.
+func (s *posing) choose(by int) { s.joint = turn(s.joint, by, len(s.rows())) }
 
-// nudge moves the chosen joint by a number of steps.
+// nudge moves the chosen row by a number of steps.
 func (s *posing) nudge(steps int, fine, coarse bool) {
-	j := joints[s.joint]
-	j.set(&s.pose, j.value(&s.pose)+float64(steps)*j.step(fine, coarse))
+	r := s.row()
+	r.set(&s.pose, &s.off, r.value(&s.pose, &s.off)+float64(steps)*r.step(fine, coarse))
 }
 
 // typedMost is the most characters a typed value can have.
@@ -190,7 +341,7 @@ func (s *posing) enter() bool {
 	v, ok := typed(s.text)
 	s.typing, s.text = false, ""
 	if ok {
-		joints[s.joint].set(&s.pose, v)
+		s.row().set(&s.pose, &s.off, v)
 	}
 	return ok
 }

@@ -37,10 +37,14 @@ const (
 	mousePosePanel
 )
 
-// panelRect gives where the panel is in a window of a width.
-func panelRect(w int) rl.Rectangle {
-	return rl.NewRectangle(float32(w-panelEdge-panelWide), panelTop, panelWide, float32(panelHeader+len(joints)*panelRow+panelPad))
+// panelRect gives where the panel is in a window of a width, with a
+// number of rows.
+func panelRect(w, rows int) rl.Rectangle {
+	return rl.NewRectangle(float32(w-panelEdge-panelWide), panelTop, panelWide, float32(panelHeader+rows*panelRow+panelPad))
 }
+
+// panel gives where the panel is now, with the rows posed.
+func (v *viewer) panel() rl.Rectangle { return panelRect(rl.GetScreenWidth(), len(v.posed.rows())) }
 
 // rowRect gives where a joint's row is on the panel.
 func rowRect(panel rl.Rectangle, i int) rl.Rectangle {
@@ -54,9 +58,10 @@ func sliderRect(row rl.Rectangle) rl.Rectangle {
 }
 
 // mouseTargetAt decides which overlapping control owns a new press. The pose
-// panel is drawn over the timeline in a short window, so it gets the press too.
-func mouseTargetAt(w, h int, at rl.Vector2, panel, timeline bool) mousePressTarget {
-	if panel && rl.CheckCollisionPointRec(at, panelRect(w)) {
+// panel, with a number of rows (0 when it is not shown), is drawn over the
+// timeline in a short window, so it gets the press too.
+func mouseTargetAt(w, h int, at rl.Vector2, panelRows int, timeline bool) mousePressTarget {
+	if panelRows > 0 && rl.CheckCollisionPointRec(at, panelRect(w, panelRows)) {
 		return mousePosePanel
 	}
 	if timeline {
@@ -75,7 +80,7 @@ func rowAt(panel rl.Rectangle, x, y float32) int {
 		return -1
 	}
 	i := int((y - panel.Y - panelHeader) / panelRow)
-	if i < 0 || i >= len(joints) {
+	if i < 0 || i >= int((panel.Height-panelHeader-panelPad)/panelRow) {
 		return -1
 	}
 	return i
@@ -110,7 +115,8 @@ func (v *viewer) togglePose() {
 		return
 	}
 	paused := v.paused
-	v.posed.start(v.anim.Pose(), v.describe())
+	p, off := v.heldNow()
+	v.posed.start(p, off, v.describe())
 	v.posed.paused = paused
 	v.paused = true
 	v.ed.posedAt = v.clock
@@ -178,10 +184,10 @@ func (v *viewer) panelMouse() {
 	if !v.posed.on || v.posed.typing {
 		return
 	}
-	panel := panelRect(rl.GetScreenWidth())
+	panel := v.panel()
 	at := rl.GetMousePosition()
 	timeline := v.clip != nil && v.beast.Kind == nil
-	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && mouseTargetAt(rl.GetScreenWidth(), rl.GetScreenHeight(), at, true, timeline) == mousePosePanel && !v.scrubbing {
+	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && mouseTargetAt(rl.GetScreenWidth(), rl.GetScreenHeight(), at, len(v.posed.rows()), timeline) == mousePosePanel && !v.scrubbing {
 		v.panelHeld = true
 		if i := rowAt(panel, at.X, at.Y); i >= 0 {
 			v.posed.joint = i
@@ -191,9 +197,9 @@ func (v *viewer) panelMouse() {
 		}
 	}
 	if v.posed.drag {
-		j := joints[v.posed.joint]
+		r := v.posed.row()
 		s := sliderRect(rowRect(panel, v.posed.joint))
-		j.set(&v.posed.pose, j.sliderValue(at.X, s.X, s.Width))
+		r.set(&v.posed.pose, &v.posed.off, r.sliderValue(at.X, s.X, s.Width))
 	}
 }
 
@@ -205,10 +211,13 @@ func (v *viewer) drawPanel() {
 	if !v.posed.on {
 		return
 	}
-	panel := panelRect(rl.GetScreenWidth())
+	panel := v.panel()
 	rl.DrawRectangleRec(panel, panelBack)
 	rl.DrawRectangleLinesEx(panel, 1, ink)
 	title := "JOINTS, IN DEGREES"
+	if v.posed.fp {
+		title = "FIRST PERSON: JOINTS, PLACEMENT"
+	}
 	if v.copied > 0 {
 		title = "COPIED AS A TABLE"
 	}
@@ -220,37 +229,40 @@ func (v *viewer) drawPanel() {
 		what = string(r) + "..."
 	}
 	rl.DrawText(what, int32(panel.X+panelPad), int32(panel.Y+26), 14, ink)
-	for i, j := range joints {
+	for i, j := range v.posed.rows() {
 		row := rowRect(panel, i)
 		if i == v.posed.joint {
 			rl.DrawRectangleRec(row, panelChosen)
 		}
 		y := int32(row.Y + 4)
-		rl.DrawText(j.name, int32(row.X+panelPad), y, 16, ink)
-		value := j.shown(&v.posed.pose)
-		if j.blocks {
+		rl.DrawText(j.name(), int32(row.X+panelPad), y, 16, ink)
+		value := j.shown(&v.posed.pose, &v.posed.off)
+		switch {
+		case j.blocks():
 			value += " bl"
+		case j.isScale():
+			value += " x"
 		}
 		if i == v.posed.joint && v.posed.typing {
 			value = v.posed.text + "_"
 		}
 		c := ink
-		if keyed, here := v.keySets(i); here && !keyed {
+		if keyed, here := v.keySets(j); here && !keyed {
 			c = barBack // the key here leaves it to the movement
 		} else if keyed {
 			rl.DrawCircle(int32(row.X+panelPad+panelName-8), y+8, 3, jointInk) // the key here sets it
 		}
-		if *j.field(&v.posed.pose) != *j.field(&v.posed.from) {
+		if v.posed.changed(j) {
 			c = hitInk // changed by hand
 		}
 		rl.DrawText(value, int32(row.X+panelPad+panelName), y, 16, c)
 		s := sliderRect(row)
 		rl.DrawRectangleRec(s, barBack)
-		if j.lo < 0 && j.hi > 0 { // where 0 is
-			zero := s.X + s.Width*float32(-j.lo/(j.hi-j.lo))
+		if lo, hi := j.bounds(); lo < 0 && hi > 0 { // where 0 is
+			zero := s.X + s.Width*float32(-lo/(hi-lo))
 			rl.DrawRectangleRec(rl.NewRectangle(zero, s.Y-2, 1, s.Height+4), ink)
 		}
-		knob := s.X + s.Width*max(0, min(1, j.sliderShare(&v.posed.pose)))
+		knob := s.X + s.Width*max(0, min(1, j.sliderShare(&v.posed.pose, &v.posed.off)))
 		rl.DrawRectangleRec(rl.NewRectangle(knob-3, s.Y-4, 6, s.Height+8), jointInk)
 	}
 }

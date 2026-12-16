@@ -133,6 +133,13 @@ type Animator struct {
 	// Body is the body being animated. The zero value means Standard.
 	Body Body
 
+	// fp, while FirstPerson works out a pose, takes the first-person
+	// blocks' placement offsets; nil otherwise, and they are not laid.
+	fp *Offsets
+	// fpSkip is a clip whose first-person block is not laid: the one
+	// being keyed, for UnderFirstPerson.
+	fpSkip *Action
+
 	phase  float64 // radians through the stride
 	stroke float64 // radians through the swimming stroke
 	breath float64 // radians through a breath

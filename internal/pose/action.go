@@ -22,6 +22,9 @@ type Action struct {
 	// its end. An action from a clip file has at least two; one with none
 	// (a creature's bite) lays nothing over the pose.
 	Keys []Key
+	// FP is the first-person block's keys, at times of their own on the
+	// same clock: none when the clip has no block (firstperson.go).
+	FP []Key
 	// Full says the action may set the legs and the hips too. Otherwise it
 	// is laid over the upper body, and the legs carry on under it.
 	Full bool
@@ -204,6 +207,9 @@ func (a *Animator) Under() Pose {
 func (a *Animator) overlay(p *Pose) {
 	if a.act != nil {
 		lay(a.act.Keys, a.actAt, p, a.act.Full)
+		if a.fp != nil && a.act != a.fpSkip {
+			layFP(a.act.FP, a.actAt, p, a.fp)
+		}
 	}
 }
 
@@ -217,7 +223,17 @@ func (a *Animator) stance(p *Pose) {
 		return
 	}
 	laid := *p
-	lay(Ready.Keys, math.Mod(a.readyAt, Ready.Length()), &laid, Ready.Full)
+	at := math.Mod(a.readyAt, Ready.Length())
+	lay(Ready.Keys, at, &laid, Ready.Full)
+	if a.fp != nil && len(Ready.FP) > 0 && a.fpSkip != Ready {
+		off := *a.fp
+		layFP(Ready.FP, at, &laid, &off)
+		for side := range off {
+			for c := range off[side] {
+				a.fp[side][c] += (off[side][c] - a.fp[side][c]) * w
+			}
+		}
+	}
 	for j := range Joints {
 		f := Joints[j].Field
 		*f(p) += (*f(&laid) - *f(p)) * w
