@@ -93,7 +93,7 @@ func main() {
 	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements) or Challenges (challenges)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges) or Settings (settings)")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&hitsDemo, "hits", false, "with -screenshot -grounds: land blows on the dummy just before the picture, to check how a hit looks")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
@@ -218,6 +218,11 @@ type game struct {
 	cam    flycam.Camera // the view; when walking it sits at the player's eye
 	flying bool          // the free camera instead of the player's body
 
+	// settings are the player's choices, kept in the file keepAt between
+	// games. keepAt is "" for a picture or a measurement: nothing is saved.
+	settings settings
+	keepAt   string
+
 	third bool // on foot: look from behind the player, not through their eyes
 	// swing is how far the third-person camera has been turned away from
 	// straight behind the character, in radians. Positive is to the right.
@@ -244,6 +249,7 @@ type game struct {
 	saidFor float64
 	things  map[int]*seen // what the server has said is in the world besides players
 	at      travel        // which world the player is in, and the way to another
+	coming  arrival       // the fade from black on coming into a world
 
 	slot int // the chosen hotbar slot
 	// onSlot is 1 + the slot of the bar in use the pointer was on when the
@@ -633,7 +639,7 @@ func (g *game) animate(dt float64) {
 	act, _, _, was := g.anim.Acting()
 	g.anim.Advance(in, g.impact.pass(dt))
 	if _, _, _, now := g.anim.Acting(); act != nil && g.blow > 0 && act.Lands(was, now) {
-		g.impact.kick(groundHit)
+		g.feel(groundHit)
 		g.throw(groundHit, g.cover())
 	}
 	g.thrown.pass(dt)
@@ -1040,6 +1046,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if resizable {
 		rl.SetWindowMinSize(ui.MinWidth, ui.MinHeight)
 		win.Restore(winkeep.GamePath())
+		g.keepAt = settingsPath()
+		g.settings = loadSettings(g.keepAt)
 		defer func() {
 			if err := winkeep.Save(winkeep.GamePath(), win.Kept()); err != nil {
 				glog.Printf("could not keep the window: %v", err)
@@ -1196,6 +1204,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 		}
 		g.wait(float64(rl.GetFrameTime()))
+		g.menu.pass(float64(rl.GetFrameTime()))
 		if loading.done() && screenshot == "" {
 			g.stats.played += float64(rl.GetFrameTime())
 		}
@@ -1277,6 +1286,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.things = g.things
 		seen := g.impact.shaken(g.cam, fieldOfView)
 		sc.draw(&seen, g.underwater(), g.figure(), reticule, g.mark(captured))
+		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
+		if screenshot == "" {
+			g.coming.draw() // a picture is taken before a fade would end
+		}
 		if screenshot == "" || demo || g.mode == fighting || g.menu.open {
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
 			sc.hud.ShowOnly(!g.inMenu())
@@ -1285,7 +1298,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// In build mode only what is about building shows. With the
 			// game menu open, nothing else does.
 			if g.menu.open {
-				sc.drawGameMenu(g, playerName, playingWhere(joinAddr))
+				// The menu fades in over menuFade when Esc opens it.
+				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			} else if g.mode == fighting {
 				sc.drawHealth(&seen, g.things)
 				sc.drawPlayerHealth(g.vitals, rl.GetTime())

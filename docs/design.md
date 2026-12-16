@@ -49,6 +49,13 @@ hearth, and the player comes home to the hearth. This is decided for the
 training grounds. Dungeons are expected to be entered the same way; that
 is not decided yet.
 
+**Every arrival fades in** (design answer on #84). When the player comes
+into the training grounds or back home, the screen goes black while the
+new world is drawn, then fades from black over 300 ms. The "Going home"
+or "Going to the training grounds" panel stays on top. The black never
+lasts more than 3 s: a slow computer sees the rest of the world come in.
+Pictures taken with `-screenshot` leave the fade out.
+
 ## How the story drives the game
 
 | Story | Mechanic |
@@ -479,7 +486,8 @@ plan of tab targeting with some ground skills.
   players' builds, the hearth, roads, the heart and fogged land are
   never chipped. Built so far: the hit-stop, the camera shake, and the
   debris, dust and ground flash of a slam, and cracks that stand in for
-  its chips (see "Combat impact" in docs/ui.md). Real chips are not
+  its chips (see "Combat impact" in docs/ui.md). "Reduced motion" in
+  Settings turns the hit-stop and the shake off. Real chips are not
   built.
 - **A dodge.** Players have a quick move out of a shape. The roll that is
   already in the game is the start of it.

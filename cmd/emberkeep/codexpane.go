@@ -17,6 +17,7 @@ const (
 	paneProgress
 	paneAchievements
 	paneChallenges
+	paneSettings
 )
 
 // Where the keys are in the Codex.
@@ -199,7 +200,10 @@ func pageOf(e *codex.Entry) string {
 // showMenu opens what the -menu flag names, for a picture.
 func showMenu(g *game, what string) {
 	g.escape()
+	g.menu.age = menuFade // the picture shows the menu whole, not fading in
 	switch what {
+	case "settings":
+		g.choose(rowSettings)
 	case "ask":
 		g.choose(rowExit)
 	case "progress":
