@@ -199,7 +199,7 @@ the most, or the start and the end. A colour is written `#RRGGBB`.
 | `dust` | How long a puff lasts, how high it rises, how it grows, how far apart puffs are, and how many at most |
 | `flash` | The ground flash: its colour and how opaque it starts |
 | `cracks` | How many blocks a slam cracks, how long a crack stays and fades, and how many at most |
-| `ground_shape` | The colour of a friendly shape and its edge, how opaque its fill is while aimed, during a blow and at the hit, and how long the hit glows and fades |
+| `ground_shape` | The colour of a friendly shape and its edge, how opaque its fill is while aimed, during a blow and at the hit, how long the hit glows and fades, and the flash of the pale line on release: its width (`release_line_blocks`, above 0, at most 0.25), hold and fade |
 | `target` | How long a thing that is hit is drawn white, and how long and how far the dummy rocks |
 
 The file is read as strictly as a clip: a field missing, unknown, twice or

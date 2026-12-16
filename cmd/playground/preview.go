@@ -99,11 +99,12 @@ func (p preview) hold(act *pose.Action) float64 {
 	return h
 }
 
-// shape gives the ground a blow covers, as the game shows it: gold, bright
-// at the hit and easing back. The stage is flat, so every square is at the
+// shape gives the ground a blow covers, as the game shows it: gold, its
+// pale line wide at the release, bright at the hit and easing back. The stage is flat, so every square is at the
 // height of the ground.
 func (p preview) shape(act *pose.Action, since float64) *impact.Shape {
-	s := &impact.Shape{Side: impact.Step, Colour: impact.WithShare(impact.Friendly, impact.FillShare(since, act.HitTime()))}
+	s := &impact.Shape{Side: impact.Step, Colour: impact.WithShare(impact.Friendly, impact.FillShare(since, act.HitTime())),
+		Pale: impact.PaleWidth(since)}
 	for _, q := range combat.Cover(0, 0, 0, act, reachOf(act), impact.Step) {
 		s.Squares = append(s.Squares, [3]float32{float32(q[0]), 0, float32(q[1])})
 	}

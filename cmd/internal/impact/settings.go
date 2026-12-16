@@ -100,6 +100,12 @@ type ShapeFile struct {
 	HitFill   float64 `json:"hit_fill"`
 	HitGlowMS float64 `json:"hit_glow_ms"`
 	HitFadeMS float64 `json:"hit_fade_ms"`
+	// The flash of the pale inner line when the player releases a skill
+	// (issue #167): its width, how long it holds, and how long it takes
+	// to go back to the normal line.
+	ReleaseLineBlocks float64 `json:"release_line_blocks"`
+	ReleaseHoldMS     float64 `json:"release_hold_ms"`
+	ReleaseFadeMS     float64 `json:"release_fade_ms"`
 }
 
 // TargetFile is how a thing that is hit shows it.
@@ -232,6 +238,11 @@ func (s *Settings) check() error {
 	share("ground_shape.hit_fill", s.Shape.HitFill)
 	time("ground_shape.hit_glow_ms", s.Shape.HitGlowMS)
 	time("ground_shape.hit_fade_ms", s.Shape.HitFadeMS)
+	if v := s.Shape.ReleaseLineBlocks; !(v > 0 && v <= Step/2) {
+		problems = append(problems, fmt.Sprintf("ground_shape.release_line_blocks is %v: a width above 0, at most %v block", v, Step/2))
+	}
+	time("ground_shape.release_hold_ms", s.Shape.ReleaseHoldMS)
+	time("ground_shape.release_fade_ms", s.Shape.ReleaseFadeMS)
 	time("target.flash_ms", s.Target.FlashMS)
 	time("target.rock_ms", s.Target.RockMS)
 	if !(s.Target.RockMS > 0) {
@@ -284,6 +295,8 @@ func Use(s Settings) {
 	flashColour, _ = HexColour(s.Flash.Colour)
 	AimFill, BlowFill, HitFill = s.Shape.AimFill, s.Shape.BlowFill, s.Shape.HitFill
 	HitGlow, HitFade = ms(s.Shape.HitGlowMS), ms(s.Shape.HitFadeMS)
+	ReleaseLine = float32(s.Shape.ReleaseLineBlocks)
+	ReleaseHold, ReleaseFade = ms(s.Shape.ReleaseHoldMS), ms(s.Shape.ReleaseFadeMS)
 	HitFlash, DummyRock, dummyLean = ms(s.Target.FlashMS), ms(s.Target.RockMS), s.Target.RockDegrees
 }
 

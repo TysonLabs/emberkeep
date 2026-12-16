@@ -77,7 +77,10 @@
     "blow_fill": 0.5,
     "hit_fill": 0.8,
     "hit_glow_ms": 100,
-    "hit_fade_ms": 150
+    "hit_fade_ms": 150,
+    "release_line_blocks": 0.06,
+    "release_hold_ms": 80,
+    "release_fade_ms": 120
   },
   "target": {
     "flash_ms": 80,
