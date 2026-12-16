@@ -484,6 +484,9 @@ func axis(positive, negative int32) float32 {
 // cursor is hidden and the mouse turns the view; wasCaptured says it was
 // already hidden last frame, before any cursor lock recentered it.
 func (g *game) update(captured, wasCaptured bool, dt float32) {
+	// Refusal feedback is UI time: it keeps going even when flying returns
+	// before the body's animation below.
+	g.refused.pass(float64(dt))
 	// Work is paused while the land loads, but a button released during that
 	// pause must still end the hold-off created by a mode change.
 	g.modeButtons(rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight))
@@ -598,7 +601,6 @@ const turnRate = 20.0
 // body is doing now.
 func (g *game) animate(dt float64) {
 	g.fight.Advance(dt)
-	g.refused.pass(dt)
 	g.saidFor = math.Max(0, g.saidFor-dt)
 	g.ageThings(dt)
 	g.vitals.loss.pass(dt)
@@ -1190,6 +1192,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				// The world still moves behind the menu and while travel is
 				// pending; short-lived effects must not be paused with the body.
 				g.thrown.pass(float64(rl.GetFrameTime()))
+				g.refused.pass(float64(rl.GetFrameTime()))
 			}
 		}
 		g.wait(float64(rl.GetFrameTime()))

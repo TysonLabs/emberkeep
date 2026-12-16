@@ -70,3 +70,11 @@ func TestARefusalShakesTwiceAndFlashes(t *testing.T) {
 		t.Error("the refusal did not end at 200 ms")
 	}
 }
+
+func TestARefusalEndsWhileFlying(t *testing.T) {
+	g := &game{flying: true, refused: refusal{slot: 1}}
+	g.update(false, false, refuseShake)
+	if g.refused.slot != 0 {
+		t.Error("the refusal did not end while flying")
+	}
+}
