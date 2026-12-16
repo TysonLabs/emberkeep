@@ -33,9 +33,6 @@ import (
 // Every is how often, in seconds, the folder is looked at.
 const Every = 0.3
 
-// maxFiles is the most files looked at in each part.
-const maxFiles = 256
-
 // The parts of the folder.
 const (
 	animationDir = "animation"
@@ -135,7 +132,8 @@ func (d *Dir) settings() (impact.Settings, error) {
 	return impact.ReadSettings(path, b)
 }
 
-// stamp sums up the files of both parts: the name, size and time of each.
+// stamp sums up the files of both parts that are read: the name, size and
+// time of each.
 // Two stamps differ when a file was added, taken away or written.
 func (d *Dir) stamp() string {
 	var lines []string
@@ -145,11 +143,15 @@ func (d *Dir) stamp() string {
 			lines = append(lines, part+"\x00none")
 			continue
 		}
-		for i, f := range files {
-			if i == maxFiles {
-				break
+		for _, f := range files {
+			// Only the files the folder is read for: a folder of other
+			// files (notes, an editor's copies) costs nothing to watch.
+			if filepath.Ext(f.Name()) != ".json" || (part != animationDir && f.Name() != filepath.Base(effectsFile)) {
+				continue
 			}
-			info, err := f.Info() // does not follow a link
+			// Reading a data file follows a symbolic link, so the stamp must
+			// follow it too or a save to its target would go unnoticed.
+			info, err := os.Stat(filepath.Join(d.path, part, f.Name()))
 			if err != nil {
 				continue
 			}

@@ -1,6 +1,7 @@
 package datadir
 
 import (
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -109,6 +110,61 @@ func TestAChangedFileIsPlayedOnceItSettles(t *testing.T) {
 	}
 }
 
+func TestAChangedFileIsFoundAmongManyEntries(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	// Put slash.json after the old 256-entry watcher limit. These files
+	// are not clips, so they are valid neighbours of the clip files.
+	for i := range 252 {
+		name := filepath.Join(dir, "animation", fmt.Sprintf("%03d.note", i))
+		if err := os.WriteFile(name, nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	change(t, dir, "animation/slash.json", `"hit_ms": 332`, `"hit_ms": 300`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if pose.Slash.Hit != 0.3 {
+		t.Errorf("the slash's hit is at %v s, want 0.3", pose.Slash.Hit)
+	}
+}
+
+func TestAChangedSymbolicLinkTargetIsPlayed(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	path := filepath.Join(dir, "effects", "impact.json")
+	target := filepath.Join(t.TempDir(), "impact.json")
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(target, b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, path); err != nil {
+		t.Fatal(err)
+	}
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	change(t, dir, "effects/impact.json", `"shake_px": 2,`, `"shake_px": 3.5,`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if impact.Feels[impact.Light].Shake != 3.5 {
+		t.Errorf("the light shake is %v, want 3.5", impact.Feels[impact.Light].Shake)
+	}
+}
+
 func TestAMistakeKeepsWhatWasInUse(t *testing.T) {
 	builtIn(t)
 	dir := copyData(t)
@@ -178,5 +234,24 @@ func TestOpenRefusesAMistake(t *testing.T) {
 	}
 	if pose.Slash.Hit != was {
 		t.Error("a folder with a mistake was put in use")
+	}
+}
+
+func TestOtherFilesAreNotWatched(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "animation", "notes.txt"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "effects", "old.json"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d.Poll(Every)
+	if read, err := d.Poll(Every); read || err != nil {
+		t.Errorf("a file that is not read made the folder be read again: %v %v", read, err)
 	}
 }

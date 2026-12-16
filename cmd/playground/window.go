@@ -454,6 +454,9 @@ func (v *viewer) look(dt float64) {
 			fmt.Fprintln(os.Stderr, "playground:", err)
 		case read:
 			v.dataTrouble, v.dataNote = "", dataNoteTime
+			// Lay the movement out again: its timing may have changed, and
+			// the moments kept from the old clips would be wrong.
+			v.preview(v.fx)
 		}
 	}
 	if v.looked += dt; v.looked < lookEvery {
