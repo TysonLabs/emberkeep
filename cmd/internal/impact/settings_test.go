@@ -26,7 +26,7 @@ func TestTheSettingsAreTheEffectsAsTheyWere(t *testing.T) {
 		near("Feels shake", Feels[k].Shake, want.Shake)
 		near("Feels last", Feels[k].Last, want.Last)
 	}
-	if Throws != [3]Throw{{0, 1, 0}, {0, 2, 0}, {10, 4, 0.15}} {
+	if Throws != [3]Throw{{0, 2, 0}, {0, 2, 0}, {12, 4, 0.15}} {
 		t.Errorf("Throws = %v", Throws)
 	}
 	for _, c := range []struct {
@@ -51,10 +51,10 @@ func TestTheSettingsAreTheEffectsAsTheyWere(t *testing.T) {
 	}
 	d := tuned.Debris
 	if d.OutBlocksS != [2]float64{2, 4} || d.UpBlocksS != [2]float64{2, 3} ||
-		len(d.SizesBlocks) != 3 || d.SizesBlocks[0] != 1.0/8 || d.SizesBlocks[1] != 1.5/8 || d.SizesBlocks[2] != 2.0/8 {
+		len(d.SizesBlocks) != 3 || d.SizesBlocks[0] != 5.0/32 || d.SizesBlocks[1] != 7.0/32 || d.SizesBlocks[2] != 9.0/32 {
 		t.Errorf("debris %+v", d)
 	}
-	if tuned.Dust.SizeBlocks != [2]float64{0.6, 1.2} {
+	if tuned.Dust.SizeBlocks != [2]float64{0.8, 1.2} {
 		t.Errorf("dust sizes %v", tuned.Dust.SizeBlocks)
 	}
 	for _, c := range []struct {
@@ -100,13 +100,13 @@ func TestWrongSettingsAreRefused(t *testing.T) {
 		{"a share above 1", `"bounce_share": 0.3`, `"bounce_share": 1.3`, "debris.bounce_share"},
 		{"a bad colour", `"colour": "#D9A441"`, `"colour": "gold"`, "ground_shape.colour"},
 		{"no sizes", `"sizes_blocks": [
-      0.125,
-      0.1875,
-      0.25
+      0.15625,
+      0.21875,
+      0.28125
     ]`, `"sizes_blocks": []`, "no sizes"},
-		{"a size of 0", `0.1875`, `0`, "debris.sizes_blocks"},
+		{"a size of 0", `0.21875`, `0`, "debris.sizes_blocks"},
 		{"a dust size of 0", `"size_blocks": [
-      0.6,`, `"size_blocks": [
+      0.8,`, `"size_blocks": [
       0,`, "dust.size_blocks"},
 		{"the least above the most", `"out_blocks_s": [
       2,`, `"out_blocks_s": [

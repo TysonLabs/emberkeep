@@ -399,8 +399,9 @@ flash, and step 3, crack decals.
   `data/effects/impact.json`, not in the code (see "Effect settings" in
   [Clip files](animation.md)). The values below are the ones in that
   file.
-- **Debris** (`cmd/internal/impact/effects.go`): a slam that lands throws 10
-  small cubes (1/8, 1.5/8 or 2/8 block) from the squares of its shape,
+- **Debris** (`cmd/internal/impact/effects.go`): a slam that lands throws 12
+  small cubes (5/32, 7/32 or 9/32 block, tuned by design on #131) from
+  the squares of its shape,
   in the colour of the block under each (`atlas.Average` of its top),
   with a darker edge so a piece shows on its own ground. They fly out from
   the player at 2 to 4 blocks a second and up at 2 to 3, fall at 20,
@@ -408,8 +409,8 @@ flash, and step 3, crack decals.
   shrinking and fading. At most 64 at once; the oldest go first.
 - **Dust:** the design's four puff pictures (`cmd/internal/impact/effects/`,
   CC0), drawn facing the camera over 500 ms, rising 0.3 block and
-  growing from 0.6 to 1.2. A slam in the ground raises 4 in its shape, a
-  slam on a target 2 at the target, a swing on a target 1. At most 32.
+  growing from 0.8 to 1.2. A slam in the ground raises 4 in its shape, a
+  slam on a target 2 at the target, a swing on a target 2. At most 32.
 - **Ground flash:** a slam that lands covers its shape in pale `#FFF4DC`
   at 35%, fading to nothing over 150 ms.
 - **Cracks** (`cmd/internal/impact/cracks.go`): until blocks really chip, a
