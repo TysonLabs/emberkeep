@@ -245,6 +245,13 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   hidden, "F3 debug" shows at the bottom left in `textDim` at 70%, with a
   thin dark outline. The design asked for 40%, which could not be read
   over sand. A message about the land loading always shows.
+- **Land border label** (issue #82): while the border of the player's
+  land shows, "Your land border", an `H` key cap and "hide" show at the
+  top centre, 150 px from the top. A panel (`panel`, 86%) with a 2 px gold
+  edge, 32 px high. It fades in over 150 ms and out over 200 ms. It shows
+  in both modes. H only ever shows the player's own border, so the label
+  always says "Your". The design asked for an 8 px corner; it uses the
+  kit's one radius, 6 px. Kit part: `Notice`.
 - Small text on the HUD that lies over the world, such as "Dodge", has a
   thin dark outline so it reads over bright ground.
 - **Not built:** the small map at the top right (see issue #68).

@@ -1155,6 +1155,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawSaid(g.said)
 			}
 			sc.drawTravel(g)
+			sc.drawBorderLabel(sc.plot.shown, float64(rl.GetFrameTime()))
 			if !showDebug {
 				sc.drawDebugHint()
 			}

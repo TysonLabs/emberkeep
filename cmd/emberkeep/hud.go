@@ -140,3 +140,34 @@ func (s *scene) drawDebugHint() {
 	c.A = 0xB3 // 70%
 	k.OutlinedThin(hudMargin, k.H()-hudMargin-float32(ui.Small), "F3 debug", ui.Small, ui.Plain, c)
 }
+
+// The label that says the land border is shown. See issue #82 and "HUD"
+// in docs/ui.md.
+const (
+	borderTop  = 150  // the label's top, from the top of the screen
+	borderIn   = 0.15 // seconds to fade in
+	borderOut  = 0.20 // and out
+	borderText = "Your land border"
+)
+
+// fade moves a share of opacity toward 1 while on, and toward 0 while
+// off, taking in or out seconds for the whole way.
+func fade(v float32, on bool, dt, in, out float64) float32 {
+	if on {
+		v += float32(dt / in)
+	} else {
+		v -= float32(dt / out)
+	}
+	return max(0, min(v, 1))
+}
+
+// drawBorderLabel draws the label while the player's land border shows,
+// and fades it out once the border is hidden. H only ever shows the
+// player's own border.
+func (s *scene) drawBorderLabel(shown bool, dt float64) {
+	s.border = fade(s.border, shown, dt, borderIn, borderOut)
+	if s.border > 0 {
+		k := s.hud
+		k.Notice(k.W()/2, borderTop, borderText, "H", "hide", s.border)
+	}
+}
