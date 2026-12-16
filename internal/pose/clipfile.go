@@ -308,14 +308,19 @@ func UseClips(clips map[string]*Action) {
 	}
 }
 
-func init() {
+// BuiltInClips reads the clip files built into the program.
+func BuiltInClips() (map[string]*Action, error) {
 	sub, err := fs.Sub(data.Animation, "animation")
-	if err == nil {
-		var clips map[string]*Action
-		if clips, err = LoadClips(sub); err == nil {
-			UseClips(clips)
-			return
-		}
+	if err != nil {
+		return nil, err
 	}
-	panic("emberkeep: the built-in clip files: " + err.Error())
+	return LoadClips(sub)
+}
+
+func init() {
+	clips, err := BuiltInClips()
+	if err != nil {
+		panic("emberkeep: the built-in clip files: " + err.Error())
+	}
+	UseClips(clips)
 }

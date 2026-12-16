@@ -11,6 +11,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/datadir"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/creature"
@@ -28,6 +29,7 @@ const (
 	slowShare        = 0.25     // of full speed, in slow motion
 	stepTime         = 1.0 / 60 // one step with the movement stopped
 	lookEvery        = 0.3      // seconds between looks at the models folder
+	dataNoteTime     = 3.0      // seconds the window says the -data folder was read
 	snapAfter        = 20       // frames drawn before -snap saves the picture
 
 	turnPerPoint = 0.4   // degrees the camera turns for a point the mouse moves
@@ -103,7 +105,13 @@ type viewer struct {
 	watch   watcher
 	looked  float64 // seconds since the last look at the folder
 	trouble string  // what the last read of the folder reported
+
+	dataTrouble string  // a mistake in the -data folder, until it is mended
+	dataNote    float64 // seconds the window still says the -data folder was read
 }
+
+// devData is the folder -data names, or nil.
+var devData *datadir.Dir
 
 // load reads the characters, again if they were read before, and keeps the
 // same one chosen.
@@ -437,6 +445,17 @@ func (v *viewer) jumpToHit() {
 // look reads the models folder again when its files have changed and
 // settled.
 func (v *viewer) look(dt float64) {
+	v.dataNote = max(0, v.dataNote-dt)
+	if devData != nil {
+		read, err := devData.Poll(dt)
+		switch {
+		case err != nil:
+			v.dataTrouble = "data files not read, still playing the last good ones: " + err.Error()
+			fmt.Fprintln(os.Stderr, "playground:", err)
+		case read:
+			v.dataTrouble, v.dataNote = "", dataNoteTime
+		}
+	}
 	if v.looked += dt; v.looked < lookEvery {
 		return
 	}
@@ -492,8 +511,13 @@ func (v *viewer) words() {
 		}
 		x += wide + 32
 	}
-	if v.trouble != "" {
-		said := strings.Split(v.trouble, "\n")
+	top := int32(66)
+	if v.dataNote > 0 {
+		rl.DrawText("data read again from "+devData.Path(), 12, top, 16, ink)
+		top += 20
+	}
+	if trouble := strings.TrimSpace(v.dataTrouble + "\n" + v.trouble); trouble != "" {
+		said := strings.Split(strings.ReplaceAll(trouble, "; ", "\n"), "\n")
 		if len(said) > 5 {
 			said = append(said[:5], fmt.Sprintf("and %d more", len(said)-5))
 		}
@@ -501,7 +525,7 @@ func (v *viewer) words() {
 			if len(l) > 120 {
 				l = l[:120] + "..."
 			}
-			rl.DrawText(l, 12, int32(66+i*20), 16, warn)
+			rl.DrawText(l, 12, top+int32(i*20), 16, warn)
 		}
 	}
 }

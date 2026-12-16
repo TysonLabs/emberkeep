@@ -287,8 +287,8 @@ func Use(s Settings) {
 	HitFlash, DummyRock, dummyLean = ms(s.Target.FlashMS), ms(s.Target.RockMS), s.Target.RockDegrees
 }
 
-// builtInSettings reads the settings built into the program.
-func builtInSettings() (Settings, error) {
+// BuiltInSettings reads the effect settings built into the program.
+func BuiltInSettings() (Settings, error) {
 	b, err := data.Effects.ReadFile("effects/impact.json")
 	if err != nil {
 		return Settings{}, err
@@ -297,7 +297,7 @@ func builtInSettings() (Settings, error) {
 }
 
 func init() {
-	s, err := builtInSettings()
+	s, err := BuiltInSettings()
 	if err != nil {
 		panic("emberkeep: the built-in effect settings: " + err.Error())
 	}

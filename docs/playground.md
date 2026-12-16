@@ -201,6 +201,7 @@ of.
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`: the ground block: grass, dirt, stone, sand, planks or brick |
 | `-reduced` | off | With `-effects`: Reduced motion: no hold and no shake |
+| `-data DIR` | none | Play the clip files and effect settings in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. See "Trying changes without building the game" in [Clip files](animation.md) |
 | `-at LIST` | none | With `-motion` and `-out`: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. It is for checking the window itself |
 

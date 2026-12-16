@@ -165,9 +165,43 @@ or a colour not written `#RRGGBB` stops the program with a message that
 names the field. It is written the same way every time, and a test checks
 that it holds the numbers the code held before.
 
+## Trying changes without building the game
+
+Copy the source's `data` folder (or work in it), then start the game or
+the playground with `-data` and the folder:
+
+```
+./bin/emberkeep -data ~/emberkeep-data -fight -grounds
+./bin/playground -data ~/emberkeep-data -motion slash -effects
+```
+
+- Both play the clip files in `animation/` and the settings in
+  `effects/impact.json` of that folder. A part the folder does not have
+  (no `animation` folder, or no `effects/impact.json`) comes from the
+  program, so a folder can hold only the effect settings.
+- `animation/` holds a file for every action, as `data/animation` does.
+- Save a file and the window plays it a moment later: the folder is looked
+  at three times a second and read once a change has stayed the same from
+  one look to the next.
+- A mistake at the start stops the program with a message that names the
+  file and the field. A mistake in a later save is shown at the top of
+  the window and written in the log, and the last good files go on
+  playing until it is mended. Nothing is half used: a good effect change
+  beside a bad clip waits for the clip.
+- `-data` is for design. It is not listed by `emberkeep -h`, and the
+  launcher never passes it. It plays alone only: with `-join` it is
+  refused, as a server across a network keeps its own clips and its hits
+  would not match what is shown.
+- An action under way when its file is read again carries on with the new
+  keys.
+
+To keep a change, copy the files back into the source's `data` folder (or
+work there to begin with) and commit them.
+
 ## Changing a clip or a setting
 
-Until the playground can save, edit the JSON and rebuild. A test
+Until the playground can save, edit the JSON, with `-data` to see it at
+once. A test
 (`TestTheClipFilesPlayAsTheGameDid` in `internal/pose`) checks that each
 file still plays exactly as the code did before clip files. When an action
 is re-posed on purpose, take it out of that test's `legacy` table.

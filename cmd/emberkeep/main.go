@@ -103,6 +103,8 @@ func main() {
 	name := flag.String("name", "", "with -join: the name other players see, 1 to 24 letters, digits, spaces, - or _")
 	password := flag.String("password", "", "with -join: the server's password, if it has one (or set "+PasswordEnv+")")
 	key := flag.String("key", "", "with -join: the file that holds your player's key (default: player.key in the Emberkeep folder); it is made if it is not there")
+	dataDir := flag.String(devFlag, "", "for design: play the clip files and effect settings in this folder (laid out as the source's data folder), and play them again when they are saved")
+	hideDevFlag()
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
 	joinAddr, playerName, joinPassword, keyFile = *join, *name, *password, *key
@@ -119,6 +121,9 @@ func main() {
 	startAtWelcome = true
 	flag.Visit(func(f *flag.Flag) { startAtWelcome = startAtWelcome && f.Name != "x" && f.Name != "z" })
 	modelsDir = *modelsFlag
+	if *dataDir != "" {
+		openDevData(*dataDir)
+	}
 	flag.Visit(func(f *flag.Flag) { modelsDirAsked = modelsDirAsked || f.Name == "models" })
 	if *exportTo != "" {
 		if err := figure.Export(*exportTo, os.Stdout); err != nil {
@@ -1109,6 +1114,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	stalled := false
 	wantGrounds := false // -grounds was given: a screenshot waits for the grounds
 	for !rl.WindowShouldClose() && !g.menu.quit {
+		pollDevData(float64(rl.GetFrameTime()))
 		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
 			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.
@@ -1321,6 +1327,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				}
 			}
 			sc.hud.End()
+			drawDevData()
 		}
 
 		if startInGrounds && loading.done() && g.at.realm == proto.Land && !g.busy() {

@@ -1,0 +1,166 @@
+// Package datadir reads the game's data files from a folder on disk, in
+// place of the ones built into the program, and reads them again when they
+// change. It is for design: the game's -data flag and the playground's use
+// it, so a clip or an effect setting can be tried without building the
+// game again. Players never use it.
+//
+// The folder is laid out as the data folder of the source:
+//
+//	DIR/animation/*.json   one clip file for each action (all of them)
+//	DIR/effects/impact.json   the effect settings
+//
+// A part that is not in the folder comes from the program. Nothing is put
+// in use until every part read is good, so a mistake never leaves the game
+// half changed: it keeps what it had and reports the mistake.
+//
+// It is not safe for concurrent use. The game calls it from its main loop,
+// which is also where the server inside the game runs.
+package datadir
+
+import (
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/internal/pose"
+)
+
+// Every is how often, in seconds, the folder is looked at.
+const Every = 0.3
+
+// maxFiles is the most files looked at in each part.
+const maxFiles = 256
+
+// The parts of the folder.
+const (
+	animationDir = "animation"
+	effectsFile  = "effects/impact.json"
+)
+
+// Dir is a data folder in use.
+type Dir struct {
+	path   string
+	loaded string  // the stamp of what is in use
+	last   string  // the stamp at the last look
+	looked float64 // seconds since the last look
+}
+
+// Open reads a data folder and puts it in use. A folder that is not there,
+// or a file in it with a mistake, is an error, and nothing is put in use.
+func Open(path string) (*Dir, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !info.IsDir() {
+		return nil, fmt.Errorf("%s is not a folder", path)
+	}
+	d := &Dir{path: path}
+	d.last = d.stamp()
+	if err := d.load(); err != nil {
+		return nil, err
+	}
+	d.loaded = d.last
+	return d, nil
+}
+
+// Path gives the folder.
+func (d *Dir) Path() string { return d.path }
+
+// Poll lets dt seconds go by, and reads the folder again when its files
+// have changed and then stayed the same from one look to the next: an
+// editor writes a file a piece at a time. It says whether it read the
+// folder, and any mistake found. After a mistake what was in use stays in
+// use, and the same files are not read again until they change.
+func (d *Dir) Poll(dt float64) (read bool, err error) {
+	if d.looked += dt; d.looked < Every {
+		return false, nil
+	}
+	d.looked = 0
+	now := d.stamp()
+	still := now == d.last
+	d.last = now
+	if !still || now == d.loaded {
+		return false, nil
+	}
+	d.loaded = now
+	return true, d.load()
+}
+
+// load reads every part and, when all are good, puts them in use.
+func (d *Dir) load() error {
+	clips, err := d.clips()
+	if err != nil {
+		return err
+	}
+	settings, err := d.settings()
+	if err != nil {
+		return err
+	}
+	pose.UseClips(clips)
+	impact.Use(settings)
+	return nil
+}
+
+func (d *Dir) clips() (map[string]*pose.Action, error) {
+	dir := filepath.Join(d.path, animationDir)
+	if info, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
+		return pose.BuiltInClips()
+	} else if err != nil {
+		return nil, err
+	} else if !info.IsDir() {
+		return nil, fmt.Errorf("%s is not a folder", dir)
+	}
+	clips, err := pose.LoadClips(os.DirFS(dir))
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", dir, err)
+	}
+	return clips, nil
+}
+
+func (d *Dir) settings() (impact.Settings, error) {
+	path := filepath.Join(d.path, filepath.FromSlash(effectsFile))
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return impact.BuiltInSettings()
+	}
+	if err != nil {
+		return impact.Settings{}, err
+	}
+	return impact.ReadSettings(path, b)
+}
+
+// stamp sums up the files of both parts: the name, size and time of each.
+// Two stamps differ when a file was added, taken away or written.
+func (d *Dir) stamp() string {
+	var lines []string
+	for _, part := range []string{animationDir, filepath.Dir(effectsFile)} {
+		files, err := os.ReadDir(filepath.Join(d.path, part))
+		if err != nil {
+			lines = append(lines, part+"\x00none")
+			continue
+		}
+		for i, f := range files {
+			if i == maxFiles {
+				break
+			}
+			info, err := f.Info() // does not follow a link
+			if err != nil {
+				continue
+			}
+			lines = append(lines, fmt.Sprintf("%s/%s\x00%d\x00%d", part, f.Name(), info.Size(), info.ModTime().UnixNano()))
+		}
+	}
+	sort.Strings(lines)
+	h := sha256.New()
+	for _, l := range lines {
+		h.Write([]byte(l))
+		h.Write([]byte{'\n'})
+	}
+	return fmt.Sprintf("%x", h.Sum(nil))
+}

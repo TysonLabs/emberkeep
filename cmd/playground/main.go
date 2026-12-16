@@ -15,6 +15,8 @@ import (
 	"os"
 	"strings"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/datadir"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
@@ -44,8 +46,17 @@ func main() {
 	effects := flag.Bool("effects", false, "show a hit as the game does: the dummy, the gold shape, and the hit's debris, dust, flash and cracks; the window also holds and shakes")
 	groundName := flag.String("ground", "grass", "with -effects: the block the ground is made of, for the colour of its debris: "+groundNames())
 	reduced := flag.Bool("reduced", false, "with -effects: Reduced motion, as in the game's Settings: no hold and no shake")
+	dataDir := flag.String("data", "", "play the clip files and effect settings in this folder (laid out as the source's data folder) instead of the built-in ones; the window plays them again when they are saved")
 	at := flag.String("at", "", "with -motion and -out: the moments to show, by name (start, windup, hit, strike, end) or in ms from the start, split by commas")
 	flag.Parse()
+	if *dataDir != "" {
+		d, err := datadir.Open(*dataDir)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "playground: -data:", err)
+			os.Exit(1)
+		}
+		devData = d
+	}
 	asked := false
 	flag.Visit(func(f *flag.Flag) { asked = asked || f.Name == "models" })
 
