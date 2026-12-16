@@ -91,6 +91,7 @@ func main() {
 	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub) or its Save and Exit question (ask)")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&hitsDemo, "hits", false, "with -screenshot -grounds: land blows on the dummy just before the picture, to check how a hit looks")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
@@ -208,6 +209,7 @@ type game struct {
 	vitals vitals        // the player's own health, as the HUD shows it
 	impact impact        // the hit-stop and shake of the player's own hits
 	thrown effects       // the debris, dust and flashes the player's hits throw up
+	menu   gameMenu      // the game menu Esc opens
 	blow   int           // the skill of the player's last blow: 0 the swing
 	cam    flycam.Camera // the view; when walking it sits at the player's eye
 	flying bool          // the free camera instead of the player's body
@@ -426,7 +428,7 @@ func (g *game) lightFigure(dt float32) {
 // the view. In third person that is while a mouse button is held. Otherwise
 // it is the player's choice, toggled with a key.
 func (g *game) wantsMouse(toggled bool) bool {
-	if g.at.menu {
+	if g.inMenu() {
 		return false // a menu is used with the pointer
 	}
 	if g.third && !g.flying {
@@ -874,6 +876,10 @@ var hitsDemo bool
 // slamDemo is the -slam flag: the picture shows a slam just landed.
 var slamDemo bool
 
+// menuDemo is the -menu flag: the picture shows the game menu (hub) or
+// its question (ask).
+var menuDemo string
+
 // showSlam uses the shield slam and lets time run until just after it
 // lands, so that what it throws up is in the air.
 func showSlam(g *game) {
@@ -984,6 +990,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
 	}
+	rl.SetExitKey(0) // Esc opens the game menu; the menu or the close button ends the game
 	var win windowWatch
 	if resizable {
 		rl.SetWindowMinSize(ui.MinWidth, ui.MinHeight)
@@ -1047,7 +1054,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	var alive pulse
 	stalled := false
 	wantGrounds := false // -grounds was given: a screenshot waits for the grounds
-	for !rl.WindowShouldClose() {
+	for !rl.WindowShouldClose() && !g.menu.quit {
 		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
 			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.
@@ -1063,25 +1070,42 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 
 		if screenshot == "" {
 			wasCaptured := captured
-			if rl.IsKeyPressed(rl.KeyTab) {
+			if rl.IsKeyPressed(rl.KeyEscape) {
+				g.escape()
+			} else if g.menu.open {
+				shift := rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
+				tab := rl.IsKeyPressed(rl.KeyTab)
+				g.press(menuKeys{
+					up:     rl.IsKeyPressed(rl.KeyUp),
+					down:   rl.IsKeyPressed(rl.KeyDown),
+					left:   rl.IsKeyPressed(rl.KeyLeft),
+					right:  rl.IsKeyPressed(rl.KeyRight),
+					next:   tab && !shift,
+					back:   tab && shift,
+					choose: rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter) || rl.IsKeyPressed(rl.KeySpace),
+				})
+			}
+			// While the game menu is open, the keys are the menu's.
+			free := !g.menu.open
+			if free && rl.IsKeyPressed(rl.KeyTab) {
 				toggled = !toggled
 			}
-			if rl.IsKeyPressed(rl.KeyF) && !g.busy() {
+			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
 				g.toggleFlying()
 			}
-			if rl.IsKeyPressed(rl.KeyV) && !g.flying {
+			if free && rl.IsKeyPressed(rl.KeyV) && !g.flying {
 				g.toggleThird()
 			}
-			if rl.IsKeyPressed(rl.KeyT) && loading.done() {
+			if free && rl.IsKeyPressed(rl.KeyT) && loading.done() {
 				g.toggleMenu()
 			}
 			if g.at.menu && !g.mayTravel() {
 				g.closeMenu() // the player was moved away from the hearth
 			}
-			if rl.IsKeyPressed(rl.KeyH) && loading.done() && g.at.realm == proto.Land {
+			if free && rl.IsKeyPressed(rl.KeyH) && loading.done() && g.at.realm == proto.Land {
 				sc.plot.toggle(valley, g.land.Grid(), hexgrid.Place(me))
 			}
-			if rl.IsKeyPressed(rl.KeyM) {
+			if free && rl.IsKeyPressed(rl.KeyM) {
 				g.wear(g.model + 1)
 			}
 			if rl.IsKeyPressed(rl.KeyF3) {
@@ -1089,7 +1113,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
 			win.followFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && rl.IsKeyPressed(rl.KeyEnter)))
-			if rl.IsKeyPressed(rl.KeyB) && !g.at.menu && !g.busy() {
+			if rl.IsKeyPressed(rl.KeyB) && !g.inMenu() && !g.busy() {
 				g.changeMode()
 			}
 			if want := g.wantsMouse(toggled); want != captured {
@@ -1113,7 +1137,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				}
 			}
 			// Between two worlds, and with a menu open, the body stays.
-			if !g.busy() && !g.at.menu {
+			if !g.busy() && !g.inMenu() {
 				g.update(captured, wasCaptured, rl.GetFrameTime())
 			} else {
 				// The world still moves behind the menu and while travel is
@@ -1123,7 +1147,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		g.wait(float64(rl.GetFrameTime()))
 		g.aim()
-		if loading.done() && screenshot == "" && !g.busy() && !g.at.menu {
+		if loading.done() && screenshot == "" && !g.busy() && !g.inMenu() {
 			g.work(sc, captured, rl.GetFrameTime())
 		}
 		if loading.done() && demo && !shown {
@@ -1200,13 +1224,16 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.things = g.things
 		seen := g.impact.shaken(g.cam, fieldOfView)
 		sc.draw(&seen, g.underwater(), g.figure(), reticule, g.mark(captured))
-		if screenshot == "" || demo || g.mode == fighting {
+		if screenshot == "" || demo || g.mode == fighting || g.menu.open {
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
-			sc.hud.ShowOnly(!g.at.menu)
+			sc.hud.ShowOnly(!g.inMenu())
 			sc.hud.Hovers(g.pointerFree(captured) && g.mode == building)
 			sc.hud.Begin()
-			// In build mode only what is about building shows.
-			if g.mode == fighting {
+			// In build mode only what is about building shows. With the
+			// game menu open, nothing else does.
+			if g.menu.open {
+				sc.drawGameMenu(g, playerName, playingWhere(joinAddr))
+			} else if g.mode == fighting {
 				sc.drawHealth(&seen, g.things)
 				sc.drawPlayerHealth(g.vitals, rl.GetTime())
 				sc.drawFightBar(g)
@@ -1221,10 +1248,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if g.saidFor > 0 {
 				sc.drawSaid(g.said)
 			}
-			sc.drawTravel(g)
-			sc.drawBorderLabel(sc.plot.shown, float64(rl.GetFrameTime()))
-			if !showDebug {
-				sc.drawDebugHint()
+			if !g.menu.open {
+				sc.drawTravel(g)
+				sc.drawBorderLabel(sc.plot.shown, float64(rl.GetFrameTime()))
+				if !showDebug {
+					sc.drawDebugHint()
+				}
 			}
 			sc.hud.End()
 		}
@@ -1237,6 +1266,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) {
 			if settled == screenshotFrames-1 && slamDemo {
 				showSlam(g)
+			}
+			if settled == screenshotFrames-1 && menuDemo != "" {
+				g.escape()
+				if menuDemo == "ask" {
+					g.choose(rowExit)
+				}
 			}
 			if settled++; hitsDemo && settled == screenshotFrames {
 				showHits(g) // drawn in the last frame, the one captured
@@ -1257,14 +1292,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 		}
 
-		help := "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc quit"
+		help := "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc menu"
 		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		if g.third {
 			help = "Hold right mouse turn   Hold left mouse look round   Both run   W S walk   A D turn   Q E sidestep   Space jump   Ctrl sprint   Shift roll   V first person   F fly"
 			tools = "Left click break   Right click place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		}
 		if g.flying {
-			help = "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc quit"
+			help = "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc menu"
 			tools = "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		}
 		tools = strings.Replace(tools, "B brush size", "R brush size", 1) + "   B fighting mode"

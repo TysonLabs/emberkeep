@@ -46,6 +46,8 @@ type Size float32
 // The sizes of type, at 100% scale. Nothing is smaller than Small.
 const (
 	Title   Size = 32
+	Dialog  Size = 24 // the title of a question over a menu
+	Item    Size = 22 // the label of a menu row
 	Heading Size = 20
 	Body    Size = 16
 	Small   Size = 13

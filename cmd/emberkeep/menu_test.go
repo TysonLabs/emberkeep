@@ -1,0 +1,144 @@
+package main
+
+import (
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+func TestEscOpensTheMenuAndClosesTheInnermostThing(t *testing.T) {
+	g := fighter()
+	g.escape()
+	if !g.menu.open || g.menu.row != rowResume || !g.inMenu() {
+		t.Fatalf("Esc in play: open %v on row %d", g.menu.open, g.menu.row)
+	}
+	g.choose(rowExit)
+	if !g.menu.asking || g.menu.leave {
+		t.Fatal("Save and Exit did not ask first, with Stay on the keys")
+	}
+	g.escape()
+	if g.menu.asking || !g.menu.open || g.menu.row != rowExit {
+		t.Errorf("Esc in the question: asking %v, open %v, row %d; want back on Save and Exit", g.menu.asking, g.menu.open, g.menu.row)
+	}
+	g.escape()
+	if g.menu.open || g.inMenu() {
+		t.Error("Esc in the menu did not go back to play")
+	}
+	if !g.changingMode {
+		t.Error("the click that closes the menu could also be a blow")
+	}
+	if g.menu.quit {
+		t.Error("Esc ended the game")
+	}
+}
+
+func TestEscClosesTheHearthMenuFirst(t *testing.T) {
+	g := fighter()
+	g.at.menu = true
+	g.escape()
+	if g.at.menu || g.menu.open {
+		t.Fatalf("hearth %v, game menu %v: want both shut", g.at.menu, g.menu.open)
+	}
+	g.escape()
+	if !g.menu.open {
+		t.Error("the next Esc did not open the game menu")
+	}
+}
+
+func TestTheKeysSkipRowsNotBuilt(t *testing.T) {
+	g := fighter()
+	g.escape()
+	g.press(menuKeys{down: true})
+	if g.menu.row != rowExit || !g.menu.keys {
+		t.Fatalf("Down from Resume went to row %d, want Save and Exit", g.menu.row)
+	}
+	g.press(menuKeys{down: true})
+	if g.menu.row != rowResume {
+		t.Errorf("Down from the last row went to %d, want Resume", g.menu.row)
+	}
+	g.press(menuKeys{back: true})
+	if g.menu.row != rowExit {
+		t.Errorf("Shift+Tab from Resume went to %d", g.menu.row)
+	}
+	g.choose(rowCodex)
+	if g.menu.row != rowExit || g.menu.asking {
+		t.Error("a row not built yet could be chosen")
+	}
+	g.press(menuKeys{up: true})
+	g.press(menuKeys{choose: true})
+	if g.menu.open {
+		t.Error("Enter on Resume did not go back to play")
+	}
+}
+
+func TestLeavingNeedsTheSecondChoice(t *testing.T) {
+	g := fighter()
+	g.escape()
+	g.press(menuKeys{down: true})
+	g.press(menuKeys{choose: true})
+	g.press(menuKeys{choose: true}) // Enter right away keeps the player in
+	if g.menu.quit || g.menu.asking || !g.menu.open || g.menu.row != rowExit {
+		t.Fatalf("Enter on Stay: quit %v, asking %v", g.menu.quit, g.menu.asking)
+	}
+	g.press(menuKeys{choose: true})
+	g.press(menuKeys{right: true})
+	if !g.menu.leave {
+		t.Fatal("Right did not move to leaving")
+	}
+	g.press(menuKeys{choose: true})
+	if !g.menu.quit {
+		t.Error("choosing Save and Exit did not end the game")
+	}
+}
+
+func TestTheMenuFreesTheMouse(t *testing.T) {
+	g := fighter()
+	if !g.wantsMouse(true) {
+		t.Fatal("the mouse is free in first person with the view toggled to it")
+	}
+	g.escape()
+	if g.wantsMouse(true) {
+		t.Error("the mouse turns the view behind the menu")
+	}
+	g.escape()
+	if !g.wantsMouse(true) {
+		t.Error("closing the menu did not give the mouse back")
+	}
+}
+
+func TestWhereThePlayerPlays(t *testing.T) {
+	for _, c := range []struct {
+		join string
+		want where
+	}{
+		{"", aloneNoSave},
+		{"127.0.0.1:27400", aloneSaved},
+		{"localhost:27400", aloneSaved},
+		{"[::1]:27400", aloneSaved},
+		{"127.0.0.1", aloneSaved},
+		{"192.168.1.20", friends},
+		{"castle.example:27400", friends},
+	} {
+		if got := playingWhere(c.join); got != c.want {
+			t.Errorf("%q: %d, want %d", c.join, got, c.want)
+		}
+	}
+	if aloneNoSave.exitLabel() != "Exit" || aloneSaved.exitLabel() != "Save and Exit" {
+		t.Error("the leaving row is not named for whether the world is saved")
+	}
+	if _, line := aloneNoSave.question(); line != "This world won't be saved." {
+		t.Errorf("an unsaved world says %q", line)
+	}
+	if friends.about(proto.Land) != "On a friend's server" || aloneSaved.about(proto.Grounds) != "Playing alone · Training grounds" {
+		t.Error("the strip says the wrong place")
+	}
+}
+
+func TestMenuRowsShrinkToFitTheWindow(t *testing.T) {
+	for _, c := range []struct{ screen, want float32 }{{720, ui.RowHeight}, {1440, ui.RowHeight}, {640, 49.14}, {600, menuRowLeast}} {
+		if got := menuRowHeight(c.screen); !near(float64(got), float64(c.want), 0.1) {
+			t.Errorf("at %v tall a row is %v, want %v", c.screen, got, c.want)
+		}
+	}
+}

@@ -448,6 +448,44 @@ gold kept for critical blows.
 - Optional: fog over what is not yet discovered, in a form that suits the
   voxel world. The land already has a fogged outer ring.
 
+### Game menu
+
+Built from issue #88 (design spec there; pictures in `design/menu/` on
+the `design/ui-pass-1` branch). Code: `cmd/emberkeep/menu.go`, kit parts
+in `cmd/internal/ui/menu.go`.
+
+- **Esc never quits.** In play it opens the menu with Resume selected. If
+  the hearth's menu is open, Esc closes that first. In the menu Esc goes
+  back to play; in the question it means Stay.
+- **An overlay, not a pause.** The server and other players go on. The
+  player's own body stops, as with the hearth's menu, and is not
+  shielded: it can still be hit. The HUD is hidden and a 45% black covers
+  the world. The mouse is freed, and given back as it was on closing. The
+  click that closes the menu is not also a blow or a block.
+- **Hub:** 640 wide and solid, centred. The title MENU with a rule and a
+  small flame, a strip with the player's name and where they play, and
+  seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
+  (these five are dimmed and tagged "Coming soon"; the keys skip them and
+  clicks do nothing) and Save and Exit, in danger colours, 16 more below.
+  Rows are 56 tall and shrink to fit a short window, never below 44.
+- **Keys:** Up and Down, or Tab and Shift+Tab, move over the rows that
+  work. Enter or Space chooses. A click on a row chooses it. Key hints
+  are at the bottom.
+- **Save and Exit** asks "Save and Exit?" in a 480 by 248 box, with Stay
+  (primary) on the keys, so Enter keeps the player in. Left, Right or Tab
+  move between the two. Leaving ends the game the same way the window's
+  close button does, so the launcher's server saves as it always has.
+- **Where the player plays** (from `-join`): a server on this computer is
+  "Playing alone · Your land" (or Training grounds) and saved; another
+  computer's server is "On a friend's server" and says progress is kept
+  there; a world inside the game (no `-join`) is not saved, so the row
+  reads "Exit" and the question says "This world won't be saved."
+- `-screenshot … -menu hub` or `-menu ask` takes a picture of either.
+- **Not built:** the 120 ms fade (it opens at once, as reduced motion
+  would), the title's letter spacing, the panel's nine-slice picture (the
+  kit's gold-cornered frame stands in), gamepad keys, and the panes behind
+  the "Coming soon" rows (#89, #90, Settings).
+
 ### Settings
 
 - **Categories:** Gameplay, Controls, Graphics, Audio, Accessibility.
@@ -517,11 +555,12 @@ Not chosen: see "Open decisions".
 |---|---|---|
 | Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
 | Fighting bar | Drawn with the kit: four skill slots (one in use), the wait counting down on a slot, FIGHTING MODE or AIMING tag, LMB and RMB hints, the B key with the mode it leads to (dim away from the player's own land), and a line that tells the player why something was refused | `cmd/emberkeep/fightbar.go` |
+| Game menu | Esc: Resume and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
 | Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | HUD | In fighting mode: the player's health at the top left and the dodge beside the fighting bar. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
-| The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
+| The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
 | Launcher | Eight screens: home, join, host, hosting, files, worlds, world name, world backups. Flat buttons, text fields, the pixel font | `cmd/launcher/window.go` |
 

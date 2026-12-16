@@ -155,7 +155,7 @@ func slotAt(p barPlan, x, y float32) int {
 // pointerFree says whether the pointer is the player's to point with: in
 // third person, on foot, with no button held and no menu open.
 func (g *game) pointerFree(captured bool) bool {
-	return g.third && !g.flying && !captured && !g.at.menu
+	return g.third && !g.flying && !captured && !g.inMenu()
 }
 
 // barClick takes the clicks of a frame in third person. A click that began

@@ -1,0 +1,336 @@
+package main
+
+import (
+	"net"
+	"strings"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+// The game menu: Esc opens it over the world instead of quitting. It holds
+// Resume and Save and Exit, and rows for what is not built yet. It never
+// pauses the server or other players: only the player's own body stops.
+// The design is issue #88; see "Game menu" in docs/ui.md.
+
+// The rows of the menu, top to bottom.
+const (
+	rowResume = iota
+	rowCodex
+	rowProgress
+	rowAchievements
+	rowChallenges
+	rowSettings
+	rowExit
+	menuRows
+)
+
+var menuRow = [menuRows]struct {
+	label string
+	icon  ui.Icon
+	works bool
+}{
+	rowResume:       {"Resume", ui.IconPlay, true},
+	rowCodex:        {"Codex", ui.IconBook, false},
+	rowProgress:     {"Progress", ui.IconChart, false},
+	rowAchievements: {"Achievements", ui.IconTrophy, false},
+	rowChallenges:   {"Challenges", ui.IconFlag, false},
+	rowSettings:     {"Settings", ui.IconGear, false},
+	rowExit:         {"Save and Exit", ui.IconDoor, true},
+}
+
+// gameMenu is the state of the menu.
+type gameMenu struct {
+	open    bool
+	row     int  // the row the keys are on
+	keys    bool // the keys were used last, so the focus ring shows
+	asking  bool // the question "Save and Exit?" is open
+	leave   bool // in the question, the keys are on leaving, not on Stay
+	quit    bool // the player chose to leave: the game ends
+	unsaved bool // the world is not saved when the game ends
+}
+
+// where says where the player plays, which says what leaving does.
+type where int
+
+const (
+	aloneSaved  where = iota // a server on this computer, started by the launcher
+	friends                  // another computer's server
+	aloneNoSave              // a world inside this program, which is not saved
+)
+
+// playingWhere works out where the player plays from the -join address.
+func playingWhere(join string) where {
+	if join == "" {
+		return aloneNoSave
+	}
+	host := join
+	if h, _, err := net.SplitHostPort(join); err == nil {
+		host = h
+	}
+	host = strings.Trim(host, "[]")
+	if strings.EqualFold(host, "localhost") {
+		return aloneSaved
+	}
+	if ip := net.ParseIP(host); ip != nil && ip.IsLoopback() {
+		return aloneSaved
+	}
+	return friends
+}
+
+// inMenu says whether a menu is open: the hearth's or the game's. The
+// player's body stays while one is.
+func (g *game) inMenu() bool { return g.at.menu || g.menu.open }
+
+// escape is what Esc does: it closes the innermost thing open, or opens
+// the menu.
+func (g *game) escape() {
+	switch {
+	case g.menu.asking:
+		g.menu.asking, g.menu.row = false, rowExit
+	case g.menu.open:
+		g.closeGameMenu()
+	case g.at.menu:
+		g.closeMenu()
+	default:
+		g.menu = gameMenu{open: true, row: rowResume, unsaved: g.menu.unsaved}
+		g.fight.PutAway()
+	}
+}
+
+// closeGameMenu goes back to play. The click that closed it is not also a
+// blow or a block.
+func (g *game) closeGameMenu() {
+	g.menu.open, g.menu.asking = false, false
+	g.settle()
+}
+
+// menuKeys is what the keys asked of the menu this frame.
+type menuKeys struct {
+	up, down, left, right, next, back, choose bool
+}
+
+// press moves the menu by the keys.
+func (g *game) press(k menuKeys) {
+	m := &g.menu
+	if !m.open {
+		return
+	}
+	if k.up || k.down || k.left || k.right || k.next || k.back || k.choose {
+		m.keys = true
+	}
+	if m.asking {
+		if k.left || k.right || k.next || k.back {
+			m.leave = !m.leave
+		}
+		if k.choose {
+			g.answer(m.leave)
+		}
+		return
+	}
+	switch {
+	case k.up || k.back:
+		m.row = nextRow(m.row, -1)
+	case k.down || k.next:
+		m.row = nextRow(m.row, 1)
+	case k.choose:
+		g.choose(m.row)
+	}
+}
+
+// nextRow gives the next row that works, one way or the other, round the
+// end. Rows not built yet are skipped.
+func nextRow(row, by int) int {
+	for i := 0; i < menuRows; i++ {
+		row = (row + by + menuRows) % menuRows
+		if menuRow[row].works {
+			return row
+		}
+	}
+	return row
+}
+
+// choose does what a row is for.
+func (g *game) choose(row int) {
+	if row < 0 || row >= menuRows || !menuRow[row].works {
+		return
+	}
+	g.menu.row = row
+	switch row {
+	case rowResume:
+		g.closeGameMenu()
+	case rowExit:
+		g.menu.asking, g.menu.leave = true, false // Stay has the keys
+	}
+}
+
+// answer answers "Save and Exit?": leave ends the game, as the window's
+// close button does, so the server saves as it always has.
+func (g *game) answer(leave bool) {
+	if leave {
+		g.menu.quit = true
+		return
+	}
+	g.menu.asking, g.menu.row = false, rowExit
+}
+
+// The words of the menu for where the player plays.
+func (w where) exitLabel() string {
+	if w == aloneNoSave {
+		return "Exit"
+	}
+	return "Save and Exit"
+}
+
+func (w where) question() (title, line string) {
+	switch w {
+	case friends:
+		return "SAVE AND EXIT?", "Your progress is kept on the server."
+	case aloneNoSave:
+		return "EXIT?", "This world won't be saved."
+	}
+	return "SAVE AND EXIT?", "Your world is saved when you leave."
+}
+
+func (w where) about(realm int) string {
+	if w == friends {
+		return "On a friend's server"
+	}
+	place := "Your land"
+	if realm == proto.Grounds {
+		place = "Training grounds"
+	}
+	if w == aloneNoSave {
+		place += " · Not saved"
+	}
+	return "Playing alone · " + place
+}
+
+// The sizes of the menu, in design units, from the design.
+const (
+	menuWide     = 640
+	menuTall     = 640
+	menuMargin   = 48  // the least room above and below the menu, together
+	menuRowsTop  = 150 // from the panel's top to the first row
+	menuBottom   = 34  // below the last row
+	menuExitGap  = 16  // more room above Save and Exit
+	menuRowLeast = 44
+	askWide      = 480
+	askTall      = 248
+	askButton    = 200
+	hintsBottom  = 36 // from the bottom of the screen to the hints' top
+)
+
+// menuRowHeight gives the height of a row, so that the menu fits a screen
+// of a height: 56 when there is room, never below 44.
+func menuRowHeight(screen float32) float32 {
+	room := min(menuTall, screen-menuMargin) - menuRowsTop - menuBottom - menuExitGap - (menuRows-1)*ui.RowGap
+	return max(menuRowLeast, min(ui.RowHeight, room/menuRows))
+}
+
+// drawGameMenu draws the menu, and the question over it when it is open.
+func (s *scene) drawGameMenu(g *game, name string, w where) {
+	k := s.hud
+	m := &g.menu
+	k.Fill(ui.Scrim)
+	rowH := menuRowHeight(k.H())
+	tall := float32(menuRowsTop+menuBottom+menuExitGap) + menuRows*rowH + (menuRows-1)*ui.RowGap
+	r := ui.Rect{X: (k.W() - menuWide) / 2, Y: (k.H() - tall) / 2, W: menuWide, H: tall}
+	k.SolidFrame(r)
+	mid := r.X + r.W/2
+	title := "MENU"
+	k.Label(mid-k.Measure(title, ui.Title, ui.Display)/2, r.Y+40, title, ui.Title, ui.Display, ui.Gold)
+	k.TitleRule(mid, r.Y+91, 240)
+	if name == "" {
+		name = "Player"
+	}
+	k.Strip(ui.Rect{X: r.X + 40, Y: r.Y + 106, W: menuWide - 80, H: 32}, name, w.about(g.at.realm))
+	y := r.Y + menuRowsTop
+	for i := 0; i < menuRows; i++ {
+		if i == rowExit {
+			y += menuExitGap
+		}
+		row := ui.Row{
+			Label:    menuRow[i].label,
+			Icon:     menuRow[i].icon,
+			Soon:     !menuRow[i].works,
+			Danger:   i == rowExit,
+			Selected: i == m.row && !m.asking,
+			Focused:  i == m.row && m.keys && !m.asking,
+		}
+		if i == rowExit {
+			row.Label = w.exitLabel()
+		}
+		if k.MenuRow(ui.Rect{X: r.X + 40, Y: y, W: menuWide - 80, H: rowH}, row) && !m.asking {
+			m.keys = false
+			g.choose(i)
+		}
+		y += rowH + ui.RowGap
+	}
+	if !m.asking {
+		s.drawHints(menuHub)
+		return
+	}
+	k.Darken(0.35)
+	a := ui.Rect{X: (k.W() - askWide) / 2, Y: (k.H() - askTall) / 2, W: askWide, H: askTall}
+	k.SolidFrame(a)
+	head, line := w.question()
+	k.Label(a.X+(askWide-k.Measure(head, ui.Dialog, ui.Display))/2, a.Y+32, head, ui.Dialog, ui.Display, ui.Gold)
+	k.Label(a.X+32, a.Y+78, line, ui.Body, ui.Plain, ui.Text)
+	k.Label(a.X+32, a.Y+104, "Are you sure?", ui.Body, ui.Plain, ui.Text)
+	by := a.Y + 156
+	if k.Choice(ui.Rect{X: a.X + 32, Y: by, W: askButton, H: ui.ButtonHeight}, "Stay", ui.Primary, !m.leave) {
+		g.answer(false)
+	}
+	if k.Choice(ui.Rect{X: a.X + askWide - 32 - askButton, Y: by, W: askButton, H: ui.ButtonHeight}, w.exitLabel(), ui.Destructive, m.leave) {
+		g.answer(true)
+	}
+	s.drawHints(menuAsk)
+}
+
+// Which hints show at the bottom of the screen.
+const (
+	menuHub = iota
+	menuAsk
+)
+
+// drawHints draws the keys a menu answers to, centred at the bottom.
+func (s *scene) drawHints(which int) {
+	k := s.hud
+	type hint struct {
+		key    string
+		arrows [2]ui.Arrow
+		words  string
+	}
+	hints := []hint{{"ESC", [2]ui.Arrow{}, "Resume"}, {"", [2]ui.Arrow{ui.ArrowUp, ui.ArrowDown}, "Move"}, {"Enter", [2]ui.Arrow{}, "Choose"}, {"Mouse", [2]ui.Arrow{}, "Click a row"}}
+	if which == menuAsk {
+		hints = []hint{{"ESC", [2]ui.Arrow{}, "Stay"}, {"", [2]ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, "Move"}, {"Enter", [2]ui.Arrow{}, "Choose"}}
+	}
+	const gap, space = 6 * ui.Grid, 2 * ui.Grid
+	width := func(h hint) float32 {
+		w := k.Measure(h.words, ui.Small, ui.Plain) + space
+		if h.key == "" {
+			return w + 2*6*ui.Grid + ui.Grid
+		}
+		return w + k.KeyCapWidth(h.key)
+	}
+	total := float32(0)
+	for i, h := range hints {
+		total += width(h)
+		if i > 0 {
+			total += gap
+		}
+	}
+	x, y := (k.W()-total)/2, k.H()-hintsBottom
+	for _, h := range hints {
+		if h.key == "" {
+			x += k.ArrowCap(x, y, h.arrows[0]) + ui.Grid
+			x += k.ArrowCap(x, y, h.arrows[1])
+		} else {
+			x += k.KeyCap(x, y, h.key)
+		}
+		x += space
+		k.Label(x, y+(6*ui.Grid-float32(ui.Small))/2-1, h.words, ui.Small, ui.Plain, ui.TextDim)
+		x += k.Measure(h.words, ui.Small, ui.Plain) + gap
+	}
+}

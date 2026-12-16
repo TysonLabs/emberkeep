@@ -84,6 +84,12 @@ func (g *game) toggleMenu() {
 // closeMenu closes the menu. The click that closed it is not also a blow.
 func (g *game) closeMenu() {
 	g.at.menu = false
+	g.settle()
+}
+
+// settle readies play after a menu: the click that closed the menu is not
+// also a blow or a block.
+func (g *game) settle() {
 	g.taps = [2]view.Tap{}
 	g.repeat = 0
 	g.changingMode = true
