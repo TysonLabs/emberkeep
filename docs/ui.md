@@ -723,6 +723,37 @@ both Friends now.
 - `-snap FILE -screen hosting-look` takes a picture of the hosting screen
   with a made-up address and no server.
 
+### Worlds (#92 phase 4, built)
+
+Code: `cmd/launcher/worldscreen.go`.
+
+- "Your worlds", "Choose the world that Play and Host a game open." (or,
+  while the game or the server runs, "Close the game and stop the server
+  to choose another world.").
+- **Cards** 232x236, 16 apart, in as many columns as fit (at least two):
+  a picture 122 tall (the dusk art stands in), the name, "Last played …"
+  or "Not played yet", and a CHOSEN tag (with a 2 px gold outline) or
+  "Press to choose". A press chooses the world.
+- **New world:** a dashed card with a plus, "New world" and "3 of 6
+  worlds used". It opens the name screen; dim when the list is full or a
+  world is open.
+- **Rows that do not fit:** at 720 tall one row fits above the details,
+  so with more cards than a row holds the row shows the ones around the
+  card the keys are on, with "1–4 of 7 · Left and Right show more".
+- **Keys:** Left and Right choose the world beside, or point at New
+  world; Enter plays the chosen world, or on New world opens the name
+  screen. Esc goes Home.
+- **Details of the chosen world** (full width, 168 tall): CHOSEN WORLD,
+  the name in Cinzel, "Last played … · 3 backups", a note, and PLAY,
+  RENAME, BACKUPS and REMOVE…. REMOVE asks first ("Remove … from the
+  list? Its files are kept, under worlds/removed, so it can come back.")
+  with YES, REMOVE IT and NO; the first world cannot be removed.
+- **The name screen:** a card "A new world" (MAKE IT) or "Rename …"
+  (RENAME), the name field with the keyboard in it, and CANCEL. Enter
+  takes the name; Esc goes back to Worlds.
+- **Not as in the mock-up:** no menu (⋮) on each card; the details repeat
+  its actions. The backups screen keeps the look of before for now.
+
 ### What changes from the launcher of today
 
 | Change | State today |

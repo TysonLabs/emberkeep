@@ -74,6 +74,9 @@ func (u *ui) goTo(p spot) {
 // server runs: closing the window does that, and saves the world.
 func (u *ui) escape() {
 	switch {
+	case u.at == atWorldName:
+		u.say("", false)
+		u.show(atWorlds)
 	case u.at == atName && u.firstRun:
 		u.quit = true // nothing runs before there is a name
 	case u.ff.stopAsk:
@@ -285,14 +288,30 @@ func (u *ui) hints() {
 		pairs = [][2]string{{"Enter", "Join"}, {"Tab", "Move"}, {"Esc", "Home"}}
 	case atHosting:
 		pairs = [][2]string{{"Enter", "Play"}, {"Esc", "Home"}}
+	case atWorlds:
+		pairs = [][2]string{{"Enter", "Play"}, {"arrows", "Choose"}, {"Esc", "Home"}}
+	case atWorldName:
+		pairs = [][2]string{{"Enter", "OK"}, {"Esc", "Worlds"}}
+	}
+	// "arrows" is the Left and Right arrow caps: the faces have no arrows.
+	capWidth := func(key string) float32 {
+		if key == "arrows" {
+			return 2*k.KeyCapWidth("W") + 4
+		}
+		return k.KeyCapWidth(key)
 	}
 	wide := float32(0)
 	for _, p := range pairs {
-		wide += k.KeyCapWidth(p[0]) + 8 + k.Measure(p[1], kit.Small, kit.Plain) + 24
+		wide += capWidth(p[0]) + 8 + k.Measure(p[1], kit.Small, kit.Plain) + 24
 	}
 	x, y := k.W()-24-wide+24, k.H()-38
 	for _, p := range pairs {
-		x += k.KeyCap(x, y, p[0]) + 8
+		if p[0] == "arrows" {
+			x += k.ArrowCap(x, y, kit.ArrowLeft) + 4
+			x += k.ArrowCap(x, y, kit.ArrowRight) + 8
+		} else {
+			x += k.KeyCap(x, y, p[0]) + 8
+		}
 		k.Label(x, y+4, p[1], kit.Small, kit.Plain, kit.TextDim)
 		x += k.Measure(p[1], kit.Small, kit.Plain) + 24
 	}

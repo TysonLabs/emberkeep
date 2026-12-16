@@ -108,13 +108,14 @@ saves the world and stops, and the launcher says "Your world is saved."
 **Worlds.** Home shows the chosen world, with when it was last played.
 **Worlds** in the sidebar opens the list of worlds.
 
-| On the WORLDS screen | What it does |
+| On **Worlds** (in the sidebar) | What it does |
 |---|---|
-| **PLAY THIS** | Makes that world the chosen one. PLAY and HOST A GAME open it |
-| **BACKUPS** | Shows that world's copies: see [Hosting a server](server.md#the-saved-world) |
-| **NEW WORLD** | Asks for a name, makes the world, and chooses it. The world itself is made the first time it is played |
+| **A world's card** (or Left and Right) | Makes that world the chosen one. PLAY and HOST A GAME open it |
+| **New world** card | Asks for a name, makes the world, and chooses it. The world itself is made the first time it is played |
+| **PLAY** (or Enter) | Plays the chosen world alone |
 | **RENAME** | Gives the chosen world a new name |
-| **REMOVE** | Takes the chosen world off the list, after a question |
+| **BACKUPS** | Shows the chosen world's copies: see [Hosting a server](server.md#the-saved-world) |
+| **REMOVE…** | Takes the chosen world off the list, after a question. The first world cannot be removed |
 
 - The list holds 6 worlds. Remove one to make another.
 - **REMOVE deletes nothing.** The world's folder is moved to
