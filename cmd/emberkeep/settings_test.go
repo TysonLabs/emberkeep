@@ -97,12 +97,24 @@ func TestTheCameraViewSettingPicksTheView(t *testing.T) {
 	}
 }
 
-func TestVSwitchesTheViewButNotTheSetting(t *testing.T) {
+func TestVSwitchesTheViewAndKeepsIt(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "Emberkeep", settingsFile)
 	g := fighter()
-	g.setCameraView(true)
-	g.toggleThird()
-	if g.third || !g.settings.ThirdPerson {
-		t.Errorf("after V: view %v, setting %v", g.third, g.settings.ThirdPerson)
+	g.keepAt = path
+	g.pressV()
+	if !g.third || !g.settings.ThirdPerson || !loadSettings(path).ThirdPerson {
+		t.Errorf("after V: view %v, setting %v, kept %v", g.third, g.settings.ThirdPerson, loadSettings(path).ThirdPerson)
+	}
+	g.pressV()
+	if g.third || g.settings.ThirdPerson || loadSettings(path).ThirdPerson {
+		t.Errorf("after V again: view %v, setting %v", g.third, g.settings.ThirdPerson)
+	}
+	// Started with -third over a first-person setting: V goes to first
+	// person, which the setting already holds.
+	g.third = true
+	g.pressV()
+	if g.third || g.settings.ThirdPerson {
+		t.Errorf("from -third: view %v, setting %v", g.third, g.settings.ThirdPerson)
 	}
 }
 
