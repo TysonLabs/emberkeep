@@ -20,7 +20,7 @@ import (
 
 func run() error {
 	out := flag.String("out", "", "save the sheet to this PNG file and exit (default: stay open)")
-	scale := flag.Float64("scale", 1, "the UI scale, from 1 to 1.5")
+	scale := flag.Float64("scale", 1, "the UI scale, from 1 to 3")
 	flag.Parse()
 	if flag.NArg() > 0 {
 		return fmt.Errorf("unexpected argument %q", flag.Arg(0))

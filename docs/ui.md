@@ -144,7 +144,51 @@ change here, in one place.
 - **Keyboard and gamepad.** Every major panel is fully usable without a
   mouse: a visible focus, movement between controls, confirm and back.
 - **Scaling.** The UI scales cleanly with the screen, and has a UI scale
-  setting of at least 100% to 150%. Sizes in this document are at 100%.
+  setting. Sizes in this document are at 100%. See "Window and scale".
+
+### Window and scale
+
+Decided by the design lead (issues #85 and #92). The full rules, with
+mock-ups, are in the comment on #92.
+
+**Built in the game (#85):**
+- The window can be resized and maximised, down to 1024 by 600. F11, or
+  Alt+Enter, makes it full screen without a border, and back.
+- Its size, place and whether it was maximised are kept in `window.json`
+  in the game's folder (beside `logs`), and the game opens that way next
+  time. A window kept on a screen that is gone opens where the system
+  puts it. Full screen is not kept: the game starts in a window.
+- **UI scale** = the window over 1280 by 720, snapped down to quarters,
+  never below 1 and never above 3, and never so large that a 1024 by 600
+  layout would not fit (`ui.AutoScale`). It is worked out each frame.
+
+| Window | Scale | Design area |
+|---|---|---|
+| 1024x600 | 1.0 | 1024x600 |
+| 1280x720 | 1.0 | 1280x720 |
+| 1366x768 | 1.0 | 1366x768 |
+| 1600x900 | 1.25 | 1280x720 |
+| 1920x1080 | 1.5 | 1280x720 |
+| 2560x1440 | 2.0 | 1280x720 |
+| 3440x1440 | 2.0 | 1720x720 |
+| 3840x2160 | 3.0 | 1280x720 |
+
+- The faces are loaded at 64 px (text) and 128 px (titles), so text stays
+  sharp up to scale 3.
+- The HUD is pinned to the edges and corners, so it follows the window.
+- A wider window shows more to the sides: the view is not capped at 21:9
+  (an owner decision, open).
+- Screenshots and `-bench` keep a fixed 1280 by 720 window, so that they
+  are the same every time.
+
+**Not built yet:**
+- The **UI size** setting (Auto, Small −0.5, Large +0.5, Extra large +1).
+  `AutoScale` takes the offset; nothing sets it.
+- High-DPI: the window is opened without raylib's high-DPI flag, so on a
+  Retina Mac it is drawn at the window's size in points and the system
+  scales it up. Turning it on needs a check that the pointer and the
+  drawing use the same units.
+- The launcher (#92) still has a fixed window.
 - **Escape** closes the top panel. Each full-screen menu shows its key
   hints (`ESC Close`), as the skills picture does.
 
@@ -432,12 +476,12 @@ Not chosen: see "Open decisions".
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | HUD | In fighting mode: the player's health at the top left and the dodge beside the fighting bar. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
-| The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, keyboard focus, UI scale 100% to 150%. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
+| The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
 | Launcher | Eight screens: home, join, host, hosting, files, worlds, world name, world backups. Flat buttons, text fields, the pixel font | `cmd/launcher/window.go` |
 
-Neither program has an icon set, gamepad support or a sound. The kit has
-a UI scale, and no screen sets it yet.
+Neither program has an icon set, gamepad support or a sound. The game's
+HUD takes its scale from the window; the launcher does not use it yet.
 
 ## Where the pictures and the game design differ
 
@@ -535,7 +579,7 @@ packages do not use it. Tokens are Go constants in one file.
 - adds or updates a picture in `docs/images`, taken by the program itself
   (`-screenshot` for the game, `-snap` for the launcher);
 - works with the keyboard alone;
-- is checked at 100% and at 150% scale;
+- is checked at 1024x600, 1280x720 and 1920x1080 (scale 1.5);
 - updates this document: "What is built today", and the package's row.
 
 ## The approved mock-up

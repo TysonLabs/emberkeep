@@ -85,7 +85,7 @@ func Load(scale float32) *Kit {
 	for i, f := range []struct {
 		data []byte
 		px   int32
-	}{{textFace, 48}, {strongFace, 48}, {titleFace, 96}} {
+	}{{textFace, 64}, {strongFace, 64}, {titleFace, 128}} {
 		k.faces[i] = rl.LoadFontFromMemory(".ttf", f.data, f.px, glyphs())
 		rl.GenTextureMipmaps(&k.faces[i].Texture)
 		rl.SetTextureFilter(k.faces[i].Texture, rl.FilterTrilinear)
