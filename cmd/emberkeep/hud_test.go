@@ -76,3 +76,26 @@ func TestThePlayersBarKeepsATrail(t *testing.T) {
 		t.Errorf("after the trail the bar reaches %v, want 70", r)
 	}
 }
+
+func TestTheBorderLabelFadesInAndOut(t *testing.T) {
+	const frame = 1.0 / 60
+	v := float32(0)
+	for i := 0; i < 8; i++ { // 0.133 s: not yet whole
+		v = fade(v, true, frame, borderIn, borderOut)
+	}
+	if v >= 1 || v < 0.8 {
+		t.Errorf("after 0.13 s the label is at %v", v)
+	}
+	v = fade(v, true, 0.05, borderIn, borderOut)
+	if v != 1 {
+		t.Errorf("after 0.18 s the label is at %v, want whole", v)
+	}
+	v = fade(v, false, 0.1, borderIn, borderOut)
+	if !near(float64(v), 0.5, 1e-6) {
+		t.Errorf("0.1 s after the border is hidden the label is at %v, want half", v)
+	}
+	v = fade(v, false, 0.2, borderIn, borderOut)
+	if v != 0 {
+		t.Errorf("the label stays at %v after it has faded out", v)
+	}
+}

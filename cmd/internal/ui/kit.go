@@ -542,6 +542,38 @@ func (k *Kit) keyCap(x, y float32, key string, word color.RGBA) float32 {
 	return w
 }
 
+// NoticeWidth gives the width of a notice without drawing it.
+func (k *Kit) NoticeWidth(text, key, hint string) float32 {
+	return 2*Grid + k.Measure(text, Body, Strong) + 2*Grid + k.KeyCapWidth(key) +
+		Grid + k.Measure(hint, Small, Plain) + 2*Grid
+}
+
+// Notice draws a small label that names something shown in the world,
+// with the key that hides it: "Your land border [H] hide". It is centred
+// on x with its top at y, at a share of its opacity so that it can fade.
+// It gives its box.
+func (k *Kit) Notice(x, y float32, text, key, hint string, share float32) Rect {
+	share = clampShare(share)
+	w, h := k.NoticeWidth(text, key, hint), float32(8*Grid)
+	r := Rect{x - w/2, y, w, h}
+	if share <= 0 {
+		return r
+	}
+	k.fill(r, faded(Panel, share))
+	k.line(r, 2, faded(Gold, share))
+	at := r.X + 2*Grid
+	tw := k.Measure(text, Body, Strong)
+	k.LabelIn(Rect{at, y, tw, h}, text, Body, Strong, faded(Text, share))
+	at += tw + 2*Grid
+	kw := k.KeyCapWidth(key)
+	cap := Rect{at, y + Grid, kw, 6 * Grid}
+	k.line(cap, BorderWidth, faded(Border, share))
+	k.LabelIn(cap, key, Small, Strong, faded(Text, share))
+	at += kw + Grid
+	k.LabelIn(Rect{at, y, k.Measure(hint, Small, Plain), h}, hint, Small, Plain, faded(TextDim, share))
+	return r
+}
+
 // Bar draws a bar that is part full: health, the way to a level, a
 // download.
 func (k *Kit) Bar(r Rect, share float32, c color.RGBA) {

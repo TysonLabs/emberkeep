@@ -197,7 +197,9 @@ The world is made of hexagons of land, 5 acres each (see
   walk into it or change it. Beyond it there is nothing.
 
 Press H to show the border of your own land as a low fence of light, and H
-again to hide it. The top left of the screen says whose land you stand on.
+again to hide it. While it shows, a label at the top of the screen says so
+and that H hides it. With the debug text on (F3), the top left of the
+screen says whose land you stand on.
 
 Start with `-players N` to see the land with `N` players' hexagons: each
 has its own land out of the fog, with roads to it, and fogged land beyond.

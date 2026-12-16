@@ -149,6 +149,8 @@ type scene struct {
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
 	hud *ui.Kit
+	// border is how far the land border's label has faded in, 0 to 1.
+	border float32
 
 	// others are the other players to draw this frame.
 	others []*figure.Figure
