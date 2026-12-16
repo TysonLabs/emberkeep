@@ -665,11 +665,12 @@ two settings. Code: `cmd/emberkeep/settings.go`.
 - A dim line under the row says what it does: "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
 - Under the heading CAMERA is one row: **Camera view**, with two buttons,
   First person and Third person (150 wide). First person is the default.
-  Its dim line: "The view each game starts in. V switches views while you
-  play." Picking it also switches the view now, keeping an attack under
-  way at the same moment; while flying the view does not change. V does
-  not change the setting. `-third` starts in third person whatever the
-  setting says.
+  Its dim line: "The view you play in. V switches it too, and the next
+  game starts in the view you used last." Picking it switches the view
+  now, keeping an attack under way at the same moment; while flying the
+  view does not change. **V changes the setting too** (design, #131), so
+  the pane always shows the view the player is in. `-third` starts in
+  third person whatever the setting says, and does not change it.
 - Below the rows: "More settings are coming."
 - **Keys:** Up, Down and Tab move between settings. Left picks the first
   button (Off, First person), Right the second (On, Third person), and

@@ -21,12 +21,13 @@ type settings struct {
 	// ReducedMotion reduces the first-person arms' motion and turns off the
 	// screen shake, the hit-stop, the menu fade and the dodge sweep.
 	ReducedMotion bool `json:"reduced_motion"`
-	// ThirdPerson is the Camera view the game starts in: false is first
-	// person. V still switches views for the game being played.
+	// ThirdPerson is the Camera view: false is first person. V changes it
+	// too, so the next game starts in the view the player last used and
+	// the Settings pane always shows the view they are in (#131).
 	ThirdPerson bool `json:"third_person"`
 }
 
-const cameraViewDescription = "The view each game starts in. V switches views while you play."
+const cameraViewDescription = "The view you play in. V switches it too, and the next game starts in the view you used last."
 
 const reducedMotionDescription = "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
 
@@ -124,6 +125,10 @@ func (g *game) setCameraView(third bool) {
 		glog.Printf("could not keep the settings: %v", err)
 	}
 }
+
+// pressV switches between first person and third person, and keeps the
+// view as the Camera view setting.
+func (g *game) pressV() { g.setCameraView(!g.third) }
 
 // pick sets the setting on the row: second is On, or Third person.
 func (g *game) pick(row int, second bool) {

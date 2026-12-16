@@ -1187,7 +1187,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				g.toggleFlying()
 			}
 			if free && rl.IsKeyPressed(rl.KeyV) && !g.flying {
-				g.toggleThird()
+				g.pressV()
 			}
 			if free && rl.IsKeyPressed(rl.KeyT) && loading.done() {
 				g.toggleMenu()
