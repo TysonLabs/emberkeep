@@ -10,23 +10,27 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 )
 
-// The HUD round the action bar: the player's health at the top left, the
-// dodge beside the fighting bar, and the hint for the debug text. See
-// "HUD" in docs/ui.md and issue #79. In build mode only what is about
-// building shows.
+// The HUD round the action bar: the player's health at the bottom left
+// of the fighting bar, and the hint for the debug text. See "HUD" in
+// docs/ui.md, issue #79 and action bar v2 (#162). In build mode only what
+// is about building shows.
 
 const (
 	hudMargin   = 4 * ui.Grid // between the HUD and the edge of the screen
-	healthWide  = 280         // the player's health bar
+	healthWide  = 200         // the player's health bar
 	healthTall  = 20
-	healthPadX  = 2 * ui.Grid // between the bar and its frame
-	healthPadY  = 6
+	healthPad   = ui.Grid // between the bar and its frame
+	heartSize   = 24
+	heartIn     = 322 // from the heart to the first slot of the fighting bar
+	heartToBar  = 32  // from the heart to the bar
+	healthDrop  = 22  // from the top of the slots to the top of the bar
+	wordsGap    = 12  // between the bar and the words
 	healthWords = ui.Size(18)
-	healthLow   = 0.25        // below this share of health the bar turns red and pulses
-	pulseTime   = 1.0         // seconds of one pulse
-	pulseDim    = 0.7         // the opacity at the faint end of a pulse
-	dodgeGap    = 4 * ui.Grid // between the fighting bar and the dodge
-	playerMost  = 100         // the player's health when whole
+	healthLow   = 0.25 // below this share of health the bar turns red and pulses
+	pulseTime   = 1.0  // seconds of one pulse
+	pulseDim    = 0.7  // the opacity at the faint end of a pulse
+	playerMost  = 100  // the player's health when whole
+	debugTop    = 12   // the first line of the old debug text
 )
 
 // vitals is what the HUD shows of the player's own health. The server
@@ -37,30 +41,25 @@ type vitals struct {
 	loss         lossTrail
 }
 
-// healthPlan is where the player's health goes: the frame, the bar in it,
-// and the words beside it.
+// healthPlan is where the player's health goes: the heart, the frame,
+// the bar in it, and the words beside it.
 type healthPlan struct {
-	frame, bar ui.Rect
-	wordsX     float32
+	heart, frame, bar ui.Rect
+	wordsX            float32
 }
 
-func planHealth() healthPlan {
-	frame := ui.Rect{X: hudMargin, Y: hudMargin, W: healthWide + 2*healthPadX, H: healthTall + 2*healthPadY}
+// planHealth places the player's health to the left of the fighting bar,
+// whose first slot is first. It moves out with the bar as slots are
+// added.
+func planHealth(first ui.Rect) healthPlan {
+	heart := ui.Rect{X: first.X - heartIn, Y: first.Y + healthDrop, W: heartSize, H: heartSize}
+	bar := ui.Rect{X: heart.X + heartToBar, Y: heart.Y, W: healthWide, H: healthTall}
 	return healthPlan{
-		frame:  frame,
-		bar:    ui.Rect{X: frame.X + healthPadX, Y: frame.Y + healthPadY, W: healthWide, H: healthTall},
-		wordsX: frame.X + frame.W + 2*ui.Grid,
+		heart:  heart,
+		frame:  bar.Inset(-healthPad),
+		bar:    bar,
+		wordsX: bar.X + bar.W + wordsGap,
 	}
-}
-
-// debugTop gives the first line of the old debug text. In fighting mode
-// it starts below the player's health instead of drawing through it.
-func debugTop(m mode) int32 {
-	if m != fighting {
-		return 12
-	}
-	p := planHealth()
-	return int32(p.frame.Y + p.frame.H + 2*ui.Grid)
 }
 
 // healthColour gives the fill of the player's health bar at a share of
@@ -76,47 +75,43 @@ func healthColour(share float32, now float64) color.RGBA {
 	return c
 }
 
-// drawPlayerHealth draws the player's health at the top left.
-func (s *scene) drawPlayerHealth(v vitals, now float64) {
+// drawPlayerHealth draws the player's health to the left of the fighting
+// bar, whose first slot is first: a heart, the bar in a flat frame, and
+// "n / most".
+func (s *scene) drawPlayerHealth(v vitals, now float64, first ui.Rect) {
 	k := s.hud
-	p := planHealth()
+	p := planHealth(first)
 	most := max(1, v.most)
 	share := float32(v.health) / float32(most)
-	k.Frame(p.frame)
+	drawHeart(k.Scale(), p.heart)
+	k.Box(p.frame, ui.Panel, ui.Border, ui.BorderWidth)
 	k.BarTrail(p.bar, share, float32(v.loss.reach(v.health))/float32(most), healthColour(share, now))
 	words := fmt.Sprintf("%d / %d", v.health, v.most)
-	k.Label(p.wordsX, p.frame.Y+(p.frame.H-float32(healthWords))/2, words, healthWords, ui.Strong, ui.Text)
+	k.Outline(p.wordsX, p.bar.Y+(p.bar.H-float32(healthWords))/2, words, healthWords, ui.Strong, ui.Text, 2)
 }
 
-// dodgeBox is where the dodge goes: beside the fighting bar, at its foot.
-func dodgeBox(p barPlan) ui.Rect {
-	return ui.Rect{
-		X: p.panel.X + p.panel.W + dodgeGap,
-		Y: p.panel.Y + p.panel.H - ui.SlotSize,
-		W: ui.SlotSize, H: ui.SlotSize,
-	}
+// heartShape is the outline of the heart in a box 24 across, and the
+// heart inside it: the dark edge, then the red.
+var heartShape = [2][][2]float32{
+	{{12, 22}, {1, 11}, {1, 6}, {5, 2}, {9, 2}, {12, 6}, {15, 2}, {19, 2}, {23, 6}, {23, 11}},
+	{{12, 19}, {3, 10}, {3, 7}, {6, 4}, {9, 4}, {12, 8}, {15, 4}, {18, 4}, {21, 7}, {21, 10}},
 }
 
-// drawDodge draws the dodge beside the fighting bar: a ring of gold when
-// a roll is ready, and a sweep that clears as the wait runs out.
-//
-// With reduced motion there is no sweep: while the dodge recharges its
-// ring is dim, and it turns gold at once when it is ready (design answer
-// on #88).
-func (s *scene) drawDodge(wait float64, still bool) {
-	k := s.hud
-	box := dodgeBox(planBar(fightSlots, k.W(), k.H()))
-	ready := wait <= 0
-	sweep, ink := dodgeLook(wait, still)
-	k.Slot(box, ui.Slot{Selected: ready, Draw: func(r rl.Rectangle) { rollGlyph(r, ink) }})
-	if sweep {
-		k.Sweep(box, float32(wait))
+// drawHeart draws the heart before the health bar: danger red with a dark
+// edge. Both shapes are fans round a point inside them.
+func drawHeart(scale float32, box ui.Rect) {
+	for i, c := range []color.RGBA{ui.Ground, ui.Danger} {
+		pts := heartShape[i]
+		at := func(v [2]float32) rl.Vector2 {
+			return rl.NewVector2((box.X+v[0]*box.W/heartSize)*scale, (box.Y+v[1]*box.H/heartSize)*scale)
+		}
+		mid := at([2]float32{12, 11})
+		for j := range pts {
+			a, b := at(pts[j]), at(pts[(j+1)%len(pts)])
+			rl.DrawTriangle(mid, a, b, c)
+			rl.DrawTriangle(mid, b, a, c)
+		}
 	}
-	key := "Shift"
-	w := k.KeyCapWidth(key)
-	k.KeyCap(box.X+(box.W-w)/2, box.Y+box.H-6*ui.Grid-ui.Grid, key)
-	word := "Dodge"
-	k.OutlinedThin(box.X+(box.W-k.Measure(word, ui.Small, ui.Strong))/2, box.Y-float32(ui.Small)-ui.Grid, word, ui.Small, ui.Strong, ui.Text)
 }
 
 // dodgeDim is the dodge's ring while it recharges, with reduced motion.
@@ -135,10 +130,10 @@ func dodgeLook(wait float64, still bool) (sweep bool, ink color.RGBA) {
 }
 
 // rollGlyph draws a roll: an arrow that turns most of the way round, in
-// the upper part of the box.
+// the middle of the box.
 func rollGlyph(box rl.Rectangle, ink color.RGBA) {
-	r := box.Width * 0.2
-	centre := rl.NewVector2(box.X+box.Width/2, box.Y+box.Height*0.36)
+	r := box.Width * 0.25
+	centre := rl.NewVector2(box.X+box.Width/2, box.Y+box.Height/2)
 	thick := box.Width * 0.06
 	rl.DrawRing(centre, r-thick, r, 200, 480, 32, ink)
 	// The head, at the end of the turn, pointing on round.
