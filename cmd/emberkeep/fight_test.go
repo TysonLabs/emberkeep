@@ -254,3 +254,38 @@ func TestTheGroundNearTheFeet(t *testing.T) {
 		}
 	}
 }
+
+// Issue #83: pressing the slam's key while it waits must not aim it. The
+// steps are the playtest's: fighting mode, 1, a click, then 1 again while
+// the slot counts down.
+func TestTheSlamsKeyDoesNothingWhileItWaits(t *testing.T) {
+	g := fighter()
+	g.mode = fighting
+	if !g.fight.Aim(1) || !g.attack() {
+		t.Fatal("the slam could not be aimed and used")
+	}
+	wait := combat.SwordAndShield.Skills[0].Wait
+	for _, after := range []float64{0.5, wait / 2, wait - 0.2} {
+		g.pass(after - g.waited(1))
+		if left, _ := g.fight.Waiting(1); left <= 0 {
+			t.Fatalf("at %v s the slam no longer waits", after)
+		}
+		if g.fight.Aim(1) {
+			t.Errorf("at %v s, while it waits, 1 aims the slam", after)
+		}
+		if s, _ := g.fight.Aimed(); s != nil {
+			t.Errorf("at %v s, while it waits, a skill shows as aimed", after)
+		}
+	}
+	// Once the wait is over, 1 aims it again.
+	g.pass(1)
+	if !g.fight.Aim(1) {
+		t.Error("the slam cannot be aimed after its wait")
+	}
+}
+
+// waited gives how long skill n has waited so far.
+func (g *game) waited(n int) float64 {
+	left, _ := g.fight.Waiting(n)
+	return g.fight.Weapon().Skills[n-1].Wait - left
+}
