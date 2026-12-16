@@ -122,14 +122,29 @@ const propReach = 3
 // props holds the patches near the camera.
 type props struct {
 	w       *world.World
-	patches map[[2]int]rl.Mesh // by patch coordinates; an empty patch has no vertices
+	patches map[[2]int]propPatch // by patch coordinates; an empty patch has no vertices
 	// grows says whether anything stands in a column. Nil means everywhere.
 	// Nothing stands on fogged land: ground cover is not drawn through fog.
 	grows func(x, z int) bool
 }
 
 func newProps(w *world.World) *props {
-	return &props{w: w, patches: make(map[[2]int]rl.Mesh)}
+	return &props{w: w, patches: make(map[[2]int]propPatch)}
+}
+
+// propPatch is the mesh of one patch, and the heights its props stand
+// between, so that a patch out of view is not drawn.
+type propPatch struct {
+	rl.Mesh
+	lo, hi float32
+}
+
+// sphere gives the middle of a patch and how far from it its props reach.
+func (m propPatch) sphere(px, pz int) (middle [3]float64, radius float64) {
+	half := float64(propSpan) / 2
+	tall := float64(m.hi-m.lo) / 2
+	middle = [3]float64{float64(px*propSpan) + half, float64(m.lo) + tall, float64(pz*propSpan) + half}
+	return middle, math.Sqrt(2*half*half+tall*tall) + 1
 }
 
 // chance turns a column and a salt into a number from 0 up to 1, the same
@@ -207,7 +222,7 @@ func pick(b world.BlockID, x, z int) prop {
 }
 
 // patch sculpts every prop in one patch into a single mesh.
-func (p *props) patch(px, pz int) rl.Mesh {
+func (p *props) patch(px, pz int) propPatch {
 	var pos []float32
 	var col []uint8
 	for z := pz * propSpan; z < (pz+1)*propSpan; z++ {
@@ -258,12 +273,16 @@ func (p *props) patch(px, pz int) rl.Mesh {
 		}
 	}
 	if len(pos) == 0 {
-		return rl.Mesh{}
+		return propPatch{}
 	}
-	m := rl.Mesh{VertexCount: int32(len(pos) / 3), TriangleCount: int32(len(pos) / 9), Vertices: &pos[0], Colors: &col[0]}
-	rl.UploadMesh(&m, false)
-	m.Vertices, m.Colors = nil, nil
-	return m
+	out := propPatch{lo: pos[1], hi: pos[1]}
+	for i := 1; i < len(pos); i += 3 {
+		out.lo, out.hi = min(out.lo, pos[i]), max(out.hi, pos[i])
+	}
+	out.Mesh = rl.Mesh{VertexCount: int32(len(pos) / 3), TriangleCount: int32(len(pos) / 9), Vertices: &pos[0], Colors: &col[0]}
+	rl.UploadMesh(&out.Mesh, false)
+	out.Vertices, out.Colors = nil, nil
+	return out
 }
 
 // trim drops patches that are now far from a point. It also runs in the plain
@@ -275,16 +294,17 @@ func (p *props) trim(x, z float32) {
 	for k, m := range p.patches {
 		if abs(k[0]-mx) > reach+1 || abs(k[1]-mz) > reach+1 {
 			if m.VertexCount > 0 {
-				rl.UnloadMesh(&m)
+				rl.UnloadMesh(&m.Mesh)
 			}
 			delete(p.patches, k)
 		}
 	}
 }
 
-// draw renders the patches near a point, sculpting those not yet made. It
-// must be called inside the 3D view.
-func (p *props) draw(x, z float32) {
+// draw renders the patches near a point that seen says are in view,
+// sculpting those not yet made, and gives how many faces it drew. It must
+// be called inside the 3D view.
+func (p *props) draw(x, z float32, seen func(middle [3]float64, radius float64) bool) (faces int) {
 	const reach = propReach
 	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for pz := mz - reach; pz <= mz+reach; pz++ {
@@ -298,11 +318,14 @@ func (p *props) draw(x, z float32) {
 				m = p.patch(px, pz)
 				p.patches[k] = m
 			}
-			if m.VertexCount > 0 {
-				rl.DrawMesh(m, propMaterial, identity)
+			if m.VertexCount == 0 || !seen(m.sphere(px, pz)) {
+				continue
 			}
+			rl.DrawMesh(m.Mesh, propMaterial, identity)
+			faces += int(m.TriangleCount) / 2
 		}
 	}
+	return faces
 }
 
 // forget drops the patches over the given chunks, so they are sculpted again
@@ -312,7 +335,7 @@ func (p *props) forget(chunks [][3]int) {
 		k := [2]int{c[0], c[2]}
 		if m, made := p.patches[k]; made {
 			if m.VertexCount > 0 {
-				rl.UnloadMesh(&m)
+				rl.UnloadMesh(&m.Mesh)
 			}
 			delete(p.patches, k)
 		}
@@ -323,7 +346,7 @@ func (p *props) forget(chunks [][3]int) {
 func (p *props) unload() {
 	for k, m := range p.patches {
 		if m.VertexCount > 0 {
-			rl.UnloadMesh(&m)
+			rl.UnloadMesh(&m.Mesh)
 		}
 		delete(p.patches, k)
 	}

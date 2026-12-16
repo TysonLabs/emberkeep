@@ -386,6 +386,13 @@ In the client:
   client drops its own copy of the mesh.
 - Chunks behind or beside the camera are not drawn (`view.InView`). Chunks
   hidden behind a hill, and chunks far away, still are.
+- Ground cover is drawn in patches of 32 by 32 columns near the camera.
+  A patch out of view is not drawn either: each keeps the heights its
+  props stand between, and is tested as a sphere (issue #77).
+- The debug overlay (F3) and the log's `running:` line give the faces on
+  the graphics card and the faces drawn in the last frame. The first
+  counts chunks only; the second counts the chunks in view and the ground
+  cover in view, so it is the one to compare between machines.
 - The mesher emits a face of an opaque block only where it borders a block
   that is not opaque. It reads neighbouring chunks, so faces hidden across a
   chunk border are left out.

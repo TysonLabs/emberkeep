@@ -1296,7 +1296,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			m := &models[g.model]
 			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.Name, m.Note), 12, debugY+72, 18, rl.RayWhite)
 		}
-		status := fmt.Sprintf("%d faces   %d fps   L look: %s", sc.faces, rl.GetFPS(), sc.look)
+		status := fmt.Sprintf("%d faces, %d drawn   %d fps   L look: %s", sc.faces, sc.drawn, rl.GetFPS(), sc.look)
 		if !loading.done() {
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loading.loaded, loading.total, status)
 		}
