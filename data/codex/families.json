@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "category": {"id": "weapon_families", "name": "Weapon families", "icon": "families", "order": 2},
+  "category": {"id": "weapon_families", "name": "Weapon families", "icon": "shield", "order": 2},
   "entries": [
     {
       "id": "family_melee",

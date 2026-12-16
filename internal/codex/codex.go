@@ -44,6 +44,7 @@ type Fact struct {
 type Skill struct {
 	Name string `json:"name"`
 	Note string `json:"note,omitempty"`
+	Icon string `json:"icon,omitempty"`
 }
 
 // Unlock says what finds an entry.
@@ -208,6 +209,19 @@ func (b *Book) missing(e *Entry) string {
 		}
 	}
 	return ""
+}
+
+// Index gives where an entry is in its category, from 0, or -1.
+func (e *Entry) Index() int {
+	if e.Category == nil {
+		return -1
+	}
+	for i, o := range e.Category.Entries {
+		if o == e {
+			return i
+		}
+	}
+	return -1
 }
 
 // Entry gives the entry with an id, or nil.

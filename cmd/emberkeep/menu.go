@@ -31,7 +31,7 @@ var menuRow = [menuRows]struct {
 	works bool
 }{
 	rowResume:       {"Resume", ui.IconPlay, true},
-	rowCodex:        {"Codex", ui.IconBook, false},
+	rowCodex:        {"Codex", ui.IconBook, true},
 	rowProgress:     {"Progress", ui.IconChart, false},
 	rowAchievements: {"Achievements", ui.IconTrophy, false},
 	rowChallenges:   {"Challenges", ui.IconFlag, false},
@@ -48,6 +48,8 @@ type gameMenu struct {
 	leave   bool // in the question, the keys are on leaving, not on Stay
 	quit    bool // the player chose to leave: the game ends
 	unsaved bool // the world is not saved when the game ends
+	pane    int  // which pane shows: the hub or the Codex
+	codex   codexView
 }
 
 // where says where the player plays, which says what leaving does.
@@ -86,6 +88,8 @@ func (g *game) inMenu() bool { return g.at.menu || g.menu.open }
 // the menu.
 func (g *game) escape() {
 	switch {
+	case g.menu.open && g.menu.pane == paneCodex:
+		g.codexBack()
 	case g.menu.asking:
 		g.menu.asking, g.menu.row = false, rowExit
 	case g.menu.open:
@@ -108,6 +112,7 @@ func (g *game) closeGameMenu() {
 // menuKeys is what the keys asked of the menu this frame.
 type menuKeys struct {
 	up, down, left, right, next, back, choose bool
+	space                                     bool // chooses, except where it is typed
 }
 
 // press moves the menu by the keys.
@@ -116,9 +121,17 @@ func (g *game) press(k menuKeys) {
 	if !m.open {
 		return
 	}
-	if k.up || k.down || k.left || k.right || k.next || k.back || k.choose {
+	if k.up || k.down || k.left || k.right || k.next || k.back || k.choose || k.space {
 		m.keys = true
 	}
+	if m.pane == paneCodex {
+		if m.codex.on != onSearch || m.codex.entry != nil {
+			k.choose = k.choose || k.space
+		}
+		m.codex.press(k, g.found)
+		return
+	}
+	k.choose = k.choose || k.space
 	if m.asking {
 		if k.left || k.right || k.next || k.back {
 			m.leave = !m.leave
@@ -159,6 +172,8 @@ func (g *game) choose(row int) {
 	switch row {
 	case rowResume:
 		g.closeGameMenu()
+	case rowCodex:
+		g.openCodex()
 	case rowExit:
 		g.menu.asking, g.menu.leave = true, false // Stay has the keys
 	}
@@ -233,6 +248,10 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 	k := s.hud
 	m := &g.menu
 	k.Fill(ui.Scrim)
+	if m.pane == paneCodex {
+		s.drawCodex(g)
+		return
+	}
 	rowH := menuRowHeight(k.H())
 	tall := float32(menuRowsTop+menuBottom+menuExitGap) + menuRows*rowH + (menuRows-1)*ui.RowGap
 	r := ui.Rect{X: (k.W() - menuWide) / 2, Y: (k.H() - tall) / 2, W: menuWide, H: tall}
@@ -268,7 +287,7 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 		y += rowH + ui.RowGap
 	}
 	if !m.asking {
-		s.drawHints(menuHub)
+		s.drawHintRow([]menuHint{{key: "ESC", words: "Resume"}, {arrows: []ui.Arrow{ui.ArrowUp, ui.ArrowDown}, words: "Move"}, {key: "Enter", words: "Choose"}, {key: "Mouse", words: "Click a row"}})
 		return
 	}
 	k.Darken(0.35)
@@ -285,52 +304,45 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 	if k.Choice(ui.Rect{X: a.X + askWide - 32 - askButton, Y: by, W: askButton, H: ui.ButtonHeight}, w.exitLabel(), ui.Destructive, m.leave) {
 		g.answer(true)
 	}
-	s.drawHints(menuAsk)
+	s.drawHintRow([]menuHint{{key: "ESC", words: "Stay"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Move"}, {key: "Enter", words: "Choose"}})
 }
 
-// Which hints show at the bottom of the screen.
-const (
-	menuHub = iota
-	menuAsk
-)
+// menuHint is one key hint at the bottom of a menu: a key, or arrow keys,
+// and what it does.
+type menuHint struct {
+	key    string
+	arrows []ui.Arrow
+	words  string
+}
 
-// drawHints draws the keys a menu answers to, centred at the bottom.
-func (s *scene) drawHints(which int) {
+// drawHintRow draws key hints centred at the bottom of the screen.
+func (s *scene) drawHintRow(hints []menuHint) {
 	k := s.hud
-	type hint struct {
-		key    string
-		arrows [2]ui.Arrow
-		words  string
-	}
-	hints := []hint{{"ESC", [2]ui.Arrow{}, "Resume"}, {"", [2]ui.Arrow{ui.ArrowUp, ui.ArrowDown}, "Move"}, {"Enter", [2]ui.Arrow{}, "Choose"}, {"Mouse", [2]ui.Arrow{}, "Click a row"}}
-	if which == menuAsk {
-		hints = []hint{{"ESC", [2]ui.Arrow{}, "Stay"}, {"", [2]ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, "Move"}, {"Enter", [2]ui.Arrow{}, "Choose"}}
-	}
-	const gap, space = 6 * ui.Grid, 2 * ui.Grid
-	width := func(h hint) float32 {
-		w := k.Measure(h.words, ui.Small, ui.Plain) + space
-		if h.key == "" {
-			return w + 2*6*ui.Grid + ui.Grid
+	const gap, space, cap = 6 * ui.Grid, 2 * ui.Grid, 6 * ui.Grid
+	keysWide := func(h menuHint) float32 {
+		if h.key != "" {
+			return k.KeyCapWidth(h.key)
 		}
-		return w + k.KeyCapWidth(h.key)
+		return float32(len(h.arrows))*(cap+ui.Grid) - ui.Grid
 	}
 	total := float32(0)
 	for i, h := range hints {
-		total += width(h)
+		total += keysWide(h) + space + k.Measure(h.words, ui.Small, ui.Plain)
 		if i > 0 {
 			total += gap
 		}
 	}
 	x, y := (k.W()-total)/2, k.H()-hintsBottom
 	for _, h := range hints {
-		if h.key == "" {
-			x += k.ArrowCap(x, y, h.arrows[0]) + ui.Grid
-			x += k.ArrowCap(x, y, h.arrows[1])
+		if h.key != "" {
+			k.KeyCap(x, y, h.key)
 		} else {
-			x += k.KeyCap(x, y, h.key)
+			for i, a := range h.arrows {
+				k.ArrowCap(x+float32(i)*(cap+ui.Grid), y, a)
+			}
 		}
-		x += space
-		k.Label(x, y+(6*ui.Grid-float32(ui.Small))/2-1, h.words, ui.Small, ui.Plain, ui.TextDim)
+		x += keysWide(h) + space
+		k.Label(x, y+(cap-float32(ui.Small))/2-1, h.words, ui.Small, ui.Plain, ui.TextDim)
 		x += k.Measure(h.words, ui.Small, ui.Plain) + gap
 	}
 }

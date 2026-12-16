@@ -38,6 +38,7 @@ var (
 	Well        = color.RGBA{0x1A, 0x15, 0x12, 0xFF} // the empty part of a bar
 	Trail       = color.RGBA{0xF5, 0xE8, 0xC1, 0xFF} // the part of a bar just lost, before it eases out
 	CoolShade   = color.RGBA{0x00, 0x00, 0x00, 0xAB} // over what is left of a wait, 67%
+	Unknown     = color.RGBA{0x5A, 0x50, 0x46, 0xFF} // the ? of what the player has not found
 )
 
 // Size is a size of type.
@@ -45,6 +46,7 @@ type Size float32
 
 // The sizes of type, at 100% scale. Nothing is smaller than Small.
 const (
+	Mark    Size = 96 // the large ? of a locked Codex entry
 	Title   Size = 32
 	Dialog  Size = 24 // the title of a question over a menu
 	Item    Size = 22 // the label of a menu row

@@ -92,7 +92,7 @@ func main() {
 	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub) or its Save and Exit question (ask)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked) or a search (search)")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&hitsDemo, "hits", false, "with -screenshot -grounds: land blows on the dummy just before the picture, to check how a hit looks")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
@@ -1100,7 +1100,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					right:  rl.IsKeyPressed(rl.KeyRight),
 					next:   tab && !shift,
 					back:   tab && shift,
-					choose: rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter) || rl.IsKeyPressed(rl.KeySpace),
+					choose: rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter),
+					space:  rl.IsKeyPressed(rl.KeySpace),
 				})
 			}
 			// While the game menu is open, the keys are the menu's.
@@ -1286,10 +1287,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				showSlam(g)
 			}
 			if settled == screenshotFrames-1 && menuDemo != "" {
-				g.escape()
-				if menuDemo == "ask" {
-					g.choose(rowExit)
-				}
+				showMenu(g, menuDemo)
 			}
 			if settled++; hitsDemo && settled == screenshotFrames {
 				showHits(g) // drawn in the last frame, the one captured
