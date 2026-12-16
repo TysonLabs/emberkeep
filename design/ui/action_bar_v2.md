@@ -1,6 +1,6 @@
-# Action bar v2 and Shield Slam icon (proposal, 16 December 2026)
+# Action bar v2 and Shield Slam icon (16 December 2026)
 
-Status: **proposal for Tyson to review.** Nothing here is final and nothing goes to engineering until he signs off.
+Status: **approved by Tyson on 16 December 2026 ("good to send")**, with the decisions in section 14. Handed to engineering.
 
 Asked for by Tyson (16 December 2026): "re-designing the action bar to be more modern and minimal, as well as updating the shield slam icon", for a minimal playtest. The playtest is HearthKeeper's "Sparring" slice: the bottom HUD also carries player health, wave progress as three dots that fill (no text), and a small clean-dodge counter that pops on each clean dodge.
 
@@ -29,7 +29,7 @@ Modern and minimal: no big panel behind the bar, no ornate frames, flat fills, o
 
 - Laid out at 1280 x 720, as the rest of the HUD.
 - Uses the kit's scale (`AutoScale`: window over 1280 x 720, snapped down to quarters, 100% to 300%, plus the player's Small/Large offset). All sizes below multiply by that scale.
-- Pixel-art icons are drawn at whole-number scales only where possible; at 1.25x, 1.5x and 1.75x a 48 px icon is scaled by the GPU. **Proposal:** draw icons with point filtering so pixels stay square. Not checked in the engine yet.
+- Pixel-art icons are drawn at whole-number scales only where possible; at 1.25x, 1.5x and 1.75x a 48 px icon is scaled by the GPU. Design recommends point filtering, with icons scaled in whole-number steps only, so pixels stay square. Not checked in the engine yet.
 
 ## 4. Layout (Sparring bottom HUD)
 
@@ -37,7 +37,7 @@ Positions at 1280 x 720. The three slots are centred on the screen (centre x 640
 
 | Part | Box (x, y, w, h) | Notes |
 |---|---|---|
-| Mode pill | centred, y 580, h 24 | "Fighting mode" with an ember dot, `[B]`, "Build mode". Pill, radius 12, `panel` 86% |
+| Mode pill | centred, y 580, h 24 | Hidden in Sparring (decided 16 December 2026). | "Fighting mode" with an ember dot, `[B]`, "Build mode". Pill, radius 12, `panel` 86% |
 | Slot 1 Swing | 536, 616, 64, 64 | key `LMB` |
 | Slot 2 Shield slam | 608, 616, 64, 64 | key `1` |
 | Slot 3 Dodge | 680, 616, 64, 64 | key `Shift` |
@@ -66,7 +66,7 @@ Positions at 1280 x 720. The three slots are centred on the screen (centre x 640
 - **Current wave:** dark fill (#14110F at 69%), 2 px `text` outline.
 - **To come:** dark fill, 2 px `textDim` outline.
 - A cleared dot fills with a 150 ms pop (scale 1 to 1.25 to 1). Reduced motion: it fills at once.
-- HearthKeeper's waves are 3, plus a stretch wave 4. **Open:** show a fourth dot for wave 4, or keep three.
+- HearthKeeper's waves are 3, plus a stretch wave 4. Decided 16 December 2026: three dots; a fourth dot shows only if stretch wave 4 is enabled.
 
 ### Clean-dodge counter
 
@@ -141,7 +141,7 @@ Computed ratios:
 | slot body on stone #343947 | 1.3 | fails on its own; the 1 px `border` edge is 1.7 against stone |
 | slot body on dark dungeon #1E1A18 | 1.1 | fails on its own |
 
-On dark ground the slot edge is weak. The soft shadow and the icon's own bright shapes carry it, but the boundary is under 3:1. **Open:** a lighter edge for dark places, or accept it for the playtest. Text always passes because names and keys are outlined or on a dark cap.
+On dark ground the slot edge is weak. The soft shadow and the icon's own bright shapes carry it, but the boundary is under 3:1. Decided 16 December 2026: a lighter edge on dark ground is deferred until the dungeon. Text always passes because names and keys are outlined or on a dark cap.
 
 ## 10. Reduced motion
 
@@ -163,12 +163,12 @@ Files: `icons/shield_slam_48.png` (native), `icons/shield_slam_48_4x.png`, `icon
 
 ## 12. Proposed changes to docs/ui.md
 
-These change decided text, so they need Tyson's decision:
+Approved with the spec on 16 December 2026. docs/ui.md itself is not edited here; engineering or the owner updates it when the bar is built.
 
-1. **HUD, health:** "top left, 16 px from the edges" becomes "bottom, left of the fighting bar" in fighting mode, for the Sparring HUD. Build mode still shows no health.
+1. **HUD, health:** "top left, 16 px from the edges" becomes "bottom, left of the fighting bar" in fighting mode. This supersedes the 15 December top-left decision. Build mode still shows no health.
 2. **HUD, dodge:** "a 64 by 64 slot, 16 px to the right of the fighting bar" becomes "the last slot of the fighting bar row".
-3. **Action bar:** the mode name moves from a tag inside the panel to a small pill above the slots; "[B] Build mode" stays beside it, as decided on 15 December.
-4. **Fighting bar slots:** empty slots are not drawn. Open decision 3 (how many slots) stays open.
+3. **Action bar:** the mode name moves from a tag inside the panel to a small pill above the slots; "[B] Build mode" stays beside it, as decided on 15 December. In Sparring the pill is hidden.
+4. **Fighting bar slots:** empty slots are not drawn. The playtest bar has three slots: Swing, Shield slam, Dodge.
 5. **Cooldown:** skill slots use the radial sweep instead of the vertical drain.
 
 ## 13. Pictures
@@ -184,12 +184,18 @@ These change decided text, so they need Tyson's decision:
 
 In the mockups the old bar and the top-left health were removed from the capture and filled with nearby ground. Scripts: `src/`.
 
-## 14. Open questions
+## 14. Decisions (16 December 2026)
 
-1. Which abilities fill the slots in the playtest? Code has Swing, Shield slam and Dodge only. Should Chop and Thrust become skills before the playtest?
-2. Should Swing be a slot at all, or stay a hint (`[LMB] Swing`) as today?
-3. Move health to the bottom (changes the 15 December HUD decision)?
-4. Wave 4 (stretch): fourth dot or not?
-5. Keep names under the slots, or drop them for an icon-only bar?
-6. Keep the mode pill in Sparring, where build mode is not used?
-7. Is the Shield slam still aimed first (key, then LMB)? The "Aimed" state assumes so.
+Approved by Tyson with "good to send".
+
+1. **Playtest slots:** Swing (LMB), Shield slam (1) and Dodge (Shift). Chop and Thrust stay swing variety, not skills.
+2. **Swing stays a slot,** for teaching. **Names stay under the slots.**
+3. **Health moves to the bottom left.** This supersedes the 15 December top-left HUD decision.
+4. **Three wave dots.** A fourth dot shows only if stretch wave 4 is enabled.
+5. **The mode pill is hidden in Sparring.**
+6. **The lighter slot edge on dark ground is deferred** until the dungeon.
+
+### Left for engineering to answer
+
+1. Is Shield slam still aimed first (key, then LMB)? If so, the Aimed state is needed; if a press uses it at once, the Aimed state is dropped.
+2. Should the icon be a PNG or drawn with shapes? Design recommends the PNG at 48 px, drawn with point filtering and scaled in whole-number steps only.
