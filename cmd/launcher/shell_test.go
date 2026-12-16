@@ -1,9 +1,12 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	kit "github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/update"
 )
 
 func TestEveryScreenIsInOnePlace(t *testing.T) {
@@ -87,6 +90,38 @@ func TestTheVersionLine(t *testing.T) {
 		if words != c.words || [4]uint8{dot.R, dot.G, dot.B, dot.A} != c.dot || retry != c.retry {
 			t.Errorf("%+v: %q %v %v", c.s, words, dot, retry)
 		}
+	}
+}
+
+func TestGoingBackNeverCallsTheRejectedVersionUpToDate(t *testing.T) {
+	dir := t.TempDir()
+	game := update.FileName(update.Client, "windows", "amd64")
+	for _, version := range []string{"0.1.0", "0.2.0"} {
+		versionDir := filepath.Join(dir, "versions", version)
+		if err := os.MkdirAll(versionDir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(versionDir, game), []byte(version), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for name, version := range map[string]string{"current": "0.2.0\n", "previous": "0.1.0\n"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(version), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f := &flow{store: update.Store{Dir: dir}, os: "windows", arch: "amd64"}
+	f.set(status{stage: ready, version: "0.2.0", path: filepath.Join(dir, "versions", "0.2.0", game)})
+	u := newUI(f, dir)
+
+	// Leave f.ctx nil so no later check can hide the status goBack publishes.
+	if !u.goBack("0.2.0") {
+		t.Fatal("the installed version was not gone back from")
+	}
+	s := f.status()
+	words, _, _ := versionLine(s, true)
+	if s.version != "0.1.0" || s.rejected != "0.2.0" || words != "Update failed · Try again" {
+		t.Fatalf("after going back: status %+v, version line %q", s, words)
 	}
 }
 

@@ -486,13 +486,16 @@ const (
 
 // frame draws the window once and does what the player asked.
 func (u *ui) frame() {
-	s := u.f.status()
 	u.watch()
 	u.chosen()
 	u.typing()
 	if rl.IsKeyPressed(rl.KeyEscape) {
 		u.escape()
 	}
+	// Watching a game can reject the version that just ended and go back to
+	// the one before it. Read the status afterwards so this frame's version
+	// line describes the version now in use.
+	s := u.f.status()
 	rl.ClearBackground(rl.Color(kit.Ground))
 	k := u.kit
 	k.SetScale(kit.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
