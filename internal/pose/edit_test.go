@@ -172,3 +172,28 @@ func TestArmsFollowTheKeys(t *testing.T) {
 		t.Errorf("keying the right elbow did not take over the right arm: %v", err)
 	}
 }
+
+func TestTimingEditsKeepWholeMilliseconds(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		do   func(*Action) error
+	}{
+		{"wind-up end", func(a *Action) error { return a.EndWindUp(0.2) }},
+		{"strike end", func(a *Action) error { return a.EndStrike(0.4) }},
+		{"action end", func(a *Action) error { return a.EndAt(0.7) }},
+	} {
+		a := fresh(t, Slash)
+		if err := c.do(a); err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		for name, got := range map[string]float64{
+			"wind-up":  a.WindUp,
+			"strike":   a.Strike,
+			"recovery": a.Recover,
+		} {
+			if got != toMS(got) {
+				t.Errorf("%s made the %s %v ms, not a whole millisecond", c.name, name, got*1000)
+			}
+		}
+	}
+}

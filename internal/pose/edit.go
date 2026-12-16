@@ -51,6 +51,17 @@ func (a *Action) derive() {
 // toMS rounds a time to a whole millisecond.
 func toMS(t float64) float64 { return math.Round(t*1000) / 1000 }
 
+// cleanMS removes the few floating-point bits left by subtracting two
+// whole-millisecond times. It leaves a deliberately fractional time alone.
+func cleanMS(t float64) float64 {
+	rounded := toMS(t)
+	ulp := math.Abs(math.Nextafter(rounded, math.Inf(1)) - rounded)
+	if math.Abs(t-rounded) <= 4*ulp {
+		return rounded
+	}
+	return t
+}
+
 // KeyAt gives the place of the key at a time, to the millisecond, or -1.
 func (a *Action) KeyAt(t float64) int {
 	for i := range a.Keys {
@@ -232,11 +243,11 @@ func (a *Action) SetHit(t float64) error {
 // still ends where it did. A hit before it moves to it.
 func (a *Action) EndWindUp(t float64) error {
 	t = toMS(t)
-	end := a.WindUp + a.Strike
+	end := cleanMS(a.WindUp + a.Strike)
 	if !(t >= keyGap && t <= end-keyGap) {
 		return fmt.Errorf("the wind-up ends after the start and before the strike ends, at %v ms", toMS(end)*1000)
 	}
-	a.WindUp, a.Strike = t, end-t
+	a.WindUp, a.Strike = t, cleanMS(end-t)
 	a.Hit = math.Max(a.Hit, t)
 	return nil
 }
@@ -245,11 +256,11 @@ func (a *Action) EndWindUp(t float64) error {
 // still ends where it did. A hit after it moves to it.
 func (a *Action) EndStrike(t float64) error {
 	t = toMS(t)
-	length := a.Length()
+	length := cleanMS(a.Length())
 	if !(t >= a.WindUp+keyGap && t <= length-keyGap) {
 		return fmt.Errorf("the strike ends after the wind-up, at %v ms, and before the end, at %v ms", toMS(a.WindUp)*1000, toMS(length)*1000)
 	}
-	a.Strike, a.Recover = t-a.WindUp, length-t
+	a.Strike, a.Recover = cleanMS(t-a.WindUp), cleanMS(length-t)
 	a.Hit = math.Min(a.Hit, t)
 	return nil
 }
@@ -265,7 +276,7 @@ func (a *Action) EndAt(t float64) error {
 	if t < least-keyGap/2 {
 		return fmt.Errorf("the action ends after the strike and after the last key but one, at %v ms or later", toMS(least)*1000)
 	}
-	a.Recover = t - a.WindUp - a.Strike
+	a.Recover = cleanMS(t - a.WindUp - a.Strike)
 	if n := len(a.Keys); n >= 1 {
 		a.Keys[n-1].At = a.Length()
 	}

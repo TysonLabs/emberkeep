@@ -284,6 +284,16 @@ func (v *viewer) save() {
 // writeFileWhole writes a file so that a reader never sees half of it: to
 // a file beside it first, then put in its place.
 func writeFileWhole(path string, b []byte) error {
+	// Rename replaces a symbolic link rather than the file it names. The
+	// data reader follows clip links, so saving one must follow it too.
+	if info, err := os.Lstat(path); err == nil && info.Mode()&fs.ModeSymlink != 0 {
+		path, err = filepath.EvalSymlinks(path)
+		if err != nil {
+			return err
+		}
+	} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".saving-*")
 	if err != nil {
 		return err

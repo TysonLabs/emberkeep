@@ -181,6 +181,27 @@ func TestSavingNeedsADataFolder(t *testing.T) {
 	}
 }
 
+func TestWholeFileSaveKeepsASymbolicLink(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, "target.json")
+	link := filepath.Join(dir, "clip.json")
+	if err := os.WriteFile(target, []byte("old"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, link); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeFileWhole(link, []byte("new")); err != nil {
+		t.Fatal(err)
+	}
+	if info, err := os.Lstat(link); err != nil || info.Mode()&fs.ModeSymlink == 0 {
+		t.Fatalf("the clip link was replaced: %v, %v", info, err)
+	}
+	if got, err := os.ReadFile(target); err != nil || string(got) != "new" {
+		t.Fatalf("the linked clip contains %q, %v; want new", got, err)
+	}
+}
+
 func TestTheMarksStopOnEachKey(t *testing.T) {
 	v := posingSlash(t, 0.3)
 	v.keyPose() // a key of the pose as it is, at 300 ms
