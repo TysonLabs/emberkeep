@@ -165,13 +165,13 @@ func (c *clip) nextMark(t float64, back bool) float64 {
 func (c *clip) stepFrom(t float64, back bool) float64 {
 	if back {
 		to := math.Max(0, t-stepTime)
-		if m := c.nextMark(t, true); m > to+nearly && m < t-nearly {
+		if m := c.nextMark(t, true); m >= to-nearly && m < t-nearly {
 			return m
 		}
 		return to
 	}
 	to := t + stepTime
-	if m := c.nextMark(t, false); m > t+nearly && m < to-nearly {
+	if m := c.nextMark(t, false); m > t+nearly && m <= to+nearly {
 		return m
 	}
 	return to
@@ -189,6 +189,10 @@ func (c *clip) phaseAt(t float64) (phase string, hit bool) {
 	if into >= a.Length()-nearly {
 		return "rest", false
 	}
-	hit = a.Reach > 0 && into >= a.HitTime()-nearly && into < a.HitTime()+stepTime-nearly
+	hitAt := a.HitTime()
+	// A mark can fall less than a frame after the hit. Stepping stops there,
+	// so end HIT at that mark rather than showing it on a second step.
+	hitEnd := min(hitAt+stepTime, a.WindUp+a.Strike)
+	hit = a.Reach > 0 && into >= hitAt-nearly && into < hitEnd-nearly
 	return a.PhaseAt(into + nearly).String(), hit
 }

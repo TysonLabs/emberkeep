@@ -153,6 +153,59 @@ func TestSteppingReachesTheHitExactly(t *testing.T) {
 	}
 }
 
+// A mark exactly one nominal frame away is still a stop. Floating-point
+// addition otherwise leaves some real action marks a hair to either side
+// of the frame boundary and stepping skips them.
+func TestSteppingStopsAtEveryActionMark(t *testing.T) {
+	for name, motion := range pose.Motions {
+		if motion.Act == nil {
+			continue
+		}
+		c := newClip(motion, pose.Standard)
+		at := 0.0
+		seen := map[float64]bool{0: true}
+		for at <= motion.Act.Length()+stepTime {
+			at = c.stepFrom(at, false)
+			seen[at] = true
+		}
+		for _, mark := range c.marks() {
+			if !seen[mark] {
+				t.Errorf("%s: stepping forward skipped mark %v", name, mark)
+			}
+		}
+
+		at = motion.Act.Length() + stepTime
+		seen = map[float64]bool{}
+		for at > 0 {
+			at = c.stepFrom(at, true)
+			seen[at] = true
+		}
+		for _, mark := range c.marks() {
+			if !seen[mark] {
+				t.Errorf("%s: stepping back skipped mark %v", name, mark)
+			}
+		}
+	}
+}
+
+// Chop and thrust have an end-of-strike mark less than one frame after
+// their hit. HIT belongs to the hit step, not that following marked step.
+func TestHitIsOnOnlyOneSteppedFrame(t *testing.T) {
+	for _, name := range []string{"chop", "thrust"} {
+		c := newClip(pose.Motions[name], pose.Standard)
+		at, hits := 0.0, 0
+		for at <= c.m.Act.Length() {
+			at = c.stepFrom(at, false)
+			if _, hit := c.phaseAt(at); hit {
+				hits++
+			}
+		}
+		if hits != 1 {
+			t.Errorf("%s: HIT shows on %d stepped frames", name, hits)
+		}
+	}
+}
+
 // The bar gives a time in its span, and never the start of the next
 // playing.
 func TestTheBarGivesATimeInItsSpan(t *testing.T) {
