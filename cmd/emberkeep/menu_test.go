@@ -71,8 +71,12 @@ func TestTheKeysSkipRowsNotBuilt(t *testing.T) {
 		t.Fatalf("Down from Resume went to row %d, want the Codex", g.menu.row)
 	}
 	g.press(menuKeys{down: true})
+	if g.menu.row != rowProgress {
+		t.Fatalf("Down from the Codex went to row %d, want Progress", g.menu.row)
+	}
+	g.press(menuKeys{down: true})
 	if g.menu.row != rowExit {
-		t.Fatalf("Down from the Codex went to row %d, want Save and Exit (the rows between are not built)", g.menu.row)
+		t.Fatalf("Down from Progress went to row %d, want Save and Exit (the rows between are not built)", g.menu.row)
 	}
 	g.press(menuKeys{down: true})
 	if g.menu.row != rowResume {
@@ -82,10 +86,11 @@ func TestTheKeysSkipRowsNotBuilt(t *testing.T) {
 	if g.menu.row != rowExit {
 		t.Errorf("Shift+Tab from Resume went to %d", g.menu.row)
 	}
-	g.choose(rowProgress)
+	g.choose(rowAchievements)
 	if g.menu.row != rowExit || g.menu.asking {
 		t.Error("a row not built yet could be chosen")
 	}
+	g.press(menuKeys{up: true})
 	g.press(menuKeys{up: true})
 	g.press(menuKeys{up: true})
 	g.press(menuKeys{choose: true})

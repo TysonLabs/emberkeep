@@ -250,6 +250,7 @@ func (g *game) hurts(e proto.Hurt) {
 	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me, side: nextSide(t.marks)})
 	if e.By == me && t.kind == proto.Dummy {
 		g.meet(codex.HitEnemy, "dummy")
+		g.stats.hits++
 	}
 	if e.By == me {
 		k := lightHit

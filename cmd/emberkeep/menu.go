@@ -32,7 +32,7 @@ var menuRow = [menuRows]struct {
 }{
 	rowResume:       {"Resume", ui.IconPlay, true},
 	rowCodex:        {"Codex", ui.IconBook, true},
-	rowProgress:     {"Progress", ui.IconChart, false},
+	rowProgress:     {"Progress", ui.IconChart, true},
 	rowAchievements: {"Achievements", ui.IconTrophy, false},
 	rowChallenges:   {"Challenges", ui.IconFlag, false},
 	rowSettings:     {"Settings", ui.IconGear, false},
@@ -90,6 +90,8 @@ func (g *game) escape() {
 	switch {
 	case g.menu.open && g.menu.pane == paneCodex:
 		g.codexBack()
+	case g.menu.open && g.menu.pane == paneProgress:
+		g.menu.pane, g.menu.row = paneHub, rowProgress
 	case g.menu.asking:
 		g.menu.asking, g.menu.row = false, rowExit
 	case g.menu.open:
@@ -123,6 +125,9 @@ func (g *game) press(k menuKeys) {
 	}
 	if k.up || k.down || k.left || k.right || k.next || k.back || k.choose || k.space {
 		m.keys = true
+	}
+	if m.pane == paneProgress {
+		return // nothing to move over: Esc goes back
 	}
 	if m.pane == paneCodex {
 		if m.codex.on != onSearch || m.codex.entry != nil {
@@ -174,6 +179,8 @@ func (g *game) choose(row int) {
 		g.closeGameMenu()
 	case rowCodex:
 		g.openCodex()
+	case rowProgress:
+		g.openProgress()
 	case rowExit:
 		g.menu.asking, g.menu.leave = true, false // Stay has the keys
 	}
@@ -248,8 +255,12 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 	k := s.hud
 	m := &g.menu
 	k.Fill(ui.Scrim)
-	if m.pane == paneCodex {
+	switch m.pane {
+	case paneCodex:
 		s.drawCodex(g)
+		return
+	case paneProgress:
+		s.drawProgress(g, name, w)
 		return
 	}
 	rowH := menuRowHeight(k.H())
