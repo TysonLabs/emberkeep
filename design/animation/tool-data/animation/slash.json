@@ -12,34 +12,47 @@
     {
       "ms": 0,
       "name": "start",
-      "ease": "in-out",
-      "joints": {}
+      "joints": {},
+      "ease": "in-out"
     },
     {
       "ms": 220,
       "name": "wind-up ends",
-      "ease": "in-out",
       "joints": {
-        "Twist": 42.97183463481174,
-        "Lean": 0,
-        "ArmR": 28.64788975654116,
-        "ArmOutR": 74.48451336700704,
-        "ElbowR": 74.48451336700704,
-        "Wrist": 11.459155902616464
-      }
+        "Twist": 45,
+        "Lean": -4,
+        "ArmR": 140,
+        "ArmOutR": 40,
+        "ElbowR": 70,
+        "Wrist": -30
+      },
+      "ease": "in-out"
+    },
+    {
+      "ms": 332,
+      "name": "hit",
+      "joints": {
+        "Twist": 0,
+        "Lean": 6,
+        "ArmR": 60,
+        "ArmOutR": 60,
+        "ElbowR": 90,
+        "Wrist": -90
+      },
+      "ease": "in-out"
     },
     {
       "ms": 360,
-      "name": "strike ends",
-      "ease": "in-out",
+      "name": "follow-through",
       "joints": {
-        "Twist": -25.783100780887047,
-        "Lean": 6.875493541569878,
-        "ArmR": 71.6197243913529,
-        "ArmOutR": 5.729577951308232,
-        "ElbowR": 14.32394487827058,
-        "Wrist": -85.94366926962348
-      }
+        "Twist": -30,
+        "Lean": 6,
+        "ArmR": 40,
+        "ArmOutR": -20,
+        "ElbowR": 130,
+        "Wrist": -90
+      },
+      "ease": "in-out"
     },
     {
       "ms": 660,
