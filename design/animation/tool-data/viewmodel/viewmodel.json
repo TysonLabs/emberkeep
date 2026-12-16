@@ -28,5 +28,10 @@
     "reduced_bob_px": 2,
     "reduced_travel": 0.6,
     "reduced_growth": 0.1
+  },
+  "shield_grip": {
+    "out": 7,
+    "up": -5,
+    "side": 0
   }
 }
