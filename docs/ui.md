@@ -263,6 +263,12 @@ Build order, as given:
   that skill, as its number key does (not during its wait). A click that
   begins on any slot of the bar never swings, and a right click there
   puts nothing away. An empty slot does nothing.
+- **A press of a waiting skill is refused, and shows it** (design answer
+  on #83). Its key, or a click on its slot, while the skill waits does
+  not aim it: the slot shakes 3 px left and right twice over 200 ms, and
+  its countdown flashes white for 150 ms. No text is shown. Pressing the
+  skill that is aimed still puts it away. The game has no sound yet; the
+  soft "thunk" design asked for comes with UI sound.
 
 For both bars:
 
