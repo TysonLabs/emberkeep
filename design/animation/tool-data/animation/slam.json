@@ -20,11 +20,26 @@
       "name": "wind-up ends",
       "ease": "in-out",
       "joints": {
-        "Twist": -31.51267873219528,
-        "Lean": -4.583662361046586,
-        "ArmL": 20.05352282957881,
-        "ArmOutL": 17.188733853924692,
-        "ElbowL": 114.59155902616465
+        "Twist": -30,
+        "Lean": -5,
+        "ArmL": 30,
+        "ArmOutL": -20,
+        "ElbowL": 140
+      }
+    },
+    {
+      "ms": 362,
+      "name": "hit",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 20,
+        "Lean": 17,
+        "ArmL": 90,
+        "ArmOutL": 0,
+        "ElbowL": 0,
+        "ArmR": -20,
+        "ArmOutR": 10,
+        "ElbowR": 90
       }
     },
     {
@@ -32,11 +47,14 @@
       "name": "strike ends",
       "ease": "in-out",
       "joints": {
-        "Twist": 28.64788975654116,
-        "Lean": 17.188733853924692,
-        "ArmL": 83.07888029396936,
-        "ArmOutL": 2.864788975654116,
-        "ElbowL": 11.459155902616464
+        "Twist": 20,
+        "Lean": 17,
+        "ArmL": 90,
+        "ArmOutL": 0,
+        "ElbowL": 0,
+        "ArmR": -20,
+        "ArmOutR": 10,
+        "ElbowR": 90
       }
     },
     {
