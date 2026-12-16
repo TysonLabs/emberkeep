@@ -164,7 +164,7 @@ func TestTheShapeOnTheGround(t *testing.T) {
 	g.fight.Aim(1)
 	g.turned = 0 // facing +X
 	s := g.cover()
-	if s == nil || len(s.squares) == 0 || s.colour != aimColour || s.side != coverStep {
+	if s == nil || len(s.squares) == 0 || s.colour != withShare(friendly, aimFill) || s.side != coverStep {
 		t.Fatalf("the aimed slam shows %+v", s)
 	}
 	far := 0.0
@@ -207,11 +207,11 @@ func TestTheShapeOnTheGround(t *testing.T) {
 	g = fighter()
 	g.mode = fighting
 	g.attack()
-	if s := g.cover(); s == nil || s.colour != blowColour {
+	if s := g.cover(); s == nil || s.colour != withShare(friendly, blowFill) {
 		t.Fatalf("a swing under way shows %+v", s)
 	}
 	g.pass(pose.Slash.HitTime() + 0.02)
-	if s := g.cover(); s == nil || s.colour != hitColour {
+	if s := g.cover(); s == nil || s.colour != withShare(friendly, hitFill) {
 		t.Errorf("at the hit the shape is %+v", s)
 	}
 	g.pass(pose.Slash.Length())
