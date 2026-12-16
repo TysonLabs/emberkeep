@@ -17,9 +17,31 @@ func TestTheCardsKeepTheirSize(t *testing.T) {
 			t.Errorf("worldColumns(%v) = %d, want %d", w, got, want)
 		}
 	}
-	for _, c := range []struct{ sel, fits, cards, want int }{{0, 4, 7, 0}, {3, 4, 7, 0}, {5, 4, 7, 2}, {6, 4, 7, 3}, {1, 4, 3, 0}} {
+	for _, c := range []struct{ sel, fits, cards, want int }{{0, 4, 7, 0}, {3, 4, 7, 1}, {5, 4, 7, 3}, {6, 4, 7, 3}, {1, 4, 3, 0}} {
 		if got := listStart(c.sel, c.fits, c.cards); got != c.want {
 			t.Errorf("listStart(%d, %d, %d) = %d, want %d", c.sel, c.fits, c.cards, got, c.want)
+		}
+	}
+}
+
+func TestEveryCardCanBeReachedWithThePointer(t *testing.T) {
+	const cards = 7
+	for fits := 3; fits <= cards; fits++ { // the supported 1024x600 window shows at least three
+		selected := 0
+		for selected < cards-1 {
+			first := listStart(selected, fits, cards)
+			next := min(first+fits, cards) - 1 // press the rightmost visible card
+			if next <= selected {
+				t.Fatalf("%d fit: pointer got stuck at card %d in window %d–%d", fits, selected, first, next)
+			}
+			selected = next
+		}
+		for selected > 0 {
+			first := listStart(selected, fits, cards)
+			if first >= selected {
+				t.Fatalf("%d fit: pointer got stuck at card %d in window beginning %d", fits, selected, first)
+			}
+			selected = first // press the leftmost visible card
 		}
 	}
 }

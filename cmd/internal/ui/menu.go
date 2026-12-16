@@ -417,6 +417,13 @@ func (f *Field) Focus() { f.on = true }
 // only when this is false.
 func (k *Kit) Keys() bool { return k.keys }
 
+// DropFocus gives the keyboard back to a screen that keeps its own marked
+// selection, such as a row of cards moved with the arrow keys.
+func (k *Kit) DropFocus() {
+	k.keys = false
+	k.focus.drop()
+}
+
 // BigButton draws the one large primary button of a screen, such as PLAY:
 // copper, its label in the title face beside an icon. It reports whether
 // it was used. A long label is drawn smaller so that it fits.

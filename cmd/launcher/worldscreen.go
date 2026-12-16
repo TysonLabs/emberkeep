@@ -90,11 +90,13 @@ func (u *ui) drawWorlds(s status, enter bool) {
 		line = "Close the game and stop the server to choose another world."
 	}
 	u.pageHead(x, w, "Your worlds", line)
-	if !u.removing && !u.kit.Keys() {
+	if !u.removing {
 		switch {
 		case rl.IsKeyPressed(rl.KeyLeft):
+			k.DropFocus()
 			u.moveWorld(-1)
 		case rl.IsKeyPressed(rl.KeyRight):
+			k.DropFocus()
 			u.moveWorld(1)
 		}
 	}
@@ -290,5 +292,5 @@ func (u *ui) drawWorldName(enter bool) {
 // listStart gives the first card shown when a row holds fits of them, so
 // that the one the keys are on is in view.
 func listStart(selected, fits, cards int) int {
-	return max(0, min(selected-fits+1, cards-fits))
+	return max(0, min(selected-fits/2, cards-fits))
 }
