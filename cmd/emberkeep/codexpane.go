@@ -205,7 +205,7 @@ func showMenu(g *game, what string) {
 	case "progress":
 		g.choose(rowProgress)
 	case "achievements":
-		g.stats = stats{walked: 140, placed: 37, hits: 50, visits: 1} // a picture with both kinds of card
+		g.stats = stats{walked: 140, placed: 37, hits: 50, visits: 1, backs: 1} // a picture with both kinds of card
 		g.choose(rowAchievements)
 	case "challenges":
 		g.choose(rowChallenges)
