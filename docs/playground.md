@@ -31,26 +31,55 @@ that can be asked for.
 
 ## The window
 
-![The playground's window](images/playground-window.png)
+![The playground's window: a slash on the frame its hit lands, with the skeleton shown](images/playground-window.png)
 
 | Key or mouse | What it does |
 |---|---|
 | Left, Right | The character before, the character after |
 | Up, Down | The movement before, the movement after |
 | Space | Stop the movement, or let it go |
-| `.` | Move on by one step, when the movement is stopped |
+| `.` and `,` | Move on by one frame (1/60 s), or back by one, when the movement is stopped. A step stops at a mark on the way |
+| `]` and `[` | Jump to the next mark, or the mark before: the start, the end of the wind-up, the hit, the end of the strike, the end of the action |
+| H | Jump to the frame the hit lands |
+| Home | Play from the start |
+| Drag the time bar | Go to a time. The movement stops there |
 | S | Slow motion, at a quarter of full speed |
 | L | Sun or shade |
 | F | The part to look at: body, head, torso, hands, legs |
 | W | What the character holds: its own items, then each item in turn, then empty hands |
 | Drag with the left button | Turn the camera round the character, and raise or lower it |
 | Wheel | Bring the camera nearer or take it further |
+| 1, 2, 3, 4 | Put the camera in front, at three-quarter, on the right side, or behind |
 | C | Put the camera back where it started |
+| B | Show the skeleton, then the skeleton with the bones' names, then neither |
 | R | Read the models folder again now |
 | Escape | Close the window |
 
 A movement with a start and an end, such as a jump or a dodge roll, plays
 over and over with a short run between.
+
+### Working on a movement
+
+The window is also a tool for making movements (issue #131).
+
+- **Where the time is.** The top right shows the time in ms from the start
+  of the playing, the part of the action (wind-up, strike, recovery, or
+  rest after it), and **HIT** on the one frame in which the hit lands.
+- **The time bar** along the bottom shows one playing: the wind-up in blue,
+  the strike in gold, the recovery in green and the rest in grey. A dark
+  line marks each place `]` and `[` jump to, and the red line is the hit.
+  A movement that does not start again, such as a run, shows four seconds
+  at a time.
+- **Going back.** The window works out the pose at a time from the start of
+  the movement, with the game's own animation code. A time gives the same
+  pose however you reach it: by playing, stepping, jumping or dragging.
+  Stepping frame by frame stops at each mark, so it reaches the hit
+  exactly.
+- **The skeleton** (B, or `-skeleton`) is drawn through the body: each bone
+  as a pale line from its parent's joint, each joint as a gold dot. The
+  places come from the same code that draws the character.
+- A creature plays and steps on as before. Going back, the marks and the
+  time bar are for characters for now.
 
 `-model`, `-motion` (or `-pose`), `-focus`, `-light` and `-models` choose
 what the window opens on.
@@ -102,6 +131,7 @@ of.
 | `-light NAME` | `sun` | `sun` for full sun, or `shade` for no sun |
 | `-cell WxH` | `360x480` | The size of one cell, in points, from 64 to 1024 each way |
 | `-lineup` | off | Make a line-up. Needs `-out` |
+| `-skeleton` | off | With no `-out`: open the window with the skeleton and the bones' names shown |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. It is for checking the window itself |
 
 The movements are the same ones the game's `-pose` option takes: `stand`,

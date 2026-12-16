@@ -75,8 +75,10 @@ type viewer struct {
 
 	motions []string
 	motion  int
-	anim    pose.Animator
-	clock   float64 // seconds into the movement's loop
+	anim    pose.Animator // the character as it is shown now
+	clip    *clip         // a character's movement laid out in time
+	clock   float64       // seconds into the movement
+	nudge   int           // a step asked for while stopped: 1 on, -1 back
 	// beast moves the chosen model when it is a creature: its Kind is nil
 	// while a character is shown. rest is the time since its last bite.
 	beast  creature.Animator
@@ -87,6 +89,8 @@ type viewer struct {
 	sun          float32
 	part         int
 	cam          camera
+	bones        int  // the skeleton drawn over the character: 0 none, 1 bones, 2 with names
+	scrubbing    bool // the time bar is being dragged
 
 	watch   watcher
 	looked  float64 // seconds since the last look at the folder
@@ -119,8 +123,11 @@ func (v *viewer) load() {
 // keeps the movement when both have it, and starts it afresh.
 func (v *viewer) follow() {
 	m := &v.models[v.model]
-	v.anim.Body = m.Body
 	if m.Kind == v.beast.Kind && len(v.motions) > 0 {
+		if m.Kind == nil { // the same movement and time, on this body
+			v.clip = newClip(pose.Motions[v.motions[v.motion]], m.Body)
+			v.anim = v.clip.at(v.clock).anim
+		}
 		return
 	}
 	name := "stand"
@@ -227,15 +234,10 @@ func (v *viewer) start() {
 		}
 		return
 	}
-	v.anim = pose.Animator{Body: v.models[v.model].Body}
-	m := pose.Motions[v.motions[v.motion]]
-	v.anim.Settle(m)
-	// The rest belongs between repetitions. Begin the first action now, so
-	// the window (and especially a -snap) does not open on an idle body.
-	if m.Act != nil {
-		v.anim.Start(m.Act)
-	}
-	v.clock = 0
+	// The clip begins an action at its start, so the window (and
+	// especially a -snap) does not open on an idle body.
+	v.clip = newClip(pose.Motions[v.motions[v.motion]], v.models[v.model].Body)
+	v.anim = v.clip.at(0).anim
 }
 
 // turn moves a choice on by one, round the end.
@@ -254,6 +256,33 @@ func (v *viewer) keys() {
 	}
 	if rl.IsKeyPressed(rl.KeySpace) {
 		v.paused = !v.paused
+	}
+	if v.paused && (rl.IsKeyPressed(rl.KeyPeriod) || rl.IsKeyPressedRepeat(rl.KeyPeriod)) {
+		v.nudge = 1
+	}
+	if v.paused && (rl.IsKeyPressed(rl.KeyComma) || rl.IsKeyPressedRepeat(rl.KeyComma)) {
+		v.nudge = -1
+	}
+	if v.clip != nil && v.beast.Kind == nil {
+		switch {
+		case rl.IsKeyPressed(rl.KeyRightBracket):
+			v.jump(v.clip.nextMark(v.clock, false))
+		case rl.IsKeyPressed(rl.KeyLeftBracket):
+			v.jump(v.clip.nextMark(v.clock, true))
+		case rl.IsKeyPressed(rl.KeyH):
+			v.jumpToHit()
+		case rl.IsKeyPressed(rl.KeyHome):
+			v.clock, v.paused = 0, false
+			v.anim = v.clip.at(0).anim
+		}
+	}
+	for i, angle := range presetAngles {
+		if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
+			v.cam.angle = angle
+		}
+	}
+	if rl.IsKeyPressed(rl.KeyB) {
+		v.bones = (v.bones + 1) % 3
 	}
 	if rl.IsKeyPressed(rl.KeyS) {
 		v.slow = !v.slow
@@ -274,8 +303,9 @@ func (v *viewer) keys() {
 		v.load()
 		v.watch.loaded = stamp(v.dir)
 	}
+	v.scrub()
 	var dx, dy float64
-	if rl.IsMouseButtonDown(rl.MouseButtonLeft) {
+	if rl.IsMouseButtonDown(rl.MouseButtonLeft) && !v.scrubbing {
 		d := rl.GetMouseDelta()
 		dx, dy = float64(d.X), float64(d.Y)
 	}
@@ -289,25 +319,57 @@ func btoi(b bool) int {
 	return 0
 }
 
-// advance moves the movement on by the time of one frame.
+// advance moves the movement on by the time of one frame, or by the step
+// asked for while it is stopped.
 func (v *viewer) advance(dt float64) {
 	dt = min(dt, 0.1) // a long stall does not throw the body about
 	if v.slow {
 		dt *= slowShare
 	}
+	nudge := v.nudge
+	v.nudge = 0
 	if v.paused {
 		dt = 0
-		if rl.IsKeyPressed(rl.KeyPeriod) {
-			dt = stepTime
+	}
+	if v.beast.Kind != nil {
+		if nudge > 0 {
+			dt = stepTime // a creature steps on, but not back
 		}
+		if dt > 0 {
+			v.rest = v.beast.Play(creature.Motions[v.motions[v.motion]], v.rest, dt)
+			v.clock += dt
+		}
+		return
 	}
-	if dt > 0 && v.beast.Kind != nil {
-		v.rest = v.beast.Play(creature.Motions[v.motions[v.motion]], v.rest, dt)
+	switch {
+	case nudge != 0:
+		v.clock = v.clip.stepFrom(v.clock, nudge < 0)
+	case dt > 0:
 		v.clock += dt
-	} else if dt > 0 {
-		v.anim.Play(pose.Motions[v.motions[v.motion]], v.clock, dt)
-		v.clock += dt
+	default:
+		return
 	}
+	v.anim = v.clip.at(v.clock).anim
+}
+
+// jump stops the movement at a time.
+func (v *viewer) jump(t float64) {
+	v.clock, v.paused = max(0, t), true
+	v.anim = v.clip.at(v.clock).anim
+}
+
+// jumpToHit stops the movement at the moment its hit lands, in this
+// playing, or in the next when this one's hit has passed.
+func (v *viewer) jumpToHit() {
+	a := v.clip.m.Act
+	if a == nil || a.Reach <= 0 {
+		return
+	}
+	start, into := v.clip.cycle(v.clock)
+	if into > a.HitTime()+nearly && v.clip.period > 0 {
+		start += v.clip.length()
+	}
+	v.jump(start + a.HitTime())
 }
 
 // look reads the models folder again when its files have changed and
@@ -354,23 +416,15 @@ func (v *viewer) words() {
 	for i, l := range lines {
 		rl.DrawText(l, 12, int32(10+i*24), 20, ink)
 	}
-	help := []string{
-		"left, right  character or creature",
-		"up, down  movement",
-		"space  stop and go",
-		".  one step when stopped",
-		"S  slow motion",
-		"L  sun or shade",
-		"F  part to look at",
-		"W  what it holds",
-		"drag  turn the camera",
-		"wheel  nearer and further",
-		"C  camera back to the start",
-		"R  read the models again",
-	}
-	h := int32(rl.GetScreenHeight())
-	for i, l := range help {
-		rl.DrawText(l, 12, h-int32((len(help)-i)*20)-8, 16, ink)
+	h := int32(rl.GetScreenHeight()) - barBelow - 14
+	x := int32(12)
+	for _, help := range helpColumns {
+		wide := int32(0)
+		for i, l := range help {
+			rl.DrawText(l, x, h-int32((len(help)-i)*20), 16, ink)
+			wide = max(wide, rl.MeasureText(l, 16))
+		}
+		x += wide + 32
 	}
 	if v.trouble != "" {
 		said := strings.Split(v.trouble, "\n")
@@ -386,9 +440,32 @@ func (v *viewer) words() {
 	}
 }
 
+// helpColumns are the keys, shown at the bottom left in two columns.
+var helpColumns = [2][]string{{
+	"left, right  character or creature",
+	"up, down  movement",
+	"S  slow motion",
+	"L  sun or shade",
+	"F  part to look at",
+	"W  what it holds",
+	"drag  turn the camera",
+	"wheel  nearer and further",
+	"1 2 3 4  front, three-quarter, side, back",
+	"C  camera back to the start",
+	"R  read the models again",
+}, {
+	"space  stop and go",
+	"Home  play from the start",
+	".  ,  a frame on, a frame back (stopped)",
+	"]  [  the next mark, the mark before",
+	"H  the frame the hit lands",
+	"drag the bar  go to a time",
+	"B  skeleton, then with names",
+}}
+
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, skeleton bool) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -400,6 +477,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		return errors.New("could not open a window")
 	}
 	v := &viewer{dir: dir, asked: asked, sun: sun, cam: homeCamera, hold: ownItems}
+	if skeleton {
+		v.bones = 2
+	}
 	v.load()
 	defer func() { figure.Unload(v.models) }()
 	if err := v.chooseHold(hold); err != nil {
@@ -485,7 +565,12 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		st.light(s)
 		rl.ClearBackground(sky)
 		st.scene(s, from, at)
+		if v.bones > 0 {
+			drawSkeleton(who, lens(from, at), v.bones == 2)
+		}
 		v.words()
+		v.readout()
+		v.drawBar()
 		rl.EndDrawing()
 
 		if snap != "" && frame >= snapAfter {

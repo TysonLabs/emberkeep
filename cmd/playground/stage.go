@@ -167,17 +167,23 @@ func (s *stage) light(who shown) {
 // scene draws the stage and the character on it, seen from a place, into
 // whatever is being drawn into.
 func (s *stage) scene(who shown, from, at [3]float32) {
-	rl.BeginMode3D(rl.Camera3D{
+	rl.BeginMode3D(lens(from, at))
+	rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity())
+	fan(who.reach, who.arc, who.wide, who.hit)
+	who.draw()
+	rl.EndMode3D()
+}
+
+// lens is the camera the stage is seen through, from a place toward
+// another.
+func lens(from, at [3]float32) rl.Camera3D {
+	return rl.Camera3D{
 		Position:   rl.NewVector3(from[0], from[1], from[2]),
 		Target:     rl.NewVector3(at[0], at[1], at[2]),
 		Up:         rl.NewVector3(0, 1, 0),
 		Fovy:       fieldOfView,
 		Projection: rl.CameraPerspective,
-	})
-	rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity())
-	fan(who.reach, who.arc, who.wide, who.hit)
-	who.draw()
-	rl.EndMode3D()
+	}
 }
 
 func (s *stage) unload() {

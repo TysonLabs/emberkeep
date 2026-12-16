@@ -39,6 +39,7 @@ func main() {
 	part := flag.String("focus", "body", "the part to show: "+strings.Join(focusNames, ", "))
 	light := flag.String("light", "sun", "the light: sun or shade")
 	size := flag.String("cell", "360x480", "the size of one cell, in points")
+	skeleton := flag.Bool("skeleton", false, "with no -out: open the window with the skeleton and the bones' names shown")
 	flag.Parse()
 	asked := false
 	flag.Visit(func(f *flag.Flag) { asked = asked || f.Name == "models" })
@@ -89,7 +90,7 @@ func main() {
 		if _, err := focusOn(*part, pose.Standard); err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, *skeleton); err != nil {
 			fail(err)
 		}
 		return

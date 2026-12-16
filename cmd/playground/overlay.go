@@ -1,0 +1,174 @@
+package main
+
+import (
+	"fmt"
+	"math"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+)
+
+// What the window draws over the stage to work on a movement: where the
+// time is (in ms, the part of the action, and HIT on the hit's frame), a
+// bar to drag through the time, and the character's skeleton. See issue
+// #131 and "Working on a movement" in docs/playground.md.
+
+// presetAngles are where keys 1 to 4 put the camera, in degrees round the
+// character: in front, three-quarter, on its right, behind.
+var presetAngles = [...]float64{0, 45, 90, 180}
+
+var (
+	boneInk  = rl.NewColor(255, 244, 220, 255) // a bone of the skeleton
+	jointInk = rl.NewColor(217, 164, 65, 255)  // a joint
+	hitInk   = rl.NewColor(214, 64, 40, 255)   // HIT, and the hit on the bar
+	barBack  = rl.NewColor(205, 208, 212, 255)
+	// The parts of an action on the bar: wind-up, strike, recovery, rest.
+	partInk = [...]rl.Color{
+		rl.NewColor(108, 142, 191, 255),
+		rl.NewColor(217, 164, 65, 255),
+		rl.NewColor(120, 160, 110, 255),
+		rl.NewColor(170, 174, 180, 255),
+	}
+)
+
+// The time bar, along the bottom of the window.
+const (
+	barMargin  = 12
+	barTall    = 14
+	barBelow   = 34  // from the bottom of the window to the top of the bar
+	barGrab    = 8   // how far above and below the bar a press still takes it
+	spanSteady = 4.0 // seconds the bar shows of a movement that does not start again
+)
+
+// barRect gives where the time bar is in a window of a size.
+func barRect(w, h int) rl.Rectangle {
+	return rl.NewRectangle(barMargin, float32(h-barBelow), float32(w-2*barMargin), barTall)
+}
+
+// span gives the stretch of time the bar shows: the playing the time is
+// in, or the four seconds it is in, for a movement that does not start
+// again.
+func (v *viewer) span() (start, length float64) {
+	if v.clip.period > 0 {
+		start, _ = v.clip.cycle(v.clock)
+		return start, v.clip.length()
+	}
+	return math.Floor(v.clock/spanSteady+nearly) * spanSteady, spanSteady
+}
+
+// barTime gives the time at a place along the bar: from the start of the
+// span to just before its end, so a press at the right end stays in the
+// same playing.
+func barTime(start, length float64, x, barX, barW float32) float64 {
+	share := float64((x - barX) / barW)
+	share = max(0, min(share, 1))
+	return start + min(share*length, length-tick)
+}
+
+// scrub lets the time bar be pressed and dragged: the movement stops at
+// the time under the pointer.
+func (v *viewer) scrub() {
+	if v.clip == nil || v.beast.Kind != nil {
+		v.scrubbing = false
+		return
+	}
+	r := barRect(rl.GetScreenWidth(), rl.GetScreenHeight())
+	at := rl.GetMousePosition()
+	grab := rl.NewRectangle(r.X, r.Y-barGrab, r.Width, r.Height+2*barGrab)
+	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && rl.CheckCollisionPointRec(at, grab) {
+		v.scrubbing = true
+	}
+	if !rl.IsMouseButtonDown(rl.MouseButtonLeft) {
+		v.scrubbing = false
+	}
+	if v.scrubbing {
+		start, length := v.span()
+		v.jump(barTime(start, length, at.X, r.X, r.Width))
+	}
+}
+
+// drawBar draws the time bar: the parts of the action in colour, a mark
+// at each place the keys jump to, the hit in red, and where the time is.
+func (v *viewer) drawBar() {
+	if v.clip == nil || v.beast.Kind != nil {
+		return
+	}
+	r := barRect(rl.GetScreenWidth(), rl.GetScreenHeight())
+	start, length := v.span()
+	x := func(t float64) float32 { return r.X + r.Width*float32((t-start)/length) }
+	rl.DrawRectangleRec(r, barBack)
+	if a := v.clip.m.Act; a != nil {
+		ends := []float64{a.WindUp, a.WindUp + a.Strike, a.Length(), length}
+		from := 0.0
+		for i, end := range ends {
+			x0, x1 := x(start+from), x(start+end)
+			rl.DrawRectangleRec(rl.NewRectangle(x0, r.Y, x1-x0, r.Height), partInk[i])
+			from = end
+		}
+		for _, m := range v.clip.marks() {
+			rl.DrawRectangleRec(rl.NewRectangle(x(start+m)-1, r.Y-3, 2, r.Height+6), ink)
+		}
+		if a.Reach > 0 {
+			rl.DrawRectangleRec(rl.NewRectangle(x(start+a.HitTime())-2, r.Y-5, 4, r.Height+10), hitInk)
+		}
+	}
+	now := x(v.clock)
+	rl.DrawTriangle(rl.NewVector2(now, r.Y-2), rl.NewVector2(now-6, r.Y-10), rl.NewVector2(now+6, r.Y-10), ink)
+	rl.DrawRectangleRec(rl.NewRectangle(now-1, r.Y-2, 2, r.Height+4), ink)
+	ms := func(t float64) string { return fmt.Sprintf("%d ms", int(math.Round(t*1000))) }
+	rl.DrawText(ms(0), int32(r.X), int32(r.Y+r.Height+3), 14, ink)
+	end := ms(length)
+	rl.DrawText(end, int32(r.X+r.Width)-rl.MeasureText(end, 14), int32(r.Y+r.Height+3), 14, ink)
+}
+
+// readout draws, at the top right, where the time is: in ms from the start
+// of the playing, the part of the action, and HIT on the frame the hit
+// lands.
+func (v *viewer) readout() {
+	if v.clip == nil || v.beast.Kind != nil {
+		return
+	}
+	_, into := v.clip.cycle(v.clock)
+	words := fmt.Sprintf("%d ms", int(math.Round(into*1000)))
+	phase, hit := v.clip.phaseAt(v.clock)
+	if phase != "" {
+		words += "   " + phase
+	}
+	const size = 28
+	right := int32(rl.GetScreenWidth()) - 16
+	if hit {
+		w := rl.MeasureText("HIT", size)
+		rl.DrawText("HIT", right-w, 12, size, hitInk)
+		right -= w + 18
+	}
+	rl.DrawText(words, right-rl.MeasureText(words, size), 12, size, ink)
+}
+
+// drawSkeleton draws the character's bones and joints over it, through
+// whatever is in front, and the bones' names when names is set.
+func drawSkeleton(who *figure.Figure, lens rl.Camera3D, names bool) {
+	joints := who.Joints()
+	at := func(p [3]float64) rl.Vector3 { return rl.NewVector3(float32(p[0]), float32(p[1]), float32(p[2])) }
+	rl.BeginMode3D(lens)
+	rl.DrawRenderBatchActive()
+	rl.DisableDepthTest()
+	for _, j := range joints {
+		if !j.Root {
+			rl.DrawLine3D(at(j.Parent), at(j.At), boneInk)
+		}
+	}
+	for _, j := range joints {
+		rl.DrawSphere(at(j.At), 0.045, jointInk)
+	}
+	rl.DrawRenderBatchActive()
+	rl.EnableDepthTest()
+	rl.EndMode3D()
+	if !names {
+		return
+	}
+	for _, j := range joints {
+		p := rl.GetWorldToScreen(at(j.At), lens)
+		rl.DrawText(j.Name, int32(p.X)+7, int32(p.Y)-7, 14, ink)
+	}
+}

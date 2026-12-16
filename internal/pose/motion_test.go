@@ -115,3 +115,23 @@ func TestLoopPlaysTheLeadAndThenTheMovement(t *testing.T) {
 		}
 	}
 }
+
+func TestPeriodIsWhenAMovementStartsAgain(t *testing.T) {
+	for name, want := range map[string]float64{
+		"run":   0, // the same all the way through
+		"stand": 0,
+		"jump":  loopLead + loopThen,
+		"roll":  loopLead + loopThrough,
+		"slash": Slash.Length() + ActionRest,
+		"slam":  Slam.Length() + ActionRest,
+	} {
+		if got := Motions[name].Period(); math.Abs(got-want) > 1e-12 {
+			t.Errorf("%s: Period() = %v, want %v", name, got, want)
+		}
+	}
+	// A movement with a lead plays its lead again at its period.
+	jump := Motions["jump"]
+	if jump.Loop(jump.Period()+0.1) != jump.Lead {
+		t.Error("a jump does not start again at its period")
+	}
+}

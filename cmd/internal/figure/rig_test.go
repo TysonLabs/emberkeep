@@ -122,3 +122,43 @@ func TestEveryCreatureIsSculpted(t *testing.T) {
 		}
 	}
 }
+
+// The skeleton a tool draws is the one the figure is drawn with: every
+// bone, at the place Where gives, joined to its parent.
+func TestJointsAreWhereTheBonesAre(t *testing.T) {
+	m := newModel("test", "", nil, false)
+	b := m.Body
+	f := Figure{Model: &m, X: 2, Z: 5, Yaw: 0.7, Pose: pose.Pose{Body: b, Hips: b.HipHeight(), Arm: [2]float64{1.2, -0.4}, Knee: [2]float64{0.6, 0}}}
+	js := f.Joints()
+	if len(js) != pose.BoneCount {
+		t.Fatalf("%d joints, want %d", len(js), pose.BoneCount)
+	}
+	roots := 0
+	for _, j := range js {
+		at, ok := f.Where(j.Name)
+		if !ok || at != j.At {
+			t.Errorf("joint %s is at %v, Where gives %v", j.Name, j.At, at)
+		}
+		if j.Root {
+			roots++
+			if j.Parent != j.At {
+				t.Errorf("the root %s is joined to %v", j.Name, j.Parent)
+			}
+			continue
+		}
+		i, _ := m.Rig.Find(j.Name)
+		parent := js[m.Rig.Bones[i].Parent]
+		if j.Parent != parent.At {
+			t.Errorf("joint %s is joined to %v, its parent %s is at %v", j.Name, j.Parent, parent.Name, parent.At)
+		}
+	}
+	if roots != 1 {
+		t.Errorf("%d roots, want 1", roots)
+	}
+	// A creature's skeleton comes from its own rig.
+	hound := Model{Kind: creature.Cinderhound, Rig: creature.Cinderhound.Rig}
+	hf := Figure{Model: &hound, Stance: make(rig.Stance, len(hound.Rig.Bones))}
+	if got := len(hf.Joints()); got != len(hound.Rig.Bones) {
+		t.Errorf("the hound has %d joints, its rig %d bones", got, len(hound.Rig.Bones))
+	}
+}
