@@ -1,0 +1,58 @@
+{
+  "$schema_version": 1,
+  "action": "slash",
+  "layer": "upper",
+  "phases": {
+    "windup_ms": 220,
+    "strike_ms": 140,
+    "recover_ms": 300
+  },
+  "hit_ms": 332,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "start",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 220,
+      "name": "wind-up ends",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 42.97183463481174,
+        "Lean": 0,
+        "ArmR": 28.64788975654116,
+        "ArmOutR": 74.48451336700704,
+        "ElbowR": 74.48451336700704,
+        "Wrist": 11.459155902616464
+      }
+    },
+    {
+      "ms": 360,
+      "name": "strike ends",
+      "ease": "in-out",
+      "joints": {
+        "Twist": -25.783100780887047,
+        "Lean": 6.875493541569878,
+        "ArmR": 71.6197243913529,
+        "ArmOutR": 5.729577951308232,
+        "ElbowR": 14.32394487827058,
+        "Wrist": -85.94366926962348
+      }
+    },
+    {
+      "ms": 660,
+      "name": "end",
+      "joints": {}
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "start", "ease": "in-out", "joints": {}},
+      {"ms": 220, "name": "wind-up ends", "ease": "in", "joints": {"ArmR": 10, "ArmOutR": 40, "ElbowR": 30, "Wrist": 70}},
+      {"ms": 332, "name": "hit", "ease": "out", "joints": {"Wrist": -80}, "right": {"yaw": 15}},
+      {"ms": 660, "name": "end", "joints": {}}
+    ]
+  }
+}
