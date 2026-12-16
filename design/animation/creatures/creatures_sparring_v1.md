@@ -1,6 +1,8 @@
 # Creature wind-up and "open" poses v1: Sparring playtest (EMB-17)
 
-Status: **design for Tyson's review**. Animation, so it goes to Tyson for sign-off before engineering. Nothing here is built, and no GitHub issue has been opened yet.
+Status: **approved by Tyson, 2026-12-16** ("good enough"). Nothing here is built yet.
+
+**Change note, 16 December 2026 (after review):** two Brambleback fixes. (A) The roll now reaches the far end of the 8-block strip exactly at the 1000 ms hit: its middle moves from 0 to 8 blocks over 600–1000 ms, speeding up as it goes (before, it stopped about 60% along, at 5.8 blocks). (B) The open belly-up window is now 1000–3000 ms (2000 ms), so there is time for two swings, as HearthKeeper's attack spec asks; recovery is 3000–3500 ms. The Brambleback sheet was re-rendered with frames at 0, 200, 600, 800, 1000, 1600, 2600 and 3200 ms.
 
 Design, 16 December 2026. Head of design for Emberkeep.
 
@@ -42,13 +44,13 @@ Telegraph states from `telegraphs_v1.md`: appears at 0; fill grows in a straight
 |---|---|---|---|---|---|---|
 | Cinderhound, Ember Lunge | strip 6 × 1.5 blocks | 0–550 ms crouch (most of it by 200) | 550–800 ms, down the 6-block line | **800 ms** | 800–2200 ms, skid: **1400 ms** | 2200–2600 ms |
 | Sproutling, Seedling Hop | circle radius 1.5 blocks | 0–600 ms squash (most of it by 200) | 600–1000 ms, leap onto the circle | **1000 ms** | 1000–2300 ms, wobble: **1300 ms** | 2300–2700 ms |
-| Brambleback, Bramble Roll | strip 8 × 2 blocks | 0–600 ms tuck and wobble | 600–1000 ms, roll along the 8-block strip | **1000 ms** | 1000–2500 ms, belly up: **1500 ms** | 2500–3000 ms |
+| Brambleback, Bramble Roll | strip 8 × 2 blocks | 0–600 ms tuck and wobble | 600–1000 ms, roll along the 8-block strip | **1000 ms** | 1000–3000 ms, belly up: **2000 ms** | 3000–3500 ms |
 
 The wind-up lengths (800, 1000, 1000 ms) are HearthKeeper's content proposals. The split into tell, travel, open and recover is the head of design's decision above.
 
 Flash overlap: the flash starts 150 ms before the hit (Cinderhound 650 ms, Sproutling and Brambleback 850 ms), while the creature is travelling.
 
-### Why the open window is 1300–1500 ms
+### Why the open windows are 1300–2000 ms
 
 A 6-year-old has to notice the change, walk into reach and swing.
 
@@ -56,7 +58,7 @@ A 6-year-old has to notice the change, walk into reach and swing.
 - **Walking into reach:** the player's swing reaches 4.5 blocks. After dodging, a kid may be 1.5–3 blocks outside reach, which at walking speed (about 9 blocks a second, from the movement tuning quoted in the attack specs) takes about 200–350 ms.
 - **One swing:** Slash takes 660 ms from start to back at Ready, and its hit lands at 332 ms.
 
-Added up, one hit needs about 400 + 250 + 332 ≈ 1000 ms, and getting back to Ready about 1300 ms. So 1300 ms (Sproutling) gives a 6-year-old one clear swing; 1400 ms (Cinderhound) gives one swing with a little room; 1500 ms (Brambleback) is the longest, because it is the toughest creature and its lesson is "wait for the opening". Two swings need about 1900 ms or more, so these windows give one swing, not two. Whether that is enough is a playtest question.
+Added up, one hit needs about 400 + 250 + 332 ≈ 1000 ms, and getting back to Ready about 1300 ms. So 1300 ms (Sproutling) gives a 6-year-old one clear swing; 1400 ms (Cinderhound) gives one swing with a little room; 2000 ms (Brambleback, changed 16 December 2026) is the longest: it is the toughest creature, its lesson is "wait for the opening", and its attack spec asks for time for two swings. Two swings need about 1900 ms or more, so the Sproutling and Cinderhound windows give one swing, and the Brambleback window gives two. Whether that is enough is a playtest question.
 
 ## 4. Open cue: stars
 
@@ -300,7 +302,7 @@ Silhouette of "safe", per creature:
 |  |  | root (whole body) | tilt 12° |  |
 |  |  | body height | 0.6 blocks |  |
 |  |  | forward | 0 blocks |  |
-| 600 | tucked, wobble left: roll starts | leg_fr | pitch -90° | in |
+| 600 | tucked, wobble left: roll starts | leg_fr | pitch -90° | linear |
 |  |  | leg_fl | pitch -90° |  |
 |  |  | leg_br | pitch 90° |  |
 |  |  | leg_bl | pitch 90° |  |
@@ -315,7 +317,7 @@ Silhouette of "safe", per creature:
 |  |  | head | pitch -50° |  |
 |  |  | root (whole body) | pitch -360° |  |
 |  |  | body height | 0.95 blocks |  |
-|  |  | forward | 3 blocks |  |
+|  |  | forward | 2 blocks |  |
 | 1000 | roll ends and HIT: fill full | leg_fr | pitch -90° | out |
 |  |  | leg_fl | pitch -90° |  |
 |  |  | leg_br | pitch 90° |  |
@@ -323,7 +325,7 @@ Silhouette of "safe", per creature:
 |  |  | head | pitch -50° |  |
 |  |  | root (whole body) | pitch -720° |  |
 |  |  | body height | 0.95 blocks |  |
-|  |  | forward | 5.8 blocks |  |
+|  |  | forward | 8 blocks |  |
 | 1200 | tips over | leg_fr | pitch -50°, tilt 25° | out |
 |  |  | leg_fl | pitch -50°, tilt -25° |  |
 |  |  | leg_br | pitch 50°, tilt 25° |  |
@@ -331,7 +333,7 @@ Silhouette of "safe", per creature:
 |  |  | head | pitch -10° |  |
 |  |  | root (whole body) | tilt 110°, pitch -720° |  |
 |  |  | body height | 1 blocks |  |
-|  |  | forward | 5.8 blocks |  |
+|  |  | forward | 8 blocks |  |
 | 1400 | open: belly up | leg_fr | pitch -20°, tilt 50° | in-out |
 |  |  | leg_fl | pitch -20°, tilt -50° |  |
 |  |  | leg_br | pitch 20°, tilt 50° |  |
@@ -339,67 +341,67 @@ Silhouette of "safe", per creature:
 |  |  | head | pitch 30° |  |
 |  |  | root (whole body) | tilt 180°, pitch -720° |  |
 |  |  | body height | 1 blocks |  |
-|  |  | forward | 5.8 blocks |  |
+|  |  | forward | 8 blocks |  |
 |  |  | stars opacity | 1 |  |
 |  |  | stars turn | 0 |  |
-| 1700 | open: legs paddle, rock | leg_fr | pitch -5°, tilt 50° | in-out |
+| 1800 | open: legs paddle, rock | leg_fr | pitch -5°, tilt 50° | in-out |
 |  |  | leg_fl | pitch -5°, tilt -50° |  |
 |  |  | leg_br | pitch 5°, tilt 50° |  |
 |  |  | leg_bl | pitch 5°, tilt -50° |  |
 |  |  | head | pitch 30° |  |
 |  |  | root (whole body) | tilt 170°, pitch -720°, yaw 8° |  |
 |  |  | body height | 1 blocks |  |
-|  |  | forward | 5.8 blocks |  |
+|  |  | forward | 8 blocks |  |
 |  |  | stars opacity | 1 |  |
-|  |  | stars turn | 0.4 turns |  |
-| 2000 | open: legs paddle, rock | leg_fr | pitch -30°, tilt 50° | in-out |
+|  |  | stars turn | 0.55 turns |  |
+| 2200 | open: legs paddle, rock | leg_fr | pitch -30°, tilt 50° | in-out |
 |  |  | leg_fl | pitch -30°, tilt -50° |  |
 |  |  | leg_br | pitch 30°, tilt 50° |  |
 |  |  | leg_bl | pitch 30°, tilt -50° |  |
 |  |  | head | pitch 30° |  |
 |  |  | root (whole body) | tilt 190°, pitch -720°, yaw -8° |  |
 |  |  | body height | 1 blocks |  |
-|  |  | forward | 5.8 blocks |  |
+|  |  | forward | 8 blocks |  |
 |  |  | stars opacity | 1 |  |
-|  |  | stars turn | 0.8 turns |  |
-| 2300 | open: legs paddle, rock | leg_fr | pitch -5°, tilt 50° | in-out |
+|  |  | stars turn | 1.1 turns |  |
+| 2600 | open: legs paddle, rock | leg_fr | pitch -5°, tilt 50° | in-out |
 |  |  | leg_fl | pitch -5°, tilt -50° |  |
 |  |  | leg_br | pitch 5°, tilt 50° |  |
 |  |  | leg_bl | pitch 5°, tilt -50° |  |
 |  |  | head | pitch 30° |  |
 |  |  | root (whole body) | tilt 170°, pitch -720°, yaw 8° |  |
 |  |  | body height | 1 blocks |  |
-|  |  | forward | 5.8 blocks |  |
+|  |  | forward | 8 blocks |  |
 |  |  | stars opacity | 1 |  |
-|  |  | stars turn | 1.2 turns |  |
-| 2500 | open ends | leg_fr | pitch -20°, tilt 50° | in-out |
+|  |  | stars turn | 1.65 turns |  |
+| 3000 | open ends | leg_fr | pitch -20°, tilt 50° | in-out |
 |  |  | leg_fl | pitch -20°, tilt -50° |  |
 |  |  | leg_br | pitch 20°, tilt 50° |  |
 |  |  | leg_bl | pitch 20°, tilt -50° |  |
 |  |  | head | pitch 30° |  |
 |  |  | root (whole body) | tilt 180°, pitch -720° |  |
 |  |  | body height | 1 blocks |  |
-|  |  | forward | 5.8 blocks |  |
+|  |  | forward | 8 blocks |  |
 |  |  | stars opacity | 0.5 |  |
-|  |  | stars turn | 1.45 turns |  |
-| 2750 | recover: rolling back onto its feet, stars gone | leg_fr | pitch -40° | in-out |
+|  |  | stars turn | 2.2 turns |  |
+| 3250 | recover: rolling back onto its feet, stars gone | leg_fr | pitch -40° | in-out |
 |  |  | leg_fl | pitch -40° |  |
 |  |  | leg_br | pitch 40° |  |
 |  |  | leg_bl | pitch 40° |  |
 |  |  | root (whole body) | tilt 60°, pitch -720° |  |
 |  |  | body height | 0.85 blocks |  |
-|  |  | forward | 5.8 blocks |  |
+|  |  | forward | 8 blocks |  |
 |  |  | stars opacity | 0 |  |
 |  |  | stars turn | 3 turns |  |
-| 3000 | rest | root (whole body) | pitch -720° | — |
+| 3500 | rest | root (whole body) | pitch -720° | — |
 |  |  | body height | 0.812 blocks |  |
-|  |  | forward | 5.8 blocks |  |
+|  |  | forward | 8 blocks |  |
 
 Notes on the keys:
 - **Cinderhound travel:** the middle moves 4.0 blocks by 800 ms, then slides 0.5 more to 4.5 blocks by 1000 ms. The jaws are about 1.9 blocks ahead of the middle, so they reach the far end of the 6-block line at the hit. Proposed; check against the real reach.
 - **Sproutling travel:** the circle in the sheet is 3 blocks ahead, a spot chosen for the picture. In play it is drawn under where the player stood, up to about 8 blocks away, so the leap distance changes.
-- **Brambleback travel:** the middle moves 5.8 blocks by 1000 ms, so its front reaches the end of the 8-block strip. The root turns −720° (two full forward turns) during the roll. Proposed.
-- **Brambleback roll pitch −720°** stays on the root afterwards; at 3000 ms the body is upright again because −720° is two full turns.
+- **Brambleback travel:** the middle moves from 0 to 8 blocks over 600–1000 ms, speeding up (ease-in), so it reaches the far end of the 8-block strip exactly at the 1000 ms hit. Between the keys at 600, 800 and 1000 ms the forward move follows X = 8 × u², where u = (t − 600) / 400; at 800 ms it is 2 blocks along. The root turns −720° (two full forward turns) during the roll.
+- **Brambleback roll pitch −720°** stays on the root afterwards; at 3500 ms the body is upright again because −720° is two full turns.
 
 ## 6. Review sheets
 
@@ -407,7 +409,7 @@ Notes on the keys:
 |---|---|---|
 | `review/cinderhound_sparring_sheet.png` | 0, 200, 550, 700, 800, 1200, 2000, 2400 | three-quarter above, side below; fixed wide camera showing the whole strip |
 | `review/sproutling_sparring_sheet.png` | 0, 200, 600, 850, 1000, 1450, 2050, 2500 | front three-quarter above (shows the wobble tilt), side three-quarter below; fixed camera |
-| `review/brambleback_sparring_sheet.png` | 0, 200, 600, 800, 1000, 1400, 2300, 2750 | wide fixed view of the whole strip above, close view of the pose below |
+| `review/brambleback_sparring_sheet.png` | 0, 200, 600, 800, 1000, 1600, 2600, 3200 | wide fixed view of the whole strip above, close view of the pose below |
 
 The telegraphs on the sheets are drawn to `telegraphs_v1.md` (simplified for the mock-up). The ground is the playground-style stage, not the training grounds sand.
 
@@ -441,10 +443,10 @@ For engineering:
 4. Does the Cinderhound's existing bite motion stay as a separate move, or is it only the end of the lunge? (The attack specs say the bite is the end of the lunge.)
 
 For content (HearthKeeper):
-5. Are the open windows (1300, 1400, 1500 ms) right for the lesson order, given they allow one swing, not two? The Brambleback spec asks for "long enough for two swings".
+5. Are the Sproutling and Cinderhound open windows (1300 and 1400 ms) right for the lesson order, given they allow one swing? The Brambleback window is now 2000 ms, for two swings.
 6. Cooldown after recovery: how long before the creature attacks again?
 7. If a player hits a creature during its wind-up, is the attack cancelled? The telegraph spec has a cancel fade.
 
 For Tyson:
-8. Are the stand-in Sproutling and Brambleback good enough to review the poses, or should the models be made first?
+8. ~~Are the stand-in Sproutling and Brambleback good enough to review the poses?~~ Answered: Tyson approved the poses, stand-ins included, on 16 December 2026 ("good enough").
 9. Star cue: is pale cream right, or should the stars be a different colour?
