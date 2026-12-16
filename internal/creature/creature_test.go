@@ -2,6 +2,7 @@ package creature
 
 import (
 	"math"
+	"reflect"
 	"sort"
 	"testing"
 
@@ -298,5 +299,44 @@ func TestWatchAndPlay(t *testing.T) {
 	d := Animator{Kind: Cinderhound}
 	if d.Play(Motions["walk"], 0, frame); d.biting {
 		t.Error("a walk began a bite")
+	}
+}
+
+// At puts a bite at a moment, the same however often it is asked.
+func TestABiteAtAMoment(t *testing.T) {
+	var a Animator
+	a.Kind = Cinderhound
+	for _, at := range []float64{0, 0.2, Cinderhound.Bite.HitTime(), 0.5} {
+		a.At(Motions["bite"], at)
+		if bite, _, since := a.Biting(); bite == nil || math.Abs(since-at) > 1e-9 {
+			t.Errorf("at %v s the bite is at %v s", at, since)
+		}
+	}
+	a.At(Motions["bite"], Cinderhound.Bite.Length()+0.01)
+	if bite, _, _ := a.Biting(); bite != nil {
+		t.Error("past its end the bite still goes")
+	}
+	a.At(Motions["walk"], 0.3)
+	if bite, _, _ := a.Biting(); bite != nil {
+		t.Error("a walk bites")
+	}
+}
+
+// At rebuilds a picked moment from the start, so a window snapshot does
+// not depend on which moment was picked before it.
+func TestAtRebuildsThePickedMoment(t *testing.T) {
+	a := Animator{Kind: Cinderhound}
+	a.At(Motions["bite"], 0.2)
+	want, wantLift := a.Stance(nil)
+
+	// Put all of the animator's carried state somewhere else before asking
+	// for the same moment again, as successive -snap -at pictures do.
+	for i := 0; i < 37; i++ {
+		a.Advance(Input{Forward: Cinderhound.Trot, Turn: 1}, frame)
+	}
+	a.At(Motions["bite"], 0.2)
+	got, gotLift := a.Stance(nil)
+	if math.Abs(gotLift-wantLift) > 1e-12 || !reflect.DeepEqual(got, want) {
+		t.Errorf("the same picked moment changed after another animation: lift %v, stance %v; want lift %v, stance %v", gotLift, got, wantLift, want)
 	}
 }

@@ -40,8 +40,10 @@ var rounds = []view{{"front", 0}, {"three-quarter", 40}, {"right side", 90}, {"b
 
 // focus is the part of the body a picture is of: where its middle is, as a
 // height above the feet, and how tall a space it shows, both in blocks.
+// along moves the middle ahead of the body, along +X: to see the ground
+// an attack covers.
 type focus struct {
-	middle, span float64
+	middle, span, along float64
 }
 
 // focusNames are the parts that can be asked for, in the order to list them.
@@ -83,7 +85,9 @@ const actionRoom = 1.5
 const swingRoom = 2.6
 
 // wider gives the same middle with more space round it.
-func (f focus) wider(by float64) focus { return focus{middle: f.middle, span: f.span * by} }
+func (f focus) wider(by float64) focus {
+	return focus{middle: f.middle, span: f.span * by, along: f.along}
+}
 
 // focusBox is the space to show for a thing that fits in a box standing
 // on the ground: lo and hi are its corners, in blocks.
@@ -107,8 +111,8 @@ func (f focus) eye(angle float64) (from, at [3]float32) {
 func (f focus) eyeAt(angle, rise, zoom float64) (from, at [3]float32) {
 	back := f.span / 2 / math.Tan(fieldOfView/2*math.Pi/180) * zoom
 	a := angle * math.Pi / 180
-	at = [3]float32{0, float32(f.middle), 0}
-	from = [3]float32{float32(back * math.Cos(a)), float32(f.middle + back*rise), float32(back * math.Sin(a))}
+	at = [3]float32{float32(f.along), float32(f.middle), 0}
+	from = [3]float32{float32(f.along + back*math.Cos(a)), float32(f.middle + back*rise), float32(back * math.Sin(a))}
 	return from, at
 }
 
@@ -282,6 +286,9 @@ type request struct {
 	kinds []*creature.Kind
 	at    []string // the moments of a movement to show, by name or in ms
 	fx    preview  // how a hit is shown
+	// telegraph shows a creature's attack as the game's ground telegraph,
+	// in place of the red mark of its reach.
+	telegraph bool
 }
 
 func (r request) kindOf(model int) *creature.Kind {
@@ -331,7 +338,7 @@ func (r request) beastCells(k *creature.Kind) ([]cell, string, error) {
 		c := cell{alone: -1, model: r.model, beast: standing(&a), angle: r.angle}
 		c.label = fmt.Sprintf("%d  %.2f s", i+1, float64(i)*r.every)
 		if bite, phase, since := a.Biting(); bite != nil {
-			c.act = bite
+			c.act, c.since = bite, since
 			c.label = fmt.Sprintf("%d  %.2f s  %s", i+1, since, phase)
 			if c.hit = bite.Lands(was, since); c.hit {
 				c.label += "  HIT"
@@ -360,8 +367,11 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 		return out, items[r.item], nil
 	}
 	if k := r.kindOf(r.model); k != nil && (r.kind == "views" || r.kind == "motion") {
-		if r.fx.on || len(r.at) > 0 {
-			return nil, "", errors.New("-effects and -at are for a character's movement: a creature's are not shown yet")
+		if r.fx.on {
+			return nil, "", errors.New("-effects is for a character's movement: a creature's are not shown yet")
+		}
+		if len(r.at) > 0 {
+			return r.biteAtCells(k)
 		}
 		return r.beastCells(k)
 	}

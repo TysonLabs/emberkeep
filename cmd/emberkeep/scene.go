@@ -10,6 +10,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
@@ -153,6 +154,12 @@ type scene struct {
 	// thrown is what the player's hits throw up, and frames its pictures.
 	thrown *impact.Effects
 	frames impact.Frames
+	// telegraphs are the enemy attacks shown on the ground this frame, at
+	// the time telegraphNow on the same clock as their start. Nothing
+	// fills them yet: the game has no creatures. See "Telegraphs" in
+	// docs/ui.md.
+	telegraphs   []telegraph.Telegraph
+	telegraphNow float64
 
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
@@ -436,6 +443,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	if s.thrown != nil {
 		s.thrown.Draw(lens, &s.frames)
 	}
+	// Over the ground and its cracks, under the pieces thrown up (which
+	// wrote their depth above) and behind the bodies drawn before.
+	telegraph.Draw(s.telegraphs, s.telegraphNow)
 	if s.ground != nil {
 		s.ground.Draw()
 	}

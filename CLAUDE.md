@@ -28,7 +28,9 @@ game design, the architecture decisions, and the roadmap.
   from five sides. `-motion slash` (or chop, thrust, block, cast) shows an
   action with its hit moment and reach. `-item NAME` shows a weapon alone and
   `-hold NAME` puts it in the hand. `-focus head` gives a close-up. `-model Cinderhound` shows a creature
-  (movements: stand, walk, run, turn, bite). With no `-out` it opens a
+  (movements: stand, walk, run, turn, bite); add `-telegraph` to the bite for
+  the enemy ground telegraph, and `-telegraphs FILE` saves a sheet of every
+  designed telegraph from above. With no `-out` it opens a
   window; `-snap /tmp/window.png` saves a picture of that window and exits.
   See `docs/playground.md`.
 
