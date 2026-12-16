@@ -7,8 +7,8 @@ import (
 )
 
 // How the player's own hits are felt: the body holds for a moment when a
-// blow lands (hit-stop), and the view shakes. See issue #87 and "Combat
-// impact" in docs/ui.md.
+// blow lands (hit-stop), and the view shakes. "Reduced motion" in Settings
+// turns both off. See issues #87 and #88, and "Combat impact" in docs/ui.md.
 
 // hitKind is how hard a hit lands.
 type hitKind int
@@ -33,6 +33,15 @@ type impact struct {
 	shake float64 // the shake at its start, in pixels at 720 high
 	last  float64 // seconds the whole shake takes
 	age   float64 // seconds since it began
+}
+
+// feel starts the feel of the player's own hit, unless reduced motion is
+// on: then the body does not hold and the view does not shake.
+func (g *game) feel(k hitKind) {
+	if g.settings.ReducedMotion {
+		return
+	}
+	g.impact.kick(k)
 }
 
 // kick starts the feel of a hit. A harder hit takes over from a softer

@@ -9,7 +9,8 @@ import (
 )
 
 // The game menu: Esc opens it over the world instead of quitting. It holds
-// Resume and Save and Exit, and rows for what is not built yet. It never
+// Resume, the panes, Settings and Save and Exit. A row not built yet would
+// show dimmed, "Coming soon". It never
 // pauses the server or other players: only the player's own body stops.
 // The design is issue #88; see "Game menu" in docs/ui.md.
 
@@ -35,7 +36,7 @@ var menuRow = [menuRows]struct {
 	rowProgress:     {"Progress", ui.IconChart, true},
 	rowAchievements: {"Achievements", ui.IconTrophy, true},
 	rowChallenges:   {"Challenges", ui.IconFlag, true},
-	rowSettings:     {"Settings", ui.IconGear, false},
+	rowSettings:     {"Settings", ui.IconGear, true},
 	rowExit:         {"Save and Exit", ui.IconDoor, true},
 }
 
@@ -51,6 +52,8 @@ type gameMenu struct {
 	pane    int  // which pane shows: the hub or the Codex
 	codex   codexView
 	goals   goalsView
+	set     settingsView
+	age     float64 // seconds since Esc opened the menu, for its fade; menuFade when whole
 }
 
 // where says where the player plays, which says what leaving does.
@@ -97,6 +100,8 @@ func (g *game) escape() {
 		g.menu.pane, g.menu.row = paneHub, rowAchievements
 	case g.menu.open && g.menu.pane == paneChallenges:
 		g.menu.pane, g.menu.row = paneHub, rowChallenges
+	case g.menu.open && g.menu.pane == paneSettings:
+		g.menu.pane, g.menu.row = paneHub, rowSettings
 	case g.menu.asking:
 		g.menu.asking, g.menu.row = false, rowExit
 	case g.menu.open:
@@ -105,6 +110,9 @@ func (g *game) escape() {
 		g.closeMenu()
 	default:
 		g.menu = gameMenu{open: true, row: rowResume, unsaved: g.menu.unsaved}
+		if g.settings.ReducedMotion {
+			g.menu.age = menuFade // no fade: the menu opens at once
+		}
 		g.fight.PutAway()
 	}
 }
@@ -140,6 +148,9 @@ func (g *game) press(k menuKeys) {
 		return // nothing to move over: Esc goes back
 	case paneAchievements, paneChallenges:
 		g.pressGoals(k)
+		return
+	case paneSettings:
+		g.pressSettings(k)
 		return
 	}
 	if m.pane == paneCodex {
@@ -198,6 +209,8 @@ func (g *game) choose(row int) {
 		g.menu.pane = paneAchievements
 	case rowChallenges:
 		g.menu.pane = paneChallenges
+	case rowSettings:
+		g.openSettings()
 	case rowExit:
 		g.menu.asking, g.menu.leave = true, false // Stay has the keys
 	}
@@ -284,6 +297,9 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 		return
 	case paneChallenges:
 		s.drawChallenges(g)
+		return
+	case paneSettings:
+		s.drawSettings(g)
 		return
 	}
 	rowH := menuRowHeight(k.H())
