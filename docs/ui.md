@@ -257,8 +257,12 @@ Build order, as given:
   never breaks or places a block, and the world is not aimed at while the
   pointer is on a slot. The kit reads no key for this (`Kit.Hovers`), so
   Tab and typing stay the game's. Hover shows at once; the design's 80 ms
-  ease is not built. **Open:** whether a click on a fighting-bar slot aims
-  its skill. Until that is decided the fighting bar only shows.
+  ease is not built.
+- **The fighting bar takes the pointer too** (design answer on #81): a
+  skill's slot looks hovered the same way, and a left click on it aims
+  that skill, as its number key does (not during its wait). A click that
+  begins on any slot of the bar never swings, and a right click there
+  puts nothing away. An empty slot does nothing.
 
 For both bars:
 

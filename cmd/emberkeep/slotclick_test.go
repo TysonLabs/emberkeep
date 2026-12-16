@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 )
 
 func TestTheSlotUnderAPoint(t *testing.T) {
@@ -69,5 +70,41 @@ func TestThePointerIsFreeOnlyInThirdPersonOnFoot(t *testing.T) {
 	g.third, g.at.menu = true, true
 	if g.pointerFree(false) {
 		t.Error("with a menu open the bar's pointer is free")
+	}
+}
+
+func TestAClickOnASkillSlotAimsItAndNeverSwings(t *testing.T) {
+	g := &game{}
+	g.fight.Hold(combat.SwordAndShield)
+	// A press that began off the bar swings as before.
+	if hit, away := g.fightBarClick(true, false); !hit || away {
+		t.Errorf("off the bar a click gives %v %v", hit, away)
+	}
+	// A left click on the slam's slot aims it, and swings at nothing.
+	g.onSlot = 1
+	if hit, away := g.fightBarClick(true, false); hit || away {
+		t.Errorf("a click on slot 1 gives %v %v", hit, away)
+	}
+	if _, aimed := g.fight.Aimed(); aimed != 1 {
+		t.Errorf("a click on slot 1 aimed %d, want the slam", aimed)
+	}
+	// A right click on the bar puts nothing away.
+	if hit, away := g.fightBarClick(false, true); hit || away {
+		t.Errorf("a right click on the bar gives %v %v", hit, away)
+	}
+	if _, aimed := g.fight.Aimed(); aimed != 1 {
+		t.Error("a right click on the bar put the aimed skill away")
+	}
+	// A slot with no skill yet does nothing, and swings at nothing.
+	g.fight.PutAway()
+	g.onSlot = fightSlots
+	if hit, _ := g.fightBarClick(true, false); hit {
+		t.Error("a click on an empty slot swung")
+	}
+	if _, aimed := g.fight.Aimed(); aimed != 0 {
+		t.Error("a click on an empty slot aimed something")
+	}
+	if barSlots(fighting) != fightSlots || barSlots(building) != len(build.Palette) {
+		t.Error("the bars have the wrong number of slots")
 	}
 }

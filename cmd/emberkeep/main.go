@@ -246,9 +246,9 @@ type game struct {
 	at      travel        // which world the player is in, and the way to another
 
 	slot int // the chosen hotbar slot
-	// onSlot is 1 + the build bar's slot the pointer was on when the
-	// last press began, or 0 for none. A click there picks the slot and
-	// does nothing in the world. See issue #81.
+	// onSlot is 1 + the slot of the bar in use the pointer was on when the
+	// last press began, or 0 for none. A click there picks the slot (or
+	// aims its skill) and does nothing in the world. See issue #81.
 	onSlot int
 	brush  int         // the brush size, in blocks
 	target target      // what the player is aiming at
@@ -817,7 +817,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 
 	if g.third && !g.flying {
 		switch {
-		case !captured && sc.slotUnder(rl.GetMousePosition()) >= 0:
+		case !captured && sc.slotUnder(rl.GetMousePosition(), building) >= 0:
 			g.target = target{} // the pointer is on the bar, not the world
 		case !captured:
 			m := rl.GetMousePosition()
@@ -1165,8 +1165,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if captured {
 					pointer = rl.GetMousePosition()
 					g.onSlot = 0
-					if g.third && !g.flying && g.mode == building {
-						g.onSlot = 1 + sc.slotUnder(pointer)
+					if g.third && !g.flying {
+						g.onSlot = 1 + sc.slotUnder(pointer, g.mode)
 					}
 					if g.third && !g.flying && loading.done() {
 						g.aimAtPointer(float64(pointer.X), float64(pointer.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()))
@@ -1274,7 +1274,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if screenshot == "" || demo || g.mode == fighting || g.menu.open {
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
 			sc.hud.ShowOnly(!g.inMenu())
-			sc.hud.Hovers(g.pointerFree(captured) && g.mode == building)
+			sc.hud.Hovers(g.pointerFree(captured))
 			sc.hud.Begin()
 			// In build mode only what is about building shows. With the
 			// game menu open, nothing else does.
