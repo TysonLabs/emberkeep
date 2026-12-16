@@ -52,7 +52,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/vox` | Reads and writes MagicaVoxel `.vox` files, checking every length in a file it reads. No graphics library dependency |
 | `internal/rig` | A skeleton: bones in a tree, each turning about its joint. Works out where every bone is from how far each is turned. Knows nothing about people, and has no graphics library dependency |
 | `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, and whether a blow lands on a body. The game and the server both use them. No graphics library dependency |
-| `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming. No graphics library dependency |
+| `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, and lays actions over it from their clip files. No graphics library dependency |
+| `data` | The game's data files, built into the program: Codex entries, challenges, and each action's clip file (`data/animation/`, see [Clip files](animation.md)) |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. No graphics library dependency |
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values for now; their form as bytes is not written |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
@@ -284,7 +285,10 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 An action (`internal/pose/action.go`) is laid over the movement: a slash, a
 chop, a thrust, a block, a cast. It takes over the arms and the turn of the
 shoulders, and the legs carry on under it. Each has a wind-up, a strike
-and a recovery, and one moment when its hit lands. `Action.Hits` says
+and a recovery, and one moment when its hit lands. Its timing and its
+poses, as keys at chosen moments, come from a clip file in
+`data/animation/`, built into the game and the server alike (see
+[Clip files](animation.md)); what it hits stays in the code. `Action.Hits` says
 whether a hit reaches a place, from the reach and the shape alone, with
 no graphics: a server can judge a hit with it. The shape is a sector,
 given by `Arc` to each side, or a rectangle from the body's middle,

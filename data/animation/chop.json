@@ -1,0 +1,50 @@
+{
+  "$schema_version": 1,
+  "action": "chop",
+  "layer": "upper",
+  "phases": {
+    "windup_ms": 300,
+    "strike_ms": 130,
+    "recover_ms": 380
+  },
+  "hit_ms": 417,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "start",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 300,
+      "name": "wind-up ends",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 8.594366926962346,
+        "Lean": -6.875493541569878,
+        "ArmR": 148.96902673401408,
+        "ArmOutR": 8.594366926962346,
+        "ElbowR": 63.02535746439057,
+        "Wrist": 28.64788975654116
+      }
+    },
+    {
+      "ms": 430,
+      "name": "strike ends",
+      "ease": "in-out",
+      "joints": {
+        "Twist": -5.729577951308232,
+        "Lean": 16.04281826366305,
+        "ArmR": 54.43099053742821,
+        "ArmOutR": 2.864788975654116,
+        "ElbowR": 11.459155902616464,
+        "Wrist": -71.6197243913529
+      }
+    },
+    {
+      "ms": 810,
+      "name": "end",
+      "joints": {}
+    }
+  ]
+}

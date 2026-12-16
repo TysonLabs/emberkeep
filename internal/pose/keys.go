@@ -1,0 +1,133 @@
+package pose
+
+// Keys: an action's poses at chosen moments. Between two keys each joint
+// moves from its value in the first to its value in the second, with the
+// first key's easing. A key that does not set a joint leaves it to the
+// movement under the action, so an action starts from and goes back to
+// whatever the body was doing. See docs/animation.md.
+
+// Ease is how a joint moves from one key to the next.
+type Ease uint8
+
+const (
+	InOut  Ease = iota // slow at both ends: the game's easing
+	Linear             // at one speed
+	In                 // slow at the start
+	Out                // slow at the end
+	Hold               // stays until the next key, then jumps
+)
+
+// eases are the names of the easings, as a clip file writes them.
+var eases = [...]string{InOut: "in-out", Linear: "linear", In: "in", Out: "out", Hold: "hold"}
+
+func (e Ease) String() string {
+	if int(e) < len(eases) {
+		return eases[e]
+	}
+	return "unknown"
+}
+
+// easeNamed gives an easing by its name.
+func easeNamed(name string) (Ease, bool) {
+	for i, n := range eases {
+		if n == name {
+			return Ease(i), true
+		}
+	}
+	return 0, false
+}
+
+// share gives how far a joint has moved from one key toward the next, a
+// share x of the time between them.
+func (e Ease) share(x float64) float64 {
+	x = clamp(x, 0, 1)
+	switch e {
+	case Linear:
+		return x
+	case In:
+		return x * x
+	case Out:
+		return 1 - (1-x)*(1-x)
+	case Hold:
+		return 0
+	}
+	return ease(x)
+}
+
+// Key is the body at one moment of an action.
+type Key struct {
+	At   float64 // seconds from the start of the action
+	Name string  // what the design calls this moment, if anything
+	Ease Ease    // how the joints move from here to the next key
+	vals [jointCount]float64
+	has  [jointCount]bool
+}
+
+// Value gives a joint the key sets, in degrees or blocks, by its place in
+// Joints. ok is false when the key leaves the joint to the movement.
+func (k *Key) Value(joint int) (v float64, ok bool) {
+	if joint < 0 || joint >= jointCount || !k.has[joint] {
+		return 0, false
+	}
+	return Joints[joint].FromInner(k.vals[joint]), true
+}
+
+// Set makes the key set a joint to a value in degrees or blocks, kept
+// between the joint's least and most.
+func (k *Key) Set(joint int, v float64) {
+	if joint < 0 || joint >= jointCount {
+		return
+	}
+	var p Pose
+	Joints[joint].Set(&p, v)
+	k.vals[joint], k.has[joint] = *Joints[joint].Field(&p), true
+}
+
+// Unset leaves a joint to the movement under the action.
+func (k *Key) Unset(joint int) {
+	if joint >= 0 && joint < jointCount {
+		k.has[joint] = false
+	}
+}
+
+// setsAny reports whether the key sets any of the named joints.
+func (k *Key) setsAny(names ...string) bool {
+	for _, n := range names {
+		if i := JointNamed(n); i >= 0 && k.has[i] {
+			return true
+		}
+	}
+	return false
+}
+
+// lay lays keys over a pose at a time from the start of the action.
+func lay(keys []Key, t float64, p *Pose) {
+	if len(keys) < 2 || t < keys[0].At || t >= keys[len(keys)-1].At {
+		return
+	}
+	i := 0
+	for i+2 < len(keys) && t >= keys[i+1].At {
+		i++
+	}
+	from, to := &keys[i], &keys[i+1]
+	k := from.Ease.share((t - from.At) / (to.At - from.At))
+	under := *p
+	for j := range Joints {
+		if !from.has[j] && !to.has[j] {
+			continue
+		}
+		joint := &Joints[j]
+		base := *joint.Field(&under)
+		at := func(key *Key) float64 {
+			switch {
+			case !key.has[j]:
+				return base
+			case joint.Adds:
+				return base + key.vals[j]
+			}
+			return key.vals[j]
+		}
+		a, b := at(from), at(to)
+		*joint.Field(p) = a + (b-a)*k
+	}
+}

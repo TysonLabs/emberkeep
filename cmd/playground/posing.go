@@ -15,64 +15,35 @@ import (
 // figure in that pose. See issue #131 and "Posing by hand" in
 // docs/playground.md.
 
-// joint is one joint of a person that can be set by hand.
+// joint is one joint of a person that can be set by hand: pose.Joints,
+// the table clip files use too, with the window's names for its parts.
 type joint struct {
 	name   string  // as the design names it in its tables
 	bone   string  // the bone it turns, to mark on the skeleton
 	lo, hi float64 // the least and the most it may be, in degrees, or blocks for a length
 	blocks bool    // a length in blocks, not an angle
 	field  func(p *pose.Pose) *float64
+	of     *pose.Joint
 }
 
-// joints are the joints in the order the window lists them: the body,
-// the head, the weapon arm, the shield arm, the legs, then the whole
-// body. The least and the most follow pose.Pose: a knee, an elbow and an
-// arm out to the side are never below 0.
-var joints = []joint{
-	{"Twist", "torso", -180, 180, false, func(p *pose.Pose) *float64 { return &p.Twist }},
-	{"Lean", "torso", -180, 180, false, func(p *pose.Pose) *float64 { return &p.Lean }},
-	{"Roll", "torso", -180, 180, false, func(p *pose.Pose) *float64 { return &p.Roll }},
-	{"HipTwist", "pelvis", -180, 180, false, func(p *pose.Pose) *float64 { return &p.HipTwist }},
-	{"HeadYaw", "head", -180, 180, false, func(p *pose.Pose) *float64 { return &p.HeadYaw }},
-	{"HeadPitch", "head", -180, 180, false, func(p *pose.Pose) *float64 { return &p.HeadPitch }},
-	{"ArmR", "upper_arm_r", -180, 180, false, func(p *pose.Pose) *float64 { return &p.Arm[pose.Right] }},
-	{"ArmOutR", "upper_arm_r", 0, 180, false, func(p *pose.Pose) *float64 { return &p.ArmOut[pose.Right] }},
-	{"ElbowR", "forearm_r", 0, 180, false, func(p *pose.Pose) *float64 { return &p.Elbow[pose.Right] }},
-	{"Wrist", "hand_r", -180, 180, false, func(p *pose.Pose) *float64 { return &p.Wrist }},
-	{"ArmL", "upper_arm_l", -180, 180, false, func(p *pose.Pose) *float64 { return &p.Arm[pose.Left] }},
-	{"ArmOutL", "upper_arm_l", 0, 180, false, func(p *pose.Pose) *float64 { return &p.ArmOut[pose.Left] }},
-	{"ElbowL", "forearm_l", 0, 180, false, func(p *pose.Pose) *float64 { return &p.Elbow[pose.Left] }},
-	{"HipR", "thigh_r", -180, 180, false, func(p *pose.Pose) *float64 { return &p.Hip[pose.Right] }},
-	{"HipOutR", "thigh_r", -90, 90, false, func(p *pose.Pose) *float64 { return &p.HipOut[pose.Right] }},
-	{"KneeR", "shin_r", 0, 180, false, func(p *pose.Pose) *float64 { return &p.Knee[pose.Right] }},
-	{"HipL", "thigh_l", -180, 180, false, func(p *pose.Pose) *float64 { return &p.Hip[pose.Left] }},
-	{"HipOutL", "thigh_l", -90, 90, false, func(p *pose.Pose) *float64 { return &p.HipOut[pose.Left] }},
-	{"KneeL", "shin_l", 0, 180, false, func(p *pose.Pose) *float64 { return &p.Knee[pose.Left] }},
-	{"Tumble", "root", -360, 360, false, func(p *pose.Pose) *float64 { return &p.Tumble }},
-	{"Hips", "pelvis", 0, 2.5, true, func(p *pose.Pose) *float64 { return &p.Hips }},
-}
+// joints are the joints in the order the window lists them, which is the
+// order of pose.Joints: the body, the head, the weapon arm, the shield
+// arm, the legs, then the whole body.
+var joints = func() []joint {
+	out := make([]joint, len(pose.Joints))
+	for i := range pose.Joints {
+		j := &pose.Joints[i]
+		out[i] = joint{name: j.Name, bone: j.Bone, lo: j.Lo, hi: j.Hi, blocks: j.Blocks, field: j.Field, of: j}
+	}
+	return out
+}()
 
 // value gives a joint's value in a pose, in degrees or blocks.
-func (j joint) value(p *pose.Pose) float64 {
-	v := *j.field(p)
-	if !j.blocks {
-		v *= 180 / math.Pi
-	}
-	return v
-}
+func (j joint) value(p *pose.Pose) float64 { return j.of.Value(p) }
 
 // set sets a joint in a pose to a value in degrees or blocks, kept
 // between its least and its most.
-func (j joint) set(p *pose.Pose, v float64) {
-	if math.IsNaN(v) || math.IsInf(v, 0) {
-		return
-	}
-	v = max(j.lo, min(j.hi, v))
-	if !j.blocks {
-		v *= math.Pi / 180
-	}
-	*j.field(p) = v
-}
+func (j joint) set(p *pose.Pose, v float64) { j.of.Set(p, v) }
 
 // step is how far one press of Left or Right moves a joint: a degree, a
 // tenth with Shift, ten with Control; a hundredth of a block for a

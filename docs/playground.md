@@ -244,8 +244,9 @@ An action is a swing, a block or a spell. It has three parts:
 | `slam` | 0.26 s | 0.12 s | 0.42 s | A straight strip from the body's middle, 6 blocks long and 3 wide. A longer weapon does not change it |
 | `cast` | 0.35 s | 0.16 s | 0.40 s | None yet |
 
-These are first drafts of the shapes and times. They are in
-`internal/pose/action.go`. The game uses two of them, in fighting mode: the
+These are first drafts of the shapes and times. The times and the poses
+are in the clip files in `data/animation/` (see [Clip files](animation.md));
+the shapes are in `internal/pose/action.go`. The game uses two of them, in fighting mode: the
 slash is the basic attack of the sword and shield, and the slam is its
 first skill (see "Fighting" in the README). The server works out what a
 blow lands on at its hit moment.

@@ -10,7 +10,7 @@ func TestEveryActionIsWellMade(t *testing.T) {
 		t.Fatalf("%d actions", len(Actions))
 	}
 	for name, a := range Actions {
-		if a.Name != name || !(a.WindUp > 0 && a.Strike > 0 && a.Recover > 0) || a.HitAt < 0 || a.HitAt > 1 {
+		if a.Name != name || !(a.WindUp > 0 && a.Strike > 0 && a.Recover > 0) || a.Hit < a.WindUp || a.Hit > a.WindUp+a.Strike {
 			t.Errorf("%s: %+v", name, a)
 		}
 		if !a.Arms[Right] && !a.Arms[Left] {
@@ -39,22 +39,28 @@ func TestAnActionGoesThroughItsThreeParts(t *testing.T) {
 		want Phase
 	}{{-1, Idle}, {0, WindUp}, {a.WindUp / 2, WindUp}, {a.WindUp, Striking}, {a.WindUp + a.Strike/2, Striking},
 		{a.WindUp + a.Strike, Recovering}, {a.Length() - 0.001, Recovering}, {a.Length(), Idle}, {99, Idle}} {
-		phase, share, _, w := a.at(c.at)
-		if phase != c.want || share < 0 || share >= 1 || w < 0 || w > 1 {
-			t.Errorf("at %v s: %s, share %v, weight %v; want %s", c.at, phase, share, w, c.want)
+		phase, share := a.at(c.at)
+		if phase != c.want || share < 0 || share >= 1 {
+			t.Errorf("at %v s: %s, share %v; want %s", c.at, phase, share, c.want)
 		}
 	}
-	// The pose is taken over smoothly: nothing at the start, all of it by
-	// the end of the wind-up and through the strike, nothing at the end.
-	_, _, _, start := a.at(0)
-	_, _, g, full := a.at(a.WindUp - 1e-9)
-	_, _, _, end := a.at(a.Length() - 1e-9)
-	if start != 0 || full < 0.999 || end > 0.001 || g != a.Wound {
-		t.Errorf("weights %v, %v, %v", start, full, end)
+	// The pose is taken over smoothly: the movement's at the start, the
+	// wind-up's key at the end of the wind-up, half way between the keys
+	// in the strike, and the movement's again at the end.
+	twist := JointNamed("Twist")
+	wound, _ := a.Keys[1].Value(twist)
+	struck, _ := a.Keys[2].Value(twist)
+	at := func(t float64) float64 {
+		p := Pose{Twist: 0.1}
+		lay(a.Keys, t, &p)
+		return Joints[twist].Value(&p)
 	}
-	_, _, mid, _ := a.at(a.WindUp + a.Strike/2)
-	if !(mid.Twist < a.Wound.Twist && mid.Twist > a.Struck.Twist) {
-		t.Errorf("half way through the strike the twist is %v", mid.Twist)
+	under := Joints[twist].FromInner(0.1)
+	if math.Abs(at(0)-under) > 1e-9 || math.Abs(at(a.WindUp-1e-9)-wound) > 1e-4 || math.Abs(at(a.Length()-1e-9)-under) > 1e-4 {
+		t.Errorf("the twist is %v, %v, %v; want %v, %v, %v", at(0), at(a.WindUp-1e-9), at(a.Length()-1e-9), under, wound, under)
+	}
+	if mid := at(a.WindUp + a.Strike/2); !(mid < wound && mid > struck) {
+		t.Errorf("half way through the strike the twist is %v", mid)
 	}
 	if Striking.String() != "strike" || Idle.String() != "idle" {
 		t.Error("the parts are named wrongly")

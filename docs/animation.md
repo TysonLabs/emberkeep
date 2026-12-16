@@ -1,0 +1,143 @@
+# Clip files
+
+An action's timing and its poses are kept in a clip file: one JSON file
+per action, in `data/animation/`. The game, the server and the playground
+are all built with the same files, so they play the same action and land
+its hit at the same moment. This is phase 2 of issue #131.
+
+What an action hits (its reach, and the arc or width of its shape) stays
+in the code (`internal/pose/action.go`), not in the file. Walking,
+running, jumping and the dodge roll stay as code too: clips are for
+actions.
+
+## The files
+
+| File | Action |
+|---|---|
+| `slash.json` | The sword's sweep: the basic attack of the sword and shield |
+| `chop.json` | An overhead chop |
+| `thrust.json` | A thrust straight ahead |
+| `block.json` | The shield held up |
+| `slam.json` | The shield driven forward: the sword and shield's first skill |
+| `cast.json` | A spell cast with both hands |
+
+There is one file for each action, and none for an action that does not
+exist. The game will not start if one is missing.
+
+## A clip
+
+```json
+{
+  "$schema_version": 1,
+  "action": "slash",
+  "layer": "upper",
+  "phases": {
+    "windup_ms": 220,
+    "strike_ms": 140,
+    "recover_ms": 300
+  },
+  "hit_ms": 332,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "start",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 220,
+      "name": "wind-up ends",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 42.97183463481174,
+        "ArmR": 28.64788975654116
+      }
+    },
+    {
+      "ms": 660,
+      "name": "end",
+      "joints": {}
+    }
+  ]
+}
+```
+
+| Field | What it is |
+|---|---|
+| `$schema_version` | The version of this format: `1` |
+| `action` | The action's name. The file is named after it: `slash.json` |
+| `layer` | `upper`: the action is laid over the upper body, and the legs carry on walking or standing under it. `full`: it may set the legs and the hips too |
+| `phases` | How long the wind-up, the strike and the recovery last, in milliseconds. Each is above 0 |
+| `hit_ms` | When the hit lands, in milliseconds from the start. It is in the strike. Every action has it, even one that reaches nothing, such as the block |
+| `keys` | The body at chosen moments, in time order. At least two |
+
+Each key has:
+
+| Field | What it is |
+|---|---|
+| `ms` | When, in milliseconds from the start. The first key is at 0 and the last at the end of the action (the three phases added) |
+| `name` | What the design calls this moment. It can be left out |
+| `ease` | How the joints move from this key to the next: `in-out` (slow at both ends, the game's easing), `linear`, `in` (slow at the start), `out` (slow at the end) or `hold` (stays until the next key). The last key has none |
+| `joints` | The joints the key sets. Write `{}` for a key that sets none |
+
+## Joints
+
+Joints have the names, the signs and the units of the playground's pose
+editor and of the design's tables: degrees, and `Hips` in blocks. A pose
+copied from the editor goes straight into a key.
+
+| Joint | Least | Most | Layer |
+|---|---|---|---|
+| `Twist`, `Roll`, `HeadYaw`, `HeadPitch`, `ArmR`, `ArmL`, `Wrist` | −180 | 180 | upper or full |
+| `Lean` | −180 | 180 | upper or full. Added to the lean of the movement under the action, so an action leans on top of a run |
+| `ArmOutR`, `ArmOutL`, `ElbowR`, `ElbowL` | 0 | 180 | upper or full |
+| `HipTwist`, `HipR`, `HipL` | −180 | 180 | full only |
+| `HipOutR`, `HipOutL` | −90 | 90 | full only |
+| `KneeR`, `KneeL` | 0 | 180 | full only |
+| `Tumble` | −360 | 360 | full only |
+| `Hips` | 0 | 2.5 blocks | full only |
+
+**A joint left out of a key is not set.** It follows the movement under
+the action: the walk, the stand, or later the Ready stance. So an action
+whose first and last keys set no joints starts from whatever the body was
+doing and goes back to it. Between two keys a joint moves from its value
+in the first to its value in the second, with the first key's easing.
+
+An action takes over an arm when any key sets that arm's `Arm`, `ArmOut`
+or `Elbow`.
+
+## What is checked
+
+A clip file is checked when the program starts. Anything wrong stops the
+program with a message that names the file and the key:
+
+- a field that is missing, misspelled, unknown, or written twice;
+- a version other than 1;
+- an action that does not match the file's name, or does not exist;
+- a time that is not above 0, a hit outside the strike, keys out of
+  order, or a first or last key in the wrong place;
+- a joint that does not exist, a value outside the joint's least and
+  most, or a leg joint in an `upper` layer;
+- a missing `ease`, an unknown one, or an `ease` on the last key;
+- anything after the clip.
+
+A file is never half used.
+
+## Readable in git
+
+The playground writes a clip the same way every time: the fields in the
+order above, the keys in time order, each key's joints in the order of the
+table above, and two spaces for each level. Each number is written as
+short as it can be while reading back exactly as it was held. A test
+checks that reading each file and writing it back gives the same bytes.
+
+The first files hold the actions exactly as the code held them before.
+Their angles were in radians, so most have many decimals. A value typed in
+the pose editor is written as typed.
+
+## Changing a clip
+
+Until the playground can save clips, edit the JSON and rebuild. A test
+(`TestTheClipFilesPlayAsTheGameDid` in `internal/pose`) checks that each
+file still plays exactly as the code did before clip files. When an action
+is re-posed on purpose, take it out of that test's `legacy` table.
