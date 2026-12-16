@@ -459,7 +459,8 @@ Other:
 Combat is built in part: fighting mode, a basic swing and the shield
 slam of the sword and shield, with its cone shown on the ground, tried on
 a target dummy in the training grounds. There are no enemies yet. The
-rest of this section is the decided direction. It replaces an earlier
+rest of this section is the decided direction. "Skill-shot rules v1"
+below are the basic rules every attack is built from. It replaces an earlier
 plan of tab targeting with some ground skills.
 
 - **Every skill is an aimed shape.** A skill covers a shape on the ground: a
@@ -496,6 +497,138 @@ Why: aimed combat is active and its skill is easy to see, it suits a world
 of blocks, and co-op fights against monsters forgive network delay. It
 costs more to build than targeted skills: shapes to draw and test, a dodge,
 and more care for each monster.
+
+### Skill-shot rules v1
+
+Decided by the design lead on 15 December 2026, at the owner's request
+(issue #121). Every attack is built from these rules, for players and
+enemies alike. The source is `design/combat/skillshot_rules.md` on the
+design branch. New reach values come from issue #120. WildStar was
+studied for principles only: mobile melee, a trade-off between range,
+mobility and damage, and telegraphs that exist so players can move.
+Nothing is copied.
+
+**1. Units and measuring**
+
+- Distances are in blocks. One block is 0.5 m.
+- Range is measured from the middle of the caster's body.
+- Vertical reach is ±3 blocks.
+- A target is hit if any part of its width is inside the shape.
+
+**2. Shapes.** Only five shapes are allowed: a circle (around the caster
+or at a point), a sector (cone), a rectangle (a line from the body), a
+ring (a donut with a safe middle) and a projectile (a moving shot with a
+width). Any other shape needs a design decision.
+
+**3. Range bands.** Every skill names its band.
+
+| Band | Reach from the body's middle |
+|---|---|
+| Melee | 0–6 blocks |
+| Mid | 6–16 blocks |
+| Long | 16–32 blocks |
+
+Examples from issue #120, all melee:
+
+| Attack | Shape | Size |
+|---|---|---|
+| Slash | Sector | 4.5 blocks, 130° |
+| Chop | Sector | 4.0 blocks, 50° |
+| Thrust | Sector | 5.0 blocks, 30° |
+| Shield slam | Rectangle | 6 blocks long × 3 blocks wide |
+
+**4. Size floors, so shapes stay readable**
+
+- A circle's radius is at least 1.5 blocks.
+- A rectangle or a projectile is at least 1.0 block wide.
+- A sector is at least 25°.
+- An enemy shape always leaves a safe spot the player can reach.
+
+**5. Telegraphs**
+
+- Every shape draws its ground outline with a double edge: #14110F
+  outside and #FFF4DC inside (style D1).
+  - Friendly: gold #D9A441, a solid edge.
+  - Enemy: ember #FF8A24, a spiked edge and stripes.
+  - Healing: sky #58C4FF, a dashed edge and a plus.
+- An enemy telegraph appears at the start of the wind-up. Its fill grows
+  from the middle out, and the hit lands when the fill is full.
+- An enemy wind-up is at least 600 ms in the spring tier, and never under
+  400 ms in any tier.
+- A player skill shows its outline while aimed, and flashes it on release.
+
+**6. Aiming**
+
+- A click on a skill's slot, or its key, aims the skill. Releasing or
+  confirming fires it (issue #81).
+- A directional shape faces the mouse or the stick.
+- A point circle follows the cursor, held to the skill's maximum range.
+- A right click or Esc cancels the aim. No cooldown is spent.
+
+**7. Moving while attacking**
+
+- Players can always move during melee skills.
+- A wind-up longer than 500 ms slows the player to 50%; it does not stop
+  them.
+- No player skill holds the player in place for more than 300 ms.
+
+**8. Projectiles**
+
+- Enemy projectiles travel 10–14 blocks/s, so they can be dodged.
+- Player projectiles travel 30 blocks/s.
+- Projectiles stop on solid blocks.
+- Ground shapes are not blocked by walls in v1.
+
+**9. Friendly fire.** There is no friendly fire. Healing shapes affect
+allies only.
+
+**10. Trade-offs**
+
+- A longer range, a bigger shape or a shorter wind-up is paid for with
+  less damage, a longer cooldown or a longer recovery.
+- No skill is best at everything.
+- Enemy melee reaches at most 3.5 blocks, less than the player's swing.
+
+**11. Dodge.** A dodge roll gets the player out of shapes. The dodge
+rules do not change. These rules define no invulnerability frames.
+
+**12. Spec template.** Every new skill or enemy attack fills in this
+table. Mark an unknown field TBD; do not invent timings.
+
+| Field | Example: Shield slam |
+|---|---|
+| Name | Shield slam |
+| Who uses it | Player |
+| Shape | Rectangle, from the body's middle |
+| Size | 6 blocks long × 3 blocks wide |
+| Range band | Melee |
+| Wind-up ms | TBD |
+| Active ms | TBD |
+| Recovery ms | TBD |
+| Cooldown | TBD |
+| Moving while casting | TBD |
+| Damage tier | TBD |
+| Telegraph colour | Friendly: gold #D9A441, solid edge |
+| Sound cue | TBD |
+| Age-6 readability notes | A straight strip, clearly different from the swing's sector (issue #120) |
+
+#### Where the game stands against the rules
+
+Checked against the code on 16 December 2026. Rows marked "Differs" are
+work, not decisions to reopen.
+
+| Rule | Today | |
+|---|---|---|
+| 1. Units, ±3 blocks, any part of the width | Blocks are 0.5 m. A blow lands within 3 blocks up or down (`combat.Tall`), and reaches a body at its nearest part (`combat.Lands`) | Matches |
+| 3. Swing (Slash) | 2.8 blocks (1.3 + the sword's 1.5), about 115° | Differs: #120 |
+| 3. Chop and Thrust | Exist as poses (2.8 blocks, about 40°; 3.0 blocks, about 25°). No skill uses them yet | Differs: #120 |
+| 3. Shield slam | A sector of 3.2 blocks, about 92° | Differs: #120 makes it a rectangle |
+| 5. Friendly outline | Gold double edge while aimed (issue #80) | Matches. The flash on release is not built |
+| 6. Aim and fire | Key or slot click aims; a left click fires; a right click or Esc cancels, with no cooldown spent | Matches |
+| 6. Facing | Shapes face the way the character faces, not the mouse | Differs in third person |
+| 7. Moving | Walking does not stop during a blow | Matches |
+| 2, 4, 5 (enemy), 8, 9 | No enemies, projectiles, rings or heals yet | Not built |
+| 8.4 Walls | Ground shapes pass through walls | Matches v1 |
 
 Each weapon gets shapes of its own. These are examples to show the shape;
 the real lists are not decided.
