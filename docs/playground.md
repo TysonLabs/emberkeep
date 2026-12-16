@@ -281,7 +281,9 @@ To move the arms, open the effect settings (**T**): the rows "first
 person: right" and "first person: left" are the numbers of
 `viewmodel/viewmodel.json` (see "The first-person view" in
 [Clip files](animation.md)), with the same sliders, typing, undo and Save.
-The rows "first person: motion" are its bob, sway and Reduced motion
+The rows "first person: shield grip" move the shield on the left hand,
+in first person only (see "The shield grip" in [Clip
+files](animation.md)). The rows "first person: motion" are its bob, sway and Reduced motion
 numbers; watch them with `ready run`, `ready sprint` or `ready`, and M.
 Posing (P) holds the arms still.
 Saving the placement alone writes only `viewmodel/viewmodel.json`.

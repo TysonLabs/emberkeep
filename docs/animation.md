@@ -239,6 +239,26 @@ attack's arm joints keep their whole travel.
 | `roll` | −180 | 180 | Degrees: rolls the arm's top out to its own side |
 | `scale` | 0.25 | 3 | The arm and what it holds, bigger or smaller |
 
+**The shield grip.** An optional `shield_grip` block moves the shield on
+the hand that carries it, in first person only, so the fist sits behind
+the shield instead of showing through its face as a lump (#131, gap 6).
+Third person keeps the shield where it was. A file without the block
+moves nothing.
+
+```json
+"shield_grip": { "out": 7, "up": 0, "side": 0 }
+```
+
+| Field | Least | Most | What it is |
+|---|---|---|---|
+| `out` | −8 | 8 | Voxels (1/16 block, times the arm's `scale`) toward the shield's face: in front of the fist. At 7 the Ironbound fist is hidden on the Slam hit; at 6 a few of its voxels still show through |
+| `up` | −8 | 8 | Voxels along the shield's face, up the shield as it was sculpted |
+| `side` | −8 | 8 | Voxels across the shield's face |
+
+Moving the shield toward the camera makes it bigger on screen, so set the
+grip together with the left arm's place: the "shield on screen" readout
+shows the result.
+
 The turns are mirrored for the left arm, so the same numbers on both arms
 are a mirror image. The camera is the game's: at the eye, 2.69 blocks above
 the feet, with a 70° field of view up and down.

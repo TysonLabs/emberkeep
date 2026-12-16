@@ -90,3 +90,38 @@ func TestTheShieldBoxIsInTheLeftHand(t *testing.T) {
 
 func dist(a, b [3]float64) float64 { return math.Sqrt(sq(a[0]-b[0]) + sq(a[1]-b[1]) + sq(a[2]-b[2])) }
 func sq(v float64) float64         { return v * v }
+
+// The viewmodel's shield grip moves the shield on the hand, along its own
+// frame and by the arm's scale, in first person only: the hand and the
+// sword stay, and the item keeps where third person holds it.
+func TestTheShieldGripMovesTheShieldOnly(t *testing.T) {
+	f := firstPerson(t)
+	shieldWas, _ := f.ItemCorners(OffHand)
+	swordWas, _ := f.ItemCorners(MainHand)
+	hand := f.place()[pose.BoneHandL]
+	heldWas := f.Off.at
+	f.View.ShieldGrip = viewmodel.Grip{Out: 7, Up: 1, Side: -2}
+	shield, _ := f.ItemCorners(OffHand)
+	sword, _ := f.ItemCorners(MainHand)
+	want := hand.Then(f.Off.at).Then(rig.Shift(-2*vox, 1*vox, 7*vox))
+	for i := range shield {
+		lo := f.Off.Lo
+		for k := range 3 {
+			if i&(1<<k) != 0 {
+				lo[k] = f.Off.Hi[k]
+			}
+		}
+		if d := dist(shield[i], want.Apply(lo)); d > 1e-9 {
+			t.Fatalf("corner %d is %v blocks from where the grip puts it", i, d)
+		}
+	}
+	if d := dist(shield[0], shieldWas[0]); !(d > 7*vox*f.View.Left.Scale*0.99) {
+		t.Errorf("the shield moved %v blocks, want 7 voxels and more at scale %v", d, f.View.Left.Scale)
+	}
+	if sword != swordWas || f.place()[pose.BoneHandL] != hand {
+		t.Error("the grip moved the sword or the hand")
+	}
+	if f.Off.at != heldWas {
+		t.Error("the grip changed how third person holds the shield")
+	}
+}
