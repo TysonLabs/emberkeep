@@ -1,6 +1,6 @@
 # Ember ground telegraphs v1: Sparring playtest (EMB-16)
 
-Proposal, 16 December 2026, head of design. Nothing here is built yet.
+Status: **approved by Tyson, 2026-12-16** ("love it"). Nothing here is built yet.
 
 **Change note, 16 December 2026 (head of design review):** the flash got hotter, not paler. The old flash (#FFD27A fill, #FFF1C2 edge) was pale cream and had less contrast on sand than the 50% frame, so the most dangerous moment read the weakest. Now the flash fill is #FF5A1F at 75%, the pale inner line doubles to 0.10 blocks during the flash, the ember line and spikes turn #FF5A1F, and the 100% hit frame is the same as the flash. The pale leading edge is removed from the rectangles. See section 4a for the contrast check.
 
