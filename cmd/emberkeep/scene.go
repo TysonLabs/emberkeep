@@ -153,6 +153,8 @@ type scene struct {
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
 	hud *ui.Kit
+	// menuLayer is what the game menu is drawn into while it fades in.
+	menuLayer menuLayer
 	// border is how far the land border's label has faded in, 0 to 1.
 	border float32
 
@@ -239,6 +241,7 @@ func (s *scene) unload() {
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
 	s.dust.unload()
 	s.cracks.unload()
+	s.menuLayer.unload()
 }
 
 // setLand tells the block shader which hexagons are placed, so that it draws

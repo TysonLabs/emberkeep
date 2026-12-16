@@ -63,7 +63,7 @@ func TestEscClosesTheHearthMenuFirst(t *testing.T) {
 	}
 }
 
-func TestTheKeysSkipRowsNotBuilt(t *testing.T) {
+func TestTheKeysMoveOverEveryRow(t *testing.T) {
 	g := fighter()
 	g.escape()
 	g.press(menuKeys{down: true})
@@ -77,8 +77,12 @@ func TestTheKeysSkipRowsNotBuilt(t *testing.T) {
 	g.press(menuKeys{down: true})
 	g.press(menuKeys{down: true})
 	g.press(menuKeys{down: true})
+	if g.menu.row != rowSettings {
+		t.Fatalf("Down past Challenges went to row %d, want Settings", g.menu.row)
+	}
+	g.press(menuKeys{down: true})
 	if g.menu.row != rowExit {
-		t.Fatalf("Down past Challenges went to row %d, want Save and Exit (Settings is not built)", g.menu.row)
+		t.Fatalf("Down from Settings went to row %d, want Save and Exit", g.menu.row)
 	}
 	g.press(menuKeys{down: true})
 	if g.menu.row != rowResume {
@@ -88,16 +92,27 @@ func TestTheKeysSkipRowsNotBuilt(t *testing.T) {
 	if g.menu.row != rowExit {
 		t.Errorf("Shift+Tab from Resume went to %d", g.menu.row)
 	}
-	g.choose(rowSettings)
-	if g.menu.row != rowExit || g.menu.asking {
-		t.Error("a row not built yet could be chosen")
-	}
-	for i := 0; i < 5; i++ { // Save and Exit up to Resume, past Settings
+	for i := 0; i < 6; i++ { // Save and Exit up to Resume
 		g.press(menuKeys{up: true})
 	}
 	g.press(menuKeys{choose: true})
 	if g.menu.open {
 		t.Error("Enter on Resume did not go back to play")
+	}
+}
+
+func TestARowNotBuiltIsSkipped(t *testing.T) {
+	was := menuRow[rowSettings].works
+	menuRow[rowSettings].works = false
+	defer func() { menuRow[rowSettings].works = was }()
+	if got := nextRow(rowChallenges, 1); got != rowExit {
+		t.Errorf("Down past Challenges went to row %d, want Save and Exit", got)
+	}
+	g := fighter()
+	g.escape()
+	g.choose(rowSettings)
+	if g.menu.pane != paneHub || g.menu.row != rowResume {
+		t.Error("a row not built yet could be chosen")
 	}
 }
 

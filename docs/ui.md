@@ -129,7 +129,9 @@ change here, in one place.
 | `hoverScale` | up to 1.04 |
 | `fade` | 120 ms for a panel opening or closing |
 
-"Reduced motion" in Settings turns off scaling, sweeps and fades.
+"Reduced motion" in Settings turns off motion. Today it turns off the
+camera shake, the hit-stop and the game menu's 120 ms fade (issue #88).
+Hover scaling and the dodge sweep do not follow it yet.
 
 ## Interaction
 
@@ -361,6 +363,9 @@ flash, and step 3, crack decals.
   screen whatever the window's size, and fades to nothing over its time.
   A harder hit takes over from a softer one; a softer one never cuts a
   harder one short.
+- **Reduced motion** in Settings turns off the hit-stop and the shake.
+  The body never holds and the view never shakes. Turning it on stops a
+  shake under way. Debris, dust, the flash and cracks still show.
 - **Debris** (`cmd/emberkeep/effects.go`): a slam that lands throws 10
   small cubes (1/8, 1.5/8 or 2/8 block) from the squares of its shape,
   in the colour of the block under each (`atlas.Average` of its top),
@@ -391,8 +396,7 @@ flash, and step 3, crack decals.
   pieces when it meets the ground (a swing never meets the ground yet),
   throwing pieces away from the camera's side, the light hit's stage 1
   crack (a swing never meets the ground yet), real chips that mend, the
-  mend shimmer, the low effects setting, sounds, and the reduced-motion
-  setting that turns the shake and the hold off.
+  mend shimmer, the low effects setting, and sounds.
 
 ### Hit feedback
 
@@ -478,11 +482,18 @@ in `cmd/internal/ui/menu.go`.
   shielded: it can still be hit. The HUD is hidden and a 45% black covers
   the world. The mouse is freed, and given back as it was on closing. The
   click that closes the menu is not also a blow or a block.
+- **Fade:** when Esc opens the menu, the black cover and the menu fade in
+  together over 120 ms. Closing is instant, and going between the hub and
+  a pane does not fade. With reduced motion on, the menu opens at once.
+  While it fades, the menu is drawn into a picture the size of the window
+  and laid over the world at the fade's opacity (`menuLayer` in
+  `cmd/emberkeep/settings.go`).
 - **Hub:** 640 wide and solid, centred. The title MENU with a rule and a
   small flame, a strip with the player's name and where they play, and
   seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
-  (dimmed and tagged "Coming soon"; the keys skip it and clicks do
-  nothing) and Save and Exit, in danger colours, 16 more below.
+  and Save and Exit, in danger colours, 16 more below. A row that is not
+  built yet shows dimmed and tagged "Coming soon"; the keys skip it and
+  clicks do nothing. Every row works today.
   Rows are 56 tall and shrink to fit a short window, never below 44.
 - **Keys:** Up and Down, or Tab and Shift+Tab, move over the rows that
   work. Enter or Space chooses. A click on a row chooses it. Key hints
@@ -497,10 +508,10 @@ in `cmd/internal/ui/menu.go`.
   there; a world inside the game (no `-join`) is not saved, so the row
   reads "Exit" and the question says "This world won't be saved."
 - `-screenshot … -menu hub` or `-menu ask` takes a picture of either.
-- **Not built:** the 120 ms fade (it opens at once, as reduced motion
-  would), the title's letter spacing, the panel's nine-slice picture (the
-  kit's gold-cornered frame stands in), gamepad keys, and the panes behind
-  the Settings pane.
+  `-menu settings` shows the Settings pane (see "Settings").
+- **Not built:** a fade when the menu closes (it closes at once), the
+  title's letter spacing, the panel's nine-slice picture (the kit's
+  gold-cornered frame stands in), and gamepad keys.
 
 ### Progress
 
@@ -611,6 +622,29 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
   docs/codex.md), and gamepad keys.
 
 ### Settings
+
+**Built (issue #88):** the Settings pane of the game menu, with one
+setting. Code: `cmd/emberkeep/settings.go`.
+
+- The same frame as the other panes, titled SETTINGS. Under the heading
+  MOTION is one row: **Reduced motion**, with two buttons, Off and On.
+  The chosen one is gold. It is off by default.
+- A dim line under the row says what it does: "Turns off screen shake,
+  the pause on a hit, and menu fades." Below that: "More settings are
+  coming."
+- **Keys:** Up, Down and Tab move between settings (there is one today).
+  Left picks Off, Right picks On, and Enter or Space changes the setting.
+  A click on Off or On picks it. Esc or Back goes back to the hub, on the
+  Settings row.
+- A change takes effect at once and is kept at once in `settings.json`,
+  beside `window.json` in the game's folder, for example
+  `{"reduced_motion":true}`. The file is replaced in one step. A missing
+  or broken file gives the defaults. A picture (`-screenshot`) or a
+  measurement (`-bench`) does not read or write the file.
+- `-screenshot … -menu settings` takes a picture.
+- **Not built:** every other setting below.
+
+**The plan:**
 
 - **Categories:** Gameplay, Controls, Graphics, Audio, Accessibility.
 - Sliders and toggles preview at once where they can, above all graphics

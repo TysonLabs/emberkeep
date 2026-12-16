@@ -257,7 +257,7 @@ func (g *game) hurts(e proto.Hurt) {
 		if g.blow > 0 {
 			k = heavyHit
 		}
-		g.impact.kick(k)
+		g.feel(k)
 		g.thrown.dust(t.pos, hitThrow[k].puffs)
 	}
 }
