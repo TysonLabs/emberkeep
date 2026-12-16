@@ -26,13 +26,14 @@ const (
 	spotHome spot = iota
 	spotWorlds
 	spotFriends
+	spotNews
 	spotSettings
 	spots
 )
 
 var (
-	spotNames = [spots]string{"Home", "Worlds", "Friends", "Settings"}
-	spotIcons = [spots]kit.Icon{kit.IconHome, kit.IconBlock, kit.IconFriends, kit.IconGear}
+	spotNames = [spots]string{"Home", "Worlds", "Friends", "What's new", "Settings"}
+	spotIcons = [spots]kit.Icon{kit.IconHome, kit.IconBlock, kit.IconFriends, kit.IconBook, kit.IconGear}
 )
 
 // spotOf gives the spot a screen belongs to.
@@ -42,6 +43,8 @@ func spotOf(at screen) spot {
 		return spotWorlds
 	case atJoin, atHost, atHosting:
 		return spotFriends
+	case atNews:
+		return spotNews
 	case atFiles:
 		return spotSettings
 	}
@@ -65,6 +68,8 @@ func (u *ui) goTo(p spot) {
 		} else {
 			u.show(atJoin)
 		}
+	case spotNews:
+		u.openNews()
 	case spotSettings:
 		u.show(atFiles)
 	}
@@ -294,6 +299,8 @@ func (u *ui) hints() {
 		pairs = [][2]string{{"Enter", "Play"}, {"Esc", "Home"}}
 	case atWorlds:
 		pairs = [][2]string{{"Enter", "Play"}, {"arrows", "Choose"}, {"Esc", "Home"}}
+	case atNews:
+		pairs = [][2]string{{"arrows", "Choose"}, {"Esc", "Home"}}
 	case atWorldName:
 		pairs = [][2]string{{"Enter", "OK"}, {"Esc", "Worlds"}}
 	}

@@ -5,7 +5,7 @@ starts it: alone, on a server it starts on this computer, or on someone
 else's server. A player downloads the launcher once. After that the
 launcher keeps the game, the server program and itself current.
 
-![The launcher's Home: a sidebar with Home, Worlds, Friends and Settings, the player and the version; a greeting; the chosen world with a large PLAY; a card with HOST A GAME and JOIN A FRIEND; and two servers joined before](images/launcher.png)
+![The launcher's Home: a sidebar with Home, Worlds, Friends, What's new and Settings, the player and the version; a greeting; the chosen world with a large PLAY; a WHAT'S NEW card with the newest version, its title, its first new thing and "See all updates"; and a card with HOST A GAME and JOIN A FRIEND](images/launcher.png)
 
 **Status.** Built and in use. The first release is 0.1.0, on the
 [releases page](https://github.com/TysonLabs/emberkeep/releases). A launcher
@@ -165,8 +165,55 @@ make build
 | `-dir <folder>` | Keep the game in this folder |
 | `-from <address>` | Ask this address for releases. It must be `https`, except an address on this computer. A redirect to an address that breaks this rule is not followed |
 | `-snap <file>` | Save a picture of the window once the check has ended, and exit |
-| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `name` (the first start), `join` (Friends), `files`, `backups`, `worlds`, `hosting`, which starts a server for the picture, or `hosting-look`, the hosting screen with a made-up address and no server |
+| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `name` (the first start), `join` (Friends), `files`, `backups`, `worlds`, `news` (What's new), `hosting`, which starts a server for the picture, or `hosting-look`, the hosting screen with a made-up address and no server |
 | `-size <W>x<H>` | With `-snap`: the window's size, such as `1024x600` (at least 1024x600) |
+
+## What's new
+
+![What's new: the versions on the left, newest first, with the installed one tagged INSTALLED; on the right, the chosen version's day, title, and what is new, better and fixed](images/launcher-news.png)
+
+**What's new** in the sidebar shows what changed in each version.
+
+- The versions are on the left, newest first, with the day of each. The
+  version of the game that is installed has an INSTALLED tag.
+- The notes of the chosen version are on the right: its title, then
+  NEW, BETTER and FIXED, then a line for grown-ups. An empty part is
+  left out.
+- Up and Down (or Left and Right) choose a version. A click chooses
+  one. The mouse wheel, Page Up and Page Down scroll notes that do not
+  fit. Esc goes Home.
+- What's new opens at the newest version.
+
+**On Home**, the WHAT'S NEW card shows the newest version, its title and
+its first new thing. "See all updates ›" opens What's new. The card is
+above PLAY WITH FRIENDS. When the window is too low for both cards at
+full height, HOST A GAME and JOIN A FRIEND sit side by side.
+
+**Where the notes come from.** They are in `cmd/launcher/notes.json`,
+which is built into the launcher. They are not a file of the release:
+
+- The launcher is signed, and updates itself every release, so its
+  notes are always current. They need no network.
+- A new kind of file in the release's list would break every launcher
+  already installed: a launcher refuses a kind it does not know.
+
+`notes.json` is a list, newest first. Each entry is:
+
+```json
+{"version": "0.2.0", "date": "2026-12-15", "title": "A new menu and a fresh new look!",
+ "new": ["…"], "better": ["…"], "fixed": ["…"], "grown_ups": "For grown-ups: …"}
+```
+
+- `version`, `title` and at least one item in `new`, `better` or
+  `fixed` are required. `date` is a day, such as `2026-12-15`.
+- The notes of the release being made have `"version": "next"` and no
+  date. Only the first entry can be `next`.
+- A launcher of a release shows `next` as its own version. A launcher
+  built by hand shows it as "Coming next", "Not released yet".
+- The content lead writes the `next` entry. Before a release, a pull
+  request gives it its version and date: see "Making a release".
+- A test checks that the file reads, and that every entry follows these
+  rules (`cmd/launcher/news_test.go`).
 
 ## Where the game is kept
 
@@ -307,6 +354,11 @@ would refuse it.
 
 A release is made by pushing a version tag. Nothing else publishes one.
 
+**Before the tag**, merge a pull request that renames the `"next"`
+entry of `cmd/launcher/notes.json` to the new version, and adds the
+day. What's new then shows the right version and day. If there is no
+`next` entry, add one for the release.
+
 ```sh
 git switch main && git pull
 git tag v0.4.2
@@ -435,9 +487,9 @@ by itself is updated by hand: see "Update it" in
   `launcher-window.json` beside `launcher.json`, and it opens that way
   next time. Full screen is not kept.
 - **The new look** (issue #92) is built: a sidebar with Home, Worlds,
-  Friends and Settings, a readable font, the version as a status, and the
-  friends joined before. Still to come: What's new (release notes),
-  world pictures and a Discord link. The details are in
+  Friends, What's new and Settings, a readable font, the version as a
+  status, and the friends joined before. Still to come: world pictures
+  and a Discord link. The details are in
   [User interface standards](ui.md#the-launcher).
 
 ## What is not built
