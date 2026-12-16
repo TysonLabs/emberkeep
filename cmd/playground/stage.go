@@ -57,6 +57,13 @@ type stage struct {
 	floor    rl.Mesh
 	material rl.Material
 	sun      int32
+	ground   int32 // where the floor's colour goes in the shader
+}
+
+// paint sets the colour of the floor, as a share of full brightness for
+// each of red, green and blue.
+func (s *stage) paint(c [3]float32) {
+	rl.SetShaderValue(s.material.Shader, s.ground, c[:], rl.ShaderUniformVec3)
 }
 
 func newStage() (*stage, error) {
@@ -68,7 +75,8 @@ func newStage() (*stage, error) {
 	}
 	s := &stage{floor: rl.GenMeshPlane(stageSide, stageSide, 1, 1), material: plain}
 	s.material.Shader = shader
-	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "ground"), ground[:], rl.ShaderUniformVec3)
+	s.ground = rl.GetShaderLocation(shader, "ground")
+	s.paint(ground)
 	s.sun = rl.GetShaderLocation(shader, "sun")
 	figure.UseShadow(&s.material)
 	return s, nil
@@ -84,6 +92,9 @@ type shown struct {
 	// this moment.
 	reach, arc, wide float64
 	hit              bool
+	// extra draws more on the stage, inside the 3D view, after the
+	// character: the preview of a hit.
+	extra func(lens rl.Camera3D)
 }
 
 // fan marks on the ground how far a hit reaches from a body at the middle
@@ -167,10 +178,14 @@ func (s *stage) light(who shown) {
 // scene draws the stage and the character on it, seen from a place, into
 // whatever is being drawn into.
 func (s *stage) scene(who shown, from, at [3]float32) {
-	rl.BeginMode3D(lens(from, at))
+	l := lens(from, at)
+	rl.BeginMode3D(l)
 	rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity())
 	fan(who.reach, who.arc, who.wide, who.hit)
 	who.draw()
+	if who.extra != nil {
+		who.extra(l)
+	}
 	rl.EndMode3D()
 }
 

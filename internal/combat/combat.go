@@ -61,6 +61,10 @@ var SwordAndShield = &Weapon{
 // in blocks.
 const Tall = 3.0
 
+// DummyGirth is half the width of the training dummy, in blocks: a blow
+// that reaches this far from its middle reaches it.
+const DummyGirth = 0.6
+
 // Lands says whether a blow reaches a body. The striker's feet are at
 // from and it faces yaw; the body's feet are at to, and it is as wide as
 // twice its girth. The blow reaches the body if it reaches the nearest

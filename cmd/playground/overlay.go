@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -148,6 +149,14 @@ func (v *viewer) readout() {
 		right -= w + 18
 	}
 	rl.DrawText(words, right-rl.MeasureText(words, size), 12, size, ink)
+	if v.fx.on {
+		fx := "the hit as the game shows it, on " + strings.ToLower(v.fx.block.String())
+		if v.fx.reduced {
+			fx += ", reduced motion"
+		}
+		const small = 18
+		rl.DrawText(fx, int32(rl.GetScreenWidth())-16-rl.MeasureText(fx, small), 44, small, ink)
+	}
 }
 
 // drawSkeleton draws the character's bones and joints over it, through

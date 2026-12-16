@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"strconv"
@@ -219,6 +220,11 @@ type cell struct {
 	label string
 	// beast is how a creature stands, when the model is one.
 	beast *beast
+	// mo is the moment of the time line the cell shows, with the hit's
+	// look, for a sheet of moments picked with -at; since is how long
+	// since the action under way started.
+	mo    *moment
+	since float64
 }
 
 // beast is how a creature stands at one moment: how far each bone is
@@ -271,6 +277,8 @@ type request struct {
 	// kinds is the kind of each model that is a creature, by the model's
 	// place. It may be short: a model past its end is a character.
 	kinds []*creature.Kind
+	at    []string // the moments of a movement to show, by name or in ms
+	fx    preview  // how a hit is shown
 }
 
 func (r request) kindOf(model int) *creature.Kind {
@@ -349,7 +357,13 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 		return out, items[r.item], nil
 	}
 	if k := r.kindOf(r.model); k != nil && (r.kind == "views" || r.kind == "motion") {
+		if r.fx.on || len(r.at) > 0 {
+			return nil, "", errors.New("-effects and -at are for a character's movement: a creature's are not shown yet")
+		}
 		return r.beastCells(k)
+	}
+	if r.fx.on && r.kind != "motion" {
+		return nil, "", errors.New("-effects shows a hit: it goes with -motion")
 	}
 	m, known := pose.Motions[r.motion]
 	if !known {
@@ -387,6 +401,12 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 		}
 		return out, fmt.Sprintf("every character: %s", r.motion), nil
 	case "motion":
+		if len(r.at) > 0 {
+			return r.atCells(m, body, names[r.model])
+		}
+		if r.fx.on {
+			return nil, "", errors.New("-effects in a sheet needs the moments to show: pick them with -at")
+		}
 		if err := r.moments(); err != nil {
 			return nil, "", err
 		}
@@ -423,4 +443,42 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 		return out, fmt.Sprintf("%s: %s, %s", names[r.model], r.motion, step), nil
 	}
 	return nil, "", fmt.Errorf("unknown kind of sheet %q", r.kind)
+}
+
+// atCells works out the cells of a sheet of a movement's moments picked by
+// name or time, from the time line the window uses.
+func (r request) atCells(m pose.Motion, body pose.Body, name string) ([]cell, string, error) {
+	c := newClipWith(m, body, r.fx)
+	out := make([]cell, 0, len(r.at))
+	for i, asked := range r.at {
+		t, said, err := c.timeNamed(asked)
+		if err != nil {
+			return nil, "", err
+		}
+		mo := c.at(t).clone()
+		cl := cell{alone: -1, model: r.model, pose: mo.anim.Pose(), angle: r.angle, mo: &mo}
+		cl.label = fmt.Sprintf("%d  %d ms", i+1, int(math.Round(t*1000)))
+		if said != "" {
+			cl.label += "  " + said
+		}
+		if act, _, _, since := mo.anim.Acting(); act != nil {
+			cl.act, cl.since = act, since
+		}
+		phase, hit := c.phaseAt(t)
+		if phase != "" && phase != said {
+			cl.label += ", " + phase
+		}
+		if cl.hit = hit; hit {
+			cl.label += "  HIT"
+		}
+		out = append(out, cl)
+	}
+	title := fmt.Sprintf("%s: %s at %s", name, r.motion, strings.Join(r.at, ", "))
+	if r.fx.on {
+		title += ", as the game shows the hit on " + strings.ToLower(r.fx.block.String())
+		if r.fx.reduced {
+			title += ", reduced motion"
+		}
+	}
+	return out, title, nil
 }

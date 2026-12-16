@@ -53,6 +53,9 @@ that can be asked for.
 | C | Put the camera back where it started |
 | B | Show the skeleton, then the skeleton with the bones' names, then neither |
 | P | Pose by hand: hold the pose shown and set its joints. P again goes back to the movement. See "Posing by hand" |
+| E | Show the hit as the game does: the dummy, the gold shape, the hold, the shake and what the hit throws up. See "Previewing a hit" |
+| G | With E: the next ground block, for the colour of the debris and the floor |
+| M | With E: Reduced motion, as in the game's Settings: no hold and no shake |
 | R | Read the models folder again now |
 | Escape | Close the window |
 
@@ -112,6 +115,38 @@ blocks. The skeleton shows, with the chosen joint in red.
 - Posing does not change the movement or save anything yet. Saving clips
   comes in phase 2 of issue #131.
 
+### Previewing a hit
+
+Press **E**, or start with `-effects`, to see an action's hit as the game
+shows it. The window frames wider, and a training dummy stands 3 blocks in
+front of the character. Every blow of the sword and shield reaches it.
+
+![The window with E on, just after the slam lands on stone](images/playground-effects.png)
+
+- **The gold shape** on the ground is the game's shape of the blow:
+  bright when the hit lands, then easing back.
+- **On the hit's frame** the hit lands as the server judges it
+  (`combat.Lands`, with the dummy's real girth). The basic attack lands
+  light and a skill lands heavy, as in the game. A skill, like the slam, is
+  also felt in the ground: it throws up debris in the ground's colour, a
+  flash and cracks over its shape.
+- **The dummy** flashes white and rocks. Dust is thrown up from it.
+- **The hold and the shake:** the body holds at the hit for the game's
+  hit-stop (0.04 s light, 0.07 s heavy), and the view shakes. Everything
+  after the hit comes that much later: the marks, the time bar and the
+  readout show it.
+- **G** changes the ground block: grass, dirt, stone, sand, planks or
+  brick. The floor and the debris take its colour.
+- **M** is Reduced motion, as in the game's Settings: no hold and no
+  shake. Debris, dust, the flash and cracks still show.
+- The readout says the preview is on, and on which ground.
+
+The look and the numbers are the game's own: the window draws them with
+`cmd/internal/impact`, the code the game uses. A change there shows here
+at once. Going back in time shows the same hit as playing on to it.
+
+A creature's bite is not previewed yet.
+
 `-model`, `-motion` (or `-pose`), `-focus`, `-light` and `-models` choose
 what the window opens on.
 
@@ -163,6 +198,10 @@ of.
 | `-cell WxH` | `360x480` | The size of one cell, in points, from 64 to 1024 each way |
 | `-lineup` | off | Make a line-up. Needs `-out` |
 | `-skeleton` | off | With no `-out`: open the window with the skeleton and the bones' names shown |
+| `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
+| `-ground NAME` | `grass` | With `-effects`: the ground block: grass, dirt, stone, sand, planks or brick |
+| `-reduced` | off | With `-effects`: Reduced motion: no hold and no shake |
+| `-at LIST` | none | With `-motion` and `-out`: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. It is for checking the window itself |
 
 The movements are the same ones the game's `-pose` option takes: `stand`,
@@ -268,6 +307,9 @@ Nothing in the game uses a creature yet.
 
 # Every character with the same shield.
 ./bin/playground -lineup -hold "Keep shield" -angle 40 -out shields.png
+
+# The slam on dirt, as the game shows the hit, at its marks and at 400 ms.
+./bin/playground -motion slam -effects -ground dirt -at start,windup,hit,400,strike,end -out slam.png
 
 # A character from your own models folder.
 ./bin/playground -models my-models -model Ranger -out ranger.png

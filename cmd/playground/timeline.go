@@ -1,8 +1,12 @@
 package main
 
 import (
+	"fmt"
 	"math"
+	"slices"
+	"strings"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -23,30 +27,42 @@ const (
 	nearly    = 1e-9             // two times this close are the same time
 )
 
-// moment is everything the time line works out at one time.
+// moment is everything the time line works out at one time: the body,
+// and with a preview of the hit, how the hit is felt, what it throws up,
+// and how long since a blow landed on the dummy.
 type moment struct {
-	anim pose.Animator
+	anim   pose.Animator
+	felt   impact.Felt
+	thrown impact.Effects
+	struck float64
 }
 
 // clone gives a copy of the moment that shares nothing with it.
-func (m moment) clone() moment { return m }
+func (m moment) clone() moment {
+	m.thrown = m.thrown.Clone()
+	return m
+}
 
 type clip struct {
 	m      pose.Motion
 	body   pose.Body
+	fx     preview  // how a hit is shown; the zero value shows none
 	period int      // ticks before the movement starts again; 0 for never
 	saves  []moment // saves[i] is the moment at tick i*saveTicks
 	now    moment   // the moment at tick k
 	k      int
 }
 
-func newClip(m pose.Motion, body pose.Body) *clip {
-	c := &clip{m: m, body: body}
+func newClip(m pose.Motion, body pose.Body) *clip { return newClipWith(m, body, preview{}) }
+
+// newClipWith lays out a movement in time, with a preview of its hit.
+func newClipWith(m pose.Motion, body pose.Body, fx preview) *clip {
+	c := &clip{m: m, body: body, fx: fx}
 	if p := m.Period(); p > 0 {
 		// Whole ticks, so that each playing starts on a tick.
 		c.period = int(math.Ceil(p/tick - nearly))
 	}
-	first := moment{anim: pose.Animator{Body: body}}
+	first := moment{anim: pose.Animator{Body: body}, struck: neverStruck}
 	first.anim.Settle(m)
 	c.saves = []moment{first}
 	c.now = first.clone()
@@ -60,13 +76,28 @@ func (c *clip) starts(k int) bool {
 }
 
 // step moves a moment at tick k on by dt seconds, no more than a tick.
+// With a preview of the hit it goes as the game's frame does: the body
+// holds while a hit lands, the hit is felt and thrown up in the moment it
+// lands, and then what was thrown up moves on.
 func (c *clip) step(mo *moment, k int, dt float64) {
 	if c.starts(k) {
 		mo.anim.Start(c.m.Act)
 	}
-	if dt > nearly {
-		mo.anim.Advance(c.m.Loop(float64(k)*tick), dt)
+	if dt <= nearly {
+		return
 	}
+	in := c.m.Loop(float64(k) * tick)
+	if !c.fx.on {
+		mo.anim.Advance(in, dt)
+		return
+	}
+	act, _, _, was := mo.anim.Acting()
+	mo.anim.Advance(in, mo.felt.Pass(dt))
+	if _, _, _, now := mo.anim.Acting(); act != nil && act.Lands(was, now) {
+		c.fx.land(mo, act)
+	}
+	mo.thrown.Pass(dt)
+	mo.struck = math.Min(neverStruck, mo.struck+dt)
 }
 
 // reach brings now to tick k, from the nearest kept moment when that is
@@ -124,7 +155,26 @@ func (c *clip) marks() []float64 {
 	if a.Reach > 0 {
 		out = append(out, a.HitTime())
 	}
-	return append(out, a.WindUp+a.Strike, a.Length())
+	// While the hit lands the body holds, so what comes after the hit
+	// comes that much later.
+	hold := c.fx.hold(a)
+	return append(out, a.WindUp+a.Strike+hold, a.Length()+hold)
+}
+
+// actionTime gives how far into the action the body is at a time into the
+// playing: the same up to the hit, held at the hit while the body holds,
+// and that much behind after it.
+func (c *clip) actionTime(into float64) float64 {
+	a := c.m.Act
+	hold := c.fx.hold(a)
+	switch hit := a.HitTime(); {
+	case hold <= 0 || into <= hit:
+		return into
+	case into <= hit+hold:
+		return hit
+	default:
+		return into - hold
+	}
 }
 
 // nextMark gives the first mark after a time, or before it when back is
@@ -186,13 +236,52 @@ func (c *clip) phaseAt(t float64) (phase string, hit bool) {
 		return "", false
 	}
 	_, into := c.cycle(t)
-	if into >= a.Length()-nearly {
+	acted := c.actionTime(into)
+	if acted >= a.Length()-nearly {
 		return "rest", false
 	}
 	hitAt := a.HitTime()
 	// A mark can fall less than a frame after the hit. Stepping stops there,
 	// so end HIT at that mark rather than showing it on a second step.
-	hitEnd := min(hitAt+stepTime, a.WindUp+a.Strike)
+	hitEnd := min(hitAt+stepTime, a.WindUp+a.Strike+c.fx.hold(a))
 	hit = a.Reach > 0 && into >= hitAt-nearly && into < hitEnd-nearly
-	return a.PhaseAt(into + nearly).String(), hit
+	return a.PhaseAt(acted + nearly).String(), hit
+}
+
+// moments are the names -at gives the marks of an action by, in order,
+// and saying are how a sheet labels them.
+var (
+	moments = []string{"start", "windup", "hit", "strike", "end"}
+	saying  = []string{"start", "wind-up ends", "hit", "strike ends", "end"}
+)
+
+// timeNamed gives the time a moment of -at asks for: a name in moments,
+// or a number of ms from the start of the playing. It gives how a sheet
+// labels the moment too, or "" for a time in ms.
+func (c *clip) timeNamed(asked string) (t float64, name string, err error) {
+	asked = strings.ToLower(strings.TrimSpace(asked))
+	if i := slices.Index(moments, asked); i >= 0 {
+		a := c.m.Act
+		if a == nil {
+			if i == 0 {
+				return 0, saying[0], nil
+			}
+			return 0, "", fmt.Errorf("-at %s: the movement is not an action, so it has no %s; give a time in ms", asked, asked)
+		}
+		hold := c.fx.hold(a)
+		at := []float64{0, a.WindUp, a.HitTime(), a.WindUp + a.Strike + hold, a.Length() + hold}[i]
+		if i == 2 && a.Reach <= 0 {
+			return 0, "", fmt.Errorf("-at hit: the action reaches nothing, so it has no hit")
+		}
+		return at, saying[i], nil
+	}
+	ms, ok := typed(asked)
+	if !ok || ms < 0 {
+		return 0, "", fmt.Errorf("-at %q: give a moment by name (%s) or a time in ms from 0", asked, strings.Join(moments, ", "))
+	}
+	t = ms / 1000
+	if l := c.length(); l > 0 && t > l+nearly {
+		return 0, "", fmt.Errorf("-at %s: the movement plays for %d ms", asked, int(math.Round(l*1000)))
+	}
+	return t, "", nil
 }

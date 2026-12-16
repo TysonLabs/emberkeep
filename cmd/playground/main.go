@@ -18,6 +18,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
@@ -40,6 +41,10 @@ func main() {
 	light := flag.String("light", "sun", "the light: sun or shade")
 	size := flag.String("cell", "360x480", "the size of one cell, in points")
 	skeleton := flag.Bool("skeleton", false, "with no -out: open the window with the skeleton and the bones' names shown")
+	effects := flag.Bool("effects", false, "show a hit as the game does: the dummy, the gold shape, and the hit's debris, dust, flash and cracks; the window also holds and shakes")
+	groundName := flag.String("ground", "grass", "with -effects: the block the ground is made of, for the colour of its debris: "+groundNames())
+	reduced := flag.Bool("reduced", false, "with -effects: Reduced motion, as in the game's Settings: no hold and no shake")
+	at := flag.String("at", "", "with -motion and -out: the moments to show, by name (start, windup, hit, strike, end) or in ms from the start, split by commas")
 	flag.Parse()
 	asked := false
 	flag.Visit(func(f *flag.Flag) { asked = asked || f.Name == "models" })
@@ -55,6 +60,17 @@ func main() {
 		fail(errors.New("-snap is for the window: it does not go with -out or -list"))
 	}
 	r := request{kind: "views", item: -1, motion: *stood, frames: *frames, every: *every, angle: *angle}
+	block, known := groundNamed(*groundName)
+	if !known {
+		fail(fmt.Errorf("there is no ground called %q; the grounds are %s", *groundName, groundNames()))
+	}
+	r.fx = preview{on: *effects, reduced: *reduced, block: block}
+	if *at != "" {
+		r.at = strings.Split(*at, ",")
+		if *out == "" || *motion == "" {
+			fail(errors.New("-at picks the moments of a sheet: it goes with -motion and -out"))
+		}
+	}
 	switch {
 	case *motion != "" && *lineup:
 		fail(errors.New("-motion and -lineup do not go together"))
@@ -90,7 +106,7 @@ func main() {
 		if _, err := focusOn(*part, pose.Standard); err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, *skeleton); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, *skeleton, r.fx); err != nil {
 			fail(err)
 		}
 		return
@@ -233,6 +249,17 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	}
 	rl.SetTextureFilter(shot.Texture, rl.FilterBilinear)
 
+	var puffs *impact.Frames
+	if r.fx.on {
+		f, err := impact.LoadFrames()
+		if err != nil {
+			return err
+		}
+		defer f.Unload()
+		puffs = &f
+		st.paint(groundColour(r.fx.block))
+	}
+
 	rl.BeginTextureMode(sheet)
 	rl.ClearBackground(paper)
 	rl.DrawText(title, 10, 6, 20, ink)
@@ -249,7 +276,10 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 				who.Main, who.Off = hands(who.Model, items, held)
 			}
 			s := showFigure(who)
-			if c.act != nil {
+			switch {
+			case c.mo != nil && r.fx.on:
+				s.extra = func(l rl.Camera3D) { r.fx.draw(c.mo, c.act, c.since, l, puffs) }
+			case c.act != nil:
 				s.reach, s.arc, s.wide, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.act.Wide, c.hit
 			}
 			st.draw(shot, s, from, at)

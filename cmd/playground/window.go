@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
@@ -92,8 +94,11 @@ type viewer struct {
 	bones        int  // the skeleton drawn over the character: 0 none, 1 bones, 2 with names
 	scrubbing    bool // the time bar is being dragged
 	posed        posing
-	copied       float32 // seconds the panel still says the joints were copied
-	panelHeld    bool    // the mouse was pressed on the joints' panel and is still down
+	fx           preview        // how a hit is shown
+	mo           moment         // the moment shown, with the hit's look and feel
+	frames       *impact.Frames // the pictures of the puffs, for the preview
+	copied       float32        // seconds the panel still says the joints were copied
+	panelHeld    bool           // the mouse was pressed on the joints' panel and is still down
 
 	watch   watcher
 	looked  float64 // seconds since the last look at the folder
@@ -128,8 +133,8 @@ func (v *viewer) follow() {
 	m := &v.models[v.model]
 	if m.Kind == v.beast.Kind && len(v.motions) > 0 {
 		if m.Kind == nil { // the same movement and time, on this body
-			v.clip = newClip(pose.Motions[v.motions[v.motion]], m.Body)
-			v.anim = v.clip.at(v.clock).anim
+			v.clip = newClipWith(pose.Motions[v.motions[v.motion]], m.Body, v.fx)
+			v.show(v.clip.at(v.clock))
 		}
 		return
 	}
@@ -239,8 +244,8 @@ func (v *viewer) start() {
 	}
 	// The clip begins an action at its start, so the window (and
 	// especially a -snap) does not open on an idle body.
-	v.clip = newClip(pose.Motions[v.motions[v.motion]], v.models[v.model].Body)
-	v.anim = v.clip.at(0).anim
+	v.clip = newClipWith(pose.Motions[v.motions[v.motion]], v.models[v.model].Body, v.fx)
+	v.show(v.clip.at(0))
 }
 
 // turn moves a choice on by one, round the end.
@@ -254,6 +259,21 @@ func (v *viewer) keys() {
 	}
 	if rl.IsKeyPressed(rl.KeyP) {
 		v.togglePose()
+	}
+	if rl.IsKeyPressed(rl.KeyE) {
+		fx := v.fx
+		fx.on = !fx.on
+		v.preview(fx)
+	}
+	if rl.IsKeyPressed(rl.KeyG) && v.fx.on {
+		fx := v.fx
+		fx.block = grounds[(slices.Index(grounds, fx.block)+1)%len(grounds)]
+		v.preview(fx)
+	}
+	if rl.IsKeyPressed(rl.KeyM) && v.fx.on {
+		fx := v.fx
+		fx.reduced = !fx.reduced
+		v.preview(fx)
 	}
 	if v.posed.on {
 		v.poseKeys() // the arrows choose and turn a joint
@@ -364,13 +384,28 @@ func (v *viewer) advance(dt float64) {
 	default:
 		return
 	}
-	v.anim = v.clip.at(v.clock).anim
+	v.show(v.clip.at(v.clock))
+}
+
+// show makes a moment of the time line the one on the screen.
+func (v *viewer) show(mo moment) {
+	v.mo, v.anim = mo, mo.anim
+}
+
+// preview changes how a hit is shown, and lays the movement out again
+// with it, at the same time.
+func (v *viewer) preview(fx preview) {
+	v.fx = fx
+	if v.clip != nil && v.beast.Kind == nil {
+		v.clip = newClipWith(v.clip.m, v.clip.body, fx)
+		v.show(v.clip.at(v.clock))
+	}
 }
 
 // jump stops the movement at a time.
 func (v *viewer) jump(t float64) {
 	v.clock, v.paused = max(0, t), true
-	v.anim = v.clip.at(v.clock).anim
+	v.show(v.clip.at(v.clock))
 }
 
 // jumpToHit stops the movement at the moment its hit lands, in this
@@ -481,6 +516,9 @@ var helpColumns = [2][]string{{
 	"drag the bar  go to a time",
 	"B  skeleton, then with names",
 	"P  pose by hand",
+	"E  the hit as the game shows it",
+	"G  the ground, with E",
+	"M  reduced motion, with E",
 }}
 
 // poseHelp takes the place of the second column while posing.
@@ -496,7 +534,7 @@ var poseHelp = []string{
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, skeleton bool) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, skeleton bool, fx preview) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -507,7 +545,12 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
 	}
-	v := &viewer{dir: dir, asked: asked, sun: sun, cam: homeCamera, hold: ownItems}
+	frames, err := impact.LoadFrames()
+	if err != nil {
+		return err
+	}
+	defer frames.Unload()
+	v := &viewer{dir: dir, asked: asked, sun: sun, cam: homeCamera, hold: ownItems, fx: fx, frames: &frames}
 	if skeleton {
 		v.bones = 2
 	}
@@ -578,6 +621,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			act, _, since = v.beast.Biting()
 		} else {
 			f, err = focusOn(focusNames[v.part], m.Body)
+			if v.fx.on && v.part == 0 {
+				f = f.wider(previewRoom) // room for the dummy and the ground the blow reaches
+			}
 			who.Pose = v.anim.Pose()
 			if v.posed.on {
 				who.Pose = v.posed.pose
@@ -591,10 +637,23 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		from, at := f.eyeAt(v.cam.angle, v.cam.rise, v.cam.zoom)
 		rl.BeginDrawing()
 		s := showFigure(who)
-		if act != nil {
+		fx := v.fx.on && m.Kind == nil
+		switch {
+		case fx:
+			mo := v.mo
+			s.extra = func(l rl.Camera3D) { v.fx.draw(&mo, act, since, l, v.frames) }
+			st.paint(groundColour(v.fx.block))
+			if !v.fx.reduced {
+				side, up := mo.felt.Sway(fieldOfView)
+				at = shook(from, at, side, up)
+			}
+		case act != nil:
 			// Bright for a moment from when the hit lands.
 			s.reach, s.arc, s.wide = act.ReachWith(length(who.Main)), act.Arc, act.Wide
 			s.hit = since >= act.HitTime() && since < act.HitTime()+0.08
+		}
+		if !fx {
+			st.paint(ground)
 		}
 		st.light(s)
 		rl.ClearBackground(sky)

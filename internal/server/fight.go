@@ -51,7 +51,6 @@ type blow struct {
 // The target to practise on.
 const (
 	dummyHealth = 100
-	dummyGirth  = 0.6
 )
 
 // Spawn puts a thing on the land and tells everyone there. It gives the
@@ -65,7 +64,7 @@ func (s *Server) spawn(in, kind int, pos [3]float64, yaw float64) int {
 		return 0
 	}
 	s.lastID++
-	t := &thing{in: in, id: s.lastID, kind: kind, pos: pos, yaw: yaw, health: dummyHealth, most: dummyHealth, girth: dummyGirth}
+	t := &thing{in: in, id: s.lastID, kind: kind, pos: pos, yaw: yaw, health: dummyHealth, most: dummyHealth, girth: combat.DummyGirth}
 	s.things = append(s.things, t)
 	s.tellIn(in, nil, t.said())
 	return t.id

@@ -84,3 +84,30 @@ func TestHowPiecesAndPuffsLookOverTime(t *testing.T) {
 		}
 	}
 }
+
+// A clone goes on exactly as the one it was cloned from, and changing one
+// leaves the other as it was.
+func TestACloneGoesOnAsTheOriginalAndSharesNothing(t *testing.T) {
+	var e Effects
+	sq := [][3]float32{{0, 1, 0}, {0.5, 1, 0}}
+	e.Burst(sq, 0.5, [3]float64{-2, 1, 0}, 6, func([3]float32) rl.Color { return brown })
+	e.Dust([3]float64{1, 1, 1}, 3)
+	e.CrackUnder(sq, 0.5)
+	e.Pass(0.1)
+	c := e.Clone()
+	for range 10 {
+		e.Pass(1.0 / 60)
+		c.Pass(1.0 / 60)
+	}
+	if len(c.pieces) != len(e.pieces) || c.pieces[0] != e.pieces[0] || c.puffs[0] != e.puffs[0] || c.seed != e.seed {
+		t.Fatal("a clone went on differently from the original")
+	}
+	c.pieces[0].pos[0] = 99
+	c.Dust([3]float64{}, 1)
+	if e.pieces[0].pos[0] == 99 || len(e.puffs) == len(c.puffs) {
+		t.Error("changing a clone changed the original")
+	}
+	if pe, _, _, ce := e.Counts(); pe == 0 || ce == 0 {
+		t.Error("the original lost its pieces or cracks")
+	}
+}

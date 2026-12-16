@@ -74,6 +74,19 @@ type Effects struct {
 	seed    uint32
 }
 
+// Clone gives a copy that shares nothing with e, so a tool can keep a
+// moment and go on from it later. The shapes the flashes are over are
+// shared: nothing changes a shape once it is thrown.
+func (e *Effects) Clone() Effects {
+	return Effects{
+		pieces:  append([]piece(nil), e.pieces...),
+		puffs:   append([]puff(nil), e.puffs...),
+		flashes: append([]flash(nil), e.flashes...),
+		cracks:  append([]crack(nil), e.cracks...),
+		seed:    e.seed,
+	}
+}
+
 // Counts gives how many pieces, puffs, flashes and cracks there are.
 func (e *Effects) Counts() (pieces, puffs, flashes, cracks int) {
 	return len(e.pieces), len(e.puffs), len(e.flashes), len(e.cracks)
