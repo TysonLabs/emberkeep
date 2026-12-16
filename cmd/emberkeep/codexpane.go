@@ -14,6 +14,7 @@ import (
 const (
 	paneHub = iota
 	paneCodex
+	paneProgress
 )
 
 // Where the keys are in the Codex.
@@ -199,6 +200,8 @@ func showMenu(g *game, what string) {
 	switch what {
 	case "ask":
 		g.choose(rowExit)
+	case "progress":
+		g.choose(rowProgress)
 	case "codex", "entry", "locked", "search":
 		g.choose(rowCodex)
 		v := &g.menu.codex

@@ -465,7 +465,7 @@ in `cmd/internal/ui/menu.go`.
 - **Hub:** 640 wide and solid, centred. The title MENU with a rule and a
   small flame, a strip with the player's name and where they play, and
   seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
-  (these four are dimmed and tagged "Coming soon"; the keys skip them and
+  (these three are dimmed and tagged "Coming soon"; the keys skip them and
   clicks do nothing) and Save and Exit, in danger colours, 16 more below.
   Rows are 56 tall and shrink to fit a short window, never below 44.
 - **Keys:** Up and Down, or Tab and Shift+Tab, move over the rows that
@@ -484,7 +484,32 @@ in `cmd/internal/ui/menu.go`.
 - **Not built:** the 120 ms fade (it opens at once, as reduced motion
   would), the title's letter spacing, the panel's nine-slice picture (the
   kit's gold-cornered frame stands in), gamepad keys, and the panes behind
-  the "Coming soon" rows (#90, Settings).
+  the "Coming soon" rows (Achievements and Challenges in #90, Settings).
+
+### Progress
+
+Built from issue #90. Code: `cmd/emberkeep/progress.go` (the pane) and
+`stats.go` (the counting).
+
+- The same frame as the Codex, with the player's name and "Playing alone"
+  or "On a friend's server" at the right of the header.
+- **This game** (left): where you are, the weapon in hand, the mode, the
+  gear set shown, how many other players are in your world ("None"), and
+  the world: "Kept on the server" when joined to one (its save interval is
+  not known to the game), or "This world won't be saved."
+- **Your stats** (right), marked "This session": time played (with the
+  land loaded), blocks placed, blocks broken and pieces chipped (each edit
+  the game makes and sends counts once), dummy hits (the player's own
+  blows the server says landed), rolls, visits to the training grounds,
+  and distance walked (on the ground, not swimming or flying; a jump of
+  place such as arriving does not count). Every one is counted, so no
+  tile shows the design's "—".
+- Values are drawn in Barlow, not Cinzel: Cinzel turns the units ("s",
+  "blocks") into small capitals.
+- Esc or Back goes back to the hub. `-screenshot … -menu progress` takes
+  a picture.
+- **Not built:** saving the stats per player (they last one game), and the
+  later rows: tier, weapon levels, ember essence, dungeons finished.
 
 ### Codex
 
@@ -589,7 +614,7 @@ Not chosen: see "Open decisions".
 |---|---|---|
 | Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
 | Fighting bar | Drawn with the kit: four skill slots (one in use), the wait counting down on a slot, FIGHTING MODE or AIMING tag, LMB and RMB hints, the B key with the mode it leads to (dim away from the player's own land), and a line that tells the player why something was refused | `cmd/emberkeep/fightbar.go` |
-| Game menu | Esc: Resume, the Codex and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
+| Game menu | Esc: Resume, the Codex, Progress and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
 | Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |

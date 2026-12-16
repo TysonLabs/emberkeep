@@ -92,7 +92,7 @@ func main() {
 	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked) or a search (search)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search) or Progress (progress)")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&hitsDemo, "hits", false, "with -screenshot -grounds: land blows on the dummy just before the picture, to check how a hit looks")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
@@ -211,6 +211,7 @@ type game struct {
 	impact impact        // the hit-stop and shake of the player's own hits
 	thrown effects       // the debris, dust and flashes the player's hits throw up
 	found  codex.Found   // the Codex entries the player has found, this game
+	stats  stats         // what the player has done, this game
 	menu   gameMenu      // the game menu Esc opens
 	blow   int           // the skill of the player's last blow: 0 the swing
 	cam    flycam.Camera // the view; when walking it sits at the player's eye
@@ -544,16 +545,27 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	}
 	ticks, into := g.clock.Advance(float64(dt))
 	for i := 0; i < ticks; i++ {
-		g.from = g.to
-		before := g.player.Pos
-		g.player.Step(g.valley, in)
-		g.player.Confine(g.valley, before, g.open)
-		g.to = eye(&g.player)
+		g.tick(in)
 	}
 	for a := range g.eye {
 		g.eye[a] = g.from[a] + (g.to[a]-g.from[a])*into
 	}
 	g.animate(float64(dt))
+}
+
+// tick moves the body one tick, and counts the rolls and the walking.
+func (g *game) tick(in physics.Input) {
+	g.from = g.to
+	before, rolling := g.player.Pos, g.player.Rolling() > 0
+	g.player.Step(g.valley, in)
+	g.player.Confine(g.valley, before, g.open)
+	g.to = eye(&g.player)
+	if !rolling && g.player.Rolling() > 0 {
+		g.stats.rolls++
+	}
+	if g.player.OnGround && !g.player.Swimming {
+		g.stats.walk(before, g.player.Pos)
+	}
 }
 
 // strike puts the character in a named pose and turns the camera round it,
@@ -787,8 +799,14 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	}
 	if e.Changed > 0 {
 		g.tell(ask)
-		if _, placed := ask.(proto.Place); placed {
+		switch ask.(type) {
+		case proto.Place:
+			g.stats.placed++
 			g.meet(codex.PlaceBlock, build.Palette[g.slot].String())
+		case proto.Break:
+			g.stats.broken++
+		case proto.Chip:
+			g.stats.chipped++
 		}
 	}
 	sc.remesh(g.valley, e.Chunks)
@@ -1165,6 +1183,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 		}
 		g.wait(float64(rl.GetFrameTime()))
+		if loading.done() && screenshot == "" {
+			g.stats.played += float64(rl.GetFrameTime())
+		}
 		g.aim()
 		if loading.done() && screenshot == "" && !g.busy() && !g.inMenu() {
 			g.work(sc, captured, rl.GetFrameTime())
