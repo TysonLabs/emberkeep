@@ -27,6 +27,7 @@ import (
 
 func main() {
 	out := flag.String("out", "", "save a sheet to this PNG file and exit; with no -out, a window opens")
+	pictures := flag.String("pictures", ".", "the folder Ctrl+P saves the window's pictures in")
 	snap := flag.String("snap", "", "with no -out: save a picture of the window to this PNG file and exit, to check the window itself")
 	list := flag.Bool("list", false, "print the characters, movements and parts that can be asked for, and exit")
 	model := flag.String("model", "1", "the character: its number, from 1, or its name")
@@ -129,7 +130,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, *skeleton, *tune, view, *overlay, onion, r.fx); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, *pictures, *skeleton, *tune, view, *overlay, onion, r.fx); err != nil {
 			fail(err)
 		}
 		return

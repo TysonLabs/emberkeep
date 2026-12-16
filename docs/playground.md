@@ -54,6 +54,7 @@ that can be asked for.
 | B | Show the skeleton, then the skeleton with the bones' names, then neither |
 | N | Onion skin: the key before and after, then the paths, then neither. See "Onion skinning" |
 | P | Pose by hand: hold the pose shown and set its joints. P again goes back to the movement. See "Posing by hand" |
+| Ctrl P | Save the window's picture, as drawn, into the `-pictures` folder. It works in every mode, posing and tuning too. See "Pictures for review" |
 | E | Show the hit as the game does: the dummy, the gold shape, the hold, the shake and what the hit throws up. See "Previewing a hit" |
 | G | With E: the next ground block, for the colour of the debris and the floor |
 | M | With E, or in first person: Reduced motion, as in the game's Settings: no hold and no shake; in first person no sway, a smaller bob and a smaller travel |
@@ -377,6 +378,7 @@ of.
 | `-data DIR` | none | Play the clip files and effect settings in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. See "Trying changes without building the game" in [Clip files](animation.md) |
 | `-at LIST` | none | With `-motion` and `-out`: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. It is for checking the window itself |
+| `-pictures DIR` | `.` (the folder the playground runs in) | Where Ctrl P saves pictures. The folder is made if it is not there |
 
 The movements are the same ones the game's `-pose` option takes: `stand`,
 `walk`, `run`, `sprint`, `back`, `strafe`, `jump`, `fall`, `land`, `roll`,
@@ -384,6 +386,25 @@ The movements are the same ones the game's `-pose` option takes: `stand`,
 `ready sprint` move with it held, as in fighting mode: for the
 first-person bob. The actions are movements too: `slash`, `chop`,
 `thrust`, `block` and `cast`.
+
+## Pictures for review
+
+**Ctrl P** saves the window as it is drawn: the character, the overlays,
+the readouts and any panel open. Each file is named for what it shows,
+so a folder of them sorts and reads without opening them: the
+character, the movement (with "posing" while posing), the view and the
+time through the movement, for example
+`ironbound-mid-game-gear-plate-over-mail-sword-and-shield-slash-first-person-332ms.png`.
+A name already taken gets `-2`, `-3` and so on: a picture is never
+written over. The note at the bottom of the window says where it went.
+
+To catch an exact moment, stop (Space), step to it (`,` and `.`, `[` and `]`, or H for the
+hit), then press Ctrl P. For a set of moments in one
+picture, use a sheet (`-out`).
+
+F12 is raylib's own key: it saves `screenshot000.png` and so on in the
+folder the playground runs in, with no name for what it shows. Use
+Ctrl P.
 
 ## Actions
 

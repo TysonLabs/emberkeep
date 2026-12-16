@@ -100,6 +100,8 @@ type viewer struct {
 	fx           preview        // how a hit is shown
 	mo           moment         // the moment shown, with the hit's look and feel
 	frames       *impact.Frames // the pictures of the puffs, for the preview
+	pictures     string         // the folder Ctrl+P saves the window's picture in
+	takePicture  bool           // Ctrl+P was pressed: save this frame's picture
 	copied       float32        // seconds the panel still says the joints were copied
 	panelHeld    bool           // the mouse was pressed on the joints' panel and is still down
 
@@ -276,13 +278,17 @@ func (v *viewer) keys() {
 		v.typeKeys() // every key goes to the number until it is entered
 		return
 	}
+	if modDown() && rl.IsKeyPressed(rl.KeyP) {
+		v.takePicture = true // in every mode, tuning and posing too
+		return
+	}
 	if v.tune.typing {
 		v.tuneKeys()
 		return
 	}
 	v.editKeys()
 	mod := modDown()
-	if rl.IsKeyPressed(rl.KeyP) {
+	if !mod && rl.IsKeyPressed(rl.KeyP) {
 		v.tune.on = false // posing and tuning share the right of the window
 		v.togglePose()
 	}
@@ -607,6 +613,7 @@ var helpColumns = [2][]string{{
 	"B  skeleton, then with names",
 	"N  onion skin: keys, paths, off",
 	"P  pose by hand",
+	"Ctrl P  save a picture",
 	"T  tune the effects",
 	"E  the hit as the game shows it",
 	"G  the ground, with E",
@@ -649,7 +656,7 @@ var poseHelp = []string{
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, skeleton, tune bool, view int, overlay bool, onion int, fx preview) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap, pictures string, skeleton, tune bool, view int, overlay bool, onion int, fx preview) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -665,7 +672,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		return err
 	}
 	defer frames.Unload()
-	v := &viewer{dir: dir, asked: asked, sun: sun, cam: homeCamera, hold: ownItems, fx: fx, frames: &frames}
+	v := &viewer{dir: dir, asked: asked, sun: sun, cam: homeCamera, hold: ownItems, fx: fx, frames: &frames, pictures: pictures}
 	if skeleton {
 		v.bones = 2
 	}
@@ -823,6 +830,14 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		v.drawBar()
 		rl.EndDrawing()
 
+		if v.takePicture {
+			v.takePicture = false
+			if path, err := v.savePicture(); err != nil {
+				v.ed.say(err.Error(), true)
+			} else {
+				v.ed.say("saved the picture "+path, false)
+			}
+		}
 		if snap != "" && frame >= snapAfter {
 			img := rl.LoadImageFromScreen()
 			if img == nil || img.Width == 0 {
