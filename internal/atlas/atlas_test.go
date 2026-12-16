@@ -155,3 +155,24 @@ func TestBuildingTilesHaveSeams(t *testing.T) {
 		t.Errorf("brick: the mortar row is %v and a stone row %v, want the mortar clearly paler", mortar, stone)
 	}
 }
+
+func TestATilesAverageIsItsOwnColour(t *testing.T) {
+	grass, sand, stone := Average(world.TileGrassTop), Average(world.TileSand), Average(world.TileStone)
+	if !(grass.G > grass.R && grass.G > grass.B) {
+		t.Errorf("grass averages %v, not green", grass)
+	}
+	if !(sand.R > sand.B && sand.G > sand.B) {
+		t.Errorf("sand averages %v, not sandy", sand)
+	}
+	if d := int(stone.R) - int(stone.B); d > 20 || d < -20 {
+		t.Errorf("stone averages %v, not grey", stone)
+	}
+	if Average(world.Tile(250)) != Average(world.TileMissing) {
+		t.Error("an unknown tile does not average as the missing one")
+	}
+	for _, c := range []interface{ RGBA() (r, g, b, a uint32) }{grass, sand, stone} {
+		if _, _, _, a := c.RGBA(); a != 0xffff {
+			t.Error("an average is not opaque")
+		}
+	}
+}

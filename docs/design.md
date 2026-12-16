@@ -477,9 +477,9 @@ plan of tab targeting with some ground skills.
   dropped. A chipped block mends 20 s after its last chip, and every chip
   mends when the fight ends; chips are never saved. Players' land, other
   players' builds, the hearth, roads, the heart and fogged land are
-  never chipped. Built so far: the hit-stop and the camera shake (see
-  "Combat impact" in docs/ui.md). Debris, cracks and real chips are not
-  built.
+  never chipped. Built so far: the hit-stop, the camera shake, and the
+  debris, dust and ground flash of a slam (see "Combat impact" in
+  docs/ui.md). Cracks and real chips are not built.
 - **A dodge.** Players have a quick move out of a shape. The roll that is
   already in the game is the start of it.
 
