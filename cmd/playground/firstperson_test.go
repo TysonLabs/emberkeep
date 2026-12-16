@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
@@ -88,5 +89,16 @@ func TestAShareOfABoxIsOnScreen(t *testing.T) {
 	}
 	if s := shareOnScreen(box(-2, eye, 0, 0.2), l, 1280, 720); !s.behind {
 		t.Errorf("a box behind the eye: %+v", s)
+	}
+}
+
+func TestTheReadoutSaysWhichSideOfTheShieldShows(t *testing.T) {
+	for _, c := range []struct {
+		facing float64
+		want   string
+	}{{0.9, "its face"}, {0.1, "its rim"}, {-0.1, "its rim"}, {-0.9, "its BACK"}} {
+		if got := shieldSide(c.facing); !strings.HasPrefix(got, c.want) {
+			t.Errorf("facing %v: %q, want %q", c.facing, got, c.want)
+		}
 	}
 }

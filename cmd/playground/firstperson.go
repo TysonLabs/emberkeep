@@ -98,6 +98,7 @@ type shieldShare struct {
 	held        bool
 	area, top   float64
 	off, behind bool
+	facing      float64 // the face toward the eye: 1 face on, 0 rim on, -1 its back (figure.ShieldFacing)
 }
 
 // eyeLens gives the game's first-person camera at the character's eye,
@@ -232,7 +233,9 @@ func measureShield(fp *figure.FirstPerson, l rl.Camera3D, w, h float64) shieldSh
 	if !ok {
 		return shieldShare{}
 	}
-	return shareOnScreen(corners, l, w, h)
+	s := shareOnScreen(corners, l, w, h)
+	s.facing, _ = fp.ShieldFacing()
+	return s
 }
 
 // shareOnScreen gives how much of a box, by its corners, is on a screen of
@@ -296,6 +299,9 @@ func (v *viewer) firstWords() []string {
 	default:
 		out = append(out, fmt.Sprintf("shield on screen: %.0f%% of it", 100*s.area), fmt.Sprintf("%.0f%% of its height from the top", 100*s.top))
 	}
+	if s := v.fp.shield; s.held {
+		out = append(out, "shield shows "+shieldSide(s.facing))
+	}
 	if v.fp.overlay {
 		// Short lines, two areas to a line, so they keep left of the
 		// centre third.
@@ -310,6 +316,24 @@ func (v *viewer) firstWords() []string {
 		}
 	}
 	return out
+}
+
+// rimFacing is how far from edge on, as a cosine, a shield still counts
+// as showing its rim: about 10 degrees either side.
+const rimFacing = 0.17
+
+// shieldSide says which side of the shield the eye sees, for design's rule
+// (#131) that in first person a shield shows its face or rim, never its
+// back.
+func shieldSide(facing float64) string {
+	switch {
+	case facing > rimFacing:
+		return fmt.Sprintf("its face (%.2f)", facing)
+	case facing >= -rimFacing:
+		return fmt.Sprintf("its rim (%.2f)", facing)
+	default:
+		return fmt.Sprintf("its BACK (%.2f)", facing)
+	}
 }
 
 // drawFirstWords writes the lines at the top left of the first-person

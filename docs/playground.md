@@ -268,6 +268,11 @@ top left, clear of the arms:
 - **Shield on screen**: how much of the shield's box is in the view, and
   how much of its height from the top, for the rule that a medium shield
   shows about its top 30% in Ready.
+- **Shield shows**: which side of the shield the eye sees, for design's
+  rule (#131) that in first person a shield shows its face or rim, never
+  its back: *its face* (the boss side), *its rim* (within about 10° of
+  edge on) or *its BACK*, with the cosine between the face and the way to
+  the eye (1 face on, 0 edge on, −1 back on).
 - With the safe areas shown (**O**, or `-overlay`): the safe centre, the
   centre third, the fighting bar and the travel prompt (T Leave), outlined
   over the view, and the viewmodel's pixels inside each, counted as at

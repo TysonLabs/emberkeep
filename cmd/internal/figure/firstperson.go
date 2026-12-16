@@ -135,3 +135,31 @@ func (f *FirstPerson) ItemCorners(slot Slot) (corners [8][3]float64, ok bool) {
 	}
 	return corners, true
 }
+
+// ShieldFacing gives how much the shield's face is turned toward the eye:
+// the cosine between the face's outward direction and the way to the eye,
+// from 1 (face on) through 0 (rim on) to -1 (its back to the eye), and
+// whether the left hand holds a shield. Design's rule (#131): in first
+// person a shield shows its face or its rim, never its back.
+func (f *FirstPerson) ShieldFacing() (float64, bool) {
+	it := f.gripped()
+	if it == nil {
+		return 0, false
+	}
+	at := f.place()[OffHand.bone()].Then(it.at)
+	mid := func(z float64) [3]float64 {
+		return at.Apply([3]float64{(it.Lo[0] + it.Hi[0]) / 2, (it.Lo[1] + it.Hi[1]) / 2, z})
+	}
+	// The face, with the boss, is the low-z side as the shield is sculpted.
+	front, back := mid(it.Lo[2]), mid(it.Hi[2])
+	var out, eye [3]float64
+	for k := range 3 {
+		out[k] = front[k] - back[k]
+		eye[k] = f.Eye[k] - (front[k]+back[k])/2
+	}
+	n := math.Sqrt(out[0]*out[0]+out[1]*out[1]+out[2]*out[2]) * math.Sqrt(eye[0]*eye[0]+eye[1]*eye[1]+eye[2]*eye[2])
+	if n == 0 {
+		return 0, true
+	}
+	return (out[0]*eye[0] + out[1]*eye[1] + out[2]*eye[2]) / n, true
+}

@@ -125,3 +125,23 @@ func TestTheShieldGripMovesTheShieldOnly(t *testing.T) {
 		t.Error("the grip changed how third person holds the shield")
 	}
 }
+
+// ShieldFacing is a cosine, and turning the shield arm half round, so the
+// other side faces the eye, turns its sign. The arms move with the eye in
+// first person, so only turning the arm changes it.
+func TestShieldFacingFollowsTheFace(t *testing.T) {
+	f := firstPerson(t)
+	f.View.Left.Yaw = 0
+	was, ok := f.ShieldFacing()
+	if !ok || !(was >= -1 && was <= 1) || math.Abs(was) < 0.3 {
+		t.Fatalf("facing %v %v: the test needs the shield clearly turned one way", was, ok)
+	}
+	f.View.Left.Yaw = 180
+	if now, _ := f.ShieldFacing(); !(now*was < 0) {
+		t.Errorf("turned half round, facing went from %v to %v", was, now)
+	}
+	f.Off = nil
+	if _, ok := f.ShieldFacing(); ok {
+		t.Error("an empty hand has a shield facing")
+	}
+}
