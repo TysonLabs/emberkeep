@@ -132,7 +132,7 @@ front of the character. Every blow of the sword and shield reaches it.
   flash and cracks over its shape.
 - **The dummy** flashes white and rocks. Dust is thrown up from it.
 - **The hold and the shake:** the body holds at the hit for the game's
-  hit-stop (0.04 s light, 0.07 s heavy), and the view shakes. Everything
+  hit-stop (0.04 s light, 0.08 s heavy), and the view shakes. Everything
   after the hit comes that much later: the marks, the time bar and the
   readout show it.
 - **G** changes the ground block: grass, dirt, stone, sand, planks or

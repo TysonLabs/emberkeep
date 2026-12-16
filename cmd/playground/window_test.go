@@ -179,6 +179,29 @@ func TestAnItemNeedsASheet(t *testing.T) {
 	}
 }
 
+func TestHomeRestartsTheWholeHitPreview(t *testing.T) {
+	v := viewer{fx: onGrass, paused: true}
+	v.clip = newClipWith(pose.Motions["slam"], pose.Standard, onGrass)
+	v.clock = pose.Slam.HitTime() + tick
+	v.show(v.clip.at(v.clock))
+	if v.mo.struck == neverStruck {
+		t.Fatal("the setup did not reach the hit")
+	}
+	v.restart()
+	pieces, puffs, flashes, cracks := v.mo.thrown.Counts()
+	if v.clock != 0 || v.paused || v.mo.struck != neverStruck || pieces+puffs+flashes+cracks != 0 {
+		t.Errorf("Home left clock %v, paused %v, struck %v, effects %d/%d/%d/%d", v.clock, v.paused, v.mo.struck, pieces, puffs, flashes, cracks)
+	}
+}
+
+func TestACreatureRefusesTheHitPreview(t *testing.T) {
+	v := viewer{beast: creature.Animator{Kind: creature.Cinderhound}}
+	v.preview(onGrass)
+	if v.fx.on {
+		t.Error("E enabled the hit preview for a creature")
+	}
+}
+
 func TestViewerStartsAnActionWithoutAnInitialRest(t *testing.T) {
 	v := viewer{
 		models:  []figure.Model{{Body: pose.Standard}},
@@ -262,10 +285,14 @@ func TestViewerFollowsACreature(t *testing.T) {
 		t.Fatalf("a character starts in %q of %d", v.motions[v.motion], len(v.motions))
 	}
 	v.motion = at("walk")
+	v.fx = onGrass
 	v.model = 1
 	v.follow()
 	if v.motions[v.motion] != "walk" || len(v.motions) != len(creature.Motions) || v.beast.Kind != creature.Cinderhound {
 		t.Fatalf("the hound is in %q of %d", v.motions[v.motion], len(v.motions))
+	}
+	if v.fx.on {
+		t.Error("the character's hit preview stayed on for the creature")
 	}
 	v.nextHold()
 	if v.hold != ownItems {

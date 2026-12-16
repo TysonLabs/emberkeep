@@ -131,6 +131,9 @@ func (v *viewer) load() {
 // keeps the movement when both have it, and starts it afresh.
 func (v *viewer) follow() {
 	m := &v.models[v.model]
+	if m.Kind != nil {
+		v.fx.on = false // a creature has no hit preview yet
+	}
 	if m.Kind == v.beast.Kind && len(v.motions) > 0 {
 		if m.Kind == nil { // the same movement and time, on this body
 			v.clip = newClipWith(pose.Motions[v.motions[v.motion]], m.Body, v.fx)
@@ -306,8 +309,7 @@ func (v *viewer) keys() {
 		case rl.IsKeyPressed(rl.KeyH):
 			v.jumpToHit()
 		case rl.IsKeyPressed(rl.KeyHome):
-			v.clock, v.paused = 0, false
-			v.anim = v.clip.at(0).anim
+			v.restart()
 		}
 	}
 	for i, angle := range presetAngles {
@@ -392,9 +394,19 @@ func (v *viewer) show(mo moment) {
 	v.mo, v.anim = mo, mo.anim
 }
 
+// restart plays from the start and resets everything shown there,
+// including the hit preview rather than only the body's animator.
+func (v *viewer) restart() {
+	v.clock, v.paused = 0, false
+	v.show(v.clip.at(0))
+}
+
 // preview changes how a hit is shown, and lays the movement out again
 // with it, at the same time.
 func (v *viewer) preview(fx preview) {
+	if v.beast.Kind != nil && fx.on {
+		return
+	}
 	v.fx = fx
 	if v.clip != nil && v.beast.Kind == nil {
 		v.clip = newClipWith(v.clip.m, v.clip.body, fx)
@@ -565,7 +577,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	}
 	v.model = which
 	v.chosen = v.names[which]
-	if err := checkCreatureOptions(v.models[which].Kind, part, v.hold); err != nil {
+	if err := checkCreatureOptions(v.models[which].Kind, part, v.hold, fx.on); err != nil {
 		return err
 	}
 	v.follow() // the movements are those of what was chosen

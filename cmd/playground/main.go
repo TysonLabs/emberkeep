@@ -190,7 +190,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	}
 	var f focus
 	if kind != nil {
-		if err = checkCreatureOptions(kind, part, held); err != nil {
+		if err = checkCreatureOptions(kind, part, held, r.fx.on); err != nil {
 			return err
 		}
 		f, _ = focusKind(part, kind) // checked just above

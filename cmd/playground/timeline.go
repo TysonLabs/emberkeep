@@ -155,10 +155,17 @@ func (c *clip) marks() []float64 {
 	if a.Reach > 0 {
 		out = append(out, a.HitTime())
 	}
-	// While the hit lands the body holds, so what comes after the hit
-	// comes that much later.
+	ends := c.phaseEnds()
+	return append(out, ends[1], ends[2])
+}
+
+// phaseEnds gives the end of the wind-up, strike and recovery on the
+// clip's clock. While the hit lands the body holds, so the latter two
+// come that much later.
+func (c *clip) phaseEnds() [3]float64 {
+	a := c.m.Act
 	hold := c.fx.hold(a)
-	return append(out, a.WindUp+a.Strike+hold, a.Length()+hold)
+	return [3]float64{a.WindUp, a.WindUp + a.Strike + hold, a.Length() + hold}
 }
 
 // actionTime gives how far into the action the body is at a time into the

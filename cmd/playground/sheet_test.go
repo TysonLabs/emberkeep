@@ -350,14 +350,15 @@ func TestSheetsOfACreature(t *testing.T) {
 	if f, err := focusKind("body", creature.Cinderhound); err != nil || !(f.span >= creature.Cinderhound.Long && f.middle > 0) {
 		t.Errorf("the hound is framed %+v, %v", f, err)
 	}
-	if err := checkCreatureOptions(creature.Cinderhound, "body", ownItems); err != nil {
+	if err := checkCreatureOptions(creature.Cinderhound, "body", ownItems, false); err != nil {
 		t.Errorf("the hound's default options were refused: %v", err)
 	}
 	for _, option := range []struct {
 		part string
 		hold int
-	}{{"head", ownItems}, {"body", noItems}, {"body", 0}} {
-		if err := checkCreatureOptions(creature.Cinderhound, option.part, option.hold); err == nil {
+		fx   bool
+	}{{"head", ownItems, false}, {"body", noItems, false}, {"body", 0, false}, {"body", ownItems, true}} {
+		if err := checkCreatureOptions(creature.Cinderhound, option.part, option.hold, option.fx); err == nil {
 			t.Errorf("the creature accepted -focus %s with hold %d", option.part, option.hold)
 		}
 	}

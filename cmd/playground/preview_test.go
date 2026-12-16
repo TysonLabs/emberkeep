@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"math"
+	"os"
 	"strings"
 	"testing"
 
@@ -64,9 +66,24 @@ func TestTheBodyHoldsAtTheHitAsInTheGame(t *testing.T) {
 	if ph, _ := held.phaseAt(a.Length() + hold/2); ph == "rest" {
 		t.Error("the end of the action came before the hold was made up")
 	}
+	ends := held.phaseEnds()
+	if ends != [3]float64{a.WindUp, a.WindUp + a.Strike + hold, a.Length() + hold} {
+		t.Errorf("the time bar's phase ends are %v", ends)
+	}
 	calm := newClipWith(m, pose.Standard, preview{on: true, reduced: true, block: world.Grass})
 	if !samePose(poseAt(calm, after), poseAt(plain, after)) {
 		t.Error("with Reduced motion the body held")
+	}
+}
+
+func TestTheDocsGiveTheGamesHoldTimes(t *testing.T) {
+	doc, err := os.ReadFile("../../docs/playground.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := fmt.Sprintf("(%.2f s light, %.2f s heavy)", impact.Feels[impact.Light].Hold, impact.Feels[impact.Heavy].Hold)
+	if !strings.Contains(string(doc), want) {
+		t.Errorf("the playground guide does not give the game's hold times %s", want)
 	}
 }
 
@@ -116,6 +133,16 @@ func TestTheHitIsSeenOnItsFrame(t *testing.T) {
 				t.Error("with Reduced motion the ground was not thrown up")
 			}
 		}
+	}
+}
+
+// The game's Effects.Draw must come before its translucent ground shape,
+// or the lower flash and cracks fail the depth test and disappear.
+func TestThePreviewDrawsEffectsBeforeTheGroundShape(t *testing.T) {
+	var order []string
+	drawPreviewLayers(func() { order = append(order, "effects") }, func() { order = append(order, "shape") })
+	if strings.Join(order, ",") != "effects,shape" {
+		t.Errorf("the preview drew %v, want effects before the shape", order)
 	}
 }
 

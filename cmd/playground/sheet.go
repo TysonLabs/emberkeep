@@ -254,9 +254,12 @@ func focusKind(part string, k *creature.Kind) (focus, error) {
 // checkCreatureOptions checks the character-only choices for a creature.
 // Sheet and window mode share this check so neither silently ignores a
 // command-line choice that it cannot draw.
-func checkCreatureOptions(k *creature.Kind, part string, held int) error {
+func checkCreatureOptions(k *creature.Kind, part string, held int, effects bool) error {
 	if k == nil {
 		return nil
+	}
+	if effects {
+		return errors.New("-effects is for a character's movement: a creature's are not shown yet")
 	}
 	if held != ownItems {
 		return fmt.Errorf("a creature holds nothing: leave out -hold")

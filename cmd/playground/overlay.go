@@ -100,7 +100,8 @@ func (v *viewer) drawBar() {
 	x := func(t float64) float32 { return r.X + r.Width*float32((t-start)/length) }
 	rl.DrawRectangleRec(r, barBack)
 	if a := v.clip.m.Act; a != nil {
-		ends := []float64{a.WindUp, a.WindUp + a.Strike, a.Length(), length}
+		phaseEnds := v.clip.phaseEnds()
+		ends := []float64{phaseEnds[0], phaseEnds[1], phaseEnds[2], length}
 		from := 0.0
 		for i, end := range ends {
 			x0, x1 := x(start+from), x(start+end)

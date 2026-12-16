@@ -156,11 +156,23 @@ func shook(from, at [3]float32, side, up float32) [3]float32 {
 // of the blow under way, the dummy, and what is thrown up. act is the
 // action under way, if any, and since how long since it started.
 func (p preview) draw(mo *moment, act *pose.Action, since float64, lens rl.Camera3D, frames *impact.Frames) {
-	if act != nil && act.Reach > 0 {
-		p.shape(act, since).Draw()
-	}
 	impact.DrawDummy(dummyAt, dummyYaw, mo.struck)
-	mo.thrown.Draw(lens, frames)
+	drawPreviewLayers(func() {
+		mo.thrown.Draw(lens, frames)
+	}, func() {
+		if act != nil && act.Reach > 0 {
+			p.shape(act, since).Draw()
+		}
+	})
+}
+
+// drawPreviewLayers keeps the ground effects in the same order as the
+// game: cracks and the flash first, then the translucent blow shape over
+// them. Effects.Draw documents this ordering because both sit below the
+// shape in the depth buffer.
+func drawPreviewLayers(effects, shape func()) {
+	effects()
+	shape()
 }
 
 // groundColour gives the colour the stage's floor is drawn in for a block,
