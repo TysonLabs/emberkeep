@@ -161,13 +161,15 @@ func tuneRows(s *impact.Settings) []setting {
 
 // tuning is the state of the tuning panel.
 type tuning struct {
-	on     bool
-	row    int    // the setting chosen
-	top    int    // the first row shown
-	typing bool   // a value is being typed
-	text   string // what has been typed
-	drag   bool   // a slider is being dragged
-	from   impact.Settings
+	on          bool
+	row         int    // the setting chosen
+	top         int    // the first row shown
+	typing      bool   // a value is being typed
+	text        string // what has been typed
+	drag        bool   // a slider is being dragged
+	dragChanged bool   // this press has made a valid change and recorded its undo
+	dragFrom    impact.Settings
+	from        impact.Settings
 }
 
 // toggleTune opens or closes the tuning panel. Opening it shows the hit
@@ -307,19 +309,27 @@ func tuneShown(panel rl.Rectangle) int {
 	return max(1, int((panel.Height-panelHeader-panelPad)/panelRow))
 }
 
-// tuneMouse lets the panel be pressed and dragged, and the wheel scroll it.
-func (v *viewer) tuneMouse() {
+// tuneWheel moves the chosen row with the wheel and reports whether the
+// panel took the wheel turn, so the same turn does not zoom the camera.
+func tuneWheel(row int, wheel float32, over bool, n int) (int, bool) {
+	if !over || wheel == 0 {
+		return row, false
+	}
+	return max(0, min(n-1, row-int(wheel))), true
+}
+
+// tuneMouse lets the panel be pressed and dragged, and the wheel choose a row.
+func (v *viewer) tuneMouse() bool {
 	if !v.tune.on {
-		return
+		return false
 	}
 	panel := tuneRect(rl.GetScreenWidth(), rl.GetScreenHeight())
 	at := rl.GetMousePosition()
 	rows := tuneRows(ptr(impact.Tuned()))
 	shown := tuneShown(panel)
 	over := rl.CheckCollisionPointRec(at, panel)
-	if over {
-		v.tune.top -= int(rl.GetMouseWheelMove())
-	}
+	var wheelUsed bool
+	v.tune.row, wheelUsed = tuneWheel(v.tune.row, rl.GetMouseWheelMove(), over, len(rows))
 	// Keep the chosen row in view.
 	if v.tune.row < v.tune.top {
 		v.tune.top = v.tune.row
@@ -330,7 +340,7 @@ func (v *viewer) tuneMouse() {
 	v.tune.top = max(0, min(v.tune.top, len(rows)-shown))
 	if !rl.IsMouseButtonDown(rl.MouseButtonLeft) {
 		v.tune.drag = false
-		return
+		return wheelUsed
 	}
 	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && over && !v.scrubbing {
 		v.panelHeld = true
@@ -342,8 +352,8 @@ func (v *viewer) tuneMouse() {
 			grab.Y, grab.Height = grab.Y-6, grab.Height+12
 			v.tune.drag = !rows[i].colour && rl.CheckCollisionPointRec(at, grab)
 			if v.tune.drag {
-				v.ed.undo = append(v.ed.undo, snapshot{settings: ptr(cloneSettings(impact.Tuned()))})
-				v.ed.redo = nil
+				v.tune.dragChanged = false
+				v.tune.dragFrom = cloneSettings(impact.Tuned())
 			}
 		}
 	}
@@ -352,15 +362,35 @@ func (v *viewer) tuneMouse() {
 		s := sliderRect(rowRect(panel, v.tune.row-v.tune.top))
 		share := float64(max(0, min(1, (at.X-s.X)/s.Width)))
 		want := r.lo + share*(r.hi-r.lo)
-		// A drag is one change to undo: its snapshot was taken on the press.
-		next := cloneSettings(impact.Tuned())
-		r.set(&next, want)
-		if checked, err := impact.ReadSettings("impact.json", impact.WriteSettings(next)); err == nil {
-			impact.Use(checked)
-			v.ed.tuned = true
-			v.relayout()
-		}
+		v.dragSetting(r, want)
 	}
+	return wheelUsed
+}
+
+// dragSetting applies one position of a slider drag. The settings at the
+// press are recorded only when the drag first reaches a valid new value.
+func (v *viewer) dragSetting(r setting, want float64) {
+	current := impact.Tuned()
+	next := cloneSettings(current)
+	r.set(&next, want)
+	if r.value(&next) == r.value(&current) {
+		return
+	}
+	checked, err := impact.ReadSettings("impact.json", impact.WriteSettings(next))
+	if err != nil {
+		v.ed.say(err.Error(), true)
+		return
+	}
+	if !v.tune.dragChanged {
+		before := cloneSettings(v.tune.dragFrom)
+		v.ed.undo = append(v.ed.undo, snapshot{settings: &before})
+		v.ed.redo = nil
+		v.tune.dragChanged = true
+	}
+	impact.Use(checked)
+	v.ed.tuned = true
+	v.relayout()
+	v.ed.say(r.group+" "+r.name, false)
 }
 
 // drawTune draws the tuning panel.

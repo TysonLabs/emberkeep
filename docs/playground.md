@@ -172,7 +172,7 @@ with Home, step to it with H, or play it slowly with S.
 
 | Key or mouse | What it does |
 |---|---|
-| Up, Down, the wheel | Choose the setting before or after; the wheel scrolls the panel |
+| Up, Down, the wheel | Choose the setting before or after; over the panel the wheel chooses, and does not zoom |
 | Left, Right | Change it by a hundredth of its slider; with Shift by a thousandth, with Control by a tenth. A count changes by one, or ten |
 | Press or drag on a slider | Set it |
 | Enter | Type a value, then Enter. A colour is typed as `#RRGGBB` |

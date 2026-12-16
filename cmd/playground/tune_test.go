@@ -113,6 +113,53 @@ func TestABadTunedValueIsRefused(t *testing.T) {
 	}
 }
 
+func TestARefusedSliderDragChangesNothingAndKeepsHistory(t *testing.T) {
+	v := tuningSlam(t)
+	r := tuneRows(ptr(impact.Tuned()))[rowNamed(t, "debris", "life ms")]
+	v.tune.dragFrom = cloneSettings(impact.Tuned())
+	v.ed.redo = []snapshot{{settings: ptr(cloneSettings(impact.Tuned()))}}
+	was := impact.Tuned().Debris.LifeMS
+
+	// Life must be longer than whole_ms, so this point on the slider is
+	// refused just like the same mouse drag in the window.
+	v.dragSetting(r, 0)
+	if !v.ed.noteBad || !strings.Contains(v.ed.note, "life_ms") {
+		t.Errorf("note %q", v.ed.note)
+	}
+	if got := impact.Tuned().Debris.LifeMS; got != was {
+		t.Errorf("a refused drag changed life_ms from %v to %v", was, got)
+	}
+	if len(v.ed.undo) != 0 || len(v.ed.redo) != 1 || v.ed.tuned {
+		t.Error("a refused drag changed undo history or marked the settings unsaved")
+	}
+
+	// Several valid positions in the same press are one undoable change.
+	v.dragSetting(r, 800)
+	v.dragSetting(r, 900)
+	if len(v.ed.undo) != 1 || len(v.ed.redo) != 0 {
+		t.Fatalf("a valid drag left %d undo and %d redo snapshots", len(v.ed.undo), len(v.ed.redo))
+	}
+	v.undoOrRedo(false)
+	if got := impact.Tuned().Debris.LifeMS; got != was {
+		t.Errorf("undo after the drag restored life_ms to %v, want %v", got, was)
+	}
+}
+
+func TestTheTuneWheelChoosesRowsAndIsNotAlsoForTheCamera(t *testing.T) {
+	row, used := tuneWheel(0, -1, true, 50)
+	if row != 1 || !used {
+		t.Errorf("wheel down from row 0 chose %d, used %v", row, used)
+	}
+	row, used = tuneWheel(row, 1, true, 50)
+	if row != 0 || !used {
+		t.Errorf("wheel up from row 1 chose %d, used %v", row, used)
+	}
+	row, used = tuneWheel(row, -1, false, 50)
+	if row != 0 || used {
+		t.Errorf("wheel outside the panel chose %d, used %v", row, used)
+	}
+}
+
 // rowNamed gives the place of a setting in the panel.
 func rowNamed(t *testing.T, group, name string) int {
 	t.Helper()

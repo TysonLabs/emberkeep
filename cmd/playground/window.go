@@ -367,13 +367,17 @@ func (v *viewer) keys() {
 	}
 	v.scrub()
 	v.panelMouse()
-	v.tuneMouse()
+	wheelUsed := v.tuneMouse()
 	var dx, dy float64
 	if rl.IsMouseButtonDown(rl.MouseButtonLeft) && !v.scrubbing && !v.panelHeld {
 		d := rl.GetMouseDelta()
 		dx, dy = float64(d.X), float64(d.Y)
 	}
-	v.cam = v.cam.moved(dx, dy, float64(rl.GetMouseWheelMove()))
+	wheel := float64(rl.GetMouseWheelMove())
+	if wheelUsed {
+		wheel = 0
+	}
+	v.cam = v.cam.moved(dx, dy, wheel)
 }
 
 func btoi(b bool) int {
