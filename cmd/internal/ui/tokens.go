@@ -21,6 +21,9 @@ var (
 	Panel       = color.RGBA{0x1C, 0x18, 0x14, 0xDB} // the body of a panel, 86% opaque
 	PanelRaised = color.RGBA{0x2A, 0x24, 0x1E, 0xFF} // a slot, a field, a row
 	PanelActive = color.RGBA{0x3A, 0x2F, 0x1F, 0xFF} // a raised part that is selected
+	SlotHover   = color.RGBA{0x39, 0x32, 0x29, 0xFF} // a fighting bar slot under the pointer
+	SlotPressed = color.RGBA{0x21, 0x1C, 0x17, 0xFF} // a fighting bar slot held down
+	CapFill     = color.RGBA{0x14, 0x11, 0x0F, 0xF0} // under a slot's key cap, 94%
 	Border      = color.RGBA{0x6B, 0x5A, 0x3A, 0xFF}
 	Gold        = color.RGBA{0xD9, 0xA4, 0x41, 0xFF} // titles, the selected outline
 	Copper      = color.RGBA{0xC8, 0x74, 0x2C, 0xFF} // the primary button
@@ -53,6 +56,10 @@ const (
 	Heading Size = 20
 	Body    Size = 16
 	Small   Size = 13
+
+	// On the fighting bar: a slot's name, and the seconds of a wait.
+	SlotName Size = 14
+	WaitTime Size = 28
 
 	// Over a target in the world: the harm of a blow, and a strong one.
 	Harm    Size = 36

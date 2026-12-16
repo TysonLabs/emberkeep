@@ -206,7 +206,6 @@ func (s *scene) noLand() {
 // menu, the menu, or that the player is on the way.
 func (s *scene) drawTravel(g *game) {
 	k := s.hud
-	p := planBar(fightSlots, k.W(), k.H())
 	switch {
 	case g.busy():
 		line := "Going to the training grounds"
@@ -245,7 +244,7 @@ func (s *scene) drawTravel(g *game) {
 		}
 		const h = 9 * ui.Grid
 		wide := 36 + k.Measure(word, ui.Body, ui.Strong) + 2*barPad
-		r := ui.PromptAbove(p.panel, wide, k.W())
+		r := ui.PromptAbove(fightBandTop(k.H()), wide, k.W())
 		k.Panel(r)
 		cap := k.KeyCap(r.X+barPad, r.Y+(h-24)/2, "T")
 		k.Label(r.X+barPad+cap+8, r.Y+(h-20)/2, word, ui.Body, ui.Strong, ui.Text)
