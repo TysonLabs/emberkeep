@@ -119,6 +119,14 @@ func TestEnterUsesOnlyAPartWhoseRingShows(t *testing.T) {
 	}
 }
 
+func TestDroppingFocusHandsTheKeysBackToTheScreen(t *testing.T) {
+	k := &Kit{keys: true, focus: focus{at: 2}}
+	k.DropFocus()
+	if k.Keys() || k.focus.at != -1 {
+		t.Fatalf("keyboard focus remains: keys %v, part %d", k.Keys(), k.focus.at)
+	}
+}
+
 func TestEveryButtonLabelHasTextContrast(t *testing.T) {
 	for _, kind := range []Kind{Quiet, Primary, Destructive} {
 		for _, state := range []state{idle, hovered, pressed, disabled} {

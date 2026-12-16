@@ -127,6 +127,8 @@ type ui struct {
 	nameCard   kit.Field    // the name on the name card
 	firstRun   bool         // no name was ever kept: the name card comes first
 	nameOpened bool         // the name card opened during this frame: do not reuse its key press
+	worldCard  kit.Field    // the name on the world's name screen
+	onNewWorld bool         // the keys are on New world, not on the chosen world
 }
 
 func newUI(f *flow, dir string) *ui {
@@ -344,8 +346,6 @@ func (u *ui) fields() []*field {
 	switch u.at {
 	case atFiles:
 		return []*field{&u.path}
-	case atWorldName:
-		return []*field{&u.wname}
 	}
 	return nil
 }
@@ -493,6 +493,10 @@ func (u *ui) frame() {
 		u.drawFriends(s, enter)
 	case atHosting:
 		u.drawHosting(s, enter)
+	case atWorlds:
+		u.drawWorlds(s, enter)
+	case atWorldName:
+		u.drawWorldName(enter)
 	default:
 		u.onCanvas(func() { u.screen(s) })
 	}
@@ -509,7 +513,7 @@ func (u *ui) screen(s status) {
 		if u.msgBad {
 			colour = bad
 		}
-		if u.at == atBackups || u.at == atWorlds && !u.removing {
+		if u.at == atBackups {
 			// The list has the middle of this screen.
 			rl.DrawText(u.msg, left, winH-26, 16, colour)
 		} else {
@@ -560,78 +564,6 @@ func (u *ui) screen(s status) {
 		if button("BACK", last, row, third, true) {
 			u.say("", false)
 			u.show(atHome)
-		}
-
-	case atWorlds:
-		rl.DrawText("Your worlds", left, 124, 26, ink)
-		open := u.worldOpen()
-		if u.removing {
-			lines("Remove "+u.named(u.world)+" from the list? Its files are not deleted: they are kept in the launcher's folder, under worlds/removed.", left, 170, ink)
-			if button("YES, REMOVE IT", left, row, third+60, true) {
-				u.dropWorld()
-			}
-			if button("NO", left+third+60+gap, row, third, true) {
-				u.removing = false
-			}
-			break
-		}
-		for i, w := range u.worlds {
-			y := int32(162 + i*36)
-			colour, mark := ink, "PLAY THIS"
-			if w.ID == u.world {
-				colour, mark = ember, "CHOSEN"
-			}
-			rl.DrawText(w.Name, left, y+6, 20, colour)
-			if press("BACKUPS", winW-left-150-12-120, y, 120, 30, true) {
-				u.showBackups(w.ID)
-			}
-			if press(mark, winW-left-150, y, 150, 30, w.ID != u.world && !open) {
-				u.chooseWorld(w.ID)
-			}
-		}
-		const fourth = (winW - 2*left - 3*12) / 4
-		if press("NEW WORLD", left, row, fourth, 48, !open && len(u.worlds) < worldsMax) {
-			u.renaming, u.wname.text = false, ""
-			u.say("", false)
-			u.show(atWorldName)
-		}
-		if press("RENAME", left+fourth+12, row, fourth, 48, true) {
-			u.renaming, u.wname.text = true, u.named(u.world)
-			u.say("", false)
-			u.show(atWorldName)
-		}
-		if press("REMOVE", left+2*(fourth+12), row, fourth, 48, !open && u.world != firstWorld) {
-			u.say("", false)
-			u.removing = true
-		}
-		if press("BACK", left+3*(fourth+12), row, fourth, 48, true) {
-			u.say("", false)
-			u.show(atHome)
-		}
-		if u.msg == "" {
-			hint := "PLAY ALONE and HOST A GAME open the chosen world."
-			if open {
-				hint = "Close the game and stop the server to choose another world."
-			} else if len(u.worlds) >= worldsMax {
-				hint = fmt.Sprintf("The list holds %d worlds. Remove one to make another.", worldsMax)
-			}
-			rl.DrawText(hint, left, winH-26, 16, dim)
-		}
-
-	case atWorldName:
-		title := "A new world"
-		if u.renaming {
-			title = "A new name for " + u.named(u.world)
-		}
-		rl.DrawText(title, left, 124, 26, ink)
-		u.drawField(&u.wname, left, 180, 360)
-		_, can := worldName(u.wname.text)
-		if button("OK", left, row, third, can) || (enter && can) {
-			u.nameWorld()
-		}
-		if button("CANCEL", second, row, third, true) {
-			u.say("", false)
-			u.show(atWorlds)
 		}
 
 	case atBackups:
