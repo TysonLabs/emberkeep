@@ -67,3 +67,25 @@ func TestAWindowOffEveryScreenOpensCentred(t *testing.T) {
 		t.Error("a window is on a screen when there is none")
 	}
 }
+
+func TestARestoredMaximisedWindowIsRememberedBeforeTheFirstFrame(t *testing.T) {
+	want := windowState{X: 120, Y: 80, Width: 1600, Height: 900, Maximised: true}
+	var ww windowWatch
+	ww.remember(want)
+	ww.full = true // following is paused while the restored window is full screen
+	if got := ww.kept(); got != want {
+		t.Errorf("kept %+v, want the restored state %+v", got, want)
+	}
+	if ww.plain.Maximised {
+		t.Error("the plain window includes the separate maximised state")
+	}
+}
+
+func TestABenchmarkWindowIgnoresTheFullScreenShortcut(t *testing.T) {
+	want := windowState{X: 120, Y: 80, Width: 1280, Height: 720}
+	ww := windowWatch{plain: want}
+	ww.followFrame(false, true)
+	if ww.full || ww.plain != want {
+		t.Errorf("the fixed window changed: full %v, state %+v", ww.full, ww.plain)
+	}
+}

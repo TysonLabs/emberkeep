@@ -1050,10 +1050,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				showDebug = !showDebug
 			}
 			alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
-			if rl.IsKeyPressed(rl.KeyF11) || (alt && rl.IsKeyPressed(rl.KeyEnter)) {
-				win.toggleFull()
-			}
-			win.follow()
+			win.followFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && rl.IsKeyPressed(rl.KeyEnter)))
 			if rl.IsKeyPressed(rl.KeyB) && !g.at.menu && !g.busy() {
 				g.changeMode()
 			}

@@ -107,11 +107,17 @@ type windowWatch struct {
 	full      bool // borderless full screen
 }
 
+// remember records a window before it is maximised or made full screen.
+func (ww *windowWatch) remember(w windowState) {
+	ww.maximised = w.Maximised
+	w.Maximised = false
+	ww.plain = w
+}
+
 // restore opens the window as it was kept. The window must be open.
 func (ww *windowWatch) restore(path string) {
-	ww.plain = windowState{Width: rl.GetScreenWidth(), Height: rl.GetScreenHeight()}
 	p := rl.GetWindowPosition()
-	ww.plain.X, ww.plain.Y = int(p.X), int(p.Y)
+	ww.remember(windowState{X: int(p.X), Y: int(p.Y), Width: rl.GetScreenWidth(), Height: rl.GetScreenHeight()})
 	w, ok := loadWindow(path)
 	if !ok {
 		return
@@ -119,11 +125,26 @@ func (ww *windowWatch) restore(path string) {
 	rl.SetWindowSize(w.Width, w.Height)
 	if onAScreen(w, screens()) {
 		rl.SetWindowPosition(w.X, w.Y)
+	} else {
+		p = rl.GetWindowPosition()
+		w.X, w.Y = int(p.X), int(p.Y)
 	}
-	ww.plain.Width, ww.plain.Height = w.Width, w.Height
+	ww.remember(w)
 	if w.Maximised {
 		rl.MaximizeWindow()
 	}
+}
+
+// followFrame handles the window controls and notes the window this frame.
+// Fixed screenshot and benchmark windows do neither.
+func (ww *windowWatch) followFrame(enabled, toggle bool) {
+	if !enabled {
+		return
+	}
+	if toggle {
+		ww.toggleFull()
+	}
+	ww.follow()
 }
 
 // follow notes the window this frame.
