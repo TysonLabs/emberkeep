@@ -124,7 +124,9 @@ func (v *codexView) press(k menuKeys, f codex.Found) {
 		case k.down && v.cat+1 < len(cats):
 			v.cat, v.tile = v.cat+1, 0
 		case k.right || k.choose:
-			v.on, v.tile = onTiles, 0
+			// Choosing a category leaves search: otherwise the results stay
+			// drawn while the keys move through invisible category tiles.
+			v.text, v.on, v.tile = "", onTiles, 0
 		case k.next:
 			v.on = onSearch
 		}
@@ -209,6 +211,9 @@ func showMenu(g *game, what string) {
 			}
 		case "locked":
 			if e := codexBook.Entry("place_training_grounds"); e != nil {
+				// This picture promises the locked treatment even when another
+				// demo flag (notably -grounds) has already found this entry.
+				delete(g.found, e.ID)
 				v.open(e)
 			}
 		case "search":

@@ -119,6 +119,34 @@ func TestSearchTakesSpaceAndOpensOnlyWhatIsFound(t *testing.T) {
 	}
 }
 
+func TestChoosingACategoryLeavesSearch(t *testing.T) {
+	g := inCodex(t)
+	v := &g.menu.codex
+	v.cat = catIndex(t, "building_materials")
+	v.text, v.on = "sword", onList // Tab from a populated search box.
+	g.press(menuKeys{right: true})
+	if v.text != "" || v.on != onTiles || v.tile != 0 {
+		t.Fatalf("choosing a category with search text: text %q, on %d, tile %d", v.text, v.on, v.tile)
+	}
+	g.press(menuKeys{choose: true})
+	if v.entry == nil || v.entry.ID != "block_planks" {
+		t.Fatalf("Enter opened %v, want the first tile now shown for building materials", v.entry)
+	}
+}
+
+func TestLockedMenuPictureStaysLockedAfterFindingItsEntry(t *testing.T) {
+	g := newGame(worldgen.New(1, 1), new(world.World), ownX+0.5, ownZ+0.5)
+	const id = "place_training_grounds"
+	g.found[id] = true // -grounds finds it before showMenu takes the picture.
+	showMenu(g, "locked")
+	if g.menu.codex.entry == nil || g.menu.codex.entry.ID != id {
+		t.Fatalf("locked picture opened %v, want %s", g.menu.codex.entry, id)
+	}
+	if g.found[id] {
+		t.Fatal("the entry selected for the locked picture is still found")
+	}
+}
+
 func TestOnlyFoundLinksCanBeFollowed(t *testing.T) {
 	g := inCodex(t)
 	v := &g.menu.codex

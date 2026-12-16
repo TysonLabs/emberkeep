@@ -103,7 +103,9 @@ func (s *scene) drawCodex(g *game) {
 		r := ui.Rect{X: p.X + codexEdge, Y: y, W: codexListW, H: codexRowH}
 		n, all := c.Count(g.found)
 		if s.codexRow(r, ui.IconNamed(c.Icon), c.Name, fmt.Sprintf("%d / %d", n, all), i == v.cat, v.on == onList && i == v.cat && g.menu.keys) {
-			v.cat, v.tile, v.on = i, 0, onList
+			// A category click acts on that category, so it leaves search and
+			// exposes the tiles the list selection controls.
+			v.cat, v.tile, v.text, v.on = i, 0, "", onList
 		}
 		y += codexRowH + codexRowGap
 	}
