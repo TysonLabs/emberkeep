@@ -6,6 +6,8 @@ import (
 	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/creature"
 )
 
 // -snap with -at takes the window's picture at chosen moments of the
@@ -35,10 +37,21 @@ func (v *viewer) snapShots(at []string) ([]shot, error) {
 	if len(at) == 0 {
 		return nil, nil
 	}
-	if v.beast.Kind != nil {
-		return nil, errors.New("-at with -snap: a creature has no time line yet, so its moments cannot be picked")
-	}
 	out := make([]shot, 0, len(at))
+	if k := v.beast.Kind; k != nil {
+		if k.Bite == nil || !creature.Motions[v.motions[v.motion]].Bite {
+			return nil, errors.New("-at with -snap picks moments of a creature's bite: use -motion bite")
+		}
+		for i, asked := range at {
+			t, said, err := biteTimeNamed(k.Bite, asked)
+			if err != nil {
+				return nil, err
+			}
+			label, hit := biteLabel(i, k.Bite, t, said, v.telegraph)
+			out = append(out, shot{t: t, label: label, hit: hit})
+		}
+		return out, nil
+	}
 	for i, asked := range at {
 		t, said, err := v.clip.timeNamed(asked)
 		if err != nil {
@@ -115,7 +128,14 @@ func saveShots(path, title string, shots []shot, pics []*rl.Image) error {
 // shotTitleFor is a sheet's title: the character, the movement, the view
 // and the moments.
 func (v *viewer) shotTitleFor(at []string) string {
-	title := fmt.Sprintf("%s: %s, %s, at %s", v.models[v.model].Name, v.motions[v.motion], viewNames[v.view], strings.Join(at, ", "))
+	view := v.view
+	if v.beast.Kind != nil {
+		view = thirdView // creatures are always drawn in third person
+	}
+	title := fmt.Sprintf("%s: %s, %s, at %s", v.models[v.model].Name, v.motions[v.motion], viewNames[view], strings.Join(at, ", "))
+	if v.telegraph && v.beast.Kind != nil {
+		title += ", the telegraph on " + strings.ToLower(v.fx.block.String())
+	}
 	if v.fx.on {
 		title += ", the hit on " + strings.ToLower(v.fx.block.String())
 		if v.fx.reduced {

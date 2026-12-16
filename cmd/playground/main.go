@@ -21,11 +21,27 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 const atUsage = "with -motion, and -out for a sheet or -snap for the window's pictures: the moments to show, by name (start, windup, hit, strike, end) or in ms from the start, split by commas"
+
+// checkTelegraphSheetOptions enforces that -telegraphs is a standalone
+// sheet. given is the set of flags the caller explicitly supplied; defaults
+// for the ordinary playground do not count.
+func checkTelegraphSheetOptions(given []string) error {
+	for _, name := range given {
+		switch name {
+		case "telegraphs", "ground", "at":
+		default:
+			return fmt.Errorf("-telegraphs makes a sheet of its own: -%s does not go with it; use only -ground and -at", name)
+		}
+	}
+	return nil
+}
 
 func main() {
 	out := flag.String("out", "", "save a sheet to this PNG file and exit; with no -out, a window opens")
@@ -55,6 +71,8 @@ func main() {
 	reduced := flag.Bool("reduced", false, "with -effects or -view: Reduced motion, as in the game's Settings: no hold and no shake; in first person no sway, a smaller bob and a smaller travel")
 	dataDir := flag.String("data", "", "play the clip files and effect settings in this folder (laid out as the source's data folder) instead of the built-in ones; the window plays them again when they are saved")
 	at := flag.String("at", "", atUsage)
+	showTelegraph := flag.Bool("telegraph", false, "with a creature's bite (-model Cinderhound -motion bite): show its attack as the game's ember ground telegraph, the Ember Lunge, filling over the bite's wind-up")
+	telegraphs := flag.String("telegraphs", "", "save a sheet of every designed ember telegraph from above, at 0%, 50%, 90%, 100% and in the fade, to this PNG file and exit; -ground picks the ground (sand if not given), -at times in ms")
 	flag.Parse()
 	if *dataDir != "" {
 		d, err := datadir.Open(*dataDir)
@@ -64,8 +82,13 @@ func main() {
 		}
 		devData = d
 	}
-	asked := false
-	flag.Visit(func(f *flag.Flag) { asked = asked || f.Name == "models" })
+	asked, groundGiven := false, false
+	var given []string
+	flag.Visit(func(f *flag.Flag) {
+		asked = asked || f.Name == "models"
+		groundGiven = groundGiven || f.Name == "ground"
+		given = append(given, f.Name)
+	})
 
 	fail := func(err error) {
 		fmt.Fprintln(os.Stderr, "playground:", err)
@@ -83,6 +106,23 @@ func main() {
 		fail(fmt.Errorf("there is no ground called %q; the grounds are %s", *groundName, groundNames()))
 	}
 	r.fx = preview{on: *effects, reduced: *reduced, block: block}
+	r.telegraph = *showTelegraph
+	if *telegraphs != "" {
+		if err := checkTelegraphSheetOptions(given); err != nil {
+			fail(err)
+		}
+		if !groundGiven {
+			block = world.Sand // the training grounds
+		}
+		var moments []string
+		if *at != "" {
+			moments = strings.Split(*at, ",")
+		}
+		if err := drawTelegraphSheet(*telegraphs, block, moments); err != nil {
+			fail(err)
+		}
+		return
+	}
 	if *at != "" {
 		r.at = strings.Split(*at, ",")
 		if (*out == "" && *snap == "") || *motion == "" {
@@ -132,7 +172,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *tune, view, *overlay, onion, r.fx); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *tune, view, *overlay, onion, r.fx, r.telegraph); err != nil {
 			fail(err)
 		}
 		return
@@ -223,7 +263,13 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		if r.kind == "motion" && creature.Motions[r.motion].Bite {
 			f = f.wider(actionRoom) // room for the lunge and the ground it reaches
 		}
+		if r.telegraph {
+			f = telegraphFocus(kind, float64(cellW)/float64(cellH))
+		}
 	} else {
+		if r.telegraph {
+			return checkTelegraph(nil, r.motion)
+		}
 		if f, err = focusOn(part, body); err != nil {
 			return err
 		}
@@ -275,6 +321,13 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	}
 	rl.SetTextureFilter(shot.Texture, rl.FilterBilinear)
 
+	if r.telegraph {
+		if err := checkTelegraph(kind, r.motion); err != nil || r.kind != "motion" {
+			return checkTelegraph(nil, "")
+		}
+		title += ", the telegraph on " + strings.ToLower(r.fx.block.String())
+		st.paint(groundColour(r.fx.block))
+	}
 	var puffs *impact.Frames
 	if r.fx.on {
 		f, err := impact.LoadFrames()
@@ -292,6 +345,9 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	rl.EndTextureMode()
 	for i, c := range cells {
 		from, at := f.eye(c.angle)
+		if r.telegraph {
+			from, at = f.eyeAt(c.angle, telegraphRise, 1)
+		}
 		if c.alone >= 0 {
 			st.draw(shot, showItem(&figure.Display{Item: items[c.alone], Sun: sun}), from, at)
 		} else {
@@ -305,6 +361,9 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 			switch {
 			case c.mo != nil && r.fx.on:
 				s.extra = func(l rl.Camera3D) { r.fx.draw(c.mo, c.act, c.since, l, puffs) }
+			case r.telegraph && c.beast != nil:
+				tg := []telegraph.Telegraph{lunge(kind)}
+				s.extra = func(rl.Camera3D) { telegraph.Draw(tg, c.since) }
 			case c.act != nil:
 				s.reach, s.arc, s.wide, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.act.Wide, c.hit
 			}
