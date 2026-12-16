@@ -376,8 +376,8 @@ of.
 | `-reduced` | off | With `-effects` or `-view`: Reduced motion, as M does |
 | `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
 | `-data DIR` | none | Play the clip files and effect settings in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. See "Trying changes without building the game" in [Clip files](animation.md) |
-| `-at LIST` | none | With `-motion` and `-out`: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start |
-| `-snap FILE` | none | Save a picture of the window to this PNG file and exit. It is for checking the window itself |
+| `-at LIST` | none | With `-motion`, and `-out` for a sheet or `-snap` for the window's pictures: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start |
+| `-snap FILE` | none | Save a picture of the window to this PNG file and exit. With `-at`, at those moments: one moment is one picture, more are a sheet of them. See "Pictures for review" |
 | `-pictures DIR` | `.` (the folder the playground runs in) | Where Ctrl P saves pictures. The folder is made if it is not there |
 
 The movements are the same ones the game's `-pose` option takes: `stand`,
@@ -399,8 +399,27 @@ A name already taken gets `-2`, `-3` and so on: a picture is never
 written over. The note at the bottom of the window says where it went.
 
 To catch an exact moment, stop (Space), step to it (`,` and `.`, `[` and `]`, or H for the
-hit), then press Ctrl P. For a set of moments in one
-picture, use a sheet (`-out`).
+hit), then press Ctrl P.
+
+**Pictures without the window's keys.** `-snap FILE -at LIST` opens the
+window, takes its picture at each moment, saves and closes. It shows
+whatever the window shows, so it works in **first person** and **side by
+side** (`-view`), with the hit preview (`-effects`, `-ground`,
+`-reduced`), the safe areas (`-overlay`) and onion skins. The moments
+are the ones `-at` takes for a sheet: `start`, `windup`, `hit`,
+`strike`, `end` or a time in ms.
+
+- One moment saves the window's picture as it is.
+- More save one sheet: the pictures at half size, three to a row, under
+  a title, each labelled with its number, time, moment, phase and HIT,
+  as action sheets are.
+
+```
+go run ./cmd/playground -model 2 -motion slam -view first -effects -at windup,hit,450 -snap slam-first.png
+```
+
+A sheet made with `-out` draws the character alone, from outside, with
+no window; use it for third-person moments from several sides.
 
 F12 is raylib's own key: it saves `screenshot000.png` and so on in the
 folder the playground runs in, with no name for what it shows. Use

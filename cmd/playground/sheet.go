@@ -460,19 +460,9 @@ func (r request) atCells(m pose.Motion, body pose.Body, name string) ([]cell, st
 		}
 		mo := c.at(t).clone()
 		cl := cell{alone: -1, model: r.model, pose: mo.anim.Pose(), angle: r.angle, mo: &mo}
-		cl.label = fmt.Sprintf("%d  %d ms", i+1, int(math.Round(t*1000)))
-		if said != "" {
-			cl.label += "  " + said
-		}
+		cl.label, cl.hit = c.momentLabel(i, t, said)
 		if act, _, _, since := mo.anim.Acting(); act != nil {
 			cl.act, cl.since = act, since
-		}
-		phase, hit := c.phaseAt(t)
-		if phase != "" && phase != said {
-			cl.label += ", " + phase
-		}
-		if cl.hit = hit; hit {
-			cl.label += "  HIT"
 		}
 		out = append(out, cl)
 	}
@@ -484,4 +474,21 @@ func (r request) atCells(m pose.Motion, body pose.Body, name string) ([]cell, st
 		}
 	}
 	return out, title, nil
+}
+
+// momentLabel is how a sheet labels the i'th moment, at t, that -at named
+// said: its number, its time, its name, its phase and HIT on the hit.
+func (c *clip) momentLabel(i int, t float64, said string) (label string, hit bool) {
+	label = fmt.Sprintf("%d  %d ms", i+1, int(math.Round(t*1000)))
+	if said != "" {
+		label += "  " + said
+	}
+	phase, hit := c.phaseAt(t)
+	if phase != "" && phase != said {
+		label += ", " + phase
+	}
+	if hit {
+		label += "  HIT"
+	}
+	return label, hit
 }
