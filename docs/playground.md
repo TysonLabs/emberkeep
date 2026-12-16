@@ -52,6 +52,7 @@ that can be asked for.
 | 1, 2, 3, 4 | Put the camera in front, at three-quarter, on the right side, or behind |
 | C | Put the camera back where it started |
 | B | Show the skeleton, then the skeleton with the bones' names, then neither |
+| N | Onion skin: the key before and after, then the paths, then neither. See "Onion skinning" |
 | P | Pose by hand: hold the pose shown and set its joints. P again goes back to the movement. See "Posing by hand" |
 | E | Show the hit as the game does: the dummy, the gold shape, the hold, the shake and what the hit throws up. See "Previewing a hit" |
 | G | With E: the next ground block, for the colour of the debris and the floor |
@@ -226,6 +227,27 @@ with Home, step to it with H, or play it slowly with S.
   one, T the other.
 - Saving the effect settings alone writes only `effects/impact.json`.
 
+### Onion skinning
+
+Press **N**, or start with `-onion keys` or `-onion paths`, to check an
+action's spacing and arcs in the third-person view. The second line at
+the top left says which.
+
+- **keys**: the poses at the key before the moment shown (blue) and the
+  key after (orange), as skeletons over the character. On a key, they are
+  the keys either side of it. Step with `.` and `,`, or drag the bar, and
+  they follow.
+- **paths**: the paths the weapon's tip (blue) and the shield's middle
+  (orange) trace through one playing of the movement, with a grey
+  skeleton and a dot on each path at every key. An action is traced from
+  its start to its end; a stance or a stride once round.
+- The keys are those of the clip posed: its own, or its first-person keys
+  while those are posed (Tab). They sit where the bar lays them out,
+  later by the hold after the hit.
+- The paths are worked out again when the clip changes (a key, an undo),
+  or the character or what it holds.
+- A creature has no onion skin yet.
+
 ### The first-person view
 
 Press **V**, or start with `-view first` or `-view both`, to see the
@@ -344,6 +366,7 @@ of.
 | `-skeleton` | off | With no `-out`: open the window with the skeleton and the bones' names shown |
 | `-view NAME` | `third` | With no `-out`: the window's view: `third`, `first` (the game's first-person view, with the arms the player sees) or `both`, side by side. See "The first-person view" |
 | `-overlay` | off | With no `-out`: show the HUD's safe areas over the first-person view, as O does |
+| `-onion NAME` | none | With no `-out`: onion skin the movement, as N does: `keys` or `paths` |
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`: the ground block: grass, dirt, stone, sand, planks or brick |
 | `-reduced` | off | With `-effects`: Reduced motion: no hold and no shake |

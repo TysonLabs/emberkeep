@@ -143,3 +143,24 @@ func (d *Display) CastShadow() {
 	}
 	castShadow(d.X, d.Y, d.Z, d.Sun, d.body)
 }
+
+// Tip gives where in the world the far end of what a hand holds is: a
+// weapon's tip, or a shield's middle; the hand itself when it holds
+// nothing. The playground traces it to show an action's arcs.
+func (f *Figure) Tip(slot Slot) [3]float64 {
+	hand := f.place()[slot.bone()]
+	it := f.Main
+	if slot == OffHand {
+		it = f.Off
+	}
+	if it == nil || f.Model.Kind != nil {
+		return hand.Origin()
+	}
+	p := [3]float64{0, it.Hi[1], 0}
+	if slot == OffHand {
+		for k := range p {
+			p[k] = (it.Lo[k] + it.Hi[k]) / 2
+		}
+	}
+	return hand.Then(it.at).Apply(p)
+}
