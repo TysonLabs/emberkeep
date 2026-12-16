@@ -14,7 +14,7 @@ The launcher puts every log in one folder, `logs`, in the
 `%AppData%\Emberkeep\logs` on Windows,
 `~/Library/Application Support/Emberkeep/logs` on a Mac.
 
-**The LOGS button** on the launcher's first screen opens that folder.
+**The LOGS button** on the launcher's FILES screen (Settings in the sidebar) opens that folder.
 
 | File | Written by | What is in it |
 |---|---|---|

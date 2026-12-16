@@ -625,14 +625,13 @@ Code: `cmd/launcher/shell.go`.
   lighter fill. What's new is hidden until its notes have a source (open
   question 2 in #92). Below 1100 design units wide the sidebar is a
   72 px rail of icons, with each name as a tooltip.
-- **The places open the screens of today:** Home the home screen; Worlds
+- **The places open the screens:** Home the new Home (below); Worlds
   the list (and its name and backups screens); Friends the join screen,
   or the hosting screen while this launcher hosts (host is reached from
   Home); Settings the files screen. Going to a place puts away a question
   that was asked, as BACK does.
 - **Player chip** near the bottom: the initial, "Playing as" and the name.
-  A press goes Home with the name field ready (the name moves to first
-  start and Settings in phase 2).
+  A press opens the name card (it moves to Settings, Player in phase 5).
 - **Version status** at the bottom, with a dot: green "Version 0.1.1 ·
   Up to date"; gold "Getting version 0.1.2 · 62%" with a bar; grey
   "Offline · Playing 0.1.1" (or "Damaged files · …") when the newest
@@ -643,10 +642,49 @@ Code: `cmd/launcher/shell.go`.
 - **Esc** puts away a question, or goes Home, or on Home ends the
   launcher. It does not end it while the game or a server runs: closing
   the window does that, and saves a hosted world.
-- **The screens of today** are drawn as they were, on a 720x470 panel at
-  the top left of the content area, scaled with the UI. Their old logo
-  line is gone: the sidebar has it.
+- **The screens of today** (all but Home and the name card) are drawn as
+  they were, on a 720x470 panel at the top left of the content area,
+  scaled with the UI. Their old logo line is gone: the sidebar has it.
+  The files screen has the LOGS button that was on the old Home.
 - `-snap FILE -size 1024x600` takes a picture at a window size.
+
+### Home and first start (#92 phase 2, built)
+
+Code: `cmd/launcher/home.go`.
+
+- **First start** (no name was ever kept): no sidebar, the logo in the
+  middle, and a card 480 wide: "Welcome, adventurer!", "What should we
+  call you?", the name field (the keyboard is in it), "1 to 24 letters,
+  digits, spaces, - or _" (red while what is typed is not allowed), and
+  START, which stays dim until the name is allowed. Enter starts; Esc
+  ends the launcher. The name is kept, and Home opens.
+- **The name card** from the player chip: "Your name", the field with the
+  kept name, SAVE and CANCEL. Esc goes Home.
+- **Home:** "Welcome back, Ardyn" (Cinzel 36) and a line under it: "Your
+  world is waiting by the hearth.", or what last happened (red if it went
+  wrong), or the version note when the newest could not be had.
+- **Continue card** (544 wide at 1280): a picture, "CONTINUE", the YOUR
+  WORLD tag, the chosen world's name, "Last played today, 5:40 PM" (from
+  the newest save file of the world; "Not played yet" if none), and PLAY.
+  It grows with the window from 300 to 480 tall. There is no picture of a
+  world yet, so the dusk art stands in (open question 3 in #92).
+- **PLAY** (72 tall, copper, Cinzel with a play icon) opens the chosen
+  world alone, as PLAY ALONE did. **Enter does the same**, unless Tab has
+  put the ring on another button, which Enter then presses. While an
+  update downloads it reads "GETTING THE UPDATE…" with a gold bar under
+  it; while the world opens "OPENING YOUR WORLD…"; while the game runs
+  "PLAYING…"; while the check runs "LOOKING FOR UPDATES…". It is dim when
+  there is no game to play.
+- **Play with friends** card on the right (408 wide; 360 when the content
+  is narrower than 940): HOST A GAME (the hosting screen if this launcher
+  already hosts) and JOIN A FRIEND.
+- **Recent friends** under the card: up to two servers joined before, by
+  address with "Last joined yesterday". One press joins it.
+- **Compact Home** below 680 tall: the cards start higher, the line under
+  the greeting shows only when it says something, and HOST and JOIN sit
+  side by side in a 100 tall card.
+- The What's new card is hidden until its notes have a source.
+- `-snap FILE -screen name` takes a picture of the first start.
 
 ### What changes from the launcher of today
 

@@ -408,3 +408,45 @@ func (k *Kit) Pressed(r Rect, can bool) (used, over bool) {
 	s, used := k.pointed(r, can)
 	return used, s == hovered || s == pressed
 }
+
+// Focus puts the keyboard in a field, as a click on it does.
+func (f *Field) Focus() { f.on = true }
+
+// Keys says whether the keyboard is moving between parts: a ring shows on
+// one, and Enter uses that part. A screen with an Enter of its own uses it
+// only when this is false.
+func (k *Kit) Keys() bool { return k.keys }
+
+// BigButton draws the one large primary button of a screen, such as PLAY:
+// copper, its label in the title face beside an icon. It reports whether
+// it was used. A long label is drawn smaller so that it fits.
+func (k *Kit) BigButton(r Rect, label string, icon Icon, can bool) bool {
+	s, focused, used := k.part(r, can)
+	body, edge, word := buttonColours(Primary, s)
+	if s == pressed {
+		r.Y++
+	}
+	k.fill(r, body)
+	k.line(r, BorderWidth, edge)
+	size := Harm // 36
+	for _, smaller := range []Size{Title, Dialog, Heading} {
+		if k.Measure(label, size, Display)+2*float32(size) <= r.W-8*Grid {
+			break
+		}
+		size = smaller
+	}
+	side := float32(size) * 0.8
+	w := side + 3*Grid + k.Measure(label, size, Display)
+	x := r.X + (r.W-w)/2
+	if icon != NoIcon {
+		k.Icon(x, r.Y+(r.H-side)/2, side, icon, word)
+		x += side + 3*Grid
+	} else {
+		x = r.X + (r.W-k.Measure(label, size, Display))/2
+	}
+	k.Label(x, r.Y+(r.H-float32(size))/2-2, label, size, Display, word)
+	if focused {
+		k.ring(r)
+	}
+	return used
+}

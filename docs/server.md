@@ -128,7 +128,7 @@ not make a new world over it. It names the `.bak` file to use.
 ### A copy before each new version (the launcher)
 
 When the launcher opens your world with a version that has not opened it
-before (HOST A GAME or PLAY ALONE), it copies the world first.
+before (HOST A GAME or PLAY), it copies the world first.
 
 - The copy is a folder in the launcher's folder:
   `backups/world-<date>-<time>-before-<version>`. The date and time are

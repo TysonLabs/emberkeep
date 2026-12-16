@@ -59,7 +59,7 @@ func wrap(text string, width int) []string {
 type screen int
 
 const (
-	atHome      screen = iota // the name, and the three ways to play
+	atHome      screen = iota // the chosen world with PLAY, and playing with friends
 	atJoin                    // the address of a server to join
 	atHost                    // before a server is started
 	atHosting                 // a server is running
@@ -67,6 +67,7 @@ const (
 	atBackups                 // the copies of a world
 	atWorlds                  // the list of worlds
 	atWorldName               // a name for a new world, or a new name for one
+	atName                    // the player's name: on the first start, or to change it
 )
 
 // field is a line of text the player types.
@@ -121,10 +122,14 @@ type ui struct {
 	kit  *kit.Kit     // the UI kit, while there is a window
 	back rl.Texture2D // the backdrop
 	quit bool         // Esc on Home asked to end the launcher
+
+	nameCard kit.Field // the name on the name card
+	firstRun bool      // no name was ever kept: the name card comes first
 }
 
 func newUI(f *flow, dir string) *ui {
 	set := loadSettings(dir)
+	firstRun := set.Name == ""
 	if set.Name == "" {
 		set.Name = "Player"
 	}
@@ -139,6 +144,7 @@ func newUI(f *flow, dir string) *ui {
 		wname:    field{label: "The world's name", max: nameMax},
 		worlds:   tidyWorlds(set.Worlds), // settings that were never written have no list
 	}
+	u.firstRun = firstRun
 	u.world = chosenWorld(u.worlds, set.World)
 	u.backOf = u.world
 	u.focus = &u.name
@@ -327,8 +333,6 @@ func (u *ui) stopServer() {
 // fields gives the fields of the screen being shown, in order.
 func (u *ui) fields() []*field {
 	switch u.at {
-	case atHome:
-		return []*field{&u.name}
 	case atJoin:
 		return []*field{&u.addr, &u.joinPass}
 	case atHost:
@@ -501,8 +505,18 @@ func (u *ui) frame() {
 	k.SetScale(kit.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
 	k.Begin()
 	u.backdrop()
-	u.sidebar(s, u.game == nil && u.srv == nil)
-	u.onCanvas(func() { u.screen(s) })
+	if !(u.firstRun && u.at == atName) {
+		u.sidebar(s, u.game == nil && u.srv == nil)
+	}
+	enter := rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)
+	switch u.at {
+	case atHome:
+		u.drawHome(s, enter)
+	case atName:
+		u.drawName(enter)
+	default:
+		u.onCanvas(func() { u.screen(s) })
+	}
 	u.hints()
 	k.End()
 }
@@ -527,64 +541,6 @@ func (u *ui) screen(s status) {
 	}
 
 	switch u.at {
-	case atHome:
-		colour := ink
-		if s.stage == failed {
-			colour = bad
-		}
-		lines(s.note, left, 124, colour)
-		if s.stage == downloading && s.of > 0 {
-			rl.DrawRectangle(left, 190, winW-2*left, 14, panel)
-			rl.DrawRectangle(left, 190, int32(float64(winW-2*left)*float64(s.done)/float64(s.of)), 14, ember)
-			rl.DrawText(fmt.Sprintf("%.1f of %.1f MB", float64(s.done)/(1<<20), float64(s.of)/(1<<20)), left, 210, 16, dim)
-		}
-		u.drawField(&u.name, left, 236, 300)
-		if !named {
-			rl.DrawText("1 to 24 letters, digits, spaces, - or _", left, 298, 16, bad)
-		}
-		// Where the logs are, for a player who is asked to send one.
-		if button("LOGS", winW-left-96, 30, 96, true) {
-			if err := openFolder(logfile.Dir(u.dir)); err != nil {
-				llog.Printf("the logs folder could not be shown: %v", err)
-				u.say("The logs are in "+logfile.Dir(u.dir), false)
-			}
-		}
-		if button("FILES", winW-left-96-12-96, 30, 96, true) {
-			u.say("", false)
-			u.show(atFiles)
-		}
-		// The world PLAY ALONE and HOST A GAME open. The button opens the list.
-		rl.DrawText("Your world (press it)", last, 236, 16, dim)
-		if press(u.named(u.world), last, 258, third, 36, true) {
-			u.say("", false)
-			u.removing = false
-			u.show(atWorlds)
-		}
-		if s.rejected != "" && s.stage == ready {
-			// The note on this screen names the version. The button stays
-			// clear of the title.
-			if button("TRY AGAIN", winW-left-96-12-96-12-140, 30, 140, u.game == nil && u.srv == nil) {
-				u.tryAgain()
-			}
-		}
-		if button("PLAY ALONE", left, row, third, free && named) || (enter && free && named) {
-			u.alone()
-		}
-		if button("HOST A GAME", second, row, third, free && named && s.server != "") {
-			u.show(atHost)
-			if u.srv != nil {
-				u.at = atHosting
-			}
-		}
-		if button("JOIN A GAME", last, row, third, free && named) {
-			u.show(atJoin)
-		}
-		hint := "Enter plays alone. Your world is saved when you close the game."
-		if s.stage == ready && s.server == "" {
-			hint = "This version has no server program for this kind of computer."
-		}
-		rl.DrawText(hint, left, winH-26, 16, dim)
-
 	case atFiles:
 		rl.DrawText("The game's files", left, 124, 26, ink)
 		kept := u.f.store.Dir
@@ -607,6 +563,13 @@ func (u *ui) screen(s status) {
 		idle := u.game == nil && u.srv == nil && (s.stage == ready || s.stage == failed)
 		// The check compares the files with the release and fetches again
 		// what is damaged. The first screen shows how it goes.
+		// Where the logs are, for a player who is asked to send one.
+		if button("LOGS", winW-left-170-12-96, 30, 96, true) {
+			if err := openFolder(logfile.Dir(u.dir)); err != nil {
+				llog.Printf("the logs folder could not be shown: %v", err)
+				u.say("The logs are in "+logfile.Dir(u.dir), false)
+			}
+		}
 		if button("CHECK FILES", winW-left-170, 30, 170, idle) {
 			llog.Printf("a check of the files was asked for")
 			u.f.again()
@@ -842,6 +805,7 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	}
 	u.kit = kit.Load(1)
 	defer u.kit.Unload()
+	u.startUp()
 	if img := rl.LoadImageFromMemory(".png", backdropPNG, int32(len(backdropPNG))); img.Data != nil {
 		u.back = rl.LoadTextureFromImage(img)
 		rl.UnloadImage(img)
@@ -880,6 +844,9 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 				u.show(atWorlds)
 			case "hosting":
 				u.host()
+			case "name":
+				u.firstRun = true
+				u.openName()
 			}
 		}
 		if snapOf == "hosting" && u.srv != nil && rl.GetTime() < 90 {
