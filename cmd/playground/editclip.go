@@ -38,6 +38,7 @@ type snapshot struct {
 	clip     pose.ClipState
 	posed    pose.Pose
 	posedOff pose.Offsets
+	posedFP  bool
 	settings *tunables
 }
 
@@ -122,7 +123,7 @@ func (v *viewer) change(done string, do func(tr pose.Track, t float64, under ben
 		v.ed.say("go to a moment of an action, and pose (P), to change its clip", true)
 		return
 	}
-	before := snapshot{act: a, clip: a.State(), posed: v.posed.pose, posedOff: v.posed.off}
+	before := snapshot{act: a, clip: a.State(), posed: v.posed.pose, posedOff: v.posed.off, posedFP: v.posed.fp}
 	// An action's keys are laid over the stance and the movement; the
 	// stance's own over the movement alone; a first-person block over its
 	// clip's own keys and what is under them.
@@ -196,10 +197,10 @@ func (v *viewer) toggleTrack() {
 // repose takes the pose to set from the moment shown, keeping the joint
 // chosen and whether the movement was stopped before posing.
 func (v *viewer) repose() {
-	joint, paused := v.posed.joint, v.posed.paused
+	paused := v.posed.paused
 	p, off := v.heldNow()
 	v.posed.start(p, off, v.describe())
-	v.posed.joint, v.posed.paused = joint, paused
+	v.posed.paused = paused
 	v.ed.posedAt = v.clock
 }
 
@@ -305,9 +306,12 @@ func (v *viewer) undoOrRedo(redo bool) {
 		v.ed.say(word, false)
 		return
 	}
-	*to = append(*to, snapshot{act: s.act, clip: s.act.State(), posed: v.posed.pose, posedOff: v.posed.off})
+	*to = append(*to, snapshot{act: s.act, clip: s.act.State(), posed: v.posed.pose, posedOff: v.posed.off, posedFP: v.posed.fp})
 	s.act.SetState(s.clip)
 	v.markDirty(s.act)
+	if v.posed.on {
+		v.posed.fp = s.posedFP
+	}
 	v.relayout()
 	if v.posed.on {
 		v.posed.pose, v.posed.off = s.posed, s.posedOff // a pose set by hand before the change comes back

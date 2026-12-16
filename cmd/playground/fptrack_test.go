@@ -111,3 +111,43 @@ func TestALegCannotBeChosenInFirstPerson(t *testing.T) {
 		t.Fatalf("the row chosen is %d of %d", v.posed.joint, len(v.posed.rows()))
 	}
 }
+
+func TestAPlacementCannotStayChosenOutsideTheOwnRows(t *testing.T) {
+	v := posingSlash(t, 0.15)
+	v.toggleTrack()
+	v.posed.joint = len(v.posed.rows()) - 1 // the last placement row
+	v.toggleTrack()
+	if v.posed.joint >= len(v.posed.rows()) {
+		t.Fatalf("the row chosen is %d of %d after leaving first person", v.posed.joint, len(v.posed.rows()))
+	}
+	_ = v.posed.row() // arrow keys and U may ask for it immediately
+}
+
+func TestUndoRestoresTheTrackItsPoseBelongsTo(t *testing.T) {
+	v := posingSlash(t, 0.15)
+	v.toggleTrack()
+	r := v.posed.rows()[posedRow(t, v, "R forward")]
+	r.set(&v.posed.pose, &v.posed.off, 0.4)
+	v.keyPose()
+	if v.ed.noteBad {
+		t.Fatalf("refused: %s", v.ed.note)
+	}
+	v.toggleTrack()
+	if v.posed.fp {
+		t.Fatal("did not switch to the clip's own keys")
+	}
+
+	v.undoOrRedo(false)
+	if !v.posed.fp {
+		t.Fatal("undo restored a first-person pose while editing the clip's own keys")
+	}
+	if got := v.posed.off[0][pose.PlaceChannel("forward")]; math.Abs(got-0.4) > 1e-9 {
+		t.Errorf("undo restored the right forward at %v, want 0.4", got)
+	}
+
+	v.posed.putBack(true)
+	v.undoOrRedo(true)
+	if v.posed.fp {
+		t.Fatal("redo did not restore the own-key track from which undo was requested")
+	}
+}
