@@ -1057,6 +1057,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	if sc.dust, err = loadDust(); err != nil {
 		return err
 	}
+	if sc.cracks, err = loadCracks(); err != nil {
+		return err
+	}
 	sc.hud = ui.Load(1)
 	sc.hud.ShowOnly(true)
 	defer sc.hud.Unload()

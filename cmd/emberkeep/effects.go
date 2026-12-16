@@ -73,6 +73,7 @@ type effects struct {
 	pieces  []piece
 	puffs   []puff
 	flashes []flash
+	cracks  []crack
 	seed    uint32
 }
 
@@ -185,6 +186,7 @@ func (e *effects) pass(dt float64) {
 		}
 	}
 	e.flashes = flashes
+	e.passCracks(dt)
 }
 
 // pieceLook gives how large a piece of a size is at an age, and how
@@ -231,7 +233,8 @@ func (d *dustFrames) unload() {
 
 // draw draws what is thrown up. It must be called inside the 3D view,
 // before the shapes on the ground, so that they stay on top.
-func (e *effects) draw(lens rl.Camera3D, dust *dustFrames) {
+func (e *effects) draw(lens rl.Camera3D, dust *dustFrames, cracks *crackFrames) {
+	e.drawCracks(cracks)
 	for _, f := range e.flashes {
 		c := withShare(edgePale, flashShare*(1-f.age/f.last))
 		for _, q := range f.shape.squares {
@@ -285,6 +288,9 @@ func (g *game) throw(k hitKind, shape *groundShape) {
 	n := float64(len(shape.squares))
 	g.thrown.dust([3]float64{mid[0] / n, mid[1] / n, mid[2] / n}, h.puffs)
 	g.thrown.flashOver(shape, h.flash)
+	if k == groundHit {
+		g.thrown.crackUnder(shape.squares, shape.side)
+	}
 }
 
 // shaded gives a colour darkened to a share of its brightness.

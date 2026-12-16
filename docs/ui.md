@@ -337,8 +337,8 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
 ### Combat impact
 
 Decided by the design lead (issues #73 and #87). Built so far: step 1,
-the hit-stop and the camera shake, and step 2, debris, dust and the
-ground flash.
+the hit-stop and the camera shake, step 2, debris, dust and the ground
+flash, and step 3, crack decals.
 
 | | Light on a target | Heavy on a target | Heavy on the ground |
 |---|---|---|---|
@@ -370,13 +370,24 @@ ground flash.
   slam on a target 2 at the target, a swing on a target 1. At most 32.
 - **Ground flash:** a slam that lands covers its shape in pale `#FFF4DC`
   at 35%, fading to nothing over 150 ms.
+- **Cracks** (`cmd/emberkeep/cracks.go`): until blocks really chip, a
+  slam that lands cracks the tops of the 6 blocks under its shape that
+  are nearest its middle, as a stand-in for the chip it would make. The
+  design's three crack pictures (`cmd/emberkeep/effects/crack_*.png`,
+  CC0) lie flat on each block's top. The stage follows the depth the chip
+  would have: 2/8 at the edge (stage 1) and 3/8 in the middle (stage 2),
+  one more eighth for each slam on the same block, never past 4/8, so a
+  slam alone never shows stage 3. A crack stays 20 s from its last slam,
+  as long as a chip takes to mend, and fades over its last 800 ms, as
+  long as the mend shimmer. At most 96 at once; the oldest go first.
 - All of it is made by each game from the hits it sees; nothing new is
   sent. It is drawn before the shapes on the ground, so they stay on top.
 - `-slam` (with `-screenshot -fight`) takes a picture just after a slam.
 - **Not built:** the massive hit (nothing makes one yet), a swing's 3
   pieces when it meets the ground (a swing never meets the ground yet),
-  throwing pieces away from the camera's side, crack decals, real chips
-  that mend, the low effects setting, sounds, and the reduced-motion
+  throwing pieces away from the camera's side, the light hit's stage 1
+  crack (a swing never meets the ground yet), real chips that mend, the
+  mend shimmer, the low effects setting, sounds, and the reduced-motion
   setting that turns the shake and the hold off.
 
 ### Hit feedback

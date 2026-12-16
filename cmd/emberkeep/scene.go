@@ -148,6 +148,7 @@ type scene struct {
 	// thrown is what the player's hits throw up, and dust its pictures.
 	thrown *effects
 	dust   dustFrames
+	cracks crackFrames
 
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
@@ -237,6 +238,7 @@ func (s *scene) unload() {
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
 	s.dust.unload()
+	s.cracks.unload()
 }
 
 // setLand tells the block shader which hexagons are placed, so that it draws
@@ -423,7 +425,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		mark.draw()
 	}
 	if s.thrown != nil {
-		s.thrown.draw(lens, &s.dust)
+		s.thrown.draw(lens, &s.dust, &s.cracks)
 	}
 	if s.ground != nil {
 		s.ground.draw()
