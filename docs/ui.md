@@ -528,7 +528,7 @@ Built from issue #90. Code: `cmd/emberkeep/progress.go` (the pane) and
 Built from issue #90. Code: `cmd/emberkeep/goals.go`.
 
 - Friendly milestones that give no power and nothing to build with. The
-  first six come from the design, each from a stat Progress counts, in
+  first six come from the design, each from a stat the game counts, in
   the content lead's words for players 6 and up: First steps ("Walk 100
   steps.", a step being a block walked), Builder ("Place 100 blocks."),
   Chip off the old block ("Chip 50 bits off blocks."), Practice makes

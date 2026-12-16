@@ -615,12 +615,8 @@ Decided:
   boss first. It is not a count of things done many times.
 - **A decoration is placed only on the land of the player who unlocked
   it.** It cannot be given to a friend or placed on their land.
-
-Proposed, not yet decided:
-
-- A tier has about eight challenges. Each player completes their own.
-  Once unlocked, a decoration can be used without limit.
-- The spring tier, as the content lead wrote it for players 6 and up
+- **The spring tier's nine challenges are decided.** The content lead
+  wrote them for players 6 and up
   (#90; the data is `data/challenges/spring.json`):
 
 | Challenge | What to do | Unlocks |
@@ -635,6 +631,11 @@ Proposed, not yet decided:
 | Brave and bold | Finish a dungeon alone without using your shield or dodge skill | A mosaic block of petals |
 | Alone in the garden | Beat the nature elemental all by yourself | A lone-keeper's banner |
 
+
+Proposed, not yet decided:
+
+- A tier has about eight challenges. Each player completes their own.
+  Once unlocked, a decoration can be used without limit.
 - Every member of the party who was in the run earns the challenge.
 
 Sizes and tools:
