@@ -77,7 +77,7 @@ func TestHowPiecesAndPuffsLookOverTime(t *testing.T) {
 		age   float64
 		frame int
 		size  float64
-	}{{0, 0, 0.6}, {0.13, 1, 0.756}, {0.26, 2, 0.912}, {0.49, 3, 1.188}, {0.6, 3, 1.2}} {
+	}{{0, 0, 0.8}, {0.13, 1, 0.904}, {0.26, 2, 1.008}, {0.49, 3, 1.192}, {0.6, 3, 1.2}} {
 		f, size, _ := puffLook(c.age)
 		if f != c.frame || !near(size, c.size, 1e-9) {
 			t.Errorf("a puff at %v s is frame %d at %v, want %d at %v", c.age, f, size, c.frame, c.size)
