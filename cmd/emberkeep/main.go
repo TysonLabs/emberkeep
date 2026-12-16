@@ -255,10 +255,12 @@ type game struct {
 	// last press began, or 0 for none. A click there picks the slot (or
 	// aims its skill) and does nothing in the world. See issue #81.
 	onSlot int
-	brush  int         // the brush size, in blocks
-	target target      // what the player is aiming at
-	taps   [2]view.Tap // clicks of the left and right buttons, in third person
-	repeat float64     // seconds until a held button edits again, in first person
+	// refused is a press of a waiting skill being shown. See issue #83.
+	refused refusal
+	brush   int         // the brush size, in blocks
+	target  target      // what the player is aiming at
+	taps    [2]view.Tap // clicks of the left and right buttons, in third person
+	repeat  float64     // seconds until a held button edits again, in first person
 	// changingMode is set until both mouse buttons have been released after
 	// a mode change, so one press cannot act in both modes.
 	changingMode bool
@@ -487,6 +489,9 @@ func axis(positive, negative int32) float32 {
 // cursor is hidden and the mouse turns the view; wasCaptured says it was
 // already hidden last frame, before any cursor lock recentered it.
 func (g *game) update(captured, wasCaptured bool, dt float32) {
+	// Refusal feedback is UI time: it keeps going even when flying returns
+	// before the body's animation below.
+	g.refused.pass(float64(dt))
 	// Work is paused while the land loads, but a button released during that
 	// pause must still end the hold-off created by a mode change.
 	g.modeButtons(rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight))
@@ -1194,6 +1199,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				// The world still moves behind the menu and while travel is
 				// pending; short-lived effects must not be paused with the body.
 				g.thrown.pass(float64(rl.GetFrameTime()))
+				g.refused.pass(float64(rl.GetFrameTime()))
 			}
 		}
 		g.wait(float64(rl.GetFrameTime()))

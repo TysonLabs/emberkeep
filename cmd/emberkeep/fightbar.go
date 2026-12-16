@@ -58,9 +58,14 @@ func (s *scene) drawFightBar(g *game) {
 			left, share = g.fight.Waiting(i + 1)
 			slot.Selected, slot.Cooling, slot.Draw = aimed == i+1, float32(share), shieldIcon
 		}
+		box.X += g.refused.shake(i + 1)
 		k.Slot(box, slot)
 		if left > 0 {
-			k.LabelIn(box, fmt.Sprint(int(math.Ceil(left))), ui.Heading, ui.Strong, ui.Text)
+			ink := ui.Text
+			if g.refused.flashing(i + 1) {
+				ink = ui.White
+			}
+			k.LabelIn(box, fmt.Sprint(int(math.Ceil(left))), ui.Heading, ui.Strong, ink)
 		}
 		colour := ui.TextDim
 		if slot.Selected {

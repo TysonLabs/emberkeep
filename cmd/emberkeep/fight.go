@@ -286,7 +286,7 @@ func (g *game) fightWork(captured bool, dt float32) {
 	if w := g.fight.Weapon(); w != nil {
 		for i := range w.Skills {
 			if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
-				g.fight.Aim(i + 1)
+				g.tryAim(i + 1)
 			}
 		}
 	}

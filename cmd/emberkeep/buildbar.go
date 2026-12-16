@@ -189,7 +189,7 @@ func (g *game) fightBarClick(hit, away bool) (bool, bool) {
 		return hit, away
 	}
 	if w := g.fight.Weapon(); hit && w != nil && g.onSlot <= len(w.Skills) {
-		g.fight.Aim(g.onSlot)
+		g.tryAim(g.onSlot)
 	}
 	return false, false
 }
