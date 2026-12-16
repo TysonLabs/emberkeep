@@ -95,7 +95,7 @@ func run() error {
 	from := flag.String("from", releases, "where releases are published")
 	only := flag.Bool("check", false, "get the newest version, print where the game is, and exit: no window")
 	snap := flag.String("snap", "", "save a picture of the window to this file once the check has ended, and exit")
-	snapOf := flag.String("screen", "home", "with -snap: the screen to take the picture of: home, name (the first start), join, host, files, backups, worlds, or hosting (which starts a server)")
+	snapOf := flag.String("screen", "home", "with -snap: the screen to take the picture of: home, name (the first start), join, host, files, backups, worlds, hosting (which starts a server), or hosting-look (the hosting screen with a made-up address, and no server)")
 	snapAt := flag.String("size", "", "with -snap: the window's size, such as 1024x600")
 	flag.Parse()
 	if flag.NArg() > 0 {

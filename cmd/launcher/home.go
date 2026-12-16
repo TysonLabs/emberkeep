@@ -172,9 +172,10 @@ func (u *ui) drawHome(s status, enter bool) {
 	}
 	if k.Button(host, "HOST A GAME", kit.Quiet, free && named && s.server != "") {
 		u.say("", false)
-		u.show(atHost)
 		if u.srv != nil {
-			u.at = atHosting
+			u.show(atHosting)
+		} else {
+			u.host() // with no password; Friends sets one first
 		}
 	}
 	if k.Button(join, "JOIN A FRIEND", kit.Quiet, free && named) {

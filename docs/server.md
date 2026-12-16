@@ -140,8 +140,8 @@ before (HOST A GAME or PLAY), it copies the world first.
 
 ### WORLD BACKUPS: see the copies and put one back (the launcher)
 
-**BACKUPS** beside a world on the WORLDS screen, or **WORLD BACKUPS** on
-the host screen, lists that world's copies, the newest first. Each world
+**BACKUPS** beside a world on the WORLDS screen lists that world's
+copies, the newest first. Each world
 has its own copies: the first world's are in `backups`, another world's in
 `worlds/<id>/backups`. Each line says when the copy was made
 and why:
