@@ -55,6 +55,9 @@ change here, in one place.
 | `panel` | `#1C1814` at 86% opacity | The body of every panel. Dark warm brown to charcoal |
 | `panelRaised` | `#2A241E` | A slot, a field, a row inside a panel |
 | `panelActive` | `#3A2F1F` | A raised part that is selected |
+| `slotHover` | `#393229` | A fighting bar slot under the pointer |
+| `slotPressed` | `#211C17` | A fighting bar slot held down |
+| `capFill` | `#14110F` at 94% | Under a fighting bar slot's key cap |
 | `border` | `#6B5A3A` | The line round a panel or a slot |
 | `gold` | `#D9A441` | Titles, the selected outline, interactive highlights |
 | `copper` | `#C8742C` | A second accent, for the primary button and active states |
@@ -97,6 +100,8 @@ change here, in one place.
 | `heading` | 20 px | A panel's heading, a button's label |
 | `body` | 16 px | Text, tooltips |
 | `small` | 13 px | Labels, key hints, stack counts. Nothing is smaller |
+| `slotName` | 14 px | The name under a fighting bar slot |
+| `waitTime` | 28 px | The seconds of a wait, over a fighting bar slot |
 | `harm` | 36 px | The harm of the player's own blow, over a target |
 | `harmBig` | 44 px | Kept for a critical blow. Not used yet |
 
@@ -120,6 +125,12 @@ change here, in one place.
   menu, the map, tooltips.
 - Icons are original work made for Emberkeep. The pictures here show a
   style; no icon is copied from them or from another game.
+- A skill's icon on the fighting bar is 48 px. The Shield slam's is a
+  pixel-art PNG from design (`cmd/emberkeep/art/shield_slam_48.png`),
+  drawn with point filtering and scaled in whole steps only (48 px up to
+  UI scale 1.75, 96 px from 2), so its pixels stay square. The Swing and
+  Dodge icons are drawn with shapes; the Swing's stands in until design
+  draws it.
 
 ### Motion and time
 
@@ -140,6 +151,12 @@ new scaling, sliding or sweeping.
   used.
 - **The dodge** has no sweep with reduced motion: its ring is dim
   (#8A8178) while it recharges, and turns gold at once when it is ready.
+- **A skill's wait** has no sweep with reduced motion: the icon is dimmed
+  and the seconds show.
+- **A refused press** does not shake the slot with reduced motion: its
+  edge turns `danger` for 150 ms.
+- **The wave dots and the clean-dodge counter** do not pop with reduced
+  motion: they change colour only.
 
 ## Interaction
 
@@ -242,12 +259,13 @@ Build order, as given:
   never confused. **A slot belongs to one mode.** A block never sits on
   the fighting bar, and a skill never sits on the build bar.
 - **One bar is on screen at a time.** The mode is always named beside the
-  bar, in words, and the key that changes it is shown.
+  bar, in words, and the key that changes it is shown. In Sparring the
+  mode pill is hidden (decided 16 December 2026).
 - **The key is shown with the mode it leads to.** Decided, 15 December
-  2026: `[B] Fighting mode` on the build bar and `[B] Build mode` on the
-  fighting bar, at the right end of the bar's first line. Where build
-  mode is refused the key is drawn dim. While a skill is aimed the first
-  line shows how to use it and put it away, and the key is left out.
+  2026: `[B] Fighting mode` at the right end of the build bar's first
+  line, and `[B] Build mode` in the fighting bar's mode pill. Where build
+  mode is refused the key is drawn dim. While a skill is aimed the pill
+  shows how to use it and put it away, and the key is left out.
 - **B changes the mode.** Decided.
 - **Build mode is refused away from the player's own land.** Decided.
   Pressing B there does not change the mode, and the game says why in one
@@ -269,16 +287,61 @@ Build order, as given:
   Tab and typing stay the game's. Hover shows at once; the design's 80 ms
   ease is not built.
 - **The fighting bar takes the pointer too** (design answer on #81): a
-  skill's slot looks hovered the same way, and a left click on it aims
-  that skill, as its number key does (not during its wait). A click that
-  begins on any slot of the bar never swings, and a right click there
-  puts nothing away. An empty slot does nothing.
+  slot looks hovered (`slotHover` body, 1 px gold edge), and a left click
+  on a skill's slot aims that skill, as its number key does (not during
+  its wait). A click that begins on any slot of the bar never swings, and
+  a right click there puts nothing away. A click on the Swing or Dodge
+  slot does nothing.
 - **A press of a waiting skill is refused, and shows it** (design answer
   on #83). Its key, or a click on its slot, while the skill waits does
   not aim it: the slot shakes 3 px left and right twice over 200 ms, and
-  its countdown flashes white for 150 ms. No text is shown. Pressing the
-  skill that is aimed still puts it away. The game has no sound yet; the
-  soft "thunk" design asked for comes with UI sound.
+  its countdown flashes white for 150 ms. With reduced motion it does not
+  shake: its edge turns `danger` for the 150 ms. No text is shown.
+  Pressing the skill that is aimed still puts it away. The game has no
+  sound yet; the soft "thunk" design asked for comes with UI sound.
+
+**The fighting bar (action bar v2, #162).** Approved by Tyson on 16
+December 2026; the full spec is `design/ui/action_bar_v2.md` on the
+`design/ui-pass-1` branch. Sizes are at 1280 by 720 and multiply by the
+UI scale. Code: `cmd/emberkeep/fightbar.go`, kit part `Kit.ActionSlot`,
+layout `ui.FightRow`.
+
+- **Slots:** one row centred on the screen, with no panel behind it:
+  Swing (`LMB`), then the weapon's skills (Shield slam, `1`), then Dodge
+  (`Shift`). Slots a weapon does not have are not drawn. With the sword
+  and shield the slots are at x 536, 608 and 680, y 616, 64 by 64, 8
+  apart. More skills add slots to the row, and the groups at the sides
+  move out with it.
+- **A slot:** `panelRaised`, radius 6, a 1 px `border` edge and a 1 px
+  `ground` keyline outside it, and a soft shadow (8 px, black about 45%,
+  3 px down). The icon is 48 px, 4 px above the middle.
+- **Key cap:** under the slot, centred, its top 54 px below the slot's
+  top, so it overlaps the slot's foot by 10. 20 high, the key's width plus
+  12 (at least 24), radius 4, `capFill`, 1 px `border`, the key in 16 px
+  strong `gold`.
+- **Name:** under the key cap, its top at y 694, 14 px strong, `textDim`
+  with a 2 px `ground` outline. The aimed skill's name is `gold`.
+- **Mode pill:** above the row, its top at y 580, 24 high, fully round,
+  `panel`: an ember dot, "Fighting mode", `[B]` and "Build mode". While a
+  skill is aimed: a gold dot, "Aiming", `[LMB]` Use and `[RMB]` Cancel.
+  It is hidden in Sparring. No Sparring mode exists yet, so today it
+  always shows.
+
+| State | Look |
+|---|---|
+| Ready | `panelRaised`, 1 px `border` edge, the icon in full colour |
+| Hover | `slotHover` body, 1 px gold edge. No change of size |
+| Pressed (its key held, or the pointer's button on it) | `slotPressed` body, 1 px gold edge, the icon 1 px down |
+| Aimed (the Shield slam after `1`, before `LMB`) | 2 px gold edge, a gold triangle 12 by 7 pointing at the slot 2 px above it, the name gold |
+| Cooldown | the kit's `Sweep` (black at 67%, clearing clockwise from the top) over the wait left, the icon at 80%, the seconds left rounded up in 28 px strong `text` with a 3 px outline, 2 px above the middle. It replaces the old drain from the top |
+| Refused press | as above: a shake and a white flash; with reduced motion a `danger` edge |
+| Dodge ready | 2 px gold ring and a soft gold glow, as before |
+| Dodge waiting | the sweep, no number. With reduced motion: no sweep, the roll mark dim (#8A8178) until ready |
+| Newly unlocked | 2 px gold edge and a gold glow (`Action.New`). Built in the kit; nothing unlocks a skill yet, so the game never shows it |
+
+Not built, as the spec says they are not needed for Sparring: the
+unavailable and out-of-range marks (no skill has a cost or a range check)
+and the locked slot (locked slots are not drawn).
 
 For both bars:
 
@@ -302,19 +365,35 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   and the lines that answer the player. The player's health, the dodge
   and the health over things are left out. The hearth's key hint (T)
   stays in both modes: it is how a player travels.
-- **The player's health,** in fighting mode: top left, 16 px from the
-  edges. A bar 280 by 20 in a frame 296 by 32 with gold corners, and
-  "n / most" in 18 px, 8 px to its right. Green (`good`); below 25% it
-  turns `danger` and pulses from full to 70% opacity and back each
-  second. It keeps a `trail` of what was lost, as the health over a
-  target does. **The server does not hurt players yet,** so the bar is
-  always whole; it shows a loss as soon as one is told.
-- **The dodge,** in fighting mode: a 64 by 64 slot, 16 px to the right of
-  the fighting bar, its foot level with the bar's. A roll mark, the key
-  cap "Shift", and "Dodge" above it. A gold ring when a roll is ready;
-  after a roll, a dark sweep (black at 67%) over what is left of the wait,
-  clearing clockwise from the top. With reduced motion there is no sweep:
-  the ring is dim (#8A8178) until the roll is ready, then gold at once.
+- **The player's health,** in fighting mode: at the bottom, left of the
+  fighting bar (action bar v2, 16 December 2026; this replaces the top
+  left of 15 December). A 24 px heart (`danger`, `ground` edge) at x 214,
+  y 638; the bar 200 by 20 at x 246 in a flat frame 4 px round it
+  (`panel`, 1 px `border`); "n / most" in 18 px strong `text` with a 2 px
+  outline from x 458. It moves out with the bar when slots are added.
+  Green (`good`); below 25% it turns `danger` and pulses from full to 70%
+  opacity and back each second. It keeps a `trail` of what was lost, as
+  the health over a target does. **The server does not hurt players
+  yet,** so the bar is always whole; it shows a loss as soon as one is
+  told.
+- **The dodge,** in fighting mode: the last slot of the fighting bar row.
+  Its look is in "Action bar".
+- **Sparring** (HearthKeeper's playtest slice, #162) adds two parts to
+  the right of the fighting bar, 40 px past the last slot
+  (`cmd/emberkeep/sparring.go`). **No mode has waves or counts clean
+  dodges yet,** so the game never shows them; `-sparring` (with
+  `-screenshot -fight`) shows them with sample values, and without the
+  mode pill.
+  - **Wave dots:** one dot a wave, 16 px across, 8 apart, at y 624: three,
+    or four when the stretch wave is on. Cleared: `gold`, 2 px `ground`
+    edge. The wave being fought: #14110F at 69%, 2 px `text` edge. Waves
+    to come: the same fill, 2 px `textDim` edge. A dot that is cleared
+    pops (1 to 1.25 to 1 over 150 ms). No text.
+  - **Clean-dodge counter:** a pill 72 by 32 at y 652 (`panel`, 1 px
+    `border`), a 22 px gold roll mark and the count in 24 px `text`. On a
+    clean dodge it grows to 78 by 36 with a 2 px gold edge and a gold
+    count, holds 250 ms and eases back over 150 ms. With reduced motion
+    it does not grow; the count is gold for 400 ms.
 - **Debug text** (the keys, the frame rate, the gear set and whose land
   this is) is hidden at the start. F3 shows and hides it. While it is
   hidden, "F3 debug" shows at the bottom left in `textDim` at 70%, with a
@@ -426,6 +505,7 @@ flash, and step 3, crack decals.
 - All of it is made by each game from the hits it sees; nothing new is
   sent. It is drawn before the shapes on the ground, so they stay on top.
 - `-slam` (with `-screenshot -fight`) takes a picture just after a slam.
+  The fighting bar then shows the slam's wait.
 - **Not built:** the massive hit (nothing makes one yet), a swing's 3
   pieces when it meets the ground (a swing never meets the ground yet),
   throwing pieces away from the camera's side, the light hit's stage 1
@@ -979,12 +1059,12 @@ Not chosen: see "Open decisions".
 | Screen | Today | Where in the code |
 |---|---|---|
 | Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
-| Fighting bar | Drawn with the kit: four skill slots (one in use), the wait counting down on a slot, FIGHTING MODE or AIMING tag, LMB and RMB hints, the B key with the mode it leads to (dim away from the player's own land), and a line that tells the player why something was refused | `cmd/emberkeep/fightbar.go` |
+| Fighting bar | Action bar v2: Swing, Shield slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
 | Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
-| HUD | In fighting mode: the player's health at the top left and the dodge beside the fighting bar. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go` |
+| HUD | In fighting mode: the player's health at the bottom left of the fighting bar. The Sparring wave dots and clean-dodge counter are built but shown by no mode yet. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
@@ -1029,10 +1109,11 @@ Tyson's to make. A session does not choose for him.
    under the SIL Open Font License. They were shown and not named in the
    approval, so confirm them before U0 puts them in the game.
 3. **The fighting bar's slots.** Decided: fighting and building are two
-   separate modes, each with a bar of its own. Still open: the standard
-   asks for 8 to 12 slots, and a weapon has four skills in use. What else
-   is on the fighting bar: the basic attack, the dodge, consumables? The
-   mock-up shows six: the attack, four skills and the roll.
+   separate modes, each with a bar of its own. Decided for the Sparring
+   playtest (16 December 2026): Swing, Shield slam and Dodge; Chop and
+   Thrust stay swing variety, not skills. Still open: how many slots the
+   bar has when a weapon has four skills in use, and whether consumables
+   go on it. The mock-up shows six: the attack, four skills and the roll.
 13. Decided: B changes between fighting mode and build mode, and build
     mode is refused away from the player's own land.
 14. Decided: fighting mode is not needed outside dungeons for now. If

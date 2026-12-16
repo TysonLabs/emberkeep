@@ -272,7 +272,8 @@ top left, clear of the arms:
   centre third, the fighting bar and the travel prompt (T Leave), outlined
   over the view, and the viewmodel's pixels inside each, counted as at
   1280x720, as in the #124 mask check. The fighting bar and the prompt are
-  laid out by the game's own code (`ui.BarPanel`, `ui.PromptAbove`).
+  laid out by the game's own code (`ui.FightBand`, `ui.PromptAbove`):
+  the fighting bar is its row of slots, from the mode pill to the names.
 
 The keys' help is hidden in first person, so it does not lie over the
 arms: **F1** shows it.
