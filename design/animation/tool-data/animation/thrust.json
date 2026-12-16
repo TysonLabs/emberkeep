@@ -46,5 +46,101 @@
       "name": "end",
       "joints": {}
     }
-  ]
+  ],
+  "first_person": {
+    "keys": [
+      {
+        "ms": 0,
+        "name": "start",
+        "ease": "in-out",
+        "joints": {
+          "Twist": 0,
+          "Lean": 0,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "Wrist": -40,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75
+        }
+      },
+      {
+        "ms": 200,
+        "name": "wind-up ends",
+        "ease": "in",
+        "joints": {
+          "Twist": 0,
+          "Lean": -5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 90,
+          "Wrist": -40,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75
+        },
+        "right": {
+          "up": -0.05,
+          "out": 0.0,
+          "forward": 0.0,
+          "pitch": 20.0
+        }
+      },
+      {
+        "ms": 290,
+        "name": "hit",
+        "ease": "out",
+        "joints": {
+          "Twist": 0,
+          "Lean": -17.2,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "Wrist": -40,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75
+        },
+        "right": {
+          "forward": 0.1,
+          "out": -0.62,
+          "up": 0.28,
+          "pitch": 30.0,
+          "scale": 0.75
+        }
+      },
+      {
+        "ms": 420,
+        "name": "recovery",
+        "ease": "in-out",
+        "joints": {
+          "Twist": 0,
+          "Lean": -12.7,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "Wrist": -40,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75
+        }
+      },
+      {
+        "ms": 580,
+        "name": "end",
+        "joints": {
+          "Twist": 0,
+          "Lean": 0,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "Wrist": -40,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75
+        }
+      }
+    ]
+  }
 }
