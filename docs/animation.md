@@ -294,8 +294,9 @@ turned 15° more at the hit; the slam's wind-up and its shield growth of
 18% in `slam.json`. The sheet's shifts (the sword drawn out to the edge,
 raised at the hit) are not in them yet: its units are not the viewmodel
 file's, so they are for design to set by eye. The playground plays the
-blocks in its first-person view; editing them there is the next layer.
-Until then they can be written by hand in a `-data` folder.
+blocks in its first-person view, and edits them: press Tab while posing
+(see "Editing the first-person keys" in [the playground's
+guide](playground.md)).
 
 Not yet: the walk bob and the idle sway; Reduced motion's smaller travel.
 

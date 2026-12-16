@@ -802,7 +802,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		if (v.bones > 0 || v.posed.on) && view == thirdView {
 			mark := ""
 			if v.posed.on {
-				mark = joints[v.posed.joint].bone
+				mark = v.posed.row().bone()
 			}
 			drawSkeleton(who, lens(from, at), v.bones == 2, mark)
 		}

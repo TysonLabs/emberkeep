@@ -233,3 +233,12 @@ func (a *Animator) FirstPerson() (Pose, Offsets) {
 	p := c.Pose()
 	return p, off
 }
+
+// UnderFirstPerson gives what a clip's first-person block is laid over:
+// the first-person pose and offsets with that block left out. It is what
+// the editor keys a first-person joint against.
+func (a *Animator) UnderFirstPerson(clip *Action) (Pose, Offsets) {
+	c := *a
+	c.fpSkip = clip
+	return c.FirstPerson()
+}

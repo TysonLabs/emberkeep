@@ -37,6 +37,7 @@ type snapshot struct {
 	act      *pose.Action
 	clip     pose.ClipState
 	posed    pose.Pose
+	posedOff pose.Offsets
 	settings *tunables
 }
 
@@ -102,22 +103,37 @@ func (v *viewer) clockAt(t float64) float64 {
 	return start + t
 }
 
-// change makes a change to the clip of the action being posed. A change
-// that is refused changes nothing and says why.
-func (v *viewer) change(done string, do func(a *pose.Action, t float64, under pose.Pose) error) {
+// beneath is what a track's keys are laid over at the moment shown: the
+// pose, and with the first-person keys the placement offsets.
+type beneath struct {
+	pose pose.Pose
+	off  pose.Offsets
+}
+
+// track gives the keys of a clip being posed: its own, or its
+// first-person block's (Tab).
+func (v *viewer) track(a *pose.Action) pose.Track { return a.Track(v.posed.fp) }
+
+// change makes a change to the clip of the action being posed, to the
+// track posed. A change that is refused changes nothing and says why.
+func (v *viewer) change(done string, do func(tr pose.Track, t float64, under beneath) error) {
 	a, t, ok := v.editing()
 	if !ok {
 		v.ed.say("go to a moment of an action, and pose (P), to change its clip", true)
 		return
 	}
-	before := snapshot{act: a, clip: a.State(), posed: v.posed.pose}
+	before := snapshot{act: a, clip: a.State(), posed: v.posed.pose, posedOff: v.posed.off}
 	// An action's keys are laid over the stance and the movement; the
-	// stance's own over the movement alone.
-	under := v.anim.Under()
-	if a.Loop {
-		under = v.anim.UnderStance()
+	// stance's own over the movement alone; a first-person block over its
+	// clip's own keys and what is under them.
+	under := beneath{v.anim.Under(), pose.NoOffsets}
+	switch {
+	case v.posed.fp:
+		under.pose, under.off = v.anim.UnderFirstPerson(a)
+	case a.Loop:
+		under.pose = v.anim.UnderStance()
 	}
-	if err := do(a, t, under); err != nil {
+	if err := do(v.track(a), t, under); err != nil {
 		a.SetState(before.clip)
 		v.ed.say(err.Error(), true)
 		return
@@ -148,11 +164,41 @@ func (v *viewer) relayout() {
 	}
 }
 
+// heldNow gives the pose to set at the moment shown: the movement's, or
+// with the first-person keys the first-person pose and its placement
+// offsets.
+func (v *viewer) heldNow() (pose.Pose, pose.Offsets) {
+	if v.posed.fp {
+		return v.anim.FirstPerson()
+	}
+	return v.anim.Pose(), pose.NoOffsets
+}
+
+// toggleTrack poses the first-person keys, or the clip's own again. The
+// first-person keys are posed with the first-person view in sight.
+func (v *viewer) toggleTrack() {
+	if v.posed.setByHand() {
+		v.ed.say("the pose set by hand is not keyed: K keys it here, shift backspace drops it", true)
+		return
+	}
+	v.posed.fp = !v.posed.fp
+	if v.posed.fp && v.view == thirdView {
+		v.view = bothView
+	}
+	v.repose()
+	if v.posed.fp {
+		v.ed.say("first-person keys: the arms and their placement, for first person only", false)
+	} else {
+		v.ed.say("the clip's own keys", false)
+	}
+}
+
 // repose takes the pose to set from the moment shown, keeping the joint
 // chosen and whether the movement was stopped before posing.
 func (v *viewer) repose() {
 	joint, paused := v.posed.joint, v.posed.paused
-	v.posed.start(v.anim.Pose(), v.describe())
+	p, off := v.heldNow()
+	v.posed.start(p, off, v.describe())
 	v.posed.joint, v.posed.paused = joint, paused
 	v.ed.posedAt = v.clock
 }
@@ -164,7 +210,7 @@ func (v *viewer) followClock() {
 	if !v.posed.on || v.clip == nil || math.Abs(v.clock-v.ed.posedAt) < nearly {
 		return
 	}
-	if v.posed.pose != v.posed.from {
+	if v.posed.setByHand() {
 		v.clock = v.ed.posedAt
 		v.show(v.clip.at(v.clock))
 		v.ed.say("the pose set by hand is not keyed: K keys it here, shift backspace drops it", true)
@@ -177,25 +223,32 @@ func (v *viewer) followClock() {
 // making the key when there is none. With nothing set by hand it makes a
 // key of the pose as it is.
 func (v *viewer) keyPose() {
-	var set []int
-	for j := range joints {
-		if *joints[j].field(&v.posed.pose) != *joints[j].field(&v.posed.from) {
-			set = append(set, j)
+	var set []row
+	for _, r := range v.posed.rows() {
+		if v.posed.changed(r) {
+			set = append(set, r)
 		}
 	}
-	shown := v.posed.pose
-	v.change("keyed", func(a *pose.Action, t float64, under pose.Pose) error {
-		i := a.KeyAt(t)
+	shown, moved := v.posed.pose, v.posed.off
+	v.change("keyed", func(tr pose.Track, t float64, under beneath) error {
+		tr.Ensure()
+		i := tr.KeyAt(t)
 		if i < 0 {
 			var err error
-			if i, err = a.AddKey(t, under); err != nil {
+			if i, err = tr.AddKey(t, under.pose, under.off); err != nil {
 				return err
 			}
 		} else if len(set) == 0 {
 			return errors.New("a key is already here: set a joint first, then K")
 		}
-		for _, j := range set {
-			if err := a.KeyJoint(i, j, joints[j].value(&shown), under); err != nil {
+		for _, r := range set {
+			var err error
+			if r.j >= 0 {
+				err = tr.KeyJoint(i, r.j, joints[r.j].value(&shown), under.pose)
+			} else {
+				err = tr.KeyPlace(i, r.side, r.ch, moved[r.side][r.ch])
+			}
+			if err != nil {
 				return err
 			}
 		}
@@ -204,7 +257,7 @@ func (v *viewer) keyPose() {
 }
 
 // keyHere gives the key at the moment shown, or says there is none.
-func keyHere(a *pose.Action, t float64) (int, error) {
+func keyHere(a pose.Track, t float64) (int, error) {
 	if i := a.KeyAt(t); i >= 0 {
 		return i, nil
 	}
@@ -214,12 +267,12 @@ func keyHere(a *pose.Action, t float64) (int, error) {
 // moveKey moves the key at the moment shown, and the time with it.
 func (v *viewer) moveKey(by float64) {
 	var to float64
-	v.change("key moved", func(a *pose.Action, t float64, _ pose.Pose) error {
+	v.change("key moved", func(a pose.Track, t float64, _ beneath) error {
 		i, err := keyHere(a, t)
 		if err != nil {
 			return err
 		}
-		to = a.Keys[i].At + by
+		to = a.Keys()[i].At + by
 		return a.MoveKey(i, to)
 	})
 	if _, _, ok := v.editing(); ok && !v.ed.noteBad {
@@ -252,12 +305,12 @@ func (v *viewer) undoOrRedo(redo bool) {
 		v.ed.say(word, false)
 		return
 	}
-	*to = append(*to, snapshot{act: s.act, clip: s.act.State(), posed: v.posed.pose})
+	*to = append(*to, snapshot{act: s.act, clip: s.act.State(), posed: v.posed.pose, posedOff: v.posed.off})
 	s.act.SetState(s.clip)
 	v.markDirty(s.act)
 	v.relayout()
 	if v.posed.on {
-		v.posed.pose = s.posed // a pose set by hand before the change comes back
+		v.posed.pose, v.posed.off = s.posed, s.posedOff // a pose set by hand before the change comes back
 	}
 	v.ed.say(word, false)
 }
@@ -380,22 +433,27 @@ func (v *viewer) editKeys() {
 		step = keyStepFine
 	}
 	switch {
+	case !mod && rl.IsKeyPressed(rl.KeyTab):
+		v.toggleTrack()
 	case !mod && rl.IsKeyPressed(rl.KeyK):
 		v.keyPose()
 	case !mod && rl.IsKeyPressed(rl.KeyU):
-		j := v.posed.joint
-		v.change(joints[j].name+" left to the movement", func(a *pose.Action, t float64, _ pose.Pose) error {
+		r := v.posed.row()
+		v.change(r.name()+" left to what is under it", func(a pose.Track, t float64, _ beneath) error {
 			i, err := keyHere(a, t)
 			if err != nil {
 				return err
 			}
-			if _, set := a.Keys[i].Value(j); !set {
-				return fmt.Errorf("this key does not set %s", joints[j].name)
+			if !keySetsRow(&a.Keys()[i], r) {
+				return fmt.Errorf("this key does not set %s", r.name())
 			}
-			return a.UnsetJoint(i, j)
+			if r.j < 0 {
+				return a.UnsetPlace(i, r.side, r.ch)
+			}
+			return a.UnsetJoint(i, r.j)
 		})
 	case !mod && rl.IsKeyPressed(rl.KeyDelete):
-		v.change("key deleted", func(a *pose.Action, t float64, _ pose.Pose) error {
+		v.change("key deleted", func(a pose.Track, t float64, _ beneath) error {
 			i, err := keyHere(a, t)
 			if err != nil {
 				return err
@@ -403,30 +461,30 @@ func (v *viewer) editKeys() {
 			return a.DeleteKey(i)
 		})
 	case !mod && rl.IsKeyPressed(rl.KeyI):
-		v.change("easing changed", func(a *pose.Action, t float64, _ pose.Pose) error {
+		v.change("easing changed", func(a pose.Track, t float64, _ beneath) error {
 			i := a.KeyBefore(t)
-			if i == len(a.Keys)-1 {
+			if i == len(a.Keys())-1 {
 				i-- // at the end: the easing into it
 			}
 			if i < 0 {
 				return errors.New("no key before this moment")
 			}
-			return a.SetEase(i, pose.NextEase(a.Keys[i].Ease))
+			return a.SetEase(i, pose.NextEase(a.Keys()[i].Ease))
 		})
 	case alt && pressed(rl.KeyRight):
 		v.moveKey(step)
 	case alt && pressed(rl.KeyLeft):
 		v.moveKey(-step)
 	case mod && rl.IsKeyPressed(rl.KeyH):
-		v.change("the hit moved here", func(a *pose.Action, t float64, _ pose.Pose) error { return a.SetHit(t) })
+		v.change("the hit moved here", func(a pose.Track, t float64, _ beneath) error { return a.A.SetHit(t) })
 	case mod && rl.IsKeyPressed(rl.KeyOne):
-		v.change("the wind-up ends here", func(a *pose.Action, t float64, _ pose.Pose) error { return a.EndWindUp(t) })
+		v.change("the wind-up ends here", func(a pose.Track, t float64, _ beneath) error { return a.A.EndWindUp(t) })
 	case mod && rl.IsKeyPressed(rl.KeyTwo):
-		v.change("the strike ends here", func(a *pose.Action, t float64, _ pose.Pose) error { return a.EndStrike(t) })
+		v.change("the strike ends here", func(a pose.Track, t float64, _ beneath) error { return a.A.EndStrike(t) })
 	case mod && rl.IsKeyPressed(rl.KeyThree):
-		v.change("the action ends here", func(a *pose.Action, t float64, _ pose.Pose) error { return a.EndAt(t) })
+		v.change("the action ends here", func(a pose.Track, t float64, _ beneath) error { return a.A.EndAt(t) })
 	case mod && rl.IsKeyPressed(rl.KeyF):
-		v.change("layer changed", func(a *pose.Action, _ float64, _ pose.Pose) error { return a.SetFull(!a.Full) })
+		v.change("layer changed", func(a pose.Track, _ float64, _ beneath) error { return a.A.SetFull(!a.A.Full) })
 	}
 }
 
@@ -448,18 +506,25 @@ func (v *viewer) clipWords() []string {
 	if a.Full {
 		layer = "full layer"
 	}
+	tr := v.track(a)
+	keys := tr.Keys()
 	var here string
-	if i := a.KeyAt(t); i >= 0 {
-		k := a.Keys[i]
-		here = fmt.Sprintf("key %d of %d", i+1, len(a.Keys))
+	if i := tr.KeyAt(t); i >= 0 {
+		k := keys[i]
+		here = fmt.Sprintf("key %d of %d", i+1, len(keys))
 		if k.Name != "" {
 			here += ", " + k.Name
 		}
-		if i < len(a.Keys)-1 {
+		if i < len(keys)-1 {
 			here += ", " + k.Ease.String()
 		}
-	} else if i := a.KeyBefore(t); i >= 0 && i < len(a.Keys)-1 {
-		here = fmt.Sprintf("between keys %d and %d, %s", i+1, i+2, a.Keys[i].Ease)
+	} else if i := tr.KeyBefore(t); i >= 0 && i < len(keys)-1 {
+		here = fmt.Sprintf("between keys %d and %d, %s", i+1, i+2, keys[i].Ease)
+	} else if tr.FP && len(keys) == 0 {
+		here = "no first-person keys yet: K makes them"
+	}
+	if tr.FP {
+		here = "first-person keys (Tab): " + here
 	}
 	timing := fmt.Sprintf("wind-up %d, strike %d, recovery %d ms; hit at %d ms; %s", ms(a.WindUp), ms(a.Strike), ms(a.Recover), ms(a.Hit), layer)
 	if a.Loop {
@@ -468,19 +533,29 @@ func (v *viewer) clipWords() []string {
 	return []string{fmt.Sprintf("%s at %d ms: %s", a.Name, ms(t), here), timing}
 }
 
-// keySets reports whether the key at the moment shown sets a joint, for
-// the joints' panel.
-func (v *viewer) keySets(j int) (keyed, here bool) {
+// keySets reports whether the key at the moment shown, of the track
+// posed, sets a row, for the joints' panel.
+func (v *viewer) keySets(r row) (keyed, here bool) {
 	a, t, ok := v.editing()
 	if !ok {
 		return false, false
 	}
-	i := a.KeyAt(t)
+	tr := v.track(a)
+	i := tr.KeyAt(t)
 	if i < 0 {
 		return false, false
 	}
-	_, set := a.Keys[i].Value(j)
-	return set, true
+	return keySetsRow(&tr.Keys()[i], r), true
+}
+
+// keySetsRow reports whether a key sets a row.
+func keySetsRow(k *pose.Key, r row) bool {
+	if r.j < 0 {
+		_, set := k.Place(r.side, r.ch)
+		return set
+	}
+	_, set := k.Value(r.j)
+	return set
 }
 
 // drawEditNotes draws what is unsaved and the editor's last note, right

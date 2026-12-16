@@ -90,7 +90,7 @@ func TestARefusedChangeChangesNothing(t *testing.T) {
 	v := posingSlash(t, 0.3)
 	before := string(pose.WriteClip(pose.Slash))
 	// Delete where there is no key.
-	v.change("key deleted", func(a *pose.Action, t float64, _ pose.Pose) error {
+	v.change("key deleted", func(a pose.Track, t float64, _ beneath) error {
 		i, err := keyHere(a, t)
 		if err != nil {
 			return err
@@ -247,7 +247,7 @@ func TestTheReadyStanceIsEditedAndSaved(t *testing.T) {
 		t.Errorf("the arm shows %v after keying, want 24", got)
 	}
 	// A stance has no hit and no phases to move.
-	v.change("hit", func(a *pose.Action, t float64, _ pose.Pose) error { return a.SetHit(t) })
+	v.change("hit", func(a pose.Track, t float64, _ beneath) error { return a.A.SetHit(t) })
 	if !v.ed.noteBad {
 		t.Error("a hit was set on Ready")
 	}

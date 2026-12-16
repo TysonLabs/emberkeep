@@ -175,3 +175,83 @@ func TestEndingAClipMovesItsFirstPersonEnd(t *testing.T) {
 		t.Errorf("after ending later: %v", err)
 	}
 }
+
+func TestAddingAFirstPersonKeyKeepsTheView(t *testing.T) {
+	a, err := clipWithFP(t, "slash", slashFP)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tr := a.Track(true)
+	var under Pose
+	at := 0.15
+	before, beforeOff := under, NoOffsets
+	layFP(a.FP, at, &before, &beforeOff)
+	i, err := tr.AddKey(at, under, NoOffsets)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, afterOff := under, NoOffsets
+	layFP(a.FP, at, &after, &afterOff)
+	if after != before || afterOff != beforeOff {
+		t.Errorf("adding a key changed the view: %v %v, was %v %v", after, afterOff, before, beforeOff)
+	}
+	if _, ok := a.FP[i].Place(0, PlaceChannel("forward")); !ok {
+		t.Error("the new key does not hold the right forward the keys either side set")
+	}
+	if _, ok := a.FP[i].Place(1, PlaceChannel("forward")); ok {
+		t.Error("the new key holds the left forward, which no key sets")
+	}
+	if len(a.Keys) != 4 {
+		t.Errorf("the clip's own keys changed: %d", len(a.Keys))
+	}
+}
+
+func TestTheFirstPersonTrackKeepsItsRules(t *testing.T) {
+	a, err := clipWithFP(t, "slash", slashFP)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Track(true).KeyJoint(1, JointNamed("KneeR"), 10, Pose{}); err == nil || !strings.Contains(err.Error(), "not the legs") {
+		t.Errorf("a leg keyed in first person: %v", err)
+	}
+	if err := a.Track(false).KeyPlace(1, 0, 0, 0.3); err == nil {
+		t.Error("a placement keyed in the clip's own keys")
+	}
+	if err := a.Track(true).KeyPlace(1, 0, PlaceChannel("scale"), 9); err != nil {
+		t.Fatal(err)
+	} else if v, _ := a.FP[1].Place(0, PlaceChannel("scale")); v != 3 {
+		t.Errorf("a scale of 9 is kept as %v, want its most, 3", v)
+	}
+	if err := a.Track(true).MoveKey(1, 0.25); err != nil || a.FP[1].At != 0.25 {
+		t.Errorf("moving a first-person key: %v, at %v", err, a.FP[1].At)
+	}
+	if err := a.Track(true).DeleteKey(1); err != nil || len(a.FP) != 2 {
+		t.Errorf("deleting a first-person key: %v, %d left", err, len(a.FP))
+	}
+	var none Action
+	none = *Chop
+	none.FP = nil
+	none.Track(true).Ensure()
+	if len(none.FP) != 2 || none.FP[1].At != none.Length() {
+		t.Errorf("Ensure made %+v", none.FP)
+	}
+}
+
+func TestUnderFirstPersonLeavesOutTheBlockKeyed(t *testing.T) {
+	useFP(t, Slash, slashFP)
+	fight := Input{Ground: true, Ready: true}
+	var a Animator
+	settle(&a, fight, 1)
+	a.Start(Slash)
+	settle(&a, fight, 0.15)
+	p, off := a.UnderFirstPerson(Slash)
+	if off[0][PlaceChannel("forward")] != 0 {
+		t.Errorf("under the slash's block the right forward is %v", off[0][PlaceChannel("forward")])
+	}
+	if math.Abs(deg(p, "ElbowR")-10) < 1e-6 {
+		t.Error("under the slash's block the elbow is the block's")
+	}
+	if p2, _ := a.FirstPerson(); math.Abs(deg(p2, "ElbowR")-10) > 1e-6 {
+		t.Error("UnderFirstPerson changed the animator")
+	}
+}

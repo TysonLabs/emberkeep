@@ -25,6 +25,7 @@ var (
 	jointInk = rl.NewColor(217, 164, 65, 255)  // a joint
 	hitInk   = rl.NewColor(214, 64, 40, 255)   // HIT, and the hit on the bar
 	barBack  = rl.NewColor(205, 208, 212, 255)
+	fpKeyInk = rl.NewColor(52, 138, 160, 255) // a first-person key
 	// The parts of an action on the bar: wind-up, strike, recovery, rest.
 	partInk = [...]rl.Color{
 		rl.NewColor(108, 142, 191, 255),
@@ -77,7 +78,10 @@ func (v *viewer) scrub() {
 	}
 	r := barRect(rl.GetScreenWidth(), rl.GetScreenHeight())
 	at := rl.GetMousePosition()
-	panel := v.posed.on && !v.posed.typing
+	panel := 0
+	if v.posed.on && !v.posed.typing {
+		panel = len(v.posed.rows())
+	}
 	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && mouseTargetAt(rl.GetScreenWidth(), rl.GetScreenHeight(), at, panel, true) == mouseTimeline {
 		v.scrubbing = true
 	}
@@ -141,16 +145,28 @@ func (v *viewer) drawKeyDiamonds(a *pose.Action, x func(float64) float32, r rl.R
 	if !a.Loop {
 		hold = v.clip.fx.hold(a)
 	}
-	for _, k := range a.Keys {
-		at := k.At
-		if hold > 0 && at > a.HitTime()+nearly {
-			at += hold
+	// The clip's own keys, and under them its first-person keys: those of
+	// the keys posed (Tab) are the larger.
+	for row, keys := range [][]pose.Key{a.Keys, a.FP} {
+		fp := row == 1
+		c, y := jointInk, r.Y-14
+		if fp {
+			c, y = fpKeyInk, r.Y-28
 		}
-		size := float32(4)
-		if editing && math.Abs(k.At-now) < 0.0005 {
-			size = 7
+		for _, k := range keys {
+			at := k.At
+			if hold > 0 && at > a.HitTime()+nearly {
+				at += hold
+			}
+			size := float32(4)
+			if editing && v.posed.fp == fp {
+				size = 5
+				if math.Abs(k.At-now) < 0.0005 {
+					size = 8
+				}
+			}
+			rl.DrawPoly(rl.NewVector2(x(start+at), y), 4, size, 0, c)
 		}
-		rl.DrawPoly(rl.NewVector2(x(start+at), r.Y-14), 4, size, 0, jointInk)
 	}
 }
 
@@ -160,7 +176,7 @@ func (v *viewer) drawKeyDiamonds(a *pose.Action, x func(float64) float32, r rl.R
 func (v *viewer) readout() {
 	if v.posed.on {
 		const size = 28
-		right := int32(rl.GetScreenWidth()) - 16 - int32(panelRect(rl.GetScreenWidth()).Width) - 16
+		right := int32(rl.GetScreenWidth()) - 16 - int32(panelWide) - 16
 		rl.DrawText("POSING", right-rl.MeasureText("POSING", size), 12, size, jointInk)
 		for i, l := range v.clipWords() {
 			rl.DrawText(l, right-rl.MeasureText(l, 18), int32(46+i*22), 18, ink)

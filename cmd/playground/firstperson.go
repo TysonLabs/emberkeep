@@ -125,11 +125,15 @@ func viewmodelOf(who *figure.Figure, p pose.Pose, off pose.Offsets, yaw, pitch f
 }
 
 // firstPose gives the pose and placement offsets the first-person view
-// shows: the movement's, with the first-person blocks of its clips; or,
-// while posing by hand, the pose held, with the placement as the file has
-// it.
+// shows: the movement's, with the first-person blocks of its clips; while
+// posing the first-person keys (Tab), the pose and placement held; while
+// posing the clip's own keys, the pose held, with the placement as the
+// file has it.
 func (v *viewer) firstPose(who *figure.Figure) (pose.Pose, pose.Offsets) {
-	if v.posed.on {
+	switch {
+	case v.posed.on && v.posed.fp:
+		return v.posed.pose, v.posed.off
+	case v.posed.on:
 		return who.Pose, pose.NoOffsets
 	}
 	return v.anim.FirstPerson()

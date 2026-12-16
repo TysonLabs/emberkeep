@@ -65,10 +65,45 @@ func cleanMS(t float64) float64 {
 	return t
 }
 
+// Track is the keys of a clip the editor works on: the clip's own, or
+// its first-person block's (FP). Its edits keep the clip as the clip
+// files allow it.
+type Track struct {
+	A  *Action
+	FP bool
+}
+
+// Track gives the clip's own keys, or its first-person block's.
+func (a *Action) Track(fp bool) Track { return Track{a, fp} }
+
+func (tr Track) keys() *[]Key {
+	if tr.FP {
+		return &tr.A.FP
+	}
+	return &tr.A.Keys
+}
+
+// full says whether the keys may set the legs as a full layer does. A
+// first-person block never sets them.
+func (tr Track) full() bool { return !tr.FP && tr.A.Full }
+
+// Keys gives the track's keys. They are the clip's: do not change them.
+func (tr Track) Keys() []Key { return *tr.keys() }
+
+// Ensure gives a first-person track its block when the clip has none: a
+// key at the start and one at the end that set nothing, so the view is as
+// it was. The clip's own track always has its keys.
+func (tr Track) Ensure() {
+	if tr.FP && len(tr.A.FP) < 2 {
+		tr.A.FP = []Key{{At: 0, Ease: InOut}, {At: tr.A.Length()}}
+	}
+}
+
 // KeyAt gives the place of the key at a time, to the millisecond, or -1.
-func (a *Action) KeyAt(t float64) int {
-	for i := range a.Keys {
-		if math.Abs(a.Keys[i].At-t) < keyGap/2 {
+func (tr Track) KeyAt(t float64) int {
+	keys := *tr.keys()
+	for i := range keys {
+		if math.Abs(keys[i].At-t) < keyGap/2 {
 			return i
 		}
 	}
@@ -77,107 +112,127 @@ func (a *Action) KeyAt(t float64) int {
 
 // KeyBefore gives the place of the last key at or before a time, or -1
 // before the first: the key whose easing the time is in.
-func (a *Action) KeyBefore(t float64) int {
+func (tr Track) KeyBefore(t float64) int {
 	at := -1
-	for i := range a.Keys {
-		if a.Keys[i].At <= t+keyGap/2 {
+	for i, k := range *tr.keys() {
+		if k.At <= t+keyGap/2 {
 			at = i
 		}
 	}
 	return at
 }
 
-// Laid gives the pose of the action at a time, laid over the pose of the
-// movement under it.
-func (a *Action) Laid(t float64, under Pose) Pose {
-	lay(a.Keys, t, &under, a.Full)
+// Laid gives the pose of the track at a time, laid over the pose under it.
+func (tr Track) Laid(t float64, under Pose) Pose {
+	lay(*tr.keys(), t, &under, tr.full())
 	return under
 }
 
-// AddKey puts a new key at a time, setting each joint the keys either side
-// set, to the value it has there now, so adding a key does not change how
-// the action looks at that moment. under is the movement's pose at that
-// time. It gives the new key's place.
-func (a *Action) AddKey(t float64, under Pose) (int, error) {
+// AddKey puts a new key at a time, setting each joint (and, in a
+// first-person block, each placement channel) the keys either side set,
+// to the value it has there now, so adding a key does not change how the
+// clip looks at that moment. under and off are the pose and the
+// placement offsets under the track at that time. It gives the new key's
+// place.
+func (tr Track) AddKey(t float64, under Pose, off Offsets) (int, error) {
+	a, keys := tr.A, tr.keys()
 	t = toMS(t)
-	if len(a.Keys) < 2 {
-		return -1, errors.New("this action has no keys to add between")
+	if len(*keys) < 2 {
+		return -1, errors.New("this clip has no keys to add between")
 	}
 	if !(t >= keyGap && t <= a.Length()-keyGap) {
 		return -1, fmt.Errorf("a new key goes between the start and the end, not at %v ms", t*1000)
 	}
-	i := a.KeyBefore(t)
-	if math.Abs(a.Keys[i].At-t) < keyGap || math.Abs(a.Keys[i+1].At-t) < keyGap {
+	i := tr.KeyBefore(t)
+	ks := *keys
+	if math.Abs(ks[i].At-t) < keyGap || math.Abs(ks[i+1].At-t) < keyGap {
 		return -1, fmt.Errorf("a key is already at %v ms", t*1000)
 	}
-	laid := a.Laid(t, under)
-	k := Key{At: t, Ease: a.Keys[i].Ease}
+	full := tr.full()
+	laid, moved := under, off
+	if tr.FP {
+		layFP(ks, t, &laid, &moved)
+	} else {
+		lay(ks, t, &laid, full)
+	}
+	k := Key{At: t, Ease: ks[i].Ease}
 	for j := range Joints {
-		if !a.Keys[i].has[j] && !a.Keys[i+1].has[j] {
+		if !ks[i].has[j] && !ks[i+1].has[j] {
 			continue
 		}
 		joint := &Joints[j]
 		v := *joint.Field(&laid)
-		if joint.adds(a.Full) {
+		if joint.adds(full) {
 			v -= *joint.Field(&under)
 		}
-		lo, hi := joint.Range(a.Full)
+		lo, hi := joint.Range(full)
 		k.Set(j, clamp(joint.FromInner(v), lo, hi))
 	}
-	a.Keys = append(a.Keys[:i+1], append([]Key{k}, a.Keys[i+1:]...)...)
+	for side := range 2 {
+		for c := range placeCount {
+			if ks[i].placeHas[side][c] || ks[i+1].placeHas[side][c] {
+				k.SetPlace(side, c, moved[side][c])
+			}
+		}
+	}
+	*keys = append(ks[:i+1], append([]Key{k}, ks[i+1:]...)...)
 	a.derive()
 	return i + 1, nil
 }
 
 // inner checks a key's place is one between the first and the last.
-func (a *Action) inner(i int) error {
+func (tr Track) inner(i int) error {
+	n := len(*tr.keys())
 	switch {
-	case i < 0 || i >= len(a.Keys):
+	case i < 0 || i >= n:
 		return errors.New("no key there")
 	case i == 0:
 		return errors.New("the first key stays at the start")
-	case i == len(a.Keys)-1:
+	case i == n-1:
 		return errors.New("the last key stays at the end")
 	}
 	return nil
 }
 
 // DeleteKey takes a key away. The first and the last stay.
-func (a *Action) DeleteKey(i int) error {
-	if err := a.inner(i); err != nil {
+func (tr Track) DeleteKey(i int) error {
+	if err := tr.inner(i); err != nil {
 		return err
 	}
-	a.Keys = append(a.Keys[:i:i], a.Keys[i+1:]...)
-	a.derive()
+	keys := tr.keys()
+	*keys = append((*keys)[:i:i], (*keys)[i+1:]...)
+	tr.A.derive()
 	return nil
 }
 
 // MoveKey moves a key to a time between the keys either side of it.
-func (a *Action) MoveKey(i int, t float64) error {
-	if err := a.inner(i); err != nil {
+func (tr Track) MoveKey(i int, t float64) error {
+	if err := tr.inner(i); err != nil {
 		return err
 	}
+	keys := *tr.keys()
 	t = toMS(t)
-	lo, hi := a.Keys[i-1].At+keyGap, a.Keys[i+1].At-keyGap
+	lo, hi := keys[i-1].At+keyGap, keys[i+1].At-keyGap
 	if t < lo-keyGap/2 || t > hi+keyGap/2 {
 		return fmt.Errorf("a key moves between the keys either side, from %v to %v ms", toMS(lo)*1000, toMS(hi)*1000)
 	}
-	a.Keys[i].At = t
+	keys[i].At = t
 	return nil
 }
 
 // SetEase sets how the joints move from a key to the next. The last key
 // has none.
-func (a *Action) SetEase(i int, e Ease) error {
+func (tr Track) SetEase(i int, e Ease) error {
+	keys := *tr.keys()
 	switch {
-	case i < 0 || i >= len(a.Keys):
+	case i < 0 || i >= len(keys):
 		return errors.New("no key there")
-	case i == len(a.Keys)-1:
+	case i == len(keys)-1:
 		return errors.New("the last key has no easing: nothing comes after it")
 	case int(e) >= len(eases):
 		return errors.New("no such easing")
 	}
-	a.Keys[i].Ease = e
+	keys[i].Ease = e
 	return nil
 }
 
@@ -187,36 +242,85 @@ func NextEase(e Ease) Ease { return Ease((int(e) + 1) % len(eases)) }
 
 // KeyJoint makes a key set a joint so that the body shows the value
 // shown, in degrees or blocks: for a joint that adds to the movement
-// (Lean), the key holds the difference from under, the movement's pose
-// at the key's time.
-func (a *Action) KeyJoint(i, j int, shown float64, under Pose) error {
+// (Lean), the key holds the difference from under, the pose under the
+// track at the key's time.
+func (tr Track) KeyJoint(i, j int, shown float64, under Pose) error {
+	keys := *tr.keys()
 	switch {
-	case i < 0 || i >= len(a.Keys):
+	case i < 0 || i >= len(keys):
 		return errors.New("no key there")
 	case j < 0 || j >= jointCount:
 		return errors.New("no such joint")
 	}
 	joint := &Joints[j]
-	if joint.Leg && !joint.Shift && !a.Full {
+	full := tr.full()
+	switch {
+	case tr.FP && joint.Leg:
+		return fmt.Errorf("%s: the first-person block sets the arms and the turn of the body, not the legs", joint.Name)
+	case joint.Leg && !joint.Shift && !full:
 		return fmt.Errorf("%s moves the whole body: it needs the full layer (F in the editor)", joint.Name)
 	}
-	if joint.adds(a.Full) {
+	if joint.adds(full) {
 		shown -= joint.Value(&under)
 	}
-	lo, hi := joint.Range(a.Full)
-	a.Keys[i].Set(j, clamp(shown, lo, hi))
-	a.derive()
+	lo, hi := joint.Range(full)
+	keys[i].Set(j, clamp(shown, lo, hi))
+	tr.A.derive()
 	return nil
 }
 
-// UnsetJoint leaves a joint of a key to the movement under the action.
-func (a *Action) UnsetJoint(i, j int) error {
-	if i < 0 || i >= len(a.Keys) || j < 0 || j >= jointCount {
+// UnsetJoint leaves a joint of a key to what is under the track.
+func (tr Track) UnsetJoint(i, j int) error {
+	keys := *tr.keys()
+	if i < 0 || i >= len(keys) || j < 0 || j >= jointCount {
 		return errors.New("no such key or joint")
 	}
-	a.Keys[i].Unset(j)
-	a.derive()
+	keys[i].Unset(j)
+	tr.A.derive()
 	return nil
+}
+
+// KeyPlace makes a key of a first-person block set a placement channel of
+// an arm (0 right, 1 left): an offset from the viewmodel file, or for
+// scale a multiple of it.
+func (tr Track) KeyPlace(i, side, channel int, v float64) error {
+	keys := *tr.keys()
+	switch {
+	case !tr.FP:
+		return errors.New("the placement is keyed in the first-person block (Tab)")
+	case i < 0 || i >= len(keys):
+		return errors.New("no key there")
+	case side < 0 || side > 1 || channel < 0 || channel >= placeCount:
+		return errors.New("no such placement")
+	}
+	keys[i].SetPlace(side, channel, v)
+	return nil
+}
+
+// UnsetPlace leaves a placement channel of a key to what is under it.
+func (tr Track) UnsetPlace(i, side, channel int) error {
+	keys := *tr.keys()
+	if !tr.FP || i < 0 || i >= len(keys) {
+		return errors.New("no such key")
+	}
+	keys[i].UnsetPlace(side, channel)
+	return nil
+}
+
+// The clip's own keys, as the editor and the tests change them.
+
+func (a *Action) KeyAt(t float64) int             { return a.Track(false).KeyAt(t) }
+func (a *Action) KeyBefore(t float64) int         { return a.Track(false).KeyBefore(t) }
+func (a *Action) Laid(t float64, under Pose) Pose { return a.Track(false).Laid(t, under) }
+func (a *Action) DeleteKey(i int) error           { return a.Track(false).DeleteKey(i) }
+func (a *Action) MoveKey(i int, t float64) error  { return a.Track(false).MoveKey(i, t) }
+func (a *Action) SetEase(i int, e Ease) error     { return a.Track(false).SetEase(i, e) }
+func (a *Action) UnsetJoint(i, j int) error       { return a.Track(false).UnsetJoint(i, j) }
+func (a *Action) AddKey(t float64, under Pose) (int, error) {
+	return a.Track(false).AddKey(t, under, NoOffsets)
+}
+func (a *Action) KeyJoint(i, j int, shown float64, under Pose) error {
+	return a.Track(false).KeyJoint(i, j, shown, under)
 }
 
 // SetFull makes the action set the legs and the hips (full), or shift them

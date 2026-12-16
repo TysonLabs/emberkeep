@@ -139,6 +139,7 @@ sets, and a grey value a joint it leaves to the movement under the action.
 
 | Key | What it does |
 |---|---|
+| Tab | Pose the clip's first-person keys, or its own keys again. See "Editing the first-person keys" |
 | K | Key the joints set by hand into the key at the moment shown. With no key here, it makes one: a new key holds the pose as it is now, so adding one does not change how the action looks |
 | U | Leave the chosen joint to the movement, in the key here |
 | Delete | Delete the key here. The first and the last keys stay |
@@ -169,6 +170,33 @@ Cmd works in place of Ctrl on a Mac.
   one with every clip, as the folder is read whole.
 - What an action hits (its reach and its shape) is not in a clip, and is
   not changed here.
+
+#### Editing the first-person keys
+
+Press **Tab** while posing to work on the clip's `first_person` block
+(see "The `first_person` block" in [Clip files](animation.md)) instead of
+its own keys. Tab again goes back. A pose set by hand and not keyed must
+be keyed (K) or dropped (Shift Backspace) first.
+
+- The view goes to first and third person side by side, if it was third
+  person alone. The first-person view shows the pose and placement being
+  set.
+- The joints' panel lists the joints first person shows (not the legs),
+  then the placement of each arm: `R forward` to `R scale`, then the same
+  for the left. Placement values are offsets from
+  `viewmodel/viewmodel.json` (blocks and degrees), and the scale a
+  multiple of the file's. Set them as joints are set: Up and Down to
+  choose, Left and Right, the slider, or Enter to type.
+- K keys what was set by hand into the first-person key at the moment
+  shown, and makes one when there is none. A clip with no block gets one
+  on its first K: a start key and an end key that set nothing, and the
+  key at the moment shown.
+- U, Delete, I and Alt Left or Right work on the first-person keys.
+  Ctrl H and Ctrl 1, 2, 3 change the clip's timing, shared by both views.
+- The bar shows the first-person keys as blue diamonds above the clip's
+  gold ones; the keys being posed are the larger. `]` and `[` stop on
+  both.
+- Undo, redo and Save take the block with the clip.
 
 ### Tuning the effects
 

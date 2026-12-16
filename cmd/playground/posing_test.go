@@ -134,7 +134,7 @@ func TestAJointIsKeptWithinItsLimits(t *testing.T) {
 func TestPosingByHand(t *testing.T) {
 	var s posing
 	start := pose.Pose{Body: pose.Standard, Arm: [2]float64{0.5, 0.2}}
-	s.start(start, "Wayfarer, slash at 332 ms (hit)")
+	s.start(start, pose.NoOffsets, "Wayfarer, slash at 332 ms (hit)")
 	s.joint = 6 // ArmR
 	if joints[s.joint].name != "ArmR" {
 		t.Fatalf("joint 6 is %s", joints[s.joint].name)
@@ -166,7 +166,7 @@ func TestPosingByHand(t *testing.T) {
 		t.Errorf("going round the whole list moved the choice to %d", s.joint)
 	}
 	// Starting again keeps the chosen joint.
-	s.start(start, "again")
+	s.start(start, pose.NoOffsets, "again")
 	if s.joint != 7 || !s.on {
 		t.Error("starting to pose again lost the chosen joint")
 	}
@@ -262,7 +262,7 @@ func TestTheJointsAreCopiedAsTheDesignsTable(t *testing.T) {
 
 // A press on the panel finds the row under it.
 func TestThePanelFindsTheRowUnderThePointer(t *testing.T) {
-	panel := panelRect(1100)
+	panel := panelRect(1100, len(joints))
 	r := rowRect(panel, 4)
 	if got := rowAt(panel, r.X+10, r.Y+r.Height/2); got != 4 {
 		t.Errorf("the middle of row 4 is row %d", got)
@@ -280,15 +280,15 @@ func TestThePanelFindsTheRowUnderThePointer(t *testing.T) {
 
 func TestThePanelOwnsAPressWhereItOverlapsTheTimeline(t *testing.T) {
 	const w, h = 1100, 500
-	panel, bar := panelRect(w), barRect(w, h)
+	panel, bar := panelRect(w, len(joints)), barRect(w, h)
 	at := rl.NewVector2(panel.X+panelPad, bar.Y)
 	if !rl.CheckCollisionPointRec(at, panel) || !rl.CheckCollisionPointRec(at, bar) {
 		t.Fatal("test point does not overlap the panel and timeline")
 	}
-	if got := mouseTargetAt(w, h, at, true, true); got != mousePosePanel {
+	if got := mouseTargetAt(w, h, at, len(joints), true); got != mousePosePanel {
 		t.Errorf("overlapping press went to target %d, want the pose panel", got)
 	}
-	if got := mouseTargetAt(w, h, at, false, true); got != mouseTimeline {
+	if got := mouseTargetAt(w, h, at, 0, true); got != mouseTimeline {
 		t.Errorf("press without a pose panel went to target %d, want the timeline", got)
 	}
 }
