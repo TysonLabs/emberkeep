@@ -101,6 +101,19 @@ func TestTheKeysSkipRowsNotBuilt(t *testing.T) {
 	}
 }
 
+func TestOnlyAltEnterDoesNotChooseAGameMenuItem(t *testing.T) {
+	for _, c := range []struct {
+		alt, keypad bool
+	}{{false, false}, {false, true}, {true, false}, {true, true}} {
+		g := fighter()
+		g.escape() // Resume has the keys; choosing it closes the menu.
+		g.press(menuKeys{choose: enterChooses(c.alt, !c.keypad, c.keypad)})
+		if gotOpen := g.menu.open; gotOpen != c.alt {
+			t.Errorf("Alt %v, keypad %v: menu open %v, want %v", c.alt, c.keypad, gotOpen, c.alt)
+		}
+	}
+}
+
 func TestLeavingNeedsTheSecondChoice(t *testing.T) {
 	g := fighter()
 	g.escape()

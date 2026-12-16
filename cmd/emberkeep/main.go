@@ -1106,6 +1106,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		alive.beat(g, sc, time.Now())
 
 		if screenshot == "" {
+			alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
 			wasCaptured := captured
 			if rl.IsKeyPressed(rl.KeyEscape) {
 				g.escape()
@@ -1119,7 +1120,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					right:  rl.IsKeyPressed(rl.KeyRight),
 					next:   tab && !shift,
 					back:   tab && shift,
-					choose: rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter),
+					choose: enterChooses(alt, rl.IsKeyPressed(rl.KeyEnter), rl.IsKeyPressed(rl.KeyKpEnter)),
 					space:  rl.IsKeyPressed(rl.KeySpace),
 				})
 			}
@@ -1149,8 +1150,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if rl.IsKeyPressed(rl.KeyF3) {
 				showDebug = !showDebug
 			}
-			alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
-			win.FollowFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && rl.IsKeyPressed(rl.KeyEnter)))
+			win.FollowFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter))))
 			if rl.IsKeyPressed(rl.KeyB) && !g.inMenu() && !g.busy() {
 				g.changeMode()
 			}
