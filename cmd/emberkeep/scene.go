@@ -169,6 +169,7 @@ type scene struct {
 	where    map[[3]int]int // chunk coordinates to its place in chunks
 	faces    int            // faces on the graphics card, for the overlay
 	shown    int            // chunks in view in the last frame drawn
+	drawn    int            // faces drawn in the last frame: chunks and ground cover
 	inView   []int          // their places in chunks; kept to spare the memory
 	look     look           // how chunks are meshed and the sky is drawn
 	props    *props         // what grows on the ground in the lit look; may be nil
@@ -385,19 +386,23 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	ahead := [3]float64{float64(fx), float64(fy), float64(fz)}
 	aspect := float64(rl.GetScreenWidth()) / float64(max(1, rl.GetScreenHeight()))
 	s.inView = s.inView[:0]
+	s.drawn = 0
 	for i := range s.chunks {
 		d := &s.chunks[i]
 		if d.faces == 0 || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) {
 			continue
 		}
 		s.inView = append(s.inView, i)
+		s.drawn += d.faces
 		if d.opaque.VertexCount > 0 {
 			rl.DrawMesh(d.opaque, s.material, d.at)
 		}
 	}
 	s.shown = len(s.inView)
 	if s.prepareProps(cam.X, cam.Z) {
-		s.props.draw(cam.X, cam.Z)
+		s.drawn += s.props.draw(cam.X, cam.Z, func(middle [3]float64, radius float64) bool {
+			return view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, middle, radius)
+		})
 	}
 	if who != nil {
 		who.Draw()
