@@ -207,3 +207,21 @@ func (f *Figure) Blade() (tip, edge [3]float64, ok bool) {
 
 // Fist gives where in the world the middle of a hand's fist is: its grip.
 func (f *Figure) Fist(slot Slot) [3]float64 { return f.place()[slot.bone()].Origin() }
+
+// bladeLineOf gives the two ends of a held weapon along its length, carried
+// on a grip: its low end (the pommel) and its tip.
+func bladeLineOf(grip rig.Mat, it *Item) (low, tip [3]float64) {
+	at := grip.Then(it.at)
+	return at.Apply([3]float64{0, it.Lo[1], 0}), at.Apply([3]float64{0, it.Hi[1], 0})
+}
+
+// BladeLine gives where in the world the two ends of what the right hand
+// holds are, along its length: its low end and its tip. The swing's trail
+// follows it (#204). ok is false when it holds nothing.
+func (f *Figure) BladeLine() (low, tip [3]float64, ok bool) {
+	if f.Main == nil || f.Model.Kind != nil {
+		return low, tip, false
+	}
+	low, tip = bladeLineOf(f.place()[MainHand.bone()], f.Main)
+	return low, tip, true
+}

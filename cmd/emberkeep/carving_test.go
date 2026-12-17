@@ -122,3 +122,30 @@ func TestChangedChunksAreMeshedInTheBackground(t *testing.T) {
 		t.Error("the next job's meshes would be dropped too")
 	}
 }
+
+// TestTheCrackRingLiesInTheCrater: the ground's top is lower where it is
+// carved, one eighth for each layer, and counts as carved until it starts
+// to grow back.
+func TestTheCrackRingLiesInTheCrater(t *testing.T) {
+	g := fighter()
+	g.wall = func() float64 { return 1 }
+	g.at.realm = proto.Grounds
+	b := [3]int{ownX, 10, ownZ}
+	// Column (0, 0) two layers down, (1, 0) one, the rest whole.
+	g.hear([]proto.Event{proto.Carved{World: proto.Grounds, Cells: []proto.CarvedCell{{Block: b, Top: 0b11, Second: 0b01}}}})
+	x, z := float64(b[0]), float64(b[2])
+	for _, c := range []struct {
+		dx, want float64
+	}{{0.05, 10.75}, {0.2, 10.875}, {0.6, 11}} {
+		if y, carved := g.surface(x+c.dx, 11, z+0.05); y != c.want || !carved {
+			t.Errorf("at %v the ground is at %v, carved %v; want %v", c.dx, y, carved, c.want)
+		}
+	}
+	if y, carved := g.surface(x+1.5, 11, z); y != 11 || carved {
+		t.Errorf("whole ground: %v, carved %v", y, carved)
+	}
+	g.hear([]proto.Event{proto.Healed{World: proto.Grounds, Blocks: [][3]int{b}}})
+	if _, carved := g.surface(x+0.05, 11, z+0.05); carved {
+		t.Error("ground growing back still counts as carved")
+	}
+}

@@ -113,6 +113,25 @@ func TestACreaturesAttackFrames(t *testing.T) {
 	}
 }
 
+func TestTheDefeatFramesCoverItsWholeLoop(t *testing.T) {
+	v := viewer{
+		beast:   creature.Animator{Kind: creature.Sproutling},
+		motions: creature.MotionNames(),
+		fx:      preview{defeat: true},
+	}
+	v.motion = slices.Index(v.motions, "stand")
+	shots, err := v.frameShots(20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := len(frameTimes(defeatLoop, 20)); len(shots) != want {
+		t.Fatalf("the defeat has %d frames, want %d for its %.1f s loop", len(shots), want, defeatLoop)
+	}
+	if last := shots[len(shots)-1].t; math.Abs(last-defeatLoop) > nearly {
+		t.Errorf("the defeat export ends at %v s, want its loop end at %v s", last, defeatLoop)
+	}
+}
+
 // testFrame is a picture with a pattern that changes with i.
 func testFrame(i int) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, 8, 6))

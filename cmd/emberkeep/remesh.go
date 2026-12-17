@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"math"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -204,3 +205,27 @@ func (g *game) regrown(now float64) [][3]int {
 
 // ms gives a time in milliseconds.
 func ms(d time.Duration) float64 { return float64(d) / float64(time.Millisecond) }
+
+// surface gives the top of the ground at (x, z) under a flat top at y, as
+// the carving left it, and whether it is carved there and not growing
+// back: the crack ring of a slam lies on it and stays while it is carved.
+func (g *game) surface(x, y, z float64) (float64, bool) {
+	b := [3]int{int(math.Floor(x)), int(math.Floor(y+0.5)) - 1, int(math.Floor(z))}
+	top, second := g.valley.TopLayers(b[0], b[1], b[2])
+	if top == 0 {
+		return y, false
+	}
+	const n = world.Parts
+	sx := min(int((x-math.Floor(x))*n), n-1)
+	sz := min(int((z-math.Floor(z))*n), n-1)
+	bit := uint64(1) << (sz*n + sx)
+	depth := 0
+	switch {
+	case second&bit != 0:
+		depth = 2
+	case top&bit != 0:
+		depth = 1
+	}
+	carved := !g.regrow.Growing(b)
+	return float64(b[1]+1) - float64(depth)/n, carved
+}

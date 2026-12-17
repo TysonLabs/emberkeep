@@ -16,9 +16,9 @@ import (
 // into vfx.json give the same output as the code gave before (#207):
 // nothing looks different.
 func TestVFXIsTheCodeAsItWas(t *testing.T) {
-	// The flash lies where the constant put it.
-	if flashLift != float32(Lift/2) {
-		t.Errorf("lift %v, want %v", flashLift, float32(Lift/2))
+	// The flash and the marks lie where the constants put them.
+	if flashLift != float32(Lift/2) || decalLift != float32(Lift/4) {
+		t.Errorf("lifts %v %v, want %v %v", flashLift, decalLift, float32(Lift/2), float32(Lift/4))
 	}
 	// The flash of a struck thing: every colour as v/5 + 204.
 	for v := 0; v < 256; v++ {

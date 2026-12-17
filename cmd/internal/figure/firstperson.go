@@ -255,6 +255,16 @@ func (f *FirstPerson) Blade() (tip, edge [3]float64, ok bool) {
 	return tip, edge, true
 }
 
+// BladeLine gives, as Figure.BladeLine does, the two ends of what the
+// right hand holds, as the viewmodel shows it.
+func (f *FirstPerson) BladeLine() (low, tip [3]float64, ok bool) {
+	if f.Main == nil {
+		return low, tip, false
+	}
+	low, tip = bladeLineOf(f.place()[MainHand.bone()], f.Main)
+	return low, tip, true
+}
+
 // Fist gives where in the world the middle of a hand's fist is, as the
 // viewmodel shows it.
 func (f *FirstPerson) Fist(slot Slot) [3]float64 { return f.place()[slot.bone()].Origin() }

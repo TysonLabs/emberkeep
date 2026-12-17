@@ -94,7 +94,7 @@ func checkTelegraph(k *creature.Kind, motion string) error {
 // beastCues draws what shows with a creature's attack since seconds into
 // it, when its middle is shift blocks along: the open cue's stars, and
 // with telegraph its ground telegraph. Nil is nothing to draw.
-func beastCues(k *creature.Kind, since, shift float64, telegraphed bool, ground world.BlockID, seed uint32) func(rl.Camera3D) {
+func beastCues(k *creature.Kind, since, shift float64, telegraphed bool, ground world.BlockID, seed uint32, frames *impact.Frames) func(rl.Camera3D) {
 	a := k.Attack
 	if a == nil {
 		return nil
@@ -105,10 +105,15 @@ func beastCues(k *creature.Kind, since, shift float64, telegraphed bool, ground 
 	thrown := creatureThrown(k, since, ground, seed)
 	return func(l rl.Camera3D) {
 		if thrown != nil {
-			thrown.DrawThrown(l, nil)
+			thrown.DrawDecals(frames)
+			thrown.DrawThrown(l, frames)
 		}
 		if telegraphed {
 			telegraph.Draw(tg, since)
+		}
+		// A creature's embers show over its telegraph (#204).
+		if thrown != nil {
+			thrown.DrawCreatureEffects(l)
 		}
 		figure.DrawStars([3]float64{shift + k.Over[0], k.Over[1], 0}, show, turn, l.Position)
 	}
@@ -116,10 +121,12 @@ func beastCues(k *creature.Kind, since, shift float64, telegraphed bool, ground 
 
 // creatureThrown gives what a creature's attack has thrown up since
 // seconds into it, as the game throws it when the attack lands (#204):
-// the Sproutling's landing in the middle of its circle, the Cinderhound's
-// skid where its travel ends, sprayed back. It is worked out from the hit
-// each time, so any moment shows the same. Nil before the hit, and for an
-// attack that throws nothing yet.
+// the Sproutling's landing in the middle of its circle, with puffs round
+// its edge; the Cinderhound's scorch along its strip from the start of
+// its travel, its skid where its travel ends, sprayed back, and the
+// embers that rise from its paws after. It is worked out from the hit
+// each time, so any moment shows the same. Nil before anything shows, and
+// for an attack that throws nothing yet.
 func creatureThrown(k *creature.Kind, since float64, ground world.BlockID, seed uint32) *impact.Effects {
 	a := k.Attack
 	var m impact.Move
@@ -131,18 +138,125 @@ func creatureThrown(k *creature.Kind, since float64, ground world.BlockID, seed 
 	default:
 		return nil
 	}
-	if since < a.WindUp {
+	// The lunge's scorch burns along the strip from the start of its
+	// travel; everything else starts at the hit (#204).
+	lunge := a.ID == proto.EmberLunge
+	from := a.WindUp
+	if lunge {
+		from = a.Travel
+	}
+	if since < from {
 		return nil
 	}
 	at := [3]float64{leapOf(a), 0, 0}
 	var e impact.Effects
-	e.Emit(impact.Hit{Move: m, Seed: impact.HitSeed(int64(seed), int64(m)), At: at, From: at,
-		Ground: func(float64, float64) world.BlockID { return ground }})
-	for t := a.WindUp; t < since-nearly; t += tick {
-		e.Pass(math.Min(tick, since-t))
+	h := impact.Hit{Move: m, Seed: impact.HitSeed(int64(seed), int64(m)), At: at, From: at,
+		Ground: func(float64, float64) world.BlockID { return ground }}
+	if lunge {
+		e.Scorch(1, h.Seed, [3]float64{}, 0, a.Forward(a.WindUp, 0), 0, a.WindUp-a.Travel)
 	}
-	return &e
+	hit := false
+	// clock is where the time line is as the effects pass: the embers rise
+	// from where the hound is then, as it skids on after the hit.
+	clock := from
+	for t := from; ; {
+		if !hit && t >= a.WindUp-nearly {
+			e.Emit(h)
+			if lunge { // embers rise from its paws after the hit
+				e.EmbersFrom(1, h.Seed, 0, func() ([3]float64, bool) {
+					return [3]float64{a.Forward(clock, 0), 0, 0}, true
+				})
+			}
+			hit = true
+		}
+		if t >= since-nearly {
+			return &e
+		}
+		step := math.Min(tick, since-t)
+		if !hit {
+			step = math.Min(step, a.WindUp-t)
+		}
+		clock = t + step
+		e.Pass(step)
+		t += step
+	}
 }
+
+// defeatLoop is how often the defeat preview (-vfx defeat) plays again,
+// in seconds: the shrink, the puffs and the sparkles, and a short rest.
+const defeatLoop = 1.5
+
+// defeatShown shows a creature t seconds into its defeat, played again
+// every defeatLoop: it shrinks away, and puffs and sparkles rise where it
+// stood (#204, marks.json defeat). It is worked out from the defeat each
+// time, so any moment shows the same.
+func defeatShown(who *figure.Figure, t float64, seed uint32, frames *impact.Frames) shown {
+	t = math.Mod(math.Max(0, t), defeatLoop)
+	feet := [3]float64{float64(who.X), float64(who.Y), float64(who.Z)}
+	var e impact.Effects
+	e.Defeat(impact.HitSeed(int64(seed), defeatTag), feet)
+	for at := 0.0; at < t-nearly; at += tick {
+		e.Pass(math.Min(tick, t-at))
+	}
+	size, gone := impact.DefeatShrink(t)
+	if gone {
+		size = 1e-4 // 0 would be taken as whole; this casts no shadow left over
+	}
+	who.Scale = float32(size)
+	s := showFigure(who)
+	s.extra = func(l rl.Camera3D) {
+		e.DrawThrown(l, frames)
+		e.DrawCreatureEffects(l)
+	}
+	return s
+}
+
+// defeatTimeNamed gives a moment of the repeating defeat preview.
+func defeatTimeNamed(asked string) (float64, string, error) {
+	asked = strings.ToLower(strings.TrimSpace(asked))
+	switch asked {
+	case "start":
+		return 0, asked, nil
+	case "end":
+		return defeatLoop, asked, nil
+	}
+	ms, ok := typed(asked)
+	if !ok || ms < 0 {
+		return 0, "", fmt.Errorf("-at %q: give start, end or a time in ms from 0", asked)
+	}
+	if t := ms / 1000; t <= defeatLoop+nearly {
+		return t, "", nil
+	}
+	return 0, "", fmt.Errorf("-at %s: the defeat preview plays every %d ms", asked, int(math.Round(defeatLoop*1000)))
+}
+
+// defeatAtCells gives the cells of a defeat sheet at the moments -at
+// names. The creature stands while the defeat effect plays over it.
+func (r request) defeatAtCells(k *creature.Kind) ([]cell, string, error) {
+	m, known := creature.Motions[r.motion]
+	if !known {
+		return nil, "", fmt.Errorf("a creature has no movement called %q", r.motion)
+	}
+	a := creature.Animator{Kind: k}
+	a.Settle(m)
+	b := standing(&a)
+	out := make([]cell, 0, len(r.at))
+	for i, asked := range r.at {
+		t, said, err := defeatTimeNamed(asked)
+		if err != nil {
+			return nil, "", err
+		}
+		label := fmt.Sprintf("%d  %d ms", i+1, int(math.Round(t*1000)))
+		if said != "" {
+			label += "  " + said
+		}
+		out = append(out, cell{alone: -1, model: r.model, beast: b, angle: r.angle, label: label, since: t})
+	}
+	return out, fmt.Sprintf("%s: defeat at %s", k.Name, strings.Join(r.at, ", ")), nil
+}
+
+// defeatTag marks the defeat in the seed of its puffs.
+const defeatTag = -1
 
 // attackMoments are the names -at takes for the moments of an attack.
 var attackMoments = []string{"start", "travel", "hit", "recover", "end"}

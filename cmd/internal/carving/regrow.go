@@ -235,11 +235,11 @@ func (g *growing) add(m *mesh.Mesh, t float64) {
 	}
 }
 
-// addShimmer adds the mend shimmer over the whole top of the block at t,
-// a little above it.
+// addShimmer adds the mend shimmer over the columns of the block that are
+// growing back, at their height at t, a little above them.
 func (g *growing) addShimmer(m *mesh.Mesh, t float64, colour [4]uint8) {
 	h, _ := g.heights(t)
-	rects(func(c int) (float64, bool) { return h[c], true }, func(x0, z0, x1, z1 int, y float64) {
+	rects(func(c int) (float64, bool) { return h[c], g.top&(1<<c) != 0 }, func(x0, z0, x1, z1 int, y float64) {
 		g.flat(m, float64(x0), float64(z0), float64(x1), float64(z1), y+shimmerLift*parts, colour)
 	})
 }

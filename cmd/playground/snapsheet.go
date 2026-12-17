@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -39,6 +40,20 @@ func (v *viewer) snapShots(at []string) ([]shot, error) {
 	}
 	out := make([]shot, 0, len(at))
 	if k := v.beast.Kind; k != nil {
+		if v.fx.defeat {
+			for i, asked := range at {
+				t, said, err := defeatTimeNamed(asked)
+				if err != nil {
+					return nil, err
+				}
+				label := fmt.Sprintf("%d  %d ms", i+1, int(math.Round(t*1000)))
+				if said != "" {
+					label += "  " + said
+				}
+				out = append(out, shot{t: t, label: label})
+			}
+			return out, nil
+		}
 		if k.Attack == nil || !creature.Motions[v.motions[v.motion]].Attack {
 			return nil, errors.New("-at with -snap picks moments of a creature's attack: use -motion attack")
 		}
@@ -141,6 +156,8 @@ func (v *viewer) shotTitleFor(at []string) string {
 	}
 	if v.fx.on {
 		title += ", " + v.fx.describe()
+	} else if v.fx.defeat {
+		title += ", defeat"
 	}
 	return title
 }

@@ -35,6 +35,7 @@ type moment struct {
 	felt   impact.Felt
 	thrown impact.Effects
 	glows  impact.Glows // the hit's flashes of light
+	trail  impact.Trail // the swing's trail
 	struck float64
 }
 
@@ -42,6 +43,7 @@ type moment struct {
 func (m moment) clone() moment {
 	m.thrown = m.thrown.Clone()
 	m.glows = m.glows.Clone()
+	m.trail = m.trail.Clone()
 	return m
 }
 
@@ -66,6 +68,7 @@ func newClipWith(m pose.Motion, body pose.Body, fx preview) *clip {
 	}
 	first := moment{anim: pose.Animator{Body: body}, struck: neverStruck}
 	first.anim.Settle(m)
+	first.thrown.Surface = fx.carvedSurface(m) // the crack ring lies in the crater
 	c.saves = []moment{first}
 	c.now = first.clone()
 	return c
@@ -133,6 +136,12 @@ func (c *clip) advance(mo *moment, at, dt float64) {
 		case before > 0 && after == 0:
 			c.fx.dodge(mo, false)
 		}
+	}
+	// The swing lays its trail from its blade (#204).
+	if c.fx.blade != nil {
+		act, _, _, since := mo.anim.Acting()
+		low, tip, ok := c.fx.blade(mo.anim.Pose())
+		mo.trail.Follow(dt, ok && act != nil && !heavy(act) && act.ShowsHit() && impact.TrailLays(since), low, tip)
 	}
 	mo.thrown.Pass(dt)
 	mo.glows.Pass(dt)

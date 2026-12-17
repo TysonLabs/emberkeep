@@ -9,9 +9,9 @@ import (
 )
 
 // The effect counts overlay (X, or -counts; issue #207's debug overlay,
-// built with #204): how many pieces, puffs and small bits are in the air
-// against the caps of the effects quality, and how many flashes of light
-// shine against theirs. See "Reviewing effects" in docs/playground.md.
+// built with #204): how many pieces, puffs, small bits and embers are in
+// the air against the caps of the effects quality, and how many flashes
+// of light shine against theirs. See "Reviewing effects" in docs/playground.md.
 
 // countLines gives the overlay's lines for what is thrown up and the
 // lights at a moment, at the effects quality in use. A number past its
@@ -21,6 +21,7 @@ func countLines(e *impact.Effects, g impact.Glows) []string {
 	c := impact.CapsOf(q)
 	d, p, b := e.Count()
 	ld, lp, lb := e.Live()
+	embers, most := e.Embers()
 	line := func(name string, all, live, most int) string {
 		s := fmt.Sprintf("%s %d / %d", name, live, most)
 		if all > live {
@@ -32,7 +33,8 @@ func countLines(e *impact.Effects, g impact.Glows) []string {
 		fmt.Sprintf("effects %s: %d pieces a hit at most", q, c.DebrisPerHit),
 		line("pieces", d, ld, c.Debris),
 		line("puffs", p, lp, c.Puffs),
-		line("sparks, blades, splinters", b, lb, c.Bits),
+		line("sparks, blades, splinters, sparkles", b, lb, c.Bits),
+		fmt.Sprintf("embers %d / %d", embers, most),
 		fmt.Sprintf("lights %d / %d", g.Count(), impact.MostLights(q)),
 	}
 }

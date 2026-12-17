@@ -10,5 +10,8 @@
   },
   "ground_flash": {
     "lift_blocks": 0.02
+  },
+  "decals": {
+    "lift_blocks": 0.01
   }
 }

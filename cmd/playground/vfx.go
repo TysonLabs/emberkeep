@@ -26,6 +26,7 @@ type effect struct {
 	motion    string
 	effects   bool // the hit preview (-effects)
 	telegraph bool // the creature's ground telegraph (-telegraph)
+	defeat    bool // the creature's defeat, played again and again
 	regrow    bool // the carved ground growing back (-carved)
 	about     string
 }
@@ -39,14 +40,16 @@ var effects = []effect{
 	{name: "slam", motion: "slam", effects: true,
 		about: "the shield slam: a heavy hit, felt in the ground: 30 pieces, the ground's extras, the flash and cracks over its shape"},
 	{name: "lunge", model: "Cinderhound", motion: "attack", telegraph: true,
-		about: "the Cinderhound's Ember Lunge with its ground telegraph and the 12 pieces of its skid"},
+		about: "the Cinderhound's Ember Lunge with its ground telegraph, the scorch along its strip, the 12 pieces of its skid and its embers"},
 	{name: "sproutling-land", model: "Sproutling", motion: "attack", telegraph: true,
-		about: "the Sproutling's hop and landing with its ground telegraph and the 10 pieces of its landing"},
+		about: "the Sproutling's hop and landing with its ground telegraph, the 10 pieces of its landing and 8 puffs round the circle's edge"},
 }
 
 func init() {
 	registerEffect(effect{name: "dodge", motion: "roll", effects: true,
 		about: "the dodge roll: 3 puffs behind the feet at its start, 2 at its feet at its end, in the ground's colour"})
+	registerEffect(effect{name: "defeat", model: "Sproutling", motion: "stand", defeat: true,
+		about: "a creature's defeat: it shrinks away over 200 ms, and 8 soft puffs and 6 pale blue sparkles rise where it was; it plays again every 1.5 s"})
 	registerEffect(effect{name: "regrow", motion: "stand", regrow: true,
 		about: "carved ground growing back: what -carved slams carved (1 if not given) rises over 800 ms, the lower layer first, under the sky mend shimmer"})
 }
@@ -106,9 +109,9 @@ func moveNames() string {
 
 // picked is what the options pick to show.
 type picked struct {
-	model, motion      string
-	effects, telegraph bool
-	regrow             bool
+	model, motion              string
+	effects, telegraph, defeat bool
+	regrow                     bool
 }
 
 // pickEffect works out what -vfx and -move ask for, on top of what the
@@ -157,6 +160,7 @@ func pickEffect(vfx, move string, given func(string) bool, p picked) (picked, er
 	p.motion = e.motion
 	p.effects = p.effects || e.effects
 	p.telegraph = p.telegraph || e.telegraph
+	p.defeat = p.defeat || e.defeat
 	p.regrow = p.regrow || e.regrow
 	return p, nil
 }

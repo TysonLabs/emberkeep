@@ -190,7 +190,7 @@ func (v *viewer) follow() {
 	}
 	if m.Kind == v.beast.Kind && len(v.motions) > 0 {
 		if m.Kind == nil { // the same movement and time, on this body
-			v.clip = newClipWith(pose.Motions[v.motions[v.motion]], m.Body, v.fx)
+			v.clip = newClipWith(pose.Motions[v.motions[v.motion]], m.Body, v.bladed(v.fx))
 			v.show(v.clip.at(v.clock))
 		}
 		return
@@ -305,7 +305,7 @@ func (v *viewer) start() {
 	}
 	// The clip begins an action at its start, so the window (and
 	// especially a -snap) does not open on an idle body.
-	v.clip = newClipWith(pose.Motions[v.motions[v.motion]], v.models[v.model].Body, v.fx)
+	v.clip = newClipWith(pose.Motions[v.motions[v.motion]], v.models[v.model].Body, v.bladed(v.fx))
 	v.show(v.clip.at(0))
 }
 
@@ -566,7 +566,7 @@ func (v *viewer) preview(fx preview) {
 	}
 	v.fx = fx
 	if v.clip != nil && v.beast.Kind == nil {
-		v.clip = newClipWith(v.clip.m, v.clip.body, fx)
+		v.clip = newClipWith(v.clip.m, v.clip.body, v.bladed(fx))
 		v.show(v.clip.at(v.clock))
 	}
 }
@@ -1038,8 +1038,10 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 				side, up := mo.felt.Sway(fieldOfView)
 				at = shook(from, at, side, up)
 			}
+		case m.Kind != nil && v.fx.defeat:
+			s = defeatShown(who, v.clock, v.fx.seed, v.frames) // -vfx defeat, played again and again
 		case act != nil && m.Kind != nil:
-			s.extra = beastCues(m.Kind, since, v.beast.Shift(), v.telegraph, v.fx.block, v.fx.seed)
+			s.extra = beastCues(m.Kind, since, v.beast.Shift(), v.telegraph, v.fx.block, v.fx.seed, v.frames)
 			if v.telegraph {
 				st.paint(groundColour(v.fx.block))
 			}
@@ -1174,4 +1176,16 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		return errors.New("the window closed before the pictures were taken")
 	}
 	return nil
+}
+
+// bladed gives a preview that reads the swing's tip and trail from the
+// weapon the character chosen holds (#204).
+func (v *viewer) bladed(fx preview) preview {
+	fx.blade = nil
+	if v.model >= 0 && v.model < len(v.models) {
+		m := &v.models[v.model]
+		main, _ := hands(m, v.items, v.hold)
+		fx.blade = bladeOf(m, main)
+	}
+	return fx
 }

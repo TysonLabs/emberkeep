@@ -19,16 +19,19 @@ func (o *Overlay) Show(m *mesh.Mesh) {
 	if m.VertexCount() == 0 {
 		return
 	}
-	o.gpu = rl.Mesh{
+	// Built in a variable of its own: the library may not be handed a
+	// pointer into a Go value that holds other Go pointers.
+	gpu := rl.Mesh{
 		VertexCount:   int32(m.VertexCount()),
 		TriangleCount: int32(m.VertexCount() / 3),
 		Vertices:      &m.Positions[0],
 		Texcoords:     &m.UVs[0],
 		Colors:        &m.Colors[0],
 	}
-	rl.UploadMesh(&o.gpu, false)
+	rl.UploadMesh(&gpu, false)
 	// The graphics card has its own copy now.
-	o.gpu.Vertices, o.gpu.Texcoords, o.gpu.Colors = nil, nil, nil
+	gpu.Vertices, gpu.Texcoords, gpu.Colors = nil, nil, nil
+	o.gpu = gpu
 }
 
 // Draw draws the rising parts with the world's material, moved by at,

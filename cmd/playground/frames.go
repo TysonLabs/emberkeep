@@ -126,6 +126,9 @@ func (v *viewer) frameShots(rate int) ([]shot, error) {
 func (v *viewer) frameSpan() (length float64, hit func(from, to float64) bool) {
 	none := func(_, _ float64) bool { return false }
 	if v.beast.Kind != nil {
+		if v.fx.defeat {
+			return defeatLoop, none
+		}
 		c := v.beastClip()
 		if c == nil {
 			return frameSteady, none

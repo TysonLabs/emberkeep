@@ -632,6 +632,9 @@ How a hit looks and feels is kept in the files of `data/effects/`:
 - `emitters.json` (#204): what each hit throws up (debris, dust, sparks,
   grass blades, wood splinters), per move and per ground, and the caps of
   each effects quality.
+- `marks.json` (#204): the swing's trail, the slam's crack ring and
+  ripple, the Cinderhound's scorch and embers, a creature's defeat, and
+  what each effects quality keeps of them.
 - `carve.json` (#203): carving the floor of a combat place: how many
   layers each material gives to a light and a heavy hit (`materials`),
   each move's footprint as zones (`moves`: an `ellipse` with `ahead`,
@@ -684,7 +687,8 @@ for names:
 | `moves` | Every hit by name: `swing` (the blade tip in the ground), `swing_target`, `slam`, `slam_target`, `sproutling_land`, `cinderhound_skid`, `brambleback_roll`, `dodge_start` and `dodge_end`. Each has `at_blocks` (where it starts, forward and to the right of the hit's place), `extras` (which column of the ground's extras it adds: `swing`, `slam` or `none`) and its `emitters`. Every move must be there; there is no default |
 | `materials` | Every ground by name: `sand`, `dirt`, `grass`, `stone`, `brick`, `wood`, `snow` and `metal`. Each has `blocks` (the game's block names it covers; a block is in one list at most) and the emitters it adds to a `swing` and to a `slam` |
 
-An emitter: `kind` (`debris`, `dust`, `blade`, `spark` or `splinter`),
+An emitter: `kind` (`debris`, `dust`, `blade`, `spark`, `splinter`,
+`ember` or `sparkle`; an `ember` only in `marks.json`'s `embers`),
 `count`, `from` (`disc` round the hit's place, or `shape`, the squares of
 the blow's shape) with `radius_blocks`, `aim` (`away` from the striker,
 `facing`, `back`, `sides` or `around`) with `spread_degrees` and, for a
@@ -693,9 +697,22 @@ lean toward the aim, `bias_share` within `bias_degrees`; speeds
 (one share a bounce; empty for none), `life_ms`, `shrink_ms` (its last
 part, shrinking), `spin_turns_s`, `size_blocks` (x, y, z), `grow_blocks`
 and `rise_blocks` for dust, `colour` (`ground` or `#RRGGBB`),
-`tail_colour` for a spark's cooling end, `opacity`, `brightness_jitter`,
+`tail_colour` for a spark's or an ember's cooling end, `opacity`, `brightness_jitter`,
 `flutter_degrees_s` for blades and splinters, and `delay_ms` with
 `wave_blocks_s` for a wave of dust out from the middle.
+
+`marks.json` (`cmd/internal/impact/marks.go`), with the same rules for
+names:
+
+| Part | What it holds |
+|---|---|
+| `trail` | The swing's trail: laid from `from_ms` to `to_ms` of the swing (250, 400), each piece lasting `segment_ms` (120); `tip_width_blocks` (0.18) from the tip along the blade, never past `blade_share` (0.6) of the blade; `inner_colour` and `inner_opacity` (`#FFF4DC`, 0.85) by the hand, `outer_colour` and `outer_opacity` (`#D9A441`, 0.5) at the tip |
+| `crack_ring` | The slam's ring: it grows over `grow_ms` from the hit (0 to 60) to `radius_blocks` (1.75); cracks within `stage_2_within_blocks` (1) show the second picture; `rings`, each band's `radius_blocks`, crack `count` and `size_blocks`; `stay_ms` (20000) and `fade_ms` (800) |
+| `ripple` | The slam's ripple: `lift_blocks` (0.08), `speed_blocks_s` outward (12), `up_ms` (40, ease-out), `down_ms` (80, ease-in), `bounce_blocks` (0.01, at most the lift) over `bounce_ms` (60) |
+| `scorch` | The Cinderhound's streak: `colour` and `opacity` (`#3A2A22`, 0.45), `width_blocks` (0.9), `speckles` (24) of `speckle_blocks` (0.08) in `speckle_colour` (`#FF8A24`) that cool over `cool_ms` (1000); `stay_ms` (6000) from the start of the travel and `fade_ms` (1000) |
+| `embers` | From `from_ms` to `to_ms` after the hound's hit (0, 1400), every `every_ms` (100), its `emitter`, of kind `ember` |
+| `defeat` | `shrink_ms` (200), how long a defeated creature takes to shrink away; its `emitters` start `lift_blocks` (0.3) above its feet: 8 cream dust puffs and 6 pale blue sparkles. No embers |
+| `quality` | For `high`, `low` and `off`: `trail_share` (the share of the trail's pieces kept: 1, 0.5, 0), `ripple` (`true`, `true`, `false`) and `embers_on_screen` (64, 32, 0). Each keeps no more than the one above it |
 
 **Effects quality.** The design's Settings, GRAPHICS, "Effects" (High,
 Low, Off; vfx_destruction_v1.md section 10) is in the game's Settings,
@@ -723,7 +740,8 @@ file's shape; add, do not reshape:
   is no default.
 - **Per quality:** a cap per quality goes in `emitters.json`'s `quality`
   block, as a new field in each of `high`, `low` and `off`.
-- Changing a number in `impact.json`, `vfx.json` or `emitters.json` is fine; renaming or
+- Changing a number in `impact.json`, `vfx.json`, `emitters.json` or
+  `marks.json` is fine; renaming or
   moving one breaks every `-data` folder design has, so do not.
 
 The files are read as strictly as a clip: a field missing, unknown, twice or

@@ -468,3 +468,45 @@ func (v *viewer) carvedClock(act *pose.Action, since float64) float64 {
 	_, into := v.clip.cycle(v.clock)
 	return into
 }
+
+// carvedSurface gives where the stage's ground is for a movement's hit
+// effects on the carved ground, after its hit: on the stage, with its top
+// at 0. Nil with no carved ground, or for a movement that does not carve.
+func (p preview) carvedSurface(m pose.Motion) func(x, y, z float64) (float64, bool) {
+	if !p.carved.on || p.carved.regrow || m.Act == nil {
+		return nil
+	}
+	var src carveSource
+	var ok bool
+	for name, mm := range pose.Motions {
+		if mm.Act == m.Act {
+			if src, ok = carveOf(nil, name); ok {
+				break
+			}
+		}
+	}
+	if !ok {
+		return nil
+	}
+	_, after, _ := carvedWorlds(p.block, src, p.carved.prior, p.seed, p.carved.protected)
+	return func(x, y, z float64) (float64, bool) {
+		wx, wz := x-float64(toStage[0]), z-float64(toStage[2])
+		b := [3]int{int(math.Floor(wx)), carvedOrigin[1], int(math.Floor(wz))}
+		top, second := after.TopLayers(b[0], b[1], b[2])
+		if top == 0 {
+			return y, false
+		}
+		const n = world.Parts
+		sx := min(int((wx-math.Floor(wx))*n), n-1)
+		sz := min(int((wz-math.Floor(wz))*n), n-1)
+		bit := uint64(1) << (sz*n + sx)
+		depth := 0.0
+		switch {
+		case second&bit != 0:
+			depth = 2
+		case top&bit != 0:
+			depth = 1
+		}
+		return y - depth/n, true
+	}
+}

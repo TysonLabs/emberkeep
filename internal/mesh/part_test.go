@@ -235,8 +235,8 @@ func TestJoinedSmallFacesLookTheSame(t *testing.T) {
 			for z := 100; z < 103; z++ {
 				var top, second uint64
 				for c := 0; c < 64; c++ {
-					ex := (float64(x-100)+(float64(c%8)+0.5)/8 - 2) / 1.75
-					ez := (float64(z-100)+(float64(c/8)+0.5)/8 - 1.5) / 1.25
+					ex := (float64(x-100) + (float64(c%8)+0.5)/8 - 2) / 1.75
+					ez := (float64(z-100) + (float64(c/8)+0.5)/8 - 1.5) / 1.25
 					if r := ex*ex + ez*ez; r < 1 {
 						top |= 1 << c
 						if r < 0.4 {

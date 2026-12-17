@@ -160,7 +160,11 @@ type scene struct {
 	overlay   carving.Overlay
 	// arms are the player's own arms, and what they hold, in first person
 	// this frame, or nil; armsLayer is the picture they are drawn into.
-	arms      *figure.FirstPerson
+	arms *figure.FirstPerson
+	// trails are the swings' trails drawn in the world; armsTrail is the
+	// player's own in first person, drawn with the arms.
+	trails    []*impact.Trail
+	armsTrail *impact.Trail
 	armsLayer figure.Canvas
 	// ground is the shape to draw on the ground this frame, or nil.
 	things map[int]*seen // what is in the world besides players
@@ -501,7 +505,14 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	if s.thrown != nil {
 		s.thrown.DrawThrown(lens, &s.frames)
 	}
+	for _, t := range s.trails {
+		t.Draw()
+	}
 	telegraph.Draw(s.telegraphs, s.telegraphNow)
+	// A creature's embers show over its telegraph.
+	if s.thrown != nil {
+		s.thrown.DrawCreatureEffects(lens)
+	}
 	// The creatures' cues are see-through, and over everything solid.
 	for _, c := range s.cues {
 		figure.DrawSpawnRing(c.feet, c.ring)
@@ -534,6 +545,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		rl.ClearBackground(rl.Blank)
 		rl.BeginMode3D(lens)
 		s.arms.Draw()
+		if s.armsTrail != nil {
+			s.armsTrail.Draw()
+		}
 		rl.EndMode3D()
 		s.armsLayer.End()
 		s.armsLayer.Lay(rl.NewRectangle(0, 0, float32(w), float32(h)))

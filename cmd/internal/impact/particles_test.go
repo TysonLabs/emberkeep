@@ -124,7 +124,7 @@ func TestEachMoveAndMaterialThrowsWhatTheTablesSay(t *testing.T) {
 		{"slam on grass", slamAt(1, world.Grass), map[string]int{"debris": 30, "blade": 14, "dust": 6}},
 		{"slam on stone", slamAt(1, world.Stone), map[string]int{"debris": 30, "spark": 14}},
 		{"slam on a log", slamAt(1, world.Log), map[string]int{"debris": 30, "splinter": 10}},
-		{"sproutling landing", Hit{Move: MoveSproutlingLand, Ground: ground(world.Sand)}, map[string]int{"debris": 10}},
+		{"sproutling landing", Hit{Move: MoveSproutlingLand, Ground: ground(world.Sand)}, map[string]int{"debris": 10, "dust": 8}}, // spec 9.4: 8 puffs on the circle edge
 		{"cinderhound skid", Hit{Move: MoveCinderhoundSkid, Ground: ground(world.Sand)}, map[string]int{"debris": 12}},
 		{"dodge start", Hit{Move: MoveDodgeStart, Ground: ground(world.Sand)}, map[string]int{"dust": 3}},
 		{"dodge end", Hit{Move: MoveDodgeEnd, Ground: ground(world.Sand)}, map[string]int{"dust": 2}},

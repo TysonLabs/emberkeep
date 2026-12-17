@@ -13,15 +13,16 @@ import (
 
 // The effect numbers that are not tuned per kind of hit, in
 // data/effects/vfx.json: how fast the view's shake turns, how white a
-// struck thing flashes and how fast it rocks, and how high the ground
-// flash lies. The caps of each effects
+// struck thing flashes and how fast it rocks, how high the ground flash
+// lies, and how high the marks on the ground lie. The caps of each effects
 // quality are in emitters.json. Each name ends in its unit. See "Effect settings" in
 // docs/animation.md, and issue #207.
 
 // vfxVersion is the version of vfx.json this code reads.
 // Version 2 (#204) moved the caps of each effects quality to
-// emitters.json. Version 3 (#203) dropped crack_depth: the ground really
-// carves (data/effects/carve.json).
+// emitters.json. Version 3 (#203) dropped crack_depth, as the ground
+// really carves (data/effects/carve.json); its lift_blocks, which the
+// crack ring and the scorch lie at, is decals.lift_blocks.
 const vfxVersion = 3
 
 // VFX is the file data/effects/vfx.json.
@@ -30,6 +31,13 @@ type VFX struct {
 	Shake       ShakeFile       `json:"shake"`
 	Target      TargetLookFile  `json:"target"`
 	GroundFlash GroundFlashFile `json:"ground_flash"`
+	Decals      DecalsFile      `json:"decals"`
+}
+
+// DecalsFile is where the marks on the ground lie: the crack ring and the
+// scorch (marks.json).
+type DecalsFile struct {
+	LiftBlocks float64 `json:"lift_blocks"` // above the ground under them
 }
 
 // ShakeFile is how fast the shaken view turns: to the side and up and
@@ -91,6 +99,7 @@ func (v *VFX) check() error {
 	amount("target.flash_white_share", v.Target.FlashWhiteShare, 0, 1)
 	amount("target.rock_wobble_radians_s", v.Target.RockWobbleRadiansS, 0, 1000)
 	amount("ground_flash.lift_blocks", v.GroundFlash.LiftBlocks, 0, 0.5)
+	amount("decals.lift_blocks", v.Decals.LiftBlocks, 0, 0.5)
 	if len(problems) > 0 {
 		return errors.New(strings.Join(problems, "; "))
 	}
@@ -109,6 +118,7 @@ func TunedVFX() VFX { return tunedVFX }
 func UseVFX(v VFX) {
 	tunedVFX = v
 	flashLift = float32(v.GroundFlash.LiftBlocks)
+	decalLift = float32(v.Decals.LiftBlocks)
 }
 
 // BuiltInVFX reads the vfx.json built into the program.
@@ -145,6 +155,10 @@ var Files = []File{
 	{"emitters.json", func(path string, b []byte) (func(), error) {
 		f, err := ReadEmitters(path, b)
 		return func() { UseEmitters(f) }, err
+	}},
+	{"marks.json", func(path string, b []byte) (func(), error) {
+		f, err := ReadMarks(path, b)
+		return func() { UseMarks(f) }, err
 	}},
 	{"carve.json", func(path string, b []byte) (func(), error) {
 		r, err := carve.Read(path, b)

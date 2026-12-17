@@ -136,7 +136,7 @@ func TestTheMendShimmer(t *testing.T) {
 	if c := shimmer.Colors[:4]; c[0] != want[0] || c[1] != want[1] || c[2] != want[2] || math.Abs(float64(c[3])-rules.ShimmerShare*255) > 1 {
 		t.Errorf("the shimmer is %v, want %v at %.0f%%", c, want, rules.ShimmerShare*100)
 	}
-	// It covers the whole top of the block, a little above it.
+	// It covers the columns growing back, a little above them.
 	if got := tops(shimmer); len(got) == 0 {
 		t.Error("the shimmer has no top")
 	} else {
@@ -144,8 +144,8 @@ func TestTheMendShimmer(t *testing.T) {
 		for _, a := range got {
 			total += a
 		}
-		if total != parts*parts {
-			t.Errorf("the shimmer covers %v columns, want %d", total, parts*parts)
+		if want := float64(bits.OnesCount64(cutTop)); total != want {
+			t.Errorf("the shimmer covers %v columns, want %v", total, want)
 		}
 	}
 	for _, at := range []float64{0, grow} {
