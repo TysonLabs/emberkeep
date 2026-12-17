@@ -4,10 +4,14 @@
 |---|---|
 | [Game design](design.md) | The world, the story, the game loop, roles, combat, seasons, and open design questions |
 | [User interface standards](ui.md) | How every screen looks and behaves, in the game and the launcher: colours, type, spacing, each menu, the launcher's new look, what is still to decide, and work packages for building it |
-| [Making a character](models.md) | How to make or change a character in a voxel editor, and the files a character is made of |
+| [The Codex](codex.md) | The in-game book of what the player has met: where its entries live, the JSON format, what finds an entry, and what is checked |
+| [Making a character](models.md) | How to make or change a character in a voxel editor, and the files a character or a creature is made of |
+| [Clip files](animation.md) | Where each action and stance's timing and poses are kept, a person's and a creature's, and the layer masks and crossfades, the effect settings of a hit: the JSON formats, the joints, and what is checked |
+| [Tooling and data formats](tooling.md) | Every data file's format and version, what the design tools may import, checking a data folder with `playground -validate`, the design branch's check, and what a format change needs |
 | [The playground](playground.md) | A tool that shows a character on its own: a window that follows a voxel editor as you save, and sheets of pictures of every side or of a movement moment by moment |
 | [The launcher and releases](launcher.md) | The program that gets the newest game and starts it, what a release is made of, and what is checked before a download is kept |
 | [Hosting a server](server.md) | How to run a world for your family or friends, how players join it, where it is saved, and how to back it up |
+| [Playtesting](playtest.md) | How playtesters report what they see (the Playtest report form), and what to try in the current build |
 | [Logs](logs.md) | The log each program keeps, where the files are, what is and is not written in them, and what to send when something goes wrong |
 | [Architecture](architecture.md) | Technical decisions: language, client and server split, block and chunk sizes, rendering plan |
 | [Roadmap](roadmap.md) | Milestones in build order, with the current status of each |

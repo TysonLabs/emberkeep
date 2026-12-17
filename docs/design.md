@@ -49,6 +49,13 @@ hearth, and the player comes home to the hearth. This is decided for the
 training grounds. Dungeons are expected to be entered the same way; that
 is not decided yet.
 
+**Every arrival fades in** (design answer on #84). When the player comes
+into the training grounds or back home, the screen goes black while the
+new world is drawn, then fades from black over 300 ms. The "Going home"
+or "Going to the training grounds" panel stays on top. The black never
+lasts more than 3 s: a slow computer sees the rest of the world come in.
+Pictures taken with `-screenshot` leave the fade out.
+
 ## How the story drives the game
 
 | Story | Mechanic |
@@ -161,9 +168,10 @@ Delver, Wright).
     an end dungeon's does, so a party finds it easier than an end
     dungeon.
   - An **end dungeon** closes a tier of the game: completing it lets the
-    party move on to the next tier. It needs at least two players, and
-    its difficulty is set by the size of the party that starts it, from
-    two to four.
+    party move on to the next tier. One player can finish it alone, but
+    it is tuned hard, so a party has an easier time; a party is never
+    required. Its difficulty is set by the size of the party that starts
+    it, from one to four.
 - **Weapons are swapped outside combat and outside dungeons.** A player can
   change weapon at any time in the open world when not in a fight. Inside
   a dungeon the weapon is fixed: the party chooses its jobs before it goes
@@ -349,8 +357,20 @@ Open:
 | Legs | Trousers, greaves and boots, as one piece | Armour and health |
 | Charm | One small thing: a ring, a token, a lantern | One special effect, and no armour |
 
-The five armour slots match the parts of the character that are sculpted
-apart, so each piece shows on the body.
+The five armour slots are meant to match parts of the character that are
+sculpted apart, so each piece shows on the body. That is not so yet: a
+gear set today is a whole character, and the hand is the end of the
+forearm. Decided, 15 December 2026: the hands slot stays, and the hand
+becomes a part of its own. Not built.
+
+A character designer, with male and female variants, is a future
+improvement. Decided, 15 December 2026: the female body has its own head,
+limbs, hands, torso and hips, so it has a distinct look of its own. So
+every armour piece is sculpted once for each body. Both bodies share the
+same joints in name and order, the same moves, and the same size in play
+(the space the player fills), so they play alike. Models made before the
+designer should paint bare skin in one agreed colour and keep headwear
+apart from the face, so they need not be made again.
 
 ### Proposed, not yet decided
 
@@ -437,8 +457,15 @@ Other:
 
 ## Combat
 
-Combat is not built yet. This is the decided direction. It replaces an
-earlier plan of tab targeting with some ground skills.
+Combat is built in part: fighting mode (the body takes the Ready stance,
+`data/animation/ready.json`), a basic swing and the shield
+slam of the sword and shield, tried on a target dummy in the training
+grounds. The ground shows each shape: a wide sector for the swing and a
+straight strip for the slam. The first enemies are the creatures of
+Sparring (below); the server runs them, and the game draws them and
+their attack cues ("Creature cues" in docs/ui.md). The rest of this section is the decided direction. "Skill-shot rules v1"
+below are the basic rules every attack is built from. It replaces an earlier
+plan of tab targeting with some ground skills.
 
 - **Every skill is an aimed shape.** A skill covers a shape on the ground: a
   cone, a line or a circle. The shape is shown before the skill lands, and
@@ -454,8 +481,27 @@ earlier plan of tab targeting with some ground skills.
   comfortable.
 - **Healing is a place, not an aim.** A heal is a circle on the ground or
   an object that heals those near it. Nobody chases a friend with a cursor.
-- **Shapes can mark the world.** A heavy strike chips the blocks it lands
-  on. Players' hexagons and dungeon blocks are protected from this.
+- **Shapes can mark the world.** Decided, 15 December 2026 (issues #73
+  and #87), and changed 17 December 2026 (#203: real digging, top layers
+  only): a hit throws pieces out as an effect everywhere. In combat
+  places, the training grounds' floor and (later) dungeon floors, hits
+  also carve the floor: a light hit takes 1 layer (1/8 block), a heavy
+  hit up to 2, and no spot is ever more than 2 layers (1/4 block) deep:
+  never a whole block, never the block below, nothing dropped. Stone
+  carves only on a heavy hit; brick, wood, leaves and water never. Carved
+  ground grows back 20 s after the last carve on a block, never under an
+  enemy telegraph, and all at once when a run starts or ends, so every
+  run starts on clean ground; carves are never
+  saved. Players' land, other players' builds, the hearth and 12 blocks
+  round it, roads, the heart, fogged land and the grounds' arrival pad
+  are never carved. Built so far: the hit-stop, the camera shake, the
+  debris, dust and ground flash of a slam, a flash of light at big hits,
+  the slam's crack ring, and real carving in the training grounds, with
+  the material's tint on the cut faces, which grows back over 800 ms
+  under a light-blue mend shimmer (see "Combat
+  impact" in docs/ui.md). "Reduced motion" in Settings turns the hit-stop
+  and the shake off; "Screen shake" turns the shake off alone. Not built
+  yet: carving in dungeons.
 - **A dodge.** Players have a quick move out of a shape. The roll that is
   already in the game is the start of it.
 
@@ -463,6 +509,150 @@ Why: aimed combat is active and its skill is easy to see, it suits a world
 of blocks, and co-op fights against monsters forgive network delay. It
 costs more to build than targeted skills: shapes to draw and test, a dodge,
 and more care for each monster.
+
+### Skill-shot rules v1
+
+Decided by the design lead on 15 December 2026, at the owner's request
+(issue #121). Every attack is built from these rules, for players and
+enemies alike. The source is `design/combat/skillshot_rules.md` on the
+design branch. New reach values come from issue #120. WildStar was
+studied for principles only: mobile melee, a trade-off between range,
+mobility and damage, and telegraphs that exist so players can move.
+Nothing is copied.
+
+**1. Units and measuring**
+
+- Distances are in blocks. One block is 0.5 m.
+- Range is measured from the middle of the caster's body.
+- Vertical reach is ±3 blocks.
+- A target is hit if any part of its width is inside the shape.
+
+**2. Shapes.** Only five shapes are allowed: a circle (around the caster
+or at a point), a sector (cone), a rectangle (a line from the body), a
+ring (a donut with a safe middle) and a projectile (a moving shot with a
+width). Any other shape needs a design decision.
+
+**3. Range bands.** Every skill names its band.
+
+| Band | Reach from the body's middle |
+|---|---|
+| Melee | 0–6 blocks |
+| Mid | 6–16 blocks |
+| Long | 16–32 blocks |
+
+Examples from issue #120, all melee:
+
+| Attack | Shape | Size |
+|---|---|---|
+| Slash | Sector | 4.5 blocks, 130° |
+| Chop | Sector | 4.0 blocks, 50° |
+| Thrust | Sector | 5.0 blocks, 30° |
+| Shield slam | Rectangle | 6 blocks long × 3 blocks wide |
+
+**4. Size floors, so shapes stay readable**
+
+- A circle's radius is at least 1.5 blocks.
+- A rectangle or a projectile is at least 1.0 block wide.
+- A sector is at least 25°.
+- An enemy shape always leaves a safe spot the player can reach.
+
+**5. Telegraphs**
+
+- Every shape draws its ground outline with a double edge: #14110F
+  outside and #FFF4DC inside (style D1).
+  - Friendly: gold #D9A441, a solid edge.
+  - Enemy: ember #FF8A24, a spiked edge and stripes.
+  - Healing: sky #58C4FF, a dashed edge and a plus.
+- An enemy telegraph appears at the start of the wind-up. Its fill grows
+  from the middle out, and the hit lands when the fill is full.
+- An enemy wind-up is at least 600 ms in the spring tier, and never under
+  400 ms in any tier.
+- A player skill shows its outline while aimed, and flashes it on release.
+
+**6. Aiming**
+
+- A click on a skill's slot, or its key, aims the skill. Releasing or
+  confirming fires it (issue #81).
+- A directional shape faces the mouse or the stick.
+- A point circle follows the cursor, held to the skill's maximum range.
+- A right click or Esc cancels the aim. No cooldown is spent.
+
+**7. Moving while attacking**
+
+- Players can always move during melee skills.
+- A wind-up longer than 500 ms slows the player to 50%; it does not stop
+  them.
+- No player skill holds the player in place for more than 300 ms.
+
+**8. Projectiles**
+
+- Enemy projectiles travel 10–14 blocks/s, so they can be dodged.
+- Player projectiles travel 30 blocks/s.
+- Projectiles stop on solid blocks.
+- Ground shapes are not blocked by walls in v1.
+
+**9. Friendly fire.** There is no friendly fire. Healing shapes affect
+allies only.
+
+**10. Trade-offs**
+
+- A longer range, a bigger shape or a shorter wind-up is paid for with
+  less damage, a longer cooldown or a longer recovery.
+- No skill is best at everything.
+- Enemy melee reaches at most 3.5 blocks, less than the player's swing.
+
+**11. Dodge.** A dodge roll gets the player out of shapes. The dodge
+rules do not change. These rules define no invulnerability frames.
+
+**A roll cancels the player's own blow before its hit.** Decided 17
+December 2026 (#202, option b, approved by the owner). A player cannot
+start a blow during a roll, but can start a roll during a blow. A roll
+that starts before the blow's hit (the swing's at 332 ms, the shield
+slam's at 362 ms) cancels it: no harm, no effects, no hit-stop or shake,
+no carve and no light. A cancelled shield slam costs no wait: its 6 s
+wait is given back. A roll that starts after the hit changes nothing.
+The roll takes the whole body, arms included, crossfading out of the
+attack over 80 ms. The server decides: the game tells it when a roll
+starts (`Roll`), and it tells the other players (`BlowCancelled`), so
+every game shows the same fight.
+
+**12. Spec template.** Every new skill or enemy attack fills in this
+table. Mark an unknown field TBD; do not invent timings.
+
+| Field | Example: Shield slam |
+|---|---|
+| Name | Shield slam |
+| Who uses it | Player |
+| Shape | Rectangle, from the body's middle |
+| Size | 6 blocks long × 3 blocks wide |
+| Range band | Melee |
+| Wind-up ms | TBD |
+| Active ms | TBD |
+| Recovery ms | TBD |
+| Cooldown | TBD |
+| Moving while casting | TBD |
+| Damage tier | TBD |
+| Telegraph colour | Friendly: gold #D9A441, solid edge |
+| Sound cue | TBD |
+| Age-6 readability notes | A straight strip, clearly different from the swing's sector (issue #120) |
+
+#### Where the game stands against the rules
+
+Checked against the code on 16 December 2026. Rows marked "Differs" are
+work, not decisions to reopen.
+
+| Rule | Today | |
+|---|---|---|
+| 1. Units, ±3 blocks, any part of the width | Blocks are 0.5 m. A blow lands within 3 blocks up or down (`combat.Tall`), and reaches a body at its nearest part (`combat.Lands`) | Matches |
+| 3. Swing (Slash) | A sector of 4.5 blocks (3.0 + the sword's 1.5), 130° | Matches |
+| 3. Chop and Thrust | Exist as poses: 4.0 blocks, 50°; 5.0 blocks, 30°. No skill uses them yet | Matches |
+| 3. Shield slam | A rectangle from the body's middle, 6 blocks long × 3 blocks wide (`pose.Action.Wide`). The sword adds nothing | Matches |
+| 5. Friendly outline | Gold double edge while aimed (issue #80). On release the pale inner line doubles in width for 80 ms, then eases back over 120 ms (issue #167) | Matches |
+| 6. Aim and fire | Key or slot click aims; a left click fires; a right click or Esc cancels, with no cooldown spent | Matches |
+| 6. Facing | Shapes face the way the character faces, not the mouse | Differs in third person |
+| 7. Moving | Walking does not stop during a blow | Matches |
+| 2, 4, 5 (enemy), 8, 9 | No enemies, projectiles, rings or heals yet | Not built |
+| 8.4 Walls | Ground shapes pass through walls | Matches v1 |
 
 Each weapon gets shapes of its own. These are examples to show the shape;
 the real lists are not decided.
@@ -474,6 +664,136 @@ the real lists are not decided.
 | Fire staff | A line of flame | A patch of fire under a group of enemies |
 | Ember censer | A wave of heat in a cone that burns enemies | A ring of embers that warms friends inside it and burns enemies that cross it |
 | Warding bell | A peal in a circle round the player that knocks enemies back | A ward on the ground that shields friends who stand in it |
+
+### Sparring
+
+Sparring is a short run of creature waves in the training grounds, to
+teach the shapes of enemy attacks. The design is
+`design/sparring/sparring_mode_v1.md` on the design branch. The server
+runs it (`internal/server/spar.go`, the creatures in
+`internal/server/brain.go`); the game draws the creatures and their
+cues, and the Sparring screens are built separately. The
+messages are in "Sparring (protocol 4)" in the
+[architecture](architecture.md). Numbers marked *(estimate)* are to tune
+in the playtest.
+
+**Start and leave.**
+
+- A player whose feet are within 3 blocks of the middle of the ring
+  (96.5, 96.5) asks to start, when no run goes on. Every player in the
+  training grounds joins the run. A player on the land does not.
+- A player who comes into the grounds during a run watches. They join a
+  run by the ring prompt once this one is over. They are told the health of the players in the
+  run, and nothing else of it. Creatures cannot hurt them, and their blows
+  do not hurt creatures.
+- A player leaves the run when they ask to, go home, or leave the server
+  (design's answer on #177). Only that player leaves; they are whole
+  again and get no end screen and no embers. The run goes on for the
+  others: the creatures of the wave stay as they are, and a wave is
+  sized for the players in the run when its creatures appear (so a leave
+  during a "Wave N" banner already counts for that wave). A downed player who leaves
+  changes nothing for the others. A player who left may start or join a
+  run again only when this one is over. When nobody is left, the run
+  ends: its creatures go at once, and the dummy is back.
+- The dummy is hidden for the whole run, so it is not in the way and
+  cannot be hit.
+
+**Waves.** Wave 1 is Sproutlings, wave 2 one Cinderhound, wave 3 one
+Cinderhound and Sproutlings. Waves 1 and 3 have one Sproutling more for
+each player past the first, at most two more. Creature health does not
+grow: Sproutling 20, Cinderhound 30 *(estimates)*. A fourth, bonus wave
+with one Brambleback (health 40) is behind `server.Config.SparBonus`,
+off.
+
+| Point | From the middle (x, z) | Used by |
+|---|---|---|
+| N | (0, +10) | the Cinderhound; the Brambleback |
+| NE | (+7, +7) | the first Sproutling; the second player's extra one |
+| NW | (−7, +7) | the second Sproutling; the third player's extra one |
+| E | (+10, 0) | a creature whose own point cannot be used |
+
+- Each creature faces the middle when it appears.
+- A creature takes its own point if no other creature of the wave has it
+  and every player in the run is 6 blocks or more from it. If not, it
+  takes the free point farthest from the players, even a near one. If
+  every point is taken, it shares the farthest one, 1.5 blocks nearer the
+  middle for each creature already there.
+- The spawn cue lasts 600 ms *(estimate)*. During it a creature cannot
+  move, attack or be hurt.
+
+**The timeline**, from the server's clock:
+
+| Phase | Lasts |
+|---|---|
+| "Wave N" banner | 2440 ms: in 240, hold 2000, out 200 |
+| Spawn cue | 600 ms |
+| Fight | until the last creature of the wave is defeated |
+| Clear | 4140 ms from that defeat: the fade (400 ms), the "Wave clear!" banner (2440 ms, to 2840 ms), and a breather of 1300 ms *(estimate)*. Then the next "Wave N" banner |
+| "You did it!" | after the last wave: 2840 ms, the fade and then the banner |
+| End screen | until a player asks for Again, every player has left, or 30 s pass. Again starts a new run from wave 1 for the players still on the end screen, all whole; others join by the ring. After 30 s the players still on it are back in the grounds, outside the run (`SparOff`), and the dummy is back |
+
+A defeated creature fades out. A creature takes the usual damage from
+swings and slams.
+
+**Creatures** (`internal/server/brain.go`). Nothing in them is random:
+the same moves of the players give the same run.
+
+- **Target:** the nearest player in the run who is up. A creature keeps
+  its target unless another player who is up is at least 2 blocks
+  nearer, and looks again at most every 1000 ms *(estimates)*. It looks
+  at once when its target is down or out of the run. With nobody up it
+  stands still.
+- **Moving:** a Sproutling hops towards its target at 4 blocks/s, and
+  stops 2.5 blocks from it. A Cinderhound trots round its target at 5
+  blocks/s, 5 to 7 blocks away, while its attack waits; when the attack
+  is ready it goes straight in. A Brambleback walks in at 3 blocks/s
+  *(estimates)*. Creatures keep 1.2 blocks between their middles, do not
+  walk into players, and stay within 12.5 blocks of the middle. A
+  Cinderhound that the edge stops turns round the other way.
+- **Attacks:** a creature starts its wind-up when its target is in range
+  and its cooldown is over. The ground is fixed then, at where the target
+  stood, and never moves. Times, sizes, range, harm and cooldowns are in
+  `creature.Attack` and the table in "Sparring (protocol 4)" in the
+  [architecture](architecture.md). The creature's middle travels as the
+  attack's path says: the Sproutling lands on the middle of its circle,
+  the Cinderhound lunges 4 blocks and skids to 4.5.
+- **The hit:** a player is hit if they are in the ground at both of their
+  last two Moved reports. Out of it at either counts as out, which is
+  fair to a game whose last report came late. A player who is down, or
+  safe after getting up, is not hit.
+- **Hits on a creature in its wind-up** hurt it and do not stop the
+  attack. Only a defeat in the wind-up stops it (`Cancelled`). Hits on a
+  Brambleback from the start of its wind-up to its hit take nothing: the
+  server sends `Hurt` with 0 harm, for the clonk.
+- **After all players were down** the creatures stand where they are, and
+  wait 2000 ms after the players are up before they move or attack again.
+
+**Clean dodges.** A player in the run dodges an attack cleanly when they
+were in its ground at the start of the wind-up, are up then and at the
+hit, and the hit does not hit them. A player hit by it gets no count for
+it, and a player who was out of the ground when the wind-up started gets
+none. Each attack counts on its own. Each player has their own count,
+from 0 at each start and Again.
+
+**Embers** are a score for the run, not saved. At the end screen each
+player in the run hears what each earned: 1 for finishing, 2 at 4 clean
+dodges, 3 at 8. With the bonus wave: 2 at 5, 3 at 10.
+
+**Player health.** In a run a player has health: 100 when whole.
+
+- A creature's hit takes health. A player whose health is gone is downed:
+  they cannot move, strike or be hurt. The server ignores what their
+  game says about moving or striking.
+- After 3000 ms *(estimate)* they get up on the edge of the ring (2.5
+  blocks from the middle), at the point nearest where they fell, facing
+  the middle (towards the creatures), with 50 health. They cannot be hurt for 1500 ms *(estimates)*. The
+  server moves them: until their game says it is near that point, or
+  until the safe time is over, the server keeps them there.
+- If every player in the run is down at once (alone, the one player),
+  they all get up together, 3000 ms after the last one fell. The wave
+  does not start again: its creatures keep their health, and wait 2000 ms
+  *(estimate)* after the players are up before they attack.
+- There is no lose screen. A run always goes on to the end screen.
 
 ## The land: one hexagon for each player
 
@@ -590,24 +910,27 @@ Decided:
   boss first. It is not a count of things done many times.
 - **A decoration is placed only on the land of the player who unlocked
   it.** It cannot be given to a friend or placed on their land.
+- **The spring tier's nine challenges are decided.** The content lead
+  wrote them for players 6 and up
+  (#90; the data is `data/challenges/spring.json`):
+
+| Challenge | What to do | Unlocks |
+|---|---|---|
+| Let them grow | Beat the nature elemental without breaking any of its seedlings | A statue of the elemental |
+| Root and branch | Break every seedling first, then beat the elemental | The statue in gold |
+| Untouched garden | Finish the glasshouse without breaking any glass | A patterned glass block |
+| Against the flood | Finish the root cellar before the water goes down | A water lily that grows on ponds |
+| Lights out | Finish the hollow under the old tree without lighting a lantern | A lantern in the tier's colour |
+| Two is plenty | Beat the elemental with just 2 players, while it is strong enough for 4 | Banners of the tier |
+| Wrong tools | Beat the elemental with no fire staff in the party | A blossom tree |
+| Brave and bold | Finish a dungeon alone without using your shield or dodge skill | A mosaic block of petals |
+| Alone in the garden | Beat the nature elemental all by yourself | A lone-keeper's banner |
+
 
 Proposed, not yet decided:
 
 - A tier has about eight challenges. Each player completes their own.
   Once unlocked, a decoration can be used without limit.
-- Examples for the spring tier:
-
-| Challenge | The different way to play | Unlocks |
-|---|---|---|
-| Let them grow | Defeat the nature elemental without destroying any of the seedlings it raises | A statue of the elemental |
-| Root and branch | Destroy every seedling before touching the elemental, while it is at its strongest | The statue in gold |
-| Untouched garden | Finish the glasshouse without breaking a single pane | A patterned glass block |
-| Against the flood | Finish the root cellar while the water is still rising, without draining it | A water lily that grows on ponds |
-| Lights out | Finish the hollow under the old tree with no lantern lit | A lantern in the tier's colour |
-| Short-handed | Defeat the elemental with a party of two at the difficulty for four | Banners of the tier |
-| Wrong tools | Defeat the elemental with no fire staff in the party, though it burns | A blossom tree |
-| No way back | Finish a solo dungeon without using a survival skill | A mosaic block of petals |
-
 - Every member of the party who was in the run earns the challenge.
 
 Sizes and tools:
@@ -616,7 +939,10 @@ Sizes and tools:
   high and 2 wide; 4 high for a grand one.
 - Tools place or dig a 2×2×2 group at a time by default, so building is not slow.
 - A player can edit their own hexagon only (see "The land"). Dungeon blocks
-  are protected, so players cannot dig around a fight.
+  cannot be built on or broken, so players cannot dig around a fight.
+  Hits carve only the top 2/8 of a dungeon's floor, and never its paths,
+  doorways, stairs or blocks flagged as important (see "Shapes can mark
+  the world").
 
 ## Open questions
 
@@ -638,19 +964,24 @@ make there, are in [User interface standards](ui.md#open-decisions).
    neck, and a face with sculpted brows, nose and mouth), and is
    sculpted from voxels large enough to read at a distance, with armour and weapons as the main thing to
    chase. Three gear sets are in the game to show the range (M switches
-   between them). The gear slots are proposed in "Gear". Still open: whether parts are sculpted
-   in a voxel editor and loaded from files.
+   between them). The gear slots are proposed in "Gear". Decided and built: parts can be sculpted
+   in a voxel editor and loaded from files (see [Models](models.md)).
 6. How long is a season in real time?
 7. Closed: Tab is not needed to pick targets, because skills are aimed
    shapes. It keeps its use of freeing the mouse.
-8. In third person the screen has both a reticule and a free cursor. Decide
-   whether skills are aimed with the reticule or with the cursor. Blocks are
-   expected to be aimed with the cursor in third person.
+8. Decided, 15 December 2026: every skill is aimed toward the cursor. A
+   placed shape lands at the cursor. A cone or a line starts at the player
+   and points toward the cursor. In first person the middle of the screen
+   stands in for the cursor. This is the simple rule for now, and may
+   change when combat grows. Not built: today the shield slam goes the way
+   the character faces. It needs a new protocol version.
 9. Decided: the world stays blocky. Blocks are 0.5 m cubes. A sun, shadows
    and sculpted voxel ground cover make it richer. A softened, sloped
    ground was tried and dropped.
 10. Decided: damage can take part of a block. Every block is a grid of 8 by
     8 by 8 small cubes, and a hit knocks a piece out (C in the game today).
-    Still open: what chips blocks (tools, skills, monsters, the dragon),
-    whether chips drop anything, and whether a damaged block mends.
-    Movement and aiming do not yet know about missing pieces.
+    Hits carve the top 2/8 of the floor in the training grounds and
+    dungeons, carves drop nothing, and they grow back (see "Shapes can
+    mark the world"). Creatures' attacks carve too. Still open: whether
+    tools or the dragon chip blocks. Movement and aiming treat a carved
+    or chipped block as whole.

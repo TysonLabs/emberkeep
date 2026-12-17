@@ -72,6 +72,18 @@ func faceVisible(w *world.World, b world.BlockID, x, y, z int) bool {
 	return neighbour == world.Air
 }
 
+// faceTile gives the tile of a whole block's face that shows towards the
+// neighbour cell (x, y, z): its own tile, or, where the neighbour is an
+// opaque block that lost pieces, the tile of what the block is made of
+// (world.BlockID.Exposed). Such a face shows only through what a carve or a
+// chip took, so it is a face laid bare.
+func faceTile(w *world.World, b world.BlockID, s *side, x, y, z int) world.Tile {
+	if b.Opaque() && w.At(x, y, z).Opaque() {
+		return b.Exposed()
+	}
+	return b.Tile(s.face)
+}
+
 // Build meshes the chunk at chunk coordinates (cx, cy, cz). It reads the
 // neighbouring chunks, so faces hidden by a block across a chunk border are
 // left out. A chunk outside the world gives an empty mesh.
@@ -108,8 +120,8 @@ func Build(w *world.World, cx, cy, cz int) *ChunkMesh {
 							continue
 						}
 					}
-					if faceVisible(w, b, ox+x+s.offset[0], oy+y+s.offset[1], oz+z+s.offset[2]) {
-						m.addFace(x, y, z, s, b.Tile(s.face), alpha)
+					if nx, ny, nz := ox+x+s.offset[0], oy+y+s.offset[1], oz+z+s.offset[2]; faceVisible(w, b, nx, ny, nz) {
+						m.addFace(x, y, z, s, faceTile(w, b, s, nx, ny, nz), alpha)
 					}
 				}
 			}
@@ -139,4 +151,15 @@ func (m *Mesh) addFace(x, y, z int, s *side, tile world.Tile, alpha uint8) {
 		m.Normals = append(m.Normals, s.normal[0], s.normal[1], s.normal[2])
 		m.Colors = append(m.Colors, s.shade, s.shade, s.shade, alpha)
 	}
+}
+
+// PlainShade gives the brightness the plain look (Build) gives a face that
+// points along normal, one of the six directions; 0 for any other.
+func PlainShade(normal [3]float32) uint8 {
+	for i := range sides {
+		if vec(normal) == sides[i].normal {
+			return sides[i].shade
+		}
+	}
+	return 0
 }

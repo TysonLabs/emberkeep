@@ -35,10 +35,18 @@ type thing struct {
 	yaw          float64
 	health, most int
 	girth        float64 // half its width, in blocks
+	// since is when a creature's spawn cue started; 0 for the dummy.
+	since float64
+	// hidden is the dummy, out of the way during a sparring run: nobody
+	// sees it or can hit it.
+	hidden bool
+	// brain is what a creature of a sparring run has in mind; nil for the
+	// dummy.
+	brain *brain
 }
 
 func (t *thing) said() proto.Thing {
-	return proto.Thing{ID: t.id, Kind: t.kind, Pos: t.pos, Yaw: t.yaw, Health: t.health, Most: t.most}
+	return proto.Thing{ID: t.id, Kind: t.kind, Pos: t.pos, Yaw: t.yaw, Health: t.health, Most: t.most, Since: t.since}
 }
 
 // blow is a blow on its way.
@@ -46,12 +54,12 @@ type blow struct {
 	skill *combat.Skill
 	yaw   float64
 	lands float64 // the server's time when the hit lands
+	seed  uint32  // the striker's, for the pieces it throws up
 }
 
 // The target to practise on.
 const (
 	dummyHealth = 100
-	dummyGirth  = 0.6
 )
 
 // Spawn puts a thing on the land and tells everyone there. It gives the
@@ -65,7 +73,7 @@ func (s *Server) spawn(in, kind int, pos [3]float64, yaw float64) int {
 		return 0
 	}
 	s.lastID++
-	t := &thing{in: in, id: s.lastID, kind: kind, pos: pos, yaw: yaw, health: dummyHealth, most: dummyHealth, girth: dummyGirth}
+	t := &thing{in: in, id: s.lastID, kind: kind, pos: pos, yaw: yaw, health: dummyHealth, most: dummyHealth, girth: combat.DummyGirth}
 	s.things = append(s.things, t)
 	s.tellIn(in, nil, t.said())
 	return t.id
@@ -101,7 +109,7 @@ func (s *Server) meet(p *player) {
 		}
 	}
 	for _, t := range s.things {
-		if t.in == p.in {
+		if t.in == p.in && !t.hidden {
 			p.out = append(p.out, t.said())
 		}
 	}
@@ -122,11 +130,22 @@ func (s *Server) stance(p *player, fighting bool) {
 // strike starts a player's blow.
 func (s *Server) strike(p *player, r proto.Strike) {
 	skill := weapon.Pick(r.Skill)
-	if !p.fighting || skill == nil || !finite(r.Yaw) || len(p.blows) >= maxBlows {
+	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || len(p.blows) >= maxBlows {
 		return
 	}
-	p.blows = append(p.blows, blow{skill: skill, yaw: r.Yaw, lands: s.now + skill.Act.HitTime()})
-	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill})
+	p.blows = append(p.blows, blow{skill: skill, yaw: r.Yaw, lands: s.now + skill.Act.HitTime(), seed: r.Seed})
+	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Seed: r.Seed})
+}
+
+// roll is a player's dodge roll starting (#202). It cancels every blow of
+// the player whose hit has not landed: the blow lands nothing and carves
+// nothing, and the others are told, so no game shows its hit. A blow that
+// has landed is not undone.
+func (s *Server) roll(p *player) {
+	for _, b := range p.blows {
+		s.tell(p, proto.BlowCancelled{Who: p.number, Seed: b.seed})
+	}
+	p.blows = nil
 }
 
 // Tick lets time pass on the server: dt seconds since the last Tick. The
@@ -136,6 +155,10 @@ func (s *Server) Tick(dt float64) {
 		return
 	}
 	s.now += math.Min(dt, maxTick)
+	// Move timed phases on before resolving blows. A blow is judged at its
+	// planned landing time, so one due after a spawn cue must land in the
+	// fight even when this Tick is the first to notice both boundaries.
+	s.sparTick()
 	for _, p := range s.players {
 		if !p.here || len(p.blows) == 0 {
 			continue
@@ -150,22 +173,47 @@ func (s *Server) Tick(dt float64) {
 		}
 		p.blows = rest
 	}
+	// The creatures move and attack after the blows of this tick, so a
+	// creature a blow defeated does nothing more.
+	s.think()
+	s.tellCarving(s.carving.Tick(s.now))
 }
 
 // hit works out what a blow lands on, from where the player stands now.
+// A creature of a sparring run is hurt only by a player in the run, and
+// not during its spawn cue. One whose health is gone is defeated, at the
+// moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
+	// The blade or the shield meets the ground whether or not it meets
+	// anything else.
+	s.carveBlow(p, b)
 	reach := weapon.Reach(b.skill)
+	var beaten []*thing
 	for _, t := range s.things {
-		if t.in != p.in || !combat.Lands(b.skill.Act, reach, p.pos, b.yaw, t.pos, t.girth) {
+		if t.in != p.in || t.hidden || !combat.Lands(b.skill.Act, reach, p.pos, b.yaw, t.pos, t.girth) {
+			continue
+		}
+		foe := t.kind != proto.Dummy
+		if foe && (!s.sparring(p) || !t.active(b.lands)) {
 			continue
 		}
 		harm := min(b.skill.Harm, t.health)
+		if foe && t.brain.shelled(b.lands) {
+			harm = 0 // the blow bounces off the shell
+		}
 		t.health -= harm
 		s.tellIn(t.in, nil, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health})
-		if t.health == 0 && t.kind == proto.Dummy {
+		switch {
+		case t.health > 0:
+		case foe:
+			beaten = append(beaten, t)
+		default:
 			// A target to practise on is whole again at once.
 			t.health = t.most
 			s.tellIn(t.in, nil, t.said())
 		}
+	}
+	for _, t := range beaten {
+		s.defeat(t, b.lands)
 	}
 }

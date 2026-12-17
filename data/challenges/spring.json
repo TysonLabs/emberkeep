@@ -1,0 +1,16 @@
+{
+  "$schema_version": 1,
+  "tier": {"id": "spring", "name": "Spring tier", "order": 1},
+  "note": "Written for players 6 and up (content decisions on #90). Nothing can complete these until dungeons exist, so each shows as coming with the first dungeon.",
+  "challenges": [
+    {"id": "let_them_grow", "name": "Let them grow", "body": "Beat the nature elemental without breaking any of its seedlings.", "unlocks": "A statue of the elemental"},
+    {"id": "root_and_branch", "name": "Root and branch", "body": "Break every seedling first, then beat the elemental.", "unlocks": "The statue in gold"},
+    {"id": "untouched_garden", "name": "Untouched garden", "body": "Finish the glasshouse without breaking any glass.", "unlocks": "A patterned glass block"},
+    {"id": "against_the_flood", "name": "Against the flood", "body": "Finish the root cellar before the water goes down.", "unlocks": "A water lily that grows on ponds"},
+    {"id": "lights_out", "name": "Lights out", "body": "Finish the hollow under the old tree without lighting a lantern.", "unlocks": "A lantern in the tier's colour"},
+    {"id": "two_against_four", "name": "Two is plenty", "body": "Beat the elemental with just 2 players, while it is strong enough for 4.", "unlocks": "Banners of the tier"},
+    {"id": "wrong_tools", "name": "Wrong tools", "body": "Beat the elemental with no fire staff in the party.", "unlocks": "A blossom tree"},
+    {"id": "brave_and_bold", "name": "Brave and bold", "body": "Finish a dungeon alone without using your shield or dodge skill.", "unlocks": "A mosaic block of petals"},
+    {"id": "alone_in_the_garden", "name": "Alone in the garden", "body": "Beat the nature elemental all by yourself.", "unlocks": "A lone-keeper's banner"}
+  ]
+}

@@ -1,7 +1,7 @@
 // Package combat holds the rules of fighting that need no window: what a
 // weapon can do, which skill is aimed, when a click starts a blow, how
-// long a skill waits before it can be used again, and the ground a blow
-// covers.
+// long a skill waits before it can be used again, the ground a blow
+// covers, and the ground a creature's attack covers (Area).
 //
 // A weapon has one basic attack and a few skills. A skill is used in two
 // steps: its key aims it, which shows on the ground what it will reach,
@@ -61,6 +61,10 @@ var SwordAndShield = &Weapon{
 // in blocks.
 const Tall = 3.0
 
+// DummyGirth is half the width of the training dummy, in blocks: a blow
+// that reaches this far from its middle reaches it.
+const DummyGirth = 0.6
+
 // Lands says whether a blow reaches a body. The striker's feet are at
 // from and it faces yaw; the body's feet are at to, and it is as wide as
 // twice its girth. The blow reaches the body if it reaches the nearest
@@ -74,10 +78,16 @@ func Lands(act *pose.Action, reach float64, from [3]float64, yaw float64, to [3]
 	if far <= girth {
 		return true // the striker stands in it
 	}
+	sin, cos := math.Sincos(yaw)
+	forward, right := dx*cos+dz*sin, -dx*sin+dz*cos
+	if act.Wide > 0 {
+		// A rectangle: the blow lands if the nearest point of it to the
+		// middle of the body is within girth.
+		return offRect(forward, right, reach, act.Wide) <= girth
+	}
 	// The nearest part of the body is girth nearer, along the same line.
 	near := (far - girth) / far
-	sin, cos := math.Sincos(yaw)
-	return act.Hits(reach, (dx*cos+dz*sin)*near, (-dx*sin+dz*cos)*near)
+	return act.Hits(reach, forward*near, right*near)
 }
 
 // Fighter is one player's fighting: the weapon, the skill that is aimed,
@@ -162,6 +172,15 @@ func (f *Fighter) Use(free bool) (*Skill, int) {
 	return &f.weapon.Skills[n-1], n
 }
 
+// Refund takes back the wait of a skill, by its place from 1, whose blow
+// was cancelled before its hit: a dodge roll cancels it (#202), and a
+// skill whose hit lands nothing costs no wait.
+func (f *Fighter) Refund(n int) {
+	if f.weapon != nil && n >= 1 && n <= len(f.waits) {
+		f.waits[n-1] = 0
+	}
+}
+
 // Waiting gives how long a skill, by its place from 1, has still to wait,
 // in seconds and as a share of its whole wait from 0 to 1.
 func (f *Fighter) Waiting(n int) (left, share float64) {
@@ -185,20 +204,31 @@ func Turn(yaw, forward, right float64) (dx, dz float64) {
 }
 
 // Cover gives the ground a blow covers, as the squares of a grid whose
-// middle is within reach. The body stands at x, z and faces yaw; reach is
-// in blocks and arc is the angle to each side, in radians. A square has
-// sides of step, and is given by the place of its lowest corner.
-func Cover(x, z, yaw, reach, arc, step float64) [][2]float64 {
-	if !(reach > 0) || !(arc > 0) || !(step > 0) || reach/step > 400 {
+// middle the blow reaches: see pose.Action.Hits. The body stands at x, z
+// and faces yaw; act gives the shape, and reach is how far it reaches, in
+// blocks. A square has sides of step, and is given by the place of its
+// lowest corner.
+func Cover(x, z, yaw float64, act *pose.Action, reach, step float64) [][2]float64 {
+	if act == nil || !(reach > 0) || !(step > 0) {
 		return nil
 	}
-	shape := pose.Action{Arc: arc}
+	// How far from the body the shape can go, in any direction.
+	bound := reach
+	switch {
+	case act.Wide > 0:
+		bound = math.Hypot(reach, act.Wide/2)
+	case !(act.Arc > 0):
+		return nil
+	}
+	if !(bound/step <= 400) {
+		return nil
+	}
 	sin, cos := math.Sincos(yaw)
 	var out [][2]float64
-	for cz := math.Floor((z-reach)/step) * step; cz <= z+reach; cz += step {
-		for cx := math.Floor((x-reach)/step) * step; cx <= x+reach; cx += step {
+	for cz := math.Floor((z-bound)/step) * step; cz <= z+bound; cz += step {
+		for cx := math.Floor((x-bound)/step) * step; cx <= x+bound; cx += step {
 			dx, dz := cx+step/2-x, cz+step/2-z
-			if shape.Hits(reach, dx*cos+dz*sin, -dx*sin+dz*cos) {
+			if act.Hits(reach, dx*cos+dz*sin, -dx*sin+dz*cos) {
 				out = append(out, [2]float64{cx, cz})
 			}
 		}

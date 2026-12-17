@@ -30,8 +30,8 @@ func TestTheServerIsToldOfTheStanceAndTheBlows(t *testing.T) {
 	g.changeMode()
 	want := []proto.Request{
 		proto.Stance{Fighting: true},
-		proto.Strike{Skill: 0, Yaw: 1.25},
-		proto.Strike{Skill: 1, Yaw: 1.25},
+		proto.Strike{Skill: 0, Yaw: 1.25, Seed: blowSeed(proto.Land, me, 0, 1)},
+		proto.Strike{Skill: 1, Yaw: 1.25, Seed: blowSeed(proto.Land, me, 1, 2)},
 		proto.Stance{Fighting: false},
 	}
 	if !reflect.DeepEqual(link.asked, want) {
@@ -90,7 +90,7 @@ func TestWhatTheServerSaysOfAFight(t *testing.T) {
 	if len(g.things) != 1 || d == nil {
 		t.Fatalf("the game sees %d things", len(g.things))
 	}
-	if d.health != 65 || d.struck != 0 || len(d.marks) != 2 || d.marks[0] != (mark{harm: 10}) || d.marks[1] != (mark{harm: 25, mine: true}) {
+	if d.health != 65 || d.struck != 0 || len(d.marks) != 2 || d.marks[0] != (mark{harm: 10}) || d.marks[1] != (mark{harm: 25, mine: true, side: markSide}) {
 		t.Errorf("the dummy is %+v", d)
 	}
 	// The marks go, and the time since the blow runs.

@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "category": {"id": "weapon_families", "name": "Weapon families", "icon": "shield", "order": 2},
+  "entries": [
+    {
+      "id": "family_melee",
+      "name": "Melee",
+      "icon": "sword",
+      "chips": ["Family"],
+      "summary": "Weapons for close fighting.",
+      "body": "Weapons for fighting up close. In Emberkeep, your weapon is your job! Melee fighters like to stand at the front.",
+      "facts": [{"label": "Weapons", "value": "Sword and shield"}],
+      "unlock": {"type": "hold_weapon", "target": "sword_and_shield"},
+      "locked_hint": "Hold a weapon of this family.",
+      "see_also": ["sword_and_shield"],
+      "order": 1
+    }
+  ]
+}

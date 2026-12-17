@@ -11,33 +11,55 @@ import "math"
 // the end, and at one moment of the strike the hit lands. In the recovery
 // it comes back to rest.
 
-// Grip is what an action asks of the upper body at one moment. Angles are
-// as in Pose.
-type Grip struct {
-	Arm, ArmOut, Elbow [2]float64
-	Wrist              float64 // the weapon hand: positive raises the blade
-	Twist              float64 // of the shoulders, in place of the stride's
-	Lean               float64 // added to the body's lean
-}
-
 // Action is one action.
 type Action struct {
 	Name string
+	// Version is the name of a version of a built-in clip (version.go),
+	// or "" for the clip itself.
+	Version string
 	// How long each part lasts, in seconds.
 	WindUp, Strike, Recover float64
-	// HitAt is how far through the strike the hit lands, from 0 to 1.
-	HitAt float64
-	// Wound is the body at the end of the wind-up, and Struck at the end of
-	// the strike.
-	Wound, Struck Grip
-	// Arms says which arms the action takes over: right, left.
+	// Hit is when the hit lands, in seconds from the start: in the strike.
+	Hit float64
+	// Keys are the body at chosen moments, from the start of the action to
+	// its end. An action from a clip file has at least two; one with none
+	// (a creature's bite) lays nothing over the pose.
+	Keys []Key
+	// FP is the first-person block's keys, at times of their own on the
+	// same clock: none when the clip has no block (firstperson.go).
+	FP []Key
+	// Full says the action may set the legs and the hips too. Otherwise it
+	// is laid over the upper body, and the legs carry on under it.
+	Full bool
+	// Loop marks a stance that plays round and round, as long as the body
+	// is in it, such as the fighting Ready: it has keys but no phases and
+	// no hit, and its length is its last key's time. Blend is how long the
+	// body takes to go into the stance and out of it, in seconds.
+	Loop  bool
+	Blend float64
+	// NoHit marks a clip that plays once and does not hit, such as an
+	// emote, a hit reaction or a death: it has keys but no phases and no
+	// hit, and its length is its last key's time. Only a new movement
+	// (Moves) can be one.
+	NoHit bool
+	// Hold keeps the body in the last key's pose after a clip that plays
+	// once has ended, until the clip is stopped (Animator.Stop): a death
+	// stays down. Only a new movement (Moves) can hold.
+	Hold bool
+	// Arms says which arms the action takes over: right, left. It follows
+	// from the keys.
 	Arms [2]bool
 	// Reach is how far from the middle of the body the hit reaches with an
 	// empty hand, in blocks; what is held adds its length when Armed is
-	// set. Arc is how far to each side of straight ahead it reaches, in
-	// radians. An action that hits nothing has a Reach of 0.
-	Reach, Arc float64
-	Armed      bool
+	// set. An action that hits nothing has a Reach of 0.
+	//
+	// The shape of the hit is a sector or a rectangle. A sector has an Arc:
+	// how far to each side of straight ahead it reaches, in radians. A
+	// rectangle has a Wide: its whole width in blocks, centred on the way
+	// the body faces. It starts at the middle of the body and is Reach
+	// long. A Wide of 0 makes a sector.
+	Reach, Arc, Wide float64
+	Armed            bool
 }
 
 // Phase is a part of an action.
@@ -48,17 +70,34 @@ const (
 	WindUp
 	Striking
 	Recovering
+	Moving // the whole of a clip that does not hit (NoHit): it has no phases
 )
 
 func (p Phase) String() string {
-	return [...]string{"idle", "wind-up", "strike", "recovery"}[p]
+	return [...]string{"idle", "wind-up", "strike", "recovery", "move"}[p]
 }
 
 // Length is how long the whole action lasts, in seconds.
-func (a *Action) Length() float64 { return a.WindUp + a.Strike + a.Recover }
+func (a *Action) Length() float64 {
+	if a.Loop || a.NoHit {
+		if n := len(a.Keys); n > 0 {
+			return a.Keys[n-1].At
+		}
+		return 0
+	}
+	return a.WindUp + a.Strike + a.Recover
+}
 
 // HitTime is when the hit lands, in seconds from the start.
-func (a *Action) HitTime() float64 { return a.WindUp + a.Strike*clamp(a.HitAt, 0, 1) }
+func (a *Action) HitTime() float64 { return clamp(a.Hit, a.WindUp, a.WindUp+a.Strike) }
+
+// ShowsHit says whether a tool shows the hit's moment: an action that
+// reaches something, or a new movement (Moves) that has a hit_ms. Its
+// reach and shape are code, which a new movement has not got yet, so it
+// does not land.
+func (a *Action) ShowsHit() bool {
+	return a.Reach > 0 || (!a.Loop && !a.NoHit && Moves[a.Name] == a)
+}
 
 // Lands says whether the hit lands in the time from was to now, both in
 // seconds from the start of the action. Each hit lands once.
@@ -70,10 +109,15 @@ func (a *Action) Lands(was, now float64) bool {
 // it is from the middle of the body, along the way the body faces and to
 // its right, in blocks. reach is how far the hit reaches: see ReachWith.
 func (a *Action) Hits(reach, forward, right float64) bool {
-	if !(reach > 0) || !(a.Arc > 0) {
+	switch {
+	case !(reach > 0):
 		return false
+	case a.Wide > 0:
+		return forward >= 0 && forward <= reach && math.Abs(right) <= a.Wide/2
+	case a.Arc > 0:
+		return math.Hypot(forward, right) <= reach && math.Abs(math.Atan2(right, forward)) <= a.Arc
 	}
-	return math.Hypot(forward, right) <= reach && math.Abs(math.Atan2(right, forward)) <= a.Arc
+	return false
 }
 
 // ReachWith is how far the hit reaches with something of a length in the
@@ -98,7 +142,7 @@ func (a *Action) Moments(n int) []float64 {
 	end := a.Length() * 0.999
 	out := make([]float64, n)
 	hit := a.HitTime()
-	if a.Reach <= 0 || n < 3 || !(hit > 0 && hit < end) {
+	if !a.ShowsHit() || n < 3 || !(hit > 0 && hit < end) {
 		for i := 1; i < n; i++ {
 			out[i] = end * float64(i) / float64(n-1)
 		}
@@ -121,46 +165,65 @@ func (a *Action) Moments(n int) []float64 {
 
 // PhaseAt is the part of the action at a time, in seconds from its start.
 func (a *Action) PhaseAt(t float64) Phase {
-	phase, _, _, _ := a.at(t)
+	phase, _ := a.at(t)
 	return phase
 }
 
-// at gives the part of the action at a time, how far through that part,
-// what the body is asked for, and how much of the pose it takes over.
-func (a *Action) at(t float64) (phase Phase, share float64, g Grip, weight float64) {
+// at gives the part of the action at a time, and how far through that
+// part.
+func (a *Action) at(t float64) (phase Phase, share float64) {
 	switch {
 	case t < 0 || t >= a.Length():
-		return Idle, 0, Grip{}, 0
+		return Idle, 0
+	case a.NoHit:
+		return Moving, t / a.Length()
 	case t < a.WindUp:
-		share = t / a.WindUp
-		return WindUp, share, a.Wound, ease(share)
+		return WindUp, t / a.WindUp
 	case t < a.WindUp+a.Strike:
-		share = (t - a.WindUp) / a.Strike
-		return Striking, share, a.Wound.toward(&a.Struck, ease(share)), 1
+		return Striking, (t - a.WindUp) / a.Strike
 	}
 	// Rounding can put the first moment of the recovery a hair before it.
-	share = clamp((t-a.WindUp-a.Strike)/a.Recover, 0, 1)
-	return Recovering, share, a.Struck, 1 - ease(share)
+	return Recovering, clamp((t-a.WindUp-a.Strike)/a.Recover, 0, 1)
 }
 
-// toward gives the grip a share of the way from g to h.
-func (g Grip) toward(h *Grip, k float64) Grip {
-	mid := func(a, b float64) float64 { return a + (b-a)*k }
-	out := Grip{Wrist: mid(g.Wrist, h.Wrist), Twist: mid(g.Twist, h.Twist), Lean: mid(g.Lean, h.Lean)}
-	for i := range g.Arm {
-		out.Arm[i], out.ArmOut[i], out.Elbow[i] = mid(g.Arm[i], h.Arm[i]), mid(g.ArmOut[i], h.ArmOut[i]), mid(g.Elbow[i], h.Elbow[i])
-	}
-	return out
-}
-
-// Start begins an action. It says no when an action is already going, or
-// the action has no length.
+// Start begins an action. It says no when an action is already going (a
+// clip held at its end too: Stop it first), or the action has no length.
 func (a *Animator) Start(act *Action) bool {
-	if a.act != nil || act == nil || !(act.WindUp > 0 && act.Strike > 0 && act.Recover > 0) {
+	switch {
+	case a.act != nil || act == nil || act.Loop:
+		return false
+	case act.NoHit && !(act.Length() > 0):
+		return false
+	case !act.NoHit && !(act.WindUp > 0 && act.Strike > 0 && act.Recover > 0):
 		return false
 	}
+	if a.tucked != nil {
+		// The action a roll took over is not seen: the new one fades in
+		// from the movement alone, not from that action.
+		if a.fade.from == a.tucked {
+			a.fade.from = nil
+		}
+		a.tucked, a.tuckW, a.tuckFor = nil, 0, 0
+	}
+	a.fadeInto(act)
 	a.act, a.actAt = act, 0
 	return true
+}
+
+// Stop ends the action that is going, or the clip held at its end. The
+// body blends from where the action had it to what is under it, over the
+// crossfade time.
+func (a *Animator) Stop() {
+	if a.act != nil {
+		a.fadeOut(a.act, math.Min(a.actAt, a.act.Length()))
+	}
+	a.act, a.actAt = nil, 0
+}
+
+// Held says whether a clip that holds (Action.Hold) has ended and holds
+// its last pose.
+func (a *Animator) Held() bool {
+	return a.act != nil && a.act.Hold && a.actAt >= a.act.Length()
 }
 
 // Acting gives the action that is going, the part of it, how far through
@@ -170,7 +233,7 @@ func (a *Animator) Acting() (act *Action, phase Phase, share, since float64) {
 	if a.act == nil {
 		return nil, Idle, 0, 0
 	}
-	phase, share, _, _ = a.act.at(a.actAt)
+	phase, share = a.act.at(a.actAt)
 	return a.act, phase, share, a.actAt
 }
 
@@ -180,70 +243,347 @@ func (a *Animator) advanceAction(dt float64) {
 		return
 	}
 	if a.actAt += dt; a.actAt >= a.act.Length() {
+		if a.act.Hold {
+			a.actAt = a.act.Length() // the last pose stays until Stop
+			return
+		}
+		a.fadeOut(a.act, a.act.Length())
 		a.act = nil
 	}
 }
 
 // overlay lays the action over a pose of the body.
-func (a *Animator) overlay(p *Pose) {
-	if a.act == nil {
-		return
-	}
-	_, _, g, w := a.act.at(a.actAt)
-	if w <= 0 {
-		return
-	}
-	for i, taken := range a.act.Arms {
-		if taken {
-			p.Arm[i] += (g.Arm[i] - p.Arm[i]) * w
-			p.ArmOut[i] += (math.Max(0, g.ArmOut[i]) - p.ArmOut[i]) * w
-			p.Elbow[i] += (math.Max(0, g.Elbow[i]) - p.Elbow[i]) * w
-		}
-	}
-	p.Wrist = g.Wrist * w
-	p.Twist += (g.Twist - p.Twist) * w
-	p.Lean += g.Lean * w
+// Under gives the pose of the movement alone, without the action laid over
+// it: what a joint a key leaves out follows. The clip editor keys a pose
+// against it.
+func (a *Animator) Under() Pose {
+	c := *a
+	c.act, c.fade, c.plantW = nil, fade{}, 0
+	return c.Pose()
 }
 
-// The actions that can be asked for by name.
+// overlay lays the action over a pose of the body, and the clip it is
+// fading out of, if any. While the body moves (move above 0) the layer
+// mask keeps the movement's own pose in the bones it gives less than 1.
+func (a *Animator) overlay(p *Pose, move float64) {
+	fading := a.fade.on && a.fade.length > 0
+	if a.act == nil && !fading {
+		return
+	}
+	under, underOff := *p, Offsets{}
+	if a.fp != nil {
+		underOff = *a.fp
+	}
+	if a.act != nil {
+		a.layClip(a.act, a.actAt, a.Held(), p, a.fp)
+		a.maskClip(p, &under, a.act.Name, move)
+	}
+	if fading {
+		// From the clip faded out of, as it was left, to what is laid now:
+		// joints and first-person placement alike.
+		out, outOff := under, underOff
+		if f := a.fade.from; f != nil {
+			off := &outOff
+			if a.fp == nil {
+				off = nil
+			}
+			a.layClip(f, a.fade.at, a.fade.at >= f.Length(), &out, off)
+			a.maskClip(&out, &under, f.Name, move)
+		}
+		k := ease(a.fade.since / a.fade.length)
+		mixFrom(p, &out, k)
+		if a.fp != nil {
+			for side := range a.fp {
+				for c := range a.fp[side] {
+					a.fp[side][c] = outOff[side][c] + (a.fp[side][c]-outOff[side][c])*k
+				}
+			}
+		}
+	}
+	// A dodge roll takes the action over (issue #202): the body blends
+	// from the action to what is under it, joints and placement alike.
+	if h := a.tuckShare(); h > 0 {
+		mixFrom(p, &under, 1-h)
+		if a.fp != nil {
+			for side := range a.fp {
+				for c := range a.fp[side] {
+					a.fp[side][c] = underOff[side][c] + (a.fp[side][c]-underOff[side][c])*(1-h)
+				}
+			}
+		}
+	}
+	// Reduced motion: the action moves only part of the way from what is
+	// under it, joints and placement alike.
+	if w := a.travel; w > 0 && w < 1 {
+		mixFrom(p, &under, w)
+		if a.fp != nil {
+			for side := range a.fp {
+				for c := range a.fp[side] {
+					a.fp[side][c] = underOff[side][c] + (a.fp[side][c]-underOff[side][c])*w
+				}
+			}
+		}
+	}
+}
+
+// maskClip lays a clip's layer mask on its pose. This is done before a
+// crossfade, so clips with different masks each keep their own share of
+// the movement throughout the fade.
+func (a *Animator) maskClip(p, under *Pose, clip string, move float64) {
+	if w, all1 := jointWeights(clip, move); !all1 {
+		for j := range w {
+			w[j] = 1 - w[j] // the share of the way back to the movement
+		}
+		mixEach(p, under, &w)
+	}
+}
+
+// layClip lays a clip's keys over a pose at a time from its start: its
+// last key's exact pose when held is set (a clip held at its end, or one
+// that has ended). off, when not nil, takes its first-person block's
+// placement, and the pose its first-person joints.
+func (a *Animator) layClip(c *Action, at float64, held bool, p *Pose, off *Offsets) {
+	if held {
+		if len(c.Keys) > 0 {
+			layKey(&c.Keys[len(c.Keys)-1], p, c.Full, false)
+		}
+		if off != nil && c != a.fpSkip && len(c.FP) > 0 {
+			layFPKey(&c.FP[len(c.FP)-1], p, off)
+		}
+		return
+	}
+	lay(c.Keys, at, p, c.Full, false)
+	if off != nil && c != a.fpSkip {
+		layFP(c.FP, at, p, off)
+	}
+}
+
+// stance lays the fighting Ready over the movement, as far as the body has
+// gone into it. Actions are laid over it in turn, so an action's joints
+// that a key leaves out follow Ready: an attack starts from Ready and goes
+// back to it. In the air and in the water the movement's own arms win.
+func (a *Animator) stance(p *Pose, move float64) {
+	st := a.stanceClip()
+	w := ease(a.readyW) * (1 - a.air) * (1 - a.swim)
+	if w <= 0 || len(st.Keys) < 2 || !(st.Length() > 0) {
+		return
+	}
+	laid := *p
+	at := math.Mod(a.readyAt, st.Length())
+	lay(st.Keys, at, &laid, st.Full, false)
+	if a.fp != nil && len(st.FP) > 0 && a.fpSkip != st {
+		off := *a.fp
+		layFP(st.FP, at, &laid, &off)
+		for side := range off {
+			for c := range off[side] {
+				a.fp[side][c] += (off[side][c] - a.fp[side][c]) * w
+			}
+		}
+	}
+	// While the body moves, the layer mask keeps the movement in the bones
+	// it gives less than 1: the stance's shifts of the legs give way to
+	// the stride.
+	ws, all1 := jointWeights(st.Name, move)
+	if all1 {
+		mixToward(p, &laid, w)
+		return
+	}
+	for j := range ws {
+		ws[j] *= w
+	}
+	mixEach(p, &laid, &ws)
+}
+
+// advanceStance moves the body into the Ready stance or out of it, over
+// the stance's blend time, and the stance's own loop on. A dodge roll
+// leaves the stance, and the body goes back into it after.
+func (a *Animator) advanceStance(in Input, dt float64) {
+	target := 0.0
+	if in.Ready && !(in.Roll > 0) {
+		target = 1
+	}
+	// At one speed, so the blend takes exactly Blend; the stance eases it.
+	st := a.stanceClip()
+	if step := dt / st.Blend; st.Blend > 0 && math.Abs(target-a.readyW) > step {
+		a.readyW += math.Copysign(step, target-a.readyW)
+	} else {
+		a.readyW = target
+	}
+	if a.readyW > 0 {
+		a.readyAt += dt
+		if l := st.Length(); l > 0 {
+			a.readyAt = math.Mod(a.readyAt, l)
+		}
+	} else {
+		a.readyAt = 0
+	}
+}
+
+// stanceClip is the stance Input.Ready takes the body into: Ready, or for
+// a tool a new movement's loop (Settle sets it).
+func (a *Animator) stanceClip() *Action {
+	// A -data reload can remove the movement or turn the same preserved
+	// *Action into a clip that no longer loops. Do not keep using that
+	// cached pointer as a stance.
+	if a.loop != nil && a.loop.Loop && Moves[a.loop.Name] == a.loop {
+		return a.loop
+	}
+	return Ready
+}
+
+// Stance gives how far the body is in the Ready stance, from 0 to 1, and
+// how far through the stance's loop, in seconds.
+func (a *Animator) Stance() (weight, at float64) { return a.readyW, a.readyAt }
+
+// UnderStance gives the pose of the movement alone, with neither the
+// stance nor an action laid over it: what the stance's keys are laid on.
+func (a *Animator) UnderStance() Pose {
+	c := *a
+	c.act, c.readyW, c.fade, c.plantW = nil, 0, fade{}, 0
+	return c.Pose()
+}
+
+// The actions that can be asked for by name. Their timing and their keys
+// come from the clip files in data/animation, read when the program
+// starts (see clipfile.go); what each hits is set here, in the code, as
+// issue #131 keeps the hit shapes out of the files.
 var (
-	Slash = &Action{
-		Name: "slash", WindUp: 0.22, Strike: 0.14, Recover: 0.30, HitAt: 0.8, Arms: [2]bool{true, false},
-		Wound:  Grip{Arm: [2]float64{0.5, 0}, ArmOut: [2]float64{1.3, 0}, Elbow: [2]float64{1.3, 0}, Wrist: 0.2, Twist: 0.75},
-		Struck: Grip{Arm: [2]float64{1.25, 0}, ArmOut: [2]float64{0.1, 0}, Elbow: [2]float64{0.25, 0}, Wrist: -1.5, Twist: -0.45, Lean: 0.12},
-		Reach:  1.3, Arc: 1.0, Armed: true,
-	}
-	Chop = &Action{
-		Name: "chop", WindUp: 0.30, Strike: 0.13, Recover: 0.38, HitAt: 0.9, Arms: [2]bool{true, false},
-		Wound:  Grip{Arm: [2]float64{2.6, 0}, ArmOut: [2]float64{0.15, 0}, Elbow: [2]float64{1.1, 0}, Wrist: 0.5, Twist: 0.15, Lean: -0.12},
-		Struck: Grip{Arm: [2]float64{0.95, 0}, ArmOut: [2]float64{0.05, 0}, Elbow: [2]float64{0.2, 0}, Wrist: -1.25, Twist: -0.1, Lean: 0.28},
-		Reach:  1.3, Arc: 0.35, Armed: true,
-	}
-	Thrust = &Action{
-		Name: "thrust", WindUp: 0.20, Strike: 0.10, Recover: 0.28, HitAt: 0.9, Arms: [2]bool{true, false},
-		Wound:  Grip{Arm: [2]float64{-0.55, 0}, ArmOut: [2]float64{0.25, 0}, Elbow: [2]float64{1.9, 0}, Wrist: 0.4, Twist: 0.45},
-		Struck: Grip{Arm: [2]float64{1.4, 0}, ArmOut: [2]float64{0.05, 0}, Elbow: [2]float64{0.05, 0}, Wrist: -1.75, Twist: -0.35, Lean: 0.22},
-		Reach:  1.5, Arc: 0.22, Armed: true,
-	}
-	Block = &Action{
-		Name: "block", WindUp: 0.12, Strike: 0.50, Recover: 0.20, Arms: [2]bool{false, true},
-		Wound:  Grip{Arm: [2]float64{0, 1.05}, ArmOut: [2]float64{0, 0.1}, Elbow: [2]float64{0, 1.35}, Twist: 0.3, Lean: 0.08},
-		Struck: Grip{Arm: [2]float64{0, 1.05}, ArmOut: [2]float64{0, 0.1}, Elbow: [2]float64{0, 1.35}, Twist: 0.3, Lean: 0.08},
-	}
+	Slash  = &Action{Name: "slash", Reach: 3.0, Arc: 65 * math.Pi / 180, Armed: true}  // 4.5 blocks with the arming sword
+	Chop   = &Action{Name: "chop", Reach: 2.5, Arc: 25 * math.Pi / 180, Armed: true}   // 4.0 blocks with the arming sword
+	Thrust = &Action{Name: "thrust", Reach: 3.5, Arc: 15 * math.Pi / 180, Armed: true} // 5.0 blocks with the arming sword
+	Block  = &Action{Name: "block"}
 	// Slam drives the shield forward. It is the shield's own blow: the
-	// length of the weapon in the other hand adds nothing to its reach.
-	Slam = &Action{
-		Name: "slam", WindUp: 0.26, Strike: 0.12, Recover: 0.42, HitAt: 0.85, Arms: [2]bool{false, true},
-		Wound:  Grip{Arm: [2]float64{0, 0.35}, ArmOut: [2]float64{0, 0.3}, Elbow: [2]float64{0, 2.0}, Twist: -0.55, Lean: -0.08},
-		Struck: Grip{Arm: [2]float64{0, 1.45}, ArmOut: [2]float64{0, 0.05}, Elbow: [2]float64{0, 0.2}, Twist: 0.5, Lean: 0.3},
-		Reach:  3.2, Arc: 0.8,
-	}
-	Cast = &Action{
-		Name: "cast", WindUp: 0.35, Strike: 0.16, Recover: 0.40, HitAt: 0.6, Arms: [2]bool{true, true},
-		Wound:  Grip{Arm: [2]float64{0.45, 0.45}, ArmOut: [2]float64{0.35, 0.35}, Elbow: [2]float64{2.0, 2.0}, Wrist: -0.6, Lean: -0.08},
-		Struck: Grip{Arm: [2]float64{1.5, 1.5}, ArmOut: [2]float64{0.12, 0.12}, Elbow: [2]float64{0.15, 0.15}, Wrist: -1.2, Lean: 0.14},
-	}
+	// length of the weapon in the other hand adds nothing to its reach. It
+	// hits a straight strip of ground in front, 6 blocks long and 3 wide.
+	Slam = &Action{Name: "slam", Reach: 6, Wide: 3}
+	Cast = &Action{Name: "cast"}
 )
 
 // Actions are the actions by name.
 var Actions = map[string]*Action{"slash": Slash, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast}
+
+// Ready is the fighting stance: the sword up and the shield in front,
+// held while the body is in fighting mode (Input.Ready). Its keys come
+// from data/animation/ready.json.
+var Ready = &Action{Name: "ready", Loop: true}
+
+// Stances are the stances by name: clips that loop, under the actions.
+var Stances = map[string]*Action{"ready": Ready}
+
+// Moves are the new movements: clips read from files whose names no
+// built-in action or stance has, such as an emote, a hit reaction or a
+// death (docs/animation.md, "Adding a new movement"). UseClips fills them,
+// and puts each in Motions, so the playground lists and plays it. The game
+// plays one only when gameplay code starts it.
+var Moves = map[string]*Action{}
+
+// AllClips gives every clip by name: the built-in actions and stances,
+// and the new movements.
+func AllClips() map[string]*Action {
+	out := Clips()
+	for n, a := range Moves {
+		out[n] = a
+	}
+	return out
+}
+
+// Clips gives every built-in action and stance, by name: each has a clip
+// file, which the program needs to start.
+func Clips() map[string]*Action {
+	out := make(map[string]*Action, len(Actions)+len(Stances))
+	for n, a := range Actions {
+		out[n] = a
+	}
+	for n, a := range Stances {
+		out[n] = a
+	}
+	return out
+}
+
+// A crossfade (issue #202): when the clip the body shows gives way to
+// another, the body blends from the first, held as it was left, to the
+// second over the time the blending file gives the pair. With no time
+// for the pair it snaps, as before.
+type fade struct {
+	on       bool
+	from     *Action // the clip faded out of; nil for the stance or the movement alone
+	fromName string  // its name, or the stance's, FadeStand or FadeWalk
+	at       float64 // where in from the body was left, in seconds
+	since    float64 // seconds since the fade began
+	length   float64 // seconds it takes
+}
+
+// crossfade gives the time to fade from one name to another: the blending
+// file's, or a tool's own (SetFade).
+func (a *Animator) crossfade(from, to string) float64 {
+	if a.fadeOwn {
+		return a.fadeOver
+	}
+	return Crossfade(from, to)
+}
+
+// SetFade makes every crossfade of the animator take a time of its own,
+// in seconds, in place of the blending file's: for a tool's preview
+// (-blend). Below 0 goes back to the file's times.
+func (a *Animator) SetFade(seconds float64) {
+	a.fadeOwn, a.fadeOver = seconds >= 0 && !math.IsInf(seconds, 0), seconds
+}
+
+// restName is what is under an action: the stance the body is in, or
+// walking or standing.
+func (a *Animator) restName() string {
+	switch {
+	case a.readyW > 0:
+		return a.stanceClip().Name
+	case a.layerMove >= 0.5:
+		return FadeWalk
+	}
+	return FadeStand
+}
+
+// fadeOut starts a fade from a clip, left at a time, to what is under it.
+func (a *Animator) fadeOut(from *Action, at float64) {
+	a.fade = fade{from: from, fromName: from.Name, at: at, length: a.crossfade(from.Name, a.restName())}
+	a.fade.on = a.fade.length > 0
+}
+
+// fadeInto starts the fade into an action that starts: from the clip a
+// fade is going from, if one is, or else from the stance or the movement.
+func (a *Animator) fadeInto(act *Action) {
+	if a.fade.on {
+		// The pair's own time, from the same share of the way: the body
+		// does not jump back to the old clip's pose, and the rest of the
+		// way takes the rest of the pair's time.
+		share := a.fade.since / a.fade.length
+		if !(a.fade.length > 0) {
+			share = 0
+		}
+		a.fade.length = a.crossfade(a.fade.fromName, act.Name)
+		a.fade.since = share * a.fade.length
+		a.fade.on = a.fade.length > 0 && a.fade.since < a.fade.length
+		return
+	}
+	name := a.restName()
+	a.fade = fade{fromName: name, length: a.crossfade(name, act.Name)}
+	a.fade.on = a.fade.length > 0
+}
+
+// advanceFade moves a fade on by a time, and ends it when it is over.
+func (a *Animator) advanceFade(dt float64) {
+	if !a.fade.on {
+		return
+	}
+	if a.fade.since += dt; a.fade.since >= a.fade.length {
+		a.fade = fade{}
+	}
+}
+
+// Fading gives the clip the body is fading out of, by name (a clip, a
+// stance, FadeStand or FadeWalk), and how far through the fade, from 0
+// to 1. With no fade it gives "" and 1.
+func (a *Animator) Fading() (from string, share float64) {
+	if !a.fade.on {
+		return "", 1
+	}
+	return a.fade.fromName, a.fade.since / a.fade.length
+}

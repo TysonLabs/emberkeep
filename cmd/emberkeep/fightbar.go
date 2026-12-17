@@ -2,95 +2,201 @@ package main
 
 import (
 	"fmt"
+	"image/color"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 )
 
-// The fighting bar is the action bar of fighting mode: the skills of the
-// weapon in hand. See "Action bar" in docs/ui.md. A weapon has four
-// skills in use; those it does not have yet are empty slots.
-const fightSlots = 4
+// The fighting bar is the action bar of fighting mode (action bar v2,
+// 16 December 2026): a row of slots centred at the bottom, with no panel
+// behind it. The basic attack comes first, then the weapon's skills, then
+// the dodge. Slots a weapon does not have are not drawn. See "Action bar"
+// and "HUD" in docs/ui.md.
 
-// drawFightBar draws the fighting bar: the mode, the basic attack's
-// button, and a slot for each skill, with the aimed one marked and the
-// wait of one just used counted down.
-func (s *scene) drawFightBar(g *game) {
-	k := s.hud
-	p := planBar(fightSlots, k.W(), k.H())
-	k.Panel(p.panel)
+// slotKind is what a slot of the fighting bar holds.
+type slotKind int
 
-	// The first line: the mode and the basic attack's button. While a
-	// skill is aimed it says how to use it and how to put it away. It is
-	// in the bar, so that nothing lies over the shape on the ground.
-	w := g.fight.Weapon()
+const (
+	basicSlot slotKind = iota // the weapon's basic attack, on the attack button
+	skillSlot                 // a skill, on its number key
+	dodgeSlot                 // the dodge roll, on Shift
+)
+
+// fightSlot is one slot of the fighting bar.
+type fightSlot struct {
+	kind      slotKind
+	skill     int // for a skill: its place from 1
+	key, name string
+}
+
+// fightRow gives the slots of the fighting bar for a weapon in hand. With
+// no weapon only the dodge is left.
+func fightRow(w *combat.Weapon) []fightSlot {
+	var row []fightSlot
+	if w != nil {
+		row = append(row, fightSlot{kind: basicSlot, key: "LMB", name: w.Basic.Name})
+		for i, sk := range w.Skills {
+			row = append(row, fightSlot{kind: skillSlot, skill: i + 1, key: fmt.Sprint(i + 1), name: sk.Name})
+		}
+	}
+	return append(row, fightSlot{kind: dodgeSlot, key: "Shift", name: "Dodge"})
+}
+
+// fightSlots gives how many slots the fighting bar has now.
+func (g *game) fightSlots() int { return len(fightRow(g.fight.Weapon())) }
+
+// held says whether slot i of the row is held down: by its key, or by the
+// pointer's button pressed on it. keyDown reads a key.
+func (sl fightSlot) held(i, onSlot int, left bool, keyDown func(int32) bool) bool {
+	if left && onSlot == i+1 {
+		return true
+	}
+	switch sl.kind {
+	case skillSlot:
+		return keyDown(int32(rl.KeyOne) + int32(sl.skill-1))
+	case dodgeSlot:
+		return keyDown(rl.KeyLeftShift) // the roll is on the left Shift only
+	}
+	return false
+}
+
+// waitSeconds gives the seconds of a wait as a slot shows them: rounded
+// up, and none once it is over.
+func waitSeconds(left float64) int {
+	if !(left > 0) {
+		return 0
+	}
+	return int(math.Ceil(left))
+}
+
+// skillAction gives how the slot of skill n looks now. still is reduced
+// motion: a refused press then turns the edge red for the flash instead
+// of shaking the slot.
+func (g *game) skillAction(sl fightSlot, still bool) ui.Action {
+	left, share := g.fight.Waiting(sl.skill)
 	_, aimed := g.fight.Aimed()
-	x := p.panel.X + barPad
-	note := func(key, text string) {
-		x += k.KeyCap(x, p.head, key) + 2*ui.Grid
-		k.Label(x, p.head+(barHead-float32(ui.Body))/2, text, ui.Body, ui.Strong, ui.Text)
-		x += k.Measure(text, ui.Body, ui.Strong) + 4*ui.Grid
+	flash := g.refused.flashing(sl.skill)
+	return ui.Action{
+		Key: sl.key, Name: sl.name,
+		Aimed:   aimed == sl.skill,
+		Wait:    float32(share),
+		Seconds: waitSeconds(left),
+		Flash:   flash,
+		Warn:    flash && still,
+		Still:   still,
 	}
-	switch {
-	case aimed > 0:
-		x += k.Tag(x, p.head, "AIMING", ui.Gold, ui.TextOnLight) + 3*ui.Grid
-		note("LMB", "Use")
-		note("RMB", "Cancel")
-	default:
-		x += k.Tag(x, p.head, "FIGHTING MODE", ui.Ember, ui.TextOnLight) + 3*ui.Grid
-		if w != nil {
-			note("LMB", w.Basic.Name)
-		}
-	}
+}
 
-	for i, box := range p.slots {
-		slot := ui.Slot{Key: fmt.Sprint(i + 1)}
-		name := ""
-		var left float64
-		if w != nil && i < len(w.Skills) {
-			name = w.Skills[i].Name
-			var share float64
-			left, share = g.fight.Waiting(i + 1)
-			slot.Selected, slot.Cooling, slot.Draw = aimed == i+1, float32(share), shieldIcon
+// dodgeAction gives how the dodge's slot looks for a share of its wait
+// left: a gold ring when a roll is ready, and a sweep that clears as the
+// wait runs out. With reduced motion there is no sweep: the ring is dim
+// while the dodge recharges, and gold at once when it is ready (design
+// answer on #88).
+func dodgeAction(sl fightSlot, wait float64, still bool) (ui.Action, color.RGBA) {
+	sweep, ink := dodgeLook(wait, still)
+	a := ui.Action{Key: sl.key, Name: sl.name, Ready: wait <= 0, Still: still}
+	if sweep {
+		a.Wait = float32(wait)
+	}
+	return a, ink
+}
+
+// drawFightBar draws the fighting bar and the mode pill above it, and
+// gives the boxes of the slots, so that the HUD round it can be placed.
+func (s *scene) drawFightBar(g *game) []ui.Rect {
+	k := s.hud
+	row := fightRow(g.fight.Weapon())
+	boxes := ui.FightRow(len(row), k.W(), k.H())
+	still := g.settings.ReducedMotion
+	if g.spar == nil {
+		// The mode pill is hidden in Sparring (decided 16 December 2026).
+		s.drawModePill(g, boxes[0].Y-ui.FightPillRise)
+	}
+	left := rl.IsMouseButtonDown(rl.MouseButtonLeft)
+	for i, sl := range row {
+		box := boxes[i]
+		var a ui.Action
+		switch sl.kind {
+		case basicSlot:
+			a = ui.Action{Key: sl.key, Name: sl.name, Draw: s.icons.skill(sl.name)}
+		case skillSlot:
+			a = g.skillAction(sl, still)
+			a.Draw = s.icons.skill(sl.name)
+			if !still {
+				box.X += g.refused.shake(sl.skill)
+			}
+		case dodgeSlot:
+			var ink color.RGBA
+			a, ink = dodgeAction(sl, g.player.RollWait(), still)
+			a.Draw = func(r rl.Rectangle, tint color.RGBA) { rollGlyph(r, ui.Tinted(ink, tint)) }
 		}
-		k.Slot(box, slot)
-		if left > 0 {
-			k.LabelIn(box, fmt.Sprint(int(math.Ceil(left))), ui.Heading, ui.Strong, ui.Text)
+		a.Pressed = sl.held(i, g.onSlot, left, rl.IsKeyDown)
+		k.ActionSlot(box, a)
+	}
+	return boxes
+}
+
+// pillPart is a key and what it does, in the mode pill.
+type pillPart struct{ key, text string }
+
+// drawModePill draws the pill above the fighting bar, with its top at y:
+// the mode, and the key that changes it to build mode, drawn dim where
+// build mode is refused. While a skill is aimed it says how to use it and
+// how to put it away, and the mode key is left out.
+func (s *scene) drawModePill(g *game, y float32) {
+	k := s.hud
+	title, dot := "Fighting mode", ui.Ember
+	parts := []pillPart{{modeKey, "Build mode"}}
+	if _, aimed := g.fight.Aimed(); aimed > 0 {
+		title, dot = "Aiming", ui.Gold
+		parts = []pillPart{{"LMB", "Use"}, {"RMB", "Cancel"}}
+	}
+	const pad, dotSize = 2 * ui.Grid, 2 * ui.Grid
+	wide := pad + dotSize + ui.Grid + k.Measure(title, ui.PillText, ui.Strong) + 3*ui.Grid
+	for _, p := range parts {
+		wide += 2*ui.Grid + k.KeyCapWidthIn(p.key, ui.PillText) + 6 + k.Measure(p.text, ui.PillText, ui.Strong)
+	}
+	r := ui.Rect{X: (k.W() - wide) / 2, Y: y, W: wide, H: ui.FightPillTall}
+	k.Pill(r, ui.Border, 0)
+	text := func(x float32, t string, c color.RGBA) float32 {
+		k.Label(x, y+(r.H-float32(ui.PillText))/2, t, ui.PillText, ui.Strong, c)
+		return k.Measure(t, ui.PillText, ui.Strong)
+	}
+	x := r.X + pad
+	k.Dot(x+dotSize/2, y+r.H/2, dotSize, dot, dot, 0)
+	x += dotSize + ui.Grid
+	x += text(x, title, ui.Text)
+	can := g.ownLand()
+	for _, p := range parts {
+		x += 2 * ui.Grid
+		word := ui.Text
+		if p.key == modeKey && !can {
+			x += k.KeyCapIn(x, y, p.key, ui.PillText, true)
+			word = ui.TextDim
+		} else {
+			x += k.KeyCapIn(x, y, p.key, ui.PillText, false)
 		}
-		colour := ui.TextDim
-		if slot.Selected {
-			colour = ui.Gold
-		}
-		// A name wider than its slot is centred on it all the same.
-		k.Label(box.X+(ui.SlotSize-k.Measure(name, ui.Small, ui.Plain))/2, p.names, name, ui.Small, ui.Plain, colour)
+		x += 6
+		x += text(x, p.text, word)
 	}
 }
 
 // drawSaid draws the line last said to the player, above the action bar.
 func (s *scene) drawSaid(line string) {
 	k := s.hud
-	p := planBar(fightSlots, k.W(), k.H())
 	const h = 9 * ui.Grid
 	wide := k.Measure(line, ui.Body, ui.Strong) + 2*barPad
-	r := ui.Rect{X: (k.W() - wide) / 2, Y: p.panel.Y - 2*barGap - 2*h, W: wide, H: h}
+	prompt := ui.PromptAbove(fightBandTop(k.H()), 0, k.W())
+	r := ui.Rect{X: (k.W() - wide) / 2, Y: prompt.Y - barGap - h, W: wide, H: h}
 	k.Panel(r)
 	k.LabelIn(r, line, ui.Body, ui.Strong, ui.Text)
 }
 
-// shieldIcon draws the mark of the shield slam in a slot: a round shield
-// with a boss, and the lines of a blow going out from it.
-func shieldIcon(box rl.Rectangle) {
-	cx, cy := box.X+box.Width*0.44, box.Y+box.Height/2
-	r := box.Height * 0.36
-	rl.DrawCircleV(rl.NewVector2(cx, cy), r, rl.NewColor(0x3E, 0x5F, 0x8A, 255))
-	rl.DrawRing(rl.NewVector2(cx, cy), r*0.82, r, 0, 360, 32, rl.NewColor(0xB8, 0xBC, 0xC2, 255))
-	rl.DrawCircleV(rl.NewVector2(cx, cy), r*0.26, rl.NewColor(0xD9, 0xA4, 0x41, 255))
-	for _, a := range []float32{-0.5, 0, 0.5} {
-		sin, cos := float32(math.Sin(float64(a))), float32(math.Cos(float64(a)))
-		from := rl.NewVector2(cx+cos*r*1.15, cy+sin*r*1.15)
-		to := rl.NewVector2(cx+cos*r*1.6, cy+sin*r*1.6)
-		rl.DrawLineEx(from, to, box.Height*0.06, rl.NewColor(0xFF, 0x8A, 0x24, 255))
-	}
-}
+// fightBandTop gives the top of the fighting bar's mode pill on a screen
+// h design units high. The prompts above the bar keep clear of it in both
+// modes.
+func fightBandTop(h float32) float32 { return ui.FightBand(1, 0, h).Y }

@@ -5,8 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	rl "github.com/gen2brain/raylib-go/raylib"
-
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -227,7 +225,7 @@ func TestChipDoesNotReachPastTheArmInFirstPerson(t *testing.T) {
 
 func TestPlainLookDropsDistantPropPatches(t *testing.T) {
 	p := newProps(new(world.World))
-	p.patches[[2]int{0, 0}] = rl.Mesh{}
+	p.patches[[2]int{0, 0}] = propPatch{}
 	s := scene{look: plain, props: p}
 
 	if s.prepareProps(float32((propReach+2)*propSpan), 0) {
@@ -392,5 +390,24 @@ func TestTheBlockShaderLooksTheShadowUp(t *testing.T) {
 	def, use := strings.Index(got, "float figureShade(vec3 world)"), strings.Index(got, "figureShade(fragWorld")
 	if def < 0 || use < 0 || def > use {
 		t.Errorf("the block shader does not define the lookup (%d) before it uses it (%d)", def, use)
+	}
+}
+
+func TestAPatchsSphereHoldsItsProps(t *testing.T) {
+	m := propPatch{lo: 20, hi: 23}
+	middle, r := m.sphere(2, 5)
+	for _, c := range [][3]float64{
+		{2 * propSpan, 20, 5 * propSpan},         // a near corner, low
+		{3 * propSpan, 23, 6 * propSpan},         // the far corner, high
+		{2*propSpan + 16, 21.5, 5*propSpan + 16}, // the middle
+		{3 * propSpan, 20, 5 * propSpan},         // another corner
+	} {
+		d := math.Sqrt((c[0]-middle[0])*(c[0]-middle[0]) + (c[1]-middle[1])*(c[1]-middle[1]) + (c[2]-middle[2])*(c[2]-middle[2]))
+		if d > r {
+			t.Errorf("a prop at %v is %v from the middle, outside the sphere of %v", c, d, r)
+		}
+	}
+	if r > propSpan {
+		t.Errorf("a patch's sphere is %v, larger than the patch needs", r)
 	}
 }

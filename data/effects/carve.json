@@ -1,0 +1,143 @@
+{
+  "$schema_version": 1,
+  "most_layers": 2,
+  "feet_above_floor_most_blocks": 1,
+  "materials": {
+    "sand": {
+      "light_layers": 1,
+      "heavy_layers": 2,
+      "exposed_percent": -12
+    },
+    "dirt": {
+      "light_layers": 1,
+      "heavy_layers": 2,
+      "exposed_percent": -10
+    },
+    "grass": {
+      "light_layers": 1,
+      "heavy_layers": 2
+    },
+    "stone": {
+      "light_layers": 0,
+      "heavy_layers": 2,
+      "exposed_percent": 8
+    },
+    "brick": {
+      "light_layers": 0,
+      "heavy_layers": 0
+    },
+    "planks": {
+      "light_layers": 0,
+      "heavy_layers": 0
+    },
+    "log": {
+      "light_layers": 0,
+      "heavy_layers": 0
+    },
+    "leaves": {
+      "light_layers": 0,
+      "heavy_layers": 0
+    }
+  },
+  "moves": {
+    "swing": {
+      "weight": "light",
+      "clip_to_blow": false,
+      "zones": [
+        {
+          "shape": "ellipse",
+          "ahead_blocks": 1.6,
+          "right_blocks": -0.4,
+          "along_blocks": 0.25,
+          "across_blocks": 0.25,
+          "layers": 1
+        }
+      ]
+    },
+    "slam": {
+      "weight": "heavy",
+      "clip_to_blow": true,
+      "zones": [
+        {
+          "shape": "ellipse",
+          "ahead_blocks": 3,
+          "along_blocks": 1,
+          "across_blocks": 0.75,
+          "layers": 2
+        },
+        {
+          "shape": "ellipse",
+          "ahead_blocks": 3,
+          "along_blocks": 1.75,
+          "across_blocks": 1.25,
+          "layers": 1
+        }
+      ]
+    },
+    "sproutling_land": {
+      "weight": "light",
+      "clip_to_blow": false,
+      "zones": [
+        {
+          "shape": "ellipse",
+          "along_blocks": 0.5,
+          "across_blocks": 0.5,
+          "layers": 1
+        }
+      ]
+    },
+    "cinderhound_skid": {
+      "weight": "light",
+      "clip_to_blow": false,
+      "grow_steps": 4,
+      "grow_ms": 300,
+      "zones": [
+        {
+          "shape": "path",
+          "width_blocks": 0.5,
+          "last_blocks": 1.5,
+          "layers": 1
+        }
+      ]
+    },
+    "brambleback_roll": {
+      "weight": "heavy",
+      "clip_to_blow": false,
+      "zones": [
+        {
+          "shape": "path",
+          "width_blocks": 1,
+          "last_blocks": 8,
+          "layers": 1
+        }
+      ]
+    }
+  },
+  "grounds": {
+    "most_blocks": 256,
+    "arrival_radius_blocks": 3,
+    "target_radius_blocks": 1,
+    "regrows": true
+  },
+  "dungeon": {
+    "most_blocks": 1024,
+    "arrival_radius_blocks": 3,
+    "target_radius_blocks": 0,
+    "regrows": false
+  },
+  "most_blocks_per_chunk": 64,
+  "regrow": {
+    "after_ms": 20000,
+    "telegraph_after_hit_ms": 200,
+    "telegraph_cancel_ms": 120,
+    "grow_ms": 800,
+    "shimmer_colour": "#58C4FF",
+    "shimmer_share": 0.4,
+    "shimmer_fade_ms": 120
+  },
+  "healed_batch_ms": 250,
+  "budget": {
+    "carved_per_s": 20,
+    "bytes_per_s": 4096
+  }
+}

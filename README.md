@@ -33,6 +33,7 @@ built from C source.
 ```sh
 make run          # build and start the client
 make gate         # format check, vet, tests, and build
+make ci-mac       # a pull request's Mac check: posts "game (Mac, local)" on the pushed commit
 ```
 
 The first build compiles the graphics library and takes about a minute.
@@ -50,7 +51,7 @@ and your hexagon, and cross ponds on plank bridges.
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
 | `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and south edges of the world (default beside your hearth). The world is 2240 blocks each way, with the heart's hearth at 1120, 1120 |
-| `-third` | Start in the third-person view |
+| `-third` | Start in the third-person view, whatever the Camera view setting says. It does not change the setting |
 | `-model N` | Start as character `N`, from 1. The first three are the built-in gear sets |
 | `-models FOLDER` | Read characters made in a voxel editor from this folder (default `models`) |
 | `-export-models FOLDER` | Write the built-in characters as `.vox` files for a voxel editor, and exit |
@@ -58,6 +59,11 @@ and your hexagon, and cross ponds on plank bridges.
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
+| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges` or `settings` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, or one of the other panes |
+| `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
+| `-sparring` | With `-screenshot -fight`: show the Sparring HUD with sample values (wave 2 of 3, 3 clean dodges) and no mode pill |
+| `-spar-screen NAME` | With `-screenshot -grounds`: show a Sparring screen as the server's events would: `ready`, `ready-later`, `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `up`, `friend`, `end1`, `end2` or `end3`. `-spar-at SECONDS` takes the picture that long after the event |
+| `-hits` | With `-screenshot -grounds`: land blows on the dummy just before the picture, to check how a hit looks |
 | `-players N` | In a world of your own: place `N` players' hexagons, from 1 to 18 (default 1) |
 | `-join ADDRESS` | Play on a server: its address, as `192.168.1.20` or `name:port`. Without it you play in a world of your own |
 | `-name NAME` | With `-join`: the name other players see. 1 to 24 letters, digits, spaces, `-` or `_` |
@@ -76,20 +82,24 @@ and your hexagon, and cross ponds on plank bridges.
 | Space | Jump. In water, swim up | Up |
 | Left Shift | Dodge roll | Down |
 | Left Ctrl | Sprint | Five times faster |
-| V | Switch between first person and third person | |
+| V | Switch between first person and third person. The view is kept as the Camera view setting, so the next game starts in it | |
 | F | Start flying | Drop back into your body where the camera is |
 | Mouse | Look | Look |
 | Left mouse button | Break blocks. Hold to keep breaking. In fighting mode: swing, or use the skill that is aimed | Break blocks |
 | Right mouse button | Place blocks. Hold to keep placing. In fighting mode: cancel the skill that is aimed | Place blocks |
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam | Pick the block to place |
+| Click a slot of the build bar | Pick that block (third person) | |
 | R | Change the brush size | The same |
 | B | Change between build mode and fighting mode | The same |
-| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home | The same |
+| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run | The same |
 | Tab | Free or capture the mouse | The same |
-| Esc | Quit | Quit |
+| F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
+| F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
+| Esc | Open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
 
-The game starts in first person. In third person the camera follows behind
-your character and moves closer when a wall or a tree is in the way. A
+By default, the game starts in first person; the Camera view setting changes
+the starting view. In third person the camera follows behind your character
+and moves closer when a wall or a tree is in the way. A
 reticule marks the middle of the screen. In first person and while flying,
 that is where you aim.
 
@@ -112,9 +122,11 @@ The cursor is free until you hold a mouse button.
 | Click the left mouse button | Break the blocks under the cursor. In fighting mode: swing, or use the skill that is aimed |
 | Click the right mouse button | Place blocks against the blocks under the cursor. In fighting mode: cancel the skill that is aimed |
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam |
+| Click a slot of the build bar | Pick that block. The click breaks and places nothing |
+| Click a skill on the fighting bar | Aim that skill, as its number key does. The click does not swing |
 | R | Change the brush size |
 | B | Change between build mode and fighting mode |
-| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home |
+| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run |
 | Space, Left Ctrl, V, F, Esc | As on foot in first person |
 
 After you look round with the left button, the camera stays where you put
@@ -158,12 +170,15 @@ To look at a character without loading the world, use the playground. Its
 window shows a character moving, and shows your own character again each
 time you save it in a voxel editor. It also saves sheets of pictures: a
 character from every side, a movement one moment at a time, every
-character side by side, or a weapon on its own.
+character side by side, or a weapon on its own. For effects, `-vfx`,
+`-material`, `-cam`, `-seed` and `-slow` make review pictures and clips
+with no server.
 
 ```sh
 make build
 ./bin/playground                            # the window
 ./bin/playground -motion run -out run.png   # a sheet
+./bin/playground -vfx slam -material stone -at 362,450 -out slam.png
 ```
 
 See [The playground](docs/playground.md).
@@ -171,8 +186,8 @@ See [The playground](docs/playground.md).
 ### The launcher
 
 A small program that gets the newest version of the game, checks that it is
-the real one, and starts it: alone (PLAY ALONE), on a server it starts on
-this computer (HOST A GAME), or on someone else's (JOIN A GAME). It also
+the real one, and starts it: alone (PLAY), on a server it starts on
+this computer (HOST A GAME), or on someone else's (JOIN A FRIEND). It also
 keeps itself current. Download it from the
 [newest release](https://github.com/TysonLabs/emberkeep/releases/latest). See
 [The launcher and releases](docs/launcher.md).
@@ -195,7 +210,9 @@ The world is made of hexagons of land, 5 acres each (see
   walk into it or change it. Beyond it there is nothing.
 
 Press H to show the border of your own land as a low fence of light, and H
-again to hide it. The top left of the screen says whose land you stand on.
+again to hide it. While it shows, a label at the top of the screen says so
+and that H hides it. With the debug text on (F3), the top left of the
+screen says whose land you stand on.
 
 Start with `-players N` to see the land with `N` players' hexagons: each
 has its own land out of the fog, with roads to it, and fogged land beyond.
@@ -269,7 +286,7 @@ of 1 m. Hold Space against a bank to climb out of the water.
 
 ### Fighting
 
-![A character with a sword and a shield, the cone of the shield slam marked in gold on the ground in front, and the fighting bar below](docs/images/fighting-aim.png)
+![A character with a sword and a shield in the training grounds, the straight strip of the shield slam marked in gold on the ground in front, and the fighting bar below](docs/images/fighting-aim.png)
 
 The game has two modes, and one action bar shows at a time. Press B to
 change. The game starts in build mode.
@@ -278,17 +295,25 @@ change. The game starts in build mode.
   build mode, and a line on the screen says why.
 - **Fighting mode** puts a sword and a shield in your character's hands.
   The sword and shield is the first weapon, and the only one for now.
-- **Left click swings the sword.** This is the basic attack. It has no
-  wait: you can swing again as soon as the swing has ended.
+- **Left click swings the sword.** This is the basic attack. It reaches
+  4.5 blocks in a wide arc in front of you. It has no wait: you can swing
+  again as soon as the swing has ended.
 - **1 aims the shield slam.** A gold shape on the ground shows what it
-  will reach: a cone in front of your character. Left click uses it.
+  will reach: a straight strip in front of your character, 6 blocks long
+  and 3 wide. Left click uses it.
   Right click, or 1 again, cancels.
+- The fighting bar at the bottom shows three slots: Swing (left mouse),
+  Shield slam (1) and Dodge (Shift), with your health to their left.
 - After a shield slam its slot counts down 6 seconds before you can aim it
-  again.
-- While a blow is under way, a red shape shows what it reaches. It is
-  bright at the moment the hit lands.
+  again: a dark shade clears round the slot, and the seconds show.
+- While a blow is under way, a gold shape shows what it reaches. It is
+  bright at the moment the hit lands. Every shape has a dark and a pale
+  edge, so it shows on sand and in shade.
 - You cannot start a blow while you roll, swim or fly, or in the middle
   of another blow.
+- A dodge roll that starts before your blow lands cancels it: it hits
+  nothing and digs nothing, and a cancelled shield slam does not count
+  down. A roll after the hit changes nothing.
 
 Other players see your sword and shield in fighting mode, and see your
 blows. The server works out what a blow lands on: a swing takes 10 health
@@ -324,6 +349,10 @@ on. They are the first place of the game that is not the land.
 - The grounds are made new when a server starts. They are not saved.
 - `-grounds` starts a game and goes to the grounds as soon as the land is
   drawn.
+- **Sparring:** a gold ring is drawn on the sand round the dummy. Inside
+  it, the hint says **T Spar**, and T opens "Ready to spar?". Sparring
+  needs a server that runs it; see "How to try Sparring" in
+  [Playtesting](docs/playtest.md).
 
 ## What makes it different
 

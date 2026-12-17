@@ -1,0 +1,17 @@
+{
+  "$schema_version": 3,
+  "shake": {
+    "side_hz": 23,
+    "up_hz": 17
+  },
+  "target": {
+    "flash_white_share": 0.8,
+    "rock_wobble_radians_s": 30
+  },
+  "ground_flash": {
+    "lift_blocks": 0.02
+  },
+  "decals": {
+    "lift_blocks": 0.01
+  }
+}

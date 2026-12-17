@@ -14,7 +14,7 @@ The launcher puts every log in one folder, `logs`, in the
 `%AppData%\Emberkeep\logs` on Windows,
 `~/Library/Application Support/Emberkeep/logs` on a Mac.
 
-**The LOGS button** on the launcher's first screen opens that folder.
+**OPEN LOGS** in the launcher's **Settings**, **Files and logs**, opens that folder.
 
 | File | Written by | What is in it |
 |---|---|---|
@@ -28,7 +28,7 @@ The launcher puts every log in one folder, `logs`, in the
 - If two copies of a program run at once on Windows, both write to the
   same file. Each line is still whole.
 
-**To report a fault:** press LOGS and send `game.log`. If the game has been
+**To report a fault:** press OPEN LOGS and send `game.log`. If the game has been
 started again since the fault, send `game.1.log` as well. For a fault on a
 server, send its `server.log` too.
 
@@ -70,8 +70,10 @@ server, send its `server.log` too.
   opens, which names the graphics card and its driver. After that, only
   warnings and errors.
 - **Loading:** how far it is, every 5 seconds, and one line when it is done.
-- **Running:** one line a minute: frames a second, faces, other players,
-  and where the player is.
+- **Running:** one line a minute: frames a second, faces on the graphics
+  card, faces drawn in the last frame (chunks in view and the ground cover
+  in view), other players, and where the player is. The example above is
+  from before the faces drawn were added.
 - **End:** `stopped`, or `stopped with an error:` and the error.
 - **A crash:** what Go prints when a program fails outright, with where
   every part of the program was.
@@ -157,4 +159,4 @@ another event.
 | `cmd/emberkeep/gamelog.go` | What the game logs, and the watch on loading |
 | `internal/host` | What the server logs, through `Options.Log` |
 | `cmd/emberkeep-server` | Prints the log and keeps it in a file |
-| `cmd/launcher` | Its own log, where the game and server keep theirs, and the LOGS button |
+| `cmd/launcher` | Its own log, where the game and server keep theirs, and the OPEN LOGS button |

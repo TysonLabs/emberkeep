@@ -75,11 +75,55 @@ type Pose struct {
 	HipOut [2]float64 // the thigh swings out to its own side (positive)
 	Knee   [2]float64 // the shin folds back; never negative
 	Arm    [2]float64 // the upper arm swings forwards (positive) or back
-	ArmOut [2]float64 // the upper arm lifts out to its own side; never negative
+	ArmOut [2]float64 // the upper arm lifts out to its own side; below 0, across the body (a clip's key only)
 	Elbow  [2]float64 // the forearm folds forwards; never negative
-	// Wrist turns the weapon hand: positive raises the blade. Only an
+	// Wrist turns what the weapon hand holds in the fist, about the grip:
+	// positive raises the blade. The fist does not turn with it. Only an
 	// action sets it.
 	Wrist float64
+
+	// The joints of rig v2 (issue #201): hidden pivots inside the blocks.
+	// Only a clip's keys set them, so they are 0 in every pose a clip
+	// does not key, and such a pose draws as it did before them.
+	//
+	// The chest turns above the belly, about the middle of the torso, on
+	// top of Twist, Lean and Roll: the same signs.
+	ChestTwist, ChestLean, ChestRoll float64
+	// ShoulderUp lifts the shoulder blade, and the arm with it (positive)
+	// or drops it. ShoulderFwd takes it forwards (positive) or back.
+	ShoulderUp, ShoulderFwd [2]float64
+	// ForearmRoll twists the forearm about its length, and WristRoll the
+	// fist about the forearm, before it bends: positive turns the thumb
+	// side, and a held blade's tip, out to the arm's own side.
+	ForearmRoll, WristRoll [2]float64
+	// WristBend bends the fist at the wrist: positive tips its front up,
+	// which raises a held blade. WristSide bends it out to the arm's own
+	// side (positive) or in.
+	WristBend, WristSide [2]float64
+	// AutoBendOff turns off the weapon hand's old auto-bend (bones.go)
+	// from 0, on as before, to 1, off.
+	AutoBendOff float64
+
+	// The joints of #202, hidden pivots as rig v2's are, 0 in every pose
+	// a clip does not key. The neck turns the head with it, above the
+	// chest: NeckTwist to the right (positive), NeckNod down (positive).
+	NeckTwist, NeckNod float64
+	// Ankle tips the foot's toes up (positive) at the ankle, and Toe the
+	// toe up at the ball of the foot.
+	Ankle, Toe [2]float64
+	// GripTwist turns what a hand holds about the grip, edge first: the
+	// weapon's edge, or the shield, out to the arm's own side (positive).
+	// GripL turns what the shield hand holds up (positive), as Wrist does
+	// for the weapon hand.
+	GripTwist [2]float64
+	GripL     float64
+	// BladeEdge spins what the weapon hand holds about its own length
+	// (#220): the blade keeps its aim and the fist stays where it is; only
+	// the way the edge faces turns. Positive turns the edge out to the
+	// arm's side while the blade points ahead and the edge faces down. 0
+	// in every pose a clip does not key.
+	BladeEdge float64
+
 	// Tumble is how far the whole body has turned forwards, head first,
 	// about its middle: a dodge roll goes from 0 to a full turn.
 	Tumble  float64
@@ -97,6 +141,11 @@ type Input struct {
 	LookYaw float64 // where the eyes look, to the right of the way the body faces
 	LookUp  float64 // where the eyes look, above level
 	Roll    float64 // how far through a dodge roll: 0 for none, up to 1
+	Ready   bool    // in fighting mode: the body takes the Ready stance
+	// Facing is the way the body faces in the world, in radians. Only its
+	// change matters: a turn where the body stands keeps the planted feet
+	// on the ground (ik.go).
+	Facing float64
 }
 
 // rollHeight is the height of the hips at the middle of a dodge roll, as a
@@ -132,6 +181,20 @@ type Animator struct {
 	// Body is the body being animated. The zero value means Standard.
 	Body Body
 
+	// fp, while FirstPerson works out a pose, takes the first-person
+	// blocks' placement offsets; nil otherwise, and they are not laid.
+	fp *Offsets
+	// fpSkip is a clip whose first-person block is not laid: the one
+	// being keyed, for UnderFirstPerson.
+	fpSkip *Action
+	// loop is the stance Input.Ready takes the body into, when it is not
+	// Ready: a new movement's loop, shown by a tool (Settle).
+	loop *Action
+	// travel, while FirstPerson works out a pose with Reduced motion, is
+	// how much of an action's movement is laid: 0 means all of it.
+	travel float64
+	clock  float64 // seconds the animator has run, for the idle sway
+
 	phase  float64 // radians through the stride
 	stroke float64 // radians through the swimming stroke
 	breath float64 // radians through a breath
@@ -153,7 +216,36 @@ type Animator struct {
 
 	act   *Action // the action that is going, if any
 	actAt float64 // seconds since it began
-	rest  float64 // seconds since the last one ended, when one is played over and over
+
+	// A dodge roll takes over the whole body (issue #202): an action that
+	// is going when a roll starts crossfades into the roll and is not
+	// seen again. It goes on to its end, so its clock is kept, but the
+	// game cancels its hit if the roll started before it (Tucked).
+	// tucked is that action, while it or its fade out goes
+	// on; tuckW is how far the roll has taken it over, 0 to 1, over the
+	// blending file's crossfade to FadeRoll (tuckFor, in seconds).
+	tucked  *Action
+	tuckW   float64
+	tuckFor float64
+
+	readyW  float64 // 0 to 1: how far the body has gone into the Ready stance
+	readyAt float64 // seconds through the stance's loop
+	rest    float64 // seconds since the last one ended, when one is played over and over
+
+	// layerMove is how far the body is moving on foot for the layer mask,
+	// 0 to 1: it follows the speed at one rate, so it takes the blending
+	// file's crossfade time from standing to walking and back.
+	layerMove float64
+	fade      fade    // the crossfade going, if any
+	fadeOwn   bool    // a tool's own crossfade time is in use (SetFade)
+	fadeOver  float64 // that time, in seconds
+
+	// Foot planting (ik.go).
+	facing  float64 // Input.Facing last frame
+	faced   bool    // facing is set
+	turnFor float64 // seconds the feet stay planted for the last turn
+	plantW  float64 // 0 to 1: how far the feet are planted
+	feet    [2]plant
 }
 
 func finite(values ...float64) bool {
@@ -180,9 +272,28 @@ func (a *Animator) Advance(in Input, dt float64) {
 		return
 	}
 	dt = math.Min(dt, 0.1)
-	a.advanceAction(dt)
-	speed := math.Hypot(in.Forward, in.Right)
+	a.clock += dt
+	a.advanceFade(dt)
+	// Notice a roll before moving the action on: an action that ends in
+	// this frame was still playing when the roll began and its fade must
+	// be taken over too.
 	a.dodge = clamp(in.Roll, 0, 1)
+	a.advanceTuck(dt)
+	a.advanceAction(dt)
+	a.advanceStance(in, dt)
+	speed := math.Hypot(in.Forward, in.Right)
+	a.advanceLayerMove(speed, dt)
+	turn := 0.0
+	if a.faced {
+		turn = math.Remainder(in.Facing-a.facing, 2*math.Pi)
+	}
+	a.facing, a.faced = in.Facing, true
+	if math.Abs(turn) > 1e-9 {
+		a.turnFor = turnHold
+	} else {
+		a.turnFor = math.Max(0, a.turnFor-dt)
+	}
+	defer a.advanceFeet(turn, dt)
 	airborne := !in.Ground && !in.Swim
 
 	// A landing: the faster the fall, the deeper the crouch.
@@ -232,6 +343,77 @@ func (a *Animator) Advance(in Input, dt float64) {
 	a.head[1] = toward(a.head[1], clamp(in.LookUp, -maxHeadUp, maxHeadUp), headRate, dt)
 }
 
+// advanceTuck lets a dodge roll take over the action that is going
+// (issue #202), and forgets the action once it and its fade out are over.
+func (a *Animator) advanceTuck(dt float64) {
+	if a.tucked != nil && a.act != a.tucked && a.fade.from != a.tucked {
+		a.tucked, a.tuckW, a.tuckFor = nil, 0, 0
+	}
+	if a.dodge > 0 {
+		a.Tuck()
+	}
+	if a.tucked == nil || a.tuckW >= 1 {
+		return
+	}
+	if a.tuckFor > 0 {
+		a.tuckW = math.Min(1, a.tuckW+dt/a.tuckFor)
+	} else {
+		a.tuckW = 1
+	}
+}
+
+// Tuck lets a dodge roll that has just started take over the action that
+// is going. Ordinarily Advance notices the roll from Input.Roll; a caller
+// whose fixed movement ticks run ahead of animation may call Tuck at the
+// starting tick, so a short roll is not missed between drawn frames.
+func (a *Animator) Tuck() {
+	if a.act != nil && a.tucked == nil {
+		a.tucked, a.tuckW, a.tuckFor = a.act, 0, a.crossfade(a.act.Name, FadeRoll)
+	}
+}
+
+// tuckShare is how far a dodge roll has taken over the action, eased:
+// 0 when it has not, 1 when the action is not seen at all.
+func (a *Animator) tuckShare() float64 {
+	if a.tucked == nil {
+		return 0
+	}
+	return ease(a.tuckW)
+}
+
+// Tucked says whether a dodge roll has taken over the action that is
+// going (issue #202): the action plays on to its end, unseen, and the
+// body shows the roll. A roll that started before the action's hit
+// cancels it: at the hit moment Tucked is true, and the game lands
+// nothing (no harm, no effects, no hold or shake, no carve, no light).
+// What the action's blade draws, such as the swing's trail, stops.
+func (a *Animator) Tucked() bool {
+	return a.act != nil && a.tucked == a.act
+}
+
+// advanceLayerMove moves layerMove toward how far the body moves on foot,
+// at the speed that takes the crossfade time for the whole way: from the
+// stance (or standing) to walking, or back.
+func (a *Animator) advanceLayerMove(speed, dt float64) {
+	target := clamp(speed/moveAt, 0, 1)
+	if target == a.layerMove {
+		return
+	}
+	rest := FadeStand
+	if a.readyW > 0 {
+		rest = a.stanceClip().Name
+	}
+	length := a.crossfade(rest, FadeWalk)
+	if target < a.layerMove {
+		length = a.crossfade(FadeWalk, rest)
+	}
+	if step := dt / length; length > 0 && math.Abs(target-a.layerMove) > step {
+		a.layerMove += math.Copysign(step, target-a.layerMove)
+	} else {
+		a.layerMove = target
+	}
+}
+
 // ease turns a blend that starts suddenly into one that starts and ends
 // gently. It takes and returns 0 to 1.
 func ease(x float64) float64 {
@@ -268,6 +450,28 @@ func (l *limbs) mix(o *limbs, share float64) {
 	l.lean += (o.lean - l.lean) * share
 	l.twist += (o.twist - l.twist) * share
 	l.hipTwist += (o.hipTwist - l.hipTwist) * share
+}
+
+// mixMasked is mix for a body that does an action: each limb takes the
+// share less the weight the action's mask gives its bone, times keep, so
+// a bone the action keeps (weight 1) does not move while keep is 1, and
+// every bone takes the whole share at keep 0.
+func (l *limbs) mixMasked(o *limbs, share float64, clip string, keep float64) {
+	tucks := func(bone string) float64 { return share * (1 - MaskWeight(clip, bone)*keep) }
+	each := func(dst, src *[2]float64, right, left string) {
+		for i, bone := range [2]string{right, left} {
+			dst[i] += (src[i] - dst[i]) * tucks(bone)
+		}
+	}
+	each(&l.hip, &o.hip, "thigh_r", "thigh_l")
+	each(&l.hipOut, &o.hipOut, "thigh_r", "thigh_l")
+	each(&l.knee, &o.knee, "shin_r", "shin_l")
+	each(&l.arm, &o.arm, "upper_arm_r", "upper_arm_l")
+	each(&l.armOut, &o.armOut, "upper_arm_r", "upper_arm_l")
+	each(&l.elbow, &o.elbow, "forearm_r", "forearm_l")
+	l.lean += (o.lean - l.lean) * tucks("torso")
+	l.twist += (o.twist - l.twist) * tucks("torso")
+	l.hipTwist += (o.hipTwist - l.hipTwist) * tucks("pelvis")
 }
 
 // A leg's stride is drawn from life, not from a sine wave. It is eight
@@ -457,6 +661,13 @@ func (b Body) reach(hip, out, knee float64) float64 {
 
 // Pose returns the character's pose now.
 func (a *Animator) Pose() Pose {
+	p := a.poseFK()
+	a.plantLegs(&p)
+	return p
+}
+
+// poseFK is the pose before the planted feet move the legs.
+func (a *Animator) poseFK() Pose {
 	l := a.stride()
 
 	// A landing crouch: the thighs come forward and the knees fold, so the
@@ -511,21 +722,37 @@ func (a *Animator) Pose() Pose {
 	grounded += lift * a.moving * a.run() * math.Abs(a.ahead) * (1 - clamp(a.crouch, 0, 1))
 	p.Hips = grounded + (b.HipHeight()-grounded)*free
 
+	// How far the body moves for the layer mask: on foot, in the air, or
+	// tucked in a dodge roll. Standing still it is 0, and every clip is
+	// laid as keyed.
+	tuck := 0.0
+	if a.dodge > 0 {
+		tuck = math.Sin(math.Pi * a.dodge)
+	}
+	move := math.Max(a.layerMove, math.Max(air, tuck))
+
 	// An action takes the arms; a dodge roll, below, tucks them in over it.
-	a.overlay(&p)
+	a.stance(&p, move)
+	a.overlay(&p, move)
 
 	// A dodge roll: the body tucks into a ball, low to the ground, and turns
 	// right over. The tuck is gone at both ends, so the roll starts and ends
 	// in whatever pose the body would have anyway.
 	if a.dodge > 0 {
-		tuck := math.Sin(math.Pi * a.dodge)
 		ball := limbs{
 			hip: [2]float64{1.45, 1.45}, knee: [2]float64{2.1, 2.1},
 			arm: [2]float64{0.9, 0.9}, elbow: [2]float64{1.7, 1.7},
 			hipOut: [2]float64{0.1, 0.1}, armOut: [2]float64{0.15, 0.15}, lean: 0.75,
 		}
 		now := limbs{hip: p.Hip, hipOut: p.HipOut, knee: p.Knee, arm: p.Arm, armOut: p.ArmOut, elbow: p.Elbow, lean: p.Lean, twist: p.Twist, hipTwist: p.HipTwist}
-		now.mix(&ball, tuck)
+		if a.act == nil {
+			now.mix(&ball, tuck)
+		} else {
+			// The roll takes the action over: while it crossfades, the
+			// bones the action's mask keeps tuck only as far as the roll
+			// has taken it; then the whole body tucks.
+			now.mixMasked(&ball, tuck, a.act.Name, 1-a.tuckShare())
+		}
 		p.Hip, p.HipOut, p.Knee, p.Arm, p.ArmOut, p.Elbow, p.Lean, p.Twist, p.HipTwist = now.hip, now.hipOut, now.knee, now.arm, now.armOut, now.elbow, now.lean, now.twist, now.hipTwist
 		p.Hips += (rollHeight*b.HipHeight() - p.Hips) * tuck
 		// The tuck changes the legs after their ground clearance was found.

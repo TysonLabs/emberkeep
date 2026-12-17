@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"github.com/TysonLabs/emberkeep/internal/carve"
 	"math"
 	"testing"
 
@@ -138,13 +139,19 @@ func TestGoingToTheGroundsAndBack(t *testing.T) {
 		t.Errorf("players in two worlds heard of each other: %v, %v", a, b)
 	}
 
-	// A blow lands on the target, and only she hears.
-	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: GroundsStartYaw})
+	// A blow carves the sand under the blade's tip and lands on the
+	// target, and only she hears.
+	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: GroundsStartYaw, Seed: 9})
 	s.Tick(1)
 	swing := combat.SwordAndShield.Basic.Harm
-	if got := s.Events(ann.who); len(got) != 1 || got[0] != (proto.Hurt{ID: dummy.ID, By: ann.who, Harm: swing, Health: dummyHealth - swing}) {
+	got := s.Events(ann.who)
+	carved, _ := got[0].(proto.Carved)
+	if len(got) != 2 || carved.World != proto.Grounds || carved.Seed != 9 || len(carved.Cells) == 0 ||
+		got[1] != (proto.Hurt{ID: dummy.ID, By: ann.who, Harm: swing, Health: dummyHealth - swing}) {
 		t.Errorf("her blow: %v", got)
 	}
+	made := buildGrounds()
+	carve.Apply(made, carved.Cells)
 	if got := s.Events(bob.who); len(got) != 0 {
 		t.Errorf("Bob heard of a blow in another world: %v", got)
 	}
@@ -160,8 +167,8 @@ func TestGoingToTheGroundsAndBack(t *testing.T) {
 			t.Errorf("%T changed %d blocks", r, n)
 		}
 	}
-	if got := s.Events(ann.who); len(got) != 0 || !s.Grounds().Same(buildGrounds()) {
-		t.Errorf("building in the grounds: told %v; the grounds are as made: %v", got, s.Grounds().Same(buildGrounds()))
+	if got := s.Events(ann.who); len(got) != 0 || !s.Grounds().Same(made) {
+		t.Errorf("building in the grounds: told %v; the grounds are as made and carved: %v", got, s.Grounds().Same(made))
 	}
 
 	// Bob comes too: each is told of the other, and of her weapon.

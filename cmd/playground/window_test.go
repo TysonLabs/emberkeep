@@ -173,9 +173,32 @@ func TestViewerKeepsTheSameItemWhenNamesAreDuplicated(t *testing.T) {
 }
 
 func TestAnItemNeedsASheet(t *testing.T) {
-	err := show("", false, "1", "stand", "body", "Plain sword", "own", 1, "")
+	err := show("", false, "1", "stand", "body", "Plain sword", "own", 1, "", nil, ".", false, false, false, thirdView, false, onionOff, preview{}, false, nil, frameOptions{}, windowExtras{})
 	if err == nil || !strings.Contains(err.Error(), "-out") {
 		t.Fatalf("-item without -out gave %v", err)
+	}
+}
+
+func TestHomeRestartsTheWholeHitPreview(t *testing.T) {
+	v := viewer{fx: onGrass, paused: true}
+	v.clip = newClipWith(pose.Motions["slam"], pose.Standard, onGrass)
+	v.clock = pose.Slam.HitTime() + tick
+	v.show(v.clip.at(v.clock))
+	if v.mo.struck == neverStruck {
+		t.Fatal("the setup did not reach the hit")
+	}
+	v.restart()
+	pieces, puffs, flashes := v.mo.thrown.Counts()
+	if v.clock != 0 || v.paused || v.mo.struck != neverStruck || pieces+puffs+flashes != 0 {
+		t.Errorf("Home left clock %v, paused %v, struck %v, effects %d/%d/%d", v.clock, v.paused, v.mo.struck, pieces, puffs, flashes)
+	}
+}
+
+func TestACreatureRefusesTheHitPreview(t *testing.T) {
+	v := viewer{beast: creature.Animator{Kind: creature.Cinderhound}}
+	v.preview(onGrass)
+	if v.fx.on {
+		t.Error("E enabled the hit preview for a creature")
 	}
 }
 
@@ -195,6 +218,51 @@ func TestViewerStartsAnActionWithoutAnInitialRest(t *testing.T) {
 	}
 	if act, _, _, _ := v.anim.Acting(); act != pose.Slash {
 		t.Error("the slash is not visible when -snap saves the window")
+	}
+}
+
+// Playing does not stop at marks as stepping does. The readout still shows
+// HIT on the one frame that crosses the hit, for every action with a hit,
+// though the hit falls between frames.
+func TestPlayingShowsTheHitAtSixtyFramesPerSecond(t *testing.T) {
+	for name, a := range pose.Actions {
+		if a.Reach <= 0 {
+			continue
+		}
+		v := viewer{clip: newClip(pose.Motions[name], pose.Standard)}
+		hits := 0
+		for range int(a.Length()/stepTime) + 2 {
+			v.advance(stepTime)
+			if _, hit := v.phase(); hit {
+				hits++
+			}
+		}
+		if hits != 1 {
+			t.Errorf("playing %s at 60 frames per second showed HIT on %d frames", name, hits)
+		}
+	}
+}
+
+// Stopped on a frame playing reached, ten steps on and ten back come back
+// to it, and stepping shows HIT on the hit alone, even with a key in the
+// hit's frame.
+func TestSteppingFromAPlayedFrameComesBack(t *testing.T) {
+	v := viewer{clip: newClip(pose.Motions["slash"], pose.Standard)}
+	for range 20 {
+		v.advance(stepTime)
+	}
+	at := v.clock
+	for range 10 {
+		v.clock = v.clip.stepFrom(v.clock, false)
+	}
+	for range 10 {
+		v.clock = v.clip.stepFrom(v.clock, true)
+	}
+	if math.Abs(v.clock-at) > nearly {
+		t.Errorf("from %v, ten on and ten back is %v", at, v.clock)
+	}
+	if _, hit := v.phase(); !hit {
+		t.Errorf("back on the played frame %v that crossed the hit, HIT is gone", at)
 	}
 }
 
@@ -225,7 +293,7 @@ func TestTheCameraStaysWithinItsLimits(t *testing.T) {
 	}
 	for _, far := range [][3]float64{{1e4, 1e7, 500}, {-1e4, -1e7, -500}, {3, -2, 0.4}} {
 		got := c.moved(far[0], far[1], far[2])
-		if !(got.angle >= 0 && got.angle < 360) || !(got.rise >= -0.05 && got.rise <= 1.5) || !(got.zoom >= 0.25 && got.zoom <= 4) {
+		if !(got.angle >= 0 && got.angle < 360) || !(got.rise >= minRise && got.rise <= maxRise) || !(got.zoom >= minZoom && got.zoom <= 4) {
 			t.Errorf("after moving by %v the camera is %+v", far, got)
 		}
 	}
@@ -262,19 +330,23 @@ func TestViewerFollowsACreature(t *testing.T) {
 		t.Fatalf("a character starts in %q of %d", v.motions[v.motion], len(v.motions))
 	}
 	v.motion = at("walk")
+	v.fx = onGrass
 	v.model = 1
 	v.follow()
 	if v.motions[v.motion] != "walk" || len(v.motions) != len(creature.Motions) || v.beast.Kind != creature.Cinderhound {
 		t.Fatalf("the hound is in %q of %d", v.motions[v.motion], len(v.motions))
 	}
+	if v.fx.on {
+		t.Error("the character's hit preview stayed on for the creature")
+	}
 	v.nextHold()
 	if v.hold != ownItems {
 		t.Errorf("W changed a creature's hold choice to %d", v.hold)
 	}
-	v.motion = at("bite")
+	v.motion = at("attack")
 	v.start()
-	if act, _, _ := v.beast.Biting(); act == nil {
-		t.Error("the window does not open on the bite")
+	if act, _, _ := v.beast.Attacking(); act == nil {
+		t.Error("the window does not open on the attack")
 	}
 	for i := 0; i < 400; i++ {
 		v.advance(stepTime)
@@ -282,7 +354,7 @@ func TestViewerFollowsACreature(t *testing.T) {
 	if v.clock <= 0 || v.rest < 0 {
 		t.Error("the hound did not move on")
 	}
-	// A character has no bite: it stands.
+	// A character has no creature's attack: it stands.
 	v.model = 0
 	v.follow()
 	v.nextHold()

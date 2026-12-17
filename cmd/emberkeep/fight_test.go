@@ -4,6 +4,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -164,34 +165,39 @@ func TestTheShapeOnTheGround(t *testing.T) {
 	g.fight.Aim(1)
 	g.turned = 0 // facing +X
 	s := g.cover()
-	if s == nil || len(s.squares) == 0 || s.colour != aimColour || s.side != coverStep {
+	if s == nil || len(s.Squares) == 0 || s.Colour != impact.WithShare(impact.Friendly, impact.AimFill) || s.Side != impact.Step {
 		t.Fatalf("the aimed slam shows %+v", s)
 	}
-	far := 0.0
-	for _, q := range s.squares {
+	// It is a straight strip: as long as the slam reaches, and as wide as
+	// it is, on both sides of the facing line.
+	far, left, right := 0.0, 0.0, 0.0
+	for _, q := range s.Squares {
 		if q[1] != 11 {
 			t.Fatalf("a square is at a height of %v, and the floor is at 11", q[1])
 		}
-		dx, dz := float64(q[0])+coverStep/2-g.eye[0], float64(q[2])+coverStep/2-g.eye[2]
+		dx, dz := float64(q[0])+impact.Step/2-g.eye[0], float64(q[2])+impact.Step/2-g.eye[2]
 		if dx < 0 || !pose.Slam.Hits(pose.Slam.Reach, dx, dz) {
 			t.Fatalf("the square at %v, %v is not in front and in reach", dx, dz)
 		}
-		far = math.Max(far, math.Hypot(dx, dz))
+		far, left, right = math.Max(far, dx), math.Min(left, dz), math.Max(right, dz)
 	}
-	if far < pose.Slam.Reach-coverStep {
+	if far < pose.Slam.Reach-impact.Step {
 		t.Errorf("the shape ends at %v, and the slam reaches %v", far, pose.Slam.Reach)
+	}
+	if half := pose.Slam.Wide / 2; right < half-impact.Step || left > -half+impact.Step {
+		t.Errorf("the shape goes from %v to %v across, and the slam is %v wide", left, right, pose.Slam.Wide)
 	}
 	// A step up is covered at its own height; a deep pit and what is past
 	// the edge of the ground are left out.
-	whole := len(s.squares)
+	whole := len(s.Squares)
 	g.valley.Set(ownX+2, 11, ownZ, world.Stone)
 	for y := 0; y <= 10; y++ {
 		g.valley.Set(ownX+1, y, ownZ+1, world.Air)
 	}
 	s = g.cover()
 	step, pit := false, false
-	for _, q := range s.squares {
-		x, z := int(math.Floor(float64(q[0])+coverStep/2)), int(math.Floor(float64(q[2])+coverStep/2))
+	for _, q := range s.Squares {
+		x, z := int(math.Floor(float64(q[0])+impact.Step/2)), int(math.Floor(float64(q[2])+impact.Step/2))
 		if x == ownX+2 && z == ownZ {
 			step = step || q[1] == 12
 			if q[1] != 12 {
@@ -200,18 +206,18 @@ func TestTheShapeOnTheGround(t *testing.T) {
 		}
 		pit = pit || (x == ownX+1 && z == ownZ+1)
 	}
-	if !step || pit || len(s.squares) >= whole {
-		t.Errorf("a step covered: %v; a pit covered: %v; %d squares of %d", step, pit, len(s.squares), whole)
+	if !step || pit || len(s.Squares) >= whole {
+		t.Errorf("a step covered: %v; a pit covered: %v; %d squares of %d", step, pit, len(s.Squares), whole)
 	}
 	// A blow under way shows its own shape, bright when it lands.
 	g = fighter()
 	g.mode = fighting
 	g.attack()
-	if s := g.cover(); s == nil || s.colour != blowColour {
+	if s := g.cover(); s == nil || s.Colour != impact.WithShare(impact.Friendly, impact.BlowFill) {
 		t.Fatalf("a swing under way shows %+v", s)
 	}
 	g.pass(pose.Slash.HitTime() + 0.02)
-	if s := g.cover(); s == nil || s.colour != hitColour {
+	if s := g.cover(); s == nil || s.Colour != impact.WithShare(impact.Friendly, impact.HitFill) {
 		t.Errorf("at the hit the shape is %+v", s)
 	}
 	g.pass(pose.Slash.Length())
@@ -224,6 +230,53 @@ func TestTheShapeOnTheGround(t *testing.T) {
 	if g.cover() != nil {
 		t.Error("a shape shows under a flying body")
 	}
+}
+
+// TestTheShapeFlashesOnRelease checks issue #167: the pale line of the
+// player's own shape is the normal width while a skill is aimed, wide when
+// it is released, and back to normal after the hold and the fade. A cancel
+// gives no flash.
+func TestTheShapeFlashesOnRelease(t *testing.T) {
+	g := fighter()
+	g.mode = fighting
+	g.fight.Aim(1)
+	if s := g.cover(); s == nil || s.Pale != impact.EdgeWidth {
+		t.Fatalf("the aimed slam shows a pale line %v, want the normal pale line", paleOf(s))
+	}
+	// A cancel: right-click and Esc both put the aim away. Nothing
+	// shows, so nothing flashes.
+	g.fight.PutAway()
+	if s := g.cover(); s != nil {
+		t.Fatalf("a cancelled aim shows %+v", paleOf(s))
+	}
+	// The release: the slam fires, and its line is wide at once.
+	g.fight.Aim(1)
+	if !g.attack() {
+		t.Fatal("the aimed click started nothing")
+	}
+	if s := g.cover(); s == nil || s.Pale != impact.ReleaseLine || impact.ReleaseLine <= impact.EdgeWidth {
+		t.Fatalf("at the release the slam shows a pale line %v, want a pale line %v wide", paleOf(s), impact.ReleaseLine)
+	}
+	g.pass(impact.ReleaseHold + impact.ReleaseFade + 0.02)
+	if s := g.cover(); s == nil || s.Pale != impact.EdgeWidth {
+		t.Errorf("after the flash the slam shows a pale line %v, want the normal pale line", paleOf(s))
+	}
+	// The swing has no aim: it flashes on its press.
+	g.pass(pose.Slam.Length())
+	if !g.attack() {
+		t.Fatal("a click started nothing")
+	}
+	if s := g.cover(); s == nil || s.Pale != impact.ReleaseLine {
+		t.Errorf("at its press the swing shows a pale line %v, want a pale line %v wide", paleOf(s), impact.ReleaseLine)
+	}
+}
+
+// paleOf gives the width of a shape's pale line, or -1 for no shape.
+func paleOf(s *impact.Shape) float32 {
+	if s == nil {
+		return -1
+	}
+	return s.Pale
 }
 
 func TestTheGroundNearTheFeet(t *testing.T) {
@@ -253,4 +306,39 @@ func TestTheGroundNearTheFeet(t *testing.T) {
 			t.Errorf("%s: %v, %v; want %v, %v", c.name, got, has, c.want, c.wantHas)
 		}
 	}
+}
+
+// Issue #83: pressing the slam's key while it waits must not aim it. The
+// steps are the playtest's: fighting mode, 1, a click, then 1 again while
+// the slot counts down.
+func TestTheSlamsKeyDoesNothingWhileItWaits(t *testing.T) {
+	g := fighter()
+	g.mode = fighting
+	if !g.fight.Aim(1) || !g.attack() {
+		t.Fatal("the slam could not be aimed and used")
+	}
+	wait := combat.SwordAndShield.Skills[0].Wait
+	for _, after := range []float64{0.5, wait / 2, wait - 0.2} {
+		g.pass(after - g.waited(1))
+		if left, _ := g.fight.Waiting(1); left <= 0 {
+			t.Fatalf("at %v s the slam no longer waits", after)
+		}
+		if g.fight.Aim(1) {
+			t.Errorf("at %v s, while it waits, 1 aims the slam", after)
+		}
+		if s, _ := g.fight.Aimed(); s != nil {
+			t.Errorf("at %v s, while it waits, a skill shows as aimed", after)
+		}
+	}
+	// Once the wait is over, 1 aims it again.
+	g.pass(1)
+	if !g.fight.Aim(1) {
+		t.Error("the slam cannot be aimed after its wait")
+	}
+}
+
+// waited gives how long skill n has waited so far.
+func (g *game) waited(n int) float64 {
+	left, _ := g.fight.Waiting(n)
+	return g.fight.Weapon().Skills[n-1].Wait - left
 }

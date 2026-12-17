@@ -1,0 +1,1399 @@
+{
+  "$schema_version": 1,
+  "quality": {
+    "high": {
+      "debris_per_hit": 30,
+      "debris_on_screen": 300,
+      "puffs_on_screen": 64,
+      "bits_on_screen": 120
+    },
+    "low": {
+      "debris_per_hit": 12,
+      "debris_on_screen": 96,
+      "puffs_on_screen": 24,
+      "bits_on_screen": 40
+    },
+    "off": {
+      "debris_per_hit": 0,
+      "debris_on_screen": 0,
+      "puffs_on_screen": 8,
+      "bits_on_screen": 0
+    }
+  },
+  "cap_shrink_ms": 300,
+  "debris": {
+    "edge_shade": 0.55
+  },
+  "in_telegraph": {
+    "dust_opacity_most": 0.3,
+    "debris_share": 0.6,
+    "sparks": false,
+    "ground_flash": false
+  },
+  "moves": {
+    "brambleback_roll": {
+      "at_blocks": [
+        0,
+        0
+      ],
+      "extras": "none",
+      "emitters": [
+        {
+          "kind": "debris",
+          "count": 30,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.5
+          ],
+          "aim": "sides",
+          "spread_degrees": 40,
+          "out_blocks_s": [
+            1,
+            2
+          ],
+          "up_blocks_s": [
+            1.5,
+            2.5
+          ],
+          "gravity_blocks_s2": 20,
+          "bounce_shares": [
+            0.3
+          ],
+          "life_ms": [
+            1200,
+            1200
+          ],
+          "shrink_ms": 400,
+          "spin_turns_s": 1.5,
+          "size_blocks": [
+            0.125,
+            0.125,
+            0.125
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "ground",
+          "opacity": 1,
+          "brightness_jitter": 0.08,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "cinderhound_skid": {
+      "at_blocks": [
+        0,
+        0
+      ],
+      "extras": "none",
+      "emitters": [
+        {
+          "kind": "debris",
+          "count": 12,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.5
+          ],
+          "aim": "back",
+          "spread_degrees": 25,
+          "out_blocks_s": [
+            2,
+            3.5
+          ],
+          "up_blocks_s": [
+            1,
+            2
+          ],
+          "gravity_blocks_s2": 20,
+          "bounce_shares": [
+            0.3
+          ],
+          "life_ms": [
+            1000,
+            1000
+          ],
+          "shrink_ms": 300,
+          "spin_turns_s": 1.5,
+          "size_blocks": [
+            0.125,
+            0.125,
+            0.125
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "ground",
+          "opacity": 1,
+          "brightness_jitter": 0.08,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "dodge_end": {
+      "at_blocks": [
+        0,
+        0
+      ],
+      "extras": "none",
+      "emitters": [
+        {
+          "kind": "dust",
+          "count": 2,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.2
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            450,
+            450
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            0.8,
+            1.3
+          ],
+          "rise_blocks": 0.2,
+          "colour": "ground",
+          "opacity": 0.85,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "dodge_start": {
+      "at_blocks": [
+        -0.4,
+        0
+      ],
+      "extras": "none",
+      "emitters": [
+        {
+          "kind": "dust",
+          "count": 3,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.2
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            450,
+            450
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            0.8,
+            1.3
+          ],
+          "rise_blocks": 0.2,
+          "colour": "ground",
+          "opacity": 0.85,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "slam": {
+      "at_blocks": [
+        0,
+        0
+      ],
+      "extras": "slam",
+      "emitters": [
+        {
+          "kind": "debris",
+          "count": 18,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            1
+          ],
+          "aim": "facing",
+          "spread_degrees": 180,
+          "bias_share": 0.7,
+          "bias_degrees": 70,
+          "out_blocks_s": [
+            2,
+            4
+          ],
+          "up_blocks_s": [
+            3,
+            5
+          ],
+          "gravity_blocks_s2": 20,
+          "bounce_shares": [
+            0.35,
+            0.2
+          ],
+          "life_ms": [
+            1500,
+            1500
+          ],
+          "shrink_ms": 500,
+          "spin_turns_s": 1.5,
+          "size_blocks": [
+            0.125,
+            0.125,
+            0.125
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "ground",
+          "opacity": 1,
+          "brightness_jitter": 0.08,
+          "delay_ms": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "debris",
+          "count": 12,
+          "from": "disc",
+          "radius_blocks": [
+            1,
+            1.75
+          ],
+          "aim": "facing",
+          "spread_degrees": 180,
+          "bias_share": 0.7,
+          "bias_degrees": 70,
+          "out_blocks_s": [
+            1,
+            2.5
+          ],
+          "up_blocks_s": [
+            1.5,
+            2.5
+          ],
+          "gravity_blocks_s2": 20,
+          "bounce_shares": [
+            0.35,
+            0.2
+          ],
+          "life_ms": [
+            1500,
+            1500
+          ],
+          "shrink_ms": 500,
+          "spin_turns_s": 1.5,
+          "size_blocks": [
+            0.125,
+            0.125,
+            0.125
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "ground",
+          "opacity": 1,
+          "brightness_jitter": 0.08,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "slam_target": {
+      "at_blocks": [
+        0,
+        0
+      ],
+      "extras": "none",
+      "emitters": [
+        {
+          "kind": "dust",
+          "count": 2,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.6
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            500,
+            500
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            0.8,
+            1.2
+          ],
+          "rise_blocks": 0.3,
+          "colour": "#FFFFFF",
+          "opacity": 1,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "sproutling_land": {
+      "at_blocks": [
+        0,
+        0
+      ],
+      "extras": "none",
+      "emitters": [
+        {
+          "kind": "debris",
+          "count": 10,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.5
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            1,
+            2
+          ],
+          "up_blocks_s": [
+            1.5,
+            2.5
+          ],
+          "gravity_blocks_s2": 20,
+          "bounce_shares": [
+            0.3
+          ],
+          "life_ms": [
+            1000,
+            1000
+          ],
+          "shrink_ms": 300,
+          "spin_turns_s": 1.5,
+          "size_blocks": [
+            0.125,
+            0.125,
+            0.125
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "ground",
+          "opacity": 1,
+          "brightness_jitter": 0.08,
+          "delay_ms": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "dust",
+          "count": 8,
+          "from": "disc",
+          "radius_blocks": [
+            1.5,
+            1.5
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            600,
+            600
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            0.5,
+            0.9
+          ],
+          "rise_blocks": 0.2,
+          "colour": "ground",
+          "opacity": 0.7,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "swing": {
+      "at_blocks": [
+        1.6,
+        0.4
+      ],
+      "extras": "swing",
+      "emitters": [
+        {
+          "kind": "debris",
+          "count": 8,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.25
+          ],
+          "aim": "away",
+          "spread_degrees": 35,
+          "out_blocks_s": [
+            1.5,
+            3
+          ],
+          "up_blocks_s": [
+            2.5,
+            3.5
+          ],
+          "gravity_blocks_s2": 20,
+          "bounce_shares": [
+            0.3
+          ],
+          "life_ms": [
+            900,
+            900
+          ],
+          "shrink_ms": 300,
+          "spin_turns_s": 1.5,
+          "size_blocks": [
+            0.125,
+            0.125,
+            0.125
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "ground",
+          "opacity": 1,
+          "brightness_jitter": 0.08,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "swing_target": {
+      "at_blocks": [
+        0,
+        0
+      ],
+      "extras": "none",
+      "emitters": [
+        {
+          "kind": "dust",
+          "count": 2,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.6
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            500,
+            500
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            0.8,
+            1.2
+          ],
+          "rise_blocks": 0.3,
+          "colour": "#FFFFFF",
+          "opacity": 1,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "materials": {
+    "brick": {
+      "blocks": [
+        "Brick"
+      ],
+      "swing": [
+        {
+          "kind": "spark",
+          "count": 6,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.2
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            5,
+            8
+          ],
+          "up_blocks_s": [
+            0.5,
+            2.5
+          ],
+          "gravity_blocks_s2": 8,
+          "life_ms": [
+            180,
+            260
+          ],
+          "size_blocks": [
+            0.02,
+            0.15,
+            0
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "#FFF4DC",
+          "tail_colour": "#F2C14E",
+          "opacity": 1,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ],
+      "slam": [
+        {
+          "kind": "spark",
+          "count": 14,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.2
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            5,
+            8
+          ],
+          "up_blocks_s": [
+            0.5,
+            2.5
+          ],
+          "gravity_blocks_s2": 8,
+          "life_ms": [
+            180,
+            260
+          ],
+          "size_blocks": [
+            0.02,
+            0.15,
+            0
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "#FFF4DC",
+          "tail_colour": "#F2C14E",
+          "opacity": 1,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "dirt": {
+      "blocks": [
+        "Dirt"
+      ],
+      "swing": [
+        {
+          "kind": "dust",
+          "count": 2,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.3
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            550,
+            550
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            0.8,
+            1.4
+          ],
+          "rise_blocks": 0.3,
+          "colour": "ground",
+          "opacity": 0.75,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ],
+      "slam": [
+        {
+          "kind": "dust",
+          "count": 8,
+          "from": "disc",
+          "radius_blocks": [
+            0.3,
+            0.3
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            550,
+            550
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            0.8,
+            1.4
+          ],
+          "rise_blocks": 0.3,
+          "colour": "ground",
+          "opacity": 0.75,
+          "delay_ms": [
+            18,
+            158
+          ],
+          "wave_blocks_s": 6
+        }
+      ]
+    },
+    "grass": {
+      "blocks": [
+        "Grass"
+      ],
+      "swing": [
+        {
+          "kind": "blade",
+          "count": 5,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.5
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0.5,
+            1.5
+          ],
+          "up_blocks_s": [
+            2,
+            3
+          ],
+          "gravity_blocks_s2": 6,
+          "life_ms": [
+            1200,
+            1200
+          ],
+          "size_blocks": [
+            0.05,
+            0.25,
+            0
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "ground",
+          "opacity": 1,
+          "brightness_jitter": 0.1,
+          "flutter_degrees_s": 30,
+          "delay_ms": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "dust",
+          "count": 1,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.3
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            600,
+            600
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            0.8,
+            1.4
+          ],
+          "rise_blocks": 0.3,
+          "colour": "ground",
+          "opacity": 0.7,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ],
+      "slam": [
+        {
+          "kind": "blade",
+          "count": 14,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.5
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0.5,
+            1.5
+          ],
+          "up_blocks_s": [
+            2,
+            3
+          ],
+          "gravity_blocks_s2": 6,
+          "life_ms": [
+            1200,
+            1200
+          ],
+          "size_blocks": [
+            0.05,
+            0.25,
+            0
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "ground",
+          "opacity": 1,
+          "brightness_jitter": 0.1,
+          "flutter_degrees_s": 30,
+          "delay_ms": [
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "dust",
+          "count": 6,
+          "from": "disc",
+          "radius_blocks": [
+            0.3,
+            0.3
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            600,
+            600
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            0.8,
+            1.4
+          ],
+          "rise_blocks": 0.3,
+          "colour": "ground",
+          "opacity": 0.7,
+          "delay_ms": [
+            18,
+            158
+          ],
+          "wave_blocks_s": 6
+        }
+      ]
+    },
+    "metal": {
+      "blocks": [],
+      "swing": [
+        {
+          "kind": "spark",
+          "count": 9,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.2
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            6,
+            10
+          ],
+          "up_blocks_s": [
+            0.5,
+            2.5
+          ],
+          "gravity_blocks_s2": 8,
+          "life_ms": [
+            200,
+            300
+          ],
+          "size_blocks": [
+            0.02,
+            0.15,
+            0
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "#EAF6FF",
+          "tail_colour": "#A9D8FF",
+          "opacity": 1,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ],
+      "slam": [
+        {
+          "kind": "spark",
+          "count": 20,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.2
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            6,
+            10
+          ],
+          "up_blocks_s": [
+            0.5,
+            2.5
+          ],
+          "gravity_blocks_s2": 8,
+          "life_ms": [
+            200,
+            300
+          ],
+          "size_blocks": [
+            0.02,
+            0.15,
+            0
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "#EAF6FF",
+          "tail_colour": "#A9D8FF",
+          "opacity": 1,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "sand": {
+      "blocks": [
+        "Sand"
+      ],
+      "swing": [
+        {
+          "kind": "dust",
+          "count": 2,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.3
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            600,
+            600
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            0.8,
+            1.4
+          ],
+          "rise_blocks": 0.3,
+          "colour": "ground",
+          "opacity": 0.7,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ],
+      "slam": [
+        {
+          "kind": "dust",
+          "count": 10,
+          "from": "disc",
+          "radius_blocks": [
+            0.3,
+            0.3
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            600,
+            600
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            0.8,
+            1.4
+          ],
+          "rise_blocks": 0.3,
+          "colour": "ground",
+          "opacity": 0.7,
+          "delay_ms": [
+            18,
+            158
+          ],
+          "wave_blocks_s": 6
+        }
+      ]
+    },
+    "snow": {
+      "blocks": [],
+      "swing": [
+        {
+          "kind": "dust",
+          "count": 3,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.3
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            700,
+            700
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            1,
+            1.6
+          ],
+          "rise_blocks": 0.4,
+          "colour": "#F4FAFF",
+          "opacity": 0.8,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ],
+      "slam": [
+        {
+          "kind": "dust",
+          "count": 12,
+          "from": "disc",
+          "radius_blocks": [
+            0.3,
+            0.3
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            0,
+            0
+          ],
+          "up_blocks_s": [
+            0,
+            0
+          ],
+          "gravity_blocks_s2": 0,
+          "life_ms": [
+            700,
+            700
+          ],
+          "size_blocks": [
+            0,
+            0,
+            0
+          ],
+          "grow_blocks": [
+            1,
+            1.6
+          ],
+          "rise_blocks": 0.4,
+          "colour": "#F4FAFF",
+          "opacity": 0.8,
+          "delay_ms": [
+            18,
+            158
+          ],
+          "wave_blocks_s": 6
+        }
+      ]
+    },
+    "stone": {
+      "blocks": [
+        "Stone"
+      ],
+      "swing": [
+        {
+          "kind": "spark",
+          "count": 6,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.2
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            5,
+            8
+          ],
+          "up_blocks_s": [
+            0.5,
+            2.5
+          ],
+          "gravity_blocks_s2": 8,
+          "life_ms": [
+            180,
+            260
+          ],
+          "size_blocks": [
+            0.02,
+            0.15,
+            0
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "#FFF4DC",
+          "tail_colour": "#F2C14E",
+          "opacity": 1,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ],
+      "slam": [
+        {
+          "kind": "spark",
+          "count": 14,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.2
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            5,
+            8
+          ],
+          "up_blocks_s": [
+            0.5,
+            2.5
+          ],
+          "gravity_blocks_s2": 8,
+          "life_ms": [
+            180,
+            260
+          ],
+          "size_blocks": [
+            0.02,
+            0.15,
+            0
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "#FFF4DC",
+          "tail_colour": "#F2C14E",
+          "opacity": 1,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "wood": {
+      "blocks": [
+        "Planks",
+        "Log"
+      ],
+      "swing": [
+        {
+          "kind": "splinter",
+          "count": 4,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.3
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            1.5,
+            3
+          ],
+          "up_blocks_s": [
+            2.5,
+            3.5
+          ],
+          "gravity_blocks_s2": 20,
+          "bounce_shares": [
+            0.3
+          ],
+          "life_ms": [
+            900,
+            900
+          ],
+          "shrink_ms": 300,
+          "spin_turns_s": 3,
+          "size_blocks": [
+            0.04,
+            0.04,
+            0.2
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "ground",
+          "opacity": 1,
+          "brightness_jitter": 0.08,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ],
+      "slam": [
+        {
+          "kind": "splinter",
+          "count": 10,
+          "from": "disc",
+          "radius_blocks": [
+            0,
+            0.3
+          ],
+          "aim": "around",
+          "spread_degrees": 180,
+          "out_blocks_s": [
+            1.5,
+            3
+          ],
+          "up_blocks_s": [
+            2.5,
+            3.5
+          ],
+          "gravity_blocks_s2": 20,
+          "bounce_shares": [
+            0.3
+          ],
+          "life_ms": [
+            900,
+            900
+          ],
+          "shrink_ms": 300,
+          "spin_turns_s": 3,
+          "size_blocks": [
+            0.04,
+            0.04,
+            0.2
+          ],
+          "grow_blocks": [
+            0,
+            0
+          ],
+          "colour": "ground",
+          "opacity": 1,
+          "brightness_jitter": 0.08,
+          "delay_ms": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  }
+}

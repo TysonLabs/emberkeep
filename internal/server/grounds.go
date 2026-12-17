@@ -11,7 +11,8 @@ import (
 // The training grounds: a small arena beside the land, with a target to
 // practise on. It is the first world of a server that is not the land.
 // It is made new each time the server starts and is never saved; nothing
-// in it can be built on or broken.
+// in it can be built on or broken. Hits carve the top of its floor, and
+// the floor grows back (carving.go).
 //
 // A player goes there from beside their own hearth, and comes back to
 // where they stood.
@@ -70,6 +71,8 @@ func buildGrounds() *world.World {
 func (s *Server) openGrounds() {
 	s.grounds = buildGrounds()
 	s.spawn(proto.Grounds, proto.Dummy, groundsDummy, -math.Pi/2)
+	s.dummy = s.things[len(s.things)-1]
+	s.openCarving()
 }
 
 // Grounds returns the training grounds, to read.
@@ -94,20 +97,29 @@ func (s *Server) travel(p *player, to int) {
 	default:
 		return
 	}
-	// Those in the world the player leaves see them go.
+	// A player who leaves the grounds leaves the run. Those in the world
+	// the player leaves see them go.
+	s.leaveRun(p)
 	s.tell(p, proto.Gone{Who: p.number})
 	p.blows = nil
+	left := p.in
 	if to == proto.Land {
 		p.pos, p.yaw = p.left, p.leftYaw
 	} else {
 		p.left, p.leftYaw = p.pos, p.yaw
 		p.pos, p.yaw = GroundsStart, GroundsStartYaw
 	}
-	p.in = to
+	p.in, p.prev = to, p.pos
+	if left == proto.Grounds {
+		s.groundsLeft()
+	}
 	stored := w.StoredChunks()
 	p.out = append(p.out, proto.Entered{World: to, At: p.pos, Yaw: p.yaw, Chunks: len(stored)})
 	for _, c := range stored {
 		p.out = append(p.out, proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])})
 	}
 	s.meet(p)
+	if to == proto.Grounds {
+		s.joinGrounds(p)
+	}
 }

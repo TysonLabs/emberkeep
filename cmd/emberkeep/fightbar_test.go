@@ -1,0 +1,165 @@
+package main
+
+import (
+	"bytes"
+	"image/png"
+	"testing"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/combat"
+)
+
+func TestTheFightingBarHoldsTheSwingTheSkillsAndTheDodge(t *testing.T) {
+	row := fightRow(combat.SwordAndShield)
+	want := []fightSlot{
+		{kind: basicSlot, key: "LMB", name: "Swing"},
+		{kind: skillSlot, skill: 1, key: "1", name: "Shield slam"},
+		{kind: dodgeSlot, key: "Shift", name: "Dodge"},
+	}
+	if len(row) != len(want) {
+		t.Fatalf("the bar has %d slots, want %d", len(row), len(want))
+	}
+	for i := range want {
+		if row[i] != want[i] {
+			t.Errorf("slot %d is %+v, want %+v", i, row[i], want[i])
+		}
+	}
+	// With no weapon only the dodge is left: no empty slots are drawn.
+	if row := fightRow(nil); len(row) != 1 || row[0].kind != dodgeSlot {
+		t.Errorf("with no weapon the bar is %+v", row)
+	}
+	g := &game{}
+	g.fight.Hold(combat.SwordAndShield)
+	if g.fightSlots() != 3 {
+		t.Errorf("the game's bar has %d slots", g.fightSlots())
+	}
+}
+
+func TestASlotIsHeldByItsKeyOrThePointer(t *testing.T) {
+	row := fightRow(combat.SwordAndShield)
+	down := map[int32]bool{}
+	keyDown := func(k int32) bool { return down[k] }
+	for i, sl := range row {
+		if sl.held(i, 0, false, keyDown) {
+			t.Errorf("slot %d is held with nothing down", i)
+		}
+		// The pointer's button held on a slot holds it, and no other.
+		if !sl.held(i, i+1, true, keyDown) || sl.held(i, i+2, true, keyDown) {
+			t.Errorf("slot %d does not follow the pointer", i)
+		}
+	}
+	down[rl.KeyOne] = true
+	if !row[1].held(1, 0, false, keyDown) || row[0].held(0, 0, false, keyDown) || row[2].held(2, 0, false, keyDown) {
+		t.Error("key 1 holds the wrong slot")
+	}
+	down = map[int32]bool{rl.KeyLeftShift: true}
+	if !row[2].held(2, 0, false, keyDown) || row[1].held(1, 0, false, keyDown) {
+		t.Error("Shift holds the wrong slot")
+	}
+	// The right Shift does not roll, so it does not hold the dodge.
+	down = map[int32]bool{rl.KeyRightShift: true}
+	if row[2].held(2, 0, false, keyDown) {
+		t.Error("the right Shift holds the dodge")
+	}
+}
+
+func TestTheShieldSlamsSlotShowsItsAimAndItsWait(t *testing.T) {
+	g := &game{}
+	g.fight.Hold(combat.SwordAndShield)
+	sl := fightRow(g.fight.Weapon())[1]
+	if a := g.skillAction(sl, false); a.Aimed || a.Wait != 0 || a.Seconds != 0 || a.Key != "1" || a.Name != "Shield slam" {
+		t.Errorf("ready: %+v", a)
+	}
+	// The slam is aimed first: its key, then the attack button.
+	g.tryAim(1)
+	if a := g.skillAction(sl, false); !a.Aimed {
+		t.Errorf("aimed: %+v", a)
+	}
+	if !g.attack() {
+		t.Fatal("the slam could not be used")
+	}
+	g.fight.Advance(1.5) // 4.5 of 6 s left
+	a := g.skillAction(sl, false)
+	if a.Aimed || a.Seconds != 5 || a.Wait < 0.74 || a.Wait > 0.76 {
+		t.Errorf("waiting: %+v", a)
+	}
+	// A press now is refused: the seconds flash white. With reduced
+	// motion the edge flashes red too, as the slot does not shake.
+	g.tryAim(1)
+	if a := g.skillAction(sl, false); !a.Flash || a.Warn || a.Still {
+		t.Errorf("refused: %+v", a)
+	}
+	if a := g.skillAction(sl, true); !a.Flash || !a.Warn || !a.Still {
+		t.Errorf("refused, reduced motion: %+v", a)
+	}
+	g.refused.pass(refuseFlash)
+	if a := g.skillAction(sl, true); a.Flash || a.Warn {
+		t.Errorf("after the flash: %+v", a)
+	}
+	for left, want := range map[float64]int{0: 0, -1: 0, 0.01: 1, 1: 1, 4.2: 5} {
+		if got := waitSeconds(left); got != want {
+			t.Errorf("%v s left shows %d", left, got)
+		}
+	}
+}
+
+func TestTheDodgesSlotFollowsReducedMotion(t *testing.T) {
+	sl := fightRow(nil)[0]
+	if a, ink := dodgeAction(sl, 0, false); !a.Ready || a.Wait != 0 || ink != ui.Gold || a.Key != "Shift" {
+		t.Errorf("ready: %+v %v", a, ink)
+	}
+	if a, ink := dodgeAction(sl, 0.4, false); a.Ready || a.Wait != 0.4 || a.Seconds != 0 || ink != ui.Gold {
+		t.Errorf("waiting: %+v %v", a, ink)
+	}
+	if a, ink := dodgeAction(sl, 0.4, true); a.Ready || a.Wait != 0 || ink != dodgeDim {
+		t.Errorf("waiting, reduced motion: %+v %v", a, ink)
+	}
+	if a, ink := dodgeAction(sl, 0, true); !a.Ready || ink != ui.Gold {
+		t.Errorf("ready, reduced motion: %+v %v", a, ink)
+	}
+}
+
+func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
+	// The Swing and the Shield slam have pixel-art pictures, 48 by 48;
+	// the Dodge keeps its drawn roll mark.
+	for _, sl := range fightRow(combat.SwordAndShield) {
+		art, ok := iconArt[sl.name]
+		if ok == (sl.kind == dodgeSlot) {
+			t.Errorf("%s: has a picture %v", sl.name, ok)
+		}
+		if !ok {
+			continue
+		}
+		img, err := png.Decode(bytes.NewReader(art))
+		if err != nil {
+			t.Fatalf("%s: %v", sl.name, err)
+		}
+		if b := img.Bounds(); b.Dx() != iconNative || b.Dy() != iconNative {
+			t.Errorf("the %s icon is %v, want 48 by 48", sl.name, b)
+		}
+		if _, _, _, a := img.At(0, 0).RGBA(); a != 0 {
+			t.Errorf("the %s icon has no clear corner", sl.name)
+		}
+	}
+	for _, c := range []struct {
+		scale float32
+		side  float32
+	}{{1, 48}, {1.25, 48}, {1.5, 48}, {2, 96}, {2.5, 96}, {3, 144}, {0.5, 48}} {
+		box := rl.NewRectangle(100*c.scale, 50*c.scale, 48*c.scale, 48*c.scale)
+		r := wholeSteps(box, iconNative)
+		if r.Width != c.side || r.Height != c.side {
+			t.Errorf("at %v the icon is %v across, want %v", c.scale, r.Width, c.side)
+		}
+		if r.X != float32(int(r.X)) || r.Y != float32(int(r.Y)) {
+			t.Errorf("at %v the icon is not on whole pixels: %v", c.scale, r)
+		}
+		if mid := r.X + r.Width/2; mid < box.X+box.Width/2-1 || mid > box.X+box.Width/2+1 {
+			t.Errorf("at %v the icon is not centred: %v in %v", c.scale, r, box)
+		}
+	}
+	if (icons{}).skill("Shield slam") != nil || (icons{}).skill("Swing") != nil {
+		t.Error("an icon was given before the pictures were loaded")
+	}
+}

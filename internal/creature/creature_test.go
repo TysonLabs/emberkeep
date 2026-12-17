@@ -2,11 +2,33 @@ package creature
 
 import (
 	"math"
+	"reflect"
 	"sort"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
+)
+
+// The hound's bones, by name, for the tests.
+var (
+	houndBones = len(Cinderhound.Rig.Bones)
+	houndBody  = boneOf(Cinderhound, "body")
+	houndHead  = boneOf(Cinderhound, "head")
+)
+
+func boneOf(k *Kind, name string) int {
+	i, ok := k.Rig.Find(name)
+	if !ok {
+		panic(name)
+	}
+	return i
+}
+
+// The hound's legs: each bone 18 voxels long, and a pad of 2 below.
+const (
+	houndLeg  = 18.0 / 32
+	houndFoot = 2.0 / 32
 )
 
 // feet gives how high each paw of the hound is above the ground.
@@ -31,29 +53,38 @@ func TestEveryKindIsWellMade(t *testing.T) {
 		if k.Name == "" || k.Note == "" {
 			t.Errorf("%q has no name or no note", k.Name)
 		}
-		if k.Bite != nil && !(k.Bite.HitTime() > k.Bite.WindUp && k.Bite.WindUp >= 0.15 && k.Bite.Reach > 0 && k.Bite.Arc > 0) {
-			t.Errorf("%s: its bite cannot be seen coming, or hits nothing", k.Name)
+		if k.Attack == nil || k.Act.HitTime() != k.Attack.WindUp || k.Act.Length() != k.Attack.RecoverEnd {
+			t.Errorf("%s: it has no attack, or its timeline is not the attack's", k.Name)
+		}
+		if !(k.Over[1] > 0) {
+			t.Errorf("%s: its stars are not over it", k.Name)
 		}
 	}
-	if len(Cinderhound.Rig.Bones) != HoundBones || len(Cinderhound.Legs) != 4 {
+	if len(Sproutling.Rig.Bones) != 5 {
+		t.Errorf("the sproutling has %d bones", len(Sproutling.Rig.Bones))
+	}
+	if len(Cinderhound.Rig.Bones) != 14 || len(Cinderhound.Legs) != 4 || len(Cinderhound.Tail) != 2 || Cinderhound.Head < 0 || Cinderhound.Jaw < 0 {
 		t.Errorf("the hound has %d bones and %d legs", len(Cinderhound.Rig.Bones), len(Cinderhound.Legs))
 	}
 }
 
 func TestCheckFindsAWrongKind(t *testing.T) {
 	for name, spoil := range map[string]func(k *Kind){
-		"no skeleton":       func(k *Kind) { k.Rig = nil },
-		"body out of range": func(k *Kind) { k.Body = 99 },
-		"head out of range": func(k *Kind) { k.Head = -2 },
-		"jaw out of range":  func(k *Kind) { k.Jaw = HoundBones },
-		"tail out of range": func(k *Kind) { k.Tail = []int{-1} },
-		"leg out of range":  func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 50, Fold: 1}} },
-		"leg with no fold":  func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 2}} },
-		"leg out of time":   func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 2, Fold: 1, Walk: 1.5}} },
-		"leg bent too far":  func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 2, Fold: 1, Rest: [2]float64{math.NaN(), 0}}} },
-		"no height":         func(k *Kind) { k.Stand = 0 },
-		"no speed":          func(k *Kind) { k.Trot = math.NaN() },
-		"a bite of no time": func(k *Kind) { k.Bite = &pose.Action{WindUp: 0.2, Recover: 0.2} },
+		"no skeleton":          func(k *Kind) { k.Rig = nil },
+		"body out of range":    func(k *Kind) { k.Body = 99 },
+		"head out of range":    func(k *Kind) { k.Head = -2 },
+		"jaw out of range":     func(k *Kind) { k.Jaw = houndBones },
+		"tail out of range":    func(k *Kind) { k.Tail = []int{-1} },
+		"leg out of range":     func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 50, Fold: 1}} },
+		"leg with no fold":     func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 2}} },
+		"leg out of time":      func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 2, Fold: 1, Walk: 1.5}} },
+		"leg bent too far":     func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 2, Fold: 1, Rest: [2]float64{math.NaN(), 0}}} },
+		"no height":            func(k *Kind) { k.Stand = 0 },
+		"no speed":             func(k *Kind) { k.Trot = math.NaN() },
+		"a clip and no attack": func(k *Kind) { k.Attack = nil },
+		"a wrong attack":       func(k *Kind) { k.Attack = &Attack{Name: "none"} },
+		"a clip not its own":   func(k *Kind) { k.AttackClip = Sproutling.AttackClip },
+		"bones not its rig's":  func(k *Kind) { k.Bones = k.Bones[1:] },
 	} {
 		k := *Cinderhound
 		spoil(&k)
@@ -62,14 +93,17 @@ func TestCheckFindsAWrongKind(t *testing.T) {
 		}
 	}
 	k := *Cinderhound
-	k.Head, k.Jaw, k.Tail, k.Bite = -1, -1, nil, nil
+	k.Head, k.Jaw, k.Tail, k.Attack, k.AttackClip, k.Act = -1, -1, nil, nil, nil, nil
 	if err := k.Check(); err != nil {
-		t.Errorf("a creature with no head, jaw, tail or bite: %v", err)
+		t.Errorf("a creature with no head, jaw, tail or attack: %v", err)
 	}
 	a := Animator{Kind: &k}
 	a.Settle(Motions["walk"])
-	if s, _ := a.Stance(nil); len(s) != HoundBones || a.StartBite() {
-		t.Error("a creature with no head moved wrongly, or bit")
+	if s, _ := a.Stance(nil); len(s) != houndBones || a.StartAttack() {
+		t.Error("a creature with no head moved wrongly, or attacked")
+	}
+	if a.AttackAt(0.5, 0); a.attacking {
+		t.Error("a creature with no attack was put in one")
 	}
 }
 
@@ -147,49 +181,66 @@ func TestARunIsAGallop(t *testing.T) {
 	}
 }
 
-func TestABite(t *testing.T) {
-	a := Animator{Kind: Cinderhound}
-	bite := Cinderhound.Bite
-	if !a.StartBite() || a.StartBite() {
-		t.Fatal("a bite did not start, or a second started over it")
-	}
-	landed, was := 0, 0.0
-	var back, forward, open float64
-	for i := 0; i < 200; i++ {
-		a.Advance(Input{}, frame)
-		act, phase, since := a.Biting()
-		if act == nil {
-			break
+func TestAnAttack(t *testing.T) {
+	for _, k := range Kinds {
+		a := Animator{Kind: k}
+		if !a.StartAttack() || a.StartAttack() {
+			t.Fatalf("%s: an attack did not start, or a second started over it", k.Name)
 		}
-		if act != bite || phase == pose.Idle {
-			t.Fatalf("biting: %v, %s", act, phase)
-		}
-		if bite.Lands(was, since) {
-			landed++
-			if a.Shift() < 0.15 {
-				t.Errorf("at the hit it is thrown forwards by %.2f blocks", a.Shift())
+		landed, was, forward := 0, 0.0, 0.0
+		for i := 0; i < 1000; i++ {
+			a.Advance(Input{}, frame)
+			act, phase, since := a.Attacking()
+			if act == nil {
+				break
 			}
+			if act != k.Act || phase == pose.Idle {
+				t.Fatalf("%s attacking: %v, %s", k.Name, act, phase)
+			}
+			if act.Lands(was, since) {
+				landed++
+			}
+			was = since
+			forward = math.Max(forward, a.Shift())
 		}
-		was = since
-		back, forward = math.Min(back, a.Shift()), math.Max(forward, a.Shift())
-		s, _ := a.Stance(nil)
-		open = math.Max(open, -s[HoundJaw][0].Angle)
+		if landed != 1 {
+			t.Errorf("%s: the attack landed %d times", k.Name, landed)
+		}
+		if last := k.Attack.Path[len(k.Attack.Path)-1].Forward; math.Abs(forward-last) > 1e-9 {
+			t.Errorf("%s: it went %.2f blocks forwards, and its path goes %.2f", k.Name, forward, last)
+		}
+		if act, _, _ := a.Attacking(); act != nil || a.Shift() != 0 || a.Squash() != 1 {
+			t.Errorf("%s: the attack did not end", k.Name)
+		}
+		if !a.StartAttack() {
+			t.Errorf("%s cannot attack again", k.Name)
+		}
 	}
-	if landed != 1 {
-		t.Errorf("the bite landed %d times", landed)
+}
+
+// A game puts a creature in its attack by the server's clock, and a leap
+// goes as far as the circle is.
+func TestAttackAtFollowsTheServer(t *testing.T) {
+	a := Animator{Kind: Sproutling}
+	a.AttackAt(SeedlingHop.WindUp, 6)
+	if act, _, since := a.Attacking(); act == nil || since != SeedlingHop.WindUp || math.Abs(a.Shift()-6) > 1e-9 {
+		t.Errorf("at the hit of a 6-block leap: %v at %v s, %v blocks along", act, since, a.Shift())
 	}
-	if !(back < -0.1 && forward > 0.3 && open > 0.6) {
-		t.Errorf("it drew back %.2f, went forwards %.2f, and opened its jaw %.2f", back, forward, open)
+	a.AttackAt(SeedlingHop.WindUp, -1) // a wrong distance keeps the last
+	if math.Abs(a.Shift()-6) > 1e-9 {
+		t.Errorf("a wrong distance changed the leap to %v", a.Shift())
 	}
-	if act, _, _ := a.Biting(); act != nil || a.Shift() != 0 {
-		t.Error("the bite did not end")
+	for _, at := range []float64{-0.1, SeedlingHop.RecoverEnd, math.NaN(), math.Inf(1)} {
+		a.AttackAt(SeedlingHop.WindUp, 3)
+		if a.AttackAt(at, 3); a.attacking {
+			t.Errorf("at %v s it still attacks", at)
+		}
 	}
-	if !a.StartBite() {
-		t.Error("it cannot bite again")
-	}
-	// What the bite reaches is judged as a sword's hit is.
-	if !bite.Hits(bite.ReachWith(0), 2, 0) || bite.Hits(bite.ReachWith(0), 3, 0) || bite.Hits(bite.ReachWith(0), 0, 2) || bite.Hits(bite.ReachWith(0), -1, 0) {
-		t.Error("the bite reaches the wrong places")
+	// The hound's lunge does not stretch: it goes its path.
+	h := Animator{Kind: Cinderhound}
+	h.AttackAt(1.5, 20)
+	if math.Abs(h.Shift()-4.5) > 1e-9 {
+		t.Errorf("the lunge went %v blocks", h.Shift())
 	}
 }
 
@@ -202,7 +253,7 @@ func TestBadInputIsLeftOut(t *testing.T) {
 	}
 	a.Advance(Input{Forward: 3}, math.NaN())
 	a.Advance(Input{Forward: 3}, -1)
-	if a != was {
+	if !reflect.DeepEqual(a, was) {
 		t.Error("bad input moved the creature")
 	}
 	// A long stall and a huge speed do not break it.
@@ -220,8 +271,8 @@ func TestBadInputIsLeftOut(t *testing.T) {
 	}
 	var none Animator
 	none.Advance(Input{Forward: 1}, frame)
-	if none.StartBite() {
-		t.Error("an animator with no kind bit")
+	if none.StartAttack() {
+		t.Error("an animator with no kind attacked")
 	}
 }
 
@@ -230,11 +281,11 @@ func TestStanceUsesTheRoomItIsGiven(t *testing.T) {
 	a.Settle(Motions["turn"])
 	room := make(rig.Stance, 0, 64)
 	s, _ := a.Stance(room)
-	if len(s) != HoundBones || &s[0] != &room[:1][0] {
+	if len(s) != houndBones || &s[0] != &room[:1][0] {
 		t.Error("the stance was not written into the room given")
 	}
-	if s[HoundBody][1].Axis != rig.Yaw || !(s[HoundBody][1].Angle > 0 && s[HoundHead][0].Angle > s[HoundBody][1].Angle) {
-		t.Errorf("turning right, the body bends %v and the head %v", s[HoundBody][1].Angle, s[HoundHead][0].Angle)
+	if s[houndBody][1].Axis != rig.Yaw || !(s[houndBody][1].Angle > 0 && s[houndHead][0].Angle > s[houndBody][1].Angle) {
+		t.Errorf("turning right, the body bends %v and the head %v", s[houndBody][1].Angle, s[houndHead][0].Angle)
 	}
 }
 
@@ -256,13 +307,13 @@ func TestWatchAndPlay(t *testing.T) {
 			t.Errorf("%s: %d moments", name, seen)
 		}
 	}
-	// One moment of a watched bite is when the hit lands.
+	// One moment of a watched attack is when the hit lands.
 	a := Animator{Kind: Cinderhound}
 	hits, was := 0, -1.0
-	a.Watch(Motions["bite"], 8, 0.05, func(int) {
-		act, _, since := a.Biting()
+	a.Watch(Motions["attack"], 8, 0.05, func(int) {
+		act, _, since := a.Attacking()
 		if act == nil {
-			t.Fatal("watched, the bite is over")
+			t.Fatal("watched, the attack is over")
 		}
 		if act.Lands(was, since) {
 			hits++
@@ -277,26 +328,65 @@ func TestWatchAndPlay(t *testing.T) {
 	}
 	var b Animator
 	b.Kind = Cinderhound
-	b.Strike(Motions["bite"])
-	if _, phase, since := b.Biting(); phase != pose.Striking || math.Abs(since-Cinderhound.Bite.HitTime()) > 1e-6 {
-		t.Errorf("struck, the bite is in its %s at %v s", phase, since)
+	b.Strike(Motions["attack"])
+	if _, phase, since := b.Attacking(); phase != pose.Striking || math.Abs(since-EmberLunge.WindUp) > 1e-6 {
+		t.Errorf("struck, the attack is in its %s at %v s", phase, since)
 	}
-	// Played over and over, it bites again after a rest.
+	// Played over and over, it attacks again after a rest.
 	c := Animator{Kind: Cinderhound}
-	begun, biting, rest := 0, false, 0.0
-	for i := 0; i < int(6/frame); i++ {
-		rest = c.Play(Motions["bite"], rest, frame)
-		act, _, _ := c.Biting()
-		if act != nil && !biting {
+	begun, attacking, rest := 0, false, 0.0
+	for i := 0; i < int(12/frame); i++ {
+		rest = c.Play(Motions["attack"], rest, frame)
+		act, _, _ := c.Attacking()
+		if act != nil && !attacking {
 			begun++
 		}
-		biting = act != nil
+		attacking = act != nil
 	}
-	if want := 6 / (Cinderhound.Bite.Length() + biteRest); math.Abs(float64(begun)-want) > 1.01 {
-		t.Errorf("in 6 s it bit %d times, want about %.1f", begun, want)
+	if want := 12 / (EmberLunge.RecoverEnd + AttackRest); math.Abs(float64(begun)-want) > 1.01 {
+		t.Errorf("in 12 s it attacked %d times, want about %.1f", begun, want)
 	}
 	d := Animator{Kind: Cinderhound}
-	if d.Play(Motions["walk"], 0, frame); d.biting {
-		t.Error("a walk began a bite")
+	if d.Play(Motions["walk"], 0, frame); d.attacking {
+		t.Error("a walk began an attack")
+	}
+}
+
+// At puts an attack at a moment, the same however often it is asked.
+func TestAnAttackAtAMoment(t *testing.T) {
+	var a Animator
+	a.Kind = Cinderhound
+	for _, at := range []float64{0, 0.2, EmberLunge.WindUp, 1.5} {
+		a.At(Motions["attack"], at)
+		if act, _, since := a.Attacking(); act == nil || math.Abs(since-at) > 1e-9 {
+			t.Errorf("at %v s the attack is at %v s", at, since)
+		}
+	}
+	a.At(Motions["attack"], EmberLunge.RecoverEnd+0.01)
+	if act, _, _ := a.Attacking(); act != nil {
+		t.Error("past its end the attack still goes")
+	}
+	a.At(Motions["walk"], 0.3)
+	if act, _, _ := a.Attacking(); act != nil {
+		t.Error("a walk attacks")
+	}
+}
+
+// At rebuilds a picked moment from the start, so a window snapshot does
+// not depend on which moment was picked before it.
+func TestAtRebuildsThePickedMoment(t *testing.T) {
+	a := Animator{Kind: Cinderhound}
+	a.At(Motions["attack"], 0.2)
+	want, wantLift := a.Stance(nil)
+
+	// Put all of the animator's carried state somewhere else before asking
+	// for the same moment again, as successive -snap -at pictures do.
+	for i := 0; i < 37; i++ {
+		a.Advance(Input{Forward: Cinderhound.Trot, Turn: 1}, frame)
+	}
+	a.At(Motions["attack"], 0.2)
+	got, gotLift := a.Stance(nil)
+	if math.Abs(gotLift-wantLift) > 1e-12 || !reflect.DeepEqual(got, want) {
+		t.Errorf("the same picked moment changed after another animation: lift %v, stance %v; want lift %v, stance %v", gotLift, got, wantLift, want)
 	}
 }

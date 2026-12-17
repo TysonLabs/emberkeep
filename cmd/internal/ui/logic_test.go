@@ -18,7 +18,7 @@ func TestTextCanBeRead(t *testing.T) {
 			if world { // a full-screen menu dims the world first
 				panel = over(Panel, over(Scrim, under))
 			}
-			for name, text := range map[string]color.RGBA{"Text": Text, "TextDim": TextDim, "Gold": Gold, "Good": Good, "Danger": Danger, "Ember": Ember} {
+			for name, text := range map[string]color.RGBA{"Text": Text, "TextDim": TextDim, "Gold": Gold, "Good": Good, "Danger": Danger, "Ember": Ember, "Cream": Cream} {
 				if c := Contrast(text, panel); c < 4.5 {
 					t.Errorf("%s on a panel over %v (dimmed %v) has contrast %.2f", name, under, world, c)
 				}
@@ -35,7 +35,7 @@ func TestTextCanBeRead(t *testing.T) {
 		{"text on gold", TextOnLight, Gold}, {"text on a lit copper", TextOnLight, lit(Copper, 0.18)},
 		{"a destructive label", DangerText, DangerPanel}, {"Text on the ground", Text, Ground},
 		{"TextDim on the ground", TextDim, Ground}, {"Ember on the ground", Ember, Ground},
-		{"Text in a bar's well", Text, Well},
+		{"Text in a bar's well", Text, Well}, {"Cream on the ground", Cream, Ground},
 	}
 	for _, p := range pairs {
 		if c := Contrast(p.text, p.on); c < 4.5 {
@@ -64,7 +64,7 @@ func TestSizes(t *testing.T) {
 	if Small < 13 || !(Small < Body && Body < Heading && Heading < Title) {
 		t.Error("the sizes of type are out of order")
 	}
-	for in, want := range map[float32]float32{0: 1, 0.5: 1, 1: 1, 1.25: 1.25, 1.5: 1.5, 3: 1.5, float32(math.NaN()): 1, float32(math.Inf(1)): 1.5} {
+	for in, want := range map[float32]float32{0: 1, 0.5: 1, 1: 1, 1.25: 1.25, 1.5: 1.5, 3: 3, 4: 3, float32(math.NaN()): 1, float32(math.Inf(1)): 3} {
 		if got := ClampScale(in); got != want {
 			t.Errorf("a scale of %v is drawn at %v, want %v", in, got, want)
 		}
@@ -116,6 +116,14 @@ func TestEnterUsesOnlyAPartWhoseRingShows(t *testing.T) {
 	k = &Kit{focus: focus{at: -1}, mx: 5, my: 5, released: true}
 	if _, _, used := k.part(box, true); !used {
 		t.Error("a click did not use the part")
+	}
+}
+
+func TestDroppingFocusHandsTheKeysBackToTheScreen(t *testing.T) {
+	k := &Kit{keys: true, focus: focus{at: 2}}
+	k.DropFocus()
+	if k.Keys() || k.focus.at != -1 {
+		t.Fatalf("keyboard focus remains: keys %v, part %d", k.Keys(), k.focus.at)
 	}
 }
 
@@ -247,5 +255,37 @@ func TestWhereATooltipGoes(t *testing.T) {
 	}
 	if !a.Has(600, 400) || a.Has(664, 400) || a.Has(599, 400) || a.Inset(4) != (Rect{604, 404, 56, 56}) {
 		t.Error("a box does not know what is in it")
+	}
+}
+
+// The table of scales in "Window and scale", docs/ui.md (issue #92).
+func TestTheScaleFollowsTheWindow(t *testing.T) {
+	for _, c := range []struct {
+		w, h int
+		want float32
+	}{
+		{1024, 600, 1}, {1280, 720, 1}, {1366, 768, 1}, {1600, 900, 1.25},
+		{1920, 1080, 1.5}, {2560, 1440, 2}, {3440, 1440, 2}, {3840, 2160, 3},
+		{800, 500, 1},   // smaller than the least window: never below 1
+		{7680, 4320, 3}, // never above the most
+		{0, 0, 1},
+	} {
+		if got := AutoScale(c.w, c.h, 0); got != c.want {
+			t.Errorf("%dx%d is drawn at %v, want %v", c.w, c.h, got, c.want)
+		}
+	}
+	// The player's choice moves the scale, within what fits.
+	for _, c := range []struct {
+		w, h   int
+		offset float32
+		want   float32
+	}{
+		{1920, 1080, -0.5, 1}, {1920, 1080, 0.5, 1.75}, {1920, 1080, 1, 1.75},
+		{1280, 720, 0.5, 1}, {1024, 600, 1, 1}, {1280, 720, -0.5, 1},
+		{3840, 2160, 1, 3},
+	} {
+		if got := AutoScale(c.w, c.h, c.offset); got != c.want {
+			t.Errorf("%dx%d with %+v is drawn at %v, want %v", c.w, c.h, c.offset, got, c.want)
+		}
 	}
 }

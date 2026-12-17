@@ -12,46 +12,128 @@ type shader func(s *side, at vec) [3]uint8
 // plainShade is the blocky look's light: each direction has one brightness.
 func plainShade(s *side, _ vec) [3]uint8 { return [3]uint8{s.shade, s.shade, s.shade} }
 
-// addPart adds a block that has lost pieces: one square for every face of a
-// small cube that can be seen. cell is the block's place in its chunk and
-// origin is the chunk's place in the world, both in blocks.
+// mergeParts says whether addPart joins the faces of small cubes that lie
+// side by side into one square each (see addPart). Tests turn it off to
+// compare.
+var mergeParts = true
+
+// partFace is a face of a small cube as addPart sees it: shown or not, its
+// texture and its colour. Faces that are the same may be joined.
+type partFace struct {
+	shown  bool
+	tile   world.Tile
+	colour [3]uint8
+}
+
+// addPart adds a block that has lost pieces: every face of a small cube
+// that can be seen. cell is the block's place in its chunk and origin is
+// the chunk's place in the world, both in blocks.
 //
-// A face on the outside of the block keeps the block's own texture there. A
-// face that was inside the block shows what the block is made of: the
-// texture of its underside, so the inside of a grass block is earth.
+// A face on the outside of the block that meets air or water keeps the
+// block's own texture there. Any other face shows only because a carve or
+// a chip laid it bare: a face that was inside the block, or one that meets
+// a gap in the block beside it. It shows what the block is made of
+// (world.BlockID.Exposed): the inside of a grass block is earth, and that
+// of sand, dirt and stone their own tile a little darker or lighter
+// (data/effects/carve.json).
+//
+// Faces that lie side by side in one plane, with the same texture and the
+// same colour, are joined into one rectangle, as large as it goes (a greedy
+// mesh). A carved block top is then a few squares, not 64 small ones. Each
+// small face's colour is worked out as before, so the picture is the same.
 func (m *Mesh) addPart(w *world.World, b world.BlockID, p *world.Part, cell, origin [3]int, shade shader) {
 	const n = world.Parts
 	wx, wy, wz := origin[0]+cell[0], origin[1]+cell[1], origin[2]+cell[2]
-	for sy := 0; sy < n; sy++ {
-		for sz := 0; sz < n; sz++ {
-			for sx := 0; sx < n; sx++ {
-				if !p.Has(sx, sy, sz) {
-					continue
+	var plane [n][n]partFace // [up][right], one slice of small cubes
+	for i := range sides {
+		s := &sides[i]
+		na, ra, ua := axisOf(s.normal), axisOf(s.right), axisOf(s.up)
+		for depth := 0; depth < n; depth++ {
+			any := false
+			for v := 0; v < n; v++ {
+				for u := 0; u < n; u++ {
+					var small [3]int
+					small[na], small[ra], small[ua] = depth, u, v
+					plane[v][u] = m.partFace(w, b, p, s, small, [3]int{wx, wy, wz}, shade)
+					any = any || plane[v][u].shown
 				}
-				for i := range sides {
-					s := &sides[i]
-					nx, ny, nz := sx+s.offset[0], sy+s.offset[1], sz+s.offset[2]
-					outer := nx < 0 || nx >= n || ny < 0 || ny >= n || nz < 0 || nz >= n
-					if !outer {
-						if p.Has(nx, ny, nz) {
-							continue
-						}
-					} else if !partFaceVisible(w, wx+s.offset[0], wy+s.offset[1], wz+s.offset[2], (nx+n)%n, (ny+n)%n, (nz+n)%n) {
+			}
+			if !any {
+				continue
+			}
+			for v := 0; v < n; v++ {
+				for u := 0; u < n; u++ {
+					f := plane[v][u]
+					if !f.shown {
 						continue
 					}
-					tile := b.Tile(world.FaceBottom)
-					if outer {
-						tile = b.Tile(s.face)
+					wide, high := 1, 1
+					if mergeParts {
+						for u+wide < n && plane[v][u+wide] == f {
+							wide++
+						}
+					grow:
+						for v+high < n {
+							for k := u; k < u+wide; k++ {
+								if plane[v+high][k] != f {
+									break grow
+								}
+							}
+							high++
+						}
 					}
-					m.addSmallFace(cell, [3]int{sx, sy, sz}, s, tile, shade(s, vec{
-						float32(wx) + (float32(sx)+0.5+s.normal[0]*0.5)/n,
-						float32(wy) + (float32(sy)+0.5+s.normal[1]*0.5)/n,
-						float32(wz) + (float32(sz)+0.5+s.normal[2]*0.5)/n,
-					}), 255)
+					for dv := 0; dv < high; dv++ {
+						for du := 0; du < wide; du++ {
+							plane[v+dv][u+du].shown = false
+						}
+					}
+					var lo, size [3]int
+					lo[na], lo[ra], lo[ua] = depth, u, v
+					size[na], size[ra], size[ua] = 1, wide, high
+					m.addPartRect(cell, lo, size, s, f.tile, f.colour, 255)
 				}
 			}
 		}
 	}
+}
+
+// axisOf gives the axis a unit vector of a side points along.
+func axisOf(v vec) int {
+	for a := 0; a < 3; a++ {
+		if v[a] != 0 {
+			return a
+		}
+	}
+	return 0
+}
+
+// partFace works out the face of the small cube at small, on side s:
+// whether it shows, and if so its texture and colour. at is the block's
+// place in the world.
+func (m *Mesh) partFace(w *world.World, b world.BlockID, p *world.Part, s *side, small, at [3]int, shade shader) partFace {
+	const n = world.Parts
+	sx, sy, sz := small[0], small[1], small[2]
+	if !p.Has(sx, sy, sz) {
+		return partFace{}
+	}
+	nx, ny, nz := sx+s.offset[0], sy+s.offset[1], sz+s.offset[2]
+	outer := nx < 0 || nx >= n || ny < 0 || ny >= n || nz < 0 || nz >= n
+	if !outer {
+		if p.Has(nx, ny, nz) {
+			return partFace{}
+		}
+	} else if !partFaceVisible(w, at[0]+s.offset[0], at[1]+s.offset[1], at[2]+s.offset[2], (nx+n)%n, (ny+n)%n, (nz+n)%n) {
+		return partFace{}
+	}
+	tile := b.Exposed()
+	if outer && !w.At(at[0]+s.offset[0], at[1]+s.offset[1], at[2]+s.offset[2]).Opaque() {
+		tile = b.Tile(s.face)
+	}
+	return partFace{shown: true, tile: tile, colour: shade(s, vec{
+		float32(at[0]) + (float32(sx)+0.5+s.normal[0]*0.5)/n,
+		float32(at[1]) + (float32(sy)+0.5+s.normal[1]*0.5)/n,
+		float32(at[2]) + (float32(sz)+0.5+s.normal[2]*0.5)/n,
+	})}
 }
 
 // addPartGapFace adds the pieces of a whole block face that meet holes in a
@@ -104,18 +186,26 @@ func partFaceVisible(w *world.World, x, y, z, sx, sy, sz int) bool {
 // the block's tile that the face covers, so a parted block's pattern lines
 // up with its neighbours'.
 func (m *Mesh) addSmallFace(cell, small [3]int, s *side, tile world.Tile, colour [3]uint8, alpha uint8) {
+	m.addPartRect(cell, small, [3]int{1, 1, 1}, s, tile, colour, alpha)
+}
+
+// addPartRect adds a rectangle of small faces on side s: from the small
+// cube lo, size small cubes along each axis (1 along the side's normal).
+// The texture is the piece of the block's tile the rectangle covers.
+func (m *Mesh) addPartRect(cell, lo, size [3]int, s *side, tile world.Tile, colour [3]uint8, alpha uint8) {
 	const n = world.Parts
 	u0, v0, u1, v1 := atlas.UV(tile)
-	// The middle of the small cube, measured in blocks from the middle of
-	// its block.
-	var mid vec
+	// The middle of the rectangle's small cubes, measured in blocks from
+	// the middle of its block, and their size, in blocks.
+	var mid, span vec
 	for a := 0; a < 3; a++ {
-		mid[a] = (float32(small[a])+0.5)/n - 0.5
+		span[a] = float32(size[a]) / n
+		mid[a] = float32(lo[a])/n + span[a]/2 - 0.5
 	}
 	for _, c := range corners {
 		var across, along float32 // 0 to 1 over the whole block's face
 		for a := 0; a < 3; a++ {
-			off := mid[a] + (s.normal[a]*0.5+s.right[a]*(c[0]-0.5)+s.up[a]*(c[1]-0.5))/n
+			off := mid[a] + (s.normal[a]*0.5+s.right[a]*(c[0]-0.5)+s.up[a]*(c[1]-0.5))*span[a]
 			m.Positions = append(m.Positions, float32(cell[a])+0.5+off)
 			across += off * s.right[a]
 			along += off * s.up[a]

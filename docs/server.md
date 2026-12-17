@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.2.0, protocol 2
+emberkeep-server 0.5.0, protocol 5
 made a new world with seed 2917884501: 12 places (3.4s)
 listening on [::]:27400
 players on this network join at 192.168.1.20:27400
@@ -49,7 +49,16 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 ## Update it
 
-A server and the games that join it must be the same version.
+A server and the games that join it must be the same version. The first
+line the server prints gives its protocol: the messages it speaks. This
+version is protocol 5, which adds the seed that makes every game show the
+same debris from a blow, and the carving of the training grounds' floor
+(`Carved` and `Healed`), and the dodge roll that cancels a blow before
+its hit (`Roll` from a game, `BlowCancelled` to the others): the server
+lands nothing for a cancelled blow, so it harms and carves nothing.
+Protocol 4 added Sparring. A game with another
+protocol is refused when it joins, with "the game and the server are
+different versions: update both".
 
 1. Stop the server: Ctrl-C in its window. It saves the world.
 2. Get the newest `emberkeep-server` for the computer: from the
@@ -92,6 +101,12 @@ block they place or break, as it happens. Every player looks the same for
 now, and no names are shown above them; the top left of the screen lists
 who is here.
 
+In the training grounds, hits carve the top of the floor: every player
+there sees the same carves, and a player who arrives later sees those
+already made. The floor grows back by itself and is never saved. At most
+20 carves a second, about 4 KB, are sent to the players there. See
+"Carving" in the [architecture](architecture.md).
+
 ## Who the players are
 
 A player is known by a key that their game makes the first time it runs,
@@ -128,7 +143,7 @@ not make a new world over it. It names the `.bak` file to use.
 ### A copy before each new version (the launcher)
 
 When the launcher opens your world with a version that has not opened it
-before (HOST A GAME or PLAY ALONE), it copies the world first.
+before (HOST A GAME or PLAY), it copies the world first.
 
 - The copy is a folder in the launcher's folder:
   `backups/world-<date>-<time>-before-<version>`. The date and time are
@@ -140,8 +155,8 @@ before (HOST A GAME or PLAY ALONE), it copies the world first.
 
 ### WORLD BACKUPS: see the copies and put one back (the launcher)
 
-**BACKUPS** beside a world on the WORLDS screen, or **WORLD BACKUPS** on
-the host screen, lists that world's copies, the newest first. Each world
+**BACKUPS** under the chosen world on **Worlds** lists that world's
+copies, the newest first. Each world
 has its own copies: the first world's are in `backups`, another world's in
 `worlds/<id>/backups`. Each line says when the copy was made
 and why:
@@ -195,4 +210,8 @@ server on the open internet, use a long password.
 
 - Hand a player's land to a new key, for a player who lost their key file.
 - Remove a player, or give their land to someone else.
-- Creatures and fights.
+- Show Sparring in the game. The server runs Sparring runs in the training
+  grounds: waves, creatures that move and attack, player health, downed
+  and up, clean dodges and embers (see "Sparring" in the
+  [game design](design.md)). The bonus wave is off: there is no option
+  for it yet.

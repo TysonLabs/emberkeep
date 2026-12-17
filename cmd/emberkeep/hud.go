@@ -1,0 +1,194 @@
+package main
+
+import (
+	"fmt"
+	"image/color"
+	"math"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+)
+
+// The HUD round the action bar: the player's health at the bottom left
+// of the fighting bar, and the hint for the debug text. See "HUD" in
+// docs/ui.md, issue #79 and action bar v2 (#162). In build mode only what
+// is about building shows.
+
+const (
+	hudMargin   = 4 * ui.Grid // between the HUD and the edge of the screen
+	healthWide  = 200         // the player's health bar
+	healthTall  = 20
+	healthPad   = ui.Grid // between the bar and its frame
+	heartSize   = 24
+	heartIn     = 322 // from the heart to the first slot of the fighting bar
+	heartToBar  = 32  // from the heart to the bar
+	healthDrop  = 22  // from the top of the slots to the top of the bar
+	wordsGap    = 12  // between the bar and the words
+	healthWords = ui.HealthText
+	healthLow   = 0.25 // below this share of health the bar turns red and pulses
+	pulseTime   = 1.0  // seconds of one pulse
+	pulseDim    = 0.7  // the opacity at the faint end of a pulse
+	playerMost  = 100  // the player's health when whole
+	debugTop    = 12   // the first line of the old debug text
+)
+
+// vitals is what the HUD shows of the player's own health. Outside
+// Sparring nothing hurts the player, so it stays whole; in Sparring the
+// server's PlayerHurt, Up and Vitals set it (sparscreens.go).
+type vitals struct {
+	health, most int
+	loss         lossTrail
+}
+
+// healthPlan is where the player's health goes: the heart, the frame,
+// the bar in it, and the words beside it.
+type healthPlan struct {
+	heart, frame, bar ui.Rect
+	wordsX            float32
+}
+
+// planHealth places the player's health to the left of the fighting bar,
+// whose first slot is first. It moves out with the bar as slots are
+// added.
+func planHealth(first ui.Rect) healthPlan {
+	heart := ui.Rect{X: first.X - heartIn, Y: first.Y + healthDrop, W: heartSize, H: heartSize}
+	bar := ui.Rect{X: heart.X + heartToBar, Y: heart.Y, W: healthWide, H: healthTall}
+	return healthPlan{
+		heart:  heart,
+		frame:  bar.Inset(-healthPad),
+		bar:    bar,
+		wordsX: bar.X + bar.W + wordsGap,
+	}
+}
+
+// healthColour gives the fill of the player's health bar at a share of
+// health, at a time in seconds: green, or red and pulsing when low.
+func healthColour(share float32, now float64) color.RGBA {
+	if share >= healthLow {
+		return ui.Good
+	}
+	c := ui.Danger
+	// From whole to pulseDim and back over one pulse.
+	dim := (1 - math.Cos(2*math.Pi*now/pulseTime)) / 2
+	c.A = uint8(255 * (1 - (1-pulseDim)*dim))
+	return c
+}
+
+// drawPlayerHealth draws the player's health to the left of the fighting
+// bar, whose first slot is first: a heart, the bar in a flat frame, and
+// "n / most".
+func (s *scene) drawPlayerHealth(v vitals, now float64, first ui.Rect) {
+	k := s.hud
+	p := planHealth(first)
+	most := max(1, v.most)
+	share := float32(v.health) / float32(most)
+	drawHeart(k.Scale(), p.heart)
+	k.Box(p.frame, ui.Panel, ui.Border, ui.BorderWidth)
+	k.BarTrail(p.bar, share, float32(v.loss.reach(v.health))/float32(most), healthColour(share, now))
+	words := fmt.Sprintf("%d / %d", v.health, v.most)
+	k.Outline(p.wordsX, p.bar.Y+(p.bar.H-float32(healthWords))/2, words, healthWords, ui.Strong, ui.Text, 2)
+}
+
+// heartShape is the outline of the heart in a box 24 across, and the
+// heart inside it: the dark edge, then the red.
+var heartShape = [2][][2]float32{
+	{{12, 22}, {1, 11}, {1, 6}, {5, 2}, {9, 2}, {12, 6}, {15, 2}, {19, 2}, {23, 6}, {23, 11}},
+	{{12, 19}, {3, 10}, {3, 7}, {6, 4}, {9, 4}, {12, 8}, {15, 4}, {18, 4}, {21, 7}, {21, 10}},
+}
+
+// drawHeart draws the heart before the health bar: danger red with a dark
+// edge. Both shapes are fans round a point inside them.
+func drawHeart(scale float32, box ui.Rect) { drawHeartIn(scale, box, ui.Ground, ui.Danger) }
+
+// drawHeartIn draws the heart in a box with an edge and a body of the
+// colours given.
+func drawHeartIn(scale float32, box ui.Rect, edge, body color.RGBA) {
+	for i, c := range []color.RGBA{edge, body} {
+		pts := heartShape[i]
+		at := func(v [2]float32) rl.Vector2 {
+			return rl.NewVector2((box.X+v[0]*box.W/heartSize)*scale, (box.Y+v[1]*box.H/heartSize)*scale)
+		}
+		mid := at([2]float32{12, 11})
+		for j := range pts {
+			a, b := at(pts[j]), at(pts[(j+1)%len(pts)])
+			rl.DrawTriangle(mid, a, b, c)
+			rl.DrawTriangle(mid, b, a, c)
+		}
+	}
+}
+
+// dodgeDim is the dodge's ring while it recharges, with reduced motion.
+var dodgeDim = color.RGBA{0x8A, 0x81, 0x78, 0xFF}
+
+// dodgeLook gives how the dodge shows: whether its wait is swept, and the
+// colour of its ring. still is reduced motion.
+func dodgeLook(wait float64, still bool) (sweep bool, ink color.RGBA) {
+	if !still {
+		return wait > 0, ui.Gold
+	}
+	if wait > 0 {
+		return false, dodgeDim
+	}
+	return false, ui.Gold
+}
+
+// rollGlyph draws a roll: an arrow that turns most of the way round, in
+// the middle of the box.
+func rollGlyph(box rl.Rectangle, ink color.RGBA) {
+	r := box.Width * 0.25
+	centre := rl.NewVector2(box.X+box.Width/2, box.Y+box.Height/2)
+	thick := box.Width * 0.06
+	rl.DrawRing(centre, r-thick, r, 200, 480, 32, ink)
+	// The head, at the end of the turn, pointing on round.
+	end := 480 * math.Pi / 180
+	tip := rl.NewVector2(centre.X+float32(math.Cos(end))*(r-thick/2), centre.Y+float32(math.Sin(end))*(r-thick/2))
+	ahead := [2]float64{-math.Sin(end), math.Cos(end)} // the way round, clockwise on the screen
+	out := [2]float64{math.Cos(end), math.Sin(end)}
+	h := float64(thick) * 2.2
+	a := rl.NewVector2(tip.X+float32(ahead[0]*h), tip.Y+float32(ahead[1]*h))
+	b := rl.NewVector2(tip.X+float32(out[0]*h), tip.Y+float32(out[1]*h))
+	c := rl.NewVector2(tip.X-float32(out[0]*h), tip.Y-float32(out[1]*h))
+	rl.DrawTriangle(a, c, b, ink)
+	rl.DrawTriangle(a, b, c, ink)
+}
+
+// drawDebugHint draws the small hint for the debug text, at the bottom
+// left. It is faint, and outlined so it still reads over sand and snow.
+func (s *scene) drawDebugHint() {
+	k := s.hud
+	c := ui.TextDim
+	c.A = 0xB3 // 70%
+	k.OutlinedThin(hudMargin, k.H()-hudMargin-float32(ui.Small), "F3 debug", ui.Small, ui.Plain, c)
+}
+
+// The label that says the land border is shown. See issue #82 and "HUD"
+// in docs/ui.md.
+const (
+	borderTop  = 150  // the label's top, from the top of the screen
+	borderIn   = 0.15 // seconds to fade in
+	borderOut  = 0.20 // and out
+	borderText = "Your land border"
+)
+
+// fade moves a share of opacity toward 1 while on, and toward 0 while
+// off, taking in or out seconds for the whole way.
+func fade(v float32, on bool, dt, in, out float64) float32 {
+	if on {
+		v += float32(dt / in)
+	} else {
+		v -= float32(dt / out)
+	}
+	return max(0, min(v, 1))
+}
+
+// drawBorderLabel draws the label while the player's land border shows,
+// and fades it out once the border is hidden. H only ever shows the
+// player's own border.
+func (s *scene) drawBorderLabel(shown bool, dt float64) {
+	s.border = fade(s.border, shown, dt, borderIn, borderOut)
+	if s.border > 0 {
+		k := s.hud
+		k.Notice(k.W()/2, borderTop, borderText, "H", "hide", s.border)
+	}
+}

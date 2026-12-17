@@ -15,10 +15,16 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
+	"github.com/TysonLabs/emberkeep/cmd/internal/winkeep"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
+	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -33,8 +39,8 @@ import (
 )
 
 const (
-	windowWidth  = 1280
-	windowHeight = 720
+	windowWidth  = ui.RefWidth // the window at the start; it can be resized
+	windowHeight = ui.RefHeight
 
 	flySpeed       = 16.0  // blocks per second (8 m/s) with the fly camera
 	fastMultiplier = 5.0   // while the fast key is held, when flying
@@ -91,12 +97,20 @@ func main() {
 	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges) or Settings (settings)")
+	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
+	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
+	flag.StringVar(&sparScreen, "spar-screen", "", "with -screenshot -grounds: show a Sparring screen, driven by the server's events: "+sparScreenNames+"; it sets -fight")
+	flag.Float64Var(&sparAt, "spar-at", -1, "with -spar-screen: seconds after the event the picture is taken (default: when the screen is settled), to check a motion")
+	flag.BoolVar(&hitsDemo, "hits", false, "with -screenshot -grounds: land blows on the dummy just before the picture, to check how a hit looks")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
 	exportTo := flag.String("export-models", "", "write the built-in characters to this folder as .vox files for a voxel editor, and exit")
 	join := flag.String("join", "", "play on a server: its address, as 192.168.1.20 or name:port (default: a world of your own inside this program)")
 	name := flag.String("name", "", "with -join: the name other players see, 1 to 24 letters, digits, spaces, - or _")
 	password := flag.String("password", "", "with -join: the server's password, if it has one (or set "+PasswordEnv+")")
 	key := flag.String("key", "", "with -join: the file that holds your player's key (default: player.key in the Emberkeep folder); it is made if it is not there")
+	dataDir := flag.String(devFlag, "", "for design: play the clip files and effect settings in this folder (laid out as the source's data folder), and play them again when they are saved")
+	hideDevFlag()
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
 	joinAddr, playerName, joinPassword, keyFile = *join, *name, *password, *key
@@ -113,6 +127,9 @@ func main() {
 	startAtWelcome = true
 	flag.Visit(func(f *flag.Flag) { startAtWelcome = startAtWelcome && f.Name != "x" && f.Name != "z" })
 	modelsDir = *modelsFlag
+	if *dataDir != "" {
+		openDevData(*dataDir)
+	}
 	flag.Visit(func(f *flag.Flag) { modelsDirAsked = modelsDirAsked || f.Name == "models" })
 	if *exportTo != "" {
 		if err := figure.Export(*exportTo, os.Stdout); err != nil {
@@ -203,8 +220,30 @@ type game struct {
 	valley *world.World
 	land   worldgen.Land // which hexagons exist, and whose they are
 	player physics.Player
+	vitals vitals         // the player's own health, as the HUD shows it
+	impact impact.Felt    // the hit-stop and shake of the player's own hits
+	thrown impact.Effects // the debris, dust and flashes the player's hits throw up
+	regrow carving.Regrow // the carved ground growing back (#203)
+	drawn  look           // the look the world is drawn in
+	glows  impact.Glows   // the flashes of light of big hits, shining on the land and the figures
+	found  codex.Found    // the Codex entries the player has found, this game
+	stats  stats          // what the player has done, this game
+	menu   gameMenu       // the game menu Esc opens
+	blow   int            // the skill of the player's last blow: 0 the swing
+	// strikes counts the blows the player has started, and blowSeed is
+	// the seed of the last: it scatters what the blow throws up, and is
+	// sent with it so other games throw the same (#204). dodges counts
+	// the dodge rolls, for the seeds of their puffs.
+	strikes, blowSeed, dodges uint32
+	// trail is the trail of the player's own swing.
+	trail  impact.Trail
 	cam    flycam.Camera // the view; when walking it sits at the player's eye
 	flying bool          // the free camera instead of the player's body
+
+	// settings are the player's choices, kept in the file keepAt between
+	// games. keepAt is "" for a picture or a measurement: nothing is saved.
+	settings settings
+	keepAt   string
 
 	third bool // on foot: look from behind the player, not through their eyes
 	// swing is how far the third-person camera has been turned away from
@@ -231,9 +270,27 @@ type game struct {
 	said    string         // a line for the player, and how long it still shows
 	saidFor float64
 	things  map[int]*seen // what the server has said is in the world besides players
-	at      travel        // which world the player is in, and the way to another
+	// sclock is the offset from the server's clock (protocol 4), warnings
+	// the ground telegraphs of creatures' attacks, and wall this game's
+	// clock in seconds: nil for wallClock, set by a test.
+	sclock   serverClock
+	warnings []warning
+	wall     func() float64
+	at       travel  // which world the player is in, and the way to another
+	coming   arrival // the fade from black on coming into a world
 
-	slot   int         // the chosen hotbar slot
+	slot int // the chosen hotbar slot
+	// onSlot is 1 + the slot of the bar in use the pointer was on when the
+	// last press began, or 0 for none. A click there picks the slot (or
+	// aims its skill) and does nothing in the world. See issue #81.
+	onSlot int
+	// refused is a press of a waiting skill being shown. See issue #83.
+	refused refusal
+	// spar is the Sparring run the player is in, as the server tells of
+	// it, or nil outside one. sparUI is what outlives a run: the clock and
+	// the Sparring screen that is open.
+	spar   *sparring
+	sparUI sparUI
 	brush  int         // the brush size, in blocks
 	target target      // what the player is aiming at
 	taps   [2]view.Tap // clicks of the left and right buttons, in third person
@@ -295,7 +352,10 @@ func (g *game) open(x, z float64) bool {
 
 func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
 	g := &game{valley: valley, land: land, brush: build.DefaultSize, sun: 1}
+	g.vitals = vitals{health: playerMost, most: playerMost}
 	g.fight.Hold(combat.SwordAndShield)
+	g.meet(codex.HoldWeapon, weaponCodex[combat.SwordAndShield])
+	g.meet(codex.EnterPlace, placeCodex[proto.Land]) // every game starts on the land
 	g.player = physics.Spawn(valley, x, z)
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
@@ -303,6 +363,7 @@ func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
 	// Look along the road, towards the heart.
 	g.cam.LookAt(world.WorldSizeX/2, float32(g.to[1])-4, world.WorldSizeZ/2)
 	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
+	g.thrown.Surface = g.surface // a slam's crack ring lies in its crater
 	return g
 }
 
@@ -365,13 +426,53 @@ func (g *game) aim() {
 		reach := view.Reach(g.valley, at, back, boomLength)
 		at = [3]float64{at[0] + back[0]*reach, at[1] + back[1]*reach, at[2] + back[2]*reach}
 	}
+	if !g.third {
+		at[1] -= g.downDrop() // the view sits down with the body
+	}
 	g.cam.X, g.cam.Y, g.cam.Z = float32(at[0]), float32(at[1]), float32(at[2])
+}
+
+// viewmodel returns the player's own arms to draw in first person, seen
+// from a camera, or nil. They show while the weapon is out: fighting mode
+// is the one the first-person arms are designed for (#124).
+func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
+	if g.flying || g.third || g.mode != fighting {
+		return nil
+	}
+	main, off := arms(&models[g.model])
+	// Reduced motion: a smaller travel, no sway, a smaller bob (#124, 3.5).
+	reduced := g.settings.ReducedMotion
+	view := viewmodel.Tuned()
+	p, moved := g.anim.FirstPerson()
+	if reduced {
+		p, moved = g.anim.FirstPersonTravel(view.Motion.ReducedTravel)
+	}
+	return &figure.FirstPerson{
+		Model: &models[g.model],
+		Pose:  p,
+		Sun:   g.sun,
+		Main:  main,
+		Off:   off,
+		Eye:   [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)},
+		Yaw:   float64(cam.Yaw),
+		Pitch: float64(cam.Pitch),
+		View:  view.Placed(moved, g.anim.Gait(), reduced),
+	}
 }
 
 // figure returns the character to draw, or nil when the view is through the
 // character's own eyes.
 func (g *game) figure() *figure.Figure {
 	if !g.flying && !g.third {
+		return nil
+	}
+	return g.ownBody()
+}
+
+// ownBody returns the character's body as it is now, seen or not: the
+// swing's blade tip is read from it. nil with no characters loaded.
+func (g *game) ownBody() *figure.Figure {
+	if g.model < 0 || g.model >= len(models) {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
@@ -387,7 +488,7 @@ func (g *game) figure() *figure.Figure {
 		Y:     float32(feet),
 		Z:     float32(g.eye[2]),
 		Yaw:   float32(g.turned),
-		Pose:  g.anim.Pose(),
+		Pose:  g.ownPose(g.anim.Pose()),
 		Sun:   g.sun,
 		Main:  main,
 		Off:   off,
@@ -415,13 +516,24 @@ func (g *game) lightFigure(dt float32) {
 // the view. In third person that is while a mouse button is held. Otherwise
 // it is the player's choice, toggled with a key.
 func (g *game) wantsMouse(toggled bool) bool {
-	if g.at.menu {
+	if g.inMenu() {
 		return false // a menu is used with the pointer
 	}
 	if g.third && !g.flying {
 		return g.controls().MouseCaptured
 	}
 	return toggled
+}
+
+// controlHelp is the first line of the debug help for the current view.
+func (g *game) controlHelp() string {
+	if g.flying {
+		return "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc menu"
+	}
+	if g.third {
+		return "Esc menu   Hold right mouse turn   Hold left mouse look round   Both run   W S walk   A D turn   Q E sidestep   Space jump   Ctrl sprint   Shift roll   V first person   F fly"
+	}
+	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc menu"
 }
 
 // controls reads the third-person steering for this frame.
@@ -452,6 +564,10 @@ func axis(positive, negative int32) float32 {
 // cursor is hidden and the mouse turns the view; wasCaptured says it was
 // already hidden last frame, before any cursor lock recentered it.
 func (g *game) update(captured, wasCaptured bool, dt float32) {
+	// Refusal feedback is UI time: it keeps going even when flying returns
+	// before the body's animation below.
+	g.refused.pass(float64(dt))
+	g.sparPass(float64(dt))
 	// Work is paused while the land loads, but a button released during that
 	// pause must still end the hold-off created by a mode change.
 	g.modeButtons(rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight))
@@ -468,7 +584,8 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	fast := rl.IsKeyDown(rl.KeyLeftControl)
 
 	if g.flying {
-		g.anim.Advance(pose.Input{Ground: true}, float64(dt)) // the body stands where it was left
+		g.anim.Advance(pose.Input{Ground: true, Facing: g.turned}, float64(dt)) // the body stands where it was left
+		g.thrown.Pass(float64(dt))
 		step := flySpeed * dt
 		if fast {
 			step *= fastMultiplier
@@ -513,18 +630,34 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	} else {
 		g.bodyAim = float64(g.facing)
 	}
+	in = g.held(in)
 	ticks, into := g.clock.Advance(float64(dt))
 	for i := 0; i < ticks; i++ {
-		g.from = g.to
-		before := g.player.Pos
-		g.player.Step(g.valley, in)
-		g.player.Confine(g.valley, before, g.open)
-		g.to = eye(&g.player)
+		g.tick(in)
 	}
 	for a := range g.eye {
 		g.eye[a] = g.from[a] + (g.to[a]-g.from[a])*into
 	}
 	g.animate(float64(dt))
+}
+
+// tick moves the body one tick, and counts the rolls and the walking.
+func (g *game) tick(in physics.Input) {
+	g.from = g.to
+	before, rolling := g.player.Pos, g.player.Rolling() > 0
+	g.player.Step(g.valley, in)
+	g.player.Confine(g.valley, before, g.open)
+	g.to = eye(&g.player)
+	if !rolling && g.player.Rolling() > 0 {
+		g.stats.rolls++
+		g.dodged(true)
+		g.rollCancels()
+	} else if rolling && g.player.Rolling() == 0 {
+		g.dodged(false)
+	}
+	if g.player.OnGround && !g.player.Swimming {
+		g.stats.walk(before, g.player.Pos)
+	}
 }
 
 // strike puts the character in a named pose and turns the camera round it,
@@ -556,6 +689,10 @@ func (g *game) animate(dt float64) {
 	g.fight.Advance(dt)
 	g.saidFor = math.Max(0, g.saidFor-dt)
 	g.ageThings(dt)
+	g.vitals.loss.pass(dt)
+	if !g.busy() && g.atHearth() {
+		g.meet(codex.EnterPlace, "hearth") // walking up to it is enough
+	}
 	if g.third {
 		g.turned = pose.Turn(g.turned, g.bodyAim, turnRate, dt)
 	} else {
@@ -571,13 +708,34 @@ func (g *game) animate(dt float64) {
 		Ground:  g.player.OnGround,
 		Swim:    g.player.Swimming,
 		Roll:    g.player.Rolling(),
+		Ready:   g.mode == fighting, // the weapon is out: the body takes the Ready stance
+		Facing:  g.turned,           // a turn where it stands keeps the feet planted
 	}
 	if g.third {
 		// The head looks where the camera looks.
 		in.LookYaw = view.Wrap(float64(g.cam.Yaw) - g.turned)
 		in.LookUp = float64(g.cam.Pitch)
 	}
-	g.anim.Advance(in, dt)
+	// The body holds while a hit lands. A slam that lands is felt in the
+	// ground, whether or not it hits anything. A swing's blade tip chips
+	// the ground, unfelt. A blow a dodge roll took over before its hit
+	// lands nothing: no hold, no shake, no pieces, no light (#202). The
+	// server cancels it too (Roll).
+	act, _, _, was := g.anim.Acting()
+	g.anim.Advance(in, g.impact.Pass(dt))
+	if _, _, _, now := g.anim.Acting(); act != nil && act.Lands(was, now) && g.mode == fighting && !g.flying && !g.anim.Tucked() {
+		if g.blow > 0 {
+			g.feel(impact.Ground)
+			shape := g.cover()
+			g.slamLands(g.blowSeed, shape, g.player.Pos, g.turned)
+			if shape != nil && len(shape.Squares) > 0 {
+				g.glow(impact.Ground, middle(shape))
+			}
+		} else if g.player.OnGround {
+			g.swingLands(g.blowSeed, g.player.Pos, g.turned, g.ownBody())
+		}
+	}
+	g.thrown.Pass(dt)
 }
 
 // underwater reports whether the camera is in water.
@@ -715,6 +873,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		dig = g.taps[0].Update(left, right, g.mouse[0], g.mouse[1], float64(dt))
 		place = g.taps[1].Update(right, left, g.mouse[0], g.mouse[1], float64(dt))
 		g.repeat = 0
+		dig, place = g.barClick(dig, place)
 	} else {
 		g.taps = [2]view.Tap{}
 		g.target = target{}
@@ -732,7 +891,11 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	}
 
 	// The game's own copy of the world is changed at once. If that changed
-	// anything, the server is asked for the same.
+	// anything, the server is asked for the same. Chunks being meshed in
+	// the background read the world: they are finished first.
+	if dig || place {
+		sc.settle()
+	}
 	var e build.Edit
 	var ask proto.Request
 	switch {
@@ -748,11 +911,22 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	}
 	if e.Changed > 0 {
 		g.tell(ask)
+		switch ask.(type) {
+		case proto.Place:
+			g.stats.placed++
+			g.meet(codex.PlaceBlock, build.Palette[g.slot].String())
+		case proto.Break:
+			g.stats.broken++
+		case proto.Chip:
+			g.stats.chipped++
+		}
 	}
 	sc.remesh(g.valley, e.Chunks)
 
 	if g.third && !g.flying {
 		switch {
+		case !captured && sc.slotUnder(rl.GetMousePosition(), building, 0) >= 0:
+			g.target = target{} // the pointer is on the bar, not the world
 		case !captured:
 			m := rl.GetMousePosition()
 			g.aimAtPointer(float64(m.X), float64(m.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()))
@@ -790,6 +964,7 @@ func (g *game) mark(captured bool) *outline {
 // asked, and the part it allows is what stays: that checks building for
 // real.
 func (g *game) showcase(sc *scene) {
+	sc.settle() // chunks being meshed read the world
 	tell := func(r proto.Request) {
 		if joinAddr != "" {
 			g.tell(r)
@@ -828,7 +1003,7 @@ func (g *game) showcase(sc *scene) {
 		cx, cy, cz := g.cam.Forward()
 		fwd := [3]float64{float64(cx), float64(cy), float64(cz)}
 		for _, at := range [][3]float64{{-0.55, 0.05, 4}, {-0.2, -0.25, 3}, {0.3, 0.1, 5}, {0.62, -0.1, 2}, {0.05, -0.62, 4}, {-0.5, -0.7, 3}, {0.45, -0.75, 2}, {0, 0.3, 1}} {
-			dir := view.ScreenRay(fwd, fieldOfView*math.Pi/180, float64(windowWidth)/windowHeight, at[0], at[1])
+			dir := view.ScreenRay(fwd, fieldOfView*math.Pi/180, float64(rl.GetScreenWidth())/float64(rl.GetScreenHeight()), at[0], at[1])
 			for n := 0; n < int(at[2]); n++ {
 				chunks = append(chunks, build.Chip(g.valley, g.origin(), dir, 40, chipRadius).Chunks...)
 				tell(proto.Chip{From: g.origin(), Dir: dir, Reach: 40, Radius: chipRadius})
@@ -837,6 +1012,49 @@ func (g *game) showcase(sc *scene) {
 	}
 	sc.remesh(g.valley, chunks)
 	g.target = g.look(0, 0)
+}
+
+// showDebug is whether the debug text shows: the keys, the frame rate,
+// the gear set and whose land this is. F3 turns it on and off; it starts
+// hidden.
+var showDebug bool
+
+// hitsDemo is the -hits flag: the picture shows blows landing.
+var hitsDemo bool
+
+// slamDemo is the -slam flag: the picture shows a slam just landed.
+var slamDemo bool
+
+// sparDemo is the -sparring flag: the picture shows the Sparring HUD.
+var sparDemo bool
+
+// menuDemo is the -menu flag: the picture shows the game menu (hub) or
+// its question (ask).
+var menuDemo string
+
+// showSlam uses the shield slam and lets time run until just after it
+// lands, so that what it throws up is in the air.
+func showSlam(g *game) {
+	if !g.fight.Aim(1) || !g.attack() {
+		return
+	}
+	act, _, _, _ := g.anim.Acting()
+	for t := 0.0; t < act.HitTime()+0.05; t += 1.0 / 60 {
+		g.animate(1.0 / 60)
+	}
+}
+
+// showHits lands blows on every thing in view, as a server would tell of
+// them: one by another player a little while ago, then one by this player
+// that has just landed, so the picture shows both kinds of number, the
+// flash and the health bar's trail.
+func showHits(g *game) {
+	for id, t := range g.things {
+		g.hurts(proto.Hurt{ID: id, By: me + 1, Harm: 10, Health: max(0, t.health-10)})
+		g.ageThings(0.35)
+		g.hurts(proto.Hurt{ID: id, By: me, Harm: 25, Health: max(0, t.health-25)})
+		g.ageThings(0.02)
+	}
 }
 
 // chipDemo makes -demo also chip the wall and the ground.
@@ -888,10 +1106,19 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	g.link = link
 	g.hear(early)
 	g.third = third
+	if sparScreen != "" {
+		if _, ok := sparScreens[sparScreen]; !ok {
+			return fmt.Errorf("-spar-screen must be one of %s", sparScreenNames)
+		}
+		fight = true
+	}
 	if fight {
 		g.changeMode()
 		g.changingMode = false // no button was held: the game has just started
 		g.fight.Aim(aim)
+		if sparDemo && screenshot != "" {
+			g.spar = &sparring{waves: waveTrack{total: 3, cleared: 1}, dodges: dodgeTally{n: 3}}
+		}
 	}
 	if strike != "" || orbit != 0 {
 		g.strike(strike, orbit)
@@ -908,9 +1135,14 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 
 	rl.SetTraceLogLevel(rl.LogWarning)
 	logGraphics(true)
+	// A picture and a measurement are made in the window as it opens, the
+	// same every time. A player's window can be resized.
+	resizable := screenshot == "" && benchSeconds == 0
 	if benchSeconds > 0 {
 		// Measure the frames themselves: do not wait for the screen.
 		rl.SetConfigFlags(rl.FlagMsaa4xHint)
+	} else if resizable {
+		rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint | rl.FlagWindowResizable)
 	} else {
 		rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint)
 	}
@@ -918,6 +1150,21 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	defer rl.CloseWindow()
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
+	}
+	rl.SetExitKey(0) // Esc opens the game menu; the menu or the close button ends the game
+	var win winkeep.Watch
+	if resizable {
+		rl.SetWindowMinSize(ui.MinWidth, ui.MinHeight)
+		win.Restore(winkeep.GamePath())
+		g.keepAt = settingsPath()
+		g.settings = loadSettings(g.keepAt)
+		impact.SetQuality(g.settings.quality())
+		g.third = g.third || g.settings.ThirdPerson // -third starts in third person whatever the setting
+		defer func() {
+			if err := winkeep.Save(winkeep.GamePath(), win.Kept()); err != nil {
+				glog.Printf("could not keep the window: %v", err)
+			}
+		}()
 	}
 	logGraphics(false)
 	if benchSeconds == 0 {
@@ -935,11 +1182,20 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return err
 	}
 	defer sc.unload()
+	if sc.frames, err = impact.LoadFrames(); err != nil {
+		return err
+	}
 	sc.hud = ui.Load(1)
 	sc.hud.ShowOnly(true)
 	defer sc.hud.Unload()
+	sc.icons = loadIcons()
+	defer sc.icons.unload()
+	sc.sparArt = loadSparArt()
+	defer sc.sparArt.unload()
 	sc.look = startLook
 	models = figure.Load(modelsDir, modelsDirAsked, os.Stderr)
+	creatureModels = figure.LoadCreatures()
+	defer figure.Unload(creatureModels)
 	propMaterial = rl.LoadMaterialDefault()
 	sc.setLand(g.land)
 	sc.props = newProps(valley)
@@ -969,10 +1225,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	var alive pulse
 	stalled := false
 	wantGrounds := false // -grounds was given: a screenshot waits for the grounds
-	for !rl.WindowShouldClose() {
+	for !rl.WindowShouldClose() && !g.menu.quit {
+		pollDevData(float64(rl.GetFrameTime()))
 		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
 			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.
+			sc.settle() // a chunk being meshed in the old look must not come after
 			sc.look = (sc.look + 1) % looks
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
 			loading.restart()
@@ -984,35 +1242,68 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		alive.beat(g, sc, time.Now())
 
 		if screenshot == "" {
+			alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
 			wasCaptured := captured
-			if rl.IsKeyPressed(rl.KeyTab) {
+			if rl.IsKeyPressed(rl.KeyEscape) {
+				g.escape()
+			} else if g.sparUI.open() && !g.menu.open {
+				// Enter is the screen's main button, unless Tab has put the
+				// keyboard on another.
+				if !sc.hud.Keys() && enterChooses(alt, rl.IsKeyPressed(rl.KeyEnter), rl.IsKeyPressed(rl.KeyKpEnter)) {
+					g.sparPrimary()
+				}
+			} else if g.menu.open {
+				shift := rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
+				tab := rl.IsKeyPressed(rl.KeyTab)
+				g.press(menuKeys{
+					up:     rl.IsKeyPressed(rl.KeyUp),
+					down:   rl.IsKeyPressed(rl.KeyDown),
+					left:   rl.IsKeyPressed(rl.KeyLeft),
+					right:  rl.IsKeyPressed(rl.KeyRight),
+					next:   tab && !shift,
+					back:   tab && shift,
+					choose: enterChooses(alt, rl.IsKeyPressed(rl.KeyEnter), rl.IsKeyPressed(rl.KeyKpEnter)),
+					space:  rl.IsKeyPressed(rl.KeySpace),
+				})
+			}
+			// While the game menu is open, the keys are the menu's.
+			free := !g.menu.open
+			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) {
 				toggled = !toggled
 			}
-			if rl.IsKeyPressed(rl.KeyF) && !g.busy() {
+			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
 				g.toggleFlying()
 			}
-			if rl.IsKeyPressed(rl.KeyV) && !g.flying {
-				g.toggleThird()
+			if free && rl.IsKeyPressed(rl.KeyV) && !g.flying {
+				g.pressV()
 			}
-			if rl.IsKeyPressed(rl.KeyT) && loading.done() {
+			if free && rl.IsKeyPressed(rl.KeyT) && loading.done() {
 				g.toggleMenu()
 			}
 			if g.at.menu && !g.mayTravel() {
 				g.closeMenu() // the player was moved away from the hearth
 			}
-			if rl.IsKeyPressed(rl.KeyH) && loading.done() && g.at.realm == proto.Land {
+			if free && rl.IsKeyPressed(rl.KeyH) && loading.done() && g.at.realm == proto.Land {
 				sc.plot.toggle(valley, g.land.Grid(), hexgrid.Place(me))
 			}
-			if rl.IsKeyPressed(rl.KeyM) {
+			if free && rl.IsKeyPressed(rl.KeyM) {
 				g.wear(g.model + 1)
 			}
-			if rl.IsKeyPressed(rl.KeyB) && !g.at.menu && !g.busy() {
+			if rl.IsKeyPressed(rl.KeyF3) {
+				showDebug = !showDebug
+			}
+			win.FollowFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter))))
+			if rl.IsKeyPressed(rl.KeyB) && !g.inMenu() && !g.busy() {
 				g.changeMode()
 			}
 			if want := g.wantsMouse(toggled); want != captured {
 				captured = want
 				if captured {
 					pointer = rl.GetMousePosition()
+					g.onSlot = 0
+					if g.third && !g.flying {
+						g.onSlot = 1 + sc.slotUnder(pointer, g.mode, g.fightSlots())
+					}
 					if g.third && !g.flying && loading.done() {
 						g.aimAtPointer(float64(pointer.X), float64(pointer.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()))
 					}
@@ -1026,13 +1317,23 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				}
 			}
 			// Between two worlds, and with a menu open, the body stays.
-			if !g.busy() && !g.at.menu {
+			if !g.busy() && !g.inMenu() {
 				g.update(captured, wasCaptured, rl.GetFrameTime())
+			} else {
+				// The world still moves behind the menu and while travel is
+				// pending; short-lived effects must not be paused with the body.
+				g.thrown.Pass(float64(rl.GetFrameTime()))
+				g.refused.pass(float64(rl.GetFrameTime()))
+				g.sparPass(float64(rl.GetFrameTime()))
 			}
 		}
 		g.wait(float64(rl.GetFrameTime()))
+		g.menu.pass(float64(rl.GetFrameTime()))
+		if loading.done() && screenshot == "" {
+			g.stats.played += float64(rl.GetFrameTime())
+		}
 		g.aim()
-		if loading.done() && screenshot == "" && !g.busy() && !g.at.menu {
+		if loading.done() && screenshot == "" && !g.busy() && !g.inMenu() {
 			g.work(sc, captured, rl.GetFrameTime())
 		}
 		if loading.done() && demo && !shown {
@@ -1040,10 +1341,18 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			shown = true
 		}
 		// What the server says is taken only when no chunk is being meshed
-		// in the background: the meshing reads the world.
+		// in the background: the meshing reads the world. The chunks it
+		// changes are meshed in the background in turn (remesh.go).
 		if loading.done() {
-			sc.remesh(valley, g.hear(link.Events()))
+			sc.regrow, g.drawn = &g.regrow, sc.look
+			sc.collect()
+			if !sc.meshing() {
+				sc.queue(g.regrown(g.now()))
+				sc.queue(g.hear(link.Events()))
+				sc.start(valley, remeshPerFrame())
+			}
 		}
+		remeshLast, remeshMost := sc.remeshTime(time.Now())
 		if g.at.cleared {
 			// The player is in another world: forget how the old one looked.
 			g.at.cleared = false
@@ -1104,15 +1413,47 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		reticule := screenshot == "" || demo || (g.third && !g.flying)
 		g.lightFigure(rl.GetFrameTime())
 		sc.others = g.crowd(float64(rl.GetFrameTime()))
+		now := g.now()
+		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
+		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
+		sc.regrowNow = now
 		sc.ground = g.cover()
+		sc.thrown = &g.thrown
 		sc.things = g.things
-		sc.draw(&g.cam, g.underwater(), g.figure(), reticule, g.mark(captured))
-		if screenshot == "" || demo || g.mode == fighting {
-			sc.hud.ShowOnly(!g.at.menu)
+		sc.sparRing = g.at.realm == proto.Grounds && !g.busy()
+		seen := g.cam
+		if g.shakes() {
+			seen = g.impact.Shaken(g.cam, fieldOfView)
+		}
+		g.glows.Pass(float64(rl.GetFrameTime()))
+		glow.Shine(g.glows.Shown())
+		sc.arms = g.viewmodel(seen)
+		who := g.figure()
+		g.followTrails(float64(rl.GetFrameTime()), sc.arms, who)
+		sc.trails, sc.armsTrail = g.trails(sc.arms != nil || who == nil), nil
+		if sc.arms != nil {
+			sc.armsTrail = &g.trail
+		}
+		sc.draw(&seen, g.underwater(), who, reticule, g.mark(captured))
+		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
+		if screenshot == "" {
+			g.coming.draw() // a picture is taken before a fade would end
+		}
+		if screenshot == "" || demo || g.mode == fighting || g.menu.open {
+			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
+			sc.hud.ShowOnly(!g.inMenu())
+			sc.hud.Hovers(g.pointerFree(captured))
 			sc.hud.Begin()
-			sc.drawHealth(&g.cam, g.things)
-			if g.mode == fighting {
-				sc.drawFightBar(g)
+			// In build mode only what is about building shows. With the
+			// game menu open, nothing else does.
+			if g.menu.open {
+				// The menu fades in over menuFade when Esc opens it.
+				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
+			} else if g.mode == fighting {
+				sc.drawHealth(&seen, g.things)
+				row := sc.drawFightBar(g)
+				sc.drawPlayerHealth(g.vitals, rl.GetTime(), row[0])
+				sc.drawSparring(g.spar, row[len(row)-1], g.sparUI.clock.now, g.settings.ReducedMotion)
 			} else {
 				brush := g.brush
 				if g.chip {
@@ -1123,8 +1464,19 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if g.saidFor > 0 {
 				sc.drawSaid(g.said)
 			}
-			sc.drawTravel(g)
+			if !g.menu.open {
+				sc.drawSparOver(g, &seen)
+				if g.sparUI.open() {
+					sc.sparLayer.faded(g.sparShown(), func() { sc.drawSparModal(g) })
+				}
+				sc.drawTravel(g)
+				sc.drawBorderLabel(sc.plot.shown, float64(rl.GetFrameTime()))
+				if !showDebug {
+					sc.drawDebugHint()
+				}
+			}
 			sc.hud.End()
+			drawDevData()
 		}
 
 		if startInGrounds && loading.done() && g.at.realm == proto.Land && !g.busy() {
@@ -1133,7 +1485,22 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			wantGrounds = true
 		}
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) {
-			if settled++; settled > screenshotFrames {
+			if settled == 0 && wantGrounds && (strike != "" || orbit != 0) {
+				g.strike(strike, orbit) // arriving in the grounds turned the camera back
+			}
+			if settled == screenshotFrames-1 && slamDemo {
+				showSlam(g)
+			}
+			if settled == screenshotFrames-1 && menuDemo != "" {
+				showMenu(g, menuDemo)
+			}
+			if settled == screenshotFrames-1 && sparScreen != "" {
+				showSpar(g, sparScreen, sparAt)
+			}
+			if settled++; hitsDemo && settled == screenshotFrames {
+				showHits(g) // drawn in the last frame, the one captured
+			}
+			if settled > screenshotFrames {
 				// Capture before the frame is presented, without the overlay.
 				// Flat shapes (the reticule, the underwater tint) are queued
 				// until the frame ends. Send them now so they are in the image.
@@ -1149,14 +1516,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 		}
 
-		help := "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc quit"
+		help := g.controlHelp()
 		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		if g.third {
-			help = "Hold right mouse turn   Hold left mouse look round   Both run   W S walk   A D turn   Q E sidestep   Space jump   Ctrl sprint   Shift roll   V first person   F fly"
 			tools = "Left click break   Right click place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		}
 		if g.flying {
-			help = "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc quit"
 			tools = "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
 		}
 		tools = strings.Replace(tools, "B brush size", "R brush size", 1) + "   B fighting mode"
@@ -1169,18 +1534,32 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if stalled {
 			tools = "The land has stopped loading. Close the game and start it again; the log says what happened"
 		}
-		rl.DrawText(help, 12, 12, 18, rl.RayWhite)
-		rl.DrawText(tools, 12, 60, 18, rl.RayWhite)
+		debugY := int32(debugTop)
+		// The debug text shows only when F3 has asked for it. A message
+		// about loading is not debug, so it always shows.
+		if !showDebug {
+			if !loading.done() || stalled {
+				rl.DrawText(tools, 12, debugY, 18, rl.RayWhite)
+				if !loading.done() {
+					rl.DrawText(fmt.Sprintf("loading chunks %d/%d", loading.loaded, loading.total), 12, debugY+24, 18, rl.RayWhite)
+				}
+			}
+			rl.EndDrawing()
+			continue
+		}
+		rl.DrawText(help, 12, debugY, 18, rl.RayWhite)
+		rl.DrawText(tools, 12, debugY+48, 18, rl.RayWhite)
 		if g.third || g.flying {
 			m := &models[g.model]
-			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.Name, m.Note), 12, 84, 18, rl.RayWhite)
+			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.Name, m.Note), 12, debugY+72, 18, rl.RayWhite)
 		}
-		status := fmt.Sprintf("%d faces   %d fps   L look: %s", sc.faces, rl.GetFPS(), sc.look)
+		status := fmt.Sprintf("%d faces, %d drawn   %d fps   L look: %s   remesh %.1f ms (most %.1f), %d waiting",
+			sc.faces, sc.drawn, rl.GetFPS(), sc.look, ms(remeshLast), ms(remeshMost), sc.waiting())
 		if !loading.done() {
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loading.loaded, loading.total, status)
 		}
-		rl.DrawText(status, 12, 36, 18, rl.RayWhite)
-		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here()), 12, 108, 18, rl.RayWhite)
+		rl.DrawText(status, 12, debugY+24, 18, rl.RayWhite)
+		rl.DrawText(fmt.Sprintf("You are on %s   H your border   %s", whose(g.land, me, g.player.Pos[0], g.player.Pos[2]), g.here()), 12, debugY+96, 18, rl.RayWhite)
 		rl.EndDrawing()
 	}
 	if screenshot != "" {

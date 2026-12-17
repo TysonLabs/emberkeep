@@ -5,7 +5,7 @@ starts it: alone, on a server it starts on this computer, or on someone
 else's server. A player downloads the launcher once. After that the
 launcher keeps the game, the server program and itself current.
 
-![The launcher: the name of the game, one line that says what it did, a LOGS button in the top corner, a field for the player's name, and three buttons: PLAY ALONE, HOST A GAME, JOIN A GAME](images/launcher.png)
+![The launcher's Home: a sidebar with Home, Worlds, Friends, What's new and Settings, the player and the version; a greeting; the chosen world with a large PLAY; a WHAT'S NEW card with the newest version, its title, its first new thing and "See all updates"; and a card with HOST A GAME and JOIN A FRIEND](images/launcher.png)
 
 **Status.** Built and in use. The first release is 0.1.0, on the
 [releases page](https://github.com/TysonLabs/emberkeep/releases). A launcher
@@ -70,16 +70,23 @@ version is installed, the buttons stay grey.
 
 ## Three ways to play
 
-Type your name first: 1 to 24 letters, digits, spaces, `-` or `_`. It is
-what other players see. The launcher remembers it.
+On the first start the launcher asks for your name: 1 to 24 letters,
+digits, spaces, `-` or `_`. It is what other players see. The launcher
+remembers it; press your name at the bottom of the sidebar to change it.
 
-| Button | What it does |
+| On Home | What it does |
 |---|---|
-| **PLAY ALONE** | Opens the chosen world for you only, and starts the game in it. The world is saved |
-| **HOST A GAME** | Starts the server program on this computer, then shows the addresses others join at. Press PLAY to play on it yourself |
-| **JOIN A GAME** | Asks for the host's address, and the password if the host set one, and starts the game on that server |
+| **PLAY** (or Enter) | Opens the chosen world for you only, and starts the game in it. The world is saved. It is the PLAY ALONE of older launchers |
+| **HOST A GAME** | Starts the server program on this computer, with no password, then shows the address others join at, with COPY. Press PLAY there to play on it yourself. To set a password first, host from **Friends** |
+| **JOIN A FRIEND** | Opens **Friends**, where you type the host's address (and the password, if the host set one) and press JOIN. A server under **Recent friends** on Home is joined with one press |
 
-![The Join screen: a field for the server's address, a field for the password, three servers joined before with how long ago, and JOIN and BACK buttons](images/launcher-join.png)
+![Friends: a card to host a game, a card to join a friend with the address field and JOIN, and the friends joined before, each with JOIN](images/launcher-join.png)
+
+**Friends** (in the sidebar) has both: **Host a game**, with "A password,
+if you want one ›" to set one before hosting, and **Join a friend**, with
+"Password, if your friend set one ›". Under them are the servers joined
+before, newest first, each with JOIN. Enter joins the address typed, or
+the newest server if no address is typed.
 
 **The launcher stays open while you play.** If the game stops with an
 error, such as a wrong password or a server that is not there, the launcher
@@ -90,24 +97,25 @@ computer only (`127.0.0.1`), waits until the world is open, and starts the
 game on it. Nobody else can join. When you close the game, the server
 saves the world and stops, and the launcher says "Your world is saved."
 
-- PLAY ALONE and HOST A GAME open the same world: the chosen one. What
-  you build alone is there when others join.
-- If you host already, PLAY ALONE plays on your server.
+- PLAY and HOST A GAME open the same world: the chosen one. What you
+  build alone is there when others join.
+- If you host already, PLAY plays on your server.
 - If another server already runs on this computer, the launcher says so
   and starts nothing: two servers must not write one world.
 - A version with no server program for the computer plays as before, in a
   world that is not saved. The launcher says so.
 
-**Worlds.** The button under "Your world" on the first screen shows the
-chosen world and opens the list of worlds.
+**Worlds.** Home shows the chosen world, with when it was last played.
+**Worlds** in the sidebar opens the list of worlds.
 
-| On the WORLDS screen | What it does |
+| On **Worlds** (in the sidebar) | What it does |
 |---|---|
-| **PLAY THIS** | Makes that world the chosen one. PLAY ALONE and HOST A GAME open it |
-| **BACKUPS** | Shows that world's copies: see [Hosting a server](server.md#the-saved-world) |
-| **NEW WORLD** | Asks for a name, makes the world, and chooses it. The world itself is made the first time it is played |
+| **A world's card** (or Left and Right) | Makes that world the chosen one. PLAY and HOST A GAME open it |
+| **New world** card | Asks for a name, makes the world, and chooses it. The world itself is made the first time it is played |
+| **PLAY** (or Enter) | Plays the chosen world alone |
 | **RENAME** | Gives the chosen world a new name |
-| **REMOVE** | Takes the chosen world off the list, after a question |
+| **BACKUPS** | Shows the chosen world's copies: see [Hosting a server](server.md#the-saved-world) |
+| **REMOVE…** | Takes the chosen world off the list, after a question. The first world cannot be removed |
 
 - The list holds 6 worlds. Remove one to make another.
 - **REMOVE deletes nothing.** The world's folder is moved to
@@ -120,7 +128,7 @@ chosen world and opens the list of worlds.
 - Every world has the same player: your name and player key do not change.
 
 **Hosting.** The server runs for as long as the launcher's window is open.
-STOP SERVER, or closing the window, saves the world and stops it; so does
+STOP HOSTING (after a question), or closing the window, saves the world and stops it; so does
 anything that ends the launcher. The first world is kept in the `world`
 folder of the `Emberkeep` folder, and each other world in
 `worlds/<id>/world`. The chosen world is loaded the next time you host. A password is
@@ -157,7 +165,55 @@ make build
 | `-dir <folder>` | Keep the game in this folder |
 | `-from <address>` | Ask this address for releases. It must be `https`, except an address on this computer. A redirect to an address that breaks this rule is not followed |
 | `-snap <file>` | Save a picture of the window once the check has ended, and exit |
-| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `join`, `host`, or `hosting`, which starts a server for the picture |
+| `-screen <name>` | With `-snap`: the screen to take the picture of: `home`, `name` (the first start), `join` (Friends), `files`, `backups`, `worlds`, `news` (What's new), `hosting`, which starts a server for the picture, or `hosting-look`, the hosting screen with a made-up address and no server |
+| `-size <W>x<H>` | With `-snap`: the window's size, such as `1024x600` (at least 1024x600) |
+
+## What's new
+
+![What's new: the versions on the left, newest first, with the installed one tagged INSTALLED; on the right, the chosen version's day, title, and what is new, better and fixed](images/launcher-news.png)
+
+**What's new** in the sidebar shows what changed in each version.
+
+- The versions are on the left, newest first, with the day of each. The
+  version of the game that is installed has an INSTALLED tag.
+- The notes of the chosen version are on the right: its title, then
+  NEW, BETTER and FIXED, then a line for grown-ups. An empty part is
+  left out.
+- Up and Down (or Left and Right) choose a version. A click chooses
+  one. The mouse wheel, Page Up and Page Down scroll notes that do not
+  fit. Esc goes Home.
+- What's new opens at the newest version.
+
+**On Home**, the WHAT'S NEW card shows the newest version, its title and
+its first new thing. "See all updates ›" opens What's new. The card is
+above PLAY WITH FRIENDS. When the window is too low for both cards at
+full height, HOST A GAME and JOIN A FRIEND sit side by side.
+
+**Where the notes come from.** They are in `cmd/launcher/notes.json`,
+which is built into the launcher. They are not a file of the release:
+
+- The launcher is signed, and updates itself every release, so its
+  notes are always current. They need no network.
+- A new kind of file in the release's list would break every launcher
+  already installed: a launcher refuses a kind it does not know.
+
+`notes.json` is a list, newest first. Each entry is:
+
+```json
+{"version": "0.2.0", "date": "2026-12-15", "title": "A new menu and a fresh new look!",
+ "new": ["…"], "better": ["…"], "fixed": ["…"], "grown_ups": "For grown-ups: …"}
+```
+
+- `version`, `title` and at least one item in `new`, `better` or
+  `fixed` are required. `date` is a day, such as `2026-12-15`.
+- The notes of the release being made have `"version": "next"` and no
+  date. Only the first entry can be `next`.
+- A launcher of a release shows `next` as its own version. A launcher
+  built by hand shows it as "Coming next", "Not released yet".
+- The content lead writes the `next` entry. Before a release, a pull
+  request gives it its version and date: see "Making a release".
+- A test checks that the file reads, and that every entry follows these
+  rules (`cmd/launcher/news_test.go`).
 
 ## Where the game is kept
 
@@ -204,25 +260,34 @@ Emberkeep/
   loses nothing.
 - The game is started with the `Emberkeep` folder as its working folder, so
   a `models` folder there is read. See [Making a character](models.md).
-- The **LOGS** button on the first screen opens the `logs` folder. The
+- **OPEN LOGS** in **Settings**, **Files and logs**, opens the `logs` folder. The
   launcher tells the game and the server to keep their logs there. See
   [Logs](logs.md).
 
-### The FILES screen: see, open and move the game's folder
+### Settings: your name, and the game's folder
 
-**FILES** on the first screen shows the folder the game's files are in,
-the version, how much room the files take, and how much room the disk has.
+**Settings** in the sidebar has two tabs.
+
+- **Player** shows your name. **CHANGE** opens the name card, as the
+  player chip at the bottom of the sidebar does.
+- **Files and logs** shows the folder the game's files are in, the
+  version, how much room the files take, and how much room the disk has.
+
+![Settings, Files and logs: the game's folder with OPEN FOLDER and CHANGE FOLDER…, the row for a new folder with CHOOSE…, MOVE and CANCEL, CHECK FILES and OPEN LOGS](images/launcher-settings.png)
 
 - **OPEN FOLDER** shows the folder in the system's file browser.
 - **CHECK FILES** compares the files with the release now and fetches
-  again what is damaged. The first screen shows how it goes. See
+  again what is damaged. The version at the bottom of the sidebar shows how it goes. See
   "Downloads and damaged files".
-- **MOVE** takes the game to another folder, for example on a larger disk.
+- **OPEN LOGS** opens the folder of log files. See [Logs](logs.md).
+- **CHANGE FOLDER…** takes the game to another folder, for example on a
+  larger disk.
   1. Close the game and stop the server.
-  2. Press **CHOOSE FOLDER** and pick a folder in the system's own
-     window. Or type or paste the whole path, such as `D:\Games`. A path
-     that begins with `~` is in your own folder.
-  3. Press MOVE.
+  2. Press **CHANGE FOLDER…**. A row for the new folder opens.
+  3. Press **CHOOSE…** and pick a folder in the system's own window. Or
+     type or paste the whole path, such as `D:\Games`. A path that begins
+     with `~` is in your own folder.
+  4. Press **MOVE** (or Enter). **CANCEL** or Esc closes the row.
 
 What a move does:
 
@@ -289,6 +354,11 @@ would refuse it.
 
 A release is made by pushing a version tag. Nothing else publishes one.
 
+**Before the tag**, merge a pull request that renames the `"next"`
+entry of `cmd/launcher/notes.json` to the new version, and adds the
+day. What's new then shows the right version and day. If there is no
+`next` entry, add one for the release.
+
 ```sh
 git switch main && git pull
 git tag v0.4.2
@@ -354,7 +424,7 @@ until players have it, then sign with the new key and remove the old one.
 ## Downloads and damaged files
 
 - **The files are checked at each start, and when you press CHECK FILES**
-  on the FILES screen. When the launcher can reach
+  in Settings, Files and logs. When the launcher can reach
   the releases and the version in use is the newest, it compares the game
   and the server program on disk with the sizes and hashes the signed
   release lists. A file that is missing or differs is fetched again, and
@@ -409,13 +479,18 @@ and press HOST A GAME again after an update. A server program that is run
 by itself is updated by hand: see "Update it" in
 [Hosting a server](server.md).
 
-## Planned: a new look
+## The window and the new look
 
-The launcher is to get a readable font, a status for the version, a list
-of recent hosts, Settings, a changelog, a Discord link and a Quit button.
-The standard, two layouts to choose between, the order to build in and the
-work packages are in
-[User interface standards](ui.md#the-launcher). None of it is built.
+- **The window** can be resized and maximised, down to 1024 by 600. F11,
+  or Alt+Enter, makes it full screen without a border, and back. Its
+  size, place and whether it was maximised are kept in
+  `launcher-window.json` beside `launcher.json`, and it opens that way
+  next time. Full screen is not kept.
+- **The new look** (issue #92) is built: a sidebar with Home, Worlds,
+  Friends, What's new and Settings, a readable font, the version as a
+  status, and the friends joined before. Still to come: world pictures
+  and a Discord link. The details are in
+  [User interface standards](ui.md#the-launcher).
 
 ## What is not built
 
@@ -436,7 +511,7 @@ work packages are in
   certificate from Microsoft or Apple. Windows shows "Windows protected your
   PC" the first time the launcher runs; a Mac needs a right-click and Open.
   The game itself, which the launcher downloads, is not stopped this way.
-- **A folder window on every Linux desktop.** CHOOSE FOLDER needs
+- **A folder window on every Linux desktop.** CHOOSE… needs
   `zenity` or `kdialog` on Linux. Without them the folder is typed or pasted,
   and its path can hold only English letters.
 - **Moving the launcher's own folder** (settings, logs, world) in the

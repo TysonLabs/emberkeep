@@ -6,6 +6,7 @@ import (
 	"io"
 	"math"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -38,13 +39,44 @@ func messages() []any {
 		proto.Travel{To: proto.Grounds},
 		proto.Travel{To: -3},
 		proto.Entered{World: proto.Grounds, At: [3]float64{64.5, 8, 56.5}, Yaw: 1.5, Chunks: 9},
-		proto.Strike{Skill: 1, Yaw: -2.5},
+		proto.Strike{Skill: 1, Yaw: -2.5, Seed: 4000000000},
 		proto.Strike{Skill: -7, Yaw: math.Inf(-1)},
 		proto.Stanced{Who: 3, Fighting: true},
-		proto.Blow{Who: 18, Skill: 1},
+		proto.Blow{Who: 18, Skill: 1, Seed: 77},
+		proto.Roll{},
+		proto.BlowCancelled{Who: 18, Seed: 77},
 		proto.Thing{ID: 1, Kind: proto.Dummy, Pos: [3]float64{1120.5, 40, 1100.25}, Yaw: 1.5, Health: 75, Most: 100},
 		proto.Thing{ID: -1, Health: -5},
+		proto.Thing{ID: 4, Kind: proto.Sproutling, Pos: [3]float64{103.5, 8, 103.5}, Yaw: -2.356, Health: 20, Most: 20, Since: 12.75},
 		proto.Hurt{ID: 1, By: 2, Harm: 25, Health: 0},
+		proto.Spar{Act: proto.SparStart},
+		proto.Spar{Act: proto.SparAgain},
+		proto.Spar{Act: -9},
+		proto.SparState{Run: 2, Phase: proto.SparBanner, Wave: 1, Waves: 3, From: 30.5, Until: 32.94},
+		proto.SparState{},
+		proto.ThingMoved{ID: 5, Pos: [3]float64{96.5, 8, 106.5}, Yaw: 4.71},
+		proto.Vanished{ID: 5, At: 81.25, Fade: true},
+		proto.Vanished{ID: 1},
+		proto.WindUp{ID: 5, Attack: proto.EmberLunge, Form: proto.Strip, At: [3]float64{96.5, 8, 106.5}, Facing: -1.57,
+			Length: 6, Width: 1.5, Start: 40.05, WindUp: 0.8},
+		proto.WindUp{ID: 4, Attack: proto.SeedlingHop, Form: proto.Circle, At: [3]float64{99, 8, 95}, Facing: 3, Radius: 1.5, Start: 41, WindUp: 1},
+		proto.Landed{ID: 5, At: 40.85},
+		proto.Opened{ID: 5, At: 40.85, Until: 42.25},
+		proto.Closed{ID: 5, At: 42.25},
+		proto.Cancelled{ID: 4, At: 41.5},
+		proto.PlayerHurt{Who: 2, By: 5, Harm: 12, Health: 88, At: 40.85},
+		proto.Downed{Who: 2, At: 50, UpAt: 53},
+		proto.Up{Who: 2, Pos: [3]float64{94, 8, 96.5}, Yaw: 0, Health: 50, SafeUntil: 54.5},
+		proto.Vitals{Who: 3, Health: 100, Most: 100},
+		proto.Dodged{Who: 3, ID: 5, Count: 7, At: 40.85},
+		proto.Embers{Who: 3, Dodges: 9, Embers: 3},
+		proto.Carved{World: proto.Grounds, Seed: 4000000000, Cells: []proto.CarvedCell{
+			{Block: [3]int{99, 7, 96}, Top: 0x00183C3C18000000, Second: 0x0000181800000000},
+			{Block: [3]int{100, 7, 96}, Top: math.MaxUint64, Second: 1},
+		}},
+		proto.Carved{World: proto.Grounds},
+		proto.Healed{World: proto.Grounds, Blocks: [][3]int{{99, 7, 96}, {-1, 0, 2239}}},
+		proto.Healed{},
 		Challenge{Version: proto.Version, Nonce: nonce, Exchange: exchange, Password: true},
 		Challenge{},
 		Join{Version: 2, Name: "Bob", Key: key, Sig: sig, Exchange: exchange, Proof: proof},
@@ -111,17 +143,23 @@ func TestWhatIsNotAMessage(t *testing.T) {
 	long, _ := Append(nil, proto.Player{Who: 1, Name: strings.Repeat("界", proto.MaxName+1)})
 	huge := []byte{tGone, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01}
 	for name, b := range map[string][]byte{
-		"nothing":                 nil,
-		"an unknown kind":         {99, 1, 2, 3},
-		"kind zero":               {0},
-		"a name that is too long": long,
-		"a number over 32 bits":   huge,
-		"a varint with no end":    {tGone, 0x80, 0x80, 0x80},
-		"a flag that is not one":  {tStance, 2},
-		"a stance with no flag":   {tStance},
-		"a strike cut short":      {tStrike, 2, 0, 0, 0},
-		"a stance with more":      {tStance, 1, 0},
-		"a hurt cut short":        {tHurt, 2, 4},
+		"nothing":                   nil,
+		"an unknown kind":           {99, 1, 2, 3},
+		"kind zero":                 {0},
+		"a name that is too long":   long,
+		"a number over 32 bits":     huge,
+		"a varint with no end":      {tGone, 0x80, 0x80, 0x80},
+		"a flag that is not one":    {tStance, 2},
+		"a stance with no flag":     {tStance},
+		"a strike cut short":        {tStrike, 2, 0, 0, 0},
+		"a stance with more":        {tStance, 1, 0},
+		"a hurt cut short":          {tHurt, 2, 4},
+		"a fade that is not one":    {tVanished, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2},
+		"a wind-up cut short":       {tWindUp, 2, 2, 2, 0, 0, 0, 0},
+		"a kind between the tags":   {35},
+		"a carve with too many":     {tCarved, 2, 0, 0x7f, 0, 0, 0},
+		"a carve with a huge count": {tCarved, 2, 0, 0xff, 0xff, 0xff, 0xff, 0x0f},
+		"a heal with too many":      {tHealed, 2, 3, 0, 0, 0},
 	} {
 		if m, err := Parse(b); !errors.Is(err, ErrMessage) {
 			t.Errorf("%s was read as %#v", name, m)
@@ -162,6 +200,26 @@ func TestWhatIsNotAMessage(t *testing.T) {
 		if r.String() == "" {
 			t.Errorf("reason %d says nothing", r)
 		}
+	}
+}
+
+// TestCarvingIsSmallOnTheWire checks the sizes the network budget is
+// worked out from (design §3.7): about 22 bytes for each carved block of
+// the training grounds and about 6 for each that grows back.
+func TestCarvingIsSmallOnTheWire(t *testing.T) {
+	cell := proto.CarvedCell{Block: [3]int{110, 7, 83}, Top: math.MaxUint64, Second: math.MaxUint64}
+	one, _ := Append(nil, proto.Carved{World: proto.Grounds, Seed: math.MaxUint32, Cells: []proto.CarvedCell{cell}})
+	ten, _ := Append(nil, proto.Carved{World: proto.Grounds, Seed: math.MaxUint32, Cells: slices.Repeat([]proto.CarvedCell{cell}, 10)})
+	if per := (len(ten) - len(one)) / 9; per > 22 {
+		t.Errorf("a carved block takes %d bytes, more than 22", per)
+	}
+	if len(ten) > 240 {
+		t.Errorf("a Carved of 10 blocks takes %d bytes, more than 240", len(ten))
+	}
+	heal1, _ := Append(nil, proto.Healed{World: proto.Grounds, Blocks: [][3]int{{110, 7, 83}}})
+	heal2, _ := Append(nil, proto.Healed{World: proto.Grounds, Blocks: [][3]int{{110, 7, 83}, {110, 7, 83}}})
+	if per := len(heal2) - len(heal1); per > 6 {
+		t.Errorf("a healed block takes %d bytes, more than 6", per)
 	}
 }
 

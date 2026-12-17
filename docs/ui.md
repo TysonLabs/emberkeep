@@ -5,8 +5,9 @@ and the launcher. A session that builds or changes any screen reads this
 first.
 
 **Status.** These are standards and plans. The UI kit is built, and little
-uses it yet. The launcher still draws flat buttons in a pixel font. "What
-is built today" lists what there is.
+uses it yet. The launcher has its new shell (sidebar, version status,
+backdrop) on the kit, and its screens of today still draw flat buttons in
+a pixel font inside it. "What is built today" lists what there is.
 
 **The direction is decided.** Tyson saw a mock-up drawn from this document
 on 15 December 2026 and chose to keep its style: dark warm panels, gold
@@ -51,16 +52,28 @@ change here, in one place.
 
 | Token | Value | Use |
 |---|---|---|
-| `panel` | `#1C1814` at 70–85% opacity | The body of every panel. Dark warm brown to charcoal |
+| `panel` | `#1C1814` at 86% opacity | The body of every panel. Dark warm brown to charcoal |
 | `panelRaised` | `#2A241E` | A slot, a field, a row inside a panel |
+| `panelActive` | `#3A2F1F` | A raised part that is selected |
+| `slotHover` | `#393229` | A fighting bar slot under the pointer |
+| `slotPressed` | `#211C17` | A fighting bar slot held down |
+| `capFill` | `#14110F` at 94% | Under a fighting bar slot's key cap |
 | `border` | `#6B5A3A` | The line round a panel or a slot |
 | `gold` | `#D9A441` | Titles, the selected outline, interactive highlights |
 | `copper` | `#C8742C` | A second accent, for the primary button and active states |
 | `ember` | `#FF8A24` | The game's own orange: the logo, a call to action. In the launcher today |
 | `text` | `#ECE4D6` | Primary text: warm off-white |
-| `textDim` | `#968E84` | Secondary text and labels |
-| `danger` | `#E86050` | Damage, low health, an error, a destructive button |
-| `good` | `#5CB85C` | Up to date, learned, online |
+| `textDim` | `#A69E93` | Secondary text and labels |
+| `textOnLight` | `#1A120A` | Text on gold, copper or ember |
+| `danger` | `#EB7365` | Damage, low health, an error. Light enough to read on a panel over bright land |
+| `dangerPanel` | `#3A1B17` | The body of a destructive button |
+| `dangerText` | `#F2B8AE` | The words on a destructive button |
+| `good` | `#6CC46C` | Up to date, learned, online |
+| `ground` | `#14110F` | Behind everything, where there is no world |
+| `well` | `#1A1512` | The empty part of a bar |
+| `trail` | `#F5E8C1` | The part of a health bar just lost, before it eases out |
+| `white` | `#FFFFFF` | The harm of a blow, over the world |
+| `cream` | `#FFF4DC` | Result words in Sparring ("Wave clear!", "Up you get!"), and the heart and name over a friend who is down, always with a `ground` outline over the world |
 | `scrim` | black at 45% | Drawn over the world behind a full-screen menu |
 
 - Accents are warm gold or copper. Reds and earth tones are for damage,
@@ -88,6 +101,14 @@ change here, in one place.
 | `heading` | 20 px | A panel's heading, a button's label |
 | `body` | 16 px | Text, tooltips |
 | `small` | 13 px | Labels, key hints, stack counts. Nothing is smaller |
+| `pillText` | 15 px | The words and keys of the fighting bar's mode pill |
+| `slotName` | 16 px | The name under a fighting bar slot |
+| `slotKey` | 19 px | The key on a fighting bar slot's key cap |
+| `waitTime` | 33 px | The seconds of a wait, over a fighting bar slot |
+| `healthText` | 21 px | The player's health, "n / most" |
+| `tallyCount` | 28 px | The clean-dodge count; 33 px (`tallyPop`) while it pops |
+| `harm` | 36 px | The harm of the player's own blow, over a target |
+| `harmBig` | 44 px | Kept for a critical blow. Not used yet |
 
 ### Shape, depth and space
 
@@ -109,6 +130,14 @@ change here, in one place.
   menu, the map, tooltips.
 - Icons are original work made for Emberkeep. The pictures here show a
   style; no icon is copied from them or from another game.
+- A slot's icon on the fighting bar is 48 px. The Swing's and the
+  Shield slam's are pixel-art PNGs from design
+  (`cmd/emberkeep/art/swing_48.png`, `cmd/emberkeep/art/shield_slam_48.png`),
+  drawn with point filtering and scaled in whole steps only (48 px up to
+  UI scale 1.75, 96 px from 2), so their pixels stay square. The Swing's
+  is a steel sword angled up to the right, with a gold crossguard and a
+  cream-and-gold swing arc (approved 16 December 2026, #162). The Dodge
+  icon is the roll mark, drawn with shapes.
 
 ### Motion and time
 
@@ -118,7 +147,29 @@ change here, in one place.
 | `hoverScale` | up to 1.04 |
 | `fade` | 120 ms for a panel opening or closing |
 
-"Reduced motion" in Settings turns off scaling, sweeps and fades.
+"Reduced motion" in Settings reduces the first-person arms' bob and action
+travel, removes their sway, and turns off the camera shake, the hit-stop,
+the game menu's 120 ms fade and the dodge's sweep (issues #88 and #124).
+"Screen shake" in Settings turns off the camera shake alone, and keeps
+the hit-stop (#205).
+Design rule (16 December 2026): every UI motion follows it, including any
+new scaling, sliding or sweeping.
+
+- **Hover** never changes size. A hovered part brightens its fill or its
+  edge only, with or without reduced motion. `hoverScale` above is not
+  used.
+- **The dodge** has no sweep with reduced motion: its ring is dim
+  (#8A8178) while it recharges, and turns gold at once when it is ready.
+- **A skill's wait** has no sweep with reduced motion: the icon is dimmed
+  and the seconds show.
+- **A refused press** does not shake the slot with reduced motion: its
+  edge turns `danger` for 150 ms.
+- **The wave dots and the clean-dodge counter** do not pop with reduced
+  motion: they change colour only.
+- **Sparring** with reduced motion: the wave banners fade but do not
+  slide, the "+1" stands still and fades, and the end screen's embers fade
+  in without growing. Its screens still fade in over 120 ms: fades stay,
+  as simple opacity changes (screens spec, section 7).
 
 ## Interaction
 
@@ -134,7 +185,51 @@ change here, in one place.
 - **Keyboard and gamepad.** Every major panel is fully usable without a
   mouse: a visible focus, movement between controls, confirm and back.
 - **Scaling.** The UI scales cleanly with the screen, and has a UI scale
-  setting of at least 100% to 150%. Sizes in this document are at 100%.
+  setting. Sizes in this document are at 100%. See "Window and scale".
+
+### Window and scale
+
+Decided by the design lead (issues #85 and #92). The full rules, with
+mock-ups, are in the comment on #92.
+
+**Built in the game (#85):**
+- The window can be resized and maximised, down to 1024 by 600. F11, or
+  Alt+Enter, makes it full screen without a border, and back.
+- Its size, place and whether it was maximised are kept in `window.json`
+  in the game's folder (beside `logs`; code in `cmd/internal/winkeep`,
+  which the launcher shares), and the game opens that way next
+  time. A window kept on a screen that is gone opens where the system
+  puts it. Full screen is not kept: the game starts in a window.
+- **UI scale** = the window over 1280 by 720, snapped down to quarters,
+  never below 1 and never above 3, and never so large that a 1024 by 600
+  layout would not fit (`ui.AutoScale`). It is worked out each frame.
+
+| Window | Scale | Design area |
+|---|---|---|
+| 1024x600 | 1.0 | 1024x600 |
+| 1280x720 | 1.0 | 1280x720 |
+| 1366x768 | 1.0 | 1366x768 |
+| 1600x900 | 1.25 | 1280x720 |
+| 1920x1080 | 1.5 | 1280x720 |
+| 2560x1440 | 2.0 | 1280x720 |
+| 3440x1440 | 2.0 | 1720x720 |
+| 3840x2160 | 3.0 | 1280x720 |
+
+- The faces are loaded at 64 px (text) and 128 px (titles), so text stays
+  sharp up to scale 3.
+- The HUD is pinned to the edges and corners, so it follows the window.
+- A wider window shows more to the sides: the view is not capped at 21:9
+  (an owner decision, open).
+- Screenshots and `-bench` keep a fixed 1280 by 720 window, so that they
+  are the same every time.
+
+**Not built yet:**
+- The **UI size** setting (Auto, Small −0.5, Large +0.5, Extra large +1).
+  `AutoScale` takes the offset; nothing sets it.
+- High-DPI: the window is opened without raylib's high-DPI flag, so on a
+  Retina Mac it is drawn at the window's size in points and the system
+  scales it up. Turning it on needs a check that the pointer and the
+  drawing use the same units.
 - **Escape** closes the top panel. Each full-screen menu shows its key
   hints (`ESC Close`), as the skills picture does.
 
@@ -177,7 +272,13 @@ Build order, as given:
   never confused. **A slot belongs to one mode.** A block never sits on
   the fighting bar, and a skill never sits on the build bar.
 - **One bar is on screen at a time.** The mode is always named beside the
-  bar, in words, and the key that changes it is shown.
+  bar, in words, and the key that changes it is shown. In Sparring the
+  mode pill is hidden (decided 16 December 2026).
+- **The key is shown with the mode it leads to.** Decided, 15 December
+  2026: `[B] Fighting mode` at the right end of the build bar's first
+  line, and `[B] Build mode` in the fighting bar's mode pill. Where build
+  mode is refused the key is drawn dim. While a skill is aimed the pill
+  shows how to use it and put it away, and the key is left out.
 - **B changes the mode.** Decided.
 - **Build mode is refused away from the player's own land.** Decided.
   Pressing B there does not change the mode, and the game says why in one
@@ -186,10 +287,77 @@ Build order, as given:
   seen for fighting mode outside a dungeon. **If monsters or combat are
   ever added to the open world, a fight ends build mode:** a player who
   is attacked while building is put in fighting mode.
-- The block hotbar of today is the build bar. The fighting bar does not
-  exist yet.
+- The block hotbar of today is the build bar. The fighting bar is built
+  with the weapon's skills: see "What is built today".
 - Each mode has its own code and its own settings: a change to one does
   not touch the other.
+- **The build bar takes the pointer** (issue #81). While the pointer is
+  free (third person, on foot, no button held, no menu), a slot under it
+  looks hovered: its body 10% lighter and a 1 px gold edge. A left click on
+  a slot picks it, as its number key does. A click that begins on a slot
+  never breaks or places a block, and the world is not aimed at while the
+  pointer is on a slot. The kit reads no key for this (`Kit.Hovers`), so
+  Tab and typing stay the game's. Hover shows at once; the design's 80 ms
+  ease is not built.
+- **The fighting bar takes the pointer too** (design answer on #81): a
+  slot looks hovered (`slotHover` body, 1 px gold edge), and a left click
+  on a skill's slot aims that skill, as its number key does (not during
+  its wait). A click that begins on any slot of the bar never swings, and
+  a right click there puts nothing away. A click on the Swing or Dodge
+  slot does nothing.
+- **A press of a waiting skill is refused, and shows it** (design answer
+  on #83). Its key, or a click on its slot, while the skill waits does
+  not aim it: the slot shakes 3 px left and right twice over 200 ms, and
+  its countdown flashes white for 150 ms. With reduced motion it does not
+  shake: its edge turns `danger` for the 150 ms. No text is shown.
+  Pressing the skill that is aimed still puts it away. The game has no
+  sound yet; the soft "thunk" design asked for comes with UI sound.
+
+**The fighting bar (action bar v2, #162).** Approved by Tyson on 16
+December 2026; the full spec is `design/ui/action_bar_v2.md` on the
+`design/ui-pass-1` branch. Sizes are at 1280 by 720 and multiply by the
+UI scale. Code: `cmd/emberkeep/fightbar.go`, kit part `Kit.ActionSlot`,
+layout `ui.FightRow`. The type on the bar and round it was raised on 16
+December 2026 (design answer on #162): each mock-up size is divided by
+0.85, so the game matches the mock-ups' look. The boxes did not change.
+
+- **Slots:** one row centred on the screen, with no panel behind it:
+  Swing (`LMB`), then the weapon's skills (Shield slam, `1`), then Dodge
+  (`Shift`). Slots a weapon does not have are not drawn. With the sword
+  and shield the slots are at x 536, 608 and 680, y 616, 64 by 64, 8
+  apart. More skills add slots to the row, and the groups at the sides
+  move out with it.
+- **A slot:** `panelRaised`, radius 6, a 1 px `border` edge and a 1 px
+  `ground` keyline outside it, and a soft shadow (8 px, black about 45%,
+  3 px down). The icon is 48 px, 4 px above the middle.
+- **Key cap:** under the slot, centred, its top 54 px below the slot's
+  top, so it overlaps the slot's foot by 10. 20 high, the key's width plus
+  12 (at least 24), radius 4, `capFill`, 1 px `border`, the key in 19 px
+  strong `gold`.
+- **Name:** under the key cap, its top at y 694, 16 px strong, `textDim`
+  with a 2 px `ground` outline. The aimed skill's name is `gold`.
+- **Mode pill:** above the row, its top at y 580, 24 high, fully round,
+  `panel`: an ember dot, "Fighting mode", `[B]` and "Build mode". While a
+  skill is aimed: a gold dot, "Aiming", `[LMB]` Use and `[RMB]` Cancel.
+  The words and the keys are 15 px strong (`Kit.KeyCapIn`); key hints on
+  other screens keep `small`.
+  It is hidden during a Sparring run.
+
+| State | Look |
+|---|---|
+| Ready | `panelRaised`, 1 px `border` edge, the icon in full colour |
+| Hover | `slotHover` body, 1 px gold edge. No change of size |
+| Pressed (its key held, or the pointer's button on it) | `slotPressed` body, 1 px gold edge, the icon 1 px down |
+| Aimed (the Shield slam after `1`, before `LMB`) | 2 px gold edge, a gold triangle 12 by 7 pointing at the slot 2 px above it, the name gold |
+| Cooldown | the kit's `Sweep` (black at 67%, clearing clockwise from the top) over the wait left, the icon at 80%, the seconds left rounded up in 33 px strong `text` with a 3 px outline, 2 px above the middle. It replaces the old drain from the top |
+| Refused press | as above: a shake and a white flash; with reduced motion a `danger` edge |
+| Dodge ready | 2 px gold ring and a soft gold glow, as before |
+| Dodge waiting | the sweep, no number. With reduced motion: no sweep, the roll mark dim (#8A8178) until ready |
+| Newly unlocked | 2 px gold edge and a gold glow (`Action.New`). Built in the kit; nothing unlocks a skill yet, so the game never shows it |
+
+Not built, as the spec says they are not needed for Sparring: the
+unavailable and out-of-range marks (no skill has a cost or a range check)
+and the locked slot (locked slots are not drawn).
 
 For both bars:
 
@@ -203,6 +371,665 @@ For both bars:
   state.
 - **A second bar,** smaller or hidden by default, for consumables and
   utility. Optional.
+
+### HUD
+
+Decided with the design lead and the owner, 15 December 2026 (issue
+#79). Sizes are at 1280 by 720.
+
+- **In build mode only what is about building shows:** the build bar,
+  and the lines that answer the player. The player's health, the dodge
+  and the health over things are left out. The hearth's key hint (T)
+  stays in both modes: it is how a player travels.
+- **The player's health,** in fighting mode: at the bottom, left of the
+  fighting bar (action bar v2, 16 December 2026; this replaces the top
+  left of 15 December). A 24 px heart (`danger`, `ground` edge) at x 214,
+  y 638; the bar 200 by 20 at x 246 in a flat frame 4 px round it
+  (`panel`, 1 px `border`); "n / most" in 21 px strong `text` with a 2 px
+  outline from x 458. It moves out with the bar when slots are added.
+  Green (`good`); below 25% it turns `danger` and pulses from full to 70%
+  opacity and back each second. It keeps a `trail` of what was lost, as
+  the health over a target does. Only Sparring hurts the player: there
+  the server's `PlayerHurt`, `Up` and `Vitals` set it. Elsewhere the bar
+  is always whole.
+- **The dodge,** in fighting mode: the last slot of the fighting bar row.
+  Its look is in "Action bar".
+- **Sparring** (HearthKeeper's playtest slice, #162) adds two parts to
+  the right of the fighting bar, 40 px past the last slot
+  (`cmd/emberkeep/sparring.go`). They show during a Sparring run, and the
+  server's events drive them (see "Sparring" below). `-sparring` (with
+  `-screenshot -fight`) shows them with sample values, and without the
+  mode pill.
+  - **Wave dots:** one dot a wave, 16 px across, 8 apart, at y 624: three,
+    or four when the bonus wave is on (the run's `Waves`). Cleared:
+    `gold`, 2 px `ground` edge. The wave being fought: #14110F at 69%, 2 px
+    `text` edge. Waves to come: the same fill, 2 px `textDim` edge. A dot
+    that is cleared pops (1 to 1.25 to 1 over 200 ms), when "Wave clear!"
+    comes in. No text.
+  - **Clean-dodge counter:** a pill 72 by 32 at y 652 (`panel`, 1 px
+    `border`), a 22 px gold roll mark and the count in 28 px `text`. On a
+    clean dodge it grows to 78 by 36 with a 2 px gold edge and a gold
+    count in 33 px, and back, over 180 ms with an ease-out; the count
+    grows and shrinks with the pill. With reduced motion it does not
+    grow; the count is gold for 400 ms. The count is the server's
+    (`Dodged.Count`).
+  - **"+1":** on a clean dodge, a 28 px gold roll mark and "+1" (28 px
+    gold, 3 px outline) rise 32 px from 70 px above the counter over
+    900 ms, fading in over the first 80 ms and out over the last 200 ms.
+  - **"Nice moves!":** every 3 clean dodges in a row (being hit or
+    downed ends the row; only a clean dodge adds to it), a panel 40 high with a 1 px gold edge and 24 px gold words,
+    centred 112 px above the counter: 120 ms in, 1200 ms, 200 ms out.
+- **Debug text** (the keys, the frame rate, the gear set and whose land
+  this is) is hidden at the start. F3 shows and hides it. While it is
+  hidden, "F3 debug" shows at the bottom left in `textDim` at 70%, with a
+  thin dark outline. The design asked for 40%, which could not be read
+  over sand. A message about the land loading always shows.
+- **Land border label** (issue #82): while the border of the player's
+  land shows, "Your land border", an `H` key cap and "hide" show at the
+  top centre, 150 px from the top. A panel (`panel`, 86%) with a 2 px gold
+  edge, 32 px high. It fades in over 150 ms and out over 200 ms. It shows
+  in both modes. H only ever shows the player's own border, so the label
+  always says "Your". The design asked for an 8 px corner; it uses the
+  kit's one radius, 6 px. Kit part: `Notice`.
+- Small text on the HUD that lies over the world, such as "Dodge", has a
+  thin dark outline so it reads over bright ground.
+- **Not built:** the small map at the top right (see issue #68).
+
+### Sparring
+
+The screens of Sparring (EMB-18), from
+`design/sparring/sparring_screens_v1.md` and the pictures in
+`design/sparring/review/` on the `design/ui-pass-1` branch. Code:
+`cmd/emberkeep/sparscreens.go`; the pictures (teaching card, portraits,
+embers, stars, crossed swords) are design's, in `cmd/emberkeep/art/`.
+The server runs the run and tells every player in the grounds where it
+is (`SparState`, protocol 4, see "Sparring (protocol 4)" in
+`docs/architecture.md`); the game only shows it. Times on events are the
+server's: the game turns them into its own with the smallest offset seen
+since it came into the grounds. Sizes are at 1280 by 720, in a frame
+centred on the screen.
+
+- **The ring:** a flat gold line (70%), 0.15 blocks wide, 2.5 blocks round
+  the middle of the training grounds (96.5, 96.5), just above the sand.
+  It is drawn whenever the player is in the grounds, under telegraphs.
+- **"[T] Spar":** inside the ring the T prompt says "Spar" instead of
+  "Leave", in the same place and style. T opens "Ready to spar?", and T
+  again closes it. Outside the ring T works as before. The ring is half a
+  block inside what the server accepts (`proto.SparReach`).
+- **During a run** the "[T] Leave" and "[T] Spar" prompts are hidden and
+  T does nothing. The mode pill is hidden.
+- **"Ready to spar?":** scrim, panel 520 by 296 at (380, 200), the title
+  in 40 px `gold` title face, three 48 px portraits (Sproutling,
+  Cinderhound, Brambleback), Start (280 by 64, primary, 24 px, the crossed
+  swords 48 px before the word) and Back to hearth (220 by 48, quiet).
+  Once the teaching card is seen: panel 520 by 392 at (380, 160) and a
+  "How to play" text button (20 px gold, underlined, its box 160 by 48)
+  that opens the card.
+- **Teaching card,** the first time only: panel 1088 by 520, three
+  pictures 320 by 220 with number badges (32 px, `capFill`, 2 px gold
+  ring, a 20 px gold digit) and 28 px captions, "Step out of orange!",
+  "Hit after it attacks!", "Roll to safety!", and Go! (240 by 64,
+  primary, 28 px). The first Start leads to it; Go! starts wave 1 and
+  keeps that the card is seen (`seen_sparring_card` in `settings.json`,
+  per computer, for every world and server). Later, Start begins wave 1 at
+  once.
+- **Keys on these screens:** Enter is the main button (Start, Go!,
+  Again), unless Tab has put the ring on another button. Esc is Back to
+  hearth; on the teaching card it goes back to "Ready to spar?". The
+  player's body stays and the mouse is free, as in the game menu. They
+  fade in over 120 ms.
+- **Start** tells the server where the player stands, then asks it to
+  start (`Spar{SparStart}`). Every player in the grounds joins the run.
+- **Wave banners:** a panel 64 high, centred, its top at y 72, 24 padding:
+  the wave's creatures as 40 px portraits, 8 apart, then 16 before
+  "Wave N" in 40 px `gold` title face. Wave 4 has an ember "Bonus!" tag,
+  75 by 28. "Wave clear!" (three pale stars) and "You did it!" (a lit
+  ember) are `cream`. A banner slides in from 40 px above while it fades
+  in (240 ms, ease-out), holds 2000 ms, and fades out (200 ms, ease-in).
+  "Wave N" starts with the `SparBanner` phase, "Wave clear!" 400 ms into
+  `SparClear` (when the cleared wave's dot fills), and "You did it!" with
+  `SparWon`.
+- **"Up you get!",** for the downed player only: a panel 96 high, its top
+  at y 236, 2 px gold edge, the words in 56 px `cream` title face. It
+  fades in over 120 ms when the player is down, stays while they are
+  down, and fades out over 200 ms once they are up, but not before it has
+  held 1.5 s. No scrim, no count, no timer. While down the body does not
+  move or strike. On `Up` the game moves the player's own body to where
+  the server put it, facing the way it says, and the health is the
+  server's.
+- **Downed pose** (a placeholder until a drawn one comes,
+  `cmd/emberkeep/sparpose.go`): over 250 ms the body lowers 0.4 blocks to
+  a sit, tipped 10° back with the arms down; while down it sways ±3° on a
+  1.6 s loop; getting up is the reverse over 300 ms (then the server's
+  1.5 s of safety). It is laid over the animator's pose, for the player's
+  own body and for other players the server says are down. In first
+  person the view lowers 0.4 blocks with the body. Reduced motion keeps
+  the sit and drops the sway.
+- **A friend who is down:** over their head, a 32 px `cream` heart with a
+  `ground` edge and their name below it (18 px `cream`, 2 px `ground`
+  outline), 8 apart. It keeps one size at every distance and is hidden
+  past 40 blocks or behind the camera. The friend's own HUD is unchanged,
+  and only the downed player sees "Up you get!".
+- **Health** in a run is the server's: `PlayerHurt` (with the bar's
+  trail), `Up` and `Vitals`.
+- **End screen, "Sparring done!",** on the `SparDone` phase: scrim, panel
+  560 by 480 at (360, 112), three 96 px embers (lit for each earned, dark
+  for the rest), the clean dodges (a 40 px roll mark and the number in
+  36 px), a goal row while the next ember is not earned (a 24 px roll
+  mark for each dodge it needs, gold for those done, then "have / need"),
+  a 28 px `cream` line ("Well done, keeper!", "Great dodging!" or
+  "Amazing! All three embers!"), Again (primary) and Back to hearth. Each
+  lit ember pops from 0.6 to 1.15 to 1 over 320 ms while it fades in,
+  180 ms after the one before; the goal row and the line fade in after
+  the last lands. The embers are the server's (`Embers`), a score for
+  this session; thresholds 4 and 8 clean dodges for three waves, 5 and 10
+  with the bonus wave. Again asks for a new run, which closes the screen;
+  Back to hearth and Esc leave the run. The server ends the end screen
+  (`SparOff`) after 30 s, or once everyone has picked: the screen then
+  closes and the player is out of the run, as after Back to hearth.
+- **Leaving:** Back to hearth on the end screen, or the game menu's
+  "Leave sparring" row, tells the server (`Spar{SparLeave}`). The player
+  stays where they are in the grounds, the run they left is shown no
+  more, and "[T] Leave" works again.
+- `-screenshot … -grounds -spar-screen NAME` takes a picture of a screen,
+  driven by the same events the server sends: `ready`, `ready-later`,
+  `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `up`, `friend`,
+  `end1`, `end2` or `end3`. `-spar-at SECONDS` takes it that long after
+  the event, to check a motion. It sets `-fight`.
+- **Not built:** a drawn downed pose, and hover growing to 1.04 (hover
+  never changes size, see "Motion and time").
+
+### Ground shapes
+
+Decided by the design lead, 15 December 2026 (issues #69 and #80).
+
+- **Every shape has a double edge:** a dark line (`#14110F`) just outside
+  its border and a pale line (`#FFF4DC`) just inside, each 0.03 block
+  wide (about 2 px at the usual third-person distance). The fill alone
+  could not be seen on sand.
+- **Friendly** (the player's aim and the player's own blows): gold
+  `#D9A441`, solid edge, plain fill. The fill is 35% while a skill is
+  aimed, 50% while a blow is under way, 80% for 100 ms when the hit
+  lands, then back to 50% over 150 ms. The swing is the player's own
+  blow, so it is gold, not red.
+- **The flash on release** (issue #167): when the player releases a
+  skill, the pale inner line of the friendly shape doubles in width, from
+  0.03 to 0.06 block, at full `#FFF4DC`. It holds 80 ms, then goes back
+  to 0.03 over 120 ms. One flash for each release, no blinking. The
+  release is the moment the blow starts, the same moment the server is
+  told: the left click that fires an aimed skill, or the click of the
+  swing. The swing has no aim, so its shape shows first at its click,
+  with the line already wide. An aimed skill shows the normal line; a
+  cancel (right click or Esc) starts no blow, so it gives no flash. The
+  line grows inward, and the dark line does not change. The fill's
+  brightening at the hit is separate and comes later. The flash shows
+  with Reduced motion too: it is a change of width, not a movement. The
+  width, the hold and the fade are in `data/effects/impact.json`.
+- **Enemy** (ember, spiked edge, a fill that grows): the drawing is
+  built, see "Telegraphs". **Healing** (sky, dashed edge, a plus mark) is
+  designed and not built: nothing makes it yet.
+- The shape is made of squares half a block wide. A square shows when
+  the blow reaches its middle. The sector's curved border is stepped, not
+  the smooth curve of the design sheet.
+- **The two shapes so far** (issue #120):
+  - The swing is a sector: 4.5 blocks from the body's middle, 65° to
+    each side.
+  - The shield slam is a straight strip from the body's middle, centred
+    on the way the character faces: 6 blocks long and 3 wide. That is
+    12 × 6 squares, with straight edges. It reads clearly apart from the
+    swing.
+- In first person the near part of a shape is below the view or behind
+  the action bar. A low wall of light on the edge is the next step if
+  that proves too hard to read.
+- `cmd/playground` still shows the reach of an action in red: it is a
+  tool for checking animations, not part of the game.
+
+### Telegraphs
+
+Ember ground telegraphs, for the Sparring playtest. Approved by Tyson,
+16 December 2026 (issue #163). The full design is
+`design/telegraphs/telegraphs_v1.md` on the branch `design/ui-pass-1`.
+An enemy's shape on the ground fills in over the creature's wind-up, so a
+player can see where the attack lands and step out of it.
+
+**Built:** the drawing, in `cmd/internal/telegraph`, its preview in the
+playground ("Previewing a telegraph" in [playground.md](playground.md)),
+and the game's hook: the creatures of a sparring run fill the telegraphs
+from the server's events (see "Creature cues" below).
+
+- **Shapes.** A circle round a point, and a rectangle from the creature's
+  middle along its attack, in blocks. A shape is fixed once shown. The
+  design's sizes (content proposals): the Sproutling's hop, a circle of
+  radius 1.5 (1,000 ms); the Cinderhound's lunge, 6 x 1.5 (800 ms); the
+  Brambleback's roll, 8 x 2 (1,000 ms).
+- **Edge,** from the true edge outward: the ember line `#FF8A24`
+  (0.03 inside, 0.05 outside), the pale line `#FFF4DC` (0.05; 0.10 in the
+  flash), the dark line `#14110F` (0.06). Smooth along the true shape: a
+  circle is a polygon with sides of 0.1 block at most. It is not stepped
+  in half-block squares as the gold shapes are.
+- **Spikes:** ember triangles pointing in, 0.30 long, 0.26 at the base,
+  one every 0.75 blocks: round a circle, and on both long sides and the
+  far end of a rectangle. They are plain triangles: no shader. As on the
+  design's review sheets, they have no dark line of their own.
+- **Wash:** `#FF8A24` at 18% over the whole shape from the start.
+- **Fill:** `#FF8A24` at 47%, growing in a straight line with time, full
+  exactly when the hit lands. A circle fills from its middle, with a pale
+  leading edge (`#FFF4DC` at 86%, 0.07 wide). A rectangle fills from the
+  creature's end, at full width, with no leading edge.
+- **Flash,** the last 150 ms: the fill `#FF5A1F` at 75%, the wash 32%,
+  the ember line and spikes `#FF5A1F`, the pale line 0.10. It changes over
+  40 ms and then holds. It does not blink.
+- **Hit:** the flash look holds 80 ms, then fades over 120 ms. **Cancel:**
+  the shape fades over 120 ms from what it showed, with no flash.
+- **Reduced motion** changes nothing: the fill carries the timing, and
+  nothing moves or blinks.
+- **Overlaps:** the washes and fills take the highest opacity, not the
+  sum. Where any overlapping shape is in its flash, the overlap shows the
+  flash colour. Every edge and spike is drawn after every fill, so each
+  shape keeps its edge where they cross.
+
+**Driven by time only.** A telegraph is worked out from when the wind-up
+began, how long it is, the time now, and when it was cancelled, if it was
+(`telegraph.Telegraph`). So an event from the server can drive it, and
+every player sees the same fill. The hit lands at the end of the wind-up.
+
+**Highest opacity, with no shader.** The frame keeps an opacity beside
+each pixel's colour. `telegraph.Draw` uses it in passes: it clears that
+opacity under the shapes, keeps the highest opacity drawn (OpenGL's MAX
+blending), lays each colour once at that opacity, draws the edges, and
+then makes the frame's opacity whole again. This is exact, not an
+approximation. It needs a frame with an opacity channel: the window's
+frame and a render texture both have one.
+
+**Draw order in the game.** `scene.draw` (`cmd/emberkeep/scene.go`)
+draws the telegraphs nearly last in the world, after the ground, the
+marks on it, the flash, what a hit throws up and the swings' trails
+(`impact.Effects.DrawDecals`, `DrawFlashes`, `DrawThrown` and
+`impact.Trail.Draw`), from the fields `telegraphs` and `telegraphNow`.
+They test against the depth there but write none. So:
+
+1. The ground, the regrowing ground and its mend shimmer, and the decals
+   (the crack ring, the ripple, the scorch): drawn before, under the
+   shapes.
+2. Washes and fills, then edges and spikes.
+3. Bodies: drawn earlier, and in front of the shapes through the depth
+   test. A body stands over the shape, and the edge round it shows.
+4. Pieces, dust, sparks and the swings' trails: drawn earlier, and they
+   write no depth, so the telegraph draws over them. Inside a telegraph
+   a hit throws less (see "Combat impact").
+5. A creature's embers (`impact.Effects.DrawCreatureEffects`): drawn
+   after the telegraphs, so they show over its own warning.
+6. The HUD: drawn after.
+
+Shadows differ from the design. A body's shadow is part of the ground's
+shader (`figure.UseShadow`), so it is under the shape, not over it.
+
+**The game's hook** (`cmd/emberkeep/creatures.go`): a `WindUp` adds a
+telegraph with the event's shape and length, and `Start = WindUp.Start +`
+the clock offset (see "Creature cues"). A `Cancelled` sets `Cancelled`
+and `CancelAt`. `Landed` changes nothing: the hit is already at the end
+of the wind-up. Each frame the game gives `scene.telegraphs` and sets
+`telegraphNow` to its own clock, and drops a telegraph when `Done`
+reports true. A creature that goes at once (`Vanished` with no fade)
+takes its telegraphs with it.
+
+### Creature cues
+
+What the game shows on and over the creatures of a sparring run. The
+design is `design/animation/creatures/creatures_sparring_v1.md` (poses,
+stars) and `design/sparring/sparring_mode_v1.md` (spawn, defeat) on the
+branch `design/ui-pass-1`. The server's events drive every cue (protocol
+4, "Sparring" in [architecture.md](architecture.md)).
+
+- **Clock.** The server stamps its events with server seconds. The game
+  keeps an offset: the smallest of its own time less the stamp, over
+  every stamped event since it last heard `Entered`. Times still to come
+  (`SparState.Until`, `Opened.Until`) are not stamps.
+- **Spawn cue.** From `Thing.Since` the creature grows from 0.6 of its
+  size to full size over 600 ms, about the ground under it. A pale ring
+  `#FFF4DC` at 60%, 1.2 blocks in radius, shows under it; it fades over
+  the last 150 ms of the cue.
+- **Moving.** A creature is drawn moving smoothly to where `ThingMoved`
+  says, as another player is.
+- **Attack.** From `WindUp.Start` the body plays the attack's clip
+  (`data/animation/<creature>/`), and its middle travels along the
+  attack's path (`creature.Attack.Forward`): the hit lands exactly when
+  the telegraph is full. It faces the attack's way. A `Cancelled` stops
+  the attack.
+- **Open cue: stars.** Three five-point stars, fill `#FFF4DC`, outline
+  `#14110F` at about 90%, 0.28 blocks in radius, go round a circle of
+  0.7 blocks over the creature once each 700 ms. They face the camera.
+  They fade in over 150 ms from `Opened.At`, and out over 200 ms from the
+  end of the open time (`Closed.At`, or `Opened.Until` before it comes).
+  With Reduced motion they stay in place and only fade.
+- **Defeat** (#204). `Vanished` with `Fade` shrinks the creature to
+  nothing over 200 ms (ease-in quad), about the ground under it, then it
+  is gone. As it starts, 8 soft `#FFF4DC` puffs at 80% and 6 pale
+  `#A9D8FF` sparkles rise where it stood; the sparkles rise 0.6 blocks
+  over 500 ms. Nothing gory, and no orange or red: those are the
+  creatures' attacks' alone. The numbers are in `marks.json`'s `defeat`
+  block (see "Marks" under "Combat impact").
+- **Health.** A creature's health shows over its head, where it is drawn.
+- **Not done yet:** the Brambleback has no model: its telegraph and
+  health show, its body does not. Sounds are not built. The Sproutling is the design's stand-in model.
+
+**Not done yet:** a shape is flat at one height. It does not follow steps
+as the gold squares do; the training grounds are flat. The numbers are in
+the code, not in an effect settings file.
+
+### Combat impact
+
+Decided by the design lead (issues #73, #87, #204 and #205). Built so
+far: step 1, the hit-stop and the camera shake, step 2, debris, dust and
+the ground flash, the flash of light (#205), the swing's trail, the
+slam's crack ring and ripple, the Cinderhound's scorch and embers and a
+creature's defeat (#204; see "Marks"), and real carving of the ground
+with its regrow (#203). The crack decals that stood in for chips (step
+3) are gone: the ground really carves.
+
+| | Light on a target | Heavy on a target | Heavy on the ground | A creature hits the player |
+|---|---|---|---|---|
+| Hit-stop | 50 ms | 80 ms | 80 ms | none |
+| Camera shake | 2 px, 90 ms | 5 px, 160 ms | 6 px, 200 ms | 3 px, 120 ms |
+
+- The player's own hits are felt, and a creature's hit on the player
+  shakes the view (it never holds the body). The swing is light and the
+  shield slam is heavy.
+- A hit on a target is felt when the server says it landed (`Hurt` with
+  the player's number). A slam is felt in the ground at the moment it
+  lands in the game, whether or not it meets anything. A swing at the air
+  is not felt.
+- Hit-stop holds the player's own body only. The world, other players,
+  the health bars and the damage numbers carry on.
+- The shake turns the view a little, by the table's pixels of a 720 high
+  screen whatever the window's size, and fades to nothing over its time
+  as amplitude × (1 − t)²: fast at first, then gently.
+  A harder hit takes over from a softer one; a softer one never cuts a
+  harder one short.
+- **Screen shake** in Settings, turned off, takes away every shake: a
+  shake under way stops at once. The hit-stop stays.
+- **Reduced motion** in Settings turns off the hit-stop and the shake.
+  The body never holds and the view never shakes. Turning it on stops a
+  shake under way. Debris, dust, sparks, the flash, the flash of light
+  and the marks still show.
+- **The flash of light** (`cmd/internal/impact/lights.go`, drawn by
+  `cmd/internal/glow`): a big hit lights the blocks and the figures near
+  it for a moment. It adds to the light baked into them: lit = baked +
+  colour × peak × curve(t) × (1 − d/r)², and never more than 1.4 times
+  the baked light, so a lit point gets brighter and keeps its own colour.
+  There is no bloom.
+
+  | Hit | Colour | Reach | Peak | Curve |
+  |---|---|---|---|---|
+  | A swing on a creature or the dummy | `#FFF4DC` | 3 blocks | 0.6 | up in 16 ms, then ease-out quad to 0 at 100 ms |
+  | A slam that lands (in the ground) | `#FFF4DC`, to `#EAF6FF` at its reach | 5 blocks | 1.0 | up in 16 ms, holds 24 ms, then ease-out cubic to 0 at 120 ms |
+  | A creature's attack lands | `#FF8A24` | 2.5 blocks | 0.5 | ease-out quad to 0 at 100 ms |
+
+  A swing lights from 1 block above the target's feet, a slam from 0.5
+  above the middle of its shape, and a creature's attack from 0.5 above
+  the creature, whoever it hurts. The slam on a target has no light of
+  its own: the slam's light in the ground already shows. At most 4
+  lights shine at once, 2 with Low effects, none with effects off; the
+  oldest goes first. Reduced motion keeps the lights.
+- **Effects** in Settings (GRAPHICS) sets the effects quality: High
+  (the default), Low or Off. The game gives it to `impact.SetQuality` when
+  it reads the settings and when the player changes it. It sets the caps
+  in the table under "Debris and dust" and the lights above.
+- The slam's debris, flash and carving all follow its shape: the
+  6 × 3 strip in front of the player.
+- The hit-stop, the shake, the effects, the ground shapes and the
+  training dummy are drawn by `cmd/internal/impact`. The game and the
+  playground share it, so the playground previews what the game plays
+  (issue #131).
+- Every number and colour in this section is kept in
+  `data/effects/impact.json`, `data/effects/vfx.json` (the shake's
+  speed, how white a struck thing flashes and how fast it rocks, how high
+  the flash and the marks lie), `data/effects/carve.json` (carving and
+  regrow), `data/effects/emitters.json` (debris, dust and the ground's
+  extras) and `data/effects/marks.json` (the trail, the crack ring, the
+  ripple, the scorch, the embers and the defeat), not in the code (see "Effect settings" in
+  [Clip files](animation.md)). The values below are the ones in those
+  files.
+- **Ground flash:** a slam that lands covers its shape in pale `#FFF4DC`
+  at 35%, fading to nothing over 150 ms. Squares inside an enemy's active
+  telegraph get no flash.
+- **Carving** (#203, `internal/carve`, `data/effects/carve.json`): in the
+  training grounds the server really takes the top layers off the floor.
+  One layer is 1/8 block. The swing takes 1 layer in a 0.25 block disc
+  under the blade's tip (1.6 blocks ahead, 0.4 to the left). The slam
+  takes 2 layers in an ellipse 1.0 × 0.75 block round the middle of its
+  strip and 1 layer out to 1.75 × 1.25 block (radii, along × across),
+  inside the strip. The Sproutling's landing takes 1 layer in a 0.5
+  block disc. The Cinderhound's skid takes 1 layer in a furrow 0.5 block
+  wide over the last 1.5 blocks of its slide. The furrow grows over the
+  skid: it starts at the hit (800 ms) and reaches its full length at
+  1100 ms, in 4 steps a quarter of its length each (`grow_steps`,
+  `grow_ms` in `carve.json`). Every game sees the same steps: the server
+  sends each. A column is never more than
+  2 layers deep. Sand, dirt and grass carve on every hit; stone only on
+  the slam. The arrival pad (3 blocks round it), the target's place
+  (1 block) and the wall never carve. Each game puts the carves in its
+  copy of the grounds and draws the chunks again. The ground grows back
+  20 s after the last carve on a block, never under an enemy telegraph,
+  and all at once when a run starts (from the start screen or with
+  Again), when a run ends, or when the grounds empty. A run so always
+  starts on clean ground: practice carves made outside a run grow back
+  too, with the normal 800 ms regrow. Telegraphs stay
+  flat at the block-top plane over carved ground. The look of carved
+  ground:
+  - **Material tint** (spec §3.3): the cut faces and floor show what the
+    block is made of, with no decal. Sand shows the sand picture 12%
+    darker, dirt the dirt picture 10% darker, stone the stone picture 8%
+    lighter, and grass the dirt picture as it is. The walls where a cut
+    meets the next block show it too. The percentages are
+    `exposed_percent` in `carve.json`; with `-data` a change shows on the
+    next frame.
+  - **Regrow** (`cmd/internal/carving/regrow.go`): when the server says a
+    block healed, the carved parts rise back over 800 ms (`grow_ms`). The
+    second layer rises in the first half, the top layer in the second
+    half. A light-blue mend shimmer (`#58C4FF` at 40%) lies over the
+    columns that grow back. It fades in over the first 120 ms and out
+    over the last 120 ms. A column that rises shows the tinted inside
+    until it reaches the old top, so it matches the carved floor round
+    it. The block is whole in the game's world only
+    when it has grown, so walking and aiming never meet a half-grown
+    block (they ignore the carving anyway). A new carve on a growing
+    block stops its growth at once. The rising parts are drawn on their
+    own until the chunk is drawn again.
+  - **Drawing the chunks again** (`cmd/emberkeep/remesh.go`): a chunk
+    that a carve or a regrow changed is built again on the background
+    mesh workers, never on the main thread. At most 2 chunks start each
+    frame (1 with Low or Off effects). Changes to the same chunk join
+    while they wait. The world is not written while a build runs: new
+    carves wait for the next frame. The small faces of a carved block
+    with the same picture and colour are joined into rectangles, so a
+    carved chunk has about a third of the vertices it would have.
+  - **The crack ring lies in the crater.** Each crack of a slam's ring
+    lies on the carved floor under it, not on the old top. The ring does
+    not start its fade while the ground at its middle is still carved.
+    When that ground starts to grow back, the ring fades over its 800 ms.
+- `-slam` (with `-screenshot -fight`) takes a picture just after a slam.
+  The fighting bar then shows the slam's wait.
+- **Not built:** the massive hit (nothing makes one yet), the Brambleback
+  roll's pieces (its attack is off; its emitter is in the data with 30
+  pieces, not 4 for each block rolled), and sounds.
+- **In the data, not yet in the game** (#206): the swing's tip on stone
+  (1 px, 60 ms shake; a `#F2C14E` light, reach 2, peak 0.35, ease-out
+  quad to 0 at 80 ms) and a crystal breaking (a `#A9D8FF` light, reach
+  4, peak 0.8, ease-out quad to 0 at 150 ms). Their kinds, `stone` and
+  `crystal`, are in `data/effects/impact.json`; nothing makes them yet.
+
+#### Debris and dust
+
+Decided by the design lead (issue #204, `design/vfx/vfx_destruction_v1.md`
+sections 5, 6, 9 and 10). Made by `cmd/internal/impact/particles.go`
+from the emitters in `data/effects/emitters.json` (`emitters.go`).
+
+**What each hit throws up.** Every move has its emitters; the block under
+the hit adds its extras. A swing's tip meets the ground where the tip of
+the blade in the hand is at the hit, read from the body's bones
+(`figure.Figure.BladeLine`), whether or not it hits anything. With no
+body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
+(`at_blocks`) stands in.
+
+| Move | Pieces | Where from | Thrown | Bounces | Life (shrink) |
+|---|---|---|---|---|---|
+| Swing chip | 8 | the tip, a 0.25 block disc | away from the striker, ±35° | 1, at 30% | 900 ms (300) |
+| Shield slam | 30: 18 centre, 12 ring | centre disc r 1, ring r 1 to 1.75 | out 2–4 b/s, up 3–5 (centre); out 1–2.5, up 1.5–2.5 (ring); 70% within ±70° of the facing | 2, at 35% then 20% | 1500 ms (500) |
+| Sproutling land | 10, and 8 puffs | the middle of its circle; the puffs round its edge (r 1.5) | all round | 1 | 1000 ms (300); puffs 600 ms |
+| Cinderhound skid | 12 | where its travel ends | back along its path, ±25° | 1 | 1000 ms (300) |
+| Brambleback roll | 30 (in the data; its attack is off) | its sides | ±40° | 1 | 1200 ms (400) |
+| A hit on a target | 2 white puffs | the target | | | |
+| Dodge | 3 puffs at the start, 0.4 behind the feet; 2 at the end, at the feet. Each grows from 0.8 to 1.3 blocks at 85% and rises 0.2 blocks, in the colour of the ground's tile, so it reads as dust kicked up (#204) | | | | 450 ms |
+
+- **A piece** is a cube 0.125 block across, in the colour of the top of
+  the block it came from (`atlas.Average`), ±8% brightness each, with
+  its edges at 0.55 of that so it shows on its own ground. It falls at
+  20 b/s², spins, and after its last bounce lies still. It shrinks from
+  whole to nothing (ease-in quad) over its last shrink time. It never
+  fades.
+- **The ground's extras** (`materials` in the file):
+
+  | Ground | Blocks | Swing | Slam |
+  |---|---|---|---|
+  | Sand | Sand | 2 dust | 10 dust in a wave, 0.7, 600 ms |
+  | Dirt | Dirt | 2 dust | 8 dust in a wave, 0.75, 550 ms |
+  | Grass | Grass | 5 blades, 1 dust | 14 blades, 6 dust |
+  | Stone, brick | Stone, Brick | 6 sparks | 14 sparks |
+  | Wood | Planks, Log | 4 splinters | 10 splinters |
+  | Snow, metal | none yet | (in the data) | (in the data) |
+
+  A block in no list throws up only the move's pieces.
+
+  Dust takes the ground's colour, rises and grows, and is drawn facing
+  the camera. A slam's dust starts as a wave out from the middle of its
+  shape (`delay_ms`, `wave_blocks_s`). Sparks are `#FFF4DC` streaks
+  that cool to `#F2C14E`, thrown fast (5 to 8 b/s), and last 180 to
+  260 ms; they add light to what is behind them. Grass blades and wood
+  splinters flutter and spin as they fall.
+- **Caps**, by the effects quality (`quality` in the file):
+
+  | | High | Low | Off |
+  |---|---|---|---|
+  | Pieces a hit | 30 | 12 | 0 |
+  | Pieces on screen | 300 | 96 | 0 |
+  | Dust puffs | 64 | 24 | 8 |
+  | Sparks, blades, splinters, sparkles | 120 | 40 | 0 |
+  | Embers (`marks.json`) | 64 | 32 | 0 |
+
+  A hit past its cap keeps a share of each emitter's pieces. Past the
+  cap on screen the oldest piece shrinks away over 300 ms
+  (`cap_shrink_ms`), and never more than twice the cap are kept. Four
+  players slamming four times as fast as they can stay inside the caps;
+  a test checks it.
+- **Inside an enemy's active telegraph** (`in_telegraph`), so the warning
+  always shows: dust at most 30% opacity, only 60% of the pieces, no
+  sparks, no ground flash. A creature's own attack is not under this
+  rule. Nothing a player's hit throws up writes depth, and the telegraph
+  is drawn after it.
+- **The same pieces in every game.** Each hit has a seed, and every draw
+  of chance comes from it in the same order, whatever is kept, so two
+  games that see the same hit show the same pieces where they keep them.
+  A player's blow carries its seed: the striker picks it from the realm,
+  its own number, the skill and its count of strikes, and sends it in
+  `Strike.Seed`; the server passes it on in `Blow.Seed` (protocol 5). A
+  `Blow` said only who struck with which skill, and no other number is
+  the same in every game at that moment, so the seed had to be sent.
+  Another player's swing or slam now throws its pieces in each game, from
+  where that game shows the player. A creature's attack needs nothing
+  new: its seed comes from the realm, the creature, the attack and when
+  it landed (`Landed.At`). A dodge's puffs show only in the player's own
+  game. The server hears when a roll starts (`Roll`), but tells the
+  others only when it cancels a blow (`BlowCancelled`).
+- **A roll before the hit cancels it (#202).** A dodge roll that starts
+  before the player's own swing or slam lands cancels it. The striker's
+  game shows nothing of its hit: no pieces, dust or sparks, no ground
+  flash, crack ring or ripple, no hit-stop or shake, no flash of light.
+  The swing's trail and the blow's gold shape on the ground go when the
+  roll takes the blow over. The server harms and
+  carves nothing, so no harm numbers show. Another player's game ends
+  that body's blow when the server tells it (`BlowCancelled`), and
+  shows no hit either. A cancelled shield slam's wait is given back:
+  its skill button is ready again at once. A roll after the hit changes
+  nothing.
+
+#### Marks
+
+Decided by the design lead (issue #204, `design/vfx/vfx_destruction_v1.md`
+section 9). Made by `cmd/internal/impact/trail.go` and `marks_draw.go`
+from `data/effects/marks.json` (`marks.go`).
+
+- **The swing's trail.** From 250 to 400 ms of the swing, a ribbon
+  follows the tip of the blade, read from the blade's bones each frame.
+  Each piece lasts 120 ms and fades to nothing. Its outer edge, at the
+  tip, is `#D9A441` at 50%; its inner edge, 0.18 blocks along the blade
+  towards the hand, is `#FFF4DC` at 85%. Low draws half the pieces, Off
+  none. It writes no depth and shows from both sides. The player's own
+  trail is drawn with the arms in first person, and with the body in
+  third person; other players' trails with their bodies. The slam lays
+  no trail.
+- **The slam's crack ring.** A ring of crack pictures grows from the
+  middle of the slam to 1.75 blocks over the 60 ms from its hit. Cracks
+  within 1 block show the stage 2 picture, the others stage 1. It lies
+  on the ground's top, down in the crater where the slam carved it
+  (#203). It stays 20 s and fades over its last 800 ms, but while the
+  ground at its middle is still carved it does not start to fade: it
+  stays with the crater until the ground grows back. Its cracks are laid
+  from the hit's seed, so every game shows the same ring.
+- **The slam's ripple.** From the hit, the tops of the slam's squares
+  lift 0.08 blocks as a wave goes out from the middle at 12 b/s: up in
+  40 ms (ease-out), down in 80 ms (ease-in), then a 0.01 bounce over
+  60 ms, each after the wave reaches it. The last square finishes by
+  258 ms after the hit, so by about 620 ms after the slam starts (its
+  hit is at 362 ms): a wave that would reach the farthest square too
+  late goes out faster. The slam's 6 by 3 strip reaches its far corners
+  about 3 blocks out by 78 ms, about 39 b/s (#204). It is only drawn:
+  nothing in the world moves, and the cracks and the flash lift with
+  it. Off draws no ripple.
+- **The Cinderhound's scorch.** From the start of its travel (550 ms) to
+  its hit (800 ms) a `#3A2A22` streak at 45%, 0.9 blocks wide, grows
+  along its strip behind it. 24 `#FF8A24` speckles in it cool to the
+  streak's colour over 1 s from when each is laid. Each part of the
+  streak, and each speckle, stays 6 s at full strength from when it is
+  laid, then fades over 1 s more (#204). So the first part starts to
+  fade at 6550 ms of the attack and is gone at 7550 ms, and the last
+  part, laid at 800 ms, is gone at 7800 ms. A lunge cut short in its
+  wind-up stops its scorch where it is.
+- **The Cinderhound's embers.** From its hit for 1.4 s (800 to 2200 ms
+  of the attack), 2 embers every 100 ms rise from where the hound is, at
+  1 b/s, drifting up to 0.3 b/s to the side. Each lives 600 ms and cools
+  from `#FF8A24` to `#FF5A1F`; they add their light. They are drawn after
+  the telegraphs. They stop when the hound is defeated. At most 64 on
+  screen at High, 32 at Low, none at Off.
+- **The defeat.** See "Creature cues".
+- **The same in every game.** The ring, the scorch's speckles and the
+  embers come from the hit's seed, as the pieces do.
+
+### Hit feedback
+
+Decided with the design lead (issue #78). The owner had not chosen
+between white and gold for the player's own blows; white is built, with
+gold kept for critical blows.
+
+- **The harm of a blow** shows over the target as `-n`, above its health
+  in words so it never covers it. The player's own blow is white, 36 px,
+  with a 3 px outline in `ground` and a 2 px shadow below. Another
+  player's blow is the same, at 28 px.
+- **Its motion, 900 ms in all:** it starts at 140% and shrinks to its size
+  in 120 ms; it rises 48 px, easing out, until the end; it fades out from
+  650 ms.
+- **Blows close together** stand apart: each new one 24 px to the side of
+  the middle, on the other side from the last.
+- **The target flashes** near white for 80 ms when a blow lands, then is
+  drawn as before at once. It also rocks back, as it did before. This is
+  built for anything that can be struck; today that is the dummy.
+- **The health bar over a target** leaves a pale `trail` where the fill
+  was. The trail holds 600 ms, then eases out over 250 ms. A blow while
+  it holds keeps it at the health before the first blow. A blow while it
+  eases out keeps it where it is drawn, so the trail never grows back.
+- **Not built:** critical blows (gold, 44 px), harm the player takes
+  (`danger`) and healing (`+n`, `good`). Nothing in the game makes them
+  yet.
 
 ### Character pane
 
@@ -248,7 +1075,215 @@ For both bars:
 - Optional: fog over what is not yet discovered, in a form that suits the
   voxel world. The land already has a fogged outer ring.
 
+### Game menu
+
+Built from issue #88 (design spec there; pictures in `design/menu/` on
+the `design/ui-pass-1` branch). Code: `cmd/emberkeep/menu.go`, kit parts
+in `cmd/internal/ui/menu.go`.
+
+- **Esc never quits.** In play it opens the menu with Resume selected. If
+  the hearth's menu is open, Esc closes that first. In the menu Esc goes
+  back to play; in the question it means Stay.
+- **An overlay, not a pause.** The server and other players go on. The
+  player's own body stops, as with the hearth's menu, and is not
+  shielded: it can still be hit. The HUD is hidden and a 45% black covers
+  the world. The mouse is freed, and given back as it was on closing. The
+  click that closes the menu is not also a blow or a block.
+- **Fade:** when Esc opens the menu, the black cover and the menu fade in
+  together over 120 ms. Closing is instant, and going between the hub and
+  a pane does not fade. With reduced motion on, the menu opens at once.
+  While it fades, the menu is drawn into a picture the size of the window
+  and laid over the world at the fade's opacity (`menuLayer` in
+  `cmd/emberkeep/settings.go`).
+- **Hub:** 640 wide and solid, centred. The title MENU with a rule and a
+  small flame, a strip with the player's name and where they play, and
+  seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
+  and Save and Exit, in danger colours, 16 more below. During a Sparring
+  run an eighth row, **Leave sparring**, shows above Save and Exit: it
+  takes the player out of the run, with no end screen (see "Sparring"). A row that is not
+  built yet shows dimmed and tagged "Coming soon"; the keys skip it and
+  clicks do nothing. Every row works today.
+  Rows are 56 tall and shrink to fit a short window, never below 44.
+- **Keys:** Up and Down, or Tab and Shift+Tab, move over the rows that
+  work. Enter or Space chooses. A click on a row chooses it. Key hints
+  are at the bottom.
+- **Save and Exit** asks "Save and Exit?" in a 480 by 248 box, with Stay
+  (primary) on the keys, so Enter keeps the player in. Left, Right or Tab
+  move between the two. Leaving ends the game the same way the window's
+  close button does, so the launcher's server saves as it always has.
+- **Where the player plays** (from `-join`): a server on this computer is
+  "Playing alone · Your land" (or Training grounds) and saved; another
+  computer's server is "On a friend's server" and says progress is kept
+  there; a world inside the game (no `-join`) is not saved, so the row
+  reads "Exit" and the question says "This world won't be saved."
+- `-screenshot … -menu hub` or `-menu ask` takes a picture of either.
+  `-menu settings` shows the Settings pane (see "Settings").
+- **Not built:** a fade when the menu closes (it closes at once), the
+  title's letter spacing, the panel's nine-slice picture (the kit's
+  gold-cornered frame stands in), and gamepad keys.
+
+### Progress
+
+Built from issue #90. Code: `cmd/emberkeep/progress.go` (the pane) and
+`stats.go` (the counting).
+
+- The same frame as the Codex, with the player's name and "Playing alone"
+  or "On a friend's server" at the right of the header.
+- **This game** (left): where you are, the weapon in hand, the mode, the
+  gear set shown, how many other players are in your world ("None"), and
+  the world: "Kept on the server" when joined to one (its save interval is
+  not known to the game), or "This world won't be saved."
+- **Your stats** (right), marked "This session": time played (with the
+  land loaded), blocks placed, blocks broken and pieces chipped (each edit
+  the game makes and sends counts once), dummy hits (the player's own
+  blows the server says landed), rolls, visits to the training grounds,
+  and distance walked (on the ground, not swimming or flying; a jump of
+  place such as arriving does not count). Every one is counted, so no
+  tile shows the design's "—".
+- Values are drawn in Barlow, not Cinzel: Cinzel turns the units ("s",
+  "blocks") into small capitals.
+- Esc or Back goes back to the hub. `-screenshot … -menu progress` takes
+  a picture.
+- **Not built:** saving the stats per player (they last one game), and the
+  later rows: tier, weapon levels, ember essence, dungeons finished.
+
+### Achievements
+
+Built from issue #90. Code: `cmd/emberkeep/goals.go`.
+
+- Friendly milestones that give no power and nothing to build with. The
+  first six come from the design, each from a stat the game counts, in
+  the content lead's words for players 6 and up: First steps ("Walk 100
+  steps.", a step being a block walked), Builder ("Place 100 blocks."),
+  Chip off the old block ("Chip 50 bits off blocks."), Practice makes
+  perfect ("Hit the training dummy 50 times."), Roll with it ("Roll 25
+  times."), Home sweet home ("Visit the training grounds and come back
+  home.", earned on the first trip home from the grounds).
+- "Earned N of 6" at the right of the header. Filters All, Earned and Not
+  yet: the one shown is filled gold. Left and Right change it.
+- Cards in as many columns of 352 as fit (three at 1280 wide). Earned: a
+  gold trophy and an "Earned" chip. Not yet: a dim trophy with a padlock,
+  and a bar with "12 / 50" (or "Not yet" for a goal of one). The state
+  shows by shape and words, not colour alone.
+- Earned lasts one game, like the stats it comes from. No achievement is
+  hidden yet, so the design's "???" card is not used.
+- `-screenshot … -menu achievements` takes a picture (with made-up stats,
+  to show both kinds of card).
+
+### Challenges
+
+Built from issue #90. Code: `cmd/emberkeep/goals.go`, and the reader
+`internal/challenges`; the challenges are data, one JSON file per tier in
+`data/challenges/`.
+
+- The tier at the top ("‹ Spring tier ›"; the arrows are dim where there
+  is no other tier) and "Done N of 9" at the right.
+- The list at the left, 520 wide: an empty gold ring and "Coming soon",
+  or a filled green square and "Done", the name, and "Unlocks: …". It scrolls
+  to keep the chosen row in view.
+- The details at the right: the name, what to do, what it unlocks with a
+  96 by 96 preview (a ? until there is art), "Coming with the first
+  dungeon." or "Done.", and "Earned by everyone in the party who was in
+  the run."
+- The spring list is the content lead's (#90): nine challenges, among
+  them "Two is plenty" for two players and "Alone in the garden" for one.
+  Nothing can complete a challenge yet: there are no dungeons, and
+  nothing saves it per player. So each reads as a friendly preview,
+  "Coming with the first dungeon", never as a failure (no cross, not
+  dimmed).
+- Up and Down move; Left and Right change the tier; the pointer clicks a
+  row. `-screenshot … -menu challenges` takes a picture.
+- The file: `{"$schema_version": 1, "tier": {"id", "name", "order"},
+  "challenges": [{"id", "name", "body", "unlocks"}]}`. A wrong file or
+  challenge is left out, and a test fails on any in the shipped data.
+
+### Codex
+
+Built from issue #89. The entries and their format are in docs/codex.md.
+Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
+
+- **Layout:** a solid panel up to 1100 by 640, centred. The header has
+  Back, the title (CODEX, or CODEX › WEAPONS on a page) and the search box.
+  The categories are at the left with "found / total"; a category's
+  entries are tiles at the right, as many columns as fit, with "Found 4 of
+  16". Rows that do not fit scroll with the keys, with "More below".
+- **A locked tile** shows a large ? and a padlock and reads ???. Its page
+  shows ???, its `locked_chips`, "Not found yet", what finds it in plain
+  words, and its hint. Nothing shows its name, picture or words, and
+  search never finds it. A link to a locked entry reads ??? and cannot be
+  followed.
+- **A found page** shows the icon and the facts on the card, the name,
+  chips and "Found", the words, the skills and See also. Previous and Next
+  step through the category, locked entries too.
+- **Search** looks in the names, chips, summaries and words of found
+  entries, whatever the capitals, and lists them under their category.
+  Nothing found: "Nothing found. Try another word."
+- **Keys:** Up and Down move in the list; Right or Enter go into the tiles;
+  the arrows move between tiles; Enter or Space opens one; Left from the
+  first column goes back to the list. Tab goes to the search box, where
+  typing (Space too) goes; Down or Enter go into the results. On a page,
+  Left and Right turn pages, Tab moves over the links, Enter follows one.
+  Esc and Back go back one level: a page to where it was opened from,
+  then search text is cleared, then the hub. The pointer clicks anything.
+- `-screenshot … -menu codex`, `entry`, `locked` or `search` takes a
+  picture.
+- **Not built:** entry art (the icon stands in), skills not unlocked yet
+  (no weapon has levels), saving what was found (it lasts one game; see
+  docs/codex.md), and gamepad keys.
+
 ### Settings
+
+**Built (issues #88, #124, #205 and #204):** the Settings pane of the game
+menu, with four settings. Code: `cmd/emberkeep/settings.go`.
+
+- The groups go down two columns of up to 640 (about 510 at 1280 wide):
+  a group that would not fit above the pane's foot starts the next
+  column. MOTION and CAMERA are in the first, GRAPHICS in the second.
+
+- The same frame as the other panes, titled SETTINGS. Under the heading
+  MOTION are two rows. The first is **Reduced motion**, with two buttons,
+  Off and On. The chosen one is gold. It is off by default.
+- A dim line under the row says what it does: "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
+- The second is **Screen shake**, Off and On, on by default. Its dim
+  line: "Shakes the view a little when big hits land." Off takes away
+  every shake at once and keeps the hit-stop. While Reduced motion is
+  on, Screen shake shows Off, greyed: its name and buttons are dim, the
+  pointer cannot use them, and the keys pass over the row. Its own
+  choice comes back when Reduced motion goes off.
+- Under the heading CAMERA is one row: **Camera view**, with two buttons,
+  First person and Third person (150 wide). First person is the default.
+  Its dim line: "The view you play in. V switches it too, and the next
+  game starts in the view you used last." Picking it switches the view
+  now, keeping an attack under way at the same moment; while flying the
+  view does not change. **V changes the setting too** (design, #131), so
+  the pane always shows the view the player is in. `-third` starts in
+  third person whatever the setting says, and does not change it.
+- Under the heading GRAPHICS is one row: **Effects**, with three
+  buttons, High, Low and Off. High is the default. Its dim line: "How
+  much dust, debris and sparks the hits throw up. Low or Off can help a
+  slow computer." Picking it sets the effects quality at once (see
+  "Debris and dust" under "Combat impact" for what each one keeps).
+- Below the rows: "More settings are coming."
+- **Keys:** Up, Down and Tab move between settings. Left and Right step
+  to the button before or after the chosen one (Off and On, First person
+  and Third person, High, Low and Off), and Enter or Space changes the
+  setting to the next one, round again. A click on a button picks it.
+  Esc or Back goes back to the hub, on the Settings row.
+- A change takes effect at once and is kept at once in `settings.json`,
+  beside `window.json` in the game's folder, for example
+  `{"reduced_motion":true,"screen_shake_off":false,"third_person":false,"effects":"low","seen_sparring_card":false}`.
+  Screen shake is kept as `screen_shake_off`, so a file from before the
+  setting, without it, gives the default, On. Effects is kept as
+  `effects`: `high`, `low` or `off`. It is left out until the player
+  picks one, and a file without it, or with another word, gives High.
+  `seen_sparring_card` is not a setting on the pane: it keeps that the
+  Sparring teaching card has been seen. The file is replaced in one step. A missing
+  or broken file gives the defaults. A picture (`-screenshot`) or a
+  measurement (`-bench`) does not read or write the file.
+- `-screenshot … -menu settings` takes a picture.
+- **Not built:** every other setting below.
+
+**The plan:**
 
 - **Categories:** Gameplay, Controls, Graphics, Audio, Accessibility.
 - Sliders and toggles preview at once where they can, above all graphics
@@ -262,6 +1297,232 @@ For both bars:
 The launcher follows every standard above. It keeps its warm orange and
 gold on a dark ground, and loses the pixel font.
 
+Decided in #92 (the design lead, under the owner's delegation): a left
+sidebar with one large PLAY on Home, the spec and mock-ups in that issue.
+It is built in phases; each keeps every launcher flow working.
+
+### The shell (#92 phase 1, built)
+
+Code: `cmd/launcher/shell.go`.
+
+- **Window:** opens at 1280x720, resizable, minimum 1024x600, with the
+  kit's UI scale from the window size (`AutoScale`), as the game. Since
+  phase 7 it is kept as the game's is (`cmd/internal/winkeep`, the file
+  `launcher-window.json` beside `launcher.json`), and F11 or Alt+Enter
+  makes it full screen without a border. Alt+Enter presses nothing on
+  the screen, in the launcher or the game. Pictures (`-snap`) keep a
+  fixed window and keep nothing.
+- **Backdrop:** the original dusk art (`cmd/launcher/art/backdrop.png`,
+  CC0 / MIT, from the design branch), scaled to cover the window,
+  darkened 30% on Home and 45% elsewhere, with a dark fade at the bottom
+  for the key hints.
+- **Sidebar**, 240 wide at 92%: the flame and EMBERKEEP, "LAUNCHER" and
+  the launcher's own version, then Home, Worlds, Friends, What's new
+  (the book icon) and Settings (52 tall, 8 apart, from y 120). The open
+  one has the active fill, a gold icon and a 3 px gold bar at its left;
+  one under the pointer has a lighter fill. Below 1100 design units wide
+  the sidebar is a 72 px rail of icons, with each name as a tooltip.
+- **The places open the screens:** Home the new Home (below); Worlds
+  the list (and its name and backups screens); Friends the new Friends
+  (below), or the hosting screen while this launcher hosts; What's new
+  What's new (below), at the newest version; Settings Settings (below).
+  Going to a place puts away a question that was asked, as BACK does.
+- **Player chip** near the bottom: the initial, "Playing as" and the name.
+  A press opens the name card (it moves to Settings, Player in phase 5).
+- **Version status** at the bottom, with a dot: green "Version 0.1.1 ·
+  Up to date"; gold "Getting version 0.1.2 · 62%" with a bar; grey
+  "Offline · Playing 0.1.1" (or "Damaged files · …") when the newest
+  could not be had; grey "Looking for updates…"; red "Update failed ·
+  Try again", which a press tries again when no game or server runs.
+- **Key hints** at the bottom right: Enter Play, Tab Move, Esc Quit on
+  Home; the arrows Choose, Esc Home on Worlds and What's new; Tab Move,
+  Esc Home elsewhere.
+- **Esc** puts away a question, or goes Home, or on Home ends the
+  launcher. It does not end it while the game or a server runs: closing
+  the window does that, and saves a hosted world.
+- **Every screen has the new look** since phase 5. The 720x470 canvas
+  that held the screens of before while they waited is gone, and with it
+  the launcher's own text fields: every field is the kit's.
+- `-snap FILE -size 1024x600` takes a picture at a window size.
+
+### Home and first start (#92 phase 2, built)
+
+Code: `cmd/launcher/home.go`.
+
+- **First start** (no name was ever kept): no sidebar, the logo in the
+  middle, and a card 480 wide: "Welcome, adventurer!", "What should we
+  call you?", the name field (the keyboard is in it), "1 to 24 letters,
+  digits, spaces, - or _" (red while what is typed is not allowed), and
+  START, which stays dim until the name is allowed. Enter starts; Esc
+  ends the launcher. The name is kept, and Home opens.
+- **The name card** from the player chip: "Your name", the field with the
+  kept name, SAVE and CANCEL. Esc goes Home.
+- **Home:** "Welcome back, Ardyn" (Cinzel 36) and a line under it: "Your
+  world is waiting by the hearth.", or what last happened (red if it went
+  wrong), or the version note when the newest could not be had.
+- **Continue card** (544 wide at 1280): a picture, "CONTINUE", the YOUR
+  WORLD tag, the chosen world's name, "Last played today, 5:40 PM" (from
+  the newest save file of the world; "Not played yet" if none), and PLAY.
+  It grows with the window from 300 to 480 tall. There is no picture of a
+  world yet, so the dusk art stands in (open question 3 in #92).
+- **PLAY** (72 tall, copper, Cinzel with a play icon) opens the chosen
+  world alone, as PLAY ALONE did. **Enter does the same**, unless Tab has
+  put the ring on another button, which Enter then presses. While an
+  update downloads it reads "GETTING THE UPDATE…" with a gold bar under
+  it; while the world opens "OPENING YOUR WORLD…"; while the game runs
+  "PLAYING…"; while the check runs "LOOKING FOR UPDATES…". It is dim when
+  there is no game to play.
+- **Play with friends** card on the right (408 wide; 360 when the content
+  is narrower than 940): HOST A GAME starts hosting at once, with no
+  password (the hosting screen if this launcher already hosts); JOIN A
+  FRIEND opens Friends.
+- **Recent friends** under the card: up to two servers joined before, by
+  address with "Last joined yesterday". One press joins it.
+- **Compact Home** below 680 tall: the cards start higher, the line under
+  the greeting shows only when it says something, and HOST and JOIN sit
+  side by side in a 100 tall card.
+- **What's new card** above the friends card, in the right column: WHAT'S
+  NEW, the newest version in Cinzel 24, its title, its first new thing
+  (at most two lines, cut with "…"), and "See all updates ›", which opens
+  What's new. It takes the height that the friends card leaves beside
+  the continue card: 204 at 1280x720, 196 at 1024x600. When it would be
+  less than 180 beside the tall friends card, the friends card is the
+  short one (HOST and JOIN side by side). When it would be less than 180
+  even then, it is hidden; no window of 1024x600 or more is that low.
+- `-snap FILE -screen name` takes a picture of the first start.
+
+### Friends and hosting (#92 phase 3, built)
+
+Code: `cmd/launcher/friends.go`. The join and host screens of before are
+both Friends now.
+
+- **Friends:** "Play with friends", and two cards 220 tall.
+  - **Host a game** (44% of the width): "Your friends join the chosen
+    world, Willow Meadow. Keep this computer on while they play." "A
+    password, if you want one ›" opens a password field in the card.
+    HOST A GAME starts the server and opens the hosting screen; while
+    this launcher hosts the button reads SHOW YOUR GAME.
+  - **Join a friend:** "Type the address shown on your friend's screen.",
+    the address field and JOIN (copper). "Password, if your friend set
+    one ›" opens the password field only when it is needed.
+  - **Friends you joined before:** rows 64 tall, newest first, each with
+    the address, "Last joined …" and JOIN. The newest is outlined gold
+    and its JOIN is copper. As many rows show as fit.
+  - Enter joins the address typed, or the newest server when no address
+    can be joined. "Servers are listed by address, newest first. A
+    password is never saved."
+- **Hosting:** "Your game is open" ("Starting your game…" until the
+  server listens), "Friends on your network can join Willow Meadow." A
+  card: a green dot and "Your server is running"; FRIENDS JOIN AT with the
+  address in Cinzel 34 gold in a well, and COPY, which puts it on the
+  clipboard; other addresses of the computer in the line under it; the
+  PASSWORD (none, or set) and "To change the password, stop hosting
+  first."; PLAY (joins your own game; Enter does the same) and STOP
+  HOSTING, which asks first: "Stop hosting? Anyone playing is sent back,
+  and the world is saved." with STAY (copper, first, the default: Enter
+  stays) and YES, STOP HOSTING. Esc puts the question away too.
+- **Not as in the mock-up** (all confirmed by design on #92): the
+  password is set before hosting, in the host card, not with SET
+  PASSWORD on the hosting screen, since a running server cannot change
+  its password without dropping the friends in it. STOP HOSTING always
+  asks, since the launcher cannot know whether friends are connected.
+  WORLD BACKUPS left the host screen; BACKUPS on Worlds has it.
+- `-snap FILE -screen hosting-look` takes a picture of the hosting screen
+  with a made-up address and no server.
+
+### Worlds (#92 phase 4, built)
+
+Code: `cmd/launcher/worldscreen.go`.
+
+- "Your worlds", "Choose the world that Play and Host a game open." (or,
+  while the game or the server runs, "Close the game and stop the server
+  to choose another world.").
+- **Cards** 232x236, 16 apart, in as many columns as fit (at least two):
+  a picture 122 tall (the dusk art stands in), the name, "Last played …"
+  or "Not played yet", and a CHOSEN tag (with a 2 px gold outline) or
+  "Press to choose". A press chooses the world.
+- **New world:** a dashed card with a plus, "New world" and "3 of 6
+  worlds used". It opens the name screen; dim when the list is full or a
+  world is open.
+- **Rows that do not fit:** at 720 tall one row fits above the details,
+  so with more cards than a row holds the row shows the ones around the
+  card the keys are on, with "1–4 of 7 · Left and Right show more".
+- **Keys:** Left and Right choose the world beside, or point at New
+  world; Enter plays the chosen world, or on New world opens the name
+  screen. Esc goes Home.
+- **Details of the chosen world** (full width, 168 tall): CHOSEN WORLD,
+  the name in Cinzel, "Last played … · 3 backups", a note, and PLAY,
+  RENAME, BACKUPS and REMOVE…. REMOVE asks first ("Remove … from the
+  list? Its files are kept, under worlds/removed, so it can come back.")
+  with YES, REMOVE IT and NO; the first world cannot be removed.
+- **The name screen:** a card "A new world" (MAKE IT) or "Rename …"
+  (RENAME), the name field with the keyboard in it, and CANCEL. Enter
+  takes the name; Esc goes back to Worlds.
+- **Not as in the mock-up:** no menu (⋮) on each card; the details repeat
+  its actions.
+
+### Settings and backups (#92 phase 5, built)
+
+Code: `cmd/launcher/settings_screen.go`.
+
+- "Settings", "Changes are kept as you make them.", then tabs 44 tall:
+  **Player** and **Files and logs**, the open one gold-outlined. Settings
+  opens at the tab last used.
+- **Player:** "Your name", its rule, and the name in Cinzel with CHANGE,
+  which opens the name card. "More settings" says controls, sound and
+  the size of the menus are set in the game for now.
+- **Files and logs:** rows with a gold heading in small caps and a rule
+  between:
+  - THE GAME'S FILES: the folder, the version and the room, with OPEN
+    FOLDER and CHANGE FOLDER…. CHANGE FOLDER… opens a row with the new
+    folder's field (the keyboard in it), CHOOSE…, MOVE (Enter) and
+    CANCEL. Esc closes the row first; going to another place closes it
+    too. A message (a move done, or why not) shows under the row.
+  - CHECK THE FILES, with CHECK FILES: it goes Home, where the version
+    line shows the check.
+  - LOGS, with OPEN LOGS.
+- **Backups of a world:** the copies in a panel, newest first, each row
+  with its date and what made it, and PUT BACK; the question "Put back
+  the world of …?" with YES, PUT IT BACK and NO; under the panel BACK UP
+  NOW, OPEN FOLDER, a line on why a copy cannot be put back now, and
+  BACK (to Worlds).
+- **Saving the world…** (while a hosted world is saved as the launcher
+  closes) is drawn on the backdrop in gold Cinzel.
+- **Not as in the mock-up:**
+  - **Display and Sound tabs** are left out: the launcher has nothing to
+    set there yet (question E in #92).
+  - **Older version** is left out: the launcher keeps no older version.
+  - **The name** is not typed in Settings: CHANGE opens the name card,
+    so a name is checked and kept in one place.
+
+### What's new (#92 phase 6, built)
+
+Code: `cmd/launcher/news.go`; the notes are `cmd/launcher/notes.json`,
+built into the launcher. See "What's new" in
+[The launcher and releases](launcher.md#whats-new) for the file and the
+release step.
+
+- "What's new", "What changed in each version of Emberkeep.", then two
+  panels from y 132 to 56 above the bottom.
+- **Versions** (280 wide): VERSIONS, then a row 56 tall for each version,
+  newest first: "Version 0.2.0" and "15 Dec". The installed game's
+  version has a green INSTALLED tag. The chosen row has the active fill
+  and a 2 px gold outline; a row under the pointer has a lighter fill.
+  Rows that do not fit show the ones around the chosen one.
+- **Notes** (the rest, 672 wide at 1280): the version in Cinzel 28,
+  "Released 15 December 2026", the title, then NEW, BETTER and FIXED in
+  gold small caps, each item wrapped beside a gold dot. The grown-ups
+  line is dim at the end. Empty parts are left out.
+- **Scrolling:** notes taller than their panel are clipped to it, and
+  the mouse wheel, Page Up and Page Down scroll them. A thin bar at the
+  right shows where they are. At 1024x600 the notes of 0.2.0 scroll.
+- **Keys:** Up and Down (or Left and Right) choose a version; a click
+  chooses one; Esc goes Home.
+- **"next":** the notes of the release being made. A launcher of a
+  release shows it as its own version; a launcher built by hand shows
+  "Coming next" and "Not released yet".
+- `-snap FILE -screen news` takes a picture of What's new.
+
 ### What changes from the launcher of today
 
 | Change | State today |
@@ -270,8 +1531,8 @@ gold on a dark ground, and loses the pixel font.
 | The version, and whether it is up to date, shown as a status | Partly: one line of text says what the check did |
 | The player's name saved and loaded | **Built** (`launcher.json`) |
 | **Recent hosts:** a list of servers joined before, so nobody types an address again | **Built**, in the old look: the join screen lists the last three servers that let you in, and a click fills the address |
-| **Settings** | Not built. May start as a small panel: resolution, full screen, UI scale |
-| **Changelog** | Not built |
+| **Settings** | **Built:** Player (the name) and Files and logs. Display and Sound wait for question E in #92 |
+| **Changelog** | **Built:** What's new, from `cmd/launcher/notes.json` (#92 phase 6) |
 | **Discord** link | Not built. There is no invitation link yet |
 | An explicit **Quit** | Not built. The window's own close button is used |
 | A clearer order of importance, and more even spacing | Not built |
@@ -315,17 +1576,23 @@ Not chosen: see "Open decisions".
 
 | Screen | Today | Where in the code |
 |---|---|---|
-| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag | `cmd/emberkeep/buildbar.go` |
-| Fighting bar | Drawn with the kit: four skill slots (one in use), the wait counting down on a slot, FIGHTING MODE or AIMING tag, LMB and RMB hints, and a line that tells the player why something was refused | `cmd/emberkeep/fightbar.go` |
+| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
+| Fighting bar | Action bar v2: Swing, Shield slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
+| Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
+| Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
 | Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
-| Health over a thing | A bar, the numbers, and the harm of each blow rising and fading | `cmd/emberkeep/travel.go` |
-| HUD text | Lines of plain white text, top left: help, status, tools | `cmd/emberkeep/main.go` |
-| The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, keyboard focus, UI scale 100% to 150%. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
+| Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
+| Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
+| Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
+| HUD | In fighting mode: the player's health at the bottom left of the fighting bar. During a Sparring run, the wave dots and clean-dodge counter. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go` |
+| Sparring | The ring, "[T] Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
+| Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
+| The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
-| Launcher | Eight screens: home, join, host, hosting, files, worlds, world name, world backups. Flat buttons, text fields, the pixel font | `cmd/launcher/window.go` |
+| Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 
-Neither program has an icon set, gamepad support or a sound. The kit has
-a UI scale, and no screen sets it yet.
+Neither program has an icon set, gamepad support or a sound. The game's
+HUD and the launcher's shell take their scale from the window.
 
 ## Where the pictures and the game design differ
 
@@ -356,17 +1623,18 @@ only an example. A session must not build these parts from a picture:
 
 Tyson's to make. A session does not choose for him.
 
-1. **The launcher's layout:** Version 1 (three buttons, more on show) or
-   Version 2 (one large PLAY).
+1. Decided in #92: **the launcher's layout** is Version 2, one large PLAY
+   with host and join smaller, in a sidebar layout.
 2. **The fonts:** one face for text, and one for titles. The approved
    mock-up uses Cinzel for titles and Barlow Semi Condensed for text, both
    under the SIL Open Font License. They were shown and not named in the
    approval, so confirm them before U0 puts them in the game.
 3. **The fighting bar's slots.** Decided: fighting and building are two
-   separate modes, each with a bar of its own. Still open: the standard
-   asks for 8 to 12 slots, and a weapon has four skills in use. What else
-   is on the fighting bar: the basic attack, the dodge, consumables? The
-   mock-up shows six: the attack, four skills and the roll.
+   separate modes, each with a bar of its own. Decided for the Sparring
+   playtest (16 December 2026): Swing, Shield slam and Dodge; Chop and
+   Thrust stay swing variety, not skills. Still open: how many slots the
+   bar has when a weapon has four skills in use, and whether consumables
+   go on it. The mock-up shows six: the attack, four skills and the roll.
 13. Decided: B changes between fighting mode and build mode, and build
     mode is refused away from the player's own land.
 14. Decided: fighting mode is not needed outside dungeons for now. If
@@ -381,8 +1649,8 @@ Tyson's to make. A session does not choose for him.
 6. **Weight** in the inventory: yes or no.
 7. **A name for a recent host,** given by the player: yes or no.
 8. **Discord:** the invitation link.
-9. **The changelog's source:** the notes of each release on GitHub, or a
-   file in the repository.
+9. Decided in #92: **the changelog's source** is a file in the
+   repository, `cmd/launcher/notes.json`, built into the launcher.
 10. **The launcher's window:** the system's own frame as today, or a frame
     the launcher draws itself, as the Version 1 picture shows.
 11. **A motto** under the name, if any.
@@ -400,7 +1668,7 @@ request, or a small stack. "Needs" is what must be merged first.
 | L1 | **The launcher in the new look,** in the chosen layout: status of the version, name, the three ways to play, Quit, a place for Logs | U0, decision 1 | After U0 |
 | L2 | **Recent hosts** in the launcher: kept, listed, joined with one press | — for the data; L1 for the look | Yes: the list in `launcher.json` and its tests need no new look |
 | L3 | **The launcher's Settings panel:** UI scale first. Resolution and full screen need the game to take them | U0, G6 | After U0 |
-| L4 | **Changelog and Discord** in the launcher | L1, decisions 8 and 9 | No |
+| L4 | **Changelog and Discord** in the launcher | L1, decisions 8 and 9 | The changelog is **built** (What's new). Discord waits for decision 8 |
 | G1 | **The build bar:** today's block hotbar drawn with the kit, with its slots, key hints, selected state and the "build mode" tag | U0 | **Built** |
 | G1b | **The two modes:** a mode in the game's state, B to change it, build mode refused off the player's own land, and one bar shown at a time. The fighting bar may be empty until combat exists | G1 | After G1 |
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
@@ -423,7 +1691,7 @@ packages do not use it. Tokens are Go constants in one file.
 - adds or updates a picture in `docs/images`, taken by the program itself
   (`-screenshot` for the game, `-snap` for the launcher);
 - works with the keyboard alone;
-- is checked at 100% and at 150% scale;
+- is checked at 1024x600, 1280x720 and 1920x1080 (scale 1.5);
 - updates this document: "What is built today", and the package's row.
 
 ## The approved mock-up

@@ -1,0 +1,164 @@
+package creature
+
+import (
+	"math"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+func near(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
+
+func TestTheAttacksAreWhole(t *testing.T) {
+	ids := map[int]bool{}
+	for i, a := range Attacks {
+		if err := a.Check(); err != nil {
+			t.Error(err)
+		}
+		if a.ID != i+1 || ids[a.ID] || AttackNumbered(a.ID) != a {
+			t.Errorf("%s has number %d", a.Name, a.ID)
+		}
+		ids[a.ID] = true
+	}
+	if SeedlingHop.ID != proto.SeedlingHop || EmberLunge.ID != proto.EmberLunge || BrambleRoll.ID != proto.BrambleRoll {
+		t.Error("the attacks' numbers are not the protocol's")
+	}
+	if AttackNumbered(0) != nil || AttackNumbered(4) != nil {
+		t.Error("an attack has a number that is none")
+	}
+}
+
+// The approved timings, and the sizes of the ground, from the spec.
+func TestTheAttacksTimes(t *testing.T) {
+	for _, c := range []struct {
+		a                                             *Attack
+		form                                          int
+		radius, length, width, rng                    float64
+		harm                                          int
+		windUp, travel, open, recover, cool, traveled float64
+	}{
+		{SeedlingHop, combat.Circle, 1.5, 0, 0, 5, 8, 1.0, 0.6, 2.3, 2.7, 2.0, 3},
+		{EmberLunge, combat.Strip, 0, 6, 1.5, 6, 12, 0.8, 0.55, 2.2, 2.6, 2.5, 4.5},
+		{BrambleRoll, combat.Strip, 0, 8, 2, 8, 12, 1.0, 0.6, 3.0, 3.5, 3.0, 8},
+	} {
+		a := c.a
+		if a.Form != c.form || a.Radius != c.radius || a.Length != c.length || a.Width != c.width {
+			t.Errorf("%s covers form %d, %v, %v x %v", a.Name, a.Form, a.Radius, a.Length, a.Width)
+		}
+		if a.Range != c.rng || a.Harm != c.harm {
+			t.Errorf("%s has range %v and harm %d", a.Name, a.Range, a.Harm)
+		}
+		if a.WindUp != c.windUp || a.Travel != c.travel || a.OpenEnd != c.open || a.RecoverEnd != c.recover || a.Cooldown != c.cool {
+			t.Errorf("%s has times %v %v %v %v %v", a.Name, a.Travel, a.WindUp, a.OpenEnd, a.RecoverEnd, a.Cooldown)
+		}
+		// Still until the travel; the whole way when it is over.
+		for _, s := range []float64{-1, 0, a.Travel / 2, a.Travel} {
+			if f := a.Forward(s, 3); f != 0 {
+				t.Errorf("%s has moved %v at %v s, before its travel", a.Name, f, s)
+			}
+		}
+		for _, s := range []float64{a.RecoverEnd, a.RecoverEnd + a.Cooldown, 100} {
+			if f := a.Forward(s, 3); !near(f, c.traveled) {
+				t.Errorf("%s has moved %v at %v s", a.Name, f, s)
+			}
+		}
+		if f := a.Forward(math.NaN(), 3); f != 0 {
+			t.Errorf("%s has moved %v at a time that is no number", a.Name, f)
+		}
+		// It only goes forward, and more as time goes.
+		last := 0.0
+		for s := 0.0; s <= a.RecoverEnd; s += 0.01 {
+			f := a.Forward(s, 3)
+			if f < last-1e-12 {
+				t.Errorf("%s goes back at %v s", a.Name, s)
+			}
+			last = f
+		}
+	}
+}
+
+func TestTheTravelInsideTheWindUp(t *testing.T) {
+	// The hound is 4 blocks along at the hit, and skids to 4.5.
+	if f := EmberLunge.Forward(EmberLunge.WindUp, 0); !near(f, 4) {
+		t.Errorf("the lunge is %v blocks along at the hit", f)
+	}
+	if f := EmberLunge.Forward(0.68, 0); !near(f, 1.6) {
+		t.Errorf("the lunge is %v blocks along at 680 ms", f)
+	}
+	if f := EmberLunge.Forward(0.74, 0); !near(f, 2.8) {
+		t.Errorf("the lunge is %v blocks along at 740 ms, between its steps", f)
+	}
+	// The roll reaches the far end of its strip at the hit, speeding up.
+	if f := BrambleRoll.Forward(BrambleRoll.WindUp, 0); !near(f, BrambleRoll.Length) {
+		t.Errorf("the roll is %v blocks along at the hit", f)
+	}
+	if f := BrambleRoll.Forward(0.8, 0); !near(f, 2) {
+		t.Errorf("the roll is %v blocks along at 800 ms", f)
+	}
+	// The hop lands on the middle of its circle, however far it is.
+	for _, far := range []float64{0, 1.2, 3, 5} {
+		if f := SeedlingHop.Forward(SeedlingHop.WindUp, far); !near(f, far) {
+			t.Errorf("a hop to %v blocks lands %v along", far, f)
+		}
+		if f := SeedlingHop.Forward(0.85, far); !near(f, far*1.7/3) {
+			t.Errorf("a hop to %v blocks is %v along at the top", far, f)
+		}
+	}
+	for _, far := range []float64{-1, math.NaN(), math.Inf(1)} {
+		if f := SeedlingHop.Forward(0.9, far); f != 0 {
+			t.Errorf("a hop to %v blocks goes %v", far, f)
+		}
+	}
+}
+
+func TestTheAreaOfAnAttack(t *testing.T) {
+	from, aim := [3]float64{100, 8, 100}, [3]float64{100, 9, 104}
+	strip, facing := EmberLunge.Area(from, aim)
+	if !near(facing, math.Pi/2) || strip.Form != combat.Strip || strip.At != from || strip.Length != 6 || strip.Width != 1.5 {
+		t.Errorf("the lunge covers %+v, facing %v", strip, facing)
+	}
+	if !strip.Inside([3]float64{100, 8, 105.9}, 0) || strip.Inside([3]float64{100, 8, 99}, 0) {
+		t.Error("the lunge's strip does not run towards its aim")
+	}
+	circle, _ := SeedlingHop.Area(from, aim)
+	if circle.Form != combat.Circle || circle.At != [3]float64{100, 8, 104} || circle.Radius != 1.5 {
+		t.Errorf("the hop covers %+v", circle)
+	}
+	// Where the hound has travelled to at the hit, its middle is still on
+	// its strip.
+	end := [3]float64{from[0], from[1], from[2] + EmberLunge.Forward(EmberLunge.WindUp, 0)}
+	if !strip.Inside(end, 0) {
+		t.Error("the hound leaves its strip")
+	}
+}
+
+func TestAnAttackThatIsWrongIsFound(t *testing.T) {
+	good := *EmberLunge
+	for name, change := range map[string]func(a *Attack){
+		"a strip with no width":         func(a *Attack) { a.Width = 0 },
+		"a strip with a radius":         func(a *Attack) { a.Radius = 1 },
+		"a form it does not know":       func(a *Attack) { a.Form = 5 },
+		"no harm":                       func(a *Attack) { a.Harm = 0 },
+		"no range":                      func(a *Attack) { a.Range = math.NaN() },
+		"an open end before the hit":    func(a *Attack) { a.OpenEnd = 0.5 },
+		"travel after the hit":          func(a *Attack) { a.Travel = 0.9 },
+		"a cooldown below zero":         func(a *Attack) { a.Cooldown = -1 },
+		"a path that starts later":      func(a *Attack) { a.Path = []Step{{0.6, 0}, {0.8, 4}} },
+		"a path that goes back in time": func(a *Attack) { a.Path = []Step{{0.55, 0}, {0.8, 4}, {0.7, 4.5}} },
+		"a path past the recovery":      func(a *Attack) { a.Path = []Step{{0.55, 0}, {3, 4}} },
+		"a leap down a strip":           func(a *Attack) { a.Leap = true },
+	} {
+		a := good
+		a.Path = append([]Step(nil), good.Path...)
+		change(&a)
+		if a.Check() == nil {
+			t.Errorf("%s passes", name)
+		}
+	}
+	circle := *SeedlingHop
+	circle.Radius = 0
+	if circle.Check() == nil {
+		t.Error("a circle with no radius passes")
+	}
+}

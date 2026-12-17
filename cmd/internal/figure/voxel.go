@@ -6,6 +6,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	hitglow "github.com/TysonLabs/emberkeep/cmd/internal/glow"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
@@ -27,6 +28,83 @@ type grid struct {
 	cells      []rl.Color
 	size       float32 // the side of one voxel, in blocks; 0 means vox
 	exact      bool    // draw each colour as it is, with no change of tone
+	// A part cut from another (split) draws only the rows from rowLo up
+	// to but not including rowHi. It shares the cells of the whole.
+	cut          bool
+	rowLo, rowHi int
+	// A part cut across its length too (splitX) draws only the columns
+	// from colLo up to but not including colHi: a toe from its foot.
+	colCut       bool
+	colLo, colHi int
+}
+
+// cols gives the columns of cells, along x, the part draws: from lo up to
+// but not including hi.
+func (g *grid) cols() (lo, hi int) {
+	if g.colCut {
+		return g.colLo, g.colHi
+	}
+	return 0, g.nx
+}
+
+// splitX cuts the part at a distance ahead of its joint, in voxels, on the
+// boundary between two columns nearest it, as split cuts it across: back
+// is the columns behind the line, front the rest.
+func (g *grid) splitX(at float32) (back, front *grid) {
+	lo, hi := g.cols()
+	line := max(lo, min(hi, int(math.Round(float64(g.px+at)))))
+	b, f := *g, *g
+	b.colCut, b.colLo, b.colHi = true, lo, line
+	f.colCut, f.colLo, f.colHi = true, line, hi
+	return &b, &f
+}
+
+// fromX is from for a joint ahead of the part's own, in voxels.
+func (g *grid) fromX(at float32) *grid {
+	f := *g
+	f.px += at
+	return &f
+}
+
+// drawn says a cell is one the part draws: in its rows and its columns.
+func (g *grid) drawn(x, y int) bool {
+	lo, hi := g.rows()
+	cl, ch := g.cols()
+	return y >= lo && y < hi && x >= cl && x < ch
+}
+
+// rows gives the rows of cells the part draws: from lo up to but not
+// including hi.
+func (g *grid) rows() (lo, hi int) {
+	if g.cut {
+		return g.rowLo, g.rowHi
+	}
+	return 0, g.ny
+}
+
+// split cuts the part across at a height, in voxels above its joint
+// (below it when the height is less than 0), on the boundary between two
+// rows nearest it: below is the rows under the line, above the rest. Both
+// share the part's cells and turn about its joint (see from), so every
+// voxel is where it was, in the same shade: a face is made, and darkened
+// in its creases, from the whole part, and the faces on the cut line are
+// added to close each piece.
+func (g *grid) split(at float32) (below, above *grid) {
+	lo, hi := g.rows()
+	line := max(lo, min(hi, int(math.Round(float64(g.py+at)))))
+	b, a := *g, *g
+	b.cut, b.rowLo, b.rowHi = true, lo, line
+	a.cut, a.rowLo, a.rowHi = true, line, hi
+	return &b, &a
+}
+
+// from gives the part turning about a joint at a height above its own,
+// in voxels: a piece cut off at a joint of its own, drawn where it was
+// while that joint is not turned.
+func (g *grid) from(at float32) *grid {
+	f := *g
+	f.py += at
+	return &f
 }
 
 // voxel returns the side of one of the part's voxels, in blocks.
@@ -83,6 +161,8 @@ func (g *grid) shell(x0, y0, z0, x1, y1, z1 int, c rl.Color) {
 func (g *grid) mirror() *grid {
 	m := newGrid(g.nx, g.ny, g.nz, g.px, g.py, float32(g.nz)-g.pz)
 	m.size, m.exact = g.size, g.exact
+	m.cut, m.rowLo, m.rowHi = g.cut, g.rowLo, g.rowHi
+	m.colCut, m.colLo, m.colHi = g.colCut, g.colLo, g.colHi
 	for y := 0; y < g.ny; y++ {
 		for z := 0; z < g.nz; z++ {
 			for x := 0; x < g.nx; x++ {
@@ -162,7 +242,7 @@ const (
 func smooth(c rl.Color) rl.Color { c.A = alphaSmooth; return c }
 
 // faces turns the part into triangles: one square for every face of a
-// filled cell that has no filled neighbour. Each corner has a position, the
+// filled cell that has no filled neighbour among the rows it draws. Each corner has a position, the
 // way its face points, and a colour. The colour is the cell's, in its tone,
 // darkened in creases. Its alpha is 0 for a cell that glows and 255 for one
 // that is lit.
@@ -172,9 +252,11 @@ func (g *grid) faces() (pos, nrm []float32, col []uint8) {
 	if vox < fineVoxel*1.5 {
 		patch = 2
 	}
-	for y := 0; y < g.ny; y++ {
+	lo, hi := g.rows()
+	cl, ch := g.cols()
+	for y := lo; y < hi; y++ {
 		for z := 0; z < g.nz; z++ {
-			for x := 0; x < g.nx; x++ {
+			for x := cl; x < ch; x++ {
 				c := g.cells[(y*g.nz+z)*g.nx+x]
 				if c.A == 0 {
 					continue
@@ -184,7 +266,7 @@ func (g *grid) faces() (pos, nrm []float32, col []uint8) {
 					k = tone(x, y, z, c.A == alphaSmooth, patch)
 				}
 				for _, f := range cubeFaces {
-					if g.filled(x+f.dir[0], y+f.dir[1], z+f.dir[2]) {
+					if nx, ny := x+f.dir[0], y+f.dir[1]; g.drawn(nx, ny) && g.filled(nx, ny, z+f.dir[2]) {
 						continue
 					}
 					q := f.corners
@@ -924,19 +1006,55 @@ func (s *gear) sculpt() *sculpt {
 	return c
 }
 
-// upload puts the sculpt on the graphics card. The window must be open.
-func (c *sculpt) upload() *voxParts {
-	p := &voxParts{bones: make([]rl.Mesh, pose.BoneCount), order: drawOrder[:]}
-	p.bones[pose.BonePelvis], p.bones[pose.BoneTorso], p.bones[pose.BoneHead] = c.hips.mesh(), c.torso.mesh(), c.head.mesh()
-	// The left of each pair is the right in a mirror.
+// parts gives the part each bone of a person carries, by the place of the
+// bone in the rig: nil for a bone with none. The torso is cut at the
+// chest's joint, the belly below and the chest above, and each forearm at
+// the wrist, the fist below the line turning with the hand (rig v2,
+// #201). The left of each pair is the right in a mirror.
+func (c *sculpt) parts() []*grid {
+	out := make([]*grid, pose.BoneCount)
+	out[pose.BonePelvis], out[pose.BoneHead] = c.hips, c.head
+	chest := float32(pose.ChestUp / float64(c.torso.voxel()))
+	belly, upper := c.torso.split(chest)
+	out[pose.BoneTorso], out[pose.BoneChest] = belly, upper.from(chest)
+	wrist := float32(-(voxBody.Forearm - pose.WristUp) / float64(c.forearm.voxel()))
+	hand := func(g *grid) (fist, arm *grid) {
+		fist, arm = g.split(wrist)
+		return fist.from(wrist), arm
+	}
 	for _, pair := range []struct {
 		g           *grid
 		right, left int
 	}{
-		{c.thigh, pose.BoneThighR, pose.BoneThighL}, {c.shin, pose.BoneShinR, pose.BoneShinL},
-		{c.upperArm, pose.BoneUpperArmR, pose.BoneUpperArmL}, {c.forearm, pose.BoneForearmR, pose.BoneForearmL},
+		{c.thigh, pose.BoneThighR, pose.BoneThighL},
+		{c.upperArm, pose.BoneUpperArmR, pose.BoneUpperArmL},
 	} {
-		p.bones[pair.right], p.bones[pair.left] = pair.g.mesh(), pair.g.mirror().mesh()
+		out[pair.right], out[pair.left] = pair.g, pair.g.mirror()
+	}
+	// Each shin is cut at the ankle, and its foot at the toe's line (#202).
+	ankle := float32(-voxBody.Shin / float64(c.shin.voxel()))
+	toeAt := float32(pose.ToeAhead / float64(c.shin.voxel()))
+	sole := float32(-voxBody.Foot / float64(c.shin.voxel()))
+	leg := func(g *grid) (shin, foot, toe *grid) {
+		below, above := g.split(ankle)
+		f := below.from(ankle)
+		back, front := f.splitX(toeAt)
+		return above, back, front.fromX(toeAt).from(sole)
+	}
+	out[pose.BoneShinR], out[pose.BoneFootR], out[pose.BoneToeR] = leg(c.shin)
+	out[pose.BoneShinL], out[pose.BoneFootL], out[pose.BoneToeL] = leg(c.shin.mirror())
+	out[pose.BoneHandR], out[pose.BoneForearmR] = hand(c.forearm)
+	out[pose.BoneHandL], out[pose.BoneForearmL] = hand(c.forearm.mirror())
+	return out
+}
+
+// upload puts the sculpt on the graphics card. The window must be open.
+func (c *sculpt) upload() *voxParts {
+	p := &voxParts{bones: make([]rl.Mesh, pose.BoneCount), order: drawOrder[:]}
+	for bone, g := range c.parts() {
+		if g != nil {
+			p.bones[bone] = g.mesh()
+		}
 	}
 	return p
 }
@@ -945,13 +1063,15 @@ var (
 	voxMaterial  rl.Material
 	partMaterial rl.Material // what parts are drawn with: voxMaterial, or the shadow's while it is cast
 	voxSunShare  int32       // where the shader keeps how much sun reaches the character
+	voxFade      int32       // and how far the character has faded out
 	identity     = rl.MatrixIdentity()
 )
 
 // The character is lit as the land is: the sky lights every face a little,
 // more from above, and the sun adds a warm light to the faces turned to it,
 // unless the land shades the character. The colours come in already toned
-// and darkened in the creases. An alpha of 0 marks a voxel that glows.
+// and darkened in the creases. An alpha of 0 marks a voxel that glows. A
+// hit's flash of light adds to the light, as it does on the land.
 const voxVertexShader = `#version 330
 in vec3 vertexPosition;
 in vec3 vertexNormal;
@@ -976,10 +1096,21 @@ uniform vec3 sunDir;
 uniform vec3 skyLight;
 uniform vec3 sunLight;
 uniform float sunShare;
+uniform float fade;
 in vec3 fragWorld;
 // SHADOW
+// GLOW
 out vec4 finalColor;
+// A creature fading out leaves out more of its pixels as it goes, in a
+// fixed pattern on the screen: nothing see-through to sort.
+const float dither[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
 void main() {
+    if (fade > 0.0) {
+        int x = int(mod(gl_FragCoord.x, 4.0)), y = int(mod(gl_FragCoord.y, 4.0));
+        if ((dither[y * 4 + x] + 0.5) / 16.0 < fade) {
+            discard;
+        }
+    }
     if (fragColor.a < 0.5) {
         finalColor = vec4(fragColor.rgb, 1.0);
         return;
@@ -992,6 +1123,7 @@ void main() {
         toSun *= 1.0 - figureShade(fragWorld + n * 0.04);
     }
     vec3 light = skyLight * (0.86 + 0.14 * n.y) + sunLight * toSun * sunShare;
+    light = glowLit(fragWorld, light); // a hit's flash (cmd/internal/glow)
     finalColor = vec4(fragColor.rgb * light, 1.0);
 }`
 
@@ -1001,13 +1133,20 @@ func lightFigure(sun float32) {
 	rl.SetShaderValue(voxMaterial.Shader, voxSunShare, []float32{sun}, rl.ShaderUniformFloat)
 }
 
+// fadeFigure tells the shader how far the character has faded out, from 0
+// whole to 1 gone.
+func fadeFigure(fade float32) {
+	rl.SetShaderValue(voxMaterial.Shader, voxFade, []float32{fade}, rl.ShaderUniformFloat)
+}
+
 // drawOrder is the order a person's parts are drawn in. Where two parts share a
 // face, such as the top of a thigh inside the hips, the one drawn first
 // shows: the legs go before the hips, so the hem of a tunic does not hide
 // them.
 var drawOrder = [...]int{
-	pose.BoneThighR, pose.BoneShinR, pose.BoneThighL, pose.BoneShinL, pose.BonePelvis, pose.BoneTorso,
-	pose.BoneUpperArmR, pose.BoneForearmR, pose.BoneUpperArmL, pose.BoneForearmL, pose.BoneHead,
+	pose.BoneThighR, pose.BoneShinR, pose.BoneThighL, pose.BoneShinL, pose.BonePelvis, pose.BoneTorso, pose.BoneChest,
+	pose.BoneUpperArmR, pose.BoneForearmR, pose.BoneHandR, pose.BoneUpperArmL, pose.BoneForearmL, pose.BoneHandL, pose.BoneHead,
+	pose.BoneFootR, pose.BoneToeR, pose.BoneFootL, pose.BoneToeL,
 }
 
 // part draws one sculpted part where a bone is.
@@ -1030,13 +1169,22 @@ func matrix(m rig.Mat) rl.Matrix {
 // draw renders a sculpted character whose bones have been placed, with
 // what it holds in each slot.
 func (v *voxParts) draw(placed []rig.Mat, holds [slotCount]*Item) {
+	v.drawSome(placed, holds, nil)
+}
+
+// drawSome draws the parts of the bones keep says to, or every part when
+// keep is nil, and what the hands hold when their arm is drawn.
+func (v *voxParts) drawSome(placed []rig.Mat, holds [slotCount]*Item, keep func(bone int) bool) {
 	// Anything queued by the flat-shape drawing must go first: meshes are
 	// drawn at once.
 	rl.DrawRenderBatchActive()
 	for _, bone := range v.order {
+		if keep != nil && !keep(bone) {
+			continue
+		}
 		part(v.bones[bone], placed[bone])
-		// What a hand holds is drawn after the arm that carries it.
-		for slot, arm := range [slotCount]int{MainHand: pose.BoneForearmR, OffHand: pose.BoneForearmL} {
+		// What a hand holds is drawn after the fist that holds it.
+		for slot, arm := range [slotCount]int{MainHand: pose.BoneHandR, OffHand: pose.BoneHandL} {
 			if it := holds[slot]; it != nil && bone == arm {
 				part(it.mesh, placed[Slot(slot).bone()].Then(it.at))
 			}
@@ -1052,7 +1200,7 @@ var ready bool
 func setUp() {
 	// The character has a material of its own: it carries the shadow's
 	// picture.
-	shader := rl.LoadShaderFromMemory(voxVertexShader, WithShadow(voxFragmentShader))
+	shader := rl.LoadShaderFromMemory(voxVertexShader, hitglow.With(WithShadow(voxFragmentShader)))
 	voxMaterial = rl.LoadMaterialDefault()
 	voxMaterial.Shader = shader
 	loadShadow()
@@ -1065,7 +1213,10 @@ func setUp() {
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "skyLight"), sky[:], rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunLight"), direct[:], rl.ShaderUniformVec3)
 	voxSunShare = rl.GetShaderLocation(shader, "sunShare")
+	voxFade = rl.GetShaderLocation(shader, "fade")
+	hitglow.Use(shader)
 	lightFigure(1)
+	fadeFigure(0)
 }
 
 // Load puts the built-in characters on the graphics card, and after them

@@ -17,7 +17,9 @@ As of 15 December 2026:
 - **The server split is finished** (the table below).
 - **Built, not yet in a release:** log files for the game, the server and
   the launcher. See [Logs](logs.md).
-- **Not started:** monsters, combat, items, gear, dungeons, seasons.
+- **Started:** combat. Fighting mode, a basic swing and one skill are
+  built, and are tried on a target dummy in the training grounds.
+- **Not started:** monsters, items, gear, dungeons, seasons.
 
 **What is next is not chosen.** The two candidates are milestone 6 (a
 monster that chases and can be hit) and foundation steps E and F (weapons
@@ -71,9 +73,11 @@ full list of work packages are in
 
 | Step | What | Status |
 |---|---|---|
-| U0 | The UI kit: colours, fonts, panels, buttons, slots, tooltips, scale, shared by the game and the launcher | Not started. Waits for the fonts to be chosen |
+| U0 | The UI kit: colours, fonts, panels, buttons, slots, tooltips, scale, shared by the game and the launcher | Built. The fonts in use still wait for the owner's confirmation |
 | L1–L4 | The launcher's new look, recent hosts, Settings, changelog and Discord | Not started. Recent hosts can start now |
-| G1–G3, G6 | The action bar, the HUD text, the map and a small Settings, drawn with the kit | Not started. Each needs U0 |
+| G1 | The action bar, drawn with the kit | Built: a build bar and a fighting bar |
+| G2 | The HUD: the player's health, the dodge, and the debug text behind F3 | Built. The old text is still plain text, hidden until F3 |
+| G3, G6 | The map and a small Settings, drawn with the kit | Not started |
 | G4, G5, G7, G8 | Inventory, character pane, skills menu, cooldowns | Not started. Each waits for the part of the game it shows |
 
 ## Asked for, not built
@@ -103,7 +107,7 @@ are built first, in this order. Each step can be seen in
 | D | Actions on top of movement: a swing, a thrust, a block, a cast, each with a wind-up, a hit moment and a recovery. The playground shows the hit moment and the reach | Done in the playground: first drafts of six actions. The game starts two of them in fighting mode, the slash and the shield slam; they hit nothing yet |
 | E | Items from files, so a weapon can be made in a voxel editor | Not started |
 | F | Armour as items: a helmet or a chest piece that moves between characters | Not started |
-| G | A creature that is not a person, with its skeleton described in a file | Part done: the Cinderhound walks, gallops and bites in the playground, on the same skeleton and hit code as a person. Its skeleton and sculpt are in the program, not in a file, and the game does not place it yet |
+| G | A creature that is not a person, with its skeleton described in a file | Done: the Cinderhound and Sproutling have skeletons, voxel parts and attack clips in files built into the programs, and the game draws them in sparring runs |
 | H | Effects: particles, glow, light cast on the land, and things that fly. The playground gets a dark stage and a target | Not started |
 | I | Sound | Not started |
 

@@ -77,8 +77,9 @@ func TestTheOthersSeeAStanceAndABlow(t *testing.T) {
 	if got := heard(s, bob.who); len(got) != 0 {
 		t.Errorf("a stance that did not change was told: %v", got)
 	}
-	s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0})
-	if got := heard(s, bob.who); len(got) != 1 || got[0] != (proto.Blow{Who: ann.who, Skill: 1}) {
+	// The striker's seed is passed on, so both games throw the same pieces.
+	s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0, Seed: 123456789})
+	if got := heard(s, bob.who); len(got) != 1 || got[0] != (proto.Blow{Who: ann.who, Skill: 1, Seed: 123456789}) {
 		t.Errorf("Bob heard %v", got)
 	}
 	if got := heard(s, ann.who); len(got) != 0 {
@@ -204,6 +205,57 @@ func TestWhatABlowLandsOnIsWhereThePlayerIsThen(t *testing.T) {
 	}
 	if n := len(s.players[ann.who-1].blows); n != maxBlows {
 		t.Errorf("%d blows are on their way", n)
+	}
+}
+
+// The server judges each blow by its shape: the swing a sector 4.5 blocks
+// long and 65 degrees to each side, the slam a strip 6 long and 3 wide.
+// The dummy is hit if any of its girth (0.6) is in the shape. Each case
+// puts the dummy's middle at forward, right from the striker, who faces +X.
+func TestTheEdgesOfEachBlow(t *testing.T) {
+	s, ann, _, dummy := fight(t)
+	var it *thing
+	for _, t := range s.things {
+		if t.id == dummy {
+			it = t
+		}
+	}
+	// 3 blocks away, at an angle in degrees from straight ahead.
+	inF, inR := 3*math.Cos(64*math.Pi/180), 3*math.Sin(64*math.Pi/180)
+	outF, outR := 3*math.Cos(66*math.Pi/180), 3*math.Sin(66*math.Pi/180)
+	for _, c := range []struct {
+		name           string
+		skill          int
+		forward, right float64
+		want           bool
+	}{
+		{"a swing, its middle just past the reach, within girth", 0, 5.0, 0, true},
+		{"a swing, beyond the reach and girth", 0, 5.2, 0, false},
+		{"a swing, just inside the arc", 0, inF, inR, true},
+		{"a swing, just outside the arc", 0, outF, outR, false},
+		{"a swing, just inside the arc on the left", 0, inF, -inR, true},
+		{"a slam, its middle just past the end, within girth", 1, 6.5, 0, true},
+		{"a slam, beyond the end and girth", 1, 6.7, 0, false},
+		{"a slam, its middle just past the right side, within girth", 1, 3, 2.0, true},
+		{"a slam, beyond the right side and girth", 1, 3, 2.2, false},
+		{"a slam, its middle just past the left side, within girth", 1, 3, -2.0, true},
+		{"a slam, beyond the left side and girth", 1, 3, -2.2, false},
+		{"a slam, behind the body", 1, -1, 0, false},
+	} {
+		at := [3]float64{it.pos[0] - c.forward, it.pos[1], it.pos[2] - c.right}
+		s.Handle(ann.who, proto.Moved{Pos: at, Yaw: 0})
+		heard(s, ann.who)
+		s.Handle(ann.who, proto.Strike{Skill: c.skill, Yaw: 0})
+		s.Tick(pose.Slam.Length())
+		hurt := false
+		for _, e := range heard(s, ann.who) {
+			if h, ok := e.(proto.Hurt); ok && h.ID == dummy {
+				hurt = true
+			}
+		}
+		if hurt != c.want {
+			t.Errorf("%s: hit %v, want %v", c.name, hurt, c.want)
+		}
 	}
 }
 

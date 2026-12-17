@@ -1,0 +1,131 @@
+{
+  "$schema_version": 1,
+  "category": {
+    "id": "building_materials",
+    "name": "Building materials",
+    "icon": "block",
+    "order": 6
+  },
+  "entries": [
+    {
+      "id": "block_planks",
+      "name": "Planks",
+      "icon": "block_planks",
+      "chips": [
+        "Block"
+      ],
+      "body": "Sawn boards. Light to look at and easy to build with.",
+      "unlock": {
+        "type": "place_block",
+        "target": "planks"
+      },
+      "locked_hint": "It is on your build bar.",
+      "order": 1
+    },
+    {
+      "id": "block_brick",
+      "name": "Brick",
+      "icon": "block_brick",
+      "chips": [
+        "Block"
+      ],
+      "body": "Fired clay in neat rows, for walls that look made, not found.",
+      "unlock": {
+        "type": "place_block",
+        "target": "brick"
+      },
+      "locked_hint": "It is on your build bar.",
+      "order": 2
+    },
+    {
+      "id": "block_stone",
+      "name": "Stone",
+      "icon": "block_stone",
+      "chips": [
+        "Block"
+      ],
+      "body": "The grey rock under the land. Dig down far enough and it is everywhere.",
+      "unlock": {
+        "type": "place_block",
+        "target": "stone"
+      },
+      "locked_hint": "It is on your build bar.",
+      "order": 3
+    },
+    {
+      "id": "block_dirt",
+      "name": "Dirt",
+      "icon": "block_dirt",
+      "chips": [
+        "Block"
+      ],
+      "body": "The ground under the grass. Plain, and always to hand.",
+      "unlock": {
+        "type": "place_block",
+        "target": "dirt"
+      },
+      "locked_hint": "It is on your build bar.",
+      "order": 4
+    },
+    {
+      "id": "block_grass",
+      "name": "Grass",
+      "icon": "block_grass",
+      "chips": [
+        "Block"
+      ],
+      "body": "Dirt with a green top. It is what most of the land is made of.",
+      "unlock": {
+        "type": "place_block",
+        "target": "grass"
+      },
+      "locked_hint": "It is on your build bar.",
+      "order": 5
+    },
+    {
+      "id": "block_sand",
+      "name": "Sand",
+      "icon": "block_sand",
+      "chips": [
+        "Block"
+      ],
+      "body": "Pale and fine. It lies by the water and on the floor of the training grounds.",
+      "unlock": {
+        "type": "place_block",
+        "target": "sand"
+      },
+      "locked_hint": "It is on your build bar.",
+      "order": 6
+    },
+    {
+      "id": "block_log",
+      "name": "Log",
+      "icon": "block_log",
+      "chips": [
+        "Block"
+      ],
+      "body": "A trunk of a tree, with rings at its ends.",
+      "unlock": {
+        "type": "place_block",
+        "target": "log"
+      },
+      "locked_hint": "It is on your build bar.",
+      "order": 7
+    },
+    {
+      "id": "block_leaves",
+      "name": "Leaves",
+      "icon": "block_leaves",
+      "chips": [
+        "Block"
+      ],
+      "body": "The tops of the trees, packed thick enough to stand on.",
+      "unlock": {
+        "type": "place_block",
+        "target": "leaves"
+      },
+      "locked_hint": "It is on your build bar.",
+      "order": 8
+    }
+  ]
+}

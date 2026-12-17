@@ -37,25 +37,45 @@ const (
 
 // The first byte of each message.
 const (
-	tBreak     = 1
-	tPlace     = 2
-	tChip      = 3
-	tMoved     = 4
-	tStance    = 5
-	tStrike    = 6
-	tTravel    = 7
-	tWelcome   = 16
-	tChunk     = 17
-	tPlayer    = 18
-	tGone      = 19
-	tStanced   = 20
-	tBlow      = 21
-	tThing     = 22
-	tHurt      = 23
-	tEntered   = 24
-	tChallenge = 32
-	tJoin      = 33
-	tRefused   = 34
+	tBreak      = 1
+	tPlace      = 2
+	tChip       = 3
+	tMoved      = 4
+	tStance     = 5
+	tStrike     = 6
+	tTravel     = 7
+	tSpar       = 8
+	tRoll       = 9
+	tWelcome    = 16
+	tChunk      = 17
+	tPlayer     = 18
+	tGone       = 19
+	tStanced    = 20
+	tBlow       = 21
+	tThing      = 22
+	tHurt       = 23
+	tEntered    = 24
+	tSparState  = 25
+	tThingMoved = 26
+	tVanished   = 27
+	tWindUp     = 28
+	tLanded     = 29
+	tOpened     = 30
+	tClosed     = 31
+	tChallenge  = 32
+	tJoin       = 33
+	tRefused    = 34
+	// Events after the messages for joining.
+	tCancelled  = 40
+	tPlayerHurt = 41
+	tDowned     = 42
+	tUp         = 43
+	tVitals     = 44
+	tDodged     = 45
+	tEmbers     = 46
+	tCarved     = 47
+	tHealed     = 48
+	tCancelBlow = 49
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -174,16 +194,67 @@ func Append(dst []byte, m any) ([]byte, error) {
 		dst = reals(u(append(dst, tEntered), zig(m.World)), m.At[0], m.At[1], m.At[2], m.Yaw)
 		return u(dst, zig(m.Chunks)), nil
 	case proto.Strike:
-		return reals(u(append(dst, tStrike), zig(m.Skill)), m.Yaw), nil
+		return u(reals(u(append(dst, tStrike), zig(m.Skill)), m.Yaw), uint64(m.Seed)), nil
 	case proto.Stanced:
 		return append(u(append(dst, tStanced), zig(m.Who)), flag(m.Fighting)), nil
 	case proto.Blow:
-		return u(u(append(dst, tBlow), zig(m.Who)), zig(m.Skill)), nil
+		return u(u(u(append(dst, tBlow), zig(m.Who)), zig(m.Skill)), uint64(m.Seed)), nil
+	case proto.Roll:
+		return append(dst, tRoll), nil
+	case proto.BlowCancelled:
+		return u(u(append(dst, tCancelBlow), zig(m.Who)), uint64(m.Seed)), nil
 	case proto.Thing:
 		dst = reals(u(u(append(dst, tThing), zig(m.ID)), zig(m.Kind)), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw)
-		return u(u(dst, zig(m.Health)), zig(m.Most)), nil
+		return reals(u(u(dst, zig(m.Health)), zig(m.Most)), m.Since), nil
 	case proto.Hurt:
 		return u(u(u(u(append(dst, tHurt), zig(m.ID)), zig(m.By)), zig(m.Harm)), zig(m.Health)), nil
+	case proto.Spar:
+		return u(append(dst, tSpar), zig(m.Act)), nil
+	case proto.SparState:
+		dst = u(u(u(u(append(dst, tSparState), zig(m.Run)), zig(m.Phase)), zig(m.Wave)), zig(m.Waves))
+		return reals(dst, m.From, m.Until), nil
+	case proto.ThingMoved:
+		return reals(u(append(dst, tThingMoved), zig(m.ID)), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw), nil
+	case proto.Vanished:
+		return append(reals(u(append(dst, tVanished), zig(m.ID)), m.At), flag(m.Fade)), nil
+	case proto.WindUp:
+		dst = u(u(u(append(dst, tWindUp), zig(m.ID)), zig(m.Attack)), zig(m.Form))
+		return reals(dst, m.At[0], m.At[1], m.At[2], m.Facing, m.Radius, m.Length, m.Width, m.Start, m.WindUp), nil
+	case proto.Landed:
+		return reals(u(append(dst, tLanded), zig(m.ID)), m.At), nil
+	case proto.Opened:
+		return reals(u(append(dst, tOpened), zig(m.ID)), m.At, m.Until), nil
+	case proto.Closed:
+		return reals(u(append(dst, tClosed), zig(m.ID)), m.At), nil
+	case proto.Cancelled:
+		return reals(u(append(dst, tCancelled), zig(m.ID)), m.At), nil
+	case proto.PlayerHurt:
+		dst = u(u(u(u(append(dst, tPlayerHurt), zig(m.Who)), zig(m.By)), zig(m.Harm)), zig(m.Health))
+		return reals(dst, m.At), nil
+	case proto.Downed:
+		return reals(u(append(dst, tDowned), zig(m.Who)), m.At, m.UpAt), nil
+	case proto.Up:
+		dst = reals(u(append(dst, tUp), zig(m.Who)), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw)
+		return reals(u(dst, zig(m.Health)), m.SafeUntil), nil
+	case proto.Vitals:
+		return u(u(u(append(dst, tVitals), zig(m.Who)), zig(m.Health)), zig(m.Most)), nil
+	case proto.Dodged:
+		return reals(u(u(u(append(dst, tDodged), zig(m.Who)), zig(m.ID)), zig(m.Count)), m.At), nil
+	case proto.Embers:
+		return u(u(u(append(dst, tEmbers), zig(m.Who)), zig(m.Dodges)), zig(m.Embers)), nil
+	case proto.Carved:
+		dst = u(u(u(append(dst, tCarved), zig(m.World)), uint64(m.Seed)), uint64(len(m.Cells)))
+		for _, c := range m.Cells {
+			dst = u(u(u(dst, zig(c.Block[0])), zig(c.Block[1])), zig(c.Block[2]))
+			dst = binary.LittleEndian.AppendUint64(binary.LittleEndian.AppendUint64(dst, c.Top), c.Second)
+		}
+		return dst, nil
+	case proto.Healed:
+		dst = u(u(append(dst, tHealed), zig(m.World)), uint64(len(m.Blocks)))
+		for _, b := range m.Blocks {
+			dst = u(u(u(dst, zig(b[0])), zig(b[1])), zig(b[2]))
+		}
+		return dst, nil
 	case Challenge:
 		dst = append(u(append(dst, tChallenge), zig(m.Version)), m.Nonce[:]...)
 		dst = append(dst, m.Exchange[:]...)
@@ -250,6 +321,20 @@ func (r *reader) rest() []byte         { return r.take(len(r.b)) }
 func (r *reader) done() bool           { return !r.bad && len(r.b) == 0 }
 func (r *reader) block() world.BlockID { return world.BlockID(r.byte()) }
 
+// mask reads 8 bytes, low byte first.
+func (r *reader) mask() uint64 { return binary.LittleEndian.Uint64(r.take(8)) }
+
+// count reads how many of something follow, each at least least bytes. A
+// count that cannot fit in what is left is not a message.
+func (r *reader) count(least int) int {
+	n := r.uint()
+	if r.bad || n > uint64(len(r.b)/least) {
+		r.bad = true
+		return 0
+	}
+	return int(n)
+}
+
 // flag reads a yes or a no. Any byte but 0 and 1 is not a message.
 func (r *reader) flag() bool {
 	b := r.byte()
@@ -304,15 +389,70 @@ func Parse(b []byte) (any, error) {
 	case tEntered:
 		m = proto.Entered{World: r.int(), At: r.place(), Yaw: r.real(), Chunks: r.int()}
 	case tStrike:
-		m = proto.Strike{Skill: r.int(), Yaw: r.real()}
+		m = proto.Strike{Skill: r.int(), Yaw: r.real(), Seed: uint32(min(r.uint(), math.MaxUint32))}
 	case tStanced:
 		m = proto.Stanced{Who: r.int(), Fighting: r.flag()}
 	case tBlow:
-		m = proto.Blow{Who: r.int(), Skill: r.int()}
+		m = proto.Blow{Who: r.int(), Skill: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
+	case tRoll:
+		m = proto.Roll{}
+	case tCancelBlow:
+		m = proto.BlowCancelled{Who: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
 	case tThing:
-		m = proto.Thing{ID: r.int(), Kind: r.int(), Pos: r.place(), Yaw: r.real(), Health: r.int(), Most: r.int()}
+		m = proto.Thing{ID: r.int(), Kind: r.int(), Pos: r.place(), Yaw: r.real(), Health: r.int(), Most: r.int(), Since: r.real()}
 	case tHurt:
 		m = proto.Hurt{ID: r.int(), By: r.int(), Harm: r.int(), Health: r.int()}
+	case tSpar:
+		m = proto.Spar{Act: r.int()}
+	case tSparState:
+		m = proto.SparState{Run: r.int(), Phase: r.int(), Wave: r.int(), Waves: r.int(), From: r.real(), Until: r.real()}
+	case tThingMoved:
+		m = proto.ThingMoved{ID: r.int(), Pos: r.place(), Yaw: r.real()}
+	case tVanished:
+		m = proto.Vanished{ID: r.int(), At: r.real(), Fade: r.flag()}
+	case tWindUp:
+		m = proto.WindUp{ID: r.int(), Attack: r.int(), Form: r.int(), At: r.place(), Facing: r.real(),
+			Radius: r.real(), Length: r.real(), Width: r.real(), Start: r.real(), WindUp: r.real()}
+	case tLanded:
+		m = proto.Landed{ID: r.int(), At: r.real()}
+	case tOpened:
+		m = proto.Opened{ID: r.int(), At: r.real(), Until: r.real()}
+	case tClosed:
+		m = proto.Closed{ID: r.int(), At: r.real()}
+	case tCancelled:
+		m = proto.Cancelled{ID: r.int(), At: r.real()}
+	case tPlayerHurt:
+		m = proto.PlayerHurt{Who: r.int(), By: r.int(), Harm: r.int(), Health: r.int(), At: r.real()}
+	case tDowned:
+		m = proto.Downed{Who: r.int(), At: r.real(), UpAt: r.real()}
+	case tUp:
+		m = proto.Up{Who: r.int(), Pos: r.place(), Yaw: r.real(), Health: r.int(), SafeUntil: r.real()}
+	case tVitals:
+		m = proto.Vitals{Who: r.int(), Health: r.int(), Most: r.int()}
+	case tDodged:
+		m = proto.Dodged{Who: r.int(), ID: r.int(), Count: r.int(), At: r.real()}
+	case tEmbers:
+		m = proto.Embers{Who: r.int(), Dodges: r.int(), Embers: r.int()}
+	case tCarved:
+		c := proto.Carved{World: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
+		// A cell takes at least 3 + 16 bytes: a count past what is left is
+		// refused before anything is made for it.
+		if n := r.count(19); n > 0 {
+			c.Cells = make([]proto.CarvedCell, n)
+			for i := range c.Cells {
+				c.Cells[i] = proto.CarvedCell{Block: r.cell(), Top: r.mask(), Second: r.mask()}
+			}
+		}
+		m = c
+	case tHealed:
+		h := proto.Healed{World: r.int()}
+		if n := r.count(3); n > 0 {
+			h.Blocks = make([][3]int, n)
+			for i := range h.Blocks {
+				h.Blocks[i] = r.cell()
+			}
+		}
+		m = h
 	case tChallenge:
 		c := Challenge{Version: r.int()}
 		r.fill(c.Nonce[:])

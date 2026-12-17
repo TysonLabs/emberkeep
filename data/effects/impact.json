@@ -1,0 +1,138 @@
+{
+  "$schema_version": 3,
+  "kinds": {
+    "light": {
+      "hold_ms": 50,
+      "shake_px": 2,
+      "shake_ms": 90,
+      "flash_ms": 0
+    },
+    "heavy": {
+      "hold_ms": 80,
+      "shake_px": 5,
+      "shake_ms": 160,
+      "flash_ms": 0
+    },
+    "ground": {
+      "hold_ms": 80,
+      "shake_px": 6,
+      "shake_ms": 200,
+      "flash_ms": 150
+    },
+    "stone": {
+      "hold_ms": 0,
+      "shake_px": 1,
+      "shake_ms": 60,
+      "flash_ms": 0
+    },
+    "creature": {
+      "hold_ms": 0,
+      "shake_px": 3,
+      "shake_ms": 120,
+      "flash_ms": 0
+    },
+    "crystal": {
+      "hold_ms": 0,
+      "shake_px": 0,
+      "shake_ms": 0,
+      "flash_ms": 0
+    }
+  },
+  "flash": {
+    "opacity": 0.35,
+    "colour": "#FFF4DC"
+  },
+  "ground_shape": {
+    "colour": "#D9A441",
+    "edge_dark": "#14110F",
+    "edge_pale": "#FFF4DC",
+    "aim_fill": 0.35,
+    "blow_fill": 0.5,
+    "hit_fill": 0.8,
+    "hit_glow_ms": 100,
+    "hit_fade_ms": 150,
+    "release_line_blocks": 0.06,
+    "release_hold_ms": 80,
+    "release_fade_ms": 120
+  },
+  "target": {
+    "flash_ms": 80,
+    "rock_ms": 350,
+    "rock_degrees": 14
+  },
+  "lights": {
+    "most_by_quality": {
+      "high": 4,
+      "low": 2,
+      "off": 0
+    },
+    "kinds": {
+      "light": {
+        "colour": "#FFF4DC",
+        "edge_colour": "#FFF4DC",
+        "radius_blocks": 3,
+        "lift_blocks": 1,
+        "peak": 0.6,
+        "attack_ms": 16,
+        "hold_ms": 0,
+        "length_ms": 100,
+        "ease": "quad"
+      },
+      "heavy": {
+        "colour": "#FFF4DC",
+        "edge_colour": "#FFF4DC",
+        "radius_blocks": 0,
+        "lift_blocks": 0,
+        "peak": 0,
+        "attack_ms": 0,
+        "hold_ms": 0,
+        "length_ms": 0,
+        "ease": "quad"
+      },
+      "ground": {
+        "colour": "#FFF4DC",
+        "edge_colour": "#EAF6FF",
+        "radius_blocks": 5,
+        "lift_blocks": 0.5,
+        "peak": 1,
+        "attack_ms": 16,
+        "hold_ms": 24,
+        "length_ms": 120,
+        "ease": "cubic"
+      },
+      "stone": {
+        "colour": "#F2C14E",
+        "edge_colour": "#F2C14E",
+        "radius_blocks": 2,
+        "lift_blocks": 0.25,
+        "peak": 0.35,
+        "attack_ms": 0,
+        "hold_ms": 0,
+        "length_ms": 80,
+        "ease": "quad"
+      },
+      "creature": {
+        "colour": "#FF8A24",
+        "edge_colour": "#FF8A24",
+        "radius_blocks": 2.5,
+        "lift_blocks": 0.5,
+        "peak": 0.5,
+        "attack_ms": 0,
+        "hold_ms": 0,
+        "length_ms": 100,
+        "ease": "quad"
+      },
+      "crystal": {
+        "colour": "#A9D8FF",
+        "edge_colour": "#A9D8FF",
+        "radius_blocks": 4,
+        "lift_blocks": 0.5,
+        "peak": 0.8,
+        "attack_ms": 0,
+        "hold_ms": 0,
+        "length_ms": 150,
+        "ease": "quad"
+      }
+    }
+  }
+}

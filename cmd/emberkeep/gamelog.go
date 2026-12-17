@@ -52,6 +52,7 @@ func startLog(path string) {
 	glog.Crashes()
 	glog.Start("emberkeep", version.Version)
 	glog.Printf("started with: %s", startedWith())
+	sayCodexWrong()
 }
 
 // option gives one option as the log shows it.
@@ -171,8 +172,8 @@ func (p *pulse) beat(g *game, sc *scene, now time.Time) {
 		return
 	}
 	if !p.last.IsZero() {
-		glog.Printf("running: %d frames a second, %d faces, %d other players, at %.0f %.0f %.0f",
-			rl.GetFPS(), sc.faces, len(g.others), g.player.Pos[0], g.player.Pos[1], g.player.Pos[2])
+		glog.Printf("running: %d frames a second, %d faces, %d drawn, %d other players, at %.0f %.0f %.0f",
+			rl.GetFPS(), sc.faces, sc.drawn, len(g.others), g.player.Pos[0], g.player.Pos[1], g.player.Pos[2])
 	}
 	p.last = now
 }

@@ -239,11 +239,12 @@ func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
 							continue
 						}
 					}
-					if !faceVisible(w, b, l.ox+x+s.offset[0], l.oy+y+s.offset[1], l.oz+z+s.offset[2]) {
+					nx, ny, nz := l.ox+x+s.offset[0], l.oy+y+s.offset[1], l.oz+z+s.offset[2]
+					if !faceVisible(w, b, nx, ny, nz) {
 						continue
 					}
 					if b.Opaque() {
-						l.face(&out.Opaque, x, y, z, s, b.Tile(s.face))
+						l.face(&out.Opaque, x, y, z, s, faceTile(w, b, s, nx, ny, nz))
 					} else {
 						out.Water.addFace(x, y, z, s, b.Tile(s.face), waterAlpha)
 					}

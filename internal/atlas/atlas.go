@@ -187,17 +187,31 @@ func channel(v float64) uint8 {
 // ground colour and not something loud.
 func filler(px, py int) rgb { return rgb{0.36, 0.38, 0.30} }
 
-// Image paints the atlas. A tile with no painter gets the missing pattern;
-// cells past the last tile get the filler colour.
-func Image() *image.RGBA {
+// painter gives the painter of a tile. An exposed tile (world.Tile.MadeFrom)
+// is the tile it is made from, each channel times 1 + its share in shares:
+// less than 0 darker, more than 0 lighter.
+func painter(t world.Tile, shares map[world.Tile]float64) func(px, py int) rgb {
+	if from, ok := t.MadeFrom(); ok {
+		base, s := painter(from, nil), 1+shares[t]
+		return func(px, py int) rgb { return base(px, py).scale(s) }
+	}
+	if int(t) < len(painters) && painters[t] != nil {
+		return painters[t]
+	}
+	return missing
+}
+
+// Image paints the atlas. shares says how much darker (less than 0) or
+// lighter (more than 0) each exposed tile is than the tile it is made
+// from, as a share: -0.12 is 12% darker. A tile it does not name is the
+// same as the tile it is made from. A tile with no painter gets the
+// missing pattern; cells past the last tile get the filler colour.
+func Image(shares map[world.Tile]float64) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, Size, Size))
 	for cell := 0; cell < tilesPerRow*tilesPerRow; cell++ {
 		paint := filler
 		if cell < int(world.TileCount) {
-			paint = missing
-			if painters[cell] != nil {
-				paint = painters[cell]
-			}
+			paint = painter(world.Tile(cell), shares)
 		}
 		ox, oy := cell%tilesPerRow*TileSize, cell/tilesPerRow*TileSize
 		for py := 0; py < TileSize; py++ {
@@ -208,4 +222,30 @@ func Image() *image.RGBA {
 		}
 	}
 	return img
+}
+
+// averages holds each tile's mean colour, worked out once.
+var averages = func() (out [world.TileCount]color.RGBA) {
+	for t := range out {
+		paint := painter(world.Tile(t), nil)
+		var sum rgb
+		for py := 0; py < TileSize; py++ {
+			for px := 0; px < TileSize; px++ {
+				c := paint(px, py)
+				sum = rgb{sum.r + c.r, sum.g + c.g, sum.b + c.b}
+			}
+		}
+		n := float64(TileSize * TileSize)
+		out[t] = color.RGBA{channel(sum.r / n), channel(sum.g / n), channel(sum.b / n), 255}
+	}
+	return out
+}()
+
+// Average gives the mean colour of a tile: the colour a small piece of
+// that block shows from afar, such as debris thrown from a hit.
+func Average(t world.Tile) color.RGBA {
+	if int(t) >= len(averages) {
+		return averages[world.TileMissing]
+	}
+	return averages[t]
 }

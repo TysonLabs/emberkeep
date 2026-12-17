@@ -6,6 +6,10 @@ game design, the architecture decisions, and the roadmap.
 ## Commands
 
 - `make gate`: format check, vet, tests, and build. Run it before a pull request.
+- `make ci-mac`: a pull request's Mac check. It runs `make gate` and the macOS 12 build on the pushed HEAD in a clean
+  checkout and posts the "game (Mac, local)" status on the commit. GitHub runs Windows and Linux on every
+  pull request, but its Mac job only on main, because GitHub has too few Mac runners. A pull request merges
+  when Windows, Linux and "game (Mac, local)" pass on its head.
 - `make test`: tests only. Packages under `internal/` need no window.
 - `make run`: start the client.
 - `go run ./cmd/emberkeep -screenshot out.png`: draw the start view to a file
@@ -22,15 +26,29 @@ game design, the architecture decisions, and the roadmap.
   sun, shadows and ground cover (`internal/mesh/light.go`,
   `cmd/emberkeep/props.go`), and `-demo -chips` also knocks pieces out of the
   wall and the ground (`internal/world/part.go`, `internal/mesh/part.go`).
+  Add `-grounds -spar-screen end3` (or `ready`, `teach`, `wave1`, `up`,
+  `friend` and others, see "Sparring" in `docs/ui.md`) for a Sparring
+  screen, driven by the server's events.
 - To check a character or a movement without the world, use the playground:
   `go run ./cmd/playground -motion run -out /tmp/run.png` saves a sheet of the
   movement moment by moment, and with no `-motion` a sheet of the character
   from five sides. `-motion slash` (or chop, thrust, block, cast) shows an
   action with its hit moment and reach. `-item NAME` shows a weapon alone and
-  `-hold NAME` puts it in the hand. `-focus head` gives a close-up. `-model Cinderhound` shows a creature
-  (movements: stand, walk, run, turn, bite). With no `-out` it opens a
+  `-hold NAME` puts it in the hand. `-focus head` gives a close-up. `-model Cinderhound` (or `Sproutling`) shows a creature
+  (movements: stand, walk, run, turn, attack); `-motion attack -at 0,800,1200`
+  shows its sparring attack at those ms, and `-telegraph` adds
+  the enemy ground telegraph, and `-telegraphs FILE` saves a sheet of every
+  designed telegraph from above. `-vfx slam` (or swing, dodge, lunge,
+  sproutling-land, defeat) shows an effect by the design's name, with `-material`,
+  `-cam first|third|top|low|side`, `-seed`, `-quality`, and `-frames-out`
+  with `-slow 4` for a slowed clip. `-motion slash -base walk` lays an
+  attack over a movement, and `-then chop -blend 120` plays a second clip
+  to show the crossfade (`data/blending/blending.json`). `-motion "turn in place"
+  -feet` marks the planted feet and how far each slides. With no `-out` it opens a
   window; `-snap /tmp/window.png` saves a picture of that window and exits.
-  See `docs/playground.md`.
+  See `docs/playground.md`. `go run ./cmd/playground -validate DIR` checks
+  every data file in a folder with the game's readers; `docs/tooling.md`
+  lists the data formats and what a tool may import.
 
 ## Rules
 

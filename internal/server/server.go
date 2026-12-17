@@ -19,6 +19,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -36,6 +37,9 @@ type Config struct {
 	// Capacity is how many players may have land: from 1 to
 	// worldgen.MaxPlayers. Zero means DefaultCapacity.
 	Capacity int
+	// SparBonus turns on the fourth wave of a sparring run, the bonus
+	// wave with the Brambleback. It is off for the first playtest.
+	SparBonus bool
 }
 
 // player is someone with land on the server, here now or not.
@@ -54,6 +58,17 @@ type player struct {
 	in      int        // the world they are in: proto.Land, or another
 	left    [3]float64 // away from the land: where they stood on it
 	leftYaw float64
+
+	// In a sparring run (spar.go): health, and whether the player is
+	// down, from when and until when; the time until which they cannot be
+	// hurt after getting up; and whether the server waits for their game
+	// to say it is where the server put them.
+	health         int
+	dodges         int        // clean dodges in this run
+	prev           [3]float64 // where the Moved before the last said: for fair hits
+	down, settling bool
+	downAt, upAt   float64
+	safeUntil      float64
 }
 
 // onLand gives where a player stands on the land, or stood when they left
@@ -77,7 +92,13 @@ type Server struct {
 	things []*thing // what is in the worlds that is not a player
 	lastID int      // the ID of the newest thing
 
-	grounds *world.World // the training grounds, beside the land
+	grounds *world.World  // the training grounds, beside the land
+	dummy   *thing        // the target to practise on, in the grounds
+	carving *carve.Ground // what hits have carved in the grounds (carving.go)
+
+	spar      *run // the sparring run of the grounds, or nil
+	runs      int  // how many runs have started: the number of the last
+	sparBonus bool // runs have the bonus wave
 }
 
 // Errors that Join gives.
@@ -101,7 +122,7 @@ func New(c Config) (*Server, error) {
 	// The land for every place is made now, so that nothing but a start
 	// of the server ever has to wait for land.
 	land := worldgen.New(c.Seed, c.Capacity)
-	s := &Server{capacity: c.Capacity, land: land, world: land.Generate(), dirty: true}
+	s := &Server{capacity: c.Capacity, land: land, world: land.Generate(), dirty: true, sparBonus: c.SparBonus}
 	s.openGrounds()
 	return s, nil
 }
@@ -204,6 +225,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 	}
 	p.fighting, p.blows = false, nil
+	p.resetVitals()
 	s.meet(p)
 	return p.number, nil
 }
@@ -226,10 +248,15 @@ func (s *Server) Leave(who int) {
 	}
 	p.here, p.out, s.dirty = false, nil, true
 	p.fighting, p.blows = false, nil
+	s.leaveRun(p) // after p.here: they are told nothing more
 	s.tell(p, proto.Gone{Who: who})
 	// A player always comes back on the land, where they stood on it.
+	was := p.in
 	p.pos, p.yaw = p.onLand()
 	p.in = proto.Land
+	if was == proto.Grounds {
+		s.groundsLeft()
+	}
 }
 
 // Events gives what the server has to tell a player since the last call,
@@ -267,10 +294,10 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	var e build.Edit
 	switch r := r.(type) {
 	case proto.Moved:
-		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw) {
+		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw) || !s.heed(p, r.Pos) {
 			return 0
 		}
-		p.pos, p.yaw = r.Pos, r.Yaw
+		p.prev, p.pos, p.yaw = p.pos, r.Pos, r.Yaw
 		s.dirty = s.dirty || p.in == proto.Land
 		s.tell(p, proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw})
 		return 0
@@ -282,6 +309,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.Strike:
 		s.strike(p, r)
+		return 0
+	case proto.Roll:
+		s.roll(p)
+		return 0
+	case proto.Spar:
+		s.sparRequest(p, r.Act)
 		return 0
 	case proto.Break:
 		if r.Size < 1 || r.Size > build.MaxSize {

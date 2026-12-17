@@ -1,0 +1,65 @@
+{
+  "$schema_version": 1,
+  "category": {
+    "id": "weapons",
+    "name": "Weapons",
+    "icon": "sword",
+    "order": 1
+  },
+  "entries": [
+    {
+      "id": "sword_and_shield",
+      "name": "Sword and shield",
+      "icon": "shield",
+      "chips": [
+        "Melee",
+        "Weapon"
+      ],
+      "summary": "A sword to swing and a shield to hide behind.",
+      "body": "Swing your sword to hit, and slam your shield to knock things back. Your shield helps keep you safe, even when you play alone.",
+      "facts": [
+        {
+          "label": "Family",
+          "value": "Melee"
+        },
+        {
+          "label": "Best at",
+          "value": "Guarding"
+        },
+        {
+          "label": "Swing",
+          "value": "10 harm"
+        },
+        {
+          "label": "Shield slam",
+          "value": "25 harm, waits 6 s"
+        }
+      ],
+      "skills": [
+        {
+          "name": "Swing",
+          "note": "Swing your sword at what is in front of you.",
+          "icon": "sword"
+        },
+        {
+          "name": "Shield slam",
+          "note": "Bash with your shield! It hits hard.",
+          "icon": "shield"
+        }
+      ],
+      "unlock": {
+        "type": "hold_weapon",
+        "target": "sword_and_shield"
+      },
+      "locked_hint": "Every player starts with one.",
+      "locked_chips": [
+        "Melee"
+      ],
+      "see_also": [
+        "family_melee",
+        "place_training_grounds"
+      ],
+      "order": 1
+    }
+  ]
+}

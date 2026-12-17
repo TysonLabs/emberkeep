@@ -6,8 +6,12 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -79,10 +83,11 @@ func (g *game) modeButtons(left, right bool) (bool, bool) {
 }
 
 // free says whether the body can start a blow: it is on its feet, or in
-// the air, and in the middle of nothing else.
+// the air, and in the middle of nothing else. A player who is down in
+// Sparring strikes nothing.
 func (g *game) free() bool {
 	act, _, _, _ := g.anim.Acting()
-	return !g.flying && !g.player.Swimming && g.player.Rolling() == 0 && act == nil
+	return !g.flying && !g.player.Swimming && g.player.Rolling() == 0 && act == nil && !g.downed()
 }
 
 // attack is a click of the attack button: the skill that is aimed, or the
@@ -95,8 +100,31 @@ func (g *game) attack() bool {
 	if s == nil || !g.anim.Start(s.Act) {
 		return false
 	}
-	g.tell(proto.Strike{Skill: n, Yaw: g.turned})
+	g.strikes++
+	g.blowSeed = blowSeed(g.at.realm, me, n, g.strikes)
+	g.tell(proto.Strike{Skill: n, Yaw: g.turned, Seed: g.blowSeed})
+	g.blow = n
 	return true
+}
+
+// rollCancels is a dodge roll starting (#202). A blow whose hit has not
+// landed is cancelled: the roll takes the body over before the hit, so
+// the hit lands nothing (main.go, animate), and the server is told so it
+// lands nothing there either. A cancelled skill costs no wait. A blow that
+// has landed stays landed.
+func (g *game) rollCancels() {
+	// Movement runs in fixed ticks, before the frame's animation. Record
+	// the takeover at the tick where the roll starts: entering water can
+	// end a roll on a later tick of the same frame, before animate sees it.
+	g.anim.Tuck()
+	act, _, _, since := g.anim.Acting()
+	if act == nil || !(act.Reach > 0) || since >= act.HitTime() || g.mode != fighting {
+		return
+	}
+	if g.blow > 0 {
+		g.fight.Refund(g.blow)
+	}
+	g.tell(proto.Roll{})
 }
 
 // seen is a thing in the world that is not a player, as this game shows
@@ -106,8 +134,10 @@ type seen struct {
 	pos          [3]float64
 	yaw          float64
 	health, most int
-	struck       float64 // seconds since a blow last landed on it
-	marks        []mark  // the harm of the last blows, on their way up
+	struck       float64   // seconds since a blow last landed on it
+	marks        []mark    // the harm of the last blows, on their way up
+	loss         lossTrail // the health bar's trail of what was just lost
+	beast        *beast    // a creature's own, or nil for the dummy
 }
 
 // mark is the harm of one blow, shown over a thing for a moment.
@@ -115,20 +145,107 @@ type mark struct {
 	harm int
 	mine bool    // the blow was this player's
 	age  float64 // seconds
+	side float32 // how far to the side of the middle it shows, in design units
 }
 
-// How a blow on a thing is shown.
+// How a blow on a thing is shown. See issue #78 and "Hit feedback" in
+// docs/ui.md.
 const (
-	markTime  = 0.9 // seconds a blow's harm shows
-	maxMarks  = 8   // the most that show over one thing
-	maxThings = 256 // the most things a game keeps: a server has far fewer
-	neverHit  = 1e9 // the time since a blow, for a thing no blow has landed on
+	markTime  = 0.9  // seconds a blow's harm shows
+	markPop   = 0.12 // seconds it takes to shrink from popScale to its size
+	popScale  = 1.4  // how large it starts
+	markRise  = 48   // how far it rises, in design units
+	markFade  = 0.65 // seconds after which it fades out
+	markSide  = 24   // how far a blow's harm stands from the last one's
+	trailHold = 0.6  // seconds the health bar's trail stays
+	trailEase = 0.25 // seconds it takes to ease out after that
+	maxMarks  = 8    // the most that show over one thing
+	maxThings = 256  // the most things a game keeps: a server has far fewer
+	neverHit  = 1e9  // the time since a blow, for a thing no blow has landed on
 )
+
+// markLook gives how a blow's harm is drawn at an age, in seconds: its
+// size against its own, how far it has risen, and its opacity, 0 to 1.
+func markLook(age float64) (scale, rise, alpha float32) {
+	age = max(0, min(age, markTime))
+	scale = 1
+	if age < markPop {
+		scale = float32(1 + (popScale-1)*(1-easeOut(age/markPop)))
+	}
+	if age > markPop {
+		rise = float32(markRise * easeOut((age-markPop)/(markTime-markPop)))
+	}
+	alpha = 1
+	if age > markFade {
+		alpha = float32(1 - (age-markFade)/(markTime-markFade))
+	}
+	return scale, rise, alpha
+}
+
+// easeOut goes from 0 to 1 as t does, fast at first and slow at the end.
+func easeOut(t float64) float64 {
+	t = max(0, min(t, 1))
+	return 1 - (1-t)*(1-t)*(1-t)
+}
+
+// nextSide gives where a new blow's harm shows: in the middle when none
+// is showing, and otherwise beside the last one, on the other side of the
+// middle from it.
+func nextSide(marks []mark) float32 {
+	if len(marks) == 0 {
+		return 0
+	}
+	if marks[len(marks)-1].side > 0 {
+		return -markSide
+	}
+	return markSide
+}
+
+// trail gives the health the bar's pale trail reaches to.
+func (t *seen) trail() float64 { return t.loss.reach(t.health) }
+
+// lossTrail is the pale part of a health bar that shows what was just
+// lost. The bar over a thing and the player's own bar use it alike.
+type lossTrail struct {
+	from float64 // the health it reaches to while it holds
+	age  float64 // seconds since the last loss
+}
+
+// reach gives the health the trail reaches to, for a bar now at health:
+// the health before the last losses while it holds, then easing down.
+func (l *lossTrail) reach(health int) float64 {
+	h := float64(health)
+	switch {
+	case l.from <= h || l.age >= trailHold+trailEase:
+		return h
+	case l.age <= trailHold:
+		return l.from
+	}
+	return l.from + (h-l.from)*easeOut((l.age-trailHold)/trailEase)
+}
+
+// lose starts a trail for a loss from health before. It keeps what is
+// drawn, so losses close together make one trail, and a loss while the
+// trail eases out does not make it grow back.
+func (l *lossTrail) lose(before int) {
+	l.from, l.age = max(l.reach(before), float64(before)), 0
+}
+
+// mend ends the trail below health: what is healed was not lost.
+func (l *lossTrail) mend(health int) {
+	if l.from < float64(health) {
+		l.from = float64(health)
+	}
+}
+
+// pass lets time pass for the trail.
+func (l *lossTrail) pass(dt float64) { l.age = math.Min(neverHit, l.age+dt) }
 
 // sees takes what the server says of a thing: a new one, or one that has
 // changed.
 func (g *game) sees(e proto.Thing) {
-	if e.Kind != proto.Dummy || !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw) || e.Most < 1 || e.Health < 0 || e.Health > e.Most {
+	if (e.Kind != proto.Dummy && !isCreature(e.Kind)) || !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw, e.Since) ||
+		e.Most < 1 || e.Health < 0 || e.Health > e.Most {
 		return
 	}
 	t := g.things[e.ID]
@@ -142,7 +259,19 @@ func (g *game) sees(e proto.Thing) {
 		t = &seen{struck: neverHit}
 		g.things[e.ID] = t
 	}
+	if t.kind != e.Kind {
+		t.beast = nil // a number used again for another kind
+	}
 	t.kind, t.pos, t.yaw, t.health, t.most = e.Kind, e.Pos, e.Yaw, e.Health, e.Most
+	t.loss.mend(t.health) // healed or made whole: nothing was lost
+	if isCreature(e.Kind) {
+		if t.beast == nil {
+			k := kindOf(e.Kind)
+			t.beast = &beast{kind: k, shown: e.Pos, turned: e.Yaw, anim: creature.Animator{Kind: k}}
+		}
+		t.beast.since = e.Since
+		t.beast.fading = false // seen again: not gone after all
+	}
 }
 
 // hurts takes a blow that landed on a thing.
@@ -151,17 +280,41 @@ func (g *game) hurts(e proto.Hurt) {
 	if t == nil || e.Harm < 0 || e.Health < 0 || e.Health > t.most {
 		return
 	}
+	t.loss.lose(t.health)
 	t.health, t.struck = e.Health, 0
 	if len(t.marks) == maxMarks {
 		t.marks = t.marks[1:]
 	}
-	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me})
+	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me, side: nextSide(t.marks)})
+	if e.By == me && t.kind == proto.Dummy {
+		g.meet(codex.HitEnemy, "dummy")
+		g.stats.hits++
+	}
+	if e.By == me {
+		k := impact.Light
+		if g.blow > 0 {
+			k = impact.Heavy
+		}
+		g.feel(k)
+		at := t.pos
+		if t.beast != nil {
+			at = t.beast.shown // where its body is drawn
+		}
+		g.glow(k, at)
+		m := impact.MoveSwingTarget
+		if k == impact.Heavy {
+			m = impact.MoveSlamTarget
+		}
+		g.thrown.Emit(impact.Hit{Move: m, Seed: blowSeed(g.at.realm, me, g.blow, g.strikes), At: t.pos, From: g.player.Pos,
+			Facing: g.turned, Danger: g.danger()})
+	}
 }
 
 // ageThings lets time pass for what is shown of blows on things.
 func (g *game) ageThings(dt float64) {
 	for _, t := range g.things {
 		t.struck = math.Min(neverHit, t.struck+dt)
+		t.loss.pass(dt)
 		keep := t.marks[:0]
 		for _, m := range t.marks {
 			if m.age += dt; m.age < markTime {
@@ -181,7 +334,7 @@ func (g *game) fightWork(captured bool, dt float32) {
 	if w := g.fight.Weapon(); w != nil {
 		for i := range w.Skills {
 			if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
-				g.fight.Aim(i + 1)
+				g.tryAim(i + 1)
 			}
 		}
 	}
@@ -191,6 +344,7 @@ func (g *game) fightWork(captured bool, dt float32) {
 	if g.third && !g.flying {
 		hit = g.taps[0].Update(left, right, g.mouse[0], g.mouse[1], float64(dt))
 		away = g.taps[1].Update(right, left, g.mouse[0], g.mouse[1], float64(dt))
+		hit, away = g.fightBarClick(hit, away)
 	} else {
 		g.taps = [2]view.Tap{}
 		hit = captured && left && rl.IsMouseButtonPressed(rl.MouseButtonLeft)
@@ -220,26 +374,11 @@ func arms(own *figure.Model) (main, off *figure.Item) {
 	return main, off
 }
 
-// groundShape is a shape on the ground: the squares a blow covers.
-type groundShape struct {
-	squares [][3]float32 // the lowest corner of each, at the height of the ground
-	side    float32
-	colour  rl.Color
-}
-
-// The shape of a blow on the ground.
+// The shape of a blow on the ground: how far above and below the feet
+// ground still counts. How it is drawn is in cmd/internal/impact.
 const (
-	coverStep = 0.5  // the side of a square, in blocks
-	coverUp   = 1.5  // how far above the feet ground still counts
-	coverDown = 3.0  // and how far below
-	coverLift = 0.04 // above the ground, so that it shows
-	hitGlow   = 0.10 // seconds the shape is bright when the hit lands
-)
-
-var (
-	aimColour  = rl.NewColor(0xD9, 0xA4, 0x41, 110) // the skill that is aimed: the kit's gold
-	blowColour = rl.NewColor(214, 64, 40, 80)       // a blow on its way
-	hitColour  = rl.NewColor(240, 60, 30, 210)      // the moment it lands
+	coverUp   = 1.5 // how far above the feet ground still counts
+	coverDown = 3.0 // and how far below
 )
 
 // floorNear gives the height of the top of the ground in a column, near
@@ -258,7 +397,7 @@ func floorNear(w *world.World, x, z int, feet float64) (float32, bool) {
 
 // cover gives the shape to show on the ground: what the skill that is
 // aimed would reach, or what the blow under way reaches. Nil is none.
-func (g *game) cover() *groundShape {
+func (g *game) cover() *impact.Shape {
 	if g.mode != fighting || g.flying {
 		return nil
 	}
@@ -267,40 +406,35 @@ func (g *game) cover() *groundShape {
 	if w := g.fight.Weapon(); w != nil {
 		long = w.Length
 	}
-	var reach, arc float64
+	var shape *pose.Action
 	var colour rl.Color
-	if act, _, _, since := g.anim.Acting(); act != nil && act.Reach > 0 {
-		reach, arc, colour = act.ReachWith(long), act.Arc, blowColour
-		if since >= act.HitTime() && since < act.HitTime()+hitGlow {
-			colour = hitColour
-		}
+	pale := float32(impact.EdgeWidth) // the normal line while a skill is aimed
+	if act, _, _, since := g.anim.Acting(); act != nil && act.Reach > 0 && !g.anim.Tucked() {
+		// A blow a dodge roll cancelled shows no shape (#202).
+		// The blow starts when the skill is released: its pale line
+		// flashes then (issue #167).
+		shape, colour = act, impact.WithShare(impact.Friendly, impact.FillShare(since, act.HitTime()))
+		pale = impact.PaleWidth(since)
 	} else if s, _ := g.fight.Aimed(); s != nil {
-		reach, arc, colour = s.Act.ReachWith(long), s.Act.Arc, aimColour
+		shape, colour = s.Act, impact.WithShare(impact.Friendly, impact.AimFill)
 	} else {
 		return nil
 	}
-	feet := g.eye[1] - physics.EyeHeight
-	out := &groundShape{side: coverStep, colour: colour}
-	for _, c := range combat.Cover(g.eye[0], g.eye[2], g.turned, reach, arc, coverStep) {
-		x, z := int(math.Floor(c[0]+coverStep/2)), int(math.Floor(c[1]+coverStep/2))
-		if y, ok := floorNear(g.valley, x, z, feet); ok {
-			out.squares = append(out.squares, [3]float32{float32(c[0]), y, float32(c[1])})
-		}
-	}
+	out := g.coverAt([3]float64{g.eye[0], g.eye[1] - physics.EyeHeight, g.eye[2]}, g.turned, shape, long)
+	out.Colour, out.Pale = colour, pale
 	return out
 }
 
-// draw draws the shape, seen from above and from below.
-func (s *groundShape) draw() {
-	for _, q := range s.squares {
-		y := q[1] + coverLift
-		a := rl.NewVector3(q[0], y, q[2])
-		b := rl.NewVector3(q[0]+s.side, y, q[2])
-		c := rl.NewVector3(q[0]+s.side, y, q[2]+s.side)
-		d := rl.NewVector3(q[0], y, q[2]+s.side)
-		rl.DrawTriangle3D(a, c, b, s.colour)
-		rl.DrawTriangle3D(a, d, c, s.colour)
-		rl.DrawTriangle3D(a, b, c, s.colour)
-		rl.DrawTriangle3D(a, c, d, s.colour)
+// coverAt gives the ground a blow reaches from feet facing yaw, with a
+// weapon long blocks long: the squares on the floor near the feet's
+// height.
+func (g *game) coverAt(feet [3]float64, yaw float64, act *pose.Action, long float64) *impact.Shape {
+	out := &impact.Shape{Side: impact.Step}
+	for _, c := range combat.Cover(feet[0], feet[2], yaw, act, act.ReachWith(long), impact.Step) {
+		x, z := int(math.Floor(c[0]+impact.Step/2)), int(math.Floor(c[1]+impact.Step/2))
+		if y, ok := floorNear(g.valley, x, z, feet[1]); ok {
+			out.Squares = append(out.Squares, [3]float32{float32(c[0]), y, float32(c[1])})
+		}
 	}
+	return out
 }

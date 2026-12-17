@@ -68,20 +68,51 @@ type Figure struct {
 	// root is above the ground.
 	Stance rig.Stance
 	Lift   float64
+	// Scale and Squash size a creature, about the ground under it: Scale
+	// all ways, as it grows in its spawn cue, and Squash up and down only,
+	// as an attack squashes and stretches it. 0 is taken as 1.
+	Scale, Squash float32
+	// Fade is how far the character has faded out, from 0 whole to 1 gone,
+	// as a defeated creature does.
+	Fade float32
 }
 
 // Draw renders the character, lit by the sun and the sky. It must be
 // called inside the 3D view.
 func (f *Figure) Draw() {
+	if f.Fade >= 1 {
+		return
+	}
 	lightFigure(f.Sun)
+	if f.Fade > 0 {
+		fadeFigure(f.Fade)
+		defer fadeFigure(0)
+	}
 	f.body()
+}
+
+// size gives the Scale and the Squash, 0 taken as 1.
+func (f *Figure) size() (all, up float64) {
+	all, up = float64(f.Scale), float64(f.Squash)
+	if all == 0 {
+		all = 1
+	}
+	if up == 0 {
+		up = 1
+	}
+	return all, up
 }
 
 // frame is where the character's skeleton stands in the world: at the
 // hips, facing the way the character faces.
 func (f *Figure) frame() rig.Mat {
 	if f.Model.Kind != nil {
-		return rig.Shift(float64(f.X), float64(f.Y)+f.Lift, float64(f.Z)).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(f.Yaw)}))
+		// Sized about the ground under it, so its feet stay there.
+		m := rig.Shift(float64(f.X), float64(f.Y), float64(f.Z)).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(f.Yaw)}))
+		if all, up := f.size(); all != 1 || up != 1 {
+			m = m.Then(rig.Scaled(all, all*up, all))
+		}
+		return m.Then(rig.Shift(0, f.Lift, 0))
 	}
 	p := &f.Pose
 	// A yaw of 0 faces +X, and a positive yaw turns towards +Z.
@@ -117,15 +148,54 @@ func (f *Figure) Where(bone string) (at [3]float64, ok bool) {
 	return f.place()[i].Origin(), true
 }
 
+// Joint is one bone of a character, placed in the world: its name, where
+// its joint is, and where its parent's joint is. The root has no parent:
+// Parent is then its own joint.
+type Joint struct {
+	Name       string
+	At, Parent [3]float64
+	Root       bool
+}
+
+// Joints gives every bone of the character as it is placed now, in the
+// rig's order, from the same placing that draws it.
+func (f *Figure) Joints() []Joint {
+	placed := f.place()
+	bones := f.Model.Rig.Bones
+	out := make([]Joint, len(bones))
+	for i, b := range bones {
+		j := Joint{Name: b.Name, At: placed[i].Origin(), Root: b.Parent < 0}
+		j.Parent = j.At
+		if b.Parent >= 0 {
+			j.Parent = placed[b.Parent].Origin()
+		}
+		out[i] = j
+	}
+	return out
+}
+
 // body draws the character's parts with whatever material is in use.
 func (f *Figure) body() {
 	if f.Model.Kind != nil {
 		f.Model.vox.draw(f.place(), [slotCount]*Item{}) // a creature holds nothing
 		return
 	}
-	f.Model.vox.draw(f.place(), [slotCount]*Item{MainHand: f.Main, OffHand: f.Off})
+	f.Model.vox.draw(f.place(), [slotCount]*Item{MainHand: f.main(), OffHand: f.Off})
 }
 
 func shaderLoadFailed(id, defaultID uint32) bool {
 	return id == 0 || id == defaultID
+}
+
+// Shapes gives the built-in characters with nothing on the graphics card:
+// their bones, joints and what they hold, enough to say where a hand or a
+// blade is without drawing. Tests use it, as does anything that needs a
+// body's places with no window. Such a Model must not be drawn.
+func Shapes() []Model {
+	var models []Model
+	for i := range gearSets {
+		s := &gearSets[i]
+		models = append(models, newModel(s.name, s.note, s.sculpt(), false))
+	}
+	return models
 }

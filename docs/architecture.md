@@ -44,16 +44,22 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/mkrelease` | Writes and signs the list of a release's files |
 | `cmd/uisheet` | Draws every part of the UI kit in every state and saves the picture: `go run ./cmd/uisheet -out sheet.png` |
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
+| `cmd/internal/datadir` | For design: reads the clip files (a creature's too), every effect settings file and the viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground. See "Data files and reloading" |
+| `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
+| `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust and the ground's extras from data-defined emitters (`emitters.go`, `particles.go`), the ground flash, the marks on the ground (`marks.go`, `marks_draw.go`: the trail, the crack ring, which lies in a carved crater through `Effects.Surface`, the ripple, the scorch, the embers), the flash of light, the shape of a blow on the ground, and the training dummy. Reads every file of `data/effects` (`impact.Files`) and holds the effects quality (High, Low, Off). Shared by the game and the playground, so the playground previews what the game plays |
+| `cmd/internal/glow` | Carries the flashes of light of big hits to the block, figure and stage shaders: the shader part that adds them, and the uniforms it reads |
 | `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
 | `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
 | `internal/vox` | Reads and writes MagicaVoxel `.vox` files, checking every length in a file it reads. No graphics library dependency |
 | `internal/rig` | A skeleton: bones in a tree, each turning about its joint. Works out where every bone is from how far each is turned. Knows nothing about people, and has no graphics library dependency |
-| `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, and whether a blow lands on a body. The game and the server both use them. No graphics library dependency |
-| `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming. No graphics library dependency |
-| `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. No graphics library dependency |
-| `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values for now; their form as bytes is not written |
+| `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, whether a blow lands on a body, and the ground a creature's attack covers (`Area`). The game and the server both use them. No graphics library dependency |
+| `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, then lays the Ready stance and actions over it from their clip files. No graphics library dependency |
+| `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
+| `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings (`data/effects/impact.json`, `data/effects/vfx.json`, `data/effects/emitters.json`, `data/effects/marks.json`, `data/effects/carve.json`); see [Clip files](animation.md) |
+| `internal/creature` | Animates bodies that are not people. A `Kind` is a creature read from its files (`models/creatures/<name>/creature.json`, its `.vox` parts, and its clips in `data/animation/<name>/`), strictly: a skeleton with its legs, tail, head and jaw found by name. An `Animator` gives a walk and a gallop by code, and plays the attack's clip over them. An `Attack` is a creature's attack in a sparring run: its ground, its times and how far it travels, taken from its clip, so the server and the game both run the same file. No graphics library dependency |
+| `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number: 5 |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
 | `internal/identity` | A player's key pair: makes it, keeps it in a file, signs to join, and checks a signature |
 | `internal/host` | Puts a server on a network: listens, lets players join, carries requests and events, and saves the world. No graphics library |
@@ -64,6 +70,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/version` | The version a program was built as. A release sets it |
 | `internal/logfile` | A program's log file: keeps the logs of the runs before, stops at a size, takes crash output. No graphics library. See [Logs](logs.md) |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
+| `cmd/internal/carving` | How the game and the playground draw carved ground growing back (#203): `Regrow` keeps the blocks the server healed while they rise over `grow_ms`, gives their rising parts and the mend shimmer as meshes (`Geometry`), and says when each is grown (`Due`). `Overlay` uploads and draws the rising parts; `DrawShimmer` draws the shimmer |
+| `internal/carve` | Carving the floor of a combat place (#203): the rules from `data/effects/carve.json`, each move's footprint, the carve of a hit (at most 2 layers), and on the server the carved blocks, caps, regrow timers, telegraph waits and network budget of one place (`Ground`). A game applies `Carved` and `Healed` with `Apply` and `Heal`. No graphics library dependency. See "Carving" |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
 
@@ -71,6 +79,47 @@ Packages under `internal/` do not import the graphics library. Only code
 under `cmd/` does. Drawing code that more than one program needs is in
 `cmd/internal/`, which only programs under `cmd/` can import. This keeps the shared code usable by a server with no
 window, and lets it be unit tested without one.
+
+## Data files and reloading
+
+The numbers design tunes are data, not code: clips in `data/animation/`,
+effect settings in `data/effects/`, the first-person placement in
+`data/viewmodel/`. Each file is built into the programs (`data/data.go`)
+and read with a strict reader (`internal/strictjson`) and its own checks,
+when the program starts: a built-in file with a mistake stops it.
+
+- **Effect files.** `impact.Files` lists the files of `data/effects`,
+  each with its reader. The game and the playground read the built-in
+  ones at start (`impact.UseBuiltIn`). A test checks that every
+  `data/effects/*.json` file has an entry, so a new file is never left
+  unread. A lane that adds effects (lights #205, carving #203, debris v2
+  #204, breakables #206) adds its own file and one entry; see "Effect
+  settings" in [Clip files](animation.md) for the layout rules.
+- **Reloading (`-data DIR`).** The game and the playground take a folder
+  laid out as `data/`. `cmd/internal/datadir` reads it at start, then
+  looks at it every 0.3 s from the main loop. A file whose size or time
+  changed, and then stayed the same for one more look, is read again: a
+  save shows within about 0.6 s. Every file is read and checked before any
+  is put in use, so a mistake never leaves the program half changed. The
+  last good values stay in use and the mistake shows in red at the top of
+  the window until it is mended. A file the folder does not have comes
+  from the program, so a folder made before a file existed still plays.
+- The game's `-data` is for design only: it is not listed by `-h`, the
+  launcher never passes it, and it is refused with `-join`. It plays the
+  data in the game's own server too.
+- **Effects quality.** `impact.SetQuality` picks High, Low or Off. Each
+  caps what is thrown up, by the `quality` block of `emitters.json`,
+  what the trail, the ripple and the embers keep, by the `quality` block
+  of `marks.json`, and how many lights shine, by
+  `lights.most_by_quality` in `impact.json`. The
+  game sets it from Settings, GRAPHICS, Effects (High by default); the
+  playground's `-quality` and Q pick one.
+- **The same pieces in every game.** What a hit throws up is drawn from a
+  seed made for that hit (`impact.HitSeed`), every draw in the same order
+  whatever is kept, so each game shows the same pieces. A player's blow
+  carries its seed (`Strike.Seed`, passed on as `Blow.Seed`, protocol 5);
+  a creature's attack makes its seed from what every game knows of it.
+  See "Debris and dust" in [ui.md](ui.md).
 
 ## The world today
 
@@ -219,6 +268,19 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   - Creases are darkened when a part is meshed (`grid.crease`): a corner
     of a face is darker the more cells crowd it. This is within one part;
     an arm does not darken the body beside it.
+- **Dynamic point lights** (#205): the light of the land is baked, so a
+  big hit's flash is added in the shaders. `glow.With` puts a small part
+  into the block shader, the character's shader and the playground's
+  stage shader, in place of a `// GLOW` line, as `figure.WithShadow` does
+  for `// SHADOW`. It reads at most 4 lights, as three small uniform
+  arrays (`glowAt`: place and reach, `glowCore`: colour and strength,
+  `glowEdge`: colour at the reach) and a count, `glowCount`: 12 vectors and
+  one integer, well inside what GLSL 330 (the version every shader here uses,
+  on Windows, macOS and Linux) allows. `glowLit` gives baked + colour ×
+  strength × (1 − d/r)², at most 1.4 times the baked light, summed over
+  the lights; `glow.Lit` is the same sum in Go, for tests. Each frame the
+  game sets every shader's lights at once with `glow.Shine`, from
+  `impact.Glows`. Ground cover and other props do not take the lights.
   - Each voxel is one colour in one of three shades, in small patches
     (`tone`), so a surface looks painted. Skin, eyes and bone are marked
     smooth and vary little. Glowing voxels skip all of this and are drawn
@@ -273,28 +335,46 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
     character that fails is reported and left out.
   - [Making a character](models.md) is the guide for the people who make
     them.
-- The character is drawn in third person and while flying. It is not drawn in
-  first person, so the player has no visible hands or body there yet.
+- The character is drawn in third person and while flying. In first person
+  only its arms and what they hold are drawn, while the weapon is out
+  (fighting mode): the viewmodel (`figure.FirstPerson`). Each arm is bent by
+  the body's pose and placed in the camera's frame by
+  `data/viewmodel/viewmodel.json`, and drawn into its own picture with its
+  own depth, laid over the world, so a wall close by never cuts it. Build
+  mode has no hands yet.
 - The character takes no fog.
 - First person has no reticule yet. It comes with block editing.
 
 ## The character's animation
 
-An action (`internal/pose/action.go`) is laid over the movement: a slash, a
-chop, a thrust, a block, a cast. It takes over the arms and the turn of the
-shoulders, and the legs carry on under it. Each has a wind-up, a strike
-and a recovery, and one moment when its hit lands. `Action.Hits` says
-whether a hit reaches a place, from the reach and the arc alone, with no
-graphics: a server can judge a hit with it. The game does not start
+The looping Ready stance (`internal/pose/action.go`) is laid over the
+movement in fighting mode, and an action is laid over that: a slash, a
+chop, a thrust, a block, a cast. An upper-layer action takes over the arms
+and the turn of the shoulders; its leg keys are shifts added to the
+movement. Each action has a wind-up, a strike and a recovery, and one
+moment when its hit lands. Timing and poses, as keys at chosen moments,
+come from clip files in
+`data/animation/`, built into the game and the server alike (see
+[Clip files](animation.md)); what it hits stays in the code. `Action.Hits` says
+whether a hit reaches a place, from the reach and the shape alone, with
+no graphics: a server can judge a hit with it. The shape is a sector,
+given by `Arc` to each side, or a rectangle from the body's middle,
+given by its whole width `Wide`. `combat.Lands` adds the width of the
+body that is hit, and `combat.Cover` gives the squares of the shape on
+the ground. The game does not start
 actions yet.
 
 A creature that is not a person (`internal/creature`) uses the same
-skeleton code with its own list of bones. Each leg swings through one
+skeleton code with its own list of bones, read from its `creature.json`
+(see "Creatures" in [models.md](models.md)). Each leg swings through one
 cycle, and the legs are set apart in time: one after another at a walk,
-in pairs at a gallop. The drawing code (`cmd/internal/figure`) puts one
-sculpted part on each bone, whatever the skeleton, so a new creature needs
-a list of bones, a sculpt and no new drawing code. The game does not place
-creatures in the world yet.
+in pairs at a gallop. Its actions are clip files with joints named by bone
+and axis. The files are built in (`models.Creatures` and `data.Animation`)
+and read when a program starts, by the game and the server alike; the
+creature package reads the `.vox` parts too, without graphics, so a
+mistake stops the server as well. The drawing code (`cmd/internal/figure`)
+puts one part from its `.vox` file on each bone, whatever the skeleton, so
+a new creature needs files and no new drawing code.
 
 `internal/pose` is drawn, not simulated: each movement is a curve, and no
 forces are worked out.
@@ -320,7 +400,9 @@ forces are worked out.
   both feet off the ground. Feet never go into the ground.
 - The legs have no ankle joint. The push off the toes shows as the foot
   leaving the ground a little early.
-- The wrist keeps the weapon about level as the elbow bends.
+- The grip keeps the weapon about level as the elbow bends (the
+  auto-bend). A clip can turn it off with `AutoBendOff`, to snap the
+  wrist itself (rig v2, see [animation.md](animation.md)).
 - Going backwards is the same stride run the other way, and smaller.
   Sideways, the legs open and close.
 - A dodge roll tucks the body into a ball low to the ground and turns it
@@ -370,7 +452,9 @@ In the client:
   (`view.Near`), also in third person, where the line starts at the camera.
 - The body's box is passed to `build.Place` as a keep-out box.
 - After an edit the client meshes the listed chunks again at once, on the
-  main thread, and swaps them in (`scene.remesh`). A chunk keeps its place in
+  main thread, and swaps them in (`scene.remesh`). It first waits for a
+  background carving remesh to end (`scene.settle`), as the edit writes
+  the world. A chunk keeps its place in
   the drawing order.
 - Editing is off until every chunk has loaded, because the loading workers
   read the world and it has no locking.
@@ -386,6 +470,13 @@ In the client:
   client drops its own copy of the mesh.
 - Chunks behind or beside the camera are not drawn (`view.InView`). Chunks
   hidden behind a hill, and chunks far away, still are.
+- Ground cover is drawn in patches of 32 by 32 columns near the camera.
+  A patch out of view is not drawn either: each keeps the heights its
+  props stand between, and is tested as a sphere (issue #77).
+- The debug overlay (F3) and the log's `running:` line give the faces on
+  the graphics card and the faces drawn in the last frame. The first
+  counts chunks only; the second counts the chunks in view and the ground
+  cover in view, so it is the one to compare between machines.
 - The mesher emits a face of an opaque block only where it borders a block
   that is not opaque. It reads neighbouring chunks, so faces hidden across a
   chunk border are left out.
@@ -457,6 +548,9 @@ A block can lose pieces (`internal/world/part.go`).
   (`internal/mesh/part.go`). An outer face keeps the block's texture, lined
   up with its neighbours. A face that was inside shows the block's underside
   texture, so the inside of grass is earth.
+- `World.TopLayers` and `World.SetTopLayers` read and set the top two
+  layers of a block as two 64-bit masks, one bit per column: the form
+  carving uses (see "Carving").
 - **Not done.** Physics and picking treat a parted block as whole. Parted
   blocks let sunlight through. Nothing is saved, and chips drop nothing.
 
@@ -579,8 +673,10 @@ stop cheating: it is there so that everyone in a world sees the same one.
   reach of a million blocks) change nothing.
 - **Fighting** (protocol 3). A client says when its weapon comes out or
   goes away (`Stance`) and when a blow starts (`Strike`: which skill, and
-  the way the body faces). The server tells the other players (`Stanced`,
-  `Blow`), and their games play the blow on that player's body. As with
+  the way the body faces, and since protocol 5 the seed of what the blow
+  throws up). The server tells the other players (`Stanced`, `Blow`, with
+  the seed), and their games play the blow on that player's body and
+  throw up the same pieces. As with
   where a player stands, the server takes a player's word for when a blow
   may start.
 - **What a blow lands on is the server's to say.** The server has time of
@@ -605,7 +701,8 @@ stop cheating: it is there so that everyone in a world sees the same one.
   player only what happens there. So a game that has asked to travel says
   nothing more until it hears `Entered`; what it said would be taken as
   said in the world it is leaving. This replaces the earlier plan of a
-  world ID on every message.
+  world ID on every message. `Carved` and `Healed` alone name their world,
+  as the design asked: a game ignores one of a world it is not in.
 - Building is on the land alone. What is saved for a player who is in the
   grounds is where they stood on the land, and a player who leaves the
   server from the grounds comes back on the land.
@@ -671,7 +768,9 @@ stop cheating: it is there so that everyone in a world sees the same one.
 - The connection is not encrypted. Anyone on the path can read what is
   built and said, but cannot join as someone else, and cannot learn the
   password from what they read.
-- Creatures that move and strike back, and players' health.
+- Creatures that move and strike back, and players' health. Protocol 4
+  has their messages (see "Sparring (protocol 4)" below), but the server
+  does not send them yet.
 - More worlds than the two, and one made for a party when it is asked
   for: the grounds are one place that every player shares.
 - The dummy is drawn with plain boxes. It is not a sculpted model and has
@@ -695,6 +794,237 @@ stop cheating: it is there so that everyone in a world sees the same one.
   never outlives its launcher. The launcher reads two fixed lines of the
   server's log (`host.SaysListening`, `host.SaysJoinAt`) to know when
   players can join, and where.
+
+## Sparring (protocol 4)
+
+Sparring is a short run of creature waves in the training grounds. The
+design is in `design/sparring/sparring_mode_v1.md` on the design branch.
+Protocol 4 has every message the run needs. The server runs the run, the
+waves and player health (`internal/server/spar.go`), and the creatures'
+moves and attacks (`internal/server/brain.go`); see "Sparring" in
+`docs/design.md`. The game takes the creature events (`Thing`,
+`ThingMoved`, `Vanished`, `WindUp`, `Landed`, `Opened`, `Closed`,
+`Cancelled`) and keeps the clock offset: see "Creature cues" in
+[ui.md](ui.md). Its screens and HUD take `SparState`, `PlayerHurt`,
+`Downed`, `Up`, `Vitals`, `Dodged` and `Embers`, and send `Spar`: see
+"Sparring" in [ui.md](ui.md).
+
+**Who hears what.** `SparState` goes to the players in the run only. A
+player who leaves the run hears `SparState` with `SparOff`, and a player
+who comes into the grounds during a run hears no `SparState`: they are
+not in it. Everything else goes to every player in the grounds: things,
+`Vanished`, `ThingMoved`, `WindUp`, `Landed`, `Opened`, `Closed`,
+`Cancelled`, `PlayerHurt`, `Dodged`, `Downed`, `Up` and `Vitals`, so that
+a watcher sees the creatures and the players where they are. `Embers` go
+to the players in the run.
+
+**What the server sends for an attack**, in order: `WindUp` when it
+starts; `ThingMoved` as the creature's middle travels; at the hit
+`Landed`, then a `PlayerHurt` for each player it hit and a `Dodged` for
+each clean dodge, then `Opened`; `Closed` at the end of the open time.
+A creature defeated in its wind-up sends `Cancelled` and then
+`Vanished`.
+
+**Units.** Positions are feet, in blocks. Yaw is in radians: 0 faces +X,
+and it grows towards +Z, as for players. Times are **server seconds**:
+the server's own clock, which starts at 0 when the server starts.
+
+**Times are stamped, not ticked.** The server stamps each event with the
+time the thing is due, as it planned it (for a hit, the start of the
+wind-up plus its length), never with the time of the tick that sent it.
+A game keeps an offset from the server's clock: the smallest of its own
+time less the stamp, over every stamped event since it last heard
+`Entered`. It shows a wind-up from `WindUp.Start` plus that offset.
+
+**The attacks and the ground they cover** are shared code, so the server
+and the game cannot disagree:
+
+- `combat.Area` is the ground: a circle (`Radius` around `At`) or a strip
+  (from `At`, `Length` along `Facing`, `Width` across). `Area.Inside`
+  says whether a body of a given girth is in it; a body that touches the
+  edge is in. A strip is judged as the shield slam's rectangle is.
+- `creature.Attack` is the timeline of each attack: the hit at `WindUp`,
+  open until `OpenEnd`, recovered at `RecoverEnd`, and `Cooldown` after
+  that. `Forward(t)` is how far the creature's middle has moved; the
+  travel starts inside the last part of the wind-up. It may finish after
+  the hit, as the Ember Lunge's skid does.
+
+| Attack | Creature | Ground | Travel | Hit | Open | Recovered | Cooldown |
+|---|---|---|---|---|---|---|---|
+| Seedling Hop | Sproutling | circle, radius 1.5 | 0.6–1.0 s, a leap onto the middle of the circle | 1.0 s | to 2.3 s | 2.7 s | 2.0 s |
+| Ember Lunge | Cinderhound | strip 6 × 1.5 | 0.55–0.8 s to 4 blocks, a skid to 4.5 by 1.0 s | 0.8 s | to 2.2 s | 2.6 s | 2.5 s |
+| Bramble Roll | Brambleback (bonus wave) | strip 8 × 2 | 0.6–1.0 s to the far end, speeding up | 1.0 s | to 3.0 s | 3.5 s | 3.0 s |
+
+Hits on the Brambleback do no harm from the start of its wind-up to its
+hit: it is in its shell (`Attack.Shell`).
+
+**Request** (tag 8):
+
+| Message | Says |
+|---|---|
+| `Spar{Act}` | `SparStart`: start a run, from within `SparReach` (3 blocks) of the ring's middle (`SparX`, `SparZ`), when no run goes on. Every player in the grounds joins it. `SparLeave`: take this player out of the run. `SparAgain`: a new run, from the end screen, for the players still on it. The end screen ends after 30 s with `SparOff` to those still on it. The server ignores any other |
+
+**Events:**
+
+| Tag | Message | Says |
+|---|---|---|
+| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4 |
+| 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
+| 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
+| 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
+| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp` |
+| 29 | `Landed{ID, At}` | the hit |
+| 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
+| 31 | `Closed{ID, At}` | the open time is over |
+| 40 | `Cancelled{ID, At}` | the creature was defeated during its wind-up. A hit that does not defeat it never cancels |
+| 41 | `PlayerHurt{Who, By, Harm, Health, At}` | a creature's hit took health from a player |
+| 42 | `Downed{Who, At, UpAt}` | a player's health is gone |
+| 43 | `Up{Who, Pos, Yaw, Health, SafeUntil}` | a downed player is up, at `Pos`. The server moved them: the game of `Who` moves its own body there |
+| 44 | `Vitals{Who, Health, Most}` | a player's health |
+| 45 | `Dodged{Who, ID, Count, At}` | a clean dodge: the player was inside the ground during the wind-up and out of it at the hit |
+| 46 | `Embers{Who, Dodges, Embers}` | what a player earned in a run that is over: a score for this session |
+
+Tags 32 to 34 are the messages for joining, so the events after them
+start at 40. A game of protocol 3 is refused when it joins, as any game
+of another protocol is.
+
+## Carving (protocol 5, #203)
+
+Hits in a combat place take whole layers of small cubes off the top of
+the floor (`internal/carve`, `internal/server/carving.go`). The design is
+`design/vfx/vfx_destruction_v1.md`, sections 2 to 4 and 10, on the
+design branch. Every number below is in `data/effects/carve.json`.
+
+- **The rules.** One layer is one world part, 1/8 block. A light hit
+  takes 1 layer, a heavy hit up to 2, and a column (one of the 64 of a
+  block's top) is never deeper than 2. Carving never removes a whole
+  block, never touches the block below, and drops nothing. A block is
+  carved only if its top is open to the air and its material carves on
+  that weight: sand, dirt and grass on both, stone only on heavy, brick,
+  wood, leaves and water never.
+- **Footprints**, each from where the move is done and the way it faces:
+  the swing's tip disc (r 0.25, 1.6 ahead and 0.4 left of the feet); the
+  slam's ellipses round the middle of its strip (radii 1.0 × 0.75 for 2
+  layers, 1.75 × 1.25 for 1, inside the 6 × 3 strip); the Sproutling's
+  landing disc (r 0.5); the Cinderhound's furrow (0.5 wide, the last 1.5
+  blocks of its slide); the Brambleback's track (1 wide, the whole roll).
+  A column is in a footprint when its middle is.
+- **When.** A player's blow carves at its hit moment (Swing 332 ms, Shield
+  slam 362 ms), whether or not it meets anything, unless the player's
+  feet are more than 1 block above the floor. A Sproutling carves at its
+  hit; a Brambleback when its travel ends. The Cinderhound's furrow grows
+  over its skid (`grow_steps` 4, `grow_ms` 300 on the move): 4 `Carved`
+  events, at its hit (800 ms) and 100, 200 and 300 ms later. Each carves
+  the next quarter of the furrow from its start, so the furrow is whole at
+  1100 ms (`carve.Rules.Times`, `Hit.Step`). Each step has its own seed
+  (the hit's time is the step's). A step that the budget refuses is not
+  made, as any carve. The steps stop when the creature goes. Only in the
+  training grounds: the land is never carved.
+- **Protected.** The grounds' arrival pad (3 blocks round it), the
+  target's place (1 block round it, also during a run) and the wall's
+  ring are never carved. A block is protected if any part of it is within
+  the radius.
+- **Caps.** At most 256 carved blocks in the grounds (1024 in a dungeon)
+  and 64 in one chunk. Past a cap, the block carved longest ago grows back
+  early.
+- **Regrow.** A carved block grows back 20 s after the last carve on it,
+  but not while an enemy telegraph covers any part of it: from the
+  wind-up's start to 200 ms after its hit (the flash hold and fade), or
+  120 ms after a cancel. Every carved block grows back at once when a run
+  starts (from the start screen or with Again, so practice carves made
+  outside a run go too), when a run ends, and when the last player leaves
+  the grounds. The server makes the block whole at once and sends one
+  `Healed`; the game shows it growing back over 800 ms.
+- **Sync.** `Carved` gives each changed block as it is now: its two top
+  layer masks, not what the hit took, so a game that applies the events
+  in order has the server's floor, and applying one twice changes
+  nothing. `Healed` names blocks that are whole again; the server sends
+  at most one every 250 ms, except at a run's end. A block that grew back
+  and is carved again before its `Healed` is sent is left out of that
+  `Healed`. A player who comes in later gets the carved floor in the
+  grounds' chunks, which carry parted blocks.
+- **Seed.** A player's carve uses the seed of their `Strike`, so the
+  striker's own game can throw the same pieces before the server answers.
+  A creature's carve uses FNV-1a of the world, the creature's ID, the
+  attack and the hit's time in ms.
+- **Budget.** In any 1 s a world sends at most 20 `Carved` and 4096 bytes
+  of `Carved` and `Healed`. A carve past it is not made at all, so the
+  floor stays the same everywhere. Blocks that grew back wait in the next
+  `Healed` until there is room, and a large batch is split; only the
+  heal-all (a run's start or end, the grounds empty) goes outside the
+  budget. A carved block takes 21 bytes on the
+  wire and a healed one 5; a slam is about 15 blocks, 330 bytes, and is
+  always one `Carved`. The Cinderhound's furrow is 4 small `Carved` of
+  1 or 2 blocks each.
+- **In the game** (`cmd/emberkeep/online.go`, `remesh.go`) a `Carved`
+  is applied to the game's copy of the world at once. A `Healed` starts
+  the regrow animation (`cmd/internal/carving`): the block is made whole
+  in the world only after `grow_ms` (800), and a new `Carved` on it stops
+  the growth. The changed chunks, with the chunk beside a block on a
+  chunk's edge, wait in a queue where the same chunk joins.
+- **Remesh.** Each frame, when no build runs, the game starts a build of
+  at most 2 waiting chunks (1 with Low or Off effects) on the background
+  mesh workers (`mesh.BuildAsyncWith`). The main thread only uploads what
+  is done. The world has no locking, so nothing writes it while a build
+  runs: new `Carved` and `Healed` events wait in the link, grown blocks
+  wait in the regrow, and a dig, a place or the look toggle first waits
+  for the build to end (`scene.settle`). A travel drops the build's
+  result (`forgetMeshing`). F3 shows the last and the most main-thread
+  remesh time and the chunks waiting.
+- **Exposed faces** (spec §3.3). A face that a carve or a chip lays bare
+  shows what the block is made of (`world.BlockID.Exposed`): grass the
+  dirt tile, and sand, dirt and stone a tile of their own
+  (`TileSandExposed`, `TileDirtExposed`, `TileStoneExposed`). The atlas
+  paints each from the block's tile, each colour channel times 1 +
+  `exposed_percent`/100 of the material in `carve.json`: sand -12, dirt
+  -10, stone +8. A face is laid bare when it was inside the block, or when
+  it meets an opaque block that lost pieces (the wall of a cut, and the
+  face of a whole block beside it). A face that meets air or water keeps
+  the block's own tile. There is no decal: it is the tile alone, so the
+  joined faces, the light and the telegraphs (flat over it) are as they
+  were. The rising parts of a regrow show the same tile below the old top.
+  With `-data`, a changed `exposed_percent` paints the atlas again on the
+  next frame (`carving.Tint`); the meshes do not change.
+- **Joined faces.** A parted block's small faces that face the same way,
+  lie in the same slice and have the same picture and colour are drawn as
+  one rectangle (`addPart` in `internal/mesh/part.go`). The colours are
+  still worked out per small face, so the picture is the same.
+- Every game applies the same events in the same order, so the worlds
+  match after the same events whatever the frame times
+  (`TestTwoGamesCarveAlike`).
+
+| Tag | Event | Meaning |
+|---|---|---|
+| 47 | `Carved{World, Seed, Cells}` | a hit carved the floor. Each cell is `{Block, Top, Second}`: the block and the columns gone from its top layer and the layer under it, bit z*8+x |
+| 48 | `Healed{World, Blocks}` | these carved blocks are whole again |
+
+**Measured** (Apple M3 Max, `go test -bench Grounds ./internal/server/`,
+the grounds' chunk with the most sand, 1024 blocks of sand on top):
+
+| The chunk | Mesh, no light | Mesh with light | Light bake | Vertices |
+|---|---|---|---|---|
+| As made | 0.22 ms | 0.68 ms | 0.46 ms | 6 090 |
+| At the cap (64 carved blocks in it, 256 in the grounds), before joined faces | 1.56 ms | 3.80 ms | 2.25 ms | 36 798 |
+| At the cap, faces joined (#203 part 2) | 2.0 ms | 4.4 ms | 2.4 ms | 13 476 (15 918 lit) |
+
+Joining faces costs a little more time to mesh but sends about 40% of
+the vertices to the graphics card. The time is on the background workers
+now. A single slam changes
+1 to 4 chunks. Four players spamming slams and swings for 20 s
+(`TestFourPlayersSpammingSlams`) sent 380 `Carved`, at most 20 and 2621
+bytes in one second, and the server's carving and ticks took 2.6 ms in
+all.
+
+**Main-thread cost of a remesh at the cap** (2 carved chunks, the most
+one frame starts; median of 41, hidden window, same machine):
+
+| | On the main thread | Vertices |
+|---|---|---|
+| Before (#203 part 1: build and upload at once) | 9.6 ms | 73 518 |
+| After (build on the workers, faces joined; upload only) | 0.02 ms | 31 416 |
+
+The build itself (about 8.6 ms of worker time for the 2 chunks) runs
+beside the frame, and its result shows one or more frames later.
 
 ## Planned: lighting
 

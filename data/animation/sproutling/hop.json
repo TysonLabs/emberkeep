@@ -1,0 +1,251 @@
+{
+  "$schema_version": 1,
+  "action": "hop",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 1000,
+    "strike_ms": 1300,
+    "recover_ms": 400
+  },
+  "hit_ms": 1000,
+  "hit": {
+    "shape": "circle",
+    "radius": 1.5
+  },
+  "leap": true,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "rest, the circle appears",
+      "ease": "out",
+      "joints": {
+        "root.pitch": 0,
+        "root.roll": 0,
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": 0,
+        "sprout.roll": 0,
+        "foot_r.pitch": 0,
+        "foot_l.pitch": 0
+      }
+    },
+    {
+      "ms": 200,
+      "name": "tell: squash",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": 0,
+        "root.roll": 0,
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 0.72,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": -35,
+        "sprout.roll": 0,
+        "foot_r.pitch": 0,
+        "foot_l.pitch": 0
+      }
+    },
+    {
+      "ms": 600,
+      "name": "squash held: the leap starts",
+      "ease": "out",
+      "joints": {
+        "root.pitch": 0,
+        "root.roll": 0,
+        "root.up": 0,
+        "root.forward": 0,
+        "root.squash": 0.58,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": -60,
+        "sprout.roll": 0,
+        "foot_r.pitch": 0,
+        "foot_l.pitch": 0
+      }
+    },
+    {
+      "ms": 700,
+      "name": "leap: push off, stretched",
+      "ease": "out",
+      "joints": {
+        "root.pitch": 0,
+        "root.roll": 0,
+        "root.up": 0.2,
+        "root.forward": 0.45,
+        "root.squash": 1.25,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": 20,
+        "sprout.roll": 0,
+        "foot_r.pitch": 30,
+        "foot_l.pitch": 30
+      }
+    },
+    {
+      "ms": 850,
+      "name": "leap: top of the arc",
+      "ease": "in",
+      "joints": {
+        "root.pitch": -20,
+        "root.roll": 0,
+        "root.up": 1.65,
+        "root.forward": 1.7,
+        "root.squash": 1.05,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": 10,
+        "sprout.roll": 0,
+        "foot_r.pitch": 0,
+        "foot_l.pitch": 0
+      }
+    },
+    {
+      "ms": 1000,
+      "name": "land and hit",
+      "ease": "out",
+      "joints": {
+        "root.pitch": 0,
+        "root.roll": 0,
+        "root.up": 0,
+        "root.forward": 3,
+        "root.squash": 0.62,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": -55,
+        "sprout.roll": 0,
+        "foot_r.pitch": 0,
+        "foot_l.pitch": 0
+      }
+    },
+    {
+      "ms": 1150,
+      "name": "open: wobble right",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": 0,
+        "root.roll": 22,
+        "root.up": 0,
+        "root.forward": 3,
+        "root.squash": 0.92,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": 0,
+        "sprout.roll": -35.2,
+        "foot_r.pitch": 0,
+        "foot_l.pitch": 0
+      }
+    },
+    {
+      "ms": 1450,
+      "name": "open: wobble left",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": 0,
+        "root.roll": -22,
+        "root.up": 0,
+        "root.forward": 3,
+        "root.squash": 0.92,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": 0,
+        "sprout.roll": 35.2,
+        "foot_r.pitch": 0,
+        "foot_l.pitch": 0
+      }
+    },
+    {
+      "ms": 1750,
+      "name": "open: wobble right",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": 0,
+        "root.roll": 20,
+        "root.up": 0,
+        "root.forward": 3,
+        "root.squash": 0.92,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": 0,
+        "sprout.roll": -32,
+        "foot_r.pitch": 0,
+        "foot_l.pitch": 0
+      }
+    },
+    {
+      "ms": 2050,
+      "name": "open: wobble left",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": 0,
+        "root.roll": -20,
+        "root.up": 0,
+        "root.forward": 3,
+        "root.squash": 0.92,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": 0,
+        "sprout.roll": 32,
+        "foot_r.pitch": 0,
+        "foot_l.pitch": 0
+      }
+    },
+    {
+      "ms": 2300,
+      "name": "open ends: the wobble settles",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": 0,
+        "root.roll": 8,
+        "root.up": 0,
+        "root.forward": 3,
+        "root.squash": 0.96,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": 0,
+        "sprout.roll": -12.8,
+        "foot_r.pitch": 0,
+        "foot_l.pitch": 0
+      }
+    },
+    {
+      "ms": 2500,
+      "name": "recover",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": 0,
+        "root.roll": 0,
+        "root.up": 0,
+        "root.forward": 3,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": 0,
+        "sprout.roll": 0,
+        "foot_r.pitch": 0,
+        "foot_l.pitch": 0
+      }
+    },
+    {
+      "ms": 2700,
+      "name": "rest",
+      "joints": {
+        "root.pitch": 0,
+        "root.roll": 0,
+        "root.up": 0,
+        "root.forward": 3,
+        "root.squash": 1,
+        "body.pitch": 0,
+        "body.yaw": 0,
+        "sprout.pitch": 0,
+        "sprout.roll": 0,
+        "foot_r.pitch": 0,
+        "foot_l.pitch": 0
+      }
+    }
+  ]
+}

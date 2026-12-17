@@ -1,0 +1,49 @@
+// Package data holds the game's data files, built into the program.
+package data
+
+import "embed"
+
+// Codex holds the Codex's entries, one JSON file per category, in codex/.
+// See docs/codex.md.
+//
+//go:embed codex/*.json
+var Codex embed.FS
+
+// Challenges holds each tier's challenges, one JSON file per tier, in
+// challenges/. See "Challenges" in docs/ui.md.
+//
+//go:embed challenges/*.json
+var Challenges embed.FS
+
+// Animation holds each action's clip: its timing and its keys, one JSON
+// file per action, in animation/. A creature's clips are in a folder of
+// their own, named after the creature: animation/cinderhound/. See
+// docs/animation.md.
+//
+//go:embed animation/*.json animation/*/*.json
+var Animation embed.FS
+
+// Blending holds the layer masks and the crossfade times between clips:
+// blending/blending.json. See "Layers and crossfades" in
+// docs/animation.md.
+//
+//go:embed blending/*.json
+var Blending embed.FS
+
+// Effects holds the effect settings: how a hit looks and feels.
+//
+//go:embed effects/*.json
+var Effects embed.FS
+
+// Viewmodel holds where the first-person arms are placed in the view.
+// See "The first-person view" in docs/animation.md.
+//
+//go:embed viewmodel/*.json
+var Viewmodel embed.FS
+
+// Checks holds the limits of the playground's animation checks: how far
+// the blade's edge may turn off its path before a frame is marked.
+// See "Checks" in docs/playground.md.
+//
+//go:embed checks/*.json
+var Checks embed.FS

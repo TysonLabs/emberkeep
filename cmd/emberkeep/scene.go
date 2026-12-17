@@ -8,7 +8,11 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
@@ -29,7 +33,8 @@ const uploadBudget = 4 * time.Millisecond
 // anti-aliasing on, a pixel on the edge of a face is otherwise sampled just
 // outside the face, which lands in the neighbouring tile of the atlas.
 //
-// They also fade distant blocks into a fog colour, which gives the valley
+// They also add the flash of light a big hit gives to the light baked into
+// the vertex colours (cmd/internal/glow), and fade distant blocks into a fog colour, which gives the valley
 // depth in the air and hides everything but the near water when diving.
 //
 // Second, the fragment shader picks the mipmap level itself and never goes
@@ -80,12 +85,16 @@ in vec2 fragPlace;
 in vec3 fragWorld;
 uniform vec3 sunDir;
 // SHADOW
+// GLOW
 out vec4 finalColor;
 void main() {
     vec2 px = smoothTexCoord * %d.0;
     vec2 dx = dFdx(px), dy = dFdy(px);
     float level = 0.5 * log2(max(dot(dx, dx), dot(dy, dy)));
-    vec4 color = textureLod(texture0, fragTexCoord, clamp(level, 0.0, %d.0)) * colDiffuse * fragColor;
+    // The vertex colour is the light baked in when the chunk was meshed;
+    // a hit's flash adds to it (cmd/internal/glow).
+    vec4 lit = vec4(glowLit(fragWorld, fragColor.rgb), fragColor.a);
+    vec4 color = textureLod(texture0, fragTexCoord, clamp(level, 0.0, %d.0)) * colDiffuse * lit;
     if (shadowTint.a > 0.0) {
         // The character's shadow falls only on faces the sun reaches. The
         // way a face points is found from how the place changes across it.
@@ -142,13 +151,53 @@ var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
 
 // scene is everything drawn in the 3D view.
 type scene struct {
+	// again is the chunks to mesh again in the background (remesh.go).
+	again remesher
+	// regrow is the carved blocks growing back, drawn at regrowNow on the
+	// game's clock, through overlay.
+	regrow    *carving.Regrow
+	regrowNow float64
+	overlay   carving.Overlay
+	// arms are the player's own arms, and what they hold, in first person
+	// this frame, or nil; armsLayer is the picture they are drawn into.
+	arms *figure.FirstPerson
+	// trails are the swings' trails drawn in the world; armsTrail is the
+	// player's own in first person, drawn with the arms.
+	trails    []*impact.Trail
+	armsTrail *impact.Trail
+	armsLayer figure.Canvas
 	// ground is the shape to draw on the ground this frame, or nil.
 	things map[int]*seen // what is in the world besides players
-	ground *groundShape
+	ground *impact.Shape
+	// thrown is what the player's hits throw up, and frames its pictures.
+	thrown *impact.Effects
+	frames impact.Frames
+	// telegraphs are the enemy attacks shown on the ground this frame, at
+	// the time telegraphNow on the same clock as their start. The
+	// creatures of a sparring run fill them (creatures.go). See
+	// "Telegraphs" in docs/ui.md.
+	telegraphs   []telegraph.Telegraph
+	telegraphNow float64
+	// beasts are the creatures' bodies to draw this frame, and cues their
+	// stars and spawn rings.
+	beasts []*figure.Figure
+	cues   []cue
 
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
 	hud *ui.Kit
+	// icons are the pictures of the fighting bar's skills.
+	icons icons
+	// menuLayer is what the game menu is drawn into while it fades in.
+	menuLayer menuLayer
+	// sparLayer is what a Sparring screen is drawn into while it fades
+	// in, and sparArt its pictures. sparRing says the Sparring ring is drawn
+	// on the sand: the player is in the training grounds.
+	sparLayer menuLayer
+	sparArt   sparArt
+	sparRing  bool
+	// border is how far the land border's label has faded in, 0 to 1.
+	border float32
 
 	// others are the other players to draw this frame.
 	others []*figure.Figure
@@ -163,10 +212,12 @@ type scene struct {
 	placedN  int32
 	mist     int32
 	atlas    rl.Texture2D
+	tint     carving.Tint   // paints the atlas again when -data changes the tints of carved faces
 	chunks   []drawn        // in the order they first arrived
 	where    map[[3]int]int // chunk coordinates to its place in chunks
 	faces    int            // faces on the graphics card, for the overlay
 	shown    int            // chunks in view in the last frame drawn
+	drawn    int            // faces drawn in the last frame: chunks and ground cover
 	inView   []int          // their places in chunks; kept to spare the memory
 	look     look           // how chunks are meshed and the sky is drawn
 	props    *props         // what grows on the ground in the lit look; may be nil
@@ -175,7 +226,8 @@ type scene struct {
 
 // newScene loads the block atlas. The window must be open.
 func newScene() (*scene, error) {
-	image := rl.NewImageFromImage(atlas.Image())
+	painted, tint := carving.Atlas()
+	image := rl.NewImageFromImage(painted)
 	texture := rl.LoadTextureFromImage(image)
 	rl.UnloadImage(image)
 	if texture.ID == 0 {
@@ -188,7 +240,7 @@ func newScene() (*scene, error) {
 	rl.SetTextureFilter(texture, rl.FilterPoint)
 	rl.TextureParameters(texture.ID, rl.TextureMinFilter, rl.TextureFilterNearestMipLinear)
 
-	shader := rl.LoadShaderFromMemory(blockVertexShader, figure.WithShadow(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlayers+1, atlas.Size, atlas.MaxMipLevel)))
+	shader := rl.LoadShaderFromMemory(blockVertexShader, glow.With(figure.WithShadow(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlayers+1, atlas.Size, atlas.MaxMipLevel))))
 	if shaderLoadFailed(shader.ID, rl.GetShaderIdDefault()) {
 		// A compile failure has ID zero; a link failure falls back to the
 		// default shader. UnloadShader also releases the locations raylib
@@ -205,6 +257,7 @@ func newScene() (*scene, error) {
 	rl.SetMaterialTexture(&material, rl.MapDiffuse, texture)
 	dir, _, _ := mesh.Sun()
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunDir"), dir[:], rl.ShaderUniformVec3)
+	glow.Use(shader)
 	s := &scene{
 		material: material,
 		fogColor: rl.GetShaderLocation(shader, "fogColor"),
@@ -213,6 +266,7 @@ func newScene() (*scene, error) {
 		placedN:  rl.GetShaderLocation(shader, "placedCount"),
 		mist:     rl.GetShaderLocation(shader, "mist"),
 		atlas:    texture,
+		tint:     tint,
 		where:    map[[3]int]int{},
 	}
 	return s, nil
@@ -229,7 +283,13 @@ func (s *scene) unload() {
 	}
 	// The shadow's picture is not the material's to unload.
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
+	glow.Forget(s.material.Shader)
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
+	s.frames.Unload()
+	s.overlay.Unload()
+	s.menuLayer.unload()
+	s.sparLayer.unload()
+	s.armsLayer.Unload()
 }
 
 // setLand tells the block shader which hexagons are placed, so that it draws
@@ -297,12 +357,18 @@ func (s *scene) receive(meshes <-chan mesh.Result) int {
 // them in. It is for the few chunks an edit touches. Nothing else may be
 // reading the world for meshing at the same time.
 func (s *scene) remesh(w *world.World, chunks [][3]int) {
+	if len(chunks) == 0 {
+		return
+	}
+	s.settle()
+	began := time.Now()
 	for _, c := range chunks {
 		s.put(c, s.look.build()(w, c[0], c[1], c[2]))
 	}
 	if s.props != nil {
 		s.props.forget(chunks)
 	}
+	s.note(time.Since(began))
 }
 
 // put uploads a chunk's meshes. A chunk that is already drawn keeps its place
@@ -361,6 +427,8 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		s.shadowed = true
 	}
 	figure.CastShadow(who)
+	// Design's -data may have changed the tints of carved faces.
+	s.tint.Keep(&s.atlas)
 	shader := s.material.Shader
 	rl.SetShaderValue(shader, s.fogColor, []float32{float32(f.color.R) / 255, float32(f.color.G) / 255, float32(f.color.B) / 255}, rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, s.fogRange, []float32{f.start, f.end, f.most}, rl.ShaderUniformVec3)
@@ -370,38 +438,47 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		drawSky(f.color)
 	}
 	fx, fy, fz := cam.Forward()
-	rl.BeginMode3D(rl.Camera3D{
+	lens := rl.Camera3D{
 		Position:   rl.NewVector3(cam.X, cam.Y, cam.Z),
 		Target:     rl.NewVector3(cam.X+fx, cam.Y+fy, cam.Z+fz),
 		Up:         rl.NewVector3(0, 1, 0),
 		Fovy:       fieldOfView,
 		Projection: rl.CameraPerspective,
-	})
+	}
+	rl.BeginMode3D(lens)
 	// Chunks behind or beside the camera are left out. The rest are noted,
 	// so the water pass below draws the same ones.
 	eye := [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)}
 	ahead := [3]float64{float64(fx), float64(fy), float64(fz)}
 	aspect := float64(rl.GetScreenWidth()) / float64(max(1, rl.GetScreenHeight()))
 	s.inView = s.inView[:0]
+	s.drawn = 0
 	for i := range s.chunks {
 		d := &s.chunks[i]
 		if d.faces == 0 || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) {
 			continue
 		}
 		s.inView = append(s.inView, i)
+		s.drawn += d.faces
 		if d.opaque.VertexCount > 0 {
 			rl.DrawMesh(d.opaque, s.material, d.at)
 		}
 	}
 	s.shown = len(s.inView)
 	if s.prepareProps(cam.X, cam.Z) {
-		s.props.draw(cam.X, cam.Z)
+		s.drawn += s.props.draw(cam.X, cam.Z, func(middle [3]float64, radius float64) bool {
+			return view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, middle, radius)
+		})
 	}
+	shimmer := s.drawRegrow()
 	if who != nil {
 		who.Draw()
 	}
 	for _, o := range s.others {
 		o.Draw()
+	}
+	for _, b := range s.beasts {
+		b.Draw()
 	}
 	if len(s.things) > 0 {
 		drawThings(s.things)
@@ -410,8 +487,44 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	if mark != nil {
 		mark.draw()
 	}
+	// The design's order (spec vfx_destruction_v1.md, section 4): the
+	// mend shimmer, the marks on the ground, the flash and the gold shape of the
+	// player's blow, then what the hits throw up, which writes no depth,
+	// then the creatures' telegraphs over all of it, so a telegraph always
+	// shows whole.
+	if shimmer != nil {
+		carving.DrawShimmer(shimmer)
+	}
+	if s.thrown != nil {
+		s.thrown.DrawDecals(&s.frames)
+	}
+	if s.sparRing {
+		drawRing()
+	}
+	if s.thrown != nil {
+		s.thrown.DrawFlashes()
+	}
 	if s.ground != nil {
-		s.ground.draw()
+		s.ground.Draw()
+	}
+	if s.thrown != nil {
+		s.thrown.DrawThrown(lens, &s.frames)
+	}
+	for _, t := range s.trails {
+		t.Draw()
+	}
+	telegraph.Draw(s.telegraphs, s.telegraphNow)
+	// A creature's embers show over its telegraph.
+	if s.thrown != nil {
+		s.thrown.DrawCreatureEffects(lens)
+	}
+	// The creatures' cues are see-through, and over everything solid.
+	for _, c := range s.cues {
+		figure.DrawSpawnRing(c.feet, c.ring)
+		figure.DrawStars(c.over, c.stars, c.turn, lens.Position)
+	}
+	if len(s.cues) > 0 {
+		rl.DrawRenderBatchActive() // before the water, as below
 	}
 	if s.plot != nil && s.plot.shown {
 		s.plot.draw()
@@ -429,6 +542,21 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		}
 	}
 	rl.EndMode3D()
+	if s.arms != nil {
+		// The arms are drawn with their own depth and laid over the world,
+		// so a wall close by never cuts them.
+		w, h := int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight())
+		s.armsLayer.Begin(w, h)
+		rl.ClearBackground(rl.Blank)
+		rl.BeginMode3D(lens)
+		s.arms.Draw()
+		if s.armsTrail != nil {
+			s.armsTrail.Draw()
+		}
+		rl.EndMode3D()
+		s.armsLayer.End()
+		s.armsLayer.Lay(rl.NewRectangle(0, 0, float32(w), float32(h)))
+	}
 	if underwater {
 		rl.DrawRectangle(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()), rl.NewColor(20, 70, 130, 70))
 	}

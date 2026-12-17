@@ -1,0 +1,101 @@
+# Playtesting
+
+How playtesters report what they see, and what to try in the current build.
+
+## Reporting
+
+- Open a new issue on GitHub and choose **Playtest report**. The form asks
+  for the version (at the bottom of the launcher), the kind of thing, the
+  camera view, the computer and whether Reduced motion is on.
+- One thing per report. A picture or a short video helps most; a phone
+  photo of the screen is fine.
+- When the game stopped or misbehaved, attach the log too: see "Where the logs
+  are" in [Logs](logs.md).
+- Reports get the `playtest` label. Engineering and design sort them, and
+  ask on the issue if they need more.
+
+## What to try in 0.5.0
+
+**Hits that leave marks**, in Sparring and on the dummy:
+
+- **Digging.** A Shield slam leaves a small crater (a deeper middle and a
+  shallow ring), a swing chips the floor near its tip, and the Sproutling
+  and the Cinderhound leave their marks. Stone is dug only by a slam.
+  Nothing is ever dug more than a quarter of a block deep. The ground
+  grows back after about 20 seconds, with a blue shimmer, but never under
+  a creature's orange warning shape. Everything grows back when a run
+  starts or ends.
+- **Telegraphs over dug ground.** The orange warning shapes stay flat and
+  easy to read over craters, flying bits and dust.
+- **Two players.** Both players should see the same craters and the same
+  flying bits. A player who joins mid-run should see the craters already
+  there.
+- **Flying bits** match the ground: sand and dirt puffs, grass blades,
+  stone and brick sparks, wood splinters. Also the swing trail, the slam's
+  crack ring and ripple, the Cinderhound's scorch and embers, and a beaten
+  creature's puff.
+- **Movement.** Swing while walking or running: the legs keep going. A
+  dodge roll during a swing tucks the whole body and cancels the hit if it
+  has not landed yet (a cancelled slam keeps its cooldown). Moves blend into each
+  other without snapping, and the feet stay put while you attack.
+- **Settings.** Screen shake On and Off, and Effects High, Low and Off.
+  Check that the game runs smoothly; on a slow computer, try Low.
+
+**Sparring** is still the main mode: see "How to try Sparring" below.
+Also check, from 0.3.1 and 0.4.0:
+
+- **First person.** Settings, Camera view, First person; or press V. Check
+  that the arms, the sword and the shield look right standing still,
+  walking, running and sprinting, and that nothing covers the middle of
+  the screen or the fighting bar.
+- **The four sword and shield moves**, in both views: the slash, the chop,
+  the thrust and the shield slam, on the training dummy. Does each one
+  read clearly, and does the hit land where it looks like it should?
+- **Hits.** The flying bits, dust, flash, shake and cracks, on different
+  ground: grass, dirt, stone, sand, planks and brick. A swing on a
+  creature, a slam and a creature's attack each light the ground near
+  them for a moment.
+- **Screen shake.** Turn it off in Settings: hits do not shake the view,
+  and the body still pauses on a hit.
+- **Reduced motion.** With it on: no shake, no pause on a hit, no sway in
+  first person and only a small bob.
+- **The view is kept.** Quit in one view and start again: the game should
+  start in the view you used last.
+- **The action bar.** Swing, Shield slam and Dodge at the bottom, with
+  health beside them on the left. Check the key caps, the names, the
+  cooldown sweep and the seconds left, and that a press of a waiting skill
+  shakes its slot (with Reduced motion: its edge flashes red instead).
+- **The flash on release.** When a swing or a Shield slam fires, its gold
+  outline on the ground flashes once. Aiming and then cancelling (right
+  click or Esc) gives no flash.
+
+## How to try Sparring
+
+Sparring needs version 0.5.0 or later (protocol 5), for the game and for
+any server it joins. The screens can also be checked as pictures without
+a server (see "Sparring" in [the UI standards](ui.md)).
+
+- Go to the training grounds: T beside your hearth, then "Go to the
+  training grounds".
+- Walk into the gold ring round the dummy. The prompt says "[T] Spar".
+  Outside the ring it says "[T] Leave", as before.
+- Press T. "Ready to spar?" opens. The first time, Start shows the
+  teaching card, and Go! starts wave 1. Later, Start begins wave 1 at
+  once, and "How to play" shows the card again. Back to hearth or Esc
+  closes it.
+- During the run: check the "Wave N" banners, the wave dots, the
+  clean-dodge counter with its "+1" and "Nice moves!", and that "[T]"
+  shows no prompt and does nothing.
+- The creatures: Sproutlings hop at you (a circle fills on the ground
+  where they will land), and the Cinderhound circles, crouches and lunges
+  (a long strip fills). Step out before the shape is full. When stars
+  circle over a creature, it is open: hit it.
+- Let a creature take all your health. "Up you get!" shows, you sit
+  down (a placeholder pose), you cannot move or swing, and you get up on the edge of the ring with half health.
+  In co-op, your friends see you sit, with a heart and your name over you.
+- At the end: "Sparring done!" with 1 to 3 embers. Again starts a new run
+  with one press. Back to hearth leaves the run, and you stay in the
+  grounds.
+- Esc during a run: the menu has "Leave sparring" above Save and Exit.
+- Reduced motion: banners fade without sliding, and the embers do not
+  grow.

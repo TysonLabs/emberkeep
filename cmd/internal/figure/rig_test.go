@@ -83,15 +83,14 @@ func TestEveryPartIsDrawnOnce(t *testing.T) {
 	}
 }
 
-// Every creature has its parts sculpted, each on a bone it has, and can be
-// placed by its own stance.
+// Every creature has its parts made from its files, each on a bone it has,
+// and can be placed by its own stance.
 func TestEveryCreatureIsSculpted(t *testing.T) {
 	for _, k := range creature.Kinds {
-		make, ok := sculpted[k]
-		if !ok {
-			t.Fatalf("%s is not sculpted", k.Name)
+		parts, err := creatureParts(k)
+		if err != nil {
+			t.Fatal(err)
 		}
-		parts := make()
 		for bone, g := range parts {
 			if bone <= 0 || bone >= len(k.Rig.Bones) || g == nil {
 				t.Errorf("%s has a part on bone %d", k.Name, bone)
@@ -111,14 +110,94 @@ func TestEveryCreatureIsSculpted(t *testing.T) {
 		f := Figure{Model: &m, X: 10, Y: 2, Z: -3}
 		f.Stance, f.Lift = a.Stance(nil)
 		body, _ := f.Where("body")
-		head, ok := f.Where("head")
-		if !ok || math.Abs(body[1]-(2+k.Stand)) > 1e-9 || !(head[0] > body[0]+0.5) || math.Abs(head[2]-body[2]) > 1e-9 {
-			t.Errorf("%s: body at %v, head at %v", k.Name, body, head)
+		if math.Abs(body[1]-(2+k.Stand)) > 1e-9 {
+			t.Errorf("%s: body at %v", k.Name, body)
 		}
-		// Turned to face +Z, its head is that way.
+		// Its head is ahead of its body, or with no head its right foot is
+		// to its right. Turned to face +Z, it is turned with it.
+		probe := "head"
+		if k.Head < 0 {
+			probe = "foot_r"
+		}
+		at, ok := f.Where(probe)
+		d := [3]float64{at[0] - body[0], at[1] - body[1], at[2] - body[2]}
+		if !ok || (probe == "head" && !(d[0] > 0.5 && math.Abs(d[2]) < 1e-9)) || (probe == "foot_r" && !(d[2] > 0.1)) {
+			t.Fatalf("%s: body at %v, %s at %v", k.Name, body, probe, at)
+		}
 		f.Yaw = math.Pi / 2
-		if head, _ = f.Where("head"); !(head[2] > -3+0.5) {
-			t.Errorf("%s turned, its head is at %v", k.Name, head)
+		body, _ = f.Where("body")
+		if at, _ = f.Where(probe); math.Abs(at[0]-body[0]+d[2]) > 1e-6 || math.Abs(at[2]-body[2]-d[0]) > 1e-6 {
+			t.Errorf("%s turned, its %s is at %v", k.Name, probe, at)
 		}
+	}
+}
+
+// A creature is sized about the ground under it: squashed, its feet stay
+// where they are and its body comes down; grown, it is larger all ways.
+func TestScaleAndSquashAreAboutTheGround(t *testing.T) {
+	k := creature.Sproutling
+	parts, err := creatureParts(k)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := newCreature(k, parts, false)
+	f := Figure{Model: &m, X: 4, Y: 1, Z: 2, Stance: make(rig.Stance, len(k.Rig.Bones)), Lift: k.Stand}
+	body, _ := f.Where("body")
+	foot, _ := f.Where("foot_r")
+	f.Squash = 0.5
+	squashed, _ := f.Where("body")
+	if math.Abs(squashed[1]-(1+0.5*k.Stand)) > 1e-9 || squashed[0] != body[0] || squashed[2] != body[2] {
+		t.Errorf("squashed by half, the body went from %v to %v", body, squashed)
+	}
+	f.Squash, f.Scale = 0, 0.6
+	grown, _ := f.Where("foot_r")
+	for i, centre := range [3]float64{4, 1, 2} {
+		if want := centre + 0.6*(foot[i]-centre); math.Abs(grown[i]-want) > 1e-6 {
+			t.Errorf("at 0.6 of its size the foot is at %v, want %v on axis %d", grown, want, i)
+		}
+	}
+	f.Scale, f.Squash = 1, 1
+	if same, _ := f.Where("foot_r"); same != foot {
+		t.Error("a size of 1 moved it")
+	}
+}
+
+// The skeleton a tool draws is the one the figure is drawn with: every
+// bone, at the place Where gives, joined to its parent.
+func TestJointsAreWhereTheBonesAre(t *testing.T) {
+	m := newModel("test", "", nil, false)
+	b := m.Body
+	f := Figure{Model: &m, X: 2, Z: 5, Yaw: 0.7, Pose: pose.Pose{Body: b, Hips: b.HipHeight(), Arm: [2]float64{1.2, -0.4}, Knee: [2]float64{0.6, 0}}}
+	js := f.Joints()
+	if len(js) != pose.BoneCount {
+		t.Fatalf("%d joints, want %d", len(js), pose.BoneCount)
+	}
+	roots := 0
+	for _, j := range js {
+		at, ok := f.Where(j.Name)
+		if !ok || at != j.At {
+			t.Errorf("joint %s is at %v, Where gives %v", j.Name, j.At, at)
+		}
+		if j.Root {
+			roots++
+			if j.Parent != j.At {
+				t.Errorf("the root %s is joined to %v", j.Name, j.Parent)
+			}
+			continue
+		}
+		i, _ := m.Rig.Find(j.Name)
+		parent := js[m.Rig.Bones[i].Parent]
+		if j.Parent != parent.At {
+			t.Errorf("joint %s is joined to %v, its parent %s is at %v", j.Name, j.Parent, parent.Name, parent.At)
+		}
+	}
+	if roots != 1 {
+		t.Errorf("%d roots, want 1", roots)
+	}
+	// A creature's skeleton comes from its own rig.
+	hound := Model{Kind: creature.Cinderhound, Rig: creature.Cinderhound.Rig}
+	hf := Figure{Model: &hound, Stance: make(rig.Stance, len(hound.Rig.Bones))}
+	if got := len(hf.Joints()); got != len(hound.Rig.Bones) {
+		t.Errorf("the hound has %d joints, its rig %d bones", got, len(hound.Rig.Bones))
 	}
 }

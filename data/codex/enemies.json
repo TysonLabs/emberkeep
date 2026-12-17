@@ -1,0 +1,19 @@
+{
+  "$schema_version": 1,
+  "category": {"id": "enemies", "name": "Enemies", "icon": "skull", "order": 3},
+  "entries": [
+    {
+      "id": "training_dummy",
+      "name": "Training dummy",
+      "icon": "target",
+      "chips": ["Practice"],
+      "summary": "A straw friend who never hits back.",
+      "body": "A straw target on a wooden post. It never hits back and always gets back up, so it is perfect for practising your swing and slam.",
+      "facts": [{"label": "Health", "value": "100"}, {"label": "Found in", "value": "Training grounds"}],
+      "unlock": {"type": "hit_enemy", "target": "dummy"},
+      "locked_hint": "Something in the training grounds is waiting to be hit.",
+      "see_also": ["place_training_grounds"],
+      "order": 1
+    }
+  ]
+}

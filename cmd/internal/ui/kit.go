@@ -3,6 +3,7 @@ package ui
 import (
 	_ "embed"
 	"image/color"
+	"math"
 	"unicode/utf8"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -53,6 +54,9 @@ type Kit struct {
 	// shown says the kit only shows: the pointer and the keys belong to
 	// the game, as they do while a player walks and builds.
 	shown bool
+	// hovers says that a kit that only shows still follows the pointer,
+	// so that a part under it looks hovered. Nothing is used by it.
+	hovers bool
 }
 
 type tip struct {
@@ -81,7 +85,7 @@ func Load(scale float32) *Kit {
 	for i, f := range []struct {
 		data []byte
 		px   int32
-	}{{textFace, 48}, {strongFace, 48}, {titleFace, 96}} {
+	}{{textFace, 64}, {strongFace, 64}, {titleFace, 128}} {
 		k.faces[i] = rl.LoadFontFromMemory(".ttf", f.data, f.px, glyphs())
 		rl.GenTextureMipmaps(&k.faces[i].Texture)
 		rl.SetTextureFilter(k.faces[i].Texture, rl.FilterTrilinear)
@@ -110,12 +114,21 @@ func (k *Kit) H() float32 { return float32(rl.GetScreenHeight()) / k.scale }
 // typed stay the game's. A menu turns it off.
 func (k *Kit) ShowOnly(on bool) { k.shown = on }
 
+// Hovers says whether a kit that only shows follows the pointer: a part
+// under it looks hovered, but no part is used and no key is read. The game
+// does what a click on the HUD does. See issue #81.
+func (k *Kit) Hovers(on bool) { k.hovers = on }
+
 // Begin starts a frame: it reads the pointer and the keys.
 func (k *Kit) Begin() {
 	k.caretT += rl.GetFrameTime()
 	k.tip = nil
 	if k.shown {
 		k.mx, k.my = -1, -1 // on no part
+		if k.hovers {
+			m := rl.GetMousePosition()
+			k.mx, k.my = m.X/k.scale, m.Y/k.scale
+		}
 		k.down, k.released, k.activate, k.erase, k.keys = false, false, false, false, false
 		k.typed = k.typed[:0]
 		k.focus.begin(0)
@@ -139,7 +152,10 @@ func (k *Kit) Begin() {
 		k.keys = false
 	}
 	k.focus.begin(move)
-	k.activate = rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)
+	// Alt+Enter is full screen, in the game and the launcher: it uses
+	// nothing on the screen.
+	alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
+	k.activate = (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter)) && !alt
 	k.typed = k.typed[:0]
 	for r := rl.GetCharPressed(); r != 0; r = rl.GetCharPressed() {
 		k.typed = append(k.typed, r)
@@ -210,6 +226,33 @@ func (k *Kit) track(face Face, size Size) float32 {
 // Label draws one line of text with its top left corner at a point.
 func (k *Kit) Label(x, y float32, text string, size Size, face Face, c color.RGBA) {
 	rl.DrawTextEx(k.faces[face], text, rl.NewVector2(k.px(x), k.px(y)), float32(size)*k.scale, k.track(face, size), c)
+}
+
+// Outlined draws text with a dark outline round it and a shadow below,
+// so it reads over any ground: a number over a target in the world. The
+// outline and shadow take the text's opacity, so they fade with it.
+func (k *Kit) Outlined(x, y float32, text string, size Size, face Face, c color.RGBA) {
+	k.outlined(x, y, text, size, face, c, OutlineWidth, ShadowDrop)
+}
+
+// OutlinedThin draws small text with a one-unit dark outline and no
+// shadow: a hint or a label on the HUD that may lie over bright ground.
+func (k *Kit) OutlinedThin(x, y float32, text string, size Size, face Face, c color.RGBA) {
+	k.outlined(x, y, text, size, face, c, 1, 0)
+}
+
+func (k *Kit) outlined(x, y float32, text string, size Size, face Face, c color.RGBA, width, drop float32) {
+	dark := Ground
+	dark.A = c.A
+	if drop > 0 {
+		shade := Ground
+		shade.A = uint8(int(c.A) * 3 / 5)
+		k.Label(x, y+width+drop, text, size, face, shade)
+	}
+	for _, d := range [8][2]float32{{-1, -1}, {0, -1}, {1, -1}, {-1, 0}, {1, 0}, {-1, 1}, {0, 1}, {1, 1}} {
+		k.Label(x+d[0]*width, y+d[1]*width, text, size, face, dark)
+	}
+	k.Label(x, y, text, size, face, c)
 }
 
 // LabelIn draws one line of text in the middle of a box.
@@ -306,6 +349,14 @@ func buttonColours(kind Kind, s state) (body, edge, word color.RGBA) {
 // cannot be used is drawn plain and dim, whatever its kind, and never
 // reports true.
 func (k *Kit) Button(r Rect, label string, kind Kind, can bool) bool {
+	return k.ButtonArt(r, label, Heading, kind, can, 0, nil)
+}
+
+// ButtonArt draws a button whose label is of a size given, with a
+// picture before it, side across, that art draws in the colour of the
+// label (nil and 0 for none). The label and the picture are centred
+// together. It reports whether the button was used.
+func (k *Kit) ButtonArt(r Rect, label string, size Size, kind Kind, can bool, side float32, art func(box Rect, ink color.RGBA)) bool {
 	s, focused, used := k.part(r, can)
 	body, edge, word := buttonColours(kind, s)
 	switch s {
@@ -314,7 +365,42 @@ func (k *Kit) Button(r Rect, label string, kind Kind, can bool) bool {
 	}
 	k.fill(r, body)
 	k.line(r, BorderWidth, edge)
-	k.LabelIn(r, label, Heading, Strong, word)
+	if art == nil || side <= 0 {
+		k.LabelIn(r, label, size, Strong, word)
+	} else {
+		w := k.Measure(label, size, Strong)
+		x := r.X + (r.W-side-3*Grid-w)/2
+		ink := word
+		if s == disabled {
+			ink = faded(ink, 0.6)
+		}
+		art(Rect{x, r.Y + (r.H-side)/2, side, side}, ink)
+		k.Label(x+side+3*Grid, r.Y+(r.H-float32(size))/2, label, size, Strong, word)
+	}
+	if focused {
+		k.ring(r)
+	}
+	return used
+}
+
+// TextButton draws a button that is only words: gold, underlined with a
+// one-unit gold line, in the middle of its box, which is what the pointer
+// and the keyboard's ring use. It reports whether it was used.
+func (k *Kit) TextButton(r Rect, label string, size Size, can bool) bool {
+	s, focused, used := k.part(r, can)
+	ink := Gold
+	switch s {
+	case hovered:
+		ink = lit(Gold, 0.14)
+	case pressed:
+		r.Y++
+	case disabled:
+		ink = TextDim
+	}
+	w := k.Measure(label, size, Strong)
+	x, y := r.X+(r.W-w)/2, r.Y+(r.H-float32(size))/2
+	k.Label(x, y, label, size, Strong, ink)
+	rl.DrawRectangleRec(k.rec(Rect{x, y + float32(size) + 1, w, 1}), ink)
 	if focused {
 		k.ring(r)
 	}
@@ -489,34 +575,137 @@ func (k *Kit) Tag(x, y float32, text string, body, word color.RGBA) float32 {
 
 // KeyCap draws the name of a key in a small box, and gives its width.
 func (k *Kit) KeyCap(x, y float32, key string) float32 {
-	w := k.Measure(key, Small, Strong) + 3*Grid
-	if w < 6*Grid {
-		w = 6 * Grid
+	return k.KeyCapIn(x, y, key, Small, false)
+}
+
+// KeyCapOff draws a key that does nothing here, and gives its width.
+func (k *Kit) KeyCapOff(x, y float32, key string) float32 {
+	return k.KeyCapIn(x, y, key, Small, true)
+}
+
+// KeyCapWidth gives the width of a key cap without drawing it.
+func (k *Kit) KeyCapWidth(key string) float32 { return k.KeyCapWidthIn(key, Small) }
+
+// KeyCapWidthIn gives the width of a key cap whose key is in a size of
+// type, without drawing it. The box is as tall as at any size.
+func (k *Kit) KeyCapWidthIn(key string, size Size) float32 {
+	return max(6*Grid, k.Measure(key, size, Strong)+3*Grid)
+}
+
+// KeyCapIn draws a key cap with its key in a size of type, dim where it
+// does nothing here, and gives its width. The fighting bar's mode pill
+// uses it; other screens use KeyCap.
+func (k *Kit) KeyCapIn(x, y float32, key string, size Size, off bool) float32 {
+	word := Text
+	if off {
+		word = TextDim
 	}
+	w := k.KeyCapWidthIn(key, size)
 	r := Rect{x, y, w, 6 * Grid}
 	k.line(r, BorderWidth, Border)
-	k.LabelIn(r, key, Small, Strong, Text)
+	k.LabelIn(r, key, size, Strong, word)
 	return w
+}
+
+// NoticeWidth gives the width of a notice without drawing it.
+func (k *Kit) NoticeWidth(text, key, hint string) float32 {
+	return 2*Grid + k.Measure(text, Body, Strong) + 2*Grid + k.KeyCapWidth(key) +
+		Grid + k.Measure(hint, Small, Plain) + 2*Grid
+}
+
+// Notice draws a small label that names something shown in the world,
+// with the key that hides it: "Your land border [H] hide". It is centred
+// on x with its top at y, at a share of its opacity so that it can fade.
+// It gives its box.
+func (k *Kit) Notice(x, y float32, text, key, hint string, share float32) Rect {
+	share = clampShare(share)
+	w, h := k.NoticeWidth(text, key, hint), float32(8*Grid)
+	r := Rect{x - w/2, y, w, h}
+	if share <= 0 {
+		return r
+	}
+	k.fill(r, faded(Panel, share))
+	k.line(r, 2, faded(Gold, share))
+	at := r.X + 2*Grid
+	tw := k.Measure(text, Body, Strong)
+	k.LabelIn(Rect{at, y, tw, h}, text, Body, Strong, faded(Text, share))
+	at += tw + 2*Grid
+	kw := k.KeyCapWidth(key)
+	cap := Rect{at, y + Grid, kw, 6 * Grid}
+	k.line(cap, BorderWidth, faded(Border, share))
+	k.LabelIn(cap, key, Small, Strong, faded(Text, share))
+	at += kw + Grid
+	k.LabelIn(Rect{at, y, k.Measure(hint, Small, Plain), h}, hint, Small, Plain, faded(TextDim, share))
+	return r
 }
 
 // Bar draws a bar that is part full: health, the way to a level, a
 // download.
 func (k *Kit) Bar(r Rect, share float32, c color.RGBA) {
-	if !(share > 0) {
-		share = 0
-	}
-	if share > 1 {
-		share = 1
-	}
+	k.BarTrail(r, share, 0, c)
+}
+
+// BarTrail draws a bar that is part full, with a pale trail behind the
+// fill out to trail: what was just lost. A trail no longer than the fill
+// is not drawn.
+func (k *Kit) BarTrail(r Rect, share, trail float32, c color.RGBA) {
+	share, trail = clampShare(share), clampShare(trail)
 	k.fill(r, Well)
+	in := r.Inset(1)
+	if trail > share {
+		t := in
+		t.W *= trail
+		if t.W >= 2 {
+			k.fill(t, Trail)
+		}
+	}
 	if share > 0 {
-		in := r.Inset(1)
 		in.W *= share
 		if in.W >= 2 {
 			k.fill(in, c)
 		}
 	}
 	k.line(r, BorderWidth, Border)
+}
+
+// clampShare keeps a share of a bar between 0 and 1. Not a number is 0.
+func clampShare(s float32) float32 {
+	if !(s > 0) {
+		return 0
+	}
+	return min(s, 1)
+}
+
+// Frame draws the frame of a meter on the HUD, such as the player's
+// health: a dark body, a border, and gold marks on its corners.
+func (k *Kit) Frame(r Rect) {
+	k.fill(r, Panel)
+	k.line(r, BorderWidth, Border)
+	const arm, thick = 2 * Grid, 2
+	for _, c := range [4][2]float32{{0, 0}, {1, 0}, {0, 1}, {1, 1}} {
+		x := r.X + c[0]*(r.W-thick)
+		y := r.Y + c[1]*(r.H-thick)
+		ax := r.X + c[0]*(r.W-arm)
+		ay := r.Y + c[1]*(r.H-arm)
+		rl.DrawRectangleRec(k.rec(Rect{ax, y, arm, thick}), Gold)
+		rl.DrawRectangleRec(k.rec(Rect{x, ay, thick, arm}), Gold)
+	}
+}
+
+// Sweep darkens what is left of a wait over a square part, as a sector
+// that clears clockwise from the top: left is from 0 to 1.
+func (k *Kit) Sweep(r Rect, left float32) {
+	left = clampShare(left)
+	if left <= 0 {
+		return
+	}
+	box := k.rec(r)
+	rl.BeginScissorMode(int32(box.X), int32(box.Y), int32(box.Width), int32(box.Height))
+	centre := rl.NewVector2(box.X+box.Width/2, box.Y+box.Height/2)
+	reach := float32(math.Hypot(float64(box.Width), float64(box.Height))) / 2
+	// Angles run clockwise on the screen; the top is -90.
+	rl.DrawCircleSector(centre, reach, -90+360*(1-left), 270, 48, CoolShade)
+	rl.EndScissorMode()
 }
 
 // Tooltip asks for a tooltip for a part the pointer is over. It shows once

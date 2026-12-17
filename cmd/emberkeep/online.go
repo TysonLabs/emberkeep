@@ -12,7 +12,9 @@ import (
 	"time"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	playerkey "github.com/TysonLabs/emberkeep/internal/identity"
@@ -149,6 +151,12 @@ type other struct {
 	yaw    float64    // the way the server last said they face
 	turned float64    // the way they are drawn facing
 	anim   pose.Animator
+	// skill and seed are those of their last blow, from Blow: what it
+	// throws up when it lands is scattered by the striker's seed.
+	skill int
+	seed  uint32
+	// trail is the trail of their swing.
+	trail impact.Trail
 }
 
 // tell asks the server for something.
@@ -167,6 +175,9 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		buf     []byte
 	)
 	for _, e := range events {
+		if t, ok := stampOf(e); ok {
+			g.sclock.hear(g.now(), t)
+		}
 		switch e := e.(type) {
 		case proto.Chunk:
 			if g.arrives(e) {
@@ -208,16 +219,50 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			if o, s := g.others[e.Who], g.fight.Weapon().Pick(e.Skill); o != nil && s != nil {
 				o.fighting = true
 				o.anim.Start(s.Act)
+				o.skill, o.seed = e.Skill, e.Seed
+			}
+		case proto.BlowCancelled:
+			// The other player's dodge roll cancelled their blow before its
+			// hit: it ends here, and lands nothing in this game either.
+			if o := g.others[e.Who]; o != nil && o.seed == e.Seed {
+				if act, _, _, since := o.anim.Acting(); act != nil && since < act.HitTime() {
+					o.anim.Stop()
+				}
 			}
 		case proto.Entered:
 			if g.enters(e) {
 				// What was to be drawn again was of the old world.
 				named, differs = nil, false
+				g.sparReset()
+			}
+		case proto.Carved:
+			// The server carved the ground of the world the game is in:
+			// put the blocks as it says, and draw their chunks again. A
+			// block growing back stops: it is as the server says now.
+			if e.World == g.at.realm {
+				blocks := make([][3]int, len(e.Cells))
+				for i, c := range e.Cells {
+					blocks[i] = c.Block
+				}
+				g.regrow.Cancel(blocks)
+				if changed := carve.Apply(g.valley, e.Cells); len(changed) > 0 {
+					named, differs = append(named, carve.Chunks(changed)...), true
+				}
+			}
+		case proto.Healed:
+			// The blocks grow back over a moment (cmd/internal/carving);
+			// they are made whole in the world when they have grown.
+			if e.World == g.at.realm {
+				g.regrow.Start(g.valley, e.Blocks, g.now(), g.regrowLight(g.drawn))
 			}
 		case proto.Thing:
 			g.sees(e)
 		case proto.Hurt:
 			g.hurts(e)
+		case proto.ThingMoved, proto.Vanished, proto.WindUp, proto.Landed, proto.Opened, proto.Closed, proto.Cancelled:
+			g.creatureEvent(e)
+		default:
+			g.sparHears(e)
 		}
 	}
 	if !differs {
@@ -265,6 +310,26 @@ func (g *game) bodies() []build.Box {
 	return out
 }
 
+// otherActs moves another player's body on by dt seconds. When their blow
+// lands it throws up what it throws, from where they are drawn, with the
+// seed of their Blow: the same pieces their own game throws.
+func (g *game) otherActs(o *other, in pose.Input, dt float64, body func() *figure.Figure) {
+	act, _, _, was := o.anim.Acting()
+	o.anim.Advance(in, dt)
+	if _, _, _, now := o.anim.Acting(); act == nil || !act.Lands(was, now) {
+		return
+	}
+	if o.skill > 0 {
+		long := 0.0
+		if w := g.fight.Weapon(); w != nil {
+			long = w.Length
+		}
+		g.slamLands(o.seed, g.coverAt(o.shown, o.turned, act, long), o.shown, o.turned)
+		return
+	}
+	g.swingLands(o.seed, o.shown, o.turned, body())
+}
+
 // follow is how fast another player is drawn moving to where the server
 // says they are, as a share of the way each second.
 const follow = 14
@@ -275,7 +340,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		return nil
 	}
 	out := make([]*figure.Figure, 0, len(g.others))
-	for _, o := range g.others {
+	for who, o := range g.others {
 		share := min(1, follow*dt)
 		var step [3]float64
 		for i := range step {
@@ -285,21 +350,27 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		o.turned = pose.Turn(o.turned, o.yaw, turnRate, dt)
 		sin, cos := math.Sincos(o.turned)
 		vx, vz := step[0]/dt, step[2]/dt
-		o.anim.Advance(pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true}, dt)
 		m := &models[0]
 		main, off := m.Weapon, m.Shield
 		if o.fighting {
 			main, off = arms(m)
 		}
-		out = append(out, &figure.Figure{
-			Model: m,
-			X:     float32(o.shown[0]), Y: float32(o.shown[1]), Z: float32(o.shown[2]),
-			Yaw:  float32(o.turned),
-			Pose: o.anim.Pose(),
-			Sun:  1,
-			Main: main,
-			Off:  off,
-		})
+		body := func() *figure.Figure {
+			return &figure.Figure{
+				Model: m,
+				X:     float32(o.shown[0]), Y: float32(o.shown[1]), Z: float32(o.shown[2]),
+				Yaw:  float32(o.turned),
+				Pose: g.otherPose(who, o.anim.Pose()),
+				Sun:  1,
+				Main: main,
+				Off:  off,
+			}
+		}
+		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Facing: o.turned}, dt, body)
+		f := body()
+		low, tip, ok := f.BladeLine()
+		o.trail.Follow(dt, ok && g.swinging(&o.anim), low, tip)
+		out = append(out, f)
 	}
 	return out
 }

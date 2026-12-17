@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -24,20 +25,15 @@ type barPlan struct {
 }
 
 const (
-	barPad    = 3 * ui.Grid
-	barGap    = 2 * ui.Grid
-	barMargin = 4 * ui.Grid // between the bar and the bottom of the screen
-	barHead   = 6 * ui.Grid // the height of the first line: the mode and its keys
+	barPad  = ui.BarPad
+	barGap  = ui.BarGap
+	barHead = ui.BarHead
 )
 
 // planBar lays out an action bar of n slots at the bottom centre of a
 // screen of w by h design units.
 func planBar(n int, w, h float32) barPlan {
-	width := float32(n*ui.SlotSize+(n-1)*barGap) + 2*barPad
-	// From the top: the first line, the slots, the names.
-	const nameLine = 4 * ui.Grid
-	height := float32(barPad + barHead + barGap + ui.SlotSize + ui.Grid + nameLine + barGap)
-	p := barPlan{panel: ui.Rect{X: (w - width) / 2, Y: h - barMargin - height, W: width, H: height}}
+	p := barPlan{panel: ui.BarPanel(n, w, h)}
 	p.head = p.panel.Y + barPad
 	top := p.head + barHead + barGap
 	for i := 0; i < n; i++ {
@@ -48,6 +44,30 @@ func planBar(n int, w, h float32) barPlan {
 	}
 	p.names = top + ui.SlotSize + ui.Grid
 	return p
+}
+
+// modeKey is the key that changes the mode. docs/ui.md asks that it is
+// shown beside the bar.
+const modeKey = "B"
+
+// drawModeKey draws the key that changes the mode and the mode it leads
+// to, at the right end of a bar's first line. can is false where the
+// change is refused: the key is then drawn as one that does nothing. It
+// gives where it starts, so that what is left of it can keep clear.
+func (s *scene) drawModeKey(p barPlan, leadsTo string, can bool) float32 {
+	k := s.hud
+	wide := k.KeyCapWidth(modeKey) + 2*ui.Grid + k.Measure(leadsTo, ui.Body, ui.Strong)
+	x := p.panel.X + p.panel.W - barPad - wide
+	start := x
+	word := ui.Text
+	if can {
+		x += k.KeyCap(x, p.head, modeKey) + 2*ui.Grid
+	} else {
+		x += k.KeyCapOff(x, p.head, modeKey) + 2*ui.Grid
+		word = ui.TextDim
+	}
+	k.Label(x, p.head+(barHead-float32(ui.Body))/2, leadsTo, ui.Body, ui.Strong, word)
+	return start
 }
 
 // title gives a name with its first letter large, as a label shows it.
@@ -74,8 +94,15 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 		k.Label(x, p.head+(barHead-float32(ui.Body))/2, text, ui.Body, ui.Strong, ui.Text)
 		x += k.Measure(text, ui.Body, ui.Strong) + 4*ui.Grid
 	}
+	limit := s.drawModeKey(p, "Fighting mode", true)
 	if brush == 0 {
-		note("C", "chipping: left mouse knocks pieces off")
+		// The long line is for a bar wide enough to hold it beside the
+		// mode key.
+		line := "chipping: left mouse knocks pieces off"
+		if x+k.KeyCapWidth("C")+2*ui.Grid+k.Measure(line, ui.Body, ui.Strong)+4*ui.Grid > limit {
+			line = "chipping"
+		}
+		note("C", line)
 	} else {
 		note("R", fmt.Sprintf("brush %d", brush))
 		note("C", "chip")
@@ -98,4 +125,70 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 		w := k.Measure(name, ui.Small, ui.Plain)
 		k.Label(p.slots[i].X+(ui.SlotSize-w)/2, p.names, name, ui.Small, ui.Plain, colour)
 	}
+}
+
+// slotUnder gives the slot of the bar of a mode under a point of the
+// screen, in pixels, or -1 for none. fightN is how many slots the
+// fighting bar has.
+func (s *scene) slotUnder(at rl.Vector2, m mode, fightN int) int {
+	if s.hud == nil {
+		return -1
+	}
+	k := s.hud
+	return slotAt(barBoxes(m, fightN, k.W(), k.H()), at.X/k.Scale(), at.Y/k.Scale())
+}
+
+// barBoxes gives the slots of the bar of a mode on a screen of w by h
+// design units.
+func barBoxes(m mode, fightN int, w, h float32) []ui.Rect {
+	if m == fighting {
+		return ui.FightRow(fightN, w, h)
+	}
+	return planBar(len(build.Palette), w, h).slots
+}
+
+// slotAt gives the slot under a point, in design units, or -1.
+func slotAt(slots []ui.Rect, x, y float32) int {
+	for i, r := range slots {
+		if r.Has(x, y) {
+			return i
+		}
+	}
+	return -1
+}
+
+// pointerFree says whether the pointer is the player's to point with: in
+// third person, on foot, with no button held and no menu open.
+func (g *game) pointerFree(captured bool) bool {
+	return g.third && !g.flying && !captured && !g.inMenu()
+}
+
+// barClick takes the clicks of a frame in third person. A click that began
+// on the build bar is for the bar, not the world: a left click picks the
+// slot, and neither click digs or places. It gives what is left for the
+// world.
+func (g *game) barClick(dig, place bool) (bool, bool) {
+	if g.onSlot == 0 || !(dig || place) {
+		return dig, place
+	}
+	if dig {
+		g.slot = g.onSlot - 1
+	}
+	return false, false
+}
+
+// fightBarClick is barClick for the fighting bar: a left click that began
+// on a skill's slot aims that skill, as its number key does, and never
+// swings; a right click there puts nothing away. A click on the basic
+// attack's slot or the dodge's does nothing. See issue #81.
+func (g *game) fightBarClick(hit, away bool) (bool, bool) {
+	if g.onSlot == 0 || !(hit || away) {
+		return hit, away
+	}
+	if row := fightRow(g.fight.Weapon()); hit && g.onSlot <= len(row) {
+		if sl := row[g.onSlot-1]; sl.kind == skillSlot {
+			g.tryAim(sl.skill)
+		}
+	}
+	return false, false
 }

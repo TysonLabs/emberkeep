@@ -7,6 +7,8 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
 // The stage is where a character stands to be looked at: flat ground with
@@ -40,6 +42,7 @@ uniform vec3 ground;
 uniform float sun; // how much of the sun reaches the stage, from 0 to 1
 out vec4 finalColor;
 // SHADOW
+// GLOW
 void main() {
     vec3 c = ground;
     // A line at every block, and a stronger one through the middle.
@@ -50,6 +53,7 @@ void main() {
     // With no sun, the whole stage is as dark as a shadow.
     float shade = max(figureShade(fragWorld) * shadowTint.a, 1.0 - sun);
     c = mix(c, c * shadowTint.rgb, shade);
+    c = glowLit(fragWorld, c); // a hit's flash, as on the game's land
     finalColor = vec4(c, 1.0);
 }`
 
@@ -57,10 +61,17 @@ type stage struct {
 	floor    rl.Mesh
 	material rl.Material
 	sun      int32
+	ground   int32 // where the floor's colour goes in the shader
+}
+
+// paint sets the colour of the floor, as a share of full brightness for
+// each of red, green and blue.
+func (s *stage) paint(c [3]float32) {
+	rl.SetShaderValue(s.material.Shader, s.ground, c[:], rl.ShaderUniformVec3)
 }
 
 func newStage() (*stage, error) {
-	shader := rl.LoadShaderFromMemory(stageVertexShader, figure.WithShadow(stageFragmentShader))
+	shader := rl.LoadShaderFromMemory(stageVertexShader, glow.With(figure.WithShadow(stageFragmentShader)))
 	plain := rl.LoadMaterialDefault()
 	if shader.ID == 0 || shader.ID == plain.Shader.ID {
 		rl.UnloadMaterial(plain)
@@ -68,9 +79,11 @@ func newStage() (*stage, error) {
 	}
 	s := &stage{floor: rl.GenMeshPlane(stageSide, stageSide, 1, 1), material: plain}
 	s.material.Shader = shader
-	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "ground"), ground[:], rl.ShaderUniformVec3)
+	s.ground = rl.GetShaderLocation(shader, "ground")
+	s.paint(ground)
 	s.sun = rl.GetShaderLocation(shader, "sun")
 	figure.UseShadow(&s.material)
+	glow.Use(shader)
 	return s, nil
 }
 
@@ -79,16 +92,30 @@ type shown struct {
 	cast, draw func()
 	sun        float32
 	// The ground a hit reaches, when the character is in an action that
-	// hits: how far, how wide to each side in radians, and whether the hit
-	// lands at this moment.
-	reach, arc float64
-	hit        bool
+	// hits: how far, how wide to each side in radians or, for a
+	// rectangle, its whole width in blocks, and whether the hit lands at
+	// this moment.
+	reach, arc, wide float64
+	hit              bool
+	// extra draws more on the stage, inside the 3D view, after the
+	// character: the preview of a hit.
+	extra func(lens rl.Camera3D)
+	// glows are the hit's flashes of light that shine on the stage and
+	// the character: none without the preview.
+	glows []glow.Light
+	// ground, if set, draws the floor in place of the flat stage: the
+	// carved ground and its regrowing solid parts (-carved).
+	ground func()
+	// shimmer, if set, draws the carved ground's see-through mend shimmer
+	// and diagnostic overlays, after the figures and before the decals.
+	shimmer func()
 }
 
 // fan marks on the ground how far a hit reaches from a body at the middle
-// of the stage, facing +X. It is bright at the moment the hit lands.
-func fan(reach, arc float64, hit bool) {
-	if !(reach > 0) || !(arc > 0) {
+// of the stage, facing +X: a sector, or a rectangle when wide is set. It
+// is bright at the moment the hit lands.
+func fan(reach, arc, wide float64, hit bool) {
+	if !(reach > 0) || !(arc > 0 || wide > 0) {
 		return
 	}
 	c := rl.NewColor(214, 64, 40, 70)
@@ -96,6 +123,16 @@ func fan(reach, arc float64, hit bool) {
 		c = rl.NewColor(240, 60, 30, 200)
 	}
 	const lift = 0.02 // above the ground, so that it shows
+	if wide > 0 {
+		h := float32(wide / 2)
+		a, b := rl.NewVector3(0, lift, -h), rl.NewVector3(float32(reach), lift, -h)
+		d, e := rl.NewVector3(float32(reach), lift, h), rl.NewVector3(0, lift, h)
+		for _, t := range [][3]rl.Vector3{{a, e, d}, {a, d, b}} {
+			rl.DrawTriangle3D(t[0], t[1], t[2], c) // one side up
+			rl.DrawTriangle3D(t[0], t[2], t[1], c) // and the other
+		}
+		return
+	}
 	const pieces = 24
 	mid := rl.NewVector3(0, lift, 0)
 	edge := func(i int) rl.Vector3 {
@@ -149,23 +186,56 @@ func (s *stage) draw(into rl.RenderTexture2D, who shown, from, at [3]float32) {
 // into the shadow's own picture, so it comes before the view is drawn.
 func (s *stage) light(who shown) {
 	who.cast()
+	glow.Shine(who.glows)
 	rl.SetShaderValue(s.material.Shader, s.sun, []float32{who.sun}, rl.ShaderUniformFloat)
 }
 
 // scene draws the stage and the character on it, seen from a place, into
 // whatever is being drawn into.
 func (s *stage) scene(who shown, from, at [3]float32) {
-	rl.BeginMode3D(rl.Camera3D{
+	s.sceneThrough(who, lens(from, at))
+}
+
+// sceneThrough draws the stage and the character through a camera.
+func (s *stage) sceneThrough(who shown, l rl.Camera3D) {
+	rl.BeginMode3D(l)
+	ground := who.ground
+	if ground == nil {
+		ground = func() { rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity()) }
+	}
+	drawStageLayers(ground, who.draw, who.shimmer,
+		func() { fan(who.reach, who.arc, who.wide, who.hit) },
+		func() {
+			if who.extra != nil {
+				who.extra(l)
+			}
+		})
+	rl.EndMode3D()
+}
+
+// drawStageLayers keeps the playground in the game's world order: the
+// opaque ground and regrowing parts, the figures, the mend shimmer and
+// overlays, then ground shapes and the hit's decals and later effects.
+func drawStageLayers(ground, figures, shimmer, shape, effects func()) {
+	ground()
+	figures()
+	if shimmer != nil {
+		shimmer()
+	}
+	shape()
+	effects()
+}
+
+// lens is the camera the stage is seen through, from a place toward
+// another.
+func lens(from, at [3]float32) rl.Camera3D {
+	return rl.Camera3D{
 		Position:   rl.NewVector3(from[0], from[1], from[2]),
 		Target:     rl.NewVector3(at[0], at[1], at[2]),
 		Up:         rl.NewVector3(0, 1, 0),
 		Fovy:       fieldOfView,
 		Projection: rl.CameraPerspective,
-	})
-	rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity())
-	fan(who.reach, who.arc, who.hit)
-	who.draw()
-	rl.EndMode3D()
+	}
 }
 
 func (s *stage) unload() {
@@ -173,5 +243,19 @@ func (s *stage) unload() {
 	// The shadow's picture belongs to the figure package: it is taken out
 	// of the material so that it is not unloaded with it.
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
+	glow.Forget(s.material.Shader)
 	rl.UnloadMaterial(s.material)
+}
+
+// bladeOf gives what reads the two ends of a held weapon from a pose, for
+// a character at the middle of the stage facing +X (preview.blade), or
+// nil when the hand holds nothing.
+func bladeOf(m *figure.Model, main *figure.Item) func(p pose.Pose) (low, tip [3]float64, ok bool) {
+	if m == nil || main == nil || m.Kind != nil {
+		return nil
+	}
+	return func(p pose.Pose) (low, tip [3]float64, ok bool) {
+		f := figure.Figure{Model: m, Pose: p, Main: main}
+		return f.BladeLine()
+	}
 }
