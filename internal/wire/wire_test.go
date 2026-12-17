@@ -6,6 +6,7 @@ import (
 	"io"
 	"math"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -67,6 +68,13 @@ func messages() []any {
 		proto.Vitals{Who: 3, Health: 100, Most: 100},
 		proto.Dodged{Who: 3, ID: 5, Count: 7, At: 40.85},
 		proto.Embers{Who: 3, Dodges: 9, Embers: 3},
+		proto.Carved{World: proto.Grounds, Seed: 4000000000, Cells: []proto.CarvedCell{
+			{Block: [3]int{99, 7, 96}, Top: 0x00183C3C18000000, Second: 0x0000181800000000},
+			{Block: [3]int{100, 7, 96}, Top: math.MaxUint64, Second: 1},
+		}},
+		proto.Carved{World: proto.Grounds},
+		proto.Healed{World: proto.Grounds, Blocks: [][3]int{{99, 7, 96}, {-1, 0, 2239}}},
+		proto.Healed{},
 		Challenge{Version: proto.Version, Nonce: nonce, Exchange: exchange, Password: true},
 		Challenge{},
 		Join{Version: 2, Name: "Bob", Key: key, Sig: sig, Exchange: exchange, Proof: proof},
@@ -133,20 +141,23 @@ func TestWhatIsNotAMessage(t *testing.T) {
 	long, _ := Append(nil, proto.Player{Who: 1, Name: strings.Repeat("界", proto.MaxName+1)})
 	huge := []byte{tGone, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01}
 	for name, b := range map[string][]byte{
-		"nothing":                 nil,
-		"an unknown kind":         {99, 1, 2, 3},
-		"kind zero":               {0},
-		"a name that is too long": long,
-		"a number over 32 bits":   huge,
-		"a varint with no end":    {tGone, 0x80, 0x80, 0x80},
-		"a flag that is not one":  {tStance, 2},
-		"a stance with no flag":   {tStance},
-		"a strike cut short":      {tStrike, 2, 0, 0, 0},
-		"a stance with more":      {tStance, 1, 0},
-		"a hurt cut short":        {tHurt, 2, 4},
-		"a fade that is not one":  {tVanished, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2},
-		"a wind-up cut short":     {tWindUp, 2, 2, 2, 0, 0, 0, 0},
-		"a kind between the tags": {35},
+		"nothing":                   nil,
+		"an unknown kind":           {99, 1, 2, 3},
+		"kind zero":                 {0},
+		"a name that is too long":   long,
+		"a number over 32 bits":     huge,
+		"a varint with no end":      {tGone, 0x80, 0x80, 0x80},
+		"a flag that is not one":    {tStance, 2},
+		"a stance with no flag":     {tStance},
+		"a strike cut short":        {tStrike, 2, 0, 0, 0},
+		"a stance with more":        {tStance, 1, 0},
+		"a hurt cut short":          {tHurt, 2, 4},
+		"a fade that is not one":    {tVanished, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2},
+		"a wind-up cut short":       {tWindUp, 2, 2, 2, 0, 0, 0, 0},
+		"a kind between the tags":   {35},
+		"a carve with too many":     {tCarved, 2, 0, 0x7f, 0, 0, 0},
+		"a carve with a huge count": {tCarved, 2, 0, 0xff, 0xff, 0xff, 0xff, 0x0f},
+		"a heal with too many":      {tHealed, 2, 3, 0, 0, 0},
 	} {
 		if m, err := Parse(b); !errors.Is(err, ErrMessage) {
 			t.Errorf("%s was read as %#v", name, m)
@@ -187,6 +198,26 @@ func TestWhatIsNotAMessage(t *testing.T) {
 		if r.String() == "" {
 			t.Errorf("reason %d says nothing", r)
 		}
+	}
+}
+
+// TestCarvingIsSmallOnTheWire checks the sizes the network budget is
+// worked out from (design §3.7): about 22 bytes for each carved block of
+// the training grounds and about 6 for each that grows back.
+func TestCarvingIsSmallOnTheWire(t *testing.T) {
+	cell := proto.CarvedCell{Block: [3]int{110, 7, 83}, Top: math.MaxUint64, Second: math.MaxUint64}
+	one, _ := Append(nil, proto.Carved{World: proto.Grounds, Seed: math.MaxUint32, Cells: []proto.CarvedCell{cell}})
+	ten, _ := Append(nil, proto.Carved{World: proto.Grounds, Seed: math.MaxUint32, Cells: slices.Repeat([]proto.CarvedCell{cell}, 10)})
+	if per := (len(ten) - len(one)) / 9; per > 22 {
+		t.Errorf("a carved block takes %d bytes, more than 22", per)
+	}
+	if len(ten) > 240 {
+		t.Errorf("a Carved of 10 blocks takes %d bytes, more than 240", len(ten))
+	}
+	heal1, _ := Append(nil, proto.Healed{World: proto.Grounds, Blocks: [][3]int{{110, 7, 83}}})
+	heal2, _ := Append(nil, proto.Healed{World: proto.Grounds, Blocks: [][3]int{{110, 7, 83}, {110, 7, 83}}})
+	if per := len(heal2) - len(heal1); per > 6 {
+		t.Errorf("a healed block takes %d bytes, more than 6", per)
 	}
 }
 

@@ -635,6 +635,17 @@ How a hit looks and feels is kept in the files of `data/effects/`:
 - `marks.json` (#204): the swing's trail, the slam's crack ring and
   ripple, the Cinderhound's scorch and embers, a creature's defeat, and
   what each effects quality keeps of them.
+- `carve.json` (#203): carving the floor of a combat place: how many
+  layers each material gives to a light and a heavy hit (`materials`),
+  each move's footprint as zones (`moves`: an `ellipse` with `ahead`,
+  `right`, `along` and `across` radii, or a `path` with a `width` over
+  the `last` blocks of a creature's travel, each with its `layers`), the
+  caps and protected spots of each place (`grounds`, `dungeon`,
+  `most_blocks_per_chunk`), the regrow times (`regrow`), how often grown
+  back blocks are told (`healed_batch_ms`) and the network budget
+  (`budget`). The server reads it when it starts: the game's own server
+  takes it from `-data` then, a separate server always uses the built-in
+  file. See "Carving" in [Architecture](architecture.md).
 
 The game and the playground are built with them. "Combat impact" in the
 [user interface standards](ui.md) says what each effect does.

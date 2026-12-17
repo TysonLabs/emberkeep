@@ -799,10 +799,28 @@ scorch and embers and a creature's defeat (#204; see "Marks").
   slam alone never shows stage 3. A crack stays 20 s from its last slam,
   as long as a chip takes to mend, and fades over its last 800 ms, as
   long as the mend shimmer. At most 96 at once; the oldest go first.
+- **Carving** (#203, `internal/carve`, `data/effects/carve.json`): in the
+  training grounds the server really takes the top layers off the floor.
+  One layer is 1/8 block. The swing takes 1 layer in a 0.25 block disc
+  under the blade's tip (1.6 blocks ahead, 0.4 to the left). The slam
+  takes 2 layers in an ellipse 1.0 × 0.75 block round the middle of its
+  strip and 1 layer out to 1.75 × 1.25 block (radii, along × across),
+  inside the strip. The Sproutling's landing takes 1 layer in a 0.5
+  block disc. The Cinderhound's skid takes 1 layer in a furrow 0.5 block
+  wide over the last 1.5 blocks of its slide. A column is never more than
+  2 layers deep. Sand, dirt and grass carve on every hit; stone only on
+  the slam. The arrival pad (3 blocks round it), the target's place
+  (1 block) and the wall never carve. Each game puts the carves in its
+  copy of the grounds and draws the chunks again. The ground grows back
+  20 s after the last carve on a block, never under an enemy telegraph,
+  and all at once when a run ends or the grounds empty: today it is whole
+  again at once. The cracks above still show as well. Telegraphs stay flat
+  at the block-top plane over carved ground.
 - `-slam` (with `-screenshot -fight`) takes a picture just after a slam.
   The fighting bar then shows the slam's wait.
 - **Not built:** the massive hit (nothing makes one yet), the light hit's
-  stage 1 crack, real chips that mend, the mend shimmer, the Brambleback
+  stage 1 crack, the carved ground's regrow animation and the mend
+  shimmer (#203 part 2: until then it is whole again at once), the Brambleback
   roll's pieces (its attack is off; its emitter is in the data with 30
   pieces, not 4 for each block rolled), and sounds.
 - **In the data, not yet in the game** (#206): the swing's tip on stone

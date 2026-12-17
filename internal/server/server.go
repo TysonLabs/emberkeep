@@ -19,6 +19,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -91,8 +92,9 @@ type Server struct {
 	things []*thing // what is in the worlds that is not a player
 	lastID int      // the ID of the newest thing
 
-	grounds *world.World // the training grounds, beside the land
-	dummy   *thing       // the target to practise on, in the grounds
+	grounds *world.World  // the training grounds, beside the land
+	dummy   *thing        // the target to practise on, in the grounds
+	carving *carve.Ground // what hits have carved in the grounds (carving.go)
 
 	spar      *run // the sparring run of the grounds, or nil
 	runs      int  // how many runs have started: the number of the last
@@ -249,8 +251,12 @@ func (s *Server) Leave(who int) {
 	s.leaveRun(p) // after p.here: they are told nothing more
 	s.tell(p, proto.Gone{Who: who})
 	// A player always comes back on the land, where they stood on it.
+	was := p.in
 	p.pos, p.yaw = p.onLand()
 	p.in = proto.Land
+	if was == proto.Grounds {
+		s.groundsLeft()
+	}
 }
 
 // Events gives what the server has to tell a player since the last call,

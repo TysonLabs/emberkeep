@@ -52,7 +52,8 @@ Stop it with Ctrl-C. It saves the world before it ends.
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
 version is protocol 5, which adds the seed that makes every game show the
-same debris from a blow. Protocol 4 added Sparring. A game with another
+same debris from a blow, and the carving of the training grounds' floor
+(`Carved` and `Healed`). Protocol 4 added Sparring. A game with another
 protocol is refused when it joins, with "the game and the server are
 different versions: update both".
 
@@ -96,6 +97,12 @@ What a player sees of the others: where they stand and walk, and every
 block they place or break, as it happens. Every player looks the same for
 now, and no names are shown above them; the top left of the screen lists
 who is here.
+
+In the training grounds, hits carve the top of the floor: every player
+there sees the same carves, and a player who arrives later sees those
+already made. The floor grows back by itself and is never saved. At most
+20 carves a second, about 4 KB, are sent to the players there. See
+"Carving" in the [architecture](architecture.md).
 
 ## Who the players are
 

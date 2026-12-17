@@ -14,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	playerkey "github.com/TysonLabs/emberkeep/internal/identity"
@@ -225,6 +226,20 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				// What was to be drawn again was of the old world.
 				named, differs = nil, false
 				g.sparReset()
+			}
+		case proto.Carved:
+			// The server carved the ground of the world the game is in:
+			// put the blocks as it says, and draw their chunks again.
+			if e.World == g.at.realm {
+				if changed := carve.Apply(g.valley, e.Cells); len(changed) > 0 {
+					named, differs = append(named, carve.Chunks(changed)...), true
+				}
+			}
+		case proto.Healed:
+			if e.World == g.at.realm {
+				if changed := carve.Heal(g.valley, e.Blocks); len(changed) > 0 {
+					named, differs = append(named, carve.Chunks(changed)...), true
+				}
 			}
 		case proto.Thing:
 			g.sees(e)
