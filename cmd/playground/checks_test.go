@@ -231,6 +231,7 @@ func TestTheEdgePathFollowsATurningBase(t *testing.T) {
 	wantFigure := *who
 	wantFigure.Pose = mo.anim.Pose()
 	wantFigure.Yaw = float32(mo.anim.Facing())
+	wantFigure.X, wantFigure.Z = float32(mo.body[0]), float32(mo.body[1]) // where the blow's step has carried the body (#235)
 	want, _, _ := wantFigure.Blade()
 	if d := math.Sqrt((got[0]-want[0])*(got[0]-want[0]) + (got[1]-want[1])*(got[1]-want[1]) + (got[2]-want[2])*(got[2]-want[2])); d > 1e-6 {
 		t.Errorf("the tracer's turning-base tip is %v, want %v (gap %v)", got, want, d)

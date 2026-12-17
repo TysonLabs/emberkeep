@@ -113,6 +113,14 @@ type Input struct {
 	Yaw            float64 // facing direction in radians; 0 looks along +X
 	Jump, Sprint   bool
 	Roll           bool // start a dodge roll, if one is allowed now
+	// Push is a blow's forward step this tick, in blocks along x and z
+	// (#235). It moves the body on the ground through the same collision
+	// as walking: it stops at walls and slides along them, and it never
+	// climbs. A tick of it that would leave the body over a drop taller
+	// than PushDrop blocks is not made. It does nothing during a roll, in
+	// water or in the air.
+	Push     [2]float64
+	PushDrop float64
 }
 
 // solid reports whether a cell stops the player. The world's floor and its
@@ -209,6 +217,11 @@ func usable(in Input) Input {
 			return Input{Jump: in.Jump, Sprint: in.Sprint, Roll: in.Roll}
 		}
 	}
+	for _, v := range []float64{in.Push[0], in.Push[1], in.PushDrop} {
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			in.Push, in.PushDrop = [2]float64{}, 0
+		}
+	}
 	in.Forward = clamp(in.Forward, -1, 1)
 	in.Right = clamp(in.Right, -1, 1)
 	return in
@@ -300,6 +313,9 @@ func (p *Player) Step(w *world.World, in Input) {
 	}
 	p.lift *= liftKept
 	p.walk(w, p.Vel[0]*Tick, p.Vel[2]*Tick, p.OnGround || p.Swimming)
+	if p.OnGround && !p.Swimming && p.rolling == 0 {
+		p.push(w, in.Push, in.PushDrop)
+	}
 
 	// Walking off a ledge no taller than a step: go straight down onto the
 	// ground below instead of falling to it. Downhill is then as smooth as
@@ -312,6 +328,28 @@ func (p *Player) Step(w *world.World, in Input) {
 		} else {
 			p.Pos, p.OnGround = edge, false // a real drop: fall
 		}
+	}
+}
+
+// push makes a blow's forward step for one tick: slid along each axis
+// like walking, so a wall stops it and it slides along the wall, but
+// without walking's climb onto a step. If the body would then stand over a
+// drop taller than drop blocks, the tick's step is not made: the body
+// stays at the edge.
+func (p *Player) push(w *world.World, d [2]float64, drop float64) {
+	if d == [2]float64{} {
+		return
+	}
+	start := p.Pos
+	p.slide(w, 0, d[0])
+	p.slide(w, 2, d[1])
+	if supported(w, p.Pos) {
+		return
+	}
+	below := *p
+	below.slide(w, 1, -math.Max(0, drop))
+	if !supported(w, below.Pos) {
+		p.Pos = start
 	}
 }
 

@@ -443,7 +443,12 @@ the top left says which.
   at the tip and points along the edge, 0.12 of a block long. Ticks far
   apart show a fast blade; a tick that turns away from the path shows a
   blade that is not aimed where it travels. An action is traced from its
-  start to its end; a stance or a stride once round.
+  start to its end; a stance or a stride once round. A blow that steps
+  the body forward (#235) also draws the body's path on the ground: a
+  thick green line from where the feet began to where the step leaves
+  them, with a dot at each end. The body moves with the step, as it does
+  in the game, from `step` in `data/movement/fluidity.json`. The hit's
+  preview on the ground (`-vfx`) and the dummy stay where they were.
 - **Edge against the path** (#220): with paths on, the line under the
   top-left words says the angle between the edge and the way the tip
   travels at the moment shown: *edge vs path: 12°*. 0° is the edge

@@ -66,6 +66,7 @@ func (g *game) changeMode() {
 	g.taps = [2]view.Tap{}
 	g.repeat = 0
 	g.chain.Clear() // a press kept in fighting mode is dropped when it is left
+	g.stepping.Stop()
 	g.changingMode = true
 	g.tell(proto.Stance{Fighting: g.mode == fighting})
 }
@@ -138,7 +139,11 @@ func (g *game) strikeBlow(skill, step int, chained bool) bool {
 	}
 	g.strikes++
 	g.blowSeed = blowSeed(g.at.realm, me, n, g.strikes)
-	g.tell(proto.Strike{Skill: n, Combo: step, Yaw: g.turned, Seed: g.blowSeed})
+	// The blow keeps the way the body faced as it began: it steps that way
+	// and the server judges it that way, however the body turns after.
+	g.blowYaw = g.turned
+	g.stepping = combat.StepFor(fluidity.Tuned(), s.Act, n == 0, step, g.blowYaw)
+	g.tell(proto.Strike{Skill: n, Combo: step, Yaw: g.blowYaw, Seed: g.blowSeed})
 	g.blow = n
 	if n == 0 {
 		g.step = step
@@ -206,7 +211,8 @@ func (g *game) rollCancels() {
 	// the takeover at the tick where the roll starts: entering water can
 	// end a roll on a later tick of the same frame, before animate sees it.
 	g.anim.Tuck()
-	g.chain.Clear() // a roll drops the press kept for the next blow (#235)
+	g.chain.Clear()   // a roll drops the press kept for the next blow (#235)
+	g.stepping.Stop() // and stops the blow's step where the body is
 	if g.mode == fighting && combat.CancelOpen(g.going(), fluidity.Tuned()) {
 		// In the late-recovery window the roll also ends the blow at once,
 		// so its timer holds nothing more. Its hit has landed: it stays.
@@ -402,7 +408,7 @@ func (g *game) hurts(e proto.Hurt) {
 			m = impact.MoveSlamTarget
 		}
 		g.thrown.Emit(impact.Hit{Move: m, Seed: blowSeed(g.at.realm, me, g.blow, g.strikes), At: t.pos, From: g.player.Pos,
-			Facing: g.turned, Danger: g.danger()})
+			Facing: g.blowYaw, Danger: g.danger()})
 	}
 }
 
@@ -505,18 +511,20 @@ func (g *game) cover() *impact.Shape {
 	var shape *pose.Action
 	var colour rl.Color
 	pale := float32(impact.EdgeWidth) // the normal line while a skill is aimed
+	yaw := g.turned
 	if act, _, _, since := g.anim.Acting(); act != nil && act.Reach > 0 && !g.anim.Tucked() {
 		// A blow a dodge roll cancelled shows no shape (#202).
 		// The blow starts when the skill is released: its pale line
 		// flashes then (issue #167).
 		shape, colour = act, impact.WithShare(impact.Friendly, impact.FillShare(since, act.HitTime()))
 		pale = impact.PaleWidth(since)
+		yaw = g.blowYaw // the blow under way reaches the way it faced as it began
 	} else if s, _ := g.fight.Aimed(); s != nil {
 		shape, colour = s.Act, impact.WithShare(impact.Friendly, impact.AimFill)
 	} else {
 		return nil
 	}
-	out := g.coverAt([3]float64{g.eye[0], g.eye[1] - physics.EyeHeight, g.eye[2]}, g.turned, shape, long)
+	out := g.coverAt([3]float64{g.eye[0], g.eye[1] - physics.EyeHeight, g.eye[2]}, yaw, shape, long)
 	out.Colour, out.Pale = colour, pale
 	return out
 }
