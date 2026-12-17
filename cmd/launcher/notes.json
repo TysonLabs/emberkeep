@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.5.2",
+    "date": "2026-12-17",
+    "title": "Fighting feels smooth!",
+    "new": [
+      "Click again while you swing, and your hero swings right back the other way! Keep clicking to keep the swings coming, with the same button.",
+      "Each swing and Shield slam takes a little step forward into the hit."
+    ],
+    "better": [
+      "Clicked a little early? The game remembers your click and swings as soon as it can.",
+      "After a hit lands, start walking or roll away to finish the move early.",
+      "In fighting mode your hero looks and turns toward your mouse pointer while the legs keep walking.",
+      "Your hero leans into a run, leans back to stop, and bends a little after a landing or a roll."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: everyone must update to 0.5.2 to play together, and servers must update too. You still cannot start a swing during a dodge roll."
+  },
+  {
     "version": "0.5.1",
     "date": "2026-12-17",
     "title": "A sharper swing and a bigger slam!",

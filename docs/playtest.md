@@ -14,6 +14,35 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 0.5.2
+
+**Smoother fighting** (#235). All the timings are starting values that
+design will tune, so tell us how they feel.
+
+- **Combo.** Click, then click again late in the swing: your hero swings
+  back the other way (slash-back), then forward again. In third person
+  slash-back uses design's draft move. In first person it replays the
+  swing for now.
+- **Early clicks.** Click a little before the swing allows it. The game
+  keeps the click and swings as soon as it can.
+- **Forward step.** Each swing and Shield slam steps forward a little.
+  Try it next to a wall and at the edge of a drop: it should stop, never
+  push you into a wall or off a tall drop.
+- **Finish early.** After a hit lands, start walking or roll. The move
+  ends at once.
+- **Aim.** In third person in fighting mode, move the mouse pointer while
+  you walk. The chest and head turn toward it and the legs keep walking.
+  Standing still, the whole body turns. A swing or slam goes toward the
+  pointer.
+- **Leans.** Start running, stop, turn, land a jump and come out of a
+  roll. Your hero leans and bends a little. First person has no extra
+  camera movement.
+- **Rolls stay the same.** You cannot start a swing during a roll, a roll
+  before the hit stops it, and a Shield slam you roll out of keeps its
+  cooldown ready.
+
+Everyone, servers too, must update to 0.5.2 to play together.
+
 ## What to try in 0.5.1
 
 **The new melee moves** (#232). Damage, reach and timing are the same as
