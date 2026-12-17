@@ -530,7 +530,10 @@ shows as the game shows it: the Sproutling's 10 pieces in the middle of
 its circle and 8 puffs round its edge, from its hit; the Cinderhound's
 scorch along its strip from the start of its travel, its 12 pieces where
 its lunge ends, sprayed back, and its embers for 1.4 s from its hit,
-drawn over the telegraph.
+drawn over the telegraph. `-at` for the Ember Lunge goes on past its recovery until 2 s after
+its scorch is gone (9800 ms), so the scorch's fade can be seen: each part
+stays 6 s from when it is laid, then fades over 1 s, as in
+`-vfx lunge -material sand -at 6000,7000,8000,9000`.
 
 **A player's hit under an enemy's telegraph.** `-telegraph` with the hit
 preview (`-vfx slam -telegraph`) lays a Cinderhound's Ember Lunge strip

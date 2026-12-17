@@ -36,7 +36,8 @@ func TestWrongMarksAreRefused(t *testing.T) {
 		{"a bad colour", `"inner_colour": "#FFF4DC"`, `"inner_colour": "cream"`, "trail.inner_colour"},
 		{"a ring band past the ring", `"radius_blocks": 1.45`, `"radius_blocks": 3`, "crack_ring.rings[3].radius_blocks is 3"},
 		{"a bounce above the lift", `"bounce_blocks": 0.01`, `"bounce_blocks": 0.5`, "ripple.bounce_blocks"},
-		{"a fade longer than the stay", `"fade_ms": 1000`, `"fade_ms": 9000`, "scorch.fade_ms is 9000"},
+		{"a scorch fade past a minute", `"fade_ms": 1000`, `"fade_ms": 90000`, "scorch.fade_ms is 90000"},
+		{"a ripple that ends before a square's own lift", `"end_ms": 258`, `"end_ms": 100`, "ripple.end_ms is 100"},
 		{"embers of another kind", `"kind": "ember"`, `"kind": "dust"`, `embers.emitter.kind is "dust"`},
 		{"an ember in the defeat", `"kind": "sparkle"`, `"kind": "ember"`, "an ember rises only"},
 		{"Low above High", `"embers_on_screen": 32`, `"embers_on_screen": 99`, "low keeps more than high"},
@@ -103,15 +104,17 @@ func TestASlamRipplesTheGroundOutward(t *testing.T) {
 	}
 	var e Effects
 	e.Slam(slamAt(1, world.Sand))
-	// The squares by the middle are reached first; one 3 blocks out at
-	// 12 blocks a second about 240 ms later.
-	e.Pass(0.065)
-	if mid, far := e.LiftAt(3.1, 0.1), e.LiftAt(0.1, 0.1); !(mid > 0.05) || far != 0 {
-		t.Errorf("65 ms in, the middle is lifted %v and the far end %v; want the middle up, the far end not yet", mid, far)
+	// The squares by the middle are reached first. The far end, 3 blocks
+	// out, would be reached 250 ms later at 12 blocks a second, too late
+	// to end by end_ms, so the wave goes out faster: it reaches the far
+	// end by 78 ms (258 less the square's own 180 ms).
+	e.Pass(0.02)
+	if mid, far := e.LiftAt(3.1, 0.1), e.LiftAt(0.1, 0.1); !(mid > 0.03) || far != 0 {
+		t.Errorf("20 ms in, the middle is lifted %v and the far end %v; want the middle up, the far end not yet", mid, far)
 	}
-	e.Pass(0.22)
-	if mid, far := e.LiftAt(3.1, 0.1), e.LiftAt(0.1, 0.1); mid != 0 || !(far > 0.05) {
-		t.Errorf("285 ms in, the middle is lifted %v and the far end %v; want the middle still, the far end up", mid, far)
+	e.Pass(0.175)
+	if mid, far := e.LiftAt(3.1, 0.1), e.LiftAt(0.1, 0.1); mid != 0 || !(far > 0) {
+		t.Errorf("195 ms in, the middle is lifted %v and the far end %v; want the middle still, the far end up", mid, far)
 	}
 	e.Pass(1)
 	if _, w, _, _ := e.Marks(); w != 0 {
@@ -127,7 +130,8 @@ func TestASlamRipplesTheGroundOutward(t *testing.T) {
 
 // The scorch grows along the strip as the hound travels, its speckles
 // cool from orange to the scorch's brown over 1 s after they are laid,
-// it stays 6 s, and a cut-short lunge stops it where it is.
+// it goes once its last part has stayed and faded, and a cut-short lunge
+// stops it where it is.
 func TestTheScorchGrowsCoolsAndStops(t *testing.T) {
 	var e Effects
 	e.Scorch(5, 3, [3]float64{}, 0, 4, 0.1, 0.25)
@@ -150,9 +154,9 @@ func TestTheScorchGrowsCoolsAndStops(t *testing.T) {
 	if hot.R < cool.R || cool.R != brown.R || hot == brown || speck.R < hot.R {
 		t.Errorf("a speckle is %v hot and %v cooled; want orange cooling to %v", hot, cool, brown)
 	}
-	e.Pass(4)
+	e.Pass(6)
 	if _, _, s, _ := e.Marks(); s != 0 {
-		t.Error("the scorch is still there after 6 s")
+		t.Error("the scorch is still there after its last part stayed and faded")
 	}
 
 	var cut Effects
@@ -305,7 +309,8 @@ func TestADefeatShrinksAndPuffs(t *testing.T) {
 
 // The trail lays a piece each time the blade moves while laying, each
 // lasting 120 ms; its inner edge is 0.18 blocks along the blade from the
-// tip. Low keeps half the pieces, Off none.
+// tip, but never more than 60% of the blade. Low keeps half the pieces,
+// Off none.
 func TestTheTrailFollowsTheBlade(t *testing.T) {
 	defer SetQuality(High)
 	follow := func(tr *Trail, n int) {
@@ -322,6 +327,16 @@ func TestTheTrailFollowsTheBlade(t *testing.T) {
 	p := tr.points[0]
 	if d := math.Hypot(p.outer[0]-p.inner[0], p.outer[2]-p.inner[2]); math.Abs(d-0.18) > 1e-9 {
 		t.Errorf("the trail is %v wide at the tip, want 0.18", d)
+	}
+	// Both numbers are marks.json's, and on a short blade (0.2 blocks) the
+	// trail covers no more than its last 60%: 0.12 blocks.
+	if tw := tunedMarks.Trail; tw.TipWidthBlocks != 0.18 || tw.BladeShare != 0.6 {
+		t.Errorf("marks.json gives the trail %v blocks and %v of the blade, want 0.18 and 0.6", tw.TipWidthBlocks, tw.BladeShare)
+	}
+	var short Trail
+	short.Follow(1.0/120, true, [3]float64{0, 1, 0}, [3]float64{0.2, 1, 0})
+	if q := short.points[0]; math.Abs(q.outer[0]-q.inner[0]-0.12) > 1e-9 {
+		t.Errorf("on a 0.2 block blade the trail is %v wide, want 0.12", q.outer[0]-q.inner[0])
 	}
 	tr.Follow(0.115, false, [3]float64{}, [3]float64{})
 	if tr.Pieces() == 0 || tr.Pieces() == 10 {
@@ -417,4 +432,123 @@ func TestACrackRingStaysWithItsCrater(t *testing.T) {
 	if len(plain.rings) != 0 {
 		t.Error("a ring with no ground to follow outstayed its time")
 	}
+}
+
+// Each part of the scorch stays 6 s at full strength from when it is laid
+// (550 to 800 ms of the lunge), then fades over 1 s more: the first part
+// starts to fade at 6550 ms and is gone at 7550 ms, and the last part,
+// laid at 800 ms, is gone at 7800 ms, when the streak goes (#204).
+func TestEachPartOfTheScorchStaysThenFades(t *testing.T) {
+	if sc := tunedMarks.Scorch; sc.StayMS != 6000 || sc.FadeMS != 1000 {
+		t.Fatalf("marks.json gives the scorch stay %v ms and fade %v ms, want 6000 and 1000", sc.StayMS, sc.FadeMS)
+	}
+	const travel, hit = 0.55, 0.8 // the lunge's travel and hit, from its start
+	var e Effects
+	e.Scorch(5, 3, [3]float64{}, 0, 4, travel, hit-travel)
+	at := 0.0
+	to := func(t float64) *scorch { e.Pass(t - at); at = t; return &e.scorches[0] }
+	shares := func(s *scorch) (first, last float64, n int) {
+		first, last = -1, -1
+		s.pieces(func(from, to, share float64) {
+			if from == 0 {
+				first = share
+			}
+			if to >= s.length-1e-9 {
+				last = share
+			}
+			n++
+		})
+		return first, last, n
+	}
+	for _, c := range []struct {
+		at          float64
+		first, last float64 // -1: that part is gone
+	}{
+		{1, 1, 1},
+		{6.5, 1, 1},       // nothing fades in the 6 s
+		{6.8, 0.75, 1},    // the first part fades from 6550 ms; the last is whole until 6800 ms
+		{7.05, 0.5, 0.75}, // the first half faded
+		{7.3, 0.25, 0.5},
+		{7.6, -1, 0.2},   // the first part gone at 7550 ms
+		{7.79, -1, 0.01}, // the last nearly gone at 7800 ms
+	} {
+		first, last, _ := shares(to(c.at))
+		// a piece's middle was laid a little after its start: its share
+		// is that much ahead
+		if math.Abs(first-c.first) > 0.04 || math.Abs(last-c.last) > 0.04 {
+			t.Errorf("at %v s the first part is %v and the last %v, want %v and %v", c.at, first, last, c.first, c.last)
+		}
+	}
+	if _, _, s, _ := e.Marks(); s != 1 {
+		t.Fatal("the scorch is gone before 7800 ms")
+	}
+	e.Pass(7.81 - at)
+	if _, _, s, _ := e.Marks(); s != 0 {
+		t.Error("the scorch is still there after 7800 ms")
+	}
+	// Each part's own clock: whole for the stay, then a straight fade.
+	for _, c := range []struct{ since, want float64 }{{0, 1}, {6, 1}, {6.25, 0.75}, {7, 0}, {9, 0}} {
+		if got := scorchShare(c.since+0.1, 0.1); math.Abs(got-c.want) > 1e-9 {
+			t.Errorf("%v s after it is laid a part is %v, want %v", c.since, got, c.want)
+		}
+	}
+}
+
+// The slam's ripple ends by about 620 ms after the slam starts: the last
+// square finishes its 40 ms up, 80 ms down and bounce by end_ms after
+// the 362 ms hit, wherever it lies in the 6 by 3 strip (#204).
+func TestTheRippleEndsBy620ms(t *testing.T) {
+	rp := tunedMarks.Ripple
+	if rp.UpMS != 40 || rp.DownMS != 80 || rp.SpeedBlocksS != 12 {
+		t.Fatalf("ripple %+v: the design's per-square times have changed", rp)
+	}
+	var e Effects
+	e.Slam(slamAt(1, world.Sand))
+	w := &e.ripples[0]
+	if w.last > rp.EndMS/1000+1e-9 {
+		t.Errorf("the ripple ends %v s after the hit, want by %v", w.last, rp.EndMS/1000)
+	}
+	far := 0.0
+	for _, q := range w.squares {
+		far = math.Max(far, q.d)
+	}
+	// The last square is still lifted just before it ends, and nothing
+	// is lifted after. The renderer uses the same accelerated clock as
+	// LiftAt; at the configured 12 blocks a second this far square would
+	// not have been reached yet.
+	own := (rp.UpMS + rp.DownMS + rp.BounceMS) / 1000
+	e.Pass(far/w.speed + 0.04)
+	if got := w.liftAt(far); got <= 0 {
+		t.Errorf("the rendered far square is lifted %v as the accelerated wave reaches it, want above zero", got)
+	}
+	if slow := rippleLift(w.age - far/rp.SpeedBlocksS); slow != 0 {
+		t.Fatalf("test setup: at 12 blocks a second the far square is already lifted %v", slow)
+	}
+	if lifted := liftedSquares(&e, w.side); lifted == 0 {
+		t.Error("no square is lifted as the wave reaches the far end")
+	}
+	e.Pass(own)
+	if lifted := liftedSquares(&e, w.side); lifted != 0 {
+		t.Errorf("%d squares are still lifted after the ripple's end", lifted)
+	}
+	// A short shape keeps the design's 12 blocks a second.
+	small := &Shape{Side: Step, Squares: [][3]float32{{0, 8, 0}, {0.5, 8, 0}}}
+	var s Effects
+	s.Ripple(small, [3]float64{0.25, 8, 0.25}, nil)
+	if got := s.ripples[0].speed; got != 12 {
+		t.Errorf("a short ripple goes out at %v blocks a second, want 12", got)
+	}
+}
+
+// liftedSquares counts the squares of every ripple lifted now.
+func liftedSquares(e *Effects, side float32) int {
+	n := 0
+	for _, w := range e.ripples {
+		for _, q := range w.squares {
+			if e.LiftAt(float64(q.x)+float64(side)/2, float64(q.z)+float64(side)/2) > 0 {
+				n++
+			}
+		}
+	}
+	return n
 }

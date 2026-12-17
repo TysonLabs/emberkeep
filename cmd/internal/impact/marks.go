@@ -84,6 +84,11 @@ type RippleFile struct {
 	DownMS       float64 `json:"down_ms"` // ease-in back down
 	BounceBlocks float64 `json:"bounce_blocks"`
 	BounceMS     float64 `json:"bounce_ms"`
+	// EndMS is the latest the last square finishes, from the hit: its up,
+	// down and bounce come after the wave reaches it, so a wave that would
+	// reach the farthest square too late goes out faster than
+	// SpeedBlocksS (#204).
+	EndMS float64 `json:"end_ms"`
 }
 
 // ScorchFile is the streak the Cinderhound's lunge burns on the ground
@@ -98,8 +103,12 @@ type ScorchFile struct {
 	SpeckleBlocks float64 `json:"speckle_blocks"`
 	SpeckleColour string  `json:"speckle_colour"`
 	CoolMS        float64 `json:"cool_ms"`
-	StayMS        float64 `json:"stay_ms"` // how long it stays from its start
-	FadeMS        float64 `json:"fade_ms"` // the end of its stay it fades over
+	// Each part of the streak stays StayMS at full strength from when it
+	// is laid, and then fades over FadeMS: the fade comes after the stay,
+	// not in it (#204). Unlike the crack ring's, whose fade is the end of
+	// its stay.
+	StayMS float64 `json:"stay_ms"`
+	FadeMS float64 `json:"fade_ms"`
 }
 
 // EmbersFile is the embers that rise from the Cinderhound's paws during
@@ -209,6 +218,7 @@ func (f *MarksFile) check() error {
 	amount("ripple.down_ms", r.DownMS, 1, 10000)
 	amount("ripple.bounce_blocks", r.BounceBlocks, 0, r.LiftBlocks)
 	amount("ripple.bounce_ms", r.BounceMS, 0, 10000)
+	amount("ripple.end_ms", r.EndMS, r.UpMS+r.DownMS+r.BounceMS+1, 20000)
 
 	s := f.Scorch
 	colour("scorch.colour", s.Colour)
@@ -221,7 +231,7 @@ func (f *MarksFile) check() error {
 	amount("scorch.speckle_blocks", s.SpeckleBlocks, 0, 1)
 	amount("scorch.cool_ms", s.CoolMS, 0, 60000)
 	amount("scorch.stay_ms", s.StayMS, 1, 600000)
-	amount("scorch.fade_ms", s.FadeMS, 0, s.StayMS)
+	amount("scorch.fade_ms", s.FadeMS, 0, 60000)
 
 	e := f.Embers
 	amount("embers.from_ms", e.FromMS, 0, 10000)

@@ -867,7 +867,7 @@ body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
 | Cinderhound skid | 12 | where its travel ends | back along its path, ±25° | 1 | 1000 ms (300) |
 | Brambleback roll | 30 (in the data; its attack is off) | its sides | ±40° | 1 | 1200 ms (400) |
 | A hit on a target | 2 white puffs | the target | | | |
-| Dodge | 3 puffs at the start, 0.4 behind the feet; 2 at the end, at the feet | | | | 450 ms |
+| Dodge | 3 puffs at the start, 0.4 behind the feet; 2 at the end, at the feet. Each grows from 0.8 to 1.3 blocks at 85% and rises 0.2 blocks, in the colour of the ground's tile, so it reads as dust kicked up (#204) | | | | 450 ms |
 
 - **A piece** is a cube 0.125 block across, in the colour of the top of
   the block it came from (`atlas.Average`), ±8% brightness each, with
@@ -954,14 +954,22 @@ from `data/effects/marks.json` (`marks.go`).
 - **The slam's ripple.** From the hit, the tops of the slam's squares
   lift 0.08 blocks as a wave goes out from the middle at 12 b/s: up in
   40 ms (ease-out), down in 80 ms (ease-in), then a 0.01 bounce over
-  60 ms. It is only drawn: nothing in the world moves, and the cracks and
-  the flash lift with it. Off draws no ripple.
+  60 ms, each after the wave reaches it. The last square finishes by
+  258 ms after the hit, so by about 620 ms after the slam starts (its
+  hit is at 362 ms): a wave that would reach the farthest square too
+  late goes out faster. The slam's 6 by 3 strip reaches its far corners
+  about 3 blocks out by 78 ms, about 39 b/s (#204). It is only drawn:
+  nothing in the world moves, and the cracks and the flash lift with
+  it. Off draws no ripple.
 - **The Cinderhound's scorch.** From the start of its travel (550 ms) to
   its hit (800 ms) a `#3A2A22` streak at 45%, 0.9 blocks wide, grows
   along its strip behind it. 24 `#FF8A24` speckles in it cool to the
-  streak's colour over 1 s from when each is laid. It stays 6 s from the
-  start of the travel and fades over its last 1 s. A lunge cut short in
-  its wind-up stops its scorch where it is.
+  streak's colour over 1 s from when each is laid. Each part of the
+  streak, and each speckle, stays 6 s at full strength from when it is
+  laid, then fades over 1 s more (#204). So the first part starts to
+  fade at 6550 ms of the attack and is gone at 7550 ms, and the last
+  part, laid at 800 ms, is gone at 7800 ms. A lunge cut short in its
+  wind-up stops its scorch where it is.
 - **The Cinderhound's embers.** From its hit for 1.4 s (800 to 2200 ms
   of the attack), 2 embers every 100 ms rise from where the hound is, at
   1 b/s, drifting up to 0.3 b/s to the side. Each lives 600 ms and cools
