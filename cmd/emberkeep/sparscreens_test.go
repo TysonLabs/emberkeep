@@ -789,6 +789,35 @@ func TestTheDownedSitLowersSwaysAndGetsUp(t *testing.T) {
 	}
 }
 
+func TestTheDownedFeetStayOnTheGroundWhileSitting(t *testing.T) {
+	stand := pose.Pose{Body: pose.Standard, Hips: pose.Standard.HipHeight()}
+	for _, share := range []float64{0.1, 0.25, 0.5, 0.75, 1} {
+		sat := downPose(stand, share, 0)
+		for side, sole := range sat.Soles() {
+			if math.Abs(sole) > 1e-9 {
+				t.Errorf("at share %v, sole %d is %v blocks above the ground", share, side, sole)
+			}
+		}
+	}
+	// A down can start before the animator has settled from a long stride.
+	stride := pose.Pose{Body: pose.Standard, Hip: [2]float64{-1.2, -1.2}}
+	before := stride.Soles()
+	stride.Hips -= min(before[0], before[1])
+	sat := downPose(stride, 0.75, 0)
+	for side, sole := range sat.Soles() {
+		if sole < -1e-9 {
+			t.Errorf("a stride put sole %d %v blocks through the ground", side, -sole)
+		}
+	}
+}
+
+func TestGettingUpReversesTheSwayFromWhereItWas(t *testing.T) {
+	down, up := 10.0, 10.0+swayLoop/4 // Up arrives at the positive peak.
+	if got, want := fallSway(up+downOut/2, down, up, 0.5, true, false), swayMost/2; math.Abs(got-want) > 1e-9 {
+		t.Errorf("halfway up the sway is %v, want %v", got, want)
+	}
+}
+
 func TestTheDownedBodySitsInBothViews(t *testing.T) {
 	g, _ := sparrer()
 	g.sparUI.clock.now = 20

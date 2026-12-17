@@ -68,6 +68,16 @@ func swayAngle(now, down, share float64, still bool) float64 {
 	return swayMost * share * math.Sin(2*math.Pi*(now-down)/swayLoop)
 }
 
+// fallSway gives the sway of a fall. Once the body starts rising, the
+// angle it had then reverses with the rest of the pose instead of carrying
+// on around the sway loop.
+func fallSway(now, down, up, share float64, rising, still bool) float64 {
+	if rising && now >= up {
+		now = up
+	}
+	return swayAngle(now, down, share, still)
+}
+
 // downPose lays the sit over a pose, share of the way, with a sway.
 func downPose(p pose.Pose, share, sway float64) pose.Pose {
 	share = max(0, min(share, 1))
@@ -75,18 +85,27 @@ func downPose(p pose.Pose, share, sway float64) pose.Pose {
 		return p
 	}
 	to := func(v *float64, want float64) { *v += (want - *v) * share }
+	// Folding by downThigh*share would not lower the feet by
+	// downDrop*share: the reach of a leg changes with the cosine of its
+	// angles. Choose the fold for this frame's drop so the soles stay on
+	// the ground throughout the sit.
+	fold := math.Acos(1 - downDrop*share/(pose.Standard.Thigh+pose.Standard.Shin))
 	p.Hips -= downDrop * share
 	to(&p.Lean, -downTilt)
 	to(&p.Tumble, 0)
 	to(&p.Wrist, 0)
 	for i := range 2 {
-		to(&p.Hip[i], downThigh)
+		p.Hip[i] = p.Hip[i]*(1-share) + fold
 		to(&p.HipOut[i], 0)
-		to(&p.Knee[i], 2*downThigh)
+		p.Knee[i] = p.Knee[i]*(1-share) + 2*fold
 		to(&p.Arm[i], 0)
 		to(&p.ArmOut[i], 0)
 		to(&p.Elbow[i], 0)
 	}
+	// A down can begin in the middle of a stride. Keep either sole from
+	// passing through the ground while that animator pose blends away.
+	soles := p.Soles()
+	p.Hips -= min(0, soles[0], soles[1])
 	p.Roll += sway
 	return p
 }
@@ -100,7 +119,7 @@ func (g *game) ownDown() (share, sway float64) {
 	}
 	now := g.sparUI.clock.now
 	share = downShare(now, s.downAt, s.upAt, !s.downed)
-	return share, swayAngle(now, s.downAt, share, g.settings.ReducedMotion)
+	return share, fallSway(now, s.downAt, s.upAt, share, !s.downed, g.settings.ReducedMotion)
 }
 
 // ownPose gives the pose of the player's own body: the animator's, with
@@ -126,5 +145,5 @@ func (g *game) otherPose(who int, p pose.Pose) pose.Pose {
 	}
 	now := g.sparUI.clock.now
 	share := downShare(now, f.down, f.up, f.rising)
-	return downPose(p, share, swayAngle(now, f.down, share, g.settings.ReducedMotion))
+	return downPose(p, share, fallSway(now, f.down, f.up, share, f.rising, g.settings.ReducedMotion))
 }
