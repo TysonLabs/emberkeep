@@ -938,7 +938,9 @@ design branch. Every number below is in `data/effects/carve.json`.
   attack and the hit's time in ms.
 - **Budget.** In any 1 s a world sends at most 20 `Carved` and 4096 bytes
   of `Carved` and `Healed`. A carve past it is not made at all, so the
-  floor stays the same everywhere. A carved block takes 21 bytes on the
+  floor stays the same everywhere. Blocks that grew back wait in the next
+  `Healed` until there is room, and a large batch is split; only the
+  heal-all at a run's end goes outside the budget. A carved block takes 21 bytes on the
   wire and a healed one 5; a slam is about 15 blocks, 330 bytes.
 - **In the game today** (`cmd/emberkeep/online.go`) the game applies
   each event to its copy of the world and draws the changed chunks again

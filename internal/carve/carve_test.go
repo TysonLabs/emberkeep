@@ -465,6 +465,36 @@ func TestTheBudget(t *testing.T) {
 	t.Logf("busiest second: %d Carved, %d bytes", most, mostBytes)
 }
 
+func TestHealedWaitsForRoomInTheByteBudget(t *testing.T) {
+	built := rules(t)
+	r := new(Rules)
+	*r = *built
+	r.Regrow.AfterMs = 1
+	w := flat(world.Sand)
+	h := slam([3]float64{90.5, floor, 90.5}, 0)
+	cells := r.plan(w, h, nil)
+	// This is a valid tuned budget with exactly enough room for the carve,
+	// but not for a Healed in the same sliding second.
+	r.Budget.BytesPerS = size(proto.Carved{World: proto.Grounds, Seed: 1, Cells: cells})
+	if r.Budget.BytesPerS < 64 {
+		t.Fatalf("the test carve is only %d bytes", r.Budget.BytesPerS)
+	}
+	g := ground(t, r, w)
+	carved := g.Carve(0, h, 1)
+	if len(carved) != 1 {
+		t.Fatalf("the carve gave %v", carved)
+	}
+	if healed := g.Tick(0.002); healed != nil {
+		t.Fatalf("Healed exceeded the byte budget: %v", healed)
+	}
+	if g.Carved() != 0 {
+		t.Fatalf("the due ground did not regrow while its message waited")
+	}
+	if healed := g.Tick(1); len(healed) != 1 {
+		t.Fatalf("the waiting Healed was not sent when budget room returned: %v", healed)
+	}
+}
+
 func TestRegrow(t *testing.T) {
 	r := rules(t)
 	w := flat(world.Sand)

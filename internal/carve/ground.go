@@ -217,14 +217,36 @@ func (g *Ground) mend(b [3]int) {
 	g.w.SetTopLayers(b[0], b[1], b[2], 0, 0)
 }
 
-// flush gives a Healed of the blocks waiting to be told, and forgets them.
-func (g *Ground) flush(now float64) proto.Event {
-	ev := proto.Healed{World: g.id, Blocks: g.pending}
-	g.pending = nil
+// flush gives a Healed of the first n blocks waiting to be told, and
+// forgets those blocks.
+func (g *Ground) flush(now float64, n int) proto.Event {
+	ev := proto.Healed{World: g.id, Blocks: g.pending[:n]}
+	if n == len(g.pending) {
+		g.pending = nil
+	} else {
+		g.pending = g.pending[n:]
+	}
 	g.lastHealed, g.healedYet = now, true
 	g.budget(now)
 	g.sent = append(g.sent, sending{at: now, bytes: size(ev)})
 	return ev
+}
+
+// healRoom gives how many pending blocks fit in a Healed under the byte
+// budget at now. A large batch is split across later batch intervals.
+func (g *Ground) healRoom(now float64) int {
+	_, used := g.budget(now)
+	room := g.rules.Budget.BytesPerS - used
+	lo, hi := 0, len(g.pending)
+	for lo < hi {
+		mid := lo + (hi-lo+1)/2
+		if size(proto.Healed{World: g.id, Blocks: g.pending[:mid]}) <= room {
+			lo = mid
+		} else {
+			hi = mid - 1
+		}
+	}
+	return lo
 }
 
 // Protected says whether a block may never be carved: the caller's own
@@ -292,7 +314,9 @@ func (g *Ground) Tick(now float64) []proto.Event {
 		}
 	}
 	if len(g.pending) > 0 && (!g.healedYet || now >= g.lastHealed+g.rules.HealedBatchMs/1000) {
-		return []proto.Event{g.flush(now)}
+		if n := g.healRoom(now); n > 0 {
+			return []proto.Event{g.flush(now, n)}
+		}
 	}
 	return nil
 }
@@ -314,7 +338,8 @@ func (g *Ground) HealAll(now float64) []proto.Event {
 	if len(g.pending) == 0 {
 		return nil
 	}
-	return []proto.Event{g.flush(now)}
+	// A run-ending heal-all is expressly outside the ordinary byte budget.
+	return []proto.Event{g.flush(now, len(g.pending))}
 }
 
 func sortBlocks(bs [][3]int) {
