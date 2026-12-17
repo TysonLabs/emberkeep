@@ -102,6 +102,7 @@ func MotionNames() []string {
 // Settle runs the lead of a movement, so that the body is ready to be
 // watched doing it.
 func (a *Animator) Settle(m Motion) {
+	a.loop = nil
 	if m.Stance != nil && m.Stance != Ready {
 		a.loop = m.Stance // a new movement's loop, in place of Ready
 	}

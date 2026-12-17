@@ -264,6 +264,23 @@ func TestAClipThatHoldsStaysAtItsLastPose(t *testing.T) {
 	}
 }
 
+func TestAClipThatHoldsUsesTheLastKeyAfterHoldEasing(t *testing.T) {
+	a := NewMove("wave", 0.9)
+	a.Hold = true
+	a.Keys[0].Ease = Hold
+	a.Keys[0].Set(JointNamed("ArmR"), 20)
+	a.Keys[1].Set(JointNamed("ArmR"), 100)
+
+	var anim Animator
+	if !anim.Start(a) {
+		t.Fatal("the wave does not start")
+	}
+	settle(&anim, Input{Ground: true}, 1)
+	if got := deg(anim.Pose(), "ArmR"); !anim.Held() || math.Abs(got-100) > 1e-6 {
+		t.Errorf("held %v, ArmR %v; want the last key's 100 after the hold easing", anim.Held(), got)
+	}
+}
+
 func TestANewLoopIsHeldAsAStance(t *testing.T) {
 	loop := strings.Replace(waveClip, `"layer": "upper",`, `"layer": "upper", "loop": true, "blend_ms": 100,`, 1)
 	files := builtInFiles(t)
@@ -288,6 +305,31 @@ func TestANewLoopIsHeldAsAStance(t *testing.T) {
 	b.Settle(Motions["ready"])
 	if got, want := deg(b.Pose(), "ArmR"), readyValue(t, "ArmR"); math.Abs(got-want) > 1e-6 {
 		t.Errorf("Ready's ArmR %v, want %v", got, want)
+	}
+}
+
+func TestARemovedNewLoopDoesNotStayInAnAnimator(t *testing.T) {
+	loop := strings.Replace(waveClip, `"layer": "upper",`, `"layer": "upper", "loop": true, "blend_ms": 100,`, 1)
+	files := builtInFiles(t)
+	files["wave.json"] = []byte(loop)
+	clips, err := LoadClips(files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	useMovesFor(t, clips)
+
+	var a Animator
+	a.Settle(Motions["wave"])
+	if a.stanceClip() != Moves["wave"] {
+		t.Fatal("the animator did not settle into the wave loop")
+	}
+	builtIn, err := BuiltInClips()
+	if err != nil {
+		t.Fatal(err)
+	}
+	UseClips(builtIn) // as a successful -data reload after wave.json is removed
+	if a.stanceClip() != Ready {
+		t.Error("the animator keeps the removed wave loop instead of Ready")
 	}
 }
 

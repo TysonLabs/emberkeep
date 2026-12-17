@@ -81,7 +81,9 @@ func (c *clip) starts(k int) bool {
 // lands, and then what was thrown up moves on.
 func (c *clip) step(mo *moment, k int, dt float64) {
 	if c.starts(k) {
-		mo.anim.Stop() // a clip that holds holds through the rest
+		if mo.anim.Held() {
+			mo.anim.Stop() // a clip that holds holds through the rest
+		}
 		mo.anim.Start(c.m.Act)
 	}
 	if dt <= nearly {

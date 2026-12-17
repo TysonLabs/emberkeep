@@ -152,3 +152,21 @@ func lay(keys []Key, t float64, p *Pose, full, fp bool) {
 		*joint.Field(p) = a + (b-a)*k
 	}
 }
+
+// layKey lays one key's exact pose over p. It is used for a clip held at
+// its end: going to just before the last key is not the same pose when the
+// key before it uses Hold easing.
+func layKey(k *Key, p *Pose, full, fp bool) {
+	under := *p
+	for j := range Joints {
+		if !k.has[j] {
+			continue
+		}
+		joint := &Joints[j]
+		v := k.vals[j]
+		if joint.adds(full) && !fp {
+			v += *joint.Field(&under)
+		}
+		*joint.Field(p) = v
+	}
+}

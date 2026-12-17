@@ -250,15 +250,16 @@ func (a *Animator) overlay(p *Pose) {
 	if a.fp != nil {
 		underOff = *a.fp
 	}
-	at := a.actAt
 	if a.Held() {
-		// The keys lay nothing at their end: just before it is the last
-		// pose.
-		at = math.Nextafter(a.act.Length(), 0)
-	}
-	lay(a.act.Keys, at, p, a.act.Full, false)
-	if a.fp != nil && a.act != a.fpSkip {
-		layFP(a.act.FP, at, p, a.fp)
+		layKey(&a.act.Keys[len(a.act.Keys)-1], p, a.act.Full, false)
+		if a.fp != nil && a.act != a.fpSkip && len(a.act.FP) > 0 {
+			layFPKey(&a.act.FP[len(a.act.FP)-1], p, a.fp)
+		}
+	} else {
+		lay(a.act.Keys, a.actAt, p, a.act.Full, false)
+		if a.fp != nil && a.act != a.fpSkip {
+			layFP(a.act.FP, a.actAt, p, a.fp)
+		}
 	}
 	// Reduced motion: the action moves only part of the way from what is
 	// under it, joints and placement alike.
@@ -333,7 +334,10 @@ func (a *Animator) advanceStance(in Input, dt float64) {
 // stanceClip is the stance Input.Ready takes the body into: Ready, or for
 // a tool a new movement's loop (Settle sets it).
 func (a *Animator) stanceClip() *Action {
-	if a.loop != nil {
+	// A -data reload can remove the movement or turn the same preserved
+	// *Action into a clip that no longer loops. Do not keep using that
+	// cached pointer as a stance.
+	if a.loop != nil && a.loop.Loop && Moves[a.loop.Name] == a.loop {
 		return a.loop
 	}
 	return Ready
