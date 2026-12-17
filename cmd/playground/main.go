@@ -167,7 +167,7 @@ func main() {
 	}
 	impact.SetQuality(q)
 	r.fx = preview{on: *effects, reduced: *reduced, noshake: *noShake, block: block, seed: uint32(*seed), defeat: defeat}
-	r.fx.carved = carvedSpec{on: has("carved") || p.regrow, prior: *carvedHits, regrow: p.regrow, depth: *carveDepth, protected: *showProtected}
+	r.fx.carved = carvedSpec{on: has("carved") || p.regrow || p.carves, prior: *carvedHits, regrow: p.regrow, depth: *carveDepth, protected: *showProtected}
 	if p.regrow && !has("carved") {
 		r.fx.carved.prior = 1
 	}

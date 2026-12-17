@@ -718,7 +718,10 @@ window.
   - `dodge`: the dodge roll with its puffs, 3 at the start and 2 at the
     end.
   - `lunge`: the Cinderhound's Ember Lunge with its ground telegraph, the
-    scorch along its strip, the 12 pieces of its skid and its embers.
+    scorch along its strip, the furrow its skid carves, the 12 pieces of
+    its skid and its embers. The stage is carved ground (as `-carved 0`
+    when `-carved` is not given), so the furrow shows growing: from the
+    hit at 800 ms, a quarter more at 900, 1000 and 1100 ms.
   - `sproutling-land`: the Sproutling's hop and landing with its ground
     telegraph, the 10 pieces of its landing and 8 puffs round the
     circle's edge.
@@ -796,14 +799,22 @@ the game does.
 ./bin/playground -vfx slam -telegraph -material sand -carved 3 -at 200,600 -cam 150,62,13 -out telegraph-carved.png
 ./bin/playground -vfx regrow -material grass -carved 3 -at 0,200,400,600,800 -cam 200,60,14 -out regrow.png
 ./bin/playground -vfx slam -material sand -carved 1 -carve-depth -protected -at 0,700 -cam 180,70,10 -out depth.png
+./bin/playground -vfx lunge -material sand -at 800,950,1100 -seed 7 -cam 250,30,5 -out lunge-furrow.png
+./bin/playground -vfx regrow -material stone -carved 3 -at 0 -cam 200,60,9 -out tint-stone.png
 ```
 
 - **`-carved N`** (0 to 20) makes the floor blocks of the ground and
   carves it with N hits of the movement before it starts, 2 s apart, all
   from the same place. The hit itself carves too when it lands. It works
   with the swing, the slam, the Sproutling's landing and the
-  Cinderhound's skid; another movement is refused. A carved grass block
-  shows earth where it is cut.
+  Cinderhound's skid; another movement is refused. The Cinderhound's
+  furrow carves in its steps, as the game does: each prior hit's furrow
+  is whole, and the attack's own grows from its hit to 300 ms later.
+- The cut faces show the material tint of the game: sand 12% darker,
+  dirt 10% darker, stone 8% lighter, and grass the dirt picture
+  (`exposed_percent` in `carve.json`). With `-data`, the window shows a
+  changed percentage at once. `-vfx regrow ... -at 0` shows the carved
+  ground with no hit shape over it, the best view of the tint.
 - **`-carve-depth`** (with `-carved`) colours each carved column: yellow
   for one layer, red for two.
 - **`-protected`** (with `-carved`) protects the dummy's place, as the

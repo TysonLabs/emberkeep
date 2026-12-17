@@ -46,14 +46,20 @@ func TestAPartedBlockIsDrawnAsItsSmallCubes(t *testing.T) {
 		if want := 2*small*small + 4*small*small/2; smallFaces(&m) != want {
 			t.Errorf("%s: %d small faces, want %d", name, smallFaces(&m), want)
 		}
-		u0, v0, u1, v1 := atlas.UV(world.TileStone)
 		for i := 0; i < m.VertexCount(); i++ {
 			v := vertex(&m, i)
 			if v[0] < 8 || v[0] > 9 || v[1] < 10 || v[1] > 10.5 || v[2] < 8 || v[2] > 9 {
 				t.Fatalf("%s: vertex %d at %v is outside the half block that is left", name, i, v)
 			}
+			// The cut top shows the inside of the stone; the rest its own
+			// tile.
+			want := world.TileStone
+			if m.Normals[i*3+1] > 0.5 {
+				want = world.TileStoneExposed
+			}
+			u0, v0, u1, v1 := atlas.UV(want)
 			if u, vv := m.UVs[i*2], m.UVs[i*2+1]; u < u0 || u > u1 || vv < v0 || vv > v1 {
-				t.Fatalf("%s: vertex %d has its texture outside the stone tile", name, i)
+				t.Fatalf("%s: vertex %d has its texture outside tile %d", name, i, want)
 			}
 		}
 		checkShape(t, &m)
@@ -267,5 +273,81 @@ func TestJoinedSmallFacesLookTheSame(t *testing.T) {
 			t.Errorf("%s: the carve adds %d vertices joined, %d each on its own: want under a third", name, j, e)
 		}
 		t.Logf("%s: the carve adds %d vertices joined, %d each on its own", name, j, e)
+	}
+}
+
+// tilesOf gives the tiles a mesh's faces show, by the place of each face's
+// middle, rounded to 1/16 block, and its normal.
+func tilesOf(m *Mesh) map[[6]float32]world.Tile {
+	out := map[[6]float32]world.Tile{}
+	for i := 0; i < m.VertexCount(); i += vertsPerFace {
+		var mid vec
+		for k := 0; k < vertsPerFace; k++ {
+			v := vertex(m, i+k)
+			for a := range mid {
+				mid[a] += v[a] / vertsPerFace
+			}
+		}
+		var u, v float32
+		for k := 0; k < vertsPerFace; k++ {
+			u += m.UVs[(i+k)*2] / vertsPerFace
+			v += m.UVs[(i+k)*2+1] / vertsPerFace
+		}
+		tile := world.TileMissing
+		for t := world.Tile(0); t < world.TileCount; t++ {
+			if u0, v0, u1, v1 := atlas.UV(t); u >= u0 && u <= u1 && v >= v0 && v <= v1 {
+				tile = t
+			}
+		}
+		r := func(f float32) float32 { return float32(math.Round(float64(f)*16)) / 16 }
+		out[[6]float32{r(mid[0]), r(mid[1]), r(mid[2]), m.Normals[i*3], m.Normals[i*3+1], m.Normals[i*3+2]}] = tile
+	}
+	return out
+}
+
+// TestLaidBareFacesShowTheInside: the faces a carve lays bare show what
+// the block is made of: the exposed tile of sand, dirt and stone, earth
+// for grass. That is the cut floor, the cut's walls inside the block, the
+// walls where it meets the block beside it, and the face of a whole block
+// beside the cut. A face that meets the air as it always did keeps the
+// block's own tile.
+func TestLaidBareFacesShowTheInside(t *testing.T) {
+	for _, c := range []struct {
+		block world.BlockID
+		top   world.Tile // the tile of the top that was never cut
+		side  world.Tile // the tile of an outer side in the open
+		cut   world.Tile
+	}{
+		{world.Sand, world.TileSand, world.TileSand, world.TileSandExposed},
+		{world.Dirt, world.TileDirt, world.TileDirt, world.TileDirtExposed},
+		{world.Stone, world.TileStone, world.TileStone, world.TileStoneExposed},
+		{world.Grass, world.TileGrassTop, world.TileGrassSide, world.TileDirt},
+		{world.Brick, world.TileBrick, world.TileBrick, world.TileBrick},
+	} {
+		for name, build := range map[string]Builder{"blocky": Build, "lit": BuildLit} {
+			unmerged(t)
+			// Two blocks side by side along X, and a third beside the
+			// first along Z. The west block loses its top layer's east
+			// half: a step down to the east block, which stays whole.
+			w := worldWith(t, map[[3]int]world.BlockID{{40, 10, 40}: c.block, {41, 10, 40}: c.block, {40, 10, 41}: c.block})
+			w.Carve(40, 10, 40, func(sx, sy, _ int) bool { return sy == small-1 && sx >= small/2 })
+			m := build(w, 1, 0, 1).Opaque
+			got := tilesOf(&m)
+			const s = 1.0 / small
+			check := func(what string, at [6]float32, want world.Tile) {
+				t.Helper()
+				if tile, ok := got[at]; !ok {
+					t.Errorf("%v %s: no face %s at %v", c.block, name, what, at)
+				} else if tile != want {
+					t.Errorf("%v %s: %s shows tile %d, want %d", c.block, name, what, tile, want)
+				}
+			}
+			// In chunk (1, 0, 1), block (40, 10, 40) is at (8, 10, 8).
+			check("the cut floor", [6]float32{8 + 5*s - s/2, 11 - s, 8 + s/2, 0, 1, 0}, c.cut)
+			check("the old top", [6]float32{8 + s/2, 11, 8 + s/2, 0, 1, 0}, c.top)
+			check("the cut's wall inside the block", [6]float32{8 + 0.5, 11 - s/2, 8 + s/2, 1, 0, 0}, c.cut)
+			check("the whole block's face beside the cut", [6]float32{9, 10.5, 8.5, -1, 0, 0}, c.cut)
+			check("an outer side in the open", [6]float32{8 + s/2, 11 - s/2, 8, 0, 0, -1}, c.side)
+		}
 	}
 }
