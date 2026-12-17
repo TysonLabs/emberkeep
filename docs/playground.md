@@ -188,8 +188,12 @@ Cmd works in place of Ctrl on a Mac.
   `HipOutL`, `KneeR`, `KneeL`, `AnkleR`, `AnkleL`, `ToeR` and `ToeL` on
   top of the movement; `Tumble` and `Hips` remain full-layer only.
 - The joints' panel lists the neck (`NeckTwist`, `NeckNod`), the feet
-  (`AnkleR`, `ToeR`, `AnkleL`, `ToeL`) and the grips (`GripTwistR`,
-  `GripL`, `GripTwistL`) with their limits, like every joint.
+  (`AnkleR`, `ToeR`, `AnkleL`, `ToeL`), the grips (`GripTwistR`,
+  `GripL`, `GripTwistL`) and the blade's edge (`BladeEdgeR`, −180 to 180,
+  "+ spins the blade on its length: edge out") with their limits, like
+  every joint. Turn only `BladeEdgeR` with `-onion paths` on: the tip path
+  stays and the edge ticks turn. See "The blade's edge" in
+  [Clip files](animation.md).
 - The time cannot move away from a pose set by hand and not keyed: press
   K to key it, or Shift Backspace to drop it.
 - Times are kept to whole milliseconds.

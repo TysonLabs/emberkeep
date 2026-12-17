@@ -95,8 +95,11 @@ func (f *FirstPerson) Draw() {
 		return
 	}
 	lightFigure(f.Sun)
-	f.Model.vox.drawSome(placed, [slotCount]*Item{MainHand: f.Main, OffHand: f.gripped()}, isArm)
+	f.Model.vox.drawSome(placed, [slotCount]*Item{MainHand: f.main(), OffHand: f.gripped()}, isArm)
 }
+
+// main gives what the right hand holds, as the pose turns it (edged).
+func (f *FirstPerson) main() *Item { return edged(f.Main, f.Pose.BladeEdge) }
 
 // gripped gives the shield as first person holds it: moved on the hand by
 // the viewmodel's shield grip. Third person keeps it where it was.
@@ -116,7 +119,7 @@ func (f *FirstPerson) gripped() *Item {
 // item held in a slot, as the viewmodel shows it, and whether a hand
 // holds one there.
 func (f *FirstPerson) ItemCorners(slot Slot) (corners [8][3]float64, ok bool) {
-	it := f.Main
+	it := f.main()
 	if slot == OffHand {
 		it = f.gripped()
 	}
@@ -251,7 +254,7 @@ func (f *FirstPerson) Blade() (tip, edge [3]float64, ok bool) {
 	if f.Main == nil {
 		return tip, edge, false
 	}
-	tip, edge = bladeOf(f.place()[MainHand.bone()], f.Main)
+	tip, edge = bladeOf(f.place()[MainHand.bone()], f.main())
 	return tip, edge, true
 }
 
@@ -261,7 +264,7 @@ func (f *FirstPerson) BladeLine() (low, tip [3]float64, ok bool) {
 	if f.Main == nil {
 		return low, tip, false
 	}
-	low, tip = bladeLineOf(f.place()[MainHand.bone()], f.Main)
+	low, tip = bladeLineOf(f.place()[MainHand.bone()], f.main())
 	return low, tip, true
 }
 

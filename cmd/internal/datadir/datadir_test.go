@@ -3,6 +3,7 @@ package datadir
 import (
 	"fmt"
 	"io/fs"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -402,6 +403,44 @@ func TestRigV2JointsAreReadAgain(t *testing.T) {
 	}
 	if v, _ := pose.Slash.Keys[1].Value(pose.JointNamed("WristRoll")); v != 40 {
 		t.Errorf("after the mistake WristRoll is %v, want the last good 40", v)
+	}
+}
+
+// BladeEdgeR (#220) is read again at a save, in the clip's keys and in
+// its first-person block, and a value past its range keeps the last good
+// clip with a mistake naming the joint.
+func TestTheBladeEdgeIsReadAgain(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	change(t, dir, "animation/slash.json", `"Wrist": -30`, `"Wrist": -30, "BladeEdgeR": -150`)
+	change(t, dir, "animation/slash.json", `"Wrist": -54,`, `"Wrist": -54, "BladeEdgeR": 70,`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	j := pose.JointNamed("BladeEdgeR")
+	if v, ok := pose.Slash.Keys[1].Value(j); !ok || math.Abs(v+150) > 1e-9 {
+		t.Errorf("BladeEdgeR is %v, %v; want -150", v, ok)
+	}
+	found := false
+	for _, k := range pose.Slash.FP {
+		if v, ok := k.Value(j); ok && math.Abs(v-70) < 1e-9 {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("the first-person BladeEdgeR was not read")
+	}
+	change(t, dir, "animation/slash.json", `"BladeEdgeR": -150`, `"BladeEdgeR": -181`)
+	read, err := settle(t, d)
+	if !read || err == nil || !strings.Contains(err.Error(), "BladeEdgeR") {
+		t.Fatalf("got %v %v, want a mistake naming BladeEdgeR", read, err)
+	}
+	if v, _ := pose.Slash.Keys[1].Value(j); math.Abs(v+150) > 1e-9 {
+		t.Errorf("after the mistake BladeEdgeR is %v, want the last good -150", v)
 	}
 }
 
