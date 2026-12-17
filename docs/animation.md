@@ -97,6 +97,14 @@ copied from the editor goes straight into a key.
 | Joint | Least | Most | Layer |
 |---|---|---|---|
 | `Twist`, `Roll`, `HeadYaw`, `HeadPitch`, `ArmR`, `ArmL`, `Wrist` | −180 | 180 | upper or full |
+| `ChestTwist`, `ChestLean`, `ChestRoll` | −35 | 35 | upper or full |
+| `ShoulderUpR`, `ShoulderUpL` | −10 | 20 | upper or full |
+| `ShoulderFwdR`, `ShoulderFwdL` | −15 | 25 | upper or full |
+| `ForearmRoll`, `ForearmRollL` | −60 | 60 | upper or full |
+| `WristBend`, `WristBendL` | −70 | 70 | upper or full |
+| `WristSide`, `WristSideL` | −25 | 25 | upper or full |
+| `WristRoll`, `WristRollL` | −90 | 90 | upper or full |
+| `AutoBendOff` | 0 | 1 (a share, not degrees) | upper or full |
 | `Lean` | −180 | 180 | upper or full. Added to the lean of the movement under the action, so an action leans on top of a run. In a `first_person` block it replaces the lean instead (see there) |
 | `ArmOutR`, `ArmOutL` | −90 | 180 | upper or full. Below 0 the arm crosses in front of the body, as in the slash's follow-through. Only a key sets it there: the walk never does |
 | `ElbowR`, `ElbowL` | 0 | 180 | upper or full |
@@ -120,8 +128,68 @@ whose first and last keys set no joints starts from whatever the body was
 doing and goes back to it. Between two keys a joint moves from its value
 in the first to its value in the second, with the first key's easing.
 
-An action takes over an arm when any key sets that arm's `Arm`, `ArmOut`
-or `Elbow`.
+An action takes over an arm when any key sets one of that arm's joints:
+`ShoulderUp`, `ShoulderFwd`, `Arm`, `ArmOut`, `Elbow`, `ForearmRoll`,
+`WristBend`, `WristSide` or `WristRoll`.
+
+### Rig v2: the chest, the shoulder blades and the wrists
+
+Rig v2 (#201) adds joints to the body. A clip that does not set them plays
+exactly as before rig v2: a test draws every shipped clip, the walk, the
+run and every character, and compares each block with the old rig.
+
+What + does, as the pose panel says it:
+
+| Joint | Bone | + does this |
+|---|---|---|
+| `ChestTwist` | chest | turns the chest right of the belly |
+| `ChestLean` | chest | tips the chest forwards over the belly |
+| `ChestRoll` | chest | tips the chest to its right |
+| `ShoulderUpR`, `ShoulderUpL` | shoulder_r, shoulder_l | lifts the shoulder |
+| `ShoulderFwdR`, `ShoulderFwdL` | shoulder_r, shoulder_l | takes the shoulder forwards |
+| `ForearmRoll`, `ForearmRollL` | forearm_r, forearm_l | twists the forearm, thumb out |
+| `WristBend` | hand_r | tips the fist up: the blade rises |
+| `WristBendL` | hand_l | tips the fist up |
+| `WristSide`, `WristSideL` | hand_r, hand_l | bends the fist out to its side |
+| `WristRoll` | hand_r | rolls the fist: the tip goes right |
+| `WristRollL` | hand_l | rolls the fist, thumb out |
+| `Wrist` | grip_r | turns the blade up in the fist |
+| `AutoBendOff` | grip_r | 1 turns off the grip's auto-bend |
+
+- **The chest** is a bone above the belly. It turns about the middle of
+  the torso, 8/16 of a block above the waist. `Twist`, `Lean` and `Roll`
+  still turn the whole upper body; the chest joints turn the top half on
+  top of them.
+- **The shoulder blades** carry the upper arms. They move each shoulder a
+  little, up or forwards, before the arm swings.
+- **The fist is its own block.** The forearm is cut at the wrist line,
+  10/32 of a block below the elbow. The part below the line is the fist,
+  on the bone `hand_r` or `hand_l`. It turns about a point 3/16 of a block
+  above the end of the forearm. `WristRoll` is applied first, then
+  `WristBend`, then `WristSide`. `ForearmRoll` turns the forearm, and the
+  fist with it, about the forearm's length.
+- **`Wrist` is the grip, as before.** It does not move the fist. It turns
+  what the hand holds, about the grip, on the bone `grip_r`. Every shipped
+  clip sets it, so it keeps its name, its sign and its range. Items are
+  held on `grip_r` and `grip_l`, 1.5/16 of a block below the hand's pivot.
+  To turn the real wrist, set `WristBend`, `WristSide` and `WristRoll`.
+- **The auto-bend.** As before, the grip turns the blade down a little
+  while the elbow is straight, so a straight arm in the run or a swing
+  does not hold the blade up stiffly. It fights a wrist snap: through a
+  cut, the elbow opens from about 75° to 10° and the auto-bend gives back
+  about 44° of the snap. It stays on the grip, for the old clips and the
+  run; the new wrist never gets it. A clip that keys the wrist sets
+  `AutoBendOff` to 1 to turn it off. Between keys it moves like any joint,
+  so it turns off smoothly.
+- **Turns are blended as one turn.** Between two keys, the three chest
+  joints move as one turn of the chest, and the three joints of each fist
+  (`WristRoll`, `WristBend`, `WristSide`) move as one turn of the fist.
+  The turn goes the short way at an even speed, so a fist does not flip
+  over on the way. Every other joint moves on its own, as before. A key
+  that sets only some joints of a group uses the movement under the
+  action for the others.
+- **First person** can set every new joint in its `first_person` block,
+  as it can the arms. `FistSight` follows the fist on its own block.
 
 ## The Ready stance
 
@@ -596,10 +664,12 @@ the playground with `-data` and the folder:
   at three times a second and read once a change has stayed the same from
   one look to the next.
 - A mistake at the start stops the program with a message that names the
-  file and the field. A mistake in a later save is shown at the top of
-  the window and written in the log, and the last good files go on
+  file and the field. A mistake in a later save is shown in red at the
+  top of the playground's window and written in the log, and the last
+  good files go on
   playing until it is mended. Nothing is half used: a good effect change
-  beside a bad clip waits for the clip.
+  beside a bad clip waits for the clip. The joints of rig v2 are read
+  again in the same way: `"WristRoll": 95` is refused, as its most is 90.
 - `-data` is for design. It is not listed by `emberkeep -h`, and the
   launcher never passes it. It plays alone only: with `-join` it is
   refused, as a server across a network keeps its own clips and its hits

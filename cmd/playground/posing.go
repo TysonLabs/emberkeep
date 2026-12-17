@@ -24,6 +24,7 @@ type joint struct {
 	bone   string  // the bone it turns, to mark on the skeleton
 	lo, hi float64 // the least and the most it may be, in degrees, or blocks for a length
 	blocks bool    // a length in blocks, not an angle
+	share  bool    // a share from 0 to 1, not an angle
 	field  func(p *pose.Pose) *float64
 	of     *pose.Joint
 }
@@ -35,7 +36,7 @@ var joints = func() []joint {
 	out := make([]joint, len(pose.Joints))
 	for i := range pose.Joints {
 		j := &pose.Joints[i]
-		out[i] = joint{name: j.Name, bone: j.Bone, lo: j.Lo, hi: j.Hi, blocks: j.Blocks, field: j.Field, of: j}
+		out[i] = joint{name: j.Name, bone: j.Bone, lo: j.Lo, hi: j.Hi, blocks: j.Blocks, share: j.Share, field: j.Field, of: j}
 	}
 	return out
 }()
@@ -49,10 +50,10 @@ func (j joint) set(p *pose.Pose, v float64) { j.of.Set(p, v) }
 
 // step is how far one press of Left or Right moves a joint: a degree, a
 // tenth with Shift, ten with Control; a hundredth of a block for a
-// length.
+// length, and of the whole for a share.
 func (j joint) step(fine, coarse bool) float64 {
 	s := 1.0
-	if j.blocks {
+	if j.blocks || j.share {
 		s = 0.01
 	}
 	switch {
@@ -66,10 +67,10 @@ func (j joint) step(fine, coarse bool) float64 {
 
 // shown gives a joint's value as the window and the table write it: a
 // whole number of degrees when it is one, or to a tenth; a length to a
-// hundredth of a block.
+// hundredth of a block, and a share to a hundredth.
 func (j joint) shown(p *pose.Pose) string {
 	v := j.value(p)
-	if j.blocks {
+	if j.blocks || j.share {
 		return strconv.FormatFloat(v, 'f', 2, 64)
 	}
 	v = math.Round(v*10) / 10
@@ -291,6 +292,7 @@ type posing struct {
 	offAt  pose.Offsets // and where they started
 	what   string       // what it started from: the character, the movement and the time
 	joint  int          // the row chosen
+	top    int          // the first row the panel shows, when not every row fits
 	paused bool         // whether the movement was stopped before posing
 	typing bool         // a number is being typed for the chosen row
 	text   string       // what has been typed
@@ -299,7 +301,7 @@ type posing struct {
 
 // start holds a pose, and the placement offsets, to be set by hand.
 func (s *posing) start(p pose.Pose, off pose.Offsets, what string) {
-	*s = posing{on: true, fp: s.fp, pose: p, from: p, off: off, offAt: off, what: what, joint: s.joint}
+	*s = posing{on: true, fp: s.fp, pose: p, from: p, off: off, offAt: off, what: what, joint: s.joint, top: s.top}
 	s.joint = min(s.joint, len(s.rows())-1)
 }
 
@@ -418,6 +420,20 @@ func (s *posing) putBack(all bool) {
 
 // choose moves the choice of row on by one, round the end.
 func (s *posing) choose(by int) { s.joint = turn(s.joint, by, len(s.rows())) }
+
+// inView moves the first row shown, for a panel that shows a number of
+// rows, so the row chosen is among them and no room is left empty.
+func (s *posing) inView(shown int) {
+	n := len(s.rows())
+	s.joint = max(0, min(s.joint, n-1))
+	if s.joint < s.top {
+		s.top = s.joint
+	}
+	if s.joint >= s.top+shown {
+		s.top = s.joint - shown + 1
+	}
+	s.top = max(0, min(s.top, n-shown))
+}
 
 // nudge moves the chosen row by a number of steps.
 func (s *posing) nudge(steps int, fine, coarse bool) {

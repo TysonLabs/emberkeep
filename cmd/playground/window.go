@@ -403,8 +403,8 @@ func (v *viewer) keys() {
 		v.watch.loaded = stamp(v.dir)
 	}
 	v.scrub()
-	v.panelMouse()
-	wheelUsed := v.tuneMouse()
+	poseWheel := v.panelMouse()
+	wheelUsed := v.tuneMouse() || poseWheel
 	var dx, dy float64
 	if rl.IsMouseButtonDown(rl.MouseButtonLeft) && !v.scrubbing && !v.panelHeld {
 		d := rl.GetMouseDelta()

@@ -99,7 +99,7 @@ func TestTheShieldGripMovesTheShieldOnly(t *testing.T) {
 	f.View.ShieldGrip = viewmodel.Grip{} // from no grip, whatever ships
 	shieldWas, _ := f.ItemCorners(OffHand)
 	swordWas, _ := f.ItemCorners(MainHand)
-	hand := f.place()[pose.BoneHandL]
+	hand := f.place()[pose.BoneGripL]
 	heldWas := f.Off.at
 	f.View.ShieldGrip = viewmodel.Grip{Out: 7, Up: 1, Side: -2}
 	shield, _ := f.ItemCorners(OffHand)
@@ -119,7 +119,7 @@ func TestTheShieldGripMovesTheShieldOnly(t *testing.T) {
 	if d := dist(shield[0], shieldWas[0]); !(d > 7*vox*f.View.Left.Scale*0.99) {
 		t.Errorf("the shield moved %v blocks, want 7 voxels and more at scale %v", d, f.View.Left.Scale)
 	}
-	if sword != swordWas || f.place()[pose.BoneHandL] != hand {
+	if sword != swordWas || f.place()[pose.BoneGripL] != hand {
 		t.Error("the grip moved the sword or the hand")
 	}
 	if f.Off.at != heldWas {

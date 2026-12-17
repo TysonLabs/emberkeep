@@ -35,6 +35,9 @@ func (r row) sliderBounds() (lo, hi float64) {
 // sign says what a positive value of a creature's row does, as
 // docs/models.md gives the signs, and how far it may go.
 func (r row) sign() string {
+	if j := r.joint(); j != nil {
+		return fmt.Sprintf("%s; %v to %v", j.of.Sign, j.lo, j.hi)
+	}
 	if r.k == nil {
 		return ""
 	}

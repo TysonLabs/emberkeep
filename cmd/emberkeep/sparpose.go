@@ -94,7 +94,14 @@ func downPose(p pose.Pose, share, sway float64) pose.Pose {
 	to(&p.Lean, -downTilt)
 	to(&p.Tumble, 0)
 	to(&p.Wrist, 0)
+	to(&p.ChestTwist, 0)
+	to(&p.ChestLean, 0)
+	to(&p.ChestRoll, 0)
 	for i := range 2 {
+		// Rig v2's joints (#201) let go as the arms do.
+		for _, v := range []*float64{&p.ShoulderUp[i], &p.ShoulderFwd[i], &p.ForearmRoll[i], &p.WristRoll[i], &p.WristBend[i], &p.WristSide[i]} {
+			to(v, 0)
+		}
 		p.Hip[i] = p.Hip[i]*(1-share) + fold
 		to(&p.HipOut[i], 0)
 		p.Knee[i] = p.Knee[i]*(1-share) + 2*fold

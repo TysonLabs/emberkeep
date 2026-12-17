@@ -274,3 +274,76 @@ func TestTheReadyReadoutHasLoopTiming(t *testing.T) {
 		t.Errorf("Ready readout gives action timing: %q", words[1])
 	}
 }
+
+// The joints of rig v2 are keyed in the clip editor, in the clip's own
+// keys and in its first-person block, and saved to the clip file.
+func TestRigV2JointsAreKeyedAndSaved(t *testing.T) {
+	v := posingSlash(t, 0.3)
+	dir := t.TempDir()
+	b, _ := fs.ReadFile(data.Effects, "effects/impact.json")
+	if err := os.MkdirAll(filepath.Join(dir, "effects"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "effects", "impact.json"), b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d, err := datadir.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	devData = d
+	t.Cleanup(func() { devData = nil })
+
+	set := map[string]float64{"WristRoll": -65, "WristBend": 30, "ChestTwist": -20, "ShoulderFwdR": 15, "ForearmRoll": -40, "AutoBendOff": 1}
+	for name, val := range set {
+		joints[pose.JointNamed(name)].set(&v.posed.pose, val)
+	}
+	v.keyPose()
+	if v.ed.noteBad {
+		t.Fatalf("refused: %s", v.ed.note)
+	}
+	v.toggleTrack() // the first-person block
+	joints[pose.JointNamed("WristRoll")].set(&v.posed.pose, 25)
+	v.keyPose()
+	if v.ed.noteBad {
+		t.Fatalf("refused in first person: %s", v.ed.note)
+	}
+	v.save()
+	if v.ed.noteBad {
+		t.Fatalf("not saved: %s", v.ed.note)
+	}
+	file, err := os.ReadFile(filepath.Join(dir, "animation", "slash.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := pose.ReadClip("slash.json", file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := -1
+	for i, k := range a.Keys {
+		if math.Abs(k.At-0.3) < 1e-9 {
+			at = i
+		}
+	}
+	if at < 0 {
+		t.Fatal("no key at 300 ms in the saved file")
+	}
+	for name, want := range set {
+		if got, ok := a.Keys[at].Value(pose.JointNamed(name)); !ok || math.Abs(got-want) > 1e-9 {
+			t.Errorf("%s saved as %v, %v; want %v", name, got, ok, want)
+		}
+	}
+	found := false
+	for _, k := range a.FP {
+		if got, ok := k.Value(pose.JointNamed("WristRoll")); ok && got == 25 {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("the first-person WristRoll was not saved")
+	}
+	if !strings.Contains(string(file), `"WristRoll": -65`) {
+		t.Errorf("the file does not name WristRoll:\n%s", file)
+	}
+}

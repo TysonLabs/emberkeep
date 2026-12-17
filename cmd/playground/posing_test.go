@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
@@ -135,9 +136,9 @@ func TestPosingByHand(t *testing.T) {
 	var s posing
 	start := pose.Pose{Body: pose.Standard, Arm: [2]float64{0.5, 0.2}}
 	s.start(start, pose.NoOffsets, "Wayfarer, slash at 332 ms (hit)")
-	s.joint = 6 // ArmR
+	s.joint = pose.JointNamed("ArmR")
 	if joints[s.joint].name != "ArmR" {
-		t.Fatalf("joint 6 is %s", joints[s.joint].name)
+		t.Fatalf("joint %d is %s", s.joint, joints[s.joint].name)
 	}
 	s.nudge(3, false, true) // thirty degrees on
 	want := 0.5 + 30*math.Pi/180
@@ -162,12 +163,12 @@ func TestPosingByHand(t *testing.T) {
 		t.Error("putting back every joint did not give the pose it started from")
 	}
 	s.choose(-len(joints))
-	if s.joint != 7 {
+	if s.joint != pose.JointNamed("ArmOutR") {
 		t.Errorf("going round the whole list moved the choice to %d", s.joint)
 	}
 	// Starting again keeps the chosen joint.
 	s.start(start, pose.NoOffsets, "again")
-	if s.joint != 7 || !s.on {
+	if s.joint != pose.JointNamed("ArmOutR") || !s.on {
 		t.Error("starting to pose again lost the chosen joint")
 	}
 }
@@ -244,8 +245,8 @@ func TestAForbiddenTypedCharacterLeavesTheJointUnchanged(t *testing.T) {
 // joint, in degrees.
 func TestTheJointsAreCopiedAsTheDesignsTable(t *testing.T) {
 	p := pose.Pose{Body: pose.Standard, Hips: 1.1}
-	joints[6].set(&p, 30)  // ArmR
-	joints[9].set(&p, -70) // Wrist
+	joints[pose.JointNamed("ArmR")].set(&p, 30)
+	joints[pose.JointNamed("Wrist")].set(&p, -70)
 	got := poseTable(&p, "Wayfarer, slash at 332 ms (hit)")
 	for _, line := range []string{
 		"Wayfarer, slash at 332 ms (hit)\n\n| Joint | Value |\n|---|---|\n",
@@ -290,5 +291,82 @@ func TestThePanelOwnsAPressWhereItOverlapsTheTimeline(t *testing.T) {
 	}
 	if got := mouseTargetAt(w, h, at, 0, true); got != mouseTimeline {
 		t.Errorf("press without a pose panel went to target %d, want the timeline", got)
+	}
+}
+
+// Every joint of rig v2 is a row of the posing panel, with its sign and
+// its range, and the first-person panel has the arms' new joints too.
+func TestTheRigV2JointsArePosed(t *testing.T) {
+	var s posing
+	s.start(pose.Pose{Body: pose.Standard}, pose.NoOffsets, "test")
+	names := map[string]row{}
+	for _, r := range s.rows() {
+		names[r.name()] = r
+	}
+	for _, n := range []string{"ChestTwist", "ChestLean", "ChestRoll", "ShoulderUpR", "ShoulderFwdR", "ShoulderUpL", "ShoulderFwdL",
+		"ForearmRoll", "ForearmRollL", "WristBend", "WristBendL", "WristSide", "WristSideL", "WristRoll", "WristRollL", "AutoBendOff"} {
+		r, ok := names[n]
+		if !ok {
+			t.Errorf("%s is not a row", n)
+			continue
+		}
+		if sign := r.sign(); !strings.HasPrefix(sign, "+ ") && !strings.HasPrefix(sign, "1 ") || !strings.Contains(sign, " to ") {
+			t.Errorf("%s: the sign reads %q", n, sign)
+		}
+	}
+	if got := names["WristRoll"].sign(); got != "+ rolls the fist: the tip goes right; -90 to 90" {
+		t.Errorf("WristRoll's sign reads %q", got)
+	}
+	// A share moves a hundredth at a time and is written to a hundredth.
+	off := names["AutoBendOff"]
+	if off.step(false, false) != 0.01 {
+		t.Errorf("AutoBendOff moves %v a step", off.step(false, false))
+	}
+	off.set(&s.pose, &s.off, 0.5)
+	if got := off.shown(&s.pose, &s.off); got != "0.50" || s.pose.AutoBendOff != 0.5 {
+		t.Errorf("AutoBendOff at a half is shown %q, held %v", got, s.pose.AutoBendOff)
+	}
+	s.fp = true
+	var fp []string
+	for _, r := range s.rows() {
+		fp = append(fp, r.name())
+	}
+	for _, n := range []string{"WristRoll", "ForearmRoll", "WristBendL", "ChestTwist"} {
+		if !slices.Contains(fp, n) {
+			t.Errorf("%s is not a first-person row", n)
+		}
+	}
+}
+
+// When not every row fits, the panel shows the rows round the one chosen,
+// and only as many as fit in the window.
+func TestThePanelScrollsToTheRowChosen(t *testing.T) {
+	var s posing
+	s.start(pose.Pose{Body: pose.Standard}, pose.NoOffsets, "test")
+	n := len(s.rows())
+	shown := panelShown(600, n)
+	if shown >= n || shown < 10 {
+		t.Fatalf("a window 600 high shows %d of %d rows", shown, n)
+	}
+	if panelShown(5000, n) != n {
+		t.Error("a tall window does not show every row")
+	}
+	if r := panelRect(1100, shown); r.Y+r.Height > 600 {
+		t.Errorf("the panel runs to %v, below the window", r.Y+r.Height)
+	}
+	s.joint = n - 1
+	s.inView(shown)
+	if s.top != n-shown {
+		t.Errorf("the last row chosen: the panel starts at %d, want %d", s.top, n-shown)
+	}
+	s.joint = 2
+	s.inView(shown)
+	if s.top != 2 {
+		t.Errorf("row 2 chosen after the last: the panel starts at %d", s.top)
+	}
+	s.joint, s.top = 5, 0
+	s.inView(shown)
+	if s.top != 0 {
+		t.Errorf("a row in view moved the panel to %d", s.top)
 	}
 }
