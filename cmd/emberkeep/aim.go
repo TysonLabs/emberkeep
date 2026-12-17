@@ -136,15 +136,6 @@ func (g *game) turnBody(dt float64) {
 	g.turned = pose.Turn(g.turned, g.bodyAim, turnRate, dt)
 }
 
-// shapeYaw is the way the ground shape of the skill aimed, or of the blow
-// going, faces: the blow's, or toward the aim, or the body's facing.
-func (g *game) shapeYaw() float64 {
-	if g.aiml.blowHeld {
-		return g.aiml.blowYaw
-	}
-	return g.aimYaw()
-}
-
 // aimInput is the aim twist's part of the body's input: the aim, to the
 // right of the way the body faces.
 func (g *game) aimInput(in *pose.Input) {

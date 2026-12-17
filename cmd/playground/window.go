@@ -1192,7 +1192,8 @@ func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl
 			f = f.wider(previewRoom) // room for the dummy and the ground the blow reaches
 		}
 		who.Pose = v.anim.Pose()
-		who.Yaw = float32(v.anim.Facing()) // a turn in place
+		who.Yaw = float32(v.anim.Facing())                          // a turn in place
+		who.X, who.Z = float32(v.mo.body[0]), float32(v.mo.body[1]) // a blow's forward step (#235)
 		if v.posed.on {
 			who.Pose, who.Yaw = v.posed.pose, 0
 		}

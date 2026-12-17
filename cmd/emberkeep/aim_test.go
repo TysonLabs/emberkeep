@@ -86,7 +86,7 @@ func TestABlowNearTheAimDoesNotTurn(t *testing.T) {
 	// The blow lands where the server judges it, the Strike's way, while
 	// the body still turns toward it at its usual rate.
 	g.play(10)
-	if got := g.shapeYaw(); math.Abs(got-15*deg) > 1e-12 || g.turned >= 15*deg-1e-6 {
+	if got := g.blowYaw; math.Abs(got-15*deg) > 1e-12 || g.turned >= 15*deg-1e-6 {
 		t.Errorf("the blow lands toward %v° with the body at %v°, want 15 and short of it", got/deg, g.turned/deg)
 	}
 }
@@ -161,7 +161,6 @@ func TestTwoGamesShowTheSameTwist(t *testing.T) {
 	if math.Abs(ac-bc) > 1e-6 || math.Abs(an-bn) > 1e-6 {
 		t.Errorf("the other game draws %v° and %v°, the aiming one %v° and %v°", bc, bn, ac, an)
 	}
-	_ = physics.Tick
 }
 
 // Starting a spar sends the current aim with the forced position report,
@@ -188,5 +187,20 @@ func TestStartingASparReportsTheAim(t *testing.T) {
 	g.report(1)
 	if len(*asked) != before {
 		t.Error("the periodic reporter corrected a forced report whose cache should already match")
+	}
+}
+
+// The blow's forward step goes toward the aim, not the way the body faced
+// as the blow began (#239's step, fed by the aim).
+func TestTheBlowStepsTowardTheAim(t *testing.T) {
+	g, _ := aimGame(t, true, 90*deg) // the aim is +z; the body faces +x
+	from := g.player.Pos
+	g.attack()
+	for i := 0; i < 30; i++ {
+		g.tick(physics.Input{})
+	}
+	dx, dz := g.player.Pos[0]-from[0], g.player.Pos[2]-from[2]
+	if dz < 0.05 || math.Abs(dx) > dz/4 {
+		t.Errorf("the step moved the body %.3f along x and %.3f along z, want toward +z", dx, dz)
 	}
 }

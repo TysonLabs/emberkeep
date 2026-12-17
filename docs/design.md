@@ -647,6 +647,12 @@ The shield slam does not chain.
   within 80 ms), and a movement key that starts moving or changes
   direction ends it with a 120 ms upper-body crossfade. Holding a key
   already held does not. Neither undoes the hit.
+- Each blow steps the body forward into its hit: the slash 0.5 blocks,
+  slash-back 0.4 and the slam 0.8, from 120 ms (the slam 150 ms) to the
+  hit, quick at first and settling into the hit. The step goes the way
+  the body faced as the blow began, stops at walls, slides along them,
+  never climbs, and never carries the body off a drop over 1 block. A
+  roll stops it.
 - Every time and the on switch are in `data/movement/fluidity.json`. See
   [Movement and combat fluidity](movement.md).
 
