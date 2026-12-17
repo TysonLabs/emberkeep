@@ -152,7 +152,9 @@ func (v *validation) folder(read map[string]bool, name string, reader func(fs.FS
 		read[name+"/"+filepath.Base(n)] = true
 	}
 	for _, err := range reader(os.DirFS(v.dir)) {
-		v.problems = append(v.problems, fmt.Sprintf("%s%c%v", v.dir, filepath.Separator, err))
+		// The reader names the file by its path in the folder, with "/".
+		file, rest, _ := strings.Cut(err.Error(), ": ")
+		v.problems = append(v.problems, v.path(file)+": "+rest)
 	}
 }
 
@@ -181,15 +183,22 @@ func (v *validation) clips(read map[string]bool) map[string]*pose.Action {
 	for _, n := range names {
 		read["animation/"+filepath.Base(n)] = true
 		b, err := os.ReadFile(n)
+		// The clip readers take a path with "/": they check the file's
+		// name against its action (path.Base), on Windows too. The
+		// message gives the path as the system writes it.
+		slash := filepath.ToSlash(n)
 		if err == nil {
 			if clip, ok := pose.IsVersion(filepath.Base(n), b); ok {
 				var a *pose.Action
-				if a, err = pose.ReadVersion(n, clip, b); err == nil {
+				if a, err = pose.ReadVersion(slash, clip, b); err == nil {
 					versions[strings.TrimSuffix(filepath.Base(n), ".json")] = a
 				}
 			} else {
-				_, err = pose.ReadClip(n, b)
+				_, err = pose.ReadClip(slash, b)
 			}
+		}
+		if err != nil && strings.HasPrefix(err.Error(), slash) {
+			err = errors.New(n + strings.TrimPrefix(err.Error(), slash))
 		}
 		if err != nil {
 			v.problem(err)
