@@ -152,8 +152,10 @@ and Reduced motion keeps it as before.
   strongest change of speed it meets, over the build time for the whole
   lean, and eases back over the ease time once the speed stops changing.
   A short change of speed still shows its whole lean.
-- **Only on foot.** There is no lean in the air, in the water, in a dodge
-  roll, or during the roll's settle after it.
+- **Only on foot.** A new lean starts only on foot: not in the air, in the
+  water, in a dodge roll, or during the roll's settle after it. A lean
+  under way fades out as the body leaves the ground or enters the water,
+  and a roll's tuck takes it over, so nothing snaps.
 - **A blow owns the upper body.** While a blow plays, its clip owns the
   torso, as decided on #202: the leans give way to it over the blow's
   crossfades and come back after it.
