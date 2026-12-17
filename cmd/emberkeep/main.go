@@ -256,8 +256,14 @@ type game struct {
 	said    string         // a line for the player, and how long it still shows
 	saidFor float64
 	things  map[int]*seen // what the server has said is in the world besides players
-	at      travel        // which world the player is in, and the way to another
-	coming  arrival       // the fade from black on coming into a world
+	// sclock is the offset from the server's clock (protocol 4), warnings
+	// the ground telegraphs of creatures' attacks, and wall this game's
+	// clock in seconds: nil for wallClock, set by a test.
+	sclock   serverClock
+	warnings []warning
+	wall     func() float64
+	at       travel  // which world the player is in, and the way to another
+	coming   arrival // the fade from black on coming into a world
 
 	slot int // the chosen hotbar slot
 	// onSlot is 1 + the slot of the bar in use the pointer was on when the
@@ -1128,6 +1134,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	defer sc.icons.unload()
 	sc.look = startLook
 	models = figure.Load(modelsDir, modelsDirAsked, os.Stderr)
+	creatureModels = figure.LoadCreatures()
+	defer figure.Unload(creatureModels)
 	propMaterial = rl.LoadMaterialDefault()
 	sc.setLand(g.land)
 	sc.props = newProps(valley)
@@ -1330,6 +1338,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		reticule := screenshot == "" || demo || (g.third && !g.flying)
 		g.lightFigure(rl.GetFrameTime())
 		sc.others = g.crowd(float64(rl.GetFrameTime()))
+		now := g.now()
+		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
+		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
 		sc.ground = g.cover()
 		sc.thrown = &g.thrown
 		sc.things = g.things

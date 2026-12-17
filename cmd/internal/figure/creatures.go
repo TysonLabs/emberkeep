@@ -93,9 +93,58 @@ func houndParts() map[int]*grid {
 	}
 }
 
+// sproutParts sculpts the sproutling: a round green bulb with a face, a
+// sprout of two leaves on top, and two stubby feet.
+//
+// STAND-IN. These are the design's stand-in parts for the sparring review
+// (design/animation/creatures/src/emb17_renderer.patch), kept as they are
+// so the game matches the approved sheets. They are replaced when the
+// real model is made.
+func sproutParts() map[int]*grid {
+	leaf, leafDark := rgb(104, 160, 62), rgb(70, 120, 44)
+	stem := rgb(118, 92, 58)
+	cream, dark := rgb(226, 214, 170), rgb(40, 34, 30)
+
+	// The bulb, round, darker below.
+	body := newGrid(18, 22, 18, 9, 6, 9)
+	for x := 0; x < 18; x++ {
+		for y := 0; y < 16; y++ {
+			for z := 0; z < 18; z++ {
+				dx, dy, dz := (float64(x)-8.5)/8.5, (float64(y)-7.5)/7.5, (float64(z)-8.5)/8.5
+				if dx*dx+dy*dy+dz*dz <= 1 {
+					c := leaf
+					if y < 4 {
+						c = leafDark
+					}
+					body.set(x, y, z, c)
+				}
+			}
+		}
+	}
+	// The face, on the front.
+	body.box(15, 8, 4, 16, 10, 5, cream)
+	body.box(15, 8, 12, 16, 10, 13, cream)
+	body.set(16, 9, 5, dark)
+	body.set(16, 9, 12, dark)
+	body.box(16, 6, 8, 16, 6, 9, dark)
+
+	sprout := newGrid(12, 10, 12, 6, 0, 6)
+	sprout.box(5, 0, 5, 6, 4, 6, stem)
+	sprout.box(0, 4, 5, 5, 5, 6, leaf)      // the leaf behind
+	sprout.box(7, 5, 5, 11, 6, 6, leafDark) // the leaf in front
+
+	foot := newGrid(5, 3, 4, 2, 2, 2)
+	foot.box(0, 0, 0, 4, 2, 3, stem)
+	return map[int]*grid{
+		creature.SproutBody: body, creature.SproutSprout: sprout,
+		creature.SproutFootR: foot, creature.SproutFootL: foot.mirror(),
+	}
+}
+
 // sculpted gives the parts of a built-in creature.
 var sculpted = map[*creature.Kind]func() map[int]*grid{
 	creature.Cinderhound: houndParts,
+	creature.Sproutling:  sproutParts, // a stand-in
 }
 
 // newCreature makes a creature's model from its kind and its parts. With

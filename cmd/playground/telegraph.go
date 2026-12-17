@@ -10,123 +10,185 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
-	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // The playground shows an enemy's ground telegraph, drawn by the game's
-// own code (cmd/internal/telegraph), in two ways: under a creature's bite
-// (-telegraph), and on a sheet of every designed shape seen from above
-// (-telegraphs), to set beside the design's sheets. See issue #163 and
-// "Previewing a telegraph" in docs/playground.md.
+// own code (cmd/internal/telegraph), in two ways: under a creature's
+// attack (-telegraph), and on a sheet of every designed shape seen from
+// above (-telegraphs), to set beside the design's sheets. See issue #163
+// and "Previewing a telegraph" in docs/playground.md.
 
-// The Ember Lunge, the Cinderhound's attack in the design: a rectangle
-// from its middle along the way it faces, in blocks. The creature here
-// bites; its telegraph fills over the bite's own wind-up, up to its hit.
-const (
-	lungeLength = 6
-	lungeWidth  = 1.5
-)
-
-// lunge gives the telegraph of a creature's bite, begun at 0: the creature
-// stands at the middle of the stage and faces +X.
-func lunge(k *creature.Kind) telegraph.Telegraph {
-	return telegraph.Telegraph{
-		Shape:  telegraph.Shape{Form: telegraph.Rect, Length: lungeLength, Width: lungeWidth},
-		WindUp: k.Bite.HitTime(),
+// attackTelegraph gives the telegraph of a creature's attack, begun at 0:
+// the creature stands at the middle of the stage and faces +X. A strip
+// runs from its middle; a circle is where its leap is drawn to land.
+func attackTelegraph(k *creature.Kind) telegraph.Telegraph {
+	a := k.Attack
+	shape := telegraph.Shape{Form: telegraph.Rect, Length: float32(a.Length), Width: float32(a.Width)}
+	if a.Form == combat.Circle {
+		shape = telegraph.Shape{Form: telegraph.Circle, Radius: float32(a.Radius), At: [3]float32{float32(leapOf(a)), 0, 0}}
 	}
+	return telegraph.Telegraph{Shape: shape, WindUp: a.WindUp}
+}
+
+// leapOf is how far a creature's attack is drawn to travel: the end of
+// its path.
+func leapOf(a *creature.Attack) float64 { return a.Path[len(a.Path)-1].Forward }
+
+// attackReach is how far ahead of a creature's middle its attack's ground
+// goes, in blocks.
+func attackReach(a *creature.Attack) float64 {
+	if a.Form == combat.Circle {
+		return leapOf(a) + a.Radius
+	}
+	return math.Max(a.Length, leapOf(a)+1)
+}
+
+// attackFar is the furthest part of an attack preview: its ground, the
+// creature after its travel, or the open cue circling over it.
+func attackFar(k *creature.Kind) float64 {
+	travel := leapOf(k.Attack)
+	return max(attackReach(k.Attack), travel+k.Long/2, travel+k.Over[0]+figure.StarPath+figure.StarOutline)
 }
 
 // telegraphRise is how high the camera stands to see a telegraph, as a
 // share of its distance: well above it, as the game's camera is.
 const telegraphRise = 0.8
 
-// telegraphFocus is the space to show a creature and its telegraph in,
-// in a picture aspect times as wide as it is high: from the creature's
-// tail to the far end of the lunge, with a little room round them.
-func telegraphFocus(k *creature.Kind, aspect float64) focus {
+// attackFocus is the space to show a creature through its attack, and
+// its telegraph when asked, in a picture aspect times as wide as it is
+// high: from the creature's tail to the far end of its attack, with a
+// little room round them.
+func attackFocus(k *creature.Kind, aspect float64) focus {
 	f, _ := focusKind("body", k)
-	back := k.Long / 2
-	f.along = (lungeLength - back) / 2
-	wide := (lungeLength + back) * 1.15
+	back, far := k.Long/2, attackFar(k)
+	f.along = (far - back) / 2
+	wide := (far + back) * 1.15
 	f.span = math.Max(f.span, wide/math.Max(aspect, 0.25))
 	return f
 }
 
-// checkTelegraph checks that -telegraph has a creature's bite to show.
+// creatureFocus gives the space for one creature movement. An attack is
+// framed over its whole forward path; another movement stays at the
+// creature's middle.
+func creatureFocus(k *creature.Kind, motion string, aspect float64) focus {
+	if creature.Motions[motion].Attack {
+		return attackFocus(k, aspect)
+	}
+	f, _ := focusKind("body", k)
+	return f
+}
+
+// checkTelegraph checks that -telegraph has a creature's attack to show.
 func checkTelegraph(k *creature.Kind, motion string) error {
-	if k == nil || k.Bite == nil || !creature.Motions[motion].Bite {
-		return errors.New("-telegraph shows a creature's attack on the ground: it goes with a creature's bite, such as -model Cinderhound -motion bite")
+	if k == nil || k.Attack == nil || !creature.Motions[motion].Attack {
+		return errors.New("-telegraph shows a creature's attack on the ground: it goes with a creature's attack, such as -model Cinderhound -motion attack")
 	}
 	return nil
 }
 
-// biteMoments are the names -at takes for the moments of a bite.
-var biteMoments = []string{"start", "windup", "hit", "strike", "end"}
+// beastCues draws what shows with a creature's attack since seconds into
+// it, when its middle is shift blocks along: the open cue's stars, and
+// with telegraph its ground telegraph. Nil is nothing to draw.
+func beastCues(k *creature.Kind, since, shift float64, telegraphed bool) func(rl.Camera3D) {
+	a := k.Attack
+	if a == nil {
+		return nil
+	}
+	show := creature.StarsShow(since-a.WindUp, since-a.OpenEnd)
+	turn := math.Max(0, since-a.WindUp) / creature.StarsTurn
+	tg := []telegraph.Telegraph{attackTelegraph(k)}
+	return func(l rl.Camera3D) {
+		if telegraphed {
+			telegraph.Draw(tg, since)
+		}
+		figure.DrawStars([3]float64{shift + k.Over[0], k.Over[1], 0}, show, turn, l.Position)
+	}
+}
 
-// biteTimeNamed gives a moment of a bite, asked for by name or in ms from
-// its start, and the name to label it with.
-func biteTimeNamed(b *pose.Action, asked string) (float64, string, error) {
+// attackMoments are the names -at takes for the moments of an attack.
+var attackMoments = []string{"start", "travel", "hit", "recover", "end"}
+
+// attackTimeNamed gives a moment of an attack, asked for by name or in ms
+// from the start of its wind-up, and the name to label it with.
+func attackTimeNamed(a *creature.Attack, asked string) (float64, string, error) {
 	asked = strings.ToLower(strings.TrimSpace(asked))
-	for i, name := range biteMoments {
+	for i, name := range attackMoments {
 		if asked == name {
-			return []float64{0, b.WindUp, b.HitTime(), b.WindUp + b.Strike, b.Length()}[i], name, nil
+			return []float64{0, a.Travel, a.WindUp, a.OpenEnd, a.RecoverEnd}[i], name, nil
 		}
 	}
 	ms, ok := typed(asked)
 	if !ok || ms < 0 {
-		return 0, "", fmt.Errorf("-at %q: give a moment by name (%s) or a time in ms from 0", asked, strings.Join(biteMoments, ", "))
+		return 0, "", fmt.Errorf("-at %q: give a moment by name (%s) or a time in ms from 0", asked, strings.Join(attackMoments, ", "))
 	}
-	if t := ms / 1000; t <= b.Length()+nearly {
+	if t := ms / 1000; t <= a.RecoverEnd+nearly {
 		return t, "", nil
 	}
-	return 0, "", fmt.Errorf("-at %s: the bite plays for %d ms", asked, int(math.Round(b.Length()*1000)))
+	return 0, "", fmt.Errorf("-at %s: the %s plays for %d ms", asked, a.Name, int(math.Round(a.RecoverEnd*1000)))
 }
 
-// biteLabel is how a sheet labels the i'th moment of a bite, at t: its
-// number, its time, its name, its part, the telegraph's fill, and HIT on
-// the hit.
-func biteLabel(i int, b *pose.Action, t float64, said string, shown bool) (label string, hit bool) {
+// attackPart names the part of an attack at t: the wind-up, the travel
+// at its end, the open time after the hit, and the recovery.
+func attackPart(a *creature.Attack, t float64) string {
+	switch {
+	case t < 0 || t >= a.RecoverEnd:
+		return ""
+	case t < a.Travel:
+		return "wind-up"
+	case t < a.WindUp:
+		return "travel"
+	case t < a.OpenEnd:
+		return "open"
+	}
+	return "recovery"
+}
+
+// attackLabel is how a sheet labels the i'th moment of an attack, at t:
+// its number, its time, its name, its part, the telegraph's fill, and HIT
+// on the hit.
+func attackLabel(i int, a *creature.Attack, t float64, said string, shown bool) (label string, hit bool) {
 	label = fmt.Sprintf("%d  %d ms", i+1, int(math.Round(t*1000)))
 	if said != "" {
 		label += "  " + said
 	}
-	if phase := b.PhaseAt(t + nearly).String(); phase != said && t < b.Length() {
-		label += ", " + phase
+	if part := attackPart(a, t+nearly); part != said && part != "" {
+		label += ", " + part
 	}
 	if shown {
-		if l := (&telegraph.Telegraph{WindUp: b.HitTime()}).Look(t); l.Shown {
+		if l := (&telegraph.Telegraph{WindUp: a.WindUp}).Look(t); l.Shown {
 			label += fmt.Sprintf("  fill %d%%", int(math.Round(100*l.Fill)))
 		}
 	}
-	hit = math.Abs(t-b.HitTime()) < nearly
+	hit = math.Abs(t-a.WindUp) < nearly
 	if hit {
 		label += "  HIT"
 	}
 	return label, hit
 }
 
-// biteAtCells gives the cells of a sheet of a creature's bite at the
+// attackAtCells gives the cells of a sheet of a creature's attack at the
 // moments -at names.
-func (r request) biteAtCells(k *creature.Kind) ([]cell, string, error) {
+func (r request) attackAtCells(k *creature.Kind) ([]cell, string, error) {
 	m := creature.Motions[r.motion]
-	if !m.Bite {
-		return nil, "", fmt.Errorf("-at picks moments of a creature's bite: use -motion bite")
+	if !m.Attack {
+		return nil, "", fmt.Errorf("-at picks moments of a creature's attack: use -motion attack")
 	}
 	out := make([]cell, 0, len(r.at))
 	for i, asked := range r.at {
-		t, said, err := biteTimeNamed(k.Bite, asked)
+		t, said, err := attackTimeNamed(k.Attack, asked)
 		if err != nil {
 			return nil, "", err
 		}
 		a := creature.Animator{Kind: k}
 		a.At(m, t)
-		c := cell{alone: -1, model: r.model, beast: standing(&a), angle: r.angle, act: k.Bite, since: t}
-		c.label, c.hit = biteLabel(i, k.Bite, t, said, r.telegraph)
+		c := cell{alone: -1, model: r.model, beast: standing(&a), angle: r.angle, act: k.Act, since: t}
+		c.label, c.hit = attackLabel(i, k.Attack, t, said, r.telegraph)
 		out = append(out, c)
 	}
-	return out, fmt.Sprintf("%s: bite at %s", k.Name, strings.Join(r.at, ", ")), nil
+	return out, fmt.Sprintf("%s: %s at %s", k.Name, k.Attack.Name, strings.Join(r.at, ", ")), nil
 }
 
 // A row of the sheet of telegraphs: one attack of the design, or several

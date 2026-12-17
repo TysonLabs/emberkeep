@@ -27,8 +27,9 @@ game design, the architecture decisions, and the roadmap.
   movement moment by moment, and with no `-motion` a sheet of the character
   from five sides. `-motion slash` (or chop, thrust, block, cast) shows an
   action with its hit moment and reach. `-item NAME` shows a weapon alone and
-  `-hold NAME` puts it in the hand. `-focus head` gives a close-up. `-model Cinderhound` shows a creature
-  (movements: stand, walk, run, turn, bite); add `-telegraph` to the bite for
+  `-hold NAME` puts it in the hand. `-focus head` gives a close-up. `-model Cinderhound` (or `Sproutling`) shows a creature
+  (movements: stand, walk, run, turn, attack); `-motion attack -at 0,800,1200`
+  shows its sparring attack at those ms, and `-telegraph` adds
   the enemy ground telegraph, and `-telegraphs FILE` saves a sheet of every
   designed telegraph from above. With no `-out` it opens a
   window; `-snap /tmp/window.png` saves a picture of that window and exits.

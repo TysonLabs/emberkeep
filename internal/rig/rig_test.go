@@ -120,3 +120,18 @@ func TestNewChecksTheBones(t *testing.T) {
 		t.Error("found a bone that is not there")
 	}
 }
+
+func TestScaledStretchesFromTheOrigin(t *testing.T) {
+	// Squashed about the ground: a point on the ground stays, one above
+	// it comes down, and the sides are as wide as asked.
+	m := Shift(5, 0, 7).Then(Scaled(1.2, 0.5, 1.2))
+	if got := m.Apply([3]float64{0, 0, 0}); !near(got, [3]float64{5, 0, 7}) {
+		t.Errorf("the ground point moved to %v", got)
+	}
+	if got := m.Apply([3]float64{1, 2, -1}); !near(got, [3]float64{6.2, 1, 5.8}) {
+		t.Errorf("a point a little up and ahead went to %v", got)
+	}
+	if Scaled(1, 1, 1) != Identity {
+		t.Error("a scale of 1 is not the identity")
+	}
+}

@@ -21,13 +21,12 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
-	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-const atUsage = "with -motion, and -out for a sheet or -snap for the window's pictures: the moments to show, by name (start, windup, hit, strike, end) or in ms from the start, split by commas"
+const atUsage = "with -motion, and -out for a sheet or -snap for the window's pictures: the moments to show, by name (start, windup, hit, strike, end; for a creature: start, travel, hit, recover, end) or in ms from the start, split by commas"
 
 // checkTelegraphSheetOptions enforces that -telegraphs is a standalone
 // sheet. given is the set of flags the caller explicitly supplied; defaults
@@ -71,7 +70,7 @@ func main() {
 	reduced := flag.Bool("reduced", false, "with -effects or -view: Reduced motion, as in the game's Settings: no hold and no shake; in first person no sway, a smaller bob and a smaller travel")
 	dataDir := flag.String("data", "", "play the clip files and effect settings in this folder (laid out as the source's data folder) instead of the built-in ones; the window plays them again when they are saved")
 	at := flag.String("at", "", atUsage)
-	showTelegraph := flag.Bool("telegraph", false, "with a creature's bite (-model Cinderhound -motion bite): show its attack as the game's ember ground telegraph, the Ember Lunge, filling over the bite's wind-up")
+	showTelegraph := flag.Bool("telegraph", false, "with a creature's attack (-model Cinderhound -motion attack): show its ground as the game's ember telegraph, filling over the attack's wind-up")
 	telegraphs := flag.String("telegraphs", "", "save a sheet of every designed ember telegraph from above, at 0%, 50%, 90%, 100% and in the fade, to this PNG file and exit; -ground picks the ground (sand if not given), -at times in ms")
 	flag.Parse()
 	if *dataDir != "" {
@@ -259,13 +258,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		if err = checkCreatureOptions(kind, part, held, r.fx.on); err != nil {
 			return err
 		}
-		f, _ = focusKind(part, kind) // checked just above
-		if r.kind == "motion" && creature.Motions[r.motion].Bite {
-			f = f.wider(actionRoom) // room for the lunge and the ground it reaches
-		}
-		if r.telegraph {
-			f = telegraphFocus(kind, float64(cellW)/float64(cellH))
-		}
+		f = creatureFocus(kind, r.motion, float64(cellW)/float64(cellH))
 	} else {
 		if r.telegraph {
 			return checkTelegraph(nil, r.motion)
@@ -353,7 +346,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		} else {
 			who := &figure.Figure{Model: &models[c.model], Pose: c.pose, Sun: sun}
 			if b := c.beast; b != nil {
-				who.Stance, who.Lift, who.X = b.stance, b.lift, float32(b.shift)
+				who.Stance, who.Lift, who.X, who.Squash = b.stance, b.lift, float32(b.shift), float32(b.squash)
 			} else {
 				who.Main, who.Off = hands(who.Model, items, held)
 			}
@@ -361,9 +354,10 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 			switch {
 			case c.mo != nil && r.fx.on:
 				s.extra = func(l rl.Camera3D) { r.fx.draw(c.mo, c.act, c.since, l, puffs) }
-			case r.telegraph && c.beast != nil:
-				tg := []telegraph.Telegraph{lunge(kind)}
-				s.extra = func(rl.Camera3D) { telegraph.Draw(tg, c.since) }
+			case c.beast != nil:
+				if c.act != nil {
+					s.extra = beastCues(kind, c.since, c.beast.shift, r.telegraph)
+				}
 			case c.act != nil:
 				s.reach, s.arc, s.wide, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.act.Wide, c.hit
 			}
