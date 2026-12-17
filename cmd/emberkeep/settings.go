@@ -21,6 +21,10 @@ type settings struct {
 	// ReducedMotion reduces the first-person arms' motion and turns off the
 	// screen shake, the hit-stop, the menu fade and the dodge sweep.
 	ReducedMotion bool `json:"reduced_motion"`
+	// NoShake is the Screen shake setting turned off: hits do not shake
+	// the view, and the hit-stop stays (#205). It is kept as "off" so that
+	// a file from before the setting, without it, gives the default, On.
+	NoShake bool `json:"screen_shake_off"`
 	// ThirdPerson is the Camera view: false is first person. V changes it
 	// too, so the next game starts in the view the player last used and
 	// the Settings pane always shows the view they are in (#131).
@@ -32,6 +36,8 @@ type settings struct {
 }
 
 const cameraViewDescription = "The view you play in. V switches it too, and the next game starts in the view you used last."
+
+const screenShakeDescription = "Shakes the view a little when big hits land."
 
 const reducedMotionDescription = "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
 
@@ -85,6 +91,7 @@ func saveSettings(path string, s settings) error {
 // The rows of the Settings pane, top to bottom.
 const (
 	setReducedMotion = iota
+	setScreenShake
 	setCameraView
 	settingRows
 )
@@ -101,7 +108,8 @@ func (g *game) openSettings() {
 }
 
 // setReducedMotion turns reduced motion on or off, and keeps the choice.
-// Turning it on stops a shake or hit-stop under way.
+// Turning it on stops a shake or hit-stop under way. Screen shake keeps
+// its own choice, and has it again when reduced motion goes off.
 func (g *game) setReducedMotion(on bool) {
 	if g.settings.ReducedMotion == on {
 		return
@@ -113,6 +121,29 @@ func (g *game) setReducedMotion(on bool) {
 	if err := saveSettings(g.keepAt, g.settings); err != nil {
 		glog.Printf("could not keep the settings: %v", err)
 	}
+}
+
+// setScreenShake turns Screen shake on or off, and keeps the choice.
+// Turning it off stops a shake under way at once, and keeps a hit-stop
+// under way. With reduced motion on it cannot change: the pane shows it
+// Off.
+func (g *game) setScreenShake(on bool) {
+	if g.settings.ReducedMotion || g.settings.NoShake == !on {
+		return
+	}
+	g.settings.NoShake = !on
+	if !on {
+		g.impact.Calm()
+	}
+	if err := saveSettings(g.keepAt, g.settings); err != nil {
+		glog.Printf("could not keep the settings: %v", err)
+	}
+}
+
+// usable reports whether the setting on a row can be changed now: Screen
+// shake cannot while reduced motion is on.
+func (g *game) usable(row int) bool {
+	return row != setScreenShake || !g.settings.ReducedMotion
 }
 
 // setCameraView picks the view games start in, and keeps the choice. The
@@ -136,31 +167,45 @@ func (g *game) pressV() { g.setCameraView(!g.third) }
 
 // pick sets the setting on the row: second is On, or Third person.
 func (g *game) pick(row int, second bool) {
-	if row == setCameraView {
+	switch row {
+	case setCameraView:
 		g.setCameraView(second)
-		return
+	case setScreenShake:
+		g.setScreenShake(second)
+	default:
+		g.setReducedMotion(second)
 	}
-	g.setReducedMotion(second)
 }
 
 // picked gives the setting on the row: true is On, or Third person.
+// Screen shake shows Off while reduced motion is on.
 func (g *game) picked(row int) bool {
-	if row == setCameraView {
+	switch row {
+	case setCameraView:
 		return g.settings.ThirdPerson
+	case setScreenShake:
+		return g.shakes()
 	}
 	return g.settings.ReducedMotion
 }
 
 // pressSettings moves the Settings pane by the keys: Up, Down and Tab move
-// between settings, Left and Right pick Off or On, and Enter or Space
-// changes the setting.
+// between settings, passing over one that cannot change now, Left and
+// Right pick Off or On, and Enter or Space changes the setting.
 func (g *game) pressSettings(k menuKeys) {
 	v := &g.menu.set
+	step := func(by int) {
+		for range settingRows {
+			if v.row = (v.row + settingRows + by) % settingRows; g.usable(v.row) {
+				return
+			}
+		}
+	}
 	switch {
 	case k.up || k.back:
-		v.row = (v.row + settingRows - 1) % settingRows
+		step(-1)
 	case k.down || k.next:
-		v.row = (v.row + 1) % settingRows
+		step(1)
 	case k.left:
 		g.pick(v.row, false)
 	case k.right:
@@ -190,25 +235,34 @@ func (s *scene) drawSettings(g *game) {
 	left, top := p.X+codexEdge, p.Y+codexHead+20
 	wide := min(float32(settingWide), p.W-2*codexEdge)
 	y := top
+	// A row with no heading goes under the one before, in its group.
 	row := func(heading string, at int, name, first, second string, button float32, about string) {
-		k.Label(left, y, heading, ui.Heading, ui.Display, ui.Gold)
-		r := ui.Rect{X: left, Y: y + 36, W: wide, H: settingTall}
+		r := ui.Rect{X: left, Y: y, W: wide, H: settingTall}
+		if heading != "" {
+			k.Label(left, y, heading, ui.Heading, ui.Display, ui.Gold)
+			r.Y += 36
+		}
+		can := g.usable(at)
 		edge, edgeWidth := ui.Border, float32(ui.BorderWidth)
 		if m.set.row == at {
 			edge, edgeWidth = ui.Gold, ui.SelectWidth
 		}
 		k.Box(r, ui.PanelRaised, edge, edgeWidth)
-		k.Label(r.X+20, r.Y+(r.H-float32(ui.Item))/2-2, name, ui.Item, ui.Strong, ui.Text)
+		words := ui.Text
+		if !can {
+			words = ui.TextDim
+		}
+		k.Label(r.X+20, r.Y+(r.H-float32(ui.Item))/2-2, name, ui.Item, ui.Strong, words)
 		on := g.picked(at)
-		ring := m.keys && m.set.row == at
+		ring := m.keys && m.set.row == at && can
 		b := ui.Rect{X: r.X + r.W - 16 - 2*button - 8, Y: r.Y + (r.H-ui.ButtonHeight)/2, W: button, H: ui.ButtonHeight}
-		if k.Choice(b, first, chosenKind(!on), ring && !on) {
+		if k.ChoiceIf(b, first, chosenKind(!on), can, ring && !on) {
 			m.keys = false
 			m.set.row = at
 			g.pick(at, false)
 		}
 		b.X += button + 8
-		if k.Choice(b, second, chosenKind(on), ring && on) {
+		if k.ChoiceIf(b, second, chosenKind(on), can, ring && on) {
 			m.keys = false
 			m.set.row = at
 			g.pick(at, true)
@@ -217,6 +271,7 @@ func (s *scene) drawSettings(g *game) {
 		y += k.Lines(left+4, y, wide-8, about, ui.Body, ui.Plain, ui.TextDim) + 24
 	}
 	row("MOTION", setReducedMotion, "Reduced motion", "Off", "On", settingButton, reducedMotionDescription)
+	row("", setScreenShake, "Screen shake", "Off", "On", settingButton, screenShakeDescription)
 	row("CAMERA", setCameraView, "Camera view", "First person", "Third person", viewButton, cameraViewDescription)
 	k.Label(left+4, y, "More settings are coming.", ui.Body, ui.Plain, ui.TextDim)
 	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {arrows: []ui.Arrow{ui.ArrowUp, ui.ArrowDown}, words: "Move"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Change"}, {key: "Enter", words: "Change"}, {key: "Mouse", words: "Click"}})

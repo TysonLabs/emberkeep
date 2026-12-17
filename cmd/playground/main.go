@@ -382,6 +382,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 			switch {
 			case c.mo != nil && r.fx.on:
 				s.extra = func(l rl.Camera3D) { r.fx.draw(c.mo, c.act, c.since, l, puffs) }
+				s.glows = c.mo.glows.Shown()
 			case c.beast != nil:
 				if c.act != nil {
 					s.extra = beastCues(kind, c.since, c.beast.shift, r.telegraph)

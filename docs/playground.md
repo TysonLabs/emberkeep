@@ -292,7 +292,8 @@ be keyed (K) or dropped (Shift Backspace) first.
 
 Press **T**, or start with `-tune`, to open the effect settings beside the
 hit preview: every number and colour of `data/effects/impact.json` (see
-"Effect settings" in [Clip files](animation.md)), each with a slider. The
+"Effect settings" in [Clip files](animation.md)), each with a slider,
+except a light's `ease`, which is changed in the file. The
 hit preview (E) comes on with it. A change plays at once: replay the hit
 with Home, step to it with H, or play it slowly with S.
 
@@ -405,8 +406,13 @@ front of the character. Every blow of the sword and shield reaches it.
   darker), with a darker edge, so a piece reads as a solid block against
   the ground it came from.
 - **The dummy** flashes white and rocks. Dust is thrown up from it.
+- **The flash of light:** a hit lights the stage and the character for a
+  moment, as the game lights the land and the figures: a swing from the
+  dummy, a slam from the middle of its shape. It shows in the window and
+  in sheets (`-at`), for example `-at hit,378,420`. See "Combat impact"
+  in [User interface standards](ui.md).
 - **The hold and the shake:** the body holds at the hit for the game's
-  hit-stop (0.04 s light, 0.08 s heavy), and the view shakes. Everything
+  hit-stop (0.05 s light, 0.08 s heavy), and the view shakes. Everything
   after the hit comes that much later: the marks, the time bar and the
   readout show it.
 - **G** changes the ground block: grass, dirt, stone, sand, planks or

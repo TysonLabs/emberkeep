@@ -16,7 +16,8 @@ import (
 // The preview of a hit as the game plays it: the training dummy in front
 // of the character, the ground of a chosen block, the gold shape of the
 // blow, and on the hit's frame the hit-stop, the shake, the debris, the
-// dust, the flash, the cracks and the dummy's flash and rock. Everything
+// dust, the flash, the flash of light, the cracks and the dummy's flash
+// and rock. Everything
 // is drawn and timed by cmd/internal/impact, the game's own code, with the
 // game's numbers. See issue #131 and "Previewing a hit" in
 // docs/playground.md.
@@ -124,12 +125,31 @@ func (p preview) land(mo *moment, act *pose.Action) {
 		}
 		if k == impact.Ground {
 			c := p.colour()
-			mo.thrown.Throw(k, p.shape(act, act.HitTime()), [3]float64{}, func([3]float32) rl.Color { return c })
+			shape := p.shape(act, act.HitTime())
+			mo.thrown.Throw(k, shape, [3]float64{}, func([3]float32) rl.Color { return c })
+			mo.glows.Light(k, shapeMiddle(shape))
 			continue
 		}
+		mo.glows.Light(k, dummyAt)
 		mo.thrown.Dust(dummyAt, impact.Throws[k].Puffs)
 		mo.struck = 0
 	}
+}
+
+// shapeMiddle gives the middle of a shape on the ground, at its height,
+// where the game lights a slam from.
+func shapeMiddle(s *impact.Shape) [3]float64 {
+	var m [3]float64
+	if len(s.Squares) == 0 {
+		return m
+	}
+	for _, q := range s.Squares {
+		for i := range m {
+			m[i] += float64(q[i])
+		}
+	}
+	n, half := float64(len(s.Squares)), float64(s.Side)/2
+	return [3]float64{m[0]/n + half, m[1] / n, m[2]/n + half}
 }
 
 // shook gives where the camera looks when the view is shaken: turned a

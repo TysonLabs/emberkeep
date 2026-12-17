@@ -274,6 +274,11 @@ func (g *game) hurts(e proto.Hurt) {
 			k = impact.Heavy
 		}
 		g.feel(k)
+		at := t.pos
+		if t.beast != nil {
+			at = t.beast.shown // where its body is drawn
+		}
+		g.glow(k, at)
 		g.thrown.Dust(t.pos, impact.Throws[k].Puffs)
 	}
 }
