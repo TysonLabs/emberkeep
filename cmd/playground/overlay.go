@@ -84,7 +84,7 @@ func (v *viewer) scrub() {
 	at := rl.GetMousePosition()
 	panel := 0
 	if v.posed.on && !v.posed.typing {
-		panel = len(v.posed.rows())
+		panel = panelShown(rl.GetScreenHeight(), len(v.posed.rows()))
 	}
 	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && mouseTargetAt(rl.GetScreenWidth(), rl.GetScreenHeight(), at, panel, true) == mouseTimeline {
 		v.scrubbing = true

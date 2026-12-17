@@ -62,7 +62,7 @@ func TestHowAnItemSitsInTheHand(t *testing.T) {
 	if at := held(OffHand, 1).Origin(); !(at[2] < 0 && at[1] > 0) {
 		t.Errorf("the shield sits at %v from the hand", at)
 	}
-	if MainHand.bone() != pose.BoneHandR || OffHand.bone() != pose.BoneHandL {
+	if MainHand.bone() != pose.BoneGripR || OffHand.bone() != pose.BoneGripL || MainHand.hand() != pose.BoneHandR || OffHand.hand() != pose.BoneHandL {
 		t.Error("a slot is on the wrong hand")
 	}
 }

@@ -101,14 +101,24 @@ The window is also a tool for making movements (issue #131).
 Press **P** to hold the pose on the screen and set it joint by joint. Stop
 on the moment you want first, for example with H for the hit. The panel on
 the right lists the joints with the names and the signs the design uses in
-its tables (`Twist`, `Lean`, `ArmR`, `ArmOutR`, `ElbowR`, `Wrist`, `HipL`,
-`KneeL` and so on), in degrees, and `Hips`, the height of the hips, in
-blocks. The skeleton shows, with the chosen joint in red.
+its tables (`Twist`, `Lean`, `ChestTwist`, `ShoulderUpR`, `ArmR`,
+`ArmOutR`, `ElbowR`, `WristBend`, `Wrist`, `HipL`, `KneeL` and so on), in
+degrees, `Hips`, the height of the hips, in blocks, and `AutoBendOff`, a
+share from 0 to 1. The skeleton shows, with the chosen joint in red.
+
+- The line under the panel's title says what + does to the chosen joint,
+  and its least and most: `+ rolls the fist: the tip goes right; -90 to
+  90`. The joints of rig v2 (the chest, the shoulder blades, the forearm
+  roll and the wrist) are in "Rig v2" in [Clip files](animation.md).
+- When the window is too short for every joint, the panel shows the
+  joints round the chosen one, and its title says which: `12-30 OF 37`.
+  Up and Down, and the mouse wheel over the panel, move through them.
 
 | Key or mouse | What it does |
 |---|---|
 | Up, Down | Choose the joint before or after |
-| Left, Right | Turn it by a degree; with Shift by a tenth, with Control by ten |
+| Mouse wheel over the panel | Choose the joint before or after |
+| Left, Right | Turn it by a degree; with Shift by a tenth, with Control by ten. `Hips` and `AutoBendOff` move by a hundredth |
 | Press a row | Choose its joint |
 | Press or drag on a slider | Set its joint |
 | Enter | Type a value for the chosen joint, then Enter to set it. Escape stops |
@@ -148,7 +158,7 @@ sets, and a grey value a joint it leaves to the movement under the action.
 | Key | What it does |
 |---|---|
 | Tab | Pose the clip's first-person keys, or its own keys again. See "Editing the first-person keys" |
-| K | Key the joints set by hand into the key at the moment shown. With no key here, it makes one: a new key holds the pose as it is now, so adding one does not change how the action looks |
+| K | Key the joints set by hand into the key at the moment shown. With no key here, it makes one: a new key holds the pose as it is now, so adding one does not change how the action looks. A new key between two keys that turn a fist or the chest sets all three joints of that turn. If the turn there needs a joint past its limit (the short way between two keys can), the key is refused with a message: key nearer to one of the two keys instead |
 | U | Leave the chosen joint to the movement, in the key here |
 | Delete | Delete the key here. The first and the last keys stay |
 | I | Change the easing from the key before the moment shown: in-out, linear, in, out, hold |
@@ -336,10 +346,17 @@ the top left says which.
   key after (orange), as skeletons over the character. On a key, they are
   the keys either side of it. Step with `.` and `,`, or drag the bar, and
   they follow.
-- **paths**: the paths the weapon's tip (blue) and the shield's middle
-  (orange) trace through one playing of the movement, with a grey
-  skeleton and a dot on each path at every key. An action is traced from
-  its start to its end; a stance or a stride once round.
+- **paths**: the paths the weapon's tip (blue), the weapon fist (purple)
+  and the shield's middle (orange) trace through one playing of the
+  movement, with a grey skeleton and a dot on each path at every key. A
+  short red tick at each frame (1/60 s) shows the blade's edge: it starts
+  at the tip and points along the edge, 0.12 of a block long. Ticks far
+  apart show a fast blade; a tick that turns away from the path shows a
+  blade that is not aimed where it travels. An action is traced from its
+  start to its end; a stance or a stride once round.
+- In the first-person view (`-view first` or `both`), the paths mode
+  draws the same paths, the fist and the edge ticks there too, as the
+  viewmodel traces them. There is no skeleton in first person.
 - The keys are those of the clip posed: its own, or its first-person keys
   while those are posed (Tab). They sit where the bar lays them out,
   later by the hold after the hit.

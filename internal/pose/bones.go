@@ -7,7 +7,7 @@ import (
 )
 
 // The bones of a person, in the order of the rig that Body.Rig makes.
-// Right comes before left, as in the pose.
+// Right comes before left, as in the pose. A bone comes after its parent.
 const (
 	BoneRoot = iota // at the hips, turning with nothing
 	BonePelvis
@@ -15,13 +15,18 @@ const (
 	BoneShinR
 	BoneThighL
 	BoneShinL
-	BoneTorso
+	BoneTorso // the belly: the torso below the chest
+	BoneChest
+	BoneShoulderR // the shoulder blade: a hidden pivot inside the chest
 	BoneUpperArmR
 	BoneForearmR
-	BoneHandR
+	BoneHandR // the fist, turning at the wrist
+	BoneGripR // where a held thing is gripped, inside the fist
+	BoneShoulderL
 	BoneUpperArmL
 	BoneForearmL
 	BoneHandL
+	BoneGripL
 	BoneHead
 	BoneCount
 )
@@ -33,11 +38,23 @@ const (
 	shoulderApart = 8.0 / 16 // each shoulder joint from the middle
 	shoulderDrop  = 2.0 / 16 // the shoulder joints below the top of the torso
 	handUp        = 1.5 / 16 // the grip above the end of the forearm
+	// ChestUp is the chest's joint above the hips, about the middle of the
+	// torso, where the chest of the built-in characters gets wider. The
+	// torso part is cut there: below is the belly, above the chest.
+	ChestUp = 8.0 / 16
+	// bladeIn is how far from the middle each shoulder blade turns, at the
+	// height of the shoulder joints: near the inner top of the chest.
+	bladeIn = 2.0 / 16
+	// WristUp is the wrist above the end of the forearm: the top of the
+	// fist. The forearm part is cut there, Forearm-WristUp below the
+	// elbow: the fist below the line turns with the hand.
+	WristUp = 3.0 / 16
 )
 
 // How the wrist keeps what is held level: past wristFree radians of bend in
 // the elbow, it takes up wristGive of the rest. A runner's bent arm then
-// does not point a sword at the sky.
+// does not point a sword at the sky. It turns what is held about the grip,
+// as Wrist does, not the fist; AutoBendOff turns it off.
 const (
 	wristFree = 0.35
 	wristGive = 0.8
@@ -57,13 +74,22 @@ func (b Body) Rig() *rig.Rig {
 	set(BoneThighL, "thigh_l", BonePelvis, 0, 0, -hipApart)
 	set(BoneShinL, "shin_l", BoneThighL, 0, -b.Thigh, 0)
 	set(BoneTorso, "torso", BoneRoot, 0, 0, 0)
-	set(BoneUpperArmR, "upper_arm_r", BoneTorso, 0, b.Torso-shoulderDrop, shoulderApart)
-	set(BoneForearmR, "forearm_r", BoneUpperArmR, 0, -b.UpperArm, 0)
-	set(BoneHandR, "hand_r", BoneForearmR, 0, -b.Forearm+handUp, 0)
-	set(BoneUpperArmL, "upper_arm_l", BoneTorso, 0, b.Torso-shoulderDrop, -shoulderApart)
-	set(BoneForearmL, "forearm_l", BoneUpperArmL, 0, -b.UpperArm, 0)
-	set(BoneHandL, "hand_l", BoneForearmL, 0, -b.Forearm+handUp, 0)
-	set(BoneHead, "head", BoneTorso, 0, b.Torso+b.Neck, 0)
+	set(BoneChest, "chest", BoneTorso, 0, ChestUp, 0)
+	shoulder := b.Torso - shoulderDrop - ChestUp // the shoulder joints above the chest's
+	for i, side := range [2]float64{1, -1} {
+		blade, upper, fore, hand, grip := BoneShoulderR, BoneUpperArmR, BoneForearmR, BoneHandR, BoneGripR
+		suffix := "_r"
+		if i == Left {
+			blade, upper, fore, hand, grip = BoneShoulderL, BoneUpperArmL, BoneForearmL, BoneHandL, BoneGripL
+			suffix = "_l"
+		}
+		set(blade, "shoulder"+suffix, BoneChest, 0, shoulder, side*bladeIn)
+		set(upper, "upper_arm"+suffix, blade, 0, 0, side*(shoulderApart-bladeIn))
+		set(fore, "forearm"+suffix, upper, 0, -b.UpperArm, 0)
+		set(hand, "hand"+suffix, fore, 0, -b.Forearm+WristUp, 0)
+		set(grip, "grip"+suffix, hand, 0, handUp-WristUp, 0)
+	}
+	set(BoneHead, "head", BoneChest, 0, b.Torso+b.Neck-ChestUp, 0)
 	r, err := rig.New(bones)
 	if err != nil {
 		panic("pose: the person's rig is wrong: " + err.Error()) // a mistake in this file
@@ -83,19 +109,35 @@ func (p *Pose) Stance(s rig.Stance) rig.Stance {
 	// The hips, and the legs with them, turn against the shoulders.
 	s[BonePelvis] = rig.Turns{{Axis: rig.Yaw, Angle: p.HipTwist}}
 	s[BoneTorso] = rig.Turns{{Axis: rig.Pitch, Angle: -p.Lean}, {Axis: rig.Tilt, Angle: p.Roll}, {Axis: rig.Yaw, Angle: p.Twist}}
+	s[BoneChest] = chestTurns(p.ChestLean, p.ChestRoll, p.ChestTwist)
 	s[BoneHead] = rig.Turns{{Axis: rig.Yaw, Angle: p.HeadYaw}, {Axis: rig.Pitch, Angle: p.HeadPitch}}
 	for i, side := range [2]float64{1, -1} {
-		thigh, shin, upper, fore, hand := BoneThighR, BoneShinR, BoneUpperArmR, BoneForearmR, BoneHandR
+		thigh, shin, blade, upper, fore, hand := BoneThighR, BoneShinR, BoneShoulderR, BoneUpperArmR, BoneForearmR, BoneHandR
 		if i == Left {
-			thigh, shin, upper, fore, hand = BoneThighL, BoneShinL, BoneUpperArmL, BoneForearmL, BoneHandL
+			thigh, shin, blade, upper, fore, hand = BoneThighL, BoneShinL, BoneShoulderL, BoneUpperArmL, BoneForearmL, BoneHandL
 		}
 		s[thigh] = rig.Turns{{Axis: rig.Tilt, Angle: -side * p.HipOut[i]}, {Axis: rig.Pitch, Angle: p.Hip[i]}}
 		s[shin] = rig.Turns{{Axis: rig.Pitch, Angle: -p.Knee[i]}}
+		s[blade] = rig.Turns{{Axis: rig.Tilt, Angle: -side * p.ShoulderUp[i]}, {Axis: rig.Yaw, Angle: -side * p.ShoulderFwd[i]}}
 		s[upper] = rig.Turns{{Axis: rig.Tilt, Angle: -side * p.ArmOut[i]}, {Axis: rig.Pitch, Angle: p.Arm[i]}}
-		s[fore] = rig.Turns{{Axis: rig.Pitch, Angle: p.Elbow[i]}}
-		if i == Right { // the hand that holds the weapon
-			s[hand] = rig.Turns{{Axis: rig.Pitch, Angle: p.Wrist - wristGive*math.Max(0, p.Elbow[i]-wristFree)}}
-		}
+		// The forearm rolls about its own length, as the elbow has bent it.
+		s[fore] = rig.Turns{{Axis: rig.Pitch, Angle: p.Elbow[i]}, {Axis: rig.Yaw, Angle: side * p.ForearmRoll[i]}}
+		s[hand] = handTurns(i, p.WristRoll[i], p.WristBend[i], p.WristSide[i])
 	}
+	// What the weapon hand holds turns in the fist, about the grip.
+	give := wristGive * math.Max(0, p.Elbow[Right]-wristFree) * (1 - clamp(p.AutoBendOff, 0, 1))
+	s[BoneGripR] = rig.Turns{{Axis: rig.Pitch, Angle: p.Wrist - give}}
 	return s
+}
+
+// chestTurns are the chest's turns, in the torso's order.
+func chestTurns(lean, roll, twist float64) rig.Turns {
+	return rig.Turns{{Axis: rig.Pitch, Angle: -lean}, {Axis: rig.Tilt, Angle: roll}, {Axis: rig.Yaw, Angle: twist}}
+}
+
+// handTurns are a fist's turns at the wrist: the roll first, then the
+// bend, then the bend to the side.
+func handTurns(side int, roll, bend, aside float64) rig.Turns {
+	out := 1.0 - 2*float64(side) // 1 for the right, -1 for the left
+	return rig.Turns{{Axis: rig.Yaw, Angle: out * roll}, {Axis: rig.Pitch, Angle: bend}, {Axis: rig.Tilt, Angle: -out * aside}}
 }

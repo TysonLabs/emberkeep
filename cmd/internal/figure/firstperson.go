@@ -29,10 +29,10 @@ type FirstPerson struct {
 }
 
 // armBones are the bones of the right arm and of the left, from the
-// shoulder out.
-var armBones = [2][3]int{
-	{pose.BoneUpperArmR, pose.BoneForearmR, pose.BoneHandR},
-	{pose.BoneUpperArmL, pose.BoneForearmL, pose.BoneHandL},
+// shoulder out: the fist, and the grip inside it.
+var armBones = [2][4]int{
+	{pose.BoneUpperArmR, pose.BoneForearmR, pose.BoneHandR, pose.BoneGripR},
+	{pose.BoneUpperArmL, pose.BoneForearmL, pose.BoneHandL, pose.BoneGripL},
 }
 
 // Camera gives the camera's frame in the world: +X ahead, +Y up and +Z to
@@ -137,9 +137,10 @@ func (f *FirstPerson) ItemCorners(slot Slot) (corners [8][3]float64, ok bool) {
 }
 
 // fistLo and fistHi are the corners of the left fist, in voxels, in the
-// frame of the forearm that carries it (forearmGrid: the hand is cells 2
-// to 5 across and 0 to 2 up, under a pivot at 4, 8, 4).
-var fistLo, fistHi = [3]float64{-2, -8, -2}, [3]float64{2, -5, 2}
+// frame of the hand that carries it (forearmGrid: the hand is cells 2 to
+// 5 across and 0 to 2 up, under the elbow at 4, 8, 4; the wrist, the
+// hand's joint, is the top of the fist, pose.WristUp above the end).
+var fistLo, fistHi = [3]float64{-2, -pose.WristUp / vox, -2}, [3]float64{2, 0, 2}
 
 // fistSteps is how many points are tried along each edge of each face of
 // the fist.
@@ -158,7 +159,7 @@ func (f *FirstPerson) FistSight() (seen [][3]float64, tried int, ok bool) {
 		return nil, 0, false
 	}
 	placed := f.place()
-	fore := placed[pose.BoneForearmL]
+	fore := placed[OffHand.hand()] // the fist turns with the hand
 	shield := placed[OffHand.bone()].Then(it.at)
 	for face := range 6 {
 		axis, side := face/2, face%2
@@ -242,3 +243,18 @@ func boxBlocks(at rig.Mat, lo, hi, a, b [3]float64) bool {
 	}
 	return true
 }
+
+// Blade gives, as Figure.Blade does, where the tip of what the right hand
+// holds is in the world and which way its edge faces, as the viewmodel
+// shows it.
+func (f *FirstPerson) Blade() (tip, edge [3]float64, ok bool) {
+	if f.Main == nil {
+		return tip, edge, false
+	}
+	tip, edge = bladeOf(f.place()[MainHand.bone()], f.Main)
+	return tip, edge, true
+}
+
+// Fist gives where in the world the middle of a hand's fist is, as the
+// viewmodel shows it.
+func (f *FirstPerson) Fist(slot Slot) [3]float64 { return f.place()[slot.bone()].Origin() }

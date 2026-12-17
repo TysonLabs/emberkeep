@@ -264,10 +264,7 @@ func (a *Animator) overlay(p *Pose) {
 	// Reduced motion: the action moves only part of the way from what is
 	// under it, joints and placement alike.
 	if w := a.travel; w > 0 && w < 1 {
-		for j := range Joints {
-			f := Joints[j].Field
-			*f(p) = *f(&under) + (*f(p)-*f(&under))*w
-		}
+		mixFrom(p, &under, w)
 		if a.fp != nil {
 			for side := range a.fp {
 				for c := range a.fp[side] {
@@ -300,10 +297,7 @@ func (a *Animator) stance(p *Pose) {
 			}
 		}
 	}
-	for j := range Joints {
-		f := Joints[j].Field
-		*f(p) += (*f(&laid) - *f(p)) * w
-	}
+	mixToward(p, &laid, w)
 }
 
 // advanceStance moves the body into the Ready stance or out of it, over

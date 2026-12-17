@@ -43,7 +43,12 @@ func TestAStandingPersonsJointsAreWhereTheBodySays(t *testing.T) {
 	close("the left knee", at[BoneShinL].Origin(), 0, hips-b.Thigh, -hipApart)
 	close("the neck", at[BoneHead].Origin(), 0, hips+b.Torso+b.Neck, 0)
 	close("the right elbow", at[BoneForearmR].Origin(), 0, hips+b.Torso-shoulderDrop-b.UpperArm, shoulderApart)
-	close("the left hand", at[BoneHandL].Origin(), 0, hips+b.Torso-shoulderDrop-b.UpperArm-b.Forearm+handUp, -shoulderApart)
+	close("the left wrist", at[BoneHandL].Origin(), 0, hips+b.Torso-shoulderDrop-b.UpperArm-b.Forearm+WristUp, -shoulderApart)
+	close("the left grip", at[BoneGripL].Origin(), 0, hips+b.Torso-shoulderDrop-b.UpperArm-b.Forearm+handUp, -shoulderApart)
+	close("the right grip", at[BoneGripR].Origin(), 0, hips+b.Torso-shoulderDrop-b.UpperArm-b.Forearm+handUp, shoulderApart)
+	close("the chest", at[BoneChest].Origin(), 0, hips+ChestUp, 0)
+	close("the right shoulder blade", at[BoneShoulderR].Origin(), 0, hips+b.Torso-shoulderDrop, bladeIn)
+	close("the right shoulder", at[BoneUpperArmR].Origin(), 0, hips+b.Torso-shoulderDrop, shoulderApart)
 	// The sole of the foot is on the ground.
 	sole := at[BoneShinR].Apply([3]float64{0, -b.Shin - b.Foot, 0})
 	close("the right sole", sole, 0, 0, hipApart)
@@ -100,21 +105,35 @@ func TestEachJointTurnsItsBone(t *testing.T) {
 	}
 }
 
-// Only the hand that holds the weapon gives at the wrist, and only once the
-// elbow is bent past the free part.
-func TestTheWeaponHandGivesAtTheWrist(t *testing.T) {
+// Only what the weapon hand holds gives at the grip, and only once the
+// elbow is bent past the free part; AutoBendOff takes the give away. The
+// fists do not turn with it.
+func TestTheWeaponHandGivesAtTheGrip(t *testing.T) {
 	p := Pose{Body: Standard}
 	p.Elbow = [2]float64{1.2, 1.2}
 	s := p.Stance(nil)
-	if got, want := s[BoneHandR][0], (rig.Turn{Axis: rig.Pitch, Angle: -wristGive * (1.2 - wristFree)}); got != want {
-		t.Errorf("the right wrist is turned %+v, want %+v", got, want)
+	if got, want := s[BoneGripR][0], (rig.Turn{Axis: rig.Pitch, Angle: -wristGive * (1.2 - wristFree)}); got != want {
+		t.Errorf("the right grip is turned %+v, want %+v", got, want)
 	}
-	if s[BoneHandL] != (rig.Turns{}) {
-		t.Errorf("the left wrist is turned %+v", s[BoneHandL])
+	for _, b := range []int{BoneHandR, BoneHandL, BoneGripL} {
+		for _, turn := range s[b] {
+			if turn.Angle != 0 {
+				t.Errorf("bone %d is turned %+v", b, s[b])
+			}
+		}
 	}
+	p.AutoBendOff = 0.5
+	if s = p.Stance(s); math.Abs(s[BoneGripR][0].Angle+0.5*wristGive*(1.2-wristFree)) > 1e-15 {
+		t.Errorf("half off, the grip is turned %v", s[BoneGripR][0].Angle)
+	}
+	p.AutoBendOff, p.Wrist = 1, 0.3
+	if s = p.Stance(s); s[BoneGripR][0].Angle != 0.3 {
+		t.Errorf("with the auto-bend off the grip is turned %v, want the Wrist alone", s[BoneGripR][0].Angle)
+	}
+	p.AutoBendOff, p.Wrist = 0, 0
 	p.Elbow = [2]float64{0.2, 0.2}
-	if s = p.Stance(s); s[BoneHandR][0].Angle != 0 {
-		t.Errorf("with the elbow nearly straight the wrist is turned %v", s[BoneHandR][0].Angle)
+	if s = p.Stance(s); s[BoneGripR][0].Angle != 0 {
+		t.Errorf("with the elbow nearly straight the grip is turned %v", s[BoneGripR][0].Angle)
 	}
 	// The stance is written into the room given.
 	buf := make(rig.Stance, 0, BoneCount)

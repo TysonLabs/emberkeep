@@ -59,6 +59,67 @@ func TestAddingAKeyKeepsThePose(t *testing.T) {
 	}
 }
 
+func TestAddingAKeyKeepsEveryChannelOfATurn(t *testing.T) {
+	a, err := ReadClip("turn.json", []byte(`{
+  "$schema_version": 1,
+  "action": "turn",
+  "layer": "upper",
+  "keys": [
+    {"ms": 0, "ease": "linear", "joints": {"WristRoll": -30, "WristBend": -35}},
+    {"ms": 100, "joints": {"WristRoll": 0, "WristBend": 0}}
+  ]
+}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := a.Laid(0.05, Pose{})
+	if got := Joints[JointNamed("WristSide")].Value(&before); math.Abs(got) < 1 {
+		t.Fatalf("the test midpoint has WristSide %v, want a coupled turn", got)
+	}
+	i, err := a.AddKey(0.05, Pose{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := a.Keys[i].Value(JointNamed("WristSide")); !ok {
+		t.Error("the added key omitted WristSide from the wrist's turn")
+	}
+	after := a.Laid(0.05, Pose{})
+	for _, name := range []string{"WristRoll", "WristBend", "WristSide"} {
+		j := JointNamed(name)
+		if d := math.Abs(*Joints[j].Field(&after) - *Joints[j].Field(&before)); d > 1e-12 {
+			t.Errorf("%s moved by %v when the key was added", name, d)
+		}
+	}
+}
+
+func TestAddingAKeyRefusesATurnOutsideTheJointRanges(t *testing.T) {
+	a, err := ReadClip("turn.json", []byte(`{
+  "$schema_version": 1,
+  "action": "turn",
+  "layer": "upper",
+  "keys": [
+    {"ms": 0, "ease": "linear", "joints": {"WristRoll": -30, "WristBend": -35, "WristSide": 25}},
+    {"ms": 100, "joints": {"WristRoll": 0, "WristBend": 0, "WristSide": 25}}
+  ]
+}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Both file keys are valid, but their shortest-turn midpoint needs a
+	// WristSide beyond its file range and cannot itself be a valid key.
+	mid := a.Laid(0.05, Pose{})
+	if got := Joints[JointNamed("WristSide")].Value(&mid); got <= 25 {
+		t.Fatalf("the test midpoint is %v, want it beyond WristSide's range", got)
+	}
+	was := string(WriteClip(a))
+	if _, err := a.AddKey(0.05, Pose{}); err == nil || !strings.Contains(err.Error(), "WristSide") {
+		t.Errorf("adding the impossible key returned %v", err)
+	}
+	if got := string(WriteClip(a)); got != was {
+		t.Error("the clip changed though the key was refused")
+	}
+}
+
 func TestAKeyCannotLeaveItsPlace(t *testing.T) {
 	a := fresh(t, Slash)
 	n := len(a.Keys)
