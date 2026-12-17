@@ -42,6 +42,8 @@ var Joints = []Joint{
 	{Name: "ChestLean", Bone: "chest", Lo: -35, Hi: 35, Sign: "+ tips the chest forwards over the belly", Field: func(p *Pose) *float64 { return &p.ChestLean }},
 	{Name: "ChestRoll", Bone: "chest", Lo: -35, Hi: 35, Sign: "+ tips the chest to its right", Field: func(p *Pose) *float64 { return &p.ChestRoll }},
 	{Name: "HipTwist", Bone: "pelvis", Lo: -180, Hi: 180, Leg: true, Shift: true, Sign: "+ turns the hips right", Field: func(p *Pose) *float64 { return &p.HipTwist }},
+	{Name: "NeckTwist", Bone: "neck", Lo: -40, Hi: 40, Sign: "+ turns the neck, and the head, right", Field: func(p *Pose) *float64 { return &p.NeckTwist }},
+	{Name: "NeckNod", Bone: "neck", Lo: -25, Hi: 25, Sign: "+ nods the head down at the neck", Field: func(p *Pose) *float64 { return &p.NeckNod }},
 	{Name: "HeadYaw", Bone: "head", Lo: -180, Hi: 180, Sign: "+ turns the head right", Field: func(p *Pose) *float64 { return &p.HeadYaw }},
 	{Name: "HeadPitch", Bone: "head", Lo: -180, Hi: 180, Sign: "+ tips the head up", Field: func(p *Pose) *float64 { return &p.HeadPitch }},
 	{Name: "ShoulderUpR", Bone: "shoulder_r", Lo: -10, Hi: 20, Sign: "+ lifts the shoulder", Field: func(p *Pose) *float64 { return &p.ShoulderUp[Right] }},
@@ -54,6 +56,7 @@ var Joints = []Joint{
 	{Name: "WristSide", Bone: "hand_r", Lo: -25, Hi: 25, Sign: "+ bends the fist out to its side", Field: func(p *Pose) *float64 { return &p.WristSide[Right] }},
 	{Name: "WristRoll", Bone: "hand_r", Lo: -90, Hi: 90, Sign: "+ rolls the fist: the tip goes right", Field: func(p *Pose) *float64 { return &p.WristRoll[Right] }},
 	{Name: "Wrist", Bone: "grip_r", Lo: -180, Hi: 180, Sign: "+ turns the blade up in the fist", Field: func(p *Pose) *float64 { return &p.Wrist }},
+	{Name: "GripTwistR", Bone: "grip_r", Lo: -90, Hi: 90, Sign: "+ turns the held edge out", Field: func(p *Pose) *float64 { return &p.GripTwist[Right] }},
 	{Name: "AutoBendOff", Bone: "grip_r", Lo: 0, Hi: 1, Share: true, Sign: "1 turns off the grip's auto-bend", Field: func(p *Pose) *float64 { return &p.AutoBendOff }},
 	{Name: "ShoulderUpL", Bone: "shoulder_l", Lo: -10, Hi: 20, Sign: "+ lifts the shoulder", Field: func(p *Pose) *float64 { return &p.ShoulderUp[Left] }},
 	{Name: "ShoulderFwdL", Bone: "shoulder_l", Lo: -15, Hi: 25, Sign: "+ takes the shoulder forwards", Field: func(p *Pose) *float64 { return &p.ShoulderFwd[Left] }},
@@ -64,23 +67,29 @@ var Joints = []Joint{
 	{Name: "WristBendL", Bone: "hand_l", Lo: -70, Hi: 70, Sign: "+ tips the fist up", Field: func(p *Pose) *float64 { return &p.WristBend[Left] }},
 	{Name: "WristSideL", Bone: "hand_l", Lo: -25, Hi: 25, Sign: "+ bends the fist out to its side", Field: func(p *Pose) *float64 { return &p.WristSide[Left] }},
 	{Name: "WristRollL", Bone: "hand_l", Lo: -90, Hi: 90, Sign: "+ rolls the fist, thumb out", Field: func(p *Pose) *float64 { return &p.WristRoll[Left] }},
+	{Name: "GripL", Bone: "grip_l", Lo: -90, Hi: 90, Sign: "+ turns the held shield up", Field: func(p *Pose) *float64 { return &p.GripL }},
+	{Name: "GripTwistL", Bone: "grip_l", Lo: -90, Hi: 90, Sign: "+ turns the held shield out", Field: func(p *Pose) *float64 { return &p.GripTwist[Left] }},
 	{Name: "HipR", Bone: "thigh_r", Lo: -180, Hi: 180, Leg: true, Shift: true, Sign: "+ swings the thigh forwards", Field: func(p *Pose) *float64 { return &p.Hip[Right] }},
 	{Name: "HipOutR", Bone: "thigh_r", Lo: -90, Hi: 90, Leg: true, Shift: true, Sign: "+ swings the thigh out to its side", Field: func(p *Pose) *float64 { return &p.HipOut[Right] }},
 	{Name: "KneeR", Bone: "shin_r", Lo: 0, Hi: 180, Leg: true, Shift: true, Sign: "+ folds the shin back", Field: func(p *Pose) *float64 { return &p.Knee[Right] }},
+	{Name: "AnkleR", Bone: "foot_r", Lo: -30, Hi: 30, Leg: true, Shift: true, Sign: "+ lifts the toes at the ankle", Field: func(p *Pose) *float64 { return &p.Ankle[Right] }},
+	{Name: "ToeR", Bone: "toe_r", Lo: -20, Hi: 50, Leg: true, Shift: true, Sign: "+ bends the toe up", Field: func(p *Pose) *float64 { return &p.Toe[Right] }},
 	{Name: "HipL", Bone: "thigh_l", Lo: -180, Hi: 180, Leg: true, Shift: true, Sign: "+ swings the thigh forwards", Field: func(p *Pose) *float64 { return &p.Hip[Left] }},
 	{Name: "HipOutL", Bone: "thigh_l", Lo: -90, Hi: 90, Leg: true, Shift: true, Sign: "+ swings the thigh out to its side", Field: func(p *Pose) *float64 { return &p.HipOut[Left] }},
 	{Name: "KneeL", Bone: "shin_l", Lo: 0, Hi: 180, Leg: true, Shift: true, Sign: "+ folds the shin back", Field: func(p *Pose) *float64 { return &p.Knee[Left] }},
+	{Name: "AnkleL", Bone: "foot_l", Lo: -30, Hi: 30, Leg: true, Shift: true, Sign: "+ lifts the toes at the ankle", Field: func(p *Pose) *float64 { return &p.Ankle[Left] }},
+	{Name: "ToeL", Bone: "toe_l", Lo: -20, Hi: 50, Leg: true, Shift: true, Sign: "+ bends the toe up", Field: func(p *Pose) *float64 { return &p.Toe[Left] }},
 	{Name: "Tumble", Bone: "root", Lo: -360, Hi: 360, Leg: true, Sign: "+ turns the body over forwards", Field: func(p *Pose) *float64 { return &p.Tumble }},
 	{Name: "Hips", Bone: "pelvis", Lo: 0, Hi: 2.5, Blocks: true, Leg: true, Sign: "+ raises the hips, in blocks", Field: func(p *Pose) *float64 { return &p.Hips }},
 }
 
 // jointCount is how many joints there are.
-const jointCount = 37
+const jointCount = 46
 
 // The arms' joints, by side, for which arms an action takes over.
 var armJoints = [2][]string{
-	{"ShoulderUpR", "ShoulderFwdR", "ArmR", "ArmOutR", "ElbowR", "ForearmRoll", "WristBend", "WristSide", "WristRoll"},
-	{"ShoulderUpL", "ShoulderFwdL", "ArmL", "ArmOutL", "ElbowL", "ForearmRollL", "WristBendL", "WristSideL", "WristRollL"},
+	{"ShoulderUpR", "ShoulderFwdR", "ArmR", "ArmOutR", "ElbowR", "ForearmRoll", "WristBend", "WristSide", "WristRoll", "GripTwistR"},
+	{"ShoulderUpL", "ShoulderFwdL", "ArmL", "ArmOutL", "ElbowL", "ForearmRollL", "WristBendL", "WristSideL", "WristRollL", "GripL", "GripTwistL"},
 }
 
 // JointNamed gives a joint's place in Joints by its name, or -1.

@@ -98,7 +98,26 @@ The game cuts two parts in two, so they can turn on their own (rig v2,
   turns. The shades and the creases of the voxels are the same as in the
   uncut part.
 - What the hand holds goes on the grip, 1.5/16 of a block below the
-  fist's pivot, where it was before the cut.
+  fist's pivot, where it was before the cut. Every item is measured from
+  its grip, so any item sits with its grip there.
+
+### Cuts at the ankle and the toe
+
+The game also cuts the shin (#202), so the foot and the toe can turn on
+their own. The shin model holds the boot and the foot, as before.
+
+- **The ankle** is cut `Foot` above the sole: 2/16 of a block, 4 voxels at
+  32 to the block. The part below the line is the foot, which turns about
+  the ankle joint, `Shin` below the knee.
+- **The toe** is cut across the foot, 2.5/16 of a block (5 voxels at 32
+  to the block) in front of the ankle joint. The part in front of the line
+  is the toe, which turns about the line at the sole.
+- On the built-in characters the toe line is at the start of the front
+  third of the foot, within 1/32 of a block. On your own character, keep
+  the foot about 14 to 16 voxels long, from the heel, so the cut falls in
+  the same place.
+- **The neck** is a bone, not a cut part: it carries the head from the top
+  of the torso. The head model does not change.
 
 ### Size
 

@@ -120,7 +120,8 @@ type viewer struct {
 	sun          float32
 	part         int
 	cam          camera
-	bones        int // the skeleton drawn over the character: 0 none, 1 bones, 2 with names
+	bones        int  // the skeleton drawn over the character: 0 none, 1 bones, 2 with names
+	feet         bool // the planted feet and how far they slide are drawn (-feet, J)
 	onion        onion
 	scrubbing    bool // the time bar is being dragged
 	posed        posing
@@ -409,6 +410,9 @@ func (v *viewer) keys() {
 	}
 	if rl.IsKeyPressed(rl.KeyB) {
 		v.bones = (v.bones + 1) % 3
+	}
+	if !mod && rl.IsKeyPressed(rl.KeyJ) {
+		v.feet = !v.feet
 	}
 	if !mod && rl.IsKeyPressed(rl.KeyN) {
 		v.onion.mode = (v.onion.mode + 1) % onionModes
@@ -794,6 +798,7 @@ var helpColumns = [2][]string{{
 	"H  the frame the hit lands",
 	"drag the bar  go to a time",
 	"B  skeleton, then with names",
+	"J  the planted feet and how far they slide",
 	"N  onion skin: keys, paths, off",
 	"P  pose by hand",
 	"Ctrl P  save a picture",
@@ -830,7 +835,7 @@ var poseHelp = []string{
 	"K  key the pose here (in an action or a creature's clip)",
 	"U  leave the joint to the movement, in the key here",
 	"delete  delete the key here",
-	"I  the easing from the key before",
+	"I  the easing from the key before (the graph shows it)",
 	"alt left, right  move the key here (shift 1 ms)",
 	"ctrl H, 1, 2, 3  hit, wind-up end, strike end, end here",
 	"ctrl F  upper or whole body",
@@ -840,7 +845,7 @@ var poseHelp = []string{
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool, cam *camera, frames frameOptions) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, feet, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool, cam *camera, frames frameOptions) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -860,6 +865,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	if skeleton {
 		v.bones = 2
 	}
+	v.feet = feet
 	v.view, v.fp.overlay, v.onion.mode = view, overlay, onion
 	v.noHelp = view != thirdView
 	v.load()
@@ -988,8 +994,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 				f = f.wider(previewRoom) // room for the dummy and the ground the blow reaches
 			}
 			who.Pose = v.anim.Pose()
+			who.Yaw = float32(v.anim.Facing()) // a turn in place
 			if v.posed.on {
-				who.Pose = v.posed.pose
+				who.Pose, who.Yaw = v.posed.pose, 0
 			}
 			who.Main, who.Off = hands(m, v.items, v.hold)
 			act, _, _, since = v.anim.Acting()
@@ -1061,8 +1068,12 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			}
 			drawSkeleton(who, lens(from, at), v.bones == 2, mark)
 		}
+		if v.feet && !v.posed.on && m.Kind == nil && view == thirdView {
+			drawFeet(who, v.anim.Feet(), lens(from, at))
+		}
 		if saving == nil || frames.labels {
 			v.drawPanel()
+			v.drawCurve()
 			v.drawTune()
 			v.words()
 			v.readout()

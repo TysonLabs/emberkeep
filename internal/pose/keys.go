@@ -1,6 +1,9 @@
 package pose
 
-import "math"
+import (
+	"fmt"
+	"math"
+)
 
 // Keys: an action's poses at chosen moments. Between two keys each joint
 // moves from its value in the first to its value in the second, with the
@@ -17,10 +20,18 @@ const (
 	In                 // slow at the start
 	Out                // slow at the end
 	Hold               // stays until the next key, then jumps
+	// Curve follows the key's own curve: a cubic bezier from (0, 0) to
+	// (1, 1) with two handles, as design draws it (#202). Only a person's
+	// clips have it.
+	Curve
 )
 
 // eases are the names of the easings, as a clip file writes them.
-var eases = [...]string{InOut: "in-out", Linear: "linear", In: "in", Out: "out", Hold: "hold"}
+var eases = [...]string{InOut: "in-out", Linear: "linear", In: "in", Out: "out", Hold: "hold", Curve: "curve"}
+
+// DefaultCurve is the handles a key's curve starts with: slow at both
+// ends, near the in-out easing.
+var DefaultCurve = [4]float64{0.42, 0, 0.58, 1}
 
 func (e Ease) String() string {
 	if int(e) < len(eases) {
@@ -40,11 +51,15 @@ func easeNamed(name string) (Ease, bool) {
 }
 
 // EaseNamed gives an easing by the name a clip file writes, for code
-// outside the package such as a creature's clips.
-func EaseNamed(name string) (Ease, bool) { return easeNamed(name) }
+// outside the package such as a creature's clips: every easing but Curve,
+// which needs a person's key to hold its handles.
+func EaseNamed(name string) (Ease, bool) {
+	e, ok := easeNamed(name)
+	return e, ok && e != Curve
+}
 
-// EaseNames are the names of the easings, in order.
-func EaseNames() []string { return eases[:] }
+// EaseNames are the names of the easings EaseNamed takes, in order.
+func EaseNames() []string { return eases[:Curve] }
 
 // share gives how far a joint has moved from one key toward the next, a
 // share x of the time between them.
@@ -59,9 +74,49 @@ func (e Ease) share(x float64) float64 {
 		return 1 - (1-x)*(1-x)
 	case Hold:
 		return 0
+	case Curve:
+		return bezier(DefaultCurve, x)
 	}
 	return ease(x)
 }
+
+// bezier gives the height of a cubic bezier from (0, 0) to (1, 1), with
+// handles (x1, y1) and (x2, y2), where it is a share x of the way along.
+// With x1 and x2 from 0 to 1 there is one height for each x.
+func bezier(h [4]float64, x float64) float64 {
+	x = clamp(x, 0, 1)
+	if x == 0 || x == 1 {
+		return x
+	}
+	at := func(t, a, b float64) float64 { // one coordinate at t
+		u := 1 - t
+		return 3*u*u*t*a + 3*u*t*t*b + t*t*t
+	}
+	// The t whose x is x: Newton's steps, and halving if they stray.
+	lo, hi, t := 0.0, 1.0, x
+	for range 40 {
+		got := at(t, h[0], h[2]) - x
+		if math.Abs(got) < 1e-12 {
+			break
+		}
+		if got > 0 {
+			hi = t
+		} else {
+			lo = t
+		}
+		u := 1 - t
+		slope := 3*u*u*h[0] + 6*u*t*(h[2]-h[0]) + 3*t*t*(1-h[2])
+		if next := t - got/slope; slope > 1e-9 && next > lo && next < hi {
+			t = next
+		} else {
+			t = (lo + hi) / 2
+		}
+	}
+	return at(t, h[1], h[3])
+}
+
+// CurveAt is bezier for code outside the package: the clip editor's graph.
+func CurveAt(handles [4]float64, x float64) float64 { return bezier(handles, x) }
 
 // Share is share for code outside the package, such as a creature's keys:
 // how far a value has moved from one key toward the next, a share x of
@@ -73,8 +128,11 @@ type Key struct {
 	At   float64 // seconds from the start of the action
 	Name string  // what the design calls this moment, if anything
 	Ease Ease    // how the joints move from here to the next key
-	vals [jointCount]float64
-	has  [jointCount]bool
+	// Handles are the curve's two handles, x1, y1, x2, y2, when Ease is
+	// Curve.
+	Handles [4]float64
+	vals    [jointCount]float64
+	has     [jointCount]bool
 	// The first-person block's keys only: the arms' placement in the view.
 	place    [2][placeCount]float64
 	placeHas [2][placeCount]bool
@@ -131,7 +189,7 @@ func lay(keys []Key, t float64, p *Pose, full, fp bool) {
 		i++
 	}
 	from, to := &keys[i], &keys[i+1]
-	k := from.Ease.share((t - from.At) / (to.At - from.At))
+	k := from.share((t - from.At) / (to.At - from.At))
 	under := *p
 	at := func(key *Key, j int) float64 {
 		joint := &Joints[j]
@@ -182,4 +240,30 @@ func layKey(k *Key, p *Pose, full, fp bool) {
 		}
 		*joint.Field(p) = v
 	}
+}
+
+// share is how far a joint has moved from this key toward the next, a
+// share x of the time between them: by the key's easing, or its own
+// curve.
+func (k *Key) share(x float64) float64 {
+	if k.Ease == Curve {
+		return bezier(k.Handles, x)
+	}
+	return k.Ease.share(x)
+}
+
+// CheckHandles says why a curve's handles may not be used, or nil: x1 and
+// x2 are from 0 to 1, so the curve goes on in time, and y1 and y2 from -1
+// to 2, so it may overshoot a little.
+func CheckHandles(h [4]float64) error {
+	for i, v := range h {
+		lo, hi := 0.0, 1.0
+		if i%2 == 1 {
+			lo, hi = -1, 2
+		}
+		if math.IsNaN(v) || v < lo || v > hi {
+			return fmt.Errorf("curve %s is %v: it is from %v to %v", [4]string{"x1", "y1", "x2", "y2"}[i], v, lo, hi)
+		}
+	}
+	return nil
 }

@@ -8,6 +8,10 @@
       "shin_r": 0,
       "thigh_l": 0,
       "shin_l": 0,
+      "foot_r": 0,
+      "toe_r": 0,
+      "foot_l": 0,
+      "toe_l": 0,
       "torso": 1,
       "chest": 1,
       "shoulder_r": 1,
@@ -20,6 +24,7 @@
       "forearm_l": 1,
       "hand_l": 1,
       "grip_l": 1,
+      "neck": 1,
       "head": 1
     }
   },

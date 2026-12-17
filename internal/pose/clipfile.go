@@ -52,6 +52,7 @@ type keyFile struct {
 	MS     *float64           `json:"ms,omitempty"`
 	Name   string             `json:"name,omitempty"`
 	Ease   *string            `json:"ease,omitempty"`
+	Curve  []float64          `json:"curve,omitempty"`
 	Joints map[string]float64 `json:"joints,omitempty"`
 }
 
@@ -230,6 +231,17 @@ func readKey(kf keyFile, last, full bool) (Key, error) {
 		}
 		k.Ease = e
 	}
+	switch {
+	case k.Ease == Curve && kf.Ease != nil && len(kf.Curve) != 4:
+		return k, errors.New("ease curve needs \"curve\": [x1, y1, x2, y2], its two handles")
+	case k.Ease != Curve && kf.Curve != nil:
+		return k, errors.New("curve is written only with \"ease\": \"curve\"")
+	case k.Ease == Curve:
+		copy(k.Handles[:], kf.Curve)
+		if err := CheckHandles(k.Handles); err != nil {
+			return k, err
+		}
+	}
 	for name, v := range kf.Joints {
 		i := JointNamed(name)
 		if i < 0 {
@@ -296,6 +308,9 @@ func WriteClip(a *Action) []byte {
 		}
 		if i < len(keys)-1 {
 			fmt.Fprintf(&b, "      \"ease\": %q,\n", k.Ease.String())
+			if k.Ease == Curve {
+				fmt.Fprintf(&b, "      \"curve\": %s,\n", writeHandles(k.Handles))
+			}
 		}
 		var set []string
 		for j := range Joints {
@@ -509,4 +524,13 @@ func init() {
 		panic("emberkeep: the built-in blending file: " + err.Error())
 	}
 	UseBlending(b)
+}
+
+// writeHandles writes a curve's handles as the clip file holds them.
+func writeHandles(h [4]float64) string {
+	var parts []string
+	for _, v := range h {
+		parts = append(parts, shortest(v, func(x float64) float64 { return x }, v))
+	}
+	return "[" + strings.Join(parts, ", ") + "]"
 }
