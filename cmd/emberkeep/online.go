@@ -167,6 +167,9 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		buf     []byte
 	)
 	for _, e := range events {
+		if t, ok := stampOf(e); ok {
+			g.sclock.hear(g.now(), t)
+		}
 		switch e := e.(type) {
 		case proto.Chunk:
 			if g.arrives(e) {
@@ -219,6 +222,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.sees(e)
 		case proto.Hurt:
 			g.hurts(e)
+		case proto.ThingMoved, proto.Vanished, proto.WindUp, proto.Landed, proto.Opened, proto.Closed, proto.Cancelled:
+			g.creatureEvent(e)
 		default:
 			g.sparHears(e)
 		}

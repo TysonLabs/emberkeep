@@ -26,6 +26,11 @@ actions and stances.
 There is one file for each action and stance, and none for one that does
 not exist. The game will not start if one is missing.
 
+Clip files are for a person's joints. A creature's attack is written in
+code as the design's key lists (`internal/creature/keys.go`; see
+"Creatures are not made here" in [models.md](models.md)). Its keys use
+the same easing names.
+
 ## A clip
 
 ```json

@@ -155,11 +155,15 @@ type scene struct {
 	thrown *impact.Effects
 	frames impact.Frames
 	// telegraphs are the enemy attacks shown on the ground this frame, at
-	// the time telegraphNow on the same clock as their start. Nothing
-	// fills them yet: the game has no creatures. See "Telegraphs" in
-	// docs/ui.md.
+	// the time telegraphNow on the same clock as their start. The
+	// creatures of a sparring run fill them (creatures.go). See
+	// "Telegraphs" in docs/ui.md.
 	telegraphs   []telegraph.Telegraph
 	telegraphNow float64
+	// beasts are the creatures' bodies to draw this frame, and cues their
+	// stars and spawn rings.
+	beasts []*figure.Figure
+	cues   []cue
 
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
@@ -440,6 +444,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	for _, o := range s.others {
 		o.Draw()
 	}
+	for _, b := range s.beasts {
+		b.Draw()
+	}
 	if len(s.things) > 0 {
 		drawThings(s.things)
 		rl.DrawRenderBatchActive() // before the water, as below
@@ -458,6 +465,14 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	telegraph.Draw(s.telegraphs, s.telegraphNow)
 	if s.ground != nil {
 		s.ground.Draw()
+	}
+	// The creatures' cues are see-through, and over everything solid.
+	for _, c := range s.cues {
+		figure.DrawSpawnRing(c.feet, c.ring)
+		figure.DrawStars(c.over, c.stars, c.turn, lens.Position)
+	}
+	if len(s.cues) > 0 {
+		rl.DrawRenderBatchActive() // before the water, as below
 	}
 	if s.plot != nil && s.plot.shown {
 		s.plot.draw()

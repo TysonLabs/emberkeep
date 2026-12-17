@@ -14,7 +14,6 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/datadir"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
-	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
@@ -265,8 +264,8 @@ func (v *viewer) start() {
 		v.beast.Kind = k
 		m := creature.Motions[v.motions[v.motion]]
 		v.beast.Settle(m)
-		if m.Bite {
-			v.beast.StartBite() // at once, as a character's action is
+		if m.Attack {
+			v.beast.StartAttack() // at once, as a character's action is
 		}
 		return
 	}
@@ -788,14 +787,11 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		var act *pose.Action // what it is in the middle of, and for how long
 		var since float64
 		if m.Kind != nil {
-			f, err = focusKind("body", m.Kind)
-			if v.telegraph && m.Kind.Bite != nil {
-				f = telegraphFocus(m.Kind, float64(rl.GetScreenWidth())/float64(max(1, rl.GetScreenHeight())))
-			}
+			f = creatureFocus(m.Kind, v.motions[v.motion], float64(rl.GetScreenWidth())/float64(max(1, rl.GetScreenHeight())))
 			var lift float64
 			v.stance, lift = v.beast.Stance(v.stance)
-			who.Stance, who.Lift, who.X = v.stance, lift, float32(v.beast.Shift())
-			act, _, since = v.beast.Biting()
+			who.Stance, who.Lift, who.X, who.Squash = v.stance, lift, float32(v.beast.Shift()), float32(v.beast.Squash())
+			act, _, since = v.beast.Attacking()
 		} else {
 			f, err = focusOn(focusNames[v.part], m.Body)
 			if v.fx.on && v.part == 0 {
@@ -824,10 +820,11 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 				side, up := mo.felt.Sway(fieldOfView)
 				at = shook(from, at, side, up)
 			}
-		case act != nil && v.telegraph && m.Kind != nil:
-			tg := []telegraph.Telegraph{lunge(m.Kind)}
-			s.extra = func(rl.Camera3D) { telegraph.Draw(tg, since) }
-			st.paint(groundColour(v.fx.block))
+		case act != nil && m.Kind != nil:
+			s.extra = beastCues(m.Kind, since, v.beast.Shift(), v.telegraph)
+			if v.telegraph {
+				st.paint(groundColour(v.fx.block))
+			}
 		case act != nil:
 			// Bright for a moment from when the hit lands.
 			s.reach, s.arc, s.wide = act.ReachWith(length(who.Main)), act.Arc, act.Wide

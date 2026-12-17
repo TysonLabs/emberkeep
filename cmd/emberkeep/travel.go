@@ -154,7 +154,8 @@ func (g *game) enters(e proto.Entered) bool {
 	// Everything known of the old world is over.
 	*g.valley = world.World{}
 	g.others, g.things = nil, nil
-	g.thrown = impact.Effects{} // what was thrown up stays in the old world
+	g.sclock, g.warnings = serverClock{}, nil // the clock is learnt again from the new world's events
+	g.thrown = impact.Effects{}               // what was thrown up stays in the old world
 	g.target = target{}
 	if g.at.realm == proto.Grounds && e.World == proto.Land {
 		g.stats.backs++
@@ -289,7 +290,7 @@ const thingsSeen = 60.0 // how far a thing's health shows, in blocks
 // drawThings draws the things in the 3D scene.
 func drawThings(things map[int]*seen) {
 	for _, t := range things {
-		if t.kind == proto.Dummy {
+		if t.kind == proto.Dummy && t.beast == nil {
 			impact.DrawDummy(t.pos, t.yaw, t.struck)
 		}
 	}
@@ -317,13 +318,14 @@ func (s *scene) drawHealth(cam *flycam.Camera, things map[int]*seen) {
 		Projection: rl.CameraPerspective,
 	}
 	for _, t := range things {
-		dx, dy, dz := float32(t.pos[0])-cam.X, float32(t.pos[1])+impact.DummyTall-cam.Y, float32(t.pos[2])-cam.Z
+		at, top := t.drawnAt(), t.top(impact.DummyTall)
+		dx, dy, dz := float32(at[0])-cam.X, float32(at[1])+top-cam.Y, float32(at[2])-cam.Z
 		far := math.Sqrt(float64(dx*dx + dy*dy + dz*dz))
 		if dx*fx+dy*fy+dz*fz <= 0 || far > thingsSeen {
 			continue // behind the camera, or too far to matter
 		}
-		at := rl.GetWorldToScreen(rl.NewVector3(float32(t.pos[0]), float32(t.pos[1])+impact.DummyTall+0.35, float32(t.pos[2])), lens)
-		x, y := at.X/k.Scale(), at.Y/k.Scale()
+		on := rl.GetWorldToScreen(rl.NewVector3(float32(at[0]), float32(at[1])+top+0.35, float32(at[2])), lens)
+		x, y := on.X/k.Scale(), on.Y/k.Scale()
 		const wide, tall = 120, 10
 		most := float32(max(1, t.most))
 		bar := ui.Rect{X: x - wide/2, Y: y - tall, W: wide, H: tall}

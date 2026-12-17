@@ -39,15 +39,15 @@ func (v *viewer) snapShots(at []string) ([]shot, error) {
 	}
 	out := make([]shot, 0, len(at))
 	if k := v.beast.Kind; k != nil {
-		if k.Bite == nil || !creature.Motions[v.motions[v.motion]].Bite {
-			return nil, errors.New("-at with -snap picks moments of a creature's bite: use -motion bite")
+		if k.Attack == nil || !creature.Motions[v.motions[v.motion]].Attack {
+			return nil, errors.New("-at with -snap picks moments of a creature's attack: use -motion attack")
 		}
 		for i, asked := range at {
-			t, said, err := biteTimeNamed(k.Bite, asked)
+			t, said, err := attackTimeNamed(k.Attack, asked)
 			if err != nil {
 				return nil, err
 			}
-			label, hit := biteLabel(i, k.Bite, t, said, v.telegraph)
+			label, hit := attackLabel(i, k.Attack, t, said, v.telegraph)
 			out = append(out, shot{t: t, label: label, hit: hit})
 		}
 		return out, nil

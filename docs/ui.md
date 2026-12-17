@@ -590,10 +590,10 @@ Ember ground telegraphs, for the Sparring playtest. Approved by Tyson,
 An enemy's shape on the ground fills in over the creature's wind-up, so a
 player can see where the attack lands and step out of it.
 
-**Built:** the drawing, in `cmd/internal/telegraph`, and its preview in
-the playground ("Previewing a telegraph" in [playground.md](playground.md)).
-**Not built:** the game has no creatures and no enemy AI, so nothing in
-the game makes a telegraph yet. The server sends no wind-up events yet.
+**Built:** the drawing, in `cmd/internal/telegraph`, its preview in the
+playground ("Previewing a telegraph" in [playground.md](playground.md)),
+and the game's hook: the creatures of a sparring run fill the telegraphs
+from the server's events (see "Creature cues" below).
 
 - **Shapes.** A circle round a point, and a rectangle from the creature's
   middle along its attack, in blocks. A shape is fixed once shown. The
@@ -654,11 +654,52 @@ throws up (`impact.Effects.Draw`), from the fields `telegraphs` and
 Shadows differ from the design. A body's shadow is part of the ground's
 shader (`figure.UseShadow`), so it is under the shape, not over it.
 
-**To hook up the game later:** when the server says a creature began a
-wind-up, add a `telegraph.Telegraph` with its shape, start and length to
-`scene.telegraphs`; on a cancel set `Cancelled` and `CancelAt`; set
-`telegraphNow` each frame on the same clock; drop a telegraph when
-`Done` reports true.
+**The game's hook** (`cmd/emberkeep/creatures.go`): a `WindUp` adds a
+telegraph with the event's shape and length, and `Start = WindUp.Start +`
+the clock offset (see "Creature cues"). A `Cancelled` sets `Cancelled`
+and `CancelAt`. `Landed` changes nothing: the hit is already at the end
+of the wind-up. Each frame the game gives `scene.telegraphs` and sets
+`telegraphNow` to its own clock, and drops a telegraph when `Done`
+reports true. A creature that goes at once (`Vanished` with no fade)
+takes its telegraphs with it.
+
+### Creature cues
+
+What the game shows on and over the creatures of a sparring run. The
+design is `design/animation/creatures/creatures_sparring_v1.md` (poses,
+stars) and `design/sparring/sparring_mode_v1.md` (spawn, defeat) on the
+branch `design/ui-pass-1`. The server's events drive every cue (protocol
+4, "Sparring" in [architecture.md](architecture.md)).
+
+- **Clock.** The server stamps its events with server seconds. The game
+  keeps an offset: the smallest of its own time less the stamp, over
+  every stamped event since it last heard `Entered`. Times still to come
+  (`SparState.Until`, `Opened.Until`) are not stamps.
+- **Spawn cue.** From `Thing.Since` the creature grows from 0.6 of its
+  size to full size over 600 ms, about the ground under it. A pale ring
+  `#FFF4DC` at 60%, 1.2 blocks in radius, shows under it; it fades over
+  the last 150 ms of the cue.
+- **Moving.** A creature is drawn moving smoothly to where `ThingMoved`
+  says, as another player is.
+- **Attack.** From `WindUp.Start` the body plays the attack's key list
+  (`internal/creature/keys.go`), and its middle travels along the
+  attack's path (`creature.Attack.Forward`): the hit lands exactly when
+  the telegraph is full. It faces the attack's way. A `Cancelled` stops
+  the attack.
+- **Open cue: stars.** Three five-point stars, fill `#FFF4DC`, outline
+  `#14110F` at about 90%, 0.28 blocks in radius, go round a circle of
+  0.7 blocks over the creature once each 700 ms. They face the camera.
+  They fade in over 150 ms from `Opened.At`, and out over 200 ms from the
+  end of the open time (`Closed.At`, or `Opened.Until` before it comes).
+  With Reduced motion they stay in place and only fade.
+- **Defeat.** `Vanished` with `Fade` fades the creature out over 400 ms,
+  then it is gone. The fade leaves out more of its pixels in a fixed
+  pattern as it goes (the figure shader's `fade`), so nothing
+  see-through has to be sorted.
+- **Health.** A creature's health shows over its head, where it is drawn.
+- **Not done yet:** the Brambleback has no model: its telegraph and
+  health show, its body does not. The design's dust puffs and sounds
+  are not built. The Sproutling is the design's stand-in model.
 
 **Not done yet:** a shape is flat at one height. It does not follow steps
 as the gold squares do; the training grounds are flat. The numbers are in
@@ -1290,7 +1331,8 @@ Not chosen: see "Open decisions".
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
 | Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
-| Enemy telegraphs | The drawing and the playground preview. Nothing in the game makes one yet: there are no creatures. See "Telegraphs" | `cmd/internal/telegraph` |
+| Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
+| Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat fade. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
 | HUD | In fighting mode: the player's health at the bottom left of the fighting bar. During a Sparring run, the wave dots and clean-dodge counter. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go` |
 | Sparring | The ring, "[T] Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
