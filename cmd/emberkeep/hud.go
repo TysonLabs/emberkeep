@@ -25,7 +25,7 @@ const (
 	heartToBar  = 32  // from the heart to the bar
 	healthDrop  = 22  // from the top of the slots to the top of the bar
 	wordsGap    = 12  // between the bar and the words
-	healthWords = ui.Size(18)
+	healthWords = ui.HealthText
 	healthLow   = 0.25 // below this share of health the bar turns red and pulses
 	pulseTime   = 1.0  // seconds of one pulse
 	pulseDim    = 0.7  // the opacity at the faint end of a pulse

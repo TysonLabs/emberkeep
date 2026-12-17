@@ -126,3 +126,58 @@ func TestTheShieldGripMovesTheShieldOnly(t *testing.T) {
 		t.Error("the grip changed how third person holds the shield")
 	}
 }
+
+// With the shipped grip (#161) the shield hides the fist from the eye, as
+// design's rule says (#131). With the shield moved well out of the way, the
+// fist shows. An empty left hand has no fist rule.
+func TestTheShieldHidesTheFist(t *testing.T) {
+	f := firstPerson(t)
+	seen, tried, ok := f.FistSight()
+	if !ok || tried == 0 || len(seen) != 0 {
+		t.Errorf("with the shipped grip: %d of %d fist points seen, ok %v", len(seen), tried, ok)
+	}
+	f.View.ShieldGrip = viewmodel.Grip{Out: 0, Up: 40, Side: 0}
+	if seen, tried, _ := f.FistSight(); len(seen) == 0 {
+		t.Errorf("with the shield lifted away: none of %d fist points seen", tried)
+	}
+	f.Off = nil
+	if _, _, ok := f.FistSight(); ok {
+		t.Error("an empty hand has a fist rule")
+	}
+}
+
+// A face is turned toward the eye only when the eye is beyond that face's
+// plane. When it is between a pair of planes, neither face in the pair is
+// visible; the fist itself hides both of them.
+func TestOnlyFacesTurnedTowardTheEyeAreTried(t *testing.T) {
+	f := firstPerson(t)
+	// These are valid values accepted by the playground's tuning panel. They
+	// put the eye between one pair of the fist's face planes.
+	f.View.Left.Forward, f.View.Left.Up, f.View.Left.Out = 0.25, 0.5, -0.25
+	seen, tried, ok := f.FistSight()
+	want := 2 * fistSteps * fistSteps
+	if !ok || tried != want || len(seen) != want {
+		t.Errorf("%d of %d fist points seen, ok %v; want %d eye-facing points", len(seen), tried, ok, want)
+	}
+}
+
+// boxBlocks finds a box on the way between two points, and a point inside
+// the box counts as hidden.
+func TestABoxBlocksTheWay(t *testing.T) {
+	at := rig.Shift(1, 0, 0).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: 0.7})).Then(rig.Mat{2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0})
+	lo, hi := [3]float64{-0.1, -0.1, -0.1}, [3]float64{0.1, 0.1, 0.1}
+	for _, c := range []struct {
+		a, b [3]float64
+		want bool
+	}{
+		{[3]float64{-2, 0, 0}, [3]float64{4, 0, 0}, true},    // straight through
+		{[3]float64{-2, 0, 0}, [3]float64{0, 0, 0}, false},   // stops short
+		{[3]float64{-2, 1, 0}, [3]float64{4, 1, 0}, false},   // passes above
+		{[3]float64{-2, 0, 0}, [3]float64{1, 0.05, 0}, true}, // ends inside
+		{[3]float64{4, 0, 0}, [3]float64{-2, 0, 0}, true},    // the other way
+	} {
+		if got := boxBlocks(at, lo, hi, c.a, c.b); got != c.want {
+			t.Errorf("%v to %v: %v, want %v", c.a, c.b, got, c.want)
+		}
+	}
+}

@@ -85,7 +85,7 @@ func lookOf(a Action, over bool) actionLook {
 
 // CapWidth gives the width of a slot's key cap.
 func (k *Kit) CapWidth(key string) float32 {
-	return max(6*Grid, k.Measure(key, Body, Strong)+3*Grid)
+	return max(6*Grid, k.Measure(key, SlotKey, Strong)+3*Grid)
 }
 
 // ActionSlot draws a slot of the fighting bar, with its key cap and its
@@ -122,7 +122,7 @@ func (k *Kit) ActionSlot(r Rect, a Action) (over bool) {
 		cap := Rect{r.X + (r.W-w)/2, r.Y + FightCapDrop, w, FightCapTall}
 		rl.DrawRectangleRounded(k.rec(cap), 4.0*2/FightCapTall, 6, CapFill)
 		rl.DrawRectangleRoundedLinesEx(k.rec(cap.Inset(0.5)), 4.0*2/FightCapTall, 6, k.px(1), Border)
-		k.LabelIn(cap, a.Key, Body, Strong, Gold)
+		k.LabelIn(cap, a.Key, SlotKey, Strong, Gold)
 	}
 	if a.Name != "" {
 		w := k.Measure(a.Name, SlotName, Strong)
