@@ -86,7 +86,7 @@ func TestTheChecksFileIsRead(t *testing.T) {
 	if err := os.WriteFile(file, []byte(`{"$schema_version": 1, "edge_vs_path_limit_deg": 25, "still_blocks_per_second": 0.5}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := datadir.Open(dir); err != nil {
+	if _, err := datadir.OpenPlayground(dir); err != nil {
 		t.Fatal(err)
 	}
 	if got := animcheck.Current().EdgeLimit; got != 25 {
@@ -163,6 +163,28 @@ func TestTheOnionRangeLimitsThePaths(t *testing.T) {
 	}
 }
 
+// A command-line range may be wholly after a short movement. It has no
+// intersection with that playing, so neither view draws a point sampled
+// after the movement as though it belonged to the requested range.
+func TestAnOnionRangeOutsideTheMovementDrawsNoPath(t *testing.T) {
+	v := posingSlash(t, 0.15)
+	useIronbound(t, v)
+	who := v.personNow()
+	v.onion.span = onionRange{on: true, from: 10, to: 11}
+	v.tracePaths(who)
+	if len(v.onion.main) != 0 || len(v.onion.ticks) != 0 || len(v.onion.keys) != 0 {
+		t.Fatalf("third-person paths outside the movement: %d points, %d ticks, %d keys", len(v.onion.main), len(v.onion.ticks), len(v.onion.keys))
+	}
+	_, yaw, pitch := eyeLens(0, 0)
+	firstAt := func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson {
+		return viewmodelOf(who, p, off, g, v.fx.reduced, yaw, pitch)
+	}
+	v.traceFirst(who, firstAt)
+	if len(v.onion.fp.main) != 0 || len(v.onion.fp.ticks) != 0 {
+		t.Fatalf("first-person paths outside the movement: %d points, %d ticks", len(v.onion.fp.main), len(v.onion.fp.ticks))
+	}
+}
+
 // The edge against the path at the moment shown follows the moment, in
 // both views, and is what the paths' tick at that frame says.
 func TestTheEdgeNowFollowsTheMoment(t *testing.T) {
@@ -187,6 +209,31 @@ func TestTheEdgeNowFollowsTheMoment(t *testing.T) {
 	}
 	if len(seen) < 2 {
 		t.Error("stepping did not change the angle")
+	}
+}
+
+// A clip may be shown over the supported turn-in-place base. Its world-space
+// blade path includes that base's changing facing, so every tracer sample must
+// use the facing at the sampled moment rather than the yaw currently shown.
+func TestTheEdgePathFollowsATurningBase(t *testing.T) {
+	m := pose.Motions["slash"].OnBase(pose.Motions["turn in place"])
+	v := &viewer{clip: newClip(m, pose.Standard)}
+	v.clock = 0.3
+	v.show(v.clip.at(v.clock))
+	useIronbound(t, v)
+	who := v.personNow()
+	const sampled = 0.2
+	got, _, _, _, ok := v.thirdTracer(who)(sampled)
+	if !ok {
+		t.Fatal("the tracer found no blade")
+	}
+	mo := v.clip.at(sampled)
+	wantFigure := *who
+	wantFigure.Pose = mo.anim.Pose()
+	wantFigure.Yaw = float32(mo.anim.Facing())
+	want, _, _ := wantFigure.Blade()
+	if d := math.Sqrt((got[0]-want[0])*(got[0]-want[0]) + (got[1]-want[1])*(got[1]-want[1]) + (got[2]-want[2])*(got[2]-want[2])); d > 1e-6 {
+		t.Errorf("the tracer's turning-base tip is %v, want %v (gap %v)", got, want, d)
 	}
 }
 
@@ -442,6 +489,19 @@ func TestDraggingACurveHandleEditsAndSaves(t *testing.T) {
 	}
 }
 
+// A -data reload can land after a handle was grabbed but before it first
+// moved. The saved undo snapshot belongs to the Action that the reload
+// replaces, so the reload must end that uncommitted drag.
+func TestADataReloadCancelsAnUncommittedCurveDrag(t *testing.T) {
+	v := posingSlash(t, 0.25)
+	v.curveDrag = 1
+	v.curveBefore = &snapshot{act: pose.Slash, clip: pose.Slash.State()}
+	v.dataReloaded()
+	if v.curveDrag != 0 || v.curveBefore != nil {
+		t.Errorf("the reload left a stale curve drag: handle %d, snapshot %v", v.curveDrag, v.curveBefore != nil)
+	}
+}
+
 // -check writes the same JSON every time, at each -at moment or every
 // frame, with the window's numbers: the time, the part, HIT, the edge in
 // each view, the shield and the fist, the feet and the warnings.
@@ -545,5 +605,16 @@ func TestCheckOptions(t *testing.T) {
 	}
 	if got := sheetMoments(4, 0.05); got != "0,50,100,150" {
 		t.Errorf("sheet moments %q", got)
+	}
+}
+
+// -move and -vfx resolve to a movement after the early -check option
+// validation, so that validation must accept both documented aliases.
+func TestCheckAcceptsMovementAliases(t *testing.T) {
+	for _, alias := range []string{"move", "vfx"} {
+		has := func(name string) bool { return name == "check" || name == alias }
+		if err := checkCheckOptions("a.json", "", has); err != nil {
+			t.Errorf("-check with -%s: %v", alias, err)
+		}
 	}
 }

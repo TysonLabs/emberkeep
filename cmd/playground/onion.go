@@ -354,6 +354,7 @@ func (v *viewer) ghostAt(who *figure.Figure, t float64) figure.Figure {
 	g := *who
 	mo := v.clip.at(t)
 	g.Pose = mo.anim.Pose()
+	g.Yaw = float32(mo.anim.Facing())
 	return g
 }
 
@@ -387,12 +388,17 @@ func keysAround(keys []float64, now float64) (before, after float64, hasBefore, 
 // tracePaths works out the paths, when what they trace has changed.
 func (v *viewer) tracePaths(who *figure.Figure) {
 	start, _ := v.playing()
-	from, to, _ := v.traced()
+	from, to, ok := v.traced()
 	key := onionKey{c: v.clip, start: start, model: who.Model, main: who.Main, off: who.Off, fp: v.posed.on && v.posed.fp, span: v.onion.span, limit: animcheck.Current().EdgeLimit}
 	if key == v.onion.for_ && v.onion.main != nil {
 		return
 	}
 	v.onion.for_ = key
+	if !ok {
+		v.onion.paths.reset()
+		v.onion.keys = nil
+		return
+	}
 	v.onion.paths.trace(from, to, v.thirdTracer(who))
 	v.onion.keys = nil
 	for _, k := range v.onionKeys() {
@@ -417,7 +423,7 @@ func (v *viewer) edgeNow(who *figure.Figure) edgeAngle {
 // firstAt places it, with the bob and the sway of that time.
 func (v *viewer) traceFirst(who *figure.Figure, firstAt func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson) {
 	start, _ := v.playing()
-	from, to, _ := v.traced()
+	from, to, ok := v.traced()
 	camera := firstAt(pose.Pose{}, pose.NoOffsets, pose.Gait{})
 	key := onionKey{
 		c: v.clip, start: start, model: who.Model, main: who.Main, off: who.Off,
@@ -428,6 +434,10 @@ func (v *viewer) traceFirst(who *figure.Figure, firstAt func(p pose.Pose, off po
 		return
 	}
 	v.onion.fpFor = key
+	if !ok {
+		v.onion.fp.reset()
+		return
+	}
 	v.onion.fp.trace(from, to, v.firstTracer(firstAt))
 }
 

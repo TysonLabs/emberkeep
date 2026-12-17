@@ -116,7 +116,7 @@ func main() {
 		}
 	}
 	if *dataDir != "" {
-		d, err := datadir.Open(*dataDir)
+		d, err := datadir.OpenPlayground(*dataDir)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "playground: -data:", err)
 			os.Exit(1)
@@ -298,7 +298,9 @@ func checkCheckOptions(check, motion string, has func(string) bool) error {
 	if check == "" {
 		return nil
 	}
-	if motion == "" {
+	// -move and -vfx choose their movement just after this early option
+	// check, in pickEffect.
+	if motion == "" && !has("move") && !has("vfx") {
 		return errors.New("-check writes the checks of a movement: give -motion (or -move, -vfx)")
 	}
 	for _, o := range []string{"out", "snap", "frames-out", "list", "lineup", "item", "telegraphs"} {

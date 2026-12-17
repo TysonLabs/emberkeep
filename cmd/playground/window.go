@@ -654,6 +654,10 @@ func (v *viewer) look(dt float64) {
 // movements too. Keep the current movement and time when it still exists;
 // if it was removed, stand instead of continuing to show the stale clip.
 func (v *viewer) dataReloaded() {
+	// A grabbed curve handle may still hold an undo snapshot of the Action
+	// that the reload just replaced. End that uncommitted drag before a
+	// later mouse move can edit the new Action with the stale snapshot.
+	v.curveDrag, v.curveBefore = 0, nil
 	if v.beast.Kind == nil {
 		v.personReloaded()
 		return

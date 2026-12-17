@@ -14,7 +14,8 @@
 //	                       lanes add)
 //	DIR/viewmodel/viewmodel.json  where the first-person arms are placed
 //	DIR/blending/blending.json    the layer masks and crossfade times
-//	DIR/checks/checks.json        the playground's check limits (#220)
+//	DIR/checks/checks.json        the playground's check limits (#220;
+//	                              ignored by the game)
 //
 // A part that is not in the folder comes from the program; so do the clips
 // of a creature with no folder of its own. Nothing is put
@@ -53,27 +54,40 @@ const (
 	blendFile    = pose.BlendingFile
 )
 
-// dataFiles are the data files read one by one, besides the clips' folder:
-// every effect file, and the first-person placement.
+// dataFiles are the game's data files read one by one, besides the clips'
+// folder: every effect file, the first-person placement and blending.
+// The playground adds its checks file in files.
 var dataFiles = func() []string {
 	var out []string
 	for _, f := range impact.Files {
 		out = append(out, effectsDir+"/"+f.Name)
 	}
-	return append(out, viewFile, blendFile, animcheck.File)
+	return append(out, viewFile, blendFile)
 }()
 
 // Dir is a data folder in use.
 type Dir struct {
-	path   string
-	loaded string  // the stamp of what is in use
-	last   string  // the stamp at the last look
-	looked float64 // seconds since the last look
+	path       string
+	withChecks bool    // read the playground-only checks file too
+	loaded     string  // the stamp of what is in use
+	last       string  // the stamp at the last look
+	looked     float64 // seconds since the last look
 }
 
 // Open reads a data folder and puts it in use. A folder that is not there,
 // or a file in it with a mistake, is an error, and nothing is put in use.
 func Open(path string) (*Dir, error) {
+	return open(path, false)
+}
+
+// OpenPlayground reads a data folder for the playground, including its
+// checks/checks.json settings. Open deliberately leaves that file alone:
+// the game uses Open and the checks are not game data.
+func OpenPlayground(path string) (*Dir, error) {
+	return open(path, true)
+}
+
+func open(path string, withChecks bool) (*Dir, error) {
 	info, err := os.Stat(path)
 	if err != nil {
 		return nil, err
@@ -81,7 +95,7 @@ func Open(path string) (*Dir, error) {
 	if !info.IsDir() {
 		return nil, fmt.Errorf("%s is not a folder", path)
 	}
-	d := &Dir{path: path}
+	d := &Dir{path: path, withChecks: withChecks}
 	d.last = d.stamp()
 	if err := d.load(); err != nil {
 		return nil, err
@@ -135,9 +149,12 @@ func (d *Dir) load() error {
 	if err != nil {
 		return err
 	}
-	checks, err := d.checks()
-	if err != nil {
-		return err
+	var checks animcheck.Settings
+	if d.withChecks {
+		checks, err = d.checks()
+		if err != nil {
+			return err
+		}
 	}
 	pose.UseClips(clips)
 	pose.UseBlending(blend)
@@ -146,8 +163,17 @@ func (d *Dir) load() error {
 		use()
 	}
 	viewmodel.Use(view)
-	animcheck.Use(checks)
+	if d.withChecks {
+		animcheck.Use(checks)
+	}
 	return nil
+}
+
+func (d *Dir) files() []string {
+	if d.withChecks {
+		return append(slices.Clone(dataFiles), animcheck.File)
+	}
+	return dataFiles
 }
 
 // checks reads the playground's check limits, or the built-in ones when
@@ -249,7 +275,8 @@ func (d *Dir) effects() ([]func(), error) {
 func (d *Dir) stamp() string {
 	var lines []string
 	parts := []string{animationDir}
-	for _, f := range dataFiles {
+	files := d.files()
+	for _, f := range files {
 		parts = append(parts, filepath.Dir(f))
 	}
 	// Each creature's clips' folder, and any other folder there: one that
@@ -270,16 +297,16 @@ func (d *Dir) stamp() string {
 		}
 	}
 	for _, part := range parts {
-		files, err := os.ReadDir(filepath.Join(d.path, part))
+		entries, err := os.ReadDir(filepath.Join(d.path, part))
 		if err != nil {
 			lines = append(lines, part+"\x00none")
 			continue
 		}
-		for _, f := range files {
+		for _, f := range entries {
 			// Only the files the folder is read for: a folder of other
 			// files (notes, an editor's copies) costs nothing to watch.
 			clips := part == animationDir || filepath.Dir(part) == animationDir
-			if filepath.Ext(f.Name()) != ".json" || (!clips && !slices.Contains(dataFiles, part+"/"+f.Name())) {
+			if filepath.Ext(f.Name()) != ".json" || (!clips && !slices.Contains(files, part+"/"+f.Name())) {
 				continue
 			}
 			// Reading a data file follows a symbolic link, so the stamp must
