@@ -37,6 +37,7 @@ var (
 	ghostKey    = rl.NewColor(120, 120, 130, 255)
 	ghostFist   = rl.NewColor(150, 60, 170, 255) // the weapon fist's path
 	ghostEdge   = rl.NewColor(196, 40, 40, 255)  // the ticks of the blade's edge
+	ghostBody   = rl.NewColor(30, 140, 60, 255)  // the body's path on the ground: a blow's step (#235)
 	// edgeOver marks a tick, and the readout, of a frame whose edge turns
 	// further off the path than the checks file's limit (#220): yellow,
 	// not the danger orange or red.
@@ -142,6 +143,7 @@ type paths struct {
 	main  []rl.Vector3    // the weapon's tip, through one playing
 	off   []rl.Vector3    // the shield's middle
 	fist  []rl.Vector3    // the weapon fist's middle
+	body  []rl.Vector3    // the feet, on the ground: where a blow's step carries the body (#235)
 	ticks [][2]rl.Vector3 // the blade's edge, from the tip, every edgeEvery
 	// angles are the edge against the path at each tick.
 	angles []edgeAngle
@@ -149,7 +151,7 @@ type paths struct {
 
 // reset empties the paths, keeping their room.
 func (p *paths) reset() {
-	p.main, p.off, p.fist, p.ticks, p.angles = p.main[:0], p.off[:0], p.fist[:0], p.ticks[:0], p.angles[:0]
+	p.main, p.off, p.fist, p.body, p.ticks, p.angles = p.main[:0], p.off[:0], p.fist[:0], p.body[:0], p.ticks[:0], p.angles[:0]
 }
 
 // edgeAngle is how far the blade's edge turns off the way the tip
@@ -249,8 +251,44 @@ func (p *paths) trace(from, to float64, at tracer) {
 	}
 }
 
+// traceBody fills the body's path: where the feet are on the ground
+// through a playing, as the blows' forward steps carry them (#235). A
+// playing with no step leaves it empty.
+func (p *paths) traceBody(from, to float64, c *clip) {
+	p.body = p.body[:0]
+	moved := false
+	for t := from; ; t += pathStep {
+		t = math.Min(t, to)
+		b := c.at(t).body
+		moved = moved || b != [2]float64{}
+		p.body = append(p.body, rl.NewVector3(float32(b[0]), bodyPathLift, float32(b[1])))
+		if t >= to-nearly {
+			break
+		}
+	}
+	if !moved {
+		p.body = p.body[:0]
+	}
+}
+
+// bodyPathLift is how far above the ground the body's path is drawn, so
+// the ground does not hide it.
+const bodyPathLift = 0.02
+
+// bodyPathWidth is half the width of the body's path, in blocks.
+const bodyPathWidth = 0.025
+
 // draw draws the paths and the ticks, inside a 3D mode.
 func (p *paths) draw() {
+	// The body's path is short, on the ground and under the feet: a thick
+	// line, with a dot where each blow's step ends.
+	for k := 1; k < len(p.body); k++ {
+		rl.DrawCylinderEx(p.body[k-1], p.body[k], bodyPathWidth, bodyPathWidth, 6, ghostBody)
+	}
+	if n := len(p.body); n > 0 {
+		rl.DrawSphere(p.body[0], 2*bodyPathWidth, ghostBody)
+		rl.DrawSphere(p.body[n-1], 2*bodyPathWidth, ghostBody)
+	}
 	for i, path := range [][]rl.Vector3{p.main, p.off, p.fist} {
 		c := []rl.Color{ghostBefore, ghostAfter, ghostFist}[i]
 		for k := 1; k < len(path); k++ {
@@ -355,6 +393,7 @@ func (v *viewer) ghostAt(who *figure.Figure, t float64) figure.Figure {
 	mo := v.clip.at(t)
 	g.Pose = mo.anim.Pose()
 	g.Yaw = float32(mo.anim.Facing())
+	g.X, g.Z = float32(mo.body[0]), float32(mo.body[1])
 	return g
 }
 
@@ -400,6 +439,7 @@ func (v *viewer) tracePaths(who *figure.Figure) {
 		return
 	}
 	v.onion.paths.trace(from, to, v.thirdTracer(who))
+	v.onion.paths.traceBody(from, to, v.clip)
 	v.onion.keys = nil
 	for _, k := range v.onionKeys() {
 		if k >= from-nearly && k <= to+nearly {

@@ -185,6 +185,12 @@ The rules are in `internal/physics`. The numbers are constants at the top of
   steered, cut short or jumped out of. The next one may start 1.3 s after the
   last one started. There is no roll in the air or in deep water.
   `Player.Rolling` reports how far through it is.
+- A blow's forward step (`Input.Push`, #235) moves the body on the ground
+  by a set distance in a tick, sliding along walls like walking but never
+  climbing. A tick of it that would leave the body over a drop taller than
+  `Input.PushDrop` is not made. It does nothing in a roll, in water or in
+  the air. The distances are in `data/movement/fluidity.json`; see
+  [movement.md](movement.md).
 - A jump rises about 1.3 m: it clears a ledge of two blocks, not three.
 - Collision is tested one axis at a time, in moves shorter than one block, so
   the player stops exactly at a block face and slides along walls.

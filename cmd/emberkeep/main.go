@@ -241,6 +241,11 @@ type game struct {
 	step    int
 	chain   combat.Chain
 	moveWas [2]float64
+	// stepping is the forward step of the blow going, made in the ticks
+	// (#235), and blowYaw the way that blow faces: the yaw sent with it,
+	// the way it steps and the way what it lands is shown.
+	stepping combat.Step
+	blowYaw  float64
 	// strikes counts the blows the player has started, and blowSeed is
 	// the seed of the last: it scatters what the blow throws up, and is
 	// sent with it so other games throw the same (#204). dodges counts
@@ -675,6 +680,10 @@ func (g *game) move(in physics.Input, dt float64) {
 func (g *game) tick(in physics.Input) {
 	g.from = g.to
 	before, rolling := g.player.Pos, g.player.Rolling() > 0
+	if g.stepping.On() {
+		in.Push[0], in.Push[1] = g.stepping.Advance(physics.Tick)
+		in.PushDrop = fluidity.Tuned().Step.MaxDropBlocks
+	}
 	g.player.Step(g.valley, in)
 	g.player.Confine(g.valley, before, g.open)
 	g.to = eye(&g.player)
@@ -756,6 +765,7 @@ func (g *game) animate(dt float64) {
 	// server cancels it too (Roll).
 	if g.downed() {
 		g.chain.Clear() // a player who is down keeps no press
+		g.stepping.Stop()
 	}
 	act, _, _, was := g.anim.Acting()
 	g.anim.Advance(in, g.impact.Pass(dt))
@@ -763,12 +773,12 @@ func (g *game) animate(dt float64) {
 		if g.blow > 0 {
 			g.feel(impact.Ground)
 			shape := g.cover()
-			g.slamLands(g.blowSeed, shape, g.player.Pos, g.turned)
+			g.slamLands(g.blowSeed, shape, g.player.Pos, g.blowYaw)
 			if shape != nil && len(shape.Squares) > 0 {
 				g.glow(impact.Ground, middle(shape))
 			}
 		} else if g.player.OnGround {
-			g.swingLands(g.blowSeed, g.player.Pos, g.turned, g.ownBody())
+			g.swingLands(g.blowSeed, g.player.Pos, g.blowYaw, g.ownBody())
 		}
 	}
 	g.releaseKept()

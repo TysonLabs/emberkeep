@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -37,6 +39,22 @@ type moment struct {
 	glows  impact.Glows // the hit's flashes of light
 	trail  impact.Trail // the swing's trail
 	struck float64
+	// body is how far the blows' forward steps (#235) have moved the body
+	// from where the playing began, in blocks along x and z; stepping is
+	// the step of the blow going.
+	body     [2]float64
+	stepping combat.Step
+}
+
+// stepFrom starts the forward step of the blow the body has just begun,
+// as the game does (#235). There are no walls or ledges here.
+func (m *moment) stepFrom() {
+	act, _, _, _ := m.anim.Acting()
+	step := combat.StepSlash
+	if act == pose.SlashBack {
+		step = combat.StepSlashBack
+	}
+	m.stepping = combat.StepFor(fluidity.Tuned(), act, act == pose.Slash || act == pose.SlashBack, step, m.anim.Facing())
 }
 
 // clone gives a copy of the moment that shares nothing with it.
@@ -90,6 +108,8 @@ func (c *clip) step(mo *moment, k int, dt float64) {
 			mo.anim.Stop() // a clip that holds holds through the rest
 		}
 		mo.anim.Start(c.m.Act)
+		mo.body = [2]float64{} // each playing starts where the first did
+		mo.stepFrom()
 	}
 	if dt <= nearly {
 		return
@@ -104,6 +124,7 @@ func (c *clip) step(mo *moment, k int, dt float64) {
 			before := end - into
 			c.advance(mo, at, before)
 			mo.anim.StartNext(c.m)
+			mo.stepFrom()
 			c.advance(mo, at+before, dt-before)
 			return
 		}
@@ -117,6 +138,8 @@ func (c *clip) advance(mo *moment, at, dt float64) {
 		return
 	}
 	in := c.m.Loop(at)
+	dx, dz := mo.stepping.Advance(dt)
+	mo.body[0], mo.body[1] = mo.body[0]+dx, mo.body[1]+dz
 	if !c.fx.on {
 		mo.anim.Advance(in, dt)
 		return

@@ -1,0 +1,40 @@
+package main
+
+import (
+	"math"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/pose"
+)
+
+// The playground body takes each blow's forward step (#235), as the game
+// does, and the body's path under -onion paths shows it. The slash then
+// slash-back steps both blows: 0.5 then 0.4 blocks.
+func TestThePlaygroundBodyStepsWithTheBlow(t *testing.T) {
+	name, err := composeMotion(layerOptions{motion: "slash", then: "slash-back"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { delete(pose.Motions, name); delete(composedOptions, name) })
+	for _, c := range []struct {
+		motion string
+		dist   float64
+	}{
+		{"slash", 0.5}, {"slam", 0.8}, {name, 0.9}, {"ready", 0},
+	} {
+		clip := newClip(pose.Motions[c.motion], pose.Standard)
+		end := clip.length()
+		if end == 0 {
+			end = 2
+		}
+		got := clip.at(end - 0.05).body
+		if d := math.Hypot(got[0], got[1]); math.Abs(d-c.dist) > 1e-6 {
+			t.Errorf("%s: the body stepped %v, want %v", c.motion, d, c.dist)
+		}
+		var p paths
+		p.traceBody(0, end-0.05, clip)
+		if (len(p.body) > 0) != (c.dist > 0) {
+			t.Errorf("%s: a body path of %d points", c.motion, len(p.body))
+		}
+	}
+}

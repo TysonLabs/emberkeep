@@ -20,9 +20,9 @@ Every timing, distance, angle and blend of these is in one data file:
 ## What is built
 
 Built so far: the combo, the next-blow buffer and the late-recovery
-cancels (`combo`, `buffer`, `cancel`), and the leans and settles
-(`locomotion`). The other sections say "not used yet" until the step of
-#235 that uses them lands.
+cancels (`combo`, `buffer`, `cancel`), the forward step (`step`), and
+the leans and settles (`locomotion`). The other sections say "not used
+yet" until the step of #235 that uses them lands.
 
 ## The file
 
@@ -77,7 +77,26 @@ slash-back`.
 ### `step`: the forward step
 
 Each blow moves the body forward into the hit, through the same collision
-as walking. Not used yet.
+as walking:
+
+- The step goes along the blow's yaw: the way the body faced as the blow
+  began. That yaw is the one `Strike` sends, and the blow's landing
+  effects and ground shape use it too, however the body turns after.
+- It is made in the body's fixed ticks (1/60 s), as part of the
+  movement (`physics.Input.Push`), so the position the game reports to
+  the server includes it.
+- A wall stops it, and it slides along the wall as walking does. It
+  never climbs, not even a step walking climbs.
+- It never carries the body off a drop taller than `max_drop_blocks`:
+  at such a ledge it stops at the edge. Off a lower drop the body goes
+  down as walking does.
+- It happens only on the ground: not in water, in the air or during a
+  roll, nor wading in shallow water. A roll, going down and leaving fighting mode stop it where the
+  body is. A roll that cancels the blow before the hit stops it too.
+- First person: no camera motion is added. The view moves only as the
+  body does.
+- The playground's body takes the step too, and `-onion paths` draws its
+  path on the ground (green). See [playground.md](playground.md).
 
 | Key | Default | Unit | Range | What it controls |
 |---|---|---|---|---|
