@@ -195,6 +195,9 @@ type Animator struct {
 
 	attacking bool
 	attackAt  float64 // seconds since the wind-up began
+	// playing is a clip Show lays over the gait in place of the attack's,
+	// or nil. attacking and attackAt then say it is laid, and how far in.
+	playing *Clip
 	// Room that is used again each time a clip is laid.
 	vals    []float64
 	touched []bool
@@ -240,7 +243,8 @@ func (a *Animator) Advance(in Input, dt float64) {
 	}
 	a.breath = math.Mod(a.breath+breathRate*(1+1.5*a.run())*dt, 2*math.Pi)
 	if a.attacking {
-		if a.attackAt += dt; a.attackAt >= k.Attack.RecoverEnd {
+		a.attackAt += dt
+		if c := a.clip(); !c.Loop && a.attackAt >= c.Length() {
 			a.attacking = false
 		}
 	}
@@ -260,7 +264,7 @@ func (a *Animator) StartAttack() bool {
 	if a.Kind == nil || a.attacking || a.Kind.Attack == nil || a.Kind.AttackClip == nil {
 		return false
 	}
-	a.attacking, a.attackAt, a.toArea = true, 0, 0
+	a.attacking, a.attackAt, a.toArea, a.playing = true, 0, 0, nil
 	return true
 }
 
@@ -273,7 +277,7 @@ func (a *Animator) AttackAt(since, toArea float64) {
 		a.attacking = false
 		return
 	}
-	a.attacking, a.attackAt = true, since
+	a.attacking, a.attackAt, a.playing = true, since, nil
 	if toArea >= 0 && !math.IsInf(toArea, 0) {
 		a.toArea = toArea
 	}
@@ -282,7 +286,7 @@ func (a *Animator) AttackAt(since, toArea float64) {
 // Attacking gives the attack that is going as an action, or nil, the part
 // of it the creature is in, and how long since its wind-up began.
 func (a *Animator) Attacking() (act *pose.Action, phase pose.Phase, since float64) {
-	if !a.attacking {
+	if !a.attacking || !a.isAttack() {
 		return nil, pose.Idle, 0
 	}
 	return a.Kind.Act, a.Kind.Act.PhaseAt(a.attackAt), a.attackAt
@@ -298,7 +302,7 @@ func (a *Animator) Squash() float64 {
 	sq := k.move(MoveSquash)
 	vals, touched := a.room()
 	vals[sq] = 1
-	k.AttackClip.lay(k, a.attackAt, vals, touched)
+	a.clip().lay(k, a.attackAt, vals, touched)
 	return vals[sq]
 }
 
@@ -316,7 +320,7 @@ func (a *Animator) room() ([]float64, []bool) {
 // Stars gives how much the open cue's stars show, 0 to 1, and how far
 // round they have gone, in turns, from the attack's own times.
 func (a *Animator) Stars() (show, turn float64) {
-	if !a.attacking {
+	if !a.attacking || !a.isAttack() {
 		return 0, 0
 	}
 	at := a.Kind.Attack
@@ -332,7 +336,7 @@ func (a *Animator) Stance(s rig.Stance) (rig.Stance, float64) {
 	if !a.attacking {
 		return s, lift
 	}
-	return a.Kind.Laid(a.Kind.AttackClip, a.attackAt, s, lift, a)
+	return a.Kind.Laid(a.clip(), a.attackAt, s, lift, a)
 }
 
 // Laid lays a clip over a stance and the root's height above the ground,
@@ -345,21 +349,7 @@ func (k *Kind) Laid(c *Clip, t float64, s rig.Stance, lift float64, room *Animat
 		room = &Animator{Kind: k}
 	}
 	vals, touched := room.room()
-	for i := range k.Joints {
-		j := &k.Joints[i]
-		switch j.Move {
-		case MoveUp:
-			vals[i] = lift - k.Stand
-		case MoveSquash:
-			vals[i] = 1
-		case 0:
-			for _, turn := range s[j.Bone] {
-				if turn.Axis == j.Axis {
-					vals[i] = turn.Angle
-				}
-			}
-		}
-	}
+	k.under(s, lift, vals)
 	c.lay(k, t, vals, touched)
 	for i := range k.Joints {
 		j := &k.Joints[i]
@@ -448,12 +438,34 @@ func (a *Animator) Shift() float64 {
 	if !a.attacking {
 		return 0
 	}
+	if !a.isAttack() {
+		// A clip that is not the attack carries the creature as its
+		// root.forward keys draw it.
+		k := a.Kind
+		f := k.move(MoveForward)
+		vals, touched := a.room()
+		a.playing.lay(k, a.attackAt, vals, touched)
+		return vals[f]
+	}
 	at := a.Kind.Attack
 	to := a.toArea
 	if to <= 0 {
 		to = at.Path[len(at.Path)-1].Forward
 	}
 	return at.Forward(a.attackAt, to)
+}
+
+// Side is how far a clip has carried the creature's middle to its right,
+// in blocks. Clips that hit cannot move sideways, so an attack has none.
+func (a *Animator) Side() float64 {
+	if !a.attacking || a.isAttack() {
+		return 0
+	}
+	k := a.Kind
+	side := k.move(MoveSide)
+	vals, touched := a.room()
+	a.playing.lay(k, a.attackAt, vals, touched)
+	return vals[side]
 }
 
 // Motion is a movement of a creature to look at, by name.
@@ -557,16 +569,16 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int)) {
 	}
 }
 
-// attackRest is how long a creature rests between attacks when one is
+// AttackRest is how long a creature rests between attacks when one is
 // played over and over, in seconds.
-const attackRest = 0.8
+const AttackRest = 0.8
 
 // Play moves a movement on by a time when it is played over and over. rest
 // is the caller's count of the seconds since the last attack ended; Play
 // gives it back.
 func (a *Animator) Play(m Motion, rest, dt float64) float64 {
 	if m.Attack && !a.attacking {
-		if rest += dt; rest >= attackRest {
+		if rest += dt; rest >= AttackRest {
 			rest = 0
 			a.StartAttack()
 		}

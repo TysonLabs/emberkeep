@@ -7,11 +7,13 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -32,7 +34,8 @@ const (
 )
 
 // snapshot is what a change changed, before it: an action's clip and the
-// pose being set, or the effect settings when settings is not nil.
+// pose being set; the effect settings when settings is not nil; or a
+// creature's clip and its joints being set when bclip is not nil.
 type snapshot struct {
 	act      *pose.Action
 	clip     pose.ClipState
@@ -40,13 +43,18 @@ type snapshot struct {
 	posedOff pose.Offsets
 	posedFP  bool
 	settings *tunables
+	bkind    *creature.Kind
+	bclip    *creature.Clip
+	bstate   creature.ClipState
+	bvals    []float64
 }
 
 // editor is what the clip editor keeps.
 type editor struct {
 	undo, redo []snapshot
-	dirty      map[*pose.Action]bool // changed since the last save
-	tuned      bool                  // the effect settings changed since the last save
+	dirty      map[*pose.Action]bool             // changed since the last save
+	beastDirty map[*creature.Clip]*creature.Kind // creatures' clips changed since the last save
+	tuned      bool                              // the effect settings changed since the last save
 	note       string
 	noteFor    float64
 	noteBad    bool
@@ -64,6 +72,9 @@ func (e *editor) unsaved() []string {
 	for a := range e.dirty {
 		out = append(out, a.Name)
 	}
+	for c, k := range e.beastDirty {
+		out = append(out, k.Folder+"/"+c.Name)
+	}
 	sort.Strings(out)
 	if e.tuned {
 		out = append(out, "effect settings")
@@ -72,7 +83,7 @@ func (e *editor) unsaved() []string {
 }
 
 // changed reports whether anything is not saved.
-func (e *editor) changed() bool { return len(e.dirty) > 0 || e.tuned }
+func (e *editor) changed() bool { return len(e.dirty) > 0 || len(e.beastDirty) > 0 || e.tuned }
 
 // editing gives the action being posed and how far into it the moment is,
 // when the pose is held at a moment of an action.
@@ -156,6 +167,13 @@ func (v *viewer) markDirty(a *pose.Action) {
 // relayout lays the movement out again after its clip changed, at the
 // same time, and takes the pose to set from it again.
 func (v *viewer) relayout() {
+	if v.beast.Kind != nil {
+		v.showBeast()
+		if v.posed.on && v.posed.kind != nil {
+			v.reposeBeast()
+		}
+		return
+	}
 	if v.clip == nil {
 		return
 	}
@@ -178,6 +196,10 @@ func (v *viewer) heldNow() (pose.Pose, pose.Offsets) {
 // toggleTrack poses the first-person keys, or the clip's own again. The
 // first-person keys are posed with the first-person view in sight.
 func (v *viewer) toggleTrack() {
+	if v.posed.kind != nil {
+		v.ed.say("a creature has no first-person keys", true)
+		return
+	}
 	if v.posed.setByHand() {
 		v.ed.say("the pose set by hand is not keyed: K keys it here, shift backspace drops it", true)
 		return
@@ -197,6 +219,10 @@ func (v *viewer) toggleTrack() {
 // repose takes the pose to set from the moment shown, keeping the joint
 // chosen and whether the movement was stopped before posing.
 func (v *viewer) repose() {
+	if v.posed.kind != nil {
+		v.reposeBeast()
+		return
+	}
 	paused := v.posed.paused
 	p, off := v.heldNow()
 	v.posed.start(p, off, v.describe())
@@ -208,12 +234,12 @@ func (v *viewer) repose() {
 // posing. A pose set by hand and not keyed holds the time where it is:
 // it is kept, not lost.
 func (v *viewer) followClock() {
-	if !v.posed.on || v.clip == nil || math.Abs(v.clock-v.ed.posedAt) < nearly {
+	if !v.posed.on || !v.timed() || math.Abs(v.clock-v.ed.posedAt) < nearly {
 		return
 	}
 	if v.posed.setByHand() {
 		v.clock = v.ed.posedAt
-		v.show(v.clip.at(v.clock))
+		v.showNow()
 		v.ed.say("the pose set by hand is not keyed: K keys it here, shift backspace drops it", true)
 		return
 	}
@@ -224,6 +250,10 @@ func (v *viewer) followClock() {
 // making the key when there is none. With nothing set by hand it makes a
 // key of the pose as it is.
 func (v *viewer) keyPose() {
+	if v.posed.kind != nil {
+		v.keyBeast()
+		return
+	}
 	var set []row
 	for _, r := range v.posed.rows() {
 		if v.posed.changed(r) {
@@ -267,6 +297,10 @@ func keyHere(a pose.Track, t float64) (int, error) {
 
 // moveKey moves the key at the moment shown, and the time with it.
 func (v *viewer) moveKey(by float64) {
+	if v.posed.kind != nil {
+		v.moveBeastKey(by)
+		return
+	}
 	var to float64
 	v.change("key moved", func(a pose.Track, t float64, _ beneath) error {
 		i, err := keyHere(a, t)
@@ -306,6 +340,18 @@ func (v *viewer) undoOrRedo(redo bool) {
 		v.ed.say(word, false)
 		return
 	}
+	if s.bclip != nil {
+		*to = append(*to, snapshot{bkind: s.bkind, bclip: s.bclip, bstate: s.bclip.State(), bvals: slices.Clone(v.posed.vals)})
+		// The state was read back before, so it reads back again.
+		_ = s.bkind.Edit(s.bclip, func() error { s.bclip.SetState(s.bstate); return nil })
+		v.markBeastDirty(s.bkind, s.bclip)
+		v.relayout()
+		if v.posed.on && v.posed.kind == s.bkind && len(s.bvals) == len(v.posed.vals) {
+			copy(v.posed.vals, s.bvals) // joints set by hand before the change come back
+		}
+		v.ed.say(word, false)
+		return
+	}
 	*to = append(*to, snapshot{act: s.act, clip: s.act.State(), posed: v.posed.pose, posedOff: v.posed.off, posedFP: v.posed.fp})
 	s.act.SetState(s.clip)
 	v.markDirty(s.act)
@@ -338,9 +384,11 @@ func (v *viewer) save() {
 	}
 	dir := filepath.Join(devData.Path(), "animation")
 	var acts []*pose.Action
-	if len(v.ed.dirty) == 0 {
-		// Only the settings, or nothing at all.
-	} else if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
+	_, statErr := os.Stat(dir)
+	if len(v.ed.dirty) == 0 && (len(v.ed.beastDirty) == 0 || statErr == nil) {
+		// Only the settings, a creature's clips beside the clips there,
+		// or nothing at all.
+	} else if errors.Is(statErr, fs.ErrNotExist) {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			v.ed.say(err.Error(), true)
 			return
@@ -354,7 +402,12 @@ func (v *viewer) save() {
 		}
 	}
 	sort.Slice(acts, func(i, j int) bool { return acts[i].Name < acts[j].Name })
-	if len(acts) == 0 && len(saved) == 0 {
+	beasts, err := v.beastFiles()
+	if err != nil {
+		v.ed.say("not saved: "+err.Error(), true)
+		return
+	}
+	if len(acts) == 0 && len(beasts) == 0 && len(saved) == 0 {
 		v.ed.say("nothing to save", false)
 		return
 	}
@@ -368,8 +421,15 @@ func (v *viewer) save() {
 		}
 		files[name] = b
 	}
+	for name, b := range beasts {
+		files[name] = b
+	}
 	var clips []string
 	for name, b := range files {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+			v.ed.say("not saved: "+err.Error(), true)
+			return
+		}
 		if err := writeFileWhole(filepath.Join(dir, name), b); err != nil {
 			v.ed.say("not saved: "+err.Error(), true)
 			return
@@ -377,8 +437,42 @@ func (v *viewer) save() {
 		clips = append(clips, filepath.Join(dir, name))
 	}
 	sort.Strings(clips)
-	v.ed.dirty = nil
+	v.ed.dirty, v.ed.beastDirty = nil, nil
 	v.ed.say("saved "+strings.Join(append(saved, clips...), ", "), false)
+}
+
+// beastFiles gives the files of the creatures' clips changed, by their
+// paths in the animation folder: each clip changed, or every clip of a
+// creature whose folder is not there yet, as the folder is read whole.
+// Each is read back first, as the game will read it.
+func (v *viewer) beastFiles() (map[string][]byte, error) {
+	out := map[string][]byte{}
+	kinds := map[*creature.Kind]bool{}
+	for c, k := range v.ed.beastDirty {
+		folder := filepath.Join(devData.Path(), "animation", k.Folder)
+		if _, err := os.Stat(folder); errors.Is(err, fs.ErrNotExist) {
+			kinds[k] = true
+		} else if err != nil {
+			return nil, err
+		} else {
+			out[filepath.Join(k.Folder, c.Name+".json")] = k.WriteClip(c)
+		}
+	}
+	for k := range kinds {
+		for _, c := range k.Clips {
+			out[filepath.Join(k.Folder, c.Name+".json")] = k.WriteClip(c)
+		}
+	}
+	for name, b := range out {
+		k := creature.Named(filepath.Dir(name))
+		if k == nil {
+			return nil, fmt.Errorf("%s: no creature", name)
+		}
+		if _, err := k.ReadClip(name, b); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
 }
 
 // writeFileWhole writes a file so that a reader never sees half of it: to
@@ -441,6 +535,8 @@ func (v *viewer) editKeys() {
 		v.toggleTrack()
 	case !mod && rl.IsKeyPressed(rl.KeyK):
 		v.keyPose()
+	case v.posed.kind != nil:
+		v.beastEditKeys(mod, alt, step, pressed)
 	case !mod && rl.IsKeyPressed(rl.KeyU):
 		r := v.posed.row()
 		v.change(r.name()+" left to what is under it", func(a pose.Track, t float64, _ beneath) error {
@@ -492,6 +588,33 @@ func (v *viewer) editKeys() {
 	}
 }
 
+// beastEditKeys acts on the clip editor's keys while a creature is posed:
+// the same keys as for a person, on the creature's clip.
+func (v *viewer) beastEditKeys(mod, alt bool, step float64, pressed func(int32) bool) {
+	switch {
+	case !mod && rl.IsKeyPressed(rl.KeyU):
+		v.unsetBeastRow()
+	case !mod && rl.IsKeyPressed(rl.KeyDelete):
+		v.deleteBeastKey()
+	case !mod && rl.IsKeyPressed(rl.KeyI):
+		v.easeBeastKey()
+	case alt && pressed(rl.KeyRight):
+		v.moveBeastKey(step)
+	case alt && pressed(rl.KeyLeft):
+		v.moveBeastKey(-step)
+	case mod && rl.IsKeyPressed(rl.KeyH):
+		v.beastPhaseKey(0)
+	case mod && rl.IsKeyPressed(rl.KeyOne):
+		v.beastPhaseKey(1)
+	case mod && rl.IsKeyPressed(rl.KeyTwo):
+		v.beastPhaseKey(2)
+	case mod && rl.IsKeyPressed(rl.KeyThree):
+		v.beastPhaseKey(3)
+	case mod && rl.IsKeyPressed(rl.KeyF):
+		v.ed.say("a creature's clip has its layer in its file", true)
+	}
+}
+
 // modDown reports whether Ctrl, or Cmd on a Mac, is held.
 func modDown() bool {
 	return rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl) ||
@@ -501,6 +624,9 @@ func modDown() bool {
 // clipWords describes the clip at the moment shown, for the readout while
 // posing an action: the key here or the keys either side, and the timing.
 func (v *viewer) clipWords() []string {
+	if v.posed.kind != nil {
+		return v.beastClipWords()
+	}
 	a, t, ok := v.editing()
 	if !ok {
 		return nil
@@ -540,6 +666,18 @@ func (v *viewer) clipWords() []string {
 // keySets reports whether the key at the moment shown, of the track
 // posed, sets a row, for the joints' panel.
 func (v *viewer) keySets(r row) (keyed, here bool) {
+	if r.k != nil {
+		_, c, t, ok := v.beastEditing()
+		if !ok {
+			return false, false
+		}
+		i := c.KeyAt(t)
+		if i < 0 {
+			return false, false
+		}
+		_, keyed = c.Keys[i].Value(r.k, r.ch)
+		return keyed, true
+	}
 	a, t, ok := v.editing()
 	if !ok {
 		return false, false
@@ -563,9 +701,8 @@ func keySetsRow(k *pose.Key, r row) bool {
 }
 
 // drawEditNotes draws what is unsaved and the editor's last note, right
-// aligned at right, under the readout.
-func (v *viewer) drawEditNotes(right int32) {
-	y := int32(96)
+// aligned at right, from y down, under the readout.
+func (v *viewer) drawEditNotes(right, y int32) {
 	if names := v.ed.unsaved(); len(names) > 0 {
 		l := "unsaved: " + strings.Join(names, ", ") + " (ctrl S saves)"
 		rl.DrawText(l, right-rl.MeasureText(l, 18), y, 18, hitInk)

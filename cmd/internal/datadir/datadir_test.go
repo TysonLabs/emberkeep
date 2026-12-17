@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -54,6 +55,11 @@ func builtIn(t *testing.T) {
 			t.Fatal(err)
 		}
 		impact.Use(s)
+		beasts, err := creature.ReadClips(nil, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		creature.UseClips(beasts)
 	})
 }
 
@@ -163,6 +169,81 @@ func TestAChangedSymbolicLinkTargetIsPlayed(t *testing.T) {
 	}
 	if impact.Feels[impact.Light].Shake != 3.5 {
 		t.Errorf("the light shake is %v, want 3.5", impact.Feels[impact.Light].Shake)
+	}
+}
+
+// A creature's clip in its own folder is read, watched and played, by
+// the game's attack too; a mistake in it names the file and keeps what
+// was in use.
+func TestACreaturesClipIsReadAndWatched(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const file = "animation/cinderhound/lunge.json"
+	change(t, dir, file, `"recover_ms": 400`, `"recover_ms": 500`)
+	change(t, dir, file, `"ms": 2600,`, `"ms": 2700,`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if got := creature.EmberLunge.RecoverEnd; got != 2.7 {
+		t.Errorf("the Ember Lunge recovers at %v s, want 2.7", got)
+	}
+	change(t, dir, file, `"windup_ms": 800`, `"windup_ms": 300`)
+	read, err := settle(t, d)
+	if !read || err == nil || !strings.Contains(err.Error(), "cinderhound") || !strings.Contains(err.Error(), "lunge.json") || !strings.Contains(err.Error(), "400 ms") {
+		t.Fatalf("got %v %v, want the telegraph rule naming lunge.json", read, err)
+	}
+	if creature.EmberLunge.RecoverEnd != 2.7 || creature.EmberLunge.WindUp != 0.8 {
+		t.Errorf("a mistake changed the attack: %+v", creature.EmberLunge)
+	}
+}
+
+// A creature folder may be a symbolic link, just as an individual data
+// file may be. Changes to files through it are watched too.
+func TestAChangedCreatureFolderSymbolicLinkIsPlayed(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	path := filepath.Join(dir, "animation", "cinderhound")
+	target := filepath.Join(t.TempDir(), "cinderhound")
+	if err := os.Rename(path, target); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, path); err != nil {
+		t.Fatal(err)
+	}
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const file = "animation/cinderhound/lunge.json"
+	change(t, dir, file, `"recover_ms": 400`, `"recover_ms": 500`)
+	change(t, dir, file, `"ms": 2600,`, `"ms": 2700,`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if got := creature.EmberLunge.RecoverEnd; got != 2.7 {
+		t.Errorf("the Ember Lunge recovers at %v s, want 2.7", got)
+	}
+}
+
+// Even an empty creature folder changes what ReadClips sees: a known one
+// is missing its attack, and an unknown one is a naming mistake.
+func TestAnEmptyCreatureFolderIsWatched(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(dir, "animation", "wolf"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	read, err := settle(t, d)
+	if !read || err == nil || !strings.Contains(err.Error(), "there is no creature called wolf") {
+		t.Fatalf("got %v %v, want the empty unknown folder read and refused", read, err)
 	}
 }
 

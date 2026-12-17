@@ -500,6 +500,11 @@ the playground with `-data` and the folder:
   have comes from the program, so a folder can hold only the effect
   settings.
 - `animation/` holds a file for every action, as `data/animation` does.
+- `animation/<creature>/` holds a creature's clips, every one of them, as
+  `data/animation/<creature>/` does. A creature with no folder there
+  plays its built-in clips. A folder named for no creature is a mistake.
+  The creature's attack takes its times, ground and travel from the clip
+  read, in the game's own server too.
 - Save a file and the window plays it a moment later: the folder is looked
   at three times a second and read once a change has stayed the same from
   one look to the next.
@@ -521,8 +526,8 @@ work there to begin with) and commit them.
 ## Changing a clip or a setting
 
 Edit a clip in the playground and save it into a `-data` folder (see
-"Editing a clip" in [the playground](playground.md)), or edit the JSON by
-hand, with `-data` to see it at once. Tune the effect settings in the
+"Editing a clip" and "A creature's clips" in [the playground](playground.md)),
+or edit the JSON by hand, with `-data` to see it at once. Tune the effect settings in the
 playground with T and save them the same way (see "Tuning the effects"
 in [the playground](playground.md)). A test
 (`TestTheClipFilesPlayAsTheGameDid` in `internal/pose`) checks that each

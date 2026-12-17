@@ -7,10 +7,13 @@
 // The folder is laid out as the data folder of the source:
 //
 //	DIR/animation/*.json   one clip file for each action (all of them)
+//	DIR/animation/<creature>/*.json   a creature's clips (all of them), in a
+//	                       folder named after its folder in models/creatures
 //	DIR/effects/impact.json   the effect settings
 //	DIR/viewmodel/viewmodel.json  where the first-person arms are placed
 //
-// A part that is not in the folder comes from the program. Nothing is put
+// A part that is not in the folder comes from the program; so do the clips
+// of a creature with no folder of its own. Nothing is put
 // in use until every part read is good, so a mistake never leaves the game
 // half changed: it keeps what it had and reports the mistake.
 //
@@ -30,6 +33,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -102,6 +106,10 @@ func (d *Dir) load() error {
 	if err != nil {
 		return err
 	}
+	beasts, err := d.creatureClips()
+	if err != nil {
+		return err
+	}
 	settings, err := d.settings()
 	if err != nil {
 		return err
@@ -111,6 +119,7 @@ func (d *Dir) load() error {
 		return err
 	}
 	pose.UseClips(clips)
+	creature.UseClips(beasts)
 	impact.Use(settings)
 	viewmodel.Use(view)
 	return nil
@@ -144,6 +153,20 @@ func (d *Dir) clips() (map[string]*pose.Action, error) {
 	return clips, nil
 }
 
+// creatureClips reads the creatures' clips: from a folder for each in the
+// animation folder, or the built-in ones.
+func (d *Dir) creatureClips() (creature.Clips, error) {
+	dir := filepath.Join(d.path, animationDir)
+	if info, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
+		return creature.ReadClips(nil, "")
+	} else if err != nil {
+		return nil, err
+	} else if !info.IsDir() {
+		return nil, fmt.Errorf("%s is not a folder", dir)
+	}
+	return creature.ReadClips(os.DirFS(dir), dir)
+}
+
 func (d *Dir) settings() (impact.Settings, error) {
 	path := filepath.Join(d.path, filepath.FromSlash(effectsFile))
 	b, err := os.ReadFile(path)
@@ -165,6 +188,23 @@ func (d *Dir) stamp() string {
 	for _, f := range dataFiles {
 		parts = append(parts, filepath.Dir(f))
 	}
+	// Each creature's clips' folder, and any other folder there: one that
+	// is named for no creature is a mistake the read reports.
+	if dirs, err := os.ReadDir(filepath.Join(d.path, animationDir)); err == nil {
+		for _, f := range dirs {
+			if f.Name()[0] == '.' {
+				continue
+			}
+			info, err := os.Stat(filepath.Join(d.path, animationDir, f.Name()))
+			if err == nil && info.IsDir() {
+				parts = append(parts, animationDir+"/"+f.Name())
+				// Keep even an empty folder in the stamp. ReadClips gives an
+				// empty known folder a missing-attack error, and an unknown
+				// folder its own error.
+				lines = append(lines, animationDir+"/"+f.Name()+"\x00folder")
+			}
+		}
+	}
 	for _, part := range parts {
 		files, err := os.ReadDir(filepath.Join(d.path, part))
 		if err != nil {
@@ -174,7 +214,8 @@ func (d *Dir) stamp() string {
 		for _, f := range files {
 			// Only the files the folder is read for: a folder of other
 			// files (notes, an editor's copies) costs nothing to watch.
-			if filepath.Ext(f.Name()) != ".json" || (part != animationDir && !slices.Contains(dataFiles, part+"/"+f.Name())) {
+			clips := part == animationDir || filepath.Dir(part) == animationDir
+			if filepath.Ext(f.Name()) != ".json" || (!clips && !slices.Contains(dataFiles, part+"/"+f.Name())) {
 				continue
 			}
 			// Reading a data file follows a symbolic link, so the stamp must

@@ -90,10 +90,15 @@ func rowAt(panel rl.Rectangle, x, y float32) int {
 // and the time and part of the action.
 func (v *viewer) describe() string {
 	words := fmt.Sprintf("%s, %s", v.models[v.model].Name, v.motions[v.motion])
-	if v.clip == nil {
+	if !v.timed() {
 		return words
 	}
-	_, into := v.clip.cycle(v.clock)
+	var into float64
+	if c := v.beastClip(); c != nil {
+		_, into = beastCycle(c, v.clock)
+	} else {
+		_, into = v.clip.cycle(v.clock)
+	}
 	words += fmt.Sprintf(" at %d ms", int(math.Round(into*1000)))
 	if phase, hit := v.phase(); hit {
 		words += " (hit)"
@@ -104,14 +109,26 @@ func (v *viewer) describe() string {
 }
 
 // togglePose holds the pose shown to set it by hand, or lets the movement
-// go on again. A creature is not posed by hand yet.
+// go on again. A creature is posed in one of its clips, not in its gait.
 func (v *viewer) togglePose() {
 	if v.posed.on {
 		v.posed.on = false
 		v.paused = v.posed.paused
 		return
 	}
-	if v.beast.Kind != nil || v.clip == nil {
+	if v.beast.Kind != nil {
+		if v.beastClip() == nil {
+			v.ed.say("a creature is posed in a clip: choose attack, or another of its clips", true)
+			return
+		}
+		paused := v.paused
+		v.posed.startBeast(v.beast.Kind, v.beast.Values(nil), v.describe())
+		v.posed.paused = paused
+		v.paused = true
+		v.ed.posedAt = v.clock
+		return
+	}
+	if v.clip == nil {
 		return
 	}
 	paused := v.paused
@@ -186,7 +203,7 @@ func (v *viewer) panelMouse() {
 	}
 	panel := v.panel()
 	at := rl.GetMousePosition()
-	timeline := v.clip != nil && v.beast.Kind == nil
+	timeline := v.timed()
 	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && mouseTargetAt(rl.GetScreenWidth(), rl.GetScreenHeight(), at, len(v.posed.rows()), timeline) == mousePosePanel && !v.scrubbing {
 		v.panelHeld = true
 		if i := rowAt(panel, at.X, at.Y); i >= 0 {
@@ -197,9 +214,8 @@ func (v *viewer) panelMouse() {
 		}
 	}
 	if v.posed.drag {
-		r := v.posed.row()
 		s := sliderRect(rowRect(panel, v.posed.joint))
-		r.set(&v.posed.pose, &v.posed.off, r.sliderValue(at.X, s.X, s.Width))
+		v.posed.slide(v.posed.row(), at.X, s.X, s.Width)
 	}
 }
 
@@ -218,12 +234,18 @@ func (v *viewer) drawPanel() {
 	if v.posed.fp {
 		title = "FIRST PERSON: JOINTS, PLACEMENT"
 	}
+	if v.posed.kind != nil {
+		title = "JOINTS, IN DEGREES AND BLOCKS"
+	}
 	if v.copied > 0 {
 		title = "COPIED AS A TABLE"
 	}
 	rl.DrawText(title, int32(panel.X+panelPad), int32(panel.Y+6), 16, ink)
 	// What the pose was held from, cut to fit the panel.
 	what := v.posed.what
+	if r := v.posed.row(); r.k != nil {
+		what = r.sign() // what + does to the joint chosen, and how far it goes
+	}
 	for r := []rune(what); len(r) > 1 && rl.MeasureText(what, 14) > int32(panel.Width-2*panelPad); {
 		r = r[:len(r)-1]
 		what = string(r) + "..."
@@ -236,7 +258,7 @@ func (v *viewer) drawPanel() {
 		}
 		y := int32(row.Y + 4)
 		rl.DrawText(j.name(), int32(row.X+panelPad), y, 16, ink)
-		value := j.shown(&v.posed.pose, &v.posed.off)
+		value := v.posed.shown(j)
 		switch {
 		case j.blocks():
 			value += " bl"
@@ -258,11 +280,11 @@ func (v *viewer) drawPanel() {
 		rl.DrawText(value, int32(row.X+panelPad+panelName), y, 16, c)
 		s := sliderRect(row)
 		rl.DrawRectangleRec(s, barBack)
-		if lo, hi := j.bounds(); lo < 0 && hi > 0 { // where 0 is
+		if lo, hi := j.sliderBounds(); lo < 0 && hi > 0 { // where 0 is
 			zero := s.X + s.Width*float32(-lo/(hi-lo))
 			rl.DrawRectangleRec(rl.NewRectangle(zero, s.Y-2, 1, s.Height+4), ink)
 		}
-		knob := s.X + s.Width*max(0, min(1, j.sliderShare(&v.posed.pose, &v.posed.off)))
+		knob := s.X + s.Width*max(0, min(1, v.posed.share(j)))
 		rl.DrawRectangleRec(rl.NewRectangle(knob-3, s.Y-4, 6, s.Height+8), jointInk)
 	}
 }

@@ -343,7 +343,7 @@ func TestWatchAndPlay(t *testing.T) {
 		}
 		attacking = act != nil
 	}
-	if want := 12 / (EmberLunge.RecoverEnd + attackRest); math.Abs(float64(begun)-want) > 1.01 {
+	if want := 12 / (EmberLunge.RecoverEnd + AttackRest); math.Abs(float64(begun)-want) > 1.01 {
 		t.Errorf("in 12 s it attacked %d times, want about %.1f", begun, want)
 	}
 	d := Animator{Kind: Cinderhound}

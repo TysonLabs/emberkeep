@@ -230,13 +230,20 @@ func (c *clip) actionTime(into float64) float64 {
 // set; never before the start of the clip.
 func (c *clip) nextMark(t float64, back bool) float64 {
 	start, _ := c.cycle(t)
+	return nextMarkIn(c.marks(), start, c.length(), c.period > 0, t, back)
+}
+
+// nextMarkIn gives the first mark after a time, or before it when back is
+// set, never before 0: marks are times in a playing that began at start
+// and lasts length, and in the playings either side when it repeats.
+func nextMarkIn(marks []float64, start, length float64, repeats bool, t float64, back bool) float64 {
 	var all []float64
 	for _, n := range []float64{-1, 0, 1} {
-		s := start + n*c.length()
-		for _, m := range c.marks() {
+		s := start + n*length
+		for _, m := range marks {
 			all = append(all, s+m)
 		}
-		if c.period == 0 {
+		if !repeats {
 			break // no playing before or after
 		}
 	}
@@ -266,17 +273,20 @@ func (c *clip) nextMark(t float64, back bool) float64 {
 // mark on the way, so a mark off the grid (a first-person key at 470 ms)
 // does not shift the frames after it: ten steps on and ten back come back
 // to the same frame.
-func (c *clip) stepFrom(t float64, back bool) float64 {
+func (c *clip) stepFrom(t float64, back bool) float64 { return stepFromIn(c.nextMark, t, back) }
+
+// stepFromIn is stepFrom with the marks of next.
+func stepFromIn(next func(t float64, back bool) float64, t float64, back bool) float64 {
 	const onGrid = 1e-6 // in frames: t is on the grid within this
 	if back {
 		to := math.Max(0, (math.Ceil(t/stepTime-onGrid)-1)*stepTime)
-		if m := c.nextMark(t, true); m >= to-nearly && m < t-nearly {
+		if m := next(t, true); m >= to-nearly && m < t-nearly {
 			return m
 		}
 		return to
 	}
 	to := (math.Floor(t/stepTime+onGrid) + 1) * stepTime
-	if m := c.nextMark(t, false); m > t+nearly && m <= to+nearly {
+	if m := next(t, false); m > t+nearly && m <= to+nearly {
 		return m
 	}
 	return to

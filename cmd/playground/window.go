@@ -171,7 +171,7 @@ func (v *viewer) follow() {
 	}
 	v.motions = pose.MotionNames()
 	if m.Kind != nil {
-		v.motions = creature.MotionNames()
+		v.motions = beastMotions(m.Kind)
 	}
 	v.motion = 0
 	for _, want := range []string{"stand", name} { // the last found wins
@@ -262,6 +262,10 @@ func (v *viewer) start() {
 	v.beast = creature.Animator{}
 	if k := v.models[v.model].Kind; k != nil {
 		v.beast.Kind = k
+		if v.beastClip() != nil {
+			v.showBeast() // a clip is laid out in time, as a person's movement is
+			return
+		}
 		m := creature.Motions[v.motions[v.motion]]
 		v.beast.Settle(m)
 		if m.Attack {
@@ -311,7 +315,10 @@ func (v *viewer) keys() {
 	if !mod && rl.IsKeyPressed(rl.KeyO) {
 		v.fp.overlay = !v.fp.overlay
 	}
-	if rl.IsKeyPressed(rl.KeyE) {
+	if rl.IsKeyPressed(rl.KeyE) && v.beast.Kind != nil {
+		// A creature's hit is previewed as the game's ground telegraph.
+		v.telegraph = !v.telegraph && v.beast.Kind.Attack != nil
+	} else if rl.IsKeyPressed(rl.KeyE) {
 		fx := v.fx
 		fx.on = !fx.on
 		v.preview(fx)
@@ -353,12 +360,12 @@ func (v *viewer) keys() {
 	if v.paused && (rl.IsKeyPressed(rl.KeyComma) || rl.IsKeyPressedRepeat(rl.KeyComma)) {
 		v.nudge = -1
 	}
-	if v.clip != nil && v.beast.Kind == nil {
+	if v.timed() {
 		switch {
 		case rl.IsKeyPressed(rl.KeyRightBracket):
-			v.jump(v.clip.nextMark(v.clock, false))
+			v.jump(v.nextMark(v.clock, false))
 		case rl.IsKeyPressed(rl.KeyLeftBracket):
-			v.jump(v.clip.nextMark(v.clock, true))
+			v.jump(v.nextMark(v.clock, true))
 		case !mod && rl.IsKeyPressed(rl.KeyH):
 			v.jumpToHit()
 		case rl.IsKeyPressed(rl.KeyHome):
@@ -429,9 +436,21 @@ func (v *viewer) advance(dt float64) {
 	if v.paused {
 		dt = 0
 	}
+	if v.beast.Kind != nil && v.beastClip() != nil {
+		switch {
+		case nudge != 0:
+			v.clock = stepFromIn(v.beastNextMark, v.clock, nudge < 0)
+		case dt > 0:
+			v.clock += dt
+		default:
+			return
+		}
+		v.showBeast()
+		return
+	}
 	if v.beast.Kind != nil {
 		if nudge > 0 {
-			dt = stepTime // a creature steps on, but not back
+			dt = stepTime // a creature's gait steps on, but not back
 		}
 		if dt > 0 {
 			v.rest = v.beast.Play(creature.Motions[v.motions[v.motion]], v.rest, dt)
@@ -457,6 +476,9 @@ func (v *viewer) advance(dt float64) {
 // phase names the part of the playing the clock is in, and whether to
 // show HIT: at the hit itself, or on the playing frame that crossed it.
 func (v *viewer) phase() (phase string, hit bool) {
+	if v.beast.Kind != nil {
+		return v.beastPhase()
+	}
 	phase, hit = v.clip.phaseAt(v.clock)
 	return phase, hit || (v.landed == v.clock && v.clock > 0)
 }
@@ -470,13 +492,33 @@ func (v *viewer) show(mo moment) {
 // including the hit preview rather than only the body's animator.
 func (v *viewer) restart() {
 	v.clock, v.paused = 0, false
-	v.show(v.clip.at(0))
+	v.showNow()
+}
+
+// showNow shows the moment the clock is at, of a person's movement or a
+// creature's clip.
+func (v *viewer) showNow() {
+	if v.beast.Kind != nil {
+		v.showBeast()
+		return
+	}
+	v.show(v.clip.at(v.clock))
+}
+
+// nextMark gives the first mark after a time, or before it when back is
+// set, of a person's movement or a creature's clip.
+func (v *viewer) nextMark(t float64, back bool) float64 {
+	if v.beast.Kind != nil {
+		return v.beastNextMark(t, back)
+	}
+	return v.clip.nextMark(t, back)
 }
 
 // preview changes how a hit is shown, and lays the movement out again
 // with it, at the same time.
 func (v *viewer) preview(fx preview) {
-	if v.beast.Kind != nil && fx.on {
+	if v.beast.Kind != nil {
+		v.showBeast() // its clip may have been read again
 		return
 	}
 	v.fx = fx
@@ -488,6 +530,11 @@ func (v *viewer) preview(fx preview) {
 
 // jump stops the movement at a time.
 func (v *viewer) jump(t float64) {
+	if v.beast.Kind != nil && v.beastClip() != nil {
+		v.clock, v.paused = max(0, t), true
+		v.showBeast()
+		return
+	}
 	if v.beast.Kind != nil {
 		v.clock, v.paused = max(0, t), true
 		v.beast.At(creature.Motions[v.motions[v.motion]], v.clock)
@@ -500,6 +547,20 @@ func (v *viewer) jump(t float64) {
 // jumpToHit stops the movement at the moment its hit lands, in this
 // playing, or in the next when this one's hit has passed.
 func (v *viewer) jumpToHit() {
+	if c := v.beastClip(); c != nil {
+		if c.Area == nil {
+			return
+		}
+		start, into := beastCycle(c, v.clock)
+		if into > c.Hit+nearly {
+			start += beastPeriod(c)
+		}
+		v.jump(start + c.Hit)
+		return
+	}
+	if v.beast.Kind != nil {
+		return
+	}
 	a := v.clip.m.Act
 	if a == nil || a.Reach <= 0 {
 		return
@@ -524,9 +585,7 @@ func (v *viewer) look(dt float64) {
 			fmt.Fprintln(os.Stderr, "playground:", err)
 		case read:
 			v.dataTrouble, v.dataNote = "", dataNoteTime
-			// Lay the movement out again: its timing may have changed, and
-			// the moments kept from the old clips would be wrong.
-			v.preview(v.fx)
+			v.dataReloaded()
 		}
 	}
 	if v.looked += dt; v.looked < lookEvery {
@@ -535,6 +594,49 @@ func (v *viewer) look(dt float64) {
 	v.looked = 0
 	if v.watch.settled(stamp(v.dir)) {
 		v.load()
+	}
+}
+
+// dataReloaded lays the movement out again after the data files changed.
+// A creature's set of clips may itself have changed, so refresh its
+// movements too. Keep the current movement and time when it still exists;
+// if it was removed, stand instead of continuing to show the stale clip.
+func (v *viewer) dataReloaded() {
+	if v.beast.Kind == nil {
+		v.preview(v.fx)
+		return
+	}
+	name := "stand"
+	if v.motion >= 0 && v.motion < len(v.motions) {
+		name = v.motions[v.motion]
+	}
+	v.motions = beastMotions(v.beast.Kind)
+	v.motion = slices.Index(v.motions, name)
+	if v.motion < 0 {
+		v.motion = slices.Index(v.motions, "stand")
+		if v.posed.on && v.posed.kind != nil {
+			v.posed.on = false
+			v.paused = v.posed.paused
+		}
+		v.start()
+		return
+	}
+	if v.beastClip() != nil {
+		v.showBeast()
+		if v.posed.on && v.posed.kind == v.beast.Kind {
+			// Rebase the panel on the clip just read, preserving only the
+			// joints the designer has actually set by hand.
+			vals, at := slices.Clone(v.posed.vals), slices.Clone(v.posed.valsAt)
+			paused := v.posed.paused
+			v.posed.startBeast(v.beast.Kind, v.beast.Values(nil), v.describe())
+			v.posed.paused = paused
+			for i := range v.posed.vals {
+				if i < len(vals) && i < len(at) && vals[i] != at[i] {
+					v.posed.vals[i] = vals[i]
+				}
+			}
+			v.ed.posedAt = v.clock
+		}
 	}
 }
 
@@ -567,7 +669,7 @@ func (v *viewer) words() {
 		fmt.Sprintf("%d of %d: %s, %s", v.model+1, len(v.models), m.Name, m.Note),
 		fmt.Sprintf("%s   %s   %s   %s   %s", v.motions[v.motion], speed, light, part, holding),
 	}
-	if v.onion.mode != onionOff && m.Kind == nil {
+	if v.onion.mode != onionOff && (m.Kind == nil || v.beastClip() != nil) {
 		lines[1] += "   " + onionNames[v.onion.mode]
 	}
 	for i, l := range lines {
@@ -637,7 +739,7 @@ var helpColumns = [2][]string{{
 	"P  pose by hand",
 	"Ctrl P  save a picture",
 	"T  tune the effects",
-	"E  the hit as the game shows it",
+	"E  the hit as the game shows it (a creature: its telegraph)",
 	"G  the ground, with E",
 	"M  reduced motion, with E",
 	"V  first person, side by side, third",
@@ -665,7 +767,7 @@ var poseHelp = []string{
 	"enter  type a value",
 	"backspace  put it back (shift: every joint)",
 	"cmd C or ctrl C  copy the joints as a table",
-	"K  key the pose here (in an action)",
+	"K  key the pose here (in an action or a creature's clip)",
 	"U  leave the joint to the movement, in the key here",
 	"delete  delete the key here",
 	"I  the easing from the key before",
@@ -790,7 +892,12 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			f = creatureFocus(m.Kind, v.motions[v.motion], float64(rl.GetScreenWidth())/float64(max(1, rl.GetScreenHeight())))
 			var lift float64
 			v.stance, lift = v.beast.Stance(v.stance)
-			who.Stance, who.Lift, who.X, who.Squash = v.stance, lift, float32(v.beast.Shift()), float32(v.beast.Squash())
+			who.Stance, who.Lift, who.X, who.Z, who.Squash = v.stance, lift, float32(v.beast.Shift()), float32(v.beast.Side()), float32(v.beast.Squash())
+			if v.posed.on && v.posed.kind == m.Kind {
+				var shift, side, squash float64
+				v.stance, lift, shift, side, squash = v.beast.Posed(v.posed.valsAt, v.posed.vals, v.stance)
+				who.Stance, who.Lift, who.X, who.Z, who.Squash = v.stance, lift, float32(shift), float32(side), float32(squash)
+			}
 			act, _, since = v.beast.Attacking()
 		} else {
 			f, err = focusOn(focusNames[v.part], m.Body)

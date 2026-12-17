@@ -139,6 +139,10 @@ func (v *viewer) tracePaths(who *figure.Figure) {
 
 // drawOnion draws the onion skin over the third-person view.
 func (v *viewer) drawOnion(who *figure.Figure, lens rl.Camera3D) {
+	if v.onion.mode != onionOff && who.Model.Kind != nil && v.beastClip() != nil {
+		v.drawBeastOnion(who, lens)
+		return
+	}
 	if v.onion.mode == onionOff || v.clip == nil || who.Model.Kind != nil {
 		return
 	}
@@ -187,4 +191,42 @@ func drawGhost(g *figure.Figure, c rl.Color, joint float32) {
 		}
 		rl.DrawSphere(at(j.At), joint, c)
 	}
+}
+
+// beastGhostAt gives the creature as it is at a time of the clock.
+func (v *viewer) beastGhostAt(who *figure.Figure, t float64) figure.Figure {
+	g := *who
+	s, lift, shift, side, squash := v.beastAt(t)
+	g.Stance, g.Lift, g.X, g.Z, g.Squash = s, lift, float32(shift), float32(side), float32(squash)
+	return g
+}
+
+// drawBeastOnion draws the onion skin of a creature's clip: the keys
+// before and after the moment shown, or with paths a ghost at every key.
+// A creature holds nothing, so it has no paths of a weapon or a shield.
+func (v *viewer) drawBeastOnion(who *figure.Figure, lens rl.Camera3D) {
+	rl.BeginMode3D(lens)
+	rl.DrawRenderBatchActive()
+	rl.DisableDepthTest()
+	keys := v.beastKeyTimes()
+	switch v.onion.mode {
+	case onionKeys:
+		before, after, hb, ha := keysAround(keys, v.clock)
+		if hb {
+			g := v.beastGhostAt(who, before)
+			drawGhost(&g, ghostBefore, 0.05)
+		}
+		if ha {
+			g := v.beastGhostAt(who, after)
+			drawGhost(&g, ghostAfter, 0.05)
+		}
+	case onionPath:
+		for _, k := range keys {
+			g := v.beastGhostAt(who, k)
+			drawGhost(&g, ghostKey, 0.03)
+		}
+	}
+	rl.DrawRenderBatchActive()
+	rl.EnableDepthTest()
+	rl.EndMode3D()
 }
