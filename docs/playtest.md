@@ -14,10 +14,34 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
-## What to try in 0.4.0
+## What to try in 0.5.0
 
-**Sparring** is the main thing to try: see "How to try Sparring" below.
-Also check, from 0.3.1:
+**Hits that leave marks**, in Sparring and on the dummy:
+
+- **Digging.** A Shield slam leaves a small crater (a deeper middle and a
+  shallow ring), a swing chips the floor near its tip, and the Sproutling
+  and the Cinderhound leave their marks. Stone is dug only by a slam.
+  Nothing is ever dug more than a quarter of a block deep. The ground
+  grows back after about 20 seconds, with a blue shimmer, but never under
+  a creature's orange warning shape. Everything grows back when a run
+  starts or ends.
+- **Telegraphs over dug ground.** The orange warning shapes stay flat and
+  easy to read over craters, flying bits and dust.
+- **Two players.** Both players should see the same craters and the same
+  flying bits. A player who joins mid-run should see the craters already
+  there.
+- **Flying bits** match the ground: sand and dirt puffs, grass blades,
+  stone and brick sparks, wood splinters. Also the swing trail, the slam's
+  crack ring and ripple, the Cinderhound's scorch and embers, and a beaten
+  creature's puff.
+- **Movement.** Swing while walking or running: the legs keep going. A
+  dodge roll during a swing tucks the whole body. Moves blend into each
+  other without snapping, and the feet stay put while you attack.
+- **Settings.** Screen shake On and Off, and Effects High, Low and Off.
+  Check that the game runs smoothly; on a slow computer, try Low.
+
+**Sparring** is still the main mode: see "How to try Sparring" below.
+Also check, from 0.3.1 and 0.4.0:
 
 - **First person.** Settings, Camera view, First person; or press V. Check
   that the arms, the sword and the shield look right standing still,
@@ -46,7 +70,7 @@ Also check, from 0.3.1:
 
 ## How to try Sparring
 
-Sparring needs version 0.4.0 or later (protocol 4), for the game and for
+Sparring needs version 0.5.0 or later (protocol 5), for the game and for
 any server it joins. The screens can also be checked as pictures without
 a server (see "Sparring" in [the UI standards](ui.md)).
 
