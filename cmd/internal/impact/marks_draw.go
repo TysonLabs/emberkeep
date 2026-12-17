@@ -53,6 +53,7 @@ type ripple struct {
 	squares []rippleSquare
 	age     float64
 	last    float64 // the age it is over at
+	speed   float64 // how fast the wave goes out, in blocks a second
 }
 
 // scorch is the streak a Cinderhound burns behind it as it lunges.
@@ -117,7 +118,12 @@ func (e *Effects) Ripple(s *Shape, mid [3]float64, ground func(x, z float64) wor
 		far = math.Max(far, d)
 		w.squares = append(w.squares, rippleSquare{x: q[0], y: q[1], z: q[2], d: d, block: blockAt(ground, cx, cz)})
 	}
-	w.last = far/rp.SpeedBlocksS + (rp.UpMS+rp.DownMS+rp.BounceMS)/1000
+	own := (rp.UpMS + rp.DownMS + rp.BounceMS) / 1000 // each square's lift, after the wave reaches it
+	w.speed = rp.SpeedBlocksS
+	if reach := rp.EndMS/1000 - own; far > w.speed*reach {
+		w.speed = far / reach // fast enough that the last square ends by end_ms
+	}
+	w.last = far/w.speed + own
 	if len(e.ripples) == maxRipples {
 		e.ripples = e.ripples[1:]
 	}
@@ -145,6 +151,13 @@ func rippleLift(t float64) float64 {
 	return 0
 }
 
+// liftAt gives how far one of this ripple's squares is lifted now. The
+// ripple may go faster than the configured speed so its farthest square
+// can finish by end_ms.
+func (w *ripple) liftAt(d float64) float64 {
+	return rippleLift(w.age - d/w.speed)
+}
+
 // LiftAt gives how far the ground's top at a point is lifted by a ripple
 // now, in blocks: what lies on it is lifted with it.
 func (e *Effects) LiftAt(x, z float64) float64 {
@@ -153,7 +166,7 @@ func (e *Effects) LiftAt(x, z float64) float64 {
 		w := &e.ripples[i]
 		for _, q := range w.squares {
 			if x >= float64(q.x) && x < float64(q.x+w.side) && z >= float64(q.z) && z < float64(q.z+w.side) {
-				lift = math.Max(lift, rippleLift(w.age-q.d/tunedMarks.Ripple.SpeedBlocksS))
+				lift = math.Max(lift, w.liftAt(q.d))
 			}
 		}
 	}
@@ -321,7 +334,9 @@ func (e *Effects) passMarks(dt float64) {
 	sc := tunedMarks.Scorch
 	scorches := e.scorches[:0]
 	for _, s := range e.scorches {
-		if s.age += dt; s.age < sc.StayMS/1000 && s.length > 0 {
+		// It goes when its last part, laid at the end of its growth, has
+		// stayed and faded.
+		if s.age += dt; s.age < s.growFor+(sc.StayMS+sc.FadeMS)/1000 && s.length > 0 {
 			scorches = append(scorches, s)
 		}
 	}
@@ -414,6 +429,42 @@ func speckleColour(s *scorch, along float64) rl.Color {
 	return rl.NewColor(mixByte(hot.R, cool.R, u), mixByte(hot.G, cool.G, u), mixByte(hot.B, cool.B, u), 255)
 }
 
+// scorchShare gives how opaque the part of a streak laid laidAt seconds
+// into its growth is, when the streak is age seconds old: whole for
+// stay_ms from when it is laid, then fading to nothing over fade_ms
+// (#204).
+func scorchShare(age, laidAt float64) float64 {
+	sc := tunedMarks.Scorch
+	over := age - laidAt - sc.StayMS/1000
+	switch {
+	case over <= 0:
+		return 1
+	case sc.FadeMS <= 0:
+		return 0
+	}
+	return math.Max(0, 1-over/(sc.FadeMS/1000))
+}
+
+// scorchPiece is the longest piece a streak is drawn in, in blocks: each
+// piece fades as the part of the streak it shows was laid.
+const scorchPiece = 0.25
+
+// pieces calls each with each piece of the laid streak still to be seen:
+// from and to along it, in blocks, and how opaque it is.
+func (s *scorch) pieces(each func(from, to, share float64)) {
+	laid := s.laid()
+	if laid <= 0 {
+		return
+	}
+	n := int(math.Ceil(laid / scorchPiece))
+	for i := 0; i < n; i++ {
+		from, to := laid*float64(i)/float64(n), laid*float64(i+1)/float64(n)
+		if share := scorchShare(s.age, (from+to)/2/s.length*s.growFor); share > 0 {
+			each(from, to, share)
+		}
+	}
+}
+
 // fadeShare gives how opaque a mark of an age is that stays stay seconds
 // and fades over its last fade.
 func fadeShare(age, stay, fade float64) float64 {
@@ -471,21 +522,28 @@ func (e *Effects) drawMarks(f *Frames) {
 		if laid <= 0 {
 			continue
 		}
-		fade := fadeShare(s.age, sc.StayMS/1000, sc.FadeMS/1000)
-		c := WithShare(base, sc.Opacity*fade)
-		mid := [3]float64{s.from[0] + s.dirX*laid/2, s.from[1] + float64(decalLift)*1.5, s.from[2] + s.dirZ*laid/2}
-		flatTurned(rl.Texture2D{}, mid[0], mid[1], mid[2], laid, sc.WidthBlocks, math.Atan2(s.dirZ, s.dirX), c)
+		y := s.from[1] + float64(decalLift)*1.5
+		turn := math.Atan2(s.dirZ, s.dirX)
+		// Each part fades on its own clock, from when it was laid.
+		s.pieces(func(from, to, share float64) {
+			mid := (from + to) / 2
+			flatTurned(rl.Texture2D{}, s.from[0]+s.dirX*mid, y, s.from[2]+s.dirZ*mid, to-from, sc.WidthBlocks, turn, WithShare(base, sc.Opacity*share))
+		})
 		for _, sp := range s.speckles {
 			along := sp[0] * s.length
 			if along > laid {
 				continue
 			}
+			share := scorchShare(s.age, sp[0]*s.growFor)
+			if share <= 0 {
+				continue
+			}
 			x := s.from[0] + s.dirX*along - s.dirZ*sp[1]*sc.WidthBlocks
 			z := s.from[2] + s.dirZ*along + s.dirX*sp[1]*sc.WidthBlocks
 			sc2 := speckleColour(s, sp[0])
-			sc2.A = uint8(math.Round(255 * fade))
+			sc2.A = uint8(math.Round(255 * share))
 			w := sc.SpeckleBlocks * sp[2]
-			flatTurned(rl.Texture2D{}, x, mid[1]+0.002, z, w, w, math.Atan2(s.dirZ, s.dirX), sc2)
+			flatTurned(rl.Texture2D{}, x, y+0.002, z, w, w, turn, sc2)
 		}
 	}
 }
@@ -520,9 +578,8 @@ func flatTurned(t rl.Texture2D, x, y, z, long, wide, turn float64, c rl.Color) {
 // drawRipple draws the lifted tops of a ripple's squares: each top in its
 // block's picture, with its sides, so no gap shows under it.
 func (e *Effects) drawRipple(w *ripple, tex rl.Texture2D) {
-	speed := tunedMarks.Ripple.SpeedBlocksS
 	for _, q := range w.squares {
-		lift := float32(rippleLift(w.age - q.d/speed))
+		lift := float32(w.liftAt(q.d))
 		if lift <= 0 || !q.block.Known() || q.block == world.Air {
 			continue
 		}

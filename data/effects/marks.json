@@ -44,7 +44,8 @@
     "up_ms": 40,
     "down_ms": 80,
     "bounce_blocks": 0.01,
-    "bounce_ms": 60
+    "bounce_ms": 60,
+    "end_ms": 258
   },
   "scorch": {
     "colour": "#3A2A22",
