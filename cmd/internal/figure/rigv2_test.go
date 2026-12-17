@@ -106,6 +106,7 @@ var v1BoneOf = map[int]int{
 	pose.BoneTorso: v1Torso, pose.BoneChest: v1Torso, pose.BoneHead: v1Head,
 	pose.BoneUpperArmR: v1UpperArmR, pose.BoneForearmR: v1ForearmR, pose.BoneHandR: v1ForearmR, pose.BoneGripR: v1HandR,
 	pose.BoneUpperArmL: v1UpperArmL, pose.BoneForearmL: v1ForearmL, pose.BoneHandL: v1ForearmL, pose.BoneGripL: v1HandL,
+	pose.BoneNeck: v1Head, pose.BoneFootR: v1ShinR, pose.BoneToeR: v1ShinR, pose.BoneFootL: v1ShinL, pose.BoneToeL: v1ShinL,
 }
 
 // cellsOf gives the middle of each filled cell of a part, in the frame of
@@ -114,9 +115,10 @@ var v1BoneOf = map[int]int{
 func cellsOf(g *grid, role int, out map[[4]int][3]float64) {
 	v := float64(g.voxel())
 	lo, hi := g.rows()
+	cl, ch := g.cols()
 	for y := lo; y < hi; y++ {
 		for z := 0; z < g.nz; z++ {
-			for x := 0; x < g.nx; x++ {
+			for x := cl; x < ch; x++ {
 				if g.filled(x, y, z) {
 					out[[4]int{role, x, y, z}] = [3]float64{(float64(x) + 0.5 - float64(g.px)) * v, (float64(y) + 0.5 - float64(g.py)) * v, (float64(z) + 0.5 - float64(g.pz)) * v}
 				}

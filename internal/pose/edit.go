@@ -158,7 +158,7 @@ func (tr Track) AddKey(t float64, under Pose, off Offsets) (int, error) {
 	} else {
 		lay(ks, t, &laid, full, false)
 	}
-	k := Key{At: t, Ease: ks[i].Ease}
+	k := Key{At: t, Ease: ks[i].Ease, Handles: ks[i].Handles}
 	for j := range Joints {
 		set := ks[i].has[j] || ks[i+1].has[j]
 		if g := groupOf[j]; g != nil {
@@ -250,13 +250,34 @@ func (tr Track) SetEase(i int, e Ease) error {
 	case int(e) >= len(eases):
 		return errors.New("no such easing")
 	}
+	if e == Curve && keys[i].Ease != Curve && keys[i].Handles == ([4]float64{}) {
+		keys[i].Handles = DefaultCurve
+	}
 	keys[i].Ease = e
 	return nil
 }
 
+// SetHandles sets the handles of a key's curve, and makes the key follow
+// it.
+func (tr Track) SetHandles(i int, h [4]float64) error {
+	keys := *tr.keys()
+	switch {
+	case i < 0 || i >= len(keys)-1:
+		return errors.New("no key with an easing there")
+	case CheckHandles(h) != nil:
+		return CheckHandles(h)
+	}
+	keys[i].Ease, keys[i].Handles = Curve, h
+	return nil
+}
+
 // NextEase gives the easing after e, round the end: in-out, linear, in,
-// out, hold.
-func NextEase(e Ease) Ease { return Ease((int(e) + 1) % len(eases)) }
+// out, hold. It is for a creature's keys, which have no curve.
+func NextEase(e Ease) Ease { return Ease((int(e) + 1) % int(Curve)) }
+
+// NextKeyEase gives the easing after e for a person's key, round the end:
+// in-out, linear, in, out, hold, curve.
+func NextKeyEase(e Ease) Ease { return Ease((int(e) + 1) % len(eases)) }
 
 // KeyJoint makes a key set a joint so that the body shows the value
 // shown, in degrees or blocks: for a joint that adds to the movement

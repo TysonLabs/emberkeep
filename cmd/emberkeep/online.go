@@ -318,7 +318,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		o.turned = pose.Turn(o.turned, o.yaw, turnRate, dt)
 		sin, cos := math.Sincos(o.turned)
 		vx, vz := step[0]/dt, step[2]/dt
-		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting}, dt)
+		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Facing: o.turned}, dt)
 		m := &models[0]
 		main, off := m.Weapon, m.Shield
 		if o.fighting {

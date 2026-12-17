@@ -104,6 +104,20 @@ type Pose struct {
 	// from 0, on as before, to 1, off.
 	AutoBendOff float64
 
+	// The joints of #202, hidden pivots as rig v2's are, 0 in every pose
+	// a clip does not key. The neck turns the head with it, above the
+	// chest: NeckTwist to the right (positive), NeckNod down (positive).
+	NeckTwist, NeckNod float64
+	// Ankle tips the foot's toes up (positive) at the ankle, and Toe the
+	// toe up at the ball of the foot.
+	Ankle, Toe [2]float64
+	// GripTwist turns what a hand holds about the grip, edge first: the
+	// weapon's edge, or the shield, out to the arm's own side (positive).
+	// GripL turns what the shield hand holds up (positive), as Wrist does
+	// for the weapon hand.
+	GripTwist [2]float64
+	GripL     float64
+
 	// Tumble is how far the whole body has turned forwards, head first,
 	// about its middle: a dodge roll goes from 0 to a full turn.
 	Tumble  float64
@@ -122,6 +136,10 @@ type Input struct {
 	LookUp  float64 // where the eyes look, above level
 	Roll    float64 // how far through a dodge roll: 0 for none, up to 1
 	Ready   bool    // in fighting mode: the body takes the Ready stance
+	// Facing is the way the body faces in the world, in radians. Only its
+	// change matters: a turn where the body stands keeps the planted feet
+	// on the ground (ik.go).
+	Facing float64
 }
 
 // rollHeight is the height of the hips at the middle of a dodge roll, as a
@@ -204,6 +222,13 @@ type Animator struct {
 	fade      fade    // the crossfade going, if any
 	fadeOwn   bool    // a tool's own crossfade time is in use (SetFade)
 	fadeOver  float64 // that time, in seconds
+
+	// Foot planting (ik.go).
+	facing  float64 // Input.Facing last frame
+	faced   bool    // facing is set
+	turnFor float64 // seconds the feet stay planted for the last turn
+	plantW  float64 // 0 to 1: how far the feet are planted
+	feet    [2]plant
 }
 
 func finite(values ...float64) bool {
@@ -236,6 +261,17 @@ func (a *Animator) Advance(in Input, dt float64) {
 	a.advanceStance(in, dt)
 	speed := math.Hypot(in.Forward, in.Right)
 	a.advanceLayerMove(speed, dt)
+	turn := 0.0
+	if a.faced {
+		turn = math.Remainder(in.Facing-a.facing, 2*math.Pi)
+	}
+	a.facing, a.faced = in.Facing, true
+	if math.Abs(turn) > 1e-9 {
+		a.turnFor = turnHold
+	} else {
+		a.turnFor = math.Max(0, a.turnFor-dt)
+	}
+	defer a.advanceFeet(turn, dt)
 	a.dodge = clamp(in.Roll, 0, 1)
 	airborne := !in.Ground && !in.Swim
 
@@ -555,6 +591,13 @@ func (b Body) reach(hip, out, knee float64) float64 {
 
 // Pose returns the character's pose now.
 func (a *Animator) Pose() Pose {
+	p := a.poseFK()
+	a.plantLegs(&p)
+	return p
+}
+
+// poseFK is the pose before the planted feet move the legs.
+func (a *Animator) poseFK() Pose {
 	l := a.stride()
 
 	// A landing crouch: the thighs come forward and the knees fold, so the

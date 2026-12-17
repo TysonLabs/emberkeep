@@ -623,7 +623,7 @@ func (v *viewer) editKeys() {
 			if i < 0 {
 				return errors.New("no key before this moment")
 			}
-			return a.SetEase(i, pose.NextEase(a.Keys()[i].Ease))
+			return a.SetEase(i, pose.NextKeyEase(a.Keys()[i].Ease))
 		})
 	case alt && pressed(rl.KeyRight):
 		v.moveKey(step)

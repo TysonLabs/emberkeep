@@ -27,7 +27,14 @@ const (
 	BoneForearmL
 	BoneHandL
 	BoneGripL
+	BoneNeck // between the chest and the head: a hidden pivot (#202)
 	BoneHead
+	// The feet and the toes (#202): each foot is cut from its shin at the
+	// ankle, and each toe from its foot at ToeAhead.
+	BoneFootR
+	BoneToeR
+	BoneFootL
+	BoneToeL
 	BoneCount
 )
 
@@ -49,6 +56,10 @@ const (
 	// fist. The forearm part is cut there, Forearm-WristUp below the
 	// elbow: the fist below the line turns with the hand.
 	WristUp = 3.0 / 16
+	// ToeAhead is the toe's joint in front of the ankle, at the sole: the
+	// line between the back two thirds of each foot block and the front
+	// third (#202). The foot part is cut there.
+	ToeAhead = 2.5 / 16
 )
 
 // How the wrist keeps what is held level: past wristFree radians of bend in
@@ -89,7 +100,16 @@ func (b Body) Rig() *rig.Rig {
 		set(hand, "hand"+suffix, fore, 0, -b.Forearm+WristUp, 0)
 		set(grip, "grip"+suffix, hand, 0, handUp-WristUp, 0)
 	}
-	set(BoneHead, "head", BoneChest, 0, b.Torso+b.Neck-ChestUp, 0)
+	set(BoneNeck, "neck", BoneChest, 0, b.Torso-ChestUp, 0)
+	set(BoneHead, "head", BoneNeck, 0, b.Neck, 0)
+	for i := range 2 {
+		shin, foot, toe, suffix := BoneShinR, BoneFootR, BoneToeR, "_r"
+		if i == Left {
+			shin, foot, toe, suffix = BoneShinL, BoneFootL, BoneToeL, "_l"
+		}
+		set(foot, "foot"+suffix, shin, 0, -b.Shin, 0)
+		set(toe, "toe"+suffix, foot, ToeAhead, -b.Foot, 0)
+	}
 	r, err := rig.New(bones)
 	if err != nil {
 		panic("pose: the person's rig is wrong: " + err.Error()) // a mistake in this file
@@ -110,6 +130,7 @@ func (p *Pose) Stance(s rig.Stance) rig.Stance {
 	s[BonePelvis] = rig.Turns{{Axis: rig.Yaw, Angle: p.HipTwist}}
 	s[BoneTorso] = rig.Turns{{Axis: rig.Pitch, Angle: -p.Lean}, {Axis: rig.Tilt, Angle: p.Roll}, {Axis: rig.Yaw, Angle: p.Twist}}
 	s[BoneChest] = chestTurns(p.ChestLean, p.ChestRoll, p.ChestTwist)
+	s[BoneNeck] = rig.Turns{{Axis: rig.Yaw, Angle: p.NeckTwist}, {Axis: rig.Pitch, Angle: -p.NeckNod}}
 	s[BoneHead] = rig.Turns{{Axis: rig.Yaw, Angle: p.HeadYaw}, {Axis: rig.Pitch, Angle: p.HeadPitch}}
 	for i, side := range [2]float64{1, -1} {
 		thigh, shin, blade, upper, fore, hand := BoneThighR, BoneShinR, BoneShoulderR, BoneUpperArmR, BoneForearmR, BoneHandR
@@ -123,10 +144,17 @@ func (p *Pose) Stance(s rig.Stance) rig.Stance {
 		// The forearm rolls about its own length, as the elbow has bent it.
 		s[fore] = rig.Turns{{Axis: rig.Pitch, Angle: p.Elbow[i]}, {Axis: rig.Yaw, Angle: side * p.ForearmRoll[i]}}
 		s[hand] = handTurns(i, p.WristRoll[i], p.WristBend[i], p.WristSide[i])
+		foot, toe := BoneFootR, BoneToeR
+		if i == Left {
+			foot, toe = BoneFootL, BoneToeL
+		}
+		s[foot] = rig.Turns{{Axis: rig.Pitch, Angle: p.Ankle[i]}}
+		s[toe] = rig.Turns{{Axis: rig.Pitch, Angle: p.Toe[i]}}
 	}
 	// What the weapon hand holds turns in the fist, about the grip.
 	give := wristGive * math.Max(0, p.Elbow[Right]-wristFree) * (1 - clamp(p.AutoBendOff, 0, 1))
-	s[BoneGripR] = rig.Turns{{Axis: rig.Pitch, Angle: p.Wrist - give}}
+	s[BoneGripR] = rig.Turns{{Axis: rig.Pitch, Angle: p.Wrist - give}, {Axis: rig.Yaw, Angle: p.GripTwist[Right]}}
+	s[BoneGripL] = rig.Turns{{Axis: rig.Pitch, Angle: p.GripL}, {Axis: rig.Yaw, Angle: -p.GripTwist[Left]}}
 	return s
 }
 

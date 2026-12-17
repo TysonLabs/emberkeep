@@ -91,6 +91,15 @@ The window is also a tool for making movements (issue #131).
 - **The skeleton** (B, or `-skeleton`) is drawn through the body: each bone
   as a pale line from its parent's joint, each joint as a gold dot. The
   places come from the same code that draws the character.
+- **The planted feet** (J, or `-feet`) are marked with a ring on the
+  ground under each ankle: green while the foot is planted, grey while it
+  is free or takes a step. Under each ring, and at the bottom left, is how
+  far the foot slid in the last frame, in thousandths of a block. A
+  planted foot slides 0.0. The feet are planted while the body stands and
+  acts, or turns where it stands (see "Planted feet" in
+  [animation.md](animation.md)). The movement `turn in place` turns the
+  figure half a turn a second, so the steps show. The marks show in
+  `-frames-out` frames too.
 - A creature's clip (its `attack`, or another of its clips) is laid out
   on the bar in the same way: going back, the marks and posing work on
   it. See "A creature's clips". A creature's `stand`, `walk`, `run` and
@@ -161,7 +170,7 @@ sets, and a grey value a joint it leaves to the movement under the action.
 | K | Key the joints set by hand into the key at the moment shown. With no key here, it makes one: a new key holds the pose as it is now, so adding one does not change how the action looks. A new key between two keys that turn a fist or the chest sets all three joints of that turn. If the turn there needs a joint past its limit (the short way between two keys can), the key is refused with a message: key nearer to one of the two keys instead |
 | U | Leave the chosen joint to the movement, in the key here |
 | Delete | Delete the key here. The first and the last keys stay |
-| I | Change the easing from the key before the moment shown: in-out, linear, in, out, hold |
+| I | Change the easing from the key before the moment shown: in-out, linear, in, out, hold, curve. A key turned to curve first gets the handles `[0.42, 0, 0.58, 1]`; change them in the file |
 | Alt Left, Alt Right | Move the key here by 10 ms; with Shift by 1 ms. The time goes with it |
 | Ctrl H | Move the hit to the moment shown. It stays in the strike |
 | Ctrl 1, Ctrl 2, Ctrl 3 | End the wind-up, the strike or the whole action at the moment shown. Ending the wind-up keeps where the strike ends; a hit outside the strike moves into it. Ctrl 3 at a moment of the rest after the action makes the action longer |
@@ -176,8 +185,11 @@ Cmd works in place of Ctrl on a Mac.
   the reason at the top right, and nothing changes: a key past the next
   one, a hit outside the strike, `Tumble` or `Hips` in an upper layer, and
   so on. Upper-layer keys may shift `HipTwist`, `HipR`, `HipL`, `HipOutR`,
-  `HipOutL`, `KneeR` and `KneeL` on top of the movement; `Tumble` and
-  `Hips` remain full-layer only.
+  `HipOutL`, `KneeR`, `KneeL`, `AnkleR`, `AnkleL`, `ToeR` and `ToeL` on
+  top of the movement; `Tumble` and `Hips` remain full-layer only.
+- The joints' panel lists the neck (`NeckTwist`, `NeckNod`), the feet
+  (`AnkleR`, `ToeR`, `AnkleL`, `ToeL`) and the grips (`GripTwistR`,
+  `GripL`, `GripTwistL`) with their limits, like every joint.
 - The time cannot move away from a pose set by hand and not keyed: press
   K to key it, or Shift Backspace to drop it.
 - Times are kept to whole milliseconds.
@@ -189,6 +201,17 @@ Cmd works in place of Ctrl on a Mac.
   one with every clip, as the folder is read whole.
 - What an action hits (its reach and its shape) is not in a clip, and is
   not changed here.
+
+#### The easing graph
+
+While a person's clip is posed, a graph at the bottom left shows how the
+joints move between the key before the moment shown and the next key.
+Along is the share of the time between them, up the share of the way. A
+red dot marks the moment shown. Above the graph are the key's number and
+its easing. A key with `"ease": "curve"` shows its two handles as gold
+dots, with their numbers. The graph follows the first-person keys after
+Tab. Change a curve's handles in the clip file: with `-data`, the window
+reads the saved file and the graph changes at once.
 
 #### New movements
 
@@ -580,12 +603,13 @@ of.
 | `-every S` | `0.05` | With `-motion`: seconds between moments |
 | `-angle D` | `90` | With `-motion` or `-lineup`: where the camera stands, in degrees round the character. 0 is in front, 90 is on its right, 180 is behind |
 | `-item N` or `-item NAME` | none | Show this item on its own, from five sides. Needs `-out` |
-| `-hold N`, `-hold NAME`, `-hold own`, `-hold none` | `own` | What the character holds: an item by its number in `-list` or its name, the items it came with, or nothing. A weapon goes in the right hand and a shield in the left |
+| `-hold N`, `-hold NAME`, `-hold own`, `-hold none` | `own` | What the character holds: an item by its number in `-list` or its name, the items it came with, or nothing. A weapon goes in the right hand and a shield in the left, on the hand's grip: each item is measured from its grip, so a swap keeps the grip in the fist, and a clip that keys the grip joints works for any weapon |
 | `-focus PART` | `body` | The part to show: `body`, `head`, `torso`, `hands` or `legs` |
 | `-light NAME` | `sun` | `sun` for full sun, or `shade` for no sun |
 | `-cell WxH` | `360x480` | The size of one cell, in points, from 64 to 1024 each way |
 | `-lineup` | off | Make a line-up. Needs `-out` |
 | `-skeleton` | off | With no `-out`: open the window with the skeleton and the bones' names shown |
+| `-feet` | off | With no `-out`: open the window with the planted feet marked, and how far each foot slides in a frame (J) |
 | `-view NAME` | `third` | With no `-out`: the window's view: `third`, `first` (the game's first-person view, with the arms the player sees) or `both`, side by side. See "The first-person view" |
 | `-overlay` | off | With no `-out`: show the HUD's safe areas over the first-person view, as O does |
 | `-onion NAME` | none | With no `-out`: onion skin the movement, as N does: `keys` or `paths` |
