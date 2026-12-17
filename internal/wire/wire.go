@@ -72,6 +72,8 @@ const (
 	tVitals     = 44
 	tDodged     = 45
 	tEmbers     = 46
+	tCarved     = 47
+	tHealed     = 48
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -234,6 +236,19 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return reals(u(u(u(append(dst, tDodged), zig(m.Who)), zig(m.ID)), zig(m.Count)), m.At), nil
 	case proto.Embers:
 		return u(u(u(append(dst, tEmbers), zig(m.Who)), zig(m.Dodges)), zig(m.Embers)), nil
+	case proto.Carved:
+		dst = u(u(u(append(dst, tCarved), zig(m.World)), uint64(m.Seed)), uint64(len(m.Cells)))
+		for _, c := range m.Cells {
+			dst = u(u(u(dst, zig(c.Block[0])), zig(c.Block[1])), zig(c.Block[2]))
+			dst = binary.LittleEndian.AppendUint64(binary.LittleEndian.AppendUint64(dst, c.Top), c.Second)
+		}
+		return dst, nil
+	case proto.Healed:
+		dst = u(u(append(dst, tHealed), zig(m.World)), uint64(len(m.Blocks)))
+		for _, b := range m.Blocks {
+			dst = u(u(u(dst, zig(b[0])), zig(b[1])), zig(b[2]))
+		}
+		return dst, nil
 	case Challenge:
 		dst = append(u(append(dst, tChallenge), zig(m.Version)), m.Nonce[:]...)
 		dst = append(dst, m.Exchange[:]...)
@@ -299,6 +314,20 @@ func (r *reader) byte() byte           { return r.take(1)[0] }
 func (r *reader) rest() []byte         { return r.take(len(r.b)) }
 func (r *reader) done() bool           { return !r.bad && len(r.b) == 0 }
 func (r *reader) block() world.BlockID { return world.BlockID(r.byte()) }
+
+// mask reads 8 bytes, low byte first.
+func (r *reader) mask() uint64 { return binary.LittleEndian.Uint64(r.take(8)) }
+
+// count reads how many of something follow, each at least least bytes. A
+// count that cannot fit in what is left is not a message.
+func (r *reader) count(least int) int {
+	n := r.uint()
+	if r.bad || n > uint64(len(r.b)/least) {
+		r.bad = true
+		return 0
+	}
+	return int(n)
+}
 
 // flag reads a yes or a no. Any byte but 0 and 1 is not a message.
 func (r *reader) flag() bool {
@@ -394,6 +423,26 @@ func Parse(b []byte) (any, error) {
 		m = proto.Dodged{Who: r.int(), ID: r.int(), Count: r.int(), At: r.real()}
 	case tEmbers:
 		m = proto.Embers{Who: r.int(), Dodges: r.int(), Embers: r.int()}
+	case tCarved:
+		c := proto.Carved{World: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
+		// A cell takes at least 3 + 16 bytes: a count past what is left is
+		// refused before anything is made for it.
+		if n := r.count(19); n > 0 {
+			c.Cells = make([]proto.CarvedCell, n)
+			for i := range c.Cells {
+				c.Cells[i] = proto.CarvedCell{Block: r.cell(), Top: r.mask(), Second: r.mask()}
+			}
+		}
+		m = c
+	case tHealed:
+		h := proto.Healed{World: r.int()}
+		if n := r.count(3); n > 0 {
+			h.Blocks = make([][3]int, n)
+			for i := range h.Blocks {
+				h.Blocks[i] = r.cell()
+			}
+		}
+		m = h
 	case tChallenge:
 		c := Challenge{Version: r.int()}
 		r.fill(c.Nonce[:])

@@ -482,19 +482,23 @@ plan of tab targeting with some ground skills.
 - **Healing is a place, not an aim.** A heal is a circle on the ground or
   an object that heals those near it. Nobody chases a friend with a cursor.
 - **Shapes can mark the world.** Decided, 15 December 2026 (issues #73
-  and #87): a heavy hit throws pieces out as an effect everywhere,
-  changing no block. In the training grounds (the floor only) and in
-  dungeons it also chips the blocks: the top 2/8 of up to 6 blocks, or
-  4/8 of up to 12 for a massive hit, never a whole block, nothing
-  dropped. A chipped block mends 20 s after its last chip, and every chip
-  mends when the fight ends; chips are never saved. Players' land, other
-  players' builds, the hearth, roads, the heart and fogged land are
-  never chipped. Built so far: the hit-stop, the camera shake, and the
+  and #87), and changed 17 December 2026 (#203: real digging, top layers
+  only): a hit throws pieces out as an effect everywhere. In combat
+  places, the training grounds' floor and (later) dungeon floors, hits
+  also carve the floor: a light hit takes 1 layer (1/8 block), a heavy
+  hit up to 2, and no spot is ever more than 2 layers (1/4 block) deep:
+  never a whole block, never the block below, nothing dropped. Stone
+  carves only on a heavy hit; brick, wood, leaves and water never. Carved
+  ground grows back 20 s after the last carve on a block, never under an
+  enemy telegraph, and all at once when a run ends; carves are never
+  saved. Players' land, other players' builds, the hearth and 12 blocks
+  round it, roads, the heart, fogged land and the grounds' arrival pad
+  are never carved. Built so far: the hit-stop, the camera shake, the
   debris, dust and ground flash of a slam, a flash of light at big hits,
-  and cracks that stand in for its chips (see "Combat impact" in
-  docs/ui.md). "Reduced motion" in Settings turns the hit-stop and the
-  shake off; "Screen shake" turns the shake off alone. Real chips are not
-  built.
+  cracks, and real carving in the training grounds (see "Combat impact"
+  in docs/ui.md). "Reduced motion" in Settings turns the hit-stop and the
+  shake off; "Screen shake" turns the shake off alone. Not built yet:
+  the regrow animation and dungeons.
 - **A dodge.** Players have a quick move out of a shape. The roll that is
   already in the game is the start of it.
 
@@ -920,7 +924,10 @@ Sizes and tools:
   high and 2 wide; 4 high for a grand one.
 - Tools place or dig a 2×2×2 group at a time by default, so building is not slow.
 - A player can edit their own hexagon only (see "The land"). Dungeon blocks
-  are protected, so players cannot dig around a fight.
+  cannot be built on or broken, so players cannot dig around a fight.
+  Hits carve only the top 2/8 of a dungeon's floor, and never its paths,
+  doorways, stairs or blocks flagged as important (see "Shapes can mark
+  the world").
 
 ## Open questions
 
@@ -958,7 +965,8 @@ make there, are in [User interface standards](ui.md#open-decisions).
    ground was tried and dropped.
 10. Decided: damage can take part of a block. Every block is a grid of 8 by
     8 by 8 small cubes, and a hit knocks a piece out (C in the game today).
-    Heavy hits chip blocks in the training grounds and dungeons, chips
-    drop nothing, and they mend (see "Shapes can mark the world"). Still
-    open: whether tools, monsters or the dragon chip blocks.
-    Movement and aiming do not yet know about missing pieces.
+    Hits carve the top 2/8 of the floor in the training grounds and
+    dungeons, carves drop nothing, and they grow back (see "Shapes can
+    mark the world"). Creatures' attacks carve too. Still open: whether
+    tools or the dragon chip blocks. Movement and aiming treat a carved
+    or chipped block as whole.

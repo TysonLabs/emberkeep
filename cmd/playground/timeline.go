@@ -126,7 +126,7 @@ func (c *clip) advance(mo *moment, at, dt float64) {
 	// A dodge roll puffs at its start and its end (#204).
 	if c.m.Through {
 		before := in.Roll
-		after := c.m.Loop(float64(k)*tick + dt).Roll
+		after := c.m.Loop(at + dt).Roll
 		switch {
 		case before == 0 && after > 0:
 			c.fx.dodge(mo, true)
