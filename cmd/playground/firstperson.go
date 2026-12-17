@@ -181,6 +181,9 @@ func (v *viewer) drawFirst(st *stage, s shown, who *figure.Figure, side, up floa
 	rl.ClearBackground(rl.Blank)
 	rl.BeginMode3D(l)
 	fp.Draw()
+	v.drawFirstOnion(who, func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson {
+		return viewmodelOf(who, p, off, g, v.fx.reduced, yaw, pitch)
+	})
 	rl.EndMode3D()
 	v.fp.arms.End()
 

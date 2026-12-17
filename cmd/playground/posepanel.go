@@ -12,13 +12,13 @@ import (
 // or a drag on its slider sets it.
 
 const (
-	panelWide   = 300
+	panelWide   = 320
 	panelTop    = 52
 	panelEdge   = 16 // from the right of the window
 	panelRow    = 22
 	panelPad    = 8
-	panelName   = 96 // the width of a joint's name
-	panelValue  = 64 // and of its value
+	panelName   = 116 // the width of a joint's name
+	panelValue  = 64  // and of its value
 	sliderTall  = 8
 	panelHeader = 46
 	copiedShow  = 1.5 // seconds the panel says the joints were copied
@@ -43,8 +43,19 @@ func panelRect(w, rows int) rl.Rectangle {
 	return rl.NewRectangle(float32(w-panelEdge-panelWide), panelTop, panelWide, float32(panelHeader+rows*panelRow+panelPad))
 }
 
-// panel gives where the panel is now, with the rows posed.
-func (v *viewer) panel() rl.Rectangle { return panelRect(rl.GetScreenWidth(), len(v.posed.rows())) }
+// panelShown gives how many of a number of rows the panel shows in a
+// window of a height: every row, or as many as fit above its bottom.
+func panelShown(h, rows int) int {
+	fit := (h - panelTop - panelHeader - panelPad - panelEdge) / panelRow
+	return max(1, min(rows, fit))
+}
+
+// panel gives where the panel is now, with the rows posed that fit, and
+// how many rows it shows.
+func (v *viewer) panel() (rl.Rectangle, int) {
+	shown := panelShown(rl.GetScreenHeight(), len(v.posed.rows()))
+	return panelRect(rl.GetScreenWidth(), shown), shown
+}
 
 // rowRect gives where a joint's row is on the panel.
 func rowRect(panel rl.Rectangle, i int) rl.Rectangle {
@@ -192,31 +203,42 @@ func (v *viewer) typeKeys() {
 }
 
 // panelMouse lets the panel be pressed: a row chooses its joint, and a
-// press or a drag on its slider sets it.
-func (v *viewer) panelMouse() {
+// press or a drag on its slider sets it. The wheel over the panel moves
+// the row chosen, and the rows shown with it when not all fit; it
+// reports whether the panel took the wheel's turn, so the same turn does
+// not zoom the camera.
+func (v *viewer) panelMouse() (wheelUsed bool) {
+	if !v.posed.on || v.posed.typing {
+		if !rl.IsMouseButtonDown(rl.MouseButtonLeft) {
+			v.panelHeld, v.posed.drag = false, false
+		}
+		return false
+	}
+	panel, shown := v.panel()
+	at := rl.GetMousePosition()
+	if !v.posed.drag {
+		v.posed.joint, wheelUsed = tuneWheel(v.posed.joint, rl.GetMouseWheelMove(), rl.CheckCollisionPointRec(at, panel), len(v.posed.rows()))
+	}
+	v.posed.inView(shown)
 	if !rl.IsMouseButtonDown(rl.MouseButtonLeft) {
 		v.panelHeld, v.posed.drag = false, false
-		return
+		return wheelUsed
 	}
-	if !v.posed.on || v.posed.typing {
-		return
-	}
-	panel := v.panel()
-	at := rl.GetMousePosition()
 	timeline := v.timed()
-	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && mouseTargetAt(rl.GetScreenWidth(), rl.GetScreenHeight(), at, len(v.posed.rows()), timeline) == mousePosePanel && !v.scrubbing {
+	if rl.IsMouseButtonPressed(rl.MouseButtonLeft) && mouseTargetAt(rl.GetScreenWidth(), rl.GetScreenHeight(), at, shown, timeline) == mousePosePanel && !v.scrubbing {
 		v.panelHeld = true
 		if i := rowAt(panel, at.X, at.Y); i >= 0 {
-			v.posed.joint = i
+			v.posed.joint = v.posed.top + i
 			grab := sliderRect(rowRect(panel, i))
 			grab.Y, grab.Height = grab.Y-6, grab.Height+12
 			v.posed.drag = rl.CheckCollisionPointRec(at, grab)
 		}
 	}
 	if v.posed.drag {
-		s := sliderRect(rowRect(panel, v.posed.joint))
+		s := sliderRect(rowRect(panel, v.posed.joint-v.posed.top))
 		v.posed.slide(v.posed.row(), at.X, s.X, s.Width)
 	}
+	return wheelUsed
 }
 
 // drawPanel draws the joints' panel while posing.
@@ -227,7 +249,9 @@ func (v *viewer) drawPanel() {
 	if !v.posed.on {
 		return
 	}
-	panel := v.panel()
+	panel, shown := v.panel()
+	v.posed.inView(shown)
+	rows := v.posed.rows()
 	rl.DrawRectangleRec(panel, panelBack)
 	rl.DrawRectangleLinesEx(panel, 1, ink)
 	title := "JOINTS, IN DEGREES"
@@ -240,19 +264,23 @@ func (v *viewer) drawPanel() {
 	if v.copied > 0 {
 		title = "COPIED AS A TABLE"
 	}
+	if shown < len(rows) && v.copied <= 0 {
+		title += fmt.Sprintf("  %d-%d OF %d", v.posed.top+1, v.posed.top+shown, len(rows))
+	}
 	rl.DrawText(title, int32(panel.X+panelPad), int32(panel.Y+6), 16, ink)
 	// What the pose was held from, cut to fit the panel.
 	what := v.posed.what
-	if r := v.posed.row(); r.k != nil {
-		what = r.sign() // what + does to the joint chosen, and how far it goes
+	if sign := v.posed.row().sign(); sign != "" {
+		what = sign // what + does to the joint chosen, and how far it goes
 	}
 	for r := []rune(what); len(r) > 1 && rl.MeasureText(what, 14) > int32(panel.Width-2*panelPad); {
 		r = r[:len(r)-1]
 		what = string(r) + "..."
 	}
 	rl.DrawText(what, int32(panel.X+panelPad), int32(panel.Y+26), 14, ink)
-	for i, j := range v.posed.rows() {
-		row := rowRect(panel, i)
+	for i := v.posed.top; i < len(rows) && i < v.posed.top+shown; i++ {
+		j := rows[i]
+		row := rowRect(panel, i-v.posed.top)
 		if i == v.posed.joint {
 			rl.DrawRectangleRec(row, panelChosen)
 		}

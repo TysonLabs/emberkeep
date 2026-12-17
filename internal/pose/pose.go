@@ -77,9 +77,33 @@ type Pose struct {
 	Arm    [2]float64 // the upper arm swings forwards (positive) or back
 	ArmOut [2]float64 // the upper arm lifts out to its own side; below 0, across the body (a clip's key only)
 	Elbow  [2]float64 // the forearm folds forwards; never negative
-	// Wrist turns the weapon hand: positive raises the blade. Only an
+	// Wrist turns what the weapon hand holds in the fist, about the grip:
+	// positive raises the blade. The fist does not turn with it. Only an
 	// action sets it.
 	Wrist float64
+
+	// The joints of rig v2 (issue #201): hidden pivots inside the blocks.
+	// Only a clip's keys set them, so they are 0 in every pose a clip
+	// does not key, and such a pose draws as it did before them.
+	//
+	// The chest turns above the belly, about the middle of the torso, on
+	// top of Twist, Lean and Roll: the same signs.
+	ChestTwist, ChestLean, ChestRoll float64
+	// ShoulderUp lifts the shoulder blade, and the arm with it (positive)
+	// or drops it. ShoulderFwd takes it forwards (positive) or back.
+	ShoulderUp, ShoulderFwd [2]float64
+	// ForearmRoll twists the forearm about its length, and WristRoll the
+	// fist about the forearm, before it bends: positive turns the thumb
+	// side, and a held blade's tip, out to the arm's own side.
+	ForearmRoll, WristRoll [2]float64
+	// WristBend bends the fist at the wrist: positive tips its front up,
+	// which raises a held blade. WristSide bends it out to the arm's own
+	// side (positive) or in.
+	WristBend, WristSide [2]float64
+	// AutoBendOff turns off the weapon hand's old auto-bend (bones.go)
+	// from 0, on as before, to 1, off.
+	AutoBendOff float64
+
 	// Tumble is how far the whole body has turned forwards, head first,
 	// about its middle: a dodge roll goes from 0 to a full turn.
 	Tumble  float64

@@ -390,7 +390,9 @@ forces are worked out.
   both feet off the ground. Feet never go into the ground.
 - The legs have no ankle joint. The push off the toes shows as the foot
   leaving the ground a little early.
-- The wrist keeps the weapon about level as the elbow bends.
+- The grip keeps the weapon about level as the elbow bends (the
+  auto-bend). A clip can turn it off with `AutoBendOff`, to snap the
+  wrist itself (rig v2, see [animation.md](animation.md)).
 - Going backwards is the same stride run the other way, and smaller.
   Sideways, the legs open and close.
 - A dodge roll tucks the body into a ball low to the ground and turns it

@@ -25,8 +25,17 @@ func (s Slot) String() string {
 	return "main hand"
 }
 
-// bone is the bone a slot's thing is carried on.
+// bone is the bone a slot's thing is carried on: the grip inside the
+// fist, which the weapon hand's Wrist turns.
 func (s Slot) bone() int {
+	if s == OffHand {
+		return pose.BoneGripL
+	}
+	return pose.BoneGripR
+}
+
+// hand is the fist that holds a slot's thing.
+func (s Slot) hand() int {
 	if s == OffHand {
 		return pose.BoneHandL
 	}
@@ -164,3 +173,37 @@ func (f *Figure) Tip(slot Slot) [3]float64 {
 	}
 	return hand.Then(it.at).Apply(p)
 }
+
+// bladeOf gives where the tip of a held weapon is, carried on a grip, and
+// which way its edge faces there: a unit length along the weapon's own
+// +x, the edge on the side of the fingers while the blade points ahead.
+func bladeOf(grip rig.Mat, it *Item) (tip, edge [3]float64) {
+	at := grip.Then(it.at)
+	tip = at.Apply([3]float64{0, it.Hi[1], 0})
+	side := at.Apply([3]float64{1, it.Hi[1], 0})
+	var n float64
+	for k := range edge {
+		edge[k] = side[k] - tip[k]
+		n += edge[k] * edge[k]
+	}
+	if n = math.Sqrt(n); n > 0 {
+		for k := range edge {
+			edge[k] /= n
+		}
+	}
+	return tip, edge
+}
+
+// Blade gives where in the world the tip of what the right hand holds is,
+// and which way its edge faces: the playground traces both, to show
+// whether a cut goes edge first. ok is false when it holds nothing.
+func (f *Figure) Blade() (tip, edge [3]float64, ok bool) {
+	if f.Main == nil || f.Model.Kind != nil {
+		return tip, edge, false
+	}
+	tip, edge = bladeOf(f.place()[MainHand.bone()], f.Main)
+	return tip, edge, true
+}
+
+// Fist gives where in the world the middle of a hand's fist is: its grip.
+func (f *Figure) Fist(slot Slot) [3]float64 { return f.place()[slot.bone()].Origin() }

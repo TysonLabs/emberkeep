@@ -108,7 +108,7 @@ func (a legacyAction) clip(name string) *Action {
 		for side, taken := range a.Arms {
 			if taken {
 				for i, v := range []float64{g.Arm[side], g.ArmOut[side], g.Elbow[side]} {
-					j := JointNamed(armJoints[side][i])
+					j := JointNamed([2][3]string{{"ArmR", "ArmOutR", "ElbowR"}, {"ArmL", "ArmOutL", "ElbowL"}}[side][i])
 					k.Set(j, Joints[j].FromInner(v))
 				}
 			}

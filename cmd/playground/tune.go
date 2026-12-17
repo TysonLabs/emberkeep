@@ -406,7 +406,15 @@ func tuneWheel(row int, wheel float32, over bool, n int) (int, bool) {
 	if !over || wheel == 0 {
 		return row, false
 	}
-	return max(0, min(n-1, row-int(wheel))), true
+	steps := int(wheel)
+	if steps == 0 { // precise trackpads commonly report a fraction of one wheel notch
+		if wheel > 0 {
+			steps = 1
+		} else {
+			steps = -1
+		}
+	}
+	return max(0, min(n-1, row-steps)), true
 }
 
 // tuneMouse lets the panel be pressed and dragged, and the wheel choose a row.

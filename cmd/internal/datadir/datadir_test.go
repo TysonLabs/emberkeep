@@ -370,6 +370,36 @@ func TestTheViewmodelFileIsReadAndWatched(t *testing.T) {
 	}
 }
 
+// The joints of rig v2 are read again from the folder like any other
+// key, and a value out of a new joint's range is refused with a mistake
+// naming the file and the joint, keeping what was in use.
+func TestRigV2JointsAreReadAgain(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	change(t, dir, "animation/slash.json", `"Wrist": -30`, `"Wrist": -30, "WristRoll": 40, "ChestTwist": -20, "ShoulderUpR": 10`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	k := pose.Slash.Keys[1]
+	for name, want := range map[string]float64{"WristRoll": 40, "ChestTwist": -20, "ShoulderUpR": 10} {
+		if v, ok := k.Value(pose.JointNamed(name)); !ok || v != want {
+			t.Errorf("%s is %v, %v; want %v", name, v, ok, want)
+		}
+	}
+	change(t, dir, "animation/slash.json", `"WristRoll": 40`, `"WristRoll": 95`)
+	read, err := settle(t, d)
+	if !read || err == nil || !strings.Contains(err.Error(), "slash.json") || !strings.Contains(err.Error(), "WristRoll") {
+		t.Fatalf("got %v %v, want a mistake naming slash.json and WristRoll", read, err)
+	}
+	if v, _ := pose.Slash.Keys[1].Value(pose.JointNamed("WristRoll")); v != 40 {
+		t.Errorf("after the mistake WristRoll is %v, want the last good 40", v)
+	}
+}
+
 // The effect numbers moved out of the code (#207) are read again on a
 // save as impact.json is; a mistake in them keeps the last good ones; and
 // a folder made before vfx.json existed still plays, with the built-in

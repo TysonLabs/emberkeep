@@ -75,6 +75,31 @@ the model along the editor's X, Y and Z axes. Half voxels are allowed.
 - If you make the model bigger on the low side of an axis, add the same
   number to that axis of the joint.
 
+### Cuts at the chest and the wrist
+
+The game cuts two parts in two, so they can turn on their own (rig v2,
+#201). You do not cut the files: the game cuts each part as it reads it.
+
+- **The torso** is cut 8/16 of a block above the waist joint. The part
+  above the line is the chest, which turns about that line. The part
+  below is the belly.
+- **The forearm** is cut at the wrist line, 10/32 of a block below the
+  elbow joint. The part below the line is the fist, which turns about a
+  point 3/16 of a block above the end of the forearm. The left forearm is
+  the mirror of the right, so it is cut in the same place.
+- The lines are counted from the part's joint, so a character made in a
+  voxel editor is cut at the same lines as the built-in ones. On the
+  built-in characters (Wayfarer, Ironbound and Emberforged) the wrist line
+  is exactly where the glove or the hand starts: no hand colour is above
+  the line, and no sleeve colour is below it. On your own character, put
+  the start of the hand on that line, 10 voxels below the elbow joint at
+  32 voxels to the block.
+- The game closes each cut with a face, so no hole shows when the joint
+  turns. The shades and the creases of the voxels are the same as in the
+  uncut part.
+- What the hand holds goes on the grip, 1.5/16 of a block below the
+  fist's pivot, where it was before the cut.
+
 ### Size
 
 The body's joints are a fixed distance apart, so that every character runs,

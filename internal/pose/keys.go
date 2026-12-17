@@ -4,7 +4,7 @@ import "math"
 
 // Keys: an action's poses at chosen moments. Between two keys each joint
 // moves from its value in the first to its value in the second, with the
-// first key's easing. A key that does not set a joint leaves it to the
+// first key's easing; the fists and the chest turn as one turn (blend.go). A key that does not set a joint leaves it to the
 // movement under the action, so an action starts from and goes back to
 // whatever the body was doing. See docs/animation.md.
 
@@ -133,23 +133,36 @@ func lay(keys []Key, t float64, p *Pose, full, fp bool) {
 	from, to := &keys[i], &keys[i+1]
 	k := from.Ease.share((t - from.At) / (to.At - from.At))
 	under := *p
-	for j := range Joints {
-		if !from.has[j] && !to.has[j] {
-			continue
-		}
+	at := func(key *Key, j int) float64 {
 		joint := &Joints[j]
 		base := *joint.Field(&under)
-		at := func(key *Key) float64 {
-			switch {
-			case !key.has[j]:
-				return base
-			case joint.adds(full) && !fp:
-				return base + key.vals[j]
-			}
-			return key.vals[j]
+		switch {
+		case !key.has[j]:
+			return base
+		case joint.adds(full) && !fp:
+			return base + key.vals[j]
 		}
-		a, b := at(from), at(to)
-		*joint.Field(p) = a + (b-a)*k
+		return key.vals[j]
+	}
+	for j := range Joints {
+		if (!from.has[j] && !to.has[j]) || groupOf[j] != nil {
+			continue
+		}
+		a, b := at(from, j), at(to, j)
+		*Joints[j].Field(p) = a + (b-a)*k
+	}
+	// A turn group goes from one key's turn to the next as one turn, the
+	// joints a key leaves out at the movement's values (blend.go).
+	for _, g := range turnGroups {
+		var a, b [3]float64
+		set := false
+		for i, j := range g.joint {
+			set = set || from.has[j] || to.has[j]
+			a[i], b[i] = at(from, j), at(to, j)
+		}
+		if set {
+			g.put(p, g.blend(a, b, k))
+		}
 	}
 }
 
