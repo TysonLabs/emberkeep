@@ -1,5 +1,29 @@
 [
   {
+    "version": "0.5.0",
+    "date": "2026-12-17",
+    "title": "Every hit leaves its mark!",
+    "new": [
+      "Your hits really dig into the ground! A Shield slam leaves a little crater, and a swing chips the floor. Creatures leave their marks too.",
+      "Dug-up ground looks darker underneath, and it grows back by itself after a while with a soft blue shimmer. Every new run starts on fresh ground.",
+      "Big hits flash with light and light up the ground and creatures nearby.",
+      "Your sword leaves a bright trail as it swings, and the Shield slam sends a crack ring and a ripple across the ground."
+    ],
+    "better": [
+      "Hits throw up bits that match the ground: sand puffs, grass blades, stone sparks and wood splinters.",
+      "Every player sees the same flying bits for the same hit.",
+      "Your hero moves more like a real person: the wrists, chest, shoulders, neck and feet all move now.",
+      "Swing while you walk or run: your legs keep going while your arms attack.",
+      "Moves flow smoothly from one to the next. A dodge roll tucks your whole body, and rolling before a swing or slam lands stops that hit, so a Shield slam you roll out of keeps its cooldown ready.",
+      "When a creature is beaten, it shrinks away with a puff and a sparkle.",
+      "New in Settings: Screen shake (On or Off) and Effects (High, Low or Off)."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: everyone must update to 0.5.0 to play together, and servers must update too. On slower computers, set Effects to Low or Off. Screen shake Off keeps the pause on a hit; Reduced motion turns off both."
+  },
+  {
     "version": "0.4.0",
     "date": "2026-12-17",
     "title": "Sparring is here!",
