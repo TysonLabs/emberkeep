@@ -10,6 +10,27 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/rig"
 )
 
+// The hound's bones, by name, for the tests.
+var (
+	houndBones = len(Cinderhound.Rig.Bones)
+	houndBody  = boneOf(Cinderhound, "body")
+	houndHead  = boneOf(Cinderhound, "head")
+)
+
+func boneOf(k *Kind, name string) int {
+	i, ok := k.Rig.Find(name)
+	if !ok {
+		panic(name)
+	}
+	return i
+}
+
+// The hound's legs: each bone 18 voxels long, and a pad of 2 below.
+const (
+	houndLeg  = 18.0 / 32
+	houndFoot = 2.0 / 32
+)
+
 // feet gives how high each paw of the hound is above the ground.
 func feet(a *Animator) []float64 {
 	s, lift := a.Stance(nil)
@@ -39,30 +60,31 @@ func TestEveryKindIsWellMade(t *testing.T) {
 			t.Errorf("%s: its stars are not over it", k.Name)
 		}
 	}
-	if len(Sproutling.Rig.Bones) != SproutBones {
+	if len(Sproutling.Rig.Bones) != 5 {
 		t.Errorf("the sproutling has %d bones", len(Sproutling.Rig.Bones))
 	}
-	if len(Cinderhound.Rig.Bones) != HoundBones || len(Cinderhound.Legs) != 4 {
+	if len(Cinderhound.Rig.Bones) != 14 || len(Cinderhound.Legs) != 4 || len(Cinderhound.Tail) != 2 || Cinderhound.Head < 0 || Cinderhound.Jaw < 0 {
 		t.Errorf("the hound has %d bones and %d legs", len(Cinderhound.Rig.Bones), len(Cinderhound.Legs))
 	}
 }
 
 func TestCheckFindsAWrongKind(t *testing.T) {
 	for name, spoil := range map[string]func(k *Kind){
-		"no skeleton":         func(k *Kind) { k.Rig = nil },
-		"body out of range":   func(k *Kind) { k.Body = 99 },
-		"head out of range":   func(k *Kind) { k.Head = -2 },
-		"jaw out of range":    func(k *Kind) { k.Jaw = HoundBones },
-		"tail out of range":   func(k *Kind) { k.Tail = []int{-1} },
-		"leg out of range":    func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 50, Fold: 1}} },
-		"leg with no fold":    func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 2}} },
-		"leg out of time":     func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 2, Fold: 1, Walk: 1.5}} },
-		"leg bent too far":    func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 2, Fold: 1, Rest: [2]float64{math.NaN(), 0}}} },
-		"no height":           func(k *Kind) { k.Stand = 0 },
-		"no speed":            func(k *Kind) { k.Trot = math.NaN() },
-		"keys and no attack":  func(k *Kind) { k.Attack = nil },
-		"a wrong attack":      func(k *Kind) { k.Attack = &Attack{Name: "none"} },
-		"keys not worked out": func(k *Kind) { k.Keys = &Keys{Rest: 1, List: Cinderhound.Keys.List} },
+		"no skeleton":          func(k *Kind) { k.Rig = nil },
+		"body out of range":    func(k *Kind) { k.Body = 99 },
+		"head out of range":    func(k *Kind) { k.Head = -2 },
+		"jaw out of range":     func(k *Kind) { k.Jaw = houndBones },
+		"tail out of range":    func(k *Kind) { k.Tail = []int{-1} },
+		"leg out of range":     func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 50, Fold: 1}} },
+		"leg with no fold":     func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 2}} },
+		"leg out of time":      func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 2, Fold: 1, Walk: 1.5}} },
+		"leg bent too far":     func(k *Kind) { k.Legs = []Leg{{Upper: 1, Lower: 2, Fold: 1, Rest: [2]float64{math.NaN(), 0}}} },
+		"no height":            func(k *Kind) { k.Stand = 0 },
+		"no speed":             func(k *Kind) { k.Trot = math.NaN() },
+		"a clip and no attack": func(k *Kind) { k.Attack = nil },
+		"a wrong attack":       func(k *Kind) { k.Attack = &Attack{Name: "none"} },
+		"a clip not its own":   func(k *Kind) { k.AttackClip = Sproutling.AttackClip },
+		"bones not its rig's":  func(k *Kind) { k.Bones = k.Bones[1:] },
 	} {
 		k := *Cinderhound
 		spoil(&k)
@@ -71,13 +93,13 @@ func TestCheckFindsAWrongKind(t *testing.T) {
 		}
 	}
 	k := *Cinderhound
-	k.Head, k.Jaw, k.Tail, k.Attack, k.Keys, k.Act = -1, -1, nil, nil, nil, nil
+	k.Head, k.Jaw, k.Tail, k.Attack, k.AttackClip, k.Act = -1, -1, nil, nil, nil, nil
 	if err := k.Check(); err != nil {
 		t.Errorf("a creature with no head, jaw, tail or attack: %v", err)
 	}
 	a := Animator{Kind: &k}
 	a.Settle(Motions["walk"])
-	if s, _ := a.Stance(nil); len(s) != HoundBones || a.StartAttack() {
+	if s, _ := a.Stance(nil); len(s) != houndBones || a.StartAttack() {
 		t.Error("a creature with no head moved wrongly, or attacked")
 	}
 	if a.AttackAt(0.5, 0); a.attacking {
@@ -231,7 +253,7 @@ func TestBadInputIsLeftOut(t *testing.T) {
 	}
 	a.Advance(Input{Forward: 3}, math.NaN())
 	a.Advance(Input{Forward: 3}, -1)
-	if a != was {
+	if !reflect.DeepEqual(a, was) {
 		t.Error("bad input moved the creature")
 	}
 	// A long stall and a huge speed do not break it.
@@ -259,11 +281,11 @@ func TestStanceUsesTheRoomItIsGiven(t *testing.T) {
 	a.Settle(Motions["turn"])
 	room := make(rig.Stance, 0, 64)
 	s, _ := a.Stance(room)
-	if len(s) != HoundBones || &s[0] != &room[:1][0] {
+	if len(s) != houndBones || &s[0] != &room[:1][0] {
 		t.Error("the stance was not written into the room given")
 	}
-	if s[HoundBody][1].Axis != rig.Yaw || !(s[HoundBody][1].Angle > 0 && s[HoundHead][0].Angle > s[HoundBody][1].Angle) {
-		t.Errorf("turning right, the body bends %v and the head %v", s[HoundBody][1].Angle, s[HoundHead][0].Angle)
+	if s[houndBody][1].Axis != rig.Yaw || !(s[houndBody][1].Angle > 0 && s[houndHead][0].Angle > s[houndBody][1].Angle) {
+		t.Errorf("turning right, the body bends %v and the head %v", s[houndBody][1].Angle, s[houndHead][0].Angle)
 	}
 }
 

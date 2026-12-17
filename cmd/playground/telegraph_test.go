@@ -92,8 +92,8 @@ func TestASheetOfAnAttacksMoments(t *testing.T) {
 	if c := cells[2].beast; c.shift != 3 || c.squash != 0.62 {
 		t.Errorf("at the hit it is %v blocks along, squashed %v", c.shift, c.squash)
 	}
-	if c := cells[3].beast; math.Abs(c.stance[creature.SproutRoot][1].Angle+22*math.Pi/180) > 1e-9 {
-		t.Errorf("open at 1450 ms it rocks %v", c.stance[creature.SproutRoot][1].Angle)
+	if c := cells[3].beast; math.Abs(c.stance[0][1].Angle+22*math.Pi/180) > 1e-9 {
+		t.Errorf("open at 1450 ms it rocks %v", c.stance[0][1].Angle)
 	}
 	r.motion = "walk"
 	if _, _, err := r.cells([]string{"Sproutling"}, nil, pose.Standard); err == nil {

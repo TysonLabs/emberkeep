@@ -45,6 +45,11 @@ func TestBuiltInCharactersComeBackFromFiles(t *testing.T) {
 	if err := Export(dir, io.Discard); err == nil {
 		t.Error("a second export wrote over the first")
 	}
+	// A creatures folder beside them, as in the source's models folder,
+	// is for creatures: it is not read as a character, and not reported.
+	if err := os.MkdirAll(filepath.Join(dir, "creatures", "cinderhound"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	var report bytes.Buffer
 	got := loadModelFiles(dir, true, &report)
 	if report.Len() != 0 || len(got) != len(gearSets) {

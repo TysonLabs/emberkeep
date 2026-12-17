@@ -10,7 +10,7 @@ import (
 // Attack is what a creature does to players in a sparring run: the ground it
 // covers, when it hits, how long it is open after, and how its middle
 // travels. The server runs it and the game draws it, from these same
-// numbers.
+// numbers, which come from the creature's clip.
 //
 // Times are seconds from the start of the wind-up, when the ground is shown.
 // The hit is at WindUp, when the ground is full; its travel may go on a
@@ -123,32 +123,22 @@ func (a *Attack) Check() error {
 	return nil
 }
 
-// The attacks of the creatures in a sparring run. The times are the
-// design's approved poses (design/animation/creatures/creatures_sparring_v1.md);
-// range, harm and cooldown are estimates to tune in the playtest.
+// The attacks of the creatures in a sparring run. The ground, the times
+// and the travel of an attack that a creature has are read from its clip
+// (see attackClips), so the server and the game play the clip they draw.
+// Range, harm and cooldown are estimates to tune in the playtest.
 var (
 	// SeedlingHop is the Sproutling's: it squashes, then leaps onto a
-	// circle under where its target stood.
-	SeedlingHop = &Attack{
-		ID: 1, Name: "Seedling Hop", Form: combat.Circle, Radius: 1.5,
-		Range: 5, Harm: 8,
-		WindUp: 1.0, Travel: 0.6, OpenEnd: 2.3, RecoverEnd: 2.7, Cooldown: 2.0,
-		// Drawn for a leap of 3 blocks.
-		Path: []Step{{0.6, 0}, {0.7, 0.45}, {0.85, 1.7}, {1.0, 3}},
-		Leap: true,
-	}
+	// circle under where its target stood. Its clip is sproutling/hop.json.
+	SeedlingHop = &Attack{ID: 1, Name: "Seedling Hop", Range: 5, Harm: 8, Cooldown: 2.0}
 	// EmberLunge is the Cinderhound's: it crouches, then lunges down a
-	// strip, and skids on a little after the hit. Its jaws are about 1.9
-	// blocks ahead of its middle, so at the hit they reach the far end of
-	// the strip.
-	EmberLunge = &Attack{
-		ID: 2, Name: "Ember Lunge", Form: combat.Strip, Length: 6, Width: 1.5,
-		Range: 6, Harm: 12,
-		WindUp: 0.8, Travel: 0.55, OpenEnd: 2.2, RecoverEnd: 2.6, Cooldown: 2.5,
-		Path: []Step{{0.55, 0}, {0.68, 1.6}, {0.8, 4}, {1.0, 4.5}},
-	}
+	// strip, and skids on a little after the hit. Its clip is
+	// cinderhound/lunge.json. Its jaws are about 1.9 blocks ahead of its
+	// middle, so at the hit they reach the far end of the strip.
+	EmberLunge = &Attack{ID: 2, Name: "Ember Lunge", Range: 6, Harm: 12, Cooldown: 2.5}
 	// BrambleRoll is the Brambleback's, for the bonus wave: it tucks into
-	// its shell, rolls to the far end of a strip, and lands belly up.
+	// its shell, rolls to the far end of a strip, and lands belly up. The
+	// Brambleback has no model or clips yet, so its attack is all here.
 	BrambleRoll = &Attack{
 		ID: 3, Name: "Bramble Roll", Form: combat.Strip, Length: 8, Width: 2,
 		Range: 8, Harm: 12,
@@ -157,6 +147,39 @@ var (
 		Path:  []Step{{0.6, 0}, {0.8, 2}, {1.0, 8}},
 	}
 )
+
+// attackClips names the clip each attack is played from: the creature's
+// folder and the clip's name.
+var attackClips = []struct {
+	attack       *Attack
+	folder, clip string
+}{
+	{SeedlingHop, "sproutling", "hop"},
+	{EmberLunge, "cinderhound", "lunge"},
+}
+
+// fromClip gives an attack its ground, its times and its travel from a
+// clip: the hit ends the wind-up, the strike is the time the creature is
+// open, and its root.forward keys are its Path.
+func (a *Attack) fromClip(k *Kind, c *Clip) error {
+	switch {
+	case c.Loop || c.Area == nil:
+		return fmt.Errorf("%s is the clip of the attack %q, and it has no hit", c.Name, a.Name)
+	case c.Hit != c.WindUp:
+		return fmt.Errorf("%s: a creature's attack hits as its wind-up ends: hit_ms is windup_ms", c.Name)
+	}
+	a.Form, a.Radius, a.Length, a.Width = c.Area.Form, c.Area.Radius, c.Area.Length, c.Area.Width
+	a.WindUp, a.OpenEnd, a.RecoverEnd = c.WindUp, c.OpenEnd(), c.Length()
+	a.Path, a.Leap = c.travel(k), c.Leap
+	a.Travel = 0
+	if len(a.Path) > 0 {
+		a.Travel = a.Path[0].At
+	}
+	if err := a.Check(); err != nil {
+		return fmt.Errorf("%s: %w (its travel is its root.forward keys: at 0, then moving, after 0 ms and before the hit)", c.Name, err)
+	}
+	return nil
+}
 
 // Attacks are the attacks built in, in the order of their numbers.
 var Attacks = []*Attack{SeedlingHop, EmberLunge, BrambleRoll}

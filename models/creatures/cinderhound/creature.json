@@ -1,0 +1,32 @@
+{
+  "$schema_version": 1,
+  "name": "Cinderhound",
+  "note": "a lean hound of ash and ember, on four legs",
+  "voxels_per_block": 32,
+  "vary_shades": true,
+  "smooth": ["#e2dac4"],
+  "size": {"long": 3.4, "tall": 2.1, "wide": 1, "stand": 1.3125},
+  "stars": {"forward": 1, "up": 2.3},
+  "bones": [
+    {"name": "root"},
+    {"name": "body", "parent": "root", "part": "body.vox", "joint": [9, 34, 10], "turns": {"pitch": [-30, 30], "yaw": [-25, 25]}},
+    {"name": "head", "parent": "body", "at": [34, 8, 0], "part": "head.vox", "joint": [7, 24, 8], "turns": {"pitch": [-40, 30], "yaw": [-50, 50]}},
+    {"name": "jaw", "parent": "head", "at": [6, -4, 0], "part": "jaw.vox", "joint": [5, 18, 4], "turns": {"pitch": [-45, 0]}},
+    {"name": "tail", "parent": "body", "at": [-34, 6, 0], "part": "tail.vox", "joint": [3, 0, 3], "turns": {"pitch": [-30, 30], "yaw": [-45, 45]}},
+    {"name": "tail_tip", "parent": "tail", "at": [-14, 0, 0], "part": "tail_tip.vox", "joint": [2, 0, 2], "turns": {"pitch": [-30, 30], "yaw": [-45, 45]}},
+    {"name": "fore_upper_r", "parent": "body", "at": [26, -4, 9], "part": "fore_upper.vox", "joint": [4, 6, 19], "turns": {"pitch": [-70, 70], "roll": [-30, 30]}},
+    {"name": "fore_lower_r", "parent": "fore_upper_r", "at": [0, -18, 0], "part": "fore_lower.vox", "joint": [4, 8, 19], "turns": {"pitch": [-90, 30]}},
+    {"name": "fore_upper_l", "mirror_of": "fore_upper_r"},
+    {"name": "fore_lower_l", "mirror_of": "fore_lower_r"},
+    {"name": "hind_upper_r", "parent": "body", "at": [-26, -5.824, 9], "part": "hind_upper.vox", "joint": [4, 6, 19], "turns": {"pitch": [-70, 70], "roll": [-30, 30]}},
+    {"name": "hind_lower_r", "parent": "hind_upper_r", "at": [0, -18, 0], "part": "hind_lower.vox", "joint": [4, 8, 19], "turns": {"pitch": [-30, 110]}},
+    {"name": "hind_upper_l", "mirror_of": "hind_upper_r"},
+    {"name": "hind_lower_l", "mirror_of": "hind_lower_r"}
+  ],
+  "gait": {"trot": 7, "stride": 2, "legs": [
+    {"upper": "fore_upper_r", "lower": "fore_lower_r", "walk": 0, "gallop": 0, "fold": "knee", "rest": [5.729577951308232, -11.459155902616464]},
+    {"upper": "fore_upper_l", "lower": "fore_lower_l", "walk": 0.5, "gallop": 0.12, "fold": "knee", "rest": [5.729577951308232, -11.459155902616464]},
+    {"upper": "hind_upper_r", "lower": "hind_lower_r", "walk": 0.75, "gallop": 0.5, "fold": "hock", "rest": [-18.334649444186343, 36.66929888837269]},
+    {"upper": "hind_upper_l", "lower": "hind_lower_l", "walk": 0.25, "gallop": 0.62, "fold": "hock", "rest": [-18.334649444186343, 36.66929888837269]}
+  ]}
+}

@@ -27,6 +27,7 @@ import (
 
 const (
 	modelFile       = "model.json"
+	creaturesDir    = "creatures"
 	maxModelJSON    = 64 << 10
 	maxModelFiles   = 32  // characters read from one folder
 	maxPartSide     = 128 // voxels along one side of a part
@@ -331,7 +332,10 @@ func loadModelFiles(path string, asked bool, report io.Writer) []*loadedModel {
 	}
 	var out []*loadedModel
 	for _, e := range entries {
-		if !e.IsDir() || strings.HasPrefix(e.Name(), ".") {
+		// A creatures folder holds creatures, not characters (see
+		// docs/models.md); the game's own are in the source's models
+		// folder.
+		if !e.IsDir() || strings.HasPrefix(e.Name(), ".") || e.Name() == creaturesDir {
 			continue
 		}
 		if len(out) == maxModelFiles {

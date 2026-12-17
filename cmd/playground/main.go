@@ -201,6 +201,11 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	}
 	// The creatures come after the characters, and are chosen as they are.
 	models := append(figure.Load(dir, asked, os.Stderr), figure.LoadCreatures()...)
+	for _, k := range creature.Kinds {
+		for _, w := range k.Warnings() {
+			fmt.Fprintf(os.Stderr, "playground: %s: %s\n", k.Name, w)
+		}
+	}
 	defer func() { figure.Unload(models) }()
 	names := make([]string, len(models))
 	r.kinds = make([]*creature.Kind, len(models))

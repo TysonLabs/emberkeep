@@ -296,7 +296,7 @@ func TestSheetsOfACreature(t *testing.T) {
 		t.Fatalf("%d cells, %q, %v", len(views), title, err)
 	}
 	for _, c := range views {
-		if c.beast == nil || len(c.beast.stance) != creature.HoundBones || c.beast.lift != creature.Cinderhound.Stand || c.model != 3 {
+		if c.beast == nil || len(c.beast.stance) != len(creature.Cinderhound.Rig.Bones) || c.beast.lift != creature.Cinderhound.Stand || c.model != 3 {
 			t.Fatalf("a view of the hound: %+v", c)
 		}
 	}

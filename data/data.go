@@ -16,9 +16,11 @@ var Codex embed.FS
 var Challenges embed.FS
 
 // Animation holds each action's clip: its timing and its keys, one JSON
-// file per action, in animation/. See docs/animation.md.
+// file per action, in animation/. A creature's clips are in a folder of
+// their own, named after the creature: animation/cinderhound/. See
+// docs/animation.md.
 //
-//go:embed animation/*.json
+//go:embed animation/*.json animation/*/*.json
 var Animation embed.FS
 
 // Effects holds the effect settings: how a hit looks and feels.

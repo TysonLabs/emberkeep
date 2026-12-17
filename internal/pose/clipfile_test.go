@@ -276,7 +276,9 @@ func filepathGlob() ([]string, error) {
 	es, err := data.Animation.ReadDir("animation")
 	var out []string
 	for _, e := range es {
-		out = append(out, e.Name())
+		if !e.IsDir() { // a creature's clips are in a folder of their own
+			out = append(out, e.Name())
+		}
 	}
 	return out, err
 }

@@ -298,6 +298,13 @@ func WriteClip(a *Action) []byte {
 	return b.Bytes()
 }
 
+// Shortest is shortest for code outside the package, such as a creature's
+// clips: a number written as short as it can be while reading it back,
+// through back, gives exactly want.
+func Shortest(v float64, back func(float64) float64, want float64) string {
+	return shortest(v, back, want)
+}
+
 // shortest writes a number in the file's unit as short as it can be while
 // reading it back, through back, gives exactly want: the value as held.
 // So a file the playground saves reads back as what it held, and saving

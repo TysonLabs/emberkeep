@@ -561,8 +561,8 @@ are chosen as they are, with `-model`.
   creature's attack.
 - At a walk each paw lands in turn. At a run the fore pair land nearly
   together and then the hind pair: a gallop.
-- `attack` is the creature's sparring attack, from the design's key lists
-  (`internal/creature/keys.go`): the Cinderhound's Ember Lunge, which
+- `attack` is the creature's sparring attack, from its clip file
+  (`data/animation/<creature>/`): the Cinderhound's Ember Lunge, which
   replaced its old bite, and the Sproutling's Seedling Hop. Its sheet runs
   from the start of the wind-up to the end of the recovery and marks the
   moment the hit lands. The creature travels along the attack's path,
@@ -577,11 +577,13 @@ are chosen as they are, with `-model`.
 - A creature holds nothing, so leave out `-hold`; the W key does nothing
   while it is shown. It is looked at whole: `-focus` takes only `body`.
 
-The skeletons are in `internal/creature/hound.go` and
-`internal/creature/sproutling.go`, and the sculpting in
-`cmd/internal/figure/creatures.go`. Neither can be read from a file yet.
-The game draws both in a sparring run (see "Creature cues" in
-[ui.md](ui.md)).
+The creatures are read from their files: `models/creatures/<creature>/`
+(the skeleton and the parts; see "Creatures" in [models.md](models.md))
+and their clips in `data/animation/<creature>/` (see "A creature's clips"
+in [animation.md](animation.md)). They are built into the playground: to
+see a change, build it again. When it starts, the playground warns of a
+clip that hits and winds up for less than 600 ms. The game draws both in
+a sparring run (see "Creature cues" in [ui.md](ui.md)).
 
 ## Reading a sheet
 

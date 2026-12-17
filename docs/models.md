@@ -99,23 +99,157 @@ you started from. A finer character has more voxels in the same length: at
   character out and starts with the rest.
 - `-models FOLDER` reads characters from another folder.
 
-## Creatures are not made here
+## Creatures
 
-A creature (a body that is not a person) is built into the game. It
-cannot be made in a voxel editor yet, and `-export-models` does not write
-one.
+A creature (a body that is not a person) is a folder too, inside a
+`creatures` folder: `models/creatures/<name>/`. It holds a
+`creature.json` and one `.vox` file for each part. Its clips (its
+actions and looping stances) are in `data/animation/<name>/`; see
+"A creature's clips" in [animation.md](animation.md).
 
-- The skeleton and sizes are in `internal/creature`: `hound.go` for the
-  Cinderhound and `sproutling.go` for the Sproutling.
-- The voxel parts are in `cmd/internal/figure/creatures.go`.
-- Its attack's poses are the design's key lists, in code:
-  `internal/creature/keys.go`. Each key is a whole pose at a time from
-  the start of the wind-up. A bone or an axis a key does not name is at
-  rest, as the design's sheets were drawn.
+The built-in creatures are in the source: `models/creatures/cinderhound`
+and `models/creatures/sproutling`, built into the game and the server.
+They hold the creatures exactly as the code drew them before (#131); a
+test (`TestTheCreaturesDrawAsTheCodeDid` in `cmd/internal/figure`) checks
+that they still draw so, until their files are changed. To change one,
+change its files in the source and build again.
+
 - The Sproutling is the design's **stand-in model**, from
   `design/animation/creatures/src/emb17_renderer.patch` on the branch
   `design/ui-pass-1`. Its bones (`root`, `body`, `sprout`, `foot_r`,
-  `foot_l`) and parts change when the real model is made.
-- The Brambleback has no model yet.
+  `foot_l`) and parts change when the real model is made. Its voxels are
+  16 to the block, as the stand-in's are.
+- The Brambleback has no model yet. Its attack is in
+  `internal/creature/attack.go`.
+- A `creatures` folder in the folder of characters is not read as a
+  character. The game reads only the built-in creatures for now.
+
+```
+models/creatures/cinderhound/
+  creature.json        the skeleton, the sizes and how it moves
+  body.vox head.vox jaw.vox tail.vox ...   one model per part
+data/animation/cinderhound/
+  lunge.json           its clips
+```
+
+### creature.json
+
+```json
+{
+  "$schema_version": 1,
+  "name": "Cinderhound",
+  "note": "a lean hound of ash and ember, on four legs",
+  "voxels_per_block": 32,
+  "vary_shades": true,
+  "smooth": ["#e2dac4"],
+  "size": {"long": 3.4, "tall": 2.1, "wide": 1, "stand": 1.3125},
+  "stars": {"forward": 1, "up": 2.3},
+  "bones": [
+    {"name": "root"},
+    {"name": "body", "parent": "root", "part": "body.vox", "joint": [9, 34, 10], "turns": {"pitch": [-30, 30], "yaw": [-25, 25]}},
+    {"name": "head", "parent": "body", "at": [34, 8, 0], "part": "head.vox", "joint": [7, 24, 8], "turns": {"pitch": [-40, 30], "yaw": [-50, 50]}},
+    {"name": "fore_upper_r", "parent": "body", "at": [26, -4, 9], "part": "fore_upper.vox", "joint": [4, 6, 19], "turns": {"pitch": [-70, 70], "roll": [-30, 30]}},
+    {"name": "fore_upper_l", "mirror_of": "fore_upper_r"}
+  ],
+  "gait": {"trot": 7, "stride": 2, "legs": [
+    {"upper": "fore_upper_r", "lower": "fore_lower_r", "walk": 0, "gallop": 0, "fold": "knee", "rest": [5.73, -11.46]}
+  ]}
+}
+```
+
+| Setting | Meaning |
+|---|---|
+| `$schema_version` | The version of this format: `1` |
+| `name`, `note` | Its name, 1 to 40 letters, and one line about it, at most 120 |
+| `voxels_per_block`, `vary_shades`, `smooth` | As in a character's `model.json`. `voxels_per_block` is from 8 to 64; the Cinderhound uses 32 |
+| `size` | In blocks. `long`, `tall` and `wide` are the box the creature fits in, for the camera. `stand` is the root's height above the ground when it stands |
+| `stars` | Optional. Where the open cue's stars circle: blocks ahead of its middle, and above the ground. Left out, they are over the middle at its height |
+| `bones` | Its skeleton, at most 64 bones (below) |
+| `gait` | Optional. How it walks by its legs (below). A creature with no `gait` stands still, and moves only by its clips |
+| `layers` | Optional. Sets of bones a clip can move alone, by name: `"layers": {"wings": ["wing_r", "wing_l"]}`. `full` is every bone, and is not written |
+| `looks` | Optional. Looks, such as a boss's phases, by name (below) |
+
+### Bones
+
+Bones are listed parent before child. The first is the root, called
+`root`: it is where the creature stands, at `[0, 0, 0]`, and it has no
+parent.
+
+| Field | Meaning |
+|---|---|
+| `name` | Small letters, digits and `_`, starting with a letter, at most 32. The game finds some bones by name: `body` (the trunk the gait rocks; a `gait` needs it), `head` (it looks about), `jaw` (it pants), and `tail` with the line of bones that hang from it (it sways) |
+| `parent` | The bone it hangs from. Every bone but the root has one |
+| `at` | Where its joint is in its parent, in voxels: forward, up and to the right. Left out, it is at the parent's joint. Half and finer voxels are allowed |
+| `part` | The `.vox` file the bone carries, in the creature's folder. A bone with no part is a pivot only |
+| `joint` | The point in the part it turns about, as in `model.json`: voxels from the corner along the editor's X, Y and Z |
+| `hidden` | `true`: the part is not drawn unless a look shows it |
+| `turns` | The axes the bone turns about, in the order the turns are made, at most three, each with its least and most in degrees from −180 to 180. `"spin"` in place of the limits lets it go round and round, as a rolling body does |
+| `mirror_of` | A left bone built from a right one, written with only its `name`. It has the same part, mirrored, its `at` across the body, and the same turns. It hangs from the mirror of the right bone's parent, if there is one: `fore_lower_l` hangs from `fore_upper_l` |
+
+The axes and their signs are the same for every bone:
+
+| Axis | A positive turn |
+|---|---|
+| `pitch` | Raises the front: the nose goes up |
+| `yaw` | Turns to the right |
+| `roll` | Tips the right side down |
+
+On a mirrored bone `yaw` and `roll` are flipped, so the same number on
+both sides is a mirror image: `"fore_upper_r.roll": 20` and
+`"fore_upper_l.roll": 20` splay both legs out.
+
+### The gait
+
+A legged creature walks by code, as a person does: each leg swings
+through one cycle, and the legs are set apart in time. Design tunes it
+with the numbers.
+
+| Field | Meaning |
+|---|---|
+| `trot` | The speed at which the walk has become a run, in blocks a second |
+| `stride` | How far a full stride carries it at a walk, in blocks |
+| `legs` | Each leg: its `upper` and `lower` bones, both turning about `pitch`; when in the stride it swings forward at a `walk` and at a `gallop`, from 0 to 1; how it `fold`s (`knee`: the lower bone folds back; `hock`: it folds forward, as a hind leg does); and its `rest`, the pitch of the upper and the lower bone when it stands, in degrees, inside their limits |
+
+The gait also rocks the `body`, turns the `head`, opens the `jaw` and
+sways the `tail`, about the axes those bones have. The Sproutling has a
+gait with no legs: it bobs along.
+
+### Looks
+
+```json
+"looks": {"phase2": {"parts": {"head": "head_angry.vox"}, "hide": ["bark_plate"], "show": ["glow_core"]}}
+```
+
+- `parts` draws a bone's part from another file, at the same joint.
+- `hide` hides parts that are shown.
+- `show` shows parts that are `hidden`, such as a glowing weak point.
+- A boss has one skeleton: a look changes only its parts.
+- Looks are read and checked. Nothing in the game changes a creature's
+  look yet.
+
+### What is checked
+
+The files are read when the program starts. Anything wrong stops it with
+a message that names the file and the field, for example
+`models/creatures/cinderhound/creature.json: bones[4] "jaw": turns:
+"twist" is not an axis`:
+
+- a field that is missing, misspelled, unknown, or written twice;
+- a version other than 1;
+- more than 64 bones, two bones of one name, a parent that is not listed
+  before its child, a root that is not first or not called `root`;
+- a part file that is not in the folder or is not a `.vox` of one model,
+  at most 128 voxels along each side, or a part with no joint;
+- an axis that is not `pitch`, `yaw` or `roll`, or one written twice; a
+  limit outside −180 to 180, or a least above its most;
+- a `mirror_of` that names no bone before it, or a mirror, or that has
+  more than a name;
+- a leg whose bones do not turn about `pitch`, or whose `rest` is outside
+  their limits;
+- a layer or a look that names a bone the creature has not got; a look
+  that hides a hidden part or shows a shown one;
+- a clip folder in `data/animation` with no creature of its name.
+
+A creature is never half read.
 
 See "Creatures" in [playground.md](playground.md) to look at them.
