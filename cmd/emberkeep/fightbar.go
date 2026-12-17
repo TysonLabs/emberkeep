@@ -122,7 +122,7 @@ func (s *scene) drawFightBar(g *game) []ui.Rect {
 		var a ui.Action
 		switch sl.kind {
 		case basicSlot:
-			a = ui.Action{Key: sl.key, Name: sl.name, Draw: swingIcon}
+			a = ui.Action{Key: sl.key, Name: sl.name, Draw: s.icons.skill(sl.name)}
 		case skillSlot:
 			a = g.skillAction(sl, still)
 			a.Draw = s.icons.skill(sl.name)
@@ -156,15 +156,15 @@ func (s *scene) drawModePill(g *game, y float32) {
 		parts = []pillPart{{"LMB", "Use"}, {"RMB", "Cancel"}}
 	}
 	const pad, dotSize = 2 * ui.Grid, 2 * ui.Grid
-	wide := pad + dotSize + ui.Grid + k.Measure(title, ui.Small, ui.Strong) + 3*ui.Grid
+	wide := pad + dotSize + ui.Grid + k.Measure(title, ui.PillText, ui.Strong) + 3*ui.Grid
 	for _, p := range parts {
-		wide += 2*ui.Grid + k.KeyCapWidth(p.key) + 6 + k.Measure(p.text, ui.Small, ui.Strong)
+		wide += 2*ui.Grid + k.KeyCapWidthIn(p.key, ui.PillText) + 6 + k.Measure(p.text, ui.PillText, ui.Strong)
 	}
 	r := ui.Rect{X: (k.W() - wide) / 2, Y: y, W: wide, H: ui.FightPillTall}
 	k.Pill(r, ui.Border, 0)
 	text := func(x float32, t string, c color.RGBA) float32 {
-		k.Label(x, y+(r.H-float32(ui.Small))/2, t, ui.Small, ui.Strong, c)
-		return k.Measure(t, ui.Small, ui.Strong)
+		k.Label(x, y+(r.H-float32(ui.PillText))/2, t, ui.PillText, ui.Strong, c)
+		return k.Measure(t, ui.PillText, ui.Strong)
 	}
 	x := r.X + pad
 	k.Dot(x+dotSize/2, y+r.H/2, dotSize, dot, dot, 0)
@@ -175,10 +175,10 @@ func (s *scene) drawModePill(g *game, y float32) {
 		x += 2 * ui.Grid
 		word := ui.Text
 		if p.key == modeKey && !can {
-			x += k.KeyCapOff(x, y, p.key)
+			x += k.KeyCapIn(x, y, p.key, ui.PillText, true)
 			word = ui.TextDim
 		} else {
-			x += k.KeyCap(x, y, p.key)
+			x += k.KeyCapIn(x, y, p.key, ui.PillText, false)
 		}
 		x += 6
 		x += text(x, p.text, word)
@@ -200,26 +200,3 @@ func (s *scene) drawSaid(line string) {
 // h design units high. The prompts above the bar keep clear of it in both
 // modes.
 func fightBandTop(h float32) float32 { return ui.FightBand(1, 0, h).Y }
-
-// swingIcon draws the mark of a swing of the sword: a pale arc of the
-// blow behind a sword held to strike. It stands in until the icon is
-// drawn (design calls the mock-up's a placeholder).
-func swingIcon(box rl.Rectangle, tint color.RGBA) {
-	u := box.Width / 48
-	at := func(x, y float32) rl.Vector2 { return rl.NewVector2(box.X+x*u, box.Y+y*u) }
-	out := ui.Tinted(ui.Ground, tint)
-	blade := ui.Tinted(ui.Text, tint)
-	guard := ui.Tinted(ui.Gold, tint)
-	trail := ui.Tinted(color.RGBA{0xFF, 0xF4, 0xDC, 0xFF}, tint)
-	rl.DrawRing(at(17, 19), 8*u, 16*u, 150, 265, 24, out)
-	rl.DrawRing(at(17, 19), 11*u, 15*u, 152, 263, 24, trail)
-	rl.DrawLineEx(at(12, 38), at(36, 12), 8*u, out)
-	rl.DrawLineEx(at(13, 37), at(35, 13), 4*u, blade)
-	tip := [3]rl.Vector2{at(34, 14), at(39, 9), at(37, 16)}
-	rl.DrawTriangle(tip[0], tip[1], tip[2], blade)
-	rl.DrawTriangle(tip[0], tip[2], tip[1], blade)
-	rl.DrawLineEx(at(9, 30), at(19, 40), 6*u, out)
-	rl.DrawLineEx(at(10, 31), at(18, 39), 3*u, guard)
-	rl.DrawLineEx(at(12, 38), at(8, 43), 5*u, out)
-	rl.DrawLineEx(at(12, 38), at(8, 43), 2*u, guard)
-}

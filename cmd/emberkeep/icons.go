@@ -8,7 +8,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
-// The pictures of the fighting bar's skills. Each is pixel art drawn for
+// The pictures of the fighting bar's attacks and skills. Each is pixel art drawn for
 // Emberkeep, at the size of a slot's icon (48 px), drawn with point
 // filtering and scaled in whole steps only, so its pixels stay square.
 // See "Action bar" in docs/ui.md.
@@ -16,21 +16,34 @@ import (
 //go:embed art/shield_slam_48.png
 var shieldSlamPNG []byte // original art made for Emberkeep (design/ui/icons, 16 December 2026)
 
-// iconNative is the size the skill pictures are drawn at.
+//go:embed art/swing_48.png
+var swingPNG []byte // original art made for Emberkeep (design/ui/icons, 16 December 2026)
+
+// iconArt is the picture of each slot that has one, by the slot's name.
+var iconArt = map[string][]byte{
+	"Swing":       swingPNG,
+	"Shield slam": shieldSlamPNG,
+}
+
+// iconNative is the size the pictures are drawn at.
 const iconNative = 48
 
-// icons holds the skill pictures, once the window is open.
+// icons holds the slot pictures, once the window is open.
 type icons struct {
 	byName map[string]rl.Texture2D
 }
 
-// loadIcons loads the skill pictures. The window must be open.
+// loadIcons loads the slot pictures. The window must be open.
 func loadIcons() icons {
-	img := rl.LoadImageFromMemory(".png", shieldSlamPNG, int32(len(shieldSlamPNG)))
-	t := rl.LoadTextureFromImage(img)
-	rl.UnloadImage(img)
-	rl.SetTextureFilter(t, rl.FilterPoint)
-	return icons{byName: map[string]rl.Texture2D{"Shield slam": t}}
+	ic := icons{byName: map[string]rl.Texture2D{}}
+	for name, png := range iconArt {
+		img := rl.LoadImageFromMemory(".png", png, int32(len(png)))
+		t := rl.LoadTextureFromImage(img)
+		rl.UnloadImage(img)
+		rl.SetTextureFilter(t, rl.FilterPoint)
+		ic.byName[name] = t
+	}
+	return ic
 }
 
 // unload gives back what loadIcons took.
@@ -40,8 +53,8 @@ func (ic icons) unload() {
 	}
 }
 
-// skill gives the drawing of a skill's picture, or nil for a skill that
-// has none.
+// skill gives the drawing of a slot's picture (an attack or a skill), or
+// nil for a slot that has none.
 func (ic icons) skill(name string) func(rl.Rectangle, color.RGBA) {
 	t, ok := ic.byName[name]
 	if !ok || t.ID == 0 {
