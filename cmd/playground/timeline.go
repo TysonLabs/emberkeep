@@ -81,6 +81,9 @@ func (c *clip) starts(k int) bool {
 // lands, and then what was thrown up moves on.
 func (c *clip) step(mo *moment, k int, dt float64) {
 	if c.starts(k) {
+		if mo.anim.Held() {
+			mo.anim.Stop() // a clip that holds holds through the rest
+		}
 		mo.anim.Start(c.m.Act)
 	}
 	if dt <= nearly {
@@ -180,12 +183,16 @@ func (c *clip) marks() []float64 {
 	if a == nil {
 		return []float64{0}
 	}
-	out := []float64{0, a.WindUp}
-	if a.Reach > 0 {
-		out = append(out, a.HitTime())
-	}
 	ends := c.phaseEnds()
-	out = append(out, ends[1], ends[2])
+	out := []float64{0}
+	if !a.NoHit { // a clip that does not hit has only its start and end
+		out = append(out, a.WindUp)
+		if a.ShowsHit() {
+			out = append(out, a.HitTime())
+		}
+		out = append(out, ends[1])
+	}
+	out = append(out, ends[2])
 	// The keys of the clip, later by the hold after the hit, as the time
 	// line lays them out.
 	hold := c.fx.hold(a)
@@ -203,9 +210,13 @@ func (c *clip) marks() []float64 {
 
 // phaseEnds gives the end of the wind-up, strike and recovery on the
 // clip's clock. While the hit lands the body holds, so the latter two
-// come that much later.
+// come that much later. A clip that does not hit is all one part: its
+// wind-up and strike end at its start.
 func (c *clip) phaseEnds() [3]float64 {
 	a := c.m.Act
+	if a.NoHit {
+		return [3]float64{0, 0, a.Length()}
+	}
 	hold := c.fx.hold(a)
 	return [3]float64{a.WindUp, a.WindUp + a.Strike + hold, a.Length() + hold}
 }
@@ -303,12 +314,15 @@ func (c *clip) phaseAt(t float64) (phase string, hit bool) {
 	_, into := c.cycle(t)
 	acted := c.actionTime(into)
 	if acted >= a.Length()-nearly {
+		if a.Hold {
+			return "held", false // the last pose, through the rest
+		}
 		return "rest", false
 	}
 	// HIT is the hit's own moment: stepping stops on it, and a sheet or -at
 	// asks for it. Playing passes it between frames; the viewer shows HIT
 	// on the frame that crossed it (see hitBetween).
-	hit = a.Reach > 0 && math.Abs(into-a.HitTime()) < nearly
+	hit = a.ShowsHit() && math.Abs(into-a.HitTime()) < nearly
 	return a.PhaseAt(acted + nearly).String(), hit
 }
 
@@ -316,7 +330,7 @@ func (c *clip) phaseAt(t float64) (phase string, hit bool) {
 // later than to: a frame of playing that crossed it.
 func (c *clip) hitBetween(from, to float64) bool {
 	a := c.m.Act
-	if a == nil || a.Reach <= 0 || !(to > from) {
+	if a == nil || !a.ShowsHit() || !(to > from) {
 		return false
 	}
 	start, _ := c.cycle(from)
@@ -351,9 +365,12 @@ func (c *clip) timeNamed(asked string) (t float64, name string, err error) {
 			}
 			return 0, "", fmt.Errorf("-at %s: the movement is not an action, so it has no %s; give a time in ms", asked, asked)
 		}
+		if a.NoHit && i > 0 && i < 4 {
+			return 0, "", fmt.Errorf("-at %s: %s does not hit, so it has no %s; give start, end or a time in ms", asked, a.Name, asked)
+		}
 		hold := c.fx.hold(a)
 		at := []float64{0, a.WindUp, a.HitTime(), a.WindUp + a.Strike + hold, a.Length() + hold}[i]
-		if i == 2 && a.Reach <= 0 {
+		if i == 2 && !a.ShowsHit() {
 			return 0, "", fmt.Errorf("-at hit: the action reaches nothing, so it has no hit")
 		}
 		return at, saying[i], nil

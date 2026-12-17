@@ -69,10 +69,26 @@ func main() {
 	groundName := flag.String("ground", "grass", "with -effects: the block the ground is made of, for the colour of its debris: "+groundNames())
 	reduced := flag.Bool("reduced", false, "with -effects or -view: Reduced motion, as in the game's Settings: no hold and no shake; in first person no sway, a smaller bob and a smaller travel")
 	dataDir := flag.String("data", "", "play the clip files and effect settings in this folder (laid out as the source's data folder) instead of the built-in ones; the window plays them again when they are saved")
+	newMove := flag.String("new", "", "with -data: make a new movement, NAME.json in the folder's animation folder, that plays once for a second and sets no joints, and show it (-motion NAME) to key in the window")
 	at := flag.String("at", "", atUsage)
 	showTelegraph := flag.Bool("telegraph", false, "with a creature's attack (-model Cinderhound -motion attack): show its ground as the game's ember telegraph, filling over the attack's wind-up")
 	telegraphs := flag.String("telegraphs", "", "save a sheet of every designed ember telegraph from above, at 0%, 50%, 90%, 100% and in the fade, to this PNG file and exit; -ground picks the ground (sand if not given), -at times in ms")
 	flag.Parse()
+	if *newMove != "" {
+		if *dataDir == "" {
+			fmt.Fprintln(os.Stderr, "playground: -new writes a clip file: say into which data folder with -data")
+			os.Exit(1)
+		}
+		path, err := newMoveFile(*dataDir, *newMove)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "playground: -new:", err)
+			os.Exit(1)
+		}
+		fmt.Println("made", path)
+		if *motion == "" {
+			*motion = *newMove
+		}
+	}
 	if *dataDir != "" {
 		d, err := datadir.Open(*dataDir)
 		if err != nil {

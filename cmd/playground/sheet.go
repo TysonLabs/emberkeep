@@ -445,7 +445,7 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 		}
 		if m.Act != nil {
 			step = fmt.Sprintf("start to end, %.2f s; the hit lands at %.2f s", m.Act.Length(), m.Act.HitTime())
-			if m.Act.Reach <= 0 {
+			if !m.Act.ShowsHit() {
 				step = fmt.Sprintf("start to end, %.2f s", m.Act.Length())
 			}
 		}

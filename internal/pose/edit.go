@@ -25,11 +25,12 @@ type ClipState struct {
 	Full                         bool
 	Blend                        float64
 	FP                           []Key
+	Hold                         bool
 }
 
 // State gives a copy of the action's clip, sharing nothing with it.
 func (a *Action) State() ClipState {
-	return ClipState{a.WindUp, a.Strike, a.Recover, a.Hit, append([]Key(nil), a.Keys...), a.Full, a.Blend, append([]Key(nil), a.FP...)}
+	return ClipState{a.WindUp, a.Strike, a.Recover, a.Hit, append([]Key(nil), a.Keys...), a.Full, a.Blend, append([]Key(nil), a.FP...), a.Hold}
 }
 
 // SetState puts a clip back, as State gave it.
@@ -37,6 +38,7 @@ func (a *Action) SetState(s ClipState) {
 	a.WindUp, a.Strike, a.Recover, a.Hit = s.WindUp, s.Strike, s.Recover, s.Hit
 	a.Keys, a.Full, a.Blend = append([]Key(nil), s.Keys...), s.Full, s.Blend
 	a.FP = append([]Key(nil), s.FP...)
+	a.Hold = s.Hold
 	a.derive()
 }
 
@@ -338,10 +340,30 @@ func (a *Action) SetFull(full bool) error {
 	return nil
 }
 
+// SetHold makes a new movement's clip that plays once hold its last pose
+// at the end, or not.
+func (a *Action) SetHold(hold bool) error {
+	switch {
+	case a.Loop:
+		return errors.New("a stance has no hold: it never ends")
+	case Moves[a.Name] != a:
+		return errors.New("a built-in action has no hold: the game ends it")
+	}
+	a.Hold = hold
+	return nil
+}
+
+// errNoHit is the answer to a change of a phase of a clip that does not
+// hit.
+var errNoHit = errors.New("this clip does not hit: it has no hit, wind-up or strike, only its end (ctrl 3)")
+
 // SetHit moves the hit to a time in the strike.
 func (a *Action) SetHit(t float64) error {
 	if a.Loop {
 		return errors.New("a stance has no hit")
+	}
+	if a.NoHit {
+		return errNoHit
 	}
 	t = toMS(t)
 	if t < a.WindUp-keyGap/2 || t > a.WindUp+a.Strike+keyGap/2 {
@@ -356,6 +378,9 @@ func (a *Action) SetHit(t float64) error {
 func (a *Action) EndWindUp(t float64) error {
 	if a.Loop {
 		return errors.New("a stance has no wind-up: it loops")
+	}
+	if a.NoHit {
+		return errNoHit
 	}
 	t = toMS(t)
 	end := cleanMS(a.WindUp + a.Strike)
@@ -372,6 +397,9 @@ func (a *Action) EndWindUp(t float64) error {
 func (a *Action) EndStrike(t float64) error {
 	if a.Loop {
 		return errors.New("a stance has no strike: it loops")
+	}
+	if a.NoHit {
+		return errNoHit
 	}
 	t = toMS(t)
 	length := cleanMS(a.Length())
@@ -394,12 +422,16 @@ func (a *Action) EndAt(t float64) error {
 	if f := len(a.FP); f >= 2 {
 		fpLeast = a.FP[f-2].At + keyGap
 	}
-	if a.Loop {
+	if a.Loop || a.NoHit {
+		what := "a stance's loop"
+		if a.NoHit {
+			what = "the clip"
+		}
 		if n < 2 || t < a.Keys[n-2].At+keyGap-keyGap/2 {
-			return errors.New("a stance's loop ends after its last key but one")
+			return fmt.Errorf("%s ends after its last key but one", what)
 		}
 		if t < fpLeast-keyGap/2 {
-			return errors.New("a stance's loop ends after its first-person block's last key but one")
+			return fmt.Errorf("%s ends after its first-person block's last key but one", what)
 		}
 		a.Keys[n-1].At = t
 		a.endFP()

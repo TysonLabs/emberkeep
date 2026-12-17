@@ -97,6 +97,23 @@ func TestAnActionPlaysAgainAfterItsRest(t *testing.T) {
 	}
 }
 
+// A long hit-stop from an accepted -data effects file can leave a built-in
+// action running at the nominal repeat boundary. The boundary must not cut
+// it short; Start has always refused while an action is still running.
+func TestARepeatDoesNotStopAnActionStillInProgress(t *testing.T) {
+	c := newClip(pose.Motions["slash"], pose.Standard)
+	mo := moment{anim: pose.Animator{Body: pose.Standard}}
+	if !mo.anim.Start(pose.Slash) {
+		t.Fatal("the slash does not start")
+	}
+	mo.anim.Advance(pose.Input{Ground: true}, 0.1)
+	mo.anim.Advance(pose.Input{Ground: true}, 0.1)
+	c.step(&mo, c.period, 0)
+	if act, _, _, since := mo.anim.Acting(); act != pose.Slash || math.Abs(since-0.2) > nearly {
+		t.Errorf("the repeat boundary restarted %v at %v; want the running slash at 0.2", act, since)
+	}
+}
+
 func TestAStanceCycleKeepsItsExactMillisecondLength(t *testing.T) {
 	was := pose.Ready.State()
 	t.Cleanup(func() { pose.Ready.SetState(was) })
