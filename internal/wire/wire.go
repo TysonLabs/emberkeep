@@ -190,11 +190,11 @@ func Append(dst []byte, m any) ([]byte, error) {
 		dst = reals(u(append(dst, tEntered), zig(m.World)), m.At[0], m.At[1], m.At[2], m.Yaw)
 		return u(dst, zig(m.Chunks)), nil
 	case proto.Strike:
-		return reals(u(append(dst, tStrike), zig(m.Skill)), m.Yaw), nil
+		return u(reals(u(append(dst, tStrike), zig(m.Skill)), m.Yaw), uint64(m.Seed)), nil
 	case proto.Stanced:
 		return append(u(append(dst, tStanced), zig(m.Who)), flag(m.Fighting)), nil
 	case proto.Blow:
-		return u(u(append(dst, tBlow), zig(m.Who)), zig(m.Skill)), nil
+		return u(u(u(append(dst, tBlow), zig(m.Who)), zig(m.Skill)), uint64(m.Seed)), nil
 	case proto.Thing:
 		dst = reals(u(u(append(dst, tThing), zig(m.ID)), zig(m.Kind)), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw)
 		return reals(u(u(dst, zig(m.Health)), zig(m.Most)), m.Since), nil
@@ -354,11 +354,11 @@ func Parse(b []byte) (any, error) {
 	case tEntered:
 		m = proto.Entered{World: r.int(), At: r.place(), Yaw: r.real(), Chunks: r.int()}
 	case tStrike:
-		m = proto.Strike{Skill: r.int(), Yaw: r.real()}
+		m = proto.Strike{Skill: r.int(), Yaw: r.real(), Seed: uint32(min(r.uint(), math.MaxUint32))}
 	case tStanced:
 		m = proto.Stanced{Who: r.int(), Fighting: r.flag()}
 	case tBlow:
-		m = proto.Blow{Who: r.int(), Skill: r.int()}
+		m = proto.Blow{Who: r.int(), Skill: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
 	case tThing:
 		m = proto.Thing{ID: r.int(), Kind: r.int(), Pos: r.place(), Yaw: r.real(), Health: r.int(), Most: r.int(), Since: r.real()}
 	case tHurt:

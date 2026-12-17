@@ -146,10 +146,15 @@ type viewer struct {
 	// telegraph shows a creature's bite as the game's ground telegraph
 	// (-telegraph), in place of the red mark of its reach.
 	telegraph bool
+	// counts shows the effect counts overlay (X, -counts).
+	counts bool
 
 	dataTrouble string  // a mistake in the -data folder, until it is mended
 	dataNote    float64 // seconds the window still says the -data folder was read
 }
+
+// startCounts opens the window with the effect counts overlay (-counts).
+var startCounts bool
 
 // devData is the folder -data names, or nil.
 var devData *datadir.Dir
@@ -361,6 +366,9 @@ func (v *viewer) keys() {
 		// is laid out again, so what is in the air is thrown again.
 		impact.SetQuality(impact.Quality((int(impact.CurrentQuality()) + 1) % 3)) // High, Low, Off
 		v.preview(v.fx)
+	}
+	if !mod && rl.IsKeyPressed(rl.KeyX) && v.fx.on {
+		v.counts = !v.counts
 	}
 	if rl.IsKeyPressed(rl.KeyM) && (v.fx.on || v.view != thirdView) { // reduced motion changes the hit and first person
 		fx := v.fx
@@ -807,6 +815,7 @@ var helpColumns = [2][]string{{
 	"G  the ground, with E",
 	"M  reduced motion, with E",
 	"Q  effects quality: high, low, off, with E",
+	"X  effect counts against their caps, with E",
 	"V  first person, side by side, third",
 	"O  the safe areas, in first person",
 }}
@@ -861,7 +870,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		return err
 	}
 	defer puffs.Unload()
-	v := &viewer{dir: dir, asked: asked, sun: sun, cam: homeCamera, hold: ownItems, fx: fx, frames: &puffs, pictures: pictures}
+	v := &viewer{dir: dir, asked: asked, sun: sun, cam: homeCamera, hold: ownItems, fx: fx, frames: &puffs, pictures: pictures, counts: startCounts}
 	if skeleton {
 		v.bones = 2
 	}
@@ -1019,7 +1028,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 				at = shook(from, at, side, up)
 			}
 		case act != nil && m.Kind != nil:
-			s.extra = beastCues(m.Kind, since, v.beast.Shift(), v.telegraph)
+			s.extra = beastCues(m.Kind, since, v.beast.Shift(), v.telegraph, v.fx.block, v.fx.seed)
 			if v.telegraph {
 				st.paint(groundColour(v.fx.block))
 			}
@@ -1077,6 +1086,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			v.drawTune()
 			v.words()
 			v.readout()
+			v.drawCounts()
 			v.drawBar()
 		}
 		rl.EndDrawing()

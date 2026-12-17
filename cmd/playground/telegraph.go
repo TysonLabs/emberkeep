@@ -9,9 +9,11 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -92,7 +94,7 @@ func checkTelegraph(k *creature.Kind, motion string) error {
 // beastCues draws what shows with a creature's attack since seconds into
 // it, when its middle is shift blocks along: the open cue's stars, and
 // with telegraph its ground telegraph. Nil is nothing to draw.
-func beastCues(k *creature.Kind, since, shift float64, telegraphed bool) func(rl.Camera3D) {
+func beastCues(k *creature.Kind, since, shift float64, telegraphed bool, ground world.BlockID, seed uint32) func(rl.Camera3D) {
 	a := k.Attack
 	if a == nil {
 		return nil
@@ -100,12 +102,46 @@ func beastCues(k *creature.Kind, since, shift float64, telegraphed bool) func(rl
 	show := creature.StarsShow(since-a.WindUp, since-a.OpenEnd)
 	turn := math.Max(0, since-a.WindUp) / creature.StarsTurn
 	tg := []telegraph.Telegraph{attackTelegraph(k)}
+	thrown := creatureThrown(k, since, ground, seed)
 	return func(l rl.Camera3D) {
+		if thrown != nil {
+			thrown.DrawThrown(l, nil)
+		}
 		if telegraphed {
 			telegraph.Draw(tg, since)
 		}
 		figure.DrawStars([3]float64{shift + k.Over[0], k.Over[1], 0}, show, turn, l.Position)
 	}
+}
+
+// creatureThrown gives what a creature's attack has thrown up since
+// seconds into it, as the game throws it when the attack lands (#204):
+// the Sproutling's landing in the middle of its circle, the Cinderhound's
+// skid where its travel ends, sprayed back. It is worked out from the hit
+// each time, so any moment shows the same. Nil before the hit, and for an
+// attack that throws nothing yet.
+func creatureThrown(k *creature.Kind, since float64, ground world.BlockID, seed uint32) *impact.Effects {
+	a := k.Attack
+	var m impact.Move
+	switch a.ID {
+	case proto.SeedlingHop:
+		m = impact.MoveSproutlingLand
+	case proto.EmberLunge:
+		m = impact.MoveCinderhoundSkid
+	default:
+		return nil
+	}
+	if since < a.WindUp {
+		return nil
+	}
+	at := [3]float64{leapOf(a), 0, 0}
+	var e impact.Effects
+	e.Emit(impact.Hit{Move: m, Seed: impact.HitSeed(int64(seed), int64(m)), At: at, From: at,
+		Ground: func(float64, float64) world.BlockID { return ground }})
+	for t := a.WindUp; t < since-nearly; t += tick {
+		e.Pass(math.Min(tick, since-t))
+	}
+	return &e
 }
 
 // attackMoments are the names -at takes for the moments of an attack.

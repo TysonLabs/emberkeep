@@ -65,7 +65,6 @@ func newClipWith(m pose.Motion, body pose.Body, fx preview) *clip {
 		c.period = int(math.Ceil(p/tick - nearly))
 	}
 	first := moment{anim: pose.Animator{Body: body}, struck: neverStruck}
-	first.thrown.Seed(fx.seed)
 	first.anim.Settle(m)
 	c.saves = []moment{first}
 	c.now = first.clone()
@@ -123,6 +122,17 @@ func (c *clip) advance(mo *moment, at, dt float64) {
 	mo.anim.Advance(in, mo.felt.Pass(dt))
 	if _, _, _, now := mo.anim.Acting(); act != nil && act.Lands(was, now) {
 		c.fx.land(mo, act)
+	}
+	// A dodge roll puffs at its start and its end (#204).
+	if c.m.Through {
+		before := in.Roll
+		after := c.m.Loop(at + dt).Roll
+		switch {
+		case before == 0 && after > 0:
+			c.fx.dodge(mo, true)
+		case before > 0 && after == 0:
+			c.fx.dodge(mo, false)
+		}
 	}
 	mo.thrown.Pass(dt)
 	mo.glows.Pass(dt)

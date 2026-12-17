@@ -33,11 +33,27 @@ type settings struct {
 	// card: "Ready to spar?" then starts wave 1 at once and offers "How to
 	// play". It is kept on this computer, for every world and server.
 	SeenSparringCard bool `json:"seen_sparring_card"`
+	// Effects is the effects quality: "high", "low" or "off" (#204). It is
+	// left out of the file until it is chosen; a file without it gives
+	// the default, High.
+	Effects string `json:"effects,omitempty"`
+}
+
+// quality gives the effects quality the settings pick: High for one that
+// is missing or not known.
+func (s settings) quality() impact.Quality {
+	q, err := impact.ParseQuality(s.Effects)
+	if err != nil {
+		return impact.High
+	}
+	return q
 }
 
 const cameraViewDescription = "The view you play in. V switches it too, and the next game starts in the view you used last."
 
 const screenShakeDescription = "Shakes the view a little when big hits land."
+
+const effectsDescription = "How much dust, debris and sparks the hits throw up. Low or Off can help a slow computer."
 
 const reducedMotionDescription = "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
 
@@ -93,6 +109,7 @@ const (
 	setReducedMotion = iota
 	setScreenShake
 	setCameraView
+	setEffects
 	settingRows
 )
 
@@ -165,33 +182,81 @@ func (g *game) setCameraView(third bool) {
 // view as the Camera view setting.
 func (g *game) pressV() { g.setCameraView(!g.third) }
 
-// pick sets the setting on the row: second is On, or Third person.
-func (g *game) pick(row int, second bool) {
-	switch row {
-	case setCameraView:
-		g.setCameraView(second)
-	case setScreenShake:
-		g.setScreenShake(second)
-	default:
-		g.setReducedMotion(second)
+// setEffects picks the effects quality, puts it in use at once and keeps
+// the choice.
+func (g *game) setEffects(q impact.Quality) {
+	impact.SetQuality(q)
+	if g.settings.quality() == q && g.settings.Effects != "" {
+		return
+	}
+	g.settings.Effects = q.String()
+	if err := saveSettings(g.keepAt, g.settings); err != nil {
+		glog.Printf("could not keep the settings: %v", err)
 	}
 }
 
-// picked gives the setting on the row: true is On, or Third person.
-// Screen shake shows Off while reduced motion is on.
-func (g *game) picked(row int) bool {
+// choices gives the buttons of a row, left to right.
+func choices(row int) []string {
 	switch row {
 	case setCameraView:
-		return g.settings.ThirdPerson
-	case setScreenShake:
-		return g.shakes()
+		return []string{"First person", "Third person"}
+	case setEffects:
+		return []string{"High", "Low", "Off"}
 	}
-	return g.settings.ReducedMotion
+	return []string{"Off", "On"}
+}
+
+// pick sets the setting on a row with two buttons: second is On, or
+// Third person.
+func (g *game) pick(row int, second bool) {
+	i := 0
+	if second {
+		i = 1
+	}
+	g.pickChoice(row, i)
+}
+
+// pickChoice sets the setting on the row to its button i, from the left.
+func (g *game) pickChoice(row, i int) {
+	switch row {
+	case setCameraView:
+		g.setCameraView(i == 1)
+	case setScreenShake:
+		g.setScreenShake(i == 1)
+	case setEffects:
+		g.setEffects(impact.Quality(i)) // High, Low, Off, as the buttons
+	default:
+		g.setReducedMotion(i == 1)
+	}
+}
+
+// picked gives the setting on a row with two buttons: true is On, or
+// Third person. Screen shake shows Off while reduced motion is on.
+func (g *game) picked(row int) bool { return g.chosen(row) == 1 }
+
+// chosen gives the button of the row that is chosen, from the left.
+func (g *game) chosen(row int) int {
+	on := false
+	switch row {
+	case setCameraView:
+		on = g.settings.ThirdPerson
+	case setScreenShake:
+		on = g.shakes()
+	case setEffects:
+		return int(g.settings.quality())
+	default:
+		on = g.settings.ReducedMotion
+	}
+	if on {
+		return 1
+	}
+	return 0
 }
 
 // pressSettings moves the Settings pane by the keys: Up, Down and Tab move
 // between settings, passing over one that cannot change now, Left and
-// Right pick Off or On, and Enter or Space changes the setting.
+// Right pick the button to the left or the right (Off or On), and Enter
+// or Space picks the next, round to the first.
 func (g *game) pressSettings(k menuKeys) {
 	v := &g.menu.set
 	step := func(by int) {
@@ -207,11 +272,11 @@ func (g *game) pressSettings(k menuKeys) {
 	case k.down || k.next:
 		step(1)
 	case k.left:
-		g.pick(v.row, false)
+		g.pickChoice(v.row, max(0, g.chosen(v.row)-1))
 	case k.right:
-		g.pick(v.row, true)
+		g.pickChoice(v.row, min(len(choices(v.row))-1, g.chosen(v.row)+1))
 	case k.choose || k.space:
-		g.pick(v.row, !g.picked(v.row))
+		g.pickChoice(v.row, (g.chosen(v.row)+1)%len(choices(v.row)))
 	}
 }
 
@@ -221,6 +286,8 @@ const (
 	settingTall   = 72
 	settingButton = 96
 	viewButton    = 150 // "First person" and "Third person"
+	// settingColumnGap is the space between the two columns of settings.
+	settingColumnGap = 32
 )
 
 // drawSettings draws the Settings pane.
@@ -233,10 +300,26 @@ func (s *scene) drawSettings(g *game) {
 		return
 	}
 	left, top := p.X+codexEdge, p.Y+codexHead+20
-	wide := min(float32(settingWide), p.W-2*codexEdge)
+	// Two columns: the groups go down the first and, when the next would
+	// not fit above the pane's foot, on at the top of the second.
+	wide := min(float32(settingWide), (p.W-2*codexEdge-settingColumnGap)/2)
+	foot := p.Y + p.H - codexEdge
 	y := top
+	// tall gives the height a row takes, its heading and words under it
+	// with it.
+	tall := func(heading, about string) float32 {
+		h := float32(settingTall + 10 + 24)
+		if heading != "" {
+			h += 36
+		}
+		lines := ui.Wrap(about, wide-8, func(t string) float32 { return k.Measure(t, ui.Body, ui.Plain) })
+		return h + float32(len(lines))*float32(ui.Body)*1.35
+	}
 	// A row with no heading goes under the one before, in its group.
-	row := func(heading string, at int, name, first, second string, button float32, about string) {
+	row := func(heading string, at int, name string, button float32, about string) {
+		if heading != "" && y > top && y+tall(heading, about) > foot {
+			left, y = left+wide+settingColumnGap, top
+		}
 		r := ui.Rect{X: left, Y: y, W: wide, H: settingTall}
 		if heading != "" {
 			k.Label(left, y, heading, ui.Heading, ui.Display, ui.Gold)
@@ -253,26 +336,26 @@ func (s *scene) drawSettings(g *game) {
 			words = ui.TextDim
 		}
 		k.Label(r.X+20, r.Y+(r.H-float32(ui.Item))/2-2, name, ui.Item, ui.Strong, words)
-		on := g.picked(at)
+		names := choices(at)
+		on := g.chosen(at)
 		ring := m.keys && m.set.row == at && can
-		b := ui.Rect{X: r.X + r.W - 16 - 2*button - 8, Y: r.Y + (r.H-ui.ButtonHeight)/2, W: button, H: ui.ButtonHeight}
-		if k.ChoiceIf(b, first, chosenKind(!on), can, ring && !on) {
-			m.keys = false
-			m.set.row = at
-			g.pick(at, false)
-		}
-		b.X += button + 8
-		if k.ChoiceIf(b, second, chosenKind(on), can, ring && on) {
-			m.keys = false
-			m.set.row = at
-			g.pick(at, true)
+		n := float32(len(names))
+		b := ui.Rect{X: r.X + r.W - 16 - n*button - (n-1)*8, Y: r.Y + (r.H-ui.ButtonHeight)/2, W: button, H: ui.ButtonHeight}
+		for i, name := range names {
+			if k.ChoiceIf(b, name, chosenKind(on == i), can, ring && on == i) {
+				m.keys = false
+				m.set.row = at
+				g.pickChoice(at, i)
+			}
+			b.X += button + 8
 		}
 		y = r.Y + r.H + 10
 		y += k.Lines(left+4, y, wide-8, about, ui.Body, ui.Plain, ui.TextDim) + 24
 	}
-	row("MOTION", setReducedMotion, "Reduced motion", "Off", "On", settingButton, reducedMotionDescription)
-	row("", setScreenShake, "Screen shake", "Off", "On", settingButton, screenShakeDescription)
-	row("CAMERA", setCameraView, "Camera view", "First person", "Third person", viewButton, cameraViewDescription)
+	row("MOTION", setReducedMotion, "Reduced motion", settingButton, reducedMotionDescription)
+	row("", setScreenShake, "Screen shake", settingButton, screenShakeDescription)
+	row("CAMERA", setCameraView, "Camera view", viewButton, cameraViewDescription)
+	row("GRAPHICS", setEffects, "Effects", settingButton, effectsDescription)
 	k.Label(left+4, y, "More settings are coming.", ui.Body, ui.Plain, ui.TextDim)
 	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {arrows: []ui.Arrow{ui.ArrowUp, ui.ArrowDown}, words: "Move"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Change"}, {key: "Enter", words: "Change"}, {key: "Mouse", words: "Click"}})
 }

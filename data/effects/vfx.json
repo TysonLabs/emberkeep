@@ -1,5 +1,5 @@
 {
-  "$schema_version": 1,
+  "$schema_version": 2,
   "shake": {
     "side_hz": 23,
     "up_hz": 17
@@ -18,17 +18,5 @@
     "stage_1_most_parts": 2,
     "stage_2_most_parts": 4,
     "lift_blocks": 0.01
-  },
-  "quality": {
-    "low": {
-      "debris_per_hit_most": 5,
-      "debris_most": 20,
-      "dust_most": 12
-    },
-    "off": {
-      "debris_per_hit_most": 0,
-      "debris_most": 0,
-      "dust_most": 4
-    }
   }
 }

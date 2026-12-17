@@ -1,87 +1,42 @@
 {
-  "$schema_version": 1,
+  "$schema_version": 2,
   "kinds": {
     "light": {
       "hold_ms": 50,
       "shake_px": 2,
       "shake_ms": 90,
-      "pieces": 0,
-      "puffs": 2,
       "flash_ms": 0
     },
     "heavy": {
       "hold_ms": 80,
       "shake_px": 5,
       "shake_ms": 160,
-      "pieces": 0,
-      "puffs": 2,
       "flash_ms": 0
     },
     "ground": {
       "hold_ms": 80,
       "shake_px": 6,
       "shake_ms": 200,
-      "pieces": 12,
-      "puffs": 4,
       "flash_ms": 150
     },
     "stone": {
       "hold_ms": 0,
       "shake_px": 1,
       "shake_ms": 60,
-      "pieces": 0,
-      "puffs": 0,
       "flash_ms": 0
     },
     "creature": {
       "hold_ms": 0,
       "shake_px": 3,
       "shake_ms": 120,
-      "pieces": 0,
-      "puffs": 0,
       "flash_ms": 0
     },
     "crystal": {
       "hold_ms": 0,
       "shake_px": 0,
       "shake_ms": 0,
-      "pieces": 0,
-      "puffs": 0,
       "flash_ms": 0
     }
-  },
-  "debris": {
-    "life_ms": 700,
-    "whole_ms": 450,
-    "gravity_blocks_s2": 20,
-    "out_blocks_s": [
-      2,
-      4
-    ],
-    "up_blocks_s": [
-      2,
-      3
-    ],
-    "spread_radians": 0.6,
-    "sizes_blocks": [
-      0.15625,
-      0.21875,
-      0.28125
-    ],
-    "spin_turns_s": 1.5,
-    "bounce_share": 0.3,
-    "edge_shade": 0.55,
-    "most": 64
-  },
-  "dust": {
-    "life_ms": 500,
-    "rise_blocks": 0.3,
-    "size_blocks": [
-      0.8,
-      1.2
-    ],
-    "spread_blocks": 0.6,
-    "most": 32
   },
   "flash": {
     "opacity": 0.35,

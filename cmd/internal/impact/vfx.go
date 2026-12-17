@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/data"
@@ -14,12 +13,14 @@ import (
 // The effect numbers that are not tuned per kind of hit, in
 // data/effects/vfx.json: how fast the view's shake turns, how white a
 // struck thing flashes and how fast it rocks, how high the ground flash
-// and the cracks lie, how deep a crack shows, and the caps of each
-// effects quality. Each name ends in its unit. See "Effect settings" in
+// and the cracks lie, and how deep a crack shows. The caps of each effects
+// quality are in emitters.json. Each name ends in its unit. See "Effect settings" in
 // docs/animation.md, and issue #207.
 
 // vfxVersion is the version of vfx.json this code reads.
-const vfxVersion = 1
+// Version 2 (#204) moved the caps of each effects quality to
+// emitters.json.
+const vfxVersion = 2
 
 // VFX is the file data/effects/vfx.json.
 type VFX struct {
@@ -28,7 +29,6 @@ type VFX struct {
 	Target      TargetLookFile  `json:"target"`
 	GroundFlash GroundFlashFile `json:"ground_flash"`
 	CrackDepth  CrackDepthFile  `json:"crack_depth"`
-	Quality     QualityFile     `json:"quality"`
 }
 
 // ShakeFile is how fast the shaken view turns: to the side and up and
@@ -63,23 +63,6 @@ type CrackDepthFile struct {
 	Stage1MostParts  int     `json:"stage_1_most_parts"` // the first picture, up to this depth
 	Stage2MostParts  int     `json:"stage_2_most_parts"` // the second, up to this; the third past it
 	LiftBlocks       float64 `json:"lift_blocks"`        // above the block's top
-}
-
-// QualityFile is the caps of each effects quality below High. High is
-// the numbers of impact.json as they are (debris.most, dust.most and each
-// kind's pieces). The flash and the cracks show at every quality: the
-// cracks stand for the chips the ground takes, which are always there.
-type QualityFile struct {
-	Low QualityCaps `json:"low"`
-	Off QualityCaps `json:"off"`
-}
-
-// QualityCaps caps what is thrown up at one quality. Each cap only ever
-// lowers the number in impact.json.
-type QualityCaps struct {
-	DebrisPerHitMost int `json:"debris_per_hit_most"` // pieces one hit throws up
-	DebrisMost       int `json:"debris_most"`         // pieces at once
-	DustMost         int `json:"dust_most"`           // puffs at once
 }
 
 // ReadVFX reads a vfx.json file. name is for messages.
@@ -139,14 +122,6 @@ func (v *VFX) check() error {
 		problems = append(problems, "crack_depth.stage_1_most_parts is above crack_depth.stage_2_most_parts")
 	}
 	amount("crack_depth.lift_blocks", c.LiftBlocks, 0, 0.5)
-	for _, q := range []struct {
-		name string
-		c    QualityCaps
-	}{{"quality.low", v.Quality.Low}, {"quality.off", v.Quality.Off}} {
-		count(q.name+".debris_per_hit_most", q.c.DebrisPerHitMost, 0, 1000)
-		count(q.name+".debris_most", q.c.DebrisMost, 0, 1000)
-		count(q.name+".dust_most", q.c.DustMost, 0, 1000)
-	}
 	if len(problems) > 0 {
 		return errors.New(strings.Join(problems, "; "))
 	}
@@ -177,22 +152,6 @@ func BuiltInVFX() (VFX, error) {
 	return ReadVFX("vfx.json", b)
 }
 
-// caps gives the caps of the quality in use: pieces a hit throws up,
-// pieces at once and puffs at once. At High they are impact.json's.
-func caps() (perHit, pieces, puffs int) {
-	perHit, pieces, puffs = math.MaxInt, maxPieces, maxPuffs
-	var c QualityCaps
-	switch quality {
-	case Low:
-		c = tunedVFX.Quality.Low
-	case EffectsOff:
-		c = tunedVFX.Quality.Off
-	default:
-		return perHit, pieces, puffs
-	}
-	return c.DebrisPerHitMost, min(pieces, c.DebrisMost), min(puffs, c.DustMost)
-}
-
 // File is one file of data/effects: read strictly, and put in use only
 // once every file read is good. Files lists them all; a lane that adds a
 // file of its own (lights, carving, debris, breakables) adds it there, so
@@ -214,6 +173,10 @@ var Files = []File{
 	{"vfx.json", func(path string, b []byte) (func(), error) {
 		v, err := ReadVFX(path, b)
 		return func() { UseVFX(v) }, err
+	}},
+	{"emitters.json", func(path string, b []byte) (func(), error) {
+		f, err := ReadEmitters(path, b)
+		return func() { UseEmitters(f) }, err
 	}},
 }
 

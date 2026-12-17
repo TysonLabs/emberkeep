@@ -16,12 +16,12 @@ type face struct {
 	light float64
 }
 
-// pieceFaces gives the six faces of a piece of debris of a size, at a
-// place, turned by degrees about an axis. A face is lit as the land is:
+// boxFaces gives the six faces of a piece of debris or a splinter of a
+// size (across, up, along), at a place, turned by degrees about an axis. A face is lit as the land is:
 // the sky's light, and the sun's on a face that looks at it, as a share of
 // what the top of the ground gets, so a face looking up shows the piece's
 // own colour and the others are darker.
-func pieceFaces(at [3]float64, size, turn float64, axis [3]float32) [6]face {
+func boxFaces(at [3]float64, size [3]float64, turn float64, axis [3]float32) [6]face {
 	r := turning(turn, axis)
 	sun, sky, direct := mesh.Sun()
 	bright := func(n [3]float64) float64 {
@@ -29,7 +29,7 @@ func pieceFaces(at [3]float64, size, turn float64, axis [3]float32) [6]face {
 		return float64(lum(sky)) + float64(lum(direct))*d
 	}
 	top := bright([3]float64{0, 1, 0})
-	half := size / 2
+	half := [3]float64{size[0] / 2, size[1] / 2, size[2] / 2}
 	var out [6]face
 	for i, n := range [6][3]float64{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}} {
 		// u and v lie in the face, with u × v = n, so the corners go round
@@ -40,7 +40,7 @@ func pieceFaces(at [3]float64, size, turn float64, axis [3]float32) [6]face {
 		for k, s := range [4][2]float64{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}} {
 			var local [3]float64
 			for a := range local {
-				local[a] = half * (n[a] + s[0]*u[a] + s[1]*v[a])
+				local[a] = half[a] * (n[a] + s[0]*u[a] + s[1]*v[a])
 			}
 			w := r.apply(local)
 			corners[k] = rl.NewVector3(float32(at[0]+w[0]), float32(at[1]+w[1]), float32(at[2]+w[2]))

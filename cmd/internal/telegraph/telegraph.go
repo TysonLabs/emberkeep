@@ -100,3 +100,30 @@ func (t *Telegraph) Done(now float64) bool {
 func clamp(v, lo, hi float64) float64 { return math.Max(lo, math.Min(hi, v)) }
 
 func lerp(a, b, s float64) float64 { return a + (b-a)*s }
+
+// Active reports whether the telegraph shows at a time: from the start of
+// its wind-up to the end of its fade. Effects use it to keep out of the
+// way of an attack a player must read (spec vfx_destruction_v1.md,
+// section 4).
+func (t *Telegraph) Active(now float64) bool {
+	return now >= t.Start && !math.IsNaN(t.WindUp) && t.WindUp >= 0 && !t.Done(now)
+}
+
+// Covers reports whether a point on the ground, x and z in blocks, is in
+// the telegraph's shape while it shows at a time.
+func (t *Telegraph) Covers(now, x, z float64) bool {
+	return t.Active(now) && t.Shape.Contains(x, z)
+}
+
+// Contains reports whether a point on the ground, x and z in blocks, is in
+// the shape, its edge included.
+func (s *Shape) Contains(x, z float64) bool {
+	dx, dz := x-float64(s.At[0]), z-float64(s.At[2])
+	if s.Form == Circle {
+		r := float64(s.Radius)
+		return dx*dx+dz*dz <= r*r
+	}
+	cs, sn := math.Cos(float64(s.Facing)), math.Sin(float64(s.Facing))
+	u, v := dx*cs+dz*sn, -dx*sn+dz*cs
+	return u >= 0 && u <= float64(s.Length) && math.Abs(v) <= float64(s.Width)/2
+}

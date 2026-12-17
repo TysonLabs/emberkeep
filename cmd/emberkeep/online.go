@@ -149,6 +149,10 @@ type other struct {
 	yaw    float64    // the way the server last said they face
 	turned float64    // the way they are drawn facing
 	anim   pose.Animator
+	// skill and seed are those of their last blow, from Blow: what it
+	// throws up when it lands is scattered by the striker's seed.
+	skill int
+	seed  uint32
 }
 
 // tell asks the server for something.
@@ -211,6 +215,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			if o, s := g.others[e.Who], g.fight.Weapon().Pick(e.Skill); o != nil && s != nil {
 				o.fighting = true
 				o.anim.Start(s.Act)
+				o.skill, o.seed = e.Skill, e.Seed
 			}
 		case proto.Entered:
 			if g.enters(e) {
@@ -273,6 +278,26 @@ func (g *game) bodies() []build.Box {
 	return out
 }
 
+// otherActs moves another player's body on by dt seconds. When their blow
+// lands it throws up what it throws, from where they are drawn, with the
+// seed of their Blow: the same pieces their own game throws.
+func (g *game) otherActs(o *other, in pose.Input, dt float64) {
+	act, _, _, was := o.anim.Acting()
+	o.anim.Advance(in, dt)
+	if _, _, _, now := o.anim.Acting(); act == nil || !act.Lands(was, now) {
+		return
+	}
+	if o.skill > 0 {
+		long := 0.0
+		if w := g.fight.Weapon(); w != nil {
+			long = w.Length
+		}
+		g.slamLands(o.seed, g.coverAt(o.shown, o.turned, act, long), o.shown, o.turned)
+		return
+	}
+	g.swingLands(o.seed, o.shown, o.turned)
+}
+
 // follow is how fast another player is drawn moving to where the server
 // says they are, as a share of the way each second.
 const follow = 14
@@ -293,7 +318,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		o.turned = pose.Turn(o.turned, o.yaw, turnRate, dt)
 		sin, cos := math.Sincos(o.turned)
 		vx, vz := step[0]/dt, step[2]/dt
-		o.anim.Advance(pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Facing: o.turned}, dt)
+		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Facing: o.turned}, dt)
 		m := &models[0]
 		main, off := m.Weapon, m.Shield
 		if o.fighting {

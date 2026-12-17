@@ -227,8 +227,13 @@ type game struct {
 	stats  stats          // what the player has done, this game
 	menu   gameMenu       // the game menu Esc opens
 	blow   int            // the skill of the player's last blow: 0 the swing
-	cam    flycam.Camera  // the view; when walking it sits at the player's eye
-	flying bool           // the free camera instead of the player's body
+	// strikes counts the blows the player has started, and blowSeed is
+	// the seed of the last: it scatters what the blow throws up, and is
+	// sent with it so other games throw the same (#204). dodges counts
+	// the dodge rolls, for the seeds of their puffs.
+	strikes, blowSeed, dodges uint32
+	cam                       flycam.Camera // the view; when walking it sits at the player's eye
+	flying                    bool          // the free camera instead of the player's body
 
 	// settings are the player's choices, kept in the file keepAt between
 	// games. keepAt is "" for a picture or a measurement: nothing is saved.
@@ -630,6 +635,9 @@ func (g *game) tick(in physics.Input) {
 	g.to = eye(&g.player)
 	if !rolling && g.player.Rolling() > 0 {
 		g.stats.rolls++
+		g.dodged(true)
+	} else if rolling && g.player.Rolling() == 0 {
+		g.dodged(false)
 	}
 	if g.player.OnGround && !g.player.Swimming {
 		g.stats.walk(before, g.player.Pos)
@@ -693,15 +701,20 @@ func (g *game) animate(dt float64) {
 		in.LookUp = float64(g.cam.Pitch)
 	}
 	// The body holds while a hit lands. A slam that lands is felt in the
-	// ground, whether or not it hits anything.
+	// ground, whether or not it hits anything. A swing's blade tip chips
+	// the ground, unfelt.
 	act, _, _, was := g.anim.Acting()
 	g.anim.Advance(in, g.impact.Pass(dt))
-	if _, _, _, now := g.anim.Acting(); act != nil && g.blow > 0 && act.Lands(was, now) {
-		g.feel(impact.Ground)
-		shape := g.cover()
-		g.throw(impact.Ground, shape)
-		if shape != nil && len(shape.Squares) > 0 {
-			g.glow(impact.Ground, middle(shape))
+	if _, _, _, now := g.anim.Acting(); act != nil && act.Lands(was, now) && g.mode == fighting && !g.flying {
+		if g.blow > 0 {
+			g.feel(impact.Ground)
+			shape := g.cover()
+			g.slamLands(g.blowSeed, shape, g.player.Pos, g.turned)
+			if shape != nil && len(shape.Squares) > 0 {
+				g.glow(impact.Ground, middle(shape))
+			}
+		} else if g.player.OnGround {
+			g.swingLands(g.blowSeed, g.player.Pos, g.turned)
 		}
 	}
 	g.thrown.Pass(dt)
@@ -1122,6 +1135,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		win.Restore(winkeep.GamePath())
 		g.keepAt = settingsPath()
 		g.settings = loadSettings(g.keepAt)
+		impact.SetQuality(g.settings.quality())
 		g.third = g.third || g.settings.ThirdPerson // -third starts in third person whatever the setting
 		defer func() {
 			if err := winkeep.Save(winkeep.GamePath(), win.Kept()); err != nil {
