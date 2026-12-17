@@ -36,3 +36,30 @@ How playtesters report what they see, and what to try in the current build.
 - **The flash on release.** When a swing or a Shield slam fires, its gold
   outline on the ground flashes once. Aiming and then cancelling (right
   click or Esc) gives no flash.
+
+## How to try Sparring
+
+Sparring needs a server that runs it (protocol 4). Until the server's
+part is in a build, the screens can be checked as pictures (see
+"Sparring" in [the UI standards](ui.md)).
+
+- Go to the training grounds: T beside your hearth, then "Go to the
+  training grounds".
+- Walk into the gold ring round the dummy. The prompt says "[T] Spar".
+  Outside the ring it says "[T] Leave", as before.
+- Press T. "Ready to spar?" opens. The first time, Start shows the
+  teaching card, and Go! starts wave 1. Later, Start begins wave 1 at
+  once, and "How to play" shows the card again. Back to hearth or Esc
+  closes it.
+- During the run: check the "Wave N" banners, the wave dots, the
+  clean-dodge counter with its "+1" and "Nice moves!", and that "[T]"
+  shows no prompt and does nothing.
+- Let a creature take all your health. "Up you get!" shows, you sit
+  down (a placeholder pose), you cannot move or swing, and you get up on the edge of the ring with half health.
+  In co-op, your friends see you sit, with a heart and your name over you.
+- At the end: "Sparring done!" with 1 to 3 embers. Again starts a new run
+  with one press. Back to hearth leaves the run, and you stay in the
+  grounds.
+- Esc during a run: the menu has "Leave sparring" above Save and Exit.
+- Reduced motion: banners fade without sliding, and the embers do not
+  grow.

@@ -25,6 +25,10 @@ type settings struct {
 	// too, so the next game starts in the view the player last used and
 	// the Settings pane always shows the view they are in (#131).
 	ThirdPerson bool `json:"third_person"`
+	// SeenSparringCard says the player has seen the Sparring teaching
+	// card: "Ready to spar?" then starts wave 1 at once and offers "How to
+	// play". It is kept on this computer, for every world and server.
+	SeenSparringCard bool `json:"seen_sparring_card"`
 }
 
 const cameraViewDescription = "The view you play in. V switches it too, and the next game starts in the view you used last."

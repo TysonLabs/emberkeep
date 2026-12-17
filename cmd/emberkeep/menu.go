@@ -22,6 +22,7 @@ const (
 	rowAchievements
 	rowChallenges
 	rowSettings
+	rowLeaveSpar // only during a Sparring run
 	rowExit
 	menuRows
 )
@@ -37,6 +38,7 @@ var menuRow = [menuRows]struct {
 	rowAchievements: {"Achievements", ui.IconTrophy, true},
 	rowChallenges:   {"Challenges", ui.IconFlag, true},
 	rowSettings:     {"Settings", ui.IconGear, true},
+	rowLeaveSpar:    {"Leave sparring", ui.IconHome, true},
 	rowExit:         {"Save and Exit", ui.IconDoor, true},
 }
 
@@ -84,9 +86,9 @@ func playingWhere(join string) where {
 	return friends
 }
 
-// inMenu says whether a menu is open: the hearth's or the game's. The
-// player's body stays while one is.
-func (g *game) inMenu() bool { return g.at.menu || g.menu.open }
+// inMenu says whether a menu is open: the hearth's, the game's or a
+// Sparring screen. The player's body stays while one is.
+func (g *game) inMenu() bool { return g.at.menu || g.menu.open || g.sparUI.open() }
 
 // escape is what Esc does: it closes the innermost thing open, or opens
 // the menu.
@@ -106,6 +108,8 @@ func (g *game) escape() {
 		g.menu.asking, g.menu.row = false, rowExit
 	case g.menu.open:
 		g.closeGameMenu()
+	case g.sparUI.open():
+		g.sparBack()
 	case g.at.menu:
 		g.closeMenu()
 	default:
@@ -172,20 +176,35 @@ func (g *game) press(k menuKeys) {
 	}
 	switch {
 	case k.up || k.back:
-		m.row = nextRow(m.row, -1)
+		m.row = nextRow(m.row, -1, g.rowShown)
 	case k.down || k.next:
-		m.row = nextRow(m.row, 1)
+		m.row = nextRow(m.row, 1, g.rowShown)
 	case k.choose:
 		g.choose(m.row)
 	}
 }
 
-// nextRow gives the next row that works, one way or the other, round the
-// end. Rows not built yet are skipped.
-func nextRow(row, by int) int {
+// rowShown says whether a row of the menu shows: "Leave sparring" only
+// during a Sparring run.
+func (g *game) rowShown(row int) bool { return row != rowLeaveSpar || g.spar != nil }
+
+// shownRows counts the rows of the menu that show.
+func (g *game) shownRows() int {
+	n := 0
+	for i := 0; i < menuRows; i++ {
+		if g.rowShown(i) {
+			n++
+		}
+	}
+	return n
+}
+
+// nextRow gives the next row that works and shows, one way or the other,
+// round the end. Rows not built yet, and rows hidden, are skipped.
+func nextRow(row, by int, shown func(int) bool) int {
 	for i := 0; i < menuRows; i++ {
 		row = (row + by + menuRows) % menuRows
-		if menuRow[row].works {
+		if menuRow[row].works && shown(row) {
 			return row
 		}
 	}
@@ -194,7 +213,7 @@ func nextRow(row, by int) int {
 
 // choose does what a row is for.
 func (g *game) choose(row int) {
-	if row < 0 || row >= menuRows || !menuRow[row].works {
+	if row < 0 || row >= menuRows || !menuRow[row].works || !g.rowShown(row) {
 		return
 	}
 	g.menu.row = row
@@ -211,6 +230,9 @@ func (g *game) choose(row int) {
 		g.menu.pane = paneChallenges
 	case rowSettings:
 		g.openSettings()
+	case rowLeaveSpar:
+		g.sparLeave() // no end screen
+		g.closeGameMenu()
 	case rowExit:
 		g.menu.asking, g.menu.leave = true, false // Stay has the keys
 	}
@@ -273,11 +295,11 @@ const (
 	hintsBottom  = 36 // from the bottom of the screen to the hints' top
 )
 
-// menuRowHeight gives the height of a row, so that the menu fits a screen
-// of a height: 56 when there is room, never below 44.
-func menuRowHeight(screen float32) float32 {
-	room := min(menuTall, screen-menuMargin) - menuRowsTop - menuBottom - menuExitGap - (menuRows-1)*ui.RowGap
-	return max(menuRowLeast, min(ui.RowHeight, room/menuRows))
+// menuRowHeight gives the height of a row, so that a menu of rows rows
+// fits a screen of a height: 56 when there is room, never below 44.
+func menuRowHeight(screen float32, rows int) float32 {
+	room := min(menuTall, screen-menuMargin) - menuRowsTop - menuBottom - menuExitGap - float32(rows-1)*ui.RowGap
+	return max(menuRowLeast, min(ui.RowHeight, room/float32(rows)))
 }
 
 // drawGameMenu draws the menu, and the question over it when it is open.
@@ -302,8 +324,9 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 		s.drawSettings(g)
 		return
 	}
-	rowH := menuRowHeight(k.H())
-	tall := float32(menuRowsTop+menuBottom+menuExitGap) + menuRows*rowH + (menuRows-1)*ui.RowGap
+	rows := g.shownRows()
+	rowH := menuRowHeight(k.H(), rows)
+	tall := float32(menuRowsTop+menuBottom+menuExitGap) + float32(rows)*rowH + float32(rows-1)*ui.RowGap
 	r := ui.Rect{X: (k.W() - menuWide) / 2, Y: (k.H() - tall) / 2, W: menuWide, H: tall}
 	k.SolidFrame(r)
 	mid := r.X + r.W/2
@@ -316,6 +339,9 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 	k.Strip(ui.Rect{X: r.X + 40, Y: r.Y + 106, W: menuWide - 80, H: 32}, name, w.about(g.at.realm))
 	y := r.Y + menuRowsTop
 	for i := 0; i < menuRows; i++ {
+		if !g.rowShown(i) {
+			continue
+		}
 		if i == rowExit {
 			y += menuExitGap
 		}
