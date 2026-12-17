@@ -1,0 +1,1875 @@
+{
+  "model": "Ironbound",
+  "motion": "slam",
+  "view": "both",
+  "holds": {
+    "main_hand": "Arming sword",
+    "off_hand": "Keep shield"
+  },
+  "edge_vs_path_limit_deg": 15,
+  "warnings": [],
+  "frames": [
+    {
+      "ms": 0,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 82.348,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 82° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": null,
+        "edge_still": true,
+        "edge_words": "edge vs path: still",
+        "shield": "on screen",
+        "shield_on_screen_pct": 30.289,
+        "shield_height_from_top_pct": 40.642,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 30% of it",
+          "41% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": false,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": false,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 16.667,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 66.654,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 67° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 96.914,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 97° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 29.71,
+        "shield_height_from_top_pct": 40.842,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 30% of it",
+          "41% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 33.333,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 67.746,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 68° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 97.248,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 97° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 28.165,
+        "shield_height_from_top_pct": 41.37,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 28% of it",
+          "41% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 50,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 69.154,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 69° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 97.716,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 98° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 25.981,
+        "shield_height_from_top_pct": 42.116,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 26% of it",
+          "42% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 66.667,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 70.593,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 71° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 98.26,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 98° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 23.54,
+        "shield_height_from_top_pct": 43.106,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 24% of it",
+          "43% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 83.333,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 71.884,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 72° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 98.831,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 99° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 21.027,
+        "shield_height_from_top_pct": 44.122,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 21% of it",
+          "44% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 100,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 72.978,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 73° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 99.401,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 99° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 18.694,
+        "shield_height_from_top_pct": 45.06,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 19% of it",
+          "45% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 116.667,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 73.959,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 74° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 99.998,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 100° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 16.774,
+        "shield_height_from_top_pct": 45.832,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 17% of it",
+          "46% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 133.333,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 75.154,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 75° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 100.967,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 101° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 15.476,
+        "shield_height_from_top_pct": 46.356,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 15% of it",
+          "46% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 150,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 78.539,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 79° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": null,
+        "edge_still": true,
+        "edge_words": "edge vs path: still",
+        "shield": "on screen",
+        "shield_on_screen_pct": 14.997,
+        "shield_height_from_top_pct": 46.549,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 15% of it",
+          "47% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 166.667,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 43.944,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 44° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 98.73,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 99° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 15.397,
+        "shield_height_from_top_pct": 46.955,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 15% of it",
+          "47% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 183.333,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 33.832,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 34° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 98.5,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 99° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 16.447,
+        "shield_height_from_top_pct": 47.991,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 16% of it",
+          "48% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 200,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 33.251,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 33° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 98.723,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 99° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 17.928,
+        "shield_height_from_top_pct": 49.39,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 18% of it",
+          "49% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 216.667,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 34.378,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 34° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 99.097,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 99° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 19.584,
+        "shield_height_from_top_pct": 50.879,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 20% of it",
+          "51% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 233.333,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 37.102,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 37° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 99.635,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 100° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 21.101,
+        "shield_height_from_top_pct": 52.18,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 21% of it",
+          "52% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 250,
+      "phase": "wind-up",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 47.461,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 47° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 101.321,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 101° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 22.104,
+        "shield_height_from_top_pct": 53.012,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 22% of it",
+          "53% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 266.667,
+      "phase": "strike",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 68.517,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 69° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 96.272,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 96° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 22.364,
+        "shield_height_from_top_pct": 53.206,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 22% of it",
+          "53% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 283.333,
+      "phase": "strike",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 67.292,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 67° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 91.979,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 92° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 23.14,
+        "shield_height_from_top_pct": 53.632,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 23% of it",
+          "54% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 300,
+      "phase": "strike",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 66.276,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 66° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 90.471,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 90° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 24.809,
+        "shield_height_from_top_pct": 54.524,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 25% of it",
+          "55% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 316.667,
+      "phase": "strike",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 65.314,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 65° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 89.053,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 89° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 27.441,
+        "shield_height_from_top_pct": 55.865,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 27% of it",
+          "56% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 333.333,
+      "phase": "strike",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 65.091,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 65° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 87.656,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 88° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 31.136,
+        "shield_height_from_top_pct": 57.636,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 31% of it",
+          "58% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 350,
+      "phase": "strike",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 66.858,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 67° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 86.404,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 86° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 36.037,
+        "shield_height_from_top_pct": 59.823,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 36% of it",
+          "60% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 366.667,
+      "phase": "strike",
+      "hit": true,
+      "third_person": {
+        "edge_vs_path_deg": 38.471,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 38° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 91.498,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 91° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 39.923,
+        "shield_height_from_top_pct": 61.73,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 40% of it",
+          "62% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 383.333,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 128.79,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 129° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 91.603,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 92° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 38.275,
+        "shield_height_from_top_pct": 61.911,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 38% of it",
+          "62% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 400,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 130.484,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 130° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 91.745,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 92° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 36.845,
+        "shield_height_from_top_pct": 61.991,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 37% of it",
+          "62% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 416.667,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 131.913,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 132° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 91.952,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 92° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 35.664,
+        "shield_height_from_top_pct": 62.012,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 36% of it",
+          "62% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 433.333,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 133.004,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 133° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 92.294,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 92° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 34.746,
+        "shield_height_from_top_pct": 62.003,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 35% of it",
+          "62% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 450,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 133.782,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 134° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 92.991,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 93° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 34.101,
+        "shield_height_from_top_pct": 61.983,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 34% of it",
+          "62% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 466.667,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 134.255,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 134° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 95.29,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 95° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 33.734,
+        "shield_height_from_top_pct": 61.966,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 34% of it",
+          "62% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 483.333,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 134.384,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 134° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": null,
+        "edge_still": true,
+        "edge_words": "edge vs path: still",
+        "shield": "on screen",
+        "shield_on_screen_pct": 33.643,
+        "shield_height_from_top_pct": 61.954,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 34% of it",
+          "62% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 500,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 134.001,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 134° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 93.207,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 93° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 33.633,
+        "shield_height_from_top_pct": 61.711,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 34% of it",
+          "62% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 516.667,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 132.461,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 132° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 90.672,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 91° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 33.609,
+        "shield_height_from_top_pct": 61.153,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 34% of it",
+          "61% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 533.333,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 125.655,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 126° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 89.818,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 90° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 33.566,
+        "shield_height_from_top_pct": 60.319,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 34% of it",
+          "60% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 550,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 155.003,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 155° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 89.508,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 90° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 33.502,
+        "shield_height_from_top_pct": 59.249,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 34% of it",
+          "59% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 566.667,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 167.587,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 168° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 89.457,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 89° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 33.409,
+        "shield_height_from_top_pct": 57.981,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 33% of it",
+          "58% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 583.333,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 168.117,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 168° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 89.558,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 90° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 33.286,
+        "shield_height_from_top_pct": 56.556,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 33% of it",
+          "57% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 600,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 167.353,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 167° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 89.757,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 90° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 33.127,
+        "shield_height_from_top_pct": 55.014,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 50,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 33% of it",
+          "55% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 616.667,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 166.545,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 167° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 90.025,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 90° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 32.932,
+        "shield_height_from_top_pct": 53.392,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 33% of it",
+          "53% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 633.333,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 165.819,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 166° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 90.343,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 90° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 32.701,
+        "shield_height_from_top_pct": 51.729,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 33% of it",
+          "52% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 650,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 165.327,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 165° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 90.698,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 91° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 32.438,
+        "shield_height_from_top_pct": 50.063,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 32% of it",
+          "50% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 666.667,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 164.916,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 165° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 91.08,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 91° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 32.148,
+        "shield_height_from_top_pct": 48.43,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 32% of it",
+          "48% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 683.333,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 164.424,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 164° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 91.488,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 91° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 31.842,
+        "shield_height_from_top_pct": 46.867,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 32% of it",
+          "47% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 700,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 164.005,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 164° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 91.923,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 92° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 31.542,
+        "shield_height_from_top_pct": 45.425,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 32% of it",
+          "45% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 716.667,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 163.672,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 164° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 92.398,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 92° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 31.279,
+        "shield_height_from_top_pct": 44.158,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 31% of it",
+          "44% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 733.333,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 163.441,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 163° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 92.952,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 93° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 31.05,
+        "shield_height_from_top_pct": 43.058,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 31% of it",
+          "43% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 750,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 163.301,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 163° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 93.681,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 94° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 30.854,
+        "shield_height_from_top_pct": 42.156,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 31% of it",
+          "42% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 766.667,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 162.995,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 163° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 94.886,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 95° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 30.706,
+        "shield_height_from_top_pct": 41.482,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 31% of it",
+          "41% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 783.333,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 159.847,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 160° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 97.961,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 98° (over 15°)",
+        "shield": "on screen",
+        "shield_on_screen_pct": 30.622,
+        "shield_height_from_top_pct": 41.067,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 31% of it",
+          "41% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    },
+    {
+      "ms": 800,
+      "phase": "rest",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 110.661,
+        "edge_over_limit": true,
+        "edge_words": "edge vs path: 111° (over 15°)"
+      },
+      "first_person": {
+        "edge_vs_path_deg": null,
+        "edge_still": true,
+        "edge_words": "edge vs path: still",
+        "shield": "on screen",
+        "shield_on_screen_pct": 30.614,
+        "shield_height_from_top_pct": 40.942,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 31% of it",
+          "41% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ]
+    }
+  ]
+}

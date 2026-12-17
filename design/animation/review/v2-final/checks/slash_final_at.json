@@ -1,0 +1,215 @@
+{
+  "model": "Ironbound",
+  "motion": "slash",
+  "view": "both",
+  "holds": {
+    "main_hand": "Arming sword",
+    "off_hand": "Keep shield"
+  },
+  "edge_vs_path_limit_deg": 15,
+  "warnings": [],
+  "frames": [
+    {
+      "ms": 300,
+      "phase": "strike",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 13.638,
+        "edge_words": "edge vs path: 14°"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 14.613,
+        "edge_words": "edge vs path: 15°",
+        "shield": "on screen",
+        "shield_on_screen_pct": 21.348,
+        "shield_height_from_top_pct": 36.057,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 21% of it",
+          "36% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ],
+      "first_person_follows": [
+        "first person follows third-person ChestTwist -2 from key 4 (arm extends): set it in the first_person keys",
+        "first person follows third-person ChestLean 2 from key 4 (arm extends): set it in the first_person keys",
+        "first person follows third-person ShoulderUpR 10 from key 4 (arm extends): set it in the first_person keys"
+      ]
+    },
+    {
+      "ms": 320,
+      "phase": "strike",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 5.734,
+        "edge_words": "edge vs path: 6°"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 7.747,
+        "edge_words": "edge vs path: 8°",
+        "shield": "on screen",
+        "shield_on_screen_pct": 22.113,
+        "shield_height_from_top_pct": 36.382,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 22% of it",
+          "36% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ],
+      "first_person_follows": [
+        "first person follows third-person ChestTwist -8 from key 5 (hit: wrist snaps): set it in the first_person keys",
+        "first person follows third-person ChestLean 4 from key 5 (hit: wrist snaps): set it in the first_person keys"
+      ]
+    },
+    {
+      "ms": 332,
+      "phase": "strike",
+      "hit": true,
+      "third_person": {
+        "edge_vs_path_deg": 10.01,
+        "edge_words": "edge vs path: 10°"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 3.139,
+        "edge_words": "edge vs path: 3°",
+        "shield": "on screen",
+        "shield_on_screen_pct": 22.588,
+        "shield_height_from_top_pct": 36.586,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 23% of it",
+          "37% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ],
+      "first_person_follows": [
+        "first person follows third-person ChestTwist -8 from key 5 (hit: wrist snaps): set it in the first_person keys",
+        "first person follows third-person ChestLean 4 from key 5 (hit: wrist snaps): set it in the first_person keys"
+      ]
+    },
+    {
+      "ms": 370,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 3.23,
+        "edge_words": "edge vs path: 3°"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 2.11,
+        "edge_words": "edge vs path: 2°",
+        "shield": "on screen",
+        "shield_on_screen_pct": 32.159,
+        "shield_height_from_top_pct": 41.411,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 32% of it",
+          "41% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ],
+      "first_person_follows": [
+        "first person follows third-person ChestTwist -8 from key 5 (hit: wrist snaps): set it in the first_person keys",
+        "first person follows third-person ChestLean 4 from key 5 (hit: wrist snaps): set it in the first_person keys"
+      ]
+    },
+    {
+      "ms": 400,
+      "phase": "recovery",
+      "hit": false,
+      "third_person": {
+        "edge_vs_path_deg": 1.653,
+        "edge_words": "edge vs path: 2°"
+      },
+      "first_person": {
+        "edge_vs_path_deg": 2.641,
+        "edge_words": "edge vs path: 3°",
+        "shield": "on screen",
+        "shield_on_screen_pct": 35.85,
+        "shield_height_from_top_pct": 43.038,
+        "fist_hidden": true,
+        "fist_points_shown": 0,
+        "fist_points_tried": 75,
+        "fist_words": "fist hidden by the shield",
+        "shield_words": [
+          "shield on screen: 36% of it",
+          "43% of its height from the top"
+        ]
+      },
+      "feet": [
+        {
+          "side": "right",
+          "planted": true,
+          "slide_blocks": 0
+        },
+        {
+          "side": "left",
+          "planted": true,
+          "slide_blocks": 0
+        }
+      ],
+      "first_person_follows": [
+        "first person follows third-person ChestTwist -14 from key 6 (follow-through): set it in the first_person keys",
+        "first person follows third-person ChestLean 4 from key 6 (follow-through): set it in the first_person keys",
+        "first person follows third-person ShoulderUpR -5 from key 6 (follow-through): set it in the first_person keys"
+      ]
+    }
+  ]
+}
