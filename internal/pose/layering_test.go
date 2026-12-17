@@ -230,9 +230,10 @@ func TestAClipsOwnMaskWeighsItsBones(t *testing.T) {
 	}
 }
 
-// Through a dodge roll an attack keeps the bones its mask gives it: the
-// legs tuck into the ball, and the arm swings on as keyed.
-func TestAnAttackKeepsTheArmsThroughADodge(t *testing.T) {
+// A dodge roll takes the whole body (issue #202): with no crossfade into
+// the roll the attack snaps out, and the arms tuck into the ball with
+// the legs. The attack goes on, unseen.
+func TestADodgeTucksTheArmsOfAnAttack(t *testing.T) {
 	swing := swingClip(t)
 	useBlending(t, blendingOf(t, `{"$schema_version": 1, "masks": {"default": `+defaultMask(legBones)+`}, "crossfades": []}`))
 	in := Input{Forward: 9, Ground: true}
@@ -244,8 +245,11 @@ func TestAnAttackKeepsTheArmsThroughADodge(t *testing.T) {
 	in.Roll = 0.5 // the middle of the roll: fully tucked
 	a.Advance(in, 1.0/60)
 	p := a.Pose()
-	if want := 110 * math.Pi / 180; math.Abs(p.Arm[Right]-want) > 1e-12 {
-		t.Errorf("in the roll the arm is %v, want the swing's held %v", p.Arm[Right], want)
+	if math.Abs(p.Arm[Right]-0.9) > 1e-9 {
+		t.Errorf("in the roll the arm is %v, want the ball's 0.9", p.Arm[Right])
+	}
+	if act, _, _, _ := a.Acting(); act != swing {
+		t.Errorf("in the roll the action is %v, want the swing going on", act)
 	}
 	if math.Abs(p.Hip[Right]-1.45) > 1e-9 || math.Abs(p.Knee[Left]-2.1) > 1e-9 {
 		t.Errorf("in the roll the legs are %v, %v: they do not tuck", p.Hip[Right], p.Knee[Left])
@@ -452,6 +456,7 @@ func TestABlendingFileIsReadStrictly(t *testing.T) {
 		{`{"$schema_version": 1, "masks": {"default": ` + def + `}, "crossfades": [{"from": "wave", "to": "ready", "ms": 1}]}`, `from "wave"`},
 		{`{"$schema_version": 1, "masks": {"default": ` + def + `}, "crossfades": [{"from": "ready", "to": "run", "ms": 1}]}`, `to "run"`},
 		{`{"$schema_version": 1, "masks": {"default": ` + def + `}, "crossfades": [{"from": "walk", "to": "walk", "ms": 1}]}`, "no change"},
+		{`{"$schema_version": 1, "masks": {"default": ` + def + `}, "crossfades": [{"from": "roll", "to": "ready", "ms": 1}]}`, `from "roll"`},
 		{`{"$schema_version": 1, "masks": {"default": ` + def + `}, "crossfades": [{"from": "slash", "to": "ready"}]}`, `no "ms"`},
 		{`{"$schema_version": 1, "masks": {"default": ` + def + `}, "crossfades": [{"from": "slash", "to": "ready", "ms": 2001}]}`, "from 0 to 2000"},
 		{`{"$schema_version": 1, "masks": {"default": ` + def + `}, "crossfades": [{"from": "slash", "to": "ready", "ms": 1}, {"from": "slash", "to": "ready", "ms": 2}]}`, "twice"},
@@ -497,10 +502,10 @@ func TestABaseAndAChainPlay(t *testing.T) {
 	if in := c.Loop(Slash.Length() + 0.01); !in.Ready {
 		t.Errorf("after the slash the body is %+v", in)
 	}
-	// Over a dodge roll the roll goes with the action.
+	// Over a dodge roll the roll starts as the strike does.
 	r := Motions["slash"].OnBase(Motions["roll"])
-	if in := r.Loop(Slash.Length() / 2); math.Abs(in.Roll-0.5) > 1e-9 {
-		t.Errorf("half way through the slash the roll is %v", in.Roll)
+	if in := r.Loop(Slash.WindUp + RollTime/2); math.Abs(in.Roll-0.5) > 1e-9 {
+		t.Errorf("half way through the roll the roll is %v", in.Roll)
 	}
 }
 

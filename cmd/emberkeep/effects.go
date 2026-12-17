@@ -136,11 +136,12 @@ func bladeTip(body *figure.Figure) ([3]float64, bool) {
 }
 
 // swinging reports whether an animator is in a basic attack's swing at
-// the time its trail is laid.
+// the time its trail is laid. A dodge roll that takes the swing over
+// stops the trail with the tuck (#202).
 func (g *game) swinging(a *pose.Animator) bool {
 	act, _, _, since := a.Acting()
 	w := g.fight.Weapon()
-	return act != nil && w != nil && act == w.Basic.Act && impact.TrailLays(since)
+	return act != nil && w != nil && act == w.Basic.Act && impact.TrailLays(since) && !a.Tucked()
 }
 
 // followTrails moves the swings' trails on by dt seconds: the player's

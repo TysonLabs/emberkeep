@@ -859,7 +859,14 @@ go run ./cmd/playground -motion ready -then walk -data ~/emberkeep-data
 - `-base NAME` lays the clip over a movement in place of standing: stand,
   walk, run, sprint, back, strafe, jump, fall, land, roll or `dodge` (the
   roll). The body is in fighting mode, as for the attack alone. Over a
-  dodge roll, the roll goes from its start to its end with the action.
+  dodge roll, the roll starts as the action's strike starts (a third of
+  the way through a clip that does not hit) and lasts 420 ms, as the
+  game's roll does. The roll takes the whole body: the action
+  crossfades into the roll over the file's time to `roll` (80 ms) and
+  is not seen again. The roll starts before the hit, so it cancels the
+  hit, as in the game: the sheet marks the moment `CANCELLED` in place
+  of `HIT`, and `-effects` shows no hit (no pieces, no hold or shake,
+  no light). The swing's trail stops with the tuck.
 - `-then NAME` plays another movement when the first ends: an action, a
   stance or a movement such as `walk`. With `-base`, a next clip is laid
   over the same base. One playing is both parts and the rest after them.

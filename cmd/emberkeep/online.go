@@ -221,6 +221,14 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				o.anim.Start(s.Act)
 				o.skill, o.seed = e.Skill, e.Seed
 			}
+		case proto.BlowCancelled:
+			// The other player's dodge roll cancelled their blow before its
+			// hit: it ends here, and lands nothing in this game either.
+			if o := g.others[e.Who]; o != nil && o.seed == e.Seed {
+				if act, _, _, since := o.anim.Acting(); act != nil && since < act.HitTime() {
+					o.anim.Stop()
+				}
+			}
 		case proto.Entered:
 			if g.enters(e) {
 				// What was to be drawn again was of the old world.
