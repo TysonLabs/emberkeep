@@ -151,6 +151,13 @@ func rippleLift(t float64) float64 {
 	return 0
 }
 
+// liftAt gives how far one of this ripple's squares is lifted now. The
+// ripple may go faster than the configured speed so its farthest square
+// can finish by end_ms.
+func (w *ripple) liftAt(d float64) float64 {
+	return rippleLift(w.age - d/w.speed)
+}
+
 // LiftAt gives how far the ground's top at a point is lifted by a ripple
 // now, in blocks: what lies on it is lifted with it.
 func (e *Effects) LiftAt(x, z float64) float64 {
@@ -159,7 +166,7 @@ func (e *Effects) LiftAt(x, z float64) float64 {
 		w := &e.ripples[i]
 		for _, q := range w.squares {
 			if x >= float64(q.x) && x < float64(q.x+w.side) && z >= float64(q.z) && z < float64(q.z+w.side) {
-				lift = math.Max(lift, rippleLift(w.age-q.d/w.speed))
+				lift = math.Max(lift, w.liftAt(q.d))
 			}
 		}
 	}
@@ -571,9 +578,8 @@ func flatTurned(t rl.Texture2D, x, y, z, long, wide, turn float64, c rl.Color) {
 // drawRipple draws the lifted tops of a ripple's squares: each top in its
 // block's picture, with its sides, so no gap shows under it.
 func (e *Effects) drawRipple(w *ripple, tex rl.Texture2D) {
-	speed := tunedMarks.Ripple.SpeedBlocksS
 	for _, q := range w.squares {
-		lift := float32(rippleLift(w.age - q.d/speed))
+		lift := float32(w.liftAt(q.d))
 		if lift <= 0 || !q.block.Known() || q.block == world.Air {
 			continue
 		}

@@ -513,9 +513,17 @@ func TestTheRippleEndsBy620ms(t *testing.T) {
 		far = math.Max(far, q.d)
 	}
 	// The last square is still lifted just before it ends, and nothing
-	// is lifted after.
+	// is lifted after. The renderer uses the same accelerated clock as
+	// LiftAt; at the configured 12 blocks a second this far square would
+	// not have been reached yet.
 	own := (rp.UpMS + rp.DownMS + rp.BounceMS) / 1000
 	e.Pass(far/w.speed + 0.04)
+	if got := w.liftAt(far); got <= 0 {
+		t.Errorf("the rendered far square is lifted %v as the accelerated wave reaches it, want above zero", got)
+	}
+	if slow := rippleLift(w.age - far/rp.SpeedBlocksS); slow != 0 {
+		t.Fatalf("test setup: at 12 blocks a second the far square is already lifted %v", slow)
+	}
 	if lifted := liftedSquares(&e, w.side); lifted == 0 {
 		t.Error("no square is lifted as the wave reaches the far end")
 	}
