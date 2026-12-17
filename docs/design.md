@@ -667,8 +667,9 @@ in the playtest.
 - A player leaves the run when they ask to, go home, or leave the server
   (design's answer on #177). Only that player leaves; they are whole
   again and get no end screen and no embers. The run goes on for the
-  others: the creatures of the wave stay as they are, and the next wave
-  is sized for the players still in the run. A downed player who leaves
+  others: the creatures of the wave stay as they are, and a wave is
+  sized for the players in the run when its creatures appear (so a leave
+  during a "Wave N" banner already counts for that wave). A downed player who leaves
   changes nothing for the others. A player who left may start or join a
   run again only when this one is over. When nobody is left, the run
   ends: its creatures go at once, and the dummy is back.
