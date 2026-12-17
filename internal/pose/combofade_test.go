@@ -118,4 +118,12 @@ func TestAFolderWithoutSlashBackPlaysTheSlash(t *testing.T) {
 	if b := got["slash-back"]; b == nil || b.Name != "slash-back" || b.HitTime() != got["slash"].HitTime() || len(b.Keys) != len(got["slash"].Keys) {
 		t.Errorf("without a file, slash-back is %+v", b)
 	}
+	back, slash := got["slash-back"], got["slash"]
+	slashAt := slash.Keys[1].At
+	if err := back.MoveKey(1, back.Keys[1].At+0.001); err != nil {
+		t.Fatal(err)
+	}
+	if slash.Keys[1].At != slashAt {
+		t.Error("editing the slash-back stand-in also edited the slash")
+	}
 }

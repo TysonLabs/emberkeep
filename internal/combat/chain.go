@@ -59,14 +59,14 @@ const near = 1e-3
 type Chain struct {
 	kept    bool
 	chained bool // the kept press chains the combo
+	skill   int  // the skill selected by the kept press: 0 the basic attack
 }
 
-// Click is a press of the attack button. g is the blow going, aimed says a
-// skill is aimed (the press would be that skill, not the basic attack),
-// and rolling that a dodge roll is under way. It says whether a blow may
-// start now: there is no blow going and no roll. Otherwise the press is
-// kept or dropped.
-func (c *Chain) Click(g Going, aimed, rolling bool, f *fluidity.Fluidity) (now bool) {
+// Click is a press of the attack button. g is the blow going, skill is the
+// selected skill (0 for the basic attack), and rolling says a dodge roll
+// is under way. It says whether a blow may start now: there is no blow
+// going and no roll. Otherwise the press is kept or dropped.
+func (c *Chain) Click(g Going, skill int, rolling bool, f *fluidity.Fluidity) (now bool) {
 	switch {
 	case rolling:
 		return false
@@ -76,17 +76,17 @@ func (c *Chain) Click(g Going, aimed, rolling bool, f *fluidity.Fluidity) (now b
 		return false // only one press is kept
 	}
 	at, end := g.ms()
-	if co := f.Combo; co.Enabled && g.Basic && !aimed {
+	if co := f.Combo; co.Enabled && g.Basic && skill == 0 {
 		switch {
 		case at < co.WindowStartMS-co.BufferMS-near:
 			return false // too early: mashing in the wind-up queues nothing
 		case at <= co.WindowEndMS+near:
-			c.kept, c.chained = true, true
+			c.kept, c.chained, c.skill = true, true, skill
 			return false
 		}
 	}
 	if at >= end-f.Buffer.NextBlowMS-near {
-		c.kept, c.chained = true, false
+		c.kept, c.chained, c.skill = true, false, skill
 	}
 	return false
 }
@@ -98,12 +98,12 @@ func (c *Chain) Kept() (kept, chained bool) { return c.kept, c.chained }
 func (c *Chain) Clear() { *c = Chain{} }
 
 // Release gives the press that is kept, when the blow has ended, and
-// keeps nothing more: whether a blow starts, and whether it chains the
-// combo.
-func (c *Chain) Release() (start, chained bool) {
-	start, chained = c.kept, c.chained
+// keeps nothing more: whether a blow starts, whether it chains the combo,
+// and the skill selected when it was pressed.
+func (c *Chain) Release() (start, chained bool, skill int) {
+	start, chained, skill = c.kept, c.chained, c.skill
 	c.Clear()
-	return start, chained
+	return start, chained, skill
 }
 
 // CancelOpen says whether a blow is in its late-recovery cancel window

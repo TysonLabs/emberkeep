@@ -631,7 +631,9 @@ The shield slam does not chain.
 
 - Any other blow press in the last 140 ms before the next blow is
   allowed is kept, and starts the blow as soon as it is allowed.
-- Only one press is kept. More presses do nothing.
+- Only one press is kept. More presses do nothing. A kept press keeps
+  the blow it chose: aiming the slam after a combo click does not turn
+  the click into a slam.
 - A roll, going down, leaving fighting mode and a late-recovery move
   cancel drop the kept press. A press during a roll is dropped: a player
   still cannot start a blow during a roll.

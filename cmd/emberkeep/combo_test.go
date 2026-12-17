@@ -143,6 +143,34 @@ func TestOnlyOneClickIsKeptForTheCombo(t *testing.T) {
 	}
 }
 
+// A kept press chooses its blow when it is pressed. Changing the aimed
+// skill while it waits must not replace a queued combo blow or a queued
+// slam with the newly selected blow.
+func TestAKeptPressKeepsTheBlowItChose(t *testing.T) {
+	g, asked := comboGame(t)
+	g.click()
+	g.play(300)
+	g.click() // queues slash-back
+	g.fight.Aim(1)
+	g.play(361)
+	got := strikes(*asked)
+	if len(got) != 2 || got[1].Skill != 0 || got[1].Combo != combat.StepSlashBack || acting(g) != pose.SlashBack {
+		t.Fatalf("aiming after the kept combo press started %+v with body %v", got, acting(g))
+	}
+
+	s, asked := comboGame(t)
+	s.click()
+	s.play(520)
+	s.fight.Aim(1)
+	s.click()      // queues the slam
+	s.fight.Aim(1) // puts the aim away while the press waits
+	s.play(141)
+	got = strikes(*asked)
+	if len(got) != 2 || got[1].Skill != 1 || got[1].Combo != combat.StepSlash || acting(s) != pose.Slam {
+		t.Errorf("putting aim away after the kept slam press started %+v with body %v", got, acting(s))
+	}
+}
+
 // First person has no slash-back clip yet: the body replays the slash,
 // and the server is told slash-back all the same.
 func TestFirstPersonReplaysTheSlash(t *testing.T) {
@@ -249,6 +277,21 @@ func TestTheNextBlowBufferStartsTheNextBlow(t *testing.T) {
 		if c.kept != (len(got) == 2) || (c.kept && (got[1].Skill != 0 || got[1].Combo != 0 || acting(g) != pose.Slash)) {
 			t.Errorf("press at %d ms of the slam: strikes %+v", c.ms, got)
 		}
+	}
+}
+
+// Another game may still be drawing the old blow when a next-blow-buffer
+// event arrives. The accepted new blow replaces that stale animation; it
+// must not be silently lost because Animator.Start found an action going.
+func TestAnotherPlayerShowsABufferedSkillWhenTheirOldBlowLooksGoing(t *testing.T) {
+	g := fighter()
+	o := &other{fighting: true}
+	g.others = map[int]*other{2: o}
+	g.hear([]proto.Event{proto.Blow{Who: 2, Skill: 0, Combo: combat.StepSlash, Seed: 1}})
+	o.anim.Advance(pose.Input{Ground: true, Ready: true}, 0.2)
+	g.hear([]proto.Event{proto.Blow{Who: 2, Skill: 1, Combo: combat.StepSlash, Seed: 2}})
+	if act, _, _, _ := o.anim.Acting(); act != pose.Slam || o.skill != 1 || o.seed != 2 {
+		t.Errorf("the buffered skill is shown as %v, skill %d, seed %d", act, o.skill, o.seed)
 	}
 }
 

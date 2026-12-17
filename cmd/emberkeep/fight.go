@@ -97,7 +97,10 @@ func (g *game) free() bool {
 //
 // The server is told that the blow starts, and with which skill. It works
 // out what the blow lands on.
-func (g *game) attack() bool { return g.strikeBlow(combat.StepSlash, false) }
+func (g *game) attack() bool {
+	_, skill := g.fight.Aimed()
+	return g.strikeBlow(skill, combat.StepSlash, false)
+}
 
 // strikeBlow starts a blow: the skill that is aimed, or the basic attack
 // at a combo step (#235). chained says the blow chains the combo from the
@@ -107,8 +110,8 @@ func (g *game) attack() bool { return g.strikeBlow(combat.StepSlash, false) }
 // slash-back has no first-person clip yet: in first person the body
 // replays the slash. The server is told slash-back all the same, so other
 // games show it.
-func (g *game) strikeBlow(step int, chained bool) bool {
-	s, n := g.fight.Use(g.free())
+func (g *game) strikeBlow(skill, step int, chained bool) bool {
+	s, n := g.fight.UseSkill(skill, g.free())
 	if s == nil {
 		return false
 	}
@@ -159,8 +162,8 @@ func (g *game) going() combat.Going {
 // or dropped, by the combo and buffer rules (combat.Chain), and a press
 // during a dodge roll is dropped.
 func (g *game) click() {
-	aimed, _ := g.fight.Aimed()
-	if g.chain.Click(g.going(), aimed != nil, g.player.Rolling() > 0, fluidity.Tuned()) {
+	_, skill := g.fight.Aimed()
+	if g.chain.Click(g.going(), skill, g.player.Rolling() > 0, fluidity.Tuned()) {
 		g.attack()
 	}
 }
@@ -172,8 +175,8 @@ func (g *game) releaseKept() {
 	if act, _, _, _ := g.anim.Acting(); act != nil {
 		return
 	}
-	if start, chained := g.chain.Release(); start && g.mode == fighting {
-		g.strikeBlow(combat.NextStep(g.step, chained), chained)
+	if start, chained, skill := g.chain.Release(); start && g.mode == fighting {
+		g.strikeBlow(skill, combat.NextStep(g.step, chained), chained)
 	}
 }
 

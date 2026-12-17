@@ -12,7 +12,7 @@ func shipped() *fluidity.Fluidity { return fluidity.MustBuiltIn() }
 func slashAt(ms float64) Going  { return Going{Act: pose.Slash, Basic: true, Since: ms / 1000} }
 func backAt(ms float64) Going   { return Going{Act: pose.SlashBack, Basic: true, Since: ms / 1000} }
 func slamAt(ms float64) Going   { return Going{Act: pose.Slam, Since: ms / 1000} }
-func clickAt(g Going) (c Chain) { c.Click(g, false, false, shipped()); return c }
+func clickAt(g Going) (c Chain) { c.Click(g, 0, false, shipped()); return c }
 
 // The combo's window and buffer (#235): a click from 260 ms (the 140 ms
 // buffer before the 400 ms window) to the blow's end at 660 ms chains the
@@ -38,13 +38,13 @@ func TestTheComboWindowsEdges(t *testing.T) {
 		}
 		// At 660 ms the blow has ended: a click starts a blow at once.
 		var ch Chain
-		if !ch.Click(Going{}, false, false, shipped()) {
+		if !ch.Click(Going{}, 0, false, shipped()) {
 			t.Error("with no blow going, a click does not start one")
 		}
 	}
 	// Exactly at the edge as a frame's time in seconds gives it.
 	var ch Chain
-	ch.Click(Going{Act: pose.Slash, Basic: true, Since: 0.26}, false, false, shipped())
+	ch.Click(Going{Act: pose.Slash, Basic: true, Since: 0.26}, 0, false, shipped())
 	if kept, _ := ch.Kept(); !kept {
 		t.Error("a click at 0.26 s is not kept")
 	}
@@ -53,20 +53,20 @@ func TestTheComboWindowsEdges(t *testing.T) {
 func TestOnlyOneClickIsKept(t *testing.T) {
 	var ch Chain
 	f := shipped()
-	ch.Click(slashAt(300), false, false, f)
+	ch.Click(slashAt(300), 0, false, f)
 	// A second click, and a slam pressed later, change nothing.
-	ch.Click(slashAt(500), false, false, f)
-	ch.Click(slashAt(600), true, false, f)
+	ch.Click(slashAt(500), 0, false, f)
+	ch.Click(slashAt(600), 1, false, f)
 	if kept, chained := ch.Kept(); !kept || !chained {
 		t.Errorf("kept %v chained %v, want the first click's: kept and chained", kept, chained)
 	}
-	if start, chained := ch.Release(); !start || !chained {
+	if start, chained, skill := ch.Release(); !start || !chained || skill != 0 {
 		t.Errorf("release gives %v %v", start, chained)
 	}
 	if kept, _ := ch.Kept(); kept {
 		t.Error("after release a press is still kept")
 	}
-	if start, _ := ch.Release(); start {
+	if start, _, _ := ch.Release(); start {
 		t.Error("a second release starts a blow")
 	}
 }
@@ -74,17 +74,17 @@ func TestOnlyOneClickIsKept(t *testing.T) {
 func TestClearDropsTheKeptPress(t *testing.T) {
 	ch := clickAt(slashAt(450))
 	ch.Clear()
-	if start, _ := ch.Release(); start {
+	if start, _, _ := ch.Release(); start {
 		t.Error("a cleared press starts a blow")
 	}
 }
 
 func TestAPressDuringARollIsDropped(t *testing.T) {
 	var ch Chain
-	if ch.Click(Going{}, false, true, shipped()) {
+	if ch.Click(Going{}, 0, true, shipped()) {
 		t.Error("a press during a roll starts a blow")
 	}
-	ch.Click(slashAt(500), false, true, shipped())
+	ch.Click(slashAt(500), 0, true, shipped())
 	if kept, _ := ch.Kept(); kept {
 		t.Error("a press during a roll is kept")
 	}
@@ -97,19 +97,19 @@ func TestTheNextBlowBuffer(t *testing.T) {
 	f := shipped()
 	for _, c := range []struct {
 		g     Going
-		aimed bool
+		skill int
 		kept  bool
 	}{
-		{slamAt(659), false, false},
-		{slamAt(660), false, true},
-		{slamAt(799), false, true},
-		{slashAt(519), true, false}, // a slam pressed in a slash
-		{slashAt(520), true, true},
+		{slamAt(659), 0, false},
+		{slamAt(660), 0, true},
+		{slamAt(799), 0, true},
+		{slashAt(519), 1, false}, // a slam pressed in a slash
+		{slashAt(520), 1, true},
 	} {
 		var ch Chain
-		ch.Click(c.g, c.aimed, false, f)
+		ch.Click(c.g, c.skill, false, f)
 		if kept, chained := ch.Kept(); kept != c.kept || chained {
-			t.Errorf("%s at %v ms, aimed %v: kept %v chained %v, want kept %v, never chained", c.g.Act.Name, c.g.Since*1000, c.aimed, kept, chained, c.kept)
+			t.Errorf("%s at %v ms, skill %v: kept %v chained %v, want kept %v, never chained", c.g.Act.Name, c.g.Since*1000, c.skill, kept, chained, c.kept)
 		}
 	}
 	// With the combo off, a slash's press follows the buffer only.
@@ -117,7 +117,7 @@ func TestTheNextBlowBuffer(t *testing.T) {
 	off.Combo.Enabled = false
 	for ms, want := range map[float64]bool{300: false, 519: false, 520: true} {
 		var ch Chain
-		ch.Click(slashAt(ms), false, false, &off)
+		ch.Click(slashAt(ms), 0, false, &off)
 		if kept, chained := ch.Kept(); kept != want || chained {
 			t.Errorf("combo off, slash at %v ms: kept %v chained %v, want %v", ms, kept, chained, want)
 		}

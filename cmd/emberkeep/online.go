@@ -171,6 +171,11 @@ func (o *other) startBlow(act *pose.Action, basic bool) {
 	going, _, _, _ := o.anim.Acting()
 	chains := basic && f.Combo.Enabled && (act == pose.SlashBack || going != nil)
 	if !chains {
+		if going != nil {
+			// The sender starts its buffered blow at the old one's end, but
+			// this game's animation may be behind when the event arrives.
+			o.anim.Stop()
+		}
 		o.anim.Start(act)
 		return
 	}

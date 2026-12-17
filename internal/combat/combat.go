@@ -181,14 +181,25 @@ func (f *Fighter) Click(free bool) *Skill {
 // Use is Click, and gives the place of the skill as well: 0 for the basic
 // attack. A server is told the place.
 func (f *Fighter) Use(free bool) (*Skill, int) {
+	return f.UseSkill(f.aimed, free)
+}
+
+// UseSkill uses a particular selection: 0 is the basic attack, and the
+// skills are from 1. A kept press uses the selection it had when pressed,
+// even if the player changes what is aimed before the blow can start.
+func (f *Fighter) UseSkill(n int, free bool) (*Skill, int) {
 	if f.weapon == nil || !free {
 		return nil, 0
 	}
-	if f.aimed == 0 {
+	if n == 0 {
 		return &f.weapon.Basic, 0
 	}
-	n := f.aimed
-	f.aimed = 0
+	if n < 0 || n > len(f.weapon.Skills) || f.waits[n-1] > 0 {
+		return nil, 0
+	}
+	if f.aimed == n {
+		f.aimed = 0
+	}
 	f.waits[n-1] = f.weapon.Skills[n-1].Wait
 	return &f.weapon.Skills[n-1], n
 }

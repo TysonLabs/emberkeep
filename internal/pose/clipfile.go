@@ -422,6 +422,10 @@ func LoadClips(fsys fs.FS) (map[string]*Action, error) {
 		if out[name] == nil && out[in] != nil {
 			c := *out[in]
 			c.Name = name
+			// A stand-in is an editable clip of its own in the playground.
+			// Do not let edits to it change the clip it began as.
+			c.Keys = append([]Key(nil), c.Keys...)
+			c.FP = append([]Key(nil), c.FP...)
 			out[name] = &c
 		}
 	}
