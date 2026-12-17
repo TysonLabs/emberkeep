@@ -52,7 +52,9 @@ animation/slash.json: no $schema_version: this game reads version 1
 
 The paths are in `data/`, except the creature files. Except for the Codex
 and challenge files, the readers are strict: a field that is unknown,
-misspelled or written twice is refused, with the file and the field. The
+misspelled or written twice is refused, with the file and the field. A
+file that leaves out required fields is refused with every one of them
+named, each on its own line. The
 Codex and challenge readers keep their existing format checks: they leave
 a bad file or entry out and say why; the others stop.
 
@@ -80,10 +82,41 @@ A change that only adds an optional field keeps the version.
 | `effects/impact.json` | 2 → 3 | The `cracks` section went: the ground really carves (`carve.json`) | #203 (4964b21) |
 | `effects/vfx.json` | 2 → 3 | `crack_depth` went; its `lift_blocks` is now `decals.lift_blocks` | #203 (4964b21) |
 
-There is no migration for these: an older file is refused. To bring an
-`impact.json` from version 1 to 3, delete each kind's `pieces` and
-`puffs` and the `debris`, `dust` and `cracks` sections, then set
-`"$schema_version": 3`. Tune debris and dust in `emitters.json` instead.
+Two changes added required fields to `effects/impact.json` and kept
+version 1, so a version 1 file from before them lacks the fields too:
+
+| File | Version | Fields added | Pull request |
+|---|---|---|---|
+| `effects/impact.json` | 1 | `ground_shape.release_line_blocks`, `release_hold_ms` and `release_fade_ms` | #167 (9427238) |
+| `effects/impact.json` | 1 | The `lights` section, and the kinds `stone`, `creature` and `crystal` | #205 (438378a) |
+
+There is no migration for these: an older file is refused. Bring an old
+file to version 3 by hand, as below. Then run `-validate` on the folder.
+
+To bring an `impact.json` from version 1 to 3:
+
+1. Delete `pieces` and `puffs` from each kind.
+2. Delete the `debris`, `dust` and `cracks` sections. Tune debris and
+   dust in `emitters.json` instead.
+3. Add each of these that the file does not have. Copy them from
+   `data/effects/impact.json`, then tune them:
+   - the `lights` section;
+   - `kinds.stone`, `kinds.creature` and `kinds.crystal`;
+   - `ground_shape.release_line_blocks`, `release_hold_ms` and
+     `release_fade_ms`.
+4. Set `"$schema_version": 3`.
+
+To bring a `vfx.json` from version 1 to 3:
+
+1. Delete the `quality` section. Set the caps of each effects quality in
+   `emitters.json` instead.
+2. Add a `decals` section with `lift_blocks` set to the value of
+   `crack_depth.lift_blocks`.
+3. Delete the `crack_depth` section.
+4. Set `"$schema_version": 3`.
+
+A version 2 file starts at step 2 of each list. A version 2
+`impact.json` already has the fields of step 3.
 
 ## What a tool may import
 
@@ -122,6 +155,17 @@ checks as `-data`, and opens no window. `DIR` is laid out as the source's
 `data` folder.
 
 - Each problem prints on its own line, with the file and the field.
+- Every required field a file leaves out is named in the same run, each
+  on its own line, for example:
+
+  ```text
+  problem: tool-data/effects/impact.json: no "lights"
+  problem: tool-data/effects/impact.json: kinds: no "stone"
+  ```
+
+  A field inside a section that is left out is not named again. A
+  misspelt or unknown field is named first and alone: it is often the
+  cause of a field left out.
 - A part that is not in the folder is skipped and named: the game uses
   its built-in one. A partial folder is fine.
 - Versions of a clip (`animation/slash_v2.json`) are read as versions.

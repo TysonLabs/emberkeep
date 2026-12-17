@@ -25,6 +25,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/strictjson"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -146,7 +147,9 @@ func main() {
 	if *dataDir != "" {
 		d, err := datadir.OpenPlayground(*dataDir, extraVersions)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "playground: -data:", err)
+			for _, line := range strictjson.Lines(err) {
+				fmt.Fprintln(os.Stderr, "playground: -data:", line)
+			}
 			os.Exit(1)
 		}
 		devData = d

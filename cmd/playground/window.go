@@ -18,6 +18,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
+	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
 
 // The window shows one character moving on the stage. The mouse turns the
@@ -637,7 +638,9 @@ func (v *viewer) look(dt float64) {
 		switch {
 		case err != nil:
 			v.dataTrouble = "data files not read, still playing the last good ones: " + err.Error()
-			fmt.Fprintln(os.Stderr, "playground:", err)
+			for _, line := range strictjson.Lines(err) {
+				fmt.Fprintln(os.Stderr, "playground:", line)
+			}
 		case read:
 			v.dataTrouble, v.dataNote = "", dataNoteTime
 			v.dataReloaded()

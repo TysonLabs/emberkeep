@@ -17,6 +17,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
 
 // -validate DIR (#221): check every data file in a folder with the game's
@@ -109,7 +110,9 @@ func validate(dir string) validation {
 	return v
 }
 
-func (v *validation) problem(err error) { v.problems = append(v.problems, err.Error()) }
+// problem adds an error: a line of its own for each field a file leaves
+// out, each with the file's name (strictjson.Lines).
+func (v *validation) problem(err error) { v.problems = append(v.problems, strictjson.Lines(err)...) }
 
 // path gives a file's path in the folder, for messages.
 func (v *validation) path(name string) string {

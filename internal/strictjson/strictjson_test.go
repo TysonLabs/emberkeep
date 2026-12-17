@@ -1,6 +1,9 @@
 package strictjson
 
 import (
+	"errors"
+	"fmt"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -59,5 +62,73 @@ func TestAnArrayHasItsDeclaredLength(t *testing.T) {
 		if err := Decode([]byte(c.file), &d); err == nil || !strings.Contains(err.Error(), c.says) {
 			t.Errorf("Decode(%s) = %v, want an error saying %q", c.file, err, c.says)
 		}
+	}
+}
+
+// Every field left out is named at once, in the order of the type's
+// fields, so a file is fixed in one pass (#221). A field inside one that
+// is left out is not named again.
+func TestEveryFieldLeftOutIsNamed(t *testing.T) {
+	type light struct {
+		Ms   float64 `json:"ms"`
+		Hold float64 `json:"hold_ms"`
+	}
+	type file struct {
+		Version int              `json:"$schema_version"`
+		Kinds   map[string]light `json:"kinds"`
+		Lights  light            `json:"lights"`
+		Shape   light            `json:"shape"`
+		Hit     float64          `json:"hit_ms"`
+	}
+	var f file
+	err := Decode([]byte(`{"$schema_version": 3, "kinds": {"stone": {"ms": 1}, "heavy": {}}, "shape": {"hold_ms": 2}}`), &f)
+	var m *MissingError
+	if !errors.As(err, &m) {
+		t.Fatalf("got %v, want a MissingError", err)
+	}
+	want := strings.Join([]string{
+		`no "lights"`,
+		`no "hit_ms"`,
+		`kinds.heavy: no "ms"`,
+		`kinds.heavy: no "hold_ms"`,
+		`kinds.stone: no "hold_ms"`,
+		`shape: no "ms"`,
+	}, "\n")
+	if err.Error() != want {
+		t.Errorf("got\n%s\nwant\n%s", err, want)
+	}
+}
+
+// Another mistake is said alone, as before: a misspelling is the likely
+// cause of a field left out.
+func TestAnotherMistakeComesBeforeTheFieldsLeftOut(t *testing.T) {
+	var d doc
+	err := Decode([]byte(`{"$schema_version": 1, "Hit_ms": 332, "kinds": {"light": {}}}`), &d)
+	if err == nil || err.Error() != `unknown field "Hit_ms"` {
+		t.Errorf("got %v, want only the unknown field", err)
+	}
+	err = Decode([]byte(`{"$schema_version": 1, "hit_ms": null}`), &d)
+	if err == nil || err.Error() != `"hit_ms" is null` {
+		t.Errorf("got %v, want only the null", err)
+	}
+}
+
+// Lines puts the file's name, which a reader adds to the first line, on
+// each line of a MissingError, and leaves other errors as they are.
+func TestLinesNameTheFileOnEachLine(t *testing.T) {
+	var d doc
+	err := fmt.Errorf("effects/impact.json: %w", Decode([]byte(`{"$schema_version": 1, "keys": [{}]}`), &d))
+	got := Lines(err)
+	want := []string{
+		`effects/impact.json: no "hit_ms"`,
+		`effects/impact.json: no "kinds"`,
+		`effects/impact.json: keys[1]: no "ms"`,
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	other := errors.New("a: b\nc")
+	if got := Lines(other); !slices.Equal(got, []string{"a: b", "c"}) {
+		t.Errorf("got %q for another error", got)
 	}
 }
