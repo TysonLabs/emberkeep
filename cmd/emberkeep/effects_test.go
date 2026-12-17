@@ -1,20 +1,23 @@
 package main
 
 import (
+	"math"
+	"path/filepath"
+	"slices"
 	"testing"
 
-	rl "github.com/gen2brain/raylib-go/raylib"
-
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
+	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-var brown = rl.NewColor(120, 80, 40, 255)
-
-func TestASlamThrowsUpItsOwnGround(t *testing.T) {
-	g := fighter() // stands on stone
+// landSlam starts the player's slam and plays it to just after its hit.
+func landSlam(t *testing.T, g *game) {
+	t.Helper()
 	g.mode = fighting
 	g.fight.Aim(1)
 	if !g.attack() {
@@ -24,21 +27,218 @@ func TestASlamThrowsUpItsOwnGround(t *testing.T) {
 	for t0 := 0.0; t0 < act.HitTime()+0.05; t0 += 1.0 / 60 {
 		g.animate(1.0 / 60)
 	}
-	want := impact.Throws[impact.Ground]
-	if pieces(g) != want.Pieces || puffs(g) != want.Puffs || flashes(g) != 1 {
-		t.Fatalf("a slam threw %d pieces, %d puffs, %d flashes", pieces(g), puffs(g), flashes(g))
+}
+
+func TestASlamThrowsUpItsOwnGround(t *testing.T) {
+	g := fighter() // stands on stone
+	landSlam(t, g)
+	n := kinds(g)
+	if n["debris"] != 30 || n["spark"] != 14 || flashes(g) != 1 {
+		t.Fatalf("a slam on stone threw %v and %d flashes; want 30 pieces, 14 sparks, 1 flash", n, flashes(g))
 	}
 	stone := atlas.Average(world.Stone.Tile(world.FaceTop))
-	for _, c := range g.thrown.PieceColours() {
-		if c != stone {
-			t.Errorf("a piece of stone ground is %v, want %v", c, stone)
+	for _, p := range g.thrown.Pieces() {
+		if p.Kind != "debris" {
+			continue
+		}
+		// The ground's colour, within 8% each way.
+		if d := math.Abs(float64(p.Colour.R) - float64(stone.R)); d > 0.08*float64(stone.R)+1 {
+			t.Errorf("a piece of stone ground is %v, want about %v", p.Colour, stone)
 		}
 	}
-	for i := 0; i < 60; i++ {
+	for i := 0; i < 120; i++ {
 		g.animate(1.0 / 60)
 	}
 	if pieces(g)+puffs(g)+flashes(g) != 0 {
-		t.Error("what the slam threw up is still there a second later")
+		t.Error("what the slam threw up is still there two seconds later")
+	}
+}
+
+func TestASwingChipsTheGroundAtItsTip(t *testing.T) {
+	g := fighter()
+	g.mode = fighting
+	g.player.OnGround = true
+	if !g.attack() || g.blow != 0 {
+		t.Fatal("the swing did not start")
+	}
+	for t0 := 0.0; t0 < pose.Slash.HitTime()+0.02; t0 += 1.0 / 60 {
+		g.animate(1.0 / 60)
+	}
+	if n := kinds(g); n["debris"] != 8 || n["spark"] != 6 {
+		t.Fatalf("a swing on stone threw %v; want 8 pieces and 6 sparks", n)
+	}
+	for _, p := range g.thrown.Pieces() {
+		if d := math.Hypot(p.Pos[0]-g.player.Pos[0], p.Pos[2]-g.player.Pos[2]); d < 1 {
+			t.Errorf("a piece starts %v from the feet, not at the blade's tip", d)
+		}
+	}
+}
+
+// TestTwoGamesShowTheSamePiecesForTheSameSlam is the co-op rule: the
+// striker's game and another player's game, fed the same blow, throw the
+// same pieces the same way.
+func TestTwoGamesShowTheSamePiecesForTheSameSlam(t *testing.T) {
+	ann := fighter()
+	var sent []proto.Request
+	ann.link = linkFunc(func(r proto.Request) { sent = append(sent, r) })
+	ann.strikes = 41 // Ann has struck before
+	landSlam(t, ann)
+	var strike proto.Strike
+	for _, r := range sent {
+		if s, ok := r.(proto.Strike); ok {
+			strike = s
+		}
+	}
+	if strike.Seed == 0 || strike.Seed != ann.blowSeed {
+		t.Fatalf("the strike was sent with seed %d; the slam used %d", strike.Seed, ann.blowSeed)
+	}
+	// Bob's game sees Ann where she stands, hears her Blow as the server
+	// passes it on, and plays her body to its hit.
+	bob := fighter()
+	bob.thrown.Emit(impact.Hit{Move: impact.MoveSwing, Seed: 5, At: [3]float64{ownX - 6, 11, ownZ}}) // something before
+	o := &other{pos: ann.player.Pos, shown: ann.player.Pos, yaw: ann.turned, turned: ann.turned}
+	bob.others = map[int]*other{me + 1: o}
+	bob.hear([]proto.Event{proto.Blow{Who: me + 1, Skill: strike.Skill, Seed: strike.Seed}})
+	act, _, _, _ := o.anim.Acting()
+	if act == nil {
+		t.Fatal("Bob's game did not play Ann's slam")
+	}
+	for t0 := 0.0; t0 < act.HitTime()+0.05; t0 += 1.0 / 60 {
+		bob.otherActs(o, pose.Input{Ground: true, Ready: true}, 1.0/60)
+		bob.thrown.Pass(1.0 / 60)
+	}
+	// Ann's game moved her pieces on for the same time since the hit.
+	a, b := ann.thrown.Pieces(), bob.thrown.Pieces()
+	b = b[len(b)-len(a):]
+	if len(a) == 0 || !slices.EqualFunc(a, b, func(x, y impact.Piece) bool {
+		return x.Kind == y.Kind && x.Colour == y.Colour && x.Size == y.Size &&
+			math.Abs(x.Pos[0]-y.Pos[0]) < 1e-6 && math.Abs(x.Pos[1]-y.Pos[1]) < 1e-6 && math.Abs(x.Pos[2]-y.Pos[2]) < 1e-6
+	}) {
+		t.Fatalf("Ann's game and Bob's game show different pieces for the same slam (%d and %d)", len(a), len(b))
+	}
+	// Ann's next blow has another seed.
+	ann.anim.Stop()
+	ann.fight.Advance(5)
+	was := ann.blowSeed
+	ann.mode = fighting
+	if !ann.attack() || ann.blowSeed == was {
+		t.Error("the next blow has the same seed")
+	}
+}
+
+// linkFunc is a link to a server that only takes requests.
+type linkFunc func(proto.Request)
+
+func (f linkFunc) Send(r proto.Request)  { f(r) }
+func (f linkFunc) Events() []proto.Event { return nil }
+func (f linkFunc) Err() error            { return nil }
+func (f linkFunc) Close()                {}
+
+func TestACreaturesAttackThrowsUpWhereItLands(t *testing.T) {
+	for _, c := range []struct {
+		kind, attack int
+		want         int
+	}{
+		{proto.Sproutling, proto.SeedlingHop, 10},
+		{proto.Cinderhound, proto.EmberLunge, 12},
+	} {
+		g, id := withCreature(t, c.kind)
+		a := creature.AttackNumbered(c.attack)
+		w := proto.WindUp{ID: id, Attack: c.attack, Form: a.Form, At: [3]float64{ownX, 11, ownZ}, Facing: 0.5, Start: 10, WindUp: a.WindUp}
+		if a.Form == proto.Circle {
+			w.Radius = a.Radius
+		} else {
+			w.Length, w.Width = a.Length, a.Width
+		}
+		g.creatureEvent(w)
+		g.creatureEvent(proto.Landed{ID: id, At: 10 + a.WindUp})
+		if n := kinds(g); n["debris"] != c.want {
+			t.Errorf("attack %d threw %v, want %d pieces", c.attack, n, c.want)
+		}
+		// Another game hearing the same events throws the same pieces.
+		h, id2 := withCreature(t, c.kind)
+		if id2 != id {
+			t.Fatal("the creatures differ")
+		}
+		h.creatureEvent(w)
+		h.creatureEvent(proto.Landed{ID: id, At: 10 + a.WindUp})
+		if !slices.Equal(g.thrown.Pieces(), h.thrown.Pieces()) {
+			t.Errorf("attack %d: two games threw different pieces", c.attack)
+		}
+	}
+}
+
+// withCreature gives a game with one creature of a kind in it.
+func withCreature(t *testing.T, kind int) (*game, int) {
+	t.Helper()
+	g := fighter()
+	const id = 4
+	g.sees(proto.Thing{ID: id, Kind: kind, Pos: [3]float64{ownX, 11, ownZ}, Health: 30, Most: 30})
+	if g.beastOf(id) == nil {
+		t.Fatalf("kind %d is not a creature", kind)
+	}
+	return g, id
+}
+
+func TestADodgePuffsAtItsStartAndItsEnd(t *testing.T) {
+	g := fighter()
+	g.dodged(true)
+	if n := kinds(g); n["dust"] != 3 {
+		t.Fatalf("a dodge's start threw %v, want 3 puffs", n)
+	}
+	g.dodged(false)
+	if n := kinds(g); n["dust"] != 5 {
+		t.Fatalf("a dodge's end threw %v more, want 2 puffs", n)
+	}
+}
+
+func TestInsideATelegraphTheSlamThrowsLess(t *testing.T) {
+	g := fighter()
+	g.wall = func() float64 { return 100 }
+	// A strip over all the ground in front of the player, in its wind-up.
+	g.warnings = []warning{{id: 9, t: telegraph.Telegraph{Shape: telegraph.Shape{Form: telegraph.Circle,
+		At: [3]float32{ownX, 11, ownZ}, Radius: 20}, Start: 99, WindUp: 5}}}
+	landSlam(t, g)
+	if n := kinds(g); n["spark"] != 0 || n["debris"] >= 30 || flashes(g) != 0 {
+		t.Errorf("inside a telegraph a slam threw %v and %d flashes; want fewer pieces, no sparks, no flash", n, flashes(g))
+	}
+}
+
+func TestTheEffectsSettingPicksTheQualityAndIsKept(t *testing.T) {
+	t.Cleanup(func() { impact.SetQuality(impact.High) })
+	path := filepath.Join(t.TempDir(), "Emberkeep", settingsFile)
+	g := fighter()
+	g.keepAt = path
+	if g.chosen(setEffects) != 0 || g.settings.quality() != impact.High {
+		t.Fatal("effects are not High by default")
+	}
+	g.escape()
+	g.choose(rowSettings)
+	for range setEffects {
+		g.press(menuKeys{down: true})
+	}
+	if g.menu.set.row != setEffects {
+		t.Fatalf("Down went to row %d", g.menu.set.row)
+	}
+	g.press(menuKeys{right: true})
+	if impact.CurrentQuality() != impact.Low || loadSettings(path).quality() != impact.Low {
+		t.Fatalf("Right: quality %v, kept %v; want Low", impact.CurrentQuality(), loadSettings(path).quality())
+	}
+	g.press(menuKeys{right: true})
+	g.press(menuKeys{right: true})
+	if impact.CurrentQuality() != impact.EffectsOff || loadSettings(path).Effects != "off" {
+		t.Fatalf("Right twice more: quality %v, kept %q; want Off", impact.CurrentQuality(), loadSettings(path).Effects)
+	}
+	g.press(menuKeys{choose: true})
+	if impact.CurrentQuality() != impact.High {
+		t.Errorf("Enter from Off went to %v, want High", impact.CurrentQuality())
+	}
+	g.press(menuKeys{left: true})
+	if impact.CurrentQuality() != impact.High {
+		t.Errorf("Left from High went to %v", impact.CurrentQuality())
+	}
+	if (settings{Effects: "loud"}).quality() != impact.High || (settings{}).quality() != impact.High {
+		t.Error("a missing or unknown effects setting is not High")
 	}
 }
 
@@ -57,8 +257,8 @@ func TestShowSlamStillHasItsGroundFlash(t *testing.T) {
 func TestEffectsEndWhileFlying(t *testing.T) {
 	g := fighter()
 	g.flying = true
-	g.thrown.Dust(g.eye, 1)
-	g.update(false, false, float32(impact.PuffLife))
+	g.thrown.Emit(impact.Hit{Move: impact.MoveSwingTarget, At: g.eye})
+	g.update(false, false, 0.6)
 	if puffs(g) != 0 {
 		t.Errorf("%d puffs remain after their lifetime in the flying view", puffs(g))
 	}
@@ -72,13 +272,18 @@ func TestAHitOnATargetRaisesDustThere(t *testing.T) {
 		t.Error("another player's hit raises dust")
 	}
 	g.hurts(proto.Hurt{ID: 7, By: me, Harm: 10, Health: 80})
-	if puffs(g) != impact.Throws[impact.Light].Puffs {
+	if puffs(g) != 2 {
 		t.Errorf("the player's swing raised %d puffs", puffs(g))
 	}
 	g.blow = 1
 	g.hurts(proto.Hurt{ID: 7, By: me, Harm: 25, Health: 55})
-	if puffs(g) != impact.Throws[impact.Light].Puffs+impact.Throws[impact.Heavy].Puffs {
+	if puffs(g) != 4 {
 		t.Errorf("after the slam there are %d puffs", puffs(g))
+	}
+	for _, p := range g.thrown.Pieces() {
+		if math.Hypot(p.Pos[0]-3, p.Pos[2]-4) > 0.6+1e-9 {
+			t.Errorf("a puff is at %v, not at the target", p.Pos)
+		}
 	}
 	if pieces(g) != 0 {
 		t.Error("a hit on a target threw pieces of ground")
@@ -87,8 +292,7 @@ func TestAHitOnATargetRaisesDustThere(t *testing.T) {
 
 func TestWhatWasThrownStaysInTheOldWorld(t *testing.T) {
 	g := fighter()
-	g.thrown.Dust(g.eye, 2)
-	g.thrown.Burst([][3]float32{{0, 1, 0}}, 0.5, g.eye, 3, func([3]float32) rl.Color { return brown })
+	g.thrown.Emit(impact.Hit{Move: impact.MoveSwing, At: g.player.Pos, Ground: g.groundNear(11)})
 	g.glow(impact.Light, g.eye)
 	if !g.enters(proto.Entered{World: proto.Grounds, At: [3]float64{1, 2, 3}}) {
 		t.Fatal("the game did not enter the grounds")
@@ -99,6 +303,15 @@ func TestWhatWasThrownStaysInTheOldWorld(t *testing.T) {
 	if g.glows.Count() != 0 {
 		t.Error("a flash of light from the old world came along")
 	}
+}
+
+// kinds counts what the hits have thrown up, by kind.
+func kinds(g *game) map[string]int {
+	n := map[string]int{}
+	for _, p := range g.thrown.Pieces() {
+		n[p.Kind]++
+	}
+	return n
 }
 
 // pieces, puffs and flashes count what the player's hits have thrown up.

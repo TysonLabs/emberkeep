@@ -396,13 +396,16 @@ bones and turns, with the root's moves after the root's own turns.
 
 How a hit looks and feels is kept in the files of `data/effects/`:
 
-- `impact.json`: the hit-stop, the camera shake, the debris, the dust, the
-  ground flash, the cracks, the shape on the ground and the training
-  dummy and the flash of light, tuned per kind of hit.
+- `impact.json`: the hit-stop, the camera shake, the ground flash, the
+  cracks, the shape on the ground and the training dummy and the flash of
+  light, tuned per kind of hit.
 - `vfx.json`: the other effect numbers, which the code held until #207:
   how fast the shake turns, how white a struck thing flashes and how fast
-  it rocks, how high the flash and the cracks lie, how deep a crack shows,
-  and the caps of each effects quality.
+  it rocks, how high the flash and the cracks lie, and how deep a crack
+  shows.
+- `emitters.json` (#204): what each hit throws up (debris, dust, sparks,
+  grass blades, wood splinters), per move and per ground, and the caps of
+  each effects quality.
 
 The game and the playground are built with them. "Combat impact" in the
 [user interface standards](ui.md) says what each effect does.
@@ -415,9 +418,7 @@ the most, or the start and the end. A colour is written `#RRGGBB`.
 
 | Part | What it holds |
 |---|---|
-| `kinds` | For `light` (a swing on a target), `heavy` (the slam on a target), `ground` (the slam in the ground), `creature` (a creature's attack: the shake of the player it hurts), and `stone` and `crystal` (the swing's tip on stone and a crystal breaking: in the data, not yet made by the game, #206): the hit-stop (`hold_ms`), the shake (`shake_px`, `shake_ms`), how many `pieces` and `puffs` it throws up, and its ground flash (`flash_ms`, 0 for none) |
-| `debris` | How long a piece lasts and is whole, how it falls, flies out and up, fans out, spins and bounces, its sizes, how bright its edge is, and how many there are at most |
-| `dust` | How long a puff lasts, how high it rises, how it grows, how far apart puffs are, and how many at most |
+| `kinds` | For `light` (a swing on a target), `heavy` (the slam on a target), `ground` (the slam in the ground), `creature` (a creature's attack: the shake of the player it hurts), and `stone` and `crystal` (the swing's tip on stone and a crystal breaking: in the data, not yet made by the game, #206): the hit-stop (`hold_ms`), the shake (`shake_px`, `shake_ms`) and its ground flash (`flash_ms`, 0 for none) |
 | `flash` | The ground flash: its colour and how opaque it starts |
 | `cracks` | How many blocks a slam cracks, how long a crack stays and fades, and how many at most |
 | `ground_shape` | The colour of a friendly shape and its edge, how opaque its fill is while aimed, during a blow and at the hit, how long the hit glows and fades, and the flash of the pale line on release: its width (`release_line_blocks`, above 0, at most 0.25), hold and fade |
@@ -433,16 +434,37 @@ the most, or the start and the end. A colour is written `#RRGGBB`.
 | `target` | How white a struck thing flashes (`flash_white_share`, 0.8: each colour is mixed this far toward white) and how fast the dummy's rock swings (`rock_wobble_radians_s`, 30) |
 | `ground_flash` | How far above the ground the flash lies (`lift_blocks`, 0.02) |
 | `crack_depth` | The depth of the chip a crack stands for: `heavy_parts` (2) at the edge of a slam's shape, `middle_extra_parts` (1) more in its middle, never past `deepest_parts` (4; the edge and the middle must start within it); the first picture up to `stage_1_most_parts` (2), the second up to `stage_2_most_parts` (4), the third past it; and how far above the block's top it lies (`lift_blocks`, 0.01) |
-| `quality` | For `low` and `off`: at most `debris_per_hit_most` pieces a hit throws up, `debris_most` pieces at once and `dust_most` puffs at once. High is `impact.json` as it is. The flash and the cracks show at every quality |
+
+`emitters.json` (`cmd/internal/impact/emitters.go`), with the same rules
+for names:
+
+| Part | What it holds |
+|---|---|
+| `quality` | For `high`, `low` and `off`: at most `debris_per_hit` pieces a hit, `debris_on_screen` pieces at once, `puffs_on_screen` dust puffs and `bits_on_screen` sparks, blades and splinters. Each is at most the one above it. The flash and the cracks show at every quality |
+| `cap_shrink_ms` | How long the oldest piece takes to shrink away when a cap is passed (300) |
+| `debris` | `edge_shade`: how bright a piece's edges are against its faces (0.55) |
+| `in_telegraph` | Inside an enemy's active telegraph: the most opacity dust has (`dust_opacity_most`, 0.3), the share of pieces kept (`debris_share`, 0.6), and whether sparks (`sparks`) and the ground flash (`ground_flash`) show (both `false`) |
+| `moves` | Every hit by name: `swing` (the blade tip in the ground), `swing_target`, `slam`, `slam_target`, `sproutling_land`, `cinderhound_skid`, `brambleback_roll`, `dodge_start` and `dodge_end`. Each has `at_blocks` (where it starts, forward and to the right of the hit's place), `extras` (which column of the ground's extras it adds: `swing`, `slam` or `none`) and its `emitters`. Every move must be there; there is no default |
+| `materials` | Every ground by name: `sand`, `dirt`, `grass`, `stone`, `brick`, `wood`, `snow` and `metal`. Each has `blocks` (the game's block names it covers; a block is in one list at most) and the emitters it adds to a `swing` and to a `slam` |
+
+An emitter: `kind` (`debris`, `dust`, `blade`, `spark` or `splinter`),
+`count`, `from` (`disc` round the hit's place, or `shape`, the squares of
+the blow's shape) with `radius_blocks`, `aim` (`away` from the striker,
+`facing`, `back`, `sides` or `around`) with `spread_degrees` and, for a
+lean toward the aim, `bias_share` within `bias_degrees`; speeds
+`out_blocks_s` and `up_blocks_s`, `gravity_blocks_s2`, `bounce_shares`
+(one share a bounce; empty for none), `life_ms`, `shrink_ms` (its last
+part, shrinking), `spin_turns_s`, `size_blocks` (x, y, z), `grow_blocks`
+and `rise_blocks` for dust, `colour` (`ground` or `#RRGGBB`),
+`tail_colour` for a spark's cooling end, `opacity`, `brightness_jitter`,
+`flutter_degrees_s` for blades and splinters, and `delay_ms` with
+`wave_blocks_s` for a wave of dust out from the middle.
 
 **Effects quality.** The design's Settings, GRAPHICS, "Effects" (High,
-Low, Off; vfx_destruction_v1.md section 10) is not in the game's Settings
-yet: the game plays at High, which is exactly how it looked before.
-The playground picks one with `-quality` or Q (`impact.SetQuality`). Today Low throws up 5
-pieces a hit (12 at High), at most 20 at once (64) and 12 puffs (32);
-Off throws up no pieces and at most 4 puffs. The lights (#205) have
-their own caps per quality in `impact.json` (`lights.most_by_quality`);
-debris v2 (#204) adds its caps to the `quality` block here.
+Low, Off; vfx_destruction_v1.md section 10) is in the game's Settings,
+High by default. The playground picks one with `-quality` or Q
+(`impact.SetQuality`). The lights (#205) have their own caps per quality
+in `impact.json` (`lights.most_by_quality`).
 
 **Adding to the effect data** (for the lanes of #203 to #207). Keep each
 file's shape; add, do not reshape:
@@ -461,10 +483,9 @@ file's shape; add, do not reshape:
 - **Per material:** a block `"materials"` keyed by the names `-material`
   takes (`sand`, `grass`, `stone`, `dirt`, `snow`, `brick`, `planks`), with
   a `"default"` entry, in the same way.
-- **Per quality:** a cap per quality goes in `vfx.json`'s `quality` block,
-  as a new field in each of `low` and `off`; High is the file's own
-  number.
-- Changing a number in `impact.json` or `vfx.json` is fine; renaming or
+- **Per quality:** a cap per quality goes in `emitters.json`'s `quality`
+  block, as a new field in each of `high`, `low` and `off`.
+- Changing a number in `impact.json`, `vfx.json` or `emitters.json` is fine; renaming or
   moving one breaks every `-data` folder design has, so do not.
 
 The files are read as strictly as a clip: a field missing, unknown, twice or

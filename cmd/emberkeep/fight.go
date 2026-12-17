@@ -100,7 +100,9 @@ func (g *game) attack() bool {
 	if s == nil || !g.anim.Start(s.Act) {
 		return false
 	}
-	g.tell(proto.Strike{Skill: n, Yaw: g.turned})
+	g.strikes++
+	g.blowSeed = blowSeed(g.at.realm, me, n, g.strikes)
+	g.tell(proto.Strike{Skill: n, Yaw: g.turned, Seed: g.blowSeed})
 	g.blow = n
 	return true
 }
@@ -279,7 +281,11 @@ func (g *game) hurts(e proto.Hurt) {
 			at = t.beast.shown // where its body is drawn
 		}
 		g.glow(k, at)
-		g.thrown.Dust(t.pos, impact.Throws[k].Puffs)
+		m := impact.MoveSwingTarget
+		if k == impact.Heavy {
+			m = impact.MoveSlamTarget
+		}
+		g.thrown.Emit(impact.Hit{Move: m, Seed: blowSeed(g.at.realm, me, g.blow, g.strikes), At: t.pos, From: g.player.Pos, Facing: g.turned})
 	}
 }
 
@@ -392,11 +398,19 @@ func (g *game) cover() *impact.Shape {
 	} else {
 		return nil
 	}
-	feet := g.eye[1] - physics.EyeHeight
-	out := &impact.Shape{Side: impact.Step, Colour: colour, Pale: pale}
-	for _, c := range combat.Cover(g.eye[0], g.eye[2], g.turned, shape, shape.ReachWith(long), impact.Step) {
+	out := g.coverAt([3]float64{g.eye[0], g.eye[1] - physics.EyeHeight, g.eye[2]}, g.turned, shape, long)
+	out.Colour, out.Pale = colour, pale
+	return out
+}
+
+// coverAt gives the ground a blow reaches from feet facing yaw, with a
+// weapon long blocks long: the squares on the floor near the feet's
+// height.
+func (g *game) coverAt(feet [3]float64, yaw float64, act *pose.Action, long float64) *impact.Shape {
+	out := &impact.Shape{Side: impact.Step}
+	for _, c := range combat.Cover(feet[0], feet[2], yaw, act, act.ReachWith(long), impact.Step) {
 		x, z := int(math.Floor(c[0]+impact.Step/2)), int(math.Floor(c[1]+impact.Step/2))
-		if y, ok := floorNear(g.valley, x, z, feet); ok {
+		if y, ok := floorNear(g.valley, x, z, feet[1]); ok {
 			out.Squares = append(out.Squares, [3]float32{float32(c[0]), y, float32(c[1])})
 		}
 	}

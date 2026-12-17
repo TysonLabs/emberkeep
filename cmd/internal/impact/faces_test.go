@@ -15,7 +15,7 @@ func TestADebrisPieceShowsLitAndShadedFaces(t *testing.T) {
 	for _, turn := range []float64{0, 37, 120, 250, 900} {
 		axis := [3]float32{0.4, 1, -0.7}
 		at := [3]float64{3, 11, -2}
-		faces := pieceFaces(at, 0.25, turn, axis)
+		faces := boxFaces(at, [3]float64{0.25, 0.25, 0.25}, turn, axis)
 		lo, hi := 2.0, -1.0
 		for i, f := range faces {
 			lo, hi = math.Min(lo, f.light), math.Max(hi, f.light)
@@ -43,7 +43,7 @@ func TestADebrisPieceShowsLitAndShadedFaces(t *testing.T) {
 }
 
 func TestAnUnturnedPieceShowsItsColourOnTop(t *testing.T) {
-	f := pieceFaces([3]float64{}, 1, 0, [3]float32{0, 1, 0})
+	f := boxFaces([3]float64{}, [3]float64{1, 1, 1}, 0, [3]float32{0, 1, 0})
 	if f[2].light != 1 {
 		t.Errorf("the top shows %v of the colour, want all of it", f[2].light)
 	}

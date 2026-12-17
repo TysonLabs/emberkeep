@@ -462,18 +462,27 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	if mark != nil {
 		mark.draw()
 	}
+	// The design's order (spec vfx_destruction_v1.md, section 4): the
+	// cracks on the ground, the ring, the flash and the gold shape of the
+	// player's blow, then what the hits throw up, which writes no depth,
+	// then the creatures' telegraphs over all of it, so a telegraph always
+	// shows whole.
 	if s.thrown != nil {
-		s.thrown.Draw(lens, &s.frames)
+		s.thrown.DrawDecals(&s.frames)
 	}
-	// Over the ground and its cracks, under the pieces thrown up (which
-	// wrote their depth above) and behind the bodies drawn before.
 	if s.sparRing {
 		drawRing()
 	}
-	telegraph.Draw(s.telegraphs, s.telegraphNow)
+	if s.thrown != nil {
+		s.thrown.DrawFlashes()
+	}
 	if s.ground != nil {
 		s.ground.Draw()
 	}
+	if s.thrown != nil {
+		s.thrown.DrawThrown(lens, &s.frames)
+	}
+	telegraph.Draw(s.telegraphs, s.telegraphNow)
 	// The creatures' cues are see-through, and over everything solid.
 	for _, c := range s.cues {
 		figure.DrawSpawnRing(c.feet, c.ring)

@@ -22,14 +22,14 @@ import (
 // in docs/animation.md.
 
 // settingsVersion is the version of the settings format this code reads.
-const settingsVersion = 1
+// Version 2 (#204) moved the debris and the dust to emitters.json: the
+// kinds lost pieces and puffs, and the debris and dust sections went.
+const settingsVersion = 2
 
 // Settings is the effect settings file.
 type Settings struct {
 	Version int        `json:"$schema_version"`
 	Kinds   KindsFile  `json:"kinds"`
-	Debris  DebrisFile `json:"debris"`
-	Dust    DustFile   `json:"dust"`
 	Flash   FlashFile  `json:"flash"`
 	Cracks  CracksFile `json:"cracks"`
 	Shape   ShapeFile  `json:"ground_shape"`
@@ -37,7 +37,8 @@ type Settings struct {
 	Lights  LightsFile `json:"lights"`
 }
 
-// KindsFile is how each kind of hit is felt and what it throws up.
+// KindsFile is how each kind of hit is felt. What it throws up is in
+// emitters.json.
 type KindsFile struct {
 	Light    KindFile `json:"light"`
 	Heavy    KindFile `json:"heavy"`
@@ -60,33 +61,7 @@ type KindFile struct {
 	HoldMS  float64 `json:"hold_ms"`  // how long the body holds
 	ShakePX float64 `json:"shake_px"` // how far the view shakes, in pixels of a 720 high screen
 	ShakeMS float64 `json:"shake_ms"` // how long the shake lasts
-	Pieces  int     `json:"pieces"`   // pieces of the ground thrown up
-	Puffs   int     `json:"puffs"`    // puffs of dust
 	FlashMS float64 `json:"flash_ms"` // how long the flash over the shape lasts; 0 for none
-}
-
-// DebrisFile is the pieces of the ground a hit throws up.
-type DebrisFile struct {
-	LifeMS        float64    `json:"life_ms"`
-	WholeMS       float64    `json:"whole_ms"` // whole before it shrinks and fades
-	Gravity       float64    `json:"gravity_blocks_s2"`
-	OutBlocksS    [2]float64 `json:"out_blocks_s"` // outward speed, least and most
-	UpBlocksS     [2]float64 `json:"up_blocks_s"`  // upward speed, least and most
-	SpreadRadians float64    `json:"spread_radians"`
-	SizesBlocks   []float64  `json:"sizes_blocks"`
-	SpinTurnsS    float64    `json:"spin_turns_s"` // the fastest spin
-	BounceShare   float64    `json:"bounce_share"` // of the speed kept at the one bounce
-	EdgeShade     float64    `json:"edge_shade"`   // how bright a piece's edge is beside its face
-	Most          int        `json:"most"`         // pieces at once; the oldest go first
-}
-
-// DustFile is the puffs of dust.
-type DustFile struct {
-	LifeMS       float64    `json:"life_ms"`
-	RiseBlocks   float64    `json:"rise_blocks"`
-	SizeBlocks   [2]float64 `json:"size_blocks"` // at the start and at the end
-	SpreadBlocks float64    `json:"spread_blocks"`
-	Most         int        `json:"most"`
 }
 
 // FlashFile is the pale flash over the shape on the ground.
@@ -233,52 +208,8 @@ func (s *Settings) check() error {
 		time(name+".hold_ms", f.HoldMS)
 		amount(name+".shake_px", f.ShakePX, 100)
 		time(name+".shake_ms", f.ShakeMS)
-		count(name+".pieces", f.Pieces, 0, 1000)
-		count(name+".puffs", f.Puffs, 0, 1000)
 		time(name+".flash_ms", f.FlashMS)
 	}
-	d := &s.Debris
-	time("debris.life_ms", d.LifeMS)
-	time("debris.whole_ms", d.WholeMS)
-	if !(d.LifeMS > d.WholeMS) {
-		problems = append(problems, "debris.life_ms is not longer than debris.whole_ms")
-	}
-	amount("debris.gravity_blocks_s2", d.Gravity, 1000)
-	for _, r := range []struct {
-		name string
-		v    [2]float64
-	}{{"debris.out_blocks_s", d.OutBlocksS}, {"debris.up_blocks_s", d.UpBlocksS}} {
-		amount(r.name, r.v[0], 100)
-		amount(r.name, r.v[1], 100)
-		if r.v[0] > r.v[1] {
-			problems = append(problems, r.name+": the least is above the most")
-		}
-	}
-	amount("debris.spread_radians", d.SpreadRadians, math.Pi)
-	if len(d.SizesBlocks) == 0 {
-		problems = append(problems, "debris.sizes_blocks has no sizes")
-	}
-	for _, v := range d.SizesBlocks {
-		if !(v > 0 && v <= 1) {
-			problems = append(problems, fmt.Sprintf("debris.sizes_blocks has %v: a size above 0, at most a block", v))
-		}
-	}
-	amount("debris.spin_turns_s", d.SpinTurnsS, 100)
-	share("debris.bounce_share", d.BounceShare)
-	share("debris.edge_shade", d.EdgeShade)
-	count("debris.most", d.Most, 1, 1000)
-	time("dust.life_ms", s.Dust.LifeMS)
-	if !(s.Dust.LifeMS > 0) {
-		problems = append(problems, "dust.life_ms is 0: a puff lasts some time")
-	}
-	amount("dust.rise_blocks", s.Dust.RiseBlocks, 10)
-	for _, v := range s.Dust.SizeBlocks {
-		if !(v > 0 && v <= 10) {
-			problems = append(problems, fmt.Sprintf("dust.size_blocks has %v: a size above 0, at most 10 blocks", v))
-		}
-	}
-	amount("dust.spread_blocks", s.Dust.SpreadBlocks, 10)
-	count("dust.most", s.Dust.Most, 1, 1000)
 	share("flash.opacity", s.Flash.Opacity)
 	colour("flash.colour", s.Flash.Colour)
 	count("cracks.blocks", s.Cracks.Blocks, 0, 64)
@@ -365,14 +296,10 @@ func Use(s Settings) {
 	ms := func(v float64) float64 { return v / 1000 }
 	for k, f := range s.Kinds.All() {
 		Feels[k] = Feel{Hold: ms(f.HoldMS), Shake: f.ShakePX, Last: ms(f.ShakeMS)}
-		Throws[k] = Throw{Pieces: f.Pieces, Puffs: f.Puffs, Flash: ms(f.FlashMS)}
+		Throws[k] = Throw{Flash: ms(f.FlashMS)}
 	}
 	useLights(s.Lights)
-	debrisLife, debrisWhole, debrisFall = ms(s.Debris.LifeMS), ms(s.Debris.WholeMS), s.Debris.Gravity
-	debrisSpin = s.Debris.SpinTurnsS * 2 * math.Pi
-	maxPieces, maxPuffs = s.Debris.Most, s.Dust.Most
-	PuffLife, puffRise = ms(s.Dust.LifeMS), s.Dust.RiseBlocks
-	flashShare, pieceEdge = s.Flash.Opacity, s.Debris.EdgeShade
+	flashShare = s.Flash.Opacity
 	crackBlocks, crackHold, crackFade, maxCracks = s.Cracks.Blocks, ms(s.Cracks.StayMS), ms(s.Cracks.FadeMS), s.Cracks.Most
 	Friendly, _ = HexColour(s.Shape.Colour)
 	EdgeDark, _ = HexColour(s.Shape.EdgeDark)

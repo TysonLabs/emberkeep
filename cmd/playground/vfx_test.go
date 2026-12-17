@@ -9,8 +9,6 @@ import (
 	"strings"
 	"testing"
 
-	rl "github.com/gen2brain/raylib-go/raylib"
-
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -218,14 +216,14 @@ func TestCamGoesWithTheOtherOptions(t *testing.T) {
 // hold but not the shake; the readout says what is not as the game plays.
 func TestSeedAndNoShake(t *testing.T) {
 	t.Cleanup(func() { impact.SetQuality(impact.High) })
-	thrown := func(fx preview) []rl.Color {
+	thrown := func(fx preview) []impact.Piece {
 		c := newClipWith(pose.Motions["slam"], pose.Standard, fx)
 		mo := c.at(pose.Slam.HitTime() + 0.05)
 		p, _, _, _ := mo.thrown.Counts()
 		if p == 0 {
 			t.Fatal("the slam threw nothing up")
 		}
-		return mo.thrown.PieceColours()
+		return mo.thrown.Pieces()
 	}
 	fx := preview{on: true, block: world.Stone, seed: 7}
 	if len(thrown(fx)) == 0 {
@@ -259,10 +257,10 @@ func TestSeedAndNoShake(t *testing.T) {
 func sameThrown(a, b impact.Effects) bool {
 	pa, da, fa, ca := a.Counts()
 	pb, db, fb, cb := b.Counts()
-	if pa != pb || da != db || fa != fb || ca != cb || !slices.Equal(a.PieceColours(), b.PieceColours()) {
+	if pa != pb || da != db || fa != fb || ca != cb {
 		return false
 	}
-	return slices.Equal(a.PiecePlaces(), b.PiecePlaces())
+	return slices.Equal(a.Pieces(), b.Pieces())
 }
 
 func TestSlowedFramesAreMoreOverTheSameMovement(t *testing.T) {

@@ -75,7 +75,7 @@ func main() {
 	frameLabels := flag.Bool("frame-labels", false, "with -frames-out: show the window's words, time, part and HIT on each frame")
 	newMove := flag.String("new", "", "with -data: make a new movement, NAME.json in the folder's animation folder, that plays once for a second and sets no joints, and show it (-motion NAME) to key in the window")
 	at := flag.String("at", "", atUsage)
-	showTelegraph := flag.Bool("telegraph", false, "with a creature's attack (-model Cinderhound -motion attack): show its ground as the game's ember telegraph, filling over the attack's wind-up")
+	showTelegraph := flag.Bool("telegraph", false, "with a creature's attack (-model Cinderhound -motion attack): show its ground as the game's ember telegraph, filling over the attack's wind-up; with a player's effect (-vfx slam): lay a Cinderhound's Ember Lunge telegraph across the hit")
 	telegraphs := flag.String("telegraphs", "", "save a sheet of every designed ember telegraph from above, at 0%, 50%, 90%, 100% and in the fade, to this PNG file and exit; -ground picks the ground (sand if not given), -at times in ms")
 	vfxName := flag.String("vfx", "", "show an effect by the design's name, with the movement that makes it: "+effectNames())
 	moveName := flag.String("move", "", "show a movement by the design's name: "+moveNames())
@@ -84,8 +84,10 @@ func main() {
 	qualityName := flag.String("quality", "high", "the effects quality: high, low or off; Low and Off throw up less and light fewer flashes, as vfx.json and impact.json cap them")
 	noShake := flag.Bool("noshake", false, "with -effects or -vfx: the view does not shake; the body still holds at the hit")
 	camName := flag.String("cam", "", "the camera: "+camNames()+", or yaw,pitch,dist in degrees, degrees and blocks")
+	counts := flag.Bool("counts", false, "with the hit preview in the window or -snap: show the effect counts against the caps of the effects quality, and the lights (X)")
 	slow := flag.Int("slow", 1, "with -frames-out: N times as many frames over the same movement, so it plays N times slower")
 	flag.Parse()
+	startCounts = *counts
 	if *newMove != "" {
 		if *dataDir == "" {
 			fmt.Fprintln(os.Stderr, "playground: -new writes a clip file: say into which data folder with -data")
@@ -152,6 +154,11 @@ func main() {
 	impact.SetQuality(q)
 	r.fx = preview{on: *effects, reduced: *reduced, noshake: *noShake, block: block, seed: uint32(*seed)}
 	r.telegraph = *showTelegraph
+	if *effects && *showTelegraph {
+		// A player's hit under an enemy's telegraph: a Cinderhound's
+		// Ember Lunge lies across it (#204).
+		r.fx.danger, r.telegraph = true, false
+	}
 	var cam *camera
 	if *camName != "" {
 		spec, err := parseCam(*camName)
@@ -429,7 +436,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 				s.glows = c.mo.glows.Shown()
 			case c.beast != nil:
 				if c.act != nil {
-					s.extra = beastCues(kind, c.since, c.beast.shift, r.telegraph)
+					s.extra = beastCues(kind, c.since, c.beast.shift, r.telegraph, r.fx.block, r.fx.seed)
 				}
 			case c.act != nil:
 				s.reach, s.arc, s.wide, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.act.Wide, c.hit

@@ -642,15 +642,18 @@ approximation. It needs a frame with an opacity channel: the window's
 frame and a render texture both have one.
 
 **Draw order in the game.** `scene.draw` (`cmd/emberkeep/scene.go`)
-draws the telegraphs after the ground and the cracks and the pieces a hit
-throws up (`impact.Effects.Draw`), from the fields `telegraphs` and
+draws the telegraphs last in the world, after the ground, the cracks,
+the flash and what a hit throws up (`impact.Effects.DrawDecals`,
+`DrawFlashes` and `DrawThrown`), from the fields `telegraphs` and
 `telegraphNow`. They test against the depth there but write none. So:
 
 1. The ground, cracks and decals: drawn before, under the shapes.
 2. Washes and fills, then edges and spikes.
 3. Bodies: drawn earlier, and in front of the shapes through the depth
    test. A body stands over the shape, and the edge round it shows.
-4. Pieces thrown up: drawn earlier with depth, so they stay in front.
+4. Pieces, dust and sparks thrown up: drawn earlier, and they write no
+   depth, so the telegraph draws over them. Inside a telegraph a hit
+   throws less (see "Combat impact").
 5. The HUD: drawn after.
 
 Shadows differ from the design. A body's shadow is part of the ground's
@@ -736,8 +739,8 @@ ground flash, step 3, crack decals, and the flash of light (#205).
   shake under way stops at once. The hit-stop stays.
 - **Reduced motion** in Settings turns off the hit-stop and the shake.
   The body never holds and the view never shakes. Turning it on stops a
-  shake under way. Debris, dust, the flash, the flash of light and
-  cracks still show.
+  shake under way. Debris, dust, sparks, the flash, the flash of light
+  and cracks still show.
 - **The flash of light** (`cmd/internal/impact/lights.go`, drawn by
   `cmd/internal/glow`): a big hit lights the blocks and the figures near
   it for a moment. It adds to the light baked into them: lit = baked +
@@ -756,35 +759,27 @@ ground flash, step 3, crack decals, and the flash of light (#205).
   the creature, whoever it hurts. The slam on a target has no light of
   its own: the slam's light in the ground already shows. At most 4
   lights shine at once, 2 with Low effects, none with effects off; the
-  oldest goes first. The effects quality is set in one place
-  (`impact.SetQuality`); there is no Settings choice for it yet, so the
-  game uses High. Reduced motion keeps the lights.
-- The slam's debris, dust, flash and cracks all follow its shape: the
+  oldest goes first. Reduced motion keeps the lights.
+- **Effects** in Settings (GRAPHICS) sets the effects quality: High
+  (the default), Low or Off. The game gives it to `impact.SetQuality` when
+  it reads the settings and when the player changes it. It sets the caps
+  in the table under "Debris and dust" and the lights above.
+- The slam's debris, flash and cracks all follow its shape: the
   6 × 3 strip in front of the player.
 - The hit-stop, the shake, the effects, the ground shapes and the
   training dummy are drawn by `cmd/internal/impact`. The game and the
   playground share it, so the playground previews what the game plays
   (issue #131).
 - Every number and colour in this section is kept in
-  `data/effects/impact.json` and `data/effects/vfx.json` (crack depths,
+  `data/effects/impact.json`, `data/effects/vfx.json` (crack depths,
   the shake's speed, how white a struck thing flashes and how fast it
-  rocks), not in the code (see "Effect settings" in
+  rocks) and `data/effects/emitters.json` (debris, dust and the ground's
+  extras), not in the code (see "Effect settings" in
   [Clip files](animation.md)). The values below are the ones in those
   files.
-- **Debris** (`cmd/internal/impact/effects.go`): a slam that lands throws 12
-  small cubes (5/32, 7/32 or 9/32 block, tuned by design on #131) from
-  the squares of its shape,
-  in the colour of the block under each (`atlas.Average` of its top),
-  with a darker edge so a piece shows on its own ground. They fly out from
-  the player at 2 to 4 blocks a second and up at 2 to 3, fall at 20,
-  spin, bounce once at 30% speed, and last 700 ms: whole for 450 ms, then
-  shrinking and fading. At most 64 at once; the oldest go first.
-- **Dust:** the design's four puff pictures (`cmd/internal/impact/effects/`,
-  CC0), drawn facing the camera over 500 ms, rising 0.3 block and
-  growing from 0.8 to 1.2. A slam in the ground raises 4 in its shape, a
-  slam on a target 2 at the target, a swing on a target 2. At most 32.
 - **Ground flash:** a slam that lands covers its shape in pale `#FFF4DC`
-  at 35%, fading to nothing over 150 ms.
+  at 35%, fading to nothing over 150 ms. Squares inside an enemy's active
+  telegraph get no flash.
 - **Cracks** (`cmd/internal/impact/cracks.go`): until blocks really chip, a
   slam that lands cracks the tops of the 6 blocks under its shape that
   are nearest its middle, as a stand-in for the chip it would make. The
@@ -795,20 +790,98 @@ ground flash, step 3, crack decals, and the flash of light (#205).
   slam alone never shows stage 3. A crack stays 20 s from its last slam,
   as long as a chip takes to mend, and fades over its last 800 ms, as
   long as the mend shimmer. At most 96 at once; the oldest go first.
-- All of it is made by each game from the hits it sees; nothing new is
-  sent. It is drawn before the shapes on the ground, so they stay on top.
 - `-slam` (with `-screenshot -fight`) takes a picture just after a slam.
   The fighting bar then shows the slam's wait.
-- **Not built:** the massive hit (nothing makes one yet), a swing's 3
-  pieces when it meets the ground (a swing never meets the ground yet),
-  throwing pieces away from the camera's side, the light hit's stage 1
-  crack (a swing never meets the ground yet), real chips that mend, the
-  mend shimmer, the effects quality choice in Settings, and sounds.
+- **Not built:** the massive hit (nothing makes one yet), the light hit's
+  stage 1 crack, real chips that mend, the mend shimmer, the Brambleback
+  roll's pieces (its attack is off; its emitter is in the data with 30
+  pieces, not 4 for each block rolled), the swing's trail, the slam's
+  crack ring and ripple, the Cinderhound's scorch and embers, a
+  creature's defeat (#204, next), and sounds.
 - **In the data, not yet in the game** (#206): the swing's tip on stone
   (1 px, 60 ms shake; a `#F2C14E` light, reach 2, peak 0.35, ease-out
   quad to 0 at 80 ms) and a crystal breaking (a `#A9D8FF` light, reach
   4, peak 0.8, ease-out quad to 0 at 150 ms). Their kinds, `stone` and
   `crystal`, are in `data/effects/impact.json`; nothing makes them yet.
+
+#### Debris and dust
+
+Decided by the design lead (issue #204, `design/vfx/vfx_destruction_v1.md`
+sections 5, 6, 9 and 10). Made by `cmd/internal/impact/particles.go`
+from the emitters in `data/effects/emitters.json` (`emitters.go`).
+
+**What each hit throws up.** Every move has its emitters; the block under
+the hit adds its extras. A swing's tip meets the ground 1.6 blocks in
+front of the striker and 0.4 to the side (`at_blocks`), whether or not
+it hits anything.
+
+| Move | Pieces | Where from | Thrown | Bounces | Life (shrink) |
+|---|---|---|---|---|---|
+| Swing chip | 8 | the tip, a 0.25 block disc | away from the striker, ±35° | 1, at 30% | 900 ms (300) |
+| Shield slam | 30: 18 centre, 12 ring | centre disc r 1, ring r 1 to 1.75 | out 2–4 b/s, up 3–5 (centre); out 1–2.5, up 1.5–2.5 (ring); 70% within ±70° of the facing | 2, at 35% then 20% | 1500 ms (500) |
+| Sproutling land | 10 | the middle of its circle | all round | 1 | 900 ms (300) |
+| Cinderhound skid | 12 | where its travel ends | back along its path, ±25° | 1 | 900 ms (300) |
+| Brambleback roll | 30 (in the data; its attack is off) | its sides | ±40° | 1 | 1200 ms (400) |
+| A hit on a target | 2 white puffs | the target | | | |
+| Dodge | 3 puffs at the start, 0.4 behind the feet; 2 at the end, at the feet | | | | 450 ms |
+
+- **A piece** is a cube 0.125 block across, in the colour of the top of
+  the block it came from (`atlas.Average`), ±8% brightness each, with
+  its edges at 0.55 of that so it shows on its own ground. It falls at
+  20 b/s², spins, and after its last bounce lies still. It shrinks from
+  whole to nothing (ease-in quad) over its last shrink time. It never
+  fades.
+- **The ground's extras** (`materials` in the file):
+
+  | Ground | Blocks | Swing | Slam |
+  |---|---|---|---|
+  | Sand | Sand | 2 dust | 10 dust in a wave, 0.7, 600 ms |
+  | Dirt | Dirt | 2 dust | 8 dust in a wave, 0.75, 550 ms |
+  | Grass | Grass | 5 blades, 1 dust | 14 blades, 6 dust |
+  | Stone, brick | Stone, Brick | 6 sparks | 14 sparks |
+  | Wood | Planks, Log | 4 splinters | 10 splinters |
+  | Snow, metal | none yet | (in the data) | (in the data) |
+
+  A block in no list throws up only the move's pieces.
+
+  Dust takes the ground's colour, rises and grows, and is drawn facing
+  the camera. A slam's dust starts as a wave out from the middle of its
+  shape (`delay_ms`, `wave_blocks_s`). Sparks are `#FFF4DC` streaks
+  that cool to `#F2C14E`, thrown fast (5 to 8 b/s), and last 180 to
+  260 ms; they add light to what is behind them. Grass blades and wood
+  splinters flutter and spin as they fall.
+- **Caps**, by the effects quality (`quality` in the file):
+
+  | | High | Low | Off |
+  |---|---|---|---|
+  | Pieces a hit | 30 | 12 | 0 |
+  | Pieces on screen | 300 | 96 | 0 |
+  | Dust puffs | 64 | 24 | 8 |
+  | Sparks, blades, splinters | 120 | 40 | 0 |
+
+  A hit past its cap keeps a share of each emitter's pieces. Past the
+  cap on screen the oldest piece shrinks away over 300 ms
+  (`cap_shrink_ms`), and never more than twice the cap are kept. Four
+  players slamming four times as fast as they can stay inside the caps;
+  a test checks it.
+- **Inside an enemy's active telegraph** (`in_telegraph`), so the warning
+  always shows: dust at most 30% opacity, only 60% of the pieces, no
+  sparks, no ground flash. A creature's own attack is not under this
+  rule. Nothing a player's hit throws up writes depth, and the telegraph
+  is drawn after it.
+- **The same pieces in every game.** Each hit has a seed, and every draw
+  of chance comes from it in the same order, whatever is kept, so two
+  games that see the same hit show the same pieces where they keep them.
+  A player's blow carries its seed: the striker picks it from the realm,
+  its own number, the skill and its count of strikes, and sends it in
+  `Strike.Seed`; the server passes it on in `Blow.Seed` (protocol 5). A
+  `Blow` said only who struck with which skill, and no other number is
+  the same in every game at that moment, so the seed had to be sent.
+  Another player's swing or slam now throws its pieces in each game, from
+  where that game shows the player. A creature's attack needs nothing
+  new: its seed comes from the realm, the creature, the attack and when
+  it landed (`Landed.At`). A dodge's puffs show only in the player's own
+  game; nothing tells the others when a roll starts.
 
 ### Hit feedback
 
@@ -1037,8 +1110,12 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 
 ### Settings
 
-**Built (issues #88, #124 and #205):** the Settings pane of the game
-menu, with three settings. Code: `cmd/emberkeep/settings.go`.
+**Built (issues #88, #124, #205 and #204):** the Settings pane of the game
+menu, with four settings. Code: `cmd/emberkeep/settings.go`.
+
+- The groups go down two columns of up to 640 (about 510 at 1280 wide):
+  a group that would not fit above the pane's foot starts the next
+  column. MOTION and CAMERA are in the first, GRAPHICS in the second.
 
 - The same frame as the other panes, titled SETTINGS. Under the heading
   MOTION are two rows. The first is **Reduced motion**, with two buttons,
@@ -1058,16 +1135,24 @@ menu, with three settings. Code: `cmd/emberkeep/settings.go`.
   view does not change. **V changes the setting too** (design, #131), so
   the pane always shows the view the player is in. `-third` starts in
   third person whatever the setting says, and does not change it.
+- Under the heading GRAPHICS is one row: **Effects**, with three
+  buttons, High, Low and Off. High is the default. Its dim line: "How
+  much dust, debris and sparks the hits throw up. Low or Off can help a
+  slow computer." Picking it sets the effects quality at once (see
+  "Debris and dust" under "Combat impact" for what each one keeps).
 - Below the rows: "More settings are coming."
-- **Keys:** Up, Down and Tab move between settings. Left picks the first
-  button (Off, First person), Right the second (On, Third person), and
-  Enter or Space changes the setting. A click on a button picks it. Esc or Back goes back to the hub, on the
-  Settings row.
+- **Keys:** Up, Down and Tab move between settings. Left and Right step
+  to the button before or after the chosen one (Off and On, First person
+  and Third person, High, Low and Off), and Enter or Space changes the
+  setting to the next one, round again. A click on a button picks it.
+  Esc or Back goes back to the hub, on the Settings row.
 - A change takes effect at once and is kept at once in `settings.json`,
   beside `window.json` in the game's folder, for example
-  `{"reduced_motion":true,"screen_shake_off":false,"third_person":false,"seen_sparring_card":false}`.
+  `{"reduced_motion":true,"screen_shake_off":false,"third_person":false,"effects":"low","seen_sparring_card":false}`.
   Screen shake is kept as `screen_shake_off`, so a file from before the
-  setting, without it, gives the default, On.
+  setting, without it, gives the default, On. Effects is kept as
+  `effects`: `high`, `low` or `off`. It is left out until the player
+  picks one, and a file without it, or with another word, gives High.
   `seen_sparring_card` is not a setting on the pane: it keeps that the
   Sparring teaching card has been seen. The file is replaced in one step. A missing
   or broken file gives the defaults. A picture (`-screenshot`) or a

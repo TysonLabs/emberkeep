@@ -80,3 +80,34 @@ func TestBadTimesShowNothing(t *testing.T) {
 		t.Errorf("a short wind-up: %+v", l)
 	}
 }
+
+func TestCoversFollowsTheShapeAndTheTime(t *testing.T) {
+	strip := Telegraph{Shape: Shape{Form: Rect, At: [3]float32{10, 8, 20}, Length: 6, Width: 2, Facing: math.Pi / 2}, Start: 1, WindUp: 0.8}
+	ring := Telegraph{Shape: Shape{Form: Circle, At: [3]float32{0, 8, 0}, Radius: 1.5}, Start: 0, WindUp: 1}
+	for _, c := range []struct {
+		name string
+		t    Telegraph
+		now  float64
+		x, z float64
+		want bool
+	}{
+		{"along a strip facing +Z", strip, 1.2, 10, 25, true},
+		{"beside it", strip, 1.2, 11.5, 25, false},
+		{"behind its near end", strip, 1.2, 10, 19.5, false},
+		{"past its far end", strip, 1.2, 10, 26.5, false},
+		{"before the wind-up", strip, 0.9, 10, 25, false},
+		{"in the fade after the hit", strip, 1.8 + HitHold + FadeOut/2, 10, 25, true},
+		{"after the fade", strip, 1.8 + HitHold + FadeOut + 0.01, 10, 25, false},
+		{"in a circle", ring, 0.5, 1, 1, true},
+		{"outside it", ring, 0.5, 1.2, 1.2, false},
+	} {
+		if got := c.t.Covers(c.now, c.x, c.z); got != c.want {
+			t.Errorf("%s: Covers = %v, want %v", c.name, got, c.want)
+		}
+	}
+	cancelled := ring
+	cancelled.Cancelled, cancelled.CancelAt = true, 0.2
+	if cancelled.Covers(0.2+FadeOut+0.01, 0, 0) {
+		t.Error("a cancelled telegraph still covers its ground after its fade")
+	}
+}

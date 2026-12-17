@@ -46,7 +46,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
 | `cmd/internal/datadir` | For design: reads the clip files (a creature's too), every effect settings file and the viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground. See "Data files and reloading" |
 | `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
-| `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust, the ground flash and cracks, the flash of light, the shape of a blow on the ground, and the training dummy. Reads every file of `data/effects` (`impact.Files`) and holds the effects quality (High, Low, Off). Shared by the game and the playground, so the playground previews what the game plays |
+| `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust and the ground's extras from data-defined emitters (`emitters.go`, `particles.go`), the ground flash and cracks, the flash of light, the shape of a blow on the ground, and the training dummy. Reads every file of `data/effects` (`impact.Files`) and holds the effects quality (High, Low, Off). Shared by the game and the playground, so the playground previews what the game plays |
 | `cmd/internal/glow` | Carries the flashes of light of big hits to the block, figure and stage shaders: the shader part that adds them, and the uniforms it reads |
 | `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
@@ -57,9 +57,9 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, whether a blow lands on a body, and the ground a creature's attack covers (`Area`). The game and the server both use them. No graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, then lays the Ready stance and actions over it from their clip files. No graphics library dependency |
 | `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
-| `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings (`data/effects/impact.json`, `data/effects/vfx.json`); see [Clip files](animation.md) |
+| `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings (`data/effects/impact.json`, `data/effects/vfx.json`, `data/effects/emitters.json`); see [Clip files](animation.md) |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a creature read from its files (`models/creatures/<name>/creature.json`, its `.vox` parts, and its clips in `data/animation/<name>/`), strictly: a skeleton with its legs, tail, head and jaw found by name. An `Animator` gives a walk and a gallop by code, and plays the attack's clip over them. An `Attack` is a creature's attack in a sparring run: its ground, its times and how far it travels, taken from its clip, so the server and the game both run the same file. No graphics library dependency |
-| `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number: 4 |
+| `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number: 5 |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
 | `internal/identity` | A player's key pair: makes it, keeps it in a file, signs to join, and checks a signature |
 | `internal/host` | Puts a server on a network: listens, lets players join, carries requests and events, and saves the world. No graphics library |
@@ -105,11 +105,17 @@ when the program starts: a built-in file with a mistake stops it.
 - The game's `-data` is for design only: it is not listed by `-h`, the
   launcher never passes it, and it is refused with `-join`. It plays the
   data in the game's own server too.
-- **Effects quality.** `impact.SetQuality` picks High, Low or Off. Low and
-  Off cap what is thrown up, by the caps in `vfx.json`, and how many
-  lights shine, by `lights.most_by_quality` in `impact.json`. The game has no
-  setting for it yet and plays at High; the playground's `-quality` and Q
-  pick one.
+- **Effects quality.** `impact.SetQuality` picks High, Low or Off. Each
+  caps what is thrown up, by the `quality` block of `emitters.json`, and
+  how many lights shine, by `lights.most_by_quality` in `impact.json`. The
+  game sets it from Settings, GRAPHICS, Effects (High by default); the
+  playground's `-quality` and Q pick one.
+- **The same pieces in every game.** What a hit throws up is drawn from a
+  seed made for that hit (`impact.HitSeed`), every draw in the same order
+  whatever is kept, so each game shows the same pieces. A player's blow
+  carries its seed (`Strike.Seed`, passed on as `Blow.Seed`, protocol 5);
+  a creature's attack makes its seed from what every game knows of it.
+  See "Debris and dust" in [ui.md](ui.md).
 
 ## The world today
 
@@ -656,8 +662,10 @@ stop cheating: it is there so that everyone in a world sees the same one.
   reach of a million blocks) change nothing.
 - **Fighting** (protocol 3). A client says when its weapon comes out or
   goes away (`Stance`) and when a blow starts (`Strike`: which skill, and
-  the way the body faces). The server tells the other players (`Stanced`,
-  `Blow`), and their games play the blow on that player's body. As with
+  the way the body faces, and since protocol 5 the seed of what the blow
+  throws up). The server tells the other players (`Stanced`, `Blow`, with
+  the seed), and their games play the blow on that player's body and
+  throw up the same pieces. As with
   where a player stands, the server takes a player's word for when a blow
   may start.
 - **What a blow lands on is the server's to say.** The server has time of

@@ -58,6 +58,7 @@ that can be asked for.
 | E | Show the hit as the game does: the dummy, the gold shape, the hold, the shake and what the hit throws up. See "Previewing a hit" |
 | G | With E: the next ground block, for the colour of the debris and the floor |
 | Q | With E: the effects quality, High, Low, Off and round again (see `-quality`). The hit is thrown again |
+| X | With E: the effect counts against their caps, and the lights (see `-counts`) |
 | M | With E, or in first person: Reduced motion, as in the game's Settings: no hold and no shake; in first person no sway, a smaller bob and a smaller travel |
 | V | First person, first and third person side by side, then third person again. See "The first-person view" |
 | O | In first person: show the HUD's safe areas, and the arms' pixels in each |
@@ -319,9 +320,11 @@ with Home, step to it with H, or play it slowly with S.
 - Saving the effect settings alone writes only `effects/impact.json`.
 - The rows marked "(vfx)" are `data/effects/vfx.json`: the shake's speed,
   how white a struck thing flashes and how fast it rocks, how high the
-  flash and the cracks lie, the crack depths, and the caps of Low and Off
-  (see "Effect settings" in [Clip files](animation.md)). Press Q to see a
-  quality's caps.
+  flash and the cracks lie, and the crack depths (see "Effect settings"
+  in [Clip files](animation.md)).
+- The panel does not change debris, dust or the ground's extras. They
+  are in `data/effects/emitters.json`: change the file in the `-data`
+  folder, and the window reads it again within a second.
 
 ### Onion skinning
 
@@ -406,12 +409,16 @@ front of the character. Every blow of the sword and shield reaches it.
 - **On the hit's frame** the hit lands as the server judges it
   (`combat.Lands`, with the dummy's real girth). The basic attack lands
   light and a skill lands heavy, as in the game. A skill, like the slam, is
-  also felt in the ground: it throws up debris in the ground's colour, a
-  flash and cracks over its shape. Each piece's faces are lit by the sun
-  as the land is (the top shows the ground's colour, the sides are
-  darker), with a darker edge, so a piece reads as a solid block against
-  the ground it came from.
-- **The dummy** flashes white and rocks. Dust is thrown up from it.
+  also felt in the ground: it throws up 30 pieces in the ground's colour
+  and the ground's extras (dust, grass blades, sparks or splinters), a
+  flash and cracks over its shape. A swing's blade tip chips the ground
+  1.6 blocks in front: 8 pieces and the ground's extras. Each piece's
+  faces are lit by the sun as the land is (the top shows the ground's
+  colour, the sides are darker), with a darker edge, so a piece reads as
+  a solid block against the ground it came from. See "Debris and dust"
+  in [User interface standards](ui.md).
+- **The dummy** flashes white and rocks. Two white puffs are thrown up
+  from it.
 - **The flash of light:** a hit lights the stage and the character for a
   moment, as the game lights the land and the figures: a swing from the
   dummy, a slam from the middle of its shape. It shows in the window and
@@ -422,13 +429,21 @@ front of the character. Every blow of the sword and shield reaches it.
   after the hit comes that much later: the marks, the time bar and the
   readout show it.
 - **G** changes the ground block: grass, dirt, stone, sand, planks or
-  brick. The floor and the debris take its colour.
+  brick. The floor and the debris take its colour, and the extras follow
+  it.
 - **M** is Reduced motion, as in the game's Settings: no hold and no
   shake. Debris, dust, the flash and cracks still show.
-- **Q** is the effects quality: High (the game's), Low or Off. Low and Off
-  throw up less, by the caps in `vfx.json`.
+- **Q** is the effects quality: High (the game's default), Low or Off.
+  Low and Off throw up less, by the caps in `emitters.json`.
+- **X** shows the effect counts at the bottom left: the pieces, the dust
+  puffs and the sparks, blades and splinters in the air against the caps
+  of the quality, the most pieces a hit, and the lights against theirs.
+  A count past its cap says how many are shrinking away.
 - `-noshake` keeps the hold but not the shake. `-seed N` scatters the
   debris another way; the same seed always throws the same pieces.
+- A dodge roll (`-vfx dodge`, or `-motion roll` with E) puffs as the game
+  does: 3 puffs behind the feet as the roll starts, 2 at the feet as it
+  ends.
 - The readout says the preview is on, on which ground, and anything not
   as the game plays it: the quality, the seed, no shake, reduced motion.
 
@@ -437,7 +452,21 @@ The look and the numbers are the game's own: the window draws them with
 at once. Going back in time shows the same hit as playing on to it.
 
 A creature's attack has no hit preview. Its ground telegraph shows with
-`-telegraph`, or E: see "Previewing a telegraph".
+`-telegraph`, or E: see "Previewing a telegraph". The pieces its attack
+throws up show from its hit on: the Sproutling's 10 in the middle of its
+circle, the Cinderhound's 12 where its lunge ends, sprayed back.
+
+**A player's hit under an enemy's telegraph.** `-telegraph` with the hit
+preview (`-vfx slam -telegraph`) lays a Cinderhound's Ember Lunge strip
+across the hit, filling over its wind-up from the start of the blow.
+Inside it the hit throws less, as in the game: dust at most 30%, 60% of
+the pieces, no sparks and no ground flash. The telegraph is drawn over
+everything thrown up, so it stays whole. The sheet's title says it is
+there.
+
+```sh
+./bin/playground -vfx slam -material sand -telegraph -cam top -at 362,400,500,700 -seed 7 -out slam-under-lunge.png
+```
 
 `-model`, `-motion` (or `-pose`), `-focus`, `-light` and `-models` choose
 what the window opens on.
@@ -546,13 +575,14 @@ of.
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`, `-telegraph` or `-telegraphs`: the ground block: grass, dirt, stone, sand, planks or brick. `-telegraphs` uses sand when it is not given |
 | `-material NAME` | none | The ground, as `-ground`, by the design's names: sand, grass, stone, dirt, brick or planks. `snow` is refused (no block yet). With `-ground`, both must agree. See "Reviewing effects" |
-| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `lunge` or `sproutling-land`. Not with `-motion`. See "Reviewing effects" |
+| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge` or `sproutling-land`. Not with `-motion`. See "Reviewing effects" |
 | `-move NAME` | none | Show a movement by the design's name: `swing`, `slam`, `dodge` or `lunge`. Not with `-motion` |
 | `-seed N` | `0` | With the hit preview: the seed that scatters the debris. The same seed throws the same pieces |
-| `-quality NAME` | `high` | The effects quality: `high` (the game's), `low` or `off`, as Q does. Caps in `vfx.json`, and the lights' in `impact.json` |
+| `-quality NAME` | `high` | The effects quality: `high` (the game's default), `low` or `off`, as Q does. Caps in `emitters.json`, and the lights' in `impact.json` |
 | `-noshake` | off | With the hit preview: no shake; the hold stays |
+| `-counts` | off | With the hit preview in the window or a `-snap`: show the effect counts against their caps and the lights, as X does |
 | `-cam NAME` | none | The camera: `first`, `third`, `top`, `low`, `side`, or `yaw,pitch,dist` in degrees, degrees and blocks. Not with `-angle`; `first` not with `-out`. See "Reviewing effects" |
-| `-telegraph` | off | With a creature's attack (`-model Cinderhound -motion attack`): show the game's ember ground telegraph under it, in the window, a sheet or a `-snap`. See "Previewing a telegraph" |
+| `-telegraph` | off | With a creature's attack (`-model Cinderhound -motion attack`): show the game's ember ground telegraph under it, in the window, a sheet or a `-snap`. See "Previewing a telegraph". With the hit preview (`-vfx slam`): lay a Cinderhound's telegraph across the hit. See "Previewing a hit" |
 | `-telegraphs FILE` | none | Save a sheet of every designed telegraph from above to this PNG file and exit. Goes only with `-ground` and `-at` (times in ms) |
 | `-reduced` | off | With `-effects` or `-view`: Reduced motion, as M does |
 | `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
@@ -592,14 +622,18 @@ window.
 ```
 
 - **`-vfx NAME`** shows an effect with the movement that makes it:
-  - `swing`: the basic attack (`slash`) with the hit preview: a light hit
-    on the dummy, its flash, rock and dust, the hold and the shake.
+  - `swing`: the basic attack (`slash`) with the hit preview: the blade
+    tip's chip in the ground, a light hit on the dummy, its flash, rock
+    and puffs, the hold and the shake.
   - `slam`: the shield slam with the hit preview: a heavy hit, felt in the
-    ground: debris, dust, the flash and the cracks.
-  - `lunge`: the Cinderhound's Ember Lunge with its ground telegraph.
+    ground: 30 pieces, the ground's extras, the flash and the cracks.
+  - `dodge`: the dodge roll with its puffs, 3 at the start and 2 at the
+    end.
+  - `lunge`: the Cinderhound's Ember Lunge with its ground telegraph and
+    the 12 pieces of its skid.
   - `sproutling-land`: the Sproutling's hop and landing with its ground
-    telegraph.
-  - A name the design gives that is not built yet (`dodge`, `roll`,
+    telegraph and the 10 pieces of its landing.
+  - A name the design gives that is not built yet (`roll`,
     `defeat`, `break-crate`, `break-barrel`, `break-fence`,
     `break-crystal`, `break-wall`, `regrow`) is refused with the list of
     the effects there are. A lane that builds one registers it
@@ -616,16 +650,19 @@ window.
 - **`-at LIST`** freezes moments, in ms from the start (or by name),
   split by commas. One sheet or `-snap` sheet shows them all.
 - **`-seed N`** makes the debris repeat: the same seed throws the same
-  pieces the same way each time. 0, the default, is the seed the game
-  starts with.
-- **`-quality high|low|off`** is the effects quality (Q in the window).
-  The game has no Settings row for it yet and plays at High. Today Low
-  throws up 5 pieces a hit, at most 20 at once and 12 puffs; Off no
-  pieces and at most 4 puffs; the flash and the cracks show at every
-  quality. The caps are in `vfx.json`. The flashes of light follow the
-  quality too: at most `lights.most_by_quality` in `impact.json` (none at
-  Off). The hit preview shows them, in sheets, `-snap`, `-frames-out` and
-  the window.
+  pieces the same way each time. Each hit's seed is made from it and the
+  move (`impact.HitSeed`), as the game makes one from the realm, the
+  striker and its count of strikes.
+- **`-quality high|low|off`** is the effects quality (Q in the window,
+  Effects in the game's Settings, High by default). Low throws up 12
+  pieces a hit, at most 96 at once, 24 puffs and 40 sparks, blades and
+  splinters; Off no pieces, no sparks and at most 8 puffs; the flash and
+  the cracks show at every quality. The caps are in `emitters.json`. The
+  flashes of light follow the quality too: at most
+  `lights.most_by_quality` in `impact.json` (none at Off). The hit
+  preview shows them, in sheets, `-snap`, `-frames-out` and the window.
+- **`-counts`** (X in the window) shows the effect counts against their
+  caps and the lights, in the window and in a `-snap`.
 - **`-reduced`** is Reduced motion: no hold and no shake. **`-noshake`**
   keeps the hold, with no shake, as the game's Screen shake Off does, for
   every kind of hit.
@@ -653,9 +690,9 @@ window.
 
 **Coming with #203, #204, #205 and #206.** These are not in the
 playground yet; they come with the lanes that build what they show:
-debug overlays for carve depth, protected cells, particle counts against
-each cap and the live light count; the co-op check (two views, a frame
-diff); `-carved N`; the `break-*` and `regrow` effects; point lights.
+debug overlays for carve depth and protected cells; the co-op check (two views, a frame
+diff); `-carved N`; the `break-*`, `regrow` and `defeat` effects, the
+swing's trail and the slam's crack ring; point lights.
 
 ## Pictures for review
 
