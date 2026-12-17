@@ -207,10 +207,13 @@ func TestPuttingACopyBackFromTheWindow(t *testing.T) {
 	if u.msgBad || len(list) != 1 {
 		t.Fatalf("BACK UP NOW: %q, %v", u.msg, list)
 	}
-	// Pressed twice in one second: the child is not shown an error.
+	// Pressed again at once: the child is not shown an error. In the same
+	// second it makes no copy ("a moment ago"); on a slow machine the clock
+	// may tick between the presses, and then it makes a second copy by hand.
 	u.backUpNow()
-	if u.msgBad {
-		t.Errorf("BACK UP NOW twice: %q", u.msg)
+	again := len(backups(u.dir)) - len(list)
+	if u.msgBad || again < 0 || again > 1 || (again == 0) != strings.Contains(u.msg, "a moment ago") {
+		t.Errorf("BACK UP NOW twice: %q, %d more copies", u.msg, again)
 	}
 	os.WriteFile(save, []byte("the castle, fallen"), 0o600)
 
@@ -244,9 +247,10 @@ func TestPuttingACopyBackFromTheWindow(t *testing.T) {
 	if data, _ := os.ReadFile(save); u.msgBad || string(data) != "the castle" || !strings.Contains(u.msg, "you made it") {
 		t.Errorf("the restore: %q, the world is %q", u.msg, data)
 	}
-	// The copy by hand, the one made before the server opened the world,
-	// and the one made before the restore.
-	if got := backups(u.dir); len(got) != 3 {
+	// The copy by hand (two if the clock ticked between the presses), the
+	// one made before the server opened the world, and the one made before
+	// the restore.
+	if got := backups(u.dir); len(got) != 3+again {
 		t.Errorf("after the restore the copies are %v", got)
 	}
 	// With nothing chosen, nothing happens.
