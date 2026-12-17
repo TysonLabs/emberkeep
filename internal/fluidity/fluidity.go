@@ -370,3 +370,21 @@ func (f *Fluidity) AimLimits() pose.AimLimits {
 // TunedAim gives the aim twist's values in use, from Tuned. The game and
 // the playground give it to pose.AimFrom.
 func TunedAim() pose.AimLimits { return Tuned().AimLimits() }
+
+// Leans gives the locomotion block as the animator takes it (pose.Leans).
+func (f *Fluidity) Leans() pose.Leans {
+	l := f.Locomotion
+	return pose.Leans{
+		StartDeg: l.LeanStartDeg, StopDeg: l.LeanStopDeg, SideDeg: l.LeanSideDeg,
+		BuildMS: l.LeanBuildMS, EaseMS: l.LeanEaseMS,
+		StopMS: l.StopLeanMS, StopSettleMS: l.StopSettleMS,
+		CombatRunDeg: l.CombatRunLeanDeg,
+		LandSettleMS: l.LandSettleMS,
+		RollSettleMS: l.RollSettleMS, RollKneeDeg: l.RollSettleKneeDeg,
+	}
+}
+
+// TunedLeans gives the leans in use, from Tuned. The game and the
+// playground give it to pose.LeansFrom, so every body takes the values a
+// -data reload puts in use.
+func TunedLeans() pose.Leans { return Tuned().Leans() }

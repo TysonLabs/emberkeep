@@ -123,27 +123,10 @@ func (a *Animator) aimTwist(p *Pose) {
 	if a.aim.twist == 0 {
 		return
 	}
-	own := 1 - a.aimActionShare()
+	own := 1 - a.actionShare()
 	chest, neck := splitTwist(a.aim.twist, a.aimLimits)
 	p.Twist += chest * own
 	p.NeckTwist += neck * own
-}
-
-// aimActionShare is how far an action owns the upper body: 1 while one
-// plays, blending in and out over its crossfades, less as a dodge roll
-// takes it over.
-func (a *Animator) aimActionShare() float64 {
-	share := 0.0
-	switch {
-	case a.act != nil:
-		share = 1
-		if a.fade.on && a.fade.from == nil && a.fade.length > 0 {
-			share = ease(a.fade.since / a.fade.length)
-		}
-	case a.fade.on && a.fade.from != nil && a.fade.length > 0:
-		share = 1 - ease(a.fade.since/a.fade.length)
-	}
-	return share * (1 - a.tuckShare())
 }
 
 // AimTwist gives the upper body's twist toward the aim now, in degrees to

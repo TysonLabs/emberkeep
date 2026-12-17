@@ -52,6 +52,9 @@ func main() {
 	// Every body takes the aim twist of data/movement/fluidity.json
 	// (#235), as a -data folder changes it.
 	pose.AimFrom(fluidity.TunedAim)
+	// Every body takes the grounded leans of data/movement/fluidity.json
+	// (#235), as a -data folder changes them.
+	pose.LeansFrom(fluidity.TunedLeans)
 	out := flag.String("out", "", "save a sheet to this PNG file and exit; with no -out, a window opens")
 	pictures := flag.String("pictures", ".", "the folder Ctrl+P saves the window's pictures in")
 	snap := flag.String("snap", "", "with no -out: save a picture of the window to this PNG file and exit, to check the window itself")

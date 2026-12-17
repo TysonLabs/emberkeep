@@ -151,6 +151,13 @@ type Input struct {
 	// chest and the head turn toward it within the aim limits (aim.go).
 	Aim    float64
 	Aiming bool
+	// Accel is the body's change of speed over the ground, [0] forwards
+	// and [1] to its right, in blocks a second per second, when AccelKnown
+	// is set: the game gives its own movement's. Otherwise the animator
+	// works it out from the change of Forward and Right, as it does for
+	// another player. The grounded leans follow it (leans.go).
+	Accel      [2]float64
+	AccelKnown bool
 }
 
 // rollHeight is the height of the hips at the middle of a dodge roll, as a
@@ -251,6 +258,10 @@ type Animator struct {
 	// The aim twist (aim.go), with the limits it was last advanced with.
 	aim       aimState
 	aimLimits AimLimits
+	// Grounded movement (leans.go), with the values it was last advanced
+	// with.
+	grounded groundState
+	leans    Leans
 
 	// Foot planting (ik.go).
 	facing  float64 // Input.Facing last frame
@@ -280,7 +291,7 @@ func toward(v, target, rate, dt float64) float64 {
 // is not a finite number, or a dt that is not positive, is ignored. A long
 // frame is taken as a tenth of a second.
 func (a *Animator) Advance(in Input, dt float64) {
-	if !finite(in.Forward, in.Right, in.Up, in.LookYaw, in.LookUp, in.Roll, dt) || dt <= 0 {
+	if !finite(in.Forward, in.Right, in.Up, in.LookYaw, in.LookUp, in.Roll, in.Accel[0], in.Accel[1], dt) || dt <= 0 {
 		return
 	}
 	dt = math.Min(dt, 0.1)
@@ -309,9 +320,11 @@ func (a *Animator) Advance(in Input, dt float64) {
 	airborne := !in.Ground && !in.Swim
 
 	// A landing: the faster the fall, the deeper the crouch.
-	if a.wasAir && !airborne && !in.Swim && a.fell > softLanding {
+	landed := a.wasAir && !airborne && !in.Swim && a.fell > softLanding
+	if landed {
 		a.land = math.Max(a.land, clamp(0.45+0.55*(a.fell-softLanding)/(hardLanding-softLanding), 0, 1))
 	}
+	crouchWas := a.crouch
 	a.wasAir = airborne
 	if airborne {
 		a.fell = math.Max(0, -in.Up)
@@ -322,6 +335,8 @@ func (a *Animator) Advance(in Input, dt float64) {
 	a.crouch = toward(a.crouch, a.land, 22, dt)
 	a.aimLimits = AimNow()
 	a.advanceAim(in, a.aimLimits, dt)
+	a.leans = leansNow()
+	a.advanceGrounded(in, a.leans, crouchWas, landed, dt)
 
 	a.speed = toward(a.speed, speed, blendRate, dt)
 	ahead, aside := 1.0, 0.0 // standing still counts as facing forwards
@@ -687,16 +702,27 @@ func (a *Animator) Pose() Pose {
 func (a *Animator) poseFK() Pose {
 	l := a.stride()
 
+	// Grounded movement is drawn in third person only (leans.go): the
+	// first-person pose is as it was before it.
+	third := a.fp == nil
 	// A landing crouch: the thighs come forward and the knees fold, so the
-	// feet stay under the body.
-	if a.crouch > 0 {
+	// feet stay under the body. Third person comes up out of it over the
+	// landing settle.
+	crouch := a.crouch
+	if third {
+		crouch = a.grounded.shown
+	}
+	if crouch > 0 {
 		for side := range l.hip {
-			l.hip[side] += 0.75 * a.crouch
-			l.knee[side] += 1.5 * a.crouch
-			l.elbow[side] += 0.3 * a.crouch
-			l.armOut[side] += 0.25 * a.crouch
+			l.hip[side] += 0.75 * crouch
+			l.knee[side] += 1.5 * crouch
+			l.elbow[side] += 0.3 * crouch
+			l.armOut[side] += 0.25 * crouch
 		}
-		l.lean += 0.3 * a.crouch
+		l.lean += 0.3 * crouch
+	}
+	if third {
+		a.groundedLegs(&l, a.leans)
 	}
 	air, swim := ease(a.air), ease(a.swim)
 	if air > 0 {
@@ -736,7 +762,7 @@ func (a *Animator) poseFK() Pose {
 	running := b.HipHeight() - b.scale()*(sink-flight*float)
 	lift := clamp(running-grounded, 0, hop*b.scale())
 	// A landing crouch keeps the feet down.
-	grounded += lift * a.moving * a.run() * math.Abs(a.ahead) * (1 - clamp(a.crouch, 0, 1))
+	grounded += lift * a.moving * a.run() * math.Abs(a.ahead) * (1 - clamp(crouch, 0, 1))
 	p.Hips = grounded + (b.HipHeight()-grounded)*free
 
 	// How far the body moves for the layer mask: on foot, in the air, or
@@ -751,8 +777,9 @@ func (a *Animator) poseFK() Pose {
 	// An action takes the arms; a dodge roll, below, tucks them in over it.
 	a.stance(&p, move)
 	a.overlay(&p, move)
-	if a.fp == nil { // the aim twist is drawn in third person only
-		a.aimTwist(&p)
+	if third {
+		a.groundedLean(&p, a.leans)
+		a.aimTwist(&p) // the aim twist is drawn in third person only
 	}
 
 	// A dodge roll: the body tucks into a ball, low to the ground, and turns
