@@ -123,6 +123,7 @@ type viewer struct {
 	bones        int  // the skeleton drawn over the character: 0 none, 1 bones, 2 with names
 	feet         bool // the planted feet and how far they slide are drawn (-feet, J)
 	onion        onion
+	cmp          comparing // the compare view (-compare, -compare-data)
 	// curveDrag is the easing graph's handle being dragged (#202): 1 the
 	// first, 2 the second, 0 none; curveKey is the key it is of.
 	curveDrag, curveKey int
@@ -445,7 +446,9 @@ func (v *viewer) keys() {
 	if !mod && rl.IsKeyPressed(rl.KeyF) {
 		v.part = turn(v.part, 1, len(focusNames))
 	}
-	if rl.IsKeyPressed(rl.KeyC) {
+	if (rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)) && rl.IsKeyPressed(rl.KeyC) {
+		v.toggleCompare()
+	} else if rl.IsKeyPressed(rl.KeyC) {
 		v.cam = homeCamera
 	}
 	if rl.IsKeyPressed(rl.KeyR) {
@@ -759,6 +762,9 @@ func (v *viewer) words() {
 			lines[1] += v.onionRangeWords()
 		}
 	}
+	if v.cmp.on && m.Kind == nil {
+		lines[1] += "   compare: " + [2]string{"side by side", "overlaid"}[v.cmp.mode]
+	}
 	for i, l := range lines {
 		rl.DrawText(l, 12, int32(10+i*24), 20, ink)
 	}
@@ -831,6 +837,7 @@ var helpColumns = [2][]string{{
 	"B  skeleton, then with names",
 	"J  the planted feet and how far they slide",
 	"N  onion skin: keys, paths, off",
+	"Shift C  compare side by side, overlaid",
 	"Shift N  paths from here, to here, all",
 	"P  pose by hand",
 	"Ctrl P  save a picture",
@@ -881,8 +888,9 @@ var poseHelp = []string{
 // windowExtras are the window's options from #220: the paths' range and
 // the checks file.
 type windowExtras struct {
-	span  onionRange
-	check string // -check: write the checks to this file, draw nothing, and end
+	compare compareOptions // -compare, -compare-data, -compare-mode
+	span    onionRange
+	check   string // -check: write the checks to this file, draw nothing, and end
 }
 
 func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, feet, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool, cam *camera, frames frameOptions, extra windowExtras) error {
@@ -962,6 +970,10 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	if tune {
 		v.toggleTune()
 	}
+	if err := v.startCompare(extra.compare); err != nil {
+		return err
+	}
+	defer v.unloadCompare()
 	if extra.check != "" {
 		return v.writeCheck(extra.check, snapAt, float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight()))
 	}
@@ -1031,112 +1043,11 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		v.advance(dt)
 		v.followClock()
 
-		m := &v.models[v.model]
-		who := &figure.Figure{Model: m, Sun: v.sun}
-		var f focus
-		var err error
-		var act *pose.Action // what it is in the middle of, and for how long
-		var since float64
-		if m.Kind != nil {
-			f = creatureFocus(m.Kind, v.motions[v.motion], float64(rl.GetScreenWidth())/float64(max(1, rl.GetScreenHeight())))
-			var lift float64
-			v.stance, lift = v.beast.Stance(v.stance)
-			who.Stance, who.Lift, who.X, who.Z, who.Squash = v.stance, lift, float32(v.beast.Shift()), float32(v.beast.Side()), float32(v.beast.Squash())
-			if v.posed.on && v.posed.kind == m.Kind {
-				var shift, side, squash float64
-				v.stance, lift, shift, side, squash = v.beast.Posed(v.posed.valsAt, v.posed.vals, v.stance)
-				who.Stance, who.Lift, who.X, who.Z, who.Squash = v.stance, lift, float32(shift), float32(side), float32(squash)
-			}
-			act, _, since = v.beast.Attacking()
-		} else {
-			f, err = focusOn(focusNames[v.part], m.Body)
-			if v.fx.on && v.part == 0 {
-				f = f.wider(previewRoom) // room for the dummy and the ground the blow reaches
-			}
-			who.Pose = v.anim.Pose()
-			who.Yaw = float32(v.anim.Facing()) // a turn in place
-			if v.posed.on {
-				who.Pose, who.Yaw = v.posed.pose, 0
-			}
-			who.Main, who.Off = hands(m, v.items, v.hold)
-			act, _, _, since = v.anim.Acting()
-		}
-		if err != nil {
-			return err
-		}
-		from, at := f.eyeFor(v.cam)
 		rl.BeginDrawing()
-		s := showFigure(who)
-		fx := v.fx.on && m.Kind == nil
-		switch {
-		case fx:
-			mo := v.mo
-			s.extra = func(l rl.Camera3D) { v.fx.draw(&mo, act, since, l, v.frames) }
-			s.glows = mo.glows.Shown()
-			st.paint(groundColour(v.fx.block))
-			if v.fx.shakes() {
-				side, up := mo.felt.Sway(fieldOfView)
-				at = shook(from, at, side, up)
-			}
-		case m.Kind != nil && v.fx.defeat:
-			s = defeatShown(who, v.clock, v.fx.seed, v.frames) // -vfx defeat, played again and again
-		case act != nil && m.Kind != nil:
-			s.extra = beastCues(m.Kind, since, v.beast.Shift(), v.telegraph, v.fx.block, v.fx.seed, v.frames)
-			if v.telegraph {
-				st.paint(groundColour(v.fx.block))
-			}
-		case act != nil:
-			// Bright for a moment from when the hit lands.
-			s.reach, s.arc, s.wide = act.ReachWith(length(who.Main)), act.Arc, act.Wide
-			s.hit = since >= act.HitTime() && since < act.HitTime()+0.08
-		}
-		if !fx && !(v.telegraph && m.Kind != nil) {
-			st.paint(ground)
-		}
-		if carved != nil {
-			clock := v.carvedClock(act, since)
-			s.ground = func() { carved.drawGround(clock, v.sun) }
-			s.shimmer = func() { carved.drawShimmer(clock) }
-		}
-		// The first-person view shakes as the game's does.
-		var swayX, swayY float32
-		if fx && v.fx.shakes() {
-			swayX, swayY = v.mo.felt.Sway(eyeFieldOfView)
-		}
-		view := v.view
-		if m.Kind != nil {
-			view = thirdView // a creature has no eyes to see through yet
-		}
-		sw, sh := float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight())
 		rl.ClearBackground(sky)
-		switch view {
-		case firstView:
-			v.drawFirst(st, s, who, swayX, swayY, fpBox(0, 0, sw, sh), frame)
-		case bothView:
-			box := fpBox(sw/2, 0, sw/2, sh)
-			v.drawFirst(st, s, who, swayX, swayY, box, frame)
-			third := rl.NewRectangle(0, box.Y, sw/2, box.Height)
-			st.light(s)
-			v.side.Begin(int32(third.Width), int32(third.Height))
-			rl.ClearBackground(sky)
-			st.scene(s, from, at)
-			v.drawOnion(who, lens(from, at))
-			v.side.End()
-			v.side.Lay(third)
-		default:
-			st.light(s)
-			st.scene(s, from, at)
-			v.drawOnion(who, lens(from, at))
-		}
-		if (v.bones > 0 || v.posed.on) && view == thirdView {
-			mark := ""
-			if v.posed.on {
-				mark = v.posed.row().bone()
-			}
-			drawSkeleton(who, lens(from, at), v.bones == 2, mark)
-		}
-		if v.feet && !v.posed.on && m.Kind == nil && view == thirdView {
-			drawFeet(who, v.anim.Feet(), lens(from, at))
+		if err := v.drawScenes(st, carved, frame); err != nil {
+			rl.EndDrawing()
+			return err
 		}
 		if saving == nil || frames.labels {
 			v.drawPanel()
@@ -1230,4 +1141,128 @@ func (v *viewer) bladed(fx preview) preview {
 		fx.blade = bladeOf(m, main)
 	}
 	return fx
+}
+
+// drawWorld draws the character and its world, as the view shows them,
+// into a part of the window: the whole of it, or one side of a compare
+// view (#220). A ghost is drawn at half strength over what is there.
+func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl.Rectangle, ghost bool) error {
+	m := &v.models[v.model]
+	who := &figure.Figure{Model: m, Sun: v.sun}
+	var f focus
+	var err error
+	var act *pose.Action // what it is in the middle of, and for how long
+	var since float64
+	if m.Kind != nil {
+		f = creatureFocus(m.Kind, v.motions[v.motion], float64(rl.GetScreenWidth())/float64(max(1, rl.GetScreenHeight())))
+		var lift float64
+		v.stance, lift = v.beast.Stance(v.stance)
+		who.Stance, who.Lift, who.X, who.Z, who.Squash = v.stance, lift, float32(v.beast.Shift()), float32(v.beast.Side()), float32(v.beast.Squash())
+		if v.posed.on && v.posed.kind == m.Kind {
+			var shift, side, squash float64
+			v.stance, lift, shift, side, squash = v.beast.Posed(v.posed.valsAt, v.posed.vals, v.stance)
+			who.Stance, who.Lift, who.X, who.Z, who.Squash = v.stance, lift, float32(shift), float32(side), float32(squash)
+		}
+		act, _, since = v.beast.Attacking()
+	} else {
+		f, err = focusOn(focusNames[v.part], m.Body)
+		if v.fx.on && v.part == 0 {
+			f = f.wider(previewRoom) // room for the dummy and the ground the blow reaches
+		}
+		who.Pose = v.anim.Pose()
+		who.Yaw = float32(v.anim.Facing()) // a turn in place
+		if v.posed.on {
+			who.Pose, who.Yaw = v.posed.pose, 0
+		}
+		who.Main, who.Off = hands(m, v.items, v.hold)
+		act, _, _, since = v.anim.Acting()
+	}
+	if err != nil {
+		return err
+	}
+	from, at := f.eyeFor(v.cam)
+	s := showFigure(who)
+	fx := v.fx.on && m.Kind == nil
+	switch {
+	case fx:
+		mo := v.mo
+		s.extra = func(l rl.Camera3D) { v.fx.draw(&mo, act, since, l, v.frames) }
+		s.glows = mo.glows.Shown()
+		st.paint(groundColour(v.fx.block))
+		if v.fx.shakes() {
+			side, up := mo.felt.Sway(fieldOfView)
+			at = shook(from, at, side, up)
+		}
+	case m.Kind != nil && v.fx.defeat:
+		s = defeatShown(who, v.clock, v.fx.seed, v.frames) // -vfx defeat, played again and again
+	case act != nil && m.Kind != nil:
+		s.extra = beastCues(m.Kind, since, v.beast.Shift(), v.telegraph, v.fx.block, v.fx.seed, v.frames)
+		if v.telegraph {
+			st.paint(groundColour(v.fx.block))
+		}
+	case act != nil:
+		// Bright for a moment from when the hit lands.
+		s.reach, s.arc, s.wide = act.ReachWith(length(who.Main)), act.Arc, act.Wide
+		s.hit = since >= act.HitTime() && since < act.HitTime()+0.08
+	}
+	if !fx && !(v.telegraph && m.Kind != nil) {
+		st.paint(ground)
+	}
+	if carved != nil {
+		clock := v.carvedClock(act, since)
+		s.ground = func() { carved.drawGround(clock, v.sun) }
+		s.shimmer = func() { carved.drawShimmer(clock) }
+	}
+	// The first-person view shakes as the game's does.
+	var swayX, swayY float32
+	if fx && v.fx.shakes() {
+		swayX, swayY = v.mo.felt.Sway(eyeFieldOfView)
+	}
+	view := v.view
+	if m.Kind != nil {
+		view = thirdView // a creature has no eyes to see through yet
+	}
+	sw, sh := float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight())
+	whole := region == rl.NewRectangle(0, 0, sw, sh) && !ghost
+	// thirdIn draws the third-person view in a box, through a canvas: half
+	// strength for a ghost.
+	thirdIn := func(box rl.Rectangle) {
+		st.light(s)
+		v.side.Begin(int32(box.Width), int32(box.Height))
+		rl.ClearBackground(sky)
+		st.scene(s, from, at)
+		v.drawOnion(who, lens(from, at))
+		v.side.End()
+		v.side.LayTint(box, ghostTint(ghost))
+	}
+	switch view {
+	case firstView:
+		v.drawFirst(st, s, who, swayX, swayY, fpBox(region.X, region.Y, region.Width, region.Height), frame, ghost)
+	case bothView:
+		box := fpBox(region.X+region.Width/2, region.Y, region.Width/2, region.Height)
+		v.drawFirst(st, s, who, swayX, swayY, box, frame, ghost)
+		thirdIn(rl.NewRectangle(region.X, box.Y, region.Width/2, box.Height))
+	default:
+		if !whole {
+			thirdIn(region)
+			break
+		}
+		st.light(s)
+		st.scene(s, from, at)
+		v.drawOnion(who, lens(from, at))
+	}
+	if !whole {
+		return nil // the skeleton and the feet are drawn over the whole window only
+	}
+	if (v.bones > 0 || v.posed.on) && view == thirdView {
+		mark := ""
+		if v.posed.on {
+			mark = v.posed.row().bone()
+		}
+		drawSkeleton(who, lens(from, at), v.bones == 2, mark)
+	}
+	if v.feet && !v.posed.on && m.Kind == nil && view == thirdView {
+		drawFeet(who, v.anim.Feet(), lens(from, at))
+	}
+	return nil
 }

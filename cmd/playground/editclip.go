@@ -396,23 +396,48 @@ func (v *viewer) save() {
 	dir := filepath.Join(devData.Path(), "animation")
 	var acts []*pose.Action
 	_, statErr := os.Stat(dir)
-	if len(v.ed.dirty) == 0 && (len(v.ed.beastDirty) == 0 || statErr == nil) {
-		// Only the settings, a creature's clips beside the clips there,
-		// or nothing at all.
-	} else if errors.Is(statErr, fs.ErrNotExist) {
+	if statErr != nil && !errors.Is(statErr, fs.ErrNotExist) {
+		v.ed.say("not saved: "+statErr.Error(), true)
+		return
+	}
+	// A folder with no clip files (none at all, or versions alone) plays
+	// the built-in clips: saving one of them writes them all, as the
+	// folder's clips are read whole. A version is written alone.
+	clipless := true
+	if statErr == nil {
+		has, err := pose.HasClipFiles(os.DirFS(dir))
+		if err != nil {
+			v.ed.say("not saved: "+err.Error(), true)
+			return
+		}
+		clipless = !has
+	}
+	whole := errors.Is(statErr, fs.ErrNotExist) && len(v.ed.beastDirty) > 0
+	for a := range v.ed.dirty {
+		if a.Version == "" {
+			whole = whole || clipless
+		} else {
+			acts = append(acts, a)
+		}
+	}
+	if (whole || len(acts) > 0 || len(v.ed.beastDirty) > 0) && errors.Is(statErr, fs.ErrNotExist) {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			v.ed.say(err.Error(), true)
 			return
 		}
+	}
+	if whole {
 		for _, a := range pose.AllClips() {
 			acts = append(acts, a)
 		}
 	} else {
 		for a := range v.ed.dirty {
-			acts = append(acts, a)
+			if a.Version == "" {
+				acts = append(acts, a)
+			}
 		}
 	}
-	sort.Slice(acts, func(i, j int) bool { return acts[i].Name < acts[j].Name })
+	sort.Slice(acts, func(i, j int) bool { return acts[i].File() < acts[j].File() })
 	beasts, err := v.beastFiles()
 	if err != nil {
 		v.ed.say("not saved: "+err.Error(), true)
@@ -424,9 +449,9 @@ func (v *viewer) save() {
 	}
 	files := map[string][]byte{}
 	for _, a := range acts {
-		name := a.Name + ".json"
+		name := a.File()
 		b := pose.WriteClip(a)
-		if _, err := pose.ReadClip(name, b); err != nil {
+		if err := a.ReadSaved(b); err != nil {
 			v.ed.say("not saved: "+err.Error(), true)
 			return
 		}

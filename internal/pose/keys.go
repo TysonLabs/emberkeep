@@ -58,6 +58,10 @@ func EaseNamed(name string) (Ease, bool) {
 	return e, ok && e != Curve
 }
 
+// KeyEaseNamed gives a person's key's easing by the name a clip file
+// writes: every easing, Curve too.
+func KeyEaseNamed(name string) (Ease, bool) { return easeNamed(name) }
+
 // EaseNames are the names of the easings EaseNamed takes, in order.
 func EaseNames() []string { return eases[:Curve] }
 

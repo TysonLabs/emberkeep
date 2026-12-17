@@ -97,8 +97,18 @@ func main() {
 	thenName := flag.String("then", "", "with -motion: play this movement after it, to see the crossfade from one clip to the next")
 	blendMS := flag.Float64("blend", 0, "with -then: the crossfade time in ms, in place of the blending file's")
 	checkOut := flag.String("check", "", "with -motion: write the window's checks as JSON to this file, at each frame (1/60 s) or each -at moment, and exit; no window is shown. -view picks third person, first or both")
+	var clipFiles listFlag
+	flag.Var(&clipFiles, "clip", "CLIP=FILE: play a clip file as a version of a built-in clip, beside it, for example slash=review/slash_v2.json (-motion slash_v2); may be given again")
+	compareName := flag.String("compare", "", "compare the movement with this one, at the same moment: a version such as slash_v2, or any movement")
+	compareData := flag.String("compare-data", "", "compare the movement with the same movement in this data folder")
+	compareMode := flag.String("compare-mode", "", "with -compare or -compare-data: side (side by side, the default) or overlay (Shift C)")
 	onionSpan := flag.String("onion-range", "", "with -onion paths: draw the paths only from one time to another, in ms from the start, for example 220,410")
-	flag.Parse()
+	var edits []keyEdit
+	addEditFlags(flag.CommandLine, &edits)
+	if err := parseWithJoints(flag.CommandLine, os.Args[1:], &edits); err != nil {
+		fmt.Fprintln(os.Stderr, "playground:", err)
+		os.Exit(2)
+	}
 	startCounts = *counts
 	if *newMove != "" {
 		if *dataDir == "" {
@@ -115,8 +125,13 @@ func main() {
 			*motion = *newMove
 		}
 	}
+	extraVersions, err := useClipFlags(clipFiles, *dataDir)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "playground:", err)
+		os.Exit(1)
+	}
 	if *dataDir != "" {
-		d, err := datadir.OpenPlayground(*dataDir)
+		d, err := datadir.OpenPlayground(*dataDir, extraVersions)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "playground: -data:", err)
 			os.Exit(1)
@@ -138,6 +153,21 @@ func main() {
 	}
 	if flag.NArg() > 0 {
 		fail(fmt.Errorf("unexpected argument %q", flag.Arg(0)))
+	}
+	if err := checkEditOptions(edits, *dataDir, given); err != nil {
+		fail(err)
+	}
+	if len(edits) > 0 {
+		said, err := runEdits(edits, *model)
+		if err != nil {
+			fail(err)
+		}
+		for _, s := range said {
+			fmt.Println(s)
+		}
+		if !has("snap") && !has("frames-out") && !has("check") {
+			return // the changes were all that was asked
+		}
 	}
 	if *snap != "" && (*out != "" || *list) {
 		fail(errors.New("-snap is for the window: it does not go with -out or -list"))
@@ -161,6 +191,17 @@ func main() {
 	if *motion, err = composeMotion(layerOptions{motion: *motion, base: *baseName, then: *thenName, blendMS: *blendMS, blend: has("blend"), effects: *effects}); err != nil {
 		fail(err)
 	}
+	compare := compareOptions{motion: *compareName, data: *compareData, mode: *compareMode}
+	if err := checkCompareOptions(compare, *motion, given); err != nil {
+		fail(err)
+	}
+	if compare.motion != "" {
+		// B goes over the same movement and into the same next one as A.
+		if compare.motion, err = composeMotion(layerOptions{motion: compare.motion, base: *baseName, then: *thenName, blendMS: *blendMS, blend: has("blend"), effects: *effects}); err != nil {
+			fail(fmt.Errorf("-compare: %w", err))
+		}
+	}
+	compareNote(compare)
 	export := frameOptions{dir: *framesOut, fps: *fps, labels: *frameLabels, motion: *motion, slow: *slow}
 	if err := checkFrameOptions(export, given); err != nil {
 		fail(err)
@@ -282,7 +323,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *feet, *tune, view, *overlay, onion, r.fx, r.telegraph, cam, export, windowExtras{span: span, check: *checkOut}); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *feet, *tune, view, *overlay, onion, r.fx, r.telegraph, cam, export, windowExtras{span: span, check: *checkOut, compare: compare}); err != nil {
 			fail(err)
 		}
 		return

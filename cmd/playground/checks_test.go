@@ -86,7 +86,7 @@ func TestTheChecksFileIsRead(t *testing.T) {
 	if err := os.WriteFile(file, []byte(`{"$schema_version": 1, "edge_vs_path_limit_deg": 25, "still_blocks_per_second": 0.5}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := datadir.OpenPlayground(dir); err != nil {
+	if _, err := datadir.OpenPlayground(dir, nil); err != nil {
 		t.Fatal(err)
 	}
 	if got := animcheck.Current().EdgeLimit; got != 25 {
