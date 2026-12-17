@@ -217,7 +217,7 @@ func TestCamGoesWithTheOtherOptions(t *testing.T) {
 // -seed scatters the debris the same way each time; -noshake keeps the
 // hold but not the shake; the readout says what is not as the game plays.
 func TestSeedAndNoShake(t *testing.T) {
-	t.Cleanup(func() { impact.UseQuality(impact.High) })
+	t.Cleanup(func() { impact.SetQuality(impact.High) })
 	thrown := func(fx preview) []rl.Color {
 		c := newClipWith(pose.Motions["slam"], pose.Standard, fx)
 		mo := c.at(pose.Slam.HitTime() + 0.05)
@@ -247,7 +247,7 @@ func TestSeedAndNoShake(t *testing.T) {
 	if quiet.hold(pose.Slam) == 0 {
 		t.Error("-noshake took the hold away")
 	}
-	impact.UseQuality(impact.Low)
+	impact.SetQuality(impact.Low)
 	if got := (preview{on: true, noshake: true, seed: 3, block: world.Stone}).describe(); got != "the hit as the game shows it, on stone, effects low, seed 3, no shake" {
 		t.Errorf("describe: %q", got)
 	}

@@ -12,6 +12,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 )
@@ -88,17 +89,9 @@ func (t setting) step(fine, coarse bool) float64 {
 // tuneRows lists the settings, in the order of the file.
 func tuneRows(s *tunables) []setting {
 	var rows []setting
-	kinds := []struct {
-		name string
-		of   func(*tunables) *impact.KindFile
-	}{
-		{"light", func(s *tunables) *impact.KindFile { return &s.FX.Kinds.Light }},
-		{"heavy", func(s *tunables) *impact.KindFile { return &s.FX.Kinds.Heavy }},
-		{"ground", func(s *tunables) *impact.KindFile { return &s.FX.Kinds.Ground }},
-	}
-	for _, k := range kinds {
-		of := k.of
-		g := "hit: " + k.name
+	for k, name := range impact.KindNames {
+		of := func(s *tunables) *impact.KindFile { return s.FX.Kinds.All()[k] }
+		g := "hit: " + name
 		rows = append(rows,
 			setting{group: g, name: "hold ms", hi: 300, num: func(s *tunables) *float64 { return &of(s).HoldMS }},
 			setting{group: g, name: "shake px", hi: 20, num: func(s *tunables) *float64 { return &of(s).ShakePX }},
@@ -163,6 +156,21 @@ func tuneRows(s *tunables) []setting {
 	f("target", "flash ms", 400, func(s *tunables) *float64 { return &s.FX.Target.FlashMS })
 	f("target", "rock ms", 1500, func(s *tunables) *float64 { return &s.FX.Target.RockMS })
 	f("target", "rock degrees", 45, func(s *tunables) *float64 { return &s.FX.Target.RockDegrees })
+	n("lights", "most high", 0, glow.Most, func(s *tunables) *int { return &s.FX.Lights.MostByQuality.High })
+	n("lights", "most low", 0, glow.Most, func(s *tunables) *int { return &s.FX.Lights.MostByQuality.Low })
+	n("lights", "most off", 0, glow.Most, func(s *tunables) *int { return &s.FX.Lights.MostByQuality.Off })
+	for k, name := range impact.KindNames {
+		of := func(s *tunables) *impact.LightFile { return s.FX.Lights.Kinds.All()[k] }
+		g := "light: " + name
+		c(g, "colour", func(s *tunables) *string { return &of(s).Colour })
+		c(g, "edge colour", func(s *tunables) *string { return &of(s).EdgeColour })
+		f(g, "radius blocks", 12, func(s *tunables) *float64 { return &of(s).RadiusBlocks })
+		f(g, "lift blocks", 3, func(s *tunables) *float64 { return &of(s).LiftBlocks })
+		f(g, "peak", 2, func(s *tunables) *float64 { return &of(s).Peak })
+		f(g, "attack ms", 200, func(s *tunables) *float64 { return &of(s).AttackMS })
+		f(g, "hold ms", 200, func(s *tunables) *float64 { return &of(s).HoldMS })
+		f(g, "length ms", 600, func(s *tunables) *float64 { return &of(s).LengthMS })
+	}
 	// vfx.json: the numbers that are not per kind of hit.
 	f("shake (vfx)", "side hz", 60, func(s *tunables) *float64 { return &s.VFX.Shake.SideHz })
 	f("shake (vfx)", "up hz", 60, func(s *tunables) *float64 { return &s.VFX.Shake.UpHz })

@@ -490,9 +490,10 @@ plan of tab targeting with some ground skills.
   mends when the fight ends; chips are never saved. Players' land, other
   players' builds, the hearth, roads, the heart and fogged land are
   never chipped. Built so far: the hit-stop, the camera shake, and the
-  debris, dust and ground flash of a slam, and cracks that stand in for
-  its chips (see "Combat impact" in docs/ui.md). "Reduced motion" in
-  Settings turns the hit-stop and the shake off. Real chips are not
+  debris, dust and ground flash of a slam, a flash of light at big hits,
+  and cracks that stand in for its chips (see "Combat impact" in
+  docs/ui.md). "Reduced motion" in Settings turns the hit-stop and the
+  shake off; "Screen shake" turns the shake off alone. Real chips are not
   built.
 - **A dodge.** Players have a quick move out of a shape. The roll that is
   already in the game is the start of it.

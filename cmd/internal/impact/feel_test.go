@@ -12,15 +12,14 @@ func TestAHitHoldsTheBodyThenLetsItGo(t *testing.T) {
 	if got := m.Pass(0.016); got != 0.016 {
 		t.Errorf("with no hit the body moves %v of 0.016 s", got)
 	}
-	m.Kick(Light) // holds 40 ms
-	if got := m.Pass(0.016); got != 0 {
-		t.Errorf("in the hold the body moves %v s", got)
+	m.Kick(Light) // holds 50 ms
+	for range 3 {
+		if got := m.Pass(0.016); got != 0 {
+			t.Errorf("in the hold the body moves %v s", got)
+		}
 	}
-	if got := m.Pass(0.016); got != 0 {
-		t.Errorf("in the hold the body moves %v s", got)
-	}
-	if got := m.Pass(0.016); !near(got, 0.008, 1e-9) {
-		t.Errorf("the frame the hold ends the body moves %v s, want the 8 ms after it", got)
+	if got := m.Pass(0.016); !near(got, 0.014, 1e-9) {
+		t.Errorf("the frame the hold ends the body moves %v s, want the 14 ms after it", got)
 	}
 	if got := m.Pass(0.016); got != 0.016 {
 		t.Errorf("after the hold the body moves %v s", got)
@@ -33,12 +32,12 @@ func TestTheShakeFadesAndAHarderHitTakesOver(t *testing.T) {
 	if m.Now() != 5 {
 		t.Fatalf("a heavy hit shakes %v px, want 5", m.Now())
 	}
-	m.Pass(0.08) // half of 160 ms
-	if !near(m.Now(), 2.5, 1e-9) {
-		t.Errorf("half way the shake is %v px, want 2.5", m.Now())
+	m.Pass(0.04) // a quarter of 160 ms
+	if !near(m.Now(), 5*0.75*0.75, 1e-9) {
+		t.Errorf("a quarter of the way the shake is %v px, want 5 × (1 − 0.25)²", m.Now())
 	}
 	m.Kick(Light) // 2 px: softer than what is left
-	if !near(m.Now(), 2.5, 1e-9) {
+	if !near(m.Now(), 5*0.75*0.75, 1e-9) {
 		t.Errorf("a softer hit cut the shake to %v px", m.Now())
 	}
 	m.Kick(Ground)
@@ -72,6 +71,46 @@ func TestTheShakeDoesNotTurnTheCameraPastStraightUp(t *testing.T) {
 	m.Kick(Ground) // its first sample shakes upward
 	if got := m.Shaken(cam, gameFOV); got.Pitch > cam.Pitch {
 		t.Errorf("the shake turned the camera past its upper limit: %v to %v", cam.Pitch, got.Pitch)
+	}
+}
+
+func TestTheShakeFadesAsTheSquareOfWhatIsLeft(t *testing.T) {
+	var m Felt
+	m.Kick(Ground) // 6 px, 200 ms
+	for _, c := range []struct{ after, want float64 }{{0.05, 6 * 0.75 * 0.75}, {0.05, 6 * 0.5 * 0.5}, {0.05, 6 * 0.25 * 0.25}} {
+		m.Pass(c.after)
+		if !near(m.Now(), c.want, 1e-9) {
+			t.Errorf("the shake is %v px, want %v", m.Now(), c.want)
+		}
+	}
+}
+
+func TestHoldAndCalmKeepTheHitStopWithoutTheShake(t *testing.T) {
+	var m Felt
+	m.Hold(Ground)
+	if m.Now() != 0 || !near(m.Holding(), 0.080, 1e-12) {
+		t.Errorf("Hold: shake %v px, hold %v s; want no shake and 80 ms", m.Now(), m.Holding())
+	}
+	m.Kick(Heavy)
+	m.Calm()
+	if m.Now() != 0 || m.Holding() == 0 {
+		t.Errorf("Calm: shake %v px, hold %v s; want no shake and the hold kept", m.Now(), m.Holding())
+	}
+	cam := flycam.Camera{Yaw: 1}
+	if got := m.Shaken(cam, gameFOV); got != cam {
+		t.Error("a calmed shake still moves the camera")
+	}
+}
+
+func TestAHitByACreatureShakesAndDoesNotHold(t *testing.T) {
+	var m Felt
+	m.Kick(Creature)
+	if m.Now() != 3 || m.Holding() != 0 {
+		t.Errorf("a creature's hit: shake %v px, hold %v s; want 3 px and none", m.Now(), m.Holding())
+	}
+	m.Pass(0.12)
+	if m.Now() != 0 {
+		t.Errorf("after 120 ms the shake is %v px", m.Now())
 	}
 }
 

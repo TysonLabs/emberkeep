@@ -177,54 +177,6 @@ func BuiltInVFX() (VFX, error) {
 	return ReadVFX("vfx.json", b)
 }
 
-// Quality is how much the effects throw up: Settings, GRAPHICS,
-// "Effects" in the design (vfx_destruction_v1.md, section 10). The game
-// has no such setting yet and plays at High; the playground's -quality
-// picks one. Lanes that add effects (#204 debris, #205 lights) cap theirs
-// by it.
-type Quality int
-
-const (
-	High Quality = iota // the numbers of impact.json as they are
-	Low
-	Off
-)
-
-// QualityNames are the qualities by name, in order.
-var QualityNames = []string{"high", "low", "off"}
-
-func (q Quality) String() string {
-	if q < 0 || int(q) >= len(QualityNames) {
-		return fmt.Sprintf("Quality(%d)", int(q))
-	}
-	return QualityNames[q]
-}
-
-// QualityNamed gives a quality by its name.
-func QualityNamed(name string) (Quality, bool) {
-	for i, n := range QualityNames {
-		if strings.EqualFold(n, name) {
-			return Quality(i), true
-		}
-	}
-	return High, false
-}
-
-// quality is the effects quality in use.
-var quality Quality
-
-// UseQuality puts an effects quality in use. As UseVFX, it is not safe to
-// call while effects are drawn or passed on another goroutine.
-func UseQuality(q Quality) {
-	if q < High || q > Off {
-		q = High
-	}
-	quality = q
-}
-
-// QualityInUse gives the effects quality in use.
-func QualityInUse() Quality { return quality }
-
 // caps gives the caps of the quality in use: pieces a hit throws up,
 // pieces at once and puffs at once. At High they are impact.json's.
 func caps() (perHit, pieces, puffs int) {
@@ -233,7 +185,7 @@ func caps() (perHit, pieces, puffs int) {
 	switch quality {
 	case Low:
 		c = tunedVFX.Quality.Low
-	case Off:
+	case EffectsOff:
 		c = tunedVFX.Quality.Off
 	default:
 		return perHit, pieces, puffs

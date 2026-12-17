@@ -358,7 +358,7 @@ func (v *viewer) keys() {
 	if !mod && rl.IsKeyPressed(rl.KeyQ) && v.fx.on {
 		// The effects quality: High, Low, Off and round again. The hit
 		// is laid out again, so what is in the air is thrown again.
-		impact.UseQuality(impact.Quality((int(impact.QualityInUse()) + 1) % len(impact.QualityNames)))
+		impact.SetQuality(impact.Quality((int(impact.CurrentQuality()) + 1) % 3)) // High, Low, Off
 		v.preview(v.fx)
 	}
 	if rl.IsKeyPressed(rl.KeyM) && (v.fx.on || v.view != thirdView) { // reduced motion changes the hit and first person
@@ -1004,6 +1004,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		case fx:
 			mo := v.mo
 			s.extra = func(l rl.Camera3D) { v.fx.draw(&mo, act, since, l, v.frames) }
+			s.glows = mo.glows.Shown()
 			st.paint(groundColour(v.fx.block))
 			if v.fx.shakes() {
 				side, up := mo.felt.Sway(fieldOfView)

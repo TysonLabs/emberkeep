@@ -81,7 +81,7 @@ func main() {
 	moveName := flag.String("move", "", "show a movement by the design's name: "+moveNames())
 	materialName := flag.String("material", "", "the ground, as -ground: sand, grass, stone, dirt, snow (no block yet), brick or planks")
 	seed := flag.Uint64("seed", 0, "with -effects or -vfx: the seed that scatters the debris; the same seed throws the same pieces")
-	qualityName := flag.String("quality", "high", "the effects quality: "+strings.Join(impact.QualityNames, ", ")+"; Low and Off throw up less, as vfx.json caps them")
+	qualityName := flag.String("quality", "high", "the effects quality: high, low or off; Low and Off throw up less and light fewer flashes, as vfx.json and impact.json cap them")
 	noShake := flag.Bool("noshake", false, "with -effects or -vfx: the view does not shake; the body still holds at the hit")
 	camName := flag.String("cam", "", "the camera: "+camNames()+", or yaw,pitch,dist in degrees, degrees and blocks")
 	slow := flag.Int("slow", 1, "with -frames-out: N times as many frames over the same movement, so it plays N times slower")
@@ -145,11 +145,11 @@ func main() {
 	if *seed > math.MaxUint32 {
 		fail(fmt.Errorf("-seed %d: from 0 to %d", *seed, uint64(math.MaxUint32)))
 	}
-	q, known := impact.QualityNamed(*qualityName)
-	if !known {
-		fail(fmt.Errorf("-quality %q: one of %s", *qualityName, strings.Join(impact.QualityNames, ", ")))
+	q, err := impact.ParseQuality(*qualityName)
+	if err != nil {
+		fail(fmt.Errorf("-quality: %w", err))
 	}
-	impact.UseQuality(q)
+	impact.SetQuality(q)
 	r.fx = preview{on: *effects, reduced: *reduced, noshake: *noShake, block: block, seed: uint32(*seed)}
 	r.telegraph = *showTelegraph
 	var cam *camera
@@ -426,6 +426,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 			switch {
 			case c.mo != nil && r.fx.on:
 				s.extra = func(l rl.Camera3D) { r.fx.draw(c.mo, c.act, c.since, l, puffs) }
+				s.glows = c.mo.glows.Shown()
 			case c.beast != nil:
 				if c.act != nil {
 					s.extra = beastCues(kind, c.since, c.beast.shift, r.telegraph)

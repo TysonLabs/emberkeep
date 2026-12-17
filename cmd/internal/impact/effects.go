@@ -33,7 +33,7 @@ var (
 
 // Throws gives how much a hit throws up: pieces of the ground, puffs, and
 // how long the flash over the shape lasts (0 for none).
-var Throws [3]Throw
+var Throws [Kinds]Throw
 
 // Throw is what one kind of hit throws up.
 type Throw struct {

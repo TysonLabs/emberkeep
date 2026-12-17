@@ -46,7 +46,8 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
 | `cmd/internal/datadir` | For design: reads the clip files (a creature's too), every effect settings file and the viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground. See "Data files and reloading" |
 | `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
-| `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust, the ground flash and cracks, the shape of a blow on the ground, and the training dummy. Reads every file of `data/effects` (`impact.Files`) and holds the effects quality (High, Low, Off). Shared by the game and the playground, so the playground previews what the game plays |
+| `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust, the ground flash and cracks, the flash of light, the shape of a blow on the ground, and the training dummy. Reads every file of `data/effects` (`impact.Files`) and holds the effects quality (High, Low, Off). Shared by the game and the playground, so the playground previews what the game plays |
+| `cmd/internal/glow` | Carries the flashes of light of big hits to the block, figure and stage shaders: the shader part that adds them, and the uniforms it reads |
 | `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
@@ -104,8 +105,9 @@ when the program starts: a built-in file with a mistake stops it.
 - The game's `-data` is for design only: it is not listed by `-h`, the
   launcher never passes it, and it is refused with `-join`. It plays the
   data in the game's own server too.
-- **Effects quality.** `impact.UseQuality` picks High, Low or Off. Low and
-  Off cap what is thrown up, by the caps in `vfx.json`. The game has no
+- **Effects quality.** `impact.SetQuality` picks High, Low or Off. Low and
+  Off cap what is thrown up, by the caps in `vfx.json`, and how many
+  lights shine, by `lights.most_by_quality` in `impact.json`. The game has no
   setting for it yet and plays at High; the playground's `-quality` and Q
   pick one.
 
@@ -256,6 +258,19 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   - Creases are darkened when a part is meshed (`grid.crease`): a corner
     of a face is darker the more cells crowd it. This is within one part;
     an arm does not darken the body beside it.
+- **Dynamic point lights** (#205): the light of the land is baked, so a
+  big hit's flash is added in the shaders. `glow.With` puts a small part
+  into the block shader, the character's shader and the playground's
+  stage shader, in place of a `// GLOW` line, as `figure.WithShadow` does
+  for `// SHADOW`. It reads at most 4 lights, as three small uniform
+  arrays (`glowAt`: place and reach, `glowCore`: colour and strength,
+  `glowEdge`: colour at the reach) and a count, `glowCount`: 12 vectors and
+  one integer, well inside what GLSL 330 (the version every shader here uses,
+  on Windows, macOS and Linux) allows. `glowLit` gives baked + colour ×
+  strength × (1 − d/r)², at most 1.4 times the baked light, summed over
+  the lights; `glow.Lit` is the same sum in Go, for tests. Each frame the
+  game sets every shader's lights at once with `glow.Shine`, from
+  `impact.Glows`. Ground cover and other props do not take the lights.
   - Each voxel is one colour in one of three shades, in small patches
     (`tone`), so a surface looks painted. Skin, eyes and bone are marked
     smooth and vary little. Glowing voxels skip all of this and are drawn

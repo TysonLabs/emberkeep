@@ -16,6 +16,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
@@ -221,6 +222,7 @@ type game struct {
 	vitals vitals         // the player's own health, as the HUD shows it
 	impact impact.Felt    // the hit-stop and shake of the player's own hits
 	thrown impact.Effects // the debris, dust and flashes the player's hits throw up
+	glows  impact.Glows   // the flashes of light of big hits, shining on the land and the figures
 	found  codex.Found    // the Codex entries the player has found, this game
 	stats  stats          // what the player has done, this game
 	menu   gameMenu       // the game menu Esc opens
@@ -695,7 +697,11 @@ func (g *game) animate(dt float64) {
 	g.anim.Advance(in, g.impact.Pass(dt))
 	if _, _, _, now := g.anim.Acting(); act != nil && g.blow > 0 && act.Lands(was, now) {
 		g.feel(impact.Ground)
-		g.throw(impact.Ground, g.cover())
+		shape := g.cover()
+		g.throw(impact.Ground, shape)
+		if shape != nil && len(shape.Squares) > 0 {
+			g.glow(impact.Ground, middle(shape))
+		}
 	}
 	g.thrown.Pass(dt)
 }
@@ -1367,7 +1373,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.thrown = &g.thrown
 		sc.things = g.things
 		sc.sparRing = g.at.realm == proto.Grounds && !g.busy()
-		seen := g.impact.Shaken(g.cam, fieldOfView)
+		seen := g.cam
+		if g.shakes() {
+			seen = g.impact.Shaken(g.cam, fieldOfView)
+		}
+		g.glows.Pass(float64(rl.GetFrameTime()))
+		glow.Shine(g.glows.Shown())
 		sc.arms = g.viewmodel(seen)
 		sc.draw(&seen, g.underwater(), g.figure(), reticule, g.mark(captured))
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())

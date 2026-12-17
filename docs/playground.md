@@ -293,7 +293,8 @@ be keyed (K) or dropped (Shift Backspace) first.
 
 Press **T**, or start with `-tune`, to open the effect settings beside the
 hit preview: every number and colour of `data/effects/impact.json` (see
-"Effect settings" in [Clip files](animation.md)), each with a slider. The
+"Effect settings" in [Clip files](animation.md)), each with a slider,
+except a light's `ease`, which is changed in the file. The
 hit preview (E) comes on with it. A change plays at once: replay the hit
 with Home, step to it with H, or play it slowly with S.
 
@@ -411,8 +412,13 @@ front of the character. Every blow of the sword and shield reaches it.
   darker), with a darker edge, so a piece reads as a solid block against
   the ground it came from.
 - **The dummy** flashes white and rocks. Dust is thrown up from it.
+- **The flash of light:** a hit lights the stage and the character for a
+  moment, as the game lights the land and the figures: a swing from the
+  dummy, a slam from the middle of its shape. It shows in the window and
+  in sheets (`-at`), for example `-at hit,378,420`. See "Combat impact"
+  in [User interface standards](ui.md).
 - **The hold and the shake:** the body holds at the hit for the game's
-  hit-stop (0.04 s light, 0.08 s heavy), and the view shakes. Everything
+  hit-stop (0.05 s light, 0.08 s heavy), and the view shakes. Everything
   after the hit comes that much later: the marks, the time bar and the
   readout show it.
 - **G** changes the ground block: grass, dirt, stone, sand, planks or
@@ -543,7 +549,7 @@ of.
 | `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `lunge` or `sproutling-land`. Not with `-motion`. See "Reviewing effects" |
 | `-move NAME` | none | Show a movement by the design's name: `swing`, `slam`, `dodge` or `lunge`. Not with `-motion` |
 | `-seed N` | `0` | With the hit preview: the seed that scatters the debris. The same seed throws the same pieces |
-| `-quality NAME` | `high` | The effects quality: `high` (the game's), `low` or `off`, as Q does. Caps in `vfx.json` |
+| `-quality NAME` | `high` | The effects quality: `high` (the game's), `low` or `off`, as Q does. Caps in `vfx.json`, and the lights' in `impact.json` |
 | `-noshake` | off | With the hit preview: no shake; the hold stays |
 | `-cam NAME` | none | The camera: `first`, `third`, `top`, `low`, `side`, or `yaw,pitch,dist` in degrees, degrees and blocks. Not with `-angle`; `first` not with `-out`. See "Reviewing effects" |
 | `-telegraph` | off | With a creature's attack (`-model Cinderhound -motion attack`): show the game's ember ground telegraph under it, in the window, a sheet or a `-snap`. See "Previewing a telegraph" |
@@ -616,9 +622,13 @@ window.
   The game has no Settings row for it yet and plays at High. Today Low
   throws up 5 pieces a hit, at most 20 at once and 12 puffs; Off no
   pieces and at most 4 puffs; the flash and the cracks show at every
-  quality. The caps are in `vfx.json`.
+  quality. The caps are in `vfx.json`. The flashes of light follow the
+  quality too: at most `lights.most_by_quality` in `impact.json` (none at
+  Off). The hit preview shows them, in sheets, `-snap`, `-frames-out` and
+  the window.
 - **`-reduced`** is Reduced motion: no hold and no shake. **`-noshake`**
-  keeps the hold, with no shake.
+  keeps the hold, with no shake, as the game's Screen shake Off does, for
+  every kind of hit.
 - **`-cam`** places the camera:
   - `first`: the game's first-person view, as `-view first`. A sheet
     (`-out`) draws from outside, so for first person use `-snap -at` or

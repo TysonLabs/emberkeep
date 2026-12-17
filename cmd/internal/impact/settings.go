@@ -10,6 +10,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
@@ -33,14 +34,26 @@ type Settings struct {
 	Cracks  CracksFile `json:"cracks"`
 	Shape   ShapeFile  `json:"ground_shape"`
 	Target  TargetFile `json:"target"`
+	Lights  LightsFile `json:"lights"`
 }
 
 // KindsFile is how each kind of hit is felt and what it throws up.
 type KindsFile struct {
-	Light  KindFile `json:"light"`
-	Heavy  KindFile `json:"heavy"`
-	Ground KindFile `json:"ground"`
+	Light    KindFile `json:"light"`
+	Heavy    KindFile `json:"heavy"`
+	Ground   KindFile `json:"ground"`
+	Stone    KindFile `json:"stone"`
+	Creature KindFile `json:"creature"`
+	Crystal  KindFile `json:"crystal"`
 }
+
+// All gives the kinds in the order of Kind.
+func (k *KindsFile) All() [Kinds]*KindFile {
+	return [Kinds]*KindFile{Light: &k.Light, Heavy: &k.Heavy, Ground: &k.Ground, Stone: &k.Stone, Creature: &k.Creature, Crystal: &k.Crystal}
+}
+
+// KindNames are the names of the kinds in the file, in the order of Kind.
+var KindNames = [Kinds]string{"light", "heavy", "ground", "stone", "creature", "crystal"}
 
 // KindFile is one kind of hit.
 type KindFile struct {
@@ -115,6 +128,53 @@ type TargetFile struct {
 	RockDegrees float64 `json:"rock_degrees"`
 }
 
+// LightsFile is the flash of light a kind of hit gives (issue #205): how
+// many lights may shine at once for each effects quality, and each kind's
+// light.
+type LightsFile struct {
+	MostByQuality MostByQualityFile `json:"most_by_quality"`
+	Kinds         LightKindsFile    `json:"kinds"`
+}
+
+// MostByQualityFile is how many lights may shine at once: the oldest goes
+// when another comes past it.
+type MostByQualityFile struct {
+	High int `json:"high"`
+	Low  int `json:"low"`
+	Off  int `json:"off"`
+}
+
+// LightKindsFile is the light of each kind of hit. A kind with a peak of
+// 0 gives no light.
+type LightKindsFile struct {
+	Light    LightFile `json:"light"`
+	Heavy    LightFile `json:"heavy"`
+	Ground   LightFile `json:"ground"`
+	Stone    LightFile `json:"stone"`
+	Creature LightFile `json:"creature"`
+	Crystal  LightFile `json:"crystal"`
+}
+
+// All gives the lights in the order of Kind.
+func (k *LightKindsFile) All() [Kinds]*LightFile {
+	return [Kinds]*LightFile{Light: &k.Light, Heavy: &k.Heavy, Ground: &k.Ground, Stone: &k.Stone, Creature: &k.Creature, Crystal: &k.Crystal}
+}
+
+// LightFile is one kind's light. It rises from 0 to its peak over
+// attack_ms, stays there for hold_ms, then eases out to 0 at length_ms
+// from its start.
+type LightFile struct {
+	Colour       string  `json:"colour"`      // at its middle
+	EdgeColour   string  `json:"edge_colour"` // at its reach; the same as colour for one colour
+	RadiusBlocks float64 `json:"radius_blocks"`
+	LiftBlocks   float64 `json:"lift_blocks"` // above the place it is lit from
+	Peak         float64 `json:"peak"`        // how much it adds to the baked light at its middle; 0 for no light
+	AttackMS     float64 `json:"attack_ms"`
+	HoldMS       float64 `json:"hold_ms"`
+	LengthMS     float64 `json:"length_ms"`
+	Ease         string  `json:"ease"` // how it goes out: linear, quad or cubic
+}
+
 // ReadSettings reads an effect settings file. name is for messages.
 func ReadSettings(name string, b []byte) (Settings, error) {
 	var s Settings
@@ -168,16 +228,14 @@ func (s *Settings) check() error {
 			problems = append(problems, fmt.Sprintf("%s: %v", name, err))
 		}
 	}
-	for _, k := range []struct {
-		name string
-		f    KindFile
-	}{{"light", s.Kinds.Light}, {"heavy", s.Kinds.Heavy}, {"ground", s.Kinds.Ground}} {
-		time("kinds."+k.name+".hold_ms", k.f.HoldMS)
-		amount("kinds."+k.name+".shake_px", k.f.ShakePX, 100)
-		time("kinds."+k.name+".shake_ms", k.f.ShakeMS)
-		count("kinds."+k.name+".pieces", k.f.Pieces, 0, 1000)
-		count("kinds."+k.name+".puffs", k.f.Puffs, 0, 1000)
-		time("kinds."+k.name+".flash_ms", k.f.FlashMS)
+	for i, f := range s.Kinds.All() {
+		name := "kinds." + KindNames[i]
+		time(name+".hold_ms", f.HoldMS)
+		amount(name+".shake_px", f.ShakePX, 100)
+		time(name+".shake_ms", f.ShakeMS)
+		count(name+".pieces", f.Pieces, 0, 1000)
+		count(name+".puffs", f.Puffs, 0, 1000)
+		time(name+".flash_ms", f.FlashMS)
 	}
 	d := &s.Debris
 	time("debris.life_ms", d.LifeMS)
@@ -249,6 +307,32 @@ func (s *Settings) check() error {
 		problems = append(problems, "target.rock_ms is 0: the rock lasts some time")
 	}
 	amount("target.rock_degrees", s.Target.RockDegrees, 90)
+	m := s.Lights.MostByQuality
+	count("lights.most_by_quality.high", m.High, 0, glow.Most)
+	count("lights.most_by_quality.low", m.Low, 0, m.High)
+	count("lights.most_by_quality.off", m.Off, 0, m.Low)
+	for i, l := range s.Lights.Kinds.All() {
+		name := "lights.kinds." + KindNames[i]
+		colour(name+".colour", l.Colour)
+		colour(name+".edge_colour", l.EdgeColour)
+		amount(name+".peak", l.Peak, 4)
+		amount(name+".lift_blocks", l.LiftBlocks, 10)
+		time(name+".attack_ms", l.AttackMS)
+		time(name+".hold_ms", l.HoldMS)
+		time(name+".length_ms", l.LengthMS)
+		if _, ok := eases[l.Ease]; !ok {
+			problems = append(problems, fmt.Sprintf("%s.ease is %q: linear, quad or cubic", name, l.Ease))
+		}
+		if l.Peak == 0 {
+			continue // no light: its reach and times are not used
+		}
+		if !(l.RadiusBlocks > 0 && l.RadiusBlocks <= 32) {
+			problems = append(problems, fmt.Sprintf("%s.radius_blocks is %v: above 0, at most 32", name, l.RadiusBlocks))
+		}
+		if !(l.LengthMS > l.AttackMS+l.HoldMS) {
+			problems = append(problems, name+".length_ms is not longer than attack_ms and hold_ms together")
+		}
+	}
 	if len(problems) > 0 {
 		return errors.New(strings.Join(problems, "; "))
 	}
@@ -279,10 +363,11 @@ func Tuned() Settings { return tuned }
 func Use(s Settings) {
 	tuned = s
 	ms := func(v float64) float64 { return v / 1000 }
-	for k, f := range [...]KindFile{Light: s.Kinds.Light, Heavy: s.Kinds.Heavy, Ground: s.Kinds.Ground} {
+	for k, f := range s.Kinds.All() {
 		Feels[k] = Feel{Hold: ms(f.HoldMS), Shake: f.ShakePX, Last: ms(f.ShakeMS)}
 		Throws[k] = Throw{Pieces: f.Pieces, Puffs: f.Puffs, Flash: ms(f.FlashMS)}
 	}
+	useLights(s.Lights)
 	debrisLife, debrisWhole, debrisFall = ms(s.Debris.LifeMS), ms(s.Debris.WholeMS), s.Debris.Gravity
 	debrisSpin = s.Debris.SpinTurnsS * 2 * math.Pi
 	maxPieces, maxPuffs = s.Debris.Most, s.Dust.Most

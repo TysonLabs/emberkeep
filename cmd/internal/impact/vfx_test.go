@@ -69,14 +69,14 @@ func TestVFXIsTheCodeAsItWas(t *testing.T) {
 // TestHighQualityThrowsAsBefore checks the quality the game plays at
 // changes nothing, and Low and Off cap what is thrown up.
 func TestHighQualityThrowsAsBefore(t *testing.T) {
-	t.Cleanup(func() { UseQuality(High) })
+	t.Cleanup(func() { SetQuality(High) })
 	shape := &Shape{Side: Step}
 	for x := 0; x < 6; x++ {
 		shape.Squares = append(shape.Squares, [3]float32{float32(x) * Step, 0, 0})
 	}
 	grey := func([3]float32) rl.Color { return rl.Gray }
 	throw := func(q Quality, times int) (pieces, puffs, cracks int) {
-		UseQuality(q)
+		SetQuality(q)
 		var e Effects
 		for range times {
 			e.Throw(Ground, shape, [3]float64{-1, 0, 0}, grey)
@@ -96,11 +96,11 @@ func TestHighQualityThrowsAsBefore(t *testing.T) {
 	if p, d, _ := throw(Low, 10); p != 20 || d != 12 {
 		t.Errorf("Low, ten hits: %d pieces, %d puffs; want 20, 12", p, d)
 	}
-	if p, d, c := throw(Off, 3); p != 0 || d != 4 || c != 3 {
+	if p, d, c := throw(EffectsOff, 3); p != 0 || d != 4 || c != 3 {
 		t.Errorf("Off: %d pieces, %d puffs, %d cracks; want 0, 4, 3 (cracks stay)", p, d, c)
 	}
 	// The same seed throws the same pieces; another seed others.
-	UseQuality(High)
+	SetQuality(High)
 	at := func(seed uint32) []piece {
 		var e Effects
 		e.Seed(seed)
@@ -114,17 +114,6 @@ func TestHighQualityThrowsAsBefore(t *testing.T) {
 	zero.Throw(Ground, shape, [3]float64{-1, 0, 0}, grey)
 	if !slices.Equal(zero.pieces, at(0)) {
 		t.Error("seed 0 is not the zero value's pieces")
-	}
-}
-
-func TestQualityNames(t *testing.T) {
-	for i, n := range QualityNames {
-		if q, ok := QualityNamed(strings.ToUpper(n)); !ok || q != Quality(i) || q.String() != n {
-			t.Errorf("%s: %v %v", n, q, ok)
-		}
-	}
-	if _, ok := QualityNamed("ultra"); ok {
-		t.Error("ultra is a quality")
 	}
 }
 

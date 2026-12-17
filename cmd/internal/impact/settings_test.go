@@ -13,7 +13,9 @@ import (
 
 // TestTheSettingsAreTheEffectsAsTheyWere checks the built-in file holds
 // the numbers the code held before the effect settings, so moving them to
-// a file changed nothing on screen.
+// a file changed nothing on screen, with the hit-stops of issue #205: the
+// swing on a target 50 ms (was 40) and the slam in the ground 80 ms (was
+// 60), and its new kinds.
 func TestTheSettingsAreTheEffectsAsTheyWere(t *testing.T) {
 	near := func(name string, got, want float64) {
 		t.Helper()
@@ -21,12 +23,12 @@ func TestTheSettingsAreTheEffectsAsTheyWere(t *testing.T) {
 			t.Errorf("%s = %v, want %v", name, got, want)
 		}
 	}
-	for k, want := range [3]Feel{{0.040, 2, 0.090}, {0.080, 5, 0.160}, {0.060, 6, 0.200}} {
+	for k, want := range [Kinds]Feel{{0.050, 2, 0.090}, {0.080, 5, 0.160}, {0.080, 6, 0.200}, {0, 1, 0.060}, {0, 3, 0.120}, {0, 0, 0}} {
 		near("Feels hold", Feels[k].Hold, want.Hold)
 		near("Feels shake", Feels[k].Shake, want.Shake)
 		near("Feels last", Feels[k].Last, want.Last)
 	}
-	if Throws != [3]Throw{{0, 2, 0}, {0, 2, 0}, {12, 4, 0.15}} {
+	if Throws != [Kinds]Throw{{0, 2, 0}, {0, 2, 0}, {12, 4, 0.15}} {
 		t.Errorf("Throws = %v", Throws)
 	}
 	for _, c := range []struct {
@@ -94,9 +96,25 @@ func TestWrongSettingsAreRefused(t *testing.T) {
 	for _, c := range []struct{ name, from, to, says string }{
 		{"a wrong version", `"$schema_version": 1`, `"$schema_version": 2`, "version"},
 		{"a field left out", `"most": 64`, `"mostly": 64`, `unknown field "mostly"`},
-		{"a wrong case", `"hold_ms": 40`, `"Hold_ms": 40`, `unknown field "Hold_ms"`},
-		{"a field twice", `"hold_ms": 40`, `"hold_ms": 40, "hold_ms": 4`, "twice"},
-		{"a negative time", `"hold_ms": 40`, `"hold_ms": -40`, "kinds.light.hold_ms"},
+		{"a wrong case", `"hold_ms": 50`, `"Hold_ms": 50`, `unknown field "Hold_ms"`},
+		{"a field twice", `"hold_ms": 50`, `"hold_ms": 50, "hold_ms": 4`, "twice"},
+		{"a negative time", `"hold_ms": 50`, `"hold_ms": -50`, "kinds.light.hold_ms"},
+		{"a new kind left out", `"crystal": {
+      "hold_ms": 0,
+      "shake_px": 0,
+      "shake_ms": 0,
+      "pieces": 0,
+      "puffs": 0,
+      "flash_ms": 0
+    }`, `"crystal": {}`, `no "hold_ms"`},
+		{"more lights than the shaders take", `"high": 4`, `"high": 5`, "lights.most_by_quality.high"},
+		{"more lights on Low than on High", `"low": 2`, `"low": 5`, "lights.most_by_quality.low"},
+		{"lights with Effects Off past Low", `"off": 0`, `"off": 3`, "lights.most_by_quality.off"},
+		{"a light with no reach", `"radius_blocks": 3`, `"radius_blocks": 0`, "lights.kinds.light.radius_blocks"},
+		{"a light gone before its peak", `"length_ms": 120`, `"length_ms": 40`, "lights.kinds.ground.length_ms"},
+		{"an unknown ease", `"ease": "cubic"`, `"ease": "bounce"`, "lights.kinds.ground.ease"},
+		{"a bad light colour", `"edge_colour": "#EAF6FF"`, `"edge_colour": "pale"`, "lights.kinds.ground.edge_colour"},
+		{"a negative peak", `"peak": 0.6`, `"peak": -0.6`, "lights.kinds.light.peak"},
 		{"a share above 1", `"bounce_share": 0.3`, `"bounce_share": 1.3`, "debris.bounce_share"},
 		{"a bad colour", `"colour": "#D9A441"`, `"colour": "gold"`, "ground_shape.colour"},
 		{"no sizes", `"sizes_blocks": [
