@@ -728,13 +728,21 @@ stop cheating: it is there so that everyone in a world sees the same one.
 
 Sparring is a short run of creature waves in the training grounds. The
 design is in `design/sparring/sparring_mode_v1.md` on the design branch.
-Protocol 4 has every message the run needs. The game takes the creature
-events (`Thing`, `ThingMoved`, `Vanished`, `WindUp`, `Landed`, `Opened`,
-`Closed`, `Cancelled`) and keeps the clock offset: see "Creature cues" in
+Protocol 4 has every message the run needs. The server runs the run, the
+waves and player health (`internal/server/spar.go`; see "Sparring" in
+`docs/design.md`). The game takes the creature events (`Thing`,
+`ThingMoved`, `Vanished`, `WindUp`, `Landed`, `Opened`, `Closed`,
+`Cancelled`) and keeps the clock offset: see "Creature cues" in
 [ui.md](ui.md). Its screens and HUD take `SparState`, `PlayerHurt`,
 `Downed`, `Up`, `Vitals`, `Dodged` and `Embers`, and send `Spar`: see
-"Sparring" in [ui.md](ui.md). The server's run is built in another pull
-request.
+"Sparring" in [ui.md](ui.md).
+
+**Who hears what.** `SparState` goes to the players in the run only. A
+player who leaves the run hears `SparState` with `SparOff`, and a player
+who comes into the grounds during a run hears no `SparState`: they are
+not in it. Everything else goes to every player in the grounds: things,
+`Vanished`, `PlayerHurt`, `Downed`, `Up` and `Vitals`, so that a watcher
+sees the creatures and the players where they are.
 
 **Units.** Positions are feet, in blocks. Yaw is in radians: 0 faces +X,
 and it grows towards +Z, as for players. Times are **server seconds**:
@@ -773,7 +781,7 @@ hit: it is in its shell (`Attack.Shell`).
 
 | Message | Says |
 |---|---|
-| `Spar{Act}` | `SparStart`: start a run, from within `SparReach` (3 blocks) of the ring's middle (`SparX`, `SparZ`), when no run goes on. Every player in the grounds joins it. `SparLeave`: take this player out of the run. `SparAgain`: a new run, from the end screen. The server ignores any other |
+| `Spar{Act}` | `SparStart`: start a run, from within `SparReach` (3 blocks) of the ring's middle (`SparX`, `SparZ`), when no run goes on. Every player in the grounds joins it. `SparLeave`: take this player out of the run. `SparAgain`: a new run, from the end screen, for the players still on it. The end screen ends after 30 s with `SparOff` to those still on it. The server ignores any other |
 
 **Events:**
 

@@ -199,4 +199,7 @@ server on the open internet, use a long password.
 
 - Hand a player's land to a new key, for a player who lost their key file.
 - Remove a player, or give their land to someone else.
-- Creatures and fights.
+- Show Sparring in the game. The server runs Sparring runs in the training
+  grounds: waves, player health, downed and up (see "Sparring" in the
+  [game design](design.md)). The bonus wave is off: there is no option
+  for it yet.

@@ -39,9 +39,9 @@ How playtesters report what they see, and what to try in the current build.
 
 ## How to try Sparring
 
-Sparring needs a server that runs it (protocol 4). Until the server's
-part is in a build, the screens can be checked as pictures (see
-"Sparring" in [the UI standards](ui.md)).
+Sparring needs version 0.4.0 or later (protocol 4), for the game and for
+any server it joins. The screens can also be checked as pictures without
+a server (see "Sparring" in [the UI standards](ui.md)).
 
 - Go to the training grounds: T beside your hearth, then "Go to the
   training grounds".
