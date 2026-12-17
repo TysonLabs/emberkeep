@@ -45,6 +45,15 @@ func Decode(b []byte, v any) error {
 		return err
 	}
 	if len(missing.Fields) > 0 {
+		// Missing fields themselves do not make encoding/json fail. Decode
+		// into a throwaway value so that a type mistake elsewhere still wins,
+		// as every other mistake does, without changing v on an invalid file.
+		other := reflect.New(reflect.TypeOf(v).Elem()).Interface()
+		d = json.NewDecoder(bytes.NewReader(b))
+		d.DisallowUnknownFields()
+		if err := d.Decode(other); err != nil {
+			return err
+		}
 		return &missing
 	}
 	d = json.NewDecoder(bytes.NewReader(b))
@@ -54,8 +63,9 @@ func Decode(b []byte, v any) error {
 
 // MissingError names every required field a document leaves out, in the
 // order of the type's fields. Decode gives it only when the document has
-// no other mistake: a misspelt name is said first, as it is the likely
-// cause of a field left out. A field inside one that is left out is not
+// no other mistake (a misspelt name, a null, a value of the wrong type):
+// that is said first and alone, as a misspelling is the likely cause of a
+// field left out. A field inside one that is left out is not
 // named again.
 //
 // Its message has a line for each field, in the form of the other
@@ -142,8 +152,14 @@ func check(doc any, t reflect.Type, at string, missing *MissingError) error {
 				required = append(required, name)
 			}
 		}
-		// A misspelling first: it is the cause of the field left out.
+		// A misspelling first: it is the cause of the field left out. Sort
+		// the names so that two misspellings always report the same one.
+		names := make([]string, 0, len(obj))
 		for name := range obj {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		for _, name := range names {
 			if _, ok := fields[name]; !ok {
 				return fmt.Errorf("%sunknown field %q", where(at), name)
 			}

@@ -113,6 +113,29 @@ func TestAnotherMistakeComesBeforeTheFieldsLeftOut(t *testing.T) {
 	}
 }
 
+// A type mistake is said alone too. Missing fields do not make
+// encoding/json fail, so Decode must still ask it to check the rest of
+// the document before returning the MissingError.
+func TestATypeMistakeComesBeforeTheFieldsLeftOut(t *testing.T) {
+	var d doc
+	err := Decode([]byte(`{"$schema_version": 1, "hit_ms": "soon", "keys": []}`), &d)
+	if err == nil || !strings.Contains(err.Error(), "cannot unmarshal string") || strings.Contains(err.Error(), `no "kinds"`) {
+		t.Errorf("got %v, want only the type error", err)
+	}
+}
+
+// More than one unknown name still gives one error, but always the same
+// one: output from a strict reader must not depend on map iteration.
+func TestUnknownFieldsAreReportedDeterministically(t *testing.T) {
+	const file = `{"$schema_version": 1, "hit_ms": 332, "keys": [], "kinds": {}, "zzz": 1, "aaa": 2}`
+	for range 100 {
+		var d doc
+		if err := Decode([]byte(file), &d); err == nil || err.Error() != `unknown field "aaa"` {
+			t.Fatalf("got %v, want the first unknown field by name", err)
+		}
+	}
+}
+
 // Lines puts the file's name, which a reader adds to the first line, on
 // each line of a MissingError, and leaves other errors as they are.
 func TestLinesNameTheFileOnEachLine(t *testing.T) {

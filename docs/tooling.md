@@ -164,8 +164,8 @@ checks as `-data`, and opens no window. `DIR` is laid out as the source's
   ```
 
   A field inside a section that is left out is not named again. A
-  misspelt or unknown field is named first and alone: it is often the
-  cause of a field left out.
+  misspelt or unknown field, or a value of the wrong type, is named
+  first and alone: a misspelling is often the cause of a field left out.
 - A part that is not in the folder is skipped and named: the game uses
   its built-in one. A partial folder is fine.
 - Versions of a clip (`animation/slash_v2.json`) are read as versions.
