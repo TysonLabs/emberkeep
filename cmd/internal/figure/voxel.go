@@ -945,6 +945,7 @@ var (
 	voxMaterial  rl.Material
 	partMaterial rl.Material // what parts are drawn with: voxMaterial, or the shadow's while it is cast
 	voxSunShare  int32       // where the shader keeps how much sun reaches the character
+	voxFade      int32       // and how far the character has faded out
 	identity     = rl.MatrixIdentity()
 )
 
@@ -976,10 +977,20 @@ uniform vec3 sunDir;
 uniform vec3 skyLight;
 uniform vec3 sunLight;
 uniform float sunShare;
+uniform float fade;
 in vec3 fragWorld;
 // SHADOW
 out vec4 finalColor;
+// A creature fading out leaves out more of its pixels as it goes, in a
+// fixed pattern on the screen: nothing see-through to sort.
+const float dither[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
 void main() {
+    if (fade > 0.0) {
+        int x = int(mod(gl_FragCoord.x, 4.0)), y = int(mod(gl_FragCoord.y, 4.0));
+        if ((dither[y * 4 + x] + 0.5) / 16.0 < fade) {
+            discard;
+        }
+    }
     if (fragColor.a < 0.5) {
         finalColor = vec4(fragColor.rgb, 1.0);
         return;
@@ -999,6 +1010,12 @@ void main() {
 // from 0 in shadow to 1 in the open.
 func lightFigure(sun float32) {
 	rl.SetShaderValue(voxMaterial.Shader, voxSunShare, []float32{sun}, rl.ShaderUniformFloat)
+}
+
+// fadeFigure tells the shader how far the character has faded out, from 0
+// whole to 1 gone.
+func fadeFigure(fade float32) {
+	rl.SetShaderValue(voxMaterial.Shader, voxFade, []float32{fade}, rl.ShaderUniformFloat)
 }
 
 // drawOrder is the order a person's parts are drawn in. Where two parts share a
@@ -1074,7 +1091,9 @@ func setUp() {
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "skyLight"), sky[:], rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunLight"), direct[:], rl.ShaderUniformVec3)
 	voxSunShare = rl.GetShaderLocation(shader, "sunShare")
+	voxFade = rl.GetShaderLocation(shader, "fade")
 	lightFigure(1)
+	fadeFigure(0)
 }
 
 // Load puts the built-in characters on the graphics card, and after them

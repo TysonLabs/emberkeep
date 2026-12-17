@@ -343,10 +343,10 @@ func TestViewerFollowsACreature(t *testing.T) {
 	if v.hold != ownItems {
 		t.Errorf("W changed a creature's hold choice to %d", v.hold)
 	}
-	v.motion = at("bite")
+	v.motion = at("attack")
 	v.start()
-	if act, _, _ := v.beast.Biting(); act == nil {
-		t.Error("the window does not open on the bite")
+	if act, _, _ := v.beast.Attacking(); act == nil {
+		t.Error("the window does not open on the attack")
 	}
 	for i := 0; i < 400; i++ {
 		v.advance(stepTime)
@@ -354,7 +354,7 @@ func TestViewerFollowsACreature(t *testing.T) {
 	if v.clock <= 0 || v.rest < 0 {
 		t.Error("the hound did not move on")
 	}
-	// A character has no bite: it stands.
+	// A character has no creature's attack: it stands.
 	v.model = 0
 	v.follow()
 	v.nextHold()

@@ -1,9 +1,6 @@
 package creature
 
-import (
-	"github.com/TysonLabs/emberkeep/internal/pose"
-	"github.com/TysonLabs/emberkeep/internal/rig"
-)
+import "github.com/TysonLabs/emberkeep/internal/rig"
 
 // The bones of the cinderhound, in the order of its rig.
 const (
@@ -77,8 +74,11 @@ var Cinderhound = func() *Kind {
 			{Upper: HoundHindUpperL, Lower: HoundHindLowerL, Walk: 0.25, Gallop: 0.62, Fold: -1, Rest: [2]float64{-houndHindBend, 2 * houndHindBend}},
 		},
 		Trot: 7, Stride: 2.0,
-		Bite: &pose.Action{Name: "bite", WindUp: 0.28, Strike: 0.10, Recover: 0.34, Hit: 0.365, Reach: 2.4, Arc: 0.5},
+		Over: [2]float64{1.0, 2.3},
 	}
+	// The Ember Lunge is its attack: the design's lunge replaced the bite
+	// it had before.
+	k.arm(EmberLunge, houndKeys())
 	if err := k.Check(); err != nil {
 		panic("creature: " + err.Error())
 	}
@@ -86,4 +86,4 @@ var Cinderhound = func() *Kind {
 }()
 
 // Kinds are the creatures built in, in order.
-var Kinds = []*Kind{Cinderhound}
+var Kinds = []*Kind{Cinderhound, Sproutling}

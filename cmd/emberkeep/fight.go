@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -113,6 +114,7 @@ type seen struct {
 	struck       float64   // seconds since a blow last landed on it
 	marks        []mark    // the harm of the last blows, on their way up
 	loss         lossTrail // the health bar's trail of what was just lost
+	beast        *beast    // a creature's own, or nil for the dummy
 }
 
 // mark is the harm of one blow, shown over a thing for a moment.
@@ -219,7 +221,8 @@ func (l *lossTrail) pass(dt float64) { l.age = math.Min(neverHit, l.age+dt) }
 // sees takes what the server says of a thing: a new one, or one that has
 // changed.
 func (g *game) sees(e proto.Thing) {
-	if e.Kind != proto.Dummy || !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw) || e.Most < 1 || e.Health < 0 || e.Health > e.Most {
+	if (e.Kind != proto.Dummy && !isCreature(e.Kind)) || !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw, e.Since) ||
+		e.Most < 1 || e.Health < 0 || e.Health > e.Most {
 		return
 	}
 	t := g.things[e.ID]
@@ -233,8 +236,19 @@ func (g *game) sees(e proto.Thing) {
 		t = &seen{struck: neverHit}
 		g.things[e.ID] = t
 	}
+	if t.kind != e.Kind {
+		t.beast = nil // a number used again for another kind
+	}
 	t.kind, t.pos, t.yaw, t.health, t.most = e.Kind, e.Pos, e.Yaw, e.Health, e.Most
 	t.loss.mend(t.health) // healed or made whole: nothing was lost
+	if isCreature(e.Kind) {
+		if t.beast == nil {
+			k := kindOf(e.Kind)
+			t.beast = &beast{kind: k, shown: e.Pos, turned: e.Yaw, anim: creature.Animator{Kind: k}}
+		}
+		t.beast.since = e.Since
+		t.beast.fading = false // seen again: not gone after all
+	}
 }
 
 // hurts takes a blow that landed on a thing.

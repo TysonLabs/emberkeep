@@ -300,34 +300,34 @@ func TestSheetsOfACreature(t *testing.T) {
 			t.Fatalf("a view of the hound: %+v", c)
 		}
 	}
-	bite, title, err := request{kind: "motion", item: -1, model: 3, motion: "bite", frames: 8, every: 0.05, kinds: kinds}.cells(names, gear, pose.Body{})
-	if err != nil || len(bite) != 8 || !strings.Contains(title, "the hit lands at") {
-		t.Fatalf("%d cells, %q, %v", len(bite), title, err)
+	lunge, title, err := request{kind: "motion", item: -1, model: 3, motion: "attack", frames: 8, every: 0.05, kinds: kinds}.cells(names, gear, pose.Body{})
+	if err != nil || len(lunge) != 8 || !strings.Contains(title, "Ember Lunge") || !strings.Contains(title, "the hit lands at 0.80 s") {
+		t.Fatalf("%d cells, %q, %v", len(lunge), title, err)
 	}
 	hits := 0
-	for _, c := range bite {
-		if c.act != creature.Cinderhound.Bite || c.beast == nil {
-			t.Fatal("a cell of the bite is not in it")
+	for _, c := range lunge {
+		if c.act != creature.Cinderhound.Act || c.beast == nil {
+			t.Fatal("a cell of the attack is not in it")
 		}
 		if c.hit {
 			hits++
-			if !strings.HasSuffix(c.label, "strike  HIT") || !(c.beast.shift > 0.15) {
-				t.Errorf("the hit: %q, thrown forwards %v", c.label, c.beast.shift)
+			if !strings.HasSuffix(c.label, "open  HIT") || c.beast.shift != 4 {
+				t.Errorf("the hit: %q, %v blocks along", c.label, c.beast.shift)
 			}
 		}
 	}
-	if hits != 1 || !(bite[2].beast.shift < 0) {
-		t.Errorf("%d hits; in the wind-up it is thrown %v", hits, bite[2].beast.shift)
+	if hits != 1 || lunge[1].beast.shift != 0 {
+		t.Errorf("%d hits; in the wind-up it is %v blocks along", hits, lunge[1].beast.shift)
 	}
 	walk, title, err := request{kind: "motion", item: -1, model: 3, motion: "walk", frames: 4, every: 0.1, kinds: kinds}.cells(names, gear, pose.Body{})
 	if err != nil || len(walk) != 4 || walk[1].act != nil || walk[3].label != "4  0.30 s" || !strings.HasSuffix(title, "every 0.1 s") {
 		t.Errorf("a walk: %d cells, %q, %v", len(walk), title, err)
 	}
-	// It has no slash, and a character has no bite.
+	// It has no slash, and a character has no creature's attack.
 	for _, r := range []request{
 		{kind: "motion", item: -1, model: 3, motion: "slash", frames: 4, every: 0.1, kinds: kinds},
 		{kind: "views", item: -1, model: 3, motion: "swim", kinds: kinds},
-		{kind: "motion", item: -1, model: 0, motion: "bite", frames: 4, every: 0.1, kinds: kinds},
+		{kind: "motion", item: -1, model: 0, motion: "attack", frames: 4, every: 0.1, kinds: kinds},
 		{kind: "motion", item: -1, model: 3, motion: "walk", frames: 0, every: 0.1, kinds: kinds},
 		{kind: "motion", item: -1, model: 3, motion: "walk", frames: 4, every: 5, kinds: kinds},
 	} {

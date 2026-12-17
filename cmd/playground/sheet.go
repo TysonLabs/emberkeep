@@ -232,15 +232,16 @@ type cell struct {
 }
 
 // beast is how a creature stands at one moment: how far each bone is
-// turned, how high its root is, and how far a bite has thrown it forwards.
+// turned, how high its root is, how far its attack has carried it
+// forwards, and how far the attack squashes it.
 type beast struct {
-	stance      rig.Stance
-	lift, shift float64
+	stance              rig.Stance
+	lift, shift, squash float64
 }
 
 func standing(a *creature.Animator) *beast {
 	s, lift := a.Stance(nil)
-	return &beast{stance: s, lift: lift, shift: a.Shift()}
+	return &beast{stance: s, lift: lift, shift: a.Shift(), squash: a.Squash()}
 }
 
 // lineRoom is how much wider a line-up is seen when a creature is in it.
@@ -316,8 +317,8 @@ func (r request) beastCells(k *creature.Kind) ([]cell, string, error) {
 	if !known {
 		return nil, "", fmt.Errorf("a creature has no movement called %q; its movements are %s", r.motion, strings.Join(creature.MotionNames(), ", "))
 	}
-	if m.Bite && k.Bite == nil {
-		return nil, "", fmt.Errorf("%s has no bite", k.Name)
+	if m.Attack && k.Attack == nil {
+		return nil, "", fmt.Errorf("%s has no attack", k.Name)
 	}
 	a := creature.Animator{Kind: k}
 	if r.kind == "views" {
@@ -333,14 +334,14 @@ func (r request) beastCells(k *creature.Kind) ([]cell, string, error) {
 		return nil, "", err
 	}
 	out := make([]cell, 0, r.frames)
-	was := -1.0 // when the moment before was, in a bite
+	was := -1.0 // when the moment before was, in an attack
 	a.Watch(m, r.frames, r.every, func(i int) {
 		c := cell{alone: -1, model: r.model, beast: standing(&a), angle: r.angle}
 		c.label = fmt.Sprintf("%d  %.2f s", i+1, float64(i)*r.every)
-		if bite, phase, since := a.Biting(); bite != nil {
-			c.act, c.since = bite, since
-			c.label = fmt.Sprintf("%d  %.2f s  %s", i+1, since, phase)
-			if c.hit = bite.Lands(was, since); c.hit {
+		if act, _, since := a.Attacking(); act != nil {
+			c.act, c.since = act, since
+			c.label = fmt.Sprintf("%d  %.2f s  %s", i+1, since, attackPart(k.Attack, since))
+			if c.hit = act.Lands(was, since); c.hit {
 				c.label += "  HIT"
 			}
 			was = since
@@ -348,8 +349,8 @@ func (r request) beastCells(k *creature.Kind) ([]cell, string, error) {
 		out = append(out, c)
 	})
 	step := fmt.Sprintf("every %.3g s", r.every)
-	if m.Bite {
-		step = fmt.Sprintf("start to end, %.2f s; the hit lands at %.2f s", k.Bite.Length(), k.Bite.HitTime())
+	if m.Attack {
+		step = fmt.Sprintf("%s, start to end, %.2f s; the hit lands at %.2f s", k.Attack.Name, k.Attack.RecoverEnd, k.Attack.WindUp)
 	}
 	return out, fmt.Sprintf("%s: %s, %s", k.Name, r.motion, step), nil
 }
@@ -371,7 +372,7 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 			return nil, "", errors.New("-effects is for a character's movement: a creature's are not shown yet")
 		}
 		if len(r.at) > 0 {
-			return r.biteAtCells(k)
+			return r.attackAtCells(k)
 		}
 		return r.beastCells(k)
 	}
@@ -403,7 +404,7 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 			if k := r.kindOf(i); k != nil {
 				// A creature is in the line when it has the movement too.
 				cm, has := creature.Motions[r.motion]
-				if !has || (cm.Bite && k.Bite == nil) {
+				if !has || (cm.Attack && k.Attack == nil) {
 					continue
 				}
 				a := creature.Animator{Kind: k}

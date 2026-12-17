@@ -729,7 +729,9 @@ stop cheating: it is there so that everyone in a world sees the same one.
 Sparring is a short run of creature waves in the training grounds. The
 design is in `design/sparring/sparring_mode_v1.md` on the design branch.
 Protocol 4 has every message the run needs. The server and the game do
-not use them yet: they are built in later pull requests.
+not use them yet: they are built in later pull requests. The game takes the creature events (`Thing`, `ThingMoved`,
+`Vanished`, `WindUp`, `Landed`, `Opened`, `Closed`, `Cancelled`) and keeps
+the clock offset: see "Creature cues" in [ui.md](ui.md).
 
 **Units.** Positions are feet, in blocks. Yaw is in radians: 0 faces +X,
 and it grows towards +Z, as for players. Times are **server seconds**:

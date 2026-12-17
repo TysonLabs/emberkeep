@@ -6,99 +6,116 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
-// The lunge's telegraph fills over the bite's own wind-up: full when the
-// bite's hit lands, and it is the design's 6 x 1.5 rectangle from the
-// hound's middle.
-func TestTheLungeFillsOverTheBite(t *testing.T) {
+// An attack's telegraph is its own ground, filling over its wind-up: full
+// when its hit lands. The hound's is the design's 6 x 1.5 strip from its
+// middle; the sproutling's is a circle where its leap is drawn to land.
+func TestTheTelegraphIsTheAttacksGround(t *testing.T) {
 	k := creature.Cinderhound
-	tg := lunge(k)
-	if tg.Length != 6 || tg.Width != 1.5 || tg.At != [3]float32{} || tg.Start != 0 {
+	tg := attackTelegraph(k)
+	if tg.Form != telegraph.Rect || tg.Length != 6 || tg.Width != 1.5 || tg.At != [3]float32{} || tg.Start != 0 {
 		t.Errorf("the lunge is %+v", tg.Shape)
 	}
-	if l := tg.Look(k.Bite.HitTime()); l.Fill != 1 || l.Flash != 1 {
-		t.Errorf("at the bite's hit the lunge shows %+v", l)
+	if l := tg.Look(k.Attack.WindUp); l.Fill != 1 || l.Flash != 1 {
+		t.Errorf("at the lunge's hit its telegraph shows %+v", l)
 	}
-	if l := tg.Look(k.Bite.HitTime() / 2); math.Abs(l.Fill-0.5) > 1e-9 {
+	if l := tg.Look(k.Attack.WindUp / 2); math.Abs(l.Fill-0.5) > 1e-9 {
 		t.Errorf("half way to the hit the lunge is %v full", l.Fill)
+	}
+	hop := attackTelegraph(creature.Sproutling)
+	if hop.Form != telegraph.Circle || hop.Radius != 1.5 || hop.At != [3]float32{3, 0, 0} || hop.WindUp != 1 {
+		t.Errorf("the hop is %+v", hop)
 	}
 }
 
-// -telegraph needs a creature's bite.
-func TestTelegraphNeedsABite(t *testing.T) {
-	if err := checkTelegraph(creature.Cinderhound, "bite"); err != nil {
+// -telegraph needs a creature's attack.
+func TestTelegraphNeedsAnAttack(t *testing.T) {
+	if err := checkTelegraph(creature.Cinderhound, "attack"); err != nil {
 		t.Error(err)
 	}
 	for _, c := range []struct {
 		k      *creature.Kind
 		motion string
-	}{{nil, "bite"}, {creature.Cinderhound, "walk"}, {&creature.Kind{}, "bite"}} {
+	}{{nil, "attack"}, {creature.Cinderhound, "walk"}, {&creature.Kind{}, "attack"}} {
 		if checkTelegraph(c.k, c.motion) == nil {
 			t.Errorf("-telegraph was taken with %v %s", c.k, c.motion)
 		}
 	}
 }
 
-// -at takes a bite's moments by name and in ms, within the bite.
-func TestABitesMomentsByName(t *testing.T) {
-	b := creature.Cinderhound.Bite
-	for asked, want := range map[string]float64{"start": 0, "windup": b.WindUp, " HIT": b.HitTime(), "strike": b.WindUp + b.Strike, "end": b.Length(), "250": 0.25} {
-		if got, _, err := biteTimeNamed(b, asked); err != nil || math.Abs(got-want) > 1e-12 {
+// -at takes an attack's moments by name and in ms, within the attack.
+func TestAnAttacksMomentsByName(t *testing.T) {
+	a := creature.EmberLunge
+	for asked, want := range map[string]float64{"start": 0, "travel": a.Travel, " HIT": a.WindUp, "recover": a.OpenEnd, "end": a.RecoverEnd, "1250": 1.25} {
+		if got, _, err := attackTimeNamed(a, asked); err != nil || math.Abs(got-want) > 1e-12 {
 			t.Errorf("-at %q gives %v (%v), want %v", asked, got, err, want)
 		}
 	}
 	for _, bad := range []string{"", "middle", "-5", "99999"} {
-		if _, _, err := biteTimeNamed(b, bad); err == nil {
+		if _, _, err := attackTimeNamed(a, bad); err == nil {
 			t.Errorf("-at %q was taken", bad)
 		}
 	}
-	label, hit := biteLabel(1, b, b.HitTime(), "hit", true)
-	if !hit || !strings.Contains(label, "fill 100%") || !strings.Contains(label, "HIT") {
+	label, hit := attackLabel(1, a, a.WindUp, "hit", true)
+	if !hit || !strings.Contains(label, "fill 100%") || !strings.Contains(label, "HIT") || !strings.Contains(label, "open") {
 		t.Errorf("the hit is labelled %q", label)
+	}
+	for at, want := range map[float64]string{0.1: "wind-up", 0.6: "travel", 1.5: "open", 2.4: "recovery", 2.6: ""} {
+		if got := attackPart(a, at); got != want {
+			t.Errorf("at %v s the lunge is in its %q, want %q", at, got, want)
+		}
 	}
 }
 
-// A sheet of a creature's bite at picked moments, with the telegraph:
-// each cell is the bite at that moment.
-func TestASheetOfABitesMoments(t *testing.T) {
-	r := request{kind: "motion", motion: "bite", model: 0, angle: 90, item: -1, at: []string{"start", "200", "hit"},
-		kinds: []*creature.Kind{creature.Cinderhound}, telegraph: true}
-	cells, _, err := r.cells([]string{"Cinderhound"}, nil, pose.Standard)
-	if err != nil || len(cells) != 3 {
-		t.Fatalf("%d cells, %v", len(cells), err)
+// A sheet of a creature's attack at picked moments, with the telegraph:
+// each cell is the attack at that moment.
+func TestASheetOfAnAttacksMoments(t *testing.T) {
+	r := request{kind: "motion", motion: "attack", model: 0, angle: 90, item: -1, at: []string{"start", "200", "hit", "1450"},
+		kinds: []*creature.Kind{creature.Sproutling}, telegraph: true}
+	cells, title, err := r.cells([]string{"Sproutling"}, nil, pose.Standard)
+	if err != nil || len(cells) != 4 || !strings.Contains(title, "Seedling Hop") {
+		t.Fatalf("%d cells, %q, %v", len(cells), title, err)
 	}
-	for i, want := range []float64{0, 0.2, creature.Cinderhound.Bite.HitTime()} {
-		if c := cells[i]; c.beast == nil || math.Abs(c.since-want) > 1e-12 || c.act != creature.Cinderhound.Bite {
+	for i, want := range []float64{0, 0.2, 1, 1.45} {
+		if c := cells[i]; c.beast == nil || math.Abs(c.since-want) > 1e-12 || c.act != creature.Sproutling.Act {
 			t.Errorf("cell %d is at %v, want %v", i, c.since, want)
 		}
 	}
-	if !cells[2].hit || !strings.Contains(cells[1].label, "fill 55%") {
+	if !cells[2].hit || !strings.Contains(cells[1].label, "fill 20%") {
 		t.Errorf("the labels are %q and %q", cells[1].label, cells[2].label)
 	}
+	// At the hit it has landed on the circle, squashed; open, it wobbles.
+	if c := cells[2].beast; c.shift != 3 || c.squash != 0.62 {
+		t.Errorf("at the hit it is %v blocks along, squashed %v", c.shift, c.squash)
+	}
+	if c := cells[3].beast; math.Abs(c.stance[creature.SproutRoot][1].Angle+22*math.Pi/180) > 1e-9 {
+		t.Errorf("open at 1450 ms it rocks %v", c.stance[creature.SproutRoot][1].Angle)
+	}
 	r.motion = "walk"
-	if _, _, err := r.cells([]string{"Cinderhound"}, nil, pose.Standard); err == nil {
+	if _, _, err := r.cells([]string{"Sproutling"}, nil, pose.Standard); err == nil {
 		t.Error("-at was taken for a walk")
 	}
 }
 
-// The window pictures a creature's bite at picked moments too.
-func TestSnapPicksABitesMoments(t *testing.T) {
+// The window pictures a creature's attack at picked moments too.
+func TestSnapPicksAnAttacksMoments(t *testing.T) {
 	v := viewer{beast: creature.Animator{Kind: creature.Cinderhound}, motions: creature.MotionNames(), telegraph: true}
 	for i, n := range v.motions {
-		if n == "bite" {
+		if n == "attack" {
 			v.motion = i
 		}
 	}
 	shots, err := v.snapShots([]string{"start", "hit"})
-	if err != nil || len(shots) != 2 || shots[1].t != creature.Cinderhound.Bite.HitTime() || !shots[1].hit {
+	if err != nil || len(shots) != 2 || shots[1].t != creature.EmberLunge.WindUp || !shots[1].hit {
 		t.Fatalf("%+v, %v", shots, err)
 	}
 	v.jump(0.2)
-	if _, _, since := v.beast.Biting(); math.Abs(since-0.2) > 1e-9 || !v.paused {
-		t.Errorf("jumped to 0.2 s, the bite is at %v s", since)
+	if _, _, since := v.beast.Attacking(); math.Abs(since-0.2) > 1e-9 || !v.paused {
+		t.Errorf("jumped to 0.2 s, the attack is at %v s", since)
 	}
 }
 
@@ -107,7 +124,7 @@ func TestSnapPicksABitesMoments(t *testing.T) {
 func TestCreatureSnapTitleUsesItsActualView(t *testing.T) {
 	v := viewer{
 		models:  []figure.Model{{Name: "Cinderhound", Kind: creature.Cinderhound}},
-		motions: []string{"bite"},
+		motions: []string{"attack"},
 		beast:   creature.Animator{Kind: creature.Cinderhound},
 		view:    firstView,
 	}
@@ -150,14 +167,16 @@ func TestTheTelegraphSheetRejectsOtherOptions(t *testing.T) {
 	}
 }
 
-// The telegraph's picture holds the hound's tail and the lunge's far end.
-func TestTheTelegraphFocusHoldsTheLunge(t *testing.T) {
-	k := creature.Cinderhound
-	for _, aspect := range []float64{0.75, 1.6} {
-		f := telegraphFocus(k, aspect)
-		half := f.span * aspect / 2
-		if f.along-half > -k.Long/2 || f.along+half < lungeLength {
-			t.Errorf("at %v wide the picture shows %v to %v", aspect, f.along-half, f.along+half)
+// The telegraph's picture holds the creature's tail and the far end of
+// its attack's ground.
+func TestTheTelegraphFocusHoldsTheAttack(t *testing.T) {
+	for _, k := range creature.Kinds {
+		for _, aspect := range []float64{0.75, 1.6} {
+			f := telegraphFocus(k, aspect)
+			half := f.span * aspect / 2
+			if f.along-half > -k.Long/2 || f.along+half < attackReach(k.Attack) {
+				t.Errorf("%s at %v wide: the picture shows %v to %v", k.Name, aspect, f.along-half, f.along+half)
+			}
 		}
 	}
 }
