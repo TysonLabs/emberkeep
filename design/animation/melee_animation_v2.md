@@ -184,6 +184,8 @@ v1 third-person keys, for reference:
 6. 2026-12-17: Dodge roll (Tyson approved): a roll tucks everything, arms included; an attack that is playing crossfades into the roll over 80 ms. Engineering work tracked on #202.
 7. 2026-12-17: Dodge roll before the hit (Tyson approved, [#202](https://github.com/TysonLabs/emberkeep/issues/202#issuecomment-7808306310)): a roll started before the hit frame **cancels** the Swing (332 ms) or Shield slam (362 ms) hit: no damage, no impact effects, no hit-stop or shake. A roll after the hit does not undo it. The slam's 6 s cooldown starts only if the hit landed.
 8. 2026-12-17: Swing v2 re-keyed on rig v2 (#210) and a Shield slam v2 draft made, for Tyson's review, not final: `review/v2-rekey/` (README there has every value and the tooling friction log).
+9. 2026-12-17: Slam cooldown is a refund ([#202](https://github.com/TysonLabs/emberkeep/issues/202#issuecomment-7811975062)). The 6 s wait starts at release, a slam cancelled by a roll gives the whole wait back, and the slot snaps back to Ready with the normal ready pulse. Starting the wait at the hit was rejected. This replaces the last sentence of item 7 ("The slam's 6 s cooldown starts only if the hit landed").
+10. 2026-12-17: The slash-back phase 2 review clip `review/v2/clips/slash-back_phase2_draft.json` now has `"action": "slash-back_phase2_draft"`, matching its file name, as the playground requires for a new movement (#221). The file name is unchanged. When slash-back becomes a real action, it gets its own clip named after that action.
 
 ## 10. Open questions
 

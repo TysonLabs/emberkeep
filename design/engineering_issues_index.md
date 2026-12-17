@@ -102,3 +102,9 @@ Tyson approved filing every tooling ask from the design tooling comparison ([Pag
 ## Tooling boundary proposal (Dec 17, 2026)
 
 - [#221](https://github.com/TysonLabs/emberkeep/issues/221): keep the playground in this repo, with its own build target, an import boundary check, versioned data schemas with validation in CI, and docs/tooling.md. Revisit a standalone repo when a second game uses the engine, modders need the tools, or the tools need their own release schedule. Approved for filing by Tyson.
+
+## Notes: slam cooldown, scorch, ripple and design data check (17 December 2026)
+
+- #202: [slam cooldown answer](https://github.com/TysonLabs/emberkeep/issues/202#issuecomment-7811975062). Slam cooldown is a refund. The 6 s wait starts at release, a slam cancelled by a roll gives the whole wait back, and the slot snaps back to Ready with the normal ready pulse. Starting the wait at the hit was rejected. This replaces the earlier note that the cooldown starts only if the hit landed.
+- #204: [scorch and ripple answers](https://github.com/TysonLabs/emberkeep/issues/204#issuecomment-7811975300). Scorch stays 6 s from when it is laid, then fades over 1 s; the last part ends at 7800 ms, which corrects the earlier 8800 ms figure. Ripple: keep the wave at 12 blocks/s and drop the 620 ms cap; `ripple.end_ms` follows from the wave travel plus a short bounce, and design tunes it in `marks.json`. 39 blocks/s was rejected. Design set `ripple.end_ms` to 640 in `design/effects/tool-data/effects/marks.json`.
+- #221: the tooling boundary (#228) is on main. Design merged main into `design/ui-pass-1` to turn on the "design data (Linux)" check, moved `design/effects/tool-data/effects/impact.json` from schema version 1 to 3, and made the slash-back phase 2 review clip's `action` match its file name.

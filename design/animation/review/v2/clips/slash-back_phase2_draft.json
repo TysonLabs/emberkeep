@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "action": "slash-back",
+  "action": "slash-back_phase2_draft",
   "layer": "upper",
   "phases": {
     "windup_ms": 220,
