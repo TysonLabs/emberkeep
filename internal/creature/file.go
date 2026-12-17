@@ -308,9 +308,13 @@ func (k *Kind) readBones(folder fs.FS, files []boneFile) error {
 			rb.Parent = bones[src].Parent
 			// A mirror of a bone on a mirrored parent hangs from the
 			// parent's mirror.
-			for j := range i {
-				if k.Bones[j].MirrorOf == rb.Parent {
-					rb.Parent = j
+			if mirrored := k.Bones[rb.Parent].MirrorOf; mirrored >= 0 {
+				rb.Parent = mirrored
+			} else {
+				for j := range i {
+					if k.Bones[j].MirrorOf == rb.Parent {
+						rb.Parent = j
+					}
 				}
 			}
 			rb.At = [3]float64{bones[src].At[0], bones[src].At[1], -bones[src].At[2]}
@@ -370,6 +374,21 @@ func (k *Kind) readBones(folder fs.FS, files []boneFile) error {
 			b.Turns = turns
 		}
 		bones[i], k.Bones[i], index[name] = rb, b, i
+	}
+	// A mirror hangs from the mirror of its source's parent when there is
+	// one. That parent must already have been listed, just as an explicit
+	// parent must be: otherwise the one-pass construction above would
+	// silently leave the mirrored child on the source side of the body.
+	for i, b := range k.Bones {
+		if b.MirrorOf < 0 {
+			continue
+		}
+		parent := bones[b.MirrorOf].Parent
+		for j := i + 1; j < len(k.Bones); j++ {
+			if k.Bones[j].MirrorOf == parent {
+				return fmt.Errorf("bones[%d] %q: its parent %q, the mirror of %q, comes after it (a parent is listed before its child)", i+1, bones[i].Name, bones[j].Name, bones[parent].Name)
+			}
+		}
 	}
 	r, err := rig.New(bones)
 	if err != nil {

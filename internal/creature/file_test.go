@@ -92,6 +92,51 @@ func TestTheHoundIsReadAsItIs(t *testing.T) {
 	}
 }
 
+// A mirrored child still comes after its real parent. If the mirror of
+// that parent is listed later, attaching the child to the source parent
+// would put (for example) a left lower leg on the right upper leg.
+func TestAMirroredParentComesBeforeItsChild(t *testing.T) {
+	_, err := readHound(t, func(s string) string {
+		upper := `    {"name": "fore_upper_l", "mirror_of": "fore_upper_r"},
+`
+		lower := `    {"name": "fore_lower_l", "mirror_of": "fore_lower_r"},
+`
+		return strings.Replace(s, upper+lower, lower+upper, 1)
+	})
+	if err == nil || !strings.Contains(err.Error(), `fore_lower_l`) || !strings.Contains(err.Error(), "parent") || !strings.Contains(err.Error(), "comes after it") {
+		t.Errorf("a mirrored child before its parent: %v", err)
+	}
+}
+
+// Mirroring works in either direction through a hierarchy: when the
+// source bone hangs from a mirrored parent, its mirror hangs from that
+// parent's source rather than beside it on the same side.
+func TestAMirrorOnAMirroredParentUsesTheOtherParent(t *testing.T) {
+	folder := fstest.MapFS{File: &fstest.MapFile{Data: []byte(`{
+  "$schema_version": 1,
+  "name": "Test",
+  "voxels_per_block": 16,
+  "vary_shades": false,
+  "size": {"long": 1, "tall": 1, "wide": 1, "stand": 1},
+  "bones": [
+    {"name": "root"},
+    {"name": "arm_r", "parent": "root", "at": [0, 0, 2]},
+    {"name": "arm_l", "mirror_of": "arm_r"},
+    {"name": "claw_l", "parent": "arm_l", "at": [1, 0, -1]},
+    {"name": "claw_r", "mirror_of": "claw_l"}
+  ]
+}`)}}
+	k, err := ReadKind(folder, "models/creatures/test", nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	claw, _ := k.Rig.Find("claw_r")
+	arm, _ := k.Rig.Find("arm_r")
+	if got := k.Rig.Bones[claw]; got.Parent != arm {
+		t.Errorf("the mirrored claw hangs from bone %d, want the other parent %d", got.Parent, arm)
+	}
+}
+
 // A creature's file is read strictly: each mistake stops the read with a
 // message that names the file and the field.
 func TestAWrongCreatureIsRefused(t *testing.T) {
