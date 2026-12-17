@@ -196,6 +196,14 @@ type Animator struct {
 	readyW  float64 // 0 to 1: how far the body has gone into the Ready stance
 	readyAt float64 // seconds through the stance's loop
 	rest    float64 // seconds since the last one ended, when one is played over and over
+
+	// layerMove is how far the body is moving on foot for the layer mask,
+	// 0 to 1: it follows the speed at one rate, so it takes the blending
+	// file's crossfade time from standing to walking and back.
+	layerMove float64
+	fade      fade    // the crossfade going, if any
+	fadeOwn   bool    // a tool's own crossfade time is in use (SetFade)
+	fadeOver  float64 // that time, in seconds
 }
 
 func finite(values ...float64) bool {
@@ -223,9 +231,11 @@ func (a *Animator) Advance(in Input, dt float64) {
 	}
 	dt = math.Min(dt, 0.1)
 	a.clock += dt
+	a.advanceFade(dt)
 	a.advanceAction(dt)
 	a.advanceStance(in, dt)
 	speed := math.Hypot(in.Forward, in.Right)
+	a.advanceLayerMove(speed, dt)
 	a.dodge = clamp(in.Roll, 0, 1)
 	airborne := !in.Ground && !in.Swim
 
@@ -276,6 +286,29 @@ func (a *Animator) Advance(in Input, dt float64) {
 	a.head[1] = toward(a.head[1], clamp(in.LookUp, -maxHeadUp, maxHeadUp), headRate, dt)
 }
 
+// advanceLayerMove moves layerMove toward how far the body moves on foot,
+// at the speed that takes the crossfade time for the whole way: from the
+// stance (or standing) to walking, or back.
+func (a *Animator) advanceLayerMove(speed, dt float64) {
+	target := clamp(speed/moveAt, 0, 1)
+	if target == a.layerMove {
+		return
+	}
+	rest := FadeStand
+	if a.readyW > 0 {
+		rest = a.stanceClip().Name
+	}
+	length := a.crossfade(rest, FadeWalk)
+	if target < a.layerMove {
+		length = a.crossfade(FadeWalk, rest)
+	}
+	if step := dt / length; length > 0 && math.Abs(target-a.layerMove) > step {
+		a.layerMove += math.Copysign(step, target-a.layerMove)
+	} else {
+		a.layerMove = target
+	}
+}
+
 // ease turns a blend that starts suddenly into one that starts and ends
 // gently. It takes and returns 0 to 1.
 func ease(x float64) float64 {
@@ -312,6 +345,27 @@ func (l *limbs) mix(o *limbs, share float64) {
 	l.lean += (o.lean - l.lean) * share
 	l.twist += (o.twist - l.twist) * share
 	l.hipTwist += (o.hipTwist - l.hipTwist) * share
+}
+
+// mixMasked is mix for a body that does an action: each limb takes the
+// share less the weight the action's mask gives its bone, so a bone the
+// action keeps (weight 1) does not move.
+func (l *limbs) mixMasked(o *limbs, share float64, clip string) {
+	tucks := func(bone string) float64 { return share * (1 - MaskWeight(clip, bone)) }
+	each := func(dst, src *[2]float64, right, left string) {
+		for i, bone := range [2]string{right, left} {
+			dst[i] += (src[i] - dst[i]) * tucks(bone)
+		}
+	}
+	each(&l.hip, &o.hip, "thigh_r", "thigh_l")
+	each(&l.hipOut, &o.hipOut, "thigh_r", "thigh_l")
+	each(&l.knee, &o.knee, "shin_r", "shin_l")
+	each(&l.arm, &o.arm, "upper_arm_r", "upper_arm_l")
+	each(&l.armOut, &o.armOut, "upper_arm_r", "upper_arm_l")
+	each(&l.elbow, &o.elbow, "forearm_r", "forearm_l")
+	l.lean += (o.lean - l.lean) * tucks("torso")
+	l.twist += (o.twist - l.twist) * tucks("torso")
+	l.hipTwist += (o.hipTwist - l.hipTwist) * tucks("pelvis")
 }
 
 // A leg's stride is drawn from life, not from a sine wave. It is eight
@@ -555,22 +609,36 @@ func (a *Animator) Pose() Pose {
 	grounded += lift * a.moving * a.run() * math.Abs(a.ahead) * (1 - clamp(a.crouch, 0, 1))
 	p.Hips = grounded + (b.HipHeight()-grounded)*free
 
+	// How far the body moves for the layer mask: on foot, in the air, or
+	// tucked in a dodge roll. Standing still it is 0, and every clip is
+	// laid as keyed.
+	tuck := 0.0
+	if a.dodge > 0 {
+		tuck = math.Sin(math.Pi * a.dodge)
+	}
+	move := math.Max(a.layerMove, math.Max(air, tuck))
+
 	// An action takes the arms; a dodge roll, below, tucks them in over it.
-	a.stance(&p)
-	a.overlay(&p)
+	a.stance(&p, move)
+	a.overlay(&p, move)
 
 	// A dodge roll: the body tucks into a ball, low to the ground, and turns
 	// right over. The tuck is gone at both ends, so the roll starts and ends
 	// in whatever pose the body would have anyway.
 	if a.dodge > 0 {
-		tuck := math.Sin(math.Pi * a.dodge)
 		ball := limbs{
 			hip: [2]float64{1.45, 1.45}, knee: [2]float64{2.1, 2.1},
 			arm: [2]float64{0.9, 0.9}, elbow: [2]float64{1.7, 1.7},
 			hipOut: [2]float64{0.1, 0.1}, armOut: [2]float64{0.15, 0.15}, lean: 0.75,
 		}
 		now := limbs{hip: p.Hip, hipOut: p.HipOut, knee: p.Knee, arm: p.Arm, armOut: p.ArmOut, elbow: p.Elbow, lean: p.Lean, twist: p.Twist, hipTwist: p.HipTwist}
-		now.mix(&ball, tuck)
+		if a.act == nil {
+			now.mix(&ball, tuck)
+		} else {
+			// An action keeps the bones its mask gives it through the roll:
+			// the legs tuck, the arms swing on.
+			now.mixMasked(&ball, tuck, a.act.Name)
+		}
 		p.Hip, p.HipOut, p.Knee, p.Arm, p.ArmOut, p.Elbow, p.Lean, p.Twist, p.HipTwist = now.hip, now.hipOut, now.knee, now.arm, now.armOut, now.elbow, now.lean, now.twist, now.hipTwist
 		p.Hips += (rollHeight*b.HipHeight() - p.Hips) * tuck
 		// The tuck changes the legs after their ground clearance was found.

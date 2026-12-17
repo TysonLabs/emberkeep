@@ -194,12 +194,20 @@ func (a *Animator) Start(act *Action) bool {
 	case !act.NoHit && !(act.WindUp > 0 && act.Strike > 0 && act.Recover > 0):
 		return false
 	}
+	a.fadeInto(act)
 	a.act, a.actAt = act, 0
 	return true
 }
 
-// Stop ends the action that is going, or the clip held at its end.
-func (a *Animator) Stop() { a.act, a.actAt = nil, 0 }
+// Stop ends the action that is going, or the clip held at its end. The
+// body blends from where the action had it to what is under it, over the
+// crossfade time.
+func (a *Animator) Stop() {
+	if a.act != nil {
+		a.fadeOut(a.act, math.Min(a.actAt, a.act.Length()))
+	}
+	a.act, a.actAt = nil, 0
+}
 
 // Held says whether a clip that holds (Action.Hold) has ended and holds
 // its last pose.
@@ -228,6 +236,7 @@ func (a *Animator) advanceAction(dt float64) {
 			a.actAt = a.act.Length() // the last pose stays until Stop
 			return
 		}
+		a.fadeOut(a.act, a.act.Length())
 		a.act = nil
 	}
 }
@@ -238,27 +247,46 @@ func (a *Animator) advanceAction(dt float64) {
 // against it.
 func (a *Animator) Under() Pose {
 	c := *a
-	c.act = nil
+	c.act, c.fade = nil, fade{}
 	return c.Pose()
 }
 
-func (a *Animator) overlay(p *Pose) {
-	if a.act == nil {
+// overlay lays the action over a pose of the body, and the clip it is
+// fading out of, if any. While the body moves (move above 0) the layer
+// mask keeps the movement's own pose in the bones it gives less than 1.
+func (a *Animator) overlay(p *Pose, move float64) {
+	fading := a.fade.on && a.fade.length > 0
+	if a.act == nil && !fading {
 		return
 	}
 	under, underOff := *p, Offsets{}
 	if a.fp != nil {
 		underOff = *a.fp
 	}
-	if a.Held() {
-		layKey(&a.act.Keys[len(a.act.Keys)-1], p, a.act.Full, false)
-		if a.fp != nil && a.act != a.fpSkip && len(a.act.FP) > 0 {
-			layFPKey(&a.act.FP[len(a.act.FP)-1], p, a.fp)
+	if a.act != nil {
+		a.layClip(a.act, a.actAt, a.Held(), p, a.fp)
+		a.maskClip(p, &under, a.act.Name, move)
+	}
+	if fading {
+		// From the clip faded out of, as it was left, to what is laid now:
+		// joints and first-person placement alike.
+		out, outOff := under, underOff
+		if f := a.fade.from; f != nil {
+			off := &outOff
+			if a.fp == nil {
+				off = nil
+			}
+			a.layClip(f, a.fade.at, a.fade.at >= f.Length(), &out, off)
+			a.maskClip(&out, &under, f.Name, move)
 		}
-	} else {
-		lay(a.act.Keys, a.actAt, p, a.act.Full, false)
-		if a.fp != nil && a.act != a.fpSkip {
-			layFP(a.act.FP, a.actAt, p, a.fp)
+		k := ease(a.fade.since / a.fade.length)
+		mixFrom(p, &out, k)
+		if a.fp != nil {
+			for side := range a.fp {
+				for c := range a.fp[side] {
+					a.fp[side][c] = outOff[side][c] + (a.fp[side][c]-outOff[side][c])*k
+				}
+			}
 		}
 	}
 	// Reduced motion: the action moves only part of the way from what is
@@ -275,11 +303,43 @@ func (a *Animator) overlay(p *Pose) {
 	}
 }
 
+// maskClip lays a clip's layer mask on its pose. This is done before a
+// crossfade, so clips with different masks each keep their own share of
+// the movement throughout the fade.
+func (a *Animator) maskClip(p, under *Pose, clip string, move float64) {
+	if w, all1 := jointWeights(clip, move); !all1 {
+		for j := range w {
+			w[j] = 1 - w[j] // the share of the way back to the movement
+		}
+		mixEach(p, under, &w)
+	}
+}
+
+// layClip lays a clip's keys over a pose at a time from its start: its
+// last key's exact pose when held is set (a clip held at its end, or one
+// that has ended). off, when not nil, takes its first-person block's
+// placement, and the pose its first-person joints.
+func (a *Animator) layClip(c *Action, at float64, held bool, p *Pose, off *Offsets) {
+	if held {
+		if len(c.Keys) > 0 {
+			layKey(&c.Keys[len(c.Keys)-1], p, c.Full, false)
+		}
+		if off != nil && c != a.fpSkip && len(c.FP) > 0 {
+			layFPKey(&c.FP[len(c.FP)-1], p, off)
+		}
+		return
+	}
+	lay(c.Keys, at, p, c.Full, false)
+	if off != nil && c != a.fpSkip {
+		layFP(c.FP, at, p, off)
+	}
+}
+
 // stance lays the fighting Ready over the movement, as far as the body has
 // gone into it. Actions are laid over it in turn, so an action's joints
 // that a key leaves out follow Ready: an attack starts from Ready and goes
 // back to it. In the air and in the water the movement's own arms win.
-func (a *Animator) stance(p *Pose) {
+func (a *Animator) stance(p *Pose, move float64) {
 	st := a.stanceClip()
 	w := ease(a.readyW) * (1 - a.air) * (1 - a.swim)
 	if w <= 0 || len(st.Keys) < 2 || !(st.Length() > 0) {
@@ -297,7 +357,18 @@ func (a *Animator) stance(p *Pose) {
 			}
 		}
 	}
-	mixToward(p, &laid, w)
+	// While the body moves, the layer mask keeps the movement in the bones
+	// it gives less than 1: the stance's shifts of the legs give way to
+	// the stride.
+	ws, all1 := jointWeights(st.Name, move)
+	if all1 {
+		mixToward(p, &laid, w)
+		return
+	}
+	for j := range ws {
+		ws[j] *= w
+	}
+	mixEach(p, &laid, &ws)
 }
 
 // advanceStance moves the body into the Ready stance or out of it, over
@@ -345,7 +416,7 @@ func (a *Animator) Stance() (weight, at float64) { return a.readyW, a.readyAt }
 // stance nor an action laid over it: what the stance's keys are laid on.
 func (a *Animator) UnderStance() Pose {
 	c := *a
-	c.act, c.readyW = nil, 0
+	c.act, c.readyW, c.fade = nil, 0, fade{}
 	return c.Pose()
 }
 
@@ -404,4 +475,92 @@ func Clips() map[string]*Action {
 		out[n] = a
 	}
 	return out
+}
+
+// A crossfade (issue #202): when the clip the body shows gives way to
+// another, the body blends from the first, held as it was left, to the
+// second over the time the blending file gives the pair. With no time
+// for the pair it snaps, as before.
+type fade struct {
+	on       bool
+	from     *Action // the clip faded out of; nil for the stance or the movement alone
+	fromName string  // its name, or the stance's, FadeStand or FadeWalk
+	at       float64 // where in from the body was left, in seconds
+	since    float64 // seconds since the fade began
+	length   float64 // seconds it takes
+}
+
+// crossfade gives the time to fade from one name to another: the blending
+// file's, or a tool's own (SetFade).
+func (a *Animator) crossfade(from, to string) float64 {
+	if a.fadeOwn {
+		return a.fadeOver
+	}
+	return Crossfade(from, to)
+}
+
+// SetFade makes every crossfade of the animator take a time of its own,
+// in seconds, in place of the blending file's: for a tool's preview
+// (-blend). Below 0 goes back to the file's times.
+func (a *Animator) SetFade(seconds float64) {
+	a.fadeOwn, a.fadeOver = seconds >= 0 && !math.IsInf(seconds, 0), seconds
+}
+
+// restName is what is under an action: the stance the body is in, or
+// walking or standing.
+func (a *Animator) restName() string {
+	switch {
+	case a.readyW > 0:
+		return a.stanceClip().Name
+	case a.layerMove >= 0.5:
+		return FadeWalk
+	}
+	return FadeStand
+}
+
+// fadeOut starts a fade from a clip, left at a time, to what is under it.
+func (a *Animator) fadeOut(from *Action, at float64) {
+	a.fade = fade{from: from, fromName: from.Name, at: at, length: a.crossfade(from.Name, a.restName())}
+	a.fade.on = a.fade.length > 0
+}
+
+// fadeInto starts the fade into an action that starts: from the clip a
+// fade is going from, if one is, or else from the stance or the movement.
+func (a *Animator) fadeInto(act *Action) {
+	if a.fade.on {
+		// The pair's own time, from the same share of the way: the body
+		// does not jump back to the old clip's pose, and the rest of the
+		// way takes the rest of the pair's time.
+		share := a.fade.since / a.fade.length
+		if !(a.fade.length > 0) {
+			share = 0
+		}
+		a.fade.length = a.crossfade(a.fade.fromName, act.Name)
+		a.fade.since = share * a.fade.length
+		a.fade.on = a.fade.length > 0 && a.fade.since < a.fade.length
+		return
+	}
+	name := a.restName()
+	a.fade = fade{fromName: name, length: a.crossfade(name, act.Name)}
+	a.fade.on = a.fade.length > 0
+}
+
+// advanceFade moves a fade on by a time, and ends it when it is over.
+func (a *Animator) advanceFade(dt float64) {
+	if !a.fade.on {
+		return
+	}
+	if a.fade.since += dt; a.fade.since >= a.fade.length {
+		a.fade = fade{}
+	}
+}
+
+// Fading gives the clip the body is fading out of, by name (a clip, a
+// stance, FadeStand or FadeWalk), and how far through the fade, from 0
+// to 1. With no fade it gives "" and 1.
+func (a *Animator) Fading() (from string, share float64) {
+	if !a.fade.on {
+		return "", 1
+	}
+	return a.fade.fromName, a.fade.since / a.fade.length
 }

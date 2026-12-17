@@ -1,0 +1,36 @@
+{
+  "$schema_version": 1,
+  "masks": {
+    "default": {
+      "root": 0,
+      "pelvis": 0,
+      "thigh_r": 0,
+      "shin_r": 0,
+      "thigh_l": 0,
+      "shin_l": 0,
+      "torso": 1,
+      "chest": 1,
+      "shoulder_r": 1,
+      "upper_arm_r": 1,
+      "forearm_r": 1,
+      "hand_r": 1,
+      "grip_r": 1,
+      "shoulder_l": 1,
+      "upper_arm_l": 1,
+      "forearm_l": 1,
+      "hand_l": 1,
+      "grip_l": 1,
+      "head": 1
+    }
+  },
+  "crossfades": [
+    {"from": "*", "to": "ready", "ms": 120},
+    {"from": "*", "to": "stand", "ms": 120},
+    {"from": "*", "to": "walk", "ms": 120},
+    {"from": "ready", "to": "walk", "ms": 150},
+    {"from": "walk", "to": "ready", "ms": 150},
+    {"from": "slash", "to": "slash", "ms": 100},
+    {"from": "chop", "to": "chop", "ms": 100},
+    {"from": "thrust", "to": "thrust", "ms": 100}
+  ]
+}

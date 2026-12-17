@@ -503,4 +503,10 @@ func init() {
 		panic("emberkeep: the built-in clip files: " + err.Error())
 	}
 	UseClips(clips)
+	// The blending file names clips, so it is read after them.
+	b, err := BuiltInBlending()
+	if err != nil {
+		panic("emberkeep: the built-in blending file: " + err.Error())
+	}
+	UseBlending(b)
 }

@@ -217,8 +217,83 @@ players' bodies take it when their weapon is out.
 
 Actions are laid over Ready. **A joint an attack's key leaves out follows
 Ready**, so an attack whose first and last keys set no arm joints starts
-from Ready and goes back to it, with no blend of its own. The shipped
+from Ready and goes back to it, with no blend of its own. An attack that
+ends somewhere else fades back to Ready over the crossfade time, and while
+the body moves Ready's leg shifts give way to the stride (see "Layers and
+crossfades"). The shipped
 Ready is a still pose of two keys, a first guess for design to replace.
+
+## Layers and crossfades
+
+`data/blending/blending.json` (issue #202) says how a clip is laid over
+the movement while the body moves, and how one clip gives way to the
+next. The game, the server and the playground are built with it; the
+server only uses clip timing, which the file does not change.
+
+```json
+{
+  "$schema_version": 1,
+  "masks": {
+    "default": {"root": 0, "pelvis": 0, "thigh_r": 0, "shin_r": 0, "thigh_l": 0, "shin_l": 0, "torso": 1, "chest": 1, "head": 1, ...},
+    "slam": {"torso": 0.5}
+  },
+  "crossfades": [
+    {"from": "*", "to": "ready", "ms": 120},
+    {"from": "ready", "to": "walk", "ms": 150},
+    {"from": "slash", "to": "slash", "ms": 100}
+  ]
+}
+```
+
+### The layer mask
+
+A mask gives each bone (the names in "Joints") a weight from 0 to 1: how
+much of the clip the bone takes **while the body moves**. 1 is the clip as
+keyed. 0 is the movement under it.
+
+- The body moves when it walks, runs or sprints, is in the air, or is in
+  a dodge roll. The weight goes from 1 standing to the mask's weight at
+  full speed (2 blocks a second and more).
+- **Standing still, every bone takes the whole clip, whatever the mask
+  says.** So every clip looks the same standing as it did before masks.
+  A test checks this for every shipped clip, in third and first person.
+- The shipped default gives the legs, the pelvis and the root 0, and the
+  rest 1. So an attack plays on the chest, the arms and the head, and the
+  legs keep the stride. The leg shifts of an upper layer (the swing's
+  `HipR`, `KneeR`, `HipTwist`) and of Ready give way to the stride. A
+  full layer's `Hips` and `Tumble` give way too.
+- In a dodge roll during an action, the bones the mask keeps (weight 1)
+  do not tuck. The legs tuck into the ball; the arms swing on.
+- The mask is laid on the Ready stance too.
+- `"default"` names every bone. A mask named after a clip changes only
+  the bones it names, for that clip.
+
+### Crossfades
+
+When one clip gives way to another, the body blends from the first, held
+where it was left, to the second over `ms`, with the in-out easing. With
+no entry for the pair it snaps, as before crossfades.
+
+| From, to | When |
+|---|---|
+| an action, the stance (`ready`), `stand` or `walk` | An action ends (or is stopped) and the body goes back to the stance, or to standing or walking with no stance |
+| an action, an action | An action starts while the last one fades out: a second swing straight after the first |
+| the stance or `stand`/`walk`, an action | An action starts from rest. The shipped file has none of these, so attacks start as before |
+| the stance or `stand`, `walk`; `walk`, the stance or `stand` | The body starts moving or stops. This is the time the leg mask takes to go from standing to walking |
+
+- `*` matches any name. The most exact entry wins: both names, then the
+  `from` with `*`, then `*` with the `to`, then `*` with `*`.
+- `ms` is from 0 to 2000. A pair is listed once.
+- A clip that ends with a key that sets no joints already ends where the
+  stance is. Its fade back changes nothing to see.
+
+### What is checked
+
+The file is read strictly, as a clip file is: an unknown field, a bone or
+clip that is not there, a weight outside 0 to 1, `ms` outside 0 to 2000,
+a pair twice, or `walk` to `walk` stops the program with a message. With
+`-data` a mistake keeps the last good file in use. A mask or crossfade may
+name only the clips of the same data folder.
 
 ## Adding a new movement
 
@@ -705,7 +780,8 @@ the playground with `-data` and the folder:
 
 - Both play the clip files in `animation/`, the effect settings in
   `effects/` (`impact.json`, `vfx.json`) and the first-person placement in
-  `viewmodel/viewmodel.json` of that folder. A part the folder does not
+  `viewmodel/viewmodel.json` and the layer masks and crossfades in
+  `blending/blending.json` of that folder. A part the folder does not
   have comes from the program, so a folder can hold only the effect
   settings.
 - `animation/` holds a file for every action, as `data/animation` does.

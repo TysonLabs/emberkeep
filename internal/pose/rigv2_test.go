@@ -6,6 +6,7 @@ import (
 	"math"
 	"math/rand"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/rig"
@@ -43,6 +44,10 @@ func v1Samples() map[string]Pose {
 		var a Animator
 		a.Watch(m, 6, 0.1, func(i int, p Pose) {
 			out[fmt.Sprintf("%s watch %d", name, i)] = p
+			under := a.UnderStance()
+			for _, n := range []string{"", " fp", " fp travel"} {
+				unders[fmt.Sprintf("%s watch %d%s", name, i, n)] = under
+			}
 			if clipped {
 				fp, off := a.FirstPerson()
 				fpOffsets[fmt.Sprintf("%s watch %d fp", name, i)] = off
@@ -60,6 +65,7 @@ func v1Samples() map[string]Pose {
 			clock += 1.0 / 60
 			if i%25 == 0 {
 				out[fmt.Sprintf("%s play %d", name, i)] = c.Pose()
+				unders[fmt.Sprintf("%s play %d", name, i)] = c.UnderStance()
 			}
 		}
 	}
@@ -75,6 +81,7 @@ func v1Samples() map[string]Pose {
 		a.Advance(Input{Forward: 3, Ground: true, Ready: true}, 1.0/60)
 		if i%8 == 0 {
 			out[fmt.Sprintf("blend slash %d", i)] = a.Pose()
+			unders[fmt.Sprintf("blend slash %d", i)] = a.UnderStance()
 		}
 	}
 	return out
@@ -83,6 +90,26 @@ func v1Samples() map[string]Pose {
 // fpOffsets are the first-person samples' placement offsets, filled by
 // v1Samples.
 var fpOffsets = map[string]Offsets{}
+
+// unders are the samples' poses with neither the stance nor an action,
+// filled by v1Samples.
+var unders = map[string]Pose{}
+
+// movingWithClip says a sample is of a body that moves on foot with a
+// stance or an action laid over it. Since the layer mask (#202) its legs
+// are the stride's own, without the clip's shifts of the legs; the rest of
+// the body is as it was.
+func movingWithClip(name string) bool {
+	for _, pre := range []string{"ready run ", "ready sprint ", "blend slash "} {
+		if strings.HasPrefix(name, pre) {
+			return true
+		}
+	}
+	return false
+}
+
+// legNumbers are the places of Hip, HipOut and Knee in v1Fields.
+const legFrom, legTo = 7, 12
 
 // v1Poses are the poses of testdata/rig_v1_poses.json, by name.
 func v1Poses(t testing.TB) map[string][]float64 {
@@ -100,7 +127,9 @@ func v1Poses(t testing.TB) map[string][]float64 {
 
 // Old clips, which key none of rig v2's joints, play exactly as they did:
 // every movement, clip and first-person block, at every moment recorded
-// before rig v2, gives the same pose, and the new joints stay at 0.
+// before rig v2, gives the same pose, and the new joints stay at 0. A body
+// that moves on foot with a clip laid over it has the stride's own legs
+// since the layer mask (#202), and the rest as before.
 func TestOldClipsPlayAsBeforeRigV2(t *testing.T) {
 	want := v1Poses(t)
 	got := v1Samples()
@@ -120,9 +149,18 @@ func TestOldClipsPlayAsBeforeRigV2(t *testing.T) {
 		if len(g) != len(w) {
 			t.Fatalf("%s: %d numbers, the file has %d", name, len(g), len(w))
 		}
+		var stride []float64
+		if movingWithClip(name) {
+			u := unders[name]
+			stride = v1Fields(&u)
+		}
 		for i := range w {
-			if math.Abs(g[i]-w[i]) > 1e-12 {
-				t.Errorf("%s: number %d is %v, was %v", name, i, g[i], w[i])
+			want := w[i]
+			if stride != nil && i >= legFrom && i <= legTo {
+				want = stride[i] // the stride's own legs
+			}
+			if math.Abs(g[i]-want) > 1e-12 {
+				t.Errorf("%s: number %d is %v, want %v", name, i, g[i], want)
 			}
 		}
 		for i, v := range v2Fields(&p) {

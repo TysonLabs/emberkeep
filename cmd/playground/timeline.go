@@ -92,7 +92,29 @@ func (c *clip) step(mo *moment, k int, dt float64) {
 	if dt <= nearly {
 		return
 	}
-	in := c.m.Loop(float64(k) * tick)
+	at := float64(k) * tick
+	if c.m.Next != nil && c.period > 0 {
+		// A part may end between ticks (slash ends at 660 ms, for
+		// example). Split this tick there so the next clip starts at the
+		// exact end, rather than at the nearest whole tick.
+		into := float64(k%c.period) * tick
+		if end := c.m.First(); into < end-nearly && into+dt >= end-nearly {
+			before := end - into
+			c.advance(mo, at, before)
+			mo.anim.StartNext(c.m)
+			c.advance(mo, at+before, dt-before)
+			return
+		}
+	}
+	c.advance(mo, at, dt)
+}
+
+// advance moves a moment through one uninterrupted part of a movement.
+func (c *clip) advance(mo *moment, at, dt float64) {
+	if dt <= nearly {
+		return
+	}
+	in := c.m.Loop(at)
 	if !c.fx.on {
 		mo.anim.Advance(in, dt)
 		return
@@ -140,7 +162,7 @@ func (c *clip) at(t float64) moment {
 // but a stance's own loop may end on any millisecond and the editor's
 // clock must stay on that exact loop time.
 func (c *clip) length() float64 {
-	if c.m.Stance != nil {
+	if c.m.Stance != nil && c.m.Next == nil {
 		return c.m.Stance.Length()
 	}
 	return float64(c.period) * tick
