@@ -431,7 +431,7 @@ the most, or the start and the end. A colour is written `#RRGGBB`.
 | `shake` | How fast the shaken view turns to the side (`side_hz`, 23) and up and down (`up_hz`, 17). How far and how long is per kind, in `impact.json` |
 | `target` | How white a struck thing flashes (`flash_white_share`, 0.8: each colour is mixed this far toward white) and how fast the dummy's rock swings (`rock_wobble_radians_s`, 30) |
 | `ground_flash` | How far above the ground the flash lies (`lift_blocks`, 0.02) |
-| `crack_depth` | The depth of the chip a crack stands for: `heavy_parts` (2) at the edge of a slam's shape, `middle_extra_parts` (1) more in its middle, never past `deepest_parts` (4); the first picture up to `stage_1_most_parts` (2), the second up to `stage_2_most_parts` (4), the third past it; and how far above the block's top it lies (`lift_blocks`, 0.01) |
+| `crack_depth` | The depth of the chip a crack stands for: `heavy_parts` (2) at the edge of a slam's shape, `middle_extra_parts` (1) more in its middle, never past `deepest_parts` (4; the edge and the middle must start within it); the first picture up to `stage_1_most_parts` (2), the second up to `stage_2_most_parts` (4), the third past it; and how far above the block's top it lies (`lift_blocks`, 0.01) |
 | `quality` | For `low` and `off`: at most `debris_per_hit_most` pieces a hit throws up, `debris_most` pieces at once and `dust_most` puffs at once. High is `impact.json` as it is. The flash and the cracks show at every quality |
 
 **Effects quality.** The design's Settings, GRAPHICS, "Effects" (High,
