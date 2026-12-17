@@ -1,7 +1,7 @@
 // Package combat holds the rules of fighting that need no window: what a
 // weapon can do, which skill is aimed, when a click starts a blow, how
-// long a skill waits before it can be used again, and the ground a blow
-// covers.
+// long a skill waits before it can be used again, the ground a blow
+// covers, and the ground a creature's attack covers (Area).
 //
 // A weapon has one basic attack and a few skills. A skill is used in two
 // steps: its key aims it, which shows on the ground what it will reach,
@@ -83,9 +83,7 @@ func Lands(act *pose.Action, reach float64, from [3]float64, yaw float64, to [3]
 	if act.Wide > 0 {
 		// A rectangle: the blow lands if the nearest point of it to the
 		// middle of the body is within girth.
-		half := act.Wide / 2
-		off := math.Hypot(forward-max(0, min(forward, reach)), right-max(-half, min(right, half)))
-		return off <= girth
+		return offRect(forward, right, reach, act.Wide) <= girth
 	}
 	// The nearest part of the body is girth nearer, along the same line.
 	near := (far - girth) / far

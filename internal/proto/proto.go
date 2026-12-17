@@ -12,7 +12,7 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 
 // Version is the version of these messages. A client and a server must
 // have the same one.
-const Version = 3
+const Version = 4
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -92,6 +92,33 @@ type Travel struct {
 	To int // Land or Grounds
 }
 
+// The acts of Spar.
+const (
+	SparStart = 1 // start a run: every player in the training grounds joins it
+	SparLeave = 2 // take the player out of the run, with no end screen; the run ends when nobody is left in it
+	SparAgain = 3 // start a new run from wave 1, from the end screen, for every player in the grounds
+)
+
+// Spar asks to start, leave or restart the sparring run of the training
+// grounds. SparStart counts only from a player in the training grounds whose
+// feet are within SparReach blocks of (SparX, SparZ) across the ground, while
+// no run goes on. SparLeave counts from a player in a run that goes on, and SparAgain only on
+// the end screen (phase SparDone). The server ignores every other Spar, and
+// an act it does not know.
+type Spar struct {
+	Act int // SparStart, SparLeave or SparAgain
+}
+
+// The sparring ring in the training grounds: its middle, in blocks, and how
+// far from it a player's feet may be, across the ground, for SparStart to
+// count. The ring drawn on the sand is smaller, 2.5 blocks in radius, so a
+// player who sees their feet inside it is always near enough.
+const (
+	SparX, SparZ = 96.5, 96.5
+	SparReach    = 3.0
+)
+
+func (Spar) request()   {}
 func (Travel) request() {}
 func (Break) request()  {}
 func (Place) request()  {}
@@ -149,7 +176,10 @@ type Blow struct {
 
 // The kinds of thing.
 const (
-	Dummy = 1 // a target to practise on: it takes blows and is whole again
+	Dummy       = 1 // a target to practise on: it takes blows and is whole again
+	Sproutling  = 2 // a small hopping plant: Seedling Hop
+	Cinderhound = 3 // a hound of ash and ember: Ember Lunge
+	Brambleback = 4 // a creature in a shell, behind a flag: Bramble Roll
 )
 
 // Thing says that something that is not a player is in the world, where
@@ -162,6 +192,10 @@ type Thing struct {
 	Yaw    float64
 	Health int
 	Most   int // its health when whole
+	// Since is when the thing's spawn cue started, in server seconds. During
+	// the cue it grows to full size and cannot move, attack or be hurt. Zero
+	// for a thing with no cue, such as the dummy.
+	Since float64
 }
 
 // Hurt says that a blow landed on a thing.
@@ -185,12 +219,191 @@ type Entered struct {
 	Chunks int // how many Chunk events follow
 }
 
-func (Entered) event() {}
-func (Welcome) event() {}
-func (Chunk) event()   {}
-func (Player) event()  {}
-func (Gone) event()    {}
-func (Stanced) event() {}
-func (Blow) event()    {}
-func (Thing) event()   {}
-func (Hurt) event()    {}
+// Sparring (protocol 4). Times are in server seconds: the server's own
+// clock, which starts at 0 when it starts. A game does not share that clock.
+// It keeps an offset: the smallest of its own time less the time stamped on
+// an event, over every stamped event since it last heard Entered. A server
+// stamps each event with the time the thing is due, as the server planned
+// it, and never with the time of the tick that sent it.
+// Positions are feet, in blocks; yaw is in radians, as in Moved.
+
+// The phases of a sparring run, in SparState.
+const (
+	SparOff    = 0 // no run goes on: the ring and the dummy are as always
+	SparBanner = 1 // the "Wave N" banner shows, from From to Until
+	SparSpawn  = 2 // the wave's creatures are in their spawn cue, until Until
+	SparFight  = 3 // the creatures are active; Until is 0
+	SparClear  = 4 // the wave is beaten: defeated ones fade, "Wave clear!", a breather; until Until
+	SparWon    = 5 // the last wave is beaten: "You did it!", until Until
+	SparDone   = 6 // the end screen, until a player asks SparAgain or SparLeave; Until is 0
+)
+
+// SparState says where the sparring run of the training grounds is. The
+// server sends it to every player in the grounds when the phase changes,
+// and to a player who comes into the grounds.
+type SparState struct {
+	Run   int // the number of the run, from 1, new for each start and Again; 0 with SparOff
+	Phase int // SparOff to SparDone
+	Wave  int // the wave, from 1; 0 with SparOff
+	Waves int // how many waves the run has: 3, or 4 with the bonus wave
+	// From is when the phase started and Until when it ends, in server
+	// seconds. Until is 0 for a phase that ends on what players do.
+	From, Until float64
+}
+
+// ThingMoved says that a thing is now somewhere else. It is sent as a
+// creature moves, while the server ticks. A game draws the thing moving
+// smoothly to it.
+type ThingMoved struct {
+	ID  int
+	Pos [3]float64 // its feet
+	Yaw float64
+}
+
+// Vanished says that a thing is gone from the world.
+type Vanished struct {
+	ID   int
+	At   float64 // when, in server seconds
+	Fade bool    // whether it was defeated and fades out; if not, it goes at once
+}
+
+// The attacks of creatures, in WindUp.
+const (
+	SeedlingHop = 1 // the Sproutling leaps onto a circle
+	EmberLunge  = 2 // the Cinderhound lunges down a strip
+	BrambleRoll = 3 // the Brambleback rolls down a strip
+)
+
+// The forms of the ground an attack covers, in WindUp. They are the same
+// numbers as the forms of combat.Area.
+const (
+	Circle = 0 // a disc of Radius around At
+	Strip  = 1 // a rectangle from At, Length along Facing and Width across
+)
+
+// WindUp says that a creature starts an attack. The ground it will cover is
+// fixed now and never moves: a game shows it at once, filling until the hit.
+// The creature hits at Start + WindUp, and the server then sends Landed.
+type WindUp struct {
+	ID     int // the creature
+	Attack int // SeedlingHop, EmberLunge or BrambleRoll
+	Form   int // Circle or Strip
+	// At is the middle of a circle, or for a strip the middle of its near
+	// end, on the ground.
+	At [3]float64
+	// Facing is the way a strip runs from At, as a yaw: 0 is +X, and it
+	// grows towards +Z. A circle has a Facing too: the way the creature
+	// faces as it attacks.
+	Facing float64
+	Radius float64 // of a circle, in blocks; 0 for a strip
+	Length float64 // of a strip along Facing, in blocks; 0 for a circle
+	Width  float64 // of a strip across Facing, in blocks; 0 for a circle
+	Start  float64 // when the wind-up started, in server seconds
+	WindUp float64 // how long it lasts, in seconds: the hit is at Start + WindUp
+}
+
+// Landed says that a creature's attack hit, at the end of its wind-up.
+// The players it hurt each have a PlayerHurt, and those who rolled out of
+// it each have a Dodged.
+type Landed struct {
+	ID int     // the creature
+	At float64 // when, in server seconds: the Start + WindUp of its WindUp
+}
+
+// Opened says that a creature is open after its attack: it shows stars,
+// and does not move or attack until Until.
+type Opened struct {
+	ID        int
+	At, Until float64 // in server seconds
+}
+
+// Closed says that a creature's open time is over. It recovers, and then
+// may move again.
+type Closed struct {
+	ID int
+	At float64 // in server seconds
+}
+
+// Cancelled says that a creature's attack stopped during its wind-up,
+// because the creature was defeated. A game fades the ground out with no
+// flash. A hit that does not defeat a creature never cancels its attack.
+type Cancelled struct {
+	ID int
+	At float64 // in server seconds
+}
+
+// PlayerHurt says that a creature's attack took health from a player.
+type PlayerHurt struct {
+	Who    int     // the player
+	By     int     // the thing whose attack it was
+	Harm   int     // the health it took
+	Health int     // the player's health after it
+	At     float64 // in server seconds
+}
+
+// Downed says that a player's health is gone. The player kneels where they
+// are, cannot move, strike or be hurt, and gets up at UpAt.
+type Downed struct {
+	Who      int
+	At, UpAt float64 // in server seconds
+}
+
+// Up says that a downed player is up again. The server has moved the
+// player to Pos: the game of Who moves its own body there, and every game
+// draws that player there.
+type Up struct {
+	Who       int
+	Pos       [3]float64 // feet, on the edge of the ring
+	Yaw       float64
+	Health    int
+	SafeUntil float64 // until then the player cannot be hurt, in server seconds
+}
+
+// Vitals says what a player's health is, and of what. It is sent when a
+// run starts or ends, and when a player comes into the grounds during one.
+type Vitals struct {
+	Who    int
+	Health int
+	Most   int // health when whole: 100
+}
+
+// Dodged says that a player was inside the ground of an attack during its
+// wind-up, and was out of it when it hit: a clean dodge.
+type Dodged struct {
+	Who   int     // the player
+	ID    int     // the creature whose attack it was
+	Count int     // the player's clean dodges in this run, with this one
+	At    float64 // in server seconds
+}
+
+// Embers says what a player earned in a run that is over. Embers are a
+// score for this session, not saved.
+type Embers struct {
+	Who    int
+	Dodges int // clean dodges in the run
+	Embers int // 1 to 3
+}
+
+func (SparState) event()  {}
+func (ThingMoved) event() {}
+func (Vanished) event()   {}
+func (WindUp) event()     {}
+func (Landed) event()     {}
+func (Opened) event()     {}
+func (Closed) event()     {}
+func (Cancelled) event()  {}
+func (PlayerHurt) event() {}
+func (Downed) event()     {}
+func (Up) event()         {}
+func (Vitals) event()     {}
+func (Dodged) event()     {}
+func (Embers) event()     {}
+func (Entered) event()    {}
+func (Welcome) event()    {}
+func (Chunk) event()      {}
+func (Player) event()     {}
+func (Gone) event()       {}
+func (Stanced) event()    {}
+func (Blow) event()       {}
+func (Thing) event()      {}
+func (Hurt) event()       {}

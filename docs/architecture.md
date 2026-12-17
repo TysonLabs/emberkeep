@@ -53,12 +53,12 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
 | `internal/vox` | Reads and writes MagicaVoxel `.vox` files, checking every length in a file it reads. No graphics library dependency |
 | `internal/rig` | A skeleton: bones in a tree, each turning about its joint. Works out where every bone is from how far each is turned. Knows nothing about people, and has no graphics library dependency |
-| `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, and whether a blow lands on a body. The game and the server both use them. No graphics library dependency |
+| `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, whether a blow lands on a body, and the ground a creature's attack covers (`Area`). The game and the server both use them. No graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, then lays the Ready stance and actions over it from their clip files. No graphics library dependency |
 | `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
 | `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings of a hit (`data/effects/impact.json`); see [Clip files](animation.md) |
-| `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. No graphics library dependency |
-| `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values for now; their form as bytes is not written |
+| `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. An `Attack` is a creature's attack in a sparring run: its ground, its times and how far it travels; the server and the game both read it. No graphics library dependency |
+| `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number: 4 |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
 | `internal/identity` | A player's key pair: makes it, keeps it in a file, signs to join, and checks a signature |
 | `internal/host` | Puts a server on a network: listens, lets players join, carries requests and events, and saves the world. No graphics library |
@@ -697,7 +697,9 @@ stop cheating: it is there so that everyone in a world sees the same one.
 - The connection is not encrypted. Anyone on the path can read what is
   built and said, but cannot join as someone else, and cannot learn the
   password from what they read.
-- Creatures that move and strike back, and players' health.
+- Creatures that move and strike back, and players' health. Protocol 4
+  has their messages (see "Sparring (protocol 4)" below), but the server
+  does not send them yet.
 - More worlds than the two, and one made for a party when it is asked
   for: the grounds are one place that every player shares.
 - The dummy is drawn with plain boxes. It is not a sculpted model and has
@@ -721,6 +723,75 @@ stop cheating: it is there so that everyone in a world sees the same one.
   never outlives its launcher. The launcher reads two fixed lines of the
   server's log (`host.SaysListening`, `host.SaysJoinAt`) to know when
   players can join, and where.
+
+## Sparring (protocol 4)
+
+Sparring is a short run of creature waves in the training grounds. The
+design is in `design/sparring/sparring_mode_v1.md` on the design branch.
+Protocol 4 has every message the run needs. The server and the game do
+not use them yet: they are built in later pull requests.
+
+**Units.** Positions are feet, in blocks. Yaw is in radians: 0 faces +X,
+and it grows towards +Z, as for players. Times are **server seconds**:
+the server's own clock, which starts at 0 when the server starts.
+
+**Times are stamped, not ticked.** The server stamps each event with the
+time the thing is due, as it planned it (for a hit, the start of the
+wind-up plus its length), never with the time of the tick that sent it.
+A game keeps an offset from the server's clock: the smallest of its own
+time less the stamp, over every stamped event since it last heard
+`Entered`. It shows a wind-up from `WindUp.Start` plus that offset.
+
+**The attacks and the ground they cover** are shared code, so the server
+and the game cannot disagree:
+
+- `combat.Area` is the ground: a circle (`Radius` around `At`) or a strip
+  (from `At`, `Length` along `Facing`, `Width` across). `Area.Inside`
+  says whether a body of a given girth is in it; a body that touches the
+  edge is in. A strip is judged as the shield slam's rectangle is.
+- `creature.Attack` is the timeline of each attack: the hit at `WindUp`,
+  open until `OpenEnd`, recovered at `RecoverEnd`, and `Cooldown` after
+  that. `Forward(t)` is how far the creature's middle has moved; the
+  travel is inside the last part of the wind-up.
+
+| Attack | Creature | Ground | Travel | Hit | Open | Recovered | Cooldown |
+|---|---|---|---|---|---|---|---|
+| Seedling Hop | Sproutling | circle, radius 1.5 | 0.6–1.0 s, a leap onto the middle of the circle | 1.0 s | to 2.3 s | 2.7 s | 2.0 s |
+| Ember Lunge | Cinderhound | strip 6 × 1.5 | 0.55–0.8 s to 4 blocks, a skid to 4.5 by 1.0 s | 0.8 s | to 2.2 s | 2.6 s | 2.5 s |
+| Bramble Roll | Brambleback (bonus wave) | strip 8 × 2 | 0.6–1.0 s to the far end, speeding up | 1.0 s | to 3.0 s | 3.5 s | 3.0 s |
+
+Hits on the Brambleback do no harm from the start of its wind-up to its
+hit: it is in its shell (`Attack.Shell`).
+
+**Request** (tag 8):
+
+| Message | Says |
+|---|---|
+| `Spar{Act}` | `SparStart`: start a run, from within `SparReach` (3 blocks) of the ring's middle (`SparX`, `SparZ`), when no run goes on. Every player in the grounds joins it. `SparLeave`: take this player out of the run. `SparAgain`: a new run, from the end screen. The server ignores any other |
+
+**Events:**
+
+| Tag | Message | Says |
+|---|---|---|
+| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4 |
+| 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
+| 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
+| 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
+| 28 | `WindUp{ID, Attack, Form, At, Facing, Radius, Length, Width, Start, WindUp}` | a creature starts an attack. The ground is fixed now; the hit is at `Start + WindUp` |
+| 29 | `Landed{ID, At}` | the hit |
+| 30 | `Opened{ID, At, Until}` | the creature is open (stars) |
+| 31 | `Closed{ID, At}` | the open time is over |
+| 40 | `Cancelled{ID, At}` | the creature was defeated during its wind-up. A hit that does not defeat it never cancels |
+| 41 | `PlayerHurt{Who, By, Harm, Health, At}` | a creature's hit took health from a player |
+| 42 | `Downed{Who, At, UpAt}` | a player's health is gone |
+| 43 | `Up{Who, Pos, Yaw, Health, SafeUntil}` | a downed player is up, at `Pos`. The server moved them: the game of `Who` moves its own body there |
+| 44 | `Vitals{Who, Health, Most}` | a player's health |
+| 45 | `Dodged{Who, ID, Count, At}` | a clean dodge: the player was inside the ground during the wind-up and out of it at the hit |
+| 46 | `Embers{Who, Dodges, Embers}` | what a player earned in a run that is over: a score for this session |
+
+Tags 32 to 34 are the messages for joining, so the events after them
+start at 40. A game of protocol 3 is refused when it joins, as any game
+of another protocol is.
 
 ## Planned: lighting
 
