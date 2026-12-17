@@ -32,6 +32,9 @@ type Motion struct {
 	// (-blend).
 	Fade    float64
 	OwnFade bool
+	// Spin turns the body where it stands, in radians a second: Loop turns
+	// Input.Facing by it. For a tool, to see the feet planted.
+	Spin float64
 }
 
 // chainHold is how long a movement with neither an action nor a stance
@@ -56,7 +59,7 @@ func (m Motion) First() float64 {
 // it is in this movement.
 func (m Motion) OnBase(base Motion) Motion {
 	out := m
-	out.Lead, out.Then, out.Through, out.Still = base.Lead, base.Then, base.Through, base.Still
+	out.Lead, out.Then, out.Through, out.Still, out.Spin = base.Lead, base.Then, base.Through, base.Still, base.Spin
 	out.Lead.Ready, out.Then.Ready = m.Lead.Ready, m.Then.Ready
 	return out
 }
@@ -100,6 +103,8 @@ var Motions = map[string]Motion{
 	"roll":   {Lead: Input{Forward: 9, Ground: true}, Then: Input{Forward: 19, Ground: true, Roll: 0.4}, Still: 30, Through: true},
 	"swim":   {Lead: Input{Forward: 5, Swim: true}, Then: Input{Forward: 5, Swim: true}, Still: 30},
 	"tread":  {Lead: Input{Swim: true}, Then: Input{Swim: true}, Still: 30},
+	// Turning where it stands, half a turn a second, with the feet planted.
+	"turn in place": {Lead: Input{Ground: true}, Then: Input{Ground: true}, Still: 30, Spin: math.Pi},
 
 	"ready": {Lead: readyStanding, Then: readyStanding, Still: 30, Stance: Ready},
 	// On foot and sprinting in fighting mode: Ready held, for the
@@ -339,6 +344,13 @@ func (m Motion) Period() float64 {
 // such as a run, just carries on. One that has a lead, such as a jump,
 // plays its lead and then itself, and starts again.
 func (m Motion) Loop(t float64) Input {
+	in := m.loopAt(t)
+	in.Facing = m.Spin * t // a turn in place
+	return in
+}
+
+// loopAt is Loop, before the spin.
+func (m Motion) loopAt(t float64) Input {
 	if m.Next != nil {
 		at := math.Mod(t, m.Period())
 		if at < 0 || math.IsNaN(at) {

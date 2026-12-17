@@ -32,6 +32,45 @@ type grid struct {
 	// to but not including rowHi. It shares the cells of the whole.
 	cut          bool
 	rowLo, rowHi int
+	// A part cut across its length too (splitX) draws only the columns
+	// from colLo up to but not including colHi: a toe from its foot.
+	colCut       bool
+	colLo, colHi int
+}
+
+// cols gives the columns of cells, along x, the part draws: from lo up to
+// but not including hi.
+func (g *grid) cols() (lo, hi int) {
+	if g.colCut {
+		return g.colLo, g.colHi
+	}
+	return 0, g.nx
+}
+
+// splitX cuts the part at a distance ahead of its joint, in voxels, on the
+// boundary between two columns nearest it, as split cuts it across: back
+// is the columns behind the line, front the rest.
+func (g *grid) splitX(at float32) (back, front *grid) {
+	lo, hi := g.cols()
+	line := max(lo, min(hi, int(math.Round(float64(g.px+at)))))
+	b, f := *g, *g
+	b.colCut, b.colLo, b.colHi = true, lo, line
+	f.colCut, f.colLo, f.colHi = true, line, hi
+	return &b, &f
+}
+
+// fromX is from for a joint ahead of the part's own, in voxels.
+func (g *grid) fromX(at float32) *grid {
+	f := *g
+	f.px += at
+	return &f
+}
+
+// drawn says a cell is one the part draws: in its rows and its columns.
+func (g *grid) drawn(x, y int) bool {
+	lo, hi := g.rows()
+	cl, ch := g.cols()
+	return y >= lo && y < hi && x >= cl && x < ch
 }
 
 // rows gives the rows of cells the part draws: from lo up to but not
@@ -123,6 +162,7 @@ func (g *grid) mirror() *grid {
 	m := newGrid(g.nx, g.ny, g.nz, g.px, g.py, float32(g.nz)-g.pz)
 	m.size, m.exact = g.size, g.exact
 	m.cut, m.rowLo, m.rowHi = g.cut, g.rowLo, g.rowHi
+	m.colCut, m.colLo, m.colHi = g.colCut, g.colLo, g.colHi
 	for y := 0; y < g.ny; y++ {
 		for z := 0; z < g.nz; z++ {
 			for x := 0; x < g.nx; x++ {
@@ -213,9 +253,10 @@ func (g *grid) faces() (pos, nrm []float32, col []uint8) {
 		patch = 2
 	}
 	lo, hi := g.rows()
+	cl, ch := g.cols()
 	for y := lo; y < hi; y++ {
 		for z := 0; z < g.nz; z++ {
-			for x := 0; x < g.nx; x++ {
+			for x := cl; x < ch; x++ {
 				c := g.cells[(y*g.nz+z)*g.nx+x]
 				if c.A == 0 {
 					continue
@@ -225,7 +266,7 @@ func (g *grid) faces() (pos, nrm []float32, col []uint8) {
 					k = tone(x, y, z, c.A == alphaSmooth, patch)
 				}
 				for _, f := range cubeFaces {
-					if ny := y + f.dir[1]; ny >= lo && ny < hi && g.filled(x+f.dir[0], ny, z+f.dir[2]) {
+					if nx, ny := x+f.dir[0], y+f.dir[1]; g.drawn(nx, ny) && g.filled(nx, ny, z+f.dir[2]) {
 						continue
 					}
 					q := f.corners
@@ -985,11 +1026,23 @@ func (c *sculpt) parts() []*grid {
 		g           *grid
 		right, left int
 	}{
-		{c.thigh, pose.BoneThighR, pose.BoneThighL}, {c.shin, pose.BoneShinR, pose.BoneShinL},
+		{c.thigh, pose.BoneThighR, pose.BoneThighL},
 		{c.upperArm, pose.BoneUpperArmR, pose.BoneUpperArmL},
 	} {
 		out[pair.right], out[pair.left] = pair.g, pair.g.mirror()
 	}
+	// Each shin is cut at the ankle, and its foot at the toe's line (#202).
+	ankle := float32(-voxBody.Shin / float64(c.shin.voxel()))
+	toeAt := float32(pose.ToeAhead / float64(c.shin.voxel()))
+	sole := float32(-voxBody.Foot / float64(c.shin.voxel()))
+	leg := func(g *grid) (shin, foot, toe *grid) {
+		below, above := g.split(ankle)
+		f := below.from(ankle)
+		back, front := f.splitX(toeAt)
+		return above, back, front.fromX(toeAt).from(sole)
+	}
+	out[pose.BoneShinR], out[pose.BoneFootR], out[pose.BoneToeR] = leg(c.shin)
+	out[pose.BoneShinL], out[pose.BoneFootL], out[pose.BoneToeL] = leg(c.shin.mirror())
 	out[pose.BoneHandR], out[pose.BoneForearmR] = hand(c.forearm)
 	out[pose.BoneHandL], out[pose.BoneForearmL] = hand(c.forearm.mirror())
 	return out
@@ -1093,6 +1146,7 @@ func fadeFigure(fade float32) {
 var drawOrder = [...]int{
 	pose.BoneThighR, pose.BoneShinR, pose.BoneThighL, pose.BoneShinL, pose.BonePelvis, pose.BoneTorso, pose.BoneChest,
 	pose.BoneUpperArmR, pose.BoneForearmR, pose.BoneHandR, pose.BoneUpperArmL, pose.BoneForearmL, pose.BoneHandL, pose.BoneHead,
+	pose.BoneFootR, pose.BoneToeR, pose.BoneFootL, pose.BoneToeL,
 }
 
 // part draws one sculpted part where a bone is.

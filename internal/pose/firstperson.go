@@ -85,7 +85,7 @@ func layFP(keys []Key, t float64, p *Pose, off *Offsets) {
 		i++
 	}
 	from, to := &keys[i], &keys[i+1]
-	k := from.Ease.share((t - from.At) / (to.At - from.At))
+	k := from.share((t - from.At) / (to.At - from.At))
 	for side := range off {
 		for c := range off[side] {
 			if !from.placeHas[side][c] && !to.placeHas[side][c] {
@@ -126,6 +126,7 @@ type fpKeyFile struct {
 	MS     *float64           `json:"ms,omitempty"`
 	Name   string             `json:"name,omitempty"`
 	Ease   *string            `json:"ease,omitempty"`
+	Curve  []float64          `json:"curve,omitempty"`
 	Joints map[string]float64 `json:"joints,omitempty"`
 	Right  map[string]float64 `json:"right,omitempty"`
 	Left   map[string]float64 `json:"left,omitempty"`
@@ -147,7 +148,7 @@ func readFP(a *Action, f *fpFile, length float64) error {
 				return fmt.Errorf("first_person key %d: %s: the first-person block sets the arms and the turn of the body, not the legs", i+1, name)
 			}
 		}
-		k, err := readKey(keyFile{MS: kf.MS, Name: kf.Name, Ease: kf.Ease, Joints: kf.Joints}, last, false)
+		k, err := readKey(keyFile{MS: kf.MS, Name: kf.Name, Ease: kf.Ease, Curve: kf.Curve, Joints: kf.Joints}, last, false)
 		if err != nil {
 			return fmt.Errorf("first_person key %d: %w", i+1, err)
 		}
@@ -206,6 +207,9 @@ func writeFP(b *bytes.Buffer, a *Action, ms func(float64) string, end string) {
 		}
 		if i < len(keys)-1 {
 			fields = append(fields, fmt.Sprintf("\"ease\": %q", k.Ease.String()))
+			if k.Ease == Curve {
+				fields = append(fields, "\"curve\": "+writeHandles(k.Handles))
+			}
 		}
 		var set []string
 		for j := range Joints {

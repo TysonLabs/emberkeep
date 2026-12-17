@@ -191,7 +191,8 @@ func TestAnAttackWhileMovingKeepsTheStride(t *testing.T) {
 	for range 12 {
 		a.Advance(in, 1.0/60)
 	}
-	p, under := a.Pose(), a.UnderStance()
+	// Before the planted feet (#202) move the legs to keep the feet down.
+	p, under := a.poseFK(), a.UnderStance()
 	if got, want := p.Knee[Right]-under.Knee[Right], (12+10)*math.Pi/180; math.Abs(got-want) > 1e-9 {
 		t.Errorf("standing, the right knee is %v over the movement, want the swing's and Ready's shifts, %v", got, want)
 	}

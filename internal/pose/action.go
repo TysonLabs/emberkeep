@@ -247,7 +247,7 @@ func (a *Animator) advanceAction(dt float64) {
 // against it.
 func (a *Animator) Under() Pose {
 	c := *a
-	c.act, c.fade = nil, fade{}
+	c.act, c.fade, c.plantW = nil, fade{}, 0
 	return c.Pose()
 }
 
@@ -416,7 +416,7 @@ func (a *Animator) Stance() (weight, at float64) { return a.readyW, a.readyAt }
 // stance nor an action laid over it: what the stance's keys are laid on.
 func (a *Animator) UnderStance() Pose {
 	c := *a
-	c.act, c.readyW, c.fade = nil, 0, fade{}
+	c.act, c.readyW, c.fade, c.plantW = nil, 0, fade{}, 0
 	return c.Pose()
 }
 

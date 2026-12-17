@@ -2,13 +2,14 @@ package main
 
 import (
 	"fmt"
-	"github.com/TysonLabs/emberkeep/internal/pose"
 	"math"
 	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/rig"
 )
 
 // What the window draws over the stage to work on a movement: where the
@@ -312,4 +313,58 @@ func drawSkeleton(who *figure.Figure, lens rl.Camera3D, names bool, mark string)
 		p := rl.GetWorldToScreen(at(j.At), lens)
 		rl.DrawText(j.Name, int32(p.X)+7, int32(p.Y)-7, 14, ink)
 	}
+}
+
+// Foot marks (-feet, J): a ring on the ground under each ankle, green
+// while the foot is planted and grey while it is free or steps, and how
+// far it slid in the last frame, in 1/1000 of a block.
+var (
+	plantedInk = rl.NewColor(70, 160, 90, 255)
+	freeInk    = rl.NewColor(150, 150, 150, 255)
+)
+
+// footMark is what drawFeet shows for one foot: where on the ground, its
+// ink and its words.
+type footMark struct {
+	at    [3]float64
+	ink   rl.Color
+	words string
+}
+
+// footMarks gives the marks of the feet of a figure: right, then left.
+func footMarks(who *figure.Figure, feet [2]pose.Foot) [2]footMark {
+	var out [2]footMark
+	place := rig.Shift(float64(who.X), float64(who.Y), float64(who.Z)).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(who.Yaw)}))
+	for side, f := range feet {
+		at := place.Apply([3]float64{f.At[0], 0, f.At[2]})
+		ink, state := freeInk, "free"
+		if f.Planted {
+			ink, state = plantedInk, "planted"
+		}
+		out[side] = footMark{at: at, ink: ink, words: fmt.Sprintf("%s %s, slid %.1f", [2]string{"R", "L"}[side], state, f.Slide*1000)}
+	}
+	return out
+}
+
+// drawFeet draws the foot marks over the character.
+func drawFeet(who *figure.Figure, feet [2]pose.Foot, lens rl.Camera3D) {
+	marks := footMarks(who, feet)
+	at := func(p [3]float64) rl.Vector3 { return rl.NewVector3(float32(p[0]), float32(p[1])+0.01, float32(p[2])) }
+	rl.BeginMode3D(lens)
+	rl.DrawRenderBatchActive()
+	rl.DisableDepthTest()
+	for _, m := range marks {
+		rl.DrawCircle3D(at(m.at), 0.12, rl.NewVector3(1, 0, 0), 90, m.ink)
+		rl.DrawCircle3D(at(m.at), 0.07, rl.NewVector3(1, 0, 0), 90, m.ink)
+	}
+	rl.DrawRenderBatchActive()
+	rl.EnableDepthTest()
+	rl.EndMode3D()
+	for _, m := range marks {
+		p := rl.GetWorldToScreen(at(m.at), lens)
+		rl.DrawText(m.words, int32(p.X)-rl.MeasureText(m.words, 16)/2, int32(p.Y)+10, 16, m.ink)
+	}
+	// The total, under the readout, so a picture shows it without the marks.
+	l := fmt.Sprintf("feet slid %.1f and %.1f thousandths of a block this frame", feet[0].Slide*1000, feet[1].Slide*1000)
+	rl.DrawText(l, barMargin, int32(rl.GetScreenHeight()-barBelow-24), 16, ink)
 }

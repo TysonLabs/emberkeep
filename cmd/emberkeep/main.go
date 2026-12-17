@@ -569,7 +569,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	fast := rl.IsKeyDown(rl.KeyLeftControl)
 
 	if g.flying {
-		g.anim.Advance(pose.Input{Ground: true}, float64(dt)) // the body stands where it was left
+		g.anim.Advance(pose.Input{Ground: true, Facing: g.turned}, float64(dt)) // the body stands where it was left
 		g.thrown.Pass(float64(dt))
 		step := flySpeed * dt
 		if fast {
@@ -693,6 +693,7 @@ func (g *game) animate(dt float64) {
 		Swim:    g.player.Swimming,
 		Roll:    g.player.Rolling(),
 		Ready:   g.mode == fighting, // the weapon is out: the body takes the Ready stance
+		Facing:  g.turned,           // a turn where it stands keeps the feet planted
 	}
 	if g.third {
 		// The head looks where the camera looks.

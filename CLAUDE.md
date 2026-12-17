@@ -39,7 +39,8 @@ game design, the architecture decisions, and the roadmap.
   `-cam first|third|top|low|side`, `-seed`, `-quality`, and `-frames-out`
   with `-slow 4` for a slowed clip. `-motion slash -base walk` lays an
   attack over a movement, and `-then chop -blend 120` plays a second clip
-  to show the crossfade (`data/blending/blending.json`). With no `-out` it opens a
+  to show the crossfade (`data/blending/blending.json`). `-motion "turn in place"
+  -feet` marks the planted feet and how far each slides. With no `-out` it opens a
   window; `-snap /tmp/window.png` saves a picture of that window and exits.
   See `docs/playground.md`.
 
