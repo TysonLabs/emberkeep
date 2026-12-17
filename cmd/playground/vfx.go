@@ -28,6 +28,7 @@ type effect struct {
 	telegraph bool // the creature's ground telegraph (-telegraph)
 	defeat    bool // the creature's defeat, played again and again
 	regrow    bool // the carved ground growing back (-carved)
+	carves    bool // the stage is carved ground (-carved 0 if not given), so its carve shows
 	about     string
 }
 
@@ -39,8 +40,8 @@ var effects = []effect{
 		about: "the basic attack: the blade tip's chip in the ground (8 pieces and the ground's extras), a light hit on the dummy, its flash, rock and dust, the hold and the shake"},
 	{name: "slam", motion: "slam", effects: true,
 		about: "the shield slam: a heavy hit, felt in the ground: 30 pieces, the ground's extras, the flash and the crack ring over its shape"},
-	{name: "lunge", model: "Cinderhound", motion: "attack", telegraph: true,
-		about: "the Cinderhound's Ember Lunge with its ground telegraph, the scorch along its strip, the 12 pieces of its skid and its embers"},
+	{name: "lunge", model: "Cinderhound", motion: "attack", telegraph: true, carves: true,
+		about: "the Cinderhound's Ember Lunge with its ground telegraph, the scorch along its strip, the furrow its skid carves, growing from its hit to 300 ms later, the 12 pieces of its skid and its embers"},
 	{name: "sproutling-land", model: "Sproutling", motion: "attack", telegraph: true,
 		about: "the Sproutling's hop and landing with its ground telegraph, the 10 pieces of its landing and 8 puffs round the circle's edge"},
 }
@@ -111,7 +112,7 @@ func moveNames() string {
 type picked struct {
 	model, motion              string
 	effects, telegraph, defeat bool
-	regrow                     bool
+	regrow, carves             bool
 }
 
 // pickEffect works out what -vfx and -move ask for, on top of what the
@@ -162,6 +163,7 @@ func pickEffect(vfx, move string, given func(string) bool, p picked) (picked, er
 	p.telegraph = p.telegraph || e.telegraph
 	p.defeat = p.defeat || e.defeat
 	p.regrow = p.regrow || e.regrow
+	p.carves = p.carves || e.carves
 	return p, nil
 }
 
