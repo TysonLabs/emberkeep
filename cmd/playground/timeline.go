@@ -34,12 +34,14 @@ type moment struct {
 	anim   pose.Animator
 	felt   impact.Felt
 	thrown impact.Effects
+	glows  impact.Glows // the hit's flashes of light
 	struck float64
 }
 
 // clone gives a copy of the moment that shares nothing with it.
 func (m moment) clone() moment {
 	m.thrown = m.thrown.Clone()
+	m.glows = m.glows.Clone()
 	return m
 }
 
@@ -100,6 +102,7 @@ func (c *clip) step(mo *moment, k int, dt float64) {
 		c.fx.land(mo, act)
 	}
 	mo.thrown.Pass(dt)
+	mo.glows.Pass(dt)
 	mo.struck = math.Min(neverStruck, mo.struck+dt)
 }
 

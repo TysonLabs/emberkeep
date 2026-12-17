@@ -213,3 +213,32 @@ func TestASheetOfPickedMoments(t *testing.T) {
 		t.Error("-effects without -at made a sheet")
 	}
 }
+
+// The preview lights the stage as the game lights the land: the slam from
+// the middle of its shape, at its peak just after the hit and gone 120 ms
+// later; the swing from the dummy.
+func TestTheHitLightsTheStage(t *testing.T) {
+	slam := newClipWith(pose.Motions["slam"], pose.Standard, onGrass)
+	a := pose.Motions["slam"].Act
+	hold := slam.fx.hold(a)
+	if got := slam.at(a.HitTime() - 0.01).glows.Shown(); len(got) != 0 {
+		t.Errorf("before the hit %d lights shine", len(got))
+	}
+	// The hit lands in a tick, and the light follows the game's frame.
+	peak := slam.at(a.HitTime() + 0.02)
+	shown := peak.glows.Shown()
+	if len(shown) != 1 || shown[0].Reach != 5 || shown[0].Strength < 0.5 {
+		t.Fatalf("just after the slam's hit the lights are %+v, want the slam's", shown)
+	}
+	if mid := shapeMiddle(onGrass.shape(a, a.HitTime())); shown[0].At[0] != float32(mid[0]) || shown[0].At[2] != float32(mid[2]) {
+		t.Errorf("the slam's light is at %v, want over the middle of its shape %v", shown[0].At, mid)
+	}
+	if got := slam.at(a.HitTime() + hold + 0.2).glows.Count(); got != 0 {
+		t.Errorf("long after the hit %d lights shine", got)
+	}
+	swing := newClipWith(pose.Motions["slash"], pose.Standard, onGrass)
+	b := pose.Motions["slash"].Act
+	if s := swing.at(b.HitTime() + 0.01).glows.Shown(); len(s) != 1 || s[0].At[0] != float32(dummyAt[0]) {
+		t.Errorf("just after the swing's hit the lights are %+v, want one at the dummy", s)
+	}
+}

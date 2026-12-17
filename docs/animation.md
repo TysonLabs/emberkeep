@@ -396,7 +396,8 @@ bones and turns, with the root's moves after the root's own turns.
 
 How a hit looks and feels is kept in one file, `data/effects/impact.json`:
 the hit-stop, the camera shake, the debris, the dust, the ground flash,
-the cracks, the shape on the ground and the training dummy. The game and
+the cracks, the shape on the ground, the training dummy and the flash of
+light. The game and
 the playground are built with it. "Combat impact" in the
 [user interface standards](ui.md) says what each effect does.
 
@@ -408,17 +409,19 @@ the most, or the start and the end. A colour is written `#RRGGBB`.
 
 | Part | What it holds |
 |---|---|
-| `kinds` | For `light` (a swing on a target), `heavy` (the slam on a target) and `ground` (the slam in the ground): the hit-stop (`hold_ms`), the shake (`shake_px`, `shake_ms`), how many `pieces` and `puffs` it throws up, and its ground flash (`flash_ms`, 0 for none) |
+| `kinds` | For `light` (a swing on a target), `heavy` (the slam on a target), `ground` (the slam in the ground), `creature` (a creature's attack: the shake of the player it hurts), and `stone` and `crystal` (the swing's tip on stone and a crystal breaking: in the data, not yet made by the game, #206): the hit-stop (`hold_ms`), the shake (`shake_px`, `shake_ms`), how many `pieces` and `puffs` it throws up, and its ground flash (`flash_ms`, 0 for none) |
 | `debris` | How long a piece lasts and is whole, how it falls, flies out and up, fans out, spins and bounces, its sizes, how bright its edge is, and how many there are at most |
 | `dust` | How long a puff lasts, how high it rises, how it grows, how far apart puffs are, and how many at most |
 | `flash` | The ground flash: its colour and how opaque it starts |
 | `cracks` | How many blocks a slam cracks, how long a crack stays and fades, and how many at most |
 | `ground_shape` | The colour of a friendly shape and its edge, how opaque its fill is while aimed, during a blow and at the hit, how long the hit glows and fades, and the flash of the pale line on release: its width (`release_line_blocks`, above 0, at most 0.25), hold and fade |
 | `target` | How long a thing that is hit is drawn white, and how long and how far the dummy rocks |
+| `lights` | The flash of light (#205). `most_by_quality`: how many lights shine at once with `high`, `low` and `off` effects (`high` at most 4, the most the shaders take; `low` at most `high`; `off` at most `low`). `kinds`: for each kind above, its light: `colour` at its middle and `edge_colour` at its reach, `radius_blocks`, `lift_blocks` above the place it is lit from, `peak` (0 for no light), and its curve: up over `attack_ms`, held for `hold_ms`, then out to 0 at `length_ms` from its start, as `ease` says (`linear`, `quad` or `cubic`) |
 
 The file is read as strictly as a clip: a field missing, unknown, twice or
 in the wrong case, a time below 0, a share above 1, a least above its most
-or a colour not written `#RRGGBB` stops the program with a message that
+a colour not written `#RRGGBB`, an unknown `ease`, or a light that has
+a peak but no reach or ends before its hold, stops the program with a message that
 names the field. It is written the same way every time, and a test checks
 that it holds the numbers the code held before.
 

@@ -968,6 +968,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		case fx:
 			mo := v.mo
 			s.extra = func(l rl.Camera3D) { v.fx.draw(&mo, act, since, l, v.frames) }
+			s.glows = mo.glows.Shown()
 			st.paint(groundColour(v.fx.block))
 			if !v.fx.reduced {
 				side, up := mo.felt.Sway(fieldOfView)

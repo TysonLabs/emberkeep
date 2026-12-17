@@ -7,6 +7,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
 )
 
 // The stage is where a character stands to be looked at: flat ground with
@@ -40,6 +41,7 @@ uniform vec3 ground;
 uniform float sun; // how much of the sun reaches the stage, from 0 to 1
 out vec4 finalColor;
 // SHADOW
+// GLOW
 void main() {
     vec3 c = ground;
     // A line at every block, and a stronger one through the middle.
@@ -50,6 +52,7 @@ void main() {
     // With no sun, the whole stage is as dark as a shadow.
     float shade = max(figureShade(fragWorld) * shadowTint.a, 1.0 - sun);
     c = mix(c, c * shadowTint.rgb, shade);
+    c = glowLit(fragWorld, c); // a hit's flash, as on the game's land
     finalColor = vec4(c, 1.0);
 }`
 
@@ -67,7 +70,7 @@ func (s *stage) paint(c [3]float32) {
 }
 
 func newStage() (*stage, error) {
-	shader := rl.LoadShaderFromMemory(stageVertexShader, figure.WithShadow(stageFragmentShader))
+	shader := rl.LoadShaderFromMemory(stageVertexShader, glow.With(figure.WithShadow(stageFragmentShader)))
 	plain := rl.LoadMaterialDefault()
 	if shader.ID == 0 || shader.ID == plain.Shader.ID {
 		rl.UnloadMaterial(plain)
@@ -79,6 +82,7 @@ func newStage() (*stage, error) {
 	s.paint(ground)
 	s.sun = rl.GetShaderLocation(shader, "sun")
 	figure.UseShadow(&s.material)
+	glow.Use(shader)
 	return s, nil
 }
 
@@ -95,6 +99,9 @@ type shown struct {
 	// extra draws more on the stage, inside the 3D view, after the
 	// character: the preview of a hit.
 	extra func(lens rl.Camera3D)
+	// glows are the hit's flashes of light that shine on the stage and
+	// the character: none without the preview.
+	glows []glow.Light
 }
 
 // fan marks on the ground how far a hit reaches from a body at the middle
@@ -172,6 +179,7 @@ func (s *stage) draw(into rl.RenderTexture2D, who shown, from, at [3]float32) {
 // into the shadow's own picture, so it comes before the view is drawn.
 func (s *stage) light(who shown) {
 	who.cast()
+	glow.Shine(who.glows)
 	rl.SetShaderValue(s.material.Shader, s.sun, []float32{who.sun}, rl.ShaderUniformFloat)
 }
 
@@ -210,5 +218,6 @@ func (s *stage) unload() {
 	// The shadow's picture belongs to the figure package: it is taken out
 	// of the material so that it is not unloaded with it.
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
+	glow.Forget(s.material.Shader)
 	rl.UnloadMaterial(s.material)
 }

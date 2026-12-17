@@ -6,6 +6,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -175,7 +176,11 @@ func (g *game) creatureEvent(e proto.Event) {
 		g.windUp(e)
 	case proto.Landed:
 		// The hit: the body and the telegraph already follow the times of
-		// the WindUp, so there is nothing to change.
+		// the WindUp. Where it lands flashes orange, whoever it hurts
+		// (issue #205).
+		if b := g.beastOf(e.ID); b != nil {
+			g.glow(impact.Creature, b.shown)
+		}
 	case proto.Opened:
 		if b := g.beastOf(e.ID); b != nil && finite(e.At, e.Until) {
 			b.open, b.openAt, b.closeAt = true, e.At, e.Until

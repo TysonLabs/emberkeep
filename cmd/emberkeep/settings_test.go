@@ -64,6 +64,7 @@ func TestTheKeysChangeReducedMotion(t *testing.T) {
 	}
 	// Moving round the rows comes back and changes nothing.
 	g.press(menuKeys{down: true})
+	g.press(menuKeys{down: true})
 	g.press(menuKeys{next: true})
 	if g.menu.set.row != setReducedMotion || g.settings.ReducedMotion || g.third {
 		t.Errorf("moving: row %d, reduced motion %v, third %v", g.menu.set.row, g.settings.ReducedMotion, g.third)
@@ -76,6 +77,7 @@ func TestTheCameraViewSettingPicksTheView(t *testing.T) {
 	g.keepAt = path
 	g.escape()
 	g.choose(rowSettings)
+	g.press(menuKeys{down: true})
 	g.press(menuKeys{down: true})
 	if g.menu.set.row != setCameraView {
 		t.Fatalf("Down went to row %d", g.menu.set.row)
@@ -92,7 +94,7 @@ func TestTheCameraViewSettingPicksTheView(t *testing.T) {
 		t.Error("Enter did not go back to First person")
 	}
 	g.press(menuKeys{up: true})
-	if g.menu.set.row != setReducedMotion {
+	if g.menu.set.row != setScreenShake {
 		t.Errorf("Up went to row %d", g.menu.set.row)
 	}
 }
@@ -216,7 +218,7 @@ func TestSettingsAreKeptBetweenGames(t *testing.T) {
 		t.Fatal("turning reduced motion on was not kept")
 	}
 	b, err := os.ReadFile(path)
-	if err != nil || string(b) != `{"reduced_motion":true,"third_person":false,"seen_sparring_card":false}` {
+	if err != nil || string(b) != `{"reduced_motion":true,"screen_shake_off":false,"third_person":false,"seen_sparring_card":false}` {
 		t.Errorf("the file holds %q, %v", b, err)
 	}
 	if _, err := os.Stat(path + ".new"); !os.IsNotExist(err) {

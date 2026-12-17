@@ -8,6 +8,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -471,6 +472,9 @@ func (g *game) sparHurt(e proto.PlayerHurt) {
 	if g.vitals.health < before {
 		g.vitals.loss.lose(before)
 		g.vitals.loss.pass(max(0, g.sparUI.clock.now-at))
+	}
+	if e.Harm > 0 {
+		g.feel(impact.Creature) // the view shakes; the body does not hold
 	}
 	if g.spar != nil {
 		g.spar.streak = 0

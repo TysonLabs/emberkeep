@@ -9,6 +9,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
@@ -31,7 +32,8 @@ const uploadBudget = 4 * time.Millisecond
 // anti-aliasing on, a pixel on the edge of a face is otherwise sampled just
 // outside the face, which lands in the neighbouring tile of the atlas.
 //
-// They also fade distant blocks into a fog colour, which gives the valley
+// They also add the flash of light a big hit gives to the light baked into
+// the vertex colours (cmd/internal/glow), and fade distant blocks into a fog colour, which gives the valley
 // depth in the air and hides everything but the near water when diving.
 //
 // Second, the fragment shader picks the mipmap level itself and never goes
@@ -82,12 +84,16 @@ in vec2 fragPlace;
 in vec3 fragWorld;
 uniform vec3 sunDir;
 // SHADOW
+// GLOW
 out vec4 finalColor;
 void main() {
     vec2 px = smoothTexCoord * %d.0;
     vec2 dx = dFdx(px), dy = dFdy(px);
     float level = 0.5 * log2(max(dot(dx, dx), dot(dy, dy)));
-    vec4 color = textureLod(texture0, fragTexCoord, clamp(level, 0.0, %d.0)) * colDiffuse * fragColor;
+    // The vertex colour is the light baked in when the chunk was meshed;
+    // a hit's flash adds to it (cmd/internal/glow).
+    vec4 lit = vec4(glowLit(fragWorld, fragColor.rgb), fragColor.a);
+    vec4 color = textureLod(texture0, fragTexCoord, clamp(level, 0.0, %d.0)) * colDiffuse * lit;
     if (shadowTint.a > 0.0) {
         // The character's shadow falls only on faces the sun reaches. The
         // way a face points is found from how the place changes across it.
@@ -220,7 +226,7 @@ func newScene() (*scene, error) {
 	rl.SetTextureFilter(texture, rl.FilterPoint)
 	rl.TextureParameters(texture.ID, rl.TextureMinFilter, rl.TextureFilterNearestMipLinear)
 
-	shader := rl.LoadShaderFromMemory(blockVertexShader, figure.WithShadow(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlayers+1, atlas.Size, atlas.MaxMipLevel)))
+	shader := rl.LoadShaderFromMemory(blockVertexShader, glow.With(figure.WithShadow(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlayers+1, atlas.Size, atlas.MaxMipLevel))))
 	if shaderLoadFailed(shader.ID, rl.GetShaderIdDefault()) {
 		// A compile failure has ID zero; a link failure falls back to the
 		// default shader. UnloadShader also releases the locations raylib
@@ -237,6 +243,7 @@ func newScene() (*scene, error) {
 	rl.SetMaterialTexture(&material, rl.MapDiffuse, texture)
 	dir, _, _ := mesh.Sun()
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunDir"), dir[:], rl.ShaderUniformVec3)
+	glow.Use(shader)
 	s := &scene{
 		material: material,
 		fogColor: rl.GetShaderLocation(shader, "fogColor"),
@@ -261,6 +268,7 @@ func (s *scene) unload() {
 	}
 	// The shadow's picture is not the material's to unload.
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
+	glow.Forget(s.material.Shader)
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
 	s.frames.Unload()
 	s.menuLayer.unload()
