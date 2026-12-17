@@ -104,6 +104,19 @@ func layFP(keys []Key, t float64, p *Pose, off *Offsets) {
 	}
 }
 
+// layFPKey lays one first-person key's exact pose and placement over what
+// is under it, for a clip held at its end.
+func layFPKey(k *Key, p *Pose, off *Offsets) {
+	layKey(k, p, false, true)
+	for side := range off {
+		for c := range off[side] {
+			if k.placeHas[side][c] {
+				off[side][c] = k.place[side][c]
+			}
+		}
+	}
+}
+
 // fpFile is the first-person block as it is read.
 type fpFile struct {
 	Keys []fpKeyFile `json:"keys,omitempty"`

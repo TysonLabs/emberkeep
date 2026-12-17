@@ -563,7 +563,7 @@ func (v *viewer) jumpToHit() {
 		return
 	}
 	a := v.clip.m.Act
-	if a == nil || a.Reach <= 0 {
+	if a == nil || !a.ShowsHit() {
 		return
 	}
 	start, into := v.clip.cycle(v.clock)
@@ -604,7 +604,7 @@ func (v *viewer) look(dt float64) {
 // if it was removed, stand instead of continuing to show the stale clip.
 func (v *viewer) dataReloaded() {
 	if v.beast.Kind == nil {
-		v.preview(v.fx)
+		v.personReloaded()
 		return
 	}
 	name := "stand"
@@ -641,7 +641,34 @@ func (v *viewer) dataReloaded() {
 	}
 }
 
+// personReloaded lays a person's movement out again after the data files
+// changed. A clip file added or taken away adds or takes away a new
+// movement, so the movements are listed again. The current movement keeps
+// its time when it is still there; if it was taken away, the body stands.
+func (v *viewer) personReloaded() {
+	name := "stand"
+	if v.motion >= 0 && v.motion < len(v.motions) {
+		name = v.motions[v.motion]
+	}
+	v.motions = pose.MotionNames()
+	v.motion = slices.Index(v.motions, name)
+	if v.motion < 0 {
+		v.motion = slices.Index(v.motions, "stand")
+		if v.posed.on {
+			v.posed.on = false
+			v.paused = v.posed.paused
+		}
+		v.start()
+		return
+	}
+	if v.clip != nil {
+		v.clip.m = pose.Motions[name] // a new movement's clip may now loop, or hit
+	}
+	v.preview(v.fx)
+}
+
 // words draws what is chosen, the keys, and any trouble with the files.
+
 func (v *viewer) words() {
 	m := &v.models[v.model]
 	speed := "full speed"

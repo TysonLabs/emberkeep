@@ -73,7 +73,9 @@ The window is also a tool for making movements (issue #131).
 
 - **Where the time is.** The top right shows the time in ms from the start
   of the playing, the part of the action (wind-up, strike, recovery, or
-  rest after it), and **HIT** on the one frame in which the hit lands.
+  rest after it), and **HIT** on the one frame in which the hit lands. A
+  new movement that does not hit shows `move` while it plays, and `held`
+  in the rest when it holds its last pose.
 - **The time bar** along the bottom shows one playing: the wind-up in blue,
   the strike in gold, the recovery in green and the rest in grey. A dark
   line marks each place `]` and `[` jump to, and the red line is the hit.
@@ -150,7 +152,8 @@ sets, and a grey value a joint it leaves to the movement under the action.
 | I | Change the easing from the key before the moment shown: in-out, linear, in, out, hold |
 | Alt Left, Alt Right | Move the key here by 10 ms; with Shift by 1 ms. The time goes with it |
 | Ctrl H | Move the hit to the moment shown. It stays in the strike |
-| Ctrl 1, Ctrl 2, Ctrl 3 | End the wind-up, the strike or the whole action at the moment shown. Ending the wind-up keeps where the strike ends; a hit outside the strike moves into it |
+| Ctrl 1, Ctrl 2, Ctrl 3 | End the wind-up, the strike or the whole action at the moment shown. Ending the wind-up keeps where the strike ends; a hit outside the strike moves into it. Ctrl 3 at a moment of the rest after the action makes the action longer |
+| Ctrl 4 | A new movement only: hold its last pose at the end, or not (`hold` in the file). See "New movements" |
 | Ctrl F | Change between the upper layer, where leg keys are shifts on top of the movement, and the full layer, where leg keys are absolute. Clear every leg key first |
 | Ctrl Z, Ctrl Y (or Ctrl Shift Z) | Undo, redo |
 | Ctrl S | Save the clips changed into the `-data` folder |
@@ -174,6 +177,37 @@ Cmd works in place of Ctrl on a Mac.
   one with every clip, as the folder is read whole.
 - What an action hits (its reach and its shape) is not in a clip, and is
   not changed here.
+
+#### New movements
+
+A clip file in the `-data` folder's `animation` folder with a name of its
+own is a new movement: an emote, a hit reaction, a death, a combo's next
+swing (see "Adding a new movement" in [Clip files](animation.md)). It is
+in the list of movements (Up, Down), and is played, stepped, posed, keyed
+and saved as any action is, in third person, first person and sheets.
+
+To make one from nothing:
+
+```sh
+./bin/playground -data ~/emberkeep-data -new wave
+```
+
+- `-new NAME` writes `animation/NAME.json` into the `-data` folder and
+  opens the window on it. The clip plays once for 1000 ms, does not hit,
+  and its two keys set no joints, so it shows the body standing. A folder
+  with no `animation` folder gets one with every built-in clip too.
+- Pose (P), set joints and key them (K), as for any clip. Ctrl 3 in the
+  rest after the clip makes it longer; at a moment of the clip, shorter.
+  Ctrl 4 makes it hold its last pose. Ctrl F changes the layer. Ctrl S
+  saves it.
+- A file that is there already is not written over.
+- A clip that does not hit has no wind-up, strike or hit: Ctrl H, Ctrl 1
+  and Ctrl 2 are refused, and `-at` takes `start`, `end` or a time in ms.
+- To make a movement that hits, or loops, write `phases` and `hit_ms`, or
+  `loop` and `blend_ms`, into its file by hand (the window reads it
+  again).
+- Adding or taking away a file adds or takes away its movement in the
+  window. A movement taken away while shown goes back to `stand`.
 
 #### A creature's clips
 
@@ -499,6 +533,7 @@ of.
 | `-reduced` | off | With `-effects` or `-view`: Reduced motion, as M does |
 | `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
 | `-data DIR` | none | Play the clip files and effect settings in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. See "Trying changes without building the game" in [Clip files](animation.md) |
+| `-new NAME` | none | With `-data`: make a new movement, `animation/NAME.json` in the folder, and show it. See "New movements" |
 | `-at LIST` | none | With `-motion`, and `-out` for a sheet or `-snap` for the window's pictures: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start. For a creature, the moments of its attack: `start`, `travel`, `hit`, `recover`, `end` or ms from the start of the wind-up |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. With `-at`, at those moments: one moment is one picture, more are a sheet of them. See "Pictures for review" |
 | `-pictures DIR` | `.` (the folder the playground runs in) | Where Ctrl P saves pictures. The folder is made if it is not there |
@@ -511,7 +546,8 @@ The movements are the same ones the game's `-pose` option takes: `stand`,
 `swim` and `tread`. `ready` holds the fighting stance, and `ready run` and
 `ready sprint` move with it held, as in fighting mode: for the
 first-person bob. The actions are movements too: `slash`, `chop`,
-`thrust`, `block` and `cast`.
+`thrust`, `block`, `slam` and `cast`. Each new movement in a `-data`
+folder is one too, by its file's name (see "New movements").
 
 ## Pictures for review
 

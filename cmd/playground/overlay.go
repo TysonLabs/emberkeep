@@ -130,7 +130,7 @@ func (v *viewer) drawBar() {
 		for _, m := range v.clip.marks() {
 			rl.DrawRectangleRec(rl.NewRectangle(x(start+m)-1, r.Y-3, 2, r.Height+6), ink)
 		}
-		if a.Reach > 0 {
+		if a.ShowsHit() {
 			rl.DrawRectangleRec(rl.NewRectangle(x(start+a.HitTime())-2, r.Y-5, 4, r.Height+10), hitInk)
 		}
 		v.drawKeyDiamonds(a, x, r)

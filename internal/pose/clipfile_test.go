@@ -356,8 +356,8 @@ func TestAKeyNameCanBeLeftOut(t *testing.T) {
 	}
 }
 
-// LoadClips wants one file for each action, and none for an action that
-// does not exist.
+// LoadClips wants one file for each action, and none named for a
+// movement of the code.
 func TestEveryActionHasAClipFile(t *testing.T) {
 	sub := map[string][]byte{}
 	for _, n := range []string{"slash", "chop", "thrust", "block", "slam", "ready"} {
@@ -372,9 +372,11 @@ func TestEveryActionHasAClipFile(t *testing.T) {
 	if _, err := LoadClips(mapFS(sub)); err != nil {
 		t.Errorf("with every file: %v", err)
 	}
-	sub["kick.json"] = []byte(strings.Replace(string(b), `"action": "cast"`, `"action": "kick"`, 1))
-	if _, err := LoadClips(mapFS(sub)); err == nil || !strings.Contains(err.Error(), "no action or stance called") {
-		t.Errorf("with kick.json: %v", err)
+	// A file with a name of its own is a new movement, not a mistake
+	// (moves_test.go); one named for a movement of the code is.
+	sub["walk.json"] = []byte(strings.Replace(string(b), `"action": "cast"`, `"action": "walk"`, 1))
+	if _, err := LoadClips(mapFS(sub)); err == nil || !strings.Contains(err.Error(), "walk.json: walk is a movement of the code") {
+		t.Errorf("with walk.json: %v", err)
 	}
 }
 

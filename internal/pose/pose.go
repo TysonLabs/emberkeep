@@ -139,6 +139,9 @@ type Animator struct {
 	// fpSkip is a clip whose first-person block is not laid: the one
 	// being keyed, for UnderFirstPerson.
 	fpSkip *Action
+	// loop is the stance Input.Ready takes the body into, when it is not
+	// Ready: a new movement's loop, shown by a tool (Settle).
+	loop *Action
 	// travel, while FirstPerson works out a pose with Reduced motion, is
 	// how much of an action's movement is laid: 0 means all of it.
 	travel float64

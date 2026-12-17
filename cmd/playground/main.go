@@ -72,10 +72,26 @@ func main() {
 	framesOut := flag.String("frames-out", "", "with -motion: save the window's picture at each frame of the movement, from its start to its end, as numbered PNG files in this folder, with an animated GIF of them, and exit")
 	fps := flag.Int("fps", defaultFPS, "with -frames-out: frames a second")
 	frameLabels := flag.Bool("frame-labels", false, "with -frames-out: show the window's words, time, part and HIT on each frame")
+	newMove := flag.String("new", "", "with -data: make a new movement, NAME.json in the folder's animation folder, that plays once for a second and sets no joints, and show it (-motion NAME) to key in the window")
 	at := flag.String("at", "", atUsage)
 	showTelegraph := flag.Bool("telegraph", false, "with a creature's attack (-model Cinderhound -motion attack): show its ground as the game's ember telegraph, filling over the attack's wind-up")
 	telegraphs := flag.String("telegraphs", "", "save a sheet of every designed ember telegraph from above, at 0%, 50%, 90%, 100% and in the fade, to this PNG file and exit; -ground picks the ground (sand if not given), -at times in ms")
 	flag.Parse()
+	if *newMove != "" {
+		if *dataDir == "" {
+			fmt.Fprintln(os.Stderr, "playground: -new writes a clip file: say into which data folder with -data")
+			os.Exit(1)
+		}
+		path, err := newMoveFile(*dataDir, *newMove)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "playground: -new:", err)
+			os.Exit(1)
+		}
+		fmt.Println("made", path)
+		if *motion == "" {
+			*motion = *newMove
+		}
+	}
 	if *dataDir != "" {
 		d, err := datadir.Open(*dataDir)
 		if err != nil {
