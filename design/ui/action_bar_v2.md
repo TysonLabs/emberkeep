@@ -50,7 +50,7 @@ Positions at 1280 x 720. The three slots are centred on the screen (centre x 640
 - Slot gap 8, corner radius 6 (the kit's one radius).
 - Bottom margin: names end at 711, 9 px above the bottom edge.
 - Gaps: health text ends about 15 px before slot 1; the right group starts 40 px after slot 3 (744).
-- **Growing the bar:** if more skills come (open decision 3 in docs/ui.md), slots are added to the row, keeping 64 px slots and 8 px gaps, and the side groups move out by 72 px per added slot. Six slots (Swing, four skills, Dodge) span 424 px, from x 428 to 852; health and the right group still fit at 1280. **Locked slots are not drawn** in the playtest: empty slots 2–4 of today go away.
+- **Growing the bar:** if more skills come (open decision 3 in docs/ui.md), slots are added to the row, keeping 64 px slots and 8 px gaps, and the side groups move out by 36 px per added slot on each side, because the row stays centred (corrected 16 December 2026; the spec first said 72 px, which is the whole growth of the row). Six slots (Swing, four skills, Dodge) span 424 px, from x 428 to 852; health and the right group still fit at 1280. **Locked slots are not drawn** in the playtest: empty slots 2–4 of today go away.
 - The "T Leave" hint in the training grounds sits above the mode pill with about 20 px between them.
 
 ### Health
@@ -73,6 +73,22 @@ Positions at 1280 x 720. The three slots are centred on the screen (centre x 640
 - Pill 72 x 32, radius 16, `panel` 86%, 1 px `border`. Roll mark 22 px in `gold`; count in 24 px `text`.
 - On each clean dodge: the pill grows to 78 x 36 and gets a 2 px gold edge, the count turns gold, holds 250 ms, then eases back over 150 ms.
 - Reduced motion: no growth; the count turns gold for 400 ms, then back to `text`.
+
+### Type sizes in game (corrected 16 December 2026, #162)
+
+Engineering reported that text in the game renders about 15% smaller than in these mock-ups, because the mock-up tool measures type size differently. Design wants the in-game look to match the mock-ups, so each in-game type size is the mock-up size divided by 0.85, rounded to a whole pixel. Slot, key cap, pill and counter sizes stay as they are.
+
+| Text | Mock-up size | In-game size |
+|---|---|---|
+| Mode pill: "Fighting mode", [B], "Build mode" (hidden in Sparring) | 13 px | **15 px** |
+| Slot names under the slots | 14 px | **16 px** |
+| Key cap labels (LMB, 1, Shift) | 16 px | **19 px** |
+| Health "n / most" | 18 px | **21 px** |
+| Clean-dodge counter count | 24 px | **28 px** |
+| Clean-dodge count while it pops | 28 px | **33 px** |
+| Cooldown seconds on a slot | 28 px | **33 px** |
+
+Fit check (Barlow Semi Condensed SemiBold, glyph bounds): Shift at 19 px is about 36 x 13 px, so it fits the 20 px key cap (width text + 12). The 33 px seconds are about 24 px tall and fit the 64 px slot.
 
 ## 5. Slots
 

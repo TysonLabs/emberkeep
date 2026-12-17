@@ -37,7 +37,7 @@ From the true edge of the shape, outward:
 
 The whole edge is about 0.19 blocks thick: about 11 px at the player's feet and about 7 px 4-5 blocks ahead.
 
-- **Inward spikes** (enemy mark): ember triangles pointing into the shape, 0.30 blocks long, 0.26 blocks at the base, one every 0.75 blocks around the edge. On a rectangle they sit on both long sides and the far end. They have the dark outer line around them.
+- **Inward spikes** (enemy mark): ember triangles pointing into the shape, 0.30 blocks long, 0.26 blocks at the base, one every 0.75 blocks around the edge. On a rectangle they sit on both long sides and the far end. They have **no** dark outer line of their own: the spikes are plain ember triangles (as drawn on the approved sand and stone sheets). Corrected 16 December 2026 after engineering asked on #163; the approved sheets are right.
 - **Wash:** the whole shape is filled with `#FF8A24` at 18% from the moment it appears, so the full danger area is visible from the start.
 - **Growing fill:** `#FF8A24` at 47%. On the **circle**, a leading edge of `#FFF4DC` at 86%, 0.07 blocks wide, marks the front of the fill; it goes away at 100%. **Rectangles have no leading edge** (review, 16 Dec): at 0.05 blocks it barely showed, and without it the fill front reads cleanly against the wash.
 
@@ -117,7 +117,7 @@ Yes, they look different, as decided on 15 December:
 1. Ground, cracks and decals
 2. Telegraph washes and fills (overlaps use the highest alpha)
 3. Telegraph outlines and spikes
-4. Character and creature shadows
+4. Character and creature shadows (may draw under the telegraph, as the ground shader does: decided 16 December 2026, #163. The telegraph then stays fully readable on top, which design prefers.)
 5. Characters and creatures
 6. Impact particles (debris, dust)
 7. HUD
