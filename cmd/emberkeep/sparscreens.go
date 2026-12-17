@@ -400,6 +400,7 @@ func (g *game) sparState(e proto.SparState) {
 		return
 	}
 	u := &g.sparUI
+	u.clock.hear(e.From)
 	if e.Phase == proto.SparOff || e.Run <= 0 {
 		g.sparEnds()
 		return
@@ -407,7 +408,6 @@ func (g *game) sparState(e proto.SparState) {
 	if e.Run == u.left {
 		return // the player left this run
 	}
-	u.clock.hear(e.From)
 	s := g.spar
 	if s == nil || s.run != e.Run {
 		s = &sparring{run: e.Run}
@@ -434,7 +434,7 @@ func (g *game) sparState(e proto.SparState) {
 	case proto.SparDone:
 		s.waves.cleared, s.filling = e.Waves, false
 		if u.modal != modalEnd {
-			u.modal, u.openedAt = modalEnd, u.clock.now
+			g.sparShow(modalEnd)
 			g.fight.PutAway()
 		}
 	}
@@ -462,6 +462,7 @@ func (g *game) sparHurt(e proto.PlayerHurt) {
 		return
 	}
 	g.sparUI.clock.hear(e.At)
+	at := g.sparUI.clock.local(e.At)
 	if e.Who != me {
 		return
 	}
@@ -469,6 +470,7 @@ func (g *game) sparHurt(e proto.PlayerHurt) {
 	g.vitals.health = max(0, min(e.Health, g.vitals.most))
 	if g.vitals.health < before {
 		g.vitals.loss.lose(before)
+		g.vitals.loss.pass(max(0, g.sparUI.clock.now-at))
 	}
 	if g.spar != nil {
 		g.spar.streak = 0
@@ -482,6 +484,7 @@ func (g *game) sparDowned(e proto.Downed) {
 	}
 	u := &g.sparUI
 	u.clock.hear(e.At)
+	at := u.clock.local(e.At)
 	s := g.spar
 	if s == nil {
 		return
@@ -493,7 +496,7 @@ func (g *game) sparDowned(e proto.Downed) {
 		s.fallen[e.Who] = true
 		return
 	}
-	s.downed, s.downAt, s.upAt, s.streak = true, u.clock.now, 0, 0
+	s.downed, s.wasDowned, s.downAt, s.upAt, s.streak = true, true, at, 0, 0
 	g.vitals.health = 0
 	g.fight.PutAway()
 }
@@ -517,7 +520,7 @@ func (g *game) sparUp(e proto.Up) {
 	g.vitals.loss.mend(g.vitals.health)
 	if s := g.spar; s != nil {
 		s.downed = false
-		if s.downAt != 0 {
+		if s.wasDowned {
 			s.upAt = g.sparUI.clock.now // an Up with no Downed before it shows no "Up you get!"
 		}
 	}
@@ -562,17 +565,19 @@ func (g *game) sparDodged(e proto.Dodged) {
 	}
 	u := &g.sparUI
 	u.clock.hear(e.At)
+	at := u.clock.local(e.At)
 	s := g.spar
 	if e.Who != me || s == nil {
 		return
 	}
 	s.dodges.add()
+	s.dodges.since = max(0, u.clock.now-at)
 	if e.Count > 0 {
 		s.dodges.n = e.Count // the server counts
 	}
-	s.plusAt, s.plused = u.clock.now, true
+	s.plusAt, s.plused = at, true
 	if s.streak++; s.streak%niceEvery == 0 {
-		s.niceAt, s.niced = u.clock.now, true
+		s.niceAt, s.niced = at, true
 	}
 }
 
@@ -610,8 +615,13 @@ func (g *game) sparPass(dt float64) {
 
 // sparOpen opens "Ready to spar?".
 func (g *game) sparOpen() {
-	g.sparUI.modal, g.sparUI.openedAt = modalReady, g.sparUI.clock.now
+	g.sparShow(modalReady)
 	g.fight.PutAway()
+}
+
+// sparShow opens a Sparring screen and starts that screen's fade.
+func (g *game) sparShow(modal sparModal) {
+	g.sparUI.modal, g.sparUI.openedAt = modal, g.sparUI.clock.now
 }
 
 // sparClose closes the Sparring screen that is open. The click that
@@ -639,7 +649,7 @@ func (g *game) sparPrimary() {
 	switch g.sparUI.modal {
 	case modalReady:
 		if !g.settings.SeenSparringCard {
-			g.sparUI.modal = modalTeach // the first time, the card comes first
+			g.sparShow(modalTeach) // the first time, the card comes first
 			return
 		}
 		g.sparStart()
@@ -657,7 +667,7 @@ func (g *game) sparBack() {
 	case modalReady:
 		g.sparClose()
 	case modalTeach:
-		g.sparUI.modal = modalReady
+		g.sparShow(modalReady)
 	case modalEnd:
 		g.sparLeave()
 	}
@@ -860,7 +870,7 @@ func (s *scene) drawSparOver(g *game, cam *flycam.Camera) {
 	now, still := g.sparUI.clock.now, g.settings.ReducedMotion
 	s.drawFallen(g, cam)
 	s.drawBanner(sp, now, still)
-	if sp.downAt != 0 {
+	if sp.wasDowned {
 		s.drawUpYouGet(upLook(now, sp.downAt, sp.upAt))
 	}
 }
@@ -1042,7 +1052,7 @@ func (s *scene) drawSparModal(g *game) {
 			g.sparBack()
 		}
 		if later && k.TextButton(at(p.how, x, y), "How to play", ui.Heading, true) {
-			g.sparUI.modal = modalTeach
+			g.sparShow(modalTeach)
 		}
 	case modalTeach:
 		k.Panel(at(teachPanel, x, y))

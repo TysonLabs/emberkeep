@@ -92,15 +92,20 @@ func TestTInTheRingOpensReadyToSpar(t *testing.T) {
 
 func TestTDoesNothingDuringARun(t *testing.T) {
 	g, _ := sparrer()
+	g.player.Pos = [3]float64{proto.SparX, 8, proto.SparZ - 8}
+	g.toggleMenu()
+	if !g.at.menu {
+		t.Fatal("T outside the ring did not open the travel menu")
+	}
 	state(g, 1, proto.SparFight, 1, 3, 10)
 	if g.promptWord() != "" {
 		t.Errorf("during a run the prompt says %q", g.promptWord())
 	}
 	g.toggleMenu()
-	if g.at.menu || g.sparUI.open() {
-		t.Error("T opened something during a run")
+	if !g.at.menu || g.sparUI.open() {
+		t.Error("T changed the open travel menu during a run")
 	}
-	g.player.Pos = [3]float64{proto.SparX, 8, proto.SparZ - 8}
+	g.closeMenu()
 	g.toggleMenu()
 	if g.at.menu || g.promptWord() != "" {
 		t.Error("outside the ring T works during a run")
@@ -111,13 +116,24 @@ func TestTheFirstStartShowsTheTeachingCard(t *testing.T) {
 	g, link := sparrer()
 	g.keepAt = filepath.Join(t.TempDir(), settingsFile)
 	g.sparOpen()
+	g.sparPass(1)
 	g.sparPrimary() // Start
 	if g.sparUI.modal != modalTeach || len(spars(link)) != 0 {
 		t.Fatalf("Start the first time: modal %d, told %v", g.sparUI.modal, spars(link))
 	}
+	if shown := g.sparShown(); shown != 0 {
+		t.Errorf("the teaching card starts at fade %v, want 0", shown)
+	}
+	g.sparPass(sparFade / 2)
+	if shown := g.sparShown(); math.Abs(float64(shown)-0.5) > 1e-6 {
+		t.Errorf("the teaching card half way through its fade is at %v", shown)
+	}
 	g.escape() // back to Ready to spar?
 	if g.sparUI.modal != modalReady {
 		t.Fatalf("Esc on the card: modal %d", g.sparUI.modal)
+	}
+	if shown := g.sparShown(); shown != 0 {
+		t.Errorf("Ready to spar? did not begin a new fade: %v", shown)
 	}
 	g.sparPrimary()
 	g.sparPrimary() // Go!
@@ -391,6 +407,64 @@ func TestTheClockKeepsTheSmallestOffset(t *testing.T) {
 	c.hear(math.NaN())
 	if c.offset != -91 {
 		t.Error("a stamp that is not a number moved the clock")
+	}
+}
+
+func TestIgnoredSparStatesStillSetTheClock(t *testing.T) {
+	g, _ := sparrer()
+	g.sparUI.clock.now = 10
+	state(g, 1, proto.SparFight, 1, 3, 100)
+	g.sparUI.left = 2
+	g.sparUI.clock.now = 12
+	state(g, 2, proto.SparFight, 1, 3, 103)
+	if g.sparUI.clock.offset != -91 || g.spar.run != 1 {
+		t.Errorf("left run: offset %v, shown run %d", g.sparUI.clock.offset, g.spar.run)
+	}
+	g.sparUI.clock.now = 13
+	state(g, 0, proto.SparOff, 0, 0, 105)
+	if g.sparUI.clock.offset != -92 || g.spar != nil {
+		t.Errorf("SparOff: offset %v, run %+v", g.sparUI.clock.offset, g.spar)
+	}
+}
+
+func TestStampedFeedbackUsesTheEventTime(t *testing.T) {
+	g, _ := sparrer()
+	g.sparUI.clock.now = 10
+	state(g, 1, proto.SparFight, 1, 3, 100) // server 100 is local 10
+	g.sparPass(2)
+
+	// These events arrive two seconds after their server stamp. Their short
+	// feedback is therefore already over; packet arrival must not restart it.
+	g.hear([]proto.Event{proto.Dodged{Who: me, ID: 4, Count: 1, At: 100}})
+	if g.spar.plusAt != 10 || g.spar.dodges.since != 2 {
+		t.Errorf("a delayed dodge began at %v with counter age %v", g.spar.plusAt, g.spar.dodges.since)
+	}
+	if alpha, _ := plusLook(g.sparUI.clock.now-g.spar.plusAt, false); alpha != 0 {
+		t.Errorf("a delayed dodge restarted +1 at opacity %v", alpha)
+	}
+
+	g.hear([]proto.Event{proto.Downed{Who: me, At: 100, UpAt: 103}})
+	if g.spar.downAt != 10 || !g.spar.wasDowned {
+		t.Errorf("a delayed down began at %v, wasDowned %v", g.spar.downAt, g.spar.wasDowned)
+	}
+
+	g.vitals.health = playerMost
+	g.hear([]proto.Event{proto.PlayerHurt{Who: me, Health: 80, At: 100}})
+	if g.vitals.loss.age != 2 {
+		t.Errorf("a delayed health trail has age %v", g.vitals.loss.age)
+	}
+}
+
+func TestADownAtLocalTimeZeroStillShowsUpYouGet(t *testing.T) {
+	g, _ := sparrer()
+	state(g, 1, proto.SparFight, 1, 3, 100)
+	g.hear([]proto.Event{proto.Downed{Who: me, At: 100, UpAt: 103}})
+	if !g.spar.wasDowned || upLook(g.sparUI.clock.now, g.spar.downAt, g.spar.upAt) != 0 {
+		t.Fatalf("down at local zero was not recorded: %+v", g.spar)
+	}
+	g.sparPass(upIn)
+	if upLook(g.sparUI.clock.now, g.spar.downAt, g.spar.upAt) != 1 {
+		t.Error("Up you get! did not fade in after a down at local time zero")
 	}
 }
 

@@ -68,6 +68,11 @@ func (g *game) mayTravel() bool {
 
 // toggleMenu opens the menu, where there is one, or closes it.
 func (g *game) toggleMenu() {
+	// During a run T has no action, even if its travel menu happened to be
+	// open when another player started the run.
+	if g.at.realm == proto.Grounds && g.spar != nil {
+		return
+	}
 	if g.at.menu {
 		g.closeMenu()
 		return
@@ -76,8 +81,6 @@ func (g *game) toggleMenu() {
 		// Sparring (sparscreens.go): T does nothing during a run; in the
 		// ring it opens "Ready to spar?", and closes it again.
 		switch {
-		case g.spar != nil:
-			return
 		case g.sparUI.modal == modalReady || g.sparUI.modal == modalTeach:
 			g.sparClose()
 			return

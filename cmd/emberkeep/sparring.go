@@ -32,8 +32,10 @@ type sparring struct {
 	banner  banner
 
 	// The player is down: since downAt, and up again at upAt (0 until
-	// then), in this game's seconds. downAt is 0 if they never were.
+	// then), in this game's seconds. wasDowned distinguishes a down at
+	// local time zero from one that never happened.
 	downed        bool
+	wasDowned     bool
 	downAt, upAt  float64
 	fallen        map[int]bool // the other players who are down
 	streak        int          // clean dodges since the player was last hurt
