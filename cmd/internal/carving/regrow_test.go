@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -182,5 +183,45 @@ func TestTheRisingPartsAreClosed(t *testing.T) {
 	}
 	if want := (2 + 2 + 8) * 0.5; math.Abs(sides-want) > 1e-3 {
 		t.Errorf("the sides cover %v small faces, want %v", sides, want)
+	}
+}
+
+// TestRisingPartsShowTheInside: below the old top a rising column shows
+// the same tinted inside as the carved floor round it; only at the old top
+// does it show the block's own top.
+func TestRisingPartsShowTheInside(t *testing.T) {
+	w := carved(t)
+	var r Regrow
+	r.Start(w, [][3]int{block}, 0, PlainLight)
+	grow := carve.Tuned().Regrow.GrowMs / 1000
+	tileAt := func(m *mesh.Mesh, i int) world.Tile {
+		u, v := m.UVs[i*2], m.UVs[i*2+1]
+		for tl := world.Tile(0); tl < world.TileCount; tl++ {
+			if u0, v0, u1, v1 := atlas.UV(tl); u >= u0 && u <= u1 && v >= v0 && v <= v1 {
+				return tl
+			}
+		}
+		return world.TileMissing
+	}
+	for _, c := range []struct {
+		at   float64
+		want world.Tile
+	}{{grow / 4, world.TileSandExposed}, {grow, world.TileSand}} {
+		solid, _ := r.Geometry(c.at)
+		if solid.VertexCount() == 0 {
+			t.Fatalf("at %.2f s nothing rises", c.at)
+		}
+		for i := 0; i < solid.VertexCount(); i++ {
+			// Tops only: walls are always the inside.
+			if solid.Normals[i*3+1] != 1 {
+				if got := tileAt(solid, i); got != world.TileSandExposed {
+					t.Fatalf("at %.2f s a wall shows tile %d, want %d", c.at, got, world.TileSandExposed)
+				}
+				continue
+			}
+			if got := tileAt(solid, i); got != c.want {
+				t.Fatalf("at %.2f s a rising top shows tile %d, want %d", c.at, got, c.want)
+			}
+		}
 	}
 }

@@ -102,6 +102,7 @@ copied from the editor goes straight into a key.
 | `NeckTwist` | −40 | 40 | upper or full |
 | `NeckNod` | −25 | 25 | upper or full |
 | `GripTwistR`, `GripTwistL`, `GripL` | −90 | 90 | upper or full |
+| `BladeEdgeR` | −180 | 180 | upper or full |
 | `ShoulderUpR`, `ShoulderUpL` | −10 | 20 | upper or full |
 | `ShoulderFwdR`, `ShoulderFwdL` | −15 | 25 | upper or full |
 | `ForearmRoll`, `ForearmRollL` | −60 | 60 | upper or full |
@@ -137,8 +138,8 @@ in the first to its value in the second, with the first key's easing.
 
 An action takes over an arm when any key sets one of that arm's joints:
 `ShoulderUp`, `ShoulderFwd`, `Arm`, `ArmOut`, `Elbow`, `ForearmRoll`,
-`WristBend`, `WristSide`, `WristRoll` or the grip joints (`GripTwistR`;
-`GripL`, `GripTwistL`).
+`WristBend`, `WristSide`, `WristRoll` or the grip joints (`GripTwistR`,
+`BladeEdgeR`; `GripL`, `GripTwistL`).
 
 ### Curves
 
@@ -176,7 +177,7 @@ the walk, the run and every character, and compare each block.
 | `NeckNod` | neck | nods the head down at the neck |
 | `AnkleR`, `AnkleL` | foot_r, foot_l | lifts the toes at the ankle |
 | `ToeR`, `ToeL` | toe_r, toe_l | bends the toe up |
-| `GripTwistR` | grip_r | turns the held item about the blade's length |
+| `GripTwistR` | grip_r | turns the held edge out: the item turns about the grip's length, so the blade's aim swings (see "The blade's edge") |
 | `GripL` | grip_l | turns the held shield up |
 | `GripTwistL` | grip_l | turns the held shield about its length |
 
@@ -191,8 +192,10 @@ the walk, the run and every character, and compare each block.
 - **The grips** carry what the hands hold. Every item is measured from its
   grip, so any weapon sits with its grip in the fist, and one clip that
   keys the grip joints works for every weapon. `Wrist` (right) and `GripL`
-  (left) turn the item up; `GripTwistR` and `GripTwistL` turn it about its
-  length. They do not move the fist.
+  (left) turn the item up; `GripTwistR` and `GripTwistL` turn it about the
+  grip's length, the line of the fist. They do not move the fist. A sword
+  held across that line swings its aim; to spin a blade about its own
+  length, set `BladeEdgeR`.
 
 ### Planted feet
 
@@ -275,6 +278,52 @@ What + does, as the pose panel says it:
 - **First person** can set every new joint in its `first_person` block,
   as it can the arms. `FistSight` follows the fist on its own block.
 
+### The blade's edge
+
+`BladeEdgeR` (#220) spins what the weapon hand holds about its own
+length. The blade keeps its aim, its tip and its pommel stay where they
+are, and the fist does not move: only the way the edge faces turns. Use
+it to bring the edge in line with the path of a cut.
+
+- Range: −180 to 180 degrees. **+ turns the edge out**, to the arm's own
+  side: with the arm hanging and the blade pointing ahead, the edge faces
+  down, `BladeEdgeR: 90` turns it to face right, and `-90` left.
+- It is keyed as any joint: in a clip's keys, in its `first_person` block,
+  in the pose panel and in the clip editor. It is read again from a
+  `-data` folder at a save.
+- A clip that does not set it plays exactly as before: tests check every
+  shipped clip and movement, at every frame in both views, and every
+  character.
+- In `-onion paths` the tip path does not change when only `BladeEdgeR`
+  changes; the red edge ticks turn.
+- There is no `BladeEdgeL`. The left hand holds a shield, which
+  `GripTwistL` turns about its length already.
+
+**Which axis each wrist joint turns about.** The joints turn the same
+axis of the arm in third person and in the first-person viewmodel: the
+viewmodel only places the arm in the camera's view, it does not change
+the joints. The table says which line of the arm each joint turns about,
+where that line points while the character stands (third person, the
+character facing ahead) and at rest in first person (on the screen), and
+what the sword does. The numbers are for Ironbound's sword, turned 20°
+from the stand; a test measures them (`TestTheWristAxesTable` in
+`cmd/internal/figure`) in both views, at the stand and at 360 ms in the
+slash.
+
+| Joint | Turns about | Third person, standing | First person, at rest | The blade |
+|---|---|---|---|---|
+| `ForearmRoll` | the forearm's length, elbow to wrist | up and down | up and down: the forearm stands nearly upright on the screen | **re-aims**: the tip swings round the arm (17.5° for 20°); the edge turns 10°; the fist stays |
+| `WristRoll` | the forearm's length, at the wrist | up and down | up and down | **re-aims**, as `ForearmRoll` |
+| `WristBend` | the knuckle line, across the fist | left and right | left and right, a little into the screen | **re-aims**: the tip rises or drops by the full turn; the fist moves a little (0.03 of a block), as it turns at the wrist |
+| `WristSide` | the line from the wrist out through the front of the fist | ahead and back | into and out of the screen | **re-aims** partly: at the stand the line is about 30° off Ironbound's blade (`Wrist` changes that), so the blade spins and swings (10° for 20°); the fist moves a little |
+| `Wrist` | the knuckle line, at the grip | left and right | left and right, a little into the screen | **re-aims**: the tip rises or drops by the full turn; the fist stays |
+| `GripTwistR` | the grip's length: the forearm's length, tipped by `Wrist` | up and down (with `Wrist` at 0) | up and down (with `Wrist` at 0) | **re-aims**, as `WristRoll` |
+| `BladeEdgeR` | the blade's own length | along the blade | along the blade | **spins only**: the tip and the fist stay; the edge turns by the full value |
+
+A weapon sculpted at another raise (`weapon_raise` in a character file)
+is at another angle to the forearm, so the numbers of the re-aiming
+joints change with it. Which joint spins only does not.
+
 ## The Ready stance
 
 `ready.json` is the fighting stance: the sword up and the shield in
@@ -323,6 +372,7 @@ server only uses clip timing, which the file does not change.
   },
   "crossfades": [
     {"from": "*", "to": "ready", "ms": 120},
+    {"from": "*", "to": "roll", "ms": 80},
     {"from": "ready", "to": "walk", "ms": 150},
     {"from": "slash", "to": "slash", "ms": 100}
   ]
@@ -346,8 +396,17 @@ keyed. 0 is the movement under it.
   legs keep the stride. The leg shifts of an upper layer (the swing's
   `HipR`, `KneeR`, `HipTwist`) and of Ready give way to the stride. A
   full layer's `Hips` and `Tumble` give way too.
-- In a dodge roll during an action, the bones the mask keeps (weight 1)
-  do not tuck. The legs tuck into the ball; the arms swing on.
+- A dodge roll takes the whole body, arms included (#202). An action
+  that is playing when a roll starts crossfades into the roll over the
+  `roll` crossfade (80 ms), and is not seen again: after the roll the
+  body shows the stance until the action ends. A roll that starts
+  before the attack's hit **cancels the hit**: it lands nothing (see
+  "Fighting" in [design.md](design.md)). A roll after the hit changes
+  nothing that landed. The swing's trail stops when the roll takes it
+  over. In first person the arms leave the attack in the
+  same 80 ms and tuck as they do in a roll with no attack. Walking,
+  running, sprinting and jumping are unchanged: the attack plays on the
+  upper body and the legs keep the stride.
 - The mask is laid on the Ready stance too.
 - `"default"` names every bone. A mask named after a clip changes only
   the bones it names, for that clip.
@@ -363,6 +422,7 @@ no entry for the pair it snaps, as before crossfades.
 | an action, the stance (`ready`), `stand` or `walk` | An action ends (or is stopped) and the body goes back to the stance, or to standing or walking with no stance |
 | an action, an action | An action starts while the last one fades out: a second swing straight after the first |
 | the stance or `stand`/`walk`, an action | An action starts from rest. The shipped file has none of these, so attacks start as before |
+| an action (or `*`), `roll` | A dodge roll starts while an action plays, and takes the whole body. `roll` is a `to` only. The shipped file has `*` to `roll` at 80 ms |
 | the stance or `stand`, `walk`; `walk`, the stance or `stand` | The body starts moving or stops. This is the time the leg mask takes to go from standing to walking |
 
 - `*` matches any name. The most exact entry wins: both names, then the
@@ -375,7 +435,7 @@ no entry for the pair it snaps, as before crossfades.
 
 The file is read strictly, as a clip file is: an unknown field, a bone or
 clip that is not there, a weight outside 0 to 1, `ms` outside 0 to 2000,
-a pair twice, or `walk` to `walk` stops the program with a message. With
+a pair twice, `walk` to `walk`, or `roll` as a `from` stops the program with a message. With
 `-data` a mistake keeps the last good file in use. A mask or crossfade may
 name only the clips of the same data folder.
 
@@ -639,9 +699,16 @@ How a hit looks and feels is kept in the files of `data/effects/`:
   what each effects quality keeps of them.
 - `carve.json` (#203): carving the floor of a combat place: how many
   layers each material gives to a light and a heavy hit (`materials`),
+  and how much lighter or darker its cut faces are than its tile
+  (`exposed_percent`: sand -12, dirt -10, stone 8; grass shows the dirt
+  tile and takes none; any other block is refused one),
   each move's footprint as zones (`moves`: an `ellipse` with `ahead`,
   `right`, `along` and `across` radii, or a `path` with a `width` over
-  the `last` blocks of a creature's travel, each with its `layers`), the
+  the `last` blocks of a creature's travel, each with its `layers`; a
+  move of paths only may grow in `grow_steps`, 2 to 8, from its hit to
+  `grow_ms` later, at most 1000, so every step comes before the attack's
+  recovery ends: the Cinderhound's furrow, 4 steps over
+  300 ms), the
   caps and protected spots of each place (`grounds`, `dungeon`,
   `most_blocks_per_chunk`), the regrow times and look (`regrow`: after
   `after_ms` with no carve the block heals; it rises over `grow_ms`, 800,
@@ -713,8 +780,8 @@ names:
 |---|---|
 | `trail` | The swing's trail: laid from `from_ms` to `to_ms` of the swing (250, 400), each piece lasting `segment_ms` (120); `tip_width_blocks` (0.18) from the tip along the blade, never past `blade_share` (0.6) of the blade; `inner_colour` and `inner_opacity` (`#FFF4DC`, 0.85) by the hand, `outer_colour` and `outer_opacity` (`#D9A441`, 0.5) at the tip |
 | `crack_ring` | The slam's ring: it grows over `grow_ms` from the hit (0 to 60) to `radius_blocks` (1.75); cracks within `stage_2_within_blocks` (1) show the second picture; `rings`, each band's `radius_blocks`, crack `count` and `size_blocks`; `stay_ms` (20000) and `fade_ms` (800) |
-| `ripple` | The slam's ripple: `lift_blocks` (0.08), `speed_blocks_s` outward (12), `up_ms` (40, ease-out), `down_ms` (80, ease-in), `bounce_blocks` (0.01, at most the lift) over `bounce_ms` (60) |
-| `scorch` | The Cinderhound's streak: `colour` and `opacity` (`#3A2A22`, 0.45), `width_blocks` (0.9), `speckles` (24) of `speckle_blocks` (0.08) in `speckle_colour` (`#FF8A24`) that cool over `cool_ms` (1000); `stay_ms` (6000) from the start of the travel and `fade_ms` (1000) |
+| `ripple` | The slam's ripple: `lift_blocks` (0.08), `speed_blocks_s` outward (12), `up_ms` (40, ease-out), `down_ms` (80, ease-in), `bounce_blocks` (0.01, at most the lift) over `bounce_ms` (60); `end_ms` (258): the last square finishes by this long after the hit, so the wave goes out faster than `speed_blocks_s` when it must. It is at least `up_ms` + `down_ms` + `bounce_ms` + 1 |
+| `scorch` | The Cinderhound's streak: `colour` and `opacity` (`#3A2A22`, 0.45), `width_blocks` (0.9), `speckles` (24) of `speckle_blocks` (0.08) in `speckle_colour` (`#FF8A24`) that cool over `cool_ms` (1000); each part of the streak stays `stay_ms` (6000) at full strength from when it is laid, then fades over `fade_ms` (1000) after that; the fade is not inside the stay, unlike the crack ring's |
 | `embers` | From `from_ms` to `to_ms` after the hound's hit (0, 1400), every `every_ms` (100), its `emitter`, of kind `ember` |
 | `defeat` | `shrink_ms` (200), how long a defeated creature takes to shrink away; its `emitters` start `lift_blocks` (0.3) above its feet: 8 cream dust puffs and 6 pale blue sparkles. No embers |
 | `quality` | For `high`, `low` and `off`: `trail_share` (the share of the trail's pieces kept: 1, 0.5, 0), `ripple` (`true`, `true`, `false`) and `embers_on_screen` (64, 32, 0). Each keeps no more than the one above it |

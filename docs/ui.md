@@ -801,23 +801,37 @@ with its regrow (#203). The crack decals that stood in for chips (step
   strip and 1 layer out to 1.75 × 1.25 block (radii, along × across),
   inside the strip. The Sproutling's landing takes 1 layer in a 0.5
   block disc. The Cinderhound's skid takes 1 layer in a furrow 0.5 block
-  wide over the last 1.5 blocks of its slide. A column is never more than
+  wide over the last 1.5 blocks of its slide. The furrow grows over the
+  skid: it starts at the hit (800 ms) and reaches its full length at
+  1100 ms, in 4 steps a quarter of its length each (`grow_steps`,
+  `grow_ms` in `carve.json`). Every game sees the same steps: the server
+  sends each. A column is never more than
   2 layers deep. Sand, dirt and grass carve on every hit; stone only on
   the slam. The arrival pad (3 blocks round it), the target's place
   (1 block) and the wall never carve. Each game puts the carves in its
   copy of the grounds and draws the chunks again. The ground grows back
   20 s after the last carve on a block, never under an enemy telegraph,
-  and all at once when a run ends or the grounds empty. Telegraphs stay
+  and all at once when a run starts (from the start screen or with
+  Again), when a run ends, or when the grounds empty. A run so always
+  starts on clean ground: practice carves made outside a run grow back
+  too, with the normal 800 ms regrow. Telegraphs stay
   flat at the block-top plane over carved ground. The look of carved
   ground:
-  - Carved grass shows earth (the dirt picture) on its cut faces and
-    floor; sand, dirt and stone show their own picture.
+  - **Material tint** (spec §3.3): the cut faces and floor show what the
+    block is made of, with no decal. Sand shows the sand picture 12%
+    darker, dirt the dirt picture 10% darker, stone the stone picture 8%
+    lighter, and grass the dirt picture as it is. The walls where a cut
+    meets the next block show it too. The percentages are
+    `exposed_percent` in `carve.json`; with `-data` a change shows on the
+    next frame.
   - **Regrow** (`cmd/internal/carving/regrow.go`): when the server says a
     block healed, the carved parts rise back over 800 ms (`grow_ms`). The
     second layer rises in the first half, the top layer in the second
     half. A light-blue mend shimmer (`#58C4FF` at 40%) lies over the
     columns that grow back. It fades in over the first 120 ms and out
-    over the last 120 ms. The block is whole in the game's world only
+    over the last 120 ms. A column that rises shows the tinted inside
+    until it reaches the old top, so it matches the carved floor round
+    it. The block is whole in the game's world only
     when it has grown, so walking and aiming never meet a half-grown
     block (they ignore the carving anyway). A new carve on a growing
     block stops its growth at once. The rising parts are drawn on their
@@ -836,8 +850,7 @@ with its regrow (#203). The crack decals that stood in for chips (step
     When that ground starts to grow back, the ring fades over its 800 ms.
 - `-slam` (with `-screenshot -fight`) takes a picture just after a slam.
   The fighting bar then shows the slam's wait.
-- **Not built:** the massive hit (nothing makes one yet), the tint of
-  the exposed material on carved ground (spec §3.3), the Brambleback
+- **Not built:** the massive hit (nothing makes one yet), the Brambleback
   roll's pieces (its attack is off; its emitter is in the data with 30
   pieces, not 4 for each block rolled), and sounds.
 - **In the data, not yet in the game** (#206): the swing's tip on stone
@@ -867,7 +880,7 @@ body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
 | Cinderhound skid | 12 | where its travel ends | back along its path, ±25° | 1 | 1000 ms (300) |
 | Brambleback roll | 30 (in the data; its attack is off) | its sides | ±40° | 1 | 1200 ms (400) |
 | A hit on a target | 2 white puffs | the target | | | |
-| Dodge | 3 puffs at the start, 0.4 behind the feet; 2 at the end, at the feet | | | | 450 ms |
+| Dodge | 3 puffs at the start, 0.4 behind the feet; 2 at the end, at the feet. Each grows from 0.8 to 1.3 blocks at 85% and rises 0.2 blocks, in the colour of the ground's tile, so it reads as dust kicked up (#204) | | | | 450 ms |
 
 - **A piece** is a cube 0.125 block across, in the colour of the top of
   the block it came from (`atlas.Average`), ±8% brightness each, with
@@ -926,7 +939,19 @@ body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
   where that game shows the player. A creature's attack needs nothing
   new: its seed comes from the realm, the creature, the attack and when
   it landed (`Landed.At`). A dodge's puffs show only in the player's own
-  game; nothing tells the others when a roll starts.
+  game. The server hears when a roll starts (`Roll`), but tells the
+  others only when it cancels a blow (`BlowCancelled`).
+- **A roll before the hit cancels it (#202).** A dodge roll that starts
+  before the player's own swing or slam lands cancels it. The striker's
+  game shows nothing of its hit: no pieces, dust or sparks, no ground
+  flash, crack ring or ripple, no hit-stop or shake, no flash of light.
+  The swing's trail and the blow's gold shape on the ground go when the
+  roll takes the blow over. The server harms and
+  carves nothing, so no harm numbers show. Another player's game ends
+  that body's blow when the server tells it (`BlowCancelled`), and
+  shows no hit either. A cancelled shield slam's wait is given back:
+  its skill button is ready again at once. A roll after the hit changes
+  nothing.
 
 #### Marks
 
@@ -954,14 +979,22 @@ from `data/effects/marks.json` (`marks.go`).
 - **The slam's ripple.** From the hit, the tops of the slam's squares
   lift 0.08 blocks as a wave goes out from the middle at 12 b/s: up in
   40 ms (ease-out), down in 80 ms (ease-in), then a 0.01 bounce over
-  60 ms. It is only drawn: nothing in the world moves, and the cracks and
-  the flash lift with it. Off draws no ripple.
+  60 ms, each after the wave reaches it. The last square finishes by
+  258 ms after the hit, so by about 620 ms after the slam starts (its
+  hit is at 362 ms): a wave that would reach the farthest square too
+  late goes out faster. The slam's 6 by 3 strip reaches its far corners
+  about 3 blocks out by 78 ms, about 39 b/s (#204). It is only drawn:
+  nothing in the world moves, and the cracks and the flash lift with
+  it. Off draws no ripple.
 - **The Cinderhound's scorch.** From the start of its travel (550 ms) to
   its hit (800 ms) a `#3A2A22` streak at 45%, 0.9 blocks wide, grows
   along its strip behind it. 24 `#FF8A24` speckles in it cool to the
-  streak's colour over 1 s from when each is laid. It stays 6 s from the
-  start of the travel and fades over its last 1 s. A lunge cut short in
-  its wind-up stops its scorch where it is.
+  streak's colour over 1 s from when each is laid. Each part of the
+  streak, and each speckle, stays 6 s at full strength from when it is
+  laid, then fades over 1 s more (#204). So the first part starts to
+  fade at 6550 ms of the attack and is gone at 7550 ms, and the last
+  part, laid at 800 ms, is gone at 7800 ms. A lunge cut short in its
+  wind-up stops its scorch where it is.
 - **The Cinderhound's embers.** From its hit for 1.4 s (800 to 2200 ms
   of the attack), 2 embers every 100 ms rise from where the hound is, at
   1 b/s, drifting up to 0.3 b/s to the side. Each lives 600 ms and cools

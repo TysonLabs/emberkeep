@@ -310,6 +310,9 @@ change. The game starts in build mode.
   edge, so it shows on sand and in shade.
 - You cannot start a blow while you roll, swim or fly, or in the middle
   of another blow.
+- A dodge roll that starts before your blow lands cancels it: it hits
+  nothing and digs nothing, and a cancelled shield slam does not count
+  down. A roll after the hit changes nothing.
 
 Other players see your sword and shield in fighting mode, and see your
 blows. The server works out what a blow lands on: a swing takes 10 health

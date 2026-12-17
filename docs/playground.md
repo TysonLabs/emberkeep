@@ -189,8 +189,12 @@ Cmd works in place of Ctrl on a Mac.
   `HipOutL`, `KneeR`, `KneeL`, `AnkleR`, `AnkleL`, `ToeR` and `ToeL` on
   top of the movement; `Tumble` and `Hips` remain full-layer only.
 - The joints' panel lists the neck (`NeckTwist`, `NeckNod`), the feet
-  (`AnkleR`, `ToeR`, `AnkleL`, `ToeL`) and the grips (`GripTwistR`,
-  `GripL`, `GripTwistL`) with their limits, like every joint.
+  (`AnkleR`, `ToeR`, `AnkleL`, `ToeL`), the grips (`GripTwistR`,
+  `GripL`, `GripTwistL`) and the blade's edge (`BladeEdgeR`, −180 to 180,
+  "+ spins the blade on its length: edge out") with their limits, like
+  every joint. Turn only `BladeEdgeR` with `-onion paths` on: the tip path
+  stays and the edge ticks turn. See "The blade's edge" in
+  [Clip files](animation.md).
 - The time cannot move away from a pose set by hand and not keyed: press
   K to key it, or Shift Backspace to drop it.
 - Times are kept to whole milliseconds.
@@ -562,7 +566,10 @@ shows as the game shows it: the Sproutling's 10 pieces in the middle of
 its circle and 8 puffs round its edge, from its hit; the Cinderhound's
 scorch along its strip from the start of its travel, its 12 pieces where
 its lunge ends, sprayed back, and its embers for 1.4 s from its hit,
-drawn over the telegraph.
+drawn over the telegraph. `-at` for the Ember Lunge goes on past its recovery until 2 s after
+its scorch is gone (9800 ms), so the scorch's fade can be seen: each part
+stays 6 s from when it is laid, then fades over 1 s, as in
+`-vfx lunge -material sand -at 6000,7000,8000,9000`.
 
 **A player's hit under an enemy's telegraph.** `-telegraph` with the hit
 preview (`-vfx slam -telegraph`) lays a Cinderhound's Ember Lunge strip
@@ -748,7 +755,10 @@ window.
   - `dodge`: the dodge roll with its puffs, 3 at the start and 2 at the
     end.
   - `lunge`: the Cinderhound's Ember Lunge with its ground telegraph, the
-    scorch along its strip, the 12 pieces of its skid and its embers.
+    scorch along its strip, the furrow its skid carves, the 12 pieces of
+    its skid and its embers. The stage is carved ground (as `-carved 0`
+    when `-carved` is not given), so the furrow shows growing: from the
+    hit at 800 ms, a quarter more at 900, 1000 and 1100 ms.
   - `sproutling-land`: the Sproutling's hop and landing with its ground
     telegraph, the 10 pieces of its landing and 8 puffs round the
     circle's edge.
@@ -828,14 +838,22 @@ the game does.
 ./bin/playground -vfx slam -telegraph -material sand -carved 3 -at 200,600 -cam 150,62,13 -out telegraph-carved.png
 ./bin/playground -vfx regrow -material grass -carved 3 -at 0,200,400,600,800 -cam 200,60,14 -out regrow.png
 ./bin/playground -vfx slam -material sand -carved 1 -carve-depth -protected -at 0,700 -cam 180,70,10 -out depth.png
+./bin/playground -vfx lunge -material sand -at 800,950,1100 -seed 7 -cam 250,30,5 -out lunge-furrow.png
+./bin/playground -vfx regrow -material stone -carved 3 -at 0 -cam 200,60,9 -out tint-stone.png
 ```
 
 - **`-carved N`** (0 to 20) makes the floor blocks of the ground and
   carves it with N hits of the movement before it starts, 2 s apart, all
   from the same place. The hit itself carves too when it lands. It works
   with the swing, the slam, the Sproutling's landing and the
-  Cinderhound's skid; another movement is refused. A carved grass block
-  shows earth where it is cut.
+  Cinderhound's skid; another movement is refused. The Cinderhound's
+  furrow carves in its steps, as the game does: each prior hit's furrow
+  is whole, and the attack's own grows from its hit to 300 ms later.
+- The cut faces show the material tint of the game: sand 12% darker,
+  dirt 10% darker, stone 8% lighter, and grass the dirt picture
+  (`exposed_percent` in `carve.json`). With `-data`, the window shows a
+  changed percentage at once. `-vfx regrow ... -at 0` shows the carved
+  ground with no hit shape over it, the best view of the tint.
 - **`-carve-depth`** (with `-carved`) colours each carved column: yellow
   for one layer, red for two.
 - **`-protected`** (with `-carved`) protects the dummy's place, as the
@@ -946,7 +964,14 @@ go run ./cmd/playground -motion ready -then walk -data ~/emberkeep-data
 - `-base NAME` lays the clip over a movement in place of standing: stand,
   walk, run, sprint, back, strafe, jump, fall, land, roll or `dodge` (the
   roll). The body is in fighting mode, as for the attack alone. Over a
-  dodge roll, the roll goes from its start to its end with the action.
+  dodge roll, the roll starts as the action's strike starts (a third of
+  the way through a clip that does not hit) and lasts 420 ms, as the
+  game's roll does. The roll takes the whole body: the action
+  crossfades into the roll over the file's time to `roll` (80 ms) and
+  is not seen again. The roll starts before the hit, so it cancels the
+  hit, as in the game: the sheet marks the moment `CANCELLED` in place
+  of `HIT`, and `-effects` shows no hit (no pieces, no hold or shake,
+  no light). The swing's trail stops with the tuck.
 - `-then NAME` plays another movement when the first ends: an action, a
   stance or a movement such as `walk`. With `-base`, a next clip is laid
   over the same base. One playing is both parts and the rest after them.

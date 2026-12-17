@@ -153,12 +153,28 @@ func (d *Display) CastShadow() {
 	castShadow(d.X, d.Y, d.Z, d.Sun, d.body)
 }
 
+// edged gives what the weapon hand holds with the pose's BladeEdge turn
+// (#220): spun about its own length, the +Y it was sculpted along, at the
+// grip. The blade keeps its aim and the fist does not move. A turn of 0
+// gives the item itself, so a pose that does not key it draws as before.
+func edged(it *Item, turn float64) *Item {
+	if it == nil || turn == 0 {
+		return it
+	}
+	c := *it // the same mesh; only where it sits changes
+	c.at = c.at.Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: turn}))
+	return &c
+}
+
+// main gives what the right hand holds, as the pose turns it.
+func (f *Figure) main() *Item { return edged(f.Main, f.Pose.BladeEdge) }
+
 // Tip gives where in the world the far end of what a hand holds is: a
 // weapon's tip, or a shield's middle; the hand itself when it holds
 // nothing. The playground traces it to show an action's arcs.
 func (f *Figure) Tip(slot Slot) [3]float64 {
 	hand := f.place()[slot.bone()]
-	it := f.Main
+	it := f.main()
 	if slot == OffHand {
 		it = f.Off
 	}
@@ -201,7 +217,7 @@ func (f *Figure) Blade() (tip, edge [3]float64, ok bool) {
 	if f.Main == nil || f.Model.Kind != nil {
 		return tip, edge, false
 	}
-	tip, edge = bladeOf(f.place()[MainHand.bone()], f.Main)
+	tip, edge = bladeOf(f.place()[MainHand.bone()], f.main())
 	return tip, edge, true
 }
 
@@ -222,6 +238,6 @@ func (f *Figure) BladeLine() (low, tip [3]float64, ok bool) {
 	if f.Main == nil || f.Model.Kind != nil {
 		return low, tip, false
 	}
-	low, tip = bladeLineOf(f.place()[MainHand.bone()], f.Main)
+	low, tip = bladeLineOf(f.place()[MainHand.bone()], f.main())
 	return low, tip, true
 }

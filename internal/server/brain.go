@@ -62,7 +62,7 @@ type brain struct {
 	in     []*player   // who was in the ground at the start
 	landed bool
 	closed bool
-	carved bool // the attack has carved the ground
+	carves int // how many of the attack's carves are done (see carveTimes)
 }
 
 // winding says whether a creature's attack is under way and has not hit.
@@ -138,9 +138,13 @@ func (s *Server) follow(t *thing) {
 	if !b.landed && s.now >= b.start+a.WindUp {
 		s.landAttack(t, b.start+a.WindUp)
 	}
-	if b.landed && !b.carved && s.now >= b.start+carveAt(a) {
-		b.carved = true
-		s.carveAttack(t, b.start+carveAt(a))
+	if b.landed {
+		// A furrow that grows carves in steps; each is done at its time.
+		times := s.carveTimes(a)
+		for b.carves < len(times) && s.now >= b.start+times[b.carves] {
+			b.carves++
+			s.carveAttack(t, b.carves, len(times), b.start+times[b.carves-1])
+		}
 	}
 	if b.landed && !b.closed && s.now >= b.start+a.OpenEnd {
 		b.closed = true
@@ -294,7 +298,7 @@ func (s *Server) windUp(t *thing, a *creature.Attack, p *player) {
 	b := t.brain
 	area, facing := a.Area(t.pos, p.pos)
 	b.attack, b.start, b.from, b.area = a, s.now, t.pos, area
-	b.landed, b.closed, b.carved, b.in = false, false, false, nil
+	b.landed, b.closed, b.carves, b.in = false, false, 0, nil
 	b.way = [2]float64{math.Cos(facing), math.Sin(facing)}
 	b.toArea = flat(area.At, t.pos)
 	for _, o := range s.spar.players {

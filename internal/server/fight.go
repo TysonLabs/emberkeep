@@ -137,6 +137,17 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Seed: r.Seed})
 }
 
+// roll is a player's dodge roll starting (#202). It cancels every blow of
+// the player whose hit has not landed: the blow lands nothing and carves
+// nothing, and the others are told, so no game shows its hit. A blow that
+// has landed is not undone.
+func (s *Server) roll(p *player) {
+	for _, b := range p.blows {
+		s.tell(p, proto.BlowCancelled{Who: p.number, Seed: b.seed})
+	}
+	p.blows = nil
+}
+
 // Tick lets time pass on the server: dt seconds since the last Tick. The
 // blows whose hit moment has come land.
 func (s *Server) Tick(dt float64) {

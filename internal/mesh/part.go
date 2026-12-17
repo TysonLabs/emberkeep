@@ -29,9 +29,13 @@ type partFace struct {
 // that can be seen. cell is the block's place in its chunk and origin is
 // the chunk's place in the world, both in blocks.
 //
-// A face on the outside of the block keeps the block's own texture there. A
-// face that was inside the block shows what the block is made of: the
-// texture of its underside, so the inside of a grass block is earth.
+// A face on the outside of the block that meets air or water keeps the
+// block's own texture there. Any other face shows only because a carve or
+// a chip laid it bare: a face that was inside the block, or one that meets
+// a gap in the block beside it. It shows what the block is made of
+// (world.BlockID.Exposed): the inside of a grass block is earth, and that
+// of sand, dirt and stone their own tile a little darker or lighter
+// (data/effects/carve.json).
 //
 // Faces that lie side by side in one plane, with the same texture and the
 // same colour, are joined into one rectangle, as large as it goes (a greedy
@@ -121,8 +125,8 @@ func (m *Mesh) partFace(w *world.World, b world.BlockID, p *world.Part, s *side,
 	} else if !partFaceVisible(w, at[0]+s.offset[0], at[1]+s.offset[1], at[2]+s.offset[2], (nx+n)%n, (ny+n)%n, (nz+n)%n) {
 		return partFace{}
 	}
-	tile := b.Tile(world.FaceBottom)
-	if outer {
+	tile := b.Exposed()
+	if outer && !w.At(at[0]+s.offset[0], at[1]+s.offset[1], at[2]+s.offset[2]).Opaque() {
 		tile = b.Tile(s.face)
 	}
 	return partFace{shown: true, tile: tile, colour: shade(s, vec{

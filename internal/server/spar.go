@@ -239,7 +239,8 @@ func (s *Server) sparRequest(p *player, act int) {
 }
 
 // startRun starts a new run from wave 1 for some players in the grounds.
-// A run that was on the end screen is over.
+// A run that was on the end screen is over, and the carved ground grows
+// back.
 func (s *Server) startRun(players []*player) {
 	s.runs++
 	waves := 3
@@ -251,10 +252,13 @@ func (s *Server) startRun(players []*player) {
 		p.resetVitals()
 	}
 	if old := s.spar; old != nil {
-		// The run on the end screen is over: its ground grows back.
+		// The run on the end screen is over.
 		s.clearFoes(old)
-		s.tellCarving(s.carving.HealAll(s.now))
 	}
+	// Every run starts on clean ground: every carve in the grounds grows
+	// back, those of practice outside a run too, so nobody reads an old
+	// crater as part of a new attack (#203).
+	s.tellCarving(s.carving.HealAll(s.now))
 	s.spar = r
 	if !s.dummy.hidden {
 		// The target to practise on is out of the way, at once.

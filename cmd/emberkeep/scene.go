@@ -212,6 +212,7 @@ type scene struct {
 	placedN  int32
 	mist     int32
 	atlas    rl.Texture2D
+	tint     carving.Tint   // paints the atlas again when -data changes the tints of carved faces
 	chunks   []drawn        // in the order they first arrived
 	where    map[[3]int]int // chunk coordinates to its place in chunks
 	faces    int            // faces on the graphics card, for the overlay
@@ -225,7 +226,8 @@ type scene struct {
 
 // newScene loads the block atlas. The window must be open.
 func newScene() (*scene, error) {
-	image := rl.NewImageFromImage(atlas.Image())
+	painted, tint := carving.Atlas()
+	image := rl.NewImageFromImage(painted)
 	texture := rl.LoadTextureFromImage(image)
 	rl.UnloadImage(image)
 	if texture.ID == 0 {
@@ -264,6 +266,7 @@ func newScene() (*scene, error) {
 		placedN:  rl.GetShaderLocation(shader, "placedCount"),
 		mist:     rl.GetShaderLocation(shader, "mist"),
 		atlas:    texture,
+		tint:     tint,
 		where:    map[[3]int]int{},
 	}
 	return s, nil
@@ -424,6 +427,8 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		s.shadowed = true
 	}
 	figure.CastShadow(who)
+	// Design's -data may have changed the tints of carved faces.
+	s.tint.Keep(&s.atlas)
 	shader := s.material.Shader
 	rl.SetShaderValue(shader, s.fogColor, []float32{float32(f.color.R) / 255, float32(f.color.G) / 255, float32(f.color.B) / 255}, rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, s.fogRange, []float32{f.start, f.end, f.most}, rl.ShaderUniformVec3)

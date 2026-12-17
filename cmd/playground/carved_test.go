@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"math/bits"
 	"strings"
 	"testing"
 
@@ -27,20 +28,20 @@ func TestCarvedSheetClocksFollowTheShownMoment(t *testing.T) {
 		if c.act != nil && c.clock != c.since {
 			t.Errorf("attack cell at %.3f s draws carved ground at %.3f s", c.since, c.clock)
 		}
-		after = after || c.clock >= src.at
+		after = after || c.clock >= src.at[0]
 	}
 	if !after {
 		t.Fatal("the attack sheet has no carved-ground frame at or after the hit")
 	}
 
-	at, _, err := (request{kind: "motion", motion: "attack", at: []string{fmt.Sprintf("%.0f", src.at*1000)}}).attackAtCells(k)
+	at, _, err := (request{kind: "motion", motion: "attack", at: []string{fmt.Sprintf("%.0f", src.at[0]*1000)}}).attackAtCells(k)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(at) != 1 {
 		t.Fatalf("got %d picked attack cells, want 1", len(at))
 	}
-	if at[0].clock != at[0].since || at[0].clock < src.at {
+	if at[0].clock != at[0].since || at[0].clock < src.at[0] {
 		t.Errorf("the picked hit cell has carve clock %.3f and attack time %.3f", at[0].clock, at[0].since)
 	}
 
@@ -77,7 +78,7 @@ func TestTheMovementsThatCarve(t *testing.T) {
 			}
 		}
 		src, ok := carveOf(k, c.motion)
-		if ok != c.ok || (ok && (src.hit.Move != c.move || src.at <= 0)) {
+		if ok != c.ok || (ok && (src.hit.Move != c.move || len(src.at) == 0 || src.at[0] <= 0)) {
 			t.Errorf("%s %s: %+v, %v", c.kind, c.motion, src, ok)
 		}
 	}
@@ -106,7 +107,7 @@ func TestCarvedAsksForWhatCarves(t *testing.T) {
 			t.Errorf("%+v %s: %v", c.spec, c.motion, err)
 		case c.says != "" && (err == nil || !strings.Contains(err.Error(), c.says)):
 			t.Errorf("%+v %s: got %v, want an error saying %q", c.spec, c.motion, err, c.says)
-		case c.spec.regrow && err == nil && (src.hit.Move != carve.Slam || src.at < 1e9):
+		case c.spec.regrow && err == nil && (src.hit.Move != carve.Slam || src.at[0] < 1e9):
 			t.Errorf("regrow grows back from %+v: want slams before the start", src)
 		}
 	}
@@ -118,8 +119,10 @@ func TestCarvedAsksForWhatCarves(t *testing.T) {
 // depth overlay has a square for each carved column.
 func TestTheStageIsCarvedAsTheGroundsCarve(t *testing.T) {
 	src, _ := carveOf(nil, "slam")
-	none, first, _ := carvedWorlds(world.Sand, src, 0, 7, false)
-	before, after, ground := carvedWorlds(world.Sand, src, 2, 7, false)
+	s0, _ := carvedWorlds(world.Sand, src, 0, 7, false)
+	none, first := s0[0], s0[1]
+	s2, ground := carvedWorlds(world.Sand, src, 2, 7, false)
+	before, after := s2[0], s2[1]
 	columns := func(w *world.World) (n int) {
 		for _, b := range carvedBlocks(w) {
 			top, second := w.TopLayers(b[0], b[1], b[2])
@@ -151,7 +154,8 @@ func TestTheStageIsCarvedAsTheGroundsCarve(t *testing.T) {
 	if protectedOverlay(ground).VertexCount() != 0 {
 		t.Error("without -protected some blocks show as protected")
 	}
-	_, guarded, g := carvedWorlds(world.Sand, src, 2, 7, true)
+	sg, g := carvedWorlds(world.Sand, src, 2, 7, true)
+	guarded := sg[1]
 	if top, _ := guarded.TopLayers(dummy[0], dummy[1], dummy[2]); top != 0 || !g.Protected(dummy[0], dummy[1], dummy[2]) {
 		t.Errorf("with -protected the dummy's place carved: top %x", top)
 	}
@@ -187,5 +191,51 @@ func TestTheCrackRingFollowsTheStagesCrater(t *testing.T) {
 	}
 	if (preview{}).carvedSurface(pose.Motions["slam"]) != nil {
 		t.Error("a surface with no carved ground")
+	}
+}
+
+// TestTheStagesFurrowGrows: on the stage the Cinderhound's furrow grows as
+// the server carves it: from its hit, in a step for each time, each step
+// further along, and whole at the last, 300 ms after the hit. The prior
+// hits are whole before the attack starts.
+func TestTheStagesFurrowGrows(t *testing.T) {
+	src, ok := carveOf(creature.Cinderhound, "attack")
+	if !ok {
+		t.Fatal("the Cinderhound attack does not carve")
+	}
+	a := creature.Cinderhound.Attack
+	if len(src.at) != 4 || src.at[0] != a.WindUp || math.Abs(src.at[3]-(a.WindUp+0.3)) > 1e-9 {
+		t.Fatalf("the furrow lands at %v: want 4 steps from the hit at %.3f s to 300 ms later", src.at, a.WindUp)
+	}
+	if src.landed(src.at[0]-0.001) != 0 || src.landed(src.at[1]) != 2 || src.landed(10) != 4 {
+		t.Error("the steps landed are counted wrong")
+	}
+	count := func(w *world.World) (n int) {
+		for _, b := range carvedBlocks(w) {
+			top, _ := w.TopLayers(b[0], b[1], b[2])
+			n += bits.OnesCount64(top)
+		}
+		return n
+	}
+	stages, _ := carvedWorlds(world.Sand, src, 0, 7, false)
+	if len(stages) != 5 || count(stages[0]) != 0 {
+		t.Fatalf("%d stages, %d columns before the hit", len(stages), count(stages[0]))
+	}
+	for i := 1; i < len(stages); i++ {
+		if count(stages[i]) <= count(stages[i-1]) {
+			t.Errorf("step %d carves no more than step %d: %d columns", i, i-1, count(stages[i]))
+		}
+	}
+	// The last is the whole furrow, as one hit carves it.
+	whole := src
+	whole.at = whole.at[:1]
+	one, _ := carvedWorlds(world.Sand, whole, 0, 7, false)
+	if !one[1].Same(stages[4]) {
+		t.Error("the steps together are not the whole furrow")
+	}
+	// With prior hits, the floor before the attack has whole furrows.
+	prior, _ := carvedWorlds(world.Sand, src, 1, 7, false)
+	if !prior[0].Same(stages[4]) {
+		t.Error("a prior hit's furrow is not whole before the attack")
 	}
 }

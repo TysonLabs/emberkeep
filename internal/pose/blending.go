@@ -37,6 +37,9 @@ const (
 	FadeStand = "stand"
 	// FadeWalk is the body moving on foot: a walk, a run or a sprint.
 	FadeWalk = "walk"
+	// FadeRoll is a dodge roll taking over the action that is going: it
+	// is a crossfade's to only.
+	FadeRoll = "roll"
 	// FadeAny matches any name.
 	FadeAny = "*"
 	// maskDefault is the mask of a clip with no mask of its own.
@@ -134,8 +137,8 @@ func readBlending(b []byte, clips map[string]*Action) (*Blending, error) {
 		switch {
 		case !known(c.From):
 			return nil, fmt.Errorf("%s: from %q: a clip, %q, %q or %q", at, c.From, FadeStand, FadeWalk, FadeAny)
-		case !known(c.To):
-			return nil, fmt.Errorf("%s: to %q: a clip, %q, %q or %q", at, c.To, FadeStand, FadeWalk, FadeAny)
+		case !known(c.To) && c.To != FadeRoll:
+			return nil, fmt.Errorf("%s: to %q: a clip, %q, %q, %q or %q", at, c.To, FadeStand, FadeWalk, FadeRoll, FadeAny)
 		case c.From == c.To && (c.From == FadeStand || c.From == FadeWalk):
 			return nil, fmt.Errorf("%s: from %s to %s is no change", at, c.From, c.To)
 		case math.IsNaN(c.MS) || c.MS < 0 || c.MS > maxFadeMS:

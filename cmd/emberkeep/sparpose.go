@@ -94,6 +94,7 @@ func downPose(p pose.Pose, share, sway float64) pose.Pose {
 	to(&p.Lean, -downTilt)
 	to(&p.Tumble, 0)
 	to(&p.Wrist, 0)
+	to(&p.BladeEdge, 0)
 	to(&p.ChestTwist, 0)
 	to(&p.ChestLean, 0)
 	to(&p.ChestRoll, 0)

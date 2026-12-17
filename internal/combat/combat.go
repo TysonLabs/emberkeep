@@ -172,6 +172,15 @@ func (f *Fighter) Use(free bool) (*Skill, int) {
 	return &f.weapon.Skills[n-1], n
 }
 
+// Refund takes back the wait of a skill, by its place from 1, whose blow
+// was cancelled before its hit: a dodge roll cancels it (#202), and a
+// skill whose hit lands nothing costs no wait.
+func (f *Fighter) Refund(n int) {
+	if f.weapon != nil && n >= 1 && n <= len(f.waits) {
+		f.waits[n-1] = 0
+	}
+}
+
 // Waiting gives how long a skill, by its place from 1, has still to wait,
 // in seconds and as a share of its whole wait from 0 to 1.
 func (f *Fighter) Waiting(n int) (left, share float64) {

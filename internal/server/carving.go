@@ -80,9 +80,10 @@ func (s *Server) carveBlow(p *player, b blow) {
 	}, b.seed))
 }
 
-// carveAt gives when an attack carves, in seconds from the start of its
-// wind-up: a leap at its hit, as it lands; an attack that travels down a
-// strip when its travel ends, as the skid or the roll comes to rest.
+// carveAt gives when an attack carves at once, in seconds from the start of
+// its wind-up: a leap at its hit, as it lands; an attack that travels down
+// a strip when its travel ends, as the roll comes to rest. A move that
+// grows starts at its hit instead (carveTimes).
 func carveAt(a *creature.Attack) float64 {
 	if a.Form == combat.Circle || len(a.Path) == 0 {
 		return a.WindUp
@@ -90,15 +91,31 @@ func carveAt(a *creature.Attack) float64 {
 	return max(a.WindUp, a.Path[len(a.Path)-1].At)
 }
 
-// carveAttack carves the ground of a creature's attack, whether or not it
-// hit a player.
-func (s *Server) carveAttack(t *thing, at float64) {
+// carveTimes gives when an attack carves, in seconds from the start of its
+// wind-up: once at carveAt, or for a move that grows (the Cinderhound's
+// furrow) in steps from its hit (carve.Rules.Times). None for an attack
+// that does not carve.
+func (s *Server) carveTimes(a *creature.Attack) []float64 {
+	move, ok := carveMoves[a.ID]
+	if !ok {
+		return nil
+	}
+	return s.carving.Rules().Times(move, a.WindUp, carveAt(a))
+}
+
+// carveAttack does step (from 1) of the steps of a creature's attack's
+// carve, at a moment, whether or not it hit a player. Each step is a
+// Carved event of its own.
+func (s *Server) carveAttack(t *thing, step, steps int, at float64) {
 	b := t.brain
 	move, ok := carveMoves[b.attack.ID]
 	if !ok {
 		return
 	}
 	h := carve.Hit{Move: move, Facing: math.Atan2(b.way[1], b.way[0])}
+	if steps >= 2 {
+		h.Step, h.Steps = step, steps
+	}
 	if b.attack.Form == combat.Circle {
 		h.Origin = [3]float64{b.area.At[0], groundsFloor, b.area.At[2]}
 	} else {

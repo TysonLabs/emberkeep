@@ -137,11 +137,12 @@ func (c *clip) advance(mo *moment, at, dt float64) {
 			c.fx.dodge(mo, false)
 		}
 	}
-	// The swing lays its trail from its blade (#204).
+	// The swing lays its trail from its blade (#204), and stops with the
+	// tuck of a dodge roll that takes it over (#202).
 	if c.fx.blade != nil {
 		act, _, _, since := mo.anim.Acting()
 		low, tip, ok := c.fx.blade(mo.anim.Pose())
-		mo.trail.Follow(dt, ok && act != nil && !heavy(act) && act.ShowsHit() && impact.TrailLays(since), low, tip)
+		mo.trail.Follow(dt, ok && act != nil && !heavy(act) && act.ShowsHit() && impact.TrailLays(since) && !mo.anim.Tucked(), low, tip)
 	}
 	mo.thrown.Pass(dt)
 	mo.glows.Pass(dt)
@@ -368,6 +369,9 @@ func (c *clip) phaseAt(t float64) (phase string, hit bool) {
 	// asks for it. Playing passes it between frames; the viewer shows HIT
 	// on the frame that crossed it (see hitBetween).
 	hit = a.ShowsHit() && math.Abs(into-a.HitTime()) < nearly
+	if hit && c.m.RollCancels() {
+		return "cancelled", false // a dodge roll took the blow over before its hit (#202)
+	}
 	return a.PhaseAt(acted + nearly).String(), hit
 }
 
@@ -375,7 +379,7 @@ func (c *clip) phaseAt(t float64) (phase string, hit bool) {
 // later than to: a frame of playing that crossed it.
 func (c *clip) hitBetween(from, to float64) bool {
 	a := c.m.Act
-	if a == nil || !a.ShowsHit() || !(to > from) {
+	if a == nil || !a.ShowsHit() || !(to > from) || c.m.RollCancels() {
 		return false
 	}
 	start, _ := c.cycle(from)
