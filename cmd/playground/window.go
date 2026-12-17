@@ -787,10 +787,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		var act *pose.Action // what it is in the middle of, and for how long
 		var since float64
 		if m.Kind != nil {
-			f, err = focusKind("body", m.Kind)
-			if v.telegraph && m.Kind.Attack != nil {
-				f = telegraphFocus(m.Kind, float64(rl.GetScreenWidth())/float64(max(1, rl.GetScreenHeight())))
-			}
+			f = creatureFocus(m.Kind, v.motions[v.motion], float64(rl.GetScreenWidth())/float64(max(1, rl.GetScreenHeight())))
 			var lift float64
 			v.stance, lift = v.beast.Stance(v.stance)
 			who.Stance, who.Lift, who.X, who.Squash = v.stance, lift, float32(v.beast.Shift()), float32(v.beast.Squash())

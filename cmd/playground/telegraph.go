@@ -46,19 +46,38 @@ func attackReach(a *creature.Attack) float64 {
 	return math.Max(a.Length, leapOf(a)+1)
 }
 
+// attackFar is the furthest part of an attack preview: its ground, the
+// creature after its travel, or the open cue circling over it.
+func attackFar(k *creature.Kind) float64 {
+	travel := leapOf(k.Attack)
+	return max(attackReach(k.Attack), travel+k.Long/2, travel+k.Over[0]+figure.StarPath+figure.StarOutline)
+}
+
 // telegraphRise is how high the camera stands to see a telegraph, as a
 // share of its distance: well above it, as the game's camera is.
 const telegraphRise = 0.8
 
-// telegraphFocus is the space to show a creature and its telegraph in,
-// in a picture aspect times as wide as it is high: from the creature's
-// tail to the far end of its attack, with a little room round them.
-func telegraphFocus(k *creature.Kind, aspect float64) focus {
+// attackFocus is the space to show a creature through its attack, and
+// its telegraph when asked, in a picture aspect times as wide as it is
+// high: from the creature's tail to the far end of its attack, with a
+// little room round them.
+func attackFocus(k *creature.Kind, aspect float64) focus {
 	f, _ := focusKind("body", k)
-	back, far := k.Long/2, attackReach(k.Attack)
+	back, far := k.Long/2, attackFar(k)
 	f.along = (far - back) / 2
 	wide := (far + back) * 1.15
 	f.span = math.Max(f.span, wide/math.Max(aspect, 0.25))
+	return f
+}
+
+// creatureFocus gives the space for one creature movement. An attack is
+// framed over its whole forward path; another movement stays at the
+// creature's middle.
+func creatureFocus(k *creature.Kind, motion string, aspect float64) focus {
+	if creature.Motions[motion].Attack {
+		return attackFocus(k, aspect)
+	}
+	f, _ := focusKind("body", k)
 	return f
 }
 

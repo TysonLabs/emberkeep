@@ -26,7 +26,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-const atUsage = "with -motion, and -out for a sheet or -snap for the window's pictures: the moments to show, by name (start, windup, hit, strike, end) or in ms from the start, split by commas"
+const atUsage = "with -motion, and -out for a sheet or -snap for the window's pictures: the moments to show, by name (start, windup, hit, strike, end; for a creature: start, travel, hit, recover, end) or in ms from the start, split by commas"
 
 // checkTelegraphSheetOptions enforces that -telegraphs is a standalone
 // sheet. given is the set of flags the caller explicitly supplied; defaults
@@ -258,13 +258,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		if err = checkCreatureOptions(kind, part, held, r.fx.on); err != nil {
 			return err
 		}
-		f, _ = focusKind(part, kind) // checked just above
-		if r.kind == "motion" && creature.Motions[r.motion].Attack {
-			f = f.wider(actionRoom) // room for the attack and the ground it reaches
-		}
-		if r.telegraph {
-			f = telegraphFocus(kind, float64(cellW)/float64(cellH))
-		}
+		f = creatureFocus(kind, r.motion, float64(cellW)/float64(cellH))
 	} else {
 		if r.telegraph {
 			return checkTelegraph(nil, r.motion)

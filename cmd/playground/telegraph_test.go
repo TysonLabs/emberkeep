@@ -167,16 +167,34 @@ func TestTheTelegraphSheetRejectsOtherOptions(t *testing.T) {
 	}
 }
 
-// The telegraph's picture holds the creature's tail and the far end of
-// its attack's ground.
-func TestTheTelegraphFocusHoldsTheAttack(t *testing.T) {
+// An attack picture, with or without its telegraph, holds the creature's
+// tail, its whole travel, its stars and the far end of its ground.
+func TestTheAttackFocusHoldsTheAttack(t *testing.T) {
 	for _, k := range creature.Kinds {
 		for _, aspect := range []float64{0.75, 1.6} {
-			f := telegraphFocus(k, aspect)
+			f := attackFocus(k, aspect)
 			half := f.span * aspect / 2
-			if f.along-half > -k.Long/2 || f.along+half < attackReach(k.Attack) {
+			if f.along-half > -k.Long/2 || f.along+half < attackFar(k) {
 				t.Errorf("%s at %v wide: the picture shows %v to %v", k.Name, aspect, f.along-half, f.along+half)
 			}
+			ordinary := creatureFocus(k, "attack", aspect)
+			if ordinary != f {
+				t.Errorf("%s's ordinary attack focus is %+v, want %+v", k.Name, ordinary, f)
+			}
+		}
+	}
+	if got, want := creatureFocus(creature.Cinderhound, "walk", 0.75), func() focus {
+		f, _ := focusKind("body", creature.Cinderhound)
+		return f
+	}(); got != want {
+		t.Errorf("a walk's focus is %+v, want %+v", got, want)
+	}
+}
+
+func TestAtHelpNamesCreatureAttackMoments(t *testing.T) {
+	for _, name := range attackMoments {
+		if !strings.Contains(atUsage, name) {
+			t.Errorf("-at help does not name the creature moment %q: %s", name, atUsage)
 		}
 	}
 }

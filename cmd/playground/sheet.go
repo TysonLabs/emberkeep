@@ -75,11 +75,6 @@ func focusOn(part string, b pose.Body) (focus, error) {
 	return focus{}, fmt.Errorf("-focus must be one of %s", strings.Join(focusNames, ", "))
 }
 
-// actionRoom is how much more space the picture of an action shows than
-// the picture of a body: a swing and the ground it reaches go well past the
-// body.
-const actionRoom = 1.5
-
 // swingRoom is the same for an action of a person: a swing reaches 4.5
 // blocks, and a shield slam 6.
 const swingRoom = 2.6
