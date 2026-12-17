@@ -7,6 +7,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	hitglow "github.com/TysonLabs/emberkeep/cmd/internal/glow"
+	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
@@ -329,8 +330,7 @@ func (g *grid) mesh() rl.Mesh {
 		return rl.Mesh{}
 	}
 	m := rl.Mesh{VertexCount: int32(len(pos) / 3), TriangleCount: int32(len(pos) / 9), Vertices: &pos[0], Normals: &nrm[0], Colors: &col[0]}
-	rl.UploadMesh(&m, false)
-	m.Vertices, m.Normals, m.Colors = nil, nil, nil
+	gpumesh.Upload(&m)
 	return m
 }
 
@@ -1262,9 +1262,6 @@ func (v *voxParts) unload() {
 		all = append(all, &v.bones[i])
 	}
 	for _, m := range all {
-		if m.VertexCount > 0 {
-			rl.UnloadMesh(m)
-		}
-		*m = rl.Mesh{}
+		gpumesh.Free(m)
 	}
 }

@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
+	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
@@ -321,10 +322,7 @@ func (s *scene) held() int {
 // free takes one chunk's meshes off the graphics card.
 func (s *scene) free(d *drawn) {
 	for _, m := range []*rl.Mesh{&d.opaque, &d.water} {
-		if m.VertexCount > 0 {
-			rl.UnloadMesh(m)
-		}
-		*m = rl.Mesh{}
+		gpumesh.Free(m)
 	}
 	s.faces -= d.faces
 	d.faces = 0
@@ -405,9 +403,7 @@ func upload(m *mesh.Mesh) rl.Mesh {
 		Texcoords:     &m.UVs[0],
 		Colors:        &m.Colors[0],
 	}
-	rl.UploadMesh(&gpu, false)
-	// The graphics card has its own copy now. Drop ours so it can be freed.
-	gpu.Vertices, gpu.Texcoords, gpu.Colors = nil, nil, nil
+	gpumesh.Upload(&gpu) // the graphics card has the only copy now
 	return gpu
 }
 
