@@ -189,13 +189,15 @@ func (c *clip) length() float64 {
 }
 
 // cycle gives when the playing a time falls in began, and how far into
-// it the time is.
+// it the time is. A time nearly at the end of a playing is the next one's
+// start: nearly is in seconds, so a long loop (Ready's 2.4 s) does not
+// wrap a time just inside its end.
 func (c *clip) cycle(t float64) (start, into float64) {
 	if c.period == 0 {
 		return 0, t
 	}
 	p := c.length()
-	n := math.Floor(t/p + nearly)
+	n := math.Floor((t + nearly) / p)
 	return n * p, t - n*p
 }
 

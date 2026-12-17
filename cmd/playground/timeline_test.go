@@ -117,16 +117,16 @@ func TestARepeatDoesNotStopAnActionStillInProgress(t *testing.T) {
 func TestAStanceCycleKeepsItsExactMillisecondLength(t *testing.T) {
 	was := pose.Ready.State()
 	t.Cleanup(func() { pose.Ready.SetState(was) })
-	if err := pose.Ready.EndAt(0.803); err != nil {
+	if err := pose.Ready.EndAt(1.803); err != nil {
 		t.Fatal(err)
 	}
 	c := newClip(pose.Motions["ready"], pose.Standard)
-	if got := c.length(); got != 0.803 {
-		t.Fatalf("the 803 ms stance has a %v s time-line cycle", got)
+	if got := c.length(); got != 1.803 {
+		t.Fatalf("the 1803 ms stance has a %v s time-line cycle", got)
 	}
-	start, into := c.cycle(0.805)
-	if math.Abs(start-0.803) > nearly || math.Abs(into-0.002) > nearly {
-		t.Errorf("at 805 ms the editor is in the loop from %v, at %v; want 803 and 2 ms", start, into)
+	start, into := c.cycle(1.805)
+	if math.Abs(start-1.803) > nearly || math.Abs(into-0.002) > nearly {
+		t.Errorf("at 1805 ms the editor is in the loop from %v, at %v; want 1803 and 2 ms", start, into)
 	}
 }
 

@@ -415,3 +415,61 @@ func TestACancelledSkillCostsNoWait(t *testing.T) {
 	var none Fighter
 	none.Refund(1)
 }
+
+// The blows keep design's timing with the melee v2 clips (#232): at 60
+// frames a second the Swing's hit lands at 332 ms and the body is back
+// in Ready at 660 ms, and the Shield slam's hit lands at 362 ms and it
+// ends at 800 ms. The server's hit moment (Act.HitTime) and the game's
+// (Act.Lands, frame by frame) come from the same clip, so they are the
+// same. Damage, reach, shape and the slam's wait do not change.
+func TestTheBlowsKeepTheirTiming(t *testing.T) {
+	const frame = 1.0 / 60
+	for _, c := range []struct {
+		skill        *Skill
+		hitMs, endMs float64
+		harm         int
+		reach, wait  float64
+	}{
+		{&SwordAndShield.Basic, 332, 660, 10, 4.5, 0},
+		{&SwordAndShield.Skills[0], 362, 800, 25, 6, 6},
+	} {
+		a := c.skill.Act
+		if got := a.HitTime() * 1000; math.Abs(got-c.hitMs) > 1e-9 {
+			t.Errorf("%s: the hit is at %v ms, want %v", c.skill.Name, got, c.hitMs)
+		}
+		if got := a.Length() * 1000; math.Abs(got-c.endMs) > 1e-9 {
+			t.Errorf("%s: it ends at %v ms, want %v", c.skill.Name, got, c.endMs)
+		}
+		if c.skill.Harm != c.harm || math.Abs(SwordAndShield.Reach(c.skill)-c.reach) > 1e-9 || c.skill.Wait != c.wait {
+			t.Errorf("%s: harm %d, reach %v, wait %v", c.skill.Name, c.skill.Harm, SwordAndShield.Reach(c.skill), c.skill.Wait)
+		}
+		// The game steps its animator a frame at a time: the hit lands
+		// once, in the first frame at or after the hit moment, and the
+		// action is over in the first frame at or after its end.
+		var an pose.Animator
+		in := pose.Input{Ground: true, Ready: true}
+		if !an.Start(a) {
+			t.Fatalf("%s does not start", c.skill.Name)
+		}
+		lands, landed, ended := 0, -1, -1
+		for f := 1; f <= 60 && ended < 0; f++ {
+			_, _, _, was := an.Acting()
+			an.Advance(in, frame)
+			act, _, _, now := an.Acting()
+			if act == nil {
+				ended = f
+				now = a.Length()
+			}
+			if a.Lands(was, now) {
+				lands++
+				landed = f
+			}
+		}
+		if want := int(math.Ceil(c.hitMs / 1000 / frame)); lands != 1 || landed != want {
+			t.Errorf("%s: the hit landed %d times, in frame %d; want once, in frame %d", c.skill.Name, lands, landed, want)
+		}
+		if want := int(math.Ceil(c.endMs/1000/frame - 1e-9)); ended != want {
+			t.Errorf("%s: over in frame %d, want %d", c.skill.Name, ended, want)
+		}
+	}
+}

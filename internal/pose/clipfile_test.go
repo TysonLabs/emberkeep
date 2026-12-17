@@ -10,6 +10,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -250,8 +251,15 @@ func TestTheClipFilesPlayAsTheGameDid(t *testing.T) {
 	}
 }
 
+// designOrder are the clip files copied byte for byte from design's
+// final review (#232). They keep design's joint order and have no
+// newline at the end, so a Save writes them in the writer's order; what
+// they hold reads back the same.
+var designOrder = map[string]bool{"slash.json": true, "slam.json": true, "ready.json": true}
+
 // Each built-in clip file reads and writes back to the same bytes, so the
-// playground's Save changes only what was changed.
+// playground's Save changes only what was changed. A file in design's own
+// order writes the same clip, and that writes back to the same bytes.
 func TestClipFilesWriteBackTheSame(t *testing.T) {
 	names, _ := filepathGlob()
 	if len(names) != len(Clips()) {
@@ -266,7 +274,18 @@ func TestClipFilesWriteBackTheSame(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := WriteClip(a); !bytes.Equal(got, b) {
+		got := WriteClip(a)
+		if designOrder[n] {
+			again, err := ReadClip(n, got)
+			if err != nil {
+				t.Fatalf("%s as written: %v", n, err)
+			}
+			if !bytes.Equal(WriteClip(again), got) || !reflect.DeepEqual(again, a) {
+				t.Errorf("%s does not read back the same clip from what Save writes", n)
+			}
+			continue
+		}
+		if !bytes.Equal(got, b) {
 			t.Errorf("%s does not write back the same:\n%s", n, got)
 		}
 	}
@@ -314,9 +333,9 @@ func TestAWrongClipFileIsRefused(t *testing.T) {
 		{"a field twice", swap(`"layer": "upper",`, `"layer": "upper", "layer": "upper",`), "twice"},
 		{"a joint twice", swap(`"Twist":`, `"Twist": 1, "Twist":`), "twice"},
 		{"a misspelled joint", swap(`"Twist":`, `"Twsit":`), "no joint"},
-		{"a leg shift past its range in an upper layer", swap(`"Twist":`, `"KneeR": -190, "Twist":`), "added to the movement"},
-		{"an arm across the body too far", swap(`"Twist":`, `"ArmOutL": -95, "Twist":`), "from -90"},
-		{"an elbow bent back", swap(`"ElbowR": `, `"ElbowR": -5, "ArmOutL": `), "from 0 to 180"},
+		{"a leg shift past its range in an upper layer", swap(`"joints": {}`, `"joints": {"KneeR": -190}`), "added to the movement"},
+		{"an arm across the body too far", swap(`"joints": {}`, `"joints": {"ArmOutL": -95}`), "from -90"},
+		{"an elbow bent back", swap(`"joints": {}`, `"joints": {"ElbowR": -5}`), "from 0 to 180"},
 		{"no wind-up", swap(`"windup_ms": 220,`, ``), "windup_ms"},
 		{"a wind-up of 0", swap(`"windup_ms": 220`, `"windup_ms": 0`), "above 0"},
 		{"the hit after the strike", swap(`"hit_ms": 332`, `"hit_ms": 400`), "not in the strike"},
@@ -343,9 +362,9 @@ func TestAKeyNameCanBeLeftOut(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	without := bytes.Replace(good, []byte("      \"name\": \"start\",\n"), nil, 1)
+	without := bytes.Replace(good, []byte("      \"name\": \"Ready\",\n"), nil, 1)
 	if bytes.Equal(without, good) {
-		t.Fatal("slash.json has no start key name")
+		t.Fatal("slash.json has no Ready key name")
 	}
 	a, err := ReadClip("slash.json", without)
 	if err != nil {

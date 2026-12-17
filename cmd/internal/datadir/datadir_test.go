@@ -407,7 +407,10 @@ func TestRigV2JointsAreReadAgain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	change(t, dir, "animation/slash.json", `"Wrist": -30`, `"Wrist": -30, "WristRoll": 40, "ChestTwist": -20, "ShoulderUpR": 10`)
+	// The slash's second key sets each already (#232): change their values.
+	change(t, dir, "animation/slash.json", `"WristRoll": 10,`, `"WristRoll": 40,`)
+	change(t, dir, "animation/slash.json", `"ChestTwist": 12,`, `"ChestTwist": -20,`)
+	change(t, dir, "animation/slash.json", `"ShoulderUpR": 15,`, `"ShoulderUpR": 10,`)
 	if read, err := settle(t, d); !read || err != nil {
 		t.Fatalf("not read: %v %v", read, err)
 	}
@@ -437,8 +440,9 @@ func TestTheBladeEdgeIsReadAgain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	change(t, dir, "animation/slash.json", `"Wrist": -30`, `"Wrist": -30, "BladeEdgeR": -150`)
-	change(t, dir, "animation/slash.json", `"Wrist": -54,`, `"Wrist": -54, "BladeEdgeR": 70,`)
+	// The second key, third person, and the second first-person key.
+	change(t, dir, "animation/slash.json", `"Wrist": 0,`, `"Wrist": 0, "BladeEdgeR": -150,`)
+	change(t, dir, "animation/slash.json", `"Wrist": -25,`, `"Wrist": -25, "BladeEdgeR": 70,`)
 	if read, err := settle(t, d); !read || err != nil {
 		t.Fatalf("not read: %v %v", read, err)
 	}

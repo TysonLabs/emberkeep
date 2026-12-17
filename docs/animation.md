@@ -15,16 +15,20 @@ actions and stances.
 
 | File | Clip |
 |---|---|
-| `slash.json` | The sword's sweep: the basic attack of the sword and shield |
+| `slash.json` | The sword's sweep: the basic attack of the sword and shield. Slash v2 (#232): a diagonal forehand cut, hips first. Wind-up 220 ms, strike 140 ms, recovery 300 ms; the hit at 332 ms, back to Ready at 660 ms |
 | `chop.json` | An overhead chop |
 | `thrust.json` | A thrust straight ahead |
 | `block.json` | The shield held up |
-| `slam.json` | The shield driven forward: the sword and shield's first skill |
+| `slam.json` | The shield driven forward: the sword and shield's first skill. Shield slam v2 (#232): coil, plant, slam, overshoot, settle. Wind-up 260 ms, strike 120 ms, recovery 420 ms; the hit at 362 ms, the end at 800 ms |
 | `cast.json` | A spell cast with both hands |
-| `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance") |
+| `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance"). Ready v2 (#232): a 2.4 s loop with a slow tilt of the blade |
 
 There is one file for each of these actions and stances. The game will not
-start if one is missing. A file with a name of its own is a new movement,
+start if one is missing. The slash, the slam and Ready are design's final
+melee v2 clips (#232), copied byte for byte from design's review; the
+server's hit moment and the game's come from the same file, so they are the
+same. In these three clips the left hand has no wrist joint: the shield
+stays square to the forearm. A file with a name of its own is a new movement,
 such as a wave, a hit reaction or a death: see "Adding a new movement".
 
 These files are for a person's joints. A creature's clips are in a
@@ -293,7 +297,8 @@ it to bring the edge in line with the path of a cut.
   `-data` folder at a save.
 - A clip that does not set it plays exactly as before: tests check every
   shipped clip and movement, at every frame in both views, and every
-  character.
+  character. The slash sets it since #232 (third person −20° at the hit,
+  first person −60°).
 - In `-onion paths` the tip path does not change when only `BladeEdgeR`
   changes; the red edge ticks turn.
 - There is no `BladeEdgeL`. The left hand holds a shield, which
@@ -308,7 +313,9 @@ character facing ahead) and at rest in first person (on the screen), and
 what the sword does. The numbers are for Ironbound's sword, turned 20°
 from the stand; a test measures them (`TestTheWristAxesTable` in
 `cmd/internal/figure`) in both views, at the stand and at 360 ms in the
-slash.
+slash with the wrist straight. With the wrist bent (`WristBend` or
+`WristSide` not 0), `ForearmRoll` and `WristRoll` move the fist a
+little too, as the fist is then off the forearm's line.
 
 | Joint | Turns about | Third person, standing | First person, at rest | The blade |
 |---|---|---|---|---|
@@ -331,6 +338,16 @@ front. The body takes it in fighting mode (the weapon out), standing or
 walking, and leaves it in the water, in the air and in a dodge roll. Other
 players' bodies take it when their weapon is out.
 
+**The loop plays only while the body stands still** (#232). While the body
+walks, runs or sprints, it holds the loop's first key, the still Ready,
+and the loop waits at its start. So the walk keeps a still Ready over its
+stride, and the tilt of the blade does not play. The change between the
+loop and the first key takes the crossfade between `ready` and `walk` in
+the blending file (150 ms), and the body standing still again plays the
+loop from its first key. This is code in the animator
+(`internal/pose/action.go`), not part of the clip, and it holds for any
+stance that loops.
+
 ```json
 {
   "$schema_version": 1,
@@ -344,7 +361,7 @@ players' bodies take it when their weapon is out.
 
 | Field | What it is |
 |---|---|
-| `loop` | `true`: the keys play round and round while the body is in the stance. It has no `phases` and no `hit_ms` |
+| `loop` | `true`: the keys play round and round while the body stands still; while it moves on foot, the stance holds its first key. It has no `phases` and no `hit_ms` |
 | `blend_ms` | How long the body takes to go into the stance and out of it, from 0 to 2000 |
 | `keys` | As in an action. The first is at 0; the last is the loop's length, and it should be the same pose as the first, so the loop has no jump |
 
@@ -354,7 +371,9 @@ from Ready and goes back to it, with no blend of its own. An attack that
 ends somewhere else fades back to Ready over the crossfade time, and while
 the body moves Ready's leg shifts give way to the stride (see "Layers and
 crossfades"). The shipped
-Ready is a still pose of two keys, a first guess for design to replace.
+Ready is design's Ready v2: keys at 0, 1200 and 2400 ms, in which the
+elbows, the chest and the sword wrist turn a little and back. Its first
+key is the still Ready.
 
 ## Layers and crossfades
 
@@ -552,6 +571,10 @@ order above, the keys in time order, each key's joints in the order of the
 table above, and two spaces for each level. Each number is written as
 short as it can be while reading back exactly as it was held. A test
 checks that reading each file and writing it back gives the same bytes.
+The slash, the slam and Ready are the exception: they are design's files
+as design wrote them (#232), with design's joint order and no newline at
+the end. A Save in the playground writes them in the order above; what
+they hold does not change.
 
 The first files hold the actions exactly as the code held them before.
 Their angles were in radians, so most have many decimals. A value typed in

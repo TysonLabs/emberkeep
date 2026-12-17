@@ -22,7 +22,7 @@ func posedRow(t *testing.T, v *viewer, name string) int {
 }
 
 func TestFirstPersonKeysArePosedAndKeyedApart(t *testing.T) {
-	v := posingSlash(t, 0.15)
+	v := posingSlash(t, 0.18) // between first-person keys
 	own := append([]pose.Key(nil), pose.Slash.Keys...)
 	fpKeys := len(pose.Slash.FP)
 	v.toggleTrack()

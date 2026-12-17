@@ -207,16 +207,16 @@ func TestWholeFileSaveKeepsASymbolicLink(t *testing.T) {
 }
 
 func TestTheMarksStopOnEachKey(t *testing.T) {
-	v := posingSlash(t, 0.3)
-	v.keyPose() // a key of the pose as it is, at 300 ms
+	v := posingSlash(t, 0.39)
+	v.keyPose() // a key of the pose as it is, at 390 ms, between the slash's own
 	if v.ed.noteBad {
 		t.Fatal(v.ed.note)
 	}
-	if got := v.clip.nextMark(0.25, false); math.Abs(got-0.3) > 1e-9 {
-		t.Errorf("] from 250 ms stops at %v, want the key at 0.3", got)
+	if got := v.clip.nextMark(0.37, false); math.Abs(got-0.39) > 1e-9 {
+		t.Errorf("] from 370 ms stops at %v, want the key at 0.39", got)
 	}
-	if got := v.clip.nextMark(0.33, true); math.Abs(got-0.3) > 1e-9 {
-		t.Errorf("[ from 330 ms stops at %v, want the key at 0.3", got)
+	if got := v.clip.nextMark(0.40, true); math.Abs(got-0.39) > 1e-9 {
+		t.Errorf("[ from 400 ms stops at %v, want the key at 0.39", got)
 	}
 }
 
@@ -267,7 +267,7 @@ func TestTheReadyStanceIsEditedAndSaved(t *testing.T) {
 func TestTheReadyReadoutHasLoopTiming(t *testing.T) {
 	v := posingIn(t, "ready", 0.5)
 	words := v.clipWords()
-	if len(words) != 2 || !strings.Contains(words[1], "loop 1000 ms; blend 150 ms; upper layer") {
+	if len(words) != 2 || !strings.Contains(words[1], "loop 2400 ms; blend 150 ms; upper layer") {
 		t.Fatalf("Ready readout: %q", words)
 	}
 	if strings.Contains(words[1], "hit") || strings.Contains(words[1], "strike") {
