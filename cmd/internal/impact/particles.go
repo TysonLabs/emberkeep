@@ -82,26 +82,27 @@ const (
 
 // particle is one thing thrown up.
 type particle struct {
-	kind     string
-	pos, vel [3]float64
-	floor    float64 // the height it lies at on the ground
-	gravity  float64
-	bounces  []float64 // shared with the emitter; never changed
-	bounced  int
-	axis     [3]float32
-	turn     float64 // degrees
-	spin     float64 // degrees a second
-	flutter  float64 // degrees a second a blade rocks, back and forth
-	phase    float64 // where in its rocking a blade starts
-	size     [3]float64
-	grow     [2]float64
-	rise     float64
-	colour   rl.Color // its own colour, its opacity in A
-	tail     rl.Color
-	age      float64 // seconds; below 0 it is still to come
-	life     float64
-	shrinkAt float64 // the age it starts to shrink at
-	forced   bool    // it is shrinking early, to make room under a cap
+	kind       string
+	pos, vel   [3]float64
+	floor      float64 // the height it lies at on the ground
+	gravity    float64
+	bounces    []float64 // shared with the emitter; never changed
+	bounced    int
+	axis       [3]float32
+	turn       float64 // degrees
+	spin       float64 // degrees a second
+	flutter    float64 // degrees a second a blade rocks, back and forth
+	phase      float64 // where in its rocking a blade starts
+	size       [3]float64
+	grow       [2]float64
+	rise       float64
+	colour     rl.Color // its own colour, its opacity in A
+	tail       rl.Color
+	age        float64 // seconds; below 0 it is still to come
+	life       float64
+	shrinkAt   float64 // the age it starts to shrink at
+	shrinkFrom float64 // its scale when this shrink began; 1 unless it was already shrinking
+	forced     bool    // it is shrinking early, to make room under a cap
 }
 
 // pool gives the pool a kind of thing is counted in.
@@ -287,24 +288,25 @@ func (e *Effects) make(r *rng, em *emitter, h Hit, at [3]float64) (p particle, s
 		half = 0
 	}
 	p = particle{
-		kind:     em.kind,
-		pos:      [3]float64{start[0], start[1] + half, start[2]},
-		vel:      [3]float64{c * out, up, s * out},
-		floor:    start[1] + half,
-		gravity:  em.gravity,
-		bounces:  em.bounces,
-		axis:     [3]float32{float32(ax), 1, float32(az)},
-		spin:     spin,
-		flutter:  em.flutter,
-		phase:    phase,
-		size:     em.size,
-		grow:     em.grow,
-		rise:     em.rise,
-		colour:   colour,
-		tail:     rl.NewColor(em.tail[0], em.tail[1], em.tail[2], 0),
-		age:      -delay,
-		life:     life,
-		shrinkAt: life - em.shrink,
+		kind:       em.kind,
+		pos:        [3]float64{start[0], start[1] + half, start[2]},
+		vel:        [3]float64{c * out, up, s * out},
+		floor:      start[1] + half,
+		gravity:    em.gravity,
+		bounces:    em.bounces,
+		axis:       [3]float32{float32(ax), 1, float32(az)},
+		spin:       spin,
+		flutter:    em.flutter,
+		phase:      phase,
+		size:       em.size,
+		grow:       em.grow,
+		rise:       em.rise,
+		colour:     colour,
+		tail:       rl.NewColor(em.tail[0], em.tail[1], em.tail[2], 0),
+		age:        -delay,
+		life:       life,
+		shrinkAt:   life - em.shrink,
+		shrinkFrom: 1,
 	}
 	if em.kind == kindDust {
 		p.vel = [3]float64{}
@@ -328,37 +330,62 @@ func (e *Effects) add(p particle) {
 		return
 	}
 	s := &e.parts[k]
+	e.fitPool(k, c, 1)
+	*s = append(*s, p)
+}
+
+// fitPool makes room live places and total places in a pool under its
+// current cap. This also reconciles particles already in the air after
+// the quality is lowered.
+func (e *Effects) fitPool(k, cap, room int) {
+	s := &e.parts[k]
+	if cap <= 0 {
+		*s = (*s)[:0]
+		return
+	}
 	live := 0
 	for i := range *s {
 		if !(*s)[i].forced {
 			live++
 		}
 	}
-	if live >= c {
-		shrink := tunedEmitters.CapShrinkMS / 1000
-		for i := range *s {
-			if q := &(*s)[i]; !q.forced {
-				q.forced = true
-				if q.age < 0 {
-					q.age = 0 // still to come: it never shows
-					q.life = 0
-				}
-				left := math.Min(q.life-q.age, shrink)
-				q.life = q.age + left
-				q.shrinkAt = q.age
-				break
-			}
+	wantLive := max(0, cap-room)
+	force := max(0, live-wantLive)
+	shrink := tunedEmitters.CapShrinkMS / 1000
+	for i := range *s {
+		if force == 0 {
+			break
 		}
+		q := &(*s)[i]
+		if q.forced {
+			continue
+		}
+		q.forced = true
+		force--
+		if q.age < 0 {
+			// It has not appeared yet. Keep its negative age so the draw
+			// path continues to skip it; Pass will discard it before it
+			// can appear.
+			q.life = 0
+			continue
+		}
+		q.shrinkFrom = q.scale()
+		left := math.Min(q.life-q.age, shrink)
+		q.life = q.age + left
+		q.shrinkAt = q.age
 	}
-	if len(*s) >= 2*c {
-		*s = append((*s)[:0], (*s)[len(*s)-2*c+1:]...)
+	wantTotal := max(0, 2*cap-room)
+	if len(*s) > wantTotal {
+		copy((*s)[:wantTotal], (*s)[len(*s)-wantTotal:])
+		*s = (*s)[:wantTotal]
 	}
-	*s = append(*s, p)
 }
 
 // passParts moves every thing on by dt seconds, and lets go of those over.
 func (e *Effects) passParts(dt float64) {
+	_, most := capsNow()
 	for k := range e.parts {
+		e.fitPool(k, most[k], 0)
 		keep := e.parts[k][:0]
 		for _, p := range e.parts[k] {
 			was := p.age
@@ -405,11 +432,15 @@ func (p *particle) move(dt float64) {
 // scale gives how large a thing is now, as a share of its size: whole,
 // then shrinking to nothing over its last moments, ease-in quad.
 func (p *particle) scale() float64 {
+	from := p.shrinkFrom
+	if from == 0 {
+		from = 1 // the useful zero value of particle starts whole
+	}
 	if p.age <= p.shrinkAt || p.life <= p.shrinkAt {
-		return 1
+		return from
 	}
 	u := math.Min(1, (p.age-p.shrinkAt)/(p.life-p.shrinkAt))
-	return 1 - u*u
+	return from * (1 - u*u)
 }
 
 // puffLook gives the frame of a puff now, from 0 to 3, its size in blocks

@@ -321,6 +321,75 @@ func TestPastTheCapTheOldestShrinkAway(t *testing.T) {
 	}
 }
 
+func TestForcingAnAlreadyShrinkingParticleDoesNotMakeItGrow(t *testing.T) {
+	t.Cleanup(func() { SetQuality(High) })
+	SetQuality(High)
+	var e Effects
+	// Four players each slamming four times a second fill the bits pool
+	// with twelve planks slams in 3/4 second. The oldest splinters have
+	// begun their natural shrink when the next slam needs their places.
+	for i := range 12 {
+		e.Emit(slamAt(uint32(i), world.Planks))
+		e.Pass(1.0 / 16)
+	}
+	oldest := &e.parts[poolBits][0]
+	if oldest.kind != kindSplinter || oldest.age <= oldest.shrinkAt {
+		t.Fatalf("the oldest bit is not a naturally shrinking splinter: %+v", oldest)
+	}
+	before := oldest.scale()
+	e.Emit(slamAt(13, world.Planks))
+	after := e.parts[poolBits][0].scale()
+	if after > before {
+		t.Fatalf("forcing the oldest particle to shrink changed its scale from %v to %v", before, after)
+	}
+}
+
+// At Off, a sand slam's ten delayed puffs are more than the pool's cap
+// of eight. Puffs removed before their delay ends must stay hidden until
+// Pass discards them: DrawThrown treats every puff of age zero as visible
+// and puffLook cannot choose a frame for a zero lifetime.
+func TestDelayedPuffsForcedOutByTheCapStayHidden(t *testing.T) {
+	t.Cleanup(func() { SetQuality(High) })
+	SetQuality(EffectsOff)
+	var e Effects
+	e.Emit(slamAt(1, world.Sand))
+	forced := 0
+	for _, p := range e.parts[poolPuffs] {
+		if !p.forced {
+			continue
+		}
+		forced++
+		if p.age >= 0 {
+			t.Fatalf("a delayed puff forced out by the cap is visible with age %v and life %v", p.age, p.life)
+		}
+	}
+	if forced != 2 {
+		t.Fatalf("%d delayed puffs forced out, want 2", forced)
+	}
+}
+
+// Changing the live setting from High to Low while debris is in the air
+// must apply Low's caps on the next frame, even if no other hit arrives.
+func TestLoweringQualityReconcilesParticlesAlreadyInTheAir(t *testing.T) {
+	t.Cleanup(func() { SetQuality(High) })
+	SetQuality(High)
+	var e Effects
+	for i := range 10 {
+		e.Emit(slamAt(uint32(i), world.Dirt))
+	}
+	SetQuality(Low)
+	e.Pass(1.0 / 60)
+	d, p, b := e.Live()
+	c := CapsOf(Low)
+	if d > c.Debris || p > c.Puffs || b > c.Bits {
+		t.Fatalf("after changing to Low, %d debris, %d puffs and %d bits remain live; caps are %+v", d, p, b, c)
+	}
+	ad, ap, ab := e.Count()
+	if ad > 2*c.Debris || ap > 2*c.Puffs || ab > 2*c.Bits {
+		t.Fatalf("after changing to Low, totals %d, %d, %d exceed twice the caps %+v", ad, ap, ab, c)
+	}
+}
+
 // TestFourPlayersSpammingSlamsKeepTheCaps runs four players slamming at
 // four times the fastest a slam can go, for ten seconds, and checks the
 // caps hold every frame.
