@@ -55,6 +55,13 @@ func RollFrom(act *Action) float64 {
 	return act.WindUp
 }
 
+// RollCancels says whether the movement is an action over a dodge roll
+// whose roll starts before the action's hit: the roll cancels the hit,
+// as it does in the game (#202).
+func (m Motion) RollCancels() bool {
+	return m.Through && m.Act != nil && m.Act.ShowsHit() && RollFrom(m.Act) < m.Act.HitTime()
+}
+
 // chainHold is how long a movement with neither an action nor a stance
 // plays before the next one of a chain, in seconds.
 const chainHold = 0.6

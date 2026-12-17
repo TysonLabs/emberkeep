@@ -602,6 +602,18 @@ allies only.
 **11. Dodge.** A dodge roll gets the player out of shapes. The dodge
 rules do not change. These rules define no invulnerability frames.
 
+**A roll cancels the player's own blow before its hit.** Decided 17
+December 2026 (#202, option b, approved by the owner). A player cannot
+start a blow during a roll, but can start a roll during a blow. A roll
+that starts before the blow's hit (the swing's at 332 ms, the shield
+slam's at 362 ms) cancels it: no harm, no effects, no hit-stop or shake,
+no carve and no light. A cancelled shield slam costs no wait: its 6 s
+wait is given back. A roll that starts after the hit changes nothing.
+The roll takes the whole body, arms included, crossfading out of the
+attack over 80 ms. The server decides: the game tells it when a roll
+starts (`Roll`), and it tells the other players (`BlowCancelled`), so
+every game shows the same fight.
+
 **12. Spec template.** Every new skill or enemy attack fills in this
 table. Mark an unknown field TBD; do not invent timings.
 

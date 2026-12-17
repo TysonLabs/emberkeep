@@ -651,6 +651,7 @@ func (g *game) tick(in physics.Input) {
 	if !rolling && g.player.Rolling() > 0 {
 		g.stats.rolls++
 		g.dodged(true)
+		g.rollCancels()
 	} else if rolling && g.player.Rolling() == 0 {
 		g.dodged(false)
 	}
@@ -717,10 +718,12 @@ func (g *game) animate(dt float64) {
 	}
 	// The body holds while a hit lands. A slam that lands is felt in the
 	// ground, whether or not it hits anything. A swing's blade tip chips
-	// the ground, unfelt.
+	// the ground, unfelt. A blow a dodge roll took over before its hit
+	// lands nothing: no hold, no shake, no pieces, no light (#202). The
+	// server cancels it too (Roll).
 	act, _, _, was := g.anim.Acting()
 	g.anim.Advance(in, g.impact.Pass(dt))
-	if _, _, _, now := g.anim.Acting(); act != nil && act.Lands(was, now) && g.mode == fighting && !g.flying {
+	if _, _, _, now := g.anim.Acting(); act != nil && act.Lands(was, now) && g.mode == fighting && !g.flying && !g.anim.Tucked() {
 		if g.blow > 0 {
 			g.feel(impact.Ground)
 			shape := g.cover()
@@ -728,9 +731,7 @@ func (g *game) animate(dt float64) {
 			if shape != nil && len(shape.Squares) > 0 {
 				g.glow(impact.Ground, middle(shape))
 			}
-		} else if g.player.OnGround && !g.anim.Tucked() {
-			// A swing a dodge roll took over lands its hit, but its blade
-			// is tucked: it chips no ground (#202).
+		} else if g.player.OnGround {
 			g.swingLands(g.blowSeed, g.player.Pos, g.turned, g.ownBody())
 		}
 	}

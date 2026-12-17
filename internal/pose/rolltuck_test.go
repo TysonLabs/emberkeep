@@ -189,8 +189,10 @@ func TestARollDuringAnAttackTucksWithin80ms(t *testing.T) {
 	}
 }
 
-// The roll is look only: the attack's hit lands at its usual moment.
-func TestARollDuringAnAttackLandsTheHitAsBefore(t *testing.T) {
+// The animator keeps the attack's clock through the roll: its hit moment
+// comes when it would, and Tucked then says the roll cancelled it (the
+// game lands nothing for it).
+func TestARollDuringAnAttackKeepsTheHitMoment(t *testing.T) {
 	landsAt := func(roll bool) float64 {
 		in := Input{Ground: true, Ready: true}
 		a := settled(in)
@@ -260,7 +262,7 @@ func TestARollTakesAnActionEndingInItsFirstFrame(t *testing.T) {
 	if act, _, _, _ := a.Acting(); act != swing {
 		t.Fatal("the swing ended before the roll began")
 	}
-	in.Roll = 0.1 // early in the roll: the ball does not yet cover the arms
+	in.Roll = 0.1              // early in the roll: the ball does not yet cover the arms
 	a.Advance(in, StrikeFrame) // the swing ends in this frame
 	a.pass(in, 0.08)
 	if p, u := a.Pose(), withoutAction(a); !same(v1Fields(&p), v1Fields(&u), 1e-9) {

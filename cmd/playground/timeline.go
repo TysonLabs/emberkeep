@@ -369,6 +369,9 @@ func (c *clip) phaseAt(t float64) (phase string, hit bool) {
 	// asks for it. Playing passes it between frames; the viewer shows HIT
 	// on the frame that crossed it (see hitBetween).
 	hit = a.ShowsHit() && math.Abs(into-a.HitTime()) < nearly
+	if hit && c.m.RollCancels() {
+		return "cancelled", false // a dodge roll took the blow over before its hit (#202)
+	}
 	return a.PhaseAt(acted + nearly).String(), hit
 }
 
@@ -376,7 +379,7 @@ func (c *clip) phaseAt(t float64) (phase string, hit bool) {
 // later than to: a frame of playing that crossed it.
 func (c *clip) hitBetween(from, to float64) bool {
 	a := c.m.Act
-	if a == nil || !a.ShowsHit() || !(to > from) {
+	if a == nil || !a.ShowsHit() || !(to > from) || c.m.RollCancels() {
 		return false
 	}
 	start, _ := c.cycle(from)

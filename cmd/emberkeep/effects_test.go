@@ -412,8 +412,9 @@ func TestASwingThrowsFromTheBladesTipAndLaysItsTrail(t *testing.T) {
 	}
 }
 
-// A dodge roll that takes a swing over stops its trail with the tuck, and
-// the tucked blade chips no ground; the swing goes on to its end (#202).
+// A dodge roll that takes a swing over before its hit stops its trail
+// with the tuck, and the cancelled swing chips no ground; its body goes
+// on to its end, unseen (#202).
 func TestARollStopsTheSwingsTrailAndChip(t *testing.T) {
 	was := models
 	models = figure.Shapes()
@@ -438,6 +439,6 @@ func TestARollStopsTheSwingsTrailAndChip(t *testing.T) {
 		t.Errorf("the tucked swing laid %d pieces of trail", laid)
 	}
 	if n := len(g.thrown.Pieces()); n != 0 {
-		t.Errorf("the tucked blade threw %d pieces from the ground", n)
+		t.Errorf("the cancelled swing threw %d pieces from the ground", n)
 	}
 }

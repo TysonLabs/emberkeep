@@ -349,11 +349,11 @@ keyed. 0 is the movement under it.
 - A dodge roll takes the whole body, arms included (#202). An action
   that is playing when a roll starts crossfades into the roll over the
   `roll` crossfade (80 ms), and is not seen again: after the roll the
-  body shows the stance until the action ends. The action still plays
-  to its end unseen, so its hit lands at its usual moment: the roll
-  changes the look only, not the rules or the server. The swing's trail
-  stops when the roll takes it over, and its blade tip throws no chip
-  from the ground. In first person the arms leave the attack in the
+  body shows the stance until the action ends. A roll that starts
+  before the attack's hit **cancels the hit**: it lands nothing (see
+  "Fighting" in [design.md](design.md)). A roll after the hit changes
+  nothing that landed. The swing's trail stops when the roll takes it
+  over. In first person the arms leave the attack in the
   same 80 ms and tuck as they do in a roll with no attack. Walking,
   running, sprinting and jumping are unchanged: the attack plays on the
   upper body and the legs keep the stride.

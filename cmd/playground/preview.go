@@ -182,7 +182,10 @@ func (p preview) hit(m impact.Move, at [3]float64) impact.Hit {
 // dummy if the blow reaches it.
 func (p preview) land(mo *moment, act *pose.Action) {
 	p.dangerNow = act.HitTime()
-	if !heavy(act) && !mo.anim.Tucked() { // a tucked blade chips no ground (#202)
+	if mo.anim.Tucked() {
+		return // a dodge roll cancelled the blow before its hit: it lands nothing (#202)
+	}
+	if !heavy(act) {
 		h := p.hit(impact.MoveSwing, [3]float64{})
 		if p.blade != nil {
 			if _, tip, ok := p.blade(mo.anim.Pose()); ok {
@@ -275,7 +278,7 @@ func shook(from, at [3]float32, side, up float32) [3]float32 {
 func (p preview) draw(mo *moment, act *pose.Action, since float64, lens rl.Camera3D, frames *impact.Frames) {
 	impact.DrawDummy(dummyAt, dummyYaw, mo.struck)
 	drawPreviewLayers(func() { mo.thrown.DrawDecals(frames) }, mo.thrown.DrawFlashes, func() {
-		if act != nil && act.Reach > 0 {
+		if act != nil && act.Reach > 0 && !mo.anim.Tucked() { // a cancelled blow shows no shape (#202)
 			p.shape(act, since).Draw()
 		}
 	}, func() {

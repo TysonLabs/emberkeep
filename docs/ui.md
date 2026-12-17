@@ -926,7 +926,19 @@ body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
   where that game shows the player. A creature's attack needs nothing
   new: its seed comes from the realm, the creature, the attack and when
   it landed (`Landed.At`). A dodge's puffs show only in the player's own
-  game; nothing tells the others when a roll starts.
+  game. The server hears when a roll starts (`Roll`), but tells the
+  others only when it cancels a blow (`BlowCancelled`).
+- **A roll before the hit cancels it (#202).** A dodge roll that starts
+  before the player's own swing or slam lands cancels it. The striker's
+  game shows nothing of its hit: no pieces, dust or sparks, no ground
+  flash, crack ring or ripple, no hit-stop or shake, no flash of light.
+  The swing's trail and the blow's gold shape on the ground go when the
+  roll takes the blow over. The server harms and
+  carves nothing, so no harm numbers show. Another player's game ends
+  that body's blow when the server tells it (`BlowCancelled`), and
+  shows no hit either. A cancelled shield slam's wait is given back:
+  its skill button is ready again at once. A roll after the hit changes
+  nothing.
 
 #### Marks
 

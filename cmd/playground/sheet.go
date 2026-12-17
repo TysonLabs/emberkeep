@@ -463,6 +463,9 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 				// The hit lands in the first moment at or after its time.
 				if c.hit = act.Lands(was, since); c.hit {
 					c.label += "  HIT"
+					if a.Tucked() { // a dodge roll cancelled it before its hit (#202)
+						c.hit, c.label = false, c.label[:len(c.label)-len("  HIT")]+"  CANCELLED"
+					}
 				}
 				was = since
 			}

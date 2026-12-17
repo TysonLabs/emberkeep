@@ -107,6 +107,22 @@ func (g *game) attack() bool {
 	return true
 }
 
+// rollCancels is a dodge roll starting (#202). A blow whose hit has not
+// landed is cancelled: the roll takes the body over before the hit, so
+// the hit lands nothing (main.go, animate), and the server is told so it
+// lands nothing there either. A cancelled skill costs no wait. A blow that
+// has landed stays landed.
+func (g *game) rollCancels() {
+	act, _, _, since := g.anim.Acting()
+	if act == nil || !(act.Reach > 0) || since >= act.HitTime() || g.mode != fighting {
+		return
+	}
+	if g.blow > 0 {
+		g.fight.Refund(g.blow)
+	}
+	g.tell(proto.Roll{})
+}
+
 // seen is a thing in the world that is not a player, as this game shows
 // it.
 type seen struct {
@@ -389,7 +405,8 @@ func (g *game) cover() *impact.Shape {
 	var shape *pose.Action
 	var colour rl.Color
 	pale := float32(impact.EdgeWidth) // the normal line while a skill is aimed
-	if act, _, _, since := g.anim.Acting(); act != nil && act.Reach > 0 {
+	if act, _, _, since := g.anim.Acting(); act != nil && act.Reach > 0 && !g.anim.Tucked() {
+		// A blow a dodge roll cancelled shows no shape (#202).
 		// The blow starts when the skill is released: its pale line
 		// flashes then (issue #167).
 		shape, colour = act, impact.WithShare(impact.Friendly, impact.FillShare(since, act.HitTime()))

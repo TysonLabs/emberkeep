@@ -213,8 +213,9 @@ type Animator struct {
 
 	// A dodge roll takes over the whole body (issue #202): an action that
 	// is going when a roll starts crossfades into the roll and is not
-	// seen again, though it goes on to its end, so its hit lands at its
-	// usual moment. tucked is that action, while it or its fade out goes
+	// seen again. It goes on to its end, so its clock is kept, but the
+	// game cancels its hit if the roll started before it (Tucked).
+	// tucked is that action, while it or its fade out goes
 	// on; tuckW is how far the roll has taken it over, 0 to 1, over the
 	// blending file's crossfade to FadeRoll (tuckFor, in seconds).
 	tucked  *Action
@@ -365,9 +366,11 @@ func (a *Animator) tuckShare() float64 {
 }
 
 // Tucked says whether a dodge roll has taken over the action that is
-// going (issue #202): the action plays on to its end, and its hit lands
-// at its usual moment, but the body shows the roll. What the action's
-// blade draws, such as the swing's trail, stops.
+// going (issue #202): the action plays on to its end, unseen, and the
+// body shows the roll. A roll that started before the action's hit
+// cancels it: at the hit moment Tucked is true, and the game lands
+// nothing (no harm, no effects, no hold or shake, no carve, no light).
+// What the action's blade draws, such as the swing's trail, stops.
 func (a *Animator) Tucked() bool {
 	return a.act != nil && a.tucked == a.act
 }
