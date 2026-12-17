@@ -33,12 +33,20 @@ type preview struct {
 	noshake bool          // no shake, but the hit-stop still holds (-noshake)
 	block   world.BlockID // the ground
 	seed    uint32        // scatters the debris: the same seed throws the same pieces (-seed)
+	// blade gives the two ends of what the right hand holds in a pose, the
+	// character at the middle of the stage facing +X, or false with
+	// nothing held. The swing's tip and trail are read from it (#204);
+	// nil leaves the tip to the data's place and draws no trail.
+	blade func(p pose.Pose) (low, tip [3]float64, ok bool)
 	// dangerNow is the time on the danger telegraph's clock at a hit.
 	dangerNow float64
 	// danger lays a Cinderhound's Ember Lunge telegraph across the hit
 	// (-telegraph with a player's effect), to check that what the hit
 	// throws up keeps out of its way.
 	danger bool
+	// defeat shows a creature's defeat (-vfx defeat), played again every
+	// defeatLoop seconds.
+	defeat bool
 }
 
 // shakes says whether the view shakes when a blow lands.
@@ -173,7 +181,13 @@ func (p preview) hit(m impact.Move, at [3]float64) impact.Hit {
 func (p preview) land(mo *moment, act *pose.Action) {
 	p.dangerNow = act.HitTime()
 	if !heavy(act) {
-		mo.thrown.Emit(p.hit(impact.MoveSwing, [3]float64{}))
+		h := p.hit(impact.MoveSwing, [3]float64{})
+		if p.blade != nil {
+			if _, tip, ok := p.blade(mo.anim.Pose()); ok {
+				h.At, h.Placed = [3]float64{tip[0], 0, tip[2]}, true
+			}
+		}
+		mo.thrown.Emit(h)
 	}
 	for _, k := range p.kicks(act) {
 		if !p.reduced {
@@ -262,10 +276,14 @@ func (p preview) draw(mo *moment, act *pose.Action, since float64, lens rl.Camer
 		if act != nil && act.Reach > 0 {
 			p.shape(act, since).Draw()
 		}
-	}, func() { mo.thrown.DrawThrown(lens, frames) }, func() {
+	}, func() {
+		mo.thrown.DrawThrown(lens, frames)
+		mo.trail.Draw()
+	}, func() {
 		if p.danger && act != nil {
 			telegraph.Draw([]telegraph.Telegraph{dangerTelegraph()}, since)
 		}
+		mo.thrown.DrawCreatureEffects(lens)
 	})
 }
 

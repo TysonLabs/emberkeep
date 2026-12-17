@@ -35,7 +35,7 @@ game design, the architecture decisions, and the roadmap.
   shows its sparring attack at those ms, and `-telegraph` adds
   the enemy ground telegraph, and `-telegraphs FILE` saves a sheet of every
   designed telegraph from above. `-vfx slam` (or swing, dodge, lunge,
-  sproutling-land) shows an effect by the design's name, with `-material`,
+  sproutling-land, defeat) shows an effect by the design's name, with `-material`,
   `-cam first|third|top|low|side`, `-seed`, `-quality`, and `-frames-out`
   with `-slow 4` for a slowed clip. `-motion slash -base walk` lays an
   attack over a movement, and `-then chop -blend 120` plays a second clip

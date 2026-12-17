@@ -348,6 +348,10 @@ func (r request) beastCells(k *creature.Kind) ([]cell, string, error) {
 	a.Watch(m, r.frames, r.every, func(i int) {
 		c := cell{alone: -1, model: r.model, beast: standing(&a), angle: r.angle}
 		c.label = fmt.Sprintf("%d  %.2f s", i+1, float64(i)*r.every)
+		if r.fx.defeat { // -vfx defeat: the time into the defeat, played again and again
+			c.since = float64(i) * r.every
+			c.label += fmt.Sprintf("  defeat %d ms", int(math.Round(1000*math.Mod(c.since, defeatLoop))))
+		}
 		if act, _, since := a.Attacking(); act != nil {
 			c.act, c.since = act, since
 			c.label = fmt.Sprintf("%d  %.2f s  %s", i+1, since, attackPart(k.Attack, since))
@@ -440,6 +444,10 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 		a.Watch(m, r.frames, r.every, func(i int, p pose.Pose) {
 			c := cell{alone: -1, model: r.model, pose: p, angle: r.angle}
 			c.label = fmt.Sprintf("%d  %.2f s", i+1, float64(i)*r.every)
+			if r.fx.defeat { // -vfx defeat: the time into the defeat, played again and again
+				c.since = float64(i) * r.every
+				c.label += fmt.Sprintf("  defeat %d ms", int(math.Round(1000*math.Mod(c.since, defeatLoop))))
+			}
 			if m.Through {
 				c.label = fmt.Sprintf("%d  %d%%", i+1, int(math.Round(100*float64(i)/float64(max(r.frames-1, 1)))))
 			}

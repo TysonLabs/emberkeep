@@ -453,14 +453,19 @@ front of the character. Every blow of the sword and shield reaches it.
 - **Q** is the effects quality: High (the game's default), Low or Off.
   Low and Off throw up less, by the caps in `emitters.json`.
 - **X** shows the effect counts at the bottom left: the pieces, the dust
-  puffs and the sparks, blades and splinters in the air against the caps
-  of the quality, the most pieces a hit, and the lights against theirs.
+  puffs, the sparks, blades, splinters and sparkles, and the embers in
+  the air against the caps of the quality, the most pieces a hit, and the
+  lights against theirs.
   A count past its cap says how many are shrinking away.
 - `-noshake` keeps the hold but not the shake. `-seed N` scatters the
   debris another way; the same seed always throws the same pieces.
 - A dodge roll (`-vfx dodge`, or `-motion roll` with E) puffs as the game
   does: 3 puffs behind the feet as the roll starts, 2 at the feet as it
   ends.
+- The swing lays its trail from 250 to 400 ms, read from the blade in the
+  character's hand (the item `-hold` or H picks). Empty hands lay none,
+  and the chip is then thrown from `at_blocks` in front of the feet. The
+  slam lays its crack ring and its ripple from its hit.
 - The readout says the preview is on, on which ground, and anything not
   as the game plays it: the quality, the seed, no shake, reduced motion.
 
@@ -469,9 +474,12 @@ The look and the numbers are the game's own: the window draws them with
 at once. Going back in time shows the same hit as playing on to it.
 
 A creature's attack has no hit preview. Its ground telegraph shows with
-`-telegraph`, or E: see "Previewing a telegraph". The pieces its attack
-throws up show from its hit on: the Sproutling's 10 in the middle of its
-circle, the Cinderhound's 12 where its lunge ends, sprayed back.
+`-telegraph`, or E: see "Previewing a telegraph". What its attack makes
+shows as the game shows it: the Sproutling's 10 pieces in the middle of
+its circle and 8 puffs round its edge, from its hit; the Cinderhound's
+scorch along its strip from the start of its travel, its 12 pieces where
+its lunge ends, sprayed back, and its embers for 1.4 s from its hit,
+drawn over the telegraph.
 
 **A player's hit under an enemy's telegraph.** `-telegraph` with the hit
 preview (`-vfx slam -telegraph`) lays a Cinderhound's Ember Lunge strip
@@ -592,7 +600,7 @@ of.
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`, `-telegraph` or `-telegraphs`: the ground block: grass, dirt, stone, sand, planks or brick. `-telegraphs` uses sand when it is not given |
 | `-material NAME` | none | The ground, as `-ground`, by the design's names: sand, grass, stone, dirt, brick or planks. `snow` is refused (no block yet). With `-ground`, both must agree. See "Reviewing effects" |
-| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge` or `sproutling-land`. Not with `-motion`. See "Reviewing effects" |
+| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land` or `defeat`. Not with `-motion`. See "Reviewing effects" |
 | `-move NAME` | none | Show a movement by the design's name: `swing`, `slam`, `dodge` or `lunge`. Not with `-motion` |
 | `-seed N` | `0` | With the hit preview: the seed that scatters the debris. The same seed throws the same pieces |
 | `-quality NAME` | `high` | The effects quality: `high` (the game's default), `low` or `off`, as Q does. Caps in `emitters.json`, and the lights' in `impact.json` |
@@ -637,6 +645,7 @@ window.
 ./bin/playground -vfx slam -cam first -at windup,hit,400,600 -snap slam-first.png
 ./bin/playground -vfx swing -cam top -quality low -at hit,400 -out swing-top.png
 ./bin/playground -vfx lunge -at 0,700,800,1200 -out lunge.png
+./bin/playground -vfx defeat -frames 6 -every 0.08 -out defeat.png
 ./bin/playground -vfx slam -cam side -frames-out /tmp/slam -fps 30 -slow 4
 ./bin/playground -data ~/emberkeep-data -vfx slam -material sand -tune
 ```
@@ -649,12 +658,16 @@ window.
     ground: 30 pieces, the ground's extras, the flash and the cracks.
   - `dodge`: the dodge roll with its puffs, 3 at the start and 2 at the
     end.
-  - `lunge`: the Cinderhound's Ember Lunge with its ground telegraph and
-    the 12 pieces of its skid.
+  - `lunge`: the Cinderhound's Ember Lunge with its ground telegraph, the
+    scorch along its strip, the 12 pieces of its skid and its embers.
   - `sproutling-land`: the Sproutling's hop and landing with its ground
-    telegraph and the 10 pieces of its landing.
+    telegraph, the 10 pieces of its landing and 8 puffs round the
+    circle's edge.
+  - `defeat`: a Sproutling's defeat, played again every 1.5 s: it shrinks
+    away over 200 ms, and 8 soft puffs and 6 pale blue sparkles rise
+    where it stood. In a sheet, `-frames` and `-every` pick the moments.
   - A name the design gives that is not built yet (`roll`,
-    `defeat`, `break-crate`, `break-barrel`, `break-fence`,
+    `break-crate`, `break-barrel`, `break-fence`,
     `break-crystal`, `break-wall`, `regrow`) is refused with the list of
     the effects there are. A lane that builds one registers it
     (`registerEffect` in `cmd/playground/vfx.go`).
@@ -711,8 +724,7 @@ window.
 **Coming with #203, #204, #205 and #206.** These are not in the
 playground yet; they come with the lanes that build what they show:
 debug overlays for carve depth and protected cells; the co-op check (two views, a frame
-diff); `-carved N`; the `break-*`, `regrow` and `defeat` effects, the
-swing's trail and the slam's crack ring; point lights.
+diff); `-carved N`; the `break-*` and `regrow` effects; point lights.
 
 ## Pictures for review
 

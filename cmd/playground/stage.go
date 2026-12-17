@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
 // The stage is where a character stands to be looked at: flat ground with
@@ -220,4 +221,17 @@ func (s *stage) unload() {
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
 	glow.Forget(s.material.Shader)
 	rl.UnloadMaterial(s.material)
+}
+
+// bladeOf gives what reads the two ends of a held weapon from a pose, for
+// a character at the middle of the stage facing +X (preview.blade), or
+// nil when the hand holds nothing.
+func bladeOf(m *figure.Model, main *figure.Item) func(p pose.Pose) (low, tip [3]float64, ok bool) {
+	if m == nil || main == nil || m.Kind != nil {
+		return nil
+	}
+	return func(p pose.Pose) (low, tip [3]float64, ok bool) {
+		f := figure.Figure{Model: m, Pose: p, Main: main}
+		return f.BladeLine()
+	}
 }

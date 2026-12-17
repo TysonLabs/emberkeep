@@ -29,12 +29,15 @@ var wallClock = func() float64 { return rl.GetTime() }
 var creatureModels []figure.Model
 
 // How a creature's cues show, from the design (sparring_mode_v1.md,
-// section 2): it appears small and grows, and it fades out when defeated.
+// section 2): it appears small and grows. A defeated one shrinks away
+// (#204, marks.json defeat).
 const (
 	spawnCue    = 0.6 // seconds the spawn cue lasts
 	spawnFrom   = 0.6 // the size it starts at, against its own
 	spawnRingTo = 0.15
-	defeatFade  = 0.4 // seconds a defeated creature takes to fade out
+	// defeatSeed stands for the defeat among a creature's attacks in the
+	// seed of its puffs.
+	defeatSeed = -1
 )
 
 // kindOf gives the creature of a kind of thing, or nil for one that is not
@@ -138,7 +141,7 @@ type beast struct {
 	open            bool
 	openAt, closeAt float64
 
-	// fading says it was defeated: it fades out from fadeAt, on this
+	// fading says it was defeated: it shrinks away from fadeAt, on this
 	// server's clock, and is then gone. top is the last drawn height of
 	// its body above its feet, for its health bar.
 	fading bool
@@ -236,6 +239,17 @@ func (g *game) attackLands(e proto.Landed, b *beast) {
 	h.At, h.From = at, at
 	h.Ground = g.groundNear(at[1])
 	g.thrown.Emit(h)
+	if a.ID == proto.EmberLunge {
+		// Embers rise from its paws through the skid (#204).
+		id := e.ID
+		g.thrown.EmbersFrom(id, h.Seed, e.At-g.sclock.server(g.now()), func() ([3]float64, bool) {
+			b := g.beastOf(id)
+			if b == nil || b.fading {
+				return [3]float64{}, false
+			}
+			return b.shown, true
+		})
+	}
 }
 
 // beastOf gives the creature with a thing's number, or nil.
@@ -262,6 +276,9 @@ func (g *game) vanish(e proto.Vanished) {
 	// improve after the event; converting here would leave the fade tied
 	// to the older estimate while every other cue moves to the new one.
 	t.beast.fading, t.beast.fadeAt = true, e.At
+	// It shrinks away, and soft puffs and sparkles rise where it was
+	// (#204, spec 9.6).
+	g.thrown.Defeat(impact.HitSeed(int64(g.at.realm), -int64(e.ID), defeatSeed, int64(math.Round(e.At*1000))), t.beast.shown)
 	// Vanished is terminal. In particular, an open creature defeated by a
 	// player's blow must stop advertising that it can still be hit.
 	t.beast.open = false
@@ -313,6 +330,12 @@ func (g *game) windUp(e proto.WindUp) {
 	}
 	b := t.beast
 	b.wind, b.open = w, false
+	if a.ID == proto.EmberLunge {
+		// The scorch burns along the strip behind it as it travels (#204).
+		now := g.sclock.server(g.now())
+		g.thrown.Scorch(e.ID, attackSeed(g.at.realm, e.ID, a.ID, e.Start), w.from, e.Facing,
+			a.Forward(a.WindUp, w.toArea), e.Start+a.Travel-now, a.WindUp-a.Travel)
+	}
 	if len(g.warnings) < maxWarnings {
 		g.warnings = append(g.warnings, warning{id: e.ID, t: telegraph.Telegraph{Shape: shape, Start: e.Start, WindUp: e.WindUp}})
 	}
@@ -327,6 +350,7 @@ func (g *game) cancel(e proto.Cancelled) {
 	if b := g.beastOf(e.ID); b != nil && b.wind != nil {
 		b.wind.ended = true
 	}
+	g.thrown.StopScorch(e.ID)
 	// The latest telegraph of the creature is the one in its wind-up.
 	for i := len(g.warnings) - 1; i >= 0; i-- {
 		if w := &g.warnings[i]; w.id == e.ID {
@@ -380,19 +404,23 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		if b == nil {
 			continue
 		}
-		fade := 0.0
+		shrink := 1.0
 		if b.fading {
-			if fade = (now - b.fadeAt) / defeatFade; fade >= 1 {
+			// A defeated creature shrinks to nothing (#204, spec 9.6;
+			// marks.json defeat.shrink_ms).
+			s, gone := impact.DefeatShrink(now - b.fadeAt)
+			if gone {
 				delete(g.things, id)
 				continue
 			}
-			fade = math.Max(0, fade)
+			shrink = s
 		}
 		b.move(t, now, dt)
 		size := spawnSize(now - b.since)
 		if b.since <= 0 {
 			size = 1
 		}
+		size *= shrink
 		c := cue{feet: b.shown, ring: spawnRing(now - b.since)}
 		if b.since <= 0 {
 			c.ring = 0
@@ -424,8 +452,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 					Yaw:    float32(b.turned),
 					Stance: s, Lift: lift,
 					Scale: float32(size), Squash: float32(squash),
-					Fade: float32(fade),
-					Sun:  1,
+					Sun: 1,
 				})
 			}
 		}

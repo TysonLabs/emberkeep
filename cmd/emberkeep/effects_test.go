@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
@@ -104,7 +105,7 @@ func TestTwoGamesShowTheSamePiecesForTheSameSlam(t *testing.T) {
 		t.Fatal("Bob's game did not play Ann's slam")
 	}
 	for t0 := 0.0; t0 < act.HitTime()+0.05; t0 += 1.0 / 60 {
-		bob.otherActs(o, pose.Input{Ground: true, Ready: true}, 1.0/60)
+		bob.otherActs(o, pose.Input{Ground: true, Ready: true}, 1.0/60, func() *figure.Figure { return nil })
 		bob.thrown.Pass(1.0 / 60)
 	}
 	// Ann's game moved her pieces on for the same time since the hit.
@@ -348,3 +349,49 @@ func kinds(g *game) map[string]int {
 func pieces(g *game) int  { n, _, _, _ := g.thrown.Counts(); return n }
 func puffs(g *game) int   { _, n, _, _ := g.thrown.Counts(); return n }
 func flashes(g *game) int { _, _, n, _ := g.thrown.Counts(); return n }
+
+// With a body, the swing's chip is thrown from the tip of the sword in
+// the hand, read from its bones, and the swing lays its trail from 250 to
+// 400 ms; with no body the data's place in front of the feet stands in
+// (#204).
+func TestASwingThrowsFromTheBladesTipAndLaysItsTrail(t *testing.T) {
+	was := models
+	models = figure.Shapes()
+	t.Cleanup(func() { models = was })
+	g := fighter()
+	g.mode = fighting
+	g.player.OnGround = true
+	if !g.attack() || g.blow != 0 {
+		t.Fatal("the swing did not start")
+	}
+	var tip [3]float64
+	laid := 0
+	for t0 := 0.0; t0 < pose.Slash.HitTime()+0.02; t0 += 1.0 / 60 {
+		_, tip, _ = g.ownBody().BladeLine()
+		g.animate(1.0 / 60)
+		g.followTrails(1.0/60, nil, g.ownBody())
+		laid = max(laid, g.trail.Pieces())
+	}
+	ds := g.thrown.Pieces()
+	if len(ds) == 0 {
+		t.Fatal("the swing threw nothing")
+	}
+	var mid [2]float64
+	for _, p := range ds {
+		mid[0] += p.Pos[0] / float64(len(ds))
+		mid[1] += p.Pos[2] / float64(len(ds))
+	}
+	if d := math.Hypot(mid[0]-tip[0], mid[1]-tip[2]); d > 0.5 {
+		t.Errorf("the chip is thrown %v from the blade's tip", d)
+	}
+	if laid < 2 {
+		t.Errorf("the swing laid %d pieces of trail, want a trail", laid)
+	}
+	for t0 := 0.0; t0 < 0.5; t0 += 1.0 / 60 {
+		g.animate(1.0 / 60)
+		g.followTrails(1.0/60, nil, g.ownBody())
+	}
+	if n := g.trail.Pieces(); n != 0 {
+		t.Errorf("%d pieces of trail long after the swing", n)
+	}
+}

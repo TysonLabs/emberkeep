@@ -26,8 +26,11 @@ type Hit struct {
 	// At is the place the move throws from, on the ground: the feet of
 	// the one who struck for a swing or a dodge, the middle of a slam's
 	// shape, a creature's landing. The move's at_blocks moves it on along
-	// Facing.
+	// Facing, unless Placed.
 	At [3]float64
+	// Placed says At is the very place: the swing's blade tip, read from
+	// the body. The move's at_blocks is then not added.
+	Placed bool
 	// Facing is the way the move faces, as a yaw: 0 is +X, and it grows
 	// towards +Z.
 	Facing float64
@@ -76,7 +79,8 @@ func (r *rng) between(lo, hi float64) float64 { return lo + (hi-lo)*r.next() }
 const (
 	poolDebris = iota // pieces of the ground
 	poolPuffs         // dust puffs
-	poolBits          // sparks, grass blades and splinters
+	poolBits          // sparks, grass blades, splinters and sparkles
+	poolEmbers        // a creature's embers, drawn over the telegraphs
 	pools
 )
 
@@ -112,6 +116,8 @@ func pool(kind string) int {
 		return poolDebris
 	case kindDust:
 		return poolPuffs
+	case kindEmber:
+		return poolEmbers
 	}
 	return poolBits
 }
@@ -120,7 +126,7 @@ func pool(kind string) int {
 // pools.
 func capsNow() (perHit int, most [pools]int) {
 	c := CapsOf(quality)
-	return c.DebrisPerHit, [pools]int{poolDebris: c.Debris, poolPuffs: c.Puffs, poolBits: c.Bits}
+	return c.DebrisPerHit, [pools]int{poolDebris: c.Debris, poolPuffs: c.Puffs, poolBits: c.Bits, poolEmbers: marksCaps().EmbersOnScreen}
 }
 
 // Emit throws up what a hit throws: the move's emitters and its
@@ -133,9 +139,11 @@ func (e *Effects) Emit(h Hit) {
 		return
 	}
 	m := &moveUses[h.Move]
-	r := rng{s: h.Seed}
 	fs, fc := math.Sincos(h.Facing)
 	at := [3]float64{h.At[0] + m.at[0]*fc - m.at[1]*fs, h.At[1], h.At[2] + m.at[0]*fs + m.at[1]*fc}
+	if h.Placed {
+		at = h.At
+	}
 	ems := m.emitters
 	if mat := materialOf[blockAt(h.Ground, at[0], at[2])]; mat != nil {
 		switch m.extras {
@@ -145,6 +153,13 @@ func (e *Effects) Emit(h Hit) {
 			ems = append(ems[:len(ems):len(ems)], mat.slam...)
 		}
 	}
+	e.emitFrom(h, at, ems)
+}
+
+// emitFrom throws up what a list of emitters throws for a hit, from a
+// place, under the caps and the telegraph rules.
+func (e *Effects) emitFrom(h Hit, at [3]float64, ems []emitter) {
+	r := rng{s: h.Seed}
 	perHit, _ := capsNow()
 	// How many pieces of the ground each emitter may keep: the cap a hit
 	// has, shared out in proportion.
@@ -516,7 +531,7 @@ func (e *Effects) drawParts(lens rl.Camera3D, f *Frames) {
 	for k := range e.parts {
 		for i := range e.parts[k] {
 			p := &e.parts[k][i]
-			if p.age < 0 || p.kind == kindDust || p.kind == kindSpark {
+			if p.age < 0 || p.kind == kindDust || p.kind == kindSpark || p.kind == kindEmber || p.kind == kindSparkle {
 				continue
 			}
 			s := p.scale()
@@ -565,13 +580,26 @@ func (e *Effects) drawParts(lens rl.Camera3D, f *Frames) {
 	rl.BeginBlendMode(rl.BlendAdditive)
 	rl.DisableBackfaceCulling()
 	for i := range e.parts[poolBits] {
-		if p := &e.parts[poolBits][i]; p.kind == kindSpark && p.age >= 0 {
+		p := &e.parts[poolBits][i]
+		switch {
+		case p.age < 0:
+		case p.kind == kindSpark:
 			drawSpark(p, lens.Position)
 		}
 	}
 	rl.DrawRenderBatchActive()
-	rl.EnableBackfaceCulling()
 	rl.EndBlendMode()
+	// Sparkles keep their pale colour over light ground: see-through, not
+	// added.
+	beginSeeThrough()
+	for i := range e.parts[poolBits] {
+		if p := &e.parts[poolBits][i]; p.age >= 0 && p.kind == kindSparkle {
+			drawSparkle(p, lens)
+		}
+	}
+	rl.DrawRenderBatchActive()
+	rl.EndBlendMode()
+	rl.EnableBackfaceCulling()
 }
 
 // drawBlade draws a grass blade: a thin flat card, seen from both sides.
@@ -626,4 +654,96 @@ func drawSpark(p *particle, eye rl.Vector3) {
 	rl.Color4ub(core.R, core.G, core.B, core.A)
 	rl.Vertex3f(float32(head[0]+across[0]), float32(head[1]+across[1]), float32(head[2]+across[2]))
 	rl.End()
+}
+
+// facingEye gives the way right and the way up of a picture that faces
+// the camera.
+func facingEye(lens rl.Camera3D) (right, up [3]float64) {
+	f := [3]float64{float64(lens.Target.X - lens.Position.X), float64(lens.Target.Y - lens.Position.Y), float64(lens.Target.Z - lens.Position.Z)}
+	right = cross(f, [3]float64{0, 1, 0})
+	if l := math.Sqrt(right[0]*right[0] + right[1]*right[1] + right[2]*right[2]); l > 1e-9 {
+		right = [3]float64{right[0] / l, right[1] / l, right[2] / l}
+	} else {
+		right = [3]float64{1, 0, 0}
+	}
+	up = cross(right, f)
+	if l := math.Sqrt(up[0]*up[0] + up[1]*up[1] + up[2]*up[2]); l > 1e-9 {
+		up = [3]float64{up[0] / l, up[1] / l, up[2] / l}
+	} else {
+		up = [3]float64{0, 1, 0}
+	}
+	return right, up
+}
+
+// quadFacing adds a quad about a middle, w wide along right and h high
+// along up, in one colour, to the quads being drawn.
+func quadFacing(at, right, up [3]float64, w, h float64, c rl.Color) {
+	rl.Color4ub(c.R, c.G, c.B, c.A)
+	for _, s := range [4][2]float64{{-1, -1}, {1, -1}, {1, 1}, {-1, 1}} {
+		rl.Vertex3f(float32(at[0]+right[0]*w/2*s[0]+up[0]*h/2*s[1]),
+			float32(at[1]+right[1]*w/2*s[0]+up[1]*h/2*s[1]),
+			float32(at[2]+right[2]*w/2*s[0]+up[2]*h/2*s[1]))
+	}
+}
+
+// drawSparkle draws a sparkle: a small four-pointed star facing the eye,
+// shrinking away at its end.
+func drawSparkle(p *particle, lens rl.Camera3D) {
+	s := p.scale()
+	if s <= 0 {
+		return
+	}
+	right, up := facingEye(lens)
+	w, l := p.size[0]*s, p.size[1]*s
+	rl.SetTexture(rl.GetTextureIdDefault()) // plain colour, whatever was drawn before
+	rl.Begin(rl.Quads)
+	quadFacing(p.pos, right, up, l, w/4, p.colour)
+	quadFacing(p.pos, right, up, w/4, l, p.colour)
+	quadFacing(p.pos, right, up, w/2.5, w/2.5, p.colour)
+	rl.End()
+	rl.SetTexture(0)
+}
+
+// drawEmbers draws a creature's embers: glowing specks that cool from
+// their colour to their tail colour, adding their light. They are drawn
+// after the telegraphs, and write no depth.
+func (e *Effects) drawEmbers(lens rl.Camera3D) {
+	if len(e.parts[poolEmbers]) == 0 {
+		return
+	}
+	rl.DrawRenderBatchActive()
+	rl.DisableDepthMask()
+	beginGlow()
+	rl.DisableBackfaceCulling()
+	right, up := facingEye(lens)
+	rl.SetTexture(rl.GetTextureIdDefault()) // plain colour, whatever was drawn before
+	rl.Begin(rl.Quads)
+	for i := range e.parts[poolEmbers] {
+		p := &e.parts[poolEmbers][i]
+		if p.age < 0 {
+			continue
+		}
+		s := p.scale()
+		u := math.Min(1, math.Max(0, p.age/p.life))
+		c := rl.NewColor(mixByte(p.colour.R, p.tail.R, u), mixByte(p.colour.G, p.tail.G, u), mixByte(p.colour.B, p.tail.B, u), p.colour.A)
+		quadFacing(p.pos, right, up, p.size[0]*s, p.size[1]*s, c)
+	}
+	rl.End()
+	rl.SetTexture(0)
+	rl.DrawRenderBatchActive()
+	rl.EnableBackfaceCulling()
+	rl.EndBlendMode()
+	rl.EnableDepthMask()
+}
+
+// mixByte mixes two colour channels: u 0 is a, 1 is b.
+func mixByte(a, b uint8, u float64) uint8 {
+	return uint8(math.Round(float64(a) + (float64(b)-float64(a))*u))
+}
+
+// Embers gives how many embers there are, and the cap of the effects
+// quality in use.
+func (e *Effects) Embers() (n, most int) {
+	_, m := capsNow()
+	return len(e.parts[poolEmbers]), m[poolEmbers]
 }

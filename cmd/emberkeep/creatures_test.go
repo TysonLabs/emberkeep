@@ -177,13 +177,14 @@ func TestASproutlingFromTheServersEvents(t *testing.T) {
 		t.Error("the telegraph is still shown long after the hit")
 	}
 
-	// Defeated, it fades out over 400 ms, and is then gone.
-	bodies, _ = s.play(g, &clock, g.sclock.local(16.2))
-	if len(bodies) != 1 || math.Abs(float64(bodies[0].Fade)-0.5) > 1e-6 {
-		t.Errorf("200 ms into its fade: %+v", bodies)
+	// Defeated, it shrinks away over 200 ms, ease-in (#204), and is then
+	// gone.
+	bodies, _ = s.play(g, &clock, g.sclock.local(16.1))
+	if len(bodies) != 1 || math.Abs(float64(bodies[0].Scale)-0.75) > 1e-6 || bodies[0].Fade != 0 {
+		t.Errorf("100 ms into its shrink: %+v", bodies)
 	}
-	if bodies, _ = s.play(g, &clock, g.sclock.local(16.41)); len(bodies) != 0 || g.things[5] != nil {
-		t.Error("after its fade it is still there")
+	if bodies, _ = s.play(g, &clock, g.sclock.local(16.21)); len(bodies) != 0 || g.things[5] != nil {
+		t.Error("after its shrink it is still there")
 	}
 }
 
@@ -223,12 +224,68 @@ func TestACancelledLunge(t *testing.T) {
 	if len(g.telegraphs(clock)) != 0 {
 		t.Error("the cancelled telegraph did not fade away")
 	}
+	// Cut short before its travel, it burns no scorch (#204).
+	g.thrown.Pass(1)
+	if _, _, n, _ := g.thrown.Marks(); n != 0 {
+		t.Errorf("a lunge cancelled in its wind-up left %d scorches", n)
+	}
 }
 
-// A fade stays on the server's timeline when a later stamp improves the
+// A lunge, as the server says it: the scorch burns along its strip from
+// the start of its travel, embers rise from the hound after it lands and
+// stop when it is defeated, and the defeat throws 8 puffs and 6 sparkles
+// (#204).
+func TestALungeScorchesAndItsDefeatPuffs(t *testing.T) {
+	creatureModelsForTest(t)
+	g := fighter()
+	var clock float64
+	g.wall = func() float64 { return clock }
+	feet := [3]float64{90, 11, 90}
+	a := creature.EmberLunge
+	s := script{
+		{1.01, []proto.Event{proto.Thing{ID: 8, Kind: proto.Cinderhound, Pos: feet, Yaw: 1, Health: 50, Most: 50}}},
+		{2.01, []proto.Event{proto.WindUp{ID: 8, Attack: proto.EmberLunge, Form: proto.Strip, At: feet, Facing: math.Pi / 2, Length: a.Length, Width: a.Width, Start: 2, WindUp: a.WindUp}}},
+		{2.01 + a.WindUp, []proto.Event{proto.Landed{ID: 8, At: 2 + a.WindUp}}},
+		{3.51, []proto.Event{proto.Vanished{ID: 8, At: 3.5, Fade: true}}},
+	}
+	run := func(to float64) {
+		for clock < to-1e-9 {
+			s.play(g, &clock, math.Min(to, clock+1.0/60))
+			g.thrown.Pass(1.0 / 60)
+		}
+	}
+	run(2.05)
+	if _, _, n, _ := g.thrown.Marks(); n != 1 {
+		t.Fatalf("%d scorches in the wind-up, want 1", n)
+	}
+	if laid, _ := g.thrown.ScorchLaid(); laid != 0 {
+		t.Errorf("the scorch is laid %v before the travel", laid)
+	}
+	run(2.01 + (a.Travel+a.WindUp)/2)
+	half, _ := g.thrown.ScorchLaid()
+	run(2.05 + a.WindUp)
+	full, _ := g.thrown.ScorchLaid()
+	if !(half > 0 && half < full) || math.Abs(full-a.Forward(a.WindUp, 0)) > 1e-6 {
+		t.Errorf("the scorch is laid %v in the travel and %v after; want it growing to %v", half, full, a.Forward(a.WindUp, 0))
+	}
+	run(2.25 + a.WindUp)
+	if n, _ := g.thrown.Embers(); n < 4 {
+		t.Errorf("%d embers 200 ms after the hit, want them rising", n)
+	}
+	run(3.52)
+	if n := kinds(g); n["sparkle"] != 6 {
+		t.Errorf("the defeat threw %v, want 6 sparkles", n)
+	}
+	run(3.65) // the next embers were due by now
+	if _, _, _, src := g.thrown.Marks(); src != 0 {
+		t.Error("embers still rise from a defeated hound")
+	}
+}
+
+// A defeat shrink stays on the server's timeline when a later stamp improves the
 // clock estimate. Events due at different times can arrive in one read: the
 // later stamp then has the smaller local-minus-server gap.
-func TestDefeatFadeFollowsAnImprovedClock(t *testing.T) {
+func TestDefeatShrinkFollowsAnImprovedClock(t *testing.T) {
 	creatureModelsForTest(t)
 	g := fighter()
 	var clock = 100.1
@@ -245,16 +302,18 @@ func TestDefeatFadeFollowsAnImprovedClock(t *testing.T) {
 	if len(bodies) != 2 {
 		t.Fatalf("after the defeat there are %d bodies", len(bodies))
 	}
-	var fade float32
+	var sprout, hound float32
 	for _, body := range bodies {
 		if body.Model.Kind == creature.Sproutling {
-			fade = body.Fade
+			sprout = body.Scale
+		} else {
+			hound = body.Scale
 		}
 	}
 	// The improved offset is 90.02, so local 100.2 is server 10.18:
-	// 180 ms into the 400 ms fade.
-	if math.Abs(float64(fade)-0.45) > 1e-6 {
-		t.Errorf("with the improved clock the defeat fade is %v, want 0.45", fade)
+	// 180 ms into the 200 ms shrink, 1 - 0.9² of its size.
+	if math.Abs(float64(sprout/hound)-0.19) > 1e-5 {
+		t.Errorf("with the improved clock the defeated one is %v of its size, want 0.19", sprout/hound)
 	}
 }
 
