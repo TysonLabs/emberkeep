@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.2.0, protocol 2
+emberkeep-server 0.4.0, protocol 4
 made a new world with seed 2917884501: 12 places (3.4s)
 listening on [::]:27400
 players on this network join at 192.168.1.20:27400
@@ -49,7 +49,11 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 ## Update it
 
-A server and the games that join it must be the same version.
+A server and the games that join it must be the same version. The first
+line the server prints gives its protocol: the messages it speaks. This
+version is protocol 4, which adds Sparring. A game with another protocol
+is refused when it joins, with "the game and the server are different
+versions: update both".
 
 1. Stop the server: Ctrl-C in its window. It saves the world.
 2. Get the newest `emberkeep-server` for the computer: from the

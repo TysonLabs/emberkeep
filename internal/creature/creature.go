@@ -7,6 +7,9 @@
 // through a cycle, and the legs are set apart in time to make a walk or a
 // gallop. It does no drawing and does not use the graphics library.
 //
+// An Attack is a creature's attack in a sparring run: the ground it covers,
+// its times and how far it travels. The server and the game both read it.
+//
 // Lengths are in blocks. A creature faces +X, up is +Y, and its right is +Z.
 package creature
 
