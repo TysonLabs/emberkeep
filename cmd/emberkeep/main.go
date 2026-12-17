@@ -699,7 +699,7 @@ func (g *game) animate(dt float64) {
 		g.feel(impact.Ground)
 		shape := g.cover()
 		g.throw(impact.Ground, shape)
-		if shape != nil {
+		if shape != nil && len(shape.Squares) > 0 {
 			g.glow(impact.Ground, middle(shape))
 		}
 	}

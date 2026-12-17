@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // Light and punch (issue #205): the Screen shake setting, the creature's
@@ -184,5 +185,24 @@ func TestTheMiddleOfAShape(t *testing.T) {
 	}
 	if got := middle(nil); got != [3]float64{} {
 		t.Errorf("middle of nothing = %v", got)
+	}
+}
+
+func TestASlamWithNoGroundStartsNoLightAtTheWorldOrigin(t *testing.T) {
+	g := fighter()
+	g.mode = fighting
+	g.fight.Aim(1)
+	if !g.attack() {
+		t.Fatal("the slam did not start")
+	}
+	// The player may start a blow while airborne. With no floor near the
+	// hit there is no ground shape, and therefore nowhere to put its light.
+	g.valley = new(world.World)
+	act, _, _, _ := g.anim.Acting()
+	for elapsed := 0.0; elapsed < act.HitTime()+0.05; elapsed += 1.0 / 60 {
+		g.animate(1.0 / 60)
+	}
+	if g.glows.Count() != 0 {
+		t.Errorf("a slam with no ground started %d lights", g.glows.Count())
 	}
 }
