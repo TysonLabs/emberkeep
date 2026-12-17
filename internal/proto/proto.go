@@ -12,8 +12,9 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 
 // Version is the version of these messages. A client and a server must
 // have the same one. Version 5 (#204, #203, #202) added Seed to Strike and
-// Blow, Carved and Healed, and Roll and BlowCancelled.
-const Version = 5
+// Blow, Carved and Healed, and Roll and BlowCancelled. Version 6 (#235)
+// added Combo to Strike and Blow, and Aim to Moved and Player.
+const Version = 6
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -64,6 +65,10 @@ type Chip struct {
 type Moved struct {
 	Pos [3]float64 // the feet, in blocks
 	Yaw float64    // the way the body faces, in radians
+	// Aim is the way the player aims, in radians (protocol 6, #235): where
+	// the upper body turns in fighting mode. Until the aim step of #235 it
+	// is the way the body faces.
+	Aim float64
 }
 
 // Stance says whether the player's weapon is out: fighting mode, or not.
@@ -76,8 +81,13 @@ type Stance struct {
 // hit moment comes. As with Moved, the server takes a player's word for
 // when a blow may start.
 type Strike struct {
-	Skill int     // the place of the skill in the weapon: 0 is the basic attack
-	Yaw   float64 // the way the body faces, in radians
+	Skill int // the place of the skill in the weapon: 0 is the basic attack
+	// Combo is the basic attack's step in the one-button combo (protocol
+	// 6, #235): 0 the slash, 1 slash-back. It changes only the clip and
+	// the hit's moment, never the harm, reach or shape. A skill's blow is
+	// always 0.
+	Combo int
+	Yaw   float64 // the way the blow faces, in radians: the body's facing
 	// Seed scatters what the blow throws up: the pieces of the ground,
 	// the dust and the sparks. The striker picks it; the server passes it
 	// on in Blow, so every game throws the same pieces. It is for the eye
@@ -169,6 +179,7 @@ type Player struct {
 	Name string
 	Pos  [3]float64
 	Yaw  float64
+	Aim  float64 // as in Moved (protocol 6)
 }
 
 // Gone says that another player has left.
@@ -186,6 +197,7 @@ type Stanced struct {
 type Blow struct {
 	Who   int
 	Skill int    // as in Strike
+	Combo int    // as in Strike (protocol 6)
 	Seed  uint32 // as in Strike: the striker's
 }
 

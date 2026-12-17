@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.5.0, protocol 5
+emberkeep-server 0.5.2, protocol 6
 made a new world with seed 2917884501: 12 places (3.4s)
 listening on [::]:27400
 players on this network join at 192.168.1.20:27400
@@ -51,7 +51,15 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 5, which adds the seed that makes every game show the
+version is protocol 6 (#235). It adds the combo step to `Strike` and
+`Blow` (0 the slash, 1 slash-back), so every game shows the same blow of
+the one-button combo. The step changes only the clip and the hit's
+moment, which comes from slash-back's clip; its harm, reach and shape
+are the slash's. It also adds the aim to `Moved` and `Player`: the
+server stores it and passes it on, and today it is the way the body
+faces. The server still judges a blow from where the player stands at
+the hit, facing the yaw of its `Strike`. 0.5.2 needs every game and
+server to update. Protocol 5 added the seed that makes every game show the
 same debris from a blow, and the carving of the training grounds' floor
 (`Carved` and `Healed`), and the dodge roll that cancels a blow before
 its hit (`Roll` from a game, `BlowCancelled` to the others): the server

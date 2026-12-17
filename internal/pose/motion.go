@@ -137,6 +137,7 @@ var Motions = map[string]Motion{
 	"ready run":    {Lead: Input{Forward: 9, Ground: true, Ready: true}, Then: Input{Forward: 9, Ground: true, Ready: true}, Still: 30},
 	"ready sprint": {Lead: Input{Forward: 14, Ground: true, Ready: true}, Then: Input{Forward: 14, Ground: true, Ready: true}, Still: 30},
 	"slash":        {Lead: readyStanding, Then: readyStanding, Act: Slash},
+	"slash-back":   {Lead: readyStanding, Then: readyStanding, Act: SlashBack},
 	"chop":         {Lead: readyStanding, Then: readyStanding, Act: Chop},
 	"thrust":       {Lead: readyStanding, Then: readyStanding, Act: Thrust},
 	"block":        {Lead: readyStanding, Then: readyStanding, Act: Block},

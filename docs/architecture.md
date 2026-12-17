@@ -675,8 +675,9 @@ stop cheating: it is there so that everyone in a world sees the same one.
   reach of a million blocks) change nothing.
 - **Fighting** (protocol 3). A client says when its weapon comes out or
   goes away (`Stance`) and when a blow starts (`Strike`: which skill, and
-  the way the body faces, and since protocol 5 the seed of what the blow
-  throws up). The server tells the other players (`Stanced`, `Blow`, with
+  the way the body faces, since protocol 5 the seed of what the blow
+  throws up, and since protocol 6 the combo step: 0 the slash, 1
+  slash-back). `Moved` and `Player` carry the aim since protocol 6. The server tells the other players (`Stanced`, `Blow`, with
   the seed), and their games play the blow on that player's body and
   throw up the same pieces. As with
   where a player stands, the server takes a player's word for when a blow

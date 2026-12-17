@@ -98,11 +98,11 @@ func (s *Server) tellIn(in int, but *player, e proto.Event) {
 func (s *Server) meet(p *player) {
 	for _, o := range s.players {
 		if o.here && o.in == p.in && o != p {
-			p.out = append(p.out, proto.Player{Who: o.number, Name: o.name, Pos: o.pos, Yaw: o.yaw})
+			p.out = append(p.out, o.shown())
 			if o.fighting {
 				p.out = append(p.out, proto.Stanced{Who: o.number, Fighting: true})
 			}
-			o.out = append(o.out, proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw})
+			o.out = append(o.out, p.shown())
 			if p.fighting {
 				o.out = append(o.out, proto.Stanced{Who: p.number, Fighting: true})
 			}
@@ -129,12 +129,14 @@ func (s *Server) stance(p *player, fighting bool) {
 
 // strike starts a player's blow.
 func (s *Server) strike(p *player, r proto.Strike) {
-	skill := weapon.Pick(r.Skill)
+	// The combo step (#235) picks slash-back's clip, and so its hit
+	// moment; its harm, reach and shape are the basic attack's.
+	skill := weapon.Blow(r.Skill, r.Combo)
 	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || len(p.blows) >= maxBlows {
 		return
 	}
 	p.blows = append(p.blows, blow{skill: skill, yaw: r.Yaw, lands: s.now + skill.Act.HitTime(), seed: r.Seed})
-	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Seed: r.Seed})
+	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, Seed: r.Seed})
 }
 
 // roll is a player's dodge roll starting (#202). It cancels every blow of

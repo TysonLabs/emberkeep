@@ -620,6 +620,29 @@ attack over 80 ms. The server decides: the game tells it when a roll
 starts (`Roll`), and it tells the other players (`BlowCancelled`), so
 every game shows the same fight.
 
+**The one-button combo, the next-blow buffer and late-recovery cancels
+(#235).** The attack button chains the slash into slash-back, and
+slash-back into the slash. A click from 400 ms of a slash to its end
+(660 ms), or one kept from 260 ms (a 140 ms buffer before the window),
+starts slash-back as the slash ends, with a 100 ms crossfade. A click
+before 260 ms is dropped. slash-back has the slash's 10 harm, 4.5
+blocks and 130°. With no click, each blow ends and returns to Ready.
+The shield slam does not chain.
+
+- Any other blow press in the last 140 ms before the next blow is
+  allowed is kept, and starts the blow as soon as it is allowed.
+- Only one press is kept. More presses do nothing.
+- A roll, going down, leaving fighting mode and a late-recovery move
+  cancel drop the kept press. A press during a roll is dropped: a player
+  still cannot start a blow during a roll.
+- After the hit, from 420 ms of the slash and slash-back and from 460 ms
+  of the slam, a roll ends the blow (once the roll has taken it over,
+  within 80 ms), and a movement key that starts moving or changes
+  direction ends it with a 120 ms upper-body crossfade. Holding a key
+  already held does not. Neither undoes the hit.
+- Every time and the on switch are in `data/movement/fluidity.json`. See
+  [Movement and combat fluidity](movement.md).
+
 **12. Spec template.** Every new skill or enemy attack fills in this
 table. Mark an unknown field TBD; do not invent timings.
 

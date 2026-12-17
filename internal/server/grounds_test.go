@@ -179,7 +179,7 @@ func TestGoingToTheGroundsAndBack(t *testing.T) {
 	if len(rest) != 3 || rest[0] != (proto.Player{Who: ann.who, Name: "Ann", Pos: walked, Yaw: GroundsStartYaw}) || rest[1] != (proto.Stanced{Who: ann.who, Fighting: true}) {
 		t.Errorf("Bob in the grounds was told %v", rest)
 	}
-	if got := s.Events(ann.who); len(got) != 1 || got[0] != (proto.Player{Who: bob.who, Name: "Bob", Pos: GroundsStart, Yaw: GroundsStartYaw}) {
+	if got := s.Events(ann.who); len(got) != 1 || got[0] != (proto.Player{Who: bob.who, Name: "Bob", Pos: GroundsStart, Yaw: GroundsStartYaw, Aim: GroundsStartYaw}) {
 		t.Errorf("Ann was told %v", got)
 	}
 

@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -64,6 +65,7 @@ func (g *game) changeMode() {
 	}
 	g.taps = [2]view.Tap{}
 	g.repeat = 0
+	g.chain.Clear() // a press kept in fighting mode is dropped when it is left
 	g.changingMode = true
 	g.tell(proto.Stance{Fighting: g.mode == fighting})
 }
@@ -95,16 +97,100 @@ func (g *game) free() bool {
 //
 // The server is told that the blow starts, and with which skill. It works
 // out what the blow lands on.
-func (g *game) attack() bool {
+func (g *game) attack() bool { return g.strikeBlow(combat.StepSlash, false) }
+
+// strikeBlow starts a blow: the skill that is aimed, or the basic attack
+// at a combo step (#235). chained says the blow chains the combo from the
+// one that just ended: it crossfades over combo.crossfade_ms. A skill's
+// blow is always the combo's first step.
+//
+// slash-back has no first-person clip yet: in first person the body
+// replays the slash. The server is told slash-back all the same, so other
+// games show it.
+func (g *game) strikeBlow(step int, chained bool) bool {
 	s, n := g.fight.Use(g.free())
-	if s == nil || !g.anim.Start(s.Act) {
+	if s == nil {
+		return false
+	}
+	if n != 0 {
+		step = combat.StepSlash
+	}
+	if b := g.fight.Weapon().Blow(n, step); b != nil {
+		s = b
+	} else {
+		step = combat.StepSlash
+	}
+	act := s.Act
+	if step == combat.StepSlashBack && !g.third {
+		act = g.fight.Weapon().Basic.Act
+	}
+	started := false
+	if chained {
+		started = g.anim.StartOver(act, fluidity.Tuned().Combo.CrossfadeMS/1000)
+	} else {
+		started = g.anim.Start(act)
+	}
+	if !started {
 		return false
 	}
 	g.strikes++
 	g.blowSeed = blowSeed(g.at.realm, me, n, g.strikes)
-	g.tell(proto.Strike{Skill: n, Yaw: g.turned, Seed: g.blowSeed})
+	g.tell(proto.Strike{Skill: n, Combo: step, Yaw: g.turned, Seed: g.blowSeed})
 	g.blow = n
+	if n == 0 {
+		g.step = step
+	}
 	return true
+}
+
+// going gives the blow the body is doing, as the chain sees it (#235).
+// A blow a roll took over still counts until its end: no new blow starts
+// before then.
+func (g *game) going() combat.Going {
+	act, _, _, since := g.anim.Acting()
+	if act == nil || !(act.Reach > 0) {
+		return combat.Going{}
+	}
+	return combat.Going{Act: act, Basic: g.blow == 0, Since: since}
+}
+
+// click is a press of the attack button in fighting mode. With no blow
+// going it starts one. During a blow the press is kept for the next one,
+// or dropped, by the combo and buffer rules (combat.Chain), and a press
+// during a dodge roll is dropped.
+func (g *game) click() {
+	aimed, _ := g.fight.Aimed()
+	if g.chain.Click(g.going(), aimed != nil, g.player.Rolling() > 0, fluidity.Tuned()) {
+		g.attack()
+	}
+}
+
+// releaseKept starts the blow of a kept press once the blow going has
+// ended: the next step of the combo when the press chains it, and
+// otherwise a new blow.
+func (g *game) releaseKept() {
+	if act, _, _, _ := g.anim.Acting(); act != nil {
+		return
+	}
+	if start, chained := g.chain.Release(); start && g.mode == fighting {
+		g.strikeBlow(combat.NextStep(g.step, chained), chained)
+	}
+}
+
+// moveCancel is the late-recovery move cancel (#235): in a blow's cancel
+// window, after its hit, a movement input that starts moving or changes
+// direction ends the blow, and the upper body crossfades to what is under
+// it over cancel.blend_ms. A press kept for the next blow is dropped.
+// now is the movement keys' forward and right this frame.
+func (g *game) moveCancel(now [2]float64) {
+	was := g.moveWas
+	g.moveWas = now
+	f := fluidity.Tuned()
+	if g.mode != fighting || g.anim.Tucked() || !combat.MoveCancels(was, now) || !combat.CancelOpen(g.going(), f) {
+		return
+	}
+	g.chain.Clear()
+	g.anim.StopOver(f.Cancel.BlendMS / 1000)
 }
 
 // rollCancels is a dodge roll starting (#202). A blow whose hit has not
@@ -117,6 +203,13 @@ func (g *game) rollCancels() {
 	// the takeover at the tick where the roll starts: entering water can
 	// end a roll on a later tick of the same frame, before animate sees it.
 	g.anim.Tuck()
+	g.chain.Clear() // a roll drops the press kept for the next blow (#235)
+	if g.mode == fighting && combat.CancelOpen(g.going(), fluidity.Tuned()) {
+		// In the late-recovery window the roll also ends the blow at once,
+		// so its timer holds nothing more. Its hit has landed: it stays.
+		g.anim.EndTucked()
+		return
+	}
 	act, _, _, since := g.anim.Acting()
 	if act == nil || !(act.Reach > 0) || since >= act.HitTime() || g.mode != fighting {
 		return
@@ -355,7 +448,7 @@ func (g *game) fightWork(captured bool, dt float32) {
 		g.fight.PutAway()
 	}
 	if hit {
-		g.attack()
+		g.click()
 	}
 }
 

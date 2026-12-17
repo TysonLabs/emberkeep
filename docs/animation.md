@@ -19,12 +19,14 @@ actions and stances.
 | `chop.json` | An overhead chop |
 | `thrust.json` | A thrust straight ahead |
 | `block.json` | The shield held up |
+| `slash-back.json` | The backhand of the one-button combo (#235): a rising cut, low left to high right. Same timing as the slash: the hit at 332 ms, the end at 660 ms. A placeholder: design's phase 2 draft (`slash-back_phase2_draft.json` on `design/ui-pass-1`), copied byte for byte with only its `"action"` changed to `slash-back`. Third person only: it has no `first_person` block, so in first person the game replays the slash |
 | `slam.json` | The shield driven forward: the sword and shield's first skill. Shield slam v2 (#232): coil, plant, slam, overshoot, settle. Wind-up 260 ms, strike 120 ms, recovery 420 ms; the hit at 362 ms, the end at 800 ms |
 | `cast.json` | A spell cast with both hands |
 | `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance"). Ready v2 (#232): a 2.4 s loop with a slow tilt of the blade |
 
 There is one file for each of these actions and stances. The game will not
-start if one is missing. The slash, the slam and Ready are design's final
+start if one is missing, except `slash-back.json`: a folder without it
+(one made before #235) plays the slash's clip as slash-back. The slash, the slam and Ready are design's final
 melee v2 clips (#232), copied byte for byte from design's review; the
 server's hit moment and the game's come from the same file, so they are the
 same. In these three clips the left hand has no wrist joint: the shield
