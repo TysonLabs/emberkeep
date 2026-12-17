@@ -25,6 +25,10 @@ type Hit struct {
 	// BlowLength and BlowWidth are the blow's own rectangle, from Origin
 	// along Facing, for a move with ClipToBlow.
 	BlowLength, BlowWidth float64
+	// Step and Steps, for a move that grows (Move.GrowSteps): with Steps
+	// 2 or more, the hit carves only the Step-th (from 1) of Steps equal
+	// parts of each path, counted from the path's start. 0 carves it all.
+	Step, Steps int
 }
 
 // want is what a hit asks of one block's top: the columns it asks one layer
@@ -44,6 +48,9 @@ func (r *Rules) footprint(h Hit) map[[2]int]want {
 		return dx*cos + dz*sin, -dx*sin + dz*cos
 	}
 	travel := max(0, min(h.Travel, maxReach))
+	if h.Steps >= 2 && (h.Step < 1 || h.Step > h.Steps) {
+		return nil
+	}
 	out := map[[2]int]want{}
 	for _, zone := range m.Zones {
 		// The zone's bounds, in the move's own directions.
@@ -54,6 +61,11 @@ func (r *Rules) footprint(h Hit) map[[2]int]want {
 			rLo, rHi = zone.Right-zone.Across, zone.Right+zone.Across
 		case Path:
 			fLo, fHi = max(0, travel-zone.Last), travel
+			if h.Steps >= 2 {
+				// The part of this step: a furrow grows from its start.
+				start, long := fLo, fHi-fLo
+				fLo, fHi = start+long*float64(h.Step-1)/float64(h.Steps), start+long*float64(h.Step)/float64(h.Steps)
+			}
 			rLo, rHi = -zone.Width/2, zone.Width/2
 		}
 		// The world box round the four corners.

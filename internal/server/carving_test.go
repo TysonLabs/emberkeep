@@ -201,55 +201,117 @@ func TestTheGroundsGrowBack(t *testing.T) {
 	}
 }
 
-// TestCreaturesCarve: a Sproutling's landing as it hits, a Cinderhound's
-// skid when it comes to rest; each whether or not it hits anyone.
+// TestCreaturesCarve: a Sproutling's landing as it hits; a Cinderhound's
+// furrow in steps over its skid, from its hit to 300 ms later, each step
+// further along; each whether or not it hits anyone.
 func TestCreaturesCarve(t *testing.T) {
 	for _, c := range []struct {
-		kind int
-		move string
+		kind  int
+		move  string
+		steps int
 	}{
-		{proto.Sproutling, carve.SproutlingLand},
-		{proto.Cinderhound, carve.CinderhoundSkid},
+		{proto.Sproutling, carve.SproutlingLand, 1},
+		{proto.Cinderhound, carve.CinderhoundSkid, 4},
 	} {
 		s, who, it := lone(t, 1, [3]float64{proto.SparX, groundsFloor, proto.SparZ + 6})
 		it.kind = c.kind
 		f := foes[c.kind]
 		it.health, it.most, it.girth = f.health, f.health, f.girth
+		// The player stands to the side, so the attack ends away from the
+		// target's protected place.
+		s.Handle(who[0], proto.Moved{Pos: [3]float64{proto.SparX + 4.5, groundsFloor, proto.SparZ + 6}})
 		w := untilWindUp(t, s, who[0], it.id)
 		a := creature.AttackNumbered(w.Attack)
-		passTo(s, w.Start+carveAt(a)-0.01)
-		for _, e := range s.Events(who[0]) {
-			if _, ok := e.(proto.Carved); ok {
-				t.Errorf("%s carved before %.2f s", c.move, carveAt(a))
+		times := s.carveTimes(a)
+		if len(times) != c.steps {
+			t.Fatalf("%s carves at %v: %d steps, want %d", c.move, times, len(times), c.steps)
+		}
+		if times[0] != a.WindUp {
+			t.Errorf("%s starts carving at %.3f s, not at its hit %.3f s", c.move, times[0], a.WindUp)
+		}
+		if c.steps > 1 {
+			if last := times[len(times)-1]; math.Abs(last-(a.WindUp+0.3)) > 1e-9 {
+				t.Errorf("%s ends carving at %.3f s, want 300 ms after its hit", c.move, last)
+			}
+			if a.RecoverEnd < times[len(times)-1] {
+				t.Errorf("%s's attack ends at %.3f s, before its last carve", c.move, a.RecoverEnd)
+			}
+			// The steps are made while the attack is under way: the longest
+			// growth carve.json may give must end before the recovery does.
+			if a.RecoverEnd < a.WindUp+carve.MostGrowMs/1000 {
+				t.Errorf("%s recovers at %.3f s, before a growth of %d ms from its hit would end", c.move, a.RecoverEnd, carve.MostGrowMs)
 			}
 		}
-		passTo(s, w.Start+carveAt(a))
-		var got *proto.Carved
-		for _, e := range s.Events(who[0]) {
-			if cv, ok := e.(proto.Carved); ok {
-				got = &cv
+		g := &game{w: new(world.World)}
+		for _, ch := range s.Grounds().StoredChunks() {
+			_ = g.w.LoadChunk(ch[0], ch[1], ch[2], s.Grounds().AppendChunk(nil, ch[0], ch[1], ch[2]))
+		}
+		var furthest float64 // the furrow's far end along the skid, so far
+		for i, at := range times {
+			passTo(s, w.Start+at-0.01)
+			evs := s.Events(who[0])
+			for _, e := range evs {
+				if _, ok := e.(proto.Carved); ok {
+					t.Errorf("%s carved step %d before %.2f s", c.move, i+1, at)
+				}
 			}
-		}
-		if got == nil {
-			t.Errorf("%s did not carve", c.move)
-			continue
-		}
-		if want := creatureSeed(proto.Grounds, it.id, a.ID, w.Start+carveAt(a)); got.Seed != want {
-			t.Errorf("%s: seed %d, want %d", c.move, got.Seed, want)
-		}
-		// Where: within the attack's ground, or for the skid at its far end.
-		for _, cell := range got.Cells {
-			mid := [3]float64{float64(cell.Block[0]) + 0.5, groundsFloor, float64(cell.Block[2]) + 0.5}
-			area := combat.Area{Form: w.Form, At: w.At, Radius: w.Radius, Length: w.Length, Width: w.Width, Facing: w.Facing}
-			if a.Form == combat.Strip {
-				area.Length = a.Forward(carveAt(a), 0) + 1
+			g.take(evs)
+			passTo(s, w.Start+at)
+			var got []proto.Carved
+			evs = s.Events(who[0])
+			for _, e := range evs {
+				if cv, ok := e.(proto.Carved); ok {
+					got = append(got, cv)
+				}
 			}
-			if !area.Inside(mid, math.Sqrt2/2) {
-				t.Errorf("%s carved block %v outside its ground %+v", c.move, cell.Block, area)
+			g.take(evs)
+			if len(got) != 1 {
+				t.Errorf("%s step %d: %d Carved events, want 1", c.move, i+1, len(got))
+				continue
 			}
+			if want := creatureSeed(proto.Grounds, it.id, a.ID, w.Start+at); got[0].Seed != want {
+				t.Errorf("%s step %d: seed %d, want %d", c.move, i+1, got[0].Seed, want)
+			}
+			// Where: within the attack's ground, or for the skid at its far
+			// end; each step reaches further than the last.
+			reach := 0.0
+			for _, cell := range got[0].Cells {
+				mid := [3]float64{float64(cell.Block[0]) + 0.5, groundsFloor, float64(cell.Block[2]) + 0.5}
+				area := combat.Area{Form: w.Form, At: w.At, Radius: w.Radius, Length: w.Length, Width: w.Width, Facing: w.Facing}
+				if a.Form == combat.Strip {
+					area.Length = a.Forward(carveAt(a), 0) + 1
+				}
+				if !area.Inside(mid, math.Sqrt2/2) {
+					t.Errorf("%s carved block %v outside its ground %+v", c.move, cell.Block, area)
+				}
+				for col := 0; col < world.Parts*world.Parts; col++ {
+					if cell.Top&(1<<col) == 0 {
+						continue
+					}
+					x := float64(cell.Block[0]) + (float64(col%world.Parts)+0.5)/world.Parts
+					z := float64(cell.Block[2]) + (float64(col/world.Parts)+0.5)/world.Parts
+					reach = max(reach, (x-w.At[0])*math.Cos(w.Facing)+(z-w.At[2])*math.Sin(w.Facing))
+				}
+			}
+			if i > 0 && reach <= furthest+0.1 {
+				t.Errorf("%s step %d reaches %.2f, no further than %.2f before", c.move, i+1, reach, furthest)
+			}
+			furthest = reach
 		}
-		if carveAt(a) < a.WindUp {
-			t.Errorf("%s carves before its hit", c.move)
+		if !g.w.Same(s.Grounds()) {
+			t.Errorf("%s: the game's copy differs from the server's", c.move)
+		}
+		if c.steps > 1 {
+			// All the steps together are the whole furrow, as one hit makes it.
+			whole := buildGrounds()
+			r := s.carving.Rules()
+			ground := carve.NewGround(r, r.Grounds, proto.Grounds, whole, carve.Spots{Arrival: [2]float64{GroundsStart[0], GroundsStart[2]}, Target: [2]float64{groundsDummy[0], groundsDummy[2]}}, nil)
+			h := carve.Hit{Move: c.move, Facing: math.Atan2(it.brain.way[1], it.brain.way[0]),
+				Origin: [3]float64{it.brain.from[0], groundsFloor, it.brain.from[2]}, Travel: a.Forward(carveAt(a), it.brain.toArea)}
+			ground.Carve(0, h, 1)
+			if !whole.Same(s.Grounds()) {
+				t.Errorf("%s: the steps together are not the whole furrow", c.move)
+			}
 		}
 	}
 }
@@ -438,4 +500,87 @@ func TestCarvedGroundWaitsForATelegraph(t *testing.T) {
 			t.Errorf("block %v did not grow back after the telegraph", b)
 		}
 	}
+}
+
+// TestARunStartsOnCleanGround: starting a run, from the start screen or
+// with Again, grows back every carve in the grounds, practice carves made
+// outside a run too. Every game hears it as a Healed of those blocks, so
+// it plays the regrow, and its copy of the grounds is whole again.
+func TestARunStartsOnCleanGround(t *testing.T) {
+	s, who := sparGrounds(t, 1)
+	ann := who[0]
+	g := &game{w: new(world.World)}
+	for _, c := range s.Grounds().StoredChunks() {
+		_ = g.w.LoadChunk(c[0], c[1], c[2], s.Grounds().AppendChunk(nil, c[0], c[1], c[2]))
+	}
+	// carvedNow gives the blocks of the grounds' floor carved now.
+	carvedNow := func() map[[3]int]bool {
+		out := map[[3]int]bool{}
+		y := int(groundsFloor) - 1
+		for x := int(groundsX - groundsRadius); x <= int(groundsX+groundsRadius); x++ {
+			for z := int(groundsZ - groundsRadius); z <= int(groundsZ+groundsRadius); z++ {
+				if top, _ := s.Grounds().TopLayers(x, y, z); top != 0 {
+					out[[3]int{x, y, z}] = true
+				}
+			}
+		}
+		return out
+	}
+	healedAll := func(when string, want map[[3]int]bool) {
+		t.Helper()
+		g.carved, g.healed = nil, nil
+		g.take(s.Events(ann))
+		got := map[[3]int]bool{}
+		for _, h := range g.healed {
+			for _, b := range h.Blocks {
+				got[b] = true
+			}
+		}
+		for b := range want {
+			if !got[b] {
+				t.Errorf("%s: carved block %v was not in a Healed", when, b)
+			}
+		}
+		if !s.Grounds().Same(buildGrounds()) || !g.w.Same(s.Grounds()) {
+			t.Errorf("%s: the grounds are not whole", when)
+		}
+	}
+	// Practice outside a run, then the start screen.
+	slamFrom(s, ann, [3]float64{90.5, groundsFloor, 96.5}, math.Pi, 1)
+	pass(s, 1)
+	g.take(s.Events(ann))
+	practice := carvedNow()
+	if len(practice) == 0 {
+		t.Fatal("the practice slam carved nothing")
+	}
+	s.Handle(ann, proto.Moved{Pos: ringSpot(0)})
+	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	if s.spar == nil {
+		t.Fatal("the run did not start")
+	}
+	healedAll("a run from the start screen", practice)
+
+	// Carves of the run, then Again from the end screen.
+	passTo(s, sparBanner+sparCue)
+	for s.spar.phase != proto.SparDone {
+		if s.spar.phase == proto.SparFight {
+			beatWave(t, s, ann)
+			continue
+		}
+		passTo(s, s.spar.until)
+	}
+	g.carved, g.healed = nil, nil
+	g.take(s.Events(ann))
+	slamFrom(s, ann, [3]float64{90.5, groundsFloor, 96.5}, math.Pi, 2)
+	pass(s, 0.5)
+	g.take(s.Events(ann))
+	again := carvedNow()
+	if len(again) == 0 {
+		t.Fatal("the slam on the end screen carved nothing")
+	}
+	s.Handle(ann, proto.Spar{Act: proto.SparAgain})
+	if s.spar == nil || s.spar.phase == proto.SparDone {
+		t.Fatal("Again did not start a run")
+	}
+	healedAll("Again", again)
 }

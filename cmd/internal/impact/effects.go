@@ -8,6 +8,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/internal/atlas"
+	"github.com/TysonLabs/emberkeep/internal/carve"
 )
 
 // What a hit throws up, for the eye only: pieces of the ground, puffs of
@@ -170,7 +171,7 @@ func LoadFrames() (f Frames, err error) {
 			return Frames{}, err
 		}
 	}
-	img := rl.NewImageFromImage(atlas.Image())
+	img := rl.NewImageFromImage(atlas.Image(carve.Tuned().ExposedShares()))
 	f.atlas = rl.LoadTextureFromImage(img)
 	rl.UnloadImage(img)
 	rl.SetTextureFilter(f.atlas, rl.FilterPoint)
