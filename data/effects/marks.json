@@ -1,0 +1,209 @@
+{
+  "$schema_version": 1,
+  "trail": {
+    "from_ms": 250,
+    "to_ms": 400,
+    "segment_ms": 120,
+    "tip_width_blocks": 0.18,
+    "blade_share": 0.6,
+    "inner_colour": "#FFF4DC",
+    "inner_opacity": 0.85,
+    "outer_colour": "#D9A441",
+    "outer_opacity": 0.5
+  },
+  "crack_ring": {
+    "grow_ms": [
+      0,
+      60
+    ],
+    "radius_blocks": 1.75,
+    "stage_2_within_blocks": 1,
+    "rings": [
+      {
+        "radius_blocks": 0.4,
+        "count": 4,
+        "size_blocks": 0.75
+      },
+      {
+        "radius_blocks": 0.95,
+        "count": 7,
+        "size_blocks": 0.75
+      },
+      {
+        "radius_blocks": 1.45,
+        "count": 11,
+        "size_blocks": 0.65
+      }
+    ],
+    "stay_ms": 20000,
+    "fade_ms": 800
+  },
+  "ripple": {
+    "lift_blocks": 0.08,
+    "speed_blocks_s": 12,
+    "up_ms": 40,
+    "down_ms": 80,
+    "bounce_blocks": 0.01,
+    "bounce_ms": 60
+  },
+  "scorch": {
+    "colour": "#3A2A22",
+    "opacity": 0.45,
+    "width_blocks": 0.9,
+    "speckles": 24,
+    "speckle_blocks": 0.08,
+    "speckle_colour": "#FF8A24",
+    "cool_ms": 1000,
+    "stay_ms": 6000,
+    "fade_ms": 1000
+  },
+  "embers": {
+    "from_ms": 0,
+    "to_ms": 1400,
+    "every_ms": 100,
+    "emitter": {
+      "kind": "ember",
+      "count": 2,
+      "from": "disc",
+      "radius_blocks": [
+        0,
+        0.25
+      ],
+      "aim": "around",
+      "spread_degrees": 180,
+      "out_blocks_s": [
+        0,
+        0.3
+      ],
+      "up_blocks_s": [
+        1,
+        1
+      ],
+      "gravity_blocks_s2": 0,
+      "life_ms": [
+        600,
+        600
+      ],
+      "shrink_ms": 200,
+      "size_blocks": [
+        0.06,
+        0.06,
+        0
+      ],
+      "grow_blocks": [
+        0,
+        0
+      ],
+      "colour": "#FF8A24",
+      "tail_colour": "#FF5A1F",
+      "opacity": 1,
+      "delay_ms": [
+        0,
+        0
+      ]
+    }
+  },
+  "defeat": {
+    "shrink_ms": 200,
+    "lift_blocks": 0.3,
+    "emitters": [
+      {
+        "kind": "dust",
+        "count": 8,
+        "from": "disc",
+        "radius_blocks": [
+          0,
+          0.4
+        ],
+        "aim": "around",
+        "spread_degrees": 180,
+        "out_blocks_s": [
+          0,
+          0
+        ],
+        "up_blocks_s": [
+          0,
+          0
+        ],
+        "gravity_blocks_s2": 0,
+        "life_ms": [
+          500,
+          500
+        ],
+        "size_blocks": [
+          0,
+          0,
+          0
+        ],
+        "grow_blocks": [
+          0.25,
+          0.5
+        ],
+        "rise_blocks": 0.4,
+        "colour": "#FFF4DC",
+        "opacity": 0.8,
+        "delay_ms": [
+          0,
+          0
+        ]
+      },
+      {
+        "kind": "sparkle",
+        "count": 6,
+        "from": "disc",
+        "radius_blocks": [
+          0.1,
+          0.5
+        ],
+        "aim": "around",
+        "spread_degrees": 180,
+        "out_blocks_s": [
+          0,
+          0.2
+        ],
+        "up_blocks_s": [
+          1.2,
+          1.2
+        ],
+        "gravity_blocks_s2": 0,
+        "life_ms": [
+          500,
+          500
+        ],
+        "shrink_ms": 150,
+        "size_blocks": [
+          0.12,
+          0.12,
+          0
+        ],
+        "grow_blocks": [
+          0,
+          0
+        ],
+        "colour": "#A9D8FF",
+        "opacity": 1,
+        "delay_ms": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "quality": {
+    "high": {
+      "trail_share": 1,
+      "ripple": true,
+      "embers_on_screen": 64
+    },
+    "low": {
+      "trail_share": 0.5,
+      "ripple": true,
+      "embers_on_screen": 32
+    },
+    "off": {
+      "trail_share": 0,
+      "ripple": false,
+      "embers_on_screen": 0
+    }
+  }
+}

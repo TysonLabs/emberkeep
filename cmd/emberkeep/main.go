@@ -232,8 +232,10 @@ type game struct {
 	// sent with it so other games throw the same (#204). dodges counts
 	// the dodge rolls, for the seeds of their puffs.
 	strikes, blowSeed, dodges uint32
-	cam                       flycam.Camera // the view; when walking it sits at the player's eye
-	flying                    bool          // the free camera instead of the player's body
+	// trail is the trail of the player's own swing.
+	trail  impact.Trail
+	cam    flycam.Camera // the view; when walking it sits at the player's eye
+	flying bool          // the free camera instead of the player's body
 
 	// settings are the player's choices, kept in the file keepAt between
 	// games. keepAt is "" for a picture or a measurement: nothing is saved.
@@ -458,6 +460,15 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 // character's own eyes.
 func (g *game) figure() *figure.Figure {
 	if !g.flying && !g.third {
+		return nil
+	}
+	return g.ownBody()
+}
+
+// ownBody returns the character's body as it is now, seen or not: the
+// swing's blade tip is read from it. nil with no characters loaded.
+func (g *game) ownBody() *figure.Figure {
+	if g.model < 0 || g.model >= len(models) {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
@@ -714,7 +725,7 @@ func (g *game) animate(dt float64) {
 				g.glow(impact.Ground, middle(shape))
 			}
 		} else if g.player.OnGround {
-			g.swingLands(g.blowSeed, g.player.Pos, g.turned)
+			g.swingLands(g.blowSeed, g.player.Pos, g.turned, g.ownBody())
 		}
 	}
 	g.thrown.Pass(dt)
@@ -1395,7 +1406,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		g.glows.Pass(float64(rl.GetFrameTime()))
 		glow.Shine(g.glows.Shown())
 		sc.arms = g.viewmodel(seen)
-		sc.draw(&seen, g.underwater(), g.figure(), reticule, g.mark(captured))
+		who := g.figure()
+		g.followTrails(float64(rl.GetFrameTime()), sc.arms, who)
+		sc.trails, sc.armsTrail = g.trails(sc.arms != nil || who == nil), nil
+		if sc.arms != nil {
+			sc.armsTrail = &g.trail
+		}
+		sc.draw(&seen, g.underwater(), who, reticule, g.mark(captured))
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {
 			g.coming.draw() // a picture is taken before a fade would end

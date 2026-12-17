@@ -642,19 +642,23 @@ approximation. It needs a frame with an opacity channel: the window's
 frame and a render texture both have one.
 
 **Draw order in the game.** `scene.draw` (`cmd/emberkeep/scene.go`)
-draws the telegraphs last in the world, after the ground, the cracks,
-the flash and what a hit throws up (`impact.Effects.DrawDecals`,
-`DrawFlashes` and `DrawThrown`), from the fields `telegraphs` and
-`telegraphNow`. They test against the depth there but write none. So:
+draws the telegraphs nearly last in the world, after the ground, the
+cracks, the flash, what a hit throws up and the swings' trails
+(`impact.Effects.DrawDecals`, `DrawFlashes`, `DrawThrown` and
+`impact.Trail.Draw`), from the fields `telegraphs` and `telegraphNow`.
+They test against the depth there but write none. So:
 
-1. The ground, cracks and decals: drawn before, under the shapes.
+1. The ground, cracks and decals (the crack ring, the ripple, the
+   scorch): drawn before, under the shapes.
 2. Washes and fills, then edges and spikes.
 3. Bodies: drawn earlier, and in front of the shapes through the depth
    test. A body stands over the shape, and the edge round it shows.
-4. Pieces, dust and sparks thrown up: drawn earlier, and they write no
-   depth, so the telegraph draws over them. Inside a telegraph a hit
-   throws less (see "Combat impact").
-5. The HUD: drawn after.
+4. Pieces, dust, sparks and the swings' trails: drawn earlier, and they
+   write no depth, so the telegraph draws over them. Inside a telegraph
+   a hit throws less (see "Combat impact").
+5. A creature's embers (`impact.Effects.DrawCreatureEffects`): drawn
+   after the telegraphs, so they show over its own warning.
+6. The HUD: drawn after.
 
 Shadows differ from the design. A body's shadow is part of the ground's
 shader (`figure.UseShadow`), so it is under the shape, not over it.
@@ -697,14 +701,16 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
   They fade in over 150 ms from `Opened.At`, and out over 200 ms from the
   end of the open time (`Closed.At`, or `Opened.Until` before it comes).
   With Reduced motion they stay in place and only fade.
-- **Defeat.** `Vanished` with `Fade` fades the creature out over 400 ms,
-  then it is gone. The fade leaves out more of its pixels in a fixed
-  pattern as it goes (the figure shader's `fade`), so nothing
-  see-through has to be sorted.
+- **Defeat** (#204). `Vanished` with `Fade` shrinks the creature to
+  nothing over 200 ms (ease-in quad), about the ground under it, then it
+  is gone. As it starts, 8 soft `#FFF4DC` puffs at 80% and 6 pale
+  `#A9D8FF` sparkles rise where it stood; the sparkles rise 0.6 blocks
+  over 500 ms. Nothing gory, and no orange or red: those are the
+  creatures' attacks' alone. The numbers are in `marks.json`'s `defeat`
+  block (see "Marks" under "Combat impact").
 - **Health.** A creature's health shows over its head, where it is drawn.
 - **Not done yet:** the Brambleback has no model: its telegraph and
-  health show, its body does not. The design's dust puffs and sounds
-  are not built. The Sproutling is the design's stand-in model.
+  health show, its body does not. Sounds are not built. The Sproutling is the design's stand-in model.
 
 **Not done yet:** a shape is flat at one height. It does not follow steps
 as the gold squares do; the training grounds are flat. The numbers are in
@@ -712,9 +718,11 @@ the code, not in an effect settings file.
 
 ### Combat impact
 
-Decided by the design lead (issues #73, #87 and #205). Built so far:
-step 1, the hit-stop and the camera shake, step 2, debris, dust and the
-ground flash, step 3, crack decals, and the flash of light (#205).
+Decided by the design lead (issues #73, #87, #204 and #205). Built so
+far: step 1, the hit-stop and the camera shake, step 2, debris, dust and
+the ground flash, step 3, crack decals, the flash of light (#205), and
+the swing's trail, the slam's crack ring and ripple, the Cinderhound's
+scorch and embers and a creature's defeat (#204; see "Marks").
 
 | | Light on a target | Heavy on a target | Heavy on the ground | A creature hits the player |
 |---|---|---|---|---|
@@ -773,8 +781,9 @@ ground flash, step 3, crack decals, and the flash of light (#205).
 - Every number and colour in this section is kept in
   `data/effects/impact.json`, `data/effects/vfx.json` (crack depths,
   the shake's speed, how white a struck thing flashes and how fast it
-  rocks) and `data/effects/emitters.json` (debris, dust and the ground's
-  extras), not in the code (see "Effect settings" in
+  rocks), `data/effects/emitters.json` (debris, dust and the ground's
+  extras) and `data/effects/marks.json` (the trail, the crack ring, the
+  ripple, the scorch, the embers and the defeat), not in the code (see "Effect settings" in
   [Clip files](animation.md)). The values below are the ones in those
   files.
 - **Ground flash:** a slam that lands covers its shape in pale `#FFF4DC`
@@ -813,9 +822,7 @@ ground flash, step 3, crack decals, and the flash of light (#205).
   stage 1 crack, the carved ground's regrow animation and the mend
   shimmer (#203 part 2: until then it is whole again at once), the Brambleback
   roll's pieces (its attack is off; its emitter is in the data with 30
-  pieces, not 4 for each block rolled), the swing's trail, the slam's
-  crack ring and ripple, the Cinderhound's scorch and embers, a
-  creature's defeat (#204, next), and sounds.
+  pieces, not 4 for each block rolled), and sounds.
 - **In the data, not yet in the game** (#206): the swing's tip on stone
   (1 px, 60 ms shake; a `#F2C14E` light, reach 2, peak 0.35, ease-out
   quad to 0 at 80 ms) and a crystal breaking (a `#A9D8FF` light, reach
@@ -829,15 +836,17 @@ sections 5, 6, 9 and 10). Made by `cmd/internal/impact/particles.go`
 from the emitters in `data/effects/emitters.json` (`emitters.go`).
 
 **What each hit throws up.** Every move has its emitters; the block under
-the hit adds its extras. A swing's tip meets the ground 1.6 blocks in
-front of the striker and 0.4 to the side (`at_blocks`), whether or not
-it hits anything.
+the hit adds its extras. A swing's tip meets the ground where the tip of
+the blade in the hand is at the hit, read from the body's bones
+(`figure.Figure.BladeLine`), whether or not it hits anything. With no
+body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
+(`at_blocks`) stands in.
 
 | Move | Pieces | Where from | Thrown | Bounces | Life (shrink) |
 |---|---|---|---|---|---|
 | Swing chip | 8 | the tip, a 0.25 block disc | away from the striker, ±35° | 1, at 30% | 900 ms (300) |
 | Shield slam | 30: 18 centre, 12 ring | centre disc r 1, ring r 1 to 1.75 | out 2–4 b/s, up 3–5 (centre); out 1–2.5, up 1.5–2.5 (ring); 70% within ±70° of the facing | 2, at 35% then 20% | 1500 ms (500) |
-| Sproutling land | 10 | the middle of its circle | all round | 1 | 1000 ms (300) |
+| Sproutling land | 10, and 8 puffs | the middle of its circle; the puffs round its edge (r 1.5) | all round | 1 | 1000 ms (300); puffs 600 ms |
 | Cinderhound skid | 12 | where its travel ends | back along its path, ±25° | 1 | 1000 ms (300) |
 | Brambleback roll | 30 (in the data; its attack is off) | its sides | ±40° | 1 | 1200 ms (400) |
 | A hit on a target | 2 white puffs | the target | | | |
@@ -875,7 +884,8 @@ it hits anything.
   | Pieces a hit | 30 | 12 | 0 |
   | Pieces on screen | 300 | 96 | 0 |
   | Dust puffs | 64 | 24 | 8 |
-  | Sparks, blades, splinters | 120 | 40 | 0 |
+  | Sparks, blades, splinters, sparkles | 120 | 40 | 0 |
+  | Embers (`marks.json`) | 64 | 32 | 0 |
 
   A hit past its cap keeps a share of each emitter's pieces. Past the
   cap on screen the oldest piece shrinks away over 300 ms
@@ -900,6 +910,49 @@ it hits anything.
   new: its seed comes from the realm, the creature, the attack and when
   it landed (`Landed.At`). A dodge's puffs show only in the player's own
   game; nothing tells the others when a roll starts.
+
+#### Marks
+
+Decided by the design lead (issue #204, `design/vfx/vfx_destruction_v1.md`
+section 9). Made by `cmd/internal/impact/trail.go` and `marks_draw.go`
+from `data/effects/marks.json` (`marks.go`).
+
+- **The swing's trail.** From 250 to 400 ms of the swing, a ribbon
+  follows the tip of the blade, read from the blade's bones each frame.
+  Each piece lasts 120 ms and fades to nothing. Its outer edge, at the
+  tip, is `#D9A441` at 50%; its inner edge, 0.18 blocks along the blade
+  towards the hand, is `#FFF4DC` at 85%. Low draws half the pieces, Off
+  none. It writes no depth and shows from both sides. The player's own
+  trail is drawn with the arms in first person, and with the body in
+  third person; other players' trails with their bodies. The slam lays
+  no trail.
+- **The slam's crack ring.** A ring of crack pictures grows from the
+  middle of the slam to 1.75 blocks over the 60 ms from its hit. Cracks
+  within 1 block show the stage 2 picture, the others stage 1. It lies
+  on the ground's top as it is now, stays 20 s and fades over its last
+  800 ms, as the cracks do. Its cracks are laid from the hit's seed, so
+  every game shows the same ring. It does not follow the ground if the
+  ground changes (#203 ties it to the crater).
+- **The slam's ripple.** From the hit, the tops of the slam's squares
+  lift 0.08 blocks as a wave goes out from the middle at 12 b/s: up in
+  40 ms (ease-out), down in 80 ms (ease-in), then a 0.01 bounce over
+  60 ms. It is only drawn: nothing in the world moves, and the cracks and
+  the flash lift with it. Off draws no ripple.
+- **The Cinderhound's scorch.** From the start of its travel (550 ms) to
+  its hit (800 ms) a `#3A2A22` streak at 45%, 0.9 blocks wide, grows
+  along its strip behind it. 24 `#FF8A24` speckles in it cool to the
+  streak's colour over 1 s from when each is laid. It stays 6 s from the
+  start of the travel and fades over its last 1 s. A lunge cut short in
+  its wind-up stops its scorch where it is.
+- **The Cinderhound's embers.** From its hit for 1.4 s (800 to 2200 ms
+  of the attack), 2 embers every 100 ms rise from where the hound is, at
+  1 b/s, drifting up to 0.3 b/s to the side. Each lives 600 ms and cools
+  from `#FF8A24` to `#FF5A1F`; they add their light. They are drawn after
+  the telegraphs. They stop when the hound is defeated. At most 64 on
+  screen at High, 32 at Low, none at Off.
+- **The defeat.** See "Creature cues".
+- **The same in every game.** The ring, the scorch's speckles and the
+  embers come from the hit's seed, as the pieces do.
 
 ### Hit feedback
 
@@ -1478,7 +1531,7 @@ Not chosen: see "Open decisions".
 | Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
-| Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat fade. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
+| Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
 | HUD | In fighting mode: the player's health at the bottom left of the fighting bar. During a Sparring run, the wave dots and clean-dodge counter. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go` |
 | Sparring | The ring, "[T] Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |

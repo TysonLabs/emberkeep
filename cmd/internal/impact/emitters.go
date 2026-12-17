@@ -101,7 +101,9 @@ type MaterialFile struct {
 type EmitterFile struct {
 	// Kind is what it throws: debris (a cube of the ground), dust (a
 	// puff), blade (a grass blade), spark (a streak drawn adding light),
-	// or splinter (a thin stick of wood).
+	// splinter (a thin stick of wood), ember (a glowing speck that
+	// cools, drawn over the telegraphs; marks.json only) or sparkle (a
+	// small star that rises).
 	Kind  string `json:"kind"`
 	Count int    `json:"count"`
 	// From is where each starts: disc, a random place between the two
@@ -179,9 +181,11 @@ const (
 	kindBlade    = "blade"
 	kindSpark    = "spark"
 	kindSplinter = "splinter"
+	kindEmber    = "ember"   // a glowing speck that rises and cools: a creature's
+	kindSparkle  = "sparkle" // a small pale star that rises: a creature's defeat
 )
 
-var emitterKinds = []string{kindDebris, kindDust, kindBlade, kindSpark, kindSplinter}
+var emitterKinds = []string{kindDebris, kindDust, kindBlade, kindSpark, kindSplinter, kindEmber, kindSparkle}
 
 // MaterialNames are the materials the file must have.
 var MaterialNames = []string{"sand", "dirt", "grass", "stone", "brick", "wood", "snow", "metal"}
@@ -377,7 +381,7 @@ func (e *EmitterFile) check(n string) []string {
 		if !(e.SizeBlocks[0] > 0 && e.SizeBlocks[1] > 0 && e.SizeBlocks[2] > 0) {
 			say("%s.size_blocks: a %s has a size each way", n, e.Kind)
 		}
-	case kindBlade, kindSpark:
+	case kindBlade, kindSpark, kindEmber, kindSparkle:
 		if !(e.SizeBlocks[0] > 0 && e.SizeBlocks[1] > 0) {
 			say("%s.size_blocks: a %s has a width and a length", n, e.Kind)
 		}
@@ -393,12 +397,12 @@ func (e *EmitterFile) check(n string) []string {
 			say("%s.colour: ground, or %v", n, err)
 		}
 	}
-	if e.Kind == kindSpark {
+	if e.Kind == kindSpark || e.Kind == kindEmber {
 		if _, err := HexColour(e.TailColour); err != nil {
 			say("%s.tail_colour: %v", n, err)
 		}
 	} else if e.TailColour != "" {
-		say("%s.tail_colour: only a spark has a tail", n)
+		say("%s.tail_colour: only a spark or an ember has a tail", n)
 	}
 	amount("opacity", e.Opacity, 0, 1)
 	amount("brightness_jitter", e.BrightnessJitter, 0, 1)

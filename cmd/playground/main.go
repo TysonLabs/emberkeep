@@ -27,7 +27,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-const qualityUsage = "the effects quality: high, low or off; Low and Off throw up less by the caps in emitters.json, and light fewer flashes by the caps in impact.json"
+const qualityUsage = "the effects quality: high, low or off; Low and Off keep fewer particles, trail pieces, ripples and embers by the caps in emitters.json and marks.json, and light fewer flashes by the caps in impact.json"
 
 const atUsage = "with -motion (or -move, -vfx), and -out for a sheet or -snap for the window's pictures: the moments to show, by name (start, windup, hit, strike, end; for a creature: start, travel, hit, recover, end) or in ms from the start, split by commas"
 
@@ -141,6 +141,7 @@ func main() {
 		fail(err)
 	}
 	*model, *motion, *effects, *showTelegraph = p.model, p.motion, p.effects, p.telegraph
+	defeat := p.defeat
 	if *motion, err = composeMotion(layerOptions{motion: *motion, base: *baseName, then: *thenName, blendMS: *blendMS, blend: has("blend"), effects: *effects}); err != nil {
 		fail(err)
 	}
@@ -161,7 +162,7 @@ func main() {
 		fail(fmt.Errorf("-quality: %w", err))
 	}
 	impact.SetQuality(q)
-	r.fx = preview{on: *effects, reduced: *reduced, noshake: *noShake, block: block, seed: uint32(*seed)}
+	r.fx = preview{on: *effects, reduced: *reduced, noshake: *noShake, block: block, seed: uint32(*seed), defeat: defeat}
 	r.telegraph = *showTelegraph
 	if *effects && *showTelegraph {
 		// A player's hit under an enemy's telegraph: a Cinderhound's
@@ -328,6 +329,8 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	if err != nil {
 		return err
 	}
+	main, _ := hands(&models[which], items, held)
+	r.fx.blade = bladeOf(&models[which], main)
 	cells, title, err := r.cells(names, itemNames, body)
 	if err != nil {
 		return err
@@ -405,14 +408,16 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		st.paint(groundColour(r.fx.block))
 	}
 	var puffs *impact.Frames
-	if r.fx.on {
+	if r.fx.on || r.fx.defeat || kind != nil {
 		f, err := impact.LoadFrames()
 		if err != nil {
 			return err
 		}
 		defer f.Unload()
-		puffs = &f
-		st.paint(groundColour(r.fx.block))
+		puffs = &f // a creature's puffs and marks are drawn with them too
+		if r.fx.on {
+			st.paint(groundColour(r.fx.block))
+		}
 	}
 
 	rl.BeginTextureMode(sheet)
@@ -443,9 +448,11 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 			case c.mo != nil && r.fx.on:
 				s.extra = func(l rl.Camera3D) { r.fx.draw(c.mo, c.act, c.since, l, puffs) }
 				s.glows = c.mo.glows.Shown()
+			case c.beast != nil && r.fx.defeat:
+				s = defeatShown(who, c.since, r.fx.seed, puffs)
 			case c.beast != nil:
 				if c.act != nil {
-					s.extra = beastCues(kind, c.since, c.beast.shift, r.telegraph, r.fx.block, r.fx.seed)
+					s.extra = beastCues(kind, c.since, c.beast.shift, r.telegraph, r.fx.block, r.fx.seed, puffs)
 				}
 			case c.act != nil:
 				s.reach, s.arc, s.wide, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.act.Wide, c.hit

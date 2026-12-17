@@ -179,6 +179,10 @@ var Files = []File{
 		f, err := ReadEmitters(path, b)
 		return func() { UseEmitters(f) }, err
 	}},
+	{"marks.json", func(path string, b []byte) (func(), error) {
+		f, err := ReadMarks(path, b)
+		return func() { UseMarks(f) }, err
+	}},
 	{"carve.json", func(path string, b []byte) (func(), error) {
 		r, err := carve.Read(path, b)
 		return func() { carve.Use(r) }, err

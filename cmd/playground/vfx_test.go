@@ -37,7 +37,8 @@ func TestVFXPicksTheMoveAndItsEffect(t *testing.T) {
 		{vfx: "slam", move: "slam", want: picked{model: "1", motion: "slam", effects: true}},
 		{vfx: "slam", move: "swing", says: "does not go with it"},
 		{vfx: "slam", given: []string{"motion"}, says: "leave out -motion"},
-		{vfx: "defeat", says: "not built yet"},
+		{vfx: "defeat", want: picked{model: "Sproutling", motion: "stand", defeat: true}},
+		{vfx: "regrow", says: "not built yet"},
 		{vfx: "break-crate", says: "not built yet"},
 		{vfx: "boom", says: `no effect called "boom"; the effects are swing, slam, lunge, sproutling-land`},
 		{move: "swing", want: picked{model: "1", motion: "slash"}},
@@ -73,11 +74,11 @@ func TestVFXPicksTheMoveAndItsEffect(t *testing.T) {
 func TestALaterLaneRegistersItsEffect(t *testing.T) {
 	was, coming := slices.Clone(effects), slices.Clone(comingEffects)
 	t.Cleanup(func() { effects, comingEffects = was, coming })
-	registerEffect(effect{name: "defeat", model: "Sproutling", motion: "attack"})
-	if _, err := effectNamed("defeat"); err != nil {
+	registerEffect(effect{name: "regrow", motion: "stand"})
+	if _, err := effectNamed("regrow"); err != nil {
 		t.Errorf("a registered effect is refused: %v", err)
 	}
-	if slices.Contains(comingEffects, "defeat") {
+	if slices.Contains(comingEffects, "regrow") {
 		t.Error("a registered effect is still coming")
 	}
 	defer func() {

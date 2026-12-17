@@ -6,6 +6,8 @@ import (
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/atlas"
 )
 
 // What a hit throws up, for the eye only: pieces of the ground, puffs of
@@ -42,9 +44,13 @@ type flash struct {
 // Effects is everything thrown up that is still in the air. The zero
 // value has nothing.
 type Effects struct {
-	parts   [pools][]particle
-	flashes []flash
-	cracks  []crack
+	parts    [pools][]particle
+	flashes  []flash
+	cracks   []crack
+	rings    []crackRing
+	ripples  []ripple
+	scorches []scorch
+	sources  []emberSource
 }
 
 // Clone gives a copy that shares nothing with e, so a tool can keep a
@@ -54,6 +60,12 @@ func (e *Effects) Clone() Effects {
 	c := Effects{
 		flashes: append([]flash(nil), e.flashes...),
 		cracks:  append([]crack(nil), e.cracks...),
+		// The marks' own slices are never changed in place, only
+		// replaced, so a copy of the list is a copy of them.
+		rings:    append([]crackRing(nil), e.rings...),
+		ripples:  append([]ripple(nil), e.ripples...),
+		scorches: append([]scorch(nil), e.scorches...),
+		sources:  append([]emberSource(nil), e.sources...),
 	}
 	for k := range e.parts {
 		c.parts[k] = append([]particle(nil), e.parts[k]...)
@@ -104,6 +116,8 @@ func (e *Effects) Slam(h Hit) {
 	}
 	e.FlashOver(h.Shape, Throws[Ground].Flash, h.Danger)
 	e.CrackUnder(h.Shape.Squares, h.Shape.Side)
+	e.Ring(h.Seed, h.At)
+	e.Ripple(h.Shape, h.At, h.Ground)
 }
 
 // Pass moves everything on by dt seconds, and lets go of what is over.
@@ -120,6 +134,7 @@ func (e *Effects) Pass(dt float64) {
 	}
 	e.flashes = flashes
 	e.passCracks(dt)
+	e.passMarks(dt)
 }
 
 // Frames are the pictures of a puff of dust and of the three stages of a
@@ -127,6 +142,7 @@ func (e *Effects) Pass(dt float64) {
 type Frames struct {
 	dust   [4]rl.Texture2D
 	cracks [3]rl.Texture2D
+	atlas  rl.Texture2D // the blocks' pictures, for the ripple's lifted tops
 }
 
 // LoadFrames puts the pictures on the graphics card.
@@ -153,12 +169,16 @@ func LoadFrames() (f Frames, err error) {
 			return Frames{}, err
 		}
 	}
+	img := rl.NewImageFromImage(atlas.Image())
+	f.atlas = rl.LoadTextureFromImage(img)
+	rl.UnloadImage(img)
+	rl.SetTextureFilter(f.atlas, rl.FilterPoint)
 	return f, nil
 }
 
 // Unload takes the pictures off the graphics card.
 func (f *Frames) Unload() {
-	for _, t := range append(f.dust[:], f.cracks[:]...) {
+	for _, t := range append(append(f.dust[:], f.cracks[:]...), f.atlas) {
 		if t.ID != 0 {
 			rl.UnloadTexture(t)
 		}
@@ -178,13 +198,20 @@ func (e *Effects) Draw(lens rl.Camera3D, f *Frames) {
 	e.DrawThrown(lens, f)
 }
 
-// DrawDecals draws what lies on the ground: the cracks. It comes first,
+// DrawDecals draws what lies on the ground: the crack rings, the lifted
+// ground of a ripple, the scorches and the cracks. It comes first,
 // after the world and the figures.
 func (e *Effects) DrawDecals(f *Frames) {
+	e.drawMarks(f) // with no pictures, the scorch alone
 	if f != nil {
 		e.drawCracks(&f.cracks)
 	}
 }
+
+// DrawCreatureEffects draws what a creature's attack makes that shows
+// over the telegraphs (spec section 4): its embers. Draw it after the
+// telegraphs.
+func (e *Effects) DrawCreatureEffects(lens rl.Camera3D) { e.drawEmbers(lens) }
 
 // DrawFlashes draws the pale flash over a slam's shape, with the gold
 // shapes on the ground.
@@ -192,7 +219,8 @@ func (e *Effects) DrawFlashes() {
 	for _, fl := range e.flashes {
 		c := WithShare(flashColour, flashShare*(1-fl.age/fl.last))
 		for _, q := range fl.shape.Squares {
-			Flat(q[0], q[2], q[0]+fl.shape.Side, q[2]+fl.shape.Side, q[1]+flashLift, c)
+			lift := float32(e.LiftAt(float64(q[0]+fl.shape.Side/2), float64(q[2]+fl.shape.Side/2)))
+			Flat(q[0], q[2], q[0]+fl.shape.Side, q[2]+fl.shape.Side, q[1]+flashLift+lift, c)
 		}
 	}
 }

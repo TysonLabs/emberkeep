@@ -156,6 +156,7 @@ func (g *game) enters(e proto.Entered) bool {
 	g.others, g.things = nil, nil
 	g.sclock, g.warnings = serverClock{}, nil // the clock is learnt again from the new world's events
 	g.thrown = impact.Effects{}               // what was thrown up stays in the old world
+	g.trail.Clear()                           // so does the player's last blade ribbon
 	g.glows = impact.Glows{}                  // its flashes of light stay there too
 	g.target = target{}
 	if g.at.realm == proto.Grounds && e.World == proto.Land {

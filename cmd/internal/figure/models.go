@@ -186,3 +186,16 @@ func (f *Figure) body() {
 func shaderLoadFailed(id, defaultID uint32) bool {
 	return id == 0 || id == defaultID
 }
+
+// Shapes gives the built-in characters with nothing on the graphics card:
+// their bones, joints and what they hold, enough to say where a hand or a
+// blade is without drawing. Tests use it, as does anything that needs a
+// body's places with no window. Such a Model must not be drawn.
+func Shapes() []Model {
+	var models []Model
+	for i := range gearSets {
+		s := &gearSets[i]
+		models = append(models, newModel(s.name, s.note, s.sculpt(), false))
+	}
+	return models
+}

@@ -57,7 +57,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, whether a blow lands on a body, and the ground a creature's attack covers (`Area`). The game and the server both use them. No graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, then lays the Ready stance and actions over it from their clip files. No graphics library dependency |
 | `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
-| `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings (`data/effects/impact.json`, `data/effects/vfx.json`, `data/effects/emitters.json`, `data/effects/carve.json`); see [Clip files](animation.md) |
+| `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings (`data/effects/impact.json`, `data/effects/vfx.json`, `data/effects/emitters.json`, `data/effects/marks.json`, `data/effects/carve.json`); see [Clip files](animation.md) |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a creature read from its files (`models/creatures/<name>/creature.json`, its `.vox` parts, and its clips in `data/animation/<name>/`), strictly: a skeleton with its legs, tail, head and jaw found by name. An `Animator` gives a walk and a gallop by code, and plays the attack's clip over them. An `Attack` is a creature's attack in a sparring run: its ground, its times and how far it travels, taken from its clip, so the server and the game both run the same file. No graphics library dependency |
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number: 5 |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
@@ -107,8 +107,10 @@ when the program starts: a built-in file with a mistake stops it.
   launcher never passes it, and it is refused with `-join`. It plays the
   data in the game's own server too.
 - **Effects quality.** `impact.SetQuality` picks High, Low or Off. Each
-  caps what is thrown up, by the `quality` block of `emitters.json`, and
-  how many lights shine, by `lights.most_by_quality` in `impact.json`. The
+  caps what is thrown up, by the `quality` block of `emitters.json`,
+  what the trail, the ripple and the embers keep, by the `quality` block
+  of `marks.json`, and how many lights shine, by
+  `lights.most_by_quality` in `impact.json`. The
   game sets it from Settings, GRAPHICS, Effects (High by default); the
   playground's `-quality` and Q pick one.
 - **The same pieces in every game.** What a hit throws up is drawn from a

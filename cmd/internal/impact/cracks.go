@@ -129,7 +129,7 @@ func (e *Effects) drawCracks(f *[3]rl.Texture2D) {
 			continue
 		}
 		x0, z0 := float32(c.at.x), float32(c.at.z)
-		y := float32(c.at.y+1) + crackLift
+		y := float32(c.at.y+1) + crackLift + float32(e.LiftAt(float64(c.at.x)+0.5, float64(c.at.z)+0.5))
 		a := uint8(math.Round(255 * crackShare(c.age)))
 		rl.SetTexture(t.ID)
 		rl.Begin(rl.Quads)

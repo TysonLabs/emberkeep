@@ -3,7 +3,9 @@ package main
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -110,12 +112,63 @@ func (g *game) slamLands(seed uint32, shape *impact.Shape, from [3]float64, yaw 
 		Shape: shape, Ground: g.groundNear(from[1]), Danger: g.danger()})
 }
 
-// swingLands throws up what a swing's blade tip throws from the ground in
-// front of the feet, at the hit moment: a chip of the ground and its
-// material's extras.
-func (g *game) swingLands(seed uint32, feet [3]float64, yaw float64) {
-	g.thrown.Emit(impact.Hit{Move: impact.MoveSwing, Seed: seed, At: feet, From: feet, Facing: yaw,
-		Ground: g.groundNear(feet[1]), Danger: g.danger()})
+// swingLands throws up what a swing's blade tip throws from the ground,
+// at the hit moment: a chip of the ground and its material's extras.
+// The tip is read from the body (#204); with no body or no blade, the
+// data's place in front of the feet (moves.swing.at_blocks) stands in.
+func (g *game) swingLands(seed uint32, feet [3]float64, yaw float64, body *figure.Figure) {
+	h := impact.Hit{Move: impact.MoveSwing, Seed: seed, At: feet, From: feet, Facing: yaw,
+		Ground: g.groundNear(feet[1]), Danger: g.danger()}
+	if tip, ok := bladeTip(body); ok {
+		h.At, h.Placed = [3]float64{tip[0], feet[1], tip[2]}, true
+	}
+	g.thrown.Emit(h)
+}
+
+// bladeTip gives where a body's blade tip is, or false when it has none.
+func bladeTip(body *figure.Figure) ([3]float64, bool) {
+	if body == nil || body.Model == nil {
+		return [3]float64{}, false
+	}
+	_, tip, ok := body.BladeLine()
+	return tip, ok
+}
+
+// swinging reports whether an animator is in a basic attack's swing at
+// the time its trail is laid.
+func (g *game) swinging(a *pose.Animator) bool {
+	act, _, _, since := a.Acting()
+	w := g.fight.Weapon()
+	return act != nil && w != nil && act == w.Basic.Act && impact.TrailLays(since)
+}
+
+// followTrails moves the swings' trails on by dt seconds: the player's
+// own, from the arms in first person or the body in third, and the
+// other players', from their bodies.
+func (g *game) followTrails(dt float64, arms *figure.FirstPerson, body *figure.Figure) {
+	laying := g.swinging(&g.anim)
+	var low, tip [3]float64
+	ok := false
+	switch {
+	case arms != nil:
+		low, tip, ok = arms.BladeLine()
+	case body != nil:
+		low, tip, ok = body.BladeLine()
+	}
+	g.trail.Follow(dt, laying && ok, low, tip)
+}
+
+// trails gives the trails to draw in the world: the player's own when
+// the body shows, and the other players'.
+func (g *game) trails(firstPerson bool) []*impact.Trail {
+	var out []*impact.Trail
+	if !firstPerson {
+		out = append(out, &g.trail)
+	}
+	for _, o := range g.others {
+		out = append(out, &o.trail)
+	}
+	return out
 }
 
 // dodged throws up the puffs of a dodge roll: at its start behind the

@@ -43,6 +43,12 @@ func TestQualityHelpNamesTheFilesThatOwnTheCaps(t *testing.T) {
 	}
 }
 
+func TestQualityHelpNamesTheMarksCaps(t *testing.T) {
+	if !strings.Contains(qualityUsage, "marks.json") {
+		t.Errorf("-quality help leaves out the trail, ripple and ember caps: %q", qualityUsage)
+	}
+}
+
 func TestServerGuideNamesTheCurrentProtocol(t *testing.T) {
 	doc := readGuide(t, "server.md")
 	want := fmt.Sprintf("version is protocol %d", proto.Version)

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/client"
@@ -154,6 +155,8 @@ type other struct {
 	// throws up when it lands is scattered by the striker's seed.
 	skill int
 	seed  uint32
+	// trail is the trail of their swing.
+	trail impact.Trail
 }
 
 // tell asks the server for something.
@@ -296,7 +299,7 @@ func (g *game) bodies() []build.Box {
 // otherActs moves another player's body on by dt seconds. When their blow
 // lands it throws up what it throws, from where they are drawn, with the
 // seed of their Blow: the same pieces their own game throws.
-func (g *game) otherActs(o *other, in pose.Input, dt float64) {
+func (g *game) otherActs(o *other, in pose.Input, dt float64, body func() *figure.Figure) {
 	act, _, _, was := o.anim.Acting()
 	o.anim.Advance(in, dt)
 	if _, _, _, now := o.anim.Acting(); act == nil || !act.Lands(was, now) {
@@ -310,7 +313,7 @@ func (g *game) otherActs(o *other, in pose.Input, dt float64) {
 		g.slamLands(o.seed, g.coverAt(o.shown, o.turned, act, long), o.shown, o.turned)
 		return
 	}
-	g.swingLands(o.seed, o.shown, o.turned)
+	g.swingLands(o.seed, o.shown, o.turned, body())
 }
 
 // follow is how fast another player is drawn moving to where the server
@@ -333,21 +336,27 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		o.turned = pose.Turn(o.turned, o.yaw, turnRate, dt)
 		sin, cos := math.Sincos(o.turned)
 		vx, vz := step[0]/dt, step[2]/dt
-		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Facing: o.turned}, dt)
 		m := &models[0]
 		main, off := m.Weapon, m.Shield
 		if o.fighting {
 			main, off = arms(m)
 		}
-		out = append(out, &figure.Figure{
-			Model: m,
-			X:     float32(o.shown[0]), Y: float32(o.shown[1]), Z: float32(o.shown[2]),
-			Yaw:  float32(o.turned),
-			Pose: g.otherPose(who, o.anim.Pose()),
-			Sun:  1,
-			Main: main,
-			Off:  off,
-		})
+		body := func() *figure.Figure {
+			return &figure.Figure{
+				Model: m,
+				X:     float32(o.shown[0]), Y: float32(o.shown[1]), Z: float32(o.shown[2]),
+				Yaw:  float32(o.turned),
+				Pose: g.otherPose(who, o.anim.Pose()),
+				Sun:  1,
+				Main: main,
+				Off:  off,
+			}
+		}
+		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Facing: o.turned}, dt, body)
+		f := body()
+		low, tip, ok := f.BladeLine()
+		o.trail.Follow(dt, ok && g.swinging(&o.anim), low, tip)
+		out = append(out, f)
 	}
 	return out
 }
