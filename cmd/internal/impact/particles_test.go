@@ -519,3 +519,21 @@ func TestACloneGoesOnAsTheOriginalAndSharesNothing(t *testing.T) {
 		t.Error("the original lost its pieces")
 	}
 }
+
+// A dodge roll's puffs read as dust kicked up (#204): each grows from 0.8
+// to 1.3 blocks at 85%, rises 0.2 blocks over its 450 ms, in the ground's
+// own colour.
+func TestTheDodgePuffsAreLargerDust(t *testing.T) {
+	f := TunedEmitters()
+	for _, m := range []string{"dodge_start", "dodge_end"} {
+		mv, ok := f.Moves[m]
+		if !ok || len(mv.Emitters) != 1 {
+			t.Fatalf("%s: %d emitters", m, len(mv.Emitters))
+		}
+		e := mv.Emitters[0]
+		if e.Kind != "dust" || e.GrowBlocks != [2]float64{0.8, 1.3} || e.Opacity != 0.85 ||
+			e.RiseBlocks != 0.2 || e.LifeMS != [2]float64{450, 450} || e.Colour != "ground" {
+			t.Errorf("%s: %+v", m, e)
+		}
+	}
+}
