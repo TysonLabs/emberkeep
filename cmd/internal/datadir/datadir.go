@@ -14,6 +14,7 @@
 //	                       lanes add)
 //	DIR/viewmodel/viewmodel.json  where the first-person arms are placed
 //	DIR/blending/blending.json    the layer masks and crossfade times
+//	DIR/checks/checks.json        the playground's check limits (#220)
 //
 // A part that is not in the folder comes from the program; so do the clips
 // of a creature with no folder of its own. Nothing is put
@@ -34,6 +35,7 @@ import (
 	"slices"
 	"sort"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/animcheck"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/creature"
@@ -58,7 +60,7 @@ var dataFiles = func() []string {
 	for _, f := range impact.Files {
 		out = append(out, effectsDir+"/"+f.Name)
 	}
-	return append(out, viewFile, blendFile)
+	return append(out, viewFile, blendFile, animcheck.File)
 }()
 
 // Dir is a data folder in use.
@@ -133,6 +135,10 @@ func (d *Dir) load() error {
 	if err != nil {
 		return err
 	}
+	checks, err := d.checks()
+	if err != nil {
+		return err
+	}
 	pose.UseClips(clips)
 	pose.UseBlending(blend)
 	creature.UseClips(beasts)
@@ -140,7 +146,22 @@ func (d *Dir) load() error {
 		use()
 	}
 	viewmodel.Use(view)
+	animcheck.Use(checks)
 	return nil
+}
+
+// checks reads the playground's check limits, or the built-in ones when
+// the folder has none.
+func (d *Dir) checks() (animcheck.Settings, error) {
+	path := filepath.Join(d.path, filepath.FromSlash(animcheck.File))
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return animcheck.BuiltIn()
+	}
+	if err != nil {
+		return animcheck.Settings{}, err
+	}
+	return animcheck.Read(path, b)
 }
 
 func (d *Dir) viewmodel() (viewmodel.Settings, error) {

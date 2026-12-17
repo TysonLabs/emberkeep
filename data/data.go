@@ -40,3 +40,10 @@ var Effects embed.FS
 //
 //go:embed viewmodel/*.json
 var Viewmodel embed.FS
+
+// Checks holds the limits of the playground's animation checks: how far
+// the blade's edge may turn off its path before a frame is marked.
+// See "Checks" in docs/playground.md.
+//
+//go:embed checks/*.json
+var Checks embed.FS
