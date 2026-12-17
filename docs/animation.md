@@ -375,6 +375,20 @@ Ready is design's Ready v2: keys at 0, 1200 and 2400 ms, in which the
 elbows, the chest and the sword wrist turn a little and back. Its first
 key is the still Ready.
 
+## Grounded leans and settles
+
+Under every clip, third person draws the leans and settles of grounded
+movement (#235): the body leans into a change of speed, leans forward in
+the combat run, comes up out of the landing crouch over a set time, and
+rises out of a dodge roll. They are values, not clips:
+`locomotion` in `data/movement/fluidity.json` (see [Movement and combat
+fluidity](movement.md)). They are added to the movement's `Lean` and
+`Roll`, and the knees and thighs, before the hips find the ground, so the
+feet stay on it. A clip that plays owns the upper body: the leans give
+way to it over its crossfades. First person draws none of them. The
+combat run's bent knees are a placeholder until design authors the
+posture.
+
 ## Layers and crossfades
 
 `data/blending/blending.json` (issue #202) says how a clip is laid over

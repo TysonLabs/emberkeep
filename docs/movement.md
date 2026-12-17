@@ -19,9 +19,10 @@ Every timing, distance, angle and blend of these is in one data file:
 
 ## What is built
 
-Only the file is built so far. **No value is used yet**: the game plays as
-it did before #235. Each section below says "not used yet" until the step
-of #235 that uses it lands, and then says what it controls in play.
+The file, and the leans and settles of `locomotion` (#235 step 6). The
+other values are **not used yet**: each section below says "not used
+yet" until the step of #235 that uses it lands, and then says what it
+controls in play.
 
 ## The file
 
@@ -121,7 +122,48 @@ Not used yet.
 
 ### `locomotion`: leans and settles
 
-Pose only: these never change where the body is. Not used yet.
+Pose only: these never change where the body is, and the feet stay on
+the ground. They are drawn in third person only. First person has no
+camera lean or tilt from them, and its pose and bob are as before:
+landing and coming out of a roll there use only the viewmodel's own bob,
+and Reduced motion keeps it as before.
+
+- **The leans follow the change of speed.** The body leans into it:
+  forward as it speeds up ahead, back as it slows down, and to the side
+  the speed changes toward, in a strafe or a change of direction. The
+  game gives the body its own movement's change of speed, each 1/60 s
+  tick.
+- **They scale with how hard the speed changes.** A walk's start from
+  standing (9 blocks a second, the first tick closing 30% of the gap: 162
+  blocks a second per second) gives the whole lean. A walk to a sprint
+  gives a little over half of it.
+- **A lean builds all the way, then eases back.** It builds toward the
+  strongest change of speed it meets, over the build time for the whole
+  lean, and eases back over the ease time once the speed stops changing.
+  A short change of speed still shows its whole lean.
+- **Only on foot.** There is no lean in the air, in the water, in a dodge
+  roll, or during the roll's settle after it.
+- **A blow owns the upper body.** While a blow plays, its clip owns the
+  torso, as decided on #202: the leans give way to it over the blow's
+  crossfades and come back after it.
+- **The combat run.** In fighting mode on the move, the body leans
+  forward by `combat_run_lean_deg` over the stride, with the Ready arms
+  held, and the knees bend 1.5 times as far (6° for 4°). This is a
+  placeholder until design authors the posture.
+- **The landing settle.** The landing crouch goes as deep as before. From
+  its deepest the body comes up again over `land_settle_ms`. At 0 the
+  crouch fades slowly, as before.
+- **The roll's exit.** The knees bend through the roll, under its tuck,
+  to `roll_settle_knee_deg`, and straighten over `roll_settle_ms` after
+  it.
+- **Other players** lean from the speed their reports give. Their
+  reports come in steps, so their start and stop leans are about a sixth
+  of the player's own; the combat run, the settles and a blow's ownership
+  are the same.
+
+Design sees all of them in the playground's scripted previews: `start`,
+`stop`, `strafe start`, `combat run`, `land settle` and `roll exit` (see
+"Grounded movement" in [The playground](playground.md)).
 
 | Key | Default | Unit | Range | What it controls |
 |---|---|---|---|---|
@@ -154,4 +196,7 @@ before #235:
   ends);
 - `buffer.next_blow_ms` 0;
 - `aim.chest_max_deg` and `aim.neck_max_deg` 0;
-- each `locomotion` lean 0.
+- each `locomotion` lean 0 (`lean_start_deg`, `lean_stop_deg`,
+  `lean_side_deg` and `combat_run_lean_deg`), `land_settle_ms` 0 and
+  `roll_settle_knee_deg` 0. A test checks that every movement then draws
+  as before.

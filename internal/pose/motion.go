@@ -38,6 +38,91 @@ type Motion struct {
 	// Spin turns the body where it stands, in radians a second: Loop turns
 	// Input.Facing by it. For a tool, to see the feet planted.
 	Spin float64
+	// Script, when set, is a scripted preview of grounded movement (#235):
+	// what the body is asked to do, part after part, its speed changing
+	// as the game's movement changes it. One playing goes through every
+	// part, and then it starts again. Lead and Then are its first part.
+	// Still counts frames from its start.
+	Script []Part
+}
+
+// Part is one part of a Script.
+type Part struct {
+	// In is what the body is asked to do. Its Forward and Right are the
+	// speeds asked for; the body's own go toward them.
+	In  Input
+	For float64 // seconds
+	// Grip is the share of the gap to the speeds asked for that closes
+	// each 1/60 s tick, as in the game's movement (internal/physics): 0.30
+	// on the ground, 0.34 to a stop, 0.5 in a dodge roll. 0 or 1 takes the
+	// speeds at once.
+	Grip float64
+	// Roll carries a dodge roll from its start to its end over the part.
+	Roll bool
+}
+
+// script makes a Script's movement. still is the moment it shows best in
+// one picture, in seconds from its start.
+func script(still float64, parts ...Part) Motion {
+	m := Motion{Script: parts, Still: int(math.Round(still / StrikeFrame))}
+	m.Lead = m.scriptAt(0)
+	m.Then = m.Lead
+	return m
+}
+
+// scriptLength is how long one playing of a Script takes, in seconds.
+func (m Motion) scriptLength() float64 {
+	var t float64
+	for _, p := range m.Script {
+		t += p.For
+	}
+	return t
+}
+
+// scriptAt gives what the body does a time into a Script's playing, in
+// seconds: the speeds asked for by the part it is in, reached as the
+// game's movement reaches them, and the change of speed (Input.Accel).
+func (m Motion) scriptAt(t float64) Input {
+	if len(m.Script) == 0 {
+		return Input{}
+	}
+	first := m.Script[0].In
+	vel := [2]float64{first.Forward, first.Right}
+	for i, p := range m.Script {
+		if t < p.For || i == len(m.Script)-1 {
+			s := clamp(t, 0, p.For)
+			in := p.In
+			var acc [2]float64
+			vel, acc = p.speed(vel, s)
+			in.Forward, in.Right = vel[0], vel[1]
+			in.Accel, in.AccelKnown = acc, true
+			if p.Roll && p.For > 0 {
+				in.Roll = clamp(s/p.For, 1e-9, 1)
+			}
+			return in
+		}
+		vel, _ = p.speed(vel, p.For)
+		t -= p.For
+	}
+	return first
+}
+
+// speed gives the body's speed s seconds into the part, from v0 at its
+// start, and its change of speed then, in blocks a second per second, as
+// the game has them: its movement runs a tick at the part's start and
+// one every 1/60 s after, and each tick closes Grip of the gap.
+func (p Part) speed(v0 [2]float64, s float64) (vel, acc [2]float64) {
+	want := [2]float64{p.In.Forward, p.In.Right}
+	if !(p.Grip > 0 && p.Grip < 1) {
+		return want, acc
+	}
+	n := math.Floor(s/scriptTick + 1e-9) // the ticks before this one
+	k := math.Pow(1-p.Grip, n)
+	for i := range vel {
+		vel[i] = want[i] + (v0[i]-want[i])*k*(1-p.Grip)
+		acc[i] = (want[i] - v0[i]) * k * p.Grip / scriptTick
+	}
+	return vel, acc
 }
 
 // RollTime is how long a dodge roll takes when an action is shown over
@@ -137,11 +222,36 @@ var Motions = map[string]Motion{
 	"ready run":    {Lead: Input{Forward: 9, Ground: true, Ready: true}, Then: Input{Forward: 9, Ground: true, Ready: true}, Still: 30},
 	"ready sprint": {Lead: Input{Forward: 14, Ground: true, Ready: true}, Then: Input{Forward: 14, Ground: true, Ready: true}, Still: 30},
 	"slash":        {Lead: readyStanding, Then: readyStanding, Act: Slash},
-	"chop":         {Lead: readyStanding, Then: readyStanding, Act: Chop},
-	"thrust":       {Lead: readyStanding, Then: readyStanding, Act: Thrust},
-	"block":        {Lead: readyStanding, Then: readyStanding, Act: Block},
-	"slam":         {Lead: readyStanding, Then: readyStanding, Act: Slam},
-	"cast":         {Lead: readyStanding, Then: readyStanding, Act: Cast},
+
+	// Scripted previews of grounded movement (#235): the leans and
+	// settles, with the speeds changing as the game's movement changes
+	// them.
+	"start": script(0.5,
+		Part{In: Input{Ground: true}, For: 0.4},
+		Part{In: Input{Forward: 9, Ground: true}, For: 1, Grip: 0.30}),
+	"stop": script(0.55,
+		Part{In: Input{Forward: 9, Ground: true}, For: 0.4},
+		Part{In: Input{Ground: true}, For: 1, Grip: 0.34}),
+	"strafe start": script(0.5,
+		Part{In: Input{Ground: true}, For: 0.4},
+		Part{In: Input{Right: 9, Ground: true}, For: 0.7, Grip: 0.30},
+		Part{In: Input{Forward: 9, Ground: true}, For: 0.8, Grip: 0.30}),
+	"combat run": script(1.2,
+		Part{In: Input{Ground: true, Ready: true}, For: 0.4},
+		Part{In: Input{Forward: 9, Ground: true, Ready: true}, For: 1.2, Grip: 0.30},
+		Part{In: Input{Ground: true, Ready: true}, For: 0.8, Grip: 0.34}),
+	"land settle": script(0.5,
+		Part{In: Input{Up: -30}, For: 0.4},
+		Part{In: Input{Ground: true}, For: 0.8}),
+	"roll exit": script(0.82,
+		Part{In: Input{Ground: true}, For: 0.4},
+		Part{In: Input{Forward: 19, Ground: true}, For: RollTime, Grip: 0.5, Roll: true},
+		Part{In: Input{Ground: true}, For: 0.8, Grip: 0.34}),
+	"chop":   {Lead: readyStanding, Then: readyStanding, Act: Chop},
+	"thrust": {Lead: readyStanding, Then: readyStanding, Act: Thrust},
+	"block":  {Lead: readyStanding, Then: readyStanding, Act: Block},
+	"slam":   {Lead: readyStanding, Then: readyStanding, Act: Slam},
+	"cast":   {Lead: readyStanding, Then: readyStanding, Act: Cast},
 }
 
 // codeMotions are the names of the movements of the code: a new
@@ -204,6 +314,11 @@ func (a *Animator) Settle(m Motion) {
 // middle of its strike if it hits nothing.
 func (a *Animator) Strike(m Motion) {
 	a.Settle(m)
+	if m.Script != nil {
+		t := 0.0
+		a.passScript(m, &t, float64(m.Still)*StrikeFrame)
+		return
+	}
 	if m.Next != nil {
 		// The middle of the crossfade into the next movement.
 		var t float64
@@ -255,6 +370,16 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)
 	if every < StrikeFrame {
 		every = StrikeFrame
 	}
+	if m.Script != nil {
+		// From the start of the script, every seconds apart; past its end
+		// it starts again.
+		t := 0.0
+		for i := 0; i < n; i++ {
+			a.passScript(m, &t, every*float64(i))
+			see(i, a.Pose())
+		}
+		return
+	}
 	if m.Next != nil {
 		// A chain: from the start of the first to the end of the next's
 		// first part, evenly.
@@ -299,6 +424,16 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)
 			a.pass(in, every)
 		}
 		see(i, a.Pose())
+	}
+}
+
+// passScript moves a Script on, a frame at a time, from *t to the time
+// to, in seconds from its start.
+func (a *Animator) passScript(m Motion, t *float64, to float64) {
+	for *t < to-1e-12 {
+		step := math.Min(StrikeFrame, to-*t)
+		a.Advance(m.Loop(*t), step)
+		*t += step
 	}
 }
 
@@ -350,6 +485,8 @@ const (
 // through, such as a run, does not start again: its Period is 0.
 func (m Motion) Period() float64 {
 	switch {
+	case m.Script != nil:
+		return m.scriptLength()
 	case m.Next != nil:
 		return m.First() + m.Next.First() + ActionRest
 	case m.Act != nil:
@@ -376,6 +513,13 @@ func (m Motion) Loop(t float64) Input {
 
 // loopAt is Loop, before the spin.
 func (m Motion) loopAt(t float64) Input {
+	if m.Script != nil {
+		at := math.Mod(t, m.scriptLength())
+		if at < 0 || math.IsNaN(at) {
+			at = 0
+		}
+		return m.scriptAt(at)
+	}
 	if m.Next != nil {
 		at := math.Mod(t, m.Period())
 		if at < 0 || math.IsNaN(at) {

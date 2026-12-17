@@ -52,7 +52,7 @@ func baseNames() []string {
 // and is not in fighting mode or in the water.
 func isBase(name string) bool {
 	m, ok := pose.Motions[name]
-	return ok && m.Act == nil && m.Stance == nil && !m.Then.Ready && !m.Then.Swim && pose.Moves[name] == nil && m.Next == nil
+	return ok && m.Act == nil && m.Stance == nil && !m.Then.Ready && !m.Then.Swim && pose.Moves[name] == nil && m.Next == nil && m.Script == nil
 }
 
 // composeMotion makes the movement -base and -then ask for, puts it in
@@ -82,6 +82,9 @@ func composeMotion(o layerOptions) (string, error) {
 	if first.Next != nil {
 		return "", fmt.Errorf("%s is a chain already", o.motion)
 	}
+	if first.Script != nil {
+		return "", fmt.Errorf("%s is a scripted preview of grounded movement: it plays alone, with no -base or -then", o.motion)
+	}
 	name := o.motion
 	var base pose.Motion
 	if o.base != "" {
@@ -106,6 +109,9 @@ func composeMotion(o layerOptions) (string, error) {
 		}
 		if next.Next != nil {
 			return "", fmt.Errorf("-then %s is a chain already", o.then)
+		}
+		if next.Script != nil {
+			return "", fmt.Errorf("-then %s is a scripted preview of grounded movement: it plays alone", o.then)
 		}
 		if first.Through && first.Act == nil {
 			return "", fmt.Errorf("-then goes after a clip or a movement that holds; %s runs through once", o.motion)

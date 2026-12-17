@@ -278,3 +278,15 @@ func TestTheFileIsCheckedAgainstTheClipsInUse(t *testing.T) {
 		t.Errorf("got %v, want the missing slam named", err)
 	}
 }
+
+// The locomotion block goes to the animator whole, field for field.
+func TestTheLeansAreTheLocomotionBlock(t *testing.T) {
+	want := pose.Leans{
+		StartDeg: 6, StopDeg: 4, SideDeg: 5,
+		BuildMS: 120, EaseMS: 200, StopMS: 150, StopSettleMS: 200,
+		CombatRunDeg: 4, LandSettleMS: 160, RollSettleMS: 150, RollKneeDeg: 8,
+	}
+	if got := MustBuiltIn().Leans(); got != want {
+		t.Errorf("leans %+v, want %+v", got, want)
+	}
+}
