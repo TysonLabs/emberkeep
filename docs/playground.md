@@ -156,7 +156,7 @@ sets, and a grey value a joint it leaves to the movement under the action.
 | Key | What it does |
 |---|---|
 | Tab | Pose the clip's first-person keys, or its own keys again. See "Editing the first-person keys" |
-| K | Key the joints set by hand into the key at the moment shown. With no key here, it makes one: a new key holds the pose as it is now, so adding one does not change how the action looks |
+| K | Key the joints set by hand into the key at the moment shown. With no key here, it makes one: a new key holds the pose as it is now, so adding one does not change how the action looks. A new key between two keys that turn a fist or the chest sets all three joints of that turn. If the turn there needs a joint past its limit (the short way between two keys can), the key is refused with a message: key nearer to one of the two keys instead |
 | U | Leave the chosen joint to the movement, in the key here |
 | Delete | Delete the key here. The first and the last keys stay |
 | I | Change the easing from the key before the moment shown: in-out, linear, in, out, hold |

@@ -770,9 +770,12 @@ func TestTheDownedSitLowersSwaysAndGetsUp(t *testing.T) {
 		t.Errorf("the arms are not down: %v %v", sat.Arm, sat.Elbow)
 	}
 	twisted := stand
-	twisted.WristRoll, twisted.ChestTwist, twisted.ShoulderUp = [2]float64{1, -1}, 0.4, [2]float64{0.2, 0.1}
-	if sat := downPose(twisted, 1, 0); sat.WristRoll != [2]float64{} || sat.ChestTwist != 0 || sat.ShoulderUp != [2]float64{} {
-		t.Errorf("rig v2's joints are not let go: %v %v %v", sat.WristRoll, sat.ChestTwist, sat.ShoulderUp)
+	twisted.WristRoll, twisted.ChestTwist, twisted.ShoulderUp, twisted.AutoBendOff = [2]float64{1, -1}, 0.4, [2]float64{0.2, 0.1}, 1
+	if sat := downPose(twisted, 1, 0); sat.WristRoll != [2]float64{} || sat.ChestTwist != 0 || sat.ShoulderUp != [2]float64{} || sat.AutoBendOff != 0 {
+		t.Errorf("rig v2's joints are not let go: %v %v %v %v", sat.WristRoll, sat.ChestTwist, sat.ShoulderUp, sat.AutoBendOff)
+	}
+	if half := downPose(twisted, 0.5, 0); half.AutoBendOff != 0.5 {
+		t.Errorf("half way down AutoBendOff is %v, want it half let go", half.AutoBendOff)
 	}
 	b := pose.Standard
 	knee := b.Thigh*math.Cos(sat.Hip[0]) + b.Shin*math.Cos(sat.Hip[0]-sat.Knee[0])

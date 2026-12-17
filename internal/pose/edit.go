@@ -130,10 +130,11 @@ func (tr Track) Laid(t float64, under Pose) Pose {
 	return under
 }
 
-// AddKey puts a new key at a time, setting each joint (and, in a
-// first-person block, each placement channel) the keys either side set,
-// to the value it has there now, so adding a key does not change how the
-// clip looks at that moment. under and off are the pose and the
+// AddKey puts a new key at a time, setting each scalar joint (and, in a
+// first-person block, each placement channel) the keys either side set.
+// When they set any channel of a turn group, it sets all three channels.
+// It uses the value each has there now, so adding a key does not change
+// how the clip looks at that moment. under and off are the pose and the
 // placement offsets under the track at that time. It gives the new key's
 // place.
 func (tr Track) AddKey(t float64, under Pose, off Offsets) (int, error) {
@@ -159,7 +160,13 @@ func (tr Track) AddKey(t float64, under Pose, off Offsets) (int, error) {
 	}
 	k := Key{At: t, Ease: ks[i].Ease}
 	for j := range Joints {
-		if !ks[i].has[j] && !ks[i+1].has[j] {
+		set := ks[i].has[j] || ks[i+1].has[j]
+		if g := groupOf[j]; g != nil {
+			for _, grouped := range g.joint {
+				set = set || ks[i].has[grouped] || ks[i+1].has[grouped]
+			}
+		}
+		if !set {
 			continue
 		}
 		joint := &Joints[j]
@@ -168,7 +175,16 @@ func (tr Track) AddKey(t float64, under Pose, off Offsets) (int, error) {
 			v -= *joint.Field(&under)
 		}
 		lo, hi := joint.Range(full)
-		k.Set(j, clamp(joint.FromInner(v), lo, hi))
+		shown := joint.FromInner(v)
+		// A quaternion's shortest path can leave the Euler-channel box even
+		// when both keys are inside it. Such a turn cannot be represented by
+		// a valid clip key. Refuse the split instead of clamping the sampled
+		// value: clamping silently changes the animation the edit is meant to
+		// preserve.
+		if groupOf[j] != nil && (shown < lo-1e-9 || shown > hi+1e-9) {
+			return -1, fmt.Errorf("a key here cannot hold the blended %s value %v: it is outside %v to %v", joint.Name, shown, lo, hi)
+		}
+		k.Set(j, clamp(shown, lo, hi))
 	}
 	for side := range 2 {
 		for c := range placeCount {
