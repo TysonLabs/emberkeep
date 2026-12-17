@@ -26,12 +26,14 @@ const (
 	sparBanner = 0.24 + 2.0 + 0.2 // a banner: in, hold, out
 	sparCue    = 0.6              // the spawn cue: a creature grows, and cannot move, attack or be hurt
 	sparFade   = 0.4              // a defeated creature fades out
-	sparRest   = 1.5              // the breather after "Wave clear!", with no creatures
+	sparRest   = 1.3              // the breather after "Wave clear!", with no creatures
 	// sparClear is the time from the last defeat of a wave to the next
-	// "Wave N" banner: the fade, "Wave clear!", and the breather. The
-	// design's timeline gives "Wave clear!" 2240 ms (gone at 2640 ms),
-	// 200 ms less than a banner's in, hold and out; the timeline is kept.
-	sparClear = sparFade + 2.24 + sparRest
+	// "Wave N" banner: the fade, the "Wave clear!" banner, and the
+	// breather: 4140 ms (design, #177).
+	sparClear = sparFade + sparBanner + sparRest
+	// sparShown is the longest the end screen stays: then the players
+	// still on it are back in the grounds, and the run is over.
+	sparShown = 30.0
 	// sparWon is the time from the last defeat of the run to the end
 	// screen: the fade, then the "You did it!" banner.
 	sparWon = sparFade + sparBanner
@@ -174,6 +176,7 @@ type run struct {
 	from, until float64
 	players     []*player // in the run, by number
 	foes        []*thing  // the creatures of the wave that are not defeated
+	closes      float64   // in SparDone: when the end screen goes, if nobody picks
 	// calm is when the creatures may attack again, after every player was
 	// down at once.
 	calm float64
@@ -216,31 +219,36 @@ func (s *Server) sparRequest(p *player, act int) {
 		if s.spar != nil || p.in != proto.Grounds || math.Hypot(p.pos[0]-proto.SparX, p.pos[2]-proto.SparZ) > proto.SparReach {
 			return
 		}
-		s.startRun()
+		var in []*player
+		for _, o := range s.players {
+			if o.here && o.in == proto.Grounds {
+				in = append(in, o)
+			}
+		}
+		s.startRun(in)
 	case proto.SparAgain:
 		if !s.sparring(p) || s.spar.phase != proto.SparDone {
 			return
 		}
-		s.startRun()
+		// Only the players still on the end screen go again; anyone else
+		// in the grounds joins by the ring.
+		s.startRun(append([]*player(nil), s.spar.players...))
 	case proto.SparLeave:
 		s.leaveRun(p)
 	}
 }
 
-// startRun starts a new run from wave 1 for every player in the grounds.
+// startRun starts a new run from wave 1 for some players in the grounds.
 // A run that was on the end screen is over.
-func (s *Server) startRun() {
+func (s *Server) startRun(players []*player) {
 	s.runs++
 	waves := 3
 	if s.sparBonus {
 		waves = 4
 	}
-	r := &run{number: s.runs, waves: waves, wave: 1}
-	for _, p := range s.players {
-		if p.here && p.in == proto.Grounds {
-			r.players = append(r.players, p)
-			p.resetVitals()
-		}
+	r := &run{number: s.runs, waves: waves, wave: 1, players: players}
+	for _, p := range players {
+		p.resetVitals()
 	}
 	if old := s.spar; old != nil {
 		s.clearFoes(old)
@@ -412,11 +420,28 @@ func (s *Server) sparTick() {
 			r.wave++
 			s.enter(proto.SparBanner, at, at+sparBanner)
 		case proto.SparWon:
+			// Until stays 0: the end screen ends on what players pick, and
+			// at the latest sparShown later.
+			r.closes = at + sparShown
 			s.enter(proto.SparDone, at, 0)
 		default:
 			return
 		}
 	}
+	if r.phase == proto.SparDone && s.now >= r.closes {
+		s.closeRun()
+	}
+}
+
+// closeRun ends a run whose end screen has shown long enough: the players
+// still on it are back in the grounds, whole, outside the run.
+func (s *Server) closeRun() {
+	for _, p := range s.spar.players {
+		p.resetVitals()
+		p.out = append(p.out, proto.SparState{})
+		s.tellIn(proto.Grounds, nil, p.vitals())
+	}
+	s.endRun()
 }
 
 // harm takes health from a player in the run, from a creature's hit at a
@@ -466,7 +491,7 @@ func (s *Server) allDown(r *run) {
 }
 
 // getUp stands a downed player up on the edge of the ring, at the point of
-// it nearest to where they fell, facing out from the middle. The server
+// it nearest to where they fell, facing the middle. The server
 // moves them; their game moves its own body when it hears Up.
 func (s *Server) getUp(p *player) {
 	dx, dz := p.pos[0]-proto.SparX, p.pos[2]-proto.SparZ
@@ -476,7 +501,7 @@ func (s *Server) getUp(p *player) {
 		dx, dz, d = 0, -1, 1
 	}
 	p.pos = [3]float64{proto.SparX + dx/d*sparRing, groundsFloor, proto.SparZ + dz/d*sparRing}
-	p.yaw = math.Atan2(dz, dx)
+	p.yaw = math.Atan2(-dz, -dx) // towards the middle, and the creatures (design, #177)
 	p.down, p.health = false, upHealth
 	p.safeUntil = p.upAt + safeTime
 	p.settling = true

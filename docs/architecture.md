@@ -776,7 +776,7 @@ hit: it is in its shell (`Attack.Shell`).
 
 | Message | Says |
 |---|---|
-| `Spar{Act}` | `SparStart`: start a run, from within `SparReach` (3 blocks) of the ring's middle (`SparX`, `SparZ`), when no run goes on. Every player in the grounds joins it. `SparLeave`: take this player out of the run. `SparAgain`: a new run, from the end screen. The server ignores any other |
+| `Spar{Act}` | `SparStart`: start a run, from within `SparReach` (3 blocks) of the ring's middle (`SparX`, `SparZ`), when no run goes on. Every player in the grounds joins it. `SparLeave`: take this player out of the run. `SparAgain`: a new run, from the end screen, for the players still on it. The end screen ends after 30 s with `SparOff` to those still on it. The server ignores any other |
 
 **Events:**
 

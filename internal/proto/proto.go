@@ -96,7 +96,7 @@ type Travel struct {
 const (
 	SparStart = 1 // start a run: every player in the training grounds joins it
 	SparLeave = 2 // take the player out of the run, with no end screen; the run ends when nobody is left in it
-	SparAgain = 3 // start a new run from wave 1, from the end screen, for every player in the grounds
+	SparAgain = 3 // start a new run from wave 1, from the end screen, for the players still on it
 )
 
 // Spar asks to start, leave or restart the sparring run of the training
@@ -235,7 +235,7 @@ const (
 	SparFight  = 3 // the creatures are active; Until is 0
 	SparClear  = 4 // the wave is beaten: defeated ones fade, "Wave clear!", a breather; until Until
 	SparWon    = 5 // the last wave is beaten: "You did it!", until Until
-	SparDone   = 6 // the end screen, until a player asks SparAgain or SparLeave; Until is 0
+	SparDone   = 6 // the end screen, until a player asks SparAgain, all have left, or 30 s pass (then SparOff); Until is 0
 )
 
 // SparState says where the sparring run of the training grounds is. The
