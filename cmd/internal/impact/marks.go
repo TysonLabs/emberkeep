@@ -147,6 +147,9 @@ type MarksCapsFile struct {
 // ReadMarks reads a marks.json file. name is for messages.
 func ReadMarks(name string, b []byte) (MarksFile, error) {
 	var f MarksFile
+	if _, err := strictjson.Version(b, marksVersion); err != nil {
+		return MarksFile{}, fmt.Errorf("%s: %w", name, err)
+	}
 	if err := strictjson.Decode(b, &f); err != nil {
 		return MarksFile{}, fmt.Errorf("%s: %w", name, err)
 	}
@@ -166,9 +169,6 @@ func WriteMarks(f MarksFile) []byte {
 }
 
 func (f *MarksFile) check() error {
-	if f.Version != marksVersion {
-		return fmt.Errorf("$schema_version %d: this game reads version %d", f.Version, marksVersion)
-	}
 	var problems []string
 	say := func(format string, a ...any) { problems = append(problems, fmt.Sprintf(format, a...)) }
 	amount := func(name string, v, least, most float64) {

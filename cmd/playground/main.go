@@ -103,6 +103,7 @@ func main() {
 	compareName := flag.String("compare", "", "compare the movement with this one, at the same moment: a version such as slash_v2, or any movement")
 	compareData := flag.String("compare-data", "", "compare the movement with the same movement in this data folder")
 	compareMode := flag.String("compare-mode", "", "with -compare or -compare-data: side (side by side, the default) or overlay (Shift C)")
+	validateDir := flag.String("validate", "", "check every data file in this folder (laid out as the source's data folder) with the game's own readers, print each problem with its file and field, and exit; no window is shown. A part not in the folder is skipped and named")
 	onionSpan := flag.String("onion-range", "", "with -onion paths: draw the paths only from one time to another, in ms from the start, for example 220,410")
 	var edits []keyEdit
 	addEditFlags(flag.CommandLine, &edits)
@@ -118,6 +119,9 @@ func main() {
 		given = append(given, f.Name)
 	})
 	has := func(name string) bool { return slices.Contains(given, name) }
+	if has("validate") {
+		os.Exit(runValidate(*validateDir, given, flag.NArg()))
+	}
 	startCounts = *counts
 	if *newMove != "" {
 		if *dataDir == "" {

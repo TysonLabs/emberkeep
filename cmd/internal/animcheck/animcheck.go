@@ -45,12 +45,12 @@ var Fields = []Field{
 
 // Read reads a checks file. name is for messages.
 func Read(name string, b []byte) (Settings, error) {
+	if _, err := strictjson.Version(b, version); err != nil {
+		return Settings{}, fmt.Errorf("%s: %w", name, err)
+	}
 	var s Settings
 	if err := strictjson.Decode(b, &s); err != nil {
 		return Settings{}, fmt.Errorf("%s: %w", name, err)
-	}
-	if s.Version != version {
-		return Settings{}, fmt.Errorf("%s: $schema_version %d: this game reads version %d", name, s.Version, version)
 	}
 	for _, f := range Fields {
 		if v := *f.Of(&s); math.IsNaN(v) || v < f.Lo || v > f.Hi {

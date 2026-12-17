@@ -193,6 +193,9 @@ var MaterialNames = []string{"sand", "dirt", "grass", "stone", "brick", "wood", 
 // ReadEmitters reads an emitters.json file. name is for messages.
 func ReadEmitters(name string, b []byte) (EmittersFile, error) {
 	var f EmittersFile
+	if _, err := strictjson.Version(b, emittersVersion); err != nil {
+		return EmittersFile{}, fmt.Errorf("%s: %w", name, err)
+	}
 	if err := strictjson.Decode(b, &f); err != nil {
 		return EmittersFile{}, fmt.Errorf("%s: %w", name, err)
 	}
@@ -222,9 +225,6 @@ func blockNamed(name string) (world.BlockID, bool) {
 }
 
 func (f *EmittersFile) check() error {
-	if f.Version != emittersVersion {
-		return fmt.Errorf("$schema_version %d: this game reads version %d", f.Version, emittersVersion)
-	}
 	var problems []string
 	say := func(format string, a ...any) { problems = append(problems, fmt.Sprintf(format, a...)) }
 	count := func(name string, v, least, most int) {

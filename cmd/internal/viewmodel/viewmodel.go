@@ -144,6 +144,9 @@ var Fields = []Field{
 
 // Read reads a viewmodel file. name is for messages.
 func Read(name string, b []byte) (Settings, error) {
+	if _, err := strictjson.Version(b, version); err != nil {
+		return Settings{}, fmt.Errorf("%s: %w", name, err)
+	}
 	var f file
 	if err := strictjson.Decode(b, &f); err != nil {
 		return Settings{}, fmt.Errorf("%s: %w", name, err)

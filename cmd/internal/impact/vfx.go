@@ -66,6 +66,9 @@ type GroundFlashFile struct {
 // ReadVFX reads a vfx.json file. name is for messages.
 func ReadVFX(name string, b []byte) (VFX, error) {
 	var v VFX
+	if _, err := strictjson.Version(b, vfxVersion); err != nil {
+		return VFX{}, fmt.Errorf("%s: %w", name, err)
+	}
 	if err := strictjson.Decode(b, &v); err != nil {
 		return VFX{}, fmt.Errorf("%s: %w", name, err)
 	}
@@ -85,9 +88,6 @@ func WriteVFX(v VFX) []byte {
 }
 
 func (v *VFX) check() error {
-	if v.Version != vfxVersion {
-		return fmt.Errorf("$schema_version %d: this game reads version %d", v.Version, vfxVersion)
-	}
 	var problems []string
 	amount := func(name string, x, least, most float64) {
 		if !(x >= least && x <= most) {

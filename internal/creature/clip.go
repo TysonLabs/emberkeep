@@ -301,15 +301,14 @@ func (k *Kind) ReadClip(name string, b []byte) (*Clip, error) {
 }
 
 func (k *Kind) readClip(name string, b []byte) (*Clip, error) {
+	if _, err := strictjson.Version(b, clipVersion); err != nil {
+		return nil, err
+	}
 	var f clipFile
 	if err := strictjson.Decode(b, &f); err != nil {
 		return nil, err
 	}
 	switch {
-	case f.Version == nil:
-		return nil, errors.New("no $schema_version")
-	case *f.Version != clipVersion:
-		return nil, fmt.Errorf("$schema_version %d: this game reads version %d", *f.Version, clipVersion)
 	case f.Action == nil:
 		return nil, errors.New("no action")
 	case *f.Action+".json" != name[strings.LastIndexAny(name, `/\`)+1:]: // a path on Windows too

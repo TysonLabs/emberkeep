@@ -145,6 +145,9 @@ type LightFile struct {
 // ReadSettings reads an effect settings file. name is for messages.
 func ReadSettings(name string, b []byte) (Settings, error) {
 	var s Settings
+	if _, err := strictjson.Version(b, settingsVersion); err != nil {
+		return Settings{}, fmt.Errorf("%s: %w", name, err)
+	}
 	if err := strictjson.Decode(b, &s); err != nil {
 		return Settings{}, fmt.Errorf("%s: %w", name, err)
 	}
@@ -166,9 +169,6 @@ func WriteSettings(s Settings) []byte {
 
 // check checks every value is one the effects can use.
 func (s *Settings) check() error {
-	if s.Version != settingsVersion {
-		return fmt.Errorf("$schema_version %d: this game reads version %d", s.Version, settingsVersion)
-	}
 	var problems []string
 	time := func(name string, v float64) {
 		if !(v >= 0) || math.IsInf(v, 0) || v > 600000 {
