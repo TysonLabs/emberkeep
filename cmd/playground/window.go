@@ -676,6 +676,7 @@ func (v *viewer) dataReloaded() {
 // movement, so the movements are listed again. The current movement keeps
 // its time when it is still there; if it was taken away, the body stands.
 func (v *viewer) personReloaded() {
+	refreshComposedMotions()
 	name := "stand"
 	if v.motion >= 0 && v.motion < len(v.motions) {
 		name = v.motions[v.motion]

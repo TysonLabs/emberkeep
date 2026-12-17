@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"strings"
 	"testing"
 
@@ -14,6 +15,7 @@ func TestComposeMotion(t *testing.T) {
 		for n := range pose.Motions {
 			if strings.Contains(n, " on ") || strings.Contains(n, " then ") {
 				delete(pose.Motions, n)
+				delete(composedOptions, n)
 			}
 		}
 	})
@@ -55,6 +57,34 @@ func TestComposeMotion(t *testing.T) {
 	}
 }
 
+// A composed movement is rebuilt after a -data reload. If a custom clip
+// used by the composition was removed, the synthetic movement must go as
+// well rather than retaining and playing its stale Action pointer.
+func TestAComposedMotionDoesNotSurviveItsSource(t *testing.T) {
+	a := pose.NewMove("temporary-move", 0.2)
+	pose.Moves[a.Name] = a
+	pose.Motions[a.Name] = pose.Motion{Lead: pose.Input{Ground: true}, Then: pose.Input{Ground: true}, Act: a}
+	t.Cleanup(func() {
+		delete(pose.Moves, a.Name)
+		delete(pose.Motions, a.Name)
+		for name := range composedOptions {
+			delete(pose.Motions, name)
+			delete(composedOptions, name)
+		}
+	})
+
+	name, err := composeMotion(layerOptions{motion: a.Name, then: "slash"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	delete(pose.Moves, a.Name)
+	delete(pose.Motions, a.Name)
+	refreshComposedMotions()
+	if _, ok := pose.Motions[name]; ok {
+		t.Errorf("%q remains after its source movement was removed", name)
+	}
+}
+
 // The window's time line starts the next clip of a chain when the first
 // ends, each playing.
 func TestTheTimeLineStartsTheNextClip(t *testing.T) {
@@ -67,6 +97,13 @@ func TestTheTimeLineStartsTheNextClip(t *testing.T) {
 	}
 	if act := acting(pose.Slash.Length() / 2); act != pose.Slash {
 		t.Errorf("in the first part the action is %v", act)
+	}
+	if act := acting(pose.Slash.Length() - 0.0001); act != pose.Slash {
+		t.Errorf("just before the first part ends the action is %v", act)
+	}
+	atEnd := c.at(pose.Slash.Length())
+	if act, _, _, since := atEnd.anim.Acting(); act != pose.Chop || math.Abs(since) > nearly {
+		t.Errorf("at the exact end of the first part the action is %v at %v, want the chop at its start", act, since)
 	}
 	if act := acting(pose.Slash.Length() + 0.1); act != pose.Chop {
 		t.Errorf("after the first part the action is %v, want the chop", act)

@@ -78,15 +78,6 @@ func (c *clip) starts(k int) bool {
 	return c.m.Act != nil && c.period > 0 && k%c.period == 0
 }
 
-// startsNext reports whether the next movement of a chain (-then) begins
-// at tick k: when the first part ends, each period.
-func (c *clip) startsNext(k int) bool {
-	if c.m.Next == nil || c.period == 0 {
-		return false
-	}
-	return k%c.period == int(math.Round(c.m.First()/tick))
-}
-
 // step moves a moment at tick k on by dt seconds, no more than a tick.
 // With a preview of the hit it goes as the game's frame does: the body
 // holds while a hit lands, the hit is felt and thrown up in the moment it
@@ -98,14 +89,32 @@ func (c *clip) step(mo *moment, k int, dt float64) {
 		}
 		mo.anim.Start(c.m.Act)
 	}
-	if c.startsNext(k) && c.m.Next.Act != nil {
-		mo.anim.Stop() // the first may be a tick's rounding from its end
-		mo.anim.Start(c.m.Next.Act)
-	}
 	if dt <= nearly {
 		return
 	}
-	in := c.m.Loop(float64(k) * tick)
+	at := float64(k) * tick
+	if c.m.Next != nil && c.period > 0 {
+		// A part may end between ticks (slash ends at 660 ms, for
+		// example). Split this tick there so the next clip starts at the
+		// exact end, rather than at the nearest whole tick.
+		into := float64(k%c.period) * tick
+		if end := c.m.First(); into < end-nearly && into+dt >= end-nearly {
+			before := end - into
+			c.advance(mo, at, before)
+			mo.anim.StartNext(c.m)
+			c.advance(mo, at+before, dt-before)
+			return
+		}
+	}
+	c.advance(mo, at, dt)
+}
+
+// advance moves a moment through one uninterrupted part of a movement.
+func (c *clip) advance(mo *moment, at, dt float64) {
+	if dt <= nearly {
+		return
+	}
+	in := c.m.Loop(at)
 	if !c.fx.on {
 		mo.anim.Advance(in, dt)
 		return

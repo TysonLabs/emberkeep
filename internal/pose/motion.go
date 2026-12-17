@@ -292,7 +292,7 @@ func (a *Animator) Play(m Motion, clock, dt float64) {
 				a.Start(m.Act)
 			}
 		case was < m.First() && at >= m.First():
-			a.startNext(m)
+			a.StartNext(m)
 		}
 		a.Advance(m.Loop(clock), dt)
 		return
@@ -409,16 +409,46 @@ func (m Motion) firstName() string {
 	return FadeStand
 }
 
-// startNext begins the next movement of a chain: its action, if it has
-// one, after the first's.
-func (a *Animator) startNext(m Motion) {
-	if m.Next == nil || m.Next.Act == nil {
+// StartNext begins the next movement of a chain after the first's. It is
+// exported for the playground's fixed-tick timeline.
+func (a *Animator) StartNext(m Motion) {
+	if m.Next == nil {
 		return
 	}
 	if a.act != nil { // a tick's rounding can leave the first a hair from its end
 		a.Stop()
 	}
-	a.Start(m.Next.Act)
+	next := *m.Next
+	// A stance is itself the source clip when an action follows it.
+	// Mark a fade as present even when its old target pair had no time, so
+	// fadeInto uses this source rather than inferring the newly selected
+	// stance below.
+	if m.Act == nil && m.Stance != nil && next.Act != nil {
+		a.fade = fade{on: true, from: m.Stance, fromName: m.Stance.Name, at: m.First()}
+	}
+	a.loop = nil
+	if next.Stance != nil && next.Stance != Ready {
+		a.loop = next.Stance
+	}
+	if m.Stance != next.Stance {
+		a.readyAt = 0
+	}
+	if next.Act != nil {
+		a.Start(next.Act)
+		return
+	}
+	// An action may have ended naturally just before this handoff. Its
+	// ordinary fade guessed from the first movement's input; replace it
+	// with the movement that really follows, even when the guessed pair
+	// had no fade at all.
+	if m.Act != nil {
+		at := m.Act.Length()
+		if a.fade.from == m.Act {
+			at = a.fade.at
+		}
+		a.fade = fade{from: m.Act, fromName: m.Act.Name, at: at, length: a.crossfade(m.Act.Name, next.firstName())}
+		a.fade.on = a.fade.length > 0
+	}
 }
 
 // passChain moves a chain on, a frame at a time, from *t to the time to,
@@ -428,7 +458,7 @@ func (a *Animator) passChain(m Motion, t *float64, to float64, started *bool) {
 	for *t < to-1e-12 {
 		if !*started && *t >= m.First()-1e-9 {
 			*started = true
-			a.startNext(m)
+			a.StartNext(m)
 		}
 		step := math.Min(StrikeFrame, to-*t)
 		if !*started && *t < m.First() && *t+step > m.First() {

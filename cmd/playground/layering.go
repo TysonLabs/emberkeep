@@ -31,6 +31,11 @@ type layerOptions struct {
 // name for the dodge roll.
 var baseAliases = map[string]string{"dodge": "roll"}
 
+// composedOptions remembers the flags behind the synthetic movements in
+// pose.Motions, so a -data reload can rebuild them from the clips just
+// read instead of retaining a pointer to a removed movement.
+var composedOptions = map[string]layerOptions{}
+
 // baseNames are the movements -base takes: the code's movements on foot
 // and in the air that lay no clip, by name.
 func baseNames() []string {
@@ -119,5 +124,18 @@ func composeMotion(o layerOptions) (string, error) {
 		}
 	}
 	pose.Motions[name] = first
+	composedOptions[name] = o
 	return name, nil
+}
+
+// refreshComposedMotions rebuilds the movements made by -base and -then
+// after a -data reload. A composition whose source was removed disappears
+// too, and the viewer's ordinary missing-movement path selects stand.
+func refreshComposedMotions() {
+	old := composedOptions
+	composedOptions = map[string]layerOptions{}
+	for name, o := range old {
+		delete(pose.Motions, name)
+		_, _ = composeMotion(o)
+	}
 }

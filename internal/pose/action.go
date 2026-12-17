@@ -265,6 +265,7 @@ func (a *Animator) overlay(p *Pose, move float64) {
 	}
 	if a.act != nil {
 		a.layClip(a.act, a.actAt, a.Held(), p, a.fp)
+		a.maskClip(p, &under, a.act.Name, move)
 	}
 	if fading {
 		// From the clip faded out of, as it was left, to what is laid now:
@@ -276,6 +277,7 @@ func (a *Animator) overlay(p *Pose, move float64) {
 				off = nil
 			}
 			a.layClip(f, a.fade.at, a.fade.at >= f.Length(), &out, off)
+			a.maskClip(&out, &under, f.Name, move)
 		}
 		k := ease(a.fade.since / a.fade.length)
 		mixFrom(p, &out, k)
@@ -286,20 +288,6 @@ func (a *Animator) overlay(p *Pose, move float64) {
 				}
 			}
 		}
-	}
-	// The layer mask: while the body moves, a bone the mask gives less
-	// than 1 keeps that much of the movement under the clip.
-	clip := ""
-	if a.act != nil {
-		clip = a.act.Name
-	} else if a.fade.from != nil {
-		clip = a.fade.from.Name
-	}
-	if w, all1 := jointWeights(clip, move); !all1 {
-		for j := range w {
-			w[j] = 1 - w[j] // the share of the way back to the movement
-		}
-		mixEach(p, &under, &w)
 	}
 	// Reduced motion: the action moves only part of the way from what is
 	// under it, joints and placement alike.
@@ -312,6 +300,18 @@ func (a *Animator) overlay(p *Pose, move float64) {
 				}
 			}
 		}
+	}
+}
+
+// maskClip lays a clip's layer mask on its pose. This is done before a
+// crossfade, so clips with different masks each keep their own share of
+// the movement throughout the fade.
+func (a *Animator) maskClip(p, under *Pose, clip string, move float64) {
+	if w, all1 := jointWeights(clip, move); !all1 {
+		for j := range w {
+			w[j] = 1 - w[j] // the share of the way back to the movement
+		}
+		mixEach(p, under, &w)
 	}
 }
 
@@ -528,8 +528,16 @@ func (a *Animator) fadeOut(from *Action, at float64) {
 // fade is going from, if one is, or else from the stance or the movement.
 func (a *Animator) fadeInto(act *Action) {
 	if a.fade.on {
+		// The pair's own time, from the same share of the way: the body
+		// does not jump back to the old clip's pose, and the rest of the
+		// way takes the rest of the pair's time.
+		share := a.fade.since / a.fade.length
+		if !(a.fade.length > 0) {
+			share = 0
+		}
 		a.fade.length = a.crossfade(a.fade.fromName, act.Name)
-		a.fade.on = a.fade.since < a.fade.length
+		a.fade.since = share * a.fade.length
+		a.fade.on = a.fade.length > 0 && a.fade.since < a.fade.length
 		return
 	}
 	name := a.restName()

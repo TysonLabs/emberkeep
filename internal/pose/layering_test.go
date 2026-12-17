@@ -335,6 +335,67 @@ func TestTheNextSwingFadesFromTheLast(t *testing.T) {
 	}
 }
 
+// Starting an action partway through the last action's fade begins the
+// new pair's whole crossfade. The elapsed time belonged to the fade back
+// to standing, not to this newly started transition.
+func TestANewActionTakesThePairsCrossfadeTime(t *testing.T) {
+	swing := swingClip(t)
+	useBlending(t, blendingOf(t, `{"$schema_version": 1, "masks": {"default": `+defaultMask(nil)+`}, "crossfades": [
+		{"from": "swing", "to": "stand", "ms": 200}, {"from": "swing", "to": "swing", "ms": 100}]}`))
+	var a Animator
+	a.Start(swing)
+	for a.act != nil {
+		a.Advance(Input{Ground: true}, 1.0/60)
+	}
+	a.Advance(Input{Ground: true}, 0.075)
+	if from, share := a.Fading(); from != "swing" || math.Abs(share-0.375) > 1e-9 {
+		t.Fatalf("before the new action the fade is from %q at %v", from, share)
+	}
+	before := a.Pose()
+	if !a.Start(swing) {
+		t.Fatal("the new swing did not start")
+	}
+	// The same share of the way, now of the pair's 100 ms: no jump back.
+	if from, share := a.Fading(); from != "swing" || math.Abs(share-0.375) > 1e-9 || math.Abs(a.fade.length-0.1) > 1e-12 {
+		t.Fatalf("the new pair is from %q at %v over %v s", from, share, a.fade.length)
+	}
+	if after := a.Pose(); math.Abs(after.Arm[Right]-before.Arm[Right]) > 1e-12 {
+		t.Errorf("the arm jumps from %v to %v as the next swing starts", before.Arm[Right], after.Arm[Right])
+	}
+	a.Advance(Input{Ground: true}, 0.05)
+	if _, share := a.Fading(); math.Abs(share-0.875) > 1e-9 {
+		t.Errorf("50 ms on in the pair's 100 ms fade the share is %v, want 0.875", share)
+	}
+}
+
+// Each side of an action-to-action crossfade keeps its own layer mask.
+// In particular, beginning the new action at share zero must not make the
+// old held pose adopt the new action's mask.
+func TestACrossfadeKeepsEachClipsOwnMask(t *testing.T) {
+	swing := swingClip(t)
+	b := blendingOf(t, `{"$schema_version": 1, "masks": {"default": `+defaultMask(nil)+`,
+		"swing": {"upper_arm_r": 1}, "slash": {"upper_arm_r": 0}}, "crossfades": [
+		{"from": "swing", "to": "walk", "ms": 200}, {"from": "swing", "to": "slash", "ms": 100}]}`)
+	useBlending(t, b)
+	in := Input{Forward: 9, Ground: true}
+	a := settled(in)
+	a.Start(swing)
+	for a.act != nil {
+		a.Advance(in, 1.0/60)
+	}
+	before := a.Pose()
+	if math.Abs(before.Arm[Right]-a.Under().Arm[Right]) < 1e-6 {
+		t.Fatal("the old clip does not differ from the movement: the test shows nothing")
+	}
+	if !a.Start(Slash) {
+		t.Fatal("the slash did not start")
+	}
+	after := a.Pose()
+	if math.Abs(after.Arm[Right]-before.Arm[Right]) > 1e-12 {
+		t.Errorf("at the start of the fade the old arm changed from %v to %v under the new clip's mask", before.Arm[Right], after.Arm[Right])
+	}
+}
+
 // From standing in Ready to walking, the stance's shifts of the legs give
 // way to the stride over the crossfade time, and back the other way over
 // its own time.
@@ -439,5 +500,50 @@ func TestABaseAndAChainPlay(t *testing.T) {
 	r := Motions["slash"].OnBase(Motions["roll"])
 	if in := r.Loop(Slash.Length() / 2); math.Abs(in.Roll-0.5) > 1e-9 {
 		t.Errorf("half way through the slash the roll is %v", in.Roll)
+	}
+}
+
+// The next part of a chain may be a loop/stance from a -data folder, not
+// only an action. At the handoff it becomes the stance the animator lays,
+// from the start of its own loop.
+func TestAChainStartsItsNextStance(t *testing.T) {
+	st := NewMove("chain-stance", 0.2)
+	st.Loop, st.Blend = true, 0.1
+	st.Keys[0].Set(JointNamed("ArmR"), 20)
+	st.Keys[1].Set(JointNamed("ArmR"), 100)
+	Moves[st.Name] = st
+	t.Cleanup(func() { delete(Moves, st.Name) })
+
+	m := Motions["slash"].Chain(moveMotion(st), 0)
+	var a Animator
+	var last Pose
+	a.Watch(m, 3, 0.1, func(_ int, p Pose) { last = p })
+	if a.stanceClip() != st {
+		t.Fatalf("after the slash the stance is %s, want %s", a.stanceClip().Name, st.Name)
+	}
+	if got := last.Arm[Right] * 180 / math.Pi; got < 90 {
+		t.Errorf("the next stance's arm is at %v degrees, want its ending pose", got)
+	}
+}
+
+// When an action is followed by a movement rather than another action,
+// its fade uses that movement's name. At the instant the action ends the
+// animator has only seen the first part's input and cannot infer it.
+func TestAChainFadesToTheMovementThatFollows(t *testing.T) {
+	useBlending(t, blendingOf(t, `{"$schema_version": 1, "masks": {"default": `+defaultMask(nil)+`}, "crossfades": [
+		{"from": "slash", "to": "walk", "ms": 80}]}`))
+	m := Motions["slash"].Chain(Motions["walk"], -1)
+	var a Animator
+	a.Settle(m)
+	a.Start(Slash)
+	for a.act != nil {
+		a.Advance(m.Then, StrikeFrame)
+	}
+	if from, _ := a.Fading(); from != "" {
+		t.Fatalf("before the handoff an unconfigured fade from %q is running", from)
+	}
+	a.StartNext(m)
+	if from, share := a.Fading(); from != "slash" || share != 0 || a.fade.length != 0.08 {
+		t.Errorf("the fade to walk is from %q at %v and takes %v", from, share, a.fade.length)
 	}
 }
