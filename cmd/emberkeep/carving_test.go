@@ -1,10 +1,13 @@
 package main
 
 import (
+	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/carve"
+	"github.com/TysonLabs/emberkeep/internal/mesh"
 
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -147,5 +150,115 @@ func TestTheCrackRingLiesInTheCrater(t *testing.T) {
 	g.hear([]proto.Event{proto.Healed{World: proto.Grounds, Blocks: [][3]int{b}}})
 	if _, carved := g.surface(x+0.05, 11, z+0.05); carved {
 		t.Error("ground growing back still counts as carved")
+	}
+}
+
+// TestTwoGamesCarveAlike is the co-op check (#203): two games hear the
+// same carving events from a server, one at 60 frames a second and one at
+// an uneven, slower rate that takes several events at once. Whenever both
+// have taken the same events and nothing grows, their worlds and the
+// meshes of the carved chunks are the same; and in the end, after the
+// run's heal-all, both are whole again.
+func TestTwoGamesCarveAlike(t *testing.T) {
+	r := carve.Tuned()
+	ground := carve.NewGround(r, r.Grounds, proto.Grounds, fighter().valley, carve.Spots{}, nil)
+	a, b := fighter(), fighter()
+	clockA, clockB := 0.0, 0.0
+	a.wall = func() float64 { return clockA }
+	b.wall = func() float64 { return clockB }
+	a.at.realm, b.at.realm = proto.Grounds, proto.Grounds
+	type sent struct {
+		at float64
+		e  proto.Event
+	}
+	var wire []sent
+	for i := 0; i < 40; i++ {
+		now := 0.4 * float64(i)
+		// Slams and swings round the middle, now and then on blocks that
+		// are growing back.
+		at := [3]float64{ownX + 0.5 + float64(i%5-2), 11, ownZ + 0.5 + float64(i%3-1)}
+		move := carve.Slam
+		if i%3 == 0 {
+			move = carve.Swing
+		}
+		for _, e := range ground.Carve(now, carve.Hit{Move: move, Origin: at, Facing: 0.7 * float64(i), BlowLength: 6, BlowWidth: 3}, uint32(i)) {
+			wire = append(wire, sent{now, e})
+		}
+		if i == 20 {
+			now += 25 // a quiet time: the ground grows back
+		}
+		for _, e := range ground.Tick(now + 0.2) {
+			wire = append(wire, sent{now + 0.2, e})
+		}
+	}
+	end := 0.4*40 + 25
+	for _, e := range ground.HealAll(end) {
+		wire = append(wire, sent{end, e})
+	}
+	carved := 0
+	for _, s := range wire {
+		if _, ok := s.e.(proto.Carved); ok {
+			carved++
+		}
+	}
+	if carved < 10 {
+		t.Fatalf("the server carved %d times; the check needs more", carved)
+	}
+	// play runs a game's frames up to a time, taking what has arrived.
+	play := func(g *game, clock *float64, next *int, until float64, frame func(int) float64) {
+		for k := 0; *clock < until; k++ {
+			*clock = math.Min(until, *clock+frame(k))
+			var got []proto.Event
+			for *next < len(wire) && wire[*next].at <= *clock {
+				got = append(got, wire[*next].e)
+				*next++
+			}
+			for _, c := range g.regrown(*clock) {
+				g.regrow.Drawn(c) // as the remesh does
+			}
+			g.hear(got)
+		}
+	}
+	steady := func(int) float64 { return 1.0 / 60 }
+	uneven := func(k int) float64 { return []float64{0.05, 0.11, 0.033, 0.2}[k%4] }
+	same := func(when string) {
+		t.Helper()
+		for x := ownX - 12; x <= ownX+12; x++ {
+			for z := ownZ - 12; z <= ownZ+12; z++ {
+				ta, sa := a.valley.TopLayers(x, 10, z)
+				tb, sb := b.valley.TopLayers(x, 10, z)
+				if ta != tb || sa != sb {
+					t.Fatalf("%s: block %d,%d is %x/%x in one game, %x/%x in the other", when, x, z, ta, sa, tb, sb)
+				}
+			}
+		}
+		c := [3]int{ownX / world.ChunkSize, 10 / world.ChunkSize, ownZ / world.ChunkSize}
+		ma, mb := mesh.BuildLit(a.valley, c[0], c[1], c[2]), mesh.BuildLit(b.valley, c[0], c[1], c[2])
+		if !slices.Equal(ma.Opaque.Positions, mb.Opaque.Positions) || !slices.Equal(ma.Opaque.Colors, mb.Opaque.Colors) || !slices.Equal(ma.Opaque.UVs, mb.Opaque.UVs) {
+			t.Fatalf("%s: the two games draw the carved chunk differently", when)
+		}
+	}
+	na, nb := 0, 0
+	// Up to the quiet time, nothing heals: both see every carve.
+	quiet := 0.4*20 + 0.1
+	play(a, &clockA, &na, quiet, steady)
+	play(b, &clockB, &nb, quiet, uneven)
+	if a.valley.PartAt(ownX, 10, ownZ) == nil && a.valley.PartAt(ownX+1, 10, ownZ) == nil {
+		t.Fatal("the middle is not carved")
+	}
+	same("after the first carves")
+	// After the run and its heal-all, with time to grow, both are whole.
+	play(a, &clockA, &na, end+2, steady)
+	play(b, &clockB, &nb, end+2, uneven)
+	if na != len(wire) || nb != len(wire) || a.regrow.Len() != 0 || b.regrow.Len() != 0 {
+		t.Fatalf("events taken %d and %d of %d; still growing %d and %d", na, nb, len(wire), a.regrow.Len(), b.regrow.Len())
+	}
+	same("after the run")
+	for x := ownX - 12; x <= ownX+12; x++ {
+		for z := ownZ - 12; z <= ownZ+12; z++ {
+			if a.valley.PartAt(x, 10, z) != nil {
+				t.Fatalf("block %d,%d is still carved after the heal-all", x, z)
+			}
+		}
 	}
 }

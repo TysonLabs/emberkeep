@@ -483,7 +483,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		mark.draw()
 	}
 	// The design's order (spec vfx_destruction_v1.md, section 4): the
-	// cracks on the ground, the ring, the flash and the gold shape of the
+	// mend shimmer, the marks on the ground, the flash and the gold shape of the
 	// player's blow, then what the hits throw up, which writes no depth,
 	// then the creatures' telegraphs over all of it, so a telegraph always
 	// shows whole.

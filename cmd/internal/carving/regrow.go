@@ -375,3 +375,26 @@ func (g *growing) wall(m *mesh.Mesh, s wallSide, x, z int, low, high float64, ti
 	corner(b, high)
 	corner(a, high)
 }
+
+// Floor gives the top of the ground at (x, z) under a flat block top at
+// y, as the carving left it: one eighth lower for each layer gone from
+// the column there. It also gives the block and whether it is carved.
+func Floor(w *world.World, x, y, z float64) (top float64, block [3]int, carved bool) {
+	block = [3]int{int(math.Floor(x)), int(math.Floor(y+0.5)) - 1, int(math.Floor(z))}
+	upper, lower := w.TopLayers(block[0], block[1], block[2])
+	if upper == 0 {
+		return y, block, false
+	}
+	const n = world.Parts
+	sx := min(int((x-math.Floor(x))*n), n-1)
+	sz := min(int((z-math.Floor(z))*n), n-1)
+	bit := uint64(1) << (sz*n + sx)
+	depth := 0.0
+	switch {
+	case lower&bit != 0:
+		depth = 2
+	case upper&bit != 0:
+		depth = 1
+	}
+	return float64(block[1]+1) - depth/n, block, true
+}

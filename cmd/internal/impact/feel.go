@@ -1,6 +1,6 @@
 // Package impact is how a hit looks and feels: the body holds for a
 // moment when a blow lands (hit-stop), the view shakes, pieces of the
-// ground fly up, dust puffs, the ground flashes and cracks, the shape of
+// ground fly up, dust puffs, the ground flashes and marks, the shape of
 // the blow shows on the ground, and the training dummy flashes and rocks.
 //
 // The game and the playground both draw hits with this package, so what

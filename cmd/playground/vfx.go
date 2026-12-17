@@ -38,7 +38,7 @@ var effects = []effect{
 	{name: "swing", motion: "slash", effects: true,
 		about: "the basic attack: the blade tip's chip in the ground (8 pieces and the ground's extras), a light hit on the dummy, its flash, rock and dust, the hold and the shake"},
 	{name: "slam", motion: "slam", effects: true,
-		about: "the shield slam: a heavy hit, felt in the ground: 30 pieces, the ground's extras, the flash and cracks over its shape"},
+		about: "the shield slam: a heavy hit, felt in the ground: 30 pieces, the ground's extras, the flash and the crack ring over its shape"},
 	{name: "lunge", model: "Cinderhound", motion: "attack", telegraph: true,
 		about: "the Cinderhound's Ember Lunge with its ground telegraph, the scorch along its strip, the 12 pieces of its skid and its embers"},
 	{name: "sproutling-land", model: "Sproutling", motion: "attack", telegraph: true,

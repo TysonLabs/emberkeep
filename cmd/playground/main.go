@@ -69,7 +69,7 @@ func main() {
 	onionName := flag.String("onion", "", "with no -out: onion skin the movement: keys or paths (N)")
 	skeleton := flag.Bool("skeleton", false, "with no -out: open the window with the skeleton and the bones' names shown")
 	feet := flag.Bool("feet", false, "with no -out: open the window with the planted feet marked, and how far each foot slides in a frame (J)")
-	effects := flag.Bool("effects", false, "show a hit as the game does: the dummy, the gold shape, and the hit's debris, dust, flash and cracks; the window also holds and shakes")
+	effects := flag.Bool("effects", false, "show a hit as the game does: the dummy, the gold shape, and the hit's debris, dust, flash and marks; the window also holds and shakes")
 	groundName := flag.String("ground", "grass", "with -effects: the block the ground is made of, for the colour of its debris: "+groundNames())
 	reduced := flag.Bool("reduced", false, "with -effects or -view: Reduced motion, as in the game's Settings: no hold and no shake; in first person no sway, a smaller bob and a smaller travel")
 	dataDir := flag.String("data", "", "play the clip files and effect settings in this folder (laid out as the source's data folder) instead of the built-in ones; the window plays them again when they are saved")

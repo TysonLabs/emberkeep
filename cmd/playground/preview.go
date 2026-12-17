@@ -20,7 +20,7 @@ import (
 // The preview of a hit as the game plays it: the training dummy in front
 // of the character, the ground of a chosen block, the gold shape of the
 // blow, and on the hit's frame the hit-stop, the shake, the debris, the
-// dust, the flash, the flash of light, the cracks and the dummy's flash
+// dust, the flash, the flash of light, the marks and the dummy's flash
 // and rock. Everything
 // is drawn and timed by cmd/internal/impact, the game's own code, with the
 // game's numbers. See issue #131 and "Previewing a hit" in
@@ -290,7 +290,7 @@ func (p preview) draw(mo *moment, act *pose.Action, since float64, lens rl.Camer
 }
 
 // drawPreviewLayers keeps the layers in the game's order (spec
-// vfx_destruction_v1.md, section 4): the cracks, the flash, the gold
+// vfx_destruction_v1.md, section 4): the marks, the flash, the gold
 // shape of the blow, what is thrown up (which writes no depth), and an
 // enemy's telegraph over all of it.
 func drawPreviewLayers(decals, flash, shape, thrown, telegraphs func()) {

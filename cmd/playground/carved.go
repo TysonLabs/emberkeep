@@ -490,23 +490,8 @@ func (p preview) carvedSurface(m pose.Motion) func(x, y, z float64) (float64, bo
 	}
 	_, after, _ := carvedWorlds(p.block, src, p.carved.prior, p.seed, p.carved.protected)
 	return func(x, y, z float64) (float64, bool) {
-		wx, wz := x-float64(toStage[0]), z-float64(toStage[2])
-		b := [3]int{int(math.Floor(wx)), carvedOrigin[1], int(math.Floor(wz))}
-		top, second := after.TopLayers(b[0], b[1], b[2])
-		if top == 0 {
-			return y, false
-		}
-		const n = world.Parts
-		sx := min(int((wx-math.Floor(wx))*n), n-1)
-		sz := min(int((wz-math.Floor(wz))*n), n-1)
-		bit := uint64(1) << (sz*n + sx)
-		depth := 0.0
-		switch {
-		case second&bit != 0:
-			depth = 2
-		case top&bit != 0:
-			depth = 1
-		}
-		return y - depth/n, true
+		// The stage's top is at 0; the carved world's at carvedOrigin.
+		top, _, carved := carving.Floor(after, x-float64(toStage[0]), y-float64(toStage[1]), z-float64(toStage[2]))
+		return top + float64(toStage[1]), carved
 	}
 }

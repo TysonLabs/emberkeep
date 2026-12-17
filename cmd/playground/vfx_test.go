@@ -31,6 +31,7 @@ func TestVFXPicksTheMoveAndItsEffect(t *testing.T) {
 		{vfx: "SLAM", want: picked{model: "1", motion: "slam", effects: true}},
 		{vfx: "slam", given: []string{"model"}, model: "2", want: picked{model: "2", motion: "slam", effects: true}},
 		{vfx: "lunge", want: picked{model: "Cinderhound", motion: "attack", telegraph: true}},
+		{vfx: "regrow", want: picked{model: "1", motion: "stand", regrow: true}},
 		{vfx: "sproutling-land", want: picked{model: "Sproutling", motion: "attack", telegraph: true}},
 		{vfx: "lunge", given: []string{"model"}, model: "cinderhound", want: picked{model: "Cinderhound", motion: "attack", telegraph: true}},
 		{vfx: "lunge", given: []string{"model"}, model: "Sproutling", says: "Cinderhound's"},

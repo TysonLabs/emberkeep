@@ -103,7 +103,8 @@ func (g *game) danger() func(x, z float64) bool {
 }
 
 // slamLands throws up what a slam in the ground throws, over the shape
-// it covers: its pieces, dust and sparks, the flash and the cracks.
+// it covers: its pieces, dust and sparks, the flash, the crack ring and
+// the ripple.
 func (g *game) slamLands(seed uint32, shape *impact.Shape, from [3]float64, yaw float64) {
 	if shape == nil || len(shape.Squares) == 0 {
 		return

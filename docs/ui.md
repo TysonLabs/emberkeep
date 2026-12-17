@@ -643,13 +643,14 @@ frame and a render texture both have one.
 
 **Draw order in the game.** `scene.draw` (`cmd/emberkeep/scene.go`)
 draws the telegraphs nearly last in the world, after the ground, the
-cracks, the flash, what a hit throws up and the swings' trails
+marks on it, the flash, what a hit throws up and the swings' trails
 (`impact.Effects.DrawDecals`, `DrawFlashes`, `DrawThrown` and
 `impact.Trail.Draw`), from the fields `telegraphs` and `telegraphNow`.
 They test against the depth there but write none. So:
 
-1. The ground, cracks and decals (the crack ring, the ripple, the
-   scorch): drawn before, under the shapes.
+1. The ground, the regrowing ground and its mend shimmer, and the decals
+   (the crack ring, the ripple, the scorch): drawn before, under the
+   shapes.
 2. Washes and fills, then edges and spikes.
 3. Bodies: drawn earlier, and in front of the shapes through the depth
    test. A body stands over the shape, and the edge round it shows.
@@ -720,9 +721,11 @@ the code, not in an effect settings file.
 
 Decided by the design lead (issues #73, #87, #204 and #205). Built so
 far: step 1, the hit-stop and the camera shake, step 2, debris, dust and
-the ground flash, step 3, crack decals, the flash of light (#205), and
-the swing's trail, the slam's crack ring and ripple, the Cinderhound's
-scorch and embers and a creature's defeat (#204; see "Marks").
+the ground flash, the flash of light (#205), the swing's trail, the
+slam's crack ring and ripple, the Cinderhound's scorch and embers and a
+creature's defeat (#204; see "Marks"), and real carving of the ground
+with its regrow (#203). The crack decals that stood in for chips (step
+3) are gone: the ground really carves.
 
 | | Light on a target | Heavy on a target | Heavy on the ground | A creature hits the player |
 |---|---|---|---|---|
@@ -748,7 +751,7 @@ scorch and embers and a creature's defeat (#204; see "Marks").
 - **Reduced motion** in Settings turns off the hit-stop and the shake.
   The body never holds and the view never shakes. Turning it on stops a
   shake under way. Debris, dust, sparks, the flash, the flash of light
-  and cracks still show.
+  and the marks still show.
 - **The flash of light** (`cmd/internal/impact/lights.go`, drawn by
   `cmd/internal/glow`): a big hit lights the blocks and the figures near
   it for a moment. It adds to the light baked into them: lit = baked +
@@ -772,16 +775,17 @@ scorch and embers and a creature's defeat (#204; see "Marks").
   (the default), Low or Off. The game gives it to `impact.SetQuality` when
   it reads the settings and when the player changes it. It sets the caps
   in the table under "Debris and dust" and the lights above.
-- The slam's debris, flash and cracks all follow its shape: the
+- The slam's debris, flash and carving all follow its shape: the
   6 × 3 strip in front of the player.
 - The hit-stop, the shake, the effects, the ground shapes and the
   training dummy are drawn by `cmd/internal/impact`. The game and the
   playground share it, so the playground previews what the game plays
   (issue #131).
 - Every number and colour in this section is kept in
-  `data/effects/impact.json`, `data/effects/vfx.json` (crack depths,
-  the shake's speed, how white a struck thing flashes and how fast it
-  rocks), `data/effects/emitters.json` (debris, dust and the ground's
+  `data/effects/impact.json`, `data/effects/vfx.json` (the shake's
+  speed, how white a struck thing flashes and how fast it rocks, how high
+  the flash and the marks lie), `data/effects/carve.json` (carving and
+  regrow), `data/effects/emitters.json` (debris, dust and the ground's
   extras) and `data/effects/marks.json` (the trail, the crack ring, the
   ripple, the scorch, the embers and the defeat), not in the code (see "Effect settings" in
   [Clip files](animation.md)). The values below are the ones in those
@@ -789,16 +793,6 @@ scorch and embers and a creature's defeat (#204; see "Marks").
 - **Ground flash:** a slam that lands covers its shape in pale `#FFF4DC`
   at 35%, fading to nothing over 150 ms. Squares inside an enemy's active
   telegraph get no flash.
-- **Cracks** (`cmd/internal/impact/cracks.go`): until blocks really chip, a
-  slam that lands cracks the tops of the 6 blocks under its shape that
-  are nearest its middle, as a stand-in for the chip it would make. The
-  design's three crack pictures (`cmd/internal/impact/effects/crack_*.png`,
-  CC0) lie flat on each block's top. The stage follows the depth the chip
-  would have: 2/8 at the edge (stage 1) and 3/8 in the middle (stage 2),
-  one more eighth for each slam on the same block, never past 4/8, so a
-  slam alone never shows stage 3. A crack stays 20 s from its last slam,
-  as long as a chip takes to mend, and fades over its last 800 ms, as
-  long as the mend shimmer. At most 96 at once; the oldest go first.
 - **Carving** (#203, `internal/carve`, `data/effects/carve.json`): in the
   training grounds the server really takes the top layers off the floor.
   One layer is 1/8 block. The swing takes 1 layer in a 0.25 block disc
@@ -813,14 +807,37 @@ scorch and embers and a creature's defeat (#204; see "Marks").
   (1 block) and the wall never carve. Each game puts the carves in its
   copy of the grounds and draws the chunks again. The ground grows back
   20 s after the last carve on a block, never under an enemy telegraph,
-  and all at once when a run ends or the grounds empty: today it is whole
-  again at once. The cracks above still show as well. Telegraphs stay flat
-  at the block-top plane over carved ground.
+  and all at once when a run ends or the grounds empty. Telegraphs stay
+  flat at the block-top plane over carved ground. The look of carved
+  ground:
+  - Carved grass shows earth (the dirt picture) on its cut faces and
+    floor; sand, dirt and stone show their own picture.
+  - **Regrow** (`cmd/internal/carving/regrow.go`): when the server says a
+    block healed, the carved parts rise back over 800 ms (`grow_ms`). The
+    second layer rises in the first half, the top layer in the second
+    half. A light-blue mend shimmer (`#58C4FF` at 40%) lies over the
+    columns that grow back. It fades in over the first 120 ms and out
+    over the last 120 ms. The block is whole in the game's world only
+    when it has grown, so walking and aiming never meet a half-grown
+    block (they ignore the carving anyway). A new carve on a growing
+    block stops its growth at once. The rising parts are drawn on their
+    own until the chunk is drawn again.
+  - **Drawing the chunks again** (`cmd/emberkeep/remesh.go`): a chunk
+    that a carve or a regrow changed is built again on the background
+    mesh workers, never on the main thread. At most 2 chunks start each
+    frame (1 with Low or Off effects). Changes to the same chunk join
+    while they wait. The world is not written while a build runs: new
+    carves wait for the next frame. The small faces of a carved block
+    with the same picture and colour are joined into rectangles, so a
+    carved chunk has about a third of the vertices it would have.
+  - **The crack ring lies in the crater.** Each crack of a slam's ring
+    lies on the carved floor under it, not on the old top. The ring does
+    not start its fade while the ground at its middle is still carved.
+    When that ground starts to grow back, the ring fades over its 800 ms.
 - `-slam` (with `-screenshot -fight`) takes a picture just after a slam.
   The fighting bar then shows the slam's wait.
-- **Not built:** the massive hit (nothing makes one yet), the light hit's
-  stage 1 crack, the carved ground's regrow animation and the mend
-  shimmer (#203 part 2: until then it is whole again at once), the Brambleback
+- **Not built:** the massive hit (nothing makes one yet), the tint of
+  the exposed material on carved ground (spec §3.3), the Brambleback
   roll's pieces (its attack is off; its emitter is in the data with 30
   pieces, not 4 for each block rolled), and sounds.
 - **In the data, not yet in the game** (#206): the swing's tip on stone
@@ -929,10 +946,11 @@ from `data/effects/marks.json` (`marks.go`).
 - **The slam's crack ring.** A ring of crack pictures grows from the
   middle of the slam to 1.75 blocks over the 60 ms from its hit. Cracks
   within 1 block show the stage 2 picture, the others stage 1. It lies
-  on the ground's top as it is now, stays 20 s and fades over its last
-  800 ms, as the cracks do. Its cracks are laid from the hit's seed, so
-  every game shows the same ring. It does not follow the ground if the
-  ground changes (#203 ties it to the crater).
+  on the ground's top, down in the crater where the slam carved it
+  (#203). It stays 20 s and fades over its last 800 ms, but while the
+  ground at its middle is still carved it does not start to fade: it
+  stays with the crater until the ground grows back. Its cracks are laid
+  from the hit's seed, so every game shows the same ring.
 - **The slam's ripple.** From the hit, the tops of the slam's squares
   lift 0.08 blocks as a wave goes out from the middle at 12 b/s: up in
   40 ms (ease-out), down in 80 ms (ease-in), then a 0.01 bounce over
