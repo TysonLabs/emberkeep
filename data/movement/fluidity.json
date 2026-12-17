@@ -1,0 +1,51 @@
+{
+  "$schema_version": 1,
+  "combo": {
+    "enabled": true,
+    "window_start_ms": 400,
+    "window_end_ms": 660,
+    "buffer_ms": 140,
+    "crossfade_ms": 100
+  },
+  "step": {
+    "slash_blocks": 0.5,
+    "slash_back_blocks": 0.4,
+    "slam_blocks": 0.8,
+    "slash_start_ms": 120,
+    "slam_start_ms": 150,
+    "max_drop_blocks": 1,
+    "curve": [0.4, 0.5, 0.7, 1]
+  },
+  "cancel": {
+    "slash_open_ms": 420,
+    "slam_open_ms": 460,
+    "blend_ms": 120
+  },
+  "buffer": {
+    "next_blow_ms": 140,
+    "roll_end_buffer_ms": 0
+  },
+  "aim": {
+    "chest_max_deg": 60,
+    "neck_max_deg": 30,
+    "stand_turn_start_deg": 45,
+    "stand_turn_stop_deg": 20,
+    "hip_turn_deg_s": 360,
+    "upper_turn_deg_s": 540,
+    "upper_smooth_ms": 80,
+    "blow_turn_ms": 100
+  },
+  "locomotion": {
+    "lean_start_deg": 6,
+    "lean_stop_deg": 4,
+    "lean_side_deg": 5,
+    "lean_build_ms": 120,
+    "lean_ease_ms": 200,
+    "stop_lean_ms": 150,
+    "stop_settle_ms": 200,
+    "combat_run_lean_deg": 4,
+    "land_settle_ms": 160,
+    "roll_settle_ms": 150,
+    "roll_settle_knee_deg": 8
+  }
+}

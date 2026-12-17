@@ -39,6 +39,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `animation/*.json` (one per action or stance, and versions such as `slash_v2.json`) | 1 | `internal/pose` (`clipfile.go`, `version.go`) | [Clip files](animation.md) |
 | `animation/<creature>/*.json` | 1 | `internal/creature` (`clip.go`) | "A creature's clips" in [Clip files](animation.md) |
 | `blending/blending.json` | 1 | `internal/pose` (`blending.go`) | "Layers and crossfades" in [Clip files](animation.md) |
+| `movement/fluidity.json` | 1 | `internal/fluidity` | [Movement and combat fluidity](movement.md) |
 | `effects/impact.json` | 3 | `cmd/internal/impact` (`settings.go`) | "Effect settings" in [Clip files](animation.md) |
 | `effects/vfx.json` | 3 | `cmd/internal/impact` (`vfx.go`) | "Effect settings" in [Clip files](animation.md) |
 | `effects/emitters.json` | 1 | `cmd/internal/impact` (`emitters.go`) | "Effect settings" in [Clip files](animation.md) |

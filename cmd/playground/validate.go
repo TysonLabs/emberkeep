@@ -16,6 +16,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/challenges"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
@@ -75,18 +76,26 @@ func validate(dir string) validation {
 		_, err := viewmodel.Read(path, b)
 		return err
 	})
-	switch {
-	case clips != nil:
-	case v.has(pose.BlendingFile):
-		// The clips have problems already: the run fails.
-		v.problems = append(v.problems, v.path(pose.BlendingFile)+": not checked until the clips it names are good")
-		read[pose.BlendingFile] = true
-	default:
-		v.skipped = append(v.skipped, pose.BlendingFile)
+	// The blending file names clips, and the movement values are checked
+	// against the blows' times: both wait for good clips.
+	for _, name := range []string{pose.BlendingFile, fluidity.File} {
+		switch {
+		case clips != nil:
+		case v.has(name):
+			// The clips have problems already: the run fails.
+			v.problems = append(v.problems, v.path(name)+": not checked until the clips it names are good")
+			read[name] = true
+		default:
+			v.skipped = append(v.skipped, name)
+		}
 	}
 	if clips != nil {
 		v.file(read, pose.BlendingFile, func(path string, b []byte) error {
 			_, err := pose.ReadBlending(path, b, clips)
+			return err
+		})
+		v.file(read, fluidity.File, func(path string, b []byte) error {
+			_, err := fluidity.Read(path, b, clips)
 			return err
 		})
 	}
@@ -105,7 +114,7 @@ func validate(dir string) validation {
 	v.checked = len(read)
 	v.unchecked = v.others(read)
 	if v.checked == 0 && len(v.problems) == 0 {
-		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, checks/, codex/, challenges/)", dir))
+		v.problems = append(v.problems, fmt.Sprintf("%s: no data files: a data folder is laid out as the source's data folder (animation/, effects/, viewmodel/, blending/, movement/, checks/, codex/, challenges/)", dir))
 	}
 	return v
 }

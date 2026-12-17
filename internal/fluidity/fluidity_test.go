@@ -1,0 +1,280 @@
+package fluidity
+
+import (
+	"encoding/json"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/pose"
+)
+
+func shipped(t *testing.T) []byte {
+	t.Helper()
+	b, err := data.Movement.ReadFile(File)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+func clips(t *testing.T) map[string]*pose.Action {
+	t.Helper()
+	c, err := pose.BuiltInClips()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+func TestTheShippedFileReadsWithTheSpecDefaults(t *testing.T) {
+	f, err := Read(File, shipped(t), clips(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The defaults of the spec, section 6 (#235).
+	want := Fluidity{
+		Version: 1,
+		Combo:   Combo{Enabled: true, WindowStartMS: 400, WindowEndMS: 660, BufferMS: 140, CrossfadeMS: 100},
+		Step: Step{SlashBlocks: 0.5, SlashBackBlocks: 0.4, SlamBlocks: 0.8, SlashStartMS: 120, SlamStartMS: 150,
+			MaxDropBlocks: 1, Curve: f.Step.Curve},
+		Cancel: Cancel{SlashOpenMS: 420, SlamOpenMS: 460, BlendMS: 120},
+		Buffer: Buffer{NextBlowMS: 140, RollEndBufferMS: 0},
+		Aim: Aim{ChestMaxDeg: 60, NeckMaxDeg: 30, StandTurnStartDeg: 45, StandTurnStopDeg: 20, HipTurnDegS: 360,
+			UpperTurnDegS: 540, UpperSmoothMS: 80, BlowTurnMS: 100},
+		Locomotion: Locomotion{LeanStartDeg: 6, LeanStopDeg: 4, LeanSideDeg: 5, LeanBuildMS: 120, LeanEaseMS: 200,
+			StopLeanMS: 150, StopSettleMS: 200, CombatRunLeanDeg: 4, LandSettleMS: 160, RollSettleMS: 150,
+			RollSettleKneeDeg: 8},
+	}
+	if *f != want {
+		t.Errorf("got %+v\nwant %+v", *f, want)
+	}
+	// The curve eases out: its first handle is steeper than the line.
+	if c := f.Step.Curve; !(c[1] > c[0]) || c[3] != 1 {
+		t.Errorf("step.curve %v does not ease out", c)
+	}
+	if got := MustBuiltIn(); *got != want {
+		t.Errorf("the built-in file differs from the shipped one")
+	}
+}
+
+func TestUseAndTuned(t *testing.T) {
+	t.Cleanup(func() { Use(nil) })
+	if Tuned() != MustBuiltIn() {
+		t.Fatal("with nothing in use, Tuned is not the built-in file")
+	}
+	f := *MustBuiltIn()
+	f.Combo.Enabled = false
+	Use(&f)
+	if Tuned().Combo.Enabled {
+		t.Error("Tuned does not give what Use put in use")
+	}
+	Use(nil)
+	if Tuned() != MustBuiltIn() {
+		t.Error("Use(nil) does not go back to the built-in file")
+	}
+}
+
+// versionField is a data file's "$schema_version" and what follows it.
+var versionField = regexp.MustCompile(`"\$schema_version":\s*\d+,\s*`)
+
+func TestAFileOfAnotherVersionIsRefused(t *testing.T) {
+	b := shipped(t)
+	for says, bad := range map[string][]byte{
+		"no $schema_version: this game reads version 1":      versionField.ReplaceAllLiteral(b, nil),
+		"$schema_version 99: this game reads version 1":      versionField.ReplaceAllLiteral(b, []byte(`"$schema_version": 99, "only_in_99": 1, `)),
+		"$schema_version 0: this game reads version 1; the ": versionField.ReplaceAllLiteral(b, []byte(`"$schema_version": 0, `)),
+	} {
+		_, err := Read(File, bad, clips(t))
+		if err == nil || !strings.Contains(err.Error(), File+": "+says) {
+			t.Errorf("got %v, want the file and %q", err, says)
+		}
+	}
+}
+
+// edit gives the shipped file with one field changed: path is the field's
+// keys, and v its new value (deleted when v is remove).
+func edit(t *testing.T, v any, path ...string) []byte {
+	t.Helper()
+	var doc map[string]any
+	if err := json.Unmarshal(shipped(t), &doc); err != nil {
+		t.Fatal(err)
+	}
+	m := doc
+	for _, k := range path[:len(path)-1] {
+		m = m[k].(map[string]any)
+	}
+	if v == remove {
+		delete(m, path[len(path)-1])
+	} else {
+		m[path[len(path)-1]] = v
+	}
+	b, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+var remove = &struct{}{}
+
+func TestAMissingOrUnknownFieldIsRefusedWithTheFileAndField(t *testing.T) {
+	for _, c := range []struct {
+		b    []byte
+		says string
+	}{
+		{edit(t, remove, "combo", "buffer_ms"), `combo: no "buffer_ms"`},
+		{edit(t, remove, "buffer", "roll_end_buffer_ms"), `buffer: no "roll_end_buffer_ms"`},
+		{edit(t, remove, "locomotion"), `no "locomotion"`},
+		{edit(t, 1, "step", "slash_blcks"), `step: unknown field "slash_blcks"`},
+		{edit(t, 1, "extra"), `unknown field "extra"`},
+		{edit(t, "400", "combo", "window_start_ms"), `window_start_ms`},
+		{edit(t, []any{0.4, 0.5, 1}, "step", "curve"), `step.curve: has 3 values, want 4`},
+		{edit(t, nil, "aim", "neck_max_deg"), `aim: "neck_max_deg" is null`},
+	} {
+		_, err := Read(File, c.b, clips(t))
+		if err == nil || !strings.HasPrefix(err.Error(), File+": ") || !strings.Contains(err.Error(), c.says) {
+			t.Errorf("got %v, want %s: …%s", err, File, c.says)
+		}
+	}
+}
+
+func TestEveryValueHasARange(t *testing.T) {
+	// For every number in the file, a value under its range and one over
+	// it, each refused with the field's name; and the edges that are
+	// allowed.
+	for _, c := range []struct {
+		path      []string
+		bad, good []float64
+		// says is the field named, when it is not path: a value bound by
+		// another field is named against that field.
+		says string
+	}{
+		{[]string{"combo", "window_start_ms"}, []float64{-1, 661}, []float64{140, 660}, ""}, // the buffer's 140 is inside the blow
+		// The window ends inside the blow: the slash ends at 660.
+		{[]string{"combo", "window_end_ms"}, []float64{399, 661}, []float64{400, 660}, "combo.window_"},
+		// The buffer is not negative and starts inside the blow.
+		{[]string{"combo", "buffer_ms"}, []float64{-1, 401}, []float64{0, 400}, ""},
+		{[]string{"combo", "crossfade_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
+		{[]string{"step", "slash_blocks"}, []float64{-0.1, 2.1}, []float64{0, 2}, ""},
+		{[]string{"step", "slash_back_blocks"}, []float64{-0.1, 2.1}, []float64{0, 2}, ""},
+		{[]string{"step", "slam_blocks"}, []float64{-0.1, 2.1}, []float64{0, 2}, ""},
+		// The step ends at the hit: the slash's at 332, the slam's at 362.
+		{[]string{"step", "slash_start_ms"}, []float64{-1, 333}, []float64{0, 332}, ""},
+		{[]string{"step", "slam_start_ms"}, []float64{-1, 363}, []float64{0, 362}, ""},
+		{[]string{"step", "max_drop_blocks"}, []float64{-1, 2.5}, []float64{0, 2}, ""},
+		// The cancel is after the hit and inside the blow.
+		{[]string{"cancel", "slash_open_ms"}, []float64{331, 661}, []float64{332, 660}, ""},
+		{[]string{"cancel", "slam_open_ms"}, []float64{361, 801}, []float64{362, 800}, ""},
+		{[]string{"cancel", "blend_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
+		{[]string{"buffer", "next_blow_ms"}, []float64{-1, 1001}, []float64{0, 1000}, ""},
+		{[]string{"buffer", "roll_end_buffer_ms"}, []float64{-1, 421}, []float64{0, 420}, ""},
+		{[]string{"aim", "chest_max_deg"}, []float64{-1, 61}, []float64{0, 60}, "aim."}, // 61 + the neck's 30 is past 90
+		{[]string{"aim", "neck_max_deg"}, []float64{-1, 31}, []float64{0, 30}, ""},
+		{[]string{"aim", "stand_turn_start_deg"}, []float64{19, 181}, []float64{20, 180}, ""},
+		{[]string{"aim", "stand_turn_stop_deg"}, []float64{-1, 46}, []float64{0, 45}, "aim.stand_turn_"},
+		{[]string{"aim", "hip_turn_deg_s"}, []float64{0, 3601}, []float64{1, 3600}, ""},
+		{[]string{"aim", "upper_turn_deg_s"}, []float64{0, 3601}, []float64{1, 3600}, ""},
+		{[]string{"aim", "upper_smooth_ms"}, []float64{-1, 301}, []float64{0, 300}, ""},
+		{[]string{"aim", "blow_turn_ms"}, []float64{-1, 301}, []float64{0, 300}, ""},
+		{[]string{"locomotion", "lean_start_deg"}, []float64{-1, 21}, []float64{0, 20}, ""},
+		{[]string{"locomotion", "lean_stop_deg"}, []float64{-1, 21}, []float64{0, 20}, ""},
+		{[]string{"locomotion", "lean_side_deg"}, []float64{-1, 21}, []float64{0, 20}, ""},
+		{[]string{"locomotion", "lean_build_ms"}, []float64{-1, 1001}, []float64{0, 1000}, ""},
+		{[]string{"locomotion", "lean_ease_ms"}, []float64{-1, 1001}, []float64{0, 1000}, ""},
+		{[]string{"locomotion", "stop_lean_ms"}, []float64{-1, 1001}, []float64{0, 1000}, ""},
+		{[]string{"locomotion", "stop_settle_ms"}, []float64{-1, 1001}, []float64{0, 1000}, ""},
+		{[]string{"locomotion", "combat_run_lean_deg"}, []float64{-1, 21}, []float64{0, 20}, ""},
+		{[]string{"locomotion", "land_settle_ms"}, []float64{-1, 1001}, []float64{0, 1000}, ""},
+		{[]string{"locomotion", "roll_settle_ms"}, []float64{-1, 1001}, []float64{0, 1000}, ""},
+		{[]string{"locomotion", "roll_settle_knee_deg"}, []float64{-1, 46}, []float64{0, 45}, ""},
+	} {
+		field := strings.Join(c.path, ".")
+		says := field + " is "
+		if c.says != "" {
+			says = c.says
+		}
+		for _, v := range c.bad {
+			_, err := Read(File, edit(t, v, c.path...), clips(t))
+			if err == nil || !strings.Contains(err.Error(), File+": "+says) {
+				t.Errorf("%s %v: got %v, want it refused with the field", field, v, err)
+			}
+		}
+		for _, v := range c.good {
+			if _, err := Read(File, edit(t, v, c.path...), clips(t)); err != nil {
+				t.Errorf("%s %v: %v", field, v, err)
+			}
+		}
+	}
+	if n := countNumbers(t); n != 34 {
+		t.Errorf("the file has %d numbers besides the version and the curve; this test checks 34: add the new ones", n)
+	}
+}
+
+// countNumbers counts the file's numbers in sections, the curve left out.
+func countNumbers(t *testing.T) int {
+	var doc map[string]any
+	if err := json.Unmarshal(shipped(t), &doc); err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, sec := range doc {
+		if m, ok := sec.(map[string]any); ok {
+			for _, v := range m {
+				if _, ok := v.(float64); ok {
+					n++
+				}
+			}
+		}
+	}
+	return n
+}
+
+func TestTheCurveNeverGoesBack(t *testing.T) {
+	for _, c := range [][]any{
+		{-0.1, 0.5, 0.7, 1}, {0.4, 0.5, 1.1, 1}, {0.4, -0.1, 0.7, 1}, {0.4, 0.5, 0.7, 1.2},
+		{0.4, 0.9, 0.7, 0.5}, // y1 over y2: the step would go past its end and back
+	} {
+		_, err := Read(File, edit(t, c, "step", "curve"), clips(t))
+		if err == nil || !strings.Contains(err.Error(), "step.curve is ") {
+			t.Errorf("curve %v: got %v, want it refused", c, err)
+		}
+	}
+	for _, c := range [][]any{{0, 0, 1, 1}, {0, 0, 0.58, 1}, {0.4, 0.5, 0.5, 0.5}} {
+		if _, err := Read(File, edit(t, c, "step", "curve"), clips(t)); err != nil {
+			t.Errorf("curve %v: %v", c, err)
+		}
+	}
+}
+
+func TestTheFileIsCheckedAgainstTheClipsInUse(t *testing.T) {
+	c := clips(t)
+	// A shorter slash (ends at 600) puts the shipped window's end (660)
+	// past it.
+	short := *c[Slash]
+	short.Recover -= 0.06
+	tuned := map[string]*pose.Action{}
+	for k, v := range c {
+		tuned[k] = v
+	}
+	tuned[Slash] = &short
+	if _, err := Read(File, shipped(t), tuned); err == nil || !strings.Contains(err.Error(), "combo.window_end_ms is 660") {
+		t.Errorf("got %v, want the window's end refused against the shorter slash", err)
+	}
+	// A slash-back is checked when there is one: its hit at 430 puts the
+	// cancel and the step against it.
+	back := *c[Slash]
+	back.Name = SlashBack
+	back.WindUp += 0.2 // ends later than the slash: the slash bounds the window
+	back.Hit = 0.43
+	tuned[Slash] = c[Slash]
+	tuned[SlashBack] = &back
+	if _, err := Read(File, shipped(t), tuned); err == nil || !strings.Contains(err.Error(), "cancel.slash_open_ms is 420") {
+		t.Errorf("got %v, want the cancel refused before slash-back's later hit", err)
+	}
+	delete(tuned, Slam)
+	if _, err := Read(File, shipped(t), tuned); err == nil || !strings.Contains(err.Error(), `no "slam" blow`) {
+		t.Errorf("got %v, want the missing slam named", err)
+	}
+}

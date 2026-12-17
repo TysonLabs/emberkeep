@@ -17,6 +17,8 @@
 //	                       lanes add)
 //	DIR/viewmodel/viewmodel.json  where the first-person arms are placed
 //	DIR/blending/blending.json    the layer masks and crossfade times
+//	DIR/movement/fluidity.json    the combo, buffer, cancel, step, aim and
+//	                              lean values (#235)
 //	DIR/checks/checks.json        the playground's check limits (#220;
 //	                              ignored by the game)
 //
@@ -43,6 +45,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -55,17 +58,18 @@ const (
 	effectsDir   = "effects"
 	viewFile     = "viewmodel/viewmodel.json"
 	blendFile    = pose.BlendingFile
+	fluidFile    = fluidity.File
 )
 
 // dataFiles are the game's data files read one by one, besides the clips'
-// folder: every effect file, the first-person placement and blending.
-// The playground adds its checks file in files.
+// folder: every effect file, the first-person placement, blending and
+// the movement values. The playground adds its checks file in files.
 var dataFiles = func() []string {
 	var out []string
 	for _, f := range impact.Files {
 		out = append(out, effectsDir+"/"+f.Name)
 	}
-	return append(out, viewFile, blendFile)
+	return append(out, viewFile, blendFile, fluidFile)
 }()
 
 // Dir is a data folder in use.
@@ -201,6 +205,10 @@ func (d *Dir) load() error {
 	if err != nil {
 		return err
 	}
+	fluid, err := d.fluidity(clips)
+	if err != nil {
+		return err
+	}
 	var checks animcheck.Settings
 	var versions map[string]*pose.Action
 	if d.withChecks {
@@ -225,6 +233,7 @@ func (d *Dir) load() error {
 	}
 	pose.UseClips(clips)
 	pose.UseBlending(blend)
+	fluidity.Use(fluid)
 	creature.UseClips(beasts)
 	for _, use := range effects {
 		use()
@@ -284,6 +293,20 @@ func (d *Dir) blending(clips map[string]*pose.Action) (*pose.Blending, error) {
 		return nil, err
 	}
 	return pose.ReadBlending(path, b, clips)
+}
+
+// fluidity reads the movement values, against the clips being put in use:
+// the blows' windows are checked against their times.
+func (d *Dir) fluidity(clips map[string]*pose.Action) (*fluidity.Fluidity, error) {
+	path := filepath.Join(d.path, filepath.FromSlash(fluidFile))
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return fluidity.BuiltInFor(clips)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return fluidity.Read(path, b, clips)
 }
 
 func (d *Dir) clips() (map[string]*pose.Action, error) {

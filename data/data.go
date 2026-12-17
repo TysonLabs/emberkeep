@@ -47,3 +47,10 @@ var Viewmodel embed.FS
 //
 //go:embed checks/*.json
 var Checks embed.FS
+
+// Movement holds the timings, distances and angles that make movement and
+// combat feel fluid: movement/fluidity.json (#235). See "Movement and
+// combat fluidity" in docs/movement.md.
+//
+//go:embed movement/*.json
+var Movement embed.FS
