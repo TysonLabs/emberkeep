@@ -268,9 +268,15 @@ func (p *player) vitals() proto.Vitals {
 	return proto.Vitals{Who: p.number, Health: p.health, Most: playerMost}
 }
 
-// leaveRun takes a player out of the run. A player who is still in the
-// grounds is told that the run is over for them, and everyone there hears
-// that they are whole. When nobody is left, the run is over.
+// leaveRun takes a player out of the run (design, #177): only they leave,
+// and the run goes on for the others. The creatures of the wave stay as
+// they are; the next wave is sized for the players still in it. A player
+// who is still in the grounds hears SparOff, with no end screen and no
+// embers, and everyone there hears that they are whole. They may start or
+// join again only when this run is over. When nobody is left, the run is
+// over. A downed player who leaves changes nothing for the others; an up
+// player who leaves may leave only downed players, who then get up
+// together.
 func (s *Server) leaveRun(p *player) {
 	r := s.spar
 	if r == nil || !r.has(p) {
@@ -283,6 +289,7 @@ func (s *Server) leaveRun(p *player) {
 		}
 	}
 	r.players = rest
+	wasDown := p.down
 	p.resetVitals()
 	if p.here && p.in == proto.Grounds {
 		p.out = append(p.out, proto.SparState{})
@@ -292,7 +299,9 @@ func (s *Server) leaveRun(p *player) {
 		s.endRun()
 		return
 	}
-	s.allDown(r)
+	if !wasDown {
+		s.allDown(r)
+	}
 }
 
 // endRun ends the run: its creatures go at once, and the target to
