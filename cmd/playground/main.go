@@ -102,7 +102,7 @@ func main() {
 	if *snap != "" && (*out != "" || *list) {
 		fail(errors.New("-snap is for the window: it does not go with -out or -list"))
 	}
-	export := frameOptions{dir: *framesOut, fps: *fps, labels: *frameLabels}
+	export := frameOptions{dir: *framesOut, fps: *fps, labels: *frameLabels, motion: *motion}
 	if err := checkFrameOptions(export, given); err != nil {
 		fail(err)
 	}

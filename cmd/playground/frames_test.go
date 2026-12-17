@@ -81,6 +81,14 @@ func TestTheSlashsFrames(t *testing.T) {
 	}
 }
 
+func TestFrameLimitIsCheckedBeforeAllocatingTheTimes(t *testing.T) {
+	a := &pose.Action{WindUp: 1e100, Strike: 1e100, Recover: 1e100}
+	v := viewer{clip: &clip{m: pose.Motion{Act: a}}}
+	if _, err := v.frameShots(120); err == nil || !strings.Contains(err.Error(), "at most 3600") {
+		t.Fatalf("an enormous custom clip gave %v, want the frame-limit error", err)
+	}
+}
+
 func TestACreaturesAttackFrames(t *testing.T) {
 	v := viewer{beast: creature.Animator{Kind: creature.Cinderhound}, motions: creature.MotionNames()}
 	v.motion = slices.Index(v.motions, "attack")
@@ -119,7 +127,8 @@ func testFrame(i int) *image.RGBA {
 func TestTheFramesAndTheirGIFAreSaved(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "out")
 	const n = 7
-	w, err := newFrameWriter(dir, n, 60)
+	const length = 0.11
+	w, err := newFrameWriter(dir, n, 60, length)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -179,20 +188,59 @@ func TestTheFramesAndTheirGIFAreSaved(t *testing.T) {
 	for _, d := range anim.Delay {
 		sum += d
 	}
-	if sum != 13 { // 8 frames' time at 60 a second: 133 ms
-		t.Errorf("the GIF's delays %v add up to %d/100 s, want 13", anim.Delay, sum)
+	if sum != 11 {
+		t.Errorf("the GIF's delays %v add up to %d/100 s, want the movement's 11", anim.Delay, sum)
 	}
 	if anim.LoopCount != 0 {
 		t.Errorf("the GIF loops %d times, want for ever", anim.LoopCount)
 	}
 	// The folder is not written over.
-	if _, err := newFrameWriter(dir, n, 60); err == nil || !strings.Contains(err.Error(), "holds frames already") {
+	if _, err := newFrameWriter(dir, n, 60, length); err == nil || !strings.Contains(err.Error(), "holds frames already") {
 		t.Errorf("a folder with frames: %v", err)
 	}
 }
 
+func TestGIFStopsWhenTheMovementEnds(t *testing.T) {
+	dir := t.TempDir()
+	w, err := newFrameWriter(dir, 2, 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range 2 {
+		if err := w.add(testFrame(i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := w.finish(); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, gifName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	anim, err := gif.DecodeAll(bytes.NewReader(b))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(anim.Image) != 1 || len(anim.Delay) != 1 || anim.Delay[0] != 100 {
+		t.Fatalf("one-second GIF has %d images and delays %v, want one image lasting 100/100 s", len(anim.Image), anim.Delay)
+	}
+}
+
+func TestAFramesColoursAreCopied(t *testing.T) {
+	cols := []color.RGBA{{1, 2, 3, 255}, {4, 5, 6, 255}, {7, 8, 9, 255}, {10, 11, 12, 255}, {13, 14, 15, 255}, {16, 17, 18, 255}}
+	img := rgbaFrom(cols, 3, 2)
+	cols[4] = color.RGBA{} // raylib's memory may be freed and reused after the copy
+	if got := img.RGBAAt(1, 1); got != (color.RGBA{13, 14, 15, 255}) {
+		t.Errorf("the pixel at 1,1 is %v, want the fifth colour", got)
+	}
+	if got := img.RGBAAt(2, 0); got != (color.RGBA{7, 8, 9, 255}) {
+		t.Errorf("the pixel at 2,0 is %v, want the third colour", got)
+	}
+}
+
 func TestFrameOptions(t *testing.T) {
-	ok := frameOptions{dir: "out", fps: 60}
+	ok := frameOptions{dir: "out", fps: 60, motion: "slash"}
 	for _, c := range []struct {
 		f     frameOptions
 		given []string
@@ -204,12 +252,19 @@ func TestFrameOptions(t *testing.T) {
 		{ok, []string{"frames-out", "motion", "out"}, "-out"},
 		{ok, []string{"frames-out", "motion", "snap"}, "-snap"},
 		{ok, []string{"frames-out", "motion", "at"}, "-at"},
-		{frameOptions{dir: "out", fps: 500}, []string{"frames-out", "motion", "fps"}, "-fps 500"},
+		{frameOptions{dir: "out", fps: 500, motion: "slash"}, []string{"frames-out", "motion", "fps"}, "-fps 500"},
 		{frameOptions{fps: 30}, []string{"fps"}, "go with -frames-out"},
 	} {
 		err := checkFrameOptions(c.f, c.given)
 		if (c.want == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), c.want)) {
 			t.Errorf("%v: %v, want %q", c.given, err, c.want)
 		}
+	}
+}
+
+func TestEmptyMotionDoesNotEnableFrameExport(t *testing.T) {
+	f := frameOptions{dir: "out", fps: 60}
+	if err := checkFrameOptions(f, []string{"frames-out", "motion"}); err == nil || !strings.Contains(err.Error(), "-motion") {
+		t.Fatalf("-frames-out with -motion= gave %v, want the missing-motion error", err)
 	}
 }

@@ -859,7 +859,8 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		if shots, err = v.frameShots(frames.fps); err != nil {
 			return err
 		}
-		if saving, err = newFrameWriter(frames.dir, len(shots), frames.fps); err != nil {
+		length, _ := v.frameSpan()
+		if saving, err = newFrameWriter(frames.dir, len(shots), frames.fps, length); err != nil {
 			return err
 		}
 		v.noHelp = true
@@ -1018,8 +1019,13 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 				if img == nil || img.Width == 0 {
 					return errors.New("could not read the window's picture")
 				}
-				err := saving.add(img.ToImage())
+				// The colours raylib gives are its own memory: copied and
+				// freed at once, as a long export takes thousands.
+				cols := rl.LoadImageColors(img)
+				frame := rgbaFrom(cols, int(img.Width), int(img.Height))
+				rl.UnloadImageColors(cols)
 				rl.UnloadImage(img)
+				err := saving.add(frame)
 				if err != nil {
 					return err
 				}

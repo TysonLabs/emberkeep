@@ -30,6 +30,7 @@ type frameOptions struct {
 	dir    string // where to save the frames; "" for none
 	fps    int    // frames a second
 	labels bool   // the window's words, time, part and HIT on each frame
+	motion string // the movement explicitly asked for
 }
 
 const (
@@ -51,7 +52,7 @@ func checkFrameOptions(f frameOptions, given []string) error {
 		return errors.New("-fps and -frame-labels go with -frames-out")
 	case f.dir == "":
 		return nil
-	case !has("motion"):
+	case !has("motion") || f.motion == "":
 		return errors.New("-frames-out saves a movement's frames: say which with -motion")
 	}
 	for _, other := range []string{"out", "snap", "at", "list", "lineup", "item", "tune"} {
@@ -96,10 +97,11 @@ func (v *viewer) frameShots(fps int) ([]shot, error) {
 		return nil, fmt.Errorf("-fps %d: from 1 to %d frames a second", fps, maxFPS)
 	}
 	length, hit := v.frameSpan()
-	times := frameTimes(length, fps)
-	if len(times) > maxExportFrames {
-		return nil, fmt.Errorf("-frames-out: %d frames; at most %d: use a lower -fps", len(times), maxExportFrames)
+	count := math.Floor(length*float64(fps)+nearly) + 1
+	if math.IsInf(count, 0) || count > maxExportFrames {
+		return nil, fmt.Errorf("-frames-out: %.0f frames; at most %d: use a lower -fps", count, maxExportFrames)
 	}
+	times := frameTimes(length, fps)
 	out := make([]shot, len(times))
 	for i, t := range times {
 		out[i] = shot{t: t, hit: i > 0 && hit(times[i-1], t)}
@@ -133,17 +135,19 @@ func (v *viewer) frameSpan() (length float64, hit func(from, to float64) bool) {
 
 // frameWriter saves the frames, and gathers the GIF of them.
 type frameWriter struct {
-	dir     string
-	n, fps  int
-	next    int // the frame to save next
-	gifStep int // every gifStep'th frame is in the GIF
-	anim    gif.GIF
+	dir       string
+	n, fps    int
+	length    float64 // seconds the GIF lasts
+	next      int     // the frame to save next
+	gifStep   int     // every gifStep'th frame is in the GIF
+	gifLength int     // the GIF's length in whole 1/100 s
+	anim      gif.GIF
 }
 
 // newFrameWriter makes the folder for n frames. A folder that holds
 // frames or a GIF already is refused, so a shorter movement never mixes
 // with the frames of a longer one before it.
-func newFrameWriter(dir string, n, fps int) (*frameWriter, error) {
+func newFrameWriter(dir string, n, fps int, length float64) (*frameWriter, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
@@ -159,7 +163,14 @@ func newFrameWriter(dir string, n, fps int) (*frameWriter, error) {
 	if len(old) > 0 {
 		return nil, fmt.Errorf("-frames-out %s holds frames already (%s): give an empty folder", dir, filepath.Base(old[0]))
 	}
-	return &frameWriter{dir: dir, n: n, fps: fps, gifStep: int(math.Ceil(float64(fps) / gifMaxFPS))}, nil
+	return &frameWriter{
+		dir:       dir,
+		n:         n,
+		fps:       fps,
+		length:    length,
+		gifStep:   int(math.Ceil(float64(fps) / gifMaxFPS)),
+		gifLength: max(1, int(math.Round(length*100))),
+	}, nil
 }
 
 // add saves the next frame, and puts it in the GIF when it is one of its
@@ -176,15 +187,32 @@ func (w *frameWriter) add(img image.Image) error {
 		return err
 	}
 	if w.next%w.gifStep == 0 {
-		j := w.next / w.gifStep
-		// Each GIF frame lasts until the next one is due, in whole 1/100 s:
-		// the sum keeps to the movement's own time.
-		cs := func(k int) int { return int(math.Round(float64(k*w.gifStep) * 100 / float64(w.fps))) }
-		w.anim.Image = append(w.anim.Image, gifFrame(img))
-		w.anim.Delay = append(w.anim.Delay, max(2, cs(j+1)-cs(j)))
+		// Each GIF frame lasts until the next one is due, or until the
+		// movement ends. The end picture itself has no time before the loop
+		// begins again, so it remains a PNG but is not another GIF frame.
+		start := int(math.Round(float64(w.next) * 100 / float64(w.fps)))
+		if start < w.gifLength {
+			endAt := math.Min(w.length, float64(w.next+w.gifStep)/float64(w.fps))
+			end := int(math.Round(endAt * 100))
+			if endAt == w.length {
+				end = w.gifLength // a positive movement has at least one GIF tick
+			}
+			w.anim.Image = append(w.anim.Image, gifFrame(img))
+			w.anim.Delay = append(w.anim.Delay, end-start)
+		}
 	}
 	w.next++
 	return nil
+}
+
+// rgbaFrom copies a picture's colours, row by row, into a Go image of
+// its own, so the colours raylib gave can be freed at once.
+func rgbaFrom(cols []color.RGBA, w, h int) *image.RGBA {
+	img := image.NewRGBA(image.Rect(0, 0, w, h))
+	for i, c := range cols[:min(len(cols), w*h)] {
+		copy(img.Pix[4*i:4*i+4], []uint8{c.R, c.G, c.B, c.A})
+	}
+	return img
 }
 
 // finish saves the GIF, once every frame is saved.
