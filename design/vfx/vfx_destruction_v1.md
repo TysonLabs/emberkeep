@@ -17,6 +17,8 @@ capability below is specified for engineering in the issues listed in section 13
 | 2026-12-17 | Orange/red is reserved for danger; player effects use cream, gold, cool white, pale blue. | design (standing rule) |
 | 2026-12-17 | New Settings toggle "Screen shake" (default On). | Tyson |
 | 2026-12-17 | Everything here must be authorable, tunable and reviewable by design without code (section 12). | Tyson |
+| 2026-12-17 | Engineering questions answered: slam ellipse sizes are radii (along × across); Cinderhound furrow grows 800–1100 ms; practice carves heal when a new run starts; exposed-material tint wanted as in §3.3; regrow rises in height; swing chips fly away from the striker ±35°; scorch stays 6 s then fades 1 s; ripple outer squares may end a little after 560 ms (by about 620 ms); trail inner edge min(0.18 block, 60% of blade); defeat puffs 0.25–0.5; one slam light; creature/crystal lights ease-out quad (#203, #204, #205). | design |
+| 2026-12-17 | Dodge puffs larger and more visible: grow 0.8 → 1.3 blocks, opacity 0.85, ground-tile colour; other players not seeing them is fine for now (#204). | design |
 
 ## 1. What exists today (main, v0.4.0)
 
@@ -211,14 +213,14 @@ Orange/red (#FF8A24, #FF5A1F family) only for creature telegraphs and creature a
 - Crack ring stays with the crater and fades during regrow (20 s).
 
 ### 9.3 Dodge
-- Start (0 ms): 3 puffs behind the feet, opposite the dodge direction, life 450 ms.
+- Start (0 ms): 3 puffs behind the feet, opposite the dodge direction, life 450 ms. Puffs grow 0.8 → 1.3 blocks, opacity 0.85, ground-tile colour (updated 17 Dec so they read on sand).
 - End (dodge's last frame): 2 puffs at the feet. No carve, no shake, no light.
 
 ### 9.4 Sproutling landing (hit at 1000 ms)
 - 1000: dust ring of 8 puffs on the circle edge (r 1.5), 1-layer chip (r 0.5), 10 debris, creature-attack light #FF8A24.
 
 ### 9.5 Cinderhound Ember Lunge (hit at 800 ms)
-- 550–800: scorch streak decal laid along the strip behind the hound as it travels: #3A2A22 at 45%, with #FF8A24 ember speckles that cool over 1 s. Stays 6 s, fades 1 s. (A decal, not a carve.)
+- 550–800: scorch streak decal laid along the strip behind the hound as it travels: #3A2A22 at 45%, with #FF8A24 ember speckles that cool over 1 s. Each part stays 6 s at full strength from the moment it is laid, then fades over 1 s more. (A decal, not a carve.)
 - 800: creature-attack light.
 - 800–1100: skid furrow carve (§3.2) and 12 debris sprayed back.
 - 800–2200: embers from the paws during the skid: 2 per 100 ms, #FF8A24 → #FF5A1F, rise 1 block/s, drift ±0.3, life 600 ms. Drawn after telegraphs (creature effect).

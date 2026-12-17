@@ -60,3 +60,11 @@ Spec: `design/vfx/vfx_destruction_v1.md`. Owner decision: attacks really remove 
 | E. Design tooling for effects: data + hot reload, playground triggers, capture, overlays, co-op check | [#207](https://github.com/TysonLabs/emberkeep/issues/207) |
 | Rig v2 tooling gaps (joint keying, blade-path ghost, first-person and slowed capture, camera presets) | [comment on #201](https://github.com/TysonLabs/emberkeep/issues/201#issuecomment-7797668560) |
 | Rig follow-up tooling (layering, crossfade, curves, foot-plant debug) and links to #203–#207 | [comment on #202](https://github.com/TysonLabs/emberkeep/issues/202#issuecomment-7797668892) |
+
+## Notes: engineering questions answered (17 December 2026)
+
+- #202: [layering answers](https://github.com/TysonLabs/emberkeep/issues/202#issuecomment-7807783289). Torso weight stays 1; crossfades stay 120 / 100 / 150 ms. The dodge-roll arms question waits for Tyson.
+- #203: [carving answers](https://github.com/TysonLabs/emberkeep/issues/203#issuecomment-7807783646). Slam ellipse values are radii; furrow grows 800–1100 ms; practice carves heal at run start; material tint wanted; regrow rises; playground protection off by default; co-op test enough.
+- #204: [debris answers](https://github.com/TysonLabs/emberkeep/issues/204#issuecomment-7807784056). Chips fly away ±35°; bigger dodge puffs; scorch 6 s then 1 s fade; ripple may end a little after 560 ms; trail and defeat puff sizes confirmed. The 0.5.0 release question waits for Tyson.
+- #205: [light answers](https://github.com/TysonLabs/emberkeep/issues/205#issuecomment-7807784419). All four confirmed as built.
+- #207: [tooling answers](https://github.com/TysonLabs/emberkeep/issues/207#issuecomment-7807784830). Spec caps; no draw-order overlay or frame diff needed.
