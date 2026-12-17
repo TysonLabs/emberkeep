@@ -59,14 +59,16 @@ type keyFile struct {
 // ReadClip reads an action from a clip file. name is the file's name, for
 // messages; the action must be called the same, without ".json".
 func ReadClip(name string, b []byte) (*Action, error) {
-	a, err := readClip(name, b)
+	a, err := readClipNamed(name, b, true)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
 	return a, nil
 }
 
-func readClip(name string, b []byte) (*Action, error) {
+// readClipNamed reads a clip file; with named set, the action must be
+// called as the file is. A version (version.go) is named apart.
+func readClipNamed(name string, b []byte, named bool) (*Action, error) {
 	// The clip's own checks below say what is missing; strictjson refuses
 	// what is twice, misspelled, unknown or after the clip.
 	var f clipFile
@@ -80,7 +82,7 @@ func readClip(name string, b []byte) (*Action, error) {
 		return nil, fmt.Errorf("$schema_version %d: this game reads version %d", *f.Version, clipVersion)
 	case f.Action == nil:
 		return nil, errors.New("no action")
-	case *f.Action+".json" != path.Base(name):
+	case named && *f.Action+".json" != path.Base(name):
 		return nil, fmt.Errorf("the action is %q, but a clip file is named after its action", *f.Action)
 	case f.Layer == nil:
 		return nil, errors.New("no layer: upper or full")
@@ -386,7 +388,8 @@ func shortest(v float64, back func(float64) float64, want float64) string {
 // that there is one for each built-in action and stance (Clips), each as
 // it must be. A file with a name of its own is a new movement (Moves): its
 // name is not one of the code's movements, and is written in small
-// letters, digits, - and _.
+// letters, digits, - and _. A version of a built-in clip (slash_v2.json
+// holding "action": "slash") is left out: the game never plays one.
 func LoadClips(fsys fs.FS) (map[string]*Action, error) {
 	names, err := fs.Glob(fsys, "*.json")
 	if err != nil {
@@ -398,26 +401,21 @@ func LoadClips(fsys fs.FS) (map[string]*Action, error) {
 		if err != nil {
 			return nil, err
 		}
+		if _, ok := versionOf(n, b); ok {
+			continue // a design tool's version: never the game's clip
+		}
 		a, err := ReadClip(n, b)
 		if err != nil {
 			return nil, err
 		}
-		shell := Clips()[a.Name]
-		switch {
-		case shell == nil:
+		if Clips()[a.Name] == nil {
 			// A new movement: any clip the format allows, with a name of
 			// its own.
 			if err := CheckMoveName(a.Name); err != nil {
 				return nil, fmt.Errorf("%s: %w", n, err)
 			}
-		case shell.Loop && !a.Loop:
-			return nil, fmt.Errorf("%s: %s is a stance: it loops (\"loop\": true, with blend_ms and no phases)", n, a.Name)
-		case !shell.Loop && a.Loop:
-			return nil, fmt.Errorf("%s: %s is an action, with phases and a hit: it does not loop", n, a.Name)
-		case a.NoHit:
-			return nil, fmt.Errorf("%s: %s is a built-in action: it has phases and a hit_ms, even if it reaches nothing", n, a.Name)
-		case a.Hold:
-			return nil, fmt.Errorf("%s: %s is a built-in action: it has no hold, as the game ends it", n, a.Name)
+		} else if err := checkBuiltIn(n, a); err != nil {
+			return nil, err
 		}
 		out[a.Name] = a
 	}

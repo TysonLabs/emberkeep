@@ -182,6 +182,9 @@ func readMask(name string, m map[string]float64, def []float64) ([]float64, erro
 // no crossfades: every bone takes the whole clip, and nothing fades.
 var blending = &Blending{}
 
+// BlendingInUse gives the blending file in use.
+func BlendingInUse() *Blending { return blending }
+
 // UseBlending puts a blending file in use.
 func UseBlending(b *Blending) {
 	if b == nil {

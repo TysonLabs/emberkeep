@@ -6,7 +6,10 @@
 //
 // The folder is laid out as the data folder of the source:
 //
-//	DIR/animation/*.json   one clip file for each action (all of them)
+//	DIR/animation/*.json   one clip file for each action (all of them), or
+//	                       none: then the built-in ones. Versions of a clip
+//	                       (slash_v2.json holding "action": "slash") are
+//	                       the playground's only (#220; ignored by the game)
 //	DIR/animation/<creature>/*.json   a creature's clips (all of them), in a
 //	                       folder named after its folder in models/creatures
 //	DIR/effects/*.json     the effect settings: each file impact.Files
@@ -68,10 +71,13 @@ var dataFiles = func() []string {
 // Dir is a data folder in use.
 type Dir struct {
 	path       string
-	withChecks bool    // read the playground-only checks file too
-	loaded     string  // the stamp of what is in use
-	last       string  // the stamp at the last look
-	looked     float64 // seconds since the last look
+	withChecks bool // read the playground-only parts too: checks and versions
+	// extra are versions read from elsewhere (the playground's -clip), put
+	// in use with the folder's.
+	extra  map[string]*pose.Action
+	loaded string  // the stamp of what is in use
+	last   string  // the stamp at the last look
+	looked float64 // seconds since the last look
 }
 
 // Open reads a data folder and puts it in use. A folder that is not there,
@@ -80,14 +86,57 @@ func Open(path string) (*Dir, error) {
 	return open(path, false)
 }
 
+// Set is what a data folder holds that a tool compares: the clips and
+// their versions, the first-person placement and the blending.
+type Set struct {
+	Clips    map[string]*pose.Action
+	Versions map[string]*pose.Action
+	View     viewmodel.Settings
+	Blending *pose.Blending
+}
+
+// Read reads a data folder's clips, versions, placement and blending,
+// checked as Open checks them, without putting anything in use (#220: the
+// playground's compare view).
+func Read(path string) (*Set, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !info.IsDir() {
+		return nil, fmt.Errorf("%s is not a folder", path)
+	}
+	d := &Dir{path: path, withChecks: true}
+	clips, err := d.clips()
+	if err != nil {
+		return nil, err
+	}
+	versions, err := d.versions()
+	if err != nil {
+		return nil, err
+	}
+	view, err := d.viewmodel()
+	if err != nil {
+		return nil, err
+	}
+	blend, err := d.blending(clips)
+	if err != nil {
+		return nil, err
+	}
+	return &Set{Clips: clips, Versions: versions, View: view, Blending: blend}, nil
+}
+
 // OpenPlayground reads a data folder for the playground, including its
 // checks/checks.json settings. Open deliberately leaves that file alone:
 // the game uses Open and the checks are not game data.
-func OpenPlayground(path string) (*Dir, error) {
-	return open(path, true)
+//
+// The playground's versions of clips are read too, and put in use beside
+// extra, versions read from elsewhere (pose.UseVersions).
+func OpenPlayground(path string, extra map[string]*pose.Action) (*Dir, error) {
+	return open(path, true, extra)
 }
 
-func open(path string, withChecks bool) (*Dir, error) {
+func open(path string, withChecks bool, extra ...map[string]*pose.Action) (*Dir, error) {
 	info, err := os.Stat(path)
 	if err != nil {
 		return nil, err
@@ -96,6 +145,9 @@ func open(path string, withChecks bool) (*Dir, error) {
 		return nil, fmt.Errorf("%s is not a folder", path)
 	}
 	d := &Dir{path: path, withChecks: withChecks}
+	if len(extra) > 0 {
+		d.extra = extra[0]
+	}
 	d.last = d.stamp()
 	if err := d.load(); err != nil {
 		return nil, err
@@ -150,9 +202,24 @@ func (d *Dir) load() error {
 		return err
 	}
 	var checks animcheck.Settings
+	var versions map[string]*pose.Action
 	if d.withChecks {
 		checks, err = d.checks()
 		if err != nil {
+			return err
+		}
+		if versions, err = d.versions(); err != nil {
+			return err
+		}
+		for name, a := range d.extra {
+			if versions[name] == nil { // one saved into the folder is read from there
+				versions[name] = a
+			}
+		}
+		// Check against the clips being loaded, not the moves currently in
+		// use: a watched file may legitimately change between a new move and
+		// a version with the same name.
+		if err := pose.CheckVersionsForClips(versions, clips); err != nil {
 			return err
 		}
 	}
@@ -165,6 +232,9 @@ func (d *Dir) load() error {
 	viewmodel.Use(view)
 	if d.withChecks {
 		animcheck.Use(checks)
+		if err := pose.UseVersions(versions); err != nil {
+			return err // checked above: cannot happen
+		}
 	}
 	return nil
 }
@@ -225,11 +295,31 @@ func (d *Dir) clips() (map[string]*pose.Action, error) {
 	} else if !info.IsDir() {
 		return nil, fmt.Errorf("%s is not a folder", dir)
 	}
+	// A folder of versions alone plays the built-in clips beside them.
+	if has, err := pose.HasClipFiles(os.DirFS(dir)); err != nil {
+		return nil, err
+	} else if !has {
+		return pose.BuiltInClips()
+	}
 	clips, err := pose.LoadClips(os.DirFS(dir))
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", dir, err)
 	}
 	return clips, nil
+}
+
+// versions reads the versions of clips in the animation folder (none when
+// there is no folder).
+func (d *Dir) versions() (map[string]*pose.Action, error) {
+	dir := filepath.Join(d.path, animationDir)
+	if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
+		return map[string]*pose.Action{}, nil
+	}
+	vs, err := pose.LoadVersions(os.DirFS(dir))
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", dir, err)
+	}
+	return vs, nil
 }
 
 // creatureClips reads the creatures' clips: from a folder for each in the

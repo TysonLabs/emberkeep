@@ -21,9 +21,13 @@ func (c *Canvas) Begin(w, h int32) {
 func (c *Canvas) End() { rl.EndTextureMode() }
 
 // Lay draws the canvas onto the window, in a box.
-func (c *Canvas) Lay(box rl.Rectangle) {
+func (c *Canvas) Lay(box rl.Rectangle) { c.LayTint(box, rl.White) }
+
+// LayTint draws the canvas onto the window, in a box, through a tint: a
+// see-through one lays it at part strength.
+func (c *Canvas) LayTint(box rl.Rectangle, tint rl.Color) {
 	src := rl.NewRectangle(0, 0, float32(c.w), -float32(c.h)) // the picture is upside down
-	rl.DrawTexturePro(c.rt.Texture, src, box, rl.Vector2{}, 0, rl.White)
+	rl.DrawTexturePro(c.rt.Texture, src, box, rl.Vector2{}, 0, tint)
 }
 
 func (c *Canvas) Unload() {

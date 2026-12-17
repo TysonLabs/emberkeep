@@ -54,6 +54,7 @@ that can be asked for.
 | B | Show the skeleton, then the skeleton with the bones' names, then neither |
 | N | Onion skin: the key before and after, then the paths, then neither. See "Onion skinning" |
 | Shift N | Set the part of the action the paths trace: press at the start, then at the end; a third press clears it. See "Onion skinning" |
+| Shift C | With `-compare` or `-compare-data`: change between side by side and overlaid. See "Comparing two clips" |
 | P | Pose by hand: hold the pose shown and set its joints. P again goes back to the movement. See "Posing by hand" |
 | Ctrl P | Save the window's picture, as drawn, into the `-pictures` folder. It works in every mode, posing and tuning too. See "Pictures for review" |
 | E | Show the hit as the game does: the dummy, the gold shape, the hold, the shake and what the hit throws up. See "Previewing a hit" |
@@ -747,6 +748,12 @@ of.
 | `-then NAME` | none | With `-motion`: play this movement after it, to see the crossfade. Not with `-effects`. See "Layers and crossfades" |
 | `-blend MS` | the file's | With `-then`: the crossfade time in ms, from 0 to 2000 |
 | `-frame-labels` | off | With `-frames-out`: show the window's words, time, part and HIT, and the time bar, on each frame |
+| `-clip CLIP=FILE` | none | Play a clip file as a version of a built-in clip, beside it: `-clip slash=review/slash_v2.json`. Give it again for more. See "Clip versions" |
+| `-compare NAME` | none | With `-motion`: show this movement (a version such as `slash_v2`, or any other) beside the movement, at the same moment. See "Comparing two clips" |
+| `-compare-data DIR` | none | With `-motion`: show the same movement from this data folder beside it. See "Comparing two clips" |
+| `-compare-mode NAME` | `side` | With `-compare` or `-compare-data`: `side` (side by side) or `overlay`, as Shift C does |
+| `-set-key CLIP@MS JOINT=V,...` | none | With `-data`: set joints in the key at MS ms of a clip, with no window, and save. See "Changing clips from the command line" |
+| `-add-key CLIP@MS`, `-move-key CLIP@MS=TO`, `-delete-key CLIP@MS`, `-ease CLIP@MS=EASE`, `-curve CLIP@MS=X1,Y1,X2,Y2` | none | With `-data`: the other key changes, with no window. See "Changing clips from the command line" |
 
 The movements are the same ones the game's `-pose` option takes: `stand`,
 `walk`, `run`, `sprint`, `back`, `strafe`, `jump`, `fall`, `land`, `roll`,
@@ -972,6 +979,114 @@ both.
 F12 is raylib's own key: it saves `screenshot000.png` and so on in the
 folder the playground runs in, with no name for what it shows. Use
 Ctrl P.
+
+## Clip versions
+
+A version is another take on a built-in clip (an action or the Ready
+stance), kept beside it to play and compare (#220). The game never plays
+a version: `slash_v2` never takes the place of `slash`.
+
+- **In a `-data` folder**: a file in `animation/` named after the clip,
+  `_` and a tag, that holds the clip's own name, is a version:
+  `animation/slash_v2.json` with `"action": "slash"`. The tag is small
+  letters, digits, `-` and `_`.
+- **A folder of versions alone** plays the built-in clips beside them.
+  So `slash_v2.json` needs no copy of every other clip. Saving a built-in
+  clip into such a folder writes every clip, as the folder's clips are
+  then read whole.
+- **From any file**: `-clip slash=path/slash_v2.json`. The version takes
+  the file's name when it is named as a version (`slash_v2`). Otherwise it
+  is `slash_v2`, or the next free `slash_v3` and so on. The terminal says
+  which. The file's `"action"` must be the clip's name.
+- A version is a movement of its own name: `-motion slash_v2` plays it,
+  `-compare slash_v2` shows it beside `slash`, and Up and Down reach it.
+  It hits as its clip does: what an action hits is not in a clip file.
+- Edit a version as any clip: posing, keys, Ctrl S. It is saved into the
+  `-data` folder as its own file (`animation/slash_v2.json`), never over
+  the clip's. A `-clip` version saved there is read from there after.
+- A version is read and checked as its clip's file is. A mistake in a
+  version in the `-data` folder shows as any other mistake; the game's own
+  `-data` leaves version files out, even one with a mistake.
+
+```
+go run ./cmd/playground -model Ironbound -motion slash_v2 -data review
+go run ./cmd/playground -model Ironbound -motion slash -clip slash=review/rekey/slash.json -compare slash_v2
+```
+
+## Comparing two clips
+
+`-compare NAME` shows a second movement beside the first, at the same
+moment: a version (`-compare slash_v2`) or any other movement.
+`-compare-data DIR` shows the same movement from another data folder.
+Both together show NAME from DIR's folder. The first is **A**, the
+second **B**; a label over each names it, B with its part and HIT, and
+with paths on its edge against the path.
+
+```
+go run ./cmd/playground -model Ironbound -motion slash -data review -compare slash_v2
+go run ./cmd/playground -model Ironbound -motion slash -compare-data ~/emberkeep-data -view first
+go run ./cmd/playground -model Ironbound -motion slash -compare slash_v2 -compare-mode overlay -onion paths -at 290,332,360 -snap compare.png
+go run ./cmd/playground -model Ironbound -motion slash -compare slash_v2 -frames-out /tmp/compare
+```
+
+- **Side by side** (`-compare-mode side`, the default): A has the left
+  half and B the right. With both views (`-view both`) A has the top half
+  and B the bottom, each in third and first person.
+- **Overlaid** (`-compare-mode overlay`): B is laid at half strength over
+  A, in each view. Where the two match the picture is solid; where they
+  differ, each shows faint.
+- Shift C changes between the two.
+- Both play the same time in ms from the start. The time bar, the marks
+  and `-at` follow A.
+- It works with `-view`, `-snap`, `-frames-out`, `-onion` (each has its
+  own paths and ticks), `-effects` and `-base`, which lays both over the
+  same movement.
+- Posing and editing work on A; B shows its own moment.
+- `-compare-data` reads the folder's clips, first-person placement and
+  blending once, at the start; the effect settings come from A. A new
+  movement only A has plays as A's.
+- The skeleton (B) and the planted feet (J) are not drawn while
+  comparing. It does not go with `-out` or `-check`, and a creature has
+  no versions yet.
+
+## Changing clips from the command line
+
+The clip editor's changes run with no window too (#220), for scripts and
+reviews:
+
+```
+go run ./cmd/playground -data review -set-key slash@332 WristBend=-30
+go run ./cmd/playground -data review -add-key slash@380 -move-key slash@380=390 -ease slash@390=curve -curve slash@390=0.1,0.9,0.2,1
+go run ./cmd/playground -data review -set-key fp:slash@332 ElbowR=20,R_forward=0.05
+go run ./cmd/playground -data review -delete-key slash_v2@410
+```
+
+| Option | What it does |
+|---|---|
+| `-set-key CLIP@MS JOINT=V,...` | Set joints in the key at MS ms, as typing them in the joints' panel and K do. With no key there, it makes one. The joints may follow as the next words: `-set-key slash@332 WristBend=-30 ElbowR=10` |
+| `-add-key CLIP@MS` | Add a key that holds the pose as it is, as K with nothing set does. Refused when a key is there |
+| `-move-key CLIP@MS=TO` | Move the key at MS to TO ms, between the keys either side |
+| `-delete-key CLIP@MS` | Delete the key at MS. The first and the last stay |
+| `-ease CLIP@MS=EASE` | The easing from the key at MS to the next: `in-out`, `linear`, `in`, `out`, `hold` or `curve` |
+| `-curve CLIP@MS=X1,Y1,X2,Y2` | The curve handles of the key at MS, and its easing to `curve`. x from 0 to 1, y from −1 to 2 |
+
+- CLIP is a clip, a version (`slash_v2`) or a new movement; MS is a time in
+  ms from its start, as the window's top right shows it. `fp:CLIP@MS`
+  changes the clip's first-person keys.
+- A joint is named as the joints' panel names it. A placement row, such
+  as `R forward`, is written `R_forward`.
+- The changes run in the order given, through the window's own editor,
+  on the `-model` character's body. They are checked as the window checks
+  them, with the same words.
+- **A refused change** prints why, saves nothing and exits with 1. A
+  value past a joint's limits is refused, not cut to the limit.
+- When all are good, the changed clips are saved into the `-data` folder
+  as Ctrl S saves them, and the terminal says what each did.
+- With `-snap`, `-frames-out` or `-check` too, the playground then goes on
+  to make them from the changed clips; otherwise it ends. A later run with
+  `-data` plays the changed clips, in the window, `-snap` and
+  `-frames-out`.
+- It does not go with `-out`, `-compare`, `-compare-data` or `-new`.
 
 ## Layers and crossfades
 

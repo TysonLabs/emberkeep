@@ -137,7 +137,7 @@ func TestTheGameIgnoresThePlaygroundChecksFile(t *testing.T) {
 	if _, err := Open(dir); err != nil {
 		t.Fatalf("the game's -data reader used the playground checks: %v", err)
 	}
-	if _, err := OpenPlayground(dir); err == nil {
+	if _, err := OpenPlayground(dir, nil); err == nil {
 		t.Fatal("the playground accepted a malformed checks file")
 	}
 }
@@ -542,5 +542,137 @@ func TestTheBlendingFileIsReadAndWatched(t *testing.T) {
 	change(t, dir, "blending/blending.json", `{"from": "slash", "to": "slash", "ms": 40}`, `{"from": "wave", "to": "slash", "ms": 40}`)
 	if read, err := settle(t, d); !read || err == nil || !strings.Contains(err.Error(), `"wave"`) {
 		t.Fatalf("a clip the folder has not got was not refused: %v %v", read, err)
+	}
+}
+
+// slashVersion gives the slash's clip file as a version would hold it,
+// with the arm at the hit key turned to 33°.
+func slashVersion(t *testing.T) []byte {
+	t.Helper()
+	a, err := pose.ReadClip("slash.json", pose.WriteClip(pose.Slash))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.KeyJoint(a.KeyAt(a.Hit), pose.JointNamed("ArmR"), 33, pose.Pose{}); err != nil {
+		t.Fatal(err)
+	}
+	return pose.WriteClip(a)
+}
+
+// A folder whose animation folder holds versions alone plays the built-in
+// clips. The game leaves versions out, even a broken one; the playground
+// puts them in use as movements, with -clip's beside them, and a version
+// saved into the folder is read from there.
+func TestVersionsInADataFolder(t *testing.T) {
+	builtIn(t)
+	t.Cleanup(func() { _ = pose.UseVersions(nil) })
+	was := string(pose.WriteClip(pose.Slash))
+	dir := t.TempDir()
+	anim := filepath.Join(dir, "animation")
+	if err := os.MkdirAll(anim, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	v2 := slashVersion(t)
+	if err := os.WriteFile(filepath.Join(anim, "slash_v2.json"), v2, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Open(dir); err != nil {
+		t.Fatalf("the game's reader refused a folder of versions: %v", err)
+	}
+	if string(pose.WriteClip(pose.Slash)) != was || pose.Motions["slash_v2"].Act != nil {
+		t.Fatal("the game's reader played the version")
+	}
+	extra, err := pose.ReadVersion("slash_v3.json", "slash", v2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := OpenPlayground(dir, map[string]*pose.Action{"slash_v3": extra, "slash_v2": extra}); err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []string{"slash_v2", "slash_v3"} {
+		if a := pose.Motions[n].Act; a == nil || a.Version != n {
+			t.Errorf("%s is not a movement", n)
+		}
+	}
+	if string(pose.WriteClip(pose.Slash)) != was {
+		t.Error("the playground's reader changed the slash")
+	}
+	broken := []byte(strings.Replace(string(v2), `"layer": "upper"`, `"layer": "sideways"`, 1))
+	if err := os.WriteFile(filepath.Join(anim, "slash_bad.json"), broken, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Open(dir); err != nil {
+		t.Errorf("a broken version stopped the game's reader: %v", err)
+	}
+	if _, err := OpenPlayground(dir, nil); err == nil || !strings.Contains(err.Error(), "slash_bad.json") {
+		t.Errorf("the playground took a broken version: %v", err)
+	}
+}
+
+// A watched file may change from a version to a new movement with the same
+// name, and back. Each settled, valid file replaces the old kind completely.
+func TestAChangedFileCanSwitchBetweenVersionAndMove(t *testing.T) {
+	builtIn(t)
+	if err := pose.UseVersions(nil); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = pose.UseVersions(nil) })
+	dir := copyData(t)
+	path := filepath.Join(dir, "animation", "slash_review.json")
+	version := slashVersion(t)
+	if err := os.WriteFile(path, version, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d, err := OpenPlayground(dir, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a := pose.Motions["slash_review"].Act; a == nil || a.Version != "slash_review" {
+		t.Fatalf("the initial version is not in use: %+v", pose.Motions["slash_review"])
+	}
+
+	move := []byte(strings.Replace(string(version), `"action": "slash"`, `"action": "slash_review"`, 1))
+	if err := os.WriteFile(path, move, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("the replacement movement was not read: %v %v", read, err)
+	}
+	if m, ok := pose.Motions["slash_review"]; !ok || m.Act != pose.Moves["slash_review"] || m.Act == nil || m.Act.Version != "" {
+		t.Fatalf("the replacement movement is not in use: %+v", m)
+	}
+	if pose.Versions["slash_review"] != nil {
+		t.Fatal("the old version stayed in use beside the replacement movement")
+	}
+
+	if err := os.WriteFile(path, version, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("the replacement version was not read: %v %v", read, err)
+	}
+	if a := pose.Motions["slash_review"].Act; a == nil || a.Version != "slash_review" || pose.Moves["slash_review"] != nil {
+		t.Fatalf("the replacement version is not in use: %+v", pose.Motions["slash_review"])
+	}
+}
+
+// Read reads a folder for comparing without putting anything in use.
+func TestReadPutsNothingInUse(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	was := string(pose.WriteClip(pose.Slash))
+	path := filepath.Join(dir, "animation", "slash.json")
+	if err := os.WriteFile(path, slashVersion(t), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	set, err := Read(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := set.Clips["slash"].Keys[set.Clips["slash"].KeyAt(pose.Slash.Hit)].Value(pose.JointNamed("ArmR")); got != 33 {
+		t.Errorf("the folder's slash has the arm at %v", got)
+	}
+	if string(pose.WriteClip(pose.Slash)) != was {
+		t.Error("Read put the folder's slash in use")
 	}
 }

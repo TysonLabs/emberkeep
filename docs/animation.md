@@ -997,7 +997,13 @@ the playground with `-data` and the folder:
   `blending/blending.json` of that folder. A part the folder does not
   have comes from the program, so a folder can hold only the effect
   settings.
-- `animation/` holds a file for every action, as `data/animation` does.
+- `animation/` holds a file for every action, as `data/animation` does,
+  or none: a folder of versions alone (below) plays the built-in clips.
+- A **version** of a clip is a file named after it with a tag, holding
+  the clip's name: `animation/slash_v2.json` with `"action": "slash"`.
+  The playground plays and compares it beside the clip (see "Clip
+  versions" in [the playground](playground.md)); the game leaves version
+  files out, so `slash_v2` never takes the place of `slash`.
 - `animation/<creature>/` holds a creature's clips, every one of them, as
   `data/animation/<creature>/` does. A creature with no folder there
   plays its built-in clips. A folder named for no creature is a mistake.

@@ -160,7 +160,10 @@ func firstPersonScene(s shown) shown {
 // stage as the eye sees it, with no body and no body's shadow, as the
 // game draws it, then the arms over it with their own depth, so they are
 // never cut by the world.
-func (v *viewer) drawFirst(st *stage, s shown, who *figure.Figure, side, up float32, box rl.Rectangle, frame int) {
+//
+// A ghost (the second clip of an overlaid compare view, #220) lays only
+// the arms, at half strength, over the view drawn before it.
+func (v *viewer) drawFirst(st *stage, s shown, who *figure.Figure, side, up float32, box rl.Rectangle, frame int, ghost bool) {
 	l, yaw, pitch := eyeLens(side, up)
 	w, h := int32(box.Width), int32(box.Height)
 	world := firstPersonScene(s)
@@ -187,9 +190,13 @@ func (v *viewer) drawFirst(st *stage, s shown, who *figure.Figure, side, up floa
 	rl.EndMode3D()
 	v.fp.arms.End()
 
+	v.fp.shield = measureShield(fp, l, float64(w), float64(h))
+	if ghost {
+		v.fp.arms.LayTint(box, ghostTint(true))
+		return
+	}
 	v.fp.world.Lay(box)
 	v.fp.arms.Lay(box)
-	v.fp.shield = measureShield(fp, l, float64(w), float64(h))
 	if v.fp.overlay {
 		if frame-v.fp.countedAt >= countEvery || frame < v.fp.countedAt {
 			v.fp.counted = countArms(&v.fp.arms)

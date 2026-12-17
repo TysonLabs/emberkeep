@@ -14,6 +14,9 @@ import "math"
 // Action is one action.
 type Action struct {
 	Name string
+	// Version is the name of a version of a built-in clip (version.go),
+	// or "" for the clip itself.
+	Version string
 	// How long each part lasts, in seconds.
 	WindUp, Strike, Recover float64
 	// Hit is when the hit lands, in seconds from the start: in the strike.
