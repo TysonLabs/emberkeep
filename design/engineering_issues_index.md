@@ -40,3 +40,9 @@ Status: **shipped** = on main (checked by comparing files and reading docs/ui.md
 - **#163, telegraphs:** spikes have no dark outer line; the approved sheets are right, and the spec is corrected. Shadows drawing under the telegraph is fine and preferred.
 - **#167, release flash:** the swing's shape first appearing with the line already wide is acceptable. Hold 80 ms and fade 120 ms stay. Skills with an aim step keep thin-to-wide.
 - **#131, first-person shield:** approved by Tyson on 16 December 2026. The rule is "the fist never shows through the shield". It replaces "the shield shows its face or rim, never its back". Seeing the back of the shield in first person is fine, and the shipped Ready pose and attack clips stay as they are.
+
+## Notes: rig v2 for humanlike animation (17 December 2026)
+
+- **#201, rig v2:** wrists on both hands with the fist as its own block (Wrist, WristSide, WristRoll, optional ForearmRoll), a split spine (chest), shoulder blades, and full joint rotation and blending. Tyson approved the scope. It blocks the final v2 sword swing (`design/animation/melee_animation_v2.md`, review in `design/animation/review/v2/`, prototype reference `clips/wrist_v2_prototype.patch`). Design stops at engine and tooling changes; engineering builds them.
+- **#202, rig v2 follow-up:** neck, ankles and toes, weapon grip points, upper-body layering, crossfades, custom ease curves and foot planting. To do after #201 and the Sparring playtest.
+- **v2 swing status:** the third-person keys are drafted. In first person the blade still turns around the grip during the cut, so design re-keys it once #201 lands, then sends Tyson review pictures before final clips.
