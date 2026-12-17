@@ -185,15 +185,53 @@ func (e *Effects) Scorch(owner int, seed uint32, from [3]float64, facing, length
 // its current lunge was cut short. Older streaks from that creature have
 // already been laid and must keep their own cooling times.
 func (e *Effects) StopScorch(owner int) {
+	e.stopScorch(owner, 0, 0, false)
+}
+
+// AgeScorch moves a creature's newest streak to age seconds after its travel
+// began. A server-driven caller uses this when a newer stamp improves its
+// clock estimate.
+func (e *Effects) AgeScorch(owner int, age float64) {
+	if math.IsNaN(age) || math.IsInf(age, 0) {
+		return
+	}
+	for i := len(e.scorches) - 1; i >= 0; i-- {
+		if s := &e.scorches[i]; s.owner == owner {
+			s.age = math.Max(s.age, age)
+			return
+		}
+	}
+}
+
+// StopScorchAt stops a creature's newest streak at laidAge seconds after its
+// travel began, while age is how old the effect is now. Keeping both lets a
+// delayed server event cut the permanent mark at its event time without
+// restarting its cooling time when the event is received.
+func (e *Effects) StopScorchAt(owner int, laidAge, age float64) {
+	e.stopScorch(owner, laidAge, age, true)
+}
+
+func (e *Effects) stopScorch(owner int, laidAge, age float64, timed bool) {
 	for i := len(e.scorches) - 1; i >= 0; i-- {
 		s := &e.scorches[i]
 		if s.owner != owner {
 			continue
 		}
-		if s.age >= s.growFor {
+		if timed {
+			if math.IsNaN(laidAge) || math.IsInf(laidAge, 0) || math.IsNaN(age) || math.IsInf(age, 0) {
+				return
+			}
+			s.age = math.Max(s.age, math.Max(laidAge, age))
+		} else {
+			laidAge = s.age
+		}
+		if laidAge >= s.growFor {
 			return // this streak was already completely laid
 		}
-		laid := s.laid()
+		laid := 0.0
+		if laidAge > 0 {
+			laid = s.length * math.Min(1, laidAge/s.growFor)
+		}
 		if laid <= 0 {
 			s.length = 0
 			return
@@ -210,7 +248,7 @@ func (e *Effects) StopScorch(owner int) {
 			speckles = append(speckles, sp)
 		}
 		s.speckles = speckles
-		s.length, s.growFor = laid, math.Max(s.age, 1e-3)
+		s.length, s.growFor = laid, math.Max(laidAge, 1e-3)
 		return
 	}
 }

@@ -219,6 +219,9 @@ func (g *game) attackLands(e proto.Landed, b *beast) {
 		return
 	}
 	a := b.wind.attack
+	if a.ID == proto.EmberLunge {
+		g.thrown.AgeScorch(e.ID, g.sclock.server(g.now())-b.wind.start-a.Travel)
+	}
 	h := impact.Hit{Seed: attackSeed(g.at.realm, e.ID, a.ID, e.At), Facing: float64(tg.Facing)}
 	at := [3]float64{float64(tg.At[0]), float64(tg.At[1]), float64(tg.At[2])}
 	switch a.ID {
@@ -347,10 +350,18 @@ func (g *game) cancel(e proto.Cancelled) {
 	if !finite(e.At) {
 		return
 	}
+	stopped := false
 	if b := g.beastOf(e.ID); b != nil && b.wind != nil {
 		b.wind.ended = true
+		if b.wind.attack.ID == proto.EmberLunge {
+			travelAt := b.wind.start + b.wind.attack.Travel
+			g.thrown.StopScorchAt(e.ID, e.At-travelAt, g.sclock.server(g.now())-travelAt)
+			stopped = true
+		}
 	}
-	g.thrown.StopScorch(e.ID)
+	if !stopped {
+		g.thrown.StopScorch(e.ID)
+	}
 	// The latest telegraph of the creature is the one in its wind-up.
 	for i := len(g.warnings) - 1; i >= 0; i-- {
 		if w := &g.warnings[i]; w.id == e.ID {

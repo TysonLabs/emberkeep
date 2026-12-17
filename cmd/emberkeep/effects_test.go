@@ -258,6 +258,22 @@ func TestTheEffectsSettingPicksTheQualityAndIsKept(t *testing.T) {
 	}
 }
 
+func TestEnteringAWorldTakesTheOldWorldsTrailAway(t *testing.T) {
+	t.Cleanup(func() { impact.SetQuality(impact.High) })
+	impact.SetQuality(impact.High)
+	g := fighter()
+	g.trail.Follow(1.0/60, true, [3]float64{}, [3]float64{0, 1, 0})
+	if g.trail.Pieces() == 0 {
+		t.Fatal("the old world's trail was not laid")
+	}
+	if !g.enters(proto.Entered{World: proto.Grounds, At: [3]float64{90, 11, 90}}) {
+		t.Fatal("the new world was refused")
+	}
+	if g.trail.Pieces() != 0 {
+		t.Error("entering a world kept the old world's blade trail")
+	}
+}
+
 func TestShowSlamStillHasItsGroundFlash(t *testing.T) {
 	g := fighter()
 	g.mode = fighting

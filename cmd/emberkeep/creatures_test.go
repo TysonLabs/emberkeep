@@ -231,6 +231,49 @@ func TestACancelledLunge(t *testing.T) {
 	}
 }
 
+// The nearest clock estimate can improve between reads. Cancellation uses
+// its server stamp, not the shorter age accumulated under the older lag, so
+// the permanent scorch ends where the hound actually stopped (#204).
+func TestACancellationUsesItsServerTimeAfterTheClockImproves(t *testing.T) {
+	g := fighter()
+	clock := 100.1
+	g.wall = func() float64 { return clock }
+	feet := [3]float64{90, 11, 90}
+	g.sees(proto.Thing{ID: 8, Kind: proto.Cinderhound, Pos: feet, Yaw: 1, Health: 50, Most: 50})
+	a := creature.EmberLunge
+	g.hear([]proto.Event{proto.WindUp{ID: 8, Attack: proto.EmberLunge, Form: proto.Strip, At: feet, Facing: math.Pi / 2, Length: a.Length, Width: a.Width, Start: 10, WindUp: a.WindUp}})
+	clock = 100.7
+	g.thrown.Pass(0.6)
+	cancelAt := 10.7
+	clock = 100.72 // 20 ms lag improves the wind-up's 100 ms estimate
+	g.hear([]proto.Event{proto.Cancelled{ID: 8, At: cancelAt}})
+	laid, _ := g.thrown.ScorchLaid()
+	want := a.Forward(a.WindUp, 0) * (cancelAt - 10 - a.Travel) / (a.WindUp - a.Travel)
+	if math.Abs(laid-want) > 1e-9 {
+		t.Errorf("after the clock improved cancellation kept %v blocks of scorch, want %v", laid, want)
+	}
+}
+
+// The hit's newer stamp likewise catches the still-growing visual up to the
+// end of travel when the WindUp was heard with more lag.
+func TestALandingCatchesTheScorchUpAfterTheClockImproves(t *testing.T) {
+	g := fighter()
+	clock := 100.1
+	g.wall = func() float64 { return clock }
+	feet := [3]float64{90, 11, 90}
+	g.sees(proto.Thing{ID: 8, Kind: proto.Cinderhound, Pos: feet, Yaw: 1, Health: 50, Most: 50})
+	a := creature.EmberLunge
+	g.hear([]proto.Event{proto.WindUp{ID: 8, Attack: proto.EmberLunge, Form: proto.Strip, At: feet, Facing: math.Pi / 2, Length: a.Length, Width: a.Width, Start: 10, WindUp: a.WindUp}})
+	clock = 100.7
+	g.thrown.Pass(0.6)
+	clock = 100.82 // the hit's 20 ms lag improves the wind-up's 100 ms estimate
+	g.hear([]proto.Event{proto.Landed{ID: 8, At: 10 + a.WindUp}})
+	laid, _ := g.thrown.ScorchLaid()
+	if want := a.Forward(a.WindUp, 0); math.Abs(laid-want) > 1e-9 {
+		t.Errorf("after the clock improved the landed scorch is %v blocks, want its full %v", laid, want)
+	}
+}
+
 // A lunge, as the server says it: the scorch burns along its strip from
 // the start of its travel, embers rise from the hound after it lands and
 // stop when it is defeated, and the defeat throws 8 puffs and 6 sparkles
