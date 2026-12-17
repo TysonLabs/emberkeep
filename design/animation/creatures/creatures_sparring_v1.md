@@ -31,7 +31,8 @@ Sources: HearthKeeper's attack specs (`spring-enemy-attack-specs.md`, section 1)
 - **Forward** is how far the creature's middle has moved along its attack, in blocks, from where it stood at 0 ms.
 - **Squash/stretch** is a vertical scale of the whole body about the ground (1 = normal). The rig has no scale today, so the Sproutling's squash needs engineering support (section 8).
 - **Easing** is the ease from this key to the next, using the clip-file names: `in-out`, `in`, `out`, `linear`, `hold`.
-- A part not listed in a key keeps the value it had, or rest (0°) if never set.
+- A part not listed in a key goes back to rest (the standing pose). "Rest" means the creature's standing pose, as the sheets show: for example, the Sproutling's sprout is upright in the open wobble. (Changed 16 December 2026 after engineering's question 5 on #177; before, it said the part keeps the value it had.)
+- **Key heights** are relative to the creature's standing height (confirmed on #177, question 6).
 - For the stand-ins, the bone names are the stand-in's own. They will change to the real rig's names when the models exist.
 
 ## 3. Timing, tied to the telegraphs
