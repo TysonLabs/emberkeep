@@ -3,9 +3,11 @@ package main
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -130,8 +132,12 @@ func (j joint) sliderShare(p *pose.Pose) float32 {
 // row is a row of the joints' panel: a joint (j, its place in joints),
 // or, when the first-person keys are posed, a placement channel of an arm
 // (j is -1; side 0 is the right arm, 1 the left; ch is the place in
-// pose.PlaceChannels).
-type row struct{ j, side, ch int }
+// pose.PlaceChannels), or, when k is set, a joint of a creature (j is -1;
+// ch is its place in k.Joints).
+type row struct {
+	j, side, ch int
+	k           *creature.Kind
+}
 
 // placeRows are the placement rows, the right arm's then the left's.
 var placeRows = func() []row {
@@ -155,12 +161,20 @@ func (r row) joint() *joint {
 	return &joints[r.j]
 }
 
-func (r row) isScale() bool { return r.j < 0 && pose.PlaceChannels[r.ch] == "scale" }
+func (r row) isScale() bool {
+	if r.k != nil {
+		return r.beast().Move == creature.MoveSquash
+	}
+	return r.j < 0 && pose.PlaceChannels[r.ch] == "scale"
+}
 
 // name gives the row's name as the panel shows it.
 func (r row) name() string {
 	if j := r.joint(); j != nil {
 		return j.name
+	}
+	if r.k != nil {
+		return r.beast().Name
 	}
 	return [2]string{"R ", "L "}[r.side] + pose.PlaceChannels[r.ch]
 }
@@ -170,6 +184,9 @@ func (r row) bone() string {
 	if j := r.joint(); j != nil {
 		return j.bone
 	}
+	if r.k != nil {
+		return r.k.Rig.Bones[r.beast().Bone].Name
+	}
 	return ""
 }
 
@@ -177,12 +194,19 @@ func (r row) blocks() bool {
 	if j := r.joint(); j != nil {
 		return j.blocks
 	}
+	if r.k != nil {
+		m := r.beast().Move
+		return m != 0 && m != creature.MoveSquash
+	}
 	return r.ch < 3
 }
 
 func (r row) bounds() (lo, hi float64) {
 	if j := r.joint(); j != nil {
 		return j.lo, j.hi
+	}
+	if r.k != nil {
+		return r.beast().Lo, r.beast().Hi
 	}
 	return placeRange[r.ch][0], placeRange[r.ch][1]
 }
@@ -226,13 +250,18 @@ func (r row) shown(p *pose.Pose, o *pose.Offsets) string {
 	if j := r.joint(); j != nil {
 		return j.shown(p)
 	}
-	v := r.value(p, o)
-	if r.blocks() || r.isScale() {
+	return shownNumber(r.value(p, o), r.blocks() || r.isScale())
+}
+
+// shownNumber writes a row's value: a length or a scale to a hundredth,
+// an angle to a tenth of a degree.
+func shownNumber(v float64, hundredths bool) string {
+	if hundredths {
 		return strconv.FormatFloat(v, 'f', 2, 64)
 	}
 	v = math.Round(v*10) / 10
 	if v == 0 {
-		v = 0
+		v = 0 // no "-0"
 	}
 	return strconv.FormatFloat(v, 'f', -1, 64)
 }
@@ -248,9 +277,13 @@ func (r row) sliderShare(p *pose.Pose, o *pose.Offsets) float32 {
 	return float32((r.value(p, o) - lo) / (hi - lo))
 }
 
-// posing is a pose held to be set by hand.
+// posing is a pose held to be set by hand: a person's, or with kind set
+// a creature's, whose joints are vals.
 type posing struct {
 	on     bool
+	kind   *creature.Kind
+	vals   []float64    // a creature's joints shown and set, as its clips write them
+	valsAt []float64    // and where they started
 	fp     bool         // the first-person keys are posed: the first-person pose, and the placement
 	pose   pose.Pose    // the pose shown and set
 	from   pose.Pose    // the pose it started from, to put a joint back
@@ -270,10 +303,27 @@ func (s *posing) start(p pose.Pose, off pose.Offsets, what string) {
 	s.joint = min(s.joint, len(s.rows())-1)
 }
 
+// startBeast holds a creature's joints to be set by hand. The joint chosen
+// is kept when it is the same creature.
+func (s *posing) startBeast(k *creature.Kind, vals []float64, what string) {
+	joint := 0
+	if s.kind == k {
+		joint = s.joint
+	}
+	*s = posing{on: true, kind: k, vals: slices.Clone(vals), valsAt: slices.Clone(vals), what: what, joint: joint}
+	s.joint = min(s.joint, len(s.rows())-1)
+}
+
 // rows gives the panel's rows: every joint; or, with fp, the joints that
 // are not the legs (first person does not show them), then the placement.
 func (s *posing) rows() []row {
 	var out []row
+	if s.kind != nil {
+		for i := range s.kind.Joints {
+			out = append(out, row{j: -1, ch: i, k: s.kind})
+		}
+		return out
+	}
 	for j := range joints {
 		if !s.fp || !joints[j].of.Leg {
 			out = append(out, row{j: j})
@@ -290,20 +340,79 @@ func (s *posing) row() row { return s.rows()[s.joint] }
 
 // changed reports whether a row was set by hand.
 func (s *posing) changed(r row) bool {
+	if r.k != nil {
+		return s.vals[r.ch] != s.valsAt[r.ch]
+	}
 	return r.value(&s.pose, &s.off) != r.value(&s.from, &s.offAt)
 }
 
 // setByHand reports whether anything was set by hand.
-func (s *posing) setByHand() bool { return s.pose != s.from || s.off != s.offAt }
+func (s *posing) setByHand() bool {
+	return s.pose != s.from || s.off != s.offAt || !slices.Equal(s.vals, s.valsAt)
+}
+
+// value gives a row's value as it is set now.
+func (s *posing) value(r row) float64 {
+	if r.k != nil {
+		return s.vals[r.ch]
+	}
+	return r.value(&s.pose, &s.off)
+}
+
+// set sets a row's value, kept within its bounds.
+func (s *posing) set(r row, v float64) {
+	if r.k != nil {
+		if math.IsNaN(v) {
+			return
+		}
+		lo, hi := r.bounds()
+		s.vals[r.ch] = max(lo, min(hi, v))
+		return
+	}
+	r.set(&s.pose, &s.off, v)
+}
+
+// shown gives a row's value as the panel writes it.
+func (s *posing) shown(r row) string {
+	if r.k != nil {
+		return shownNumber(s.vals[r.ch], r.blocks() || r.isScale())
+	}
+	return r.shown(&s.pose, &s.off)
+}
+
+// share gives how far along its slider a row's value is.
+func (s *posing) share(r row) float32 {
+	if r.k != nil {
+		lo, hi := r.sliderBounds()
+		return float32((s.vals[r.ch] - lo) / (hi - lo))
+	}
+	return r.sliderShare(&s.pose, &s.off)
+}
+
+// slide sets a row to the value at a place along its slider.
+func (s *posing) slide(r row, x, left, wide float32) {
+	if r.k != nil {
+		lo, hi := r.sliderBounds()
+		share := float64((x - left) / wide)
+		s.set(r, lo+max(0, min(share, 1))*(hi-lo))
+		return
+	}
+	r.set(&s.pose, &s.off, r.sliderValue(x, left, wide))
+}
 
 // putBack puts the chosen row back where it started, or every row when
 // all is set.
 func (s *posing) putBack(all bool) {
 	if all {
 		s.pose, s.off = s.from, s.offAt
+		copy(s.vals, s.valsAt)
 		return
 	}
 	r := s.row()
+	if r.k != nil {
+		s.vals[r.ch] = s.valsAt[r.ch]
+		return
+	}
 	r.set(&s.pose, &s.off, r.value(&s.from, &s.offAt))
 }
 
@@ -313,7 +422,7 @@ func (s *posing) choose(by int) { s.joint = turn(s.joint, by, len(s.rows())) }
 // nudge moves the chosen row by a number of steps.
 func (s *posing) nudge(steps int, fine, coarse bool) {
 	r := s.row()
-	r.set(&s.pose, &s.off, r.value(&s.pose, &s.off)+float64(steps)*r.step(fine, coarse))
+	s.set(r, s.value(r)+float64(steps)*r.step(fine, coarse))
 }
 
 // typedMost is the most characters a typed value can have.
@@ -341,7 +450,7 @@ func (s *posing) enter() bool {
 	v, ok := typed(s.text)
 	s.typing, s.text = false, ""
 	if ok {
-		s.row().set(&s.pose, &s.off, v)
+		s.set(s.row(), v)
 	}
 	return ok
 }

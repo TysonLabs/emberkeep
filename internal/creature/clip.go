@@ -536,26 +536,36 @@ func (k *Kind) noJoint(name string) error {
 
 // readClips reads every clip file in a creature's clip folder.
 func (k *Kind) readClips(fsys fs.FS, where string) error {
-	names, err := fs.Glob(fsys, "*.json")
+	clips, err := k.readClipFiles(fsys, where)
 	if err != nil {
 		return err
 	}
-	if len(names) > maxClips {
-		return fmt.Errorf("%s: %d clips; the most is %d", where, len(names), maxClips)
+	k.Clips = clips
+	return nil
+}
+
+// readClipFiles reads every clip file in a folder, by the clips' names.
+func (k *Kind) readClipFiles(fsys fs.FS, where string) (map[string]*Clip, error) {
+	names, err := fs.Glob(fsys, "*.json")
+	if err != nil {
+		return nil, err
 	}
-	k.Clips = map[string]*Clip{}
+	if len(names) > maxClips {
+		return nil, fmt.Errorf("%s: %d clips; the most is %d", where, len(names), maxClips)
+	}
+	out := map[string]*Clip{}
 	for _, n := range names {
 		b, err := readCapped(fsys, n, maxFileBytes)
 		if err != nil {
-			return fmt.Errorf("%s: %w", path.Join(where, n), err)
+			return nil, fmt.Errorf("%s: %w", path.Join(where, n), err)
 		}
 		c, err := k.ReadClip(path.Join(where, n), b)
 		if err != nil {
-			return err
+			return nil, err
 		}
-		k.Clips[c.Name] = c
+		out[c.Name] = c
 	}
-	return nil
+	return out, nil
 }
 
 // travel gives how far the clip carries the creature's middle forwards,

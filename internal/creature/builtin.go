@@ -131,12 +131,20 @@ var Kinds = func() []*Kind {
 
 // named gives a built-in creature by its folder's name.
 func named(folder string) *Kind {
+	if k := Named(folder); k != nil {
+		return k
+	}
+	panic("emberkeep: no built-in creature " + folder)
+}
+
+// Named gives a built-in creature by its folder's name, or nil.
+func Named(folder string) *Kind {
 	for _, k := range Kinds {
 		if k.Folder == folder {
 			return k
 		}
 	}
-	panic("emberkeep: no built-in creature " + folder)
+	return nil
 }
 
 var (

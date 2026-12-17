@@ -44,7 +44,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/mkrelease` | Writes and signs the list of a release's files |
 | `cmd/uisheet` | Draws every part of the UI kit in every state and saves the picture: `go run ./cmd/uisheet -out sheet.png` |
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
-| `cmd/internal/datadir` | For design: reads the clip files, effect settings and viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground |
+| `cmd/internal/datadir` | For design: reads the clip files (a creature's too), effect settings and viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground |
 | `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
 | `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust, the ground flash and cracks, the shape of a blow on the ground, and the training dummy. Shared by the game and the playground, so the playground previews what the game plays |
 | `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |

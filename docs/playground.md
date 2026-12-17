@@ -87,8 +87,10 @@ The window is also a tool for making movements (issue #131).
 - **The skeleton** (B, or `-skeleton`) is drawn through the body: each bone
   as a pale line from its parent's joint, each joint as a gold dot. The
   places come from the same code that draws the character.
-- A creature plays and steps on as before. Going back, the marks, the
-  time bar and posing by hand are for characters for now.
+- A creature's clip (its `attack`, or another of its clips) is laid out
+  on the bar in the same way: going back, the marks and posing work on
+  it. See "A creature's clips". A creature's `stand`, `walk`, `run` and
+  `turn` play and step on, but have no bar.
 
 ### Posing by hand
 
@@ -173,6 +175,53 @@ Cmd works in place of Ctrl on a Mac.
 - What an action hits (its reach and its shape) is not in a clip, and is
   not changed here.
 
+#### A creature's clips
+
+A creature's clips are posed and edited in the same way, with the same
+keys. Choose the creature (Left, Right), then its `attack` or another of
+its clips (Up, Down; a clip that is not the attack is listed by its
+name). The clips are in `data/animation/<creature>/`: see "A creature's
+clips" in [Clip files](animation.md).
+
+- **The bar** shows one playing of the clip, then the rest before it
+  plays again: the phases in colour, the hit in red, a mark at each
+  phase end and key, and the keys as gold diamonds.
+- **P** poses the creature at the moment shown. The panel lists every
+  joint of its clips, in the clip file's names: `head.pitch`, `jaw.pitch`,
+  `fore_upper_l.roll`, `root.up` and so on. The second line of the panel
+  says what a positive value of the chosen joint does, and its least and
+  most: `+ raises the front; -40 to 30`. A joint keeps to the limits in
+  `creature.json`; a value past a limit is set to the limit. A left
+  bone's `yaw` and `roll` say `(mirrored)`: the same number as the right
+  bone gives a mirror image. Turns and `root.squash` are in degrees and
+  a scale; `root.up`, `root.forward` and `root.side` in blocks.
+- **K, U, Delete, I, Alt Left and Alt Right** key, unset, delete, ease
+  and move the creature's keys. **Ctrl 1, 2 and 3** end the wind-up, the
+  strike and the clip at the moment shown. **Ctrl Z, Ctrl Y and Ctrl S**
+  undo, redo and save, together with any person's clips changed.
+- A creature's attack hits as its wind-up ends, so Ctrl H does not move
+  its hit: Ctrl 1 moves both. The attack the server plays takes the new
+  times at once.
+- **The telegraph rule.** The top right shows how long the clip winds up
+  for, against the rule: a clip that hits winds up for at least 400 ms.
+  Under 600 ms it says so in red as a warning. A change that would make
+  the wind-up shorter than 400 ms is refused, with the rule as the
+  reason.
+- **E** shows the attack's ground telegraph, as the game draws it (the
+  same as `-telegraph`), with the open cue's stars.
+- **N** shows the keys either side as ghosts (keys), or a ghost at every
+  key (paths). A creature holds nothing, so it has no paths of a weapon.
+- Every change is checked by the creature's own clip reader, as the game
+  reads the file, so a refused change gives the reader's message and
+  changes nothing.
+- Ctrl S writes `DIR/animation/<creature>/<clip>.json` into the `-data`
+  folder. A creature with no folder there gets every one of its clips, as
+  the folder is read whole; a `-data` folder with no `animation` folder
+  gets every person's clip too. The folder is then read again, as for a
+  person's clip. A mistake in a file there (one you wrote by hand) shows
+  at the top left with the file and the field, and the last good clips
+  stay in use.
+
 #### Editing the first-person keys
 
 Press **Tab** while posing to work on the clip's `first_person` block
@@ -247,7 +296,8 @@ the top left says which.
   later by the hold after the hit.
 - The paths are worked out again when the clip changes (a key, an undo),
   or the character or what it holds.
-- A creature has no onion skin yet.
+- A creature's clip has keys and ghosts at every key, but no paths: see
+  "A creature's clips".
 
 ### The first-person view
 
@@ -331,7 +381,7 @@ The look and the numbers are the game's own: the window draws them with
 at once. Going back in time shows the same hit as playing on to it.
 
 A creature's attack has no hit preview. Its ground telegraph shows with
-`-telegraph`: see "Previewing a telegraph".
+`-telegraph`, or E: see "Previewing a telegraph".
 
 `-model`, `-motion` (or `-pose`), `-focus`, `-light` and `-models` choose
 what the window opens on.
@@ -623,7 +673,9 @@ a sparring run (see "Creature cues" in [ui.md](ui.md)).
   decorations are not in it yet.
 - A creature's voxel parts can be made in an editor, but its source files are
   built into the program. The playground does not load creatures from
-  `-models` or reload them while it is running; rebuild it to see a change.
+  `-models` or reload their skeletons and parts while it is running;
+  rebuild it to see a change. Its clips are read again from a `-data`
+  folder, as a person's are.
 - An item is a weapon or a shield. Armour is still part of a character's
   body: a helmet cannot be moved to another character yet.
 - It needs a graphics card and a desktop session, as the game does. For a

@@ -53,6 +53,10 @@ func barRect(w, h int) rl.Rectangle {
 // in, or the four seconds it is in, for a movement that does not start
 // again.
 func (v *viewer) span() (start, length float64) {
+	if c := v.beastClip(); c != nil {
+		start, _ = beastCycle(c, v.clock)
+		return start, beastPeriod(c)
+	}
 	if v.clip.period > 0 {
 		start, _ = v.clip.cycle(v.clock)
 		return start, v.clip.length()
@@ -72,7 +76,7 @@ func barTime(start, length float64, x, barX, barW float32) float64 {
 // scrub lets the time bar be pressed and dragged: the movement stops at
 // the time under the pointer.
 func (v *viewer) scrub() {
-	if v.clip == nil || v.beast.Kind != nil {
+	if !v.timed() {
 		v.scrubbing = false
 		return
 	}
@@ -97,22 +101,32 @@ func (v *viewer) scrub() {
 // drawBar draws the time bar: the parts of the action in colour, a mark
 // at each place the keys jump to, the hit in red, and where the time is.
 func (v *viewer) drawBar() {
-	if v.clip == nil || v.beast.Kind != nil {
+	if !v.timed() {
 		return
 	}
 	r := barRect(rl.GetScreenWidth(), rl.GetScreenHeight())
 	start, length := v.span()
 	x := func(t float64) float32 { return r.X + r.Width*float32((t-start)/length) }
 	rl.DrawRectangleRec(r, barBack)
-	if a := v.clip.m.Act; a != nil {
-		phaseEnds := v.clip.phaseEnds()
-		ends := []float64{phaseEnds[0], phaseEnds[1], phaseEnds[2], length}
-		from := 0.0
-		for i, end := range ends {
-			x0, x1 := x(start+from), x(start+end)
-			rl.DrawRectangleRec(rl.NewRectangle(x0, r.Y, x1-x0, r.Height), partInk[i])
-			from = end
+	if c := v.beastClip(); c != nil {
+		if !c.Loop {
+			v.drawParts([]float64{c.WindUp, c.OpenEnd(), c.Length(), length}, start, x, r)
 		}
+		for _, m := range beastMarks(c) {
+			rl.DrawRectangleRec(rl.NewRectangle(x(start+m)-1, r.Y-3, 2, r.Height+6), ink)
+		}
+		if c.Area != nil {
+			rl.DrawRectangleRec(rl.NewRectangle(x(start+c.Hit)-2, r.Y-5, 4, r.Height+10), hitInk)
+		}
+		var keys []float64
+		for _, k := range c.Keys {
+			keys = append(keys, k.At)
+		}
+		_, _, now, editing := v.beastEditing()
+		drawDiamonds(keys, now, editing, jointInk, r.Y-14, func(t float64) float32 { return x(start + t) })
+	} else if a := v.clip.m.Act; a != nil {
+		phaseEnds := v.clip.phaseEnds()
+		v.drawParts([]float64{phaseEnds[0], phaseEnds[1], phaseEnds[2], length}, start, x, r)
 		for _, m := range v.clip.marks() {
 			rl.DrawRectangleRec(rl.NewRectangle(x(start+m)-1, r.Y-3, 2, r.Height+6), ink)
 		}
@@ -153,20 +167,44 @@ func (v *viewer) drawKeyDiamonds(a *pose.Action, x func(float64) float32, r rl.R
 		if fp {
 			c, y = fpKeyInk, r.Y-28
 		}
+		var times []float64
 		for _, k := range keys {
-			at := k.At
+			times = append(times, k.At)
+		}
+		later := func(at float64) float32 {
 			if hold > 0 && at > a.HitTime()+nearly {
 				at += hold
 			}
-			size := float32(4)
-			if editing && v.posed.fp == fp {
-				size = 5
-				if math.Abs(k.At-now) < 0.0005 {
-					size = 8
-				}
-			}
-			rl.DrawPoly(rl.NewVector2(x(start+at), y), 4, size, 0, c)
+			return x(start + at)
 		}
+		drawDiamonds(times, now, editing && v.posed.fp == fp, c, y, later)
+	}
+}
+
+// drawDiamonds draws keys at times as diamonds at a height, placed by x:
+// larger while their clip is posed, and the one at the time posed larger
+// still.
+func drawDiamonds(keys []float64, now float64, posed bool, c rl.Color, y float32, x func(float64) float32) {
+	for _, at := range keys {
+		size := float32(4)
+		if posed {
+			size = 5
+			if math.Abs(at-now) < 0.0005 {
+				size = 8
+			}
+		}
+		rl.DrawPoly(rl.NewVector2(x(at), y), 4, size, 0, c)
+	}
+}
+
+// drawParts draws the parts of an action along the bar, each to its end:
+// the wind-up, the strike, the recovery and the rest.
+func (v *viewer) drawParts(ends []float64, start float64, x func(float64) float32, r rl.Rectangle) {
+	from := 0.0
+	for i, end := range ends {
+		x0, x1 := x(start+from), x(start+end)
+		rl.DrawRectangleRec(rl.NewRectangle(x0, r.Y, x1-x0, r.Height), partInk[i])
+		from = end
 	}
 }
 
@@ -178,21 +216,31 @@ func (v *viewer) readout() {
 		const size = 28
 		right := int32(rl.GetScreenWidth()) - 16 - int32(panelWide) - 16
 		rl.DrawText("POSING", right-rl.MeasureText("POSING", size), 12, size, jointInk)
-		for i, l := range v.clipWords() {
-			rl.DrawText(l, right-rl.MeasureText(l, 18), int32(46+i*22), 18, ink)
+		words := v.clipWords()
+		for i, l := range words {
+			col := ink
+			if strings.HasPrefix(l, "warning") {
+				col = warn // the telegraph rule's warning
+			}
+			rl.DrawText(l, right-rl.MeasureText(l, 18), int32(46+i*22), 18, col)
 		}
-		v.drawEditNotes(right)
+		v.drawEditNotes(right, max(96, int32(46+len(words)*22+6)))
 		return
 	}
 	notesRight := int32(rl.GetScreenWidth()) - 16
 	if v.tune.on {
 		notesRight -= panelWide + 16 // beside the settings' panel
 	}
-	v.drawEditNotes(notesRight)
-	if v.clip == nil || v.beast.Kind != nil {
+	v.drawEditNotes(notesRight, 96)
+	if !v.timed() {
 		return
 	}
-	_, into := v.clip.cycle(v.clock)
+	var into float64
+	if c := v.beastClip(); c != nil {
+		_, into = beastCycle(c, v.clock)
+	} else {
+		_, into = v.clip.cycle(v.clock)
+	}
 	words := fmt.Sprintf("%d ms", int(math.Round(into*1000)))
 	phase, hit := v.phase()
 	if phase != "" {
@@ -206,7 +254,24 @@ func (v *viewer) readout() {
 		right -= w + 18
 	}
 	rl.DrawText(words, right-rl.MeasureText(words, size), 12, size, ink)
-	if v.fx.on {
+	if c := v.beastClip(); c != nil {
+		// The telegraph rule, beside the time, while the clip plays.
+		const small = 18
+		var lines []string
+		if rule := telegraphRule(c); rule != "" {
+			lines = append(lines, rule)
+		}
+		if v.telegraph {
+			lines = append(lines, "the hit as the game's ground telegraph (E)")
+		}
+		for i, l := range lines {
+			col := ink
+			if strings.HasPrefix(l, "warning") {
+				col = warn
+			}
+			rl.DrawText(l, int32(rl.GetScreenWidth())-16-rl.MeasureText(l, small), int32(44+i*22), small, col)
+		}
+	} else if v.fx.on {
 		fx := "the hit as the game shows it, on " + strings.ToLower(v.fx.block.String())
 		if v.fx.reduced {
 			fx += ", reduced motion"
