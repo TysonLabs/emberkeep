@@ -64,6 +64,7 @@ func main() {
 	light := flag.String("light", "sun", "the light: sun or shade")
 	size := flag.String("cell", "360x480", "the size of one cell, in points")
 	tune := flag.Bool("tune", false, "with no -out: open the window with the effect settings' panel (T), to tune how a hit looks and feels")
+	flag.StringVar(&tuneGroup, "tune-group", "", "with -tune: choose the first setting of the first group that starts with this, such as \"emitters: moves.slam\" or \"marks: scorch\"")
 	viewName := flag.String("view", "third", "with no -out: the window's view: third (third person), first (the game's first-person view, with the arms the player sees) or both, side by side")
 	overlay := flag.Bool("overlay", false, "with no -out: show the HUD's safe areas over the first-person view (O)")
 	onionName := flag.String("onion", "", "with no -out: onion skin the movement: keys or paths (N)")

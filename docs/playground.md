@@ -326,21 +326,24 @@ be keyed (K) or dropped (Shift Backspace) first.
 ### Tuning the effects
 
 Press **T**, or start with `-tune`, to open the effect settings beside the
-hit preview: every number and colour of `data/effects/impact.json` (see
-"Effect settings" in [Clip files](animation.md)), each with a slider,
-except a light's `ease`, which is changed in the file. The
-hit preview (E) comes on with it. A change plays at once: replay the hit
-with Home, step to it with H, or play it slowly with S.
+hit preview: every number and colour of `data/effects/impact.json`,
+`vfx.json`, `emitters.json` and `marks.json` (see "Effect settings" in
+[Clip files](animation.md)), each with a slider, except a light's `ease`,
+which is changed in the file. The hit preview (E) comes on with it. A
+change plays at once: replay the hit with Home, step to it with H, or
+play it slowly with S. Add `-tune-group "emitters: moves.slam"` to open
+the panel on a group.
 
 | Key or mouse | What it does |
 |---|---|
 | Up, Down, the wheel | Choose the setting before or after; over the panel the wheel chooses, and does not zoom |
+| Page Up, Page Down | Go to the first setting of this group, or of the group before or after |
 | Left, Right | Change it by a hundredth of its slider; with Shift by a thousandth, with Control by a tenth. A count changes by one, or ten |
 | Press or drag on a slider | Set it |
-| Enter | Type a value, then Enter. A colour is typed as `#RRGGBB` |
+| Enter | Type a value, then Enter. A colour is typed as `#RRGGBB` (or `ground` for an emitter's colour). An on/off is typed as 1 or 0 |
 | Backspace | Put the setting back where it was when the panel opened. With Shift, every setting |
 | Ctrl Z, Ctrl Y | Undo, redo (shared with the clip editor) |
-| Ctrl S | Save the settings into the `-data` folder (`effects/impact.json`, `effects/vfx.json` for the rows marked "(vfx)", and `viewmodel/viewmodel.json` for the first-person rows), with any clips changed. A file is written only when its settings changed |
+| Ctrl S | Save the settings into the `-data` folder (`effects/impact.json`, `effects/vfx.json` for the rows marked "(vfx)", `effects/emitters.json` and `effects/marks.json` for the rows of their groups, and `viewmodel/viewmodel.json` for the first-person rows), with any clips changed. A file is written only when its settings changed |
 | T | Close the panel |
 
 - A value that changed since the panel opened shows in red.
@@ -350,14 +353,38 @@ with Home, step to it with H, or play it slowly with S.
   allows it.
 - The panel and the joints' panel share the right of the window: P closes
   one, T the other.
-- Saving the effect settings alone writes only `effects/impact.json`.
+- Saving the effect settings alone writes only the files that changed,
+  for example only `effects/emitters.json` after a change to a puff. A
+  file is written as the game writes it, so a saved file differs from
+  the one before only in the lines that changed.
 - The rows marked "(vfx)" are `data/effects/vfx.json`: the shake's speed,
   how white a struck thing flashes and how fast it rocks, and how high
   the flash and the marks lie (see "Effect settings" in [Clip
   files](animation.md)).
-- The panel does not change debris, dust or the ground's extras. They
-  are in `data/effects/emitters.json`: change the file in the `-data`
-  folder, and the window reads it again within a second.
+- The rows of `emitters.json` and `marks.json` follow the rows above,
+  in the order of the files. Each group is one object of the file,
+  named by its place: `emitters` (the numbers at the top of the file),
+  `emitters: quality.high`, `emitters: moves.slam` (where the move
+  throws from), `emitters: moves.slam.emitters[1] (debris)` (one emitter
+  and what it throws), `emitters: materials.stone.slam[1] (spark)`,
+  `marks: trail`, `marks: crack_ring.rings[2]`, `marks: embers.emitter
+  (ember)`, `marks: quality.low` and so on. In the list a group shows
+  short, such as "debris 1"; the line at the top gives the chosen row's
+  group whole. A row's name is the field's, such as `life ms [2]` for the
+  second number of `life_ms`. Items of a list count from 1, as the
+  messages of a refused value do.
+- These rows are found in the files' types, not listed by hand: a field
+  added to `emitters.json` or `marks.json` shows in the panel with no
+  other change. Every number, colour and on/off is a row (an on/off,
+  such as `quality.low.ripple`, shows "on" or "off"). A field the file
+  leaves out (an emitter's `bias_share` when it has none) shows as 0; set
+  it and it is written. The words (`kind`, `from`, `aim`, `extras`, a
+  material's `blocks`) and the number of emitters or rings are changed
+  in the file.
+- A slider's ends come from the unit of its name and the built-in value:
+  a share, an opacity or a jitter from 0 to 1, an angle to 180, else from
+  0 to a round number at least twice the built-in value. `at_blocks` and
+  `up_blocks_s` may go below 0.
 
 ### Onion skinning
 
@@ -639,6 +666,7 @@ of.
 | `-telegraphs FILE` | none | Save a sheet of every designed telegraph from above to this PNG file and exit. Goes only with `-ground` and `-at` (times in ms) |
 | `-reduced` | off | With `-effects` or `-view`: Reduced motion, as M does |
 | `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
+| `-tune-group TEXT` | none | With `-tune`: open the panel on the first group that starts with TEXT, such as `emitters: moves.slam` or `marks: scorch`. See "Tuning the effects" |
 | `-data DIR` | none | Play the clip files and effect settings in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. See "Trying changes without building the game" in [Clip files](animation.md) |
 | `-new NAME` | none | With `-data`: make a new movement, `animation/NAME.json` in the folder, and show it. See "New movements" |
 | `-at LIST` | none | With `-motion`, and `-out` for a sheet or `-snap` for the window's pictures: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start. For a creature, the moments of its attack: `start`, `travel`, `hit`, `recover`, `end` or ms from the start of the wind-up |
