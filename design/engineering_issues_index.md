@@ -112,3 +112,7 @@ Tyson approved filing every tooling ask from the design tooling comparison ([Pag
 ## Playground crash on exit (17 December 2026)
 
 - [#229](https://github.com/TysonLabs/emberkeep/issues/229): the playground crashes on exit after \`-vfx ... -out\` on Linux. The sheet is written correctly, then shutdown prints \`free(): invalid pointer\`, aborts with SIGABRT inside raylib \`UnloadMesh\`, and exits with code 2 (seen on Xvfb and on a real display at \`404c3e1\`). Open; not confirmed on other machines yet.
+
+## Ship melee v2 (17 December 2026)
+
+- [#232](https://github.com/TysonLabs/emberkeep/issues/232): ship melee v2, the sword slash and shield slam animations (design final, approved by Tyson). Source of truth: `design/animation/review/v2-final/clips/final/` (`slash.json`, `slam.json`, `ready.json`) at `35b3734`, to land in `data/animation/`. slash-back stays phase 2 and is not part of it.
