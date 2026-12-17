@@ -42,7 +42,7 @@ func DrawDummy(pos [3]float64, yaw, struck float64) {
 	lean := float32(0)
 	if struck < DummyRock {
 		left := 1 - struck/DummyRock
-		lean = float32(dummyLean * left * math.Cos(struck*30))
+		lean = float32(dummyLean * left * math.Cos(struck*tunedVFX.Target.RockWobbleRadiansS))
 	}
 	box := func(x, y, z, w, h, d float32, c color.RGBA) {
 		rl.DrawCubeV(rl.NewVector3(x, y+h/2, z), rl.NewVector3(w, h, d), c)
@@ -64,8 +64,19 @@ func DrawDummy(pos [3]float64, yaw, struck float64) {
 }
 
 // Flashed gives a colour as it is drawn in the moment a blow lands: near
-// white, with a trace of the colour so the shape still reads.
+// white (target.flash_white_share in vfx.json), with a trace of the
+// colour so the shape still reads.
 func Flashed(c color.RGBA) color.RGBA {
-	mix := func(v uint8) uint8 { return uint8(int(v)/5 + 255*4/5) }
+	return flashedBy(c, tunedVFX.Target.FlashWhiteShare)
+}
+
+// flashedBy mixes a colour toward white by a share. The colour's part is
+// rounded down and white's to the nearest, so a share of 0.8 gives
+// exactly what the code gave before it was in data: v/5 + 204.
+func flashedBy(c color.RGBA, white float64) color.RGBA {
+	w := math.Round(255 * white)
+	mix := func(v uint8) uint8 {
+		return uint8(min(255, math.Floor(float64(v)*(1-white)+1e-9)+w))
+	}
 	return color.RGBA{mix(c.R), mix(c.G), mix(c.B), c.A}
 }

@@ -50,11 +50,9 @@ func builtIn(t *testing.T) {
 			t.Fatal(err)
 		}
 		pose.UseClips(clips)
-		s, err := impact.BuiltInSettings()
-		if err != nil {
+		if err := impact.UseBuiltIn(); err != nil {
 			t.Fatal(err)
 		}
-		impact.Use(s)
 		beasts, err := creature.ReadClips(nil, "")
 		if err != nil {
 			t.Fatal(err)
@@ -369,5 +367,44 @@ func TestTheViewmodelFileIsReadAndWatched(t *testing.T) {
 	}
 	if got := viewmodel.Tuned().Right.Scale; got != 2 {
 		t.Errorf("right scale %v after a change, want 2", got)
+	}
+}
+
+// The effect numbers moved out of the code (#207) are read again on a
+// save as impact.json is; a mistake in them keeps the last good ones; and
+// a folder made before vfx.json existed still plays, with the built-in
+// one.
+func TestVFXIsReadAgainOnASave(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	change(t, dir, "effects/vfx.json", `"side_hz": 23`, `"side_hz": 11`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if got := impact.TunedVFX().Shake.SideHz; got != 11 {
+		t.Errorf("side_hz %v, want 11", got)
+	}
+	change(t, dir, "effects/vfx.json", `"flash_white_share": 0.8`, `"flash_white_share": 2`)
+	read, err := settle(t, d)
+	if !read || err == nil || !strings.Contains(err.Error(), "vfx.json") || !strings.Contains(err.Error(), "target.flash_white_share") {
+		t.Fatalf("got %v %v, want the mistake naming vfx.json", read, err)
+	}
+	if v := impact.TunedVFX(); v.Shake.SideHz != 11 || v.Target.FlashWhiteShare != 0.8 {
+		t.Errorf("a mistake changed what is in use: %+v", v)
+	}
+
+	old := copyData(t)
+	if err := os.Remove(filepath.Join(old, "effects", "vfx.json")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Open(old); err != nil {
+		t.Fatalf("a folder with no vfx.json: %v", err)
+	}
+	if got := impact.TunedVFX().Shake.SideHz; got != 23 {
+		t.Errorf("side_hz %v, want the built-in 23", got)
 	}
 }

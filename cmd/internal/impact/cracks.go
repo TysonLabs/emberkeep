@@ -20,11 +20,9 @@ var (
 	crackFade   float64 // seconds it fades at the end: as long as the mend shimmer
 )
 
-const (
-	heavyDepth = 2 // eighths of a block a heavy hit would chip at the edge of its shape
-	deepest    = 4 // eighths a chip never goes past
-	crackLift  = Lift / 4
-)
+// crackLift is how far above a block's top a crack lies, from
+// vfx.json. The depths are read from it as they are used.
+var crackLift float32
 
 // block is a block, by its lowest corner.
 type block struct{ x, y, z int }
@@ -36,13 +34,14 @@ type crack struct {
 	age   float64
 }
 
-// crackStage gives the picture for a depth: 1 up to a quarter of the
-// block, 2 up to a half, 3 past that.
+// crackStage gives the picture for a depth: 1 up to
+// crack_depth.stage_1_most_parts (a quarter of the block), 2 up to
+// stage_2_most_parts (a half), 3 past that.
 func crackStage(depth int) int {
-	switch {
-	case depth <= 2:
+	switch c := tunedVFX.CrackDepth; {
+	case depth <= c.Stage1MostParts:
 		return 1
-	case depth <= 4:
+	case depth <= c.Stage2MostParts:
 		return 2
 	}
 	return 3
@@ -82,13 +81,16 @@ func underShape(squares [][3]float32, side float32, n int) []block {
 }
 
 // CrackUnder cracks the blocks under a heavy hit's shape: a shallow bowl,
-// the middle block one eighth deeper than the rest. A block cracked again
-// goes one eighth deeper, never past half, and stays its time again.
+// the middle block deeper than the rest (crack_depth in vfx.json). A
+// block cracked again goes one eighth deeper, never past the deepest, and
+// stays its time again.
 func (e *Effects) CrackUnder(squares [][3]float32, side float32) {
+	cd := tunedVFX.CrackDepth
+	deepest := cd.DeepestParts
 	for i, b := range underShape(squares, side, crackBlocks) {
-		depth := heavyDepth
+		depth := cd.HeavyParts
 		if i == 0 {
-			depth++
+			depth += cd.MiddleExtraParts
 		}
 		found := false
 		for j := range e.cracks {

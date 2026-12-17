@@ -173,7 +173,7 @@ func TestViewerKeepsTheSameItemWhenNamesAreDuplicated(t *testing.T) {
 }
 
 func TestAnItemNeedsASheet(t *testing.T) {
-	err := show("", false, "1", "stand", "body", "Plain sword", "own", 1, "", nil, ".", false, false, thirdView, false, onionOff, preview{}, false, frameOptions{})
+	err := show("", false, "1", "stand", "body", "Plain sword", "own", 1, "", nil, ".", false, false, thirdView, false, onionOff, preview{}, false, nil, frameOptions{})
 	if err == nil || !strings.Contains(err.Error(), "-out") {
 		t.Fatalf("-item without -out gave %v", err)
 	}
@@ -293,7 +293,7 @@ func TestTheCameraStaysWithinItsLimits(t *testing.T) {
 	}
 	for _, far := range [][3]float64{{1e4, 1e7, 500}, {-1e4, -1e7, -500}, {3, -2, 0.4}} {
 		got := c.moved(far[0], far[1], far[2])
-		if !(got.angle >= 0 && got.angle < 360) || !(got.rise >= -0.05 && got.rise <= 1.5) || !(got.zoom >= 0.25 && got.zoom <= 4) {
+		if !(got.angle >= 0 && got.angle < 360) || !(got.rise >= minRise && got.rise <= maxRise) || !(got.zoom >= minZoom && got.zoom <= 4) {
 			t.Errorf("after moving by %v the camera is %+v", far, got)
 		}
 	}

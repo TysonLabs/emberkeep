@@ -394,10 +394,17 @@ bones and turns, with the root's moves after the root's own turns.
 
 ## Effect settings
 
-How a hit looks and feels is kept in one file, `data/effects/impact.json`:
-the hit-stop, the camera shake, the debris, the dust, the ground flash,
-the cracks, the shape on the ground and the training dummy. The game and
-the playground are built with it. "Combat impact" in the
+How a hit looks and feels is kept in the files of `data/effects/`:
+
+- `impact.json`: the hit-stop, the camera shake, the debris, the dust, the
+  ground flash, the cracks, the shape on the ground and the training
+  dummy, tuned per kind of hit.
+- `vfx.json`: the other effect numbers, which the code held until #207:
+  how fast the shake turns, how white a struck thing flashes and how fast
+  it rocks, how high the flash and the cracks lie, how deep a crack shows,
+  and the caps of each effects quality.
+
+The game and the playground are built with them. "Combat impact" in the
 [user interface standards](ui.md) says what each effect does.
 
 Each name ends in its unit: `_ms` milliseconds, `_px` pixels of a 720 high
@@ -416,11 +423,55 @@ the most, or the start and the end. A colour is written `#RRGGBB`.
 | `ground_shape` | The colour of a friendly shape and its edge, how opaque its fill is while aimed, during a blow and at the hit, how long the hit glows and fades, and the flash of the pale line on release: its width (`release_line_blocks`, above 0, at most 0.25), hold and fade |
 | `target` | How long a thing that is hit is drawn white, and how long and how far the dummy rocks |
 
-The file is read as strictly as a clip: a field missing, unknown, twice or
+`vfx.json`, with the same rules for names (`_hz` is turns a second,
+`_parts` is parts of a block: eighths, one world part each):
+
+| Part | What it holds |
+|---|---|
+| `shake` | How fast the shaken view turns to the side (`side_hz`, 23) and up and down (`up_hz`, 17). How far and how long is per kind, in `impact.json` |
+| `target` | How white a struck thing flashes (`flash_white_share`, 0.8: each colour is mixed this far toward white) and how fast the dummy's rock swings (`rock_wobble_radians_s`, 30) |
+| `ground_flash` | How far above the ground the flash lies (`lift_blocks`, 0.02) |
+| `crack_depth` | The depth of the chip a crack stands for: `heavy_parts` (2) at the edge of a slam's shape, `middle_extra_parts` (1) more in its middle, never past `deepest_parts` (4); the first picture up to `stage_1_most_parts` (2), the second up to `stage_2_most_parts` (4), the third past it; and how far above the block's top it lies (`lift_blocks`, 0.01) |
+| `quality` | For `low` and `off`: at most `debris_per_hit_most` pieces a hit throws up, `debris_most` pieces at once and `dust_most` puffs at once. High is `impact.json` as it is. The flash and the cracks show at every quality |
+
+**Effects quality.** The design's Settings, GRAPHICS, "Effects" (High,
+Low, Off; vfx_destruction_v1.md section 10) is not in the game's Settings
+yet: the game plays at High, which is exactly how it looked before.
+The playground picks one with `-quality` or Q. Today Low throws up 5
+pieces a hit (12 at High), at most 20 at once (64) and 12 puffs (32);
+Off throws up no pieces and at most 4 puffs. Lights (#205) and debris v2
+(#204) add their own caps per quality to the same `quality` block.
+
+**Adding to the effect data** (for the lanes of #203 to #207). Keep each
+file's shape; add, do not reshape:
+
+- **A new area gets its own file** in `data/effects/` (for example
+  `lights.json`, `carve.json`, `debris.json`, `breakables.json`), with its
+  own `$schema_version`, a strict reader with checks, and one entry in
+  `impact.Files` (`cmd/internal/impact/vfx.go`). The game's `-data`, the
+  playground's `-data` and the built-in data then read it the same way,
+  and a `-data` folder without it plays the built-in one. A test fails
+  when a file in `data/effects` has no entry.
+- **Per move:** a block `"moves"` keyed by the names `-vfx` takes
+  (`swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`,
+  `break-crate` and so on), each holding that move's numbers, with a
+  `"default"` entry for a move not named.
+- **Per material:** a block `"materials"` keyed by the names `-material`
+  takes (`sand`, `grass`, `stone`, `dirt`, `snow`, `brick`, `planks`), with
+  a `"default"` entry, in the same way.
+- **Per quality:** a cap per quality goes in `vfx.json`'s `quality` block,
+  as a new field in each of `low` and `off`; High is the file's own
+  number.
+- Changing a number in `impact.json` or `vfx.json` is fine; renaming or
+  moving one breaks every `-data` folder design has, so do not.
+
+The files are read as strictly as a clip: a field missing, unknown, twice or
 in the wrong case, a time below 0, a share above 1, a least above its most
 or a colour not written `#RRGGBB` stops the program with a message that
-names the field. It is written the same way every time, and a test checks
-that it holds the numbers the code held before.
+names the field. Each is written the same way every time, and tests check
+that they hold the numbers the code held before (for `vfx.json`,
+`TestVFXIsTheCodeAsItWas` checks each moved number gives the same output
+as the code did).
 
 ## The first-person view
 
@@ -581,8 +632,8 @@ the playground with `-data` and the folder:
 ./bin/playground -data ~/emberkeep-data -motion slash -effects
 ```
 
-- Both play the clip files in `animation/`, the settings in
-  `effects/impact.json` and the first-person placement in
+- Both play the clip files in `animation/`, the effect settings in
+  `effects/` (`impact.json`, `vfx.json`) and the first-person placement in
   `viewmodel/viewmodel.json` of that folder. A part the folder does not
   have comes from the program, so a folder can hold only the effect
   settings.
@@ -592,12 +643,12 @@ the playground with `-data` and the folder:
   plays its built-in clips. A folder named for no creature is a mistake.
   The creature's attack takes its times, ground and travel from the clip
   read, in the game's own server too.
-- Save a file and the window plays it a moment later: the folder is looked
-  at three times a second and read once a change has stayed the same from
-  one look to the next.
+- Save a file and the window plays it a moment later, within a second:
+  the folder is looked at three times a second and read once a change has
+  stayed the same from one look to the next.
 - A mistake at the start stops the program with a message that names the
-  file and the field. A mistake in a later save is shown at the top of
-  the window and written in the log, and the last good files go on
+  file and the field. A mistake in a later save is shown in red at the
+  top of the window and written in the log, and the last good files go on
   playing until it is mended. Nothing is half used: a good effect change
   beside a bad clip waits for the clip.
 - `-data` is for design. It is not listed by `emberkeep -h`, and the

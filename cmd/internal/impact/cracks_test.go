@@ -58,7 +58,7 @@ func TestASlamCracksTheBlocksUnderItsMiddle(t *testing.T) {
 func TestCracksDeepenOnlyToHalfAndGoAfterTheirTime(t *testing.T) {
 	var e Effects
 	e.CrackUnder(slamSquares(), 0.25)
-	if len(e.cracks) != crackBlocks || e.cracks[0].depth != heavyDepth+1 || e.cracks[1].depth != heavyDepth {
+	if len(e.cracks) != crackBlocks || e.cracks[0].depth != 3 || e.cracks[1].depth != 2 {
 		t.Fatalf("one slam: %+v", e.cracks)
 	}
 	e.passCracks(5)
@@ -69,7 +69,7 @@ func TestCracksDeepenOnlyToHalfAndGoAfterTheirTime(t *testing.T) {
 		t.Fatalf("slams on the same blocks made %d cracks", len(e.cracks))
 	}
 	for _, c := range e.cracks {
-		if c.depth != deepest || c.age != 0 {
+		if c.depth != 4 || c.age != 0 {
 			t.Errorf("crack %+v: not as deep as a chip may go, or its time not started again", c)
 		}
 	}

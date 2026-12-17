@@ -91,8 +91,9 @@ func (m *Felt) Sway(fov float64) (side, up float32) {
 	// A pixel of a 720 high screen is this many radians of view.
 	per := 2 * math.Tan(fov*math.Pi/360) / 720
 	t := m.age
-	return float32(math.Atan(px*per) * math.Sin(t*2*math.Pi*23)),
-		float32(math.Atan(px*per) * math.Cos(t*2*math.Pi*17))
+	hz := tunedVFX.Shake
+	return float32(math.Atan(px*per) * math.Sin(t*2*math.Pi*hz.SideHz)),
+		float32(math.Atan(px*per) * math.Cos(t*2*math.Pi*hz.UpHz))
 }
 
 // Shaken gives the camera shaken: turned a little by Sway.

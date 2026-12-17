@@ -34,7 +34,10 @@ game design, the architecture decisions, and the roadmap.
   (movements: stand, walk, run, turn, attack); `-motion attack -at 0,800,1200`
   shows its sparring attack at those ms, and `-telegraph` adds
   the enemy ground telegraph, and `-telegraphs FILE` saves a sheet of every
-  designed telegraph from above. With no `-out` it opens a
+  designed telegraph from above. `-vfx slam` (or swing, lunge,
+  sproutling-land) shows an effect by the design's name, with `-material`,
+  `-cam first|third|top|low|side`, `-seed`, `-quality`, and `-frames-out`
+  with `-slow 4` for a slowed clip. With no `-out` it opens a
   window; `-snap /tmp/window.png` saves a picture of that window and exits.
   See `docs/playground.md`.
 

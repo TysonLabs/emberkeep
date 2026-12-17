@@ -28,6 +28,7 @@ var (
 	flashShare  float64 // how opaque the flash over the shape is at its start
 	flashColour rl.Color
 	pieceEdge   float64 // how bright a piece's edge is beside its face
+	flashLift   float32 // how far above the ground the flash lies, from vfx.json
 )
 
 // Throws gives how much a hit throws up: pieces of the ground, puffs, and
@@ -102,10 +103,24 @@ func (e *Effects) PieceColours() []rl.Color {
 	return out
 }
 
+// PiecePlaces gives where each piece in the air is.
+func (e *Effects) PiecePlaces() [][3]float64 {
+	out := make([][3]float64, len(e.pieces))
+	for i, p := range e.pieces {
+		out[i] = p.pos
+	}
+	return out
+}
+
 // Flash gives how old the flash at a place is, and how long it lasts.
 func (e *Effects) Flash(i int) (age, last float64) {
 	return e.flashes[i].age, e.flashes[i].last
 }
+
+// Seed starts the numbers that scatter what is thrown up: two Effects
+// seeded the same throw the same pieces the same way. The zero value is
+// seeded 0. The playground's -seed sets it, so debris repeats.
+func (e *Effects) Seed(seed uint32) { e.seed = seed }
 
 // next gives a number from 0 to 1, different each time.
 func (e *Effects) next() float64 {
@@ -123,7 +138,8 @@ func (e *Effects) Burst(squares [][3]float32, side float32, from [3]float64, n i
 	if len(squares) == 0 {
 		return
 	}
-	for i := 0; i < n; i++ {
+	perHit, most, _ := caps()
+	for i := 0; i < min(n, perHit); i++ {
 		q := squares[int(e.next()*float64(len(squares)))%len(squares)]
 		at := [3]float64{float64(q[0]) + e.between(0, float64(side)), float64(q[1]), float64(q[2]) + e.between(0, float64(side))}
 		dx, dz := at[0]-from[0], at[2]-from[2]
@@ -148,23 +164,34 @@ func (e *Effects) Burst(squares [][3]float32, side float32, from [3]float64, n i
 			size:   size,
 			colour: colour(q),
 		}
-		if len(e.pieces) == maxPieces {
-			e.pieces = e.pieces[1:]
+		e.pieces = keepRoom(e.pieces, most)
+		if most > 0 {
+			e.pieces = append(e.pieces, p)
 		}
-		e.pieces = append(e.pieces, p)
 	}
 }
 
 // Dust puts n puffs of dust about a place.
 func (e *Effects) Dust(at [3]float64, n int) {
+	_, _, most := caps()
 	for i := 0; i < n; i++ {
 		r := tuned.Dust.SpreadBlocks
 		p := puff{pos: [3]float64{at[0] + e.between(-r, r), at[1], at[2] + e.between(-r, r)}}
-		if len(e.puffs) == maxPuffs {
-			e.puffs = e.puffs[1:]
+		e.puffs = keepRoom(e.puffs, most)
+		if most > 0 {
+			e.puffs = append(e.puffs, p)
 		}
-		e.puffs = append(e.puffs, p)
 	}
+}
+
+// keepRoom lets go of the oldest until there is room for one more within
+// most, or none are left. Below High the cap may be lower than what is in
+// the air, when the quality changed while it was.
+func keepRoom[T any](s []T, most int) []T {
+	if n := len(s) - max(0, most-1); n > 0 {
+		return s[min(n, len(s)):]
+	}
+	return s
 }
 
 // FlashOver flashes a shape for a time.
@@ -319,7 +346,7 @@ func (e *Effects) Draw(lens rl.Camera3D, f *Frames) {
 	for _, fl := range e.flashes {
 		c := WithShare(flashColour, flashShare*(1-fl.age/fl.last))
 		for _, q := range fl.shape.Squares {
-			Flat(q[0], q[2], q[0]+fl.shape.Side, q[2]+fl.shape.Side, q[1]+Lift/2, c)
+			Flat(q[0], q[2], q[0]+fl.shape.Side, q[2]+fl.shape.Side, q[1]+flashLift, c)
 		}
 	}
 	for _, p := range e.pieces {

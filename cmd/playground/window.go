@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"slices"
 	"strings"
@@ -39,10 +40,24 @@ const (
 
 // camera is where the window's camera stands: how far round the character,
 // how far above the middle of what it looks at, as a share of its distance,
-// and how near, as a share of the distance that shows the whole part.
+// and how near, as a share of the distance that shows the whole part. dist,
+// when it is not 0, is that distance in blocks instead (-cam
+// yaw,pitch,dist), along the ground.
 type camera struct {
 	angle, rise, zoom float64
+	dist              float64
 }
+
+// How far the mouse and -cam may move the camera.
+const (
+	minRise = -0.05
+	minZoom = 0.05
+	minDist = 0.5 // blocks
+	maxDist = 200
+)
+
+// maxRise is the highest the camera goes: maxPitch above level.
+var maxRise = math.Tan(maxPitch * math.Pi / 180)
 
 var homeCamera = camera{angle: 40, rise: 0.18, zoom: 1.15}
 
@@ -55,14 +70,21 @@ func (c camera) moved(dx, dy, wheel float64) camera {
 	for c.angle >= 360 {
 		c.angle -= 360
 	}
-	c.rise = max(-0.05, min(1.5, c.rise+dy*risePerPoint))
+	c.rise = max(minRise, min(maxRise, c.rise+dy*risePerPoint))
+	near := &c.zoom
+	if c.dist > 0 {
+		near = &c.dist
+	}
 	for ; wheel >= 1; wheel-- {
-		c.zoom *= zoomPerNotch
+		*near *= zoomPerNotch
 	}
 	for ; wheel <= -1; wheel++ {
-		c.zoom /= zoomPerNotch
+		*near /= zoomPerNotch
 	}
-	c.zoom = max(0.25, min(4, c.zoom))
+	c.zoom = max(minZoom, min(4, c.zoom))
+	if c.dist > 0 {
+		c.dist = max(minDist, min(maxDist, c.dist))
+	}
 	return c
 }
 
@@ -330,6 +352,12 @@ func (v *viewer) keys() {
 		fx := v.fx
 		fx.block = grounds[(slices.Index(grounds, fx.block)+1)%len(grounds)]
 		v.preview(fx)
+	}
+	if !mod && rl.IsKeyPressed(rl.KeyQ) && v.fx.on {
+		// The effects quality: High, Low, Off and round again. The hit
+		// is laid out again, so what is in the air is thrown again.
+		impact.UseQuality(impact.Quality((int(impact.QualityInUse()) + 1) % len(impact.QualityNames)))
+		v.preview(v.fx)
 	}
 	if rl.IsKeyPressed(rl.KeyM) && (v.fx.on || v.view != thirdView) { // reduced motion changes the hit and first person
 		fx := v.fx
@@ -770,6 +798,7 @@ var helpColumns = [2][]string{{
 	"E  the hit as the game shows it (a creature: its telegraph)",
 	"G  the ground, with E",
 	"M  reduced motion, with E",
+	"Q  effects quality: high, low, off, with E",
 	"V  first person, side by side, third",
 	"O  the safe areas, in first person",
 }}
@@ -808,7 +837,7 @@ var poseHelp = []string{
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool, frames frameOptions) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool, cam *camera, frames frameOptions) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -851,6 +880,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		v.telegraph = true
 		v.cam.rise = telegraphRise
 	}
+	if cam != nil {
+		v.cam = *cam // -cam, over the telegraph's height too
+	}
 	v.follow() // the movements are those of what was chosen
 	v.motion = -1
 	for i, name := range v.motions {
@@ -883,11 +915,13 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	// and saves each as it is taken.
 	var saving *frameWriter
 	if frames.dir != "" {
-		if shots, err = v.frameShots(frames.fps); err != nil {
+		slow := max(1, frames.slow)
+		if shots, err = v.frameShots(frames.fps * slow); err != nil {
 			return err
 		}
 		length, _ := v.frameSpan()
-		if saving, err = newFrameWriter(frames.dir, len(shots), frames.fps, length); err != nil {
+		// Slowed, the same frames play over a longer time.
+		if saving, err = newFrameWriter(frames.dir, len(shots), frames.fps, length*float64(slow)); err != nil {
 			return err
 		}
 		v.noHelp = true
@@ -960,7 +994,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		if err != nil {
 			return err
 		}
-		from, at := f.eyeAt(v.cam.angle, v.cam.rise, v.cam.zoom)
+		from, at := f.eyeFor(v.cam)
 		rl.BeginDrawing()
 		s := showFigure(who)
 		fx := v.fx.on && m.Kind == nil
@@ -969,7 +1003,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			mo := v.mo
 			s.extra = func(l rl.Camera3D) { v.fx.draw(&mo, act, since, l, v.frames) }
 			st.paint(groundColour(v.fx.block))
-			if !v.fx.reduced {
+			if v.fx.shakes() {
 				side, up := mo.felt.Sway(fieldOfView)
 				at = shook(from, at, side, up)
 			}
@@ -988,7 +1022,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		}
 		// The first-person view shakes as the game's does.
 		var swayX, swayY float32
-		if fx && !v.fx.reduced {
+		if fx && v.fx.shakes() {
 			swayX, swayY = v.mo.felt.Sway(eyeFieldOfView)
 		}
 		view := v.view
@@ -1060,7 +1094,11 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 					if err := saving.finish(); err != nil {
 						return err
 					}
-					fmt.Printf("%s: %d frames at %d a second, and %s\n", frames.dir, len(shots), frames.fps, gifName)
+					slowed := ""
+					if frames.slow > 1 {
+						slowed = fmt.Sprintf(", %d times slower", frames.slow)
+					}
+					fmt.Printf("%s: %d frames at %d a second%s, %s, %s\n", frames.dir, len(shots), frames.fps, slowed, gifName, makeVideo(frames.dir, len(shots), frames.fps))
 					return nil
 				}
 			}

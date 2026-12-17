@@ -169,12 +169,15 @@ To look at a character without loading the world, use the playground. Its
 window shows a character moving, and shows your own character again each
 time you save it in a voxel editor. It also saves sheets of pictures: a
 character from every side, a movement one moment at a time, every
-character side by side, or a weapon on its own.
+character side by side, or a weapon on its own. For effects, `-vfx`,
+`-material`, `-cam`, `-seed` and `-slow` make review pictures and clips
+with no server.
 
 ```sh
 make build
 ./bin/playground                            # the window
 ./bin/playground -motion run -out run.png   # a sheet
+./bin/playground -vfx slam -material stone -at 362,450 -out slam.png
 ```
 
 See [The playground](docs/playground.md).
