@@ -102,6 +102,7 @@ copied from the editor goes straight into a key.
 | `NeckTwist` | −40 | 40 | upper or full |
 | `NeckNod` | −25 | 25 | upper or full |
 | `GripTwistR`, `GripTwistL`, `GripL` | −90 | 90 | upper or full |
+| `BladeEdgeR` | −180 | 180 | upper or full |
 | `ShoulderUpR`, `ShoulderUpL` | −10 | 20 | upper or full |
 | `ShoulderFwdR`, `ShoulderFwdL` | −15 | 25 | upper or full |
 | `ForearmRoll`, `ForearmRollL` | −60 | 60 | upper or full |
@@ -137,8 +138,8 @@ in the first to its value in the second, with the first key's easing.
 
 An action takes over an arm when any key sets one of that arm's joints:
 `ShoulderUp`, `ShoulderFwd`, `Arm`, `ArmOut`, `Elbow`, `ForearmRoll`,
-`WristBend`, `WristSide`, `WristRoll` or the grip joints (`GripTwistR`;
-`GripL`, `GripTwistL`).
+`WristBend`, `WristSide`, `WristRoll` or the grip joints (`GripTwistR`,
+`BladeEdgeR`; `GripL`, `GripTwistL`).
 
 ### Curves
 
@@ -175,7 +176,7 @@ the walk, the run and every character, and compare each block.
 | `NeckNod` | neck | nods the head down at the neck |
 | `AnkleR`, `AnkleL` | foot_r, foot_l | lifts the toes at the ankle |
 | `ToeR`, `ToeL` | toe_r, toe_l | bends the toe up |
-| `GripTwistR` | grip_r | turns the held item about the blade's length |
+| `GripTwistR` | grip_r | turns the held edge out: the item turns about the grip's length, so the blade's aim swings (see "The blade's edge") |
 | `GripL` | grip_l | turns the held shield up |
 | `GripTwistL` | grip_l | turns the held shield about its length |
 
@@ -190,8 +191,10 @@ the walk, the run and every character, and compare each block.
 - **The grips** carry what the hands hold. Every item is measured from its
   grip, so any weapon sits with its grip in the fist, and one clip that
   keys the grip joints works for every weapon. `Wrist` (right) and `GripL`
-  (left) turn the item up; `GripTwistR` and `GripTwistL` turn it about its
-  length. They do not move the fist.
+  (left) turn the item up; `GripTwistR` and `GripTwistL` turn it about the
+  grip's length, the line of the fist. They do not move the fist. A sword
+  held across that line swings its aim; to spin a blade about its own
+  length, set `BladeEdgeR`.
 
 ### Planted feet
 
@@ -273,6 +276,52 @@ What + does, as the pose panel says it:
   action for the others.
 - **First person** can set every new joint in its `first_person` block,
   as it can the arms. `FistSight` follows the fist on its own block.
+
+### The blade's edge
+
+`BladeEdgeR` (#220) spins what the weapon hand holds about its own
+length. The blade keeps its aim, its tip and its pommel stay where they
+are, and the fist does not move: only the way the edge faces turns. Use
+it to bring the edge in line with the path of a cut.
+
+- Range: −180 to 180 degrees. **+ turns the edge out**, to the arm's own
+  side: with the arm hanging and the blade pointing ahead, the edge faces
+  down, `BladeEdgeR: 90` turns it to face right, and `-90` left.
+- It is keyed as any joint: in a clip's keys, in its `first_person` block,
+  in the pose panel and in the clip editor. It is read again from a
+  `-data` folder at a save.
+- A clip that does not set it plays exactly as before: tests check every
+  shipped clip and movement, at every frame in both views, and every
+  character.
+- In `-onion paths` the tip path does not change when only `BladeEdgeR`
+  changes; the red edge ticks turn.
+- There is no `BladeEdgeL`. The left hand holds a shield, which
+  `GripTwistL` turns about its length already.
+
+**Which axis each wrist joint turns about.** The joints turn the same
+axis of the arm in third person and in the first-person viewmodel: the
+viewmodel only places the arm in the camera's view, it does not change
+the joints. The table says which line of the arm each joint turns about,
+where that line points while the character stands (third person, the
+character facing ahead) and at rest in first person (on the screen), and
+what the sword does. The numbers are for Ironbound's sword, turned 20°
+from the stand; a test measures them (`TestTheWristAxesTable` in
+`cmd/internal/figure`) in both views, at the stand and at 360 ms in the
+slash.
+
+| Joint | Turns about | Third person, standing | First person, at rest | The blade |
+|---|---|---|---|---|
+| `ForearmRoll` | the forearm's length, elbow to wrist | up and down | up and down: the forearm stands nearly upright on the screen | **re-aims**: the tip swings round the arm (17.5° for 20°); the edge turns 10°; the fist stays |
+| `WristRoll` | the forearm's length, at the wrist | up and down | up and down | **re-aims**, as `ForearmRoll` |
+| `WristBend` | the knuckle line, across the fist | left and right | left and right, a little into the screen | **re-aims**: the tip rises or drops by the full turn; the fist moves a little (0.03 of a block), as it turns at the wrist |
+| `WristSide` | the line from the wrist out through the front of the fist | ahead and back | into and out of the screen | **re-aims** partly: at the stand the line is about 30° off Ironbound's blade (`Wrist` changes that), so the blade spins and swings (10° for 20°); the fist moves a little |
+| `Wrist` | the knuckle line, at the grip | left and right | left and right, a little into the screen | **re-aims**: the tip rises or drops by the full turn; the fist stays |
+| `GripTwistR` | the grip's length: the forearm's length, tipped by `Wrist` | up and down (with `Wrist` at 0) | up and down (with `Wrist` at 0) | **re-aims**, as `WristRoll` |
+| `BladeEdgeR` | the blade's own length | along the blade | along the blade | **spins only**: the tip and the fist stay; the edge turns by the full value |
+
+A weapon sculpted at another raise (`weapon_raise` in a character file)
+is at another angle to the forearm, so the numbers of the re-aiming
+joints change with it. Which joint spins only does not.
 
 ## The Ready stance
 

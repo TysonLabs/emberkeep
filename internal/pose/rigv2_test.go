@@ -25,7 +25,7 @@ func v1Fields(p *Pose) []float64 {
 // v2Fields are the joints rig v2 added: 0 in every pose of a clip that
 // does not key them.
 func v2Fields(p *Pose) []float64 {
-	out := []float64{p.ChestTwist, p.ChestLean, p.ChestRoll, p.AutoBendOff, p.NeckTwist, p.NeckNod, p.GripL}
+	out := []float64{p.ChestTwist, p.ChestLean, p.ChestRoll, p.AutoBendOff, p.NeckTwist, p.NeckNod, p.GripL, p.BladeEdge}
 	for _, a := range [][2]float64{p.ShoulderUp, p.ShoulderFwd, p.ForearmRoll, p.WristRoll, p.WristBend, p.WristSide, p.Ankle, p.Toe, p.GripTwist} {
 		out = append(out, a[0], a[1])
 	}

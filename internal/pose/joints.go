@@ -57,6 +57,7 @@ var Joints = []Joint{
 	{Name: "WristRoll", Bone: "hand_r", Lo: -90, Hi: 90, Sign: "+ rolls the fist: the tip goes right", Field: func(p *Pose) *float64 { return &p.WristRoll[Right] }},
 	{Name: "Wrist", Bone: "grip_r", Lo: -180, Hi: 180, Sign: "+ turns the blade up in the fist", Field: func(p *Pose) *float64 { return &p.Wrist }},
 	{Name: "GripTwistR", Bone: "grip_r", Lo: -90, Hi: 90, Sign: "+ turns the held edge out", Field: func(p *Pose) *float64 { return &p.GripTwist[Right] }},
+	{Name: "BladeEdgeR", Bone: "grip_r", Lo: -180, Hi: 180, Sign: "+ spins the blade on its length: edge out", Field: func(p *Pose) *float64 { return &p.BladeEdge }},
 	{Name: "AutoBendOff", Bone: "grip_r", Lo: 0, Hi: 1, Share: true, Sign: "1 turns off the grip's auto-bend", Field: func(p *Pose) *float64 { return &p.AutoBendOff }},
 	{Name: "ShoulderUpL", Bone: "shoulder_l", Lo: -10, Hi: 20, Sign: "+ lifts the shoulder", Field: func(p *Pose) *float64 { return &p.ShoulderUp[Left] }},
 	{Name: "ShoulderFwdL", Bone: "shoulder_l", Lo: -15, Hi: 25, Sign: "+ takes the shoulder forwards", Field: func(p *Pose) *float64 { return &p.ShoulderFwd[Left] }},
@@ -84,11 +85,11 @@ var Joints = []Joint{
 }
 
 // jointCount is how many joints there are.
-const jointCount = 46
+const jointCount = 47
 
 // The arms' joints, by side, for which arms an action takes over.
 var armJoints = [2][]string{
-	{"ShoulderUpR", "ShoulderFwdR", "ArmR", "ArmOutR", "ElbowR", "ForearmRoll", "WristBend", "WristSide", "WristRoll", "GripTwistR"},
+	{"ShoulderUpR", "ShoulderFwdR", "ArmR", "ArmOutR", "ElbowR", "ForearmRoll", "WristBend", "WristSide", "WristRoll", "GripTwistR", "BladeEdgeR"},
 	{"ShoulderUpL", "ShoulderFwdL", "ArmL", "ArmOutL", "ElbowL", "ForearmRollL", "WristBendL", "WristSideL", "WristRollL", "GripL", "GripTwistL"},
 }
 
