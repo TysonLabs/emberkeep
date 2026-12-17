@@ -217,6 +217,17 @@ type Animator struct {
 	act   *Action // the action that is going, if any
 	actAt float64 // seconds since it began
 
+	// A dodge roll takes over the whole body (issue #202): an action that
+	// is going when a roll starts crossfades into the roll and is not
+	// seen again. It goes on to its end, so its clock is kept, but the
+	// game cancels its hit if the roll started before it (Tucked).
+	// tucked is that action, while it or its fade out goes
+	// on; tuckW is how far the roll has taken it over, 0 to 1, over the
+	// blending file's crossfade to FadeRoll (tuckFor, in seconds).
+	tucked  *Action
+	tuckW   float64
+	tuckFor float64
+
 	readyW  float64 // 0 to 1: how far the body has gone into the Ready stance
 	readyAt float64 // seconds through the stance's loop
 	rest    float64 // seconds since the last one ended, when one is played over and over
@@ -263,6 +274,11 @@ func (a *Animator) Advance(in Input, dt float64) {
 	dt = math.Min(dt, 0.1)
 	a.clock += dt
 	a.advanceFade(dt)
+	// Notice a roll before moving the action on: an action that ends in
+	// this frame was still playing when the roll began and its fade must
+	// be taken over too.
+	a.dodge = clamp(in.Roll, 0, 1)
+	a.advanceTuck(dt)
 	a.advanceAction(dt)
 	a.advanceStance(in, dt)
 	speed := math.Hypot(in.Forward, in.Right)
@@ -278,7 +294,6 @@ func (a *Animator) Advance(in Input, dt float64) {
 		a.turnFor = math.Max(0, a.turnFor-dt)
 	}
 	defer a.advanceFeet(turn, dt)
-	a.dodge = clamp(in.Roll, 0, 1)
 	airborne := !in.Ground && !in.Swim
 
 	// A landing: the faster the fall, the deeper the crouch.
@@ -326,6 +341,54 @@ func (a *Animator) Advance(in Input, dt float64) {
 
 	a.head[0] = toward(a.head[0], clamp(in.LookYaw, -maxHeadYaw, maxHeadYaw), headRate, dt)
 	a.head[1] = toward(a.head[1], clamp(in.LookUp, -maxHeadUp, maxHeadUp), headRate, dt)
+}
+
+// advanceTuck lets a dodge roll take over the action that is going
+// (issue #202), and forgets the action once it and its fade out are over.
+func (a *Animator) advanceTuck(dt float64) {
+	if a.tucked != nil && a.act != a.tucked && a.fade.from != a.tucked {
+		a.tucked, a.tuckW, a.tuckFor = nil, 0, 0
+	}
+	if a.dodge > 0 {
+		a.Tuck()
+	}
+	if a.tucked == nil || a.tuckW >= 1 {
+		return
+	}
+	if a.tuckFor > 0 {
+		a.tuckW = math.Min(1, a.tuckW+dt/a.tuckFor)
+	} else {
+		a.tuckW = 1
+	}
+}
+
+// Tuck lets a dodge roll that has just started take over the action that
+// is going. Ordinarily Advance notices the roll from Input.Roll; a caller
+// whose fixed movement ticks run ahead of animation may call Tuck at the
+// starting tick, so a short roll is not missed between drawn frames.
+func (a *Animator) Tuck() {
+	if a.act != nil && a.tucked == nil {
+		a.tucked, a.tuckW, a.tuckFor = a.act, 0, a.crossfade(a.act.Name, FadeRoll)
+	}
+}
+
+// tuckShare is how far a dodge roll has taken over the action, eased:
+// 0 when it has not, 1 when the action is not seen at all.
+func (a *Animator) tuckShare() float64 {
+	if a.tucked == nil {
+		return 0
+	}
+	return ease(a.tuckW)
+}
+
+// Tucked says whether a dodge roll has taken over the action that is
+// going (issue #202): the action plays on to its end, unseen, and the
+// body shows the roll. A roll that started before the action's hit
+// cancels it: at the hit moment Tucked is true, and the game lands
+// nothing (no harm, no effects, no hold or shake, no carve, no light).
+// What the action's blade draws, such as the swing's trail, stops.
+func (a *Animator) Tucked() bool {
+	return a.act != nil && a.tucked == a.act
 }
 
 // advanceLayerMove moves layerMove toward how far the body moves on foot,
@@ -390,10 +453,11 @@ func (l *limbs) mix(o *limbs, share float64) {
 }
 
 // mixMasked is mix for a body that does an action: each limb takes the
-// share less the weight the action's mask gives its bone, so a bone the
-// action keeps (weight 1) does not move.
-func (l *limbs) mixMasked(o *limbs, share float64, clip string) {
-	tucks := func(bone string) float64 { return share * (1 - MaskWeight(clip, bone)) }
+// share less the weight the action's mask gives its bone, times keep, so
+// a bone the action keeps (weight 1) does not move while keep is 1, and
+// every bone takes the whole share at keep 0.
+func (l *limbs) mixMasked(o *limbs, share float64, clip string, keep float64) {
+	tucks := func(bone string) float64 { return share * (1 - MaskWeight(clip, bone)*keep) }
 	each := func(dst, src *[2]float64, right, left string) {
 		for i, bone := range [2]string{right, left} {
 			dst[i] += (src[i] - dst[i]) * tucks(bone)
@@ -684,9 +748,10 @@ func (a *Animator) poseFK() Pose {
 		if a.act == nil {
 			now.mix(&ball, tuck)
 		} else {
-			// An action keeps the bones its mask gives it through the roll:
-			// the legs tuck, the arms swing on.
-			now.mixMasked(&ball, tuck, a.act.Name)
+			// The roll takes the action over: while it crossfades, the
+			// bones the action's mask keeps tuck only as far as the roll
+			// has taken it; then the whole body tucks.
+			now.mixMasked(&ball, tuck, a.act.Name, 1-a.tuckShare())
 		}
 		p.Hip, p.HipOut, p.Knee, p.Arm, p.ArmOut, p.Elbow, p.Lean, p.Twist, p.HipTwist = now.hip, now.hipOut, now.knee, now.arm, now.armOut, now.elbow, now.lean, now.twist, now.hipTwist
 		p.Hips += (rollHeight*b.HipHeight() - p.Hips) * tuck

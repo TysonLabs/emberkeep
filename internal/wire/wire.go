@@ -45,6 +45,7 @@ const (
 	tStrike     = 6
 	tTravel     = 7
 	tSpar       = 8
+	tRoll       = 9
 	tWelcome    = 16
 	tChunk      = 17
 	tPlayer     = 18
@@ -74,6 +75,7 @@ const (
 	tEmbers     = 46
 	tCarved     = 47
 	tHealed     = 48
+	tCancelBlow = 49
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -197,6 +199,10 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return append(u(append(dst, tStanced), zig(m.Who)), flag(m.Fighting)), nil
 	case proto.Blow:
 		return u(u(u(append(dst, tBlow), zig(m.Who)), zig(m.Skill)), uint64(m.Seed)), nil
+	case proto.Roll:
+		return append(dst, tRoll), nil
+	case proto.BlowCancelled:
+		return u(u(append(dst, tCancelBlow), zig(m.Who)), uint64(m.Seed)), nil
 	case proto.Thing:
 		dst = reals(u(u(append(dst, tThing), zig(m.ID)), zig(m.Kind)), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw)
 		return reals(u(u(dst, zig(m.Health)), zig(m.Most)), m.Since), nil
@@ -388,6 +394,10 @@ func Parse(b []byte) (any, error) {
 		m = proto.Stanced{Who: r.int(), Fighting: r.flag()}
 	case tBlow:
 		m = proto.Blow{Who: r.int(), Skill: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
+	case tRoll:
+		m = proto.Roll{}
+	case tCancelBlow:
+		m = proto.BlowCancelled{Who: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
 	case tThing:
 		m = proto.Thing{ID: r.int(), Kind: r.int(), Pos: r.place(), Yaw: r.real(), Health: r.int(), Most: r.int(), Since: r.real()}
 	case tHurt:
