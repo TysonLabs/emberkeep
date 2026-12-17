@@ -146,6 +146,11 @@ type Input struct {
 	// change matters: a turn where the body stands keeps the planted feet
 	// on the ground (ik.go).
 	Facing float64
+	// Aim is where the upper body aims, in radians to the right of the way
+	// the body faces, while Aiming: in fighting mode in third person, the
+	// chest and the head turn toward it within the aim limits (aim.go).
+	Aim    float64
+	Aiming bool
 }
 
 // rollHeight is the height of the hips at the middle of a dodge roll, as a
@@ -243,6 +248,10 @@ type Animator struct {
 	fadeOwn   bool    // a tool's own crossfade time is in use (SetFade)
 	fadeOver  float64 // that time, in seconds
 
+	// The aim twist (aim.go), with the limits it was last advanced with.
+	aim       aimState
+	aimLimits AimLimits
+
 	// Foot planting (ik.go).
 	facing  float64 // Input.Facing last frame
 	faced   bool    // facing is set
@@ -311,6 +320,8 @@ func (a *Animator) Advance(in Input, dt float64) {
 	}
 	a.land = toward(a.land, 0, landFade, dt)
 	a.crouch = toward(a.crouch, a.land, 22, dt)
+	a.aimLimits = AimNow()
+	a.advanceAim(in, a.aimLimits, dt)
 
 	a.speed = toward(a.speed, speed, blendRate, dt)
 	ahead, aside := 1.0, 0.0 // standing still counts as facing forwards
@@ -740,6 +751,9 @@ func (a *Animator) poseFK() Pose {
 	// An action takes the arms; a dodge roll, below, tucks them in over it.
 	a.stance(&p, move)
 	a.overlay(&p, move)
+	if a.fp == nil { // the aim twist is drawn in third person only
+		a.aimTwist(&p)
+	}
 
 	// A dodge roll: the body tucks into a ball, low to the ground, and turns
 	// right over. The tuck is gone at both ends, so the roll starts and ends

@@ -138,7 +138,8 @@ func (g *game) strikeBlow(skill, step int, chained bool) bool {
 	}
 	g.strikes++
 	g.blowSeed = blowSeed(g.at.realm, me, n, g.strikes)
-	g.tell(proto.Strike{Skill: n, Combo: step, Yaw: g.turned, Seed: g.blowSeed})
+	// The blow goes toward the aim; the body turns to face it (#235).
+	g.tell(proto.Strike{Skill: n, Combo: step, Yaw: g.aimBlow(), Seed: g.blowSeed})
 	g.blow = n
 	if n == 0 {
 		g.step = step
@@ -516,7 +517,7 @@ func (g *game) cover() *impact.Shape {
 	} else {
 		return nil
 	}
-	out := g.coverAt([3]float64{g.eye[0], g.eye[1] - physics.EyeHeight, g.eye[2]}, g.turned, shape, long)
+	out := g.coverAt([3]float64{g.eye[0], g.eye[1] - physics.EyeHeight, g.eye[2]}, g.shapeYaw(), shape, long)
 	out.Colour, out.Pale = colour, pale
 	return out
 }

@@ -428,6 +428,13 @@ func (v *viewer) keys() {
 	if !mod && rl.IsKeyPressed(rl.KeyJ) {
 		v.feet = !v.feet
 	}
+	// The aim of the upper body's twist (#235): A and D move it 15° left
+	// and right, and turn it on.
+	if !mod && !v.posed.on && v.beast.Kind == nil && (rl.IsKeyPressed(rl.KeyA) || rl.IsKeyPressed(rl.KeyD)) {
+		fx := v.fx
+		fx.aim, fx.aimOn = moveAim(fx.aim, rl.IsKeyPressed(rl.KeyD)), true
+		v.preview(fx)
+	}
 	if !mod && rl.IsKeyPressed(rl.KeyN) {
 		if rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift) {
 			v.setOnionRange()
@@ -759,6 +766,9 @@ func (v *viewer) words() {
 		fmt.Sprintf("%d of %d: %s, %s", v.model+1, len(v.models), m.Name, m.Note),
 		fmt.Sprintf("%s   %s   %s   %s   %s", v.motions[v.motion], speed, light, part, holding),
 	}
+	if v.fx.aimOn && m.Kind == nil {
+		lines = append(lines, fmt.Sprintf("aim %+.0f°", v.fx.aim*180/math.Pi))
+	}
 	if v.onion.mode != onionOff && (m.Kind == nil || v.beastClip() != nil) {
 		lines[1] += "   " + onionNames[v.onion.mode]
 		if v.onion.mode == onionPath && m.Kind == nil {
@@ -839,6 +849,7 @@ var helpColumns = [2][]string{{
 	"drag the bar  go to a time",
 	"B  skeleton, then with names",
 	"J  the planted feet and how far they slide",
+	"A  D  move the aim 15° left, right",
 	"N  onion skin: keys, paths, off",
 	"Shift C  compare side by side, overlaid",
 	"Shift N  paths from here, to here, all",
@@ -1276,4 +1287,14 @@ func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl
 		drawFeet(who, v.anim.Feet(), lens(from, at))
 	}
 	return nil
+}
+
+// moveAim moves an aim 15° to the right, or to the left, within half a
+// turn either way.
+func moveAim(aim float64, right bool) float64 {
+	step := 15 * math.Pi / 180
+	if !right {
+		step = -step
+	}
+	return math.Remainder(aim+step, 2*math.Pi)
 }

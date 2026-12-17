@@ -278,3 +278,14 @@ func TestTheFileIsCheckedAgainstTheClipsInUse(t *testing.T) {
 		t.Errorf("got %v, want the missing slam named", err)
 	}
 }
+
+// The aim block goes to the animator whole, field for field.
+func TestTheAimLimitsAreTheAimBlock(t *testing.T) {
+	want := pose.AimLimits{
+		ChestDeg: 60, NeckDeg: 30, StandStartDeg: 45, StandStopDeg: 20, HipDegS: 360,
+		UpperDegS: 540, UpperSmoothMS: 80, BlowTurnMS: 100,
+	}
+	if got := MustBuiltIn().AimLimits(); got != want {
+		t.Errorf("aim %+v, want %+v", got, want)
+	}
+}
