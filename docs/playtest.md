@@ -14,6 +14,23 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 0.5.1
+
+**The new melee moves** (#232). Damage, reach and timing are the same as
+in 0.5.0; only the look changed.
+
+- **Sword swing.** A diagonal cut: the hips turn first, the chest a beat
+  later, and the wrist snaps on the hit. Watch the blade's edge follow
+  its path, in first person and in third person.
+- **Shield slam.** Coil, plant, slam, overshoot, settle. In first person
+  your fist should never show through the shield.
+- **Standing still.** Your hero breathes and tilts the sword slowly. Walk,
+  run or sprint: the arms swing with the steps instead.
+- **Rolls still work the same.** A roll before the hit stops it, and a
+  Shield slam you roll out of keeps its cooldown ready.
+
+0.5.1 plays with 0.5.0 players and servers.
+
 ## What to try in 0.5.0
 
 **Hits that leave marks**, in Sparring and on the dummy:
