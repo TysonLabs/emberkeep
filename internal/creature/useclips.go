@@ -32,9 +32,12 @@ func ReadClips(fsys fs.FS, where string) (Clips, error) {
 		have[k.Folder] = true
 		from, at := builtIn, path.Join("data/animation", k.Folder)
 		if fsys != nil {
-			if info, err := fs.Stat(fsys, k.Folder); err == nil && info.IsDir() {
+			if info, err := fs.Stat(fsys, k.Folder); err == nil {
+				if !info.IsDir() {
+					return nil, fmt.Errorf("%s is not a folder", path.Join(where, k.Folder))
+				}
 				from, at = fsys, path.Join(where, k.Folder)
-			} else if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			} else if !errors.Is(err, fs.ErrNotExist) {
 				return nil, err
 			}
 		}
@@ -54,7 +57,14 @@ func ReadClips(fsys fs.FS, where string) (Clips, error) {
 			return nil, fmt.Errorf("%s: %w", where, err)
 		}
 		for _, d := range dirs {
-			if d.IsDir() && !strings.HasPrefix(d.Name(), ".") && !have[d.Name()] {
+			if strings.HasPrefix(d.Name(), ".") || have[d.Name()] {
+				continue
+			}
+			info, err := fs.Stat(fsys, d.Name())
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", path.Join(where, d.Name()), err)
+			}
+			if info.IsDir() {
 				return nil, fmt.Errorf("%s: there is no creature called %s: a creature's clips are in a folder named after its folder in models/creatures", path.Join(where, d.Name()), d.Name())
 			}
 		}

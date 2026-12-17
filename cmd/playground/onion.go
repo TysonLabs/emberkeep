@@ -196,8 +196,8 @@ func drawGhost(g *figure.Figure, c rl.Color, joint float32) {
 // beastGhostAt gives the creature as it is at a time of the clock.
 func (v *viewer) beastGhostAt(who *figure.Figure, t float64) figure.Figure {
 	g := *who
-	s, lift, shift, squash := v.beastAt(t)
-	g.Stance, g.Lift, g.X, g.Squash = s, lift, float32(shift), float32(squash)
+	s, lift, shift, side, squash := v.beastAt(t)
+	g.Stance, g.Lift, g.X, g.Z, g.Squash = s, lift, float32(shift), float32(side), float32(squash)
 	return g
 }
 

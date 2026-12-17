@@ -192,8 +192,16 @@ func (d *Dir) stamp() string {
 	// is named for no creature is a mistake the read reports.
 	if dirs, err := os.ReadDir(filepath.Join(d.path, animationDir)); err == nil {
 		for _, f := range dirs {
-			if f.IsDir() && f.Name()[0] != '.' {
+			if f.Name()[0] == '.' {
+				continue
+			}
+			info, err := os.Stat(filepath.Join(d.path, animationDir, f.Name()))
+			if err == nil && info.IsDir() {
 				parts = append(parts, animationDir+"/"+f.Name())
+				// Keep even an empty folder in the stamp. ReadClips gives an
+				// empty known folder a missing-attack error, and an unknown
+				// folder its own error.
+				lines = append(lines, animationDir+"/"+f.Name()+"\x00folder")
 			}
 		}
 	}

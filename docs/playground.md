@@ -221,6 +221,11 @@ clips" in [Clip files](animation.md).
   person's clip. A mistake in a file there (one you wrote by hand) shows
   at the top left with the file and the field, and the last good clips
   stay in use.
+- A clip added to or taken out of the creature's folder in `-data` is
+  added to or taken out of its movements when the folder is read again.
+  A joint set by hand and not keyed is kept.
+- A clip that hits nothing may move the creature sideways (`root.side`);
+  the playground draws it there.
 
 #### Editing the first-person keys
 

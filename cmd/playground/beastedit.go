@@ -404,13 +404,13 @@ func (v *viewer) beastKeyTimes() []float64 {
 
 // beastAt gives how the creature stands at a time of the clock, for an
 // onion skin's ghost.
-func (v *viewer) beastAt(t float64) (s rig.Stance, lift, shift, squash float64) {
+func (v *viewer) beastAt(t float64) (s rig.Stance, lift, shift, side, squash float64) {
 	c := v.beastClip()
 	a := creature.Animator{Kind: v.beast.Kind}
 	_, into := beastCycle(c, t)
 	a.Show(v.beastMotion(), c, into)
 	s, lift = a.Stance(nil)
-	return s, lift, a.Shift(), a.Squash()
+	return s, lift, a.Shift(), a.Side(), a.Squash()
 }
 
 // beastNextMark gives the first mark of the creature's clip after a time,

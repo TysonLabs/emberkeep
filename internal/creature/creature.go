@@ -455,6 +455,19 @@ func (a *Animator) Shift() float64 {
 	return at.Forward(a.attackAt, to)
 }
 
+// Side is how far a clip has carried the creature's middle to its right,
+// in blocks. Clips that hit cannot move sideways, so an attack has none.
+func (a *Animator) Side() float64 {
+	if !a.attacking || a.isAttack() {
+		return 0
+	}
+	k := a.Kind
+	side := k.move(MoveSide)
+	vals, touched := a.room()
+	a.playing.lay(k, a.attackAt, vals, touched)
+	return vals[side]
+}
+
 // Motion is a movement of a creature to look at, by name.
 type Motion struct {
 	In     Input

@@ -83,8 +83,8 @@ func (k *Kind) under(s rig.Stance, lift float64, vals []float64) {
 // stays as the Animator has it, in the gait's own order of turns; a bone
 // set by hand is turned in its file's order, as a clip turns it. It gives
 // the stance, the root's height above the ground, how far it is carried
-// forwards and its squash.
-func (a *Animator) Posed(from, vals []float64, s rig.Stance) (out rig.Stance, lift, shift, squash float64) {
+// forwards and sideways, and its squash.
+func (a *Animator) Posed(from, vals []float64, s rig.Stance) (out rig.Stance, lift, shift, side, squash float64) {
 	k := a.Kind
 	s, lift = a.Stance(s)
 	changed := make([]bool, len(k.Rig.Bones))
@@ -113,7 +113,7 @@ func (a *Animator) Posed(from, vals []float64, s rig.Stance) (out rig.Stance, li
 		}
 		return 0
 	}
-	return s, k.Stand + at(MoveUp), at(MoveForward), at(MoveSquash)
+	return s, k.Stand + at(MoveUp), at(MoveForward), at(MoveSide), at(MoveSquash)
 }
 
 // isAttack says whether the clip laid is the kind's attack's.

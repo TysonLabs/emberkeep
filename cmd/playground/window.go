@@ -585,9 +585,7 @@ func (v *viewer) look(dt float64) {
 			fmt.Fprintln(os.Stderr, "playground:", err)
 		case read:
 			v.dataTrouble, v.dataNote = "", dataNoteTime
-			// Lay the movement out again: its timing may have changed, and
-			// the moments kept from the old clips would be wrong.
-			v.preview(v.fx)
+			v.dataReloaded()
 		}
 	}
 	if v.looked += dt; v.looked < lookEvery {
@@ -596,6 +594,49 @@ func (v *viewer) look(dt float64) {
 	v.looked = 0
 	if v.watch.settled(stamp(v.dir)) {
 		v.load()
+	}
+}
+
+// dataReloaded lays the movement out again after the data files changed.
+// A creature's set of clips may itself have changed, so refresh its
+// movements too. Keep the current movement and time when it still exists;
+// if it was removed, stand instead of continuing to show the stale clip.
+func (v *viewer) dataReloaded() {
+	if v.beast.Kind == nil {
+		v.preview(v.fx)
+		return
+	}
+	name := "stand"
+	if v.motion >= 0 && v.motion < len(v.motions) {
+		name = v.motions[v.motion]
+	}
+	v.motions = beastMotions(v.beast.Kind)
+	v.motion = slices.Index(v.motions, name)
+	if v.motion < 0 {
+		v.motion = slices.Index(v.motions, "stand")
+		if v.posed.on && v.posed.kind != nil {
+			v.posed.on = false
+			v.paused = v.posed.paused
+		}
+		v.start()
+		return
+	}
+	if v.beastClip() != nil {
+		v.showBeast()
+		if v.posed.on && v.posed.kind == v.beast.Kind {
+			// Rebase the panel on the clip just read, preserving only the
+			// joints the designer has actually set by hand.
+			vals, at := slices.Clone(v.posed.vals), slices.Clone(v.posed.valsAt)
+			paused := v.posed.paused
+			v.posed.startBeast(v.beast.Kind, v.beast.Values(nil), v.describe())
+			v.posed.paused = paused
+			for i := range v.posed.vals {
+				if i < len(vals) && i < len(at) && vals[i] != at[i] {
+					v.posed.vals[i] = vals[i]
+				}
+			}
+			v.ed.posedAt = v.clock
+		}
 	}
 }
 
@@ -851,11 +892,11 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			f = creatureFocus(m.Kind, v.motions[v.motion], float64(rl.GetScreenWidth())/float64(max(1, rl.GetScreenHeight())))
 			var lift float64
 			v.stance, lift = v.beast.Stance(v.stance)
-			who.Stance, who.Lift, who.X, who.Squash = v.stance, lift, float32(v.beast.Shift()), float32(v.beast.Squash())
+			who.Stance, who.Lift, who.X, who.Z, who.Squash = v.stance, lift, float32(v.beast.Shift()), float32(v.beast.Side()), float32(v.beast.Squash())
 			if v.posed.on && v.posed.kind == m.Kind {
-				var shift, squash float64
-				v.stance, lift, shift, squash = v.beast.Posed(v.posed.valsAt, v.posed.vals, v.stance)
-				who.Stance, who.Lift, who.X, who.Squash = v.stance, lift, float32(shift), float32(squash)
+				var shift, side, squash float64
+				v.stance, lift, shift, side, squash = v.beast.Posed(v.posed.valsAt, v.posed.vals, v.stance)
+				who.Stance, who.Lift, who.X, who.Z, who.Squash = v.stance, lift, float32(shift), float32(side), float32(squash)
 			}
 			act, _, since = v.beast.Attacking()
 		} else {

@@ -208,7 +208,7 @@ func TestPosedTurnsTheBonesSet(t *testing.T) {
 	vals[yaw], vals[pitch] = 30, -10
 	vals[k.JointNamed("root.up")] = 0.5
 	still, _ := a.Stance(nil)
-	s, lift, _, _ := a.Posed(from, vals, nil)
+	s, lift, _, _, _ := a.Posed(from, vals, nil)
 	head := boneOf(k, "head")
 	want := rig.Turns{{Axis: rig.Pitch, Angle: -10 * deg}, {Axis: rig.Yaw, Angle: 30 * deg}}
 	for i := range want {
@@ -221,6 +221,32 @@ func TestPosedTurnsTheBonesSet(t *testing.T) {
 	}
 	if jaw := boneOf(k, "jaw"); s[jaw] != still[jaw] {
 		t.Errorf("the jaw, not set, moved: %v, was %v", s[jaw], still[jaw])
+	}
+}
+
+// A non-hitting clip may move sideways. Show and a pose set by hand both
+// expose that root channel so the playground can place the figure there.
+func TestShowAndPosedKeepSidewaysTravel(t *testing.T) {
+	k := freshKind(t, "cinderhound")
+	c := *k.AttackClip
+	c.Name, c.Area, c.Leap = "sidestep", nil, false
+	c.SetState(k.AttackClip.State())
+	side := k.JointNamed("root.side")
+	if err := k.Edit(&c, func() error { return k.KeyJoint(&c, 1, side, 2) }); err != nil {
+		t.Fatal(err)
+	}
+
+	a := Animator{Kind: k}
+	a.Show(Motions["stand"], &c, c.Keys[1].At)
+	if got := a.Side(); got != 2 {
+		t.Fatalf("the shown side-step is %v blocks right, want 2", got)
+	}
+	from := a.Values(nil)
+	vals := append([]float64(nil), from...)
+	vals[side] = -3
+	_, _, _, got, _ := a.Posed(from, vals, nil)
+	if got != -3 {
+		t.Errorf("the posed side-step is %v blocks right, want -3", got)
 	}
 }
 
@@ -266,5 +292,12 @@ func TestClipsAreReadFromAFolder(t *testing.T) {
 		if _, err := ReadClips(bad.dir, "work/animation"); err == nil || !strings.Contains(err.Error(), bad.want) {
 			t.Errorf("want %q, got %v", bad.want, err)
 		}
+	}
+}
+
+func TestARegularFileIsNotACreatureClipsFolder(t *testing.T) {
+	dir := fstest.MapFS{"cinderhound": {Data: []byte("not a folder")}}
+	if _, err := ReadClips(dir, "work/animation"); err == nil || !strings.Contains(err.Error(), "work/animation/cinderhound is not a folder") {
+		t.Fatalf("got %v, want the creature path refused as not a folder", err)
 	}
 }

@@ -2,9 +2,11 @@ package main
 
 import (
 	"io/fs"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -232,6 +234,65 @@ func TestACreaturesRowSaysItsSign(t *testing.T) {
 		if got := beastRowNamed(t, v, name).sign(); got != want {
 			t.Errorf("%s: %q, want %q", name, got, want)
 		}
+	}
+}
+
+// A data reload refreshes the clips offered for a creature. It preserves
+// a selected clip that still exists, and stops showing one that was removed.
+func TestACreaturesMotionsFollowADataReload(t *testing.T) {
+	k := creature.Cinderhound
+	clips := k.Clips
+	t.Cleanup(func() { k.Clips = clips })
+	v := &viewer{
+		models:  []figure.Model{{Name: k.Name, Kind: k, Rig: k.Rig}},
+		motions: beastMotions(k),
+		beast:   creature.Animator{Kind: k},
+	}
+
+	c := *k.AttackClip
+	c.Name = "sidestep"
+	c.SetState(k.AttackClip.State())
+	k.Clips = maps.Clone(k.Clips)
+	k.Clips[c.Name] = &c
+	v.dataReloaded()
+	if !slices.Contains(v.motions, c.Name) {
+		t.Fatalf("the added clip is not in the movements: %v", v.motions)
+	}
+	v.motion = slices.Index(v.motions, c.Name)
+	v.start()
+	v.clock = 0.68
+	v.showBeast()
+	v.dataReloaded()
+	if v.motions[v.motion] != c.Name || v.clock != 0.68 {
+		t.Fatalf("reload changed the selected clip or time: %s at %v", v.motions[v.motion], v.clock)
+	}
+	v.togglePose()
+	head := beastRowNamed(t, v, "head.pitch")
+	v.posed.set(head, 12)
+	up := beastRowNamed(t, v, "root.up")
+	if err := k.KeyJoint(&c, c.KeyAt(v.clock), up.ch, 0.5); err != nil {
+		t.Fatal(err)
+	}
+	v.dataReloaded()
+	if got := v.posed.value(up); got != 0.5 || v.posed.changed(up) {
+		t.Errorf("after reload untouched root.up is %v, changed %v; want the clip's 0.5", got, v.posed.changed(up))
+	}
+	if got := v.posed.value(head); got != 12 || !v.posed.changed(head) {
+		t.Errorf("after reload the hand-set head is %v, changed %v; want 12 kept", got, v.posed.changed(head))
+	}
+
+	delete(k.Clips, c.Name)
+	v.dataReloaded()
+	if v.motions[v.motion] != "stand" {
+		t.Errorf("after the selected clip was removed the movement is %q, want stand", v.motions[v.motion])
+	}
+	want := creature.Animator{Kind: k}
+	want.Settle(creature.Motions["stand"])
+	if !slices.Equal(v.beast.Values(nil), want.Values(nil)) {
+		t.Error("after the selected clip was removed its old pose is still shown")
+	}
+	if v.posed.on {
+		t.Error("after the selected clip was removed its pose editor is still open")
 	}
 }
 
