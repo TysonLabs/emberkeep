@@ -308,6 +308,38 @@ func TestADefeatedCreatureFades(t *testing.T) {
 	}
 }
 
+func TestABlowAfterTheSpawnCueLandsInTheFight(t *testing.T) {
+	s, who := sparGrounds(t, 1)
+	ann := who[0]
+	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	passTo(s, sparBanner)
+	foe := s.spar.foes[0]
+	p := s.players[ann-1]
+	s.Handle(ann, proto.Moved{Pos: [3]float64{foe.pos[0] - 2, foe.pos[1], foe.pos[2]}, Yaw: 0})
+	// Start a lethal slam late in the cue. Its planned landing is after
+	// the cue, but the same Tick first notices both the landing and the
+	// phase boundary.
+	start := s.spar.until - pose.Slam.HitTime() + 0.01
+	passTo(s, start)
+	s.Handle(ann, proto.Strike{Skill: 1, Yaw: 0})
+	if len(p.blows) != 1 || p.blows[0].lands <= s.spar.until {
+		t.Fatalf("the slam lands at %v, cue ends at %v", p.blows[0].lands, s.spar.until)
+	}
+	sparHeard(s, ann)
+	s.Tick(p.blows[0].lands - s.now + 0.01)
+	got := sparHeard(s, ann)
+	if len(got) < 2 {
+		t.Fatalf("after the cue and slam: %v", got)
+	}
+	st, ok := got[0].(proto.SparState)
+	if !ok || st.Phase != proto.SparFight {
+		t.Fatalf("the blow was resolved before the fight began: %v", got)
+	}
+	if hurt, ok := got[1].(proto.Hurt); !ok || hurt.ID != foe.id || hurt.Health != 0 {
+		t.Fatalf("the slam after the cue did not defeat the creature: %v", got)
+	}
+}
+
 func TestWavesGrowWithPlayers(t *testing.T) {
 	count := func(w []arrival, kind int) (n int) {
 		for _, a := range w {
@@ -571,6 +603,45 @@ func TestAllDownGetUpTogether(t *testing.T) {
 	s2.harm(s2.players[who2[0]-1], s2.spar.foes[0], playerMost, at)
 	if !near(s2.spar.calm, at+downTime+calmTime) {
 		t.Errorf("alone, the creatures wait until %v", s2.spar.calm)
+	}
+}
+
+func TestLeavingMakesTheRemainingPlayersAllDown(t *testing.T) {
+	s, who := sparGrounds(t, 3)
+	ann, bob, cat := who[0], who[1], who[2]
+	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	passTo(s, sparBanner+sparCue)
+	foe := s.spar.foes[0]
+	pa, pb := s.players[ann-1], s.players[bob-1]
+	first := s.now
+	s.harm(pa, foe, playerMost, first)
+	pass(s, 1)
+	last := s.now
+	s.harm(pb, foe, playerMost, last)
+	sparHeard(s, ann)
+
+	// Cat was the only player still up. Her leaving makes Ann and Bob all
+	// the players in the run, so they must now share the later recovery.
+	s.Handle(cat, proto.Spar{Act: proto.SparLeave})
+	upAt := last + downTime
+	if pa.upAt != upAt || pb.upAt != upAt {
+		t.Fatalf("after Cat left, recovery is Ann %v, Bob %v; want %v", pa.upAt, pb.upAt, upAt)
+	}
+	if !near(s.spar.calm, upAt+calmTime) {
+		t.Fatalf("after Cat left, creatures wait until %v; want %v", s.spar.calm, upAt+calmTime)
+	}
+	got := sparHeard(s, ann)
+	want := proto.Downed{Who: ann, At: first, UpAt: upAt}
+	if len(got) != 2 || got[0] != (proto.Vitals{Who: cat, Health: playerMost, Most: playerMost}) || got[1] != want {
+		t.Fatalf("the revised recovery after Cat left: %v", got)
+	}
+	passTo(s, first+downTime)
+	if !pa.down {
+		t.Fatal("Ann got up before the last fallen player")
+	}
+	passTo(s, upAt)
+	if pa.down || pb.down {
+		t.Fatalf("the remaining players did not get up together: Ann %v, Bob %v", pa.down, pb.down)
 	}
 }
 

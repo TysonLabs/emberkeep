@@ -289,7 +289,9 @@ func (s *Server) leaveRun(p *player) {
 	}
 	if len(r.players) == 0 {
 		s.endRun()
+		return
 	}
+	s.allDown(r)
 }
 
 // endRun ends the run: its creatures go at once, and the target to
@@ -432,18 +434,26 @@ func (s *Server) knockDown(p *player, at float64) {
 	p.down, p.downAt, p.upAt = true, at, at+downTime
 	p.blows = nil
 	s.tellIn(proto.Grounds, nil, proto.Downed{Who: p.number, At: at, UpAt: p.upAt})
+	s.allDown(r)
+}
+
+// allDown arranges a common recovery when every player left in a run is
+// down. Membership can make this become true as well as a knockdown can.
+func (s *Server) allDown(r *run) {
+	upAt := 0.0
 	for _, o := range r.players {
 		if !o.down {
 			return
 		}
+		upAt = max(upAt, o.downAt+downTime)
 	}
 	for _, o := range r.players {
-		if o != p && o.upAt != p.upAt {
-			o.upAt = p.upAt
+		if o.upAt != upAt {
+			o.upAt = upAt
 			s.tellIn(proto.Grounds, nil, proto.Downed{Who: o.number, At: o.downAt, UpAt: o.upAt})
 		}
 	}
-	r.calm = p.upAt + calmTime
+	r.calm = upAt + calmTime
 }
 
 // getUp stands a downed player up on the edge of the ring, at the point of

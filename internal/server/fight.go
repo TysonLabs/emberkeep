@@ -140,6 +140,10 @@ func (s *Server) Tick(dt float64) {
 		return
 	}
 	s.now += math.Min(dt, maxTick)
+	// Move timed phases on before resolving blows. A blow is judged at its
+	// planned landing time, so one due after a spawn cue must land in the
+	// fight even when this Tick is the first to notice both boundaries.
+	s.sparTick()
 	for _, p := range s.players {
 		if !p.here || len(p.blows) == 0 {
 			continue
@@ -154,7 +158,6 @@ func (s *Server) Tick(dt float64) {
 		}
 		p.blows = rest
 	}
-	s.sparTick()
 }
 
 // hit works out what a blow lands on, from where the player stands now.
