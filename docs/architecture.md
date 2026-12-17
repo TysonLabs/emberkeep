@@ -57,7 +57,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, whether a blow lands on a body, and the ground a creature's attack covers (`Area`). The game and the server both use them. No graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, then lays the Ready stance and actions over it from their clip files. No graphics library dependency |
 | `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
-| `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings (`data/effects/impact.json`, `data/effects/vfx.json`, `data/effects/emitters.json`); see [Clip files](animation.md) |
+| `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings (`data/effects/impact.json`, `data/effects/vfx.json`, `data/effects/emitters.json`, `data/effects/carve.json`); see [Clip files](animation.md) |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a creature read from its files (`models/creatures/<name>/creature.json`, its `.vox` parts, and its clips in `data/animation/<name>/`), strictly: a skeleton with its legs, tail, head and jaw found by name. An `Animator` gives a walk and a gallop by code, and plays the attack's clip over them. An `Attack` is a creature's attack in a sparring run: its ground, its times and how far it travels, taken from its clip, so the server and the game both run the same file. No graphics library dependency |
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number: 5 |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
@@ -70,6 +70,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/version` | The version a program was built as. A release sets it |
 | `internal/logfile` | A program's log file: keeps the logs of the runs before, stops at a size, takes crash output. No graphics library. See [Logs](logs.md) |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
+| `internal/carve` | Carving the floor of a combat place (#203): the rules from `data/effects/carve.json`, each move's footprint, the carve of a hit (at most 2 layers), and on the server the carved blocks, caps, regrow timers, telegraph waits and network budget of one place (`Ground`). A game applies `Carved` and `Healed` with `Apply` and `Heal`. No graphics library dependency. See "Carving" |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
 
@@ -542,6 +543,9 @@ A block can lose pieces (`internal/world/part.go`).
   (`internal/mesh/part.go`). An outer face keeps the block's texture, lined
   up with its neighbours. A face that was inside shows the block's underside
   texture, so the inside of grass is earth.
+- `World.TopLayers` and `World.SetTopLayers` read and set the top two
+  layers of a block as two 64-bit masks, one bit per column: the form
+  carving uses (see "Carving").
 - **Not done.** Physics and picking treat a parted block as whole. Parted
   blocks let sunlight through. Nothing is saved, and chips drop nothing.
 
@@ -692,7 +696,8 @@ stop cheating: it is there so that everyone in a world sees the same one.
   player only what happens there. So a game that has asked to travel says
   nothing more until it hears `Entered`; what it said would be taken as
   said in the world it is leaving. This replaces the earlier plan of a
-  world ID on every message.
+  world ID on every message. `Carved` and `Healed` alone name their world,
+  as the design asked: a game ignores one of a world it is not in.
 - Building is on the land alone. What is saved for a player who is in the
   grounds is where they stood on the land, and a player who leaves the
   server from the grounds comes back on the land.
@@ -877,6 +882,94 @@ hit: it is in its shell (`Attack.Shell`).
 Tags 32 to 34 are the messages for joining, so the events after them
 start at 40. A game of protocol 3 is refused when it joins, as any game
 of another protocol is.
+
+## Carving (protocol 5, #203)
+
+Hits in a combat place take whole layers of small cubes off the top of
+the floor (`internal/carve`, `internal/server/carving.go`). The design is
+`design/vfx/vfx_destruction_v1.md`, sections 2 to 4 and 10, on the
+design branch. Every number below is in `data/effects/carve.json`.
+
+- **The rules.** One layer is one world part, 1/8 block. A light hit
+  takes 1 layer, a heavy hit up to 2, and a column (one of the 64 of a
+  block's top) is never deeper than 2. Carving never removes a whole
+  block, never touches the block below, and drops nothing. A block is
+  carved only if its top is open to the air and its material carves on
+  that weight: sand, dirt and grass on both, stone only on heavy, brick,
+  wood, leaves and water never.
+- **Footprints**, each from where the move is done and the way it faces:
+  the swing's tip disc (r 0.25, 1.6 ahead and 0.4 left of the feet); the
+  slam's ellipses round the middle of its strip (radii 1.0 × 0.75 for 2
+  layers, 1.75 × 1.25 for 1, inside the 6 × 3 strip); the Sproutling's
+  landing disc (r 0.5); the Cinderhound's furrow (0.5 wide, the last 1.5
+  blocks of its slide); the Brambleback's track (1 wide, the whole roll).
+  A column is in a footprint when its middle is.
+- **When.** A player's blow carves at its hit moment (Swing 332 ms, Shield
+  slam 362 ms), whether or not it meets anything, unless the player's
+  feet are more than 1 block above the floor. A Sproutling carves at its
+  hit; a Cinderhound and a Brambleback when their travel ends (the skid
+  comes to rest at 1000 ms). Only in the training grounds: the land is
+  never carved.
+- **Protected.** The grounds' arrival pad (3 blocks round it), the
+  target's place (1 block round it, also during a run) and the wall's
+  ring are never carved. A block is protected if any part of it is within
+  the radius.
+- **Caps.** At most 256 carved blocks in the grounds (1024 in a dungeon)
+  and 64 in one chunk. Past a cap, the block carved longest ago grows back
+  early.
+- **Regrow.** A carved block grows back 20 s after the last carve on it,
+  but not while an enemy telegraph covers any part of it: from the
+  wind-up's start to 200 ms after its hit (the flash hold and fade), or
+  120 ms after a cancel. Every carved block grows back at once when a run
+  ends (also on Again) or the last player leaves the grounds. The server
+  makes the block whole at once; the game will show it growing back over
+  800 ms (#203 part 2).
+- **Sync.** `Carved` gives each changed block as it is now: its two top
+  layer masks, not what the hit took, so a game that applies the events
+  in order has the server's floor, and applying one twice changes
+  nothing. `Healed` names blocks that are whole again; the server sends
+  at most one every 250 ms, except at a run's end. A block that grew back
+  and is carved again before its `Healed` is sent is left out of that
+  `Healed`. A player who comes in later gets the carved floor in the
+  grounds' chunks, which carry parted blocks.
+- **Seed.** A player's carve uses the seed of their `Strike`, so the
+  striker's own game can throw the same pieces before the server answers.
+  A creature's carve uses FNV-1a of the world, the creature's ID, the
+  attack and the hit's time in ms.
+- **Budget.** In any 1 s a world sends at most 20 `Carved` and 4096 bytes
+  of `Carved` and `Healed`. A carve past it is not made at all, so the
+  floor stays the same everywhere. Blocks that grew back wait in the next
+  `Healed` until there is room, and a large batch is split; only the
+  heal-all at a run's end goes outside the budget. A carved block takes 21 bytes on the
+  wire and a healed one 5; a slam is about 15 blocks, 330 bytes.
+- **In the game today** (`cmd/emberkeep/online.go`) the game applies
+  each event to its copy of the world and draws the changed chunks again
+  at once, with the chunk beside a block on a chunk's edge. The remesh
+  budget (2 chunks a frame, 1 on Low), the regrow animation and the mend
+  shimmer come in #203 part 2.
+
+| Tag | Event | Meaning |
+|---|---|---|
+| 47 | `Carved{World, Seed, Cells}` | a hit carved the floor. Each cell is `{Block, Top, Second}`: the block and the columns gone from its top layer and the layer under it, bit z*8+x |
+| 48 | `Healed{World, Blocks}` | these carved blocks are whole again |
+
+**Measured** (Apple M3 Max, `go test -bench Grounds ./internal/server/`,
+the grounds' chunk with the most sand, 1024 blocks of sand on top):
+
+| The chunk | Mesh, no light | Mesh with light | Light bake | Vertices |
+|---|---|---|---|---|
+| As made | 0.22 ms | 0.68 ms | 0.46 ms | 6 090 |
+| At the cap (64 carved blocks in it, 256 in the grounds) | 1.56 ms | 3.80 ms | 2.25 ms | 36 798 |
+
+A carved chunk costs about 5.6 times a plain one, because a parted block
+is meshed and lit one small cube face at a time. A single slam changes
+1 to 4 chunks. Four players spamming slams and swings for 20 s
+(`TestFourPlayersSpammingSlams`) sent 380 `Carved`, at most 20 and 2621
+bytes in one second, and the server's carving and ticks took 2.6 ms in
+all. Before #203 part 2 draws carved chunks again within the remesh
+budget, a remesh of 2 chunks at the cap costs about 7.6 ms on this
+machine: part 2 meshes them on the background workers, or merges the
+small faces of a carved top.
 
 ## Planned: lighting
 

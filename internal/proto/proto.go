@@ -11,7 +11,8 @@ package proto
 import "github.com/TysonLabs/emberkeep/internal/world"
 
 // Version is the version of these messages. A client and a server must
-// have the same one. Version 5 (#204) added Seed to Strike and Blow.
+// have the same one. Version 5 (#204, #203) added Seed to Strike and Blow,
+// and Carved and Healed.
 const Version = 5
 
 const (
@@ -392,6 +393,44 @@ type Embers struct {
 	Embers int // 1 to 3
 }
 
+// Carving (protocol 5, #203). In a combat place, hits take whole layers of
+// small cubes off the top of the floor's blocks (see internal/carve). The
+// server decides every carve and sends it to every player in that world.
+// A player who arrives later gets the carved blocks in the world's chunks.
+
+// CarvedCell is one carved block as it is now. Top has a bit for each of
+// the 64 columns of the block's top layer that is gone, and Second for each
+// of the layer under it: bit z*8+x, as world.TopLayers gives them. The rest
+// of the block is whole.
+type CarvedCell struct {
+	Block  [3]int // the block, in world block coordinates
+	Top    uint64
+	Second uint64
+}
+
+// Carved says that a hit carved the ground. Each cell gives a block as it
+// is now, not what the hit took: a game puts the block as the cell says,
+// and the pieces it no longer has are the ones that flew. Seed scatters
+// those pieces, so every game throws the same: for a player's blow it is
+// the Seed of their Strike, and for a creature's attack the server makes
+// it from the world, the creature, the attack and the time of the hit.
+type Carved struct {
+	World int // Land or Grounds: a game in another world ignores it
+	Seed  uint32
+	Cells []CarvedCell
+}
+
+// Healed says that carved blocks have grown back: each is whole again. A
+// game shows them growing back. The server sends at most one every
+// healed_batch_ms (250 ms) for a world, with every block that grew back
+// since the last; when a run ends, every carved block grows back at once.
+type Healed struct {
+	World  int
+	Blocks [][3]int
+}
+
+func (Carved) event()     {}
+func (Healed) event()     {}
 func (SparState) event()  {}
 func (ThingMoved) event() {}
 func (Vanished) event()   {}

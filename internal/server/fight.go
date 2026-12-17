@@ -54,6 +54,7 @@ type blow struct {
 	skill *combat.Skill
 	yaw   float64
 	lands float64 // the server's time when the hit lands
+	seed  uint32  // the striker's, for the pieces it throws up
 }
 
 // The target to practise on.
@@ -132,7 +133,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || len(p.blows) >= maxBlows {
 		return
 	}
-	p.blows = append(p.blows, blow{skill: skill, yaw: r.Yaw, lands: s.now + skill.Act.HitTime()})
+	p.blows = append(p.blows, blow{skill: skill, yaw: r.Yaw, lands: s.now + skill.Act.HitTime(), seed: r.Seed})
 	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Seed: r.Seed})
 }
 
@@ -164,6 +165,7 @@ func (s *Server) Tick(dt float64) {
 	// The creatures move and attack after the blows of this tick, so a
 	// creature a blow defeated does nothing more.
 	s.think()
+	s.tellCarving(s.carving.Tick(s.now))
 }
 
 // hit works out what a blow lands on, from where the player stands now.
@@ -171,6 +173,9 @@ func (s *Server) Tick(dt float64) {
 // not during its spawn cue. One whose health is gone is defeated, at the
 // moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
+	// The blade or the shield meets the ground whether or not it meets
+	// anything else.
+	s.carveBlow(p, b)
 	reach := weapon.Reach(b.skill)
 	var beaten []*thing
 	for _, t := range s.things {

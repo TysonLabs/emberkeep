@@ -251,7 +251,9 @@ func (s *Server) startRun(players []*player) {
 		p.resetVitals()
 	}
 	if old := s.spar; old != nil {
+		// The run on the end screen is over: its ground grows back.
 		s.clearFoes(old)
+		s.tellCarving(s.carving.HealAll(s.now))
 	}
 	s.spar = r
 	if !s.dummy.hidden {
@@ -312,11 +314,12 @@ func (s *Server) leaveRun(p *player) {
 	}
 }
 
-// endRun ends the run: its creatures go at once, and the target to
-// practise on is back, whole.
+// endRun ends the run: its creatures go at once, the target to practise on
+// is back, whole, and the carved ground grows back.
 func (s *Server) endRun() {
 	s.clearFoes(s.spar)
 	s.spar = nil
+	s.tellCarving(s.carving.HealAll(s.now))
 	d := s.dummy
 	d.hidden, d.health = false, d.most
 	s.tellIn(proto.Grounds, nil, d.said())
@@ -378,6 +381,7 @@ func (s *Server) defeat(t *thing, at float64) {
 	if t.brain.winding() {
 		// Defeated in its wind-up: the attack stops, and its ground fades.
 		s.tellIn(proto.Grounds, nil, proto.Cancelled{ID: t.id, At: at})
+		s.telegraphCancelled(t, at)
 	}
 	s.tellIn(proto.Grounds, nil, proto.Vanished{ID: t.id, At: at, Fade: true})
 	if r == nil {

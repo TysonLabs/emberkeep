@@ -147,3 +147,81 @@ func (w *World) Same(o *World) bool {
 	}
 	return true
 }
+
+// The top two layers of a block's small cubes, as masks: bit z*Parts+x is
+// the column at (x, z) of the block's top. Carving in a combat place takes
+// whole layers off the top of a block, and no more than these two (see
+// internal/carve).
+const (
+	topLayer    = Parts - 1
+	secondLayer = Parts - 2
+)
+
+// TopLayers gives which columns of the block's top two layers are gone: one
+// mask for the top layer and one for the layer under it. A whole block, and
+// a place that is not a block, gives 0, 0.
+func (w *World) TopLayers(x, y, z int) (top, second uint64) {
+	p := w.PartAt(x, y, z)
+	if p == nil {
+		return 0, 0
+	}
+	for sz := 0; sz < Parts; sz++ {
+		for sx := 0; sx < Parts; sx++ {
+			bit := uint64(1) << (sz*Parts + sx)
+			if !p.Has(sx, topLayer, sz) {
+				top |= bit
+			}
+			if !p.Has(sx, secondLayer, sz) {
+				second |= bit
+			}
+		}
+	}
+	return top, second
+}
+
+// SetTopLayers makes the block at (x, y, z) whole but for the columns of
+// its top two layers that the masks name, as TopLayers gives them. Pieces
+// it had lost anywhere else are back. With both masks 0 the block is whole.
+// Air, water and places outside the world are left alone. It reports
+// whether the block changed.
+func (w *World) SetTopLayers(x, y, z int, top, second uint64) bool {
+	if !w.At(x, y, z).Opaque() {
+		return false
+	}
+	key := [3]int32{int32(x), int32(y), int32(z)}
+	old := w.parts[key]
+	if top == 0 && second == 0 {
+		if old == nil {
+			return false
+		}
+		w.forget(x, y, z)
+		return true
+	}
+	p := wholePart()
+	for sz := 0; sz < Parts; sz++ {
+		for sx := 0; sx < Parts; sx++ {
+			bit := uint64(1) << (sz*Parts + sx)
+			for _, l := range [2]struct {
+				mask uint64
+				sy   int
+			}{{top, topLayer}, {second, secondLayer}} {
+				if l.mask&bit != 0 {
+					i, b := partIndex(sx, l.sy, sz)
+					p.bits[i] &^= b
+					p.left--
+				}
+			}
+		}
+	}
+	if old != nil && *old == *p {
+		return false
+	}
+	if old == nil {
+		if w.parts == nil {
+			w.parts = make(map[[3]int32]*Part)
+		}
+		w.parted[chunkIndex(x, y, z)]++
+	}
+	w.parts[key] = p
+	return true
+}
