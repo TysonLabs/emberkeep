@@ -97,14 +97,14 @@ func ReadBlending(name string, b []byte, clips map[string]*Action) (*Blending, e
 }
 
 func readBlending(b []byte, clips map[string]*Action) (*Blending, error) {
+	if _, err := strictjson.Version(b, blendingVersion); err != nil {
+		return nil, err
+	}
 	var f blendingFile
 	if err := strictjson.Decode(b, &f); err != nil {
 		return nil, err
 	}
-	switch {
-	case f.Version != blendingVersion:
-		return nil, fmt.Errorf("$schema_version %d: this game reads version %d", f.Version, blendingVersion)
-	case f.Masks[maskDefault] == nil:
+	if f.Masks[maskDefault] == nil {
 		return nil, errors.New(`masks: no "default" mask`)
 	}
 	out := &Blending{masks: map[string][]float64{}, fades: map[[2]string]float64{}}

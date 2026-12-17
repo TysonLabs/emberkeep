@@ -71,15 +71,14 @@ func ReadClip(name string, b []byte) (*Action, error) {
 func readClipNamed(name string, b []byte, named bool) (*Action, error) {
 	// The clip's own checks below say what is missing; strictjson refuses
 	// what is twice, misspelled, unknown or after the clip.
+	if _, err := strictjson.Version(b, clipVersion); err != nil {
+		return nil, err
+	}
 	var f clipFile
 	if err := strictjson.Decode(b, &f); err != nil {
 		return nil, err
 	}
 	switch {
-	case f.Version == nil:
-		return nil, errors.New("no $schema_version")
-	case *f.Version != clipVersion:
-		return nil, fmt.Errorf("$schema_version %d: this game reads version %d", *f.Version, clipVersion)
 	case f.Action == nil:
 		return nil, errors.New("no action")
 	case named && *f.Action+".json" != path.Base(name):

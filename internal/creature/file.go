@@ -181,15 +181,14 @@ func ReadKind(folder fs.FS, where string, clips fs.FS, clipsWhere string) (*Kind
 }
 
 func readKind(folder fs.FS, b []byte) (*Kind, error) {
+	if _, err := strictjson.Version(b, fileVersion); err != nil {
+		return nil, err
+	}
 	var f creatureFile
 	if err := strictjson.Decode(b, &f); err != nil {
 		return nil, err
 	}
 	switch {
-	case f.Version == nil:
-		return nil, errors.New("no $schema_version")
-	case *f.Version != fileVersion:
-		return nil, fmt.Errorf("$schema_version %d: this game reads version %d", *f.Version, fileVersion)
 	case f.Name == nil || *f.Name == "" || len(*f.Name) > 40:
 		return nil, errors.New("name: 1 to 40 letters")
 	case len(f.Note) > 120:

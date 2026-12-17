@@ -29,6 +29,9 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
+// rulesVersion is the version of carve.json this code reads.
+const rulesVersion = 1
+
 // Rules are the numbers of carving, as data/effects/carve.json holds them.
 // Each name ends in its unit.
 type Rules struct {
@@ -238,6 +241,9 @@ var moveNames = []string{Swing, Slam, SproutlingLand, CinderhoundSkid, Brambleba
 
 // Read reads a carve.json. name is for messages.
 func Read(name string, b []byte) (*Rules, error) {
+	if _, err := strictjson.Version(b, rulesVersion); err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
 	var r Rules
 	if err := strictjson.Decode(b, &r); err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
@@ -299,8 +305,6 @@ func (r *Rules) check() error {
 	pos := func(v float64) bool { return v > 0 && !math.IsInf(v, 0) }
 	non := func(v float64) bool { return v >= 0 && !math.IsInf(v, 0) }
 	switch {
-	case r.Version != 1:
-		return fmt.Errorf("$schema_version is %d; this game reads 1", r.Version)
 	case r.MostLayers < 1 || r.MostLayers > 2:
 		// Only the top two layers are sent (proto.Carved) and stored.
 		return fmt.Errorf("most_layers is %d: it is 1 or 2", r.MostLayers)

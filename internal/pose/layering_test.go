@@ -446,7 +446,7 @@ func TestABlendingFileIsReadStrictly(t *testing.T) {
 	def := defaultMask(nil)
 	clips := AllClips()
 	for _, c := range []struct{ file, want string }{
-		{`{"masks": {"default": ` + def + `}, "crossfades": []}`, `no "$schema_version"`},
+		{`{"masks": {"default": ` + def + `}, "crossfades": []}`, `no $schema_version: this game reads version 1`},
 		{`{"$schema_version": 2, "masks": {"default": ` + def + `}, "crossfades": []}`, "version 2"},
 		{`{"$schema_version": 1, "masks": {}, "crossfades": []}`, `no "default"`},
 		{`{"$schema_version": 1, "masks": {"default": {"head": 1}}, "crossfades": []}`, "names every bone"},

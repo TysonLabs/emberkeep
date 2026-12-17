@@ -68,6 +68,12 @@ func versionOf(file string, b []byte) (clip string, ok bool) {
 	return f.Action, checkVersionName(f.Action, base, false) == nil
 }
 
+// IsVersion says whether a clip file of a folder is a version of a
+// built-in clip, as LoadClips and LoadVersions tell them apart, and gives
+// the clip's name. The playground's -validate uses it to read each file
+// with the right reader.
+func IsVersion(file string, b []byte) (clip string, ok bool) { return versionOf(file, b) }
+
 // CheckVersionName says why a version of a clip may not be called name, or
 // nil: it is the clip's name, "_" and a tag of small letters, digits, -
 // and _, and it is no movement's name already.

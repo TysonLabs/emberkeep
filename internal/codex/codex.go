@@ -15,6 +15,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
 
 // SchemaVersion is the version of the file format this package reads.
@@ -114,6 +116,10 @@ func Load(files fs.FS, dir string) (*Book, []error) {
 			bad("%s: %v", name, err)
 			continue
 		}
+		if _, err := strictjson.Version(data, SchemaVersion); err != nil {
+			bad("%s: %v", name, err)
+			continue
+		}
 		var f file
 		if err := json.Unmarshal(data, &f); err != nil {
 			bad("%s: %v", name, err)
@@ -121,9 +127,6 @@ func Load(files fs.FS, dir string) (*Book, []error) {
 		}
 		c := f.Category
 		switch {
-		case f.Version != SchemaVersion:
-			bad("%s: $schema_version is %d, want %d", name, f.Version, SchemaVersion)
-			continue
 		case c == nil || !idForm.MatchString(c.ID) || strings.TrimSpace(c.Name) == "":
 			bad("%s: the category needs an id in snake_case and a name", name)
 			continue

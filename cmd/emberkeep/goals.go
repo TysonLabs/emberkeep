@@ -1,15 +1,14 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
 	rl "github.com/gen2brain/raylib-go/raylib"
 	"image/color"
 	"io/fs"
-	"sort"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/challenges"
 )
 
 // Achievements and challenges: the last two panes of the game menu. The
@@ -64,64 +63,14 @@ func shown(filter int, s *stats) []*achievement {
 	return out
 }
 
-// challenge is a harder way to play a tier, which unlocks a decoration.
-type challenge struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	Body    string `json:"body"`
-	Unlocks string `json:"unlocks"`
-}
+// challenge and tier are a tier's challenges, read by package challenges.
+type (
+	challenge = challenges.Challenge
+	tier      = challenges.Tier
+)
 
-// tier is a tier's challenges.
-type tier struct {
-	ID         string      `json:"id"`
-	Name       string      `json:"name"`
-	Order      int         `json:"order"`
-	Challenges []challenge `json:"-"`
-}
-
-// loadTiers reads every tier's challenges. A file that is wrong is left
-// out, and why is in the errors.
-func loadTiers(files fs.FS, dir string) ([]*tier, []error) {
-	names, err := fs.Glob(files, dir+"/*.json")
-	if err != nil {
-		return nil, []error{err}
-	}
-	var tiers []*tier
-	var errs []error
-	for _, name := range names {
-		var f struct {
-			Version    int         `json:"$schema_version"`
-			Tier       *tier       `json:"tier"`
-			Challenges []challenge `json:"challenges"`
-		}
-		b, err := fs.ReadFile(files, name)
-		if err == nil {
-			err = json.Unmarshal(b, &f)
-		}
-		switch {
-		case err != nil:
-		case f.Version != 1:
-			err = fmt.Errorf("$schema_version is %d, want 1", f.Version)
-		case f.Tier == nil || f.Tier.Name == "":
-			err = fmt.Errorf("the tier needs a name")
-		}
-		if err != nil {
-			errs = append(errs, fmt.Errorf("%s: %v", name, err))
-			continue
-		}
-		for _, c := range f.Challenges {
-			if c.ID == "" || c.Name == "" || c.Body == "" || c.Unlocks == "" {
-				errs = append(errs, fmt.Errorf("%s: challenge %q needs an id, a name, words and what it unlocks", name, c.ID))
-				continue
-			}
-			f.Tier.Challenges = append(f.Tier.Challenges, c)
-		}
-		tiers = append(tiers, f.Tier)
-	}
-	sort.SliceStable(tiers, func(i, j int) bool { return tiers[i].Order < tiers[j].Order })
-	return tiers, errs
-}
+// loadTiers reads every tier's challenges (challenges.Load).
+func loadTiers(files fs.FS, dir string) ([]*tier, []error) { return challenges.Load(files, dir) }
 
 // The tiers the game is built with, and what was wrong in them.
 var gameTiers, tiersWrong = loadTiers(data.Challenges, "challenges")
