@@ -103,6 +103,12 @@ type shown struct {
 	// glows are the hit's flashes of light that shine on the stage and
 	// the character: none without the preview.
 	glows []glow.Light
+	// ground, if set, draws the floor in place of the flat stage: the
+	// carved ground and its regrowing solid parts (-carved).
+	ground func()
+	// shimmer, if set, draws the carved ground's see-through mend shimmer
+	// and diagnostic overlays, after the figures and before the decals.
+	shimmer func()
 }
 
 // fan marks on the ground how far a hit reaches from a body at the middle
@@ -193,13 +199,31 @@ func (s *stage) scene(who shown, from, at [3]float32) {
 // sceneThrough draws the stage and the character through a camera.
 func (s *stage) sceneThrough(who shown, l rl.Camera3D) {
 	rl.BeginMode3D(l)
-	rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity())
-	fan(who.reach, who.arc, who.wide, who.hit)
-	who.draw()
-	if who.extra != nil {
-		who.extra(l)
+	ground := who.ground
+	if ground == nil {
+		ground = func() { rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity()) }
 	}
+	drawStageLayers(ground, who.draw, who.shimmer,
+		func() { fan(who.reach, who.arc, who.wide, who.hit) },
+		func() {
+			if who.extra != nil {
+				who.extra(l)
+			}
+		})
 	rl.EndMode3D()
+}
+
+// drawStageLayers keeps the playground in the game's world order: the
+// opaque ground and regrowing parts, the figures, the mend shimmer and
+// overlays, then ground shapes and the hit's decals and later effects.
+func drawStageLayers(ground, figures, shimmer, shape, effects func()) {
+	ground()
+	figures()
+	if shimmer != nil {
+		shimmer()
+	}
+	shape()
+	effects()
 }
 
 // lens is the camera the stage is seen through, from a place toward

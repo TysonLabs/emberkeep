@@ -38,7 +38,7 @@ type Hit struct {
 	// from them.
 	From [3]float64
 	// Shape is the ground the move covers, for emitters that start from
-	// it, and for the slam's flash and cracks. It may be nil.
+	// it, and for the slam's flash and ripple. It may be nil.
 	Shape *Shape
 	// Ground gives the block whose top is under a point, for the colour
 	// of the pieces and the material's extras. nil is no block: the

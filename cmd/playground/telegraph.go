@@ -334,7 +334,7 @@ func (r request) attackAtCells(k *creature.Kind) ([]cell, string, error) {
 		}
 		a := creature.Animator{Kind: k}
 		a.At(m, t)
-		c := cell{alone: -1, model: r.model, beast: standing(&a), angle: r.angle, act: k.Act, since: t}
+		c := cell{alone: -1, model: r.model, beast: standing(&a), angle: r.angle, act: k.Act, since: t, clock: t}
 		c.label, c.hit = attackLabel(i, k.Attack, t, said, r.telegraph)
 		out = append(out, c)
 	}

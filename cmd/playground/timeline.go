@@ -68,6 +68,7 @@ func newClipWith(m pose.Motion, body pose.Body, fx preview) *clip {
 	}
 	first := moment{anim: pose.Animator{Body: body}, struck: neverStruck}
 	first.anim.Settle(m)
+	first.thrown.Surface = fx.carvedSurface(m) // the crack ring lies in the crater
 	c.saves = []moment{first}
 	c.now = first.clone()
 	return c

@@ -1,5 +1,5 @@
 {
-  "$schema_version": 2,
+  "$schema_version": 3,
   "shake": {
     "side_hz": 23,
     "up_hz": 17
@@ -11,12 +11,7 @@
   "ground_flash": {
     "lift_blocks": 0.02
   },
-  "crack_depth": {
-    "heavy_parts": 2,
-    "middle_extra_parts": 1,
-    "deepest_parts": 4,
-    "stage_1_most_parts": 2,
-    "stage_2_most_parts": 4,
+  "decals": {
     "lift_blocks": 0.01
   }
 }

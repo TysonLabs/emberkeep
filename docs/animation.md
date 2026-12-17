@@ -623,12 +623,13 @@ bones and turns, with the root's moves after the root's own turns.
 How a hit looks and feels is kept in the files of `data/effects/`:
 
 - `impact.json`: the hit-stop, the camera shake, the ground flash, the
-  cracks, the shape on the ground and the training dummy and the flash of
-  light, tuned per kind of hit.
+  shape on the ground and the training dummy and the flash of light,
+  tuned per kind of hit. Version 3 (#203) dropped `cracks`: the ground
+  really carves.
 - `vfx.json`: the other effect numbers, which the code held until #207:
   how fast the shake turns, how white a struck thing flashes and how fast
-  it rocks, how high the flash and the cracks lie, and how deep a crack
-  shows.
+  it rocks, and how high the flash and the marks lie. Version 3 (#203)
+  dropped `crack_depth` and added `decals`.
 - `emitters.json` (#204): what each hit throws up (debris, dust, sparks,
   grass blades, wood splinters), per move and per ground, and the caps of
   each effects quality.
@@ -641,7 +642,11 @@ How a hit looks and feels is kept in the files of `data/effects/`:
   `right`, `along` and `across` radii, or a `path` with a `width` over
   the `last` blocks of a creature's travel, each with its `layers`), the
   caps and protected spots of each place (`grounds`, `dungeon`,
-  `most_blocks_per_chunk`), the regrow times (`regrow`), how often grown
+  `most_blocks_per_chunk`), the regrow times and look (`regrow`: after
+  `after_ms` with no carve the block heals; it rises over `grow_ms`, 800,
+  under the mend shimmer `shimmer_colour`, `#58C4FF`, at
+  `shimmer_share`, 0.4, fading in and out over `shimmer_fade_ms`, 120, at
+  most half of `grow_ms`), how often grown
   back blocks are told (`healed_batch_ms`) and the network budget
   (`budget`). The server reads it when it starts: the game's own server
   takes it from `-data` then, a separate server always uses the built-in
@@ -660,7 +665,6 @@ the most, or the start and the end. A colour is written `#RRGGBB`.
 |---|---|
 | `kinds` | For `light` (a swing on a target), `heavy` (the slam on a target), `ground` (the slam in the ground), `creature` (a creature's attack: the shake of the player it hurts), and `stone` and `crystal` (the swing's tip on stone and a crystal breaking: in the data, not yet made by the game, #206): the hit-stop (`hold_ms`), the shake (`shake_px`, `shake_ms`) and its ground flash (`flash_ms`, 0 for none) |
 | `flash` | The ground flash: its colour and how opaque it starts |
-| `cracks` | How many blocks a slam cracks, how long a crack stays and fades, and how many at most |
 | `ground_shape` | The colour of a friendly shape and its edge, how opaque its fill is while aimed, during a blow and at the hit, how long the hit glows and fades, and the flash of the pale line on release: its width (`release_line_blocks`, above 0, at most 0.25), hold and fade |
 | `target` | How long a thing that is hit is drawn white, and how long and how far the dummy rocks |
 | `lights` | The flash of light (#205). `most_by_quality`: how many lights shine at once with `high`, `low` and `off` effects (`high` at most 4, the most the shaders take; `low` at most `high`; `off` at most `low`). `kinds`: for each kind above, its light: `colour` at its middle and `edge_colour` at its reach, `radius_blocks`, `lift_blocks` above the place it is lit from, `peak` (0 for no light), and its curve: up over `attack_ms`, held for `hold_ms`, then out to 0 at `length_ms` from its start, as `ease` says (`linear`, `quad` or `cubic`) |
@@ -673,14 +677,14 @@ the most, or the start and the end. A colour is written `#RRGGBB`.
 | `shake` | How fast the shaken view turns to the side (`side_hz`, 23) and up and down (`up_hz`, 17). How far and how long is per kind, in `impact.json` |
 | `target` | How white a struck thing flashes (`flash_white_share`, 0.8: each colour is mixed this far toward white) and how fast the dummy's rock swings (`rock_wobble_radians_s`, 30) |
 | `ground_flash` | How far above the ground the flash lies (`lift_blocks`, 0.02) |
-| `crack_depth` | The depth of the chip a crack stands for: `heavy_parts` (2) at the edge of a slam's shape, `middle_extra_parts` (1) more in its middle, never past `deepest_parts` (4; the edge and the middle must start within it); the first picture up to `stage_1_most_parts` (2), the second up to `stage_2_most_parts` (4), the third past it; and how far above the block's top it lies (`lift_blocks`, 0.01) |
+| `decals` | How far above the ground the crack ring and the scorch lie (`lift_blocks`, 0.01). A crack of the ring lies over the carved floor under it |
 
 `emitters.json` (`cmd/internal/impact/emitters.go`), with the same rules
 for names:
 
 | Part | What it holds |
 |---|---|
-| `quality` | For `high`, `low` and `off`: at most `debris_per_hit` pieces a hit, `debris_on_screen` pieces at once, `puffs_on_screen` dust puffs and `bits_on_screen` sparks, blades and splinters. Each is at most the one above it. The flash and the cracks show at every quality |
+| `quality` | For `high`, `low` and `off`: at most `debris_per_hit` pieces a hit, `debris_on_screen` pieces at once, `puffs_on_screen` dust puffs and `bits_on_screen` sparks, blades and splinters. Each is at most the one above it. The flash and the carving show at every quality |
 | `cap_shrink_ms` | How long the oldest piece takes to shrink away when a cap is passed (300) |
 | `debris` | `edge_shade`: how bright a piece's edges are against its faces (0.55) |
 | `in_telegraph` | Inside an enemy's active telegraph: the most opacity dust has (`dust_opacity_most`, 0.3), the share of pieces kept (`debris_share`, 0.6), and whether sparks (`sparks`) and the ground flash (`ground_flash`) show (both `false`) |

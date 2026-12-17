@@ -117,19 +117,19 @@ func TestABadTunedValueIsRefused(t *testing.T) {
 
 func TestARefusedSliderDragChangesNothingAndKeepsHistory(t *testing.T) {
 	v := tuningSlam(t)
-	r := tuneRows(ptr(tunedNow()))[rowNamed(t, "cracks", "stay ms")]
+	r := tuneRows(ptr(tunedNow()))[rowNamed(t, "target", "rock ms")]
 	v.tune.dragFrom = cloneTunables(tunedNow())
 	v.ed.redo = []snapshot{{settings: ptr(cloneTunables(tunedNow()))}}
-	was := impact.Tuned().Cracks.StayMS
+	was := impact.Tuned().Target.RockMS
 
-	// A crack must stay longer than its fade, so this point on the slider
+	// The target's rock must last some time, so this point on the slider
 	// is refused just like the same mouse drag in the window.
 	v.dragSetting(r, 0)
-	if !v.ed.noteBad || !strings.Contains(v.ed.note, "stay_ms") {
+	if !v.ed.noteBad || !strings.Contains(v.ed.note, "rock_ms") {
 		t.Errorf("note %q", v.ed.note)
 	}
-	if got := impact.Tuned().Cracks.StayMS; got != was {
-		t.Errorf("a refused drag changed stay_ms from %v to %v", was, got)
+	if got := impact.Tuned().Target.RockMS; got != was {
+		t.Errorf("a refused drag changed rock_ms from %v to %v", was, got)
 	}
 	if len(v.ed.undo) != 0 || len(v.ed.redo) != 1 || v.ed.tuned {
 		t.Error("a refused drag changed undo history or marked the settings unsaved")
@@ -142,8 +142,8 @@ func TestARefusedSliderDragChangesNothingAndKeepsHistory(t *testing.T) {
 		t.Fatalf("a valid drag left %d undo and %d redo snapshots", len(v.ed.undo), len(v.ed.redo))
 	}
 	v.undoOrRedo(false)
-	if got := impact.Tuned().Cracks.StayMS; got != was {
-		t.Errorf("undo after the drag restored stay_ms to %v, want %v", got, was)
+	if got := impact.Tuned().Target.RockMS; got != was {
+		t.Errorf("undo after the drag restored rock_ms to %v, want %v", got, was)
 	}
 }
 

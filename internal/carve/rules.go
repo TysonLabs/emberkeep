@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
+	"strconv"
 	"sync"
 	"sync/atomic"
 
@@ -124,6 +125,38 @@ type Regrow struct {
 	// cancel: ground under it does not grow back until then.
 	TelegraphAfterHitMs float64 `json:"telegraph_after_hit_ms"`
 	TelegraphCancelMs   float64 `json:"telegraph_cancel_ms"`
+	// How a game shows ground growing back: the missing parts rise over
+	// GrowMs, the lower layer in the first half and the top layer in the
+	// second, with the mend shimmer on top: ShimmerColour ("#RRGGBB") at
+	// ShimmerShare opacity, fading in and out over ShimmerFadeMs.
+	GrowMs        float64 `json:"grow_ms"`
+	ShimmerColour string  `json:"shimmer_colour"`
+	ShimmerShare  float64 `json:"shimmer_share"`
+	ShimmerFadeMs float64 `json:"shimmer_fade_ms"`
+}
+
+// Shimmer gives the mend shimmer's colour as red, green and blue.
+func (g Regrow) Shimmer() [3]uint8 {
+	c, _ := hexColour(g.ShimmerColour)
+	return c
+}
+
+func badColour(s string) bool { _, err := hexColour(s); return err != nil }
+
+// hexColour reads a colour written "#RRGGBB".
+func hexColour(s string) ([3]uint8, error) {
+	var c [3]uint8
+	if len(s) != 7 || s[0] != '#' {
+		return c, fmt.Errorf("%q is not a colour written #RRGGBB", s)
+	}
+	for i := range c {
+		v, err := strconv.ParseUint(s[1+2*i:3+2*i], 16, 8)
+		if err != nil {
+			return c, fmt.Errorf("%q is not a colour written #RRGGBB", s)
+		}
+		c[i] = uint8(v)
+	}
+	return c, nil
 }
 
 // Budget is the most carving one world may send. A carve past it is not
@@ -219,6 +252,12 @@ func (r *Rules) check() error {
 		return fmt.Errorf("most_blocks_per_chunk is %d", r.MostPerChunk)
 	case !pos(r.Regrow.AfterMs) || !non(r.Regrow.TelegraphAfterHitMs) || !non(r.Regrow.TelegraphCancelMs):
 		return fmt.Errorf("regrow: every time is a number of ms, and after_ms is more than 0")
+	case !pos(r.Regrow.GrowMs) || !non(r.Regrow.ShimmerFadeMs) || r.Regrow.ShimmerFadeMs*2 > r.Regrow.GrowMs:
+		return fmt.Errorf("regrow: grow_ms is more than 0, and shimmer_fade_ms at most half of it")
+	case !(r.Regrow.ShimmerShare >= 0 && r.Regrow.ShimmerShare <= 1):
+		return fmt.Errorf("regrow: shimmer_share is from 0 to 1")
+	case badColour(r.Regrow.ShimmerColour):
+		return fmt.Errorf("regrow: shimmer_colour %q is not written #RRGGBB", r.Regrow.ShimmerColour)
 	case !pos(r.HealedBatchMs):
 		return fmt.Errorf("healed_batch_ms is %v", r.HealedBatchMs)
 	case r.Budget.CarvedPerS < 1 || r.Budget.BytesPerS < 64:

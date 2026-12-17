@@ -28,7 +28,7 @@ const (
 )
 
 // How high above the ground a telegraph is drawn, in blocks: over the
-// cracks, the ground flash and a gold shape's fill (cmd/internal/impact).
+// marks, the ground flash and a gold shape's fill (cmd/internal/impact).
 const (
 	FillLift = 0.045
 	EdgeLift = 0.055
@@ -158,8 +158,8 @@ func plan(ts []Telegraph, now float64) []pass {
 }
 
 // Draw draws the telegraphs at a time. It must be called inside the 3D
-// view, after the ground, its cracks and what a hit throws up, so that
-// they lie over the cracks and under the pieces. It tests against the
+// view, after the ground, its marks and what a hit throws up, so that
+// they lie over the marks and under the pieces. It tests against the
 // depth that is there but writes none, so a body drawn before it, or after
 // it, stays in front of it. It leaves the blending as it found it: the
 // usual see-through blending.

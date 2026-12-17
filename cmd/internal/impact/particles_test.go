@@ -272,9 +272,6 @@ func TestTheQualityCapsWhatIsThrown(t *testing.T) {
 		if d, p, b := e.Live(); d != c.debris || p != c.puffs || b != c.bits {
 			t.Errorf("%v: one slam threw %d pieces, %d puffs, %d bits; want %d, %d, %d", c.q, d, p, b, c.debris, c.puffs, c.bits)
 		}
-		if _, _, _, cracks := e.Counts(); cracks == 0 {
-			t.Errorf("%v: no cracks: they stand for the chips, at every quality", c.q)
-		}
 		for i := range 20 {
 			e.Slam(slamAt(uint32(i), world.Sand))
 		}
@@ -461,7 +458,7 @@ func TestInsideATelegraphLessIsThrown(t *testing.T) {
 		if n := len(of(ps, kindSpark)); n != 0 {
 			t.Fatalf("%d sparks inside a telegraph", n)
 		}
-		if _, _, flashes, _ := e.Counts(); flashes != 0 {
+		if _, _, flashes := e.Counts(); flashes != 0 {
 			t.Fatal("the ground flash shows inside a telegraph")
 		}
 	}
@@ -479,7 +476,7 @@ func TestInsideATelegraphLessIsThrown(t *testing.T) {
 			t.Errorf("a puff outside is %d opaque, want 70%%", p.Colour.A)
 		}
 	}
-	if _, _, flashes, _ := e.Counts(); flashes != 1 || len(e.flashes[0].shape.Squares) == len(h.Shape.Squares) {
+	if _, _, flashes := e.Counts(); flashes != 1 || len(e.flashes[0].shape.Squares) == len(h.Shape.Squares) {
 		t.Error("the flash did not leave out the ground inside the telegraph")
 	}
 	for _, q := range e.flashes[0].shape.Squares {
@@ -518,7 +515,7 @@ func TestACloneGoesOnAsTheOriginalAndSharesNothing(t *testing.T) {
 	if e.parts[poolDebris][0].pos[0] == 99 || len(e.Pieces()) == len(c.Pieces()) {
 		t.Error("changing a clone changed the original")
 	}
-	if pe, _, _, ce := e.Counts(); pe == 0 || ce == 0 {
-		t.Error("the original lost its pieces or cracks")
+	if pe, _, _ := e.Counts(); pe == 0 {
+		t.Error("the original lost its pieces")
 	}
 }

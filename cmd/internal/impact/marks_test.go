@@ -385,3 +385,36 @@ func BenchmarkFourSlamsAndFourLunges(b *testing.B) {
 		}
 	}
 }
+
+// TestACrackRingStaysWithItsCrater: while the ground at a ring's middle
+// is carved, the ring does not fade; once it has grown back, the ring
+// fades as it would have (#203).
+func TestACrackRingStaysWithItsCrater(t *testing.T) {
+	cr := tunedMarks.CrackRing
+	carved := true
+	var e Effects
+	e.Surface = func(x, y, z float64) (float64, bool) { return y - 0.25, carved }
+	e.Ring(7, [3]float64{10, 5, 10})
+	for i := 0; i < int(cr.StayMS/1000)*3; i++ {
+		e.Pass(1)
+	}
+	if len(e.rings) != 1 || e.rings[0].age > (cr.StayMS-cr.FadeMS)/1000 {
+		t.Fatalf("a ring over a crater is fading or gone: %d rings", len(e.rings))
+	}
+	carved = false
+	e.Pass(cr.FadeMS / 2000)
+	if len(e.rings) != 1 {
+		t.Fatal("the ring went at once when the ground grew back")
+	}
+	e.Pass(cr.FadeMS / 1000)
+	if len(e.rings) != 0 {
+		t.Error("the ring stayed after the ground grew back and its fade")
+	}
+	// With nothing to say where the ground is, a ring keeps its own time.
+	var plain Effects
+	plain.Ring(7, [3]float64{10, 5, 10})
+	plain.Pass(cr.StayMS / 1000)
+	if len(plain.rings) != 0 {
+		t.Error("a ring with no ground to follow outstayed its time")
+	}
+}

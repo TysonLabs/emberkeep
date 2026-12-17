@@ -31,6 +31,7 @@ func TestVFXPicksTheMoveAndItsEffect(t *testing.T) {
 		{vfx: "SLAM", want: picked{model: "1", motion: "slam", effects: true}},
 		{vfx: "slam", given: []string{"model"}, model: "2", want: picked{model: "2", motion: "slam", effects: true}},
 		{vfx: "lunge", want: picked{model: "Cinderhound", motion: "attack", telegraph: true}},
+		{vfx: "regrow", want: picked{model: "1", motion: "stand", regrow: true}},
 		{vfx: "sproutling-land", want: picked{model: "Sproutling", motion: "attack", telegraph: true}},
 		{vfx: "lunge", given: []string{"model"}, model: "cinderhound", want: picked{model: "Cinderhound", motion: "attack", telegraph: true}},
 		{vfx: "lunge", given: []string{"model"}, model: "Sproutling", says: "Cinderhound's"},
@@ -38,7 +39,7 @@ func TestVFXPicksTheMoveAndItsEffect(t *testing.T) {
 		{vfx: "slam", move: "swing", says: "does not go with it"},
 		{vfx: "slam", given: []string{"motion"}, says: "leave out -motion"},
 		{vfx: "defeat", want: picked{model: "Sproutling", motion: "stand", defeat: true}},
-		{vfx: "regrow", says: "not built yet"},
+		{vfx: "break-crate", says: "not built yet"},
 		{vfx: "break-crate", says: "not built yet"},
 		{vfx: "boom", says: `no effect called "boom"; the effects are swing, slam, lunge, sproutling-land`},
 		{move: "swing", want: picked{model: "1", motion: "slash"}},
@@ -74,11 +75,11 @@ func TestVFXPicksTheMoveAndItsEffect(t *testing.T) {
 func TestALaterLaneRegistersItsEffect(t *testing.T) {
 	was, coming := slices.Clone(effects), slices.Clone(comingEffects)
 	t.Cleanup(func() { effects, comingEffects = was, coming })
-	registerEffect(effect{name: "regrow", motion: "stand"})
-	if _, err := effectNamed("regrow"); err != nil {
+	registerEffect(effect{name: "break-crate", motion: "stand"})
+	if _, err := effectNamed("break-crate"); err != nil {
 		t.Errorf("a registered effect is refused: %v", err)
 	}
-	if slices.Contains(comingEffects, "regrow") {
+	if slices.Contains(comingEffects, "break-crate") {
 		t.Error("a registered effect is still coming")
 	}
 	defer func() {
@@ -220,7 +221,7 @@ func TestSeedAndNoShake(t *testing.T) {
 	thrown := func(fx preview) []impact.Piece {
 		c := newClipWith(pose.Motions["slam"], pose.Standard, fx)
 		mo := c.at(pose.Slam.HitTime() + 0.05)
-		p, _, _, _ := mo.thrown.Counts()
+		p, _, _ := mo.thrown.Counts()
 		if p == 0 {
 			t.Fatal("the slam threw nothing up")
 		}
@@ -256,9 +257,9 @@ func TestSeedAndNoShake(t *testing.T) {
 // them would show, by the colours and the counts, and by a copy of each
 // taken on by the same time landing in the same place.
 func sameThrown(a, b impact.Effects) bool {
-	pa, da, fa, ca := a.Counts()
-	pb, db, fb, cb := b.Counts()
-	if pa != pb || da != db || fa != fb || ca != cb {
+	pa, da, fa := a.Counts()
+	pb, db, fb := b.Counts()
+	if pa != pb || da != db || fa != fb {
 		return false
 	}
 	return slices.Equal(a.Pieces(), b.Pieces())

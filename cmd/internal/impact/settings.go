@@ -24,14 +24,14 @@ import (
 // settingsVersion is the version of the settings format this code reads.
 // Version 2 (#204) moved the debris and the dust to emitters.json: the
 // kinds lost pieces and puffs, and the debris and dust sections went.
-const settingsVersion = 2
+// Version 3 (#203) dropped the cracks section: the ground really carves.
+const settingsVersion = 3
 
 // Settings is the effect settings file.
 type Settings struct {
 	Version int        `json:"$schema_version"`
 	Kinds   KindsFile  `json:"kinds"`
 	Flash   FlashFile  `json:"flash"`
-	Cracks  CracksFile `json:"cracks"`
 	Shape   ShapeFile  `json:"ground_shape"`
 	Target  TargetFile `json:"target"`
 	Lights  LightsFile `json:"lights"`
@@ -68,14 +68,6 @@ type KindFile struct {
 type FlashFile struct {
 	Opacity float64 `json:"opacity"` // at its start
 	Colour  string  `json:"colour"`
-}
-
-// CracksFile is the cracks a hit on the ground leaves.
-type CracksFile struct {
-	Blocks int     `json:"blocks"` // blocks cracked, the nearest the shape's middle first
-	StayMS float64 `json:"stay_ms"`
-	FadeMS float64 `json:"fade_ms"` // at the end of its stay
-	Most   int     `json:"most"`
 }
 
 // ShapeFile is the shape of a blow on the ground.
@@ -212,13 +204,6 @@ func (s *Settings) check() error {
 	}
 	share("flash.opacity", s.Flash.Opacity)
 	colour("flash.colour", s.Flash.Colour)
-	count("cracks.blocks", s.Cracks.Blocks, 0, 64)
-	time("cracks.stay_ms", s.Cracks.StayMS)
-	time("cracks.fade_ms", s.Cracks.FadeMS)
-	if !(s.Cracks.StayMS > s.Cracks.FadeMS) {
-		problems = append(problems, "cracks.stay_ms is not longer than cracks.fade_ms")
-	}
-	count("cracks.most", s.Cracks.Most, 1, 1000)
 	colour("ground_shape.colour", s.Shape.Colour)
 	colour("ground_shape.edge_dark", s.Shape.EdgeDark)
 	colour("ground_shape.edge_pale", s.Shape.EdgePale)
@@ -300,7 +285,6 @@ func Use(s Settings) {
 	}
 	useLights(s.Lights)
 	flashShare = s.Flash.Opacity
-	crackBlocks, crackHold, crackFade, maxCracks = s.Cracks.Blocks, ms(s.Cracks.StayMS), ms(s.Cracks.FadeMS), s.Cracks.Most
 	Friendly, _ = HexColour(s.Shape.Colour)
 	EdgeDark, _ = HexColour(s.Shape.EdgeDark)
 	EdgePale, _ = HexColour(s.Shape.EdgePale)

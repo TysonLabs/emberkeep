@@ -1,6 +1,8 @@
 package mesh
 
 import (
+	"fmt"
+	"math"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/atlas"
@@ -11,6 +13,29 @@ const small = world.Parts
 
 func topHalfGone(_, sy, _ int) bool { return sy >= small/2 }
 
+// unmerged has addPart give each small face on its own until the test
+// ends, so faces can be counted.
+func unmerged(t *testing.T) {
+	t.Helper()
+	mergeParts = false
+	t.Cleanup(func() { mergeParts = true })
+}
+
+// smallFaces counts the faces of small cubes a mesh of parted blocks
+// covers: the area of its squares, in small faces.
+func smallFaces(m *Mesh) int {
+	total := 0.0
+	for i := 0; i < m.VertexCount(); i += vertsPerFace {
+		a, b, c := vertex(m, i), vertex(m, i+1), vertex(m, i+2)
+		total += length(sub(b, a)) * length(sub(c, b)) * small * small
+	}
+	return int(math.Round(total))
+}
+
+func length(v vec) float64 {
+	return math.Sqrt(float64(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]))
+}
+
 func TestAPartedBlockIsDrawnAsItsSmallCubes(t *testing.T) {
 	for name, build := range map[string]Builder{"blocky": Build, "lit": BuildLit} {
 		w := worldWith(t, map[[3]int]world.BlockID{{40, 10, 40}: world.Stone})
@@ -18,8 +43,8 @@ func TestAPartedBlockIsDrawnAsItsSmallCubes(t *testing.T) {
 		m := build(w, 1, 0, 1).Opaque
 		// Half a block, in the open: a top and a bottom of 8 by 8 small
 		// squares, and four sides of 8 by 4.
-		if want := 2*small*small + 4*small*small/2; faces(&m) != want {
-			t.Errorf("%s: %d small faces, want %d", name, faces(&m), want)
+		if want := 2*small*small + 4*small*small/2; smallFaces(&m) != want {
+			t.Errorf("%s: %d small faces, want %d", name, smallFaces(&m), want)
 		}
 		u0, v0, u1, v1 := atlas.UV(world.TileStone)
 		for i := 0; i < m.VertexCount(); i++ {
@@ -36,6 +61,7 @@ func TestAPartedBlockIsDrawnAsItsSmallCubes(t *testing.T) {
 }
 
 func TestSmallCubesAreHiddenAndShownLikeBlocks(t *testing.T) {
+	unmerged(t)
 	// A parted block with a whole block on its east side and under it.
 	w := worldWith(t, map[[3]int]world.BlockID{
 		{40, 10, 40}: world.Stone, {41, 10, 40}: world.Brick, {40, 9, 40}: world.Dirt,
@@ -124,9 +150,10 @@ func TestTheInsideOfAGrassBlockIsEarth(t *testing.T) {
 		if m.Normals[i*3+1] != 1 {
 			continue
 		}
-		tops++
+		area := smallFaces(&Mesh{Positions: m.Positions[i*3 : (i+vertsPerFace)*3]})
+		tops += area
 		if u, v := m.UVs[i*2], m.UVs[i*2+1]; u >= du0 && u <= du1 && v >= dv0 && v <= dv1 {
-			earth++
+			earth += area
 		}
 	}
 	if tops != small*small || earth != tops {
@@ -160,5 +187,85 @@ func TestAHollowIsNotBlackInTheLitLook(t *testing.T) {
 		if checked == 0 {
 			t.Fatalf("%s: found no faces inside the pit", name)
 		}
+	}
+}
+
+// covered lists the small faces a mesh covers, each with the place on the
+// texture and the colour at its middle, so two meshes can be compared
+// face by face however their squares are cut.
+func covered(t *testing.T, m *Mesh) map[string]int {
+	t.Helper()
+	out := map[string]int{}
+	for i := 0; i < m.VertexCount(); i += vertsPerFace {
+		p0, p1, p2 := vertex(m, i), vertex(m, i+1), vertex(m, i+2)
+		e1, e2 := sub(p1, p0), sub(p2, p1)
+		uv := func(k int) [2]float32 { return [2]float32{m.UVs[(i+k)*2], m.UVs[(i+k)*2+1]} }
+		t0, t1, t2 := uv(0), uv(1), uv(2)
+		steps := func(e vec) int { return int(math.Round(length(e) * small)) }
+		na, nb := steps(e1), steps(e2)
+		for a := 0; a < na; a++ {
+			for b := 0; b < nb; b++ {
+				fa, fb := (float32(a)+0.5)/float32(na), (float32(b)+0.5)/float32(nb)
+				var at vec
+				for k := 0; k < 3; k++ {
+					at[k] = p0[k] + e1[k]*fa + e2[k]*fb
+				}
+				u := t0[0] + (t1[0]-t0[0])*fa + (t2[0]-t1[0])*fb
+				v := t0[1] + (t1[1]-t0[1])*fa + (t2[1]-t1[1])*fb
+				key := fmt.Sprintf("%.4f %.4f %.4f n%v,%v,%v uv %.5f %.5f c%v",
+					at[0], at[1], at[2], m.Normals[i*3], m.Normals[i*3+1], m.Normals[i*3+2], u, v, m.Colors[i*4:i*4+4])
+				out[key]++
+			}
+		}
+	}
+	return out
+}
+
+// TestJoinedSmallFacesLookTheSame: joining the faces of small cubes side by
+// side covers the same small faces, with the same piece of texture and the
+// same colour, as drawing each on its own, in both looks; and a carved top
+// takes far fewer vertices.
+func TestJoinedSmallFacesLookTheSame(t *testing.T) {
+	for name, build := range map[string]Builder{"blocky": Build, "lit": BuildLit} {
+		w := ground(t, world.Grass, 10)
+		whole := build(w, 3, 0, 3).Opaque.VertexCount()
+		// A carved top as the shield slam leaves it: an ellipse of one
+		// layer over 4 by 3 blocks, two layers in its middle.
+		for x := 100; x < 104; x++ {
+			for z := 100; z < 103; z++ {
+				var top, second uint64
+				for c := 0; c < 64; c++ {
+					ex := (float64(x-100) + (float64(c%8)+0.5)/8 - 2) / 1.75
+					ez := (float64(z-100) + (float64(c/8)+0.5)/8 - 1.5) / 1.25
+					if r := ex*ex + ez*ez; r < 1 {
+						top |= 1 << c
+						if r < 0.4 {
+							second |= 1 << c
+						}
+					}
+				}
+				w.SetTopLayers(x, 10, z, top, second)
+			}
+		}
+		joined := build(w, 3, 0, 3).Opaque
+		mergeParts = false
+		each := build(w, 3, 0, 3).Opaque
+		mergeParts = true
+		a, b := covered(t, &joined), covered(t, &each)
+		if len(a) != len(b) {
+			t.Fatalf("%s: joined faces cover %d small faces, each on its own %d", name, len(a), len(b))
+		}
+		for k, n := range b {
+			if a[k] != n {
+				t.Fatalf("%s: small face %s: joined %d, each on its own %d", name, k, a[k], n)
+			}
+		}
+		checkShape(t, &joined)
+		// The vertices the carve adds to the chunk.
+		j, e := joined.VertexCount()-whole, each.VertexCount()-whole
+		if j*3 > e {
+			t.Errorf("%s: the carve adds %d vertices joined, %d each on its own: want under a third", name, j, e)
+		}
+		t.Logf("%s: the carve adds %d vertices joined, %d each on its own", name, j, e)
 	}
 }

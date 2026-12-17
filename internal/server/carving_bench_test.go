@@ -87,5 +87,8 @@ func TestTheCarvedGroundsAreMeshed(t *testing.T) {
 	if carved.Opaque.VertexCount() <= plain.Opaque.VertexCount() {
 		t.Errorf("a carved chunk has %d vertices, a plain one %d", carved.Opaque.VertexCount(), plain.Opaque.VertexCount())
 	}
-	t.Logf("vertices: plain %d, carved %d (%d carved blocks in the chunk)", plain.Opaque.VertexCount(), carved.Opaque.VertexCount(), carvedIn(w, groundsChunk))
+	lit := mesh.BuildLit(buildGrounds(), groundsChunk[0], groundsChunk[1], groundsChunk[2])
+	carvedLit := mesh.BuildLit(w, groundsChunk[0], groundsChunk[1], groundsChunk[2])
+	t.Logf("vertices: plain %d, carved %d; lit %d, carved %d (%d carved blocks in the chunk)", plain.Opaque.VertexCount(), carved.Opaque.VertexCount(),
+		lit.Opaque.VertexCount(), carvedLit.Opaque.VertexCount(), carvedIn(w, groundsChunk))
 }

@@ -35,9 +35,9 @@ type ringCrack struct {
 // crackRing is the ring of cracks a slam leaves round the middle of its
 // shape.
 type crackRing struct {
-	y      float64
-	cracks []ringCrack
-	age    float64
+	x, y, z float64 // its middle, on the ground as it was at the hit
+	cracks  []ringCrack
+	age     float64
 }
 
 // rippleSquare is one square of a slam's shape whose top lifts.
@@ -82,7 +82,7 @@ type emberSource struct {
 func (e *Effects) Ring(seed uint32, mid [3]float64) {
 	c := tunedMarks.CrackRing
 	r := rng{s: seed ^ 0x9e3779b9}
-	ring := crackRing{y: mid[1]}
+	ring := crackRing{x: mid[0], y: mid[1], z: mid[2]}
 	for _, band := range c.Rings {
 		off := r.next() * 2 * math.Pi
 		for i := 0; i < band.Count; i++ {
@@ -298,7 +298,15 @@ func (e *Effects) passMarks(dt float64) {
 	cr := tunedMarks.CrackRing
 	rings := e.rings[:0]
 	for _, r := range e.rings {
-		if r.age += dt; r.age < cr.StayMS/1000 {
+		r.age += dt
+		// A ring stays with its crater: while the ground at its middle is
+		// carved, it does not start to fade (#203).
+		if fade := (cr.StayMS - cr.FadeMS) / 1000; r.age > fade && e.Surface != nil {
+			if _, carved := e.Surface(r.x, r.y, r.z); carved {
+				r.age = fade
+			}
+		}
+		if r.age < cr.StayMS/1000 {
 			rings = append(rings, r)
 		}
 	}
@@ -447,7 +455,11 @@ func (e *Effects) drawMarks(f *Frames) {
 			if t.ID == 0 {
 				continue
 			}
-			y := r.y + float64(crackLift) + e.LiftAt(c.x, c.z)
+			y := r.y
+			if e.Surface != nil {
+				y, _ = e.Surface(c.x, r.y, c.z) // down in the crater
+			}
+			y += float64(decalLift) + e.LiftAt(c.x, c.z)
 			flatTurned(t, c.x, y, c.z, c.size, c.size, c.turn, rl.NewColor(255, 255, 255, a))
 		}
 	}
@@ -461,7 +473,7 @@ func (e *Effects) drawMarks(f *Frames) {
 		}
 		fade := fadeShare(s.age, sc.StayMS/1000, sc.FadeMS/1000)
 		c := WithShare(base, sc.Opacity*fade)
-		mid := [3]float64{s.from[0] + s.dirX*laid/2, s.from[1] + float64(crackLift)*1.5, s.from[2] + s.dirZ*laid/2}
+		mid := [3]float64{s.from[0] + s.dirX*laid/2, s.from[1] + float64(decalLift)*1.5, s.from[2] + s.dirZ*laid/2}
 		flatTurned(rl.Texture2D{}, mid[0], mid[1], mid[2], laid, sc.WidthBlocks, math.Atan2(s.dirZ, s.dirX), c)
 		for _, sp := range s.speckles {
 			along := sp[0] * s.length

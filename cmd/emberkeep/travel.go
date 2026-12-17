@@ -153,11 +153,12 @@ func (g *game) enters(e proto.Entered) bool {
 	}
 	// Everything known of the old world is over.
 	*g.valley = world.World{}
+	g.regrow.Clear()
 	g.others, g.things = nil, nil
-	g.sclock, g.warnings = serverClock{}, nil // the clock is learnt again from the new world's events
-	g.thrown = impact.Effects{}               // what was thrown up stays in the old world
-	g.trail.Clear()                           // so does the player's last blade ribbon
-	g.glows = impact.Glows{}                  // its flashes of light stay there too
+	g.sclock, g.warnings = serverClock{}, nil     // the clock is learnt again from the new world's events
+	g.thrown = impact.Effects{Surface: g.surface} // what was thrown up stays in the old world
+	g.trail.Clear()                               // so does the player's last blade ribbon
+	g.glows = impact.Glows{}                      // its flashes of light stay there too
 	g.target = target{}
 	if g.at.realm == proto.Grounds && e.World == proto.Land {
 		g.stats.backs++
@@ -203,6 +204,7 @@ func (g *game) arrives(c proto.Chunk) bool {
 // clear takes every chunk off the graphics card: the world they were of
 // is gone.
 func (s *scene) clear() {
+	s.forgetMeshing()
 	for i := range s.chunks {
 		s.free(&s.chunks[i])
 	}

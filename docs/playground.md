@@ -352,9 +352,9 @@ with Home, step to it with H, or play it slowly with S.
   one, T the other.
 - Saving the effect settings alone writes only `effects/impact.json`.
 - The rows marked "(vfx)" are `data/effects/vfx.json`: the shake's speed,
-  how white a struck thing flashes and how fast it rocks, how high the
-  flash and the cracks lie, and the crack depths (see "Effect settings"
-  in [Clip files](animation.md)).
+  how white a struck thing flashes and how fast it rocks, and how high
+  the flash and the marks lie (see "Effect settings" in [Clip
+  files](animation.md)).
 - The panel does not change debris, dust or the ground's extras. They
   are in `data/effects/emitters.json`: change the file in the `-data`
   folder, and the window reads it again within a second.
@@ -451,7 +451,7 @@ front of the character. Every blow of the sword and shield reaches it.
   light and a skill lands heavy, as in the game. A skill, like the slam, is
   also felt in the ground: it throws up 30 pieces in the ground's colour
   and the ground's extras (dust, grass blades, sparks or splinters), a
-  flash and cracks over its shape. A swing's blade tip chips the ground
+  flash and the crack ring over its shape. A swing's blade tip chips the ground
   1.6 blocks in front: 8 pieces and the ground's extras. Each piece's
   faces are lit by the sun as the land is (the top shows the ground's
   colour, the sides are darker), with a darker edge, so a piece reads as
@@ -472,7 +472,7 @@ front of the character. Every blow of the sword and shield reaches it.
   brick. The floor and the debris take its colour, and the extras follow
   it.
 - **M** is Reduced motion, as in the game's Settings: no hold and no
-  shake. Debris, dust, the flash and cracks still show.
+  shake. Debris, dust, the flash and the marks still show.
 - **Q** is the effects quality: High (the game's default), Low or Off.
   Low and Off keep fewer particles, trail pieces, ripples and embers, by
   the caps in `emitters.json` and `marks.json`.
@@ -625,7 +625,10 @@ of.
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`, `-telegraph` or `-telegraphs`: the ground block: grass, dirt, stone, sand, planks or brick. `-telegraphs` uses sand when it is not given |
 | `-material NAME` | none | The ground, as `-ground`, by the design's names: sand, grass, stone, dirt, brick or planks. `snow` is refused (no block yet). With `-ground`, both must agree. See "Reviewing effects" |
-| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land` or `defeat`. Not with `-motion`. See "Reviewing effects" |
+| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat` or `regrow`. Not with `-motion`. See "Reviewing effects" |
+| `-carved N` | 0 | Make the floor blocks of the ground, carved by N hits of the movement before it starts (0 to 20) and by the hit itself. See "Carved ground" |
+| `-carve-depth` | off | With `-carved`: colour each carved column by its depth, yellow one layer, red two |
+| `-protected` | off | With `-carved`: protect the dummy's place and colour the blocks that never carve |
 | `-move NAME` | none | Show a movement by the design's name: `swing`, `slam`, `dodge` or `lunge`. Not with `-motion` |
 | `-seed N` | `0` | With the hit preview: the seed that scatters the debris. The same seed throws the same pieces |
 | `-quality NAME` | `high` | The effects quality: `high` (the game's default), `low` or `off`, as Q does. Particle caps are in `emitters.json`, trail/ripple/ember caps in `marks.json`, and light caps in `impact.json` |
@@ -680,7 +683,7 @@ window.
     tip's chip in the ground, a light hit on the dummy, its flash, rock
     and puffs, the hold and the shake.
   - `slam`: the shield slam with the hit preview: a heavy hit, felt in the
-    ground: 30 pieces, the ground's extras, the flash and the cracks.
+    ground: 30 pieces, the ground's extras, the flash and the crack ring.
   - `dodge`: the dodge roll with its puffs, 3 at the start and 2 at the
     end.
   - `lunge`: the Cinderhound's Ember Lunge with its ground telegraph, the
@@ -691,9 +694,13 @@ window.
   - `defeat`: a Sproutling's defeat, played again every 1.5 s: it shrinks
     away over 200 ms, and 8 soft puffs and 6 pale blue sparkles rise
     where it stood. In a sheet, `-frames` and `-every` pick the moments.
+  - `regrow`: carved ground growing back, played again every 1.4 s:
+    what `-carved N` slams carved (1 if not given) rises over 800 ms, the
+    second layer first, under the light-blue mend shimmer. The character
+    stands. See "Carved ground".
   - A name the design gives that is not built yet (`roll`,
     `break-crate`, `break-barrel`, `break-fence`,
-    `break-crystal`, `break-wall`, `regrow`) is refused with the list of
+    `break-crystal`, `break-wall`) is refused with the list of
     the effects there are. A lane that builds one registers it
     (`registerEffect` in `cmd/playground/vfx.go`).
   - `-vfx` picks the movement, so `-motion` does not go with it. `-model`
@@ -715,7 +722,7 @@ window.
   Effects in the game's Settings, High by default). Low throws up 12
   pieces a hit, at most 96 at once, 24 puffs and 40 sparks, blades and
   splinters; Off no pieces, no sparks and at most 8 puffs; the flash and
-  the cracks show at every quality. The caps are in `emitters.json`. The
+  the carving show at every quality. The caps are in `emitters.json`. The
   flashes of light follow the quality too: at most
   `lights.most_by_quality` in `impact.json` (none at Off). The hit
   preview shows them, in sheets, `-snap`, `-frames-out` and the window.
@@ -746,10 +753,40 @@ window.
   files](animation.md)). A mistake shows in red at the top of the window,
   and the last good values go on playing.
 
-**Coming with #203, #204, #205 and #206.** These are not in the
-playground yet; they come with the lanes that build what they show:
-debug overlays for carve depth and protected cells; the co-op check (two views, a frame
-diff); `-carved N`; the `break-*` and `regrow` effects; point lights.
+### Carved ground
+
+The floor can be real blocks of the ground, carved as the training
+grounds carve them (#203). It uses the game's rules
+(`data/effects/carve.json`) and the game's chunk meshes, so it looks as
+the game does.
+
+```sh
+./bin/playground -vfx slam -material sand -carved 3 -at 0,362,700 -seed 7 -cam 200,55,9 -out slam-carved.png
+./bin/playground -vfx slam -telegraph -material sand -carved 3 -at 200,600 -cam 150,62,13 -out telegraph-carved.png
+./bin/playground -vfx regrow -material grass -carved 3 -at 0,200,400,600,800 -cam 200,60,14 -out regrow.png
+./bin/playground -vfx slam -material sand -carved 1 -carve-depth -protected -at 0,700 -cam 180,70,10 -out depth.png
+```
+
+- **`-carved N`** (0 to 20) makes the floor blocks of the ground and
+  carves it with N hits of the movement before it starts, 2 s apart, all
+  from the same place. The hit itself carves too when it lands. It works
+  with the swing, the slam, the Sproutling's landing and the
+  Cinderhound's skid; another movement is refused. A carved grass block
+  shows earth where it is cut.
+- **`-carve-depth`** (with `-carved`) colours each carved column: yellow
+  for one layer, red for two.
+- **`-protected`** (with `-carved`) protects the dummy's place, as the
+  training grounds protect their target, and colours the blocks that
+  never carve. Without it the dummy's place carves, so the slam's crater
+  shows whole.
+- `-vfx regrow` grows the carving back in a loop (see above).
+- The crack ring of a slam lies in the crater, on the carved floor.
+
+**Coming with #204, #205 and #206.** These are not in the playground yet;
+they come with the lanes that build what they show: the co-op check as
+two views with a frame diff (#203 checks it in a test instead:
+`TestTwoGamesCarveAlike` in `cmd/emberkeep`); the `break-*` effects;
+point lights.
 
 ## Pictures for review
 

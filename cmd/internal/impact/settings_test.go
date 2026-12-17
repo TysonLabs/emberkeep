@@ -36,15 +36,11 @@ func TestTheSettingsAreTheEffectsAsTheyWere(t *testing.T) {
 		got, want float64
 	}{
 		{"flashShare", flashShare, 0.35},
-		{"crackHold", crackHold, 20}, {"crackFade", crackFade, 0.8},
 		{"AimFill", AimFill, 0.35}, {"BlowFill", BlowFill, 0.50}, {"HitFill", HitFill, 0.80},
 		{"HitGlow", HitGlow, 0.10}, {"HitFade", HitFade, 0.15},
 		{"HitFlash", HitFlash, 0.08}, {"DummyRock", DummyRock, 0.35}, {"dummyLean", dummyLean, 14},
 	} {
 		near(c.name, c.got, c.want)
-	}
-	if maxCracks != 96 || crackBlocks != 6 {
-		t.Errorf("counts %d %d", maxCracks, crackBlocks)
 	}
 	for _, c := range []struct {
 		name      string
@@ -81,8 +77,8 @@ func TestWrongSettingsAreRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range []struct{ name, from, to, says string }{
-		{"a wrong version", `"$schema_version": 2`, `"$schema_version": 1`, "version"},
-		{"an unknown field", `"most": 96`, `"mostly": 96`, `unknown field "mostly"`},
+		{"a wrong version", `"$schema_version": 3`, `"$schema_version": 1`, "version"},
+		{"an unknown field", `"rock_ms": 350`, `"rocking_ms": 350`, `unknown field "rocking_ms"`},
 		{"a wrong case", `"hold_ms": 50`, `"Hold_ms": 50`, `unknown field "Hold_ms"`},
 		{"a field twice", `"hold_ms": 50`, `"hold_ms": 50, "hold_ms": 4`, "twice"},
 		{"a negative time", `"hold_ms": 50`, `"hold_ms": -50`, "kinds.light.hold_ms"},

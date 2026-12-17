@@ -495,10 +495,11 @@ plan of tab targeting with some ground skills.
   round it, roads, the heart, fogged land and the grounds' arrival pad
   are never carved. Built so far: the hit-stop, the camera shake, the
   debris, dust and ground flash of a slam, a flash of light at big hits,
-  cracks, and real carving in the training grounds (see "Combat impact"
-  in docs/ui.md). "Reduced motion" in Settings turns the hit-stop and the
-  shake off; "Screen shake" turns the shake off alone. Not built yet:
-  the regrow animation and dungeons.
+  the slam's crack ring, and real carving in the training grounds, which
+  grows back over 800 ms under a light-blue mend shimmer (see "Combat
+  impact" in docs/ui.md). "Reduced motion" in Settings turns the hit-stop
+  and the shake off; "Screen shake" turns the shake off alone. Not built
+  yet: carving in dungeons.
 - **A dodge.** Players have a quick move out of a shape. The roll that is
   already in the game is the start of it.
 

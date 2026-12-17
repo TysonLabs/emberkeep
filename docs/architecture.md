@@ -46,7 +46,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
 | `cmd/internal/datadir` | For design: reads the clip files (a creature's too), every effect settings file and the viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground. See "Data files and reloading" |
 | `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
-| `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust and the ground's extras from data-defined emitters (`emitters.go`, `particles.go`), the ground flash and cracks, the flash of light, the shape of a blow on the ground, and the training dummy. Reads every file of `data/effects` (`impact.Files`) and holds the effects quality (High, Low, Off). Shared by the game and the playground, so the playground previews what the game plays |
+| `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust and the ground's extras from data-defined emitters (`emitters.go`, `particles.go`), the ground flash, the marks on the ground (`marks.go`, `marks_draw.go`: the trail, the crack ring, which lies in a carved crater through `Effects.Surface`, the ripple, the scorch, the embers), the flash of light, the shape of a blow on the ground, and the training dummy. Reads every file of `data/effects` (`impact.Files`) and holds the effects quality (High, Low, Off). Shared by the game and the playground, so the playground previews what the game plays |
 | `cmd/internal/glow` | Carries the flashes of light of big hits to the block, figure and stage shaders: the shader part that adds them, and the uniforms it reads |
 | `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
@@ -70,6 +70,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/version` | The version a program was built as. A release sets it |
 | `internal/logfile` | A program's log file: keeps the logs of the runs before, stops at a size, takes crash output. No graphics library. See [Logs](logs.md) |
 | `internal/build` | Breaks and places groups of blocks, and lists the chunks to draw again. No graphics library dependency |
+| `cmd/internal/carving` | How the game and the playground draw carved ground growing back (#203): `Regrow` keeps the blocks the server healed while they rise over `grow_ms`, gives their rising parts and the mend shimmer as meshes (`Geometry`), and says when each is grown (`Due`). `Overlay` uploads and draws the rising parts; `DrawShimmer` draws the shimmer |
 | `internal/carve` | Carving the floor of a combat place (#203): the rules from `data/effects/carve.json`, each move's footprint, the carve of a hit (at most 2 layers), and on the server the carved blocks, caps, regrow timers, telegraph waits and network budget of one place (`Ground`). A game applies `Carved` and `Healed` with `Apply` and `Heal`. No graphics library dependency. See "Carving" |
 | `internal/flycam` | The free-flying camera's maths |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
@@ -451,7 +452,9 @@ In the client:
   (`view.Near`), also in third person, where the line starts at the camera.
 - The body's box is passed to `build.Place` as a keep-out box.
 - After an edit the client meshes the listed chunks again at once, on the
-  main thread, and swaps them in (`scene.remesh`). A chunk keeps its place in
+  main thread, and swaps them in (`scene.remesh`). It first waits for a
+  background carving remesh to end (`scene.settle`), as the edit writes
+  the world. A chunk keeps its place in
   the drawing order.
 - Editing is off until every chunk has loaded, because the loading workers
   read the world and it has no locking.
@@ -944,11 +947,28 @@ design branch. Every number below is in `data/effects/carve.json`.
   `Healed` until there is room, and a large batch is split; only the
   heal-all at a run's end goes outside the budget. A carved block takes 21 bytes on the
   wire and a healed one 5; a slam is about 15 blocks, 330 bytes.
-- **In the game today** (`cmd/emberkeep/online.go`) the game applies
-  each event to its copy of the world and draws the changed chunks again
-  at once, with the chunk beside a block on a chunk's edge. The remesh
-  budget (2 chunks a frame, 1 on Low), the regrow animation and the mend
-  shimmer come in #203 part 2.
+- **In the game** (`cmd/emberkeep/online.go`, `remesh.go`) a `Carved`
+  is applied to the game's copy of the world at once. A `Healed` starts
+  the regrow animation (`cmd/internal/carving`): the block is made whole
+  in the world only after `grow_ms` (800), and a new `Carved` on it stops
+  the growth. The changed chunks, with the chunk beside a block on a
+  chunk's edge, wait in a queue where the same chunk joins.
+- **Remesh.** Each frame, when no build runs, the game starts a build of
+  at most 2 waiting chunks (1 with Low or Off effects) on the background
+  mesh workers (`mesh.BuildAsyncWith`). The main thread only uploads what
+  is done. The world has no locking, so nothing writes it while a build
+  runs: new `Carved` and `Healed` events wait in the link, grown blocks
+  wait in the regrow, and a dig, a place or the look toggle first waits
+  for the build to end (`scene.settle`). A travel drops the build's
+  result (`forgetMeshing`). F3 shows the last and the most main-thread
+  remesh time and the chunks waiting.
+- **Joined faces.** A parted block's small faces that face the same way,
+  lie in the same slice and have the same picture and colour are drawn as
+  one rectangle (`addPart` in `internal/mesh/part.go`). The colours are
+  still worked out per small face, so the picture is the same.
+- Every game applies the same events in the same order, so the worlds
+  match after the same events whatever the frame times
+  (`TestTwoGamesCarveAlike`).
 
 | Tag | Event | Meaning |
 |---|---|---|
@@ -961,17 +981,27 @@ the grounds' chunk with the most sand, 1024 blocks of sand on top):
 | The chunk | Mesh, no light | Mesh with light | Light bake | Vertices |
 |---|---|---|---|---|
 | As made | 0.22 ms | 0.68 ms | 0.46 ms | 6 090 |
-| At the cap (64 carved blocks in it, 256 in the grounds) | 1.56 ms | 3.80 ms | 2.25 ms | 36 798 |
+| At the cap (64 carved blocks in it, 256 in the grounds), before joined faces | 1.56 ms | 3.80 ms | 2.25 ms | 36 798 |
+| At the cap, faces joined (#203 part 2) | 2.0 ms | 4.4 ms | 2.4 ms | 13 476 (15 918 lit) |
 
-A carved chunk costs about 5.6 times a plain one, because a parted block
-is meshed and lit one small cube face at a time. A single slam changes
+Joining faces costs a little more time to mesh but sends about 40% of
+the vertices to the graphics card. The time is on the background workers
+now. A single slam changes
 1 to 4 chunks. Four players spamming slams and swings for 20 s
 (`TestFourPlayersSpammingSlams`) sent 380 `Carved`, at most 20 and 2621
 bytes in one second, and the server's carving and ticks took 2.6 ms in
-all. Before #203 part 2 draws carved chunks again within the remesh
-budget, a remesh of 2 chunks at the cap costs about 7.6 ms on this
-machine: part 2 meshes them on the background workers, or merges the
-small faces of a carved top.
+all.
+
+**Main-thread cost of a remesh at the cap** (2 carved chunks, the most
+one frame starts; median of 41, hidden window, same machine):
+
+| | On the main thread | Vertices |
+|---|---|---|
+| Before (#203 part 1: build and upload at once) | 9.6 ms | 73 518 |
+| After (build on the workers, faces joined; upload only) | 0.02 ms | 31 416 |
+
+The build itself (about 8.6 ms of worker time for the 2 chunks) runs
+beside the frame, and its result shows one or more frames later.
 
 ## Planned: lighting
 

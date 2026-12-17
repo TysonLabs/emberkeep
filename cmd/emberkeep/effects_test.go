@@ -362,9 +362,9 @@ func kinds(g *game) map[string]int {
 }
 
 // pieces, puffs and flashes count what the player's hits have thrown up.
-func pieces(g *game) int  { n, _, _, _ := g.thrown.Counts(); return n }
-func puffs(g *game) int   { _, n, _, _ := g.thrown.Counts(); return n }
-func flashes(g *game) int { _, _, n, _ := g.thrown.Counts(); return n }
+func pieces(g *game) int  { n, _, _ := g.thrown.Counts(); return n }
+func puffs(g *game) int   { _, n, _ := g.thrown.Counts(); return n }
+func flashes(g *game) int { _, _, n := g.thrown.Counts(); return n }
 
 // With a body, the swing's chip is thrown from the tip of the sword in
 // the hand, read from its bones, and the swing lays its trail from 250 to

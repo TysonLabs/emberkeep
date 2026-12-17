@@ -124,7 +124,11 @@
   "regrow": {
     "after_ms": 20000,
     "telegraph_after_hit_ms": 200,
-    "telegraph_cancel_ms": 120
+    "telegraph_cancel_ms": 120,
+    "grow_ms": 800,
+    "shimmer_colour": "#58C4FF",
+    "shimmer_share": 0.4,
+    "shimmer_fade_ms": 120
   },
   "healed_batch_ms": 250,
   "budget": {
