@@ -123,15 +123,19 @@ type viewer struct {
 	bones        int  // the skeleton drawn over the character: 0 none, 1 bones, 2 with names
 	feet         bool // the planted feet and how far they slide are drawn (-feet, J)
 	onion        onion
-	scrubbing    bool // the time bar is being dragged
-	posed        posing
-	fx           preview        // how a hit is shown
-	mo           moment         // the moment shown, with the hit's look and feel
-	frames       *impact.Frames // the pictures of the puffs, for the preview
-	pictures     string         // the folder Ctrl+P saves the window's picture in
-	takePicture  bool           // Ctrl+P was pressed: save this frame's picture
-	copied       float32        // seconds the panel still says the joints were copied
-	panelHeld    bool           // the mouse was pressed on the joints' panel and is still down
+	// curveDrag is the easing graph's handle being dragged (#202): 1 the
+	// first, 2 the second, 0 none; curveKey is the key it is of.
+	curveDrag, curveKey int
+	curveBefore         *snapshot
+	scrubbing           bool // the time bar is being dragged
+	posed               posing
+	fx                  preview        // how a hit is shown
+	mo                  moment         // the moment shown, with the hit's look and feel
+	frames              *impact.Frames // the pictures of the puffs, for the preview
+	pictures            string         // the folder Ctrl+P saves the window's picture in
+	takePicture         bool           // Ctrl+P was pressed: save this frame's picture
+	copied              float32        // seconds the panel still says the joints were copied
+	panelHeld           bool           // the mouse was pressed on the joints' panel and is still down
 
 	watch   watcher
 	looked  float64 // seconds since the last look at the folder
@@ -423,7 +427,11 @@ func (v *viewer) keys() {
 		v.feet = !v.feet
 	}
 	if !mod && rl.IsKeyPressed(rl.KeyN) {
-		v.onion.mode = (v.onion.mode + 1) % onionModes
+		if rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift) {
+			v.setOnionRange()
+		} else {
+			v.onion.mode = (v.onion.mode + 1) % onionModes
+		}
 	}
 	if !mod && rl.IsKeyPressed(rl.KeyS) {
 		v.slow = !v.slow
@@ -445,10 +453,11 @@ func (v *viewer) keys() {
 		v.watch.loaded = stamp(v.dir)
 	}
 	v.scrub()
+	onHandle := v.curveMouse()
 	poseWheel := v.panelMouse()
 	wheelUsed := v.tuneMouse() || poseWheel
 	var dx, dy float64
-	if rl.IsMouseButtonDown(rl.MouseButtonLeft) && !v.scrubbing && !v.panelHeld {
+	if rl.IsMouseButtonDown(rl.MouseButtonLeft) && !v.scrubbing && !v.panelHeld && !onHandle {
 		d := rl.GetMouseDelta()
 		dx, dy = float64(d.X), float64(d.Y)
 	}
@@ -645,6 +654,10 @@ func (v *viewer) look(dt float64) {
 // movements too. Keep the current movement and time when it still exists;
 // if it was removed, stand instead of continuing to show the stale clip.
 func (v *viewer) dataReloaded() {
+	// A grabbed curve handle may still hold an undo snapshot of the Action
+	// that the reload just replaced. End that uncommitted drag before a
+	// later mouse move can edit the new Action with the stale snapshot.
+	v.curveDrag, v.curveBefore = 0, nil
 	if v.beast.Kind == nil {
 		v.personReloaded()
 		return
@@ -742,9 +755,19 @@ func (v *viewer) words() {
 	}
 	if v.onion.mode != onionOff && (m.Kind == nil || v.beastClip() != nil) {
 		lines[1] += "   " + onionNames[v.onion.mode]
+		if v.onion.mode == onionPath && m.Kind == nil {
+			lines[1] += v.onionRangeWords()
+		}
 	}
 	for i, l := range lines {
 		rl.DrawText(l, 12, int32(10+i*24), 20, ink)
+	}
+	if w := v.onion.edge.words(); w != "" && v.onion.mode == onionPath && v.view != firstView && m.Kind == nil {
+		c := ink
+		if v.onion.edge.over() {
+			c = edgeOverDark
+		}
+		rl.DrawText(w, 12, int32(10+len(lines)*24), 20, c)
 	}
 	h := int32(rl.GetScreenHeight()) - barBelow - 14
 	x := int32(12)
@@ -808,6 +831,7 @@ var helpColumns = [2][]string{{
 	"B  skeleton, then with names",
 	"J  the planted feet and how far they slide",
 	"N  onion skin: keys, paths, off",
+	"Shift N  paths from here, to here, all",
 	"P  pose by hand",
 	"Ctrl P  save a picture",
 	"T  tune the effects",
@@ -855,12 +879,23 @@ var poseHelp = []string{
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, feet, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool, cam *camera, frames frameOptions) error {
+// windowExtras are the window's options from #220: the paths' range and
+// the checks file.
+type windowExtras struct {
+	span  onionRange
+	check string // -check: write the checks to this file, draw nothing, and end
+}
+
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, feet, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool, cam *camera, frames frameOptions, extra windowExtras) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
 	rl.SetTraceLogLevel(rl.LogWarning)
-	rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint | rl.FlagWindowResizable)
+	flags := uint32(rl.FlagMsaa4xHint | rl.FlagVsyncHint | rl.FlagWindowResizable)
+	if extra.check != "" {
+		flags = rl.FlagWindowHidden // the checks draw nothing
+	}
+	rl.SetConfigFlags(flags)
 	rl.InitWindow(windowW, windowH, "Emberkeep playground")
 	defer rl.CloseWindow()
 	if !rl.IsWindowReady() {
@@ -876,8 +911,10 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		v.bones = 2
 	}
 	v.feet = feet
-	v.view, v.fp.overlay, v.onion.mode = view, overlay, onion
-	v.noHelp = view != thirdView
+	v.view, v.fp.overlay, v.onion.mode, v.onion.span = view, overlay, onion, extra.span
+	// The keys' help would lie over the arms in first person, and over the
+	// character in a picture taken for review (#220); F1 shows it.
+	v.noHelp = view != thirdView || snap != "" || len(snapAt) > 0
 	v.load()
 	defer func() { figure.Unload(v.models) }()
 	if err := v.chooseHold(hold); err != nil {
@@ -932,6 +969,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			}
 			v.tune.row, v.tune.top = row, row
 		}
+	}
+	if extra.check != "" {
+		return v.writeCheck(extra.check, snapAt, float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight()))
 	}
 	shots, err := v.snapShots(snapAt)
 	if err != nil {
@@ -1115,6 +1155,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			v.drawCounts()
 			v.drawBar()
 		}
+		v.drawWarnings() // in every picture too, -frames-out's included
 		rl.EndDrawing()
 
 		if v.takePicture {

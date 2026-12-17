@@ -3,6 +3,11 @@ package main
 import (
 	"fmt"
 
+	"math"
+	"strconv"
+	"strings"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/animcheck"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -32,6 +37,10 @@ var (
 	ghostKey    = rl.NewColor(120, 120, 130, 255)
 	ghostFist   = rl.NewColor(150, 60, 170, 255) // the weapon fist's path
 	ghostEdge   = rl.NewColor(196, 40, 40, 255)  // the ticks of the blade's edge
+	// edgeOver marks a tick, and the readout, of a frame whose edge turns
+	// further off the path than the checks file's limit (#220): yellow,
+	// not the danger orange or red.
+	edgeOver = rl.NewColor(236, 206, 20, 255)
 )
 
 // edgeTick is how long a tick of the blade's edge is, in blocks, and
@@ -58,11 +67,69 @@ func onionNamed(name string) (int, error) {
 // pathStep is how far apart in time the points of a path are.
 const pathStep = 1.0 / 120
 
+// onionRange is the part of a playing the paths are drawn for (#220):
+// from and to, in seconds from the start of the movement. Off draws the
+// whole playing.
+type onionRange struct {
+	on       bool
+	from, to float64
+}
+
+// onionRangeNamed reads -onion-range: two times in ms from the start, the
+// first before the second, split by a comma. "" is no range.
+func onionRangeNamed(s string) (onionRange, error) {
+	if s == "" {
+		return onionRange{}, nil
+	}
+	parts := strings.Split(s, ",")
+	if len(parts) != 2 {
+		return onionRange{}, fmt.Errorf("-onion-range %q: give two times in ms, split by a comma, for example 220,410", s)
+	}
+	var ms [2]float64
+	for i, p := range parts {
+		v, err := strconv.ParseFloat(strings.TrimSpace(p), 64)
+		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) || v < 0 {
+			return onionRange{}, fmt.Errorf("-onion-range %q: %q is not a time in ms from 0", s, p)
+		}
+		ms[i] = v
+	}
+	if !(ms[1] > ms[0]) {
+		return onionRange{}, fmt.Errorf("-onion-range %q: the second time must be after the first", s)
+	}
+	return onionRange{on: true, from: ms[0] / 1000, to: ms[1] / 1000}, nil
+}
+
+// String gives the range as the window shows it.
+func (r onionRange) String() string {
+	if !r.on {
+		return ""
+	}
+	return fmt.Sprintf("%d-%d ms", int(math.Round(r.from*1000)), int(math.Round(r.to*1000)))
+}
+
+// clip gives the part of a playing, from start to end on the clock, that
+// a range keeps, and whether any is left.
+func (r onionRange) clip(start, end float64) (from, to float64, ok bool) {
+	if !r.on {
+		return start, end, true
+	}
+	from, to = math.Max(start, start+r.from), math.Min(end, start+r.to)
+	return from, to, to > from+nearly
+}
+
 // onion is what onion skinning keeps: its mode, and the paths, worked out
 // again only when what they trace changes.
 type onion struct {
 	mode int
-	for_ onionKey
+	// span is the part of a playing the paths are drawn for; setting
+	// says how far Shift N has gone in setting it in the window: 0 not,
+	// 1 the start is set.
+	span    onionRange
+	setting int
+	// edge and edgeFirst are the edge against the path at the moment
+	// shown, in third person and in first person, while paths show.
+	edge, edgeFirst edgeAngle
+	for_            onionKey
 	paths
 	keys []float64 // the clock's times of the keys in that playing
 	// fp are the paths as the first-person view shows them.
@@ -76,11 +143,76 @@ type paths struct {
 	off   []rl.Vector3    // the shield's middle
 	fist  []rl.Vector3    // the weapon fist's middle
 	ticks [][2]rl.Vector3 // the blade's edge, from the tip, every edgeEvery
+	// angles are the edge against the path at each tick.
+	angles []edgeAngle
 }
 
 // reset empties the paths, keeping their room.
 func (p *paths) reset() {
-	p.main, p.off, p.fist, p.ticks = p.main[:0], p.off[:0], p.fist[:0], p.ticks[:0]
+	p.main, p.off, p.fist, p.ticks, p.angles = p.main[:0], p.off[:0], p.fist[:0], p.ticks[:0], p.angles[:0]
+}
+
+// edgeAngle is how far the blade's edge turns off the way the tip
+// travels at a moment (#220), in degrees from 0, the edge leading, to 180,
+// the back of the blade leading. still says the tip hardly moves, so
+// there is no way of travel and no angle; ok is false with no blade.
+type edgeAngle struct {
+	deg       float64
+	still, ok bool
+}
+
+// over reports whether the angle is past the checks file's limit.
+func (e edgeAngle) over() bool {
+	return e.ok && !e.still && e.deg > animcheck.Current().EdgeLimit
+}
+
+// words gives the angle as the window and -check say it.
+func (e edgeAngle) words() string {
+	switch {
+	case !e.ok:
+		return ""
+	case e.still:
+		return "edge vs path: still"
+	case e.over():
+		return fmt.Sprintf("edge vs path: %.0f° (over %.0f°)", e.deg, animcheck.Current().EdgeLimit)
+	}
+	return fmt.Sprintf("edge vs path: %.0f°", e.deg)
+}
+
+// edgeStep is how far either side of a moment the tip's way of travel is
+// taken from, in seconds.
+const edgeStep = 1.0 / 240
+
+// edgeVsPath gives the angle between a blade's edge and the way its tip
+// travels, from where the tip is dt seconds apart: before and after.
+func edgeVsPath(edge, before, after [3]float64, dt float64) edgeAngle {
+	var way [3]float64
+	var n, en, dot float64
+	for k := range way {
+		way[k] = after[k] - before[k]
+		n += way[k] * way[k]
+		en += edge[k] * edge[k]
+		dot += way[k] * edge[k]
+	}
+	n = math.Sqrt(n)
+	if !(dt > 0) || n/dt < animcheck.Current().Still || en == 0 {
+		return edgeAngle{still: true, ok: true}
+	}
+	c := max(-1, min(1, dot/(n*math.Sqrt(en))))
+	return edgeAngle{deg: math.Acos(c) * 180 / math.Pi, ok: true}
+}
+
+// edgeAt gives the edge against the path at a time of a playing from one
+// time to another, from a tracer.
+func edgeAt(at tracer, t, from, to float64) edgeAngle {
+	_, edge, _, _, ok := at(t)
+	if !ok {
+		return edgeAngle{}
+	}
+	a, b := math.Max(from, t-edgeStep), math.Min(to, t+edgeStep)
+	before, _, _, _, _ := at(a)
+	after, _, _, _, _ := at(b)
+	return edgeVsPath(edge, before, after, b-a)
 }
 
 // tracer is where a playing's points are at a time: the weapon's tip and
@@ -104,6 +236,7 @@ func (p *paths) trace(from, to float64, at tracer) {
 				end[k] += edge[k] * edgeTick
 			}
 			p.ticks = append(p.ticks, [2]rl.Vector3{vec(tip), vec(end)})
+			p.angles = append(p.angles, edgeAt(at, t, from, to))
 			nextTick += edgeEvery
 		}
 	}
@@ -124,8 +257,12 @@ func (p *paths) draw() {
 			rl.DrawLine3D(path[k-1], path[k], c)
 		}
 	}
-	for _, t := range p.ticks {
-		rl.DrawLine3D(t[0], t[1], ghostEdge)
+	for i, t := range p.ticks {
+		c := ghostEdge
+		if i < len(p.angles) && p.angles[i].over() {
+			c = edgeOver
+		}
+		rl.DrawLine3D(t[0], t[1], c)
 	}
 }
 
@@ -139,6 +276,8 @@ type onionKey struct {
 	fp         bool
 	reduced    bool
 	yaw, pitch float64
+	span       onionRange
+	limit      float64 // the checks file's edge limit, which colours the ticks
 }
 
 // playing gives the clock's times of one playing of the movement shown:
@@ -154,11 +293,68 @@ func (v *viewer) playing() (from, to float64) {
 	return start, start + 1
 }
 
+// setOnionRange is Shift N (#220): the first press starts the paths'
+// range at the moment shown, the second ends it there, and the third
+// shows the whole playing again.
+func (v *viewer) setOnionRange() {
+	start, end := v.playing()
+	at := math.Max(0, math.Min(v.clock, end)-start)
+	switch {
+	case v.onion.setting == 0 && !v.onion.span.on:
+		v.onion.span, v.onion.setting = onionRange{from: at, to: at}, 1
+	case v.onion.setting == 1:
+		from := v.onion.span.from
+		if at < from {
+			from, at = at, from
+		}
+		v.onion.setting = 0
+		if at > from+nearly {
+			v.onion.span = onionRange{on: true, from: from, to: at}
+		} else {
+			v.onion.span = onionRange{}
+		}
+	default:
+		v.onion.span, v.onion.setting = onionRange{}, 0
+	}
+}
+
+// onionRangeWords says the paths' range, for the window's second line.
+func (v *viewer) onionRangeWords() string {
+	switch {
+	case v.onion.setting == 1:
+		return fmt.Sprintf(" from %d ms (Shift N at the end)", int(math.Round(v.onion.span.from*1000)))
+	case v.onion.span.on:
+		return " " + v.onion.span.String()
+	}
+	return ""
+}
+
+// traced gives the part of the playing the paths are drawn for: the
+// whole playing, or the part the range keeps.
+func (v *viewer) traced() (from, to float64, ok bool) {
+	start, end := v.playing()
+	return v.onion.span.clip(start, end)
+}
+
+// thirdTracer gives where a playing's points are at each time, in third
+// person.
+func (v *viewer) thirdTracer(who *figure.Figure) tracer {
+	return func(t float64) (tip, edge, off, fist [3]float64, ok bool) {
+		g := v.ghostAt(who, t)
+		tip, edge, ok = g.Blade()
+		if !ok {
+			tip = g.Tip(figure.MainHand)
+		}
+		return tip, edge, g.Tip(figure.OffHand), g.Fist(figure.MainHand), ok
+	}
+}
+
 // ghostAt gives the character as it is at a time of the clock.
 func (v *viewer) ghostAt(who *figure.Figure, t float64) figure.Figure {
 	g := *who
 	mo := v.clip.at(t)
 	g.Pose = mo.anim.Pose()
+	g.Yaw = float32(mo.anim.Facing())
 	return g
 }
 
@@ -191,38 +387,65 @@ func keysAround(keys []float64, now float64) (before, after float64, hasBefore, 
 
 // tracePaths works out the paths, when what they trace has changed.
 func (v *viewer) tracePaths(who *figure.Figure) {
-	from, to := v.playing()
-	key := onionKey{c: v.clip, start: from, model: who.Model, main: who.Main, off: who.Off, fp: v.posed.on && v.posed.fp}
+	start, _ := v.playing()
+	from, to, ok := v.traced()
+	key := onionKey{c: v.clip, start: start, model: who.Model, main: who.Main, off: who.Off, fp: v.posed.on && v.posed.fp, span: v.onion.span, limit: animcheck.Current().EdgeLimit}
 	if key == v.onion.for_ && v.onion.main != nil {
 		return
 	}
 	v.onion.for_ = key
-	v.onion.paths.trace(from, to, func(t float64) (tip, edge, off, fist [3]float64, ok bool) {
-		g := v.ghostAt(who, t)
-		tip, edge, ok = g.Blade()
-		if !ok {
-			tip = g.Tip(figure.MainHand)
+	if !ok {
+		v.onion.paths.reset()
+		v.onion.keys = nil
+		return
+	}
+	v.onion.paths.trace(from, to, v.thirdTracer(who))
+	v.onion.keys = nil
+	for _, k := range v.onionKeys() {
+		if k >= from-nearly && k <= to+nearly {
+			v.onion.keys = append(v.onion.keys, k)
 		}
-		return tip, edge, g.Tip(figure.OffHand), g.Fist(figure.MainHand), ok
-	})
-	v.onion.keys = v.onionKeys()
+	}
+}
+
+// edgeNow gives the edge against the path at the moment shown, in third
+// person; ok is false outside the playing or with no blade.
+func (v *viewer) edgeNow(who *figure.Figure) edgeAngle {
+	from, to := v.playing()
+	if v.clock < from-nearly || v.clock > to+nearly {
+		return edgeAngle{}
+	}
+	return edgeAt(v.thirdTracer(who), v.clock, from, to)
 }
 
 // traceFirst works out the paths as the first-person view shows them,
 // when what they trace has changed: the viewmodel at each time, as
 // firstAt places it, with the bob and the sway of that time.
 func (v *viewer) traceFirst(who *figure.Figure, firstAt func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson) {
-	from, to := v.playing()
+	start, _ := v.playing()
+	from, to, ok := v.traced()
 	camera := firstAt(pose.Pose{}, pose.NoOffsets, pose.Gait{})
 	key := onionKey{
-		c: v.clip, start: from, model: who.Model, main: who.Main, off: who.Off,
+		c: v.clip, start: start, model: who.Model, main: who.Main, off: who.Off,
 		fp: true, reduced: v.fx.reduced, yaw: camera.Yaw, pitch: camera.Pitch,
+		span: v.onion.span, limit: animcheck.Current().EdgeLimit,
 	}
 	if key == v.onion.fpFor && v.onion.fp.main != nil {
 		return
 	}
 	v.onion.fpFor = key
-	v.onion.fp.trace(from, to, func(t float64) (tip, edge, off, fist [3]float64, ok bool) {
+	if !ok {
+		v.onion.fp.reset()
+		return
+	}
+	v.onion.fp.trace(from, to, v.firstTracer(firstAt))
+}
+
+// firstTracer gives where a playing's points are at each time, as the
+// first-person view shows them: the viewmodel at each time, as firstAt
+// places it, with the bob and the sway of that time.
+func (v *viewer) firstTracer(firstAt func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson) tracer {
+	return func(t float64) (tip, edge, off, fist [3]float64, ok bool) {
 		mo := v.clip.at(t)
 		p, o := mo.anim.FirstPerson()
 		if v.fx.reduced {
@@ -243,7 +466,17 @@ func (v *viewer) traceFirst(who *figure.Figure, firstAt func(p pose.Pose, off po
 			off = fp.Fist(figure.OffHand)
 		}
 		return tip, edge, off, fp.Fist(figure.MainHand), ok
-	})
+	}
+}
+
+// edgeNowFirst gives the edge against the path at the moment shown, as
+// the first-person view shows it.
+func (v *viewer) edgeNowFirst(firstAt func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson) edgeAngle {
+	from, to := v.playing()
+	if v.clock < from-nearly || v.clock > to+nearly {
+		return edgeAngle{}
+	}
+	return edgeAt(v.firstTracer(firstAt), v.clock, from, to)
 }
 
 // drawFirstOnion draws the paths over the first-person view, inside its
@@ -251,9 +484,11 @@ func (v *viewer) traceFirst(who *figure.Figure, firstAt func(p pose.Pose, off po
 // in third person only.
 func (v *viewer) drawFirstOnion(who *figure.Figure, firstAt func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson) {
 	if v.onion.mode != onionPath || v.clip == nil || who.Model.Kind != nil {
+		v.onion.edgeFirst = edgeAngle{}
 		return
 	}
 	v.traceFirst(who, firstAt)
+	v.onion.edgeFirst = v.edgeNowFirst(firstAt)
 	rl.DrawRenderBatchActive()
 	rl.DisableDepthTest()
 	v.onion.fp.draw()
@@ -266,6 +501,9 @@ func (v *viewer) drawOnion(who *figure.Figure, lens rl.Camera3D) {
 	if v.onion.mode != onionOff && who.Model.Kind != nil && v.beastClip() != nil {
 		v.drawBeastOnion(who, lens)
 		return
+	}
+	if v.onion.mode != onionPath {
+		v.onion.edge = edgeAngle{}
 	}
 	if v.onion.mode == onionOff || v.clip == nil || who.Model.Kind != nil {
 		return
@@ -286,6 +524,7 @@ func (v *viewer) drawOnion(who *figure.Figure, lens rl.Camera3D) {
 		}
 	case onionPath:
 		v.tracePaths(who)
+		v.onion.edge = v.edgeNow(who)
 		v.onion.paths.draw()
 		for _, k := range v.onion.keys {
 			g := v.ghostAt(who, k)

@@ -1,0 +1,5 @@
+{
+  "$schema_version": 1,
+  "edge_vs_path_limit_deg": 15,
+  "still_blocks_per_second": 0.5
+}

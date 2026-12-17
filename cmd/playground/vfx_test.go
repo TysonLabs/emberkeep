@@ -203,7 +203,7 @@ func TestCamGoesWithTheOtherOptions(t *testing.T) {
 		{cam: first},
 		{cam: first, given: []string{"view"}, view: "first"},
 		{cam: third, given: []string{"angle"}, says: "give one"},
-		{cam: first, sheet: true, says: "-snap"},
+		{cam: first, sheet: true, says: "first-person sheet"},
 		{cam: first, given: []string{"view"}, view: "both", says: "different views"},
 		{cam: third, given: []string{"view"}, view: "first", says: "shows none"},
 	} {

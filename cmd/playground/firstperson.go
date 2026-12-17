@@ -311,6 +311,9 @@ func (v *viewer) firstWords() []string {
 	if s := v.fp.shield; s.held {
 		out = append(out, fistWords(s.fist, s.tried))
 	}
+	if w := v.onion.edgeFirst.words(); w != "" && v.onion.mode == onionPath {
+		out = append(out, w)
+	}
 	if v.fp.overlay {
 		// Short lines, two areas to a line, so they keep left of the
 		// centre third.
@@ -361,8 +364,15 @@ func onScreen(points [][3]float64, l rl.Camera3D, w, h float64) int {
 func (v *viewer) drawFirstWords(box rl.Rectangle) {
 	y := int32(box.Y) + 8
 	for _, l := range v.firstWords() {
+		c := rl.White
+		switch {
+		case strings.Contains(l, "(over "):
+			c = edgeOver
+		case strings.HasPrefix(l, "warning"):
+			c = warnLight
+		}
 		rl.DrawText(l, int32(box.X)+9, y+1, 18, rl.Black)
-		rl.DrawText(l, int32(box.X)+8, y, 18, rl.White)
+		rl.DrawText(l, int32(box.X)+8, y, 18, c)
 		y += 22
 	}
 }
