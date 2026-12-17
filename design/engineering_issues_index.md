@@ -73,3 +73,8 @@ Spec: `design/vfx/vfx_destruction_v1.md`. Owner decision: attacks really remove 
 
 - #202: [dodge roll answer](https://github.com/TysonLabs/emberkeep/issues/202#issuecomment-7807819867). Tyson approved: a roll tucks everything, arms included, and an attack that is playing crossfades into the roll over 80 ms. Engineering work stays on #202. Design's question to engineering (can a player start an attack during a roll?) is still open.
 - #204: [release answer](https://github.com/TysonLabs/emberkeep/issues/204#issuecomment-7807820216). Tyson approved: the next release is 0.5.0, because #212 moves the network protocol to version 5.
+
+## Notes: dodge roll cancels a pending hit (17 December 2026)
+
+- #202: [design answer](https://github.com/TysonLabs/emberkeep/issues/202#issuecomment-7808306310). Tyson approved option (b): a dodge roll started before the hit frame cancels the Swing or Shield slam hit (no damage, effects, hit-stop or shake). A roll after the hit does not undo it. The slam's 6 s cooldown starts only if the hit landed. Engineering work tracked on #202.
+- Design status, not a handoff: swing v2 re-keyed on rig v2 and a Shield slam v2 draft are in `design/animation/review/v2-rekey/` for Tyson's review.

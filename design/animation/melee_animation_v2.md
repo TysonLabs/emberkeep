@@ -182,6 +182,8 @@ v1 third-person keys, for reference:
 4. The old wrist auto-bend stays for now; engineering tests it with the new wrist and drops it if it fights the snap.
 5. Shield slam: direction only, no keys yet.
 6. 2026-12-17: Dodge roll (Tyson approved): a roll tucks everything, arms included; an attack that is playing crossfades into the roll over 80 ms. Engineering work tracked on #202.
+7. 2026-12-17: Dodge roll before the hit (Tyson approved, [#202](https://github.com/TysonLabs/emberkeep/issues/202#issuecomment-7808306310)): a roll started before the hit frame **cancels** the Swing (332 ms) or Shield slam (362 ms) hit: no damage, no impact effects, no hit-stop or shake. A roll after the hit does not undo it. The slam's 6 s cooldown starts only if the hit landed.
+8. 2026-12-17: Swing v2 re-keyed on rig v2 (#210) and a Shield slam v2 draft made, for Tyson's review, not final: `review/v2-rekey/` (README there has every value and the tooling friction log).
 
 ## 10. Open questions
 
