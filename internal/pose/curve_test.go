@@ -25,6 +25,24 @@ func TestACurveEasesByItsHandles(t *testing.T) {
 	}
 }
 
+// A curve may go past the next key. The chest and wrists are blended as
+// whole turns, but must still follow that share beyond the endpoint just as
+// the other joints do.
+func TestACurveOvershootsAGroupedTurn(t *testing.T) {
+	h := [4]float64{0.3, 1.6, 0.6, 1.4}
+	keys := []Key{{At: 0, Ease: Curve, Handles: h}, {At: 1}}
+	j := JointNamed("ChestLean")
+	keys[0].Set(j, 0)
+	keys[1].Set(j, 20)
+
+	var p Pose
+	lay(keys, 0.6, &p, false, false)
+	want := 20 * bezier(h, 0.6)
+	if got := Joints[j].Value(&p); math.Abs(got-want) > 1e-9 || got <= 20 {
+		t.Errorf("the chest reached %v degrees, want the curve's overshoot, %v", got, want)
+	}
+}
+
 func curveClip(curve string) string {
 	return `{
   "$schema_version": 1,
