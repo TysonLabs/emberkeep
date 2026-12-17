@@ -129,6 +129,12 @@ func (v *VFX) check() error {
 	count("crack_depth.deepest_parts", c.DeepestParts, 1, 8)
 	count("crack_depth.stage_1_most_parts", c.Stage1MostParts, 0, 8)
 	count("crack_depth.stage_2_most_parts", c.Stage2MostParts, 0, 8)
+	if c.HeavyParts > c.DeepestParts {
+		problems = append(problems, "crack_depth.heavy_parts is above crack_depth.deepest_parts")
+	}
+	if c.HeavyParts+c.MiddleExtraParts > c.DeepestParts {
+		problems = append(problems, "crack_depth.heavy_parts plus middle_extra_parts is above crack_depth.deepest_parts")
+	}
 	if c.Stage1MostParts > c.Stage2MostParts {
 		problems = append(problems, "crack_depth.stage_1_most_parts is above crack_depth.stage_2_most_parts")
 	}

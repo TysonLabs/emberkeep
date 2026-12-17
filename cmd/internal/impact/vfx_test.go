@@ -166,6 +166,29 @@ func TestWrongVFXIsRefused(t *testing.T) {
 	}
 }
 
+func TestCrackDepthCannotStartPastItsDeepestPart(t *testing.T) {
+	v, err := BuiltInVFX()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		name   string
+		change func(*CrackDepthFile)
+		says   string
+	}{
+		{"heavy edge", func(c *CrackDepthFile) { c.HeavyParts = c.DeepestParts + 1 }, "heavy_parts is above"},
+		{"middle extra", func(c *CrackDepthFile) { c.MiddleExtraParts = c.DeepestParts - c.HeavyParts + 1 }, "plus middle_extra_parts is above"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			bad := v
+			c.change(&bad.CrackDepth)
+			if _, err := ReadVFX("vfx.json", WriteVFX(bad)); err == nil || !strings.Contains(err.Error(), c.says) {
+				t.Fatalf("got %v, want an error saying %q", err, c.says)
+			}
+		})
+	}
+}
+
 // TestEveryEffectFileIsRead checks each file in data/effects has a File
 // that reads it, so a lane that adds a file cannot leave it unread by the
 // game's -data or the playground.

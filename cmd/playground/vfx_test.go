@@ -169,6 +169,17 @@ func TestCamReadsPresetsAndNumbers(t *testing.T) {
 	if got := c.cam.moved(0, 0, 1); !(got.dist < c.cam.dist) || got.zoom != c.cam.zoom {
 		t.Errorf("the wheel did not bring a camera in blocks nearer: %+v", got)
 	}
+	// The interactive window calls moved even with no mouse input. Every
+	// accepted pitch and distance must survive that first update unchanged.
+	for _, at := range []string{"0,-10,0.5", "0,85,0.5", "0,85,200"} {
+		extreme, err := parseCam(at)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := extreme.cam.moved(0, 0, 0); got != extreme.cam {
+			t.Errorf("-cam %s changes without mouse input: %+v to %+v", at, extreme.cam, got)
+		}
+	}
 	for _, bad := range []string{"near", "1,2", "1,2,3,4", "x,10,5", "0,90,5", "0,-20,5", "0,10,0.1", "0,10,500", "NaN,10,5"} {
 		if _, err := parseCam(bad); err == nil {
 			t.Errorf("-cam %s is taken", bad)
@@ -300,8 +311,13 @@ func TestTheVideoIsOptional(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, videoName)); err == nil {
 		t.Error("a video was made")
 	}
+	for _, a := range videoArgs("-y", 2, 30) {
+		if strings.Contains(a, "movement.mp4") && !filepath.IsAbs(a) {
+			t.Errorf("the video's path %q is not absolute: a folder named -y reads as an option", a)
+		}
+	}
 	args := strings.Join(videoArgs("out", 12000, 30), " ")
-	for _, want := range []string{"-framerate 30", filepath.Join("out", "frame-%05d.png"), "-pix_fmt yuv420p", "-n " + filepath.Join("out", videoName), "-nostdin"} {
+	for _, want := range []string{"-framerate 30", filepath.Join("out", "frame-%05d.png"), "-pix_fmt yuv420p", filepath.Join("out", videoName), "-nostdin"} {
 		if !strings.Contains(args, want) {
 			t.Errorf("ffmpeg %s: no %q", args, want)
 		}

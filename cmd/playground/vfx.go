@@ -288,7 +288,7 @@ func parseCam(s string) (camSpec, error) {
 		yaw += 360
 	}
 	p := pitch * math.Pi / 180
-	return camSpec{name: s, cam: camera{angle: yaw, rise: math.Tan(p), zoom: 1, dist: dist * math.Cos(p)}}, nil
+	return camSpec{name: s, cam: camera{angle: yaw, rise: math.Tan(p), zoom: 1, dist: dist}}, nil
 }
 
 // checkCam checks -cam against -view and -angle, which also say where the

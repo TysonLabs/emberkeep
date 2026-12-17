@@ -274,8 +274,13 @@ var lookFFmpeg = func() (string, error) { return exec.LookPath("ffmpeg") }
 
 // videoArgs are ffmpeg's arguments to make the MP4 of n frames in a folder,
 // played at fps: H.264 in yuv420p, which every player plays, padded to an
-// even size as yuv420p needs. -n never writes over a file.
+// even size as yuv420p needs. -n never writes over a file. The paths are
+// made absolute, so a folder named like an option ("-y") is never read as
+// one.
 func videoArgs(dir string, n, fps int) []string {
+	if abs, err := filepath.Abs(dir); err == nil {
+		dir = abs
+	}
 	frames := filepath.Join(dir, fmt.Sprintf("frame-%%0%dd.png", max(4, len(strconv.Itoa(n-1)))))
 	return []string{"-hide_banner", "-loglevel", "error", "-nostdin",
 		"-framerate", strconv.Itoa(fps), "-i", frames,

@@ -41,8 +41,8 @@ const (
 // camera is where the window's camera stands: how far round the character,
 // how far above the middle of what it looks at, as a share of its distance,
 // and how near, as a share of the distance that shows the whole part. dist,
-// when it is not 0, is that distance in blocks instead (-cam
-// yaw,pitch,dist), along the ground.
+// when it is not 0, is the straight-line distance in blocks instead
+// (-cam yaw,pitch,dist).
 type camera struct {
 	angle, rise, zoom float64
 	dist              float64
@@ -50,14 +50,16 @@ type camera struct {
 
 // How far the mouse and -cam may move the camera.
 const (
-	minRise = -0.05
 	minZoom = 0.05
 	minDist = 0.5 // blocks
 	maxDist = 200
 )
 
-// maxRise is the highest the camera goes: maxPitch above level.
-var maxRise = math.Tan(maxPitch * math.Pi / 180)
+// minRise and maxRise are the vertical limits of -cam and the mouse.
+var (
+	minRise = math.Tan(minPitch * math.Pi / 180)
+	maxRise = math.Tan(maxPitch * math.Pi / 180)
+)
 
 var homeCamera = camera{angle: 40, rise: 0.18, zoom: 1.15}
 

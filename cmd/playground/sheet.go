@@ -113,7 +113,9 @@ func (f focus) eyeFor(c camera) (from, at [3]float32) {
 	angle, rise := c.angle, c.rise
 	back := f.span / 2 / math.Tan(fieldOfView/2*math.Pi/180) * c.zoom
 	if c.dist > 0 {
-		back = c.dist
+		// back is the distance along level ground. dist is the distance
+		// from the eye to what it looks at.
+		back = c.dist / math.Sqrt(1+rise*rise)
 	}
 	a := angle * math.Pi / 180
 	at = [3]float32{float32(f.along), float32(f.middle), 0}
