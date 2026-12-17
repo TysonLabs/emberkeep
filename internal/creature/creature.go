@@ -326,6 +326,17 @@ func (a *Animator) Strike(m Motion) {
 	}
 }
 
+// At puts the creature into a movement at a time: for a bite, that long
+// after the bite began, so one moment of it can be pictured.
+func (a *Animator) At(m Motion, t float64) {
+	k := a.Kind
+	*a = Animator{Kind: k}
+	a.Settle(m)
+	if m.Bite && a.StartBite() {
+		a.pass(m, math.Max(0, t))
+	}
+}
+
 // Watch settles the creature into a movement and calls see at each of n
 // moments, every seconds apart. A bite is watched from its start to just
 // before its end, whatever every is, and one moment is when its hit lands.

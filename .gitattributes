@@ -1,0 +1,4 @@
+# Text files are kept with LF line endings on every system, Windows too:
+# tests compare data files byte for byte, and the game embeds them, so a
+# Windows checkout must have the same bytes as the source.
+* text=auto eol=lf

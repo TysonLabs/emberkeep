@@ -361,15 +361,19 @@ func (g *game) cover() *impact.Shape {
 	}
 	var shape *pose.Action
 	var colour rl.Color
+	pale := float32(impact.EdgeWidth) // the normal line while a skill is aimed
 	if act, _, _, since := g.anim.Acting(); act != nil && act.Reach > 0 {
+		// The blow starts when the skill is released: its pale line
+		// flashes then (issue #167).
 		shape, colour = act, impact.WithShare(impact.Friendly, impact.FillShare(since, act.HitTime()))
+		pale = impact.PaleWidth(since)
 	} else if s, _ := g.fight.Aimed(); s != nil {
 		shape, colour = s.Act, impact.WithShare(impact.Friendly, impact.AimFill)
 	} else {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
-	out := &impact.Shape{Side: impact.Step, Colour: colour}
+	out := &impact.Shape{Side: impact.Step, Colour: colour, Pale: pale}
 	for _, c := range combat.Cover(g.eye[0], g.eye[2], g.turned, shape, shape.ReachWith(long), impact.Step) {
 		x, z := int(math.Floor(c[0]+impact.Step/2)), int(math.Floor(c[1]+impact.Step/2))
 		if y, ok := floorNear(g.valley, x, z, feet); ok {

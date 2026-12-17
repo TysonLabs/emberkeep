@@ -24,7 +24,7 @@ func TestTheViewsAreNamed(t *testing.T) {
 // travel prompt are where the game lays them out.
 func TestTheSafeAreasAreTheGames(t *testing.T) {
 	areas := safeAreas()
-	bar := ui.BarPanel(ui.FightSlots, designW, designH)
+	bar := ui.FightBand(fightSlots, designW, designH)
 	for _, a := range areas {
 		if a.r.X < 0 || a.r.Y < 0 || a.r.X+a.r.W > designW || a.r.Y+a.r.H > designH {
 			t.Errorf("%s %v is off the screen", a.name, a.r)

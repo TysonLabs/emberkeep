@@ -13,6 +13,7 @@ type Shape struct {
 	Squares [][3]float32 // the lowest corner of each, at the height of the ground
 	Side    float32
 	Colour  rl.Color // the fill
+	Pale    float32  // the width of the pale inner line; 0 is EdgeWidth
 }
 
 // How a shape on the ground is drawn.
@@ -27,6 +28,13 @@ const (
 var (
 	HitGlow float64 // seconds the fill is bright when the hit lands
 	HitFade float64 // seconds it takes to fade back after that
+
+	// The flash on release (issue #167): the pale inner line is
+	// ReleaseLine wide when a skill is released, holds ReleaseHold
+	// seconds, then goes back to EdgeWidth over ReleaseFade seconds.
+	ReleaseLine float32
+	ReleaseHold float64
+	ReleaseFade float64
 )
 
 // The fill of a friendly shape: the player's aim and the player's own
@@ -58,6 +66,22 @@ func FillShare(since, hitAt float64) float64 {
 		return HitFill + (BlowFill-HitFill)*(d-HitGlow)/HitFade
 	}
 	return BlowFill
+}
+
+// PaleWidth gives how wide the pale inner line of a blow's shape is, at
+// a time since the blow started: the blow starts when the skill is
+// released, so the line flashes wide then and eases back. It is the
+// same with Reduced motion: it is a change of width, not a movement.
+func PaleWidth(since float64) float32 {
+	switch {
+	case since < 0:
+		return EdgeWidth
+	case since < ReleaseHold:
+		return ReleaseLine
+	case since < ReleaseHold+ReleaseFade:
+		return ReleaseLine + (EdgeWidth-ReleaseLine)*float32((since-ReleaseHold)/ReleaseFade)
+	}
+	return EdgeWidth
 }
 
 // WithShare gives a colour at a share of full opacity.
@@ -110,6 +134,10 @@ func (s *Shape) Edges() []Edge {
 		in[at(q)] = true
 	}
 	const w = EdgeWidth
+	p := s.Pale
+	if !(p > 0) {
+		p = w
+	}
 	var out []Edge
 	for _, q := range s.Squares {
 		k := at(q)
@@ -134,16 +162,16 @@ func (s *Shape) Edges() []Edge {
 			e := Edge{Y: q[1]}
 			switch d.out {
 			case [2]int{0, -1}:
-				e.Inner = [4]float32{x0, z0, x1, z0 + w}
+				e.Inner = [4]float32{x0, z0, x1, z0 + p}
 				e.Outer = [4]float32{x0 - lo, z0 - w, x1 + hi, z0}
 			case [2]int{0, 1}:
-				e.Inner = [4]float32{x0, z1 - w, x1, z1}
+				e.Inner = [4]float32{x0, z1 - p, x1, z1}
 				e.Outer = [4]float32{x0 - lo, z1, x1 + hi, z1 + w}
 			case [2]int{-1, 0}:
-				e.Inner = [4]float32{x0, z0, x0 + w, z1}
+				e.Inner = [4]float32{x0, z0, x0 + p, z1}
 				e.Outer = [4]float32{x0 - w, z0 - lo, x0, z1 + hi}
 			default:
-				e.Inner = [4]float32{x1 - w, z0, x1, z1}
+				e.Inner = [4]float32{x1 - p, z0, x1, z1}
 				e.Outer = [4]float32{x1, z0 - lo, x1 + w, z1 + hi}
 			}
 			out = append(out, e)

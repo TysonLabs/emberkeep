@@ -60,6 +60,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
 | `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges` or `settings` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, or one of the other panes |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
+| `-sparring` | With `-screenshot -fight`: show the Sparring HUD with sample values (wave 2 of 3, 3 clean dodges) and no mode pill |
 | `-hits` | With `-screenshot -grounds`: land blows on the dummy just before the picture, to check how a hit looks |
 | `-players N` | In a world of your own: place `N` players' hexagons, from 1 to 18 (default 1) |
 | `-join ADDRESS` | Play on a server: its address, as `192.168.1.20` or `name:port`. Without it you play in a world of your own |
@@ -296,8 +297,10 @@ change. The game starts in build mode.
   will reach: a straight strip in front of your character, 6 blocks long
   and 3 wide. Left click uses it.
   Right click, or 1 again, cancels.
+- The fighting bar at the bottom shows three slots: Swing (left mouse),
+  Shield slam (1) and Dodge (Shift), with your health to their left.
 - After a shield slam its slot counts down 6 seconds before you can aim it
-  again.
+  again: a dark shade clears round the slot, and the seconds show.
 - While a blow is under way, a gold shape shows what it reaches. It is
   bright at the moment the hit lands. Every shape has a dark and a pale
   edge, so it shows on sand and in shade.

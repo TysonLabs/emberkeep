@@ -1,6 +1,7 @@
 package viewmodel
 
 import (
+	"encoding/json"
 	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -157,7 +158,13 @@ func TestPlacedTurnsPixelsIntoBlocksAndKeepsReducedLimits(t *testing.T) {
 // read, kept to its range and written back.
 func TestTheShieldGripIsReadAndChecked(t *testing.T) {
 	b, _ := data.Viewmodel.ReadFile("viewmodel/viewmodel.json")
-	s, err := Read("viewmodel.json", b)
+	var f map[string]json.RawMessage
+	if err := json.Unmarshal(b, &f); err != nil {
+		t.Fatal(err)
+	}
+	delete(f, "shield_grip")
+	without, _ := json.Marshal(f)
+	s, err := Read("viewmodel.json", without)
 	if err != nil || s.ShieldGrip != (Grip{}) {
 		t.Fatalf("without a grip: %+v, %v", s.ShieldGrip, err)
 	}

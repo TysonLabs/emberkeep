@@ -232,6 +232,53 @@ func TestTheShapeOnTheGround(t *testing.T) {
 	}
 }
 
+// TestTheShapeFlashesOnRelease checks issue #167: the pale line of the
+// player's own shape is the normal width while a skill is aimed, wide when
+// it is released, and back to normal after the hold and the fade. A cancel
+// gives no flash.
+func TestTheShapeFlashesOnRelease(t *testing.T) {
+	g := fighter()
+	g.mode = fighting
+	g.fight.Aim(1)
+	if s := g.cover(); s == nil || s.Pale != impact.EdgeWidth {
+		t.Fatalf("the aimed slam shows a pale line %v, want the normal pale line", paleOf(s))
+	}
+	// A cancel: right-click and Esc both put the aim away. Nothing
+	// shows, so nothing flashes.
+	g.fight.PutAway()
+	if s := g.cover(); s != nil {
+		t.Fatalf("a cancelled aim shows %+v", paleOf(s))
+	}
+	// The release: the slam fires, and its line is wide at once.
+	g.fight.Aim(1)
+	if !g.attack() {
+		t.Fatal("the aimed click started nothing")
+	}
+	if s := g.cover(); s == nil || s.Pale != impact.ReleaseLine || impact.ReleaseLine <= impact.EdgeWidth {
+		t.Fatalf("at the release the slam shows a pale line %v, want a pale line %v wide", paleOf(s), impact.ReleaseLine)
+	}
+	g.pass(impact.ReleaseHold + impact.ReleaseFade + 0.02)
+	if s := g.cover(); s == nil || s.Pale != impact.EdgeWidth {
+		t.Errorf("after the flash the slam shows a pale line %v, want the normal pale line", paleOf(s))
+	}
+	// The swing has no aim: it flashes on its press.
+	g.pass(pose.Slam.Length())
+	if !g.attack() {
+		t.Fatal("a click started nothing")
+	}
+	if s := g.cover(); s == nil || s.Pale != impact.ReleaseLine {
+		t.Errorf("at its press the swing shows a pale line %v, want a pale line %v wide", paleOf(s), impact.ReleaseLine)
+	}
+}
+
+// paleOf gives the width of a shape's pale line, or -1 for no shape.
+func paleOf(s *impact.Shape) float32 {
+	if s == nil {
+		return -1
+	}
+	return s.Pale
+}
+
 func TestTheGroundNearTheFeet(t *testing.T) {
 	w := new(world.World)
 	w.Set(5, 10, 5, world.Stone)

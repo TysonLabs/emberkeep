@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 )
 
@@ -49,6 +50,10 @@ const eyeFieldOfView = 70
 // given at: the game's UI at a scale of 1 (docs/ui.md).
 const designW, designH = ui.RefWidth, ui.RefHeight
 
+// fightSlots is how many slots the game's fighting bar has with the sword
+// and shield: the swing, its skills and the dodge (cmd/emberkeep/fightbar.go).
+var fightSlots = 1 + len(combat.SwordAndShield.Skills) + 1
+
 // safeArea is a part of the screen that must stay clear of the viewmodel,
 // in design pixels at 1280x720.
 type safeArea struct {
@@ -61,10 +66,10 @@ type safeArea struct {
 // the safe centre and the centre third, and the game's own fighting bar
 // and the travel prompt above it, laid out by the game's code.
 func safeAreas() []safeArea {
-	bar := ui.BarPanel(ui.FightSlots, designW, designH)
+	bar := ui.FightBand(fightSlots, designW, designH)
 	// The prompt's width depends on its words in the game's font: about
 	// that of "T Leave".
-	prompt := ui.PromptAbove(bar, 36+60+2*ui.BarPad, designW)
+	prompt := ui.PromptAbove(bar.Y, 36+60+2*ui.BarPad, designW)
 	return []safeArea{
 		{"safe centre", ui.Rect{X: 448, Y: 150, W: 384, H: 330}, rl.NewColor(230, 80, 60, 255)},
 		{"centre third", ui.Rect{X: 427, Y: 0, W: 426, H: designH}, rl.NewColor(240, 190, 60, 255)},
