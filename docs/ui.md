@@ -73,6 +73,7 @@ change here, in one place.
 | `well` | `#1A1512` | The empty part of a bar |
 | `trail` | `#F5E8C1` | The part of a health bar just lost, before it eases out |
 | `white` | `#FFFFFF` | The harm of a blow, over the world |
+| `cream` | `#FFF4DC` | Result words in Sparring ("Wave clear!", "Up you get!"), and the heart and name over a friend who is down, always with a `ground` outline over the world |
 | `scrim` | black at 45% | Drawn over the world behind a full-screen menu |
 
 - Accents are warm gold or copper. Reds and earth tones are for damage,
@@ -163,6 +164,10 @@ new scaling, sliding or sweeping.
   edge turns `danger` for 150 ms.
 - **The wave dots and the clean-dodge counter** do not pop with reduced
   motion: they change colour only.
+- **Sparring** with reduced motion: the wave banners fade but do not
+  slide, the "+1" stands still and fades, and the end screen's embers fade
+  in without growing. Its screens still fade in over 120 ms: fades stay,
+  as simple opacity changes (screens spec, section 7).
 
 ## Interaction
 
@@ -334,8 +339,7 @@ December 2026 (design answer on #162): each mock-up size is divided by
   skill is aimed: a gold dot, "Aiming", `[LMB]` Use and `[RMB]` Cancel.
   The words and the keys are 15 px strong (`Kit.KeyCapIn`); key hints on
   other screens keep `small`.
-  It is hidden in Sparring. No Sparring mode exists yet, so today it
-  always shows.
+  It is hidden during a Sparring run.
 
 | State | Look |
 |---|---|
@@ -383,28 +387,36 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   outline from x 458. It moves out with the bar when slots are added.
   Green (`good`); below 25% it turns `danger` and pulses from full to 70%
   opacity and back each second. It keeps a `trail` of what was lost, as
-  the health over a target does. **The server does not hurt players
-  yet,** so the bar is always whole; it shows a loss as soon as one is
-  told.
+  the health over a target does. Only Sparring hurts the player: there
+  the server's `PlayerHurt`, `Up` and `Vitals` set it. Elsewhere the bar
+  is always whole.
 - **The dodge,** in fighting mode: the last slot of the fighting bar row.
   Its look is in "Action bar".
 - **Sparring** (HearthKeeper's playtest slice, #162) adds two parts to
   the right of the fighting bar, 40 px past the last slot
-  (`cmd/emberkeep/sparring.go`). **No mode has waves or counts clean
-  dodges yet,** so the game never shows them; `-sparring` (with
+  (`cmd/emberkeep/sparring.go`). They show during a Sparring run, and the
+  server's events drive them (see "Sparring" below). `-sparring` (with
   `-screenshot -fight`) shows them with sample values, and without the
   mode pill.
   - **Wave dots:** one dot a wave, 16 px across, 8 apart, at y 624: three,
-    or four when the stretch wave is on. Cleared: `gold`, 2 px `ground`
-    edge. The wave being fought: #14110F at 69%, 2 px `text` edge. Waves
-    to come: the same fill, 2 px `textDim` edge. A dot that is cleared
-    pops (1 to 1.25 to 1 over 150 ms). No text.
+    or four when the bonus wave is on (the run's `Waves`). Cleared:
+    `gold`, 2 px `ground` edge. The wave being fought: #14110F at 69%, 2 px
+    `text` edge. Waves to come: the same fill, 2 px `textDim` edge. A dot
+    that is cleared pops (1 to 1.25 to 1 over 200 ms), when "Wave clear!"
+    comes in. No text.
   - **Clean-dodge counter:** a pill 72 by 32 at y 652 (`panel`, 1 px
     `border`), a 22 px gold roll mark and the count in 28 px `text`. On a
     clean dodge it grows to 78 by 36 with a 2 px gold edge and a gold
-    count in 33 px, holds 250 ms and eases back over 150 ms; the count
-    grows and shrinks with the pill. With reduced motion
-    it does not grow; the count is gold for 400 ms.
+    count in 33 px, and back, over 180 ms with an ease-out; the count
+    grows and shrinks with the pill. With reduced motion it does not
+    grow; the count is gold for 400 ms. The count is the server's
+    (`Dodged.Count`).
+  - **"+1":** on a clean dodge, a 28 px gold roll mark and "+1" (28 px
+    gold, 3 px outline) rise 32 px from 70 px above the counter over
+    900 ms, fading in over the first 80 ms and out over the last 200 ms.
+  - **"Nice moves!":** every 3 clean dodges in a row (being hit or
+    downed ends the row; only a clean dodge adds to it), a panel 40 high with a 1 px gold edge and 24 px gold words,
+    centred 112 px above the counter: 120 ms in, 1200 ms, 200 ms out.
 - **Debug text** (the keys, the frame rate, the gear set and whose land
   this is) is hidden at the start. F3 shows and hides it. While it is
   hidden, "F3 debug" shows at the bottom left in `textDim` at 70%, with a
@@ -420,6 +432,110 @@ Decided with the design lead and the owner, 15 December 2026 (issue
 - Small text on the HUD that lies over the world, such as "Dodge", has a
   thin dark outline so it reads over bright ground.
 - **Not built:** the small map at the top right (see issue #68).
+
+### Sparring
+
+The screens of Sparring (EMB-18), from
+`design/sparring/sparring_screens_v1.md` and the pictures in
+`design/sparring/review/` on the `design/ui-pass-1` branch. Code:
+`cmd/emberkeep/sparscreens.go`; the pictures (teaching card, portraits,
+embers, stars, crossed swords) are design's, in `cmd/emberkeep/art/`.
+The server runs the run and tells every player in the grounds where it
+is (`SparState`, protocol 4, see "Sparring (protocol 4)" in
+`docs/architecture.md`); the game only shows it. Times on events are the
+server's: the game turns them into its own with the smallest offset seen
+since it came into the grounds. Sizes are at 1280 by 720, in a frame
+centred on the screen.
+
+- **The ring:** a flat gold line (70%), 0.15 blocks wide, 2.5 blocks round
+  the middle of the training grounds (96.5, 96.5), just above the sand.
+  It is drawn whenever the player is in the grounds, under telegraphs.
+- **"[T] Spar":** inside the ring the T prompt says "Spar" instead of
+  "Leave", in the same place and style. T opens "Ready to spar?", and T
+  again closes it. Outside the ring T works as before. The ring is half a
+  block inside what the server accepts (`proto.SparReach`).
+- **During a run** the "[T] Leave" and "[T] Spar" prompts are hidden and
+  T does nothing. The mode pill is hidden.
+- **"Ready to spar?":** scrim, panel 520 by 296 at (380, 200), the title
+  in 40 px `gold` title face, three 48 px portraits (Sproutling,
+  Cinderhound, Brambleback), Start (280 by 64, primary, 24 px, the crossed
+  swords 48 px before the word) and Back to hearth (220 by 48, quiet).
+  Once the teaching card is seen: panel 520 by 392 at (380, 160) and a
+  "How to play" text button (20 px gold, underlined, its box 160 by 48)
+  that opens the card.
+- **Teaching card,** the first time only: panel 1088 by 520, three
+  pictures 320 by 220 with number badges (32 px, `capFill`, 2 px gold
+  ring, a 20 px gold digit) and 28 px captions, "Step out of orange!",
+  "Hit after it attacks!", "Roll to safety!", and Go! (240 by 64,
+  primary, 28 px). The first Start leads to it; Go! starts wave 1 and
+  keeps that the card is seen (`seen_sparring_card` in `settings.json`,
+  per computer, for every world and server). Later, Start begins wave 1 at
+  once.
+- **Keys on these screens:** Enter is the main button (Start, Go!,
+  Again), unless Tab has put the ring on another button. Esc is Back to
+  hearth; on the teaching card it goes back to "Ready to spar?". The
+  player's body stays and the mouse is free, as in the game menu. They
+  fade in over 120 ms.
+- **Start** tells the server where the player stands, then asks it to
+  start (`Spar{SparStart}`). Every player in the grounds joins the run.
+- **Wave banners:** a panel 64 high, centred, its top at y 72, 24 padding:
+  the wave's creatures as 40 px portraits, 8 apart, then 16 before
+  "Wave N" in 40 px `gold` title face. Wave 4 has an ember "Bonus!" tag,
+  75 by 28. "Wave clear!" (three pale stars) and "You did it!" (a lit
+  ember) are `cream`. A banner slides in from 40 px above while it fades
+  in (240 ms, ease-out), holds 2000 ms, and fades out (200 ms, ease-in).
+  "Wave N" starts with the `SparBanner` phase, "Wave clear!" 400 ms into
+  `SparClear` (when the cleared wave's dot fills), and "You did it!" with
+  `SparWon`.
+- **"Up you get!",** for the downed player only: a panel 96 high, its top
+  at y 236, 2 px gold edge, the words in 56 px `cream` title face. It
+  fades in over 120 ms when the player is down, stays while they are
+  down, and fades out over 200 ms once they are up, but not before it has
+  held 1.5 s. No scrim, no count, no timer. While down the body does not
+  move or strike. On `Up` the game moves the player's own body to where
+  the server put it, facing the way it says, and the health is the
+  server's.
+- **Downed pose** (a placeholder until a drawn one comes,
+  `cmd/emberkeep/sparpose.go`): over 250 ms the body lowers 0.4 blocks to
+  a sit, tipped 10° back with the arms down; while down it sways ±3° on a
+  1.6 s loop; getting up is the reverse over 300 ms (then the server's
+  1.5 s of safety). It is laid over the animator's pose, for the player's
+  own body and for other players the server says are down. In first
+  person the view lowers 0.4 blocks with the body. Reduced motion keeps
+  the sit and drops the sway.
+- **A friend who is down:** over their head, a 32 px `cream` heart with a
+  `ground` edge and their name below it (18 px `cream`, 2 px `ground`
+  outline), 8 apart. It keeps one size at every distance and is hidden
+  past 40 blocks or behind the camera. The friend's own HUD is unchanged,
+  and only the downed player sees "Up you get!".
+- **Health** in a run is the server's: `PlayerHurt` (with the bar's
+  trail), `Up` and `Vitals`.
+- **End screen, "Sparring done!",** on the `SparDone` phase: scrim, panel
+  560 by 480 at (360, 112), three 96 px embers (lit for each earned, dark
+  for the rest), the clean dodges (a 40 px roll mark and the number in
+  36 px), a goal row while the next ember is not earned (a 24 px roll
+  mark for each dodge it needs, gold for those done, then "have / need"),
+  a 28 px `cream` line ("Well done, keeper!", "Great dodging!" or
+  "Amazing! All three embers!"), Again (primary) and Back to hearth. Each
+  lit ember pops from 0.6 to 1.15 to 1 over 320 ms while it fades in,
+  180 ms after the one before; the goal row and the line fade in after
+  the last lands. The embers are the server's (`Embers`), a score for
+  this session; thresholds 4 and 8 clean dodges for three waves, 5 and 10
+  with the bonus wave. Again asks for a new run, which closes the screen;
+  Back to hearth and Esc leave the run. The server ends the end screen
+  (`SparOff`) after 30 s, or once everyone has picked: the screen then
+  closes and the player is out of the run, as after Back to hearth.
+- **Leaving:** Back to hearth on the end screen, or the game menu's
+  "Leave sparring" row, tells the server (`Spar{SparLeave}`). The player
+  stays where they are in the grounds, the run they left is shown no
+  more, and "[T] Leave" works again.
+- `-screenshot … -grounds -spar-screen NAME` takes a picture of a screen,
+  driven by the same events the server sends: `ready`, `ready-later`,
+  `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `up`, `friend`,
+  `end1`, `end2` or `end3`. `-spar-at SECONDS` takes it that long after
+  the event, to check a motion. It sets `-fight`.
+- **Not built:** a drawn downed pose, and hover growing to 1.04 (hover
+  never changes size, see "Motion and time").
 
 ### Ground shapes
 
@@ -752,7 +868,9 @@ in `cmd/internal/ui/menu.go`.
 - **Hub:** 640 wide and solid, centred. The title MENU with a rule and a
   small flame, a strip with the player's name and where they play, and
   seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
-  and Save and Exit, in danger colours, 16 more below. A row that is not
+  and Save and Exit, in danger colours, 16 more below. During a Sparring
+  run an eighth row, **Leave sparring**, shows above Save and Exit: it
+  takes the player out of the run, with no end screen (see "Sparring"). A row that is not
   built yet shows dimmed and tagged "Coming soon"; the keys skip it and
   clicks do nothing. Every row works today.
   Rows are 56 tall and shrink to fit a short window, never below 44.
@@ -906,7 +1024,9 @@ two settings. Code: `cmd/emberkeep/settings.go`.
   Settings row.
 - A change takes effect at once and is kept at once in `settings.json`,
   beside `window.json` in the game's folder, for example
-  `{"reduced_motion":true,"third_person":false}`. The file is replaced in one step. A missing
+  `{"reduced_motion":true,"third_person":false,"seen_sparring_card":false}`.
+  `seen_sparring_card` is not a setting on the pane: it keeps that the
+  Sparring teaching card has been seen. The file is replaced in one step. A missing
   or broken file gives the defaults. A picture (`-screenshot`) or a
   measurement (`-bench`) does not read or write the file.
 - `-screenshot … -menu settings` takes a picture.
@@ -1213,7 +1333,8 @@ Not chosen: see "Open decisions".
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat fade. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
-| HUD | In fighting mode: the player's health at the bottom left of the fighting bar. The Sparring wave dots and clean-dodge counter are built but shown by no mode yet. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go` |
+| HUD | In fighting mode: the player's health at the bottom left of the fighting bar. During a Sparring run, the wave dots and clean-dodge counter. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go` |
+| Sparring | The ring, "[T] Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |

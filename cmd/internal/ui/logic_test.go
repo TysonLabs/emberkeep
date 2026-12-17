@@ -18,7 +18,7 @@ func TestTextCanBeRead(t *testing.T) {
 			if world { // a full-screen menu dims the world first
 				panel = over(Panel, over(Scrim, under))
 			}
-			for name, text := range map[string]color.RGBA{"Text": Text, "TextDim": TextDim, "Gold": Gold, "Good": Good, "Danger": Danger, "Ember": Ember} {
+			for name, text := range map[string]color.RGBA{"Text": Text, "TextDim": TextDim, "Gold": Gold, "Good": Good, "Danger": Danger, "Ember": Ember, "Cream": Cream} {
 				if c := Contrast(text, panel); c < 4.5 {
 					t.Errorf("%s on a panel over %v (dimmed %v) has contrast %.2f", name, under, world, c)
 				}
@@ -35,7 +35,7 @@ func TestTextCanBeRead(t *testing.T) {
 		{"text on gold", TextOnLight, Gold}, {"text on a lit copper", TextOnLight, lit(Copper, 0.18)},
 		{"a destructive label", DangerText, DangerPanel}, {"Text on the ground", Text, Ground},
 		{"TextDim on the ground", TextDim, Ground}, {"Ember on the ground", Ember, Ground},
-		{"Text in a bar's well", Text, Well},
+		{"Text in a bar's well", Text, Well}, {"Cream on the ground", Cream, Ground},
 	}
 	for _, p := range pairs {
 		if c := Contrast(p.text, p.on); c < 4.5 {

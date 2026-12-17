@@ -216,6 +216,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			if g.enters(e) {
 				// What was to be drawn again was of the old world.
 				named, differs = nil, false
+				g.sparReset()
 			}
 		case proto.Thing:
 			g.sees(e)
@@ -223,6 +224,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.hurts(e)
 		case proto.ThingMoved, proto.Vanished, proto.WindUp, proto.Landed, proto.Opened, proto.Closed, proto.Cancelled:
 			g.creatureEvent(e)
+		default:
+			g.sparHears(e)
 		}
 	}
 	if !differs {
@@ -280,7 +283,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		return nil
 	}
 	out := make([]*figure.Figure, 0, len(g.others))
-	for _, o := range g.others {
+	for who, o := range g.others {
 		share := min(1, follow*dt)
 		var step [3]float64
 		for i := range step {
@@ -300,7 +303,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 			Model: m,
 			X:     float32(o.shown[0]), Y: float32(o.shown[1]), Z: float32(o.shown[2]),
 			Yaw:  float32(o.turned),
-			Pose: o.anim.Pose(),
+			Pose: g.otherPose(who, o.anim.Pose()),
 			Sun:  1,
 			Main: main,
 			Off:  off,

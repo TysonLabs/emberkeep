@@ -83,10 +83,11 @@ func (g *game) modeButtons(left, right bool) (bool, bool) {
 }
 
 // free says whether the body can start a blow: it is on its feet, or in
-// the air, and in the middle of nothing else.
+// the air, and in the middle of nothing else. A player who is down in
+// Sparring strikes nothing.
 func (g *game) free() bool {
 	act, _, _, _ := g.anim.Acting()
-	return !g.flying && !g.player.Swimming && g.player.Rolling() == 0 && act == nil
+	return !g.flying && !g.player.Swimming && g.player.Rolling() == 0 && act == nil && !g.downed()
 }
 
 // attack is a click of the attack button: the skill that is aimed, or the

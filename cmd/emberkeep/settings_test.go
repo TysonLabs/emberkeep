@@ -216,7 +216,7 @@ func TestSettingsAreKeptBetweenGames(t *testing.T) {
 		t.Fatal("turning reduced motion on was not kept")
 	}
 	b, err := os.ReadFile(path)
-	if err != nil || string(b) != `{"reduced_motion":true,"third_person":false}` {
+	if err != nil || string(b) != `{"reduced_motion":true,"third_person":false,"seen_sparring_card":false}` {
 		t.Errorf("the file holds %q, %v", b, err)
 	}
 	if _, err := os.Stat(path + ".new"); !os.IsNotExist(err) {

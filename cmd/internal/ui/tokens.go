@@ -42,6 +42,7 @@ var (
 	Trail       = color.RGBA{0xF5, 0xE8, 0xC1, 0xFF} // the part of a bar just lost, before it eases out
 	CoolShade   = color.RGBA{0x00, 0x00, 0x00, 0xAB} // over what is left of a wait, 67%
 	Unknown     = color.RGBA{0x5A, 0x50, 0x46, 0xFF} // the ? of what the player has not found
+	Cream       = color.RGBA{0xFF, 0xF4, 0xDC, 0xFF} // result words ("Wave clear!", "Up you get!") and a friend's mark over the world
 )
 
 // Size is a size of type.

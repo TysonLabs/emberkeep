@@ -172,6 +172,12 @@ type scene struct {
 	icons icons
 	// menuLayer is what the game menu is drawn into while it fades in.
 	menuLayer menuLayer
+	// sparLayer is what a Sparring screen is drawn into while it fades
+	// in, and sparArt its pictures. sparRing says the Sparring ring is drawn
+	// on the sand: the player is in the training grounds.
+	sparLayer menuLayer
+	sparArt   sparArt
+	sparRing  bool
 	// border is how far the land border's label has faded in, 0 to 1.
 	border float32
 
@@ -258,6 +264,7 @@ func (s *scene) unload() {
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
 	s.frames.Unload()
 	s.menuLayer.unload()
+	s.sparLayer.unload()
 	s.armsLayer.Unload()
 }
 
@@ -452,6 +459,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	}
 	// Over the ground and its cracks, under the pieces thrown up (which
 	// wrote their depth above) and behind the bodies drawn before.
+	if s.sparRing {
+		drawRing()
+	}
 	telegraph.Draw(s.telegraphs, s.telegraphNow)
 	if s.ground != nil {
 		s.ground.Draw()

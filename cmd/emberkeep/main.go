@@ -98,6 +98,8 @@ func main() {
 	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges) or Settings (settings)")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
+	flag.StringVar(&sparScreen, "spar-screen", "", "with -screenshot -grounds: show a Sparring screen, driven by the server's events: "+sparScreenNames+"; it sets -fight")
+	flag.Float64Var(&sparAt, "spar-at", -1, "with -spar-screen: seconds after the event the picture is taken (default: when the screen is settled), to check a motion")
 	flag.BoolVar(&hitsDemo, "hits", false, "with -screenshot -grounds: land blows on the dummy just before the picture, to check how a hit looks")
 	modelsFlag := flag.String("models", "models", "a folder of characters made in a voxel editor; each folder inside it is one character (see docs/models.md)")
 	exportTo := flag.String("export-models", "", "write the built-in characters to this folder as .vox files for a voxel editor, and exit")
@@ -272,9 +274,11 @@ type game struct {
 	onSlot int
 	// refused is a press of a waiting skill being shown. See issue #83.
 	refused refusal
-	// spar is what a Sparring round shows on the HUD, or nil outside one.
-	// No mode sets it yet but the -sparring picture.
+	// spar is the Sparring run the player is in, as the server tells of
+	// it, or nil outside one. sparUI is what outlives a run: the clock and
+	// the Sparring screen that is open.
 	spar   *sparring
+	sparUI sparUI
 	brush  int         // the brush size, in blocks
 	target target      // what the player is aiming at
 	taps   [2]view.Tap // clicks of the left and right buttons, in third person
@@ -409,6 +413,9 @@ func (g *game) aim() {
 		reach := view.Reach(g.valley, at, back, boomLength)
 		at = [3]float64{at[0] + back[0]*reach, at[1] + back[1]*reach, at[2] + back[2]*reach}
 	}
+	if !g.third {
+		at[1] -= g.downDrop() // the view sits down with the body
+	}
 	g.cam.X, g.cam.Y, g.cam.Z = float32(at[0]), float32(at[1]), float32(at[2])
 }
 
@@ -459,7 +466,7 @@ func (g *game) figure() *figure.Figure {
 		Y:     float32(feet),
 		Z:     float32(g.eye[2]),
 		Yaw:   float32(g.turned),
-		Pose:  g.anim.Pose(),
+		Pose:  g.ownPose(g.anim.Pose()),
 		Sun:   g.sun,
 		Main:  main,
 		Off:   off,
@@ -538,7 +545,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	// Refusal feedback is UI time: it keeps going even when flying returns
 	// before the body's animation below.
 	g.refused.pass(float64(dt))
-	g.spar.pass(float64(dt))
+	g.sparPass(float64(dt))
 	// Work is paused while the land loads, but a button released during that
 	// pause must still end the hold-off created by a mode change.
 	g.modeButtons(rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight))
@@ -601,6 +608,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	} else {
 		g.bodyAim = float64(g.facing)
 	}
+	in = g.held(in)
 	ticks, into := g.clock.Advance(float64(dt))
 	for i := 0; i < ticks; i++ {
 		g.tick(in)
@@ -1055,6 +1063,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	g.link = link
 	g.hear(early)
 	g.third = third
+	if sparScreen != "" {
+		if _, ok := sparScreens[sparScreen]; !ok {
+			return fmt.Errorf("-spar-screen must be one of %s", sparScreenNames)
+		}
+		fight = true
+	}
 	if fight {
 		g.changeMode()
 		g.changingMode = false // no button was held: the game has just started
@@ -1132,6 +1146,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	defer sc.hud.Unload()
 	sc.icons = loadIcons()
 	defer sc.icons.unload()
+	sc.sparArt = loadSparArt()
+	defer sc.sparArt.unload()
 	sc.look = startLook
 	models = figure.Load(modelsDir, modelsDirAsked, os.Stderr)
 	creatureModels = figure.LoadCreatures()
@@ -1185,6 +1201,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			wasCaptured := captured
 			if rl.IsKeyPressed(rl.KeyEscape) {
 				g.escape()
+			} else if g.sparUI.open() && !g.menu.open {
+				// Enter is the screen's main button, unless Tab has put the
+				// keyboard on another.
+				if !sc.hud.Keys() && enterChooses(alt, rl.IsKeyPressed(rl.KeyEnter), rl.IsKeyPressed(rl.KeyKpEnter)) {
+					g.sparPrimary()
+				}
 			} else if g.menu.open {
 				shift := rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
 				tab := rl.IsKeyPressed(rl.KeyTab)
@@ -1201,7 +1223,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			// While the game menu is open, the keys are the menu's.
 			free := !g.menu.open
-			if free && rl.IsKeyPressed(rl.KeyTab) {
+			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) {
 				toggled = !toggled
 			}
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
@@ -1257,7 +1279,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				// pending; short-lived effects must not be paused with the body.
 				g.thrown.Pass(float64(rl.GetFrameTime()))
 				g.refused.pass(float64(rl.GetFrameTime()))
-				g.spar.pass(float64(rl.GetFrameTime()))
+				g.sparPass(float64(rl.GetFrameTime()))
 			}
 		}
 		g.wait(float64(rl.GetFrameTime()))
@@ -1344,6 +1366,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.ground = g.cover()
 		sc.thrown = &g.thrown
 		sc.things = g.things
+		sc.sparRing = g.at.realm == proto.Grounds && !g.busy()
 		seen := g.impact.Shaken(g.cam, fieldOfView)
 		sc.arms = g.viewmodel(seen)
 		sc.draw(&seen, g.underwater(), g.figure(), reticule, g.mark(captured))
@@ -1365,7 +1388,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawHealth(&seen, g.things)
 				row := sc.drawFightBar(g)
 				sc.drawPlayerHealth(g.vitals, rl.GetTime(), row[0])
-				sc.drawSparring(g.spar, row[len(row)-1], g.settings.ReducedMotion)
+				sc.drawSparring(g.spar, row[len(row)-1], g.sparUI.clock.now, g.settings.ReducedMotion)
 			} else {
 				brush := g.brush
 				if g.chip {
@@ -1377,6 +1400,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawSaid(g.said)
 			}
 			if !g.menu.open {
+				sc.drawSparOver(g, &seen)
+				if g.sparUI.open() {
+					sc.sparLayer.faded(g.sparShown(), func() { sc.drawSparModal(g) })
+				}
 				sc.drawTravel(g)
 				sc.drawBorderLabel(sc.plot.shown, float64(rl.GetFrameTime()))
 				if !showDebug {
@@ -1401,6 +1428,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if settled == screenshotFrames-1 && menuDemo != "" {
 				showMenu(g, menuDemo)
+			}
+			if settled == screenshotFrames-1 && sparScreen != "" {
+				showSpar(g, sparScreen, sparAt)
 			}
 			if settled++; hitsDemo && settled == screenshotFrames {
 				showHits(g) // drawn in the last frame, the one captured

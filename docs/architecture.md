@@ -734,7 +734,9 @@ moves and attacks (`internal/server/brain.go`); see "Sparring" in
 `docs/design.md`. The game takes the creature events (`Thing`,
 `ThingMoved`, `Vanished`, `WindUp`, `Landed`, `Opened`, `Closed`,
 `Cancelled`) and keeps the clock offset: see "Creature cues" in
-[ui.md](ui.md).
+[ui.md](ui.md). Its screens and HUD take `SparState`, `PlayerHurt`,
+`Downed`, `Up`, `Vitals`, `Dodged` and `Embers`, and send `Spar`: see
+"Sparring" in [ui.md](ui.md).
 
 **Who hears what.** `SparState` goes to the players in the run only. A
 player who leaves the run hears `SparState` with `SparOff`, and a player
