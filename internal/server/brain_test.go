@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -148,6 +149,23 @@ func TestCreaturesMoveWithinBounds(t *testing.T) {
 					t.Fatalf("two creatures stand in each other at %v and %v", f.pos, g.pos)
 				}
 			}
+		}
+	}
+}
+
+func TestACreatureMakesRoomForAWatcher(t *testing.T) {
+	s, who, foe := lone(t, 2, [3]float64{proto.SparX + 10, groundsFloor, proto.SparZ})
+	ann, bob := who[0], who[1]
+	// Bob leaves the run but stays in the grounds to watch. Ann remains the
+	// creature's target, with Bob standing between them.
+	s.Handle(bob, proto.Spar{Act: proto.SparLeave})
+	s.Handle(ann, proto.Moved{Pos: [3]float64{proto.SparX, groundsFloor, proto.SparZ}})
+	s.Handle(bob, proto.Moved{Pos: [3]float64{proto.SparX + 7, groundsFloor, proto.SparZ}})
+	gap := foe.girth + physics.HalfWidth
+	for i := 0; i < 30; i++ {
+		s.Tick(0.05)
+		if d := flat(foe.pos, s.players[bob-1].pos); d < gap-1e-9 {
+			t.Fatalf("the creature walked into a watcher: their middles are %v apart, want at least %v", d, gap)
 		}
 	}
 }

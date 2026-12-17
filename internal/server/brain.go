@@ -253,8 +253,12 @@ func (s *Server) room(t *thing, to [3]float64) [3]float64 {
 			push(o.pos, apart)
 		}
 	}
-	for _, p := range s.spar.players {
-		push(p.pos, t.girth+physics.HalfWidth)
+	for _, p := range s.players {
+		// Players who enter the grounds during a run only watch it, but they
+		// still have bodies for creatures to make room around.
+		if p.here && p.in == proto.Grounds {
+			push(p.pos, t.girth+physics.HalfWidth)
+		}
 	}
 	return keep(to)
 }
