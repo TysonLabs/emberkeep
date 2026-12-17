@@ -801,23 +801,37 @@ with its regrow (#203). The crack decals that stood in for chips (step
   strip and 1 layer out to 1.75 × 1.25 block (radii, along × across),
   inside the strip. The Sproutling's landing takes 1 layer in a 0.5
   block disc. The Cinderhound's skid takes 1 layer in a furrow 0.5 block
-  wide over the last 1.5 blocks of its slide. A column is never more than
+  wide over the last 1.5 blocks of its slide. The furrow grows over the
+  skid: it starts at the hit (800 ms) and reaches its full length at
+  1100 ms, in 4 steps a quarter of its length each (`grow_steps`,
+  `grow_ms` in `carve.json`). Every game sees the same steps: the server
+  sends each. A column is never more than
   2 layers deep. Sand, dirt and grass carve on every hit; stone only on
   the slam. The arrival pad (3 blocks round it), the target's place
   (1 block) and the wall never carve. Each game puts the carves in its
   copy of the grounds and draws the chunks again. The ground grows back
   20 s after the last carve on a block, never under an enemy telegraph,
-  and all at once when a run ends or the grounds empty. Telegraphs stay
+  and all at once when a run starts (from the start screen or with
+  Again), when a run ends, or when the grounds empty. A run so always
+  starts on clean ground: practice carves made outside a run grow back
+  too, with the normal 800 ms regrow. Telegraphs stay
   flat at the block-top plane over carved ground. The look of carved
   ground:
-  - Carved grass shows earth (the dirt picture) on its cut faces and
-    floor; sand, dirt and stone show their own picture.
+  - **Material tint** (spec §3.3): the cut faces and floor show what the
+    block is made of, with no decal. Sand shows the sand picture 12%
+    darker, dirt the dirt picture 10% darker, stone the stone picture 8%
+    lighter, and grass the dirt picture as it is. The walls where a cut
+    meets the next block show it too. The percentages are
+    `exposed_percent` in `carve.json`; with `-data` a change shows on the
+    next frame.
   - **Regrow** (`cmd/internal/carving/regrow.go`): when the server says a
     block healed, the carved parts rise back over 800 ms (`grow_ms`). The
     second layer rises in the first half, the top layer in the second
     half. A light-blue mend shimmer (`#58C4FF` at 40%) lies over the
     columns that grow back. It fades in over the first 120 ms and out
-    over the last 120 ms. The block is whole in the game's world only
+    over the last 120 ms. A column that rises shows the tinted inside
+    until it reaches the old top, so it matches the carved floor round
+    it. The block is whole in the game's world only
     when it has grown, so walking and aiming never meet a half-grown
     block (they ignore the carving anyway). A new carve on a growing
     block stops its growth at once. The rising parts are drawn on their
@@ -836,8 +850,7 @@ with its regrow (#203). The crack decals that stood in for chips (step
     When that ground starts to grow back, the ring fades over its 800 ms.
 - `-slam` (with `-screenshot -fight`) takes a picture just after a slam.
   The fighting bar then shows the slam's wait.
-- **Not built:** the massive hit (nothing makes one yet), the tint of
-  the exposed material on carved ground (spec §3.3), the Brambleback
+- **Not built:** the massive hit (nothing makes one yet), the Brambleback
   roll's pieces (its attack is off; its emitter is in the data with 30
   pieces, not 4 for each block rolled), and sounds.
 - **In the data, not yet in the game** (#206): the swing's tip on stone

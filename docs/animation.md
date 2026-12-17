@@ -649,9 +649,16 @@ How a hit looks and feels is kept in the files of `data/effects/`:
   what each effects quality keeps of them.
 - `carve.json` (#203): carving the floor of a combat place: how many
   layers each material gives to a light and a heavy hit (`materials`),
+  and how much lighter or darker its cut faces are than its tile
+  (`exposed_percent`: sand -12, dirt -10, stone 8; grass shows the dirt
+  tile and takes none; any other block is refused one),
   each move's footprint as zones (`moves`: an `ellipse` with `ahead`,
   `right`, `along` and `across` radii, or a `path` with a `width` over
-  the `last` blocks of a creature's travel, each with its `layers`), the
+  the `last` blocks of a creature's travel, each with its `layers`; a
+  move of paths only may grow in `grow_steps`, 2 to 8, from its hit to
+  `grow_ms` later, at most 1000, so every step comes before the attack's
+  recovery ends: the Cinderhound's furrow, 4 steps over
+  300 ms), the
   caps and protected spots of each place (`grounds`, `dungeon`,
   `most_blocks_per_chunk`), the regrow times and look (`regrow`: after
   `after_ms` with no carve the block heals; it rises over `grow_ms`, 800,

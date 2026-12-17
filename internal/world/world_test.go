@@ -206,3 +206,25 @@ func TestSameTreatsAnEmptyChunkAndNoChunkAlike(t *testing.T) {
 		t.Fatal("worlds with different blocks are the same")
 	}
 }
+
+// TestExposedTiles: a face laid bare shows what the block is made of:
+// earth for grass, a tile of its own for sand, dirt and stone (painted
+// from theirs), and the bottom tile for anything else.
+func TestExposedTiles(t *testing.T) {
+	for b, want := range map[BlockID]Tile{Grass: TileDirt, Sand: TileSandExposed, Dirt: TileDirtExposed, Stone: TileStoneExposed, Brick: TileBrick, Log: TileLogTop} {
+		if got := b.Exposed(); got != want {
+			t.Errorf("%v shows tile %d where cut, want %d", b, got, want)
+		}
+	}
+	for t2, want := range map[Tile]Tile{TileSandExposed: TileSand, TileDirtExposed: TileDirt, TileStoneExposed: TileStone} {
+		if got, ok := t2.MadeFrom(); !ok || got != want {
+			t.Errorf("tile %d is made from %d (%v), want %d", t2, got, ok, want)
+		}
+	}
+	if got, ok := TileSand.MadeFrom(); ok || got != TileSand {
+		t.Errorf("the sand tile is made from %d (%v)", got, ok)
+	}
+	if BlockID(200).Exposed() != TileMissing {
+		t.Error("an unknown block shows a tile where cut")
+	}
+}

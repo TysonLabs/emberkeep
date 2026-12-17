@@ -490,13 +490,15 @@ plan of tab targeting with some ground skills.
   never a whole block, never the block below, nothing dropped. Stone
   carves only on a heavy hit; brick, wood, leaves and water never. Carved
   ground grows back 20 s after the last carve on a block, never under an
-  enemy telegraph, and all at once when a run ends; carves are never
+  enemy telegraph, and all at once when a run starts or ends, so every
+  run starts on clean ground; carves are never
   saved. Players' land, other players' builds, the hearth and 12 blocks
   round it, roads, the heart, fogged land and the grounds' arrival pad
   are never carved. Built so far: the hit-stop, the camera shake, the
   debris, dust and ground flash of a slam, a flash of light at big hits,
-  the slam's crack ring, and real carving in the training grounds, which
-  grows back over 800 ms under a light-blue mend shimmer (see "Combat
+  the slam's crack ring, and real carving in the training grounds, with
+  the material's tint on the cut faces, which grows back over 800 ms
+  under a light-blue mend shimmer (see "Combat
   impact" in docs/ui.md). "Reduced motion" in Settings turns the hit-stop
   and the shake off; "Screen shake" turns the shake off alone. Not built
   yet: carving in dungeons.

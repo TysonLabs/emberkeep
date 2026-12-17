@@ -209,13 +209,15 @@ func (g *growing) add(m *mesh.Mesh, t float64) {
 	top := g.shade(up)
 	rising := func(c int) bool { return h[c] > floor[c]+1e-9 }
 	rects(func(c int) (float64, bool) { return h[c], rising(c) }, func(x0, z0, x1, z1 int, y float64) {
-		tile := g.material.Tile(world.FaceBottom)
+		// Below the old top a rising column shows the inside of the block,
+		// tinted as the carved floor round it is (world.BlockID.Exposed).
+		tile := g.material.Exposed()
 		if y > parts-1+1e-9 {
 			tile = g.material.Tile(world.FaceTop)
 		}
 		g.quad(m, float64(x0), float64(z0), float64(x1), float64(z1), y, tile, top)
 	})
-	earth := g.material.Tile(world.FaceBottom)
+	earth := g.material.Exposed()
 	for c := range h {
 		if !rising(c) {
 			continue
