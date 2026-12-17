@@ -54,9 +54,9 @@ part is in a build, the screens can be checked as pictures (see
 - During the run: check the "Wave N" banners, the wave dots, the
   clean-dodge counter with its "+1" and "Nice moves!", and that "[T]"
   shows no prompt and does nothing.
-- Let a creature take all your health. "Up you get!" shows, you cannot
-  move or swing, and you get up on the edge of the ring with half health.
-  In co-op, your friends see a heart and your name over you.
+- Let a creature take all your health. "Up you get!" shows, you sit
+  down (a placeholder pose), you cannot move or swing, and you get up on the edge of the ring with half health.
+  In co-op, your friends see you sit, with a heart and your name over you.
 - At the end: "Sparring done!" with 1 to 3 embers. Again starts a new run
   with one press. Back to hearth leaves the run, and you stay in the
   grounds.

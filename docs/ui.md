@@ -414,8 +414,8 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   - **"+1":** on a clean dodge, a 28 px gold roll mark and "+1" (28 px
     gold, 3 px outline) rise 32 px from 70 px above the counter over
     900 ms, fading in over the first 80 ms and out over the last 200 ms.
-  - **"Nice moves!":** every 3 clean dodges in a row (a hit ends the
-    row), a panel 40 high with a 1 px gold edge and 24 px gold words,
+  - **"Nice moves!":** every 3 clean dodges in a row (being hit or
+    downed ends the row; only a clean dodge adds to it), a panel 40 high with a 1 px gold edge and 24 px gold words,
     centred 112 px above the counter: 120 ms in, 1200 ms, 200 ms out.
 - **Debug text** (the keys, the frame rate, the gear set and whose land
   this is) is hidden at the start. F3 shows and hides it. While it is
@@ -495,6 +495,14 @@ centred on the screen.
   move or strike. On `Up` the game moves the player's own body to where
   the server put it, facing the way it says, and the health is the
   server's.
+- **Downed pose** (a placeholder until a drawn one comes,
+  `cmd/emberkeep/sparpose.go`): over 250 ms the body lowers 0.4 blocks to
+  a sit, tipped 10° back with the arms down; while down it sways ±3° on a
+  1.6 s loop; getting up is the reverse over 300 ms (then the server's
+  1.5 s of safety). It is laid over the animator's pose, for the player's
+  own body and for other players the server says are down. In first
+  person the view lowers 0.4 blocks with the body. Reduced motion keeps
+  the sit and drops the sway.
 - **A friend who is down:** over their head, a 32 px `cream` heart with a
   `ground` edge and their name below it (18 px `cream`, 2 px `ground`
   outline), 8 apart. It keeps one size at every distance and is hidden
@@ -514,7 +522,9 @@ centred on the screen.
   the last lands. The embers are the server's (`Embers`), a score for
   this session; thresholds 4 and 8 clean dodges for three waves, 5 and 10
   with the bonus wave. Again asks for a new run, which closes the screen;
-  Back to hearth and Esc leave the run.
+  Back to hearth and Esc leave the run. The server ends the end screen
+  (`SparOff`) after 30 s, or once everyone has picked: the screen then
+  closes and the player is out of the run, as after Back to hearth.
 - **Leaving:** Back to hearth on the end screen, or the game menu's
   "Leave sparring" row, tells the server (`Spar{SparLeave}`). The player
   stays where they are in the grounds, the run they left is shown no
@@ -524,7 +534,7 @@ centred on the screen.
   `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `up`, `friend`,
   `end1`, `end2` or `end3`. `-spar-at SECONDS` takes it that long after
   the event, to check a motion. It sets `-fight`.
-- **Not built:** the downed kneel pose, and hover growing to 1.04 (hover
+- **Not built:** a drawn downed pose, and hover growing to 1.04 (hover
   never changes size, see "Motion and time").
 
 ### Ground shapes

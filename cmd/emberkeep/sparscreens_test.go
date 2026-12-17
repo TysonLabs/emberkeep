@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -338,12 +339,17 @@ func TestAFriendWhoIsDownHasAMark(t *testing.T) {
 	state(g, 1, proto.SparFight, 1, 3, 10)
 	g.hear([]proto.Event{proto.Player{Who: me + 1, Name: "Keeper", Pos: [3]float64{100, 8, 100}}})
 	g.hear([]proto.Event{proto.Downed{Who: me + 1, At: 11, UpAt: 14}})
-	if !g.spar.fallen[me+1] || g.downed() || g.spar.downAt != 0 {
+	if f := g.spar.fallen[me+1]; f == nil || f.rising || g.downed() || g.spar.downAt != 0 {
 		t.Fatalf("a friend down: %+v; this player downed %v", g.spar.fallen, g.downed())
 	}
 	g.hear([]proto.Event{proto.Up{Who: me + 1, Pos: [3]float64{99, 8, 96}, Yaw: 0, Health: 50}})
-	if g.spar.fallen[me+1] || g.others[me+1].pos != [3]float64{99, 8, 96} {
+	if f := g.spar.fallen[me+1]; f == nil || !f.rising || g.others[me+1].pos != [3]float64{99, 8, 96} {
 		t.Errorf("the friend up: %+v, at %v", g.spar.fallen, g.others[me+1].pos)
+	}
+	// The friend's body gets up over 300 ms; then the entry goes.
+	g.sparPass(downOut + 0.01)
+	if g.spar.fallen[me+1] != nil {
+		t.Error("a friend who is up is still kept as down")
 	}
 }
 
@@ -672,7 +678,7 @@ func TestTheSparScreenPicturesComeFromEvents(t *testing.T) {
 				t.Errorf("%s: not down", name)
 			}
 		case "friend":
-			if !g.spar.fallen[me+1] {
+			if g.spar.fallen[me+1] == nil {
 				t.Errorf("%s: no friend down", name)
 			}
 		default:
@@ -693,5 +699,122 @@ func TestAnUpWithNoDownedShowsNoUpYouGet(t *testing.T) {
 	g.hear([]proto.Event{proto.Up{Who: me, Pos: [3]float64{proto.SparX, 8, proto.SparZ + 2.5}, Health: 50}})
 	if g.spar.downAt != 0 || g.spar.upAt != 0 {
 		t.Errorf("an Up heard alone started Up you get!: %v %v", g.spar.downAt, g.spar.upAt)
+	}
+}
+
+func TestTheEndScreenClosesOnSparOff(t *testing.T) {
+	g, link := sparrer()
+	state(g, 1, proto.SparDone, 3, 3, 10)
+	if g.sparUI.modal != modalEnd {
+		t.Fatal("no end screen")
+	}
+	g.changingMode = false
+	// The server ends the end screen after 30 s, or once everyone has
+	// picked: SparOff.
+	state(g, 0, proto.SparOff, 0, 0, 40)
+	if g.spar != nil || g.sparUI.open() || g.inMenu() || len(link.asked) != 0 {
+		t.Errorf("after SparOff: run %+v, modal %d, told %v", g.spar, g.sparUI.modal, link.asked)
+	}
+	if !g.changingMode {
+		t.Error("the click that closed the screen could also be a blow")
+	}
+	if g.promptWord() != "Spar" {
+		t.Errorf("after SparOff the prompt says %q", g.promptWord())
+	}
+}
+
+func TestBeingDownedEndsTheNiceMovesRow(t *testing.T) {
+	g, _ := sparrer()
+	state(g, 1, proto.SparFight, 2, 3, 10)
+	dodge := func(n int) { g.hear([]proto.Event{proto.Dodged{Who: me, ID: 4, Count: n, At: 11}}) }
+	dodge(1)
+	dodge(2)
+	g.hear([]proto.Event{proto.Downed{Who: me, At: 12, UpAt: 15}})
+	g.hear([]proto.Event{proto.Up{Who: me, Pos: [3]float64{proto.SparX + 2.5, 8, proto.SparZ}, Health: 50}})
+	dodge(3)
+	if g.spar.niced || g.spar.streak != 1 {
+		t.Errorf("a dodge after being down cheered: niced %v, row %d", g.spar.niced, g.spar.streak)
+	}
+	dodge(4)
+	dodge(5)
+	if !g.spar.niced {
+		t.Error("three clean dodges after getting up gave no Nice moves!")
+	}
+}
+
+func TestTheDownedSitLowersSwaysAndGetsUp(t *testing.T) {
+	// 0 to 250 ms down, with an ease-out; held; 300 ms back up.
+	if downShare(9.9, 10, 0, false) != 0 || downShare(10, 10, 0, false) != 0 || downShare(10.25, 10, 0, false) != 1 || downShare(12, 10, 0, false) != 1 {
+		t.Error("the sit does not take 250 ms")
+	}
+	if s := downShare(10.125, 10, 0, false); s <= 0.5 || s >= 1 {
+		t.Errorf("half way down the sit is %v: it eases out", s)
+	}
+	if downShare(13, 10, 13, true) != 1 || math.Abs(downShare(13.15, 10, 13, true)-0.5) > 1e-9 || downShare(13.3, 10, 13, true) != 0 {
+		t.Error("getting up does not take 300 ms")
+	}
+	// Up before the sit was whole goes back from where it was.
+	if downShare(13, 10, 13, false) != 1 {
+		t.Error("the body rose while still down")
+	}
+	if s := downShare(10.1, 10, 10.1, true); s >= 1 || s <= 0 {
+		t.Errorf("an early Up starts from %v", s)
+	}
+	// The pose: hips 0.4 lower, tipped 10° back, arms down, feet under.
+	stand := pose.Pose{Body: pose.Standard, Hips: pose.Standard.HipHeight(), Arm: [2]float64{0.5, -0.3}, Elbow: [2]float64{1, 1}}
+	sat := downPose(stand, 1, 0)
+	if math.Abs(stand.Hips-sat.Hips-downDrop) > 1e-9 || math.Abs(sat.Lean+downTilt) > 1e-9 {
+		t.Errorf("sat: hips %v (from %v), lean %v", sat.Hips, stand.Hips, sat.Lean)
+	}
+	if sat.Arm != [2]float64{} || sat.Elbow != [2]float64{} {
+		t.Errorf("the arms are not down: %v %v", sat.Arm, sat.Elbow)
+	}
+	b := pose.Standard
+	knee := b.Thigh*math.Cos(sat.Hip[0]) + b.Shin*math.Cos(sat.Hip[0]-sat.Knee[0])
+	if math.Abs(b.Thigh+b.Shin-knee-downDrop) > 1e-9 {
+		t.Errorf("the legs lower the hips %v, want %v", b.Thigh+b.Shin-knee, downDrop)
+	}
+	if forward := b.Thigh*math.Sin(sat.Hip[0]) + b.Shin*math.Sin(sat.Hip[0]-sat.Knee[0]); math.Abs(forward) > 0.1 {
+		t.Errorf("the feet are %v from under the hips", forward)
+	}
+	if downPose(stand, 0, 0.2) != stand {
+		t.Error("no sit changed the pose")
+	}
+	// The sway: ±3° on a 1.6 s loop; none with reduced motion.
+	if a := swayAngle(10+swayLoop/4, 10, 1, false); math.Abs(a-swayMost) > 1e-9 {
+		t.Errorf("the sway peaks at %v", a)
+	}
+	if swayAngle(10+swayLoop/4, 10, 1, true) != 0 {
+		t.Error("the body sways with reduced motion")
+	}
+}
+
+func TestTheDownedBodySitsInBothViews(t *testing.T) {
+	g, _ := sparrer()
+	g.sparUI.clock.now = 20
+	state(g, 1, proto.SparFight, 1, 3, 20)
+	g.hear([]proto.Event{proto.Player{Who: me + 1, Name: "Keeper", Pos: [3]float64{100, 8, 100}}})
+	g.hear([]proto.Event{proto.Downed{Who: me, At: 20, UpAt: 23}, proto.Downed{Who: me + 1, At: 20, UpAt: 23}})
+	g.sparPass(1)
+	stand := pose.Pose{Body: pose.Standard, Hips: pose.Standard.HipHeight()}
+	if p := g.ownPose(stand); math.Abs(stand.Hips-p.Hips-downDrop) > 1e-9 {
+		t.Errorf("the own body's hips are %v", p.Hips)
+	}
+	if p := g.otherPose(me+1, stand); math.Abs(stand.Hips-p.Hips-downDrop) > 1e-9 {
+		t.Errorf("the friend's hips are %v", p.Hips)
+	}
+	if p := g.otherPose(me+2, stand); p != stand {
+		t.Error("a player who is not down sits")
+	}
+	// In first person the view lowers with the body.
+	g.eye = [3]float64{100, 10, 100}
+	g.aim()
+	if math.Abs(float64(g.cam.Y)-(10-downDrop)) > 1e-5 {
+		t.Errorf("the first-person view is at %v", g.cam.Y)
+	}
+	g.hear([]proto.Event{proto.Up{Who: me, Pos: [3]float64{proto.SparX + 2.5, 8, proto.SparZ}, Health: 50}})
+	g.sparPass(downOut)
+	if g.downDrop() != 0 || g.ownPose(stand) != stand {
+		t.Error("the body is still down after getting up")
 	}
 }

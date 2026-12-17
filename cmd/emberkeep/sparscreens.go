@@ -491,9 +491,9 @@ func (g *game) sparDowned(e proto.Downed) {
 	}
 	if e.Who != me {
 		if s.fallen == nil {
-			s.fallen = map[int]bool{}
+			s.fallen = map[int]*fall{}
 		}
-		s.fallen[e.Who] = true
+		s.fallen[e.Who] = &fall{down: at}
 		return
 	}
 	s.downed, s.wasDowned, s.downAt, s.upAt, s.streak = true, true, at, 0, 0
@@ -507,8 +507,8 @@ func (g *game) sparUp(e proto.Up) {
 		return
 	}
 	if e.Who != me {
-		if g.spar != nil {
-			delete(g.spar.fallen, e.Who)
+		if f := g.spar.fallenOf(e.Who); f != nil && !f.rising {
+			f.up, f.rising = g.sparUI.clock.now, true // the body gets up, then the entry goes
 		}
 		if o := g.others[e.Who]; o != nil {
 			o.pos, o.yaw = e.Pos, e.Yaw
@@ -605,6 +605,11 @@ func (g *game) sparPass(dt float64) {
 		return
 	}
 	s.pass(dt)
+	for who, f := range s.fallen {
+		if f.rising && g.sparUI.clock.now >= f.up+downOut {
+			delete(s.fallen, who)
+		}
+	}
 	if s.filling && g.sparUI.clock.now >= s.fillAt {
 		s.filling = false
 		s.waves.fill(s.fillTo)
@@ -979,10 +984,10 @@ func (s *scene) drawFallen(g *game, cam *flycam.Camera) {
 	}
 	k := s.hud
 	lens := sparLens(cam)
-	for who := range g.spar.fallen {
+	for who, f := range g.spar.fallen {
 		o := g.others[who]
-		if o == nil {
-			continue
+		if o == nil || f.rising {
+			continue // the mark goes as soon as the friend is up
 		}
 		top := [3]float64{o.shown[0], o.shown[1] + physics.Height + 0.5, o.shown[2]}
 		if !fallenMark(cam, top) {

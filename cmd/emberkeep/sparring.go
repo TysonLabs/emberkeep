@@ -37,10 +37,10 @@ type sparring struct {
 	downed        bool
 	wasDowned     bool
 	downAt, upAt  float64
-	fallen        map[int]bool // the other players who are down
-	streak        int          // clean dodges since the player was last hurt
-	plusAt        float64      // the last clean dodge, for "+1"
-	niceAt        float64      // the last "Nice moves!"
+	fallen        map[int]*fall // the other players who are down, or getting up
+	streak        int           // clean dodges since the player was last hurt
+	plusAt        float64       // the last clean dodge, for "+1"
+	niceAt        float64       // the last "Nice moves!"
 	plused, niced bool
 	result        sparResult
 }

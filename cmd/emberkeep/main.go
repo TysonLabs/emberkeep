@@ -407,6 +407,9 @@ func (g *game) aim() {
 		reach := view.Reach(g.valley, at, back, boomLength)
 		at = [3]float64{at[0] + back[0]*reach, at[1] + back[1]*reach, at[2] + back[2]*reach}
 	}
+	if !g.third {
+		at[1] -= g.downDrop() // the view sits down with the body
+	}
 	g.cam.X, g.cam.Y, g.cam.Z = float32(at[0]), float32(at[1]), float32(at[2])
 }
 
@@ -457,7 +460,7 @@ func (g *game) figure() *figure.Figure {
 		Y:     float32(feet),
 		Z:     float32(g.eye[2]),
 		Yaw:   float32(g.turned),
-		Pose:  g.anim.Pose(),
+		Pose:  g.ownPose(g.anim.Pose()),
 		Sun:   g.sun,
 		Main:  main,
 		Off:   off,
