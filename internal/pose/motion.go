@@ -16,6 +16,9 @@ type Motion struct {
 	Still int
 	// Through is set for a movement that Input.Roll carries from start to
 	// end, such as a dodge roll: to watch it, Roll must go from 0 to 1.
+	// With an action over it, the roll starts as the action's strike
+	// does (RollFrom) and takes RollTime, so the tuck is seen taking the
+	// action over.
 	Through bool
 	// Act is the action the body does while it is watched, if any. It is
 	// watched from its start to its end.
@@ -35,6 +38,21 @@ type Motion struct {
 	// Spin turns the body where it stands, in radians a second: Loop turns
 	// Input.Facing by it. For a tool, to see the feet planted.
 	Spin float64
+}
+
+// RollTime is how long a dodge roll takes when an action is shown over
+// one, in seconds: as long as the game's roll (internal/physics).
+const RollTime = 0.42
+
+// RollFrom is when the dodge roll starts in a preview of an action over
+// one, in seconds from the action's start: as its strike starts, or a
+// third of the way through a clip that does not hit. The roll takes the
+// action over there (issue #202).
+func RollFrom(act *Action) float64 {
+	if act.NoHit {
+		return act.Length() / 3
+	}
+	return act.WindUp
 }
 
 // chainHold is how long a movement with neither an action nor a stance
@@ -264,7 +282,7 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)
 			a.Advance(in, StrikeFrame)
 		} else if times != nil {
 			if i > 0 {
-				if m.Through { // an action over a dodge roll: the roll goes with the action
+				if m.Through { // an action over a dodge roll: the roll starts during the action
 					a.passRolling(m, times[i-1], times[i])
 				} else {
 					a.pass(in, times[i]-times[i-1])
@@ -390,15 +408,18 @@ func (m Motion) loopAt(t float64) Input {
 }
 
 // partInput is what the body does a time into the movement's own part,
-// in seconds: Then, with an action over a dodge roll rolling from the
-// action's start to its end.
+// in seconds: Then, with an action over a dodge roll rolling from
+// RollFrom for RollTime, within the action.
 func (m Motion) partInput(at float64) Input {
 	in := m.Then
 	if m.Through {
 		in.Roll = 0
-		if m.Act != nil && at < m.Act.Length() {
-			in.Roll = clamp(at/m.Act.Length(), 0, 1)
-		} else if m.Act == nil {
+		if m.Act != nil {
+			from := RollFrom(m.Act)
+			if at > from && at < from+RollTime && at < m.Act.Length() {
+				in.Roll = clamp((at-from)/RollTime, 1e-9, 1)
+			}
+		} else {
 			in.Roll = clamp(at/chainHold, 0, 1)
 		}
 	}
@@ -483,7 +504,7 @@ func (a *Animator) passChain(m Motion, t *float64, to float64, started *bool) {
 
 // passRolling moves an action over a dodge roll on from one time to
 // another, in seconds from the action's start, a frame at a time, with
-// the roll going with the action.
+// the roll starting during the action (partInput).
 func (a *Animator) passRolling(m Motion, from, to float64) {
 	for t := from; t < to-1e-12; {
 		step := math.Min(StrikeFrame, to-t)

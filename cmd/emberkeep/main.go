@@ -728,7 +728,9 @@ func (g *game) animate(dt float64) {
 			if shape != nil && len(shape.Squares) > 0 {
 				g.glow(impact.Ground, middle(shape))
 			}
-		} else if g.player.OnGround {
+		} else if g.player.OnGround && !g.anim.Tucked() {
+			// A swing a dodge roll took over lands its hit, but its blade
+			// is tucked: it chips no ground (#202).
 			g.swingLands(g.blowSeed, g.player.Pos, g.turned, g.ownBody())
 		}
 	}

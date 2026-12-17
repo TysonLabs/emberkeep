@@ -237,3 +237,24 @@ func TestTheSwingPreviewLaysItsTrail(t *testing.T) {
 		t.Errorf("a slam lays %d pieces of trail", n)
 	}
 }
+
+// Over a dodge roll (-base dodge) the swing's trail stops with the tuck,
+// and the tucked blade throws no chip (#202). The roll starts as the
+// strike does, before the trail's first piece.
+func TestTheSwingPreviewOverARollLaysNoTrail(t *testing.T) {
+	m := &figure.Shapes()[0]
+	fx := preview{on: true, block: world.Sand, blade: bladeOf(m, m.Weapon)}
+	r := newClipWith(pose.Motions["slash"].OnBase(pose.Motions["roll"]), pose.Standard, fx)
+	at := r.at(pose.Slash.HitTime() + 0.02)
+	if n := at.trail.Pieces(); n != 0 {
+		t.Errorf("%d pieces of trail in the tucked swing", n)
+	}
+	if n, ps := 0, at.thrown.Pieces(); len(ps) != 5 { // the roll's own 3 puffs at its start and 2 at its end
+		for _, p := range ps {
+			if p.Kind != "dust" {
+				n++
+			}
+		}
+		t.Errorf("%d pieces, %d of them not the roll's dust: the tucked blade threw a chip", len(ps), n)
+	}
+}

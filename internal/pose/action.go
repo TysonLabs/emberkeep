@@ -194,6 +194,14 @@ func (a *Animator) Start(act *Action) bool {
 	case !act.NoHit && !(act.WindUp > 0 && act.Strike > 0 && act.Recover > 0):
 		return false
 	}
+	if a.tucked != nil {
+		// The action a roll took over is not seen: the new one fades in
+		// from the movement alone, not from that action.
+		if a.fade.from == a.tucked {
+			a.fade.from = nil
+		}
+		a.tucked, a.tuckW, a.tuckFor = nil, 0, 0
+	}
 	a.fadeInto(act)
 	a.act, a.actAt = act, 0
 	return true
@@ -285,6 +293,18 @@ func (a *Animator) overlay(p *Pose, move float64) {
 			for side := range a.fp {
 				for c := range a.fp[side] {
 					a.fp[side][c] = outOff[side][c] + (a.fp[side][c]-outOff[side][c])*k
+				}
+			}
+		}
+	}
+	// A dodge roll takes the action over (issue #202): the body blends
+	// from the action to what is under it, joints and placement alike.
+	if h := a.tuckShare(); h > 0 {
+		mixFrom(p, &under, 1-h)
+		if a.fp != nil {
+			for side := range a.fp {
+				for c := range a.fp[side] {
+					a.fp[side][c] = underOff[side][c] + (a.fp[side][c]-underOff[side][c])*(1-h)
 				}
 			}
 		}

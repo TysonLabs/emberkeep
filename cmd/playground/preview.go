@@ -182,7 +182,7 @@ func (p preview) hit(m impact.Move, at [3]float64) impact.Hit {
 // dummy if the blow reaches it.
 func (p preview) land(mo *moment, act *pose.Action) {
 	p.dangerNow = act.HitTime()
-	if !heavy(act) {
+	if !heavy(act) && !mo.anim.Tucked() { // a tucked blade chips no ground (#202)
 		h := p.hit(impact.MoveSwing, [3]float64{})
 		if p.blade != nil {
 			if _, tip, ok := p.blade(mo.anim.Pose()); ok {

@@ -137,11 +137,12 @@ func (c *clip) advance(mo *moment, at, dt float64) {
 			c.fx.dodge(mo, false)
 		}
 	}
-	// The swing lays its trail from its blade (#204).
+	// The swing lays its trail from its blade (#204), and stops with the
+	// tuck of a dodge roll that takes it over (#202).
 	if c.fx.blade != nil {
 		act, _, _, since := mo.anim.Acting()
 		low, tip, ok := c.fx.blade(mo.anim.Pose())
-		mo.trail.Follow(dt, ok && act != nil && !heavy(act) && act.ShowsHit() && impact.TrailLays(since), low, tip)
+		mo.trail.Follow(dt, ok && act != nil && !heavy(act) && act.ShowsHit() && impact.TrailLays(since) && !mo.anim.Tucked(), low, tip)
 	}
 	mo.thrown.Pass(dt)
 	mo.glows.Pass(dt)

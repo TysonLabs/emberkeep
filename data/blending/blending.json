@@ -32,6 +32,7 @@
     {"from": "*", "to": "ready", "ms": 120},
     {"from": "*", "to": "stand", "ms": 120},
     {"from": "*", "to": "walk", "ms": 120},
+    {"from": "*", "to": "roll", "ms": 80},
     {"from": "ready", "to": "walk", "ms": 150},
     {"from": "walk", "to": "ready", "ms": 150},
     {"from": "slash", "to": "slash", "ms": 100},
