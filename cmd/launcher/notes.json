@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.4.0",
+    "date": "2026-12-17",
+    "title": "Sparring is here!",
+    "new": [
+      "Try Sparring at the training grounds! Step into the gold ring, press T, and face three waves of creatures.",
+      "Meet the Sproutling, a bouncy little sprout that hops at you, and the Cinderhound, which crouches and then lunges.",
+      "Watch the ground: orange shapes fill up to show where a creature will strike. Step out before they are full!",
+      "When a creature is dizzy, stars circle over its head. That is your moment to hit back!",
+      "Play with up to four friends. More friends means more Sproutlings."
+    ],
+    "better": [
+      "Roll out of an attack for a clean dodge, and earn up to three embers at the end.",
+      "If you run out of health, you just sit down for a moment and get back up. There is no losing in Sparring.",
+      "The action bar text is bigger and easier to read, and the Swing slot has a new sword picture."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: everyone must update to 0.4.0 to play together, and servers must update too. With Reduced motion on, banners fade without sliding and nothing sways."
+  },
+  {
     "version": "0.3.1",
     "date": "2026-12-16",
     "title": "See the world through your hero's eyes!",

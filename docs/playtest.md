@@ -14,7 +14,10 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
-## What to try in 0.3.1
+## What to try in 0.4.0
+
+**Sparring** is the main thing to try: see "How to try Sparring" below.
+Also check, from 0.3.1:
 
 - **First person.** Settings, Camera view, First person; or press V. Check
   that the arms, the sword and the shield look right standing still,
@@ -54,6 +57,10 @@ a server (see "Sparring" in [the UI standards](ui.md)).
 - During the run: check the "Wave N" banners, the wave dots, the
   clean-dodge counter with its "+1" and "Nice moves!", and that "[T]"
   shows no prompt and does nothing.
+- The creatures: Sproutlings hop at you (a circle fills on the ground
+  where they will land), and the Cinderhound circles, crouches and lunges
+  (a long strip fills). Step out before the shape is full. When stars
+  circle over a creature, it is open: hit it.
 - Let a creature take all your health. "Up you get!" shows, you sit
   down (a placeholder pose), you cannot move or swing, and you get up on the edge of the ring with half health.
   In co-op, your friends see you sit, with a heart and your name over you.
