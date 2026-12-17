@@ -117,6 +117,12 @@ type Pose struct {
 	// for the weapon hand.
 	GripTwist [2]float64
 	GripL     float64
+	// BladeEdge spins what the weapon hand holds about its own length
+	// (#220): the blade keeps its aim and the fist stays where it is; only
+	// the way the edge faces turns. Positive turns the edge out to the
+	// arm's side while the blade points ahead and the edge faces down. 0
+	// in every pose a clip does not key.
+	BladeEdge float64
 
 	// Tumble is how far the whole body has turned forwards, head first,
 	// about its middle: a dodge roll goes from 0 to a full turn.

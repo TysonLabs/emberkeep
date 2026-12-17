@@ -294,7 +294,7 @@ func TestRigV2JointsAreKeyedAndSaved(t *testing.T) {
 	devData = d
 	t.Cleanup(func() { devData = nil })
 
-	set := map[string]float64{"WristRoll": -65, "WristBend": 30, "ChestTwist": -20, "ShoulderFwdR": 15, "ForearmRoll": -40, "AutoBendOff": 1}
+	set := map[string]float64{"WristRoll": -65, "WristBend": 30, "ChestTwist": -20, "ShoulderFwdR": 15, "ForearmRoll": -40, "AutoBendOff": 1, "BladeEdgeR": 150}
 	for name, val := range set {
 		joints[pose.JointNamed(name)].set(&v.posed.pose, val)
 	}
@@ -304,6 +304,7 @@ func TestRigV2JointsAreKeyedAndSaved(t *testing.T) {
 	}
 	v.toggleTrack() // the first-person block
 	joints[pose.JointNamed("WristRoll")].set(&v.posed.pose, 25)
+	joints[pose.JointNamed("BladeEdgeR")].set(&v.posed.pose, -120)
 	v.keyPose()
 	if v.ed.noteBad {
 		t.Fatalf("refused in first person: %s", v.ed.note)
@@ -334,14 +335,17 @@ func TestRigV2JointsAreKeyedAndSaved(t *testing.T) {
 			t.Errorf("%s saved as %v, %v; want %v", name, got, ok, want)
 		}
 	}
-	found := false
+	found, edge := false, false
 	for _, k := range a.FP {
 		if got, ok := k.Value(pose.JointNamed("WristRoll")); ok && got == 25 {
 			found = true
 		}
+		if got, ok := k.Value(pose.JointNamed("BladeEdgeR")); ok && math.Abs(got+120) < 1e-9 {
+			edge = true
+		}
 	}
-	if !found {
-		t.Error("the first-person WristRoll was not saved")
+	if !found || !edge {
+		t.Errorf("the first-person WristRoll (%v) or BladeEdgeR (%v) was not saved", found, edge)
 	}
 	if !strings.Contains(string(file), `"WristRoll": -65`) {
 		t.Errorf("the file does not name WristRoll:\n%s", file)
