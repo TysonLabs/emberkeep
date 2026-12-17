@@ -98,3 +98,7 @@ Tyson approved filing every tooling ask from the design tooling comparison ([Pag
 | 11 | VFX sliders for `emitters.json` and `marks.json` | [comment on #207](https://github.com/TysonLabs/emberkeep/issues/207#issuecomment-7808937689) |
 | 12 | Effect event list and timeline | [comment on #207](https://github.com/TysonLabs/emberkeep/issues/207#issuecomment-7808937689) |
 | 13 | Sound events on animation clips (later, low priority) | [comment on #189](https://github.com/TysonLabs/emberkeep/issues/189#issuecomment-7808938226) |
+
+## Tooling boundary proposal (Dec 17, 2026)
+
+- [#221](https://github.com/TysonLabs/emberkeep/issues/221): keep the playground in this repo, with its own build target, an import boundary check, versioned data schemas with validation in CI, and docs/tooling.md. Revisit a standalone repo when a second game uses the engine, modders need the tools, or the tools need their own release schedule. Approved for filing by Tyson.
