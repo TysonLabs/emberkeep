@@ -72,7 +72,8 @@ func Load(creatures fs.FS, modelsWhere string, clips fs.FS, clipsWhere string) (
 }
 
 // link gives each kind the attack the game plays from one of its clips.
-func link(kinds []*Kind) error {
+// clipsWhere names the clips folder in errors.
+func link(kinds []*Kind, clipsWhere string) error {
 	for _, ac := range attackClips {
 		var k *Kind
 		for _, kind := range kinds {
@@ -83,12 +84,13 @@ func link(kinds []*Kind) error {
 		if k == nil {
 			return fmt.Errorf("there is no creature %s for the attack %q", ac.folder, ac.attack.Name)
 		}
+		file := path.Join(clipsWhere, ac.folder, ac.clip+".json")
 		c := k.Clips[ac.clip]
 		if c == nil {
-			return fmt.Errorf("%s has no clip %s.json for its attack %q", ac.folder, ac.clip, ac.attack.Name)
+			return fmt.Errorf("%s: no clip for the attack %q", file, ac.attack.Name)
 		}
 		if err := k.arm(ac.attack, c); err != nil {
-			return fmt.Errorf("%s: %w", ac.folder, err)
+			return fmt.Errorf("%s: %w", file, err)
 		}
 		if err := k.Check(); err != nil {
 			return err
@@ -112,7 +114,7 @@ func BuiltIn() ([]*Kind, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := link(kinds); err != nil {
+	if err := link(kinds, "data/animation"); err != nil {
 		return nil, err
 	}
 	return kinds, nil

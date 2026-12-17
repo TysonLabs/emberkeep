@@ -621,8 +621,9 @@ a sparring run (see "Creature cues" in [ui.md](ui.md)).
   lamp light on a character yet, so the playground has none.
 - It shows characters, the items they hold, and creatures. Blocks and
   decorations are not in it yet.
-- A creature is built into the program. It cannot be made in a voxel editor
-  yet, as a character can.
+- A creature's voxel parts can be made in an editor, but its source files are
+  built into the program. The playground does not load creatures from
+  `-models` or reload them while it is running; rebuild it to see a change.
 - An item is a weapon or a shield. Armour is still part of a character's
   body: a helmet cannot be moved to another character yet.
 - It needs a graphics card and a desktop session, as the game does. For a

@@ -125,6 +125,31 @@ func TestTheAttacksComeFromTheirClips(t *testing.T) {
 	}
 }
 
+// A mistake checked only when a clip is made into an attack still names
+// the clip file. ReadClip accepts this hit because it is inside the strike;
+// linking rejects it because a creature's attack lands as its wind-up ends.
+func TestAnAttackLinkErrorNamesTheClipFile(t *testing.T) {
+	kinds, err := BuiltIn()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range kinds {
+		if k.Folder != "cinderhound" {
+			continue
+		}
+		file := strings.Replace(string(k.WriteClip(k.AttackClip)), `"hit_ms": 800`, `"hit_ms": 900`, 1)
+		clip, err := k.ReadClip("lunge.json", []byte(file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		k.Clips["lunge"] = clip
+	}
+	err = link(kinds, "data/animation")
+	if err == nil || !strings.HasPrefix(err.Error(), "data/animation/cinderhound/lunge.json: ") || !strings.Contains(err.Error(), "hit_ms is windup_ms") {
+		t.Errorf("an attack-specific clip mistake: %v", err)
+	}
+}
+
 // The hit lands at the end of the wind-up, and the pose there is the hit
 // key's.
 func TestTheHitKeyIsTheClips(t *testing.T) {
