@@ -18,6 +18,7 @@ import (
 	"math"
 	"sort"
 
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
 )
@@ -56,11 +57,36 @@ type Kind struct {
 	// Trot is the speed at which the walk has become a run, in blocks a
 	// second, and Stride is how far a full stride carries it at a walk.
 	Trot, Stride float64
-	// Bite is the creature's attack, or nil for none: it draws back, snaps
-	// forwards with its jaw open, and recovers. It is an action as a
-	// person's slash is, so one piece of code judges every hit. Its Reach
-	// is from the middle of the body.
-	Bite *pose.Action
+	// Over is where the open cue's stars circle: how far ahead of the
+	// creature's middle and how high above the ground, in blocks.
+	Over [2]float64
+
+	// Attack is the creature's attack in a sparring run, or nil for none,
+	// and Keys are how its body moves through it. Act is the attack's
+	// timeline as an action, for showing it moment by moment: the wind-up
+	// up to the hit, then the open time, then the recovery. Set all three
+	// with arm.
+	Attack *Attack
+	Keys   *Keys
+	Act    *pose.Action
+}
+
+// arm gives a kind its attack and the keys of its body through it.
+func (k *Kind) arm(a *Attack, ks *Keys) {
+	k.Attack, k.Keys = a, ks
+	ks.compile(k)
+	// Its reach is the far edge of its ground, ahead of the creature, so
+	// that a sheet of moments finds the hit. The server judges a hit with
+	// the Attack's Area, not with this.
+	reach, wide := a.Length, a.Width
+	if a.Form == combat.Circle {
+		reach, wide = a.Path[len(a.Path)-1].Forward+a.Radius, 2*a.Radius
+	}
+	k.Act = &pose.Action{
+		Name:   a.Name,
+		WindUp: a.WindUp, Strike: a.OpenEnd - a.WindUp, Recover: a.RecoverEnd - a.OpenEnd,
+		Hit: a.WindUp, Reach: reach, Wide: wide,
+	}
 }
 
 // Check says what is wrong with a kind, if anything: every bone it names
@@ -105,8 +131,19 @@ func (k *Kind) Check() error {
 	if !(k.Stand > 0 && k.Trot > 0 && k.Stride > 0 && k.Long > 0 && k.Tall > 0 && k.Wide > 0) {
 		return fmt.Errorf("creature %q: its sizes and speeds must be above zero", k.Name)
 	}
-	if b := k.Bite; b != nil && !(b.WindUp > 0 && b.Strike > 0 && b.Recover > 0) {
-		return fmt.Errorf("creature %q: each part of its bite must take some time", k.Name)
+	if (k.Attack == nil) != (k.Keys == nil) || (k.Attack == nil) != (k.Act == nil) {
+		return fmt.Errorf("creature %q: an attack needs its keys, and keys their attack", k.Name)
+	}
+	if k.Attack != nil {
+		if err := k.Attack.Check(); err != nil {
+			return fmt.Errorf("creature %q: %w", k.Name, err)
+		}
+		if err := k.Keys.check(k, k.Attack); err != nil {
+			return err
+		}
+		if len(k.Keys.vals) != len(k.Keys.List) {
+			return fmt.Errorf("creature %q: its keys were not worked out: give the attack with arm", k.Name)
+		}
 	}
 	return nil
 }
@@ -127,8 +164,13 @@ type Animator struct {
 	moving float64 // 0 standing, 1 striding
 	turn   float64 // smoothed turning
 	breath float64 // radians through a breath
-	biting bool
-	biteAt float64 // seconds since the bite began
+
+	attacking bool
+	attackAt  float64 // seconds since the wind-up began
+	// toArea is how far the middle of the attack's ground was when the
+	// wind-up began: how far a leap goes. 0 takes the leap the Path is
+	// drawn for.
+	toArea float64
 }
 
 // Tuning. Rates are per second.
@@ -164,9 +206,9 @@ func (a *Animator) Advance(in Input, dt float64) {
 	}
 	a.phase = math.Mod(a.phase+back*a.speed/stride*dt+1, 1)
 	a.breath = math.Mod(a.breath+breathRate*(1+1.5*a.run())*dt, 2*math.Pi)
-	if a.biting {
-		if a.biteAt += dt; a.biteAt >= k.Bite.Length() {
-			a.biting = false
+	if a.attacking {
+		if a.attackAt += dt; a.attackAt >= k.Attack.RecoverEnd {
+			a.attacking = false
 		}
 	}
 }
@@ -174,43 +216,59 @@ func (a *Animator) Advance(in Input, dt float64) {
 // run is how much of the stride is a run and not a walk, from 0 to 1.
 func (a *Animator) run() float64 { return clamp(a.speed/a.Kind.Trot-0.5, 0, 1) }
 
-// StartBite begins the creature's attack. It says no when one is going, or
-// the kind has none.
-func (a *Animator) StartBite() bool {
-	if a.Kind == nil || a.biting || a.Kind.Bite == nil || a.Kind.Bite.Length() <= 0 {
+// StartAttack begins the creature's attack, as if its wind-up began now.
+// It says no when one is going, or the kind has none.
+func (a *Animator) StartAttack() bool {
+	if a.Kind == nil || a.attacking || a.Kind.Attack == nil {
 		return false
 	}
-	a.biting, a.biteAt = true, 0
+	a.attacking, a.attackAt, a.toArea = true, 0, 0
 	return true
 }
 
-// Biting gives the bite that is going, or nil, the part of it the creature
-// is in, and how long since it began.
-func (a *Animator) Biting() (bite *pose.Action, phase pose.Phase, since float64) {
-	if !a.biting {
-		return nil, pose.Idle, 0
+// AttackAt puts the creature since seconds into its attack, for a game
+// that follows the server's clock. toArea is how far the middle of the
+// attack's ground was from the creature's middle when the wind-up began.
+// A time outside the attack ends it.
+func (a *Animator) AttackAt(since, toArea float64) {
+	if a.Kind == nil || a.Kind.Attack == nil || !(since >= 0 && since < a.Kind.Attack.RecoverEnd) {
+		a.attacking = false
+		return
 	}
-	return a.Kind.Bite, a.Kind.Bite.PhaseAt(a.biteAt), a.biteAt
+	a.attacking, a.attackAt = true, since
+	if toArea >= 0 && !math.IsInf(toArea, 0) {
+		a.toArea = toArea
+	}
 }
 
-// lunge is how far the bite has thrown the creature forwards, from -1
-// (drawn back) to 1 (at full stretch), and how far its jaw is open, 0 to 1.
-func (a *Animator) lunge() (reach, jaw float64) {
-	if !a.biting {
+// Attacking gives the attack that is going as an action, or nil, the part
+// of it the creature is in, and how long since its wind-up began.
+func (a *Animator) Attacking() (act *pose.Action, phase pose.Phase, since float64) {
+	if !a.attacking {
+		return nil, pose.Idle, 0
+	}
+	return a.Kind.Act, a.Kind.Act.PhaseAt(a.attackAt), a.attackAt
+}
+
+// Squash is how far the attack squashes or stretches the whole body, up
+// and down about the ground: 1 when it does not.
+func (a *Animator) Squash() float64 {
+	if !a.attacking {
+		return 1
+	}
+	_, _, squash := a.Kind.Keys.sample(a.attackAt, nil)
+	return squash
+}
+
+// Stars gives how much the open cue's stars show, 0 to 1, and how far
+// round they have gone, in turns, from the attack's own times.
+func (a *Animator) Stars() (show, turn float64) {
+	if !a.attacking {
 		return 0, 0
 	}
-	b, t := a.Kind.Bite, a.biteAt
-	ease := func(x float64) float64 { x = clamp(x, 0, 1); return x * x * (3 - 2*x) }
-	switch {
-	case t < b.WindUp:
-		u := ease(t / b.WindUp)
-		return -0.6 * u, 0.5 * u
-	case t < b.WindUp+b.Strike:
-		u := ease((t - b.WindUp) / b.Strike)
-		return -0.6 + 1.6*u, 0.5 + 0.5*u
-	}
-	u := ease((t - b.WindUp - b.Strike) / b.Recover)
-	return 1 - u, math.Max(0, 1-2.5*u) // the jaw snaps shut first
+	at := a.Kind.Attack
+	since := a.attackAt - at.WindUp
+	return StarsShow(since, a.attackAt-at.OpenEnd), math.Max(0, since) / StarsTurn
 }
 
 // Stance gives how far each bone is turned, and how high the rig's root is
@@ -224,30 +282,32 @@ func (a *Animator) Stance(s rig.Stance) (rig.Stance, float64) {
 	}
 	s = s[:n]
 	clear(s)
+	if a.attacking {
+		s, height, _ := k.Keys.sample(a.attackAt, s)
+		return s, k.Stand + height - k.Keys.Rest
+	}
 	run := a.run()
-	reach, jaw := a.lunge()
 	size := (swing + gallopMore*run) * a.moving
 	for _, l := range k.Legs {
 		at := l.Walk + (l.Gallop-l.Walk)*run
 		p := 2 * math.Pi * (a.phase - at)
 		// The leg swings forwards through the air and back along the ground.
-		s[l.Upper] = rig.Turns{{Axis: rig.Pitch, Angle: l.Rest[0] + size*math.Sin(p) - 0.25*reach}}
+		s[l.Upper] = rig.Turns{{Axis: rig.Pitch, Angle: l.Rest[0] + size*math.Sin(p)}}
 		// It folds while it is coming forwards.
 		lift := math.Max(0, math.Cos(p)) * a.moving
-		s[l.Lower] = rig.Turns{{Axis: rig.Pitch, Angle: l.Rest[1] - l.Fold*(fold*lift*(0.6+0.4*run)+0.3*math.Max(0, -reach))}}
+		s[l.Lower] = rig.Turns{{Axis: rig.Pitch, Angle: l.Rest[1] - l.Fold*fold*lift*(0.6+0.4*run)}}
 	}
 	breathe := 0.5 - 0.5*math.Cos(a.breath)
-	// The trunk rocks a little at a run, bends into a turn, and is thrown
-	// forwards by a bite.
+	// The trunk rocks a little at a run, and bends into a turn.
 	rock := 0.07 * run * a.moving * math.Sin(4*math.Pi*a.phase)
-	s[k.Body] = rig.Turns{{Axis: rig.Pitch, Angle: rock - 0.10*reach}, {Axis: rig.Yaw, Angle: 0.12 * a.turn}}
+	s[k.Body] = rig.Turns{{Axis: rig.Pitch, Angle: rock}, {Axis: rig.Yaw, Angle: 0.12 * a.turn}}
 	if k.Head >= 0 {
 		nod := 0.05*math.Sin(4*math.Pi*a.phase)*a.moving + 0.03*breathe
-		s[k.Head] = rig.Turns{{Axis: rig.Yaw, Angle: 0.22 * a.turn}, {Axis: rig.Pitch, Angle: nod + 0.30*math.Max(0, -reach) - 0.18*math.Max(0, reach)}}
+		s[k.Head] = rig.Turns{{Axis: rig.Yaw, Angle: 0.22 * a.turn}, {Axis: rig.Pitch, Angle: nod}}
 	}
 	if k.Jaw >= 0 {
 		pant := 0.10 * breathe * (0.3 + 0.7*run)
-		s[k.Jaw] = rig.Turns{{Axis: rig.Pitch, Angle: -(pant + 0.75*jaw)}}
+		s[k.Jaw] = rig.Turns{{Axis: rig.Pitch, Angle: -pant}}
 	}
 	for i, t := range k.Tail {
 		// The tail streams out at a run and sways behind a walk; each bone
@@ -259,30 +319,38 @@ func (a *Animator) Stance(s rig.Stance) (rig.Stance, float64) {
 		}
 		s[t] = rig.Turns{{Axis: rig.Yaw, Angle: sway - 0.3*a.turn}, {Axis: rig.Pitch, Angle: -droop}}
 	}
-	lift := k.Stand + bob*a.moving*(0.4+0.6*run)*math.Sin(4*math.Pi*a.phase) - 0.10*math.Max(0, -reach)*k.Stand
+	lift := k.Stand + bob*a.moving*(0.4+0.6*run)*math.Sin(4*math.Pi*a.phase)
 	return s, lift
 }
 
-// Shift is how far the bite throws the whole creature forwards, in blocks.
+// Shift is how far the attack has carried the creature's middle forwards,
+// in blocks: its Path, stretched for a leap to how far the ground was.
 func (a *Animator) Shift() float64 {
-	reach, _ := a.lunge()
-	return 0.35 * reach
+	if !a.attacking {
+		return 0
+	}
+	at := a.Kind.Attack
+	to := a.toArea
+	if to <= 0 {
+		to = at.Path[len(at.Path)-1].Forward
+	}
+	return at.Forward(a.attackAt, to)
 }
 
 // Motion is a movement of a creature to look at, by name.
 type Motion struct {
-	In   Input
-	Bite bool // it bites while it is watched, from start to end
+	In     Input
+	Attack bool // it attacks while it is watched, from start to end
 }
 
 // Motions are the movements every creature can be asked for by name. The
 // speeds are shares of the kind's Trot.
 var Motions = map[string]Motion{
-	"stand": {},
-	"walk":  {In: Input{Forward: 0.45}},
-	"run":   {In: Input{Forward: 1.6}},
-	"turn":  {In: Input{Forward: 0.45, Turn: 1.6}},
-	"bite":  {Bite: true},
+	"stand":  {},
+	"walk":   {In: Input{Forward: 0.45}},
+	"run":    {In: Input{Forward: 1.6}},
+	"turn":   {In: Input{Forward: 0.45, Turn: 1.6}},
+	"attack": {Attack: true},
 }
 
 // MotionNames returns the names of the Motions, in order.
@@ -321,40 +389,48 @@ func (a *Animator) pass(m Motion, time float64) {
 }
 
 // Strike puts the creature into a movement at a moment that shows it well
-// in one picture: for a bite, the moment the hit lands.
+// in one picture: for an attack, the moment the hit lands.
 func (a *Animator) Strike(m Motion) {
 	a.Settle(m)
-	if m.Bite && a.StartBite() {
-		a.pass(m, a.Kind.Bite.HitTime())
+	if m.Attack && a.StartAttack() {
+		a.pass(m, a.Kind.Attack.WindUp)
+		a.attackAt = a.Kind.Attack.WindUp // exactly, whatever the frames add up to
 	}
 }
 
-// At puts the creature into a movement at a time: for a bite, that long
-// after the bite began, so one moment of it can be pictured.
+// At puts the creature into a movement at a time: for an attack, that
+// long after its wind-up began, so one moment of it can be pictured.
 func (a *Animator) At(m Motion, t float64) {
 	k := a.Kind
 	*a = Animator{Kind: k}
 	a.Settle(m)
-	if m.Bite && a.StartBite() {
+	if m.Attack && a.StartAttack() {
 		a.pass(m, math.Max(0, t))
+		if a.attacking {
+			a.attackAt = math.Max(0, t)
+		}
 	}
 }
 
 // Watch settles the creature into a movement and calls see at each of n
-// moments, every seconds apart. A bite is watched from its start to just
-// before its end, whatever every is, and one moment is when its hit lands.
+// moments, every seconds apart. An attack is watched from its start to
+// just before its end, whatever every is, and one moment is when its hit
+// lands.
 func (a *Animator) Watch(m Motion, n int, every float64, see func(i int)) {
 	a.Settle(m)
 	every = math.Max(every, frame)
 	var times []float64
-	if m.Bite && a.StartBite() {
-		times = a.Kind.Bite.Moments(n)
+	if m.Attack && a.StartAttack() {
+		times = a.Kind.Act.Moments(n)
 	}
 	for i := 0; i < n; i++ {
 		switch {
 		case i == 0:
 		case times != nil:
 			a.pass(m, times[i]-times[i-1])
+			if a.attacking {
+				a.attackAt = times[i]
+			}
 		default:
 			a.pass(m, every)
 		}
@@ -362,18 +438,18 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int)) {
 	}
 }
 
-// biteRest is how long a creature rests between bites when one is played
-// over and over, in seconds.
-const biteRest = 0.8
+// attackRest is how long a creature rests between attacks when one is
+// played over and over, in seconds.
+const attackRest = 0.8
 
 // Play moves a movement on by a time when it is played over and over. rest
-// is the caller's count of the seconds since the last bite ended; Play
+// is the caller's count of the seconds since the last attack ended; Play
 // gives it back.
 func (a *Animator) Play(m Motion, rest, dt float64) float64 {
-	if m.Bite && !a.biting {
-		if rest += dt; rest >= biteRest {
+	if m.Attack && !a.attacking {
+		if rest += dt; rest >= attackRest {
 			rest = 0
-			a.StartBite()
+			a.StartAttack()
 		}
 	}
 	a.Advance(a.input(m), dt)

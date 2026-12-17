@@ -56,6 +56,11 @@ func (e Ease) share(x float64) float64 {
 	return ease(x)
 }
 
+// Share is share for code outside the package, such as a creature's keys:
+// how far a value has moved from one key toward the next, a share x of
+// the time between them.
+func (e Ease) Share(x float64) float64 { return e.share(x) }
+
 // Key is the body at one moment of an action.
 type Key struct {
 	At   float64 // seconds from the start of the action
