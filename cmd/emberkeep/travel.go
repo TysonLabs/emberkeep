@@ -72,6 +72,20 @@ func (g *game) toggleMenu() {
 		g.closeMenu()
 		return
 	}
+	if g.at.realm == proto.Grounds && !g.busy() {
+		// Sparring (sparscreens.go): T does nothing during a run; in the
+		// ring it opens "Ready to spar?", and closes it again.
+		switch {
+		case g.spar != nil:
+			return
+		case g.sparUI.modal == modalReady || g.sparUI.modal == modalTeach:
+			g.sparClose()
+			return
+		case g.inRing():
+			g.sparOpen()
+			return
+		}
+	}
 	if !g.mayTravel() {
 		if g.at.realm == proto.Land && !g.busy() {
 			g.say("Stand beside your hearth to use it")
@@ -202,6 +216,23 @@ func (s *scene) noLand() {
 	rl.SetShaderValue(s.material.Shader, s.placedN, []float32{math.Float32frombits(0)}, rl.ShaderUniformInt)
 }
 
+// promptWord gives the word beside the T key cap: "Hearth" beside the
+// player's hearth, "Leave" in the training grounds, and "Spar" in the
+// Sparring ring. It is "" where T does nothing, and during a Sparring run,
+// where the prompt would cover the ground under the player's feet, where
+// telegraphs show.
+func (g *game) promptWord() string {
+	switch {
+	case !g.mayTravel() || g.at.realm == proto.Grounds && (g.spar != nil || g.sparUI.open()):
+		return ""
+	case g.inRing():
+		return "Spar"
+	case g.at.realm == proto.Grounds:
+		return "Leave"
+	}
+	return "Hearth"
+}
+
 // drawTravel draws what the hearth has to say: the key that opens the
 // menu, the menu, or that the player is on the way.
 func (s *scene) drawTravel(g *game) {
@@ -237,11 +268,8 @@ func (s *scene) drawTravel(g *game) {
 		if k.Button(ui.Rect{X: r.X + pad, Y: y, W: wide - 2*pad, H: ui.ButtonHeight}, "Close", ui.Quiet, true) {
 			g.closeMenu()
 		}
-	case g.mayTravel():
-		word := "Hearth"
-		if g.at.realm == proto.Grounds {
-			word = "Leave"
-		}
+	case g.promptWord() != "":
+		word := g.promptWord()
 		const h = 9 * ui.Grid
 		wide := 36 + k.Measure(word, ui.Body, ui.Strong) + 2*barPad
 		r := ui.PromptAbove(fightBandTop(k.H()), wide, k.W())

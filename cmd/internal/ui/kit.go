@@ -349,6 +349,14 @@ func buttonColours(kind Kind, s state) (body, edge, word color.RGBA) {
 // cannot be used is drawn plain and dim, whatever its kind, and never
 // reports true.
 func (k *Kit) Button(r Rect, label string, kind Kind, can bool) bool {
+	return k.ButtonArt(r, label, Heading, kind, can, 0, nil)
+}
+
+// ButtonArt draws a button whose label is of a size given, with a
+// picture before it, side across, that art draws in the colour of the
+// label (nil and 0 for none). The label and the picture are centred
+// together. It reports whether the button was used.
+func (k *Kit) ButtonArt(r Rect, label string, size Size, kind Kind, can bool, side float32, art func(box Rect, ink color.RGBA)) bool {
 	s, focused, used := k.part(r, can)
 	body, edge, word := buttonColours(kind, s)
 	switch s {
@@ -357,7 +365,42 @@ func (k *Kit) Button(r Rect, label string, kind Kind, can bool) bool {
 	}
 	k.fill(r, body)
 	k.line(r, BorderWidth, edge)
-	k.LabelIn(r, label, Heading, Strong, word)
+	if art == nil || side <= 0 {
+		k.LabelIn(r, label, size, Strong, word)
+	} else {
+		w := k.Measure(label, size, Strong)
+		x := r.X + (r.W-side-3*Grid-w)/2
+		ink := word
+		if s == disabled {
+			ink = faded(ink, 0.6)
+		}
+		art(Rect{x, r.Y + (r.H-side)/2, side, side}, ink)
+		k.Label(x+side+3*Grid, r.Y+(r.H-float32(size))/2, label, size, Strong, word)
+	}
+	if focused {
+		k.ring(r)
+	}
+	return used
+}
+
+// TextButton draws a button that is only words: gold, underlined with a
+// one-unit gold line, in the middle of its box, which is what the pointer
+// and the keyboard's ring use. It reports whether it was used.
+func (k *Kit) TextButton(r Rect, label string, size Size, can bool) bool {
+	s, focused, used := k.part(r, can)
+	ink := Gold
+	switch s {
+	case hovered:
+		ink = lit(Gold, 0.14)
+	case pressed:
+		r.Y++
+	case disabled:
+		ink = TextDim
+	}
+	w := k.Measure(label, size, Strong)
+	x, y := r.X+(r.W-w)/2, r.Y+(r.H-float32(size))/2
+	k.Label(x, y, label, size, Strong, ink)
+	rl.DrawRectangleRec(k.rec(Rect{x, y + float32(size) + 1, w, 1}), ink)
 	if focused {
 		k.ring(r)
 	}

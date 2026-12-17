@@ -12,14 +12,35 @@ import (
 
 // The HUD of Sparring, HearthKeeper's playtest slice (action bar v2,
 // #162): wave dots and a clean-dodge counter to the right of the fighting
-// bar, and no mode pill. No mode of the game has waves or counts clean
-// dodges yet, so nothing sets these but the -sparring picture; the parts
-// are ready for the mode that does. See "HUD" in docs/ui.md.
+// bar, and no mode pill. The server's Sparring events drive them
+// (sparscreens.go); -sparring shows them on a picture. See "HUD" in
+// docs/ui.md.
 
-// sparring is what a Sparring round shows on the HUD.
+// sparring is what the game shows of a Sparring run the player is in:
+// the HUD, the banners, the player being down, and the end screen. It is
+// nil outside a run.
 type sparring struct {
 	waves  waveTrack
 	dodges dodgeTally
+
+	run, phase, wave int // from the server's SparState
+	// The wave dot that fills when "Wave clear!" comes in: fillTo waves
+	// are cleared at fillAt, in this game's seconds.
+	fillAt  float64
+	fillTo  int
+	filling bool
+	banner  banner
+
+	// The player is down: since downAt, and up again at upAt (0 until
+	// then), in this game's seconds. downAt is 0 if they never were.
+	downed        bool
+	downAt, upAt  float64
+	fallen        map[int]bool // the other players who are down
+	streak        int          // clean dodges since the player was last hurt
+	plusAt        float64      // the last clean dodge, for "+1"
+	niceAt        float64      // the last "Nice moves!"
+	plused, niced bool
+	result        sparResult
 }
 
 // pass lets time pass for the pops.
@@ -28,15 +49,15 @@ func (s *sparring) pass(dt float64) {
 		return
 	}
 	s.waves.pop = max(0, s.waves.pop-dt)
-	s.dodges.pop = max(0, s.dodges.pop-dt)
+	s.dodges.since += dt
 }
 
-// The wave dots: 16 across, 8 apart, a cleared dot pops over 150 ms.
+// The wave dots: 16 across, 8 apart, a cleared dot pops over 200 ms.
 const (
 	waveDot    = 16
 	waveGap    = 8
 	waveDrop   = 8 // from the top of the slots to the top of the dots
-	wavePop    = 0.15
+	wavePop    = 0.2
 	wavePopMax = 1.25
 )
 
@@ -54,6 +75,15 @@ func (w *waveTrack) clear() {
 		w.cleared++
 		w.pop = wavePop
 	}
+}
+
+// fill marks n waves cleared. A wave newly cleared pops.
+func (w *waveTrack) fill(n int) {
+	n = max(0, min(n, w.total))
+	if n > w.cleared {
+		w.pop = wavePop
+	}
+	w.cleared = n
 }
 
 // dotLook is how one wave dot is drawn.
@@ -91,49 +121,54 @@ func (w waveTrack) dots(still bool) []dotLook {
 }
 
 // The clean-dodge counter: a pill 72 by 32; on a clean dodge it grows to
-// 78 by 36 with a gold edge, holds 250 ms and eases back over 150 ms.
+// 78 by 36 with a gold edge and a 28 gold count, and back, over 180 ms.
+// With reduced motion it does not grow, and the count is gold for 400 ms.
 const (
-	tallyDrop = 36 // from the top of the slots to the top of the pill
-	tallyWide = 72
-	tallyTall = 32
-	tallyGrow = 6 // how much wider it grows, and 4 taller
-	tallyHold = 0.25
-	tallyEase = 0.15
+	tallyDrop  = 36 // from the top of the slots to the top of the pill
+	tallyWide  = 72
+	tallyTall  = 32
+	tallyGrow  = 6 // how much wider it grows, and 4 taller
+	tallyPop   = 0.18
+	tallyStill = 0.4
 )
 
-// dodgeTally counts clean dodges, with the time left of the last one's
-// pop.
+// dodgeTally counts clean dodges, with the time since the last one, for
+// its pop.
 type dodgeTally struct {
-	n   int
-	pop float64
+	n       int
+	since   float64
+	popping bool
 }
 
 // add counts a clean dodge.
 func (d *dodgeTally) add() {
 	d.n++
-	d.pop = tallyHold + tallyEase
+	d.since = 0
+	d.popping = true
 }
 
 // look gives how much the pill has grown, from 0 to 1, and whether it is
-// gold: the edge and the count. With reduced motion (still) it does not
-// grow, and the count is gold for the same 400 ms.
+// gold: the edge and the count. It grows over the first half of the pop
+// and goes back over the second, with an ease-out. With reduced motion
+// (still) it does not grow, and the count is gold for 400 ms.
 func (d dodgeTally) look(still bool) (grown float32, gold bool) {
-	if d.pop <= 0 {
+	if !d.popping {
 		return 0, false
 	}
 	if still {
-		return 0, true
+		return 0, d.since < tallyStill
 	}
-	if d.pop >= tallyEase {
-		return 1, true
+	if d.since >= tallyPop {
+		return 0, false
 	}
-	t := d.pop / tallyEase // from 1 down to 0 over the ease
-	return float32(t * t * (3 - 2*t)), true
+	t := d.since / tallyPop
+	up := 1 - math.Abs(2*t-1) // 0 to 1 to 0
+	return float32(easeOut(up)), true
 }
 
 // drawSparring draws the wave dots and the clean-dodge counter to the
 // right of the fighting bar, whose last slot is last.
-func (s *scene) drawSparring(sp *sparring, last ui.Rect, still bool) {
+func (s *scene) drawSparring(sp *sparring, last ui.Rect, now float64, still bool) {
 	if sp == nil {
 		return
 	}
@@ -159,6 +194,8 @@ func (s *scene) drawSparring(sp *sparring, last ui.Rect, still bool) {
 	sc := k.Scale()
 	rollGlyph(rl.NewRectangle((r.X+8)*sc, (r.Y+(r.H-mark)/2)*sc, mark*sc, mark*sc), ui.Gold)
 	count := fmt.Sprint(sp.dodges.n)
-	cw := k.Measure(count, ui.Dialog, ui.Strong)
-	k.Label(r.X+r.W-14-cw, r.Y+(r.H-float32(ui.Dialog))/2, count, ui.Dialog, ui.Strong, ink)
+	size := ui.Dialog + ui.Size(4*grown) // 24, and 28 at the top of the pop
+	cw := k.Measure(count, size, ui.Strong)
+	k.Label(r.X+r.W-14-cw, r.Y+(r.H-float32(size))/2, count, size, ui.Strong, ink)
+	s.drawPlus(sp, ui.Rect{X: x, Y: last.Y + tallyDrop, W: tallyWide, H: tallyTall}, now, still)
 }

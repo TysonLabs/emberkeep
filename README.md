@@ -61,6 +61,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges` or `settings` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, or one of the other panes |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
 | `-sparring` | With `-screenshot -fight`: show the Sparring HUD with sample values (wave 2 of 3, 3 clean dodges) and no mode pill |
+| `-spar-screen NAME` | With `-screenshot -grounds`: show a Sparring screen as the server's events would: `ready`, `ready-later`, `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `up`, `friend`, `end1`, `end2` or `end3`. `-spar-at SECONDS` takes the picture that long after the event |
 | `-hits` | With `-screenshot -grounds`: land blows on the dummy just before the picture, to check how a hit looks |
 | `-players N` | In a world of your own: place `N` players' hexagons, from 1 to 18 (default 1) |
 | `-join ADDRESS` | Play on a server: its address, as `192.168.1.20` or `name:port`. Without it you play in a world of your own |
@@ -89,7 +90,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Click a slot of the build bar | Pick that block (third person) | |
 | R | Change the brush size | The same |
 | B | Change between build mode and fighting mode | The same |
-| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home | The same |
+| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run | The same |
 | Tab | Free or capture the mouse | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
@@ -124,7 +125,7 @@ The cursor is free until you hold a mouse button.
 | Click a skill on the fighting bar | Aim that skill, as its number key does. The click does not swing |
 | R | Change the brush size |
 | B | Change between build mode and fighting mode |
-| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home |
+| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run |
 | Space, Left Ctrl, V, F, Esc | As on foot in first person |
 
 After you look round with the left button, the camera stays where you put
@@ -341,6 +342,10 @@ on. They are the first place of the game that is not the land.
 - The grounds are made new when a server starts. They are not saved.
 - `-grounds` starts a game and goes to the grounds as soon as the land is
   drawn.
+- **Sparring:** a gold ring is drawn on the sand round the dummy. Inside
+  it, the hint says **T Spar**, and T opens "Ready to spar?". Sparring
+  needs a server that runs it; see "How to try Sparring" in
+  [Playtesting](docs/playtest.md).
 
 ## What makes it different
 

@@ -728,8 +728,11 @@ stop cheating: it is there so that everyone in a world sees the same one.
 
 Sparring is a short run of creature waves in the training grounds. The
 design is in `design/sparring/sparring_mode_v1.md` on the design branch.
-Protocol 4 has every message the run needs. The server and the game do
-not use them yet: they are built in later pull requests.
+Protocol 4 has every message the run needs. The game's screens and HUD
+take `SparState`, `PlayerHurt`, `Downed`, `Up`, `Vitals`, `Dodged` and
+`Embers`, and send `Spar` (see "Sparring" in [the UI standards](ui.md)).
+The server's run and the creatures in the game are built in other pull
+requests.
 
 **Units.** Positions are feet, in blocks. Yaw is in radians: 0 faces +X,
 and it grows towards +Z, as for players. Times are **server seconds**:

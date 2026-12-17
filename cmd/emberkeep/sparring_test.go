@@ -67,32 +67,30 @@ func TestTheCleanDodgeCounterPops(t *testing.T) {
 	if sp.dodges.n != 1 {
 		t.Errorf("the count is %d", sp.dodges.n)
 	}
-	// Grown and gold, held for 250 ms.
-	for _, at := range []float64{0, 0.1, 0.24} {
+	// It grows to its full size half way through the 180 ms pop, and is
+	// back at the end (screens spec, section 7).
+	at := func(sec float64, still bool) (float32, bool) {
 		s := *sp
-		s.pass(at)
-		if g, gold := s.dodges.look(false); g != 1 || !gold {
-			t.Errorf("%v s after: %v %v", at, g, gold)
-		}
+		s.pass(sec)
+		return s.dodges.look(still)
 	}
-	// Then it eases back over 150 ms.
-	s := *sp
-	s.pass(tallyHold + tallyEase/2)
-	if g, gold := s.dodges.look(false); g <= 0 || g >= 1 || !gold {
-		t.Errorf("half way back: %v %v", g, gold)
+	if g, gold := at(0, false); g != 0 || !gold {
+		t.Errorf("at the start: %v %v", g, gold)
 	}
-	s.pass(tallyEase)
-	if g, gold := s.dodges.look(false); g != 0 || gold {
+	if g, gold := at(tallyPop/2, false); g < 0.999 || !gold {
+		t.Errorf("half way: %v %v", g, gold)
+	}
+	if g, _ := at(tallyPop/4, false); g <= 0.5 || g >= 1 {
+		t.Errorf("a quarter of the way it has grown %v: it eases out", g)
+	}
+	if g, gold := at(tallyPop+0.001, false); g != 0 || gold {
 		t.Errorf("after: %v %v", g, gold)
 	}
 	// With reduced motion it does not grow; the count is gold for 400 ms.
-	s = *sp
-	s.pass(0.39)
-	if g, gold := s.dodges.look(true); g != 0 || !gold {
+	if g, gold := at(0.39, true); g != 0 || !gold {
 		t.Errorf("reduced motion, 0.39 s: %v %v", g, gold)
 	}
-	s.pass(0.02)
-	if _, gold := s.dodges.look(true); gold {
+	if _, gold := at(0.41, true); gold {
 		t.Error("reduced motion: still gold after 400 ms")
 	}
 }

@@ -22,6 +22,9 @@ game design, the architecture decisions, and the roadmap.
   sun, shadows and ground cover (`internal/mesh/light.go`,
   `cmd/emberkeep/props.go`), and `-demo -chips` also knocks pieces out of the
   wall and the ground (`internal/world/part.go`, `internal/mesh/part.go`).
+  Add `-grounds -spar-screen end3` (or `ready`, `teach`, `wave1`, `up`,
+  `friend` and others, see "Sparring" in `docs/ui.md`) for a Sparring
+  screen, driven by the server's events.
 - To check a character or a movement without the world, use the playground:
   `go run ./cmd/playground -motion run -out /tmp/run.png` saves a sheet of the
   movement moment by moment, and with no `-motion` a sheet of the character

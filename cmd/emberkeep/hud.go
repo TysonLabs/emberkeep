@@ -33,9 +33,9 @@ const (
 	debugTop    = 12   // the first line of the old debug text
 )
 
-// vitals is what the HUD shows of the player's own health. The server
-// does not hurt players yet, so it stays whole; the bar is ready for when
-// it does.
+// vitals is what the HUD shows of the player's own health. Outside
+// Sparring nothing hurts the player, so it stays whole; in Sparring the
+// server's PlayerHurt, Up and Vitals set it (sparscreens.go).
 type vitals struct {
 	health, most int
 	loss         lossTrail
@@ -99,8 +99,12 @@ var heartShape = [2][][2]float32{
 
 // drawHeart draws the heart before the health bar: danger red with a dark
 // edge. Both shapes are fans round a point inside them.
-func drawHeart(scale float32, box ui.Rect) {
-	for i, c := range []color.RGBA{ui.Ground, ui.Danger} {
+func drawHeart(scale float32, box ui.Rect) { drawHeartIn(scale, box, ui.Ground, ui.Danger) }
+
+// drawHeartIn draws the heart in a box with an edge and a body of the
+// colours given.
+func drawHeartIn(scale float32, box ui.Rect, edge, body color.RGBA) {
+	for i, c := range []color.RGBA{edge, body} {
 		pts := heartShape[i]
 		at := func(v [2]float32) rl.Vector2 {
 			return rl.NewVector2((box.X+v[0]*box.W/heartSize)*scale, (box.Y+v[1]*box.H/heartSize)*scale)

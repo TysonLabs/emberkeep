@@ -213,11 +213,14 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			if g.enters(e) {
 				// What was to be drawn again was of the old world.
 				named, differs = nil, false
+				g.sparReset()
 			}
 		case proto.Thing:
 			g.sees(e)
 		case proto.Hurt:
 			g.hurts(e)
+		default:
+			g.sparHears(e)
 		}
 	}
 	if !differs {
