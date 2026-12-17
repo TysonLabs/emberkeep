@@ -1,0 +1,135 @@
+# Design prototype patch: right-hand wrist for the melee v2 swing (design/animation/melee_animation_v2.md).
+# Base: main d3f003a (0.4.0). Apply with: git apply wrist_v2_prototype.patch
+# Local prototype only, not reviewed code. Leaves the left hand alone. Does not include the playground camera helper.
+diff --git a/cmd/internal/figure/items.go b/cmd/internal/figure/items.go
+index 4f9211f..34f01a3 100644
+--- a/cmd/internal/figure/items.go
++++ b/cmd/internal/figure/items.go
+@@ -56,7 +56,8 @@ func held(slot Slot, raise float64) rig.Mat {
+ 		return shieldAt
+ 	}
+ 	// The arm hangs down, so straight ahead is a quarter turn up from it.
+-	return rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: -math.Pi/2 + raise})
++	// design v2: the hand turns about the wrist, the grip sits 1.5/16 below it
++	return rig.Shift(0, -1.5/16, 0).Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: -math.Pi/2 + raise}))
+ }
+ 
+ // newItem describes a sculpted thing. It is not yet on the graphics card.
+diff --git a/cmd/internal/figure/voxel.go b/cmd/internal/figure/voxel.go
+index 277f90e..bbb102a 100644
+--- a/cmd/internal/figure/voxel.go
++++ b/cmd/internal/figure/voxel.go
+@@ -938,6 +938,12 @@ func (c *sculpt) upload() *voxParts {
+ 	} {
+ 		p.bones[pair.right], p.bones[pair.left] = pair.g.mesh(), pair.g.mirror().mesh()
+ 	}
++	// design v2 prototype: the right fist is its own part on hand_r, cut
++	// from the forearm at the wrist (10/32 block below the elbow).
++	if c.forearm != nil {
++		arm, fist := c.forearm.cutWrist(float32(5.0 / 16))
++		p.bones[pose.BoneForearmR], p.bones[pose.BoneHandR] = arm.mesh(), fist.mesh()
++	}
+ 	return p
+ }
+ 
+@@ -1024,7 +1030,7 @@ func fadeFigure(fade float32) {
+ // them.
+ var drawOrder = [...]int{
+ 	pose.BoneThighR, pose.BoneShinR, pose.BoneThighL, pose.BoneShinL, pose.BonePelvis, pose.BoneTorso,
+-	pose.BoneUpperArmR, pose.BoneForearmR, pose.BoneUpperArmL, pose.BoneForearmL, pose.BoneHead,
++	pose.BoneUpperArmR, pose.BoneForearmR, pose.BoneHandR, pose.BoneUpperArmL, pose.BoneForearmL, pose.BoneHead,
+ }
+ 
+ // part draws one sculpted part where a bone is.
+@@ -1145,3 +1151,26 @@ func (v *voxParts) unload() {
+ 		*m = rl.Mesh{}
+ 	}
+ }
++
++// cutWrist splits a forearm at the wrist, below its joint by drop blocks:
++// the arm above, and the fist below with its joint at the wrist (design v2
++// prototype).
++func (g *grid) cutWrist(drop float32) (arm, fist *grid) {
++	cut := int(g.py - drop/g.voxel() + 0.5)
++	arm = newGrid(g.nx, g.ny, g.nz, g.px, g.py, g.pz)
++	fist = newGrid(g.nx, g.ny, g.nz, g.px, float32(cut), g.pz)
++	arm.size, arm.exact, fist.size, fist.exact = g.size, g.exact, g.size, g.exact
++	for y := 0; y < g.ny; y++ {
++		for z := 0; z < g.nz; z++ {
++			for x := 0; x < g.nx; x++ {
++				i := (y*g.nz+z)*g.nx + x
++				if y < cut {
++					fist.cells[i] = g.cells[i]
++				} else {
++					arm.cells[i] = g.cells[i]
++				}
++			}
++		}
++	}
++	return arm, fist
++}
+diff --git a/internal/pose/bones.go b/internal/pose/bones.go
+index a97ddb3..ef552a1 100644
+--- a/internal/pose/bones.go
++++ b/internal/pose/bones.go
+@@ -33,6 +33,7 @@ const (
+ 	shoulderApart = 8.0 / 16 // each shoulder joint from the middle
+ 	shoulderDrop  = 2.0 / 16 // the shoulder joints below the top of the torso
+ 	handUp        = 1.5 / 16 // the grip above the end of the forearm
++	wristUp       = 3.0 / 16 // the wrist (top of the fist) above the end of the forearm: design v2
+ )
+ 
+ // How the wrist keeps what is held level: past wristFree radians of bend in
+@@ -59,7 +60,7 @@ func (b Body) Rig() *rig.Rig {
+ 	set(BoneTorso, "torso", BoneRoot, 0, 0, 0)
+ 	set(BoneUpperArmR, "upper_arm_r", BoneTorso, 0, b.Torso-shoulderDrop, shoulderApart)
+ 	set(BoneForearmR, "forearm_r", BoneUpperArmR, 0, -b.UpperArm, 0)
+-	set(BoneHandR, "hand_r", BoneForearmR, 0, -b.Forearm+handUp, 0)
++	set(BoneHandR, "hand_r", BoneForearmR, 0, -b.Forearm+wristUp, 0)
+ 	set(BoneUpperArmL, "upper_arm_l", BoneTorso, 0, b.Torso-shoulderDrop, -shoulderApart)
+ 	set(BoneForearmL, "forearm_l", BoneUpperArmL, 0, -b.UpperArm, 0)
+ 	set(BoneHandL, "hand_l", BoneForearmL, 0, -b.Forearm+handUp, 0)
+@@ -94,7 +95,7 @@ func (p *Pose) Stance(s rig.Stance) rig.Stance {
+ 		s[upper] = rig.Turns{{Axis: rig.Tilt, Angle: -side * p.ArmOut[i]}, {Axis: rig.Pitch, Angle: p.Arm[i]}}
+ 		s[fore] = rig.Turns{{Axis: rig.Pitch, Angle: p.Elbow[i]}}
+ 		if i == Right { // the hand that holds the weapon
+-			s[hand] = rig.Turns{{Axis: rig.Pitch, Angle: p.Wrist - wristGive*math.Max(0, p.Elbow[i]-wristFree)}}
++			s[hand] = rig.Turns{{Axis: rig.Yaw, Angle: p.WristRoll}, {Axis: rig.Pitch, Angle: p.Wrist - wristGive*math.Max(0, p.Elbow[i]-wristFree)}}
+ 		}
+ 	}
+ 	return s
+diff --git a/internal/pose/joints.go b/internal/pose/joints.go
+index 3fbd5e4..b26df87 100644
+--- a/internal/pose/joints.go
++++ b/internal/pose/joints.go
+@@ -39,6 +39,7 @@ var Joints = []Joint{
+ 	{Name: "ArmOutR", Bone: "upper_arm_r", Lo: -90, Hi: 180, Field: func(p *Pose) *float64 { return &p.ArmOut[Right] }},
+ 	{Name: "ElbowR", Bone: "forearm_r", Lo: 0, Hi: 180, Field: func(p *Pose) *float64 { return &p.Elbow[Right] }},
+ 	{Name: "Wrist", Bone: "hand_r", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.Wrist }},
++	{Name: "WristRoll", Bone: "hand_r", Lo: -90, Hi: 90, Field: func(p *Pose) *float64 { return &p.WristRoll }},
+ 	{Name: "ArmL", Bone: "upper_arm_l", Lo: -180, Hi: 180, Field: func(p *Pose) *float64 { return &p.Arm[Left] }},
+ 	{Name: "ArmOutL", Bone: "upper_arm_l", Lo: -90, Hi: 180, Field: func(p *Pose) *float64 { return &p.ArmOut[Left] }},
+ 	{Name: "ElbowL", Bone: "forearm_l", Lo: 0, Hi: 180, Field: func(p *Pose) *float64 { return &p.Elbow[Left] }},
+@@ -53,7 +54,7 @@ var Joints = []Joint{
+ }
+ 
+ // jointCount is how many joints there are.
+-const jointCount = 21
++const jointCount = 22
+ 
+ // The arms' joints, by side, for which arms an action takes over.
+ var armJoints = [2][3]string{{"ArmR", "ArmOutR", "ElbowR"}, {"ArmL", "ArmOutL", "ElbowL"}}
+diff --git a/internal/pose/pose.go b/internal/pose/pose.go
+index 5cc50ba..d81c647 100644
+--- a/internal/pose/pose.go
++++ b/internal/pose/pose.go
+@@ -80,6 +80,9 @@ type Pose struct {
+ 	// Wrist turns the weapon hand: positive raises the blade. Only an
+ 	// action sets it.
+ 	Wrist float64
++	// WristRoll rolls the weapon hand about the forearm's long axis
++	// (design v2 prototype): positive turns the blade's tip to the right.
++	WristRoll float64
+ 	// Tumble is how far the whole body has turned forwards, head first,
+ 	// about its middle: a dodge roll goes from 0 to a full turn.
+ 	Tumble  float64

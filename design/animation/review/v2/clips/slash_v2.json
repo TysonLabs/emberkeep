@@ -1,0 +1,365 @@
+{
+  "$schema_version": 1,
+  "action": "slash",
+  "layer": "upper",
+  "phases": {
+    "windup_ms": 220,
+    "strike_ms": 140,
+    "recover_ms": 300
+  },
+  "hit_ms": 332,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "Ready",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 150,
+      "name": "chamber",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 45,
+        "Lean": -3,
+        "HipTwist": 10,
+        "ArmR": 110,
+        "ArmOutR": -30,
+        "ElbowR": 70,
+        "Wrist": -24,
+        "WristRoll": 10,
+        "ArmL": 65,
+        "ArmOutL": 10,
+        "ElbowL": 80,
+        "HipR": -5,
+        "KneeR": 12
+      }
+    },
+    {
+      "ms": 220,
+      "name": "hips lead",
+      "ease": "in",
+      "joints": {
+        "Twist": 38,
+        "Lean": -1,
+        "HipTwist": -8,
+        "ArmR": 115,
+        "ArmOutR": -30,
+        "ElbowR": 75,
+        "Wrist": -20,
+        "WristRoll": 10,
+        "ArmL": 60,
+        "ArmOutL": 12,
+        "ElbowL": 85,
+        "HipR": -3,
+        "KneeR": 8,
+        "KneeL": 4
+      }
+    },
+    {
+      "ms": 290,
+      "name": "arm extends",
+      "ease": "linear",
+      "joints": {
+        "Twist": 10,
+        "Lean": 4,
+        "HipTwist": -16,
+        "ArmR": 105,
+        "ArmOutR": -32,
+        "ElbowR": 40,
+        "Wrist": -33,
+        "WristRoll": 0,
+        "ArmL": 50,
+        "ArmOutL": 18,
+        "ElbowL": 95,
+        "KneeL": 10
+      }
+    },
+    {
+      "ms": 332,
+      "name": "hit: wrist snaps",
+      "ease": "out",
+      "joints": {
+        "Twist": -12,
+        "Lean": 8,
+        "HipTwist": -18,
+        "ArmR": 72,
+        "ArmOutR": -35,
+        "ElbowR": 10,
+        "Wrist": -119,
+        "WristRoll": -20,
+        "ArmL": 45,
+        "ArmOutL": 20,
+        "ElbowL": 100,
+        "KneeL": 14,
+        "HipR": 4,
+        "HipL": 5
+      }
+    },
+    {
+      "ms": 410,
+      "name": "follow-through",
+      "ease": "out",
+      "joints": {
+        "Twist": -40,
+        "Lean": 10,
+        "HipTwist": -24,
+        "ArmR": 30,
+        "ArmOutR": -40,
+        "ElbowR": 25,
+        "Wrist": -130,
+        "WristRoll": -65,
+        "ArmL": 55,
+        "ArmOutL": 15,
+        "ElbowL": 85,
+        "KneeL": 14,
+        "HipR": 6,
+        "HipL": 6
+      }
+    },
+    {
+      "ms": 480,
+      "name": "settle",
+      "ease": "in-out",
+      "joints": {
+        "Twist": -34,
+        "Lean": 8,
+        "HipTwist": -20,
+        "ArmR": 34,
+        "ArmOutR": -38,
+        "ElbowR": 30,
+        "Wrist": -125,
+        "WristRoll": -55,
+        "ArmL": 55,
+        "ArmOutL": 15,
+        "ElbowL": 85,
+        "KneeL": 10,
+        "HipR": 4,
+        "HipL": 4
+      }
+    },
+    {
+      "ms": 660,
+      "name": "back to Ready",
+      "joints": {}
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {
+        "ms": 0,
+        "name": "Ready",
+        "ease": "in-out",
+        "joints": {
+          "Twist": 0,
+          "Lean": 5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75,
+          "Wrist": -40,
+          "WristRoll": 0
+        }
+      },
+      {
+        "ms": 150,
+        "name": "chamber",
+        "ease": "in-out",
+        "joints": {
+          "Twist": 0,
+          "Lean": 5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 80,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 78,
+          "Wrist": -20,
+          "WristRoll": 15
+        },
+        "right": {
+          "forward": -0.05,
+          "up": 0.35,
+          "out": 0.08,
+          "pitch": -12,
+          "roll": 30
+        },
+        "left": {
+          "out": 0.05
+        }
+      },
+      {
+        "ms": 220,
+        "name": "hips lead",
+        "ease": "in",
+        "joints": {
+          "Twist": 0,
+          "Lean": 5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 82,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 80,
+          "Wrist": -15,
+          "WristRoll": 15
+        },
+        "right": {
+          "forward": -0.08,
+          "up": 0.4,
+          "out": 0.06,
+          "pitch": -16,
+          "roll": 36
+        },
+        "left": {
+          "out": 0.1,
+          "forward": -0.05
+        }
+      },
+      {
+        "ms": 290,
+        "name": "arm extends",
+        "ease": "linear",
+        "joints": {
+          "Twist": 0,
+          "Lean": 5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 80,
+          "Wrist": -25,
+          "WristRoll": 0
+        },
+        "right": {
+          "forward": 0.05,
+          "up": 0.3,
+          "out": -0.05,
+          "pitch": -5,
+          "roll": -30
+        },
+        "left": {
+          "out": 0.12,
+          "forward": -0.05
+        }
+      },
+      {
+        "ms": 332,
+        "name": "hit: wrist snaps",
+        "ease": "out",
+        "joints": {
+          "Twist": 0,
+          "Lean": 5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 80,
+          "Wrist": -70,
+          "WristRoll": -25
+        },
+        "right": {
+          "forward": 0.12,
+          "up": 0.02,
+          "out": -0.3,
+          "pitch": -16,
+          "roll": -98,
+          "scale": 0.7
+        },
+        "left": {
+          "out": 0.12,
+          "forward": -0.05
+        }
+      },
+      {
+        "ms": 410,
+        "name": "follow-through",
+        "ease": "out",
+        "joints": {
+          "Twist": 0,
+          "Lean": 5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75,
+          "Wrist": -80,
+          "WristRoll": -60
+        },
+        "right": {
+          "forward": 0.05,
+          "up": -0.32,
+          "out": -0.25,
+          "pitch": -20,
+          "roll": -135,
+          "scale": 0.8
+        }
+      },
+      {
+        "ms": 480,
+        "name": "settle low",
+        "ease": "in-out",
+        "joints": {
+          "Twist": 0,
+          "Lean": 5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75,
+          "Wrist": -60,
+          "WristRoll": -40
+        },
+        "right": {
+          "up": -0.95,
+          "out": 0.7,
+          "roll": -100
+        }
+      },
+      {
+        "ms": 570,
+        "name": "rise at the right",
+        "ease": "in-out",
+        "joints": {
+          "Twist": 0,
+          "Lean": 5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75,
+          "Wrist": -45,
+          "WristRoll": -10
+        },
+        "right": {
+          "up": -0.4,
+          "out": 0.3,
+          "roll": -20
+        }
+      },
+      {
+        "ms": 660,
+        "name": "back to Ready",
+        "joints": {
+          "Twist": 0,
+          "Lean": 5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75,
+          "Wrist": -40,
+          "WristRoll": 0
+        }
+      }
+    ]
+  }
+}
