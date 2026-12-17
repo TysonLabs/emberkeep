@@ -146,6 +146,21 @@ func TestTheShieldHidesTheFist(t *testing.T) {
 	}
 }
 
+// A face is turned toward the eye only when the eye is beyond that face's
+// plane. When it is between a pair of planes, neither face in the pair is
+// visible; the fist itself hides both of them.
+func TestOnlyFacesTurnedTowardTheEyeAreTried(t *testing.T) {
+	f := firstPerson(t)
+	// These are valid values accepted by the playground's tuning panel. They
+	// put the eye between one pair of the fist's face planes.
+	f.View.Left.Forward, f.View.Left.Up, f.View.Left.Out = 0.25, 0.5, -0.25
+	seen, tried, ok := f.FistSight()
+	want := 2 * fistSteps * fistSteps
+	if !ok || tried != want || len(seen) != want {
+		t.Errorf("%d of %d fist points seen, ok %v; want %d eye-facing points", len(seen), tried, ok, want)
+	}
+}
+
 // boxBlocks finds a box on the way between two points, and a point inside
 // the box counts as hidden.
 func TestABoxBlocksTheWay(t *testing.T) {

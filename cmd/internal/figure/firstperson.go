@@ -160,13 +160,18 @@ func (f *FirstPerson) FistSight() (seen [][3]float64, tried int, ok bool) {
 	placed := f.place()
 	fore := placed[pose.BoneForearmL]
 	shield := placed[OffHand.bone()].Then(it.at)
-	mid := fore.Apply([3]float64{0, (fistLo[1] + fistHi[1]) / 2 * vox, 0})
 	for face := range 6 {
 		axis, side := face/2, face%2
 		// The face's outward way, in the world, against the way to the eye.
 		var n [3]float64
 		n[axis] = float64(2*side - 1)
 		wn, o := fore.Apply(n), fore.Origin()
+		var mid [3]float64
+		for k := range 3 {
+			mid[k] = (fistLo[k] + fistHi[k]) / 2 * vox
+		}
+		mid[axis] = (fistLo[axis] + float64(side)*(fistHi[axis]-fistLo[axis])) * vox
+		mid = fore.Apply(mid)
 		var toward float64
 		for k := range 3 {
 			toward += (wn[k] - o[k]) * (f.Eye[k] - mid[k])
