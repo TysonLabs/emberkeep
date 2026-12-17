@@ -205,7 +205,14 @@ func (v *viewer) runEdit(e keyEdit) (string, error) {
 	v.paused = true
 	v.start()
 	t := e.ms / 1000
-	v.jump(v.clockAt(t))
+	shownAt := t
+	// At an action's end the viewer calls the following rest "not a
+	// moment of the action", and a looping stance's end is also its next
+	// start. Stop just inside the clip so its last key remains editable.
+	if t > 0 && math.Abs(t-clipLength(m)) < 0.0005 {
+		shownAt = t - 2*nearly
+	}
+	v.jump(v.clockAt(shownAt))
 	v.togglePose()
 	if e.fp {
 		v.toggleTrack()

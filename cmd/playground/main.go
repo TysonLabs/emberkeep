@@ -109,13 +109,21 @@ func main() {
 		fmt.Fprintln(os.Stderr, "playground:", err)
 		os.Exit(2)
 	}
+	asked, groundGiven := false, false
+	var given []string
+	flag.Visit(func(f *flag.Flag) {
+		asked = asked || f.Name == "models"
+		groundGiven = groundGiven || f.Name == "ground" || f.Name == "material"
+		given = append(given, f.Name)
+	})
+	has := func(name string) bool { return slices.Contains(given, name) }
 	startCounts = *counts
 	if *newMove != "" {
 		if *dataDir == "" {
 			fmt.Fprintln(os.Stderr, "playground: -new writes a clip file: say into which data folder with -data")
 			os.Exit(1)
 		}
-		path, err := newMoveFile(*dataDir, *newMove)
+		path, err := newMoveForOptions(*dataDir, *newMove, edits, given)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "playground: -new:", err)
 			os.Exit(1)
@@ -138,15 +146,6 @@ func main() {
 		}
 		devData = d
 	}
-	asked, groundGiven := false, false
-	var given []string
-	flag.Visit(func(f *flag.Flag) {
-		asked = asked || f.Name == "models"
-		groundGiven = groundGiven || f.Name == "ground" || f.Name == "material"
-		given = append(given, f.Name)
-	})
-	has := func(name string) bool { return slices.Contains(given, name) }
-
 	fail := func(err error) {
 		fmt.Fprintln(os.Stderr, "playground:", err)
 		os.Exit(1)

@@ -609,6 +609,53 @@ func TestVersionsInADataFolder(t *testing.T) {
 	}
 }
 
+// A watched file may change from a version to a new movement with the same
+// name, and back. Each settled, valid file replaces the old kind completely.
+func TestAChangedFileCanSwitchBetweenVersionAndMove(t *testing.T) {
+	builtIn(t)
+	if err := pose.UseVersions(nil); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = pose.UseVersions(nil) })
+	dir := copyData(t)
+	path := filepath.Join(dir, "animation", "slash_review.json")
+	version := slashVersion(t)
+	if err := os.WriteFile(path, version, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d, err := OpenPlayground(dir, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a := pose.Motions["slash_review"].Act; a == nil || a.Version != "slash_review" {
+		t.Fatalf("the initial version is not in use: %+v", pose.Motions["slash_review"])
+	}
+
+	move := []byte(strings.Replace(string(version), `"action": "slash"`, `"action": "slash_review"`, 1))
+	if err := os.WriteFile(path, move, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("the replacement movement was not read: %v %v", read, err)
+	}
+	if m, ok := pose.Motions["slash_review"]; !ok || m.Act != pose.Moves["slash_review"] || m.Act == nil || m.Act.Version != "" {
+		t.Fatalf("the replacement movement is not in use: %+v", m)
+	}
+	if pose.Versions["slash_review"] != nil {
+		t.Fatal("the old version stayed in use beside the replacement movement")
+	}
+
+	if err := os.WriteFile(path, version, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("the replacement version was not read: %v %v", read, err)
+	}
+	if a := pose.Motions["slash_review"].Act; a == nil || a.Version != "slash_review" || pose.Moves["slash_review"] != nil {
+		t.Fatalf("the replacement version is not in use: %+v", pose.Motions["slash_review"])
+	}
+}
+
 // Read reads a folder for comparing without putting anything in use.
 func TestReadPutsNothingInUse(t *testing.T) {
 	builtIn(t)

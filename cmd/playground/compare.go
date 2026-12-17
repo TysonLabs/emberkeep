@@ -80,6 +80,9 @@ func worldNow() dataWorld {
 	for _, a := range pose.AllClips() {
 		w.clips[a] = a.State()
 	}
+	for _, a := range pose.Versions {
+		w.clips[a] = a.State()
+	}
 	return w
 }
 
@@ -90,6 +93,11 @@ func worldOf(set *datadir.Set) dataWorld {
 	w := dataWorld{clips: map[*pose.Action]pose.ClipState{}, view: set.View, blend: set.Blending}
 	for name, a := range pose.AllClips() {
 		if c := set.Clips[name]; c != nil {
+			w.clips[a] = c.State()
+		}
+	}
+	for name, a := range pose.Versions {
+		if c := set.Versions[name]; c != nil {
 			w.clips[a] = c.State()
 		}
 	}

@@ -202,6 +202,40 @@ func TestComparingADataFolderPlaysItsClipsForBAlone(t *testing.T) {
 	}
 }
 
+// Comparing the same version in two data folders swaps that version's
+// clip for B, then restores A's version after B is drawn.
+func TestComparingADataFolderPlaysItsVersionForBAlone(t *testing.T) {
+	useVersion(t, "slash_v2")
+	a := pose.Versions["slash_v2"]
+	aAt := a.KeyAt(a.Hit)
+	aArm, _ := a.Keys[aAt].Value(pose.JointNamed("ArmR"))
+
+	b, err := pose.ReadVersion("slash_v2.json", "slash", versionFile(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := b.KeyJoint(b.KeyAt(b.Hit), pose.JointNamed("ArmR"), 55, pose.Pose{}); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	writeFile(t, filepath.Join(dir, "animation", "slash_v2.json"), pose.WriteClip(b))
+
+	v := posingIn(t, "slash_v2", 0.332)
+	v.togglePose()
+	if err := v.startCompare(compareOptions{data: dir}); err != nil {
+		t.Fatal(err)
+	}
+	v.followB()
+	var bArm float64
+	v.asB(func() { bArm = v.anim.Pose().Arm[0] })
+	if math.Abs(bArm-pose.Joints[pose.JointNamed("ArmR")].ToInner(55)) > 1e-6 {
+		t.Errorf("B's version arm is %v, want the folder's 55 degrees", bArm)
+	}
+	if got, _ := a.Keys[a.KeyAt(a.Hit)].Value(pose.JointNamed("ArmR")); got != aArm {
+		t.Errorf("B's folder stayed in use: A's version arm is %v, want %v", got, aArm)
+	}
+}
+
 // Side by side, A has the left half and B the right, or with both views
 // the top and the bottom; overlaid, both have the whole window and B is a
 // ghost at half strength.
@@ -356,6 +390,28 @@ func TestHeadlessChangesAreSaved(t *testing.T) {
 	}
 }
 
+// The last key is editable even though the window clock calls the exact end
+// of an action its rest and wraps the exact end of a stance to its start.
+func TestHeadlessCanSetTheLastKey(t *testing.T) {
+	headlessData(t)
+	edits := []keyEdit{
+		{op: "set-key", clip: "ready", ms: pose.Ready.Length() * 1000, arg: "ArmR=31"},
+		{op: "set-key", clip: "slash", ms: pose.Slash.Length() * 1000, arg: "ArmR=32"},
+	}
+	if _, err := runEdits(edits, "1"); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		a    *pose.Action
+		want float64
+	}{{pose.Ready, 31}, {pose.Slash, 32}} {
+		last := c.a.Keys[len(c.a.Keys)-1]
+		if got, _ := last.Value(pose.JointNamed("ArmR")); got != c.want {
+			t.Errorf("%s's last key ArmR is %v, want %v", c.a.Name, got, c.want)
+		}
+	}
+}
+
 // A refused change says why and saves nothing: past a joint's limits, a
 // key that is there, no key, the first key, a curve past its limits, a
 // time outside the clip, a clip that is not there.
@@ -412,5 +468,12 @@ func TestReadingHeadlessOptions(t *testing.T) {
 	}
 	if err := checkEditOptions(edits, "d", []string{"out"}); err == nil {
 		t.Error("changes with -out")
+	}
+	dir := t.TempDir()
+	if _, err := newMoveForOptions(dir, "wave", edits, []string{"new", "set-key"}); err == nil {
+		t.Error("changes with -new")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "animation", "wave.json")); !os.IsNotExist(err) {
+		t.Errorf("the refused -new command created its file: %v", err)
 	}
 }

@@ -80,6 +80,26 @@ func TestAVersionNeverReplacesItsClip(t *testing.T) {
 	}
 }
 
+// A truncated version still has enough of its header to identify it. The
+// game leaves it out while the design-tool reader reports its bad JSON.
+func TestTheGameIgnoresATruncatedVersion(t *testing.T) {
+	broken := []byte(`{"$schema_version":1,"action":"slash",`)
+	folder := builtInFolder(t, map[string][]byte{"slash_draft.json": broken})
+	clips, err := LoadClips(folder)
+	if err != nil {
+		t.Fatalf("the game's reader used a truncated version: %v", err)
+	}
+	if clips["slash"] == nil {
+		t.Fatal("the version displaced the built-in slash")
+	}
+	if has, err := HasClipFiles(fstest.MapFS{"slash_draft.json": {Data: broken}}); err != nil || has {
+		t.Fatalf("the truncated version was treated as a clip file: %v %v", has, err)
+	}
+	if _, err := LoadVersions(folder); err == nil || !strings.Contains(err.Error(), "slash_draft.json") {
+		t.Fatalf("the design-tool reader did not report the truncated version: %v", err)
+	}
+}
+
 // A folder of versions alone has no clip files: it plays the built-in
 // clips.
 func TestAFolderOfVersionsHasNoClipFiles(t *testing.T) {

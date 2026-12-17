@@ -481,6 +481,16 @@ func (v *viewer) save() {
 // seconds.
 const newMoveLength = 1.0
 
+// newMoveForOptions makes a new movement only after rejecting headless
+// edits, which do not go with -new. The option check must precede the file
+// creation so an invalid command changes nothing.
+func newMoveForOptions(data, name string, edits []keyEdit, given []string) (string, error) {
+	if err := checkEditOptions(edits, data, given); err != nil {
+		return "", err
+	}
+	return newMoveFile(data, name)
+}
+
 // newMoveFile writes a new movement's first clip into the animation folder
 // of a data folder, as <name>.json, and gives its path: a clip that plays
 // once for a second and sets no joints, ready to key. A folder with no

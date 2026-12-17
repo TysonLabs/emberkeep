@@ -216,7 +216,10 @@ func (d *Dir) load() error {
 				versions[name] = a
 			}
 		}
-		if err := pose.CheckVersions(versions); err != nil {
+		// Check against the clips being loaded, not the moves currently in
+		// use: a watched file may legitimately change between a new move and
+		// a version with the same name.
+		if err := pose.CheckVersionsForClips(versions, clips); err != nil {
 			return err
 		}
 	}

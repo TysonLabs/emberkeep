@@ -1,6 +1,7 @@
 package pose
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -29,26 +30,59 @@ func versionOf(file string, b []byte) (clip string, ok bool) {
 		Action string `json:"action"`
 	}
 	if json.Unmarshal(b, &f) != nil {
-		return "", false
+		// A version may itself be malformed, but the game must still leave
+		// it out. Clip files write action near the start, so recover that
+		// field from the valid prefix when a later field or the tail is bad.
+		dec := json.NewDecoder(bytes.NewReader(b))
+		if token, err := dec.Token(); err != nil || token != json.Delim('{') {
+			return "", false
+		}
+		for dec.More() {
+			token, err := dec.Token()
+			if err != nil {
+				return "", false
+			}
+			name, ok := token.(string)
+			if !ok {
+				return "", false
+			}
+			var raw json.RawMessage
+			if err := dec.Decode(&raw); err != nil {
+				return "", false
+			}
+			if name == "action" {
+				if json.Unmarshal(raw, &f.Action) != nil {
+					return "", false
+				}
+				break
+			}
+		}
 	}
 	base := strings.TrimSuffix(path.Base(file), ".json")
 	if Clips()[f.Action] == nil || !strings.HasPrefix(base, f.Action+"_") {
 		return "", false
 	}
-	return f.Action, CheckVersionName(f.Action, base) == nil
+	// Classification is about this file, not what a previous folder read
+	// left in Moves. The desired clip/version sets are checked together
+	// before either is put in use.
+	return f.Action, checkVersionName(f.Action, base, false) == nil
 }
 
 // CheckVersionName says why a version of a clip may not be called name, or
 // nil: it is the clip's name, "_" and a tag of small letters, digits, -
 // and _, and it is no movement's name already.
 func CheckVersionName(clip, name string) error {
+	return checkVersionName(clip, name, Moves[name] != nil)
+}
+
+func checkVersionName(clip, name string, moveNamed bool) error {
 	tag, ok := strings.CutPrefix(name, clip+"_")
 	switch {
 	case Clips()[clip] == nil:
 		return fmt.Errorf("%s is not a built-in action or stance: only those have versions", clip)
 	case !ok || tag == "":
 		return fmt.Errorf("a version of %s is called %s_ and a tag, such as %s_v2", clip, clip, clip)
-	case codeMotions[name] || Clips()[name] != nil || Moves[name] != nil:
+	case codeMotions[name] || Clips()[name] != nil || moveNamed:
 		return fmt.Errorf("%s is a movement already: a version needs a name of its own", name)
 	}
 	for _, r := range tag {
@@ -153,8 +187,12 @@ func UseVersions(vs map[string]*Action) error {
 	}
 	for name := range Versions {
 		if vs[name] == nil {
+			old := Versions[name]
 			delete(Versions, name)
-			delete(Motions, name)
+			m := Motions[name]
+			if m.Act == old || m.Stance == old {
+				delete(Motions, name)
+			}
 		}
 	}
 	for name, read := range vs {
@@ -182,11 +220,22 @@ func UseVersions(vs map[string]*Action) error {
 // named as a version of its clip (CheckVersionName), and its clip is a
 // movement that plays it.
 func CheckVersions(vs map[string]*Action) error {
+	return checkVersions(vs, func(name string) bool { return Moves[name] != nil })
+}
+
+// CheckVersionsForClips checks versions against the clips about to be put
+// in use. Unlike CheckVersions it does not mistake a move from the previous
+// read for a collision when a watched file has become a version.
+func CheckVersionsForClips(vs, clips map[string]*Action) error {
+	return checkVersions(vs, func(name string) bool {
+		return clips[name] != nil && Clips()[name] == nil
+	})
+}
+
+func checkVersions(vs map[string]*Action, moveNamed func(string) bool) error {
 	for name, a := range vs {
-		if Versions[name] == nil { // one in use already has its name in Motions
-			if err := CheckVersionName(a.Name, name); err != nil {
-				return err
-			}
+		if err := checkVersionName(a.Name, name, moveNamed(name)); err != nil {
+			return err
 		}
 		shell := Clips()[a.Name]
 		if m, ok := Motions[a.Name]; !ok || (m.Act != shell && m.Stance != shell) {
