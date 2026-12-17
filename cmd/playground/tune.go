@@ -8,6 +8,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -20,8 +21,9 @@ import (
 // Tuning the effects (issue #131): T opens a panel of every number of the
 // effect settings, each with a slider, beside the hit preview. A change
 // plays at once, can be taken back with the clip editor's undo, and Ctrl S
-// saves it into the -data folder as effects/impact.json. See "Tuning the
-// effects" in docs/playground.md.
+// saves it into the -data folder as effects/impact.json. The rows of
+// emitters.json and marks.json are found in their types (tunefile.go).
+// See "Tuning the effects" in docs/playground.md.
 
 // setting is one value of the effect settings that can be tuned.
 type setting struct {
@@ -29,14 +31,23 @@ type setting struct {
 	lo, hi      float64 // the slider's ends; a typed value may go past them where the file allows
 	whole       bool    // a count, set in whole numbers
 	colour      bool    // a colour, typed as #RRGGBB
+	toggle      bool    // on or off: 1 or 0
 	num         func(s *tunables) *float64
 	count       func(s *tunables) *int
 	text        func(s *tunables) *string
+	// A row found in its file's type (tunefile.go): path is its place in
+	// the file, as the reader names it, and at reaches its value.
+	path string
+	at   func(s *tunables, write bool, f func(reflect.Value)) bool
 }
 
 // value gives a setting's value as a number (0 for a colour).
 func (t setting) value(s *tunables) float64 {
 	switch {
+	case t.at != nil:
+		v := 0.0
+		t.at(s, false, func(r reflect.Value) { v = number(r) })
+		return v
 	case t.num != nil:
 		return *t.num(s)
 	case t.count != nil:
@@ -45,9 +56,21 @@ func (t setting) value(s *tunables) float64 {
 	return 0
 }
 
-// set sets a setting to a number, rounded for a count.
+// set sets a setting to a number, rounded for a count; on when a toggle
+// is set to a half or more.
 func (t setting) set(s *tunables, v float64) {
 	switch {
+	case t.at != nil:
+		t.at(s, true, func(r reflect.Value) {
+			switch r.Kind() {
+			case reflect.Float64:
+				r.SetFloat(v)
+			case reflect.Int:
+				r.SetInt(int64(math.Round(v)))
+			case reflect.Bool:
+				r.SetBool(v >= 0.5)
+			}
+		})
 	case t.num != nil:
 		*t.num(s) = v
 	case t.count != nil:
@@ -55,14 +78,48 @@ func (t setting) set(s *tunables, v float64) {
 	}
 }
 
+// colourOf gives a colour setting's value.
+func (t setting) colourOf(s *tunables) string {
+	if t.at != nil {
+		c := ""
+		t.at(s, false, func(r reflect.Value) { c = r.String() })
+		return c
+	}
+	return *t.text(s)
+}
+
+// setColour sets a colour setting.
+func (t setting) setColour(s *tunables, c string) {
+	if t.at != nil {
+		t.at(s, true, func(r reflect.Value) { r.SetString(c) })
+		return
+	}
+	*t.text(s) = c
+}
+
+// same says whether a setting has the same value in two sets of settings.
+func (t setting) same(a, b *tunables) bool {
+	if t.colour {
+		return t.colourOf(a) == t.colourOf(b)
+	}
+	return t.value(a) == t.value(b)
+}
+
 // shown gives a setting's value as the panel shows it.
 func (t setting) shown(s *tunables) string {
 	if t.colour {
-		return *t.text(s)
+		return t.colourOf(s)
 	}
 	v := t.value(s)
-	if t.whole {
+	switch {
+	case t.toggle && v >= 0.5:
+		return "on"
+	case t.toggle:
+		return "off"
+	case t.whole:
 		return fmt.Sprintf("%d", int(math.Round(v)))
+	case math.Abs(v) >= 1000:
+		return fmt.Sprintf("%.0f", v)
 	}
 	return fmt.Sprintf("%.3g", v)
 }
@@ -145,6 +202,7 @@ func tuneRows(s *tunables) []setting {
 	f("target (vfx)", "flash white", 1, func(s *tunables) *float64 { return &s.VFX.Target.FlashWhiteShare })
 	f("target (vfx)", "rock wobble rad/s", 100, func(s *tunables) *float64 { return &s.VFX.Target.RockWobbleRadiansS })
 	f("ground flash (vfx)", "lift blocks", 0.1, func(s *tunables) *float64 { return &s.VFX.GroundFlash.LiftBlocks })
+	f("decals (vfx)", "lift blocks", 0.1, func(s *tunables) *float64 { return &s.VFX.Decals.LiftBlocks })
 	for _, side := range []string{"right", "left"} {
 		left := side == "left"
 		for _, fl := range viewmodel.Fields {
@@ -160,7 +218,48 @@ func tuneRows(s *tunables) []setting {
 		rows = append(rows, setting{group: "first person: motion", name: fl.Name, lo: fl.Lo, hi: fl.Hi,
 			num: func(s *tunables) *float64 { return fl.Of(&s.View.Motion) }})
 	}
+	for _, f := range tuneFiles {
+		rows = append(rows, fileRows(f, s)...)
+	}
 	return rows
+}
+
+// tuneGroup is -tune-group: the group of settings the panel opens on.
+var tuneGroup string
+
+// firstOfGroup gives the first row of the first group that starts with
+// a text.
+func firstOfGroup(rows []setting, prefix string) (int, bool) {
+	for i, r := range rows {
+		if strings.HasPrefix(r.group, prefix) {
+			return i, true
+		}
+	}
+	return 0, false
+}
+
+// groupStart gives the first row of the next group (by 1) or of this
+// group, or the one before when the chosen row is its first (by -1).
+func groupStart(rows []setting, row, by int) int {
+	if len(rows) == 0 {
+		return 0
+	}
+	row = max(0, min(row, len(rows)-1))
+	if by > 0 {
+		for i := row + 1; i < len(rows); i++ {
+			if rows[i].group != rows[row].group {
+				return i
+			}
+		}
+		return row
+	}
+	if row > 0 && rows[row-1].group != rows[row].group {
+		row--
+	}
+	for row > 0 && rows[row-1].group == rows[row].group {
+		row--
+	}
+	return row
 }
 
 // tuning is the state of the tuning panel.
@@ -209,6 +308,10 @@ func (v *viewer) retune(done string, change func(s *tunables)) {
 		v.ed.say(err.Error(), true)
 		return
 	}
+	if sameTunables(was, checked) {
+		v.ed.say(done, false)
+		return
+	}
 	v.ed.undo = append(v.ed.undo, snapshot{settings: &was})
 	v.ed.redo = nil
 	v.ed.tuned = true
@@ -220,18 +323,25 @@ func (v *viewer) retune(done string, change func(s *tunables)) {
 // tunables are what the tuning panel tunes: the effect settings, and
 // where the first-person arms are placed.
 type tunables struct {
-	FX   impact.Settings
-	VFX  impact.VFX
-	View viewmodel.Settings
+	FX    impact.Settings
+	VFX   impact.VFX
+	View  viewmodel.Settings
+	Emit  impact.EmittersFile
+	Marks impact.MarksFile
 }
 
-// tunedNow gives what is in use.
+// tunedNow gives what is in use. Its maps and lists are those in use:
+// copy it with cloneTunables before changing it.
 func tunedNow() tunables {
-	return tunables{FX: impact.Tuned(), VFX: impact.TunedVFX(), View: viewmodel.Tuned()}
+	return tunables{FX: impact.Tuned(), VFX: impact.TunedVFX(), View: viewmodel.Tuned(),
+		Emit: impact.TunedEmitters(), Marks: impact.TunedMarks()}
 }
 
-// cloneTunables copies settings, sharing nothing.
+// cloneTunables copies settings, sharing nothing: emitters.json and
+// marks.json hold maps and lists.
 func cloneTunables(t tunables) tunables {
+	t.Emit = cloneFile(t.Emit)
+	t.Marks = cloneFile(t.Marks)
 	return t
 }
 
@@ -249,7 +359,26 @@ func checkTunables(t tunables) (tunables, error) {
 	if err != nil {
 		return tunables{}, err
 	}
-	return tunables{FX: fx, VFX: vfx, View: view}, nil
+	emit, err := impact.ReadEmitters("emitters.json", impact.WriteEmitters(t.Emit))
+	if err != nil {
+		return tunables{}, err
+	}
+	marks, err := impact.ReadMarks("marks.json", impact.WriteMarks(t.Marks))
+	if err != nil {
+		return tunables{}, err
+	}
+	return tunables{FX: fx, VFX: vfx, View: view, Emit: emit, Marks: marks}, nil
+}
+
+// sameTunables compares the files as their writers do. In particular, an
+// omitted optional list and an empty one are the same settings even though
+// their Go values are not deeply equal.
+func sameTunables(a, b tunables) bool {
+	return bytes.Equal(impact.WriteSettings(a.FX), impact.WriteSettings(b.FX)) &&
+		bytes.Equal(impact.WriteVFX(a.VFX), impact.WriteVFX(b.VFX)) &&
+		bytes.Equal(viewmodel.Write(a.View), viewmodel.Write(b.View)) &&
+		bytes.Equal(impact.WriteEmitters(a.Emit), impact.WriteEmitters(b.Emit)) &&
+		bytes.Equal(impact.WriteMarks(a.Marks), impact.WriteMarks(b.Marks))
 }
 
 // use puts checked settings in use.
@@ -257,6 +386,8 @@ func (t tunables) use() {
 	impact.Use(t.FX)
 	impact.UseVFX(t.VFX)
 	viewmodel.Use(t.View)
+	impact.UseEmitters(t.Emit)
+	impact.UseMarks(t.Marks)
 }
 
 // tuneKeys acts on the keys while the tuning panel is open.
@@ -291,6 +422,12 @@ func (v *viewer) tuneKeys() {
 	if pressed(rl.KeyUp) {
 		v.tune.row = turn(v.tune.row, -1, len(rows))
 	}
+	if pressed(rl.KeyPageDown) {
+		v.tune.row = groupStart(rows, v.tune.row, 1)
+	}
+	if pressed(rl.KeyPageUp) {
+		v.tune.row = groupStart(rows, v.tune.row, -1)
+	}
 	v.tune.row = min(v.tune.row, len(rows)-1)
 	r := rows[v.tune.row]
 	if by := btoi(pressed(rl.KeyRight)) - btoi(pressed(rl.KeyLeft)); by != 0 && !r.colour {
@@ -307,7 +444,7 @@ func (v *viewer) tuneKeys() {
 		} else {
 			v.retune(r.group+" "+r.name+" put back", func(s *tunables) {
 				if r.colour {
-					*r.text(s) = *r.text(&from)
+					r.setColour(s, r.colourOf(&from))
 				} else {
 					r.set(s, r.value(&from))
 				}
@@ -321,11 +458,8 @@ func (v *viewer) typedSetting(text string) {
 	rows := tuneRows(ptr(tunedNow()))
 	r := rows[min(v.tune.row, len(rows)-1)]
 	if r.colour {
-		text = strings.ToUpper(strings.TrimSpace(text))
-		if !strings.HasPrefix(text, "#") {
-			text = "#" + text
-		}
-		v.retune(r.group+" "+r.name, func(s *tunables) { *r.text(s) = text })
+		text = typedColour(text)
+		v.retune(r.group+" "+r.name, func(s *tunables) { r.setColour(s, text) })
 		return
 	}
 	n, ok := typed(text)
@@ -334,6 +468,42 @@ func (v *viewer) typedSetting(text string) {
 		return
 	}
 	v.retune(r.group+" "+r.name, func(s *tunables) { r.set(s, n) })
+}
+
+// shortGroup names a row's group in the list, where room is short: a
+// group found in a file by the last part of its place, an emitter by
+// what it throws ("debris 1" for "moves.slam.emitters[1] (debris)").
+func shortGroup(r setting) string {
+	g := r.group
+	if r.path == "" {
+		return strings.ToUpper(g[:1]) + g[1:]
+	}
+	_, place, ok := strings.Cut(g, ": ")
+	if !ok {
+		return g
+	}
+	place, kind, _ := strings.Cut(place, " (")
+	place = place[strings.LastIndex(place, ".")+1:]
+	name, n, list := strings.Cut(strings.TrimSuffix(place, "]"), "[")
+	if kind = strings.TrimSuffix(kind, ")"); kind != "" {
+		name = kind
+	}
+	if list {
+		return name + " " + n
+	}
+	return name
+}
+
+// typedColour gives a typed colour as the files write it: #RRGGBB in
+// capitals, with or without the # typed. A word (an emitter's "ground")
+// is kept as it is, in small letters, for the file's reader to judge.
+func typedColour(text string) string {
+	text = strings.TrimSpace(text)
+	hex := strings.TrimPrefix(text, "#")
+	if len(hex) == 6 && strings.Trim(strings.ToUpper(hex), "0123456789ABCDEF") == "" || strings.HasPrefix(text, "#") {
+		return "#" + strings.ToUpper(hex)
+	}
+	return strings.ToLower(text)
 }
 
 func ptr(s tunables) *tunables { return &s }
@@ -455,8 +625,8 @@ func (v *viewer) drawTune() {
 	shown := tuneShown(panel)
 	first := v.tune.top
 	group := ""
-	if first < len(rows) {
-		group = rows[first].group
+	if v.tune.row < len(rows) {
+		group = rows[v.tune.row].group // the chosen row's: a group may be short
 	}
 	rl.DrawText(fmt.Sprintf("%s   (%d to %d of %d)", group, first+1, min(len(rows), first+shown), len(rows)), int32(panel.X+panelPad), int32(panel.Y+26), 14, ink)
 	for i := first; i < len(rows) && i < first+shown; i++ {
@@ -466,27 +636,36 @@ func (v *viewer) drawTune() {
 			rl.DrawRectangleRec(row, panelChosen)
 		}
 		y := int32(row.Y + 4)
-		name := r.name
-		if i == first || rows[i-1].group != r.group {
-			name = strings.ToUpper(r.group[:1]) + r.group[1:] + ": " + r.name
-		}
-		for rl.MeasureText(name, 14) > panelName+panelValue-12 && len(name) > 4 {
-			name = name[:len(name)-2] + "…"
-		}
-		rl.DrawText(name, int32(row.X+panelPad), y+1, 14, ink)
 		value := r.shown(&s)
 		if i == v.tune.row && v.tune.typing {
 			value = v.tune.text + "_"
 		}
+		vx := int32(row.X + panelPad + panelName + panelValue - 8 - float32(rl.MeasureText(value, 14)))
+		name := r.name
+		if i == first || rows[i-1].group != r.group {
+			if i != first {
+				rl.DrawLineEx(rl.NewVector2(row.X+2, row.Y), rl.NewVector2(row.X+row.Width-2, row.Y), 1, ink)
+			}
+			// The group, cut short before the name is: the line at the
+			// top gives the chosen row's group whole.
+			g := shortGroup(r)
+			for int32(row.X+panelPad)+rl.MeasureText(g+": "+name, 14) > vx-6 && len(g) > 3 {
+				g = g[:len(g)-4] + ".."
+			}
+			name = g + ": " + name
+		}
+		for int32(row.X+panelPad)+rl.MeasureText(name, 14) > vx-6 && len(name) > 4 {
+			name = name[:len(name)-3] + ".." // leave room for the value
+		}
+		rl.DrawText(name, int32(row.X+panelPad), y+1, 14, ink)
 		c := ink
-		if r.colour && *r.text(&s) != *r.text(&v.tune.from) || !r.colour && r.value(&s) != r.value(&v.tune.from) {
+		if !r.same(&s, &v.tune.from) {
 			c = hitInk // changed since the panel opened
 		}
-		vx := int32(row.X + panelPad + panelName + panelValue - 8 - float32(rl.MeasureText(value, 14)))
 		rl.DrawText(value, vx, y+1, 14, c)
 		sl := sliderRect(row)
 		if r.colour {
-			if col, err := impact.HexColour(*r.text(&s)); err == nil {
+			if col, err := impact.HexColour(r.colourOf(&s)); err == nil {
 				rl.DrawRectangleRec(sl, col)
 				rl.DrawRectangleLinesEx(sl, 1, ink)
 			}
@@ -521,6 +700,18 @@ func saveSettings() ([]string, error) {
 			func(p string, b []byte) ([]byte, error) {
 				s, err := impact.ReadVFX(p, b)
 				return impact.WriteVFX(s), err
+			}},
+		{"effects/emitters.json", impact.WriteEmitters(now.Emit),
+			func() ([]byte, error) { s, err := impact.BuiltInEmitters(); return impact.WriteEmitters(s), err },
+			func(p string, b []byte) ([]byte, error) {
+				s, err := impact.ReadEmitters(p, b)
+				return impact.WriteEmitters(s), err
+			}},
+		{"effects/marks.json", impact.WriteMarks(now.Marks),
+			func() ([]byte, error) { s, err := impact.BuiltInMarks(); return impact.WriteMarks(s), err },
+			func(p string, b []byte) ([]byte, error) {
+				s, err := impact.ReadMarks(p, b)
+				return impact.WriteMarks(s), err
 			}},
 		{"viewmodel/viewmodel.json", viewmodel.Write(now.View),
 			func() ([]byte, error) { s, err := viewmodel.BuiltIn(); return viewmodel.Write(s), err },

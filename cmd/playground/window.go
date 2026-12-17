@@ -847,6 +847,7 @@ var helpColumns = [2][]string{{
 // tuneHelp takes the place of the second column while tuning the effects.
 var tuneHelp = []string{
 	"up, down  the setting (wheel chooses)",
+	"page up, page down  the group before, after",
 	"left, right  change it (shift finer, ctrl ten times)",
 	"drag a slider  set it",
 	"enter  type a value (a colour as #RRGGBB)",
@@ -961,6 +962,13 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	v.start()
 	if tune {
 		v.toggleTune()
+		if tuneGroup != "" {
+			row, ok := firstOfGroup(tuneRows(ptr(tunedNow())), tuneGroup)
+			if !ok {
+				return fmt.Errorf("-tune-group %q: no group of settings starts with it", tuneGroup)
+			}
+			v.tune.row, v.tune.top = row, row
+		}
 	}
 	if extra.check != "" {
 		return v.writeCheck(extra.check, snapAt, float32(rl.GetScreenWidth()), float32(rl.GetScreenHeight()))
