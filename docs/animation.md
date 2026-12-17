@@ -23,8 +23,9 @@ actions and stances.
 | `cast.json` | A spell cast with both hands |
 | `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance") |
 
-There is one file for each action and stance, and none for one that does
-not exist. The game will not start if one is missing.
+There is one file for each of these actions and stances. The game will not
+start if one is missing. A file with a name of its own is a new movement,
+such as a wave, a hit reaction or a death: see "Adding a new movement".
 
 These files are for a person's joints. A creature's clips are in a
 folder of their own, named after the creature, in the same format with
@@ -74,14 +75,15 @@ its own joints: see "A creature's clips".
 | `action` | The action or stance's name. The file is named after it: `slash.json` |
 | `layer` | `upper`: the clip is laid over the movement; arm and torso values replace it, while permitted leg values are shifts added to it. `full`: every permitted value replaces the movement |
 | `phases` | How long the wind-up, the strike and the recovery last, in milliseconds. Each is above 0 |
-| `hit_ms` | When the hit lands, in milliseconds from the start. It is in the strike. Every action has it, even one that reaches nothing, such as the block |
+| `hit_ms` | When the hit lands, in milliseconds from the start. It is in the strike. Every built-in action has it, even one that reaches nothing, such as the block |
+| `hold` | Only in a new movement, and only as `true`: the body stays in the last key's pose after the end (see "Adding a new movement"). Left out, the movement under the clip comes back |
 | `keys` | The body at chosen moments, in time order. At least two |
 
 Each key has:
 
 | Field | What it is |
 |---|---|
-| `ms` | When, in milliseconds from the start. The first key is at 0 and the last at the end of the action (the three phases added) |
+| `ms` | When, in milliseconds from the start. The first key is at 0 and the last at the end of the action (the three phases added). In a clip with no phases (a stance, or a new movement that does not hit), the last key's time is the clip's length |
 | `name` | What the design calls this moment. It can be left out |
 | `ease` | How the joints move from this key to the next: `in-out` (slow at both ends, the game's easing), `linear`, `in` (slow at the start), `out` (slow at the end) or `hold` (stays until the next key). The last key has none |
 | `joints` | The joints the key sets. Write `{}` for a key that sets none |
@@ -150,6 +152,87 @@ Ready**, so an attack whose first and last keys set no arm joints starts
 from Ready and goes back to it, with no blend of its own. The shipped
 Ready is a still pose of two keys, a first guess for design to replace.
 
+## Adding a new movement
+
+A clip file in `data/animation/` (or in a `-data` folder's `animation/`)
+whose name no built-in action or stance has is a **new movement**:
+`wave.json` is the movement `wave`. No code is needed to make one. The
+playground lists it with the other movements, plays it, scrubs and steps
+it, and edits it with every tool of the clip editor: keys, easing, undo,
+Ctrl S, the onion skin, sheets and first person. `playground -data DIR
+-new wave` makes its first file (see "Editing a clip" in [the
+playground](playground.md)).
+
+A new movement is any clip this format allows:
+
+| What it is | How it is written |
+|---|---|
+| Plays once and does not hit: an emote (a wave, a cheer), a hit reaction, a death | No `phases` and no `hit_ms`. Its length is its last key's time |
+| Plays once and hits: a combo's next swing, a later weapon's move | `phases` and `hit_ms`, as a built-in action |
+| Loops: an emote held, a later weapon's stance | `loop` and `blend_ms`, as `ready.json` |
+| The whole body, or the upper body over the movement under it | `layer`: `full` or `upper`, as in every clip |
+| Stays down at the end: a death | `"hold": true`, after `hit_ms` (or after `layer` in a clip with no hit). Not in a loop, which never ends |
+
+```json
+{
+  "$schema_version": 1,
+  "action": "fall-down",
+  "layer": "full",
+  "hold": true,
+  "keys": [
+    {
+      "ms": 0,
+      "ease": "in",
+      "joints": {}
+    },
+    {
+      "ms": 900,
+      "name": "down",
+      "joints": {
+        "Tumble": -90,
+        "Hips": 0.4
+      }
+    }
+  ]
+}
+```
+
+- `phases` and `hit_ms` go together: a clip that hits has both, a clip
+  that does not hit has neither.
+- The name is written in small letters, digits, `-` and `_`, and starts
+  with a letter. It is not one of the code's movements (`stand`, `walk`,
+  `run`, `ready run` and the rest of "Options" in [the
+  playground](playground.md)).
+- The built-in actions (slash, chop, thrust, block, slam, cast) and Ready
+  keep their rules: phases, `hit_ms`, no `hold`.
+- The playground shows a new movement that does not hit from standing,
+  one that hits from the Ready stance, as the built-in attacks are, and a
+  loop held as a stance in place of Ready. A held movement holds its last
+  pose through the rest before it plays again.
+- A new movement that hits shows its hit moment (`HIT`, the red line) but
+  lands on nothing: what an action reaches is code.
+
+**The game plays a new movement only when gameplay code starts it.**
+This is not part of #131. For a new gameplay move, the code still needs:
+
+1. **What starts it.** The input, the event or the server message that
+   starts the clip: a key or a skill for an emote or a combo, a blow
+   landing for a hit reaction, health at 0 for a death. The animator
+   plays a clip that plays once with `Animator.Start(pose.Moves["wave"])`.
+   A held clip stays until `Animator.Stop()`, which gameplay calls (for
+   example on getting up).
+2. **What it hits.** For a move that hits: its reach and shape on an
+   `Action` in `internal/pose/action.go`, and its place in a weapon's
+   skills in `internal/combat`. The server lands the hit at `hit_ms`.
+3. **The network.** For a move other players see: a protocol message in
+   `internal/proto` and `internal/wire`, and the server's rules for when
+   it may play (`internal/server`).
+4. **A looping stance.** The game's animator holds only Ready
+   (`Input.Ready`). Another stance needs a way to choose it in the game.
+5. **A file that must be there.** A built-in move, whose file the game
+   needs to start, goes in `Actions` or `Stances` in
+   `internal/pose/action.go`; then it keeps a built-in action's rules.
+
 ## What is checked
 
 A clip file is checked when the program starts. Anything wrong stops the
@@ -157,7 +240,11 @@ program with a message that names the file and the key:
 
 - a field that is missing, misspelled, unknown, or written twice;
 - a version other than 1;
-- an action that does not match the file's name, or does not exist;
+- an action that does not match the file's name; a new movement's name
+  that is a movement of the code, or not written in small letters,
+  digits, `-` and `_`;
+- `phases` without `hit_ms`, or `hit_ms` without `phases`; a built-in
+  action without them, or with `hold`; `hold` not `true`, or in a loop;
 - a time that is not above 0, a hit outside the strike, keys out of
   order, or a first or last key in the wrong place;
 - a joint that does not exist, or a value outside the joint's least and

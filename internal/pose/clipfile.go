@@ -34,6 +34,7 @@ type clipFile struct {
 	Layer   *string    `json:"layer,omitempty"`
 	Phases  *phaseFile `json:"phases,omitempty"`
 	HitMS   *float64   `json:"hit_ms,omitempty"`
+	Hold    *bool      `json:"hold,omitempty"`
 	Loop    *bool      `json:"loop,omitempty"`
 	BlendMS *float64   `json:"blend_ms,omitempty"`
 	Keys    []keyFile  `json:"keys,omitempty"`
@@ -86,14 +87,20 @@ func readClip(name string, b []byte) (*Action, error) {
 		return nil, fmt.Errorf("layer %q: it is upper or full", *f.Layer)
 	case f.Loop != nil && !*f.Loop:
 		return nil, errors.New("loop is written only for a stance, as true")
+	case f.Hold != nil && !*f.Hold:
+		return nil, errors.New("hold is written only to hold the last pose, as true")
 	case f.Loop != nil:
 		return readLoop(&f)
 	case f.BlendMS != nil:
 		return nil, errors.New("blend_ms is for a stance that loops, not an action")
-	case f.Phases == nil || f.Phases.WindUp == nil || f.Phases.Strike == nil || f.Phases.Recover == nil:
+	case f.Phases == nil && f.HitMS == nil:
+		return readOnce(&f)
+	case f.Phases == nil:
+		return nil, errors.New("no phases: a clip with a hit_ms has phases; a clip that does not hit has neither")
+	case f.Phases.WindUp == nil || f.Phases.Strike == nil || f.Phases.Recover == nil:
 		return nil, errors.New("phases needs windup_ms, strike_ms and recover_ms")
 	}
-	a := &Action{Name: *f.Action, Full: *f.Layer == "full"}
+	a := &Action{Name: *f.Action, Full: *f.Layer == "full", Hold: f.Hold != nil}
 	for _, p := range []struct {
 		name string
 		ms   float64
@@ -105,7 +112,7 @@ func readClip(name string, b []byte) (*Action, error) {
 		*p.to = p.ms / 1000
 	}
 	if f.HitMS == nil {
-		return nil, errors.New("no hit_ms: when the hit lands, in the strike, even for an action that reaches nothing")
+		return nil, errors.New("no hit_ms: when the hit lands, in the strike, even for an action that reaches nothing; a clip that does not hit has neither phases nor hit_ms")
 	}
 	a.Hit = *f.HitMS / 1000
 	if !(a.Hit >= a.WindUp && a.Hit <= a.WindUp+a.Strike) {
@@ -129,6 +136,8 @@ func readLoop(f *clipFile) (*Action, error) {
 		return nil, errors.New("a stance that loops has no phases: its length is its last key's time")
 	case f.HitMS != nil:
 		return nil, errors.New("a stance that loops has no hit_ms")
+	case f.Hold != nil:
+		return nil, errors.New("a stance that loops has no hold: it never ends")
 	case f.BlendMS == nil:
 		return nil, errors.New("no blend_ms: how long the body takes to go into the stance and out of it")
 	case !(*f.BlendMS >= 0 && *f.BlendMS <= 2000):
@@ -138,6 +147,25 @@ func readLoop(f *clipFile) (*Action, error) {
 	if len(f.Keys) > 0 && f.Keys[len(f.Keys)-1].MS != nil {
 		if end := *f.Keys[len(f.Keys)-1].MS; !(end > 0) {
 			return nil, fmt.Errorf("key %d: a loop's last key is after 0 ms", len(f.Keys))
+		}
+	}
+	if err := readKeys(a, f.Keys, -1); err != nil {
+		return nil, err
+	}
+	if err := readFP(a, f.FirstPerson, a.Length()); err != nil {
+		return nil, err
+	}
+	a.derive()
+	return a, nil
+}
+
+// readOnce reads a clip that plays once and does not hit: keys, and
+// neither phases nor a hit. Its length is its last key's time.
+func readOnce(f *clipFile) (*Action, error) {
+	a := &Action{Name: *f.Action, Full: *f.Layer == "full", NoHit: true, Hold: f.Hold != nil}
+	if len(f.Keys) > 0 && f.Keys[len(f.Keys)-1].MS != nil {
+		if end := *f.Keys[len(f.Keys)-1].MS; !(end > 0) {
+			return nil, fmt.Errorf("key %d: the last key is after 0 ms", len(f.Keys))
 		}
 	}
 	if err := readKeys(a, f.Keys, -1); err != nil {
@@ -235,11 +263,15 @@ func WriteClip(a *Action) []byte {
 	}
 	ms := func(s float64) string { return shortest(s*1000, func(v float64) float64 { return v / 1000 }, s) }
 	fmt.Fprintf(&b, "{\n  \"$schema_version\": %d,\n  \"action\": %q,\n  \"layer\": %q,\n", clipVersion, a.Name, layer)
-	if a.Loop {
+	switch {
+	case a.Loop:
 		fmt.Fprintf(&b, "  \"loop\": true,\n  \"blend_ms\": %s,\n", ms(a.Blend))
-	} else {
+	case !a.NoHit:
 		fmt.Fprintf(&b, "  \"phases\": {\n    \"windup_ms\": %s,\n    \"strike_ms\": %s,\n    \"recover_ms\": %s\n  },\n", ms(a.WindUp), ms(a.Strike), ms(a.Recover))
 		fmt.Fprintf(&b, "  \"hit_ms\": %s,\n", ms(a.Hit))
+	}
+	if a.Hold && !a.Loop {
+		b.WriteString("  \"hold\": true,\n")
 	}
 	b.WriteString("  \"keys\": [\n")
 	keys := append([]Key(nil), a.Keys...)
@@ -254,7 +286,7 @@ func WriteClip(a *Action) []byte {
 	for i := range keys {
 		k := &keys[i]
 		at := ms(k.At)
-		if i == len(keys)-1 && !a.Loop {
+		if i == len(keys)-1 && !a.Loop && !a.NoHit {
 			at = strconv.FormatFloat(end, 'f', -1, 64)
 		}
 		fmt.Fprintf(&b, "    {\n      \"ms\": %s,\n", at)
@@ -289,7 +321,7 @@ func WriteClip(a *Action) []byte {
 		return b.Bytes()
 	}
 	last := strconv.FormatFloat(end, 'f', -1, 64)
-	if a.Loop {
+	if a.Loop || a.NoHit {
 		last = ms(a.Length())
 	}
 	b.WriteString("  ],\n")
@@ -336,8 +368,10 @@ func shortest(v float64, back func(float64) float64, want float64) string {
 }
 
 // LoadClips reads every clip file in a folder of a file system, and checks
-// that there is one for each action and stance (Clips) and none for one
-// that does not exist.
+// that there is one for each built-in action and stance (Clips), each as
+// it must be. A file with a name of its own is a new movement (Moves): its
+// name is not one of the code's movements, and is written in small
+// letters, digits, - and _.
 func LoadClips(fsys fs.FS) (map[string]*Action, error) {
 	names, err := fs.Glob(fsys, "*.json")
 	if err != nil {
@@ -356,11 +390,19 @@ func LoadClips(fsys fs.FS) (map[string]*Action, error) {
 		shell := Clips()[a.Name]
 		switch {
 		case shell == nil:
-			return nil, fmt.Errorf("%s: there is no action or stance called %q", n, a.Name)
+			// A new movement: any clip the format allows, with a name of
+			// its own.
+			if err := CheckMoveName(a.Name); err != nil {
+				return nil, fmt.Errorf("%s: %w", n, err)
+			}
 		case shell.Loop && !a.Loop:
 			return nil, fmt.Errorf("%s: %s is a stance: it loops (\"loop\": true, with blend_ms and no phases)", n, a.Name)
 		case !shell.Loop && a.Loop:
 			return nil, fmt.Errorf("%s: %s is an action, with phases and a hit: it does not loop", n, a.Name)
+		case a.NoHit:
+			return nil, fmt.Errorf("%s: %s is a built-in action: it has phases and a hit_ms, even if it reaches nothing", n, a.Name)
+		case a.Hold:
+			return nil, fmt.Errorf("%s: %s is a built-in action: it has no hold, as the game ends it", n, a.Name)
 		}
 		out[a.Name] = a
 	}
@@ -372,10 +414,45 @@ func LoadClips(fsys fs.FS) (map[string]*Action, error) {
 	return out, nil
 }
 
+// CheckMoveName says why a new movement may not be called name, or nil:
+// the name is not a built-in clip's or a movement of the code's, and is
+// written in small letters, digits, - and _, starting with a letter.
+func CheckMoveName(name string) error {
+	switch {
+	case Clips()[name] != nil:
+		return fmt.Errorf("%s is a built-in action or stance: a new movement needs a name of its own", name)
+	case codeMotions[name]:
+		return fmt.Errorf("%s is a movement of the code: a new movement needs a name of its own", name)
+	}
+	for i, r := range name {
+		switch {
+		case r >= 'a' && r <= 'z':
+		case i > 0 && (r >= '0' && r <= '9' || r == '-' || r == '_'):
+		default:
+			return fmt.Errorf("the action %q: a new movement's name is written in small letters, digits, - and _, starting with a letter", name)
+		}
+	}
+	if name == "" {
+		return errors.New("a new movement needs a name")
+	}
+	return nil
+}
+
+// NewMove gives a new movement's first clip: an upper layer that plays
+// once for a length, in seconds, and does not hit, with a key at the
+// start and one at the end that set nothing. So it shows the movement
+// under it until joints are keyed.
+func NewMove(name string, length float64) *Action {
+	return &Action{Name: name, NoHit: true, Keys: []Key{{At: 0, Ease: InOut}, {At: length}}}
+}
+
 // UseClips puts actions read from clip files in place of the named
 // actions' timing and keys, keeping what each hits. Every *Action handed
-// out before (a weapon's skill, a movement) sees the new clip.
+// out before (a weapon's skill, a movement) sees the new clip. The other
+// clips become the new movements (Moves), in place of the last ones: one
+// with the same name keeps its *Action, so it too sees the new clip.
 func UseClips(clips map[string]*Action) {
+	useMoves(clips)
 	for name, a := range Clips() {
 		c := clips[name]
 		if c == nil {
@@ -383,6 +460,31 @@ func UseClips(clips map[string]*Action) {
 		}
 		a.WindUp, a.Strike, a.Recover, a.Hit = c.WindUp, c.Strike, c.Recover, c.Hit
 		a.Keys, a.Full, a.Arms, a.Blend, a.FP = c.Keys, c.Full, c.Arms, c.Blend, c.FP
+	}
+}
+
+// useMoves makes the clips that are not built-in actions or stances the
+// new movements, and puts each in Motions.
+func useMoves(clips map[string]*Action) {
+	builtIn := Clips()
+	for name := range Moves {
+		if clips[name] == nil || builtIn[name] != nil {
+			delete(Moves, name)
+			delete(Motions, name)
+		}
+	}
+	for name, c := range clips {
+		if builtIn[name] != nil || codeMotions[name] {
+			continue
+		}
+		a := Moves[name]
+		if a == nil {
+			a = &Action{}
+			Moves[name] = a
+		}
+		*a = *c
+		a.Name = name
+		Motions[name] = moveMotion(a)
 	}
 }
 

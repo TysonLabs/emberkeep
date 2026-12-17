@@ -34,6 +34,15 @@ type Action struct {
 	// body takes to go into the stance and out of it, in seconds.
 	Loop  bool
 	Blend float64
+	// NoHit marks a clip that plays once and does not hit, such as an
+	// emote, a hit reaction or a death: it has keys but no phases and no
+	// hit, and its length is its last key's time. Only a new movement
+	// (Moves) can be one.
+	NoHit bool
+	// Hold keeps the body in the last key's pose after a clip that plays
+	// once has ended, until the clip is stopped (Animator.Stop): a death
+	// stays down. Only a new movement (Moves) can hold.
+	Hold bool
 	// Arms says which arms the action takes over: right, left. It follows
 	// from the keys.
 	Arms [2]bool
@@ -58,15 +67,16 @@ const (
 	WindUp
 	Striking
 	Recovering
+	Moving // the whole of a clip that does not hit (NoHit): it has no phases
 )
 
 func (p Phase) String() string {
-	return [...]string{"idle", "wind-up", "strike", "recovery"}[p]
+	return [...]string{"idle", "wind-up", "strike", "recovery", "move"}[p]
 }
 
 // Length is how long the whole action lasts, in seconds.
 func (a *Action) Length() float64 {
-	if a.Loop {
+	if a.Loop || a.NoHit {
 		if n := len(a.Keys); n > 0 {
 			return a.Keys[n-1].At
 		}
@@ -77,6 +87,14 @@ func (a *Action) Length() float64 {
 
 // HitTime is when the hit lands, in seconds from the start.
 func (a *Action) HitTime() float64 { return clamp(a.Hit, a.WindUp, a.WindUp+a.Strike) }
+
+// ShowsHit says whether a tool shows the hit's moment: an action that
+// reaches something, or a new movement (Moves) that has a hit_ms. Its
+// reach and shape are code, which a new movement has not got yet, so it
+// does not land.
+func (a *Action) ShowsHit() bool {
+	return a.Reach > 0 || (!a.Loop && !a.NoHit && Moves[a.Name] == a)
+}
 
 // Lands says whether the hit lands in the time from was to now, both in
 // seconds from the start of the action. Each hit lands once.
@@ -121,7 +139,7 @@ func (a *Action) Moments(n int) []float64 {
 	end := a.Length() * 0.999
 	out := make([]float64, n)
 	hit := a.HitTime()
-	if a.Reach <= 0 || n < 3 || !(hit > 0 && hit < end) {
+	if !a.ShowsHit() || n < 3 || !(hit > 0 && hit < end) {
 		for i := 1; i < n; i++ {
 			out[i] = end * float64(i) / float64(n-1)
 		}
@@ -154,6 +172,8 @@ func (a *Action) at(t float64) (phase Phase, share float64) {
 	switch {
 	case t < 0 || t >= a.Length():
 		return Idle, 0
+	case a.NoHit:
+		return Moving, t / a.Length()
 	case t < a.WindUp:
 		return WindUp, t / a.WindUp
 	case t < a.WindUp+a.Strike:
@@ -163,14 +183,28 @@ func (a *Action) at(t float64) (phase Phase, share float64) {
 	return Recovering, clamp((t-a.WindUp-a.Strike)/a.Recover, 0, 1)
 }
 
-// Start begins an action. It says no when an action is already going, or
-// the action has no length.
+// Start begins an action. It says no when an action is already going (a
+// clip held at its end too: Stop it first), or the action has no length.
 func (a *Animator) Start(act *Action) bool {
-	if a.act != nil || act == nil || !(act.WindUp > 0 && act.Strike > 0 && act.Recover > 0) {
+	switch {
+	case a.act != nil || act == nil || act.Loop:
+		return false
+	case act.NoHit && !(act.Length() > 0):
+		return false
+	case !act.NoHit && !(act.WindUp > 0 && act.Strike > 0 && act.Recover > 0):
 		return false
 	}
 	a.act, a.actAt = act, 0
 	return true
+}
+
+// Stop ends the action that is going, or the clip held at its end.
+func (a *Animator) Stop() { a.act, a.actAt = nil, 0 }
+
+// Held says whether a clip that holds (Action.Hold) has ended and holds
+// its last pose.
+func (a *Animator) Held() bool {
+	return a.act != nil && a.act.Hold && a.actAt >= a.act.Length()
 }
 
 // Acting gives the action that is going, the part of it, how far through
@@ -190,6 +224,10 @@ func (a *Animator) advanceAction(dt float64) {
 		return
 	}
 	if a.actAt += dt; a.actAt >= a.act.Length() {
+		if a.act.Hold {
+			a.actAt = a.act.Length() // the last pose stays until Stop
+			return
+		}
 		a.act = nil
 	}
 }
@@ -212,9 +250,15 @@ func (a *Animator) overlay(p *Pose) {
 	if a.fp != nil {
 		underOff = *a.fp
 	}
-	lay(a.act.Keys, a.actAt, p, a.act.Full, false)
+	at := a.actAt
+	if a.Held() {
+		// The keys lay nothing at their end: just before it is the last
+		// pose.
+		at = math.Nextafter(a.act.Length(), 0)
+	}
+	lay(a.act.Keys, at, p, a.act.Full, false)
 	if a.fp != nil && a.act != a.fpSkip {
-		layFP(a.act.FP, a.actAt, p, a.fp)
+		layFP(a.act.FP, at, p, a.fp)
 	}
 	// Reduced motion: the action moves only part of the way from what is
 	// under it, joints and placement alike.
@@ -238,16 +282,17 @@ func (a *Animator) overlay(p *Pose) {
 // that a key leaves out follow Ready: an attack starts from Ready and goes
 // back to it. In the air and in the water the movement's own arms win.
 func (a *Animator) stance(p *Pose) {
+	st := a.stanceClip()
 	w := ease(a.readyW) * (1 - a.air) * (1 - a.swim)
-	if w <= 0 || len(Ready.Keys) < 2 || !(Ready.Length() > 0) {
+	if w <= 0 || len(st.Keys) < 2 || !(st.Length() > 0) {
 		return
 	}
 	laid := *p
-	at := math.Mod(a.readyAt, Ready.Length())
-	lay(Ready.Keys, at, &laid, Ready.Full, false)
-	if a.fp != nil && len(Ready.FP) > 0 && a.fpSkip != Ready {
+	at := math.Mod(a.readyAt, st.Length())
+	lay(st.Keys, at, &laid, st.Full, false)
+	if a.fp != nil && len(st.FP) > 0 && a.fpSkip != st {
 		off := *a.fp
-		layFP(Ready.FP, at, &laid, &off)
+		layFP(st.FP, at, &laid, &off)
 		for side := range off {
 			for c := range off[side] {
 				a.fp[side][c] += (off[side][c] - a.fp[side][c]) * w
@@ -269,19 +314,29 @@ func (a *Animator) advanceStance(in Input, dt float64) {
 		target = 1
 	}
 	// At one speed, so the blend takes exactly Blend; the stance eases it.
-	if step := dt / Ready.Blend; Ready.Blend > 0 && math.Abs(target-a.readyW) > step {
+	st := a.stanceClip()
+	if step := dt / st.Blend; st.Blend > 0 && math.Abs(target-a.readyW) > step {
 		a.readyW += math.Copysign(step, target-a.readyW)
 	} else {
 		a.readyW = target
 	}
 	if a.readyW > 0 {
 		a.readyAt += dt
-		if l := Ready.Length(); l > 0 {
+		if l := st.Length(); l > 0 {
 			a.readyAt = math.Mod(a.readyAt, l)
 		}
 	} else {
 		a.readyAt = 0
 	}
+}
+
+// stanceClip is the stance Input.Ready takes the body into: Ready, or for
+// a tool a new movement's loop (Settle sets it).
+func (a *Animator) stanceClip() *Action {
+	if a.loop != nil {
+		return a.loop
+	}
+	return Ready
 }
 
 // Stance gives how far the body is in the Ready stance, from 0 to 1, and
@@ -323,7 +378,25 @@ var Ready = &Action{Name: "ready", Loop: true}
 // Stances are the stances by name: clips that loop, under the actions.
 var Stances = map[string]*Action{"ready": Ready}
 
-// Clips gives every action and stance that has a clip file, by name.
+// Moves are the new movements: clips read from files whose names no
+// built-in action or stance has, such as an emote, a hit reaction or a
+// death (docs/animation.md, "Adding a new movement"). UseClips fills them,
+// and puts each in Motions, so the playground lists and plays it. The game
+// plays one only when gameplay code starts it.
+var Moves = map[string]*Action{}
+
+// AllClips gives every clip by name: the built-in actions and stances,
+// and the new movements.
+func AllClips() map[string]*Action {
+	out := Clips()
+	for n, a := range Moves {
+		out[n] = a
+	}
+	return out
+}
+
+// Clips gives every built-in action and stance, by name: each has a clip
+// file, which the program needs to start.
 func Clips() map[string]*Action {
 	out := make(map[string]*Action, len(Actions)+len(Stances))
 	for n, a := range Actions {

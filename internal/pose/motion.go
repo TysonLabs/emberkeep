@@ -65,6 +65,30 @@ var Motions = map[string]Motion{
 	"cast":         {Lead: readyStanding, Then: readyStanding, Act: Cast},
 }
 
+// codeMotions are the names of the movements of the code: a new
+// movement's clip may not take one.
+var codeMotions = func() map[string]bool {
+	out := map[string]bool{}
+	for n := range Motions {
+		out[n] = true
+	}
+	return out
+}()
+
+// moveMotion is how a tool shows a new movement. A loop is held as a
+// stance, in place of Ready. A clip that hits is an attack, from the
+// Ready stance as the built-in attacks are; one that does not hit (an
+// emote, a hit reaction, a death) is from standing.
+func moveMotion(a *Action) Motion {
+	switch {
+	case a.Loop:
+		return Motion{Lead: readyStanding, Then: readyStanding, Still: 30, Stance: a}
+	case a.NoHit:
+		return Motion{Lead: standing, Then: standing, Act: a}
+	}
+	return Motion{Lead: readyStanding, Then: readyStanding, Act: a}
+}
+
 // MotionNames returns the names of the Motions, in order.
 func MotionNames() []string {
 	names := make([]string, 0, len(Motions))
@@ -78,6 +102,9 @@ func MotionNames() []string {
 // Settle runs the lead of a movement, so that the body is ready to be
 // watched doing it.
 func (a *Animator) Settle(m Motion) {
+	if m.Stance != nil && m.Stance != Ready {
+		a.loop = m.Stance // a new movement's loop, in place of Ready
+	}
 	for i := 0; i < leadFrames; i++ {
 		a.Advance(m.Lead, StrikeFrame)
 	}
@@ -96,7 +123,10 @@ func (a *Animator) Strike(m Motion) {
 	if m.Act != nil {
 		a.Start(m.Act)
 		till := m.Act.HitTime()
-		if m.Act.Reach <= 0 {
+		switch {
+		case m.Act.NoHit:
+			till = m.Act.Length() / 2
+		case !m.Act.ShowsHit():
 			till = m.Act.WindUp + m.Act.Strike/2
 		}
 		a.pass(m.Then, till)
@@ -160,9 +190,10 @@ const ActionRest = 0.7
 // clock is how long it has been playing, in seconds. An action is begun
 // again each time the body has rested after the last.
 func (a *Animator) Play(m Motion, clock, dt float64) {
-	if m.Act != nil && a.act == nil {
+	if m.Act != nil && (a.act == nil || a.Held()) {
 		if a.rest += dt; a.rest >= ActionRest {
 			a.rest = 0
+			a.Stop() // a clip that holds holds through the rest
 			a.Start(m.Act)
 		}
 	}

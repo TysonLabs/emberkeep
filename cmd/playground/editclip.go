@@ -87,7 +87,12 @@ func (e *editor) changed() bool { return len(e.dirty) > 0 || len(e.beastDirty) >
 
 // editing gives the action being posed and how far into it the moment is,
 // when the pose is held at a moment of an action.
-func (v *viewer) editing() (a *pose.Action, t float64, ok bool) {
+func (v *viewer) editing() (a *pose.Action, t float64, ok bool) { return v.editingIn(false) }
+
+// editingIn is editing; with rest set, a moment of the rest after an
+// action is a time of the action too, past its end, so the action can be
+// made longer (ctrl 3).
+func (v *viewer) editingIn(rest bool) (a *pose.Action, t float64, ok bool) {
 	if !v.posed.on || v.clip == nil || v.beast.Kind != nil || v.clip.edited() == nil {
 		return nil, 0, false
 	}
@@ -95,7 +100,7 @@ func (v *viewer) editing() (a *pose.Action, t float64, ok bool) {
 	if s := v.clip.m.Stance; v.clip.m.Act == nil {
 		return s, math.Min(into, s.Length()), true
 	}
-	if into >= v.clip.phaseEnds()[2]-nearly {
+	if into >= v.clip.phaseEnds()[2]-nearly && !rest {
 		return nil, 0, false // resting after the action
 	}
 	return v.clip.m.Act, v.clip.actionTime(into), true
@@ -129,7 +134,13 @@ func (v *viewer) track(a *pose.Action) pose.Track { return a.Track(v.posed.fp) }
 // change makes a change to the clip of the action being posed, to the
 // track posed. A change that is refused changes nothing and says why.
 func (v *viewer) change(done string, do func(tr pose.Track, t float64, under beneath) error) {
-	a, t, ok := v.editing()
+	v.changeIn(false, done, do)
+}
+
+// changeIn is change; with rest set, a moment of the rest after an action
+// may be changed too (editingIn).
+func (v *viewer) changeIn(rest bool, done string, do func(tr pose.Track, t float64, under beneath) error) {
+	a, t, ok := v.editingIn(rest)
 	if !ok {
 		v.ed.say("go to a moment of an action, and pose (P), to change its clip", true)
 		return
@@ -393,7 +404,7 @@ func (v *viewer) save() {
 			v.ed.say(err.Error(), true)
 			return
 		}
-		for _, a := range pose.Clips() {
+		for _, a := range pose.AllClips() {
 			acts = append(acts, a)
 		}
 	} else {
@@ -439,6 +450,49 @@ func (v *viewer) save() {
 	sort.Strings(clips)
 	v.ed.dirty, v.ed.beastDirty = nil, nil
 	v.ed.say("saved "+strings.Join(append(saved, clips...), ", "), false)
+}
+
+// newMoveLength is how long a new movement's first clip plays, in
+// seconds.
+const newMoveLength = 1.0
+
+// newMoveFile writes a new movement's first clip into the animation folder
+// of a data folder, as <name>.json, and gives its path: a clip that plays
+// once for a second and sets no joints, ready to key. A folder with no
+// animation folder gets one with every built-in clip too, as the folder is
+// read whole. A file that is there already is not written over.
+func newMoveFile(data, name string) (string, error) {
+	if err := pose.CheckMoveName(name); err != nil {
+		return "", err
+	}
+	dir := filepath.Join(data, "animation")
+	files := map[string][]byte{}
+	if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return "", err
+		}
+		for n, a := range pose.Clips() {
+			files[n+".json"] = pose.WriteClip(a)
+		}
+	} else if err != nil {
+		return "", err
+	}
+	path := filepath.Join(dir, name+".json")
+	if _, err := os.Stat(path); err == nil {
+		return "", fmt.Errorf("%s is there already: start the playground with -motion %s to edit it", path, name)
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return "", err
+	}
+	files[name+".json"] = pose.WriteClip(pose.NewMove(name, newMoveLength))
+	for n, b := range files {
+		if _, err := pose.ReadClip(n, b); err != nil {
+			return "", err
+		}
+		if err := writeFileWhole(filepath.Join(dir, n), b); err != nil {
+			return "", err
+		}
+	}
+	return path, nil
 }
 
 // beastFiles gives the files of the creatures' clips changed, by their
@@ -582,7 +636,10 @@ func (v *viewer) editKeys() {
 	case mod && rl.IsKeyPressed(rl.KeyTwo):
 		v.change("the strike ends here", func(a pose.Track, t float64, _ beneath) error { return a.A.EndStrike(t) })
 	case mod && rl.IsKeyPressed(rl.KeyThree):
-		v.change("the action ends here", func(a pose.Track, t float64, _ beneath) error { return a.A.EndAt(t) })
+		// In the rest after the action too, to make it longer.
+		v.changeIn(true, "the action ends here", func(a pose.Track, t float64, _ beneath) error { return a.A.EndAt(t) })
+	case mod && rl.IsKeyPressed(rl.KeyFour):
+		v.changeIn(true, "hold changed", func(a pose.Track, _ float64, _ beneath) error { return a.A.SetHold(!a.A.Hold) })
 	case mod && rl.IsKeyPressed(rl.KeyF):
 		v.change("layer changed", func(a pose.Track, _ float64, _ beneath) error { return a.A.SetFull(!a.A.Full) })
 	}
@@ -657,8 +714,14 @@ func (v *viewer) clipWords() []string {
 		here = "first-person keys (Tab): " + here
 	}
 	timing := fmt.Sprintf("wind-up %d, strike %d, recovery %d ms; hit at %d ms; %s", ms(a.WindUp), ms(a.Strike), ms(a.Recover), ms(a.Hit), layer)
-	if a.Loop {
+	switch {
+	case a.Loop:
 		timing = fmt.Sprintf("loop %d ms; blend %d ms; %s", ms(a.Length()), ms(a.Blend), layer)
+	case a.NoHit:
+		timing = fmt.Sprintf("plays once, %d ms, no hit; %s", ms(a.Length()), layer)
+	}
+	if a.Hold {
+		timing += "; holds its last pose (ctrl 4)"
 	}
 	return []string{fmt.Sprintf("%s at %d ms: %s", a.Name, ms(t), here), timing}
 }
