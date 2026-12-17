@@ -46,3 +46,17 @@ Status: **shipped** = on main (checked by comparing files and reading docs/ui.md
 - **#201, rig v2:** wrists on both hands with the fist as its own block (Wrist, WristSide, WristRoll, optional ForearmRoll), a split spine (chest), shoulder blades, and full joint rotation and blending. Tyson approved the scope. It blocks the final v2 sword swing (`design/animation/melee_animation_v2.md`, review in `design/animation/review/v2/`, prototype reference `clips/wrist_v2_prototype.patch`). Design stops at engine and tooling changes; engineering builds them.
 - **#202, rig v2 follow-up:** neck, ankles and toes, weapon grip points, upper-body layering, crossfades, custom ease curves and foot planting. To do after #201 and the Sparring playtest.
 - **v2 swing status:** the third-person keys are drafted. In first person the blade still turns around the grip during the cut, so design re-keys it once #201 lands, then sends Tyson review pictures before final clips.
+
+## Notes: VFX and destruction v1 (17 December 2026)
+
+Spec: `design/vfx/vfx_destruction_v1.md`. Owner decision: attacks really remove the top voxel layers of the floor (1 layer = 1/8 block, cap 2 layers). Documentation only; no review pictures (Tyson's call). None of these block the Sparring playtest.
+
+| Work | Issue |
+|---|---|
+| A. Real top-layer ground carving: 2-layer cap, per-material rules, protected cells, Carved/Healed sync, 20 s regrow, telegraphs flat over carved ground | [#203](https://github.com/TysonLabs/emberkeep/issues/203) |
+| B. Particle and debris system v2, material extras, arc trail, embers, crack ring and scorch decals, ground-lift ripple, caps, draw order, Effects quality setting | [#204](https://github.com/TysonLabs/emberkeep/issues/204) |
+| C. Light and punch: point-light flash, hit-stop and shake values, "Screen shake" setting | [#205](https://github.com/TysonLabs/emberkeep/issues/205) |
+| D. Breakable props (after the playtest) | [#206](https://github.com/TysonLabs/emberkeep/issues/206) |
+| E. Design tooling for effects: data + hot reload, playground triggers, capture, overlays, co-op check | [#207](https://github.com/TysonLabs/emberkeep/issues/207) |
+| Rig v2 tooling gaps (joint keying, blade-path ghost, first-person and slowed capture, camera presets) | [comment on #201](https://github.com/TysonLabs/emberkeep/issues/201#issuecomment-7797668560) |
+| Rig follow-up tooling (layering, crossfade, curves, foot-plant debug) and links to #203–#207 | [comment on #202](https://github.com/TysonLabs/emberkeep/issues/202#issuecomment-7797668892) |

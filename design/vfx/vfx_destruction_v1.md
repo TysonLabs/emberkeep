@@ -257,12 +257,12 @@ All values in this spec live in data files design edits: extend data/effects/imp
 
 ## 13. Engineering needs (filed as GitHub issues)
 See design/engineering_issues_index.md for numbers.
-- A. Real top-layer ground carving: server rules, caps, protected cells, Carved/Healed events, regrow, remesh budget, telegraphs over carved ground.
-- B. Particle and debris system v2 and decals: per-move emitters, material extras, arc trail, embers, defeat puff, crack ring, scorch, ground-lift ripple, caps, draw order, seeding, Effects quality setting.
-- C. Light and punch: dynamic point-light flash in block and figure shaders, hit-stop and shake changes, "Screen shake" setting.
-- D. Breakable props (after the playtest).
-- E. VFX design tooling (section 12).
-Rig-related animation tooling goes on #201 / #202 as comments.
+- #203 A. Real top-layer ground carving: server rules, caps, protected cells, Carved/Healed events, regrow, remesh budget, telegraphs over carved ground.
+- #204 B. Particle and debris system v2 and decals: per-move emitters, material extras, arc trail, embers, defeat puff, crack ring, scorch, ground-lift ripple, caps, draw order, seeding, Effects quality setting.
+- #205 C. Light and punch: dynamic point-light flash in block and figure shaders, hit-stop and shake changes, "Screen shake" setting.
+- #206 D. Breakable props (after the playtest).
+- #207 E. VFX design tooling (section 12).
+Rig-related animation tooling was added as comments on #201 and #202.
 
 ## 14. Not known / not verified
 - Remesh and light-bake cost of a carved chunk in the grounds (#87 asked to measure; not measured).
