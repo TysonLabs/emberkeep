@@ -490,13 +490,15 @@ plan of tab targeting with some ground skills.
   never a whole block, never the block below, nothing dropped. Stone
   carves only on a heavy hit; brick, wood, leaves and water never. Carved
   ground grows back 20 s after the last carve on a block, never under an
-  enemy telegraph, and all at once when a run ends; carves are never
+  enemy telegraph, and all at once when a run starts or ends, so every
+  run starts on clean ground; carves are never
   saved. Players' land, other players' builds, the hearth and 12 blocks
   round it, roads, the heart, fogged land and the grounds' arrival pad
   are never carved. Built so far: the hit-stop, the camera shake, the
   debris, dust and ground flash of a slam, a flash of light at big hits,
-  the slam's crack ring, and real carving in the training grounds, which
-  grows back over 800 ms under a light-blue mend shimmer (see "Combat
+  the slam's crack ring, and real carving in the training grounds, with
+  the material's tint on the cut faces, which grows back over 800 ms
+  under a light-blue mend shimmer (see "Combat
   impact" in docs/ui.md). "Reduced motion" in Settings turns the hit-stop
   and the shake off; "Screen shake" turns the shake off alone. Not built
   yet: carving in dungeons.
@@ -601,6 +603,18 @@ allies only.
 
 **11. Dodge.** A dodge roll gets the player out of shapes. The dodge
 rules do not change. These rules define no invulnerability frames.
+
+**A roll cancels the player's own blow before its hit.** Decided 17
+December 2026 (#202, option b, approved by the owner). A player cannot
+start a blow during a roll, but can start a roll during a blow. A roll
+that starts before the blow's hit (the swing's at 332 ms, the shield
+slam's at 362 ms) cancels it: no harm, no effects, no hit-stop or shake,
+no carve and no light. A cancelled shield slam costs no wait: its 6 s
+wait is given back. A roll that starts after the hit changes nothing.
+The roll takes the whole body, arms included, crossfading out of the
+attack over 80 ms. The server decides: the game tells it when a roll
+starts (`Roll`), and it tells the other players (`BlowCancelled`), so
+every game shows the same fight.
 
 **12. Spec template.** Every new skill or enemy attack fills in this
 table. Mark an unknown field TBD; do not invent timings.

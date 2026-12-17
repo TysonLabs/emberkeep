@@ -10,7 +10,6 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
-	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
@@ -56,10 +55,30 @@ const carvedReach = stageSide / 2
 var toStage = [3]float32{-float32(carvedOrigin[0]) - 0.5, -float32(carvedOrigin[1]) - 1, -float32(carvedOrigin[2]) - 0.5}
 
 // carveSource is how the movement shown carves: the hit, and when it
-// lands, in seconds from the movement's start.
+// lands, in seconds from the movement's start. A move that grows (the
+// Cinderhound's furrow) lands in steps, one time each; any other at one
+// time.
 type carveSource struct {
 	hit carve.Hit
-	at  float64
+	at  []float64
+}
+
+// step gives the hit of step i (from 0).
+func (s carveSource) step(i int) carve.Hit {
+	h := s.hit
+	if len(s.at) >= 2 {
+		h.Step, h.Steps = i+1, len(s.at)
+	}
+	return h
+}
+
+// landed gives how many steps have landed at t seconds into the movement.
+func (s carveSource) landed(t float64) int {
+	n := 0
+	for n < len(s.at) && t >= s.at[n] {
+		n++
+	}
+	return n
 }
 
 // carveOf works out how a movement carves, as the server carves it: the
@@ -84,11 +103,13 @@ func carveOf(kind *creature.Kind, motion string) (carveSource, bool) {
 		default:
 			return carveSource{}, false
 		}
-		at := a.WindUp
+		// As the server does: once at the hit or at the travel's end, or
+		// in steps from the hit for a furrow that grows.
+		rest := a.WindUp
 		if a.Form != combat.Circle && len(a.Path) > 0 {
-			at = max(a.WindUp, a.Path[len(a.Path)-1].At)
+			rest = max(a.WindUp, a.Path[len(a.Path)-1].At)
 		}
-		return carveSource{hit: h, at: at}, true
+		return carveSource{hit: h, at: carve.Tuned().Times(h.Move, a.WindUp, rest)}, true
 	}
 	m, ok := pose.Motions[motion]
 	if !ok || m.Act == nil {
@@ -103,15 +124,16 @@ func carveOf(kind *creature.Kind, motion string) (carveSource, bool) {
 	default:
 		return carveSource{}, false
 	}
-	return carveSource{hit: h, at: m.Act.HitTime()}, true
+	return carveSource{hit: h, at: []float64{m.Act.HitTime()}}, true
 }
 
 // carvedWorlds lays the stage's floor as blocks of a material and carves
-// it: before is the ground as prior hits of src left it, after the same
-// with the movement's own hit too. ground is the carving, which says
-// which blocks are protected: with guard, the dummy's place, as in the
-// training grounds; none without.
-func carvedWorlds(block world.BlockID, src carveSource, prior int, seed uint32, guard bool) (before, after *world.World, ground *carve.Ground) {
+// it: stages[0] is the ground as prior hits of src left it, and each next
+// stage the same with one more step of the movement's own hit; the last
+// has the whole hit. ground is the carving, which says which blocks are
+// protected: with guard, the dummy's place, as in the training grounds;
+// none without.
+func carvedWorlds(block world.BlockID, src carveSource, prior int, seed uint32, guard bool) (stages []*world.World, ground *carve.Ground) {
 	lay := func() *world.World {
 		w := new(world.World)
 		for x := -carvedReach; x < carvedReach; x++ {
@@ -128,18 +150,27 @@ func carvedWorlds(block world.BlockID, src carveSource, prior int, seed uint32, 
 	if guard {
 		spots.Target = dummy
 	}
+	steps := max(1, len(src.at))
+	// carveIn carves the prior hits, whole, then the first n steps of the
+	// movement's own hit.
 	carveIn := func(w *world.World, n int) *carve.Ground {
 		g := carve.NewGround(r, r.Grounds, proto.Grounds, w, spots, nil)
-		for i := 0; i < n; i++ {
-			// A second apart, so the budget never refuses one.
-			g.Carve(float64(i)*2, src.hit, seed+uint32(i))
+		for i := 0; i <= prior; i++ {
+			for k := 0; k < steps && (i < prior || k < n); k++ {
+				// Hits 2 s apart, so the budget never refuses one.
+				g.Carve(float64(i)*2+float64(k)*0.1, src.step(k), seed+uint32(i))
+			}
 		}
 		return g
 	}
-	before, after = lay(), lay()
-	ground = carveIn(before, prior)
-	carveIn(after, prior+1)
-	return before, after, ground
+	stages = make([]*world.World, steps+1)
+	for n := range stages {
+		stages[n] = lay()
+		if g := carveIn(stages[n], n); n == 0 {
+			ground = g
+		}
+	}
+	return stages, ground
 }
 
 // carvedBlocks gives the blocks of the floor a world has carved.
@@ -248,7 +279,7 @@ func checkCarved(spec carvedSpec, kind *creature.Kind, motion string) (carveSour
 		}
 		// The ground grows back from what slams left.
 		src, _ := carveOf(nil, "slam")
-		src.at = math.Inf(1)
+		src.at = []float64{math.Inf(1)}
 		return src, nil
 	}
 	src, ok := carveOf(kind, motion)
@@ -263,14 +294,14 @@ func checkCarved(spec carvedSpec, kind *creature.Kind, motion string) (carveSour
 type carvedGround struct {
 	spec   carvedSpec
 	src    carveSource
-	before groundMeshes // before the movement's hit
-	after  groundMeshes // after it
-	whole  groundMeshes // with -vfx regrow: grown back
+	floors []groundMeshes // before the movement's hit, then after each of its steps
+	whole  groundMeshes   // with -vfx regrow: grown back
 	regrow carving.Regrow
-	depth  [2]*mesh.Mesh // the carve-depth overlay before and after the hit
-	guard  *mesh.Mesh    // the protected-cell overlay
+	depth  []*mesh.Mesh // the carve-depth overlay of each of floors
+	guard  *mesh.Mesh   // the protected-cell overlay
 
 	atlas    rl.Texture2D
+	tint     carving.Tint // paints the atlas again when -data changes the tints
 	material rl.Material
 	sun      int32
 	model    int32
@@ -327,24 +358,27 @@ func newCarvedGround(spec carvedSpec, src carveSource, block world.BlockID, seed
 		rl.UnloadMaterial(plain)
 		return nil, errors.New("the graphics card could not build the carved ground's shader")
 	}
-	img := rl.NewImageFromImage(atlas.Image())
+	painted, tint := carving.Atlas()
+	img := rl.NewImageFromImage(painted)
 	tex := rl.LoadTextureFromImage(img)
 	rl.UnloadImage(img)
-	c := &carvedGround{spec: spec, src: src, atlas: tex, material: plain}
+	c := &carvedGround{spec: spec, src: src, atlas: tex, tint: tint, material: plain}
 	c.material.Shader = shader
 	c.material.GetMap(rl.MapDiffuse).Texture = tex
 	c.sun = rl.GetShaderLocation(shader, "sun")
 	figure.UseShadow(&c.material)
 	glow.Use(shader)
 
-	before, after, ground := carvedWorlds(block, src, spec.prior, seed, spec.protected)
-	c.before, c.after = upGround(before), upGround(after)
-	if spec.regrow {
-		w, _, _ := carvedWorlds(block, src, 0, seed, false)
-		c.whole = upGround(w)
-		c.regrow.Start(before, carvedBlocks(before), 0, carving.LitLight(before))
+	stages, ground := carvedWorlds(block, src, spec.prior, seed, spec.protected)
+	for _, w := range stages {
+		c.floors = append(c.floors, upGround(w))
+		c.depth = append(c.depth, depthOverlay(w))
 	}
-	c.depth = [2]*mesh.Mesh{depthOverlay(before), depthOverlay(after)}
+	if spec.regrow {
+		w, _ := carvedWorlds(block, src, 0, seed, false)
+		c.whole = upGround(w[0])
+		c.regrow.Start(stages[0], carvedBlocks(stages[0]), 0, carving.LitLight(stages[0]))
+	}
 	c.guard = protectedOverlay(ground)
 	return c, nil
 }
@@ -377,11 +411,8 @@ func upGround(w *world.World) groundMeshes {
 // drawShimmer, after the figures as in the game.
 func (c *carvedGround) drawGround(t float64, sun float32) {
 	rl.SetShaderValue(c.material.Shader, c.sun, []float32{sun}, rl.ShaderUniformFloat)
-	hit := t >= c.src.at
-	floor := c.before
-	if hit {
-		floor = c.after
-	}
+	c.tint.Keep(&c.atlas)
+	floor := c.floors[c.src.landed(t)]
 	grown := c.spec.regrow && t >= carve.Tuned().Regrow.GrowMs/1000
 	if grown {
 		floor = c.whole
@@ -403,7 +434,6 @@ func (c *carvedGround) drawGround(t float64, sun float32) {
 // drawShimmer draws the current frame's mend shimmer and diagnostic
 // overlays after the figures and before the hit's decals.
 func (c *carvedGround) drawShimmer(t float64) {
-	hit := t >= c.src.at
 	grown := c.spec.regrow && t >= carve.Tuned().Regrow.GrowMs/1000
 	rl.PushMatrix()
 	rl.Translatef(toStage[0], toStage[1], toStage[2])
@@ -411,11 +441,7 @@ func (c *carvedGround) drawShimmer(t float64) {
 		carving.DrawShimmer(c.shimmer)
 	}
 	if c.spec.depth && !grown {
-		d := c.depth[0]
-		if hit {
-			d = c.depth[1]
-		}
-		carving.DrawShimmer(d)
+		carving.DrawShimmer(c.depth[c.src.landed(t)])
 	}
 	if c.spec.protected {
 		carving.DrawShimmer(c.guard)
@@ -434,7 +460,7 @@ func (s carvedSpec) clock(t float64) float64 {
 }
 
 func (c *carvedGround) unload() {
-	for _, f := range []groundMeshes{c.before, c.after, c.whole} {
+	for _, f := range append(c.floors, c.whole) {
 		for i := range f {
 			rl.UnloadMesh(&f[i].gpu)
 		}
@@ -506,7 +532,8 @@ func (p preview) carvedSurface(m pose.Motion) func(x, y, z float64) (float64, bo
 	if !ok {
 		return nil
 	}
-	_, after, _ := carvedWorlds(p.block, src, p.carved.prior, p.seed, p.carved.protected)
+	stages, _ := carvedWorlds(p.block, src, p.carved.prior, p.seed, p.carved.protected)
+	after := stages[len(stages)-1]
 	return func(x, y, z float64) (float64, bool) {
 		// The stage's top is at 0; the carved world's at carvedOrigin.
 		top, _, carved := carving.Floor(after, x-float64(toStage[0]), y-float64(toStage[1]), z-float64(toStage[2]))

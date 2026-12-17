@@ -322,6 +322,7 @@ server only uses clip timing, which the file does not change.
   },
   "crossfades": [
     {"from": "*", "to": "ready", "ms": 120},
+    {"from": "*", "to": "roll", "ms": 80},
     {"from": "ready", "to": "walk", "ms": 150},
     {"from": "slash", "to": "slash", "ms": 100}
   ]
@@ -345,8 +346,17 @@ keyed. 0 is the movement under it.
   legs keep the stride. The leg shifts of an upper layer (the swing's
   `HipR`, `KneeR`, `HipTwist`) and of Ready give way to the stride. A
   full layer's `Hips` and `Tumble` give way too.
-- In a dodge roll during an action, the bones the mask keeps (weight 1)
-  do not tuck. The legs tuck into the ball; the arms swing on.
+- A dodge roll takes the whole body, arms included (#202). An action
+  that is playing when a roll starts crossfades into the roll over the
+  `roll` crossfade (80 ms), and is not seen again: after the roll the
+  body shows the stance until the action ends. A roll that starts
+  before the attack's hit **cancels the hit**: it lands nothing (see
+  "Fighting" in [design.md](design.md)). A roll after the hit changes
+  nothing that landed. The swing's trail stops when the roll takes it
+  over. In first person the arms leave the attack in the
+  same 80 ms and tuck as they do in a roll with no attack. Walking,
+  running, sprinting and jumping are unchanged: the attack plays on the
+  upper body and the legs keep the stride.
 - The mask is laid on the Ready stance too.
 - `"default"` names every bone. A mask named after a clip changes only
   the bones it names, for that clip.
@@ -362,6 +372,7 @@ no entry for the pair it snaps, as before crossfades.
 | an action, the stance (`ready`), `stand` or `walk` | An action ends (or is stopped) and the body goes back to the stance, or to standing or walking with no stance |
 | an action, an action | An action starts while the last one fades out: a second swing straight after the first |
 | the stance or `stand`/`walk`, an action | An action starts from rest. The shipped file has none of these, so attacks start as before |
+| an action (or `*`), `roll` | A dodge roll starts while an action plays, and takes the whole body. `roll` is a `to` only. The shipped file has `*` to `roll` at 80 ms |
 | the stance or `stand`, `walk`; `walk`, the stance or `stand` | The body starts moving or stops. This is the time the leg mask takes to go from standing to walking |
 
 - `*` matches any name. The most exact entry wins: both names, then the
@@ -374,7 +385,7 @@ no entry for the pair it snaps, as before crossfades.
 
 The file is read strictly, as a clip file is: an unknown field, a bone or
 clip that is not there, a weight outside 0 to 1, `ms` outside 0 to 2000,
-a pair twice, or `walk` to `walk` stops the program with a message. With
+a pair twice, `walk` to `walk`, or `roll` as a `from` stops the program with a message. With
 `-data` a mistake keeps the last good file in use. A mask or crossfade may
 name only the clips of the same data folder.
 
@@ -638,9 +649,16 @@ How a hit looks and feels is kept in the files of `data/effects/`:
   what each effects quality keeps of them.
 - `carve.json` (#203): carving the floor of a combat place: how many
   layers each material gives to a light and a heavy hit (`materials`),
+  and how much lighter or darker its cut faces are than its tile
+  (`exposed_percent`: sand -12, dirt -10, stone 8; grass shows the dirt
+  tile and takes none; any other block is refused one),
   each move's footprint as zones (`moves`: an `ellipse` with `ahead`,
   `right`, `along` and `across` radii, or a `path` with a `width` over
-  the `last` blocks of a creature's travel, each with its `layers`), the
+  the `last` blocks of a creature's travel, each with its `layers`; a
+  move of paths only may grow in `grow_steps`, 2 to 8, from its hit to
+  `grow_ms` later, at most 1000, so every step comes before the attack's
+  recovery ends: the Cinderhound's furrow, 4 steps over
+  300 ms), the
   caps and protected spots of each place (`grounds`, `dungeon`,
   `most_blocks_per_chunk`), the regrow times and look (`regrow`: after
   `after_ms` with no carve the block heals; it rises over `grow_ms`, 800,
@@ -712,8 +730,8 @@ names:
 |---|---|
 | `trail` | The swing's trail: laid from `from_ms` to `to_ms` of the swing (250, 400), each piece lasting `segment_ms` (120); `tip_width_blocks` (0.18) from the tip along the blade, never past `blade_share` (0.6) of the blade; `inner_colour` and `inner_opacity` (`#FFF4DC`, 0.85) by the hand, `outer_colour` and `outer_opacity` (`#D9A441`, 0.5) at the tip |
 | `crack_ring` | The slam's ring: it grows over `grow_ms` from the hit (0 to 60) to `radius_blocks` (1.75); cracks within `stage_2_within_blocks` (1) show the second picture; `rings`, each band's `radius_blocks`, crack `count` and `size_blocks`; `stay_ms` (20000) and `fade_ms` (800) |
-| `ripple` | The slam's ripple: `lift_blocks` (0.08), `speed_blocks_s` outward (12), `up_ms` (40, ease-out), `down_ms` (80, ease-in), `bounce_blocks` (0.01, at most the lift) over `bounce_ms` (60) |
-| `scorch` | The Cinderhound's streak: `colour` and `opacity` (`#3A2A22`, 0.45), `width_blocks` (0.9), `speckles` (24) of `speckle_blocks` (0.08) in `speckle_colour` (`#FF8A24`) that cool over `cool_ms` (1000); `stay_ms` (6000) from the start of the travel and `fade_ms` (1000) |
+| `ripple` | The slam's ripple: `lift_blocks` (0.08), `speed_blocks_s` outward (12), `up_ms` (40, ease-out), `down_ms` (80, ease-in), `bounce_blocks` (0.01, at most the lift) over `bounce_ms` (60); `end_ms` (258): the last square finishes by this long after the hit, so the wave goes out faster than `speed_blocks_s` when it must. It is at least `up_ms` + `down_ms` + `bounce_ms` + 1 |
+| `scorch` | The Cinderhound's streak: `colour` and `opacity` (`#3A2A22`, 0.45), `width_blocks` (0.9), `speckles` (24) of `speckle_blocks` (0.08) in `speckle_colour` (`#FF8A24`) that cool over `cool_ms` (1000); each part of the streak stays `stay_ms` (6000) at full strength from when it is laid, then fades over `fade_ms` (1000) after that; the fade is not inside the stay, unlike the crack ring's |
 | `embers` | From `from_ms` to `to_ms` after the hound's hit (0, 1400), every `every_ms` (100), its `emitter`, of kind `ember` |
 | `defeat` | `shrink_ms` (200), how long a defeated creature takes to shrink away; its `emitters` start `lift_blocks` (0.3) above its feet: 8 cream dust puffs and 6 pale blue sparkles. No embers |
 | `quality` | For `high`, `low` and `off`: `trail_share` (the share of the trail's pieces kept: 1, 0.5, 0), `ripple` (`true`, `true`, `false`) and `embers_on_screen` (64, 32, 0). Each keeps no more than the one above it |

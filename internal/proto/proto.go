@@ -11,8 +11,8 @@ package proto
 import "github.com/TysonLabs/emberkeep/internal/world"
 
 // Version is the version of these messages. A client and a server must
-// have the same one. Version 5 (#204, #203) added Seed to Strike and Blow,
-// and Carved and Healed.
+// have the same one. Version 5 (#204, #203, #202) added Seed to Strike and
+// Blow, Carved and Healed, and Roll and BlowCancelled.
 const Version = 5
 
 const (
@@ -85,6 +85,13 @@ type Strike struct {
 	Seed uint32
 }
 
+// Roll says that the player starts a dodge roll (protocol 5, #202). A
+// roll cancels the player's blow whose hit has not landed yet: it lands
+// nothing, carves nothing, and the server tells the others with
+// BlowCancelled. A blow that has landed stays landed. As with Strike, the
+// server takes the player's word for when a roll starts.
+type Roll struct{}
+
 // The worlds of a server.
 const (
 	Land    = 0 // the land: everyone's hexagons around the heart
@@ -132,6 +139,7 @@ func (Chip) request()   {}
 func (Moved) request()  {}
 func (Stance) request() {}
 func (Strike) request() {}
+func (Roll) request()   {}
 
 // Event is something a server tells a client.
 type Event interface{ event() }
@@ -179,6 +187,14 @@ type Blow struct {
 	Who   int
 	Skill int    // as in Strike
 	Seed  uint32 // as in Strike: the striker's
+}
+
+// BlowCancelled says that another player's dodge roll cancelled their
+// blow before its hit (protocol 5, #202): it lands nothing, so a game
+// shows no hit for it. Seed is the blow's, as in Blow.
+type BlowCancelled struct {
+	Who  int
+	Seed uint32
 }
 
 // The kinds of thing.
@@ -429,28 +445,29 @@ type Healed struct {
 	Blocks [][3]int
 }
 
-func (Carved) event()     {}
-func (Healed) event()     {}
-func (SparState) event()  {}
-func (ThingMoved) event() {}
-func (Vanished) event()   {}
-func (WindUp) event()     {}
-func (Landed) event()     {}
-func (Opened) event()     {}
-func (Closed) event()     {}
-func (Cancelled) event()  {}
-func (PlayerHurt) event() {}
-func (Downed) event()     {}
-func (Up) event()         {}
-func (Vitals) event()     {}
-func (Dodged) event()     {}
-func (Embers) event()     {}
-func (Entered) event()    {}
-func (Welcome) event()    {}
-func (Chunk) event()      {}
-func (Player) event()     {}
-func (Gone) event()       {}
-func (Stanced) event()    {}
-func (Blow) event()       {}
-func (Thing) event()      {}
-func (Hurt) event()       {}
+func (Carved) event()        {}
+func (Healed) event()        {}
+func (SparState) event()     {}
+func (ThingMoved) event()    {}
+func (Vanished) event()      {}
+func (WindUp) event()        {}
+func (Landed) event()        {}
+func (Opened) event()        {}
+func (Closed) event()        {}
+func (Cancelled) event()     {}
+func (PlayerHurt) event()    {}
+func (Downed) event()        {}
+func (Up) event()            {}
+func (Vitals) event()        {}
+func (Dodged) event()        {}
+func (Embers) event()        {}
+func (Entered) event()       {}
+func (Welcome) event()       {}
+func (Chunk) event()         {}
+func (Player) event()        {}
+func (Gone) event()          {}
+func (Stanced) event()       {}
+func (Blow) event()          {}
+func (BlowCancelled) event() {}
+func (Thing) event()         {}
+func (Hurt) event()          {}

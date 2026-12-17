@@ -411,3 +411,34 @@ func TestASwingThrowsFromTheBladesTipAndLaysItsTrail(t *testing.T) {
 		t.Errorf("%d pieces of trail long after the swing", n)
 	}
 }
+
+// A dodge roll that takes a swing over before its hit stops its trail
+// with the tuck, and the cancelled swing chips no ground; its body goes
+// on to its end, unseen (#202).
+func TestARollStopsTheSwingsTrailAndChip(t *testing.T) {
+	was := models
+	models = figure.Shapes()
+	t.Cleanup(func() { models = was })
+	g := fighter()
+	g.mode = fighting
+	g.player.OnGround = true
+	if !g.attack() || g.blow != 0 {
+		t.Fatal("the swing did not start")
+	}
+	g.anim.Advance(pose.Input{Ground: true, Ready: true, Roll: 0.5}, 1.0/120) // a roll starts
+	laid := 0
+	for t0 := 0.0; t0 < pose.Slash.HitTime()+0.02; t0 += 1.0 / 60 {
+		g.animate(1.0 / 60)
+		g.followTrails(1.0/60, nil, g.ownBody())
+		laid = max(laid, g.trail.Pieces())
+	}
+	if act, _, _, _ := g.anim.Acting(); act != pose.Slash || !g.anim.Tucked() {
+		t.Fatalf("the swing is %v, tucked %v", act, g.anim.Tucked())
+	}
+	if laid != 0 {
+		t.Errorf("the tucked swing laid %d pieces of trail", laid)
+	}
+	if n := len(g.thrown.Pieces()); n != 0 {
+		t.Errorf("the cancelled swing threw %d pieces from the ground", n)
+	}
+}

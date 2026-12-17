@@ -53,7 +53,10 @@ A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
 version is protocol 5, which adds the seed that makes every game show the
 same debris from a blow, and the carving of the training grounds' floor
-(`Carved` and `Healed`). Protocol 4 added Sparring. A game with another
+(`Carved` and `Healed`), and the dodge roll that cancels a blow before
+its hit (`Roll` from a game, `BlowCancelled` to the others): the server
+lands nothing for a cancelled blow, so it harms and carves nothing.
+Protocol 4 added Sparring. A game with another
 protocol is refused when it joins, with "the game and the server are
 different versions: update both".
 

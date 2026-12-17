@@ -307,3 +307,22 @@ func equalFloats(a, b []float64) bool {
 	}
 	return true
 }
+
+// -at for the Ember Lunge reaches past its recovery until 2 s after its
+// scorch is gone, so the scorch's fade shows (#204); other attacks stop
+// at their recovery.
+func TestTheLungeCanBeSeenUntilItsScorchIsGone(t *testing.T) {
+	a := creature.EmberLunge
+	if got, want := attackLasts(a), a.WindUp+7+2; math.Abs(got-want) > 1e-9 {
+		t.Errorf("the lunge can be seen for %v s, want %v", got, want)
+	}
+	if _, _, err := attackTimeNamed(a, "9000"); err != nil {
+		t.Errorf("-at 9000: %v", err)
+	}
+	if _, _, err := attackTimeNamed(a, "9900"); err == nil {
+		t.Error("-at 9900 is taken")
+	}
+	if b := creature.SeedlingHop; attackLasts(b) != b.RecoverEnd {
+		t.Errorf("the hop can be seen for %v s, want its recovery's end %v", attackLasts(b), b.RecoverEnd)
+	}
+}
