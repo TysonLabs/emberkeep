@@ -1,8 +1,8 @@
 package main
 
 import (
+	rl "github.com/gen2brain/raylib-go/raylib"
 	"math"
-	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
@@ -92,13 +92,20 @@ func TestAShareOfABoxIsOnScreen(t *testing.T) {
 	}
 }
 
-func TestTheReadoutSaysWhichSideOfTheShieldShows(t *testing.T) {
-	for _, c := range []struct {
-		facing float64
-		want   string
-	}{{0.9, "its face"}, {0.1, "its rim"}, {-0.1, "its rim"}, {-0.9, "its BACK"}} {
-		if got := shieldSide(c.facing); !strings.HasPrefix(got, c.want) {
-			t.Errorf("facing %v: %q, want %q", c.facing, got, c.want)
-		}
+func TestTheReadoutSaysWhetherTheFistShows(t *testing.T) {
+	if got := fistWords(0, 75); got != "fist hidden by the shield" {
+		t.Errorf("no points seen: %q", got)
+	}
+	if got := fistWords(3, 75); got != "FIST SHOWS: 3 of 75 points" {
+		t.Errorf("three points seen: %q", got)
+	}
+}
+
+// Only the points in front of the eye and inside the screen count.
+func TestOnlyPointsOnTheScreenCount(t *testing.T) {
+	l := rl.Camera3D{Position: rl.NewVector3(0, 0, 0), Target: rl.NewVector3(1, 0, 0), Up: rl.NewVector3(0, 1, 0), Fovy: 70, Projection: rl.CameraPerspective}
+	pts := [][3]float64{{4, 0, 0}, {-4, 0, 0}, {4, 40, 0}, {4, 0.5, 0.5}}
+	if n := onScreen(pts, l, 1280, 720); n != 2 {
+		t.Errorf("%d points on the screen, want 2", n)
 	}
 }

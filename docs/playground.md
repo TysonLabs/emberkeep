@@ -268,11 +268,14 @@ top left, clear of the arms:
 - **Shield on screen**: how much of the shield's box is in the view, and
   how much of its height from the top, for the rule that a medium shield
   shows about its top 30% in Ready.
-- **Shield shows**: which side of the shield the eye sees, for design's
-  rule (#131) that in first person a shield shows its face or rim, never
-  its back: *its face* (the boss side), *its rim* (within about 10° of
-  edge on) or *its BACK*, with the cosine between the face and the way to
-  the eye (1 face on, 0 edge on, −1 back on).
+- **The fist**: whether the left fist shows through the shield, for
+  design's rule (#131, confirmed 16 December 2026) that in first person
+  the fist never shows through the shield. Seeing the shield's back is
+  fine. It reads *fist hidden by the shield*, or *FIST SHOWS: n of m
+  points*: points are spread over the faces of the fist turned toward the
+  eye, and a point counts when the line from the eye to it misses the
+  shield's box and it lands on the screen. The arm and the sword do not
+  count as cover.
 - With the safe areas shown (**O**, or `-overlay`): the safe centre, the
   centre third, the fighting bar and the travel prompt (T Leave), outlined
   over the view, and the viewmodel's pixels inside each, counted as at
