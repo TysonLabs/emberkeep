@@ -98,3 +98,24 @@ you started from. A finer character has more voxels in the same length: at
 - If a character cannot be read, the game prints the reason, leaves that
   character out and starts with the rest.
 - `-models FOLDER` reads characters from another folder.
+
+## Creatures are not made here
+
+A creature (a body that is not a person) is built into the game. It
+cannot be made in a voxel editor yet, and `-export-models` does not write
+one.
+
+- The skeleton and sizes are in `internal/creature`: `hound.go` for the
+  Cinderhound and `sproutling.go` for the Sproutling.
+- The voxel parts are in `cmd/internal/figure/creatures.go`.
+- Its attack's poses are the design's key lists, in code:
+  `internal/creature/keys.go`. Each key is a whole pose at a time from
+  the start of the wind-up. A bone or an axis a key does not name is at
+  rest, as the design's sheets were drawn.
+- The Sproutling is the design's **stand-in model**, from
+  `design/animation/creatures/src/emb17_renderer.patch` on the branch
+  `design/ui-pass-1`. Its bones (`root`, `body`, `sprout`, `foot_r`,
+  `foot_l`) and parts change when the real model is made.
+- The Brambleback has no model yet.
+
+See "Creatures" in [playground.md](playground.md) to look at them.

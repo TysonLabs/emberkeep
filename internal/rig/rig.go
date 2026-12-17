@@ -96,6 +96,11 @@ var Identity = Mat{1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0}
 // Shift moves a point by a distance.
 func Shift(x, y, z float64) Mat { return Mat{1, 0, 0, 0, 1, 0, 0, 0, 1, x, y, z} }
 
+// Scaled stretches a point away from the origin: by x along X, y along Y
+// and z along Z. A creature that squashes is scaled about the ground: a
+// y below 1 is shorter.
+func Scaled(x, y, z float64) Mat { return Mat{x, 0, 0, 0, y, 0, 0, 0, z, 0, 0, 0} }
+
 // Turned turns a point about an axis through the origin.
 func Turned(t Turn) Mat {
 	s, c := math.Sincos(t.Angle)

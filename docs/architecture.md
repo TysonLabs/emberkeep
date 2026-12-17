@@ -730,7 +730,10 @@ Sparring is a short run of creature waves in the training grounds. The
 design is in `design/sparring/sparring_mode_v1.md` on the design branch.
 Protocol 4 has every message the run needs. The server runs the run, the
 waves and player health (`internal/server/spar.go`; see "Sparring" in
-`docs/design.md`). The game does not use the messages yet.
+`docs/design.md`). The game takes the creature events (`Thing`,
+`ThingMoved`, `Vanished`, `WindUp`, `Landed`, `Opened`, `Closed`,
+`Cancelled`) and keeps the clock offset: see "Creature cues" in
+[ui.md](ui.md).
 
 **Who hears what.** `SparState` goes to the players in the run only. A
 player who leaves the run hears `SparState` with `SparOff`, and a player

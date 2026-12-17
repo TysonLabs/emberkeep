@@ -68,20 +68,51 @@ type Figure struct {
 	// root is above the ground.
 	Stance rig.Stance
 	Lift   float64
+	// Scale and Squash size a creature, about the ground under it: Scale
+	// all ways, as it grows in its spawn cue, and Squash up and down only,
+	// as an attack squashes and stretches it. 0 is taken as 1.
+	Scale, Squash float32
+	// Fade is how far the character has faded out, from 0 whole to 1 gone,
+	// as a defeated creature does.
+	Fade float32
 }
 
 // Draw renders the character, lit by the sun and the sky. It must be
 // called inside the 3D view.
 func (f *Figure) Draw() {
+	if f.Fade >= 1 {
+		return
+	}
 	lightFigure(f.Sun)
+	if f.Fade > 0 {
+		fadeFigure(f.Fade)
+		defer fadeFigure(0)
+	}
 	f.body()
+}
+
+// size gives the Scale and the Squash, 0 taken as 1.
+func (f *Figure) size() (all, up float64) {
+	all, up = float64(f.Scale), float64(f.Squash)
+	if all == 0 {
+		all = 1
+	}
+	if up == 0 {
+		up = 1
+	}
+	return all, up
 }
 
 // frame is where the character's skeleton stands in the world: at the
 // hips, facing the way the character faces.
 func (f *Figure) frame() rig.Mat {
 	if f.Model.Kind != nil {
-		return rig.Shift(float64(f.X), float64(f.Y)+f.Lift, float64(f.Z)).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(f.Yaw)}))
+		// Sized about the ground under it, so its feet stay there.
+		m := rig.Shift(float64(f.X), float64(f.Y), float64(f.Z)).Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: float64(f.Yaw)}))
+		if all, up := f.size(); all != 1 || up != 1 {
+			m = m.Then(rig.Scaled(all, all*up, all))
+		}
+		return m.Then(rig.Shift(0, f.Lift, 0))
 	}
 	p := &f.Pose
 	// A yaw of 0 faces +X, and a positive yaw turns towards +Z.
