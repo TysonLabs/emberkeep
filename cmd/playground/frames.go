@@ -13,9 +13,11 @@ import (
 	"io/fs"
 	"math"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // -frames-out DIR with -motion saves the window's picture at each frame of
@@ -25,12 +27,14 @@ import (
 // third person, first person and side by side, the hit preview and a
 // creature's clips. See "Exporting a movement" in docs/playground.md.
 
-// frameOptions are what -frames-out, -fps and -frame-labels ask for.
+// frameOptions are what -frames-out, -fps, -slow and -frame-labels ask
+// for.
 type frameOptions struct {
 	dir    string // where to save the frames; "" for none
-	fps    int    // frames a second
+	fps    int    // frames a second, as the GIF and the video play them
+	slow   int    // times as many frames over the same movement: it plays this many times slower
 	labels bool   // the window's words, time, part and HIT on each frame
-	motion string // the movement explicitly asked for
+	motion string // the movement asked for (-motion, -move or -vfx)
 }
 
 const (
@@ -39,6 +43,8 @@ const (
 	maxExportFrames = 3600 // a minute at 60 frames a second
 	frameSteady     = 1.0  // seconds saved of a movement that does not start again, such as a run
 	gifName         = "movement.gif"
+	videoName       = "movement.mp4"
+	maxSlow         = 16
 	gifMaxFPS       = 50 // a GIF's frames last a whole 1/100 s, and viewers slow those under 2/100 s
 )
 
@@ -48,12 +54,12 @@ const (
 func checkFrameOptions(f frameOptions, given []string) error {
 	has := func(name string) bool { return slices.Contains(given, name) }
 	switch {
-	case f.dir == "" && (has("fps") || has("frame-labels")):
-		return errors.New("-fps and -frame-labels go with -frames-out")
+	case f.dir == "" && (has("fps") || has("frame-labels") || has("slow")):
+		return errors.New("-fps, -slow and -frame-labels go with -frames-out")
 	case f.dir == "":
 		return nil
-	case !has("motion") || f.motion == "":
-		return errors.New("-frames-out saves a movement's frames: say which with -motion")
+	case !(has("motion") || has("move") || has("vfx")) || f.motion == "":
+		return errors.New("-frames-out saves a movement's frames: say which with -motion, -move or -vfx")
 	}
 	for _, other := range []string{"out", "snap", "at", "list", "lineup", "item", "tune"} {
 		if has(other) {
@@ -62,6 +68,9 @@ func checkFrameOptions(f frameOptions, given []string) error {
 	}
 	if f.fps < 1 || f.fps > maxFPS {
 		return fmt.Errorf("-fps %d: from 1 to %d frames a second", f.fps, maxFPS)
+	}
+	if f.slow < 1 || f.slow > maxSlow {
+		return fmt.Errorf("-slow %d: from 1 to %d", f.slow, maxSlow)
 	}
 	return nil
 }
@@ -89,19 +98,20 @@ func frameName(i, n int) string {
 }
 
 // frameShots gives the moments -frames-out pictures: every frame of one
-// playing of the movement shown. A frame is marked HIT when the hit lands
-// after the frame before it and no later than it: the frame that crossed
-// it, as the window shows it while playing.
-func (v *viewer) frameShots(fps int) ([]shot, error) {
-	if fps < 1 || fps > maxFPS {
-		return nil, fmt.Errorf("-fps %d: from 1 to %d frames a second", fps, maxFPS)
+// playing of the movement shown, rate a second of the movement (-fps
+// times -slow). A frame is marked HIT when the hit lands after the frame
+// before it and no later than it: the frame that crossed it, as the
+// window shows it while playing.
+func (v *viewer) frameShots(rate int) ([]shot, error) {
+	if rate < 1 || rate > maxFPS*maxSlow {
+		return nil, fmt.Errorf("-fps %d: from 1 to %d frames a second", rate, maxFPS)
 	}
 	length, hit := v.frameSpan()
-	count := math.Floor(length*float64(fps)+nearly) + 1
+	count := math.Floor(length*float64(rate)+nearly) + 1
 	if math.IsInf(count, 0) || count > maxExportFrames {
-		return nil, fmt.Errorf("-frames-out: %.0f frames; at most %d: use a lower -fps", count, maxExportFrames)
+		return nil, fmt.Errorf("-frames-out: %.0f frames; at most %d: use a lower -fps or -slow", count, maxExportFrames)
 	}
-	times := frameTimes(length, fps)
+	times := frameTimes(length, rate)
 	out := make([]shot, len(times))
 	for i, t := range times {
 		out[i] = shot{t: t, hit: i > 0 && hit(times[i-1], t)}
@@ -155,10 +165,12 @@ func newFrameWriter(dir string, n, fps int, length float64) (*frameWriter, error
 	if err != nil {
 		return nil, err
 	}
-	if _, err := os.Stat(filepath.Join(dir, gifName)); err == nil {
-		old = append(old, gifName)
-	} else if !errors.Is(err, fs.ErrNotExist) {
-		return nil, err
+	for _, name := range []string{gifName, videoName} {
+		if _, err := os.Stat(filepath.Join(dir, name)); err == nil {
+			old = append(old, name)
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			return nil, err
+		}
 	}
 	if len(old) > 0 {
 		return nil, fmt.Errorf("-frames-out %s holds frames already (%s): give an empty folder", dir, filepath.Base(old[0]))
@@ -254,4 +266,45 @@ func gifFrame(img image.Image) *image.Paletted {
 	}
 	draw.Draw(out, out.Rect, half, image.Point{}, draw.Src)
 	return out
+}
+
+// lookFFmpeg finds ffmpeg on the PATH. A test puts its own in its place:
+// no test needs ffmpeg.
+var lookFFmpeg = func() (string, error) { return exec.LookPath("ffmpeg") }
+
+// videoArgs are ffmpeg's arguments to make the MP4 of n frames in a folder,
+// played at fps: H.264 in yuv420p, which every player plays, padded to an
+// even size as yuv420p needs. -n never writes over a file. The paths are
+// made absolute, so a folder named like an option ("-y") is never read as
+// one.
+func videoArgs(dir string, n, fps int) []string {
+	if abs, err := filepath.Abs(dir); err == nil {
+		dir = abs
+	}
+	frames := filepath.Join(dir, fmt.Sprintf("frame-%%0%dd.png", max(4, len(strconv.Itoa(n-1)))))
+	return []string{"-hide_banner", "-loglevel", "error", "-nostdin",
+		"-framerate", strconv.Itoa(fps), "-i", frames,
+		"-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+		"-n", filepath.Join(dir, videoName)}
+}
+
+// makeVideo makes movement.mp4 of the frames saved, when ffmpeg is on the
+// PATH, and says what it did. A video is a convenience: with no ffmpeg, or
+// when it fails, the PNGs and the GIF are still all there, and it says so.
+func makeVideo(dir string, n, fps int) string {
+	ffmpeg, err := lookFFmpeg()
+	if err != nil {
+		return "no " + videoName + ": ffmpeg is not on the PATH (optional)"
+	}
+	cmd := exec.Command(ffmpeg, videoArgs(dir, n, fps)...)
+	var said bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &said, &said
+	if err := cmd.Run(); err != nil {
+		msg := strings.TrimSpace(said.String())
+		if len(msg) > 300 {
+			msg = msg[:300] + "..."
+		}
+		return fmt.Sprintf("no %s: ffmpeg failed (%v) %s", videoName, err, msg)
+	}
+	return "and " + videoName
 }

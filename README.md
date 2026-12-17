@@ -94,7 +94,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Tab | Free or capture the mouse | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
-| Esc | Open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Camera view is the view you play in, and V changes it too), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
+| Esc | Open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
 
 By default, the game starts in first person; the Camera view setting changes
 the starting view. In third person the camera follows behind your character
@@ -169,12 +169,15 @@ To look at a character without loading the world, use the playground. Its
 window shows a character moving, and shows your own character again each
 time you save it in a voxel editor. It also saves sheets of pictures: a
 character from every side, a movement one moment at a time, every
-character side by side, or a weapon on its own.
+character side by side, or a weapon on its own. For effects, `-vfx`,
+`-material`, `-cam`, `-seed` and `-slow` make review pictures and clips
+with no server.
 
 ```sh
 make build
 ./bin/playground                            # the window
 ./bin/playground -motion run -out run.png   # a sheet
+./bin/playground -vfx slam -material stone -at 362,450 -out slam.png
 ```
 
 See [The playground](docs/playground.md).

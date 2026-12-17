@@ -150,6 +150,8 @@ change here, in one place.
 "Reduced motion" in Settings reduces the first-person arms' bob and action
 travel, removes their sway, and turns off the camera shake, the hit-stop,
 the game menu's 120 ms fade and the dodge's sweep (issues #88 and #124).
+"Screen shake" in Settings turns off the camera shake alone, and keeps
+the hit-stop (#205).
 Design rule (16 December 2026): every UI motion follows it, including any
 new scaling, sliding or sweeping.
 
@@ -707,16 +709,17 @@ the code, not in an effect settings file.
 
 ### Combat impact
 
-Decided by the design lead (issues #73 and #87). Built so far: step 1,
-the hit-stop and the camera shake, step 2, debris, dust and the ground
-flash, and step 3, crack decals.
+Decided by the design lead (issues #73, #87 and #205). Built so far:
+step 1, the hit-stop and the camera shake, step 2, debris, dust and the
+ground flash, step 3, crack decals, and the flash of light (#205).
 
-| | Light on a target | Heavy on a target | Heavy on the ground |
-|---|---|---|---|
-| Hit-stop | 40 ms | 80 ms | 60 ms |
-| Camera shake | 2 px, 90 ms | 5 px, 160 ms | 6 px, 200 ms |
+| | Light on a target | Heavy on a target | Heavy on the ground | A creature hits the player |
+|---|---|---|---|---|
+| Hit-stop | 50 ms | 80 ms | 80 ms | none |
+| Camera shake | 2 px, 90 ms | 5 px, 160 ms | 6 px, 200 ms | 3 px, 120 ms |
 
-- Only the player's own hits are felt. The swing is light and the
+- The player's own hits are felt, and a creature's hit on the player
+  shakes the view (it never holds the body). The swing is light and the
   shield slam is heavy.
 - A hit on a target is felt when the server says it landed (`Hurt` with
   the player's number). A slam is felt in the ground at the moment it
@@ -725,12 +728,37 @@ flash, and step 3, crack decals.
 - Hit-stop holds the player's own body only. The world, other players,
   the health bars and the damage numbers carry on.
 - The shake turns the view a little, by the table's pixels of a 720 high
-  screen whatever the window's size, and fades to nothing over its time.
+  screen whatever the window's size, and fades to nothing over its time
+  as amplitude × (1 − t)²: fast at first, then gently.
   A harder hit takes over from a softer one; a softer one never cuts a
   harder one short.
+- **Screen shake** in Settings, turned off, takes away every shake: a
+  shake under way stops at once. The hit-stop stays.
 - **Reduced motion** in Settings turns off the hit-stop and the shake.
   The body never holds and the view never shakes. Turning it on stops a
-  shake under way. Debris, dust, the flash and cracks still show.
+  shake under way. Debris, dust, the flash, the flash of light and
+  cracks still show.
+- **The flash of light** (`cmd/internal/impact/lights.go`, drawn by
+  `cmd/internal/glow`): a big hit lights the blocks and the figures near
+  it for a moment. It adds to the light baked into them: lit = baked +
+  colour × peak × curve(t) × (1 − d/r)², and never more than 1.4 times
+  the baked light, so a lit point gets brighter and keeps its own colour.
+  There is no bloom.
+
+  | Hit | Colour | Reach | Peak | Curve |
+  |---|---|---|---|---|
+  | A swing on a creature or the dummy | `#FFF4DC` | 3 blocks | 0.6 | up in 16 ms, then ease-out quad to 0 at 100 ms |
+  | A slam that lands (in the ground) | `#FFF4DC`, to `#EAF6FF` at its reach | 5 blocks | 1.0 | up in 16 ms, holds 24 ms, then ease-out cubic to 0 at 120 ms |
+  | A creature's attack lands | `#FF8A24` | 2.5 blocks | 0.5 | ease-out quad to 0 at 100 ms |
+
+  A swing lights from 1 block above the target's feet, a slam from 0.5
+  above the middle of its shape, and a creature's attack from 0.5 above
+  the creature, whoever it hurts. The slam on a target has no light of
+  its own: the slam's light in the ground already shows. At most 4
+  lights shine at once, 2 with Low effects, none with effects off; the
+  oldest goes first. The effects quality is set in one place
+  (`impact.SetQuality`); there is no Settings choice for it yet, so the
+  game uses High. Reduced motion keeps the lights.
 - The slam's debris, dust, flash and cracks all follow its shape: the
   6 × 3 strip in front of the player.
 - The hit-stop, the shake, the effects, the ground shapes and the
@@ -738,9 +766,11 @@ flash, and step 3, crack decals.
   playground share it, so the playground previews what the game plays
   (issue #131).
 - Every number and colour in this section is kept in
-  `data/effects/impact.json`, not in the code (see "Effect settings" in
-  [Clip files](animation.md)). The values below are the ones in that
-  file.
+  `data/effects/impact.json` and `data/effects/vfx.json` (crack depths,
+  the shake's speed, how white a struck thing flashes and how fast it
+  rocks), not in the code (see "Effect settings" in
+  [Clip files](animation.md)). The values below are the ones in those
+  files.
 - **Debris** (`cmd/internal/impact/effects.go`): a slam that lands throws 12
   small cubes (5/32, 7/32 or 9/32 block, tuned by design on #131) from
   the squares of its shape,
@@ -773,7 +803,12 @@ flash, and step 3, crack decals.
   pieces when it meets the ground (a swing never meets the ground yet),
   throwing pieces away from the camera's side, the light hit's stage 1
   crack (a swing never meets the ground yet), real chips that mend, the
-  mend shimmer, the low effects setting, and sounds.
+  mend shimmer, the effects quality choice in Settings, and sounds.
+- **In the data, not yet in the game** (#206): the swing's tip on stone
+  (1 px, 60 ms shake; a `#F2C14E` light, reach 2, peak 0.35, ease-out
+  quad to 0 at 80 ms) and a crystal breaking (a `#A9D8FF` light, reach
+  4, peak 0.8, ease-out quad to 0 at 150 ms). Their kinds, `stone` and
+  `crystal`, are in `data/effects/impact.json`; nothing makes them yet.
 
 ### Hit feedback
 
@@ -1002,13 +1037,19 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 
 ### Settings
 
-**Built (issues #88 and #124):** the Settings pane of the game menu, with
-two settings. Code: `cmd/emberkeep/settings.go`.
+**Built (issues #88, #124 and #205):** the Settings pane of the game
+menu, with three settings. Code: `cmd/emberkeep/settings.go`.
 
 - The same frame as the other panes, titled SETTINGS. Under the heading
-  MOTION is one row: **Reduced motion**, with two buttons, Off and On.
-  The chosen one is gold. It is off by default.
+  MOTION are two rows. The first is **Reduced motion**, with two buttons,
+  Off and On. The chosen one is gold. It is off by default.
 - A dim line under the row says what it does: "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
+- The second is **Screen shake**, Off and On, on by default. Its dim
+  line: "Shakes the view a little when big hits land." Off takes away
+  every shake at once and keeps the hit-stop. While Reduced motion is
+  on, Screen shake shows Off, greyed: its name and buttons are dim, the
+  pointer cannot use them, and the keys pass over the row. Its own
+  choice comes back when Reduced motion goes off.
 - Under the heading CAMERA is one row: **Camera view**, with two buttons,
   First person and Third person (150 wide). First person is the default.
   Its dim line: "The view you play in. V switches it too, and the next
@@ -1024,7 +1065,9 @@ two settings. Code: `cmd/emberkeep/settings.go`.
   Settings row.
 - A change takes effect at once and is kept at once in `settings.json`,
   beside `window.json` in the game's folder, for example
-  `{"reduced_motion":true,"third_person":false,"seen_sparring_card":false}`.
+  `{"reduced_motion":true,"screen_shake_off":false,"third_person":false,"seen_sparring_card":false}`.
+  Screen shake is kept as `screen_shake_off`, so a file from before the
+  setting, without it, gives the default, On.
   `seen_sparring_card` is not a setting on the pane: it keeps that the
   Sparring teaching card has been seen. The file is replaced in one step. A missing
   or broken file gives the defaults. A picture (`-screenshot`) or a

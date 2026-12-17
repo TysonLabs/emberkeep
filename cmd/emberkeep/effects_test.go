@@ -89,11 +89,15 @@ func TestWhatWasThrownStaysInTheOldWorld(t *testing.T) {
 	g := fighter()
 	g.thrown.Dust(g.eye, 2)
 	g.thrown.Burst([][3]float32{{0, 1, 0}}, 0.5, g.eye, 3, func([3]float32) rl.Color { return brown })
+	g.glow(impact.Light, g.eye)
 	if !g.enters(proto.Entered{World: proto.Grounds, At: [3]float64{1, 2, 3}}) {
 		t.Fatal("the game did not enter the grounds")
 	}
 	if pieces(g)+puffs(g)+flashes(g) != 0 {
 		t.Error("debris from the old world came along")
+	}
+	if g.glows.Count() != 0 {
+		t.Error("a flash of light from the old world came along")
 	}
 }
 

@@ -27,7 +27,11 @@ Also check, from 0.3.1:
   the thrust and the shield slam, on the training dummy. Does each one
   read clearly, and does the hit land where it looks like it should?
 - **Hits.** The flying bits, dust, flash, shake and cracks, on different
-  ground: grass, dirt, stone, sand, planks and brick.
+  ground: grass, dirt, stone, sand, planks and brick. A swing on a
+  creature, a slam and a creature's attack each light the ground near
+  them for a moment.
+- **Screen shake.** Turn it off in Settings: hits do not shake the view,
+  and the body still pauses on a hit.
 - **Reduced motion.** With it on: no shake, no pause on a hit, no sway in
   first person and only a small bob.
 - **The view is kept.** Quit in one view and start again: the game should

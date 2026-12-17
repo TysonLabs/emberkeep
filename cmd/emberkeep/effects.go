@@ -15,13 +15,43 @@ import (
 // what the game plays. See issues #87, #88 and #131, and "Combat impact"
 // in docs/ui.md.
 
-// feel starts the feel of the player's own hit, unless reduced motion is
-// on: then the body does not hold and the view does not shake.
+// feel starts the feel of a hit: the player's own, or a creature's on the
+// player. With reduced motion on the body does not hold and the view does
+// not shake; with Screen shake off the body holds and the view does not
+// shake.
 func (g *game) feel(k impact.Kind) {
-	if g.settings.ReducedMotion {
-		return
+	switch {
+	case g.settings.ReducedMotion:
+	case !g.shakes():
+		g.impact.Hold(k)
+	default:
+		g.impact.Kick(k)
 	}
-	g.impact.Kick(k)
+}
+
+// shakes reports whether the view may shake: Screen shake is on and
+// reduced motion is off.
+func (g *game) shakes() bool { return !g.settings.NoShake && !g.settings.ReducedMotion }
+
+// glow starts the flash of light of a kind of hit at a place, in blocks.
+// Reduced motion keeps it: it is light, not motion. How many shine at
+// once is the effects quality's (impact.SetQuality).
+func (g *game) glow(k impact.Kind, at [3]float64) { g.glows.Light(k, at) }
+
+// middle gives the middle of a shape on the ground, at its height.
+func middle(s *impact.Shape) [3]float64 {
+	var m [3]float64
+	if s == nil || len(s.Squares) == 0 {
+		return m
+	}
+	for _, q := range s.Squares {
+		m[0] += float64(q[0])
+		m[1] += float64(q[1])
+		m[2] += float64(q[2])
+	}
+	n := float64(len(s.Squares))
+	half := float64(s.Side) / 2
+	return [3]float64{m[0]/n + half, m[1] / n, m[2]/n + half}
 }
 
 // throw throws up what a hit of a kind throws, over the shape it covers,

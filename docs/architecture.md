@@ -44,9 +44,10 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/mkrelease` | Writes and signs the list of a release's files |
 | `cmd/uisheet` | Draws every part of the UI kit in every state and saves the picture: `go run ./cmd/uisheet -out sheet.png` |
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
-| `cmd/internal/datadir` | For design: reads the clip files (a creature's too), effect settings and viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground |
+| `cmd/internal/datadir` | For design: reads the clip files (a creature's too), every effect settings file and the viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground. See "Data files and reloading" |
 | `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
-| `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust, the ground flash and cracks, the shape of a blow on the ground, and the training dummy. Shared by the game and the playground, so the playground previews what the game plays |
+| `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust, the ground flash and cracks, the flash of light, the shape of a blow on the ground, and the training dummy. Reads every file of `data/effects` (`impact.Files`) and holds the effects quality (High, Low, Off). Shared by the game and the playground, so the playground previews what the game plays |
+| `cmd/internal/glow` | Carries the flashes of light of big hits to the block, figure and stage shaders: the shader part that adds them, and the uniforms it reads |
 | `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
@@ -56,7 +57,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, whether a blow lands on a body, and the ground a creature's attack covers (`Area`). The game and the server both use them. No graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, then lays the Ready stance and actions over it from their clip files. No graphics library dependency |
 | `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
-| `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings of a hit (`data/effects/impact.json`); see [Clip files](animation.md) |
+| `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings (`data/effects/impact.json`, `data/effects/vfx.json`); see [Clip files](animation.md) |
 | `internal/creature` | Animates bodies that are not people. A `Kind` is a creature read from its files (`models/creatures/<name>/creature.json`, its `.vox` parts, and its clips in `data/animation/<name>/`), strictly: a skeleton with its legs, tail, head and jaw found by name. An `Animator` gives a walk and a gallop by code, and plays the attack's clip over them. An `Attack` is a creature's attack in a sparring run: its ground, its times and how far it travels, taken from its clip, so the server and the game both run the same file. No graphics library dependency |
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number: 4 |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
@@ -76,6 +77,39 @@ Packages under `internal/` do not import the graphics library. Only code
 under `cmd/` does. Drawing code that more than one program needs is in
 `cmd/internal/`, which only programs under `cmd/` can import. This keeps the shared code usable by a server with no
 window, and lets it be unit tested without one.
+
+## Data files and reloading
+
+The numbers design tunes are data, not code: clips in `data/animation/`,
+effect settings in `data/effects/`, the first-person placement in
+`data/viewmodel/`. Each file is built into the programs (`data/data.go`)
+and read with a strict reader (`internal/strictjson`) and its own checks,
+when the program starts: a built-in file with a mistake stops it.
+
+- **Effect files.** `impact.Files` lists the files of `data/effects`,
+  each with its reader. The game and the playground read the built-in
+  ones at start (`impact.UseBuiltIn`). A test checks that every
+  `data/effects/*.json` file has an entry, so a new file is never left
+  unread. A lane that adds effects (lights #205, carving #203, debris v2
+  #204, breakables #206) adds its own file and one entry; see "Effect
+  settings" in [Clip files](animation.md) for the layout rules.
+- **Reloading (`-data DIR`).** The game and the playground take a folder
+  laid out as `data/`. `cmd/internal/datadir` reads it at start, then
+  looks at it every 0.3 s from the main loop. A file whose size or time
+  changed, and then stayed the same for one more look, is read again: a
+  save shows within about 0.6 s. Every file is read and checked before any
+  is put in use, so a mistake never leaves the program half changed. The
+  last good values stay in use and the mistake shows in red at the top of
+  the window until it is mended. A file the folder does not have comes
+  from the program, so a folder made before a file existed still plays.
+- The game's `-data` is for design only: it is not listed by `-h`, the
+  launcher never passes it, and it is refused with `-join`. It plays the
+  data in the game's own server too.
+- **Effects quality.** `impact.SetQuality` picks High, Low or Off. Low and
+  Off cap what is thrown up, by the caps in `vfx.json`, and how many
+  lights shine, by `lights.most_by_quality` in `impact.json`. The game has no
+  setting for it yet and plays at High; the playground's `-quality` and Q
+  pick one.
 
 ## The world today
 
@@ -224,6 +258,19 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   - Creases are darkened when a part is meshed (`grid.crease`): a corner
     of a face is darker the more cells crowd it. This is within one part;
     an arm does not darken the body beside it.
+- **Dynamic point lights** (#205): the light of the land is baked, so a
+  big hit's flash is added in the shaders. `glow.With` puts a small part
+  into the block shader, the character's shader and the playground's
+  stage shader, in place of a `// GLOW` line, as `figure.WithShadow` does
+  for `// SHADOW`. It reads at most 4 lights, as three small uniform
+  arrays (`glowAt`: place and reach, `glowCore`: colour and strength,
+  `glowEdge`: colour at the reach) and a count, `glowCount`: 12 vectors and
+  one integer, well inside what GLSL 330 (the version every shader here uses,
+  on Windows, macOS and Linux) allows. `glowLit` gives baked + colour ×
+  strength × (1 − d/r)², at most 1.4 times the baked light, summed over
+  the lights; `glow.Lit` is the same sum in Go, for tests. Each frame the
+  game sets every shader's lights at once with `glow.Shine`, from
+  `impact.Glows`. Ground cover and other props do not take the lights.
   - Each voxel is one colour in one of three shades, in small patches
     (`tone`), so a surface looks painted. Skin, eyes and bone are marked
     smooth and vary little. Glowing voxels skip all of this and are drawn

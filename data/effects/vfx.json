@@ -1,0 +1,34 @@
+{
+  "$schema_version": 1,
+  "shake": {
+    "side_hz": 23,
+    "up_hz": 17
+  },
+  "target": {
+    "flash_white_share": 0.8,
+    "rock_wobble_radians_s": 30
+  },
+  "ground_flash": {
+    "lift_blocks": 0.02
+  },
+  "crack_depth": {
+    "heavy_parts": 2,
+    "middle_extra_parts": 1,
+    "deepest_parts": 4,
+    "stage_1_most_parts": 2,
+    "stage_2_most_parts": 4,
+    "lift_blocks": 0.01
+  },
+  "quality": {
+    "low": {
+      "debris_per_hit_most": 5,
+      "debris_most": 20,
+      "dust_most": 12
+    },
+    "off": {
+      "debris_per_hit_most": 0,
+      "debris_most": 0,
+      "dust_most": 4
+    }
+  }
+}

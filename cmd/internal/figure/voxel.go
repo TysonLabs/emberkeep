@@ -6,6 +6,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	hitglow "github.com/TysonLabs/emberkeep/cmd/internal/glow"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
@@ -1016,7 +1017,8 @@ var (
 // The character is lit as the land is: the sky lights every face a little,
 // more from above, and the sun adds a warm light to the faces turned to it,
 // unless the land shades the character. The colours come in already toned
-// and darkened in the creases. An alpha of 0 marks a voxel that glows.
+// and darkened in the creases. An alpha of 0 marks a voxel that glows. A
+// hit's flash of light adds to the light, as it does on the land.
 const voxVertexShader = `#version 330
 in vec3 vertexPosition;
 in vec3 vertexNormal;
@@ -1044,6 +1046,7 @@ uniform float sunShare;
 uniform float fade;
 in vec3 fragWorld;
 // SHADOW
+// GLOW
 out vec4 finalColor;
 // A creature fading out leaves out more of its pixels as it goes, in a
 // fixed pattern on the screen: nothing see-through to sort.
@@ -1067,6 +1070,7 @@ void main() {
         toSun *= 1.0 - figureShade(fragWorld + n * 0.04);
     }
     vec3 light = skyLight * (0.86 + 0.14 * n.y) + sunLight * toSun * sunShare;
+    light = glowLit(fragWorld, light); // a hit's flash (cmd/internal/glow)
     finalColor = vec4(fragColor.rgb * light, 1.0);
 }`
 
@@ -1142,7 +1146,7 @@ var ready bool
 func setUp() {
 	// The character has a material of its own: it carries the shadow's
 	// picture.
-	shader := rl.LoadShaderFromMemory(voxVertexShader, WithShadow(voxFragmentShader))
+	shader := rl.LoadShaderFromMemory(voxVertexShader, hitglow.With(WithShadow(voxFragmentShader)))
 	voxMaterial = rl.LoadMaterialDefault()
 	voxMaterial.Shader = shader
 	loadShadow()
@@ -1156,6 +1160,7 @@ func setUp() {
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunLight"), direct[:], rl.ShaderUniformVec3)
 	voxSunShare = rl.GetShaderLocation(shader, "sunShare")
 	voxFade = rl.GetShaderLocation(shader, "fade")
+	hitglow.Use(shader)
 	lightFigure(1)
 	fadeFigure(0)
 }
