@@ -474,7 +474,8 @@ front of the character. Every blow of the sword and shield reaches it.
 - **M** is Reduced motion, as in the game's Settings: no hold and no
   shake. Debris, dust, the flash and cracks still show.
 - **Q** is the effects quality: High (the game's default), Low or Off.
-  Low and Off throw up less, by the caps in `emitters.json`.
+  Low and Off keep fewer particles, trail pieces, ripples and embers, by
+  the caps in `emitters.json` and `marks.json`.
 - **X** shows the effect counts at the bottom left: the pieces, the dust
   puffs, the sparks, blades, splinters and sparkles, and the embers in
   the air against the caps of the quality, the most pieces a hit, and the
@@ -627,7 +628,7 @@ of.
 | `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land` or `defeat`. Not with `-motion`. See "Reviewing effects" |
 | `-move NAME` | none | Show a movement by the design's name: `swing`, `slam`, `dodge` or `lunge`. Not with `-motion` |
 | `-seed N` | `0` | With the hit preview: the seed that scatters the debris. The same seed throws the same pieces |
-| `-quality NAME` | `high` | The effects quality: `high` (the game's default), `low` or `off`, as Q does. Caps in `emitters.json`, and the lights' in `impact.json` |
+| `-quality NAME` | `high` | The effects quality: `high` (the game's default), `low` or `off`, as Q does. Particle caps are in `emitters.json`, trail/ripple/ember caps in `marks.json`, and light caps in `impact.json` |
 | `-noshake` | off | With the hit preview: no shake; the hold stays |
 | `-counts` | off | With the hit preview in the window or a `-snap`: show the effect counts against their caps and the lights, as X does |
 | `-cam NAME` | none | The camera: `first`, `third`, `top`, `low`, `side`, or `yaw,pitch,dist` in degrees, degrees and blocks. Not with `-angle`; `first` not with `-out`. See "Reviewing effects" |

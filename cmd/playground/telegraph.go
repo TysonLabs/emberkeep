@@ -156,11 +156,16 @@ func creatureThrown(k *creature.Kind, since float64, ground world.BlockID, seed 
 		e.Scorch(1, h.Seed, [3]float64{}, 0, a.Forward(a.WindUp, 0), 0, a.WindUp-a.Travel)
 	}
 	hit := false
+	// clock is where the time line is as the effects pass: the embers rise
+	// from where the hound is then, as it skids on after the hit.
+	clock := from
 	for t := from; ; {
 		if !hit && t >= a.WindUp-nearly {
 			e.Emit(h)
 			if lunge { // embers rise from its paws after the hit
-				e.EmbersFrom(1, h.Seed, 0, func() ([3]float64, bool) { return at, true })
+				e.EmbersFrom(1, h.Seed, 0, func() ([3]float64, bool) {
+					return [3]float64{a.Forward(clock, 0), 0, 0}, true
+				})
 			}
 			hit = true
 		}
@@ -171,6 +176,7 @@ func creatureThrown(k *creature.Kind, since float64, ground world.BlockID, seed 
 		if !hit {
 			step = math.Min(step, a.WindUp-t)
 		}
+		clock = t + step
 		e.Pass(step)
 		t += step
 	}
@@ -203,6 +209,50 @@ func defeatShown(who *figure.Figure, t float64, seed uint32, frames *impact.Fram
 		e.DrawCreatureEffects(l)
 	}
 	return s
+}
+
+// defeatTimeNamed gives a moment of the repeating defeat preview.
+func defeatTimeNamed(asked string) (float64, string, error) {
+	asked = strings.ToLower(strings.TrimSpace(asked))
+	switch asked {
+	case "start":
+		return 0, asked, nil
+	case "end":
+		return defeatLoop, asked, nil
+	}
+	ms, ok := typed(asked)
+	if !ok || ms < 0 {
+		return 0, "", fmt.Errorf("-at %q: give start, end or a time in ms from 0", asked)
+	}
+	if t := ms / 1000; t <= defeatLoop+nearly {
+		return t, "", nil
+	}
+	return 0, "", fmt.Errorf("-at %s: the defeat preview plays every %d ms", asked, int(math.Round(defeatLoop*1000)))
+}
+
+// defeatAtCells gives the cells of a defeat sheet at the moments -at
+// names. The creature stands while the defeat effect plays over it.
+func (r request) defeatAtCells(k *creature.Kind) ([]cell, string, error) {
+	m, known := creature.Motions[r.motion]
+	if !known {
+		return nil, "", fmt.Errorf("a creature has no movement called %q", r.motion)
+	}
+	a := creature.Animator{Kind: k}
+	a.Settle(m)
+	b := standing(&a)
+	out := make([]cell, 0, len(r.at))
+	for i, asked := range r.at {
+		t, said, err := defeatTimeNamed(asked)
+		if err != nil {
+			return nil, "", err
+		}
+		label := fmt.Sprintf("%d  %d ms", i+1, int(math.Round(t*1000)))
+		if said != "" {
+			label += "  " + said
+		}
+		out = append(out, cell{alone: -1, model: r.model, beast: b, angle: r.angle, label: label, since: t})
+	}
+	return out, fmt.Sprintf("%s: defeat at %s", k.Name, strings.Join(r.at, ", ")), nil
 }
 
 // defeatTag marks the defeat in the seed of its puffs.

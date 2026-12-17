@@ -386,6 +386,9 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 			return nil, "", errors.New("-effects is for a character's movement: a creature's are not shown yet")
 		}
 		if len(r.at) > 0 {
+			if r.fx.defeat {
+				return r.defeatAtCells(k)
+			}
 			return r.attackAtCells(k)
 		}
 		return r.beastCells(k)

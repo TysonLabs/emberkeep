@@ -27,7 +27,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-const qualityUsage = "the effects quality: high, low or off; Low and Off throw up less by the caps in emitters.json, and light fewer flashes by the caps in impact.json"
+const qualityUsage = "the effects quality: high, low or off; Low and Off keep fewer particles, trail pieces, ripples and embers by the caps in emitters.json and marks.json, and light fewer flashes by the caps in impact.json"
 
 const atUsage = "with -motion (or -move, -vfx), and -out for a sheet or -snap for the window's pictures: the moments to show, by name (start, windup, hit, strike, end; for a creature: start, travel, hit, recover, end) or in ms from the start, split by commas"
 

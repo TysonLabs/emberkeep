@@ -172,6 +172,36 @@ func TestTheLungeShowsItsScorchAndEmbers(t *testing.T) {
 	}
 }
 
+func TestTheLungesEmbersFollowItsSkid(t *testing.T) {
+	a := creature.Cinderhound.Attack
+	// The hound skids another half block after the hit. Its first embers
+	// come from where it is then, not from the end of that skid.
+	early := creatureThrown(creature.Cinderhound, a.WindUp+0.01, world.Sand, 0)
+	if n, _ := early.Embers(); n != 2 {
+		t.Fatalf("%d embers just after the hit, want 2", n)
+	}
+	from := a.Forward(a.WindUp, 0)
+	for _, p := range early.Pieces() {
+		if p.Kind == "ember" && math.Abs(p.Pos[0]-from) > 0.25+1e-9 {
+			t.Errorf("an ember just after the hit starts at x %v; the hound is at x %v", p.Pos[0], from)
+		}
+	}
+	// Later embers rise from where the skid has carried it by then: 300 ms
+	// after the hit it has gone on half a block, and most of the embers in
+	// the air rose after the first 100 ms of it.
+	later := creatureThrown(creature.Cinderhound, a.WindUp+0.31, world.Sand, 0)
+	sum, n := 0.0, 0
+	for _, p := range later.Pieces() {
+		if p.Kind == "ember" {
+			sum += p.Pos[0]
+			n++
+		}
+	}
+	if end := a.Forward(a.WindUp+0.3, 0); end-from < 0.4 || n == 0 || sum/float64(n) < from+0.2 {
+		t.Errorf("300 ms after the hit the embers are at x %v on average; the hound went from x %v to %v", sum/float64(max(n, 1)), from, end)
+	}
+}
+
 // -vfx defeat: the creature shrinks away over 200 ms, ease-in, and plays
 // again every defeatLoop seconds (#204).
 func TestTheDefeatPreviewShrinksAndPlaysAgain(t *testing.T) {
