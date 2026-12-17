@@ -370,3 +370,16 @@ func TestThePanelScrollsToTheRowChosen(t *testing.T) {
 		t.Errorf("a row in view moved the panel to %d", s.top)
 	}
 }
+
+// macOS precise trackpads send fractional wheel movement. A turn over
+// the pose panel must still choose a row instead of only consuming zoom.
+func TestThePosePanelWheelTakesFractionalTrackpadScroll(t *testing.T) {
+	row, used := tuneWheel(5, 0.1, true, len(joints))
+	if row != 4 || !used {
+		t.Errorf("fractional wheel up from row 5 chose %d, used %v", row, used)
+	}
+	row, used = tuneWheel(row, -0.1, true, len(joints))
+	if row != 5 || !used {
+		t.Errorf("fractional wheel down from row 4 chose %d, used %v", row, used)
+	}
+}

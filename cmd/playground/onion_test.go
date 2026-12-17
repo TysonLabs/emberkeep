@@ -132,8 +132,9 @@ func TestFirstPersonOnionPathsFollowTheViewmodel(t *testing.T) {
 	v := posingSlash(t, 0.15)
 	v.models[v.model].Rig = pose.Standard.Rig()
 	who := &figure.Figure{Model: &v.models[v.model], Pose: v.anim.Pose()}
+	const yaw, pitch = 0.3, -0.1
 	firstAt := func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson {
-		return viewmodelOf(who, p, off, g, false, 0.3, -0.1)
+		return viewmodelOf(who, p, off, g, false, yaw, pitch)
 	}
 	v.traceFirst(who, firstAt)
 	from, to := v.playing()
@@ -153,5 +154,36 @@ func TestFirstPersonOnionPathsFollowTheViewmodel(t *testing.T) {
 	v.tracePaths(who)
 	if len(v.onion.fist) == 0 || v.onion.fist[0] == v.onion.fp.fist[0] {
 		t.Error("the third-person fist path is missing or is the first-person one")
+	}
+}
+
+// A hit shakes the first-person camera after the paths have first been
+// traced. The cached paths must turn with it, as the viewmodel does.
+func TestFirstPersonOnionPathsFollowCameraShake(t *testing.T) {
+	v := posingSlash(t, 0.15)
+	v.models[v.model].Rig = pose.Standard.Rig()
+	who := &figure.Figure{Model: &v.models[v.model], Pose: v.anim.Pose()}
+	firstAt := func(yaw, pitch float64) func(pose.Pose, pose.Offsets, pose.Gait) *figure.FirstPerson {
+		return func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson {
+			return viewmodelOf(who, p, off, g, false, yaw, pitch)
+		}
+	}
+	v.traceFirst(who, firstAt(0, 0))
+	before := v.onion.fp.fist[0]
+
+	const yaw, pitch = 0.2, -0.1
+	v.traceFirst(who, firstAt(yaw, pitch))
+	got := v.onion.fp.fist[0]
+	from, _ := v.playing()
+	mo := v.clip.at(from)
+	p, off := mo.anim.FirstPerson()
+	want := viewmodelOf(who, p, off, mo.anim.Gait(), false, yaw, pitch).Fist(figure.MainHand)
+	for i, c := range []float32{got.X, got.Y, got.Z} {
+		if math.Abs(float64(c)-want[i]) > 1e-5 {
+			t.Errorf("the shaken first-person fist point[%d] is %v, want %v", i, c, want[i])
+		}
+	}
+	if got == before {
+		t.Error("the first-person paths stayed at the unshaken camera angle")
 	}
 }

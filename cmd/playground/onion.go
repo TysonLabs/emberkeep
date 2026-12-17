@@ -132,12 +132,13 @@ func (p *paths) draw() {
 // onionKey is what the paths were worked out for. A change to a clip, or
 // its undo, lays the movement out again as a new clip.
 type onionKey struct {
-	c         *clip
-	start     float64
-	model     *figure.Model
-	main, off *figure.Item
-	fp        bool
-	reduced   bool
+	c          *clip
+	start      float64
+	model      *figure.Model
+	main, off  *figure.Item
+	fp         bool
+	reduced    bool
+	yaw, pitch float64
 }
 
 // playing gives the clock's times of one playing of the movement shown:
@@ -212,7 +213,11 @@ func (v *viewer) tracePaths(who *figure.Figure) {
 // firstAt places it, with the bob and the sway of that time.
 func (v *viewer) traceFirst(who *figure.Figure, firstAt func(p pose.Pose, off pose.Offsets, g pose.Gait) *figure.FirstPerson) {
 	from, to := v.playing()
-	key := onionKey{c: v.clip, start: from, model: who.Model, main: who.Main, off: who.Off, fp: true, reduced: v.fx.reduced}
+	camera := firstAt(pose.Pose{}, pose.NoOffsets, pose.Gait{})
+	key := onionKey{
+		c: v.clip, start: from, model: who.Model, main: who.Main, off: who.Off,
+		fp: true, reduced: v.fx.reduced, yaw: camera.Yaw, pitch: camera.Pitch,
+	}
 	if key == v.onion.fpFor && v.onion.fp.main != nil {
 		return
 	}
