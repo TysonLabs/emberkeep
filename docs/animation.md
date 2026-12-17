@@ -361,7 +361,7 @@ stance that loops.
 
 | Field | What it is |
 |---|---|
-| `loop` | `true`: the keys play round and round while the body is in the stance. It has no `phases` and no `hit_ms` |
+| `loop` | `true`: the keys play round and round while the body stands still; while it moves on foot, the stance holds its first key. It has no `phases` and no `hit_ms` |
 | `blend_ms` | How long the body takes to go into the stance and out of it, from 0 to 2000 |
 | `keys` | As in an action. The first is at 0; the last is the loop's length, and it should be the same pose as the first, so the loop has no jump |
 

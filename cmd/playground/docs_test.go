@@ -37,6 +37,14 @@ func TestEffectDataGuideNamesTheStrictEmitterKeys(t *testing.T) {
 	}
 }
 
+func TestAnimationGuideSaysWhenAStanceLoopPlays(t *testing.T) {
+	words := strings.Join(strings.Fields(readGuide(t, "animation.md")), " ")
+	want := "the keys play round and round while the body stands still; while it moves on foot, the stance holds its first key"
+	if !strings.Contains(words, want) {
+		t.Errorf("the animation guide does not say %q", want)
+	}
+}
+
 func TestToolingGuideNamesTheReadersThatAreNotStrict(t *testing.T) {
 	words := strings.Join(strings.Fields(readGuide(t, "tooling.md")), " ")
 	if !strings.Contains(words, "Except for the Codex and challenge files, the readers are strict") {
