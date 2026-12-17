@@ -13,7 +13,8 @@ import (
 // numbers.
 //
 // Times are seconds from the start of the wind-up, when the ground is shown.
-// The hit is at WindUp, when the ground is full. Then the creature is open
+// The hit is at WindUp, when the ground is full; its travel may go on a
+// little after it, as the Ember Lunge's skid does. Then the creature is open
 // (stars) until OpenEnd, recovers until RecoverEnd, and may start its next
 // wind-up Cooldown seconds after that. Lengths are in blocks.
 type Attack struct {

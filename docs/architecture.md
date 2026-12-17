@@ -752,7 +752,8 @@ and the game cannot disagree:
 - `creature.Attack` is the timeline of each attack: the hit at `WindUp`,
   open until `OpenEnd`, recovered at `RecoverEnd`, and `Cooldown` after
   that. `Forward(t)` is how far the creature's middle has moved; the
-  travel is inside the last part of the wind-up.
+  travel starts inside the last part of the wind-up. It may finish after
+  the hit, as the Ember Lunge's skid does.
 
 | Attack | Creature | Ground | Travel | Hit | Open | Recovered | Cooldown |
 |---|---|---|---|---|---|---|---|

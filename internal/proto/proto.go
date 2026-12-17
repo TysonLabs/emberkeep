@@ -311,7 +311,8 @@ type Landed struct {
 }
 
 // Opened says that a creature is open after its attack: it shows stars,
-// and does not move or attack until Until.
+// and does not start another move or attack until Until. Travel already
+// begun as part of the attack may finish during the open time.
 type Opened struct {
 	ID        int
 	At, Until float64 // in server seconds
