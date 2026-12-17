@@ -2,8 +2,10 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -142,5 +144,60 @@ func TestAFolderWithNoDataFails(t *testing.T) {
 	v := validate(dir)
 	if len(v.problems) != 1 || !strings.Contains(v.problems[0], "no data files") {
 		t.Errorf("problems %q", v.problems)
+	}
+}
+
+// without gives a shipped JSON file with fields taken out, each by its
+// path ("kinds.stone").
+func without(t *testing.T, name string, paths ...string) []byte {
+	t.Helper()
+	var doc map[string]any
+	if err := json.Unmarshal(shipped(t, name), &doc); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range paths {
+		obj := doc
+		parts := strings.Split(p, ".")
+		for _, part := range parts[:len(parts)-1] {
+			obj = obj[part].(map[string]any)
+		}
+		delete(obj, parts[len(parts)-1])
+	}
+	b, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// Every field a file leaves out is a problem of its own, with the file
+// and the field, in one run (#221): design fixed impact.json one field at
+// a time before.
+func TestEveryFieldLeftOutIsAProblem(t *testing.T) {
+	dir := dataFolder(t, map[string][]byte{
+		"effects/impact.json": without(t, "effects/impact.json", "lights", "kinds.stone", "kinds.creature", "kinds.crystal",
+			"ground_shape.release_line_blocks", "ground_shape.release_hold_ms", "ground_shape.release_fade_ms"),
+		"effects/vfx.json": without(t, "effects/vfx.json", "decals", "shake.up_hz"),
+	})
+	v := validate(dir)
+	impactFile, vfxFile := filepath.Join(dir, "effects", "impact.json"), filepath.Join(dir, "effects", "vfx.json")
+	want := []string{
+		impactFile + `: no "lights"`,
+		impactFile + `: kinds: no "stone"`,
+		impactFile + `: kinds: no "creature"`,
+		impactFile + `: kinds: no "crystal"`,
+		impactFile + `: ground_shape: no "release_line_blocks"`,
+		impactFile + `: ground_shape: no "release_hold_ms"`,
+		impactFile + `: ground_shape: no "release_fade_ms"`,
+		vfxFile + `: no "decals"`,
+		vfxFile + `: shake: no "up_hz"`,
+	}
+	if !slices.Equal(v.problems, want) {
+		t.Errorf("problems\n%s\nwant\n%s", strings.Join(v.problems, "\n"), strings.Join(want, "\n"))
+	}
+	var out bytes.Buffer
+	v.print(&out)
+	if !strings.Contains(out.String(), "FAIL: "+dir+": 9 problems in 2 data files") {
+		t.Errorf("printed %q", out.String())
 	}
 }
