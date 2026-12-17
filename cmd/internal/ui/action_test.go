@@ -91,3 +91,39 @@ func TestTinted(t *testing.T) {
 		t.Errorf("a dim tint gives %v", got)
 	}
 }
+
+func TestTheFightingBarTypeMatchesTheMockUps(t *testing.T) {
+	// The design answer on #162 (16 December 2026): each mock-up size
+	// divided by 0.85, rounded.
+	for _, c := range []struct {
+		name      string
+		got, want Size
+	}{
+		{"mode pill", PillText, 15},
+		{"slot name", SlotName, 16},
+		{"key cap", SlotKey, 19},
+		{"health", HealthText, 21},
+		{"clean-dodge count", TallyCount, 28},
+		{"clean-dodge count, popping", TallyPop, 33},
+		{"wait seconds", WaitTime, 33},
+	} {
+		if c.got != c.want {
+			t.Errorf("the %s is %v px, want %v", c.name, c.got, c.want)
+		}
+	}
+	// The boxes stay as they were, and the type fits in them: the key in
+	// its cap, the words in the pill, the names above the bottom.
+	if FightCapTall != 20 || FightPillTall != 24 || SlotSize != 64 {
+		t.Error("a box of the fighting bar changed size")
+	}
+	if SlotKey > FightCapTall || PillText > FightPillTall {
+		t.Error("the type is taller than its box")
+	}
+	if FightNameDrop+float32(SlotName) > FightNameFoot {
+		t.Errorf("the names end %v below the slots, past %v", FightNameDrop+float32(SlotName), FightNameFoot)
+	}
+	// The shared key hints elsewhere keep the small size.
+	if Small != 13 {
+		t.Errorf("small is %v", Small)
+	}
+}

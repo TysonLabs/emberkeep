@@ -121,13 +121,27 @@ func TestTheDodgesSlotFollowsReducedMotion(t *testing.T) {
 	}
 }
 
-func TestTheShieldSlamIconIsDrawnInWholeSteps(t *testing.T) {
-	img, err := png.Decode(bytes.NewReader(shieldSlamPNG))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if b := img.Bounds(); b.Dx() != iconNative || b.Dy() != iconNative {
-		t.Errorf("the icon is %v, want 48 by 48", b)
+func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
+	// The Swing and the Shield slam have pixel-art pictures, 48 by 48;
+	// the Dodge keeps its drawn roll mark.
+	for _, sl := range fightRow(combat.SwordAndShield) {
+		art, ok := iconArt[sl.name]
+		if ok == (sl.kind == dodgeSlot) {
+			t.Errorf("%s: has a picture %v", sl.name, ok)
+		}
+		if !ok {
+			continue
+		}
+		img, err := png.Decode(bytes.NewReader(art))
+		if err != nil {
+			t.Fatalf("%s: %v", sl.name, err)
+		}
+		if b := img.Bounds(); b.Dx() != iconNative || b.Dy() != iconNative {
+			t.Errorf("the %s icon is %v, want 48 by 48", sl.name, b)
+		}
+		if _, _, _, a := img.At(0, 0).RGBA(); a != 0 {
+			t.Errorf("the %s icon has no clear corner", sl.name)
+		}
 	}
 	for _, c := range []struct {
 		scale float32
@@ -145,7 +159,7 @@ func TestTheShieldSlamIconIsDrawnInWholeSteps(t *testing.T) {
 			t.Errorf("at %v the icon is not centred: %v in %v", c.scale, r, box)
 		}
 	}
-	if (icons{}).skill("Shield slam") != nil {
+	if (icons{}).skill("Shield slam") != nil || (icons{}).skill("Swing") != nil {
 		t.Error("an icon was given before the pictures were loaded")
 	}
 }
