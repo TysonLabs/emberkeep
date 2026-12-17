@@ -10,7 +10,8 @@
 #        REF defaults to HEAD; it must be pushed.
 #
 # It checks REF out clean in a temporary worktree, so uncommitted changes
-# never count, runs `make gate mac-min` (what the GitHub Mac job runs), and
+# never count, runs `make gate` and the macOS 12 build (what the GitHub Mac
+# job runs), and
 # posts the result on the commit as the "game (Mac, local)" status. It exits
 # non-zero if the check fails.
 set -euo pipefail
@@ -31,14 +32,27 @@ cleanup() { git -C "$root" worktree remove --force "$work" >/dev/null 2>&1 || tr
 trap cleanup EXIT
 
 git -C "$root" worktree add --detach "$work" "$sha" >/dev/null 2>&1
-post pending "make gate mac-min is running"
+post pending "make gate and the macOS 12 build are running"
 echo "checking ${sha:0:7} (log: $log)"
 
-if (cd "$work" && make gate mac-min) >"$log" 2>&1; then
-	post success "make gate mac-min passed"
+# The Mac build a release makes: the programs must run on macOS 12, not only
+# on this Mac's macOS. The same check as the GitHub Mac job and the release.
+# It is here, not in the Makefile, so it works on a branch of any age.
+macos12() {
+	mkdir -p bin/min
+	for p in emberkeep launcher emberkeep-server; do
+		MACOSX_DEPLOYMENT_TARGET=12.0 CGO_CFLAGS=-mmacosx-version-min=12.0 \
+			CGO_LDFLAGS=-mmacosx-version-min=12.0 go build -o "bin/min/$p" "./cmd/$p" || return 1
+		otool -l "bin/min/$p" | grep -A4 LC_BUILD_VERSION | grep -q "minos 12.0" ||
+			{ echo "$p does not run on macOS 12"; return 1; }
+	done
+}
+
+if (cd "$work" && make gate && macos12) >"$log" 2>&1; then
+	post success "make gate and the macOS 12 build passed"
 	echo "PASS ${sha:0:7}: posted \"$context\" = success"
 else
-	post failure "make gate mac-min failed; see the log on the Mac that ran it"
+	post failure "make gate or the macOS 12 build failed; see the log on the Mac that ran it"
 	tail -30 "$log"
 	echo "FAIL ${sha:0:7}: posted \"$context\" = failure (full log: $log)"
 	exit 1

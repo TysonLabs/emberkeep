@@ -6,7 +6,7 @@ game design, the architecture decisions, and the roadmap.
 ## Commands
 
 - `make gate`: format check, vet, tests, and build. Run it before a pull request.
-- `make ci-mac`: a pull request's Mac check. It runs `make gate mac-min` on the pushed HEAD in a clean
+- `make ci-mac`: a pull request's Mac check. It runs `make gate` and the macOS 12 build on the pushed HEAD in a clean
   checkout and posts the "game (Mac, local)" status on the commit. GitHub runs Windows and Linux on every
   pull request, but its Mac job only on main, because GitHub has too few Mac runners. A pull request merges
   when Windows, Linux and "game (Mac, local)" pass on its head.
