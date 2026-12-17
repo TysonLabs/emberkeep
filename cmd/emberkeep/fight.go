@@ -113,6 +113,10 @@ func (g *game) attack() bool {
 // lands nothing there either. A cancelled skill costs no wait. A blow that
 // has landed stays landed.
 func (g *game) rollCancels() {
+	// Movement runs in fixed ticks, before the frame's animation. Record
+	// the takeover at the tick where the roll starts: entering water can
+	// end a roll on a later tick of the same frame, before animate sees it.
+	g.anim.Tuck()
 	act, _, _, since := g.anim.Acting()
 	if act == nil || !(act.Reach > 0) || since >= act.HitTime() || g.mode != fighting {
 		return

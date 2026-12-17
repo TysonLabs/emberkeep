@@ -8,6 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // rolledBlow has a game start a blow (skill 0, the swing, or 1, the
@@ -91,6 +92,52 @@ func TestARollBeforeTheHitCancelsTheBlow(t *testing.T) {
 		if left, _ := late.fight.Waiting(1); skill == 1 && !(left > 0) {
 			t.Error("a slam that landed does not wait")
 		}
+	}
+}
+
+// Movement can run two fixed ticks before one animation frame. If the
+// first starts a roll at a shore and the second enters swimming water,
+// the roll has already ended when animation next reads Player.Rolling.
+// Its starting tick must still take over and cancel the blow (#202).
+func TestARollEndingBetweenAnimationFramesStillCancelsTheBlow(t *testing.T) {
+	was := models
+	models = figure.Shapes()
+	t.Cleanup(func() { models = was })
+	g := fighter()
+	g.mode = fighting
+	g.at.realm = proto.Grounds     // no plot boundary confines the shore crossing
+	g.player.Pos[0] = ownX + 0.999 // the next roll step crosses into the next block
+	waterX := int(g.player.Pos[0]) + 1
+	waterZ := int(g.player.Pos[2])
+	g.valley.Set(waterX, 11, waterZ, world.Water)
+	g.valley.Set(waterX, 12, waterZ, world.Water)
+	if !g.attack() {
+		t.Fatal("the swing did not start")
+	}
+	g.tick(physics.Input{Roll: true, Yaw: 0})
+	if g.player.Rolling() == 0 {
+		t.Fatal("the roll did not start before the shore")
+	}
+	g.tick(physics.Input{Roll: true, Yaw: 0})
+	if g.player.Rolling() != 0 || !g.player.Swimming {
+		t.Fatalf("after entering water at %v the roll is %v, swimming %v", g.player.Pos, g.player.Rolling(), g.player.Swimming)
+	}
+	// Animation has not run between the two movement ticks. It sees no
+	// active roll now, but the starting tick must already have tucked it.
+	for at := 0.0; at < pose.Slash.HitTime()+0.02; at += 1.0 / 120 {
+		g.animate(1.0 / 120)
+	}
+	if !g.anim.Tucked() {
+		t.Fatal("the roll that ended between frames did not take over the swing")
+	}
+	n := 0
+	for _, p := range g.thrown.Pieces() {
+		if p.Kind != "dust" { // the roll's start and end puffs
+			n++
+		}
+	}
+	if n != 0 || g.impact.Holding() > 0 || g.glows.Count() != 0 {
+		t.Errorf("the cancelled swing made %d hit pieces, hold %v, and %d lights", n, g.impact.Holding(), g.glows.Count())
 	}
 }
 

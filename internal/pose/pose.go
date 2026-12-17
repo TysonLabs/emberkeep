@@ -343,8 +343,8 @@ func (a *Animator) advanceTuck(dt float64) {
 	if a.tucked != nil && a.act != a.tucked && a.fade.from != a.tucked {
 		a.tucked, a.tuckW, a.tuckFor = nil, 0, 0
 	}
-	if a.dodge > 0 && a.act != nil && a.tucked == nil {
-		a.tucked, a.tuckW, a.tuckFor = a.act, 0, a.crossfade(a.act.Name, FadeRoll)
+	if a.dodge > 0 {
+		a.Tuck()
 	}
 	if a.tucked == nil || a.tuckW >= 1 {
 		return
@@ -353,6 +353,16 @@ func (a *Animator) advanceTuck(dt float64) {
 		a.tuckW = math.Min(1, a.tuckW+dt/a.tuckFor)
 	} else {
 		a.tuckW = 1
+	}
+}
+
+// Tuck lets a dodge roll that has just started take over the action that
+// is going. Ordinarily Advance notices the roll from Input.Roll; a caller
+// whose fixed movement ticks run ahead of animation may call Tuck at the
+// starting tick, so a short roll is not missed between drawn frames.
+func (a *Animator) Tuck() {
+	if a.act != nil && a.tucked == nil {
+		a.tucked, a.tuckW, a.tuckFor = a.act, 0, a.crossfade(a.act.Name, FadeRoll)
 	}
 }
 
