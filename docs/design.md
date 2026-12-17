@@ -650,8 +650,9 @@ the real lists are not decided.
 Sparring is a short run of creature waves in the training grounds, to
 teach the shapes of enemy attacks. The design is
 `design/sparring/sparring_mode_v1.md` on the design branch. The server
-runs it (`internal/server/spar.go`); the game draws the creatures and
-their cues, and the Sparring screens are built separately. The
+runs it (`internal/server/spar.go`, the creatures in
+`internal/server/brain.go`); the game draws the creatures and their
+cues, and the Sparring screens are built separately. The
 messages are in "Sparring (protocol 4)" in the
 [architecture](architecture.md). Numbers marked *(estimate)* are to tune
 in the playtest.
@@ -713,6 +714,50 @@ off.
 
 A defeated creature fades out. A creature takes the usual damage from
 swings and slams.
+
+**Creatures** (`internal/server/brain.go`). Nothing in them is random:
+the same moves of the players give the same run.
+
+- **Target:** the nearest player in the run who is up. A creature keeps
+  its target unless another player who is up is at least 2 blocks
+  nearer, and looks again at most every 1000 ms *(estimates)*. It looks
+  at once when its target is down or out of the run. With nobody up it
+  stands still.
+- **Moving:** a Sproutling hops towards its target at 4 blocks/s, and
+  stops 2.5 blocks from it. A Cinderhound trots round its target at 5
+  blocks/s, 5 to 7 blocks away, while its attack waits; when the attack
+  is ready it goes straight in. A Brambleback walks in at 3 blocks/s
+  *(estimates)*. Creatures keep 1.2 blocks between their middles, do not
+  walk into players, and stay within 12.5 blocks of the middle. A
+  Cinderhound that the edge stops turns round the other way.
+- **Attacks:** a creature starts its wind-up when its target is in range
+  and its cooldown is over. The ground is fixed then, at where the target
+  stood, and never moves. Times, sizes, range, harm and cooldowns are in
+  `creature.Attack` and the table in "Sparring (protocol 4)" in the
+  [architecture](architecture.md). The creature's middle travels as the
+  attack's path says: the Sproutling lands on the middle of its circle,
+  the Cinderhound lunges 4 blocks and skids to 4.5.
+- **The hit:** a player is hit if they are in the ground at both of their
+  last two Moved reports. Out of it at either counts as out, which is
+  fair to a game whose last report came late. A player who is down, or
+  safe after getting up, is not hit.
+- **Hits on a creature in its wind-up** hurt it and do not stop the
+  attack. Only a defeat in the wind-up stops it (`Cancelled`). Hits on a
+  Brambleback from the start of its wind-up to its hit take nothing: the
+  server sends `Hurt` with 0 harm, for the clonk.
+- **After all players were down** the creatures stand where they are, and
+  wait 2000 ms after the players are up before they move or attack again.
+
+**Clean dodges.** A player in the run dodges an attack cleanly when they
+were in its ground at the start of the wind-up, are up then and at the
+hit, and the hit does not hit them. A player hit by it gets no count for
+it, and a player who was out of the ground when the wind-up started gets
+none. Each attack counts on its own. Each player has their own count,
+from 0 at each start and Again.
+
+**Embers** are a score for the run, not saved. At the end screen each
+player in the run hears what each earned: 1 for finishing, 2 at 4 clean
+dodges, 3 at 8. With the bonus wave: 2 at 5, 3 at 10.
 
 **Player health.** In a run a player has health: 100 when whole.
 

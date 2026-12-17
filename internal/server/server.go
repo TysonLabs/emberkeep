@@ -63,6 +63,8 @@ type player struct {
 	// hurt after getting up; and whether the server waits for their game
 	// to say it is where the server put them.
 	health         int
+	dodges         int        // clean dodges in this run
+	prev           [3]float64 // where the Moved before the last said: for fair hits
 	down, settling bool
 	downAt, upAt   float64
 	safeUntil      float64
@@ -289,7 +291,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw) || !s.heed(p, r.Pos) {
 			return 0
 		}
-		p.pos, p.yaw = r.Pos, r.Yaw
+		p.prev, p.pos, p.yaw = p.pos, r.Pos, r.Yaw
 		s.dirty = s.dirty || p.in == proto.Land
 		s.tell(p, proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw})
 		return 0

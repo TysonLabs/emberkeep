@@ -729,8 +729,9 @@ stop cheating: it is there so that everyone in a world sees the same one.
 Sparring is a short run of creature waves in the training grounds. The
 design is in `design/sparring/sparring_mode_v1.md` on the design branch.
 Protocol 4 has every message the run needs. The server runs the run, the
-waves and player health (`internal/server/spar.go`; see "Sparring" in
-`docs/design.md`). The game takes the creature events (`Thing`,
+waves and player health (`internal/server/spar.go`), and the creatures'
+moves and attacks (`internal/server/brain.go`); see "Sparring" in
+`docs/design.md`. The game takes the creature events (`Thing`,
 `ThingMoved`, `Vanished`, `WindUp`, `Landed`, `Opened`, `Closed`,
 `Cancelled`) and keeps the clock offset: see "Creature cues" in
 [ui.md](ui.md). Its screens and HUD take `SparState`, `PlayerHurt`,
@@ -741,8 +742,17 @@ waves and player health (`internal/server/spar.go`; see "Sparring" in
 player who leaves the run hears `SparState` with `SparOff`, and a player
 who comes into the grounds during a run hears no `SparState`: they are
 not in it. Everything else goes to every player in the grounds: things,
-`Vanished`, `PlayerHurt`, `Downed`, `Up` and `Vitals`, so that a watcher
-sees the creatures and the players where they are.
+`Vanished`, `ThingMoved`, `WindUp`, `Landed`, `Opened`, `Closed`,
+`Cancelled`, `PlayerHurt`, `Dodged`, `Downed`, `Up` and `Vitals`, so that
+a watcher sees the creatures and the players where they are. `Embers` go
+to the players in the run.
+
+**What the server sends for an attack**, in order: `WindUp` when it
+starts; `ThingMoved` as the creature's middle travels; at the hit
+`Landed`, then a `PlayerHurt` for each player it hit and a `Dodged` for
+each clean dodge, then `Opened`; `Closed` at the end of the open time.
+A creature defeated in its wind-up sends `Cancelled` and then
+`Vanished`.
 
 **Units.** Positions are feet, in blocks. Yaw is in radians: 0 faces +X,
 and it grows towards +Z, as for players. Times are **server seconds**:

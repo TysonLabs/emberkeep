@@ -267,7 +267,8 @@ func (s *Server) startRun(players []*player) {
 
 // resetVitals makes a player whole and up, for a new run or none.
 func (p *player) resetVitals() {
-	p.health, p.down, p.settling = playerMost, false, false
+	p.health, p.down, p.settling, p.dodges = playerMost, false, false, 0
+	p.prev = p.pos
 	p.downAt, p.upAt, p.safeUntil = 0, 0, 0
 }
 
@@ -357,6 +358,8 @@ func (s *Server) spawnWave(at float64) {
 			in: proto.Grounds, id: s.lastID, kind: kind, pos: pos,
 			yaw:    math.Atan2(proto.SparZ-pos[2], proto.SparX-pos[0]),
 			health: f.health, most: f.health, girth: f.girth, since: at,
+			// Creatures next to each other circle opposite ways.
+			brain: &brain{at: at + sparCue, turn: float64(1 - 2*(k%2))},
 		}
 		s.things = append(s.things, t)
 		r.foes = append(r.foes, t)
@@ -372,6 +375,10 @@ func (t *thing) active(at float64) bool { return t.since == 0 || at >= t.since+s
 func (s *Server) defeat(t *thing, at float64) {
 	r := s.spar
 	s.removeThing(t)
+	if t.brain.winding() {
+		// Defeated in its wind-up: the attack stops, and its ground fades.
+		s.tellIn(proto.Grounds, nil, proto.Cancelled{ID: t.id, At: at})
+	}
 	s.tellIn(proto.Grounds, nil, proto.Vanished{ID: t.id, At: at, Fade: true})
 	if r == nil {
 		return
@@ -424,6 +431,9 @@ func (s *Server) sparTick() {
 			// at the latest sparShown later.
 			r.closes = at + sparShown
 			s.enter(proto.SparDone, at, 0)
+			for _, p := range r.players {
+				s.tellRun(proto.Embers{Who: p.number, Dodges: p.dodges, Embers: emberCount(p.dodges, r.waves)})
+			}
 		default:
 			return
 		}
@@ -502,6 +512,7 @@ func (s *Server) getUp(p *player) {
 	}
 	p.pos = [3]float64{proto.SparX + dx/d*sparRing, groundsFloor, proto.SparZ + dz/d*sparRing}
 	p.yaw = math.Atan2(-dz, -dx) // towards the middle, and the creatures (design, #177)
+	p.prev = p.pos
 	p.down, p.health = false, upHealth
 	p.safeUntil = p.upAt + safeTime
 	p.settling = true

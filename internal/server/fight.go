@@ -40,6 +40,9 @@ type thing struct {
 	// hidden is the dummy, out of the way during a sparring run: nobody
 	// sees it or can hit it.
 	hidden bool
+	// brain is what a creature of a sparring run has in mind; nil for the
+	// dummy.
+	brain *brain
 }
 
 func (t *thing) said() proto.Thing {
@@ -158,6 +161,9 @@ func (s *Server) Tick(dt float64) {
 		}
 		p.blows = rest
 	}
+	// The creatures move and attack after the blows of this tick, so a
+	// creature a blow defeated does nothing more.
+	s.think()
 }
 
 // hit works out what a blow lands on, from where the player stands now.
@@ -176,6 +182,9 @@ func (s *Server) hit(p *player, b blow) {
 			continue
 		}
 		harm := min(b.skill.Harm, t.health)
+		if foe && t.brain.shelled(b.lands) {
+			harm = 0 // the blow bounces off the shell
+		}
 		t.health -= harm
 		s.tellIn(t.in, nil, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health})
 		switch {

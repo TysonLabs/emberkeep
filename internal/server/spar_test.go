@@ -82,6 +82,14 @@ func pass(s *Server, secs float64) {
 // passTo lets time go by until just after a moment.
 func passTo(s *Server, at float64) { pass(s, at-s.now+1e-6) }
 
+// freeze takes the minds out of the creatures of the wave, so that they
+// stand still and never attack: for a test of what players do.
+func freeze(s *Server) {
+	for _, t := range s.spar.foes {
+		t.brain = nil
+	}
+}
+
 // thingOf gives the thing with an ID, or nil.
 func thingOf(s *Server, id int) *thing {
 	for _, t := range s.things {
@@ -213,12 +221,6 @@ func TestTheTimelineOfARun(t *testing.T) {
 	passTo(s, 1+sparBanner+sparCue)
 	expect("after the cue", sparHeard(s, ann), st(proto.SparFight, 1, 1+sparBanner+sparCue, 0))
 
-	// Creatures stand still while the fight goes on.
-	pass(s, 3)
-	for _, e := range sparHeard(s, ann) {
-		t.Errorf("standing creatures said %v", e)
-	}
-
 	// The last defeat clears the wave; the times run from its blow.
 	last := beatWave(t, s, ann)
 	got = sparHeard(s, ann)
@@ -226,6 +228,7 @@ func TestTheTimelineOfARun(t *testing.T) {
 	if !near(sparClear, 4.14) || !near(sparBanner, 2.44) || !near(sparWon, 2.84) || !near(sparRest, 1.3) {
 		t.Errorf("the clear is %v s and a banner %v s", sparClear, sparBanner)
 	}
+	s.Handle(ann, proto.Moved{Pos: ringSpot(0)}) // back in the ring, far from every point
 	passTo(s, last+sparClear)
 	expect("wave 2", sparHeard(s, ann), st(proto.SparBanner, 2, last+sparClear, last+sparClear+sparBanner))
 	passTo(s, last+sparClear+sparBanner)
@@ -267,6 +270,7 @@ func TestADefeatedCreatureFades(t *testing.T) {
 	ann := who[0]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
 	passTo(s, sparBanner)
+	freeze(s)
 	foe := s.spar.foes[0]
 	sparHeard(s, ann)
 	// During the cue a blow takes nothing.
@@ -276,6 +280,8 @@ func TestADefeatedCreatureFades(t *testing.T) {
 	if foe.health != foe.most {
 		t.Fatalf("a creature in its cue was hurt to %d", foe.health)
 	}
+	passTo(s, sparBanner)
+	freeze(s)
 	passTo(s, sparBanner+sparCue)
 	sparHeard(s, ann)
 	// A player who is not in the run cannot hurt it.
@@ -443,6 +449,8 @@ func TestDownedAndUp(t *testing.T) {
 	s, who := sparGrounds(t, 2)
 	ann, bob := who[0], who[1]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	passTo(s, sparBanner)
+	freeze(s)
 	passTo(s, sparBanner+sparCue)
 	foe := s.spar.foes[0]
 	p := s.players[ann-1]
@@ -534,6 +542,8 @@ func TestAMoveAfterTheSafeTimeIsTaken(t *testing.T) {
 	s, who := sparGrounds(t, 1)
 	ann := who[0]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	passTo(s, sparBanner)
+	freeze(s)
 	passTo(s, sparBanner+sparCue)
 	p := s.players[ann-1]
 	s.harm(p, s.spar.foes[0], playerMost, s.now)
@@ -556,6 +566,8 @@ func TestAllDownGetUpTogether(t *testing.T) {
 	s, who := sparGrounds(t, 2)
 	ann, bob := who[0], who[1]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	passTo(s, sparBanner)
+	freeze(s)
 	passTo(s, sparBanner+sparCue)
 	foe := s.spar.foes[0]
 	pa, pb := s.players[ann-1], s.players[bob-1]
@@ -600,6 +612,8 @@ func TestAllDownGetUpTogether(t *testing.T) {
 	// Alone, the one player is all the players.
 	s2, who2 := sparGrounds(t, 1)
 	s2.Handle(who2[0], proto.Spar{Act: proto.SparStart})
+	passTo(s2, sparBanner)
+	freeze(s2)
 	passTo(s2, sparBanner+sparCue)
 	at := s2.now
 	s2.harm(s2.players[who2[0]-1], s2.spar.foes[0], playerMost, at)
@@ -612,6 +626,8 @@ func TestLeavingMakesTheRemainingPlayersAllDown(t *testing.T) {
 	s, who := sparGrounds(t, 3)
 	ann, bob, cat := who[0], who[1], who[2]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	passTo(s, sparBanner)
+	freeze(s)
 	passTo(s, sparBanner+sparCue)
 	foe := s.spar.foes[0]
 	pa, pb := s.players[ann-1], s.players[bob-1]
@@ -761,6 +777,8 @@ func TestAgain(t *testing.T) {
 	s, who := sparGrounds(t, 2)
 	ann, bob := who[0], who[1]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	passTo(s, sparBanner)
+	freeze(s)
 	passTo(s, sparBanner+sparCue)
 	s.harm(s.players[bob-1], s.spar.foes[0], 30, s.now)
 	// Cat comes into the grounds during the run: she watches, told the
@@ -884,6 +902,8 @@ func TestLeavingARun(t *testing.T) {
 	s, who := sparGrounds(t, 3)
 	ann, bob, cat := who[0], who[1], who[2]
 	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	passTo(s, sparBanner)
+	freeze(s)
 	passTo(s, sparBanner+sparCue)
 	s.harm(s.players[bob-1], s.spar.foes[0], 40, s.now)
 	sparHeard(s, ann)
