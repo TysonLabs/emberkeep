@@ -718,6 +718,7 @@ of.
 | `-lineup` | off | Make a line-up. Needs `-out` |
 | `-skeleton` | off | With no `-out`: open the window with the skeleton and the bones' names shown |
 | `-feet` | off | With no `-out`: open the window with the planted feet marked, and how far each foot slides in a frame (J) |
+| `-aim DEG` | none | With no `-out`: turn the upper body toward an aim this many degrees to the right of the body's first facing, in fighting mode (A and D move it). See "The aim twist" |
 | `-view NAME` | `third` | With no `-out`: the window's view: `third`, `first` (the game's first-person view, with the arms the player sees) or `both`, side by side. See "The first-person view" |
 | `-overlay` | off | With no `-out`: show the HUD's safe areas over the first-person view, as O does |
 | `-onion NAME` | none | With no `-out`: onion skin the movement, as N does: `keys` or `paths` |
@@ -1180,6 +1181,30 @@ One playing is the whole script; then it starts again.
 - They play alone: not with `-base` or `-then`.
 - Other movements lean too, when their speed changes, and `ready run`
   and `ready sprint` show the combat run.
+
+## The aim twist
+
+`-aim DEG` turns the upper body toward an aim (#235, `aim` in
+`data/movement/fluidity.json`, see [Movement and combat
+fluidity](movement.md)). The aim is in degrees to the right of the way
+the body starts facing: 0 ahead, 90 to its right, -90 to its left. The
+body is in fighting mode while it aims, as in the game.
+
+- On the move the hips follow the movement and the chest and head turn
+  toward the aim, within their limits.
+- Standing still the hips turn toward an aim past 45° and stop 20° from
+  it, with the planted feet stepping round (`-feet` or J marks them).
+- In the window, A and D move the aim 15° left and right, and turn it on
+  without `-aim`. The words at the top show the aim.
+- It works with `-snap`, `-at` and `-frames-out`, in third person and in
+  first person. First person shows no twist. It does not go with `-out`.
+- With `-data`, a save of `movement/fluidity.json` plays at once.
+
+```sh
+./bin/playground -model Ironbound -motion ready -aim 90 -feet -cam top -at 0,100,300,1500 -snap stand.png
+./bin/playground -model Ironbound -motion "ready run" -aim 120 -view both
+./bin/playground -model Ironbound -motion slash -aim 60 -frames-out /tmp/slash-aim -fps 20
+```
 
 ## Exporting a movement
 

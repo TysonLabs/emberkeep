@@ -403,7 +403,7 @@ func (g *game) hurts(e proto.Hurt) {
 			m = impact.MoveSlamTarget
 		}
 		g.thrown.Emit(impact.Hit{Move: m, Seed: blowSeed(g.at.realm, me, g.blow, g.strikes), At: t.pos, From: g.player.Pos,
-			Facing: g.turned, Danger: g.danger()})
+			Facing: g.shapeYaw(), Danger: g.danger()})
 	}
 }
 

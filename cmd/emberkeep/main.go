@@ -776,12 +776,12 @@ func (g *game) animate(dt float64) {
 		if g.blow > 0 {
 			g.feel(impact.Ground)
 			shape := g.cover()
-			g.slamLands(g.blowSeed, shape, g.player.Pos, g.turned)
+			g.slamLands(g.blowSeed, shape, g.player.Pos, g.shapeYaw())
 			if shape != nil && len(shape.Squares) > 0 {
 				g.glow(impact.Ground, middle(shape))
 			}
 		} else if g.player.OnGround {
-			g.swingLands(g.blowSeed, g.player.Pos, g.turned, g.ownBody())
+			g.swingLands(g.blowSeed, g.player.Pos, g.shapeYaw(), g.ownBody())
 		}
 	}
 	g.releaseKept()

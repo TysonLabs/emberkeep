@@ -391,6 +391,17 @@ way to it over its crossfades. First person draws none of them. The
 combat run's bent knees are a placeholder until design authors the
 posture.
 
+## The aim twist
+
+In fighting mode in third person the upper body turns toward the aim
+apart from the legs (#235): the chest up to 60° and the neck and head up
+to 30° more, never past 90°. The twist is added to the pose's `Twist`
+and `NeckTwist` after the clip, so the hips and the feet keep the
+movement's way. A clip that plays owns the upper body: the twist gives
+way to it over its crossfades. First person draws none of it. The values
+are `aim` in `data/movement/fluidity.json` (see [Movement and combat
+fluidity](movement.md)).
+
 ## Layers and crossfades
 
 `data/blending/blending.json` (issue #202) says how a clip is laid over

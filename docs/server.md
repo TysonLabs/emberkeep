@@ -56,8 +56,9 @@ version is protocol 6 (#235). It adds the combo step to `Strike` and
 the one-button combo. The step changes only the clip and the hit's
 moment, which comes from slash-back's clip; its harm, reach and shape
 are the slash's. It also adds the aim to `Moved` and `Player`: the
-server stores it and passes it on, and today it is the way the body
-faces. The server still judges a blow from where the player stands at
+server stores it and passes it on. In fighting mode in third person it
+is the point under the player's cursor, and otherwise the way the body
+faces; other games turn that player's upper body toward it. The server still judges a blow from where the player stands at
 the hit, facing the yaw of its `Strike`. 0.5.2 needs every game and
 server to update. Protocol 5 added the seed that makes every game show the
 same debris from a blow, and the carving of the training grounds' floor

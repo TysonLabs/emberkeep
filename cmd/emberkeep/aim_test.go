@@ -83,6 +83,12 @@ func TestABlowNearTheAimDoesNotTurn(t *testing.T) {
 	if g.aiml.turn.On() {
 		t.Error("the body turns for a blow 15° off the aim")
 	}
+	// The blow lands where the server judges it, the Strike's way, while
+	// the body still turns toward it at its usual rate.
+	g.play(10)
+	if got := g.shapeYaw(); math.Abs(got-15*deg) > 1e-12 || g.turned >= 15*deg-1e-6 {
+		t.Errorf("the blow lands toward %v° with the body at %v°, want 15 and short of it", got/deg, g.turned/deg)
+	}
 }
 
 // With the limits at 0 a blow goes the way the body faces, as before, and
