@@ -312,7 +312,7 @@ func (k *Kind) readClip(name string, b []byte) (*Clip, error) {
 		return nil, fmt.Errorf("$schema_version %d: this game reads version %d", *f.Version, clipVersion)
 	case f.Action == nil:
 		return nil, errors.New("no action")
-	case *f.Action+".json" != path.Base(name):
+	case *f.Action+".json" != name[strings.LastIndexAny(name, `/\`)+1:]: // a path on Windows too
 		return nil, fmt.Errorf("the action is %q, but a clip file is named after its action", *f.Action)
 	case !nameRule.MatchString(*f.Action):
 		return nil, fmt.Errorf("action %q: small letters, digits and _, starting with a letter", *f.Action)

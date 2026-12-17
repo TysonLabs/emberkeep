@@ -410,3 +410,18 @@ func TestAShortWindUpIsWarnedOf(t *testing.T) {
 		t.Errorf("a 500 ms wind-up: %v", w)
 	}
 }
+
+// A clip is named after its action in a path written with either slash,
+// as a path on Windows is.
+func TestAClipNameIsFoundInAWindowsPath(t *testing.T) {
+	k := *Cinderhound
+	file := k.WriteClip(k.AttackClip)
+	for _, name := range []string{`..\..\data\animation\cinderhound\lunge.json`, "data/animation/cinderhound/lunge.json", "lunge.json"} {
+		if _, err := k.ReadClip(name, file); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	if _, err := k.ReadClip(`cinderhound\bite.json`, file); err == nil {
+		t.Error("a clip named for another action is read")
+	}
+}
