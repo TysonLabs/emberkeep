@@ -140,3 +140,14 @@ func (m *Mesh) addFace(x, y, z int, s *side, tile world.Tile, alpha uint8) {
 		m.Colors = append(m.Colors, s.shade, s.shade, s.shade, alpha)
 	}
 }
+
+// PlainShade gives the brightness the plain look (Build) gives a face that
+// points along normal, one of the six directions; 0 for any other.
+func PlainShade(normal [3]float32) uint8 {
+	for i := range sides {
+		if vec(normal) == sides[i].normal {
+			return sides[i].shade
+		}
+	}
+	return 0
+}

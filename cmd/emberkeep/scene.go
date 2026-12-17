@@ -8,6 +8,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
@@ -150,6 +151,13 @@ var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
 
 // scene is everything drawn in the 3D view.
 type scene struct {
+	// again is the chunks to mesh again in the background (remesh.go).
+	again remesher
+	// regrow is the carved blocks growing back, drawn at regrowNow on the
+	// game's clock, through overlay.
+	regrow    *carving.Regrow
+	regrowNow float64
+	overlay   carving.Overlay
 	// arms are the player's own arms, and what they hold, in first person
 	// this frame, or nil; armsLayer is the picture they are drawn into.
 	arms      *figure.FirstPerson
@@ -271,6 +279,7 @@ func (s *scene) unload() {
 	glow.Forget(s.material.Shader)
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
 	s.frames.Unload()
+	s.overlay.Unload()
 	s.menuLayer.unload()
 	s.sparLayer.unload()
 	s.armsLayer.Unload()
@@ -341,12 +350,18 @@ func (s *scene) receive(meshes <-chan mesh.Result) int {
 // them in. It is for the few chunks an edit touches. Nothing else may be
 // reading the world for meshing at the same time.
 func (s *scene) remesh(w *world.World, chunks [][3]int) {
+	if len(chunks) == 0 {
+		return
+	}
+	s.settle()
+	began := time.Now()
 	for _, c := range chunks {
 		s.put(c, s.look.build()(w, c[0], c[1], c[2]))
 	}
 	if s.props != nil {
 		s.props.forget(chunks)
 	}
+	s.note(time.Since(began))
 }
 
 // put uploads a chunk's meshes. A chunk that is already drawn keeps its place
@@ -446,6 +461,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 			return view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, middle, radius)
 		})
 	}
+	shimmer := s.drawRegrow()
 	if who != nil {
 		who.Draw()
 	}
@@ -467,6 +483,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	// player's blow, then what the hits throw up, which writes no depth,
 	// then the creatures' telegraphs over all of it, so a telegraph always
 	// shows whole.
+	if shimmer != nil {
+		carving.DrawShimmer(shimmer)
+	}
 	if s.thrown != nil {
 		s.thrown.DrawDecals(&s.frames)
 	}

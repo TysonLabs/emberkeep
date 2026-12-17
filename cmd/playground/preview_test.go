@@ -99,14 +99,14 @@ func TestTheHitIsSeenOnItsFrame(t *testing.T) {
 		if before.struck != neverStruck {
 			t.Errorf("%s: the dummy was struck before the hit", name)
 		}
-		if p, u, f, _ := before.thrown.Counts(); p+u+f != 0 {
+		if p, u, f := before.thrown.Counts(); p+u+f != 0 {
 			t.Errorf("%s: something was thrown up before the hit", name)
 		}
 		on := c.at(hit + tick)
 		if on.struck > 2*tick {
 			t.Errorf("%s: the dummy was not struck on the hit's frame (%v s ago)", name, on.struck)
 		}
-		pieces, puffs, _, _ := on.thrown.Counts()
+		pieces, puffs, _ := on.thrown.Counts()
 		if puffs == 0 {
 			t.Errorf("%s: no dust on the hit", name)
 		}
@@ -133,7 +133,7 @@ func TestTheHitIsSeenOnItsFrame(t *testing.T) {
 			if side, up := calm.felt.Sway(fieldOfView); side != 0 || up != 0 {
 				t.Error("with Reduced motion the view shook")
 			}
-			if p, _, _, _ := calm.thrown.Counts(); p == 0 {
+			if p, _, _ := calm.thrown.Counts(); p == 0 {
 				t.Error("with Reduced motion the ground was not thrown up")
 			}
 		}
@@ -162,10 +162,10 @@ func TestThePreviewIsTheSameHoweverItIsReached(t *testing.T) {
 	c.at(t1 + 1.7) // on past it, then back
 	back := c.at(t1).clone()
 	fresh := newClipWith(m, pose.Standard, onGrass).at(t1)
-	bp, bu, bf, bc := back.thrown.Counts()
-	fp, fu, ff, fc := fresh.thrown.Counts()
-	if bp != fp || bu != fu || bf != ff || bc != fc || back.struck != fresh.struck || back.felt != fresh.felt {
-		t.Errorf("going back gives %d %d %d %d, coming fresh %d %d %d %d", bp, bu, bf, bc, fp, fu, ff, fc)
+	bp, bu, bf := back.thrown.Counts()
+	fp, fu, ff := fresh.thrown.Counts()
+	if bp != fp || bu != fu || bf != ff || back.struck != fresh.struck || back.felt != fresh.felt {
+		t.Errorf("going back gives %d %d %d, coming fresh %d %d %d", bp, bu, bf, fp, fu, ff)
 	}
 	if !samePose(back.anim.Pose(), fresh.anim.Pose()) {
 		t.Error("going back gives another pose")

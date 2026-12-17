@@ -26,6 +26,7 @@ type effect struct {
 	motion    string
 	effects   bool // the hit preview (-effects)
 	telegraph bool // the creature's ground telegraph (-telegraph)
+	regrow    bool // the carved ground growing back (-carved)
 	about     string
 }
 
@@ -46,6 +47,8 @@ var effects = []effect{
 func init() {
 	registerEffect(effect{name: "dodge", motion: "roll", effects: true,
 		about: "the dodge roll: 3 puffs behind the feet at its start, 2 at its feet at its end, in the ground's colour"})
+	registerEffect(effect{name: "regrow", motion: "stand", regrow: true,
+		about: "carved ground growing back: what -carved slams carved (1 if not given) rises over 800 ms, the lower layer first, under the sky mend shimmer"})
 }
 
 // comingEffects are effects the design names (spec section 12) that are
@@ -105,6 +108,7 @@ func moveNames() string {
 type picked struct {
 	model, motion      string
 	effects, telegraph bool
+	regrow             bool
 }
 
 // pickEffect works out what -vfx and -move ask for, on top of what the
@@ -153,6 +157,7 @@ func pickEffect(vfx, move string, given func(string) bool, p picked) (picked, er
 	p.motion = e.motion
 	p.effects = p.effects || e.effects
 	p.telegraph = p.telegraph || e.telegraph
+	p.regrow = p.regrow || e.regrow
 	return p, nil
 }
 

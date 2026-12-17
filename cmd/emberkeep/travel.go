@@ -202,6 +202,10 @@ func (g *game) arrives(c proto.Chunk) bool {
 // clear takes every chunk off the graphics card: the world they were of
 // is gone.
 func (s *scene) clear() {
+	s.forgetMeshing()
+	if s.regrow != nil {
+		s.regrow.Clear()
+	}
 	for i := range s.chunks {
 		s.free(&s.chunks[i])
 	}

@@ -345,6 +345,6 @@ func kinds(g *game) map[string]int {
 }
 
 // pieces, puffs and flashes count what the player's hits have thrown up.
-func pieces(g *game) int  { n, _, _, _ := g.thrown.Counts(); return n }
-func puffs(g *game) int   { _, n, _, _ := g.thrown.Counts(); return n }
-func flashes(g *game) int { _, _, n, _ := g.thrown.Counts(); return n }
+func pieces(g *game) int  { n, _, _ := g.thrown.Counts(); return n }
+func puffs(g *game) int   { _, n, _ := g.thrown.Counts(); return n }
+func flashes(g *game) int { _, _, n := g.thrown.Counts(); return n }

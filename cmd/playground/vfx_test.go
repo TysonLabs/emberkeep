@@ -219,7 +219,7 @@ func TestSeedAndNoShake(t *testing.T) {
 	thrown := func(fx preview) []impact.Piece {
 		c := newClipWith(pose.Motions["slam"], pose.Standard, fx)
 		mo := c.at(pose.Slam.HitTime() + 0.05)
-		p, _, _, _ := mo.thrown.Counts()
+		p, _, _ := mo.thrown.Counts()
 		if p == 0 {
 			t.Fatal("the slam threw nothing up")
 		}
@@ -255,9 +255,9 @@ func TestSeedAndNoShake(t *testing.T) {
 // them would show, by the colours and the counts, and by a copy of each
 // taken on by the same time landing in the same place.
 func sameThrown(a, b impact.Effects) bool {
-	pa, da, fa, ca := a.Counts()
-	pb, db, fb, cb := b.Counts()
-	if pa != pb || da != db || fa != fb || ca != cb {
+	pa, da, fa := a.Counts()
+	pb, db, fb := b.Counts()
+	if pa != pb || da != db || fa != fb {
 		return false
 	}
 	return slices.Equal(a.Pieces(), b.Pieces())

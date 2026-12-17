@@ -87,6 +87,9 @@ func main() {
 	qualityName := flag.String("quality", "high", qualityUsage)
 	noShake := flag.Bool("noshake", false, "with -effects or -vfx: the view does not shake; the body still holds at the hit")
 	camName := flag.String("cam", "", "the camera: "+camNames()+", or yaw,pitch,dist in degrees, degrees and blocks")
+	carvedHits := flag.Int("carved", 0, "show the floor as blocks of the ground, carved by this many hits of the movement before it starts (0 to 20), and by the hit itself when it lands: the swing, the slam, or a Sproutling's or Cinderhound's attack")
+	carveDepth := flag.Bool("carve-depth", false, "with -carved: colour each carved column by its depth: yellow one layer, red two")
+	showProtected := flag.Bool("protected", false, "with -carved: protect the dummy's place as the training grounds protect their target, and colour the blocks that never carve")
 	counts := flag.Bool("counts", false, "with the hit preview in the window or -snap: show the effect counts against the caps of the effects quality, and the lights (X)")
 	slow := flag.Int("slow", 1, "with -frames-out: N times as many frames over the same movement, so it plays N times slower")
 	baseName := flag.String("base", "", "with -motion: lay the clip over this movement in place of standing, to see the upper-body layer: "+strings.Join(baseNames(), ", "))
@@ -162,6 +165,13 @@ func main() {
 	}
 	impact.SetQuality(q)
 	r.fx = preview{on: *effects, reduced: *reduced, noshake: *noShake, block: block, seed: uint32(*seed)}
+	r.fx.carved = carvedSpec{on: has("carved") || p.regrow, prior: *carvedHits, regrow: p.regrow, depth: *carveDepth, protected: *showProtected}
+	if p.regrow && !has("carved") {
+		r.fx.carved.prior = 1
+	}
+	if (*carveDepth || *showProtected) && !r.fx.carved.on {
+		fail(errors.New("-carve-depth and -protected colour the carved ground: give -carved N"))
+	}
 	r.telegraph = *showTelegraph
 	if *effects && *showTelegraph {
 		// A player's hit under an enemy's telegraph: a Cinderhound's
@@ -384,6 +394,18 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		return err
 	}
 	defer st.unload()
+	var carved *carvedGround
+	if spec := r.fx.carved; spec.on {
+		src, err := checkCarved(spec, kind, r.motion)
+		if err != nil {
+			return err
+		}
+		if carved, err = newCarvedGround(spec, src, r.fx.block, r.fx.seed); err != nil {
+			return err
+		}
+		defer carved.unload()
+		title += ", " + spec.describe()
+	}
 	w, h := g.size()
 	sheet := rl.LoadRenderTexture(int32(w), int32(h))
 	defer rl.UnloadRenderTexture(sheet)
@@ -449,6 +471,10 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 				}
 			case c.act != nil:
 				s.reach, s.arc, s.wide, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.act.Wide, c.hit
+			}
+			if carved != nil {
+				clock := c.clock
+				s.ground = func() { carved.draw(clock, sun) }
 			}
 			st.draw(shot, s, from, at)
 		}

@@ -10,10 +10,10 @@ import (
 
 // What a hit throws up, for the eye only: pieces of the ground, puffs of
 // dust, grass blades, sparks and splinters (particles.go, from
-// emitters.json), a flash over the shape and cracks under it.
+// emitters.json) and a flash over the shape. The ground itself carves:
+// the server does that (internal/carve, cmd/internal/carving).
 
 //go:embed effects/dust_0.png effects/dust_1.png effects/dust_2.png effects/dust_3.png
-//go:embed effects/crack_1.png effects/crack_2.png effects/crack_3.png
 var pictures embed.FS
 
 // Set from the effect settings (settings.go).
@@ -44,7 +44,6 @@ type flash struct {
 type Effects struct {
 	parts   [pools][]particle
 	flashes []flash
-	cracks  []crack
 }
 
 // Clone gives a copy that shares nothing with e, so a tool can keep a
@@ -53,7 +52,6 @@ type Effects struct {
 func (e *Effects) Clone() Effects {
 	c := Effects{
 		flashes: append([]flash(nil), e.flashes...),
-		cracks:  append([]crack(nil), e.cracks...),
 	}
 	for k := range e.parts {
 		c.parts[k] = append([]particle(nil), e.parts[k]...)
@@ -61,10 +59,9 @@ func (e *Effects) Clone() Effects {
 	return c
 }
 
-// Counts gives how many pieces of the ground, puffs, flashes and cracks
-// there are.
-func (e *Effects) Counts() (pieces, puffs, flashes, cracks int) {
-	return len(e.parts[poolDebris]), len(e.parts[poolPuffs]), len(e.flashes), len(e.cracks)
+// Counts gives how many pieces of the ground, puffs and flashes there are.
+func (e *Effects) Counts() (pieces, puffs, flashes int) {
+	return len(e.parts[poolDebris]), len(e.parts[poolPuffs]), len(e.flashes)
 }
 
 // Flash gives how old the flash at a place is, and how long it lasts.
@@ -95,15 +92,13 @@ func (e *Effects) FlashOver(s *Shape, last float64, danger func(x, z float64) bo
 }
 
 // Slam throws up what a shield slam in the ground throws: its emitters
-// and its material's extras, the flash over its shape and the cracks
-// under it.
+// and its material's extras, and the flash over its shape.
 func (e *Effects) Slam(h Hit) {
 	e.Emit(h)
 	if h.Shape == nil || len(h.Shape.Squares) == 0 {
 		return
 	}
 	e.FlashOver(h.Shape, Throws[Ground].Flash, h.Danger)
-	e.CrackUnder(h.Shape.Squares, h.Shape.Side)
 }
 
 // Pass moves everything on by dt seconds, and lets go of what is over.
@@ -119,14 +114,12 @@ func (e *Effects) Pass(dt float64) {
 		}
 	}
 	e.flashes = flashes
-	e.passCracks(dt)
 }
 
-// Frames are the pictures of a puff of dust and of the three stages of a
-// crack. Loading them needs the window open.
+// Frames are the pictures of a puff of dust. Loading them needs the
+// window open.
 type Frames struct {
-	dust   [4]rl.Texture2D
-	cracks [3]rl.Texture2D
+	dust [4]rl.Texture2D
 }
 
 // LoadFrames puts the pictures on the graphics card.
@@ -147,18 +140,12 @@ func LoadFrames() (f Frames, err error) {
 			return Frames{}, err
 		}
 	}
-	for i := range f.cracks {
-		if f.cracks[i], err = load(fmt.Sprintf("effects/crack_%d.png", i+1)); err != nil {
-			f.Unload()
-			return Frames{}, err
-		}
-	}
 	return f, nil
 }
 
 // Unload takes the pictures off the graphics card.
 func (f *Frames) Unload() {
-	for _, t := range append(f.dust[:], f.cracks[:]...) {
+	for _, t := range f.dust {
 		if t.ID != 0 {
 			rl.UnloadTexture(t)
 		}
@@ -166,25 +153,21 @@ func (f *Frames) Unload() {
 	*f = Frames{}
 }
 
-// Draw draws everything, in the design's order: the cracks, the flash,
+// Draw draws everything, in the design's order: the decals, the flash,
 // then what is thrown up. A caller that draws the shapes on the ground
 // draws the layers itself, with the shapes between the flash and what is
 // thrown up (DrawDecals, DrawFlashes, DrawThrown). It must be called
-// inside the 3D view. With no frames, the cracks and the dust are left
-// out.
+// inside the 3D view. With no frames, the dust is left out.
 func (e *Effects) Draw(lens rl.Camera3D, f *Frames) {
 	e.DrawDecals(f)
 	e.DrawFlashes()
 	e.DrawThrown(lens, f)
 }
 
-// DrawDecals draws what lies on the ground: the cracks. It comes first,
-// after the world and the figures.
-func (e *Effects) DrawDecals(f *Frames) {
-	if f != nil {
-		e.drawCracks(&f.cracks)
-	}
-}
+// DrawDecals draws what lies on the ground. It comes first, after the
+// world and the figures. There is nothing yet: the cracks that stood in
+// for chips went when the ground really carved (#203).
+func (e *Effects) DrawDecals(*Frames) {}
 
 // DrawFlashes draws the pale flash over a slam's shape, with the gold
 // shapes on the ground.

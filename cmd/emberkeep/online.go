@@ -226,17 +226,23 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			}
 		case proto.Carved:
 			// The server carved the ground of the world the game is in:
-			// put the blocks as it says, and draw their chunks again.
+			// put the blocks as it says, and draw their chunks again. A
+			// block growing back stops: it is as the server says now.
 			if e.World == g.at.realm {
+				blocks := make([][3]int, len(e.Cells))
+				for i, c := range e.Cells {
+					blocks[i] = c.Block
+				}
+				g.regrow.Cancel(blocks)
 				if changed := carve.Apply(g.valley, e.Cells); len(changed) > 0 {
 					named, differs = append(named, carve.Chunks(changed)...), true
 				}
 			}
 		case proto.Healed:
+			// The blocks grow back over a moment (cmd/internal/carving);
+			// they are made whole in the world when they have grown.
 			if e.World == g.at.realm {
-				if changed := carve.Heal(g.valley, e.Blocks); len(changed) > 0 {
-					named, differs = append(named, carve.Chunks(changed)...), true
-				}
+				g.regrow.Start(g.valley, e.Blocks, g.now(), g.regrowLight(g.drawn))
 			}
 		case proto.Thing:
 			g.sees(e)

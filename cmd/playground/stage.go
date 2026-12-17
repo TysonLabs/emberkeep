@@ -102,6 +102,9 @@ type shown struct {
 	// glows are the hit's flashes of light that shine on the stage and
 	// the character: none without the preview.
 	glows []glow.Light
+	// ground, if set, draws the floor in place of the flat stage: the
+	// carved ground (-carved).
+	ground func()
 }
 
 // fan marks on the ground how far a hit reaches from a body at the middle
@@ -192,7 +195,11 @@ func (s *stage) scene(who shown, from, at [3]float32) {
 // sceneThrough draws the stage and the character through a camera.
 func (s *stage) sceneThrough(who shown, l rl.Camera3D) {
 	rl.BeginMode3D(l)
-	rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity())
+	if who.ground != nil {
+		who.ground()
+	} else {
+		rl.DrawMesh(s.floor, s.material, rl.MatrixIdentity())
+	}
 	fan(who.reach, who.arc, who.wide, who.hit)
 	who.draw()
 	if who.extra != nil {

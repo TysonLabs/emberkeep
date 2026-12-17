@@ -15,6 +15,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
@@ -222,6 +223,8 @@ type game struct {
 	vitals vitals         // the player's own health, as the HUD shows it
 	impact impact.Felt    // the hit-stop and shake of the player's own hits
 	thrown impact.Effects // the debris, dust and flashes the player's hits throw up
+	regrow carving.Regrow // the carved ground growing back (#203)
+	drawn  look           // the look the world is drawn in
 	glows  impact.Glows   // the flashes of light of big hits, shining on the land and the figures
 	found  codex.Found    // the Codex entries the player has found, this game
 	stats  stats          // what the player has done, this game
@@ -873,7 +876,11 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	}
 
 	// The game's own copy of the world is changed at once. If that changed
-	// anything, the server is asked for the same.
+	// anything, the server is asked for the same. Chunks being meshed in
+	// the background read the world: they are finished first.
+	if dig || place {
+		sc.settle()
+	}
 	var e build.Edit
 	var ask proto.Request
 	switch {
@@ -942,6 +949,7 @@ func (g *game) mark(captured bool) *outline {
 // asked, and the part it allows is what stays: that checks building for
 // real.
 func (g *game) showcase(sc *scene) {
+	sc.settle() // chunks being meshed read the world
 	tell := func(r proto.Request) {
 		if joinAddr != "" {
 			g.tell(r)
@@ -1207,6 +1215,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
 			// Change the look: mesh the whole valley again in the next
 			// one. Building waits until that is done, as at the start.
+			sc.settle() // a chunk being meshed in the old look must not come after
 			sc.look = (sc.look + 1) % looks
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
 			loading.restart()
@@ -1317,10 +1326,18 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			shown = true
 		}
 		// What the server says is taken only when no chunk is being meshed
-		// in the background: the meshing reads the world.
+		// in the background: the meshing reads the world. The chunks it
+		// changes are meshed in the background in turn (remesh.go).
 		if loading.done() {
-			sc.remesh(valley, g.hear(link.Events()))
+			sc.regrow, g.drawn = &g.regrow, sc.look
+			sc.collect()
+			if !sc.meshing() {
+				sc.queue(g.regrown(g.now()))
+				sc.queue(g.hear(link.Events()))
+				sc.start(valley, remeshPerFrame())
+			}
 		}
+		remeshLast, remeshMost := sc.remeshTime(time.Now())
 		if g.at.cleared {
 			// The player is in another world: forget how the old one looked.
 			g.at.cleared = false
@@ -1384,6 +1401,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		now := g.now()
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
 		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
+		sc.regrowNow = now
 		sc.ground = g.cover()
 		sc.thrown = &g.thrown
 		sc.things = g.things
@@ -1514,7 +1532,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			m := &models[g.model]
 			rl.DrawText(fmt.Sprintf("M next gear set   %d of %d: %s, %s", g.model+1, len(models), m.Name, m.Note), 12, debugY+72, 18, rl.RayWhite)
 		}
-		status := fmt.Sprintf("%d faces, %d drawn   %d fps   L look: %s", sc.faces, sc.drawn, rl.GetFPS(), sc.look)
+		status := fmt.Sprintf("%d faces, %d drawn   %d fps   L look: %s   remesh %.1f ms (most %.1f), %d waiting",
+			sc.faces, sc.drawn, rl.GetFPS(), sc.look, ms(remeshLast), ms(remeshMost), sc.waiting())
 		if !loading.done() {
 			status = fmt.Sprintf("loading chunks %d/%d   %s", loading.loaded, loading.total, status)
 		}

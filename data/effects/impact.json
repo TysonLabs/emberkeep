@@ -1,5 +1,5 @@
 {
-  "$schema_version": 2,
+  "$schema_version": 3,
   "kinds": {
     "light": {
       "hold_ms": 50,
@@ -41,12 +41,6 @@
   "flash": {
     "opacity": 0.35,
     "colour": "#FFF4DC"
-  },
-  "cracks": {
-    "blocks": 6,
-    "stay_ms": 20000,
-    "fade_ms": 800,
-    "most": 96
   },
   "ground_shape": {
     "colour": "#D9A441",

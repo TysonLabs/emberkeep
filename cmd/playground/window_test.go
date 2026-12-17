@@ -188,9 +188,9 @@ func TestHomeRestartsTheWholeHitPreview(t *testing.T) {
 		t.Fatal("the setup did not reach the hit")
 	}
 	v.restart()
-	pieces, puffs, flashes, cracks := v.mo.thrown.Counts()
-	if v.clock != 0 || v.paused || v.mo.struck != neverStruck || pieces+puffs+flashes+cracks != 0 {
-		t.Errorf("Home left clock %v, paused %v, struck %v, effects %d/%d/%d/%d", v.clock, v.paused, v.mo.struck, pieces, puffs, flashes, cracks)
+	pieces, puffs, flashes := v.mo.thrown.Counts()
+	if v.clock != 0 || v.paused || v.mo.struck != neverStruck || pieces+puffs+flashes != 0 {
+		t.Errorf("Home left clock %v, paused %v, struck %v, effects %d/%d/%d", v.clock, v.paused, v.mo.struck, pieces, puffs, flashes)
 	}
 }
 

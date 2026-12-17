@@ -959,6 +959,17 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		return err
 	}
 	defer st.unload()
+	var carved *carvedGround
+	if fx.carved.on {
+		src, err := checkCarved(fx.carved, v.models[which].Kind, motion)
+		if err != nil {
+			return err
+		}
+		if carved, err = newCarvedGround(fx.carved, src, fx.block, fx.seed); err != nil {
+			return err
+		}
+		defer carved.unload()
+	}
 	defer v.fp.world.Unload()
 	defer v.fp.arms.Unload()
 	defer v.side.Unload()
@@ -1039,6 +1050,10 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		}
 		if !fx && !(v.telegraph && m.Kind != nil) {
 			st.paint(ground)
+		}
+		if carved != nil {
+			clock := v.carvedClock(act, since)
+			s.ground = func() { carved.draw(clock, v.sun) }
 		}
 		// The first-person view shakes as the game's does.
 		var swayX, swayY float32

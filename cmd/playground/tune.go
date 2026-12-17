@@ -110,10 +110,6 @@ func tuneRows(s *tunables) []setting {
 	}
 	f("flash", "opacity", 1, func(s *tunables) *float64 { return &s.FX.Flash.Opacity })
 	c("flash", "colour", func(s *tunables) *string { return &s.FX.Flash.Colour })
-	n("cracks", "blocks", 0, 24, func(s *tunables) *int { return &s.FX.Cracks.Blocks })
-	f("cracks", "stay ms", 60000, func(s *tunables) *float64 { return &s.FX.Cracks.StayMS })
-	f("cracks", "fade ms", 5000, func(s *tunables) *float64 { return &s.FX.Cracks.FadeMS })
-	n("cracks", "most", 1, 256, func(s *tunables) *int { return &s.FX.Cracks.Most })
 	c("ground shape", "colour", func(s *tunables) *string { return &s.FX.Shape.Colour })
 	c("ground shape", "edge dark", func(s *tunables) *string { return &s.FX.Shape.EdgeDark })
 	c("ground shape", "edge pale", func(s *tunables) *string { return &s.FX.Shape.EdgePale })
@@ -149,12 +145,6 @@ func tuneRows(s *tunables) []setting {
 	f("target (vfx)", "flash white", 1, func(s *tunables) *float64 { return &s.VFX.Target.FlashWhiteShare })
 	f("target (vfx)", "rock wobble rad/s", 100, func(s *tunables) *float64 { return &s.VFX.Target.RockWobbleRadiansS })
 	f("ground flash (vfx)", "lift blocks", 0.1, func(s *tunables) *float64 { return &s.VFX.GroundFlash.LiftBlocks })
-	n("crack depth (vfx)", "heavy parts", 0, 8, func(s *tunables) *int { return &s.VFX.CrackDepth.HeavyParts })
-	n("crack depth (vfx)", "middle extra parts", 0, 8, func(s *tunables) *int { return &s.VFX.CrackDepth.MiddleExtraParts })
-	n("crack depth (vfx)", "deepest parts", 1, 8, func(s *tunables) *int { return &s.VFX.CrackDepth.DeepestParts })
-	n("crack depth (vfx)", "stage 1 most parts", 0, 8, func(s *tunables) *int { return &s.VFX.CrackDepth.Stage1MostParts })
-	n("crack depth (vfx)", "stage 2 most parts", 0, 8, func(s *tunables) *int { return &s.VFX.CrackDepth.Stage2MostParts })
-	f("crack depth (vfx)", "lift blocks", 0.1, func(s *tunables) *float64 { return &s.VFX.CrackDepth.LiftBlocks })
 	for _, side := range []string{"right", "left"} {
 		left := side == "left"
 		for _, fl := range viewmodel.Fields {

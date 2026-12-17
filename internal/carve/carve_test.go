@@ -111,7 +111,7 @@ func slam(at [3]float64, yaw float64) Hit {
 func TestTheBuiltInRulesAreRead(t *testing.T) {
 	r := rules(t)
 	if r.MostLayers != 2 || r.Grounds.MostBlocks != 256 || r.Dungeon.MostBlocks != 1024 || r.MostPerChunk != 64 ||
-		r.Regrow.AfterMs != 20000 || r.HealedBatchMs != 250 || r.Budget.CarvedPerS != 20 || r.Budget.BytesPerS != 4096 {
+		r.Regrow.AfterMs != 20000 || r.Regrow.GrowMs != 800 || r.Regrow.Shimmer() != [3]uint8{0x58, 0xC4, 0xFF} || r.Regrow.ShimmerShare != 0.4 || r.HealedBatchMs != 250 || r.Budget.CarvedPerS != 20 || r.Budget.BytesPerS != 4096 {
 		t.Errorf("the rules are %+v", r)
 	}
 	if m := r.Materials["stone"]; m.Light != 0 || m.Heavy == 0 {
@@ -132,6 +132,10 @@ func TestAMistakeInTheRulesIsRefused(t *testing.T) {
 		{`"slam": {`, `"slap": {`, `"slap" is not a move`},
 		{`"carved_per_s": 20`, `"carved_per_s": 0`, "budget"},
 		{`"after_ms": 20000`, `"after_ms": 0`, "regrow"},
+		{`"grow_ms": 800`, `"grow_ms": 0`, "grow_ms"},
+		{`"shimmer_fade_ms": 120`, `"shimmer_fade_ms": 500`, "shimmer_fade_ms"},
+		{`"shimmer_share": 0.4`, `"shimmer_share": 1.4`, "shimmer_share"},
+		{`"#58C4FF"`, `"sky"`, "shimmer_colour"},
 		{`"layers": 2`, `"layers": 0`, "layers"},
 		{`"along_blocks": 0.25`, `"along_blocks": 0.25, "width_blocks": 1`, "ellipse"},
 	} {

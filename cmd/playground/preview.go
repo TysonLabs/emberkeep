@@ -39,6 +39,8 @@ type preview struct {
 	// (-telegraph with a player's effect), to check that what the hit
 	// throws up keeps out of its way.
 	danger bool
+	// carved is the carved ground the stage shows (carved.go).
+	carved carvedSpec
 }
 
 // shakes says whether the view shakes when a blow lands.

@@ -13,15 +13,16 @@ import (
 
 // The effect numbers that are not tuned per kind of hit, in
 // data/effects/vfx.json: how fast the view's shake turns, how white a
-// struck thing flashes and how fast it rocks, how high the ground flash
-// and the cracks lie, and how deep a crack shows. The caps of each effects
+// struck thing flashes and how fast it rocks, and how high the ground
+// flash lies. The caps of each effects
 // quality are in emitters.json. Each name ends in its unit. See "Effect settings" in
 // docs/animation.md, and issue #207.
 
 // vfxVersion is the version of vfx.json this code reads.
 // Version 2 (#204) moved the caps of each effects quality to
-// emitters.json.
-const vfxVersion = 2
+// emitters.json. Version 3 (#203) dropped crack_depth: the ground really
+// carves (data/effects/carve.json).
+const vfxVersion = 3
 
 // VFX is the file data/effects/vfx.json.
 type VFX struct {
@@ -29,7 +30,6 @@ type VFX struct {
 	Shake       ShakeFile       `json:"shake"`
 	Target      TargetLookFile  `json:"target"`
 	GroundFlash GroundFlashFile `json:"ground_flash"`
-	CrackDepth  CrackDepthFile  `json:"crack_depth"`
 }
 
 // ShakeFile is how fast the shaken view turns: to the side and up and
@@ -53,17 +53,6 @@ type TargetLookFile struct {
 // GroundFlashFile is where the pale flash over a blow's shape lies.
 type GroundFlashFile struct {
 	LiftBlocks float64 `json:"lift_blocks"` // above the ground
-}
-
-// CrackDepthFile is how deep the chip a crack stands for is, in parts of
-// a block (eighths: one world part), and which picture shows it.
-type CrackDepthFile struct {
-	HeavyParts       int     `json:"heavy_parts"`        // a heavy hit, at the edge of its shape
-	MiddleExtraParts int     `json:"middle_extra_parts"` // more for the block in the shape's middle
-	DeepestParts     int     `json:"deepest_parts"`      // never deeper, however often it is hit
-	Stage1MostParts  int     `json:"stage_1_most_parts"` // the first picture, up to this depth
-	Stage2MostParts  int     `json:"stage_2_most_parts"` // the second, up to this; the third past it
-	LiftBlocks       float64 `json:"lift_blocks"`        // above the block's top
 }
 
 // ReadVFX reads a vfx.json file. name is for messages.
@@ -97,32 +86,11 @@ func (v *VFX) check() error {
 			problems = append(problems, fmt.Sprintf("%s is %v: from %v to %v", name, x, least, most))
 		}
 	}
-	count := func(name string, x, least, most int) {
-		if x < least || x > most {
-			problems = append(problems, fmt.Sprintf("%s is %d: from %d to %d", name, x, least, most))
-		}
-	}
 	amount("shake.side_hz", v.Shake.SideHz, 0, 120)
 	amount("shake.up_hz", v.Shake.UpHz, 0, 120)
 	amount("target.flash_white_share", v.Target.FlashWhiteShare, 0, 1)
 	amount("target.rock_wobble_radians_s", v.Target.RockWobbleRadiansS, 0, 1000)
 	amount("ground_flash.lift_blocks", v.GroundFlash.LiftBlocks, 0, 0.5)
-	c := &v.CrackDepth
-	count("crack_depth.heavy_parts", c.HeavyParts, 0, 8)
-	count("crack_depth.middle_extra_parts", c.MiddleExtraParts, 0, 8)
-	count("crack_depth.deepest_parts", c.DeepestParts, 1, 8)
-	count("crack_depth.stage_1_most_parts", c.Stage1MostParts, 0, 8)
-	count("crack_depth.stage_2_most_parts", c.Stage2MostParts, 0, 8)
-	if c.HeavyParts > c.DeepestParts {
-		problems = append(problems, "crack_depth.heavy_parts is above crack_depth.deepest_parts")
-	}
-	if c.HeavyParts+c.MiddleExtraParts > c.DeepestParts {
-		problems = append(problems, "crack_depth.heavy_parts plus middle_extra_parts is above crack_depth.deepest_parts")
-	}
-	if c.Stage1MostParts > c.Stage2MostParts {
-		problems = append(problems, "crack_depth.stage_1_most_parts is above crack_depth.stage_2_most_parts")
-	}
-	amount("crack_depth.lift_blocks", c.LiftBlocks, 0, 0.5)
 	if len(problems) > 0 {
 		return errors.New(strings.Join(problems, "; "))
 	}
@@ -141,7 +109,6 @@ func TunedVFX() VFX { return tunedVFX }
 func UseVFX(v VFX) {
 	tunedVFX = v
 	flashLift = float32(v.GroundFlash.LiftBlocks)
-	crackLift = float32(v.CrackDepth.LiftBlocks)
 }
 
 // BuiltInVFX reads the vfx.json built into the program.

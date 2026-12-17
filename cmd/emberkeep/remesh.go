@@ -1,0 +1,206 @@
+package main
+
+import (
+	"context"
+	"time"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/internal/carve"
+	"github.com/TysonLabs/emberkeep/internal/mesh"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// Chunks the server changes (carves, regrowth, other players' building)
+// are meshed again on the background mesh workers, not in the frame (issue
+// #203; spec vfx_destruction_v1.md section 10). The scene queues them,
+// once each however often they change, and meshes at most
+// remeshPerFrame() of them at a time. Their meshes are sent to the
+// graphics card in a later frame, as they come. Nothing may write to the
+// world while chunks are being meshed: the game takes what the server
+// says only when the scene is not meshing, and waits for the meshing
+// (settle) before it changes the world itself.
+
+// remesher is the chunks waiting to be meshed again, and those being
+// meshed.
+type remesher struct {
+	waiting []([3]int)
+	queued  map[[3]int]bool
+	job     <-chan mesh.Result
+	stale   bool // the job's meshes are of a world the scene forgot
+	// spent is the time the main thread spent this frame on chunks
+	// meshed again: taking their meshes and sending them to the graphics
+	// card, or meshing them itself for the player's own building. most is
+	// the most in one frame since mostSince; F3 shows both.
+	spent, most time.Duration
+	mostSince   time.Time
+}
+
+// remeshPerFrame is how many chunks are meshed again at a time, and so
+// sent to the graphics card in one frame: 2, or 1 with effects on Low or
+// Off.
+func remeshPerFrame() int {
+	if impact.CurrentQuality() != impact.High {
+		return 1
+	}
+	return 2
+}
+
+// queue notes chunks to mesh again from the world. A chunk already
+// waiting keeps its place.
+func (s *scene) queue(chunks [][3]int) {
+	r := &s.again
+	for _, c := range chunks {
+		if r.queued[c] {
+			continue
+		}
+		if r.queued == nil {
+			r.queued = map[[3]int]bool{}
+		}
+		r.queued[c] = true
+		r.waiting = append(r.waiting, c)
+	}
+}
+
+// meshing reports whether chunks are being meshed in the background.
+// Nothing may write to the world while they are.
+func (s *scene) meshing() bool { return s.again.job != nil }
+
+// waiting gives how many chunks wait to be meshed again.
+func (s *scene) waiting() int { return len(s.again.waiting) }
+
+// start meshes up to n waiting chunks on the background workers, if none
+// are being meshed now.
+func (s *scene) start(w *world.World, n int) {
+	r := &s.again
+	if r.job != nil || len(r.waiting) == 0 {
+		return
+	}
+	n = min(n, len(r.waiting))
+	chunks := append([][3]int(nil), r.waiting[:n]...)
+	r.waiting = r.waiting[n:]
+	for _, c := range chunks {
+		delete(r.queued, c)
+	}
+	r.job = mesh.BuildAsyncWith(context.Background(), w, chunks, len(chunks), s.look.build())
+}
+
+// collect takes the meshes the workers have finished and sends them to
+// the graphics card, without waiting for the rest.
+func (s *scene) collect() {
+	began := time.Now()
+	r := &s.again
+	defer func() { s.note(time.Since(began)) }()
+	for r.job != nil {
+		select {
+		case m, ok := <-r.job:
+			if !ok {
+				r.job, r.stale = nil, false
+				return
+			}
+			s.took1(m)
+		default:
+			return
+		}
+	}
+}
+
+// settle waits for the chunks being meshed and takes their meshes: the
+// game is about to change the world itself.
+func (s *scene) settle() {
+	r := &s.again
+	if r.job == nil {
+		return
+	}
+	for m := range r.job {
+		s.took1(m)
+	}
+	r.job, r.stale = nil, false
+}
+
+// took1 takes one chunk's new mesh.
+func (s *scene) took1(m mesh.Result) {
+	if s.again.stale {
+		return
+	}
+	c := [3]int{m.CX, m.CY, m.CZ}
+	s.put(c, m.Mesh)
+	if s.props != nil {
+		s.props.forget([][3]int{c})
+	}
+	if s.regrow != nil {
+		s.regrow.Drawn(c)
+	}
+}
+
+// note adds to the main thread's meshing time this frame.
+func (s *scene) note(d time.Duration) {
+	s.again.spent += d
+	s.again.most = max(s.again.most, s.again.spent)
+}
+
+// remeshTime gives the main thread's time on chunks meshed again in the
+// last frame and the most in a frame over the last few seconds, and
+// starts the next frame.
+func (s *scene) remeshTime(now time.Time) (last, most time.Duration) {
+	r := &s.again
+	last, most = r.spent, r.most
+	r.spent = 0
+	if now.Sub(r.mostSince) > 3*time.Second {
+		r.most, r.mostSince = 0, now
+	}
+	return last, most
+}
+
+// forgetMeshing drops the waiting chunks, and the meshes of chunks being
+// meshed when they come: the scene is forgetting the world.
+func (s *scene) forgetMeshing() {
+	r := &s.again
+	r.waiting, r.queued = nil, nil
+	if r.job != nil {
+		r.stale = true
+	}
+	s.overlay.Unload()
+}
+
+// drawRegrow draws the carved blocks growing back, after the world's
+// opaque chunks. It gives the mend shimmer, to draw with the other things
+// on the ground.
+func (s *scene) drawRegrow() *mesh.Mesh {
+	if s.regrow == nil || s.regrow.Len() == 0 {
+		s.overlay.Unload()
+		return nil
+	}
+	solid, shimmer := s.regrow.Geometry(s.regrowNow)
+	s.overlay.Show(solid)
+	s.overlay.Draw(s.material, rl.MatrixIdentity())
+	return shimmer
+}
+
+// regrowLight gives how the blocks that start growing back are lit, as
+// the scene's look lights the world.
+func (g *game) regrowLight(l look) carving.Light {
+	if l == plain {
+		return carving.PlainLight
+	}
+	return carving.LitLight(g.valley)
+}
+
+// regrown makes whole, in the game's copy of the world, the blocks that
+// have finished growing back at now, and gives the chunks to mesh again.
+// Nothing may be meshing the world.
+func (g *game) regrown(now float64) [][3]int {
+	due := g.regrow.Due(now)
+	if len(due) == 0 {
+		return nil
+	}
+	carve.Heal(g.valley, due)
+	// Each block's own chunk is meshed again even if nothing changed, so
+	// that the block stops being drawn on its own (Regrow.Drawn).
+	return carve.Chunks(due)
+}
+
+// ms gives a time in milliseconds.
+func ms(d time.Duration) float64 { return float64(d) / float64(time.Millisecond) }

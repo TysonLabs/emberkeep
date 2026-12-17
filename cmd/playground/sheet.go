@@ -236,6 +236,8 @@ type cell struct {
 	// since the action under way started.
 	mo    *moment
 	since float64
+	// clock is the time into the movement the cell shows, in seconds.
+	clock float64
 }
 
 // beast is how a creature stands at one moment: how far each bone is
@@ -346,7 +348,7 @@ func (r request) beastCells(k *creature.Kind) ([]cell, string, error) {
 	out := make([]cell, 0, r.frames)
 	was := -1.0 // when the moment before was, in an attack
 	a.Watch(m, r.frames, r.every, func(i int) {
-		c := cell{alone: -1, model: r.model, beast: standing(&a), angle: r.angle}
+		c := cell{alone: -1, model: r.model, beast: standing(&a), angle: r.angle, clock: float64(i) * r.every}
 		c.label = fmt.Sprintf("%d  %.2f s", i+1, float64(i)*r.every)
 		if act, _, since := a.Attacking(); act != nil {
 			c.act, c.since = act, since
@@ -438,7 +440,7 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 		a := pose.Animator{Body: body}
 		was := -1.0 // when the moment before was, in an action
 		a.Watch(m, r.frames, r.every, func(i int, p pose.Pose) {
-			c := cell{alone: -1, model: r.model, pose: p, angle: r.angle}
+			c := cell{alone: -1, model: r.model, pose: p, angle: r.angle, clock: float64(i) * r.every}
 			c.label = fmt.Sprintf("%d  %.2f s", i+1, float64(i)*r.every)
 			if m.Through {
 				c.label = fmt.Sprintf("%d  %d%%", i+1, int(math.Round(100*float64(i)/float64(max(r.frames-1, 1)))))
@@ -480,7 +482,7 @@ func (r request) atCells(m pose.Motion, body pose.Body, name string) ([]cell, st
 			return nil, "", err
 		}
 		mo := c.at(t).clone()
-		cl := cell{alone: -1, model: r.model, pose: mo.anim.Pose(), angle: r.angle, mo: &mo}
+		cl := cell{alone: -1, model: r.model, pose: mo.anim.Pose(), angle: r.angle, mo: &mo, clock: t}
 		cl.label, cl.hit = c.momentLabel(i, t, said)
 		if act, _, _, since := mo.anim.Acting(); act != nil {
 			cl.act, cl.since = act, since
