@@ -106,7 +106,7 @@ func (s *Server) travel(p *player, to int) {
 		p.left, p.leftYaw = p.pos, p.yaw
 		p.pos, p.yaw = GroundsStart, GroundsStartYaw
 	}
-	p.in = to
+	p.in, p.prev = to, p.pos
 	stored := w.StoredChunks()
 	p.out = append(p.out, proto.Entered{World: to, At: p.pos, Yaw: p.yaw, Chunks: len(stored)})
 	for _, c := range stored {
