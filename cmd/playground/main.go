@@ -27,6 +27,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
+const qualityUsage = "the effects quality: high, low or off; Low and Off throw up less by the caps in emitters.json, and light fewer flashes by the caps in impact.json"
+
 const atUsage = "with -motion (or -move, -vfx), and -out for a sheet or -snap for the window's pictures: the moments to show, by name (start, windup, hit, strike, end; for a creature: start, travel, hit, recover, end) or in ms from the start, split by commas"
 
 // checkTelegraphSheetOptions enforces that -telegraphs is a standalone
@@ -81,7 +83,7 @@ func main() {
 	moveName := flag.String("move", "", "show a movement by the design's name: "+moveNames())
 	materialName := flag.String("material", "", "the ground, as -ground: sand, grass, stone, dirt, snow (no block yet), brick or planks")
 	seed := flag.Uint64("seed", 0, "with -effects or -vfx: the seed that scatters the debris; the same seed throws the same pieces")
-	qualityName := flag.String("quality", "high", "the effects quality: high, low or off; Low and Off throw up less and light fewer flashes, as vfx.json and impact.json cap them")
+	qualityName := flag.String("quality", "high", qualityUsage)
 	noShake := flag.Bool("noshake", false, "with -effects or -vfx: the view does not shake; the body still holds at the hit")
 	camName := flag.String("cam", "", "the camera: "+camNames()+", or yaw,pitch,dist in degrees, degrees and blocks")
 	counts := flag.Bool("counts", false, "with the hit preview in the window or -snap: show the effect counts against the caps of the effects quality, and the lights (X)")

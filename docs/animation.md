@@ -544,13 +544,14 @@ file's shape; add, do not reshape:
   playground's `-data` and the built-in data then read it the same way,
   and a `-data` folder without it plays the built-in one. A test fails
   when a file in `data/effects` has no entry.
-- **Per move:** a block `"moves"` keyed by the names `-vfx` takes
-  (`swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`,
-  `break-crate` and so on), each holding that move's numbers, with a
-  `"default"` entry for a move not named.
-- **Per material:** a block `"materials"` keyed by the names `-material`
-  takes (`sand`, `grass`, `stone`, `dirt`, `snow`, `brick`, `planks`), with
-  a `"default"` entry, in the same way.
+- **Per move:** `emitters.json`'s `"moves"` block has every internal move:
+  `swing`, `swing_target`, `slam`, `slam_target`, `sproutling_land`,
+  `cinderhound_skid`, `brambleback_roll`, `dodge_start`, `dodge_end`.
+  These are emitter keys, not the names `-vfx` takes; there is no default.
+- **Per material:** `emitters.json`'s `"materials"` block has every emitter
+  material: `sand`, `dirt`, `grass`, `stone`, `brick`, `wood`, `snow`,
+  `metal`. These are emitter keys (`-material planks` uses `wood`); there
+  is no default.
 - **Per quality:** a cap per quality goes in `emitters.json`'s `quality`
   block, as a new field in each of `high`, `low` and `off`.
 - Changing a number in `impact.json`, `vfx.json` or `emitters.json` is fine; renaming or

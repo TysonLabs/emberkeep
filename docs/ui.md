@@ -819,8 +819,8 @@ it hits anything.
 |---|---|---|---|---|---|
 | Swing chip | 8 | the tip, a 0.25 block disc | away from the striker, ±35° | 1, at 30% | 900 ms (300) |
 | Shield slam | 30: 18 centre, 12 ring | centre disc r 1, ring r 1 to 1.75 | out 2–4 b/s, up 3–5 (centre); out 1–2.5, up 1.5–2.5 (ring); 70% within ±70° of the facing | 2, at 35% then 20% | 1500 ms (500) |
-| Sproutling land | 10 | the middle of its circle | all round | 1 | 900 ms (300) |
-| Cinderhound skid | 12 | where its travel ends | back along its path, ±25° | 1 | 900 ms (300) |
+| Sproutling land | 10 | the middle of its circle | all round | 1 | 1000 ms (300) |
+| Cinderhound skid | 12 | where its travel ends | back along its path, ±25° | 1 | 1000 ms (300) |
 | Brambleback roll | 30 (in the data; its attack is off) | its sides | ±40° | 1 | 1200 ms (400) |
 | A hit on a target | 2 white puffs | the target | | | |
 | Dodge | 3 puffs at the start, 0.4 behind the feet; 2 at the end, at the feet | | | | 450 ms |
