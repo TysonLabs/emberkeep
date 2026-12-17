@@ -140,10 +140,7 @@ func (v *viewer) shotTitleFor(at []string) string {
 		title += ", the telegraph on " + strings.ToLower(v.fx.block.String())
 	}
 	if v.fx.on {
-		title += ", the hit on " + strings.ToLower(v.fx.block.String())
-		if v.fx.reduced {
-			title += ", reduced motion"
-		}
+		title += ", " + v.fx.describe()
 	}
 	return title
 }

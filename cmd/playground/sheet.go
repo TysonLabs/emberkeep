@@ -104,7 +104,19 @@ func (f focus) eye(angle float64) (from, at [3]float32) {
 // far above the middle it stands, as a share of its distance, and zoom is
 // its distance as a share of the one that just shows the whole space.
 func (f focus) eyeAt(angle, rise, zoom float64) (from, at [3]float32) {
-	back := f.span / 2 / math.Tan(fieldOfView/2*math.Pi/180) * zoom
+	return f.eyeFor(camera{angle: angle, rise: rise, zoom: zoom})
+}
+
+// eyeFor is eye with the camera given whole: with its distance in blocks
+// when it has one.
+func (f focus) eyeFor(c camera) (from, at [3]float32) {
+	angle, rise := c.angle, c.rise
+	back := f.span / 2 / math.Tan(fieldOfView/2*math.Pi/180) * c.zoom
+	if c.dist > 0 {
+		// back is the distance along level ground. dist is the distance
+		// from the eye to what it looks at.
+		back = c.dist / math.Sqrt(1+rise*rise)
+	}
 	a := angle * math.Pi / 180
 	at = [3]float32{float32(f.along), float32(f.middle), 0}
 	from = [3]float32{float32(f.along + back*math.Cos(a)), float32(f.middle + back*rise), float32(back * math.Sin(a))}
@@ -285,6 +297,9 @@ type request struct {
 	// telegraph shows a creature's attack as the game's ground telegraph,
 	// in place of the red mark of its reach.
 	telegraph bool
+	// cam is -cam's camera: its height and distance for every cell. Nil
+	// for the sheet's own.
+	cam *camera
 }
 
 func (r request) kindOf(model int) *creature.Kind {
@@ -474,10 +489,7 @@ func (r request) atCells(m pose.Motion, body pose.Body, name string) ([]cell, st
 	}
 	title := fmt.Sprintf("%s: %s at %s", name, r.motion, strings.Join(r.at, ", "))
 	if r.fx.on {
-		title += ", as the game shows the hit on " + strings.ToLower(r.fx.block.String())
-		if r.fx.reduced {
-			title += ", reduced motion"
-		}
+		title += ", " + r.fx.describe()
 	}
 	return out, title, nil
 }

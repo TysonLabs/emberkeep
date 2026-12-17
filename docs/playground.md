@@ -57,6 +57,7 @@ that can be asked for.
 | Ctrl P | Save the window's picture, as drawn, into the `-pictures` folder. It works in every mode, posing and tuning too. See "Pictures for review" |
 | E | Show the hit as the game does: the dummy, the gold shape, the hold, the shake and what the hit throws up. See "Previewing a hit" |
 | G | With E: the next ground block, for the colour of the debris and the floor |
+| Q | With E: the effects quality, High, Low, Off and round again (see `-quality`). The hit is thrown again |
 | M | With E, or in first person: Reduced motion, as in the game's Settings: no hold and no shake; in first person no sway, a smaller bob and a smaller travel |
 | V | First person, first and third person side by side, then third person again. See "The first-person view" |
 | O | In first person: show the HUD's safe areas, and the arms' pixels in each |
@@ -305,7 +306,7 @@ with Home, step to it with H, or play it slowly with S.
 | Enter | Type a value, then Enter. A colour is typed as `#RRGGBB` |
 | Backspace | Put the setting back where it was when the panel opened. With Shift, every setting |
 | Ctrl Z, Ctrl Y | Undo, redo (shared with the clip editor) |
-| Ctrl S | Save the settings into the `-data` folder (`effects/impact.json`, and `viewmodel/viewmodel.json` for the first-person rows), with any clips changed. A file is written only when its settings changed |
+| Ctrl S | Save the settings into the `-data` folder (`effects/impact.json`, `effects/vfx.json` for the rows marked "(vfx)", and `viewmodel/viewmodel.json` for the first-person rows), with any clips changed. A file is written only when its settings changed |
 | T | Close the panel |
 
 - A value that changed since the panel opened shows in red.
@@ -316,6 +317,11 @@ with Home, step to it with H, or play it slowly with S.
 - The panel and the joints' panel share the right of the window: P closes
   one, T the other.
 - Saving the effect settings alone writes only `effects/impact.json`.
+- The rows marked "(vfx)" are `data/effects/vfx.json`: the shake's speed,
+  how white a struck thing flashes and how fast it rocks, how high the
+  flash and the cracks lie, the crack depths, and the caps of Low and Off
+  (see "Effect settings" in [Clip files](animation.md)). Press Q to see a
+  quality's caps.
 
 ### Onion skinning
 
@@ -419,7 +425,12 @@ front of the character. Every blow of the sword and shield reaches it.
   brick. The floor and the debris take its colour.
 - **M** is Reduced motion, as in the game's Settings: no hold and no
   shake. Debris, dust, the flash and cracks still show.
-- The readout says the preview is on, and on which ground.
+- **Q** is the effects quality: High (the game's), Low or Off. Low and Off
+  throw up less, by the caps in `vfx.json`.
+- `-noshake` keeps the hold but not the shake. `-seed N` scatters the
+  debris another way; the same seed always throws the same pieces.
+- The readout says the preview is on, on which ground, and anything not
+  as the game plays it: the quality, the seed, no shake, reduced motion.
 
 The look and the numbers are the game's own: the window draws them with
 `cmd/internal/impact`, the code the game uses. A change there shows here
@@ -534,6 +545,13 @@ of.
 | `-onion NAME` | none | With no `-out`: onion skin the movement, as N does: `keys` or `paths` |
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`, `-telegraph` or `-telegraphs`: the ground block: grass, dirt, stone, sand, planks or brick. `-telegraphs` uses sand when it is not given |
+| `-material NAME` | none | The ground, as `-ground`, by the design's names: sand, grass, stone, dirt, brick or planks. `snow` is refused (no block yet). With `-ground`, both must agree. See "Reviewing effects" |
+| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `lunge` or `sproutling-land`. Not with `-motion`. See "Reviewing effects" |
+| `-move NAME` | none | Show a movement by the design's name: `swing`, `slam`, `dodge` or `lunge`. Not with `-motion` |
+| `-seed N` | `0` | With the hit preview: the seed that scatters the debris. The same seed throws the same pieces |
+| `-quality NAME` | `high` | The effects quality: `high` (the game's), `low` or `off`, as Q does. Caps in `vfx.json`, and the lights' in `impact.json` |
+| `-noshake` | off | With the hit preview: no shake; the hold stays |
+| `-cam NAME` | none | The camera: `first`, `third`, `top`, `low`, `side`, or `yaw,pitch,dist` in degrees, degrees and blocks. Not with `-angle`; `first` not with `-out`. See "Reviewing effects" |
 | `-telegraph` | off | With a creature's attack (`-model Cinderhound -motion attack`): show the game's ember ground telegraph under it, in the window, a sheet or a `-snap`. See "Previewing a telegraph" |
 | `-telegraphs FILE` | none | Save a sheet of every designed telegraph from above to this PNG file and exit. Goes only with `-ground` and `-at` (times in ms) |
 | `-reduced` | off | With `-effects` or `-view`: Reduced motion, as M does |
@@ -543,8 +561,9 @@ of.
 | `-at LIST` | none | With `-motion`, and `-out` for a sheet or `-snap` for the window's pictures: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start. For a creature, the moments of its attack: `start`, `travel`, `hit`, `recover`, `end` or ms from the start of the wind-up |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. With `-at`, at those moments: one moment is one picture, more are a sheet of them. See "Pictures for review" |
 | `-pictures DIR` | `.` (the folder the playground runs in) | Where Ctrl P saves pictures. The folder is made if it is not there |
-| `-frames-out DIR` | none | With `-motion`: save every frame of the movement as numbered PNG files in this folder, with `movement.gif`, and exit. Not with `-out`, `-snap` or `-at`. See "Exporting a movement" |
-| `-fps N` | `60` | With `-frames-out`: frames a second, from 1 to 120 |
+| `-frames-out DIR` | none | With `-motion`, `-move` or `-vfx`: save every frame of the movement as numbered PNG files in this folder, with `movement.gif` and, when ffmpeg is on the PATH, `movement.mp4`, and exit. Not with `-out`, `-snap` or `-at`. See "Exporting a movement" |
+| `-fps N` | `60` | With `-frames-out`: frames a second, as the GIF and the video play them, from 1 to 120 |
+| `-slow N` | `1` | With `-frames-out`: N times as many frames over the same movement, so it plays N times slower, from 1 to 16 |
 | `-frame-labels` | off | With `-frames-out`: show the window's words, time, part and HIT, and the time bar, on each frame |
 
 The movements are the same ones the game's `-pose` option takes: `stand`,
@@ -554,6 +573,89 @@ The movements are the same ones the game's `-pose` option takes: `stand`,
 first-person bob. The actions are movements too: `slash`, `chop`,
 `thrust`, `block`, `slam` and `cast`. Each new movement in a `-data`
 folder is one too, by its file's name (see "New movements").
+
+## Reviewing effects
+
+Design can make every review picture and clip of an effect from the
+playground, with no server (#207). These options pick by the design's
+names (vfx_destruction_v1.md, section 12) and set what the other options
+set, so each works with a sheet (`-out`), `-snap`, `-frames-out` and the
+window.
+
+```sh
+./bin/playground -vfx slam -material stone -at 300,362,450,600 -seed 7 -out slam.png
+./bin/playground -vfx slam -cam first -at windup,hit,400,600 -snap slam-first.png
+./bin/playground -vfx swing -cam top -quality low -at hit,400 -out swing-top.png
+./bin/playground -vfx lunge -at 0,700,800,1200 -out lunge.png
+./bin/playground -vfx slam -cam side -frames-out /tmp/slam -fps 30 -slow 4
+./bin/playground -data ~/emberkeep-data -vfx slam -material sand -tune
+```
+
+- **`-vfx NAME`** shows an effect with the movement that makes it:
+  - `swing`: the basic attack (`slash`) with the hit preview: a light hit
+    on the dummy, its flash, rock and dust, the hold and the shake.
+  - `slam`: the shield slam with the hit preview: a heavy hit, felt in the
+    ground: debris, dust, the flash and the cracks.
+  - `lunge`: the Cinderhound's Ember Lunge with its ground telegraph.
+  - `sproutling-land`: the Sproutling's hop and landing with its ground
+    telegraph.
+  - A name the design gives that is not built yet (`dodge`, `roll`,
+    `defeat`, `break-crate`, `break-barrel`, `break-fence`,
+    `break-crystal`, `break-wall`, `regrow`) is refused with the list of
+    the effects there are. A lane that builds one registers it
+    (`registerEffect` in `cmd/playground/vfx.go`).
+  - `-vfx` picks the movement, so `-motion` does not go with it. `-model`
+    may pick another character for `swing` and `slam`; a creature's
+    effect picks its creature.
+- **`-move NAME`** shows a movement by the design's name, with no effect:
+  `swing` (`slash`), `slam`, `dodge` (the dodge roll) or `lunge` (the
+  Cinderhound's attack). With `-vfx` it must name the same movement.
+- **`-material NAME`** is the ground, as `-ground` and G: `sand`, `grass`,
+  `stone`, `dirt`, `brick` or `planks`, each the game's block. `snow` is
+  refused: the game has no snow block yet.
+- **`-at LIST`** freezes moments, in ms from the start (or by name),
+  split by commas. One sheet or `-snap` sheet shows them all.
+- **`-seed N`** makes the debris repeat: the same seed throws the same
+  pieces the same way each time. 0, the default, is the seed the game
+  starts with.
+- **`-quality high|low|off`** is the effects quality (Q in the window).
+  The game has no Settings row for it yet and plays at High. Today Low
+  throws up 5 pieces a hit, at most 20 at once and 12 puffs; Off no
+  pieces and at most 4 puffs; the flash and the cracks show at every
+  quality. The caps are in `vfx.json`. The flashes of light follow the
+  quality too: at most `lights.most_by_quality` in `impact.json` (none at
+  Off). The hit preview shows them, in sheets, `-snap`, `-frames-out` and
+  the window.
+- **`-reduced`** is Reduced motion: no hold and no shake. **`-noshake`**
+  keeps the hold, with no shake, as the game's Screen shake Off does, for
+  every kind of hit.
+- **`-cam`** places the camera:
+  - `first`: the game's first-person view, as `-view first`. A sheet
+    (`-out`) draws from outside, so for first person use `-snap -at` or
+    `-frames-out`.
+  - `third`: the window's start camera, a little above and to the side.
+  - `top`: from above, 80° down, the character facing right.
+  - `low`: low, just under the middle of the body.
+  - `side`: level, from the character's right.
+  - `yaw,pitch,dist`: degrees round the character (0 in front, 90 on its
+    right), degrees above level (−10 to 85), and blocks from the middle of
+    what it looks at (0.5 to 200). For example `-cam 30,25,9`.
+  - The mouse and the wheel move it on from there; C puts the start
+    camera back. `-cam` does not go with `-angle`. In a sheet of views,
+    each side keeps its own angle and takes `-cam`'s height and distance.
+- **Capture** at real speed and slowed: see "Exporting a movement"
+  (`-frames-out`, `-fps`, `-slow`, `-frame-labels`). First person works
+  (`-cam first`): the effects draw in it as in the game.
+- The effect numbers are read again from a `-data` folder within a second
+  of a save (see "Trying changes without building the game" in [Clip
+  files](animation.md)). A mistake shows in red at the top of the window,
+  and the last good values go on playing.
+
+**Coming with #203, #204, #205 and #206.** These are not in the
+playground yet; they come with the lanes that build what they show:
+debug overlays for carve depth, protected cells, particle counts against
+each cap and the live light count; the co-op check (two views, a frame
+diff); `-carved N`; the `break-*` and `regrow` effects; point lights.
 
 ## Pictures for review
 
@@ -595,15 +697,16 @@ Ctrl P.
 
 ## Exporting a movement
 
-`-frames-out DIR` with `-motion` saves every frame of the movement, from
-its start to its end, as PNG files, and an animated GIF of them (#131,
-"Clip export"). The window opens, takes its picture at each frame as
+`-frames-out DIR` with `-motion` (or `-move`, or `-vfx`) saves every frame
+of the movement, from its start to its end, as PNG files, an animated GIF
+of them (#131, "Clip export"), and an MP4 when ffmpeg is installed. The window opens, takes its picture at each frame as
 `-snap -at` does, saves and closes.
 
 ```sh
 go run ./cmd/playground -motion slash -frames-out /tmp/slash
 go run ./cmd/playground -model 2 -motion slam -view both -effects -frames-out /tmp/slam -frame-labels
 go run ./cmd/playground -model Cinderhound -motion attack -telegraph -frames-out /tmp/lunge -fps 30
+go run ./cmd/playground -vfx slam -cam side -frames-out /tmp/slam-slow -fps 30 -slow 4
 ```
 
 - **The frames.** One a 1/60 s (`-fps N` for another rate, from 1 to
@@ -625,22 +728,20 @@ go run ./cmd/playground -model Cinderhound -motion attack -telegraph -frames-out
 - **HIT.** The hit is rarely on a frame exactly: HIT is on the frame that
   crosses it, as in the window while it plays. The slash's hit at 332 ms
   is on `frame-0020.png`, at 333 ms.
+- **Slowed** (`-slow N`, up to 16): N times as many frames over the same
+  movement, played at `-fps`, so the GIF and the video last N times as
+  long. `-fps 30 -slow 4` takes a frame each 1/120 s of the movement and
+  plays them at 30 a second.
 - **The GIF**, `movement.gif`, is the frames at half size, in 256 colours,
   looping. A GIF frame lasts a whole 1/100 s, so above 50 frames a second
   it keeps every other frame (at 60, a GIF of 30 frames a second).
 - The same movement gives the same files each time, on the same computer.
-- A folder that holds frames or a GIF already is refused: give an empty
-  one, so frames of two movements never mix.
-
-**A video.** The playground does not make one: that needs ffmpeg, which
-it does not use. With ffmpeg installed, this makes an MP4 of the frames
-(optional):
-
-```sh
-ffmpeg -framerate 60 -i /tmp/slash/frame-%04d.png -c:v libx264 -pix_fmt yuv420p slash.mp4
-```
-
-Give the `-fps` used as `-framerate`.
+- **The video**, `movement.mp4`, is made when `ffmpeg` is on the PATH:
+  the frames at full size, H.264, at `-fps`. It is optional: with no
+  ffmpeg, or when ffmpeg fails, the playground says so and the PNGs and
+  the GIF are still all saved. No test needs ffmpeg.
+- A folder that holds frames, a GIF or a video already is refused: give
+  an empty one, so frames of two movements never mix.
 
 ## Actions
 

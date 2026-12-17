@@ -272,10 +272,7 @@ func (v *viewer) readout() {
 			rl.DrawText(l, int32(rl.GetScreenWidth())-16-rl.MeasureText(l, small), int32(44+i*22), small, col)
 		}
 	} else if v.fx.on {
-		fx := "the hit as the game shows it, on " + strings.ToLower(v.fx.block.String())
-		if v.fx.reduced {
-			fx += ", reduced motion"
-		}
+		fx := v.fx.describe()
 		const small = 18
 		rl.DrawText(fx, int32(rl.GetScreenWidth())-16-rl.MeasureText(fx, small), 44, small, ink)
 	} else if v.fx.reduced && v.view != thirdView {

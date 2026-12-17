@@ -766,9 +766,11 @@ ground flash, step 3, crack decals, and the flash of light (#205).
   playground share it, so the playground previews what the game plays
   (issue #131).
 - Every number and colour in this section is kept in
-  `data/effects/impact.json`, not in the code (see "Effect settings" in
-  [Clip files](animation.md)). The values below are the ones in that
-  file.
+  `data/effects/impact.json` and `data/effects/vfx.json` (crack depths,
+  the shake's speed, how white a struck thing flashes and how fast it
+  rocks), not in the code (see "Effect settings" in
+  [Clip files](animation.md)). The values below are the ones in those
+  files.
 - **Debris** (`cmd/internal/impact/effects.go`): a slam that lands throws 12
   small cubes (5/32, 7/32 or 9/32 block, tuned by design on #131) from
   the squares of its shape,

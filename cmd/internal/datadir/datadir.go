@@ -9,7 +9,9 @@
 //	DIR/animation/*.json   one clip file for each action (all of them)
 //	DIR/animation/<creature>/*.json   a creature's clips (all of them), in a
 //	                       folder named after its folder in models/creatures
-//	DIR/effects/impact.json   the effect settings
+//	DIR/effects/*.json     the effect settings: each file impact.Files
+//	                       names (impact.json, vfx.json, and those later
+//	                       lanes add)
 //	DIR/viewmodel/viewmodel.json  where the first-person arms are placed
 //
 // A part that is not in the folder comes from the program; so do the clips
@@ -43,12 +45,19 @@ const Every = 0.3
 // The parts of the folder.
 const (
 	animationDir = "animation"
-	effectsFile  = "effects/impact.json"
+	effectsDir   = "effects"
 	viewFile     = "viewmodel/viewmodel.json"
 )
 
-// dataFiles are the data files read one by one, besides the clips' folder.
-var dataFiles = []string{effectsFile, viewFile}
+// dataFiles are the data files read one by one, besides the clips' folder:
+// every effect file, and the first-person placement.
+var dataFiles = func() []string {
+	var out []string
+	for _, f := range impact.Files {
+		out = append(out, effectsDir+"/"+f.Name)
+	}
+	return append(out, viewFile)
+}()
 
 // Dir is a data folder in use.
 type Dir struct {
@@ -110,7 +119,7 @@ func (d *Dir) load() error {
 	if err != nil {
 		return err
 	}
-	settings, err := d.settings()
+	effects, err := d.effects()
 	if err != nil {
 		return err
 	}
@@ -120,7 +129,9 @@ func (d *Dir) load() error {
 	}
 	pose.UseClips(clips)
 	creature.UseClips(beasts)
-	impact.Use(settings)
+	for _, use := range effects {
+		use()
+	}
 	viewmodel.Use(view)
 	return nil
 }
@@ -167,16 +178,27 @@ func (d *Dir) creatureClips() (creature.Clips, error) {
 	return creature.ReadClips(os.DirFS(dir), dir)
 }
 
-func (d *Dir) settings() (impact.Settings, error) {
-	path := filepath.Join(d.path, filepath.FromSlash(effectsFile))
-	b, err := os.ReadFile(path)
-	if errors.Is(err, fs.ErrNotExist) {
-		return impact.BuiltInSettings()
+// effects reads every effect file: from the folder, or the built-in one
+// when the folder has none, so a folder made before a file was added
+// still plays. It gives what puts each in use.
+func (d *Dir) effects() ([]func(), error) {
+	var uses []func()
+	for _, f := range impact.Files {
+		path := filepath.Join(d.path, effectsDir, f.Name)
+		b, err := os.ReadFile(path)
+		var use func()
+		switch {
+		case errors.Is(err, fs.ErrNotExist):
+			use, err = f.BuiltIn()
+		case err == nil:
+			use, err = f.Read(path, b)
+		}
+		if err != nil {
+			return nil, err
+		}
+		uses = append(uses, use)
 	}
-	if err != nil {
-		return impact.Settings{}, err
-	}
-	return impact.ReadSettings(path, b)
+	return uses, nil
 }
 
 // stamp sums up the files of every part that is read: the name, size and

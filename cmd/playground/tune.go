@@ -171,6 +171,30 @@ func tuneRows(s *tunables) []setting {
 		f(g, "hold ms", 200, func(s *tunables) *float64 { return &of(s).HoldMS })
 		f(g, "length ms", 600, func(s *tunables) *float64 { return &of(s).LengthMS })
 	}
+	// vfx.json: the numbers that are not per kind of hit.
+	f("shake (vfx)", "side hz", 60, func(s *tunables) *float64 { return &s.VFX.Shake.SideHz })
+	f("shake (vfx)", "up hz", 60, func(s *tunables) *float64 { return &s.VFX.Shake.UpHz })
+	f("target (vfx)", "flash white", 1, func(s *tunables) *float64 { return &s.VFX.Target.FlashWhiteShare })
+	f("target (vfx)", "rock wobble rad/s", 100, func(s *tunables) *float64 { return &s.VFX.Target.RockWobbleRadiansS })
+	f("ground flash (vfx)", "lift blocks", 0.1, func(s *tunables) *float64 { return &s.VFX.GroundFlash.LiftBlocks })
+	n("crack depth (vfx)", "heavy parts", 0, 8, func(s *tunables) *int { return &s.VFX.CrackDepth.HeavyParts })
+	n("crack depth (vfx)", "middle extra parts", 0, 8, func(s *tunables) *int { return &s.VFX.CrackDepth.MiddleExtraParts })
+	n("crack depth (vfx)", "deepest parts", 1, 8, func(s *tunables) *int { return &s.VFX.CrackDepth.DeepestParts })
+	n("crack depth (vfx)", "stage 1 most parts", 0, 8, func(s *tunables) *int { return &s.VFX.CrackDepth.Stage1MostParts })
+	n("crack depth (vfx)", "stage 2 most parts", 0, 8, func(s *tunables) *int { return &s.VFX.CrackDepth.Stage2MostParts })
+	f("crack depth (vfx)", "lift blocks", 0.1, func(s *tunables) *float64 { return &s.VFX.CrackDepth.LiftBlocks })
+	for _, q := range []struct {
+		name string
+		of   func(*tunables) *impact.QualityCaps
+	}{
+		{"low", func(s *tunables) *impact.QualityCaps { return &s.VFX.Quality.Low }},
+		{"off", func(s *tunables) *impact.QualityCaps { return &s.VFX.Quality.Off }},
+	} {
+		of, g := q.of, "quality "+q.name+" (vfx)"
+		n(g, "debris per hit", 0, 64, func(s *tunables) *int { return &of(s).DebrisPerHitMost })
+		n(g, "debris at once", 0, 256, func(s *tunables) *int { return &of(s).DebrisMost })
+		n(g, "dust at once", 0, 128, func(s *tunables) *int { return &of(s).DustMost })
+	}
 	for _, side := range []string{"right", "left"} {
 		left := side == "left"
 		for _, fl := range viewmodel.Fields {
@@ -247,11 +271,14 @@ func (v *viewer) retune(done string, change func(s *tunables)) {
 // where the first-person arms are placed.
 type tunables struct {
 	FX   impact.Settings
+	VFX  impact.VFX
 	View viewmodel.Settings
 }
 
 // tunedNow gives what is in use.
-func tunedNow() tunables { return tunables{impact.Tuned(), viewmodel.Tuned()} }
+func tunedNow() tunables {
+	return tunables{FX: impact.Tuned(), VFX: impact.TunedVFX(), View: viewmodel.Tuned()}
+}
 
 // cloneTunables copies settings, sharing nothing.
 func cloneTunables(t tunables) tunables {
@@ -265,16 +292,21 @@ func checkTunables(t tunables) (tunables, error) {
 	if err != nil {
 		return tunables{}, err
 	}
+	vfx, err := impact.ReadVFX("vfx.json", impact.WriteVFX(t.VFX))
+	if err != nil {
+		return tunables{}, err
+	}
 	view, err := viewmodel.Read("viewmodel.json", viewmodel.Write(t.View))
 	if err != nil {
 		return tunables{}, err
 	}
-	return tunables{fx, view}, nil
+	return tunables{FX: fx, VFX: vfx, View: view}, nil
 }
 
 // use puts checked settings in use.
 func (t tunables) use() {
 	impact.Use(t.FX)
+	impact.UseVFX(t.VFX)
 	viewmodel.Use(t.View)
 }
 
@@ -526,6 +558,12 @@ func saveSettings() ([]string, error) {
 			func(p string, b []byte) ([]byte, error) {
 				s, err := impact.ReadSettings(p, b)
 				return impact.WriteSettings(s), err
+			}},
+		{"effects/vfx.json", impact.WriteVFX(now.VFX),
+			func() ([]byte, error) { s, err := impact.BuiltInVFX(); return impact.WriteVFX(s), err },
+			func(p string, b []byte) ([]byte, error) {
+				s, err := impact.ReadVFX(p, b)
+				return impact.WriteVFX(s), err
 			}},
 		{"viewmodel/viewmodel.json", viewmodel.Write(now.View),
 			func() ([]byte, error) { s, err := viewmodel.BuiltIn(); return viewmodel.Write(s), err },

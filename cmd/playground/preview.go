@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"strings"
 
@@ -26,7 +27,30 @@ import (
 type preview struct {
 	on      bool
 	reduced bool          // Reduced motion: no hit-stop and no shake, as in the game's Settings
+	noshake bool          // no shake, but the hit-stop still holds (-noshake)
 	block   world.BlockID // the ground
+	seed    uint32        // scatters the debris: the same seed throws the same pieces (-seed)
+}
+
+// shakes says whether the view shakes when a blow lands.
+func (p preview) shakes() bool { return !p.reduced && !p.noshake }
+
+// describe says how the hit is shown, for the window's readout and a
+// sheet's title: the ground, then whatever is not as the game plays it.
+func (p preview) describe() string {
+	s := "the hit as the game shows it, on " + strings.ToLower(p.block.String())
+	if q := impact.CurrentQuality(); q != impact.High {
+		s += ", effects " + q.String()
+	}
+	if p.seed != 0 {
+		s += fmt.Sprintf(", seed %d", p.seed)
+	}
+	if p.reduced {
+		s += ", reduced motion"
+	} else if p.noshake {
+		s += ", no shake"
+	}
+	return s
 }
 
 // reachOf is how far a blow reaches, as the server works it out: with the

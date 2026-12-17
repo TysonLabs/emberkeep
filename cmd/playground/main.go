@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/datadir"
@@ -26,7 +27,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-const atUsage = "with -motion, and -out for a sheet or -snap for the window's pictures: the moments to show, by name (start, windup, hit, strike, end; for a creature: start, travel, hit, recover, end) or in ms from the start, split by commas"
+const atUsage = "with -motion (or -move, -vfx), and -out for a sheet or -snap for the window's pictures: the moments to show, by name (start, windup, hit, strike, end; for a creature: start, travel, hit, recover, end) or in ms from the start, split by commas"
 
 // checkTelegraphSheetOptions enforces that -telegraphs is a standalone
 // sheet. given is the set of flags the caller explicitly supplied; defaults
@@ -34,9 +35,9 @@ const atUsage = "with -motion, and -out for a sheet or -snap for the window's pi
 func checkTelegraphSheetOptions(given []string) error {
 	for _, name := range given {
 		switch name {
-		case "telegraphs", "ground", "at":
+		case "telegraphs", "ground", "material", "at":
 		default:
-			return fmt.Errorf("-telegraphs makes a sheet of its own: -%s does not go with it; use only -ground and -at", name)
+			return fmt.Errorf("-telegraphs makes a sheet of its own: -%s does not go with it; use only -ground (or -material) and -at", name)
 		}
 	}
 	return nil
@@ -76,6 +77,14 @@ func main() {
 	at := flag.String("at", "", atUsage)
 	showTelegraph := flag.Bool("telegraph", false, "with a creature's attack (-model Cinderhound -motion attack): show its ground as the game's ember telegraph, filling over the attack's wind-up")
 	telegraphs := flag.String("telegraphs", "", "save a sheet of every designed ember telegraph from above, at 0%, 50%, 90%, 100% and in the fade, to this PNG file and exit; -ground picks the ground (sand if not given), -at times in ms")
+	vfxName := flag.String("vfx", "", "show an effect by the design's name, with the movement that makes it: "+effectNames())
+	moveName := flag.String("move", "", "show a movement by the design's name: "+moveNames())
+	materialName := flag.String("material", "", "the ground, as -ground: sand, grass, stone, dirt, snow (no block yet), brick or planks")
+	seed := flag.Uint64("seed", 0, "with -effects or -vfx: the seed that scatters the debris; the same seed throws the same pieces")
+	qualityName := flag.String("quality", "high", "the effects quality: high, low or off; Low and Off throw up less and light fewer flashes, as vfx.json and impact.json cap them")
+	noShake := flag.Bool("noshake", false, "with -effects or -vfx: the view does not shake; the body still holds at the hit")
+	camName := flag.String("cam", "", "the camera: "+camNames()+", or yaw,pitch,dist in degrees, degrees and blocks")
+	slow := flag.Int("slow", 1, "with -frames-out: N times as many frames over the same movement, so it plays N times slower")
 	flag.Parse()
 	if *newMove != "" {
 		if *dataDir == "" {
@@ -104,9 +113,10 @@ func main() {
 	var given []string
 	flag.Visit(func(f *flag.Flag) {
 		asked = asked || f.Name == "models"
-		groundGiven = groundGiven || f.Name == "ground"
+		groundGiven = groundGiven || f.Name == "ground" || f.Name == "material"
 		given = append(given, f.Name)
 	})
+	has := func(name string) bool { return slices.Contains(given, name) }
 
 	fail := func(err error) {
 		fmt.Fprintln(os.Stderr, "playground:", err)
@@ -118,17 +128,46 @@ func main() {
 	if *snap != "" && (*out != "" || *list) {
 		fail(errors.New("-snap is for the window: it does not go with -out or -list"))
 	}
-	export := frameOptions{dir: *framesOut, fps: *fps, labels: *frameLabels, motion: *motion}
+	p, err := pickEffect(*vfxName, *moveName, has, picked{model: *model, motion: *motion, effects: *effects, telegraph: *showTelegraph})
+	if err != nil {
+		fail(err)
+	}
+	*model, *motion, *effects, *showTelegraph = p.model, p.motion, p.effects, p.telegraph
+	export := frameOptions{dir: *framesOut, fps: *fps, labels: *frameLabels, motion: *motion, slow: *slow}
 	if err := checkFrameOptions(export, given); err != nil {
 		fail(err)
 	}
 	r := request{kind: "views", item: -1, motion: *stood, frames: *frames, every: *every, angle: *angle}
-	block, known := groundNamed(*groundName)
-	if !known {
-		fail(fmt.Errorf("there is no ground called %q; the grounds are %s", *groundName, groundNames()))
+	block, err := pickGround(*materialName, *groundName, has("material"), has("ground"))
+	if err != nil {
+		fail(err)
 	}
-	r.fx = preview{on: *effects, reduced: *reduced, block: block}
+	if *seed > math.MaxUint32 {
+		fail(fmt.Errorf("-seed %d: from 0 to %d", *seed, uint64(math.MaxUint32)))
+	}
+	q, err := impact.ParseQuality(*qualityName)
+	if err != nil {
+		fail(fmt.Errorf("-quality: %w", err))
+	}
+	impact.SetQuality(q)
+	r.fx = preview{on: *effects, reduced: *reduced, noshake: *noShake, block: block, seed: uint32(*seed)}
 	r.telegraph = *showTelegraph
+	var cam *camera
+	if *camName != "" {
+		spec, err := parseCam(*camName)
+		if err != nil {
+			fail(err)
+		}
+		if err := checkCam(spec, has, *viewName, *out != "" || *list); err != nil {
+			fail(err)
+		}
+		if spec.first {
+			*viewName = "first"
+		} else {
+			cam = &spec.cam
+			r.cam, r.angle = cam, cam.angle
+		}
+	}
 	if *telegraphs != "" {
 		if err := checkTelegraphSheetOptions(given); err != nil {
 			fail(err)
@@ -148,7 +187,7 @@ func main() {
 	if *at != "" {
 		r.at = strings.Split(*at, ",")
 		if (*out == "" && *snap == "") || *motion == "" {
-			fail(errors.New("-at picks moments: it goes with -motion, and -out for a sheet or -snap for the window's pictures"))
+			fail(errors.New("-at picks moments: it goes with -motion (or -move, -vfx), and -out for a sheet or -snap for the window's pictures"))
 		}
 	}
 	switch {
@@ -194,7 +233,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *tune, view, *overlay, onion, r.fx, r.telegraph, export); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *tune, view, *overlay, onion, r.fx, r.telegraph, cam, export); err != nil {
 			fail(err)
 		}
 		return
@@ -368,6 +407,11 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 		from, at := f.eye(c.angle)
 		if r.telegraph {
 			from, at = f.eyeAt(c.angle, telegraphRise, 1)
+		}
+		if r.cam != nil { // -cam: its height and distance, from each cell's side
+			cam := *r.cam
+			cam.angle = c.angle
+			from, at = f.eyeFor(cam)
 		}
 		if c.alone >= 0 {
 			st.draw(shot, showItem(&figure.Display{Item: items[c.alone], Sun: sun}), from, at)

@@ -240,7 +240,7 @@ func TestAFramesColoursAreCopied(t *testing.T) {
 }
 
 func TestFrameOptions(t *testing.T) {
-	ok := frameOptions{dir: "out", fps: 60, motion: "slash"}
+	ok := frameOptions{dir: "out", fps: 60, slow: 1, motion: "slash"}
 	for _, c := range []struct {
 		f     frameOptions
 		given []string
@@ -254,6 +254,12 @@ func TestFrameOptions(t *testing.T) {
 		{ok, []string{"frames-out", "motion", "at"}, "-at"},
 		{frameOptions{dir: "out", fps: 500, motion: "slash"}, []string{"frames-out", "motion", "fps"}, "-fps 500"},
 		{frameOptions{fps: 30}, []string{"fps"}, "go with -frames-out"},
+		{frameOptions{fps: 60, slow: 4}, []string{"slow"}, "go with -frames-out"},
+		{frameOptions{dir: "out", fps: 60, slow: 4, motion: "slash"}, []string{"frames-out", "motion", "slow"}, ""},
+		{frameOptions{dir: "out", fps: 60, slow: 0, motion: "slash"}, []string{"frames-out", "motion", "slow"}, "-slow 0"},
+		{frameOptions{dir: "out", fps: 60, slow: 17, motion: "slash"}, []string{"frames-out", "motion", "slow"}, "-slow 17"},
+		{frameOptions{dir: "out", fps: 60, slow: 1, motion: "slam"}, []string{"frames-out", "vfx"}, ""},
+		{frameOptions{dir: "out", fps: 60, slow: 1, motion: "roll"}, []string{"frames-out", "move"}, ""},
 	} {
 		err := checkFrameOptions(c.f, c.given)
 		if (c.want == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), c.want)) {

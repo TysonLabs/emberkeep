@@ -15,9 +15,9 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
 
-// Effect settings: every number of how a hit looks and feels, in
-// data/effects/impact.json, built into the game and the playground. Each
-// name ends in its unit. The file is read strictly when the program
+// Effect settings: the numbers of how each kind of hit looks and feels, in
+// data/effects/impact.json, built into the game and the playground (the
+// rest are in vfx.json, vfx.go). Each name ends in its unit. The file is read strictly when the program
 // starts: anything wrong stops it with a message. See "Effect settings"
 // in docs/animation.md.
 
@@ -395,9 +395,7 @@ func BuiltInSettings() (Settings, error) {
 }
 
 func init() {
-	s, err := BuiltInSettings()
-	if err != nil {
+	if err := UseBuiltIn(); err != nil {
 		panic("emberkeep: the built-in effect settings: " + err.Error())
 	}
-	Use(s)
 }

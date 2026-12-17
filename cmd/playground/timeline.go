@@ -65,6 +65,7 @@ func newClipWith(m pose.Motion, body pose.Body, fx preview) *clip {
 		c.period = int(math.Ceil(p/tick - nearly))
 	}
 	first := moment{anim: pose.Animator{Body: body}, struck: neverStruck}
+	first.thrown.Seed(fx.seed)
 	first.anim.Settle(m)
 	c.saves = []moment{first}
 	c.now = first.clone()
