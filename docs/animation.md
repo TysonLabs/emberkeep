@@ -1017,8 +1017,10 @@ the playground with `-data` and the folder:
 
 - Both play the clip files in `animation/`, the effect settings in
   `effects/` (`impact.json`, `vfx.json`) and the first-person placement in
-  `viewmodel/viewmodel.json` and the layer masks and crossfades in
-  `blending/blending.json` of that folder. A part the folder does not
+  `viewmodel/viewmodel.json`, the layer masks and crossfades in
+  `blending/blending.json` and the combo, step, cancel, aim and lean
+  values in `movement/fluidity.json` (see [Movement and combat
+  fluidity](movement.md)) of that folder. A part the folder does not
   have comes from the program, so a folder can hold only the effect
   settings.
 - `animation/` holds a file for every action, as `data/animation` does,

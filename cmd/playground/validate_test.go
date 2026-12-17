@@ -114,7 +114,7 @@ func TestAPartialFolderIsCheckedAndSaysWhatWasSkipped(t *testing.T) {
 	if len(v.problems) > 0 || v.checked != 3 {
 		t.Fatalf("problems %q, checked %d, want none and 3", v.problems, v.checked)
 	}
-	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "codex/", "challenges/", "animation/<creature>/"} {
+	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "animation/<creature>/"} {
 		if !strings.Contains(strings.Join(v.skipped, ","), want) {
 			t.Errorf("skipped %q, want %s in it", v.skipped, want)
 		}
@@ -126,6 +126,44 @@ func TestAPartialFolderIsCheckedAndSaysWhatWasSkipped(t *testing.T) {
 	v.print(&out)
 	if !strings.Contains(out.String(), "OK: "+dir+": 3 data files checked; skipped") {
 		t.Errorf("printed %q", out.String())
+	}
+}
+
+// The movement values (#235) are checked on their own against the
+// built-in clips, and against a folder's clips when it has them; a
+// missing field and a value out of range each name the file and field.
+func TestTheFluidityFileIsChecked(t *testing.T) {
+	file := filepath.Join("movement", "fluidity.json")
+	good := shipped(t, "movement/fluidity.json")
+	for _, c := range []struct {
+		files map[string][]byte
+		want  string
+	}{
+		{map[string][]byte{"movement/fluidity.json": bytes.Replace(good, []byte(`"roll_end_buffer_ms": 0`), []byte(`"roll_end_buffer_ms": -5`), 1)},
+			": buffer.roll_end_buffer_ms is -5"},
+		{map[string][]byte{"movement/fluidity.json": bytes.Replace(good, []byte(`"slam_open_ms": 460,`), nil, 1)},
+			`: cancel: no "slam_open_ms"`},
+		{map[string][]byte{"movement/fluidity.json": bytes.Replace(good, []byte(`"lean_side_deg"`), []byte(`"lean_sid_deg"`), 1)},
+			`: locomotion: unknown field "lean_sid_deg"`},
+	} {
+		dir := dataFolder(t, c.files)
+		v := validate(dir)
+		if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], filepath.Join(dir, file)) || !strings.Contains(v.problems[0], c.want) {
+			t.Errorf("problems %q, want one: %s%s", v.problems, file, c.want)
+		}
+	}
+	// Against a folder's slash that hits at 340, a cancel at 335 is
+	// before the hit; against the built-in one it is good.
+	early := bytes.Replace(good, []byte(`"slash_open_ms": 420`), []byte(`"slash_open_ms": 335`), 1)
+	if v := validate(dataFolder(t, map[string][]byte{"movement/fluidity.json": early})); len(v.problems) > 0 || v.checked != 1 {
+		t.Errorf("problems %q, checked %d", v.problems, v.checked)
+	}
+	files := shippedClips(t)
+	files["animation/slash.json"] = bytes.Replace(files["animation/slash.json"], []byte(`"hit_ms": 332`), []byte(`"hit_ms": 340`), 1)
+	files["movement/fluidity.json"] = early
+	dir := dataFolder(t, files)
+	if v := validate(dir); len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], filepath.Join(dir, file)+": cancel.slash_open_ms is 335") {
+		t.Errorf("problems %q", v.problems)
 	}
 }
 

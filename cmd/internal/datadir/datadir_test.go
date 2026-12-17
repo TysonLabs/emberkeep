@@ -13,6 +13,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/creature"
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -21,7 +22,7 @@ import (
 func copyData(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	for _, src := range []fs.FS{data.Animation, data.Effects, data.Blending} {
+	for _, src := range []fs.FS{data.Animation, data.Effects, data.Blending, data.Movement} {
 		err := fs.WalkDir(src, ".", func(p string, e fs.DirEntry, err error) error {
 			if err != nil || e.IsDir() {
 				return err
@@ -64,6 +65,7 @@ func builtIn(t *testing.T) {
 			t.Fatal(err)
 		}
 		pose.UseBlending(blend)
+		fluidity.Use(nil)
 	})
 }
 
@@ -546,6 +548,46 @@ func TestTheBlendingFileIsReadAndWatched(t *testing.T) {
 	change(t, dir, "blending/blending.json", `{"from": "slash", "to": "slash", "ms": 40}`, `{"from": "wave", "to": "slash", "ms": 40}`)
 	if read, err := settle(t, d); !read || err == nil || !strings.Contains(err.Error(), `"wave"`) {
 		t.Fatalf("a clip the folder has not got was not refused: %v %v", read, err)
+	}
+}
+
+// The movement values (#235) are read from the folder and read again when
+// the file is saved; a mistake keeps what was in use, and the blows'
+// windows are checked against the folder's clips.
+func TestTheFluidityFileIsReadAndWatched(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := fluidity.Tuned().Combo.BufferMS; got != 140 {
+		t.Fatalf("combo.buffer_ms is %v, want the file's 140", got)
+	}
+	change(t, dir, fluidity.File, `"buffer_ms": 140`, `"buffer_ms": 100`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if got := fluidity.Tuned().Combo.BufferMS; got != 100 {
+		t.Errorf("combo.buffer_ms is %v, want 100", got)
+	}
+	change(t, dir, fluidity.File, `"next_blow_ms": 140`, `"next_blow_ms": -1`)
+	if read, err := settle(t, d); !read || err == nil || !strings.Contains(err.Error(), "buffer.next_blow_ms is -1") {
+		t.Fatalf("a buffer of -1 was not refused: %v %v", read, err)
+	}
+	if got := fluidity.Tuned().Combo.BufferMS; got != 100 {
+		t.Errorf("after a mistake combo.buffer_ms is %v, want 100 still", got)
+	}
+	change(t, dir, fluidity.File, `"next_blow_ms": -1`, `"next_blow_ms": 140`)
+	// A cancel that opens at 335 ms is after the built-in slash's hit
+	// (332), and before the hit of a slash in the folder that hits at 340.
+	change(t, dir, fluidity.File, `"slash_open_ms": 420`, `"slash_open_ms": 335`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	change(t, dir, "animation/slash.json", `"hit_ms": 332`, `"hit_ms": 340`)
+	if read, err := settle(t, d); !read || err == nil || !strings.Contains(err.Error(), "cancel.slash_open_ms is 335") {
+		t.Fatalf("a cancel before the folder's slash's hit was not refused: %v %v", read, err)
 	}
 }
 

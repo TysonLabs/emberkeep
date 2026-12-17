@@ -1,0 +1,157 @@
+# Movement and combat fluidity
+
+Issue #235 makes third-person movement and combat feel fluid: a
+one-button combo, a short input buffer, late-recovery cancels, a small
+forward step on each blow, the upper body aiming apart from the legs, and
+leans and settles when the body starts, stops and lands.
+
+Every timing, distance, angle and blend of these is in one data file:
+`data/movement/fluidity.json`. Design tunes it without code.
+
+- `playground -validate DIR` checks it (see "Checking a data folder" in
+  [Tooling and data formats](tooling.md)).
+- The game's and the playground's `-data DIR` read `DIR/movement/fluidity.json`
+  and read it again within a second of a save, as they do
+  `blending.json` (see "Trying changes without building the game" in
+  [Clip files](animation.md)).
+- The reader is `internal/fluidity`. The game, the server and the tools
+  share it.
+
+## What is built
+
+Only the file is built so far. **No value is used yet**: the game plays as
+it did before #235. Each section below says "not used yet" until the step
+of #235 that uses it lands, and then says what it controls in play.
+
+## The file
+
+```json
+{
+  "$schema_version": 1,
+  "combo": { "enabled": true, "window_start_ms": 400, "window_end_ms": 660, "buffer_ms": 140, "crossfade_ms": 100 },
+  "step": { "slash_blocks": 0.5, "slash_back_blocks": 0.4, "slam_blocks": 0.8,
+            "slash_start_ms": 120, "slam_start_ms": 150, "max_drop_blocks": 1,
+            "curve": [0.4, 0.5, 0.7, 1] },
+  "cancel": { "slash_open_ms": 420, "slam_open_ms": 460, "blend_ms": 120 },
+  "buffer": { "next_blow_ms": 140, "roll_end_buffer_ms": 0 },
+  "aim": { "chest_max_deg": 60, "neck_max_deg": 30, "stand_turn_start_deg": 45, "stand_turn_stop_deg": 20,
+           "hip_turn_deg_s": 360, "upper_turn_deg_s": 540, "upper_smooth_ms": 80, "blow_turn_ms": 100 },
+  "locomotion": { "lean_start_deg": 6, "lean_stop_deg": 4, "lean_side_deg": 5,
+                  "lean_build_ms": 120, "lean_ease_ms": 200, "stop_lean_ms": 150, "stop_settle_ms": 200,
+                  "combat_run_lean_deg": 4, "land_settle_ms": 160, "roll_settle_ms": 150,
+                  "roll_settle_knee_deg": 8 }
+}
+```
+
+Distances are in blocks (1 block is 0.5 m). Times are in ms from the
+start of the action. Angles are in degrees; `deg_s` is degrees a second.
+Each key's name ends in its unit.
+
+Every key is required. A key that is missing, unknown or misspelt is
+refused with the file and the key. Each value has a range; the ranges are
+in the tables. The blows' own times come from their clips: the slash hits
+at 332 ms and ends at 660, the slam hits at 362 and ends at 800. The file
+is checked against the clips in use, so a `-data` folder with a changed
+clip checks the file against that clip.
+
+### `combo`: the one-button combo
+
+The attack button chains the slash into slash-back, and slash-back into
+the slash. Not used yet.
+
+| Key | Default | Unit | Range | What it controls |
+|---|---|---|---|---|
+| `enabled` | true | | true or false | Turns the combo on. Off, every click starts a slash, as today. |
+| `window_start_ms` | 400 | ms | 0 to `window_end_ms` | A click from here to `window_end_ms` of a slash or slash-back queues the next blow of the combo. |
+| `window_end_ms` | 660 | ms | up to the end of the slash and slash-back | The window's end. The queued blow starts when the blow ends. |
+| `buffer_ms` | 140 | ms | 0 to `window_start_ms` | A click this long before the window is kept and counts as a click at the window's start (260 to 400 ms). An earlier click is dropped. |
+| `crossfade_ms` | 100 | ms | 0 to 2000 | How long the body blends from one blow of the combo into the next. |
+
+### `step`: the forward step
+
+Each blow moves the body forward into the hit, through the same collision
+as walking. Not used yet.
+
+| Key | Default | Unit | Range | What it controls |
+|---|---|---|---|---|
+| `slash_blocks` | 0.5 | blocks | 0 to 2 | How far the slash steps. 0 is no step. |
+| `slash_back_blocks` | 0.4 | blocks | 0 to 2 | How far slash-back steps. |
+| `slam_blocks` | 0.8 | blocks | 0 to 2 | How far the shield slam steps. |
+| `slash_start_ms` | 120 | ms | 0 to the hit of the slash and slash-back | When the slash's and slash-back's step starts. It ends at the hit. |
+| `slam_start_ms` | 150 | ms | 0 to the slam's hit | When the slam's step starts. It ends at the hit. |
+| `max_drop_blocks` | 1 | blocks | 0 to 2 | The highest drop the step may carry the body off. At a taller ledge the step stops at the edge. |
+| `curve` | [0.4, 0.5, 0.7, 1] | | each 0 to 1, and y1 at most y2 | How the distance grows over the step's time: a cubic Bézier `[x1, y1, x2, y2]`, as CSS writes `cubic-bezier`. The default eases out: about two thirds of the distance in the first half, settling into the hit. The step's top speed is then about 5 blocks/s for the slam, less than a walk. y1 at most y2 keeps the step from going back. |
+
+### `cancel`: the late-recovery cancel
+
+After the hit, a roll or a new movement input ends the blow early. Not
+used yet.
+
+| Key | Default | Unit | Range | What it controls |
+|---|---|---|---|---|
+| `slash_open_ms` | 420 | ms | the hit to the end of the slash and slash-back | When the slash's and slash-back's cancel window opens. It closes at the blow's end. At the blow's end, there is no cancel. |
+| `slam_open_ms` | 460 | ms | the slam's hit to its end | When the slam's cancel window opens. |
+| `blend_ms` | 120 | ms | 0 to 2000 | How long the upper body blends from the cancelled blow to the movement or Ready pose. |
+
+### `buffer`: keeping a press
+
+Not used yet.
+
+| Key | Default | Unit | Range | What it controls |
+|---|---|---|---|---|
+| `next_blow_ms` | 140 | ms | 0 to 1000 | A blow press this long before the next blow is allowed is kept, and starts the blow as soon as it is allowed. |
+| `roll_end_buffer_ms` | 0 | ms | 0 to the roll's 420 | Off, and stays 0 until the owner decides. A player cannot start a blow during a roll, and presses during a roll are dropped. Above 0 it would keep a press this long before a roll ends. |
+
+### `aim`: the upper body aiming apart from the legs
+
+In fighting mode in third person, the legs follow the movement and the
+upper body turns toward the aim. Angles are yaw from the hips' facing.
+Not used yet.
+
+| Key | Default | Unit | Range | What it controls |
+|---|---|---|---|---|
+| `chest_max_deg` | 60 | deg | 0 to 90 | The most the chest and torso turn toward the aim. |
+| `neck_max_deg` | 30 | deg | 0 to 40, and with `chest_max_deg` at most 90 | The most the neck and head turn on top of the chest. The body never twists backward. |
+| `stand_turn_start_deg` | 45 | deg | `stand_turn_stop_deg` to 180 | Standing still, the hips turn toward an aim more than this from them. |
+| `stand_turn_stop_deg` | 20 | deg | 0 to 180 | The hips stop turning when the aim is within this. |
+| `hip_turn_deg_s` | 360 | deg_s | 1 to 3600 | How fast the hips turn standing still. |
+| `upper_turn_deg_s` | 540 | deg_s | 1 to 3600 | How fast the upper body turns toward the aim. |
+| `upper_smooth_ms` | 80 | ms | 0 to 300 | Smooths the upper body's turn, so a quick cursor move does not snap the torso. |
+| `blow_turn_ms` | 100 | ms | 0 to 300 | How long the body takes to face the aim when a blow starts. |
+
+### `locomotion`: leans and settles
+
+Pose only: these never change where the body is. Not used yet.
+
+| Key | Default | Unit | Range | What it controls |
+|---|---|---|---|---|
+| `lean_start_deg` | 6 | deg | 0 to 20 | The forward lean on starting to move. |
+| `lean_stop_deg` | 4 | deg | 0 to 20 | The lean back on stopping. |
+| `lean_side_deg` | 5 | deg | 0 to 20 | The side lean on a change of direction or a strafe. |
+| `lean_build_ms` | 120 | ms | 0 to 1000 | How long the start and side leans take to build. |
+| `lean_ease_ms` | 200 | ms | 0 to 1000 | How long the start and side leans take to ease back once at speed. |
+| `stop_lean_ms` | 150 | ms | 0 to 1000 | How long the stop lean takes to build. |
+| `stop_settle_ms` | 200 | ms | 0 to 1000 | How long the stop lean takes to settle. |
+| `combat_run_lean_deg` | 4 | deg | 0 to 20 | The forward lean of a run in fighting mode. |
+| `land_settle_ms` | 160 | ms | 0 to 1000 | How long the body settles after the landing crouch. |
+| `roll_settle_ms` | 150 | ms | 0 to 1000 | How long the body rises and settles out of a roll. |
+| `roll_settle_knee_deg` | 8 | deg | 0 to 45 | How far the knees bend coming out of a roll. |
+
+The spec's section 6 names every key but these, which it gives as values
+in its sections 4 and 5: `aim.upper_smooth_ms` (about 80 ms),
+`locomotion.lean_build_ms`, `lean_ease_ms`, `stop_lean_ms`,
+`stop_settle_ms` and `roll_settle_knee_deg`. The crossfades between clips
+stay in `blending.json`.
+
+## Turning the features off
+
+These values turn each feature off, and the game then plays as it did
+before #235:
+
+- `combo.enabled` false;
+- each `step` distance 0;
+- `cancel.slash_open_ms` 660 and `cancel.slam_open_ms` 800 (the blows'
+  ends);
+- `buffer.next_blow_ms` 0;
+- `aim.chest_max_deg` and `aim.neck_max_deg` 0;
+- each `locomotion` lean 0.
