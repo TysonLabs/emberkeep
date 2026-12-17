@@ -31,7 +31,7 @@ func noRollSamples() map[string][]float64 {
 			// Added after the samples were recorded (#235).
 		case m.Act != nil || m.Stance != nil:
 			clips = append(clips, n)
-		case !m.Through && !m.Then.Ready && !m.Then.Swim && m.Next == nil:
+		case !m.Through && !m.Then.Ready && !m.Then.Swim && m.Next == nil && m.Script == nil: // the scripts are since #235
 			bases = append(bases, n)
 		}
 	}

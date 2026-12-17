@@ -354,3 +354,21 @@ func Tuned() *Fluidity {
 // Use puts values in use, as a game or the playground does when design's
 // -data folder has a fluidity.json. nil goes back to the built-in ones.
 func Use(f *Fluidity) { tuned.Store(f) }
+
+// Leans gives the locomotion block as the animator takes it (pose.Leans).
+func (f *Fluidity) Leans() pose.Leans {
+	l := f.Locomotion
+	return pose.Leans{
+		StartDeg: l.LeanStartDeg, StopDeg: l.LeanStopDeg, SideDeg: l.LeanSideDeg,
+		BuildMS: l.LeanBuildMS, EaseMS: l.LeanEaseMS,
+		StopMS: l.StopLeanMS, StopSettleMS: l.StopSettleMS,
+		CombatRunDeg: l.CombatRunLeanDeg,
+		LandSettleMS: l.LandSettleMS,
+		RollSettleMS: l.RollSettleMS, RollKneeDeg: l.RollSettleKneeDeg,
+	}
+}
+
+// TunedLeans gives the leans in use, from Tuned. The game and the
+// playground give it to pose.LeansFrom, so every body takes the values a
+// -data reload puts in use.
+func TunedLeans() pose.Leans { return Tuned().Leans() }
