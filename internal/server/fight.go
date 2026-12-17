@@ -133,7 +133,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 		return
 	}
 	p.blows = append(p.blows, blow{skill: skill, yaw: r.Yaw, lands: s.now + skill.Act.HitTime()})
-	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill})
+	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Seed: r.Seed})
 }
 
 // Tick lets time pass on the server: dt seconds since the last Tick. The

@@ -180,6 +180,7 @@ func (g *game) creatureEvent(e proto.Event) {
 		// (issue #205).
 		if b := g.beastOf(e.ID); b != nil {
 			g.glow(impact.Creature, b.shown)
+			g.attackLands(e, b)
 		}
 	case proto.Opened:
 		if b := g.beastOf(e.ID); b != nil && finite(e.At, e.Until) {
@@ -192,6 +193,49 @@ func (g *game) creatureEvent(e proto.Event) {
 	case proto.Cancelled:
 		g.cancel(e)
 	}
+}
+
+// attackLands throws up what a creature's attack throws where it lands:
+// the Sproutling's landing in the middle of its circle, the Cinderhound's
+// skid where its travel along its strip ends, sprayed back. Where it lands comes
+// from the attack's WindUp and the seed from its Landed, so every game
+// throws the same pieces. A creature's own effects are not held back in
+// its telegraph.
+func (g *game) attackLands(e proto.Landed, b *beast) {
+	if b.wind == nil || b.wind.ended || !finite(e.At) {
+		return
+	}
+	var tg *telegraph.Telegraph
+	for i := len(g.warnings) - 1; i >= 0; i-- {
+		if g.warnings[i].id == e.ID {
+			tg = &g.warnings[i].t
+			break
+		}
+	}
+	if tg == nil {
+		return
+	}
+	a := b.wind.attack
+	h := impact.Hit{Seed: attackSeed(g.at.realm, e.ID, a.ID, e.At), Facing: float64(tg.Facing)}
+	at := [3]float64{float64(tg.At[0]), float64(tg.At[1]), float64(tg.At[2])}
+	switch a.ID {
+	case proto.SeedlingHop:
+		h.Move = impact.MoveSproutlingLand
+	case proto.EmberLunge:
+		h.Move = impact.MoveCinderhoundSkid
+		// It skids where its travel ends, along the strip.
+		c, s := math.Cos(h.Facing), math.Sin(h.Facing)
+		l := 0.0
+		if len(a.Path) > 0 {
+			l = a.Path[len(a.Path)-1].Forward
+		}
+		at = [3]float64{at[0] + c*l, at[1], at[2] + s*l}
+	default:
+		return // the Brambleback's roll waits for wave 4
+	}
+	h.At, h.From = at, at
+	h.Ground = g.groundNear(at[1])
+	g.thrown.Emit(h)
 }
 
 // beastOf gives the creature with a thing's number, or nil.

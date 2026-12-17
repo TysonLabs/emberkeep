@@ -115,7 +115,11 @@ func TestTheHitIsSeenOnItsFrame(t *testing.T) {
 				t.Error("the slam threw up no ground")
 			}
 			want := groundColour(world.Grass)
-			for _, col := range on.thrown.PieceColours() {
+			for _, pc := range on.thrown.Pieces() {
+				if pc.Kind != "debris" {
+					continue
+				}
+				col := pc.Colour
 				got := [3]float32{float32(col.R) / 255, float32(col.G) / 255, float32(col.B) / 255}
 				if math.Abs(float64(got[0]-want[0])) > 0.25 || math.Abs(float64(got[1]-want[1])) > 0.25 {
 					t.Errorf("a piece of grass is %v, the grass is %v", col, want)
@@ -136,13 +140,16 @@ func TestTheHitIsSeenOnItsFrame(t *testing.T) {
 	}
 }
 
-// The game's Effects.Draw must come before its translucent ground shape,
-// or the lower flash and cracks fail the depth test and disappear.
-func TestThePreviewDrawsEffectsBeforeTheGroundShape(t *testing.T) {
+// The preview draws in the game's order: the cracks and the flash before
+// the translucent ground shape, or they fail the depth test and
+// disappear; what is thrown up after it; an enemy's telegraph last, over
+// everything (spec section 4).
+func TestThePreviewDrawsTheLayersInTheGamesOrder(t *testing.T) {
 	var order []string
-	drawPreviewLayers(func() { order = append(order, "effects") }, func() { order = append(order, "shape") })
-	if strings.Join(order, ",") != "effects,shape" {
-		t.Errorf("the preview drew %v, want effects before the shape", order)
+	note := func(s string) func() { return func() { order = append(order, s) } }
+	drawPreviewLayers(note("cracks"), note("flash"), note("shape"), note("thrown"), note("telegraph"))
+	if strings.Join(order, ",") != "cracks,flash,shape,thrown,telegraph" {
+		t.Errorf("the preview drew %v", order)
 	}
 }
 

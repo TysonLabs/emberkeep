@@ -77,8 +77,9 @@ func TestTheOthersSeeAStanceAndABlow(t *testing.T) {
 	if got := heard(s, bob.who); len(got) != 0 {
 		t.Errorf("a stance that did not change was told: %v", got)
 	}
-	s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0})
-	if got := heard(s, bob.who); len(got) != 1 || got[0] != (proto.Blow{Who: ann.who, Skill: 1}) {
+	// The striker's seed is passed on, so both games throw the same pieces.
+	s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0, Seed: 123456789})
+	if got := heard(s, bob.who); len(got) != 1 || got[0] != (proto.Blow{Who: ann.who, Skill: 1, Seed: 123456789}) {
 		t.Errorf("Bob heard %v", got)
 	}
 	if got := heard(s, ann.who); len(got) != 0 {

@@ -96,8 +96,6 @@ func tuneRows(s *tunables) []setting {
 			setting{group: g, name: "hold ms", hi: 300, num: func(s *tunables) *float64 { return &of(s).HoldMS }},
 			setting{group: g, name: "shake px", hi: 20, num: func(s *tunables) *float64 { return &of(s).ShakePX }},
 			setting{group: g, name: "shake ms", hi: 600, num: func(s *tunables) *float64 { return &of(s).ShakeMS }},
-			setting{group: g, name: "pieces", hi: 40, whole: true, count: func(s *tunables) *int { return &of(s).Pieces }},
-			setting{group: g, name: "puffs", hi: 16, whole: true, count: func(s *tunables) *int { return &of(s).Puffs }},
 			setting{group: g, name: "flash ms", hi: 600, num: func(s *tunables) *float64 { return &of(s).FlashMS }},
 		)
 	}
@@ -110,32 +108,6 @@ func tuneRows(s *tunables) []setting {
 	c := func(group, name string, p func(*tunables) *string) {
 		rows = append(rows, setting{group: group, name: name, colour: true, text: p})
 	}
-	f("debris", "life ms", 2000, func(s *tunables) *float64 { return &s.FX.Debris.LifeMS })
-	f("debris", "whole ms", 2000, func(s *tunables) *float64 { return &s.FX.Debris.WholeMS })
-	f("debris", "gravity", 60, func(s *tunables) *float64 { return &s.FX.Debris.Gravity })
-	f("debris", "out least", 12, func(s *tunables) *float64 { return &s.FX.Debris.OutBlocksS[0] })
-	f("debris", "out most", 12, func(s *tunables) *float64 { return &s.FX.Debris.OutBlocksS[1] })
-	f("debris", "up least", 12, func(s *tunables) *float64 { return &s.FX.Debris.UpBlocksS[0] })
-	f("debris", "up most", 12, func(s *tunables) *float64 { return &s.FX.Debris.UpBlocksS[1] })
-	f("debris", "spread rad", math.Pi, func(s *tunables) *float64 { return &s.FX.Debris.SpreadRadians })
-	for i := range s.FX.Debris.SizesBlocks {
-		f("debris", fmt.Sprintf("size %d", i+1), 1, func(s *tunables) *float64 {
-			if i >= len(s.FX.Debris.SizesBlocks) {
-				return new(float64) // the list was made shorter by undo or a read
-			}
-			return &s.FX.Debris.SizesBlocks[i]
-		})
-	}
-	f("debris", "spin turns/s", 6, func(s *tunables) *float64 { return &s.FX.Debris.SpinTurnsS })
-	f("debris", "bounce", 1, func(s *tunables) *float64 { return &s.FX.Debris.BounceShare })
-	f("debris", "edge shade", 1, func(s *tunables) *float64 { return &s.FX.Debris.EdgeShade })
-	n("debris", "most", 1, 256, func(s *tunables) *int { return &s.FX.Debris.Most })
-	f("dust", "life ms", 2000, func(s *tunables) *float64 { return &s.FX.Dust.LifeMS })
-	f("dust", "rise blocks", 2, func(s *tunables) *float64 { return &s.FX.Dust.RiseBlocks })
-	f("dust", "size start", 3, func(s *tunables) *float64 { return &s.FX.Dust.SizeBlocks[0] })
-	f("dust", "size end", 3, func(s *tunables) *float64 { return &s.FX.Dust.SizeBlocks[1] })
-	f("dust", "spread blocks", 3, func(s *tunables) *float64 { return &s.FX.Dust.SpreadBlocks })
-	n("dust", "most", 1, 128, func(s *tunables) *int { return &s.FX.Dust.Most })
 	f("flash", "opacity", 1, func(s *tunables) *float64 { return &s.FX.Flash.Opacity })
 	c("flash", "colour", func(s *tunables) *string { return &s.FX.Flash.Colour })
 	n("cracks", "blocks", 0, 24, func(s *tunables) *int { return &s.FX.Cracks.Blocks })
@@ -183,18 +155,6 @@ func tuneRows(s *tunables) []setting {
 	n("crack depth (vfx)", "stage 1 most parts", 0, 8, func(s *tunables) *int { return &s.VFX.CrackDepth.Stage1MostParts })
 	n("crack depth (vfx)", "stage 2 most parts", 0, 8, func(s *tunables) *int { return &s.VFX.CrackDepth.Stage2MostParts })
 	f("crack depth (vfx)", "lift blocks", 0.1, func(s *tunables) *float64 { return &s.VFX.CrackDepth.LiftBlocks })
-	for _, q := range []struct {
-		name string
-		of   func(*tunables) *impact.QualityCaps
-	}{
-		{"low", func(s *tunables) *impact.QualityCaps { return &s.VFX.Quality.Low }},
-		{"off", func(s *tunables) *impact.QualityCaps { return &s.VFX.Quality.Off }},
-	} {
-		of, g := q.of, "quality "+q.name+" (vfx)"
-		n(g, "debris per hit", 0, 64, func(s *tunables) *int { return &of(s).DebrisPerHitMost })
-		n(g, "debris at once", 0, 256, func(s *tunables) *int { return &of(s).DebrisMost })
-		n(g, "dust at once", 0, 128, func(s *tunables) *int { return &of(s).DustMost })
-	}
 	for _, side := range []string{"right", "left"} {
 		left := side == "left"
 		for _, fl := range viewmodel.Fields {
@@ -282,7 +242,6 @@ func tunedNow() tunables {
 
 // cloneTunables copies settings, sharing nothing.
 func cloneTunables(t tunables) tunables {
-	t.FX.Debris.SizesBlocks = append([]float64(nil), t.FX.Debris.SizesBlocks...)
 	return t
 }
 

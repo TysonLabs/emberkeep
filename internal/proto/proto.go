@@ -11,8 +11,8 @@ package proto
 import "github.com/TysonLabs/emberkeep/internal/world"
 
 // Version is the version of these messages. A client and a server must
-// have the same one.
-const Version = 4
+// have the same one. Version 5 (#204) added Seed to Strike and Blow.
+const Version = 5
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -77,6 +77,11 @@ type Stance struct {
 type Strike struct {
 	Skill int     // the place of the skill in the weapon: 0 is the basic attack
 	Yaw   float64 // the way the body faces, in radians
+	// Seed scatters what the blow throws up: the pieces of the ground,
+	// the dust and the sparks. The striker picks it; the server passes it
+	// on in Blow, so every game throws the same pieces. It is for the eye
+	// only and changes nothing the server decides.
+	Seed uint32
 }
 
 // The worlds of a server.
@@ -171,7 +176,8 @@ type Stanced struct {
 // Blow says that another player starts a blow.
 type Blow struct {
 	Who   int
-	Skill int // as in Strike
+	Skill int    // as in Strike
+	Seed  uint32 // as in Strike: the striker's
 }
 
 // The kinds of thing.

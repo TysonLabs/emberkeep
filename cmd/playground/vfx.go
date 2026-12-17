@@ -34,13 +34,18 @@ type effect struct {
 // takes its name off comingEffects.
 var effects = []effect{
 	{name: "swing", motion: "slash", effects: true,
-		about: "the basic attack: a light hit on the dummy, its flash, rock and dust, the hold and the shake"},
+		about: "the basic attack: the blade tip's chip in the ground (8 pieces and the ground's extras), a light hit on the dummy, its flash, rock and dust, the hold and the shake"},
 	{name: "slam", motion: "slam", effects: true,
-		about: "the shield slam: a heavy hit, felt in the ground: debris, dust, the flash and cracks over its shape"},
+		about: "the shield slam: a heavy hit, felt in the ground: 30 pieces, the ground's extras, the flash and cracks over its shape"},
 	{name: "lunge", model: "Cinderhound", motion: "attack", telegraph: true,
-		about: "the Cinderhound's Ember Lunge with its ground telegraph (its only effect so far)"},
+		about: "the Cinderhound's Ember Lunge with its ground telegraph and the 12 pieces of its skid"},
 	{name: "sproutling-land", model: "Sproutling", motion: "attack", telegraph: true,
-		about: "the Sproutling's hop and landing with its ground telegraph (its only effect so far)"},
+		about: "the Sproutling's hop and landing with its ground telegraph and the 10 pieces of its landing"},
+}
+
+func init() {
+	registerEffect(effect{name: "dodge", motion: "roll", effects: true,
+		about: "the dodge roll: 3 puffs behind the feet at its start, 2 at its feet at its end, in the ground's colour"})
 }
 
 // comingEffects are effects the design names (spec section 12) that are

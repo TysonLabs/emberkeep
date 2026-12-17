@@ -104,6 +104,9 @@ func (p *Player) Rolling() float64 {
 	return math.Max(1e-9, 1-p.rolling/rollTime)
 }
 
+// RollDir gives the way the last dodge roll went over the ground, x and z.
+func (p *Player) RollDir() [2]float64 { return p.rollDir }
+
 // Input is what the player asks for during one tick.
 type Input struct {
 	Forward, Right float64 // -1 to 1 each

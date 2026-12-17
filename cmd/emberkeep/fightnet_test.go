@@ -30,8 +30,8 @@ func TestTheServerIsToldOfTheStanceAndTheBlows(t *testing.T) {
 	g.changeMode()
 	want := []proto.Request{
 		proto.Stance{Fighting: true},
-		proto.Strike{Skill: 0, Yaw: 1.25},
-		proto.Strike{Skill: 1, Yaw: 1.25},
+		proto.Strike{Skill: 0, Yaw: 1.25, Seed: blowSeed(proto.Land, me, 0, 1)},
+		proto.Strike{Skill: 1, Yaw: 1.25, Seed: blowSeed(proto.Land, me, 1, 2)},
 		proto.Stance{Fighting: false},
 	}
 	if !reflect.DeepEqual(link.asked, want) {

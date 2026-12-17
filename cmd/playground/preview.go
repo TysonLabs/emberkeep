@@ -8,9 +8,12 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -30,6 +33,12 @@ type preview struct {
 	noshake bool          // no shake, but the hit-stop still holds (-noshake)
 	block   world.BlockID // the ground
 	seed    uint32        // scatters the debris: the same seed throws the same pieces (-seed)
+	// dangerNow is the time on the danger telegraph's clock at a hit.
+	dangerNow float64
+	// danger lays a Cinderhound's Ember Lunge telegraph across the hit
+	// (-telegraph with a player's effect), to check that what the hit
+	// throws up keeps out of its way.
+	danger bool
 }
 
 // shakes says whether the view shakes when a blow lands.
@@ -44,6 +53,9 @@ func (p preview) describe() string {
 	}
 	if p.seed != 0 {
 		s += fmt.Sprintf(", seed %d", p.seed)
+	}
+	if p.danger {
+		s += ", under a Cinderhound's telegraph"
 	}
 	if p.reduced {
 		s += ", reduced motion"
@@ -141,23 +153,67 @@ func (p preview) colour() rl.Color {
 	return atlas.Average(p.block.Tile(world.FaceTop))
 }
 
-// land shows a blow landing, in the moment it lands, as the game does.
+// hit gives what every game knows of a hit of a move in the preview: the
+// character at the middle of the stage facing +X, on the chosen ground,
+// seeded from -seed and the move.
+func (p preview) hit(m impact.Move, at [3]float64) impact.Hit {
+	b := p.block
+	h := impact.Hit{Move: m, Seed: impact.HitSeed(int64(p.seed), int64(m)), At: at,
+		Ground: func(float64, float64) world.BlockID { return b }}
+	if p.danger {
+		tg := dangerTelegraph()
+		h.Danger = func(x, z float64) bool { return tg.Covers(p.dangerNow, x, z) }
+	}
+	return h
+}
+
+// land shows a blow landing, in the moment it lands, as the game does: a
+// slam in the ground, a swing's blade tip chipping it, and the hit on the
+// dummy if the blow reaches it.
 func (p preview) land(mo *moment, act *pose.Action) {
+	p.dangerNow = act.HitTime()
+	if !heavy(act) {
+		mo.thrown.Emit(p.hit(impact.MoveSwing, [3]float64{}))
+	}
 	for _, k := range p.kicks(act) {
 		if !p.reduced {
 			mo.felt.Kick(k)
 		}
 		if k == impact.Ground {
-			c := p.colour()
 			shape := p.shape(act, act.HitTime())
-			mo.thrown.Throw(k, shape, [3]float64{}, func([3]float32) rl.Color { return c })
+			h := p.hit(impact.MoveSlam, shapeMiddle(shape))
+			h.Shape = shape
+			mo.thrown.Slam(h)
 			mo.glows.Light(k, shapeMiddle(shape))
 			continue
 		}
 		mo.glows.Light(k, dummyAt)
-		mo.thrown.Dust(dummyAt, impact.Throws[k].Puffs)
+		m := impact.MoveSwingTarget
+		if k == impact.Heavy {
+			m = impact.MoveSlamTarget
+		}
+		mo.thrown.Emit(p.hit(m, dummyAt))
 		mo.struck = 0
 	}
+}
+
+// dodge shows the puffs of a dodge roll: at its start behind the feet, at
+// its end at them. The roll goes along +X.
+func (p preview) dodge(mo *moment, start bool) {
+	m := impact.MoveDodgeEnd
+	if start {
+		m = impact.MoveDodgeStart
+	}
+	mo.thrown.Emit(p.hit(m, [3]float64{}))
+}
+
+// dangerTelegraph is the enemy telegraph -telegraph lays across a
+// player's hit: the Cinderhound's Ember Lunge strip, crossing the middle
+// of the slam's shape, its wind-up starting with the blow.
+func dangerTelegraph() telegraph.Telegraph {
+	a := creature.AttackNumbered(proto.EmberLunge)
+	return telegraph.Telegraph{Shape: telegraph.Shape{Form: telegraph.Rect, At: [3]float32{3, 0, -float32(a.Length) / 2},
+		Length: float32(a.Length), Width: float32(a.Width), Facing: math.Pi / 2}, WindUp: a.WindUp}
 }
 
 // shapeMiddle gives the middle of a shape on the ground, at its height,
@@ -202,22 +258,27 @@ func shook(from, at [3]float32, side, up float32) [3]float32 {
 // action under way, if any, and since how long since it started.
 func (p preview) draw(mo *moment, act *pose.Action, since float64, lens rl.Camera3D, frames *impact.Frames) {
 	impact.DrawDummy(dummyAt, dummyYaw, mo.struck)
-	drawPreviewLayers(func() {
-		mo.thrown.Draw(lens, frames)
-	}, func() {
+	drawPreviewLayers(func() { mo.thrown.DrawDecals(frames) }, mo.thrown.DrawFlashes, func() {
 		if act != nil && act.Reach > 0 {
 			p.shape(act, since).Draw()
+		}
+	}, func() { mo.thrown.DrawThrown(lens, frames) }, func() {
+		if p.danger && act != nil {
+			telegraph.Draw([]telegraph.Telegraph{dangerTelegraph()}, since)
 		}
 	})
 }
 
-// drawPreviewLayers keeps the ground effects in the same order as the
-// game: cracks and the flash first, then the translucent blow shape over
-// them. Effects.Draw documents this ordering because both sit below the
-// shape in the depth buffer.
-func drawPreviewLayers(effects, shape func()) {
-	effects()
+// drawPreviewLayers keeps the layers in the game's order (spec
+// vfx_destruction_v1.md, section 4): the cracks, the flash, the gold
+// shape of the blow, what is thrown up (which writes no depth), and an
+// enemy's telegraph over all of it.
+func drawPreviewLayers(decals, flash, shape, thrown, telegraphs func()) {
+	decals()
+	flash()
 	shape()
+	thrown()
+	telegraphs()
 }
 
 // groundColour gives the colour the stage's floor is drawn in for a block,

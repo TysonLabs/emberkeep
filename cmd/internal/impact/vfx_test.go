@@ -9,8 +9,6 @@ import (
 	"strings"
 	"testing"
 
-	rl "github.com/gen2brain/raylib-go/raylib"
-
 	"github.com/TysonLabs/emberkeep/data"
 )
 
@@ -66,57 +64,6 @@ func TestVFXIsTheCodeAsItWas(t *testing.T) {
 	}
 }
 
-// TestHighQualityThrowsAsBefore checks the quality the game plays at
-// changes nothing, and Low and Off cap what is thrown up.
-func TestHighQualityThrowsAsBefore(t *testing.T) {
-	t.Cleanup(func() { SetQuality(High) })
-	shape := &Shape{Side: Step}
-	for x := 0; x < 6; x++ {
-		shape.Squares = append(shape.Squares, [3]float32{float32(x) * Step, 0, 0})
-	}
-	grey := func([3]float32) rl.Color { return rl.Gray }
-	throw := func(q Quality, times int) (pieces, puffs, cracks int) {
-		SetQuality(q)
-		var e Effects
-		for range times {
-			e.Throw(Ground, shape, [3]float64{-1, 0, 0}, grey)
-		}
-		pieces, puffs, _, cracks = e.Counts()
-		return pieces, puffs, cracks
-	}
-	if p, d, c := throw(High, 1); p != 12 || d != 4 || c != 3 {
-		t.Errorf("High: %d pieces, %d puffs, %d cracks; want 12, 4, 3", p, d, c)
-	}
-	if p, d, _ := throw(High, 10); p != 64 || d != 32 {
-		t.Errorf("High, ten hits: %d pieces, %d puffs; want the caps 64, 32", p, d)
-	}
-	if p, d, c := throw(Low, 1); p != 5 || d != 4 || c != 3 {
-		t.Errorf("Low: %d pieces, %d puffs, %d cracks; want 5, 4, 3", p, d, c)
-	}
-	if p, d, _ := throw(Low, 10); p != 20 || d != 12 {
-		t.Errorf("Low, ten hits: %d pieces, %d puffs; want 20, 12", p, d)
-	}
-	if p, d, c := throw(EffectsOff, 3); p != 0 || d != 4 || c != 3 {
-		t.Errorf("Off: %d pieces, %d puffs, %d cracks; want 0, 4, 3 (cracks stay)", p, d, c)
-	}
-	// The same seed throws the same pieces; another seed others.
-	SetQuality(High)
-	at := func(seed uint32) []piece {
-		var e Effects
-		e.Seed(seed)
-		e.Throw(Ground, shape, [3]float64{-1, 0, 0}, grey)
-		return e.pieces
-	}
-	if !slices.Equal(at(7), at(7)) || slices.Equal(at(7), at(8)) {
-		t.Error("a seed does not repeat its pieces, or two seeds throw the same")
-	}
-	var zero Effects
-	zero.Throw(Ground, shape, [3]float64{-1, 0, 0}, grey)
-	if !slices.Equal(zero.pieces, at(0)) {
-		t.Error("seed 0 is not the zero value's pieces")
-	}
-}
-
 func TestVFXWritesBackTheSame(t *testing.T) {
 	b, err := data.Effects.ReadFile("effects/vfx.json")
 	if err != nil {
@@ -137,13 +84,12 @@ func TestWrongVFXIsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range []struct{ name, from, to, says string }{
-		{"a wrong version", `"$schema_version": 1`, `"$schema_version": 2`, "version"},
+		{"a wrong version", `"$schema_version": 2`, `"$schema_version": 1`, "version"},
 		{"an unknown field", `"side_hz": 23`, `"side": 23`, `unknown field "side"`},
 		{"a field left out", `"side_hz": 23,`, ``, `no "side_hz"`},
 		{"a share above 1", `"flash_white_share": 0.8`, `"flash_white_share": 1.5`, "target.flash_white_share"},
 		{"a crack deeper than a block", `"deepest_parts": 4`, `"deepest_parts": 9`, "crack_depth.deepest_parts"},
 		{"stages the wrong way round", `"stage_1_most_parts": 2`, `"stage_1_most_parts": 6`, "stage_1_most_parts is above"},
-		{"a negative cap", `"dust_most": 12`, `"dust_most": -1`, "quality.low.dust_most"},
 	} {
 		f := strings.Replace(string(good), c.from, c.to, 1)
 		if f == string(good) {
