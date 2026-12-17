@@ -274,10 +274,24 @@ func attackTimeNamed(a *creature.Attack, asked string) (float64, string, error) 
 	if !ok || ms < 0 {
 		return 0, "", fmt.Errorf("-at %q: give a moment by name (%s) or a time in ms from 0", asked, strings.Join(attackMoments, ", "))
 	}
-	if t := ms / 1000; t <= a.RecoverEnd+nearly {
+	if t := ms / 1000; t <= attackLasts(a)+nearly {
 		return t, "", nil
 	}
-	return 0, "", fmt.Errorf("-at %s: the %s plays for %d ms", asked, a.Name, int(math.Round(a.RecoverEnd*1000)))
+	return 0, "", fmt.Errorf("-at %s: the %s plays for %d ms", asked, a.Name, int(math.Round(attackLasts(a)*1000)))
+}
+
+// attackLasts is how long an attack can be looked at, in seconds: to the
+// end of its recovery, or for the Ember Lunge until its scorch is gone,
+// and 2 s more, so its fade and its end can be seen (#204). Each part of
+// the scorch stays and then fades from when it is laid; the last is laid
+// at the hit.
+func attackLasts(a *creature.Attack) float64 {
+	l := a.RecoverEnd
+	if a.ID == proto.EmberLunge {
+		sc := impact.TunedMarks().Scorch
+		l = math.Max(l, a.WindUp+(sc.StayMS+sc.FadeMS)/1000+2)
+	}
+	return l
 }
 
 // attackPart names the part of an attack at t: the wind-up, the travel
