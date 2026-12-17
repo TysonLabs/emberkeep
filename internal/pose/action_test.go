@@ -6,7 +6,7 @@ import (
 )
 
 func TestEveryActionIsWellMade(t *testing.T) {
-	if len(Actions) != 6 {
+	if len(Actions) != 7 {
 		t.Fatalf("%d actions", len(Actions))
 	}
 	for name, a := range Actions {

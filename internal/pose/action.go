@@ -203,7 +203,7 @@ func (a *Animator) Start(act *Action) bool {
 		if a.fade.from == a.tucked {
 			a.fade.from = nil
 		}
-		a.tucked, a.tuckW, a.tuckFor = nil, 0, 0
+		a.tucked, a.tuckW, a.tuckFor, a.endTuck = nil, 0, 0, false
 	}
 	a.fadeInto(act)
 	a.act, a.actAt = act, 0
@@ -218,6 +218,48 @@ func (a *Animator) Stop() {
 		a.fadeOut(a.act, math.Min(a.actAt, a.act.Length()))
 	}
 	a.act, a.actAt = nil, 0
+}
+
+// StartOver is Start with a crossfade of its own, in seconds, in place of
+// the blending file's: the one-button combo (#235) blends from one blow
+// into the next over its own time. A tool's time (SetFade) still wins.
+func (a *Animator) StartOver(act *Action, seconds float64) bool {
+	return a.withFade(seconds, func() bool { return a.Start(act) })
+}
+
+// StopOver is Stop with a crossfade of its own, in seconds: a
+// late-recovery move cancel (#235) blends the upper body from the blow to
+// what is under it over its own time.
+func (a *Animator) StopOver(seconds float64) {
+	a.withFade(seconds, func() bool { a.Stop(); return true })
+}
+
+// withFade runs do with every crossfade taking seconds, unless a tool set
+// a time of its own.
+func (a *Animator) withFade(seconds float64, do func() bool) bool {
+	if a.fadeOwn || !(seconds >= 0) || math.IsInf(seconds, 0) {
+		return do()
+	}
+	a.fadeOwn, a.fadeOver = true, seconds
+	defer func() { a.fadeOwn, a.fadeOver = false, 0 }()
+	return do()
+}
+
+// EndTucked ends an action a dodge roll has taken over (Tucked), so its
+// timer holds nothing more: a roll in the late-recovery window (#235). It
+// ends once the roll has taken it over wholly, within the crossfade to
+// the roll (80 ms), so the body blends to the roll exactly as before and
+// never shows the action again. It does nothing to an action not tucked.
+func (a *Animator) EndTucked() {
+	if !a.Tucked() {
+		return
+	}
+	if a.tuckW < 1 {
+		a.endTuck = true
+		return
+	}
+	a.act, a.actAt, a.fade = nil, 0, fade{}
+	a.tucked, a.tuckW, a.tuckFor, a.endTuck = nil, 0, 0, false
 }
 
 // Held says whether a clip that holds (Action.Hold) has ended and holds
@@ -474,10 +516,16 @@ func (a *Animator) UnderStance() Pose {
 // starts (see clipfile.go); what each hits is set here, in the code, as
 // issue #131 keeps the hit shapes out of the files.
 var (
-	Slash  = &Action{Name: "slash", Reach: 3.0, Arc: 65 * math.Pi / 180, Armed: true}  // 4.5 blocks with the arming sword
-	Chop   = &Action{Name: "chop", Reach: 2.5, Arc: 25 * math.Pi / 180, Armed: true}   // 4.0 blocks with the arming sword
-	Thrust = &Action{Name: "thrust", Reach: 3.5, Arc: 15 * math.Pi / 180, Armed: true} // 5.0 blocks with the arming sword
-	Block  = &Action{Name: "block"}
+	Slash = &Action{Name: "slash", Reach: 3.0, Arc: 65 * math.Pi / 180, Armed: true} // 4.5 blocks with the arming sword
+	// SlashBack is the backhand that follows the slash in the one-button
+	// combo (#235). Until it is tested it reaches as the slash does. Its
+	// clip, slash-back.json, is design's phase 2 draft, third person only:
+	// a data folder without one plays the slash's clip in its place
+	// (standIns).
+	SlashBack = &Action{Name: "slash-back", Reach: 3.0, Arc: 65 * math.Pi / 180, Armed: true}
+	Chop      = &Action{Name: "chop", Reach: 2.5, Arc: 25 * math.Pi / 180, Armed: true}   // 4.0 blocks with the arming sword
+	Thrust    = &Action{Name: "thrust", Reach: 3.5, Arc: 15 * math.Pi / 180, Armed: true} // 5.0 blocks with the arming sword
+	Block     = &Action{Name: "block"}
 	// Slam drives the shield forward. It is the shield's own blow: the
 	// length of the weapon in the other hand adds nothing to its reach. It
 	// hits a straight strip of ground in front, 6 blocks long and 3 wide.
@@ -486,7 +534,7 @@ var (
 )
 
 // Actions are the actions by name.
-var Actions = map[string]*Action{"slash": Slash, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast}
+var Actions = map[string]*Action{"slash": Slash, "slash-back": SlashBack, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast}
 
 // Ready is the fighting stance: the sword up and the shield in front,
 // held while the body is in fighting mode (Input.Ready). Its keys come

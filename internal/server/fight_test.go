@@ -294,3 +294,58 @@ func TestADummyIsWholeAgain(t *testing.T) {
 		t.Error("a blow made the world need saving")
 	}
 }
+
+// slash-back (#235): the combo step changes only the clip, so the hit's
+// moment is slash-back's own clip's; its harm is the swing's. Others are
+// told the step. A step that is not 0 or 1, or a skill's blow at step 1,
+// is no blow.
+func TestSlashBackLandsAtItsClipsMoment(t *testing.T) {
+	s, ann, bob, dummy := fight(t)
+	// A slash-back that hits later than the slash, so the moment is seen
+	// to come from its own clip.
+	was := *pose.SlashBack
+	t.Cleanup(func() { *pose.SlashBack = was })
+	pose.SlashBack.Hit = pose.SlashBack.WindUp + pose.SlashBack.Strike - 0.001
+	if pose.SlashBack.HitTime()-pose.Slash.HitTime() < 0.02 {
+		t.Fatal("the test's slash-back does not hit later than the slash")
+	}
+	s.Handle(ann.who, proto.Strike{Skill: 0, Combo: 1, Yaw: 0, Seed: 5})
+	if got := heard(s, bob.who); len(got) != 1 || got[0] != (proto.Blow{Who: ann.who, Skill: 0, Combo: 1, Seed: 5}) {
+		t.Fatalf("Bob heard %v", got)
+	}
+	s.Tick(pose.Slash.HitTime() + 0.005)
+	if got := heard(s, ann.who); len(got) != 0 {
+		t.Fatalf("slash-back landed at the slash's moment: %v", got)
+	}
+	s.Tick(pose.SlashBack.HitTime() - pose.Slash.HitTime())
+	swing := combat.SwordAndShield.Basic
+	want := proto.Hurt{ID: dummy, By: ann.who, Harm: swing.Harm, Health: dummyHealth - swing.Harm}
+	if got := heard(s, ann.who); len(got) != 1 || got[0] != want {
+		t.Errorf("slash-back landed %v, want %v", got, want)
+	}
+	heard(s, bob.who)
+	for name, r := range map[string]proto.Strike{
+		"a skill at step 1": {Skill: 1, Combo: 1}, "step 2": {Combo: 2}, "step -1": {Combo: -1},
+	} {
+		s.Handle(ann.who, r)
+		if got := heard(s, bob.who); len(got) != 0 {
+			t.Errorf("%s was passed on: %v", name, got)
+		}
+	}
+}
+
+// The aim (protocol 6) is passed on with where a player is; an aim that
+// is no number is refused with the rest of the Moved.
+func TestTheAimIsPassedOn(t *testing.T) {
+	s, ann, bob, _ := fight(t)
+	at := ann.welcome.At
+	s.Handle(ann.who, proto.Moved{Pos: at, Yaw: 1, Aim: 1.5})
+	got := s.Events(bob.who)
+	if len(got) != 1 || got[0] != (proto.Player{Who: ann.who, Name: "Ann", Pos: at, Yaw: 1, Aim: 1.5}) {
+		t.Errorf("Bob heard %v", got)
+	}
+	s.Handle(ann.who, proto.Moved{Pos: at, Yaw: 1, Aim: math.NaN()})
+	if got := s.Events(bob.who); len(got) != 0 {
+		t.Errorf("an aim that is no number was passed on: %v", got)
+	}
+}

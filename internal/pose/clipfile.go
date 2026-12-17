@@ -418,6 +418,17 @@ func LoadClips(fsys fs.FS) (map[string]*Action, error) {
 		}
 		out[a.Name] = a
 	}
+	for name, in := range standIns {
+		if out[name] == nil && out[in] != nil {
+			c := *out[in]
+			c.Name = name
+			// A stand-in is an editable clip of its own in the playground.
+			// Do not let edits to it change the clip it began as.
+			c.Keys = append([]Key(nil), c.Keys...)
+			c.FP = append([]Key(nil), c.FP...)
+			out[name] = &c
+		}
+	}
 	for name := range Clips() {
 		if out[name] == nil {
 			return nil, fmt.Errorf("no clip file for %s: it is %s.json", name, name)
@@ -425,6 +436,11 @@ func LoadClips(fsys fs.FS) (map[string]*Action, error) {
 	}
 	return out, nil
 }
+
+// standIns are the built-in actions a folder of clips may leave out, and
+// the clip that plays in place of each: a data folder made before
+// slash-back.json (#235) plays the slash as slash-back.
+var standIns = map[string]string{"slash-back": "slash"}
 
 // CheckMoveName says why a new movement may not be called name, or nil:
 // the name is not a built-in clip's or a movement of the code's, and is

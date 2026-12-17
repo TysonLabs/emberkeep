@@ -230,6 +230,13 @@ type game struct {
 	stats  stats          // what the player has done, this game
 	menu   gameMenu       // the game menu Esc opens
 	blow   int            // the skill of the player's last blow: 0 the swing
+	// step is the combo step of the last basic attack (#235): 0 the
+	// slash, 1 slash-back. chain is the press of the attack button kept
+	// for when the blow going ends, and moveWas the movement keys of the
+	// last frame, for the late-recovery move cancel.
+	step    int
+	chain   combat.Chain
+	moveWas [2]float64
 	// strikes counts the blows the player has started, and blowSeed is
 	// the seed of the last: it scatters what the blow throws up, and is
 	// sent with it so other games throw the same (#204). dodges counts
@@ -612,6 +619,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	} else {
 		g.swing = 0
 	}
+	g.moveCancel([2]float64{float64(forward), float64(right)})
 	turnedBy := g.cam.Yaw - float32(g.swing) - g.facing
 	g.facing = g.cam.Yaw - float32(g.swing)
 
@@ -721,6 +729,9 @@ func (g *game) animate(dt float64) {
 	// the ground, unfelt. A blow a dodge roll took over before its hit
 	// lands nothing: no hold, no shake, no pieces, no light (#202). The
 	// server cancels it too (Roll).
+	if g.downed() {
+		g.chain.Clear() // a player who is down keeps no press
+	}
 	act, _, _, was := g.anim.Acting()
 	g.anim.Advance(in, g.impact.Pass(dt))
 	if _, _, _, now := g.anim.Acting(); act != nil && act.Lands(was, now) && g.mode == fighting && !g.flying && !g.anim.Tucked() {
@@ -735,6 +746,7 @@ func (g *game) animate(dt float64) {
 			g.swingLands(g.blowSeed, g.player.Pos, g.turned, g.ownBody())
 		}
 	}
+	g.releaseKept()
 	g.thrown.Pass(dt)
 }
 

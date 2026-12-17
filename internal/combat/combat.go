@@ -29,7 +29,27 @@ type Weapon struct {
 	Name   string
 	Length float64 // how far the weapon reaches past the hand, in blocks
 	Basic  Skill
+	// Back is the basic attack's second blow in the one-button combo
+	// (#235): slash-back after the slash. Its harm, reach and shape are
+	// the basic attack's; only its clip differs. A weapon with no combo
+	// has none (a nil Act).
+	Back   Skill
 	Skills []Skill
+}
+
+// Blow gives the skill of a blow, by its place (as Pick) and its combo
+// step: the basic attack at StepSlashBack is Back. It gives nil for a
+// place the weapon does not have, a step that is not StepSlash or
+// StepSlashBack, and a skill's blow at StepSlashBack: only the basic
+// attack chains.
+func (w *Weapon) Blow(n, step int) *Skill {
+	switch {
+	case step == StepSlash:
+		return w.Pick(n)
+	case step != StepSlashBack || n != 0 || w == nil || w.Back.Act == nil:
+		return nil
+	}
+	return &w.Back
 }
 
 // Pick gives a skill by its place: 0 is the basic attack, and the skills
@@ -52,6 +72,7 @@ var SwordAndShield = &Weapon{
 	Name:   "Sword and shield",
 	Length: 1.5, // the arming sword: a test in the figure package holds the two together
 	Basic:  Skill{Name: "Swing", Note: "A sweep of the sword in front of you.", Act: pose.Slash, Harm: 10},
+	Back:   Skill{Name: "Swing", Note: "A sweep of the sword back across, after a swing.", Act: pose.SlashBack, Harm: 10},
 	Skills: []Skill{
 		{Name: "Shield slam", Note: "Drive the shield into what stands in front of you.", Act: pose.Slam, Wait: 6, Harm: 25},
 	},
@@ -160,14 +181,25 @@ func (f *Fighter) Click(free bool) *Skill {
 // Use is Click, and gives the place of the skill as well: 0 for the basic
 // attack. A server is told the place.
 func (f *Fighter) Use(free bool) (*Skill, int) {
+	return f.UseSkill(f.aimed, free)
+}
+
+// UseSkill uses a particular selection: 0 is the basic attack, and the
+// skills are from 1. A kept press uses the selection it had when pressed,
+// even if the player changes what is aimed before the blow can start.
+func (f *Fighter) UseSkill(n int, free bool) (*Skill, int) {
 	if f.weapon == nil || !free {
 		return nil, 0
 	}
-	if f.aimed == 0 {
+	if n == 0 {
 		return &f.weapon.Basic, 0
 	}
-	n := f.aimed
-	f.aimed = 0
+	if n < 0 || n > len(f.weapon.Skills) || f.waits[n-1] > 0 {
+		return nil, 0
+	}
+	if f.aimed == n {
+		f.aimed = 0
+	}
 	f.waits[n-1] = f.weapon.Skills[n-1].Wait
 	return &f.weapon.Skills[n-1], n
 }

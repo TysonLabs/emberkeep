@@ -6,6 +6,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -116,6 +117,9 @@ func composeMotion(o layerOptions) (string, error) {
 		fade := -1.0
 		if o.blend {
 			fade = o.blendMS / 1000
+		} else if comboPair(first.Act, next.Act) {
+			// The one-button combo (#235) blends over its own time.
+			fade = fluidity.Tuned().Combo.CrossfadeMS / 1000
 		}
 		first = first.Chain(next, fade)
 		name += " then " + o.then
@@ -126,6 +130,12 @@ func composeMotion(o layerOptions) (string, error) {
 	pose.Motions[name] = first
 	composedOptions[name] = o
 	return name, nil
+}
+
+// comboPair says two clips are the one-button combo's: the slash into
+// slash-back, or slash-back into the slash.
+func comboPair(a, b *pose.Action) bool {
+	return (a == pose.Slash && b == pose.SlashBack) || (a == pose.SlashBack && b == pose.Slash)
 }
 
 // refreshComposedMotions rebuilds the movements made by -base and -then

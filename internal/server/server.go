@@ -42,6 +42,11 @@ type Config struct {
 	SparBonus bool
 }
 
+// shown is how the other players are told where a player is.
+func (p *player) shown() proto.Player {
+	return proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw, Aim: p.aim}
+}
+
 // player is someone with land on the server, here now or not.
 type player struct {
 	number int // from 1; the hexagon of this number is theirs
@@ -50,6 +55,7 @@ type player struct {
 	here   bool
 	pos    [3]float64
 	yaw    float64
+	aim    float64       // the way they aim (protocol 6); not saved
 	out    []proto.Event // what has not been sent to them yet
 
 	fighting bool   // the weapon is out
@@ -253,6 +259,7 @@ func (s *Server) Leave(who int) {
 	// A player always comes back on the land, where they stood on it.
 	was := p.in
 	p.pos, p.yaw = p.onLand()
+	p.aim = p.yaw
 	p.in = proto.Land
 	if was == proto.Grounds {
 		s.groundsLeft()
@@ -294,12 +301,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	var e build.Edit
 	switch r := r.(type) {
 	case proto.Moved:
-		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw) || !s.heed(p, r.Pos) {
+		if !finite(r.Pos[0], r.Pos[1], r.Pos[2], r.Yaw, r.Aim) || !s.heed(p, r.Pos) {
 			return 0
 		}
-		p.prev, p.pos, p.yaw = p.pos, r.Pos, r.Yaw
+		p.prev, p.pos, p.yaw, p.aim = p.pos, r.Pos, r.Yaw, r.Aim
 		s.dirty = s.dirty || p.in == proto.Land
-		s.tell(p, proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw})
+		s.tell(p, p.shown())
 		return 0
 	case proto.Travel:
 		s.travel(p, r.To)

@@ -227,6 +227,9 @@ type Animator struct {
 	tucked  *Action
 	tuckW   float64
 	tuckFor float64
+	// endTuck ends the tucked action once the roll has taken it over
+	// wholly (EndTucked).
+	endTuck bool
 
 	readyW  float64 // 0 to 1: how far the body has gone into the Ready stance
 	readyAt float64 // seconds through the stance's loop
@@ -347,7 +350,7 @@ func (a *Animator) Advance(in Input, dt float64) {
 // (issue #202), and forgets the action once it and its fade out are over.
 func (a *Animator) advanceTuck(dt float64) {
 	if a.tucked != nil && a.act != a.tucked && a.fade.from != a.tucked {
-		a.tucked, a.tuckW, a.tuckFor = nil, 0, 0
+		a.tucked, a.tuckW, a.tuckFor, a.endTuck = nil, 0, 0, false
 	}
 	if a.dodge > 0 {
 		a.Tuck()
@@ -359,6 +362,9 @@ func (a *Animator) advanceTuck(dt float64) {
 		a.tuckW = math.Min(1, a.tuckW+dt/a.tuckFor)
 	} else {
 		a.tuckW = 1
+	}
+	if a.endTuck && a.tuckW >= 1 {
+		a.EndTucked()
 	}
 }
 

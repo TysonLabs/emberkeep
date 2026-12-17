@@ -105,9 +105,11 @@ func (s *Server) travel(p *player, to int) {
 	left := p.in
 	if to == proto.Land {
 		p.pos, p.yaw = p.left, p.leftYaw
+		p.aim = p.yaw
 	} else {
 		p.left, p.leftYaw = p.pos, p.yaw
 		p.pos, p.yaw = GroundsStart, GroundsStartYaw
+		p.aim = p.yaw
 	}
 	p.in, p.prev = to, p.pos
 	if left == proto.Grounds {

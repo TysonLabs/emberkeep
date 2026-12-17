@@ -131,3 +131,18 @@ func TestTheFootMarks(t *testing.T) {
 		t.Errorf("%q %q", marks[0].words, marks[1].words)
 	}
 }
+
+// -motion slash -then slash-back plays the one-button combo (#235): the
+// crossfade is combo.crossfade_ms, and back the same way.
+func TestTheComboPlaysWithItsCrossfade(t *testing.T) {
+	for _, pair := range [][2]string{{"slash", "slash-back"}, {"slash-back", "slash"}} {
+		name, err := composeMotion(layerOptions{motion: pair[0], then: pair[1]})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { delete(pose.Motions, name); delete(composedOptions, name) })
+		if m := pose.Motions[name]; m.Next == nil || m.Next.Act != pose.Motions[pair[1]].Act || !m.OwnFade || m.Fade != 0.1 {
+			t.Errorf("%s is %+v, want a 0.1 s crossfade", name, m)
+		}
+	}
+}
