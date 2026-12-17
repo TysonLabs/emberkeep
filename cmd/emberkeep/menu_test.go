@@ -105,7 +105,7 @@ func TestARowNotBuiltIsSkipped(t *testing.T) {
 	was := menuRow[rowSettings].works
 	menuRow[rowSettings].works = false
 	defer func() { menuRow[rowSettings].works = was }()
-	if got := nextRow(rowChallenges, 1); got != rowExit {
+	if got := nextRow(rowChallenges, 1, (&game{}).rowShown); got != rowExit {
 		t.Errorf("Down past Challenges went to row %d, want Save and Exit", got)
 	}
 	g := fighter()
@@ -194,7 +194,7 @@ func TestWhereThePlayerPlays(t *testing.T) {
 
 func TestMenuRowsShrinkToFitTheWindow(t *testing.T) {
 	for _, c := range []struct{ screen, want float32 }{{720, ui.RowHeight}, {1440, ui.RowHeight}, {640, 49.14}, {600, menuRowLeast}} {
-		if got := menuRowHeight(c.screen); !near(float64(got), float64(c.want), 0.1) {
+		if got := menuRowHeight(c.screen, menuRows-1); !near(float64(got), float64(c.want), 0.1) {
 			t.Errorf("at %v tall a row is %v, want %v", c.screen, got, c.want)
 		}
 	}
