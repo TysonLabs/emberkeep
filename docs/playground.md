@@ -356,7 +356,12 @@ be keyed (K) or dropped (Shift Backspace) first.
   third-person change moves the viewmodel. Set the joint in the
   first-person keys (0 holds it still) to clear the warning. The warning
   shows while the first-person view is on or the first-person keys are
-  posed, and in `-check`. No shipped clip gets it.
+  posed, and in `-check`. The shipped slash gets 17 (ChestTwist,
+  ChestLean, ShoulderUpR and ShoulderFwdR from its third-person keys 2–7).
+  Design keeps them on purpose (#232): clearing them changed the approved
+  wind-up and recovery. Ready v2 gets one, standing still: its first
+  person follows the third person's `ChestTwist` (0 to 1.5) from key 2.
+  No other shipped clip gets one.
 
 ### Tuning the effects
 
@@ -760,7 +765,8 @@ The movements are the same ones the game's `-pose` option takes: `stand`,
 `walk`, `run`, `sprint`, `back`, `strafe`, `jump`, `fall`, `land`, `roll`,
 `swim` and `tread`. `ready` holds the fighting stance, and `ready run` and
 `ready sprint` move with it held, as in fighting mode: for the
-first-person bob. The actions are movements too: `slash`, `chop`,
+first-person bob. On the move the body holds Ready's first key, so
+`ready` shows the loop's tilt and `ready run` does not (#232). The actions are movements too: `slash`, `chop`,
 `thrust`, `block`, `slam` and `cast`. Each new movement in a `-data`
 folder is one too, by its file's name (see "New movements").
 

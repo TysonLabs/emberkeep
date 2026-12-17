@@ -11,8 +11,9 @@ import (
 
 // noRollFile holds the poses of every action and stance laid over every
 // movement but the dodge roll, recorded from main before the roll took
-// the whole body (issue #202). Set EMBERKEEP_RECORD_NO_ROLL=1 to write it
-// again from the code under test.
+// the whole body (issue #202), and again with the melee v2 slash, slam
+// and Ready (#232). Set EMBERKEEP_RECORD_NO_ROLL=1 to write it again from
+// the code under test.
 const noRollFile = "testdata/no_roll_poses.json"
 
 // noRollSamples gives every action and stance, watched and played over

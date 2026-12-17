@@ -7,7 +7,7 @@
   "keys": [
     {
       "ms": 0,
-      "name": "ready",
+      "name": "Ready, blade out",
       "ease": "in-out",
       "joints": {
         "Twist": 15,
@@ -19,6 +19,10 @@
         "ArmL": 50,
         "ArmOutL": 15,
         "ElbowL": 75,
+        "ChestTwist": 0,
+        "WristBend": -3,
+        "WristRoll": 5,
+        "ForearmRoll": 3,
         "HipR": -10,
         "HipOutR": 8,
         "KneeR": 10,
@@ -28,8 +32,34 @@
       }
     },
     {
-      "ms": 1000,
-      "name": "ready",
+      "ms": 1200,
+      "name": "Ready, blade in",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 15,
+        "Lean": 5,
+        "ArmR": 30,
+        "ArmOutR": 25,
+        "ElbowR": 62,
+        "Wrist": 10,
+        "ArmL": 50,
+        "ArmOutL": 15,
+        "ElbowL": 76.5,
+        "ChestTwist": 1.5,
+        "WristBend": 4,
+        "WristRoll": -5,
+        "ForearmRoll": -3,
+        "HipR": -10,
+        "HipOutR": 8,
+        "KneeR": 10,
+        "HipL": 15,
+        "HipOutL": 10,
+        "KneeL": 8
+      }
+    },
+    {
+      "ms": 2400,
+      "name": "Ready, blade out",
       "joints": {
         "Twist": 15,
         "Lean": 5,
@@ -40,6 +70,10 @@
         "ArmL": 50,
         "ArmOutL": 15,
         "ElbowL": 75,
+        "ChestTwist": 0,
+        "WristBend": -3,
+        "WristRoll": 5,
+        "ForearmRoll": 3,
         "HipR": -10,
         "HipOutR": 8,
         "KneeR": 10,
@@ -51,8 +85,59 @@
   ],
   "first_person": {
     "keys": [
-      {"ms": 0, "name": "ready", "ease": "in-out", "joints": {"Twist": 0, "Lean": 5, "ArmR": 60, "ArmOutR": 0, "ElbowR": 75, "Wrist": -40, "ArmL": 60, "ArmOutL": 0, "ElbowL": 75}},
-      {"ms": 1000, "name": "ready", "joints": {"Twist": 0, "Lean": 5, "ArmR": 60, "ArmOutR": 0, "ElbowR": 75, "Wrist": -40, "ArmL": 60, "ArmOutL": 0, "ElbowL": 75}}
+      {
+        "ms": 0,
+        "name": "Ready",
+        "ease": "in-out",
+        "joints": {
+          "Twist": 0,
+          "Lean": 5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75,
+          "Wrist": -40,
+          "WristBend": -2,
+          "WristRoll": 3
+        }
+      },
+      {
+        "ms": 1200,
+        "name": "Ready, blade in",
+        "ease": "in-out",
+        "joints": {
+          "Twist": 0,
+          "Lean": 5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75,
+          "Wrist": -40,
+          "WristBend": 3,
+          "WristRoll": -3
+        }
+      },
+      {
+        "ms": 2400,
+        "name": "Ready",
+        "joints": {
+          "Twist": 0,
+          "Lean": 5,
+          "ArmR": 60,
+          "ArmOutR": 0,
+          "ElbowR": 75,
+          "ArmL": 60,
+          "ArmOutL": 0,
+          "ElbowL": 75,
+          "Wrist": -40,
+          "WristBend": -2,
+          "WristRoll": 3
+        }
+      }
     ]
   }
 }

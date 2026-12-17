@@ -168,6 +168,18 @@ func TestEditsMakeAClipAFileCanHold(t *testing.T) {
 		func() error { return a.EndWindUp(0.2) },
 		func() error { return a.EndStrike(0.4) },
 		func() error { return a.EndAt(0.7) },
+		func() error { // the slash shifts the legs: clear them first (U)
+			for k := range a.Keys {
+				for j := range Joints {
+					if Joints[j].Leg && a.Keys[k].has[j] {
+						if err := a.UnsetJoint(k, j); err != nil {
+							return err
+						}
+					}
+				}
+			}
+			return nil
+		},
 		func() error { return a.SetFull(true) },
 		func() error { return a.KeyJoint(i, JointNamed("KneeR"), 40, under) },
 	}

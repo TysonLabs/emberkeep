@@ -45,11 +45,11 @@ func TestAnActionGoesThroughItsThreeParts(t *testing.T) {
 		}
 	}
 	// The pose is taken over smoothly: the movement's at the start, the
-	// wind-up's key at the end of the wind-up, half way between the keys
-	// in the strike, and the movement's again at the end.
+	// wind-up's key at the end of the wind-up, between that key and the
+	// hit's in the strike, and the movement's again at the end.
 	twist := JointNamed("Twist")
-	wound, _ := a.Keys[1].Value(twist)
-	struck, _ := a.Keys[2].Value(twist)
+	wound, _ := a.Keys[a.KeyAt(a.WindUp)].Value(twist)
+	struck, _ := a.Keys[a.KeyAt(a.HitTime())].Value(twist)
 	at := func(t float64) float64 {
 		p := Pose{Twist: 0.1}
 		lay(a.Keys, t, &p, a.Full, false)
@@ -227,11 +227,8 @@ func TestAnActionLaysOverTheMovement(t *testing.T) {
 	if q.Hip != p.Hip || q.Knee != p.Knee || q.Hips != p.Hips {
 		t.Error("the action moved the legs")
 	}
-	if q.Arm[Left] != p.Arm[Left] || q.Elbow[Left] != p.Elbow[Left] {
-		t.Error("a slash moved the left arm")
-	}
-	if !(q.ArmOut[Right] > 0.5 && q.Twist > 0.5) { // drawn back and out
-		t.Errorf("wound up, the right arm is out by %v and the twist is %v", q.ArmOut[Right], q.Twist)
+	if !(q.Arm[Right] > 1.5 && q.Twist > 0.5) { // the sword raised and the body turned back
+		t.Errorf("wound up, the right arm is up by %v and the twist is %v", q.Arm[Right], q.Twist)
 	}
 	if act, phase, _, since := armed.Acting(); act != Slash || phase != WindUp || since <= 0 {
 		t.Errorf("acting: %v, %s, %v", act, phase, since)
