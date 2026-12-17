@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"reflect"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -642,6 +643,104 @@ func TestLeavingMakesTheRemainingPlayersAllDown(t *testing.T) {
 	passTo(s, upAt)
 	if pa.down || pb.down {
 		t.Fatalf("the remaining players did not get up together: Ann %v, Bob %v", pa.down, pb.down)
+	}
+}
+
+// The design's rules for a player who leaves a co-op run (#177).
+func TestALeaverLeavesAlone(t *testing.T) {
+	s, who := sparGrounds(t, 3)
+	ann, bob, cat := who[0], who[1], who[2]
+	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	passTo(s, sparBanner)
+	if len(s.spar.foes) != 4 {
+		t.Fatalf("wave 1 for three has %d creatures", len(s.spar.foes))
+	}
+	passTo(s, sparBanner+sparCue)
+	// Cat leaves: the creatures of the wave stay as they are.
+	before := append([]*thing(nil), s.spar.foes...)
+	s.Handle(cat, proto.Spar{Act: proto.SparLeave})
+	if !reflect.DeepEqual(before, s.spar.foes) || len(s.spar.players) != 2 {
+		t.Fatal("the wave changed when a player left")
+	}
+	// She cannot start or join again while this run goes on.
+	s.Handle(cat, proto.Moved{Pos: ringSpot(2)})
+	s.Handle(cat, proto.Spar{Act: proto.SparStart})
+	s.Handle(cat, proto.Spar{Act: proto.SparAgain})
+	if s.sparring(s.players[cat-1]) || s.spar.number != 1 {
+		t.Fatal("a player who left came back into the run")
+	}
+	s.Events(cat)
+	// The next waves are sized for the two left: wave 3 has one
+	// Sproutling more, not two.
+	for s.spar.wave < 3 || s.spar.phase != proto.SparFight {
+		if s.spar.phase == proto.SparFight {
+			beatWave(t, s, ann)
+			continue
+		}
+		passTo(s, s.spar.until)
+	}
+	sprouts := 0
+	for _, f := range s.spar.foes {
+		if f.kind == proto.Sproutling {
+			sprouts++
+		}
+	}
+	if sprouts != 3 {
+		t.Errorf("wave 3 for two players has %d Sproutlings", sprouts)
+	}
+	// The run ends for those who finish it: Cat hears no end screen.
+	for s.spar.phase != proto.SparDone {
+		if s.spar.phase == proto.SparFight {
+			beatWave(t, s, ann)
+			continue
+		}
+		passTo(s, s.spar.until)
+	}
+	for _, e := range s.Events(cat) {
+		switch e.(type) {
+		case proto.SparState, proto.Embers:
+			t.Errorf("a player who left heard %v", e)
+		}
+	}
+	// When the others leave, the run is over and she may start one.
+	s.Handle(ann, proto.Spar{Act: proto.SparLeave})
+	s.Handle(bob, proto.Spar{Act: proto.SparLeave})
+	s.Handle(cat, proto.Spar{Act: proto.SparStart})
+	if s.spar == nil || s.spar.number != 2 || !s.sparring(s.players[cat-1]) {
+		t.Error("a player who left could not start once the run was over")
+	}
+}
+
+func TestADownedLeaverChangesNothingForTheOthers(t *testing.T) {
+	// All down: Bob fell last. He leaves; Ann keeps her time to get up.
+	s, who := sparGrounds(t, 2)
+	ann, bob := who[0], who[1]
+	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	passTo(s, sparBanner+sparCue)
+	foe := s.spar.foes[0]
+	pa := s.players[ann-1]
+	s.harm(pa, foe, playerMost, s.now)
+	pass(s, 1)
+	s.harm(s.players[bob-1], foe, playerMost, s.now)
+	upAt, calm := pa.upAt, s.spar.calm
+	sparHeard(s, ann)
+	s.Handle(bob, proto.Spar{Act: proto.SparLeave})
+	for _, e := range sparHeard(s, ann) {
+		if _, ok := e.(proto.Downed); ok {
+			t.Errorf("Ann was told %v", e)
+		}
+	}
+	if pa.upAt != upAt || s.spar.calm != calm {
+		t.Errorf("Ann gets up at %v (was %v); creatures wait until %v (was %v)", pa.upAt, upAt, s.spar.calm, calm)
+	}
+	// Ann down, Bob up: Ann leaves, and Bob fights on as he was.
+	s2, who2 := sparGrounds(t, 2)
+	s2.Handle(who2[0], proto.Spar{Act: proto.SparStart})
+	passTo(s2, sparBanner+sparCue)
+	s2.harm(s2.players[who2[0]-1], s2.spar.foes[0], playerMost, s2.now)
+	s2.Handle(who2[0], proto.Spar{Act: proto.SparLeave})
+	if pb := s2.players[who2[1]-1]; pb.down || pb.health != playerMost || s2.spar.calm != 0 {
+		t.Errorf("Bob after a downed Ann left: down %v, health %d, calm %v", pb.down, pb.health, s2.spar.calm)
 	}
 }
 

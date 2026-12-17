@@ -664,9 +664,14 @@ in the playtest.
   the next Again or start. They are told the health of the players in the
   run, and nothing else of it. Creatures cannot hurt them, and their blows
   do not hurt creatures.
-- A player leaves the run when they ask to, go home, or leave the server.
-  They are whole again, and the run goes on for the others. When nobody
-  is left, the run ends: its creatures go at once, and the dummy is back.
+- A player leaves the run when they ask to, go home, or leave the server
+  (design's answer on #177). Only that player leaves; they are whole
+  again and get no end screen and no embers. The run goes on for the
+  others: the creatures of the wave stay as they are, and the next wave
+  is sized for the players still in the run. A downed player who leaves
+  changes nothing for the others. A player who left may start or join a
+  run again only when this one is over. When nobody is left, the run
+  ends: its creatures go at once, and the dummy is back.
 - The dummy is hidden for the whole run, so it is not in the way and
   cannot be hit.
 
