@@ -250,6 +250,23 @@ func TestABadEmitterOrMarkValueIsRefusedWithTheReadersReason(t *testing.T) {
 	}
 }
 
+// Putting an on/off where it already is is not a settings change. This is
+// especially easy to do with Right on an "on" row or Left on an "off" row.
+func TestPuttingAToggleWhereItAlreadyIsDoesNotLeaveAnUndoOrUnsavedSettings(t *testing.T) {
+	v := tuningSlam(t)
+	if !impact.TunedMarks().Quality.High.Ripple {
+		t.Fatal("the built-in high-quality ripple is off")
+	}
+
+	tuneTo(t, v, "marks: quality.high", "ripple", "1")
+	if v.ed.noteBad {
+		t.Fatal(v.ed.note)
+	}
+	if len(v.ed.undo) != 0 || v.ed.tuned {
+		t.Error("putting an on toggle on again left an undo or marked the settings unsaved")
+	}
+}
+
 // A change is made on a copy: the file in use is not touched until the
 // change passes the reader.
 func TestTuningCopiesTheMapsAndListsOfTheFiles(t *testing.T) {

@@ -308,6 +308,10 @@ func (v *viewer) retune(done string, change func(s *tunables)) {
 		v.ed.say(err.Error(), true)
 		return
 	}
+	if sameTunables(was, checked) {
+		v.ed.say(done, false)
+		return
+	}
 	v.ed.undo = append(v.ed.undo, snapshot{settings: &was})
 	v.ed.redo = nil
 	v.ed.tuned = true
@@ -364,6 +368,17 @@ func checkTunables(t tunables) (tunables, error) {
 		return tunables{}, err
 	}
 	return tunables{FX: fx, VFX: vfx, View: view, Emit: emit, Marks: marks}, nil
+}
+
+// sameTunables compares the files as their writers do. In particular, an
+// omitted optional list and an empty one are the same settings even though
+// their Go values are not deeply equal.
+func sameTunables(a, b tunables) bool {
+	return bytes.Equal(impact.WriteSettings(a.FX), impact.WriteSettings(b.FX)) &&
+		bytes.Equal(impact.WriteVFX(a.VFX), impact.WriteVFX(b.VFX)) &&
+		bytes.Equal(viewmodel.Write(a.View), viewmodel.Write(b.View)) &&
+		bytes.Equal(impact.WriteEmitters(a.Emit), impact.WriteEmitters(b.Emit)) &&
+		bytes.Equal(impact.WriteMarks(a.Marks), impact.WriteMarks(b.Marks))
 }
 
 // use puts checked settings in use.
