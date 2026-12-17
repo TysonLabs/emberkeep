@@ -461,7 +461,11 @@ Combat is built in part: fighting mode (the body takes the Ready stance,
 `data/animation/ready.json`), a basic swing and the shield
 slam of the sword and shield, tried on a target dummy in the training
 grounds. The ground shows each shape: a wide sector for the swing and a
-straight strip for the slam. The first enemies are the creatures of
+straight strip for the slam. The swing, the slam and Ready play design's
+melee v2 animations (#232): the swing's hit at 332 ms and back to Ready at
+660 ms, the slam's hit at 362 ms and its end at 800 ms. Ready's slow tilt
+of the blade plays only while the player stands still; on the move the
+body holds the still Ready. The first enemies are the creatures of
 Sparring (below); the server runs them, and the game draws them and
 their attack cues ("Creature cues" in docs/ui.md). The rest of this section is the decided direction. "Skill-shot rules v1"
 below are the basic rules every attack is built from. It replaces an earlier

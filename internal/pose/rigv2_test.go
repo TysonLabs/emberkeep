@@ -111,6 +111,34 @@ func movingWithClip(name string) bool {
 	return false
 }
 
+// rigV2Clip says a sample is of the slash or the slam, which key rig v2
+// joints since #232.
+func rigV2Clip(name string) bool {
+	for _, pre := range []string{"slash ", "slam ", "blend slash "} {
+		if strings.HasPrefix(name, pre) {
+			return true
+		}
+	}
+	return false
+}
+
+// withV1Ready lays the Ready that was shipped before #232, a still pose
+// with no rig v2 joint, in place of ready.json until the test ends.
+func withV1Ready(t *testing.T) {
+	t.Helper()
+	b, err := os.ReadFile("testdata/ready_v1.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	v1, err := ReadClip("ready.json", b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	was := *Ready
+	*Ready = *v1
+	t.Cleanup(func() { *Ready = was })
+}
+
 // legNumbers are the places of Hip, HipOut and Knee in v1Fields.
 const legFrom, legTo = 7, 12
 
@@ -133,10 +161,27 @@ func v1Poses(t testing.TB) map[string][]float64 {
 // before rig v2, gives the same pose, and the new joints stay at 0. A body
 // that moves on foot with a clip laid over it has the stride's own legs
 // since the layer mask (#202), and the rest as before.
+//
+// The slash, the slam and Ready are rig v2 clips since #232. The slash's
+// and the slam's samples are left out (testdata/no_roll_poses.json holds
+// them), and the other clips are laid over the Ready that was shipped
+// before #232 (testdata/ready_v1.json), so they still show that nothing
+// else changed.
 func TestOldClipsPlayAsBeforeRigV2(t *testing.T) {
+	withV1Ready(t)
 	want := v1Poses(t)
+	for name := range want {
+		if rigV2Clip(name) {
+			delete(want, name)
+		}
+	}
 	got := v1Samples()
-	if len(got) != len(want) || len(got) < 300 {
+	for name := range got {
+		if rigV2Clip(name) {
+			delete(got, name)
+		}
+	}
+	if len(got) != len(want) || len(got) < 250 {
 		t.Fatalf("%d samples, the file has %d", len(got), len(want))
 	}
 	for name, w := range want {

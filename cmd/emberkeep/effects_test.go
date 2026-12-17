@@ -380,15 +380,20 @@ func TestASwingThrowsFromTheBladesTipAndLaysItsTrail(t *testing.T) {
 	if !g.attack() || g.blow != 0 {
 		t.Fatal("the swing did not start")
 	}
+	// The tip and the chips are taken in the frame the hit lands in:
+	// the blade moves fast through the hit (#232).
 	var tip [3]float64
+	var ds []impact.Piece
 	laid := 0
 	for t0 := 0.0; t0 < pose.Slash.HitTime()+0.02; t0 += 1.0 / 60 {
-		_, tip, _ = g.ownBody().BladeLine()
 		g.animate(1.0 / 60)
+		if ds == nil && len(g.thrown.Pieces()) > 0 {
+			ds = append(ds, g.thrown.Pieces()...)
+			_, tip, _ = g.ownBody().BladeLine()
+		}
 		g.followTrails(1.0/60, nil, g.ownBody())
 		laid = max(laid, g.trail.Pieces())
 	}
-	ds := g.thrown.Pieces()
 	if len(ds) == 0 {
 		t.Fatal("the swing threw nothing")
 	}

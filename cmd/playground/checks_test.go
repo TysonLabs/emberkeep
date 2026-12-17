@@ -280,8 +280,16 @@ func TestFirstPersonKeysThatFollowTheBodyAreWarned(t *testing.T) {
 	if w := set.FPBodyWarnings(0.1); len(w) != 0 {
 		t.Errorf("a clip that sets the chest: %q", w)
 	}
-	if w := pose.Slash.FPBodyWarnings(0.332); len(w) != 0 {
+	// The shipped slash keeps design's known warnings (#232): its first
+	// person follows the third person's chest at the hit, on purpose. The
+	// slam sets the chest and the shoulder blades in every key.
+	if w := pose.Slash.FPBodyWarnings(0.332); len(w) != 2 || !strings.Contains(w[0], "ChestTwist -8 from key 5") || !strings.Contains(w[1], "ChestLean 4 from key 5") {
 		t.Errorf("the shipped slash: %q", w)
+	}
+	for _, at := range pose.Slam.Moments(49) {
+		if w := pose.Slam.FPBodyWarnings(at); len(w) != 0 {
+			t.Errorf("the shipped slam at %v s: %q", at, w)
+		}
 	}
 }
 

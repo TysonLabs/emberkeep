@@ -186,7 +186,9 @@ func measure(t *testing.T, v heldView, p pose.Pose, joint string, deg float64) a
 // blade or only spins it about its length, and whether the fist moves.
 // The same holds in third person and in the first-person viewmodel, at
 // rest and in the middle of the slash's cut: the viewmodel places the arm,
-// it does not change its joints. Run it with -v for the numbers.
+// it does not change its joints. The cut is measured with its wrist
+// straight: the slash bends the wrist since #232, and a bent wrist takes
+// the fist off the forearm's line. Run it with -v for the numbers.
 func TestTheWristAxesTable(t *testing.T) {
 	want := map[string]struct {
 		about     string
@@ -206,6 +208,11 @@ func TestTheWristAxesTable(t *testing.T) {
 	stand3 := a.Pose()
 	stand1, standOff := a.FirstPerson()
 	cut3, cut1, cutOff := actionAt(t, "slash", 360)
+	for _, p := range []*pose.Pose{&cut3, &cut1} {
+		for _, j := range []string{"ForearmRoll", "WristRoll", "WristBend", "WristSide", "BladeEdgeR"} {
+			pose.Joints[pose.JointNamed(j)].Set(p, 0)
+		}
+	}
 	for _, at := range []struct {
 		name         string
 		third, first pose.Pose
@@ -238,7 +245,8 @@ func TestTheWristAxesTable(t *testing.T) {
 // Turning only BladeEdgeR, from −90 to 90, spins the blade about its
 // length (#220): the tip and the pommel stay where they are, so the blade
 // stays on its line, the fist does not move, and the edge turns by the
-// joint's value, in both views, at moments through the slash.
+// joint's value, in both views, at moments through the slash. The
+// slash's own BladeEdgeR (#232) is set to 0 first.
 func TestTheBladeEdgeOnlySpinsTheBlade(t *testing.T) {
 	for _, ms := range []float64{0, 150, 220, 320, 360, 410, 500} {
 		third, first, off := actionAt(t, "slash", ms)
@@ -247,9 +255,7 @@ func TestTheBladeEdgeOnlySpinsTheBlade(t *testing.T) {
 			if vi == 1 {
 				p = first
 			}
-			if p.BladeEdge != 0 {
-				t.Fatalf("%v ms: the shipped slash keys the edge", ms)
-			}
+			pose.Joints[pose.JointNamed("BladeEdgeR")].Set(&p, 0)
 			low0, tip0 := v.line(p)
 			_, edge0 := v.blade(p)
 			fist0 := v.place(p)[pose.BoneGripR].Origin()
@@ -292,9 +298,10 @@ func TestTheBladeEdgeSign(t *testing.T) {
 	}
 }
 
-// Every shipped clip and movement leaves BladeEdgeR at 0 at every frame,
-// in third and in first person, so every character draws what it holds
-// with the same item, placed as before (#220).
+// Every shipped clip and movement but the slash leaves BladeEdgeR at 0 at
+// every frame, in third and in first person, so every character draws
+// what it holds with the same item, placed as before (#220). The slash
+// keys the edge since #232.
 func TestShippedClipsDrawTheSameWithTheBladeEdge(t *testing.T) {
 	models := make([]Model, len(gearSets))
 	for i := range gearSets {
@@ -303,6 +310,9 @@ func TestShippedClipsDrawTheSameWithTheBladeEdge(t *testing.T) {
 	frames := 0
 	for _, name := range pose.MotionNames() {
 		m := pose.Motions[name]
+		if m.Act == pose.Slash {
+			continue
+		}
 		n := 120
 		if m.Act != nil {
 			n = int(m.Act.Length()*60) + 1

@@ -72,6 +72,7 @@ func TestAnAttackStartsFromReadyAndGoesBackToIt(t *testing.T) {
 	var a Animator
 	settle(&a, fight, 1)
 	ready := a.Pose()
+	still := a // stays in Ready, whose loop goes on under the slash
 	a.Start(Slash)
 	a.Advance(fight, 1e-4)
 	start := a.Pose()
@@ -83,6 +84,9 @@ func TestAnAttackStartsFromReadyAndGoesBackToIt(t *testing.T) {
 		t.Fatal("the slash did not end")
 	}
 	end := a.Pose()
+	still.Advance(fight, 1e-4)
+	settle(&still, fight, Slash.Length())
+	ready = still.Pose()
 	for _, j := range []string{"ArmR", "ArmOutR", "ElbowR", "Wrist"} {
 		if math.Abs(deg(end, j)-deg(ready, j)) > 1e-6 {
 			t.Errorf("after the slash %s is %v, not back at Ready's %v", j, deg(end, j), deg(ready, j))
@@ -171,8 +175,8 @@ func TestAStanceHasNoHitOrPhasesToEdit(t *testing.T) {
 			t.Errorf("got %v, want a stance to refuse", err)
 		}
 	}
-	if err := r.EndAt(0.8); err != nil || r.Length() != 0.8 {
-		t.Errorf("ending the loop at 800 ms: %v, length %v", err, r.Length())
+	if err := r.EndAt(2.0); err != nil || r.Length() != 2.0 {
+		t.Errorf("ending the loop at 2000 ms: %v, length %v", err, r.Length())
 	}
 	stillValid(t, r)
 }
@@ -190,5 +194,114 @@ func TestReadyGivesWayInTheWaterAndInARoll(t *testing.T) {
 	settle(&swimOnly, Input{Swim: true}, 2)
 	if got, want := deg(swim.Pose(), "ArmR"), deg(swimOnly.Pose(), "ArmR"); math.Abs(got-want) > 0.5 {
 		t.Errorf("swimming in fighting mode ArmR is %v, want the stroke's %v", got, want)
+	}
+}
+
+// Ready's tilt of the blade plays only while the body stands still
+// (#232). On foot (a walk, a run or a sprint) the body holds the loop's
+// first key, the still Ready, in third and first person alike. The change
+// takes the blending file's crossfade between Ready and walking, a frame
+// at a time with no jump, and standing still again plays the loop from
+// its first key.
+func TestReadyTiltsOnlyStandingStill(t *testing.T) {
+	first := func(fp bool, name string) float64 {
+		keys := Ready.Keys
+		if fp {
+			keys = Ready.FP
+		}
+		v, ok := keys[0].Value(JointNamed(name))
+		if !ok {
+			t.Fatalf("Ready's first key does not set %s (first person %v)", name, fp)
+		}
+		return v
+	}
+	tilt := []string{"WristBend", "WristRoll", "ForearmRoll", "ElbowR"}
+	fight := Input{Ground: true, Ready: true}
+	// Standing, the loop plays: half way round the blade is tilted in.
+	var a Animator
+	settle(&a, fight, Ready.Length()/2)
+	if p := a.Pose(); math.Abs(deg(p, "WristBend")-first(false, "WristBend")) < 3 {
+		t.Fatalf("standing half way round the loop, WristBend is %v: the loop does not play", deg(p, "WristBend"))
+	}
+	if fp, _ := a.FirstPerson(); math.Abs(deg(fp, "WristBend")-first(true, "WristBend")) < 3 {
+		t.Fatalf("first person standing half way round the loop, WristBend is %v", deg(fp, "WristBend"))
+	}
+	for _, speed := range []float64{3, 9, 14} { // walk, run, sprint
+		b := a
+		on := Input{Forward: speed, Ground: true, Ready: true}
+		fade := b.crossfade(Ready.Name, FadeWalk)
+		was := deg(b.Pose(), "WristBend")
+		for n := 0; n < int(math.Ceil(fade/StrikeFrame))+1; n++ {
+			b.Advance(on, StrikeFrame)
+			now := deg(b.Pose(), "WristBend")
+			if math.Abs(now-was) > 1 { // 7° eased over 18 frames at 120 a second, not at once
+				t.Fatalf("speed %v: WristBend jumps from %v to %v in a frame", speed, was, now)
+			}
+			was = now
+		}
+		// Held at the first key, however long the body moves.
+		for _, after := range []float64{0, 0.4, 1.1, 1.9} {
+			settle(&b, on, after)
+			p := b.Pose()
+			fp, _ := b.FirstPerson()
+			for _, j := range tilt {
+				if got, want := deg(p, j), first(false, j); math.Abs(got-want) > 1e-6 {
+					t.Errorf("speed %v, %v s later: %s is %v, want the still Ready's %v", speed, after, j, got, want)
+				}
+			}
+			for _, j := range []string{"WristBend", "WristRoll"} {
+				if got, want := deg(fp, j), first(true, j); math.Abs(got-want) > 1e-6 {
+					t.Errorf("speed %v, %v s later, first person: %s is %v, want %v", speed, after, j, got, want)
+				}
+			}
+		}
+		// Standing still again, the loop starts from its first key, smoothly.
+		stand := fight
+		was = deg(b.Pose(), "WristBend")
+		for n := 0; n < int(0.6/StrikeFrame); n++ {
+			b.Advance(stand, StrikeFrame)
+			now := deg(b.Pose(), "WristBend")
+			if math.Abs(now-was) > 1 {
+				t.Fatalf("speed %v: stopping, WristBend jumps from %v to %v in a frame", speed, was, now)
+			}
+			was = now
+		}
+		if _, at := b.Stance(); math.Abs(at-0.6) > 2*StrikeFrame {
+			t.Errorf("speed %v: 0.6 s after stopping the loop is at %v s, want it to have started from its first key on stopping", speed, at)
+		}
+	}
+}
+
+// The left hand gets no wrist in the melee v2 clips (#232): no key of the
+// slash, the slam or Ready turns the left wrist or forearm, so the shield
+// stays square to the forearm.
+func TestTheShieldHandHasNoWrist(t *testing.T) {
+	for _, a := range []*Action{Slash, Slam, Ready} {
+		for _, keys := range [][]Key{a.Keys, a.FP} {
+			for i := range keys {
+				for _, j := range []string{"WristBendL", "WristSideL", "WristRollL", "ForearmRollL"} {
+					if v, ok := keys[i].Value(JointNamed(j)); ok {
+						t.Errorf("%s key %d at %v s sets %s to %v", a.Name, i+1, keys[i].At, j, v)
+					}
+				}
+			}
+		}
+	}
+	// And the pose's left wrist stays at 0 through each, in both views.
+	for _, a := range []*Action{Slash, Slam} {
+		var an Animator
+		in := Input{Ground: true, Ready: true}
+		settle(&an, in, 0.5)
+		an.Start(a)
+		for range int(a.Length()/StrikeFrame) + 1 {
+			an.Advance(in, StrikeFrame)
+			p := an.Pose()
+			fp, _ := an.FirstPerson()
+			for _, q := range []Pose{p, fp} {
+				if q.WristBend[Left] != 0 || q.WristSide[Left] != 0 || q.WristRoll[Left] != 0 || q.ForearmRoll[Left] != 0 {
+					t.Fatalf("%s: the left wrist turns: %v %v %v %v", a.Name, q.WristBend[Left], q.WristSide[Left], q.WristRoll[Left], q.ForearmRoll[Left])
+				}
+			}
+		}
 	}
 }

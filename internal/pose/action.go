@@ -368,12 +368,21 @@ func (a *Animator) stance(p *Pose, move float64) {
 	if w <= 0 || len(st.Keys) < 2 || !(st.Length() > 0) {
 		return
 	}
-	laid := *p
-	at := math.Mod(a.readyAt, st.Length())
-	lay(st.Keys, at, &laid, st.Full, false)
+	laid, off := a.layStance(st, math.Mod(a.readyAt, st.Length()), *p)
+	// The loop plays only while the body stands still (#232). On foot it
+	// holds the loop's first key, so a walk, a run or a sprint keeps a
+	// still Ready over its stride. The change takes the blending file's
+	// crossfade between the stance and walking, as layerMove does.
+	if moving := ease(a.layerMove); moving > 0 {
+		held, heldOff := a.layStance(st, 0, *p)
+		mixToward(&laid, &held, moving)
+		for side := range off {
+			for c := range off[side] {
+				off[side][c] += (heldOff[side][c] - off[side][c]) * moving
+			}
+		}
+	}
 	if a.fp != nil && len(st.FP) > 0 && a.fpSkip != st {
-		off := *a.fp
-		layFP(st.FP, at, &laid, &off)
 		for side := range off {
 			for c := range off[side] {
 				a.fp[side][c] += (off[side][c] - a.fp[side][c]) * w
@@ -394,9 +403,26 @@ func (a *Animator) stance(p *Pose, move float64) {
 	mixEach(p, &laid, &ws)
 }
 
+// layStance gives a stance's keys laid over a pose at a time in its loop,
+// and, while FirstPerson works out a pose, its first-person block's
+// placement over the offsets so far.
+func (a *Animator) layStance(st *Action, at float64, under Pose) (Pose, Offsets) {
+	laid, off := under, Offsets{}
+	lay(st.Keys, at, &laid, st.Full, false)
+	if a.fp != nil {
+		off = *a.fp
+		if len(st.FP) > 0 && a.fpSkip != st {
+			layFP(st.FP, at, &laid, &off)
+		}
+	}
+	return laid, off
+}
+
 // advanceStance moves the body into the Ready stance or out of it, over
 // the stance's blend time, and the stance's own loop on. A dodge roll
-// leaves the stance, and the body goes back into it after.
+// leaves the stance, and the body goes back into it after. While the body
+// is wholly on the move the loop waits at its start, so it plays again
+// from its first key when the body stands still (#232).
 func (a *Animator) advanceStance(in Input, dt float64) {
 	target := 0.0
 	if in.Ready && !(in.Roll > 0) {
@@ -409,7 +435,7 @@ func (a *Animator) advanceStance(in Input, dt float64) {
 	} else {
 		a.readyW = target
 	}
-	if a.readyW > 0 {
+	if a.readyW > 0 && a.layerMove < 1 {
 		a.readyAt += dt
 		if l := st.Length(); l > 0 {
 			a.readyAt = math.Mod(a.readyAt, l)
