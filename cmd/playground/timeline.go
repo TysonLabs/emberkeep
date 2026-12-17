@@ -78,6 +78,15 @@ func (c *clip) starts(k int) bool {
 	return c.m.Act != nil && c.period > 0 && k%c.period == 0
 }
 
+// startsNext reports whether the next movement of a chain (-then) begins
+// at tick k: when the first part ends, each period.
+func (c *clip) startsNext(k int) bool {
+	if c.m.Next == nil || c.period == 0 {
+		return false
+	}
+	return k%c.period == int(math.Round(c.m.First()/tick))
+}
+
 // step moves a moment at tick k on by dt seconds, no more than a tick.
 // With a preview of the hit it goes as the game's frame does: the body
 // holds while a hit lands, the hit is felt and thrown up in the moment it
@@ -88,6 +97,10 @@ func (c *clip) step(mo *moment, k int, dt float64) {
 			mo.anim.Stop() // a clip that holds holds through the rest
 		}
 		mo.anim.Start(c.m.Act)
+	}
+	if c.startsNext(k) && c.m.Next.Act != nil {
+		mo.anim.Stop() // the first may be a tick's rounding from its end
+		mo.anim.Start(c.m.Next.Act)
 	}
 	if dt <= nearly {
 		return
@@ -140,7 +153,7 @@ func (c *clip) at(t float64) moment {
 // but a stance's own loop may end on any millisecond and the editor's
 // clock must stay on that exact loop time.
 func (c *clip) length() float64 {
-	if c.m.Stance != nil {
+	if c.m.Stance != nil && c.m.Next == nil {
 		return c.m.Stance.Length()
 	}
 	return float64(c.period) * tick

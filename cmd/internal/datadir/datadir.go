@@ -13,6 +13,7 @@
 //	                       names (impact.json, vfx.json, and those later
 //	                       lanes add)
 //	DIR/viewmodel/viewmodel.json  where the first-person arms are placed
+//	DIR/blending/blending.json    the layer masks and crossfade times
 //
 // A part that is not in the folder comes from the program; so do the clips
 // of a creature with no folder of its own. Nothing is put
@@ -47,6 +48,7 @@ const (
 	animationDir = "animation"
 	effectsDir   = "effects"
 	viewFile     = "viewmodel/viewmodel.json"
+	blendFile    = pose.BlendingFile
 )
 
 // dataFiles are the data files read one by one, besides the clips' folder:
@@ -56,7 +58,7 @@ var dataFiles = func() []string {
 	for _, f := range impact.Files {
 		out = append(out, effectsDir+"/"+f.Name)
 	}
-	return append(out, viewFile)
+	return append(out, viewFile, blendFile)
 }()
 
 // Dir is a data folder in use.
@@ -127,7 +129,12 @@ func (d *Dir) load() error {
 	if err != nil {
 		return err
 	}
+	blend, err := d.blending(clips)
+	if err != nil {
+		return err
+	}
 	pose.UseClips(clips)
+	pose.UseBlending(blend)
 	creature.UseClips(beasts)
 	for _, use := range effects {
 		use()
@@ -146,6 +153,20 @@ func (d *Dir) viewmodel() (viewmodel.Settings, error) {
 		return viewmodel.Settings{}, err
 	}
 	return viewmodel.Read(path, b)
+}
+
+// blending reads the blending file, against the clips being put in use: a
+// mask or a crossfade may name only those.
+func (d *Dir) blending(clips map[string]*pose.Action) (*pose.Blending, error) {
+	path := filepath.Join(d.path, filepath.FromSlash(blendFile))
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return pose.BuiltInBlendingFor(clips)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return pose.ReadBlending(path, b, clips)
 }
 
 func (d *Dir) clips() (map[string]*pose.Action, error) {

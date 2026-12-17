@@ -23,6 +23,13 @@ var Challenges embed.FS
 //go:embed animation/*.json animation/*/*.json
 var Animation embed.FS
 
+// Blending holds the layer masks and the crossfade times between clips:
+// blending/blending.json. See "Layers and crossfades" in
+// docs/animation.md.
+//
+//go:embed blending/*.json
+var Blending embed.FS
+
 // Effects holds the effect settings: how a hit looks and feels.
 //
 //go:embed effects/*.json

@@ -37,7 +37,9 @@ game design, the architecture decisions, and the roadmap.
   designed telegraph from above. `-vfx slam` (or swing, lunge,
   sproutling-land) shows an effect by the design's name, with `-material`,
   `-cam first|third|top|low|side`, `-seed`, `-quality`, and `-frames-out`
-  with `-slow 4` for a slowed clip. With no `-out` it opens a
+  with `-slow 4` for a slowed clip. `-motion slash -base walk` lays an
+  attack over a movement, and `-then chop -blend 120` plays a second clip
+  to show the crossfade (`data/blending/blending.json`). With no `-out` it opens a
   window; `-snap /tmp/window.png` saves a picture of that window and exits.
   See `docs/playground.md`.
 

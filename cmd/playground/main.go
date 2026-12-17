@@ -85,6 +85,9 @@ func main() {
 	noShake := flag.Bool("noshake", false, "with -effects or -vfx: the view does not shake; the body still holds at the hit")
 	camName := flag.String("cam", "", "the camera: "+camNames()+", or yaw,pitch,dist in degrees, degrees and blocks")
 	slow := flag.Int("slow", 1, "with -frames-out: N times as many frames over the same movement, so it plays N times slower")
+	baseName := flag.String("base", "", "with -motion: lay the clip over this movement in place of standing, to see the upper-body layer: "+strings.Join(baseNames(), ", "))
+	thenName := flag.String("then", "", "with -motion: play this movement after it, to see the crossfade from one clip to the next")
+	blendMS := flag.Float64("blend", 0, "with -then: the crossfade time in ms, in place of the blending file's")
 	flag.Parse()
 	if *newMove != "" {
 		if *dataDir == "" {
@@ -133,6 +136,9 @@ func main() {
 		fail(err)
 	}
 	*model, *motion, *effects, *showTelegraph = p.model, p.motion, p.effects, p.telegraph
+	if *motion, err = composeMotion(layerOptions{motion: *motion, base: *baseName, then: *thenName, blendMS: *blendMS, blend: has("blend"), effects: *effects}); err != nil {
+		fail(err)
+	}
 	export := frameOptions{dir: *framesOut, fps: *fps, labels: *frameLabels, motion: *motion, slow: *slow}
 	if err := checkFrameOptions(export, given); err != nil {
 		fail(err)

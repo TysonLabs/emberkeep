@@ -189,3 +189,18 @@ func mixFrom(p, from *Pose, w float64) {
 		g.put(p, g.blend(g.values(from), g.values(p), w))
 	}
 }
+
+// mixEach moves every joint of p a share of the way to the same joint of
+// to, each joint by its own share: a turn group by its first joint's,
+// which is the same bone's.
+func mixEach(p, to *Pose, share *[jointCount]float64) {
+	for j := range Joints {
+		if groupOf[j] == nil {
+			f := Joints[j].Field
+			*f(p) += (*f(to) - *f(p)) * share[j]
+		}
+	}
+	for _, g := range turnGroups {
+		g.put(p, g.blend(g.values(p), g.values(to), share[g.joint[0]]))
+	}
+}

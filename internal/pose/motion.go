@@ -23,6 +23,55 @@ type Motion struct {
 	// Stance is the stance the movement shows, if any: the body holds it,
 	// and one playing is one turn of its loop.
 	Stance *Action
+	// Next is the movement after this one, for a tool's preview of a
+	// crossfade (-then): it begins when this one's first part ends
+	// (First), and plays its own first part. See Chain.
+	Next *Motion
+	// Fade, when OwnFade is set, is the time every crossfade of the
+	// movement takes, in seconds, in place of the blending file's
+	// (-blend).
+	Fade    float64
+	OwnFade bool
+}
+
+// chainHold is how long a movement with neither an action nor a stance
+// plays before the next one of a chain, in seconds.
+const chainHold = 0.6
+
+// First is how long the movement plays before the next one of a chain
+// begins, in seconds: its action, one turn of its stance, or chainHold.
+func (m Motion) First() float64 {
+	switch {
+	case m.Act != nil:
+		return m.Act.Length()
+	case m.Stance != nil && m.Stance.Length() > 0:
+		return m.Stance.Length()
+	}
+	return chainHold
+}
+
+// OnBase gives the movement with its action or stance laid over another
+// movement, the base, in place of standing (-base): a swing over a walk,
+// a sprint or a dodge roll. The body is in fighting mode in the base when
+// it is in this movement.
+func (m Motion) OnBase(base Motion) Motion {
+	out := m
+	out.Lead, out.Then, out.Through, out.Still = base.Lead, base.Then, base.Through, base.Still
+	out.Lead.Ready, out.Then.Ready = m.Lead.Ready, m.Then.Ready
+	return out
+}
+
+// Chain gives the movement followed by next, for a preview of the
+// crossfade from one to the other (-then). fade is the time the
+// crossfades take, in seconds, or below 0 for the blending file's.
+func (m Motion) Chain(next Motion, fade float64) Motion {
+	next.Next = nil
+	m.Next = &next
+	m.Fade, m.OwnFade = fade, fade >= 0
+	if !m.OwnFade {
+		m.Fade = 0
+	}
+	return m
 }
 
 var standing = Input{Ground: true}
@@ -103,6 +152,10 @@ func MotionNames() []string {
 // watched doing it.
 func (a *Animator) Settle(m Motion) {
 	a.loop = nil
+	a.SetFade(-1)
+	if m.OwnFade {
+		a.SetFade(m.Fade)
+	}
 	if m.Stance != nil && m.Stance != Ready {
 		a.loop = m.Stance // a new movement's loop, in place of Ready
 	}
@@ -121,6 +174,17 @@ func (a *Animator) Settle(m Motion) {
 // middle of its strike if it hits nothing.
 func (a *Animator) Strike(m Motion) {
 	a.Settle(m)
+	if m.Next != nil {
+		// The middle of the crossfade into the next movement.
+		var t float64
+		started := false
+		if m.Act != nil {
+			a.Start(m.Act)
+		}
+		a.passChain(m, &t, m.First(), &started)
+		a.passChain(m, &t, m.First()+a.crossfade(m.firstName(), m.Next.firstName())/2+StrikeFrame, &started)
+		return
+	}
 	if m.Act != nil {
 		a.Start(m.Act)
 		till := m.Act.HitTime()
@@ -130,7 +194,11 @@ func (a *Animator) Strike(m Motion) {
 		case !m.Act.ShowsHit():
 			till = m.Act.WindUp + m.Act.Strike/2
 		}
-		a.pass(m.Then, till)
+		if m.Through {
+			a.passRolling(m, 0, till)
+		} else {
+			a.pass(m.Then, till)
+		}
 		return
 	}
 	for i := 0; i < m.Still; i++ {
@@ -157,6 +225,23 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)
 	if every < StrikeFrame {
 		every = StrikeFrame
 	}
+	if m.Next != nil {
+		// A chain: from the start of the first to the end of the next's
+		// first part, evenly.
+		end := (m.First() + m.Next.First()) * 0.999
+		if m.Act != nil {
+			a.Start(m.Act)
+		}
+		var t float64
+		started := false
+		for i := 0; i < n; i++ {
+			if n > 1 {
+				a.passChain(m, &t, end*float64(i)/float64(n-1), &started)
+			}
+			see(i, a.Pose())
+		}
+		return
+	}
 	var times []float64
 	if m.Act != nil {
 		a.Start(m.Act)
@@ -164,7 +249,7 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)
 	}
 	for i := 0; i < n; i++ {
 		in := m.Then
-		if m.Through {
+		if m.Through && times == nil {
 			in.Roll = 0
 			if n > 1 {
 				in.Roll = float64(i) / float64(n-1)
@@ -174,7 +259,11 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)
 			a.Advance(in, StrikeFrame)
 		} else if times != nil {
 			if i > 0 {
-				a.pass(in, times[i]-times[i-1])
+				if m.Through { // an action over a dodge roll: the roll goes with the action
+					a.passRolling(m, times[i-1], times[i])
+				} else {
+					a.pass(in, times[i]-times[i-1])
+				}
 			}
 		} else if i > 0 {
 			a.pass(in, every)
@@ -191,6 +280,23 @@ const ActionRest = 0.7
 // clock is how long it has been playing, in seconds. An action is begun
 // again each time the body has rested after the last.
 func (a *Animator) Play(m Motion, clock, dt float64) {
+	if m.Next != nil {
+		// A chain starts its action at the start of each playing, and the
+		// next movement's when the first part ends.
+		p := m.Period()
+		at, was := math.Mod(clock+dt, p), math.Mod(clock, p)
+		switch {
+		case at < was: // a new playing
+			a.Stop()
+			if m.Act != nil {
+				a.Start(m.Act)
+			}
+		case was < m.First() && at >= m.First():
+			a.startNext(m)
+		}
+		a.Advance(m.Loop(clock), dt)
+		return
+	}
 	if m.Act != nil && (a.act == nil || a.Held()) {
 		if a.rest += dt; a.rest >= ActionRest {
 			a.rest = 0
@@ -214,6 +320,8 @@ const (
 // through, such as a run, does not start again: its Period is 0.
 func (m Motion) Period() float64 {
 	switch {
+	case m.Next != nil:
+		return m.First() + m.Next.First() + ActionRest
 	case m.Act != nil:
 		return m.Act.Length() + ActionRest
 	case m.Stance != nil:
@@ -231,6 +339,23 @@ func (m Motion) Period() float64 {
 // such as a run, just carries on. One that has a lead, such as a jump,
 // plays its lead and then itself, and starts again.
 func (m Motion) Loop(t float64) Input {
+	if m.Next != nil {
+		at := math.Mod(t, m.Period())
+		if at < 0 || math.IsNaN(at) {
+			at = 0
+		}
+		if at < m.First() {
+			return m.partInput(at)
+		}
+		return m.Next.partInput(at - m.First())
+	}
+	if m.Act != nil && m.Through {
+		at := math.Mod(t, m.Period())
+		if at < 0 || math.IsNaN(at) {
+			at = 0
+		}
+		return m.partInput(at)
+	}
 	if !m.Through && m.Lead == m.Then {
 		return m.Then
 	}
@@ -250,4 +375,77 @@ func (m Motion) Loop(t float64) Input {
 		in.Roll = (at - loopLead) / then
 	}
 	return in
+}
+
+// partInput is what the body does a time into the movement's own part,
+// in seconds: Then, with an action over a dodge roll rolling from the
+// action's start to its end.
+func (m Motion) partInput(at float64) Input {
+	in := m.Then
+	if m.Through {
+		in.Roll = 0
+		if m.Act != nil && at < m.Act.Length() {
+			in.Roll = clamp(at/m.Act.Length(), 0, 1)
+		} else if m.Act == nil {
+			in.Roll = clamp(at/chainHold, 0, 1)
+		}
+	}
+	return in
+}
+
+// firstName is the name a crossfade knows the movement's first part by:
+// its action's or its stance's, or walking or standing.
+func (m Motion) firstName() string {
+	switch {
+	case m.Act != nil:
+		return m.Act.Name
+	case m.Stance != nil:
+		return m.Stance.Name
+	case m.Then.Ready:
+		return Ready.Name
+	case m.Then.Forward != 0 || m.Then.Right != 0:
+		return FadeWalk
+	}
+	return FadeStand
+}
+
+// startNext begins the next movement of a chain: its action, if it has
+// one, after the first's.
+func (a *Animator) startNext(m Motion) {
+	if m.Next == nil || m.Next.Act == nil {
+		return
+	}
+	if a.act != nil { // a tick's rounding can leave the first a hair from its end
+		a.Stop()
+	}
+	a.Start(m.Next.Act)
+}
+
+// passChain moves a chain on, a frame at a time, from *t to the time to,
+// in seconds from its start, and begins the next movement as the first
+// part ends.
+func (a *Animator) passChain(m Motion, t *float64, to float64, started *bool) {
+	for *t < to-1e-12 {
+		if !*started && *t >= m.First()-1e-9 {
+			*started = true
+			a.startNext(m)
+		}
+		step := math.Min(StrikeFrame, to-*t)
+		if !*started && *t < m.First() && *t+step > m.First() {
+			step = m.First() - *t // the next begins exactly when the first ends
+		}
+		a.Advance(m.Loop(*t), step)
+		*t += step
+	}
+}
+
+// passRolling moves an action over a dodge roll on from one time to
+// another, in seconds from the action's start, a frame at a time, with
+// the roll going with the action.
+func (a *Animator) passRolling(m Motion, from, to float64) {
+	for t := from; t < to-1e-12; {
+		step := math.Min(StrikeFrame, to-t)
+		a.Advance(m.partInput(t+step), step)
+		t += step
+	}
 }

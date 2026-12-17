@@ -581,6 +581,9 @@ of.
 | `-frames-out DIR` | none | With `-motion`, `-move` or `-vfx`: save every frame of the movement as numbered PNG files in this folder, with `movement.gif` and, when ffmpeg is on the PATH, `movement.mp4`, and exit. Not with `-out`, `-snap` or `-at`. See "Exporting a movement" |
 | `-fps N` | `60` | With `-frames-out`: frames a second, as the GIF and the video play them, from 1 to 120 |
 | `-slow N` | `1` | With `-frames-out`: N times as many frames over the same movement, so it plays N times slower, from 1 to 16 |
+| `-base NAME` | none | With `-motion`: lay the clip over this movement in place of standing (walk, run, sprint, dodge and others). See "Layers and crossfades" |
+| `-then NAME` | none | With `-motion`: play this movement after it, to see the crossfade. Not with `-effects`. See "Layers and crossfades" |
+| `-blend MS` | the file's | With `-then`: the crossfade time in ms, from 0 to 2000 |
 | `-frame-labels` | off | With `-frames-out`: show the window's words, time, part and HIT, and the time bar, on each frame |
 
 The movements are the same ones the game's `-pose` option takes: `stand`,
@@ -712,6 +715,36 @@ F12 is raylib's own key: it saves `screenshot000.png` and so on in the
 folder the playground runs in, with no name for what it shows. Use
 Ctrl P.
 
+## Layers and crossfades
+
+`-base` and `-then` preview the layer mask and the crossfades of
+`data/blending/blending.json` (issue #202, "Layers and crossfades" in
+[animation.md](animation.md)). Each makes a movement of its own, named
+after its parts, so the window, a sheet (`-out`) and `-frames-out` show it
+as any other, in third person and in first person (`-cam first`).
+
+```sh
+go run ./cmd/playground -motion slash -base walk
+go run ./cmd/playground -motion slam -base sprint -out /tmp/slam-sprint.png
+go run ./cmd/playground -motion slash -base dodge -cam side -frames-out /tmp/roll -fps 30 -slow 4
+go run ./cmd/playground -motion slash -then slash -blend 150 -cam first -frames-out /tmp/again
+go run ./cmd/playground -motion ready -then walk -data ~/emberkeep-data
+```
+
+- `-base NAME` lays the clip over a movement in place of standing: stand,
+  walk, run, sprint, back, strafe, jump, fall, land, roll or `dodge` (the
+  roll). The body is in fighting mode, as for the attack alone. Over a
+  dodge roll, the roll goes from its start to its end with the action.
+- `-then NAME` plays another movement when the first ends: an action, a
+  stance or a movement such as `walk`. With `-base`, a next clip is laid
+  over the same base. One playing is both parts and the rest after them.
+- `-blend MS` sets every crossfade of the preview, from 0 to 2000 ms, in
+  place of the file's times. With no `-blend` the file's times are used.
+- With `-data`, a save of `blending/blending.json` plays at once, as a
+  clip does.
+- `-then` does not go with `-effects`: the hold at the hit would move the
+  next clip's start.
+
 ## Exporting a movement
 
 `-frames-out DIR` with `-motion` (or `-move`, or `-vfx`) saves every frame
@@ -733,7 +766,8 @@ go run ./cmd/playground -vfx slam -cam side -frames-out /tmp/slam-slow -fps 30 -
 - **How long.** An action from its start to the end of its recovery
   (later by the hold, with `-effects`). A stance, or a creature's loop,
   once round. A creature's clip, such as its attack, from its start to its
-  end. Another movement that starts again (a jump) for one playing; one
+  end. A chain (`-then`) from the start of the first clip to the end of
+  the next. Another movement that starts again (a jump) for one playing; one
   that does not (a run, a creature's walk) for one second. At most 3600
   frames.
 - **What is in a frame.** What the window shows, without its words, keys

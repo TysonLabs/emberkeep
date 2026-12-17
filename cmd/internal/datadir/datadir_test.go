@@ -20,7 +20,7 @@ import (
 func copyData(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	for _, src := range []fs.FS{data.Animation, data.Effects} {
+	for _, src := range []fs.FS{data.Animation, data.Effects, data.Blending} {
 		err := fs.WalkDir(src, ".", func(p string, e fs.DirEntry, err error) error {
 			if err != nil || e.IsDir() {
 				return err
@@ -58,6 +58,11 @@ func builtIn(t *testing.T) {
 			t.Fatal(err)
 		}
 		creature.UseClips(beasts)
+		blend, err := pose.BuiltInBlending()
+		if err != nil {
+			t.Fatal(err)
+		}
+		pose.UseBlending(blend)
 	})
 }
 
@@ -436,5 +441,46 @@ func TestVFXIsReadAgainOnASave(t *testing.T) {
 	}
 	if got := impact.TunedVFX().Shake.SideHz; got != 23 {
 		t.Errorf("side_hz %v, want the built-in 23", got)
+	}
+}
+
+// The blending file (#202) is read from the folder and read again when it
+// is saved; a mistake in it keeps what was in use, and a mask or a
+// crossfade may name only the clips the folder has.
+func TestTheBlendingFileIsReadAndWatched(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	d, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pose.Crossfade("slash", "slash"); got != 0.1 {
+		t.Fatalf("slash to slash takes %v s, want the file's 0.1", got)
+	}
+	change(t, dir, "blending/blending.json", `{"from": "slash", "to": "slash", "ms": 100}`, `{"from": "slash", "to": "slash", "ms": 40}`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if got := pose.Crossfade("slash", "slash"); got != 0.04 {
+		t.Errorf("slash to slash takes %v s, want 0.04", got)
+	}
+	change(t, dir, "blending/blending.json", `"torso": 1,`, `"torso": 0.5,`)
+	if read, err := settle(t, d); !read || err != nil {
+		t.Fatalf("not read: %v %v", read, err)
+	}
+	if got := pose.MaskWeight("slash", "torso"); got != 0.5 {
+		t.Errorf("the torso's weight is %v, want 0.5", got)
+	}
+	change(t, dir, "blending/blending.json", `"head": 1`, `"head": 2`)
+	if read, err := settle(t, d); !read || err == nil || !strings.Contains(err.Error(), "head is 2") {
+		t.Fatalf("a weight of 2 was not refused: %v %v", read, err)
+	}
+	if got := pose.MaskWeight("slash", "torso"); got != 0.5 {
+		t.Errorf("after a mistake the torso's weight is %v, want 0.5 still", got)
+	}
+	change(t, dir, "blending/blending.json", `"head": 2`, `"head": 1`)
+	change(t, dir, "blending/blending.json", `{"from": "slash", "to": "slash", "ms": 40}`, `{"from": "wave", "to": "slash", "ms": 40}`)
+	if read, err := settle(t, d); !read || err == nil || !strings.Contains(err.Error(), `"wave"`) {
+		t.Fatalf("a clip the folder has not got was not refused: %v %v", read, err)
 	}
 }
