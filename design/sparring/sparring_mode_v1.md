@@ -33,6 +33,12 @@ Related issues: #162 (action bar v2), #163 (telegraphs), #167 (release flash), #
   - "Back to hearth" on the "Ready to spar?" screen or the end screen ends Sparring and returns the player to the grounds, standing where they were, outside Sparring. The player stays in the training grounds; the words are HearthKeeper's and are kept as decided.
   - The Esc menu gets a new row **"Leave sparring"**, placed above "Save and Exit", shown only during Sparring. It ends Sparring the same way, with no end screen.
   - After leaving, "[T] Leave" works as today.
+- **Leave in co-op** (#177, design answer to engineering):
+  - Only the player who picks "Leave sparring" leaves. Everyone else keeps playing, and the run ends when nobody is left in it.
+  - Creatures already in the current wave stay as they are. The next wave is sized for the players still in the run (the same +1 Sproutling per extra player, capped at +2). If a player leaves during a "Wave N" banner, the wave being announced shrinks, because none of its creatures exists yet (#177, question 12).
+  - If the player who left was downed, they just leave. Nothing changes for the others.
+  - The leaving player goes back to the training grounds as usual. They do not get an end screen; only players who finish see "Sparring done!".
+  - A player who leaves can rejoin through the ring prompt only once the current run is over.
 
 ## 2. Waves
 **Decided:**
@@ -59,7 +65,7 @@ Positions are offsets in blocks from the middle of the grounds, (96.5, 96.5). +Z
 
 - Each creature faces the middle when it appears.
 - If a spawn point is less than 6 blocks from a player (for example a player who walked to the edge), move that creature to the free point farthest from all players. If none is 6 blocks or more away, use the farthest one anyway.
-- **Spawn cue:** the creature appears at once, small (scale 0.6), and grows to full size over 600 ms *(estimate)* while a pale ring #FFF4DC at 60% shows on the ground under it, 1.2 blocks in radius *(estimate)*. During the cue it cannot move, attack or be hurt. After 600 ms it is active.
+- **Spawn cue:** the creature appears at once, small (scale 0.6), and grows to full size over 600 ms *(estimate)* while a pale ring #FFF4DC at 60% shows on the ground under it, 1.2 blocks in radius *(estimate)*. The ring's band is 0.12 blocks wide, and the ring fades out over the last 150 ms of the cue (confirmed with engineering, #177). During the cue it cannot move, attack or be hurt. After 600 ms it is active.
 
 ### 2.2 Between waves
 Times from the moment the last creature of the wave is defeated:
@@ -68,12 +74,14 @@ Times from the moment the last creature of the wave is defeated:
 |---|---|
 | 0–400 ms | defeated creatures fade out |
 | 400 ms | "Wave clear!" banner slides in (240 ms in, 2000 ms hold, 200 ms out; see screens spec, section 7). The cleared wave's dot fills |
-| 2640 ms | "Wave clear!" is gone. Breather: 1500 ms *(estimate)* with no creatures; players can move and heal is not needed |
+| 2840 ms | "Wave clear!" is gone (2440 ms on screen, like every other banner). Breather: 1300 ms *(estimate)* with no creatures; players can move and heal is not needed |
 | 4140 ms | "Wave N" banner with the enemy pictures slides in (same 240 / 2000 / 200 ms) |
 | 6580 ms | "Wave N" is gone. The next wave's creatures appear with the 600 ms spawn cue |
 | 7180 ms | creatures active |
 
 Total gap from the last defeat to the next wave being active: about 7.2 s *(estimate; the breather is the part to tune)*.
+
+Changed 16 December 2026 after engineering's questions on #177: "Wave clear!" is 2440 ms like every other banner, and the breather is 1300 ms, so "Wave N" still starts at 4140 ms.
 
 ### 2.3 Start of wave 1
 After "Go!" (or Start on later visits): "Wave 1" banner (2440 ms), then the spawn cue (600 ms). About 3.0 s to active.
@@ -84,11 +92,17 @@ After "Go!" (or Start on later visits): "Wave 1" banner (2440 ms), then the spaw
 - Thresholds for 3 waves: 1 ember for finishing, 2 embers at 4 clean dodges, 3 embers at 8 clean dodges (HearthKeeper's proposal, to tune).
 - Each player has their own dodge count and embers.
 - "Again" starts a new run from wave 1 with one press, skipping the start screen. The teaching card does not show again. Dodge counts and health reset; health back to 100.
+- "Again" includes only the players still on the end screen. Watchers and players who left earlier are not pulled in; they join through the ring prompt (#177, question 13).
+- The end screen goes back to the grounds after 30 s, or once everyone on it has picked, so a player who stays on it cannot keep others from starting a run (#177, question 14).
 
 ### 2.5 Downed and "losing" (gentle, for kids 6+)
 There is **no lose screen and no failure state**. Nobody is sent away and nothing is taken.
-- A player whose health reaches 0 is **downed**: they kneel or sit where they are, cannot move, swing or be hurt, and see "Up you get!" (`sparring_screens_v1.md`, section 4.5). No count, no timer shown, nothing lost.
-- After **3000 ms** *(estimate)* the downed player pops back up at the **edge of the sparring ring**, at the ring point nearest to where they fell, with **50 health** (half) *(estimate)*. They are safe from harm for 1500 ms *(estimate)* after getting up.
+- A player whose health reaches 0 is **downed**: they kneel or sit where they are, cannot move, swing or be hurt, and see "Up you get!" (`sparring_screens_v1.md`, section 4.5). No count, no timer shown, nothing lost. "Up you get!" shows the whole time the player is down, is held at least 1500 ms, and fades when they get up (#177, question 1).
+- **Downed pose, placeholder for the playtest** until a proper downed pose is designed (#177, question 4):
+  - 0–250 ms from going down: the body lowers 0.4 blocks to a sit, with a 10° tilt back and the arms down.
+  - While downed: a slow sway of ±3° on a 1.6 s loop.
+  - Getting up: the reverse of the fall over 300 ms. The 1500 ms of not taking damage starts after that.
+- After **3000 ms** *(estimate)* the downed player pops back up at the **edge of the sparring ring**, at the ring point nearest to where they fell, with **50 health** (half) *(estimate)*. They are safe from harm for 1500 ms *(estimate)* after getting up. A player who gets up **faces the middle**, so they can see the creatures and any telegraph coming at them (#177, question 15).
 - Their clean-dodge count is kept.
 - Creatures that targeted the downed player pick another player who is up (section 3.1).
 - **All players downed at once** (in solo, the one player): the wave does not restart. Every downed player gets up together after 3000 ms, at the ring edge, each with 50 health and 1500 ms of safety. The creatures in the wave stay, keep the health they had, and wait at their places without attacking for 2000 ms *(estimate)* after the players are up, then carry on. The run goes on to the end screen as usual. So a young player always reaches "Sparring done!" and at least 1 ember.
@@ -159,10 +173,11 @@ Shield slam does 25, so one slam plus one swing beats a Cinderhound, and one sla
 - The pause menu never pauses the others, as today.
 
 ## 5. Clean dodges
-- A clean dodge counts when a player was **inside** a shape during its wind-up and is **outside** it at the hit moment.
+- **As built, confirmed** (#177, question 17): a clean dodge counts when the player was **up** and **inside** the attack's ground when the wind-up started, and was **not hit** when it landed.
 - A roll out of a shape counts as a clean dodge (accepted).
 - Attacks aimed while the player was already outside do not count.
 - Each shape that hits counts on its own; a player hit by a shape gets no count for it.
+- "Nice moves!" comes every 3 clean dodges in a row. Getting hit ends the row, and so does being downed. Only a clean dodge adds to it (#177, question 2).
 - The counter, "+1" with the roll arrow, and "Nice moves!" every 3 in a row are in `sparring_screens_v1.md`, section 4.4.
 
 ## 6. HUD and screens (EMB-18)
@@ -213,3 +228,13 @@ Out of the first playtest. Kept behind a flag (for example `-sparring-bonus`, en
 - [ ] Embers as a session score; "Again" restarts with one press.
 - [ ] Server events for wind-up, hit, open, defeat, downed and waves.
 - [ ] No new Sparring audio.
+
+## Appendix C. Engineering answers recorded (16 December 2026, #177)
+- A heart and name can be drawn over another player; the marker stays one size and hides past a set distance. A friend sees only the heart and name; "Up you get!" shows only to the downed player.
+- "Seen the teaching card" is saved per computer, in the game's settings file. Fine for the playtest.
+- The wave-dot pop is 200 ms.
+- The Sproutling uses the stand-in model, with the same bone names. The Brambleback body waits until wave 4 is wanted.
+- A player who joins mid-run watches but still sees the run's HUD. Fine for the playtest.
+- "You did it!": the 400 ms fade, then the 2440 ms banner, then the end screen (2840 ms in all). OK.
+- The bonus wave stays a setting in code for now; no host option yet.
+- Dropping the Cinderhound's 0.1-block draw-back before the lunge is fine for the playtest. Dust puffs go on the polish backlog (#168); the dizzy sound comes with audio.
