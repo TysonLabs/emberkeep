@@ -57,7 +57,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, then lays the Ready stance and actions over it from their clip files. No graphics library dependency |
 | `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
 | `data` | The game's data files, built into the program: Codex entries, challenges, clip files for every action and stance (`data/animation/`) and the effect settings of a hit (`data/effects/impact.json`); see [Clip files](animation.md) |
-| `internal/creature` | Animates bodies that are not people. A `Kind` is a skeleton with its legs, tail, head and jaw named; an `Animator` gives a walk, a gallop and a bite. The bite is a `pose.Action`, so one piece of code judges every hit. An `Attack` is a creature's attack in a sparring run: its ground, its times and how far it travels; the server and the game both read it. No graphics library dependency |
+| `internal/creature` | Animates bodies that are not people. A `Kind` is a creature read from its files (`models/creatures/<name>/creature.json`, its `.vox` parts, and its clips in `data/animation/<name>/`), strictly: a skeleton with its legs, tail, head and jaw found by name. An `Animator` gives a walk and a gallop by code, and plays the attack's clip over them. An `Attack` is a creature's attack in a sparring run: its ground, its times and how far it travels, taken from its clip, so the server and the game both run the same file. No graphics library dependency |
 | `internal/proto` | What a client and a server say to each other: requests from a client, events from a server. Go values; `internal/wire` is their form as bytes. `Version` is the protocol number: 4 |
 | `internal/wire` | The messages of `internal/proto` as bytes, and the messages for joining. No graphics library |
 | `internal/identity` | A player's key pair: makes it, keeps it in a file, signs to join, and checks a signature |
@@ -308,12 +308,16 @@ the ground. The game does not start
 actions yet.
 
 A creature that is not a person (`internal/creature`) uses the same
-skeleton code with its own list of bones. Each leg swings through one
+skeleton code with its own list of bones, read from its `creature.json`
+(see "Creatures" in [models.md](models.md)). Each leg swings through one
 cycle, and the legs are set apart in time: one after another at a walk,
-in pairs at a gallop. The drawing code (`cmd/internal/figure`) puts one
-sculpted part on each bone, whatever the skeleton, so a new creature needs
-a list of bones, a sculpt and no new drawing code. The game does not place
-creatures in the world yet.
+in pairs at a gallop. Its actions are clip files with joints named by bone
+and axis. The files are built in (`models.Creatures` and `data.Animation`)
+and read when a program starts, by the game and the server alike; the
+creature package reads the `.vox` parts too, without graphics, so a
+mistake stops the server as well. The drawing code (`cmd/internal/figure`)
+puts one part from its `.vox` file on each bone, whatever the skeleton, so
+a new creature needs files and no new drawing code.
 
 `internal/pose` is drawn, not simulated: each movement is a curve, and no
 forces are worked out.

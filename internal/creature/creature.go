@@ -21,6 +21,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
+	"github.com/TysonLabs/emberkeep/internal/vox"
 )
 
 // Leg is one leg of two bones.
@@ -37,22 +38,47 @@ type Leg struct {
 	Rest [2]float64
 }
 
-// Kind is a kind of creature.
+// Kind is a kind of creature, read from its files (file.go).
 type Kind struct {
-	Name string
-	Note string // one line to show the player
-	Rig  *rig.Rig
+	Name   string
+	Note   string // one line to show the player
+	Folder string // the name of its folder: cinderhound
+	Rig    *rig.Rig
+	// Bones say what each bone of the rig carries and how it turns, in
+	// the order of the rig.
+	Bones []Bone
+	// Parts are the .vox files its bones carry, by file name, and the
+	// voxels in a block, whether shades vary, and the colours that vary
+	// little, as a character's model.json has them.
+	Parts          map[string]*vox.File
+	VoxelsPerBlock int
+	VaryShades     bool
+	Smooth         []string
+	// Layers are sets of bones a clip can move alone, by name; Looks are
+	// the parts it swaps, hides and shows, by the name of the look.
+	Layers map[string][]bool
+	Looks  map[string]Look
+	// Joints are the values its clips can set, and Clips its clips by name.
+	Joints []Joint
+	Clips  map[string]*Clip
+
 	// Stand is the height of the rig's root above the ground when the
 	// creature stands.
 	Stand float64
 	// Long, Tall and Wide are the box the creature fits in, for a camera.
 	Long, Tall, Wide float64
 
+	// Gait says it walks by its legs and its trunk, as drawn by the code
+	// (Stance), not by a clip. Legs are its legs.
+	Gait bool
 	Legs []Leg
-	Body int   // the bone the trunk is on
-	Head int   // the head, which looks about; -1 for none
-	Jaw  int   // the lower jaw, which opens; -1 for none
-	Tail []int // the bones of the tail, from the body out
+	// The bones the gait moves, found by their names: body, head, jaw and
+	// tail, and the bones that hang in a line from the tail. -1 or none
+	// when it has no such bone.
+	Body int
+	Head int
+	Jaw  int
+	Tail []int
 
 	// Trot is the speed at which the walk has become a run, in blocks a
 	// second, and Stride is how far a full stride carries it at a walk.
@@ -62,19 +88,21 @@ type Kind struct {
 	Over [2]float64
 
 	// Attack is the creature's attack in a sparring run, or nil for none,
-	// and Keys are how its body moves through it. Act is the attack's
+	// and AttackClip the clip it is played from. Act is the attack's
 	// timeline as an action, for showing it moment by moment: the wind-up
 	// up to the hit, then the open time, then the recovery. Set all three
 	// with arm.
-	Attack *Attack
-	Keys   *Keys
-	Act    *pose.Action
+	Attack     *Attack
+	AttackClip *Clip
+	Act        *pose.Action
 }
 
-// arm gives a kind its attack and the keys of its body through it.
-func (k *Kind) arm(a *Attack, ks *Keys) {
-	k.Attack, k.Keys = a, ks
-	ks.compile(k)
+// arm gives a kind its attack, played from one of its clips.
+func (k *Kind) arm(a *Attack, c *Clip) error {
+	if err := a.fromClip(k, c); err != nil {
+		return err
+	}
+	k.Attack, k.AttackClip = a, c
 	// Its reach is the far edge of its ground, ahead of the creature, so
 	// that a sheet of moments finds the hit. The server judges a hit with
 	// the Attack's Area, not with this.
@@ -83,16 +111,19 @@ func (k *Kind) arm(a *Attack, ks *Keys) {
 		reach, wide = a.Path[len(a.Path)-1].Forward+a.Radius, 2*a.Radius
 	}
 	k.Act = &pose.Action{
-		Name:   a.Name,
+		Name: c.Name,
+		// The phases from the ends of each, so that they add up to the
+		// attack's own times.
 		WindUp: a.WindUp, Strike: a.OpenEnd - a.WindUp, Recover: a.RecoverEnd - a.OpenEnd,
 		Hit: a.WindUp, Reach: reach, Wide: wide,
 	}
+	return nil
 }
 
 // Check says what is wrong with a kind, if anything: every bone it names
 // must be in its rig, and its sizes and times must make sense.
 func (k *Kind) Check() error {
-	if k.Rig == nil || len(k.Rig.Bones) == 0 {
+	if k.Rig == nil || len(k.Rig.Bones) == 0 || len(k.Bones) != len(k.Rig.Bones) {
 		return fmt.Errorf("creature %q has no skeleton", k.Name)
 	}
 	n := len(k.Rig.Bones)
@@ -102,7 +133,7 @@ func (k *Kind) Check() error {
 		}
 		return fmt.Errorf("creature %q: its %s is bone %d, and it has %d bones", k.Name, what, i, n)
 	}
-	if err := in("body", k.Body, false); err != nil {
+	if err := in("body", k.Body, !k.Gait); err != nil {
 		return err
 	}
 	if err := in("head", k.Head, true); err != nil {
@@ -124,25 +155,22 @@ func (k *Kind) Check() error {
 			return err
 		}
 		if !(l.Walk >= 0 && l.Walk <= 1 && l.Gallop >= 0 && l.Gallop <= 1) || (l.Fold != 1 && l.Fold != -1) ||
-			!(math.Abs(l.Rest[0]) <= 1.5 && math.Abs(l.Rest[1]) <= 1.5) {
+			!(math.Abs(l.Rest[0]) <= math.Pi && math.Abs(l.Rest[1]) <= math.Pi) {
 			return fmt.Errorf("creature %q: leg %d has a wrong time or fold", k.Name, i+1)
 		}
 	}
-	if !(k.Stand > 0 && k.Trot > 0 && k.Stride > 0 && k.Long > 0 && k.Tall > 0 && k.Wide > 0) {
+	if !(k.Stand > 0 && k.Long > 0 && k.Tall > 0 && k.Wide > 0) || k.Gait && !(k.Trot > 0 && k.Stride > 0) {
 		return fmt.Errorf("creature %q: its sizes and speeds must be above zero", k.Name)
 	}
-	if (k.Attack == nil) != (k.Keys == nil) || (k.Attack == nil) != (k.Act == nil) {
-		return fmt.Errorf("creature %q: an attack needs its keys, and keys their attack", k.Name)
+	if (k.Attack == nil) != (k.AttackClip == nil) || (k.Attack == nil) != (k.Act == nil) {
+		return fmt.Errorf("creature %q: an attack needs its clip, and a clip its attack: give it with arm", k.Name)
 	}
 	if k.Attack != nil {
 		if err := k.Attack.Check(); err != nil {
 			return fmt.Errorf("creature %q: %w", k.Name, err)
 		}
-		if err := k.Keys.check(k, k.Attack); err != nil {
-			return err
-		}
-		if len(k.Keys.vals) != len(k.Keys.List) {
-			return fmt.Errorf("creature %q: its keys were not worked out: give the attack with arm", k.Name)
+		if k.Clips[k.AttackClip.Name] != k.AttackClip {
+			return fmt.Errorf("creature %q: its attack's clip %q is not one of its clips", k.Name, k.AttackClip.Name)
 		}
 	}
 	return nil
@@ -167,6 +195,9 @@ type Animator struct {
 
 	attacking bool
 	attackAt  float64 // seconds since the wind-up began
+	// Room that is used again each time a clip is laid.
+	vals    []float64
+	touched []bool
 	// toArea is how far the middle of the attack's ground was when the
 	// wind-up began: how far a leap goes. 0 takes the leap the Path is
 	// drawn for.
@@ -204,7 +235,9 @@ func (a *Animator) Advance(in Input, dt float64) {
 	if in.Forward < 0 {
 		back = -1
 	}
-	a.phase = math.Mod(a.phase+back*a.speed/stride*dt+1, 1)
+	if stride > 0 {
+		a.phase = math.Mod(a.phase+back*a.speed/stride*dt+1, 1)
+	}
 	a.breath = math.Mod(a.breath+breathRate*(1+1.5*a.run())*dt, 2*math.Pi)
 	if a.attacking {
 		if a.attackAt += dt; a.attackAt >= k.Attack.RecoverEnd {
@@ -214,12 +247,17 @@ func (a *Animator) Advance(in Input, dt float64) {
 }
 
 // run is how much of the stride is a run and not a walk, from 0 to 1.
-func (a *Animator) run() float64 { return clamp(a.speed/a.Kind.Trot-0.5, 0, 1) }
+func (a *Animator) run() float64 {
+	if !(a.Kind.Trot > 0) {
+		return 0
+	}
+	return clamp(a.speed/a.Kind.Trot-0.5, 0, 1)
+}
 
 // StartAttack begins the creature's attack, as if its wind-up began now.
 // It says no when one is going, or the kind has none.
 func (a *Animator) StartAttack() bool {
-	if a.Kind == nil || a.attacking || a.Kind.Attack == nil {
+	if a.Kind == nil || a.attacking || a.Kind.Attack == nil || a.Kind.AttackClip == nil {
 		return false
 	}
 	a.attacking, a.attackAt, a.toArea = true, 0, 0
@@ -231,7 +269,7 @@ func (a *Animator) StartAttack() bool {
 // attack's ground was from the creature's middle when the wind-up began.
 // A time outside the attack ends it.
 func (a *Animator) AttackAt(since, toArea float64) {
-	if a.Kind == nil || a.Kind.Attack == nil || !(since >= 0 && since < a.Kind.Attack.RecoverEnd) {
+	if a.Kind == nil || a.Kind.Attack == nil || a.Kind.AttackClip == nil || !(since >= 0 && since < a.Kind.Attack.RecoverEnd) {
 		a.attacking = false
 		return
 	}
@@ -256,8 +294,23 @@ func (a *Animator) Squash() float64 {
 	if !a.attacking {
 		return 1
 	}
-	_, _, squash := a.Kind.Keys.sample(a.attackAt, nil)
-	return squash
+	k := a.Kind
+	sq := k.move(MoveSquash)
+	vals, touched := a.room()
+	vals[sq] = 1
+	k.AttackClip.lay(k, a.attackAt, vals, touched)
+	return vals[sq]
+}
+
+// room gives the room to lay a clip in, cleared.
+func (a *Animator) room() ([]float64, []bool) {
+	n := len(a.Kind.Joints)
+	if len(a.vals) != n {
+		a.vals, a.touched = make([]float64, n), make([]bool, n)
+	}
+	clear(a.vals)
+	clear(a.touched)
+	return a.vals, a.touched
 }
 
 // Stars gives how much the open cue's stars show, 0 to 1, and how far
@@ -275,6 +328,66 @@ func (a *Animator) Stars() (show, turn float64) {
 // above the ground. It writes into s, which is made longer if it is too
 // short, and gives it back.
 func (a *Animator) Stance(s rig.Stance) (rig.Stance, float64) {
+	s, lift := a.gait(s)
+	if !a.attacking {
+		return s, lift
+	}
+	return a.Kind.Laid(a.Kind.AttackClip, a.attackAt, s, lift, a)
+}
+
+// Laid lays a clip over a stance and the root's height above the ground,
+// t seconds from the clip's start, and gives them back: each joint a key
+// sets is put in place, and a joint the keys leave out follows the stance
+// under. A bone the clip turns has its turns made in the order of its
+// file's turns. room, if not nil, is an Animator whose room is used.
+func (k *Kind) Laid(c *Clip, t float64, s rig.Stance, lift float64, room *Animator) (rig.Stance, float64) {
+	if room == nil {
+		room = &Animator{Kind: k}
+	}
+	vals, touched := room.room()
+	for i := range k.Joints {
+		j := &k.Joints[i]
+		switch j.Move {
+		case MoveUp:
+			vals[i] = lift - k.Stand
+		case MoveSquash:
+			vals[i] = 1
+		case 0:
+			for _, turn := range s[j.Bone] {
+				if turn.Axis == j.Axis {
+					vals[i] = turn.Angle
+				}
+			}
+		}
+	}
+	c.lay(k, t, vals, touched)
+	for i := range k.Joints {
+		j := &k.Joints[i]
+		if !touched[i] || j.Move != 0 {
+			continue
+		}
+		// The bone's turns, made again in its order from the values.
+		var turns rig.Turns
+		p := 0
+		for q := range k.Joints {
+			if o := &k.Joints[q]; o.Bone == j.Bone && o.Move == 0 && p < len(turns) {
+				turns[p] = rig.Turn{Axis: o.Axis, Angle: vals[q]}
+				p++
+			}
+		}
+		s[j.Bone] = turns
+	}
+	if up := k.move(MoveUp); touched[up] {
+		lift = k.Stand + vals[up]
+	}
+	return s, lift
+}
+
+// gait gives the stance of the creature's own movement, with no clip: the
+// legs and the trunk as drawn by the code, for a kind with a gait, and
+// standing still for one without. A bone is turned only about the axes
+// its file gives it.
+func (a *Animator) gait(s rig.Stance) (rig.Stance, float64) {
 	k := a.Kind
 	n := len(k.Rig.Bones)
 	if cap(s) < n {
@@ -282,9 +395,8 @@ func (a *Animator) Stance(s rig.Stance) (rig.Stance, float64) {
 	}
 	s = s[:n]
 	clear(s)
-	if a.attacking {
-		s, height, _ := k.Keys.sample(a.attackAt, s)
-		return s, k.Stand + height - k.Keys.Rest
+	if !k.Gait {
+		return s, k.Stand
 	}
 	run := a.run()
 	size := (swing + gallopMore*run) * a.moving
@@ -318,6 +430,13 @@ func (a *Animator) Stance(s rig.Stance) (rig.Stance, float64) {
 			droop *= 0.5
 		}
 		s[t] = rig.Turns{{Axis: rig.Yaw, Angle: sway - 0.3*a.turn}, {Axis: rig.Pitch, Angle: -droop}}
+	}
+	for b := range s {
+		for i, t := range s[b] {
+			if t.Axis != rig.None && !k.turns(b, t.Axis) {
+				s[b][i] = rig.Turn{}
+			}
+		}
 	}
 	lift := k.Stand + bob*a.moving*(0.4+0.6*run)*math.Sin(4*math.Pi*a.phase)
 	return s, lift

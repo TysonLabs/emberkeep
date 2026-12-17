@@ -1,0 +1,18 @@
+{
+  "$schema_version": 1,
+  "name": "Sproutling",
+  "note": "a small hopping plant (stand-in model)",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": [],
+  "size": {"long": 1.2, "tall": 1.6, "wide": 1.1, "stand": 0.40625},
+  "stars": {"forward": 0, "up": 1.9},
+  "bones": [
+    {"name": "root", "turns": {"pitch": [-45, 45], "roll": [-45, 45]}},
+    {"name": "body", "parent": "root", "part": "body.vox", "joint": [9, 9, 6], "turns": {"pitch": [-30, 30], "yaw": [-30, 30]}},
+    {"name": "sprout", "parent": "body", "at": [-1, 8.5, 0], "part": "sprout.vox", "joint": [6, 6, 0], "turns": {"pitch": [-80, 45], "roll": [-60, 60]}},
+    {"name": "foot_r", "parent": "body", "at": [0, -6.5, 4], "part": "foot.vox", "joint": [2, 3, 2], "turns": {"pitch": [-45, 45]}},
+    {"name": "foot_l", "mirror_of": "foot_r"}
+  ],
+  "gait": {"trot": 4, "stride": 0.8, "legs": []}
+}

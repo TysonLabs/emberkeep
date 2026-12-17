@@ -83,15 +83,14 @@ func TestEveryPartIsDrawnOnce(t *testing.T) {
 	}
 }
 
-// Every creature has its parts sculpted, each on a bone it has, and can be
-// placed by its own stance.
+// Every creature has its parts made from its files, each on a bone it has,
+// and can be placed by its own stance.
 func TestEveryCreatureIsSculpted(t *testing.T) {
 	for _, k := range creature.Kinds {
-		make, ok := sculpted[k]
-		if !ok {
-			t.Fatalf("%s is not sculpted", k.Name)
+		parts, err := creatureParts(k)
+		if err != nil {
+			t.Fatal(err)
 		}
-		parts := make()
 		for bone, g := range parts {
 			if bone <= 0 || bone >= len(k.Rig.Bones) || g == nil {
 				t.Errorf("%s has a part on bone %d", k.Name, bone)
@@ -137,7 +136,11 @@ func TestEveryCreatureIsSculpted(t *testing.T) {
 // where they are and its body comes down; grown, it is larger all ways.
 func TestScaleAndSquashAreAboutTheGround(t *testing.T) {
 	k := creature.Sproutling
-	m := newCreature(k, sproutParts(), false)
+	parts, err := creatureParts(k)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := newCreature(k, parts, false)
 	f := Figure{Model: &m, X: 4, Y: 1, Z: 2, Stance: make(rig.Stance, len(k.Rig.Bones)), Lift: k.Stand}
 	body, _ := f.Where("body")
 	foot, _ := f.Where("foot_r")

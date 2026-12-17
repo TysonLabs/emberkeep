@@ -681,8 +681,8 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
   the last 150 ms of the cue.
 - **Moving.** A creature is drawn moving smoothly to where `ThingMoved`
   says, as another player is.
-- **Attack.** From `WindUp.Start` the body plays the attack's key list
-  (`internal/creature/keys.go`), and its middle travels along the
+- **Attack.** From `WindUp.Start` the body plays the attack's clip
+  (`data/animation/<creature>/`), and its middle travels along the
   attack's path (`creature.Attack.Forward`): the hit lands exactly when
   the telegraph is full. It faces the attack's way. A `Cancelled` stops
   the attack.

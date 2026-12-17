@@ -26,10 +26,9 @@ actions and stances.
 There is one file for each action and stance, and none for one that does
 not exist. The game will not start if one is missing.
 
-Clip files are for a person's joints. A creature's attack is written in
-code as the design's key lists (`internal/creature/keys.go`; see
-"Creatures are not made here" in [models.md](models.md)). Its keys use
-the same easing names.
+These files are for a person's joints. A creature's clips are in a
+folder of their own, named after the creature, in the same format with
+its own joints: see "A creature's clips".
 
 ## A clip
 
@@ -182,6 +181,129 @@ checks that reading each file and writing it back gives the same bytes.
 The first files hold the actions exactly as the code held them before.
 Their angles were in radians, so most have many decimals. A value typed in
 the pose editor is written as typed.
+
+## A creature's clips
+
+A creature's actions and looping stances are clip files too, one per
+clip, in `data/animation/<creature>/`: the Cinderhound's Ember Lunge is
+`data/animation/cinderhound/lunge.json`, the Sproutling's Seedling Hop
+`data/animation/sproutling/hop.json`. The folder is named after the
+creature's folder in `models/creatures` (see "Creatures" in
+[models.md](models.md)). The game, the server and the playground are
+built with the same files.
+
+The format is a person's clip, with these changes:
+
+- **Joints are named by bone and axis**: `<bone>.<axis>`, as
+  `head.pitch` or `fore_upper_l.roll`, in degrees. A bone has the axes
+  its `turns` give it, and a value outside a turn's limits is refused.
+  `pitch` raises the front, `yaw` turns to the right, `roll` tips the
+  right side down; on a mirrored left bone `yaw` and `roll` are flipped,
+  so the same number on both sides is a mirror image.
+- **The whole creature moves** by four joints of the root:
+
+  | Joint | Least | Most | What it is |
+  |---|---|---|---|
+  | `root.up` | −8 | 8 | Blocks above where it stands: a leap, a crouch, sinking under water |
+  | `root.forward` | −16 | 16 | Blocks forward. In an attack it is the travel: see below |
+  | `root.side` | −16 | 16 | Blocks to the right. Not in a clip that hits |
+  | `root.squash` | 0.25 | 2 | A scale up and down, about the ground: below 1 squashed, above 1 stretched |
+
+- **`layer`** is `full` (every bone) or one of the creature's `layers`.
+  A key may set only the bones of its layer, so a wings loop can play
+  under a bite.
+- **`hit`** (optional, after `hit_ms`) is the ground the hit covers:
+  `{"shape": "circle", "radius": 1.5}` (up to 16 blocks), or
+  `{"shape": "strip", "length": 6, "width": 1.5}` (a strip from the
+  creature's middle, up to 32 blocks long and 16 wide).
+- **`leap`** (optional, `true`, after `hit`): the creature lands on the
+  middle of a circle, wherever its target stood. Its `root.forward` keys
+  are drawn for a leap as long as their last value, and stretched.
+- **The telegraph rule.** A clip with a `hit` winds up for at least 400
+  ms (`windup_ms`), or it is refused. The playground warns under 600 ms.
+- What a key leaves out follows what is under the clip, as for a person:
+  the creature's gait. The built-in attacks set every joint in every key,
+  as the design's key lists did: each key is a whole pose.
+- A bone's turns are made in the order its `turns` give them.
+- A looping stance is written as a person's (`loop`, `blend_ms`), with no
+  `hit` and no `leap`.
+
+```json
+{
+  "$schema_version": 1,
+  "action": "lunge",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 800,
+    "strike_ms": 1400,
+    "recover_ms": 400
+  },
+  "hit_ms": 800,
+  "hit": {
+    "shape": "strip",
+    "length": 6,
+    "width": 1.5
+  },
+  "keys": [
+    {
+      "ms": 0,
+      "name": "stand, the telegraph appears",
+      "ease": "out",
+      "joints": {
+        "root.up": -0.0005,
+        "root.forward": 0,
+        "body.pitch": 0,
+        "head.pitch": 0
+      }
+    }
+  ]
+}
+```
+
+### A creature's attack
+
+The clip of a creature's sparring attack is its one source of timing: the
+server runs the attack, and the game draws it, from the same file
+(`creature.Attack`, filled from the clip when the program starts). Which
+clip is a creature's attack, and the attack's range, harm and cooldown,
+are in `internal/creature/attack.go`.
+
+- The hit is at the end of the wind-up: `hit_ms` is `windup_ms`.
+- The strike is the time the creature is open (the stars); the recovery
+  follows.
+- `root.forward` is the travel: the server moves the creature along it.
+  It moves at one speed between two keys, whatever their `ease`. It is 0
+  until it starts, after 0 ms and before the hit, and it may go on a
+  little after the hit, as the Lunge's skid does. A key that leaves it
+  out is at 0.
+- The ground is the clip's `hit`: a strip runs from the creature toward
+  where its target stood, a circle is centred there.
+- Changing the clip changes what the server does; the protocol is not
+  changed.
+
+The shipped clips hold the Ember Lunge and the Seedling Hop exactly as
+the design's key lists in code did (#131): each joint the design's list
+left out is written at rest, and a height is written as `root.up`, the
+height less the design's standing height. A test checks that the
+creatures still draw so, until their files change.
+
+### What is checked in a creature's clip
+
+Everything that is checked in a person's clip, and:
+
+- a joint whose bone the creature has not got, an axis the bone does not
+  turn about, or a value outside its limits;
+- a layer the creature has not got, or a joint outside the clip's layer;
+- a `hit` with an unknown shape, a field its shape does not have, or a
+  size out of range; a wind-up under 400 ms in a clip with a `hit`;
+- a `leap` without a circle, or whose `root.forward` does not end ahead
+  of where it starts; a `root.side` in a clip that hits;
+- for the clip of an attack: no `hit`, a hit not at the end of the
+  wind-up, or a travel that does not start after 0 ms and before the hit.
+
+A creature's clips are written by the same rules as a person's (see
+"Readable in git"), each key's joints in the order of the creature's
+bones and turns, with the root's moves after the root's own turns.
 
 ## Effect settings
 

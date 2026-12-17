@@ -287,7 +287,7 @@ func TestCreatureHealthFollowsTheDrawnBody(t *testing.T) {
 	}
 	g.windUp(proto.WindUp{ID: 1, Attack: proto.SeedlingHop, Form: proto.Circle, At: [3]float64{93, 11, 90}, Radius: 1.5, Start: 11, WindUp: 1})
 	g.herd(11.85, 0)
-	lift := creature.Sproutling.Stand + 1.9 - creature.Sproutling.Keys.Rest
+	lift := creature.Sproutling.Stand + 1.65 // root.up at the top of the arc, in hop.json
 	want := (creature.Sproutling.Tall - creature.Sproutling.Stand + lift) * 1.05
 	if got := float64(g.things[1].top(1.5)); math.Abs(got-want) > 1e-6 {
 		t.Errorf("at the top of the leap health is %v blocks up, want %v", got, want)

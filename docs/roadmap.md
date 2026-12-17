@@ -107,7 +107,7 @@ are built first, in this order. Each step can be seen in
 | D | Actions on top of movement: a swing, a thrust, a block, a cast, each with a wind-up, a hit moment and a recovery. The playground shows the hit moment and the reach | Done in the playground: first drafts of six actions. The game starts two of them in fighting mode, the slash and the shield slam; they hit nothing yet |
 | E | Items from files, so a weapon can be made in a voxel editor | Not started |
 | F | Armour as items: a helmet or a chest piece that moves between characters | Not started |
-| G | A creature that is not a person, with its skeleton described in a file | Part done: the Cinderhound walks, gallops and bites in the playground, on the same skeleton and hit code as a person. Its skeleton and sculpt are in the program, not in a file, and the game does not place it yet |
+| G | A creature that is not a person, with its skeleton described in a file | Done: the Cinderhound and Sproutling have skeletons, voxel parts and attack clips in files built into the programs, and the game draws them in sparring runs |
 | H | Effects: particles, glow, light cast on the land, and things that fly. The playground gets a dark stage and a target | Not started |
 | I | Sound | Not started |
 

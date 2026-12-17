@@ -39,6 +39,13 @@ func easeNamed(name string) (Ease, bool) {
 	return 0, false
 }
 
+// EaseNamed gives an easing by the name a clip file writes, for code
+// outside the package such as a creature's clips.
+func EaseNamed(name string) (Ease, bool) { return easeNamed(name) }
+
+// EaseNames are the names of the easings, in order.
+func EaseNames() []string { return eases[:] }
+
 // share gives how far a joint has moved from one key toward the next, a
 // share x of the time between them.
 func (e Ease) share(x float64) float64 {
