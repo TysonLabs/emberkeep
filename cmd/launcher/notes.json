@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.5.1",
+    "date": "2026-12-17",
+    "title": "A sharper swing and a bigger slam!",
+    "new": [
+      "A brand new sword swing: your hips turn first, then your arm, and your wrist snaps on the hit. The blade's edge cuts along its path.",
+      "A brand new Shield slam: coil up, plant your feet, slam down, then settle. Your fist stays hidden behind the shield the whole time."
+    ],
+    "better": [
+      "When you stand still, your hero breathes and gently tilts the sword. When you walk or run, your arms swing with your steps."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: 0.5.1 plays with 0.5.0 players and servers, so a server does not have to update. Damage, reach and timing did not change: the new moves only look different."
+  },
+  {
     "version": "0.5.0",
     "date": "2026-12-17",
     "title": "Every hit leaves its mark!",
