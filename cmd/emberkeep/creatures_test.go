@@ -225,6 +225,75 @@ func TestACancelledLunge(t *testing.T) {
 	}
 }
 
+// A fade stays on the server's timeline when a later stamp improves the
+// clock estimate. Events due at different times can arrive in one read: the
+// later stamp then has the smaller local-minus-server gap.
+func TestDefeatFadeFollowsAnImprovedClock(t *testing.T) {
+	creatureModelsForTest(t)
+	g := fighter()
+	var clock = 100.1
+	g.wall = func() float64 { return clock }
+	feet := [3]float64{90, 11, 90}
+	g.sees(proto.Thing{ID: 1, Kind: proto.Sproutling, Pos: feet, Health: 10, Most: 10})
+	g.sees(proto.Thing{ID: 2, Kind: proto.Cinderhound, Pos: feet, Health: 10, Most: 10})
+	g.hear([]proto.Event{
+		proto.Vanished{ID: 1, At: 10, Fade: true},
+		proto.Landed{ID: 2, At: 10.08},
+	})
+	clock = 100.2
+	bodies, _ := g.herd(clock, 0)
+	if len(bodies) != 2 {
+		t.Fatalf("after the defeat there are %d bodies", len(bodies))
+	}
+	var fade float32
+	for _, body := range bodies {
+		if body.Model.Kind == creature.Sproutling {
+			fade = body.Fade
+		}
+	}
+	// The improved offset is 90.02, so local 100.2 is server 10.18:
+	// 180 ms into the 400 ms fade.
+	if math.Abs(float64(fade)-0.45) > 1e-6 {
+		t.Errorf("with the improved clock the defeat fade is %v, want 0.45", fade)
+	}
+}
+
+// Vanished is the terminal event for a creature. If it is defeated while
+// open, its stars must not keep telling the player it can be hit.
+func TestDefeatedCreatureDropsItsOpenCue(t *testing.T) {
+	g := fighter()
+	feet := [3]float64{90, 11, 90}
+	g.sees(proto.Thing{ID: 1, Kind: proto.Sproutling, Pos: feet, Health: 10, Most: 10})
+	g.creatureEvent(proto.Opened{ID: 1, At: 10, Until: 12})
+	if _, cues := g.herd(10.2, 0); len(cues) != 1 || cues[0].stars != 1 {
+		t.Fatalf("before the defeat the open cue is %+v", cues)
+	}
+	g.creatureEvent(proto.Vanished{ID: 1, At: 10.2, Fade: true})
+	if _, cues := g.herd(10.3, 0); len(cues) != 0 {
+		t.Errorf("after the defeat the open cue is still %+v", cues)
+	}
+}
+
+// Health follows the top of the body as it is actually drawn: scaled down
+// during the spawn cue, and lifted and stretched at the top of a leap.
+func TestCreatureHealthFollowsTheDrawnBody(t *testing.T) {
+	creatureModelsForTest(t)
+	g := fighter()
+	feet := [3]float64{90, 11, 90}
+	g.sees(proto.Thing{ID: 1, Kind: proto.Sproutling, Pos: feet, Health: 10, Most: 10, Since: 10})
+	g.herd(10, 0)
+	if got, want := g.things[1].top(1.5), float32(creature.Sproutling.Tall*spawnFrom); math.Abs(float64(got-want)) > 1e-6 {
+		t.Errorf("at the start of the spawn cue health is %v blocks up, want %v", got, want)
+	}
+	g.windUp(proto.WindUp{ID: 1, Attack: proto.SeedlingHop, Form: proto.Circle, At: [3]float64{93, 11, 90}, Radius: 1.5, Start: 11, WindUp: 1})
+	g.herd(11.85, 0)
+	lift := creature.Sproutling.Stand + 1.9 - creature.Sproutling.Keys.Rest
+	want := (creature.Sproutling.Tall - creature.Sproutling.Stand + lift) * 1.05
+	if got := float64(g.things[1].top(1.5)); math.Abs(got-want) > 1e-6 {
+		t.Errorf("at the top of the leap health is %v blocks up, want %v", got, want)
+	}
+}
+
 // What a game cannot use is left out, and entering another world forgets
 // the creatures, their telegraphs and the clock.
 func TestWrongCreatureEventsAreLeftOut(t *testing.T) {

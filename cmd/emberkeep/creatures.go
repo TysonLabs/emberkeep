@@ -138,9 +138,11 @@ type beast struct {
 	openAt, closeAt float64
 
 	// fading says it was defeated: it fades out from fadeAt, on this
-	// game's clock, and is then gone.
+	// server's clock, and is then gone. top is the last drawn height of
+	// its body above its feet, for its health bar.
 	fading bool
 	fadeAt float64
+	top    float64
 }
 
 // attacking is a creature's attack, from its WindUp.
@@ -207,7 +209,13 @@ func (g *game) vanish(e proto.Vanished) {
 		g.dropWarnings(e.ID)
 		return
 	}
-	t.beast.fading, t.beast.fadeAt = true, g.sclock.local(e.At)
+	// Keep this in server time. The clock offset is an estimate that can
+	// improve after the event; converting here would leave the fade tied
+	// to the older estimate while every other cue moves to the new one.
+	t.beast.fading, t.beast.fadeAt = true, e.At
+	// Vanished is terminal. In particular, an open creature defeated by a
+	// player's blow must stop advertising that it can still be hit.
+	t.beast.open = false
 }
 
 // dropWarnings takes away the telegraphs of a creature that is gone at
@@ -325,7 +333,7 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		}
 		fade := 0.0
 		if b.fading {
-			if fade = (local - b.fadeAt) / defeatFade; fade >= 1 {
+			if fade = (now - b.fadeAt) / defeatFade; fade >= 1 {
 				delete(g.things, id)
 				continue
 			}
@@ -353,18 +361,24 @@ func (g *game) herd(local, dt float64) ([]*figure.Figure, []cue) {
 		if c.stars > 0 || c.ring > 0 {
 			cues = append(cues, c)
 		}
-		if m := modelOf(b.kind); m != nil {
+		if b.kind != nil {
 			s, lift := b.anim.Stance(b.stance)
 			b.stance = s
-			bodies = append(bodies, &figure.Figure{
-				Model: m,
-				X:     float32(b.shown[0]), Y: float32(b.shown[1]), Z: float32(b.shown[2]),
-				Yaw:    float32(b.turned),
-				Stance: s, Lift: lift,
-				Scale: float32(size), Squash: float32(b.anim.Squash()),
-				Fade: float32(fade),
-				Sun:  1,
-			})
+			squash := b.anim.Squash()
+			// Figure sizes both the root height and the body above it about
+			// the ground. Keep the health bar above that same drawn body.
+			b.top = (b.kind.Tall - b.kind.Stand + lift) * size * squash
+			if m := modelOf(b.kind); m != nil {
+				bodies = append(bodies, &figure.Figure{
+					Model: m,
+					X:     float32(b.shown[0]), Y: float32(b.shown[1]), Z: float32(b.shown[2]),
+					Yaw:    float32(b.turned),
+					Stance: s, Lift: lift,
+					Scale: float32(size), Squash: float32(squash),
+					Fade: float32(fade),
+					Sun:  1,
+				})
+			}
 		}
 	}
 	return bodies, cues
@@ -454,6 +468,9 @@ func (t *seen) drawnAt() [3]float64 {
 // head, or over the dummy.
 func (t *seen) top(dummy float32) float32 {
 	if b := t.beast; b != nil && b.kind != nil {
+		if b.top > 0 {
+			return float32(b.top)
+		}
 		return float32(b.kind.Tall)
 	}
 	return dummy
