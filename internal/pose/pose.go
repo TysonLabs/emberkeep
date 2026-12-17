@@ -267,6 +267,11 @@ func (a *Animator) Advance(in Input, dt float64) {
 	dt = math.Min(dt, 0.1)
 	a.clock += dt
 	a.advanceFade(dt)
+	// Notice a roll before moving the action on: an action that ends in
+	// this frame was still playing when the roll began and its fade must
+	// be taken over too.
+	a.dodge = clamp(in.Roll, 0, 1)
+	a.advanceTuck(dt)
 	a.advanceAction(dt)
 	a.advanceStance(in, dt)
 	speed := math.Hypot(in.Forward, in.Right)
@@ -282,8 +287,6 @@ func (a *Animator) Advance(in Input, dt float64) {
 		a.turnFor = math.Max(0, a.turnFor-dt)
 	}
 	defer a.advanceFeet(turn, dt)
-	a.dodge = clamp(in.Roll, 0, 1)
-	a.advanceTuck(dt)
 	airborne := !in.Ground && !in.Swim
 
 	// A landing: the faster the fall, the deeper the crouch.

@@ -407,16 +407,16 @@ func (m Motion) loopAt(t float64) Input {
 	return in
 }
 
-// partInput is what the body does a time into the movement's own part,
+// partInput is what the body does a time into the movement's own playing,
 // in seconds: Then, with an action over a dodge roll rolling from
-// RollFrom for RollTime, within the action.
+// RollFrom for RollTime (into the rest if the action ends first).
 func (m Motion) partInput(at float64) Input {
 	in := m.Then
 	if m.Through {
 		in.Roll = 0
 		if m.Act != nil {
 			from := RollFrom(m.Act)
-			if at > from && at < from+RollTime && at < m.Act.Length() {
+			if at > from && at < from+RollTime {
 				in.Roll = clamp((at-from)/RollTime, 1e-9, 1)
 			}
 		} else {

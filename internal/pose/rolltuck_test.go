@@ -248,6 +248,26 @@ func TestAnAttackTheRollTookStaysUnseen(t *testing.T) {
 	}
 }
 
+// An action still counts as playing when it ends during the first frame
+// of a roll. Its ordinary fade must not remain visible past the roll's
+// 80 ms takeover.
+func TestARollTakesAnActionEndingInItsFirstFrame(t *testing.T) {
+	in := Input{Ground: true, Ready: true}
+	swing := swingClip(t) // it ends away from Ready: its fade shows
+	a := settled(in)
+	a.Start(swing)
+	a.pass(in, swing.Length()-StrikeFrame/2)
+	if act, _, _, _ := a.Acting(); act != swing {
+		t.Fatal("the swing ended before the roll began")
+	}
+	in.Roll = 0.1 // early in the roll: the ball does not yet cover the arms
+	a.Advance(in, StrikeFrame) // the swing ends in this frame
+	a.pass(in, 0.08)
+	if p, u := a.Pose(), withoutAction(a); !same(v1Fields(&p), v1Fields(&u), 1e-9) {
+		t.Error("the action's fade remains visible after the roll has taken it over")
+	}
+}
+
 // The preview of an action over a dodge roll (-motion slash -base dodge)
 // starts the roll as the strike starts, for the game's roll time.
 func TestThePreviewRollsDuringTheAction(t *testing.T) {
@@ -268,5 +288,13 @@ func TestThePreviewRollsDuringTheAction(t *testing.T) {
 	a.Watch(r, 24, 0.1, func(int, Pose) { tucked = tucked || a.Tucked() })
 	if !tucked {
 		t.Error("watched over a dodge roll, the slash is never taken over")
+	}
+	// Thrust ends 380 ms after its strike starts. The roll still has its
+	// last 40 ms to play while the action rests before its next playing.
+	// Cutting Roll off at the action's end made this shipped preview short.
+	r = Motions["thrust"].OnBase(Motions["roll"])
+	afterAction := Thrust.Length() + 0.02
+	if want := (afterAction - RollFrom(Thrust)) / RollTime; math.Abs(r.Loop(afterAction).Roll-want) > 1e-9 {
+		t.Errorf("after thrust ends the roll is %v, want %v through its full 420 ms", r.Loop(afterAction).Roll, want)
 	}
 }
