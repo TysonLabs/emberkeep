@@ -114,7 +114,7 @@ func movingWithClip(name string) bool {
 // rigV2Clip says a sample is of the slash or the slam, which key rig v2
 // joints since #232.
 func rigV2Clip(name string) bool {
-	for _, pre := range []string{"slash ", "slam ", "blend slash "} {
+	for _, pre := range []string{"slash ", "slam ", "blend slash ", "slash-back "} {
 		if strings.HasPrefix(name, pre) {
 			return true
 		}

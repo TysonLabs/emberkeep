@@ -255,7 +255,10 @@ func TestTheClipFilesPlayAsTheGameDid(t *testing.T) {
 // final review (#232). They keep design's joint order and have no
 // newline at the end, so a Save writes them in the writer's order; what
 // they hold reads back the same.
-var designOrder = map[string]bool{"slash.json": true, "slam.json": true, "ready.json": true}
+//
+// slash-back.json is design's phase 2 draft (#235), copied the same way,
+// with its "action" changed to the game's name.
+var designOrder = map[string]bool{"slash.json": true, "slam.json": true, "ready.json": true, "slash-back.json": true}
 
 // Each built-in clip file reads and writes back to the same bytes, so the
 // playground's Save changes only what was changed. A file in design's own

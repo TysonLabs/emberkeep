@@ -222,6 +222,12 @@ var Motions = map[string]Motion{
 	"ready run":    {Lead: Input{Forward: 9, Ground: true, Ready: true}, Then: Input{Forward: 9, Ground: true, Ready: true}, Still: 30},
 	"ready sprint": {Lead: Input{Forward: 14, Ground: true, Ready: true}, Then: Input{Forward: 14, Ground: true, Ready: true}, Still: 30},
 	"slash":        {Lead: readyStanding, Then: readyStanding, Act: Slash},
+	"slash-back":   {Lead: readyStanding, Then: readyStanding, Act: SlashBack},
+	"chop":         {Lead: readyStanding, Then: readyStanding, Act: Chop},
+	"thrust":       {Lead: readyStanding, Then: readyStanding, Act: Thrust},
+	"block":        {Lead: readyStanding, Then: readyStanding, Act: Block},
+	"slam":         {Lead: readyStanding, Then: readyStanding, Act: Slam},
+	"cast":         {Lead: readyStanding, Then: readyStanding, Act: Cast},
 
 	// Scripted previews of grounded movement (#235): the leans and
 	// settles, with the speeds changing as the game's movement changes
@@ -247,11 +253,6 @@ var Motions = map[string]Motion{
 		Part{In: Input{Ground: true}, For: 0.4},
 		Part{In: Input{Forward: 19, Ground: true}, For: RollTime, Grip: 0.5, Roll: true},
 		Part{In: Input{Ground: true}, For: 0.8, Grip: 0.34}),
-	"chop":   {Lead: readyStanding, Then: readyStanding, Act: Chop},
-	"thrust": {Lead: readyStanding, Then: readyStanding, Act: Thrust},
-	"block":  {Lead: readyStanding, Then: readyStanding, Act: Block},
-	"slam":   {Lead: readyStanding, Then: readyStanding, Act: Slam},
-	"cast":   {Lead: readyStanding, Then: readyStanding, Act: Cast},
 }
 
 // codeMotions are the names of the movements of the code: a new

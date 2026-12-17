@@ -19,10 +19,10 @@ Every timing, distance, angle and blend of these is in one data file:
 
 ## What is built
 
-The file, and the leans and settles of `locomotion` (#235 step 6). The
-other values are **not used yet**: each section below says "not used
-yet" until the step of #235 that uses it lands, and then says what it
-controls in play.
+Built so far: the combo, the next-blow buffer and the late-recovery
+cancels (`combo`, `buffer`, `cancel`), and the leans and settles
+(`locomotion`). The other sections say "not used yet" until the step of
+#235 that uses them lands.
 
 ## The file
 
@@ -58,7 +58,13 @@ clip checks the file against that clip.
 ### `combo`: the one-button combo
 
 The attack button chains the slash into slash-back, and slash-back into
-the slash. Not used yet.
+the slash. Built. Only one click is kept; more do nothing. A roll,
+going down, leaving fighting mode and a late-recovery move cancel drop
+it. The shield slam does not chain. The game and the server are told
+the combo step (protocol 6), so other players see slash-back too. In
+first person the body replays the slash, as slash-back has no
+first-person clip yet. Try it with `playground -motion slash -then
+slash-back`.
 
 | Key | Default | Unit | Range | What it controls |
 |---|---|---|---|---|
@@ -85,8 +91,12 @@ as walking. Not used yet.
 
 ### `cancel`: the late-recovery cancel
 
-After the hit, a roll or a new movement input ends the blow early. Not
-used yet.
+After the hit, a roll or a new movement input ends the blow early.
+Built. A movement input that starts moving or changes direction ends
+the blow; a key already held, or letting keys go, does not. A roll in
+the window ends the blow once it has taken the blow over (within the
+80 ms crossfade to the roll). Neither undoes the hit. A press kept for
+the next blow is dropped.
 
 | Key | Default | Unit | Range | What it controls |
 |---|---|---|---|---|
@@ -96,7 +106,8 @@ used yet.
 
 ### `buffer`: keeping a press
 
-Not used yet.
+`next_blow_ms` is built; `roll_end_buffer_ms` stays 0 and is not used.
+A press during a roll is dropped.
 
 | Key | Default | Unit | Range | What it controls |
 |---|---|---|---|---|

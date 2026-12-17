@@ -1130,6 +1130,13 @@ go run ./cmd/playground -motion ready -then walk -data ~/emberkeep-data
   over the same base. One playing is both parts and the rest after them.
 - `-blend MS` sets every crossfade of the preview, from 0 to 2000 ms, in
   place of the file's times. With no `-blend` the file's times are used.
+- `-motion slash -then slash-back` plays the one-button combo (#235),
+  and `-motion slash-back -then slash` the way back. With no `-blend`,
+  the crossfade is `combo.crossfade_ms` of `movement/fluidity.json`
+  (100 ms), as in the game. With `-data`, a save of that file plays at
+  once. slash-back is design's phase 2 draft, third person only: with
+  `-cam first` the first-person block shows nothing for it, and the game
+  replays the slash there.
 - With `-data`, a save of `blending/blending.json` plays at once, as a
   clip does.
 - `-then` does not go with `-effects`: the hold at the hit would move the

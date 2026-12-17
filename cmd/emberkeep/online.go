@@ -16,6 +16,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/client"
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	playerkey "github.com/TysonLabs/emberkeep/internal/identity"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -149,6 +151,7 @@ type other struct {
 	pos    [3]float64 // where the server last said their feet are
 	shown  [3]float64 // where they are drawn: it follows pos
 	yaw    float64    // the way the server last said they face
+	aim    float64    // the way the server last said they aim (protocol 6)
 	turned float64    // the way they are drawn facing
 	anim   pose.Animator
 	// skill and seed are those of their last blow, from Blow: what it
@@ -157,6 +160,29 @@ type other struct {
 	seed  uint32
 	// trail is the trail of their swing.
 	trail impact.Trail
+}
+
+// startBlow starts another player's blow. A basic attack that chains the
+// combo (#235) may come a moment before their last blow ends here: that
+// one gives way to it over combo.crossfade_ms. basic says the blow is the
+// basic attack after a basic attack, or slash-back.
+func (o *other) startBlow(act *pose.Action, basic bool) {
+	f := fluidity.Tuned()
+	going, _, _, _ := o.anim.Acting()
+	chains := basic && f.Combo.Enabled && (act == pose.SlashBack || going != nil)
+	if !chains {
+		if going != nil {
+			// The sender starts its buffered blow at the old one's end, but
+			// this game's animation may be behind when the event arrives.
+			o.anim.Stop()
+		}
+		o.anim.Start(act)
+		return
+	}
+	if going != nil && !o.anim.Tucked() {
+		o.anim.Stop()
+	}
+	o.anim.StartOver(act, f.Combo.CrossfadeMS/1000)
 }
 
 // tell asks the server for something.
@@ -206,7 +232,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				}
 				g.others[e.Who] = o
 			}
-			o.name, o.pos, o.yaw = e.Name, e.Pos, e.Yaw
+			o.name, o.pos, o.yaw, o.aim = e.Name, e.Pos, e.Yaw, e.Aim
 		case proto.Gone:
 			delete(g.others, e.Who)
 		case proto.Stanced:
@@ -216,9 +242,9 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		case proto.Blow:
 			// The other player's body does the blow. What it lands on is
 			// the server's to say.
-			if o, s := g.others[e.Who], g.fight.Weapon().Pick(e.Skill); o != nil && s != nil {
+			if o, s := g.others[e.Who], g.fight.Weapon().Blow(e.Skill, e.Combo); o != nil && s != nil {
 				o.fighting = true
-				o.anim.Start(s.Act)
+				o.startBlow(s.Act, e.Skill == 0 && (e.Combo == combat.StepSlashBack || o.skill == 0))
 				o.skill, o.seed = e.Skill, e.Seed
 			}
 		case proto.BlowCancelled:
@@ -292,7 +318,7 @@ func (g *game) report(dt float64) {
 		return
 	}
 	if pos, yaw := g.player.Pos, g.turned; pos != g.reported || yaw != g.reportedYaw {
-		g.tell(proto.Moved{Pos: pos, Yaw: yaw})
+		g.tell(proto.Moved{Pos: pos, Yaw: yaw, Aim: yaw}) // the aim is the facing until #235's aim step
 		g.reported, g.reportedYaw, g.sinceReport = pos, yaw, 0
 	}
 }
