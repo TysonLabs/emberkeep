@@ -26,6 +26,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
@@ -78,6 +79,9 @@ func init() {
 }
 
 func main() {
+	// Every body takes the grounded leans of data/movement/fluidity.json
+	// (#235), as a -data folder changes them.
+	pose.LeansFrom(fluidity.TunedLeans)
 	seed := flag.Uint("seed", 1, "world seed")
 	screenshot := flag.String("screenshot", "", "draw the start view, save it to this PNG file, and exit")
 	homeX, homeZ := home()
@@ -268,9 +272,13 @@ type game struct {
 	// turned is the way the body is drawn facing. It follows bodyAim over a
 	// moment, so the character turns and does not snap round.
 	turned float64
-	anim   pose.Animator
-	sun    float32 // how much of the sun reaches the character, smoothed
-	model  int     // which of the character designs is shown
+	// accel is the body's strongest change of speed over the ground in a
+	// tick of the last frame that had any, in blocks a second per second,
+	// along the world's x and z: the grounded leans follow it (#235).
+	accel [2]float64
+	anim  pose.Animator
+	sun   float32 // how much of the sun reaches the character, smoothed
+	model int     // which of the character designs is shown
 
 	mode    mode           // what the hands are for: building or fighting
 	fight   combat.Fighter // the weapon, the skill that is aimed, and the waits
@@ -639,14 +647,28 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		g.bodyAim = float64(g.facing)
 	}
 	in = g.held(in)
-	ticks, into := g.clock.Advance(float64(dt))
+	g.move(in, float64(dt))
+	g.animate(float64(dt))
+}
+
+// move runs the body's fixed ticks for a frame of dt seconds, places the
+// eye between the last two, and keeps the change of speed over them for
+// the grounded leans (#235).
+func (g *game) move(in physics.Input, dt float64) {
+	ticks, into := g.clock.Advance(dt)
 	for i := 0; i < ticks; i++ {
+		vel := g.player.Vel
 		g.tick(in)
+		// The strongest change of a tick: the leans do not depend on how
+		// many ticks a frame holds.
+		a := [2]float64{(g.player.Vel[0] - vel[0]) / physics.Tick, (g.player.Vel[2] - vel[2]) / physics.Tick}
+		if i == 0 || math.Hypot(a[0], a[1]) > math.Hypot(g.accel[0], g.accel[1]) {
+			g.accel = a
+		}
 	}
 	for a := range g.eye {
 		g.eye[a] = g.from[a] + (g.to[a]-g.from[a])*into
 	}
-	g.animate(float64(dt))
 }
 
 // tick moves the body one tick, and counts the rolls and the walking.
@@ -718,6 +740,9 @@ func (g *game) animate(dt float64) {
 		Roll:    g.player.Rolling(),
 		Ready:   g.mode == fighting, // the weapon is out: the body takes the Ready stance
 		Facing:  g.turned,           // a turn where it stands keeps the feet planted
+		// The leans follow the body's own change of speed (#235).
+		Accel:      [2]float64{g.accel[0]*cos + g.accel[1]*sin, -g.accel[0]*sin + g.accel[1]*cos},
+		AccelKnown: true,
 	}
 	if g.third {
 		// The head looks where the camera looks.

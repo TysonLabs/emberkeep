@@ -768,7 +768,10 @@ The movements are the same ones the game's `-pose` option takes: `stand`,
 first-person bob. On the move the body holds Ready's first key, so
 `ready` shows the loop's tilt and `ready run` does not (#232). The actions are movements too: `slash`, `chop`,
 `thrust`, `block`, `slam` and `cast`. Each new movement in a `-data`
-folder is one too, by its file's name (see "New movements").
+folder is one too, by its file's name (see "New movements"). The
+scripted previews of grounded movement are movements too: `start`,
+`stop`, `strafe start`, `combat run`, `land settle` and `roll exit` (see
+"Grounded movement").
 
 ## Reviewing effects
 
@@ -1138,6 +1141,45 @@ go run ./cmd/playground -motion ready -then walk -data ~/emberkeep-data
   clip does.
 - `-then` does not go with `-effects`: the hold at the hit would move the
   next clip's start.
+
+## Grounded movement
+
+Six scripted movements preview the leans and settles of #235
+(`locomotion` in `data/movement/fluidity.json`, see [Movement and combat
+fluidity](movement.md)). Each asks the body for speeds part after part,
+and the body's speed changes toward them as the game's movement changes
+it, tick by tick. They are ordinary movements for `-motion`: the window,
+a sheet (`-out`, with `-at` or `-frames` and `-every`), `-snap` and
+`-frames-out` show them, in third person and in first person (`-view
+first`, `-view both` or `-cam first`).
+
+| Movement | What the body does | Shows |
+|---|---|---|
+| `start` | Stands 0.4 s, then runs forward (9 blocks a second) | The start lean: up to 6° forward over 120 ms from 400 ms, eased back over 200 ms |
+| `stop` | Runs 0.4 s, then stops | The stop lean: up to 4° back from 400 ms, settled over 200 ms |
+| `strafe start` | Stands 0.4 s, strafes right 0.7 s, then runs forward | The side lean: 5° right into the strafe from 400 ms, and 5° left as it turns forward at 1.1 s |
+| `combat run` | In fighting mode: stands 0.4 s, runs 1.2 s, stops | The start lean, the combat run's 4° lean and bent knees with the Ready arms, and the stop lean at 1.6 s |
+| `land settle` | Falls at 30 blocks a second for 0.4 s, then lands and stands | The landing crouch, and the body coming up from its deepest over 160 ms |
+| `roll exit` | Stands 0.4 s, rolls 420 ms, then stands | The knees bending through the roll and straightening over 150 ms after it, from 820 ms |
+
+One playing is the whole script; then it starts again.
+
+```sh
+./bin/playground -model Ironbound -motion start -angle 90 -at 380,450,520,600,720 -out start.png
+./bin/playground -model Ironbound -motion "roll exit" -view both -frames-out /tmp/roll-exit -fps 30
+./bin/playground -model Ironbound -motion "combat run" -cam first -frames-out /tmp/combat-first
+./bin/playground -data ~/emberkeep-data -motion stop -angle 90
+```
+
+- In first person the view shows no lean or tilt: the first-person pose
+  and its bob are the same with the leans as without them. Landing and
+  the roll's exit there use only the viewmodel's own bob.
+- With `-data`, a save of `movement/fluidity.json` plays at once. To see
+  a movement without its leans, set them to 0 in the file (see "Turning
+  the features off" in [Movement and combat fluidity](movement.md)).
+- They play alone: not with `-base` or `-then`.
+- Other movements lean too, when their speed changes, and `ready run`
+  and `ready sprint` show the combat run.
 
 ## Exporting a movement
 
