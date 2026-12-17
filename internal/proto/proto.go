@@ -239,8 +239,9 @@ const (
 )
 
 // SparState says where the sparring run of the training grounds is. The
-// server sends it to every player in the grounds when the phase changes,
-// and to a player who comes into the grounds.
+// server sends it to every player in the run when the phase changes, and
+// SparOff to a player who leaves the run. A player who comes into the
+// grounds during a run is not in it, and hears none.
 type SparState struct {
 	Run   int // the number of the run, from 1, new for each start and Again; 0 with SparOff
 	Phase int // SparOff to SparDone
