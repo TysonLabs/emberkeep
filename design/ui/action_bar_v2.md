@@ -175,7 +175,8 @@ Files: `icons/shield_slam_48.png` (native), `icons/shield_slam_48_4x.png`, `icon
 - Palette: outline #14110F; rim #C9CDD3, light #EEF1F4, dark #8E949C; face #3E5F8A, dark #2E4A70; cross #D9A441, light #F6D98A, dark #A8782A; burst #FF8A24, light #FFD27A, core #FFF4DC.
 - Silhouette test: the shield and burst stay separate shapes at 48 px and at 24 px (half size), on dark and light grounds.
 - **For engineering:** the game draws icons in code today. Options: load this PNG as a texture, or redraw it as shapes. A texture is simpler and keeps the pixel look.
-- Swing and Dodge icons in the mockups are **placeholders** in the same style, not proposed final icons. The Dodge keeps today's roll mark for now.
+- Swing and Dodge icons in the mockups are **placeholders** in the same style. The Dodge keeps today's roll mark for now.
+- **Final Swing icon** (approved by Tyson, 16 December 2026): `icons/swing_48.png` (48 x 48 pixel art with alpha; previews `icons/swing_48_4x.png`, `icons/swing_48_8x.png`). A steel sword angled up to the right, with a gold crossguard, a brown grip and gold pommel, and a cream-and-gold crescent swing arc with a dark #14110F outline. Palette as the Shield Slam icon. Source: `src/swing_icon.py`. Preview in the bar: `review/swing_icon_bar_preview.png`. It replaces the Swing placeholder.
 
 ## 12. Proposed changes to docs/ui.md
 

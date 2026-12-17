@@ -28,7 +28,7 @@ Status: **shipped** = on main (checked by comparing files and reading docs/ui.md
 
 ## Not included
 - Sparring HUD and screens (EMB-18): designed in `design/sparring/`, covered by #177 with the Sparring mode. The audio set (EMB-19) is not yet designed and does not block the playtest.
-- Open questions waiting on design on #131: the first-person shield rule wording, and the Cinderhound bite timing.
+- Open questions waiting on design on #131: none. The Cinderhound bite timing and the first-person shield rule wording are both answered (see the notes below).
 
 ## Not verified
 - In-game behaviour, such as hit-frame sync, was not run; "shipped" rests on files, merged PRs and the docs on main.
@@ -36,7 +36,7 @@ Status: **shipped** = on main (checked by comparing files and reading docs/ui.md
 ## Notes: answers to engineering (16 December 2026)
 
 - **#170 and #131, Cinderhound:** the Ember Lunge (800 ms wind-up, 6 x 1.5 block strip) replaces the old 280 ms bite. There is no separate bite, so the bite timing question is closed.
-- **#162, action bar:** each side group moves 36 px per added slot, not 72 (the row stays centred). Type sizes go up so the game matches the mock-ups: pill 13 to 15, names 14 to 16, key caps 16 to 19, health 18 to 21, counter 24 to 28 (pop 28 to 33), cooldown seconds 28 to 33. The final Swing icon is drawn but waits for Tyson's review before it goes to engineering.
+- **#162, action bar:** each side group moves 36 px per added slot, not 72 (the row stays centred). Type sizes go up so the game matches the mock-ups: pill 13 to 15, names 14 to 16, key caps 16 to 19, health 18 to 21, counter 24 to 28 (pop 28 to 33), cooldown seconds 28 to 33. The final Swing icon (design/ui/icons/swing_48.png) was approved by Tyson on 16 December 2026 and sent to engineering on #162; it replaces the placeholder.
 - **#163, telegraphs:** spikes have no dark outer line; the approved sheets are right, and the spec is corrected. Shadows drawing under the telegraph is fine and preferred.
 - **#167, release flash:** the swing's shape first appearing with the line already wide is acceptable. Hold 80 ms and fade 120 ms stay. Skills with an aim step keep thin-to-wide.
-- **#131, first-person shield:** the rule wording ("the fist never shows through the shield") is held for review and not answered yet.
+- **#131, first-person shield:** approved by Tyson on 16 December 2026. The rule is "the fist never shows through the shield". It replaces "the shield shows its face or rim, never its back". Seeing the back of the shield in first person is fine, and the shipped Ready pose and attack clips stay as they are.
