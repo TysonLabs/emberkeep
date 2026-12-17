@@ -35,7 +35,8 @@ How playtesters report what they see, and what to try in the current build.
   crack ring and ripple, the Cinderhound's scorch and embers, and a beaten
   creature's puff.
 - **Movement.** Swing while walking or running: the legs keep going. A
-  dodge roll during a swing tucks the whole body. Moves blend into each
+  dodge roll during a swing tucks the whole body and cancels the hit if it
+  has not landed yet (a cancelled slam keeps its cooldown). Moves blend into each
   other without snapping, and the feet stay put while you attack.
 - **Settings.** Screen shake On and Off, and Effects High, Low and Off.
   Check that the game runs smoothly; on a slow computer, try Low.
