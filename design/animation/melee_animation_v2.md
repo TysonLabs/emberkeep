@@ -181,6 +181,7 @@ v1 third-person keys, for reference:
 3. The Ready blade tilt plays only while standing still. Walking keeps the walk cycle's arms.
 4. The old wrist auto-bend stays for now; engineering tests it with the new wrist and drops it if it fights the snap.
 5. Shield slam: direction only, no keys yet.
+6. 2026-12-17: Dodge roll (Tyson approved): a roll tucks everything, arms included; an attack that is playing crossfades into the roll over 80 ms. Engineering work tracked on #202.
 
 ## 10. Open questions
 

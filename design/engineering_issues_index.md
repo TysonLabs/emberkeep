@@ -68,3 +68,8 @@ Spec: `design/vfx/vfx_destruction_v1.md`. Owner decision: attacks really remove 
 - #204: [debris answers](https://github.com/TysonLabs/emberkeep/issues/204#issuecomment-7807784056). Chips fly away ±35°; bigger dodge puffs; scorch 6 s then 1 s fade; ripple may end a little after 560 ms; trail and defeat puff sizes confirmed. The 0.5.0 release question waits for Tyson.
 - #205: [light answers](https://github.com/TysonLabs/emberkeep/issues/205#issuecomment-7807784419). All four confirmed as built.
 - #207: [tooling answers](https://github.com/TysonLabs/emberkeep/issues/207#issuecomment-7807784830). Spec caps; no draw-order overlay or frame diff needed.
+
+## Notes: Tyson's answers to the held questions (17 December 2026)
+
+- #202: [dodge roll answer](https://github.com/TysonLabs/emberkeep/issues/202#issuecomment-7807819867). Tyson approved: a roll tucks everything, arms included, and an attack that is playing crossfades into the roll over 80 ms. Engineering work stays on #202. Design's question to engineering (can a player start an attack during a roll?) is still open.
+- #204: [release answer](https://github.com/TysonLabs/emberkeep/issues/204#issuecomment-7807820216). Tyson approved: the next release is 0.5.0, because #212 moves the network protocol to version 5.

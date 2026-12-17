@@ -19,6 +19,7 @@ capability below is specified for engineering in the issues listed in section 13
 | 2026-12-17 | Everything here must be authorable, tunable and reviewable by design without code (section 12). | Tyson |
 | 2026-12-17 | Engineering questions answered: slam ellipse sizes are radii (along × across); Cinderhound furrow grows 800–1100 ms; practice carves heal when a new run starts; exposed-material tint wanted as in §3.3; regrow rises in height; swing chips fly away from the striker ±35°; scorch stays 6 s then fades 1 s; ripple outer squares may end a little after 560 ms (by about 620 ms); trail inner edge min(0.18 block, 60% of blade); defeat puffs 0.25–0.5; one slam light; creature/crystal lights ease-out quad (#203, #204, #205). | design |
 | 2026-12-17 | Dodge puffs larger and more visible: grow 0.8 → 1.3 blocks, opacity 0.85, ground-tile colour; other players not seeing them is fine for now (#204). | design |
+| 2026-12-17 | The next release is 0.5.0, because #212 moves the network protocol to version 5 (#204). | Tyson |
 
 ## 1. What exists today (main, v0.4.0)
 
