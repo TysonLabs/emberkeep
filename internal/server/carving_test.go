@@ -236,6 +236,11 @@ func TestCreaturesCarve(t *testing.T) {
 			if a.RecoverEnd < times[len(times)-1] {
 				t.Errorf("%s's attack ends at %.3f s, before its last carve", c.move, a.RecoverEnd)
 			}
+			// The steps are made while the attack is under way: the longest
+			// growth carve.json may give must end before the recovery does.
+			if a.RecoverEnd < a.WindUp+carve.MostGrowMs/1000 {
+				t.Errorf("%s recovers at %.3f s, before a growth of %d ms from its hit would end", c.move, a.RecoverEnd, carve.MostGrowMs)
+			}
 		}
 		g := &game{w: new(world.World)}
 		for _, ch := range s.Grounds().StoredChunks() {

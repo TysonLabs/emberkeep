@@ -146,8 +146,12 @@ func TestAMistakeInTheRulesIsRefused(t *testing.T) {
     },
     "planks"`, "brick shows the brick tile"},
 		{`"grow_steps": 4`, `"grow_steps": 9`, "grow_steps"},
-		{`"grow_steps": 4`, `"grow_steps": 1`, "grow_ms goes with grow_steps"},
+		{`"grow_steps": 4`, `"grow_steps": 1`, "grow_steps"},
+		{`"grow_steps": 4,
+      "grow_ms": 300`, `"grow_steps": 1,
+      "grow_ms": 0`, "grow_steps"},
 		{`"grow_ms": 300`, `"grow_ms": 0`, "grow_ms"},
+		{`"grow_ms": 300`, `"grow_ms": 1001`, "grow_ms"},
 		{`"clip_to_blow": true,`, `"clip_to_blow": true, "grow_steps": 2, "grow_ms": 100,`, "only a path grows"},
 	} {
 		b := strings.Replace(string(good), c.from, c.to, 1)

@@ -91,11 +91,14 @@ type Move struct {
 	GrowMs    float64 `json:"grow_ms,omitempty"`
 }
 
-// mostGrowSteps and mostGrowMs bound a growing move, so it stays well
-// inside the budget of Carved events.
+// mostGrowSteps and MostGrowMs bound a growing move, so it stays well
+// inside the budget of Carved events. MostGrowMs also keeps every step
+// inside the creature's attack: a server makes the steps while the attack
+// is under way, and a creature's recovery ends more than 1000 ms after its
+// hit (a test in internal/server checks it).
 const (
 	mostGrowSteps = 8
-	mostGrowMs    = 2000
+	MostGrowMs    = 1000
 )
 
 // Times gives when a move carves, in seconds from the start of a
@@ -352,14 +355,14 @@ func (r *Rules) check() error {
 			return fmt.Errorf("moves.%s: weight is %q: it is light or heavy", name, m.Weight)
 		}
 		switch {
-		case m.GrowSteps == 0 || m.GrowSteps == 1:
+		case m.GrowSteps == 0:
 			if m.GrowMs != 0 {
 				return fmt.Errorf("moves.%s: grow_ms goes with grow_steps of 2 or more", name)
 			}
-		case m.GrowSteps < 0 || m.GrowSteps > mostGrowSteps:
+		case m.GrowSteps < 2 || m.GrowSteps > mostGrowSteps:
 			return fmt.Errorf("moves.%s: grow_steps is %d: from 2 to %d, or 0 for none", name, m.GrowSteps, mostGrowSteps)
-		case !(m.GrowMs > 0 && m.GrowMs <= mostGrowMs):
-			return fmt.Errorf("moves.%s: grow_ms is %v: more than 0 and at most %d", name, m.GrowMs, mostGrowMs)
+		case !(m.GrowMs > 0 && m.GrowMs <= MostGrowMs):
+			return fmt.Errorf("moves.%s: grow_ms is %v: more than 0 and at most %d", name, m.GrowMs, MostGrowMs)
 		}
 		for i, z := range m.Zones {
 			at := fmt.Sprintf("moves.%s.zones[%d]", name, i+1)

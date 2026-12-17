@@ -645,7 +645,8 @@ How a hit looks and feels is kept in the files of `data/effects/`:
   `right`, `along` and `across` radii, or a `path` with a `width` over
   the `last` blocks of a creature's travel, each with its `layers`; a
   move of paths only may grow in `grow_steps`, 2 to 8, from its hit to
-  `grow_ms` later, at most 2000: the Cinderhound's furrow, 4 steps over
+  `grow_ms` later, at most 1000, so every step comes before the attack's
+  recovery ends: the Cinderhound's furrow, 4 steps over
   300 ms), the
   caps and protected spots of each place (`grounds`, `dungeon`,
   `most_blocks_per_chunk`), the regrow times and look (`regrow`: after
