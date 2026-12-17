@@ -192,6 +192,21 @@ func TestADodgePuffsAtItsStartAndItsEnd(t *testing.T) {
 	}
 }
 
+// Spec section 4.3: every new player dust puff inside an active
+// telegraph is at most 30% opaque, a dodge's too.
+func TestADodgeInsideATelegraphCapsItsDust(t *testing.T) {
+	g := fighter()
+	g.wall = func() float64 { return 100 }
+	g.warnings = []warning{{id: 9, t: telegraph.Telegraph{Shape: telegraph.Shape{Form: telegraph.Circle,
+		At: [3]float32{ownX, 11, ownZ}, Radius: 20}, Start: 99, WindUp: 5}}}
+	g.dodged(true)
+	for _, p := range g.thrown.Pieces() {
+		if p.Kind == "dust" && p.Colour.A > 77 { // 30%; the emitter's own is 70%
+			t.Errorf("a dodge puff inside a telegraph has opacity %d, want at most 77", p.Colour.A)
+		}
+	}
+}
+
 func TestInsideATelegraphTheSlamThrowsLess(t *testing.T) {
 	g := fighter()
 	g.wall = func() float64 { return 100 }
@@ -287,6 +302,21 @@ func TestAHitOnATargetRaisesDustThere(t *testing.T) {
 	}
 	if pieces(g) != 0 {
 		t.Error("a hit on a target threw pieces of ground")
+	}
+}
+
+func TestAPlayerHitOnATargetInsideATelegraphLimitsItsDust(t *testing.T) {
+	g := fighter()
+	g.wall = func() float64 { return 100 }
+	at := [3]float64{ownX, 11, ownZ}
+	g.things = map[int]*seen{7: {pos: at, health: 100, most: 100, struck: neverHit}}
+	g.warnings = []warning{{id: 9, t: telegraph.Telegraph{Shape: telegraph.Shape{Form: telegraph.Circle,
+		At: [3]float32{ownX, 11, ownZ}, Radius: 20}, Start: 99, WindUp: 5}}}
+	g.hurts(proto.Hurt{ID: 7, By: me, Harm: 10, Health: 90})
+	for _, p := range g.thrown.Pieces() {
+		if p.Kind == "dust" && p.Colour.A > 77 { // at most 30% opacity
+			t.Errorf("a target-hit puff inside a telegraph has opacity %d, want at most 77", p.Colour.A)
+		}
 	}
 }
 
