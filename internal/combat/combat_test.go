@@ -394,3 +394,24 @@ func TestWhatASlamLandsOn(t *testing.T) {
 		t.Error("a slam with no reach or no girth landed")
 	}
 }
+
+// A skill whose blow a dodge roll cancelled costs no wait (#202).
+func TestACancelledSkillCostsNoWait(t *testing.T) {
+	var f Fighter
+	f.Hold(SwordAndShield)
+	f.Aim(1)
+	if s, n := f.Use(true); s == nil || n != 1 {
+		t.Fatal("the slam did not start")
+	}
+	if left, _ := f.Waiting(1); !(left > 0) {
+		t.Fatal("the slam does not wait")
+	}
+	f.Refund(1)
+	if left, _ := f.Waiting(1); left != 0 || !f.Aim(1) {
+		t.Errorf("after the refund the slam waits %v s", left)
+	}
+	f.Refund(0) // no skill: nothing
+	f.Refund(9)
+	var none Fighter
+	none.Refund(1)
+}

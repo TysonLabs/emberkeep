@@ -43,6 +43,8 @@ func messages() []any {
 		proto.Strike{Skill: -7, Yaw: math.Inf(-1)},
 		proto.Stanced{Who: 3, Fighting: true},
 		proto.Blow{Who: 18, Skill: 1, Seed: 77},
+		proto.Roll{},
+		proto.BlowCancelled{Who: 18, Seed: 77},
 		proto.Thing{ID: 1, Kind: proto.Dummy, Pos: [3]float64{1120.5, 40, 1100.25}, Yaw: 1.5, Health: 75, Most: 100},
 		proto.Thing{ID: -1, Health: -5},
 		proto.Thing{ID: 4, Kind: proto.Sproutling, Pos: [3]float64{103.5, 8, 103.5}, Yaw: -2.356, Health: 20, Most: 20, Since: 12.75},

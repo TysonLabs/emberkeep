@@ -322,6 +322,7 @@ server only uses clip timing, which the file does not change.
   },
   "crossfades": [
     {"from": "*", "to": "ready", "ms": 120},
+    {"from": "*", "to": "roll", "ms": 80},
     {"from": "ready", "to": "walk", "ms": 150},
     {"from": "slash", "to": "slash", "ms": 100}
   ]
@@ -345,8 +346,17 @@ keyed. 0 is the movement under it.
   legs keep the stride. The leg shifts of an upper layer (the swing's
   `HipR`, `KneeR`, `HipTwist`) and of Ready give way to the stride. A
   full layer's `Hips` and `Tumble` give way too.
-- In a dodge roll during an action, the bones the mask keeps (weight 1)
-  do not tuck. The legs tuck into the ball; the arms swing on.
+- A dodge roll takes the whole body, arms included (#202). An action
+  that is playing when a roll starts crossfades into the roll over the
+  `roll` crossfade (80 ms), and is not seen again: after the roll the
+  body shows the stance until the action ends. A roll that starts
+  before the attack's hit **cancels the hit**: it lands nothing (see
+  "Fighting" in [design.md](design.md)). A roll after the hit changes
+  nothing that landed. The swing's trail stops when the roll takes it
+  over. In first person the arms leave the attack in the
+  same 80 ms and tuck as they do in a roll with no attack. Walking,
+  running, sprinting and jumping are unchanged: the attack plays on the
+  upper body and the legs keep the stride.
 - The mask is laid on the Ready stance too.
 - `"default"` names every bone. A mask named after a clip changes only
   the bones it names, for that clip.
@@ -362,6 +372,7 @@ no entry for the pair it snaps, as before crossfades.
 | an action, the stance (`ready`), `stand` or `walk` | An action ends (or is stopped) and the body goes back to the stance, or to standing or walking with no stance |
 | an action, an action | An action starts while the last one fades out: a second swing straight after the first |
 | the stance or `stand`/`walk`, an action | An action starts from rest. The shipped file has none of these, so attacks start as before |
+| an action (or `*`), `roll` | A dodge roll starts while an action plays, and takes the whole body. `roll` is a `to` only. The shipped file has `*` to `roll` at 80 ms |
 | the stance or `stand`, `walk`; `walk`, the stance or `stand` | The body starts moving or stops. This is the time the leg mask takes to go from standing to walking |
 
 - `*` matches any name. The most exact entry wins: both names, then the
@@ -374,7 +385,7 @@ no entry for the pair it snaps, as before crossfades.
 
 The file is read strictly, as a clip file is: an unknown field, a bone or
 clip that is not there, a weight outside 0 to 1, `ms` outside 0 to 2000,
-a pair twice, or `walk` to `walk` stops the program with a message. With
+a pair twice, `walk` to `walk`, or `roll` as a `from` stops the program with a message. With
 `-data` a mistake keeps the last good file in use. A mask or crossfade may
 name only the clips of the same data folder.
 

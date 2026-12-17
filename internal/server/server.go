@@ -310,6 +310,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.Strike:
 		s.strike(p, r)
 		return 0
+	case proto.Roll:
+		s.roll(p)
+		return 0
 	case proto.Spar:
 		s.sparRequest(p, r.Act)
 		return 0
