@@ -225,7 +225,7 @@ func TestTheTimelineOfARun(t *testing.T) {
 	last := beatWave(t, s, ann)
 	got = sparHeard(s, ann)
 	expect("the clear", got, st(proto.SparClear, 1, last, last+sparClear))
-	if !near(sparClear, 4.14) || !near(sparBanner, 2.44) || !near(sparWon, 2.84) {
+	if !near(sparClear, 4.14) || !near(sparBanner, 2.44) || !near(sparWon, 2.84) || !near(sparRest, 1.3) {
 		t.Errorf("the clear is %v s and a banner %v s", sparClear, sparBanner)
 	}
 	s.Handle(ann, proto.Moved{Pos: ringSpot(0)}) // back in the ring, far from every point
@@ -505,7 +505,8 @@ func TestDownedAndUp(t *testing.T) {
 	}
 	passTo(s, at+downTime)
 	edge := [3]float64{proto.SparX + sparRing, groundsFloor, proto.SparZ}
-	up := proto.Up{Who: ann, Pos: edge, Yaw: 0, Health: upHealth, SafeUntil: at + downTime + safeTime}
+	// Facing the middle, where the creatures are (design, #177).
+	up := proto.Up{Who: ann, Pos: edge, Yaw: -math.Pi, Health: upHealth, SafeUntil: at + downTime + safeTime}
 	for name, w := range map[string]int{"Ann": ann, "Bob": bob} {
 		if got := sparHeard(s, w); len(got) != 1 || got[0] != up {
 			t.Errorf("%s heard %v, want %v", name, got, up)
@@ -556,7 +557,7 @@ func TestAMoveAfterTheSafeTimeIsTaken(t *testing.T) {
 	s.Handle(ann, proto.Moved{Pos: [3]float64{proto.SparX, groundsFloor, proto.SparZ}})
 	s.harm(p, s.spar.foes[0], playerMost, s.now)
 	passTo(s, p.upAt)
-	if want := [3]float64{proto.SparX, groundsFloor, proto.SparZ - sparRing}; p.pos != want {
+	if want := [3]float64{proto.SparX, groundsFloor, proto.SparZ - sparRing}; p.pos != want || !near(p.yaw, math.Pi/2) {
 		t.Errorf("up from the middle at %v, not %v", p.pos, want)
 	}
 }
@@ -817,24 +818,83 @@ func TestAgain(t *testing.T) {
 	}
 	s.Handle(bob, proto.Spar{Act: proto.SparAgain})
 	r := s.spar
-	if r.number != 2 || r.wave != 1 || r.phase != proto.SparBanner || len(r.players) != 3 {
+	// Only the players still on the end screen go again (design, #177):
+	// Cat, who watched, joins by the ring.
+	if r.number != 2 || r.wave != 1 || r.phase != proto.SparBanner || len(r.players) != 2 || s.sparring(s.players[cat.who-1]) {
 		t.Fatalf("again: run %d, wave %d, phase %d, %d players", r.number, r.wave, r.phase, len(r.players))
 	}
-	// Everyone is whole, Cat is in it, and the target stays away.
-	got := sparHeard(s, cat.who)
+	// Both are whole, and the target stays away.
+	got := sparHeard(s, ann)
 	want := []proto.Event{
 		proto.Vitals{Who: ann, Health: playerMost, Most: playerMost},
 		proto.Vitals{Who: bob, Health: playerMost, Most: playerMost},
-		proto.Vitals{Who: cat.who, Health: playerMost, Most: playerMost},
 	}
-	if len(got) != 4 || got[0] != want[0] || got[1] != want[1] || got[2] != want[2] {
-		t.Fatalf("Cat heard %v", got)
+	if len(got) != 3 || got[0] != want[0] || got[1] != want[1] {
+		t.Fatalf("Ann heard %v", got)
 	}
-	if st, ok := got[3].(proto.SparState); !ok || !sameState(st, proto.SparState{Run: 2, Phase: proto.SparBanner, Wave: 1, Waves: 3, From: s.now, Until: s.now + sparBanner}) {
-		t.Errorf("again: %v", got[3])
+	if st, ok := got[2].(proto.SparState); !ok || !sameState(st, proto.SparState{Run: 2, Phase: proto.SparBanner, Wave: 1, Waves: 3, From: s.now, Until: s.now + sparBanner}) {
+		t.Errorf("again: %v", got[2])
+	}
+	if got := states(s.Events(cat.who)); len(got) != 0 {
+		t.Errorf("Cat was told %v", got)
 	}
 	if !s.dummy.hidden {
 		t.Error("the target is back during the run")
+	}
+
+	// A player who left the end screen does not go again with the others.
+	finish(t, s, ann)
+	s.Handle(bob, proto.Spar{Act: proto.SparLeave})
+	s.Handle(ann, proto.Spar{Act: proto.SparAgain})
+	if len(s.spar.players) != 1 || s.spar.players[0] != s.players[ann-1] {
+		t.Errorf("again after Bob left: %d players", len(s.spar.players))
+	}
+}
+
+func TestTheEndScreenCloses(t *testing.T) {
+	s, who := sparGrounds(t, 2)
+	ann, bob := who[0], who[1]
+	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	cat := join(t, s, "Cat")
+	toGrounds(s, cat.who, ringSpot(2))
+	finish(t, s, ann)
+	done := s.spar.from
+	if s.spar.until != 0 {
+		t.Errorf("the end screen has an end time %v in SparState", s.spar.until)
+	}
+	// Cat, who watches, cannot start while the end screen shows.
+	s.Handle(cat.who, proto.Spar{Act: proto.SparStart})
+	if s.spar.number != 1 {
+		t.Fatal("a watcher started a run over the end screen")
+	}
+	sparHeard(s, ann)
+	sparHeard(s, bob)
+	pass(s, sparShown-0.1)
+	if s.spar == nil {
+		t.Fatal("the end screen closed early")
+	}
+	passTo(s, done+sparShown)
+	if s.spar != nil {
+		t.Fatal("the end screen stayed past 30 s")
+	}
+	// Each still on it is told the run is over for them and is whole; the
+	// target is back.
+	for name, w := range map[string]int{"Ann": ann, "Bob": bob} {
+		off := false
+		for _, e := range sparHeard(s, w) {
+			off = off || e == proto.Event(proto.SparState{})
+		}
+		if !off {
+			t.Errorf("%s was not told the run is over", name)
+		}
+	}
+	if s.dummy.hidden {
+		t.Error("the target did not come back")
+	}
+	// Now Cat may start her own.
+	s.Handle(cat.who, proto.Spar{Act: proto.SparStart})
+	if s.spar == nil || s.spar.number != 2 || len(s.spar.players) != 3 {
+		t.Error("no new run after the end screen closed")
 	}
 }
 

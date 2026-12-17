@@ -661,8 +661,8 @@ in the playtest.
 - A player whose feet are within 3 blocks of the middle of the ring
   (96.5, 96.5) asks to start, when no run goes on. Every player in the
   training grounds joins the run. A player on the land does not.
-- A player who comes into the grounds during a run watches. They join at
-  the next Again or start. They are told the health of the players in the
+- A player who comes into the grounds during a run watches. They join a
+  run by the ring prompt once this one is over. They are told the health of the players in the
   run, and nothing else of it. Creatures cannot hurt them, and their blows
   do not hurt creatures.
 - A player leaves the run when they ask to, go home, or leave the server
@@ -707,9 +707,9 @@ off.
 | "Wave N" banner | 2440 ms: in 240, hold 2000, out 200 |
 | Spawn cue | 600 ms |
 | Fight | until the last creature of the wave is defeated |
-| Clear | 4140 ms from that defeat: the fade (400 ms), "Wave clear!" (to 2640 ms), and a breather of 1500 ms *(estimate)*. Then the next "Wave N" banner |
+| Clear | 4140 ms from that defeat: the fade (400 ms), the "Wave clear!" banner (2440 ms, to 2840 ms), and a breather of 1300 ms *(estimate)*. Then the next "Wave N" banner |
 | "You did it!" | after the last wave: 2840 ms, the fade and then the banner |
-| End screen | until a player asks for Again or leaves. Again starts a new run from wave 1, for every player in the grounds, all whole |
+| End screen | until a player asks for Again, every player has left, or 30 s pass. Again starts a new run from wave 1 for the players still on the end screen, all whole; others join by the ring. After 30 s the players still on it are back in the grounds, outside the run (`SparOff`), and the dummy is back |
 
 A defeated creature fades out. A creature takes the usual damage from
 swings and slams.
@@ -765,7 +765,7 @@ dodges, 3 at 8. With the bonus wave: 2 at 5, 3 at 10.
   game says about moving or striking.
 - After 3000 ms *(estimate)* they get up on the edge of the ring (2.5
   blocks from the middle), at the point nearest where they fell, facing
-  out, with 50 health. They cannot be hurt for 1500 ms *(estimates)*. The
+  the middle (towards the creatures), with 50 health. They cannot be hurt for 1500 ms *(estimates)*. The
   server moves them: until their game says it is near that point, or
   until the safe time is over, the server keeps them there.
 - If every player in the run is down at once (alone, the one player),
