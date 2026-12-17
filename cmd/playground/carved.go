@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
+	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
 	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
@@ -394,8 +395,7 @@ func upGround(w *world.World) groundMeshes {
 		}
 		gpu := rl.Mesh{VertexCount: int32(m.VertexCount()), TriangleCount: int32(m.VertexCount() / 3),
 			Vertices: &m.Positions[0], Texcoords: &m.UVs[0], Colors: &m.Colors[0]}
-		rl.UploadMesh(&gpu, false)
-		gpu.Vertices, gpu.Texcoords, gpu.Colors = nil, nil, nil
+		gpumesh.Upload(&gpu)
 		at := rl.MatrixTranslate(float32(ch[0]*world.ChunkSize)+toStage[0], float32(ch[1]*world.ChunkSize)+toStage[1], float32(ch[2]*world.ChunkSize)+toStage[2])
 		out = append(out, struct {
 			gpu rl.Mesh
@@ -462,7 +462,7 @@ func (s carvedSpec) clock(t float64) float64 {
 func (c *carvedGround) unload() {
 	for _, f := range append(c.floors, c.whole) {
 		for i := range f {
-			rl.UnloadMesh(&f[i].gpu)
+			gpumesh.Free(&f[i].gpu)
 		}
 	}
 	c.overlay.Unload()

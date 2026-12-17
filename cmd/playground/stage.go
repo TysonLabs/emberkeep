@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
+	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -77,7 +78,7 @@ func newStage() (*stage, error) {
 		rl.UnloadMaterial(plain)
 		return nil, errors.New("the graphics card could not build the stage's shader")
 	}
-	s := &stage{floor: rl.GenMeshPlane(stageSide, stageSide, 1, 1), material: plain}
+	s := &stage{floor: gpumesh.Plane(stageSide, stageSide), material: plain}
 	s.material.Shader = shader
 	s.ground = rl.GetShaderLocation(shader, "ground")
 	s.paint(ground)
@@ -239,7 +240,7 @@ func lens(from, at [3]float32) rl.Camera3D {
 }
 
 func (s *stage) unload() {
-	rl.UnloadMesh(&s.floor)
+	gpumesh.Free(&s.floor)
 	// The shadow's picture belongs to the figure package: it is taken out
 	// of the material so that it is not unloaded with it.
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}

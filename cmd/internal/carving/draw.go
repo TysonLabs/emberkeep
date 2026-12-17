@@ -3,6 +3,7 @@ package carving
 import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 )
 
@@ -28,9 +29,7 @@ func (o *Overlay) Show(m *mesh.Mesh) {
 		Texcoords:     &m.UVs[0],
 		Colors:        &m.Colors[0],
 	}
-	rl.UploadMesh(&gpu, false)
-	// The graphics card has its own copy now.
-	gpu.Vertices, gpu.Texcoords, gpu.Colors = nil, nil, nil
+	gpumesh.Upload(&gpu) // the graphics card has the only copy now
 	o.gpu = gpu
 }
 
@@ -44,10 +43,7 @@ func (o *Overlay) Draw(material rl.Material, at rl.Matrix) {
 
 // Unload lets go of what is on the graphics card.
 func (o *Overlay) Unload() {
-	if o.gpu.VertexCount > 0 {
-		rl.UnloadMesh(&o.gpu)
-	}
-	o.gpu = rl.Mesh{}
+	gpumesh.Free(&o.gpu)
 }
 
 // DrawShimmer draws the mend shimmer, inside the 3D view, after the

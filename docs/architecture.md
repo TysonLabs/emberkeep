@@ -47,6 +47,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/internal/datadir` | For design: reads the clip files (a creature's too), every effect settings file and the viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground. See "Data files and reloading" |
 | `cmd/internal/viewmodel` | Where the first-person arms are placed in the view: reads `data/viewmodel/viewmodel.json` strictly. Shared by the game and the playground |
 | `cmd/internal/impact` | How a hit looks and feels: hit-stop, camera shake, debris, dust and the ground's extras from data-defined emitters (`emitters.go`, `particles.go`), the ground flash, the marks on the ground (`marks.go`, `marks_draw.go`: the trail, the crack ring, which lies in a carved crater through `Effects.Surface`, the ripple, the scorch, the embers), the flash of light, the shape of a blow on the ground, and the training dummy. Reads every file of `data/effects` (`impact.Files`) and holds the effects quality (High, Low, Off). Shared by the game and the playground, so the playground previews what the game plays |
+| `cmd/internal/gpumesh` | Puts meshes on the graphics card and takes them off, for every program with a window (#229). After an upload the card holds the only copy; a free gives back only what the card holds, once per upload, so a mesh copied by value is not freed twice and no Go memory reaches C's `free()`. Its test fails when other code calls `rl.UploadMesh`, `rl.UnloadMesh` or `rl.GenMesh*` |
 | `cmd/internal/glow` | Carries the flashes of light of big hits to the block, figure and stage shaders: the shader part that adds them, and the uniforms it reads |
 | `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
@@ -467,7 +468,8 @@ In the client:
   nearest the camera go first.
 - Each frame, the main thread uploads finished meshes to the graphics card
   for at most 4 ms, so loading does not freeze the camera. After an upload the
-  client drops its own copy of the mesh.
+  client drops its own copy of the mesh. Every mesh goes on and off the card
+  through `cmd/internal/gpumesh`.
 - Chunks behind or beside the camera are not drawn (`view.InView`). Chunks
   hidden behind a hill, and chunks far away, still are.
 - Ground cover is drawn in patches of 32 by 32 columns near the camera.

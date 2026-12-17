@@ -8,6 +8,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
 )
 
 // What the props are drawn with, and how they are sized and shaded. They
@@ -280,8 +281,7 @@ func (p *props) patch(px, pz int) propPatch {
 		out.lo, out.hi = min(out.lo, pos[i]), max(out.hi, pos[i])
 	}
 	out.Mesh = rl.Mesh{VertexCount: int32(len(pos) / 3), TriangleCount: int32(len(pos) / 9), Vertices: &pos[0], Colors: &col[0]}
-	rl.UploadMesh(&out.Mesh, false)
-	out.Vertices, out.Colors = nil, nil
+	gpumesh.Upload(&out.Mesh)
 	return out
 }
 
@@ -293,9 +293,7 @@ func (p *props) trim(x, z float32) {
 	mx, mz := int(x)/propSpan, int(z)/propSpan
 	for k, m := range p.patches {
 		if abs(k[0]-mx) > reach+1 || abs(k[1]-mz) > reach+1 {
-			if m.VertexCount > 0 {
-				rl.UnloadMesh(&m.Mesh)
-			}
+			gpumesh.Free(&m.Mesh)
 			delete(p.patches, k)
 		}
 	}
@@ -334,9 +332,7 @@ func (p *props) forget(chunks [][3]int) {
 	for _, c := range chunks {
 		k := [2]int{c[0], c[2]}
 		if m, made := p.patches[k]; made {
-			if m.VertexCount > 0 {
-				rl.UnloadMesh(&m.Mesh)
-			}
+			gpumesh.Free(&m.Mesh)
 			delete(p.patches, k)
 		}
 	}
@@ -345,9 +341,7 @@ func (p *props) forget(chunks [][3]int) {
 // unload frees every patch.
 func (p *props) unload() {
 	for k, m := range p.patches {
-		if m.VertexCount > 0 {
-			rl.UnloadMesh(&m.Mesh)
-		}
+		gpumesh.Free(&m.Mesh)
 		delete(p.patches, k)
 	}
 }
