@@ -337,7 +337,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 				Off:  off,
 			}
 		}
-		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting}, dt, body)
+		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Facing: o.turned}, dt, body)
 		f := body()
 		low, tip, ok := f.BladeLine()
 		o.trail.Follow(dt, ok && g.swinging(&o.anim), low, tip)

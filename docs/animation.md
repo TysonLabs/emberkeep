@@ -85,7 +85,8 @@ Each key has:
 |---|---|
 | `ms` | When, in milliseconds from the start. The first key is at 0 and the last at the end of the action (the three phases added). In a clip with no phases (a stance, or a new movement that does not hit), the last key's time is the clip's length |
 | `name` | What the design calls this moment. It can be left out |
-| `ease` | How the joints move from this key to the next: `in-out` (slow at both ends, the game's easing), `linear`, `in` (slow at the start), `out` (slow at the end) or `hold` (stays until the next key). The last key has none |
+| `ease` | How the joints move from this key to the next: `in-out` (slow at both ends, the game's easing), `linear`, `in` (slow at the start), `out` (slow at the end), `hold` (stays until the next key) or `curve` (the key's own curve, below). The last key has none |
+| `curve` | Only with `"ease": "curve"`, and then required: the curve's two handles, `[x1, y1, x2, y2]` (see "Curves") |
 | `joints` | The joints the key sets. Write `{}` for a key that sets none |
 
 ## Joints
@@ -98,6 +99,9 @@ copied from the editor goes straight into a key.
 |---|---|---|---|
 | `Twist`, `Roll`, `HeadYaw`, `HeadPitch`, `ArmR`, `ArmL`, `Wrist` | −180 | 180 | upper or full |
 | `ChestTwist`, `ChestLean`, `ChestRoll` | −35 | 35 | upper or full |
+| `NeckTwist` | −40 | 40 | upper or full |
+| `NeckNod` | −25 | 25 | upper or full |
+| `GripTwistR`, `GripTwistL`, `GripL` | −90 | 90 | upper or full |
 | `ShoulderUpR`, `ShoulderUpL` | −10 | 20 | upper or full |
 | `ShoulderFwdR`, `ShoulderFwdL` | −15 | 25 | upper or full |
 | `ForearmRoll`, `ForearmRollL` | −60 | 60 | upper or full |
@@ -111,11 +115,14 @@ copied from the editor goes straight into a key.
 | `HipTwist`, `HipR`, `HipL` | −180 | 180 | full; in upper, a shift of −180 to 180 |
 | `HipOutR`, `HipOutL` | −90 | 90 | full; in upper, a shift of −90 to 90 |
 | `KneeR`, `KneeL` | 0 | 180 | full; in upper, a shift of −180 to 180 |
+| `AnkleR`, `AnkleL` | −30 | 30 | full; in upper, a shift of −30 to 30 |
+| `ToeR`, `ToeL` | −20 | 50 | full; in upper, a shift of −50 to 50 |
 | `Tumble` | −360 | 360 | full only |
 | `Hips` | 0 | 2.5 blocks | full only |
 
 **Legs in an upper layer are added.** In an `upper` layer, `HipTwist`,
-`HipR`, `HipL`, `HipOutR`, `HipOutL`, `KneeR` and `KneeL` are shifts
+`HipR`, `HipL`, `HipOutR`, `HipOutL`, `KneeR`, `KneeL`, `AnkleR`,
+`AnkleL`, `ToeR` and `ToeL` are shifts
 added to the walk or the stand under the action, as the design's tables
 write them: `KneeR: 10` bends the knee 10 degrees more than the stride
 does. In a `full` layer they are the joint's own value. `Tumble` and
@@ -130,7 +137,83 @@ in the first to its value in the second, with the first key's easing.
 
 An action takes over an arm when any key sets one of that arm's joints:
 `ShoulderUp`, `ShoulderFwd`, `Arm`, `ArmOut`, `Elbow`, `ForearmRoll`,
-`WristBend`, `WristSide` or `WristRoll`.
+`WristBend`, `WristSide`, `WristRoll` or the grip joints (`GripTwistR`;
+`GripL`, `GripTwistL`).
+
+### Curves
+
+`"ease": "curve"` moves the joints from this key to the next along the
+key's own curve: a cubic bezier from (0, 0) to (1, 1), as a drawing
+program makes it. Along is the share of the time between the keys; up is
+the share of the way from one key's value to the next. `curve` gives the
+two handles: `[x1, y1, x2, y2]`.
+
+```json
+{"ms": 0, "ease": "curve", "curve": [0.1, 0.9, 0.2, 1], "joints": {"ArmR": 0}}
+```
+
+- `x1` and `x2` are from 0 to 1, so the curve always goes on in time.
+- `y1` and `y2` are from −1 to 2. Above 1 the joint goes past the next
+  key's value and comes back (an overshoot); below 0 it first moves back.
+- `[0.42, 0, 0.58, 1]` is near `in-out`. The editor gives a key these
+  handles when the I key first turns its easing to `curve`.
+- A `first_person` key takes `curve` the same way.
+- A creature's clip has no `curve`: its keys take the other easings.
+- The playground's clip editor draws the curve of the keys the moment is
+  between (see playground.md, "The easing graph"). Save the file with
+  `-data` and the graph changes at once.
+
+### Rig v2: the neck, the feet and the grips
+
+#202 adds a neck, ankles, toes and the grip joints. A clip that does not
+set them plays exactly as before: the same tests draw every shipped clip,
+the walk, the run and every character, and compare each block.
+
+| Joint | Bone | + does this |
+|---|---|---|
+| `NeckTwist` | neck | turns the neck, and the head, right |
+| `NeckNod` | neck | nods the head down at the neck |
+| `AnkleR`, `AnkleL` | foot_r, foot_l | lifts the toes at the ankle |
+| `ToeR`, `ToeL` | toe_r, toe_l | bends the toe up |
+| `GripTwistR` | grip_r | turns the held item about the blade's length |
+| `GripL` | grip_l | turns the held shield up |
+| `GripTwistL` | grip_l | turns the held shield about its length |
+
+- **The neck** is a bone between the chest and the head, at the top of
+  the torso. `HeadYaw` and `HeadPitch` still turn the head on the neck. So
+  a clip can turn the neck one way and the head back, and keep the head
+  level while the chest leans.
+- **The foot** is cut from the boot at the ankle, `Foot` (2/16 of a block)
+  above the sole. It turns about the ankle. The front of the foot is the
+  toe, cut 2.5/16 of a block in front of the ankle: about the front third
+  of the foot on every character. It turns about the cut, at the sole.
+- **The grips** carry what the hands hold. Every item is measured from its
+  grip, so any weapon sits with its grip in the fist, and one clip that
+  keys the grip joints works for every weapon. `Wrist` (right) and `GripL`
+  (left) turn the item up; `GripTwistR` and `GripTwistL` turn it about its
+  length. They do not move the fist.
+
+### Planted feet
+
+The game keeps a foot that stands on the ground from sliding (#202).
+While the body stands still on the ground and an action plays, or the
+body turns where it stands, each foot is planted where it was. A two-bone
+solve sets the hip, the hip out and the knee so the ankle stays on its
+spot, and the ankle so the foot keeps its tilt. The hips sink a little
+if a foot would be out of reach.
+
+- In a turn where it stands, the body turns over the planted feet. A
+  foot that falls more than 0.18 blocks from where the pose puts it takes
+  a short step there (0.16 s, lifted 0.06 blocks), one foot at a time.
+- Walking, running, a jump, swimming and a roll let the feet go at once.
+  When the action or the turn ends, they are let go over 0.15 s.
+- A pose whose feet stay where they were is not changed. No shipped clip
+  moves the feet while the body stands, so every shipped clip looks the
+  same. A test checks this over every clip and every movement.
+- Only the drawing changes. The server and the messages do not.
+- The playground marks the planted feet and how far each slides in a
+  frame (`-feet`, the J key). The movement `turn in place` turns the body
+  half a turn a second, to see the steps.
 
 ### Rig v2: the chest, the shoulder blades and the wrists
 

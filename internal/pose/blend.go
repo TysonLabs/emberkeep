@@ -111,12 +111,13 @@ func (g *turnGroup) valuesOf(q quat) [3]float64 {
 
 // blend gives the group's values a share k of the way from a to b, in
 // radians, along the shortest turn between them. At 0 it is exactly a, at
-// 1 exactly b, and two keys that are the same stay so.
+// 1 exactly b, and two keys that are the same stay so. A share outside 0
+// to 1 (a curve that overshoots) goes on past them along the same turn.
 func (g *turnGroup) blend(a, b [3]float64, k float64) [3]float64 {
-	if k <= 0 || a == b {
+	if k == 0 || a == b {
 		return a
 	}
-	if k >= 1 {
+	if k == 1 {
 		return b
 	}
 	qa, qb := g.quatOf(a), g.quatOf(b)

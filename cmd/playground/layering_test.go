@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -111,5 +112,22 @@ func TestTheTimeLineStartsTheNextClip(t *testing.T) {
 	again := c.length() + pose.Slash.Length() + 0.1
 	if act := acting(again); act != pose.Chop {
 		t.Errorf("in the second playing the action is %v, want the chop", act)
+	}
+}
+
+// The foot marks sit on the ground under each ankle, turned with the
+// figure, green while planted.
+func TestTheFootMarks(t *testing.T) {
+	who := &figure.Figure{X: 1, Z: 2, Yaw: math.Pi / 2}
+	marks := footMarks(who, [2]pose.Foot{{Planted: true, At: [3]float64{0.1, 0.05, 0.2}, Slide: 0.002}, {At: [3]float64{0, 0.05, -0.2}}})
+	// Turned a quarter: ahead (+x) goes to +z, right (+z) to -x.
+	if d := math.Hypot(marks[0].at[0]-0.8, marks[0].at[2]-2.1); d > 1e-6 || marks[0].at[1] != 0 {
+		t.Errorf("the right foot's mark is at %v", marks[0].at)
+	}
+	if marks[0].ink != plantedInk || marks[1].ink != freeInk {
+		t.Error("the inks are wrong")
+	}
+	if marks[0].words != "R planted, slid 2.0" || marks[1].words != "L free, slid 0.0" {
+		t.Errorf("%q %q", marks[0].words, marks[1].words)
 	}
 }
