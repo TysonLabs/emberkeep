@@ -33,6 +33,7 @@ built from C source.
 ```sh
 make run          # build and start the client
 make gate         # format check, vet, tests, and build
+make ci-mac       # a pull request's Mac check: posts "game (Mac, local)" on the pushed commit
 ```
 
 The first build compiles the graphics library and takes about a minute.
