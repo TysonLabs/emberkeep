@@ -163,3 +163,30 @@ func TestTwoGamesShowTheSameTwist(t *testing.T) {
 	}
 	_ = physics.Tick
 }
+
+// Starting a spar sends the current aim with the forced position report,
+// and keeps the periodic reporter's cache in step with what the server was
+// told. Otherwise another game would show the body facing instead of the
+// aim indefinitely when the cursor did not move again.
+func TestStartingASparReportsTheAim(t *testing.T) {
+	g, asked := aimGame(t, true, 75*deg)
+	g.report(1) // the ordinary report has already told the server this aim
+	*asked = nil
+
+	g.sparStart()
+	if len(*asked) < 1 {
+		t.Fatal("starting the spar sent no position")
+	}
+	moved, ok := (*asked)[0].(proto.Moved)
+	if !ok {
+		t.Fatalf("the first request is %T, want Moved", (*asked)[0])
+	}
+	if moved.Aim != 75*deg {
+		t.Errorf("the forced report's aim is %v°, want 75", moved.Aim/deg)
+	}
+	before := len(*asked)
+	g.report(1)
+	if len(*asked) != before {
+		t.Error("the periodic reporter corrected a forced report whose cache should already match")
+	}
+}
