@@ -355,6 +355,22 @@ func Tuned() *Fluidity {
 // -data folder has a fluidity.json. nil goes back to the built-in ones.
 func Use(f *Fluidity) { tuned.Store(f) }
 
+// AimLimits gives the aim block as the animator and the game take it
+// (pose.AimLimits).
+func (f *Fluidity) AimLimits() pose.AimLimits {
+	a := f.Aim
+	return pose.AimLimits{
+		ChestDeg: a.ChestMaxDeg, NeckDeg: a.NeckMaxDeg,
+		StandStartDeg: a.StandTurnStartDeg, StandStopDeg: a.StandTurnStopDeg, HipDegS: a.HipTurnDegS,
+		UpperDegS: a.UpperTurnDegS, UpperSmoothMS: a.UpperSmoothMS,
+		BlowTurnMS: a.BlowTurnMS,
+	}
+}
+
+// TunedAim gives the aim twist's values in use, from Tuned. The game and
+// the playground give it to pose.AimFrom.
+func TunedAim() pose.AimLimits { return Tuned().AimLimits() }
+
 // Leans gives the locomotion block as the animator takes it (pose.Leans).
 func (f *Fluidity) Leans() pose.Leans {
 	l := f.Locomotion

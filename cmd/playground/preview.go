@@ -49,6 +49,10 @@ type preview struct {
 	defeat bool
 	// carved is the carved ground the stage shows (carved.go).
 	carved carvedSpec
+	// aim is the aim of the upper body's twist (#235, -aim and the keys A
+	// and D), in radians to the right of the way the body starts facing.
+	aim   float64
+	aimOn bool
 }
 
 // shakes says whether the view shakes when a blow lands.

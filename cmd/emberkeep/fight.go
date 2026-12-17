@@ -139,9 +139,10 @@ func (g *game) strikeBlow(skill, step int, chained bool) bool {
 	}
 	g.strikes++
 	g.blowSeed = blowSeed(g.at.realm, me, n, g.strikes)
-	// The blow keeps the way the body faced as it began: it steps that way
-	// and the server judges it that way, however the body turns after.
-	g.blowYaw = g.turned
+	// The blow goes toward the aim, and the body turns to face it (#235).
+	// It keeps that way as it began: it steps that way and the server
+	// judges it that way, however the body turns after.
+	g.blowYaw = g.aimBlow()
 	g.stepping = combat.StepFor(fluidity.Tuned(), s.Act, n == 0, step, g.blowYaw)
 	g.tell(proto.Strike{Skill: n, Combo: step, Yaw: g.blowYaw, Seed: g.blowSeed})
 	g.blow = n
@@ -511,7 +512,7 @@ func (g *game) cover() *impact.Shape {
 	var shape *pose.Action
 	var colour rl.Color
 	pale := float32(impact.EdgeWidth) // the normal line while a skill is aimed
-	yaw := g.turned
+	yaw := g.aimYaw()                 // an aimed skill faces the aim (#235), else the body's way
 	if act, _, _, since := g.anim.Acting(); act != nil && act.Reach > 0 && !g.anim.Tucked() {
 		// A blow a dodge roll cancelled shows no shape (#202).
 		// The blow starts when the skill is released: its pale line

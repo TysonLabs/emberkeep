@@ -146,6 +146,11 @@ type Input struct {
 	// change matters: a turn where the body stands keeps the planted feet
 	// on the ground (ik.go).
 	Facing float64
+	// Aim is where the upper body aims, in radians to the right of the way
+	// the body faces, while Aiming: in fighting mode in third person, the
+	// chest and the head turn toward it within the aim limits (aim.go).
+	Aim    float64
+	Aiming bool
 	// Accel is the body's change of speed over the ground, [0] forwards
 	// and [1] to its right, in blocks a second per second, when AccelKnown
 	// is set: the game gives its own movement's. Otherwise the animator
@@ -250,6 +255,9 @@ type Animator struct {
 	fadeOwn   bool    // a tool's own crossfade time is in use (SetFade)
 	fadeOver  float64 // that time, in seconds
 
+	// The aim twist (aim.go), with the limits it was last advanced with.
+	aim       aimState
+	aimLimits AimLimits
 	// Grounded movement (leans.go), with the values it was last advanced
 	// with.
 	grounded groundState
@@ -325,6 +333,8 @@ func (a *Animator) Advance(in Input, dt float64) {
 	}
 	a.land = toward(a.land, 0, landFade, dt)
 	a.crouch = toward(a.crouch, a.land, 22, dt)
+	a.aimLimits = AimNow()
+	a.advanceAim(in, a.aimLimits, dt)
 	a.leans = leansNow()
 	a.advanceGrounded(in, a.leans, crouchWas, landed, dt)
 
@@ -769,6 +779,7 @@ func (a *Animator) poseFK() Pose {
 	a.overlay(&p, move)
 	if third {
 		a.groundedLean(&p, a.leans)
+		a.aimTwist(&p) // the aim twist is drawn in third person only
 	}
 
 	// A dodge roll: the body tucks into a ball, low to the ground, and turns

@@ -49,6 +49,9 @@ func checkTelegraphSheetOptions(given []string) error {
 }
 
 func main() {
+	// Every body takes the aim twist of data/movement/fluidity.json
+	// (#235), as a -data folder changes it.
+	pose.AimFrom(fluidity.TunedAim)
 	// Every body takes the grounded leans of data/movement/fluidity.json
 	// (#235), as a -data folder changes them.
 	pose.LeansFrom(fluidity.TunedLeans)
@@ -75,6 +78,7 @@ func main() {
 	overlay := flag.Bool("overlay", false, "with no -out: show the HUD's safe areas over the first-person view (O)")
 	onionName := flag.String("onion", "", "with no -out: onion skin the movement: keys or paths (N)")
 	skeleton := flag.Bool("skeleton", false, "with no -out: open the window with the skeleton and the bones' names shown")
+	aimDeg := flag.Float64("aim", 0, "the aim of the upper body's twist in fighting mode (#235), in degrees to the right of the way the body starts facing: 0 ahead, 90 to its right; A and D move it in the window")
 	feet := flag.Bool("feet", false, "with no -out: open the window with the planted feet marked, and how far each foot slides in a frame (J)")
 	effects := flag.Bool("effects", false, "show a hit as the game does: the dummy, the gold shape, and the hit's debris, dust, flash and marks; the window also holds and shakes")
 	groundName := flag.String("ground", "grass", "with -effects: the block the ground is made of, for the colour of its debris: "+groundNames())
@@ -231,6 +235,15 @@ func main() {
 	}
 	impact.SetQuality(q)
 	r.fx = preview{on: *effects, reduced: *reduced, noshake: *noShake, block: block, seed: uint32(*seed), defeat: defeat}
+	if has("aim") {
+		if *out != "" {
+			fail(errors.New("-aim goes with the window, -snap and -frames-out, not with -out"))
+		}
+		if math.IsNaN(*aimDeg) || math.IsInf(*aimDeg, 0) {
+			fail(fmt.Errorf("-aim %v: a number of degrees", *aimDeg))
+		}
+		r.fx.aim, r.fx.aimOn = *aimDeg*math.Pi/180, true
+	}
 	r.fx.carved = carvedSpec{on: has("carved") || p.regrow || p.carves, prior: *carvedHits, regrow: p.regrow, depth: *carveDepth, protected: *showProtected}
 	if p.regrow && !has("carved") {
 		r.fx.carved.prior = 1

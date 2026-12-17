@@ -79,6 +79,9 @@ func init() {
 }
 
 func main() {
+	// Every body takes the aim twist of data/movement/fluidity.json
+	// (#235), as a -data folder changes it.
+	pose.AimFrom(fluidity.TunedAim)
 	// Every body takes the grounded leans of data/movement/fluidity.json
 	// (#235), as a -data folder changes them.
 	pose.LeansFrom(fluidity.TunedLeans)
@@ -277,6 +280,8 @@ type game struct {
 	// turned is the way the body is drawn facing. It follows bodyAim over a
 	// moment, so the character turns and does not snap round.
 	turned float64
+	// aiml is the aim of fighting mode in third person (aim.go, #235).
+	aiml aimState
 	// accel is the body's strongest change of speed over the ground in a
 	// tick of the last frame that had any, in blocks a second per second,
 	// along the world's x and z: the grounded leans follow it (#235).
@@ -330,6 +335,7 @@ type game struct {
 	// What the server was last told of this player, and how long ago.
 	reported    [3]float64
 	reportedYaw float64
+	reportedAim float64
 	sinceReport float64
 }
 
@@ -647,7 +653,13 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		Roll:    rl.IsKeyDown(rl.KeyLeftShift),
 	}
 	if g.third {
+		was := g.bodyAim
 		in.Forward, in.Right, in.Yaw, g.bodyAim = view.Travel(in.Forward, in.Right, in.Yaw, g.bodyAim, turnedBy != 0)
+		// In fighting mode the aim steers the standing body (#235).
+		g.steer(was, in.Forward != 0, float64(dt))
+		if in.Forward == 0 {
+			in.Yaw = g.bodyAim // a standing dodge roll goes the way the body looks
+		}
 	} else {
 		g.bodyAim = float64(g.facing)
 	}
@@ -733,7 +745,7 @@ func (g *game) animate(dt float64) {
 		g.meet(codex.EnterPlace, "hearth") // walking up to it is enough
 	}
 	if g.third {
-		g.turned = pose.Turn(g.turned, g.bodyAim, turnRate, dt)
+		g.turnBody(dt)
 	} else {
 		g.turned = g.bodyAim
 	}
@@ -757,6 +769,7 @@ func (g *game) animate(dt float64) {
 		// The head looks where the camera looks.
 		in.LookYaw = view.Wrap(float64(g.cam.Yaw) - g.turned)
 		in.LookUp = float64(g.cam.Pitch)
+		g.aimInput(&in)
 	}
 	// The body holds while a hit lands. A slam that lands is felt in the
 	// ground, whether or not it hits anything. A swing's blade tip chips
@@ -827,6 +840,7 @@ func (g *game) lookAt(x, y, aspect float64) target {
 // frame.
 func (g *game) aimAtPointer(x, y, width, height float64) {
 	g.target = g.lookAt(x/width*2-1, 1-y/height*2, width/height)
+	g.aimAtGround() // the aim of fighting mode (#235)
 }
 
 // body is the space the player's body fills, which nothing may be built in.

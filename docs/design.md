@@ -467,8 +467,10 @@ melee v2 animations (#232): the swing's hit at 332 ms and back to Ready at
 of the blade plays only while the player stands still; on the move the
 body holds the still Ready, leans forward a little with the knees bent
 (the combat run, a placeholder posture), and in third person leans into
-each start, stop and change of direction (#235, see
-[movement.md](movement.md)). The first enemies are the creatures of
+each start, stop and change of direction. In fighting mode in third
+person the chest and head turn toward the point under the cursor while
+the legs follow the movement, and a blow goes toward that point (#235,
+see [movement.md](movement.md)). The first enemies are the creatures of
 Sparring (below); the server runs them, and the game draws them and
 their attack cues ("Creature cues" in docs/ui.md). The rest of this section is the decided direction. "Skill-shot rules v1"
 below are the basic rules every attack is built from. It replaces an earlier

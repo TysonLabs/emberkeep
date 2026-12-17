@@ -647,8 +647,9 @@ func (g *game) sparClose() {
 // sparStart asks the server to start a run. It judges the ring from where
 // it last heard the player stands: tell it now.
 func (g *game) sparStart() {
-	g.tell(proto.Moved{Pos: g.player.Pos, Yaw: g.turned, Aim: g.turned})
-	g.reported, g.reportedYaw = g.player.Pos, g.turned
+	aim := g.aimYaw()
+	g.tell(proto.Moved{Pos: g.player.Pos, Yaw: g.turned, Aim: aim})
+	g.reported, g.reportedYaw, g.reportedAim = g.player.Pos, g.turned, aim
 	g.tell(proto.Spar{Act: proto.SparStart})
 	g.sparClose()
 }

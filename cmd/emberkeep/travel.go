@@ -123,8 +123,9 @@ func (g *game) travel(to int) {
 	}
 	// The server judges the hearth from where it last heard the player
 	// stands: tell it now.
-	g.tell(proto.Moved{Pos: g.player.Pos, Yaw: g.turned, Aim: g.turned})
-	g.reported, g.reportedYaw = g.player.Pos, g.turned
+	aim := g.aimYaw()
+	g.tell(proto.Moved{Pos: g.player.Pos, Yaw: g.turned, Aim: aim})
+	g.reported, g.reportedYaw, g.reportedAim = g.player.Pos, g.turned, aim
 	g.tell(proto.Travel{To: to})
 	g.at.asked = 1e-9
 	g.closeMenu()

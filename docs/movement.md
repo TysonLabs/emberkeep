@@ -20,9 +20,10 @@ Every timing, distance, angle and blend of these is in one data file:
 ## What is built
 
 Built so far: the combo, the next-blow buffer and the late-recovery
-cancels (`combo`, `buffer`, `cancel`), the forward step (`step`), and
-the leans and settles (`locomotion`). The other sections say "not used
-yet" until the step of #235 that uses them lands.
+cancels (`combo`, `buffer`, `cancel`), the forward step (`step`), the
+leans and settles (`locomotion`), and the upper body aiming apart from
+the legs (`aim`). The other sections say "not used yet" until the step
+of #235 that uses them lands.
 
 ## The file
 
@@ -79,7 +80,8 @@ slash-back`.
 Each blow moves the body forward into the hit, through the same collision
 as walking:
 
-- The step goes along the blow's yaw: the way the body faced as the blow
+- The step goes along the blow's yaw: the aim in fighting mode in third
+  person (see `aim`), and otherwise the way the body faced as the blow
   began. That yaw is the one `Strike` sends, and the blow's landing
   effects and ground shape use it too, however the body turns after.
 - It is made in the body's fixed ticks (1/60 s), as part of the
@@ -137,7 +139,36 @@ A press during a roll is dropped.
 
 In fighting mode in third person, the legs follow the movement and the
 upper body turns toward the aim. Angles are yaw from the hips' facing.
-Not used yet.
+
+- **The aim.** In third person it is the point on the ground under the
+  cursor: the top of the block the cursor's ray meets, or where the ray
+  crosses the level of the feet. While the cursor is hidden to turn the
+  camera, the last aim holds. In first person the aim is the middle of
+  the screen, the way the body faces, and the view shows no twist.
+- **The twist.** The chest turns toward the aim up to `chest_max_deg`,
+  and the neck and head up to `neck_max_deg` more. Never more than 90° in
+  all. An aim past the limit, or behind the body, holds the upper body at
+  the limit on the side it is on: it does not flip to the other side
+  until the aim comes round in front again. The upper body turns at up to
+  `upper_turn_deg_s`, smoothed over `upper_smooth_ms`.
+- **Standing still**, the hips turn toward an aim more than
+  `stand_turn_start_deg` off, at up to `hip_turn_deg_s`, with the planted
+  feet stepping round as for any turn where the body stands. They stop
+  when the aim is within `stand_turn_stop_deg`. On the move the hips
+  follow the movement keys.
+- **A blow** goes toward the aim: the `Strike` the game sends carries the
+  aim's yaw, and the server judges the hit that way. A blow more than 20°
+  off turns the body to face the aim over `blow_turn_ms`. The body then
+  holds that way until the blow ends, also on the move. A blow's clip
+  owns the upper body, so the twist gives way to it over the blow's
+  crossfades. The ground shape of an aimed skill faces the aim too.
+- **Other players.** `Moved` carries the aim's yaw (protocol 6), and
+  every game draws another player's twist from it, with the same limits
+  and rates. Out of fighting mode the aim is the way the body faces.
+- Out of fighting mode, in first person and in flight nothing changes.
+
+The playground shows it with `-aim DEG` and the keys A and D (see "The
+aim twist" in [The playground](playground.md)).
 
 | Key | Default | Unit | Range | What it controls |
 |---|---|---|---|---|

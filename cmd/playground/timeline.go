@@ -39,6 +39,10 @@ type moment struct {
 	glows  impact.Glows // the hit's flashes of light
 	trail  impact.Trail // the swing's trail
 	struck float64
+	// With an aim (-aim): how far the hips have turned toward it standing
+	// still, on top of the movement's facing, and whether they turn.
+	hips    float64
+	hipTurn bool
 	// body is how far the blows' forward steps (#235) have moved the body
 	// from where the playing began, in blocks along x and z; stepping is
 	// the step of the blow going.
@@ -138,6 +142,7 @@ func (c *clip) advance(mo *moment, at, dt float64) {
 		return
 	}
 	in := c.m.Loop(at)
+	c.aimAt(mo, &in, dt)
 	dx, dz := mo.stepping.Advance(dt)
 	mo.body[0], mo.body[1] = mo.body[0]+dx, mo.body[1]+dz
 	if !c.fx.on {
@@ -170,6 +175,27 @@ func (c *clip) advance(mo *moment, at, dt float64) {
 	mo.thrown.Pass(dt)
 	mo.glows.Pass(dt)
 	mo.struck = math.Min(neverStruck, mo.struck+dt)
+}
+
+// aimAt lays the aim (-aim) on what the body does: the upper body turns
+// toward it, and standing still the hips turn toward it as the game's do
+// (pose.HipTurn). The body is in fighting mode, as it is when it aims.
+func (c *clip) aimAt(mo *moment, in *pose.Input, dt float64) {
+	if !c.fx.aimOn {
+		return
+	}
+	facing := in.Facing + mo.hips
+	if math.Hypot(in.Forward, in.Right) < 1e-3 && in.Roll == 0 {
+		var turned float64
+		turned, mo.hipTurn = pose.HipTurn(facing, c.fx.aim, mo.hipTurn, pose.AimNow(), dt)
+		mo.hips += turned - facing
+		facing = turned
+	} else {
+		mo.hipTurn = false // the legs follow the movement
+	}
+	in.Facing = facing
+	in.Aim, in.Aiming = math.Remainder(c.fx.aim-facing, 2*math.Pi), true
+	in.Ready = true
 }
 
 // reach brings now to tick k, from the nearest kept moment when that is
