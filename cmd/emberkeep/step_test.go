@@ -172,6 +172,24 @@ func TestARollStopsTheStep(t *testing.T) {
 	}
 }
 
+// The server can put the player down between frames. The step stops with
+// that event, before the next frame's physics ticks move the downed body.
+func TestGoingDownStopsTheStepBeforeTheNextTick(t *testing.T) {
+	g, _ := stepGame(t, 0, 1)
+	g.click()
+	g.frames(12, 1.0/60, physics.Input{}) // 200 ms: the slam's step is under way
+	if !g.stepping.On() {
+		t.Fatal("the step had stopped before the player went down")
+	}
+	g.spar = &sparring{}
+	g.sparDowned(proto.Downed{Who: me, At: 1, UpAt: 2})
+	before := g.player.Pos
+	g.tick(g.held(physics.Input{}))
+	if g.stepping.On() || g.player.Pos != before {
+		t.Errorf("downed body stepped from %v to %v; step on %v", before, g.player.Pos, g.stepping.On())
+	}
+}
+
 // With every step 0 the blows leave the body where it stood.
 func TestAStepOfNothingChangesNothing(t *testing.T) {
 	off := *fluidity.MustBuiltIn()

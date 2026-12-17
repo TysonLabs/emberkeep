@@ -115,3 +115,20 @@ func TestAPushIsNotMadeWhenItShouldNotBe(t *testing.T) {
 		}
 	}
 }
+
+// Shallow water only makes the body wade, rather than setting Swimming,
+// but a blow's step is not made in any water.
+func TestAPushIsNotMadeWhileWading(t *testing.T) {
+	w := arena()
+	fill(w, 60, ground, 60, 68, ground+1, 68, world.Water)
+	p := Spawn(w, 64, 64)
+	p.Step(w, Input{})
+	if p.Swimming || !p.waterAt(w, 0.2) {
+		t.Fatalf("swimming %v, feet in water %v: want shallow water", p.Swimming, p.waterAt(w, 0.2))
+	}
+	before := p.Pos
+	p.Step(w, Input{Push: [2]float64{0.3, 0}, PushDrop: 1})
+	if p.Pos != before {
+		t.Errorf("at %v, want no push from %v while wading", p.Pos, before)
+	}
+}

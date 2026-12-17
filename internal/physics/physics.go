@@ -313,7 +313,7 @@ func (p *Player) Step(w *world.World, in Input) {
 	}
 	p.lift *= liftKept
 	p.walk(w, p.Vel[0]*Tick, p.Vel[2]*Tick, p.OnGround || p.Swimming)
-	if p.OnGround && !p.Swimming && p.rolling == 0 {
+	if p.OnGround && !p.Swimming && !p.waterAt(w, 0.2) && p.rolling == 0 {
 		p.push(w, in.Push, in.PushDrop)
 	}
 

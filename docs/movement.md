@@ -91,7 +91,7 @@ as walking:
   at such a ledge it stops at the edge. Off a lower drop the body goes
   down as walking does.
 - It happens only on the ground: not in water, in the air or during a
-  roll. A roll, going down and leaving fighting mode stop it where the
+  roll, nor wading in shallow water. A roll, going down and leaving fighting mode stop it where the
   body is. A roll that cancels the blow before the hit stops it too.
 - First person: no camera motion is added. The view moves only as the
   body does.
