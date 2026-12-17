@@ -537,6 +537,9 @@ of.
 | `-at LIST` | none | With `-motion`, and `-out` for a sheet or `-snap` for the window's pictures: the moments to show, split by commas. A name (`start`, `windup` where the wind-up ends, `hit`, `strike` where the strike ends, `end`) or a time in ms from the start. For a creature, the moments of its attack: `start`, `travel`, `hit`, `recover`, `end` or ms from the start of the wind-up |
 | `-snap FILE` | none | Save a picture of the window to this PNG file and exit. With `-at`, at those moments: one moment is one picture, more are a sheet of them. See "Pictures for review" |
 | `-pictures DIR` | `.` (the folder the playground runs in) | Where Ctrl P saves pictures. The folder is made if it is not there |
+| `-frames-out DIR` | none | With `-motion`: save every frame of the movement as numbered PNG files in this folder, with `movement.gif`, and exit. Not with `-out`, `-snap` or `-at`. See "Exporting a movement" |
+| `-fps N` | `60` | With `-frames-out`: frames a second, from 1 to 120 |
+| `-frame-labels` | off | With `-frames-out`: show the window's words, time, part and HIT, and the time bar, on each frame |
 
 The movements are the same ones the game's `-pose` option takes: `stand`,
 `walk`, `run`, `sprint`, `back`, `strafe`, `jump`, `fall`, `land`, `roll`,
@@ -583,6 +586,55 @@ no window; use it for third-person moments from several sides.
 F12 is raylib's own key: it saves `screenshot000.png` and so on in the
 folder the playground runs in, with no name for what it shows. Use
 Ctrl P.
+
+## Exporting a movement
+
+`-frames-out DIR` with `-motion` saves every frame of the movement, from
+its start to its end, as PNG files, and an animated GIF of them (#131,
+"Clip export"). The window opens, takes its picture at each frame as
+`-snap -at` does, saves and closes.
+
+```sh
+go run ./cmd/playground -motion slash -frames-out /tmp/slash
+go run ./cmd/playground -model 2 -motion slam -view both -effects -frames-out /tmp/slam -frame-labels
+go run ./cmd/playground -model Cinderhound -motion attack -telegraph -frames-out /tmp/lunge -fps 30
+```
+
+- **The frames.** One a 1/60 s (`-fps N` for another rate, from 1 to
+  120), named `frame-0000.png`, `frame-0001.png` and so on, from 0: four
+  figures, or more when there are 10000 frames or more. The first frame
+  is the start; the last is the end, or the last frame before it.
+- **How long.** An action from its start to the end of its recovery
+  (later by the hold, with `-effects`). A stance, or a creature's loop,
+  once round. A creature's clip, such as its attack, from its start to its
+  end. Another movement that starts again (a jump) for one playing; one
+  that does not (a run, a creature's walk) for one second. At most 3600
+  frames.
+- **What is in a frame.** What the window shows, without its words, keys
+  and bar: the view (`-view first`, `-view both`), the hit preview
+  (`-effects`, `-ground`, `-reduced`), the safe areas (`-overlay`), the
+  telegraph and onion skins. `-frame-labels` adds the window's words, the
+  time, the part (wind-up, strike, recovery) and HIT, at the top right,
+  and the time bar.
+- **HIT.** The hit is rarely on a frame exactly: HIT is on the frame that
+  crosses it, as in the window while it plays. The slash's hit at 332 ms
+  is on `frame-0020.png`, at 333 ms.
+- **The GIF**, `movement.gif`, is the frames at half size, in 256 colours,
+  looping. A GIF frame lasts a whole 1/100 s, so above 50 frames a second
+  it keeps every other frame (at 60, a GIF of 30 frames a second).
+- The same movement gives the same files each time, on the same computer.
+- A folder that holds frames or a GIF already is refused: give an empty
+  one, so frames of two movements never mix.
+
+**A video.** The playground does not make one: that needs ffmpeg, which
+it does not use. With ffmpeg installed, this makes an MP4 of the frames
+(optional):
+
+```sh
+ffmpeg -framerate 60 -i /tmp/slash/frame-%04d.png -c:v libx264 -pix_fmt yuv420p slash.mp4
+```
+
+Give the `-fps` used as `-framerate`.
 
 ## Actions
 

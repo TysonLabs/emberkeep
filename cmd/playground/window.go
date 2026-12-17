@@ -477,9 +477,10 @@ func (v *viewer) advance(dt float64) {
 // show HIT: at the hit itself, or on the playing frame that crossed it.
 func (v *viewer) phase() (phase string, hit bool) {
 	if v.beast.Kind != nil {
-		return v.beastPhase()
+		phase, hit = v.beastPhase()
+	} else {
+		phase, hit = v.clip.phaseAt(v.clock)
 	}
-	phase, hit = v.clip.phaseAt(v.clock)
 	return phase, hit || (v.landed == v.clock && v.clock > 0)
 }
 
@@ -807,7 +808,7 @@ var poseHelp = []string{
 
 // show opens the window and runs it until it is closed. snap, when not
 // empty, saves a picture of the window to that file and ends.
-func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool) error {
+func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool, frames frameOptions) error {
 	if item != "" {
 		return errors.New("-item makes a sheet: say where to save it with -out")
 	}
@@ -818,12 +819,12 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
 	}
-	frames, err := impact.LoadFrames()
+	puffs, err := impact.LoadFrames()
 	if err != nil {
 		return err
 	}
-	defer frames.Unload()
-	v := &viewer{dir: dir, asked: asked, sun: sun, cam: homeCamera, hold: ownItems, fx: fx, frames: &frames, pictures: pictures}
+	defer puffs.Unload()
+	v := &viewer{dir: dir, asked: asked, sun: sun, cam: homeCamera, hold: ownItems, fx: fx, frames: &puffs, pictures: pictures}
 	if skeleton {
 		v.bones = 2
 	}
@@ -878,6 +879,20 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	if err != nil {
 		return err
 	}
+	// -frames-out pictures every frame, as -snap -at pictures its moments,
+	// and saves each as it is taken.
+	var saving *frameWriter
+	if frames.dir != "" {
+		if shots, err = v.frameShots(frames.fps); err != nil {
+			return err
+		}
+		length, _ := v.frameSpan()
+		if saving, err = newFrameWriter(frames.dir, len(shots), frames.fps, length); err != nil {
+			return err
+		}
+		v.noHelp = true
+	}
+	auto := snap != "" || saving != nil // driven by the program, not the keys
 	var pics []*rl.Image
 	defer func() {
 		for _, p := range pics {
@@ -897,10 +912,14 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	defer v.side.Unload()
 	for frame := 0; !rl.WindowShouldClose(); frame++ {
 		dt := float64(rl.GetFrameTime())
-		if snap != "" {
+		if auto {
 			dt = stepTime // the same picture every time
-			if len(pics) < len(shots) && shotJump(frame, len(pics)) {
-				v.jumpForShot(shots[len(pics)], frame)
+			taken := len(pics)
+			if saving != nil {
+				taken = saving.next
+			}
+			if taken < len(shots) && shotJump(frame, taken) {
+				v.jumpForShot(shots[taken], frame)
 			}
 		} else {
 			v.keys()
@@ -1004,11 +1023,13 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			}
 			drawSkeleton(who, lens(from, at), v.bones == 2, mark)
 		}
-		v.drawPanel()
-		v.drawTune()
-		v.words()
-		v.readout()
-		v.drawBar()
+		if saving == nil || frames.labels {
+			v.drawPanel()
+			v.drawTune()
+			v.words()
+			v.readout()
+			v.drawBar()
+		}
 		rl.EndDrawing()
 
 		if v.takePicture {
@@ -1018,6 +1039,32 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			} else {
 				v.ed.say("saved the picture "+path, false)
 			}
+		}
+		if saving != nil {
+			if shotTake(frame, saving.next) {
+				img := rl.LoadImageFromScreen()
+				if img == nil || img.Width == 0 {
+					return errors.New("could not read the window's picture")
+				}
+				// The colours raylib gives are its own memory: copied and
+				// freed at once, as a long export takes thousands.
+				cols := rl.LoadImageColors(img)
+				frame := rgbaFrom(cols, int(img.Width), int(img.Height))
+				rl.UnloadImageColors(cols)
+				rl.UnloadImage(img)
+				err := saving.add(frame)
+				if err != nil {
+					return err
+				}
+				if saving.next == len(shots) {
+					if err := saving.finish(); err != nil {
+						return err
+					}
+					fmt.Printf("%s: %d frames at %d a second, and %s\n", frames.dir, len(shots), frames.fps, gifName)
+					return nil
+				}
+			}
+			continue
 		}
 		if len(shots) > 0 {
 			if shotTake(frame, len(pics)) {
@@ -1045,8 +1092,8 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 			return nil
 		}
 	}
-	if snap != "" {
-		return errors.New("the window closed before the picture was taken")
+	if auto {
+		return errors.New("the window closed before the pictures were taken")
 	}
 	return nil
 }

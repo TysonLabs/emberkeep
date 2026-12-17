@@ -74,6 +74,9 @@ func shotTake(frame, k int) bool { return frame == snapAfter+k*shotEvery }
 // would label later pictures with an earlier moment's pixels.
 func (v *viewer) jumpForShot(s shot, frame int) {
 	v.jump(s.t)
+	if s.hit {
+		v.landed = v.clock // HIT shows on a frame that crossed the hit too
+	}
 	v.fp.countedAt = frame + 1 // drawFirst treats a future count as stale
 }
 

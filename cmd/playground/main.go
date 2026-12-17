@@ -69,6 +69,9 @@ func main() {
 	groundName := flag.String("ground", "grass", "with -effects: the block the ground is made of, for the colour of its debris: "+groundNames())
 	reduced := flag.Bool("reduced", false, "with -effects or -view: Reduced motion, as in the game's Settings: no hold and no shake; in first person no sway, a smaller bob and a smaller travel")
 	dataDir := flag.String("data", "", "play the clip files and effect settings in this folder (laid out as the source's data folder) instead of the built-in ones; the window plays them again when they are saved")
+	framesOut := flag.String("frames-out", "", "with -motion: save the window's picture at each frame of the movement, from its start to its end, as numbered PNG files in this folder, with an animated GIF of them, and exit")
+	fps := flag.Int("fps", defaultFPS, "with -frames-out: frames a second")
+	frameLabels := flag.Bool("frame-labels", false, "with -frames-out: show the window's words, time, part and HIT on each frame")
 	newMove := flag.String("new", "", "with -data: make a new movement, NAME.json in the folder's animation folder, that plays once for a second and sets no joints, and show it (-motion NAME) to key in the window")
 	at := flag.String("at", "", atUsage)
 	showTelegraph := flag.Bool("telegraph", false, "with a creature's attack (-model Cinderhound -motion attack): show its ground as the game's ember telegraph, filling over the attack's wind-up")
@@ -114,6 +117,10 @@ func main() {
 	}
 	if *snap != "" && (*out != "" || *list) {
 		fail(errors.New("-snap is for the window: it does not go with -out or -list"))
+	}
+	export := frameOptions{dir: *framesOut, fps: *fps, labels: *frameLabels, motion: *motion}
+	if err := checkFrameOptions(export, given); err != nil {
+		fail(err)
 	}
 	r := request{kind: "views", item: -1, motion: *stood, frames: *frames, every: *every, angle: *angle}
 	block, known := groundNamed(*groundName)
@@ -187,7 +194,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *tune, view, *overlay, onion, r.fx, r.telegraph); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *tune, view, *overlay, onion, r.fx, r.telegraph, export); err != nil {
 			fail(err)
 		}
 		return
