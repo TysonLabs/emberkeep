@@ -56,10 +56,17 @@ type Rules struct {
 	Budget        Budget  `json:"budget"`
 }
 
-// Material is how many layers a hit takes from one kind of block.
+// Material is how many layers a hit takes from one kind of block, and how
+// the faces a carve lays bare look.
 type Material struct {
 	Light int `json:"light_layers"`
 	Heavy int `json:"heavy_layers"`
+	// ExposedPercent is how much lighter (more than 0) or darker (less
+	// than 0) the faces a carve lays bare are than the block's own tile,
+	// in percent of each colour channel: sand -12, dirt -10, stone 8.
+	// Only a block with an exposed tile of its own takes one
+	// (world.Tile.MadeFrom); grass shows the dirt tile as it is.
+	ExposedPercent float64 `json:"exposed_percent,omitempty"`
 }
 
 // The weights of a move: a light hit or a heavy one.
@@ -75,6 +82,54 @@ type Move struct {
 	// Shield slam's 6 × 3 strip).
 	ClipToBlow bool   `json:"clip_to_blow"`
 	Zones      []Zone `json:"zones"`
+	// GrowSteps, when 2 or more, carves the move's paths in that many
+	// Carved events, each a further equal part of every path from its
+	// start: the first at the attack's hit and the last GrowMs after it,
+	// evenly apart. The Cinderhound's furrow grows over its skid this way.
+	// 0 carves the whole footprint at once, when the travel ends.
+	GrowSteps int     `json:"grow_steps,omitempty"`
+	GrowMs    float64 `json:"grow_ms,omitempty"`
+}
+
+// mostGrowSteps and mostGrowMs bound a growing move, so it stays well
+// inside the budget of Carved events.
+const (
+	mostGrowSteps = 8
+	mostGrowMs    = 2000
+)
+
+// Times gives when a move carves, in seconds from the start of a
+// creature's attack: one time for each Carved event of it, in order. hit
+// is the attack's hit, and rest when its travel ends (hit for an attack
+// that does not travel). A move that grows (GrowSteps) carves first at the
+// hit and last GrowMs later; any other move once, when the travel ends.
+// Give step i (from 1) of n to the Hit as Step and Steps.
+func (r *Rules) Times(move string, hit, rest float64) []float64 {
+	m, ok := r.Moves[move]
+	if !ok {
+		return nil
+	}
+	if m.GrowSteps < 2 {
+		return []float64{max(hit, rest)}
+	}
+	out := make([]float64, m.GrowSteps)
+	for i := range out {
+		out[i] = hit + m.GrowMs/1000*float64(i)/float64(m.GrowSteps-1)
+	}
+	return out
+}
+
+// ExposedShares gives, for each exposed tile, how much lighter (more than
+// 0) or darker (less than 0) the atlas paints it, as a share: what
+// atlas.Image takes.
+func (r *Rules) ExposedShares() map[world.Tile]float64 {
+	out := map[world.Tile]float64{}
+	for name, m := range r.Materials {
+		if b, ok := blockNamed(name); ok && m.ExposedPercent != 0 {
+			out[b.Exposed()] = m.ExposedPercent / 100
+		}
+	}
+	return out
 }
 
 // The shapes of a Zone.
@@ -275,6 +330,13 @@ func (r *Rules) check() error {
 		if m.Light < 0 || m.Heavy < 0 || m.Light > r.MostLayers || m.Heavy > r.MostLayers {
 			return fmt.Errorf("materials.%s: layers are from 0 to most_layers", name)
 		}
+		if !(m.ExposedPercent > -100 && m.ExposedPercent <= 100) {
+			return fmt.Errorf("materials.%s: exposed_percent is %v: more than -100 and at most 100", name, m.ExposedPercent)
+		}
+		b, _ := blockNamed(name)
+		if _, own := b.Exposed().MadeFrom(); m.ExposedPercent != 0 && !own {
+			return fmt.Errorf("materials.%s: exposed_percent: %s shows the %s tile where it is cut and has no tint of its own", name, name, tileName(b.Exposed()))
+		}
 	}
 	for name := range r.Moves {
 		if !slices.Contains(moveNames, name) {
@@ -288,6 +350,16 @@ func (r *Rules) check() error {
 		}
 		if m.Weight != Light && m.Weight != Heavy {
 			return fmt.Errorf("moves.%s: weight is %q: it is light or heavy", name, m.Weight)
+		}
+		switch {
+		case m.GrowSteps == 0 || m.GrowSteps == 1:
+			if m.GrowMs != 0 {
+				return fmt.Errorf("moves.%s: grow_ms goes with grow_steps of 2 or more", name)
+			}
+		case m.GrowSteps < 0 || m.GrowSteps > mostGrowSteps:
+			return fmt.Errorf("moves.%s: grow_steps is %d: from 2 to %d, or 0 for none", name, m.GrowSteps, mostGrowSteps)
+		case !(m.GrowMs > 0 && m.GrowMs <= mostGrowMs):
+			return fmt.Errorf("moves.%s: grow_ms is %v: more than 0 and at most %d", name, m.GrowMs, mostGrowMs)
 		}
 		for i, z := range m.Zones {
 			at := fmt.Sprintf("moves.%s.zones[%d]", name, i+1)
@@ -315,9 +387,22 @@ func (r *Rules) check() error {
 			default:
 				return fmt.Errorf("%s: shape is %q: it is ellipse or path", at, z.Shape)
 			}
+			if m.GrowSteps >= 2 && z.Shape != Path {
+				return fmt.Errorf("%s: only a path grows: grow_steps does not go with an %s", at, z.Shape)
+			}
 		}
 	}
 	return nil
+}
+
+// tileName names a tile by the block whose top it is, for messages.
+func tileName(t world.Tile) string {
+	for b := world.BlockID(1); b.Known(); b++ {
+		if b.Tile(world.FaceTop) == t {
+			return b.String()
+		}
+	}
+	return strconv.Itoa(int(t))
 }
 
 // maxReach bounds a footprint, in blocks, so one hit is little work.

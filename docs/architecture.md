@@ -912,9 +912,14 @@ design branch. Every number below is in `data/effects/carve.json`.
 - **When.** A player's blow carves at its hit moment (Swing 332 ms, Shield
   slam 362 ms), whether or not it meets anything, unless the player's
   feet are more than 1 block above the floor. A Sproutling carves at its
-  hit; a Cinderhound and a Brambleback when their travel ends (the skid
-  comes to rest at 1000 ms). Only in the training grounds: the land is
-  never carved.
+  hit; a Brambleback when its travel ends. The Cinderhound's furrow grows
+  over its skid (`grow_steps` 4, `grow_ms` 300 on the move): 4 `Carved`
+  events, at its hit (800 ms) and 100, 200 and 300 ms later. Each carves
+  the next quarter of the furrow from its start, so the furrow is whole at
+  1100 ms (`carve.Rules.Times`, `Hit.Step`). Each step has its own seed
+  (the hit's time is the step's). A step that the budget refuses is not
+  made, as any carve. The steps stop when the creature goes. Only in the
+  training grounds: the land is never carved.
 - **Protected.** The grounds' arrival pad (3 blocks round it), the
   target's place (1 block round it, also during a run) and the wall's
   ring are never carved. A block is protected if any part of it is within
@@ -926,9 +931,10 @@ design branch. Every number below is in `data/effects/carve.json`.
   but not while an enemy telegraph covers any part of it: from the
   wind-up's start to 200 ms after its hit (the flash hold and fade), or
   120 ms after a cancel. Every carved block grows back at once when a run
-  ends (also on Again) or the last player leaves the grounds. The server
-  makes the block whole at once; the game will show it growing back over
-  800 ms (#203 part 2).
+  starts (from the start screen or with Again, so practice carves made
+  outside a run go too), when a run ends, and when the last player leaves
+  the grounds. The server makes the block whole at once and sends one
+  `Healed`; the game shows it growing back over 800 ms.
 - **Sync.** `Carved` gives each changed block as it is now: its two top
   layer masks, not what the hit took, so a game that applies the events
   in order has the server's floor, and applying one twice changes
@@ -945,8 +951,11 @@ design branch. Every number below is in `data/effects/carve.json`.
   of `Carved` and `Healed`. A carve past it is not made at all, so the
   floor stays the same everywhere. Blocks that grew back wait in the next
   `Healed` until there is room, and a large batch is split; only the
-  heal-all at a run's end goes outside the budget. A carved block takes 21 bytes on the
-  wire and a healed one 5; a slam is about 15 blocks, 330 bytes.
+  heal-all (a run's start or end, the grounds empty) goes outside the
+  budget. A carved block takes 21 bytes on the
+  wire and a healed one 5; a slam is about 15 blocks, 330 bytes, and is
+  always one `Carved`. The Cinderhound's furrow is 4 small `Carved` of
+  1 or 2 blocks each.
 - **In the game** (`cmd/emberkeep/online.go`, `remesh.go`) a `Carved`
   is applied to the game's copy of the world at once. A `Healed` starts
   the regrow animation (`cmd/internal/carving`): the block is made whole
@@ -962,6 +971,20 @@ design branch. Every number below is in `data/effects/carve.json`.
   for the build to end (`scene.settle`). A travel drops the build's
   result (`forgetMeshing`). F3 shows the last and the most main-thread
   remesh time and the chunks waiting.
+- **Exposed faces** (spec §3.3). A face that a carve or a chip lays bare
+  shows what the block is made of (`world.BlockID.Exposed`): grass the
+  dirt tile, and sand, dirt and stone a tile of their own
+  (`TileSandExposed`, `TileDirtExposed`, `TileStoneExposed`). The atlas
+  paints each from the block's tile, each colour channel times 1 +
+  `exposed_percent`/100 of the material in `carve.json`: sand -12, dirt
+  -10, stone +8. A face is laid bare when it was inside the block, or when
+  it meets an opaque block that lost pieces (the wall of a cut, and the
+  face of a whole block beside it). A face that meets air or water keeps
+  the block's own tile. There is no decal: it is the tile alone, so the
+  joined faces, the light and the telegraphs (flat over it) are as they
+  were. The rising parts of a regrow show the same tile below the old top.
+  With `-data`, a changed `exposed_percent` paints the atlas again on the
+  next frame (`carving.Tint`); the meshes do not change.
 - **Joined faces.** A parted block's small faces that face the same way,
   lie in the same slice and have the same picture and colour are drawn as
   one rectangle (`addPart` in `internal/mesh/part.go`). The colours are

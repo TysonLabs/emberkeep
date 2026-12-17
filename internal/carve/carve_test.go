@@ -138,6 +138,17 @@ func TestAMistakeInTheRulesIsRefused(t *testing.T) {
 		{`"#58C4FF"`, `"sky"`, "shimmer_colour"},
 		{`"layers": 2`, `"layers": 0`, "layers"},
 		{`"along_blocks": 0.25`, `"along_blocks": 0.25, "width_blocks": 1`, "ellipse"},
+		{`"exposed_percent": -12`, `"exposed_percent": -100`, "exposed_percent"},
+		{`"exposed_percent": 8`, `"exposed_percent": 101`, "exposed_percent"},
+		{`"heavy_layers": 0
+    },
+    "planks"`, `"heavy_layers": 0, "exposed_percent": 5
+    },
+    "planks"`, "brick shows the brick tile"},
+		{`"grow_steps": 4`, `"grow_steps": 9`, "grow_steps"},
+		{`"grow_steps": 4`, `"grow_steps": 1`, "grow_ms goes with grow_steps"},
+		{`"grow_ms": 300`, `"grow_ms": 0`, "grow_ms"},
+		{`"clip_to_blow": true,`, `"clip_to_blow": true, "grow_steps": 2, "grow_ms": 100,`, "only a path grows"},
 	} {
 		b := strings.Replace(string(good), c.from, c.to, 1)
 		if b == string(good) {
@@ -599,5 +610,83 @@ func TestACarveOfABlockThatGrewBackIsToldWhole(t *testing.T) {
 	replay(copyOf, g.Tick(20.3))
 	if !copyOf.Same(w) || g.Carved() == 0 {
 		t.Errorf("the game's floor differs from the server's (%d carved)", g.Carved())
+	}
+}
+
+// TestTheFurrowGrows: the Cinderhound's furrow is carved in 4 steps, from
+// its hit to 300 ms later, each a further quarter of the last 1.5 blocks
+// of the slide from its start. Together they are the whole furrow, as one
+// hit makes it; a move that does not grow carves once, when its travel
+// ends.
+func TestTheFurrowGrows(t *testing.T) {
+	r := rules(t)
+	times := r.Times(CinderhoundSkid, 0.8, 1.0)
+	want := []float64{0.8, 0.9, 1.0, 1.1}
+	if len(times) != len(want) {
+		t.Fatalf("the furrow carves at %v, want %v", times, want)
+	}
+	for i := range want {
+		if math.Abs(times[i]-want[i]) > 1e-9 {
+			t.Fatalf("the furrow carves at %v, want %v", times, want)
+		}
+	}
+	if got := r.Times(BramblebackRoll, 0.6, 1.0); len(got) != 1 || got[0] != 1.0 {
+		t.Errorf("the roll carves at %v, want once at its rest", got)
+	}
+	if got := r.Times(SproutlingLand, 1.0, 1.0); len(got) != 1 || got[0] != 1.0 {
+		t.Errorf("the landing carves at %v, want once at its hit", got)
+	}
+	from := [3]float64{90.5, floor, 90.5}
+	skid := Hit{Move: CinderhoundSkid, Origin: from, Facing: math.Pi / 2, Travel: 4.5}
+	grown := flat(world.Sand)
+	reach := 0.0
+	for step := 1; step <= len(times); step++ {
+		h := skid
+		h.Step, h.Steps = step, len(times)
+		Apply(grown, r.plan(grown, h, nil))
+		one, _, _ := columns(grown)
+		// The far end of the carve so far, along +Z from the start of the
+		// furrow: a quarter of 1.5 blocks more each step.
+		far := 0.0
+		for z := 64; z < 128; z++ {
+			for sz := 0; sz < world.Parts; sz++ {
+				if depth(grown, 90, z, 4, sz) > 0 || depth(grown, 90, z, 3, sz) > 0 {
+					far = max(far, float64(z)+(float64(sz)+0.5)/world.Parts-(from[2]+3))
+				}
+			}
+		}
+		if wantFar := 1.5 * float64(step) / 4; math.Abs(far-wantFar) > 1.0/world.Parts {
+			t.Errorf("step %d reaches %.3f along the furrow, want %.3f (%d columns)", step, far, wantFar, one)
+		}
+		if far <= reach {
+			t.Errorf("step %d reaches no further than the last", step)
+		}
+		reach = far
+	}
+	whole := flat(world.Sand)
+	Apply(whole, r.plan(whole, skid, nil))
+	if !whole.Same(grown) {
+		t.Error("the steps together are not the whole furrow")
+	}
+	// A step outside its steps carves nothing.
+	bad := skid
+	bad.Step, bad.Steps = 5, 4
+	if cells := r.plan(flat(world.Sand), bad, nil); len(cells) != 0 {
+		t.Errorf("step 5 of 4 carved %d blocks", len(cells))
+	}
+}
+
+// TestTheExposedTints: the built-in tints of carved faces, as shares of
+// the exposed tiles the atlas paints.
+func TestTheExposedTints(t *testing.T) {
+	got := rules(t).ExposedShares()
+	want := map[world.Tile]float64{world.TileSandExposed: -0.12, world.TileDirtExposed: -0.10, world.TileStoneExposed: 0.08}
+	if len(got) != len(want) {
+		t.Fatalf("tints %v, want %v", got, want)
+	}
+	for k, v := range want {
+		if math.Abs(got[k]-v) > 1e-12 {
+			t.Errorf("tints %v, want %v", got, want)
+		}
 	}
 }

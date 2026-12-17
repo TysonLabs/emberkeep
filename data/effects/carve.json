@@ -5,11 +5,13 @@
   "materials": {
     "sand": {
       "light_layers": 1,
-      "heavy_layers": 2
+      "heavy_layers": 2,
+      "exposed_percent": -12
     },
     "dirt": {
       "light_layers": 1,
-      "heavy_layers": 2
+      "heavy_layers": 2,
+      "exposed_percent": -10
     },
     "grass": {
       "light_layers": 1,
@@ -17,7 +19,8 @@
     },
     "stone": {
       "light_layers": 0,
-      "heavy_layers": 2
+      "heavy_layers": 2,
+      "exposed_percent": 8
     },
     "brick": {
       "light_layers": 0,
@@ -86,6 +89,8 @@
     "cinderhound_skid": {
       "weight": "light",
       "clip_to_blow": false,
+      "grow_steps": 4,
+      "grow_ms": 300,
       "zones": [
         {
           "shape": "path",

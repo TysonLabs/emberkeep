@@ -52,6 +52,12 @@ const (
 	TileLeaves
 	TilePlanks
 	TileBrick
+	// The faces a carve or a chip lays bare (see BlockID.Exposed): the
+	// tile they are made from, a little darker or lighter. The atlas
+	// paints them by the share the caller gives (internal/carve).
+	TileSandExposed
+	TileDirtExposed
+	TileStoneExposed
 
 	TileCount // number of tiles; keep last
 )
@@ -61,6 +67,9 @@ type blockInfo struct {
 	solid  bool    // fills its cell: things cannot move through it
 	opaque bool    // hides whatever is behind it
 	tiles  [3]Tile // indexed by Face
+	// exposed is the tile of a face laid bare inside the block; 0 for its
+	// bottom tile.
+	exposed Tile
 }
 
 func uniform(t Tile) [3]Tile { return [3]Tile{t, t, t} }
@@ -68,9 +77,9 @@ func uniform(t Tile) [3]Tile { return [3]Tile{t, t, t} }
 var blocks = [blockCount]blockInfo{
 	Air:    {name: "air"},
 	Grass:  {name: "grass", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileGrassTop, FaceSide: TileGrassSide, FaceBottom: TileDirt}},
-	Dirt:   {name: "dirt", solid: true, opaque: true, tiles: uniform(TileDirt)},
-	Stone:  {name: "stone", solid: true, opaque: true, tiles: uniform(TileStone)},
-	Sand:   {name: "sand", solid: true, opaque: true, tiles: uniform(TileSand)},
+	Dirt:   {name: "dirt", solid: true, opaque: true, tiles: uniform(TileDirt), exposed: TileDirtExposed},
+	Stone:  {name: "stone", solid: true, opaque: true, tiles: uniform(TileStone), exposed: TileStoneExposed},
+	Sand:   {name: "sand", solid: true, opaque: true, tiles: uniform(TileSand), exposed: TileSandExposed},
 	Water:  {name: "water", tiles: uniform(TileWater)},
 	Log:    {name: "log", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileLogTop, FaceSide: TileLogSide, FaceBottom: TileLogTop}},
 	Leaves: {name: "leaves", solid: true, opaque: true, tiles: uniform(TileLeaves)},
@@ -107,6 +116,35 @@ func (b BlockID) Tile(f Face) Tile {
 		return TileMissing
 	}
 	return blocks[b].tiles[f]
+}
+
+// Exposed returns the tile of a face that a carve or a chip lays bare: one
+// that was inside the block. It is what the block is made of: the dirt
+// tile for grass, and for sand, dirt and stone a tile of their own (see
+// Tile.MadeFrom) that the atlas paints darker or lighter. Any other block
+// shows its bottom tile.
+func (b BlockID) Exposed() Tile {
+	if !b.Known() {
+		return TileMissing
+	}
+	if t := blocks[b].exposed; t != 0 {
+		return t
+	}
+	return blocks[b].tiles[FaceBottom]
+}
+
+// MadeFrom gives the tile an exposed tile is painted from, and true; for
+// any other tile, the tile itself and false.
+func (t Tile) MadeFrom() (Tile, bool) {
+	switch t {
+	case TileSandExposed:
+		return TileSand, true
+	case TileDirtExposed:
+		return TileDirt, true
+	case TileStoneExposed:
+		return TileStone, true
+	}
+	return t, false
 }
 
 // String returns the block's name.
