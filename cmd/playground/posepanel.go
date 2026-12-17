@@ -5,6 +5,8 @@ import (
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
 // The joints' panel, at the right of the window while posing: each joint
@@ -25,6 +27,7 @@ const (
 )
 
 var (
+	fpTagBack   = rl.NewColor(214, 226, 240, 255) // a first-person joint's source tag
 	panelBack   = rl.NewColor(236, 236, 232, 230)
 	panelChosen = rl.NewColor(255, 244, 220, 255)
 )
@@ -273,6 +276,9 @@ func (v *viewer) drawPanel() {
 	if sign := v.posed.row().sign(); sign != "" {
 		what = sign // what + does to the joint chosen, and how far it goes
 	}
+	if from := v.fpFrom(v.posed.row()); from != "" {
+		what = from // where a first-person joint left by the keys comes from (#220)
+	}
 	for r := []rune(what); len(r) > 1 && rl.MeasureText(what, 14) > int32(panel.Width-2*panelPad); {
 		r = r[:len(r)-1]
 		what = string(r) + "..."
@@ -307,6 +313,15 @@ func (v *viewer) drawPanel() {
 		}
 		rl.DrawText(value, int32(row.X+panelPad+panelName), y, 16, c)
 		s := sliderRect(row)
+		if tag := v.fpTag(j); tag != "" {
+			// The source of a first-person joint the keys leave (#220),
+			// over the slider's right end.
+			tw := rl.MeasureText(tag, 12)
+			tx := int32(row.X+row.Width-panelPad) - tw
+			rl.DrawRectangle(tx-3, y, tw+6, 15, fpTagBack)
+			rl.DrawText(tag, tx, y+2, 12, ink)
+			s.Width -= float32(tw + 10)
+		}
 		rl.DrawRectangleRec(s, barBack)
 		if lo, hi := j.sliderBounds(); lo < 0 && hi > 0 { // where 0 is
 			zero := s.X + s.Width*float32(-lo/(hi-lo))
@@ -315,4 +330,50 @@ func (v *viewer) drawPanel() {
 		knob := s.X + s.Width*max(0, min(1, v.posed.share(j)))
 		rl.DrawRectangleRec(rl.NewRectangle(knob-3, s.Y-4, 6, s.Height+8), jointInk)
 	}
+}
+
+// fpSource gives where a joint row of the first-person keys comes from at
+// the moment posed, and whether it is a joint left by those keys: only
+// while the first-person keys are posed (Tab).
+func (v *viewer) fpSource(r row) (pose.Source, *pose.Action, bool) {
+	if !v.posed.on || !v.posed.fp || r.j < 0 || r.k != nil {
+		return pose.Source{}, nil, false
+	}
+	a, t, ok := v.editing()
+	if !ok {
+		return pose.Source{}, nil, false
+	}
+	s := a.FPSource(r.j, t)
+	return s, a, !s.Own
+}
+
+// fpTag is the short mark of a first-person joint left by the keys: 3P
+// and the third-person key it follows, or "under" for the stance and the
+// movement.
+func (v *viewer) fpTag(r row) string {
+	s, _, left := v.fpSource(r)
+	switch {
+	case !left:
+		return ""
+	case s.Third:
+		return fmt.Sprintf("3P key %d", s.Key+1)
+	}
+	return "under"
+}
+
+// fpFrom says, for the panel's line under its title, where a first-person
+// joint left by the keys comes from.
+func (v *viewer) fpFrom(r row) string {
+	s, a, left := v.fpSource(r)
+	switch {
+	case !left:
+		return ""
+	case s.Third:
+		key := fmt.Sprintf("key %d", s.Key+1)
+		if n := a.Keys[s.Key].Name; n != "" {
+			key += " (" + n + ")"
+		}
+		return fmt.Sprintf("from third-person %s: %.4g", key, s.Value)
+	}
+	return "from the stance or movement under the clip"
 }

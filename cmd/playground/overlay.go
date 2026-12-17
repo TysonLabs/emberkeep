@@ -25,8 +25,13 @@ var (
 	boneInk  = rl.NewColor(255, 244, 220, 255) // a bone of the skeleton
 	jointInk = rl.NewColor(217, 164, 65, 255)  // a joint
 	hitInk   = rl.NewColor(214, 64, 40, 255)   // HIT, and the hit on the bar
-	barBack  = rl.NewColor(205, 208, 212, 255)
-	fpKeyInk = rl.NewColor(52, 138, 160, 255) // a first-person key
+	// edgeOverDark is edgeOver on the window's light ground, for the
+	// readout of an edge past the limit: dark yellow, not orange or red.
+	edgeOverDark = rl.NewColor(140, 110, 0, 255)
+	// warnLight is a warning over the first-person view's dark ground.
+	warnLight = rl.NewColor(255, 150, 140, 255)
+	barBack   = rl.NewColor(205, 208, 212, 255)
+	fpKeyInk  = rl.NewColor(52, 138, 160, 255) // a first-person key
 	// The parts of an action on the bar: wind-up, strike, recovery, rest.
 	partInk = [...]rl.Color{
 		rl.NewColor(108, 142, 191, 255),

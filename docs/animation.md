@@ -161,8 +161,9 @@ two handles: `[x1, y1, x2, y2]`.
 - A `first_person` key takes `curve` the same way.
 - A creature's clip has no `curve`: its keys take the other easings.
 - The playground's clip editor draws the curve of the keys the moment is
-  between (see playground.md, "The easing graph"). Save the file with
-  `-data` and the graph changes at once.
+  between, and its handles can be dragged there within these limits (see
+  playground.md, "The easing graph"). Ctrl S writes `curve`. Save the
+  file by hand with `-data` and the graph changes at once.
 
 ### Rig v2: the neck, the feet and the grips
 
@@ -924,6 +925,13 @@ its own in-between moments without moving the hit.
   of the same clip, and under an action, Ready's own first-person block.
   So `"joints": {}` on a start and an end key means "as the third-person
   clip has it", and an attack goes from first-person Ready and back to it.
+- The chest and shoulder joints (`ChestTwist`, `ChestLean`, `ChestRoll`,
+  `ShoulderUp*`, `ShoulderFwd*`) and `Lean` move the first-person arms
+  too. A first-person key that leaves one of them to a third-person key
+  that sets it gets a warning in the playground and in `-check` (see
+  "Editing the first-person keys" in [the playground](playground.md)).
+  Set it in the first-person keys, 0 to hold it, to keep the viewmodel
+  apart from third-person changes. The shipped clips get no warning.
 - Ready's block fades in and out with Ready, as its third-person keys do.
 - Changing a clip's length in the editor moves its block's last key with
   it. The clip cannot end before the block's last key but one.
@@ -1011,6 +1019,12 @@ the playground with `-data` and the folder:
   would not match what is shown.
 - An action under way when its file is read again carries on with the new
   keys.
+
+- `checks/checks.json` holds the playground's check limits:
+  `edge_vs_path_limit_deg` (0 to 180, default 15), past which the edge
+  against the path is marked, and `still_blocks_per_second` (0 to 10,
+  default 0.5), under which the blade counts as still. The playground
+  reads it as the other files; the game does not use it.
 
 To keep a change, copy the files back into the source's `data` folder (or
 work there to begin with) and commit them.

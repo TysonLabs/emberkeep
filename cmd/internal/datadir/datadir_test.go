@@ -121,6 +121,27 @@ func TestAChangedFileIsPlayedOnceItSettles(t *testing.T) {
 	}
 }
 
+// checks/checks.json belongs to the playground. The game opens its -data
+// folder with Open, so a mistake in that playground-only file must not stop
+// the game or become a watched game-data error.
+func TestTheGameIgnoresThePlaygroundChecksFile(t *testing.T) {
+	builtIn(t)
+	dir := copyData(t)
+	path := filepath.Join(dir, "checks", "checks.json")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(`{"not": "a checks file"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Open(dir); err != nil {
+		t.Fatalf("the game's -data reader used the playground checks: %v", err)
+	}
+	if _, err := OpenPlayground(dir); err == nil {
+		t.Fatal("the playground accepted a malformed checks file")
+	}
+}
+
 func TestAChangedFileIsFoundAmongManyEntries(t *testing.T) {
 	builtIn(t)
 	dir := copyData(t)

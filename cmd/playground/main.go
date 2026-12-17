@@ -14,6 +14,7 @@ import (
 	"math"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/datadir"
@@ -95,6 +96,8 @@ func main() {
 	baseName := flag.String("base", "", "with -motion: lay the clip over this movement in place of standing, to see the upper-body layer: "+strings.Join(baseNames(), ", "))
 	thenName := flag.String("then", "", "with -motion: play this movement after it, to see the crossfade from one clip to the next")
 	blendMS := flag.Float64("blend", 0, "with -then: the crossfade time in ms, in place of the blending file's")
+	checkOut := flag.String("check", "", "with -motion: write the window's checks as JSON to this file, at each frame (1/60 s) or each -at moment, and exit; no window is shown. -view picks third person, first or both")
+	onionSpan := flag.String("onion-range", "", "with -onion paths: draw the paths only from one time to another, in ms from the start, for example 220,410")
 	flag.Parse()
 	startCounts = *counts
 	if *newMove != "" {
@@ -113,7 +116,7 @@ func main() {
 		}
 	}
 	if *dataDir != "" {
-		d, err := datadir.Open(*dataDir)
+		d, err := datadir.OpenPlayground(*dataDir)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "playground: -data:", err)
 			os.Exit(1)
@@ -138,6 +141,16 @@ func main() {
 	}
 	if *snap != "" && (*out != "" || *list) {
 		fail(errors.New("-snap is for the window: it does not go with -out or -list"))
+	}
+	if err := checkCheckOptions(*checkOut, *motion, has); err != nil {
+		fail(err)
+	}
+	span, err := onionRangeNamed(*onionSpan)
+	if err != nil {
+		fail(err)
+	}
+	if span.on && *onionName != "paths" {
+		fail(errors.New("-onion-range limits the paths: give -onion paths too"))
 	}
 	p, err := pickEffect(*vfxName, *moveName, has, picked{model: *model, motion: *motion, effects: *effects, telegraph: *showTelegraph})
 	if err != nil {
@@ -185,11 +198,20 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := checkCam(spec, has, *viewName, *out != "" || *list); err != nil {
+		if err := checkCam(spec, has, *viewName, *list || (*out != "" && *motion == "")); err != nil {
 			fail(err)
 		}
 		if spec.first {
 			*viewName = "first"
+			if *out != "" {
+				// A first-person sheet (#220): the window's first-person
+				// pictures at the moments asked for, on one sheet, as
+				// -snap -at makes them.
+				*snap, *out = *out, ""
+				if *at == "" {
+					*at = sheetMoments(*frames, *every)
+				}
+			}
 		} else {
 			cam = &spec.cam
 			r.cam, r.angle = cam, cam.angle
@@ -213,7 +235,7 @@ func main() {
 	}
 	if *at != "" {
 		r.at = strings.Split(*at, ",")
-		if (*out == "" && *snap == "") || *motion == "" {
+		if (*out == "" && *snap == "" && *checkOut == "") || *motion == "" {
 			fail(errors.New("-at picks moments: it goes with -motion (or -move, -vfx), and -out for a sheet or -snap for the window's pictures"))
 		}
 	}
@@ -260,7 +282,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *feet, *tune, view, *overlay, onion, r.fx, r.telegraph, cam, export); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *feet, *tune, view, *overlay, onion, r.fx, r.telegraph, cam, export, windowExtras{span: span, check: *checkOut}); err != nil {
 			fail(err)
 		}
 		return
@@ -268,6 +290,36 @@ func main() {
 	if err := run(r, *model, *item, *hold, *models, asked, *part, sun, cellW, cellH, *out, *list); err != nil {
 		fail(err)
 	}
+}
+
+// checkCheckOptions checks -check against the options it does not go
+// with: it writes numbers, not pictures.
+func checkCheckOptions(check, motion string, has func(string) bool) error {
+	if check == "" {
+		return nil
+	}
+	// -move and -vfx choose their movement just after this early option
+	// check, in pickEffect.
+	if motion == "" && !has("move") && !has("vfx") {
+		return errors.New("-check writes the checks of a movement: give -motion (or -move, -vfx)")
+	}
+	for _, o := range []string{"out", "snap", "frames-out", "list", "lineup", "item", "telegraphs"} {
+		if has(o) {
+			return fmt.Errorf("-check writes numbers, not pictures: it does not go with -%s", o)
+		}
+	}
+	return nil
+}
+
+// sheetMoments gives the moments of a movement sheet, in ms, as -frames
+// and -every pick them, for -at.
+func sheetMoments(frames int, every float64) string {
+	frames = max(1, min(frames, 64))
+	var parts []string
+	for i := range frames {
+		parts = append(parts, strconv.Itoa(int(math.Round(float64(i)*every*1000))))
+	}
+	return strings.Join(parts, ",")
 }
 
 // length is how far a held thing reaches past the hand, in blocks.

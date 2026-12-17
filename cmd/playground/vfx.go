@@ -314,7 +314,7 @@ func checkCam(c camSpec, given func(string) bool, view string, sheet bool) error
 	case given("angle"):
 		return errors.New("-cam and -angle both say where the camera stands: give one")
 	case c.first && sheet:
-		return errors.New("-cam first: a sheet (-out) draws from outside; for first-person pictures use -snap with -at, or -frames-out")
+		return errors.New("-cam first: a sheet of views or a line-up (-out with no -motion) draws from outside; with -motion, -out -cam first makes a first-person sheet")
 	case c.first && given("view") && view != "first":
 		return fmt.Errorf("-cam first and -view %s say different views: give one", view)
 	case !c.first && given("view") && view == "first":

@@ -173,7 +173,7 @@ func TestViewerKeepsTheSameItemWhenNamesAreDuplicated(t *testing.T) {
 }
 
 func TestAnItemNeedsASheet(t *testing.T) {
-	err := show("", false, "1", "stand", "body", "Plain sword", "own", 1, "", nil, ".", false, false, false, thirdView, false, onionOff, preview{}, false, nil, frameOptions{})
+	err := show("", false, "1", "stand", "body", "Plain sword", "own", 1, "", nil, ".", false, false, false, thirdView, false, onionOff, preview{}, false, nil, frameOptions{}, windowExtras{})
 	if err == nil || !strings.Contains(err.Error(), "-out") {
 		t.Fatalf("-item without -out gave %v", err)
 	}
