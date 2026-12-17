@@ -5,6 +5,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/rig"
 )
@@ -97,9 +98,8 @@ func (c *sculpt) items(upload bool) (weapon, shield *Item) {
 }
 
 func (it *Item) unload() {
-	if it != nil && it.mesh.VertexCount > 0 {
-		rl.UnloadMesh(&it.mesh)
-		it.mesh = rl.Mesh{}
+	if it != nil {
+		gpumesh.Free(&it.mesh)
 	}
 }
 
