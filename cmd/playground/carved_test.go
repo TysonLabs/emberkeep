@@ -1,6 +1,8 @@
 package main
 
 import (
+	"fmt"
+	"math"
 	"strings"
 	"testing"
 
@@ -9,6 +11,47 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
+
+func TestCarvedSheetClocksFollowTheShownMoment(t *testing.T) {
+	k := creature.Cinderhound
+	src, ok := carveOf(k, "attack")
+	if !ok {
+		t.Fatal("the Cinderhound attack does not carve")
+	}
+	cells, _, err := (request{kind: "motion", motion: "attack", frames: 8, every: 0.05}).beastCells(k)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var after bool
+	for _, c := range cells {
+		if c.act != nil && c.clock != c.since {
+			t.Errorf("attack cell at %.3f s draws carved ground at %.3f s", c.since, c.clock)
+		}
+		after = after || c.clock >= src.at
+	}
+	if !after {
+		t.Fatal("the attack sheet has no carved-ground frame at or after the hit")
+	}
+
+	at, _, err := (request{kind: "motion", motion: "attack", at: []string{fmt.Sprintf("%.0f", src.at*1000)}}).attackAtCells(k)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(at) != 1 {
+		t.Fatalf("got %d picked attack cells, want 1", len(at))
+	}
+	if at[0].clock != at[0].since || at[0].clock < src.at {
+		t.Errorf("the picked hit cell has carve clock %.3f and attack time %.3f", at[0].clock, at[0].since)
+	}
+
+}
+
+func TestRegrowSheetClockLoops(t *testing.T) {
+	loop := regrowLoop()
+	if got := (carvedSpec{regrow: true}).clock(loop + 0.2); math.Abs(got-0.2) > 1e-9 {
+		t.Errorf("a regrow sheet at %.3f s shows %.3f s instead of looping", loop+0.2, got)
+	}
+}
 
 // TestTheMovementsThatCarve: the swing and the slam carve from the middle
 // of the stage, the Sproutling's and the Cinderhound's attacks as their

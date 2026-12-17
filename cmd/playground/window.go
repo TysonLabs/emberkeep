@@ -1055,7 +1055,8 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 		}
 		if carved != nil {
 			clock := v.carvedClock(act, since)
-			s.ground = func() { carved.draw(clock, v.sun) }
+			s.ground = func() { carved.drawGround(clock, v.sun) }
+			s.shimmer = func() { carved.drawShimmer(clock) }
 		}
 		// The first-person view shakes as the game's does.
 		var swayX, swayY float32

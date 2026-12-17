@@ -275,6 +275,7 @@ type carvedGround struct {
 	sun      int32
 	model    int32
 	overlay  carving.Overlay
+	shimmer  *mesh.Mesh // the current frame's mend shimmer, drawn after the figures
 }
 
 // groundMeshes are the chunk meshes of the floor at one moment.
@@ -370,10 +371,11 @@ func upGround(w *world.World) groundMeshes {
 	return out
 }
 
-// draw draws the floor as it is at t seconds into the movement, inside the
-// 3D view, in place of the flat stage: before the hit lands, after it, or
-// growing back.
-func (c *carvedGround) draw(t float64, sun float32) {
+// drawGround draws the opaque floor as it is at t seconds into the
+// movement, inside the 3D view, in place of the flat stage: before the hit
+// lands, after it, or growing back. The see-through parts are left for
+// drawShimmer, after the figures as in the game.
+func (c *carvedGround) drawGround(t float64, sun float32) {
 	rl.SetShaderValue(c.material.Shader, c.sun, []float32{sun}, rl.ShaderUniformFloat)
 	hit := t >= c.src.at
 	floor := c.before
@@ -389,17 +391,24 @@ func (c *carvedGround) draw(t float64, sun float32) {
 	}
 	// The rising parts draw with the floor's material, the see-through
 	// squares over them; all are in world blocks, moved onto the stage.
-	var shimmer *mesh.Mesh
+	c.shimmer = nil
 	if c.spec.regrow && !grown {
 		var solid *mesh.Mesh
-		solid, shimmer = c.regrow.Geometry(max(t, 0))
+		solid, c.shimmer = c.regrow.Geometry(max(t, 0))
 		c.overlay.Show(solid)
 		c.overlay.Draw(c.material, rl.MatrixTranslate(toStage[0], toStage[1], toStage[2]))
 	}
+}
+
+// drawShimmer draws the current frame's mend shimmer and diagnostic
+// overlays after the figures and before the hit's decals.
+func (c *carvedGround) drawShimmer(t float64) {
+	hit := t >= c.src.at
+	grown := c.spec.regrow && t >= carve.Tuned().Regrow.GrowMs/1000
 	rl.PushMatrix()
 	rl.Translatef(toStage[0], toStage[1], toStage[2])
-	if shimmer != nil {
-		carving.DrawShimmer(shimmer)
+	if c.shimmer != nil {
+		carving.DrawShimmer(c.shimmer)
 	}
 	if c.spec.depth && !grown {
 		d := c.depth[0]
@@ -413,6 +422,15 @@ func (c *carvedGround) draw(t float64, sun float32) {
 	}
 	rl.DrawRenderBatchActive()
 	rl.PopMatrix()
+}
+
+// clock gives the time the carved ground shows. Regrow is a looping
+// effect in sheets as well as in the window.
+func (s carvedSpec) clock(t float64) float64 {
+	if s.regrow {
+		return math.Mod(t, regrowLoop())
+	}
+	return t
 }
 
 func (c *carvedGround) unload() {
@@ -458,7 +476,7 @@ func plural(n int, one, many string) string {
 func (v *viewer) carvedClock(act *pose.Action, since float64) float64 {
 	switch {
 	case v.fx.carved.regrow:
-		return math.Mod(v.clock, regrowLoop())
+		return v.fx.carved.clock(v.clock)
 	case v.beast.Kind != nil:
 		if act == nil {
 			return -1 // between attacks: as the ground was before

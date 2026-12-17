@@ -1,10 +1,21 @@
 package main
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 )
+
+func TestTheStageKeepsTheGamesLayerOrder(t *testing.T) {
+	var got []string
+	note := func(name string) func() { return func() { got = append(got, name) } }
+	drawStageLayers(note("ground and regrow"), note("figures"), note("shimmer"), note("shape"), note("effects"))
+	want := []string{"ground and regrow", "figures", "shimmer", "shape", "effects"}
+	if !slices.Equal(got, want) {
+		t.Errorf("stage layers are %v, want %v", got, want)
+	}
+}
 
 func TestHandsHoldTheChosenItemInItsOwnHand(t *testing.T) {
 	sword, shield := &figure.Item{Name: "sword"}, &figure.Item{Name: "shield", Slot: figure.OffHand}

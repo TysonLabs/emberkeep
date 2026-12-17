@@ -356,6 +356,7 @@ func (r request) beastCells(k *creature.Kind) ([]cell, string, error) {
 		}
 		if act, _, since := a.Attacking(); act != nil {
 			c.act, c.since = act, since
+			c.clock = since // attack cells are sampled at non-uniform moments
 			c.label = fmt.Sprintf("%d  %.2f s  %s", i+1, since, attackPart(k.Attack, since))
 			if c.hit = act.Lands(was, since); c.hit {
 				c.label += "  HIT"

@@ -480,8 +480,9 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 				s.reach, s.arc, s.wide, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.act.Wide, c.hit
 			}
 			if carved != nil {
-				clock := c.clock
-				s.ground = func() { carved.draw(clock, sun) }
+				clock := carved.spec.clock(c.clock)
+				s.ground = func() { carved.drawGround(clock, sun) }
+				s.shimmer = func() { carved.drawShimmer(clock) }
 			}
 			st.draw(shot, s, from, at)
 		}

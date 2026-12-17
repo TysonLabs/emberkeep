@@ -76,6 +76,43 @@ func TestACarveStopsTheGroundGrowingBack(t *testing.T) {
 	}
 }
 
+// TestTravelKeepsTheCarvedSurface: entering a world leaves the new hit
+// effects connected to its carved ground, after throwing the old world's
+// effects away.
+func TestTravelKeepsTheCarvedSurface(t *testing.T) {
+	g := fighter()
+	g.thrown.Surface = g.surface // as newGame installs it
+	if !g.enters(proto.Entered{World: proto.Grounds, At: g.player.Pos}) {
+		t.Fatal("the new world was refused")
+	}
+	if g.thrown.Surface == nil {
+		t.Fatal("the new world's crack rings are not connected to its carved ground")
+	}
+}
+
+// TestTravelKeepsNewWorldRegrow: a remote or local link can return an
+// Entered, its chunks, and a Healed made by the following server tick in
+// one Events batch. Clearing the old scene must not discard that new-world
+// growth.
+func TestTravelKeepsNewWorldRegrow(t *testing.T) {
+	g := fighter()
+	carved := new(world.World)
+	b := [3]int{ownX, 10, ownZ}
+	carved.Set(b[0], b[1], b[2], world.Stone)
+	carved.SetTopLayers(b[0], b[1], b[2], 0xFF, 0x0F)
+	c := [3]int{b[0] / world.ChunkSize, b[1] / world.ChunkSize, b[2] / world.ChunkSize}
+	g.hear([]proto.Event{
+		proto.Entered{World: proto.Grounds, At: g.player.Pos, Chunks: 1},
+		proto.Chunk{At: c, Data: carved.AppendChunk(nil, c[0], c[1], c[2])},
+		proto.Healed{World: proto.Grounds, Blocks: [][3]int{b}},
+	})
+	s := &scene{regrow: &g.regrow, where: map[[3]int]int{}}
+	s.clear() // main clears the old scene after taking the whole batch
+	if !g.regrow.Growing(b) {
+		t.Fatal("clearing the old scene discarded a heal from the new world")
+	}
+}
+
 // TestChangedChunksAreMeshedInTheBackground: chunks the server changes
 // wait their turn once each, at most remeshPerFrame of them are meshed at
 // a time, and the game takes what the server says only while none are
