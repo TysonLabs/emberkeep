@@ -94,3 +94,21 @@ func TestTheCleanDodgeCounterPops(t *testing.T) {
 		t.Error("reduced motion: still gold after 400 ms")
 	}
 }
+
+func TestTheCleanDodgeCountGrowsWithItsPill(t *testing.T) {
+	// 28 px at rest and 33 px fully grown (design answer on #162).
+	for _, c := range []struct {
+		grown float32
+		want  ui.Size
+	}{{0, 28}, {1, 33}, {0.4, 30}} {
+		if got := tallySize(c.grown); got != c.want {
+			t.Errorf("grown %v: the count is %v px, want %v", c.grown, got, c.want)
+		}
+	}
+	// With reduced motion the pill does not grow, so neither does the count.
+	sp := &sparring{}
+	sp.dodges.add()
+	if g, _ := sp.dodges.look(true); tallySize(g) != ui.TallyCount {
+		t.Errorf("reduced motion: the count is %v px", tallySize(g))
+	}
+}

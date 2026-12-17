@@ -135,3 +135,110 @@ func (f *FirstPerson) ItemCorners(slot Slot) (corners [8][3]float64, ok bool) {
 	}
 	return corners, true
 }
+
+// fistLo and fistHi are the corners of the left fist, in voxels, in the
+// frame of the forearm that carries it (forearmGrid: the hand is cells 2
+// to 5 across and 0 to 2 up, under a pivot at 4, 8, 4).
+var fistLo, fistHi = [3]float64{-2, -8, -2}, [3]float64{2, -5, 2}
+
+// fistSteps is how many points are tried along each edge of each face of
+// the fist.
+const fistSteps = 5
+
+// FistSight looks at the left fist from the eye, for design's rule (#131,
+// confirmed 16 December 2026): in first person the fist never shows
+// through the shield. It tries points spread over the fist's six faces and
+// gives those the eye can see past the shield, and how many it tried. A
+// face turned away from the eye is hidden by the fist itself and is not
+// tried; the arm and the sword are not counted as cover. ok is false when
+// the left hand holds no shield.
+func (f *FirstPerson) FistSight() (seen [][3]float64, tried int, ok bool) {
+	it := f.gripped()
+	if it == nil {
+		return nil, 0, false
+	}
+	placed := f.place()
+	fore := placed[pose.BoneForearmL]
+	shield := placed[OffHand.bone()].Then(it.at)
+	for face := range 6 {
+		axis, side := face/2, face%2
+		// The face's outward way, in the world, against the way to the eye.
+		var n [3]float64
+		n[axis] = float64(2*side - 1)
+		wn, o := fore.Apply(n), fore.Origin()
+		var mid [3]float64
+		for k := range 3 {
+			mid[k] = (fistLo[k] + fistHi[k]) / 2 * vox
+		}
+		mid[axis] = (fistLo[axis] + float64(side)*(fistHi[axis]-fistLo[axis])) * vox
+		mid = fore.Apply(mid)
+		var toward float64
+		for k := range 3 {
+			toward += (wn[k] - o[k]) * (f.Eye[k] - mid[k])
+		}
+		if toward <= 0 {
+			continue
+		}
+		for i := range fistSteps {
+			for j := range fistSteps {
+				var p [3]float64
+				u, v := (axis+1)%3, (axis+2)%3
+				p[axis] = fistLo[axis] + float64(side)*(fistHi[axis]-fistLo[axis])
+				p[u] = fistLo[u] + (fistHi[u]-fistLo[u])*(float64(i)+0.5)/fistSteps
+				p[v] = fistLo[v] + (fistHi[v]-fistLo[v])*(float64(j)+0.5)/fistSteps
+				for k := range p {
+					p[k] *= vox
+				}
+				w := fore.Apply(p)
+				tried++
+				if !boxBlocks(shield, it.Lo, it.Hi, f.Eye, w) {
+					seen = append(seen, w)
+				}
+			}
+		}
+	}
+	return seen, tried, true
+}
+
+// boxBlocks reports whether the box from lo to hi, placed in the world by
+// at (turns and an even scale), stands anywhere on the way from a to b,
+// short of b, or holds b.
+func boxBlocks(at rig.Mat, lo, hi, a, b [3]float64) bool {
+	o := at.Origin()
+	local := func(p [3]float64) (q [3]float64) {
+		for k := range 3 {
+			var e [3]float64
+			e[k] = 1
+			ax := at.Apply(e)
+			var dot, n float64
+			for m := range 3 {
+				ax[m] -= o[m]
+				dot += (p[m] - o[m]) * ax[m]
+				n += ax[m] * ax[m]
+			}
+			q[k] = dot / n
+		}
+		return q
+	}
+	la, lb := local(a), local(b)
+	// The way from a to b, cut by each pair of the box's sides.
+	t0, t1 := 0.0, 1.0
+	for k := range 3 {
+		d := lb[k] - la[k]
+		if math.Abs(d) < 1e-12 {
+			if la[k] < lo[k] || la[k] > hi[k] {
+				return false
+			}
+			continue
+		}
+		near, far := (lo[k]-la[k])/d, (hi[k]-la[k])/d
+		if near > far {
+			near, far = far, near
+		}
+		t0, t1 = math.Max(t0, near), math.Min(t1, far)
+		if t0 > t1 {
+			return false
+		}
+	}
+	return true
+}

@@ -103,6 +103,7 @@ type shieldShare struct {
 	held        bool
 	area, top   float64
 	off, behind bool
+	fist, tried int // fist points the eye sees on screen past the shield, of those tried (figure.FistSight)
 }
 
 // eyeLens gives the game's first-person camera at the character's eye,
@@ -237,7 +238,10 @@ func measureShield(fp *figure.FirstPerson, l rl.Camera3D, w, h float64) shieldSh
 	if !ok {
 		return shieldShare{}
 	}
-	return shareOnScreen(corners, l, w, h)
+	s := shareOnScreen(corners, l, w, h)
+	seen, tried, _ := fp.FistSight()
+	s.fist, s.tried = onScreen(seen, l, w, h), tried
+	return s
 }
 
 // shareOnScreen gives how much of a box, by its corners, is on a screen of
@@ -301,6 +305,9 @@ func (v *viewer) firstWords() []string {
 	default:
 		out = append(out, fmt.Sprintf("shield on screen: %.0f%% of it", 100*s.area), fmt.Sprintf("%.0f%% of its height from the top", 100*s.top))
 	}
+	if s := v.fp.shield; s.held {
+		out = append(out, fistWords(s.fist, s.tried))
+	}
 	if v.fp.overlay {
 		// Short lines, two areas to a line, so they keep left of the
 		// centre third.
@@ -315,6 +322,34 @@ func (v *viewer) firstWords() []string {
 		}
 	}
 	return out
+}
+
+// fistWords says whether the left fist shows through the shield, for
+// design's rule (#131, confirmed 16 December 2026): in first person the
+// fist never shows through the shield. Seeing the shield's back is fine.
+func fistWords(seen, tried int) string {
+	if seen == 0 {
+		return "fist hidden by the shield"
+	}
+	return fmt.Sprintf("FIST SHOWS: %d of %d points", seen, tried)
+}
+
+// onScreen counts the points in front of the eye that land on a screen of
+// w by h.
+func onScreen(points [][3]float64, l rl.Camera3D, w, h float64) int {
+	fwd := rl.Vector3Normalize(rl.Vector3Subtract(l.Target, l.Position))
+	n := 0
+	for _, c := range points {
+		p := rl.NewVector3(float32(c[0]), float32(c[1]), float32(c[2]))
+		if rl.Vector3DotProduct(rl.Vector3Subtract(p, l.Position), fwd) <= 0 {
+			continue
+		}
+		s := rl.GetWorldToScreenEx(p, l, int32(w), int32(h))
+		if s.X >= 0 && float64(s.X) < w && s.Y >= 0 && float64(s.Y) < h {
+			n++
+		}
+	}
+	return n
 }
 
 // drawFirstWords writes the lines at the top left of the first-person

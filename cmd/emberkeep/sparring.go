@@ -196,8 +196,16 @@ func (s *scene) drawSparring(sp *sparring, last ui.Rect, now float64, still bool
 	sc := k.Scale()
 	rollGlyph(rl.NewRectangle((r.X+8)*sc, (r.Y+(r.H-mark)/2)*sc, mark*sc, mark*sc), ui.Gold)
 	count := fmt.Sprint(sp.dodges.n)
-	size := ui.Dialog + ui.Size(4*grown) // 24, and 28 at the top of the pop
+	size := tallySize(grown)
 	cw := k.Measure(count, size, ui.Strong)
 	k.Label(r.X+r.W-14-cw, r.Y+(r.H-float32(size))/2, count, size, ui.Strong, ink)
 	s.drawPlus(sp, ui.Rect{X: x, Y: last.Y + tallyDrop, W: tallyWide, H: tallyTall}, now, still)
+}
+
+// tallySize gives the size of the clean-dodge count as the counter grows,
+// from 0 (at rest) to 1 (fully grown): it grows with the pill, from
+// TallyCount to TallyPop. With reduced motion the counter does not grow,
+// so neither does the count.
+func tallySize(grown float32) ui.Size {
+	return ui.TallyCount + (ui.TallyPop-ui.TallyCount)*ui.Size(grown)
 }

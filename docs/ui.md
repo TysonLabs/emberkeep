@@ -101,8 +101,12 @@ change here, in one place.
 | `heading` | 20 px | A panel's heading, a button's label |
 | `body` | 16 px | Text, tooltips |
 | `small` | 13 px | Labels, key hints, stack counts. Nothing is smaller |
-| `slotName` | 14 px | The name under a fighting bar slot |
-| `waitTime` | 28 px | The seconds of a wait, over a fighting bar slot |
+| `pillText` | 15 px | The words and keys of the fighting bar's mode pill |
+| `slotName` | 16 px | The name under a fighting bar slot |
+| `slotKey` | 19 px | The key on a fighting bar slot's key cap |
+| `waitTime` | 33 px | The seconds of a wait, over a fighting bar slot |
+| `healthText` | 21 px | The player's health, "n / most" |
+| `tallyCount` | 28 px | The clean-dodge count; 33 px (`tallyPop`) while it pops |
 | `harm` | 36 px | The harm of the player's own blow, over a target |
 | `harmBig` | 44 px | Kept for a critical blow. Not used yet |
 
@@ -126,12 +130,14 @@ change here, in one place.
   menu, the map, tooltips.
 - Icons are original work made for Emberkeep. The pictures here show a
   style; no icon is copied from them or from another game.
-- A skill's icon on the fighting bar is 48 px. The Shield slam's is a
-  pixel-art PNG from design (`cmd/emberkeep/art/shield_slam_48.png`),
+- A slot's icon on the fighting bar is 48 px. The Swing's and the
+  Shield slam's are pixel-art PNGs from design
+  (`cmd/emberkeep/art/swing_48.png`, `cmd/emberkeep/art/shield_slam_48.png`),
   drawn with point filtering and scaled in whole steps only (48 px up to
-  UI scale 1.75, 96 px from 2), so its pixels stay square. The Swing and
-  Dodge icons are drawn with shapes; the Swing's stands in until design
-  draws it.
+  UI scale 1.75, 96 px from 2), so their pixels stay square. The Swing's
+  is a steel sword angled up to the right, with a gold crossguard and a
+  cream-and-gold swing arc (approved 16 December 2026, #162). The Dodge
+  icon is the roll mark, drawn with shapes.
 
 ### Motion and time
 
@@ -309,7 +315,9 @@ Build order, as given:
 December 2026; the full spec is `design/ui/action_bar_v2.md` on the
 `design/ui-pass-1` branch. Sizes are at 1280 by 720 and multiply by the
 UI scale. Code: `cmd/emberkeep/fightbar.go`, kit part `Kit.ActionSlot`,
-layout `ui.FightRow`.
+layout `ui.FightRow`. The type on the bar and round it was raised on 16
+December 2026 (design answer on #162): each mock-up size is divided by
+0.85, so the game matches the mock-ups' look. The boxes did not change.
 
 - **Slots:** one row centred on the screen, with no panel behind it:
   Swing (`LMB`), then the weapon's skills (Shield slam, `1`), then Dodge
@@ -322,13 +330,15 @@ layout `ui.FightRow`.
   3 px down). The icon is 48 px, 4 px above the middle.
 - **Key cap:** under the slot, centred, its top 54 px below the slot's
   top, so it overlaps the slot's foot by 10. 20 high, the key's width plus
-  12 (at least 24), radius 4, `capFill`, 1 px `border`, the key in 16 px
+  12 (at least 24), radius 4, `capFill`, 1 px `border`, the key in 19 px
   strong `gold`.
-- **Name:** under the key cap, its top at y 694, 14 px strong, `textDim`
+- **Name:** under the key cap, its top at y 694, 16 px strong, `textDim`
   with a 2 px `ground` outline. The aimed skill's name is `gold`.
 - **Mode pill:** above the row, its top at y 580, 24 high, fully round,
   `panel`: an ember dot, "Fighting mode", `[B]` and "Build mode". While a
   skill is aimed: a gold dot, "Aiming", `[LMB]` Use and `[RMB]` Cancel.
+  The words and the keys are 15 px strong (`Kit.KeyCapIn`); key hints on
+  other screens keep `small`.
   It is hidden during a Sparring run.
 
 | State | Look |
@@ -337,7 +347,7 @@ layout `ui.FightRow`.
 | Hover | `slotHover` body, 1 px gold edge. No change of size |
 | Pressed (its key held, or the pointer's button on it) | `slotPressed` body, 1 px gold edge, the icon 1 px down |
 | Aimed (the Shield slam after `1`, before `LMB`) | 2 px gold edge, a gold triangle 12 by 7 pointing at the slot 2 px above it, the name gold |
-| Cooldown | the kit's `Sweep` (black at 67%, clearing clockwise from the top) over the wait left, the icon at 80%, the seconds left rounded up in 28 px strong `text` with a 3 px outline, 2 px above the middle. It replaces the old drain from the top |
+| Cooldown | the kit's `Sweep` (black at 67%, clearing clockwise from the top) over the wait left, the icon at 80%, the seconds left rounded up in 33 px strong `text` with a 3 px outline, 2 px above the middle. It replaces the old drain from the top |
 | Refused press | as above: a shake and a white flash; with reduced motion a `danger` edge |
 | Dodge ready | 2 px gold ring and a soft gold glow, as before |
 | Dodge waiting | the sweep, no number. With reduced motion: no sweep, the roll mark dim (#8A8178) until ready |
@@ -373,7 +383,7 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   fighting bar (action bar v2, 16 December 2026; this replaces the top
   left of 15 December). A 24 px heart (`danger`, `ground` edge) at x 214,
   y 638; the bar 200 by 20 at x 246 in a flat frame 4 px round it
-  (`panel`, 1 px `border`); "n / most" in 18 px strong `text` with a 2 px
+  (`panel`, 1 px `border`); "n / most" in 21 px strong `text` with a 2 px
   outline from x 458. It moves out with the bar when slots are added.
   Green (`good`); below 25% it turns `danger` and pulses from full to 70%
   opacity and back each second. It keeps a `trail` of what was lost, as
@@ -395,11 +405,12 @@ Decided with the design lead and the owner, 15 December 2026 (issue
     that is cleared pops (1 to 1.25 to 1 over 200 ms), when "Wave clear!"
     comes in. No text.
   - **Clean-dodge counter:** a pill 72 by 32 at y 652 (`panel`, 1 px
-    `border`), a 22 px gold roll mark and the count in 24 px `text`. On a
-    clean dodge it grows to 78 by 36 with a 2 px gold edge and a 28 px
-    gold count, and back, over 180 ms with an ease-out. With reduced
-    motion it does not grow; the count is gold for 400 ms. The count is
-    the server's (`Dodged.Count`).
+    `border`), a 22 px gold roll mark and the count in 28 px `text`. On a
+    clean dodge it grows to 78 by 36 with a 2 px gold edge and a gold
+    count in 33 px, and back, over 180 ms with an ease-out; the count
+    grows and shrinks with the pill. With reduced motion it does not
+    grow; the count is gold for 400 ms. The count is the server's
+    (`Dodged.Count`).
   - **"+1":** on a clean dodge, a 28 px gold roll mark and "+1" (28 px
     gold, 3 px outline) rise 32 px from 70 px above the counter over
     900 ms, fading in over the first 80 ms and out over the last 200 ms.
