@@ -78,3 +78,23 @@ Spec: `design/vfx/vfx_destruction_v1.md`. Owner decision: attacks really remove 
 
 - #202: [design answer](https://github.com/TysonLabs/emberkeep/issues/202#issuecomment-7808306310). Tyson approved option (b): a dodge roll started before the hit frame cancels the Swing or Shield slam hit (no damage, effects, hit-stop or shake). A roll after the hit does not undo it. The slam's 6 s cooldown starts only if the hit landed. Engineering work tracked on #202.
 - Design status, not a handoff: swing v2 re-keyed on rig v2 and a Shield slam v2 draft are in `design/animation/review/v2-rekey/` for Tyson's review.
+
+## Notes: tooling gaps filed (17 December 2026)
+
+Tyson approved filing every tooling ask from the design tooling comparison ([Page](https://cursor.com/canvas/store-f017d76a-a707-40c3-908e-26f0f56a5d3c/0a0d1339-9db6-4480-b3a5-89705424f62f)). Recommendation: expand our own tooling, not adopt Blender, Unity or Unreal.
+
+| Rank | Ask | Where |
+|---|---|---|
+| 1 | Blade-edge roll joint and axis doc (blocks the slash edge, 25–45° off from 320 to 410 ms) | [#220](https://github.com/TysonLabs/emberkeep/issues/220) |
+| 2 | Edge-vs-path angle as a number per frame | [#220](https://github.com/TysonLabs/emberkeep/issues/220) |
+| 3 | Checks as text or JSON (`-check`) | [#220](https://github.com/TysonLabs/emberkeep/issues/220) |
+| 4 | First-person keys inheriting third-person keys: visible, with a warning | [#220](https://github.com/TysonLabs/emberkeep/issues/220) |
+| 5 | Clip versions side by side and a compare view | [#220](https://github.com/TysonLabs/emberkeep/issues/220) |
+| 6 | Headless authoring from the command line | [#220](https://github.com/TysonLabs/emberkeep/issues/220) |
+| 7 | Draggable curve handles in the easing graph | [comment on #202](https://github.com/TysonLabs/emberkeep/issues/202#issuecomment-7808937098) |
+| 8 | Warning when the model has no shield or sword | [#220](https://github.com/TysonLabs/emberkeep/issues/220) |
+| 9 | Onion paths limited to a time range | [#220](https://github.com/TysonLabs/emberkeep/issues/220) |
+| 10 | Clean first-person sheets and third-person snaps | [#220](https://github.com/TysonLabs/emberkeep/issues/220) |
+| 11 | VFX sliders for `emitters.json` and `marks.json` | [comment on #207](https://github.com/TysonLabs/emberkeep/issues/207#issuecomment-7808937689) |
+| 12 | Effect event list and timeline | [comment on #207](https://github.com/TysonLabs/emberkeep/issues/207#issuecomment-7808937689) |
+| 13 | Sound events on animation clips (later, low priority) | [comment on #189](https://github.com/TysonLabs/emberkeep/issues/189#issuecomment-7808938226) |
