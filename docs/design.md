@@ -461,8 +461,9 @@ Combat is built in part: fighting mode (the body takes the Ready stance,
 `data/animation/ready.json`), a basic swing and the shield
 slam of the sword and shield, tried on a target dummy in the training
 grounds. The ground shows each shape: a wide sector for the swing and a
-straight strip for the slam. There are no enemies yet. The
-rest of this section is the decided direction. "Skill-shot rules v1"
+straight strip for the slam. The first enemies are the creatures of
+Sparring (below); the server runs them, and the game does not show them
+yet. The rest of this section is the decided direction. "Skill-shot rules v1"
 below are the basic rules every attack is built from. It replaces an earlier
 plan of tab targeting with some ground skills.
 
@@ -643,6 +644,84 @@ the real lists are not decided.
 | Fire staff | A line of flame | A patch of fire under a group of enemies |
 | Ember censer | A wave of heat in a cone that burns enemies | A ring of embers that warms friends inside it and burns enemies that cross it |
 | Warding bell | A peal in a circle round the player that knocks enemies back | A ward on the ground that shields friends who stand in it |
+
+### Sparring
+
+Sparring is a short run of creature waves in the training grounds, to
+teach the shapes of enemy attacks. The design is
+`design/sparring/sparring_mode_v1.md` on the design branch. The server
+runs it (`internal/server/spar.go`); the game does not show it yet. The
+messages are in "Sparring (protocol 4)" in the
+[architecture](architecture.md). Numbers marked *(estimate)* are to tune
+in the playtest.
+
+**Start and leave.**
+
+- A player whose feet are within 3 blocks of the middle of the ring
+  (96.5, 96.5) asks to start, when no run goes on. Every player in the
+  training grounds joins the run. A player on the land does not.
+- A player who comes into the grounds during a run watches. They join at
+  the next Again or start. They are told the health of the players in the
+  run, and nothing else of it. Creatures cannot hurt them, and their blows
+  do not hurt creatures.
+- A player leaves the run when they ask to, go home, or leave the server.
+  They are whole again, and the run goes on for the others. When nobody
+  is left, the run ends: its creatures go at once, and the dummy is back.
+- The dummy is hidden for the whole run, so it is not in the way and
+  cannot be hit.
+
+**Waves.** Wave 1 is Sproutlings, wave 2 one Cinderhound, wave 3 one
+Cinderhound and Sproutlings. Waves 1 and 3 have one Sproutling more for
+each player past the first, at most two more. Creature health does not
+grow: Sproutling 20, Cinderhound 30 *(estimates)*. A fourth, bonus wave
+with one Brambleback (health 40) is behind `server.Config.SparBonus`,
+off.
+
+| Point | From the middle (x, z) | Used by |
+|---|---|---|
+| N | (0, +10) | the Cinderhound; the Brambleback |
+| NE | (+7, +7) | the first Sproutling; the second player's extra one |
+| NW | (−7, +7) | the second Sproutling; the third player's extra one |
+| E | (+10, 0) | a creature whose own point cannot be used |
+
+- Each creature faces the middle when it appears.
+- A creature takes its own point if no other creature of the wave has it
+  and every player in the run is 6 blocks or more from it. If not, it
+  takes the free point farthest from the players, even a near one. If
+  every point is taken, it shares the farthest one, 1.5 blocks nearer the
+  middle for each creature already there.
+- The spawn cue lasts 600 ms *(estimate)*. During it a creature cannot
+  move, attack or be hurt.
+
+**The timeline**, from the server's clock:
+
+| Phase | Lasts |
+|---|---|
+| "Wave N" banner | 2440 ms: in 240, hold 2000, out 200 |
+| Spawn cue | 600 ms |
+| Fight | until the last creature of the wave is defeated |
+| Clear | 4140 ms from that defeat: the fade (400 ms), "Wave clear!" (to 2640 ms), and a breather of 1500 ms *(estimate)*. Then the next "Wave N" banner |
+| "You did it!" | after the last wave: 2840 ms, the fade and then the banner |
+| End screen | until a player asks for Again or leaves. Again starts a new run from wave 1, for every player in the grounds, all whole |
+
+A defeated creature fades out. A creature takes the usual damage from
+swings and slams.
+
+**Player health.** In a run a player has health: 100 when whole.
+
+- A creature's hit takes health. A player whose health is gone is downed:
+  they cannot move, strike or be hurt. The server ignores what their
+  game says about moving or striking.
+- After 3000 ms *(estimate)* they get up on the edge of the ring (2.5
+  blocks from the middle), at the point nearest where they fell, facing
+  out, with 50 health. They cannot be hurt for 1500 ms *(estimates)*. The
+  server moves them: until their game says it is near that point, or
+  until the safe time is over, the server keeps them there.
+- If every player in the run is down at once (alone, the one player),
+  they all get up together, 3000 ms after the last one fell. The wave
+  does not start again: its creatures keep their health, and wait 2000 ms
+  *(estimate)* after the players are up before they attack.
+- There is no lose screen. A run always goes on to the end screen.
 
 ## The land: one hexagon for each player
 

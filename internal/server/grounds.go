@@ -70,6 +70,7 @@ func buildGrounds() *world.World {
 func (s *Server) openGrounds() {
 	s.grounds = buildGrounds()
 	s.spawn(proto.Grounds, proto.Dummy, groundsDummy, -math.Pi/2)
+	s.dummy = s.things[len(s.things)-1]
 }
 
 // Grounds returns the training grounds, to read.
@@ -94,7 +95,9 @@ func (s *Server) travel(p *player, to int) {
 	default:
 		return
 	}
-	// Those in the world the player leaves see them go.
+	// A player who leaves the grounds leaves the run. Those in the world
+	// the player leaves see them go.
+	s.leaveRun(p)
 	s.tell(p, proto.Gone{Who: p.number})
 	p.blows = nil
 	if to == proto.Land {
@@ -110,4 +113,7 @@ func (s *Server) travel(p *player, to int) {
 		p.out = append(p.out, proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])})
 	}
 	s.meet(p)
+	if to == proto.Grounds {
+		s.joinGrounds(p)
+	}
 }
