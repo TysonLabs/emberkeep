@@ -37,6 +37,13 @@ func TestEffectDataGuideNamesTheStrictEmitterKeys(t *testing.T) {
 	}
 }
 
+func TestToolingGuideNamesTheReadersThatAreNotStrict(t *testing.T) {
+	words := strings.Join(strings.Fields(readGuide(t, "tooling.md")), " ")
+	if !strings.Contains(words, "Except for the Codex and challenge files, the readers are strict") {
+		t.Error("the tooling guide claims the Codex and challenge readers reject unknown and duplicate fields")
+	}
+}
+
 func TestQualityHelpNamesTheFilesThatOwnTheCaps(t *testing.T) {
 	if !strings.Contains(qualityUsage, "emitters.json") || !strings.Contains(qualityUsage, "impact.json") || strings.Contains(qualityUsage, "vfx.json") {
 		t.Errorf("-quality help says %q", qualityUsage)

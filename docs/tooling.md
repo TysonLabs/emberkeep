@@ -50,10 +50,11 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `challenges/*.json` | 1 | `internal/challenges` | "Challenges" in [ui.md](ui.md) |
 | `models/creatures/<name>/creature.json` | 1 | `internal/creature` (`file.go`) | [Making a character](models.md) |
 
-The paths are in `data/`, except the creature files. The readers are
-strict: a field that is unknown, misspelled or written twice is refused,
-with the file and the field. The Codex and challenge readers leave a bad
-file out and say why; the others stop.
+The paths are in `data/`, except the creature files. Except for the Codex
+and challenge files, the readers are strict: a field that is unknown,
+misspelled or written twice is refused, with the file and the field. The
+Codex and challenge readers keep their existing format checks: they leave
+a bad file or entry out and say why; the others stop.
 
 ## When a format changes
 
