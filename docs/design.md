@@ -462,8 +462,8 @@ Combat is built in part: fighting mode (the body takes the Ready stance,
 slam of the sword and shield, tried on a target dummy in the training
 grounds. The ground shows each shape: a wide sector for the swing and a
 straight strip for the slam. The first enemies are the creatures of
-Sparring (below); the server runs them, and the game does not show them
-yet. The rest of this section is the decided direction. "Skill-shot rules v1"
+Sparring (below); the server runs them, and the game draws them and
+their attack cues ("Creature cues" in docs/ui.md). The rest of this section is the decided direction. "Skill-shot rules v1"
 below are the basic rules every attack is built from. It replaces an earlier
 plan of tab targeting with some ground skills.
 
@@ -650,7 +650,8 @@ the real lists are not decided.
 Sparring is a short run of creature waves in the training grounds, to
 teach the shapes of enemy attacks. The design is
 `design/sparring/sparring_mode_v1.md` on the design branch. The server
-runs it (`internal/server/spar.go`); the game does not show it yet. The
+runs it (`internal/server/spar.go`); the game draws the creatures and
+their cues, and the Sparring screens are built separately. The
 messages are in "Sparring (protocol 4)" in the
 [architecture](architecture.md). Numbers marked *(estimate)* are to tune
 in the playtest.
