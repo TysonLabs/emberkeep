@@ -116,3 +116,7 @@ Tyson approved filing every tooling ask from the design tooling comparison ([Pag
 ## Ship melee v2 (17 December 2026)
 
 - [#232](https://github.com/TysonLabs/emberkeep/issues/232): ship melee v2, the sword slash and shield slam animations (design final, approved by Tyson). Source of truth: `design/animation/review/v2-final/clips/final/` (`slash.json`, `slam.json`, `ready.json`) at `35b3734`, to land in `data/animation/`. slash-back stays phase 2 and is not part of it.
+
+## Third-person movement and combat fluidity (17 December 2026)
+
+- [#235](https://github.com/TysonLabs/emberkeep/issues/235): design spec for third-person movement and combat fluidity adapted from New World, requested by Tyson. Covers a one-button slash to slash-back combo (window 400–660 ms, 140 ms buffer from 260 ms), a forward step on attacks (0.5 / 0.4 / 0.8 blocks, stops at walls and drops over 1 block), late-recovery cancels after the hit (from 420 ms for the slash, 460 ms for the slam) and a 140 ms next-blow buffer, upper and lower body aim (chest ±60°, neck and head ±30° more), and grounded leans and settles. The roll-end buffer stays off (0) so #232's "cannot start a blow during a roll" holds. Build after #232. All values go in data for design to tune.
