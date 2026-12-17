@@ -15,6 +15,7 @@ Status: **shipped** = on main (checked by comparing files and reading docs/ui.md
 | Action bar v2 and Shield Slam icon | Open issue | [#162](https://github.com/TysonLabs/emberkeep/issues/162) |
 | Ember ground telegraphs v1 | Open issue | [#163](https://github.com/TysonLabs/emberkeep/issues/163) |
 | Sparring creature wind-up and open poses (EMB-17): Cinderhound, Sproutling and Brambleback (approved by Tyson, 16 December 2026) | Open issue | [#170](https://github.com/TysonLabs/emberkeep/issues/170) |
+| Sparring mode v1: spec for the playtest (place, waves, spawns, creature behaviour, co-op, downed rules; design, 16 December 2026) | New issue | [#177](https://github.com/TysonLabs/emberkeep/issues/177) |
 | Combat impact, remaining steps 4–7 | Open issue | [#87](https://github.com/TysonLabs/emberkeep/issues/87) |
 | Launcher redesign and responsive layout | Open issue (phases 1–7 merged) | [#92](https://github.com/TysonLabs/emberkeep/issues/92) |
 | Female body and `hand.vox` part (decided, not built) | Open issue | [#70](https://github.com/TysonLabs/emberkeep/issues/70) |
@@ -26,7 +27,7 @@ Status: **shipped** = on main (checked by comparing files and reading docs/ui.md
 | Deferred: healing ground shapes, damage-number variants (critical, harm taken, healing), UI size setting, menu close fade, title letter spacing, nine-slice frame | Deferred until after the Sparring playtest; tracked in one backlog issue | [#168](https://github.com/TysonLabs/emberkeep/issues/168) |
 
 ## Not included
-- Sparring HUD and screens (EMB-18) and the audio set (EMB-19): not yet designed.
+- Sparring HUD and screens (EMB-18): designed in `design/sparring/`, covered by #177 with the Sparring mode. The audio set (EMB-19) is not yet designed and does not block the playtest.
 - Open questions waiting on design on #131: the first-person shield rule wording, and the Cinderhound bite timing.
 
 ## Not verified
