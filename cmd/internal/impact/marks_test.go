@@ -172,6 +172,49 @@ func TestTheScorchGrowsCoolsAndStops(t *testing.T) {
 	}
 }
 
+// Cancelling a new lunge stops only that lunge's scorch. Speckles that
+// were not reached do not move into the shortened streak, and an older
+// scorch from the same hound keeps its cooling time.
+func TestStoppingAScorchLeavesOlderScorchesAndUnlaidSpecklesAlone(t *testing.T) {
+	var e Effects
+	e.Scorch(5, 1, [3]float64{}, 0, 4, 0, 0.25)
+	e.Pass(0.3) // the first lunge has finished laying its scorch
+	e.Scorch(5, 2, [3]float64{}, 0, 4, 0, 0.25)
+	e.Pass(0.1)
+
+	oldGrowFor := e.scorches[0].growFor
+	before := append([][3]float64(nil), e.scorches[1].speckles...)
+	wantLaid := e.scorches[1].laid()
+	wantSpeckles := 0
+	for _, sp := range before {
+		if sp[0]*e.scorches[1].length <= wantLaid {
+			wantSpeckles++
+		}
+	}
+	e.StopScorch(5)
+
+	if e.scorches[0].growFor != oldGrowFor {
+		t.Errorf("stopping the new scorch changed the old one's grow time from %v to %v", oldGrowFor, e.scorches[0].growFor)
+	}
+	got := &e.scorches[1]
+	if len(got.speckles) != wantSpeckles {
+		t.Fatalf("the stopped scorch kept %d speckles, want the %d already laid", len(got.speckles), wantSpeckles)
+	}
+	for _, sp := range got.speckles {
+		along := sp[0] * got.length
+		found := false
+		for _, was := range before {
+			if math.Abs(along-was[0]*4) < 1e-9 {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("a stopped scorch moved a speckle to %v blocks", along)
+		}
+	}
+}
+
 // The embers rise 2 every 100 ms for 1.4 s from where the hound is, each
 // lives 600 ms, the same for the same seed, kept to the quality's cap,
 // and none once the hound is gone.

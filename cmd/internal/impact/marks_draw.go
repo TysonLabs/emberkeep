@@ -181,20 +181,37 @@ func (e *Effects) Scorch(owner int, seed uint32, from [3]float64, facing, length
 	e.scorches = append(e.scorches, s)
 }
 
-// StopScorch stops a creature's streaks growing where they are now: its
-// lunge was cut short.
+// StopScorch stops a creature's newest streak growing where it is now:
+// its current lunge was cut short. Older streaks from that creature have
+// already been laid and must keep their own cooling times.
 func (e *Effects) StopScorch(owner int) {
-	for i := range e.scorches {
+	for i := len(e.scorches) - 1; i >= 0; i-- {
 		s := &e.scorches[i]
 		if s.owner != owner {
 			continue
 		}
+		if s.age >= s.growFor {
+			return // this streak was already completely laid
+		}
 		laid := s.laid()
 		if laid <= 0 {
 			s.length = 0
-			continue
+			return
 		}
+		// Keep only speckles that had already been laid, at their original
+		// distance and cooling time along the shortened streak.
+		speckles := s.speckles[:0]
+		for _, sp := range s.speckles {
+			along := sp[0] * s.length
+			if along > laid {
+				continue
+			}
+			sp[0] = along / laid
+			speckles = append(speckles, sp)
+		}
+		s.speckles = speckles
 		s.length, s.growFor = laid, math.Max(s.age, 1e-3)
+		return
 	}
 }
 
