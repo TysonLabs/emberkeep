@@ -1,0 +1,153 @@
+# Tooling and data formats
+
+The design tools live in this repository, beside the game (#221). The
+playground (`cmd/playground`) is the tool today; a later tool goes under
+`tools/`. They read the same data files as the game, with the same code.
+This page lists the data formats, what a tool may import, and how design
+checks a data folder.
+
+Every flag and hotkey of the playground is in [the playground](playground.md).
+The axis table of the wrist and blade joints (#220) is in "The blade's
+edge" in [Clip files](animation.md#the-blades-edge).
+
+## Build and run
+
+From a fresh clone, with Go installed:
+
+```sh
+go build -o bin/playground ./cmd/playground
+./bin/playground
+```
+
+`make build` builds it beside the game. See "Build and run" in
+[the playground](playground.md).
+
+## Data formats
+
+Every data file starts with `"$schema_version"`. A reader checks it before
+anything else. A file with no version, or a version the reader does not
+know, is refused with a message that names the file, the version found
+and the versions the reader knows:
+
+```text
+effects/impact.json: $schema_version 1: this game reads version 3; the file is older (see docs/tooling.md)
+animation/slash.json: no $schema_version: this game reads version 1
+```
+
+| File | Version | Reader | Described in |
+|---|---|---|---|
+| `animation/*.json` (one per action or stance, and versions such as `slash_v2.json`) | 1 | `internal/pose` (`clipfile.go`, `version.go`) | [Clip files](animation.md) |
+| `animation/<creature>/*.json` | 1 | `internal/creature` (`clip.go`) | "A creature's clips" in [Clip files](animation.md) |
+| `blending/blending.json` | 1 | `internal/pose` (`blending.go`) | "Layers and crossfades" in [Clip files](animation.md) |
+| `effects/impact.json` | 3 | `cmd/internal/impact` (`settings.go`) | "Effect settings" in [Clip files](animation.md) |
+| `effects/vfx.json` | 3 | `cmd/internal/impact` (`vfx.go`) | "Effect settings" in [Clip files](animation.md) |
+| `effects/emitters.json` | 1 | `cmd/internal/impact` (`emitters.go`) | "Effect settings" in [Clip files](animation.md) |
+| `effects/marks.json` | 1 | `cmd/internal/impact` (`marks.go`) | "Effect settings" in [Clip files](animation.md) |
+| `effects/carve.json` | 1 | `internal/carve` (`rules.go`) | "Effect settings" in [Clip files](animation.md) |
+| `viewmodel/viewmodel.json` | 1 | `cmd/internal/viewmodel` | "The first-person view" in [Clip files](animation.md) |
+| `checks/checks.json` (the playground only) | 1 | `cmd/internal/animcheck` | "Checks as JSON" in [the playground](playground.md), and "Trying changes without building the game" in [Clip files](animation.md) |
+| `codex/*.json` | 1 | `internal/codex` | [The Codex](codex.md) |
+| `challenges/*.json` | 1 | `internal/challenges` | "Challenges" in [ui.md](ui.md) |
+| `models/creatures/<name>/creature.json` | 1 | `internal/creature` (`file.go`) | [Making a character](models.md) |
+
+The paths are in `data/`, except the creature files. The readers are
+strict: a field that is unknown, misspelled or written twice is refused,
+with the file and the field. The Codex and challenge readers leave a bad
+file out and say why; the others stop.
+
+## When a format changes
+
+A change that makes old files wrong raises the file's `$schema_version`.
+The same pull request:
+
+1. Adds a line to "Version history" below: the file, the old and new
+   version, and what changed.
+2. Updates the doc that describes the file.
+3. Adds a migration in the reader where it is cheap: the reader then
+   knows the old version too and reads it as the new one. Where it is not
+   cheap, the old version is refused with the message above, and the
+   history line says what to change by hand.
+
+A change that only adds an optional field keeps the version.
+
+### Version history
+
+| File | Old → new | What changed | Pull request |
+|---|---|---|---|
+| `effects/impact.json` | 1 → 2 | Debris and dust moved to `emitters.json`: each kind lost `pieces` and `puffs`, and the `debris` and `dust` sections went | #204, part 1 (c089270) |
+| `effects/vfx.json` | 1 → 2 | The caps of each effects quality moved to `emitters.json` | #204, part 1 (c089270) |
+| `effects/impact.json` | 2 → 3 | The `cracks` section went: the ground really carves (`carve.json`) | #203 (4964b21) |
+| `effects/vfx.json` | 2 → 3 | `crack_depth` went; its `lift_blocks` is now `decals.lift_blocks` | #203 (4964b21) |
+
+There is no migration for these: an older file is refused. To bring an
+`impact.json` from version 1 to 3, delete each kind's `pieces` and
+`puffs` and the `debris`, `dust` and `cracks` sections, then set
+`"$schema_version": 3`. Tune debris and dust in `emitters.json` instead.
+
+## What a tool may import
+
+A tool imports only shared packages and data: the rig, the poses and
+clips, the creatures, the effects, the carving rules, the world's blocks
+and the UI kit. It never imports the game, the server, the network or the
+game state. Then a split into a repository of its own stays cheap (see
+#221 for when to do that).
+
+The rule is a test: `internal/boundary`. It runs `go list -deps` on
+`./cmd/playground/...` and `./tools/...`, and fails when a tool reaches a
+denied package. The failure names the chain, for example:
+
+```text
+cmd/playground imports internal/hexgrid (who owns which land): cmd/playground -> internal/worldgen -> internal/hexgrid
+```
+
+Denied: `cmd/emberkeep`, `cmd/emberkeep-server`, `cmd/launcher`,
+`internal/server`, `internal/client`, `internal/host`,
+`internal/identity`, `internal/worldgen`, `internal/hexgrid` and
+`internal/update`. The list is `Denied` in `internal/boundary`.
+
+`internal/proto` and `internal/wire` are allowed for now. The carving
+rules (`internal/carve`) give their results as `proto` events and measure
+them with `wire`, and a creature's attacks are named by `proto`'s
+numbers. Neither holds a connection or game state.
+
+## Checking a data folder
+
+```sh
+./bin/playground -validate DIR
+```
+
+It reads every data file in `DIR` with the game's own readers, the same
+checks as `-data`, and opens no window. `DIR` is laid out as the source's
+`data` folder.
+
+- Each problem prints on its own line, with the file and the field.
+- A part that is not in the folder is skipped and named: the game uses
+  its built-in one. A partial folder is fine.
+- Versions of a clip (`animation/slash_v2.json`) are read as versions.
+- A `.json` file that is not a data file of the game is listed as not
+  checked, so a file in the wrong place is seen.
+- The last line is `OK: …` and the exit code 0, or `FAIL: …` and 1. A
+  folder with no data files fails.
+
+The shipped data is checked on every pull request: each reader's tests
+load the shipped files, and a test runs `-validate` on `data/`.
+
+### The design branch
+
+`.github/workflows/design-data.yml` runs when a `design/**` branch is
+pushed. It builds main's playground and runs `-validate` on every folder
+named `tool-data` under `design/` on the branch: today
+`design/animation/tool-data` and `design/effects/tool-data`. A failure
+shows on design's push. main's checks (`build.yml`) never read a design
+branch, so a work-in-progress design file never blocks a merge to main.
+
+GitHub runs the copy of the workflow on the pushed branch: a design
+branch gets it when it merges main.
+
+## The Mac check
+
+GitHub has too few Mac runners, so a pull request's Mac check runs on a
+Mac: `make ci-mac`. It runs `make gate` and the macOS 12 build on the
+pushed commit, in a clean checkout, and posts the "game (Mac, local)"
+status. GitHub runs Windows and Linux on every pull request, and its own
+Mac job only on main. See `scripts/ci-mac.sh`.

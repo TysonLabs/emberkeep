@@ -526,7 +526,8 @@ A clip file is checked when the program starts. Anything wrong stops the
 program with a message that names the file and the key:
 
 - a field that is missing, misspelled, unknown, or written twice;
-- a version other than 1;
+- no `$schema_version`, or a version other than 1, checked first (see
+  [Tooling](tooling.md));
 - an action that does not match the file's name; a new movement's name
   that is a movement of the code, or not written in small letters,
   digits, `-` and `_`;
@@ -1031,6 +1032,10 @@ the playground with `-data` and the folder:
   against the path is marked, and `still_blocks_per_second` (0 to 10,
   default 0.5), under which the blade counts as still. The playground
   reads it as the other files; the game does not use it.
+
+To check a whole folder at once, with no window, run
+`./bin/playground -validate ~/emberkeep-data`: it prints each problem with
+its file and field (see "Checking a data folder" in [Tooling](tooling.md)).
 
 To keep a change, copy the files back into the source's `data` folder (or
 work there to begin with) and commit them.

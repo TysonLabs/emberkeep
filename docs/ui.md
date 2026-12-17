@@ -1172,8 +1172,9 @@ Built from issue #90. Code: `cmd/emberkeep/goals.go`.
 
 ### Challenges
 
-Built from issue #90. Code: `cmd/emberkeep/goals.go`; the challenges are
-data, one JSON file per tier in `data/challenges/`.
+Built from issue #90. Code: `cmd/emberkeep/goals.go`, and the reader
+`internal/challenges`; the challenges are data, one JSON file per tier in
+`data/challenges/`.
 
 - The tier at the top ("‹ Spring tier ›"; the arrows are dim where there
   is no other tier) and "Done N of 9" at the right.

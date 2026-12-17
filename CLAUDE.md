@@ -46,7 +46,9 @@ game design, the architecture decisions, and the roadmap.
   to show the crossfade (`data/blending/blending.json`). `-motion "turn in place"
   -feet` marks the planted feet and how far each slides. With no `-out` it opens a
   window; `-snap /tmp/window.png` saves a picture of that window and exits.
-  See `docs/playground.md`.
+  See `docs/playground.md`. `go run ./cmd/playground -validate DIR` checks
+  every data file in a folder with the game's readers; `docs/tooling.md`
+  lists the data formats and what a tool may import.
 
 ## Rules
 
