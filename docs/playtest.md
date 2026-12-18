@@ -14,6 +14,30 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 0.6.2
+
+**Building in third person** (#280). Press B for build mode, in third
+person.
+
+- **Aim.** Move the mouse to turn the view. The small mark in the middle
+  of the screen is where you build.
+- **Click and hold.** A click places or breaks at once. Hold the button
+  to keep going, 5 times a second.
+- **Watch the preview.** A see-through block shows what will change
+  before you click. Point at a road, or at the spot where you stand: it
+  turns orange, and nothing is built there.
+- **Brush sizes.** Press R to go from 2 (the start) to 4, then 1. Point
+  at the side of a wall: the brush grows out from that side.
+- **Chip.** Hold C to chip. Let go and you break the normal way again.
+- **Feel.** Your hero swings an empty hand, in first person too.
+  Breaking throws little bits, and new blocks pop in. With Reduced motion
+  on, there is no pop.
+- **A slow computer.** Quick taps still count. Tell us if a click is
+  ever missed.
+
+0.6.2 plays with 0.6.1 players and servers. Hosts: update the server too,
+so that big brushes use less network.
+
 ## What to try in 0.6.1
 
 **Relaxed rest and run** (#270). Play in third person.
