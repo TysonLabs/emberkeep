@@ -266,3 +266,35 @@ func LoadFile(path string, capacity int) (*Server, error) {
 	defer f.Close()
 	return Load(bufio.NewReader(f), capacity)
 }
+
+// ReadLand reads only the first numbers of a saved world: its seed and
+// how many players' hexagons it has. It is quick, so a launcher can tell
+// one world's land from another's without loading it. Like Load, it
+// trusts nothing in the file.
+func ReadLand(r io.Reader) (worldgen.Land, error) {
+	bad := func(what string) (worldgen.Land, error) {
+		return worldgen.Land{}, fmt.Errorf("%w: %s", ErrSave, what)
+	}
+	magic := make([]byte, len(saveMagic))
+	if _, err := io.ReadFull(r, magic); err != nil || string(magic) != saveMagic {
+		return bad("it does not start as one")
+	}
+	z, err := gzip.NewReader(r)
+	if err != nil {
+		return bad(err.Error())
+	}
+	defer z.Close()
+	b := bufio.NewReaderSize(z, 64)
+	form, err1 := binary.ReadUvarint(b)
+	seed, err2 := binary.ReadUvarint(b)
+	hexes, err3 := binary.ReadUvarint(b)
+	switch {
+	case err1 != nil || err2 != nil || err3 != nil:
+		return bad("its first numbers are missing")
+	case form != saveForm:
+		return bad(fmt.Sprintf("it is form %d, and this reads form %d", form, saveForm))
+	case seed > math.MaxUint32 || hexes < 1 || hexes > worldgen.MaxPlayers:
+		return bad("its first numbers are wrong")
+	}
+	return worldgen.New(uint32(seed), int(hexes)), nil
+}

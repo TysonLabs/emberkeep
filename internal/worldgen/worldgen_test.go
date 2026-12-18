@@ -528,3 +528,32 @@ func TestLeavesLeaveHeadroom(t *testing.T) {
 		t.Fatal("the land has no leaves, so the test checked nothing")
 	}
 }
+
+// Top, which a picture of the land is drawn from, says what the generated
+// world has: the surface block at the top of the ground, and a trunk on
+// each column it says grows a tree.
+func TestTopIsTheGeneratedSurface(t *testing.T) {
+	w, g := land(), three.Grid()
+	cx, cz := g.Centre(hexgrid.Hex{})
+	trees := 0
+	for x := int(cx) - 300; x < int(cx)+300; x++ {
+		for _, z := range []int{int(cz) - 40, int(cz), int(cz) + 90} {
+			if three.KindAt(x, z) == Beyond {
+				continue
+			}
+			h, top, tree := three.Top(g, x, z)
+			if got := w.At(x, h-1, z); got != top {
+				t.Fatalf("at %d,%d: Top says %v at %d, the world has %v", x, z, top, h-1, got)
+			}
+			if tree {
+				trees++
+				if w.At(x, h, z) != world.Log {
+					t.Fatalf("at %d,%d: Top says a tree, the world has %v", x, z, w.At(x, h, z))
+				}
+			}
+		}
+	}
+	if trees == 0 {
+		t.Log("no tree on the lines looked at")
+	}
+}

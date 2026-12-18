@@ -237,6 +237,7 @@ Emberkeep/
   worlds/w1/world/             another world of the list, and
   worlds/w1/backups/           its copies
   worlds/removed/              worlds taken off the list: nothing is deleted
+  pictures/                    each world's picture: see World pictures
   logs/                        what the game, the server and the launcher did: see Logs
   launcher/                    a newer launcher, while it is put in place
 ```
@@ -488,9 +489,50 @@ by itself is updated by hand: see "Update it" in
   next time. Full screen is not kept.
 - **The new look** (issue #92) is built: a sidebar with Home, Worlds,
   Friends, What's new and Settings, a readable font, the version as a
-  status, and the friends joined before. Still to come: world pictures
-  and a Discord link. The details are in
+  status, the friends joined before, and a picture of each world (see
+  "World pictures" below). Still to come: a Discord link. The details are in
   [User interface standards](ui.md#the-launcher).
+
+## World pictures
+
+![Worlds: three cards, each with a picture of its own land from above, and a new world that has no save yet with the dusk art](images/launcher-world-pictures.png)
+
+Each world card on **Worlds**, and the CONTINUE card on Home, show a
+picture of that world: its land from above, drawn from the seed in the
+world's save. It shows the hills, ponds, sand, rocky tops, trees, the
+roads, a glow at each hearth, and the fogged land in mist. It is the
+land as it was made: what players built is not in it. The heart is in
+the middle; a card shows the middle of the picture.
+
+- **Drawn once.** A picture is drawn when the launcher first sees a
+  world's save, on a thread of its own, in about a second. The window
+  does not wait for it: the dusk art is shown until it is ready. The
+  launcher keeps it in `pictures/` in the Emberkeep folder, named
+  `<world>-<seed>-<hexagons>-v<version>.png`, for example
+  `w1-40613261-12-v1.png`. The next start reads that file and draws
+  nothing.
+- **Drawn again** only when the name no longer matches: a world with
+  another seed (a new world that got the id of a removed one, or a copy
+  of another world put in its folder), more players' land, or a new way
+  of drawing (`worldmap.Version` in `internal/worldmap`). The world's
+  older pictures are then removed.
+- **Before the first save** a world has no seed to draw from, so it
+  shows the dusk art. The launcher looks at each shown world's save again
+  every 3 seconds, and reads it only if it changed, so the picture comes
+  soon after the first save of a new world.
+- **The dusk art stays** when a save cannot be read, or the picture
+  cannot be made or kept. A save that is being written is looked at
+  again later.
+- **A kept picture is checked** before it is used: it must be a PNG of at
+  most 4 MB, 480 by 270. A file that fails is drawn again and replaced.
+  Deleting `pictures/` is safe: the pictures are drawn again.
+- **Removing a world** removes its pictures. A picture that is being
+  drawn at that moment may still be kept; it is never shown, and it is
+  removed when a new world gets the same id and its own picture.
+
+The picture is drawn by `internal/worldmap` from the land generator in
+`internal/worldgen`, with no window and no graphics library, so the
+launcher needs neither the game nor a server to make one.
 
 ## What is not built
 

@@ -1,0 +1,207 @@
+// Package worldmap draws a picture of a world's land from above, from its
+// seed alone: the hills, the water, the roads, the trees and the hearths,
+// with the fogged land in mist. The launcher shows it on a world's card.
+//
+// It draws the land as it was generated. What players built is not in it.
+// The same land always gives the same picture on the same machine.
+package worldmap
+
+import (
+	"image"
+	"image/color"
+	"math"
+
+	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
+)
+
+// Version is the version of the way a picture is drawn. A change to the
+// picture changes it, so that pictures kept from before are drawn again.
+const Version = 1
+
+// Width and Height are the size of a picture, in pixels.
+const (
+	Width  = 480
+	Height = 270
+)
+
+// blocksPerPixel is how much land one pixel shows: the picture is 720
+// blocks (360 m) across, the heart and the land round it.
+const blocksPerPixel = 1.5
+
+type rgb struct{ r, g, b float64 }
+
+func (c rgb) scale(s float64) rgb { return rgb{c.r * s, c.g * s, c.b * s} }
+
+func mix(a, b rgb, t float64) rgb {
+	t = math.Min(1, math.Max(0, t))
+	return rgb{a.r + (b.r-a.r)*t, a.g + (b.g-a.g)*t, a.b + (b.b-a.b)*t}
+}
+
+// The colours of the land, near the colours of the game's blocks.
+var (
+	grassLow   = rgb{0.27, 0.44, 0.17}
+	grassHigh  = rgb{0.45, 0.50, 0.25}
+	sandColour = rgb{0.80, 0.72, 0.50}
+	stoneColor = rgb{0.52, 0.51, 0.52}
+	dirtColour = rgb{0.52, 0.38, 0.24}
+	planks     = rgb{0.62, 0.45, 0.26}
+	brick      = rgb{0.50, 0.48, 0.48}
+	shallow    = rgb{0.24, 0.52, 0.64}
+	deep       = rgb{0.07, 0.22, 0.38}
+	leaves     = rgb{0.13, 0.36, 0.11}
+	mistColour = rgb{0.42, 0.45, 0.54}
+	ember      = rgb{1.00, 0.62, 0.22}
+	dusk       = rgb{0.55, 0.40, 0.30} // a little of the launcher's evening over all
+)
+
+// The light comes from the upper left of the picture, low, as late in the
+// day.
+var light = func() [3]float64 {
+	x, y, z := -0.55, 0.62, -0.55
+	n := math.Sqrt(x*x + y*y + z*z)
+	return [3]float64{x / n, y / n, z / n}
+}()
+
+// Draw draws the picture of a land.
+func Draw(l worldgen.Land) *image.RGBA {
+	g := l.Grid()
+	cx, cz := float64(world.WorldSizeX)/2, float64(world.WorldSizeZ)/2
+	at := func(px, py int) (x, z int) {
+		return int(math.Floor(cx + (float64(px)-Width/2+0.5)*blocksPerPixel)),
+			int(math.Floor(cz + (float64(py)-Height/2+0.5)*blocksPerPixel))
+	}
+
+	// What each pixel's column is.
+	type cell struct {
+		height int
+		top    world.BlockID
+		mist   float64
+	}
+	cells := make([]cell, Width*Height)
+	var trees [][2]int
+	for py := 0; py < Height; py++ {
+		for px := 0; px < Width; px++ {
+			x, z := at(px, py)
+			h, top, tree := l.Top(g, x, z)
+			cells[py*Width+px] = cell{h, top, l.Mist(float64(x)+0.5, float64(z)+0.5)}
+			if tree {
+				trees = append(trees, [2]int{px, py})
+			}
+		}
+	}
+
+	// The ground's height, softened, for its light and shade: whole
+	// blocks would show as steps.
+	soft := make([]float64, Width*Height)
+	for py := 0; py < Height; py++ {
+		for px := 0; px < Width; px++ {
+			sum, n := 0.0, 0.0
+			for dy := -1; dy <= 1; dy++ {
+				for dx := -1; dx <= 1; dx++ {
+					qx, qy := min(max(px+dx, 0), Width-1), min(max(py+dy, 0), Height-1)
+					sum += float64(max(cells[qy*Width+qx].height, worldgen.WaterLevel))
+					n++
+				}
+			}
+			soft[py*Width+px] = sum / n
+		}
+	}
+	heightAt := func(px, py int) float64 {
+		return soft[min(max(py, 0), Height-1)*Width+min(max(px, 0), Width-1)]
+	}
+	shade := func(px, py int, lift float64) float64 {
+		dx := (heightAt(px+1, py) - heightAt(px-1, py)) * lift / (2 * blocksPerPixel)
+		dz := (heightAt(px, py+1) - heightAt(px, py-1)) * lift / (2 * blocksPerPixel)
+		n := math.Sqrt(dx*dx + 1 + dz*dz)
+		return (-dx*light[0] + light[1] - dz*light[2]) / n
+	}
+	flat := light[1]
+
+	img := image.NewRGBA(image.Rect(0, 0, Width, Height))
+	colours := make([]rgb, Width*Height)
+	for py := 0; py < Height; py++ {
+		for px := 0; px < Width; px++ {
+			c := cells[py*Width+px]
+			var col rgb
+			under := c.height < worldgen.WaterLevel && c.top != world.Planks
+			switch {
+			case under:
+				depth := float64(worldgen.WaterLevel - c.height)
+				col = mix(shallow, deep, depth/9)
+			case c.top == world.Sand:
+				col = sandColour
+			case c.top == world.Stone:
+				col = stoneColor
+			case c.top == world.Dirt:
+				col = dirtColour
+			case c.top == world.Planks:
+				col = planks
+			case c.top == world.Brick:
+				col = brick
+			default:
+				col = mix(grassLow, grassHigh, float64(c.height-worldgen.WaterLevel-4)/36)
+			}
+			if !under {
+				col = col.scale(0.5 + 0.62*shade(px, py, 1.6)/flat)
+			}
+			colours[py*Width+px] = col
+		}
+	}
+
+	// Trees: a crown with its shadow to the lower right.
+	const crown = 3.2 // pixels
+	for _, t := range trees {
+		paintDisc(colours, float64(t[0])+1.6, float64(t[1])+1.6, crown, func(c rgb, _, _ float64) rgb { return c.scale(0.62) })
+	}
+	for _, t := range trees {
+		paintDisc(colours, float64(t[0]), float64(t[1]), crown, func(_ rgb, dx, dy float64) rgb {
+			// Lighter towards the light.
+			return leaves.scale(1 + 0.35*(-dx-dy)/(2*crown))
+		})
+	}
+
+	// The hearths: a warm glow at the middle of each placed hexagon.
+	for _, p := range l.Placed() {
+		hx := (p[0]-cx)/blocksPerPixel + Width/2
+		hy := (p[1]-cz)/blocksPerPixel + Height/2
+		const glow = 14 // pixels
+		paintDisc(colours, hx, hy, glow, func(c rgb, dx, dy float64) rgb {
+			d := math.Hypot(dx, dy) / glow
+			return mix(c, ember, 0.9*(1-d)*(1-d))
+		})
+		paintDisc(colours, hx, hy, 2.2, func(rgb, float64, float64) rgb { return rgb{1, 0.88, 0.6} })
+	}
+
+	// Mist over fogged land, and a darker edge round the picture.
+	for py := 0; py < Height; py++ {
+		for px := 0; px < Width; px++ {
+			col := mix(colours[py*Width+px], mistColour, cells[py*Width+px].mist*0.85)
+			col = mix(col, dusk, 0.12)
+			ex, ey := (float64(px)+0.5)/Width-0.5, (float64(py)+0.5)/Height-0.5
+			col = col.scale(1 - 0.55*math.Pow(ex*ex*1.6+ey*ey*1.6, 1.4))
+			img.SetRGBA(px, py, color.RGBA{channel(col.r), channel(col.g), channel(col.b), 255})
+		}
+	}
+	return img
+}
+
+// paintDisc changes the pixels within r of (x, y) by paint, which is given
+// the colour there and the pixel's place from the middle.
+func paintDisc(colours []rgb, x, y, r float64, paint func(c rgb, dx, dy float64) rgb) {
+	for py := int(math.Floor(y - r)); py <= int(math.Ceil(y+r)); py++ {
+		for px := int(math.Floor(x - r)); px <= int(math.Ceil(x+r)); px++ {
+			if px < 0 || py < 0 || px >= Width || py >= Height {
+				continue
+			}
+			dx, dy := float64(px)+0.5-x, float64(py)+0.5-y
+			if dx*dx+dy*dy <= r*r {
+				colours[py*Width+px] = paint(colours[py*Width+px], dx, dy)
+			}
+		}
+	}
+}
+
+func channel(v float64) uint8 {
+	return uint8(math.Min(1, math.Max(0, v))*255 + 0.5)
+}

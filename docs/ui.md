@@ -1429,8 +1429,10 @@ Code: `cmd/launcher/home.go`.
 - **Continue card** (544 wide at 1280): a picture, "CONTINUE", the YOUR
   WORLD tag, the chosen world's name, "Last played today, 5:40 PM" (from
   the newest save file of the world; "Not played yet" if none), and PLAY.
-  It grows with the window from 300 to 480 tall. There is no picture of a
-  world yet, so the dusk art stands in (open question 3 in #92).
+  It grows with the window from 300 to 480 tall. The picture is the
+  world's land from above, drawn from its seed (see "World pictures" in
+  [the launcher](launcher.md#world-pictures)); the dusk art stands in
+  until the world has a save.
 - **PLAY** (72 tall, copper, Cinzel with a play icon) opens the chosen
   world alone, as PLAY ALONE did. **Enter does the same**, unless Tab has
   put the ring on another button, which Enter then presses. While an
@@ -1504,7 +1506,8 @@ Code: `cmd/launcher/worldscreen.go`.
   while the game or the server runs, "Close the game and stop the server
   to choose another world.").
 - **Cards** 232x236, 16 apart, in as many columns as fit (at least two):
-  a picture 122 tall (the dusk art stands in), the name, "Last played …"
+  a picture 122 tall (the world's picture, or the dusk art before its
+  first save), the name, "Last played …"
   or "Not played yet", and a CHOSEN tag (with a 2 px gold outline) or
   "Press to choose". A press chooses the world.
 - **New world:** a dashed card with a plus, "New world" and "3 of 6

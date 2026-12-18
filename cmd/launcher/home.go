@@ -163,7 +163,7 @@ func (u *ui) drawHome(s status, enter bool) {
 	card := kit.Rect{X: x, Y: top, W: lw, H: ch}
 	k.Box(card, kit.Panel, kit.Border, kit.BorderWidth)
 	pic := kit.Rect{X: card.X + 1, Y: card.Y + 1, W: card.W - 2, H: ch - pictureBottom}
-	u.picture(pic)
+	u.picture(pic, u.world)
 	y := pic.Y + pic.H + 20
 	k.Label(card.X+24, y, "CONTINUE", kit.Small, kit.Strong, kit.Gold)
 	tag := "YOUR WORLD"
@@ -255,20 +255,31 @@ func (u *ui) hostFromHome() {
 	u.host("")
 }
 
-// picture draws the chosen world's picture. There is no picture of a
-// world yet, so the dusk backdrop stands in for it (open question 3 in
-// #92).
-func (u *ui) picture(r kit.Rect) {
+// picture draws a world's picture, drawn from its seed (see pictures.go).
+// Until there is one, the middle band of the dusk backdrop stands in for
+// it.
+func (u *ui) picture(r kit.Rect, id string) {
+	sc := u.kit.Scale()
+	dst := rl.NewRectangle(r.X*sc, r.Y*sc, r.W*sc, r.H*sc)
+	if t := u.pics.texture(u.dir, id, worldHome(u.dir, id)); t.ID != 0 {
+		// The middle of the picture, cut to the box's shape.
+		tw, th := float32(t.Width), float32(t.Height)
+		sw, sh := tw, tw*r.H/r.W
+		if sh > th {
+			sw, sh = th*r.W/r.H, th
+		}
+		rl.DrawTexturePro(t, rl.NewRectangle((tw-sw)/2, (th-sh)/2, sw, sh), dst, rl.Vector2{}, 0, rl.White)
+		return
+	}
 	if u.back.ID == 0 {
 		u.kit.Box(r, kit.Well, kit.Well, 0)
 		return
 	}
-	sc := u.kit.Scale()
 	tw, th := float32(u.back.Width), float32(u.back.Height)
 	// The middle band of the art, as wide as the box allows.
 	sh := tw * r.H / r.W
 	src := rl.NewRectangle(0, (th-sh)*0.6, tw, sh)
-	rl.DrawTexturePro(u.back, src, rl.NewRectangle(r.X*sc, r.Y*sc, r.W*sc, r.H*sc), rl.Vector2{}, 0, rl.White)
+	rl.DrawTexturePro(u.back, src, dst, rl.Vector2{}, 0, rl.White)
 }
 
 // joinRecent joins a server joined before, at once.
