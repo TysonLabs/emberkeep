@@ -94,6 +94,12 @@ func playingWhere(join string) where {
 // Sparring screen. The player's body stays while one is.
 func (g *game) inMenu() bool { return g.at.menu || g.menu.open || g.sparUI.open() }
 
+// aimedSkill says a skill is aimed in fighting mode.
+func (g *game) aimedSkill() bool {
+	_, n := g.fight.Aimed()
+	return g.mode == fighting && n != 0
+}
+
 // escape is what Esc does: it closes the innermost thing open, or opens
 // the menu.
 func (g *game) escape() {
@@ -116,6 +122,12 @@ func (g *game) escape() {
 		g.sparBack()
 	case g.at.menu:
 		g.closeMenu()
+	case g.aimedSkill():
+		// Esc cancels an aimed skill, as a right click does, with no
+		// cooldown spent (#284, skill-shot rules "Aiming"). The next Esc
+		// opens the menu.
+		g.fight.PutAway()
+		g.skillKey = skillKey{}
 	default:
 		// Opened again while it fades out, it fades in from where it is.
 		age := 0.0

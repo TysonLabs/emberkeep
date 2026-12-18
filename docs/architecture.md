@@ -219,24 +219,18 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - In third person the camera turns about a point 0.6 m above the eye and sits
   4.5 m behind it on the line of sight. The distance is fixed.
 - A reticule marks the middle of the screen in third person. That is where
-  the camera is aimed, which is not always where the character faces.
-- Third-person steering follows the usual rules of online role-playing
-  games. `view.Steer` holds them, and is unit tested:
-  - With no mouse button held, the cursor is free and the mouse turns nothing.
-  - The right button makes the mouse turn the character and the camera
-    together. Pressing it turns the character to where the camera looks.
-  - The left button alone makes the mouse turn only the camera. The angle
-    between camera and character is the camera's swing.
-  - Both buttons together run forward, except in fighting mode
-    (`Controls.LeftAttacks`): there a left press while the right button is
-    held attacks at once, the way the camera looks, and the body does not
-    run. A left button pressed first still turns only the camera.
-  - A and D turn the character at half a turn a second. With the right button
-    held they strafe. Q and E always strafe.
+  the camera is aimed, and where the player aims in both modes.
+- In third person the mouse is captured, as in first person, in build mode
+  (#280) and fighting mode (#284), until Tab frees it. Captured, it turns
+  the character and the camera together, so the camera stays straight
+  behind the character; there is no camera swing any more. `view.Steer`
+  holds the steering, and is unit tested; the game passes "the mouse is
+  captured" as its right button (`lockedSteering`):
+  - Captured: the mouse turns the character and the camera together, and
+    A and D strafe.
+  - With the mouse free, the mouse turns nothing and A and D turn the
+    character at half a turn a second. Q and E always strafe.
 - Movement keys follow the character's heading, not the camera's.
-- The camera keeps its swing. It never moves back behind the character by
-  itself, also while the character walks. Pressing the right button sets the
-  swing to zero by turning the character.
 - First person and the fly camera keep ordinary mouse-look, with Tab to free
   the cursor.
 - Switching view, or coming back from flying, turns the character to face
@@ -436,8 +430,7 @@ dependency. The client calls them.
 - `view.Pick` finds the block a line points at, and the empty cell just
   before it, where a new block would go. It walks every cell on the line, the
   same way the camera does. Water is looked through. Leaves are not.
-- `view.ScreenRay` gives the line of sight through any point on the screen,
-  for aiming with the cursor.
+- `view.ScreenRay` gives the line of sight through any point on the screen.
 - The server edits groups: cubes of 1, 2 or 4 blocks a side, lined up on a
   grid from the world's origin (`build.Group`), as `proto.Place` and
   `proto.Break` ask.
@@ -469,9 +462,9 @@ In the client:
   `IsMouseButtonPressed`, and on macOS also an AppKit event monitor
   (`clicks_darwin.go`), because there a click pressed and let go between two
   frames is otherwise lost.
-- In third person in fighting mode the cursor aims, and only a click acts
-  (`view.Tap`): a press held longer than 0.3 s, or dragged more than 6
-  pixels, turns the view and does nothing else.
+- Fighting mode reads presses the same way (#284): with the mouse captured
+  a press of the attack button swings at once (`fightButtons`), in every
+  view. There is no tap rule.
 - Reach is 12 blocks from the eye to the nearest part of the block
   (`view.Near`), also in third person, where the line starts at the camera.
 - The body's box is passed to `build.Place` as a keep-out box.

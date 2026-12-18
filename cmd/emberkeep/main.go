@@ -118,6 +118,7 @@ func main() {
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	brushFlag := flag.Int("brush", build.DefaultSize, "with -demo: the brush size the build preview shows, 1, 2 or 4")
+	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as after Tab, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
 	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges) or Settings (settings)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
@@ -213,6 +214,14 @@ func main() {
 	if _, err := fmt.Sscanf(*aimFlag, "%g,%g", &demoAim[0], &demoAim[1]); err != nil || !(math.Abs(demoAim[0]) <= 1 && math.Abs(demoAim[1]) <= 1) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -point must be x,y, each from -1 to 1")
 		os.Exit(2)
+	}
+	if *pointerFlag != "" {
+		var at [2]float32
+		if _, err := fmt.Sscanf(*pointerFlag, "%g,%g", &at[0], &at[1]); err != nil || !(at[0] >= 0 && at[1] >= 0) {
+			fmt.Fprintln(os.Stderr, "emberkeep: -pointer must be x,y, in pixels")
+			os.Exit(2)
+		}
+		freePointer = &at
 	}
 	showPlot = *plotFlag
 	if *players < 1 || *players > worldgen.MaxPlayers {
@@ -321,9 +330,6 @@ type game struct {
 	keepAt   string
 
 	third bool // on foot: look from behind the player, not through their eyes
-	// swing is how far the third-person camera has been turned away from
-	// straight behind the character, in radians. Positive is to the right.
-	swing float64
 
 	clock    physics.Clock
 	from, to [3]float64 // the eye before and after the latest tick
@@ -374,8 +380,8 @@ type game struct {
 	entered int
 
 	slot int // the chosen hotbar slot
-	// onSlot is 1 + the slot of the bar in use the pointer was on when the
-	// last press began, or 0 for none. A click there picks the slot (or
+	// onSlot is 1 + the slot of the bar in use the free pointer was on when
+	// the last press began, or 0 for none. A click there picks the slot (or
 	// aims its skill) and does nothing in the world. See issue #81.
 	onSlot int
 	// refused is a press of a waiting skill being shown. See issue #83.
@@ -385,9 +391,11 @@ type game struct {
 	// the Sparring screen that is open.
 	spar   *sparring
 	sparUI sparUI
-	brush  int         // the brush size, in blocks
-	target target      // what the player is aiming at
-	taps   [2]view.Tap // clicks of the left and right buttons, in third person in fighting mode
+	brush  int    // the brush size, in blocks
+	target target // what the player is aiming at
+	// skillKey is the skill key held since it aimed its skill: letting it
+	// go after a hold fires the skill (fight.go, #284).
+	skillKey skillKey
 	// hold repeats a held button's edits in build mode, for the left and
 	// right buttons (buildinput.go).
 	hold [2]holdRepeat
@@ -397,8 +405,7 @@ type game struct {
 	// changingMode is set until both mouse buttons have been released after
 	// a mode change, so one press cannot act in both modes.
 	changingMode bool
-	mouse        [2]float64 // this frame's mouse movement while captured, in pixels
-	chip         bool       // C is held: the left button knocks pieces off and does not break whole blocks
+	chip         bool // C is held: the left button knocks pieces off and does not break whole blocks
 
 	// The line of the last aim: from the camera, through the reticule or
 	// the cursor.
@@ -495,7 +502,7 @@ func (g *game) toggleFlying() {
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
 	g.clock = physics.Clock{}
-	g.facing, g.swing, g.turned, g.bodyAim = g.cam.Yaw, 0, float64(g.cam.Yaw), float64(g.cam.Yaw)
+	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
 }
 
 // changeLand adopts a new layout after it has rewritten the world. Ground
@@ -515,7 +522,7 @@ func (g *game) changeLand(next worldgen.Land) {
 // turns to face the way the camera looks.
 func (g *game) toggleThird() {
 	g.third = !g.third
-	g.facing, g.swing, g.turned, g.bodyAim = g.cam.Yaw, 0, float64(g.cam.Yaw), float64(g.cam.Yaw)
+	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
 }
 
 // aim puts the camera where this frame is seen from. On foot that is the
@@ -617,19 +624,15 @@ func (g *game) lightFigure(dt float32) {
 	g.sun += (share - g.sun) * min(1, sunFollow*dt)
 }
 
-// update applies one frame of keyboard and mouse input.
 // wantsMouse reports whether the cursor should be hidden and the mouse turn
-// the view. In third person that is while a mouse button is held. Otherwise
-// it is the player's choice, toggled with a key.
+// the view: the player's choice, toggled with Tab, and never with a menu
+// open. Build mode (#280) and fighting mode (#284) aim from the middle of
+// the screen in third person too, so the mouse is captured there as in
+// first person, until Tab frees it.
 func (g *game) wantsMouse(toggled bool) bool {
 	if g.inMenu() {
 		return false // a menu is used with the pointer
 	}
-	if g.third && !g.flying && g.mode == fighting {
-		return g.controls(false).MouseCaptured
-	}
-	// Build mode aims from the middle of the screen in third person too
-	// (#280): the mouse is captured, as in first person, until Tab frees it.
 	return toggled
 }
 
@@ -642,7 +645,7 @@ func (g *game) controlHelp() string {
 		if g.mode == building {
 			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Tab free the mouse   Esc menu"
 		}
-		return "Esc menu   Hold right mouse turn   Hold left mouse look round   Both run (fighting: right held, left click attacks)   W S walk   A D turn   Q E sidestep   Space jump   Ctrl sprint   Shift roll   V first person   F fly"
+		return "Mouse turn   Left attack   1-8 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Tab free the mouse   Esc menu"
 	}
 	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc menu"
 }
@@ -651,26 +654,21 @@ func (g *game) controlHelp() string {
 // the mouse turns the view.
 func (g *game) controls(captured bool) view.Steering {
 	c := view.Controls{
-		Forward:     float64(axis(rl.KeyW, rl.KeyS)),
-		Turn:        float64(axis(rl.KeyD, rl.KeyA)),
-		Strafe:      float64(axis(rl.KeyE, rl.KeyQ)),
-		LeftButton:  rl.IsMouseButtonDown(rl.MouseButtonLeft),
-		RightButton: rl.IsMouseButtonDown(rl.MouseButtonRight),
-		LeftAttacks: g.mode == fighting,
+		Forward: float64(axis(rl.KeyW, rl.KeyS)),
+		Turn:    float64(axis(rl.KeyD, rl.KeyA)),
+		Strafe:  float64(axis(rl.KeyE, rl.KeyQ)),
 	}
-	return view.Steer(buildSteering(c, g.mode, captured))
+	return view.Steer(lockedSteering(c, captured))
 }
 
-// buildSteering gives the controls as build mode reads them in third
-// person (#280). The buttons break and place, so they steer nothing. While
-// the mouse is captured it turns the character and the camera together, as
-// the right button does in fighting mode: the character faces where the
-// player aims, and A and D step to the side. With the mouse free, A and D
-// turn. Fighting mode keeps the controls as they are.
-func buildSteering(c view.Controls, m mode, captured bool) view.Controls {
-	if m == building {
-		c.LeftButton, c.RightButton = false, captured
-	}
+// lockedSteering gives the controls as third person reads them in both
+// modes: build mode since #280, fighting mode since #284. The buttons
+// break and place, or attack and cancel, so they steer nothing. While the
+// mouse is captured it turns the character and the camera together: the
+// character faces where the player aims, and A and D step to the side.
+// With the mouse free, A and D turn.
+func lockedSteering(c view.Controls, captured bool) view.Controls {
+	c.LeftButton, c.RightButton = false, captured
 	return c
 }
 
@@ -698,14 +696,10 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	// Work is paused while the land loads, but a button released during that
 	// pause must still end the hold-off created by a mode change.
 	g.modeButtons(rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight))
-	var turn float32 // this frame's mouse turn, in radians
-	g.mouse = [2]float64{}
 	if captured {
 		d := rl.GetMouseDelta()
 		d.X, d.Y = view.MouseDelta(wasCaptured, d.X, d.Y)
-		g.mouse = [2]float64{float64(d.X), float64(d.Y)}
-		turn = d.X * mouseSpeed
-		g.cam.Look(turn, -d.Y*mouseSpeed)
+		g.cam.Look(d.X*mouseSpeed, -d.Y*mouseSpeed)
 	}
 	forward, right := axis(rl.KeyW, rl.KeyS), axis(rl.KeyD, rl.KeyA)
 	fast := rl.IsKeyDown(rl.KeyLeftControl)
@@ -724,25 +718,15 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	if g.third {
 		st := g.controls(captured)
 		forward, right = float32(st.Forward), float32(st.Right)
-		g.aiml.camera = st.MouseTurnsCharacter // the aim follows the camera
-		switch {
-		case st.MouseTurnsCharacter:
-			// The character faces where the camera looks, at once.
-			g.swing = 0
-		case captured:
-			// Only the camera turned: it swings round the character.
-			g.swing = view.Wrap(g.swing + float64(turn))
-		}
-		// The turn keys turn the character and the camera together. The
-		// camera keeps whatever swing it was given: it never moves back
-		// behind the character by itself.
+		// The mouse, while it is captured, and the turn keys, while it is
+		// free, turn the character and the camera together (#280, #284):
+		// the camera stays straight behind the character.
 		g.cam.Look(float32(st.KeyTurn)*keyTurnSpeed*dt, 0)
-	} else {
-		g.swing = 0
+		g.aimFromCamera() // the aim is the camera's way (#284)
 	}
 	g.moveCancel([2]float64{float64(forward), float64(right)})
-	turnedBy := g.cam.Yaw - float32(g.swing) - g.facing
-	g.facing = g.cam.Yaw - float32(g.swing)
+	turnedBy := g.cam.Yaw - g.facing
+	g.facing = g.cam.Yaw
 
 	// The body moves in fixed ticks. The view is drawn part of the way
 	// between the last two, so it is smooth at any frame rate.
@@ -961,15 +945,6 @@ func (g *game) lookAt(x, y, aspect float64) target {
 // in danger orange, in blocks: 2 m.
 const farShown = 4.0
 
-// aimAtPointer aims at what is under the cursor, given in pixels on a screen
-// of a size. It is also called just before the cursor is hidden, so a click
-// acts on where the press began, also when the mouse moved since the last
-// frame.
-func (g *game) aimAtPointer(x, y, width, height float64) {
-	g.target = g.lookAt(x/width*2-1, 1-y/height*2, width/height)
-	g.aimAtGround() // the aim of fighting mode (#235)
-}
-
 // body is the space the player's body fills, which nothing may be built in.
 func (g *game) body() build.Box {
 	p := g.player.Pos
@@ -1019,14 +994,7 @@ func (g *game) reachable() bool {
 // that block.
 func (g *game) work(sc *scene, captured bool, dt float32) {
 	if g.mode == fighting {
-		if g.third && !g.flying && !captured {
-			// The aim follows the free cursor's ray, also when only the
-			// camera or the body moved (#271).
-			m := rl.GetMousePosition()
-			g.aimFromCursor(float64(m.X), float64(m.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()),
-				sc.slotUnder(m, fighting, g.fightSlots()) < 0)
-		}
-		g.fightWork(captured, dt)
+		g.fightWork(sc, captured, dt)
 		return
 	}
 	for i := range build.Palette {
@@ -1306,6 +1274,10 @@ func showHits(g *game) {
 // chipDemo makes -demo also chip the wall and the ground.
 var chipDemo bool
 
+// freePointer is the -pointer flag: where a screenshot puts the free
+// pointer, or nil.
+var freePointer *[2]float32
+
 // demoBrush and demoAim are the brush and the point of the screen a -demo
 // picture's build preview shows (#280).
 var (
@@ -1525,9 +1497,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			// While the game menu is open, the keys are the menu's.
 			free := !g.menu.open
-			// In third person in fighting mode the buttons capture the
-			// mouse, and Tab has nothing to free.
-			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) && !(g.third && !g.flying && g.mode == fighting) {
+			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) {
 				toggled = !toggled
 			}
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
@@ -1553,8 +1523,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			win.FollowFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter))))
 			if rl.IsKeyPressed(rl.KeyB) && !g.inMenu() && !g.busy() {
-				if g.changeMode(); g.mode == building {
-					toggled = true // build mode aims with the captured mouse (#280)
+				was := g.mode
+				if g.changeMode(); g.mode == building || (g.mode != was && g.third) {
+					// Build mode (#280), and fighting mode in third person
+					// (#284), aim with the captured mouse.
+					toggled = true
 				}
 			}
 			if want := g.wantsMouse(toggled); want != captured {
@@ -1562,26 +1535,16 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if captured {
 					pointer = rl.GetMousePosition()
 					g.onSlot = 0
-					switch {
-					case g.third && !g.flying && g.mode == building:
-						// Build mode aims from the middle of the screen: the
-						// cursor comes back there when it is freed (#280).
+					if g.third && !g.flying {
+						// Both modes aim from the middle of the screen: the
+						// cursor comes back there when it is freed (#280, #284).
 						pointer = rl.NewVector2(float32(rl.GetScreenWidth())/2, float32(rl.GetScreenHeight())/2)
-					case g.third && !g.flying:
-						g.onSlot = 1 + sc.slotUnder(pointer, g.mode, g.fightSlots())
-						if loading.done() {
-							g.aimAtPointer(float64(pointer.X), float64(pointer.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()))
-						}
 					}
 					rl.DisableCursor()
 				} else {
 					rl.EnableCursor()
 					if g.third && !g.flying {
-						// Aiming is with the cursor: put it back where it was,
-						// and aim from it in the view as it is now (#271).
 						rl.SetMousePosition(int(pointer.X), int(pointer.Y))
-						onWorld := loading.done() && sc.slotUnder(pointer, g.mode, g.fightSlots()) < 0
-						g.aimFromCursor(float64(pointer.X), float64(pointer.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()), onWorld)
 					}
 				}
 			}
@@ -1679,6 +1642,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			benchPath(&g.cam, flown)
 		}
 
+		if screenshot != "" && freePointer != nil {
+			rl.SetMousePosition(int(freePointer[0]), int(freePointer[1]))
+		}
 		rl.BeginDrawing()
 		// The reticule marks the middle of the screen. A plain first-person
 		// screenshot leaves it out, so the picture is of the valley alone.
@@ -1809,7 +1775,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		tools = strings.Replace(tools, "B brush size", "R brush size", 1) + "   B fighting mode"
 		if g.mode == fighting {
-			tools = "Left click swing   1 aim the shield slam: left click uses it, right click cancels   B build mode"
+			tools = "Left click swing   1 aim the shield slam (hold 1 and let go to use it): left click uses it, right click or Esc cancels   B build mode"
 		}
 		if !loading.done() {
 			tools = "Building and fighting start when the land has loaded"

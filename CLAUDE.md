@@ -21,7 +21,9 @@ game design, the architecture decisions, and the roadmap.
   and show the hotbar and the build preview: it runs the same edit and re-mesh code as a click.
   With `-demo`, `-brush 1|2|4` sets the brush the preview shows and `-point X,Y` (each -1 to 1)
   aims it at another point of the screen, for example `-point 0,-0.55` with `-third` for a place
-  refused because the character stands there. Add
+  refused because the character stands there. `-pointer X,Y` (pixels, with `-third`) shows the
+  mouse freed by Tab with the pointer there, for example `-fight -pointer 640,648` for a hovered
+  slot of the fighting bar (#284: third-person fighting mode captures the mouse in play). Add
   `-pose run -orbit 120` (with `-third`) to check the character: `-pose`
   takes stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread
   (or the relaxed rest of #270: build idle, build run, fight idle, fight run and the others),

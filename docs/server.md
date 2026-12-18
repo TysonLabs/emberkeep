@@ -67,8 +67,8 @@ clock. The server still judges a blow from where the player stands at
 the hit, facing the yaw of its `Strike`. 0.5.4 needs every game and
 server to update. Protocol 6 (#235) added the combo step to `Strike`
 and `Blow`, and the aim to `Moved` and `Player`: the server stores the
-aim and passes it on. In fighting mode in third person it is the point
-under the player's cursor, and otherwise the way the body faces; other
+aim and passes it on. In fighting mode in third person it is the way
+the player's camera looks (#284), and otherwise the way the body faces; other
 games turn that player's upper body toward it. Protocol 5 added the seed that makes every game show the
 same debris from a blow, and the carving of the training grounds' floor
 (`Carved` and `Healed`), and the dodge roll that cancels a blow before

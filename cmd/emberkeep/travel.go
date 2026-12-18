@@ -14,7 +14,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
-	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -111,8 +110,8 @@ func (g *game) closeMenu() {
 // settle readies play after a menu: the click that closed the menu is not
 // also a blow or a block.
 func (g *game) settle() {
-	g.taps = [2]view.Tap{}
 	g.hold = [2]holdRepeat{}
+	g.skillKey = skillKey{}
 	g.changingMode = true
 }
 
