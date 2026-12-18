@@ -228,6 +228,10 @@ func (g *game) learnBlueprint(e proto.Blueprint) {
 	if e.Slot < 0 || e.Slot >= build.Slots {
 		return
 	}
+	if len(e.Data) == 0 {
+		g.blueprints[e.Slot] = nil
+		return
+	}
 	shape, err := build.ReadBlueprint(e.Data)
 	if err != nil {
 		glog.Printf("the server sent blueprint %d that does not read: %v", e.Slot, err)

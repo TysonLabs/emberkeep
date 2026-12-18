@@ -148,6 +148,11 @@ func (g *game) drawSaveRow(k *ui.Kit, x, y, wide float32) float32 {
 // saveBlueprint asks the server to keep the workshop's build in a slot,
 // and says what that does: an empty workshop empties the slot.
 func (g *game) saveBlueprint(slot int) {
+	// Input runs before server events are heard each frame. Do not leave the
+	// old shape usable while the server replaces it: a stamp in that gap
+	// could put the old shape in the game's world while the server stamps the
+	// new one (or none). The Blueprint answer fills the slot again.
+	g.blueprints[slot] = nil
 	g.tell(proto.SaveBlueprint{Slot: slot})
 	if build.TakeBlueprint(g.valley, workshop.Chunk) == nil {
 		g.say(fmt.Sprintf("The workshop is empty: blueprint %d is emptied", slot+1))

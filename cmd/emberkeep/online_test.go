@@ -1,11 +1,11 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"math"
 	"testing"
 
-	"errors"
-	"fmt"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -13,6 +13,35 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
+
+func TestBlueprintEventEmptiesTheSlot(t *testing.T) {
+	w := new(world.World)
+	w.Set(1, 1, 1, world.Brick)
+	g := new(game)
+	g.learnBlueprint(proto.Blueprint{Slot: 3, Data: w.AppendChunk(nil, 0, 0, 0)})
+	if g.blueprints[3] == nil {
+		t.Fatal("a filled blueprint event left the slot empty")
+	}
+	g.learnBlueprint(proto.Blueprint{Slot: 3})
+	if g.blueprints[3] != nil {
+		t.Fatal("an empty blueprint event left the old blueprint in the slot")
+	}
+}
+
+func TestSavingBlueprintHidesTheOldShapeUntilTheAnswer(t *testing.T) {
+	w := new(world.World)
+	w.Set(1, 1, 1, world.Brick)
+	link := new(said)
+	g := &game{valley: new(world.World), link: link}
+	g.learnBlueprint(proto.Blueprint{Slot: 3, Data: w.AppendChunk(nil, 0, 0, 0)})
+	g.saveBlueprint(3)
+	if g.blueprints[3] != nil {
+		t.Fatal("the old blueprint remained usable while its replacement was pending")
+	}
+	if len(link.asked) != 1 || link.asked[0] != (proto.SaveBlueprint{Slot: 3}) {
+		t.Fatalf("saving asked %#v", link.asked)
+	}
+}
 
 // said keeps what a game asks a server, for a test.
 type said struct {

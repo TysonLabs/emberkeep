@@ -59,9 +59,9 @@ server runs and is not saved.
 **Blueprints.** A player saves the workshop's build to one of 8 blueprint
 slots, and places copies of it with the Blueprint brush, on their own land
 or in the workshop. A copy is placed like any place: only into empty cells
-the player may change, never into a body. It can be turned in quarter
-turns. Blueprints are kept with the world, per player. Not decided yet:
-whether blueprints can be shared with friends, and names for them.
+the player may change, never a firm block into a body. It can be turned in
+quarter turns. Blueprints are kept with the world, per player. Not decided
+yet: whether blueprints can be shared with friends, and names for them.
 
 **Every arrival fades in** (design answer on #84). When the player comes
 into the training grounds or back home, the screen goes black while the

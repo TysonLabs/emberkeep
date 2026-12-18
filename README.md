@@ -10,8 +10,9 @@ cross the ice to take the Heartfire back.
 ## Status
 
 Early development. You can walk, jump, swim and fly across generated land in
-hexagons, and break and place blocks. What you build is not saved yet, and
-there is nothing to fight. See the [roadmap](docs/roadmap.md) for what comes
+hexagons, and break and place blocks. Blocks on your land and blueprints you
+save from your workshop are kept with the world; the workshop itself is not.
+There is nothing to fight. See the [roadmap](docs/roadmap.md) for what comes
 next.
 
 ![A brick wall with a plank top and two windows, built on the player's own land, with the build bar below](docs/images/milestone-3b.png)
@@ -392,8 +393,9 @@ it on your land as many times as you like.
    a quarter turn.
 4. Right mouse places the copy. Like any place, it fills only empty
    cells on your own land, keeps the blocks already there, and puts no
-   block where anyone stands. Small cubes are copied too, and turn with
-   their block.
+   solid block where anyone stands. Small cubes are copied too, and turn
+   with their block; a block made from only a few small cubes does not stop
+   a body.
 
 - Blueprints are saved with the world, for each player.
 - You can place a blueprint in your workshop too, to build with copies.
