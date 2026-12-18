@@ -222,6 +222,20 @@ func (g *game) tell(r proto.Request) {
 
 // hear takes what the server has said. It returns the chunks to draw
 // again, which is none if the game's copy of the world already agreed.
+// learnBlueprint keeps what the server says a blueprint slot now holds.
+// Its bytes are read at once: they may be part of a message.
+func (g *game) learnBlueprint(e proto.Blueprint) {
+	if e.Slot < 0 || e.Slot >= build.Slots {
+		return
+	}
+	shape, err := build.ReadBlueprint(e.Data)
+	if err != nil {
+		glog.Printf("the server sent blueprint %d that does not read: %v", e.Slot, err)
+		return
+	}
+	g.blueprints[e.Slot] = shape
+}
+
 func (g *game) hear(events []proto.Event) [][3]int {
 	var (
 		named   [][3]int
@@ -233,6 +247,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.sclock.hear(g.now(), t)
 		}
 		switch e := e.(type) {
+		case proto.Blueprint:
+			g.learnBlueprint(e)
 		case proto.Chunk:
 			if g.arrives(e) {
 				continue // a chunk of a world that is still coming

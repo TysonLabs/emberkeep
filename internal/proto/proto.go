@@ -15,8 +15,8 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // Blow, Carved and Healed, and Roll and BlowCancelled. Version 6 (#235)
 // added Combo to Strike and Blow, and Aim to Moved and Player. Version 7
 // (#243) added the finisher as combo step 2, and At to Strike and Blow.
-// Version 8 added PlacePiece and BreakPiece, the Tiny brush, and the
-// Workshop world.
+// Version 8 added PlacePiece and BreakPiece, the Tiny brush, the
+// Workshop world, and blueprints: SaveBlueprint, Stamp and Blueprint.
 const Version = 8
 
 const (
@@ -67,6 +67,24 @@ type PlacePiece struct {
 // brush. Cell and Sub are as for PlacePiece.
 type BreakPiece struct {
 	Cell, Sub [3]int
+}
+
+// SaveBlueprint asks to keep what is built in the player's workshop as
+// the blueprint in Slot, 0 to build.Slots-1, in place of the one there
+// (protocol 8). An empty workshop empties the slot. It is asked in the
+// workshop only.
+type SaveBlueprint struct {
+	Slot int
+}
+
+// Stamp asks to place a copy of the player's blueprint in Slot at At,
+// turned Turn quarter turns about the vertical (protocol 8): see
+// build.Stamp for where At is in the copy. It fills only the empty cells
+// the player may change, as Place does.
+type Stamp struct {
+	Slot int
+	At   [3]int
+	Turn int
 }
 
 // Chip asks to knock small pieces off whatever a ray first meets: from
@@ -168,17 +186,19 @@ const (
 	SparReach    = 3.0
 )
 
-func (Spar) request()       {}
-func (Travel) request()     {}
-func (Break) request()      {}
-func (Place) request()      {}
-func (Chip) request()       {}
-func (PlacePiece) request() {}
-func (BreakPiece) request() {}
-func (Moved) request()      {}
-func (Stance) request()     {}
-func (Strike) request()     {}
-func (Roll) request()       {}
+func (Spar) request()          {}
+func (Travel) request()        {}
+func (Break) request()         {}
+func (Place) request()         {}
+func (Chip) request()          {}
+func (PlacePiece) request()    {}
+func (SaveBlueprint) request() {}
+func (Stamp) request()         {}
+func (BreakPiece) request()    {}
+func (Moved) request()         {}
+func (Stance) request()        {}
+func (Strike) request()        {}
+func (Roll) request()          {}
 
 // Event is something a server tells a client.
 type Event interface{ event() }
@@ -271,6 +291,15 @@ type Hurt struct {
 	By     int // the player whose blow it was
 	Harm   int // the health it took
 	Health int // the thing's health after it
+}
+
+// Blueprint tells a player what their blueprint in Slot is now
+// (protocol 8): a chunk's bytes as world.AppendChunk writes them, or none
+// for an empty slot. A player is told each blueprint they have when they
+// join, and a slot again when they save to it.
+type Blueprint struct {
+	Slot int
+	Data []byte
 }
 
 // Entered says that the player is now in another world of the server.
@@ -506,6 +535,7 @@ func (Vitals) event()        {}
 func (Dodged) event()        {}
 func (Embers) event()        {}
 func (Entered) event()       {}
+func (Blueprint) event()     {}
 func (Welcome) event()       {}
 func (Chunk) event()         {}
 func (Player) event()        {}

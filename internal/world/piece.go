@@ -87,3 +87,40 @@ func (w *World) Firm(x, y, z int) bool {
 	p := w.PartAt(x, y, z)
 	return p == nil || 2*p.Left() >= AllPieces
 }
+
+// PutPieces makes the block at (x, y, z) a block of type b holding the
+// pieces for which has reports true: a whole block when it holds them all,
+// and air when it holds none. A type that cannot hold pieces (water) is put
+// whole when has is true for any piece. It reports false, and changes
+// nothing, outside the world or for a type that is not known.
+func (w *World) PutPieces(x, y, z int, b BlockID, has func(sx, sy, sz int) bool) bool {
+	if !InWorld(x, y, z) || !b.Known() {
+		return false
+	}
+	p := new(Part)
+	for sy := 0; sy < Parts; sy++ {
+		for sz := 0; sz < Parts; sz++ {
+			for sx := 0; sx < Parts; sx++ {
+				if has(sx, sy, sz) {
+					i, bit := partIndex(sx, sy, sz)
+					p.bits[i] |= bit
+					p.left++
+				}
+			}
+		}
+	}
+	switch {
+	case p.left == 0:
+		w.Set(x, y, z, Air)
+	case p.left == AllPieces || !b.Opaque():
+		w.Set(x, y, z, b)
+	default:
+		w.Set(x, y, z, b) // also forgets any grid
+		if w.parts == nil {
+			w.parts = make(map[[3]int32]*Part)
+		}
+		w.parts[[3]int32{int32(x), int32(y), int32(z)}] = p
+		w.parted[chunkIndex(x, y, z)]++
+	}
+	return true
+}

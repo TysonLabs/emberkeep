@@ -140,8 +140,8 @@ var Palette = []world.BlockID{
 // DefaultSize is the brush a player starts with: 2 blocks, which is 1 m.
 const DefaultSize = 2
 
-// NextSize steps through the brush sizes: 2, then 4, then 1, then Tiny,
-// then 2 again. Any other size gives DefaultSize.
+// NextSize steps through the brushes: 2, then 4, then 1, then Tiny, then
+// Blueprint, then 2 again. Any other size gives DefaultSize.
 func NextSize(size int) int {
 	switch size {
 	case 2:
@@ -150,6 +150,8 @@ func NextSize(size int) int {
 		return 1
 	case 1:
 		return Tiny
+	case Tiny:
+		return Blueprint
 	default:
 		return DefaultSize
 	}

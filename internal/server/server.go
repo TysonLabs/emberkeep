@@ -66,6 +66,11 @@ type player struct {
 	left    [3]float64 // away from the land: where they stood on it
 	leftYaw float64
 
+	// blueprints are the player's saved builds, by slot: a chunk's bytes,
+	// or nil for an empty slot. shapes are the same, read (blueprint.go).
+	blueprints [build.Slots][]byte
+	shapes     [build.Slots]*build.Shape
+
 	// In a sparring run (spar.go): health, and whether the player is
 	// down, from when and until when; the time until which they cannot be
 	// hurt after getting up; and whether the server waits for their game
@@ -236,6 +241,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	for _, c := range stored {
 		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 	}
+	p.out = p.toldBlueprints(p.out)
 	p.fighting, p.blows = false, nil
 	p.resetVitals()
 	s.meet(p)
@@ -374,6 +380,18 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			}
 			return 0
 		}
+	case proto.SaveBlueprint:
+		s.saveBlueprint(p, r.Slot)
+		return 0
+	case proto.Stamp:
+		if !building || r.Slot < 0 || r.Slot >= build.Slots || p.shapes[r.Slot] == nil {
+			return 0
+		}
+		shape := p.shapes[r.Slot]
+		e = build.Stamp(w, shape, r.At, r.Turn, may, s.bodies(p.in)...)
+		// The game stamped its own copy first and may have thought more
+		// was allowed: tell it how the whole of the stamp's place is now.
+		defer s.resendStamp(p, w, shape, r.At, r.Turn)
 	case proto.Chip:
 		if !finite(r.From[0], r.From[1], r.From[2], r.Dir[0], r.Dir[1], r.Dir[2], r.Reach, r.Radius) || r.Reach > MaxReach {
 			return 0

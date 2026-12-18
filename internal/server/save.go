@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -19,7 +20,9 @@ import (
 // A saved world is one file: a line that names it, then, packed with gzip:
 //
 //	the form (a number), the seed, how many hexagons of land there are
-//	each player: key, name, where they stand, the way they face
+//	each player: key, name, where they stand, the way they face, and
+//	(form 2) how many blueprints they have, then each: its slot and its
+//	bytes as world.AppendChunk writes them
 //	each chunk that is not all air: where it is, and its blocks as
 //	world.AppendChunk writes them
 //
@@ -28,7 +31,7 @@ import (
 
 const (
 	saveMagic = "EMBERKEEP-WORLD\n"
-	saveForm  = 1
+	saveForm  = 2 // form 1 has no blueprints; it is still read
 	// maxSavedChunk is the most bytes one chunk may take in a file. It is
 	// more than a chunk with every block parted.
 	maxSavedChunk = 4 << 20
@@ -39,10 +42,11 @@ var ErrSave = errors.New("server: not a saved world")
 
 // savedPlayer is a player as a saved world holds them.
 type savedPlayer struct {
-	key  [32]byte
-	name string
-	pos  [3]float64
-	yaw  float64
+	key        [32]byte
+	name       string
+	pos        [3]float64
+	yaw        float64
+	blueprints [build.Slots][]byte // never changed once made, so shared
 }
 
 // Snapshot is a world at one moment, ready to be written. Taking it is
@@ -64,7 +68,7 @@ func (s *Server) Snapshot() *Snapshot {
 	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, at: s.world.StoredChunks()}
 	for _, p := range s.players {
 		pos, yaw := p.onLand()
-		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw})
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendChunk(nil, c[0], c[1], c[2]))
@@ -96,6 +100,20 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 			real(v)
 		}
 		real(p.yaw)
+		filled := 0
+		for _, data := range p.blueprints {
+			if data != nil {
+				filled++
+			}
+		}
+		num(uint64(filled))
+		for slot, data := range p.blueprints {
+			if data != nil {
+				num(uint64(slot))
+				num(uint64(len(data)))
+				b.Write(data)
+			}
+		}
 	}
 	num(uint64(len(n.at)))
 	for i, c := range n.at {
@@ -165,8 +183,9 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 		}
 		return v
 	}
-	if form := num(math.MaxUint32); failed == nil && form != saveForm {
-		return bad("it is form %d, and this server reads form %d", form, saveForm)
+	form := num(math.MaxUint32)
+	if failed == nil && (form < 1 || form > saveForm) {
+		return bad("it is form %d, and this server reads forms 1 to %d", form, saveForm)
 	}
 	seed := uint32(num(math.MaxUint32))
 	hexes := int(num(worldgen.MaxPlayers))
@@ -182,6 +201,20 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 		name, ok := CleanName(raw)
 		p.pos = [3]float64{real(), real(), real()}
 		p.yaw = real()
+		if form >= 2 {
+			filled := int(num(build.Slots))
+			for j := 0; j < filled && failed == nil; j++ {
+				slot := int(num(build.Slots - 1))
+				data := bytes(num(maxSavedChunk))
+				switch {
+				case failed != nil:
+				case p.blueprints[slot] != nil:
+					failed = fmt.Errorf("player %d has blueprint %d twice", p.number, slot)
+				case !p.setBlueprint(slot, data):
+					failed = fmt.Errorf("player %d's blueprint %d is not one", p.number, slot)
+				}
+			}
+		}
 		switch {
 		case failed != nil:
 		case !ok || name != raw:
@@ -291,8 +324,8 @@ func ReadLand(r io.Reader) (worldgen.Land, error) {
 	switch {
 	case err1 != nil || err2 != nil || err3 != nil:
 		return bad("its first numbers are missing")
-	case form != saveForm:
-		return bad(fmt.Sprintf("it is form %d, and this reads form %d", form, saveForm))
+	case form < 1 || form > saveForm:
+		return bad(fmt.Sprintf("it is form %d, and this reads forms 1 to %d", form, saveForm))
 	case seed > math.MaxUint32 || hexes < 1 || hexes > worldgen.MaxPlayers:
 		return bad("its first numbers are wrong")
 	}

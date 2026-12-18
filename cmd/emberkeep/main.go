@@ -393,8 +393,12 @@ type game struct {
 	// the Sparring screen that is open.
 	spar   *sparring
 	sparUI sparUI
-	brush  int    // the brush size, in blocks
-	target target // what the player is aiming at
+	brush  int // the brush size, in blocks, or build.Tiny or build.Blueprint
+	// blueprints are the player's saved builds, by slot, as the server
+	// said; chosenPlan is the chosen slot, and turn its quarter turns.
+	blueprints       [build.Slots]*build.Shape
+	chosenPlan, turn int
+	target           target // what the player is aiming at
 	// skillKey is the skill key held since it aimed its skill: letting it
 	// go after a hold fires the skill (fight.go, #284).
 	skillKey skillKey
@@ -1024,26 +1028,35 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		g.fightWork(sc, captured, dt)
 		return
 	}
+	// With the Blueprint brush the bar holds blueprints, and the keys and
+	// the wheel choose one of them.
+	slot := &g.slot
+	if g.brush == build.Blueprint {
+		slot = &g.chosenPlan
+	}
 	for i := range build.Palette {
 		if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
-			g.slot = i
+			*slot = i
 		}
 	}
 	if wheel := rl.GetMouseWheelMove(); wheel > 0 {
-		g.slot = build.Turn(g.slot, -1)
+		*slot = build.Turn(*slot, -1)
 	} else if wheel < 0 {
-		g.slot = build.Turn(g.slot, 1)
+		*slot = build.Turn(*slot, 1)
 	}
 	if rl.IsKeyPressed(rl.KeyR) { // B changes the mode
 		g.brush = build.NextSize(g.brush)
+	}
+	if rl.IsKeyPressed(rl.KeyG) && g.brush == build.Blueprint {
+		g.turn = (g.turn + 1) % 4
 	}
 	g.chip = rl.IsKeyDown(rl.KeyC) // chipping lasts while C is held (#280)
 
 	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
 	dig, place := g.buildButtons(captured, g.clicks, down, float64(dt))
 	if g.pointerFree(captured) && g.clicks[0] {
-		if slot := sc.slotUnder(rl.GetMousePosition(), building, 0); slot >= 0 {
-			g.slot = slot
+		if under := sc.slotUnder(rl.GetMousePosition(), building, 0); under >= 0 {
+			*slot = under
 		}
 	}
 	g.target = target{}
@@ -1063,6 +1076,10 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		if e = g.chipAway(); e.Changed > 0 {
 			g.tell(proto.Chip{From: g.rayFrom, Dir: g.rayDir, Reach: g.chipReach(), Radius: chipRadius})
 			g.stats.chipped++
+		}
+	case g.brush == build.Blueprint && !g.chip:
+		if place {
+			e = g.stamp()
 		}
 	case (dig || place) && g.target.tiny:
 		kind := buildPlace
@@ -1127,6 +1144,28 @@ func (g *game) plan(kind buildEdit) (p build.Plan, lo [3]int, ok bool) {
 		return p, lo, false
 	}
 	return build.PlanBreak(g.valley, lo, g.brush, g.may), lo, true
+}
+
+// stamp places a copy of the chosen blueprint where the aim is, turned as
+// chosen, in the game's own copy of the world, and asks the server for the
+// same.
+func (g *game) stamp() build.Edit {
+	shape := g.blueprints[g.chosenPlan]
+	if shape == nil {
+		g.say(fmt.Sprintf("Blueprint %d is empty: save one in your workshop", g.chosenPlan+1))
+		return build.Edit{}
+	}
+	if !g.target.aimed() || !g.reachable() {
+		return build.Edit{}
+	}
+	at := g.target.before
+	e := build.Stamp(g.valley, shape, at, g.turn, g.may, g.bodies()...)
+	if e.Changed > 0 {
+		g.tell(proto.Stamp{Slot: g.chosenPlan, At: at, Turn: g.turn})
+		g.stats.placed++
+		g.buildSwing()
+	}
+	return e
 }
 
 // pieceEdit adds or takes one small cube with the Tiny brush, in the game's
@@ -1787,7 +1826,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.chip {
 					brush = 0
 				}
-				sc.drawBuildBar(build.Palette, g.slot, brush, g.at.realm != proto.Workshop)
+				items, chosen := blockItems(), g.slot
+				if g.brush == build.Blueprint && !g.chip {
+					items, chosen = blueprintItems(g.blueprints[:]), g.chosenPlan
+				}
+				sc.drawBuildBar(items, chosen, brush, g.at.realm != proto.Workshop)
 			}
 			if g.saidFor > 0 {
 				sc.drawSaid(g.said)
@@ -1829,6 +1872,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if settled == screenshotFrames-1 && slamDemo {
 				showSlam(g)
+			}
+			if settled == screenshotFrames-1 && wantWorkshop && demo {
+				g.at.menu = true // -workshop -demo shows the workshop's menu
 			}
 			if settled == screenshotFrames-1 && menuDemo != "" {
 				showMenu(g, menuDemo)

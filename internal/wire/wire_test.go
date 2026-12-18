@@ -28,6 +28,11 @@ func messages() []any {
 		proto.PlacePiece{Cell: [3]int{2239, 127, 0}, Sub: [3]int{0, 7, 3}, Block: world.Stone},
 		proto.PlacePiece{Cell: [3]int{-1, 0, -2147483648}, Sub: [3]int{-9, 8, 2147483647}},
 		proto.BreakPiece{Cell: [3]int{5, 6, 7}, Sub: [3]int{7, 0, 1}},
+		proto.SaveBlueprint{Slot: 7},
+		proto.SaveBlueprint{Slot: -1},
+		proto.Stamp{Slot: 2, At: [3]int{1120, 40, -3}, Turn: 3},
+		proto.Blueprint{Slot: 1, Data: []byte{1, 0, 128, 128, 2, 0}},
+		proto.Blueprint{Slot: 0, Data: []byte{}},
 		proto.Chip{From: [3]float64{1.5, -2.25, 3}, Dir: [3]float64{0, -1, 0}, Reach: 10, Radius: 0.45},
 		proto.Chip{From: [3]float64{math.Inf(1), 0, 0}, Reach: math.MaxFloat64},
 		proto.Moved{Pos: [3]float64{1120.5, 33, 823.29}, Yaw: -3.1},
@@ -113,15 +118,17 @@ func TestEveryMessageGoesToBytesAndBack(t *testing.T) {
 			t.Errorf("%#v came back as %#v, %v", m, got, err)
 		}
 		// Cut short anywhere, or with a byte more, it is not a message.
+		_, isChunk := m.(proto.Chunk)
+		_, isBlueprint := m.(proto.Blueprint)
 		for n := 0; n < len(b); n++ {
-			if _, isChunk := m.(proto.Chunk); isChunk && n >= 4 {
-				break // the rest of a chunk is its blocks, of any length
+			if isChunk && n >= 4 || isBlueprint && n >= 2 {
+				break // the rest of a chunk or a blueprint is its blocks, of any length
 			}
 			if _, err := Parse(b[:n]); !errors.Is(err, ErrMessage) {
 				t.Errorf("%T cut to %d of %d bytes was read: %v", m, n, len(b), err)
 			}
 		}
-		if _, isChunk := m.(proto.Chunk); !isChunk {
+		if !isChunk && !isBlueprint {
 			if _, err := Parse(append(b, 0)); !errors.Is(err, ErrMessage) {
 				t.Errorf("%T with a byte more was read", m)
 			}

@@ -46,6 +46,21 @@ func (g *game) preview() *preview {
 	}
 	far := !g.reachable()
 	pv := &preview{block: build.Palette[g.slot]}
+	if g.brush == build.Blueprint {
+		// The ghost of the whole copy, where the place would put it.
+		shape := g.blueprints[g.chosenPlan]
+		if shape == nil {
+			return nil
+		}
+		pv.block = shape.Block
+		cells, barred := build.StampPlan(g.valley, shape, g.target.before, g.turn, g.may, g.bodies()...)
+		if far {
+			pv.placeRefuse = append(cells, barred...)
+		} else {
+			pv.places, pv.placeRefuse = cells, barred
+		}
+		return pv
+	}
 	if g.target.tiny {
 		t := g.target
 		pv.pieces = []pieceMark{

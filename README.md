@@ -95,7 +95,8 @@ and your hexagon, and cross ponds on plank bridges.
 | Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it | Pick the block to place |
 | Click a slot of the build bar | Pick that block (third person, with the mouse freed by Tab in build mode) | |
-| R | Change the brush size | The same |
+| R | Change the brush size: 2, 4, 1, Tiny, Blueprint | The same |
+| G | With the Blueprint brush: turn the blueprint a quarter turn | The same |
 | B | Change between build mode and fighting mode | The same |
 | T | Beside your hearth: open the hearth's menu. In the training grounds or your workshop: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run | The same |
 | Tab | Free or capture the mouse | The same |
@@ -136,7 +137,8 @@ world is aimed at, and Tab again captures it.
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it |
 | Click a slot of the build bar | With the mouse freed by Tab: pick that block. The click breaks and places nothing |
 | Click a skill on the fighting bar | With the mouse freed by Tab: aim that skill, as its number key does. The click does not swing |
-| R | Change the brush size |
+| R | Change the brush size: 2, 4, 1, Tiny, Blueprint |
+| G | With the Blueprint brush: turn the blueprint a quarter turn |
 | Hold C | Chip instead of breaking whole blocks |
 | Tab | Free or capture the mouse |
 | B | Change between build mode and fighting mode. Going into either mode captures the mouse |
@@ -370,8 +372,32 @@ there, and nothing else happens there.
 
 - The workshop is for building: B does not go to fighting mode there.
 - Your workshop is kept while the server runs, and you find it as you
-  left it. It is not saved yet: when the server stops, it is empty again.
-  Saving a build as a blueprint, and placing it on your land, comes next.
+  left it. The workshop itself is not saved: when the server stops, it is
+  empty again. Save what you want to keep as a blueprint.
+
+#### Blueprints
+
+A blueprint is a copy of what you built in your workshop. You can place
+it on your land as many times as you like.
+
+1. In your workshop, press T. Under **Save as blueprint**, click a slot
+   from 1 to 8. A gold slot already holds a blueprint, and saving to it
+   puts the new one in its place. Saving an empty workshop empties the
+   slot.
+2. Go home. In build mode, press R until the bar shows **blueprint**. The
+   bar now shows your 8 blueprint slots. Pick one with 1 to 8 or the
+   mouse wheel.
+3. Aim at the ground. A ghost shows where the copy goes: the middle of its
+   bottom sits on the block before the face you aim at. Press G to turn it
+   a quarter turn.
+4. Right mouse places the copy. Like any place, it fills only empty
+   cells on your own land, keeps the blocks already there, and puts no
+   block where anyone stands. Small cubes are copied too, and turn with
+   their block.
+
+- Blueprints are saved with the world, for each player.
+- You can place a blueprint in your workshop too, to build with copies.
+- A blueprint is at most the whole workshop room: 16 m on each side.
 
 ### The training grounds
 

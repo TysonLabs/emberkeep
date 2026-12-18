@@ -5,8 +5,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
@@ -244,5 +246,55 @@ func TestToTheWorkshopAndHome(t *testing.T) {
 	g.hear(g.link.Events())
 	if g.at.realm != proto.Land || !g.valley.Same(s.World()) || g.player.Pos != welcome.At {
 		t.Fatalf("home: %+v at %v", g.at, g.player.Pos)
+	}
+}
+
+func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
+	g, s, welcome := joined(t)
+	if len(build.Palette) != build.Slots {
+		t.Fatal("the bar holds blocks and blueprints in the same slots")
+	}
+	g.travel(proto.Workshop)
+	g.hear(g.link.Events())
+	// Build a 2 by 2 by 2 cube of brick in the workshop.
+	cell := [3]int{workshop.Min + 4, workshop.Floor, workshop.Min + 4}
+	g.tell(proto.Place{Cell: cell, Size: 2, Block: world.Brick})
+	g.hear(g.link.Events())
+	g.saveBlueprint(3)
+	g.hear(g.link.Events())
+	if shape := g.blueprints[3]; shape == nil || shape.Blocks != 8 || shape.Block != world.Brick {
+		t.Fatalf("the game knows blueprint 4 as %+v", g.blueprints[3])
+	}
+
+	g.travel(proto.Land)
+	g.hear(g.link.Events())
+	g.brush, g.chosenPlan = build.Blueprint, 3
+	// Aim at the ground of her own land, away from the hearth, and stand
+	// near it.
+	cx, cz := g.land.Grid().Centre(hexgrid.Place(me))
+	at := [3]int{int(cx) + 40, int(welcome.At[1]) + 20, int(cz) + 40}
+	for g.valley.At(at[0], at[1]-1, at[2]) == world.Air {
+		at[1]--
+	}
+	for g.valley.At(at[0], at[1], at[2]) != world.Air {
+		at[1]++
+	}
+	g.player.Pos = [3]float64{float64(at[0]) + 4, float64(at[1]), float64(at[2]) + 0.5}
+	g.eye = [3]float64{g.player.Pos[0], g.player.Pos[1] + physics.EyeHeight, g.player.Pos[2]}
+	if !g.may(at[0], at[1], at[2]) {
+		t.Fatal("the test aims at land that is not hers")
+	}
+	g.target = target{hit: [3]int{at[0], at[1] - 1, at[2]}, before: at, ok: true}
+	if e := g.stamp(); e.Changed != 8 {
+		t.Fatalf("the stamp placed %d", e.Changed)
+	}
+	g.hear(g.link.Events())
+	if !g.valley.Same(s.World()) || s.World().At(at[0], at[1]+1, at[2]) != world.Brick {
+		t.Error("the land does not hold the copy, or her copy differs from the server's")
+	}
+	// An empty slot says so and places nothing.
+	g.chosenPlan = 0
+	if e := g.stamp(); e.Changed != 0 || g.said == "" {
+		t.Error("an empty blueprint placed something, or said nothing")
 	}
 }
