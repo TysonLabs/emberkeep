@@ -230,6 +230,38 @@ func TestTheShieldGripTurnsTheShieldAboutTheGrip(t *testing.T) {
 	}
 }
 
+// The turns are made in the documented order about the shield's own
+// axes: roll, then pitch, then yaw. Mixed turns distinguish that from
+// applying the same three turns in reverse order.
+func TestTheShieldGripTurnsInOrder(t *testing.T) {
+	f := firstPerson(t)
+	f.View.ShieldGrip = viewmodel.Grip{Roll: 90, Pitch: 90, Yaw: 30}
+	_, got, ok := f.ShieldOutward()
+	if !ok {
+		t.Fatal("the shield has no outward face")
+	}
+	rad := func(deg float64) float64 { return deg * math.Pi / 180 }
+	wantAt := f.place()[OffHand.bone()].
+		Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: rad(f.View.ShieldGrip.Roll)})).
+		Then(rig.Turned(rig.Turn{Axis: rig.Tilt, Angle: rad(f.View.ShieldGrip.Pitch)})).
+		Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: rad(f.View.ShieldGrip.Yaw)})).
+		Then(f.Off.at)
+	o, z := wantAt.Origin(), wantAt.Apply([3]float64{0, 0, f.Off.Outward()})
+	var want [3]float64
+	var n float64
+	for k := range 3 {
+		want[k] = z[k] - o[k]
+		n += want[k] * want[k]
+	}
+	n = math.Sqrt(n)
+	for k := range 3 {
+		want[k] /= n
+	}
+	if dist(got, want) > 1e-9 {
+		t.Errorf("roll, pitch, yaw turned the outward face to %v, want %v", got, want)
+	}
+}
+
 // The Keep shield's outward face is -z, its boss's side: third person
 // holds it with the fist on its +z side, the face to the body.
 func TestTheKeepShieldFacesOutAwayFromTheBody(t *testing.T) {

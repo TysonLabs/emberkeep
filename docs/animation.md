@@ -983,7 +983,8 @@ nothing.
 | `pitch` | −180 | 180 | Degrees about the line across the shield's face, through the grip: tips the face up or down. May be left out (0) |
 | `roll` | −180 | 180 | Degrees about the line out of the shield's face, through the grip: spins it in its own plane. May be left out (0) |
 
-The moves come first, then the turns: roll, then pitch, then yaw. The
+The moves come first, then the turns: roll, then pitch, then yaw, each
+about the shield's own axes as the turns before it left them. The
 turns move only the shield, about the grip: the fist, the arm and the
 sword stay where they are (#275).
 

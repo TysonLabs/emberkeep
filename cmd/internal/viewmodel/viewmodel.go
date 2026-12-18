@@ -43,7 +43,8 @@ type Settings struct {
 // yaw about the shield's up (180 turns its face the other way), pitch
 // about the line across its face (tips the face up), roll about the line
 // out of its face (spins it in its own plane). Roll turns first, then
-// pitch, then yaw. A file with no "shield_grip" moves and turns nothing;
+// pitch, then yaw, each about the shield's own axes as the turns before
+// it left them. A file with no "shield_grip" moves and turns nothing;
 // a "shield_grip" with no yaw, pitch or roll does not turn it that way.
 type Grip struct {
 	Out   float64 `json:"out"`

@@ -126,9 +126,9 @@ func (f *FirstPerson) gripped() *Item {
 	// the fist stays where the arm puts it. Its outward face (Outward)
 	// turns with it.
 	rad := func(deg float64) float64 { return deg * math.Pi / 180 }
-	turn := rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: rad(g.Yaw)}).
+	turn := rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: rad(g.Roll)}).
 		Then(rig.Turned(rig.Turn{Axis: rig.Tilt, Angle: rad(g.Pitch)})).
-		Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: rad(g.Roll)}))
+		Then(rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: rad(g.Yaw)}))
 	it.at = turn.Then(it.at).Then(rig.Shift(g.Side*vox, g.Up*vox, g.Out*vox))
 	return &it
 }
