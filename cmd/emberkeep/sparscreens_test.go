@@ -302,6 +302,44 @@ func TestLeaveSparringIsAMenuRowOnlyDuringARun(t *testing.T) {
 	}
 }
 
+func TestLeaveSparringFadesOutAsTheMenuLooked(t *testing.T) {
+	g, _ := sparrer()
+	state(g, 1, proto.SparFight, 1, 3, 10)
+	g.escape()
+	g.menu.pass(menuFade, false)
+	g.choose(rowLeaveSpar)
+	if g.spar != nil || !g.menu.closing {
+		t.Fatalf("run %+v, closing %v", g.spar, g.menu.closing)
+	}
+	// The run is over, but the menu fading out keeps its rows, so it does
+	// not jump.
+	if !g.rowShown(rowLeaveSpar) || g.shownRows() != menuRows {
+		t.Error("the menu lost the Leave sparring row as it faded out")
+	}
+	g.menu.pass(menuFade, false)
+	if g.rowShown(rowLeaveSpar) {
+		t.Error("Leave sparring shows after the run")
+	}
+}
+
+func TestASparringScreenEndsTheMenuFadeWhenItOpens(t *testing.T) {
+	g, _ := sparrer()
+	state(g, 1, proto.SparFight, 1, 3, 10)
+	g.escape()
+	g.menu.pass(menuFade, false)
+	g.escape()
+	// The main loop passes the fade before it consumes server events. A
+	// normal SparDone event received afterward opens the end screen now.
+	g.menu.pass(menuFade/4, false)
+	state(g, 1, proto.SparDone, 3, 3, 11)
+	if g.sparUI.modal != modalEnd {
+		t.Fatalf("SparDone opened modal %d, want the end screen", g.sparUI.modal)
+	}
+	if g.menu.closing || g.menu.drawn() {
+		t.Error("the game menu still fades over the Sparring end screen")
+	}
+}
+
 func TestHealthComesFromTheServer(t *testing.T) {
 	g, _ := sparrer()
 	state(g, 1, proto.SparFight, 1, 3, 10)

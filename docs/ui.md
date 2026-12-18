@@ -97,7 +97,7 @@ change here, in one place.
 
 | Token | Size at 100% scale | Use |
 |---|---|---|
-| `title` | 32 px | The title of a full-screen menu |
+| `title` | 32 px | The title of a full-screen menu. The game menu's title MENU is set with 4 px between its letters (`ui.TitleSpacing`) |
 | `heading` | 20 px | A panel's heading, a button's label |
 | `body` | 16 px | Text, tooltips |
 | `small` | 13 px | Labels, key hints, stack counts. Nothing is smaller |
@@ -119,6 +119,24 @@ change here, in one place.
 | `shadow` | soft, 8 px, black at 40% | Under every panel. Or a very slight inner bevel. One style |
 | `grid` | 4 px | Every padding and margin is a multiple of 4. Prefer 8, 16, 24 |
 | `texture` | optional | A very light noise or paper grain on panels, so they are not dead flat |
+| `panelFrame` | the nine-slice picture `cmd/internal/ui/art/panel_frame_9slice.png`, 96 by 96, cut 20 in from each side | The body, edge and gold corner brackets of a menu, a question, the hearth's menu and a Sparring screen (#88, #168). See "The panel frame" below |
+
+**The panel frame** (built for #168, from `design/panel_frame_9slice.png`
+on the `design/ui-pass-1` branch). The kit's `Panel` draws it on any
+panel at least 56 design units on each side (`ui.FrameLeast`); a smaller
+panel keeps the plain body and 1 px edge, as two corners would not fit.
+The four 20 by 20 corners hold the brackets and are drawn as they are;
+the edges and the middle are plain and stretch. To stay sharp, the
+picture is drawn at a whole number of screen pixels per picture pixel:
+the UI scale rounded (`ui.FramePixels`: 1 at 100% and 125%, 2 from 150%
+to 225%, 3 from 250%). So at a scale between whole numbers the corners are
+a little smaller or larger than 20 design units (16 at 125%, about 27 at
+150%). The pieces are placed on whole pixels and drawn without smoothing.
+The game menu, its question, the Codex and Progress (`SolidFrame`) lay it
+over a solid body. `PlainPanel` is the plain body and edge with no frame:
+the build bar, the prompts on the HUD ("[T] Hearth", the line said to the
+player, "Going home") and tooltips use it, because their parts sit closer
+to the edge than the corners reach.
 
 ### Icons
 
@@ -221,7 +239,8 @@ mock-ups, are in the comment on #92.
 - A wider window shows more to the sides: the view is not capped at 21:9
   (an owner decision, open).
 - Screenshots and `-bench` keep a fixed 1280 by 720 window, so that they
-  are the same every time.
+  are the same every time. `-screenshot … -size 1920x1080` takes a picture
+  at another window size, to check the UI at another scale.
 
 **Not built yet:**
 - The **UI size** setting (Auto, Small −0.5, Large +0.5, Extra large +1).
@@ -1131,14 +1150,22 @@ in `cmd/internal/ui/menu.go`.
   the world. The mouse is freed, and given back as it was on closing. The
   click that closes the menu is not also a blow or a block.
 - **Fade:** when Esc opens the menu, the black cover and the menu fade in
-  together over 120 ms. Closing is instant, and going between the hub and
-  a pane does not fade. With reduced motion on, the menu opens at once.
+  together over 120 ms. When it closes (Esc, Resume or Leave sparring) they
+  fade out together over 120 ms. Going between the hub and a pane does
+  not fade. With reduced motion on, the menu opens and closes at once.
   While it fades, the menu is drawn into a picture the size of the window
   and laid over the world at the fade's opacity (`menuLayer` in
   `cmd/emberkeep/settings.go`).
-- **Hub:** 640 wide and solid, centred. The title MENU with a rule and a
-  small flame, a strip with the player's name and where they play, and
-  seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
+- **Closing gives play back at once.** As the menu starts to fade out, the
+  keys, the mouse and the HUD are the game's again; the menu fading out
+  takes no key and no click, and a row under the pointer does not light.
+  Esc during the fade opens the menu again from where the fade is. If the
+  hearth's menu or a Sparring screen opens during the fade, the fade ends
+  at once.
+- **Hub:** 640 wide and solid, centred, in the panel frame (see "The
+  panel frame"). The title MENU, Cinzel Bold 32, gold, 4 px between its
+  letters, with a rule and a small flame, a strip with the player's name
+  and where they play, and seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
   and Save and Exit, in danger colours, 16 more below. During a Sparring
   run an eighth row, **Leave sparring**, shows above Save and Exit: it
   takes the player out of the run, with no end screen (see "Sparring"). A row that is not
@@ -1159,9 +1186,7 @@ in `cmd/internal/ui/menu.go`.
   reads "Exit" and the question says "This world won't be saved."
 - `-screenshot … -menu hub` or `-menu ask` takes a picture of either.
   `-menu settings` shows the Settings pane (see "Settings").
-- **Not built:** a fade when the menu closes (it closes at once), the
-  title's letter spacing, the panel's nine-slice picture (the kit's
-  gold-cornered frame stands in), and gamepad keys.
+- **Not built:** gamepad keys.
 
 ### Progress
 
@@ -1628,7 +1653,7 @@ Not chosen: see "Open decisions".
 | HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right. During a Sparring run, the wave dots and clean-dodge counter. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
 | Sparring | The ring, "[T] Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
-| The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
+| The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 

@@ -256,7 +256,7 @@ func (s *scene) drawTravel(g *game) {
 		const h = 9 * ui.Grid
 		wide := k.Measure(line, ui.Body, ui.Strong) + 2*barPad
 		r := ui.Rect{X: (k.W() - wide) / 2, Y: (k.H() - h) / 2, W: wide, H: h}
-		k.Panel(r)
+		k.PlainPanel(r)
 		k.LabelIn(r, line, ui.Body, ui.Strong, ui.Text)
 	case g.at.menu:
 		title, note, button, to := "Hearth", "Your land's fire. More will be done here.", "Go to the training grounds", proto.Grounds
@@ -283,7 +283,7 @@ func (s *scene) drawTravel(g *game) {
 		const h = 9 * ui.Grid
 		wide := 36 + k.Measure(word, ui.Body, ui.Strong) + 2*barPad
 		r := ui.PromptAbove(fightBandTop(k.H()), wide, k.W())
-		k.Panel(r)
+		k.PlainPanel(r)
 		cap := k.KeyCap(r.X+barPad, r.Y+(h-24)/2, "T")
 		k.Label(r.X+barPad+cap+8, r.Y+(h-20)/2, word, ui.Body, ui.Strong, ui.Text)
 	}
