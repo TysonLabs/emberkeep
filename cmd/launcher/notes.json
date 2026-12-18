@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.6.0",
+    "date": "2026-12-18",
+    "title": "A map of your own!",
+    "new": [
+      "A small map at the top right shows your land when you are in fighting mode. North is up, and your arrow turns with you.",
+      "Your hearth and your friends show on the map. When they are far away, a mark on the edge points the way to them.",
+      "The launcher shows a picture of each world from above, with its hills, ponds, trees and roads.",
+      "Pick how big the menus are in Settings: Small, Auto, Large or Extra large."
+    ],
+    "better": [
+      "The game menu fades away when you close it.",
+      "The big menus have gold corners, and the MENU title looks nicer.",
+      "Settings fits better in a small window.",
+      "Sparring banners and creature moves line up better with the fight."
+    ],
+    "fixed": [
+      "Put your weapon away, or fall down in Sparring, before a swing lands: the swing stops on every screen now."
+    ],
+    "grown_ups": "For grown-ups: 0.6.0 plays with 0.5.4 players and servers, so a server does not have to update. With Reduced motion on, the menu closes without a fade. On a small window there is no room to make the menus larger, so every UI size looks the same there."
+  },
+  {
     "version": "0.5.4",
     "date": "2026-12-18",
     "title": "Slash, slash, shield!",

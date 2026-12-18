@@ -14,6 +14,41 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 0.6.0
+
+**The small map** (#165). Go out on your land in fighting mode. A square
+map sits at the top right.
+
+- **North is up.** Walk and turn. Your gold arrow in the middle turns
+  with you, and the map slides under it.
+- **Your hearth** is an orange diamond. Walk far away from it: a mark on
+  the edge of the map points the way home.
+- **Friends** are dots. When they are far away, a mark on the edge points
+  to them.
+- **Hills and walls** show as lighter and darker steps. Build something
+  and look for it on the map.
+- The map hides in build mode, with the menu open and in the training
+  grounds.
+
+**World pictures** (#196). Open the launcher. Each card on Worlds, and
+the CONTINUE card on Home, shows that world from above. Make a new world
+and watch its picture come in. Tell us if a picture does not look like
+your land.
+
+**UI size** (#188). Open Settings. Under GRAPHICS, pick Small, Auto,
+Large or Extra large. The menus and the HUD change size at once. In a
+small window there is no room to grow, so the sizes can look the same.
+Try it in a big window too.
+
+**The menu fade** (#168). Press Esc, then close the menu. It fades out
+quickly. With Reduced motion on, it closes at once. The big panels now
+have gold corners.
+
+**Also:** put your weapon away, or go down in Sparring, before a swing
+lands. The swing stops on every screen, so no hit shows (#246).
+
+0.6.0 plays with 0.5.4 players and servers.
+
 ## What to try in 0.5.4
 
 **The 1-2-3 combo** (#243). Keep clicking the attack button in fighting
