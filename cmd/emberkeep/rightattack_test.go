@@ -7,18 +7,19 @@ import "testing"
 // does not.
 func TestHeldRightAttack(t *testing.T) {
 	for _, c := range []struct {
-		name                     string
-		left, right, leftPressed bool
-		want                     bool
+		name                                   string
+		left, right, leftPressed, rightPressed bool
+		want                                   bool
 	}{
-		{"right held, left pressed now", true, true, true, true},
-		{"right held, left still down from before", true, true, false, false},
-		{"left alone", true, false, true, false},
-		{"right alone", false, true, false, false},
-		{"left first, then right", true, true, false, false},
-		{"nothing", false, false, false, false},
+		{"right held, left pressed now", true, true, true, false, true},
+		{"both pressed now", true, true, true, true, false},
+		{"right held, left still down from before", true, true, false, false, false},
+		{"left alone", true, false, true, false, false},
+		{"right alone", false, true, false, true, false},
+		{"left first, then right", true, true, false, true, false},
+		{"nothing", false, false, false, false, false},
 	} {
-		if got := heldRightAttack(c.left, c.right, c.leftPressed); got != c.want {
+		if got := heldRightAttack(c.left, c.right, c.leftPressed, c.rightPressed); got != c.want {
 			t.Errorf("%s: %v, want %v", c.name, got, c.want)
 		}
 	}
