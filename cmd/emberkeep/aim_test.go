@@ -224,3 +224,71 @@ func TestTheRightButtonAimsTheCameraWay(t *testing.T) {
 		t.Errorf("without the right button the aim is %v°, want the cursor's 90°", got/deg)
 	}
 }
+
+// cursorGame is a fighter in third person with the camera behind and above
+// it, looking down at the ground, and the cursor's aim taken at a spot right
+// of the middle of a 100 by 100 screen.
+func cursorGame(t *testing.T) *game {
+	t.Helper()
+	g, _ := aimGame(t, true, 0)
+	g.aiml.seen = false
+	g.cam.Yaw, g.cam.Pitch = 0, float32(-30*deg)
+	g.aim()
+	g.aimAtPointer(75, 50, 100, 100)
+	if !g.aiml.seen {
+		t.Fatal("the cursor's ray found no ground")
+	}
+	return g
+}
+
+// After a held button turns the camera and is let go, the cursor is put
+// back at its spot on the screen and the aim is what it points at in the
+// new view: not the spot it pointed at before the turn (#271). The right
+// button turned the character too; the left only the camera.
+func TestTheCursorAimsInTheNewViewAfterATurn(t *testing.T) {
+	for _, right := range []bool{true, false} {
+		g := cursorGame(t)
+		before := g.aimYaw()
+		g.aiml.camera = right // the button turns the view
+		g.cam.Yaw = float32(90 * deg)
+		g.aim()
+		g.aimFromCursor(75, 50, 100, 100, true) // let go: the cursor is back
+		got := g.aimYaw()
+		want := before + 90*deg // the same spot on the screen, turned with the view
+		if d := math.Abs(math.Remainder(got-want, 2*math.Pi)); d > 1e-6 {
+			t.Errorf("right button %t: after the turn the aim is %v°, want %v° (before the turn %v°)",
+				right, got/deg, want/deg, before/deg)
+		}
+	}
+}
+
+// Let go over the bar, the cursor aims at nothing in the world: the aim
+// stays the camera's way it had during the right-button turn, so the head
+// does not snap back to the spot before the turn.
+func TestLettingGoOverTheBarKeepsTheCameraAim(t *testing.T) {
+	g := cursorGame(t)
+	g.aiml.camera = true
+	g.cam.Yaw = float32(90 * deg)
+	g.aim()
+	g.aimFromCursor(75, 50, 100, 100, false)
+	if got := g.aimYaw(); math.Abs(math.Remainder(got-90*deg, 2*math.Pi)) > 1e-6 {
+		t.Errorf("over the bar the aim is %v°, want the camera's 90°", got/deg)
+	}
+}
+
+// Out of fighting mode, and in first person, the cursor does not touch the
+// aim: it stays the way the body faces.
+func TestTheCursorAimIsOnlyForFightingInThirdPerson(t *testing.T) {
+	g := cursorGame(t)
+	g.mode = building
+	g.aiml.yaw = 1
+	g.aimFromCursor(25, 50, 100, 100, true)
+	if g.aiml.yaw != 1 {
+		t.Errorf("building: the cursor moved the aim to %v°", g.aiml.yaw/deg)
+	}
+	g.mode, g.third = fighting, false
+	g.aimFromCursor(25, 50, 100, 100, true)
+	if g.aiml.yaw != 1 || g.aimYaw() != g.turned {
+		t.Errorf("first person: the aim is %v°, want the body's %v°", g.aimYaw()/deg, g.turned/deg)
+	}
+}
