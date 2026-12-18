@@ -111,6 +111,9 @@ func (c *clip) step(mo *moment, k int, dt float64) {
 		mo.anim.Start(c.m.Act)
 		mo.body = [2]float64{} // each playing starts where the first did
 		mo.stepFrom()
+		if c.fx.on {
+			c.fx.edits(mo) // a Build Mode break's bits, as the swing starts (#280)
+		}
 	}
 	if dt <= nearly {
 		return

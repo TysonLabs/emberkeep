@@ -239,7 +239,7 @@ func main() {
 		fail(fmt.Errorf("-quality: %w", err))
 	}
 	impact.SetQuality(q)
-	r.fx = preview{on: *effects, reduced: *reduced, noshake: *noShake, block: block, seed: uint32(*seed), defeat: defeat}
+	r.fx = preview{on: *effects, reduced: *reduced, noshake: *noShake, block: block, seed: uint32(*seed), defeat: defeat, build: p.build}
 	if has("aim") {
 		if *out != "" {
 			fail(errors.New("-aim goes with the window, -snap and -frames-out, not with -out"))
@@ -249,7 +249,8 @@ func main() {
 		}
 		r.fx.aim, r.fx.aimOn = *aimDeg*math.Pi/180, true
 	}
-	r.fx.carved = carvedSpec{on: has("carved") || p.regrow || p.carves, prior: *carvedHits, regrow: p.regrow, depth: *carveDepth, protected: *showProtected}
+	r.fx.carved = carvedSpec{on: has("carved") || p.regrow || p.carves, prior: *carvedHits, regrow: p.regrow, depth: *carveDepth, protected: *showProtected,
+		place: p.build == buildPlace, placeWhole: *reduced}
 	if p.regrow && !has("carved") {
 		r.fx.carved.prior = 1
 	}

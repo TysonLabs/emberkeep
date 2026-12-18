@@ -16,6 +16,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/buildfx"
 	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
@@ -345,6 +346,14 @@ type game struct {
 	sun   float32 // how much of the sun reaches the character, smoothed
 	model int     // which of the character designs is shown
 
+	// hand is first person's empty hand in Build Mode (#280): an animator
+	// of its own that stands still, so only the swing moves it. pops are
+	// the placed blocks popping in, and builds counts the breaks, for the
+	// seeds of their bits.
+	hand   pose.Animator
+	pops   buildfx.Pops
+	builds uint32
+
 	mode    mode           // what the hands are for: building or fighting
 	fight   combat.Fighter // the weapon, the skill that is aimed, and the waits
 	said    string         // a line for the player, and how long it still shows
@@ -531,11 +540,15 @@ func (g *game) aim() {
 }
 
 // viewmodel returns the player's own arms to draw in first person, seen
-// from a camera, or nil. They show while the weapon is out: fighting mode
-// is the one the first-person arms are designed for (#124).
+// from a camera, or nil. In fighting mode they are both arms with the
+// weapon and the shield (#124); in Build Mode the empty right hand alone,
+// which swings on each place and break (#280).
 func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
-	if g.flying || g.third || g.mode != fighting {
+	if g.flying || g.third {
 		return nil
+	}
+	if g.mode != fighting {
+		return g.buildHand(cam) // the empty hand (#280)
 	}
 	main, off := arms(&models[g.model])
 	// Reduced motion: a smaller travel, no sway, a smaller bob (#124, 3.5).
@@ -872,6 +885,7 @@ func (g *game) animate(dt float64) {
 	}
 	act, _, _, was := g.anim.Acting()
 	g.anim.Advance(in, g.impact.Pass(dt))
+	g.advanceHand(dt)
 	if now, _, _, at := g.anim.Acting(); act != nil && now != nil && act.Reach > 0 && was < g.blowHit && at >= g.blowHit &&
 		g.mode == fighting && !g.flying && !g.anim.Tucked() {
 		switch {
@@ -1060,6 +1074,8 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	case place:
 		e = g.edit(buildPlace)
 	}
+	// edit calls buildFeedback before this remesh: a place's pop holds the
+	// chunks back.
 	sc.remesh(g.valley, e.Chunks)
 	if e.Changed > 0 {
 		g.target = g.look(0, 0) // what was aimed at has changed
@@ -1420,6 +1436,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return err
 	}
 	defer sc.unload()
+	sc.pops = &g.pops // the placed blocks popping in hold their chunks back (#280)
 	if sc.frames, err = impact.LoadFrames(); err != nil {
 		return err
 	}
@@ -1588,6 +1605,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if loading.done() && screenshot == "" && !g.busy() && !g.inMenu() {
 			g.work(sc, captured, rl.GetFrameTime())
 		}
+		if loading.done() {
+			g.releasePops(sc)
+		}
 		if loading.done() && demo && !shown {
 			g.showcase(sc)
 			shown = true
@@ -1669,6 +1689,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
 		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
 		sc.regrowNow = now
+		sc.popsNow = now
 		sc.ground = g.cover()
 		sc.thrown = &g.thrown
 		sc.things = g.things

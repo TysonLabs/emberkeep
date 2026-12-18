@@ -401,3 +401,18 @@ func TestAServerAgreesWithAnEditOffTheGrid(t *testing.T) {
 		}
 	}
 }
+
+// Each edit that changes blocks gives its feedback once; one that changes
+// nothing gives none.
+func TestAnEditGivesItsFeedbackOnce(t *testing.T) {
+	g, ground := buildGame(t)
+	g.brush = 4
+	g.target = aimAt([3]int{ground[0], ground[1] - 1, ground[2]}, ground)
+	if e := g.edit(buildBreak); e.Changed == 0 || g.builds != 1 {
+		t.Fatalf("a break of %d blocks gave feedback %d times, want 1", e.Changed, g.builds)
+	}
+	g.target = aimAt([3]int{ground[0], ground[1] + 8, ground[2]}, [3]int{ground[0], ground[1] + 9, ground[2]}) // air: nothing to break
+	if e := g.edit(buildBreak); e.Changed != 0 || g.builds != 1 {
+		t.Errorf("a break of nothing gave feedback: %d", g.builds)
+	}
+}

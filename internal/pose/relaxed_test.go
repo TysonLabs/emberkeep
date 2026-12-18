@@ -402,3 +402,42 @@ func TestEmptyHanded(t *testing.T) {
 		t.Error("every weapon rests relaxed")
 	}
 }
+
+// Build Mode's swing (#280) plays in the relaxed rest with the hands
+// empty: it raises no guard, keeps the hands empty, moves only the upper
+// body, and leaves the bob and the sway going.
+func TestTheBuildSwingKeepsTheRelaxedRest(t *testing.T) {
+	useRelaxed(t, shippedRelaxed)
+	swing := Moves[BuildSwing]
+	if swing == nil || !swing.NoHit {
+		t.Fatalf("the shipped build swing is %+v, want a clip that does not hit", swing)
+	}
+	for _, c := range []struct {
+		name string
+		in   Input
+	}{{"standing", buildStanding}, {"running", buildRunning}} {
+		var a, still Animator
+		advanceFor(&a, c.in, 1.5, frame)
+		advanceFor(&still, c.in, 1.5, frame)
+		if !a.Start(swing) {
+			t.Fatalf("%s: the swing did not start", c.name)
+		}
+		for at := 0.0; at < swing.Length(); at += frame {
+			a.Advance(c.in, frame)
+			still.Advance(c.in, frame)
+			p, q := a.Pose(), still.Pose()
+			if a.GuardShown() != 0 {
+				t.Fatalf("%s: %v of the Ready guard shows %v s into the swing", c.name, a.GuardShown(), at)
+			}
+			if !p.EmptyHanded() {
+				t.Fatalf("%s: the hands are not empty %v s into the swing", c.name, at)
+			}
+			if p.Hip != q.Hip || p.HipOut != q.HipOut || p.Knee != q.Knee || p.Hips != q.Hips {
+				t.Fatalf("%s: the swing moved the legs %v s in", c.name, at)
+			}
+			if g := a.Gait(); g.Settled != 1 {
+				t.Fatalf("%s: the bob and the sway settled to %v %v s into the swing", c.name, g.Settled, at)
+			}
+		}
+	}
+}

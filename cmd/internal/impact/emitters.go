@@ -161,11 +161,12 @@ const (
 	MoveBramblebackRoll             // the Brambleback rolls (wave 4, off for now)
 	MoveDodgeStart                  // a dodge starts: puffs behind the feet
 	MoveDodgeEnd                    // a dodge ends: puffs at the feet
+	MoveBuildBreak                  // a block broken in Build Mode: a small puff of bits of it (#280)
 	Moves                           // how many there are; keep last
 )
 
 // MoveNames are the moves' names in the file, in the order of Move.
-var MoveNames = [Moves]string{"swing", "swing_target", "slam", "slam_target", "sproutling_land", "cinderhound_skid", "brambleback_roll", "dodge_start", "dodge_end"}
+var MoveNames = [Moves]string{"swing", "swing_target", "slam", "slam_target", "sproutling_land", "cinderhound_skid", "brambleback_roll", "dodge_start", "dodge_end", "build_break"}
 
 func (m Move) String() string {
 	if m < 0 || m >= Moves {

@@ -14,7 +14,8 @@ import (
 // The effect numbers that are not tuned per kind of hit, in
 // data/effects/vfx.json: how fast the view's shake turns, how white a
 // struck thing flashes and how fast it rocks, how high the ground flash
-// lies, and how high the marks on the ground lie. The caps of each effects
+// lies, how high the marks on the ground lie, and the pop of a block
+// placed in Build Mode. The caps of each effects
 // quality are in emitters.json. Each name ends in its unit. See "Effect settings" in
 // docs/animation.md, and issue #207.
 
@@ -32,6 +33,16 @@ type VFX struct {
 	Target      TargetLookFile  `json:"target"`
 	GroundFlash GroundFlashFile `json:"ground_flash"`
 	Decals      DecalsFile      `json:"decals"`
+	BuildPop    BuildPopFile    `json:"build_pop"`
+}
+
+// BuildPopFile is the pop of a block placed in Build Mode (#280, decision
+// 5): the placed blocks grow from StartScale of their size to their whole
+// size over GrowMS, about the middle of what was placed. Reduced motion
+// shows no pop. A GrowMS of 0 shows none either.
+type BuildPopFile struct {
+	StartScale float64 `json:"start_scale"` // the share of their size the blocks start at
+	GrowMS     float64 `json:"grow_ms"`     // how long they take to grow to their whole size
 }
 
 // DecalsFile is where the marks on the ground lie: the crack ring and the
@@ -100,6 +111,8 @@ func (v *VFX) check() error {
 	amount("target.rock_wobble_radians_s", v.Target.RockWobbleRadiansS, 0, 1000)
 	amount("ground_flash.lift_blocks", v.GroundFlash.LiftBlocks, 0, 0.5)
 	amount("decals.lift_blocks", v.Decals.LiftBlocks, 0, 0.5)
+	amount("build_pop.start_scale", v.BuildPop.StartScale, 0.5, 1)
+	amount("build_pop.grow_ms", v.BuildPop.GrowMS, 0, 500)
 	if len(problems) > 0 {
 		return errors.New(strings.Join(problems, "; "))
 	}
