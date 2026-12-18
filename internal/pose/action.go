@@ -532,17 +532,25 @@ func (a *Animator) layStance(st *Action, at float64, under Pose) (Pose, Offsets)
 // is wholly on the move the loop waits at its start, so it plays again
 // from its first key when the body stands still (#232).
 func (a *Animator) advanceStance(in Input, dt float64) {
-	target := 0.0
-	if in.Ready && !(in.Roll > 0) {
-		target = 1
-	}
 	// At one speed, so the blend takes exactly Blend; the stance eases it.
 	st := a.stanceClip()
-	if step := dt / st.Blend; st.Blend > 0 && math.Abs(target-a.readyW) > step {
-		a.readyW += math.Copysign(step, target-a.readyW)
-	} else {
-		a.readyW = target
+	advance := func(w *float64, target float64) {
+		if step := dt / st.Blend; st.Blend > 0 && math.Abs(target-*w) > step {
+			*w += math.Copysign(step, target-*w)
+		} else {
+			*w = target
+		}
 	}
+	mode := b2f(in.Ready)
+	advance(&a.armedW, mode)
+	// A dodge roll leaves the Ready stance, but not Fighting Mode: the
+	// relaxed carry and the items return with the roll itself, not with a
+	// second stance blend after it.
+	target := mode
+	if in.Roll > 0 {
+		target = 0
+	}
+	advance(&a.readyW, target)
 	if a.readyW > 0 && a.layerMove < 1 {
 		a.readyAt += dt
 		if l := st.Length(); l > 0 {

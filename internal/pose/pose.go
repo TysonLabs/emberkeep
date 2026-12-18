@@ -255,15 +255,19 @@ type Animator struct {
 
 	readyW float64 // 0 to 1: how far the body has gone into the Ready stance
 	// The relaxed rest (relaxed.go): the rest asked for, the values it
-	// was last advanced with, how far the third-person body has gone into
-	// the Ready guard for a blow, 0 to 1, and how much longer the guard
-	// holds after one, in seconds.
-	resting   Rest
-	calm      Relaxed
-	guardW    float64
-	guardHold float64
-	readyAt   float64 // seconds through the stance's loop
-	rest      float64 // seconds since the last one ended, when one is played over and over
+	// was last advanced with, how far the body has gone into Fighting Mode,
+	// how far the third-person body has gone into the Ready guard for a
+	// blow, 0 to 1, and how much longer the guard holds after one, in
+	// seconds. armedW stays in Fighting Mode through a dodge roll; readyW
+	// leaves the stance for the roll as before.
+	resting    Rest
+	calm       Relaxed
+	armedW     float64
+	guardW     float64
+	guardHold  float64
+	calmBreath float64 // radians through the relaxed rest's tuned breath
+	readyAt    float64 // seconds through the stance's loop
+	rest       float64 // seconds since the last one ended, when one is played over and over
 
 	// layerMove is how far the body is moving on foot for the layer mask,
 	// 0 to 1: it follows the speed at one rate, so it takes the blending
@@ -389,7 +393,11 @@ func (a *Animator) Advance(in Input, dt float64) {
 	// faster body takes longer strides.
 	a.phase = math.Mod(a.phase+speed*dt/((strideBase+strideGain*speed)*a.body().scale())*2*math.Pi, 2*math.Pi)
 	a.stroke = math.Mod(a.stroke+(0.55+0.09*speed)*dt*2*math.Pi, 2*math.Pi)
-	a.breath = math.Mod(a.breath+a.breathStep(dt), 2*math.Pi)
+	// Keep the original breath clock for Pose and first person. The relaxed
+	// rest has a clock of its own, so its tunable period cannot leak into
+	// FirstPerson or a RestGuard pose.
+	a.breath = math.Mod(a.breath+breathRate*dt*2*math.Pi, 2*math.Pi)
+	a.calmBreath = math.Mod(a.calmBreath+a.breathStep(dt), 2*math.Pi)
 	if a.moving < 0.02 && speed == 0 {
 		a.phase = 0 // start the next walk from a standing pose
 	}
@@ -768,14 +776,18 @@ func (a *Animator) poseFK() Pose {
 	}
 
 	b := a.body()
+	breath := 0.5 - 0.5*math.Cos(a.breath)
+	if third && a.relaxed() {
+		breath = 0.5 - 0.5*math.Cos(a.calmBreath)
+	}
 	p := Pose{
 		Body: b,
 		Lean: l.lean, Roll: a.roll * (1 - swim), Twist: l.twist, HipTwist: l.hipTwist,
 		HeadYaw: a.head[0] - 0.6*l.twist, HeadPitch: a.head[1] + 0.7*l.lean, // the head stays level and looks ahead as the torso tips and turns
 		Hip: l.hip, HipOut: l.hipOut, Knee: l.knee, Arm: l.arm, ArmOut: l.armOut, Elbow: l.elbow,
-		Breath:  0.5 - 0.5*math.Cos(a.breath),
-		Armed:   ease(a.readyW),
-		Relaxed: a.relaxed(),
+		Breath:  breath,
+		Armed:   ease(a.armedW),
+		Relaxed: third && a.relaxed(),
 		Blended: [3]float64{a.moving, air, swim},
 	}
 	for side := range p.Knee {

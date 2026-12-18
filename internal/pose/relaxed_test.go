@@ -191,6 +191,49 @@ func TestTheModeSwitchHasNoSnap(t *testing.T) {
 	}
 }
 
+// A player may release the mouse as B enters Fighting Mode, then click on
+// the next frame. The blow must still rise over blow_in_ms: it must not use
+// the unfinished mode crossfade as a reason to show the clip at once.
+func TestABlowDuringTheModeSwitchHasNoSnap(t *testing.T) {
+	useRelaxed(t, shippedRelaxed)
+	var a Animator
+	advanceFor(&a, buildStanding, 1.5, frame)
+	poses := []Pose{a.Pose()}
+	if !a.Start(Slash) {
+		t.Fatal("the blow did not start")
+	}
+	poses = append(poses, advanceFor(&a, fightStanding, step, step)...)
+	if d, j := largestStep(poses); d > 0.03 {
+		t.Errorf("%s changes by %v rad in the first ms of the blow, want at most 0.03", j, d)
+	}
+}
+
+// A dodge roll leaves Fighting Mode selected. At its end the weapon must
+// still have the fighting carry, rather than spending another Ready blend
+// returning from the plain stand while the item is already visible.
+func TestTheFightingCarrySurvivesADodgeRoll(t *testing.T) {
+	useRelaxed(t, shippedRelaxed)
+	var a Animator
+	advanceFor(&a, fightRunning, 1.5, frame)
+	const frames = 50
+	for i := 1; i <= frames; i++ {
+		in := fightRunning
+		in.Forward = 19
+		in.Roll = float64(i) / (frames + 1)
+		a.Advance(in, RollTime/frames)
+	}
+	in := fightRunning
+	in.Forward = 19
+	a.Advance(in, frame)
+	p := a.Pose()
+	if p.Armed < 0.99 || p.EmptyHanded() {
+		t.Errorf("after a fighting roll the mode is armed by %v, empty handed %v; want the fighting items throughout", p.Armed, p.EmptyHanded())
+	}
+	if p.Wrist > -45*math.Pi/180 {
+		t.Errorf("after a fighting roll the weapon wrist is %v rad, want the hanging carry", p.Wrist)
+	}
+}
+
 // The relaxed pose crossfades into a blow's start and out of its end: the
 // joints change no faster than the approved clip itself moves them from
 // Ready, and the blow lands at its own hit.
@@ -310,6 +353,35 @@ func TestTheRelaxedRestLeavesFirstPerson(t *testing.T) {
 			}
 			if r.Gait() != g.Gait() {
 				t.Fatalf("the first-person bob differs")
+			}
+		}
+	}
+}
+
+// FirstPerson and FirstPersonTravel return the same complete values for a
+// relaxed input as for RestGuard. In particular the third-person breath
+// period and pose metadata must not leak into the viewmodel.
+func TestFirstPersonValuesAreExactlyUnchanged(t *testing.T) {
+	useRelaxed(t, shippedRelaxed)
+	var r, g Animator
+	for _, in := range []Input{buildStanding, fightStanding, fightRunning, fightSprint, buildStanding} {
+		guard := in
+		guard.Rest = RestGuard
+		for i := 0; i < 30; i++ {
+			r.Advance(in, frame)
+			g.Advance(guard, frame)
+			pr, or := r.FirstPerson()
+			pg, og := g.FirstPerson()
+			if pr != pg || or != og {
+				t.Fatalf("first person differs:\nrelaxed: %+v, %+v\nguard:   %+v, %+v", pr, or, pg, og)
+			}
+			tr, tor := r.FirstPersonTravel(0.5)
+			tg, tog := g.FirstPersonTravel(0.5)
+			if tr != tg || tor != tog {
+				t.Fatalf("reduced-travel first person differs:\nrelaxed: %+v, %+v\nguard:   %+v, %+v", tr, tor, tg, tog)
+			}
+			if r.Gait() != g.Gait() {
+				t.Fatal("the first-person gait differs")
 			}
 		}
 	}

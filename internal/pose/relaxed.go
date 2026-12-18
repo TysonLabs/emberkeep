@@ -96,7 +96,9 @@ func RelaxedNow() Relaxed {
 // relaxed says the body rests relaxed.
 func (a *Animator) relaxed() bool { return a.resting == RestRelaxed }
 
-// breathStep is how far the breath clock goes in dt seconds, in radians.
+// breathStep is how far the relaxed rest's separate breath clock goes in
+// dt seconds, in radians. Animator.breath keeps its original rate because
+// Pose.Breath and first person are unchanged by the relaxed rest.
 func (a *Animator) breathStep(dt float64) float64 {
 	rate := breathRate
 	if a.relaxed() && a.calm.BreathMS > 0 {
@@ -142,13 +144,13 @@ func (a *Animator) guard() float64 {
 
 // guardIn is how far an action is laid over the relaxed pose of the
 // third-person body, 0 to 1: as far as the body has come up into the
-// Ready guard for it. 1 for the guard rest, out of fighting mode, and in
-// first person.
+// Ready guard for it. 1 for the guard rest and in first person. A blow
+// accepted during the Fighting Mode crossfade still rises over BlowInMS.
 func (a *Animator) guardIn() float64 {
 	if a.fp != nil || !a.relaxed() {
 		return 1
 	}
-	return 1 - ease(a.readyW)*(1-ease(a.guardW))
+	return ease(a.guardW)
 }
 
 // GuardShown gives how far the third-person body shows the Ready guard,
@@ -164,7 +166,7 @@ func (a *Animator) relax(p *Pose, tuck float64) {
 	}
 	v := a.calm
 	deg := math.Pi / 180
-	armed := ease(a.readyW) // the mode switch crossfades over the stance's blend
+	armed := ease(a.armedW) // the mode switch crossfades over the stance's blend
 	carry := armed * (1 - a.guard())
 	free := (1 - ease(a.air)) * (1 - ease(a.swim)) * (1 - tuck)
 	// The breath: still standing, on the ground, under no blow. It fades
