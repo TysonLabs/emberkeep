@@ -37,7 +37,55 @@ type settings struct {
 	// left out of the file until it is chosen; a file without it gives
 	// the default, High.
 	Effects string `json:"effects,omitempty"`
+	// UISize is the UI size (#168): "small", "large" or "extra_large"
+	// move the scale the window gives (ui.AutoScale) by -0.5, +0.5 or +1.
+	// It is left out of the file for Auto; a file without it, or with
+	// another word, gives Auto.
+	UISize string `json:"ui_size,omitempty"`
 }
+
+// A UI size, in the order of its buttons: smallest first, so Left makes
+// the UI smaller and Right larger.
+type uiSize int
+
+const (
+	uiSmall uiSize = iota
+	uiAuto
+	uiLarge
+	uiExtraLarge
+	uiSizes
+)
+
+// uiSizeWords are the UI sizes as settings.json keeps them and -ui-size
+// takes them; Auto is "auto" there and left out of the file.
+var uiSizeWords = [uiSizes]string{"small", "auto", "large", "extra_large"}
+
+// uiSizeNames are the UI sizes as their buttons say them.
+var uiSizeNames = [uiSizes]string{"Small", "Auto", "Large", "Extra large"}
+
+// uiSizeOffsets are what each UI size adds to the scale the window gives.
+// ui.AutoScale keeps the sum within what the window can show.
+var uiSizeOffsets = [uiSizes]float32{-0.5, 0, 0.5, 1}
+
+// parseUISize reads a UI size from its word.
+func parseUISize(word string) (uiSize, bool) {
+	for i, w := range uiSizeWords {
+		if w == word {
+			return uiSize(i), true
+		}
+	}
+	return uiAuto, false
+}
+
+// uiSize gives the UI size the settings pick: Auto for one that is
+// missing or not known.
+func (s settings) uiSize() uiSize {
+	z, _ := parseUISize(s.UISize)
+	return z
+}
+
+// uiOffset gives what the UI size adds to the scale the window gives.
+func (s settings) uiOffset() float32 { return uiSizeOffsets[s.uiSize()] }
 
 // quality gives the effects quality the settings pick: High for one that
 // is missing or not known.
@@ -54,6 +102,8 @@ const cameraViewDescription = "The view you play in. V switches it too, and the 
 const screenShakeDescription = "Shakes the view a little when big hits land."
 
 const effectsDescription = "How much dust, debris and sparks the hits throw up. Low or Off can help a slow computer."
+
+const uiSizeDescription = "How large the menus and the HUD are. A small window has no room to make them larger."
 
 const reducedMotionDescription = "Reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps."
 
@@ -110,6 +160,7 @@ const (
 	setScreenShake
 	setCameraView
 	setEffects
+	setUISize
 	settingRows
 )
 
@@ -195,6 +246,21 @@ func (g *game) setEffects(q impact.Quality) {
 	}
 }
 
+// setUISize picks the UI size and keeps the choice. The next frame is
+// drawn at it.
+func (g *game) setUISize(z uiSize) {
+	if g.settings.uiSize() == z && (g.settings.UISize != "" || z == uiAuto) {
+		return
+	}
+	g.settings.UISize = uiSizeWords[z]
+	if z == uiAuto {
+		g.settings.UISize = ""
+	}
+	if err := saveSettings(g.keepAt, g.settings); err != nil {
+		glog.Printf("could not keep the settings: %v", err)
+	}
+}
+
 // choices gives the buttons of a row, left to right.
 func choices(row int) []string {
 	switch row {
@@ -202,6 +268,8 @@ func choices(row int) []string {
 		return []string{"First person", "Third person"}
 	case setEffects:
 		return []string{"High", "Low", "Off"}
+	case setUISize:
+		return uiSizeNames[:]
 	}
 	return []string{"Off", "On"}
 }
@@ -225,6 +293,8 @@ func (g *game) pickChoice(row, i int) {
 		g.setScreenShake(i == 1)
 	case setEffects:
 		g.setEffects(impact.Quality(i)) // High, Low, Off, as the buttons
+	case setUISize:
+		g.setUISize(uiSize(i))
 	default:
 		g.setReducedMotion(i == 1)
 	}
@@ -244,6 +314,8 @@ func (g *game) chosen(row int) int {
 		on = g.shakes()
 	case setEffects:
 		return int(g.settings.quality())
+	case setUISize:
+		return int(g.settings.uiSize())
 	default:
 		on = g.settings.ReducedMotion
 	}
@@ -288,7 +360,147 @@ const (
 	viewButton    = 150 // "First person" and "Third person"
 	// settingColumnGap is the space between the two columns of settings.
 	settingColumnGap = 32
+	// settingTallUnder is the height of a row whose buttons go on a line
+	// under its name, and settingUnderAt how far down that line starts.
+	settingTallUnder = 112
+	settingUnderAt   = 48
+	// settingButtonLeast is the narrowest a button gets when the row is
+	// short of room.
+	settingButtonLeast = 72
 )
+
+// rowShape is how a row of the Settings pane is laid out in a column.
+type rowShape struct {
+	button float32 // the width of each button
+	under  bool    // the buttons go on a line under the name
+	tall   float32 // the height of the row's box
+}
+
+// measurer gives the width of words at a size in a face, in design units:
+// the kit's Measure.
+type measurer func(string, ui.Size, ui.Face) float32
+
+// shapeRow lays out a row with a name and buttons in a column wide
+// across. The buttons go beside the name, at the right, when they fit
+// there: each least wide, or if that is too wide, as wide as the longest
+// words need (at least settingButtonLeast). Otherwise they go on a line of their own under the name.
+func shapeRow(measure measurer, name string, names []string, least, wide float32) rowShape {
+	words := float32(settingButtonLeast) // the widest words with a margin at each side
+	for _, n := range names {
+		words = max(words, measure(n, ui.Heading, ui.Strong)+24)
+	}
+	n := float32(len(names))
+	beside := func(b float32) bool { return 20+measure(name, ui.Item, ui.Strong)+24+n*b+(n-1)*8+16 <= wide }
+	if b := max(least, words); beside(b) {
+		return rowShape{button: b, tall: settingTall}
+	}
+	if beside(words) {
+		return rowShape{button: words, tall: settingTall}
+	}
+	return rowShape{button: min(max(least, words), (wide-32-(n-1)*8)/n), under: true, tall: settingTallUnder}
+}
+
+// settingRow is one row of the Settings pane, as it is listed.
+type settingRow struct {
+	heading string // the heading of the group it starts, or ""
+	at      int    // which setting
+	name    string
+	least   float32 // the least width of its buttons
+	about   string  // the dim words under it
+}
+
+// settingList is the rows of the Settings pane, top to bottom.
+var settingList = []settingRow{
+	{"MOTION", setReducedMotion, "Reduced motion", settingButton, reducedMotionDescription},
+	{"", setScreenShake, "Screen shake", settingButton, screenShakeDescription},
+	{"CAMERA", setCameraView, "Camera view", viewButton, cameraViewDescription},
+	{"GRAPHICS", setEffects, "Effects", settingButton, effectsDescription},
+	{"", setUISize, "UI size", settingButton, uiSizeDescription},
+}
+
+// settingLook is the spacing of the Settings pane. The roomy look is the
+// design's; the compact one is used when the roomy one does not fit, as
+// in a window of 1024 by 600 or a large UI size in a small window: the dim
+// words are smaller and the gaps tighter.
+type settingLook struct {
+	about     ui.Size // the size of the dim words under a row
+	headGap   float32 // from a heading to its first row
+	aboutGap  float32 // from a row to its words
+	afterGap  float32 // from the words to what comes next
+	comingGap float32 // the height of "More settings are coming."
+}
+
+var (
+	roomySettings   = settingLook{about: ui.Body, headGap: 36, aboutGap: 10, afterGap: 24, comingGap: 24}
+	compactSettings = settingLook{about: ui.Small, headGap: 32, aboutGap: 6, afterGap: 14, comingGap: 20}
+)
+
+// spot is a place on the pane, in design units.
+type spot struct{ X, Y float32 }
+
+// placedRow is a row of the Settings pane where it is drawn.
+type placedRow struct {
+	settingRow
+	shape  rowShape
+	headAt spot    // where its heading is, if it has one
+	box    ui.Rect // its box
+	aboutY float32 // the top of its dim words
+}
+
+// settingsLayout is where everything on the Settings pane goes.
+type settingsLayout struct {
+	look   settingLook
+	wide   float32 // the width of a column
+	rows   []placedRow
+	coming spot // where "More settings are coming." is
+	fits   bool // everything is inside the pane
+}
+
+// layOutSettings places the rows of the Settings pane p in two columns, in
+// a look. The groups go down the first column and, when the next would
+// not fit above the pane's foot, on at the top of the second.
+func layOutSettings(measure measurer, p ui.Rect, look settingLook) settingsLayout {
+	l := settingsLayout{look: look, fits: true}
+	left, top := p.X+codexEdge, p.Y+codexHead+20
+	l.wide = min(float32(settingWide), (p.W-2*codexEdge-settingColumnGap)/2)
+	right, foot := p.X+p.W-codexEdge, p.Y+p.H-codexEdge
+	lines := func(about string) float32 {
+		n := len(ui.Wrap(about, l.wide-8, func(t string) float32 { return measure(t, look.about, ui.Plain) }))
+		return float32(n) * float32(look.about) * 1.35
+	}
+	// tall gives the height of a group from row i: its rows down to the
+	// next heading.
+	tall := func(i int) float32 {
+		var h float32
+		for j := i; j < len(settingList) && (j == i || settingList[j].heading == ""); j++ {
+			r := settingList[j]
+			if r.heading != "" {
+				h += look.headGap
+			}
+			h += shapeRow(measure, r.name, choices(r.at), r.least, l.wide).tall + look.aboutGap + lines(r.about) + look.afterGap
+		}
+		return h
+	}
+	y := top
+	for i, r := range settingList {
+		if r.heading != "" && y > top && y+tall(i) > foot {
+			left, y = left+l.wide+settingColumnGap, top
+		}
+		pr := placedRow{settingRow: r, shape: shapeRow(measure, r.name, choices(r.at), r.least, l.wide)}
+		if r.heading != "" {
+			pr.headAt = spot{X: left, Y: y}
+			y += look.headGap
+		}
+		pr.box = ui.Rect{X: left, Y: y, W: l.wide, H: pr.shape.tall}
+		pr.aboutY = pr.box.Y + pr.box.H + look.aboutGap
+		y = pr.aboutY + lines(r.about) + look.afterGap
+		l.fits = l.fits && pr.aboutY+lines(r.about) <= foot && left+l.wide <= right
+		l.rows = append(l.rows, pr)
+	}
+	l.coming = spot{X: left + 4, Y: y}
+	l.fits = l.fits && y+look.comingGap <= foot
+	return l
+}
 
 // drawSettings draws the Settings pane.
 func (s *scene) drawSettings(g *game) {
@@ -299,31 +511,14 @@ func (s *scene) drawSettings(g *game) {
 		m.pane, m.row = paneHub, rowSettings
 		return
 	}
-	left, top := p.X+codexEdge, p.Y+codexHead+20
-	// Two columns: the groups go down the first and, when the next would
-	// not fit above the pane's foot, on at the top of the second.
-	wide := min(float32(settingWide), (p.W-2*codexEdge-settingColumnGap)/2)
-	foot := p.Y + p.H - codexEdge
-	y := top
-	// tall gives the height a row takes, its heading and words under it
-	// with it.
-	tall := func(heading, about string) float32 {
-		h := float32(settingTall + 10 + 24)
-		if heading != "" {
-			h += 36
-		}
-		lines := ui.Wrap(about, wide-8, func(t string) float32 { return k.Measure(t, ui.Body, ui.Plain) })
-		return h + float32(len(lines))*float32(ui.Body)*1.35
+	l := layOutSettings(k.Measure, p, roomySettings)
+	if !l.fits {
+		l = layOutSettings(k.Measure, p, compactSettings)
 	}
-	// A row with no heading goes under the one before, in its group.
-	row := func(heading string, at int, name string, button float32, about string) {
-		if heading != "" && y > top && y+tall(heading, about) > foot {
-			left, y = left+wide+settingColumnGap, top
-		}
-		r := ui.Rect{X: left, Y: y, W: wide, H: settingTall}
-		if heading != "" {
-			k.Label(left, y, heading, ui.Heading, ui.Display, ui.Gold)
-			r.Y += 36
+	for _, pr := range l.rows {
+		at, r, shape := pr.at, pr.box, pr.shape
+		if pr.heading != "" {
+			k.Label(pr.headAt.X, pr.headAt.Y, pr.heading, ui.Heading, ui.Display, ui.Gold)
 		}
 		can := g.usable(at)
 		edge, edgeWidth := ui.Border, float32(ui.BorderWidth)
@@ -335,28 +530,28 @@ func (s *scene) drawSettings(g *game) {
 		if !can {
 			words = ui.TextDim
 		}
-		k.Label(r.X+20, r.Y+(r.H-float32(ui.Item))/2-2, name, ui.Item, ui.Strong, words)
 		names := choices(at)
 		on := g.chosen(at)
 		ring := m.keys && m.set.row == at && can
 		n := float32(len(names))
-		b := ui.Rect{X: r.X + r.W - 16 - n*button - (n-1)*8, Y: r.Y + (r.H-ui.ButtonHeight)/2, W: button, H: ui.ButtonHeight}
+		b := ui.Rect{X: r.X + r.W - 16 - n*shape.button - (n-1)*8, Y: r.Y + (r.H-ui.ButtonHeight)/2, W: shape.button, H: ui.ButtonHeight}
+		nameY := r.Y + (r.H-float32(ui.Item))/2 - 2
+		if shape.under {
+			b.X, b.Y = r.X+20, r.Y+settingUnderAt
+			nameY = r.Y + 14
+		}
+		k.Label(r.X+20, nameY, pr.name, ui.Item, ui.Strong, words)
 		for i, name := range names {
 			if k.ChoiceIf(b, name, chosenKind(on == i), can, ring && on == i) {
 				m.keys = false
 				m.set.row = at
 				g.pickChoice(at, i)
 			}
-			b.X += button + 8
+			b.X += shape.button + 8
 		}
-		y = r.Y + r.H + 10
-		y += k.Lines(left+4, y, wide-8, about, ui.Body, ui.Plain, ui.TextDim) + 24
+		k.Lines(r.X+4, pr.aboutY, l.wide-8, pr.about, l.look.about, ui.Plain, ui.TextDim)
 	}
-	row("MOTION", setReducedMotion, "Reduced motion", settingButton, reducedMotionDescription)
-	row("", setScreenShake, "Screen shake", settingButton, screenShakeDescription)
-	row("CAMERA", setCameraView, "Camera view", viewButton, cameraViewDescription)
-	row("GRAPHICS", setEffects, "Effects", settingButton, effectsDescription)
-	k.Label(left+4, y, "More settings are coming.", ui.Body, ui.Plain, ui.TextDim)
+	k.Label(l.coming.X, l.coming.Y, "More settings are coming.", l.look.about, ui.Plain, ui.TextDim)
 	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {arrows: []ui.Arrow{ui.ArrowUp, ui.ArrowDown}, words: "Move"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Change"}, {key: "Enter", words: "Change"}, {key: "Mouse", words: "Click"}})
 }
 
