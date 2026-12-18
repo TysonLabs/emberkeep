@@ -126,7 +126,7 @@ func (g *game) ownDown() (share, sway float64) {
 	if s == nil || !s.wasDowned {
 		return 0, 0
 	}
-	now := g.sparUI.clock.now
+	now := g.now()
 	share = downShare(now, s.downAt, s.upAt, !s.downed)
 	return share, fallSway(now, s.downAt, s.upAt, share, !s.downed, g.settings.ReducedMotion)
 }
@@ -152,7 +152,7 @@ func (g *game) otherPose(who int, p pose.Pose) pose.Pose {
 	if f == nil {
 		return p
 	}
-	now := g.sparUI.clock.now
+	now := g.now()
 	share := downShare(now, f.down, f.up, f.rising)
 	return downPose(p, share, fallSway(now, f.down, f.up, share, f.rising, g.settings.ReducedMotion))
 }

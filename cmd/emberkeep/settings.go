@@ -564,15 +564,28 @@ func chosenKind(chosen bool) ui.Kind {
 	return ui.Quiet
 }
 
-// menuFade is how long the game menu takes to fade in, in seconds.
+// menuFade is how long the game menu takes to fade in, and to fade out,
+// in seconds.
 const menuFade = 0.120
 
-// pass lets dt seconds go by for the menu's fade.
-func (m *gameMenu) pass(dt float64) {
-	if m.open && dt > 0 && m.age < menuFade {
+// pass lets dt seconds go by for the menu's fade, in or out. other says
+// another menu is open, the hearth's or a Sparring screen: a fade out
+// ends at once, so the two are never drawn together.
+func (m *gameMenu) pass(dt float64, other bool) {
+	switch {
+	case m.closing && (other || m.open):
+		m.closing = false
+	case m.open && dt > 0 && m.age < menuFade:
 		m.age = min(menuFade, m.age+dt)
+	case m.closing && dt > 0:
+		if m.age = max(0, m.age-dt); m.age == 0 {
+			m.closing = false
+		}
 	}
 }
+
+// drawn says whether the menu is drawn: open, or fading out.
+func (m *gameMenu) drawn() bool { return m.open || m.closing }
 
 // shown gives how far the menu has faded in: 0 is not at all, 1 is whole.
 func (m *gameMenu) shown() float32 {
@@ -582,7 +595,7 @@ func (m *gameMenu) shown() float32 {
 	return float32(max(0, m.age/menuFade))
 }
 
-// menuLayer is the picture the game menu is drawn into while it fades in,
+// menuLayer is the picture the game menu is drawn into while it fades,
 // and drawn from onto the screen at the fade's opacity.
 type menuLayer struct {
 	tex  rl.RenderTexture2D

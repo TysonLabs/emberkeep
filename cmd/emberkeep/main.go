@@ -10,6 +10,7 @@ import (
 	"math"
 	"os"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -39,9 +40,21 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
-// The window at the start; a player's can be resized. -window sets it for
-// a picture.
+// The window at the start; a player's can be resized. -window (or -size,
+// the same) sets it for a picture.
 var windowWidth, windowHeight int32 = ui.RefWidth, ui.RefHeight
+
+// parseSize reads a window size such as 1920x1080, from the smallest window
+// to 3840 by 2160.
+func parseSize(s string) (w, h int, ok bool) {
+	ws, hs, found := strings.Cut(s, "x")
+	w, errW := strconv.Atoi(ws)
+	h, errH := strconv.Atoi(hs)
+	if !found || errW != nil || errH != nil || w < ui.MinWidth || h < ui.MinHeight || w > 3840 || h > 2160 {
+		return 0, 0, false
+	}
+	return w, h, true
+}
 
 const (
 	flySpeed       = 16.0  // blocks per second (8 m/s) with the fly camera
@@ -90,7 +103,7 @@ func main() {
 	screenshot := flag.String("screenshot", "", "draw the start view, save it to this PNG file, and exit")
 	homeX, homeZ := home()
 	startX := flag.Float64("x", homeX, "where to start, in blocks from the west edge of the world (default: beside your hearth)")
-	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the south edge of the world")
+	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the north edge of the world (the top of the small map)")
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
@@ -106,6 +119,7 @@ func main() {
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges) or Settings (settings)")
+	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
 	flag.StringVar(&sparScreen, "spar-screen", "", "with -screenshot -grounds: show a Sparring screen, driven by the server's events: "+sparScreenNames+"; it sets -fight")
@@ -201,6 +215,14 @@ func main() {
 		os.Exit(2)
 	}
 	benchSeconds = *bench
+	if *shotSize != "" {
+		w, h, ok := parseSize(*shotSize)
+		if !ok || *screenshot == "" {
+			fmt.Fprintf(os.Stderr, "emberkeep: -size needs -screenshot, and is a width and a height from %dx%d to 3840x2160, as 1920x1080\n", ui.MinWidth, ui.MinHeight)
+			os.Exit(2)
+		}
+		windowWidth, windowHeight = int32(w), int32(h)
+	}
 	if _, known := pose.Motions[*strike]; (!known && *strike != "") || math.IsNaN(*orbit) || math.IsInf(*orbit, 0) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -pose must be a pose that -help lists, and -orbit a number")
 		os.Exit(2)
@@ -319,14 +341,19 @@ type game struct {
 	said    string         // a line for the player, and how long it still shows
 	saidFor float64
 	things  map[int]*seen // what the server has said is in the world besides players
-	// sclock is the offset from the server's clock (protocol 4), warnings
-	// the ground telegraphs of creatures' attacks, and wall this game's
-	// clock in seconds: nil for wallClock, set by a test.
+	// sclock is the one offset from the server's clock (protocol 4), for
+	// the creatures and the Sparring screens alike (#185), fed by every
+	// stamped event; warnings the ground telegraphs of creatures' attacks;
+	// and wall this game's clock in seconds: nil for wallClock, set by a
+	// test or held still by -spar-screen.
 	sclock   serverClock
 	warnings []warning
 	wall     func() float64
 	at       travel  // which world the player is in, and the way to another
 	coming   arrival // the fade from black on coming into a world
+	// entered counts the worlds the player has come into, so the small
+	// map starts again in each.
+	entered int
 
 	slot int // the chosen hotbar slot
 	// onSlot is 1 + the slot of the bar in use the pointer was on when the
@@ -1437,7 +1464,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 		}
 		g.wait(float64(rl.GetFrameTime()))
-		g.menu.pass(float64(rl.GetFrameTime()))
+		g.menu.pass(float64(rl.GetFrameTime()), g.at.menu || g.sparUI.open())
 		if loading.done() && screenshot == "" {
 			g.stats.played += float64(rl.GetFrameTime())
 		}
@@ -1551,10 +1578,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if screenshot == "" || demo || g.mode == fighting || g.menu.open {
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), g.settings.uiOffset()))
 			sc.hud.ShowOnly(!g.inMenu())
-			sc.hud.Hovers(g.pointerFree(captured))
+			// A menu fading out is not lit by the pointer: it is going.
+			sc.hud.Hovers(g.pointerFree(captured) && !g.menu.closing)
 			sc.hud.Begin()
 			// In build mode only what is about building shows. With the
 			// game menu open, nothing else does.
+			drewMenu := g.menu.open // a click on Resume closes it as it is drawn
 			if g.menu.open {
 				// The menu fades in over menuFade when Esc opens it.
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
@@ -1562,7 +1591,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawHealth(&seen, g.things)
 				row := sc.drawFightBar(g)
 				sc.drawPlayerHealth(g.vitals, rl.GetTime(), row[0])
-				sc.drawSparring(g.spar, row[len(row)-1], g.sparUI.clock.now, g.settings.ReducedMotion)
+				sc.drawSparring(g.spar, row[len(row)-1], g.now(), g.settings.ReducedMotion)
+				if g.smallMapShown() {
+					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
+				}
 			} else {
 				brush := g.brush
 				if g.chip {
@@ -1583,6 +1615,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if !showDebug {
 					sc.drawDebugHint()
 				}
+			}
+			if g.menu.closing && !drewMenu {
+				// The menu fades out over play. The kit only shows, so
+				// nothing in it takes a key or a click.
+				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			}
 			sc.hud.End()
 			drawDevData()

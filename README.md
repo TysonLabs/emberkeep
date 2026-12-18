@@ -50,7 +50,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Flag | Effect |
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
-| `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and south edges of the world (default beside your hearth). The world is 2240 blocks each way, with the heart's hearth at 1120, 1120 |
+| `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and north edges of the world (default beside your hearth). The world is 2240 blocks each way, with the heart's hearth at 1120, 1120 |
 | `-third` | Start in the third-person view, whatever the Camera view setting says. It does not change the setting |
 | `-model N` | Start as character `N`, from 1. The first three are the built-in gear sets |
 | `-models FOLDER` | Read characters made in a voxel editor from this folder (default `models`) |

@@ -503,8 +503,9 @@ top left, clear of the arms:
   design's rule (#131, confirmed 16 December 2026) that in first person
   the fist never shows through the shield. Seeing the shield's back is
   fine. It reads *fist hidden by the shield*, or *FIST SHOWS: n of m
-  points*: points are spread over the faces of the fist turned toward the
-  eye, and a point counts when the line from the eye to it misses the
+  points*: the fist is the box round the left hand's part (see "The
+  hand" in [models.md](models.md)), and points are spread over its faces
+  turned toward the eye, and a point counts when the line from the eye to it misses the
   shield's box and it lands on the screen. The arm and the sword do not
   count as cover.
 - With the safe areas shown (**O**, or `-overlay`): the safe centre, the
@@ -716,6 +717,7 @@ of.
 | `-every S` | `0.05` | With `-motion`: seconds between moments |
 | `-angle D` | `90` | With `-motion` or `-lineup`: where the camera stands, in degrees round the character. 0 is in front, 90 is on its right, 180 is behind |
 | `-item N` or `-item NAME` | none | Show this item on its own, from five sides. Needs `-out` |
+| `-hands N` or `-hands NAME` | none | Every character wears the hands of this character, by its number in `-list` or its name: the hands slot showing its own piece (#193). Not for a creature, and not with `-item`. See "The hand" in [models.md](models.md) |
 | `-hold N`, `-hold NAME`, `-hold own`, `-hold none` | `own` | What the character holds: an item by its number in `-list` or its name, the items it came with, or nothing. A weapon goes in the right hand and a shield in the left, on the hand's grip: each item is measured from its grip, so a swap keeps the grip in the fist, and a clip that keys the grip joints works for any weapon |
 | `-focus PART` | `body` | The part to show: `body`, `head`, `torso`, `hands` or `legs` |
 | `-light NAME` | `sun` | `sun` for full sun, or `shade` for no sun |

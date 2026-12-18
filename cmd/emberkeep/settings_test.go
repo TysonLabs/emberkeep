@@ -177,11 +177,11 @@ func TestTheMenuFadesIn(t *testing.T) {
 	if got := g.menu.shown(); got != 0 {
 		t.Fatalf("the menu shows %v as Esc opens it", got)
 	}
-	g.menu.pass(menuFade / 2)
+	g.menu.pass(menuFade/2, false)
 	if got := g.menu.shown(); !near(float64(got), 0.5, 1e-6) {
 		t.Errorf("halfway through the fade the menu shows %v", got)
 	}
-	g.menu.pass(menuFade)
+	g.menu.pass(menuFade, false)
 	if got := g.menu.shown(); got != 1 {
 		t.Errorf("after the fade the menu shows %v", got)
 	}
@@ -190,12 +190,98 @@ func TestTheMenuFadesIn(t *testing.T) {
 	if g.menu.shown() != 1 {
 		t.Error("a pane faded in again")
 	}
-	// Closing is at once, and the next Esc fades in again.
+	// Back to the hub, closed, and faded out: the next Esc fades in again.
 	g.escape()
 	g.escape()
+	g.menu.pass(menuFade, false)
 	g.escape()
-	if !g.menu.open || g.menu.shown() != 0 {
-		t.Errorf("open again: %v, shown %v", g.menu.open, g.menu.shown())
+	if !g.menu.open || g.menu.closing || g.menu.shown() != 0 {
+		t.Errorf("open again: %v, closing %v, shown %v", g.menu.open, g.menu.closing, g.menu.shown())
+	}
+}
+
+func TestTheMenuFadesOutAndTheGameHasItsInputBack(t *testing.T) {
+	g := fighter()
+	g.escape()
+	g.menu.pass(menuFade, false)
+	g.escape() // Esc in the hub goes back to play
+	if g.menu.open || g.inMenu() {
+		t.Fatal("the closed menu still holds the game")
+	}
+	if !g.menu.closing || !g.menu.drawn() || g.menu.shown() != 1 {
+		t.Fatalf("closing %v, drawn %v, shown %v: want a fade out from whole", g.menu.closing, g.menu.drawn(), g.menu.shown())
+	}
+	if !g.changingMode {
+		t.Error("the key or click that closed the menu could also be a blow")
+	}
+	if g.wantsMouse(true) != true {
+		t.Error("the mouse is not given back while the menu fades out")
+	}
+	// The keys during the fade are the game's, not the menu's.
+	row := g.menu.row
+	g.press(menuKeys{down: true, choose: true})
+	if g.menu.row != row || g.menu.open || g.menu.asking || g.menu.quit || g.menu.keys {
+		t.Errorf("a key reached the menu fading out: row %d, open %v, asking %v", g.menu.row, g.menu.open, g.menu.asking)
+	}
+	g.choose(rowExit) // a click on a row cannot reach it either
+	if g.menu.asking || g.menu.open {
+		t.Error("a click on a row reached the menu fading out")
+	}
+	g.menu.pass(menuFade/2, false)
+	if got := g.menu.shown(); !near(float64(got), 0.5, 1e-6) {
+		t.Errorf("halfway through the fade out the menu shows %v", got)
+	}
+	g.menu.pass(menuFade, false)
+	if g.menu.closing || g.menu.drawn() || g.menu.shown() != 0 {
+		t.Errorf("after the fade out: closing %v, drawn %v, shown %v", g.menu.closing, g.menu.drawn(), g.menu.shown())
+	}
+}
+
+func TestResumeFadesOutLikeEsc(t *testing.T) {
+	g := fighter()
+	g.escape()
+	g.menu.pass(menuFade, false)
+	g.choose(rowResume)
+	if g.menu.open || !g.menu.closing || !g.changingMode {
+		t.Errorf("Resume: open %v, closing %v, settled %v", g.menu.open, g.menu.closing, g.changingMode)
+	}
+}
+
+func TestEscDuringTheFadeOutOpensTheMenuFromWhereItIs(t *testing.T) {
+	g := fighter()
+	g.escape()
+	g.menu.pass(menuFade, false)
+	g.choose(rowProgress)
+	g.escape() // back to the hub
+	g.escape() // closed
+	g.menu.pass(menuFade/4, false)
+	g.escape()
+	if !g.menu.open || g.menu.closing || g.menu.row != rowResume || g.menu.pane != paneHub {
+		t.Fatalf("open %v, closing %v, row %d, pane %d", g.menu.open, g.menu.closing, g.menu.row, g.menu.pane)
+	}
+	if got := g.menu.shown(); !near(float64(got), 0.75, 1e-6) {
+		t.Errorf("the menu opened again at %v, want 0.75 where the fade out was", got)
+	}
+}
+
+func TestAMenuClosedBeforeItShowedDoesNotFadeOut(t *testing.T) {
+	g := fighter()
+	g.escape()
+	g.escape()
+	if g.menu.closing || g.menu.drawn() {
+		t.Error("a menu that never showed fades out")
+	}
+}
+
+func TestAnotherMenuEndsTheFadeOut(t *testing.T) {
+	g := fighter()
+	g.escape()
+	g.menu.pass(menuFade, false)
+	g.escape()
+	g.at.menu = true // the hearth's menu opened on T
+	g.menu.pass(0.001, g.inMenu())
+	if g.menu.closing || g.menu.drawn() {
+		t.Error("the game menu still fades out over the hearth's menu")
 	}
 }
 
@@ -205,6 +291,16 @@ func TestReducedMotionOpensTheMenuAtOnce(t *testing.T) {
 	g.escape()
 	if got := g.menu.shown(); got != 1 {
 		t.Errorf("with reduced motion the menu shows %v as it opens", got)
+	}
+}
+
+func TestReducedMotionClosesTheMenuAtOnce(t *testing.T) {
+	g := fighter()
+	g.settings.ReducedMotion = true
+	g.escape()
+	g.escape()
+	if g.menu.open || g.menu.closing || g.menu.drawn() {
+		t.Errorf("with reduced motion: open %v, closing %v", g.menu.open, g.menu.closing)
 	}
 }
 

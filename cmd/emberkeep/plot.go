@@ -5,6 +5,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/smallmap"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -25,12 +26,11 @@ type plot struct {
 func newPlot() *plot { return &plot{} }
 
 // groundAt returns the height of the top of the ground or water in a column:
-// the highest block that is not air, leaves or a trunk.
+// the highest block that is not air, leaves or a trunk. The small map
+// skips the same blocks (smallmap.Skipped).
 func groundAt(w *world.World, x, z int) float32 {
 	for y := world.WorldSizeY - 1; y >= 0; y-- {
-		switch w.At(x, y, z) {
-		case world.Air, world.Leaves, world.Log:
-		default:
+		if !smallmap.Skipped(w.At(x, y, z)) {
 			return float32(y + 1)
 		}
 	}
