@@ -275,8 +275,9 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				o.startBlow(e, s)
 			}
 		case proto.BlowCancelled:
-			// The other player's dodge roll cancelled their blow before its
-			// hit: it ends here, and lands nothing in this game either.
+			// The other player's blow was given up before its hit: a dodge
+			// roll, putting the weapon away or going down (#202, #246). It
+			// ends here, and lands nothing in this game either.
 			if o := g.others[e.Who]; o != nil && o.seed == e.Seed {
 				if act, _, _, since := o.anim.Acting(); act != nil && since < o.hit {
 					o.anim.Stop()
