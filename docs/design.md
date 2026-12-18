@@ -359,9 +359,12 @@ Open:
 
 The five armour slots are meant to match parts of the character that are
 sculpted apart, so each piece shows on the body. That is not so yet: a
-gear set today is a whole character, and the hand is the end of the
-forearm. Decided, 15 December 2026: the hands slot stays, and the hand
-becomes a part of its own. Not built.
+gear set today is a whole character. Decided, 15 December 2026: the
+hands slot stays, and the hand becomes a part of its own. Built (#193):
+the hand is its own part, `hand.vox`, on the hand bone, so the hands
+slot can show its own piece; every gear set draws as it did. No slot
+puts it on yet: the playground's `-hands` shows one set's hands on
+another (see "The hand" in [models.md](models.md)).
 
 A character designer, with male and female variants, is a future
 improvement. Decided, 15 December 2026: the female body has its own head,

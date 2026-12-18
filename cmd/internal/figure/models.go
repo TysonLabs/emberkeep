@@ -9,7 +9,11 @@
 package figure
 
 import (
+	"errors"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
 
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -30,6 +34,13 @@ type Model struct {
 	// be nil. Any character can hold them.
 	Weapon, Shield *Item
 	vox            *voxParts
+	// sculpt is what a person is made of, kept so that the hands slot
+	// can show another piece (WearHands). It is nil for a creature.
+	sculpt *sculpt
+	// fistLo and fistHi are the corners of the box of the left hand's
+	// part, in blocks, in the frame of the hand bone: the fist that
+	// FistSight looks at.
+	fistLo, fistHi [3]float64
 
 	// Room that is used again each time the character is placed.
 	stance rig.Stance
@@ -39,14 +50,74 @@ type Model struct {
 // newModel makes a character from its sculpt. With upload set its parts
 // are put on the graphics card, which needs the window open.
 func newModel(name, note string, c *sculpt, upload bool) Model {
-	m := Model{Name: name, Note: note, Body: voxBody, Rig: voxBody.Rig()}
+	m := Model{Name: name, Note: note, Body: voxBody, Rig: voxBody.Rig(), sculpt: c}
 	if c != nil {
 		m.Weapon, m.Shield = c.items(upload)
+		m.fistLo, m.fistHi = boxOf(c.parts()[pose.BoneHandL])
 		if upload {
 			m.vox = c.upload()
 		}
 	}
 	return m
+}
+
+// boxOf gives the corners of the box round a part's filled cells, among
+// those it draws, in blocks from its joint.
+func boxOf(g *grid) (lo, hi [3]float64) {
+	if g == nil {
+		return lo, hi
+	}
+	v := float64(g.voxel())
+	joint := [3]float64{float64(g.px), float64(g.py), float64(g.pz)}
+	first := true
+	rlo, rhi := g.rows()
+	clo, chi := g.cols()
+	for y := rlo; y < rhi; y++ {
+		for z := range g.nz {
+			for x := clo; x < chi; x++ {
+				if !g.filled(x, y, z) {
+					continue
+				}
+				for k, c := range [3]int{x, y, z} {
+					a, b := (float64(c)-joint[k])*v, (float64(c)+1-joint[k])*v
+					if first || a < lo[k] {
+						lo[k] = a
+					}
+					if first || b > hi[k] {
+						hi[k] = b
+					}
+				}
+				first = false
+			}
+		}
+	}
+	return lo, hi
+}
+
+// WearHands puts the hands of another character on this one: the hands
+// slot showing its own piece (#193). The hand sits on the wrist as this
+// character's own does, and what the hand holds stays where it was: it is
+// on the hand bone, not on the part. A character with no hand part of its
+// own gives its fist, cut from its forearm at the wrist. Both must be
+// people, not creatures.
+func (m *Model) WearHands(from *Model) error {
+	if m.sculpt == nil || from.sculpt == nil {
+		return errors.New("only a person has hands")
+	}
+	_, hand := from.sculpt.armAndHand()
+	c := *m.sculpt
+	c.forearm, _ = m.sculpt.armAndHand()
+	c.hand = hand
+	m.sculpt = &c
+	parts := c.parts()
+	m.fistLo, m.fistHi = boxOf(parts[pose.BoneHandL])
+	if m.vox != nil {
+		for _, b := range [...]int{pose.BoneForearmR, pose.BoneHandR, pose.BoneForearmL, pose.BoneHandL} {
+			gpumesh.Free(&m.vox.bones[b])
+			m.vox.bones[b] = parts[b].mesh()
+		}
+	}
+	return nil
 }
 
 func rgb(r, g, b uint8) rl.Color { return rl.NewColor(r, g, b, 255) }
