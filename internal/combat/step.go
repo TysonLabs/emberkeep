@@ -12,36 +12,78 @@ import (
 // yaw, by a distance that grows along a curve. It is added to normal
 // movement in physics, in the fixed ticks, through the same collision as
 // walking (physics.Input.Push), so the position a game reports includes
-// it. The zero Step moves nothing.
+// it. A Step for a preview of the whole combo (TrackStep) has one part for
+// each of its steps. The zero Step moves nothing.
 type Step struct {
-	dist       float64    // blocks
-	start, end float64    // seconds from the blow's start
-	curve      [4]float64 // a cubic Bézier, as fluidity.Step.Curve
-	yaw        float64
-	at         float64 // seconds since the blow began
-	on         bool
+	parts [fluidity.Steps]stepPart
+	n     int
+	curve [4]float64 // a cubic Bézier, as fluidity.Step.Curve
+	yaw   float64
+	at    float64 // seconds on the blow's clock
+	on    bool
+}
+
+// stepPart is one step's distance and time.
+type stepPart struct {
+	dist       float64 // blocks
+	start, end float64 // seconds on the blow's clock
 }
 
 // StepFor gives the step of a blow that starts now: act is the blow's
-// clip, basic says it is the basic attack and step its combo step, and yaw
-// the way the blow faces. The slash and slash-back step from
-// step.slash_start_ms, the slam from slam_start_ms, each to its hit. Any
-// other blow, and a distance of 0, steps nothing.
-func StepFor(f *fluidity.Fluidity, act *pose.Action, basic bool, step int, yaw float64) Step {
+// clip, basic says it is the basic attack and step its combo step, at is
+// how far the clip's clock is at the step's start, in seconds (0 but for a
+// later step of the combo), and yaw the way the blow faces. Slash down
+// and slash up step from step.slash_start_ms of their step, the finisher
+// from finisher_start_ms, the slam from slam_start_ms, each to its hit. A
+// step that starts late (a click after the split, #243) steps only the
+// rest of its way. Any other blow, and a distance of 0, steps nothing.
+func StepFor(f *fluidity.Fluidity, act *pose.Action, basic bool, step int, at, yaw float64) Step {
 	if act == nil || act.Loop || act.NoHit {
 		return Step{}
 	}
-	s := Step{end: act.HitTime(), curve: f.Step.Curve, yaw: yaw}
+	s := Step{curve: f.Step.Curve, yaw: yaw, at: at}
 	switch {
-	case basic && step == StepSlashBack:
-		s.dist, s.start = f.Step.SlashBackBlocks, f.Step.SlashStartMS/1000
 	case basic:
-		s.dist, s.start = f.Step.SlashBlocks, f.Step.SlashStartMS/1000
+		s.parts[0] = comboPart(f, step)
 	case act == pose.Slam:
-		s.dist, s.start = f.Step.SlamBlocks, f.Step.SlamStartMS/1000
+		s.parts[0] = stepPart{dist: f.Step.SlamBlocks, start: f.Step.SlamStartMS / 1000, end: act.HitTime()}
 	}
-	s.on = s.dist > 0
+	s.n = 1
+	s.on = s.parts[0].dist > 0 && at < s.parts[0].end
 	return s
+}
+
+// TrackStep gives the steps of a whole clip of the combo, played from its
+// start as the playground does (#243): each step of the combo it holds, or
+// the clip's own step as StepFor gives it.
+func TrackStep(f *fluidity.Fluidity, act *pose.Action, yaw float64) Step {
+	steps := 0
+	switch act {
+	case pose.Combo:
+		steps = fluidity.Steps
+	case pose.ComboBroken:
+		steps = StepFinisher
+	default:
+		return StepFor(f, act, act == pose.Slash, StepSlash, 0, yaw)
+	}
+	s := Step{curve: f.Step.Curve, yaw: yaw, n: steps}
+	for i := 0; i < steps; i++ {
+		s.parts[i] = comboPart(f, i)
+		s.on = s.on || s.parts[i].dist > 0
+	}
+	return s
+}
+
+// comboPart is a step of the combo's distance and time, on its clock.
+func comboPart(f *fluidity.Fluidity, step int) stepPart {
+	hit := f.StepHitMS(step) / 1000
+	switch step {
+	case StepSlash:
+		return stepPart{dist: f.Step.SlashBlocks, start: f.Step.SlashStartMS / 1000, end: hit}
+	case StepSlashBack:
+		return stepPart{dist: f.Step.SlashBackBlocks, start: (f.StepStartMS(step) + f.Step.SlashStartMS) / 1000, end: hit}
+	}
+	return stepPart{dist: f.Step.FinisherBlocks, start: f.Step.FinisherStartMS / 1000, end: hit}
 }
 
 // On says the step has some way still to go.
@@ -57,26 +99,30 @@ func (s *Step) Advance(dt float64) (dx, dz float64) {
 	if !s.on || !(dt > 0) {
 		return 0, 0
 	}
-	was := s.share(s.at)
+	was := s.at
 	s.at += dt
-	now := s.share(s.at)
-	if s.at >= s.end {
+	d, last := 0.0, 0.0
+	for i := 0; i < s.n; i++ {
+		p := &s.parts[i]
+		d += p.dist * (Bezier(s.curve, p.share(s.at)) - Bezier(s.curve, p.share(was)))
+		last = math.Max(last, p.end)
+	}
+	if s.at >= last {
 		s.on = false
 	}
-	d := s.dist * (Bezier(s.curve, now) - Bezier(s.curve, was))
 	sin, cos := math.Sincos(s.yaw)
 	return d * cos, d * sin
 }
 
 // share gives how far through the step's time a moment is, from 0 to 1.
-func (s *Step) share(t float64) float64 {
-	if s.end <= s.start {
-		if t >= s.start {
+func (p *stepPart) share(t float64) float64 {
+	if p.end <= p.start {
+		if t >= p.start {
 			return 1
 		}
 		return 0
 	}
-	return math.Max(0, math.Min(1, (t-s.start)/(s.end-s.start)))
+	return math.Max(0, math.Min(1, (t-p.start)/(p.end-p.start)))
 }
 
 // Bezier gives a cubic Bézier curve from (0, 0) to (1, 1) with the handles

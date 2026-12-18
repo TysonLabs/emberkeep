@@ -685,8 +685,11 @@ stop cheating: it is there so that everyone in a world sees the same one.
 - **Fighting** (protocol 3). A client says when its weapon comes out or
   goes away (`Stance`) and when a blow starts (`Strike`: which skill, and
   the way it goes (the aim), since protocol 5 the seed of what the blow
-  throws up, and since protocol 6 the combo step: 0 the slash, 1
-  slash-back). `Moved` and `Player` carry the aim since protocol 6: other games turn
+  throws up, since protocol 6 the combo step: 0 slash down, 1 slash up,
+  2 the shield finisher, and since protocol 7 the combo time `At`: where
+  the combo's clock is as the step starts, so the server lands the hit at
+  the step's moment and other games play the step on the same clock).
+  `Moved` and `Player` carry the aim since protocol 6: other games turn
   that player's upper body toward it in fighting mode, and a `Strike`'s
   yaw is the aim. The server tells the other players (`Stanced`, `Blow`, with
   the seed), and their games play the blow on that player's body and

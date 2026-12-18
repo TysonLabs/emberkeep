@@ -92,6 +92,15 @@ func TestBlowsCarveTheGroundsForEveryoneThere(t *testing.T) {
 	if two == 0 || one == 0 {
 		t.Errorf("the slam carved %d columns two deep and %d one deep", two, one)
 	}
+	// The shield finisher (#243) carves nothing yet.
+	s.Handle(ann.who, proto.Moved{Pos: [3]float64{90.5, groundsFloor, 92.5}, Yaw: math.Pi})
+	s.Handle(ann.who, proto.Strike{Combo: 2, At: 1000, Yaw: math.Pi, Seed: 78})
+	pass(s, 1)
+	g := games[ann.who]
+	g.take(s.Events(ann.who))
+	if len(g.carved) != 1 {
+		t.Errorf("the finisher carved: %+v", g.carved[1:])
+	}
 	// A blow on the land carves nothing.
 	s.Handle(cy.who, proto.Stance{Fighting: true})
 	s.Handle(cy.who, proto.Strike{Skill: 1, Yaw: 0})

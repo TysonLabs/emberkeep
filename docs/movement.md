@@ -3,7 +3,8 @@
 Issue #235 makes third-person movement and combat feel fluid: a
 one-button combo, a short input buffer, late-recovery cancels, a small
 forward step on each blow, the upper body aiming apart from the legs, and
-leans and settles when the body starts, stops and lands.
+leans and settles when the body starts, stops and lands. Issue #243
+makes the combo three blows: slash down, slash up and a shield finisher.
 
 Every timing, distance, angle and blend of these is in one data file:
 `data/movement/fluidity.json`. Design tunes it without code.
@@ -19,29 +20,31 @@ Every timing, distance, angle and blend of these is in one data file:
 
 ## What is built
 
-Built so far: the combo, the next-blow buffer and the late-recovery
-cancels (`combo`, `buffer`, `cancel`), the forward step (`step`), the
-leans and settles (`locomotion`), and the upper body aiming apart from
-the legs (`aim`). The other sections say "not used yet" until the step
-of #235 that uses them lands.
+Built so far: the 1-2-3 combo with the shield finisher (`combo`,
+`finisher`), the next-blow buffer and the late-recovery cancels
+(`buffer`, `cancel`), the forward step (`step`), the leans and settles
+(`locomotion`), and the upper body aiming apart from the legs (`aim`).
+A key that is not used yet says so in its table.
 
 ## The file
 
 ```json
 {
   "$schema_version": 1,
-  "combo": { "enabled": true, "window_start_ms": 400, "window_end_ms": 660, "buffer_ms": 140, "crossfade_ms": 100 },
-  "step": { "slash_blocks": 0.5, "slash_back_blocks": 0.4, "slam_blocks": 0.8,
-            "slash_start_ms": 120, "slam_start_ms": 150, "max_drop_blocks": 1,
+  "combo": { "enabled": true, "window_start_ms": 400, "window_end_ms": 660, "buffer_ms": 140, "crossfade_ms": 100,
+             "split_ms": 410, "step_ms": 500, "slash_back_hit_ms": 832, "finisher_hit_ms": 1410 },
+  "step": { "slash_blocks": 0.5, "slash_back_blocks": 0.4, "slam_blocks": 0.8, "finisher_blocks": 0.6,
+            "slash_start_ms": 120, "slam_start_ms": 150, "finisher_start_ms": 1310, "max_drop_blocks": 1,
             "curve": [0.4, 0.5, 0.7, 1] },
-  "cancel": { "slash_open_ms": 420, "slam_open_ms": 460, "blend_ms": 120 },
+  "cancel": { "slash_open_ms": 420, "slam_open_ms": 460, "finisher_open_ms": 1508, "blend_ms": 120 },
   "buffer": { "next_blow_ms": 140, "roll_end_buffer_ms": 0 },
   "aim": { "chest_max_deg": 60, "neck_max_deg": 30, "stand_turn_start_deg": 45, "stand_turn_stop_deg": 20,
            "hip_turn_deg_s": 360, "upper_turn_deg_s": 540, "upper_smooth_ms": 80, "blow_turn_ms": 100 },
   "locomotion": { "lean_start_deg": 6, "lean_stop_deg": 4, "lean_side_deg": 5,
                   "lean_build_ms": 120, "lean_ease_ms": 200, "stop_lean_ms": 150, "stop_settle_ms": 200,
                   "combat_run_lean_deg": 4, "land_settle_ms": 160, "roll_settle_ms": 150,
-                  "roll_settle_knee_deg": 8 }
+                  "roll_settle_knee_deg": 8 },
+  "finisher": { "damage": 10, "length_blocks": 3, "width_blocks": 3, "knockback_blocks": 0, "stagger_ms": 0 }
 }
 ```
 
@@ -52,28 +55,86 @@ Each key's name ends in its unit.
 Every key is required. A key that is missing, unknown or misspelt is
 refused with the file and the key. Each value has a range; the ranges are
 in the tables. The blows' own times come from their clips: the slash hits
-at 332 ms and ends at 660, the slam hits at 362 and ends at 800. The file
+at 332 ms and ends at 660, the slam hits at 362 and ends at 800, the
+combo ends at 1880 and the combo broken after hit 2 at 1160. The file
 is checked against the clips in use, so a `-data` folder with a changed
 clip checks the file against that clip.
 
-### `combo`: the one-button combo
+### `combo`: the 1-2-3 combo
 
-The attack button chains the slash into slash-back, and slash-back into
-the slash. Built. Only one click is kept; more do nothing. A roll,
-going down, leaving fighting mode and a late-recovery move cancel drop
-it. The shield slam does not chain. The game and the server are told
-the combo step (protocol 6), so other players see slash-back too. In
-first person the body replays the slash, as slash-back has no
-first-person clip yet. Try it with `playground -motion slash -then
-slash-back`.
+The attack button plays the sword and shield's combo (#243): slash down,
+slash up, then the shield finisher. Built. The three blows are one motion
+on one clock, the combo's, in ms from its start:
+
+| Step | Starts | Hits | Clip with no next click |
+|---|---|---|---|
+| 0: slash down | 0 | 332 | `slash` (slash v2), to Ready at 660 |
+| 1: slash up | 500 | 832 | `combo-broken`, to Ready at 1160 |
+| 2: the shield finisher | 1000 | 1410 | `combo`, to Ready at 1880 |
+
+Three clips share this clock: `combo` (all three blows), `slash` and
+`combo-broken` (the combo broken after hit 2). They are the same up to
+the split: `combo` and `slash` up to 410 ms, and `combo` and
+`combo-broken` up to 910 ms. See [Clip files](animation.md).
+
+- **A click by the split** (260 to 410 ms of slash down, or 760 to
+  910 ms for the finisher) continues the combo exactly as authored. The
+  body changes to the `combo` clip at that moment, with no crossfade: up
+  to the split the clips are the same.
+- **A click after the split**, up to `window_end_ms` of the step (410 to
+  660 ms, or 910 to 1160 ms), still continues the combo. The body blends
+  from where it is into `combo` at the same moment of the combo, over
+  `crossfade_ms`.
+- **No click**: after hit 1 the body plays the slash to Ready; after
+  hit 2 it plays `combo-broken` to Ready.
+- The next step starts at its time in the table, or at the click if the
+  click is later. Its hit stays at its moment on the combo's clock.
+- The finisher does not continue. After it, and after a break, the next
+  click starts slash down. A click in the finisher's last 140 ms is the
+  next-blow buffer's (see `buffer`).
+- Only one click is kept; more do nothing. A roll, going down, leaving
+  fighting mode and a late-recovery move cancel drop it. The shield slam
+  does not chain.
+- First person plays the same clips at the same moments.
+- The game tells the server each step and where the combo's clock is as
+  the step starts (protocol 7). The server lands the hit at the step's
+  moment. Other games learn of a step only when it starts, after the
+  split, so they blend into it over `crossfade_ms`.
+- Try it with `playground -motion combo`, `-motion combo-broken` or
+  `-motion slash -then combo`.
 
 | Key | Default | Unit | Range | What it controls |
 |---|---|---|---|---|
-| `enabled` | true | | true or false | Turns the combo on. Off, every click starts a slash, as today. |
-| `window_start_ms` | 400 | ms | 0 to `window_end_ms` | A click from here to `window_end_ms` of a slash or slash-back queues the next blow of the combo. |
-| `window_end_ms` | 660 | ms | up to the end of the slash and slash-back | The window's end. The queued blow starts when the blow ends. |
-| `buffer_ms` | 140 | ms | 0 to `window_start_ms` | A click this long before the window is kept and counts as a click at the window's start (260 to 400 ms). An earlier click is dropped. |
-| `crossfade_ms` | 100 | ms | 0 to 2000 | How long the body blends from one blow of the combo into the next. |
+| `enabled` | true | | true or false | Turns the combo on. Off, every click starts a slash, as in 0.5.3 and before. |
+| `window_start_ms` | 400 | ms | 0 to `window_end_ms` | A click from here to `window_end_ms` of slash down or slash up, from the step's start, continues the combo. |
+| `window_end_ms` | 660 | ms | `split_ms` to the end of the slash, and with `step_ms` to the end of `combo-broken` | The window's end, from the step's start. |
+| `buffer_ms` | 140 | ms | 0 to `window_start_ms` | A click this long before the window is kept and counts as a click in the window (260 to 400 ms). An earlier click is dropped. |
+| `crossfade_ms` | 100 | ms | 0 to 2000 | How long the body blends into the combo after a click after the split. |
+| `split_ms` | 410 | ms | 0 to where the clips part: `combo` and `slash` at 410, and `combo` and `combo-broken` at 910 less `step_ms` | Where a step's clips part, from the step's start. A click by then continues with no seam. |
+| `step_ms` | 500 | ms | `split_ms` and the slash's hit to the slash's end | How far apart the steps start: slash up at 500, the finisher at 1000. |
+| `slash_back_hit_ms` | 832 | ms | `step_ms` to `step_ms` and `split_ms`, and a key of `combo` and `combo-broken` in both views | When slash up hits, on the combo's clock. The clip files keep one hit each, slash down's, so the later hits are here. |
+| `finisher_hit_ms` | 1410 | ms | twice `step_ms` to the end of `combo`, and a key of `combo` in both views | When the finisher hits, on the combo's clock. |
+
+The combo's clips are checked against the slash: `combo` and
+`combo-broken` must hit at the slash's 332 ms, and part from it where
+`split_ms` says. A `-data` folder that changes the slash's first 410 ms
+changes `combo.json` and `combo-broken.json` the same way, or the folder
+is refused.
+
+### `finisher`: the shield finisher
+
+The combo's third blow (#243). The sword and shield's "Shield finisher":
+its own harm and its own ground, a rectangle as the Shield slam's. The
+Shield slam does not change. It has no wait. It carves nothing in the
+training grounds, and it shows no ground effect yet.
+
+| Key | Default | Unit | Range | What it controls |
+|---|---|---|---|---|
+| `damage` | 10 | | 0 to 100 | The harm it does. |
+| `length_blocks` | 3 | blocks | 0.5 to 12 | How far in front of the body its rectangle reaches. |
+| `width_blocks` | 3 | blocks | 0.5 to 12 | How wide its rectangle is. |
+| `knockback_blocks` | 0 | blocks | 0 to 4 | Not used yet. How far it would push a target back. |
+| `stagger_ms` | 0 | ms | 0 to 2000 | Not used yet. How long it would stagger a target. |
 
 ### `step`: the forward step
 
@@ -103,10 +164,12 @@ as walking:
 | Key | Default | Unit | Range | What it controls |
 |---|---|---|---|---|
 | `slash_blocks` | 0.5 | blocks | 0 to 2 | How far the slash steps. 0 is no step. |
-| `slash_back_blocks` | 0.4 | blocks | 0 to 2 | How far slash-back steps. |
+| `slash_back_blocks` | 0.4 | blocks | 0 to 2 | How far slash up steps. |
 | `slam_blocks` | 0.8 | blocks | 0 to 2 | How far the shield slam steps. |
-| `slash_start_ms` | 120 | ms | 0 to the hit of the slash and slash-back | When the slash's and slash-back's step starts. It ends at the hit. |
+| `finisher_blocks` | 0.6 | blocks | 0 to 2 | How far the shield finisher steps. |
+| `slash_start_ms` | 120 | ms | 0 to the hit of slash down and slash up, from the step's start | When the step of slash down and slash up starts, from the step's start: 120 and 620 ms on the combo's clock. It ends at the hit. A step that starts late steps only the rest of its way. |
 | `slam_start_ms` | 150 | ms | 0 to the slam's hit | When the slam's step starts. It ends at the hit. |
+| `finisher_start_ms` | 1310 | ms | the finisher's start (twice `combo.step_ms`) to its hit | When the finisher's step starts, on the combo's clock. It ends at the hit. |
 | `max_drop_blocks` | 1 | blocks | 0 to 2 | The highest drop the step may carry the body off. At a taller ledge the step stops at the edge. |
 | `curve` | [0.4, 0.5, 0.7, 1] | | each 0 to 1, and y1 at most y2 | How the distance grows over the step's time: a cubic Bézier `[x1, y1, x2, y2]`, as CSS writes `cubic-bezier`. The default eases out: about two thirds of the distance in the first half, settling into the hit. The step's top speed is then about 5 blocks/s for the slam, less than a walk. y1 at most y2 keeps the step from going back. |
 
@@ -121,8 +184,9 @@ the next blow is dropped.
 
 | Key | Default | Unit | Range | What it controls |
 |---|---|---|---|---|
-| `slash_open_ms` | 420 | ms | the hit to the end of the slash and slash-back | When the slash's and slash-back's cancel window opens. It closes at the blow's end. At the blow's end, there is no cancel. |
+| `slash_open_ms` | 420 | ms | the hit of slash down and slash up to the end of the slash and of `combo-broken`, from the step's start | When the cancel window of slash down and slash up opens, from the step's start: 420 and 920 ms. It closes at the blow's end. At the blow's end, there is no cancel. |
 | `slam_open_ms` | 460 | ms | the slam's hit to its end | When the slam's cancel window opens. |
+| `finisher_open_ms` | 1508 | ms | the finisher's hit to the end of `combo` | When the finisher's cancel window opens, on the combo's clock: 98 ms after its hit. |
 | `blend_ms` | 120 | ms | 0 to 2000 | How long the upper body blends from the cancelled blow to the movement or Ready pose. |
 
 ### `buffer`: keeping a press
@@ -253,12 +317,13 @@ stay in `blending.json`.
 ## Turning the features off
 
 These values turn each feature off, and the game then plays as it did
-before #235:
+before #235 (with `combo.enabled` false there is no slash up and no
+finisher: every click starts a slash, as in 0.5.3):
 
 - `combo.enabled` false;
 - each `step` distance 0;
-- `cancel.slash_open_ms` 660 and `cancel.slam_open_ms` 800 (the blows'
-  ends);
+- `cancel.slash_open_ms` 660, `cancel.slam_open_ms` 800 and
+  `cancel.finisher_open_ms` 1880 (the blows' ends);
 - `buffer.next_blow_ms` 0;
 - `aim.chest_max_deg` and `aim.neck_max_deg` 0;
 - each `locomotion` lean 0 (`lean_start_deg`, `lean_stop_deg`,

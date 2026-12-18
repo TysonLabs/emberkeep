@@ -6,9 +6,7 @@ import (
 	"testing/fstest"
 )
 
-// The combo (#235): slash-back starts as the slash ends and blends from it
-// over its own time, not the blending file's (slash to slash-back has no
-// entry there, so it would snap).
+// StartOver blends over its own time, not the blending file's.
 func TestStartOverBlendsOverItsOwnTime(t *testing.T) {
 	var a Animator
 	if !a.Start(Slash) {
@@ -18,8 +16,8 @@ func TestStartOverBlendsOverItsOwnTime(t *testing.T) {
 	if act, _, _, _ := a.Acting(); act != nil {
 		t.Fatal("the slash did not end")
 	}
-	if !a.StartOver(SlashBack, 0.1) {
-		t.Fatal("slash-back did not start")
+	if !a.StartOver(Slash, 0.1) {
+		t.Fatal("the second slash did not start")
 	}
 	if !a.fade.on || a.fade.length != 0.1 || a.fade.fromName != "slash" {
 		t.Errorf("the fade is %+v, want 0.1 s from the slash", a.fade)
@@ -91,39 +89,22 @@ func TestEndTuckedEndsTheBlowAndKeepsTheBlend(t *testing.T) {
 	}
 }
 
-// A data folder made before slash-back.json plays the slash's clip as
-// slash-back.
-func TestAFolderWithoutSlashBackPlaysTheSlash(t *testing.T) {
+// A data folder without the combo's clips (#243) is refused, with the
+// file it needs: the combo is built in.
+func TestAFolderWithoutTheComboIsRefused(t *testing.T) {
 	clips, err := BuiltInClips()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if clips["slash-back"] == nil || clips["slash-back"].Name != "slash-back" {
-		t.Fatal("the built-in clips have no slash-back")
-	}
-	if len(clips["slash-back"].Keys) == len(clips["slash"].Keys) && clips["slash-back"].Keys[1].Name == clips["slash"].Keys[1].Name {
-		t.Error("the built-in slash-back is the slash: the draft was not read")
-	}
-	files := fstest.MapFS{}
-	for n, a := range Clips() {
-		if n == "slash-back" {
-			continue
+	for _, missing := range []string{"combo", "combo-broken"} {
+		folder := fstest.MapFS{}
+		for n, a := range clips {
+			if n != missing {
+				folder[n+".json"] = &fstest.MapFile{Data: WriteClip(a)}
+			}
 		}
-		files[n+".json"] = &fstest.MapFile{Data: WriteClip(clips[a.Name])}
-	}
-	got, err := LoadClips(files)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if b := got["slash-back"]; b == nil || b.Name != "slash-back" || b.HitTime() != got["slash"].HitTime() || len(b.Keys) != len(got["slash"].Keys) {
-		t.Errorf("without a file, slash-back is %+v", b)
-	}
-	back, slash := got["slash-back"], got["slash"]
-	slashAt := slash.Keys[1].At
-	if err := back.MoveKey(1, back.Keys[1].At+0.001); err != nil {
-		t.Fatal(err)
-	}
-	if slash.Keys[1].At != slashAt {
-		t.Error("editing the slash-back stand-in also edited the slash")
+		if _, err := LoadClips(folder); err == nil || err.Error() != "no clip file for "+missing+": it is "+missing+".json" {
+			t.Errorf("without %s.json: %v", missing, err)
+		}
 	}
 }

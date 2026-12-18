@@ -1,6 +1,8 @@
 package main
 
 import (
+	"math"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -79,110 +81,267 @@ func acting(g *game) *pose.Action {
 	return act
 }
 
-// The one-button combo (#235): a click from 260 ms of the slash (the
-// buffer before the 400 ms window) to its end starts slash-back as the
-// slash ends; a click before 260 ms is dropped. slash-back chains back
-// into the slash the same way. With no click each blow ends and the body
-// returns to Ready.
+// actName gives the name of the action going, for a message.
+func actName(g *game) string {
+	if a := acting(g); a != nil {
+		return a.Name
+	}
+	return "nothing"
+}
+
+// stepsTold gives the combo step and time of each Strike.
+func stepsTold(asked []proto.Request) [][2]int {
+	var out [][2]int
+	for _, s := range strikes(asked) {
+		out = append(out, [2]int{s.Combo, s.At})
+	}
+	return out
+}
+
+// The one-button combo (#235, #243): a click from 260 ms of slash down
+// (the buffer before the 400 ms window) to 660 ms continues the combo:
+// slash up starts at 500 ms of the combo, or at the click if it is later,
+// on the clip of the combo broken after hit 2 until a click continues it.
+// A click before 260 ms is dropped. With no click the slash ends at 660
+// ms and the body returns to Ready.
 func TestTheAttackButtonChainsTheCombo(t *testing.T) {
 	for _, c := range []struct {
 		clickMS int
 		chains  bool
+		at      int // where slash up starts on the combo's clock
+		clip    *pose.Action
 	}{
-		{259, false}, {260, true}, {399, true}, {400, true}, {659, true},
+		{259, false, 0, nil}, {260, true, 500, pose.ComboBroken}, {409, true, 500, pose.ComboBroken}, {410, true, 500, pose.ComboBroken},
+		{411, true, 500, pose.ComboBroken}, {499, true, 500, pose.ComboBroken}, {500, true, 500, pose.ComboBroken},
+		{600, true, 600, pose.ComboBroken}, {659, true, 659, pose.ComboBroken},
 	} {
 		g, asked := comboGame(t)
 		g.click()
 		g.play(c.clickMS)
 		g.click()
 		g.play(661 - c.clickMS)
-		got := strikes(*asked)
+		got := stepsTold(*asked)
 		if !c.chains {
 			if len(got) != 1 || acting(g) != nil {
-				t.Errorf("click at %d ms: %d strikes, body does %v; want the slash alone, then Ready", c.clickMS, len(got), acting(g))
+				t.Errorf("click at %d ms: %d strikes, body does %v; want the slash alone, then Ready", c.clickMS, len(got), actName(g))
 			}
 			continue
 		}
-		if len(got) != 2 || got[1].Skill != 0 || got[1].Combo != combat.StepSlashBack || acting(g) != pose.SlashBack {
-			t.Fatalf("click at %d ms: strikes %+v, body does %v; want slash-back", c.clickMS, got, acting(g))
+		if !slices.Equal(got, [][2]int{{0, 0}, {combat.StepSlashBack, c.at}}) || acting(g) != c.clip || g.step != combat.StepSlashBack {
+			t.Errorf("click at %d ms: strikes %v, body does %v at step %d; want slash up at %d ms", c.clickMS, got, actName(g), g.step, c.at)
 		}
-		// slash-back chains into the slash.
+	}
+}
+
+// Slash up's window is the same from its step's start, 500 ms: a click
+// from 760 to 1160 ms of the combo continues to the finisher, which
+// starts at 1000 ms or at the click. One before 760 is dropped, and the
+// combo breaks after hit 2: the body plays the combo broken to its end at
+// 1160 ms.
+func TestSlashUpChainsTheFinisher(t *testing.T) {
+	for _, c := range []struct {
+		clickMS int
+		chains  bool
+		at      int
+	}{
+		{759, false, 0}, {760, true, 1000}, {909, true, 1000}, {910, true, 1000}, {911, true, 1000},
+		{1000, true, 1000}, {1100, true, 1100}, {1159, true, 1159},
+	} {
+		g, asked := comboGame(t)
+		g.click()
 		g.play(300)
 		g.click()
-		g.play(361)
-		got = strikes(*asked)
-		if len(got) != 3 || got[2].Combo != combat.StepSlash || acting(g) != pose.Slash {
-			t.Errorf("after slash-back: strikes %+v, body does %v; want the slash", got, acting(g))
+		g.play(c.clickMS - 300)
+		g.click()
+		g.play(1161 - c.clickMS)
+		got := stepsTold(*asked)
+		if !c.chains {
+			if !slices.Equal(got, [][2]int{{0, 0}, {1, 500}}) || acting(g) != nil {
+				t.Errorf("click at %d ms: strikes %v, body does %v; want two blows, then Ready", c.clickMS, got, actName(g))
+			}
+			continue
+		}
+		if !slices.Equal(got, [][2]int{{0, 0}, {1, 500}, {combat.StepFinisher, c.at}}) || acting(g) != pose.Combo || g.step != combat.StepFinisher {
+			t.Errorf("click at %d ms: strikes %v, body does %v at step %d; want the finisher at %d ms", c.clickMS, got, actName(g), g.step, c.at)
 		}
 	}
 }
 
-// A click at the slash's end, once it has ended, starts a new slash: the
-// combo's first step.
-func TestAClickAfterTheEndStartsANewSlash(t *testing.T) {
-	g, asked := comboGame(t)
-	g.click()
-	g.play(661)
-	g.click()
-	if got := strikes(*asked); len(got) != 2 || got[1].Combo != combat.StepSlash || acting(g) != pose.Slash {
-		t.Errorf("strikes %+v, body %v", got, acting(g))
-	}
-}
-
-func TestOnlyOneClickIsKeptForTheCombo(t *testing.T) {
-	g, asked := comboGame(t)
-	g.click()
-	g.play(300)
-	for i := 0; i < 5; i++ {
+// The body is on the combo's clip from the click that continues it, and
+// on the slash or the combo broken when no click comes (#243). A click by
+// the split changes the clip with no seam: the pose is the same as with
+// no click up to the split, and the same as with an earlier click after
+// it. A late click blends: no jump at the click, and the pose of an
+// on-time click once crossfade_ms has gone by.
+func TestTheBodyFollowsTheTrack(t *testing.T) {
+	// played gives the pose of a game, clicked at each time, every ms to
+	// the end.
+	played := func(clicks ...int) (poses [][]float64, acts []*pose.Action) {
+		g, _ := comboGame(t)
 		g.click()
-		g.play(50)
+		for ms := 0; ms < 1300; ms++ {
+			if slices.Contains(clicks, ms) {
+				g.click()
+			}
+			g.play(1)
+			poses, acts = append(poses, poseValues(g.anim.Pose())), append(acts, acting(g))
+		}
+		return poses, acts
 	}
-	g.play(800)
-	if got := strikes(*asked); len(got) != 2 {
-		t.Errorf("five clicks in the window made %d strikes, want 2: %+v", len(got), got)
+	none, noneActs := played()
+	early, earlyActs := played(260)
+	onTime, _ := played(300)
+	late, _ := played(450)
+	both, bothActs := played(300, 800)
+	for ms := 0; ms < 410; ms++ {
+		if d := maxDiff(onTime[ms], none[ms]); d > 1e-9 {
+			t.Fatalf("at %d ms, before the split, a click at 300 ms changed the pose by %v", ms, d)
+		}
+	}
+	if maxDiff(onTime[450], none[450]) < 1e-3 || maxDiff(onTime[450], early[450]) > 1e-9 {
+		t.Error("at 450 ms a click at 300 ms is not on the combo's pose")
+	}
+	if noneActs[450] != pose.Slash || earlyActs[450] != pose.Combo || earlyActs[950] != pose.ComboBroken || bothActs[950] != pose.Combo {
+		t.Errorf("the clips are %s, %s, %s, %s; want slash, combo, combo-broken, combo",
+			noneActs[450].Name, earlyActs[450].Name, earlyActs[950].Name, bothActs[950].Name)
+	}
+	if maxDiff(both[950], early[950]) < 1e-3 {
+		t.Error("at 950 ms a click at 800 ms is not on the combo's pose")
+	}
+	// The late click: the frame of the click moves no more than the
+	// frames around it, and after the blend the pose is the combo's.
+	worst := 0.0
+	for ms := 440; ms < 460; ms++ {
+		if ms != 450 {
+			worst = math.Max(worst, maxDiff(late[ms], late[ms-1]))
+		}
+	}
+	if d := maxDiff(late[450], late[449]); d > 2*worst+1e-3 {
+		t.Errorf("the late click moved a joint %v rad in a ms; the frames around it at most %v", d, worst)
+	}
+	after := 450 + int(fluidity.Tuned().Combo.CrossfadeMS) + 1
+	if d := maxDiff(late[after], onTime[after]); d > 1e-9 {
+		t.Errorf("after the blend the pose differs from an on-time click's by %v", d)
 	}
 }
 
-// A kept press chooses its blow when it is pressed. Changing the aimed
-// skill while it waits must not replace a queued combo blow or a queued
-// slam with the newly selected blow.
-func TestAKeptPressKeepsTheBlowItChose(t *testing.T) {
+// poseValues gives every number of a pose, in order.
+func poseValues(p pose.Pose) []float64 {
+	var out []float64
+	var walk func(v reflect.Value)
+	walk = func(v reflect.Value) {
+		switch v.Kind() {
+		case reflect.Float64:
+			out = append(out, v.Float())
+		case reflect.Array, reflect.Slice:
+			for i := 0; i < v.Len(); i++ {
+				walk(v.Index(i))
+			}
+		case reflect.Struct:
+			for i := 0; i < v.NumField(); i++ {
+				if v.Type().Field(i).IsExported() {
+					walk(v.Field(i))
+				}
+			}
+		}
+	}
+	walk(reflect.ValueOf(p))
+	return out
+}
+
+func maxDiff(a, b []float64) float64 {
+	d := 0.0
+	for i := range a {
+		d = math.Max(d, math.Abs(a[i]-b[i]))
+	}
+	return d
+}
+
+// After a break, and after the finisher, the next attack is slash down
+// (#243).
+func TestTheNextAttackIsSlashDown(t *testing.T) {
+	for _, c := range []struct {
+		name   string
+		clicks []int
+		end    int
+	}{
+		{"break after hit 1", nil, 661},
+		{"break after hit 2", []int{300}, 1161},
+		{"after the finisher", []int{300, 800}, 1881},
+	} {
+		g, asked := comboGame(t)
+		g.click()
+		was := 0
+		for _, ms := range c.clicks {
+			g.play(ms - was)
+			g.click()
+			was = ms
+		}
+		g.play(c.end - was)
+		if acting(g) != nil {
+			t.Fatalf("%s: the body does %v at %d ms", c.name, actName(g), c.end)
+		}
+		g.click()
+		got := strikes(*asked)
+		if last := got[len(got)-1]; len(got) != len(c.clicks)+2 || last.Combo != combat.StepSlash || last.At != 0 || acting(g) != pose.Slash {
+			t.Errorf("%s: strikes %+v, body does %v; want slash down", c.name, got, actName(g))
+		}
+	}
+	// A click in the finisher's last 140 ms is the next-blow buffer's: it
+	// starts slash down as the finisher ends.
 	g, asked := comboGame(t)
 	g.click()
 	g.play(300)
-	g.click() // queues slash-back
-	g.fight.Aim(1)
-	g.play(361)
-	got := strikes(*asked)
-	if len(got) != 2 || got[1].Skill != 0 || got[1].Combo != combat.StepSlashBack || acting(g) != pose.SlashBack {
-		t.Fatalf("aiming after the kept combo press started %+v with body %v", got, acting(g))
-	}
-
-	s, asked := comboGame(t)
-	s.click()
-	s.play(520)
-	s.fight.Aim(1)
-	s.click()      // queues the slam
-	s.fight.Aim(1) // puts the aim away while the press waits
-	s.play(141)
-	got = strikes(*asked)
-	if len(got) != 2 || got[1].Skill != 1 || got[1].Combo != combat.StepSlash || acting(s) != pose.Slam {
-		t.Errorf("putting aim away after the kept slam press started %+v with body %v", got, acting(s))
+	g.click()
+	g.play(500)
+	g.click()
+	g.play(1000)
+	g.click()
+	g.play(81)
+	if got := stepsTold(*asked); !slices.Equal(got, [][2]int{{0, 0}, {1, 500}, {2, 1000}, {0, 0}}) || acting(g) != pose.Slash {
+		t.Errorf("a click at 1800 ms: strikes %v, body %v", got, actName(g))
 	}
 }
 
-// First person has no slash-back clip yet: the body replays the slash,
-// and the server is told slash-back all the same.
-func TestFirstPersonReplaysTheSlash(t *testing.T) {
+// The combo's steps land their hits at 332, 832 and 1410 ms (#243): the
+// game's own hit, that the server also lands.
+func TestTheGameLandsEachStepsHit(t *testing.T) {
+	g, _ := comboGame(t)
+	g.click()
+	var hits []float64
+	was := 0.0
+	for ms := 0; ms < 1900 && acting(g) != nil; ms++ {
+		if ms == 300 || ms == 800 {
+			g.click()
+		}
+		g.animate(comboFrame)
+		if _, _, _, since := g.anim.Acting(); was < g.blowHit && since >= g.blowHit {
+			hits = append(hits, float64(ms+1))
+		}
+		_, _, _, was = g.anim.Acting()
+	}
+	want := []float64{332, 832, 1410}
+	if len(hits) != 3 {
+		t.Fatalf("the hits came at %v ms", hits)
+	}
+	for i := range hits {
+		if math.Abs(hits[i]-want[i]) > 1 { // frames add up to a ms off
+			t.Errorf("the hits came at %v ms, want %v", hits, want)
+		}
+	}
+}
+
+// First person plays the combo as third person does (#243): the same
+// clips, the same steps.
+func TestFirstPersonPlaysTheCombo(t *testing.T) {
 	g, asked := comboGame(t)
 	g.third = false
 	g.click()
 	g.play(300)
 	g.click()
 	g.play(361)
-	got := strikes(*asked)
-	if len(got) != 2 || got[1].Combo != combat.StepSlashBack || acting(g) != pose.Slash {
-		t.Errorf("strikes %+v, body does %v", got, acting(g))
+	if got := stepsTold(*asked); !slices.Equal(got, [][2]int{{0, 0}, {1, 500}}) || acting(g) != pose.ComboBroken {
+		t.Errorf("strikes %v, body does %v", got, actName(g))
 	}
 }
 
@@ -213,6 +372,46 @@ func TestWhatClearsAKeptClick(t *testing.T) {
 		g.play(900)
 		if got := strikes(*asked); len(got) != 1 {
 			t.Errorf("%s: %d strikes, want the first alone: %+v", name, len(got), got)
+		}
+	}
+}
+
+// A roll before a step's hit cancels that step and the click kept for the
+// next (#243): slash up before 832 ms, the finisher before 1410 ms. The
+// server is told; the steps before stay landed.
+func TestARollBeforeAStepsHitCancelsIt(t *testing.T) {
+	for _, c := range []struct {
+		name    string
+		clicks  []int
+		rollMS  int
+		cancels bool
+	}{
+		{"slash up before its hit", []int{300}, 700, true},
+		{"slash up with a click kept", []int{300, 780}, 800, true},
+		{"slash up after its hit", []int{300, 840}, 850, false},
+		{"the finisher before its hit", []int{300, 800}, 1300, true},
+		{"the finisher after its hit", []int{300, 800}, 1420, false},
+	} {
+		g, asked := comboGame(t)
+		g.click()
+		was := 0
+		for _, ms := range c.clicks {
+			g.play(ms - was)
+			g.click()
+			was = ms
+		}
+		g.play(c.rollMS - was)
+		n := len(strikes(*asked))
+		g.tick(physics.Input{Roll: true})
+		g.play(1200)
+		if told := slices.Contains(*asked, proto.Request(proto.Roll{})); told != c.cancels {
+			t.Errorf("%s: the server was told to cancel %v, want %v", c.name, told, c.cancels)
+		}
+		if got := len(strikes(*asked)); got != n {
+			t.Errorf("%s: %d strikes after the roll, want %d", c.name, got, n)
+		}
+		if kept, _ := g.chain.Kept(); kept || acting(g) != nil {
+			t.Errorf("%s: a click is kept, or the body does %v", c.name, actName(g))
 		}
 	}
 }
@@ -324,6 +523,31 @@ func TestTheLateRecoveryCancelEdges(t *testing.T) {
 			}
 		}
 	}
+	// Slash up's window opens 420 ms after its step's start, at 920 ms
+	// of the combo; the finisher's 98 ms after its hit, at 1508 ms.
+	for _, c := range []struct {
+		clicks  []int
+		ms      int
+		cancels bool
+	}{
+		{[]int{300}, 919, false}, {[]int{300}, 920, true}, {[]int{300}, 1159, true},
+		{[]int{300, 800}, 1507, false}, {[]int{300, 800}, 1508, true}, {[]int{300, 800}, 1879, true},
+	} {
+		g, _ := comboGame(t)
+		g.click()
+		was := 0
+		for _, ms := range c.clicks {
+			g.play(ms - was)
+			g.click()
+			was = ms
+		}
+		g.play(c.ms - was)
+		g.moveCancel([2]float64{})
+		g.moveCancel([2]float64{0, 1})
+		if ended := acting(g) == nil; ended != c.cancels {
+			t.Errorf("step %d, move at %d ms: ended %v, want %v", g.step, c.ms, ended, c.cancels)
+		}
+	}
 	for _, c := range []struct {
 		ms   int
 		ends bool
@@ -348,8 +572,9 @@ func TestTheLateRecoveryCancelEdges(t *testing.T) {
 func TestWithTheFeaturesOffNothingChanges(t *testing.T) {
 	off := *fluidity.MustBuiltIn()
 	off.Combo.Enabled = false
-	off.Step.SlashBlocks, off.Step.SlashBackBlocks, off.Step.SlamBlocks = 0, 0, 0
+	off.Step.SlashBlocks, off.Step.SlashBackBlocks, off.Step.SlamBlocks, off.Step.FinisherBlocks = 0, 0, 0, 0
 	off.Cancel.SlashOpenMS, off.Cancel.SlamOpenMS = pose.Slash.Length()*1000, pose.Slam.Length()*1000
+	off.Cancel.FinisherOpenMS = pose.Combo.Length() * 1000
 	off.Buffer.NextBlowMS = 0
 	off.Aim.ChestMaxDeg, off.Aim.NeckMaxDeg = 0, 0
 	off.Locomotion.LeanStartDeg, off.Locomotion.LeanStopDeg, off.Locomotion.LeanSideDeg, off.Locomotion.CombatRunLeanDeg = 0, 0, 0, 0
@@ -372,12 +597,12 @@ func TestWithTheFeaturesOffNothingChanges(t *testing.T) {
 			g.moveCancel([2]float64{float64(int(ms)%40) / 20, 0}) // keys on and off
 			g.playTo(ms)
 			if acting(g) != act {
-				t.Fatalf("skill %d: at %v ms the body does %v", skill, ms, acting(g))
+				t.Fatalf("skill %d: at %v ms the body does %v", skill, ms, actName(g))
 			}
 		}
 		g.playOut(50)
 		if got := strikes(*asked); len(got) != 1 || got[0].Combo != 0 || acting(g) != nil {
-			t.Errorf("skill %d: strikes %+v, body %v; want one blow, then Ready", skill, got, acting(g))
+			t.Errorf("skill %d: strikes %+v, body %v; want one blow, then Ready", skill, got, actName(g))
 		}
 		// A roll after the hit changes nothing and ends nothing early.
 		if skill == 1 {
@@ -406,10 +631,10 @@ func (l serverLink) Events() []proto.Event { return l.s.Events(l.who) }
 func (l serverLink) Err() error            { return nil }
 func (l serverLink) Close()                {}
 
-// Two games agree on slash-back through the server: Ann chains the combo,
-// the server passes the combo step on, and Bob's game plays slash-back for
-// her.
-func TestTwoGamesAgreeOnSlashBack(t *testing.T) {
+// Two games agree on the combo through the server (#243): Ann goes
+// through it to the finisher, the server passes each step and its time
+// on, and Bob's game plays her combo on the same clip and clock.
+func TestTwoGamesAgreeOnTheCombo(t *testing.T) {
 	s, err := server.New(server.Config{Seed: 3, Capacity: 2})
 	if err != nil {
 		t.Fatal(err)
@@ -438,16 +663,25 @@ func TestTwoGamesAgreeOnSlashBack(t *testing.T) {
 	if other == nil || other.aim != 0.5 {
 		t.Fatalf("Bob's game sees Ann as %+v", other)
 	}
-	a.click()
-	a.play(300)
-	a.click()
-	for i := 0; i < 400; i++ {
+	clicks := map[int]bool{0: true, 300: true, 850: true}
+	for ms := 0; ms < 1300; ms++ {
+		if clicks[ms] {
+			a.click()
+		}
 		a.animate(comboFrame)
 		s.Tick(comboFrame)
 		b.hear(s.Events(bob))
 		b.otherActs(other, pose.Input{Ground: true, Ready: true}, comboFrame, func() *figure.Figure { return nil })
-	}
-	if act, _, _, _ := other.anim.Acting(); act != pose.SlashBack || acting(a) != pose.SlashBack {
-		t.Errorf("Ann's game plays %v; Bob's game plays %v for her; want slash-back in both", acting(a), act)
+		// Bob's game is told of a step as it starts: before that it plays
+		// the step as one no press has continued (the combo broken), the
+		// same pose as Ann's up to the split.
+		if want := map[int]*pose.Action{700: pose.ComboBroken, 1200: pose.Combo}[ms]; want != nil {
+			act, _, _, since := other.anim.Acting()
+			_, _, _, mine := a.anim.Acting()
+			if act != want || acting(a) != want || math.Abs(since-mine) > 0.003 || other.step != a.step {
+				t.Errorf("at %d ms Ann's game plays %s at %v s step %d; Bob's game plays %v at %v s step %d for her; want %s",
+					ms, actName(a), mine, a.step, act.Name, since, other.step, want.Name)
+			}
+		}
 	}
 }

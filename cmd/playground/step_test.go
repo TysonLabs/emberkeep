@@ -8,10 +8,11 @@ import (
 )
 
 // The playground body takes each blow's forward step (#235), as the game
-// does, and the body's path under -onion paths shows it. The slash then
-// slash-back steps both blows: 0.5 then 0.4 blocks.
+// does, and the body's path under -onion paths shows it. The combo steps
+// each of its blows (#243): 0.5, 0.4 and 0.6 blocks; the combo broken
+// after hit 2 the first two; the slash then the combo, 0.5 and 1.5.
 func TestThePlaygroundBodyStepsWithTheBlow(t *testing.T) {
-	name, err := composeMotion(layerOptions{motion: "slash", then: "slash-back"})
+	name, err := composeMotion(layerOptions{motion: "slash", then: "combo"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20,7 +21,7 @@ func TestThePlaygroundBodyStepsWithTheBlow(t *testing.T) {
 		motion string
 		dist   float64
 	}{
-		{"slash", 0.5}, {"slam", 0.8}, {name, 0.9}, {"ready", 0},
+		{"slash", 0.5}, {"slam", 0.8}, {"combo", 1.5}, {"combo-broken", 0.9}, {name, 2.0}, {"ready", 0},
 	} {
 		clip := newClip(pose.Motions[c.motion], pose.Standard)
 		end := clip.length()

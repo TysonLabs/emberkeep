@@ -227,6 +227,45 @@ func (a *Animator) StartOver(act *Action, seconds float64) bool {
 	return a.withFade(seconds, func() bool { return a.Start(act) })
 }
 
+// Continue puts another clip in place of the action going, at a time of
+// its own, in seconds from its start: the combo track (#243), whose clips
+// share one clock. With seconds 0 the change is seamless: the clips are
+// the same up to that time, so the body goes on as it was, and a
+// crossfade or a dodge roll's takeover going on goes on into the new
+// clip. Above 0 the body blends from the old clip, held where it was,
+// into the new over that time (a tool's own time, SetFade, wins). With no
+// action going it starts the clip at that time, blending from what is
+// under it. It says no for a clip that cannot be an action, or a time
+// outside it.
+func (a *Animator) Continue(act *Action, at, seconds float64) bool {
+	switch {
+	case act == nil || act.Loop || act.NoHit || !(act.WindUp > 0 && act.Strike > 0 && act.Recover > 0):
+		return false
+	case !(at >= 0) || at >= act.Length() || !(seconds >= 0) || math.IsInf(seconds, 0):
+		return false
+	case a.act == nil:
+		if !a.withFade(seconds, func() bool { return a.Start(act) }) {
+			return false
+		}
+		a.actAt = at
+		return true
+	}
+	old, was := a.act, a.actAt
+	if a.tucked == old {
+		a.tucked = act // the roll takes the new clip over as far as the old
+	}
+	a.act, a.actAt = act, at
+	if seconds > 0 {
+		length := seconds
+		if a.fadeOwn {
+			length = a.fadeOver
+		}
+		a.fade = fade{from: old, fromName: old.Name, at: math.Min(was, old.Length()), length: length}
+		a.fade.on = a.fade.length > 0
+	}
+	return true
+}
+
 // StopOver is Stop with a crossfade of its own, in seconds: a
 // late-recovery move cancel (#235) blends the upper body from the blow to
 // what is under it over its own time.
@@ -317,7 +356,7 @@ func (a *Animator) overlay(p *Pose, move float64) {
 		underOff = *a.fp
 	}
 	if a.act != nil {
-		a.layClip(a.act, a.actAt, a.Held(), p, a.fp)
+		a.layClip(a.act, a.actAt, a.wrapFrom(), a.Held(), p, a.fp)
 		a.maskClip(p, &under, a.act.Name, move)
 	}
 	if fading {
@@ -329,7 +368,7 @@ func (a *Animator) overlay(p *Pose, move float64) {
 			if a.fp == nil {
 				off = nil
 			}
-			a.layClip(f, a.fade.at, a.fade.at >= f.Length(), &out, off)
+			a.layClip(f, a.fade.at, a.fade.at, a.fade.at >= f.Length(), &out, off)
 			a.maskClip(&out, &under, f.Name, move)
 		}
 		k := ease(a.fade.since / a.fade.length)
@@ -382,9 +421,10 @@ func (a *Animator) maskClip(p, under *Pose, clip string, move float64) {
 
 // layClip lays a clip's keys over a pose at a time from its start: its
 // last key's exact pose when held is set (a clip held at its end, or one
-// that has ended). off, when not nil, takes its first-person block's
-// placement, and the pose its first-person joints.
-func (a *Animator) layClip(c *Action, at float64, held bool, p *Pose, off *Offsets) {
+// that has ended). since is when a blend of the clip that still goes on
+// began, or at for none (layFrom). off, when not nil, takes its
+// first-person block's placement, and the pose its first-person joints.
+func (a *Animator) layClip(c *Action, at, since float64, held bool, p *Pose, off *Offsets) {
 	if held {
 		if len(c.Keys) > 0 {
 			layKey(&c.Keys[len(c.Keys)-1], p, c.Full, false)
@@ -394,10 +434,30 @@ func (a *Animator) layClip(c *Action, at float64, held bool, p *Pose, off *Offse
 		}
 		return
 	}
-	lay(c.Keys, at, p, c.Full, false)
+	layFrom(c.Keys, at, since, p, c.Full, false)
 	if off != nil && c != a.fpSkip {
 		layFP(c.FP, at, p, off)
 	}
+}
+
+// wrapFrom gives when the earliest blend of the action going that still
+// goes on began, in seconds from the action's start: a crossfade into it,
+// a dodge roll taking it over, or the legs' layer mask changing as the
+// body starts or stops moving. With none it is now. A joint that wraps
+// is laid on from that time the same way round (layFrom), so a blend
+// over the combo's half-turn wrap (#243) does not unwind.
+func (a *Animator) wrapFrom() float64 {
+	from := a.actAt
+	if a.fade.on && a.fade.from != a.act {
+		from = math.Min(from, a.actAt-a.fade.since)
+	}
+	if a.tucked == a.act && a.tuckW < 1 {
+		from = math.Min(from, a.actAt-a.tuckW*a.tuckFor)
+	}
+	if a.layerMove > 0 && a.layerMove < 1 {
+		from = math.Min(from, a.actAt-(a.clock-a.moveSince))
+	}
+	return from
 }
 
 // stance lays the fighting Ready over the movement, as far as the body has
@@ -517,15 +577,20 @@ func (a *Animator) UnderStance() Pose {
 // issue #131 keeps the hit shapes out of the files.
 var (
 	Slash = &Action{Name: "slash", Reach: 3.0, Arc: 65 * math.Pi / 180, Armed: true} // 4.5 blocks with the arming sword
-	// SlashBack is the backhand that follows the slash in the one-button
-	// combo (#235). Until it is tested it reaches as the slash does. Its
-	// clip, slash-back.json, is design's phase 2 draft, third person only:
-	// a data folder without one plays the slash's clip in its place
-	// (standIns).
-	SlashBack = &Action{Name: "slash-back", Reach: 3.0, Arc: 65 * math.Pi / 180, Armed: true}
-	Chop      = &Action{Name: "chop", Reach: 2.5, Arc: 25 * math.Pi / 180, Armed: true}   // 4.0 blocks with the arming sword
-	Thrust    = &Action{Name: "thrust", Reach: 3.5, Arc: 15 * math.Pi / 180, Armed: true} // 5.0 blocks with the arming sword
-	Block     = &Action{Name: "block"}
+	// Combo is the whole one-button combo (#243) as one clip: slash down,
+	// slash up, then the shield finisher, back to Ready at its end. Its
+	// clip, combo.json, is the slash's up to the split (410 ms), so the
+	// game changes from the slash into it there with no seam. Its hit and
+	// shape are the slash's: the hits of the later steps and their shapes
+	// are the combo's rules (internal/combat), not the clip's.
+	Combo = &Action{Name: "combo", Reach: 3.0, Arc: 65 * math.Pi / 180, Armed: true}
+	// ComboBroken is the combo broken after its second hit: slash down and
+	// slash up, then back to Ready. Its clip is the combo's up to the
+	// second split (910 ms).
+	ComboBroken = &Action{Name: "combo-broken", Reach: 3.0, Arc: 65 * math.Pi / 180, Armed: true}
+	Chop        = &Action{Name: "chop", Reach: 2.5, Arc: 25 * math.Pi / 180, Armed: true}   // 4.0 blocks with the arming sword
+	Thrust      = &Action{Name: "thrust", Reach: 3.5, Arc: 15 * math.Pi / 180, Armed: true} // 5.0 blocks with the arming sword
+	Block       = &Action{Name: "block"}
 	// Slam drives the shield forward. It is the shield's own blow: the
 	// length of the weapon in the other hand adds nothing to its reach. It
 	// hits a straight strip of ground in front, 6 blocks long and 3 wide.
@@ -534,7 +599,7 @@ var (
 )
 
 // Actions are the actions by name.
-var Actions = map[string]*Action{"slash": Slash, "slash-back": SlashBack, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast}
+var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast}
 
 // Ready is the fighting stance: the sword up and the shield in front,
 // held while the body is in fighting mode (Input.Ready). Its keys come

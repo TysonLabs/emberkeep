@@ -51,14 +51,11 @@ type moment struct {
 }
 
 // stepFrom starts the forward step of the blow the body has just begun,
-// as the game does (#235). There are no walls or ledges here.
+// as the game does (#235): for the combo's clip, each of its steps in turn
+// (#243). There are no walls or ledges here.
 func (m *moment) stepFrom() {
 	act, _, _, _ := m.anim.Acting()
-	step := combat.StepSlash
-	if act == pose.SlashBack {
-		step = combat.StepSlashBack
-	}
-	m.stepping = combat.StepFor(fluidity.Tuned(), act, act == pose.Slash || act == pose.SlashBack, step, m.anim.Facing())
+	m.stepping = combat.TrackStep(fluidity.Tuned(), comboTrackAction(act), m.anim.Facing())
 }
 
 // clone gives a copy of the moment that shares nothing with it.
@@ -124,13 +121,14 @@ func (c *clip) step(mo *moment, k int, dt float64) {
 		// example). Split this tick there so the next clip starts at the
 		// exact end, rather than at the nearest whole tick.
 		into := float64(k%c.period) * tick
-		if end := c.m.First(); into < end-nearly && into+dt >= end-nearly {
-			before := end - into
-			c.advance(mo, at, before)
-			mo.anim.StartNext(c.m)
-			mo.stepFrom()
-			c.advance(mo, at+before, dt-before)
-			return
+		for i, end := range c.m.PartStarts() {
+			if i > 0 && into < end-nearly && into+dt >= end-nearly {
+				before := end - into
+				c.advance(mo, at, before)
+				mo.anim.StartPart(c.m, i)
+				mo.stepFrom()
+				at, into, dt = at+before, end, dt-before
+			}
 		}
 	}
 	c.advance(mo, at, dt)
@@ -284,9 +282,7 @@ func (c *clip) marks() []float64 {
 	out := []float64{0}
 	if !a.NoHit { // a clip that does not hit has only its start and end
 		out = append(out, a.WindUp)
-		if a.ShowsHit() {
-			out = append(out, a.HitTime())
-		}
+		out = append(out, c.hitTimes()...)
 		out = append(out, ends[1])
 	}
 	out = append(out, ends[2])
@@ -301,6 +297,82 @@ func (c *clip) marks() []float64 {
 		if !slices.ContainsFunc(out, func(m float64) bool { return math.Abs(m-at) < nearly }) {
 			out = append(out, at)
 		}
+	}
+	return out
+}
+
+// laterHits gives the later hits of a clip of the combo (#243), in seconds
+// from its start: slash up's, and the finisher's. The clip's own hit is
+// slash down's. They are the combo's rules (fluidity.json), not the
+// clip's, so the tools show them as the game lands them.
+func laterHits(a *pose.Action) []float64 {
+	f := fluidity.Tuned()
+	switch comboTrackAction(a) {
+	case pose.Combo:
+		return []float64{f.StepHitMS(combat.StepSlashBack) / 1000, f.StepHitMS(combat.StepFinisher) / 1000}
+	case pose.ComboBroken:
+		return []float64{f.StepHitMS(combat.StepSlashBack) / 1000}
+	}
+	return nil
+}
+
+// blowShape gives the ground of the blow a clip shows at a time, in
+// seconds from its start: for the combo, from the finisher's start, the
+// finisher's rectangle (#243); otherwise the clip's own.
+func blowShape(a *pose.Action, since float64) *pose.Action {
+	f := fluidity.Tuned()
+	if comboTrackAction(a) == pose.Combo && since*1000 >= f.StepStartMS(combat.StepFinisher) {
+		return combat.FinisherShape(f)
+	}
+	return a
+}
+
+// comboTrackAction gives the built-in action whose combo rules a clip
+// uses. A version is a distinct Action pointer but keeps the built-in
+// action's name (pose.UseVersions), so it has the same later hits, ground
+// and forward steps as the clip it previews.
+func comboTrackAction(a *pose.Action) *pose.Action {
+	if a == nil {
+		return nil
+	}
+	switch a.Name {
+	case pose.Combo.Name:
+		return pose.Combo
+	case pose.ComboBroken.Name:
+		return pose.ComboBroken
+	}
+	return a
+}
+
+// justHit says one of the clip's hits landed less than 80 ms before a time,
+// in seconds from its start: the ground is bright then.
+func justHit(a *pose.Action, since float64) bool {
+	for _, h := range append([]float64{a.HitTime()}, laterHits(a)...) {
+		if since >= h && since < h+0.08 {
+			return true
+		}
+	}
+	return false
+}
+
+// laterLands says a later hit of a clip of the combo lands in the time
+// from was to now, in seconds from the clip's start.
+func laterLands(a *pose.Action, was, now float64) bool {
+	return slices.ContainsFunc(laterHits(a), func(h float64) bool { return was < h && now >= h })
+}
+
+// hitTimes gives every hit of the action on the playing's clock: its own,
+// and for a clip of the combo its later ones, later by the hold after the
+// first hit. None for an action that shows no hit.
+func (c *clip) hitTimes() []float64 {
+	a := c.m.Act
+	if a == nil || !a.ShowsHit() {
+		return nil
+	}
+	hold := c.fx.hold(a)
+	out := []float64{a.HitTime()}
+	for _, h := range laterHits(a) {
+		out = append(out, h+hold)
 	}
 	return out
 }
@@ -419,7 +491,7 @@ func (c *clip) phaseAt(t float64) (phase string, hit bool) {
 	// HIT is the hit's own moment: stepping stops on it, and a sheet or -at
 	// asks for it. Playing passes it between frames; the viewer shows HIT
 	// on the frame that crossed it (see hitBetween).
-	hit = a.ShowsHit() && math.Abs(into-a.HitTime()) < nearly
+	hit = slices.ContainsFunc(c.hitTimes(), func(h float64) bool { return math.Abs(into-h) < nearly })
 	if hit && c.m.RollCancels() {
 		return "cancelled", false // a dodge roll took the blow over before its hit (#202)
 	}
@@ -434,12 +506,14 @@ func (c *clip) hitBetween(from, to float64) bool {
 		return false
 	}
 	start, _ := c.cycle(from)
-	for hit := start + a.HitTime(); hit <= to+nearly; hit += c.length() {
-		if hit > from+nearly {
-			return true
-		}
-		if c.period == 0 {
-			break // played once: no hit after this one
+	for _, h := range c.hitTimes() {
+		for hit := start + h; hit <= to+nearly; hit += c.length() {
+			if hit > from+nearly {
+				return true
+			}
+			if c.period == 0 {
+				break // played once: no hit after this one
+			}
 		}
 	}
 	return false

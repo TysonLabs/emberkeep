@@ -159,7 +159,10 @@ func TestTheFluidityFileIsChecked(t *testing.T) {
 		t.Errorf("problems %q, checked %d", v.problems, v.checked)
 	}
 	files := shippedClips(t)
-	files["animation/slash.json"] = bytes.Replace(files["animation/slash.json"], []byte(`"hit_ms": 332`), []byte(`"hit_ms": 340`), 1)
+	for _, clip := range []string{"slash", "combo", "combo-broken"} { // they share slash down's hit (#243)
+		f := "animation/" + clip + ".json"
+		files[f] = bytes.Replace(files[f], []byte(`"hit_ms": 332`), []byte(`"hit_ms": 340`), 1)
+	}
 	files["movement/fluidity.json"] = early
 	dir := dataFolder(t, files)
 	if v := validate(dir); len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], filepath.Join(dir, file)+": cancel.slash_open_ms is 335") {

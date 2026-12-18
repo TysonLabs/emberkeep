@@ -13,8 +13,9 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // Version is the version of these messages. A client and a server must
 // have the same one. Version 5 (#204, #203, #202) added Seed to Strike and
 // Blow, Carved and Healed, and Roll and BlowCancelled. Version 6 (#235)
-// added Combo to Strike and Blow, and Aim to Moved and Player.
-const Version = 6
+// added Combo to Strike and Blow, and Aim to Moved and Player. Version 7
+// (#243) added the finisher as combo step 2, and At to Strike and Blow.
+const Version = 7
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -83,11 +84,17 @@ type Stance struct {
 type Strike struct {
 	Skill int // the place of the skill in the weapon: 0 is the basic attack
 	// Combo is the basic attack's step in the one-button combo (protocol
-	// 6, #235): 0 the slash, 1 slash-back. It changes only the clip and
-	// the hit's moment, never the harm, reach or shape. A skill's blow is
-	// always 0.
+	// 6, #235; 7, #243): 0 slash down, 1 slash up, 2 the shield finisher.
+	// Slash up has slash down's harm, reach and shape; the finisher has
+	// its own (fluidity.json). A skill's blow is always 0.
 	Combo int
-	Yaw   float64 // the way the blow faces, in radians: the body's facing
+	// At is where the combo's clock is as the step starts, in ms from the
+	// start of the combo (protocol 7, #243): the combo is one motion, and
+	// a step starts at its moment in it or later. The server lands the hit
+	// at the step's moment in the combo, counted from At. A skill's blow
+	// and slash down are 0.
+	At  int
+	Yaw float64 // the way the blow faces, in radians: the body's facing
 	// Seed scatters what the blow throws up: the pieces of the ground,
 	// the dust and the sparks. The striker picks it; the server passes it
 	// on in Blow, so every game throws the same pieces. It is for the eye
@@ -198,6 +205,7 @@ type Blow struct {
 	Who   int
 	Skill int    // as in Strike
 	Combo int    // as in Strike (protocol 6)
+	At    int    // as in Strike (protocol 7)
 	Seed  uint32 // as in Strike: the striker's
 }
 

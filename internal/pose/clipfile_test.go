@@ -256,9 +256,10 @@ func TestTheClipFilesPlayAsTheGameDid(t *testing.T) {
 // newline at the end, so a Save writes them in the writer's order; what
 // they hold reads back the same.
 //
-// slash-back.json is design's phase 2 draft (#235), copied the same way,
-// with its "action" changed to the game's name.
-var designOrder = map[string]bool{"slash.json": true, "slam.json": true, "ready.json": true, "slash-back.json": true}
+// combo.json and combo-broken.json are design's approved combo clips
+// (#243), copied the same way, with their "action" changed to the game's
+// names.
+var designOrder = map[string]bool{"slash.json": true, "slam.json": true, "ready.json": true, "combo.json": true, "combo-broken.json": true}
 
 // Each built-in clip file reads and writes back to the same bytes, so the
 // playground's Save changes only what was changed. A file in design's own
@@ -382,7 +383,7 @@ func TestAKeyNameCanBeLeftOut(t *testing.T) {
 // movement of the code.
 func TestEveryActionHasAClipFile(t *testing.T) {
 	sub := map[string][]byte{}
-	for _, n := range []string{"slash", "chop", "thrust", "block", "slam", "ready"} {
+	for _, n := range []string{"slash", "combo", "combo-broken", "chop", "thrust", "block", "slam", "ready"} {
 		b, _ := data.Animation.ReadFile("animation/" + n + ".json")
 		sub[n+".json"] = b
 	}

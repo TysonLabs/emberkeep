@@ -11,6 +11,7 @@ package combat
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -30,26 +31,42 @@ type Weapon struct {
 	Length float64 // how far the weapon reaches past the hand, in blocks
 	Basic  Skill
 	// Back is the basic attack's second blow in the one-button combo
-	// (#235): slash-back after the slash. Its harm, reach and shape are
-	// the basic attack's; only its clip differs. A weapon with no combo
-	// has none (a nil Act).
-	Back   Skill
-	Skills []Skill
+	// (#235): slash up after slash down. Its harm, reach and shape are the
+	// basic attack's. A weapon with no combo has none (a nil Act). Its
+	// Act gives the shape only: the body plays the combo's clip (#243).
+	Back Skill
+	// Finisher names the combo's third blow, the shield finisher (#243).
+	// Its harm and shape are in fluidity.json (Blow).
+	Finisher string
+	Skills   []Skill
 }
 
 // Blow gives the skill of a blow, by its place (as Pick) and its combo
-// step: the basic attack at StepSlashBack is Back. It gives nil for a
-// place the weapon does not have, a step that is not StepSlash or
-// StepSlashBack, and a skill's blow at StepSlashBack: only the basic
-// attack chains.
-func (w *Weapon) Blow(n, step int) *Skill {
+// step: the basic attack at StepSlashBack is Back, and at StepFinisher the
+// finisher, with the harm and the ground of fluidity.json's finisher
+// block. It gives nil for a place the weapon does not have, a step that
+// is not one of the combo's, and a skill's blow at a later step: only the
+// basic attack chains.
+func (w *Weapon) Blow(n, step int, f *fluidity.Fluidity) *Skill {
 	switch {
 	case step == StepSlash:
 		return w.Pick(n)
-	case step != StepSlashBack || n != 0 || w == nil || w.Back.Act == nil:
+	case n != 0 || w == nil || w.Back.Act == nil:
 		return nil
+	case step == StepSlashBack:
+		return &w.Back
+	case step == StepFinisher && w.Finisher != "":
+		return &Skill{Name: w.Finisher, Note: "A smack of the shield that ends the combo.", Act: FinisherShape(f), Harm: f.Finisher.Damage}
 	}
-	return &w.Back
+	return nil
+}
+
+// FinisherShape gives the ground the shield finisher hits (#243): a
+// rectangle in front, as the slam's, of fluidity.json's length and width.
+// It is the shield's: the sword adds nothing to it. It is a shape only;
+// the body plays the combo's clip.
+func FinisherShape(f *fluidity.Fluidity) *pose.Action {
+	return &pose.Action{Name: "finisher", Reach: f.Finisher.LengthBlocks, Wide: f.Finisher.WidthBlocks}
 }
 
 // Pick gives a skill by its place: 0 is the basic attack, and the skills
@@ -69,10 +86,11 @@ func (w *Weapon) Reach(s *Skill) float64 { return s.Act.ReachWith(w.Length) }
 
 // SwordAndShield is the first weapon. It has one skill so far.
 var SwordAndShield = &Weapon{
-	Name:   "Sword and shield",
-	Length: 1.5, // the arming sword: a test in the figure package holds the two together
-	Basic:  Skill{Name: "Swing", Note: "A sweep of the sword in front of you.", Act: pose.Slash, Harm: 10},
-	Back:   Skill{Name: "Swing", Note: "A sweep of the sword back across, after a swing.", Act: pose.SlashBack, Harm: 10},
+	Name:     "Sword and shield",
+	Length:   1.5, // the arming sword: a test in the figure package holds the two together
+	Basic:    Skill{Name: "Swing", Note: "A sweep of the sword in front of you.", Act: pose.Slash, Harm: 10},
+	Back:     Skill{Name: "Swing", Note: "A sweep of the sword back up, after a swing.", Act: pose.Slash, Harm: 10},
+	Finisher: "Shield finisher",
 	Skills: []Skill{
 		{Name: "Shield slam", Note: "Drive the shield into what stands in front of you.", Act: pose.Slam, Wait: 6, Harm: 25},
 	},

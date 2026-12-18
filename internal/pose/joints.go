@@ -23,6 +23,12 @@ type Joint struct {
 	Adds bool
 	// Share says the joint is a share from 0 to 1, not an angle.
 	Share bool
+	// Wraps says the joint is a turn about the body's upright that a clip
+	// may key through half a turn (#243): a key at +180 with the ease
+	// hold, then one at -180, the same way round. Playback, blends and
+	// crossfades go on through it the same way, never back the long way
+	// (layFrom).
+	Wraps bool
 	// Sign says what a positive value does, for the editor.
 	Sign  string
 	Field func(p *Pose) *float64
@@ -35,13 +41,13 @@ type Joint struct {
 // body. The joints of rig v2 (#201) have the ranges design suggested, and
 // a blend of their own between keys (blend.go).
 var Joints = []Joint{
-	{Name: "Twist", Bone: "torso", Lo: -180, Hi: 180, Sign: "+ turns the shoulders right", Field: func(p *Pose) *float64 { return &p.Twist }},
+	{Name: "Twist", Bone: "torso", Lo: -180, Hi: 180, Wraps: true, Sign: "+ turns the shoulders right", Field: func(p *Pose) *float64 { return &p.Twist }},
 	{Name: "Lean", Bone: "torso", Lo: -180, Hi: 180, Adds: true, Sign: "+ tips the body forwards", Field: func(p *Pose) *float64 { return &p.Lean }},
 	{Name: "Roll", Bone: "torso", Lo: -180, Hi: 180, Sign: "+ tips the body to its right", Field: func(p *Pose) *float64 { return &p.Roll }},
 	{Name: "ChestTwist", Bone: "chest", Lo: -35, Hi: 35, Sign: "+ turns the chest right of the belly", Field: func(p *Pose) *float64 { return &p.ChestTwist }},
 	{Name: "ChestLean", Bone: "chest", Lo: -35, Hi: 35, Sign: "+ tips the chest forwards over the belly", Field: func(p *Pose) *float64 { return &p.ChestLean }},
 	{Name: "ChestRoll", Bone: "chest", Lo: -35, Hi: 35, Sign: "+ tips the chest to its right", Field: func(p *Pose) *float64 { return &p.ChestRoll }},
-	{Name: "HipTwist", Bone: "pelvis", Lo: -180, Hi: 180, Leg: true, Shift: true, Sign: "+ turns the hips right", Field: func(p *Pose) *float64 { return &p.HipTwist }},
+	{Name: "HipTwist", Bone: "pelvis", Lo: -180, Hi: 180, Leg: true, Shift: true, Wraps: true, Sign: "+ turns the hips right", Field: func(p *Pose) *float64 { return &p.HipTwist }},
 	{Name: "NeckTwist", Bone: "neck", Lo: -40, Hi: 40, Sign: "+ turns the neck, and the head, right", Field: func(p *Pose) *float64 { return &p.NeckTwist }},
 	{Name: "NeckNod", Bone: "neck", Lo: -25, Hi: 25, Sign: "+ nods the head down at the neck", Field: func(p *Pose) *float64 { return &p.NeckNod }},
 	{Name: "HeadYaw", Bone: "head", Lo: -180, Hi: 180, Sign: "+ turns the head right", Field: func(p *Pose) *float64 { return &p.HeadYaw }},

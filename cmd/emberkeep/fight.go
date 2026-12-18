@@ -100,56 +100,43 @@ func (g *game) free() bool {
 // out what the blow lands on.
 func (g *game) attack() bool {
 	_, skill := g.fight.Aimed()
-	return g.strikeBlow(skill, combat.StepSlash, false)
+	return g.strikeBlow(skill)
 }
 
-// strikeBlow starts a blow: the skill that is aimed, or the basic attack
-// at a combo step (#235). chained says the blow chains the combo from the
-// one that just ended: it crossfades over combo.crossfade_ms. A skill's
-// blow is always the combo's first step.
-//
-// slash-back has no first-person clip yet: in first person the body
-// replays the slash. The server is told slash-back all the same, so other
-// games show it.
-func (g *game) strikeBlow(skill, step int, chained bool) bool {
+// strikeBlow starts a new blow: the skill that is aimed, or the basic
+// attack's slash down, the combo's first step. The later steps of the
+// combo go on from it on its clock (followTrack).
+func (g *game) strikeBlow(skill int) bool {
 	s, n := g.fight.UseSkill(skill, g.free())
-	if s == nil {
+	if s == nil || !g.anim.Start(s.Act) {
 		return false
 	}
-	if n != 0 {
-		step = combat.StepSlash
-	}
-	if b := g.fight.Weapon().Blow(n, step); b != nil {
-		s = b
-	} else {
-		step = combat.StepSlash
-	}
-	act := s.Act
-	if step == combat.StepSlashBack && !g.third {
-		act = g.fight.Weapon().Basic.Act
-	}
-	started := false
-	if chained {
-		started = g.anim.StartOver(act, fluidity.Tuned().Combo.CrossfadeMS/1000)
-	} else {
-		started = g.anim.Start(act)
-	}
-	if !started {
-		return false
-	}
-	g.strikes++
-	g.blowSeed = blowSeed(g.at.realm, me, n, g.strikes)
-	// The blow goes toward the aim, and the body turns to face it (#235).
-	// It keeps that way as it began: it steps that way and the server
-	// judges it that way, however the body turns after.
-	g.blowYaw = g.aimBlow()
-	g.stepping = combat.StepFor(fluidity.Tuned(), s.Act, n == 0, step, g.blowYaw)
-	g.tell(proto.Strike{Skill: n, Combo: step, Yaw: g.blowYaw, Seed: g.blowSeed})
 	g.blow = n
-	if n == 0 {
-		g.step = step
-	}
+	g.beginStep(combat.StepSlash, 0, s)
 	return true
+}
+
+// beginStep starts a blow's step as the body plays it: a skill's blow or
+// slash down at the start of its clip, or a later step of the combo
+// (#243) at, in seconds on the combo's clock. The blow goes toward the
+// aim, and the body turns to face it (#235). It keeps that way as it
+// began: it steps that way and the server judges it that way, however the
+// body turns after. The server is told the step and where the combo's
+// clock is (protocol 7), so it lands the hit at the step's moment.
+func (g *game) beginStep(step int, at float64, s *combat.Skill) {
+	f := fluidity.Tuned()
+	g.strikes++
+	g.blowSeed = blowSeed(g.at.realm, me, g.blow, g.strikes)
+	g.blowYaw = g.aimBlow()
+	g.blowShape, g.stepAt = s.Act, at
+	g.blowHit = s.Act.HitTime()
+	clip := s.Act
+	if g.blow == 0 {
+		g.step, g.blowHit = step, f.StepHitMS(step)/1000
+		clip, _, _, _ = g.anim.Acting()
+	}
+	g.stepping = combat.StepFor(f, clip, g.blow == 0, step, at, g.blowYaw)
+	g.tell(proto.Strike{Skill: g.blow, Combo: step, At: int(math.Round(at * 1000)), Yaw: g.blowYaw, Seed: g.blowSeed})
 }
 
 // going gives the blow the body is doing, as the chain sees it (#235).
@@ -160,29 +147,68 @@ func (g *game) going() combat.Going {
 	if act == nil || !(act.Reach > 0) {
 		return combat.Going{}
 	}
-	return combat.Going{Act: act, Basic: g.blow == 0, Since: since}
+	return combat.Going{Act: act, Basic: g.blow == 0, Step: g.step, Since: since}
 }
 
 // click is a press of the attack button in fighting mode. With no blow
 // going it starts one. During a blow the press is kept for the next one,
 // or dropped, by the combo and buffer rules (combat.Chain), and a press
-// during a dodge roll is dropped.
+// during a dodge roll is dropped. A press that continues the combo puts
+// the body on the combo's clip at once (followTrack).
 func (g *game) click() {
 	_, skill := g.fight.Aimed()
 	if g.chain.Click(g.going(), skill, g.player.Rolling() > 0, fluidity.Tuned()) {
 		g.attack()
+		return
+	}
+	g.followTrack()
+}
+
+// followTrack keeps the basic attack on the combo's one clock (#243):
+//
+//   - The body plays the clip the presses call for (combat.TrackClip):
+//     the combo's while a press continues it, and otherwise what a break
+//     plays, the slash or the combo broken after hit 2. Up to the step's
+//     split the clips are the same, so the change has no seam; after it
+//     the body blends from where it is into the clip at the same moment,
+//     over combo.crossfade_ms. A press cleared (a roll, a move cancel,
+//     going down, leaving fighting mode) goes back to the broken clip the
+//     same way.
+//   - A press that continues the combo starts the next step at its moment
+//     on the clock, or at once when it comes after it.
+func (g *game) followTrack() {
+	act, _, _, since := g.anim.Acting()
+	f := fluidity.Tuned()
+	if g.blow != 0 || !combat.OnTrack(act) || !f.Combo.Enabled {
+		return
+	}
+	kept, chained := g.chain.Kept()
+	chained = kept && chained
+	if want := combat.TrackClip(g.step, chained); want != act {
+		fade := 0.0
+		if since*1000 > f.SplitAtMS(g.step)+1e-3 {
+			fade = f.Combo.CrossfadeMS / 1000
+		}
+		g.anim.Continue(want, since, fade)
+	}
+	if !chained || g.step >= combat.StepFinisher || g.mode != fighting || since*1000 < f.StepStartMS(g.step+1)-1e-3 {
+		return
+	}
+	g.chain.Release()
+	if next := g.fight.Weapon().Blow(0, g.step+1, f); next != nil {
+		g.beginStep(g.step+1, since, next)
 	}
 }
 
 // releaseKept starts the blow of a kept press once the blow going has
-// ended: the next step of the combo when the press chains it, and
-// otherwise a new blow.
+// ended: a new blow. A press that continues the combo is not kept to the
+// end: its step starts on the combo's clock (followTrack).
 func (g *game) releaseKept() {
 	if act, _, _, _ := g.anim.Acting(); act != nil {
 		return
 	}
-	if start, chained, skill := g.chain.Release(); start && g.mode == fighting {
-		g.strikeBlow(skill, combat.NextStep(g.step, chained), chained)
+	if start, _, skill := g.chain.Release(); start && g.mode == fighting {
+		g.strikeBlow(skill)
 	}
 }
 
@@ -221,7 +247,7 @@ func (g *game) rollCancels() {
 		return
 	}
 	act, _, _, since := g.anim.Acting()
-	if act == nil || !(act.Reach > 0) || since >= act.HitTime() || g.mode != fighting {
+	if act == nil || !(act.Reach > 0) || since >= g.blowHit || g.mode != fighting {
 		return
 	}
 	if g.blow > 0 {
@@ -528,8 +554,13 @@ func (g *game) cover() *impact.Shape {
 		// A blow a dodge roll cancelled shows no shape (#202).
 		// The blow starts when the skill is released: its pale line
 		// flashes then (issue #167).
-		shape, colour = act, impact.WithShare(impact.Friendly, impact.FillShare(since, act.HitTime()))
-		pale = impact.PaleWidth(since)
+		// A step of the combo fills from its own start (#243).
+		shape = g.blowShape
+		if shape == nil {
+			shape = act
+		}
+		colour = impact.WithShare(impact.Friendly, impact.FillShare(since-g.stepAt, g.blowHit-g.stepAt))
+		pale = impact.PaleWidth(since - g.stepAt)
 		yaw = g.blowYaw // the blow under way reaches the way it faced as it began
 	} else if s, _ := g.fight.Aimed(); s != nil {
 		shape, colour = s.Act, impact.WithShare(impact.Friendly, impact.AimFill)

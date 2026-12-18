@@ -251,6 +251,9 @@ type Animator struct {
 	// 0 to 1: it follows the speed at one rate, so it takes the blending
 	// file's crossfade time from standing to walking and back.
 	layerMove float64
+	// moveSince is the clock when layerMove last began to change from 0
+	// or 1, for an action's wrapping joints (wrapFrom).
+	moveSince float64
 	fade      fade    // the crossfade going, if any
 	fadeOwn   bool    // a tool's own crossfade time is in use (SetFade)
 	fadeOver  float64 // that time, in seconds
@@ -430,6 +433,9 @@ func (a *Animator) advanceLayerMove(speed, dt float64) {
 	target := clamp(speed/moveAt, 0, 1)
 	if target == a.layerMove {
 		return
+	}
+	if a.layerMove == 0 || a.layerMove == 1 {
+		a.moveSince = a.clock
 	}
 	rest := FadeStand
 	if a.readyW > 0 {

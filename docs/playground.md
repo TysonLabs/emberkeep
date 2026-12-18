@@ -757,7 +757,7 @@ of.
 | `-fps N` | `60` | With `-frames-out`: frames a second, as the GIF and the video play them, from 1 to 120 |
 | `-slow N` | `1` | With `-frames-out`: N times as many frames over the same movement, so it plays N times slower, from 1 to 16 |
 | `-base NAME` | none | With `-motion`: lay the clip over this movement in place of standing (walk, run, sprint, dodge and others). See "Layers and crossfades" |
-| `-then NAME` | none | With `-motion`: play this movement after it, to see the crossfade. Not with `-effects`. See "Layers and crossfades" |
+| `-then NAME[,NAME...]` | none | With `-motion`: play this movement after it, to see the crossfade. A list plays each in turn, up to 8. Not with `-effects`. See "Layers and crossfades" |
 | `-blend MS` | the file's | With `-then`: the crossfade time in ms, from 0 to 2000 |
 | `-frame-labels` | off | With `-frames-out`: show the window's words, time, part and HIT, and the time bar, on each frame |
 | `-clip CLIP=FILE` | none | Play a clip file as a version of a built-in clip, beside it: `-clip slash=review/slash_v2.json`. Give it again for more. See "Clip versions" |
@@ -1133,16 +1133,22 @@ go run ./cmd/playground -motion ready -then walk -data ~/emberkeep-data
   no light). The swing's trail stops with the tuck.
 - `-then NAME` plays another movement when the first ends: an action, a
   stance or a movement such as `walk`. With `-base`, a next clip is laid
-  over the same base. One playing is both parts and the rest after them.
+  over the same base. One playing is every part and the rest after them.
+- `-then` takes a list, up to 8: `-motion slash -then combo,slash` plays
+  the slash, the combo and the slash again, each when the one before it
+  ends.
 - `-blend MS` sets every crossfade of the preview, from 0 to 2000 ms, in
   place of the file's times. With no `-blend` the file's times are used.
-- `-motion slash -then slash-back` plays the one-button combo (#235),
-  and `-motion slash-back -then slash` the way back. With no `-blend`,
-  the crossfade is `combo.crossfade_ms` of `movement/fluidity.json`
-  (100 ms), as in the game. With `-data`, a save of that file plays at
-  once. slash-back is design's phase 2 draft, third person only: with
-  `-cam first` the first-person block shows nothing for it, and the game
-  replays the slash there.
+- `-motion combo` plays the whole 1-2-3 combo (#243): slash down, slash
+  up and the shield finisher, as the game plays three clicks by the
+  split. `-motion combo-broken` plays the combo broken after hit 2, as
+  the game plays two clicks. `-motion slash` is the combo broken after
+  hit 1. The time line marks each hit (332, 832 and 1410 ms) and a sheet
+  labels each `HIT`. The ground shows the sword's sweep, then from
+  1000 ms the finisher's rectangle, bright for 80 ms from each hit.
+  The phase names (wind-up, strike, recovery) are slash down's. The body takes each step's forward step, and
+  `-onion paths` draws the whole path. `-view first` shows the clip's
+  first-person block, as the game plays it.
 - With `-data`, a save of `blending/blending.json` plays at once, as a
   clip does.
 - `-then` does not go with `-effects`: the hold at the hit would move the
@@ -1233,7 +1239,7 @@ go run ./cmd/playground -vfx slam -cam side -frames-out /tmp/slam-slow -fps 30 -
   (later by the hold, with `-effects`). A stance, or a creature's loop,
   once round. A creature's clip, such as its attack, from its start to its
   end. A chain (`-then`) from the start of the first clip to the end of
-  the next. Another movement that starts again (a jump) for one playing; one
+  the last. Another movement that starts again (a jump) for one playing; one
   that does not (a run, a creature's walk) for one second. At most 3600
   frames.
 - **What is in a frame.** What the window shows, without its words, keys

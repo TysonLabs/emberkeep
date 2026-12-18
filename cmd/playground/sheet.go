@@ -460,8 +460,9 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 			if act, phase, _, since := a.Acting(); act != nil {
 				c.act = act
 				c.label = fmt.Sprintf("%d  %.2f s  %s", i+1, since, phase)
-				// The hit lands in the first moment at or after its time.
-				if c.hit = act.Lands(was, since); c.hit {
+				// The hit lands in the first moment at or after its time:
+				// each hit of the combo's clips (#243).
+				if c.hit = act.Lands(was, since) || laterLands(act, was, since); c.hit {
 					c.label += "  HIT"
 					if a.Tucked() { // a dodge roll cancelled it before its hit (#202)
 						c.hit, c.label = false, c.label[:len(c.label)-len("  HIT")]+"  CANCELLED"
@@ -477,6 +478,13 @@ func (r request) cells(names, items []string, body pose.Body) ([]cell, string, e
 		}
 		if m.Act != nil {
 			step = fmt.Sprintf("start to end, %.2f s; the hit lands at %.2f s", m.Act.Length(), m.Act.HitTime())
+			if later := laterHits(m.Act); len(later) > 0 {
+				hits := []string{fmt.Sprintf("%.2f", m.Act.HitTime())}
+				for _, h := range later {
+					hits = append(hits, fmt.Sprintf("%.2f", h))
+				}
+				step = fmt.Sprintf("start to end, %.2f s; the hits land at %s s", m.Act.Length(), strings.Join(hits, ", "))
+			}
 			if !m.Act.ShowsHit() {
 				step = fmt.Sprintf("start to end, %.2f s", m.Act.Length())
 			}

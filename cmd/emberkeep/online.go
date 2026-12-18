@@ -155,34 +155,62 @@ type other struct {
 	turned float64    // the way they are drawn facing
 	anim   pose.Animator
 	// skill and seed are those of their last blow, from Blow: what it
-	// throws up when it lands is scattered by the striker's seed.
+	// throws up when it lands is scattered by the striker's seed. step is
+	// its combo step, hit when it hits on its clip's clock (#243), and
+	// shape the ground it hits.
 	skill int
 	seed  uint32
+	step  int
+	hit   float64
+	shape *pose.Action
 	// trail is the trail of their swing.
 	trail impact.Trail
 }
 
-// startBlow starts another player's blow. A basic attack that chains the
-// combo (#235) may come a moment before their last blow ends here: that
-// one gives way to it over combo.crossfade_ms. basic says the blow is the
-// basic attack after a basic attack, or slash-back.
-func (o *other) startBlow(act *pose.Action, basic bool) {
+// startBlow starts another player's blow, as Blow tells of it: s is the
+// blow's skill. A skill's blow and slash down start their clip from its
+// start; a blow of theirs still going here gives way to it (their game
+// starts a kept blow at the old one's end, but this game's animation may
+// be behind when the event arrives). A later step of the combo (#243)
+// goes on on the same clock: the body blends from where it is into the
+// combo at the moment their game is at (Blow.At), over
+// combo.crossfade_ms, and the hit lands at the step's moment.
+func (o *other) startBlow(e proto.Blow, s *combat.Skill) {
 	f := fluidity.Tuned()
-	going, _, _, _ := o.anim.Acting()
-	chains := basic && f.Combo.Enabled && (act == pose.SlashBack || going != nil)
-	if !chains {
-		if going != nil {
-			// The sender starts its buffered blow at the old one's end, but
-			// this game's animation may be behind when the event arrives.
+	o.skill, o.seed, o.step, o.shape = e.Skill, e.Seed, combat.StepSlash, s.Act
+	o.hit = s.Act.HitTime()
+	if e.Skill == 0 && e.Combo > combat.StepSlash {
+		o.step, o.hit = e.Combo, f.StepHitMS(e.Combo)/1000
+		at := math.Max(0, math.Min(float64(e.At)/1000, o.hit))
+		if going, _, _, _ := o.anim.Acting(); going != nil && !combat.OnTrack(going) {
 			o.anim.Stop()
 		}
-		o.anim.Start(act)
+		o.anim.Continue(pose.Combo, at, f.Combo.CrossfadeMS/1000)
 		return
 	}
-	if going != nil && !o.anim.Tucked() {
+	if going, _, _, _ := o.anim.Acting(); going != nil {
 		o.anim.Stop()
 	}
-	o.anim.StartOver(act, f.Combo.CrossfadeMS/1000)
+	o.anim.Start(s.Act)
+}
+
+// followTrack keeps another player's combo on its clock (#243), as the
+// player's own does: this game is told of a step only as it starts, so a
+// step of theirs plays as one no press has continued yet, the slash or
+// the combo broken after hit 2, changing at the same moment with no seam.
+func (o *other) followTrack() {
+	act, _, _, since := o.anim.Acting()
+	f := fluidity.Tuned()
+	if o.skill != 0 || !combat.OnTrack(act) {
+		return
+	}
+	if want := combat.TrackClip(o.step, false); want != act {
+		fade := 0.0
+		if since*1000 > f.SplitAtMS(o.step)+1e-3 {
+			fade = f.Combo.CrossfadeMS / 1000
+		}
+		o.anim.Continue(want, since, fade)
+	}
 }
 
 // tell asks the server for something.
@@ -242,16 +270,15 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		case proto.Blow:
 			// The other player's body does the blow. What it lands on is
 			// the server's to say.
-			if o, s := g.others[e.Who], g.fight.Weapon().Blow(e.Skill, e.Combo); o != nil && s != nil {
+			if o, s := g.others[e.Who], g.fight.Weapon().Blow(e.Skill, e.Combo, fluidity.Tuned()); o != nil && s != nil {
 				o.fighting = true
-				o.startBlow(s.Act, e.Skill == 0 && (e.Combo == combat.StepSlashBack || o.skill == 0))
-				o.skill, o.seed = e.Skill, e.Seed
+				o.startBlow(e, s)
 			}
 		case proto.BlowCancelled:
 			// The other player's dodge roll cancelled their blow before its
 			// hit: it ends here, and lands nothing in this game either.
 			if o := g.others[e.Who]; o != nil && o.seed == e.Seed {
-				if act, _, _, since := o.anim.Acting(); act != nil && since < act.HitTime() {
+				if act, _, _, since := o.anim.Acting(); act != nil && since < o.hit {
 					o.anim.Stop()
 				}
 			}
@@ -342,18 +369,27 @@ func (g *game) bodies() []build.Box {
 func (g *game) otherActs(o *other, in pose.Input, dt float64, body func() *figure.Figure) {
 	act, _, _, was := o.anim.Acting()
 	o.anim.Advance(in, dt)
-	if _, _, _, now := o.anim.Acting(); act == nil || !act.Lands(was, now) {
+	now, _, _, at := o.anim.Acting()
+	o.followTrack()
+	if act == nil || now == nil || !(act.Reach > 0) || !(was < o.hit && at >= o.hit) {
 		return
 	}
-	if o.skill > 0 {
+	switch {
+	case o.skill > 0:
 		long := 0.0
 		if w := g.fight.Weapon(); w != nil {
 			long = w.Length
 		}
-		g.slamLands(o.seed, g.coverAt(o.shown, o.turned, act, long), o.shown, o.turned)
-		return
+		shape := o.shape
+		if shape == nil {
+			shape = act
+		}
+		g.slamLands(o.seed, g.coverAt(o.shown, o.turned, shape, long), o.shown, o.turned)
+	case o.step == combat.StepFinisher:
+		// The shield finisher throws nothing up from the ground yet (#243).
+	default:
+		g.swingLands(o.seed, o.shown, o.turned, body())
 	}
-	g.swingLands(o.seed, o.shown, o.turned, body())
 }
 
 // follow is how fast another player is drawn moving to where the server

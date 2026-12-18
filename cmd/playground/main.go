@@ -104,7 +104,7 @@ func main() {
 	counts := flag.Bool("counts", false, "with the hit preview in the window or -snap: show the effect counts against the caps of the effects quality, and the lights (X)")
 	slow := flag.Int("slow", 1, "with -frames-out: N times as many frames over the same movement, so it plays N times slower")
 	baseName := flag.String("base", "", "with -motion: lay the clip over this movement in place of standing, to see the upper-body layer: "+strings.Join(baseNames(), ", "))
-	thenName := flag.String("then", "", "with -motion: play this movement after it, to see the crossfade from one clip to the next")
+	thenName := flag.String("then", "", "with -motion: play this movement after it, to see the crossfade from one clip to the next; a list such as slash,chop,slash plays each in turn")
 	blendMS := flag.Float64("blend", 0, "with -then: the crossfade time in ms, in place of the blending file's")
 	checkOut := flag.String("check", "", "with -motion: write the window's checks as JSON to this file, at each frame (1/60 s) or each -at moment, and exit; no window is shown. -view picks third person, first or both")
 	var clipFiles listFlag
@@ -594,7 +594,8 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 					s.extra = beastCues(kind, c.since, c.beast.shift, r.telegraph, r.fx.block, r.fx.seed, puffs)
 				}
 			case c.act != nil:
-				s.reach, s.arc, s.wide, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.act.Wide, c.hit
+				shape := blowShape(c.act, c.since)
+				s.reach, s.arc, s.wide, s.hit = shape.ReachWith(length(who.Main)), shape.Arc, shape.Wide, c.hit
 			}
 			if carved != nil {
 				clock := carved.spec.clock(c.clock)

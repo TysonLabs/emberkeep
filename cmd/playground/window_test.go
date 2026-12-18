@@ -223,7 +223,8 @@ func TestViewerStartsAnActionWithoutAnInitialRest(t *testing.T) {
 
 // Playing does not stop at marks as stepping does. The readout still shows
 // HIT on the one frame that crosses the hit, for every action with a hit,
-// though the hit falls between frames.
+// though the hit falls between frames: for the combo's clips, on the one
+// frame that crosses each of its hits (#243).
 func TestPlayingShowsTheHitAtSixtyFramesPerSecond(t *testing.T) {
 	for name, a := range pose.Actions {
 		if a.Reach <= 0 {
@@ -237,8 +238,8 @@ func TestPlayingShowsTheHitAtSixtyFramesPerSecond(t *testing.T) {
 				hits++
 			}
 		}
-		if hits != 1 {
-			t.Errorf("playing %s at 60 frames per second showed HIT on %d frames", name, hits)
+		if want := 1 + len(laterHits(a)); hits != want {
+			t.Errorf("playing %s at 60 frames per second showed HIT on %d frames, want %d", name, hits, want)
 		}
 	}
 }
@@ -372,5 +373,52 @@ func TestViewerFollowsACreature(t *testing.T) {
 	v.follow()
 	if v.motions[v.motion] != "run" || v.clock != 3 {
 		t.Error("going to another character started the movement afresh")
+	}
+}
+
+// The playground's ground for the combo (#243) is its blows': the sweep
+// up to the finisher's start at 1000 ms, then the finisher's rectangle;
+// and it is bright for 80 ms from each hit.
+func TestTheCombosGroundIsEachBlows(t *testing.T) {
+	if s := blowShape(pose.Combo, 0.999); s != pose.Combo {
+		t.Errorf("at 999 ms the ground is %s's", s.Name)
+	}
+	if s := blowShape(pose.Combo, 1.0); s.Wide != 3 || s.Reach != 3 || s.Arc != 0 {
+		t.Errorf("at 1000 ms the ground is %+v, want the finisher's 3 by 3", s)
+	}
+	if s := blowShape(pose.ComboBroken, 1.1); s != pose.ComboBroken {
+		t.Error("the combo broken shows the finisher's ground")
+	}
+	for at, want := range map[float64]bool{0.331: false, 0.332: true, 0.411: true, 0.413: false, 0.84: true, 1.45: true, 1.5: false} {
+		if got := justHit(pose.Combo, at); got != want {
+			t.Errorf("at %v s bright %v, want %v", at, got, want)
+		}
+	}
+}
+
+// A version of the combo is a distinct Action pointer, but it previews
+// every rule of the built-in combo it is a version of: all three hits,
+// the finisher's ground and all three forward steps.
+func TestAComboVersionKeepsTheCombosTimeline(t *testing.T) {
+	read := *pose.Combo
+	if err := pose.UseVersions(map[string]*pose.Action{"combo_review": &read}); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := pose.UseVersions(nil); err != nil {
+			t.Error(err)
+		}
+	})
+
+	m := pose.Motions["combo_review"]
+	c := newClip(m, pose.Standard)
+	if hits := c.hitTimes(); len(hits) != 3 || hits[0] != 0.332 || hits[1] != 0.832 || hits[2] != 1.410 {
+		t.Errorf("the combo version's hits are %v", hits)
+	}
+	if s := blowShape(m.Act, 1.0); s.Wide != 3 || s.Reach != 3 || s.Arc != 0 {
+		t.Errorf("the combo version's finisher ground is %+v", s)
+	}
+	if body := c.at(1.5).body; math.Abs(body[0]-1.5) > 1e-9 || math.Abs(body[1]) > 1e-9 {
+		t.Errorf("the combo version stepped to %v, want [1.5 0]", body)
 	}
 }

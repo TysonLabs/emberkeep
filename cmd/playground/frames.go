@@ -138,8 +138,9 @@ func (v *viewer) frameSpan() (length float64, hit func(from, to float64) bool) {
 		}
 	}
 	switch {
-	case v.clip.m.Next != nil: // a chain (-then): both parts, without the rest after
-		return v.clip.m.First() + v.clip.m.Next.First(), v.clip.hitBetween
+	case v.clip.m.Next != nil: // a chain (-then): every part, without the rest after
+		starts, parts := v.clip.m.PartStarts(), v.clip.m.Parts()
+		return starts[len(starts)-1] + parts[len(parts)-1].First(), v.clip.hitBetween
 	case v.clip.m.Act != nil:
 		return v.clip.phaseEnds()[2], v.clip.hitBetween
 	case v.clip.m.Stance != nil || v.clip.period > 0:

@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
@@ -132,17 +133,45 @@ func TestTheFootMarks(t *testing.T) {
 	}
 }
 
-// -motion slash -then slash-back plays the one-button combo (#235): the
-// crossfade is combo.crossfade_ms, and back the same way.
-func TestTheComboPlaysWithItsCrossfade(t *testing.T) {
-	for _, pair := range [][2]string{{"slash", "slash-back"}, {"slash-back", "slash"}} {
-		name, err := composeMotion(layerOptions{motion: pair[0], then: pair[1]})
-		if err != nil {
-			t.Fatal(err)
+// -then takes a list (#243): -motion slash -then combo,slash plays the
+// three in turn, each starting as the one before ends, over the blending
+// file's crossfades or -blend's.
+func TestThenTakesAList(t *testing.T) {
+	name, err := composeMotion(layerOptions{motion: "slash", then: "combo, slash", blendMS: 80, blend: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { delete(pose.Motions, name); delete(composedOptions, name) })
+	m := pose.Motions[name]
+	parts := m.Parts()
+	if len(parts) != 3 || parts[0].Act != pose.Slash || parts[1].Act != pose.Combo || parts[2].Act != pose.Slash || !m.OwnFade || m.Fade != 0.08 {
+		t.Fatalf("%s is %d parts, %+v", name, len(parts), m)
+	}
+	if name != "slash then combo then slash in 80 ms" {
+		t.Errorf("named %q", name)
+	}
+	starts := m.PartStarts()
+	if want := []float64{0, pose.Slash.Length(), pose.Slash.Length() + pose.Combo.Length()}; !slices.EqualFunc(starts, want, func(a, b float64) bool { return math.Abs(a-b) < 1e-9 }) {
+		t.Errorf("the parts start at %v, want %v", starts, want)
+	}
+	// Played, each part's clip is going in its turn.
+	var a pose.Animator
+	a.Start(m.Act) // as the playground does at the start of a playing
+	clock, next := 0.0, 0
+	checks := []float64{0.3, starts[1] + 1.2, starts[2] + 0.3}
+	for next < len(checks) {
+		a.Play(m, clock, 0.001)
+		clock += 0.001
+		if clock >= checks[next] {
+			if act, _, _, _ := a.Acting(); act != parts[next].Act {
+				t.Errorf("at %v s the body does %v, want %s", clock, act, parts[next].Act.Name)
+			}
+			next++
 		}
-		t.Cleanup(func() { delete(pose.Motions, name); delete(composedOptions, name) })
-		if m := pose.Motions[name]; m.Next == nil || m.Next.Act != pose.Motions[pair[1]].Act || !m.OwnFade || m.Fade != 0.1 {
-			t.Errorf("%s is %+v, want a 0.1 s crossfade", name, m)
+	}
+	for _, bad := range []string{"slash,nothing", "slash,", strings.Repeat("slash,", maxThen) + "slash"} {
+		if _, err := composeMotion(layerOptions{motion: "slash", then: bad}); err == nil {
+			t.Errorf("-then %q was taken", bad)
 		}
 	}
 }

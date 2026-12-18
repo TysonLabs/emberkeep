@@ -625,15 +625,29 @@ attack over 80 ms. The server decides: the game tells it when a roll
 starts (`Roll`), and it tells the other players (`BlowCancelled`), so
 every game shows the same fight.
 
-**The one-button combo, the next-blow buffer and late-recovery cancels
-(#235).** The attack button chains the slash into slash-back, and
-slash-back into the slash. A click from 400 ms of a slash to its end
-(660 ms), or one kept from 260 ms (a 140 ms buffer before the window),
-starts slash-back as the slash ends, with a 100 ms crossfade. A click
-before 260 ms is dropped. slash-back has the slash's 10 harm, 4.5
-blocks and 130°. With no click, each blow ends and returns to Ready.
-The shield slam does not chain.
+**The 1-2-3 combo, the next-blow buffer and late-recovery cancels
+(#235, #243).** The attack button plays three blows of the sword and
+shield on one clock: slash down (hits at 332 ms), slash up (hits at
+832 ms) and the shield finisher (hits at 1410 ms). The hits are 500 ms
+and 578 ms apart. The body is back in Ready at 1880 ms.
 
+- A click from 260 to 660 ms of slash down continues to slash up, which
+  starts at 500 ms. A click from 760 to 1160 ms continues to the
+  finisher, which starts at 1000 ms. The windows are 400 to 660 ms of
+  each step, with a 140 ms buffer before them. An earlier click is
+  dropped.
+- A click by the split (410 ms of a step) plays the combo exactly as
+  authored. A later click starts the next step at the click: the body
+  blends into the combo over 100 ms, and the hit stays at its time.
+- With no click the combo breaks: after hit 1 the body plays slash v2
+  to Ready at 660 ms, and after hit 2 the combo broken to Ready at
+  1160 ms.
+- After the finisher, and after a break, the next attack is slash down.
+- Slash up has the slash's 10 harm, 4.5 blocks and 130°. The shield
+  finisher does 10 harm in a rectangle 3 blocks long and 3 wide in front
+  of the player, as the Shield slam's shape. It has no wait, no
+  knockback and no stagger, and it carves nothing yet. The Shield slam
+  does not change and does not chain.
 - Any other blow press in the last 140 ms before the next blow is
   allowed is kept, and starts the blow as soon as it is allowed.
 - Only one press is kept. More presses do nothing. A kept press keeps
@@ -642,18 +656,22 @@ The shield slam does not chain.
 - A roll, going down, leaving fighting mode and a late-recovery move
   cancel drop the kept press. A press during a roll is dropped: a player
   still cannot start a blow during a roll.
-- After the hit, from 420 ms of the slash and slash-back and from 460 ms
-  of the slam, a roll ends the blow (once the roll has taken it over,
-  within 80 ms), and a movement key that starts moving or changes
-  direction ends it with a 120 ms upper-body crossfade. Holding a key
-  already held does not. Neither undoes the hit.
-- Each blow steps the body forward into its hit: the slash 0.5 blocks,
-  slash-back 0.4 and the slam 0.8, from 120 ms (the slam 150 ms) to the
-  hit, quick at first and settling into the hit. The step goes the way
-  the body faced as the blow began, stops at walls, slides along them,
-  never climbs, and never carries the body off a drop over 1 block. A
-  roll stops it.
-- Every time and the on switch are in `data/movement/fluidity.json`. See
+- A roll before a step's hit cancels that step, as above. The steps
+  before it stay landed.
+- After the hit, from 420 ms of slash down and slash up (from the step's
+  start), from 1508 ms of the finisher and from 460 ms of the slam, a
+  roll ends the blow (once the roll has taken it over, within 80 ms),
+  and a movement key that starts moving or changes direction ends it
+  with a 120 ms upper-body crossfade. Holding a key already held does
+  not. Neither undoes the hit.
+- Each blow steps the body forward into its hit: slash down 0.5 blocks,
+  slash up 0.4, the finisher 0.6 and the slam 0.8, from 120 ms of the
+  step (the finisher 1310 ms, the slam 150 ms) to the hit, quick at
+  first and settling into the hit. The step goes the way the body faced
+  as the blow began, stops at walls, slides along them, never climbs,
+  and never carries the body off a drop over 1 block. A roll stops it.
+- Every time, the finisher's values and the on switch are in
+  `data/movement/fluidity.json`. See
   [Movement and combat fluidity](movement.md).
 
 **12. Spec template.** Every new skill or enemy attack fills in this

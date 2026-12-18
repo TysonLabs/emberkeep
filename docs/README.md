@@ -7,7 +7,7 @@
 | [The Codex](codex.md) | The in-game book of what the player has met: where its entries live, the JSON format, what finds an entry, and what is checked |
 | [Making a character](models.md) | How to make or change a character in a voxel editor, and the files a character or a creature is made of |
 | [Clip files](animation.md) | Where each action and stance's timing and poses are kept, a person's and a creature's, and the layer masks and crossfades, the effect settings of a hit: the JSON formats, the joints, and what is checked |
-| [Movement and combat fluidity](movement.md) | The combo, input buffer, late-recovery cancels, forward step, upper-body aim and leans of #235: every key of `data/movement/fluidity.json`, its unit, its range and what it controls |
+| [Movement and combat fluidity](movement.md) | The 1-2-3 combo and shield finisher of #243, and the input buffer, late-recovery cancels, forward step, upper-body aim and leans of #235: every key of `data/movement/fluidity.json`, its unit, its range and what it controls |
 | [Tooling and data formats](tooling.md) | Every data file's format and version, what the design tools may import, checking a data folder with `playground -validate`, the design branch's check, and what a format change needs |
 | [The playground](playground.md) | A tool that shows a character on its own: a window that follows a voxel editor as you save, and sheets of pictures of every side or of a movement moment by moment |
 | [The launcher and releases](launcher.md) | The program that gets the newest game and starts it, what a release is made of, and what is checked before a download is kept |
