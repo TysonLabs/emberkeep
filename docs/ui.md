@@ -575,9 +575,12 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   - The swing is a sector: 4.5 blocks from the body's middle, 65° to
     each side.
   - The shield slam is a straight strip from the body's middle, centred
-    on the way the character faces: 6 blocks long and 3 wide. That is
-    12 × 6 squares, with straight edges. It reads clearly apart from the
-    swing.
+    on the aim: 6 blocks long and 3 wide. That is 12 × 6 squares, with
+    straight edges. It reads clearly apart from the swing.
+  - Both shapes face the aim (#235): in fighting mode in third person
+    the point on the ground under the cursor, and in first person the
+    middle of the screen. The aimed slam's strip turns as the cursor
+    moves. A blow under way keeps the way it faced as it began.
 - In first person the near part of a shape is below the view or behind
   the action bar. A low wall of light on the edge is the next step if
   that proves too hard to read.

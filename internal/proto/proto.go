@@ -94,7 +94,7 @@ type Strike struct {
 	// at the step's moment in the combo, counted from At. A skill's blow
 	// and slash down are 0.
 	At  int
-	Yaw float64 // the way the blow faces, in radians: the body's facing
+	Yaw float64 // the way the blow faces, in radians: the aim's way (#235), the body's facing when not aiming
 	// Seed scatters what the blow throws up: the pieces of the ground,
 	// the dust and the sparks. The striker picks it; the server passes it
 	// on in Blow, so every game throws the same pieces. It is for the eye
