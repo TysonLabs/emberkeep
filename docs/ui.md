@@ -446,7 +446,8 @@ The server runs the run and tells every player in the grounds where it
 is (`SparState`, protocol 4, see "Sparring (protocol 4)" in
 `docs/architecture.md`); the game only shows it. Times on events are the
 server's: the game turns them into its own with the smallest offset seen
-since it came into the grounds. Sizes are at 1280 by 720, in a frame
+since it came into the grounds, the same offset the creatures' cues use
+(#185). Sizes are at 1280 by 720, in a frame
 centred on the screen.
 
 - **The ring:** a flat gold line (70%), 0.15 blocks wide, 2.5 blocks round
@@ -682,8 +683,9 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
 4, "Sparring" in [architecture.md](architecture.md)).
 
 - **Clock.** The server stamps its events with server seconds. The game
-  keeps an offset: the smallest of its own time less the stamp, over
-  every stamped event since it last heard `Entered`. Times still to come
+  keeps one offset, for the creatures and the Sparring screens alike
+  (#185): the smallest of its own time less the stamp, over every
+  stamped event since it last heard `Entered`. Times still to come
   (`SparState.Until`, `Opened.Until`) are not stamps.
 - **Spawn cue.** From `Thing.Since` the creature grows from 0.6 of its
   size to full size over 600 ms, about the ground under it. A pale ring

@@ -849,9 +849,13 @@ the server's own clock, which starts at 0 when the server starts.
 **Times are stamped, not ticked.** The server stamps each event with the
 time the thing is due, as it planned it (for a hit, the start of the
 wind-up plus its length), never with the time of the tick that sent it.
-A game keeps an offset from the server's clock: the smallest of its own
+A game keeps one offset from the server's clock: the smallest of its own
 time less the stamp, over every stamped event since it last heard
-`Entered`. It shows a wind-up from `WindUp.Start` plus that offset.
+`Entered`. It shows a wind-up from `WindUp.Start` plus that offset. The
+creatures and the Sparring screens share the one offset (#185), so a
+banner and a creature's cue stamped at one server time show at one
+moment. A `SparState` with no run (`SparOff`) is not a stamp: the server
+sends it with no time.
 
 **The attacks and the ground they cover** are shared code, so the server
 and the game cannot disagree:
