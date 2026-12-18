@@ -325,6 +325,22 @@ Build order, as given:
   pointer is on a slot. The kit reads no key for this (`Kit.Hovers`), so
   Tab and typing stay the game's. Hover shows at once; the design's 80 ms
   ease is not built.
+- **A place and a break show** (#280, the feedback part). On each place
+  and each break of the player's own:
+  - The right arm swings, short and on the upper body only, in third
+    person over the relaxed rest with empty hands (`build-swing.json`).
+    Walking and running go on under it. Other players' bodies do not
+    swing: their edits come with no player named.
+  - In first person the empty right hand shows, alone, at the bottom
+    right, and swings with it (`build_hand` in the viewmodel file).
+    Fighting Mode's first person is not changed.
+  - A break throws up 8 small bits of the broken block's colour from the
+    bottom of what broke (`build_break` in `emitters.json`). Effects Off
+    shows none; Low keeps the cap of each hit.
+  - Placed blocks pop in from 85% of their size to their whole size over
+    60 ms (`build_pop` in `vfx.json`). The block is never missing and
+    never drawn twice: the chunks round it keep their mesh until the pop
+    ends. With Reduced motion there is no pop.
 - **The fighting bar takes the pointer too** (design answer on #81): a
   slot looks hovered (`slotHover` body, 1 px gold edge), and a left click
   on a skill's slot aims that skill, as its number key does (not during

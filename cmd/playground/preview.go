@@ -47,6 +47,10 @@ type preview struct {
 	// defeat shows a creature's defeat (-vfx defeat), played again every
 	// defeatLoop seconds.
 	defeat bool
+	// build shows a place or a break in Build Mode (-vfx build-place,
+	// build-break, #280): no dummy, and what the edit shows as the swing
+	// starts (buildfx.go).
+	build buildShown
 	// carved is the carved ground the stage shows (carved.go).
 	carved carvedSpec
 	// aim is the aim of the upper body's twist (#235, -aim and the keys A
@@ -280,7 +284,9 @@ func shook(from, at [3]float32, side, up float32) [3]float32 {
 // of the blow under way, the dummy, and what is thrown up. act is the
 // action under way, if any, and since how long since it started.
 func (p preview) draw(mo *moment, act *pose.Action, since float64, lens rl.Camera3D, frames *impact.Frames) {
-	impact.DrawDummy(dummyAt, dummyYaw, mo.struck)
+	if p.build == buildNone {
+		impact.DrawDummy(dummyAt, dummyYaw, mo.struck)
+	}
 	drawPreviewLayers(func() { mo.thrown.DrawDecals(frames) }, mo.thrown.DrawFlashes, func() {
 		if act != nil && act.Reach > 0 && !mo.anim.Tucked() { // a cancelled blow shows no shape (#202)
 			p.shape(act, since).Draw()

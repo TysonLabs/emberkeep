@@ -1,0 +1,46 @@
+{
+  "$schema_version": 1,
+  "action": "build-swing",
+  "layer": "upper",
+  "keys": [
+    {
+      "ms": 0,
+      "name": "start",
+      "ease": "out",
+      "joints": {}
+    },
+    {
+      "ms": 60,
+      "name": "raise",
+      "ease": "in",
+      "joints": {
+        "ArmR": 75,
+        "ArmOutR": 12,
+        "ElbowR": 70
+      }
+    },
+    {
+      "ms": 120,
+      "name": "strike",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 35,
+        "ArmOutR": 8,
+        "ElbowR": 20
+      }
+    },
+    {
+      "ms": 220,
+      "name": "end",
+      "joints": {}
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "start", "ease": "out", "joints": {}},
+      {"ms": 60, "name": "raise", "ease": "in", "joints": {"ArmR": -8, "ArmOutR": 0, "ElbowR": 20}, "right": {"forward": -0.05, "up": -0.03, "pitch": 8}},
+      {"ms": 120, "name": "strike", "ease": "in-out", "joints": {"ArmR": 15, "ArmOutR": 0, "ElbowR": 0}, "right": {"forward": 0.14, "up": 0.06, "out": -0.1, "pitch": -12}},
+      {"ms": 220, "name": "end", "joints": {}}
+    ]
+  }
+}

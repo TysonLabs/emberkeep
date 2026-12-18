@@ -203,12 +203,18 @@ func tuneRows(s *tunables) []setting {
 	f("target (vfx)", "rock wobble rad/s", 100, func(s *tunables) *float64 { return &s.VFX.Target.RockWobbleRadiansS })
 	f("ground flash (vfx)", "lift blocks", 0.1, func(s *tunables) *float64 { return &s.VFX.GroundFlash.LiftBlocks })
 	f("decals (vfx)", "lift blocks", 0.1, func(s *tunables) *float64 { return &s.VFX.Decals.LiftBlocks })
+	f("build pop (vfx)", "start scale", 1, func(s *tunables) *float64 { return &s.VFX.BuildPop.StartScale })
+	f("build pop (vfx)", "grow ms", 200, func(s *tunables) *float64 { return &s.VFX.BuildPop.GrowMS })
 	for _, side := range []string{"right", "left"} {
 		left := side == "left"
 		for _, fl := range viewmodel.Fields {
 			rows = append(rows, setting{group: "first person: " + side, name: fl.Name, lo: fl.Lo, hi: fl.Hi,
 				num: func(s *tunables) *float64 { return fl.Of(s.View.Side(left)) }})
 		}
+	}
+	for _, fl := range viewmodel.Fields {
+		rows = append(rows, setting{group: "first person: build hand", name: fl.Name, lo: fl.Lo, hi: fl.Hi,
+			num: func(s *tunables) *float64 { return fl.Of(&s.View.BuildHand) }})
 	}
 	for _, fl := range viewmodel.GripFields {
 		rows = append(rows, setting{group: "first person: shield grip", name: fl.Name, lo: fl.Lo, hi: fl.Hi,

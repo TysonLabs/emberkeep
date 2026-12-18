@@ -37,6 +37,19 @@ same. In these three clips the left hand has no wrist joint: the shield
 stays square to the forearm. A file with a name of its own is a new movement,
 such as a wave, a hit reaction or a death: see "Adding a new movement".
 
+The shipped data has one new movement: `build-swing.json`, Build Mode's
+short swing of the right arm on each place and break (#280). It plays on
+the upper body and does not hit (no `phases`, no `hit_ms`): 0 to 60 ms
+the arm rises, to 120 ms it strikes down, back to rest at 220 ms. Its
+`first_person` block swings the empty hand in first person. The blending
+file restarts it over 60 ms (`build-swing` to `build-swing`), so a quick
+second place or break blends instead of snapping. The game swings only the
+player's own body: another player's edit reaches the game as changed
+chunks, with no player named. A folder made before #280 that has an
+`animation` folder and no `blending/blending.json` needs `build-swing.json`
+copied in, as the built-in blending names it. Without the file the game
+plays no swing.
+
 These files are for a person's joints. A creature's clips are in a
 folder of their own, named after the creature, in the same format with
 its own joints: see "A creature's clips".
@@ -407,6 +420,10 @@ other players:
 | Build Mode, running | The stride's runner arm swing, unchanged: each arm with the opposite leg, bent at the elbow, larger from a walk to a sprint. Hands empty. The breath fades out as the stride takes over (the blending file's crossfade between `stand` and `walk`) and back in on stopping |
 | Fighting Mode, standing | The Build Mode stand and breath, with the sword in the right hand, hanging down and back, and the shield in the left, at the side and facing out. No Ready guard |
 | Fighting Mode, running | The Build Mode run, with the sword and the shield held. The sword keeps its angle through the swing; the shield follows the left arm. No combat-run lean or knee bend (see "Grounded leans and settles") |
+
+A clip that does not hit, such as Build Mode's swing (#280), plays in
+the relaxed rest with the hands empty: it brings no Ready guard, and the
+stride under it goes on.
 
 A blow still plays its approved clip from Ready and back to it. When it
 starts, the arms come up from the relaxed pose into the clip, with the
@@ -862,6 +879,7 @@ the most, or the start and the end. A colour is written `#RRGGBB`.
 | `target` | How white a struck thing flashes (`flash_white_share`, 0.8: each colour is mixed this far toward white) and how fast the dummy's rock swings (`rock_wobble_radians_s`, 30) |
 | `ground_flash` | How far above the ground the flash lies (`lift_blocks`, 0.02) |
 | `decals` | How far above the ground the crack ring and the scorch lie (`lift_blocks`, 0.01). A crack of the ring lies over the carved floor under it |
+| `build_pop` | The pop of blocks placed in Build Mode (#280): they grow from `start_scale` (0.85, 0.5 to 1) of their size to their whole size over `grow_ms` (60, 0 to 500), easing out, about the middle of what was placed. `grow_ms` 0 shows no pop; Reduced motion shows none either |
 
 `emitters.json` (`cmd/internal/impact/emitters.go`), with the same rules
 for names:
@@ -872,7 +890,7 @@ for names:
 | `cap_shrink_ms` | How long the oldest piece takes to shrink away when a cap is passed (300) |
 | `debris` | `edge_shade`: how bright a piece's edges are against its faces (0.55) |
 | `in_telegraph` | Inside an enemy's active telegraph: the most opacity dust has (`dust_opacity_most`, 0.3), the share of pieces kept (`debris_share`, 0.6), and whether sparks (`sparks`) and the ground flash (`ground_flash`) show (both `false`) |
-| `moves` | Every hit by name: `swing` (the blade tip in the ground), `swing_target`, `slam`, `slam_target`, `sproutling_land`, `cinderhound_skid`, `brambleback_roll`, `dodge_start` and `dodge_end`. Each has `at_blocks` (where it starts, forward and to the right of the hit's place), `extras` (which column of the ground's extras it adds: `swing`, `slam` or `none`) and its `emitters`. Every move must be there; there is no default |
+| `moves` | Every hit by name: `swing` (the blade tip in the ground), `swing_target`, `slam`, `slam_target`, `sproutling_land`, `cinderhound_skid`, `brambleback_roll`, `dodge_start`, `dodge_end` and `build_break` (a break in Build Mode, #280: 8 bits of the broken block from the bottom of what broke, `colour` `ground` being the broken block). Each has `at_blocks` (where it starts, forward and to the right of the hit's place), `extras` (which column of the ground's extras it adds: `swing`, `slam` or `none`) and its `emitters`. Every move must be there; there is no default |
 | `materials` | Every ground by name: `sand`, `dirt`, `grass`, `stone`, `brick`, `wood`, `snow` and `metal`. Each has `blocks` (the game's block names it covers; a block is in one list at most) and the emitters it adds to a `swing` and to a `slam` |
 
 An emitter: `kind` (`debris`, `dust`, `blade`, `spark`, `splinter`,
@@ -920,8 +938,8 @@ file's shape; add, do not reshape:
   when a file in `data/effects` has no entry.
 - **Per move:** `emitters.json`'s `"moves"` block has every internal move:
   `swing`, `swing_target`, `slam`, `slam_target`, `sproutling_land`,
-  `cinderhound_skid`, `brambleback_roll`, `dodge_start`, `dodge_end`.
-  These are emitter keys, not the names `-vfx` takes; there is no default.
+  `cinderhound_skid`, `brambleback_roll`, `dodge_start`, `dodge_end`,
+  `build_break`. These are emitter keys, not the names `-vfx` takes; there is no default.
 - **Per material:** `emitters.json`'s `"materials"` block has every emitter
   material: `sand`, `dirt`, `grass`, `stone`, `brick`, `wood`, `snow`,
   `metal`. These are emitter keys (`-material planks` uses `wood`); there
@@ -1015,6 +1033,20 @@ third person always draws them.
 
 ```json
 "hide_upper_arms": true
+```
+
+**Build Mode's hand.** In Build Mode first person shows the empty right
+hand alone, with no left arm and nothing held (#280). Its shoulder is
+placed by the optional `build_hand` block, with the fields and limits of
+`right`; a file without it gets the numbers below. The upper arm is
+hidden by `hide_upper_arms` as in Fighting Mode. The hand swings on each
+place and break by `build-swing.json`'s `first_person` block. Its pose is
+the hand's own: it stands still, so the stride's arm swing does not move
+it, and the bob and the sway place it as they place the arms. Fighting
+Mode's first person does not change.
+
+```json
+"build_hand": { "forward": 0.5, "up": -0.68, "out": 0.95, "yaw": 30, "pitch": -100, "roll": -20, "scale": 0.75 }
 ```
 
 Moving the shield toward the camera makes it bigger on screen, so set the
@@ -1125,7 +1157,8 @@ numbers below.
 - The two arms mirror each other: both move out, and both dip.
 - The bob fades with the stride, and in the air and the water. An action
   stops the bob and the sway through its wind-up and strike, and lets
-  them back in over its recovery.
+  them back in over its recovery. A clip that does not hit, such as
+  Build Mode's swing, stops neither.
 - Reduced motion is the game's setting. The third-person body is not
   changed by it.
 

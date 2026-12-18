@@ -7,6 +7,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/buildfx"
 	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
@@ -39,6 +40,10 @@ type carvedSpec struct {
 	regrow    bool // the prior hits' carves grow back from the start
 	depth     bool // colour each carved column by its depth
 	protected bool // colour the blocks that never carve
+	place     bool // a Build Mode place pops in on the ground (-vfx build-place, #280)
+	// placeWhole shows the place whole from the start: Reduced motion has
+	// no pop.
+	placeWhole bool
 }
 
 // mostPrior is the most -carved takes: past two layers nothing more goes.
@@ -274,6 +279,10 @@ func checkCarved(spec carvedSpec, kind *creature.Kind, motion string) (carveSour
 	if spec.prior < 0 || spec.prior > mostPrior {
 		return carveSource{}, fmt.Errorf("-carved %d: from 0 to %d hits", spec.prior, mostPrior)
 	}
+	if spec.place {
+		// A place carves nothing: the ground stays flat (as -carved 0).
+		return carveSource{at: []float64{math.Inf(1)}}, nil
+	}
 	if spec.regrow {
 		if spec.prior < 1 {
 			return carveSource{}, errors.New("-vfx regrow shows carved ground growing back: -carved is at least 1")
@@ -308,6 +317,10 @@ type carvedGround struct {
 	model    int32
 	overlay  carving.Overlay
 	shimmer  *mesh.Mesh // the current frame's mend shimmer, drawn after the figures
+	// pop is the Build Mode place popping in (-vfx build-place, #280),
+	// drawn through popOverlay; nil without.
+	pop        *buildfx.Pops
+	popOverlay carving.Overlay
 }
 
 // groundMeshes are the chunk meshes of the floor at one moment.
@@ -381,6 +394,10 @@ func newCarvedGround(spec carvedSpec, src carveSource, block world.BlockID, seed
 		c.regrow.Start(stages[0], carvedBlocks(stages[0]), 0, carving.LitLight(stages[0]))
 	}
 	c.guard = protectedOverlay(ground)
+	if spec.place {
+		w, _ := carvedWorlds(block, src, spec.prior, seed, false) // a world of its own to place on
+		c.pop = placedPop(w[0], block, spec.placeWhole)
+	}
 	return c, nil
 }
 
@@ -419,6 +436,12 @@ func (c *carvedGround) drawGround(t float64, sun float32) {
 	}
 	for _, m := range floor {
 		rl.DrawMesh(m.gpu, c.material, m.at)
+	}
+	if c.pop != nil {
+		// The place lands as the swing starts: its pop at the time into
+		// this playing, whole after it.
+		c.popOverlay.Show(c.pop.Geometry(t))
+		c.popOverlay.Draw(c.material, rl.MatrixTranslate(toStage[0], toStage[1], toStage[2]))
 	}
 	// The rising parts draw with the floor's material, the see-through
 	// squares over them; all are in world blocks, moved onto the stage.
@@ -466,6 +489,7 @@ func (c *carvedGround) unload() {
 		}
 	}
 	c.overlay.Unload()
+	c.popOverlay.Unload()
 	c.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
 	glow.Forget(c.material.Shader)
 	rl.UnloadMaterial(c.material) // also the atlas

@@ -398,8 +398,13 @@ the panel on a group.
   file is written as the game writes it, so a saved file differs from
   the one before only in the lines that changed.
 - The rows marked "(vfx)" are `data/effects/vfx.json`: the shake's speed,
-  how white a struck thing flashes and how fast it rocks, and how high
-  the flash and the marks lie (see "Effect settings" in [Clip
+  how white a struck thing flashes and how fast it rocks, how high
+  the flash and the marks lie, and Build Mode's place pop (`build pop
+  (vfx)`: its start scale and grow time; see it with `-vfx build-place`).
+  A break's bits are the group `emitters: moves.build_break` and its
+  emitter (`-vfx build-break`). The group `first person: build hand` places
+  Build Mode's empty hand in first person (`-motion build-swing -cam
+  first`) (see "Effect settings" in [Clip
   files](animation.md)).
 - The rows of `emitters.json` and `marks.json` follow the rows above,
   in the order of the files. Each group is one object of the file,
@@ -742,7 +747,7 @@ of.
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`, `-telegraph` or `-telegraphs`: the ground block: grass, dirt, stone, sand, planks or brick. `-telegraphs` uses sand when it is not given |
 | `-material NAME` | none | The ground, as `-ground`, by the design's names: sand, grass, stone, dirt, brick or planks. `snow` is refused (no block yet). With `-ground`, both must agree. See "Reviewing effects" |
-| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat` or `regrow`. Not with `-motion`. See "Reviewing effects" |
+| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`, `regrow`, `build-break` or `build-place`. Not with `-motion`. See "Reviewing effects" |
 | `-carved N` | 0 | Make the floor blocks of the ground, carved by N hits of the movement before it starts (0 to 20) and by the hit itself. See "Carved ground" |
 | `-carve-depth` | off | With `-carved`: colour each carved column by its depth, yellow one layer, red two |
 | `-protected` | off | With `-carved`: protect the dummy's place and colour the blocks that never carve |
@@ -833,6 +838,17 @@ window.
     what `-carved N` slams carved (1 if not given) rises over 800 ms, the
     second layer first, under the light-blue mend shimmer. The character
     stands. See "Carved ground".
+  - `build-break`: a break in Build Mode (#280): the swing
+    (`build-swing`), and 8 bits of the `-material`'s block thrown up from
+    a 2x2x2 cube 3 blocks in front of the character as the swing starts.
+    No dummy. The bits follow `-quality`: none at Off.
+  - `build-place`: a place in Build Mode: the swing, and a 2x2x2 cube of
+    the `-material`'s block 3 blocks in front popping in from 85% of its
+    size to its whole size over 60 ms as the swing starts, drawn by the
+    game's own code. The stage is carved ground with nothing carved, so
+    the cube stands on real blocks. With `-reduced` there is no pop: the
+    cube shows at its whole size from the start, as in the game. Use `-at 0,15,30,45,60`
+    or `-frames-out` to see it grow.
   - A name the design gives that is not built yet (`roll`,
     `break-crate`, `break-barrel`, `break-fence`,
     `break-crystal`, `break-wall`) is refused with the list of
@@ -1240,7 +1256,24 @@ Fighting Mode over the base, so it starts from the relaxed fighting run.
 
 - First person does not change: `-cam first` and `-view first` show the
   same pictures for `fight idle` and `fight run` as for `ready` and
-  `ready run`.
+  `ready run`. The Build Mode movements show Build Mode's first person:
+  the empty right hand alone (#280).
+
+**Build Mode's swing** (#280). `-motion build-swing` plays the short
+swing of the right arm the game plays on each place and break, from the
+Build Mode stand; `-base "build run"` plays it over the run, to see that
+the legs go on. With `-cam first` it shows the empty hand swinging, placed
+by `build_hand` in the viewmodel file. The bits of a break and the pop of
+a place are `-vfx build-break` and `-vfx build-place` (see "Reviewing
+effects").
+
+```sh
+./bin/playground -motion build-swing -cam side -at 0,60,120,170,220 -out build-swing.png
+./bin/playground -motion build-swing -base "build run" -cam 70,10,8 -at 0,60,120,170 -snap swing-run.png
+./bin/playground -motion build-swing -cam first -at 0,60,120,170 -snap swing-first.png
+./bin/playground -vfx build-break -material planks -cam 120,30,8 -at 0,60,120,350 -snap break.png
+./bin/playground -vfx build-place -material stone -cam 150,20,9 -frames-out /tmp/place
+```
 - With `-data`, a save of `movement/fluidity.json` plays at once.
 - The clip movements (`ready`, `slash` and the others) keep the Ready
   guard, as the clips were made: they are not the game's relaxed rest.

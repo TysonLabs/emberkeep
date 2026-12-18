@@ -31,7 +31,16 @@ type Settings struct {
 	// (#275). Only the forearms, the fists and what they hold are drawn.
 	// A file with no "hide_upper_arms" hides them.
 	HideUpperArms bool `json:"hide_upper_arms"`
+	// BuildHand is where the empty right hand's shoulder is in Build
+	// Mode, in place of Right (#280, decision 4): Build Mode shows only
+	// that hand, which swings on each place and break. A file with no
+	// "build_hand" gets DefaultBuildHand.
+	BuildHand Place `json:"build_hand"`
 }
+
+// DefaultBuildHand is the empty hand's place for a file without
+// "build_hand": the forearm and the fist in from the bottom right.
+var DefaultBuildHand = Place{Forward: 0.5, Up: -0.68, Out: 0.95, Yaw: 30, Pitch: -100, Roll: -20, Scale: 0.75}
 
 // Grip moves and turns the shield on the hand that carries it, in first
 // person only. Out, Up and Side move it in voxels (1/16 block, before the
@@ -134,6 +143,7 @@ type file struct {
 	ShieldGrip    *fileGrip `json:"shield_grip,omitempty"`
 	Motion        *Motion   `json:"motion,omitempty"`
 	HideUpperArms *bool     `json:"hide_upper_arms,omitempty"`
+	BuildHand     *Place    `json:"build_hand,omitempty"`
 }
 
 // Place is where one arm's shoulder is in the view, and how it is turned.
@@ -189,6 +199,10 @@ func Read(name string, b []byte) (Settings, error) {
 		s.ShieldGrip = Grip{Out: g.Out, Up: g.Up, Side: g.Side, Yaw: g.Yaw, Pitch: g.Pitch, Roll: g.Roll}
 	}
 	s.HideUpperArms = f.HideUpperArms == nil || *f.HideUpperArms
+	s.BuildHand = DefaultBuildHand
+	if f.BuildHand != nil {
+		s.BuildHand = *f.BuildHand
+	}
 	if err := s.check(); err != nil {
 		return Settings{}, fmt.Errorf("%s: %w", name, err)
 	}
@@ -202,7 +216,7 @@ func (s *Settings) check() error {
 	for _, side := range []struct {
 		name string
 		p    *Place
-	}{{"right", &s.Right}, {"left", &s.Left}} {
+	}{{"right", &s.Right}, {"left", &s.Left}, {"build_hand", &s.BuildHand}} {
 		for _, f := range Fields {
 			if v := *f.Of(side.p); math.IsNaN(v) || v < f.Lo || v > f.Hi {
 				return fmt.Errorf("%s.%s is %v: it is from %v to %v", side.name, f.Name, v, f.Lo, f.Hi)
@@ -229,6 +243,14 @@ func Write(s Settings) []byte {
 		panic(err) // Settings holds only numbers and a flag
 	}
 	return append(b, '\n')
+}
+
+// ForBuild gives the settings Build Mode's first person uses: the empty
+// right hand placed by BuildHand. The left arm is not drawn there
+// (figure.FirstPerson.Build).
+func (s Settings) ForBuild() Settings {
+	s.Right = s.BuildHand
+	return s
 }
 
 // Side gives the place of the right arm (0) or the left (1).

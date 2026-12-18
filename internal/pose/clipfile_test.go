@@ -266,8 +266,14 @@ var designOrder = map[string]bool{"slash.json": true, "slam.json": true, "ready.
 // order writes the same clip, and that writes back to the same bytes.
 func TestClipFilesWriteBackTheSame(t *testing.T) {
 	names, _ := filepathGlob()
-	if len(names) != len(Clips()) {
-		t.Fatalf("%d clip files for %d actions and stances", len(names), len(Clips()))
+	builtIn := 0
+	for _, n := range names {
+		if Clips()[strings.TrimSuffix(n, ".json")] != nil {
+			builtIn++
+		}
+	}
+	if builtIn != len(Clips()) {
+		t.Fatalf("%d clip files for %d actions and stances", builtIn, len(Clips()))
 	}
 	for _, n := range names {
 		b, err := data.Animation.ReadFile("animation/" + n)

@@ -37,5 +37,14 @@
     "pitch": 0,
     "roll": 0
   },
-  "hide_upper_arms": true
+  "hide_upper_arms": true,
+  "build_hand": {
+    "forward": 0.5,
+    "up": -0.68,
+    "out": 0.95,
+    "yaw": 30,
+    "pitch": -100,
+    "roll": -20,
+    "scale": 0.75
+  }
 }

@@ -322,3 +322,41 @@ func TestABoxBlocksTheWay(t *testing.T) {
 		}
 	}
 }
+
+// Build Mode's first person (#280) is the empty right hand alone: no left
+// arm, nothing held, no blade or shield to sight; the right arm is placed
+// by build_hand, and its hidden upper arm stays hidden.
+func TestBuildModeShowsTheEmptyRightHandAlone(t *testing.T) {
+	f := firstPerson(t)
+	f.View = viewmodel.Tuned().ForBuild()
+	f.View.HideUpperArms = true
+	f.Build = true
+	for _, bone := range armBones[1] {
+		if f.Drawn(bone) {
+			t.Errorf("the left arm's bone %d is drawn in Build Mode", bone)
+		}
+	}
+	if f.Drawn(pose.BoneUpperArmR) {
+		t.Error("the hidden right upper arm is drawn in Build Mode")
+	}
+	for _, bone := range armBones[0][1:] {
+		if !f.Drawn(bone) {
+			t.Errorf("the right arm's bone %d is not drawn in Build Mode", bone)
+		}
+	}
+	if f.main() != nil || f.gripped() != nil {
+		t.Error("the Build Mode hand holds something")
+	}
+	if _, _, ok := f.Blade(); ok {
+		t.Error("Build Mode has a blade")
+	}
+	cam := f.Camera()
+	if got, want := f.place()[pose.BoneUpperArmR].Origin(), cam.Apply([3]float64{f.View.BuildHand.Forward, f.View.BuildHand.Up, f.View.BuildHand.Out}); !nearAt(got, want) {
+		t.Errorf("the build hand's shoulder is at %v, want build_hand's place %v", got, want)
+	}
+	// Out of Build Mode, the same view draws both arms as before.
+	f.Build = false
+	if !f.Drawn(pose.BoneHandL) || f.main() == nil {
+		t.Error("fighting first person lost its left hand or its weapon")
+	}
+}

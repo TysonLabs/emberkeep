@@ -76,7 +76,30 @@ func (s *scene) waiting() int { return len(s.again.waiting) }
 // are being meshed now.
 func (s *scene) start(w *world.World, n int) {
 	r := &s.again
-	if r.job != nil || len(r.waiting) == 0 {
+	if r.job != nil {
+		return
+	}
+	// A server change can name a chunk covered by the player's own place
+	// pop, and a chunk can already be waiting when that pop starts. Keep
+	// both out of the background job: its mesh contains the placed blocks
+	// and would draw them under the pop. Release meshes the held chunks
+	// synchronously when the pop ends.
+	if s.pops != nil && len(r.waiting) > 0 {
+		waiting := r.waiting
+		r.waiting = s.pops.Hold(waiting)
+		if len(r.waiting) != len(waiting) {
+			ready := make(map[[3]int]bool, len(r.waiting))
+			for _, c := range r.waiting {
+				ready[c] = true
+			}
+			for _, c := range waiting {
+				if !ready[c] {
+					delete(r.queued, c)
+				}
+			}
+		}
+	}
+	if len(r.waiting) == 0 {
 		return
 	}
 	n = min(n, len(r.waiting))
@@ -164,6 +187,7 @@ func (s *scene) forgetMeshing() {
 		r.stale = true
 	}
 	s.overlay.Unload()
+	s.popOverlay.Unload()
 }
 
 // drawRegrow draws the carved blocks growing back, after the world's
