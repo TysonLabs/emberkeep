@@ -97,7 +97,7 @@ change here, in one place.
 
 | Token | Size at 100% scale | Use |
 |---|---|---|
-| `title` | 32 px | The title of a full-screen menu |
+| `title` | 32 px | The title of a full-screen menu. The game menu's title MENU is set with 4 px between its letters (`ui.TitleSpacing`) |
 | `heading` | 20 px | A panel's heading, a button's label |
 | `body` | 16 px | Text, tooltips |
 | `small` | 13 px | Labels, key hints, stack counts. Nothing is smaller |
@@ -119,6 +119,24 @@ change here, in one place.
 | `shadow` | soft, 8 px, black at 40% | Under every panel. Or a very slight inner bevel. One style |
 | `grid` | 4 px | Every padding and margin is a multiple of 4. Prefer 8, 16, 24 |
 | `texture` | optional | A very light noise or paper grain on panels, so they are not dead flat |
+| `panelFrame` | the nine-slice picture `cmd/internal/ui/art/panel_frame_9slice.png`, 96 by 96, cut 20 in from each side | The body, edge and gold corner brackets of a menu, a question, the hearth's menu and a Sparring screen (#88, #168). See "The panel frame" below |
+
+**The panel frame** (built for #168, from `design/panel_frame_9slice.png`
+on the `design/ui-pass-1` branch). The kit's `Panel` draws it on any
+panel at least 56 design units on each side (`ui.FrameLeast`); a smaller
+panel keeps the plain body and 1 px edge, as two corners would not fit.
+The four 20 by 20 corners hold the brackets and are drawn as they are;
+the edges and the middle are plain and stretch. To stay sharp, the
+picture is drawn at a whole number of screen pixels per picture pixel:
+the UI scale rounded (`ui.FramePixels`: 1 at 100% and 125%, 2 from 150%
+to 225%, 3 from 250%). So at a scale between whole numbers the corners are
+a little smaller or larger than 20 design units (16 at 125%, about 27 at
+150%). The pieces are placed on whole pixels and drawn without smoothing.
+The game menu, its question, the Codex and Progress (`SolidFrame`) lay it
+over a solid body. `PlainPanel` is the plain body and edge with no frame:
+the build bar, the prompts on the HUD ("[T] Hearth", the line said to the
+player, "Going home") and tooltips use it, because their parts sit closer
+to the edge than the corners reach.
 
 ### Icons
 
@@ -221,7 +239,8 @@ mock-ups, are in the comment on #92.
 - A wider window shows more to the sides: the view is not capped at 21:9
   (an owner decision, open).
 - Screenshots and `-bench` keep a fixed 1280 by 720 window, so that they
-  are the same every time.
+  are the same every time. `-screenshot … -size 1920x1080` takes a picture
+  at another window size, to check the UI at another scale.
 
 **Not built yet:**
 - The **UI size** setting (Auto, Small −0.5, Large +0.5, Extra large +1).
@@ -433,7 +452,37 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   kit's one radius, 6 px. Kit part: `Notice`.
 - Small text on the HUD that lies over the world, such as "Dodge", has a
   thin dark outline so it reads over bright ground.
-- **Not built:** the small map at the top right (see issue #68).
+- **Small map** (issue #165, decided on #68 and #79): a square at the top
+  right, 160 by 160 and 16 px from the top and right edges, in the kit's
+  panel frame, scaled with the UI scale (`cmd/emberkeep/smallmap.go`; the
+  picture is worked out in `cmd/internal/smallmap`).
+  - It shows on the land in fighting mode. It is hidden in build mode (the
+    HUD decision: build mode shows only building things), with the game
+    menu open, on the way between two worlds and in the training grounds.
+    Dungeons will hide it too.
+  - North is up: the top of the map is the north edge of the world (low
+    z), and east (high x) is to the right, so the map turns the way the
+    view does.
+  - It is drawn from the real blocks: one pixel for each column, 128
+    blocks across (64 m), coloured by the top face of the column's top
+    block (the block's average colour, as debris uses). Leaves and trunks
+    are looked through, as the land border's posts do
+    (`smallmap.Skipped`). A column a step above the one north of it is a
+    little lighter, and below a little darker, so hills and walls show;
+    water is flat. Where there is no ground the panel shows through.
+  - In the middle, the player's arrow (`gold`, `ground` edge) turns with
+    the player. The player's own hearth is an `ember` diamond, and each
+    other player a `cream` dot, no names. Beyond the edge, the hearth and
+    each friend are a pointed mark on the rim, in their colour, on the line
+    from the player towards them and pointing that way.
+  - The picture is not rebuilt every frame. The top of each column is kept,
+    a chunk column at a time, and forgotten when a chunk in it changes.
+    The picture is built again when the player moves to another column or
+    a chunk under it changes, at most every 0.1 s; it holds 8 columns more
+    on each side, so between builds it slides smoothly under the player.
+  - Not drawn yet: hexagon borders and roads over the blocks, friends'
+    names, a round map, zoom. The full-screen map (G3, "Map" below) is
+    still to build.
 
 ### Sparring
 
@@ -446,7 +495,8 @@ The server runs the run and tells every player in the grounds where it
 is (`SparState`, protocol 4, see "Sparring (protocol 4)" in
 `docs/architecture.md`); the game only shows it. Times on events are the
 server's: the game turns them into its own with the smallest offset seen
-since it came into the grounds. Sizes are at 1280 by 720, in a frame
+since it came into the grounds, the same offset the creatures' cues use
+(#185). Sizes are at 1280 by 720, in a frame
 centred on the screen.
 
 - **The ring:** a flat gold line (70%), 0.15 blocks wide, 2.5 blocks round
@@ -575,9 +625,12 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   - The swing is a sector: 4.5 blocks from the body's middle, 65° to
     each side.
   - The shield slam is a straight strip from the body's middle, centred
-    on the way the character faces: 6 blocks long and 3 wide. That is
-    12 × 6 squares, with straight edges. It reads clearly apart from the
-    swing.
+    on the aim: 6 blocks long and 3 wide. That is 12 × 6 squares, with
+    straight edges. It reads clearly apart from the swing.
+  - Both shapes face the aim (#235): in fighting mode in third person
+    the point on the ground under the cursor, and in first person the
+    middle of the screen. The aimed slam's strip turns as the cursor
+    moves. A blow under way keeps the way it faced as it began.
 - In first person the near part of a shape is below the view or behind
   the action bar. A low wall of light on the edge is the next step if
   that proves too hard to read.
@@ -682,8 +735,9 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
 4, "Sparring" in [architecture.md](architecture.md)).
 
 - **Clock.** The server stamps its events with server seconds. The game
-  keeps an offset: the smallest of its own time less the stamp, over
-  every stamped event since it last heard `Entered`. Times still to come
+  keeps one offset, for the creatures and the Sparring screens alike
+  (#185): the smallest of its own time less the stamp, over every
+  stamped event since it last heard `Entered`. Times still to come
   (`SparState.Until`, `Opened.Until`) are not stamps.
 - **Spawn cue.** From `Thing.Since` the creature grows from 0.6 of its
   size to full size over 600 ms, about the ground under it. A pale ring
@@ -952,6 +1006,12 @@ body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
   shows no hit either. A cancelled shield slam's wait is given back:
   its skill button is ready again at once. A roll after the hit changes
   nothing.
+- **Putting the weapon away or going down before the hit (#246).** The
+  same happens when the player leaves fighting mode, or goes down in
+  Sparring, before a blow's hit: the player's own game stops the blow
+  over `cancel.blend_ms` and shows no hit, a shield slam's wait is
+  given back, and the server tells the others (`BlowCancelled`), whose
+  games end that body's blow too. After the hit, the blow plays on.
 
 #### Marks
 
@@ -1090,14 +1150,22 @@ in `cmd/internal/ui/menu.go`.
   the world. The mouse is freed, and given back as it was on closing. The
   click that closes the menu is not also a blow or a block.
 - **Fade:** when Esc opens the menu, the black cover and the menu fade in
-  together over 120 ms. Closing is instant, and going between the hub and
-  a pane does not fade. With reduced motion on, the menu opens at once.
+  together over 120 ms. When it closes (Esc, Resume or Leave sparring) they
+  fade out together over 120 ms. Going between the hub and a pane does
+  not fade. With reduced motion on, the menu opens and closes at once.
   While it fades, the menu is drawn into a picture the size of the window
   and laid over the world at the fade's opacity (`menuLayer` in
   `cmd/emberkeep/settings.go`).
-- **Hub:** 640 wide and solid, centred. The title MENU with a rule and a
-  small flame, a strip with the player's name and where they play, and
-  seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
+- **Closing gives play back at once.** As the menu starts to fade out, the
+  keys, the mouse and the HUD are the game's again; the menu fading out
+  takes no key and no click, and a row under the pointer does not light.
+  Esc during the fade opens the menu again from where the fade is. If the
+  hearth's menu or a Sparring screen opens during the fade, the fade ends
+  at once.
+- **Hub:** 640 wide and solid, centred, in the panel frame (see "The
+  panel frame"). The title MENU, Cinzel Bold 32, gold, 4 px between its
+  letters, with a rule and a small flame, a strip with the player's name
+  and where they play, and seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
   and Save and Exit, in danger colours, 16 more below. During a Sparring
   run an eighth row, **Leave sparring**, shows above Save and Exit: it
   takes the player out of the run, with no end screen (see "Sparring"). A row that is not
@@ -1118,9 +1186,7 @@ in `cmd/internal/ui/menu.go`.
   reads "Exit" and the question says "This world won't be saved."
 - `-screenshot … -menu hub` or `-menu ask` takes a picture of either.
   `-menu settings` shows the Settings pane (see "Settings").
-- **Not built:** a fade when the menu closes (it closes at once), the
-  title's letter spacing, the panel's nine-slice picture (the kit's
-  gold-cornered frame stands in), and gamepad keys.
+- **Not built:** gamepad keys.
 
 ### Progress
 
@@ -1587,10 +1653,10 @@ Not chosen: see "Open decisions".
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
-| HUD | In fighting mode: the player's health at the bottom left of the fighting bar. During a Sparring run, the wave dots and clean-dodge counter. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go` |
+| HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right. During a Sparring run, the wave dots and clean-dodge counter. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
 | Sparring | The ring, "[T] Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
-| The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
+| The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Inventory, character pane, skills, map, settings | Nothing | |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 

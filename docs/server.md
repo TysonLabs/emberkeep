@@ -74,6 +74,9 @@ same debris from a blow, and the carving of the training grounds' floor
 (`Carved` and `Healed`), and the dodge roll that cancels a blow before
 its hit (`Roll` from a game, `BlowCancelled` to the others): the server
 lands nothing for a cancelled blow, so it harms and carves nothing.
+The server also sends `BlowCancelled` when a player puts the weapon
+away, or goes down in Sparring, before a blow's hit (#246). That needed
+no new protocol: games of protocol 7 already end the blow on it.
 Protocol 4 added Sparring. A game with another
 protocol is refused when it joins, with "the game and the server are
 different versions: update both".

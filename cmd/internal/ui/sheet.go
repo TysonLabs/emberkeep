@@ -23,7 +23,7 @@ func (k *Kit) Sheet() {
 	// A band that stands for the world, so that a panel's own opacity
 	// shows.
 	rl.DrawRectangleGradientV(0, 0, int32(k.px(SheetW)), int32(k.px(96)), color.RGBA{0x6F, 0x8F, 0xA6, 255}, color.RGBA{0x4F, 0x6B, 0x3A, 255})
-	k.Panel(Rect{24, 16, 560, 64})
+	k.PlainPanel(Rect{24, 16, 560, 64})
 	k.Label(44, 30, "EMBERKEEP", Title, Display, Ember)
 	k.Label(300, 42, "the UI kit, at "+itoa(int(k.scale*100+0.5))+"%", Body, Plain, TextDim)
 

@@ -85,7 +85,7 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 	k := s.hud
 	p := planBar(len(blocks), k.W(), k.H())
 
-	k.Panel(p.panel)
+	k.PlainPanel(p.panel)
 	// The first line: which mode this is, then what the brush is doing.
 	x := p.panel.X + barPad
 	x += k.Tag(x, p.head, "BUILD MODE", ui.Gold, ui.TextOnLight) + 3*ui.Grid

@@ -139,10 +139,13 @@ func (f *FirstPerson) ItemCorners(slot Slot) (corners [8][3]float64, ok bool) {
 	return corners, true
 }
 
-// fistLo and fistHi are the corners of the left fist, in voxels, in the
-// frame of the hand that carries it (forearmGrid: the hand is cells 2 to
-// 5 across and 0 to 2 up, under the elbow at 4, 8, 4; the wrist, the
-// hand's joint, is the top of the fist, pose.WristUp above the end).
+// fistLo and fistHi are the corners of the built-in characters' left
+// fist, in voxels of 1/16 block, in the frame of the hand that carries it
+// (forearmGrid: the hand is cells 2 to 5 across and 0 to 2 up, under the
+// elbow at 4, 8, 4; the wrist, the hand's joint, is the top of the fist,
+// pose.WristUp above the end). FistSight measures the fist from the hand
+// part a character wears (Model.fistLo), which is this box for a bare or
+// gloved hand; the Emberforged's knuckle spikes stand out of it.
 var fistLo, fistHi = [3]float64{-2, -pose.WristUp / vox, -2}, [3]float64{2, 0, 2}
 
 // fistSteps is how many points are tried along each edge of each face of
@@ -151,7 +154,8 @@ const fistSteps = 5
 
 // FistSight looks at the left fist from the eye, for design's rule (#131,
 // confirmed 16 December 2026): in first person the fist never shows
-// through the shield. It tries points spread over the fist's six faces and
+// through the shield. The fist is the box of the left hand's part. It
+// tries points spread over the fist's six faces and
 // gives those the eye can see past the shield, and how many it tried. A
 // face turned away from the eye is hidden by the fist itself and is not
 // tried; the arm and the sword are not counted as cover. ok is false when
@@ -163,6 +167,7 @@ func (f *FirstPerson) FistSight() (seen [][3]float64, tried int, ok bool) {
 	}
 	placed := f.place()
 	fore := placed[OffHand.hand()] // the fist turns with the hand
+	lo, hi := f.Model.fistLo, f.Model.fistHi
 	shield := placed[OffHand.bone()].Then(it.at)
 	for face := range 6 {
 		axis, side := face/2, face%2
@@ -172,9 +177,9 @@ func (f *FirstPerson) FistSight() (seen [][3]float64, tried int, ok bool) {
 		wn, o := fore.Apply(n), fore.Origin()
 		var mid [3]float64
 		for k := range 3 {
-			mid[k] = (fistLo[k] + fistHi[k]) / 2 * vox
+			mid[k] = (lo[k] + hi[k]) / 2
 		}
-		mid[axis] = (fistLo[axis] + float64(side)*(fistHi[axis]-fistLo[axis])) * vox
+		mid[axis] = lo[axis] + float64(side)*(hi[axis]-lo[axis])
 		mid = fore.Apply(mid)
 		var toward float64
 		for k := range 3 {
@@ -187,12 +192,9 @@ func (f *FirstPerson) FistSight() (seen [][3]float64, tried int, ok bool) {
 			for j := range fistSteps {
 				var p [3]float64
 				u, v := (axis+1)%3, (axis+2)%3
-				p[axis] = fistLo[axis] + float64(side)*(fistHi[axis]-fistLo[axis])
-				p[u] = fistLo[u] + (fistHi[u]-fistLo[u])*(float64(i)+0.5)/fistSteps
-				p[v] = fistLo[v] + (fistHi[v]-fistLo[v])*(float64(j)+0.5)/fistSteps
-				for k := range p {
-					p[k] *= vox
-				}
+				p[axis] = lo[axis] + float64(side)*(hi[axis]-lo[axis])
+				p[u] = lo[u] + (hi[u]-lo[u])*(float64(i)+0.5)/fistSteps
+				p[v] = lo[v] + (hi[v]-lo[v])*(float64(j)+0.5)/fistSteps
 				w := fore.Apply(p)
 				tried++
 				if !boxBlocks(shield, it.Lo, it.Hi, f.Eye, w) {

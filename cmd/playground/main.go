@@ -62,6 +62,7 @@ func main() {
 	model := flag.String("model", "1", "the character: its number, from 1, or its name")
 	models := flag.String("models", "models", "a folder of characters made in a voxel editor")
 	item := flag.String("item", "", "show this item on its own from every side: its number in -list, or its name")
+	flag.StringVar(&handsFrom, "hands", "", "every character wears the hands of this character, its number or name, to see the hands slot show its own piece")
 	hold := flag.String("hold", "own", "what the character holds: an item's number or name, own for what it came with, or none")
 	motion := flag.String("motion", "", "show this movement moment by moment: "+strings.Join(pose.MotionNames(), ", ")+"; for a creature: "+strings.Join(creature.MotionNames(), ", "))
 	stood := flag.String("pose", "stand", "for a sheet of views or a line-up: the movement to hold the character in")
@@ -183,6 +184,9 @@ func main() {
 		if !has("snap") && !has("frames-out") && !has("check") {
 			return // the changes were all that was asked
 		}
+	}
+	if has("hands") && has("item") {
+		fail(errors.New("-hands dresses the characters: -item shows an item on its own"))
 	}
 	if *snap != "" && (*out != "" || *list) {
 		fail(errors.New("-snap is for the window: it does not go with -out or -list"))
@@ -407,12 +411,15 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	}
 	// The creatures come after the characters, and are chosen as they are.
 	models := append(figure.Load(dir, asked, os.Stderr), figure.LoadCreatures()...)
+	defer func() { figure.Unload(models) }()
+	if err := wearHands(models); err != nil {
+		return err
+	}
 	for _, k := range creature.Kinds {
 		for _, w := range k.Warnings() {
 			fmt.Fprintf(os.Stderr, "playground: %s: %s\n", k.Name, w)
 		}
 	}
-	defer func() { figure.Unload(models) }()
 	names := make([]string, len(models))
 	r.kinds = make([]*creature.Kind, len(models))
 	for i := range models {

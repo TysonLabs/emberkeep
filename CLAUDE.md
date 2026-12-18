@@ -16,7 +16,8 @@ game design, the architecture decisions, and the roadmap.
   and exit. Use it to check a rendering change. It opens a window briefly.
   Unit tests cannot see shader or texture faults; this can. Add `-x N -z N`
   to start somewhere else, for example `-x 768 -z 768` for the heart's hearth. Add
-  `-third` for the third-person view. Add `-demo` to build a small wall first
+  `-third` for the third-person view. Add `-size 1920x1080` to take the
+  picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first
   and show the hotbar: it runs the same edit and re-mesh code as a click. Add
   `-pose run -orbit 120` (with `-third`) to check the character: `-pose`
   takes stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread,

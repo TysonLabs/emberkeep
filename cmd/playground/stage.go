@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -172,6 +173,47 @@ func hands(m *figure.Model, items []*figure.Item, hold int) (main, off *figure.I
 		main = it
 	}
 	return main, off
+}
+
+// handsFrom is the character whose hands every character wears (-hands),
+// to see the hands slot show its own piece (#193), or "" for their own.
+var handsFrom string
+
+// handsSource finds the character -hands names among the loaded ones. It
+// must be a person: a creature has no hands. ok is false with no -hands.
+func handsSource(models []figure.Model) (which int, ok bool, err error) {
+	if handsFrom == "" {
+		return 0, false, nil
+	}
+	names := make([]string, len(models))
+	for i := range models {
+		names[i] = models[i].Name
+	}
+	which, err = pickFrom(handsFrom, names, "-hands", "character")
+	if err != nil {
+		return 0, false, err
+	}
+	if models[which].Kind != nil {
+		return 0, false, fmt.Errorf("-hands: %s is a creature: it has no hands", models[which].Name)
+	}
+	return which, true, nil
+}
+
+// wearHands puts the hands of the character -hands names on every
+// character. Creatures are left as they are.
+func wearHands(models []figure.Model) error {
+	which, ok, err := handsSource(models)
+	if !ok {
+		return err
+	}
+	for i := range models {
+		if models[i].Kind == nil {
+			if err := models[i].WearHands(&models[which]); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 // draw renders what is shown on the stage into a picture, seen from a place.

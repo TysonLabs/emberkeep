@@ -192,7 +192,7 @@ func (s *scene) drawSaid(line string) {
 	wide := k.Measure(line, ui.Body, ui.Strong) + 2*barPad
 	prompt := ui.PromptAbove(fightBandTop(k.H()), 0, k.W())
 	r := ui.Rect{X: (k.W() - wide) / 2, Y: prompt.Y - barGap - h, W: wide, H: h}
-	k.Panel(r)
+	k.PlainPanel(r)
 	k.LabelIn(r, line, ui.Body, ui.Strong, ui.Text)
 }
 

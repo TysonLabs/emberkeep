@@ -199,6 +199,8 @@ type scene struct {
 	sparRing  bool
 	// border is how far the land border's label has faded in, 0 to 1.
 	border float32
+	// small is the small map at the top right (smallmap.go).
+	small smallView
 
 	// others are the other players to draw this frame.
 	others []*figure.Figure
@@ -291,6 +293,7 @@ func (s *scene) unload() {
 	s.menuLayer.unload()
 	s.sparLayer.unload()
 	s.armsLayer.Unload()
+	s.small.unload()
 }
 
 // setLand tells the block shader which hexagons are placed, so that it draws
@@ -359,6 +362,7 @@ func (s *scene) remesh(w *world.World, chunks [][3]int) {
 		return
 	}
 	s.settle()
+	s.small.m.Forget(chunks)
 	began := time.Now()
 	for _, c := range chunks {
 		s.put(c, s.look.build()(w, c[0], c[1], c[2]))
