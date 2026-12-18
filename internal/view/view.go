@@ -207,6 +207,9 @@ type Controls struct {
 	Strafe      float64 // strafe-right key less strafe-left key
 	LeftButton  bool    // mouse buttons held
 	RightButton bool
+	// LeftAttacks: in fighting mode the left button attacks, also while the
+	// right button is held, so both buttons together do not walk forward.
+	LeftAttacks bool
 }
 
 // Steering is what those controls mean.
@@ -227,7 +230,8 @@ type Steering struct {
 //   - The right button makes the mouse turn the character, and the camera
 //     with it. It also makes the turn keys strafe.
 //   - The left button alone makes the mouse turn only the camera.
-//   - Both buttons together walk forward.
+//   - Both buttons together walk forward, except in fighting mode, where
+//     the left button attacks while the right button turns the character.
 //   - Without the right button, the turn keys turn the character.
 func Steer(c Controls) Steering {
 	s := Steering{
@@ -236,7 +240,7 @@ func Steer(c Controls) Steering {
 		MouseCaptured:       c.LeftButton || c.RightButton,
 		MouseTurnsCharacter: c.RightButton,
 	}
-	if c.LeftButton && c.RightButton {
+	if c.LeftButton && c.RightButton && !c.LeftAttacks {
 		s.Forward++
 	}
 	if c.RightButton {

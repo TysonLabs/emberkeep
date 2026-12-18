@@ -195,6 +195,12 @@ func TestSteer(t *testing.T) {
 			Steering{Forward: 1, MouseCaptured: true, MouseTurnsCharacter: true}},
 		{"both buttons and the back key stand still", Controls{LeftButton: true, RightButton: true, Forward: -1},
 			Steering{MouseCaptured: true, MouseTurnsCharacter: true}},
+		{"fighting mode: both buttons do not walk forward", Controls{LeftButton: true, RightButton: true, LeftAttacks: true},
+			Steering{MouseCaptured: true, MouseTurnsCharacter: true}},
+		{"fighting mode: both buttons and the forward key walk", Controls{LeftButton: true, RightButton: true, LeftAttacks: true, Forward: 1},
+			Steering{Forward: 1, MouseCaptured: true, MouseTurnsCharacter: true}},
+		{"fighting mode: the right button still turns the character", Controls{RightButton: true, LeftAttacks: true, Turn: 1},
+			Steering{Right: 1, MouseCaptured: true, MouseTurnsCharacter: true}},
 		{"values that are not numbers count as nothing", Controls{Forward: math.NaN(), Turn: math.NaN(), Strafe: math.NaN()}, Steering{}},
 		{"oversized values are held to full", Controls{Forward: 9, Turn: -9, Strafe: 9}, Steering{Forward: 1, Right: 1, KeyTurn: -1}},
 	} {

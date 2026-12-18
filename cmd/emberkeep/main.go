@@ -557,7 +557,7 @@ func (g *game) controlHelp() string {
 		return "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc menu"
 	}
 	if g.third {
-		return "Esc menu   Hold right mouse turn   Hold left mouse look round   Both run   W S walk   A D turn   Q E sidestep   Space jump   Ctrl sprint   Shift roll   V first person   F fly"
+		return "Esc menu   Hold right mouse turn   Hold left mouse look round   Both run (fighting: right held, left click attacks)   W S walk   A D turn   Q E sidestep   Space jump   Ctrl sprint   Shift roll   V first person   F fly"
 	}
 	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc menu"
 }
@@ -570,6 +570,7 @@ func (g *game) controls() view.Steering {
 		Strafe:      float64(axis(rl.KeyE, rl.KeyQ)),
 		LeftButton:  rl.IsMouseButtonDown(rl.MouseButtonLeft),
 		RightButton: rl.IsMouseButtonDown(rl.MouseButtonRight),
+		LeftAttacks: g.mode == fighting,
 	})
 }
 
@@ -623,6 +624,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	if g.third {
 		st := g.controls()
 		forward, right = float32(st.Forward), float32(st.Right)
+		g.aiml.camera = st.MouseTurnsCharacter // the aim follows the camera
 		switch {
 		case st.MouseTurnsCharacter:
 			// The character faces where the camera looks, at once.

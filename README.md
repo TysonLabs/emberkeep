@@ -114,7 +114,8 @@ The cursor is free until you hold a mouse button.
 |---|---|
 | Hold right mouse button | The mouse turns your character, and the camera with it |
 | Hold left mouse button | The mouse turns only the camera, round your character |
-| Hold both mouse buttons | Run forward |
+| Hold both mouse buttons | Run forward. Not in fighting mode: see the next row |
+| In fighting mode, hold the right mouse button and press the left | Swing, or use the skill that is aimed, at once. Your character turns with the camera and attacks the way it looks |
 | W S | Walk forward and back |
 | A D | Turn. While the right mouse button is held, run to the side |
 | Q E | Run to the side |
