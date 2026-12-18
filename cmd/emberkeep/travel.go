@@ -165,6 +165,7 @@ func (g *game) enters(e proto.Entered) bool {
 		g.stats.backs++
 	}
 	g.at = travel{realm: e.World, arriving: e.Chunks, cleared: true, arrived: e.Chunks == 0}
+	g.entered++
 	g.coming.begin()
 	g.meet(codex.EnterPlace, placeCodex[e.World])
 	if e.World == proto.Grounds {

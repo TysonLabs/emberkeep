@@ -103,7 +103,7 @@ func main() {
 	screenshot := flag.String("screenshot", "", "draw the start view, save it to this PNG file, and exit")
 	homeX, homeZ := home()
 	startX := flag.Float64("x", homeX, "where to start, in blocks from the west edge of the world (default: beside your hearth)")
-	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the south edge of the world")
+	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the north edge of the world (the top of the small map)")
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
@@ -324,14 +324,19 @@ type game struct {
 	said    string         // a line for the player, and how long it still shows
 	saidFor float64
 	things  map[int]*seen // what the server has said is in the world besides players
-	// sclock is the offset from the server's clock (protocol 4), warnings
-	// the ground telegraphs of creatures' attacks, and wall this game's
-	// clock in seconds: nil for wallClock, set by a test.
+	// sclock is the one offset from the server's clock (protocol 4), for
+	// the creatures and the Sparring screens alike (#185), fed by every
+	// stamped event; warnings the ground telegraphs of creatures' attacks;
+	// and wall this game's clock in seconds: nil for wallClock, set by a
+	// test or held still by -spar-screen.
 	sclock   serverClock
 	warnings []warning
 	wall     func() float64
 	at       travel  // which world the player is in, and the way to another
 	coming   arrival // the fade from black on coming into a world
+	// entered counts the worlds the player has come into, so the small
+	// map starts again in each.
+	entered int
 
 	slot int // the chosen hotbar slot
 	// onSlot is 1 + the slot of the bar in use the pointer was on when the
@@ -1552,7 +1557,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawHealth(&seen, g.things)
 				row := sc.drawFightBar(g)
 				sc.drawPlayerHealth(g.vitals, rl.GetTime(), row[0])
-				sc.drawSparring(g.spar, row[len(row)-1], g.sparUI.clock.now, g.settings.ReducedMotion)
+				sc.drawSparring(g.spar, row[len(row)-1], g.now(), g.settings.ReducedMotion)
+				if g.smallMapShown() {
+					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
+				}
 			} else {
 				brush := g.brush
 				if g.chip {

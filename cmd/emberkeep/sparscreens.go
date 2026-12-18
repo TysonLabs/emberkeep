@@ -84,29 +84,6 @@ func drawRing() {
 	rl.EnableDepthMask()
 }
 
-// sparClock turns server seconds into this game's seconds. The offset is
-// the smallest of this game's time less the time stamped on an event, over
-// the stamped events since the player came into the grounds (see
-// "Sparring (protocol 4)" in docs/architecture.md).
-type sparClock struct {
-	now    float64 // this game's seconds
-	offset float64
-	set    bool
-}
-
-// hear takes a time stamped on an event that has just come.
-func (c *sparClock) hear(stamp float64) {
-	if !finite(stamp) {
-		return
-	}
-	if d := c.now - stamp; !c.set || d < c.offset {
-		c.offset, c.set = d, true
-	}
-}
-
-// local gives a server time in this game's seconds.
-func (c *sparClock) local(stamp float64) float64 { return stamp + c.offset }
-
 // sparModal is the Sparring screen that is open over the world, if any.
 type sparModal int
 
@@ -119,7 +96,6 @@ const (
 
 // sparUI is what the game keeps of Sparring between runs.
 type sparUI struct {
-	clock    sparClock
 	modal    sparModal
 	openedAt float64 // when the screen opened, in this game's seconds
 	// left is the run this player left. The server may still tell of it,
@@ -387,11 +363,12 @@ func (g *game) sparHears(e proto.Event) bool {
 	return true
 }
 
-// sparReset forgets every run: the player is in another world. The clock
-// starts again, as the protocol says.
+// sparReset forgets every run: the player is in another world. The
+// server clock's offset is learnt again too (enters), as the protocol
+// says.
 func (g *game) sparReset() {
 	g.spar = nil
-	g.sparUI = sparUI{clock: sparClock{now: g.sparUI.clock.now}}
+	g.sparUI = sparUI{}
 }
 
 // sparState takes where the run is.
@@ -401,7 +378,6 @@ func (g *game) sparState(e proto.SparState) {
 		return
 	}
 	u := &g.sparUI
-	u.clock.hear(e.From)
 	if e.Phase == proto.SparOff || e.Run <= 0 {
 		g.sparEnds()
 		return
@@ -419,7 +395,7 @@ func (g *game) sparState(e proto.SparState) {
 	}
 	s.phase, s.wave = e.Phase, e.Wave
 	s.waves.total = e.Waves
-	from := u.clock.local(e.From)
+	from := g.sclock.local(e.From)
 	if e.Phase != proto.SparDone {
 		s.waves.cleared, s.filling = max(0, e.Wave-1), false
 	}
@@ -462,8 +438,7 @@ func (g *game) sparHurt(e proto.PlayerHurt) {
 	if !finite(e.At) {
 		return
 	}
-	g.sparUI.clock.hear(e.At)
-	at := g.sparUI.clock.local(e.At)
+	at := g.sclock.local(e.At)
 	if e.Who != me {
 		return
 	}
@@ -471,7 +446,7 @@ func (g *game) sparHurt(e proto.PlayerHurt) {
 	g.vitals.health = max(0, min(e.Health, g.vitals.most))
 	if g.vitals.health < before {
 		g.vitals.loss.lose(before)
-		g.vitals.loss.pass(max(0, g.sparUI.clock.now-at))
+		g.vitals.loss.pass(max(0, g.now()-at))
 	}
 	if e.Harm > 0 {
 		g.feel(impact.Creature) // the view shakes; the body does not hold
@@ -486,9 +461,7 @@ func (g *game) sparDowned(e proto.Downed) {
 	if !finite(e.At, e.UpAt) {
 		return
 	}
-	u := &g.sparUI
-	u.clock.hear(e.At)
-	at := u.clock.local(e.At)
+	at := g.sclock.local(e.At)
 	s := g.spar
 	if s == nil {
 		return
@@ -514,7 +487,7 @@ func (g *game) sparUp(e proto.Up) {
 	}
 	if e.Who != me {
 		if f := g.spar.fallenOf(e.Who); f != nil && !f.rising {
-			f.up, f.rising = g.sparUI.clock.now, true // the body gets up, then the entry goes
+			f.up, f.rising = g.now(), true // the body gets up, then the entry goes
 		}
 		if o := g.others[e.Who]; o != nil {
 			o.pos, o.yaw = e.Pos, e.Yaw
@@ -527,7 +500,7 @@ func (g *game) sparUp(e proto.Up) {
 	if s := g.spar; s != nil {
 		s.downed = false
 		if s.wasDowned {
-			s.upAt = g.sparUI.clock.now // an Up with no Downed before it shows no "Up you get!"
+			s.upAt = g.now() // an Up with no Downed before it shows no "Up you get!"
 		}
 	}
 }
@@ -569,15 +542,13 @@ func (g *game) sparDodged(e proto.Dodged) {
 	if !finite(e.At) {
 		return
 	}
-	u := &g.sparUI
-	u.clock.hear(e.At)
-	at := u.clock.local(e.At)
+	at := g.sclock.local(e.At)
 	s := g.spar
 	if e.Who != me || s == nil {
 		return
 	}
 	s.dodges.add()
-	s.dodges.since = max(0, u.clock.now-at)
+	s.dodges.since = max(0, g.now()-at)
 	if e.Count > 0 {
 		s.dodges.n = e.Count // the server counts
 	}
@@ -605,18 +576,17 @@ func (g *game) sparPass(dt float64) {
 	if !(dt > 0) {
 		return
 	}
-	g.sparUI.clock.now += dt
 	s := g.spar
 	if s == nil {
 		return
 	}
 	s.pass(dt)
 	for who, f := range s.fallen {
-		if f.rising && g.sparUI.clock.now >= f.up+downOut {
+		if f.rising && g.now() >= f.up+downOut {
 			delete(s.fallen, who)
 		}
 	}
-	if s.filling && g.sparUI.clock.now >= s.fillAt {
+	if s.filling && g.now() >= s.fillAt {
 		s.filling = false
 		s.waves.fill(s.fillTo)
 	}
@@ -632,7 +602,7 @@ func (g *game) sparOpen() {
 
 // sparShow opens a Sparring screen and starts that screen's fade.
 func (g *game) sparShow(modal sparModal) {
-	g.sparUI.modal, g.sparUI.openedAt = modal, g.sparUI.clock.now
+	g.sparUI.modal, g.sparUI.openedAt = modal, g.now()
 	// A server event can open the end screen after the menu fade has
 	// already passed for this frame. End it here, at the screen's actual
 	// opening, so the two menus are never drawn together.
@@ -883,7 +853,7 @@ func (s *scene) drawSparOver(g *game, cam *flycam.Camera) {
 	if sp == nil {
 		return
 	}
-	now, still := g.sparUI.clock.now, g.settings.ReducedMotion
+	now, still := g.now(), g.settings.ReducedMotion
 	s.drawFallen(g, cam)
 	s.drawBanner(sp, now, still)
 	if sp.wasDowned {
@@ -1042,7 +1012,7 @@ func (s *scene) drawPlus(sp *sparring, pill ui.Rect, now float64, still bool) {
 
 // sparShown gives how far the open Sparring screen has faded in.
 func (g *game) sparShown() float32 {
-	return fadeShare(g.sparUI.clock.now-g.sparUI.openedAt, sparFade)
+	return fadeShare(g.now()-g.sparUI.openedAt, sparFade)
 }
 
 // drawSparModal draws the Sparring screen that is open, over a scrim, and
@@ -1110,7 +1080,7 @@ func (s *scene) drawEnd(g *game, x, y float32) {
 		dodges, embers = sp.result.dodges, sp.result.embers
 	}
 	still := g.settings.ReducedMotion
-	age := g.sparUI.clock.now - g.sparUI.openedAt - sparFade
+	age := g.now() - g.sparUI.openedAt - sparFade
 	k.Panel(at(endPanel, x, y))
 	s.title(x+ui.RefWidth/2, y+endTitle, "Sparring done!")
 	for i, ex := range endX {
@@ -1183,8 +1153,17 @@ func showSpar(g *game, name string, at float64) {
 	if at < 0 {
 		at = sparScreens[name]
 	}
-	const t0 = 100.0 // server seconds; the game's clock is set to agree
-	g.sparUI.clock = sparClock{now: t0}
+	// The game's clock is held still at t0 and moved only here, so the
+	// picture is of the moment asked for. The events below, stamped t0,
+	// set the server clock's offset to 0.
+	const t0 = 100.0 // server seconds
+	clock := t0
+	g.wall = func() float64 { return clock }
+	g.sclock = serverClock{} // learnt again on the new clock
+	pass := func(dt float64) {
+		clock += dt
+		g.sparPass(dt)
+	}
 	state := func(phase, wave, waves int) {
 		g.hear([]proto.Event{proto.SparState{Run: 1, Phase: phase, Wave: wave, Waves: waves, From: t0}})
 	}
@@ -1223,9 +1202,9 @@ func showSpar(g *game, name string, at float64) {
 		for n := 1; n <= dodges; n++ {
 			g.hear([]proto.Event{proto.Dodged{Who: me, ID: 7, Count: n, At: t0}})
 		}
-		g.sparPass(1) // the counter's pop is over
+		pass(1) // the counter's pop is over
 		g.hear([]proto.Event{proto.Embers{Who: me, Dodges: dodges, Embers: embersFor(dodges, 3)}})
 		state(proto.SparDone, 3, 3)
 	}
-	g.sparPass(at)
+	pass(at)
 }

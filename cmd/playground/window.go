@@ -173,6 +173,9 @@ func (v *viewer) load() {
 	var said bytes.Buffer
 	// The creatures come after the characters, and are chosen as they are.
 	v.models = append(figure.Load(v.dir, v.asked, io.MultiWriter(os.Stderr, &said)), figure.LoadCreatures()...)
+	if err := wearHands(v.models); err != nil {
+		fmt.Fprintln(&said, "playground:", err)
+	}
 	v.trouble = strings.TrimSpace(said.String())
 	v.names = v.names[:0]
 	for i := range v.models {
@@ -939,6 +942,9 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	v.noHelp = view != thirdView || snap != "" || len(snapAt) > 0
 	v.load()
 	defer func() { figure.Unload(v.models) }()
+	if _, _, err := handsSource(v.models); err != nil {
+		return err
+	}
 	if err := v.chooseHold(hold); err != nil {
 		return err
 	}

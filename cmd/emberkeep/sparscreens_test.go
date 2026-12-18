@@ -23,7 +23,29 @@ func sparrer() (*game, *said) {
 	g.fight.Hold(combat.SwordAndShield)
 	link := &said{}
 	g.link = link
+	setNow(g, 0)
 	return g, link
+}
+
+// testClocks are the clocks tests hold games' time on, by game.
+var testClocks = map[*game]*float64{}
+
+// setNow sets a game's clock, in this game's seconds.
+func setNow(g *game, t float64) {
+	c := testClocks[g]
+	if c == nil {
+		c = new(float64)
+		testClocks[g] = c
+		g.wall = func() float64 { return *c }
+	}
+	*c = t
+}
+
+// spend lets dt seconds pass on a game's clock and for Sparring, as a
+// frame does.
+func spend(g *game, dt float64) {
+	setNow(g, g.now()+dt)
+	g.sparPass(dt)
 }
 
 // state tells the game where the run is, stamped at a server time.
@@ -117,7 +139,7 @@ func TestTheFirstStartShowsTheTeachingCard(t *testing.T) {
 	g, link := sparrer()
 	g.keepAt = filepath.Join(t.TempDir(), settingsFile)
 	g.sparOpen()
-	g.sparPass(1)
+	spend(g, 1)
 	g.sparPrimary() // Start
 	if g.sparUI.modal != modalTeach || len(spars(link)) != 0 {
 		t.Fatalf("Start the first time: modal %d, told %v", g.sparUI.modal, spars(link))
@@ -125,7 +147,7 @@ func TestTheFirstStartShowsTheTeachingCard(t *testing.T) {
 	if shown := g.sparShown(); shown != 0 {
 		t.Errorf("the teaching card starts at fade %v, want 0", shown)
 	}
-	g.sparPass(sparFade / 2)
+	spend(g, sparFade/2)
 	if shown := g.sparShown(); math.Abs(float64(shown)-0.5) > 1e-6 {
 		t.Errorf("the teaching card half way through its fade is at %v", shown)
 	}
@@ -174,7 +196,7 @@ func TestTheSeenCardIsKeptInTheSettingsFile(t *testing.T) {
 
 func TestTheRunDrivesTheWaveDotsAndBanners(t *testing.T) {
 	g, _ := sparrer()
-	g.sparUI.clock.now = 50
+	setNow(g, 50)
 	state(g, 1, proto.SparBanner, 1, 3, 1000)
 	s := g.spar
 	if s == nil || s.waves.total != 3 || s.waves.cleared != 0 || s.banner.kind != bannerWave || s.banner.wave != 1 {
@@ -183,17 +205,17 @@ func TestTheRunDrivesTheWaveDotsAndBanners(t *testing.T) {
 	if s.banner.at != 50 {
 		t.Errorf("the banner begins at %v, want 50 (the server's 1000 on this game's clock)", s.banner.at)
 	}
-	g.sparPass(3)
+	spend(g, 3)
 	state(g, 1, proto.SparClear, 1, 3, 1003)
 	// The cleared dot fills 400 ms in, with "Wave clear!".
 	if s.waves.cleared != 0 || s.banner.kind != bannerClear || s.banner.at != 53.4 {
 		t.Fatalf("at the clear: %+v", s)
 	}
-	g.sparPass(0.39)
+	spend(g, 0.39)
 	if s.waves.cleared != 0 {
 		t.Error("the dot filled before 400 ms")
 	}
-	g.sparPass(0.02)
+	spend(g, 0.02)
 	if s.waves.cleared != 1 || s.waves.pop != wavePop {
 		t.Errorf("after 400 ms: %+v", s.waves)
 	}
@@ -202,7 +224,7 @@ func TestTheRunDrivesTheWaveDotsAndBanners(t *testing.T) {
 		t.Errorf("wave 2: %+v", s)
 	}
 	state(g, 1, proto.SparWon, 3, 3, 1020)
-	g.sparPass(0.01)
+	spend(g, 0.01)
 	if s.waves.cleared != 3 || s.banner.kind != bannerWon {
 		t.Errorf("won: %+v", s)
 	}
@@ -341,7 +363,7 @@ func TestHealthComesFromTheServer(t *testing.T) {
 
 func TestADownedPlayerStaysAndGetsUpWhereTheServerSays(t *testing.T) {
 	g, _ := sparrer()
-	g.sparUI.clock.now = 5
+	setNow(g, 5)
 	state(g, 1, proto.SparFight, 1, 3, 10)
 	g.hear([]proto.Event{proto.Downed{Who: me, At: 12, UpAt: 15}})
 	if !g.downed() || g.free() || g.vitals.health != 0 {
@@ -351,7 +373,7 @@ func TestADownedPlayerStaysAndGetsUpWhereTheServerSays(t *testing.T) {
 	if in != (physics.Input{Yaw: 2}) {
 		t.Errorf("a downed body takes %+v", in)
 	}
-	if a := upLook(g.sparUI.clock.now+0.2, g.spar.downAt, g.spar.upAt); a != 1 {
+	if a := upLook(g.now()+0.2, g.spar.downAt, g.spar.upAt); a != 1 {
 		t.Errorf("Up you get! is at %v while down", a)
 	}
 	up := [3]float64{proto.SparX + 2.5, 8, proto.SparZ}
@@ -385,7 +407,7 @@ func TestAFriendWhoIsDownHasAMark(t *testing.T) {
 		t.Errorf("the friend up: %+v, at %v", g.spar.fallen, g.others[me+1].pos)
 	}
 	// The friend's body gets up over 300 ms; then the entry goes.
-	g.sparPass(downOut + 0.01)
+	spend(g, downOut+0.01)
 	if g.spar.fallen[me+1] != nil {
 		t.Error("a friend who is up is still kept as down")
 	}
@@ -415,7 +437,7 @@ func TestCleanDodgesCountAndCheer(t *testing.T) {
 		t.Fatalf("two dodges: %+v", g.spar)
 	}
 	g.hear([]proto.Event{proto.Dodged{Who: me, ID: 4, Count: 3, At: 12}})
-	if !g.spar.niced || g.spar.niceAt != g.sparUI.clock.now {
+	if !g.spar.niced || g.spar.niceAt != g.now() {
 		t.Error("three in a row gave no Nice moves!")
 	}
 	// A hit ends the row; the count stays the server's.
@@ -438,17 +460,14 @@ func TestCleanDodgesCountAndCheer(t *testing.T) {
 }
 
 func TestTheClockKeepsTheSmallestOffset(t *testing.T) {
-	var c sparClock
-	c.now = 10
-	c.hear(100) // arrived late: offset -90 at most
-	c.now = 11
-	c.hear(102) // nearer: -91
-	c.now = 20
-	c.hear(105) // late again: -85 is not smaller
+	var c serverClock
+	c.hear(10, 100) // arrived late: offset -90 at most
+	c.hear(11, 102) // nearer: -91
+	c.hear(20, 105) // late again: -85 is not smaller
 	if c.offset != -91 || c.local(102) != 11 {
 		t.Errorf("offset %v", c.offset)
 	}
-	c.hear(math.NaN())
+	c.hear(21, math.NaN())
 	if c.offset != -91 {
 		t.Error("a stamp that is not a number moved the clock")
 	}
@@ -456,26 +475,28 @@ func TestTheClockKeepsTheSmallestOffset(t *testing.T) {
 
 func TestIgnoredSparStatesStillSetTheClock(t *testing.T) {
 	g, _ := sparrer()
-	g.sparUI.clock.now = 10
+	setNow(g, 10)
 	state(g, 1, proto.SparFight, 1, 3, 100)
 	g.sparUI.left = 2
-	g.sparUI.clock.now = 12
+	setNow(g, 12)
 	state(g, 2, proto.SparFight, 1, 3, 103)
-	if g.sparUI.clock.offset != -91 || g.spar.run != 1 {
-		t.Errorf("left run: offset %v, shown run %d", g.sparUI.clock.offset, g.spar.run)
+	if g.sclock.offset != -91 || g.spar.run != 1 {
+		t.Errorf("left run: offset %v, shown run %d", g.sclock.offset, g.spar.run)
 	}
-	g.sparUI.clock.now = 13
+	// SparOff is not stamped: the server sends it with no time (From 0),
+	// so it leaves the clock as it was.
+	setNow(g, 13)
 	state(g, 0, proto.SparOff, 0, 0, 105)
-	if g.sparUI.clock.offset != -92 || g.spar != nil {
-		t.Errorf("SparOff: offset %v, run %+v", g.sparUI.clock.offset, g.spar)
+	if g.sclock.offset != -91 || g.spar != nil {
+		t.Errorf("SparOff: offset %v, run %+v", g.sclock.offset, g.spar)
 	}
 }
 
 func TestStampedFeedbackUsesTheEventTime(t *testing.T) {
 	g, _ := sparrer()
-	g.sparUI.clock.now = 10
+	setNow(g, 10)
 	state(g, 1, proto.SparFight, 1, 3, 100) // server 100 is local 10
-	g.sparPass(2)
+	spend(g, 2)
 
 	// These events arrive two seconds after their server stamp. Their short
 	// feedback is therefore already over; packet arrival must not restart it.
@@ -483,7 +504,7 @@ func TestStampedFeedbackUsesTheEventTime(t *testing.T) {
 	if g.spar.plusAt != 10 || g.spar.dodges.since != 2 {
 		t.Errorf("a delayed dodge began at %v with counter age %v", g.spar.plusAt, g.spar.dodges.since)
 	}
-	if alpha, _ := plusLook(g.sparUI.clock.now-g.spar.plusAt, false); alpha != 0 {
+	if alpha, _ := plusLook(g.now()-g.spar.plusAt, false); alpha != 0 {
 		t.Errorf("a delayed dodge restarted +1 at opacity %v", alpha)
 	}
 
@@ -503,11 +524,11 @@ func TestADownAtLocalTimeZeroStillShowsUpYouGet(t *testing.T) {
 	g, _ := sparrer()
 	state(g, 1, proto.SparFight, 1, 3, 100)
 	g.hear([]proto.Event{proto.Downed{Who: me, At: 100, UpAt: 103}})
-	if !g.spar.wasDowned || upLook(g.sparUI.clock.now, g.spar.downAt, g.spar.upAt) != 0 {
+	if !g.spar.wasDowned || upLook(g.now(), g.spar.downAt, g.spar.upAt) != 0 {
 		t.Fatalf("down at local zero was not recorded: %+v", g.spar)
 	}
-	g.sparPass(upIn)
-	if upLook(g.sparUI.clock.now, g.spar.downAt, g.spar.upAt) != 1 {
+	spend(g, upIn)
+	if upLook(g.now(), g.spar.downAt, g.spar.upAt) != 1 {
 		t.Error("Up you get! did not fade in after a down at local time zero")
 	}
 }
@@ -517,7 +538,7 @@ func TestComingIntoAWorldForgetsTheRun(t *testing.T) {
 	state(g, 1, proto.SparDone, 3, 3, 10)
 	g.sparUI.left = 7
 	g.hear([]proto.Event{proto.Entered{World: proto.Land, At: [3]float64{1, 2, 3}}})
-	if g.spar != nil || g.sparUI.open() || g.sparUI.left != 0 || g.sparUI.clock.set {
+	if g.spar != nil || g.sparUI.open() || g.sparUI.left != 0 || g.sclock.known {
 		t.Errorf("after Entered: %+v, %+v", g.spar, g.sparUI)
 	}
 }
@@ -723,7 +744,7 @@ func TestTheSparScreenPicturesComeFromEvents(t *testing.T) {
 			if g.spar == nil {
 				t.Errorf("%s: no run", name)
 			} else if name != "dodge" {
-				if a, _ := bannerLook(g.sparUI.clock.now-g.spar.banner.at, false); a != 1 {
+				if a, _ := bannerLook(g.now()-g.spar.banner.at, false); a != 1 {
 					t.Errorf("%s: the banner is at %v", name, a)
 				}
 			}
@@ -866,11 +887,11 @@ func TestGettingUpReversesTheSwayFromWhereItWas(t *testing.T) {
 
 func TestTheDownedBodySitsInBothViews(t *testing.T) {
 	g, _ := sparrer()
-	g.sparUI.clock.now = 20
+	setNow(g, 20)
 	state(g, 1, proto.SparFight, 1, 3, 20)
 	g.hear([]proto.Event{proto.Player{Who: me + 1, Name: "Keeper", Pos: [3]float64{100, 8, 100}}})
 	g.hear([]proto.Event{proto.Downed{Who: me, At: 20, UpAt: 23}, proto.Downed{Who: me + 1, At: 20, UpAt: 23}})
-	g.sparPass(1)
+	spend(g, 1)
 	stand := pose.Pose{Body: pose.Standard, Hips: pose.Standard.HipHeight()}
 	if p := g.ownPose(stand); math.Abs(stand.Hips-p.Hips-downDrop) > 1e-9 {
 		t.Errorf("the own body's hips are %v", p.Hips)
@@ -888,8 +909,54 @@ func TestTheDownedBodySitsInBothViews(t *testing.T) {
 		t.Errorf("the first-person view is at %v", g.cam.Y)
 	}
 	g.hear([]proto.Event{proto.Up{Who: me, Pos: [3]float64{proto.SparX + 2.5, 8, proto.SparZ}, Health: 50}})
-	g.sparPass(downOut)
+	spend(g, downOut)
 	if g.downDrop() != 0 || g.ownPose(stand) != stand {
 		t.Error("the body is still down after getting up")
+	}
+}
+
+// The creatures and the Sparring screens keep one offset from the
+// server's clock (#185): a stamped event either side hears moves it for
+// both, so a banner and a creature's cue stamped at one server time show
+// at one moment in this game.
+func TestOneServerClockForCreaturesAndScreens(t *testing.T) {
+	// A creature's late WindUp, then a Sparring event heard sooner: the
+	// screen's event moves the offset the creature's telegraph uses.
+	creatureModelsForTest(t)
+	g, _ := sparrer()
+	feet := [3]float64{proto.SparX + 4, 8, proto.SparZ}
+	setNow(g, 10.5)
+	g.hear([]proto.Event{
+		proto.Thing{ID: 5, Kind: proto.Sproutling, Pos: feet, Health: 30, Most: 30}, // no spawn cue: no stamp
+		proto.WindUp{ID: 5, Attack: proto.SeedlingHop, Form: proto.Circle, At: feet, Radius: 1.5, Start: 100, WindUp: 3},
+	})
+	if g.sclock.offset != -89.5 {
+		t.Fatalf("after the WindUp the offset is %v", g.sclock.offset)
+	}
+	setNow(g, 11.25)
+	state(g, 1, proto.SparBanner, 1, 3, 101.25) // heard at once: -90
+	if g.sclock.offset != -90 {
+		t.Errorf("after the SparState the offset is %v, want -90", g.sclock.offset)
+	}
+	if ts := g.telegraphs(g.now()); len(ts) != 1 || ts[0].Start != 10 {
+		t.Errorf("the telegraph starts at %+v, want 10 on this game's clock", ts)
+	}
+	if g.spar == nil || g.spar.banner.at != 11.25 {
+		t.Errorf("the banner shows from %+v", g.spar)
+	}
+
+	// The other way round: a Sparring event heard late, then a creature's
+	// event heard sooner moves the offset the screens use.
+	g, _ = sparrer()
+	setNow(g, 20.5)
+	g.hear([]proto.Event{proto.Dodged{Who: me + 1, ID: 4, Count: 1, At: 100}})
+	setNow(g, 21)
+	g.hear([]proto.Event{proto.Landed{ID: 5, At: 101}}) // heard at once: -80
+	if g.sclock.offset != -80 {
+		t.Fatalf("after the Landed the offset is %v, want -80", g.sclock.offset)
+	}
+	state(g, 1, proto.SparClear, 1, 3, 100.5)
+	if g.spar == nil || g.spar.fillAt != 20.5+clearDelay {
+		t.Errorf("the clear fills at %+v, want %v", g.spar, 20.5+clearDelay)
 	}
 }
