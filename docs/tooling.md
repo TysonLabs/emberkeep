@@ -91,6 +91,7 @@ file from before them lacks the fields too:
 | `effects/impact.json` | 1 | `ground_shape.release_line_blocks`, `release_hold_ms` and `release_fade_ms` | #167 (9427238) |
 | `effects/impact.json` | 1 | The `lights` section, and the kinds `stone`, `creature` and `crystal` | #205 (438378a) |
 | `movement/fluidity.json` | 1 | `combo.split_ms`, `step_ms`, `slash_back_hit_ms` and `finisher_hit_ms`; `step.finisher_blocks` and `finisher_start_ms`; `cancel.finisher_open_ms`; the `finisher` section | #243 |
+| `movement/fluidity.json` | 1 | The `relaxed` section | #270 |
 
 There is no migration for these: an older file is refused. For
 `fluidity.json`, copy the fields from `data/movement/fluidity.json`.

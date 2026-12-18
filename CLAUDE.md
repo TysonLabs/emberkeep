@@ -20,7 +20,8 @@ game design, the architecture decisions, and the roadmap.
   picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first
   and show the hotbar: it runs the same edit and re-mesh code as a click. Add
   `-pose run -orbit 120` (with `-third`) to check the character: `-pose`
-  takes stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread,
+  takes stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread
+  (or the relaxed rest of #270: build idle, build run, fight idle, fight run and the others),
   and `-orbit` turns the camera round the character in degrees. `-model N`
   picks one of the gear sets in `cmd/internal/figure/voxel.go`, and `-boom N` sets
   the camera distance for a closer picture. `-look plain` draws the world without the

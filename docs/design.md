@@ -466,11 +466,15 @@ slam of the sword and shield, tried on a target dummy in the training
 grounds. The ground shows each shape: a wide sector for the swing and a
 straight strip for the slam. The swing, the slam and Ready play design's
 melee v2 animations (#232): the swing's hit at 332 ms and back to Ready at
-660 ms, the slam's hit at 362 ms and its end at 800 ms. Ready's slow tilt
-of the blade plays only while the player stands still; on the move the
-body holds the still Ready, leans forward a little with the knees bent
-(the combat run, a placeholder posture), and in third person leans into
-each start, stop and change of direction. In fighting mode in third
+660 ms, the slam's hit at 362 ms and its end at 800 ms. In third person
+the body takes the Ready guard only for a blow (#270): between blows, on
+the open world and in the training grounds, it rests relaxed, arms at
+the sides with the sword and the shield hanging, breathing when it
+stands and swinging its arms like a runner when it runs. In Build Mode
+it rests the same way with empty hands. In first person Ready's slow
+tilt of the blade plays while the player stands still, and on the move
+the view holds the still Ready. In third person the body leans into each
+start, stop and change of direction. In fighting mode in third
 person the chest and head turn toward the point under the cursor while
 the legs follow the movement, and a blow goes toward that point (#235,
 see [movement.md](movement.md)). The first enemies are the creatures of

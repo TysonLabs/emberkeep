@@ -414,10 +414,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		sin, cos := math.Sincos(o.turned)
 		vx, vz := step[0]/dt, step[2]/dt
 		m := &models[0]
-		main, off := m.Weapon, m.Shield
-		if o.fighting {
-			main, off = arms(m)
-		}
+		main, off := held(m, o.fighting)
 		body := func() *figure.Figure {
 			return &figure.Figure{
 				Model: m,
@@ -430,7 +427,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 			}
 		}
 		// Their upper body turns toward their aim in fighting mode (#235).
-		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Facing: o.turned,
+		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Rest: restOf(m, o.fighting), Facing: o.turned,
 			Aim: math.Remainder(o.aim-o.turned, 2*math.Pi), Aiming: o.fighting}, dt, body)
 		f := body()
 		low, tip, ok := f.BladeLine()

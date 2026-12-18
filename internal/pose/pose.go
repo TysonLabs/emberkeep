@@ -126,8 +126,13 @@ type Pose struct {
 
 	// Tumble is how far the whole body has turned forwards, head first,
 	// about its middle: a dodge roll goes from 0 to a full turn.
-	Tumble  float64
-	Breath  float64    // 0 to 1: how full the chest is
+	Tumble float64
+	Breath float64 // 0 to 1: how full the chest is
+	// Armed is how far the body is in fighting mode (Input.Ready), 0 to
+	// 1, and Relaxed says it rests relaxed (#270): a tool shows a relaxed
+	// body's hands empty out of fighting mode, as the game does.
+	Armed   float64
+	Relaxed bool
 	Blended [3]float64 // how much of the pose is walking, in the air, and swimming
 }
 
@@ -142,6 +147,11 @@ type Input struct {
 	LookUp  float64 // where the eyes look, above level
 	Roll    float64 // how far through a dodge roll: 0 for none, up to 1
 	Ready   bool    // in fighting mode: the body takes the Ready stance
+	// Rest is what the body rests in between blows in fighting mode, in
+	// third person, and how it stands in Build Mode (relaxed.go, #270):
+	// RestGuard, the zero value, holds the Ready guard as tools show the
+	// clips; the game gives RestFor the weapon held.
+	Rest Rest
 	// Facing is the way the body faces in the world, in radians. Only its
 	// change matters: a turn where the body stands keeps the planted feet
 	// on the ground (ik.go).
@@ -243,9 +253,21 @@ type Animator struct {
 	// wholly (EndTucked).
 	endTuck bool
 
-	readyW  float64 // 0 to 1: how far the body has gone into the Ready stance
-	readyAt float64 // seconds through the stance's loop
-	rest    float64 // seconds since the last one ended, when one is played over and over
+	readyW float64 // 0 to 1: how far the body has gone into the Ready stance
+	// The relaxed rest (relaxed.go): the rest asked for, the values it
+	// was last advanced with, how far the body has gone into Fighting Mode,
+	// how far the third-person body has gone into the Ready guard for a
+	// blow, 0 to 1, and how much longer the guard holds after one, in
+	// seconds. armedW stays in Fighting Mode through a dodge roll; readyW
+	// leaves the stance for the roll as before.
+	resting    Rest
+	calm       Relaxed
+	armedW     float64
+	guardW     float64
+	guardHold  float64
+	calmBreath float64 // radians through the relaxed rest's tuned breath
+	readyAt    float64 // seconds through the stance's loop
+	rest       float64 // seconds since the last one ended, when one is played over and over
 
 	// layerMove is how far the body is moving on foot for the layer mask,
 	// 0 to 1: it follows the speed at one rate, so it takes the blending
@@ -271,7 +293,11 @@ type Animator struct {
 	faced   bool    // facing is set
 	turnFor float64 // seconds the feet stay planted for the last turn
 	plantW  float64 // 0 to 1: how far the feet are planted
-	feet    [2]plant
+	// plantShown is how far the third-person legs reach for the planted
+	// feet: plantW, eased in for the relaxed rest (#270); plantIn is its
+	// value last frame.
+	plantShown, plantIn float64
+	feet                [2]plant
 }
 
 func finite(values ...float64) bool {
@@ -306,6 +332,11 @@ func (a *Animator) Advance(in Input, dt float64) {
 	a.dodge = clamp(in.Roll, 0, 1)
 	a.advanceTuck(dt)
 	a.advanceAction(dt)
+	a.resting, a.calm = RestGuard, Relaxed{}
+	if in.Rest == RestRelaxed {
+		a.resting, a.calm = RestRelaxed, RelaxedNow()
+	}
+	a.advanceGuard(dt)
 	a.advanceStance(in, dt)
 	speed := math.Hypot(in.Forward, in.Right)
 	a.advanceLayerMove(speed, dt)
@@ -362,7 +393,11 @@ func (a *Animator) Advance(in Input, dt float64) {
 	// faster body takes longer strides.
 	a.phase = math.Mod(a.phase+speed*dt/((strideBase+strideGain*speed)*a.body().scale())*2*math.Pi, 2*math.Pi)
 	a.stroke = math.Mod(a.stroke+(0.55+0.09*speed)*dt*2*math.Pi, 2*math.Pi)
+	// Keep the original breath clock for Pose and first person. The relaxed
+	// rest has a clock of its own, so its tunable period cannot leak into
+	// FirstPerson or a RestGuard pose.
 	a.breath = math.Mod(a.breath+breathRate*dt*2*math.Pi, 2*math.Pi)
+	a.calmBreath = math.Mod(a.calmBreath+a.breathStep(dt), 2*math.Pi)
 	if a.moving < 0.02 && speed == 0 {
 		a.phase = 0 // start the next walk from a standing pose
 	}
@@ -741,12 +776,18 @@ func (a *Animator) poseFK() Pose {
 	}
 
 	b := a.body()
+	breath := 0.5 - 0.5*math.Cos(a.breath)
+	if third && a.relaxed() {
+		breath = 0.5 - 0.5*math.Cos(a.calmBreath)
+	}
 	p := Pose{
 		Body: b,
 		Lean: l.lean, Roll: a.roll * (1 - swim), Twist: l.twist, HipTwist: l.hipTwist,
 		HeadYaw: a.head[0] - 0.6*l.twist, HeadPitch: a.head[1] + 0.7*l.lean, // the head stays level and looks ahead as the torso tips and turns
 		Hip: l.hip, HipOut: l.hipOut, Knee: l.knee, Arm: l.arm, ArmOut: l.armOut, Elbow: l.elbow,
-		Breath:  0.5 - 0.5*math.Cos(a.breath),
+		Breath:  breath,
+		Armed:   ease(a.armedW),
+		Relaxed: third && a.relaxed(),
 		Blended: [3]float64{a.moving, air, swim},
 	}
 	for side := range p.Knee {
@@ -780,7 +821,9 @@ func (a *Animator) poseFK() Pose {
 	}
 	move := math.Max(a.layerMove, math.Max(air, tuck))
 
-	// An action takes the arms; a dodge roll, below, tucks them in over it.
+	// The relaxed rest's breath and carry, under the stance (#270). An
+	// action takes the arms; a dodge roll, below, tucks them in over it.
+	a.relax(&p, tuck)
 	a.stance(&p, move)
 	a.overlay(&p, move)
 	if third {

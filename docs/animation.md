@@ -9,7 +9,8 @@ issue #131.
 What an action hits (its reach, and the arc or width of its shape) stays
 in the code (`internal/pose/action.go`), not in the file. Walking,
 running, jumping and the dodge roll stay as code too: clips are for
-actions and stances.
+actions and stances. So do the open world's relaxed idle and run (#270):
+see "The relaxed idle and run".
 
 ## The files
 
@@ -352,7 +353,10 @@ joints change with it. Which joint spins only does not.
 `ready.json` is the fighting stance: the sword up and the shield in
 front. The body takes it in fighting mode (the weapon out), standing or
 walking, and leaves it in the water, in the air and in a dodge roll. Other
-players' bodies take it when their weapon is out.
+players' bodies take it when their weapon is out. Since #270 the game's
+third-person body takes it only around a blow: between blows it rests in
+the relaxed idle and run (see "The relaxed idle and run"). First person,
+and every playground movement but the relaxed ones, show Ready as before.
 
 **The loop plays only while the body stands still** (#232). While the body
 walks, runs or sprints, it holds the loop's first key, the still Ready,
@@ -391,6 +395,43 @@ Ready is design's Ready v2: keys at 0, 1200 and 2400 ms, in which the
 elbows, the chest and the sword wrist turn a little and back. Its first
 key is the still Ready.
 
+## The relaxed idle and run
+
+On the open world and in the training grounds (#270), the third-person
+body rests relaxed in both modes, for the player's own character and for
+other players:
+
+| State | What the body does |
+|---|---|
+| Build Mode, standing | Arms at the sides, hands empty, a slow breath: the shoulders rise and settle, the chest lifts a little, and the arms open with it. The feet stay planted, the hips do not move and the head keeps its angle |
+| Build Mode, running | The stride's runner arm swing, unchanged: each arm with the opposite leg, bent at the elbow, larger from a walk to a sprint. Hands empty. The breath fades out as the stride takes over (the blending file's crossfade between `stand` and `walk`) and back in on stopping |
+| Fighting Mode, standing | The Build Mode stand and breath, with the sword in the right hand, hanging down and back, and the shield in the left, at the side and facing out. No Ready guard |
+| Fighting Mode, running | The Build Mode run, with the sword and the shield held. The sword keeps its angle through the swing; the shield follows the left arm. No combat-run lean or knee bend (see "Grounded leans and settles") |
+
+A blow still plays its approved clip from Ready and back to it. When it
+starts, the arms come up from the relaxed pose into the clip, with the
+Ready guard coming in under it, over `relaxed.blow_in_ms`; the joints
+the clip's first key sets come in over the same time, and so do the
+planted feet. The guard stays `relaxed.blow_hold_ms` after the blow, so
+the next blow goes on from it, and goes back down over
+`relaxed.blow_out_ms`. The clip's clock, and so its hit, is not changed.
+The **B** switch crossfades between the two modes over Ready's
+`blend_ms` (150 ms); Build Mode hides the held items and Fighting Mode
+shows the sword and the shield.
+
+The amounts are values, not clips: the `relaxed` block of
+`data/movement/fluidity.json` (see [Movement and combat
+fluidity](movement.md)). The code is `internal/pose/relaxed.go`. The game
+chooses the rest by the weapon in hand (`pose.RestFor`): every weapon
+rests relaxed now, and a weapon's own idle and run would be chosen there.
+A body whose input gives no rest (`pose.RestGuard`) holds the Ready guard
+as before: the playground's clip previews and every tool.
+
+Preview the states in the playground: `build idle`, `build run`, `build
+sprint`, `fight idle`, `fight run`, `fight sprint`, `mode switch`,
+`fight idle slash` and `fight run slash` (see "The relaxed idle and run"
+in [the playground](playground.md)).
+
 ## Grounded leans and settles
 
 Under every clip, third person draws the leans and settles of grounded
@@ -403,7 +444,8 @@ fluidity](movement.md)). They are added to the movement's `Lean` and
 feet stay on it. A clip that plays owns the upper body: the leans give
 way to it over its crossfades. First person draws none of them. The
 combat run's bent knees are a placeholder until design authors the
-posture.
+posture. The relaxed rest (#270) has no combat run: its lean and knee
+bend show only while the Ready guard is up for a blow.
 
 ## The aim twist
 
@@ -575,7 +617,9 @@ This is not part of #131. For a new gameplay move, the code still needs:
    `internal/proto` and `internal/wire`, and the server's rules for when
    it may play (`internal/server`).
 4. **A looping stance.** The game's animator holds only Ready
-   (`Input.Ready`). Another stance needs a way to choose it in the game.
+   (`Input.Ready`), and in third person between blows the relaxed rest
+   (`Input.Rest`, #270). Another stance needs a way to choose it in the
+   game: `pose.RestFor` is where a weapon's own would be chosen.
 5. **A file that must be there.** A built-in move, whose file the game
    needs to start, goes in `Actions` or `Stances` in
    `internal/pose/action.go`; then it keeps a built-in action's rules.

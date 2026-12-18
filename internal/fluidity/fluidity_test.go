@@ -49,6 +49,10 @@ func TestTheShippedFileReadsWithTheSpecDefaults(t *testing.T) {
 			StopLeanMS: 150, StopSettleMS: 200, CombatRunLeanDeg: 4, LandSettleMS: 160, RollSettleMS: 150,
 			RollSettleKneeDeg: 8},
 		Finisher: Finisher{Damage: 10, LengthBlocks: 3, WidthBlocks: 3, KnockbackBlocks: 0, StaggerMS: 0},
+		// The relaxed idle and run's defaults (#270), for design to tune.
+		Relaxed: Relaxed{BreathMS: 3600, BreathShoulderDeg: 2.5, BreathChestDeg: 1.5, BreathArmDeg: 1.5,
+			BladeDropDeg: 75, BladeSteady: 0.8, WeaponOutDeg: 6, ShieldOutDeg: 10, ShieldTurnDeg: 0,
+			BlowInMS: 100, BlowHoldMS: 250, BlowOutMS: 200},
 	}
 	if *f != want {
 		t.Errorf("got %+v\nwant %+v", *f, want)
@@ -59,6 +63,21 @@ func TestTheShippedFileReadsWithTheSpecDefaults(t *testing.T) {
 	}
 	if got := MustBuiltIn(); *got != want {
 		t.Errorf("the built-in file differs from the shipped one")
+	}
+}
+
+// The relaxed block reaches the animator field by field (#270).
+func TestTheRelaxedBlockIsTheAnimators(t *testing.T) {
+	r := MustBuiltIn().Relaxed
+	want := pose.Relaxed{BreathMS: r.BreathMS, BreathShoulderDeg: r.BreathShoulderDeg, BreathChestDeg: r.BreathChestDeg,
+		BreathArmDeg: r.BreathArmDeg, BladeDropDeg: r.BladeDropDeg, BladeSteady: r.BladeSteady,
+		WeaponOutDeg: r.WeaponOutDeg, ShieldOutDeg: r.ShieldOutDeg, ShieldTurnDeg: r.ShieldTurnDeg,
+		BlowInMS: r.BlowInMS, BlowOutMS: r.BlowOutMS, BlowHoldMS: r.BlowHoldMS}
+	if got := TunedRelaxed(); got != want {
+		t.Errorf("got %+v\nwant %+v", got, want)
+	}
+	if want.BlowInMS == want.BlowOutMS || want.BlowOutMS == want.BlowHoldMS {
+		t.Fatal("the test cannot tell the blow times apart")
 	}
 }
 
@@ -210,6 +229,18 @@ func TestEveryValueHasARange(t *testing.T) {
 		{[]string{"finisher", "width_blocks"}, []float64{0.4, 12.1}, []float64{0.5, 12}, ""},
 		{[]string{"finisher", "knockback_blocks"}, []float64{-1, 4.1}, []float64{0, 4}, ""},
 		{[]string{"finisher", "stagger_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
+		{[]string{"relaxed", "breath_ms"}, []float64{999, 10001}, []float64{1000, 10000}, ""},
+		{[]string{"relaxed", "breath_shoulder_deg"}, []float64{-0.1, 6.1}, []float64{0, 6}, ""},
+		{[]string{"relaxed", "breath_chest_deg"}, []float64{-0.1, 6.1}, []float64{0, 6}, ""},
+		{[]string{"relaxed", "breath_arm_deg"}, []float64{-0.1, 6.1}, []float64{0, 6}, ""},
+		{[]string{"relaxed", "blade_drop_deg"}, []float64{-1, 181}, []float64{0, 180}, ""},
+		{[]string{"relaxed", "blade_steady"}, []float64{-0.1, 1.1}, []float64{0, 1}, ""},
+		{[]string{"relaxed", "weapon_out_deg"}, []float64{-1, 31}, []float64{0, 30}, ""},
+		{[]string{"relaxed", "shield_out_deg"}, []float64{-1, 31}, []float64{0, 30}, ""},
+		{[]string{"relaxed", "shield_turn_deg"}, []float64{-91, 91}, []float64{-90, 90}, ""},
+		{[]string{"relaxed", "blow_in_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
+		{[]string{"relaxed", "blow_hold_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
+		{[]string{"relaxed", "blow_out_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
 	} {
 		field := strings.Join(c.path, ".")
 		says := field + " is "
@@ -228,8 +259,8 @@ func TestEveryValueHasARange(t *testing.T) {
 			}
 		}
 	}
-	if n := countNumbers(t); n != 46 {
-		t.Errorf("the file has %d numbers besides the version and the curve; this test checks 46: add the new ones", n)
+	if n := countNumbers(t); n != 58 {
+		t.Errorf("the file has %d numbers besides the version and the curve; this test checks 58: add the new ones", n)
 	}
 }
 

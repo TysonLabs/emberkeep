@@ -175,6 +175,15 @@ func hands(m *figure.Model, items []*figure.Item, hold int) (main, off *figure.I
 	return main, off
 }
 
+// handsIn is hands for a body in a pose: a relaxed body out of fighting
+// mode (#270) holds nothing, as the game draws it.
+func handsIn(p *pose.Pose, m *figure.Model, items []*figure.Item, hold int) (main, off *figure.Item) {
+	if p.EmptyHanded() {
+		return nil, nil
+	}
+	return hands(m, items, hold)
+}
+
 // handsFrom is the character whose hands every character wears (-hands),
 // to see the hands slot show its own piece (#193), or "" for their own.
 var handsFrom string

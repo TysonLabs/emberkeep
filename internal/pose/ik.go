@@ -117,6 +117,14 @@ func (a *Animator) advanceFeet(turn, dt float64) {
 	default:
 		a.plantW = math.Max(0, a.plantW-dt/plantFade)
 	}
+	a.plantShown = a.plantW
+	if in := a.calm.BlowInMS / 1000; a.relaxed() && in > 0 {
+		// The relaxed rest's legs are straight (#270): a planted foot
+		// would bend the knee at once to keep it in reach. It comes in
+		// over the blow's rise into the guard instead.
+		a.plantShown = math.Min(a.plantW, a.plantIn+dt/in)
+	}
+	a.plantIn = a.plantShown
 	natural, _ := ankles(ptr(a.poseFK()))
 	if a.plantW > 0 {
 		// The body turns over the feet: in its frame they turn the other way.
@@ -201,7 +209,11 @@ func (f *plant) target(natural [3]float64) [3]float64 {
 // plantLegs moves the legs of a pose to reach the planted feet, as far as
 // the feet are planted.
 func (a *Animator) plantLegs(p *Pose) {
-	if a.plantW <= 0 {
+	w := a.plantW
+	if a.fp == nil {
+		w = a.plantShown // third person: the relaxed rest's, eased in
+	}
+	if w <= 0 {
 		return
 	}
 	natural, hip := ankles(p)
@@ -225,7 +237,7 @@ func (a *Animator) plantLegs(p *Pose) {
 		}
 	}
 	if drop > 0 {
-		p.Hips -= drop * a.plantW
+		p.Hips -= drop * w
 		natural, hip = ankles(p)
 	}
 	fk := *p
@@ -235,7 +247,7 @@ func (a *Animator) plantLegs(p *Pose) {
 			continue
 		}
 		reachAnkle(p, side, hip[side], goal)
-		if w := a.plantW; w < 1 {
+		if w < 1 {
 			p.Hip[side] = fk.Hip[side] + (p.Hip[side]-fk.Hip[side])*w
 			p.HipOut[side] = fk.HipOut[side] + (p.HipOut[side]-fk.HipOut[side])*w
 			p.Knee[side] = fk.Knee[side] + (p.Knee[side]-fk.Knee[side])*w

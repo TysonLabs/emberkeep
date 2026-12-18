@@ -68,6 +68,7 @@ type Fluidity struct {
 	Aim        Aim        `json:"aim"`
 	Locomotion Locomotion `json:"locomotion"`
 	Finisher   Finisher   `json:"finisher"`
+	Relaxed    Relaxed    `json:"relaxed"`
 }
 
 // Combo is the one-button combo (#243): slash down, slash up, then the
@@ -203,6 +204,39 @@ type Locomotion struct {
 	RollSettleKneeDeg float64 `json:"roll_settle_knee_deg"`
 }
 
+// Relaxed is the open world's relaxed idle and run (#270): the breath
+// of the stand, the way the hands carry the weapon and the shield in
+// Fighting Mode, and how a blow comes up into the Ready guard and back
+// down. Third person only.
+type Relaxed struct {
+	// One breath takes BreathMS. A full breath lifts each shoulder by
+	// BreathShoulderDeg, tips the chest back by BreathChestDeg (the head
+	// stays level) and opens the arms by BreathArmDeg; the out-breath
+	// takes them as far the other way.
+	BreathMS          float64 `json:"breath_ms"`
+	BreathShoulderDeg float64 `json:"breath_shoulder_deg"`
+	BreathChestDeg    float64 `json:"breath_chest_deg"`
+	BreathArmDeg      float64 `json:"breath_arm_deg"`
+	// BladeDropDeg turns the weapon down in the fist from the way the
+	// stand holds it, so it hangs down and back. BladeSteady is the share
+	// of the arm's swing the fist takes back, 0 to 1: 1 keeps the blade's
+	// angle through the run.
+	BladeDropDeg float64 `json:"blade_drop_deg"`
+	BladeSteady  float64 `json:"blade_steady"`
+	// WeaponOutDeg and ShieldOutDeg open each arm out from the side, so
+	// what it holds clears the leg; ShieldTurnDeg turns the shield to
+	// face out from the body.
+	WeaponOutDeg  float64 `json:"weapon_out_deg"`
+	ShieldOutDeg  float64 `json:"shield_out_deg"`
+	ShieldTurnDeg float64 `json:"shield_turn_deg"`
+	// A blow comes up from the relaxed pose into the Ready guard over
+	// BlowInMS, the guard stays BlowHoldMS after the blow, and the arms
+	// go back down over BlowOutMS.
+	BlowInMS   float64 `json:"blow_in_ms"`
+	BlowHoldMS float64 `json:"blow_hold_ms"`
+	BlowOutMS  float64 `json:"blow_out_ms"`
+}
+
 // The bounds of the values that have no clip to measure against.
 const (
 	mostStepBlocks = 2    // a step, not a dash
@@ -220,6 +254,16 @@ const (
 	mostShapeBlks  = 12 // the finisher's ground: the slam's is 6 long
 	mostPushBlocks = 4
 	mostStaggerMS  = 2000
+	// The relaxed rest's: a breath from a pant to a slow sigh, and small
+	// enough to read as breathing, not a bounce; the weapon's turn in the
+	// fist within the Wrist joint's range; an arm opened no further than
+	// the stand's own reach; a shield turned at most edge on.
+	leastBreathMS  = 1000
+	mostBreathMS   = 10000
+	mostBreathDeg  = 6
+	mostDropDeg    = 180
+	mostArmOutDeg  = 30
+	mostShieldTurn = 90
 )
 
 // Read reads a fluidity.json. name is the file's name, for messages.
@@ -296,6 +340,7 @@ func (f *Fluidity) check(clips map[string]*pose.Action) error {
 	a := f.Aim
 	l := f.Locomotion
 	fin := f.Finisher
+	r := f.Relaxed
 	hit2 := c.SlashBackHitMS - c.StepMS // slash up's hit, from its step's start
 	checks := []struct {
 		field   string
@@ -355,6 +400,19 @@ func (f *Fluidity) check(clips map[string]*pose.Action) error {
 		{"locomotion.land_settle_ms", l.LandSettleMS, 0, mostSettleMS, ""},
 		{"locomotion.roll_settle_ms", l.RollSettleMS, 0, mostSettleMS, ""},
 		{"locomotion.roll_settle_knee_deg", l.RollSettleKneeDeg, 0, mostKneeDeg, ""},
+
+		{"relaxed.breath_ms", r.BreathMS, leastBreathMS, mostBreathMS, ""},
+		{"relaxed.breath_shoulder_deg", r.BreathShoulderDeg, 0, mostBreathDeg, ""},
+		{"relaxed.breath_chest_deg", r.BreathChestDeg, 0, mostBreathDeg, ""},
+		{"relaxed.breath_arm_deg", r.BreathArmDeg, 0, mostBreathDeg, ""},
+		{"relaxed.blade_drop_deg", r.BladeDropDeg, 0, mostDropDeg, ""},
+		{"relaxed.blade_steady", r.BladeSteady, 0, 1, ""},
+		{"relaxed.weapon_out_deg", r.WeaponOutDeg, 0, mostArmOutDeg, ""},
+		{"relaxed.shield_out_deg", r.ShieldOutDeg, 0, mostArmOutDeg, ""},
+		{"relaxed.shield_turn_deg", r.ShieldTurnDeg, -mostShieldTurn, mostShieldTurn, ""},
+		{"relaxed.blow_in_ms", r.BlowInMS, 0, mostFadeMS, ""},
+		{"relaxed.blow_hold_ms", r.BlowHoldMS, 0, mostFadeMS, ""},
+		{"relaxed.blow_out_ms", r.BlowOutMS, 0, mostFadeMS, ""},
 	}
 	for _, ch := range checks {
 		if math.IsNaN(ch.v) || ch.v < ch.lo || ch.v > ch.hi {
@@ -482,6 +540,23 @@ func (f *Fluidity) Leans() pose.Leans {
 		RollSettleMS: l.RollSettleMS, RollKneeDeg: l.RollSettleKneeDeg,
 	}
 }
+
+// RelaxedRest gives the relaxed block as the animator takes it
+// (pose.Relaxed).
+func (f *Fluidity) RelaxedRest() pose.Relaxed {
+	r := f.Relaxed
+	return pose.Relaxed{
+		BreathMS:          r.BreathMS,
+		BreathShoulderDeg: r.BreathShoulderDeg, BreathChestDeg: r.BreathChestDeg, BreathArmDeg: r.BreathArmDeg,
+		BladeDropDeg: r.BladeDropDeg, BladeSteady: r.BladeSteady,
+		WeaponOutDeg: r.WeaponOutDeg, ShieldOutDeg: r.ShieldOutDeg, ShieldTurnDeg: r.ShieldTurnDeg,
+		BlowInMS: r.BlowInMS, BlowOutMS: r.BlowOutMS, BlowHoldMS: r.BlowHoldMS,
+	}
+}
+
+// TunedRelaxed gives the relaxed rest in use, from Tuned. The game and
+// the playground give it to pose.RelaxedFrom.
+func TunedRelaxed() pose.Relaxed { return Tuned().RelaxedRest() }
 
 // TunedLeans gives the leans in use, from Tuned. The game and the
 // playground give it to pose.LeansFrom, so every body takes the values a
