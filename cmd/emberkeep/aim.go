@@ -81,7 +81,8 @@ func finite3(v [3]float64) bool {
 // person, and otherwise the way the body faces (the middle of the screen
 // in first person). While the right button turns the character with the
 // camera, the aim is the camera's way. The cursor hidden while the left
-// button turns only the camera keeps the last aim.
+// button turns only the camera keeps the last aim; when the cursor comes
+// back, the aim is what it points at in the new view (aimFromCursor).
 func (g *game) aimYaw() float64 {
 	if g.aiming() && g.aiml.camera {
 		return float64(g.cam.Yaw)
@@ -151,4 +152,27 @@ func (g *game) aimInput(in *pose.Input) {
 	}
 	in.Aim, in.Aiming = view.Wrap(g.aimYaw()-g.turned), true
 	in.LookYaw = 0 // the head turns with the neck toward the aim
+}
+
+// aimFromCursor takes the aim from the free cursor at x, y, in pixels on a
+// screen of a size, in the view as the camera is now (#271). It runs every
+// frame the cursor is free in fighting mode, so the aim follows the
+// cursor's ray as the camera moves under a still cursor, and when a held
+// button is let go and the cursor is put back at its spot. onWorld is
+// false while the cursor is on the bar: then the aim stays. The aim the
+// right button gave, the camera's way, stays the aim until the cursor
+// aims, so letting go never snaps back to the spot before the turn. Only
+// the aim changes: what a click acts on is as before.
+func (g *game) aimFromCursor(x, y, width, height float64, onWorld bool) {
+	if !g.aiming() {
+		return
+	}
+	if g.aiml.camera {
+		g.aiml.yaw, g.aiml.seen, g.aiml.camera = float64(g.cam.Yaw), true, false
+	}
+	if onWorld {
+		keep, from, dir := g.target, g.rayFrom, g.rayDir
+		g.aimAtPointer(x, y, width, height)
+		g.target, g.rayFrom, g.rayDir = keep, from, dir
+	}
 }
