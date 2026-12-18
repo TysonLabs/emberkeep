@@ -1,5 +1,21 @@
 [
   {
+    "version": "0.5.4",
+    "date": "2026-12-18",
+    "title": "Slash, slash, shield!",
+    "new": [
+      "Keep clicking to swing down, swing up, then spin all the way round and smack with your shield! It is one smooth move on the same button.",
+      "In first person you see your own swing up and the big shield smack too."
+    ],
+    "better": [
+      "The second swing comes faster, right after the first one."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: everyone must update to 0.5.4 to play together, and servers must update too. The shield smack at the end of the combo is not the Shield slam skill: the Shield slam still has its own key and cooldown."
+  },
+  {
     "version": "0.5.3",
     "date": "2026-12-17",
     "title": "Turn and swing!",

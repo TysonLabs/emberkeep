@@ -14,6 +14,28 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 0.5.4
+
+**The 1-2-3 combo** (#243). Keep clicking the attack button in fighting
+mode:
+
+1. **Swing down.**
+2. **Swing up.** It comes 500 ms after the first hit.
+3. **Spin and shield smack.** In third person your hero spins a full
+   circle to the right and smacks with the shield. In first person the
+   shield drives forward into the middle of the view.
+
+- **Stop after any hit.** Your hero goes back to Ready on its own. The
+  next click starts at the swing down again.
+- **Click late.** The combo still goes on, with a short blend.
+- **Roll.** A roll before a hit stops that hit, and the next click starts
+  over.
+- **The Shield slam (key 1)** is the same as before, with its own
+  cooldown.
+
+The shield smack's damage and reach are starting values. Tell us how
+they feel. Everyone, servers too, must update to 0.5.4 to play together.
+
 ## What to try in 0.5.3
 
 **Turn and swing.** In third person in fighting mode, hold the right mouse
