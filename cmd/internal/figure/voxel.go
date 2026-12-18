@@ -37,6 +37,14 @@ type grid struct {
 	// from colLo up to but not including colHi: a toe from its foot.
 	colCut       bool
 	colLo, colHi int
+	// beside is a part that meets this one at a joint, such as the
+	// forearm a hand sits on (#193). Its filled cells darken this part's
+	// creases as if the two were one part, so the seam is shaded as it
+	// was when the hand was cut from the forearm. besideOff takes a cell
+	// of this part to the same place in beside. It changes no face: only
+	// a corner's light.
+	beside    *grid
+	besideOff [3]int
 }
 
 // cols gives the columns of cells, along x, the part draws: from lo up to
@@ -132,6 +140,16 @@ func (g *grid) set(x, y, z int, c rl.Color) {
 
 func (g *grid) filled(x, y, z int) bool {
 	return g.in(x, y, z) && g.cells[(y*g.nz+z)*g.nx+x].A != 0
+}
+
+// solid says a cell is filled in the part or, across a joint, in the part
+// beside it. Creases are darkened by solid cells.
+func (g *grid) solid(x, y, z int) bool {
+	if g.filled(x, y, z) {
+		return true
+	}
+	b, o := g.beside, g.besideOff
+	return b != nil && b.filled(x+o[0], y+o[1], z+o[2])
 }
 
 // box fills a block of cells, both corners included.
@@ -310,7 +328,7 @@ func (g *grid) crease(x, y, z int, dir [3]int, corner [3]float32) float32 {
 		}
 	}
 	full := func(d [3]int) int {
-		if g.filled(at[0]+d[0], at[1]+d[1], at[2]+d[2]) {
+		if g.solid(at[0]+d[0], at[1]+d[1], at[2]+d[2]) {
 			return 1
 		}
 		return 0
@@ -977,9 +995,15 @@ func (s *gear) fineHead(g *grid) {
 // sculpt is a character in one set of gear as grids of voxels, before it
 // is put on the graphics card. The limbs are the right-hand ones; the left
 // are their mirror images. shield may be nil.
+//
+// hand is the right hand, a part of its own on the hand bone (#193), so
+// the hands slot can show its own piece. It may be nil, for a character
+// made in a voxel editor before the hand was its own part: its forearm is
+// then cut at the wrist, and the fist below the line is the hand.
 type sculpt struct {
 	hips, torso, head              *grid
 	thigh, shin, upperArm, forearm *grid
+	hand                           *grid
 	weapon, shield                 *grid
 	weaponTilt                     float64
 	weaponName, shieldName         string
@@ -997,9 +1021,12 @@ func (s *gear) sculpt() *sculpt {
 	s.fineHead(head)
 	c := &sculpt{
 		hips: fine(s.hipsGrid()), torso: fine(s.torsoGrid()), head: head,
-		thigh: fine(s.thighGrid()), shin: fine(s.shinGrid()), upperArm: fine(s.upperArmGrid()), forearm: fine(s.forearmGrid()),
+		thigh: fine(s.thighGrid()), shin: fine(s.shinGrid()), upperArm: fine(s.upperArmGrid()),
 		shield: fine(s.shieldGrid()),
 	}
+	// The forearm and the hand are sculpted and softened together, as one
+	// arm, so each keeps the shape it had, and then cut apart at the wrist.
+	c.forearm, c.hand = cutHand(fine(s.forearmGrid()))
 	w, tilt := s.weaponGrid()
 	c.weapon, c.weaponTilt = fine(w), tilt
 	c.weaponName, c.shieldName = s.weapon, s.shield
@@ -1017,10 +1044,15 @@ func (c *sculpt) parts() []*grid {
 	chest := float32(pose.ChestUp / float64(c.torso.voxel()))
 	belly, upper := c.torso.split(chest)
 	out[pose.BoneTorso], out[pose.BoneChest] = belly, upper.from(chest)
-	wrist := float32(-(voxBody.Forearm - pose.WristUp) / float64(c.forearm.voxel()))
-	hand := func(g *grid) (fist, arm *grid) {
-		fist, arm = g.split(wrist)
-		return fist.from(wrist), arm
+	hand := func(g, own *grid) (fist, arm *grid) {
+		if own == nil {
+			// No hand of its own: the fist is the forearm below the
+			// wrist line (rig v2, #201).
+			wrist := wristLine(g)
+			fist, arm = g.split(wrist)
+			return fist.from(wrist), arm
+		}
+		return joinAtWrist(own, g)
 	}
 	for _, pair := range []struct {
 		g           *grid
@@ -1043,9 +1075,74 @@ func (c *sculpt) parts() []*grid {
 	}
 	out[pose.BoneShinR], out[pose.BoneFootR], out[pose.BoneToeR] = leg(c.shin)
 	out[pose.BoneShinL], out[pose.BoneFootL], out[pose.BoneToeL] = leg(c.shin.mirror())
-	out[pose.BoneHandR], out[pose.BoneForearmR] = hand(c.forearm)
-	out[pose.BoneHandL], out[pose.BoneForearmL] = hand(c.forearm.mirror())
+	var left *grid
+	if c.hand != nil {
+		left = c.hand.mirror()
+	}
+	out[pose.BoneHandR], out[pose.BoneForearmR] = hand(c.forearm, c.hand)
+	out[pose.BoneHandL], out[pose.BoneForearmL] = hand(c.forearm.mirror(), left)
 	return out
+}
+
+// armAndHand gives the forearm and the right hand as parts of their own:
+// for a character with no hand part, its forearm cut at the wrist line.
+func (c *sculpt) armAndHand() (forearm, hand *grid) {
+	if c.hand != nil {
+		return c.forearm, c.hand
+	}
+	return cutHand(c.forearm)
+}
+
+// wristLine gives the wrist's height above a forearm's joint, in the
+// forearm's voxels: Forearm-WristUp below the elbow. It is the hand's
+// joint, and the line the forearm of a character with no hand part is
+// cut at.
+func wristLine(forearm *grid) float32 {
+	return float32(-(voxBody.Forearm - pose.WristUp) / float64(forearm.voxel()))
+}
+
+// cutHand cuts a whole arm sculpted with its hand into a forearm and a
+// hand of its own at the wrist line. The hand is the rows under the line,
+// with its joint at the wrist. The forearm keeps its size, with the rows
+// under the line empty, so every voxel keeps its place in the part and
+// its shade (tone counts from the part's corner). Neither shares cells
+// with the arm.
+func cutHand(arm *grid) (forearm, hand *grid) {
+	wrist := wristLine(arm)
+	line := max(0, min(arm.ny, int(math.Round(float64(arm.py+wrist)))))
+	hand = newGrid(arm.nx, line, arm.nz, arm.px, arm.py+wrist, arm.pz)
+	hand.size, hand.exact = arm.size, arm.exact
+	copy(hand.cells, arm.cells[:line*arm.nz*arm.nx])
+	forearm = newGrid(arm.nx, arm.ny, arm.nz, arm.px, arm.py, arm.pz)
+	forearm.size, forearm.exact = arm.size, arm.exact
+	copy(forearm.cells[line*arm.nz*arm.nx:], arm.cells[line*arm.nz*arm.nx:])
+	return forearm, hand
+}
+
+// joinAtWrist sets a hand on its forearm: each as a part of its own, the
+// hand turning about its joint, at the wrist. When the two have voxels of
+// one size that line up, each darkens its creases by the other's cells,
+// so the wrist is shaded as one arm is. A hand from another set of gear
+// (the hands slot) lines up when it is made at the same size.
+func joinAtWrist(hand, forearm *grid) (h, f *grid) {
+	hc, fc := *hand, *forearm
+	hc.beside, fc.beside = nil, nil
+	if hand.voxel() == forearm.voxel() {
+		// A hand cell's place, from the hand's joint, is the same place
+		// from the wrist on the forearm.
+		at := [3]float32{forearm.px - hand.px, forearm.py + wristLine(forearm) - hand.py, forearm.pz - hand.pz}
+		var off [3]int
+		whole := true
+		for k, a := range at {
+			off[k] = int(math.Round(float64(a)))
+			whole = whole && math.Abs(float64(a)-float64(off[k])) < 1e-4
+		}
+		if whole {
+			hc.beside, hc.besideOff = forearm, off
+			fc.beside, fc.besideOff = hand, [3]int{-off[0], -off[1], -off[2]}
+		}
+	}
+	return &hc, &fc
 }
 
 // upload puts the sculpt on the graphics card. The window must be open.
