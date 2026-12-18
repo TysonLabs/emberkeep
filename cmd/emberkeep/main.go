@@ -927,7 +927,10 @@ func (g *game) lookAt(x, y, aspect float64) target {
 	var t target
 	var at [3]float64
 	var found bool
-	t.hit, t.before, at, found = view.PickPoint(g.valley, from, dir, armReach+boom+boomLift)
+	// The line begins at the camera. In third person that can be a boom
+	// behind and above the eye, and the orange preview extends farShown past
+	// the arm's reach from the eye.
+	t.hit, t.before, at, found = view.PickPoint(g.valley, from, dir, armReach+farShown+boomLength+boomLift)
 	if !found {
 		return target{}
 	}
@@ -1078,8 +1081,14 @@ func (g *game) buildButtons(captured bool, press, down [2]bool, dt float64) (dig
 		return false, false
 	}
 	both := down[0] && down[1]
-	dig = g.hold[0].step(press[0], down[0] && !both, dt)
-	place = g.hold[1].step(press[1], down[1] && !both, dt)
+	if both {
+		// A chord pauses repeats without forgetting either held button. A
+		// button newly pressed into the chord still acts at once; when one is
+		// released, the other can carry on repeating without another press.
+		return g.hold[0].step(press[0], true, 0), g.hold[1].step(press[1], true, 0)
+	}
+	dig = g.hold[0].step(press[0], down[0], dt)
+	place = g.hold[1].step(press[1], down[1], dt)
 	return dig, place
 }
 

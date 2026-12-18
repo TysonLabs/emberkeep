@@ -78,6 +78,10 @@ func (g *game) modeButtons(left, right bool) (bool, bool) {
 	if !g.changingMode {
 		return left, right
 	}
+	// A quick press may already be up when the frame reads the physical
+	// buttons, but it is still waiting in clicks for work later in the same
+	// frame. Do not clear the mode-change guard before work can discard it.
+	left, right = left || g.clicks[0], right || g.clicks[1]
 	g.taps = [2]view.Tap{}
 	g.hold = [2]holdRepeat{}
 	if !left && !right {

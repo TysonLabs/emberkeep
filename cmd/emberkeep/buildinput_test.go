@@ -51,6 +51,26 @@ func TestAPressReleasedWithinTheFrameStillEditsOnce(t *testing.T) {
 	}
 }
 
+func TestAPressReleasedInTheModeChangeFrameNeverEdits(t *testing.T) {
+	g := &game{changingMode: true, clicks: [2]bool{true, false}}
+	// update checks the physical buttons before work consumes clicks. The
+	// quick press is already up, but its saved event must keep the guard set.
+	g.modeButtons(false, false)
+	if !g.changingMode {
+		t.Fatal("update cleared the mode-change guard before the saved press was consumed")
+	}
+	if dig, place := g.buildButtons(true, g.clicks, [2]bool{}, 0.016); dig || place {
+		t.Errorf("the press from the mode-change frame edited: dig %v place %v", dig, place)
+	}
+	// On the next frame the event has been consumed; with both physical
+	// buttons up, new presses may be accepted again.
+	g.clicks = [2]bool{}
+	g.modeButtons(false, false)
+	if g.changingMode {
+		t.Error("the guard remained after the saved press and both buttons were gone")
+	}
+}
+
 // edits counts the edits of a button pressed and held for seconds at a
 // frame rate.
 func edits(fps, seconds float64) int {
@@ -121,6 +141,26 @@ func TestTheBuildButtons(t *testing.T) {
 	g.buildButtons(true, [2]bool{}, [2]bool{}, 0.016) // both let go
 	if dig, _ := g.buildButtons(true, press, down, 0.016); !dig {
 		t.Error("a new press after the release did not edit")
+	}
+}
+
+func TestTheBuildButtonsResumeAfterAChord(t *testing.T) {
+	g := &game{}
+	// Start holding left, then press and hold right too. The right press
+	// acts, but neither button repeats while both remain down.
+	g.buildButtons(true, [2]bool{true, false}, [2]bool{true, false}, 0.016)
+	if dig, place := g.buildButtons(true, [2]bool{false, true}, [2]bool{true, true}, 0.016); dig || !place {
+		t.Fatalf("a right press into the chord: dig %v place %v", dig, place)
+	}
+	for i := 0; i < 20; i++ {
+		if dig, place := g.buildButtons(true, [2]bool{}, [2]bool{true, true}, 0.05); dig || place {
+			t.Fatalf("frame %d repeated while both buttons were held", i)
+		}
+	}
+	// Releasing right leaves left physically held. It resumes its repeat
+	// without making the player release and press it again.
+	if dig, place := g.buildButtons(true, [2]bool{}, [2]bool{true, false}, buildRepeat); !dig || place {
+		t.Errorf("after the chord: dig %v place %v", dig, place)
 	}
 }
 

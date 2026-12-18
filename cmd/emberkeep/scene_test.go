@@ -52,6 +52,25 @@ func TestAimAtPointerUsesThePressPosition(t *testing.T) {
 	}
 }
 
+func TestThirdPersonPreviewFindsABlockPastReach(t *testing.T) {
+	w := new(world.World)
+	// The block is 13.5 blocks ahead of the eye: out of the 12-block arm
+	// reach, but inside the four-block band where an orange preview shows.
+	// From the third-person camera eight blocks behind, its near face is
+	// 21.5 blocks away, just beyond the old in-reach pick limit of 21.2.
+	cell := [3]int{24, 11, 10}
+	if !w.Set(cell[0], cell[1], cell[2], world.Stone) {
+		t.Fatal("could not arrange the target")
+	}
+	g := &game{valley: w, third: true, eye: [3]float64{10.5, 10.5, 10.5}}
+	g.cam.X, g.cam.Y, g.cam.Z = 2.5, 11.7, 10.5
+
+	got := g.lookAt(0, 0, 16.0/9)
+	if got.hit != cell || got.ok || !got.far {
+		t.Fatalf("target = %+v, want %v shown past reach", got, cell)
+	}
+}
+
 func TestFreeFlightCannotLandWithTheBodyAcrossTheBorder(t *testing.T) {
 	land := worldgen.New(1, 1)
 	grid := land.Grid()
