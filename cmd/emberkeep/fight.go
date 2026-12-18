@@ -57,6 +57,7 @@ func (g *game) changeMode() {
 			g.say("Build mode is for your own land")
 			return
 		}
+		g.dropBlow() // the server gives the blow up too (#246)
 		g.mode = building
 		g.fight.PutAway()
 	} else {
@@ -254,6 +255,23 @@ func (g *game) rollCancels() {
 		g.fight.Refund(g.blow)
 	}
 	g.tell(proto.Roll{})
+}
+
+// dropBlow ends the player's blow whose hit has not landed, when the
+// server gives it up without a roll (#246): the weapon is put away, or the
+// player goes down in Sparring. The body stops the blow over
+// cancel.blend_ms; the hit lands nothing, and a cancelled skill costs no
+// wait, as with a roll (#202). A blow that has landed plays on. The
+// server tells the others with BlowCancelled.
+func (g *game) dropBlow() {
+	act, _, _, since := g.anim.Acting()
+	if act == nil || !(act.Reach > 0) || since >= g.blowHit || g.anim.Tucked() {
+		return
+	}
+	if g.blow > 0 {
+		g.fight.Refund(g.blow)
+	}
+	g.anim.StopOver(fluidity.Tuned().Cancel.BlendMS / 1000)
 }
 
 // seen is a thing in the world that is not a player, as this game shows

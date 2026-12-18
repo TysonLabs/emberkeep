@@ -62,8 +62,12 @@ type partJSON struct {
 }
 
 // partNames lists the parts in the order they are written. All but the
-// shield are needed.
-var partNames = []string{"hips", "torso", "head", "thigh", "shin", "upper_arm", "forearm", "weapon", "shield"}
+// hand and the shield are needed: a character made before the hand was
+// its own part (#193) has its hand at the end of its forearm.
+var partNames = []string{"hips", "torso", "head", "thigh", "shin", "upper_arm", "forearm", "hand", "weapon", "shield"}
+
+// optionalPart says a part may be left out of a model.json.
+func optionalPart(name string) bool { return name == "hand" || name == "shield" }
 
 func (c *sculpt) part(name string) **grid {
 	switch name {
@@ -81,6 +85,8 @@ func (c *sculpt) part(name string) **grid {
 		return &c.upperArm
 	case "forearm":
 		return &c.forearm
+	case "hand":
+		return &c.hand
 	case "weapon":
 		return &c.weapon
 	case "shield":
@@ -269,7 +275,7 @@ func readModel(dir *os.Root) (*loadedModel, error) {
 	for _, part := range partNames {
 		p, ok := doc.Parts[part]
 		if !ok {
-			if part == "shield" {
+			if optionalPart(part) {
 				continue
 			}
 			return nil, fmt.Errorf("%s: the part %q is missing", modelFile, part)
