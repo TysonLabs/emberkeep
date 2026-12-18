@@ -156,18 +156,18 @@ func TestAnEditNeedsTheTargetStillInReach(t *testing.T) {
 
 	// The player ran on after the press: the block is now 14.5 blocks away.
 	g.eye[0] = ownX + 5.5
-	if e := g.edit(breakEdit); e.Changed != 0 || w.At(ownX+20, 10, ownZ) != world.Stone {
+	if e := g.edit(buildBreak); e.Changed != 0 || w.At(ownX+20, 10, ownZ) != world.Stone {
 		t.Errorf("broke a block out of reach: %+v", e)
 	}
-	if e := g.edit(placeEdit); e.Changed != 0 || w.At(ownX+19, 10, ownZ) != world.Air {
+	if e := g.edit(buildPlace); e.Changed != 0 || w.At(ownX+19, 10, ownZ) != world.Air {
 		t.Errorf("placed a block out of reach: %+v", e)
 	}
 	// Back in reach, both work.
 	g.eye[0] = ownX + 10.5
-	if e := g.edit(placeEdit); e.Changed != 1 || w.At(ownX+19, 10, ownZ) != world.Planks {
+	if e := g.edit(buildPlace); e.Changed != 1 || w.At(ownX+19, 10, ownZ) != world.Planks {
 		t.Errorf("in reach, place changed %d blocks and left %v", e.Changed, w.At(ownX+19, 10, ownZ))
 	}
-	if e := g.edit(breakEdit); e.Changed != 1 || w.At(ownX+20, 10, ownZ) != world.Air {
+	if e := g.edit(buildBreak); e.Changed != 1 || w.At(ownX+20, 10, ownZ) != world.Air {
 		t.Errorf("in reach, dig changed %d blocks", e.Changed)
 	}
 }
@@ -189,10 +189,10 @@ func TestEditsAreRefusedOffThePlayersOwnLand(t *testing.T) {
 		g := &game{valley: w, land: land, brush: 1, eye: [3]float64{float64(x) + 0.5, 13.5, float64(z) + 0.5}}
 		g.target = aimAt([3]int{x, 10, z}, [3]int{x, 11, z})
 		g.rayFrom, g.rayDir = g.eye, [3]float64{0, -1, 0}
-		if e := g.edit(breakEdit); e.Changed != 0 || w.At(x, 10, z) != world.Stone {
+		if e := g.edit(buildBreak); e.Changed != 0 || w.At(x, 10, z) != world.Stone {
 			t.Errorf("%s: dig changed %d blocks", name, e.Changed)
 		}
-		if e := g.edit(placeEdit); e.Changed != 0 || w.At(x, 11, z) != world.Air {
+		if e := g.edit(buildPlace); e.Changed != 0 || w.At(x, 11, z) != world.Air {
 			t.Errorf("%s: place changed %d blocks", name, e.Changed)
 		}
 		if e := g.chipAway(); e.Changed != 0 || w.PartAt(x, 10, z) != nil {
@@ -208,10 +208,10 @@ func TestEditsAreRefusedOffThePlayersOwnLand(t *testing.T) {
 	if e := g.chipAway(); e.Changed == 0 {
 		t.Error("on the player's own land, chip changed nothing")
 	}
-	if e := g.edit(placeEdit); e.Changed != 1 {
+	if e := g.edit(buildPlace); e.Changed != 1 {
 		t.Errorf("on the player's own land, place changed %d blocks", e.Changed)
 	}
-	if e := g.edit(breakEdit); e.Changed != 1 {
+	if e := g.edit(buildBreak); e.Changed != 1 {
 		t.Errorf("on the player's own land, dig changed %d blocks", e.Changed)
 	}
 }

@@ -1056,9 +1056,9 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 			g.stats.chipped++
 		}
 	case dig:
-		e = g.edit(breakEdit)
+		e = g.edit(buildBreak)
 	case place:
-		e = g.edit(placeEdit)
+		e = g.edit(buildPlace)
 	}
 	sc.remesh(g.valley, e.Chunks)
 	if e.Changed > 0 {
@@ -1100,7 +1100,7 @@ func (g *game) plan(kind buildEdit) (p build.Plan, lo [3]int, ok bool) {
 	if !g.target.aimed() {
 		return p, lo, false
 	}
-	if kind == placeEdit {
+	if kind == buildPlace {
 		if lo, ok = build.PlaceCorner(g.target.face, g.brush); !ok {
 			return p, lo, false
 		}
@@ -1123,7 +1123,7 @@ func (g *game) edit(kind buildEdit) build.Edit {
 		return build.Edit{}
 	}
 	block, put := build.Palette[g.slot], build.Palette[g.slot]
-	if kind == breakEdit {
+	if kind == buildBreak {
 		block, put = g.valley.At(g.target.hit[0], g.target.hit[1], g.target.hit[2]), world.Air
 	}
 	e := p.Do(g.valley, put)
@@ -1138,13 +1138,13 @@ func (g *game) edit(kind buildEdit) build.Edit {
 		if !holdsAny(c, changed) {
 			continue
 		}
-		if kind == placeEdit {
+		if kind == buildPlace {
 			g.tell(proto.Place{Cell: c.Cell, Size: c.Size, Block: block})
 		} else {
 			g.tell(proto.Break{Cell: c.Cell, Size: c.Size})
 		}
 	}
-	if kind == placeEdit {
+	if kind == buildPlace {
 		g.stats.placed++
 		g.meet(codex.PlaceBlock, block.String())
 	} else {

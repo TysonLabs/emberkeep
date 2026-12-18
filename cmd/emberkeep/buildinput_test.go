@@ -260,7 +260,7 @@ func sorted(cells [][3]int) [][3]int {
 // the preview shows are the cells the edit then changes.
 func TestThePreviewIsWhatChanges(t *testing.T) {
 	for _, size := range []int{1, 2, 4} {
-		for _, kind := range []buildEdit{placeEdit, breakEdit} {
+		for _, kind := range []buildEdit{buildPlace, buildBreak} {
 			for _, lean := range []float64{0.2, 0.7} {
 				g, ground := buildGame(t)
 				g.brush = size
@@ -283,7 +283,7 @@ func TestThePreviewIsWhatChanges(t *testing.T) {
 					g.target = target{hit: hit, ok: true, face: f}
 					pv := g.preview()
 					want := pv.places
-					if kind == breakEdit {
+					if kind == buildBreak {
 						want = pv.breaks
 					}
 					lo, hi := [3]int{p[0] - 6, p[1] - 3, p[2] - 6}, [3]int{p[0] + 6, p[1] + 9, p[2] + 6}
@@ -318,7 +318,7 @@ func TestThePreviewShowsWhatIsRefusedInOrange(t *testing.T) {
 	if len(pv.places) != 0 || len(pv.placeRefuse) == 0 {
 		t.Errorf("into the body: places %v, refused %v", pv.places, pv.placeRefuse)
 	}
-	if e := g.edit(placeEdit); e.Changed != 0 {
+	if e := g.edit(buildPlace); e.Changed != 0 {
 		t.Error("a place into the body changed blocks")
 	}
 	// Out of reach: shown refused, and nothing is edited.
@@ -331,7 +331,7 @@ func TestThePreviewShowsWhatIsRefusedInOrange(t *testing.T) {
 	if len(pv.places) != 0 || len(pv.placeRefuse) == 0 || len(pv.breaks) != 0 || len(pv.breakRefuse) == 0 {
 		t.Errorf("out of reach: %+v", pv)
 	}
-	if e := g.edit(placeEdit); e.Changed != 0 {
+	if e := g.edit(buildPlace); e.Changed != 0 {
 		t.Error("a place out of reach changed blocks")
 	}
 	// Nothing aimed at, fighting mode and chipping show nothing.
@@ -386,14 +386,14 @@ func TestAServerAgreesWithAnEditOffTheGrid(t *testing.T) {
 		g.brush = size
 		g.target = aimDown(cell)
 		g.target.face.At[0] += 0.3 // lean to the high side on x
-		if e := g.edit(placeEdit); e.Changed == 0 {
+		if e := g.edit(buildPlace); e.Changed == 0 {
 			t.Fatalf("brush %d placed nothing", size)
 		}
 		if again := g.hear(link.Events()); again != nil {
 			t.Errorf("brush %d: after the place the server put right %v", size, again)
 		}
 		g.target = aimDown([3]int{cell[0], cell[1] + size, cell[2]})
-		if e := g.edit(breakEdit); e.Changed == 0 {
+		if e := g.edit(buildBreak); e.Changed == 0 {
 			t.Fatalf("brush %d broke nothing", size)
 		}
 		if again := g.hear(link.Events()); again != nil {

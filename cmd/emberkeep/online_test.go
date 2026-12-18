@@ -51,7 +51,7 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	g.player.Pos = [3]float64{float64(cell[0]) - 2, float64(cell[1]), float64(cell[2])}
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
-	if e := g.edit(placeEdit); e.Changed != 1 { // and asks the server
+	if e := g.edit(buildPlace); e.Changed != 1 { // and asks the server
 		t.Fatalf("placing on her own land changed %d", e.Changed)
 	}
 	if again := g.hear(link.Events()); again != nil {
@@ -99,7 +99,7 @@ func TestWhatTheServerSays(t *testing.T) {
 	if len(g.bodies()) != 2 {
 		t.Fatalf("%d bodies", len(g.bodies()))
 	}
-	if e := g.edit(placeEdit); e.Changed != 0 {
+	if e := g.edit(buildPlace); e.Changed != 0 {
 		t.Error("a block was placed into another player")
 	}
 	g.hear([]proto.Event{proto.Gone{Who: 2}, proto.Gone{Who: 9}})

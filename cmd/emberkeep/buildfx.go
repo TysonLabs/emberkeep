@@ -11,8 +11,8 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 type buildEdit int
 
 const (
-	placeEdit buildEdit = iota // blocks were placed
-	breakEdit                  // blocks were broken
+	buildPlace buildEdit = iota // blocks were placed
+	buildBreak                  // blocks were broken
 )
 
 // buildFeedback shows that an edit was made. cells are the cells that

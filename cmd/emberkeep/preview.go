@@ -37,14 +37,14 @@ func (g *game) preview() *preview {
 	}
 	far := !g.reachable()
 	pv := &preview{block: build.Palette[g.slot]}
-	if p, _, ok := g.plan(breakEdit); ok {
+	if p, _, ok := g.plan(buildBreak); ok {
 		if far {
 			pv.breakRefuse = append(p.Cells, p.Barred...)
 		} else {
 			pv.breaks, pv.breakRefuse = p.Cells, p.Barred
 		}
 	}
-	if p, _, ok := g.plan(placeEdit); ok {
+	if p, _, ok := g.plan(buildPlace); ok {
 		if far || p.Blocked {
 			pv.placeRefuse = append(p.Cells, p.Barred...)
 		} else {
