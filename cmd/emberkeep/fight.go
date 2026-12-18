@@ -552,6 +552,12 @@ type skillKey struct {
 func (g *game) skillKeys(pressed, down []bool, dt float64) (fire bool) {
 	if k := g.skillKey.skill; k > 0 {
 		if k > len(down) || !down[k-1] {
+			// The key was down at the previous sample, so the interval that
+			// ended with this release is part of the hold. The press frame's
+			// interval is not: the key may only have gone down at its end.
+			if dt > 0 {
+				g.skillKey.held += dt
+			}
 			_, aimed := g.fight.Aimed()
 			fire = aimed == k && g.skillKey.held >= skillHoldFire
 			g.skillKey = skillKey{}

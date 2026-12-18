@@ -150,6 +150,22 @@ func TestLettingGoOfAHeldSkillKeyFiresIt(t *testing.T) {
 	}
 }
 
+// The interval ending at the release is still time the key was held: the
+// preceding frame observed it down. Exactly 0.25 s therefore fires, rather
+// than being mistaken for a short tap because its last interval was lost.
+func TestAKeyHeldForTheThresholdFiresOnRelease(t *testing.T) {
+	g := lockedFighter()
+	slamKey(g, true, true, 0.01)
+	for i := 0; i < 24; i++ {
+		if slamKey(g, false, true, 0.01) {
+			t.Fatal("holding fired")
+		}
+	}
+	if !slamKey(g, false, false, 0.01) {
+		t.Fatal("a key held for exactly 0.25 s did not fire on release")
+	}
+}
+
 // A right click or Esc while the key is held cancels: letting go fires
 // nothing, and no cooldown is spent.
 func TestACancelWhileTheKeyIsHeldFiresNothing(t *testing.T) {
