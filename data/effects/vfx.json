@@ -13,5 +13,9 @@
   },
   "decals": {
     "lift_blocks": 0.01
+  },
+  "build_pop": {
+    "start_scale": 0.85,
+    "grow_ms": 60
   }
 }

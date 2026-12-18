@@ -38,6 +38,7 @@
     {"from": "walk", "to": "ready", "ms": 150},
     {"from": "slash", "to": "slash", "ms": 100},
     {"from": "chop", "to": "chop", "ms": 100},
-    {"from": "thrust", "to": "thrust", "ms": 100}
+    {"from": "thrust", "to": "thrust", "ms": 100},
+    {"from": "build-swing", "to": "build-swing", "ms": 60}
   ]
 }

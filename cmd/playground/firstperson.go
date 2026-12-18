@@ -122,12 +122,44 @@ func eyeLens(side, up float32) (l rl.Camera3D, yaw, pitch float64) {
 
 // viewmodelOf gives the arms of a character as the first-person view draws
 // them, in a pose and moved by the clips' first-person keys.
+//
+// A body in Build Mode (empty-handed in the relaxed rest, #270) shows the
+// game's Build Mode first person (#280): the empty right hand alone,
+// placed by the viewmodel file's build_hand.
 func viewmodelOf(who *figure.Figure, p pose.Pose, off pose.Offsets, g pose.Gait, reduced bool, yaw, pitch float64) *figure.FirstPerson {
+	view := viewmodel.Tuned()
+	build := who.Pose.EmptyHanded()
+	if build {
+		view = view.ForBuild()
+	}
 	return &figure.FirstPerson{
 		Model: who.Model, Pose: p, Sun: who.Sun, Main: who.Main, Off: who.Off,
 		Eye: [3]float64{0, physics.EyeHeight, 0}, Yaw: yaw, Pitch: pitch,
-		View: viewmodel.Tuned().Placed(off, g, reduced),
+		View: view.Placed(off, g, reduced), Build: build,
 	}
+}
+
+// buildHand gives the pose and placement offsets of Build Mode's empty
+// hand in first person, as the game works them out (#280): an animator of
+// its own that stands still, so the stride does not swing the hand, in
+// Build Mode's swing since seconds, or at rest with act nil.
+func buildHand(body pose.Body, act *pose.Action, since float64, reduced bool) (pose.Pose, pose.Offsets) {
+	a := pose.Animator{Body: body}
+	still := pose.Input{Ground: true}
+	for range 60 {
+		a.Advance(still, tick)
+	}
+	if act != nil && act.Name == pose.BuildSwing && act.NoHit && a.Start(act) {
+		for since > nearly {
+			dt := math.Min(tick, since)
+			a.Advance(still, dt)
+			since -= dt
+		}
+	}
+	if reduced {
+		return a.FirstPersonTravel(viewmodel.Tuned().Motion.ReducedTravel)
+	}
+	return a.FirstPerson()
 }
 
 // firstPose gives the pose and placement offsets the first-person view
@@ -141,6 +173,9 @@ func (v *viewer) firstPose(who *figure.Figure) (pose.Pose, pose.Offsets) {
 		return v.posed.pose, v.posed.off
 	case v.posed.on:
 		return who.Pose, pose.NoOffsets
+	case who.Pose.EmptyHanded():
+		act, _, _, since := v.anim.Acting()
+		return buildHand(v.anim.Body, act, since, v.fx.reduced)
 	case v.fx.reduced:
 		return v.anim.FirstPersonTravel(viewmodel.Tuned().Motion.ReducedTravel)
 	}

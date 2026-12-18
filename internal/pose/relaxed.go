@@ -109,12 +109,14 @@ func (a *Animator) breathStep(dt float64) float64 {
 
 // advanceGuard moves the third-person body of a relaxed rest into the
 // Ready guard while a blow plays, and out of it after, over the relaxed
-// block's times. The guard holds a while after a blow ends.
+// block's times. The guard holds a while after a blow ends. A clip that
+// does not hit (NoHit), such as Build Mode's swing (#280), is not a blow:
+// it plays straight over the relaxed pose and brings no guard.
 func (a *Animator) advanceGuard(dt float64) {
 	v := a.calm
 	target := 0.0
 	switch {
-	case a.act != nil && !a.Tucked():
+	case a.act != nil && !a.act.NoHit && !a.Tucked():
 		target, a.guardHold = 1, v.BlowHoldMS/1000
 	case a.guardHold > 0:
 		a.guardHold = math.Max(0, a.guardHold-dt)
@@ -144,10 +146,11 @@ func (a *Animator) guard() float64 {
 
 // guardIn is how far an action is laid over the relaxed pose of the
 // third-person body, 0 to 1: as far as the body has come up into the
-// Ready guard for it. 1 for the guard rest and in first person. A blow
-// accepted during the Fighting Mode crossfade still rises over BlowInMS.
+// Ready guard for it. 1 for the guard rest, in first person and for a
+// clip that does not hit. A blow accepted during the Fighting Mode
+// crossfade still rises over BlowInMS.
 func (a *Animator) guardIn() float64 {
-	if a.fp != nil || !a.relaxed() {
+	if a.fp != nil || !a.relaxed() || (a.act != nil && a.act.NoHit) {
 		return 1
 	}
 	return ease(a.guardW)

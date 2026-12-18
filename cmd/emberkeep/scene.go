@@ -8,6 +8,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/buildfx"
 	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
@@ -159,6 +160,12 @@ type scene struct {
 	regrow    *carving.Regrow
 	regrowNow float64
 	overlay   carving.Overlay
+	// pops are the blocks placed in Build Mode popping in (#280), drawn at
+	// popsNow on the game's clock, through popOverlay. While one pops the
+	// chunks round it are not meshed again (remesh).
+	pops       *buildfx.Pops
+	popsNow    float64
+	popOverlay carving.Overlay
 	// arms are the player's own arms, and what they hold, in first person
 	// this frame, or nil; armsLayer is the picture they are drawn into.
 	arms *figure.FirstPerson
@@ -290,6 +297,7 @@ func (s *scene) unload() {
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
 	s.frames.Unload()
 	s.overlay.Unload()
+	s.popOverlay.Unload()
 	s.menuLayer.unload()
 	s.sparLayer.unload()
 	s.armsLayer.Unload()
@@ -356,8 +364,12 @@ func (s *scene) receive(meshes <-chan mesh.Result) int {
 
 // remesh builds the given chunks again from the world, at once, and swaps
 // them in. It is for the few chunks an edit touches. Nothing else may be
-// reading the world for meshing at the same time.
+// reading the world for meshing at the same time. A chunk a placed
+// block's pop covers keeps its mesh until the pop ends (buildfx.Pops).
 func (s *scene) remesh(w *world.World, chunks [][3]int) {
+	if s.pops != nil {
+		chunks = s.pops.Hold(chunks)
+	}
 	if len(chunks) == 0 {
 		return
 	}
@@ -471,6 +483,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		})
 	}
 	shimmer := s.drawRegrow()
+	s.drawPops()
 	if who != nil {
 		who.Draw()
 	}

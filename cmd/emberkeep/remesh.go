@@ -164,6 +164,7 @@ func (s *scene) forgetMeshing() {
 		r.stale = true
 	}
 	s.overlay.Unload()
+	s.popOverlay.Unload()
 }
 
 // drawRegrow draws the carved blocks growing back, after the world's

@@ -155,6 +155,7 @@ func (g *game) enters(e proto.Entered) bool {
 	// Everything known of the old world is over.
 	*g.valley = world.World{}
 	g.regrow.Clear()
+	g.pops.Clear() // the new world is meshed whole
 	g.others, g.things = nil, nil
 	g.sclock, g.warnings = serverClock{}, nil     // the clock is learnt again from the new world's events
 	g.thrown = impact.Effects{Surface: g.surface} // what was thrown up stays in the old world

@@ -2,6 +2,7 @@ package figure
 
 import (
 	"math"
+	"slices"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/viewmodel"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -24,6 +25,11 @@ type FirstPerson struct {
 	Eye        [3]float64
 	Yaw, Pitch float64
 	View       viewmodel.Settings
+	// Build is Build Mode's first person (#280, decision 4): only the
+	// empty right hand is drawn, the forearm and the fist (the upper arm
+	// too unless View hides it), and nothing is held, whatever Main and
+	// Off are. Give it View.ForBuild(), which places that hand.
+	Build bool
 
 	placed []rig.Mat
 }
@@ -94,6 +100,9 @@ func (f *FirstPerson) Drawn(bone int) bool {
 	if f.View.HideUpperArms && (bone == pose.BoneUpperArmR || bone == pose.BoneUpperArmL) {
 		return false
 	}
+	if f.Build && slices.Contains(armBones[1][:], bone) {
+		return false // Build Mode shows the right hand alone
+	}
 	return isArm(bone)
 }
 
@@ -109,13 +118,18 @@ func (f *FirstPerson) Draw() {
 }
 
 // main gives what the right hand holds, as the pose turns it (edged).
-func (f *FirstPerson) main() *Item { return edged(f.Main, f.Pose.BladeEdge) }
+func (f *FirstPerson) main() *Item {
+	if f.Build {
+		return nil // Build Mode's hand is empty
+	}
+	return edged(f.Main, f.Pose.BladeEdge)
+}
 
 // gripped gives the shield as first person holds it: moved on the hand by
 // the viewmodel's shield grip, then turned about the grip in the fist
 // (#275). Third person keeps it where it was.
 func (f *FirstPerson) gripped() *Item {
-	if f.Off == nil {
+	if f.Off == nil || f.Build {
 		return nil
 	}
 	g := f.View.ShieldGrip
@@ -186,7 +200,7 @@ const enemyAt = 4.0
 // itself and is not tried; the arm and the sword are not counted as
 // cover. ok is false when the left hand holds no shield.
 func (f *FirstPerson) FistSight() (seen [][3]float64, tried int, ok bool) {
-	if f.Off == nil {
+	if f.Off == nil || f.Build {
 		return nil, 0, false
 	}
 	seen, tried = f.fistFrom(f.EnemyEye())
@@ -331,7 +345,7 @@ func localIn(at rig.Mat, p [3]float64) (q [3]float64) {
 // holds is in the world and which way its edge faces, as the viewmodel
 // shows it.
 func (f *FirstPerson) Blade() (tip, edge [3]float64, ok bool) {
-	if f.Main == nil {
+	if f.Main == nil || f.Build {
 		return tip, edge, false
 	}
 	tip, edge = bladeOf(f.place()[MainHand.bone()], f.main())
@@ -341,7 +355,7 @@ func (f *FirstPerson) Blade() (tip, edge [3]float64, ok bool) {
 // BladeLine gives, as Figure.BladeLine does, the two ends of what the
 // right hand holds, as the viewmodel shows it.
 func (f *FirstPerson) BladeLine() (low, tip [3]float64, ok bool) {
-	if f.Main == nil {
+	if f.Main == nil || f.Build {
 		return low, tip, false
 	}
 	low, tip = bladeLineOf(f.place()[MainHand.bone()], f.main())

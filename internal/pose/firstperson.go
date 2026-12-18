@@ -285,7 +285,9 @@ type Gait struct {
 func (a *Animator) Gait() Gait {
 	grounded := (1 - a.air) * (1 - a.swim)
 	g := Gait{Phase: a.phase, Moving: a.moving * grounded, Grounded: grounded, Speed: a.speed, Clock: a.clock, Settled: 1}
-	if act := a.act; act != nil {
+	// A clip that does not hit, such as Build Mode's swing (#280), has
+	// no wind-up or strike: the bob and the sway go on under it.
+	if act := a.act; act != nil && !act.NoHit {
 		into := a.actAt - act.WindUp - act.Strike
 		g.Settled = 0
 		if into > 0 && act.Recover > 0 {

@@ -63,6 +63,7 @@ func (g *game) changeMode() {
 	} else {
 		g.mode = fighting
 		g.target = target{} // nothing is aimed at to build on
+		g.endBuildSwing()   // the first blow is not refused (#280)
 	}
 	g.taps = [2]view.Tap{}
 	g.repeat = 0

@@ -494,8 +494,8 @@ func newMoveForOptions(data, name string, edits []keyEdit, given []string) (stri
 // newMoveFile writes a new movement's first clip into the animation folder
 // of a data folder, as <name>.json, and gives its path: a clip that plays
 // once for a second and sets no joints, ready to key. A folder with no
-// animation folder gets one with every built-in clip too, as the folder is
-// read whole. A file that is there already is not written over.
+// animation folder gets one with every clip in use too, built-in and new
+// movements, as the folder is read whole. A file that is there already is not written over.
 func newMoveFile(data, name string) (string, error) {
 	if err := pose.CheckMoveName(name); err != nil {
 		return "", err
@@ -508,6 +508,13 @@ func newMoveFile(data, name string) (string, error) {
 		}
 		for n, a := range pose.Clips() {
 			files[n+".json"] = pose.WriteClip(a)
+		}
+		// The new movements in use too, such as Build Mode's swing (#280),
+		// which the blending file names.
+		for n, a := range pose.Moves {
+			if _, ok := files[n+".json"]; !ok {
+				files[n+".json"] = pose.WriteClip(a)
+			}
 		}
 	} else if err != nil {
 		return "", err

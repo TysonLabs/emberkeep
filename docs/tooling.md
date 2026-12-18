@@ -92,6 +92,9 @@ file from before them lacks the fields too:
 | `effects/impact.json` | 1 | The `lights` section, and the kinds `stone`, `creature` and `crystal` | #205 (438378a) |
 | `movement/fluidity.json` | 1 | `combo.split_ms`, `step_ms`, `slash_back_hit_ms` and `finisher_hit_ms`; `step.finisher_blocks` and `finisher_start_ms`; `cancel.finisher_open_ms`; the `finisher` section | #243 |
 | `movement/fluidity.json` | 1 | The `relaxed` section | #270 |
+| `effects/vfx.json` | 3 | The `build_pop` section | #280 |
+| `effects/emitters.json` | 1 | The move `moves.build_break` | #280 |
+| `blending/blending.json` | 1 | The crossfade `build-swing` to `build-swing`, which needs `animation/build-swing.json` | #280 |
 
 There is no migration for these: an older file is refused. For
 `fluidity.json`, copy the fields from `data/movement/fluidity.json`.

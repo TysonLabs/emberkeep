@@ -630,6 +630,13 @@ var Stances = map[string]*Action{"ready": Ready}
 // plays one only when gameplay code starts it.
 var Moves = map[string]*Action{}
 
+// BuildSwing is the name of Build Mode's swing (#280): the short swing of
+// the right arm on each place and break, data/animation/build-swing.json.
+// It is a new movement that does not hit: the game plays it when the
+// player places or breaks, and plays nothing when a data folder has no
+// such clip.
+const BuildSwing = "build-swing"
+
 // AllClips gives every clip by name: the built-in actions and stances,
 // and the new movements.
 func AllClips() map[string]*Action {

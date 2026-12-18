@@ -304,9 +304,12 @@ var codeMotions = func() map[string]bool {
 // moveMotion is how a tool shows a new movement. A loop is held as a
 // stance, in place of Ready. A clip that hits is an attack, from the
 // Ready stance as the built-in attacks are; one that does not hit (an
-// emote, a hit reaction, a death) is from standing.
+// emote, a hit reaction, a death) is from standing. Build Mode's swing
+// (BuildSwing, #280) is from the Build Mode stand, as the game plays it.
 func moveMotion(a *Action) Motion {
 	switch {
+	case a.Name == BuildSwing && a.NoHit:
+		return Motion{Lead: buildStanding, Then: buildStanding, Act: a}
 	case a.Loop:
 		return Motion{Lead: readyStanding, Then: readyStanding, Still: 30, Stance: a}
 	case a.NoHit:
