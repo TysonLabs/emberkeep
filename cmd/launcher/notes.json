@@ -1,11 +1,28 @@
 [
   {
+    "version": "0.7.0",
+    "date": "2026-12-18",
+    "title": "Aim with the mark!",
+    "new": [
+      "Fighting in third person works like building now. Move the mouse to turn your view, and the small mark in the middle shows where you aim.",
+      "Click to swing at once, toward the mark.",
+      "Your Shield slam aims where the mark points. Press 1 to aim and click to use it, or hold 1 and let go.",
+      "Changed your mind? Right-click or press Esc to stop aiming. You do not have to wait to use it again.",
+      "Press Tab to free the mouse, for example to click a skill on the bar. Press Tab again to go back."
+    ],
+    "better": [
+      "No more holding mouse buttons to turn the camera. Building and fighting work the same way now."
+    ],
+    "fixed": [],
+    "grown_ups": "For grown-ups: 0.7.0 plays with 0.6.2 players and servers, so a server does not have to update. The controls changed: in fighting mode in third person the mouse is now locked to turn the view, and Tab frees it."
+  },
+  {
     "version": "0.6.2",
     "date": "2026-12-18",
     "title": "Build where you look!",
     "new": [
       "Building in third person works like first person now. Move the mouse to look, aim with the small mark in the middle, and click to build.",
-      "Hold the button to keep building or breaking, 5 blocks a second.",
+      "Hold the button to keep building or breaking, 5 times a second.",
       "See what will change before you click: a see-through block shows where it goes. It turns orange when you cannot build there.",
       "Your hero swings an arm when you build or break. Breaking throws a few little bits, and new blocks pop in."
     ],
