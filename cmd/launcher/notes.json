@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.6.1",
+    "date": "2026-12-18",
+    "title": "Relax, then swing!",
+    "new": [
+      "In third person, in build mode your hands are empty. Stand still and your hero takes slow, calm breaths. Run and your arms swing like a runner.",
+      "In fighting mode your sword and shield hang at your sides when you rest, and swing with you when you run. Your guard comes up when you swing."
+    ],
+    "better": [
+      "The big spin at the end of the combo turns your legs too, even when you run."
+    ],
+    "fixed": [
+      "Turn the camera with the right mouse button, and your hero now looks where your mouse points, not back at the old spot.",
+      "In first person your hand holds the back of the shield, and your shoulder no longer pokes in at the left edge."
+    ],
+    "grown_ups": "For grown-ups: 0.6.1 plays with 0.6.0 players and servers, so a server does not have to update. Damage, reach and hit timing did not change: the new rest and run poses only look different."
+  },
+  {
     "version": "0.6.0",
     "date": "2026-12-18",
     "title": "A map of your own!",
