@@ -493,21 +493,28 @@ with its hit-stop and shake, and Reduced motion (M) all work in each.
 The view is laid out at 16:9, as the game's at 1280x720, with the
 crosshair in the middle. It plays each clip's `first_person` block (see
 "The `first_person` block" in [Clip files](animation.md)); posing by hand
-(P) shows the pose held, with the placement as the file has it. At its
-top left, clear of the arms:
+(P) shows the pose held, with the placement as the file has it. As in
+the game, the upper arms are not drawn while `hide_upper_arms` in
+`viewmodel/viewmodel.json` is on, as it ships (#275). At its top left,
+clear of the arms:
 
 - **Shield on screen**: how much of the shield's box is in the view, and
   how much of its height from the top, for the rule that a medium shield
   shows about its top 30% in Ready.
-- **The fist**: whether the left fist shows through the shield, for
-  design's rule (#131, confirmed 16 December 2026) that in first person
-  the fist never shows through the shield. Seeing the shield's back is
-  fine. It reads *fist hidden by the shield*, or *FIST SHOWS: n of m
-  points*: the fist is the box round the left hand's part (see "The
-  hand" in [models.md](models.md)), and points are spread over its faces
-  turned toward the eye, and a point counts when the line from the eye to it misses the
-  shield's box and it lands on the screen. The arm and the sword do not
-  count as cover.
+- **The fist**: whether the left fist pokes out of the shield's outward
+  face, seen from the enemy's side, for design's rule (#131, as #275
+  restates it, 18 December 2026): the fist never pokes through the
+  shield's outward face. Seeing the hand on the shield's back from the
+  eye is natural and does not count. It reads *fist hidden from the
+  enemy*, or *FIST SHOWS TO THE ENEMY: n of m points*: the fist is the
+  box round the left hand's part (see "The hand" in
+  [models.md](models.md)), the enemy's eye is 4 blocks (2 m) out from
+  the middle of the shield's outward face, along it (see "Which face is
+  outward" in [Clip files](animation.md)), points are spread over the
+  fist's faces turned toward that eye, and a point counts when the line
+  from that eye to it misses the shield's box. The arm and the sword do
+  not count as cover. Until #275 the readout looked from the player's
+  eye and counted only points on the screen.
 - With the safe areas shown (**O**, or `-overlay`): the safe centre, the
   centre third, the fighting bar and the travel prompt (T Leave), outlined
   over the view, and the viewmodel's pixels inside each, counted as at
@@ -531,8 +538,9 @@ To move the arms, open the effect settings (**T**): the rows "first
 person: right" and "first person: left" are the numbers of
 `viewmodel/viewmodel.json` (see "The first-person view" in
 [Clip files](animation.md)), with the same sliders, typing, undo and Save.
-The rows "first person: shield grip" move the shield on the left hand,
-in first person only (see "The shield grip" in [Clip
+The rows "first person: shield grip" move and turn the shield on the
+left hand (`out`, `up`, `side`, then `yaw`, `pitch`, `roll` about the
+grip), in first person only (see "The shield grip" in [Clip
 files](animation.md)). The rows "first person: motion" are its bob, sway and Reduced motion
 numbers; watch them with `ready run`, `ready sprint` or `ready`, and M.
 Posing (P) holds the arms still.
@@ -993,9 +1001,8 @@ go run ./cmd/playground -model Ironbound -motion slash -view both -data mydata -
 | `feet` | Each foot: planted or not, and how far it slid in the frame, in blocks (as J shows) |
 | `first_person_follows` | The warnings for first-person keys that follow third-person body joints. See "Editing the first-person keys" |
 
-The values are the window's own: for example design's slam v2 draft at
-362 ms reads *fist hidden by the shield* and 40% shield on screen in
-both.
+The values are the window's own: for example the shipped slam at 362 ms
+reads *fist hidden from the enemy* and 46% shield on screen in both.
 
 F12 is raylib's own key: it saves `screenshot000.png` and so on in the
 folder the playground runs in, with no name for what it shows. Use

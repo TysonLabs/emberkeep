@@ -87,6 +87,16 @@ func isArm(bone int) bool {
 	return false
 }
 
+// Drawn reports whether the viewmodel draws a bone's part: the arms, but
+// not the upper arms while the viewmodel hides them (#275), so no
+// shoulder piece shows at the screen's edges.
+func (f *FirstPerson) Drawn(bone int) bool {
+	if f.View.HideUpperArms && (bone == pose.BoneUpperArmR || bone == pose.BoneUpperArmL) {
+		return false
+	}
+	return isArm(bone)
+}
+
 // Draw draws the arms and what they hold. It must be called inside a 3D
 // view seen from the eye.
 func (f *FirstPerson) Draw() {
@@ -95,23 +105,31 @@ func (f *FirstPerson) Draw() {
 		return
 	}
 	lightFigure(f.Sun)
-	f.Model.vox.drawSome(placed, [slotCount]*Item{MainHand: f.main(), OffHand: f.gripped()}, isArm)
+	f.Model.vox.drawSome(placed, [slotCount]*Item{MainHand: f.main(), OffHand: f.gripped()}, f.Drawn)
 }
 
 // main gives what the right hand holds, as the pose turns it (edged).
 func (f *FirstPerson) main() *Item { return edged(f.Main, f.Pose.BladeEdge) }
 
 // gripped gives the shield as first person holds it: moved on the hand by
-// the viewmodel's shield grip. Third person keeps it where it was.
+// the viewmodel's shield grip, then turned about the grip in the fist
+// (#275). Third person keeps it where it was.
 func (f *FirstPerson) gripped() *Item {
 	if f.Off == nil {
 		return nil
 	}
 	g := f.View.ShieldGrip
 	it := *f.Off // the same mesh; only where it sits changes
-	// The shield is flat in its x-y plane, its face toward +z: the side
-	// the fist pokes through.
-	it.at = it.at.Then(rig.Shift(g.Side*vox, g.Up*vox, g.Out*vox))
+	// The shield is flat in its x-y plane. Held as third person holds it,
+	// its axes are the grip's, so the turns are about the shield's own up
+	// (y), across its face (x) and out of its face (z), through the grip:
+	// the fist stays where the arm puts it. Its outward face (Outward)
+	// turns with it.
+	rad := func(deg float64) float64 { return deg * math.Pi / 180 }
+	turn := rig.Turned(rig.Turn{Axis: rig.Yaw, Angle: rad(g.Yaw)}).
+		Then(rig.Turned(rig.Turn{Axis: rig.Tilt, Angle: rad(g.Pitch)})).
+		Then(rig.Turned(rig.Turn{Axis: rig.Pitch, Angle: rad(g.Roll)}))
+	it.at = turn.Then(it.at).Then(rig.Shift(g.Side*vox, g.Up*vox, g.Out*vox))
 	return &it
 }
 
@@ -152,19 +170,76 @@ var fistLo, fistHi = [3]float64{-2, -pose.WristUp / vox, -2}, [3]float64{2, 0, 2
 // the fist.
 const fistSteps = 5
 
-// FistSight looks at the left fist from the eye, for design's rule (#131,
-// confirmed 16 December 2026): in first person the fist never shows
-// through the shield. The fist is the box of the left hand's part. It
-// tries points spread over the fist's six faces and
-// gives those the eye can see past the shield, and how many it tried. A
-// face turned away from the eye is hidden by the fist itself and is not
-// tried; the arm and the sword are not counted as cover. ok is false when
-// the left hand holds no shield.
+// enemyAt is how far in front of the shield's outward face, in blocks,
+// FistSight looks from: an enemy at sword's reach (2 m).
+const enemyAt = 4.0
+
+// FistSight looks at the left fist from the enemy's side, for design's
+// rule (#131, as #275 restates it, 18 December 2026): in first person the
+// fist never pokes through the shield's outward face. Seeing the hand on
+// the shield's back from the player's own eye is natural and is not
+// counted. The enemy's eye is enemyAt blocks out from the middle of the
+// shield's outward face (see Item.Outward), along it. The fist is the box
+// of the left hand's part. It tries points spread over the fist's six
+// faces and gives those the enemy's eye can see past the shield, and how
+// many it tried. A face turned away from that eye is hidden by the fist
+// itself and is not tried; the arm and the sword are not counted as
+// cover. ok is false when the left hand holds no shield.
 func (f *FirstPerson) FistSight() (seen [][3]float64, tried int, ok bool) {
-	it := f.gripped()
-	if it == nil {
+	if f.Off == nil {
 		return nil, 0, false
 	}
+	seen, tried = f.fistFrom(f.EnemyEye())
+	return seen, tried, true
+}
+
+// ShieldOutward gives the middle of the outward face of the shield, as
+// the viewmodel shows it, and the way that face points, one block long;
+// ok is false when the left hand holds no shield.
+func (f *FirstPerson) ShieldOutward() (mid, way [3]float64, ok bool) {
+	it := f.gripped()
+	if it == nil {
+		return mid, way, false
+	}
+	shield := f.place()[OffHand.bone()].Then(it.at)
+	out := it.Outward()
+	face := [3]float64{(it.Lo[0] + it.Hi[0]) / 2, (it.Lo[1] + it.Hi[1]) / 2, it.Hi[2]}
+	if out < 0 {
+		face[2] = it.Lo[2]
+	}
+	mid = shield.Apply(face)
+	o, z := shield.Origin(), shield.Apply([3]float64{0, 0, out})
+	var l float64
+	for k := range 3 {
+		way[k] = z[k] - o[k]
+		l += way[k] * way[k]
+	}
+	l = math.Sqrt(l)
+	for k := range 3 {
+		way[k] /= l
+	}
+	return mid, way, true
+}
+
+// EnemyEye gives where FistSight looks at the fist from: enemyAt blocks
+// out from the middle of the shield's outward face, along it. It is the
+// eye when the left hand holds no shield.
+func (f *FirstPerson) EnemyEye() [3]float64 {
+	mid, way, ok := f.ShieldOutward()
+	if !ok {
+		return f.Eye
+	}
+	for k := range 3 {
+		mid[k] += way[k] * enemyAt
+	}
+	return mid
+}
+
+// fistFrom tries points spread over the faces of the left fist turned
+// toward an eye, and gives those the eye sees past the shield, and how
+// many it tried. The left hand must hold a shield.
+func (f *FirstPerson) fistFrom(eye [3]float64) (seen [][3]float64, tried int) {
+	it := f.gripped()
 	placed := f.place()
 	fore := placed[OffHand.hand()] // the fist turns with the hand
 	lo, hi := f.Model.fistLo, f.Model.fistHi
@@ -183,7 +258,7 @@ func (f *FirstPerson) FistSight() (seen [][3]float64, tried int, ok bool) {
 		mid = fore.Apply(mid)
 		var toward float64
 		for k := range 3 {
-			toward += (wn[k] - o[k]) * (f.Eye[k] - mid[k])
+			toward += (wn[k] - o[k]) * (eye[k] - mid[k])
 		}
 		if toward <= 0 {
 			continue
@@ -197,36 +272,20 @@ func (f *FirstPerson) FistSight() (seen [][3]float64, tried int, ok bool) {
 				p[v] = lo[v] + (hi[v]-lo[v])*(float64(j)+0.5)/fistSteps
 				w := fore.Apply(p)
 				tried++
-				if !boxBlocks(shield, it.Lo, it.Hi, f.Eye, w) {
+				if !boxBlocks(shield, it.Lo, it.Hi, eye, w) {
 					seen = append(seen, w)
 				}
 			}
 		}
 	}
-	return seen, tried, true
+	return seen, tried
 }
 
 // boxBlocks reports whether the box from lo to hi, placed in the world by
 // at (turns and an even scale), stands anywhere on the way from a to b,
 // short of b, or holds b.
 func boxBlocks(at rig.Mat, lo, hi, a, b [3]float64) bool {
-	o := at.Origin()
-	local := func(p [3]float64) (q [3]float64) {
-		for k := range 3 {
-			var e [3]float64
-			e[k] = 1
-			ax := at.Apply(e)
-			var dot, n float64
-			for m := range 3 {
-				ax[m] -= o[m]
-				dot += (p[m] - o[m]) * ax[m]
-				n += ax[m] * ax[m]
-			}
-			q[k] = dot / n
-		}
-		return q
-	}
-	la, lb := local(a), local(b)
+	la, lb := localIn(at, a), localIn(at, b)
 	// The way from a to b, cut by each pair of the box's sides.
 	t0, t1 := 0.0, 1.0
 	for k := range 3 {
@@ -247,6 +306,25 @@ func boxBlocks(at rig.Mat, lo, hi, a, b [3]float64) bool {
 		}
 	}
 	return true
+}
+
+// localIn gives where a point is in the frame placed by at (turns and an
+// even scale).
+func localIn(at rig.Mat, p [3]float64) (q [3]float64) {
+	o := at.Origin()
+	for k := range 3 {
+		var e [3]float64
+		e[k] = 1
+		ax := at.Apply(e)
+		var dot, n float64
+		for m := range 3 {
+			ax[m] -= o[m]
+			dot += (p[m] - o[m]) * ax[m]
+			n += ax[m] * ax[m]
+		}
+		q[k] = dot / n
+	}
+	return q
 }
 
 // Blade gives, as Figure.Blade does, where the tip of what the right hand
