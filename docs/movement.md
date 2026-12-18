@@ -206,10 +206,17 @@ upper body turns toward the aim. Angles are yaw from the hips' facing.
 
 - **The aim.** In third person it is the point on the ground under the
   cursor: the top of the block the cursor's ray meets, or where the ray
-  crosses the level of the feet. While the right mouse button is held,
+  crosses the level of the feet. The aim is taken again every frame the
+  cursor is free, so it follows the cursor's ray when the camera or the
+  body moves and the cursor stays still. While the cursor is on the
+  fighting bar, the last aim holds. While the right mouse button is held,
   the character faces the camera and the aim is the camera's way, so a
   left press attacks straight ahead. While the left button alone turns
-  the camera, the last aim holds. In first person the aim is the middle of
+  the camera, the last aim holds. When either button is let go, the
+  cursor comes back at its spot on the screen and the aim is what it
+  points at in the new view, not the spot it pointed at before the turn
+  (#271). The upper body turns to the new aim at its usual rate and
+  smoothing, below. In first person the aim is the middle of
   the screen, the way the body faces, and the view shows no twist.
 - **The twist.** The chest turns toward the aim up to `chest_max_deg`,
   and the neck and head up to `neck_max_deg` more. Never more than 90° in

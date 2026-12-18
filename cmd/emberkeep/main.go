@@ -965,6 +965,13 @@ func (g *game) place() build.Edit {
 // drag turns the view, so it must not also dig.
 func (g *game) work(sc *scene, captured bool, dt float32) {
 	if g.mode == fighting {
+		if g.third && !g.flying && !captured {
+			// The aim follows the free cursor's ray, also when only the
+			// camera or the body moved (#271).
+			m := rl.GetMousePosition()
+			g.aimFromCursor(float64(m.X), float64(m.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()),
+				sc.slotUnder(m, fighting, g.fightSlots()) < 0)
+		}
 		g.fightWork(captured, dt)
 		return
 	}
@@ -1447,8 +1454,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				} else {
 					rl.EnableCursor()
 					if g.third && !g.flying {
-						// Aiming is with the cursor: put it back where it was.
+						// Aiming is with the cursor: put it back where it was,
+						// and aim from it in the view as it is now (#271).
 						rl.SetMousePosition(int(pointer.X), int(pointer.Y))
+						onWorld := loading.done() && sc.slotUnder(pointer, g.mode, g.fightSlots()) < 0
+						g.aimFromCursor(float64(pointer.X), float64(pointer.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()), onWorld)
 					}
 				}
 			}
