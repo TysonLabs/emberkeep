@@ -484,7 +484,7 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 func (s *Server) knockDown(p *player, at float64) {
 	r := s.spar
 	p.down, p.downAt, p.upAt = true, at, at+downTime
-	p.blows = nil
+	s.dropBlows(p)
 	s.tellIn(proto.Grounds, nil, proto.Downed{Who: p.number, At: at, UpAt: p.upAt})
 	s.allDown(r)
 }
