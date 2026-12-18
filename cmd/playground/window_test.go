@@ -375,3 +375,23 @@ func TestViewerFollowsACreature(t *testing.T) {
 		t.Error("going to another character started the movement afresh")
 	}
 }
+
+// The playground's ground for the combo (#243) is its blows': the sweep
+// up to the finisher's start at 1000 ms, then the finisher's rectangle;
+// and it is bright for 80 ms from each hit.
+func TestTheCombosGroundIsEachBlows(t *testing.T) {
+	if s := blowShape(pose.Combo, 0.999); s != pose.Combo {
+		t.Errorf("at 999 ms the ground is %s's", s.Name)
+	}
+	if s := blowShape(pose.Combo, 1.0); s.Wide != 3 || s.Reach != 3 || s.Arc != 0 {
+		t.Errorf("at 1000 ms the ground is %+v, want the finisher's 3 by 3", s)
+	}
+	if s := blowShape(pose.ComboBroken, 1.1); s != pose.ComboBroken {
+		t.Error("the combo broken shows the finisher's ground")
+	}
+	for at, want := range map[float64]bool{0.331: false, 0.332: true, 0.411: true, 0.413: false, 0.84: true, 1.45: true, 1.5: false} {
+		if got := justHit(pose.Combo, at); got != want {
+			t.Errorf("at %v s bright %v, want %v", at, got, want)
+		}
+	}
+}

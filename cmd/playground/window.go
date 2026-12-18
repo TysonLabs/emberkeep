@@ -1225,8 +1225,9 @@ func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl
 		}
 	case act != nil:
 		// Bright for a moment from when the hit lands.
-		s.reach, s.arc, s.wide = act.ReachWith(length(who.Main)), act.Arc, act.Wide
-		s.hit = since >= act.HitTime() && since < act.HitTime()+0.08
+		shape := blowShape(act, since)
+		s.reach, s.arc, s.wide = shape.ReachWith(length(who.Main)), shape.Arc, shape.Wide
+		s.hit = justHit(act, since)
 	}
 	if !fx && !(v.telegraph && m.Kind != nil) {
 		st.paint(ground)

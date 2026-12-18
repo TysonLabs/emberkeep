@@ -19,14 +19,17 @@ actions and stances.
 | `chop.json` | An overhead chop |
 | `thrust.json` | A thrust straight ahead |
 | `block.json` | The shield held up |
-| `slash-back.json` | The backhand of the one-button combo (#235): a rising cut, low left to high right. Same timing as the slash: the hit at 332 ms, the end at 660 ms. A placeholder: design's phase 2 draft (`slash-back_phase2_draft.json` on `design/ui-pass-1`), copied byte for byte with only its `"action"` changed to `slash-back`. Third person only: it has no `first_person` block, so in first person the game replays the slash |
+| `combo.json` | The sword and shield's 1-2-3 combo (#243), all three blows on one clock: slash down (hit 332 ms), slash up (hit 832 ms), a clockwise spin and the shield finisher (hit 1410 ms), back to Ready at 1880 ms. Design's approved `combo_123_slash_slashup_finisher.json`, copied byte for byte with only its `"action"` changed to `combo`. It has a `first_person` block. Its `hit_ms` is slash down's; the later hits are in `movement/fluidity.json` (see [Movement and combat fluidity](movement.md)) |
+| `combo-broken.json` | The combo broken after hit 2 (#243): the same as `combo.json` up to 910 ms, then a recovery to Ready at 1160 ms. Design's approved clip, copied the same way with its `"action"` changed to `combo-broken`. The game plays it when no click comes after slash up |
 | `slam.json` | The shield driven forward: the sword and shield's first skill. Shield slam v2 (#232): coil, plant, slam, overshoot, settle. Wind-up 260 ms, strike 120 ms, recovery 420 ms; the hit at 362 ms, the end at 800 ms |
 | `cast.json` | A spell cast with both hands |
 | `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance"). Ready v2 (#232): a 2.4 s loop with a slow tilt of the blade |
 
 There is one file for each of these actions and stances. The game will not
-start if one is missing, except `slash-back.json`: a folder without it
-(one made before #235) plays the slash's clip as slash-back. The slash, the slam and Ready are design's final
+start if one is missing. A folder made before #243 needs `combo.json` and
+`combo-broken.json` added. An old `slash-back.json` in it is no longer a
+built-in clip: it loads as a new movement of its own, so delete it. The
+slash, the slam and Ready are design's final
 melee v2 clips (#232), copied byte for byte from design's review; the
 server's hit moment and the game's come from the same file, so they are the
 same. In these three clips the left hand has no wrist joint: the shield
@@ -166,6 +169,17 @@ two handles: `[x1, y1, x2, y2]`.
   handles when the I key first turns its easing to `curve`.
 - A `first_person` key takes `curve` the same way.
 - A creature's clip has no `curve`: its keys take the other easings.
+
+### Turning past half a turn
+
+`Twist` and `HipTwist` may turn a whole way round, as the combo's spin
+does (#243). Key the joint to 180 with `"ease": "hold"`, then key it to
+−180 a millisecond later: the joint stays on the same side and goes on
+turning the same way. The game plays it so: in the clip, and in every
+blend while the clip plays (a crossfade into or out of it, a dodge roll
+that takes it over, and the movement under it), the joint never turns
+back the long way. In `combo.json` both joints keep +180 at 1100 ms and
+are −180 at 1101 ms.
 - The playground's clip editor draws the curve of the keys the moment is
   between, and its handles can be dragged there within these limits (see
   playground.md, "The easing graph"). Ctrl S writes `curve`. Save the

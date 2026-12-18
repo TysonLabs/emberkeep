@@ -316,6 +316,28 @@ func laterHits(a *pose.Action) []float64 {
 	return nil
 }
 
+// blowShape gives the ground of the blow a clip shows at a time, in
+// seconds from its start: for the combo, from the finisher's start, the
+// finisher's rectangle (#243); otherwise the clip's own.
+func blowShape(a *pose.Action, since float64) *pose.Action {
+	f := fluidity.Tuned()
+	if a == pose.Combo && since*1000 >= f.StepStartMS(combat.StepFinisher) {
+		return combat.FinisherShape(f)
+	}
+	return a
+}
+
+// justHit says one of the clip's hits landed less than 80 ms before a time,
+// in seconds from its start: the ground is bright then.
+func justHit(a *pose.Action, since float64) bool {
+	for _, h := range append([]float64{a.HitTime()}, laterHits(a)...) {
+		if since >= h && since < h+0.08 {
+			return true
+		}
+	}
+	return false
+}
+
 // laterLands says a later hit of a clip of the combo lands in the time
 // from was to now, in seconds from the clip's start.
 func laterLands(a *pose.Action, was, now float64) bool {

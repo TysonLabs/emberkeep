@@ -83,15 +83,22 @@ A change that only adds an optional field keeps the version.
 | `effects/impact.json` | 2 → 3 | The `cracks` section went: the ground really carves (`carve.json`) | #203 (4964b21) |
 | `effects/vfx.json` | 2 → 3 | `crack_depth` went; its `lift_blocks` is now `decals.lift_blocks` | #203 (4964b21) |
 
-Two changes added required fields to `effects/impact.json` and kept
-version 1, so a version 1 file from before them lacks the fields too:
+Some changes added required fields and kept version 1, so a version 1
+file from before them lacks the fields too:
 
 | File | Version | Fields added | Pull request |
 |---|---|---|---|
 | `effects/impact.json` | 1 | `ground_shape.release_line_blocks`, `release_hold_ms` and `release_fade_ms` | #167 (9427238) |
 | `effects/impact.json` | 1 | The `lights` section, and the kinds `stone`, `creature` and `crystal` | #205 (438378a) |
+| `movement/fluidity.json` | 1 | `combo.split_ms`, `step_ms`, `slash_back_hit_ms` and `finisher_hit_ms`; `step.finisher_blocks` and `finisher_start_ms`; `cancel.finisher_open_ms`; the `finisher` section | #243 |
 
-There is no migration for these: an older file is refused. Bring an old
+There is no migration for these: an older file is refused. For
+`fluidity.json`, copy the fields from `data/movement/fluidity.json`.
+
+#243 also made `animation/combo.json` and `animation/combo-broken.json`
+required clips, and `slash-back.json` no longer a built-in clip. Copy the
+two new files into an older data folder, and delete its `slash-back.json`:
+otherwise it loads as a new movement of its own. Bring an old
 file to version 3 by hand, as below. Then run `-validate` on the folder.
 
 To bring an `impact.json` from version 1 to 3:

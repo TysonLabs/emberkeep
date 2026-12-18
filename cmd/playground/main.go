@@ -594,7 +594,8 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 					s.extra = beastCues(kind, c.since, c.beast.shift, r.telegraph, r.fx.block, r.fx.seed, puffs)
 				}
 			case c.act != nil:
-				s.reach, s.arc, s.wide, s.hit = c.act.ReachWith(length(who.Main)), c.act.Arc, c.act.Wide, c.hit
+				shape := blowShape(c.act, c.since)
+				s.reach, s.arc, s.wide, s.hit = shape.ReachWith(length(who.Main)), shape.Arc, shape.Wide, c.hit
 			}
 			if carved != nil {
 				clock := carved.spec.clock(c.clock)
