@@ -632,6 +632,10 @@ func (g *game) sparOpen() {
 // sparShow opens a Sparring screen and starts that screen's fade.
 func (g *game) sparShow(modal sparModal) {
 	g.sparUI.modal, g.sparUI.openedAt = modal, g.sparUI.clock.now
+	// A server event can open the end screen after the menu fade has
+	// already passed for this frame. End it here, at the screen's actual
+	// opening, so the two menus are never drawn together.
+	g.menu.closing = false
 }
 
 // sparClose closes the Sparring screen that is open. The click that
