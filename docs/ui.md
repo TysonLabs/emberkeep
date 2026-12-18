@@ -575,9 +575,12 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   - The swing is a sector: 4.5 blocks from the body's middle, 65° to
     each side.
   - The shield slam is a straight strip from the body's middle, centred
-    on the way the character faces: 6 blocks long and 3 wide. That is
-    12 × 6 squares, with straight edges. It reads clearly apart from the
-    swing.
+    on the aim: 6 blocks long and 3 wide. That is 12 × 6 squares, with
+    straight edges. It reads clearly apart from the swing.
+  - Both shapes face the aim (#235): in fighting mode in third person
+    the point on the ground under the cursor, and in first person the
+    middle of the screen. The aimed slam's strip turns as the cursor
+    moves. A blow under way keeps the way it faced as it began.
 - In first person the near part of a shape is below the view or behind
   the action bar. A low wall of light on the edge is the next step if
   that proves too hard to read.
@@ -952,6 +955,12 @@ body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
   shows no hit either. A cancelled shield slam's wait is given back:
   its skill button is ready again at once. A roll after the hit changes
   nothing.
+- **Putting the weapon away or going down before the hit (#246).** The
+  same happens when the player leaves fighting mode, or goes down in
+  Sparring, before a blow's hit: the player's own game stops the blow
+  over `cancel.blend_ms` and shows no hit, a shield slam's wait is
+  given back, and the server tells the others (`BlowCancelled`), whose
+  games end that body's blow too. After the hit, the blow plays on.
 
 #### Marks
 
