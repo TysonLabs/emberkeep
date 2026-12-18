@@ -1,0 +1,46 @@
+{
+  "validator": {
+    "chain_123": "OK: 25 data files checked",
+    "broken_after_hit2": "OK: 25 data files checked"
+  },
+  "timeline_ms": {
+    "ready": 0,
+    "hit1_slash_down": 332,
+    "slash1_follow_through": 410,
+    "tip_dip_edge_turn": 565,
+    "hit2_slash_up": 832,
+    "slash2_follow_through": 910,
+    "spin_quarter_cw": 1010,
+    "spin_half_cw_wrap": 1100,
+    "spin_three_quarter_cw": 1210,
+    "spin_plant_coil": 1310,
+    "hit3_shield_finisher": 1410,
+    "finisher_hold_end_tp": 1470,
+    "finisher_hold_end_fp": 1510,
+    "chain_end": 1880,
+    "broken_after_hit2_end": 1160
+  },
+  "spin_direction": "Clockwise as seen from above (turning to the character's right, positive HipTwist and Twist: +18/+40 -> +180 [1ms hold wrap to -180] -> -82/-102 -> -8/-32 -> +18/+28 at slam hit).",
+  "first_person_checks": {
+    "frames": 113,
+    "fist_hidden_all_frames": true,
+    "max_fist_points_shown": 0,
+    "hit1_window_320_400_max_edge_deg": 3.19,
+    "hit1_at_333ms_edge_deg": 1.27,
+    "hit2_window_820_900_max_edge_deg": 7.4,
+    "hit2_at_833ms_edge_deg": 7.4,
+    "shield_hit3_on_screen_pct": 43.7,
+    "warning_banners_removed_in_review_video": true
+  },
+  "third_person_checks": {
+    "frames": 113,
+    "hit1_at_333ms_edge_deg": 10.71,
+    "hit2_at_833ms_edge_deg": 10.42,
+    "fist_hidden_behind_shield_at_slam": "Verified visually from both third-person 3/4 and straight-ahead front camera (GripTwistL=0, GripL=0, WristRollL=0; blue-and-gold shield face squarely forward)."
+  },
+  "broken_after_hit2_checks": {
+    "frames": 70,
+    "fist_hidden_all_frames": true,
+    "max_fist_points_shown": 0
+  }
+}
