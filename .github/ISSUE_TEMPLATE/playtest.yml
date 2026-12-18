@@ -11,8 +11,8 @@ body:
     id: version
     attributes:
       label: Version
-      description: At the bottom of the launcher, for example "Version 0.5.2".
-      placeholder: "0.5.2"
+      description: At the bottom of the launcher, for example "Version 0.5.3".
+      placeholder: "0.5.3"
     validations:
       required: true
   - type: dropdown

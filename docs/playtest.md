@@ -14,6 +14,15 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 0.5.3
+
+**Turn and swing.** In third person in fighting mode, hold the right mouse
+button to turn, then click the left button. Your hero swings at once, the
+way the camera looks, and does not run forward. Hold W to walk while you
+do it. Outside fighting mode, both buttons still run forward.
+
+0.5.3 plays with 0.5.2 players and servers.
+
 ## What to try in 0.5.2
 
 **Smoother fighting** (#235). All the timings are starting values that

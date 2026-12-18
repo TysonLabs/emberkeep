@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.5.3",
+    "date": "2026-12-17",
+    "title": "Turn and swing!",
+    "new": [],
+    "better": [
+      "In fighting mode, hold the right mouse button to turn and click the left mouse button to swing. Your hero swings the way the camera looks."
+    ],
+    "fixed": [
+      "Holding the right mouse button and clicking the left no longer runs you forward in fighting mode. Press W to walk."
+    ],
+    "grown_ups": "For grown-ups: 0.5.3 plays with 0.5.2 players and servers, so a server does not have to update."
+  },
+  {
     "version": "0.5.2",
     "date": "2026-12-17",
     "title": "Fighting feels smooth!",
