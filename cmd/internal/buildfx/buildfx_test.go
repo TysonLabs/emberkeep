@@ -86,6 +86,32 @@ func TestAPopHoldsItsChunksBackUntilItEnds(t *testing.T) {
 	}
 }
 
+// Two placements can land in the same chunk less than grow_ms apart (two
+// separate clicks at the game's 120 fps). The first placed block must keep
+// drawing after its own pop ends while the second still holds their old
+// chunk mesh, or it disappears for the rest of the second pop.
+func TestOverlappingPopsFinishTogether(t *testing.T) {
+	first := [][3]int{{40, 20, 40}}
+	second := [][3]int{{41, 20, 40}}
+	w := placed(append(append([][3]int(nil), first...), second...), world.Stone)
+	var p Pops
+	p.Add(w, first, 10, nil)
+	p.Add(w, second, 10.03, nil)
+	own := [3]int{40 / world.ChunkSize, 20 / world.ChunkSize, 40 / world.ChunkSize}
+	if now := p.Hold([][3]int{own}); len(now) != 0 {
+		t.Fatalf("the shared chunk was not held: %v", now)
+	}
+	if out := p.Release(10.06); len(out) != 0 || p.Len() != 2 {
+		t.Fatalf("when the first pop ended, Release gave %v and left %d pops; both must stay until the newer pop ends", out, p.Len())
+	}
+	if g := p.Geometry(10.06); g.VertexCount() != 2*6*6 {
+		t.Fatalf("while the newer pop held the old mesh, the two placed blocks drew %d corners, want %d", g.VertexCount(), 2*6*6)
+	}
+	if out := p.Release(10.09); len(out) != 1 || out[0] != own || p.Len() != 0 {
+		t.Fatalf("when both pops ended, Release gave %v and left %d pops, want %v and none", out, p.Len(), own)
+	}
+}
+
 func TestEndingThePopsGivesTheirChunksBackAtOnce(t *testing.T) {
 	cells := cube([3]int{40, 20, 40}, 1)
 	var p Pops

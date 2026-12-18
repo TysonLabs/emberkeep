@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/buildfx"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
@@ -160,6 +161,37 @@ func TestChangedChunksAreMeshedInTheBackground(t *testing.T) {
 	}
 	if s.again.stale {
 		t.Error("the next job's meshes would be dropped too")
+	}
+}
+
+// A changed chunk from the server can arrive during the player's own place
+// pop. Its background mesh already contains the placed block, so it must wait
+// for the pop to end or the block is drawn by both the chunk and the overlay.
+func TestAPlacePopHoldsBackgroundRemeshing(t *testing.T) {
+	w := new(world.World)
+	cell := [3]int{40, 20, 40}
+	w.Set(cell[0], cell[1], cell[2], world.Stone)
+	chunk := [3]int{cell[0] / world.ChunkSize, cell[1] / world.ChunkSize, cell[2] / world.ChunkSize}
+
+	var pops buildfx.Pops
+	if !pops.Add(w, [][3]int{cell}, 10, nil) {
+		t.Fatal("the place pop did not start")
+	}
+	s := &scene{where: map[[3]int]int{}, pops: &pops}
+	s.queue([][3]int{chunk})
+	s.start(w, 1)
+	if s.meshing() {
+		// Keep a failing version of this test from leaving its worker behind.
+		for range s.again.job {
+		}
+		s.again.job = nil
+		t.Fatal("a chunk covered by the pop started background meshing")
+	}
+	if s.waiting() != 0 {
+		t.Fatalf("the held chunk is still in the background queue: %v", s.again.waiting)
+	}
+	if got := pops.Release(10 + buildfx.GrowSeconds()); len(got) != 1 || got[0] != chunk {
+		t.Fatalf("when the pop ended it released %v, want %v", got, chunk)
 	}
 }
 

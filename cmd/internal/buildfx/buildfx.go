@@ -162,12 +162,52 @@ func (p *Pops) Hold(chunks [][3]int) [][3]int {
 }
 
 // Release ends the pops that are over at now, and gives the chunks held
-// back that no pop covers any more, in a fixed order: the caller meshes
-// them in the same frame, before it draws, so the placed blocks show in
-// the chunks as the pop stops drawing them.
+// back that no pop covers any more, in a fixed order. Pops sharing chunks
+// finish as a group, so an older placed block keeps drawing until their old
+// mesh can be released. The caller meshes released chunks in the same frame,
+// before it draws, so the placed blocks show in the chunks as the pops stop.
 func (p *Pops) Release(now float64) [][3]int {
 	grow := GrowSeconds()
-	p.pops = slices.DeleteFunc(p.pops, func(q *pop) bool { return now-q.start >= grow })
+	// Pops which share a chunk must finish together. The chunk they share
+	// still has the mesh from before either place: if an older pop stopped
+	// drawing while a newer one kept that mesh held, the older place would
+	// disappear until the newer pop ended. Keep every connected group while
+	// any pop in it is still growing; the older ones draw at whole scale.
+	keep := make([]bool, len(p.pops))
+	seen := make([]bool, len(p.pops))
+	for first := range p.pops {
+		if seen[first] {
+			continue
+		}
+		seen[first] = true
+		group := []int{first}
+		growing := false
+		for at := 0; at < len(group); at++ {
+			i := group[at]
+			if now-p.pops[i].start < grow {
+				growing = true
+			}
+			for j := range p.pops {
+				if seen[j] || !shareChunk(p.pops[i], p.pops[j]) {
+					continue
+				}
+				seen[j] = true
+				group = append(group, j)
+			}
+		}
+		if growing {
+			for _, i := range group {
+				keep[i] = true
+			}
+		}
+	}
+	live := p.pops[:0]
+	for i, q := range p.pops {
+		if keep[i] {
+			live = append(live, q)
+		}
+	}
+	p.pops = live
 	var out [][3]int
 	for c := range p.owed {
 		if !p.holds(c) {
@@ -184,6 +224,16 @@ func (p *Pops) Release(now float64) [][3]int {
 		return 0
 	})
 	return out
+}
+
+// shareChunk reports whether two pops keep any one chunk's old mesh.
+func shareChunk(a, b *pop) bool {
+	for c := range a.chunks {
+		if b.chunks[c] {
+			return true
+		}
+	}
+	return false
 }
 
 // End ends every pop at once, keeping the chunks they held back for the
