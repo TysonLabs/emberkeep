@@ -14,4 +14,6 @@ So the target is the open workshop: kids can place and shape pieces freely, and 
 
 Timing: Tyson said on 16 December 2026 that the current focus is combat and effects. HearthKeeper suggests treating the workshop as a later "living world" feature on the player's own land, so it does not compete with Sparring or the spring combat work.
 
-The engineering epic and its sub-issues are linked in `design/engineering_issues_index.md`.
+Later on 18 December 2026, Tyson added that it should be a full-freedom creation tool, and that what creatures do on the land can come later, after creation is fleshed out. So the full creative range is available from the start, and living on the land is parked.
+
+The engineering epic is [#247](https://github.com/TysonLabs/emberkeep/issues/247), with sub-issues #248 to #259; see `design/engineering_issues_index.md`.

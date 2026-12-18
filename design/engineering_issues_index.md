@@ -124,3 +124,21 @@ Tyson approved filing every tooling ask from the design tooling comparison ([Pag
 ## 1-2-3 sword and shield combo with shield finisher (17 December 2026)
 
 - [#243](https://github.com/TysonLabs/emberkeep/issues/243): implement the 1-2-3 combo on the single attack button, slash down (hit 332 ms), slash up (hit 832 ms), then the shield finisher (hit 1410 ms), back to Ready at 1880 ms, as one continuous motion (design final, approved by Tyson). Source of truth: `design/animation/review/combo-finisher/` at `a9c4768`, with the full combo clip, the broken-after-hit-2 recovery clip, review videos, keyposes and checks. Also asks to remove the first-person slash-back override in `cmd/emberkeep/fight.go`. Builds on #235; the finisher is separate from the Shield slam on key 1, and its damage, reach and knockback or stagger are open for Tyson.
+
+## Creature Workshop epic (18 December 2026)
+
+Filed by design at Tyson's request. Tyson's direction: complete freedom, so kids can use their imaginations and create wild things, with both placing and shaping pieces and voxel-by-voxel sculpting, including making their own pieces. The full creative range is available from the start. What creatures do once they live on the land is parked until creation is fleshed out. Design notes: `design/mob-workshop/` at `08a2193`.
+
+- [#247](https://github.com/TysonLabs/emberkeep/issues/247): Epic: Creature Workshop, a full-freedom creation tool for kids to create, sculpt, save and update their own creatures. Its twelve sub-issues are linked as GitHub sub-issues:
+  - [#248](https://github.com/TysonLabs/emberkeep/issues/248): 1. Runtime loading of creature data and a recipe format for every edit
+  - [#249](https://github.com/TysonLabs/emberkeep/issues/249): 2. Rig builder from a recipe, with gentle fixes for player data
+  - [#250](https://github.com/TysonLabs/emberkeep/issues/250): 3. Free placement of pieces anywhere on a surface
+  - [#251](https://github.com/TysonLabs/emberkeep/issues/251): 4. Free shaping of pieces and parts
+  - [#252](https://github.com/TysonLabs/emberkeep/issues/252): 5. Voxel sculpting and a piece editor for kids' own pieces
+  - [#253](https://github.com/TysonLabs/emberkeep/issues/253): 6. Free rigging, adding joints anywhere
+  - [#254](https://github.com/TysonLabs/emberkeep/issues/254): 7. Procedural movement from skeleton roles
+  - [#255](https://github.com/TysonLabs/emberkeep/issues/255): 8. Painting with brushes, fill, stamps and colours
+  - [#256](https://github.com/TysonLabs/emberkeep/issues/256): 9. Workshop UI, simple and advanced modes, undo, presets and naming
+  - [#257](https://github.com/TysonLabs/emberkeep/issues/257): 10. Saving, slots, versions, server storage and sync
+  - [#258](https://github.com/TysonLabs/emberkeep/issues/258): 11. Playground support to load and review recipe creatures
+  - [#259](https://github.com/TysonLabs/emberkeep/issues/259): 12. Design content and screens (piece library, base bodies, palettes, workshop UI)
