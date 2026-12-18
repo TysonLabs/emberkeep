@@ -47,19 +47,6 @@ func usable(size int) int {
 	return size
 }
 
-// each calls do for every cell of the group that holds a cell.
-func each(cell [3]int, size int, do func(x, y, z int)) {
-	size = usable(size)
-	lo := Group(cell, size)
-	for y := lo[1]; y < lo[1]+size; y++ {
-		for z := lo[2]; z < lo[2]+size; z++ {
-			for x := lo[0]; x < lo[0]+size; x++ {
-				do(x, y, z)
-			}
-		}
-	}
-}
-
 // May says whether the block at (x, y, z) may be changed: whether it is on
 // the player's own land, and not part of a road. A nil May allows all.
 type May func(x, y, z int) bool
@@ -71,16 +58,8 @@ func Break(w *world.World, cell [3]int, size int) Edit { return BreakIf(w, cell,
 
 // BreakIf is Break for the blocks that may be changed. The others are left.
 func BreakIf(w *world.World, cell [3]int, size int, may May) Edit {
-	var changed [][3]int
-	each(cell, size, func(x, y, z int) {
-		if !may.allows(x, y, z) {
-			return
-		}
-		if b := w.At(x, y, z); b != world.Air && b != world.Water && w.Set(x, y, z, world.Air) {
-			changed = append(changed, [3]int{x, y, z})
-		}
-	})
-	return result(changed)
+	size = usable(size)
+	return PlanBreak(w, Group(cell, size), size, may).Do(w, world.Air)
 }
 
 // Placeable reports whether a block type can be placed by a player.
@@ -99,32 +78,8 @@ func Place(w *world.World, cell [3]int, size int, b world.BlockID, keepOut ...Bo
 // PlaceIf is Place for the cells that may be changed. The others are left
 // empty, so a group placed across a border is cut at the border.
 func PlaceIf(w *world.World, cell [3]int, size int, b world.BlockID, may May, keepOut ...Box) Edit {
-	if !Placeable(b) {
-		return Edit{}
-	}
-	var fill [][3]int
-	blocked := false
-	each(cell, size, func(x, y, z int) {
-		if !world.InWorld(x, y, z) || !may.allows(x, y, z) {
-			return
-		}
-		if at := w.At(x, y, z); at != world.Air && at != world.Water {
-			return
-		}
-		for _, k := range keepOut {
-			if overlaps(k, x, y, z) {
-				blocked = true
-			}
-		}
-		fill = append(fill, [3]int{x, y, z})
-	})
-	if blocked {
-		return Edit{}
-	}
-	for _, c := range fill {
-		w.Set(c[0], c[1], c[2], b)
-	}
-	return result(fill)
+	size = usable(size)
+	return PlanPlace(w, Group(cell, size), size, b, may, keepOut...).Do(w, b)
 }
 
 // overlaps reports whether a box shares any space with a cell. Touching

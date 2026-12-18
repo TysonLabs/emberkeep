@@ -65,7 +65,7 @@ func (g *game) changeMode() {
 		g.target = target{} // nothing is aimed at to build on
 	}
 	g.taps = [2]view.Tap{}
-	g.repeat = 0
+	g.hold = [2]holdRepeat{}
 	g.chain.Clear() // a press kept in fighting mode is dropped when it is left
 	g.stepping.Stop()
 	g.changingMode = true
@@ -79,7 +79,7 @@ func (g *game) modeButtons(left, right bool) (bool, bool) {
 		return left, right
 	}
 	g.taps = [2]view.Tap{}
-	g.repeat = 0
+	g.hold = [2]holdRepeat{}
 	if !left && !right {
 		g.changingMode = false
 	}

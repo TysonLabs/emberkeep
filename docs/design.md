@@ -1006,6 +1006,18 @@ Sizes and tools:
 - Blocks are 0.5 m, so a player is about 3 blocks tall. Doors are 3 blocks
   high and 2 wide; 4 high for a grand one.
 - Tools place or dig a 2×2×2 group at a time by default, so building is not slow.
+  R changes the brush to 4×4×4, 1 block, and back (#280: 2 stays the default).
+- The brush is anchored to the face the player aims at, not to a world grid
+  (#280). A place grows out from that face; a break digs into it from the
+  aimed block. Across the face the brush is centred on the aimed block; a
+  brush of 2 or 4 has no middle block, so it leans to the side of the aimed
+  block the aim crossed (exactly half way leans to the higher side). A
+  preview shows exactly what the next break and place change, in danger
+  orange where it would be refused (see "Build mode aim and preview" in
+  `ui.md`).
+- Building aims from the middle of the screen in first and third person.
+  A press acts at once and a held button repeats 5 times a second. Chipping
+  lasts while C is held.
 - A player can edit their own hexagon only (see "The land"). Dungeon blocks
   cannot be built on or broken, so players cannot dig around a fight.
   Hits carve only the top 2/8 of a dungeon's floor, and never its paths,

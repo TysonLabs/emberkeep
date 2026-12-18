@@ -80,7 +80,7 @@ func title(name string) string {
 
 // drawBuildBar draws the build bar: the mode, the keys that matter to it,
 // and a slot for each block with the chosen one marked. brush is the size
-// of the brush, or 0 while chipping.
+// of the brush, or 0 while C is held for chipping.
 func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 	k := s.hud
 	p := planBar(len(blocks), k.W(), k.H())
@@ -105,7 +105,7 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 		note("C", line)
 	} else {
 		note("R", fmt.Sprintf("brush %d", brush))
-		note("C", "chip")
+		note("C", "hold to chip")
 	}
 
 	for i, b := range blocks {
@@ -163,21 +163,7 @@ func (g *game) pointerFree(captured bool) bool {
 	return g.third && !g.flying && !captured && !g.inMenu()
 }
 
-// barClick takes the clicks of a frame in third person. A click that began
-// on the build bar is for the bar, not the world: a left click picks the
-// slot, and neither click digs or places. It gives what is left for the
-// world.
-func (g *game) barClick(dig, place bool) (bool, bool) {
-	if g.onSlot == 0 || !(dig || place) {
-		return dig, place
-	}
-	if dig {
-		g.slot = g.onSlot - 1
-	}
-	return false, false
-}
-
-// fightBarClick is barClick for the fighting bar: a left click that began
+// fightBarClick takes the clicks of a frame on the fighting bar: a left click that began
 // on a skill's slot aims that skill, as its number key does, and never
 // swings; a right click there puts nothing away. A click on the basic
 // attack's slot or the dodge's does nothing. See issue #81.

@@ -438,9 +438,18 @@ dependency. The client calls them.
   same way the camera does. Water is looked through. Leaves are not.
 - `view.ScreenRay` gives the line of sight through any point on the screen,
   for aiming with the cursor.
-- Edits work on groups: cubes of 1, 2 or 4 blocks a side, lined up on a grid
-  from the world's origin (`build.Group`). Two edits side by side never
-  overlap or leave a gap.
+- The server edits groups: cubes of 1, 2 or 4 blocks a side, lined up on a
+  grid from the world's origin (`build.Group`), as `proto.Place` and
+  `proto.Break` ask.
+- The player's brush is not on that grid (#280). `build.PlaceCorner` and
+  `build.BreakCorner` anchor it to the aimed face (`view.PickPoint` gives
+  the point on it). `build.PlanPlace` and `build.PlanBreak` work out the
+  cells an edit changes and those it may not (`build.Plan`); the client
+  draws that plan as the preview and carries out the same plan as the edit.
+  It asks the server for the brush as the grid cubes `build.Cubes` splits it
+  into, so the server's world comes out the same. The server sends each
+  changed chunk once while it is still waiting to go (`sendChunk`), however
+  many of those cubes changed it.
 - `build.Break` turns a group to air and leaves water alone.
 - `build.Place` fills the empty cells of a group and keeps blocks already
   there. Water counts as empty. It changes nothing if any cell it would fill
@@ -453,12 +462,16 @@ dependency. The client calls them.
 
 In the client:
 
-- In first person and when flying, the line of sight through the middle of
-  the screen aims. A held mouse button edits again every 0.22 s.
-- In third person the cursor aims, and only a click edits (`view.Tap`): a
-  press held longer than 0.3 s, or dragged more than 6 pixels, turns the view
-  and does nothing else. The click acts on what the cursor aimed at before
-  the press hid it. The cursor returns to where it was.
+- In build mode the line of sight through the middle of the screen aims, in
+  every view; in third person the mouse is captured for it. A press edits at
+  once and a held button edits again every 0.2 s, on a timer that keeps its
+  remainder (`holdRepeat`). Presses are read as events: the library's
+  `IsMouseButtonPressed`, and on macOS also an AppKit event monitor
+  (`clicks_darwin.go`), because there a click pressed and let go between two
+  frames is otherwise lost.
+- In third person in fighting mode the cursor aims, and only a click acts
+  (`view.Tap`): a press held longer than 0.3 s, or dragged more than 6
+  pixels, turns the view and does nothing else.
 - Reach is 12 blocks from the eye to the nearest part of the block
   (`view.Near`), also in third person, where the line starts at the camera.
 - The body's box is passed to `build.Place` as a keep-out box.

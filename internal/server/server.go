@@ -372,11 +372,34 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		ev := proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])}
 		for _, o := range s.players {
 			if o.here && o.in == proto.Land {
-				o.out = append(o.out, ev)
+				o.out = sendChunk(o.out, ev)
 			}
 		}
 	}
 	return e.Changed
+}
+
+// mergeBack is how far back sendChunk looks for the same chunk.
+const mergeBack = 64
+
+// sendChunk adds a changed chunk to what a player is to be told. When the
+// same chunk is already waiting in the run of chunks at the end, that one
+// is given the new bytes instead, so a game that asks for one edit as
+// several grid cubes (a brush off the grid, #280) is sent each chunk once,
+// as it is after all of them. Only the run at the end is looked at: any
+// other event before it, such as Entered for another world, ends the look.
+func sendChunk(out []proto.Event, ev proto.Chunk) []proto.Event {
+	for i := len(out) - 1; i >= 0 && i >= len(out)-mergeBack; i-- {
+		c, ok := out[i].(proto.Chunk)
+		if !ok {
+			break
+		}
+		if c.At == ev.At {
+			out[i] = ev
+			return out
+		}
+	}
+	return append(out, ev)
 }
 
 // resend gives a player the chunks that a group of blocks is in, as they

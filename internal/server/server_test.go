@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -499,5 +500,51 @@ func TestResendIncludesChunksWhoseFacesMayChange(t *testing.T) {
 		if !got[c] {
 			t.Errorf("chunk %v was not resent", c)
 		}
+	}
+}
+
+// A brush off the grid comes as several grid cubes, one edit (#280). Each
+// chunk they change is sent once, as it is after all of them.
+func TestABrushAskedAsCubesSendsEachChunkOnce(t *testing.T) {
+	s := newServer(t, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	ann.hear()
+	bob.hear()
+	at := own(s, 1)
+	at[0], at[1], at[2] = at[0]|1, (at[1]+3)|1, at[2]|1
+	for _, c := range build.Cubes(at, 2) { // 8 cubes of 1: at is odd on every axis
+		s.Handle(1, proto.Place{Cell: c.Cell, Size: c.Size, Block: world.Brick})
+	}
+	events := s.Events(2)
+	chunks := map[[3]int]int{}
+	for _, e := range events {
+		if c, ok := e.(proto.Chunk); ok {
+			chunks[c.At]++
+		}
+	}
+	for c, n := range chunks {
+		if n != 1 {
+			t.Errorf("chunk %v was sent %d times", c, n)
+		}
+	}
+	bob.take(events)
+	if !bob.world.Same(s.World()) || bob.world.At(at[0]+1, at[1]+1, at[2]+1) != world.Brick {
+		t.Error("Bob's copy is not the server's after the brush")
+	}
+	ann.hear()
+}
+
+func TestSendChunkLooksOnlyAtTheRunAtTheEnd(t *testing.T) {
+	a := proto.Chunk{At: [3]int{1, 2, 3}, Data: []byte{1}}
+	out := []proto.Event{a, proto.Entered{World: proto.Grounds}, proto.Chunk{At: [3]int{4, 5, 6}}}
+	// The same chunk before another event is a chunk of another world: kept.
+	out = sendChunk(out, proto.Chunk{At: a.At, Data: []byte{2}})
+	if len(out) != 4 || out[0].(proto.Chunk).Data[0] != 1 || out[3].(proto.Chunk).Data[0] != 2 {
+		t.Fatalf("a chunk before Entered was merged: %#v", out)
+	}
+	// In the run at the end: given the new bytes in its place.
+	out = sendChunk(out, proto.Chunk{At: a.At, Data: []byte{3}})
+	if len(out) != 4 || out[3].(proto.Chunk).Data[0] != 3 {
+		t.Errorf("the chunk at the end was not given the new bytes: %#v", out)
 	}
 }
