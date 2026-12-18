@@ -548,3 +548,49 @@ func TestSendChunkLooksOnlyAtTheRunAtTheEnd(t *testing.T) {
 		t.Errorf("the chunk at the end was not given the new bytes: %#v", out)
 	}
 }
+
+func TestSendChunkSearchesTheWholeTrailingRun(t *testing.T) {
+	a := proto.Chunk{At: [3]int{1, 2, 3}, Data: []byte{1}}
+	// The whole run is searched. A busy multiplayer flush can hold more
+	// than 64 distinct chunks between two changes to the same one.
+	out := []proto.Event{a}
+	for i := 0; i < 65; i++ {
+		out = append(out, proto.Chunk{At: [3]int{i + 10, 2, 3}})
+	}
+	out = sendChunk(out, proto.Chunk{At: a.At, Data: []byte{4}})
+	if len(out) != 66 || out[0].(proto.Chunk).Data[0] != 4 {
+		t.Errorf("a chunk early in the trailing run was not merged: %#v", out)
+	}
+}
+
+func TestARefusedBrushSendsEachCorrectionChunkOnce(t *testing.T) {
+	s := newServer(t, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	ann.hear()
+	bob.hear()
+
+	// Ann's off-grid brush is sent as eight one-cell requests. Bob's latest
+	// server position covers all eight, as can happen before Ann receives
+	// Bob's movement, so every request is refused and resends its chunk.
+	at := own(s, ann.who)
+	at[0], at[1], at[2] = at[0]|1, (at[1]+3)|1, at[2]|1
+	s.at(bob.who).pos = [3]float64{float64(at[0] + 1), float64(at[1]), float64(at[2] + 1)}
+	for _, c := range build.Cubes(at, 2) {
+		s.Handle(ann.who, proto.Place{Cell: c.Cell, Size: c.Size, Block: world.Brick})
+	}
+
+	chunks := map[[3]int]int{}
+	for _, e := range s.Events(ann.who) {
+		if c, ok := e.(proto.Chunk); ok {
+			chunks[c.At]++
+		}
+	}
+	if len(chunks) == 0 {
+		t.Fatal("the refused brush sent no correction chunks")
+	}
+	for c, n := range chunks {
+		if n != 1 {
+			t.Errorf("correction chunk %v was sent %d times", c, n)
+		}
+	}
+}

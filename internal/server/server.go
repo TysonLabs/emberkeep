@@ -379,9 +379,6 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	return e.Changed
 }
 
-// mergeBack is how far back sendChunk looks for the same chunk.
-const mergeBack = 64
-
 // sendChunk adds a changed chunk to what a player is to be told. When the
 // same chunk is already waiting in the run of chunks at the end, that one
 // is given the new bytes instead, so a game that asks for one edit as
@@ -389,7 +386,7 @@ const mergeBack = 64
 // as it is after all of them. Only the run at the end is looked at: any
 // other event before it, such as Entered for another world, ends the look.
 func sendChunk(out []proto.Event, ev proto.Chunk) []proto.Event {
-	for i := len(out) - 1; i >= 0 && i >= len(out)-mergeBack; i-- {
+	for i := len(out) - 1; i >= 0; i-- {
 		c, ok := out[i].(proto.Chunk)
 		if !ok {
 			break
@@ -416,7 +413,7 @@ func (s *Server) resend(p *player, cell [3]int, size int) {
 			return
 		}
 		seen[c] = true
-		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
+		p.out = sendChunk(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 	}
 	for y := low[1]; y < low[1]+size; y++ {
 		for z := low[2]; z < low[2]+size; z++ {
