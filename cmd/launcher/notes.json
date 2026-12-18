@@ -1,5 +1,24 @@
 [
   {
+    "version": "0.6.2",
+    "date": "2026-12-18",
+    "title": "Build where you look!",
+    "new": [
+      "Building in third person works like first person now. Move the mouse to look, aim with the small mark in the middle, and click to build.",
+      "Hold the button to keep building or breaking, 5 blocks a second.",
+      "See what will change before you click: a see-through block shows where it goes. It turns orange when you cannot build there.",
+      "Your hero swings an arm when you build or break. Breaking throws a few little bits, and new blocks pop in."
+    ],
+    "better": [
+      "Big brushes grow out from the side of the block you point at, so blocks go where you aim.",
+      "Hold C to chip, and let go to break the normal way again."
+    ],
+    "fixed": [
+      "No more missed clicks, even quick taps."
+    ],
+    "grown_ups": "For grown-ups: 0.6.2 plays with 0.6.1 players and servers. Please update your server too: a 0.6.2 server sends big brush builds to players using less network. An older server still works. With Reduced motion on, new blocks do not pop."
+  },
+  {
     "version": "0.6.1",
     "date": "2026-12-18",
     "title": "Relax, then swing!",
