@@ -112,7 +112,7 @@ func (g *game) closeMenu() {
 // also a blow or a block.
 func (g *game) settle() {
 	g.taps = [2]view.Tap{}
-	g.repeat = 0
+	g.hold = [2]holdRepeat{}
 	g.changingMode = true
 }
 

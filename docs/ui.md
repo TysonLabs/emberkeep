@@ -318,7 +318,8 @@ Build order, as given:
 - Each mode has its own code and its own settings: a change to one does
   not touch the other.
 - **The build bar takes the pointer** (issue #81). While the pointer is
-  free (third person, on foot, no button held, no menu), a slot under it
+  free (third person, on foot, no menu; in build mode only after Tab frees
+  the mouse, see "Build mode aim and preview"), a slot under it
   looks hovered: its body 10% lighter and a 1 px gold edge. A left click on
   a slot picks it, as its number key does. A click that begins on a slot
   never breaks or places a block, and the world is not aimed at while the
@@ -354,6 +355,37 @@ Build order, as given:
   shake: its edge turns `danger` for the 150 ms. No text is shown.
   Pressing the skill that is aimed still puts it away. The game has no
   sound yet; the soft "thunk" design asked for comes with UI sound.
+
+**Build mode aim and preview** (#280, design decisions approved by Tyson
+on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
+`edit`), `buildinput.go`, `preview.go`, `internal/build/brush.go`.
+
+- **Build mode aims from the middle of the screen in every view.** In
+  third person the mouse is captured, as in first person: it turns the
+  character and the camera together, and A and D run to the side. Fighting
+  mode keeps its free cursor. B into build mode captures the mouse; Tab
+  frees it and captures it again; a menu frees it.
+- **The reticule** is the first-person one at the middle of the screen: a
+  light cross with a dark edge and a gap in the middle.
+- **A press acts at once**, and a held button acts again every 0.2 s (5 a
+  second), for breaking and placing alike. The rate is the same at any
+  frame rate. A click that is pressed and let go within one frame still
+  acts once. A press held across a mode change or a menu does nothing.
+- **Chipping lasts while C is held.** The build bar's first line shows
+  `[C] hold to chip`, and while C is held, `[C] chipping: left mouse knocks
+  pieces off` (or `[C] chipping` where the bar is narrow) in place of the
+  brush.
+- **The preview** shows what the next break and the next place change,
+  exactly: the edit and the preview are worked out by the same function.
+  - A break: a frame round the outside of the blocks it takes, a light line
+    with a dark line just inside.
+  - A place: a faint ghost of the cells it fills, in the chosen block's
+    colour (35% fill, a lighter edge).
+  - Refused, in danger orange `#FF5A1F`: a place into anyone's body (the
+    whole ghost), cells that are not the player's own land or are on a road,
+    and an aimed block up to 2 m past reach (the whole preview).
+  - Nothing shows while C is held, in fighting mode, or with nothing aimed at.
+  - The preview stays on while a button is held.
 
 **The fighting bar (action bar v2, #162).** Approved by Tyson on 16
 December 2026; the full spec is `design/ui/action_bar_v2.md` on the
@@ -1696,7 +1728,8 @@ Not chosen: see "Open decisions".
 
 | Screen | Today | Where in the code |
 |---|---|---|
-| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
+| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, hold C to chip, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
+| Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
 | Fighting bar | Action bar v2: Swing, Shield slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |

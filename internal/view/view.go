@@ -112,25 +112,33 @@ func Reach(w *world.World, from, dir [3]float64, length float64) float64 {
 // inside a block, when it leaves the world first, or when an argument is not
 // a finite number.
 func Pick(w *world.World, from, dir [3]float64, length float64) (hit, before [3]int, ok bool) {
+	hit, before, _, ok = PickPoint(w, from, dir, length)
+	return hit, before, ok
+}
+
+// PickPoint is Pick, and also gives the point where the line enters the hit
+// block: a point on the face between before and hit (#280).
+func PickPoint(w *world.World, from, dir [3]float64, length float64) (hit, before [3]int, at [3]float64, ok bool) {
 	if !finite(from[0], from[1], from[2], dir[0], dir[1], dir[2], length) {
-		return hit, before, false
+		return hit, before, at, false
 	}
 	before = cellOf(from)
 	if !world.InWorld(before[0], before[1], before[2]) || pickable(w, before) {
-		return hit, before, false
+		return hit, before, at, false
 	}
-	cells(from, dir, length, func(c [3]int, at float64) bool {
+	cells(from, dir, length, func(c [3]int, d float64) bool {
 		if !world.InWorld(c[0], c[1], c[2]) {
 			return false
 		}
 		if pickable(w, c) {
 			hit, ok = c, true
+			at = [3]float64{from[0] + dir[0]*d, from[1] + dir[1]*d, from[2] + dir[2]*d}
 			return false
 		}
 		before = c
 		return true
 	})
-	return hit, before, ok
+	return hit, before, at, ok
 }
 
 func pickable(w *world.World, c [3]int) bool {

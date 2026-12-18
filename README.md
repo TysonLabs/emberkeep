@@ -57,6 +57,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-export-models FOLDER` | Write the built-in characters as `.vox` files for a voxel editor, and exit |
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
+| `-brush N`, `-point X,Y` | With `-demo`: the brush size (1, 2 or 4) and the point of the screen (from -1 to 1 each; `0,0` is the middle) the build preview shows |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
 | `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges` or `settings` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, or one of the other panes |
@@ -87,10 +88,11 @@ and your hexagon, and cross ponds on plank bridges.
 | V | Switch between first person and third person. The view is kept as the Camera view setting, so the next game starts in it | |
 | F | Start flying | Drop back into your body where the camera is |
 | Mouse | Look | Look |
-| Left mouse button | Break blocks. Hold to keep breaking. In fighting mode: swing, or use the skill that is aimed | Break blocks |
-| Right mouse button | Place blocks. Hold to keep placing. In fighting mode: cancel the skill that is aimed | Place blocks |
+| Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing, or use the skill that is aimed | Break blocks |
+| Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed | Place blocks |
+| Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam | Pick the block to place |
-| Click a slot of the build bar | Pick that block (third person) | |
+| Click a slot of the build bar | Pick that block (third person, with the mouse freed by Tab in build mode) | |
 | R | Change the brush size | The same |
 | B | Change between build mode and fighting mode | The same |
 | T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run | The same |
@@ -109,32 +111,41 @@ While flying you can see your character standing where you left it.
 
 ### Third-person controls
 
-In third person the mouse works as it does in most online role-playing games.
-The cursor is free until you hold a mouse button.
+In build mode, third person aims as first person does: the mouse is
+captured, a reticule marks the middle of the screen, and that is where you
+aim. Moving the mouse turns your character and the camera together. The
+left button breaks and the right button places, at once on the press, and
+holding a button repeats 5 times a second. A and D run to the side. Tab
+frees the mouse, for example to click a slot of the build bar; with the
+mouse free, nothing in the world is aimed at.
+
+In fighting mode the mouse works as it does in most online role-playing
+games. The cursor is free until you hold a mouse button.
 
 | Input | Action |
 |---|---|
-| Hold right mouse button | The mouse turns your character, and the camera with it |
-| Hold left mouse button | The mouse turns only the camera, round your character |
-| Hold both mouse buttons | Run forward. Not in fighting mode: see the next row |
+| Hold right mouse button | Fighting mode: the mouse turns your character, and the camera with it |
+| Hold left mouse button | Fighting mode: the mouse turns only the camera, round your character |
 | In fighting mode, hold the right mouse button and press the left | Swing, or use the skill that is aimed, at once. Your character turns with the camera and attacks the way it looks |
 | W S | Walk forward and back |
-| A D | Turn. While the right mouse button is held, run to the side |
+| A D | Turn. While the right mouse button is held, and in build mode, run to the side |
 | Q E | Run to the side |
 | Left Shift | Dodge roll |
-| Click the left mouse button | Break the blocks under the cursor. In fighting mode: swing, or use the skill that is aimed |
-| Click the right mouse button | Place blocks against the blocks under the cursor. In fighting mode: cancel the skill that is aimed |
+| Left mouse button | Build mode: break the blocks at the reticule; hold to keep breaking. Fighting mode: click to swing, or use the skill that is aimed |
+| Right mouse button | Build mode: place blocks against the blocks at the reticule; hold to keep placing. Fighting mode: click to cancel the skill that is aimed |
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam |
-| Click a slot of the build bar | Pick that block. The click breaks and places nothing |
+| Click a slot of the build bar | With the mouse freed by Tab: pick that block. The click breaks and places nothing |
 | Click a skill on the fighting bar | Aim that skill, as its number key does. The click does not swing |
 | R | Change the brush size |
-| B | Change between build mode and fighting mode |
+| Hold C | Chip instead of breaking whole blocks |
+| Tab | Build mode: free or capture the mouse |
+| B | Change between build mode and fighting mode. Going into build mode captures the mouse |
 | T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run |
 | Space, Left Ctrl, V, F, Esc | As on foot in first person |
 
-After you look round with the left button, the camera stays where you put
-it, also while you walk. Press the right button to turn your character to
-where the camera looks.
+In fighting mode, after you look round with the left button, the camera
+stays where you put it, also while you walk. Press the right button to turn
+your character to where the camera looks.
 
 Movement is quick, in the style of an action game. In third
 person your character turns to the way you move and runs there at full
@@ -255,9 +266,9 @@ The world is made of cubes and stays that way. Three things make it richer.
   ground, sculpted from the same small voxels as the character. You walk
   through them.
 - **Chipping.** Every block is a grid of small cubes, 8 along each side,
-  about 6 cm each. Press C, then use the left mouse button: each hit knocks
+  about 6 cm each. Hold C and use the left mouse button: each hit knocks
   a ball-shaped piece out of what you aim at, and further hits dig deeper. A
-  block with nothing left is gone. Press C again to break whole blocks.
+  block with nothing left is gone. Let go of C to break whole blocks again.
 
 ![A chipped wall and chipped ground in sunlight, and a view from a tree top](docs/images/world-chips.png)
 
@@ -267,20 +278,25 @@ The sun does not move yet.
 
 ### Building
 
-- A frame shows the blocks you aim at. In first person you aim with the
-  middle of the screen. In third person you aim with the cursor.
+- You aim with the middle of the screen, in first and third person.
+- A preview shows what the next edit changes. A frame shows the blocks a
+  break takes, and a faint ghost in the colour of the chosen block shows the
+  blocks a place fills. What would be refused, because it is in someone's
+  way, not on your land, or out of reach, shows in orange.
 - You can reach blocks up to 6 m from your eyes.
 - The brush is a cube of blocks. It starts at 2 blocks a side, which is 1 m.
   Press R for 4 blocks, 1 block, and back to 2.
-- Brush cubes line up on a grid, so walls and floors fit together.
+- A place grows out from the face you aim at. A break digs into the face
+  from the block you aim at. Across the face the brush is centred on that
+  block; for 2 and 4, it leans to the side of the block you aim at.
 - Placing fills the empty part of a cube and keeps the blocks already there.
-  You cannot place blocks where you stand.
-- In third person a short click breaks or places. A press that you hold or
-  drag only turns the view.
+  You cannot place blocks where anyone stands.
+- A press breaks or places at once. Holding the button repeats 5 times a
+  second.
 - The build bar, at the bottom of the screen, holds planks, brick, stone,
   dirt, grass, sand, log and leaves. Each slot shows its key and its name,
   and the chosen block has a gold outline. The line above the slots shows
-  the brush size, or that you are chipping. Blocks are unlimited for now.
+  the brush size, or that you are chipping while C is held. Blocks are unlimited for now.
 - Building starts when the whole land has loaded, a second or two after
   the start.
 

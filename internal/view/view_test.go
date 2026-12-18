@@ -230,6 +230,28 @@ func TestPickFindsTheBlockAndTheCellBeforeIt(t *testing.T) {
 	}
 }
 
+func TestPickPointIsOnTheHitFace(t *testing.T) {
+	w := &world.World{}
+	w.Set(70, 20, 64, world.Stone)
+	d := [3]float64{3, -0.5, 0.25}
+	n := math.Sqrt(d[0]*d[0] + d[1]*d[1] + d[2]*d[2])
+	dir := [3]float64{d[0] / n, d[1] / n, d[2] / n}
+	from := [3]float64{64.2, 21.4, 64.1}
+	hit, before, at, ok := PickPoint(w, from, dir, 12)
+	if !ok || hit != [3]int{70, 20, 64} || before != [3]int{69, 20, 64} {
+		t.Fatalf("hit %v before %v ok %v", hit, before, ok)
+	}
+	// On the west face of the block, at x 70, and inside the face.
+	if math.Abs(at[0]-70) > 1e-9 || at[1] < 20 || at[1] > 21 || at[2] < 64 || at[2] > 65 {
+		t.Errorf("the point %v is not on the hit face", at)
+	}
+	// On the line.
+	k := (at[0] - from[0]) / dir[0]
+	if math.Abs(from[1]+dir[1]*k-at[1]) > 1e-9 || math.Abs(from[2]+dir[2]*k-at[2]) > 1e-9 {
+		t.Errorf("the point %v is not on the line", at)
+	}
+}
+
 func TestPickHasALimitedReach(t *testing.T) {
 	w := &world.World{}
 	w.Set(70, 20, 64, world.Stone) // its near face is 5.5 away

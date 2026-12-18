@@ -428,8 +428,9 @@ func upload(m *mesh.Mesh) rl.Mesh {
 // who is the character to show, or nil for none. reticule marks the middle
 // of the screen, which is where the camera is aimed.
 //
-// mark, when not nil, is a group of blocks to outline: the one being aimed at.
-func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, reticule bool, mark *outline) {
+// mark, when not nil, is the build preview: what a break and a place at the
+// block aimed at will change (preview.go).
+func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, reticule bool, mark *preview) {
 	f := airFog
 	if underwater {
 		f = waterFog
@@ -626,25 +627,4 @@ func drawReticule(cx, cy int32) {
 	bar(cx+gap, cy-thick/2, arm, thick)     // right
 	bar(cx-thick/2, cy-gap-arm, thick, arm) // top
 	bar(cx-thick/2, cy+gap, thick, arm)     // bottom
-}
-
-// outline is a cube of blocks to draw a frame round: its lowest corner and
-// its size in blocks.
-type outline struct {
-	min  [3]int
-	size int
-}
-
-// draw frames the cube with a dark line and a light line just outside it, so
-// it shows on both pale and dark blocks.
-func (o *outline) draw() {
-	half := float32(o.size) / 2
-	centre := rl.NewVector3(float32(o.min[0])+half, float32(o.min[1])+half, float32(o.min[2])+half)
-	for _, line := range []struct {
-		grow  float32
-		color rl.Color
-	}{{0.02, rl.NewColor(0, 0, 0, 255)}, {0.06, rl.NewColor(255, 255, 255, 255)}} {
-		side := float32(o.size) + line.grow
-		rl.DrawCubeWiresV(centre, rl.NewVector3(side, side, side), line.color)
-	}
 }

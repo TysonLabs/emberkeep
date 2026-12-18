@@ -45,7 +45,7 @@ func TestTheModeChanges(t *testing.T) {
 	if g.mode != fighting || g.target.ok {
 		t.Fatalf("mode %v, and a block is still aimed at: %v", g.mode, g.target.ok)
 	}
-	if g.mark(false) != nil {
+	if g.preview() != nil {
 		t.Error("a block is framed in fighting mode")
 	}
 	// Back on the player's own land, with a skill put away.
@@ -73,12 +73,12 @@ func TestTheModeChanges(t *testing.T) {
 
 func TestTheModeChangeWaitsForHeldButtonsToBeReleased(t *testing.T) {
 	g := fighter()
-	g.repeat = 1
+	g.hold[0] = holdRepeat{held: true, wait: 0.1}
 	g.changeMode()
 	if left, right := g.modeButtons(true, false); left || right {
 		t.Fatal("the button held across the mode change was accepted")
 	}
-	if g.repeat != 0 {
+	if g.hold != [2]holdRepeat{} {
 		t.Error("a held build action can still repeat after the mode change")
 	}
 	if left, right := g.modeButtons(false, false); left || right {
