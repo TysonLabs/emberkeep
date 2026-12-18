@@ -433,7 +433,37 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   kit's one radius, 6 px. Kit part: `Notice`.
 - Small text on the HUD that lies over the world, such as "Dodge", has a
   thin dark outline so it reads over bright ground.
-- **Not built:** the small map at the top right (see issue #68).
+- **Small map** (issue #165, decided on #68 and #79): a square at the top
+  right, 160 by 160 and 16 px from the top and right edges, in the kit's
+  panel frame, scaled with the UI scale (`cmd/emberkeep/smallmap.go`; the
+  picture is worked out in `cmd/internal/smallmap`).
+  - It shows on the land in fighting mode. It is hidden in build mode (the
+    HUD decision: build mode shows only building things), with the game
+    menu open, on the way between two worlds and in the training grounds.
+    Dungeons will hide it too.
+  - North is up: the top of the map is the north edge of the world (low
+    z), and east (high x) is to the right, so the map turns the way the
+    view does.
+  - It is drawn from the real blocks: one pixel for each column, 128
+    blocks across (64 m), coloured by the top face of the column's top
+    block (the block's average colour, as debris uses). Leaves and trunks
+    are looked through, as the land border's posts do
+    (`smallmap.Skipped`). A column a step above the one north of it is a
+    little lighter, and below a little darker, so hills and walls show;
+    water is flat. Where there is no ground the panel shows through.
+  - In the middle, the player's arrow (`gold`, `ground` edge) turns with
+    the player. The player's own hearth is an `ember` diamond, and each
+    other player a `cream` dot, no names. Beyond the edge, the hearth and
+    each friend are a pointed mark on the rim, in their colour, on the line
+    from the player towards them and pointing that way.
+  - The picture is not rebuilt every frame. The top of each column is kept,
+    a chunk column at a time, and forgotten when a chunk in it changes.
+    The picture is built again when the player moves to another column or
+    a chunk under it changes, at most every 0.1 s; it holds 8 columns more
+    on each side, so between builds it slides smoothly under the player.
+  - Not drawn yet: hexagon borders and roads over the blocks, friends'
+    names, a round map, zoom. The full-screen map (G3, "Map" below) is
+    still to build.
 
 ### Sparring
 
@@ -576,9 +606,12 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   - The swing is a sector: 4.5 blocks from the body's middle, 65° to
     each side.
   - The shield slam is a straight strip from the body's middle, centred
-    on the way the character faces: 6 blocks long and 3 wide. That is
-    12 × 6 squares, with straight edges. It reads clearly apart from the
-    swing.
+    on the aim: 6 blocks long and 3 wide. That is 12 × 6 squares, with
+    straight edges. It reads clearly apart from the swing.
+  - Both shapes face the aim (#235): in fighting mode in third person
+    the point on the ground under the cursor, and in first person the
+    middle of the screen. The aimed slam's strip turns as the cursor
+    moves. A blow under way keeps the way it faced as it began.
 - In first person the near part of a shape is below the view or behind
   the action bar. A low wall of light on the edge is the next step if
   that proves too hard to read.
@@ -954,6 +987,12 @@ body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
   shows no hit either. A cancelled shield slam's wait is given back:
   its skill button is ready again at once. A roll after the hit changes
   nothing.
+- **Putting the weapon away or going down before the hit (#246).** The
+  same happens when the player leaves fighting mode, or goes down in
+  Sparring, before a blow's hit: the player's own game stops the blow
+  over `cancel.blend_ms` and shows no hit, a shield slam's wait is
+  given back, and the server tells the others (`BlowCancelled`), whose
+  games end that body's blow too. After the hit, the blow plays on.
 
 #### Marks
 
@@ -1586,7 +1625,7 @@ Not chosen: see "Open decisions".
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
-| HUD | In fighting mode: the player's health at the bottom left of the fighting bar. During a Sparring run, the wave dots and clean-dodge counter. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go` |
+| HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right. During a Sparring run, the wave dots and clean-dodge counter. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
 | Sparring | The ring, "[T] Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |

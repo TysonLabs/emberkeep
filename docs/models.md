@@ -33,7 +33,8 @@ The export does not write over a character that is already in the folder.
 |---|---|
 | `model.json` | How the parts go together |
 | `hips.vox`, `torso.vox`, `head.vox` | The middle of the body |
-| `thigh.vox`, `shin.vox`, `upper_arm.vox`, `forearm.vox` | The right-hand limbs. The game mirrors them for the left |
+| `thigh.vox`, `shin.vox`, `upper_arm.vox`, `forearm.vox` | The right-hand limbs, from the hip and the shoulder to the ankle and the wrist. The game mirrors them for the left |
+| `hand.vox` | The right hand, bare or in a glove, from the wrist down. The game mirrors it for the left. It is a part of its own, so the hands slot can show its own piece (#193). Leave it out and the hand is the end of the forearm (see "Cuts at the chest and the wrist") |
 | `weapon.vox` | The weapon in the right hand. It becomes an item named after the character, for example "Ranger's weapon", that any character can hold |
 | `shield.vox` | A shield on the left arm. Leave it out for no shield |
 
@@ -75,10 +76,35 @@ the model along the editor's X, Y and Z axes. Half voxels are allowed.
 - If you make the model bigger on the low side of an axis, add the same
   number to that axis of the joint.
 
+### The hand
+
+The hand is its own part, `hand.vox`, on the hand bone (`hand_r` and
+`hand_l`), which turns at the wrist (#193). What the hand holds is on
+the hand bone too, so a weapon or a shield sits where it did whichever
+hand is worn.
+
+- **Its joint is the wrist**: the top of the fist, 3/16 of a block above
+  its end (6 voxels at 32 to the block). The wrist is 10/32 of a block
+  below the elbow joint, so the hand meets the forearm there.
+- On the built-in characters the hand is the 6 rows of voxels below the
+  wrist. Their `forearm.vox` keeps the empty room below the wrist where
+  the hand was, so each forearm voxel keeps its place and its shade.
+- Where the hand and the forearm meet, each darkens its creases by the
+  other's voxels, as one part would. That needs the same
+  `voxels_per_block` and voxels that line up: the joints' distances to
+  the wrist in whole voxels. They do on the built-in characters.
+- A forearm voxel below the wrist, or a hand voxel above it, stays on
+  its own part: a gauntlet's cuff may reach over the forearm.
+- Without a `hand.vox`, as for a character made before #193, the game
+  cuts the hand from the forearm at the wrist line, as below.
+- The playground's `-hands NAME` puts one character's hands on every
+  character (see [The playground](playground.md)).
+
 ### Cuts at the chest and the wrist
 
 The game cuts two parts in two, so they can turn on their own (rig v2,
 #201). You do not cut the files: the game cuts each part as it reads it.
+The forearm is cut only when the character has no `hand.vox`.
 
 - **The torso** is cut 8/16 of a block above the waist joint. The part
   above the line is the chest, which turns about that line. The part

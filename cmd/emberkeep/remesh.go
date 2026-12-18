@@ -51,6 +51,7 @@ func remeshPerFrame() int {
 // queue notes chunks to mesh again from the world. A chunk already
 // waiting keeps its place.
 func (s *scene) queue(chunks [][3]int) {
+	s.small.m.Forget(chunks)
 	r := &s.again
 	for _, c := range chunks {
 		if r.queued[c] {
