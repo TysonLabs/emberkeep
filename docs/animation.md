@@ -972,25 +972,56 @@ attack's arm joints keep their whole travel.
 | `roll` | −180 | 180 | Degrees: rolls the arm's top out to its own side |
 | `scale` | 0.25 | 3 | The arm and what it holds, bigger or smaller |
 
-**The shield grip.** An optional `shield_grip` block moves the shield on
-the hand that carries it, in first person only, so the fist sits behind
-the shield instead of showing through its face as a lump (#131, gap 6).
-Third person keeps the shield where it was. A file without the block
-moves nothing.
+**The shield grip.** An optional `shield_grip` block moves and turns the
+shield on the hand that carries it, in first person only. Third person
+keeps the shield where it was. A file without the block moves and turns
+nothing.
 
 ```json
-"shield_grip": { "out": 7, "up": 0, "side": 0 }
+"shield_grip": { "out": 0, "up": 0, "side": 0, "yaw": 0, "pitch": 0, "roll": 0 }
 ```
 
 | Field | Least | Most | What it is |
 |---|---|---|---|
-| `out` | −8 | 8 | Voxels (1/16 block, times the arm's `scale`) toward the shield's face: in front of the fist. At 7 the Ironbound fist is hidden on the Slam hit; at 6 a few of its voxels still show through |
+| `out` | −8 | 8 | Voxels (1/16 block, times the arm's `scale`) along the shield's +z, the face the fist grips (its back): toward the fist and past it. Above about 4 the shield is in front of the fist and the fist pokes out of the outward face |
 | `up` | −8 | 8 | Voxels along the shield's face, up the shield as it was sculpted |
 | `side` | −8 | 8 | Voxels across the shield's face |
+| `yaw` | −180 | 180 | Degrees about the shield's own up, through the grip in the fist: 180 turns the outward face the other way. May be left out (0) |
+| `pitch` | −180 | 180 | Degrees about the line across the shield's face, through the grip: tips the face up or down. May be left out (0) |
+| `roll` | −180 | 180 | Degrees about the line out of the shield's face, through the grip: spins it in its own plane. May be left out (0) |
+
+The moves come first, then the turns: roll, then pitch, then yaw, each
+about the shield's own axes as the turns before it left them. The
+turns move only the shield, about the grip: the fist, the arm and the
+sword stay where they are (#275).
+
+**Which face is outward.** The shield's outward face, the one the enemy
+sees, is the face away from the fist as third person holds it. For the
+Keep shield that is −z, the side of its boss. Its gold cross is painted
+through the one-voxel plate, so the cross shows on both faces: the boss
+and the hand on the back tell the faces apart. The shipped grip (all 0)
+holds the shield as third person does, so in every first-person movement
+the outward face points away from the player and the player sees the
+back, with the hand on it. Until #275 the grip was `out` 7, `up` −5
+(#131, #161): that moved the shield in front of the fist, so the camera
+saw no fist, but the fist was on the outward side, in the enemy's view,
+and the shield looked as if it faced the player.
+
+**The upper arms.** `hide_upper_arms` (`true` or `false`) leaves the upper
+arms, shoulder to elbow, out of the first-person view, so no shoulder
+piece shows at the screen's edges (#275). The forearms, the fists and
+what they hold are still drawn. A file without the field hides them;
+third person always draws them.
+
+```json
+"hide_upper_arms": true
+```
 
 Moving the shield toward the camera makes it bigger on screen, so set the
 grip together with the left arm's place: the "shield on screen" readout
-shows the result.
+shows the result, and the fist readout says whether the fist pokes out of
+the outward face, seen from the enemy's side (see "The first-person
+view" in [the playground's guide](playground.md)).
 
 The turns are mirrored for the left arm, so the same numbers on both arms
 are a mirror image. The camera is the game's: at the eye, 2.69 blocks above
@@ -1000,7 +1031,7 @@ The shipped numbers put the sword and the shield on the boxes measured on
 the #124 first-person sheet at 1280x720 (shield x 213 to 370, sword x 925
 to 1210), with the first-person Ready joints of `ready.json`'s
 `first_person` block: the blade's tip up and to the right, the shield's
-face to the camera. They are a start for design to tune in the playground
+back, with the hand on it, to the camera (#275). They are a start for design to tune in the playground
 (see "The first-person view" in [the playground's guide](playground.md)).
 
 ### The `first_person` block
@@ -1056,14 +1087,15 @@ The shipped clips are design's signed-off sword-and-shield set (#131,
 from `design/ui-pass-1`): Ready, Slash, Chop, Thrust and Slam, in both
 views, with the Ready layout in `viewmodel.json` (the shield 30% on
 screen, clear of the centre third and the fighting bar) and the shield
-grip (`out` 7, `up` −5) that hides the fist (#131, 6cfaf40). Design keyed the first-person `Lean` before it replaced the body's
+grip (`out` 7, `up` −5) that hid the fist from the camera (#131, 6cfaf40); #275 replaced
+that grip with the third-person hold (see "Which face is outward" above). Design keyed the first-person `Lean` before it replaced the body's
 lean, as counter-leans; on import each was turned into the lean design saw
 at that key: the counter-lean plus the body's lean there, under the
 third-person clips design posed over (the converted ones, before the
 third-person re-poses). Between keys the two leans eased differently, so
 the arms can differ from design's view by a few degrees for a frame or
-two of a strike (at most 5°, the Chop's at 375 ms). The Slam's first-person hit, re-rendered with the grip, shows 40% of the
-shield. The playground plays the
+two of a strike (at most 5°, the Chop's at 375 ms). The Slam's first-person hit showed 40% of the
+shield with the #131 grip, and 46% with the #275 grip. The playground plays the
 blocks in its first-person view, and edits them: press Tab while posing
 (see "Editing the first-person keys" in [the playground's
 guide](playground.md)).

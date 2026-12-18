@@ -57,7 +57,22 @@ type Item struct {
 }
 
 // shieldAt is where a shield sits on the hand that carries it, in blocks.
+// The fist is on the shield's +z side, and its outward face, with the
+// boss, is -z (see Item.Outward).
 var shieldAt = rig.Shift(0, 3*vox, -3.5*vox)
+
+// Outward gives which way along its own z a flat item held in the off
+// hand, a shield, faces out, toward an enemy: +1 or -1. It is the face
+// away from the fist as third person holds it: the fist grips the other
+// face, the back. The Keep shield's outward face is -z, its boss's side;
+// its cross is painted through, so it shows on both faces (#275).
+func (it *Item) Outward() float64 {
+	grip := localIn(held(OffHand, 0), [3]float64{})
+	if grip[2] > (it.Lo[2]+it.Hi[2])/2 {
+		return -1
+	}
+	return 1
+}
 
 // held gives how a thing sits in the hand of its slot. raise is how far a
 // weapon points up from straight ahead, in radians.

@@ -26,18 +26,44 @@ type Settings struct {
 	Left       Place  `json:"left"`
 	ShieldGrip Grip   `json:"shield_grip"`
 	Motion     Motion `json:"motion"`
+	// HideUpperArms leaves the upper arms, shoulder to elbow, out of the
+	// first-person view, so no shoulder piece shows at the screen's edges
+	// (#275). Only the forearms, the fists and what they hold are drawn.
+	// A file with no "hide_upper_arms" hides them.
+	HideUpperArms bool `json:"hide_upper_arms"`
 }
 
-// Grip moves the shield on the hand that carries it, in first person
-// only, in voxels (1/16 block, before the arm's scale) along the shield's
-// own frame: out away from the fist, toward the shield's face; up along
-// the shield's face; side across it. So the fist can sit behind the
-// shield rather than show through it as a lump (#131, gap 6). A file with
-// no "shield_grip" moves nothing.
+// Grip moves and turns the shield on the hand that carries it, in first
+// person only. Out, Up and Side move it in voxels (1/16 block, before the
+// arm's scale) along the shield's own frame: out away from the fist,
+// toward the shield's face; up along the shield's face; side across it.
+// So the fist can sit behind the shield rather than show through it as a
+// lump (#131, gap 6). Yaw, Pitch and Roll then turn the shield, moved,
+// about the grip in the fist, in degrees, without turning the arm (#275):
+// yaw about the shield's up (180 turns its face the other way), pitch
+// about the line across its face (tips the face up), roll about the line
+// out of its face (spins it in its own plane). Roll turns first, then
+// pitch, then yaw, each about the shield's own axes as the turns before
+// it left them. A file with no "shield_grip" moves and turns nothing;
+// a "shield_grip" with no yaw, pitch or roll does not turn it that way.
 type Grip struct {
-	Out  float64 `json:"out"`
-	Up   float64 `json:"up"`
-	Side float64 `json:"side"`
+	Out   float64 `json:"out"`
+	Up    float64 `json:"up"`
+	Side  float64 `json:"side"`
+	Yaw   float64 `json:"yaw"`
+	Pitch float64 `json:"pitch"`
+	Roll  float64 `json:"roll"`
+}
+
+// fileGrip is "shield_grip" as read: the turns, added by #275, may be
+// left out.
+type fileGrip struct {
+	Out   float64 `json:"out"`
+	Up    float64 `json:"up"`
+	Side  float64 `json:"side"`
+	Yaw   float64 `json:"yaw,omitempty"`
+	Pitch float64 `json:"pitch,omitempty"`
+	Roll  float64 `json:"roll,omitempty"`
 }
 
 // GripField is one number of Grip: its name in the file, its least and
@@ -53,6 +79,9 @@ var GripFields = []GripField{
 	{"out", -8, 8, func(g *Grip) *float64 { return &g.Out }},
 	{"up", -8, 8, func(g *Grip) *float64 { return &g.Up }},
 	{"side", -8, 8, func(g *Grip) *float64 { return &g.Side }},
+	{"yaw", -180, 180, func(g *Grip) *float64 { return &g.Yaw }},
+	{"pitch", -180, 180, func(g *Grip) *float64 { return &g.Pitch }},
+	{"roll", -180, 180, func(g *Grip) *float64 { return &g.Roll }},
 }
 
 // Motion is how the arms move on their own in first person: the idle
@@ -96,14 +125,15 @@ var MotionFields = []MotionField{
 	{"reduced_growth", 0, 1, func(m *Motion) *float64 { return &m.ReducedGrowth }},
 }
 
-// file is the viewmodel file as read: "shield_grip" and "motion" may be
-// left out.
+// file is the viewmodel file as read: "shield_grip", "motion" and
+// "hide_upper_arms" may be left out.
 type file struct {
-	Version    int     `json:"$schema_version"`
-	Right      Place   `json:"right"`
-	Left       Place   `json:"left"`
-	ShieldGrip *Grip   `json:"shield_grip,omitempty"`
-	Motion     *Motion `json:"motion,omitempty"`
+	Version       int       `json:"$schema_version"`
+	Right         Place     `json:"right"`
+	Left          Place     `json:"left"`
+	ShieldGrip    *fileGrip `json:"shield_grip,omitempty"`
+	Motion        *Motion   `json:"motion,omitempty"`
+	HideUpperArms *bool     `json:"hide_upper_arms,omitempty"`
 }
 
 // Place is where one arm's shoulder is in the view, and how it is turned.
@@ -155,9 +185,10 @@ func Read(name string, b []byte) (Settings, error) {
 	if f.Motion != nil {
 		s.Motion = *f.Motion
 	}
-	if f.ShieldGrip != nil {
-		s.ShieldGrip = *f.ShieldGrip
+	if g := f.ShieldGrip; g != nil {
+		s.ShieldGrip = Grip{Out: g.Out, Up: g.Up, Side: g.Side, Yaw: g.Yaw, Pitch: g.Pitch, Roll: g.Roll}
 	}
+	s.HideUpperArms = f.HideUpperArms == nil || *f.HideUpperArms
 	if err := s.check(); err != nil {
 		return Settings{}, fmt.Errorf("%s: %w", name, err)
 	}
@@ -195,7 +226,7 @@ func (s *Settings) check() error {
 func Write(s Settings) []byte {
 	b, err := json.MarshalIndent(s, "", "  ")
 	if err != nil {
-		panic(err) // Settings holds only numbers
+		panic(err) // Settings holds only numbers and a flag
 	}
 	return append(b, '\n')
 }
