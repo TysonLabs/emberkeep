@@ -251,6 +251,7 @@ func (u *ui) dropWorld() {
 		u.say("The world could not be removed: "+err.Error(), true)
 		return
 	}
+	u.pics.forget(u.dir, id)
 	to, err := removeWorld(u.dir, id, time.Now())
 	if err != nil {
 		llog.Printf("the folder of the removed world %s could not be moved: %v", id, err)
