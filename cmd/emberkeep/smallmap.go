@@ -26,6 +26,9 @@ const (
 	smallHome  = 6       // the hearth's diamond, middle to corner
 	smallPin   = 10      // a mark pinned to the rim, tip to back
 	smallEdge  = 1.5     // the dark edge round each mark
+	// smallPinReach is the furthest point of a pinned mark's dark edge
+	// from its centre: the tip of smallPointer's outer triangle.
+	smallPinReach = (smallPin + 3*smallEdge) * 0.6
 )
 
 // smallView is what the scene keeps of the small map: the picture, its
@@ -76,7 +79,7 @@ func planSmallMap(w float32) ui.Rect {
 // edge and is pinned to the rim. A pinned mark keeps inside the picture.
 func smallPlace(pic ui.Rect, dx, dz float64) (x, y float32, out bool) {
 	per := float64(pic.W) / smallmap.Across // design units a block
-	half := (float64(pic.W)/2 - smallPin/2) / per
+	half := (float64(pic.W)/2 - smallPinReach) / per
 	px, pz, out := smallmap.Place(dx, dz, half)
 	return pic.X + pic.W/2 + float32(px*per), pic.Y + pic.H/2 + float32(pz*per), out
 }

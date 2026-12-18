@@ -82,6 +82,23 @@ func TestSmallMarksArePinnedInsideThePicture(t *testing.T) {
 	}
 }
 
+func TestPinnedMarkOutlineStaysInsideThePicture(t *testing.T) {
+	pic := planSmallMap(1280).Inset(smallInset)
+	// The outer triangle's tip is the point furthest from the mark's
+	// centre. Keeping a circle of that radius inside keeps every winding
+	// and direction of the outlined mark inside.
+	const reach = (smallPin + 3*smallEdge) * 0.6
+	for _, d := range [][2]float64{{1000, 0}, {-1000, 0}, {0, 1000}, {0, -1000}, {1000, 1000}} {
+		x, y, out := smallPlace(pic, d[0], d[1])
+		if !out {
+			t.Fatalf("%v is not pinned", d)
+		}
+		if x-reach < pic.X-0.01 || x+reach > pic.X+pic.W+0.01 || y-reach < pic.Y-0.01 || y+reach > pic.Y+pic.H+0.01 {
+			t.Errorf("%v outline centred at %v, %v reaches outside the picture %+v", d, x, y, pic)
+		}
+	}
+}
+
 func TestTheSmallMapForgetsChangedChunks(t *testing.T) {
 	w := new(world.World)
 	for x := 480; x < 520; x++ {
