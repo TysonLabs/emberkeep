@@ -26,7 +26,8 @@
       "grip_l": 1,
       "neck": 1,
       "head": 1
-    }
+    },
+    "combo": {"pelvis": 1}
   },
   "crossfades": [
     {"from": "*", "to": "ready", "ms": 120},

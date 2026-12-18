@@ -470,7 +470,7 @@ server only uses clip timing, which the file does not change.
   "$schema_version": 1,
   "masks": {
     "default": {"root": 0, "pelvis": 0, "thigh_r": 0, "shin_r": 0, "thigh_l": 0, "shin_l": 0, "torso": 1, "chest": 1, "head": 1, ...},
-    "slam": {"torso": 0.5}
+    "combo": {"pelvis": 1}
   },
   "crossfades": [
     {"from": "*", "to": "ready", "ms": 120},
@@ -498,6 +498,13 @@ keyed. 0 is the movement under it.
   legs keep the stride. The leg shifts of an upper layer (the swing's
   `HipR`, `KneeR`, `HipTwist`) and of Ready give way to the stride. A
   full layer's `Hips` and `Tumble` give way too.
+- The shipped file gives the combo its own mask, `"combo": {"pelvis": 1}`
+  (#274). While the body moves, the combo's `HipTwist` is laid on top of
+  the stride, so the hips and the legs turn with the torso through the
+  third hit's clockwise spin. The thighs, the shins and the feet keep 0,
+  so the legs keep the walk or run cycle. Hits 1 and 2's small hip turns
+  (up to about 24°) show while moving too, as they do standing. Every
+  other clip takes the default mask.
 - A dodge roll takes the whole body, arms included (#202). An action
   that is playing when a roll starts crossfades into the roll over the
   `roll` crossfade (80 ms), and is not seen again: after the roll the
