@@ -223,7 +223,8 @@ func TestViewerStartsAnActionWithoutAnInitialRest(t *testing.T) {
 
 // Playing does not stop at marks as stepping does. The readout still shows
 // HIT on the one frame that crosses the hit, for every action with a hit,
-// though the hit falls between frames.
+// though the hit falls between frames: for the combo's clips, on the one
+// frame that crosses each of its hits (#243).
 func TestPlayingShowsTheHitAtSixtyFramesPerSecond(t *testing.T) {
 	for name, a := range pose.Actions {
 		if a.Reach <= 0 {
@@ -237,8 +238,8 @@ func TestPlayingShowsTheHitAtSixtyFramesPerSecond(t *testing.T) {
 				hits++
 			}
 		}
-		if hits != 1 {
-			t.Errorf("playing %s at 60 frames per second showed HIT on %d frames", name, hits)
+		if want := 1 + len(laterHits(a)); hits != want {
+			t.Errorf("playing %s at 60 frames per second showed HIT on %d frames, want %d", name, hits, want)
 		}
 	}
 }

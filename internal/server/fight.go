@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -129,14 +130,29 @@ func (s *Server) stance(p *player, fighting bool) {
 
 // strike starts a player's blow.
 func (s *Server) strike(p *player, r proto.Strike) {
-	// The combo step (#235) picks slash-back's clip, and so its hit
-	// moment; its harm, reach and shape are the basic attack's.
-	skill := weapon.Blow(r.Skill, r.Combo)
+	// The combo step (#235, #243) picks the blow: slash up has the basic
+	// attack's harm, reach and shape, and the finisher the finisher
+	// block's (fluidity.json).
+	f := fluidity.Tuned()
+	skill := weapon.Blow(r.Skill, r.Combo, f)
 	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || len(p.blows) >= maxBlows {
 		return
 	}
-	p.blows = append(p.blows, blow{skill: skill, yaw: r.Yaw, lands: s.now + skill.Act.HitTime(), seed: r.Seed})
-	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, Seed: r.Seed})
+	p.blows = append(p.blows, blow{skill: skill, yaw: r.Yaw, lands: s.now + hitIn(r, skill, f), seed: r.Seed})
+	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, At: r.At, Seed: r.Seed})
+}
+
+// hitIn gives how long after its Strike a blow's hit lands, in seconds. A
+// skill's hit is at its clip's moment. A step of the combo hits at its
+// moment in the combo (#243), counted from where the combo's clock was as
+// the step started (Strike.At), which is held inside the clip: from its
+// start to the hit.
+func hitIn(r proto.Strike, skill *combat.Skill, f *fluidity.Fluidity) float64 {
+	if r.Skill != 0 {
+		return skill.Act.HitTime()
+	}
+	hit := f.StepHitMS(r.Combo)
+	return (hit - math.Max(0, math.Min(hit, float64(r.At)))) / 1000
 }
 
 // roll is a player's dodge roll starting (#202). It cancels every blow of

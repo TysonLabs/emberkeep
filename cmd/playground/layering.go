@@ -6,7 +6,6 @@ import (
 	"math"
 	"strings"
 
-	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
 
@@ -15,7 +14,9 @@ import (
 // swing over a walk, with the legs walking under it as the blending
 // file's mask says. -motion slash -then chop -blend 120 plays the swing
 // and then the chop, with the crossfade from one to the other taking 120
-// ms (or the blending file's time, with no -blend). Each makes a movement
+// ms (or the blending file's time, with no -blend). -then takes a list:
+// -then chop,slash plays the chop and then the slash after it. Each makes
+// a movement
 // of its own, named after its parts, so the window, a sheet and
 // -frames-out show it as any other. See "Layers and crossfades" in
 // docs/playground.md.
@@ -104,31 +105,37 @@ func composeMotion(o layerOptions) (string, error) {
 		name += " on " + o.base
 	}
 	if o.then != "" {
-		next, ok := pose.Motions[o.then]
-		if !ok {
-			return "", fmt.Errorf("-then: there is no movement called %q; the movements are %s", o.then, strings.Join(pose.MotionNames(), ", "))
-		}
-		if next.Next != nil {
-			return "", fmt.Errorf("-then %s is a chain already", o.then)
-		}
-		if next.Script != nil {
-			return "", fmt.Errorf("-then %s is a scripted preview of grounded movement: it plays alone", o.then)
-		}
-		if first.Through && first.Act == nil {
-			return "", fmt.Errorf("-then goes after a clip or a movement that holds; %s runs through once", o.motion)
-		}
-		if o.base != "" && (next.Act != nil || next.Stance != nil) {
-			next = next.OnBase(base) // the next clip is laid over the same base
-		}
 		fade := -1.0
 		if o.blend {
 			fade = o.blendMS / 1000
-		} else if comboPair(first.Act, next.Act) {
-			// The one-button combo (#235) blends over its own time.
-			fade = fluidity.Tuned().Combo.CrossfadeMS / 1000
 		}
-		first = first.Chain(next, fade)
-		name += " then " + o.then
+		thens := strings.Split(o.then, ",")
+		if len(thens) > maxThen {
+			return "", fmt.Errorf("-then %s: at most %d movements", o.then, maxThen)
+		}
+		prev := first
+		for _, then := range thens {
+			then = strings.TrimSpace(then)
+			next, ok := pose.Motions[then]
+			if !ok {
+				return "", fmt.Errorf("-then: there is no movement called %q; the movements are %s", then, strings.Join(pose.MotionNames(), ", "))
+			}
+			if next.Next != nil {
+				return "", fmt.Errorf("-then %s is a chain already", then)
+			}
+			if next.Script != nil {
+				return "", fmt.Errorf("-then %s is a scripted preview of grounded movement: it plays alone", then)
+			}
+			if prev.Through && prev.Act == nil {
+				return "", fmt.Errorf("-then goes after a clip or a movement that holds; %s runs through once", name)
+			}
+			if o.base != "" && (next.Act != nil || next.Stance != nil) {
+				next = next.OnBase(base) // the next clip is laid over the same base
+			}
+			first = first.Chain(next, fade)
+			name += " then " + then
+			prev = next
+		}
 		if o.blend {
 			name += fmt.Sprintf(" in %g ms", o.blendMS)
 		}
@@ -138,11 +145,8 @@ func composeMotion(o layerOptions) (string, error) {
 	return name, nil
 }
 
-// comboPair says two clips are the one-button combo's: the slash into
-// slash-back, or slash-back into the slash.
-func comboPair(a, b *pose.Action) bool {
-	return (a == pose.Slash && b == pose.SlashBack) || (a == pose.SlashBack && b == pose.Slash)
-}
+// maxThen is the most movements -then takes.
+const maxThen = 8
 
 // refreshComposedMotions rebuilds the movements made by -base and -then
 // after a -data reload. A composition whose source was removed disappears

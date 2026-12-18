@@ -4,9 +4,9 @@ import (
 	"math"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/physics"
-	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -42,36 +42,42 @@ func TestEachBlowStepsTheBodyForward(t *testing.T) {
 	for _, c := range []struct {
 		name  string
 		skill int
-		combo bool
+		step  int // the combo's step (#243)
 		dist  float64
 	}{
-		{"slash", 0, false, 0.5},
-		{"slash-back", 0, true, 0.4},
-		{"slam", 1, false, 0.8},
+		{"slash", 0, combat.StepSlash, 0.5},
+		{"slash up", 0, combat.StepSlashBack, 0.4},
+		{"finisher", 0, combat.StepFinisher, 0.6},
+		{"slam", 1, combat.StepSlash, 0.8},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			yaw := 0.7
 			g, asked := stepGame(t, yaw, c.skill)
-			if c.combo {
+			if c.step > 0 {
+				// Click in each window: the next step starts at its
+				// moment on the combo's clock.
 				g.click()
-				g.frames(30, 1.0/fps, physics.Input{}) // 500 ms: in the combo window
-				g.click()
-				for i := 0; i < fps && acting(g) != pose.SlashBack; i++ {
-					g.frames(1, 1.0/fps, physics.Input{}) // the slash ends, slash-back starts
+				for n := 1; n <= c.step; n++ {
+					g.frames(18, 1.0/fps, physics.Input{}) // 300 ms into the step
+					g.click()
+					for i := 0; i < fps && len(strikes(*asked)) < n+1; i++ {
+						g.frames(1, 1.0/fps, physics.Input{})
+					}
 				}
-				if acting(g) != pose.SlashBack {
-					t.Fatalf("the body does %v, want slash-back", acting(g))
+				if g.step != c.step || !combat.OnTrack(acting(g)) {
+					t.Fatalf("the body does %v at step %d, want the combo at step %d", actName(g), g.step, c.step)
 				}
 			}
 			start := g.player.Pos
-			if !c.combo {
+			if c.step == 0 {
 				g.click()
 			}
 			act := acting(g)
 			g.turned, g.bodyAim = yaw+1, yaw+1 // the body turns: the step does not
 			for {
 				_, _, _, since := g.anim.Acting()
-				if acting(g) != act || since >= act.HitTime() {
+				// The combo changes clip on its clock (#243): the same blow.
+				if (acting(g) != act && !(combat.OnTrack(act) && combat.OnTrack(acting(g)))) || since >= g.blowHit {
 					break
 				}
 				g.frames(1, 1.0/fps, physics.Input{})
@@ -193,7 +199,7 @@ func TestGoingDownStopsTheStepBeforeTheNextTick(t *testing.T) {
 // With every step 0 the blows leave the body where it stood.
 func TestAStepOfNothingChangesNothing(t *testing.T) {
 	off := *fluidity.MustBuiltIn()
-	off.Step.SlashBlocks, off.Step.SlashBackBlocks, off.Step.SlamBlocks = 0, 0, 0
+	off.Step.SlashBlocks, off.Step.SlashBackBlocks, off.Step.SlamBlocks, off.Step.FinisherBlocks = 0, 0, 0, 0
 	fluidity.Use(&off)
 	t.Cleanup(func() { fluidity.Use(nil) })
 	for _, skill := range []int{0, 1} {
@@ -201,7 +207,9 @@ func TestAStepOfNothingChangesNothing(t *testing.T) {
 		start := g.player.Pos
 		g.click()
 		g.frames(30, 1.0/60, physics.Input{})
-		g.click() // slash-back for the slash
+		g.click() // slash up for the slash
+		g.frames(30, 1.0/60, physics.Input{})
+		g.click() // the finisher
 		g.frames(90, 1.0/60, physics.Input{})
 		if g.player.Pos != start {
 			t.Errorf("skill %d: at %v, want %v", skill, g.player.Pos, start)

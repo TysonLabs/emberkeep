@@ -27,8 +27,8 @@ func noRollSamples() map[string][]float64 {
 	for _, n := range MotionNames() {
 		m := Motions[n]
 		switch {
-		case m.Act == SlashBack:
-			// Added after the samples were recorded (#235).
+		case m.Act == Combo || m.Act == ComboBroken:
+			// Added after the samples were recorded (#243).
 		case m.Act != nil || m.Stance != nil:
 			clips = append(clips, n)
 		case !m.Through && !m.Then.Ready && !m.Then.Swim && m.Next == nil && m.Script == nil: // the scripts are since #235

@@ -298,10 +298,11 @@ func TestTheBladeEdgeSign(t *testing.T) {
 	}
 }
 
-// Every shipped clip and movement but the slash leaves BladeEdgeR at 0 at
-// every frame, in third and in first person, so every character draws
-// what it holds with the same item, placed as before (#220). The slash
-// keys the edge since #232.
+// Every shipped clip and movement but the slash and the combo's clips
+// leaves BladeEdgeR at 0 at every frame, in third and in first person, so
+// every character draws what it holds with the same item, placed as
+// before (#220). The slash keys the edge since #232, and the combo's clips
+// since #243.
 func TestShippedClipsDrawTheSameWithTheBladeEdge(t *testing.T) {
 	models := make([]Model, len(gearSets))
 	for i := range gearSets {
@@ -310,7 +311,7 @@ func TestShippedClipsDrawTheSameWithTheBladeEdge(t *testing.T) {
 	frames := 0
 	for _, name := range pose.MotionNames() {
 		m := pose.Motions[name]
-		if m.Act == pose.Slash {
+		if m.Act == pose.Slash || m.Act == pose.Combo || m.Act == pose.ComboBroken {
 			continue
 		}
 		n := 120

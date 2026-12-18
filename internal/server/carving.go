@@ -68,8 +68,11 @@ func (s *Server) carveBlow(p *player, b blow) {
 		return
 	}
 	move := carve.Swing
-	if b.skill.Act == pose.Slam {
+	switch {
+	case b.skill.Act == pose.Slam:
 		move = carve.Slam
+	case b.skill.Act.Name == "finisher":
+		return // the shield finisher carves nothing yet (#243)
 	}
 	s.tellCarving(s.carving.Carve(s.now, carve.Hit{
 		Move:       move,

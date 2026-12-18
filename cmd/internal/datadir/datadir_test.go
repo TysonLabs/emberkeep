@@ -70,6 +70,16 @@ func builtIn(t *testing.T) {
 }
 
 // change replaces text in a file of the folder.
+// changeTrack makes the same change in the three clips of the combo
+// (#243): the slash, the combo and the combo broken share their start,
+// and a folder whose clips part before the split is refused.
+func changeTrack(t *testing.T, dir, from, to string) {
+	t.Helper()
+	for _, f := range []string{"slash", "combo", "combo-broken"} {
+		change(t, dir, "animation/"+f+".json", from, to)
+	}
+}
+
 func change(t *testing.T, dir, file, from, to string) {
 	t.Helper()
 	p := filepath.Join(dir, filepath.FromSlash(file))
@@ -106,7 +116,7 @@ func TestAChangedFileIsPlayedOnceItSettles(t *testing.T) {
 	if read, err := d.Poll(Every); read || err != nil {
 		t.Fatalf("read with nothing changed: %v %v", read, err)
 	}
-	change(t, dir, "animation/slash.json", `"hit_ms": 332`, `"hit_ms": 300`)
+	changeTrack(t, dir, `"hit_ms": 332`, `"hit_ms": 300`)
 	change(t, dir, "effects/impact.json", `"shake_px": 2,`, `"shake_px": 3.5,`)
 	read, err := settle(t, d)
 	if !read || err != nil {
@@ -159,7 +169,7 @@ func TestAChangedFileIsFoundAmongManyEntries(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	change(t, dir, "animation/slash.json", `"hit_ms": 332`, `"hit_ms": 300`)
+	changeTrack(t, dir, `"hit_ms": 332`, `"hit_ms": 300`)
 	if read, err := settle(t, d); !read || err != nil {
 		t.Fatalf("not read: %v %v", read, err)
 	}
@@ -297,6 +307,8 @@ func TestAMistakeKeepsWhatWasInUse(t *testing.T) {
 	}
 	// Mending it puts both in use.
 	change(t, dir, "animation/slash.json", `"hit_ms": 9999`, `"hit_ms": 300`)
+	change(t, dir, "animation/combo.json", `"hit_ms": 332`, `"hit_ms": 300`)
+	change(t, dir, "animation/combo-broken.json", `"hit_ms": 332`, `"hit_ms": 300`)
 	if read, err := settle(t, d); !read || err != nil {
 		t.Fatalf("not read after the mend: %v %v", read, err)
 	}
@@ -308,7 +320,7 @@ func TestAMistakeKeepsWhatWasInUse(t *testing.T) {
 func TestAPartLeftOutComesFromTheProgram(t *testing.T) {
 	builtIn(t)
 	dir := copyData(t)
-	change(t, dir, "animation/slash.json", `"hit_ms": 332`, `"hit_ms": 300`)
+	changeTrack(t, dir, `"hit_ms": 332`, `"hit_ms": 300`)
 	d, err := Open(dir)
 	if err != nil {
 		t.Fatal(err)
@@ -337,7 +349,7 @@ func TestOpenRefusesAMistake(t *testing.T) {
 		t.Fatal(err)
 	}
 	was := pose.Slash.Hit
-	change(t, dir, "animation/slash.json", `"hit_ms": 332`, `"hit_ms": 300`)
+	changeTrack(t, dir, `"hit_ms": 332`, `"hit_ms": 300`)
 	if _, err := Open(dir); err == nil || !strings.Contains(err.Error(), "cast") {
 		t.Errorf("got %v, want a mistake about the missing cast", err)
 	}
@@ -410,9 +422,9 @@ func TestRigV2JointsAreReadAgain(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The slash's second key sets each already (#232): change their values.
-	change(t, dir, "animation/slash.json", `"WristRoll": 10,`, `"WristRoll": 40,`)
-	change(t, dir, "animation/slash.json", `"ChestTwist": 12,`, `"ChestTwist": -20,`)
-	change(t, dir, "animation/slash.json", `"ShoulderUpR": 15,`, `"ShoulderUpR": 10,`)
+	changeTrack(t, dir, `"WristRoll": 10,`, `"WristRoll": 40,`)
+	changeTrack(t, dir, `"ChestTwist": 12,`, `"ChestTwist": -20,`)
+	changeTrack(t, dir, `"ShoulderUpR": 15,`, `"ShoulderUpR": 10,`)
 	if read, err := settle(t, d); !read || err != nil {
 		t.Fatalf("not read: %v %v", read, err)
 	}
@@ -443,8 +455,8 @@ func TestTheBladeEdgeIsReadAgain(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The second key, third person, and the second first-person key.
-	change(t, dir, "animation/slash.json", `"Wrist": 0,`, `"Wrist": 0, "BladeEdgeR": -150,`)
-	change(t, dir, "animation/slash.json", `"Wrist": -25,`, `"Wrist": -25, "BladeEdgeR": 70,`)
+	changeTrack(t, dir, `"Wrist": 0,`, `"Wrist": 0, "BladeEdgeR": -150,`)
+	changeTrack(t, dir, `"Wrist": -25,`, `"Wrist": -25, "BladeEdgeR": 70,`)
 	if read, err := settle(t, d); !read || err != nil {
 		t.Fatalf("not read: %v %v", read, err)
 	}
@@ -585,7 +597,7 @@ func TestTheFluidityFileIsReadAndWatched(t *testing.T) {
 	if read, err := settle(t, d); !read || err != nil {
 		t.Fatalf("not read: %v %v", read, err)
 	}
-	change(t, dir, "animation/slash.json", `"hit_ms": 332`, `"hit_ms": 340`)
+	changeTrack(t, dir, `"hit_ms": 332`, `"hit_ms": 340`)
 	if read, err := settle(t, d); !read || err == nil || !strings.Contains(err.Error(), "cancel.slash_open_ms is 335") {
 		t.Fatalf("a cancel before the folder's slash's hit was not refused: %v %v", read, err)
 	}

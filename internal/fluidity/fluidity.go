@@ -1,9 +1,10 @@
 // Package fluidity reads data/movement/fluidity.json (#235): the timings,
 // distances, angles and blend times that make third-person movement and
-// combat feel fluid. They are the one-button combo (slash, then
-// slash-back), the input buffer for the next blow, the late-recovery
-// cancels, the small forward step on a blow, the upper body's aim apart
-// from the legs, and the leans and settles of grounded movement.
+// combat feel fluid. They are the one-button combo (slash down, slash up,
+// then the shield finisher, #243) and the finisher's balance, the input
+// buffer for the next blow, the late-recovery cancels, the small forward
+// step on a blow, the upper body's aim apart from the legs, and the leans
+// and settles of grounded movement.
 //
 // Design tunes every value here without code: the playground's -validate
 // checks the file, and the game's and the playground's -data read it again
@@ -36,12 +37,22 @@ const File = "movement/fluidity.json"
 // version is the version of fluidity.json this code reads.
 const version = 1
 
-// The clips whose times the file is checked against. SlashBack is checked
-// only when the clips have it; until then the slash stands in for it.
+// The clips whose times the file is checked against: the slash, the
+// combo and the combo broken after its second hit (#243), and the slam.
 const (
-	Slash     = "slash"
-	SlashBack = "slash-back"
-	Slam      = "slam"
+	Slash      = "slash"
+	ComboClip  = "combo"
+	BrokenClip = "combo-broken"
+	Slam       = "slam"
+)
+
+// The steps of the one-button combo (#243), in the order the attack
+// button chains them.
+const (
+	StepSlash     = 0 // slash down
+	StepSlashBack = 1 // slash up
+	StepFinisher  = 2 // the shield finisher
+	Steps         = 3
 )
 
 // Fluidity is a fluidity.json as it is read. Each name ends in its unit:
@@ -56,22 +67,49 @@ type Fluidity struct {
 	Buffer     Buffer     `json:"buffer"`
 	Aim        Aim        `json:"aim"`
 	Locomotion Locomotion `json:"locomotion"`
+	Finisher   Finisher   `json:"finisher"`
 }
 
-// Combo is the one-button combo: slash, then slash-back, then slash.
+// Combo is the one-button combo (#243): slash down, slash up, then the
+// shield finisher, as one motion on one clock. Its steps start StepMS
+// apart; the times of a step's window and split are from its start.
 type Combo struct {
 	// Enabled turns the combo on. Off, every click is a slash, as before.
 	Enabled bool `json:"enabled"`
-	// A click from WindowStartMS to WindowEndMS of a slash (or slash-back)
-	// queues the next blow of the combo, which starts at the blow's end.
+	// A click from WindowStartMS to WindowEndMS of a step (slash down or
+	// slash up) continues the combo into the next step.
 	WindowStartMS float64 `json:"window_start_ms"`
 	WindowEndMS   float64 `json:"window_end_ms"`
 	// BufferMS is how long before the window a click is kept and counts
 	// as a click at the window's start. A click before it is dropped.
 	BufferMS float64 `json:"buffer_ms"`
-	// CrossfadeMS is how long the body blends from one blow of the combo
-	// into the next.
+	// CrossfadeMS is how long the body blends from where it is into the
+	// combo, for a click after the split.
 	CrossfadeMS float64 `json:"crossfade_ms"`
+	// SplitMS is where the clips part: up to it, the combo, the slash (and
+	// the combo broken after hit 2, a step on) are the same, so a click by
+	// it continues the combo as authored, with no blend.
+	SplitMS float64 `json:"split_ms"`
+	// StepMS is how far apart the steps start: slash up at StepMS, the
+	// finisher at twice it.
+	StepMS float64 `json:"step_ms"`
+	// The hits of slash up and the finisher, from the start of the combo.
+	// Slash down's is the slash clip's. Each is a key of the combo clip.
+	SlashBackHitMS float64 `json:"slash_back_hit_ms"`
+	FinisherHitMS  float64 `json:"finisher_hit_ms"`
+}
+
+// Finisher is the shield finisher's balance (#243): the combo's third
+// step, a lighter shield smack than the Shield slam skill. It has no
+// cooldown.
+type Finisher struct {
+	Damage int `json:"damage"`
+	// The ground it hits: a rectangle in front, as the slam's.
+	LengthBlocks float64 `json:"length_blocks"`
+	WidthBlocks  float64 `json:"width_blocks"`
+	// Not used yet: the game has no knockback or stagger.
+	KnockbackBlocks float64 `json:"knockback_blocks"`
+	StaggerMS       float64 `json:"stagger_ms"`
 }
 
 // Step is the small forward step a blow takes into its hit.
@@ -80,10 +118,13 @@ type Step struct {
 	SlashBlocks     float64 `json:"slash_blocks"`
 	SlashBackBlocks float64 `json:"slash_back_blocks"`
 	SlamBlocks      float64 `json:"slam_blocks"`
+	FinisherBlocks  float64 `json:"finisher_blocks"`
 	// When the step starts. It ends at the blow's hit. The slash's start
-	// is slash-back's too.
-	SlashStartMS float64 `json:"slash_start_ms"`
-	SlamStartMS  float64 `json:"slam_start_ms"`
+	// is from the start of its step, so it is slash up's too. The
+	// finisher's is from the start of the combo.
+	SlashStartMS    float64 `json:"slash_start_ms"`
+	SlamStartMS     float64 `json:"slam_start_ms"`
+	FinisherStartMS float64 `json:"finisher_start_ms"`
 	// MaxDropBlocks is the highest drop the step may carry the body off:
 	// at a taller ledge it stops at the edge.
 	MaxDropBlocks float64 `json:"max_drop_blocks"`
@@ -98,9 +139,12 @@ type Step struct {
 // movement input ends the blow early.
 type Cancel struct {
 	// When the window opens. It closes at the blow's end. Opening at the
-	// blow's end turns the cancel off.
-	SlashOpenMS float64 `json:"slash_open_ms"`
-	SlamOpenMS  float64 `json:"slam_open_ms"`
+	// blow's end turns the cancel off. The slash's is from the start of
+	// its step, so it is slash up's too; the finisher's is from the start
+	// of the combo.
+	SlashOpenMS    float64 `json:"slash_open_ms"`
+	SlamOpenMS     float64 `json:"slam_open_ms"`
+	FinisherOpenMS float64 `json:"finisher_open_ms"`
 	// BlendMS is how long the upper body blends from the blow to the
 	// movement or Ready pose.
 	BlendMS float64 `json:"blend_ms"`
@@ -172,11 +216,15 @@ const (
 	mostKneeDeg    = 45
 	mostNeckDeg    = 40 // the neck's own range
 	mostUpperDeg   = 90 // the body never twists backward
+	mostDamage     = 100
+	mostShapeBlks  = 12 // the finisher's ground: the slam's is 6 long
+	mostPushBlocks = 4
+	mostStaggerMS  = 2000
 )
 
 // Read reads a fluidity.json. name is the file's name, for messages.
 // clips are the clips in use: the file is checked against the times of
-// the slash, slash-back (when there is one) and the slam.
+// the slash, the combo, the combo broken after hit 2 and the slam.
 func Read(name string, b []byte, clips map[string]*pose.Action) (*Fluidity, error) {
 	f, err := read(b, clips)
 	if err != nil {
@@ -225,44 +273,64 @@ func (f *Fluidity) check(clips map[string]*pose.Action) error {
 	if err != nil {
 		return err
 	}
-	back := slash
-	if clips[SlashBack] != nil {
-		if back, err = blowOf(clips, SlashBack); err != nil {
-			return err
-		}
+	combo, err := blowOf(clips, ComboClip)
+	if err != nil {
+		return err
 	}
-	// The blows the combo and the slash's numbers apply to: the slash,
-	// and slash-back.
-	chain := blow{hit: math.Min(slash.hit, back.hit), end: math.Min(slash.end, back.end)}
-	// The slash's cancel opens after the hit of both, and before either ends.
-	chainHit := math.Max(slash.hit, back.hit)
+	broken, err := blowOf(clips, BrokenClip)
+	if err != nil {
+		return err
+	}
+	// The combo is one clock: its first hit is the slash's, and it is the
+	// same as the slash up to the first split, and as the combo broken
+	// after hit 2 up to the second (#243).
+	if combo.hit != slash.hit || broken.hit != slash.hit {
+		return fmt.Errorf("the combo's clips hit first at %v ms (%s) and %v ms (%s): both must be the slash's %v ms", combo.hit, ComboClip, broken.hit, BrokenClip, slash.hit)
+	}
+	sameSlash := ms(pose.SameUntil(clips[ComboClip], clips[Slash]))
+	sameBroken := ms(pose.SameUntil(clips[ComboClip], clips[BrokenClip]))
 
 	c := f.Combo
 	s := f.Step
 	k := f.Cancel
 	a := f.Aim
 	l := f.Locomotion
+	fin := f.Finisher
+	hit2 := c.SlashBackHitMS - c.StepMS // slash up's hit, from its step's start
 	checks := []struct {
 		field   string
 		v       float64
 		lo, hi  float64
 		explain string
 	}{
+		{"combo.split_ms", c.SplitMS, 0, math.Min(sameSlash, sameBroken-c.StepMS), fmt.Sprintf("from 0 to where the clips part: the combo and the slash are the same up to %v ms, and the combo and the combo broken after hit 2 up to %v ms, which is step_ms (%v) and %v", sameSlash, sameBroken, c.StepMS, sameBroken-c.StepMS)},
 		{"combo.window_start_ms", c.WindowStartMS, 0, c.WindowEndMS, "from 0 to window_end_ms"},
-		{"combo.window_end_ms", c.WindowEndMS, 0, chain.end, fmt.Sprintf("at most the end of the slash and slash-back (%v)", chain.end)},
+		{"combo.window_end_ms", c.WindowEndMS, c.SplitMS, math.Min(slash.end, broken.end-c.StepMS), fmt.Sprintf("from split_ms to the slash's end (%v), and step_ms and it at most the end of the combo broken after hit 2 (%v)", slash.end, broken.end)},
 		{"combo.buffer_ms", c.BufferMS, 0, c.WindowStartMS, "from 0 to window_start_ms: the buffer starts inside the blow"},
 		{"combo.crossfade_ms", c.CrossfadeMS, 0, mostFadeMS, ""},
+		{"combo.step_ms", c.StepMS, math.Max(c.SplitMS, slash.hit), slash.end, fmt.Sprintf("from split_ms and the slash's hit (%v) to the slash's end (%v): the next step starts after the split and after slash down has landed", slash.hit, slash.end)},
+		{"combo.slash_back_hit_ms", c.SlashBackHitMS, c.StepMS, c.StepMS + c.SplitMS, "from step_ms to step_ms and split_ms: slash up hits before the clips part for the finisher"},
+		{"combo.finisher_hit_ms", c.FinisherHitMS, 2 * c.StepMS, combo.end, fmt.Sprintf("from twice step_ms, where the finisher starts, to the combo's end (%v)", combo.end)},
 
 		{"step.slash_blocks", s.SlashBlocks, 0, mostStepBlocks, ""},
 		{"step.slash_back_blocks", s.SlashBackBlocks, 0, mostStepBlocks, ""},
 		{"step.slam_blocks", s.SlamBlocks, 0, mostStepBlocks, ""},
-		{"step.slash_start_ms", s.SlashStartMS, 0, chain.hit, fmt.Sprintf("from 0 to the hit of the slash and slash-back (%v): the step ends at the hit", chain.hit)},
+		{"step.finisher_blocks", s.FinisherBlocks, 0, mostStepBlocks, ""},
+		{"step.slash_start_ms", s.SlashStartMS, 0, math.Min(slash.hit, hit2), fmt.Sprintf("from 0 to the hit of slash down and slash up, from their step's start (%v): the step ends at the hit", math.Min(slash.hit, hit2))},
 		{"step.slam_start_ms", s.SlamStartMS, 0, slam.hit, fmt.Sprintf("from 0 to the slam's hit (%v): the step ends at the hit", slam.hit)},
+		{"step.finisher_start_ms", s.FinisherStartMS, 2 * c.StepMS, c.FinisherHitMS, "from the finisher's start (twice combo.step_ms) to its hit (combo.finisher_hit_ms): the step ends at the hit"},
 		{"step.max_drop_blocks", s.MaxDropBlocks, 0, mostDropBlocks, ""},
 
-		{"cancel.slash_open_ms", k.SlashOpenMS, chainHit, chain.end, fmt.Sprintf("from the hit of the slash and slash-back (%v) to their end (%v): the cancel is after the hit only", chainHit, chain.end)},
+		{"cancel.slash_open_ms", k.SlashOpenMS, math.Max(slash.hit, hit2), math.Min(slash.end, broken.end-c.StepMS), fmt.Sprintf("from the hit of slash down and slash up, from their step's start (%v), to the end of the slash and of the combo broken after hit 2 (%v): the cancel is after the hit only", math.Max(slash.hit, hit2), math.Min(slash.end, broken.end-c.StepMS))},
 		{"cancel.slam_open_ms", k.SlamOpenMS, slam.hit, slam.end, fmt.Sprintf("from the slam's hit (%v) to its end (%v): the cancel is after the hit only", slam.hit, slam.end)},
+		{"cancel.finisher_open_ms", k.FinisherOpenMS, c.FinisherHitMS, combo.end, fmt.Sprintf("from the finisher's hit (combo.finisher_hit_ms) to the combo's end (%v): the cancel is after the hit only", combo.end)},
 		{"cancel.blend_ms", k.BlendMS, 0, mostFadeMS, ""},
+
+		{"finisher.damage", float64(fin.Damage), 0, mostDamage, ""},
+		{"finisher.length_blocks", fin.LengthBlocks, 0.5, mostShapeBlks, ""},
+		{"finisher.width_blocks", fin.WidthBlocks, 0.5, mostShapeBlks, ""},
+		{"finisher.knockback_blocks", fin.KnockbackBlocks, 0, mostPushBlocks, ""},
+		{"finisher.stagger_ms", fin.StaggerMS, 0, mostStaggerMS, ""},
 
 		{"buffer.next_blow_ms", f.Buffer.NextBlowMS, 0, mostBufferMS, ""},
 		{"buffer.roll_end_buffer_ms", f.Buffer.RollEndBufferMS, 0, ms(pose.RollTime), "from 0 to the roll's length"},
@@ -294,6 +362,16 @@ func (f *Fluidity) check(clips map[string]*pose.Action) error {
 				ch.explain = fmt.Sprintf("from %v to %v", ch.lo, ch.hi)
 			}
 			return fmt.Errorf("%s is %v: it is %s", ch.field, ch.v, ch.explain)
+		}
+	}
+	// A hit of the combo is the moment of a key of its clip, in third
+	// person and in first person: the hit's pose is authored there.
+	for _, h := range []struct {
+		field string
+		v     float64
+	}{{"combo.slash_back_hit_ms", c.SlashBackHitMS}, {"combo.finisher_hit_ms", c.FinisherHitMS}} {
+		if !pose.KeyedAt(clips[ComboClip], h.v/1000) {
+			return fmt.Errorf("%s is %v: it is the moment of a key of the combo's clip (%s.json), in third person and in first person", h.field, h.v, ComboClip)
 		}
 	}
 	// The curve's handles: x inside the step's time, so the curve is a
@@ -354,6 +432,27 @@ func Tuned() *Fluidity {
 // Use puts values in use, as a game or the playground does when design's
 // -data folder has a fluidity.json. nil goes back to the built-in ones.
 func Use(f *Fluidity) { tuned.Store(f) }
+
+// StepStartMS gives when a step of the combo starts, in ms from the
+// start of the combo: as authored, StepMS apart.
+func (f *Fluidity) StepStartMS(step int) float64 { return float64(step) * f.Combo.StepMS }
+
+// SplitAtMS gives the split of a step, in ms from the start of the combo:
+// a click in the step by it continues the combo as authored.
+func (f *Fluidity) SplitAtMS(step int) float64 { return f.StepStartMS(step) + f.Combo.SplitMS }
+
+// StepHitMS gives when a step of the combo hits, in ms from the start of
+// the combo: slash down at the slash clip's hit, slash up and the
+// finisher at theirs.
+func (f *Fluidity) StepHitMS(step int) float64 {
+	switch step {
+	case StepSlash:
+		return ms(pose.Slash.HitTime())
+	case StepSlashBack:
+		return f.Combo.SlashBackHitMS
+	}
+	return f.Combo.FinisherHitMS
+}
 
 // AimLimits gives the aim block as the animator and the game take it
 // (pose.AimLimits).

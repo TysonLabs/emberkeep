@@ -28,7 +28,8 @@ type Motion struct {
 	Stance *Action
 	// Next is the movement after this one, for a tool's preview of a
 	// crossfade (-then): it begins when this one's first part ends
-	// (First), and plays its own first part. See Chain.
+	// (First), and plays its own first part. It may have a Next of its
+	// own: a chain of several (Parts). See Chain.
 	Next *Motion
 	// Fade, when OwnFade is set, is the time every crossfade of the
 	// movement takes, in seconds, in place of the blending file's
@@ -175,11 +176,17 @@ func (m Motion) OnBase(base Motion) Motion {
 }
 
 // Chain gives the movement followed by next, for a preview of the
-// crossfade from one to the other (-then). fade is the time the
+// crossfade from one to the other (-then). A movement that is a chain
+// already gets next after its last movement. fade is the time the
 // crossfades take, in seconds, or below 0 for the blending file's.
 func (m Motion) Chain(next Motion, fade float64) Motion {
 	next.Next = nil
-	m.Next = &next
+	if m.Next != nil {
+		rest := m.Next.Chain(next, fade)
+		m.Next = &rest
+	} else {
+		m.Next = &next
+	}
 	m.Fade, m.OwnFade = fade, fade >= 0
 	if !m.OwnFade {
 		m.Fade = 0
@@ -222,7 +229,8 @@ var Motions = map[string]Motion{
 	"ready run":    {Lead: Input{Forward: 9, Ground: true, Ready: true}, Then: Input{Forward: 9, Ground: true, Ready: true}, Still: 30},
 	"ready sprint": {Lead: Input{Forward: 14, Ground: true, Ready: true}, Then: Input{Forward: 14, Ground: true, Ready: true}, Still: 30},
 	"slash":        {Lead: readyStanding, Then: readyStanding, Act: Slash},
-	"slash-back":   {Lead: readyStanding, Then: readyStanding, Act: SlashBack},
+	"combo":        {Lead: readyStanding, Then: readyStanding, Act: Combo},
+	"combo-broken": {Lead: readyStanding, Then: readyStanding, Act: ComboBroken},
 	"chop":         {Lead: readyStanding, Then: readyStanding, Act: Chop},
 	"thrust":       {Lead: readyStanding, Then: readyStanding, Act: Thrust},
 	"block":        {Lead: readyStanding, Then: readyStanding, Act: Block},
@@ -323,7 +331,7 @@ func (a *Animator) Strike(m Motion) {
 	if m.Next != nil {
 		// The middle of the crossfade into the next movement.
 		var t float64
-		started := false
+		started := 0
 		if m.Act != nil {
 			a.Start(m.Act)
 		}
@@ -382,14 +390,14 @@ func (a *Animator) Watch(m Motion, n int, every float64, see func(i int, p Pose)
 		return
 	}
 	if m.Next != nil {
-		// A chain: from the start of the first to the end of the next's
+		// A chain: from the start of the first to the end of the last's
 		// first part, evenly.
-		end := (m.First() + m.Next.First()) * 0.999
+		end := m.chainLength() * 0.999
 		if m.Act != nil {
 			a.Start(m.Act)
 		}
 		var t float64
-		started := false
+		started := 0
 		for i := 0; i < n; i++ {
 			if n > 1 {
 				a.passChain(m, &t, end*float64(i)/float64(n-1), &started)
@@ -447,18 +455,21 @@ const ActionRest = 0.7
 // again each time the body has rested after the last.
 func (a *Animator) Play(m Motion, clock, dt float64) {
 	if m.Next != nil {
-		// A chain starts its action at the start of each playing, and the
-		// next movement's when the first part ends.
+		// A chain starts its action at the start of each playing, and each
+		// next movement's when the part before it ends.
 		p := m.Period()
 		at, was := math.Mod(clock+dt, p), math.Mod(clock, p)
-		switch {
-		case at < was: // a new playing
+		if at < was { // a new playing
 			a.Stop()
 			if m.Act != nil {
 				a.Start(m.Act)
 			}
-		case was < m.First() && at >= m.First():
-			a.StartNext(m)
+		} else {
+			for i, start := range m.PartStarts() {
+				if i > 0 && was < start && at >= start {
+					a.StartPart(m, i)
+				}
+			}
 		}
 		a.Advance(m.Loop(clock), dt)
 		return
@@ -489,7 +500,7 @@ func (m Motion) Period() float64 {
 	case m.Script != nil:
 		return m.scriptLength()
 	case m.Next != nil:
-		return m.First() + m.Next.First() + ActionRest
+		return m.chainLength() + ActionRest
 	case m.Act != nil:
 		return m.Act.Length() + ActionRest
 	case m.Stance != nil:
@@ -526,10 +537,13 @@ func (m Motion) loopAt(t float64) Input {
 		if at < 0 || math.IsNaN(at) {
 			at = 0
 		}
-		if at < m.First() {
-			return m.partInput(at)
+		parts, starts := m.Parts(), m.PartStarts()
+		for i := len(parts) - 1; i > 0; i-- {
+			if at >= starts[i] {
+				return parts[i].partInput(at - starts[i])
+			}
 		}
-		return m.Next.partInput(at - m.First())
+		return m.partInput(at)
 	}
 	if m.Act != nil && m.Through {
 		at := math.Mod(t, m.Period())
@@ -594,16 +608,53 @@ func (m Motion) firstName() string {
 	return FadeStand
 }
 
+// Parts gives the movements of a chain, in order: the movement itself,
+// then each Next.
+func (m Motion) Parts() []Motion {
+	out := []Motion{m}
+	for n := m.Next; n != nil && len(out) < maxParts; n = n.Next {
+		out = append(out, *n)
+	}
+	return out
+}
+
+// maxParts is the most movements a chain has: more are not played.
+const maxParts = 16
+
+// PartStarts gives when each movement of a chain begins, in seconds from
+// its start: each when the first part of the one before it ends.
+func (m Motion) PartStarts() []float64 {
+	parts := m.Parts()
+	out := make([]float64, len(parts))
+	for i := 1; i < len(parts); i++ {
+		out[i] = out[i-1] + parts[i-1].First()
+	}
+	return out
+}
+
+// chainLength is how long a chain plays before its rest: the first parts
+// of all its movements.
+func (m Motion) chainLength() float64 {
+	parts, starts := m.Parts(), m.PartStarts()
+	return starts[len(starts)-1] + parts[len(parts)-1].First()
+}
+
 // StartNext begins the next movement of a chain after the first's. It is
 // exported for the playground's fixed-tick timeline.
-func (a *Animator) StartNext(m Motion) {
-	if m.Next == nil {
+func (a *Animator) StartNext(m Motion) { a.StartPart(m, 1) }
+
+// StartPart begins the movement i of a chain (Parts) after the one before
+// it. It is exported for the playground's fixed-tick timeline.
+func (a *Animator) StartPart(chain Motion, i int) {
+	parts := chain.Parts()
+	if i < 1 || i >= len(parts) {
 		return
 	}
+	m := parts[i-1]
 	if a.act != nil { // a tick's rounding can leave the first a hair from its end
 		a.Stop()
 	}
-	next := *m.Next
+	next := parts[i]
 	// A stance is itself the source clip when an action follows it.
 	// Mark a fade as present even when its old target pair had no time, so
 	// fadeInto uses this source rather than inferring the newly selected
@@ -637,17 +688,18 @@ func (a *Animator) StartNext(m Motion) {
 }
 
 // passChain moves a chain on, a frame at a time, from *t to the time to,
-// in seconds from its start, and begins the next movement as the first
-// part ends.
-func (a *Animator) passChain(m Motion, t *float64, to float64, started *bool) {
+// in seconds from its start, and begins each next movement as the part
+// before it ends. *started counts the movements begun after the first.
+func (a *Animator) passChain(m Motion, t *float64, to float64, started *int) {
+	starts := m.PartStarts()
 	for *t < to-1e-12 {
-		if !*started && *t >= m.First()-1e-9 {
-			*started = true
-			a.StartNext(m)
+		for *started+1 < len(starts) && *t >= starts[*started+1]-1e-9 {
+			*started++
+			a.StartPart(m, *started)
 		}
 		step := math.Min(StrikeFrame, to-*t)
-		if !*started && *t < m.First() && *t+step > m.First() {
-			step = m.First() - *t // the next begins exactly when the first ends
+		if n := *started + 1; n < len(starts) && *t < starts[n] && *t+step > starts[n] {
+			step = starts[n] - *t // the next begins exactly when the one before ends
 		}
 		a.Advance(m.Loop(*t), step)
 		*t += step

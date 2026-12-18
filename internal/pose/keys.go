@@ -184,7 +184,15 @@ func (k *Key) setsAny(names ...string) bool {
 // the keys are a first-person block's, where every joint is put in place:
 // Lean there replaces the body's lean rather than adding to it (#131), so
 // the third-person clip's lean does not tip the first-person arms.
-func lay(keys []Key, t float64, p *Pose, full, fp bool) {
+func lay(keys []Key, t float64, p *Pose, full, fp bool) { layFrom(keys, t, t, p, full, fp) }
+
+// layFrom is lay for a clip that a blend has taken since the time since,
+// in seconds from its start (#243). A joint that wraps (Joint.Wraps), keyed
+// through half a turn after since, goes on past it: +180 held, then -180,
+// is laid as +180 and on to +181, not back to -180. A blend from since
+// on then turns the same way all through, and never back the long way.
+// With since at t it is lay: the keys as written.
+func layFrom(keys []Key, t, since float64, p *Pose, full, fp bool) {
 	if len(keys) < 2 || t < keys[0].At || t >= keys[len(keys)-1].At {
 		return
 	}
@@ -211,7 +219,11 @@ func lay(keys []Key, t float64, p *Pose, full, fp bool) {
 			continue
 		}
 		a, b := at(from, j), at(to, j)
-		*Joints[j].Field(p) = a + (b-a)*k
+		v := a + (b-a)*k
+		if Joints[j].Wraps && since < t {
+			v += wrapsAfter(keys, j, since, i)
+		}
+		*Joints[j].Field(p) = v
 	}
 	// A turn group goes from one key's turn to the next as one turn, the
 	// joints a key leaves out at the movement's values (blend.go).
@@ -231,6 +243,37 @@ func lay(keys []Key, t float64, p *Pose, full, fp bool) {
 // layKey lays one key's exact pose over p. It is used for a clip held at
 // its end: going to just before the last key is not the same pose when the
 // key before it uses Hold easing.
+// wrapsAfter gives the turns a wrapping joint is keyed through after the
+// time since and up to the start of the keys' part i, in the joint's own
+// unit: a whole turn for each wrap (wrapAt). A part of the keys has one
+// turn throughout, so a blend over a wrap stays the same way round.
+func wrapsAfter(keys []Key, j int, since float64, i int) float64 {
+	out := 0.0
+	for w := 1; w <= i && w < len(keys); w++ {
+		if keys[w].At > since {
+			out += wrapAt(keys, j, w)
+		}
+	}
+	return out
+}
+
+// wrapAt gives the turn a wrapping joint is keyed through at key w: a key
+// held (Hold) at a value, then key w more than half a turn from it, the
+// same way round. It is the whole turns between them, in the joint's own
+// unit, or 0 at a key that does not wrap.
+func wrapAt(keys []Key, j, w int) float64 {
+	a, b := &keys[w-1], &keys[w]
+	if a.Ease != Hold || !a.has[j] || !b.has[j] {
+		return 0
+	}
+	turn := Joints[j].ToInner(360) - Joints[j].ToInner(0)
+	d := a.vals[j] - b.vals[j]
+	if math.Abs(d) <= turn/2 {
+		return 0
+	}
+	return turn * math.Round(d/turn)
+}
+
 func layKey(k *Key, p *Pose, full, fp bool) {
 	under := *p
 	for j := range Joints {

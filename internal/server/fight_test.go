@@ -2,9 +2,11 @@ package server
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -295,42 +297,87 @@ func TestADummyIsWholeAgain(t *testing.T) {
 	}
 }
 
-// slash-back (#235): the combo step changes only the clip, so the hit's
-// moment is slash-back's own clip's; its harm is the swing's. Others are
-// told the step. A step that is not 0 or 1, or a skill's blow at step 1,
-// is no blow.
-func TestSlashBackLandsAtItsClipsMoment(t *testing.T) {
-	s, ann, bob, dummy := fight(t)
-	// A slash-back that hits later than the slash, so the moment is seen
-	// to come from its own clip.
-	was := *pose.SlashBack
-	t.Cleanup(func() { *pose.SlashBack = was })
-	pose.SlashBack.Hit = pose.SlashBack.WindUp + pose.SlashBack.Strike - 0.001
-	if pose.SlashBack.HitTime()-pose.Slash.HitTime() < 0.02 {
-		t.Fatal("the test's slash-back does not hit later than the slash")
+// The combo's steps (#235, #243) land at their moment on the combo's
+// clock, counted from where it was as the step started (Strike.At): on
+// time, slash up 332 ms after its Strike at 500 ms, the finisher 410 ms
+// after its Strike at 1000 ms; late, that much sooner. Others are told
+// the step and the time. Slash up has the swing's harm; the finisher the
+// finisher block's.
+func TestTheComboStepsLandAtTheirMomentOnTheCombo(t *testing.T) {
+	swing, fin := combat.SwordAndShield.Basic.Harm, fluidity.Tuned().Finisher.Damage
+	for _, c := range []struct {
+		name  string
+		step  int
+		at    int
+		after float64 // seconds from the Strike to the hit
+		harm  int
+	}{
+		{"slash down", 0, 0, 0.332, swing},
+		{"slash up on time", 1, 500, 0.332, swing},
+		{"slash up late", 1, 600, 0.232, swing},
+		{"slash up after its hit", 1, 900, 0, swing},
+		{"the finisher on time", 2, 1000, 0.410, fin},
+		{"the finisher late", 2, 1100, 0.310, fin},
+		{"the finisher from before the combo", 2, -50, 1.410, fin},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			s, ann, bob, dummy := fight(t)
+			s.Handle(ann.who, proto.Strike{Skill: 0, Combo: c.step, At: c.at, Yaw: 0, Seed: 5})
+			if got := heard(s, bob.who); len(got) != 1 || got[0] != (proto.Blow{Who: ann.who, Skill: 0, Combo: c.step, At: c.at, Seed: 5}) {
+				t.Fatalf("Bob heard %v", got)
+			}
+			if c.after > 0.01 {
+				for left := c.after - 0.005; left > 0; left -= 0.5 { // a Tick is at most maxTick
+					s.Tick(math.Min(left, 0.5))
+				}
+				if got := heard(s, ann.who); len(got) != 0 {
+					t.Fatalf("landed 5 ms early: %v", got)
+				}
+			}
+			s.Tick(0.01)
+			want := proto.Hurt{ID: dummy, By: ann.who, Harm: c.harm, Health: dummyHealth - c.harm}
+			if got := heard(s, ann.who); len(got) != 1 || got[0] != want {
+				t.Errorf("landed %v, want %v", got, want)
+			}
+		})
 	}
-	s.Handle(ann.who, proto.Strike{Skill: 0, Combo: 1, Yaw: 0, Seed: 5})
-	if got := heard(s, bob.who); len(got) != 1 || got[0] != (proto.Blow{Who: ann.who, Skill: 0, Combo: 1, Seed: 5}) {
-		t.Fatalf("Bob heard %v", got)
-	}
-	s.Tick(pose.Slash.HitTime() + 0.005)
-	if got := heard(s, ann.who); len(got) != 0 {
-		t.Fatalf("slash-back landed at the slash's moment: %v", got)
-	}
-	s.Tick(pose.SlashBack.HitTime() - pose.Slash.HitTime())
-	swing := combat.SwordAndShield.Basic
-	want := proto.Hurt{ID: dummy, By: ann.who, Harm: swing.Harm, Health: dummyHealth - swing.Harm}
-	if got := heard(s, ann.who); len(got) != 1 || got[0] != want {
-		t.Errorf("slash-back landed %v, want %v", got, want)
-	}
-	heard(s, bob.who)
+	s, ann, bob, _ := fight(t)
 	for name, r := range map[string]proto.Strike{
-		"a skill at step 1": {Skill: 1, Combo: 1}, "step 2": {Combo: 2}, "step -1": {Combo: -1},
+		"a skill at step 1": {Skill: 1, Combo: 1}, "a skill at step 2": {Skill: 1, Combo: 2}, "step 3": {Combo: 3}, "step -1": {Combo: -1},
 	} {
 		s.Handle(ann.who, r)
 		if got := heard(s, bob.who); len(got) != 0 {
 			t.Errorf("%s was passed on: %v", name, got)
 		}
+	}
+}
+
+// The finisher's harm and ground are the data's: the shipped one, 3 blocks
+// long, lands 10 on a dummy 2 blocks away and nothing on one 5 blocks
+// away; one of 25 harm and 6 blocks lands 25 on both.
+func TestTheFinisherIsReadFromData(t *testing.T) {
+	for _, c := range []struct {
+		harm   int
+		length float64
+		both   bool
+	}{{10, 3, false}, {25, 6, true}} {
+		f := *fluidity.MustBuiltIn()
+		f.Finisher.Damage, f.Finisher.LengthBlocks = c.harm, c.length
+		fluidity.Use(&f)
+		s, ann, _, near := fight(t)
+		at := ann.welcome.At
+		far := s.Spawn(proto.Dummy, [3]float64{at[0] + 5, at[1], at[2]}, math.Pi)
+		heard(s, ann.who)
+		s.Handle(ann.who, proto.Strike{Combo: 2, At: 1000})
+		s.Tick(0.5)
+		want := []proto.Event{proto.Hurt{ID: near, By: ann.who, Harm: c.harm, Health: dummyHealth - c.harm}}
+		if c.both {
+			want = append(want, proto.Hurt{ID: far, By: ann.who, Harm: c.harm, Health: dummyHealth - c.harm})
+		}
+		if got := heard(s, ann.who); !slices.Equal(got, want) {
+			t.Errorf("a finisher of %d harm, %v blocks: landed %v, want %v", c.harm, c.length, got, want)
+		}
+		fluidity.Use(nil)
 	}
 }
 

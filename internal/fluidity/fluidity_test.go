@@ -33,19 +33,22 @@ func TestTheShippedFileReadsWithTheSpecDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The defaults of the spec, section 6 (#235).
+	// The defaults of the spec, section 6 (#235), and the combo's steps
+	// and the finisher's placeholders (#243).
 	want := Fluidity{
 		Version: 1,
-		Combo:   Combo{Enabled: true, WindowStartMS: 400, WindowEndMS: 660, BufferMS: 140, CrossfadeMS: 100},
-		Step: Step{SlashBlocks: 0.5, SlashBackBlocks: 0.4, SlamBlocks: 0.8, SlashStartMS: 120, SlamStartMS: 150,
-			MaxDropBlocks: 1, Curve: f.Step.Curve},
-		Cancel: Cancel{SlashOpenMS: 420, SlamOpenMS: 460, BlendMS: 120},
+		Combo: Combo{Enabled: true, WindowStartMS: 400, WindowEndMS: 660, BufferMS: 140, CrossfadeMS: 100,
+			SplitMS: 410, StepMS: 500, SlashBackHitMS: 832, FinisherHitMS: 1410},
+		Step: Step{SlashBlocks: 0.5, SlashBackBlocks: 0.4, SlamBlocks: 0.8, FinisherBlocks: 0.6,
+			SlashStartMS: 120, SlamStartMS: 150, FinisherStartMS: 1310, MaxDropBlocks: 1, Curve: f.Step.Curve},
+		Cancel: Cancel{SlashOpenMS: 420, SlamOpenMS: 460, FinisherOpenMS: 1508, BlendMS: 120},
 		Buffer: Buffer{NextBlowMS: 140, RollEndBufferMS: 0},
 		Aim: Aim{ChestMaxDeg: 60, NeckMaxDeg: 30, StandTurnStartDeg: 45, StandTurnStopDeg: 20, HipTurnDegS: 360,
 			UpperTurnDegS: 540, UpperSmoothMS: 80, BlowTurnMS: 100},
 		Locomotion: Locomotion{LeanStartDeg: 6, LeanStopDeg: 4, LeanSideDeg: 5, LeanBuildMS: 120, LeanEaseMS: 200,
 			StopLeanMS: 150, StopSettleMS: 200, CombatRunLeanDeg: 4, LandSettleMS: 160, RollSettleMS: 150,
 			RollSettleKneeDeg: 8},
+		Finisher: Finisher{Damage: 10, LengthBlocks: 3, WidthBlocks: 3, KnockbackBlocks: 0, StaggerMS: 0},
 	}
 	if *f != want {
 		t.Errorf("got %+v\nwant %+v", *f, want)
@@ -152,14 +155,26 @@ func TestEveryValueHasARange(t *testing.T) {
 		says string
 	}{
 		{[]string{"combo", "window_start_ms"}, []float64{-1, 661}, []float64{140, 660}, ""}, // the buffer's 140 is inside the blow
-		// The window ends inside the blow: the slash ends at 660.
-		{[]string{"combo", "window_end_ms"}, []float64{399, 661}, []float64{400, 660}, "combo.window_"},
+		// The window ends after the split and inside the blow: the slash
+		// ends at 660, and the combo broken after hit 2 at 1160 (500 on).
+		{[]string{"combo", "window_end_ms"}, []float64{409, 661}, []float64{410, 660}, "combo.window_"},
+		// The clips part at 410 (and 910, a step on); slash up's hit at 832
+		// is a step (500) and at most the split on.
+		{[]string{"combo", "split_ms"}, []float64{-1, 411}, []float64{332, 410}, "combo."},
+		// Slash up's hit (832) is from step_ms to step_ms and the split; the
+		// window ends (660) inside the broken combo's 1160 a step on.
+		{[]string{"combo", "step_ms"}, []float64{421, 501}, []float64{422, 500}, "combo."},
+		{[]string{"combo", "slash_back_hit_ms"}, []float64{499, 911}, []float64{832}, ""},
+		{[]string{"combo", "finisher_hit_ms"}, []float64{999, 1881}, []float64{1410}, ""},
 		// The buffer is not negative and starts inside the blow.
 		{[]string{"combo", "buffer_ms"}, []float64{-1, 401}, []float64{0, 400}, ""},
 		{[]string{"combo", "crossfade_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
 		{[]string{"step", "slash_blocks"}, []float64{-0.1, 2.1}, []float64{0, 2}, ""},
 		{[]string{"step", "slash_back_blocks"}, []float64{-0.1, 2.1}, []float64{0, 2}, ""},
 		{[]string{"step", "slam_blocks"}, []float64{-0.1, 2.1}, []float64{0, 2}, ""},
+		{[]string{"step", "finisher_blocks"}, []float64{-0.1, 2.1}, []float64{0, 2}, ""},
+		// The finisher's step is from its start (1000) to its hit (1410).
+		{[]string{"step", "finisher_start_ms"}, []float64{999, 1411}, []float64{1000, 1410}, ""},
 		// The step ends at the hit: the slash's at 332, the slam's at 362.
 		{[]string{"step", "slash_start_ms"}, []float64{-1, 333}, []float64{0, 332}, ""},
 		{[]string{"step", "slam_start_ms"}, []float64{-1, 363}, []float64{0, 362}, ""},
@@ -167,6 +182,7 @@ func TestEveryValueHasARange(t *testing.T) {
 		// The cancel is after the hit and inside the blow.
 		{[]string{"cancel", "slash_open_ms"}, []float64{331, 661}, []float64{332, 660}, ""},
 		{[]string{"cancel", "slam_open_ms"}, []float64{361, 801}, []float64{362, 800}, ""},
+		{[]string{"cancel", "finisher_open_ms"}, []float64{1409, 1881}, []float64{1410, 1880}, ""},
 		{[]string{"cancel", "blend_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
 		{[]string{"buffer", "next_blow_ms"}, []float64{-1, 1001}, []float64{0, 1000}, ""},
 		{[]string{"buffer", "roll_end_buffer_ms"}, []float64{-1, 421}, []float64{0, 420}, ""},
@@ -189,6 +205,11 @@ func TestEveryValueHasARange(t *testing.T) {
 		{[]string{"locomotion", "land_settle_ms"}, []float64{-1, 1001}, []float64{0, 1000}, ""},
 		{[]string{"locomotion", "roll_settle_ms"}, []float64{-1, 1001}, []float64{0, 1000}, ""},
 		{[]string{"locomotion", "roll_settle_knee_deg"}, []float64{-1, 46}, []float64{0, 45}, ""},
+		{[]string{"finisher", "damage"}, []float64{-1, 101}, []float64{0, 100}, ""},
+		{[]string{"finisher", "length_blocks"}, []float64{0.4, 12.1}, []float64{0.5, 12}, ""},
+		{[]string{"finisher", "width_blocks"}, []float64{0.4, 12.1}, []float64{0.5, 12}, ""},
+		{[]string{"finisher", "knockback_blocks"}, []float64{-1, 4.1}, []float64{0, 4}, ""},
+		{[]string{"finisher", "stagger_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
 	} {
 		field := strings.Join(c.path, ".")
 		says := field + " is "
@@ -207,8 +228,27 @@ func TestEveryValueHasARange(t *testing.T) {
 			}
 		}
 	}
-	if n := countNumbers(t); n != 34 {
-		t.Errorf("the file has %d numbers besides the version and the curve; this test checks 34: add the new ones", n)
+	if n := countNumbers(t); n != 46 {
+		t.Errorf("the file has %d numbers besides the version and the curve; this test checks 46: add the new ones", n)
+	}
+}
+
+// The next step starts after slash down has landed (#243): with the clips
+// parting early, a step_ms before the slash's hit (332) is refused, where
+// the split alone would allow it.
+func TestTheNextStepStartsAfterTheHit(t *testing.T) {
+	var doc map[string]any
+	if err := json.Unmarshal(shipped(t), &doc); err != nil {
+		t.Fatal(err)
+	}
+	combo := doc["combo"].(map[string]any)
+	combo["split_ms"], combo["window_start_ms"], combo["step_ms"] = 300.0, 300.0, 320.0
+	b, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Read(File, b, clips(t)); err == nil || !strings.Contains(err.Error(), "combo.step_ms is 320") {
+		t.Errorf("got %v, want step_ms refused", err)
 	}
 }
 
@@ -262,16 +302,38 @@ func TestTheFileIsCheckedAgainstTheClipsInUse(t *testing.T) {
 	if _, err := Read(File, shipped(t), tuned); err == nil || !strings.Contains(err.Error(), "combo.window_end_ms is 660") {
 		t.Errorf("got %v, want the window's end refused against the shorter slash", err)
 	}
-	// A slash-back is checked when there is one: its hit at 430 puts the
-	// cancel and the step against it.
-	back := *c[Slash]
-	back.Name = SlashBack
-	back.WindUp += 0.2 // ends later than the slash: the slash bounds the window
-	back.Hit = 0.43
 	tuned[Slash] = c[Slash]
-	tuned[SlashBack] = &back
-	if _, err := Read(File, shipped(t), tuned); err == nil || !strings.Contains(err.Error(), "cancel.slash_open_ms is 420") {
-		t.Errorf("got %v, want the cancel refused before slash-back's later hit", err)
+	// The combo's first hit is the slash's.
+	late := *c[ComboClip]
+	late.Hit += 0.01
+	tuned[ComboClip] = &late
+	if _, err := Read(File, shipped(t), tuned); err == nil || !strings.Contains(err.Error(), "both must be the slash's 332 ms") {
+		t.Errorf("got %v, want a combo that hits later than the slash refused", err)
+	}
+	// A combo that parts from the slash at 332 (the ease after its hit
+	// differs) puts the split (410) after where they part.
+	parts := *c[ComboClip]
+	parts.Keys = append([]pose.Key(nil), parts.Keys...)
+	for i := range parts.Keys {
+		if parts.Keys[i].At == 0.332 {
+			parts.Keys[i].Ease = pose.Linear
+		}
+	}
+	tuned[ComboClip] = &parts
+	if _, err := Read(File, shipped(t), tuned); err == nil || !strings.Contains(err.Error(), "combo.split_ms is 410: it is from 0 to where the clips part: the combo and the slash are the same up to 332 ms") {
+		t.Errorf("got %v, want the split refused after where the clips part", err)
+	}
+	// A hit of the combo is a key of its clip, in both views.
+	for _, path := range [][]string{{"combo", "slash_back_hit_ms"}, {"combo", "finisher_hit_ms"}} {
+		tuned[ComboClip] = c[ComboClip]
+		v := 833.0
+		if path[1] == "finisher_hit_ms" {
+			v = 1470 // a third-person key, but not a first-person one
+		}
+		_, err := Read(File, edit(t, v, path...), tuned)
+		if err == nil || !strings.Contains(err.Error(), strings.Join(path, ".")+" is ") || !strings.Contains(err.Error(), "the moment of a key") {
+			t.Errorf("%v at %v: got %v, want it refused off the clip's keys", path, v, err)
+		}
 	}
 	delete(tuned, Slam)
 	if _, err := Read(File, shipped(t), tuned); err == nil || !strings.Contains(err.Error(), `no "slam" blow`) {

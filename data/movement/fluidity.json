@@ -5,20 +5,27 @@
     "window_start_ms": 400,
     "window_end_ms": 660,
     "buffer_ms": 140,
-    "crossfade_ms": 100
+    "crossfade_ms": 100,
+    "split_ms": 410,
+    "step_ms": 500,
+    "slash_back_hit_ms": 832,
+    "finisher_hit_ms": 1410
   },
   "step": {
     "slash_blocks": 0.5,
     "slash_back_blocks": 0.4,
     "slam_blocks": 0.8,
+    "finisher_blocks": 0.6,
     "slash_start_ms": 120,
     "slam_start_ms": 150,
+    "finisher_start_ms": 1310,
     "max_drop_blocks": 1,
     "curve": [0.4, 0.5, 0.7, 1]
   },
   "cancel": {
     "slash_open_ms": 420,
     "slam_open_ms": 460,
+    "finisher_open_ms": 1508,
     "blend_ms": 120
   },
   "buffer": {
@@ -47,5 +54,12 @@
     "land_settle_ms": 160,
     "roll_settle_ms": 150,
     "roll_settle_knee_deg": 8
+  },
+  "finisher": {
+    "damage": 10,
+    "length_blocks": 3,
+    "width_blocks": 3,
+    "knockback_blocks": 0,
+    "stagger_ms": 0
   }
 }

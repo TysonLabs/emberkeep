@@ -237,13 +237,19 @@ type game struct {
 	stats  stats          // what the player has done, this game
 	menu   gameMenu       // the game menu Esc opens
 	blow   int            // the skill of the player's last blow: 0 the swing
-	// step is the combo step of the last basic attack (#235): 0 the
-	// slash, 1 slash-back. chain is the press of the attack button kept
-	// for when the blow going ends, and moveWas the movement keys of the
-	// last frame, for the late-recovery move cancel.
+	// step is the combo step of the last basic attack (#235, #243): 0
+	// slash down, 1 slash up, 2 the shield finisher. chain is the press of
+	// the attack button kept for the next blow, and moveWas the movement
+	// keys of the last frame, for the late-recovery move cancel.
 	step    int
 	chain   combat.Chain
 	moveWas [2]float64
+	// blowHit is when the blow going hits, in seconds on its clip's clock,
+	// stepAt where that clock was as it began (a later step of the combo
+	// begins on the combo's clock, #243), and blowShape the ground it
+	// hits: the skill's, the slash's, or the finisher's.
+	blowHit, stepAt float64
+	blowShape       *pose.Action
 	// stepping is the forward step of the blow going, made in the ticks
 	// (#235), and blowYaw the way that blow faces: the yaw sent with it,
 	// the way it steps and the way what it lands is shown.
@@ -784,18 +790,24 @@ func (g *game) animate(dt float64) {
 	}
 	act, _, _, was := g.anim.Acting()
 	g.anim.Advance(in, g.impact.Pass(dt))
-	if _, _, _, now := g.anim.Acting(); act != nil && act.Lands(was, now) && g.mode == fighting && !g.flying && !g.anim.Tucked() {
-		if g.blow > 0 {
+	if now, _, _, at := g.anim.Acting(); act != nil && now != nil && act.Reach > 0 && was < g.blowHit && at >= g.blowHit &&
+		g.mode == fighting && !g.flying && !g.anim.Tucked() {
+		switch {
+		case g.blow > 0:
 			g.feel(impact.Ground)
 			shape := g.cover()
 			g.slamLands(g.blowSeed, shape, g.player.Pos, g.blowYaw)
 			if shape != nil && len(shape.Squares) > 0 {
 				g.glow(impact.Ground, middle(shape))
 			}
-		} else if g.player.OnGround {
+		case g.step == combat.StepFinisher:
+			// The shield finisher throws nothing up from the ground yet
+			// (#243).
+		case g.player.OnGround:
 			g.swingLands(g.blowSeed, g.player.Pos, g.blowYaw, g.ownBody())
 		}
 	}
+	g.followTrack()
 	g.releaseKept()
 	g.thrown.Pass(dt)
 }
@@ -1101,8 +1113,7 @@ func showSlam(g *game) {
 	if !g.fight.Aim(1) || !g.attack() {
 		return
 	}
-	act, _, _, _ := g.anim.Acting()
-	for t := 0.0; t < act.HitTime()+0.05; t += 1.0 / 60 {
+	for t := 0.0; t < g.blowHit+0.05; t += 1.0 / 60 {
 		g.animate(1.0 / 60)
 	}
 }
