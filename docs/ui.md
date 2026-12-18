@@ -1279,7 +1279,7 @@ in `cmd/internal/ui/menu.go`.
   move between the two. Leaving ends the game the same way the window's
   close button does, so the launcher's server saves as it always has.
 - **Where the player plays** (from `-join`): a server on this computer is
-  "Playing alone · Your land" (or Training grounds) and saved; another
+  "Playing alone · Your land" (or Training grounds, or Your workshop) and saved; another
   computer's server is "On a friend's server" and says progress is kept
   there; a world inside the game (no `-join`) is not saved, so the row
   reads "Exit" and the question says "This world won't be saved."
@@ -1777,7 +1777,7 @@ Not chosen: see "Open decisions".
 | Fighting bar | Action bar v2: Swing, Shield slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
-| Hearth menu | The first menu in the game: a panel with two buttons, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
+| Hearth menu | The first menu in the game: a panel with a button for each way (the training grounds and the workshop from the hearth; Go home from either) and Close, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |

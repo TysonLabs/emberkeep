@@ -61,6 +61,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-pointer X,Y` | With `-screenshot -third`: the mouse is free, as after Tab, with the pointer at that pixel, to show a hovered slot of a bar |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
+| `-workshop` | Go to your workshop as soon as the land is drawn |
 | `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges` or `settings` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, or one of the other panes |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
@@ -96,7 +97,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Click a slot of the build bar | Pick that block (third person, with the mouse freed by Tab in build mode) | |
 | R | Change the brush size | The same |
 | B | Change between build mode and fighting mode | The same |
-| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run | The same |
+| T | Beside your hearth: open the hearth's menu. In the training grounds or your workshop: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run | The same |
 | Tab | Free or capture the mouse | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
@@ -139,7 +140,7 @@ world is aimed at, and Tab again captures it.
 | Hold C | Chip instead of breaking whole blocks |
 | Tab | Free or capture the mouse |
 | B | Change between build mode and fighting mode. Going into either mode captures the mouse |
-| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run |
+| T | Beside your hearth: open the hearth's menu. In the training grounds or your workshop: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run |
 | Space, Left Ctrl, V, F, Esc | As on foot in first person |
 
 Standing still in fighting mode, a small turn of the mouse turns only your
@@ -351,6 +352,26 @@ Limits for now: the only thing to hit is the target in the training
 grounds. In first person you do not see your own character, only the
 shapes on the ground. A game and a server of different versions cannot
 play together: update both.
+
+### Your workshop
+
+Your workshop is a blank place of your own to build in. Nobody else is
+there, and nothing else happens there.
+
+1. Stand beside your own hearth and press T.
+2. Click **Go to your workshop**.
+3. You arrive flying above a stone floor 16 m on each side. Lines of sand
+   every 2 m help you measure. Fly with W, A, S and D. Press F to drop
+   into your body, and F again to fly.
+4. Build as on your land, with every brush, the Tiny brush too. You can
+   build anywhere above the floor, up to 16 m high. The floor and the sand
+   rim outside it cannot be changed.
+5. Press T and click **Go home** to return to where you stood.
+
+- The workshop is for building: B does not go to fighting mode there.
+- Your workshop is kept while the server runs, and you find it as you
+  left it. It is not saved yet: when the server stops, it is empty again.
+  Saving a build as a blueprint, and placing it on your land, comes next.
 
 ### The training grounds
 

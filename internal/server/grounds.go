@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -15,7 +16,8 @@ import (
 // the floor grows back (carving.go).
 //
 // A player goes there from beside their own hearth, and comes back to
-// where they stood.
+// where they stood. travel also takes a player to their workshop
+// (workshop.go) and home again.
 
 // The shape of the grounds, in blocks.
 const (
@@ -80,19 +82,27 @@ func (s *Server) Grounds() *world.World { return s.grounds }
 
 // travel takes a player to another world of the server.
 func (s *Server) travel(p *player, to int) {
-	if to == p.in {
-		return
-	}
 	var w *world.World
+	in, start, yaw := to, GroundsStart, GroundsStartYaw
 	switch to {
-	case proto.Grounds:
-		// From beside their own hearth.
+	case proto.Grounds, proto.Workshop:
+		// From the land, beside their own hearth.
+		if p.in != proto.Land {
+			return
+		}
 		hx, hz := s.land.Grid().Centre(hexgrid.Place(p.number))
 		if math.Hypot(p.pos[0]-hx, p.pos[2]-hz) > HearthReach {
 			return
 		}
 		w = s.grounds
+		if to == proto.Workshop {
+			w, in = s.workshop(p.number), workshopIn(p.number)
+			start, yaw = workshop.Start, workshop.StartYaw
+		}
 	case proto.Land:
+		if p.in == proto.Land {
+			return
+		}
 		w = s.world
 	default:
 		return
@@ -108,10 +118,10 @@ func (s *Server) travel(p *player, to int) {
 		p.aim = p.yaw
 	} else {
 		p.left, p.leftYaw = p.pos, p.yaw
-		p.pos, p.yaw = GroundsStart, GroundsStartYaw
+		p.pos, p.yaw = start, yaw
 		p.aim = p.yaw
 	}
-	p.in, p.prev = to, p.pos
+	p.in, p.prev = in, p.pos
 	if left == proto.Grounds {
 		s.groundsLeft()
 	}

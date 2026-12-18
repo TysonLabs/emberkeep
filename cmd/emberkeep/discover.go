@@ -15,7 +15,7 @@ var codexBook, codexWrong = codex.Load(data.Codex, "codex")
 var weaponCodex = map[*combat.Weapon]string{combat.SwordAndShield: "sword_and_shield"}
 
 // placeCodex gives the Codex name of each world.
-var placeCodex = map[int]string{proto.Land: "land", proto.Grounds: "grounds"}
+var placeCodex = map[int]string{proto.Land: "land", proto.Grounds: "grounds", proto.Workshop: "workshop"}
 
 // sayCodexWrong logs what is wrong in the Codex, once at the start.
 func sayCodexWrong() {

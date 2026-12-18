@@ -37,6 +37,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/view"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -109,6 +110,7 @@ func main() {
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
 	flag.BoolVar(&startInGrounds, "grounds", false, "go to the training grounds as soon as the land is drawn")
+	flag.BoolVar(&startInWorkshop, "workshop", false, "go to the player's workshop as soon as the land is drawn")
 	aim := flag.Int("aim", 0, "with -fight: the skill that is aimed at the start, from 1")
 	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
@@ -457,8 +459,16 @@ var me = 1
 // as the land is drawn.
 var startInGrounds bool
 
-// may says which blocks this player may change.
+// startInWorkshop is the -workshop flag: go to the player's workshop as
+// soon as the land is drawn.
+var startInWorkshop bool
+
+// may says which blocks this player may change: on the land, their own;
+// in their workshop, the room to build.
 func (g *game) may(x, y, z int) bool {
+	if g.at.realm == proto.Workshop {
+		return workshop.Inside(x, y, z)
+	}
 	return g.at.realm == proto.Land && g.land.MayEdit(me, x, y, z)
 }
 
@@ -1524,7 +1534,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.took = func(c [3]int) { watch.took(c) }
 	var alive pulse
 	stalled := false
-	wantGrounds := false // -grounds was given: a screenshot waits for the grounds
+	wantGrounds := false  // -grounds was given: a screenshot waits for the grounds
+	wantWorkshop := false // -workshop was given: a screenshot waits for the workshop
 	for !rl.WindowShouldClose() && !g.menu.quit {
 		pollDevData(float64(rl.GetFrameTime()))
 		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
@@ -1776,7 +1787,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.chip {
 					brush = 0
 				}
-				sc.drawBuildBar(build.Palette, g.slot, brush)
+				sc.drawBuildBar(build.Palette, g.slot, brush, g.at.realm != proto.Workshop)
 			}
 			if g.saidFor > 0 {
 				sc.drawSaid(g.said)
@@ -1806,7 +1817,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			g.travel(proto.Grounds)
 			wantGrounds = true
 		}
-		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) {
+		if startInWorkshop && loading.done() && g.at.realm == proto.Land && !g.busy() {
+			startInWorkshop = false
+			g.travel(proto.Workshop)
+			wantWorkshop = true
+		}
+		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
+			(!wantWorkshop || g.at.realm == proto.Workshop) {
 			if settled == 0 && wantGrounds && (strike != "" || orbit != 0) {
 				g.strike(strike, orbit) // arriving in the grounds turned the camera back
 			}

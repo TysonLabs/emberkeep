@@ -51,7 +51,9 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 8. It adds `PlacePiece` and `BreakPiece`, the Tiny
+version is protocol 8. It adds the Workshop world (`Travel` and
+`Entered` with world 2), each player's own place to build, which the server
+keeps while it runs and does not save. It also adds `PlacePiece` and `BreakPiece`, the Tiny
 brush: one small cube, 1/8 of a block, added or taken. The server checks
 them against the land and the players' bodies as it does `Place`, and a
 block with fewer than half of its small cubes no longer stops a body.

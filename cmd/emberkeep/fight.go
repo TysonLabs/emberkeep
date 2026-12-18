@@ -51,8 +51,12 @@ func (g *game) ownLand() bool {
 // changeMode goes from building to fighting, or back. Build mode is
 // refused away from the player's own land, and the player is told why.
 func (g *game) changeMode() {
+	if g.mode == building && g.at.realm == proto.Workshop {
+		g.say("The workshop is for building")
+		return
+	}
 	if g.mode == fighting {
-		if !g.ownLand() {
+		if !g.ownLand() && g.at.realm != proto.Workshop {
 			g.say("Build mode is for your own land")
 			return
 		}

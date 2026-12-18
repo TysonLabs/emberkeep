@@ -589,6 +589,30 @@ A block can lose pieces (`internal/world/part.go`).
   for the whole-block brushes treats a parted block as whole. Parted blocks
   let sunlight through, and chips drop nothing.
 
+## Workshops (protocol 8)
+
+A workshop is a player's own place to build (`internal/workshop`,
+`internal/server/workshop.go`).
+
+- `workshop.Build` makes the place: a stone floor with a sand line every
+  4 blocks, a sand rim, and nothing else. `workshop.Inside` is the room to
+  build, 32 by 32 blocks and 32 high above the floor. The server and the
+  game both ask it, so the preview and the rule agree.
+- `proto.Travel{To: proto.Workshop}` from beside the player's hearth, on
+  the land, goes there; `Travel{To: proto.Land}` comes home. The server
+  makes the workshop the first time, keeps it in `Server.workshops` by
+  player number while it runs, and does not save it.
+- Inside the server the player is in a world numbered from their own
+  number (`workshopIn`), above every number a game can name. The rules
+  that tell the players of one world about each other (`tellIn`, `meet`,
+  the chunks an edit sends) then keep each workshop to its owner. The
+  game is told `proto.Workshop` in `Entered`.
+- `Server.Handle` edits the world the player is in: the land, with
+  `MayEdit`, or their workshop, with `workshop.Inside`. An edit in a
+  workshop does not mark the land to be saved.
+- The game arrives flying, with the camera above and behind the body, in
+  build mode. B is refused there and the build bar shows its key dim.
+
 ## The world as hexagons
 
 The design gives each player a hexagon of land in a world the server owns

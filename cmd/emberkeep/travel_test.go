@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -209,5 +210,39 @@ func TestAServerThatDoesNotAnswerKeepsTheGameBetweenWorlds(t *testing.T) {
 	g.travel(proto.Land)
 	if len(link.asked) != before {
 		t.Errorf("while the answer was late the game sent %+v", link.asked[before:])
+	}
+}
+
+func TestToTheWorkshopAndHome(t *testing.T) {
+	g, s, welcome := joined(t)
+	g.mode = fighting
+	g.travel(proto.Workshop)
+	g.hear(g.link.Events())
+	if g.busy() || g.at.realm != proto.Workshop || !g.at.arrived {
+		t.Fatalf("in the workshop: %+v", g.at)
+	}
+	if !g.valley.Same(s.Workshop(me)) {
+		t.Error("her copy of the world is not her workshop")
+	}
+	// It is for building, from the air.
+	if g.mode != building || !g.flying {
+		t.Errorf("she arrives in mode %v, flying %v", g.mode, g.flying)
+	}
+	g.changeMode()
+	if g.mode != building || g.said == "" {
+		t.Error("she went to fighting mode in the workshop")
+	}
+	// The room to build may be changed; its floor and the outside may not.
+	if !g.may(workshop.Min, workshop.Floor, workshop.Min) || g.may(workshop.Min, workshop.Floor-1, workshop.Min) ||
+		g.may(workshop.Min-1, workshop.Floor, workshop.Min) {
+		t.Error("the workshop's rules are not the room to build")
+	}
+	if !g.mayTravel() || g.promptWord() != "Leave" {
+		t.Errorf("there is no way home: %q", g.promptWord())
+	}
+	g.travel(proto.Land)
+	g.hear(g.link.Events())
+	if g.at.realm != proto.Land || !g.valley.Same(s.World()) || g.player.Pos != welcome.At {
+		t.Fatalf("home: %+v at %v", g.at, g.player.Pos)
 	}
 }
