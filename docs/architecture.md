@@ -226,7 +226,10 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
     together. Pressing it turns the character to where the camera looks.
   - The left button alone makes the mouse turn only the camera. The angle
     between camera and character is the camera's swing.
-  - Both buttons together run forward.
+  - Both buttons together run forward, except in fighting mode
+    (`Controls.LeftAttacks`): there a left press while the right button is
+    held attacks at once, the way the camera looks, and the body does not
+    run. A left button pressed first still turns only the camera.
   - A and D turn the character at half a turn a second. With the right button
     held they strafe. Q and E always strafe.
 - Movement keys follow the character's heading, not the camera's.

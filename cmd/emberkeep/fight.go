@@ -448,6 +448,8 @@ func (g *game) fightWork(captured bool, dt float32) {
 		hit = g.taps[0].Update(left, right, g.mouse[0], g.mouse[1], float64(dt))
 		away = g.taps[1].Update(right, left, g.mouse[0], g.mouse[1], float64(dt))
 		hit, away = g.fightBarClick(hit, away)
+		hit = hit || heldRightAttack(left, right,
+			rl.IsMouseButtonPressed(rl.MouseButtonLeft), rl.IsMouseButtonPressed(rl.MouseButtonRight))
 	} else {
 		g.taps = [2]view.Tap{}
 		hit = captured && left && rl.IsMouseButtonPressed(rl.MouseButtonLeft)
@@ -460,6 +462,15 @@ func (g *game) fightWork(captured bool, dt float32) {
 	if hit {
 		g.click()
 	}
+}
+
+// heldRightAttack says a left press attacks at once in third person: the
+// right button was already held, turning the character with the camera.
+// A plain left click attacks when it is let go, as before. A left button
+// pressed first turns the camera, so pressing the right button after it
+// does not attack.
+func heldRightAttack(left, right, leftPressed, rightPressed bool) bool {
+	return left && right && leftPressed && !rightPressed
 }
 
 // arms gives the sword and the shield a fighting character holds. A

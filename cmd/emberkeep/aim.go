@@ -26,6 +26,9 @@ type aimState struct {
 	blowYaw  float64
 	blowHeld bool
 	turn     pose.BlowTurn
+	// camera: the right button is held, so the cursor is hidden and the
+	// character faces the camera. The aim is then the camera's way.
+	camera bool
 }
 
 // aimReach is how far the cursor's ray looks for the ground, in blocks.
@@ -76,9 +79,13 @@ func finite3(v [3]float64) bool {
 
 // aimYaw is the aim now, in radians: the cursor's in fighting mode in third
 // person, and otherwise the way the body faces (the middle of the screen
-// in first person). The cursor hidden while the camera turns keeps the
-// last aim.
+// in first person). While the right button turns the character with the
+// camera, the aim is the camera's way. The cursor hidden while the left
+// button turns only the camera keeps the last aim.
 func (g *game) aimYaw() float64 {
+	if g.aiming() && g.aiml.camera {
+		return float64(g.cam.Yaw)
+	}
 	if g.aiming() && g.aiml.seen {
 		return g.aiml.yaw
 	}

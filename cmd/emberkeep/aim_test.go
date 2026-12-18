@@ -204,3 +204,23 @@ func TestTheBlowStepsTowardTheAim(t *testing.T) {
 		t.Errorf("the step moved the body %.3f along x and %.3f along z, want toward +z", dx, dz)
 	}
 }
+
+// With the right button held the cursor is hidden and the character faces
+// the camera: the aim is the camera's way, not the last cursor spot, so a
+// blow goes straight ahead.
+func TestTheRightButtonAimsTheCameraWay(t *testing.T) {
+	g, asked := aimGame(t, true, 90*deg)
+	g.cam.Yaw = float32(30 * deg)
+	g.aiml.camera = true
+	if got := g.aimYaw(); math.Abs(got-30*deg) > 1e-6 {
+		t.Fatalf("the aim is %v°, want the camera's 30°", got/deg)
+	}
+	g.attack()
+	if got := strikeYaw(t, *asked); math.Abs(got-30*deg) > 1e-6 {
+		t.Errorf("the Strike's yaw is %v°, want the camera's 30°", got/deg)
+	}
+	g.aiml.camera = false
+	if got := g.aimYaw(); math.Abs(got-90*deg) > 1e-6 {
+		t.Errorf("without the right button the aim is %v°, want the cursor's 90°", got/deg)
+	}
+}
