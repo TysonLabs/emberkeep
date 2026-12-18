@@ -14,6 +14,33 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 0.6.1
+
+**Relaxed rest and run** (#270). Play in third person.
+
+- **Build mode.** Stand still: your hands are empty, your arms hang at
+  your sides, and your hero breathes slowly. Run: your arms swing like a
+  runner's.
+- **Fighting mode.** Stand still: the sword hangs down at your right side
+  and the shield at your left. Run: they swing with you. Swing: the guard
+  comes up for the blow, then goes back down.
+- **Press B** to switch modes. The body should blend, not snap.
+- Damage, reach and hit timing are the same as in 0.6.0.
+
+**Aim after a camera turn** (#271). In third person in fighting mode,
+hold the right mouse button and turn the camera. Let go and move the
+mouse. Your hero looks where the pointer is, not back at the old spot.
+
+**The combo spin** (#274). Run and click for the 1-2-3 combo. On the
+spin at the end, the legs turn with the body.
+
+**The first-person shield** (#275). In first person, look at your shield
+in Ready, Block, a swing, the Shield slam and the combo. Your hand holds
+the back of the shield. No shoulder pokes in at the left edge of the
+screen.
+
+0.6.1 plays with 0.6.0 players and servers.
+
 ## What to try in 0.6.0
 
 **The small map** (#165). Go out on your land in fighting mode. A square
@@ -117,8 +144,9 @@ in 0.5.0; only the look changed.
 - **Sword swing.** A diagonal cut: the hips turn first, the chest a beat
   later, and the wrist snaps on the hit. Watch the blade's edge follow
   its path, in first person and in third person.
-- **Shield slam.** Coil, plant, slam, overshoot, settle. In first person
-  your fist should never show through the shield.
+- **Shield slam.** Coil, plant, slam, overshoot, settle. An enemy should
+  never see your fist through the shield's front. In first person you see
+  your hand on its back (since 0.6.1).
 - **Standing still.** Your hero breathes and tilts the sword slowly. Walk,
   run or sprint: the arms swing with the steps instead.
 - **Rolls still work the same.** A roll before the hit stops it, and a
