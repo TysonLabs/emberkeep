@@ -123,7 +123,7 @@ func (s *Server) stance(p *player, fighting bool) {
 	}
 	p.fighting = fighting
 	if !fighting {
-		p.blows = nil // a blow that has not landed is given up
+		s.dropBlows(p) // a blow that has not landed is given up (#246)
 	}
 	s.tell(p, proto.Stanced{Who: p.number, Fighting: fighting})
 }
@@ -156,10 +156,16 @@ func hitIn(r proto.Strike, skill *combat.Skill, f *fluidity.Fluidity) float64 {
 }
 
 // roll is a player's dodge roll starting (#202). It cancels every blow of
-// the player whose hit has not landed: the blow lands nothing and carves
-// nothing, and the others are told, so no game shows its hit. A blow that
-// has landed is not undone.
-func (s *Server) roll(p *player) {
+// the player whose hit has not landed. A blow that has landed is not
+// undone.
+func (s *Server) roll(p *player) { s.dropBlows(p) }
+
+// dropBlows gives up every blow of a player whose hit has not landed: a
+// dodge roll (#202), putting the weapon away, or going down in Sparring
+// (#246). The blow lands nothing and carves nothing, and the others in
+// the player's world are told with BlowCancelled, so no game shows its
+// hit. The player's own game ends the blow itself.
+func (s *Server) dropBlows(p *player) {
 	for _, b := range p.blows {
 		s.tell(p, proto.BlowCancelled{Who: p.number, Seed: b.seed})
 	}
