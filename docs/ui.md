@@ -955,6 +955,12 @@ body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
   shows no hit either. A cancelled shield slam's wait is given back:
   its skill button is ready again at once. A roll after the hit changes
   nothing.
+- **Putting the weapon away or going down before the hit (#246).** The
+  same happens when the player leaves fighting mode, or goes down in
+  Sparring, before a blow's hit: the player's own game stops the blow
+  over `cancel.blend_ms` and shows no hit, a shield slam's wait is
+  given back, and the server tells the others (`BlowCancelled`), whose
+  games end that body's blow too. After the hit, the blow plays on.
 
 #### Marks
 
