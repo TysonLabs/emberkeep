@@ -395,3 +395,30 @@ func TestTheCombosGroundIsEachBlows(t *testing.T) {
 		}
 	}
 }
+
+// A version of the combo is a distinct Action pointer, but it previews
+// every rule of the built-in combo it is a version of: all three hits,
+// the finisher's ground and all three forward steps.
+func TestAComboVersionKeepsTheCombosTimeline(t *testing.T) {
+	read := *pose.Combo
+	if err := pose.UseVersions(map[string]*pose.Action{"combo_review": &read}); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := pose.UseVersions(nil); err != nil {
+			t.Error(err)
+		}
+	})
+
+	m := pose.Motions["combo_review"]
+	c := newClip(m, pose.Standard)
+	if hits := c.hitTimes(); len(hits) != 3 || hits[0] != 0.332 || hits[1] != 0.832 || hits[2] != 1.410 {
+		t.Errorf("the combo version's hits are %v", hits)
+	}
+	if s := blowShape(m.Act, 1.0); s.Wide != 3 || s.Reach != 3 || s.Arc != 0 {
+		t.Errorf("the combo version's finisher ground is %+v", s)
+	}
+	if body := c.at(1.5).body; math.Abs(body[0]-1.5) > 1e-9 || math.Abs(body[1]) > 1e-9 {
+		t.Errorf("the combo version stepped to %v, want [1.5 0]", body)
+	}
+}

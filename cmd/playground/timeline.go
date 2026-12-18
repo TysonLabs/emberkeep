@@ -55,7 +55,7 @@ type moment struct {
 // (#243). There are no walls or ledges here.
 func (m *moment) stepFrom() {
 	act, _, _, _ := m.anim.Acting()
-	m.stepping = combat.TrackStep(fluidity.Tuned(), act, m.anim.Facing())
+	m.stepping = combat.TrackStep(fluidity.Tuned(), comboTrackAction(act), m.anim.Facing())
 }
 
 // clone gives a copy of the moment that shares nothing with it.
@@ -307,7 +307,7 @@ func (c *clip) marks() []float64 {
 // clip's, so the tools show them as the game lands them.
 func laterHits(a *pose.Action) []float64 {
 	f := fluidity.Tuned()
-	switch a {
+	switch comboTrackAction(a) {
 	case pose.Combo:
 		return []float64{f.StepHitMS(combat.StepSlashBack) / 1000, f.StepHitMS(combat.StepFinisher) / 1000}
 	case pose.ComboBroken:
@@ -321,8 +321,25 @@ func laterHits(a *pose.Action) []float64 {
 // finisher's rectangle (#243); otherwise the clip's own.
 func blowShape(a *pose.Action, since float64) *pose.Action {
 	f := fluidity.Tuned()
-	if a == pose.Combo && since*1000 >= f.StepStartMS(combat.StepFinisher) {
+	if comboTrackAction(a) == pose.Combo && since*1000 >= f.StepStartMS(combat.StepFinisher) {
 		return combat.FinisherShape(f)
+	}
+	return a
+}
+
+// comboTrackAction gives the built-in action whose combo rules a clip
+// uses. A version is a distinct Action pointer but keeps the built-in
+// action's name (pose.UseVersions), so it has the same later hits, ground
+// and forward steps as the clip it previews.
+func comboTrackAction(a *pose.Action) *pose.Action {
+	if a == nil {
+		return nil
+	}
+	switch a.Name {
+	case pose.Combo.Name:
+		return pose.Combo
+	case pose.ComboBroken.Name:
+		return pose.ComboBroken
 	}
 	return a
 }
