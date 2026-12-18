@@ -55,6 +55,7 @@ func main() {
 	// Every body takes the grounded leans of data/movement/fluidity.json
 	// (#235), as a -data folder changes them.
 	pose.LeansFrom(fluidity.TunedLeans)
+	pose.RelaxedFrom(fluidity.TunedRelaxed)
 	out := flag.String("out", "", "save a sheet to this PNG file and exit; with no -out, a window opens")
 	pictures := flag.String("pictures", ".", "the folder Ctrl+P saves the window's pictures in")
 	snap := flag.String("snap", "", "with no -out: save a picture of the window to this PNG file and exit, to check the window itself")
@@ -587,7 +588,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 			if b := c.beast; b != nil {
 				who.Stance, who.Lift, who.X, who.Squash = b.stance, b.lift, float32(b.shift), float32(b.squash)
 			} else {
-				who.Main, who.Off = hands(who.Model, items, held)
+				who.Main, who.Off = handsIn(&who.Pose, who.Model, items, held)
 			}
 			s := showFigure(who)
 			switch {

@@ -196,6 +196,17 @@ func (m Motion) Chain(next Motion, fade float64) Motion {
 
 var standing = Input{Ground: true}
 
+// The relaxed rest of the open world (#270): standing, running and
+// sprinting in Build Mode, and in Fighting Mode.
+var (
+	buildStanding = Input{Ground: true, Rest: RestRelaxed}
+	buildRunning  = Input{Forward: 9, Ground: true, Rest: RestRelaxed}
+	buildSprint   = Input{Forward: 14, Ground: true, Rest: RestRelaxed}
+	fightStanding = Input{Ground: true, Ready: true, Rest: RestRelaxed}
+	fightRunning  = Input{Forward: 9, Ground: true, Ready: true, Rest: RestRelaxed}
+	fightSprint   = Input{Forward: 14, Ground: true, Ready: true, Rest: RestRelaxed}
+)
+
 // readyStanding stands in fighting mode: in the Ready stance, as the body
 // is when it attacks in the game.
 var readyStanding = Input{Ground: true, Ready: true}
@@ -254,6 +265,23 @@ var Motions = map[string]Motion{
 		Part{In: Input{Ground: true, Ready: true}, For: 0.4},
 		Part{In: Input{Forward: 9, Ground: true, Ready: true}, For: 1.2, Grip: 0.30},
 		Part{In: Input{Ground: true, Ready: true}, For: 0.8, Grip: 0.34}),
+	// The relaxed rest of the open world (#270): the idle and the run of
+	// Build Mode (empty hands) and of Fighting Mode (weapon and shield
+	// held), the B switch from one mode to the other and back, and a
+	// slash from the fighting idle and from the fighting run, which comes
+	// up into the Ready guard and goes back down after.
+	"build idle":   {Lead: buildStanding, Then: buildStanding, Still: 30},
+	"build run":    {Lead: buildRunning, Then: buildRunning, Still: 30},
+	"build sprint": {Lead: buildSprint, Then: buildSprint, Still: 30},
+	"fight idle":   {Lead: fightStanding, Then: fightStanding, Still: 30},
+	"fight run":    {Lead: fightRunning, Then: fightRunning, Still: 30},
+	"fight sprint": {Lead: fightSprint, Then: fightSprint, Still: 30},
+	"mode switch": script(0.7,
+		Part{In: buildStanding, For: 0.6},
+		Part{In: fightStanding, For: 0.8},
+		Part{In: buildStanding, For: 0.8}),
+	"fight idle slash": {Lead: fightStanding, Then: fightStanding, Act: Slash},
+	"fight run slash":  {Lead: fightRunning, Then: fightRunning, Act: Slash},
 	"land settle": script(0.5,
 		Part{In: Input{Up: -30}, For: 0.4},
 		Part{In: Input{Ground: true}, For: 0.8}),

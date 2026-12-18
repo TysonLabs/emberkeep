@@ -779,7 +779,10 @@ first-person bob. On the move the body holds Ready's first key, so
 folder is one too, by its file's name (see "New movements"). The
 scripted previews of grounded movement are movements too: `start`,
 `stop`, `strafe start`, `combat run`, `land settle` and `roll exit` (see
-"Grounded movement").
+"Grounded movement"). So are the open world's relaxed idle and run
+(#270): `build idle`, `build run`, `build sprint`, `fight idle`, `fight
+run`, `fight sprint`, `mode switch`, `fight idle slash` and `fight run
+slash` (see "The relaxed idle and run").
 
 ## Reviewing effects
 
@@ -1194,6 +1197,46 @@ One playing is the whole script; then it starts again.
 - They play alone: not with `-base` or `-then`.
 - Other movements lean too, when their speed changes, and `ready run`
   and `ready sprint` show the combat run.
+
+## The relaxed idle and run
+
+The game's third-person body rests relaxed on the open world and in the
+training grounds (#270): see "The relaxed idle and run" in [Clip
+files](animation.md), and the `relaxed` block in [Movement and combat
+fluidity](movement.md). These movements show it. In Build Mode the
+playground draws the hands empty, as the game does; in Fighting Mode it
+draws the character's own items (`-hold` changes them as usual), where the
+game holds the sword and the shield.
+
+| Movement | What the body does | Shows |
+|---|---|---|
+| `build idle` | Stands in Build Mode | Arms at the sides, empty hands, the breath (3.6 s a breath: use `-at` over a few seconds) |
+| `build run`, `build sprint` | Runs (9 blocks a second) or sprints (14) in Build Mode | The stride's runner arm swing with empty hands |
+| `fight idle` | Stands in Fighting Mode | The same stand and breath, with the weapon hanging down and back and the shield at the left side facing out |
+| `fight run`, `fight sprint` | Runs or sprints in Fighting Mode | The Build Mode run with the weapon and the shield held; no Ready guard and no combat-run lean |
+| `mode switch` | Stands in Build Mode 0.6 s, Fighting Mode 0.8 s, then Build Mode 0.8 s | The B switch's crossfade both ways (Ready's `blend_ms`, 150 ms), the items showing and going at the halfway point |
+| `fight idle slash`, `fight run slash` | A slash from the fighting idle, or from the fighting run | The arms coming up into the clip over `relaxed.blow_in_ms`; the clip itself is the approved slash |
+
+To see a blow go back down after it ends, chain the idle after it with
+`-then`. Another blow from a relaxed pose is `-motion NAME -base "build
+run"` (or `build idle`, `build sprint`): the blow puts the body in
+Fighting Mode over the base, so it starts from the relaxed fighting run.
+
+```sh
+./bin/playground -model Ironbound -motion "fight idle" -at 0,900,1800,2700 -out fight-idle.png
+./bin/playground -model Ironbound -motion "fight run" -cam side -at 0,100,200,300,400,500 -out fight-run.png
+./bin/playground -model Ironbound -motion "mode switch" -frames-out /tmp/mode-switch -fps 60
+./bin/playground -model Ironbound -motion "fight run slash" -frames-out /tmp/run-slash -slow 4
+./bin/playground -model Ironbound -motion "fight idle slash" -then "fight idle" -cam 300,10,6 -frames-out /tmp/slash-back
+./bin/playground -model Emberforged -motion "fight idle" -cam side -at 900 -out greatsword.png
+```
+
+- First person does not change: `-cam first` and `-view first` show the
+  same pictures for `fight idle` and `fight run` as for `ready` and
+  `ready run`.
+- With `-data`, a save of `movement/fluidity.json` plays at once.
+- The clip movements (`ready`, `slash` and the others) keep the Ready
+  guard, as the clips were made: they are not the game's relaxed rest.
 
 ## The aim twist
 

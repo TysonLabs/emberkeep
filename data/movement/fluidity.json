@@ -61,5 +61,19 @@
     "width_blocks": 3,
     "knockback_blocks": 0,
     "stagger_ms": 0
+  },
+  "relaxed": {
+    "breath_ms": 3600,
+    "breath_shoulder_deg": 2.5,
+    "breath_chest_deg": 1.5,
+    "breath_arm_deg": 1.5,
+    "blade_drop_deg": 75,
+    "blade_steady": 0.8,
+    "weapon_out_deg": 6,
+    "shield_out_deg": 10,
+    "shield_turn_deg": 0,
+    "blow_in_ms": 100,
+    "blow_hold_ms": 250,
+    "blow_out_ms": 200
   }
 }

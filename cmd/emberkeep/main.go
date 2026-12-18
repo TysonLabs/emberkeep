@@ -99,6 +99,7 @@ func main() {
 	// Every body takes the grounded leans of data/movement/fluidity.json
 	// (#235), as a -data folder changes them.
 	pose.LeansFrom(fluidity.TunedLeans)
+	pose.RelaxedFrom(fluidity.TunedRelaxed)
 	seed := flag.Uint("seed", 1, "world seed")
 	screenshot := flag.String("screenshot", "", "draw the start view, save it to this PNG file, and exit")
 	homeX, homeZ := home()
@@ -106,7 +107,7 @@ func main() {
 	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the north edge of the world (the top of the small map)")
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
-	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
+	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
 	flag.BoolVar(&startInGrounds, "grounds", false, "go to the training grounds as soon as the land is drawn")
@@ -553,12 +554,7 @@ func (g *game) ownBody() *figure.Figure {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
-	// A character that builds holds what its gear set came with. One that
-	// fights holds the sword and the shield.
-	main, off := models[g.model].Weapon, models[g.model].Shield
-	if g.mode == fighting {
-		main, off = arms(&models[g.model])
-	}
+	main, off := held(&models[g.model], g.mode == fighting)
 	return &figure.Figure{
 		Model: &models[g.model],
 		X:     float32(g.eye[0]),
@@ -813,7 +809,8 @@ func (g *game) animate(dt float64) {
 		Swim:    g.player.Swimming,
 		Roll:    g.player.Rolling(),
 		Ready:   g.mode == fighting, // the weapon is out: the body takes the Ready stance
-		Facing:  g.turned,           // a turn where it stands keeps the feet planted
+		Rest:    g.rest(),
+		Facing:  g.turned, // a turn where it stands keeps the feet planted
 		// The leans follow the body's own change of speed (#235).
 		Accel:      [2]float64{g.accel[0]*cos + g.accel[1]*sin, -g.accel[0]*sin + g.accel[1]*cos},
 		AccelKnown: true,

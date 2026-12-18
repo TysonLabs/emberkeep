@@ -39,7 +39,7 @@ func v2Fields(p *Pose) []float64 {
 func v1Samples() map[string]Pose {
 	out := map[string]Pose{}
 	for _, name := range MotionNames() {
-		if name == "turn in place" || Motions[name].Script != nil { // since #202 and #235
+		if name == "turn in place" || Motions[name].Script != nil || Motions[name].Then.Rest != RestGuard { // since #202, #235 and #270
 			continue
 		}
 		m := Motions[name]

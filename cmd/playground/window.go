@@ -1203,7 +1203,7 @@ func (v *viewer) drawWorld(st *stage, carved *carvedGround, frame int, region rl
 		if v.posed.on {
 			who.Pose, who.Yaw = v.posed.pose, 0
 		}
-		who.Main, who.Off = hands(m, v.items, v.hold)
+		who.Main, who.Off = handsIn(&who.Pose, m, v.items, v.hold)
 		act, _, _, since = v.anim.Acting()
 	}
 	if err != nil {

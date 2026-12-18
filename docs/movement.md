@@ -5,6 +5,8 @@ one-button combo, a short input buffer, late-recovery cancels, a small
 forward step on each blow, the upper body aiming apart from the legs, and
 leans and settles when the body starts, stops and lands. Issue #243
 makes the combo three blows: slash down, slash up and a shield finisher.
+Issue #270 gives the open world a relaxed idle and run in Build Mode and
+Fighting Mode.
 
 Every timing, distance, angle and blend of these is in one data file:
 `data/movement/fluidity.json`. Design tunes it without code.
@@ -23,8 +25,9 @@ Every timing, distance, angle and blend of these is in one data file:
 Built so far: the 1-2-3 combo with the shield finisher (`combo`,
 `finisher`), the next-blow buffer and the late-recovery cancels
 (`buffer`, `cancel`), the forward step (`step`), the leans and settles
-(`locomotion`), and the upper body aiming apart from the legs (`aim`).
-A key that is not used yet says so in its table.
+(`locomotion`), the upper body aiming apart from the legs (`aim`), and
+the relaxed idle and run (`relaxed`, #270). A key that is not used yet
+says so in its table.
 
 ## The file
 
@@ -44,7 +47,10 @@ A key that is not used yet says so in its table.
                   "lean_build_ms": 120, "lean_ease_ms": 200, "stop_lean_ms": 150, "stop_settle_ms": 200,
                   "combat_run_lean_deg": 4, "land_settle_ms": 160, "roll_settle_ms": 150,
                   "roll_settle_knee_deg": 8 },
-  "finisher": { "damage": 10, "length_blocks": 3, "width_blocks": 3, "knockback_blocks": 0, "stagger_ms": 0 }
+  "finisher": { "damage": 10, "length_blocks": 3, "width_blocks": 3, "knockback_blocks": 0, "stagger_ms": 0 },
+  "relaxed": { "breath_ms": 3600, "breath_shoulder_deg": 2.5, "breath_chest_deg": 1.5, "breath_arm_deg": 1.5,
+               "blade_drop_deg": 75, "blade_steady": 0.8, "weapon_out_deg": 6, "shield_out_deg": 10,
+               "shield_turn_deg": 0, "blow_in_ms": 100, "blow_hold_ms": 250, "blow_out_ms": 200 }
 }
 ```
 
@@ -278,7 +284,10 @@ and Reduced motion keeps it as before.
 - **The combat run.** In fighting mode on the move, the body leans
   forward by `combat_run_lean_deg` over the stride, with the Ready arms
   held, and the knees bend 1.5 times as far (6° for 4°). This is a
-  placeholder until design authors the posture.
+  placeholder until design authors the posture. The game's relaxed run
+  (#270, see "The relaxed idle and run") drops it: the lean and the knee
+  bend show only while the Ready guard is up for a blow. The playground's
+  `combat run` keeps the guard and shows it.
 - **The landing settle.** The landing crouch goes as deep as before. From
   its deepest the body comes up again over `land_settle_ms`. At 0 the
   crouch fades slowly, as before.
@@ -313,6 +322,52 @@ in its sections 4 and 5: `aim.upper_smooth_ms` (about 80 ms),
 `locomotion.lean_build_ms`, `lean_ease_ms`, `stop_lean_ms`,
 `stop_settle_ms` and `roll_settle_knee_deg`. The crossfades between clips
 stay in `blending.json`.
+
+## The relaxed idle and run
+
+The `relaxed` block (#270). On the open world and in the training
+grounds the third-person body rests relaxed in both modes: arms at the
+sides with a slow breath standing, and the stride's runner arm swing
+running. In Build Mode the hands are empty. In Fighting Mode the sword
+hangs from the right hand and the shield from the left, and a blow comes
+up into the Ready guard its clip starts from and goes back down after.
+The B switch between modes crossfades over Ready's `blend_ms` (150 ms,
+in `data/animation/ready.json`). First person does not change. The arm
+swing and the elbow bend of the run are the stride's own (code,
+`internal/pose/pose.go`), unchanged. See "The relaxed idle and run" in
+[Clip files](animation.md) for what each state shows.
+
+| Key | Default | Unit | Range | What it controls |
+|---|---|---|---|---|
+| `breath_ms` | 3600 | ms | 1000 to 10000 | How long one breath takes, in and out. |
+| `breath_shoulder_deg` | 2.5 | deg | 0 to 6 | How far each shoulder rises on a full breath in, and drops on a full breath out. |
+| `breath_chest_deg` | 1.5 | deg | 0 to 6 | How far the chest tips back on a full breath in. The neck takes it back, so the head keeps its angle. |
+| `breath_arm_deg` | 1.5 | deg | 0 to 6 | How far the arms open from the sides on a full breath in. |
+| `blade_drop_deg` | 75 | deg | 0 to 180 | How far the weapon turns down in the fist from the way the plain stand holds it. 75 hangs the sword down and back, about 45° behind straight down. |
+| `blade_steady` | 0.8 | share | 0 to 1 | How much of the arm's swing the fist takes back in the run: 1 keeps the blade at its hanging angle, 0 lets it turn with the forearm. |
+| `weapon_out_deg` | 6 | deg | 0 to 30 | How far the weapon arm opens out from the side, so the blade clears the leg. |
+| `shield_out_deg` | 10 | deg | 0 to 30 | How far the shield arm opens out from the side, so the shield clears the hip and thigh. |
+| `shield_turn_deg` | 0 | deg | -90 to 90 | How far the shield turns about the grip from facing out from the body. 0 faces it straight out, with the fist behind it. |
+| `blow_in_ms` | 100 | ms | 0 to 2000 | How long the arms take to come up from the relaxed pose into a blow, with the Ready guard under it, and the planted feet to take hold. |
+| `blow_hold_ms` | 250 | ms | 0 to 2000 | How long the Ready guard stays after a blow, so the next blow goes on from it. |
+| `blow_out_ms` | 200 | ms | 0 to 2000 | How long the arms take to go back down to the relaxed pose after that. |
+
+The breath fades out as the stride takes over, over the blending file's
+crossfade from `stand` to `walk`, and back in on stopping; it fades out
+too as a blow brings the guard in. Other players show the same states,
+from the fighting flag the server sends (`Stanced`). The weapon is chosen
+with the rest (`pose.RestFor`), so a weapon's own idle and run can be
+added later; every weapon uses this block now.
+
+Design sees the states in the playground: `build idle`, `build run`,
+`build sprint`, `fight idle`, `fight run`, `fight sprint`, `mode
+switch`, `fight idle slash` and `fight run slash` (see "The relaxed idle
+and run" in [The playground](playground.md)).
+
+With every value 0 the stand does not breathe, the weapon is held as the
+plain stand holds it, and a blow snaps into the Ready guard. The tools
+that show the clips (`ready`, `slash` and the others) keep the Ready
+guard whatever the values.
 
 ## Turning the features off
 

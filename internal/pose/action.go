@@ -339,7 +339,7 @@ func (a *Animator) advanceAction(dt float64) {
 // against it.
 func (a *Animator) Under() Pose {
 	c := *a
-	c.act, c.fade, c.plantW = nil, fade{}, 0
+	c.act, c.fade, c.plantW, c.plantShown = nil, fade{}, 0, 0
 	return c.Pose()
 }
 
@@ -380,6 +380,12 @@ func (a *Animator) overlay(p *Pose, move float64) {
 				}
 			}
 		}
+	}
+	// The relaxed rest (#270): a blow comes up from the relaxed pose, with
+	// the Ready guard coming in under it, over the relaxed block's time:
+	// the joints its own keys set from its first key too. Third person.
+	if k := a.guardIn(); k < 1 && a.act != nil {
+		mixFrom(p, &under, k)
 	}
 	// A dodge roll takes the action over (issue #202): the body blends
 	// from the action to what is under it, joints and placement alike.
@@ -466,7 +472,7 @@ func (a *Animator) wrapFrom() float64 {
 // back to it. In the air and in the water the movement's own arms win.
 func (a *Animator) stance(p *Pose, move float64) {
 	st := a.stanceClip()
-	w := ease(a.readyW) * (1 - a.air) * (1 - a.swim)
+	w := ease(a.readyW) * a.guard() * (1 - a.air) * (1 - a.swim)
 	if w <= 0 || len(st.Keys) < 2 || !(st.Length() > 0) {
 		return
 	}
@@ -567,7 +573,7 @@ func (a *Animator) Stance() (weight, at float64) { return a.readyW, a.readyAt }
 // stance nor an action laid over it: what the stance's keys are laid on.
 func (a *Animator) UnderStance() Pose {
 	c := *a
-	c.act, c.readyW, c.fade, c.plantW = nil, 0, fade{}, 0
+	c.act, c.readyW, c.fade, c.plantW, c.plantShown = nil, 0, fade{}, 0, 0
 	return c.Pose()
 }
 

@@ -532,6 +532,36 @@ func arms(own *figure.Model) (main, off *figure.Item) {
 	return main, off
 }
 
+// held gives what a character's hands hold (#270): in Build Mode nothing,
+// for the player's own body and for other players alike; in Fighting
+// Mode the sword and the shield (arms).
+func held(own *figure.Model, fighting bool) (main, off *figure.Item) {
+	if !fighting {
+		return nil, nil
+	}
+	return arms(own)
+}
+
+// restOf gives what a character rests in, in third person (#270): the
+// relaxed idle and run, chosen by the weapon in hand, so a weapon of its
+// own can later take its own (pose.RestFor).
+func restOf(own *figure.Model, fighting bool) pose.Rest {
+	weapon := ""
+	if main, _ := held(own, fighting); main != nil {
+		weapon = main.Name
+	}
+	return pose.RestFor(weapon)
+}
+
+// rest gives what the player's own body rests in (restOf), or the
+// relaxed rest with no characters loaded.
+func (g *game) rest() pose.Rest {
+	if g.model < 0 || g.model >= len(models) {
+		return pose.RestFor("")
+	}
+	return restOf(&models[g.model], g.mode == fighting)
+}
+
 // The shape of a blow on the ground: how far above and below the feet
 // ground still counts. How it is drawn is in cmd/internal/impact.
 const (

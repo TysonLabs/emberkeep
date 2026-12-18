@@ -99,7 +99,7 @@ func (v *viewer) personNow() *figure.Figure {
 	who := &figure.Figure{Model: m, Sun: v.sun}
 	who.Pose = v.anim.Pose()
 	who.Yaw = float32(v.anim.Facing())
-	who.Main, who.Off = hands(m, v.items, v.hold)
+	who.Main, who.Off = handsIn(&who.Pose, m, v.items, v.hold)
 	return who
 }
 
