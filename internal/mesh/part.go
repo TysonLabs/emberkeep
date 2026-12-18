@@ -212,6 +212,7 @@ func (m *Mesh) addPartRect(cell, lo, size [3]int, s *side, tile world.Tile, colo
 		}
 		across, along = across+0.5, along+0.5
 		m.UVs = append(m.UVs, u0+(u1-u0)*across, v1+(v0-v1)*along)
+		m.Repeats = append(m.Repeats, 0, 0)
 		m.Normals = append(m.Normals, s.normal[0], s.normal[1], s.normal[2])
 		m.Colors = append(m.Colors, colour[0], colour[1], colour[2], alpha)
 	}

@@ -3,7 +3,6 @@ package mesh
 import (
 	"math"
 
-	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -219,66 +218,30 @@ func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
 		ox: cx * world.ChunkSize, oy: cy * world.ChunkSize, oz: cz * world.ChunkSize,
 		corners: make([]corner, cornersPerSide*cornersPerSide*cornersPerSide),
 	}
-	for y := 0; y < world.ChunkSize; y++ {
-		for z := 0; z < world.ChunkSize; z++ {
-			for x := 0; x < world.ChunkSize; x++ {
-				b := c.At(x, y, z)
-				if b == world.Air {
-					continue
-				}
-				if p := w.PartAt(l.ox+x, l.oy+y, l.oz+z); p != nil && b.Opaque() {
-					out.Opaque.addPart(w, b, p, [3]int{x, y, z}, [3]int{l.ox, l.oy, l.oz}, l.shade)
-					continue
-				}
-				for i := range sides {
-					s := &sides[i]
-					if !b.Opaque() {
-						nx, ny, nz := l.ox+x+s.offset[0], l.oy+y+s.offset[1], l.oz+z+s.offset[2]
-						if p := w.PartAt(nx, ny, nz); p != nil {
-							out.Water.addPartGapFace(b, p, [3]int{x, y, z}, s, waterAlpha)
-							continue
-						}
-					}
-					nx, ny, nz := l.ox+x+s.offset[0], l.oy+y+s.offset[1], l.oz+z+s.offset[2]
-					if !faceVisible(w, b, nx, ny, nz) {
-						continue
-					}
-					if b.Opaque() {
-						l.face(&out.Opaque, x, y, z, s, faceTile(w, b, s, nx, ny, nz))
-					} else {
-						out.Water.addFace(x, y, z, s, b.Tile(s.face), waterAlpha)
-					}
-				}
-			}
-		}
-	}
+	origin := [3]int{l.ox, l.oy, l.oz}
+	addParted(w, c, origin, out, l.shade)
+	addBlockFaces(w, c, origin, out, l.faceLight)
 	return out
 }
 
-// face adds one face of an opaque block, lit at each of its corners.
-func (l *lighter) face(m *Mesh, x, y, z int, s *side, tile world.Tile) {
-	u0, v0, u1, v1 := atlas.UV(tile)
+// faceLight lights a whole block's face at each of its corners: cell is the
+// block's place in the chunk.
+func (l *lighter) faceLight(cell [3]int, s *side) [2][2][3]uint8 {
+	var out [2][2][3]uint8
 	towards := facing(s.normal)
-	for _, c := range corners {
-		// The corner's place in the block: 0 or 1 on each axis.
-		var p [3]int
-		for a := 0; a < 3; a++ {
-			p[a] = int(0.5 + s.normal[a]*0.5 + s.right[a]*(c[0]-0.5) + s.up[a]*(c[1]-0.5) + 0.5)
+	for r := 0; r < 2; r++ {
+		for u := 0; u < 2; u++ {
+			// The corner's place in the block: 0 or 1 on each axis.
+			var p [3]int
+			for a := 0; a < 3; a++ {
+				p[a] = int(0.5 + s.normal[a]*0.5 + s.right[a]*(float32(r)-0.5) + s.up[a]*(float32(u)-0.5) + 0.5)
+			}
+			x, y, z := l.ox+cell[0]+p[0], l.oy+cell[1]+p[1], l.oz+cell[2]+p[2]
+			k := l.at(x, y, z)
+			out[r][u] = lightOf(k.sky, k.sun, towards, float32(x), float32(z))
 		}
-		k := l.at(l.ox+x+p[0], l.oy+y+p[1], l.oz+z+p[2])
-		m.Positions = append(m.Positions, float32(x+p[0]), float32(y+p[1]), float32(z+p[2]))
-		u, v := u0, v1
-		if c[0] == 1 {
-			u = u1
-		}
-		if c[1] == 1 {
-			v = v0
-		}
-		m.UVs = append(m.UVs, u, v)
-		m.Normals = append(m.Normals, s.normal[0], s.normal[1], s.normal[2])
-		rgb := lightOf(k.sky, k.sun, towards, float32(l.ox+x+p[0]), float32(l.oz+z+p[2]))
-		m.Colors = append(m.Colors, rgb[0], rgb[1], rgb[2], 255)
 	}
+	return out
 }
 
 // shade lights one face of a small cube of a parted block. Its sky light is

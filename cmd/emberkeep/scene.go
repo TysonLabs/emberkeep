@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -42,13 +43,22 @@ const uploadBudget = 4 * time.Millisecond
 // past the last level that keeps tiles apart. It works the level out from a
 // second, ordinary copy of the coordinate, because the rate of change of a
 // centroid value is not reliable at face edges.
+//
+// Third, a face the mesher joined from several blocks' faces (mesh.Mesh's
+// Repeats) has texture coordinates that run on past its tile, one tile per
+// block. The fragment shader takes the tile's width off once for each
+// whole block the point is into the face, so the tile is laid again on
+// each block, exactly as on faces one block wide. The mipmap level still
+// comes from the running coordinate, so it is the same as before too.
 const blockVertexShader = `#version 330
 in vec3 vertexPosition;
 in vec2 vertexTexCoord;
+in vec2 vertexTexCoord2; // mesh.Mesh's Repeats; 0 for meshes without them
 in vec4 vertexColor;
 uniform mat4 mvp;
 uniform mat4 matModel;
 centroid out vec2 fragTexCoord;
+centroid out vec2 fragRepeat;
 out vec2 smoothTexCoord;
 out vec4 fragColor;
 out float fragDepth;
@@ -58,6 +68,7 @@ void main() {
     fragWorld = (matModel * vec4(vertexPosition, 1.0)).xyz;
     fragPlace = fragWorld.xz;
     fragTexCoord = vertexTexCoord;
+    fragRepeat = vertexTexCoord2;
     smoothTexCoord = vertexTexCoord;
     fragColor = vertexColor;
     gl_Position = mvp * vec4(vertexPosition, 1.0);
@@ -65,10 +76,13 @@ void main() {
 }
 `
 
-// The three %d are the most placed hexagons there can be, the atlas size in
-// pixels and the last usable mipmap level.
+// The %d are the most placed hexagons there can be, the atlas size in
+// pixels and the last usable mipmap level. The two %s are a tile's width
+// and height in texture coordinates, the height negative as v runs up a
+// face from v1 to v0 (atlas.UV).
 const blockFragmentShader = `#version 330
 centroid in vec2 fragTexCoord;
+centroid in vec2 fragRepeat;
 in vec2 smoothTexCoord;
 in vec4 fragColor;
 in float fragDepth;
@@ -95,7 +109,9 @@ void main() {
     // The vertex colour is the light baked in when the chunk was meshed;
     // a hit's flash adds to it (cmd/internal/glow).
     vec4 lit = vec4(glowLit(fragWorld, fragColor.rgb), fragColor.a);
-    vec4 color = textureLod(texture0, fragTexCoord, clamp(level, 0.0, %d.0)) * colDiffuse * lit;
+    // Back to the face's own tile on a joined face (see blockVertexShader).
+    vec2 uv = fragTexCoord - vec2(%s, %s) * floor(fragRepeat);
+    vec4 color = textureLod(texture0, uv, clamp(level, 0.0, %d.0)) * colDiffuse * lit;
     if (shadowTint.a > 0.0) {
         // The character's shadow falls only on faces the sun reaches. The
         // way a face points is found from how the place changes across it.
@@ -118,6 +134,13 @@ void main() {
     finalColor = vec4(mix(color.rgb, fogColor, fog), color.a);
 }
 `
+
+// blockFragment is the block fragment shader with its numbers filled in.
+func blockFragment() string {
+	u0, v0, u1, v1 := atlas.UV(0)
+	span := func(f float32) string { return strconv.FormatFloat(float64(f), 'f', -1, 32) }
+	return fmt.Sprintf(blockFragmentShader, worldgen.MaxPlayers+1, atlas.Size, span(u1-u0), span(v0-v1), atlas.MaxMipLevel)
+}
 
 // drawn is one chunk on the graphics card. A mesh with no vertices is not
 // there: the chunk has nothing of that kind to draw.
@@ -241,7 +264,7 @@ func newScene() (*scene, error) {
 	rl.SetTextureFilter(texture, rl.FilterPoint)
 	rl.TextureParameters(texture.ID, rl.TextureMinFilter, rl.TextureFilterNearestMipLinear)
 
-	shader := rl.LoadShaderFromMemory(blockVertexShader, glow.With(figure.WithShadow(fmt.Sprintf(blockFragmentShader, worldgen.MaxPlayers+1, atlas.Size, atlas.MaxMipLevel))))
+	shader := rl.LoadShaderFromMemory(blockVertexShader, glow.With(figure.WithShadow(blockFragment())))
 	if shaderLoadFailed(shader.ID, rl.GetShaderIdDefault()) {
 		// A compile failure has ID zero; a link failure falls back to the
 		// default shader. UnloadShader also releases the locations raylib
@@ -402,6 +425,9 @@ func upload(m *mesh.Mesh) rl.Mesh {
 		Vertices:      &m.Positions[0],
 		Texcoords:     &m.UVs[0],
 		Colors:        &m.Colors[0],
+	}
+	if len(m.Repeats) > 0 {
+		gpu.Texcoords2 = &m.Repeats[0]
 	}
 	gpumesh.Upload(&gpu) // the graphics card has the only copy now
 	return gpu

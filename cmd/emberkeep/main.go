@@ -1249,6 +1249,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		flightAt   time.Time // when the measuring flight began
 		frameTimes []float32
 		shownTotal int
+		drawnTotal int
 	)
 
 	sc, err := newScene()
@@ -1468,6 +1469,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				} else {
 					frameTimes = append(frameTimes, rl.GetFrameTime())
 					shownTotal += sc.shown
+					drawnTotal += sc.drawn
 				}
 				flown = time.Since(flightAt).Seconds()
 			}
@@ -1475,7 +1477,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				st := measure(frameTimes)
 				var mem runtime.MemStats
 				runtime.ReadMemStats(&mem)
-				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(len(frameTimes)), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
+				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(len(frameTimes)), float64(drawnTotal)/float64(len(frameTimes)), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
 				return nil
 			}
 			benchPath(&g.cam, flown)

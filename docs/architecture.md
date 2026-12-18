@@ -496,7 +496,23 @@ In the client:
 - The world's bottom and its four outer walls are never drawn. The top is open.
 - `mesh.BuildAsync` meshes a list of chunks on background workers. The world
   must not be written while it runs; there is no locking yet.
-- Faces are not merged. Each visible face is two triangles.
+- **Joined faces** (greedy meshing, #191). The mesher goes through each
+  chunk one slice at a time for each of the six sides
+  (`internal/mesh/join.go`). Faces of whole blocks in a slice that have the
+  same tile, the same alpha and the same colour at all four corners are
+  joined into rectangles, as large as they go. A face whose corners differ
+  in colour (a nook, a shadow's edge, the broad patches of light in the lit
+  look) is never joined, because a larger face would spread its shading
+  over its neighbours. Each face, joined or not, is two triangles. Parted
+  blocks join their small faces on their own (see "Joined faces" under
+  "Carving"); props are not joined.
+- A joined face keeps the look of its blocks. Its texture coordinates run
+  on past its tile, one tile per block, and a second coordinate
+  (`mesh.Mesh.Repeats`, uploaded as raylib's second texture coordinate)
+  counts the blocks along the face. The block shader takes one tile's width
+  off per block counted, so the tile is laid again on each block, exactly
+  as on a face one block wide, which keeps a count of 0. The mipmap level
+  comes from the running coordinate, so it is the same as before too.
 - Lighting is a fixed brightness per face direction, stored in vertex colours.
   It stands in for real lighting.
 - Up close, texture pixels are point-filtered so they stay crisp squares. Far
@@ -643,11 +659,47 @@ save time, on the same machine. On an M3 Max with the lit look:
 | The old valley, chunks in view only | 1.2 ms | 3.6 ms | 222 of 422 |
 | The land for one player (ten hexagons, 2.25 million faces) | 1.9 ms | 2.6 ms | 615 of 1496 |
 
+`-bench` also prints the faces drawn a frame: the chunks in view and the
+ground cover in view, as the F3 overlay counts them.
+
+**Joined faces** (#191), the land for one player, seed 1. Faces on the
+graphics card are every chunk's; faces drawn are the mean a frame of
+`-bench 10`. `go test -run - -bench StartingLand -benchtime 1x
+./internal/mesh/` gives the first column.
+
+| | Faces on the graphics card | Faces drawn a frame |
+|---|---|---|
+| Lit look, before | 2 252 563 | 1 140 619 |
+| Lit look, faces joined | 2 079 003 (−8%) | 1 050 226 (−8%) |
+| Plain look, before | 2 252 563 | 1 088 680 |
+| Plain look, faces joined | 798 278 (−65%) | 391 189 (−64%) |
+
+The lit look gains little: the broad patches of lighter and darker ground
+(`patch` in `internal/mesh/light.go`) give nearly every corner its own
+colour, and only faces with one colour at all four corners are joined.
+On this M3 Max the mean frame did not change (3.2 to 3.3 ms lit, 3.0 to
+3.1 ms plain, within the noise of a busy machine); a weaker graphics card
+is where fewer vertices should count (#190).
+
+Pictures: screenshots before and after (`-screenshot` at the start, at
+`-x 1120 -z 1120`, with `-third`, `-demo`, `-demo -chips`, `-look plain`
+and `-look plain -x 1120 -z 1120`) differ in 0 to 5.5% of their pixels,
+all along the old faces' inner edges. With anti-aliasing a pixel on a
+triangle's edge took a texture sample from each triangle; a joined face
+has no edge there, so the pixel takes one sample, as every other pixel of
+a face does. Drawn without anti-aliasing the difference falls to 0 to
+0.13% of pixels, on the outline of joined faces. The faces meet the
+smaller faces beside them in the middle of an edge, which can leave a
+single pixel unfilled without anti-aliasing (2 pixels in the plain-look
+picture); the game always asks for 4× anti-aliasing, and with it those
+pixels are filled.
+
 That is far inside the 8 ms a frame that 120 frames a second allows, on a
 fast machine. A weaker machine is not measured yet.
 
-Known limits to remove on the way: far and hidden chunks are still drawn; each
-block face is two triangles with no merging; the sun's light is baked into
+Known limits to remove on the way: far and hidden chunks are still drawn;
+block faces are joined only where their light is even, which in the lit
+look is seldom; the sun's light is baked into
 the colours, so a moving sun would mean meshing everything again; a chipped
 block can cost several hundred faces.
 

@@ -42,6 +42,9 @@ func hills(w *world.World) {
 }
 
 func TestLitDrawsTheSameCubesAsBuild(t *testing.T) {
+	// The looks join different faces, as their light differs, so the cubes
+	// are compared face by face (TestJoinedFacesLookTheSame covers joining).
+	unjoined(t)
 	w := ground(t, world.Grass, 10)
 	hills(w)
 	for _, c := range [][3]int{{3, 0, 3}, {4, 0, 3}} {
