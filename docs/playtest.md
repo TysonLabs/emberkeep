@@ -14,6 +14,26 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 0.7.0
+
+**Fighting with the mark** (#284). Play in third person, in fighting
+mode, on your land and in the training grounds.
+
+- **Turn.** Move the mouse to turn the view. No button needs holding.
+  The small mark in the middle of the screen is where you aim.
+- **Swing.** Put the mark on the dummy and click. The swing starts at
+  once, toward the mark.
+- **The full combo.** Keep clicking: swing down, swing up, spin and
+  shield smack, as before.
+- **Shield slam.** Press 1 to aim it where the mark points, then click.
+  Or hold 1 and let go. Right-click or Esc stops the aim, and you can
+  use the slam again at once.
+- **Tab.** Press Tab to free the mouse and click a skill on the bar.
+  Press Tab again to go back to aiming.
+
+0.7.0 plays with 0.6.2 players and servers. The controls changed: in
+third-person fighting mode the mouse is locked, and Tab frees it.
+
 ## What to try in 0.6.2
 
 **Building in third person** (#280). Press B for build mode, in third
