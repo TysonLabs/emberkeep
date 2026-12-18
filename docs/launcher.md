@@ -526,7 +526,9 @@ the middle; a card shows the middle of the picture.
 - **A kept picture is checked** before it is used: it must be a PNG of at
   most 4 MB, 480 by 270. A file that fails is drawn again and replaced.
   Deleting `pictures/` is safe: the pictures are drawn again.
-- **Removing a world** removes its pictures.
+- **Removing a world** removes its pictures. A picture that is being
+  drawn at that moment may still be kept; it is never shown, and it is
+  removed when a new world gets the same id and its own picture.
 
 The picture is drawn by `internal/worldmap` from the land generator in
 `internal/worldgen`, with no window and no graphics library, so the
