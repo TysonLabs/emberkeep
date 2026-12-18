@@ -280,6 +280,26 @@ func TestLeaveSparringIsAMenuRowOnlyDuringARun(t *testing.T) {
 	}
 }
 
+func TestLeaveSparringFadesOutAsTheMenuLooked(t *testing.T) {
+	g, _ := sparrer()
+	state(g, 1, proto.SparFight, 1, 3, 10)
+	g.escape()
+	g.menu.pass(menuFade, false)
+	g.choose(rowLeaveSpar)
+	if g.spar != nil || !g.menu.closing {
+		t.Fatalf("run %+v, closing %v", g.spar, g.menu.closing)
+	}
+	// The run is over, but the menu fading out keeps its rows, so it does
+	// not jump.
+	if !g.rowShown(rowLeaveSpar) || g.shownRows() != menuRows {
+		t.Error("the menu lost the Leave sparring row as it faded out")
+	}
+	g.menu.pass(menuFade, false)
+	if g.rowShown(rowLeaveSpar) {
+		t.Error("Leave sparring shows after the run")
+	}
+}
+
 func TestHealthComesFromTheServer(t *testing.T) {
 	g, _ := sparrer()
 	state(g, 1, proto.SparFight, 1, 3, 10)

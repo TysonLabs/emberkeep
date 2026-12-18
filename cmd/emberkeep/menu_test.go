@@ -199,3 +199,12 @@ func TestMenuRowsShrinkToFitTheWindow(t *testing.T) {
 		}
 	}
 }
+
+func TestAScreenshotSizeIsAWindowTheGameCanHave(t *testing.T) {
+	for s, ok := range map[string]bool{"1920x1080": true, "1024x600": true, "3840x2160": true, "1023x600": false, "1920": false, "x1080": false, "1920x": false, "4000x2000": false, "a×b": false, "1920x1080x2": false} {
+		w, h, got := parseSize(s)
+		if got != ok || (ok && (w < 1024 || h < 600)) {
+			t.Errorf("parseSize(%q) = %d, %d, %v", s, w, h, got)
+		}
+	}
+}
