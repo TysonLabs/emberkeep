@@ -142,3 +142,9 @@ Filed by design at Tyson's request. Tyson's direction: complete freedom, so kids
   - [#257](https://github.com/TysonLabs/emberkeep/issues/257): 10. Saving, slots, versions, server storage and sync
   - [#258](https://github.com/TysonLabs/emberkeep/issues/258): 11. Playground support to load and review recipe creatures
   - [#259](https://github.com/TysonLabs/emberkeep/issues/259): 12. Design content and screens (piece library, base bodies, palettes, workshop UI)
+
+## Open-world idle and run animations for Build Mode and Fighting Mode (18 December 2026)
+
+Filed by design at Tyson's request. Checked against `main` at `0e6fb9b` (0.6.0).
+
+- [#270](https://github.com/TysonLabs/emberkeep/issues/270): open-world (hex land) idle and run animations for Build Mode and Fighting Mode (design spec). Build Mode idle: hands at the side with slight breathing. Build Mode run: arms swinging with the legs like a real runner. Fighting Mode idle and run: the same poses, with the weapon(s) held. Per-weapon run styles that show the weapon's weight are a future follow-up, not part of this pass. Today Fighting Mode rests in the Ready stance, breathing (`Pose.Breath`) is computed but not drawn, and #235's combat-run posture is a placeholder. The spec keeps the approved blows starting from and ending at Ready. Open for Tyson: first person, gear held in Build Mode, and whether the training grounds use the same relaxed poses.
