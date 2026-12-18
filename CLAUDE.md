@@ -26,6 +26,8 @@ game design, the architecture decisions, and the roadmap.
   sun, shadows and ground cover (`internal/mesh/light.go`,
   `cmd/emberkeep/props.go`), and `-demo -chips` also knocks pieces out of the
   wall and the ground (`internal/world/part.go`, `internal/mesh/part.go`).
+  `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)
+  draws the Settings pane in another window and UI size.
   Add `-grounds -spar-screen end3` (or `ready`, `teach`, `wave1`, `up`,
   `friend` and others, see "Sparring" in `docs/ui.md`) for a Sparring
   screen, driven by the server's events.

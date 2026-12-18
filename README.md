@@ -60,6 +60,8 @@ and your hexagon, and cross ponds on plank bridges.
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
 | `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges` or `settings` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, or one of the other panes |
+| `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
+| `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
 | `-sparring` | With `-screenshot -fight`: show the Sparring HUD with sample values (wave 2 of 3, 3 clean dodges) and no mode pill |
 | `-spar-screen NAME` | With `-screenshot -grounds`: show a Sparring screen as the server's events would: `ready`, `ready-later`, `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `up`, `friend`, `end1`, `end2` or `end3`. `-spar-at SECONDS` takes the picture that long after the event |
@@ -95,7 +97,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Tab | Free or capture the mouse | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
-| Esc | Open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
+| Esc | Open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
 
 By default, the game starts in first person; the Camera view setting changes
 the starting view. In third person the camera follows behind your character

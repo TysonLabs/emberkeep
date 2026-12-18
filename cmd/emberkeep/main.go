@@ -39,10 +39,11 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
-const (
-	windowWidth  = ui.RefWidth // the window at the start; it can be resized
-	windowHeight = ui.RefHeight
+// The window at the start; a player's can be resized. -window sets it for
+// a picture.
+var windowWidth, windowHeight int32 = ui.RefWidth, ui.RefHeight
 
+const (
 	flySpeed       = 16.0  // blocks per second (8 m/s) with the fly camera
 	fastMultiplier = 5.0   // while the fast key is held, when flying
 	mouseSpeed     = 0.003 // radians per pixel of mouse movement
@@ -118,6 +119,8 @@ func main() {
 	key := flag.String("key", "", "with -join: the file that holds your player's key (default: player.key in the Emberkeep folder); it is made if it is not there")
 	dataDir := flag.String(devFlag, "", "for design: play the clip files and effect settings in this folder (laid out as the source's data folder), and play them again when they are saved")
 	hideDevFlag()
+	windowFlag := flag.String("window", "", "with -screenshot: the size of the window the picture is taken in, as WxH from 1024x600 to 3840x2160 (default 1280x720), to check the UI at another scale")
+	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
 	joinAddr, playerName, joinPassword, keyFile = *join, *name, *password, *key
@@ -171,6 +174,21 @@ func main() {
 		os.Exit(2)
 	}
 	boomLength = *closeUp
+	if *windowFlag != "" {
+		w, h, ok := parseWindow(*windowFlag)
+		if !ok || *screenshot == "" {
+			fmt.Fprintln(os.Stderr, "emberkeep: -window needs -screenshot, and is WxH from 1024x600 to 3840x2160")
+			os.Exit(2)
+		}
+		windowWidth, windowHeight = w, h
+	}
+	if *uiSizeFlag != "" {
+		if _, ok := parseUISize(*uiSizeFlag); !ok || *screenshot == "" {
+			fmt.Fprintln(os.Stderr, "emberkeep: -ui-size needs -screenshot, and is small, auto, large or extra_large")
+			os.Exit(2)
+		}
+		pictureUISize = *uiSizeFlag
+	}
 	chipDemo = *chips
 	showPlot = *plotFlag
 	if *players < 1 || *players > worldgen.MaxPlayers {
@@ -1103,6 +1121,22 @@ var slamDemo bool
 // sparDemo is the -sparring flag: the picture shows the Sparring HUD.
 var sparDemo bool
 
+// pictureUISize is the -ui-size flag: the UI size a picture is drawn at.
+var pictureUISize string
+
+// parseWindow reads a window size for -window: WxH, from the least window
+// the game allows up to 3840x2160.
+func parseWindow(s string) (w, h int32, ok bool) {
+	var x, y int
+	if n, err := fmt.Sscanf(s, "%dx%d", &x, &y); err != nil || n != 2 || fmt.Sprintf("%dx%d", x, y) != s {
+		return 0, 0, false
+	}
+	if x < ui.MinWidth || y < ui.MinHeight || x > 3840 || y > 2160 {
+		return 0, 0, false
+	}
+	return int32(x), int32(y), true
+}
+
 // menuDemo is the -menu flag: the picture shows the game menu (hub) or
 // its question (ask).
 var menuDemo string
@@ -1221,6 +1255,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint)
 	}
 	rl.InitWindow(windowWidth, windowHeight, "Emberkeep")
+	g.settings.UISize = pictureUISize // a picture's -ui-size; a player's comes from the file below
 	defer rl.CloseWindow()
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
@@ -1514,7 +1549,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			g.coming.draw() // a picture is taken before a fade would end
 		}
 		if screenshot == "" || demo || g.mode == fighting || g.menu.open {
-			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
+			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), g.settings.uiOffset()))
 			sc.hud.ShowOnly(!g.inMenu())
 			sc.hud.Hovers(g.pointerFree(captured))
 			sc.hud.Begin()

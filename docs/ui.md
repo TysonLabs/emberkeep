@@ -201,8 +201,15 @@ mock-ups, are in the comment on #92.
   time. A window kept on a screen that is gone opens where the system
   puts it. Full screen is not kept: the game starts in a window.
 - **UI scale** = the window over 1280 by 720, snapped down to quarters,
-  never below 1 and never above 3, and never so large that a 1024 by 600
-  layout would not fit (`ui.AutoScale`). It is worked out each frame.
+  plus the **UI size** offset, never below 1 and never above 3, and never
+  so large that a 1024 by 600 layout would not fit (`ui.AutoScale`). It
+  is worked out each frame.
+- **UI size** (#168, item 3) is a setting in Settings (GRAPHICS): Auto
+  (the default) adds nothing, Small −0.5, Large +0.5 and Extra large +1
+  to the scale above. The cap still holds, so a small window may have no
+  room to grow: at 1280 by 720 or 1024 by 600 every size draws at 1, and
+  at 1920 by 1080 Large and Extra large both draw at 1.75. A change shows
+  on the next frame.
 
 | Window | Scale | Design area |
 |---|---|---|
@@ -221,11 +228,12 @@ mock-ups, are in the comment on #92.
 - A wider window shows more to the sides: the view is not capped at 21:9
   (an owner decision, open).
 - Screenshots and `-bench` keep a fixed 1280 by 720 window, so that they
-  are the same every time.
+  are the same every time. `-screenshot … -window 1920x1080` takes a
+  picture in another window (1024x600 to 3840x2160), and `-ui-size
+  extra_large` (or `small`, `auto`, `large`) at another UI size, to check
+  a screen at another scale.
 
 **Not built yet:**
-- The **UI size** setting (Auto, Small −0.5, Large +0.5, Extra large +1).
-  `AutoScale` takes the offset; nothing sets it.
 - High-DPI: the window is opened without raylib's high-DPI flag, so on a
   Retina Mac it is drawn at the window's size in points and the system
   scales it up. Turning it on needs a check that the pointer and the
@@ -1233,12 +1241,22 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
 
 ### Settings
 
-**Built (issues #88, #124, #205 and #204):** the Settings pane of the game
-menu, with four settings. Code: `cmd/emberkeep/settings.go`.
+**Built (issues #88, #124, #205, #204, #188 and #168):** the Settings pane
+of the game menu, with five settings. Code: `cmd/emberkeep/settings.go`.
 
 - The groups go down two columns of up to 640 (about 510 at 1280 wide):
   a group that would not fit above the pane's foot starts the next
   column. MOTION and CAMERA are in the first, GRAPHICS in the second.
+- A row's buttons are 96 wide (150 for the camera view) beside its name,
+  at the right. When they do not fit there, they shrink to their words
+  (with 12 at each side, at least 72 wide); when even that does not fit,
+  they go on a line of their own under the name, in a row 112 tall. UI
+  size is such a row at every window.
+- When the design's spacing does not fit in the pane, as in a design
+  area of 1024 by 600 (a 1024 by 600 window, or a large UI size in a
+  small window), the pane is drawn compact: the dim lines are `small`
+  (13 px), and the gaps are 6 under a row, 14 after its line and 32 under
+  a heading. At 1280 by 720 with Auto it keeps the design's spacing.
 
 - The same frame as the other panes, titled SETTINGS. Under the heading
   MOTION are two rows. The first is **Reduced motion**, with two buttons,
@@ -1263,24 +1281,42 @@ menu, with four settings. Code: `cmd/emberkeep/settings.go`.
   much dust, debris and sparks the hits throw up. Low or Off can help a
   slow computer." Picking it sets the effects quality at once (see
   "Debris and dust" under "Combat impact" for what each one keeps).
+  Low keeps 12 pieces a hit, 96 on screen, 24 dust puffs and 40 sparks,
+  blades and splinters, 2 lights and 1 chunk rebuilt a frame; Off keeps
+  8 dust puffs and 1 chunk rebuilt a frame (#188, `quality` in
+  `data/effects/emitters.json`). How many blocks may be carved at once
+  (`most_blocks`, `most_blocks_per_chunk` in `data/effects/carve.json`)
+  is the server's, the same for every player, so the effects quality
+  does not change it. It is not picked by itself on a slow computer yet
+  (#190).
+- The second row under GRAPHICS is **UI size**, with four buttons,
+  Small, Auto, Large and Extra large, smallest first, on a line under
+  its name. Auto is the default. Its dim line: "How large the menus and the HUD are. A small window has no room to make them larger." Picking
+  one draws the menus and the HUD at it from the next frame (see "Window
+  and scale").
 - Below the rows: "More settings are coming."
 - **Keys:** Up, Down and Tab move between settings. Left and Right step
   to the button before or after the chosen one (Off and On, First person
-  and Third person, High, Low and Off), and Enter or Space changes the
+  and Third person, High, Low and Off, Small to Extra large), and Enter or Space changes the
   setting to the next one, round again. A click on a button picks it.
   Esc or Back goes back to the hub, on the Settings row.
 - A change takes effect at once and is kept at once in `settings.json`,
   beside `window.json` in the game's folder, for example
-  `{"reduced_motion":true,"screen_shake_off":false,"third_person":false,"effects":"low","seen_sparring_card":false}`.
+  `{"reduced_motion":true,"screen_shake_off":false,"third_person":false,"seen_sparring_card":false,"effects":"low","ui_size":"large"}`.
   Screen shake is kept as `screen_shake_off`, so a file from before the
   setting, without it, gives the default, On. Effects is kept as
   `effects`: `high`, `low` or `off`. It is left out until the player
   picks one, and a file without it, or with another word, gives High.
+  UI size is kept as `ui_size`: `small`, `large` or `extra_large`. Auto
+  (`auto` to `-ui-size`) is left out, and a file without it, or with
+  another word, gives Auto.
   `seen_sparring_card` is not a setting on the pane: it keeps that the
   Sparring teaching card has been seen. The file is replaced in one step. A missing
   or broken file gives the defaults. A picture (`-screenshot`) or a
   measurement (`-bench`) does not read or write the file.
-- `-screenshot … -menu settings` takes a picture.
+- `-screenshot … -menu settings` takes a picture. Add `-window 1024x600`
+  or `-window 1920x1080 -ui-size extra_large` to check it at another
+  window and UI size.
 - **Not built:** every other setting below.
 
 **The plan:**
@@ -1588,7 +1624,8 @@ Not chosen: see "Open decisions".
 | Sparring | The ring, "[T] Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel, button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
-| Inventory, character pane, skills, map, settings | Nothing | |
+| Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |
+| Inventory, character pane, skills, map | Nothing | |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 
 Neither program has an icon set, gamepad support or a sound. The game's
@@ -1673,7 +1710,7 @@ request, or a small stack. "Needs" is what must be merged first.
 | G1b | **The two modes:** a mode in the game's state, B to change it, build mode refused off the player's own land, and one bar shown at a time. The fighting bar may be empty until combat exists | G1 | After G1 |
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
 | G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | After U0. The server already knows the land |
-| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | After U0 |
+| G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, not a setting. Sound levels wait for sound |
 | G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | No |
 | G5 | **Character pane** | G4, and armour as items (foundation F) | No |
 | G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | No |

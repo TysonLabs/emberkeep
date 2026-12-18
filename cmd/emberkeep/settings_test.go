@@ -66,6 +66,7 @@ func TestTheKeysChangeReducedMotion(t *testing.T) {
 	g.press(menuKeys{down: true})
 	g.press(menuKeys{down: true})
 	g.press(menuKeys{down: true})
+	g.press(menuKeys{down: true})
 	g.press(menuKeys{next: true})
 	if g.menu.set.row != setReducedMotion || g.settings.ReducedMotion || g.third {
 		t.Errorf("moving: row %d, reduced motion %v, third %v", g.menu.set.row, g.settings.ReducedMotion, g.third)
