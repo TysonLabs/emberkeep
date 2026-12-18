@@ -623,7 +623,10 @@ wait is given back. A roll that starts after the hit changes nothing.
 The roll takes the whole body, arms included, crossfading out of the
 attack over 80 ms. The server decides: the game tells it when a roll
 starts (`Roll`), and it tells the other players (`BlowCancelled`), so
-every game shows the same fight.
+every game shows the same fight. Putting the weapon away, or going down
+in Sparring, before the hit gives the blow up in the same way (#246):
+the server lands nothing and tells the others (`BlowCancelled`), the
+striker's game stops the blow, and a shield slam's wait is given back.
 
 **The 1-2-3 combo, the next-blow buffer and late-recovery cancels
 (#235, #243).** The attack button plays three blows of the sword and

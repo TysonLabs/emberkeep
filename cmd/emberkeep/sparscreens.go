@@ -502,6 +502,7 @@ func (g *game) sparDowned(e proto.Downed) {
 	}
 	s.downed, s.wasDowned, s.downAt, s.upAt, s.streak = true, true, at, 0, 0
 	g.vitals.health = 0
+	g.dropBlow() // the server gave the blow up as the player went down (#246)
 	g.fight.PutAway()
 	g.stepping.Stop()
 }

@@ -209,9 +209,11 @@ type Blow struct {
 	Seed  uint32 // as in Strike: the striker's
 }
 
-// BlowCancelled says that another player's dodge roll cancelled their
-// blow before its hit (protocol 5, #202): it lands nothing, so a game
-// shows no hit for it. Seed is the blow's, as in Blow.
+// BlowCancelled says that another player's blow was given up before its
+// hit: it lands nothing, so a game ends it and shows no hit for it. A
+// dodge roll cancels a blow (protocol 5, #202); so do putting the weapon
+// away and going down in Sparring (#246, the same event, so no new
+// protocol). Seed is the blow's, as in Blow.
 type BlowCancelled struct {
 	Who  int
 	Seed uint32
