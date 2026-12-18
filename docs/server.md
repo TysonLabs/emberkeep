@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.5.4, protocol 7
+emberkeep-server 0.5.4, protocol 8
 made a new world with seed 2917884501: 12 places (3.4s)
 listening on [::]:27400
 players on this network join at 192.168.1.20:27400
@@ -51,7 +51,11 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 7 (#243). It adds the combo time to `Strike` and
+version is protocol 8. It adds `PlacePiece` and `BreakPiece`, the Tiny
+brush: one small cube, 1/8 of a block, added or taken. The server checks
+them against the land and the players' bodies as it does `Place`, and a
+block with fewer than half of its small cubes no longer stops a body.
+Every game and server must update. Protocol 7 (#243) added the combo time to `Strike` and
 `Blow`: `At`, the time in ms on the combo's clock at which the step
 starts. The combo step is now 0 (slash down), 1 (slash up) or 2 (the
 shield finisher). The server lands a step's hit at the step's moment on

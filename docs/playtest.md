@@ -46,8 +46,8 @@ person.
 - **Watch the preview.** A see-through block shows what will change
   before you click. Point at a road, or at the spot where you stand: it
   turns orange, and nothing is built there.
-- **Brush sizes.** Press R to go from 2 (the start) to 4, then 1. Point
-  at the side of a wall: the brush grows out from that side.
+- **Brush sizes.** Press R to go from 2 (the start) to 4, then 1, then
+  Tiny. Point at the side of a wall: the brush grows out from that side.
 - **Chip.** Hold C to chip. Let go and you break the normal way again.
 - **Feel.** Your hero swings an empty hand, in first person too.
   Breaking throws little bits, and new blocks pop in. With Reduced motion

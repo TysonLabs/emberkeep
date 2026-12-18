@@ -19,7 +19,7 @@ game design, the architecture decisions, and the roadmap.
   `-third` for the third-person view. Add `-size 1920x1080` to take the
   picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first
   and show the hotbar and the build preview: it runs the same edit and re-mesh code as a click.
-  With `-demo`, `-brush 1|2|4` sets the brush the preview shows and `-point X,Y` (each -1 to 1)
+  With `-demo`, `-brush 1|2|4|8` sets the brush the preview shows (8 is the Tiny brush) and `-point X,Y` (each -1 to 1)
   aims it at another point of the screen, for example `-point 0,-0.55` with `-third` for a place
   refused because the character stands there. `-pointer X,Y` (pixels, with `-third`) shows the
   mouse freed by Tab with the pointer there, for example `-fight -pointer 640,648` for a hovered

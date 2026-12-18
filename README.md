@@ -57,7 +57,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-export-models FOLDER` | Write the built-in characters as `.vox` files for a voxel editor, and exit |
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
-| `-brush N`, `-point X,Y` | With `-demo`: the brush size (1, 2 or 4) and the point of the screen (from -1 to 1 each; `0,0` is the middle) the build preview shows |
+| `-brush N`, `-point X,Y` | With `-demo`: the brush size (1, 2 or 4, or 8 for the Tiny brush) and the point of the screen (from -1 to 1 each; `0,0` is the middle) the build preview shows |
 | `-pointer X,Y` | With `-screenshot -third`: the mouse is free, as after Tab, with the pointer at that pixel, to show a hovered slot of a bar |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
@@ -271,8 +271,9 @@ The world is made of cubes and stays that way. Three things make it richer.
 
 ![A chipped wall and chipped ground in sunlight, and a view from a tree top](docs/images/world-chips.png)
 
-Limits for now: you still stand on, and aim at, whole cubes, so you cannot
-walk into a hole smaller than a block. Chips are not saved and drop nothing.
+Limits for now: you still stand on whole cubes, so you cannot walk into a
+hole smaller than a block. A block with fewer than half of its small cubes
+left is passed through. Chips drop nothing.
 The sun does not move yet.
 
 ### Building
@@ -284,7 +285,16 @@ The sun does not move yet.
   way, not on your land, or out of reach, shows in orange.
 - You can reach blocks up to 6 m from your eyes.
 - The brush is a cube of blocks. It starts at 2 blocks a side, which is 1 m.
-  Press R for 4 blocks, 1 block, and back to 2.
+  Press R for 4 blocks, 1 block, the Tiny brush, and back to 2.
+- **The Tiny brush** places and breaks one small cube at a time: an eighth
+  of a block on each side, about 6 cm. Right mouse adds a small cube of the
+  chosen block on the face you aim at, and left mouse takes away the one
+  you aim at. You can build small cubes in the air, or add them to a block
+  that has lost some. A block holds small cubes of one kind only, so brick
+  cannot go into a stone block that has lost pieces: the preview shows
+  orange. A block that is filled up becomes a normal block again. A block
+  with fewer than half of its small cubes is passed through, so you walk
+  through small decorations.
 - A place grows out from the face you aim at. A break digs into the face
   from the block you aim at. Across the face the brush is centred on that
   block; for 2 and 4, it leans to the side of the block you aim at.
@@ -295,7 +305,7 @@ The sun does not move yet.
 - The build bar, at the bottom of the screen, holds planks, brick, stone,
   dirt, grass, sand, log and leaves. Each slot shows its key and its name,
   and the chosen block has a gold outline. The line above the slots shows
-  the brush size, or that you are chipping while C is held. Blocks are unlimited for now.
+  the brush size ("brush tiny" for the Tiny brush), or that you are chipping while C is held. Blocks are unlimited for now.
 - Building starts when the whole land has loaded, a second or two after
   the start.
 

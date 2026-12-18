@@ -569,8 +569,25 @@ A block can lose pieces (`internal/world/part.go`).
 - `World.TopLayers` and `World.SetTopLayers` read and set the top two
   layers of a block as two 64-bit masks, one bit per column: the form
   carving uses (see "Carving").
-- **Not done.** Physics and picking treat a parted block as whole. Parted
-  blocks let sunlight through. Nothing is saved, and chips drop nothing.
+- The Tiny brush builds with small cubes (`internal/world/piece.go`,
+  `internal/build/piece.go`). `World.AddPiece` puts one small cube into air
+  (the block takes the cube's type and holds only that cube) or into a
+  parted block of the same type; a block that is full again forgets its
+  grid. `World.TakePiece` takes one out. A block holds one type only.
+  `build.PickPiece` walks the line through the grid of small cubes, at 8
+  times the scale of the block walk, and gives the cube hit and the one
+  before it. `build.CanPlacePiece` is the rule the preview and the edit
+  share. The messages are `proto.PlacePiece` and `proto.BreakPiece`
+  (protocol 8); the server checks the land and bodies as for `Place`, and
+  sends the true chunk back when it refuses.
+- `World.Firm` says whether a block stops a body: a solid block with at
+  least half of its small cubes. Physics and the camera use it, so a few
+  small cubes are walked through and carved ground (at least 75% left)
+  still stands.
+- Parted blocks are saved with their chunk.
+- **Not done.** Collision is per block, not per small cube. Block picking
+  for the whole-block brushes treats a parted block as whole. Parted blocks
+  let sunlight through, and chips drop nothing.
 
 ## The world as hexagons
 

@@ -15,12 +15,13 @@ import (
 const margin = 0.5
 
 // open reports whether a camera may be in a cell: inside the world on X and
-// Z, above its floor, and not a solid block. Above the world is open.
+// Z, above its floor, and not a block that stops a body (world.Firm). Above
+// the world is open.
 func open(w *world.World, x, y, z int) bool {
 	if y < 0 || x < 0 || x >= world.WorldSizeX || z < 0 || z >= world.WorldSizeZ {
 		return false
 	}
-	return !w.At(x, y, z).Solid()
+	return !w.Firm(x, y, z)
 }
 
 // cells walks the line from a point along a direction and calls visit for

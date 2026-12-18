@@ -333,16 +333,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			return 0
 		}
 		// Nobody is walled into a block: not the builder, not anyone else.
-		var bodies []build.Box
-		for _, o := range s.players {
-			if o.here && o.in == proto.Land {
-				bodies = append(bodies, build.Box{
-					Min: [3]float64{o.pos[0] - physics.HalfWidth, o.pos[1], o.pos[2] - physics.HalfWidth},
-					Max: [3]float64{o.pos[0] + physics.HalfWidth, o.pos[1] + physics.Height, o.pos[2] + physics.HalfWidth},
-				})
-			}
-		}
-		e = build.PlaceIf(s.world, r.Cell, r.Size, r.Block, may, bodies...)
+		e = build.PlaceIf(s.world, r.Cell, r.Size, r.Block, may, s.bodies()...)
 		if e.Changed == 0 {
 			// A game places the blocks in its own copy of the world before
 			// it asks, and may have thought nobody was in the way. Tell it
@@ -351,6 +342,23 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			// place blocks there, and the land's chunks are not that world's.
 			if building {
 				s.resend(p, r.Cell, r.Size)
+			}
+			return 0
+		}
+	case proto.PlacePiece:
+		e = build.PlacePieceIf(s.world, build.Piece{Cell: r.Cell, Sub: r.Sub}, r.Block, may, s.bodies()...)
+		if e.Changed == 0 {
+			// As for Place: the game added the piece to its own copy first.
+			if building {
+				s.resend(p, r.Cell, 1)
+			}
+			return 0
+		}
+	case proto.BreakPiece:
+		e = build.BreakPieceIf(s.world, build.Piece{Cell: r.Cell, Sub: r.Sub}, may)
+		if e.Changed == 0 {
+			if building {
+				s.resend(p, r.Cell, 1)
 			}
 			return 0
 		}
@@ -377,6 +385,21 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		}
 	}
 	return e.Changed
+}
+
+// bodies is the space every player on the land fills, which nothing may be
+// built in.
+func (s *Server) bodies() []build.Box {
+	var out []build.Box
+	for _, o := range s.players {
+		if o.here && o.in == proto.Land {
+			out = append(out, build.Box{
+				Min: [3]float64{o.pos[0] - physics.HalfWidth, o.pos[1], o.pos[2] - physics.HalfWidth},
+				Max: [3]float64{o.pos[0] + physics.HalfWidth, o.pos[1] + physics.Height, o.pos[2] + physics.HalfWidth},
+			})
+		}
+	}
+	return out
 }
 
 // sendChunk adds a changed chunk to what a player is to be told. When the
