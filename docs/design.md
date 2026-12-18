@@ -475,9 +475,10 @@ it rests the same way with empty hands. In first person Ready's slow
 tilt of the blade plays while the player stands still, and on the move
 the view holds the still Ready. In third person the body leans into each
 start, stop and change of direction. In fighting mode in third
-person the chest and head turn toward the point under the cursor while
-the legs follow the movement, and a blow goes toward that point (#235,
-see [movement.md](movement.md)). The first enemies are the creatures of
+person the mouse is captured and turns the character and the camera
+together, as in build mode; the chest and head turn toward the way the
+camera looks while the legs follow the movement, and a blow goes that way
+(#235, #284, see [movement.md](movement.md)). The first enemies are the creatures of
 Sparring (below); the server runs them, and the game draws them and
 their attack cues ("Creature cues" in docs/ui.md). The rest of this section is the decided direction. "Skill-shot rules v1"
 below are the basic rules every attack is built from. It replaces an earlier
@@ -592,6 +593,11 @@ Examples from issue #120, all melee:
 - A directional shape faces the mouse or the stick.
 - A point circle follows the cursor, held to the skill's maximum range.
 - A right click or Esc cancels the aim. No cooldown is spent.
+- Changed by the owner on 18 December 2026 (#284): the aim is the
+  reticule in the middle of the screen, in first and third person. A
+  directional shape faces the way the camera looks, and a point circle
+  lands on the ground under the reticule, held to the skill's maximum
+  range. The design source is still to be updated to say so.
 
 **7. Moving while attacking**
 
@@ -716,8 +722,8 @@ work, not decisions to reopen.
 | 3. Chop and Thrust | Exist as poses: 4.0 blocks, 50°; 5.0 blocks, 30°. No skill uses them yet | Matches |
 | 3. Shield slam | A rectangle from the body's middle, 6 blocks long × 3 blocks wide (`pose.Action.Wide`). The sword adds nothing | Matches |
 | 5. Friendly outline | Gold double edge while aimed (issue #80). On release the pale inner line doubles in width for 80 ms, then eases back over 120 ms (issue #167) | Matches |
-| 6. Aim and fire | Key or slot click aims; a left click fires; a right click or Esc cancels, with no cooldown spent | Matches |
-| 6. Facing | In fighting mode in third person, shapes and blows face the point under the cursor; in first person, the middle of the screen (#235, checked 18 December 2026 for #166). No skill is a placed shape yet | Matches |
+| 6. Aim and fire | A key, or a click on the slot with the mouse freed by Tab, aims; a left click fires, and so does letting go of the key after holding it 0.25 s; a right click or Esc cancels, with no cooldown spent (#284) | Matches |
+| 6. Facing | Shapes and blows face the way the camera looks, at the reticule, in third and first person (#284). A placed shape would land on the ground under the reticule, held to its range, or at its range the camera's way above the horizon (`placedAt`, tested). No skill is a placed shape yet | Matches the owner's rule of #284 |
 | 7. Moving | Walking does not stop during a blow | Matches |
 | 2, 4, 5 (enemy), 8, 9 | No enemies, projectiles, rings or heals yet | Not built |
 | 8.4 Walls | Ground shapes pass through walls | Matches v1 |
@@ -1049,21 +1055,25 @@ make there, are in [User interface standards](ui.md#open-decisions).
 6. How long is a season in real time?
 7. Closed: Tab is not needed to pick targets, because skills are aimed
    shapes. It keeps its use of freeing the mouse.
-8. Decided, 15 December 2026: every skill is aimed toward the cursor. A
-   placed shape lands at the cursor. A cone or a line starts at the player
-   and points toward the cursor. In first person the middle of the screen
-   stands in for the cursor. This is the simple rule for now, and may
-   change when combat grows. Built (#235, protocol 6; checked for #166):
-   in fighting mode in third person the swing's sector, the shield
-   slam's strip and every step of the combo face the point on the ground
-   under the cursor, as the skill is aimed and as the blow goes. In first
-   person they face the middle of the screen. The `Strike` carries the
-   aim's way and the server judges the hit that way; other games see the
-   body turn to face the blow. A blow turns the body to face the aim when
-   it is more than 20° off; while a skill is aimed, the upper body turns
-   toward the cursor and the hips follow past 45° (see
-   [movement.md](movement.md), `aim`). No skill is a placed shape yet, so
-   none lands at the cursor.
+8. Decided, 18 December 2026 (owner, #284; this replaces the 15 December
+   rule "aimed toward the cursor"): every skill is aimed toward the
+   centre of the screen, in first and third person. In third-person
+   fighting mode the mouse is captured, as in build mode, and turns the
+   character and the camera together; a reticule marks the middle of the
+   screen. A cone or a line starts at the player and points the way the
+   camera looks. A placed shape lands on the ground under the reticule,
+   held to the skill's maximum range; aimed above the horizon or past the
+   range, it lands at the maximum range the camera's way. Tab frees the
+   mouse, to click the fighting bar. Built (#284): the swing's sector, the
+   shield slam's strip and every step of the combo face the camera's way,
+   as the skill is aimed and as the blow goes. The `Strike` carries the
+   aim's way and the server judges the hit that way; `Moved` carries it
+   too, so other games see the twist follow the camera (no protocol
+   change). A blow turns the body to face the aim when it is more than
+   20° off; the upper body turns toward the aim and the hips follow past
+   45°, also when the mouse turns the camera while the player stands
+   still (see [movement.md](movement.md), `aim`). No skill is a placed
+   shape yet; the rule is built and tested (`placedAt`).
 9. Decided: the world stays blocky. Blocks are 0.5 m cubes. A sun, shadows
    and sculpted voxel ground cover make it richer. A softened, sloped
    ground was tried and dropped.

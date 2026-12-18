@@ -215,9 +215,6 @@ type Controls struct {
 	Strafe      float64 // strafe-right key less strafe-left key
 	LeftButton  bool    // mouse buttons held
 	RightButton bool
-	// LeftAttacks: in fighting mode the left button attacks, also while the
-	// right button is held, so both buttons together do not walk forward.
-	LeftAttacks bool
 }
 
 // Steering is what those controls mean.
@@ -238,9 +235,12 @@ type Steering struct {
 //   - The right button makes the mouse turn the character, and the camera
 //     with it. It also makes the turn keys strafe.
 //   - The left button alone makes the mouse turn only the camera.
-//   - Both buttons together walk forward, except in fighting mode, where
-//     the left button attacks while the right button turns the character.
+//   - Both buttons together walk forward.
 //   - Without the right button, the turn keys turn the character.
+//
+// The game holds no button for it since the mouse is captured in both
+// modes (#280, #284): it passes RightButton as "the mouse is captured",
+// and LeftButton as false.
 func Steer(c Controls) Steering {
 	s := Steering{
 		Forward:             c.Forward,
@@ -248,7 +248,7 @@ func Steer(c Controls) Steering {
 		MouseCaptured:       c.LeftButton || c.RightButton,
 		MouseTurnsCharacter: c.RightButton,
 	}
-	if c.LeftButton && c.RightButton && !c.LeftAttacks {
+	if c.LeftButton && c.RightButton {
 		s.Forward++
 	}
 	if c.RightButton {
@@ -277,55 +277,6 @@ func Near(from [3]float64, cell [3]int, reach float64) bool {
 		sum += d * d
 	}
 	return sum <= reach*reach // false when anything is not a number
-}
-
-// Click limits: a press counts as a click when the button comes up again
-// within tapTime seconds and the mouse moved less than tapTravel pixels.
-const (
-	tapTime   = 0.3
-	tapTravel = 6.0
-)
-
-// Tap tells a click from a drag for one mouse button. In third person a
-// drag turns the view, so only a click may act on the world.
-type Tap struct {
-	down    bool
-	spoiled bool    // this press can no longer be a click
-	held    float64 // seconds since the press
-	moved   float64 // pixels the mouse has travelled since the press
-}
-
-// Update takes one frame: whether the button is down, whether something else
-// rules a click out (the other button is down), the mouse movement in pixels
-// and the frame time in seconds. It reports true on the frame the button
-// comes up, if the press was a click.
-func (t *Tap) Update(down, spoil bool, dx, dy, dt float64) bool {
-	if !down {
-		// The button was still down during the interval since the previous
-		// frame. Count that last interval and its movement before deciding
-		// whether the release completes a click.
-		if t.down {
-			t.held += dt
-			t.moved += math.Hypot(dx, dy)
-			if !(t.held <= tapTime) || !(t.moved <= tapTravel) {
-				t.spoiled = true
-			}
-		}
-		clicked := t.down && !t.spoiled && !spoil
-		*t = Tap{}
-		return clicked
-	}
-	if !t.down {
-		*t = Tap{down: true, spoiled: spoil}
-		return false
-	}
-	t.held += dt
-	t.moved += math.Hypot(dx, dy)
-	// Written so that a value that is not a number spoils the click.
-	if spoil || !(t.held <= tapTime) || !(t.moved <= tapTravel) {
-		t.spoiled = true
-	}
-	return false
 }
 
 // Travel turns third-person movement keys into "turn and run": the character

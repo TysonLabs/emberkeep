@@ -166,21 +166,17 @@ func TestTheBuildButtonsResumeAfterAChord(t *testing.T) {
 
 func TestBuildModeTurnsTheCharacterWithTheCapturedMouse(t *testing.T) {
 	held := view.Controls{Turn: 1, LeftButton: true, RightButton: true}
-	// Build mode, captured: the mouse turns the character and the camera,
-	// A and D step aside, and the buttons walk nowhere.
-	st := view.Steer(buildSteering(held, building, true))
+	// Captured: the mouse turns the character and the camera, A and D step
+	// aside, and the buttons walk nowhere. Since #284 fighting mode steers
+	// the same way, so lockedSteering takes no mode.
+	st := view.Steer(lockedSteering(held, true))
 	if !st.MouseCaptured || !st.MouseTurnsCharacter || st.Forward != 0 || st.Right != 1 || st.KeyTurn != 0 {
-		t.Errorf("build mode, captured: %+v", st)
+		t.Errorf("captured: %+v", st)
 	}
-	// Build mode, mouse free: the buttons steer nothing; A and D turn.
-	st = view.Steer(buildSteering(held, building, false))
+	// Mouse free: the buttons steer nothing; A and D turn.
+	st = view.Steer(lockedSteering(held, false))
 	if st.MouseCaptured || st.MouseTurnsCharacter || st.Forward != 0 || st.KeyTurn != 1 {
-		t.Errorf("build mode, free: %+v", st)
-	}
-	// Fighting mode is as it was.
-	held.LeftAttacks = true
-	if got, want := view.Steer(buildSteering(held, fighting, true)), view.Steer(held); got != want {
-		t.Errorf("fighting mode: %+v, want %+v", got, want)
+		t.Errorf("free: %+v", st)
 	}
 }
 

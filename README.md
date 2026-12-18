@@ -58,6 +58,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
 | `-brush N`, `-point X,Y` | With `-demo`: the brush size (1, 2 or 4) and the point of the screen (from -1 to 1 each; `0,0` is the middle) the build preview shows |
+| `-pointer X,Y` | With `-screenshot -third`: the mouse is free, as after Tab, with the pointer at that pixel, to show a hovered slot of a bar |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
 | `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges` or `settings` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, or one of the other panes |
@@ -88,10 +89,10 @@ and your hexagon, and cross ponds on plank bridges.
 | V | Switch between first person and third person. The view is kept as the Camera view setting, so the next game starts in it | |
 | F | Start flying | Drop back into your body where the camera is |
 | Mouse | Look | Look |
-| Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing, or use the skill that is aimed | Break blocks |
+| Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing on the press, or use the skill that is aimed | Break blocks |
 | Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed | Place blocks |
 | Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
-| 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam | Pick the block to place |
+| 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it | Pick the block to place |
 | Click a slot of the build bar | Pick that block (third person, with the mouse freed by Tab in build mode) | |
 | R | Change the brush size | The same |
 | B | Change between build mode and fighting mode | The same |
@@ -99,7 +100,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Tab | Free or capture the mouse | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
-| Esc | Open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
+| Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
 
 By default, the game starts in first person; the Camera view setting changes
 the starting view. In third person the camera follows behind your character
@@ -111,41 +112,39 @@ While flying you can see your character standing where you left it.
 
 ### Third-person controls
 
-In build mode, third person aims as first person does: the mouse is
-captured, a reticule marks the middle of the screen, and that is where you
-aim. Moving the mouse turns your character and the camera together. The
-left button breaks and the right button places, at once on the press, and
-holding a button repeats 5 times a second. A and D run to the side. Tab
-frees the mouse, for example to click a slot of the build bar; with the
-mouse free, nothing in the world is aimed at.
-
-In fighting mode the mouse works as it does in most online role-playing
-games. The cursor is free until you hold a mouse button.
+Third person aims as first person does, in build mode and in fighting
+mode: the mouse is captured, a reticule marks the middle of the screen,
+and that is where you aim. Moving the mouse turns your character and the
+camera together. In build mode the left button breaks and the right
+button places, at once on the press, and holding a button repeats 5 times
+a second. In fighting mode the left button swings at once on the press,
+toward the reticule, and every skill is aimed the way the camera looks. A
+and D run to the side. Tab frees the mouse, for example to click a slot of
+the build bar or the fighting bar; with the mouse free, nothing in the
+world is aimed at, and Tab again captures it.
 
 | Input | Action |
 |---|---|
-| Hold right mouse button | Fighting mode: the mouse turns your character, and the camera with it |
-| Hold left mouse button | Fighting mode: the mouse turns only the camera, round your character |
-| In fighting mode, hold the right mouse button and press the left | Swing, or use the skill that is aimed, at once. Your character turns with the camera and attacks the way it looks |
+| Mouse | Turn your character and the camera together |
 | W S | Walk forward and back |
-| A D | Turn. While the right mouse button is held, and in build mode, run to the side |
+| A D | Run to the side. With the mouse freed by Tab: turn |
 | Q E | Run to the side |
 | Left Shift | Dodge roll |
-| Left mouse button | Build mode: break the blocks at the reticule; hold to keep breaking. Fighting mode: click to swing, or use the skill that is aimed |
-| Right mouse button | Build mode: place blocks against the blocks at the reticule; hold to keep placing. Fighting mode: click to cancel the skill that is aimed |
-| 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam |
+| Left mouse button | Build mode: break the blocks at the reticule; hold to keep breaking. Fighting mode: swing at once on the press, toward the reticule, or use the skill that is aimed |
+| Right mouse button | Build mode: place blocks against the blocks at the reticule; hold to keep placing. Fighting mode: cancel the skill that is aimed |
+| 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it |
 | Click a slot of the build bar | With the mouse freed by Tab: pick that block. The click breaks and places nothing |
-| Click a skill on the fighting bar | Aim that skill, as its number key does. The click does not swing |
+| Click a skill on the fighting bar | With the mouse freed by Tab: aim that skill, as its number key does. The click does not swing |
 | R | Change the brush size |
 | Hold C | Chip instead of breaking whole blocks |
-| Tab | Build mode: free or capture the mouse |
-| B | Change between build mode and fighting mode. Going into build mode captures the mouse |
+| Tab | Free or capture the mouse |
+| B | Change between build mode and fighting mode. Going into either mode captures the mouse |
 | T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run |
 | Space, Left Ctrl, V, F, Esc | As on foot in first person |
 
-In fighting mode, after you look round with the left button, the camera
-stays where you put it, also while you walk. Press the right button to turn
-your character to where the camera looks.
+Standing still in fighting mode, a small turn of the mouse turns only your
+character's chest and head toward the reticule. Past 45° the hips turn
+round after it.
 
 Movement is quick, in the style of an action game. In third
 person your character turns to the way you move and runs there at full
@@ -319,8 +318,8 @@ change. The game starts in build mode.
   again as soon as the swing has ended.
 - **1 aims the shield slam.** A gold shape on the ground shows what it
   will reach: a straight strip in front of your character, 6 blocks long
-  and 3 wide. Left click uses it.
-  Right click, or 1 again, cancels.
+  and 3 wide, the way the camera looks. Left click uses it, or hold 1 and
+  let go. Right click, Esc, or 1 again, cancels, and costs no wait.
 - The fighting bar at the bottom shows three slots: Swing (left mouse),
   Shield slam (1) and Dodge (Shift), with your health to their left.
 - After a shield slam its slot counts down 6 seconds before you can aim it

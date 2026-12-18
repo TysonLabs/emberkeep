@@ -517,7 +517,6 @@ func (g *game) standUp(pos [3]float64, yaw float64) {
 	sin, cos := math.Sincos(yaw)
 	g.cam.LookAt(float32(g.to[0]+cos*8), float32(g.to[1]), float32(g.to[2]+sin*8))
 	g.cam.Look(0, pitch-g.cam.Pitch)
-	g.swing = 0
 	g.facing, g.turned, g.bodyAim = g.cam.Yaw, yaw, yaw
 	g.reported, g.reportedYaw = pos, yaw
 }

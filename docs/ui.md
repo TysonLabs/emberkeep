@@ -318,8 +318,8 @@ Build order, as given:
 - Each mode has its own code and its own settings: a change to one does
   not touch the other.
 - **The build bar takes the pointer** (issue #81). While the pointer is
-  free (third person, on foot, no menu; in build mode only after Tab frees
-  the mouse, see "Build mode aim and preview"), a slot under it
+  free (third person, on foot, no menu, after Tab frees the mouse, see
+  "Build mode aim and preview" and "Fighting mode aim"), a slot under it
   looks hovered: its body 10% lighter and a 1 px gold edge. A left click on
   a slot picks it, as its number key does. A click that begins on a slot
   never breaks or places a block, and the world is not aimed at while the
@@ -342,12 +342,13 @@ Build order, as given:
     60 ms (`build_pop` in `vfx.json`). The block is never missing and
     never drawn twice: the chunks round it keep their mesh until the pop
     ends. With Reduced motion there is no pop.
-- **The fighting bar takes the pointer too** (design answer on #81): a
-  slot looks hovered (`slotHover` body, 1 px gold edge), and a left click
-  on a skill's slot aims that skill, as its number key does (not during
-  its wait). A click that begins on any slot of the bar never swings, and
-  a right click there puts nothing away. A click on the Swing or Dodge
-  slot does nothing.
+- **The fighting bar takes the pointer too** (design answer on #81), once
+  Tab has freed the mouse (#284): a slot looks hovered (`slotHover` body,
+  1 px gold edge), and a left click on a skill's slot aims that skill, as
+  its number key does (not during its wait). A click on any slot of the
+  bar never swings, and a right click there puts nothing away. A click on
+  the Swing or Dodge slot does nothing. With the mouse free, a click on
+  the world does nothing either; Tab captures the mouse again.
 - **A press of a waiting skill is refused, and shows it** (design answer
   on #83). Its key, or a click on its slot, while the skill waits does
   not aim it: the slot shakes 3 px left and right twice over 200 ms, and
@@ -362,9 +363,10 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
 
 - **Build mode aims from the middle of the screen in every view.** In
   third person the mouse is captured, as in first person: it turns the
-  character and the camera together, and A and D run to the side. Fighting
-  mode keeps its free cursor. B into build mode captures the mouse; Tab
-  frees it and captures it again; a menu frees it.
+  character and the camera together, and A and D run to the side.
+  Fighting mode does the same since #284 ("Fighting mode aim"). B into
+  build mode captures the mouse; Tab frees it and captures it again; a
+  menu frees it.
 - **The reticule** is the first-person one at the middle of the screen: a
   light cross with a dark edge and a gap in the middle.
 - **A press acts at once**, and a held button acts again every 0.2 s (5 a
@@ -386,6 +388,39 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
     and an aimed block up to 2 m past reach (the whole preview).
   - Nothing shows while C is held, in fighting mode, or with nothing aimed at.
   - The preview stays on while a button is held.
+
+**Fighting mode aim** (#284, owner decision, 18 December 2026). Code:
+`cmd/emberkeep/fight.go` (`fightWork`, `fightButtons`, `skillKeys`),
+`aim.go`, `main.go` (`wantsMouse`, `update`).
+
+- **Fighting mode aims from the middle of the screen in every view.** In
+  third person, on the land and in the training grounds, the mouse is
+  captured as in build mode: it turns the character and the camera
+  together, and A and D run to the side. Every skill is aimed the way the
+  camera looks. There is no left-drag camera, right-drag turn or tap rule
+  any more.
+- **The reticule** is the same mark as in build mode and first person.
+  Whether fighting mode should have a mark of its own is open for design
+  (#284).
+- **The attack button swings on the press,** toward the reticule. A press
+  let go within one frame still counts, as in build mode. The combo, its
+  windows and buffers, the forward step and the cancels are as before
+  (#235, #243).
+- **Skills.** A skill's key, or a click on its slot with the mouse free,
+  aims it. The attack button fires it; so does letting go of its key after
+  holding it 0.25 s or more (a shorter tap only aims, and a second tap
+  puts it away). A right click or Esc cancels the aim, with no cooldown
+  spent; the right button does nothing else. Esc with no skill aimed
+  opens the game menu.
+- **Tab frees the mouse**: the cursor comes back at the middle of the
+  screen, the fighting bar takes the pointer, and a click on the world
+  does nothing. Tab again captures it. Menus, Sparring screens and travel
+  free the mouse as before. B into fighting mode in third person captures
+  it. Keys 1 to 8 work either way.
+- **A placed shape** (none yet) lands on the ground under the reticule,
+  held to the skill's maximum range from the middle of the body. Aimed
+  above the horizon, or past the range, it lands at the maximum range the
+  way the camera looks (`placedAt` in `aim.go`).
 
 **The fighting bar (action bar v2, #162).** Approved by Tyson on 16
 December 2026; the full spec is `design/ui/action_bar_v2.md` on the
@@ -468,6 +503,10 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   is always whole.
 - **The dodge,** in fighting mode: the last slot of the fighting bar row.
   Its look is in "Action bar".
+- **The reticule,** in both modes: the light cross with a dark edge at
+  the middle of the screen, where the camera looks. It is what the player
+  aims with in third and first person (#280, #284; see "Fighting mode
+  aim").
 - **Sparring** (HearthKeeper's playtest slice, #162) adds two parts to
   the right of the fighting bar, 40 px past the last slot
   (`cmd/emberkeep/sparring.go`). They show during a Sparring run, and the
@@ -682,10 +721,10 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   - The shield slam is a straight strip from the body's middle, centred
     on the aim: 6 blocks long and 3 wide. That is 12 × 6 squares, with
     straight edges. It reads clearly apart from the swing.
-  - Both shapes face the aim (#235): in fighting mode in third person
-    the point on the ground under the cursor, and in first person the
-    middle of the screen. The aimed slam's strip turns as the cursor
-    moves. A blow under way keeps the way it faced as it began.
+  - Both shapes face the aim (#235, #284): the way the camera looks, at
+    the reticule in the middle of the screen, in third and first person.
+    The aimed slam's strip turns as the mouse turns the camera. A blow
+    under way keeps the way it faced as it began.
 - In first person the near part of a shape is below the view or behind
   the action bar. A low wall of light on the edge is the next step if
   that proves too hard to read.

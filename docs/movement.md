@@ -210,20 +210,15 @@ A press during a roll is dropped.
 In fighting mode in third person, the legs follow the movement and the
 upper body turns toward the aim. Angles are yaw from the hips' facing.
 
-- **The aim.** In third person it is the point on the ground under the
-  cursor: the top of the block the cursor's ray meets, or where the ray
-  crosses the level of the feet. The aim is taken again every frame the
-  cursor is free, so it follows the cursor's ray when the camera or the
-  body moves and the cursor stays still. While the cursor is on the
-  fighting bar, the last aim holds. While the right mouse button is held,
-  the character faces the camera and the aim is the camera's way, so a
-  left press attacks straight ahead. While the left button alone turns
-  the camera, the last aim holds. When either button is let go, the
-  cursor comes back at its spot on the screen and the aim is what it
-  points at in the new view, not the spot it pointed at before the turn
-  (#271). The upper body turns to the new aim at its usual rate and
-  smoothing, below. In first person the aim is the middle of
-  the screen, the way the body faces, and the view shows no twist.
+- **The aim.** It is the way the camera looks: where the reticule in the
+  middle of the screen points (#284). In third-person fighting mode the
+  mouse is captured, as in build mode, and turns the character and the
+  camera together; with the mouse freed by Tab, A and D turn them. The aim
+  is taken from the camera every frame, after the mouse and the keys have
+  turned it and before the body is steered, so it is never older than the
+  view on the screen and nothing snaps back after a turn (#271's
+  guarantee). In first person the aim is the middle of the screen too, the
+  way the body faces, and the view shows no twist.
 - **The twist.** The chest turns toward the aim up to `chest_max_deg`,
   and the neck and head up to `neck_max_deg` more. Never more than 90° in
   all. An aim past the limit, or behind the body, holds the upper body at
@@ -234,7 +229,10 @@ upper body turns toward the aim. Angles are yaw from the hips' facing.
   `stand_turn_start_deg` off, at up to `hip_turn_deg_s`, with the planted
   feet stepping round as for any turn where the body stands. They stop
   when the aim is within `stand_turn_stop_deg`. On the move the hips
-  follow the movement keys.
+  follow the movement keys. Turning the mouse while standing still follows
+  the same rule (#284): a small turn twists only the upper body, and past
+  `stand_turn_start_deg` the hips turn round after the camera. The body
+  does not snap to the camera's way at once.
 - **A blow** goes toward the aim: the `Strike` the game sends carries the
   aim's yaw, and the server judges the hit that way. A blow more than 20°
   off turns the body to face the aim over `blow_turn_ms`. The body then
@@ -257,7 +255,7 @@ aim twist" in [The playground](playground.md)).
 | `stand_turn_stop_deg` | 20 | deg | 0 to 180 | The hips stop turning when the aim is within this. |
 | `hip_turn_deg_s` | 360 | deg_s | 1 to 3600 | How fast the hips turn standing still. |
 | `upper_turn_deg_s` | 540 | deg_s | 1 to 3600 | How fast the upper body turns toward the aim. |
-| `upper_smooth_ms` | 80 | ms | 0 to 300 | Smooths the upper body's turn, so a quick cursor move does not snap the torso. |
+| `upper_smooth_ms` | 80 | ms | 0 to 300 | Smooths the upper body's turn, so a quick mouse turn does not snap the torso. |
 | `blow_turn_ms` | 100 | ms | 0 to 300 | How long the body takes to face the aim when a blow starts. |
 
 ### `locomotion`: leans and settles
