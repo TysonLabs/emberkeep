@@ -710,7 +710,7 @@ work, not decisions to reopen.
 | 3. Shield slam | A rectangle from the body's middle, 6 blocks long × 3 blocks wide (`pose.Action.Wide`). The sword adds nothing | Matches |
 | 5. Friendly outline | Gold double edge while aimed (issue #80). On release the pale inner line doubles in width for 80 ms, then eases back over 120 ms (issue #167) | Matches |
 | 6. Aim and fire | Key or slot click aims; a left click fires; a right click or Esc cancels, with no cooldown spent | Matches |
-| 6. Facing | Shapes face the way the character faces, not the mouse | Differs in third person |
+| 6. Facing | In fighting mode in third person, shapes and blows face the point under the cursor; in first person, the middle of the screen (#235, checked 18 December 2026 for #166). No skill is a placed shape yet | Matches |
 | 7. Moving | Walking does not stop during a blow | Matches |
 | 2, 4, 5 (enemy), 8, 9 | No enemies, projectiles, rings or heals yet | Not built |
 | 8.4 Walls | Ground shapes pass through walls | Matches v1 |
@@ -1034,8 +1034,17 @@ make there, are in [User interface standards](ui.md#open-decisions).
    placed shape lands at the cursor. A cone or a line starts at the player
    and points toward the cursor. In first person the middle of the screen
    stands in for the cursor. This is the simple rule for now, and may
-   change when combat grows. Not built: today the shield slam goes the way
-   the character faces. It needs a new protocol version.
+   change when combat grows. Built (#235, protocol 6; checked for #166):
+   in fighting mode in third person the swing's sector, the shield
+   slam's strip and every step of the combo face the point on the ground
+   under the cursor, as the skill is aimed and as the blow goes. In first
+   person they face the middle of the screen. The `Strike` carries the
+   aim's way and the server judges the hit that way; other games see the
+   body turn to face the blow. A blow turns the body to face the aim when
+   it is more than 20° off; while a skill is aimed, the upper body turns
+   toward the cursor and the hips follow past 45° (see
+   [movement.md](movement.md), `aim`). No skill is a placed shape yet, so
+   none lands at the cursor.
 9. Decided: the world stays blocky. Blocks are 0.5 m cubes. A sun, shadows
    and sculpted voxel ground cover make it richer. A softened, sloped
    ground was tried and dropped.
