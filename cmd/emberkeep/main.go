@@ -1341,7 +1341,7 @@ func (g *game) showcase(sc *scene) {
 					p.Sub[a] = s - p.Cell[a]*world.Parts
 				}
 				chunks = append(chunks, build.PlacePieceIf(g.valley, p, world.Planks, nil).Chunks...)
-				tell(proto.PlacePiece{Cell: p.Cell, Sub: p.Sub, Block: world.Planks})
+				tell(proto.PlacePiece{Cell: p.Cell, Sub: p.Sub, Size: 1, Block: world.Planks})
 			}
 		}
 	}

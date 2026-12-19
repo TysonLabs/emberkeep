@@ -151,3 +151,15 @@ func TestAHalfBlockBrushPlacesAndBreaksACubeOfPieces(t *testing.T) {
 		t.Error("pieces were placed where they may not be")
 	}
 }
+
+func TestACubeOfPiecesRefusesAPlaceOutsideTheBlockGrid(t *testing.T) {
+	p := Piece{Cell: [3]int{10, 10, 10}, Sub: [3]int{-1, 0, 0}}
+	w := new(world.World)
+	if e := PlacePiecesIf(w, p, 2, world.Brick, nil); e.Changed != 0 || w.At(10, 10, 10) != world.Air {
+		t.Fatalf("an invalid place added %d pieces", e.Changed)
+	}
+	w.Set(10, 10, 10, world.Brick)
+	if e := BreakPiecesIf(w, p, 2, nil); e.Changed != 0 || w.PartAt(10, 10, 10) != nil {
+		t.Fatalf("an invalid break took %d pieces", e.Changed)
+	}
+}

@@ -216,6 +216,11 @@ func (p Piece) cube(size int) []Piece {
 	if !PieceSize(size) {
 		size = 1
 	}
+	for _, sub := range p.Sub {
+		if sub < 0 || sub >= world.Parts {
+			return nil
+		}
+	}
 	lo := p.Align(size)
 	out := make([]Piece, 0, size*size*size)
 	for y := 0; y < size; y++ {

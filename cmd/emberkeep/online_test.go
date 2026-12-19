@@ -125,6 +125,32 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	}
 }
 
+func TestTheShowcaseSendsTheSizeOfItsPieces(t *testing.T) {
+	oldJoin, oldBrush, oldChips := joinAddr, demoBrush, chipDemo
+	joinAddr, demoBrush, chipDemo = "server", 1, false
+	t.Cleanup(func() { joinAddr, demoBrush, chipDemo = oldJoin, oldBrush, oldChips })
+
+	link := new(said)
+	g := &game{valley: new(world.World), link: link}
+	// Keep the showcase outside the world so no meshes need graphics in this
+	// test. It still sends every request to a network server.
+	g.player.Pos = [3]float64{-100, 10, -100}
+	g.showcase(new(scene))
+
+	pieces := 0
+	for _, asked := range link.asked {
+		if r, ok := asked.(proto.PlacePiece); ok {
+			pieces++
+			if r.Size != 1 {
+				t.Fatalf("the showcase sent a piece with size %d", r.Size)
+			}
+		}
+	}
+	if pieces == 0 {
+		t.Fatal("the showcase sent no pieces")
+	}
+}
+
 func TestWhatTheServerSays(t *testing.T) {
 	l := worldgen.New(1, 2)
 	w := l.Generate()
