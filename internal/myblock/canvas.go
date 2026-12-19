@@ -324,3 +324,29 @@ var stamps = [patterns][8]byte{
 	Stars:   {0x10, 0x10, 0xFE, 0x38, 0x6C, 0x44, 0x00, 0x00},
 	Hearts:  {0x6C, 0xFE, 0xFE, 0x7C, 0x38, 0x10, 0x00, 0x00},
 }
+
+// Ghost gives the face as it would be with a line, or a rectangle's
+// edge, between two cells: what a drag shows before it is let go. The
+// canvas does not change.
+func (c *Canvas) Ghost(from, to [2]int, colour byte, rect bool) []byte {
+	g := &Canvas{Block: c.Block.clone(), Face: c.Face, Mirror: c.Mirror}
+	if rect {
+		g.Rect(from, to, colour)
+	} else {
+		g.Line(from, to, colour)
+	}
+	return g.facePixels()
+}
+
+// FacePixels gives the pixels of the face being painted, row by row: to
+// draw, not to change.
+func (c *Canvas) FacePixels() []byte { return c.facePixels() }
+
+// SetFinish changes the finish, as one step.
+func (c *Canvas) SetFinish(f Finish) {
+	if f == c.Finish || f >= finishes {
+		return
+	}
+	c.step()
+	c.Finish = f
+}

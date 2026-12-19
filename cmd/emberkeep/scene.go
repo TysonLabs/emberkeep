@@ -252,6 +252,7 @@ type scene struct {
 	// players' own blocks' tiles painted on it (myblocks.go).
 	painted     *image.RGBA
 	customTiles map[world.Tile][]byte
+	preview     blockPreview   // the painter's turning block (painter.go)
 	chunks      []drawn        // in the order they first arrived
 	where       map[[3]int]int // chunk coordinates to its place in chunks
 	faces       int            // faces on the graphics card, for the overlay

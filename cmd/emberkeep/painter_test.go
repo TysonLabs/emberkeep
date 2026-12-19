@@ -1,0 +1,85 @@
+package main
+
+import (
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/myblock"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+func TestThePainterSavesAsksBeforeLosingWorkAndCopies(t *testing.T) {
+	g := &game{}
+	asked := &[]proto.Request{}
+	g.link = linkFunc(func(r proto.Request) { *asked = append(*asked, r) })
+	g.at.menu = true
+
+	// A blank slot: a 16 by 16 white block named for its slot.
+	g.openPainter(4)
+	pt := g.guide.painting
+	if pt == nil || pt.canvas.Size != myblock.Small || pt.name.Text != "My block 5" {
+		t.Fatalf("the painter opened on %+v", pt)
+	}
+	// With no change, Cancel and Esc close at once.
+	g.escape()
+	if g.guide.painting != nil || !g.at.menu {
+		t.Fatal("Esc with no change did not go back to the My Blocks page")
+	}
+
+	g.openPainter(4)
+	pt = g.guide.painting
+	pt.canvas.Fill([2]int{0, 0}, myblock.Orange)
+	g.leavePainter()
+	if g.guide.painting == nil || pt.asking != "leave" {
+		t.Fatal("Cancel with a change did not ask first")
+	}
+	pt.name.Text = "  Lava   pool "
+	g.savePainter()
+	if g.guide.painting != nil || len(*asked) != 1 {
+		t.Fatalf("save sent %v", *asked)
+	}
+	sent := (*asked)[0].(proto.PaintBlock)
+	if sent.Slot != 4 || sent.Block.Name != "Lava pool" || sent.Block.Pixels[0] != myblock.Orange || sent.Block.Check() != nil {
+		t.Errorf("save sent %+v", sent)
+	}
+
+	// The server says so; Copy to new paints a copy in the first empty
+	// slot, and an empty name is the slot's.
+	g.learnMyBlock(proto.MyBlock{Who: me, Slot: 0, Block: sent.Block})
+	g.learnMyBlock(proto.MyBlock{Who: me, Slot: 4, Block: sent.Block})
+	g.copyToNew(4)
+	if pt = g.guide.painting; pt == nil || pt.slot != 1 || pt.canvas.Pixels[0] != myblock.Orange {
+		t.Fatalf("the copy opened on %+v", pt)
+	}
+	pt.name = ui.Field{Text: ""}
+	g.savePainter()
+	if last := (*asked)[len(*asked)-1].(proto.PaintBlock); last.Slot != 1 || last.Block.Name != "My block 2" {
+		t.Errorf("the copy was saved as %+v", last)
+	}
+
+	// Closing the Guide closes the painter.
+	g.openPainter(0)
+	g.closeMenu()
+	if g.guide.painting != nil {
+		t.Error("the painter stayed open with the Guide closed")
+	}
+}
+
+func TestThePainterKeysUndoAndRedo(t *testing.T) {
+	g := &game{}
+	g.openPainter(0)
+	pt := g.guide.painting
+	pt.canvas.Fill([2]int{3, 3}, myblock.Red)
+	pt.keys(true, true, false)
+	if pt.canvas.At(3, 3) != myblock.White {
+		t.Error("Ctrl+Z did not undo")
+	}
+	pt.keys(true, false, true)
+	if pt.canvas.At(3, 3) != myblock.Red {
+		t.Error("Ctrl+Y did not redo")
+	}
+	pt.keys(false, true, false)
+	if pt.canvas.At(3, 3) != myblock.Red {
+		t.Error("Z alone undid")
+	}
+}

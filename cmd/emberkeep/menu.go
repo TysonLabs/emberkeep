@@ -120,6 +120,8 @@ func (g *game) escape() {
 		g.closeGameMenu()
 	case g.sparUI.open():
 		g.sparBack()
+	case g.at.menu && g.guide.painting != nil:
+		g.leavePainter() // asks first when there are changes
 	case g.at.menu:
 		g.closeMenu()
 	case g.aimedSkill():

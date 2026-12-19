@@ -390,7 +390,22 @@ game, and it is the way to the other places. Press Tab or Esc, or click
   back to where you left your land.
 - Beside your hearth, in the training grounds and in your workshop, the
   **Tab Guide** hint shows above the action bar.
-- My Blocks, the Creature Workshop and Dungeons are not built yet: their
+- **My Blocks** shows your 100 own blocks. Choose one and click **Paint
+  it** (or click it again) to open the painter; **Copy to new** paints a
+  copy in your first empty slot; **Forget** (it asks first) empties the
+  slot. Blocks you placed stay, and look like a blank canvas.
+- In the painter, paint on the big canvas with the **Pencil**, the
+  **Eraser**, **Fill**, **Line** and **Rectangle**. **Mirror** paints the
+  right side as you paint the left. **Stamps** lay stripes, checks,
+  bricks, dots, stars or hearts in the chosen colour. **Start from**
+  copies a block you know. Choose a **Finish** (matte, speckled or
+  outlined), a 16 by 16 or 32 by 32 **Canvas** (going back to 16 asks
+  first: fine detail is lost), and **All the same** or a different **Top
+  and bottom**. The block beside the colours turns as you paint (it
+  stays still with reduced motion). Name it and click **Save**. Ctrl+Z
+  undoes and Ctrl+Y redoes; Cancel and Esc ask first when there are
+  changes.
+- The Creature Workshop and Dungeons are not built yet: their
   rows say "Soon". Dungeons and other places away from your land will be
   reached from the Guide.
 - The Guide does not open during a Sparring run, and a run that starts

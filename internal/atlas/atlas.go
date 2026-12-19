@@ -284,3 +284,16 @@ func PaintTile(img *image.RGBA, t world.Tile, pixels []byte) {
 		}
 	}
 }
+
+// TilePixels gives one tile of an atlas image as TileSize by TileSize
+// pixels, rows of RGBA bytes: what PaintTile takes, and what the block
+// painter starts from.
+func TilePixels(img *image.RGBA, t world.Tile) []byte {
+	ox, oy := origin(t)
+	out := make([]byte, 0, TileSize*TileSize*4)
+	for py := 0; py < TileSize; py++ {
+		i := img.PixOffset(ox, oy+py)
+		out = append(out, img.Pix[i:i+TileSize*4]...)
+	}
+	return out
+}

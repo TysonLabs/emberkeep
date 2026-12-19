@@ -55,7 +55,7 @@ var guideText = [guideEntries]string{
 		"and save it as a blueprint. On your land, press X to show your blueprints and place copies.",
 	guideBlueprints: "Your saved builds, up to 100. Choose one to rename it, copy it or delete it. " +
 		"To place a copy, press X in build mode and right-click.",
-	guideMyBlocks:  "Paint your own blocks, then build with them. Coming soon.",
+	guideMyBlocks:  "Paint your own blocks, then build with them. In build mode, press ] to find them on the build bar.",
 	guideCreatures: "Make your own creatures: shape them, paint them and name them. Coming soon.",
 	guideIdeas:     "",
 	guideDungeons:  "Dungeons and other places away from your land will be here.",
@@ -75,6 +75,9 @@ func guideIntro(e guideEntry, realm int) string {
 // guide is the Guide's state: which entry is shown.
 type guide struct {
 	entry guideEntry
+	// painting is the block painter, open on the My Blocks page
+	// (painter.go); nil when closed.
+	painting *painter
 }
 
 // toggleGuide opens the Guide, at the entry for where the player is, or
@@ -122,7 +125,7 @@ func (g *game) sparFromGuide() {
 // guideNote is the note at the right of an entry's row.
 func (g *game) guideNote(e guideEntry) string {
 	switch {
-	case e == guideDungeons, e == guideMyBlocks, e == guideCreatures:
+	case e == guideDungeons, e == guideCreatures:
 		return "Soon"
 	case e == guideLand && g.at.realm == proto.Land,
 		e == guideGrounds && g.at.realm == proto.Grounds,
@@ -167,6 +170,10 @@ func (s *scene) drawGuide(g *game) {
 	p := ui.Rect{X: (k.W() - w) / 2, Y: (k.H() - h) / 2, W: w, H: h}
 	k.Fill(ui.Scrim)
 	k.SolidFrame(p)
+	if g.guide.painting != nil {
+		s.drawPainter(g, p)
+		return
+	}
 	k.Label(p.X+codexEdge, p.Y+22, "GAME GUIDE", ui.Title, ui.Display, ui.Gold)
 	if k.Choice(ui.Rect{X: p.X + p.W - codexEdge - 96, Y: p.Y + 22, W: 96, H: 36}, "Close", ui.Quiet, false) {
 		g.closeMenu()
@@ -238,7 +245,9 @@ func (s *scene) drawGuide(g *game) {
 		}
 	case e == guideSparring && g.at.realm == proto.Grounds:
 		k.Label(x, y, "Stand in the gold ring to start.", ui.Small, ui.Plain, ui.TextDim)
-	case e == guideDungeons, e == guideMyBlocks, e == guideCreatures:
+	case e == guideMyBlocks:
+		s.drawMyBlocks(g, x, y, wide)
+	case e == guideDungeons, e == guideCreatures:
 		k.Label(x, y, "Coming later.", ui.Small, ui.Strong, ui.TextDim)
 	}
 	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), "Tab or Esc closes the Guide", ui.Small, ui.Plain, ui.TextDim)

@@ -47,3 +47,17 @@ func TestACustomTileIsPaintedAndUnpainted(t *testing.T) {
 		t.Error("a built-in tile was painted over")
 	}
 }
+
+func TestTilePixelsGivesWhatPaintTilePainted(t *testing.T) {
+	img := Image(nil)
+	b, _ := world.Custom(0, 0)
+	tiles, _ := b.CustomTiles()
+	px := make([]byte, TileSize*TileSize*4)
+	for i := range px {
+		px[i] = byte(i * 7)
+	}
+	PaintTile(img, tiles[0], px)
+	if got := TilePixels(img, tiles[0]); string(got) != string(px) {
+		t.Error("the tile read back is not the one painted")
+	}
+}

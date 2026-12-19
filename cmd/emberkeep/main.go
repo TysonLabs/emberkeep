@@ -123,7 +123,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar) or the toolbar with a box chosen and layers hidden (box)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar) or the toolbar with a box chosen and layers hidden (box), own blocks built and the bar at My Blocks (myblocks), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -407,7 +407,8 @@ type game struct {
 	// changedBlocks those whose tiles the scene paints again
 	// (myblocks.go).
 	myBlocks         map[world.BlockID]myblock.Block
-	blockPage        int // the bar's page in block mode: 0 the blocks, then My Blocks
+	blockPage        int    // the bar's page in block mode: 0 the blocks, then My Blocks
+	myPage           myPage // the Guide's My Blocks page (painter.go)
 	changedBlocks    []world.BlockID
 	chosenPlan, turn int
 	shop             shop    // the workshop menu's blueprints
@@ -1691,7 +1692,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			// While the game menu is open, the keys are the menu's.
 			// So are they while a name is typed in the workshop's menu.
-			free := !g.menu.open && !(g.at.menu && g.shop.name.Typing())
+			// The painter's keys are its own (painter.go).
+			free := !g.menu.open && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
+			if g.at.menu && g.guide.painting != nil && !g.guide.painting.name.Typing() {
+				g.guide.painting.keys(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl), rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
+			}
 			// Tab opens the Game Guide (guide.go), and closes it.
 			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
 				g.toggleGuide()
@@ -1875,6 +1880,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		lo, hi, picked := g.sel.shown()
 		sc.picked, sc.pickedShow = [2][3]int{lo, hi}, picked
 		sc.paintBlocks(g)
+		sc.preparePreview(g, float64(rl.GetFrameTime()))
 		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...))
 		sc.draw(&seen, g.underwater(), who, reticule, g.preview())
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
@@ -1959,7 +1965,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			(!wantWorkshop || g.at.realm == proto.Workshop) {
 			if settled == 0 && wantWorkshop && demo {
 				g.demoBlueprints()
-				if menuDemo == "myblocks" {
+				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" {
 					g.demoMyBlocks()
 				}
 			}
