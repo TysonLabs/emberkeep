@@ -94,6 +94,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing on the press, or use the skill that is aimed | Break blocks |
 | Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed | Place blocks |
 | Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
+| Middle mouse button | Pick the block you aim at: a building block or one of your own blocks. If it is on your bar, its slot is chosen; if not, it goes in the chosen slot | The same |
 | 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks or a blueprint. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it | Pick a slot of the build bar |
 | Click a slot of the build bar | Pick that slot (third person, in build mode, while Left Alt frees the mouse) | |
 | R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks | The same |
@@ -329,6 +330,12 @@ The sun does not move yet.
   or point at it and press 1 to 8. **Reset bar** puts the 8 blocks back.
   **+ Paint new block** opens the painter, and **+ Open Workshop** takes
   you to your workshop. X, Esc or a click outside it closes the Library.
+- **Put on bar**: after you save a blueprint with the workshop's toolbar,
+  a **Put on bar** button shows over the bar for a few seconds (hold Left
+  Alt to click it). The Game Guide's blueprint panel and its My Blocks
+  page have a **Put on bar** button too. The item goes in an empty slot,
+  or else in the chosen slot.
+- **Pick a block**: aim at a block and press the middle mouse button.
 - **My Blocks** are your own painted blocks, up to 100. Place them as any
   block, also as small cubes, in your workshop, in blueprints and on your
   land. Everyone on the server sees them. Only you can place your own

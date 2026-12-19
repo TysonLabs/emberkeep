@@ -608,6 +608,16 @@ func (s *scene) drawMyBlocks(g *game, x, y, wide float32) {
 		return
 	}
 	by += ui.ButtonHeight + barGap
+	item := proto.BarSlot{Kind: proto.BarMyBlock, Index: g.myPage.chosen}
+	put := "Put on bar"
+	if chosen != nil && g.onBar(item) >= 0 {
+		put = "On your bar"
+	}
+	if k.Button(ui.Rect{X: bx, Y: by, W: bw, H: ui.ButtonHeight}, put, ui.Quiet, chosen != nil && g.onBar(item) < 0) {
+		i := g.offerToBar(item)
+		g.say(fmt.Sprintf("Put %s on your bar: slot %d", chosen.Name, i+1))
+	}
+	by += ui.ButtonHeight + barGap
 	if k.Button(ui.Rect{X: bx, Y: by, W: bw, H: ui.ButtonHeight}, "Make a copy", ui.Quiet, chosen != nil) {
 		g.copyToNew(g.myPage.chosen)
 		return

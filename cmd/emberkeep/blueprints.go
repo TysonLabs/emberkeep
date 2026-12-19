@@ -168,10 +168,11 @@ func (s *scene) drawShop(g *game, x, y, wide float32, inShop bool) float32 {
 		y += ui.ButtonHeight + barGap
 	}
 
-	// The row: Load (in the workshop), Duplicate and Delete.
-	n := float32(2)
+	// The row: Load (in the workshop), Duplicate, Delete and Put on bar
+	// (#311).
+	n := float32(3)
 	if inShop {
-		n = 3
+		n = 4
 	}
 	cell := (wide - (n-1)*barGap) / n
 	bx := x
@@ -196,6 +197,16 @@ func (s *scene) drawShop(g *game, x, y, wide float32, inShop bool) float32 {
 	}
 	if k.Button(ui.Rect{X: bx, Y: y, W: cell, H: ui.ButtonHeight}, del, kind, filled && !waiting) {
 		g.deleteBlueprint(slot)
+	}
+	bx += cell + barGap
+	item := proto.BarSlot{Kind: proto.BarBlueprint, Index: slot}
+	put := "Put on bar"
+	if g.onBar(item) >= 0 {
+		put = "On your bar"
+	}
+	if k.Button(ui.Rect{X: bx, Y: y, W: cell, H: ui.ButtonHeight}, put, ui.Quiet, filled && !waiting && g.onBar(item) < 0) {
+		i := g.offerToBar(item)
+		g.say(fmt.Sprintf("Put %s on your bar: slot %d", g.blueprintNames[slot], i+1))
 	}
 	return y + ui.ButtonHeight + barGap
 }
@@ -263,6 +274,9 @@ func (g *game) saveBlueprint(slot int, name string) {
 	g.tell(proto.SaveBlueprint{Slot: slot, Name: name})
 	g.say(fmt.Sprintf("Saved %s as blueprint %d. Press X to put it on your build bar", name, slot+1))
 	g.chosenPlan = slot
+	if !g.at.menu {
+		g.offerAfterSave(slot, name) // from the toolbar: Put on bar
+	}
 }
 
 // deleteBlueprint empties a slot. The first click only asks to be sure.
