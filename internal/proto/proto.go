@@ -20,7 +20,8 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // Blueprint. Version 9 added Size to PlacePiece and BreakPiece (the 1/4
 // and 1/2 brushes), brushes up to 8 blocks, and travel to the training
 // grounds and the workshop from anywhere. Version 10 (#296) added
-// DeleteBlueprint: saving an empty workshop no longer empties a slot.
+// DeleteBlueprint: saving an empty workshop no longer empties a slot, and
+// EditStep, Undo and Redo for the workshop.
 const Version = 10
 
 const (
@@ -101,6 +102,20 @@ type LoadBlueprint struct {
 type DeleteBlueprint struct {
 	Slot int
 }
+
+// EditStep says that the player's next edit in their workshop begins a new
+// step to undo (protocol 10): a game sends it when a button is pressed,
+// not while it repeats, so one press or one held drag is one step.
+type EditStep struct{}
+
+// Undo asks to put the player's workshop back as it was before their last
+// step there (protocol 10). It is asked in the workshop only, and refused
+// while a solid block would come back where a body is.
+type Undo struct{}
+
+// Redo asks to do again the step that Undo took back (protocol 10). A new
+// step forgets what could be done again.
+type Redo struct{}
 
 // Stamp asks to place a copy of the player's blueprint in Slot at At,
 // turned Turn quarter turns about the vertical (protocol 8): see
@@ -220,6 +235,9 @@ func (PlacePiece) request()      {}
 func (SaveBlueprint) request()   {}
 func (LoadBlueprint) request()   {}
 func (DeleteBlueprint) request() {}
+func (EditStep) request()        {}
+func (Undo) request()            {}
+func (Redo) request()            {}
 func (Stamp) request()           {}
 func (BreakPiece) request()      {}
 func (Moved) request()           {}

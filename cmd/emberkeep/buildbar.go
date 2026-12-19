@@ -114,6 +114,9 @@ func (s *scene) drawBuildBar(items []barItem, chosen, brush int, planning, canFi
 		note("R", "brush "+build.BrushName(brush))
 		note("X", "blueprints")
 	}
+	if !canFight {
+		note("Ctrl+Z", "undo") // the workshop (#296)
+	}
 
 	for i, it := range items {
 		src := tileSource(it.block)
@@ -214,9 +217,10 @@ func slotAt(slots []ui.Rect, x, y float32) int {
 }
 
 // pointerFree says whether the pointer is the player's to point with: in
-// third person, on foot, with no button held and no menu open.
+// third person or flying (#296: blocks are picked with the mouse in the
+// workshop), with the mouse not turning the view and no menu open.
 func (g *game) pointerFree(captured bool) bool {
-	return g.third && !g.flying && !captured && !g.inMenu()
+	return (g.third || g.flying) && !captured && !g.inMenu()
 }
 
 // fightBarClick takes the clicks of a frame on the fighting bar: a left click that began

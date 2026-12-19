@@ -1075,9 +1075,13 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		g.turn = (g.turn + 1) % 4
 	}
 	g.chip = rl.IsKeyDown(rl.KeyC) // chipping lasts while C is held (#280)
+	ctrl := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)
+	shift := rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
+	g.undoKeys(ctrl, shift, rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
 
 	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
 	dig, place := g.buildButtons(captured, g.clicks, down, float64(dt))
+	g.markStep(captured, g.clicks)
 	if g.pointerFree(captured) && g.clicks[0] {
 		if under := sc.slotUnder(rl.GetMousePosition(), building, 0); under >= 0 {
 			*slot = under
