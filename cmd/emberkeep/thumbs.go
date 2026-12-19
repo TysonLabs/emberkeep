@@ -7,6 +7,8 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
+
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
@@ -146,12 +148,8 @@ func (s *scene) drawThumb(sh *build.Shape) rl.RenderTexture2D {
 	}
 	rl.EndMode3D()
 	rl.EndTextureMode()
-	if opaque.VertexCount > 0 {
-		rl.UnloadMesh(&opaque)
-	}
-	if water.VertexCount > 0 {
-		rl.UnloadMesh(&water)
-	}
+	gpumesh.Free(&opaque) // an empty mesh frees nothing
+	gpumesh.Free(&water)
 	return tex
 }
 
