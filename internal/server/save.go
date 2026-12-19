@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -25,7 +26,10 @@ import (
 //	(form 2) how many blueprints they have, then each: its slot, its name
 //	and its bytes as world.AppendChunk writes them, and (form 3) how many
 //	bytes their workshop's build has, 0 for none, then those bytes: the
-//	room's chunk (workshop.Chunk) as world.AppendChunk writes it
+//	room's chunk (workshop.Chunk) as world.AppendChunk writes it, and
+//	(form 4) how many own blocks they have (#297), then each: its slot,
+//	its name, its size, 1 if one face is on all sides (else 0), its
+//	finish, and its pixels (myblock.Block)
 //	each chunk that is not all air: where it is, and its blocks as
 //	world.AppendChunk writes them
 //
@@ -34,9 +38,10 @@ import (
 
 const (
 	saveMagic = "EMBERKEEP-WORLD\n"
-	// saveForm is the form written. Form 1 has no blueprints and form 2 no
-	// workshop builds; both are still read.
-	saveForm = 3
+	// saveForm is the form written. Form 1 has no blueprints, form 2 no
+	// workshop builds and form 3 no own blocks; all are still read. Since
+	// form 4 the chunks are in world's chunk form 2; world reads both.
+	saveForm = 4
 	// maxSavedChunk is the most bytes one chunk may take in a file. It is
 	// more than a chunk with every block parted.
 	maxSavedChunk = 4 << 20
@@ -54,6 +59,7 @@ type savedPlayer struct {
 	blueprints [build.Slots][]byte // never changed once made, so shared
 	names      [build.Slots]string
 	room       []byte // the workshop's build, copied; nil for none
+	blocks     [world.CustomSlots]*myblock.Block
 }
 
 // Snapshot is a world at one moment, ready to be written. Taking it is
@@ -79,7 +85,7 @@ func (s *Server) Snapshot() *Snapshot {
 		if w := s.workshops[p.number]; w != nil {
 			room = build.TakeBlueprint(w, workshop.Chunk)
 		}
-		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room})
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendChunk(nil, c[0], c[1], c[2]))
@@ -89,7 +95,11 @@ func (s *Server) Snapshot() *Snapshot {
 }
 
 // WriteTo writes the snapshot as a saved world.
-func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
+func (n *Snapshot) WriteTo(w io.Writer) (int64, error) { return n.writeForm(w, saveForm) }
+
+// writeForm writes the snapshot in a form from 3 up: tests write older
+// forms with it, to check they are still read.
+func (n *Snapshot) writeForm(w io.Writer, form uint64) (int64, error) {
 	count := &counter{w: w}
 	if _, err := io.WriteString(count, saveMagic); err != nil {
 		return count.n, err
@@ -99,7 +109,7 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 	var buf []byte
 	num := func(v uint64) { buf = binary.AppendUvarint(buf[:0], v); b.Write(buf) }
 	real := func(v float64) { buf = binary.LittleEndian.AppendUint64(buf[:0], math.Float64bits(v)); b.Write(buf) }
-	num(saveForm)
+	num(form)
 	num(uint64(n.seed))
 	num(uint64(n.hexes))
 	num(uint64(len(n.players)))
@@ -129,6 +139,31 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 		}
 		num(uint64(len(p.room)))
 		b.Write(p.room)
+		if form < 4 {
+			continue
+		}
+		painted := 0
+		for _, bl := range p.blocks {
+			if bl != nil {
+				painted++
+			}
+		}
+		num(uint64(painted))
+		for slot, bl := range p.blocks {
+			if bl == nil {
+				continue
+			}
+			num(uint64(slot))
+			num(uint64(len(bl.Name)))
+			b.WriteString(bl.Name)
+			same := byte(0)
+			if bl.Same {
+				same = 1
+			}
+			num(uint64(bl.Size))
+			b.Write([]byte{same, byte(bl.Finish)})
+			b.Write(bl.Pixels)
+		}
 	}
 	num(uint64(len(n.at)))
 	for i, c := range n.at {
@@ -241,6 +276,29 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 						s.workshops = map[int]*world.World{}
 					}
 					s.workshops[p.number] = w
+				}
+			}
+		}
+		if form >= 4 {
+			painted := int(num(world.CustomSlots))
+			for j := 0; j < painted && failed == nil; j++ {
+				slot := int(num(world.CustomSlots - 1))
+				bl := &myblock.Block{Name: string(bytes(num(proto.MaxNameBytes)))}
+				bl.Size = int(num(myblock.Large))
+				flags := bytes(2)
+				bl.Same, bl.Finish = flags[0] == 1, myblock.Finish(flags[1])
+				if failed == nil && (bl.Size == myblock.Small || bl.Size == myblock.Large) && flags[0] <= 1 {
+					bl.Pixels = bytes(uint64(bl.Size * bl.Size * bl.Faces()))
+				}
+				clean, named := CleanName(bl.Name)
+				switch {
+				case failed != nil:
+				case p.blocks[slot] != nil:
+					failed = fmt.Errorf("player %d has own block %d twice", p.number, slot)
+				case bl.Check() != nil || !named || clean != bl.Name:
+					failed = fmt.Errorf("player %d's own block %d is not one", p.number, slot)
+				default:
+					p.blocks[slot] = bl
 				}
 			}
 		}

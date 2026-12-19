@@ -15,8 +15,9 @@ import (
 const (
 	// TileSize is the width and height of one block texture, in pixels.
 	TileSize = 32
-	// tilesPerRow is the number of tiles along each side of the atlas.
-	tilesPerRow = 4
+	// tilesPerRow is the number of tiles along each side of the atlas:
+	// enough for world.TileTotal, the custom blocks' tiles included (#297).
+	tilesPerRow = 74
 	// Size is the width and height of the atlas image, in pixels.
 	Size = TileSize * tilesPerRow
 	// inset pulls texture coordinates in from the tile edge, in pixels, so a
@@ -31,7 +32,7 @@ const (
 // origin returns the top-left pixel of a tile. A tile outside the defined
 // set maps to TileMissing.
 func origin(t world.Tile) (x, y int) {
-	if t >= world.TileCount {
+	if t >= world.TileTotal {
 		t = world.TileMissing
 	}
 	return int(t) % tilesPerRow * TileSize, int(t) / tilesPerRow * TileSize
@@ -210,8 +211,11 @@ func Image(shares map[world.Tile]float64) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, Size, Size))
 	for cell := 0; cell < tilesPerRow*tilesPerRow; cell++ {
 		paint := filler
-		if cell < int(world.TileCount) {
+		switch {
+		case cell < int(world.TileCount):
 			paint = painter(world.Tile(cell), shares)
+		case cell < int(world.TileTotal):
+			paint = unpainted // a custom block not painted yet
 		}
 		ox, oy := cell%tilesPerRow*TileSize, cell/tilesPerRow*TileSize
 		for py := 0; py < TileSize; py++ {
@@ -222,6 +226,15 @@ func Image(shares map[world.Tile]float64) *image.RGBA {
 		}
 	}
 	return img
+}
+
+// unpainted is the look of a custom block before its owner paints it (or
+// before its tiles arrive): a pale canvas with a darker edge.
+func unpainted(px, py int) rgb {
+	if px == 0 || py == 0 || px == TileSize-1 || py == TileSize-1 {
+		return rgb{0.55, 0.52, 0.48}
+	}
+	return rgb{0.86, 0.84, 0.80}
 }
 
 // averages holds each tile's mean colour, worked out once.

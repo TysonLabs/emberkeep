@@ -136,7 +136,7 @@ func (w *World) Same(o *World) bool {
 		if d == nil {
 			d = &air
 		}
-		if c != d && *c != *d {
+		if c != d && !c.same(d) {
 			return false
 		}
 	}

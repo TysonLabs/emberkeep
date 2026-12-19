@@ -35,7 +35,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | Path | Contents |
 |---|---|
 | `cmd/emberkeep` | The game client |
-| `internal/world` | Block types, the block registry, chunks, the fixed-size world that holds them, and chunk ordering by distance. Shared by client and server. A chunk can be written as bytes and read back (`AppendChunk`, `LoadChunk`), for sending to a player and for saving; every length is checked on the way in |
+| `internal/world` | Block types (16-bit IDs, with each player's custom blocks from 256: `custom.go`), the block registry, chunks, the fixed-size world that holds them, and chunk ordering by distance. Shared by client and server. A chunk can be written as bytes and read back (`AppendChunk`, `LoadChunk`), for sending to a player and for saving; every length is checked on the way in |
 | `internal/worldgen` | Generates the land: which hexagons exist and whose they are, terrain, ponds, trees, roads and hearths |
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
@@ -534,12 +534,53 @@ In the client:
     the mipmap level itself and stops at `atlas.MaxMipLevel`, where each tile
     is one pixel.
 - Unused cells of the atlas are a muted ground colour.
+- The atlas is 74 tiles a side (2368 pixels): the built-in tiles, then
+  three for each custom block (My Blocks, #297), which show a pale canvas
+  until painted. See "Custom blocks".
 - Distant blocks fade into the sky colour. The fade starts 45 m away and
   never fully hides the far mountains. With the camera under water the fog is
   blue and hides everything past 28 m, and the view has a blue tint.
 - The water surface is not drawn from below.
 - A block ID with no definition is drawn solid with a magenta checker, so bad
   data is visible.
+
+## Custom blocks (My Blocks, #297)
+
+Each player can paint up to 100 blocks of their own. This section is the
+storage and the server; the game's painter is described in
+[ui.md](ui.md).
+
+- `world.BlockID` is 16 bits. IDs below 256 are built-in block types.
+  Player o's slot s is `world.CustomBase + o*100 + s` (`world.Custom`),
+  for players 0 to 17 (`world.CustomOwners`, kept equal to
+  `worldgen.MaxPlayers` by a test). Every game and server works the IDs
+  out the same way, so no table is sent.
+- Each custom block has three atlas tiles (top, side, bottom) after the
+  built-in tiles, at fixed places (`BlockID.CustomTiles`). A custom block
+  is solid and opaque.
+- A chunk still keeps one byte a block. A custom block is stored as the
+  byte 0xFF, with its ID in a small map on the chunk, so the world uses no
+  more memory until custom blocks are placed.
+- Chunk bytes are form 2: each run's block is a uvarint. Form 1 (one byte
+  a block) still loads, so saves and blueprints from before keep working.
+  The `Place`, `PlacePiece`, `FillBox` and `ReplaceBox` messages send
+  blocks as uvarints too.
+- A painted block is a `myblock.Block` (`internal/myblock`): a name, a
+  16 by 16 or 32 by 32 picture of colours from `myblock.Palette` (one
+  byte a pixel), one face for all sides or a top, a side and a bottom,
+  and a finish (matte, speckled, outlined). `Block.Tile` paints a face as
+  a 32 by 32 tile; a finish is applied then, not stored.
+- The server keeps each player's blocks (`internal/server/myblocks.go`).
+  `PaintBlock` keeps one in a slot and `ForgetBlock` empties a slot, from
+  any world. Each change is told to every player as `MyBlock`, and a
+  player who joins is told every player's blocks, so everyone sees the
+  same blocks. The picture is checked (`Block.Check`) and the name is
+  cleaned as a blueprint's is.
+- A custom block may be placed (`Place`, `PlacePiece`, `FillBox`, the
+  `To` of `ReplaceBox`) only by its owner, and only while its slot is
+  painted. A forgotten block's placed copies stay and look unpainted.
+  A blueprint holds the IDs, so a stamped copy keeps the blocks' look.
+- The saved world keeps each player's blocks (form 4).
 
 ## Light and ground cover
 
@@ -719,10 +760,11 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   the land or their workshop. After a stamp the server sends the asker
   every chunk the stamp's box touches, so a game that stamped its own copy
   first is put right. A player is told their blueprints when they join.
-- The saved world is form 3: each player's record has their blueprints
+- The saved world is form 4: each player's record has their blueprints
   (slot, name, bytes), then their workshop's build: its length, 0 for an
-  empty or unvisited room, then the room's chunk bytes. Form 2 loads with
-  empty workshops, and form 1 with no blueprints.
+  empty or unvisited room, then the room's chunk bytes, then their own
+  blocks (see "Custom blocks"). Form 3 loads with no own blocks, form 2
+  with empty workshops, and form 1 with no blueprints.
 
 ## The world as hexagons
 

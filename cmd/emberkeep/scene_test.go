@@ -405,7 +405,9 @@ func TestTheBlockShaderLaysATileOnEachBlock(t *testing.T) {
 	u0, v0, u1, v1 := atlas.UV(0)
 	want := fmt.Sprintf("vec2(%s, %s) * floor(fragRepeat)",
 		strconv.FormatFloat(float64(u1-u0), 'f', -1, 32), strconv.FormatFloat(float64(v0-v1), 'f', -1, 32))
-	if !strings.Contains(got, want) || !strings.Contains(got, "vec2(0.24") || !strings.Contains(got, ", -0.24") {
+	// A tile's span is a little under one tile of the atlas: the inset.
+	tile := float32(atlas.TileSize) / atlas.Size
+	if !strings.Contains(got, want) || u1-u0 > tile || u1-u0 < tile*0.99 || v0-v1 > -tile*0.99 {
 		t.Errorf("the block shader does not take off %s", want)
 	}
 	if !strings.Contains(blockVertexShader, "in vec2 vertexTexCoord2;") {

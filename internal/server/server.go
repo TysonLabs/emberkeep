@@ -21,6 +21,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
@@ -75,6 +76,10 @@ type player struct {
 	blueprints [build.Slots][]byte
 	shapes     [build.Slots]*build.Shape
 	names      [build.Slots]string
+	// blocks are the player's own painted blocks, by slot, nil for an
+	// empty one (myblocks.go). A block is never changed once kept, so it
+	// is shared with snapshots.
+	blocks [world.CustomSlots]*myblock.Block
 
 	// In a sparring run (spar.go): health, and whether the player is
 	// down, from when and until when; the time until which they cannot be
@@ -247,6 +252,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 		p.out = append(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
 	}
 	p.out = p.toldBlueprints(p.out)
+	p.out = s.toldBlocks(p.out)
 	p.fighting, p.blows = false, nil
 	p.resetVitals()
 	s.meet(p)
@@ -362,7 +368,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			return 0
 		}
 		// Nobody is walled into a block: not the builder, not anyone else.
-		e = build.PlaceIf(w, r.Cell, r.Size, r.Block, may, s.bodies(p.in)...)
+		if s.mayUse(p, r.Block) {
+			e = build.PlaceIf(w, r.Cell, r.Size, r.Block, may, s.bodies(p.in)...)
+		}
 		if e.Changed == 0 {
 			// A game places the blocks in its own copy of the world before
 			// it asks, and may have thought nobody was in the way. Tell it
@@ -378,7 +386,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		if !build.PieceSize(r.Size) {
 			return 0
 		}
-		e = build.PlacePiecesIf(w, build.Piece{Cell: r.Cell, Sub: r.Sub}, r.Size, r.Block, may, s.bodies(p.in)...)
+		if s.mayUse(p, r.Block) {
+			e = build.PlacePiecesIf(w, build.Piece{Cell: r.Cell, Sub: r.Sub}, r.Size, r.Block, may, s.bodies(p.in)...)
+		}
 		// As for Place: the game added the pieces to its own copy first.
 		// When not all of them were added, it may have added others.
 		if e.Changed < r.Size*r.Size*r.Size && building {
@@ -409,6 +419,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.DeleteBlueprint:
 		s.deleteBlueprint(p, r.Slot)
 		return 0
+	case proto.PaintBlock:
+		s.paintBlock(p, r.Slot, r.Block)
+		return 0
+	case proto.ForgetBlock:
+		s.forgetBlock(p, r.Slot)
+		return 0
 	case proto.RenameBlueprint:
 		s.renameBlueprint(p, r.Slot, r.Name)
 		return 0
@@ -422,12 +438,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		s.roomStep(p, func(w *world.World) build.Edit { return build.MirrorBox(w, workshop.Lo, workshop.Hi, r.Axis) })
 		return 0
 	case proto.FillBox:
-		if lo, hi, ok := build.Within(r.Lo, r.Hi, workshop.Lo, workshop.Hi); ok {
+		if lo, hi, ok := build.Within(r.Lo, r.Hi, workshop.Lo, workshop.Hi); ok && s.mayUse(p, r.Block) {
 			s.roomStep(p, func(w *world.World) build.Edit { return build.FillBox(w, lo, hi, r.Block) })
 		}
 		return 0
 	case proto.ReplaceBox:
-		if lo, hi, ok := build.Within(r.Lo, r.Hi, workshop.Lo, workshop.Hi); ok {
+		if lo, hi, ok := build.Within(r.Lo, r.Hi, workshop.Lo, workshop.Hi); ok && s.mayUse(p, r.To) {
 			s.roomStep(p, func(w *world.World) build.Edit { return build.ReplaceBox(w, lo, hi, r.From, r.To) })
 		}
 		return 0

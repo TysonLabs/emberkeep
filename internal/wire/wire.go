@@ -24,6 +24,7 @@ import (
 	"math"
 	"unicode/utf8"
 
+	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -31,7 +32,7 @@ import (
 // The most bytes a message may have, by who sends it and when.
 const (
 	MaxJoin    = 512     // a client's answer to the challenge
-	MaxRequest = 128     // a client's request
+	MaxRequest = 4096    // a client's request: a painted 32 by 32 block with three faces fits (#297)
 	MaxEvent   = 4 << 20 // anything from a server: a chunk with every block parted fits
 )
 
@@ -94,6 +95,10 @@ const (
 	tFillBox            = 58
 	tReplaceBox         = 59
 	tCopyBox            = 60
+	// My Blocks (#297).
+	tPaintBlock  = 61
+	tForgetBlock = 62
+	tMyBlock     = 63
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -188,11 +193,11 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.Place:
 		dst = append(dst, tPlace)
 		dst = u(u(u(dst, zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
-		return append(u(dst, zig(m.Size)), byte(m.Block)), nil
+		return u(u(dst, zig(m.Size)), uint64(m.Block)), nil
 	case proto.PlacePiece:
 		dst = u(u(u(append(dst, tPlacePiece), zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
 		dst = u(u(u(u(dst, zig(m.Sub[0])), zig(m.Sub[1])), zig(m.Sub[2])), zig(m.Size))
-		return append(dst, byte(m.Block)), nil
+		return u(dst, uint64(m.Block)), nil
 	case proto.BreakPiece:
 		dst = u(u(u(append(dst, tBreakPiece), zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
 		return u(u(u(u(dst, zig(m.Sub[0])), zig(m.Sub[1])), zig(m.Sub[2])), zig(m.Size)), nil
@@ -210,6 +215,12 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.Blueprint:
 		dst = u(u(append(dst, tBlueprint), zig(m.Slot)), uint64(len(m.Name)))
 		return append(append(dst, m.Name...), m.Data...), nil
+	case proto.PaintBlock:
+		return myBlock(u(append(dst, tPaintBlock), zig(m.Slot)), &m.Block), nil
+	case proto.ForgetBlock:
+		return u(append(dst, tForgetBlock), zig(m.Slot)), nil
+	case proto.MyBlock:
+		return myBlock(u(u(append(dst, tMyBlock), zig(m.Who)), zig(m.Slot)), &m.Block), nil
 	case proto.Chip:
 		return reals(append(dst, tChip), m.From[0], m.From[1], m.From[2], m.Dir[0], m.Dir[1], m.Dir[2], m.Reach, m.Radius), nil
 	case proto.Moved:
@@ -256,9 +267,9 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.MirrorRoom:
 		return u(append(dst, tMirrorRoom), zig(m.Axis)), nil
 	case proto.FillBox:
-		return append(box(append(dst, tFillBox), m.Lo, m.Hi), byte(m.Block)), nil
+		return binary.AppendUvarint(box(append(dst, tFillBox), m.Lo, m.Hi), uint64(m.Block)), nil
 	case proto.ReplaceBox:
-		return append(box(append(dst, tReplaceBox), m.Lo, m.Hi), byte(m.From), byte(m.To)), nil
+		return binary.AppendUvarint(binary.AppendUvarint(box(append(dst, tReplaceBox), m.Lo, m.Hi), uint64(m.From)), uint64(m.To)), nil
 	case proto.CopyBox:
 		return box(append(dst, tCopyBox), m.Lo, m.Hi), nil
 	case proto.BlowCancelled:
@@ -383,13 +394,22 @@ func box(dst []byte, lo, hi [3]int) []byte {
 	return dst
 }
 
-func (r *reader) cell() [3]int         { return [3]int{r.int(), r.int(), r.int()} }
-func (r *reader) place() [3]float64    { return [3]float64{r.real(), r.real(), r.real()} }
-func (r *reader) fill(dst []byte)      { copy(dst, r.take(len(dst))) }
-func (r *reader) byte() byte           { return r.take(1)[0] }
-func (r *reader) rest() []byte         { return r.take(len(r.b)) }
-func (r *reader) done() bool           { return !r.bad && len(r.b) == 0 }
-func (r *reader) block() world.BlockID { return world.BlockID(r.byte()) }
+func (r *reader) cell() [3]int      { return [3]int{r.int(), r.int(), r.int()} }
+func (r *reader) place() [3]float64 { return [3]float64{r.real(), r.real(), r.real()} }
+func (r *reader) fill(dst []byte)   { copy(dst, r.take(len(dst))) }
+func (r *reader) byte() byte        { return r.take(1)[0] }
+func (r *reader) rest() []byte      { return r.take(len(r.b)) }
+func (r *reader) done() bool        { return !r.bad && len(r.b) == 0 }
+
+// block reads a block as a uvarint (#297: custom blocks' IDs pass 255).
+func (r *reader) block() world.BlockID {
+	v := r.uint()
+	if v > uint64(^world.BlockID(0)) {
+		r.bad = true
+		return world.Air
+	}
+	return world.BlockID(v)
+}
 
 // mask reads 8 bytes, low byte first.
 func (r *reader) mask() uint64 { return binary.LittleEndian.Uint64(r.take(8)) }
@@ -455,6 +475,12 @@ func Parse(b []byte) (any, error) {
 		m = proto.Stamp{Slot: r.int(), At: r.cell(), Turn: r.int()}
 	case tBlueprint:
 		m = proto.Blueprint{Slot: r.int(), Name: r.name(), Data: r.rest()}
+	case tPaintBlock:
+		m = proto.PaintBlock{Slot: r.int(), Block: r.myBlock()}
+	case tForgetBlock:
+		m = proto.ForgetBlock{Slot: r.int()}
+	case tMyBlock:
+		m = proto.MyBlock{Who: r.int(), Slot: r.int(), Block: r.myBlock()}
 	case tChip:
 		m = proto.Chip{From: r.place(), Dir: r.place(), Reach: r.real(), Radius: r.real()}
 	case tMoved:
@@ -615,4 +641,34 @@ func Read(r io.Reader, limit int) (any, error) {
 		return nil, err
 	}
 	return Parse(body)
+}
+
+// myBlock writes a player's own block (#297): its name, its size (0 for
+// none), whether one face is used on all sides, its finish, then its
+// pixels, which are size*size for each face.
+func myBlock(dst []byte, b *myblock.Block) []byte {
+	dst = append(binary.AppendUvarint(dst, uint64(len(b.Name))), b.Name...)
+	same := byte(0)
+	if b.Same {
+		same = 1
+	}
+	dst = append(binary.AppendUvarint(dst, uint64(b.Size)), same, byte(b.Finish))
+	return append(dst, b.Pixels...)
+}
+
+// myBlock reads what myBlock writes. The size must be 0 or a canvas size,
+// so the pixels' length is known; whether the picture is one a player may
+// have is myblock.Block.Check's to say.
+func (r *reader) myBlock() myblock.Block {
+	b := myblock.Block{Name: r.name()}
+	b.Size = int(r.uint())
+	b.Same, b.Finish = r.byte() == 1, myblock.Finish(r.byte())
+	if b.Size != 0 && b.Size != myblock.Small && b.Size != myblock.Large {
+		r.bad = true
+		return myblock.Block{}
+	}
+	if b.Size > 0 {
+		b.Pixels = append([]byte(nil), r.take(b.Size*b.Size*b.Faces())...)
+	}
+	return b
 }

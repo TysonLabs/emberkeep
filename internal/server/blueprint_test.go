@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"encoding/binary"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -257,8 +258,8 @@ func TestAWorldOfFormOneStillLoads(t *testing.T) {
 	if _, err := Load(bytes.NewReader(formOne(2)), 0); err != nil {
 		t.Errorf("form 2 does not load: %v", err)
 	}
-	if _, err := Load(bytes.NewReader(formOne(4)), 0); err == nil || !strings.Contains(err.Error(), "form 4") {
-		t.Errorf("form 4 loaded: %v", err)
+	if _, err := Load(bytes.NewReader(formOne(saveForm+1)), 0); err == nil || !strings.Contains(err.Error(), fmt.Sprintf("form %d", saveForm+1)) {
+		t.Errorf("a form from the future loaded: %v", err)
 	}
 }
 
