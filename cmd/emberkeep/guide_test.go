@@ -23,7 +23,8 @@ func TestHoldingAltFreesTheMouse(t *testing.T) {
 
 func TestEveryGuideEntryHasWords(t *testing.T) {
 	for e := guideEntry(0); e < guideEntries; e++ {
-		if guideRows[e].name == "" || guideRows[e].icon == "" || guideText[e] == "" {
+		// The ideas page has its cards instead of words.
+		if guideRows[e].name == "" || ui.IconNamed(guideRows[e].icon) == ui.NoIcon || guideText[e] == "" && e != guideIdeas {
 			t.Errorf("entry %d has no name, icon or words", e)
 		}
 	}
@@ -103,17 +104,69 @@ func TestShowMenuReplacesTheAutomaticWorkshopGuide(t *testing.T) {
 	}
 }
 
-func TestYourLandsLibraryFitsTheSmallestWindowFromAnywhere(t *testing.T) {
+func TestGuideScreenshotDrawsTheRequestedPageWithoutDemo(t *testing.T) {
+	for _, what := range []string{"ideas", "blueprints"} {
+		t.Run(what, func(t *testing.T) {
+			g := fighter()
+			showMenu(g, what)
+			if !drawsGameUI("guide.png", false, g) {
+				t.Error("a build-mode screenshot omits the requested Guide")
+			}
+			if drawsBuildHUD("guide.png", false) {
+				t.Error("a Guide screenshot without -demo includes the build HUD")
+			}
+		})
+	}
+	if drawsGameUI("world.png", false, &game{}) {
+		t.Error("an ordinary build-mode screenshot includes the HUD")
+	}
+}
+
+func TestTheBlueprintsLibraryFitsTheSmallestWindowFromAnywhere(t *testing.T) {
 	panelHeight := float32(ui.MinHeight - 48)
 	footerTop := panelHeight - codexEdge - float32(ui.Small)
-	for _, realm := range []int{proto.Grounds, proto.Workshop} {
-		if guideIntro(guideLand, realm) != "" {
-			t.Fatalf("away from the land (%d), Your land's page has its words", realm)
-		}
-		// The title, Go home, then the library.
-		bottom := float32(codexHead + 16 + 44 + ui.ButtonHeight + barGap + 8 + libraryTall)
+	measure := func(text string) float32 { return float32(len(text)) * 9 } // wider than Body Plain
+	for _, realm := range []int{proto.Land, proto.Grounds} {
+		// The title, the words (wrapped at the page's narrowest), then the
+		// library.
+		lines := len(ui.Wrap(guideIntro(guideBlueprints, realm), 440, measure))
+		bottom := float32(codexHead+16+44) + float32(lines)*(float32(ui.Body)+8) + 16 + libraryTall
 		if bottom > footerTop {
 			t.Errorf("from %d the library ends at %v, under the Guide footer at %v", realm, bottom, footerTop)
 		}
+	}
+	if guideIntro(guideBlueprints, proto.Workshop) != "" {
+		t.Error("in the workshop the Blueprints page has words above the full panel")
+	}
+}
+
+func TestTheGuideRowsAndIdeasFitTheSmallestWindow(t *testing.T) {
+	panelHeight := float32(ui.MinHeight - 48)
+	footerTop := panelHeight - codexEdge - float32(ui.Small)
+	if bottom := float32(codexHead + 16 + guideEntries*(codexRowH+codexRowGap) - codexRowGap); bottom > footerTop-8 {
+		t.Errorf("the Guide's rows end at %v, at the footer at %v", bottom, footerTop)
+	}
+	if guideIntro(guideIdeas, proto.Land) != "" {
+		t.Error("the ideas page has words above its cards")
+	}
+	if bottom := float32(codexHead + 16 + 44 + len(ideas)*(ideaTall+ideaGap) - ideaGap); bottom > footerTop {
+		t.Errorf("the ideas end at %v, under the footer at %v", bottom, footerTop)
+	}
+}
+
+func TestTheComingRowsAndTheIdeasPictures(t *testing.T) {
+	for _, e := range []guideEntry{guideMyBlocks, guideCreatures, guideDungeons} {
+		if (&game{}).guideNote(e) != "Soon" {
+			t.Errorf("%s is not marked Soon", guideRows[e].name)
+		}
+	}
+	shapes := ideaShapes()
+	for i, c := range ideas {
+		if (shapes[i] == nil) == (c.icon == "") {
+			t.Errorf("idea %q has no picture, or two", c.title)
+		}
+	}
+	if shapes[1].Blocks != 1 || shapes[1].World().PartAt(ideaAt, 0, ideaAt) == nil {
+		t.Error("the tiny furniture is not small cubes in one block")
 	}
 }

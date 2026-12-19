@@ -16,21 +16,31 @@ import (
 type guideEntry int
 
 const (
-	guideLand guideEntry = iota
+	guideIdeas guideEntry = iota
+	guideLand
 	guideGrounds
 	guideSparring
 	guideWorkshop
+	guideBlueprints
+	guideMyBlocks
+	guideCreatures
 	guideDungeons
 	guideEntries
 )
 
-// guideRows are the Guide's rows: icon and name.
+// guideRows are the Guide's rows: icon and name. My Blocks and the
+// Creature Workshop have their own rows before they are made (#296), so
+// players see what is coming.
 var guideRows = [guideEntries]struct{ icon, name string }{
-	guideLand:     {"home", "Your land"},
-	guideGrounds:  {"target", "Training grounds"},
-	guideSparring: {"sword", "Sparring"},
-	guideWorkshop: {"block", "Your workshop"},
-	guideDungeons: {"skull", "Dungeons"},
+	guideIdeas:      {"flag", "What should I do?"},
+	guideLand:       {"home", "Your land"},
+	guideGrounds:    {"target", "Training grounds"},
+	guideSparring:   {"sword", "Sparring"},
+	guideWorkshop:   {"block", "Your workshop"},
+	guideBlueprints: {"book", "Blueprints"},
+	guideMyBlocks:   {"hexagon", "My Blocks"},
+	guideCreatures:  {"friends", "Creature Workshop"},
+	guideDungeons:   {"skull", "Dungeons"},
 }
 
 // guideText is what each entry says, under its name.
@@ -43,17 +53,20 @@ var guideText = [guideEntries]string{
 		"a timed run against the dummy, with a score at the end.",
 	guideWorkshop: "Your own place to build, flying. Build anything, with brushes down to 1/8 of a block, " +
 		"and save it as a blueprint. On your land, press X to show your blueprints and place copies.",
-	guideDungeons: "Dungeons and other places away from your land will be here.",
+	guideBlueprints: "Your saved builds, up to 100. Choose one to rename it, copy it or delete it. " +
+		"To place a copy, press X in build mode and right-click.",
+	guideMyBlocks:  "Paint your own blocks, then build with them. Coming soon.",
+	guideCreatures: "Make your own creatures: shape them, paint them and name them. Coming soon.",
+	guideIdeas:     "",
+	guideDungeons:  "Dungeons and other places away from your land will be here.",
 }
 
 // guideIntro gives the words below an entry's title. In the workshop the
 // blueprint panel needs the whole height of the Guide, including at the
 // smallest supported window; the entry's general words are for its page
-// before travelling there.
-// The same goes for Your land's page away from the land: it has the
-// blueprint library and Go home.
+// before travelling there. The same goes for the Blueprints page there.
 func guideIntro(e guideEntry, realm int) string {
-	if e == guideWorkshop && realm == proto.Workshop || e == guideLand && realm != proto.Land {
+	if (e == guideWorkshop || e == guideBlueprints) && realm == proto.Workshop {
 		return ""
 	}
 	return guideText[e]
@@ -109,7 +122,7 @@ func (g *game) sparFromGuide() {
 // guideNote is the note at the right of an entry's row.
 func (g *game) guideNote(e guideEntry) string {
 	switch {
-	case e == guideDungeons:
+	case e == guideDungeons, e == guideMyBlocks, e == guideCreatures:
 		return "Soon"
 	case e == guideLand && g.at.realm == proto.Land,
 		e == guideGrounds && g.at.realm == proto.Grounds,
@@ -167,7 +180,7 @@ func (s *scene) drawGuide(g *game) {
 		r := ui.Rect{X: p.X + codexEdge, Y: y, W: codexListW, H: codexRowH}
 		if s.codexRow(r, ui.IconNamed(guideRows[e].icon), guideRows[e].name, g.guideNote(e), e == g.guide.entry, false) {
 			g.guide.entry = e
-			if e == guideWorkshop || e == guideLand {
+			if e == guideWorkshop || e == guideBlueprints {
 				g.pickBlueprint(g.chosenPlan)
 			}
 		}
@@ -190,8 +203,9 @@ func (s *scene) drawGuide(g *game) {
 	}
 
 	// In the workshop its page leads with the blueprints: Save is the
-	// primary button, and Go home is a quiet one below them (#296).
-	inShop := e == guideWorkshop && g.at.realm == proto.Workshop
+	// primary button, and Go home is a quiet one below them (#296). The
+	// Blueprints page there has them too.
+	inShop := (e == guideWorkshop || e == guideBlueprints) && g.at.realm == proto.Workshop
 	if inShop {
 		y = s.drawShop(g, x, y, min(wide, shopWide), true) + 8
 	}
@@ -210,19 +224,21 @@ func (s *scene) drawGuide(g *game) {
 		}
 		y += 8
 	}
-	// Your land's page holds the blueprint library: rename, copy and delete
-	// from anywhere (#296).
-	if e == guideLand {
+	// The Blueprints page is the library: rename, copy and delete from
+	// anywhere (#296); Save and Load in the workshop.
+	if e == guideBlueprints && !inShop {
 		y = s.drawShop(g, x, y, min(wide, shopWide), false)
 	}
 	switch {
+	case e == guideIdeas:
+		s.drawIdeas(x, y, wide)
 	case e == guideSparring && g.inRing():
 		if k.Button(ui.Rect{X: x, Y: y, W: min(wide, 360), H: ui.ButtonHeight}, "Ready to spar?", ui.Primary, true) {
 			g.sparFromGuide()
 		}
 	case e == guideSparring && g.at.realm == proto.Grounds:
 		k.Label(x, y, "Stand in the gold ring to start.", ui.Small, ui.Plain, ui.TextDim)
-	case e == guideDungeons:
+	case e == guideDungeons, e == guideMyBlocks, e == guideCreatures:
 		k.Label(x, y, "Coming later.", ui.Small, ui.Strong, ui.TextDim)
 	}
 	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), "Tab or Esc closes the Guide", ui.Small, ui.Plain, ui.TextDim)
