@@ -21,11 +21,11 @@ func lockedFighter() *game {
 // build mode (#284), and a menu frees it.
 func TestFightingModeCapturesTheMouseInThirdPerson(t *testing.T) {
 	g := lockedFighter()
-	if !g.wantsMouse(true) || g.wantsMouse(false) {
+	if !g.wantsMouse(true, false) || g.wantsMouse(false, false) {
 		t.Error("in third-person fighting mode the mouse is not captured as Tab says")
 	}
 	g.at.menu = true
-	if g.wantsMouse(true) {
+	if g.wantsMouse(true, false) {
 		t.Error("with a menu open the mouse is captured")
 	}
 }

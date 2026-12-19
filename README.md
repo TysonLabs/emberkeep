@@ -59,11 +59,11 @@ and your hexagon, and cross ponds on plank bridges.
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
 | `-brush N`, `-point X,Y` | With `-demo`: the brush size (1, 2 or 4, or 8 for the Tiny brush) and the point of the screen (from -1 to 1 each; `0,0` is the middle) the build preview shows |
-| `-pointer X,Y` | With `-screenshot -third`: the mouse is free, as after Tab, with the pointer at that pixel, to show a hovered slot of a bar |
+| `-pointer X,Y` | With `-screenshot -third`: the mouse is free, as while Left Alt is held, with the pointer at that pixel, to show a hovered slot of a bar |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
-| `-workshop` | Go to your workshop as soon as the land is drawn |
-| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges` or `settings` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, or one of the other panes |
+| `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, the picture shows the Game Guide at the workshop, with its blueprint slots |
+| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges`, `settings` or `guide` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes, or the Game Guide (add `-demo` to show the HUD) |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
@@ -95,15 +95,15 @@ and your hexagon, and cross ponds on plank bridges.
 | Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed | Place blocks |
 | Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it | Pick the block to place |
-| Click a slot of the build bar | Pick that block (third person, with the mouse freed by Tab in build mode) | |
+| Click a slot of the build bar | Pick that block (third person, in build mode, while Left Alt frees the mouse) | |
 | R | Change the brush size: 2, 4, 1, Tiny, Blueprint | The same |
 | G | With the Blueprint brush: turn the blueprint a quarter turn | The same |
 | B | Change between build mode and fighting mode | The same |
-| T | Beside your hearth: open the hearth's menu. In the training grounds or your workshop: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run | The same |
-| Tab | Free or capture the mouse | The same |
+| Tab | Open or close the Game Guide: where to go and what to do. Not during a Sparring run | The same |
+| Hold Left Alt | Free the mouse. Let go to capture it again | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
-| Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
+| Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger), or Save and Exit (it asks first). Esc again goes back. With the Game Guide open, Esc closes it first. The window's close button also quits | The same |
 
 By default, the game starts in first person; the Camera view setting changes
 the starting view. In third person the camera follows behind your character
@@ -122,28 +122,28 @@ camera together. In build mode the left button breaks and the right
 button places, at once on the press, and holding a button repeats 5 times
 a second. In fighting mode the left button swings at once on the press,
 toward the reticule, and every skill is aimed the way the camera looks. A
-and D run to the side. Tab frees the mouse, for example to click a slot of
-the build bar or the fighting bar; with the mouse free, nothing in the
-world is aimed at, and Tab again captures it.
+and D run to the side. Hold Left Alt to free the mouse, for example to
+click a slot of the build bar or the fighting bar; with the mouse free,
+nothing in the world is aimed at. Let go of Alt to capture it again.
 
 | Input | Action |
 |---|---|
 | Mouse | Turn your character and the camera together |
 | W S | Walk forward and back |
-| A D | Run to the side. With the mouse freed by Tab: turn |
+| A D | Run to the side. With the mouse free: turn |
 | Q E | Run to the side |
 | Left Shift | Dodge roll |
 | Left mouse button | Build mode: break the blocks at the reticule; hold to keep breaking. Fighting mode: swing at once on the press, toward the reticule, or use the skill that is aimed |
 | Right mouse button | Build mode: place blocks against the blocks at the reticule; hold to keep placing. Fighting mode: cancel the skill that is aimed |
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it |
-| Click a slot of the build bar | With the mouse freed by Tab: pick that block. The click breaks and places nothing |
-| Click a skill on the fighting bar | With the mouse freed by Tab: aim that skill, as its number key does. The click does not swing |
+| Click a slot of the build bar | With the mouse free (hold Left Alt): pick that block. The click breaks and places nothing |
+| Click a skill on the fighting bar | With the mouse free (hold Left Alt): aim that skill, as its number key does. The click does not swing |
 | R | Change the brush size: 2, 4, 1, Tiny, Blueprint |
 | G | With the Blueprint brush: turn the blueprint a quarter turn |
 | Hold C | Chip instead of breaking whole blocks |
-| Tab | Free or capture the mouse |
+| Hold Left Alt | Free the mouse. Let go to capture it again |
 | B | Change between build mode and fighting mode. Going into either mode captures the mouse |
-| T | Beside your hearth: open the hearth's menu. In the training grounds or your workshop: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run |
+| Tab | Open or close the Game Guide |
 | Space, Left Ctrl, V, F, Esc | As on foot in first person |
 
 Standing still in fighting mode, a small turn of the mouse turns only your
@@ -356,20 +356,42 @@ grounds. In first person you do not see your own character, only the
 shapes on the ground. A game and a server of different versions cannot
 play together: update both.
 
+### The Game Guide
+
+Press Tab to open the Game Guide. It lists what there is to do in the
+game, and it is the way to the other places. Press Tab or Esc, or click
+**Close**, to close it.
+
+- The list at the left has **Your land**, **Training grounds**,
+  **Sparring**, **Your workshop** and **Dungeons**. The row for where you
+  are says "Here". Click a row to see what it is and what you can do.
+- The Guide opens at the row for where you are. Your body stays where it
+  is while the Guide is open, and the mouse is free.
+- A **Go** button takes you to that place. From your land, it works only
+  beside your hearth: the Guide says "Stand beside your hearth to go."
+  From another place, go home first. The page of the place you are in has
+  **Go home**.
+- Beside your hearth, in the training grounds and in your workshop, the
+  **Tab Guide** hint shows above the action bar.
+- Dungeons are not built yet: the row says "Soon". Dungeons and other
+  places away from your land will be reached from the Guide.
+- The Guide does not open during a Sparring run, and a run that starts
+  while it is open closes it.
+
 ### Your workshop
 
 Your workshop is a blank place of your own to build in. Nobody else is
 there, and nothing else happens there.
 
-1. Stand beside your own hearth and press T.
-2. Click **Go to your workshop**.
+1. Stand beside your own hearth and press Tab.
+2. In the Game Guide, click **Your workshop**, then **Go to your workshop**.
 3. You arrive flying above a stone floor 16 m on each side. Lines of sand
    every 2 m help you measure. Fly with W, A, S and D. Press F to drop
    into your body, and F again to fly.
 4. Build as on your land, with every brush, the Tiny brush too. You can
    build anywhere above the floor, up to 16 m high. The floor and the sand
    rim outside it cannot be changed.
-5. Press T and click **Go home** to return to where you stood.
+5. Press Tab and click **Go home** to return to where you stood.
 
 - The workshop is for building: B does not go to fighting mode there.
 - Your workshop is kept while the server runs, and you find it as you
@@ -381,7 +403,8 @@ there, and nothing else happens there.
 A blueprint is a copy of what you built in your workshop. You can place
 it on your land as many times as you like.
 
-1. In your workshop, press T. Under **Blueprints**, click a slot from 1
+1. In your workshop, press Tab. The Game Guide opens at **Your
+   workshop**. Under **Blueprints**, click a slot from 1
    to 8. A slot that holds a blueprint shows its main block and its name.
 2. Type a name in **Name of blueprint**: 1 to 24 letters, digits, spaces,
    `-` or `_`. Click **Save to** (or press Enter). Saving to a filled slot
@@ -399,7 +422,7 @@ it on your land as many times as you like.
    with their block; a block made from only a few small cubes does not stop
    a body.
 
-**To change a blueprint:** in your workshop, press T, click its slot, and
+**To change a blueprint:** in your workshop, press Tab, click its slot, and
 click **Load**. It is put back in the workshop where you built it, in
 place of what is there. Over a build, the button asks **Replace your
 build?** first. Change it, then save it again, to the same slot or
@@ -419,12 +442,12 @@ The training grounds are a small arena with a target dummy to practise
 on. They are the first place of the game that is not the land.
 
 1. Stand beside your own hearth, in the middle of your land. A game
-   starts there. The **T Hearth** hint shows above the action bar.
-2. Press T. The hearth's menu opens.
-3. Click **Go to the training grounds**.
+   starts there. The **Tab Guide** hint shows above the action bar.
+2. Press Tab. The Game Guide opens.
+3. Click **Training grounds**, then **Go to the training grounds**.
 4. Walk up to the dummy and hit it. Its health shows above it, and each
    hit shows the health it took.
-5. Press T and click **Go home** to return to where you stood.
+5. Press Tab and click **Go home** to return to where you stood.
 
 - The dummy has 100 health. When a blow takes the last of it, the dummy
   is whole again.
@@ -437,7 +460,8 @@ on. They are the first place of the game that is not the land.
 - `-grounds` starts a game and goes to the grounds as soon as the land is
   drawn.
 - **Sparring:** a gold ring is drawn on the sand round the dummy. Inside
-  it, the hint says **T Spar**, and T opens "Ready to spar?". Sparring
+  it, the hint says **Tab Spar**. Tab opens the Game Guide at
+  **Sparring**, and its **Ready to spar?** button opens "Ready to spar?". Sparring
   needs a server that runs it; see "How to try Sparring" in
   [Playtesting](docs/playtest.md).
 

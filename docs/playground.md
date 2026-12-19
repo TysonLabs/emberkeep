@@ -521,7 +521,7 @@ clear of the arms:
   not count as cover. Until #275 the readout looked from the player's
   eye and counted only points on the screen.
 - With the safe areas shown (**O**, or `-overlay`): the safe centre, the
-  centre third, the fighting bar and the travel prompt (T Leave), outlined
+  centre third, the fighting bar and the Guide prompt (Tab Guide), outlined
   over the view, and the viewmodel's pixels inside each, counted as at
   1280x720, as in the #124 mask check. The fighting bar and the prompt are
   laid out by the game's own code (`ui.FightBand`, `ui.PromptAbove`):

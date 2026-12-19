@@ -385,6 +385,12 @@ func (g *game) sparState(e proto.SparState) {
 	if e.Run == u.left {
 		return // the player left this run
 	}
+	// Another player can start a run while this player is reading the
+	// Guide. The run takes over the grounds, so do not leave the Guide over
+	// its telegraphs and controls.
+	if g.at.menu {
+		g.closeMenu()
+	}
 	s := g.spar
 	if s == nil || s.run != e.Run {
 		s = &sparring{run: e.Run}

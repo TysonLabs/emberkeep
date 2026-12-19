@@ -53,26 +53,37 @@ func joined(t *testing.T) (*game, *server.Server, proto.Welcome) {
 func TestToTheTrainingGroundsAndHome(t *testing.T) {
 	g, s, welcome := joined(t)
 
-	// Away from the hearth there is no way.
+	// Away from the hearth the Guide opens, at her land, and says to stand
+	// beside the hearth to go.
 	g.player.Pos[0] += 40
 	if g.atHearth() || g.mayTravel() {
 		t.Fatal("there is a way 40 blocks from the hearth")
 	}
-	g.toggleMenu()
-	if g.at.menu || g.said == "" {
-		t.Errorf("the menu opened: %v; the player was told %q", g.at.menu, g.said)
+	g.toggleGuide()
+	if !g.at.menu || g.guide.entry != guideLand {
+		t.Errorf("the Guide is open: %v, at %d", g.at.menu, g.guide.entry)
 	}
+	if _, to, why := g.goTo(guideGrounds); to != proto.Grounds || why == "" {
+		t.Errorf("away from the hearth the grounds are %d, %q", to, why)
+	}
+	if _, to, _ := g.goTo(guideLand); to >= 0 {
+		t.Error("on her land there is a way home")
+	}
+	g.toggleGuide()
 	// Where a player first stands is beside the hearth.
 	g.player.Pos = welcome.At
 	if !g.atHearth() {
 		t.Fatal("where a player first stands is not beside their hearth")
 	}
-	g.fight.Aim(1)
-	g.toggleMenu()
-	if _, aimed := g.fight.Aimed(); !g.at.menu || aimed != 0 || g.wantsMouse(true) {
-		t.Fatalf("the menu is open: %v, with a skill aimed: %d, and the mouse turning the view: %v", g.at.menu, aimed, g.wantsMouse(true))
+	if _, to, why := g.goTo(guideWorkshop); to != proto.Workshop || why != "" {
+		t.Errorf("beside the hearth the workshop is %d, %q", to, why)
 	}
-	g.toggleMenu()
+	g.fight.Aim(1)
+	g.toggleGuide()
+	if _, aimed := g.fight.Aimed(); !g.at.menu || aimed != 0 || g.wantsMouse(true, false) {
+		t.Fatalf("the menu is open: %v, with a skill aimed: %d, and the mouse turning the view: %v", g.at.menu, aimed, g.wantsMouse(true, false))
+	}
+	g.toggleGuide()
 	if g.at.menu || !g.changingMode {
 		t.Error("the menu did not close, or the click that closed it can be a blow")
 	}
@@ -239,9 +250,23 @@ func TestToTheWorkshopAndHome(t *testing.T) {
 		g.may(workshop.Min-1, workshop.Floor, workshop.Min) {
 		t.Error("the workshop's rules are not the room to build")
 	}
-	if !g.mayTravel() || g.promptWord() != "Leave" {
-		t.Errorf("there is no way home: %q", g.promptWord())
+	if !g.mayTravel() || g.promptWord() != "Guide" {
+		t.Errorf("the prompt says %q", g.promptWord())
 	}
+	g.toggleGuide()
+	if g.guide.entry != guideWorkshop {
+		t.Errorf("in the workshop the Guide opens at %d", g.guide.entry)
+	}
+	if label, to, why := g.goTo(guideLand); to != proto.Land || why != "" || label != "Go home" {
+		t.Errorf("there is no way home: %q %d %q", label, to, why)
+	}
+	if _, _, why := g.goTo(guideGrounds); why == "" {
+		t.Error("the grounds are reached from the workshop")
+	}
+	if _, to, _ := g.goTo(guideWorkshop); to != proto.Land {
+		t.Error("the workshop's page has no way home")
+	}
+	g.closeMenu()
 	g.travel(proto.Land)
 	g.hear(g.link.Events())
 	if g.at.realm != proto.Land || !g.valley.Same(s.World()) || g.player.Pos != welcome.At {

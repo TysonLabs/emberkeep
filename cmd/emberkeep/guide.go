@@ -1,0 +1,204 @@
+package main
+
+import (
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+// The Game Guide: Tab opens one menu with what there is to do in the game,
+// each with how to go there and what to do. It is the way to the other
+// worlds (the training grounds, the workshop, and home), and the home of
+// what comes later away from the land, such as dungeons. Going still
+// starts beside the player's hearth: the server allows it only there.
+
+// guideEntry is a row of the Guide.
+type guideEntry int
+
+const (
+	guideLand guideEntry = iota
+	guideGrounds
+	guideSparring
+	guideWorkshop
+	guideDungeons
+	guideEntries
+)
+
+// guideRows are the Guide's rows: icon and name.
+var guideRows = [guideEntries]struct{ icon, name string }{
+	guideLand:     {"home", "Your land"},
+	guideGrounds:  {"target", "Training grounds"},
+	guideSparring: {"sword", "Sparring"},
+	guideWorkshop: {"block", "Your workshop"},
+	guideDungeons: {"skull", "Dungeons"},
+}
+
+// guideText is what each entry says, under its name.
+var guideText = [guideEntries]string{
+	guideLand: "Your own hexagon of land. Build anything on it: no one else can change it. " +
+		"Your hearth burns at its middle. To go anywhere else, stand beside it.",
+	guideGrounds: "An arena with a target dummy to practise fighting on. " +
+		"You arrive in fighting mode: try your skills on the dummy.",
+	guideSparring: "In the training grounds, stand in the gold ring to spar: " +
+		"a timed run against the dummy, with a score at the end.",
+	guideWorkshop: "Your own place to build, flying. Build anything, as small as the Tiny brush, " +
+		"and save it as a blueprint. Place copies of your blueprints on your land with the Blueprint brush (R).",
+	guideDungeons: "Dungeons and other places away from your land will be here.",
+}
+
+// guide is the Guide's state: which entry is shown.
+type guide struct {
+	entry guideEntry
+}
+
+// toggleGuide opens the Guide, at the entry for where the player is, or
+// closes it. It does not open during a Sparring run.
+func (g *game) toggleGuide() {
+	if g.at.menu {
+		g.closeMenu()
+		return
+	}
+	if g.busy() || g.at.realm == proto.Grounds && g.spar != nil {
+		return
+	}
+	g.at.menu = true
+	// The game menu gives play back before its fade has finished. If the
+	// Guide opens during that interval, the old menu must not be drawn over
+	// the new one.
+	g.menu.closing = false
+	g.fight.PutAway()
+	switch {
+	case g.inRing():
+		g.guide.entry = guideSparring
+	case g.at.realm == proto.Grounds:
+		g.guide.entry = guideGrounds
+	case g.at.realm == proto.Workshop:
+		g.guide.entry = guideWorkshop
+		g.pickBlueprint(g.chosenPlan)
+	default:
+		g.guide.entry = guideLand
+	}
+	if g.atHearth() {
+		g.meet(codex.EnterPlace, "hearth")
+	}
+}
+
+// sparFromGuide closes the Guide and opens "Ready to spar?", in the ring.
+func (g *game) sparFromGuide() {
+	if !g.inRing() {
+		return
+	}
+	g.closeMenu()
+	g.sparOpen()
+}
+
+// guideNote is the note at the right of an entry's row.
+func (g *game) guideNote(e guideEntry) string {
+	switch {
+	case e == guideDungeons:
+		return "Soon"
+	case e == guideLand && g.at.realm == proto.Land,
+		e == guideGrounds && g.at.realm == proto.Grounds,
+		e == guideWorkshop && g.at.realm == proto.Workshop,
+		e == guideSparring && g.inRing():
+		return "Here"
+	}
+	return ""
+}
+
+// goTo gives the Go button of an entry: its words, the world it goes to,
+// and why it cannot be used now ("" when it can). No button: to is -1.
+// The page of the world the player is in has Go home.
+func (g *game) goTo(e guideEntry) (label string, to int, why string) {
+	switch e {
+	case guideLand:
+		if g.at.realm == proto.Land {
+			return "", -1, ""
+		}
+		return "Go home", proto.Land, ""
+	case guideGrounds, guideSparring:
+		label, to = "Go to the training grounds", proto.Grounds
+	case guideWorkshop:
+		label, to = "Go to your workshop", proto.Workshop
+	default:
+		return "", -1, ""
+	}
+	switch {
+	case g.at.realm == to:
+		// The page of where the player is has the way back.
+		return "Go home", proto.Land, ""
+	case g.at.realm != proto.Land:
+		return label, to, "Go home first: other places are reached from your land."
+	case !g.atHearth():
+		return label, to, "Stand beside your hearth to go."
+	}
+	return label, to, ""
+}
+
+// drawGuide draws the Guide: the entries at the left, the chosen one at
+// the right, with what can be done from here.
+func (s *scene) drawGuide(g *game) {
+	k := s.hud
+	w := min(codexWide, k.W()-128)
+	h := min(codexTall, k.H()-48)
+	p := ui.Rect{X: (k.W() - w) / 2, Y: (k.H() - h) / 2, W: w, H: h}
+	k.Fill(ui.Scrim)
+	k.SolidFrame(p)
+	k.Label(p.X+codexEdge, p.Y+22, "GAME GUIDE", ui.Title, ui.Display, ui.Gold)
+	if k.Choice(ui.Rect{X: p.X + p.W - codexEdge - 96, Y: p.Y + 22, W: 96, H: 36}, "Close", ui.Quiet, false) {
+		g.closeMenu()
+		return
+	}
+	k.Rule(p.X+codexEdge, p.Y+codexHead+8, p.W-2*codexEdge)
+	top := p.Y + codexHead + 16
+
+	y := top
+	for e := guideEntry(0); e < guideEntries; e++ {
+		r := ui.Rect{X: p.X + codexEdge, Y: y, W: codexListW, H: codexRowH}
+		if s.codexRow(r, ui.IconNamed(guideRows[e].icon), guideRows[e].name, g.guideNote(e), e == g.guide.entry, false) {
+			g.guide.entry = e
+			if e == guideWorkshop {
+				g.pickBlueprint(g.chosenPlan)
+			}
+		}
+		y += codexRowH + codexRowGap
+	}
+
+	// The entry.
+	e := g.guide.entry
+	x := p.X + codexEdge + codexListW + 48
+	wide := p.X + p.W - codexEdge - x
+	y = top
+	k.Label(x, y, guideRows[e].name, ui.Dialog, ui.Display, ui.Gold)
+	y += 44
+	for _, line := range ui.Wrap(guideText[e], wide, func(t string) float32 { return k.Measure(t, ui.Body, ui.Plain) }) {
+		k.Label(x, y, line, ui.Body, ui.Plain, ui.Text)
+		y += float32(ui.Body) + 8
+	}
+	y += 16
+
+	if label, to, why := g.goTo(e); to >= 0 {
+		if k.Button(ui.Rect{X: x, Y: y, W: min(wide, 360), H: ui.ButtonHeight}, label, ui.Primary, why == "") {
+			g.travel(to)
+		}
+		y += ui.ButtonHeight + barGap
+		if why != "" {
+			k.Label(x, y, why, ui.Small, ui.Plain, ui.TextDim)
+			y += 28
+		}
+		y += 8
+	}
+	switch {
+	case e == guideSparring && g.inRing():
+		if k.Button(ui.Rect{X: x, Y: y, W: min(wide, 360), H: ui.ButtonHeight}, "Ready to spar?", ui.Primary, true) {
+			g.sparFromGuide()
+		}
+	case e == guideSparring && g.at.realm == proto.Grounds:
+		k.Label(x, y, "Stand in the gold ring to start.", ui.Small, ui.Plain, ui.TextDim)
+	case e == guideWorkshop && g.at.realm == proto.Workshop:
+		s.drawShop(g, x, y, min(wide, shopWide))
+	case e == guideDungeons:
+		k.Label(x, y, "Coming later.", ui.Small, ui.Strong, ui.TextDim)
+	}
+	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), "Tab or Esc closes the Guide", ui.Small, ui.Plain, ui.TextDim)
+}

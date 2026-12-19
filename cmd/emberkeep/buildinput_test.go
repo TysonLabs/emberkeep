@@ -182,11 +182,11 @@ func TestBuildModeTurnsTheCharacterWithTheCapturedMouse(t *testing.T) {
 
 func TestBuildModeCapturesTheMouseInThirdPerson(t *testing.T) {
 	g := &game{third: true}
-	if !g.wantsMouse(true) || g.wantsMouse(false) {
+	if !g.wantsMouse(true, false) || g.wantsMouse(false, false) {
 		t.Error("in third person build mode the mouse is not captured as Tab says")
 	}
 	g.at.menu = true
-	if g.wantsMouse(true) {
+	if g.wantsMouse(true, false) {
 		t.Error("with a menu open the mouse is captured")
 	}
 }

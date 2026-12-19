@@ -119,7 +119,7 @@ change here, in one place.
 | `shadow` | soft, 8 px, black at 40% | Under every panel. Or a very slight inner bevel. One style |
 | `grid` | 4 px | Every padding and margin is a multiple of 4. Prefer 8, 16, 24 |
 | `texture` | optional | A very light noise or paper grain on panels, so they are not dead flat |
-| `panelFrame` | the nine-slice picture `cmd/internal/ui/art/panel_frame_9slice.png`, 96 by 96, cut 20 in from each side | The body, edge and gold corner brackets of a menu, a question, the hearth's menu and a Sparring screen (#88, #168). See "The panel frame" below |
+| `panelFrame` | the nine-slice picture `cmd/internal/ui/art/panel_frame_9slice.png`, 96 by 96, cut 20 in from each side | The body, edge and gold corner brackets of a menu, a question, the Game Guide and a Sparring screen (#88, #168). See "The panel frame" below |
 
 **The panel frame** (built for #168, from `design/panel_frame_9slice.png`
 on the `design/ui-pass-1` branch). The kit's `Panel` draws it on any
@@ -132,9 +132,9 @@ the UI scale rounded (`ui.FramePixels`: 1 at 100% and 125%, 2 from 150%
 to 225%, 3 from 250%). So at a scale between whole numbers the corners are
 a little smaller or larger than 20 design units (16 at 125%, about 27 at
 150%). The pieces are placed on whole pixels and drawn without smoothing.
-The game menu, its question, the Codex and Progress (`SolidFrame`) lay it
-over a solid body. `PlainPanel` is the plain body and edge with no frame:
-the build bar, the prompts on the HUD ("[T] Hearth", the line said to the
+The game menu, its question, the Codex, the Game Guide and Progress
+(`SolidFrame`) lay it over a solid body. `PlainPanel` is the plain body and edge with no frame:
+the build bar, the prompts on the HUD ("Tab Guide", the line said to the
 player, "Going home") and tooltips use it, because their parts sit closer
 to the edge than the corners reach.
 
@@ -318,13 +318,13 @@ Build order, as given:
 - Each mode has its own code and its own settings: a change to one does
   not touch the other.
 - **The build bar takes the pointer** (issue #81). While the pointer is
-  free (third person, on foot, no menu, after Tab frees the mouse, see
+  free (third person, on foot, no menu, while Left Alt is held, see
   "Build mode aim and preview" and "Fighting mode aim"), a slot under it
   looks hovered: its body 10% lighter and a 1 px gold edge. A left click on
   a slot picks it, as its number key does. A click that begins on a slot
   never breaks or places a block, and the world is not aimed at while the
   pointer is on a slot. The kit reads no key for this (`Kit.Hovers`), so
-  Tab and typing stay the game's. Hover shows at once; the design's 80 ms
+  Alt and typing stay the game's. Hover shows at once; the design's 80 ms
   ease is not built.
 - **A place and a break show** (#280, the feedback part). On each place
   and each break of the player's own:
@@ -342,13 +342,14 @@ Build order, as given:
     60 ms (`build_pop` in `vfx.json`). The block is never missing and
     never drawn twice: the chunks round it keep their mesh until the pop
     ends. With Reduced motion there is no pop.
-- **The fighting bar takes the pointer too** (design answer on #81), once
-  Tab has freed the mouse (#284): a slot looks hovered (`slotHover` body,
+- **The fighting bar takes the pointer too** (design answer on #81),
+  while Left Alt frees the mouse (#284): a slot looks hovered (`slotHover` body,
   1 px gold edge), and a left click on a skill's slot aims that skill, as
   its number key does (not during its wait). A click on any slot of the
   bar never swings, and a right click there puts nothing away. A click on
   the Swing or Dodge slot does nothing. With the mouse free, a click on
-  the world does nothing either; Tab captures the mouse again.
+  the world does nothing either; letting go of Alt captures the mouse
+  again.
 - **A press of a waiting skill is refused, and shows it** (design answer
   on #83). Its key, or a click on its slot, while the skill waits does
   not aim it: the slot shakes 3 px left and right twice over 200 ms, and
@@ -365,8 +366,8 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   third person the mouse is captured, as in first person: it turns the
   character and the camera together, and A and D run to the side.
   Fighting mode does the same since #284 ("Fighting mode aim"). B into
-  build mode captures the mouse; Tab frees it and captures it again; a
-  menu frees it.
+  build mode captures the mouse; holding Left Alt frees it, and letting
+  go captures it again; a menu frees it.
 - **The reticule** is the first-person one at the middle of the screen: a
   light cross with a dark edge and a gap in the middle.
 - **A press acts at once**, and a held button acts again every 0.2 s (5 a
@@ -420,9 +421,11 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   puts it away). A right click or Esc cancels the aim, with no cooldown
   spent; the right button does nothing else. Esc with no skill aimed
   opens the game menu.
-- **Tab frees the mouse**: the cursor comes back at the middle of the
-  screen, the fighting bar takes the pointer, and a click on the world
-  does nothing. Tab again captures it. Menus, Sparring screens and travel
+- **Holding Left Alt frees the mouse**: the cursor comes back at the
+  middle of the screen, the fighting bar takes the pointer, and a click on
+  the world does nothing. Letting go of Alt captures it again. (Tab freed
+  the mouse before the Game Guide; since 18 December 2026 Tab opens the
+  Guide.) Menus, Sparring screens and travel
   free the mouse as before. B into fighting mode in third person captures
   it. Keys 1 to 8 work either way.
 - **A placed shape** (none yet) lands on the ground under the reticule,
@@ -496,8 +499,8 @@ Decided with the design lead and the owner, 15 December 2026 (issue
 
 - **In build mode only what is about building shows:** the build bar,
   and the lines that answer the player. The player's health, the dodge
-  and the health over things are left out. The hearth's key hint (T)
-  stays in both modes: it is how a player travels.
+  and the health over things are left out. The Game Guide's key hint
+  (Tab) stays in both modes: it is how a player travels.
 - **The player's health,** in fighting mode: at the bottom, left of the
   fighting bar (action bar v2, 16 December 2026; this replaces the top
   left of 15 December). A 24 px heart (`danger`, `ground` edge) at x 214,
@@ -604,12 +607,14 @@ centred on the screen.
 - **The ring:** a flat gold line (70%), 0.15 blocks wide, 2.5 blocks round
   the middle of the training grounds (96.5, 96.5), just above the sand.
   It is drawn whenever the player is in the grounds, under telegraphs.
-- **"[T] Spar":** inside the ring the T prompt says "Spar" instead of
-  "Leave", in the same place and style. T opens "Ready to spar?", and T
-  again closes it. Outside the ring T works as before. The ring is half a
-  block inside what the server accepts (`proto.SparReach`).
-- **During a run** the "[T] Leave" and "[T] Spar" prompts are hidden and
-  T does nothing. The mode pill is hidden.
+- **"Tab Spar":** inside the ring the Tab prompt says "Spar" instead of
+  "Guide", in the same place and style. Tab opens the Game Guide at
+  Sparring, and its "Ready to spar?" button closes the Guide and opens
+  "Ready to spar?". Outside the ring, in the grounds, the Guide's Sparring
+  page says "Stand in the gold ring to start." The ring is half a block
+  inside what the server accepts (`proto.SparReach`).
+- **During a run** the "Tab Guide" and "Tab Spar" prompts are hidden and
+  Tab does not open the Guide. The mode pill is hidden.
 - **"Ready to spar?":** scrim, panel 520 by 296 at (380, 200), the title
   in 40 px `gold` title face, three 48 px portraits (Sproutling,
   Cinderhound, Brambleback), Start (280 by 64, primary, 24 px, the crossed
@@ -682,7 +687,7 @@ centred on the screen.
 - **Leaving:** Back to hearth on the end screen, or the game menu's
   "Leave sparring" row, tells the server (`Spar{SparLeave}`). The player
   stays where they are in the grounds, the run they left is shown no
-  more, and "[T] Leave" works again.
+  more, and Tab opens the Game Guide again.
 - `-screenshot … -grounds -spar-screen NAME` takes a picture of a screen,
   driven by the same events the server sends: `ready`, `ready-later`,
   `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `up`, `friend`,
@@ -1244,10 +1249,10 @@ the `design/ui-pass-1` branch). Code: `cmd/emberkeep/menu.go`, kit parts
 in `cmd/internal/ui/menu.go`.
 
 - **Esc never quits.** In play it opens the menu with Resume selected. If
-  the hearth's menu is open, Esc closes that first. In the menu Esc goes
+  the Game Guide is open, Esc closes that first. In the menu Esc goes
   back to play; in the question it means Stay.
 - **An overlay, not a pause.** The server and other players go on. The
-  player's own body stops, as with the hearth's menu, and is not
+  player's own body stops, as with the Game Guide, and is not
   shielded: it can still be hit. The HUD is hidden and a 45% black covers
   the world. The mouse is freed, and given back as it was on closing. The
   click that closes the menu is not also a blow or a block.
@@ -1262,7 +1267,7 @@ in `cmd/internal/ui/menu.go`.
   keys, the mouse and the HUD are the game's again; the menu fading out
   takes no key and no click, and a row under the pointer does not light.
   Esc during the fade opens the menu again from where the fade is. If the
-  hearth's menu or a Sparring screen opens during the fade, the fade ends
+  Game Guide or a Sparring screen opens during the fade, the fade ends
   at once.
 - **Hub:** 640 wide and solid, centred, in the panel frame (see "The
   panel frame"). The title MENU, Cinzel Bold 32, gold, 4 px between its
@@ -1364,6 +1369,46 @@ Built from issue #90. Code: `cmd/emberkeep/goals.go`, and the reader
 - The file: `{"$schema_version": 1, "tier": {"id", "name", "order"},
   "challenges": [{"id", "name", "body", "unlocks"}]}`. A wrong file or
   challenge is left out, and a test fails on any in the shipped data.
+
+### Game Guide
+
+Tab in play opens the Game Guide; Tab or Esc closes it (owner decision,
+18 December 2026). It replaces the hearth's T menu: T does nothing now.
+Code: `cmd/emberkeep/guide.go`, the blueprint panel in `blueprints.go`
+and `travel.go`.
+
+- **Layout:** the Codex's frame: a solid panel up to 1100 by 640
+  (`codexWide`, `codexTall`), centred, over the scrim. The header has the
+  title GAME GUIDE (gold title face) and a Close button. The list at the
+  left uses the Codex's rows (`codexRow`): Your land, Training grounds,
+  Sparring, Your workshop and Dungeons, each with an icon. The row for
+  where the player is has the note "Here"; Dungeons has "Soon". The
+  chosen entry shows at the right: its name, a short text, and its
+  actions. "Tab or Esc closes the Guide" is at the bottom left.
+- **Opens at** the entry for where the player is: Sparring in the ring,
+  Training grounds in the grounds, Your workshop in the workshop, Your
+  land otherwise. It does not open during a Sparring run, and a run that starts closes it. The player's
+  body stays while it is open, and the mouse is free.
+- **Go:** "Go to the training grounds" (on Training grounds and
+  Sparring) and "Go to your workshop". They work only from the player's
+  land beside their hearth (the server's rule). Otherwise the button is
+  dim with "Stand beside your hearth to go." or, from another world, "Go
+  home first: other places are reached from your land." The page of the
+  world the player is in has "Go home"; Your land has it from anywhere but
+  the land.
+- **Sparring:** in the gold ring the page has "Ready to spar?": it closes
+  the Guide and opens the Sparring screen of that name. In the grounds
+  outside the ring it says "Stand in the gold ring to start."
+- **Your workshop,** in the workshop: the blueprint panel (see "Game
+  Guide" in "What is built today"), which was in the workshop's T menu.
+- **Dungeons:** "Coming later." The Guide is the future home of dungeons
+  and other content away from the open hex land.
+- **Prompt:** a "Tab" key cap with "Guide" beside the player's hearth, in
+  the training grounds and in the workshop, and with "Spar" in the
+  Sparring ring.
+- `-screenshot … -menu guide` (with `-demo` to show the HUD) takes a
+  picture. `-workshop -demo` shows the Guide at Your workshop with its
+  blueprint panel.
 
 ### Codex
 
@@ -1780,12 +1825,12 @@ Not chosen: see "Open decisions".
 | Fighting bar | Action bar v2: Swing, Shield slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
-| Hearth menu | The first menu in the game: a panel with a button for each way (the training grounds and the workshop from the hearth; Go home from either) and Close, used with the pointer. In the workshop it is wider and also has "Blueprints": 8 slots (the build bar's slot, showing the blueprint's main block, its number, and its name or Empty below), a "Name of blueprint N" field (letters, digits, spaces, - and _, at most 24), and a row of "Save to N" (Primary; "Empty slot N" with an empty workshop) and "Load N to change it" (Quiet; "Replace your build?" in Destructive after the first click over a build). While the keyboard is in the field, the game's letter keys do nothing. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
+| Game Guide | Tab: what there is to do and the way to each place. See "Game Guide". On the workshop's page, "Blueprints": 8 slots (the build bar's slot, showing the blueprint's main block, its number, and its name or Empty below), a "Name of blueprint N" field (letters, digits, spaces, - and _, at most 24), and a row of "Save to N" (Primary; "Empty slot N" with an empty workshop) and "Load N to change it" (Quiet; "Replace your build?" in Destructive after the first click over a build). While the keyboard is in the field, the game's letter keys do nothing. A "Tab Guide" key hint above the bar shows beside the hearth, in the grounds and in the workshop | `cmd/emberkeep/guide.go`, `travel.go`, `blueprints.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
 | HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right. During a Sparring run, the wave dots and clean-dodge counter. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
-| Sparring | The ring, "[T] Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
+| Sparring | The ring, "Tab Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |

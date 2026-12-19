@@ -221,7 +221,8 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - A reticule marks the middle of the screen in third person. That is where
   the camera is aimed, and where the player aims in both modes.
 - In third person the mouse is captured, as in first person, in build mode
-  (#280) and fighting mode (#284), until Tab frees it. Captured, it turns
+  (#280) and fighting mode (#284), except while Left Alt is held, which
+  frees it. Captured, it turns
   the character and the camera together, so the camera stays straight
   behind the character; there is no camera swing any more. `view.Steer`
   holds the steering, and is unit tested; the game passes "the mouse is
@@ -231,8 +232,8 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
   - With the mouse free, the mouse turns nothing and A and D turn the
     character at half a turn a second. Q and E always strafe.
 - Movement keys follow the character's heading, not the camera's.
-- First person and the fly camera keep ordinary mouse-look, with Tab to free
-  the cursor.
+- First person and the fly camera keep ordinary mouse-look; holding Left
+  Alt frees the cursor. Tab opens the Game Guide (`cmd/emberkeep/guide.go`).
 - Switching view, or coming back from flying, turns the character to face
   where the camera looks.
 - `view.Reach` visits every block the line passes through, in order, and

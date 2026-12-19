@@ -86,52 +86,64 @@ func TestTheRingIsAThinBandRoundTheMiddle(t *testing.T) {
 	}
 }
 
-func TestTInTheRingOpensReadyToSpar(t *testing.T) {
+func TestTabInTheRingOpensTheGuideAtSparring(t *testing.T) {
 	g, _ := sparrer()
 	if w := g.promptWord(); w != "Spar" {
 		t.Errorf("in the ring the prompt says %q", w)
 	}
-	g.toggleMenu()
+	g.toggleGuide()
+	if !g.at.menu || g.guide.entry != guideSparring || g.guideNote(guideSparring) != "Here" {
+		t.Fatalf("Tab in the ring: Guide %v at %d", g.at.menu, g.guide.entry)
+	}
+	g.sparFromGuide()
 	if g.sparUI.modal != modalReady || g.at.menu {
-		t.Fatalf("T in the ring: modal %d, travel menu %v", g.sparUI.modal, g.at.menu)
+		t.Fatalf("Ready to spar? from the Guide: modal %d, Guide %v", g.sparUI.modal, g.at.menu)
 	}
 	if !g.inMenu() || g.promptWord() != "" {
 		t.Error("with Ready to spar? open the body moves or the prompt shows")
 	}
-	g.toggleMenu()
-	if g.sparUI.open() {
-		t.Error("T again did not close Ready to spar?")
-	}
-	// Outside the ring T is as before: the way home.
+	g.sparBack()
+	// Outside the ring the Guide opens at the grounds, and there is no
+	// Ready to spar?.
 	g.player.Pos = [3]float64{proto.SparX, 8, proto.SparZ - 8}
-	if w := g.promptWord(); w != "Leave" {
+	if w := g.promptWord(); w != "Guide" {
 		t.Errorf("outside the ring the prompt says %q", w)
 	}
-	g.toggleMenu()
-	if !g.at.menu || g.sparUI.open() {
-		t.Errorf("T outside the ring: travel menu %v, modal %d", g.at.menu, g.sparUI.modal)
+	g.toggleGuide()
+	if !g.at.menu || g.guide.entry != guideGrounds {
+		t.Errorf("Tab outside the ring: Guide %v at %d", g.at.menu, g.guide.entry)
+	}
+	g.sparFromGuide()
+	if g.sparUI.open() {
+		t.Error("Ready to spar? opened outside the ring")
 	}
 }
 
-func TestTDoesNothingDuringARun(t *testing.T) {
+func TestTheGuideDoesNotOpenDuringARun(t *testing.T) {
 	g, _ := sparrer()
 	g.player.Pos = [3]float64{proto.SparX, 8, proto.SparZ - 8}
-	g.toggleMenu()
-	if !g.at.menu {
-		t.Fatal("T outside the ring did not open the travel menu")
-	}
 	state(g, 1, proto.SparFight, 1, 3, 10)
 	if g.promptWord() != "" {
 		t.Errorf("during a run the prompt says %q", g.promptWord())
 	}
-	g.toggleMenu()
-	if !g.at.menu || g.sparUI.open() {
-		t.Error("T changed the open travel menu during a run")
+	g.toggleGuide()
+	if g.at.menu {
+		t.Error("the Guide opened during a run")
 	}
-	g.closeMenu()
-	g.toggleMenu()
-	if g.at.menu || g.promptWord() != "" {
-		t.Error("outside the ring T works during a run")
+}
+
+func TestTheGuideClosesWhenAnotherPlayerStartsARun(t *testing.T) {
+	g, _ := sparrer()
+	g.toggleGuide()
+	if !g.at.menu {
+		t.Fatal("the Guide did not open before the run")
+	}
+
+	// A SparState can arrive because somebody else in the grounds pressed
+	// Start while this player was reading the Guide.
+	state(g, 1, proto.SparFight, 1, 3, 10)
+	if g.at.menu || g.spar == nil {
+		t.Errorf("after the run started: Guide %v, run %+v", g.at.menu, g.spar)
 	}
 }
 

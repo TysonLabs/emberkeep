@@ -213,7 +213,7 @@ upper body turns toward the aim. Angles are yaw from the hips' facing.
 - **The aim.** It is the way the camera looks: where the reticule in the
   middle of the screen points (#284). In third-person fighting mode the
   mouse is captured, as in build mode, and turns the character and the
-  camera together; with the mouse freed by Tab, A and D turn them. The aim
+  camera together; with the mouse free (Left Alt held), A and D turn them. The aim
   is taken from the camera every frame, after the mouse and the keys have
   turned it and before the body is steered, so it is never older than the
   view on the screen and nothing snaps back after a turn (#271's

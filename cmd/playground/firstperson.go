@@ -68,13 +68,13 @@ type safeArea struct {
 func safeAreas() []safeArea {
 	bar := ui.FightBand(fightSlots, designW, designH)
 	// The prompt's width depends on its words in the game's font: about
-	// that of "T Leave".
-	prompt := ui.PromptAbove(bar.Y, 36+60+2*ui.BarPad, designW)
+	// that of "Tab Guide" (the Tab key cap, a gap, and the word).
+	prompt := ui.PromptAbove(bar.Y, 44+8+48+2*ui.BarPad, designW)
 	return []safeArea{
 		{"safe centre", ui.Rect{X: 448, Y: 150, W: 384, H: 330}, rl.NewColor(230, 80, 60, 255)},
 		{"centre third", ui.Rect{X: 427, Y: 0, W: 426, H: designH}, rl.NewColor(240, 190, 60, 255)},
 		{"fighting bar", bar, rl.NewColor(90, 170, 240, 255)},
-		{"Leave prompt", prompt, rl.NewColor(160, 120, 230, 255)},
+		{"Guide prompt", prompt, rl.NewColor(160, 120, 230, 255)},
 	}
 }
 

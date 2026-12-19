@@ -120,9 +120,9 @@ func main() {
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
 	brushFlag := flag.Int("brush", build.DefaultSize, "with -demo: the brush size the build preview shows, 1, 2 or 4, or 8 for the Tiny brush")
-	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as after Tab, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
+	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges) or Settings (settings)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings) or the Game Guide (guide)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -400,6 +400,7 @@ type game struct {
 	blueprintNames   [build.Slots]string
 	chosenPlan, turn int
 	shop             shop   // the workshop menu's blueprints
+	guide            guide  // the Game Guide's state (guide.go)
 	target           target // what the player is aiming at
 	// skillKey is the skill key held since it aimed its skill: letting it
 	// go after a hold fires the skill (fight.go, #284).
@@ -645,29 +646,30 @@ func (g *game) lightFigure(dt float32) {
 }
 
 // wantsMouse reports whether the cursor should be hidden and the mouse turn
-// the view: the player's choice, toggled with Tab, and never with a menu
-// open. Build mode (#280) and fighting mode (#284) aim from the middle of
-// the screen in third person too, so the mouse is captured there as in
-// first person, until Tab frees it.
-func (g *game) wantsMouse(toggled bool) bool {
+// the view: not while Left Alt is held (freeing the pointer, to click the
+// bar), not when -pointer started the game with it free (toggled false),
+// and never with a menu open. Build mode (#280) and fighting mode (#284)
+// aim from the middle of the screen in third person too, so the mouse is
+// captured there as in first person.
+func (g *game) wantsMouse(toggled, altHeld bool) bool {
 	if g.inMenu() {
 		return false // a menu is used with the pointer
 	}
-	return toggled
+	return toggled && !altHeld
 }
 
 // controlHelp is the first line of the debug help for the current view.
 func (g *game) controlHelp() string {
 	if g.flying {
-		return "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc menu"
+		return "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Hold Alt free the mouse   Tab guide   Esc menu"
 	}
 	if g.third {
 		if g.mode == building {
-			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Tab free the mouse   Esc menu"
+			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
 		}
-		return "Mouse turn   Left attack   1-8 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Tab free the mouse   Esc menu"
+		return "Mouse turn   Left attack   1-8 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
 	}
-	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc menu"
+	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
 }
 
 // controls reads the third-person steering for this frame. captured says
@@ -1623,20 +1625,15 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// While the game menu is open, the keys are the menu's.
 			// So are they while a name is typed in the workshop's menu.
 			free := !g.menu.open && !(g.at.menu && g.shop.name.Typing())
-			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) {
-				toggled = !toggled
+			// Tab opens the Game Guide (guide.go), and closes it.
+			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
+				g.toggleGuide()
 			}
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
 				g.toggleFlying()
 			}
 			if free && rl.IsKeyPressed(rl.KeyV) && !g.flying {
 				g.pressV()
-			}
-			if free && rl.IsKeyPressed(rl.KeyT) && loading.done() {
-				g.toggleMenu()
-			}
-			if g.at.menu && !g.mayTravel() {
-				g.closeMenu() // the player was moved away from the hearth
 			}
 			if free && rl.IsKeyPressed(rl.KeyH) && loading.done() && g.at.realm == proto.Land {
 				sc.plot.toggle(valley, g.land.Grid(), hexgrid.Place(me))
@@ -1656,7 +1653,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					toggled = true
 				}
 			}
-			if want := g.wantsMouse(toggled); want != captured {
+			if want := g.wantsMouse(toggled, rl.IsKeyDown(rl.KeyLeftAlt)); want != captured {
 				captured = want
 				if captured {
 					pointer = rl.GetMousePosition()
@@ -1877,8 +1874,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				showSlam(g)
 			}
 			if settled == screenshotFrames-1 && wantWorkshop && demo {
-				g.at.menu = true // -workshop -demo shows the workshop's menu
-				g.pickBlueprint(0)
+				g.toggleGuide() // -workshop -demo shows the Guide at the workshop
 			}
 			if settled == screenshotFrames-1 && menuDemo != "" {
 				showMenu(g, menuDemo)

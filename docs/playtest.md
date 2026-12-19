@@ -14,6 +14,23 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in the next build
+
+**The Game Guide.** Tab now opens the Game Guide; T does nothing.
+
+- **Open it.** Press Tab on your land, in the training grounds and in
+  your workshop. It opens at the place you are in, marked "Here". Tab,
+  Esc or Close shuts it.
+- **Go places.** Beside your hearth, click Training grounds or Your
+  workshop, then the Go button. Away from the hearth the button is dim
+  and says why. In the grounds or the workshop, use Go home.
+- **Blueprints.** In your workshop, the Guide's Your workshop page has
+  the blueprint slots that were in the T menu.
+- **Free the mouse.** Hold Left Alt to free the mouse and click a slot
+  of the bar. Let go of Alt to go back to aiming.
+- **The prompt.** Above the bar, a Tab key shows with "Guide", or with
+  "Spar" in the gold ring.
+
 ## What to try in 0.7.0
 
 **Fighting with the mark** (#284). Play in third person, in fighting
@@ -29,7 +46,8 @@ mode, on your land and in the training grounds.
   Or hold 1 and let go. Right-click or Esc stops the aim, and you can
   use the slam again at once.
 - **Tab.** Press Tab to free the mouse and click a skill on the bar.
-  Press Tab again to go back to aiming.
+  Press Tab again to go back to aiming. (After 0.7.0, hold Left Alt
+  instead: see above.)
 
 0.7.0 plays with 0.6.2 players and servers. The controls changed: in
 third-person fighting mode the mouse is locked, and Tab frees it.
@@ -259,17 +277,18 @@ Sparring needs version 0.5.0 or later (protocol 5), for the game and for
 any server it joins. The screens can also be checked as pictures without
 a server (see "Sparring" in [the UI standards](ui.md)).
 
-- Go to the training grounds: T beside your hearth, then "Go to the
-  training grounds".
-- Walk into the gold ring round the dummy. The prompt says "[T] Spar".
-  Outside the ring it says "[T] Leave", as before.
-- Press T. "Ready to spar?" opens. The first time, Start shows the
+- Go to the training grounds: press Tab beside your hearth, click
+  Training grounds, then "Go to the training grounds".
+- Walk into the gold ring round the dummy. The prompt says "Tab Spar".
+  Outside the ring it says "Tab Guide".
+- Press Tab. The Game Guide opens at Sparring. Click "Ready to spar?":
+  the Guide closes and "Ready to spar?" opens. The first time, Start shows the
   teaching card, and Go! starts wave 1. Later, Start begins wave 1 at
   once, and "How to play" shows the card again. Back to hearth or Esc
   closes it.
 - During the run: check the "Wave N" banners, the wave dots, the
-  clean-dodge counter with its "+1" and "Nice moves!", and that "[T]"
-  shows no prompt and does nothing.
+  clean-dodge counter with its "+1" and "Nice moves!", and that no Tab
+  prompt shows and Tab does not open the Guide.
 - The creatures: Sproutlings hop at you (a circle fills on the ground
   where they will land), and the Cinderhound circles, crouches and lunges
   (a long strip fills). Step out before the shape is full. When stars

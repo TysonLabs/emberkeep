@@ -44,10 +44,19 @@ Building on your own land is free. Dungeons supply gear, and the
 decorations that show where you have been.
 
 **The hearth is the door.** The training grounds, an arena with a target
-dummy to practise on, are entered from the menu of the player's own
-hearth, and the player comes home to the hearth. This is decided for the
-training grounds. Dungeons are expected to be entered the same way; that
-is not decided yet. The workshop is entered from the hearth too.
+dummy to practise on, are entered while the player stands beside their
+own hearth, and the player comes home to the hearth. This is decided for
+the training grounds. Dungeons are expected to be entered the same way;
+that is not decided yet. The workshop is entered from the hearth too.
+
+**Game Guide (Tab)** (decided by the owner, 18 December 2026). Tab opens
+one all-in-one menu of what there is to do in the game: Your land, the
+training grounds, Sparring, the workshop, and Dungeons (not built yet).
+Each entry says what the place is and how to go there. It replaces the
+hearth's T menu; T does nothing now. Travel still starts beside the
+hearth: the Guide's Go buttons work only there, and the server keeps that
+rule. The Guide is the future home of dungeons and other content away
+from the open hex land.
 
 **The workshop** (first step of the build workshop idea). Each player has
 a workshop of their own: a blank, private place with a stone floor 16 m
@@ -739,7 +748,7 @@ work, not decisions to reopen.
 | 3. Chop and Thrust | Exist as poses: 4.0 blocks, 50°; 5.0 blocks, 30°. No skill uses them yet | Matches |
 | 3. Shield slam | A rectangle from the body's middle, 6 blocks long × 3 blocks wide (`pose.Action.Wide`). The sword adds nothing | Matches |
 | 5. Friendly outline | Gold double edge while aimed (issue #80). On release the pale inner line doubles in width for 80 ms, then eases back over 120 ms (issue #167) | Matches |
-| 6. Aim and fire | A key, or a click on the slot with the mouse freed by Tab, aims; a left click fires, and so does letting go of the key after holding it 0.25 s; a right click or Esc cancels, with no cooldown spent (#284) | Matches |
+| 6. Aim and fire | A key, or a click on the slot with the mouse free (Left Alt held), aims; a left click fires, and so does letting go of the key after holding it 0.25 s; a right click or Esc cancels, with no cooldown spent (#284) | Matches |
 | 6. Facing | Shapes and blows face the way the camera looks, at the reticule, in third and first person (#284). A placed shape would land on the ground under the reticule, held to its range, or at its range the camera's way above the horizon (`placedAt`, tested). No skill is a placed shape yet | Matches the owner's rule of #284 |
 | 7. Moving | Walking does not stop during a blow | Matches |
 | 2, 4, 5 (enemy), 8, 9 | No enemies, projectiles, rings or heals yet | Not built |
@@ -1076,7 +1085,8 @@ make there, are in [User interface standards](ui.md#open-decisions).
    in a voxel editor and loaded from files (see [Models](models.md)).
 6. How long is a season in real time?
 7. Closed: Tab is not needed to pick targets, because skills are aimed
-   shapes. It keeps its use of freeing the mouse.
+   shapes. Holding Left Alt frees the mouse; Tab opens the Game Guide
+   (18 December 2026).
 8. Decided, 18 December 2026 (owner, #284; this replaces the 15 December
    rule "aimed toward the cursor"): every skill is aimed toward the
    centre of the screen, in first and third person. In third-person
@@ -1085,8 +1095,9 @@ make there, are in [User interface standards](ui.md#open-decisions).
    screen. A cone or a line starts at the player and points the way the
    camera looks. A placed shape lands on the ground under the reticule,
    held to the skill's maximum range; aimed above the horizon or past the
-   range, it lands at the maximum range the camera's way. Tab frees the
-   mouse, to click the fighting bar. Built (#284): the swing's sector, the
+   range, it lands at the maximum range the camera's way. Holding Left Alt
+   frees the mouse, to click the fighting bar (Tab did this until
+   18 December 2026). Built (#284): the swing's sector, the
    shield slam's strip and every step of the combo face the camera's way,
    as the skill is aimed and as the blow goes. The `Strike` carries the
    aim's way and the server judges the hit that way; `Moved` carries it
