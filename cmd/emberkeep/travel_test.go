@@ -39,6 +39,8 @@ func joined(t *testing.T) (*game, *server.Server, proto.Welcome) {
 			if err := g.valley.LoadChunk(e.At[0], e.At[1], e.At[2], e.Data); err != nil {
 				t.Fatal(err)
 			}
+		case proto.Bar:
+			g.learnBar(e) // the bar the server keeps (#311)
 		}
 	}
 	old := me
@@ -277,7 +279,10 @@ func TestToTheWorkshopAndHome(t *testing.T) {
 func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
 	g, s, welcome := joined(t)
 	if barSlots != len(build.Palette) || barSlotsConst != barSlots {
-		t.Fatal("the bar shows a page of blueprints in the blocks' slots")
+		t.Fatal("the bar's slots and the built-in blocks differ in number")
+	}
+	if g.bar != proto.DefaultBar() {
+		t.Fatalf("on joining the bar is %+v, want the 8 blocks", g.bar)
 	}
 	g.travel(proto.Workshop)
 	g.hear(g.link.Events())
@@ -317,7 +322,16 @@ func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
 
 	g.travel(proto.Land)
 	g.hear(g.link.Events())
-	g.planning, g.chosenPlan = true, 3
+	// She puts the blueprint on her bar and chooses it: the server keeps
+	// the bar as asked, and tells nothing back.
+	bar := g.bar
+	bar[4] = proto.BarSlot{Kind: proto.BarBlueprint, Index: 3}
+	g.setBar(bar)
+	g.pickBar(4)
+	g.hear(g.link.Events())
+	if !g.planning() || g.chosenPlan != 3 || g.bar != bar {
+		t.Fatalf("the bar is %+v, planning %v, blueprint %d", g.bar, g.planning(), g.chosenPlan)
+	}
 	// Aim at the ground of her own land, away from the hearth, and stand
 	// near it.
 	cx, cz := g.land.Grid().Centre(hexgrid.Place(me))
@@ -341,10 +355,15 @@ func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
 	if !g.valley.Same(s.World()) || s.World().At(at[0], at[1]+1, at[2]) != world.Brick {
 		t.Error("the land does not hold the copy, or her copy differs from the server's")
 	}
-	// An empty slot says so and places nothing.
-	g.chosenPlan = 0
-	if e := g.stamp(); e.Changed != 0 || g.said == "" {
-		t.Error("an empty blueprint placed something, or said nothing")
+	// Deleting the blueprint empties its bar slot: the server says so.
+	g.shop.ask = askDelete
+	g.deleteBlueprint(3)
+	g.hear(g.link.Events())
+	if g.bar[4] != (proto.BarSlot{}) || g.planning() {
+		t.Errorf("after the delete the slot holds %+v", g.bar[4])
+	}
+	if e := g.stamp(); e.Changed != 0 {
+		t.Error("an emptied slot placed something")
 	}
 }
 

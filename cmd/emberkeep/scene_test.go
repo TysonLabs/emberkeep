@@ -12,6 +12,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -134,7 +135,7 @@ const ownX, ownZ = 700 + 352, 410 + 352
 func TestAnEditNeedsTheTargetStillInReach(t *testing.T) {
 	w := new(world.World)
 	w.Set(ownX+20, 10, ownZ, world.Stone)
-	g := &game{valley: w, land: worldgen.New(1, 1), eye: [3]float64{ownX + 10.5, 10.5, ownZ + 0.5}, brush: build.Tiny}
+	g := &game{valley: w, land: worldgen.New(1, 1), eye: [3]float64{ownX + 10.5, 10.5, ownZ + 0.5}, brush: build.Tiny, bar: proto.DefaultBar()}
 	g.target = aimAt([3]int{ownX + 20, 10, ownZ}, [3]int{ownX + 19, 10, ownZ})
 
 	// The player ran on after the press: the block is now 14.5 blocks away.
@@ -185,7 +186,7 @@ func TestEditsAreRefusedOffThePlayersOwnLand(t *testing.T) {
 	// The same three edits on the player's own open land all work.
 	w := new(world.World)
 	w.Set(ownX, 10, ownZ, world.Stone)
-	g := &game{valley: w, land: land, brush: build.Tiny, eye: [3]float64{ownX + 0.5, 13.5, ownZ + 0.5}}
+	g := &game{valley: w, land: land, brush: build.Tiny, eye: [3]float64{ownX + 0.5, 13.5, ownZ + 0.5}, bar: proto.DefaultBar()}
 	g.target = aimAt([3]int{ownX, 10, ownZ}, [3]int{ownX, 11, ownZ})
 	g.rayFrom, g.rayDir = g.eye, [3]float64{0, -1, 0}
 	if e := g.chipAway(); e.Changed == 0 {

@@ -11,7 +11,7 @@ import (
 )
 
 func TestTheNudgeKeysMoveTheCopyAsTheCameraLooks(t *testing.T) {
-	g := &game{planning: true}
+	g := &game{pasting: true} // a copy to place
 	g.target.before = [3]int{100, 40, 100}
 	g.nudgeKeys(true, false, false, false, false, false) // away, looking along +x
 	g.nudgeKeys(false, false, false, true, false, false) // right: +z
@@ -30,7 +30,7 @@ func TestTheNudgeKeysMoveTheCopyAsTheCameraLooks(t *testing.T) {
 	if g.nudge[1] != -maxNudge {
 		t.Errorf("the nudge went %d down", -g.nudge[1])
 	}
-	g.planning = false
+	g.pasting, g.bar[g.slot] = false, proto.BarSlot{}
 	g.nudgeKeys(true, false, false, false, false, false)
 	if g.nudge[0] != 0 {
 		t.Error("the keys nudge with no copy to place")

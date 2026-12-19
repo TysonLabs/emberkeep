@@ -129,7 +129,7 @@ func (g *game) useBoxTool(t tool) {
 		g.tell(proto.CopyBox{Lo: lo, Hi: hi})
 		g.say("Copied. Click Paste to place the copy")
 	case toolPaste:
-		g.pasting, g.planning, g.selecting = true, true, false
+		g.pasting, g.selecting = true, false
 		g.say("Right-click to place the copy. G turns it")
 	case toolHideLayer:
 		if g.slice == 0 {
@@ -177,13 +177,17 @@ func (g *game) aimWorld() *world.World {
 }
 
 // planShape gives the shape a place copies while planning, and the slot
-// to ask the server for: the copy while pasting, else the chosen
-// blueprint.
+// to ask the server for: the copy while pasting, else the blueprint of the
+// chosen bar slot (#311). It is nil while that slot is being saved.
 func (g *game) planShape() (*build.Shape, int) {
 	if g.pasting {
 		return g.clipboard, build.Clipboard
 	}
-	return g.blueprints[g.chosenPlan], g.chosenPlan
+	plan, ok := g.barPlan()
+	if !ok {
+		return nil, 0
+	}
+	return g.blueprints[plan], plan
 }
 
 // boxHint gives the line under the toolbar while the mouse is free.

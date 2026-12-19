@@ -9,8 +9,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-func TestTheBarHasAPageOfBlocksThenMyBlocks(t *testing.T) {
-	g := &game{}
+func TestAnOwnBlockOnTheBarPlacesItWhilePainted(t *testing.T) {
+	g := &game{bar: proto.DefaultBar()}
 	lava := myblock.Blank(myblock.Small)
 	lava.Name = "Lava"
 	g.learnMyBlock(proto.MyBlock{Who: me, Slot: 9, Block: lava})
@@ -18,42 +18,27 @@ func TestTheBarHasAPageOfBlocksThenMyBlocks(t *testing.T) {
 	if len(g.changedBlocks) != 2 {
 		t.Fatalf("%d blocks to paint again, want 2", len(g.changedBlocks))
 	}
-	g.slot = 3
-	if g.block() != build.Palette[3] || g.blockPages() != "My Blocks" {
-		t.Fatal("the first page is not the blocks")
+	g.pickBar(3)
+	if g.block() != build.Palette[3] {
+		t.Fatal("slot 4 of a new bar is not the fourth block")
 	}
-	g.turnBlockPage(1)
-	if g.block() != world.Air {
-		t.Error("an own slot not painted gives a block to place")
-	}
-	g.turnBlockPage(1) // slots 8 to 15
+	g.bar[1] = proto.BarSlot{Kind: proto.BarMyBlock, Index: 9}
+	g.bar[2] = proto.BarSlot{Kind: proto.BarMyBlock, Index: 0} // not painted
 	g.pickBar(1)
 	mine, _ := world.Custom(me-1, 9)
-	if g.block() != mine || g.blockPages() != "My Blocks 2/13" {
-		t.Errorf("slot 9 gives %d on %q", g.block(), g.blockPages())
+	if g.block() != mine || g.planning() {
+		t.Errorf("an own block's slot gives %d, planning %v", g.block(), g.planning())
 	}
-	items := g.myItems()
-	if items[1].name != "Lava" || items[1].block != mine || items[0].name != "Empty" || !items[0].empty {
-		t.Errorf("the page's slots are %+v", items[:2])
+	items := g.barItems()
+	if items[1].name != "Lava" || items[1].block != mine || items[1].empty || items[1].plan {
+		t.Errorf("the own block's slot is drawn as %+v", items[1])
 	}
-
-	// The last page has 4 slots: the choice stays on them.
-	g.slot = 7
-	g.turnBlockPage(-3) // round to the last page
-	if g.blockPage != myPages || g.slot != 3 {
-		t.Fatalf("on the last page the choice is slot %d of page %d", g.slot, g.blockPage)
+	if !items[2].empty || items[2].name != "My Block" {
+		t.Errorf("an own block not painted is drawn as %+v", items[2])
 	}
-	g.pickBar(6)
-	g.turnBar(1)
-	if g.slot != 0 {
-		t.Errorf("turning past the last slot gives slot %d", g.slot)
-	}
-	if it := g.myItems(); it[4].name != "" || !it[4].empty {
-		t.Error("a slot past the last own block is not blank")
-	}
-	g.turnBlockPage(1)
-	if g.blockPage != 0 {
-		t.Error("the pages do not go round")
+	g.pickBar(2)
+	if g.block() != world.Air {
+		t.Error("an own slot not painted gives a block to place")
 	}
 
 	// A forgotten block is gone; a bad one is not kept.

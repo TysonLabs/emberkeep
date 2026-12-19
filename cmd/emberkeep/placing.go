@@ -14,7 +14,7 @@ import (
 // back, left or right as the camera looks (on the axis nearest its way),
 // Page Up and Page Down one block up or down.
 func (g *game) nudgeKeys(away, back, left, right, up, down bool) {
-	if !g.planning {
+	if !g.planning() {
 		return
 	}
 	fx, _, fz := g.cam.Forward()

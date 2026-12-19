@@ -20,7 +20,7 @@ func shopGame(t *testing.T, built bool) (*game, *said) {
 		room.Set(workshop.Min+2, workshop.Floor, workshop.Min+2, world.Planks)
 	}
 	link := new(said)
-	g := &game{valley: room, link: link, at: travel{realm: proto.Workshop, menu: true}}
+	g := &game{valley: room, link: link, at: travel{realm: proto.Workshop, menu: true}, bar: proto.DefaultBar()}
 	g.learnBlueprint(proto.Blueprint{Slot: 2, Name: "Old", Data: one.AppendChunk(nil, 0, 0, 0)})
 	return g, link
 }

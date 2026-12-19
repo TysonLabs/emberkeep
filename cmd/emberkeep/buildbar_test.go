@@ -5,6 +5,9 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/myblock"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 func TestWhereTheBuildBarGoes(t *testing.T) {
@@ -49,5 +52,89 @@ func TestWhereTheBuildBarGoes(t *testing.T) {
 	}
 	if title("planks") != "Planks" || title("") != "" || title("Brick") != "Brick" {
 		t.Error("a name is not given its large first letter")
+	}
+}
+
+// TestTheBarHoldsBlocksOwnBlocksAndBlueprints checks #311: one bar of 8
+// slots holds any mix, and choosing a slot places what it holds.
+func TestTheBarHoldsBlocksOwnBlocksAndBlueprints(t *testing.T) {
+	g, link := shopGame(t, false)
+	lava := myblock.Blank(myblock.Small)
+	lava.Name = "Lava"
+	g.learnMyBlock(proto.MyBlock{Who: me, Slot: 4, Block: lava})
+	bar := proto.DefaultBar()
+	bar[1] = proto.BarSlot{Kind: proto.BarMyBlock, Index: 4}
+	bar[2] = proto.BarSlot{Kind: proto.BarBlueprint, Index: 2}
+	bar[3] = proto.BarSlot{}
+	g.setBar(bar)
+	if len(link.asked) != 1 || link.asked[0] != (proto.SetBar{Seq: 1, Slots: bar}) {
+		t.Fatalf("asked %#v", link.asked)
+	}
+	g.setBar(bar) // the same bar: nothing to ask
+	if len(link.asked) != 1 {
+		t.Error("the same bar was asked again")
+	}
+
+	g.pickBar(0)
+	if g.block() != build.Palette[0] || g.planning() {
+		t.Error("a block's slot does not place the block")
+	}
+	g.pickBar(1)
+	if mine, _ := world.Custom(me-1, 4); g.block() != mine || g.planning() {
+		t.Error("an own block's slot does not place it")
+	}
+	g.chosenPlan = 0
+	g.pickBar(2)
+	if shape, slot := g.planShape(); !g.planning() || slot != 2 || shape != g.blueprints[2] || g.chosenPlan != 2 {
+		t.Errorf("a blueprint's slot: planning %v, slot %d, toolbar's blueprint %d", g.planning(), slot, g.chosenPlan)
+	}
+	g.pickBar(3)
+	if g.block() != world.Air || g.planning() {
+		t.Error("an empty slot places something")
+	}
+
+	items := g.barItems()
+	if !items[2].plan || items[2].shape == nil || items[2].name != "Old" || items[0].plan || items[1].plan {
+		t.Errorf("only the blueprint's slot has the badge: %+v", items[:3])
+	}
+	if !items[3].empty || items[3].name != "" {
+		t.Errorf("the empty slot is drawn as %+v", items[3])
+	}
+	// While its blueprint is being saved the slot keeps its badge.
+	g.blueprints[2] = nil
+	if it := g.barItems()[2]; !it.plan || !it.empty || it.name != "Blueprint" {
+		t.Errorf("a blueprint being saved is drawn as %+v", it)
+	}
+
+	// The wheel goes round the 8 slots.
+	g.pickBar(7)
+	g.turnBar(1)
+	if g.slot != 0 {
+		t.Errorf("the wheel past slot 8 went to %d", g.slot+1)
+	}
+	g.turnBar(-1)
+	if g.slot != 7 {
+		t.Errorf("the wheel before slot 1 went to %d", g.slot+1)
+	}
+}
+
+// TestABarAnswerIsAppliedOnlyForTheLastSetBar checks that the server's
+// Bar answer to an older SetBar does not undo a newer one.
+func TestABarAnswerIsAppliedOnlyForTheLastSetBar(t *testing.T) {
+	g, _ := shopGame(t, false)
+	first, second := proto.DefaultBar(), proto.DefaultBar()
+	first[0] = proto.BarSlot{Kind: proto.BarBlueprint, Index: 9} // empty: the server empties it
+	second[1] = proto.BarSlot{}
+	g.setBar(first)
+	g.setBar(second)
+	kept := first
+	kept[0] = proto.BarSlot{}
+	g.hear([]proto.Event{proto.Bar{Seq: 1, Slots: kept}})
+	if g.bar != second {
+		t.Errorf("an answer to SetBar 1 replaced bar 2: %+v", g.bar)
+	}
+	g.hear([]proto.Event{proto.Bar{Seq: 2, Slots: kept}})
+	if g.bar != kept {
+		t.Error("the answer to the last SetBar was not applied")
 	}
 }

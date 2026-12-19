@@ -123,7 +123,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and the bar at My Blocks (myblocks), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -396,18 +396,19 @@ type game struct {
 	spar   *sparring
 	sparUI sparUI
 	brush  int // the brush: its size in small cubes on each side (build.Brushes)
-	// planning is that the bar shows the blueprints, to place with the
-	// right mouse button (X).
-	planning bool
+	// bar is the build bar's 8 slots, as the server keeps them (#311,
+	// buildbar.go), and barSeq the Seq of the last SetBar sent.
+	bar    [proto.BarSlots]proto.BarSlot
+	barSeq int
 	// blueprints are the player's saved builds, by slot, as the server
-	// said; chosenPlan is the chosen slot, and turn its quarter turns.
+	// said; chosenPlan is the slot the workshop's toolbar saves to and
+	// loads, and turn the quarter turns of a copy being placed.
 	blueprints     [build.Slots]*build.Shape
 	blueprintNames [build.Slots]string
 	// myBlocks are every player's own painted blocks (#297), and
 	// changedBlocks those whose tiles the scene paints again
 	// (myblocks.go).
 	myBlocks         map[world.BlockID]myblock.Block
-	blockPage        int    // the bar's page in block mode: 0 the blocks, then My Blocks
 	myPage           myPage // the Guide's My Blocks page (painter.go)
 	changedBlocks    []world.BlockID
 	chosenPlan, turn int
@@ -511,7 +512,7 @@ func (g *game) open(x, z float64) bool {
 }
 
 func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
-	g := &game{valley: valley, land: land, brush: build.DefaultBrush, sun: 1}
+	g := &game{valley: valley, land: land, brush: build.DefaultBrush, sun: 1, bar: proto.DefaultBar()}
 	g.vitals = vitals{health: playerMost, most: playerMost}
 	g.fight.Hold(combat.SwordAndShield)
 	g.meet(codex.HoldWeapon, weaponCodex[combat.SwordAndShield])
@@ -976,7 +977,7 @@ func (g *game) lookAt(x, y, aspect float64) target {
 	// behind and above the eye, and the orange preview extends farShown past
 	// the arm's reach from the eye.
 	length := armReach + farShown + boomLength + boomLift
-	if size := g.brush; build.PieceSize(size) && !g.planning && g.mode != fighting && !g.chip {
+	if size := g.brush; build.PieceSize(size) && !g.planning() && g.mode != fighting && !g.chip {
 		// A brush under a block aims at small cubes, not blocks: a block
 		// with a few pieces is aimed through where it is empty. The cube
 		// aimed at lines up on the grid of the brush's size, and the cube
@@ -1065,12 +1066,9 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		g.fightWork(sc, captured, dt)
 		return
 	}
-	// X shows the blueprints in the bar, and X again the blocks. With the
-	// blueprints shown, the keys and the wheel choose one of them.
-	if rl.IsKeyPressed(rl.KeyX) {
-		g.planning, g.pasting = !g.planning, false
-	}
-	for i := range build.Palette {
+	// 1 to 8 and the wheel choose a slot of the bar (#311): a block, an
+	// own block or a blueprint.
+	for i := range barSlots {
 		if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
 			g.pickBar(i)
 		}
@@ -1080,35 +1078,22 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	} else if wheel < 0 {
 		g.turnBar(1)
 	}
-	// [ and ] turn the page of blueprints (#296: 100 of them).
-	if !g.planning && rl.IsKeyPressed(rl.KeyLeftBracket) {
-		g.turnBlockPage(-1)
-	}
-	if !g.planning && rl.IsKeyPressed(rl.KeyRightBracket) {
-		g.turnBlockPage(1)
-	}
-	if g.planning && rl.IsKeyPressed(rl.KeyLeftBracket) {
-		g.turnPlanPage(-1)
-	}
-	if g.planning && rl.IsKeyPressed(rl.KeyRightBracket) {
-		g.turnPlanPage(1)
-	}
 	// R makes the brush bigger and T smaller (B changes the mode). Either
-	// goes back to the blocks from the blueprints.
+	// ends pasting a box copy.
 	if rl.IsKeyPressed(rl.KeyR) {
-		g.brush, g.planning, g.pasting = build.BiggerBrush(g.brush), false, false
+		g.brush, g.pasting = build.BiggerBrush(g.brush), false
 	}
 	if rl.IsKeyPressed(rl.KeyT) {
-		g.brush, g.planning, g.pasting = build.SmallerBrush(g.brush), false, false
+		g.brush, g.pasting = build.SmallerBrush(g.brush), false
 	}
-	if rl.IsKeyPressed(rl.KeyG) && g.planning {
+	if rl.IsKeyPressed(rl.KeyG) && g.planning() {
 		g.turn = (g.turn + 1) % 4
 	}
 	g.chip = rl.IsKeyDown(rl.KeyC) // chipping lasts while C is held (#280)
 	ctrl := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)
 	shift := rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
 	g.undoKeys(ctrl, shift, rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
-	if !g.planning {
+	if !g.planning() {
 		g.nudge = [3]int{}
 	}
 	g.nudgeKeys(rl.IsKeyPressed(rl.KeyUp), rl.IsKeyPressed(rl.KeyDown), rl.IsKeyPressed(rl.KeyLeft),
@@ -1154,7 +1139,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 			g.tell(proto.Chip{From: g.rayFrom, Dir: g.rayDir, Reach: g.chipReach(), Radius: chipRadius})
 			g.stats.chipped++
 		}
-	case g.planning && !g.chip:
+	case g.planning() && !g.chip:
 		if place {
 			e = g.stamp()
 		}
@@ -1229,7 +1214,7 @@ func (g *game) plan(kind buildEdit) (p build.Plan, lo [3]int, ok bool) {
 func (g *game) stamp() build.Edit {
 	shape, slot := g.planShape()
 	if shape == nil {
-		g.say(fmt.Sprintf("Blueprint %d is empty: save one in your workshop", g.chosenPlan+1))
+		g.say(fmt.Sprintf("Blueprint %d is empty: save one in your workshop", slot+1))
 		return build.Edit{}
 	}
 	if !g.target.aimed() || !g.reachable() {
@@ -1927,15 +1912,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.chip {
 					brush = 0
 				}
-				items, chosen, planning, pages := blockItems(), g.slot, g.planning && !g.chip, g.blockPages()
-				if g.blockPage > 0 {
-					items = g.myItems()
-				}
-				if planning {
-					items, chosen = blueprintItems(g.blueprints[:], g.blueprintNames[:], g.chosenPlan), g.chosenPlan%barSlots
-					pages = fmt.Sprintf("page %d/%d", g.chosenPlan/barSlots+1, planPages)
-				}
-				sc.drawBuildBar(items, chosen, pages, brush, planning, g.at.realm != proto.Workshop, g.copyPlaced)
+				sc.drawBuildBar(g.barItems(), g.slot, brush, g.planning() && !g.chip, g.at.realm != proto.Workshop, g.copyPlaced)
 				if g.at.realm == proto.Workshop && !g.at.menu && !g.busy() {
 					sc.drawToolbar(g, g.toolbarPointerFree(captured))
 				}
@@ -2016,14 +1993,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 
 		help := g.controlHelp()
-		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
+		tools := "Left mouse break   Right mouse place   1-8 or wheel pick a slot   R brush size   C chip pieces off   B fighting mode"
 		if g.third {
-			tools = "Left click break   Right click place   1-8 or wheel pick a block   B brush size   C chip pieces off"
+			tools = "Left click break   Right click place   1-8 or wheel pick a slot   R brush size   C chip pieces off   B fighting mode"
 		}
-		if g.flying {
-			tools = "Left mouse break   Right mouse place   1-8 or wheel pick a block   B brush size   C chip pieces off"
-		}
-		tools = strings.Replace(tools, "B brush size", "R brush size", 1) + "   B fighting mode"
 		if g.mode == fighting {
 			tools = "Left click swing   1 aim the shield slam (hold 1 and let go to use it): left click uses it, right click or Esc cancels   B build mode"
 		}
