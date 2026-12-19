@@ -35,7 +35,7 @@ game design, the architecture decisions, and the roadmap.
   wall and the ground (`internal/world/part.go`, `internal/mesh/part.go`).
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)
   draws the Settings pane in another window and UI size. `-menu guide` (with `-demo` to show the HUD)
-  draws the Game Guide (`cmd/emberkeep/guide.go`).
+  draws the Game Guide (`cmd/emberkeep/guide.go`); `-menu ideas` and `-menu blueprints` open it at those pages.
   Add `-workshop` to start in the player's workshop (with `-demo` to save two demo blueprints, a tower and a tower with a wall, and show the Game Guide at the workshop with their pictures; add `-menu toolbar` for no menu, to see the workshop's toolbar, or `-menu box` for it with a box chosen and the top layers hidden).
   Add `-grounds -spar-screen end3` (or `ready`, `teach`, `wave1`, `up`,
   `friend` and others, see "Sparring" in `docs/ui.md`) for a Sparring
