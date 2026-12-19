@@ -62,7 +62,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-pointer X,Y` | With `-screenshot -third`: the mouse is free, as while Left Alt is held, with the pointer at that pixel, to show a hovered slot of a bar |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
-| `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, the picture shows the Game Guide at the workshop, with its blueprint slots |
+| `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, it builds a small tower and a wall, saves them as blueprints 1 and 2, and the picture shows the Game Guide at the workshop, with its blueprint slots |
 | `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges`, `settings` or `guide` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes, or the Game Guide (add `-demo` to show the HUD) |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
@@ -417,19 +417,24 @@ A blueprint is a copy of what you built in your workshop. You can place
 it on your land as many times as you like.
 
 1. In your workshop, press Tab. The Game Guide opens at **Your
-   workshop**. Under **Blueprints**, click a slot from 1
-   to 8. A slot that holds a blueprint shows its main block and its name.
+   workshop**. Under **Blueprints**, click a slot. You have 100 slots,
+   8 to a page: click **<** and **>** to turn the page. A slot that holds
+   a blueprint shows a small picture of the build and its name.
 2. Type a name in **Name of blueprint**: 1 to 24 letters, digits, spaces,
    `-` or `_`. Click **Save to** (or press Enter). The Guide stays open,
    and the slot fills with your blueprint. Saving to a filled slot asks
    first: click **Replace Blueprint N?** to put the new blueprint in its
    place. With an empty workshop there is nothing to save.
-   - **Load N to change it** puts the blueprint back in your workshop.
-     Over a build it asks first: **Replace your build?**
-   - **Delete N** empties the slot. It asks first: **Delete Blueprint N?**
-3. Go home. In build mode, press X. The bar now shows your 8 blueprints by
-   name. Pick one with 1 to 8, the mouse wheel, or a click on its slot
-   (hold Left Alt). Press X again, R or T to go back to the blocks.
+   - **Load** puts the blueprint back in your workshop. Over a build it
+     asks first: **Replace build?**
+   - **Rename** gives the blueprint the name in the box.
+   - **Duplicate** copies it to your first empty slot.
+   - **Delete** empties the slot. It asks first: **Delete it?**
+3. Go home. In build mode, press X. The bar now shows a page of 8 of your
+   blueprints, with their pictures and names. Press **[** and **]** to
+   turn the page. Pick one with 1 to 8, the mouse wheel (it goes through
+   all 100), or a click on its slot (hold Left Alt). Press X again, R or
+   T to go back to the blocks.
 4. Aim at the ground. A ghost shows where the copy goes: the middle of its
    bottom sits on the block before the face you aim at. Press G to turn it
    a quarter turn.
@@ -448,6 +453,8 @@ be where you are: fly out of the way first.
 
 - Blueprints are saved with the world, for each player. They are yours
   alone: they cannot be shared yet.
+- **Your land** in the Game Guide has your blueprint library too, from
+  anywhere: Rename, Duplicate and Delete.
 - You can place a blueprint in your workshop too, to build with copies.
 - A blueprint is at most the whole workshop room: 16 m on each side.
 

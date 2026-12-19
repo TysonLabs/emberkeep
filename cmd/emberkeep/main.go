@@ -1049,19 +1049,22 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	if rl.IsKeyPressed(rl.KeyX) {
 		g.planning = !g.planning
 	}
-	slot := &g.slot
-	if g.planning {
-		slot = &g.chosenPlan
-	}
 	for i := range build.Palette {
 		if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
-			*slot = i
+			g.pickBar(i)
 		}
 	}
 	if wheel := rl.GetMouseWheelMove(); wheel > 0 {
-		*slot = build.Turn(*slot, -1)
+		g.turnBar(-1)
 	} else if wheel < 0 {
-		*slot = build.Turn(*slot, 1)
+		g.turnBar(1)
+	}
+	// [ and ] turn the page of blueprints (#296: 100 of them).
+	if g.planning && rl.IsKeyPressed(rl.KeyLeftBracket) {
+		g.chosenPlan = pagePlan(g.chosenPlan, -1)
+	}
+	if g.planning && rl.IsKeyPressed(rl.KeyRightBracket) {
+		g.chosenPlan = pagePlan(g.chosenPlan, 1)
 	}
 	// R makes the brush bigger and T smaller (B changes the mode). Either
 	// goes back to the blocks from the blueprints.
@@ -1084,7 +1087,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	g.markStep(captured, g.clicks)
 	if g.pointerFree(captured) && g.clicks[0] {
 		if under := sc.slotUnder(rl.GetMousePosition(), building, 0); under >= 0 {
-			*slot = under
+			g.pickBar(under)
 		}
 	}
 	g.target = target{}
@@ -1827,6 +1830,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			sc.armsTrail = &g.trail
 		}
 		sc.room = g.at.realm == proto.Workshop
+		sc.prepareThumbs(g.blueprints[:])
 		sc.draw(&seen, g.underwater(), who, reticule, g.preview())
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {
@@ -1862,9 +1866,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				}
 				items, chosen, planning := blockItems(), g.slot, g.planning && !g.chip
 				if planning {
-					items, chosen = blueprintItems(g.blueprints[:], g.blueprintNames[:]), g.chosenPlan
+					items, chosen = blueprintItems(g.blueprints[:], g.blueprintNames[:], g.chosenPlan), g.chosenPlan%barSlots
 				}
-				sc.drawBuildBar(items, chosen, brush, planning, g.at.realm != proto.Workshop)
+				sc.drawBuildBar(items, chosen, g.chosenPlan/barSlots, brush, planning, g.at.realm != proto.Workshop)
 			}
 			if g.saidFor > 0 {
 				sc.drawSaid(g.said)
@@ -1901,6 +1905,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
 			(!wantWorkshop || g.at.realm == proto.Workshop) {
+			if settled == 0 && wantWorkshop && demo {
+				g.demoBlueprints()
+			}
 			if settled == 0 && wantGrounds && (strike != "" || orbit != 0) {
 				g.strike(strike, orbit) // arriving in the grounds turned the camera back
 			}

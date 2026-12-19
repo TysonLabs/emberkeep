@@ -666,11 +666,25 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   with their block (`turnXZ` for both). `World.PutPieces` writes a block
   with its small cubes.
 - `proto.SaveBlueprint{Slot, Name}` in the player's own workshop keeps
-  the room in one of `build.Slots` slots, under a name as `server.CleanName`
+  the room in one of `build.Slots` slots (100, #296), under a name as `server.CleanName`
   keeps it, and answers with `proto.Blueprint{Slot, Name, Data}`.
   An empty room saves nothing: the server tells the slot again as it is.
   `proto.DeleteBlueprint{Slot}` (protocol 10) empties a slot, from any
   world, and answers with an empty `proto.Blueprint`.
+  `proto.RenameBlueprint{Slot, Name}` and `proto.DuplicateBlueprint{Slot}`
+  (protocol 10) work from any world too; a copy goes to the first empty
+  slot (`server.FirstEmpty`, which the game uses to say where) and shares
+  the bytes, which are never changed once made.
+- Thumbnails (`cmd/emberkeep/thumbs.go`): the game meshes each blueprint's
+  own world (`Shape.World`) with `mesh.Build` and draws it once into a
+  128 px texture, with the block vertex shader and a plain fragment
+  shader (no fog, mist or shadow), a few a frame, before the scene is
+  drawn. `thumbView` frames the build's box. Textures of shapes the game
+  no longer holds are freed. The Guide's slots and the build bar show
+  them; until one is drawn, a slot shows the block the build has most of.
+- The build bar shows the blueprints a page of 8 at a time
+  (`blueprintItems`, `pagePlan`): [ and ] turn the page, the wheel goes
+  through all of them.
   `proto.LoadBlueprint{Slot}` puts a slot's bytes back in the room's chunk
   (`World.LoadChunk`) and sends the chunk; it is refused while a solid
   block of it would be in the player's body (`Shape.InTheWay`).

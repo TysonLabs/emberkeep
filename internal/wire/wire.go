@@ -84,9 +84,11 @@ const (
 	tCancelBlow = 49
 	tBlueprint  = 50
 	// Requests of the workshop's undo (protocol 10).
-	tEditStep = 51
-	tUndo     = 52
-	tRedo     = 53
+	tEditStep           = 51
+	tUndo               = 52
+	tRedo               = 53
+	tRenameBlueprint    = 54
+	tDuplicateBlueprint = 55
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -239,6 +241,11 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return append(dst, tUndo), nil
 	case proto.Redo:
 		return append(dst, tRedo), nil
+	case proto.RenameBlueprint:
+		dst = u(u(append(dst, tRenameBlueprint), zig(m.Slot)), uint64(len(m.Name)))
+		return append(dst, m.Name...), nil
+	case proto.DuplicateBlueprint:
+		return u(append(dst, tDuplicateBlueprint), zig(m.Slot)), nil
 	case proto.BlowCancelled:
 		return u(u(append(dst, tCancelBlow), zig(m.Who)), uint64(m.Seed)), nil
 	case proto.Thing:
@@ -455,6 +462,10 @@ func Parse(b []byte) (any, error) {
 		m = proto.Undo{}
 	case tRedo:
 		m = proto.Redo{}
+	case tRenameBlueprint:
+		m = proto.RenameBlueprint{Slot: r.int(), Name: r.name()}
+	case tDuplicateBlueprint:
+		m = proto.DuplicateBlueprint{Slot: r.int()}
 	case tCancelBlow:
 		m = proto.BlowCancelled{Who: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
 	case tThing:

@@ -50,8 +50,10 @@ var guideText = [guideEntries]string{
 // blueprint panel needs the whole height of the Guide, including at the
 // smallest supported window; the entry's general words are for its page
 // before travelling there.
+// The same goes for Your land's page away from the land: it has the
+// blueprint library and Go home.
 func guideIntro(e guideEntry, realm int) string {
-	if e == guideWorkshop && realm == proto.Workshop {
+	if e == guideWorkshop && realm == proto.Workshop || e == guideLand && realm != proto.Land {
 		return ""
 	}
 	return guideText[e]
@@ -88,6 +90,7 @@ func (g *game) toggleGuide() {
 		g.pickBlueprint(g.chosenPlan)
 	default:
 		g.guide.entry = guideLand
+		g.pickBlueprint(g.chosenPlan)
 	}
 	if g.atHearth() {
 		g.meet(codex.EnterPlace, "hearth")
@@ -164,7 +167,7 @@ func (s *scene) drawGuide(g *game) {
 		r := ui.Rect{X: p.X + codexEdge, Y: y, W: codexListW, H: codexRowH}
 		if s.codexRow(r, ui.IconNamed(guideRows[e].icon), guideRows[e].name, g.guideNote(e), e == g.guide.entry, false) {
 			g.guide.entry = e
-			if e == guideWorkshop {
+			if e == guideWorkshop || e == guideLand {
 				g.pickBlueprint(g.chosenPlan)
 			}
 		}
@@ -190,7 +193,7 @@ func (s *scene) drawGuide(g *game) {
 	// primary button, and Go home is a quiet one below them (#296).
 	inShop := e == guideWorkshop && g.at.realm == proto.Workshop
 	if inShop {
-		y = s.drawShop(g, x, y, min(wide, shopWide)) + 8
+		y = s.drawShop(g, x, y, min(wide, shopWide), true) + 8
 	}
 	if label, to, why := g.goTo(e); to >= 0 {
 		kind := ui.Primary
@@ -206,6 +209,11 @@ func (s *scene) drawGuide(g *game) {
 			y += 28
 		}
 		y += 8
+	}
+	// Your land's page holds the blueprint library: rename, copy and delete
+	// from anywhere (#296).
+	if e == guideLand {
+		y = s.drawShop(g, x, y, min(wide, shopWide), false)
 	}
 	switch {
 	case e == guideSparring && g.inRing():

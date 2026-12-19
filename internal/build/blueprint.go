@@ -9,8 +9,14 @@ import (
 // world.AppendChunk writes them, so it is checked, stored and sent the
 // way chunks are. Shape is a blueprint read back, ready to place.
 
-// Slots is how many blueprints a player keeps.
-const Slots = 8
+// Slots is how many blueprints a player keeps: 100 to start (#296), a
+// starting point and not a cap of the design. The build bar shows them a
+// page of len(Palette) at a time.
+const Slots = 100
+
+// World gives the shape's blocks: a world of their own, in chunk (0, 0, 0).
+// It is for reading only.
+func (s *Shape) World() *world.World { return s.w }
 
 // Shape is a blueprint ready to place: its blocks in a world of their own,
 // in chunk (0, 0, 0), and the box they fill there.

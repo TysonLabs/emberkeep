@@ -105,6 +105,51 @@ func (s *Server) deleteBlueprint(p *player, slot int) {
 	p.out = append(p.out, proto.Blueprint{Slot: slot})
 }
 
+// renameBlueprint gives a filled slot a new name, as CleanName keeps it,
+// from any world. A name that is not one changes nothing.
+func (s *Server) renameBlueprint(p *player, slot int, name string) {
+	if slot < 0 || slot >= build.Slots || p.blueprints[slot] == nil {
+		return
+	}
+	name, ok := CleanName(name)
+	if !ok {
+		return
+	}
+	if name != p.names[slot] {
+		p.names[slot] = name
+		s.dirty = true
+	}
+	p.out = append(p.out, proto.Blueprint{Slot: slot, Name: name, Data: p.blueprints[slot]})
+}
+
+// duplicateBlueprint copies a filled slot into the player's first empty
+// slot, under the same name, from any world. With no empty slot nothing is
+// done.
+func (s *Server) duplicateBlueprint(p *player, slot int) {
+	if slot < 0 || slot >= build.Slots || p.blueprints[slot] == nil {
+		return
+	}
+	to := FirstEmpty(p.shapes[:])
+	if to < 0 {
+		return
+	}
+	// A blueprint's bytes are never changed once made: they may be shared.
+	p.blueprints[to], p.shapes[to], p.names[to] = p.blueprints[slot], p.shapes[slot], p.names[slot]
+	s.dirty = true
+	p.out = append(p.out, proto.Blueprint{Slot: to, Name: p.names[to], Data: p.blueprints[to]})
+}
+
+// FirstEmpty gives the first empty slot of a player's blueprints, or -1.
+// The game uses it too, to say where a copy goes.
+func FirstEmpty[T any](slots []*T) int {
+	for i, v := range slots {
+		if v == nil {
+			return i
+		}
+	}
+	return -1
+}
+
 // resendStamp gives the player every chunk a stamp's place touches, as it
 // is now, so a game that stamped its own copy first is put right.
 func (s *Server) resendStamp(p *player, w *world.World, shape *build.Shape, at [3]int, turn int) {
