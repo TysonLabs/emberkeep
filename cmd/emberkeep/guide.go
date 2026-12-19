@@ -46,6 +46,17 @@ var guideText = [guideEntries]string{
 	guideDungeons: "Dungeons and other places away from your land will be here.",
 }
 
+// guideIntro gives the words below an entry's title. In the workshop the
+// blueprint panel needs the whole height of the Guide, including at the
+// smallest supported window; the entry's general words are for its page
+// before travelling there.
+func guideIntro(e guideEntry, realm int) string {
+	if e == guideWorkshop && realm == proto.Workshop {
+		return ""
+	}
+	return guideText[e]
+}
+
 // guide is the Guide's state: which entry is shown.
 type guide struct {
 	entry guideEntry
@@ -167,14 +178,26 @@ func (s *scene) drawGuide(g *game) {
 	y = top
 	k.Label(x, y, guideRows[e].name, ui.Dialog, ui.Display, ui.Gold)
 	y += 44
-	for _, line := range ui.Wrap(guideText[e], wide, func(t string) float32 { return k.Measure(t, ui.Body, ui.Plain) }) {
-		k.Label(x, y, line, ui.Body, ui.Plain, ui.Text)
-		y += float32(ui.Body) + 8
+	if intro := guideIntro(e, g.at.realm); intro != "" {
+		for _, line := range ui.Wrap(intro, wide, func(t string) float32 { return k.Measure(t, ui.Body, ui.Plain) }) {
+			k.Label(x, y, line, ui.Body, ui.Plain, ui.Text)
+			y += float32(ui.Body) + 8
+		}
+		y += 16
 	}
-	y += 16
 
+	// In the workshop its page leads with the blueprints: Save is the
+	// primary button, and Go home is a quiet one below them (#296).
+	inShop := e == guideWorkshop && g.at.realm == proto.Workshop
+	if inShop {
+		y = s.drawShop(g, x, y, min(wide, shopWide)) + 8
+	}
 	if label, to, why := g.goTo(e); to >= 0 {
-		if k.Button(ui.Rect{X: x, Y: y, W: min(wide, 360), H: ui.ButtonHeight}, label, ui.Primary, why == "") {
+		kind := ui.Primary
+		if inShop {
+			kind = ui.Quiet
+		}
+		if k.Button(ui.Rect{X: x, Y: y, W: min(wide, 360), H: ui.ButtonHeight}, label, kind, why == "") {
 			g.travel(to)
 		}
 		y += ui.ButtonHeight + barGap
@@ -191,8 +214,6 @@ func (s *scene) drawGuide(g *game) {
 		}
 	case e == guideSparring && g.at.realm == proto.Grounds:
 		k.Label(x, y, "Stand in the gold ring to start.", ui.Small, ui.Plain, ui.TextDim)
-	case e == guideWorkshop && g.at.realm == proto.Workshop:
-		s.drawShop(g, x, y, min(wide, shopWide))
 	case e == guideDungeons:
 		k.Label(x, y, "Coming later.", ui.Small, ui.Strong, ui.TextDim)
 	}

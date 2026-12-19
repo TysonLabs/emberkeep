@@ -85,8 +85,19 @@ func (g *game) settle() {
 }
 
 // workshopRise and workshopBack place the camera on arriving in the
-// workshop: above the body and behind it, in blocks.
-const workshopRise, workshopBack = 6, 3
+// workshop: above the body and behind it, in blocks. workshopAim is how
+// far into the room, from its near edge, the camera looks: near enough
+// that the floor it looks at is within armReach, so the first click
+// places a block (#296).
+const workshopRise, workshopBack, workshopAim = 6, 3, 4
+
+// workshopArrival gives where the camera is and the point it looks at on
+// arriving in the workshop at at.
+func workshopArrival(at [3]float64) (eye, look [3]float32) {
+	eye = [3]float32{float32(at[0]), float32(at[1]) + workshopRise, float32(at[2]) - workshopBack}
+	look = [3]float32{float32(workshop.Min + workshop.Size/2), float32(workshop.Floor), float32(workshop.Min + workshopAim)}
+	return eye, look
+}
 
 // travel asks the server to take the player to another world.
 func (g *game) travel(to int) {
@@ -167,8 +178,9 @@ func (g *game) enters(e proto.Entered) bool {
 		// above and behind the body, looking down into the room, so the
 		// view is not from inside the player's own head.
 		g.flying = true
-		g.cam.X, g.cam.Y, g.cam.Z = float32(e.At[0]), float32(e.At[1])+workshopRise, float32(e.At[2])-workshopBack
-		g.cam.LookAt(float32(workshop.Min+workshop.Size/2), float32(workshop.Floor), float32(workshop.Min+workshop.Size/2))
+		eye, look := workshopArrival(e.At)
+		g.cam.X, g.cam.Y, g.cam.Z = eye[0], eye[1], eye[2]
+		g.cam.LookAt(look[0], look[1], look[2])
 	}
 	return true
 }

@@ -397,6 +397,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.LoadBlueprint:
 		s.loadBlueprint(p, r.Slot)
 		return 0
+	case proto.DeleteBlueprint:
+		s.deleteBlueprint(p, r.Slot)
+		return 0
 	case proto.Stamp:
 		if !building || r.Slot < 0 || r.Slot >= build.Slots || p.shapes[r.Slot] == nil {
 			return 0
@@ -417,7 +420,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	if e.Changed == 0 {
 		return 0
 	}
-	s.dirty = s.dirty || p.in == proto.Land // a workshop is not saved
+	s.dirty = true // the land and the player's own workshop are both saved (#296)
 	// Every chunk whose look changed is sent whole: at most a few, and each
 	// is small. A client draws again exactly the chunks it is sent, to
 	// everyone in the world that changed.

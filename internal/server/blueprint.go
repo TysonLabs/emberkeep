@@ -9,7 +9,9 @@ import (
 
 // Blueprints (protocol 8): a player saves what is built in their workshop
 // to one of build.Slots slots, and places copies of it with Stamp, on
-// their land or in their workshop. Blueprints are saved with the world.
+// their land or in their workshop. DeleteBlueprint empties a slot
+// (protocol 10). Blueprints are saved with the world, and so is what is
+// built in each workshop (save form 3, #296).
 
 // setBlueprint keeps a blueprint in a slot, with its name, or empties the
 // slot for nil data. It reports false for bytes that are not a blueprint,
@@ -43,17 +45,23 @@ func (p *player) toldBlueprints(events []proto.Event) []proto.Event {
 
 // saveBlueprint keeps what is built in the player's workshop in a slot,
 // named as CleanName keeps the name. It is done only in the player's own
-// workshop, and not with a name that is not one.
+// workshop, and not with a name that is not one. An empty workshop saves
+// nothing: only deleteBlueprint empties a slot (protocol 10).
 func (s *Server) saveBlueprint(p *player, slot int, name string) {
 	if workshopOwner(p.in) != p.number || slot < 0 || slot >= build.Slots {
 		return
 	}
 	data := build.TakeBlueprint(s.workshops[p.number], workshop.Chunk)
-	if data != nil {
-		var ok bool
-		if name, ok = CleanName(name); !ok {
-			return
-		}
+	if data == nil {
+		// The game may have emptied its copy of the slot while it waited:
+		// tell it what the slot still holds.
+		p.out = append(p.out, proto.Blueprint{Slot: slot, Name: p.names[slot], Data: p.blueprints[slot]})
+		return
+	}
+	name, ok := CleanName(name)
+	if !ok {
+		p.out = append(p.out, proto.Blueprint{Slot: slot, Name: p.names[slot], Data: p.blueprints[slot]})
+		return
 	}
 	if !p.setBlueprint(slot, name, data) {
 		return // a workshop chunk is always a blueprint: this does not happen
@@ -77,8 +85,20 @@ func (s *Server) loadBlueprint(p *player, slot int) {
 	if w.LoadChunk(c[0], c[1], c[2], p.blueprints[slot]) != nil {
 		return // a blueprint was read when it was kept: this does not happen
 	}
+	s.dirty = true // the workshop's build is saved with the world
 	// The workshop is the player's alone: only they see it change.
 	p.out = sendChunk(p.out, proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])})
+}
+
+// deleteBlueprint empties one of the player's blueprint slots, from any
+// world. An empty slot stays empty and nothing is saved again.
+func (s *Server) deleteBlueprint(p *player, slot int) {
+	if slot < 0 || slot >= build.Slots || p.blueprints[slot] == nil {
+		return
+	}
+	p.setBlueprint(slot, "", nil)
+	s.dirty = true
+	p.out = append(p.out, proto.Blueprint{Slot: slot})
 }
 
 // resendStamp gives the player every chunk a stamp's place touches, as it

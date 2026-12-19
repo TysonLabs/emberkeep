@@ -21,6 +21,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/view"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -255,6 +256,7 @@ type scene struct {
 	look     look           // how chunks are meshed and the sky is drawn
 	props    *props         // what grows on the ground in the lit look; may be nil
 	plot     *plot          // the preview of a player's hexagon; may be nil
+	room     bool           // the player is in their workshop: its room's edges are drawn
 }
 
 // newScene loads the block atlas. The window must be open.
@@ -449,6 +451,24 @@ func upload(m *mesh.Mesh) rl.Mesh {
 	return gpu
 }
 
+// drawRoom draws a faint outline of the workshop's room to build, so the
+// space reads at a glance (#296). It must be called inside the 3D view.
+// The edges on the floor are lifted off it a little, or the floor hides
+// them.
+func drawRoom() {
+	const lo, hi = workshop.Min, workshop.Min + workshop.Size
+	const floor, top = workshop.Floor + 0.03, workshop.Floor + workshop.Height
+	line := rl.NewColor(255, 190, 70, 190) // the gold of the land's border (plot.go), fainter
+	corners := [4][2]float32{{lo, lo}, {hi, lo}, {hi, hi}, {lo, hi}}
+	for i, a := range corners {
+		b := corners[(i+1)%4]
+		for _, y := range [2]float32{floor, top} {
+			rl.DrawLine3D(rl.NewVector3(a[0], y, a[1]), rl.NewVector3(b[0], y, b[1]), line)
+		}
+		rl.DrawLine3D(rl.NewVector3(a[0], floor, a[1]), rl.NewVector3(a[0], top, a[1]), line)
+	}
+}
+
 // draw clears the frame and renders the scene from the camera. underwater
 // says the camera is in water, which changes the fog and tints the view.
 // who is the character to show, or nil for none. reticule marks the middle
@@ -569,6 +589,10 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	if s.plot != nil && s.plot.shown {
 		s.plot.draw()
 		rl.DrawRenderBatchActive() // before the water, as for the frame above
+	}
+	if s.room {
+		drawRoom()
+		rl.DrawRenderBatchActive()
 	}
 	if who != nil || mark != nil {
 		// Send these to the graphics card now, before the water, so that
