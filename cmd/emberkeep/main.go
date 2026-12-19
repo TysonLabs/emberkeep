@@ -123,7 +123,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -413,6 +413,7 @@ type game struct {
 	changedBlocks    []world.BlockID
 	chosenPlan, turn int
 	shop             shop    // the workshop menu's blueprints
+	library          library // the Build Library (library.go, #311)
 	tools            toolbar // the workshop's toolbar (toolbar.go)
 	// The toolbar's box tools (boxtools.go): the box being chosen, whether
 	// clicks choose it, the player's copy of a box and whether it is being
@@ -1109,7 +1110,9 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		usedToolbar := g.toolbarPointerFree(captured) && g.at.realm == proto.Workshop && !g.at.menu && !g.busy() &&
 			g.useToolbarAt(toolbarBoxes(g, sc.hud.W(), measure), x, y)
 		if !usedToolbar && g.pointerFree(captured) {
-			if under := sc.slotUnder(at, building, 0); under >= 0 {
+			if under := sc.slotUnder(at, building, 0); under == libraryCell {
+				g.toggleLibrary()
+			} else if under >= 0 {
 				g.pickBar(under)
 			}
 		}
@@ -1694,6 +1697,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if g.at.menu && g.guide.painting != nil && !g.guide.painting.name.Typing() {
 				g.guide.painting.keys(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl), rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
 			}
+			// X opens the Build Library in build mode, and closes it
+			// (#311); while it is open, 1 to 8 put an item on the bar.
+			if free && rl.IsKeyPressed(rl.KeyX) && loading.done() && !g.sparUI.open() && (g.library.open || !g.at.menu) {
+				g.toggleLibrary()
+			} else if g.library.open {
+				g.libraryKeys(func(i int) bool { return rl.IsKeyPressed(int32(rl.KeyOne + i)) })
+			}
 			// Tab opens the Game Guide (guide.go), and closes it.
 			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
 				g.toggleGuide()
@@ -1912,8 +1922,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.chip {
 					brush = 0
 				}
-				sc.drawBuildBar(g.barItems(), g.slot, brush, g.planning() && !g.chip, g.at.realm != proto.Workshop, g.copyPlaced)
-				if g.at.realm == proto.Workshop && !g.at.menu && !g.busy() {
+				sc.drawBuildBar(g.barItems(), g.slot, brush, g.planning() && !g.chip, g.at.realm != proto.Workshop, g.copyPlaced, g.library.open)
+				if g.library.open {
+					sc.drawLibrary(g)
+				}
+				if g.at.realm == proto.Workshop && !g.at.menu && !g.library.open && !g.busy() {
 					sc.drawToolbar(g, g.toolbarPointerFree(captured))
 				}
 			}
@@ -1954,7 +1967,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			(!wantWorkshop || g.at.realm == proto.Workshop) {
 			if settled == 0 && wantWorkshop && demo {
 				g.demoBlueprints()
-				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" {
+				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" || menuDemo == "library" || menuDemo == "librarymine" {
 					g.demoMyBlocks()
 				}
 			}

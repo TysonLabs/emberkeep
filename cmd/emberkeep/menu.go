@@ -90,9 +90,10 @@ func playingWhere(join string) where {
 	return friends
 }
 
-// inMenu says whether a menu is open: the hearth's, the game's or a
-// Sparring screen. The player's body stays while one is.
-func (g *game) inMenu() bool { return g.at.menu || g.menu.open || g.sparUI.open() }
+// inMenu says whether a menu is open: the hearth's, the game's, a
+// Sparring screen or the Build Library. The player's body stays while one
+// is.
+func (g *game) inMenu() bool { return g.at.menu || g.menu.open || g.sparUI.open() || g.library.open }
 
 // aimedSkill says a skill is aimed in fighting mode.
 func (g *game) aimedSkill() bool {
@@ -120,6 +121,8 @@ func (g *game) escape() {
 		g.closeGameMenu()
 	case g.sparUI.open():
 		g.sparBack()
+	case g.library.open:
+		g.closeLibrary()
 	case g.at.menu && g.guide.painting != nil:
 		g.leavePainter() // asks first when there are changes
 	case g.at.menu:

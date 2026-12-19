@@ -84,9 +84,9 @@ func title(name string) string {
 // the size of the brush, or 0 while C is held for chipping. planning is
 // that the chosen slot places a whole build. canFight is false where there
 // is no fighting mode (the workshop): its key is not shown (#296).
-func (s *scene) drawBuildBar(items []barItem, chosen int, brush int, planning, canFight, undoCopy bool) {
+func (s *scene) drawBuildBar(items []barItem, chosen int, brush int, planning, canFight, undoCopy, libraryOpen bool) {
 	k := s.hud
-	p := planBar(len(items), k.W(), k.H())
+	p := planBar(barCells, k.W(), k.H())
 
 	k.PlainPanel(p.panel)
 	// The first line: which mode this is, then what the brush is doing.
@@ -122,23 +122,7 @@ func (s *scene) drawBuildBar(items []barItem, chosen int, brush int, planning, c
 	}
 
 	for i, it := range items {
-		src := tileSource(it.block)
-		draw := func(box rl.Rectangle) {
-			if !it.empty {
-				rl.DrawTexturePro(s.atlas, src, box, rl.NewVector2(0, 0), 0, rl.White)
-			}
-		}
-		if it.shape != nil {
-			draw = s.thumbDraw(it.shape)
-		}
-		k.Slot(p.slots[i], ui.Slot{
-			Key:      fmt.Sprint(i + 1),
-			Selected: i == chosen,
-			Draw:     draw,
-		})
-		if it.plan {
-			s.drawPlanBadge(p.slots[i])
-		}
+		s.drawItem(p.slots[i], it, fmt.Sprint(i+1), i == chosen)
 		name, colour := fitText(k, it.name, ui.SlotSize+barGap-2), ui.TextDim
 		if i == chosen {
 			colour = ui.Gold
@@ -146,6 +130,43 @@ func (s *scene) drawBuildBar(items []barItem, chosen int, brush int, planning, c
 		w := k.Measure(name, ui.Small, ui.Plain)
 		k.Label(p.slots[i].X+(ui.SlotSize-w)/2, p.names, name, ui.Small, ui.Plain, colour)
 	}
+	s.drawLibraryButton(p.slots[libraryCell], p.names, libraryOpen)
+}
+
+// drawItem draws a bar item in a slot's box, with a key in its corner (or
+// none), marked when chosen: the block's side, an own block's painted
+// side, or a blueprint's picture with its badge.
+func (s *scene) drawItem(r ui.Rect, it barItem, key string, chosen bool) {
+	src := tileSource(it.block)
+	draw := func(box rl.Rectangle) {
+		if !it.empty {
+			rl.DrawTexturePro(s.atlas, src, box, rl.NewVector2(0, 0), 0, rl.White)
+		}
+	}
+	if it.shape != nil {
+		draw = s.thumbDraw(it.shape)
+	}
+	s.hud.Slot(r, ui.Slot{Key: key, Selected: chosen, Draw: draw})
+	if it.plan {
+		s.drawPlanBadge(r)
+	}
+}
+
+// drawLibraryButton draws the Build Library's button at the right end of
+// the bar (#311): a book, with its key in the corner and its name under
+// it, outlined gold while the Library is open.
+func (s *scene) drawLibraryButton(r ui.Rect, names float32, open bool) {
+	k := s.hud
+	edge := ui.Slot{Key: libraryKey}
+	if open {
+		edge.Edge = ui.Gold
+	}
+	edge.Draw = func(rl.Rectangle) {}
+	k.Slot(r, edge)
+	side := r.W * 0.5
+	k.Icon(r.X+(r.W-side)/2, r.Y+(r.H-side)/2+2, side, ui.IconBook, ui.Gold)
+	w := k.Measure("Library", ui.Small, ui.Plain)
+	k.Label(r.X+(ui.SlotSize-w)/2, names, "Library", ui.Small, ui.Plain, ui.Gold)
 }
 
 // planBadge is the side of the mark in a blueprint slot's corner.
@@ -182,42 +203,50 @@ type barItem struct {
 // panel shows its slots as many to a page.
 var barSlots = proto.BarSlots
 
+// The bar's cells: its slots, then the Build Library's button.
+var (
+	barCells    = barSlots + 1
+	libraryCell = barSlots
+)
+
 // planPages is how many pages of blueprints the Guide's panel has.
 var planPages = (build.Slots + barSlots - 1) / barSlots
 
-// barItems gives the bar's slots as they are drawn. A slot whose blueprint
-// is being saved, or whose own block the game has not heard of, is drawn
-// empty with its kind's word, until the server says what it holds.
+// barItems gives the bar's slots as they are drawn.
 func (g *game) barItems() []barItem {
 	out := make([]barItem, barSlots)
 	for i, b := range g.bar {
-		switch b.Kind {
-		case proto.BarBlock:
-			if b.Index >= 0 && b.Index < len(build.Palette) {
-				bl := build.Palette[b.Index]
-				out[i] = barItem{block: bl, name: title(bl.String())}
-			}
-		case proto.BarMyBlock:
-			if id, mb := g.mine(b.Index); mb != nil {
-				out[i] = barItem{block: id, name: mb.Name}
-			} else {
-				out[i] = barItem{name: "My Block", empty: true}
-			}
-		case proto.BarBlueprint:
-			if b.Index < 0 || b.Index >= build.Slots {
-				break
-			}
-			if sh := g.blueprints[b.Index]; sh != nil {
-				out[i] = barItem{block: sh.Block, name: g.blueprintNames[b.Index], shape: sh, plan: true}
-			} else {
-				out[i] = barItem{name: "Blueprint", empty: true, plan: true}
-			}
-		}
-		if b.Kind == proto.BarEmpty || (out[i] == barItem{}) {
-			out[i] = barItem{empty: true}
-		}
+		out[i] = g.barItemFor(b)
 	}
 	return out
+}
+
+// barItemFor gives how a bar slot's content is drawn, on the bar and in
+// the Build Library. A blueprint being saved, or an own block the game
+// has not heard of, is drawn empty with its kind's word, until the server
+// says what it holds.
+func (g *game) barItemFor(b proto.BarSlot) barItem {
+	switch b.Kind {
+	case proto.BarBlock:
+		if b.Index >= 0 && b.Index < len(build.Palette) {
+			bl := build.Palette[b.Index]
+			return barItem{block: bl, name: title(bl.String())}
+		}
+	case proto.BarMyBlock:
+		if id, mb := g.mine(b.Index); mb != nil {
+			return barItem{block: id, name: mb.Name}
+		}
+		return barItem{name: "My Block", empty: true}
+	case proto.BarBlueprint:
+		if b.Index < 0 || b.Index >= build.Slots {
+			break
+		}
+		if sh := g.blueprints[b.Index]; sh != nil {
+			return barItem{block: sh.Block, name: g.blueprintNames[b.Index], shape: sh, plan: true}
+		}
+		return barItem{name: "Blueprint", empty: true, plan: true}
+	}
+	return barItem{empty: true}
 }
 
 // barPlan gives the blueprint slot the chosen bar slot holds, and whether
@@ -341,7 +370,7 @@ func barBoxes(m mode, fightN int, w, h float32) []ui.Rect {
 	if m == fighting {
 		return ui.FightRow(fightN, w, h)
 	}
-	return planBar(len(build.Palette), w, h).slots
+	return planBar(barCells, w, h).slots
 }
 
 // slotAt gives the slot under a point, in design units, or -1.

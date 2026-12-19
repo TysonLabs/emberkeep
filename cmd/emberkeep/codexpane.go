@@ -232,6 +232,19 @@ func showMenu(g *game, what string) {
 	if what == "toolbar" {
 		return // no menu: with -workshop -demo, the workshop's toolbar and bar
 	}
+	if what == "library" || what == "librarymine" {
+		// The Build Library over a mixed bar, at Blueprints with one
+		// clicked and waiting for a slot, or at My Blocks.
+		showMenu(g, "myblocks")
+		g.toggleLibrary()
+		g.library.tab = libPlans
+		if what == "librarymine" {
+			g.library.tab = libMine
+		} else {
+			g.library.held, g.library.holding = proto.BarSlot{Kind: proto.BarBlueprint, Index: 1}, true
+		}
+		return
+	}
 	if what == "myblocks" {
 		// A bar of two blocks, the four own blocks of demoMyBlocks and the
 		// two blueprints of demoBlueprints, side by side (#311).

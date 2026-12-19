@@ -35,7 +35,7 @@ func TestTheGuideUsesTheCurrentTravelAndBlueprintControls(t *testing.T) {
 	if text := guideText[guideLand]; !strings.Contains(text, "from anywhere") || strings.Contains(text, "stand beside") {
 		t.Errorf("the land entry gives the old travel rule: %q", text)
 	}
-	if text := guideText[guideWorkshop]; !strings.Contains(text, "1/8") || !strings.Contains(text, "press X") || strings.Contains(text, "Blueprint brush") {
+	if text := guideText[guideWorkshop]; !strings.Contains(text, "1/8") || !strings.Contains(text, "Build Library (X)") || strings.Contains(text, "Blueprint brush") {
 		t.Errorf("the workshop entry gives the old brush controls: %q", text)
 	}
 
@@ -43,8 +43,18 @@ func TestTheGuideUsesTheCurrentTravelAndBlueprintControls(t *testing.T) {
 	w.Set(workshop.Min, workshop.Floor, workshop.Min, world.Brick)
 	g := &game{valley: w, link: new(said)}
 	g.saveBlueprint(0, "Wall")
-	if !strings.Contains(g.said, "press X") || strings.Contains(g.said, "Blueprint brush") {
+	if !strings.Contains(g.said, "Press X to put it on your build bar") || strings.Contains(g.said, "Blueprint brush") {
 		t.Errorf("saving a blueprint gives the old brush controls: %q", g.said)
+	}
+}
+
+// TestNoCopyNamesTheOldBarKeys checks #311: nothing tells players of the
+// [ ] pages or of X showing the blueprints.
+func TestNoCopyNamesTheOldBarKeys(t *testing.T) {
+	for e, text := range guideText {
+		if strings.Contains(text, "[ or ]") || strings.Contains(text, "press X to show") || strings.Contains(text, "press X in build mode") {
+			t.Errorf("entry %d names the old keys: %q", e, text)
+		}
 	}
 }
 

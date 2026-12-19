@@ -261,6 +261,9 @@ func (s *scene) drawTravel(g *game) {
 		k.LabelIn(r, line, ui.Body, ui.Strong, ui.Text)
 	case g.at.menu:
 		s.drawGuide(g)
+	case g.library.open:
+		// The Build Library is drawn with the bar, and nothing is
+		// offered over it.
 	case g.promptWord() != "":
 		word := g.promptWord()
 		const h = 9 * ui.Grid

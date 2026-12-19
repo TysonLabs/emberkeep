@@ -750,9 +750,10 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   drawn. `thumbView` frames the build's box. Textures of shapes the game
   no longer holds are freed. The Guide's slots and the build bar show
   them; until one is drawn, a slot shows the block the build has most of.
-- The build bar shows the blueprints a page of 8 at a time
-  (`blueprintItems`, `pagePlan`): [ and ] turn the page, the wheel goes
-  through all of them.
+- A blueprint goes on the build bar from the Build Library (#311,
+  `cmd/emberkeep/library.go`); choosing its slot places it (`planning`,
+  `barPlan`). The Guide's panel still shows the 100 slots a page of 8 at
+  a time (`pagePlan`).
   `proto.LoadBlueprint{Slot}` puts a slot's bytes back in the room's chunk
   (`World.LoadChunk`) and sends the chunk; it is refused while a solid
   block of it would be in the player's body (`Shape.InTheWay`).
