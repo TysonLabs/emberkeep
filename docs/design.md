@@ -51,8 +51,9 @@ one to the other. Going home returns the player to where they left the
 land. The hearth stays the place a game starts and the Guide's hint.
 
 **Game Guide (Tab)** (decided by the owner, 18 December 2026). Tab opens
-one all-in-one menu of what there is to do in the game: Your land, the
-training grounds, Sparring, the workshop, and Dungeons (not built yet).
+one all-in-one menu of what there is to do in the game: ideas of what to
+try, Your land, the training grounds, Sparring, the workshop, Blueprints,
+and My Blocks, the Creature Workshop and Dungeons (not built yet).
 Each entry says what the place is and how to go there. It replaces the
 hearth's T menu; T makes the brush smaller now. The Guide's Go buttons
 work from anywhere (protocol 9). The Guide is the future home of dungeons and other content away

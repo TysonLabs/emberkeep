@@ -209,6 +209,14 @@ func showMenu(g *game, what string) {
 		g.toggleGuide() // the Game Guide, at the entry for where the player is
 		return
 	}
+	if what == "ideas" || what == "blueprints" {
+		g.toggleGuide()
+		g.guide.entry = guideIdeas
+		if what == "blueprints" {
+			g.guide.entry = guideBlueprints
+		}
+		return
+	}
 	if what == "toolbar" {
 		return // no menu: with -workshop -demo, the workshop's toolbar and bar
 	}

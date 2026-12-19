@@ -368,9 +368,13 @@ Press Tab to open the Game Guide. It lists what there is to do in the
 game, and it is the way to the other places. Press Tab or Esc, or click
 **Close**, to close it.
 
-- The list at the left has **Your land**, **Training grounds**,
-  **Sparring**, **Your workshop** and **Dungeons**. The row for where you
-  are says "Here". Click a row to see what it is and what you can do.
+- The list at the left has **What should I do?**, **Your land**,
+  **Training grounds**, **Sparring**, **Your workshop**, **Blueprints**,
+  **My Blocks**, **Creature Workshop** and **Dungeons**. The row for where
+  you are says "Here". Click a row to see what it is and what you can do.
+- **What should I do?** shows ideas to try, each with a picture: build a
+  tower, make tiny furniture, build a house with Mirror, try Sparring.
+  Nothing is locked or required.
 - The Guide opens at the row for where you are. Your body stays where it
   is while the Guide is open, and the mouse is free.
 - A **Go** button takes you to that place, from anywhere: from any spot on
@@ -379,8 +383,9 @@ game, and it is the way to the other places. Press Tab or Esc, or click
   back to where you left your land.
 - Beside your hearth, in the training grounds and in your workshop, the
   **Tab Guide** hint shows above the action bar.
-- Dungeons are not built yet: the row says "Soon". Dungeons and other
-  places away from your land will be reached from the Guide.
+- My Blocks, the Creature Workshop and Dungeons are not built yet: their
+  rows say "Soon". Dungeons and other places away from your land will be
+  reached from the Guide.
 - The Guide does not open during a Sparring run, and a run that starts
   while it is open closes it.
 
@@ -481,8 +486,9 @@ be where you are: fly out of the way first.
 
 - Blueprints are saved with the world, for each player. They are yours
   alone: they cannot be shared yet.
-- **Your land** in the Game Guide has your blueprint library too, from
-  anywhere: Rename, Duplicate and Delete.
+- **Blueprints** in the Game Guide is your blueprint library, from
+  anywhere: Rename, Duplicate and Delete. In your workshop it has Save and
+  Load too.
 - You can place a blueprint in your workshop too, to build with copies.
 - A blueprint is at most the whole workshop room: 16 m on each side.
 
