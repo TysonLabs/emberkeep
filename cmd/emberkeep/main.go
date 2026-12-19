@@ -122,7 +122,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings) or the Game Guide (guide)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide) or, with -workshop -demo, no menu: the workshop's toolbar (toolbar)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -403,9 +403,10 @@ type game struct {
 	blueprints       [build.Slots]*build.Shape
 	blueprintNames   [build.Slots]string
 	chosenPlan, turn int
-	shop             shop   // the workshop menu's blueprints
-	guide            guide  // the Game Guide's state (guide.go)
-	target           target // what the player is aiming at
+	shop             shop    // the workshop menu's blueprints
+	tools            toolbar // the workshop's toolbar (toolbar.go)
+	guide            guide   // the Game Guide's state (guide.go)
+	target           target  // what the player is aiming at
 	// skillKey is the skill key held since it aimed its skill: letting it
 	// go after a hold fires the skill (fight.go, #284).
 	skillKey skillKey
@@ -1085,9 +1086,16 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
 	dig, place := g.buildButtons(captured, g.clicks, down, float64(dt))
 	g.markStep(captured, g.clicks)
-	if g.pointerFree(captured) && g.clicks[0] {
-		if under := sc.slotUnder(rl.GetMousePosition(), building, 0); under >= 0 {
-			g.pickBar(under)
+	if g.clicks[0] {
+		at := rl.GetMousePosition()
+		x, y := at.X/sc.hud.Scale(), at.Y/sc.hud.Scale()
+		measure := func(text string) float32 { return sc.hud.Measure(text, ui.Heading, ui.Strong) }
+		usedToolbar := g.toolbarPointerFree(captured) && g.at.realm == proto.Workshop && !g.at.menu && !g.busy() &&
+			g.useToolbarAt(toolbarBoxes(g, sc.hud.W(), measure), x, y)
+		if !usedToolbar && g.pointerFree(captured) {
+			if under := sc.slotUnder(at, building, 0); under >= 0 {
+				g.pickBar(under)
+			}
 		}
 	}
 	g.target = target{}
@@ -1840,7 +1848,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), g.settings.uiOffset()))
 			sc.hud.ShowOnly(!g.inMenu())
 			// A menu fading out is not lit by the pointer: it is going.
-			sc.hud.Hovers(g.pointerFree(captured) && !g.menu.closing)
+			sc.hud.Hovers((g.pointerFree(captured) || g.at.realm == proto.Workshop && g.toolbarPointerFree(captured)) && !g.menu.closing)
 			sc.hud.Begin()
 			// In build mode only what is about building shows. With the
 			// game menu open, nothing else does.
@@ -1869,6 +1877,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					items, chosen = blueprintItems(g.blueprints[:], g.blueprintNames[:], g.chosenPlan), g.chosenPlan%barSlots
 				}
 				sc.drawBuildBar(items, chosen, g.chosenPlan/barSlots, brush, planning, g.at.realm != proto.Workshop)
+				if g.at.realm == proto.Workshop && !g.at.menu && !g.busy() {
+					sc.drawToolbar(g, g.toolbarPointerFree(captured))
+				}
 			}
 			if g.saidFor > 0 {
 				sc.drawSaid(g.said)

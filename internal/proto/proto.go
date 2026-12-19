@@ -22,7 +22,8 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // grounds and the workshop from anywhere. Version 10 (#296) added
 // DeleteBlueprint: saving an empty workshop no longer empties a slot, and
 // EditStep, Undo and Redo for the workshop, RenameBlueprint and
-// DuplicateBlueprint, and 100 blueprint slots instead of 8.
+// DuplicateBlueprint, ClearRoom and MirrorRoom, and 100 blueprint slots
+// instead of 8.
 const Version = 10
 
 const (
@@ -118,6 +119,17 @@ type RenameBlueprint struct {
 // no empty slot nothing is done.
 type DuplicateBlueprint struct {
 	Slot int
+}
+
+// ClearRoom asks to empty the room to build of the player's workshop
+// (protocol 10). It is one step to undo, and asked in the workshop only.
+type ClearRoom struct{}
+
+// MirrorRoom asks to mirror what is built in the player's workshop across
+// the room's middle, on Axis 0 (x) or 2 (z) (protocol 10). It is one step
+// to undo, and asked in the workshop only.
+type MirrorRoom struct {
+	Axis int
 }
 
 // EditStep says that the player's next edit in their workshop begins a new
@@ -255,6 +267,8 @@ func (DeleteBlueprint) request()    {}
 func (EditStep) request()           {}
 func (RenameBlueprint) request()    {}
 func (DuplicateBlueprint) request() {}
+func (ClearRoom) request()          {}
+func (MirrorRoom) request()         {}
 func (Undo) request()               {}
 func (Redo) request()               {}
 func (Stamp) request()              {}

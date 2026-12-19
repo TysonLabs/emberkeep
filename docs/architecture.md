@@ -647,6 +647,14 @@ A workshop is a player's own place to build (`internal/workshop`,
   the chunk; they are refused while a solid block would come back into a
   body. A new step clears the redo list. At most 64 steps (`maxSteps`);
   the history is not saved.
+- The toolbar (`cmd/emberkeep/toolbar.go`) is drawn at the top of the
+  screen in the workshop and used with the mouse free. Save, Save as new
+  and Load reuse the Guide's blueprint code on the bar's chosen
+  blueprint. `proto.ClearRoom` and `proto.MirrorRoom{Axis}` (protocol 10)
+  edit the whole room as one step (`Server.roomStep`, with
+  `build.ClearBox` and `build.MirrorBox`, which mirrors small cubes in
+  their block too). An edit that would leave a solid block in a body is
+  put back at once.
 
 ## Blueprints (protocol 8)
 

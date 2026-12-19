@@ -89,6 +89,8 @@ const (
 	tRedo               = 53
 	tRenameBlueprint    = 54
 	tDuplicateBlueprint = 55
+	tClearRoom          = 56
+	tMirrorRoom         = 57
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -246,6 +248,10 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return append(dst, m.Name...), nil
 	case proto.DuplicateBlueprint:
 		return u(append(dst, tDuplicateBlueprint), zig(m.Slot)), nil
+	case proto.ClearRoom:
+		return append(dst, tClearRoom), nil
+	case proto.MirrorRoom:
+		return u(append(dst, tMirrorRoom), zig(m.Axis)), nil
 	case proto.BlowCancelled:
 		return u(u(append(dst, tCancelBlow), zig(m.Who)), uint64(m.Seed)), nil
 	case proto.Thing:
@@ -466,6 +472,10 @@ func Parse(b []byte) (any, error) {
 		m = proto.RenameBlueprint{Slot: r.int(), Name: r.name()}
 	case tDuplicateBlueprint:
 		m = proto.DuplicateBlueprint{Slot: r.int()}
+	case tClearRoom:
+		m = proto.ClearRoom{}
+	case tMirrorRoom:
+		m = proto.MirrorRoom{Axis: r.int()}
 	case tCancelBlow:
 		m = proto.BlowCancelled{Who: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
 	case tThing:

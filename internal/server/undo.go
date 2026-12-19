@@ -4,6 +4,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // Undo and redo in the workshop (#296, protocol 10). The room to build is
@@ -77,6 +78,31 @@ func (s *Server) undoStep(p *player, back bool) {
 	}
 	*from = (*from)[:len(*from)-1]
 	*to = append(*to, now)
+	p.history.open = false
+	s.dirty = true
+	p.out = sendChunk(p.out, proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])})
+}
+
+// roomStep does an edit of the whole room of the player's own workshop,
+// as one step to undo: the toolbar's Clear and Mirror. The player is sent
+// the room. An edit that would leave a solid block in a body is undone at
+// once and nothing is sent.
+func (s *Server) roomStep(p *player, edit func(w *world.World) build.Edit) {
+	if workshopOwner(p.in) != p.number {
+		return
+	}
+	before := s.roomBytes(p.number)
+	w, c := s.workshops[p.number], workshop.Chunk
+	if edit(w).Changed == 0 {
+		return
+	}
+	// Nothing solid may end up in a body: then the room is put back.
+	now := s.roomBytes(p.number)
+	if shape, err := build.ReadBlueprint(now); err == nil && shape != nil && shape.InTheWay(c, s.bodies(p.in)...) {
+		w.LoadChunk(c[0], c[1], c[2], before)
+		return
+	}
+	p.history.push(before)
 	p.history.open = false
 	s.dirty = true
 	p.out = sendChunk(p.out, proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])})

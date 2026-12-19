@@ -413,6 +413,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.DuplicateBlueprint:
 		s.duplicateBlueprint(p, r.Slot)
 		return 0
+	case proto.ClearRoom:
+		s.roomStep(p, func(w *world.World) build.Edit { return build.ClearBox(w, workshop.Lo, workshop.Hi) })
+		return 0
+	case proto.MirrorRoom:
+		s.roomStep(p, func(w *world.World) build.Edit { return build.MirrorBox(w, workshop.Lo, workshop.Hi, r.Axis) })
+		return 0
 	case proto.EditStep:
 		p.history.open = false
 		return 0
