@@ -14,9 +14,9 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
-## What to try in the next build
+## What to try in 0.8.1
 
-This build is protocol 9: every game and server must update.
+0.8.1 is protocol 9: it does not play with 0.8.0. Every game and server must update.
 
 - **Go from anywhere.** Walk far from your hearth and press Tab. Go to
   the training grounds, then straight to your workshop. Go home: you are
