@@ -123,10 +123,11 @@ type Input struct {
 	PushDrop float64
 }
 
-// solid reports whether a cell stops the player. The world's floor and its
-// four outer walls are solid, so nobody can leave. Above the world is open.
-// A block with fewer than half of its small cubes is passed through
-// (world.Firm).
+// solid reports whether a cell stops the player, as a whole: where a body
+// is first put (Spawn). The world's floor and its four outer walls are
+// solid, so nobody can leave. Above the world is open. A block with fewer
+// than half of its small cubes does not count (world.Firm). Moving bodies
+// meet small cubes one by one (blocked).
 func solid(w *world.World, x, y, z int) bool {
 	if y < 0 || x < 0 || x >= world.WorldSizeX || z < 0 || z >= world.WorldSizeZ {
 		return true
@@ -134,15 +135,47 @@ func solid(w *world.World, x, y, z int) bool {
 	return w.Firm(x, y, z)
 }
 
-// blocked reports whether a player with feet at pos would overlap a solid cell.
+// blocked reports whether a player with feet at pos would overlap what is
+// solid: a solid whole block, or a small cube of a solid block that holds
+// pieces (chipped or built with a brush under a block), so the body stands
+// on chipped ground at its height and meets the pieces it walks into.
 func blocked(w *world.World, pos [3]float64) bool {
-	x0, x1 := int(math.Floor(pos[0]-HalfWidth+skin)), int(math.Floor(pos[0]+HalfWidth-skin))
-	y0, y1 := int(math.Floor(pos[1]+skin)), int(math.Floor(pos[1]+Height-skin))
-	z0, z1 := int(math.Floor(pos[2]-HalfWidth+skin)), int(math.Floor(pos[2]+HalfWidth-skin))
+	lo := [3]float64{pos[0] - HalfWidth + skin, pos[1] + skin, pos[2] - HalfWidth + skin}
+	hi := [3]float64{pos[0] + HalfWidth - skin, pos[1] + Height - skin, pos[2] + HalfWidth - skin}
+	x0, x1 := int(math.Floor(lo[0])), int(math.Floor(hi[0]))
+	y0, y1 := int(math.Floor(lo[1])), int(math.Floor(hi[1]))
+	z0, z1 := int(math.Floor(lo[2])), int(math.Floor(hi[2]))
 	for y := y0; y <= y1; y++ {
 		for z := z0; z <= z1; z++ {
 			for x := x0; x <= x1; x++ {
-				if solid(w, x, y, z) {
+				if y < 0 || x < 0 || x >= world.WorldSizeX || z < 0 || z >= world.WorldSizeZ {
+					return true // the world's floor and walls
+				}
+				if !w.At(x, y, z).Solid() {
+					continue
+				}
+				part := w.PartAt(x, y, z)
+				if part == nil || piecesIn(part, [3]int{x, y, z}, lo, hi) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// piecesIn reports whether a block's pieces include one that overlaps the
+// box from lo to hi, in blocks.
+func piecesIn(part *world.Part, cell [3]int, lo, hi [3]float64) bool {
+	var from, to [3]int
+	for a := range from {
+		from[a] = max(0, int(math.Floor((lo[a]-float64(cell[a]))*world.Parts)))
+		to[a] = min(world.Parts-1, int(math.Floor((hi[a]-float64(cell[a]))*world.Parts)))
+	}
+	for y := from[1]; y <= to[1]; y++ {
+		for z := from[2]; z <= to[2]; z++ {
+			for x := from[0]; x <= to[0]; x++ {
+				if part.Has(x, y, z) {
 					return true
 				}
 			}
@@ -179,16 +212,22 @@ func (p *Player) slide(w *world.World, axis int, d float64) bool {
 			p.Pos = next
 			continue
 		}
-		// The leading face crossed into a layer of cells that holds a solid
-		// block. Put that face exactly on the layer's near side.
+		// The leading face crossed into a layer that holds something solid.
+		// Put that face on the near side of the layer of small cubes it
+		// entered (a whole block's side is one of those too), and back off a
+		// layer at a time while that is still in something.
 		lo, hi := extent(axis)
 		if step > 0 {
-			next[axis] = math.Floor(next[axis]+hi-skin) - hi
+			next[axis] = math.Floor((next[axis]+hi-skin)*world.Parts)/world.Parts - hi
 		} else {
-			next[axis] = math.Floor(next[axis]+lo+skin) + 1 - lo
+			next[axis] = (math.Floor((next[axis]+lo+skin)*world.Parts)+1)/world.Parts - lo
 		}
-		if (next[axis]-p.Pos[axis])*step >= 0 && !blocked(w, next) {
-			p.Pos = next
+		for i := 0; i <= world.Parts && (next[axis]-p.Pos[axis])*step >= 0; i++ {
+			if !blocked(w, next) {
+				p.Pos = next
+				break
+			}
+			next[axis] -= math.Copysign(1.0/world.Parts, step)
 		}
 		return true
 	}

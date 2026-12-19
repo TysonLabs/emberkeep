@@ -804,31 +804,51 @@ func TestThePosePreviewRollsAsLongAsTheGame(t *testing.T) {
 	}
 }
 
-func TestAFewPiecesArePassedThroughAndHalfABlockStops(t *testing.T) {
+func TestTheBodyStandsOnChippedGroundAtItsHeight(t *testing.T) {
 	w := arena()
-	// A wall of blocks across the way, each with one piece only.
-	for z := 60; z < 70; z++ {
-		for y := ground; y < ground+4; y++ {
-			w.AddPiece(66, y, z, 0, 0, 0, world.Stone)
-		}
-	}
-	p := Spawn(w, 64, 64)
-	run(t, w, &p, Input{Forward: 1}, 60) // yaw 0 walks along +X
-	if p.Pos[0] < 68 {
-		t.Fatalf("the player stopped at x %.2f before a wall of single pieces", p.Pos[0])
-	}
-	// The same wall at half of every block stops the player.
-	w = arena()
-	for z := 60; z < 70; z++ {
-		for y := ground; y < ground+4; y++ {
-			for i := 0; i < world.AllPieces/2; i++ {
-				w.AddPiece(66, y, z, i%world.Parts, i/(world.Parts*world.Parts), i/world.Parts%world.Parts, world.Stone)
+	// The top half of the ground under the body is chipped away.
+	for x := 60; x < 70; x++ {
+		for z := 60; z < 70; z++ {
+			for sy := world.Parts / 2; sy < world.Parts; sy++ {
+				for sz := 0; sz < world.Parts; sz++ {
+					for sx := 0; sx < world.Parts; sx++ {
+						w.TakePiece(x, ground-1, z, sx, sy, sz)
+					}
+				}
 			}
 		}
 	}
-	p = Spawn(w, 64, 64)
+	p := Spawn(w, 64.5, 64.5)
+	run(t, w, &p, Input{}, 60)
+	if want := float64(ground) - 0.5; math.Abs(p.Pos[1]-want) > 0.01 || !p.OnGround {
+		t.Fatalf("on half-chipped ground the feet are at %.3f, want %.3f", p.Pos[1], want)
+	}
+	// Walking off the chipped ground onto the whole ground steps up half a
+	// block, and back down again.
+	run(t, w, &p, Input{Forward: 1}, 60) // yaw 0 walks along +X
+	if p.Pos[0] < 71 || math.Abs(p.Pos[1]-float64(ground)) > 0.01 {
+		t.Fatalf("off the chipped ground she is at %.2f, %.3f", p.Pos[0], p.Pos[1])
+	}
+}
+
+func TestPiecesStopTheBodyWhereTheyAre(t *testing.T) {
+	w := arena()
+	// A wall of blocks across the way built in their far half only: from
+	// x 66.5 to 67.
+	for z := 60; z < 70; z++ {
+		for y := ground; y < ground+4; y++ {
+			for sy := 0; sy < world.Parts; sy++ {
+				for sz := 0; sz < world.Parts; sz++ {
+					for sx := world.Parts / 2; sx < world.Parts; sx++ {
+						w.AddPiece(66, y, z, sx, sy, sz, world.Stone)
+					}
+				}
+			}
+		}
+	}
+	p := Spawn(w, 64, 64.5)
 	run(t, w, &p, Input{Forward: 1}, 60)
-	if p.Pos[0] > 66 {
-		t.Errorf("the player went through half-built blocks to x %.2f", p.Pos[0])
+	if front := p.Pos[0] + HalfWidth; math.Abs(front-66.5) > 0.01 {
+		t.Errorf("the body stopped with its front at %.3f, want 66.5, against the pieces", front)
 	}
 }

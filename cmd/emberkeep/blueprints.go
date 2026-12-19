@@ -136,7 +136,7 @@ func (g *game) saveBlueprint(slot int, name string) {
 	if build.TakeBlueprint(g.valley, workshop.Chunk) == nil {
 		g.say(fmt.Sprintf("The workshop is empty: blueprint %d is emptied", slot+1))
 	} else {
-		g.say(fmt.Sprintf("Saved %s as blueprint %d. Place it on your land with the Blueprint brush (R)", name, slot+1))
+		g.say(fmt.Sprintf("Saved %s as blueprint %d. On your land, press X to show your blueprints", name, slot+1))
 		g.chosenPlan = slot
 	}
 	g.closeMenu()

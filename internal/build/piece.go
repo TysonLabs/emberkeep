@@ -111,9 +111,9 @@ func PickPiece(w *world.World, from, dir [3]float64, reach float64) (hit, before
 // CanPlacePiece reports whether one piece of block type b may be added, by
 // the rules: b can be placed and holds pieces; the block it is in may be
 // changed and is air or a block of b that is missing that piece; the piece
-// does not overlap a keepOut box (a body); and a block that would then
-// stop a body (world.Firm) does not overlap one either, so nobody is shut
-// inside it. The preview and the edit both ask it.
+// does not overlap a keepOut box (a body). Bodies meet pieces one by one
+// (internal/physics), so that is all that keeps anybody from being shut
+// inside one. The preview and the edit both ask it.
 func CanPlacePiece(w *world.World, p Piece, b world.BlockID, may May, keepOut ...Box) bool {
 	x, y, z := p.Cell[0], p.Cell[1], p.Cell[2]
 	sx, sy, sz := p.Sub[0], p.Sub[1], p.Sub[2]
@@ -123,7 +123,6 @@ func CanPlacePiece(w *world.World, p Piece, b world.BlockID, may May, keepOut ..
 	if sx < 0 || sx >= world.Parts || sy < 0 || sy >= world.Parts || sz < 0 || sz >= world.Parts {
 		return false
 	}
-	left := 0 // how many pieces the block holds now
 	switch w.At(x, y, z) {
 	case world.Air:
 	case b:
@@ -131,7 +130,6 @@ func CanPlacePiece(w *world.World, p Piece, b world.BlockID, may May, keepOut ..
 		if part == nil || part.Has(sx, sy, sz) {
 			return false
 		}
-		left = part.Left()
 	default:
 		return false
 	}
@@ -139,13 +137,6 @@ func CanPlacePiece(w *world.World, p Piece, b world.BlockID, may May, keepOut ..
 	for _, k := range keepOut {
 		if boxesOverlap(k, box) {
 			return false
-		}
-	}
-	if b.Solid() && 2*left < world.AllPieces && 2*(left+1) >= world.AllPieces {
-		for _, k := range keepOut {
-			if overlaps(k, x, y, z) {
-				return false
-			}
 		}
 	}
 	return true
@@ -179,4 +170,96 @@ func boxesOverlap(a, b Box) bool {
 		}
 	}
 	return true
+}
+
+// Cubes of pieces: the 1/4 and 1/2 brushes place and break a cube of
+// size pieces on each side (2 or 4), lined up on the grid of that size
+// inside a block, so two cubes side by side never overlap. Size 1 is one
+// piece.
+
+// Align gives the lowest piece of the cube of size pieces that holds p.
+func (p Piece) Align(size int) Piece {
+	if !PieceSize(size) {
+		size = 1
+	}
+	for a := range p.Sub {
+		p.Sub[a] -= p.Sub[a] % size
+	}
+	return p
+}
+
+// Step gives the piece n pieces from p along dir, which may be in another
+// block.
+func (p Piece) Step(dir [3]int, n int) Piece {
+	var at [3]int
+	for a := range at {
+		at[a] = p.Cell[a]*world.Parts + p.Sub[a] + dir[a]*n
+	}
+	return pieceAt(at)
+}
+
+// CubeBox gives the space the cube of size pieces from p (lined up) fills,
+// in blocks.
+func (p Piece) CubeBox(size int) Box {
+	if !PieceSize(size) {
+		size = 1
+	}
+	b := p.Align(size).Box()
+	for a := range b.Max {
+		b.Max[a] = b.Min[a] + float64(size)/world.Parts
+	}
+	return b
+}
+
+// cube gives the pieces of the cube of size pieces that holds p.
+func (p Piece) cube(size int) []Piece {
+	if !PieceSize(size) {
+		size = 1
+	}
+	for _, sub := range p.Sub {
+		if sub < 0 || sub >= world.Parts {
+			return nil
+		}
+	}
+	lo := p.Align(size)
+	out := make([]Piece, 0, size*size*size)
+	for y := 0; y < size; y++ {
+		for z := 0; z < size; z++ {
+			for x := 0; x < size; x++ {
+				out = append(out, Piece{Cell: lo.Cell, Sub: [3]int{lo.Sub[0] + x, lo.Sub[1] + y, lo.Sub[2] + z}})
+			}
+		}
+	}
+	return out
+}
+
+// PlacePiecesIf adds each piece of the cube of size pieces that holds p,
+// lined up, that PlacePieceIf allows, in order. It reports how many it
+// added and the chunks to draw again.
+func PlacePiecesIf(w *world.World, p Piece, size int, b world.BlockID, may May, keepOut ...Box) Edit {
+	var e Edit
+	for _, q := range p.cube(size) {
+		if PlacePieceIf(w, q, b, may, keepOut...).Changed > 0 {
+			e.Changed++
+		}
+	}
+	if e.Changed > 0 {
+		e.Chunks = result([][3]int{p.Cell}).Chunks
+	}
+	return e
+}
+
+// BreakPiecesIf takes each piece of the cube of size pieces that holds p,
+// lined up, that is there and may be taken.
+func BreakPiecesIf(w *world.World, p Piece, size int, may May) Edit {
+	var e Edit
+	for _, q := range p.cube(size) {
+		if BreakPieceIf(w, q, may).Changed > 0 {
+			e.Changed++
+		}
+	}
+	if e.Changed > 0 {
+		e.Chunks = result([][3]int{p.Cell}).Chunks
+	}
+	return e
 }

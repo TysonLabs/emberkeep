@@ -60,12 +60,12 @@ func (v *smallView) upload() {
 	rl.UpdateTexture(v.tex, v.m.Pixels)
 }
 
-// smallMapShown says whether the small map shows. It is drawn with the
-// fighting bar, so not in build mode or with the game menu open, and only
-// on the land: not in the training grounds (nor, when they come, in
+// smallMapShown says whether the small map shows: in fighting mode and in
+// build mode, but not with the game menu open, and only on the land: not
+// in the training grounds or the workshop (nor, when they come, in
 // dungeons), and not on the way between two worlds.
 func (g *game) smallMapShown() bool {
-	return g.at.realm == proto.Land && !g.busy() && g.mode == fighting && !g.menu.open
+	return g.at.realm == proto.Land && !g.busy() && !g.menu.open
 }
 
 // planSmallMap places the small map's frame at the top right of a screen

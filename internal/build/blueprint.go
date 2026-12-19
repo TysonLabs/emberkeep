@@ -12,10 +12,6 @@ import (
 // Slots is how many blueprints a player keeps.
 const Slots = 8
 
-// Blueprint is the brush that places the chosen blueprint. It is not a
-// size in blocks.
-const Blueprint = 16
-
 // Shape is a blueprint ready to place: its blocks in a world of their own,
 // in chunk (0, 0, 0), and the box they fill there.
 type Shape struct {
@@ -127,13 +123,14 @@ func (s *Shape) cells(at [3]int, turn int) []cell {
 	return out
 }
 
-// firm reports whether the shape's block at a place stops a body.
-func (s *Shape) firm(from [3]int) bool { return s.w.Firm(from[0], from[1], from[2]) }
+// solid reports whether the shape's block at a place could stop a body: a
+// solid block, whole or in pieces, since a body meets pieces one by one.
+func (s *Shape) solid(from [3]int) bool { return s.w.At(from[0], from[1], from[2]).Solid() }
 
 // StampPlan works out a stamp of the shape at at, turned turn quarter
 // turns, as Stamp does it: the cells it fills, and the cells it would fill
 // but may not (not empty, not the player's to change, outside the world,
-// or a firm block in a body). The preview and the stamp both use it.
+// or a solid block in a body). The preview and the stamp both use it.
 func StampPlan(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut ...Box) (cells, barred [][3]int) {
 	for _, c := range s.cells(at, turn) {
 		if ok := stampable(w, s, c, may, keepOut); ok {
@@ -156,7 +153,7 @@ func stampable(w *world.World, s *Shape, c cell, may May, keepOut []Box) bool {
 	if b := s.w.At(c.from[0], c.from[1], c.from[2]); !Placeable(b) {
 		return false
 	}
-	if s.firm(c.from) {
+	if s.solid(c.from) {
 		for _, k := range keepOut {
 			if overlaps(k, x, y, z) {
 				return false
@@ -169,7 +166,7 @@ func stampable(w *world.World, s *Shape, c cell, may May, keepOut []Box) bool {
 // Stamp places a copy of the shape at at, turned turn quarter turns about
 // the vertical (see cells for where at is). Like Place it fills only empty
 // cells (air or water) that may be changed, and keeps the blocks already
-// there; a firm block is not placed into a keepOut box. Small cubes are
+// there; a solid block is not placed into a keepOut box. Small cubes are
 // turned with their block. It reports the chunks to draw again.
 func Stamp(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut ...Box) Edit {
 	turn = ((turn % 4) + 4) % 4
@@ -197,7 +194,7 @@ func Stamp(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut ...Bo
 }
 
 // InTheWay reports whether putting the shape back where it was taken from,
-// the chunk at chunk, would put a firm block in a keepOut box: a blueprint
+// the chunk at chunk, would put a solid block in a keepOut box: a blueprint
 // is not loaded into a body.
 func (s *Shape) InTheWay(chunk [3]int, keepOut ...Box) bool {
 	if s == nil {
@@ -210,7 +207,7 @@ func (s *Shape) InTheWay(chunk [3]int, keepOut ...Box) bool {
 	for y := s.Lo[1]; y < s.Hi[1]; y++ {
 		for z := s.Lo[2]; z < s.Hi[2]; z++ {
 			for x := s.Lo[0]; x < s.Hi[0]; x++ {
-				if !s.firm([3]int{x, y, z}) {
+				if !s.solid([3]int{x, y, z}) {
 					continue
 				}
 				for _, k := range keepOut {

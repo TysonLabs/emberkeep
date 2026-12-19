@@ -65,7 +65,7 @@ func (s *Server) saveBlueprint(p *player, slot int, name string) {
 // loadBlueprint puts a blueprint back in the player's workshop, in place
 // of what is built there, so it can be changed and saved again. It is done
 // only in the player's own workshop, from a filled slot, and not while a
-// firm block of it would be in the player's body.
+// solid block of it would be in the player's body.
 func (s *Server) loadBlueprint(p *player, slot int) {
 	if workshopOwner(p.in) != p.number || slot < 0 || slot >= build.Slots || p.shapes[slot] == nil {
 		return

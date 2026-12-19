@@ -255,11 +255,13 @@ func sorted(cells [][3]int) [][3]int {
 // TestThePreviewIsWhatChanges: for each brush, face and lean, the cells
 // the preview shows are the cells the edit then changes.
 func TestThePreviewIsWhatChanges(t *testing.T) {
-	for _, size := range []int{1, 2, 4} {
+	// The player stands 7.5 blocks from the pillar: an 8 block brush would
+	// reach her, so sizes go to 6 here.
+	for _, size := range []int{1, 2, 3, 4, 6} {
 		for _, kind := range []buildEdit{buildPlace, buildBreak} {
 			for _, lean := range []float64{0.2, 0.7} {
 				g, ground := buildGame(t)
-				g.brush = size
+				g.brush = size * build.Tiny
 				// A pillar to aim at from every side.
 				p := [3]int{ground[0], ground[1], ground[2]}
 				for dy := 0; dy < 6; dy++ {
@@ -306,7 +308,7 @@ func TestThePreviewIsWhatChanges(t *testing.T) {
 
 func TestThePreviewShowsWhatIsRefusedInOrange(t *testing.T) {
 	g, ground := buildGame(t)
-	g.brush = 2
+	g.brush = 2 * build.Tiny
 	// Into the player's own body: the place is refused, and does nothing.
 	feet := [3]int{int(math.Floor(g.player.Pos[0])), ground[1], int(math.Floor(g.player.Pos[2]))}
 	g.target = aimDown(feet)
@@ -379,7 +381,7 @@ func TestAServerAgreesWithAnEditOffTheGrid(t *testing.T) {
 	}
 	g.hear(link.Events())
 	for _, size := range []int{2, 4} {
-		g.brush = size
+		g.brush = size * build.Tiny
 		g.target = aimDown(cell)
 		g.target.face.At[0] += 0.3 // lean to the high side on x
 		if e := g.edit(buildPlace); e.Changed == 0 {
@@ -402,7 +404,7 @@ func TestAServerAgreesWithAnEditOffTheGrid(t *testing.T) {
 // nothing gives none.
 func TestAnEditGivesItsFeedbackOnce(t *testing.T) {
 	g, ground := buildGame(t)
-	g.brush = 4
+	g.brush = 4 * build.Tiny
 	g.target = aimAt([3]int{ground[0], ground[1] - 1, ground[2]}, ground)
 	if e := g.edit(buildBreak); e.Changed == 0 || g.builds != 1 {
 		t.Fatalf("a break of %d blocks gave feedback %d times, want 1", e.Changed, g.builds)

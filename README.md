@@ -58,7 +58,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-export-models FOLDER` | Write the built-in characters as `.vox` files for a voxel editor, and exit |
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
-| `-brush N`, `-point X,Y` | With `-demo`: the brush size (1, 2 or 4, or 8 for the Tiny brush) and the point of the screen (from -1 to 1 each; `0,0` is the middle) the build preview shows |
+| `-brush N`, `-point X,Y` | With `-demo`: the brush size in blocks (1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8) and the point of the screen (from -1 to 1 each; `0,0` is the middle) the build preview shows |
 | `-pointer X,Y` | With `-screenshot -third`: the mouse is free, as while Left Alt is held, with the pointer at that pixel, to show a hovered slot of a bar |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
@@ -96,8 +96,9 @@ and your hexagon, and cross ponds on plank bridges.
 | Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it | Pick the block to place |
 | Click a slot of the build bar | Pick that block (third person, in build mode, while Left Alt frees the mouse) | |
-| R | Change the brush size: 2, 4, 1, Tiny, Blueprint | The same |
-| G | With the Blueprint brush: turn the blueprint a quarter turn | The same |
+| R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks | The same |
+| X | Show your blueprints in the build bar, or the blocks again | The same |
+| G | With the blueprints shown: turn the blueprint a quarter turn | The same |
 | B | Change between build mode and fighting mode | The same |
 | Tab | Open or close the Game Guide: where to go and what to do. Not during a Sparring run | The same |
 | Hold Left Alt | Free the mouse. Let go to capture it again | The same |
@@ -138,8 +139,9 @@ nothing in the world is aimed at. Let go of Alt to capture it again.
 | 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it |
 | Click a slot of the build bar | With the mouse free (hold Left Alt): pick that block. The click breaks and places nothing |
 | Click a skill on the fighting bar | With the mouse free (hold Left Alt): aim that skill, as its number key does. The click does not swing |
-| R | Change the brush size: 2, 4, 1, Tiny, Blueprint |
-| G | With the Blueprint brush: turn the blueprint a quarter turn |
+| R, T | Make the brush bigger (R) or smaller (T) |
+| X | Show your blueprints in the build bar, or the blocks again |
+| G | With the blueprints shown: turn the blueprint a quarter turn |
 | Hold C | Chip instead of breaking whole blocks |
 | Hold Left Alt | Free the mouse. Let go to capture it again |
 | B | Change between build mode and fighting mode. Going into either mode captures the mouse |
@@ -288,17 +290,21 @@ The sun does not move yet.
   blocks a place fills. What would be refused, because it is in someone's
   way, not on your land, or out of reach, shows in orange.
 - You can reach blocks up to 6 m from your eyes.
-- The brush is a cube of blocks. It starts at 2 blocks a side, which is 1 m.
-  Press R for 4 blocks, 1 block, the Tiny brush, and back to 2.
-- **The Tiny brush** places and breaks one small cube at a time: an eighth
-  of a block on each side, about 6 cm. Right mouse adds a small cube of the
-  chosen block on the face you aim at, and left mouse takes away the one
-  you aim at. You can build small cubes in the air, or add them to a block
-  that has lost some. A block holds small cubes of one kind only, so brick
-  cannot go into a stone block that has lost pieces: the preview shows
-  orange. A block that is filled up becomes a normal block again. A block
-  with fewer than half of its small cubes is passed through, so you walk
-  through small decorations.
+- The brush is a cube. It starts at 2 blocks a side, which is 1 m. Press R
+  for a bigger brush and T for a smaller one: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6
+  and 8 blocks a side. After 8 comes 1/8 again.
+- **The brushes under a block** (1/8, 1/4 and 1/2) build with small cubes:
+  an eighth of a block on each side, about 6 cm. The 1/8 brush places and
+  breaks one small cube, 1/4 a cube of 2 by 2 by 2 of them, and 1/2 a cube
+  of 4 by 4 by 4. Their cubes line up inside a block, so two side by side
+  never overlap. Right mouse adds a cube of the chosen block on the face
+  you aim at, and left mouse takes away the one you aim at. You can build
+  small cubes in the air, or add them to a block that has lost some. A
+  block holds small cubes of one kind only, so brick cannot go into a stone
+  block that has lost pieces: the preview shows orange. A block that is
+  filled up becomes a normal block again.
+- You stand on small cubes and bump into them, one by one: on chipped
+  ground you walk at the height of what is left.
 - A place grows out from the face you aim at. A break digs into the face
   from the block you aim at. Across the face the brush is centred on that
   block; for 2 and 4, it leans to the side of the block you aim at.
@@ -309,7 +315,7 @@ The sun does not move yet.
 - The build bar, at the bottom of the screen, holds planks, brick, stone,
   dirt, grass, sand, log and leaves. Each slot shows its key and its name,
   and the chosen block has a gold outline. The line above the slots shows
-  the brush size ("brush tiny" for the Tiny brush), or that you are chipping while C is held. Blocks are unlimited for now.
+  the brush size ("brush 1/8" to "brush 8") and **X blueprints**, or that you are chipping while C is held. Blocks are unlimited for now.
 - Building starts when the whole land has loaded, a second or two after
   the start.
 
@@ -367,10 +373,10 @@ game, and it is the way to the other places. Press Tab or Esc, or click
   are says "Here". Click a row to see what it is and what you can do.
 - The Guide opens at the row for where you are. Your body stays where it
   is while the Guide is open, and the mouse is free.
-- A **Go** button takes you to that place. From your land, it works only
-  beside your hearth: the Guide says "Stand beside your hearth to go."
-  From another place, go home first. The page of the place you are in has
-  **Go home**.
+- A **Go** button takes you to that place, from anywhere: from any spot on
+  your land, and straight from the training grounds to your workshop or
+  back. The page of the place you are in has **Go home**, which takes you
+  back to where you left your land.
 - Beside your hearth, in the training grounds and in your workshop, the
   **Tab Guide** hint shows above the action bar.
 - Dungeons are not built yet: the row says "Soon". Dungeons and other
@@ -383,15 +389,15 @@ game, and it is the way to the other places. Press Tab or Esc, or click
 Your workshop is a blank place of your own to build in. Nobody else is
 there, and nothing else happens there.
 
-1. Stand beside your own hearth and press Tab.
+1. Press Tab, anywhere.
 2. In the Game Guide, click **Your workshop**, then **Go to your workshop**.
 3. You arrive flying above a stone floor 16 m on each side. Lines of sand
    every 2 m help you measure. Fly with W, A, S and D. Press F to drop
    into your body, and F again to fly.
-4. Build as on your land, with every brush, the Tiny brush too. You can
+4. Build as on your land, with every brush, the 1/8 brush too. You can
    build anywhere above the floor, up to 16 m high. The floor and the sand
    rim outside it cannot be changed.
-5. Press Tab and click **Go home** to return to where you stood.
+5. Press Tab and click **Go home** to return to where you left your land.
 
 - The workshop is for building: B does not go to fighting mode there.
 - Your workshop is kept while the server runs, and you find it as you
@@ -410,17 +416,17 @@ it on your land as many times as you like.
    `-` or `_`. Click **Save to** (or press Enter). Saving to a filled slot
    puts the new blueprint in its place. With an empty workshop the button
    is **Empty slot**: it empties the slot.
-3. Go home. In build mode, press R until the bar shows **blueprint**. The
-   bar now shows your 8 blueprints by name. Pick one with 1 to 8 or the
-   mouse wheel.
+3. Go home. In build mode, press X. The bar now shows your 8 blueprints by
+   name. Pick one with 1 to 8, the mouse wheel, or a click on its slot
+   (hold Left Alt). Press X again, R or T to go back to the blocks.
 4. Aim at the ground. A ghost shows where the copy goes: the middle of its
    bottom sits on the block before the face you aim at. Press G to turn it
    a quarter turn.
 5. Right mouse places the copy. Like any place, it fills only empty
    cells on your own land, keeps the blocks already there, and puts no
    solid block where anyone stands. Small cubes are copied too, and turn
-   with their block; a block made from only a few small cubes does not stop
-   a body.
+   with their block. Nothing solid, not even one small cube, goes where
+   anyone stands.
 
 **To change a blueprint:** in your workshop, press Tab, click its slot, and
 click **Load**. It is put back in the workshop where you built it, in
@@ -441,13 +447,12 @@ be where you are: fly out of the way first.
 The training grounds are a small arena with a target dummy to practise
 on. They are the first place of the game that is not the land.
 
-1. Stand beside your own hearth, in the middle of your land. A game
-   starts there. The **Tab Guide** hint shows above the action bar.
-2. Press Tab. The Game Guide opens.
-3. Click **Training grounds**, then **Go to the training grounds**.
-4. Walk up to the dummy and hit it. Its health shows above it, and each
+1. Press Tab, anywhere. The Game Guide opens. (Beside your hearth, where a
+   game starts, the **Tab Guide** hint shows above the action bar.)
+2. Click **Training grounds**, then **Go to the training grounds**.
+3. Walk up to the dummy and hit it. Its health shows above it, and each
    hit shows the health it took.
-5. Press Tab and click **Go home** to return to where you stood.
+4. Press Tab and click **Go home** to return to where you left your land.
 
 - The dummy has 100 health. When a blow takes the last of it, the dummy
   is whole again.

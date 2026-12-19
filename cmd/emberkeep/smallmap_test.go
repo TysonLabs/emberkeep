@@ -37,14 +37,17 @@ func TestTheSmallMapIsTopRight(t *testing.T) {
 	}
 }
 
-func TestTheSmallMapShowsOnTheLandInFightingMode(t *testing.T) {
+func TestTheSmallMapShowsOnTheLandInBothModes(t *testing.T) {
 	g := &game{valley: new(world.World), mode: fighting, at: travel{realm: proto.Land}}
 	if !g.smallMapShown() {
 		t.Error("not shown on the land in fighting mode")
 	}
+	if g.mode = building; !g.smallMapShown() {
+		t.Error("not shown on the land in build mode")
+	}
 	for name, change := range map[string]func(g *game){
 		"the training grounds": func(g *game) { g.at.realm = proto.Grounds },
-		"build mode":           func(g *game) { g.mode = building },
+		"the workshop":         func(g *game) { g.at.realm = proto.Workshop },
 		"the game menu":        func(g *game) { g.menu.open = true },
 		"on the way":           func(g *game) { g.at.asked = 1 },
 		"arriving":             func(g *game) { g.at.arriving = 3 },
