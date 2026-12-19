@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.8.2",
+    "date": "2026-12-19",
+    "title": "Paint your own blocks!",
+    "new": [
+      "Paint your own blocks! Press Tab, open My Blocks and click Paint it. Use the pencil, fill, lines, boxes, mirror and fun stamps, with 32 colours, orange and red too.",
+      "Your painted blocks are on the build bar: in build mode, press [ or ] to find them. Your friends see them in your world.",
+      "Not sure what to build? The Game Guide's \"What should I do?\" page has ideas to try.",
+      "Your workshop has a toolbar: Undo, Redo, Save, Load, Mirror and Clear room.",
+      "In your workshop, select a box of blocks, then fill it, replace a block, or copy and paste it. Hide the top layers to build inside."
+    ],
+    "better": [
+      "Keep 100 blueprints, each with a picture. Rename or duplicate them.",
+      "When you place a blueprint, you see it in its real colours first. The arrow keys move it, and Ctrl+Z takes back the last one.",
+      "In your workshop, your first click places a block, and your room is saved."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: 0.8.2 does not play with 0.8.1 players or servers (protocol 10). Please update your server too. Worlds and blueprints from before still load. Each player can paint up to 100 blocks; only the painter can place their own blocks."
+  },
+  {
     "version": "0.8.1",
     "date": "2026-12-19",
     "title": "Build big, build tiny!",
