@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -42,6 +43,22 @@ func TestTheGuideUsesTheCurrentTravelAndBlueprintControls(t *testing.T) {
 	g.saveBlueprint(0, "Wall")
 	if !strings.Contains(g.said, "press X") || strings.Contains(g.said, "Blueprint brush") {
 		t.Errorf("saving a blueprint gives the old brush controls: %q", g.said)
+	}
+}
+
+func TestTheWorkshopGuideFitsTheSmallestWindow(t *testing.T) {
+	intro := guideIntro(guideWorkshop, proto.Workshop)
+	introHeight := float32(0)
+	if intro != "" {
+		// Even one line and the normal space below it is too tall; the real
+		// workshop introduction wraps to several lines at this width.
+		introHeight = float32(ui.Body) + 8 + 16
+	}
+	panelHeight := float32(ui.MinHeight - 48)
+	footerTop := panelHeight - codexEdge - float32(ui.Small)
+	goHomeBottom := float32(codexHead+16+44+shopTall+8+ui.ButtonHeight) + introHeight
+	if goHomeBottom > footerTop {
+		t.Errorf("the workshop's Go home button ends at %v, under the Guide footer at %v", goHomeBottom, footerTop)
 	}
 }
 

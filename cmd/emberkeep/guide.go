@@ -46,6 +46,17 @@ var guideText = [guideEntries]string{
 	guideDungeons: "Dungeons and other places away from your land will be here.",
 }
 
+// guideIntro gives the words below an entry's title. In the workshop the
+// blueprint panel needs the whole height of the Guide, including at the
+// smallest supported window; the entry's general words are for its page
+// before travelling there.
+func guideIntro(e guideEntry, realm int) string {
+	if e == guideWorkshop && realm == proto.Workshop {
+		return ""
+	}
+	return guideText[e]
+}
+
 // guide is the Guide's state: which entry is shown.
 type guide struct {
 	entry guideEntry
@@ -167,11 +178,13 @@ func (s *scene) drawGuide(g *game) {
 	y = top
 	k.Label(x, y, guideRows[e].name, ui.Dialog, ui.Display, ui.Gold)
 	y += 44
-	for _, line := range ui.Wrap(guideText[e], wide, func(t string) float32 { return k.Measure(t, ui.Body, ui.Plain) }) {
-		k.Label(x, y, line, ui.Body, ui.Plain, ui.Text)
-		y += float32(ui.Body) + 8
+	if intro := guideIntro(e, g.at.realm); intro != "" {
+		for _, line := range ui.Wrap(intro, wide, func(t string) float32 { return k.Measure(t, ui.Body, ui.Plain) }) {
+			k.Label(x, y, line, ui.Body, ui.Plain, ui.Text)
+			y += float32(ui.Body) + 8
+		}
+		y += 16
 	}
-	y += 16
 
 	// In the workshop its page leads with the blueprints: Save is the
 	// primary button, and Go home is a quiet one below them (#296).

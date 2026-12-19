@@ -1402,7 +1402,8 @@ and `travel.go`.
 - **Your workshop,** in the workshop: the blueprint panel (see "Game
   Guide" in "What is built today"), which was in the workshop's T menu.
   The panel comes first, so Save is the primary button; Go home is a
-  Quiet button below it (#296).
+  Quiet button below it (#296). In the workshop the page leaves out the
+  entry's words, so the panel and Go home fit in a 1024 by 600 window.
 - **Dungeons:** "Coming later." The Guide is the future home of dungeons
   and other content away from the open hex land.
 - **Prompt:** a "Tab" key cap with "Guide" beside the player's hearth, in
