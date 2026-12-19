@@ -151,15 +151,15 @@ func TestLeavingNeedsTheSecondChoice(t *testing.T) {
 
 func TestTheMenuFreesTheMouse(t *testing.T) {
 	g := fighter()
-	if !g.wantsMouse(true) {
+	if !g.wantsMouse(true, false) {
 		t.Fatal("the mouse is free in first person with the view toggled to it")
 	}
 	g.escape()
-	if g.wantsMouse(true) {
+	if g.wantsMouse(true, false) {
 		t.Error("the mouse turns the view behind the menu")
 	}
 	g.escape()
-	if !g.wantsMouse(true) {
+	if !g.wantsMouse(true, false) {
 		t.Error("closing the menu did not give the mouse back")
 	}
 }

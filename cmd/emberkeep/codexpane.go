@@ -199,6 +199,10 @@ func pageOf(e *codex.Entry) string {
 
 // showMenu opens what the -menu flag names, for a picture.
 func showMenu(g *game, what string) {
+	if what == "guide" {
+		g.toggleGuide() // the Game Guide, at the entry for where the player is
+		return
+	}
 	g.escape()
 	g.menu.age = menuFade // the picture shows the menu whole, not fading in
 	switch what {

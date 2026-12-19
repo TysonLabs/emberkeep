@@ -214,7 +214,7 @@ func TestTheMenuFadesOutAndTheGameHasItsInputBack(t *testing.T) {
 	if !g.changingMode {
 		t.Error("the key or click that closed the menu could also be a blow")
 	}
-	if g.wantsMouse(true) != true {
+	if g.wantsMouse(true, false) != true {
 		t.Error("the mouse is not given back while the menu fades out")
 	}
 	// The keys during the fade are the game's, not the menu's.
