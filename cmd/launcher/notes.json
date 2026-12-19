@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.8.1",
+    "date": "2026-12-19",
+    "title": "Build big, build tiny!",
+    "new": [
+      "Go to the training grounds or your workshop from anywhere: press Tab and pick a place. You don't have to walk to your hearth.",
+      "Go straight from the training grounds to your workshop, and back. Go home takes you back to where you left your land.",
+      "More brush sizes! Press R for a bigger brush and T for a smaller one: from 1/8 of a block all the way up to 8 blocks.",
+      "Press X to show your blueprints in the build bar. Pick one with 1 to 8 or the mouse wheel, and place it with the right mouse button.",
+      "Where the ground is chipped, you walk down in the dip. That counts for sword hits in the training grounds too."
+    ],
+    "better": [
+      "The small map stays at the top right in build mode too.",
+      "The game draws the land with fewer pieces, so it can run a little smoother."
+    ],
+    "fixed": [],
+    "grown_ups": "For grown-ups: 0.8.1 does not play with 0.8.0 players or servers (protocol 9). Please update your server too. R and T now change the brush size, and X shows your blueprints. The Tiny brush is now the 1/8 brush."
+  },
+  {
     "version": "0.8.0",
     "date": "2026-12-18",
     "title": "Your own workshop!",
