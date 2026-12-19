@@ -170,9 +170,9 @@ The world is one file, `world.emberkeep`, in the server's folder.
 - A save is written under another name and put in place in one step. A
   power cut during a save leaves the file that was there.
 - The file from the save before is kept as `world.emberkeep.bak`.
-- It holds each player's blueprints, with their names, and what each
-  player has built in their workshop. The file is form 3. This server
-  reads forms 1, 2 and 3. An older server cannot read a newer form, so do
+- It holds each player's blueprints, with their names, what each player
+  has built in their workshop, and each player's own painted blocks (My
+  Blocks). The file is form 4. This server reads forms 1 to 4. An older server cannot read a newer form, so do
   not go back to one with a world that was saved by this version.
 - **To back up:** copy `world.emberkeep` anywhere, at any time.
 - **To go back:** stop the server, put a copy in place of

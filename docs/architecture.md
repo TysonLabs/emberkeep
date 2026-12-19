@@ -547,7 +547,8 @@ In the client:
 ## Custom blocks (My Blocks, #297)
 
 Each player can paint up to 100 blocks of their own. This section is the
-storage under them; painting and sending the pictures come later.
+storage and the server; the game's painter is described in
+[ui.md](ui.md).
 
 - `world.BlockID` is 16 bits. IDs below 256 are built-in block types.
   Player o's slot s is `world.CustomBase + o*100 + s` (`world.Custom`),
@@ -562,7 +563,24 @@ storage under them; painting and sending the pictures come later.
   more memory until custom blocks are placed.
 - Chunk bytes are form 2: each run's block is a uvarint. Form 1 (one byte
   a block) still loads, so saves and blueprints from before keep working.
-  The `Place` and `PlacePiece` messages send the block as a uvarint too.
+  The `Place`, `PlacePiece`, `FillBox` and `ReplaceBox` messages send
+  blocks as uvarints too.
+- A painted block is a `myblock.Block` (`internal/myblock`): a name, a
+  16 by 16 or 32 by 32 picture of colours from `myblock.Palette` (one
+  byte a pixel), one face for all sides or a top, a side and a bottom,
+  and a finish (matte, speckled, outlined). `Block.Tile` paints a face as
+  a 32 by 32 tile; a finish is applied then, not stored.
+- The server keeps each player's blocks (`internal/server/myblocks.go`).
+  `PaintBlock` keeps one in a slot and `ForgetBlock` empties a slot, from
+  any world. Each change is told to every player as `MyBlock`, and a
+  player who joins is told every player's blocks, so everyone sees the
+  same blocks. The picture is checked (`Block.Check`) and the name is
+  cleaned as a blueprint's is.
+- A custom block may be placed (`Place`, `PlacePiece`, `FillBox`, the
+  `To` of `ReplaceBox`) only by its owner, and only while its slot is
+  painted. A forgotten block's placed copies stay and look unpainted.
+  A blueprint holds the IDs, so a stamped copy keeps the blocks' look.
+- The saved world keeps each player's blocks (form 4).
 
 ## Light and ground cover
 
@@ -734,10 +752,11 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   the land or their workshop. After a stamp the server sends the asker
   every chunk the stamp's box touches, so a game that stamped its own copy
   first is put right. A player is told their blueprints when they join.
-- The saved world is form 3: each player's record has their blueprints
+- The saved world is form 4: each player's record has their blueprints
   (slot, name, bytes), then their workshop's build: its length, 0 for an
-  empty or unvisited room, then the room's chunk bytes. Form 2 loads with
-  empty workshops, and form 1 with no blueprints.
+  empty or unvisited room, then the room's chunk bytes, then their own
+  blocks (see "Custom blocks"). Form 3 loads with no own blocks, form 2
+  with empty workshops, and form 1 with no blueprints.
 
 ## The world as hexagons
 
