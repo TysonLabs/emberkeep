@@ -47,7 +47,7 @@ type painter struct {
 	colour byte
 	name   ui.Field
 	// initialName is the name the slot opened with. copied is true when
-	// Copy to new put a block in an empty slot: even before another edit,
+	// Make a copy put a block in an empty slot: even before another edit,
 	// closing would lose that unsaved copy.
 	initialName string
 	copied      bool
@@ -186,7 +186,7 @@ func (s *scene) drawPainter(g *game, p ui.Rect) {
 	k.Label(p.X+codexEdge, p.Y+22, "PAINT A BLOCK", ui.Title, ui.Display, ui.Gold)
 	cancel := "Cancel"
 	if pt.asking == "leave" {
-		cancel = "Leave? Not saved"
+		cancel = "Leave without saving?"
 	}
 	cw := k.Measure(cancel, ui.Body, ui.Strong) + 8*ui.Grid
 	save := ui.Rect{X: p.X + p.W - codexEdge - 112, Y: p.Y + 22, W: 112, H: 36}
@@ -207,7 +207,7 @@ func (s *scene) drawPainter(g *game, p ui.Rect) {
 	s.drawCanvas(g, f.canvas)
 	s.drawPaintTools(g, f.mid, parts)
 	s.drawPaintSide(g, f.right, parts)
-	k.Label(f.canvas.X, f.canvas.Y+f.canvas.H+10, "Ctrl+Z undo   Ctrl+Y redo   Esc leaves", ui.Small, ui.Plain, ui.TextDim)
+	k.Label(f.canvas.X, f.canvas.Y+f.canvas.H+10, "Ctrl+Z undo   Ctrl+Y redo   Esc goes back", ui.Small, ui.Plain, ui.TextDim)
 }
 
 // drawCanvas draws the face being painted, large, and paints with the
@@ -304,7 +304,7 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect, parts bool) {
 	}
 	y += 4*(paintToolH+6) + 6
 
-	label("Stamps, in the chosen colour")
+	label("Stamps")
 	x := r.X
 	for i, name := range myblock.PatternNames {
 		if x+k.ChipWidth(name) > r.X+r.W {
@@ -324,7 +324,7 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect, parts bool) {
 		rl.DrawTexturePro(s.atlas, tileSource(b), s.screen(box), rl.NewVector2(0, 0), 0, rl.White)
 		if over {
 			k.Box(box, clear, ui.Gold, 2)
-			k.ShowTooltip(box, title(b.String()), "Paint this face from it")
+			k.ShowTooltip(box, title(b.String()), "Start with this block")
 		}
 		if used {
 			c.StartFrom(atlas.TilePixels(s.painted, b.Tile(world.Face(min(c.Face, 2)))))
@@ -333,9 +333,9 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect, parts bool) {
 	}
 	y += paintSwatch + 12
 
-	label("Finish")
+	label("Look")
 	x = r.X
-	for i, name := range []string{"Matte", "Speckled", "Outlined"} {
+	for i, name := range []string{"Plain", "Speckled", "Outlined"} {
 		if k.ChipButton(x, y, name, parts, c.Finish == myblock.Finish(i)) {
 			if c.Finish != myblock.Finish(i) {
 				c.SetFinish(myblock.Finish(i))
@@ -346,7 +346,7 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect, parts bool) {
 	}
 	y += 6*ui.Grid + 12
 
-	label("Canvas")
+	label("Size")
 	x = r.X
 	if k.ChipButton(x, y, "16 × 16", parts, c.Size == myblock.Small) && c.Size != myblock.Small {
 		if pt.asking == "down" {
@@ -362,7 +362,7 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect, parts bool) {
 		pt.acted()
 	}
 	if pt.asking == "down" {
-		k.Label(r.X, y+6*ui.Grid+4, "Click 16 × 16 again: fine detail is lost", ui.Small, ui.Plain, ui.Text)
+		k.Label(r.X, y+6*ui.Grid+4, "Click 16 × 16 again. Some detail will go away.", ui.Small, ui.Plain, ui.Text)
 	}
 }
 
@@ -410,7 +410,7 @@ func (s *scene) drawPaintSide(g *game, r ui.Rect, parts bool) {
 		pt.acted()
 	}
 	fy += 6*ui.Grid + 6
-	if k.ChipButton(fx, fy, "Top and bottom", parts, !c.Same) {
+	if k.ChipButton(fx, fy, "Different faces", parts, !c.Same) {
 		c.SetSame(false)
 		pt.acted()
 	}
@@ -581,14 +581,19 @@ func (s *scene) drawMyBlocks(g *game, x, y, wide float32) {
 		return
 	}
 	by += ui.ButtonHeight + barGap
-	if k.Button(ui.Rect{X: bx, Y: by, W: bw, H: ui.ButtonHeight}, "Copy to new", ui.Quiet, chosen != nil) {
+	if k.Button(ui.Rect{X: bx, Y: by, W: bw, H: ui.ButtonHeight}, "Make a copy", ui.Quiet, chosen != nil) {
 		g.copyToNew(g.myPage.chosen)
 		return
 	}
 	by += ui.ButtonHeight + barGap
 	forget, kind := "Forget", ui.Quiet
 	if g.myPage.asking {
-		forget, kind = "Forget it?", ui.Destructive
+		forget, kind = "Forget it", ui.Destructive
+	}
+	if g.myPage.asking && chosen != nil {
+		// Design's question (#297): placed copies turn blank. Whether one is
+		// placed is the server's to know, so it is always said.
+		k.Lines(bx, by+ui.ButtonHeight+barGap, bw, forgetQuestion(chosen.Name), ui.Small, ui.Plain, ui.Text)
 	}
 	if k.Button(ui.Rect{X: bx, Y: by, W: bw, H: ui.ButtonHeight}, forget, kind, chosen != nil) {
 		if g.myPage.asking {
@@ -613,4 +618,9 @@ func (pt *painter) keys(ctrl, z, y bool) {
 		pt.canvas.Redo()
 		pt.acted()
 	}
+}
+
+// forgetQuestion is what Forget asks on its first click.
+func forgetQuestion(name string) string {
+	return "Forget " + name + "? Blocks already placed in the world will turn blank."
 }

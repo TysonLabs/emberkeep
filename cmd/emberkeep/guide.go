@@ -55,7 +55,7 @@ var guideText = [guideEntries]string{
 		"and save it as a blueprint. On your land, press X to show your blueprints and place copies.",
 	guideBlueprints: "Your saved builds, up to 100. Choose one to rename it, copy it or delete it. " +
 		"To place a copy, press X in build mode and right-click.",
-	guideMyBlocks:  "Paint your own blocks, then build with them. In build mode, press ] to find them on the build bar.",
+	guideMyBlocks:  "Paint your own blocks, then build with them! In build mode, press [ or ] to find them on the build bar.",
 	guideCreatures: "Make your own creatures: shape them, paint them and name them. Coming soon.",
 	guideIdeas:     "",
 	guideDungeons:  "Dungeons and other places away from your land will be here.",
