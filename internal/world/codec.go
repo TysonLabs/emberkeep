@@ -15,16 +15,19 @@ import (
 // The form is:
 //
 //	1 byte    the version of the form, chunkForm
-//	runs      the blocks in the order they are stored, as runs: one byte for
-//	          the block, then how many in a row as a uvarint. The runs add
-//	          up to exactly ChunkSize³ blocks.
+//	runs      the blocks in the order they are stored, as runs: the block
+//	          as a uvarint, then how many in a row as a uvarint. The runs
+//	          add up to exactly ChunkSize³ blocks.
 //	uvarint   how many blocks have lost pieces
 //	parts     for each, in the order of the blocks: its place among the
 //	          blocks as two bytes, low byte first, then the pieces that are
 //	          left as Parts³/8 bytes.
 
-// chunkForm is the version of the form a chunk is written in.
-const chunkForm = 1
+// chunkForm is the version of the form a chunk is written in. Form 2
+// (#297) writes a block as a uvarint, for the custom blocks' IDs; form 1
+// wrote it as one byte, and is still read, from saves and blueprints made
+// before.
+const chunkForm = 2
 
 const (
 	chunkBlocks = ChunkSize * ChunkSize * ChunkSize
@@ -74,17 +77,17 @@ func (w *World) AppendChunk(dst []byte, cx, cy, cz int) []byte {
 	dst = append(dst, chunkForm)
 	i, in := chunkAt(cx, cy, cz)
 	if !in || w.chunks[i] == nil {
-		dst = append(dst, byte(Air))
+		dst = binary.AppendUvarint(dst, uint64(Air))
 		dst = binary.AppendUvarint(dst, chunkBlocks)
 		return append(dst, 0)
 	}
-	blocks := &w.chunks[i].blocks
+	c := w.chunks[i]
 	for at := 0; at < chunkBlocks; {
-		run := 1
-		for at+run < chunkBlocks && blocks[at+run] == blocks[at] {
+		run, b := 1, c.get(at)
+		for at+run < chunkBlocks && c.get(at+run) == b {
 			run++
 		}
-		dst = append(dst, byte(blocks[at]))
+		dst = binary.AppendUvarint(dst, uint64(b))
 		dst = binary.AppendUvarint(dst, uint64(run))
 		at += run
 	}
@@ -115,9 +118,10 @@ func (w *World) LoadChunk(cx, cy, cz int, data []byte) error {
 	if !in {
 		return badChunk("chunk (%d, %d, %d) is outside the world", cx, cy, cz)
 	}
-	if len(data) < 1 || data[0] != chunkForm {
-		return badChunk("it is not in form %d", chunkForm)
+	if len(data) < 1 || data[0] < 1 || data[0] > chunkForm {
+		return badChunk("it is not in form 1 to %d", chunkForm)
 	}
+	form := data[0]
 	data = data[1:]
 	next := new(Chunk)
 	air := true
@@ -125,19 +129,25 @@ func (w *World) LoadChunk(cx, cy, cz int, data []byte) error {
 		if len(data) < 2 {
 			return badChunk("the blocks end early, at %d of %d", at, chunkBlocks)
 		}
-		b := BlockID(data[0])
-		run, n := binary.Uvarint(data[1:])
+		id, size := uint64(data[0]), 1
+		if form >= 2 {
+			if id, size = binary.Uvarint(data); size <= 0 || id > uint64(^BlockID(0)) {
+				return badChunk("a block at %d is not a number", at)
+			}
+		}
+		b := BlockID(id)
+		run, n := binary.Uvarint(data[size:])
 		if n <= 0 || run == 0 || run > uint64(chunkBlocks-at) {
 			return badChunk("a run of blocks at %d has a wrong length", at)
 		}
 		if !b.Known() {
 			return badChunk("there is no block %d", b)
 		}
-		data = data[1+n:]
+		data = data[size+n:]
 		if b != Air {
 			air = false
 			for j := at; j < at+int(run); j++ {
-				next.blocks[j] = b
+				next.put(j, b)
 			}
 		}
 		at += int(run)
@@ -159,7 +169,7 @@ func (w *World) LoadChunk(cx, cy, cz int, data []byte) error {
 			return badChunk("the blocks that have lost pieces are out of order")
 		}
 		last = at
-		if !next.blocks[at].Opaque() {
+		if !next.get(at).Opaque() {
 			return badChunk("a block that cannot lose pieces has lost some")
 		}
 		p := new(Part)

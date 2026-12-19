@@ -35,7 +35,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | Path | Contents |
 |---|---|
 | `cmd/emberkeep` | The game client |
-| `internal/world` | Block types, the block registry, chunks, the fixed-size world that holds them, and chunk ordering by distance. Shared by client and server. A chunk can be written as bytes and read back (`AppendChunk`, `LoadChunk`), for sending to a player and for saving; every length is checked on the way in |
+| `internal/world` | Block types (16-bit IDs, with each player's custom blocks from 256: `custom.go`), the block registry, chunks, the fixed-size world that holds them, and chunk ordering by distance. Shared by client and server. A chunk can be written as bytes and read back (`AppendChunk`, `LoadChunk`), for sending to a player and for saving; every length is checked on the way in |
 | `internal/worldgen` | Generates the land: which hexagons exist and whose they are, terrain, ponds, trees, roads and hearths |
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
@@ -534,12 +534,35 @@ In the client:
     the mipmap level itself and stops at `atlas.MaxMipLevel`, where each tile
     is one pixel.
 - Unused cells of the atlas are a muted ground colour.
+- The atlas is 74 tiles a side (2368 pixels): the built-in tiles, then
+  three for each custom block (My Blocks, #297), which show a pale canvas
+  until painted. See "Custom blocks".
 - Distant blocks fade into the sky colour. The fade starts 45 m away and
   never fully hides the far mountains. With the camera under water the fog is
   blue and hides everything past 28 m, and the view has a blue tint.
 - The water surface is not drawn from below.
 - A block ID with no definition is drawn solid with a magenta checker, so bad
   data is visible.
+
+## Custom blocks (My Blocks, #297)
+
+Each player can paint up to 100 blocks of their own. This section is the
+storage under them; painting and sending the pictures come later.
+
+- `world.BlockID` is 16 bits. IDs below 256 are built-in block types.
+  Player o's slot s is `world.CustomBase + o*100 + s` (`world.Custom`),
+  for players 0 to 17 (`world.CustomOwners`, kept equal to
+  `worldgen.MaxPlayers` by a test). Every game and server works the IDs
+  out the same way, so no table is sent.
+- Each custom block has three atlas tiles (top, side, bottom) after the
+  built-in tiles, at fixed places (`BlockID.CustomTiles`). A custom block
+  is solid and opaque.
+- A chunk still keeps one byte a block. A custom block is stored as the
+  byte 0xFF, with its ID in a small map on the chunk, so the world uses no
+  more memory until custom blocks are placed.
+- Chunk bytes are form 2: each run's block is a uvarint. Form 1 (one byte
+  a block) still loads, so saves and blueprints from before keep working.
+  The `Place` and `PlacePiece` messages send the block as a uvarint too.
 
 ## Light and ground cover
 

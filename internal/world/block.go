@@ -5,8 +5,10 @@ package world
 // BlocksPerMetre is the world scale: one block is 0.5 m.
 const BlocksPerMetre = 2
 
-// BlockID identifies a block type. The zero value is Air.
-type BlockID uint8
+// BlockID identifies a block type. The zero value is Air. Built-in types
+// are below CustomBase; a player's own blocks (My Blocks, #297) are from
+// it up (custom.go).
+type BlockID uint16
 
 // Block types. New types are added at the end so stored IDs stay stable.
 const (
@@ -34,8 +36,10 @@ const (
 	FaceBottom
 )
 
-// Tile identifies one 32×32 texture in the block atlas.
-type Tile uint8
+// Tile identifies one 32×32 texture in the block atlas. The built-in
+// tiles are below TileCount; each custom block has three after them
+// (custom.go).
+type Tile uint16
 
 // Atlas tiles. TileMissing marks a block type that has no definition, so a bad
 // ID shows up on screen instead of vanishing.
@@ -87,13 +91,14 @@ var blocks = [blockCount]blockInfo{
 	Brick:  {name: "brick", solid: true, opaque: true, tiles: uniform(TileBrick)},
 }
 
-// Known reports whether b is a defined block type.
-func (b BlockID) Known() bool { return b < blockCount }
+// Known reports whether b is a defined block type: a built-in one, or an
+// ID in the custom range (whether a player has painted it or not).
+func (b BlockID) Known() bool { return b < blockCount || b.custom() }
 
 // Solid reports whether the block fills its cell, so nothing can move through
 // it. Water is not solid. An unknown ID counts as solid.
 func (b BlockID) Solid() bool {
-	if !b.Known() {
+	if !b.Known() || b.custom() {
 		return true
 	}
 	return blocks[b].solid
@@ -103,7 +108,7 @@ func (b BlockID) Solid() bool {
 // are not opaque. An unknown ID counts as opaque, so it is drawn as a full
 // block and not skipped.
 func (b BlockID) Opaque() bool {
-	if !b.Known() {
+	if !b.Known() || b.custom() {
 		return true
 	}
 	return blocks[b].opaque
@@ -114,6 +119,9 @@ func (b BlockID) Opaque() bool {
 func (b BlockID) Tile(f Face) Tile {
 	if !b.Known() || f > FaceBottom {
 		return TileMissing
+	}
+	if b.custom() {
+		return customTile(b, f)
 	}
 	return blocks[b].tiles[f]
 }
@@ -126,6 +134,9 @@ func (b BlockID) Tile(f Face) Tile {
 func (b BlockID) Exposed() Tile {
 	if !b.Known() {
 		return TileMissing
+	}
+	if b.custom() {
+		return customTile(b, FaceSide) // inside, a custom block looks like its side
 	}
 	if t := blocks[b].exposed; t != 0 {
 		return t
@@ -151,6 +162,9 @@ func (t Tile) MadeFrom() (Tile, bool) {
 func (b BlockID) String() string {
 	if !b.Known() {
 		return "unknown"
+	}
+	if b.custom() {
+		return "my block"
 	}
 	return blocks[b].name
 }

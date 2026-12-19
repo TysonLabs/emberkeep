@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -42,6 +43,12 @@ func messages() []any {
 		proto.Stamp{Slot: 2, At: [3]int{1120, 40, -3}, Turn: 3},
 		proto.Blueprint{Slot: 1, Name: "Gate", Data: []byte{1, 0, 128, 128, 2, 0}},
 		proto.Blueprint{Slot: 0, Data: []byte{}},
+		proto.PaintBlock{Slot: 99, Block: myblock.Block{Name: "Lava", Size: myblock.Large, Finish: myblock.Outlined, Pixels: bytes.Repeat([]byte{myblock.Orange}, 3*32*32)}},
+		proto.PaintBlock{Slot: 0, Block: myblock.Block{Size: myblock.Small, Same: true, Pixels: make([]byte, 16*16)}},
+		proto.ForgetBlock{Slot: 4},
+		proto.MyBlock{Who: 3, Slot: 7, Block: myblock.Block{Name: "Stripes", Size: myblock.Small, Same: true, Finish: myblock.Speckled, Pixels: bytes.Repeat([]byte{myblock.Red, myblock.White}, 128)}},
+		proto.MyBlock{Who: 3, Slot: 8},
+		proto.Place{Cell: [3]int{1, 2, 3}, Size: 1, Block: world.CustomBase + 1799},
 		proto.Chip{From: [3]float64{1.5, -2.25, 3}, Dir: [3]float64{0, -1, 0}, Reach: 10, Radius: 0.45},
 		proto.Chip{From: [3]float64{math.Inf(1), 0, 0}, Reach: math.MaxFloat64},
 		proto.Moved{Pos: [3]float64{1120.5, 33, 823.29}, Yaw: -3.1},

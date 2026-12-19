@@ -8,7 +8,10 @@
 // bytes, for a network.
 package proto
 
-import "github.com/TysonLabs/emberkeep/internal/world"
+import (
+	"github.com/TysonLabs/emberkeep/internal/myblock"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
 
 // Version is the version of these messages. A client and a server must
 // have the same one. Version 5 (#204, #203, #202) added Seed to Strike and
@@ -23,7 +26,8 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // DeleteBlueprint: saving an empty workshop no longer empties a slot, and
 // EditStep, Undo and Redo for the workshop, RenameBlueprint and
 // DuplicateBlueprint, ClearRoom and MirrorRoom, and 100 blueprint slots
-// instead of 8.
+// instead of 8. It also has 16-bit blocks, each player's own blocks
+// (#297): PaintBlock, ForgetBlock and MyBlock.
 const Version = 10
 
 const (
@@ -88,6 +92,21 @@ type BreakPiece struct {
 type SaveBlueprint struct {
 	Slot int
 	Name string
+}
+
+// PaintBlock asks to keep Block as the player's own block in Slot, 0 to
+// world.CustomSlots-1, in place of the one there (#297). It may be asked
+// from any world. The block's name is as a player's name is (MaxName),
+// and its picture must pass myblock.Block.Check.
+type PaintBlock struct {
+	Slot  int
+	Block myblock.Block
+}
+
+// ForgetBlock asks to empty the player's own block slot Slot (#297).
+// Blocks of it already placed stay, and look like an unpainted block.
+type ForgetBlock struct {
+	Slot int
 }
 
 // LoadBlueprint asks to put the blueprint in Slot back in the player's
@@ -269,6 +288,8 @@ func (RenameBlueprint) request()    {}
 func (DuplicateBlueprint) request() {}
 func (ClearRoom) request()          {}
 func (MirrorRoom) request()         {}
+func (PaintBlock) request()         {}
+func (ForgetBlock) request()        {}
 func (Undo) request()               {}
 func (Redo) request()               {}
 func (Stamp) request()              {}
@@ -379,6 +400,17 @@ type Blueprint struct {
 	Slot int
 	Name string // empty for an empty slot
 	Data []byte
+}
+
+// MyBlock tells a player what player Who's own block in Slot is now
+// (#297): world.Custom(Who-1, Slot) gives its block ID. A Block of size 0
+// is an empty slot. Every player is told every block when they join, and
+// every player is told a slot again when it changes, so all see the same
+// blocks.
+type MyBlock struct {
+	Who   int
+	Slot  int
+	Block myblock.Block
 }
 
 // Entered says that the player is now in another world of the server.
@@ -615,6 +647,7 @@ func (Dodged) event()        {}
 func (Embers) event()        {}
 func (Entered) event()       {}
 func (Blueprint) event()     {}
+func (MyBlock) event()       {}
 func (Welcome) event()       {}
 func (Chunk) event()         {}
 func (Player) event()        {}
