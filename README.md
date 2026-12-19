@@ -463,14 +463,19 @@ it on your land as many times as you like.
    turn the page. Pick one with 1 to 8, the mouse wheel (it goes through
    all 100), or a click on its slot (hold Left Alt). Press X again, R or
    T to go back to the blocks.
-4. Aim at the ground. A ghost shows where the copy goes: the middle of its
-   bottom sits on the block before the face you aim at. Press G to turn it
-   a quarter turn.
+4. Aim at the ground. A see-through ghost of the copy, in its own colours,
+   shows where it goes: the middle of its bottom sits on the block before
+   the face you aim at. Press G to turn it a quarter turn. The **arrow
+   keys** move it one block at a time, away, back, left or right as you
+   look; **Page Up** and **Page Down** move it up and down.
 5. Right mouse places the copy. Like any place, it fills only empty
    cells on your own land, keeps the blocks already there, and puts no
    solid block where anyone stands. Small cubes are copied too, and turn
    with their block. Nothing solid, not even one small cube, goes where
    anyone stands.
+6. Placed it in the wrong spot? Press **Ctrl+Z** to take back the last
+   copy you placed on your land. This works once, for the last copy, and
+   keeps any block you changed since.
 
 **To change a blueprint:** in your workshop, press Tab, click its slot, and
 click **Load**. It is put back in the workshop where you built it, in
