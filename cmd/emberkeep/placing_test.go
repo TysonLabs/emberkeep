@@ -83,3 +83,19 @@ func TestTheGhostHoldsOnlyTheCellsThePlaceFills(t *testing.T) {
 		}
 	}
 }
+
+func TestTheGhostCacheChangesWhenItsCellsChange(t *testing.T) {
+	shape := new(build.Shape)
+	first := &copyGhost{shape: shape, at: [3]int{40, 40, 40}, cells: [][3]int{{39, 40, 40}}}
+	cached := ghost{
+		key:   ghostKey{first.shape, first.at, first.turn, len(first.cells)},
+		cells: append([][3]int(nil), first.cells...),
+	}
+	if !cached.matches(first) {
+		t.Fatal("the unchanged ghost did not use its cache")
+	}
+	second := &copyGhost{shape: shape, at: first.at, cells: [][3]int{{41, 40, 40}}}
+	if cached.matches(second) {
+		t.Error("a ghost with different filled cells used the old mesh")
+	}
+}

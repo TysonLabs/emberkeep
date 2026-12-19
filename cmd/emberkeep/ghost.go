@@ -1,6 +1,8 @@
 package main
 
 import (
+	"slices"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
@@ -38,8 +40,17 @@ type ghostKey struct {
 // touches.
 type ghost struct {
 	key    ghostKey
+	cells  [][3]int
 	meshes []rl.Mesh
 	at     []rl.Matrix
+}
+
+// matches reports whether the cached mesh has exactly the cells the next
+// preview fills. Another player's edits can change those cells without
+// changing their count.
+func (g *ghost) matches(c *copyGhost) bool {
+	key := ghostKey{c.shape, c.at, c.turn, len(c.cells)}
+	return key == g.key && slices.Equal(c.cells, g.cells)
 }
 
 // ghostWorld gives the blocks of a copy that a place would put down: the
@@ -87,9 +98,10 @@ func (s *scene) drawGhost(c *copyGhost) {
 		return // the plain shader the thumbnails use draws the ghost too
 	}
 	key := ghostKey{c.shape, c.at, c.turn, len(c.cells)}
-	if key != s.ghost.key {
+	if !s.ghost.matches(c) {
 		s.freeGhost()
 		s.ghost.key = key
+		s.ghost.cells = slices.Clone(c.cells)
 		w, chunks := ghostWorld(c)
 		for _, ch := range chunks {
 			m := mesh.Build(w, ch[0], ch[1], ch[2])

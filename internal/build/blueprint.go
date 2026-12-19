@@ -229,10 +229,26 @@ func (s *Shape) InTheWay(chunk [3]int, keepOut ...Box) bool {
 
 // Placed is what a stamp put in a world, to take it back (#296: undo the
 // last placed copy): the cells it filled, what each held before (air or
-// water), and the block put there.
+// water), and the block and pieces put there.
 type Placed struct {
-	Cells    [][3]int
-	Was, Now []world.BlockID
+	Cells     [][3]int
+	Was, Now  []world.BlockID
+	NowPieces []*world.Part
+}
+
+func clonePart(p *world.Part) *world.Part {
+	if p == nil {
+		return nil
+	}
+	q := *p
+	return &q
+}
+
+func samePart(a, b *world.Part) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return *a == *b
 }
 
 // StampPlaced is Stamp, and also gives what it placed.
@@ -247,6 +263,7 @@ func StampPlaced(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut
 	for i, c := range cells {
 		if now := w.At(c[0], c[1], c[2]); now != was[i] {
 			p.Cells, p.Was, p.Now = append(p.Cells, c), append(p.Was, was[i]), append(p.Now, now)
+			p.NowPieces = append(p.NowPieces, clonePart(w.PartAt(c[0], c[1], c[2])))
 		}
 	}
 	return e, p
@@ -259,7 +276,8 @@ func Unplace(w *world.World, p Placed, may May) Edit {
 	var changed [][3]int
 	for i, c := range p.Cells {
 		x, y, z := c[0], c[1], c[2]
-		if w.At(x, y, z) == p.Now[i] && may.allows(x, y, z) && w.Set(x, y, z, p.Was[i]) {
+		if w.At(x, y, z) == p.Now[i] && samePart(w.PartAt(x, y, z), p.NowPieces[i]) &&
+			may.allows(x, y, z) && w.Set(x, y, z, p.Was[i]) {
 			changed = append(changed, c)
 		}
 	}
