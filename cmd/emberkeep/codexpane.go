@@ -208,6 +208,9 @@ func showMenu(g *game, what string) {
 		g.toggleGuide() // the Game Guide, at the entry for where the player is
 		return
 	}
+	if what == "toolbar" {
+		return // no menu: with -workshop -demo, the workshop's toolbar and bar
+	}
 	g.escape()
 	g.menu.age = menuFade // the picture shows the menu whole, not fading in
 	switch what {

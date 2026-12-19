@@ -25,6 +25,13 @@ const (
 	line   = 4               // a lighter line on the floor every so many blocks: 2 m
 )
 
+// Lo and Hi are the room to build as a box: Lo its lowest corner, inside
+// it, and Hi the corner just past it.
+var (
+	Lo = [3]int{Min, Floor, Min}
+	Hi = [3]int{Min + Size, Floor + Height, Min + Size}
+)
+
 // Chunk is the chunk that is the room to build.
 var Chunk = [3]int{Min / world.ChunkSize, Floor / world.ChunkSize, Min / world.ChunkSize}
 

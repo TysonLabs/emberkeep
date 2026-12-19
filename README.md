@@ -404,7 +404,19 @@ there, and nothing else happens there.
    Ctrl+Shift+Z) to redo it. One click, or one held drag, is one step.
    Loading a blueprint is a step too. You can undo up to 64 steps. The
    steps are kept while the server runs.
-6. Press Tab and click **Go home** to return to where you left your land.
+6. The **toolbar** at the top of the screen works without the Game Guide.
+   Hold Left Alt and click:
+   - **Undo** and **Redo**.
+   - **Save** saves to the blueprint chosen in the build bar (press X to
+     choose). Over a filled blueprint it asks first: **Replace N?**
+   - **Save as new** saves to your first empty blueprint.
+   - **Load** puts the chosen blueprint in the room. Over a build it asks
+     first: **Replace build?**
+   - **Mirror X** and **Mirror Z** flip your build from side to side, or
+     from front to back.
+   - **Clear room** empties the room. It asks first: **Clear it all?**
+   Every button is one step you can undo.
+7. Press Tab and click **Go home** to return to where you left your land.
 
 - The workshop is for building: B does not go to fighting mode there, and
   the build bar does not show it.
