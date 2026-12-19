@@ -119,3 +119,92 @@ func MirrorBox(w *world.World, lo, hi [3]int, axis int) Edit {
 	}
 	return result(cells)
 }
+
+// FillBox fills the empty cells of the box (air or water) with whole
+// blocks of type b, a block a player may place. Blocks already there are
+// kept. It reports the chunks to draw again.
+func FillBox(w *world.World, lo, hi [3]int, b world.BlockID) Edit {
+	if !Placeable(b) {
+		return Edit{}
+	}
+	var changed [][3]int
+	for y := lo[1]; y < hi[1]; y++ {
+		for z := lo[2]; z < hi[2]; z++ {
+			for x := lo[0]; x < hi[0]; x++ {
+				if was := w.At(x, y, z); (was == world.Air || was == world.Water) && w.Set(x, y, z, b) {
+					changed = append(changed, [3]int{x, y, z})
+				}
+			}
+		}
+	}
+	return result(changed)
+}
+
+// ReplaceBox makes every block of type from in the box a block of type
+// to, a block a player may place, keeping its small cubes. Air is not
+// replaced: that is FillBox. It reports the chunks to draw again.
+func ReplaceBox(w *world.World, lo, hi [3]int, from, to world.BlockID) Edit {
+	if from == world.Air || from == to || !from.Known() || !Placeable(to) {
+		return Edit{}
+	}
+	var changed [][3]int
+	for y := lo[1]; y < hi[1]; y++ {
+		for z := lo[2]; z < hi[2]; z++ {
+			for x := lo[0]; x < hi[0]; x++ {
+				if w.At(x, y, z) != from {
+					continue
+				}
+				has := func(sx, sy, sz int) bool { return true }
+				if part := w.PartAt(x, y, z); part != nil {
+					has = part.Has
+				}
+				if w.PutPieces(x, y, z, to, has) {
+					changed = append(changed, [3]int{x, y, z})
+				}
+			}
+		}
+	}
+	return result(changed)
+}
+
+// Clipboard is the blueprint slot that means a player's copy of a box
+// (#296), for Stamp: the copy is pasted like a blueprint.
+const Clipboard = -1
+
+// TakeBox gives the blocks of a box inside one chunk of a world as a
+// blueprint: the chunk's bytes with everything outside the box taken away,
+// or nil when the box holds nothing.
+func TakeBox(w *world.World, chunk, lo, hi [3]int) []byte {
+	data := TakeBlueprint(w, chunk)
+	if data == nil {
+		return nil
+	}
+	t := new(world.World)
+	if t.LoadChunk(chunk[0], chunk[1], chunk[2], data) != nil {
+		return nil
+	}
+	base := [3]int{chunk[0] * world.ChunkSize, chunk[1] * world.ChunkSize, chunk[2] * world.ChunkSize}
+	for y := base[1]; y < base[1]+world.ChunkSize; y++ {
+		for z := base[2]; z < base[2]+world.ChunkSize; z++ {
+			for x := base[0]; x < base[0]+world.ChunkSize; x++ {
+				in := x >= lo[0] && x < hi[0] && y >= lo[1] && y < hi[1] && z >= lo[2] && z < hi[2]
+				if !in && t.At(x, y, z) != world.Air {
+					t.Set(x, y, z, world.Air)
+				}
+			}
+		}
+	}
+	return TakeBlueprint(t, chunk)
+}
+
+// Within gives the part of the box lo..hi that is inside the box in..out,
+// and whether any of it is.
+func Within(lo, hi, in, out [3]int) (l, h [3]int, ok bool) {
+	for a := range l {
+		l[a], h[a] = max(lo[a], in[a]), min(hi[a], out[a])
+		if l[a] >= h[a] {
+			return l, h, false
+		}
+	}
+	return l, h, true
+}

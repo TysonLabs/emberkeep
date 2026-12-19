@@ -92,6 +92,9 @@ const (
 	tDuplicateBlueprint = 55
 	tClearRoom          = 56
 	tMirrorRoom         = 57
+	tFillBox            = 58
+	tReplaceBox         = 59
+	tCopyBox            = 60
 	// My Blocks (#297).
 	tPaintBlock  = 61
 	tForgetBlock = 62
@@ -263,6 +266,12 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return append(dst, tClearRoom), nil
 	case proto.MirrorRoom:
 		return u(append(dst, tMirrorRoom), zig(m.Axis)), nil
+	case proto.FillBox:
+		return binary.AppendUvarint(box(append(dst, tFillBox), m.Lo, m.Hi), uint64(m.Block)), nil
+	case proto.ReplaceBox:
+		return binary.AppendUvarint(binary.AppendUvarint(box(append(dst, tReplaceBox), m.Lo, m.Hi), uint64(m.From)), uint64(m.To)), nil
+	case proto.CopyBox:
+		return box(append(dst, tCopyBox), m.Lo, m.Hi), nil
 	case proto.BlowCancelled:
 		return u(u(append(dst, tCancelBlow), zig(m.Who)), uint64(m.Seed)), nil
 	case proto.Thing:
@@ -373,6 +382,16 @@ func (r *reader) real() float64 {
 	var b [8]byte
 	copy(b[:], r.take(8)) // a copy: what is taken is part of the message
 	return math.Float64frombits(binary.LittleEndian.Uint64(b[:]))
+}
+
+// box appends a box's two corners, as cells are written.
+func box(dst []byte, lo, hi [3]int) []byte {
+	for _, c := range [2][3]int{lo, hi} {
+		for _, v := range c {
+			dst = binary.AppendUvarint(dst, zig(v))
+		}
+	}
+	return dst
 }
 
 func (r *reader) cell() [3]int      { return [3]int{r.int(), r.int(), r.int()} }
@@ -502,6 +521,12 @@ func Parse(b []byte) (any, error) {
 		m = proto.ClearRoom{}
 	case tMirrorRoom:
 		m = proto.MirrorRoom{Axis: r.int()}
+	case tFillBox:
+		m = proto.FillBox{Lo: r.cell(), Hi: r.cell(), Block: r.block()}
+	case tReplaceBox:
+		m = proto.ReplaceBox{Lo: r.cell(), Hi: r.cell(), From: r.block(), To: r.block()}
+	case tCopyBox:
+		m = proto.CopyBox{Lo: r.cell(), Hi: r.cell()}
 	case tCancelBlow:
 		m = proto.BlowCancelled{Who: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
 	case tThing:

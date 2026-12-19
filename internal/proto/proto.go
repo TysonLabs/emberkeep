@@ -25,9 +25,10 @@ import (
 // grounds and the workshop from anywhere. Version 10 (#296) added
 // DeleteBlueprint: saving an empty workshop no longer empties a slot, and
 // EditStep, Undo and Redo for the workshop, RenameBlueprint and
-// DuplicateBlueprint, ClearRoom and MirrorRoom, and 100 blueprint slots
-// instead of 8. It also has 16-bit blocks, each player's own blocks
-// (#297): PaintBlock, ForgetBlock and MyBlock.
+// DuplicateBlueprint, ClearRoom, MirrorRoom, FillBox, ReplaceBox and
+// CopyBox, Stamp's build.Clipboard slot, and 100 blueprint slots instead
+// of 8. It also has 16-bit blocks, each player's own blocks (#297):
+// PaintBlock, ForgetBlock and MyBlock.
 const Version = 10
 
 const (
@@ -149,6 +150,28 @@ type ClearRoom struct{}
 // to undo, and asked in the workshop only.
 type MirrorRoom struct {
 	Axis int
+}
+
+// FillBox asks to fill the empty cells of a box in the player's workshop
+// with Block (protocol 10): Lo is the box's lowest corner and Hi the one
+// just past it. The part outside the room is left out. One step to undo.
+type FillBox struct {
+	Lo, Hi [3]int
+	Block  world.BlockID
+}
+
+// ReplaceBox asks to make every block of type From in a box of the
+// player's workshop a block of type To (protocol 10). One step to undo.
+type ReplaceBox struct {
+	Lo, Hi   [3]int
+	From, To world.BlockID
+}
+
+// CopyBox asks to keep what is in a box of the player's workshop as the
+// player's copy (protocol 10), to paste with Stamp{Slot: build.Clipboard}.
+// The copy lasts while the player is connected.
+type CopyBox struct {
+	Lo, Hi [3]int
 }
 
 // EditStep says that the player's next edit in their workshop begins a new
@@ -288,6 +311,9 @@ func (RenameBlueprint) request()    {}
 func (DuplicateBlueprint) request() {}
 func (ClearRoom) request()          {}
 func (MirrorRoom) request()         {}
+func (FillBox) request()            {}
+func (ReplaceBox) request()         {}
+func (CopyBox) request()            {}
 func (PaintBlock) request()         {}
 func (ForgetBlock) request()        {}
 func (Undo) request()               {}

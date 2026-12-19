@@ -69,7 +69,8 @@ type player struct {
 	// blueprints are the player's saved builds, by slot: a chunk's bytes,
 	// or nil for an empty slot. shapes are the same, read, and names
 	// their names (blueprint.go).
-	history    history // undo and redo in their workshop (undo.go)
+	history    history      // undo and redo in their workshop (undo.go)
+	clipboard  *build.Shape // their copy of a box in their workshop, to paste
 	blueprints [build.Slots][]byte
 	shapes     [build.Slots]*build.Shape
 	names      [build.Slots]string
@@ -419,6 +420,19 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.MirrorRoom:
 		s.roomStep(p, func(w *world.World) build.Edit { return build.MirrorBox(w, workshop.Lo, workshop.Hi, r.Axis) })
 		return 0
+	case proto.FillBox:
+		if lo, hi, ok := build.Within(r.Lo, r.Hi, workshop.Lo, workshop.Hi); ok {
+			s.roomStep(p, func(w *world.World) build.Edit { return build.FillBox(w, lo, hi, r.Block) })
+		}
+		return 0
+	case proto.ReplaceBox:
+		if lo, hi, ok := build.Within(r.Lo, r.Hi, workshop.Lo, workshop.Hi); ok {
+			s.roomStep(p, func(w *world.World) build.Edit { return build.ReplaceBox(w, lo, hi, r.From, r.To) })
+		}
+		return 0
+	case proto.CopyBox:
+		s.copyBox(p, r.Lo, r.Hi)
+		return 0
 	case proto.EditStep:
 		p.history.open = false
 		return 0
@@ -429,10 +443,16 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		s.undoStep(p, false)
 		return 0
 	case proto.Stamp:
-		if !building || r.Slot < 0 || r.Slot >= build.Slots || p.shapes[r.Slot] == nil {
+		shape := p.clipboard
+		if r.Slot != build.Clipboard {
+			if r.Slot < 0 || r.Slot >= build.Slots {
+				return 0
+			}
+			shape = p.shapes[r.Slot]
+		}
+		if !building || shape == nil {
 			return 0
 		}
-		shape := p.shapes[r.Slot]
 		e = build.Stamp(w, shape, r.At, r.Turn, may, s.bodies(p.in)...)
 		// The game stamped its own copy first and may have thought more
 		// was allowed: tell it how the whole of the stamp's place is now.

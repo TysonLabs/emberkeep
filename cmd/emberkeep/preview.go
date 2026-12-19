@@ -48,7 +48,7 @@ func (g *game) preview() *preview {
 	pv := &preview{block: build.Palette[g.slot]}
 	if g.planning {
 		// The ghost of the whole copy, where the place would put it.
-		shape := g.blueprints[g.chosenPlan]
+		shape, _ := g.planShape()
 		if shape == nil {
 			return nil
 		}

@@ -108,7 +108,7 @@ func (s *scene) start(w *world.World, n int) {
 	for _, c := range chunks {
 		delete(r.queued, c)
 	}
-	r.job = mesh.BuildAsyncWith(context.Background(), w, chunks, len(chunks), s.look.build())
+	r.job = mesh.BuildAsyncWith(context.Background(), w, chunks, len(chunks), s.builder())
 }
 
 // collect takes the meshes the workers have finished and sends them to

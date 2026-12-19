@@ -415,7 +415,18 @@ there, and nothing else happens there.
    - **Mirror X** and **Mirror Z** flip your build from side to side, or
      from front to back.
    - **Clear room** empties the room. It asks first: **Clear it all?**
-   Every button is one step you can undo.
+   - **Select box**, then click two blocks: they are opposite corners of a
+     box, shown in blue.
+   - **Fill** fills the empty part of the box with the block chosen in the
+     build bar.
+   - **Replace** changes every block like the box's first corner into the
+     block chosen in the build bar.
+   - **Copy** keeps what is in the box. **Paste** then places the copy like
+     a blueprint: right-click to place it, G to turn it. The copy lasts
+     while you play.
+   - **Hide layer** hides the top layer of your build, to build inside it;
+     **Show layer** shows it again. Hidden blocks cannot be clicked.
+   Every change to the room is one step you can undo.
 7. Press Tab and click **Go home** to return to where you left your land.
 
 - The workshop is for building: B does not go to fighting mode there, and

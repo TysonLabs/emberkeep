@@ -678,6 +678,17 @@ A workshop is a player's own place to build (`internal/workshop`,
   `build.ClearBox` and `build.MirrorBox`, which mirrors small cubes in
   their block too). An edit that would leave a solid block in a body is
   put back at once.
+- The toolbar's second row (`cmd/emberkeep/boxtools.go`) works on a box
+  chosen with two clicks. `proto.FillBox`, `proto.ReplaceBox` (one undo
+  step each, through `roomStep`; `build.FillBox`, `build.ReplaceBox`) and
+  `proto.CopyBox` are clipped to the room (`build.Within`). A copy
+  (`build.TakeBox`) is a `build.Shape` kept per player while connected
+  (`player.clipboard`) and pasted with `proto.Stamp{Slot:
+  build.Clipboard}` (-1); the game keeps its own copy for the preview.
+- The layer slicer is the game's only: the room's chunk is meshed from
+  `workshop.Sliced`, a copy without the hidden layers (`scene.builder`),
+  and the pointer aims at the same copy (`game.aimWorld`), so hidden
+  blocks are neither drawn nor clicked. It ends on leaving the workshop.
 
 ## Blueprints (protocol 8)
 

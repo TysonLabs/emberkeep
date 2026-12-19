@@ -257,7 +257,12 @@ type scene struct {
 	props    *props         // what grows on the ground in the lit look; may be nil
 	plot     *plot          // the preview of a player's hexagon; may be nil
 	room     bool           // the player is in their workshop: its room's edges are drawn
-	thumbs   thumbs         // the blueprints' pictures (thumbs.go)
+	// slice is how many of the room's layers are drawn, 0 for all; picked
+	// is the box chosen with the toolbar, outlined while shown is true.
+	slice      int
+	picked     [2][3]int
+	pickedShow bool
+	thumbs     thumbs // the blueprints' pictures (thumbs.go)
 }
 
 // newScene loads the block atlas. The window must be open.
@@ -403,7 +408,7 @@ func (s *scene) remesh(w *world.World, chunks [][3]int) {
 	s.small.m.Forget(chunks)
 	began := time.Now()
 	for _, c := range chunks {
-		s.put(c, s.look.build()(w, c[0], c[1], c[2]))
+		s.put(c, s.builder()(w, c[0], c[1], c[2]))
 	}
 	if s.props != nil {
 		s.props.forget(chunks)
@@ -452,21 +457,51 @@ func upload(m *mesh.Mesh) rl.Mesh {
 	return gpu
 }
 
+// builder gives how chunks are meshed: the look's way, and the room from
+// a copy without its hidden layers while some are hidden (the toolbar's
+// slicer, #296). The copy is made where the chunk is meshed, which may be
+// in the background.
+func (s *scene) builder() mesh.Builder {
+	b, shown := s.look.build(), s.slice
+	if shown == 0 {
+		return b
+	}
+	return func(w *world.World, cx, cy, cz int) *mesh.ChunkMesh {
+		if [3]int{cx, cy, cz} == workshop.Chunk {
+			w = workshop.Sliced(w, shown)
+		}
+		return b(w, cx, cy, cz)
+	}
+}
+
 // drawRoom draws a faint outline of the workshop's room to build, so the
 // space reads at a glance (#296). It must be called inside the 3D view.
 // The edges on the floor are lifted off it a little, or the floor hides
 // them.
 func drawRoom() {
-	const lo, hi = workshop.Min, workshop.Min + workshop.Size
-	const floor, top = workshop.Floor + 0.03, workshop.Floor + workshop.Height
-	line := rl.NewColor(255, 190, 70, 190) // the gold of the land's border (plot.go), fainter
-	corners := [4][2]float32{{lo, lo}, {hi, lo}, {hi, hi}, {lo, hi}}
+	drawEdges([3]float32{workshop.Min, workshop.Floor + 0.03, workshop.Min},
+		[3]float32{workshop.Min + workshop.Size, workshop.Floor + workshop.Height, workshop.Min + workshop.Size},
+		rl.NewColor(255, 190, 70, 190)) // the gold of the land's border (plot.go), fainter
+}
+
+// drawPicked outlines the box chosen with the toolbar, a little outside
+// its blocks so their faces do not hide it.
+func drawPicked(lo, hi [3]int) {
+	const out = 0.02
+	drawEdges([3]float32{float32(lo[0]) - out, float32(lo[1]) - out, float32(lo[2]) - out},
+		[3]float32{float32(hi[0]) + out, float32(hi[1]) + out, float32(hi[2]) + out},
+		rl.NewColor(110, 200, 255, 235))
+}
+
+// drawEdges draws the 12 edges of a box from lo to hi.
+func drawEdges(lo, hi [3]float32, line rl.Color) {
+	corners := [4][2]float32{{lo[0], lo[2]}, {hi[0], lo[2]}, {hi[0], hi[2]}, {lo[0], hi[2]}}
 	for i, a := range corners {
 		b := corners[(i+1)%4]
-		for _, y := range [2]float32{floor, top} {
+		for _, y := range [2]float32{lo[1], hi[1]} {
 			rl.DrawLine3D(rl.NewVector3(a[0], y, a[1]), rl.NewVector3(b[0], y, b[1]), line)
 		}
-		rl.DrawLine3D(rl.NewVector3(a[0], floor, a[1]), rl.NewVector3(a[0], top, a[1]), line)
+		rl.DrawLine3D(rl.NewVector3(a[0], lo[1], a[1]), rl.NewVector3(a[0], hi[1], a[1]), line)
 	}
 }
 
@@ -593,6 +628,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	}
 	if s.room {
 		drawRoom()
+		if s.pickedShow {
+			drawPicked(s.picked[0], s.picked[1])
+		}
 		rl.DrawRenderBatchActive()
 	}
 	if who != nil || mark != nil {

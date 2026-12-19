@@ -27,19 +27,34 @@ const (
 	toolMirrorX
 	toolMirrorZ
 	toolClear
+	// The second row: a box of the room, and the layers shown (boxtools.go).
+	toolSelect
+	toolFill
+	toolReplace
+	toolCopy
+	toolPaste
+	toolHideLayer
+	toolShowLayer
 	tools
 )
 
 // toolNames are the toolbar's words.
 var toolNames = [tools]string{
-	toolUndo:    "Undo",
-	toolRedo:    "Redo",
-	toolSave:    "Save",
-	toolSaveNew: "Save as new",
-	toolLoad:    "Load",
-	toolMirrorX: "Mirror X",
-	toolMirrorZ: "Mirror Z",
-	toolClear:   "Clear room",
+	toolUndo:      "Undo",
+	toolRedo:      "Redo",
+	toolSave:      "Save",
+	toolSaveNew:   "Save as new",
+	toolLoad:      "Load",
+	toolMirrorX:   "Mirror X",
+	toolMirrorZ:   "Mirror Z",
+	toolClear:     "Clear room",
+	toolSelect:    "Select box",
+	toolFill:      "Fill",
+	toolReplace:   "Replace",
+	toolCopy:      "Copy",
+	toolPaste:     "Paste",
+	toolHideLayer: "Hide layer",
+	toolShowLayer: "Show layer",
 }
 
 // toolbar is the toolbar's state: the button that asked to be sure, plus
@@ -150,6 +165,8 @@ func (g *game) useTool(t tool) {
 		if built && g.sure(t, true) {
 			g.tell(proto.ClearRoom{})
 		}
+	default:
+		g.useBoxTool(t)
 	}
 }
 
@@ -162,19 +179,31 @@ func (g *game) toolbarPointerFree(captured bool) bool {
 	return !captured && !g.inMenu()
 }
 
-// toolbarBoxes gives the toolbar's button boxes in design units.
+// toolRows are the toolbar's rows: the first button of each, and the
+// first past the last row.
+var toolRows = [...]tool{toolUndo, toolSelect, tools}
+
+// toolbarBottom is the bottom of the toolbar's last row.
+const toolbarBottom = float32(toolbarTop + (len(toolRows)-1)*(ui.ButtonHeight+barGap) - barGap)
+
+// toolbarBoxes gives the toolbar's button boxes in design units: each row
+// in the middle of the screen, one under the other.
 func toolbarBoxes(g *game, width float32, measure func(string) float32) [tools]ui.Rect {
 	var boxes [tools]ui.Rect
-	total := float32(0)
-	for t := tool(0); t < tools; t++ {
-		boxes[t].W = max(measure(g.toolLabel(t)), measure(toolNames[t])) + 32
-		total += boxes[t].W
-	}
-	total += float32(tools-1) * barGap
-	x := (width - total) / 2
-	for t := tool(0); t < tools; t++ {
-		boxes[t].X, boxes[t].Y, boxes[t].H = x, toolbarTop, ui.ButtonHeight
-		x += boxes[t].W + barGap
+	y := float32(toolbarTop)
+	for row := 0; row+1 < len(toolRows); row++ {
+		first, past := toolRows[row], toolRows[row+1]
+		total := float32(past-first-1) * barGap
+		for t := first; t < past; t++ {
+			boxes[t].W = max(measure(g.toolLabel(t)), measure(toolNames[t])) + 32
+			total += boxes[t].W
+		}
+		x := (width - total) / 2
+		for t := first; t < past; t++ {
+			boxes[t].X, boxes[t].Y, boxes[t].H = x, y, ui.ButtonHeight
+			x += boxes[t].W + barGap
+		}
+		y += ui.ButtonHeight + barGap
 	}
 	return boxes
 }
@@ -201,14 +230,23 @@ func (s *scene) drawToolbar(g *game, free bool) {
 	})
 	for t := tool(0); t < tools; t++ {
 		kind := ui.Quiet
-		if g.toolAsking(t) {
+		switch {
+		case g.toolAsking(t):
 			kind = ui.Destructive
+		case t == toolSelect && g.selecting:
+			kind = ui.Primary
 		}
-		k.Button(boxes[t], g.toolLabel(t), kind, true)
+		k.Button(boxes[t], g.toolLabel(t), kind, g.toolUsable(t))
 	}
+	hint := g.boxHint()
 	if !free {
-		hint := "Hold Left Alt to use the toolbar"
-		w := k.Measure(hint, ui.Small, ui.Plain)
-		k.Label((k.W()-w)/2, toolbarTop+ui.ButtonHeight+6, hint, ui.Small, ui.Plain, ui.TextDim)
+		hint = "Hold Left Alt to use the toolbar"
+	}
+	if hint != "" {
+		// On a panel: the sky and the build behind it are too light for it.
+		w := k.Measure(hint, ui.Body, ui.Plain) + 2*barPad
+		r := ui.Rect{X: (k.W() - w) / 2, Y: toolbarBottom + barGap, W: w, H: 7 * ui.Grid}
+		k.PlainPanel(r)
+		k.LabelIn(r, hint, ui.Body, ui.Plain, ui.Text)
 	}
 }
