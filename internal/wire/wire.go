@@ -46,6 +46,8 @@ const (
 	tTravel     = 7
 	tSpar       = 8
 	tRoll       = 9
+	tPlacePiece = 10
+	tBreakPiece = 11
 	tWelcome    = 16
 	tChunk      = 17
 	tPlayer     = 18
@@ -171,6 +173,13 @@ func Append(dst []byte, m any) ([]byte, error) {
 		dst = append(dst, tPlace)
 		dst = u(u(u(dst, zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
 		return append(u(dst, zig(m.Size)), byte(m.Block)), nil
+	case proto.PlacePiece:
+		dst = u(u(u(append(dst, tPlacePiece), zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
+		dst = u(u(u(dst, zig(m.Sub[0])), zig(m.Sub[1])), zig(m.Sub[2]))
+		return append(dst, byte(m.Block)), nil
+	case proto.BreakPiece:
+		dst = u(u(u(append(dst, tBreakPiece), zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
+		return u(u(u(dst, zig(m.Sub[0])), zig(m.Sub[1])), zig(m.Sub[2])), nil
 	case proto.Chip:
 		return reals(append(dst, tChip), m.From[0], m.From[1], m.From[2], m.Dir[0], m.Dir[1], m.Dir[2], m.Reach, m.Radius), nil
 	case proto.Moved:
@@ -370,6 +379,10 @@ func Parse(b []byte) (any, error) {
 		m = proto.Break{Cell: r.cell(), Size: r.int()}
 	case tPlace:
 		m = proto.Place{Cell: r.cell(), Size: r.int(), Block: r.block()}
+	case tPlacePiece:
+		m = proto.PlacePiece{Cell: r.cell(), Sub: r.cell(), Block: r.block()}
+	case tBreakPiece:
+		m = proto.BreakPiece{Cell: r.cell(), Sub: r.cell()}
 	case tChip:
 		m = proto.Chip{From: r.place(), Dir: r.place(), Reach: r.real(), Radius: r.real()}
 	case tMoved:

@@ -15,7 +15,8 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // Blow, Carved and Healed, and Roll and BlowCancelled. Version 6 (#235)
 // added Combo to Strike and Blow, and Aim to Moved and Player. Version 7
 // (#243) added the finisher as combo step 2, and At to Strike and Blow.
-const Version = 7
+// Version 8 added PlacePiece and BreakPiece, the Tiny brush.
+const Version = 8
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -51,6 +52,20 @@ type Place struct {
 	Cell  [3]int
 	Size  int
 	Block world.BlockID
+}
+
+// PlacePiece asks to add one small cube, an eighth of a block on each
+// side, of a block type (protocol 8): the Tiny brush. Cell is the block it
+// is in, and Sub its place in that block's grid, each 0 to world.Parts-1.
+type PlacePiece struct {
+	Cell, Sub [3]int
+	Block     world.BlockID
+}
+
+// BreakPiece asks to take one small cube away (protocol 8): the Tiny
+// brush. Cell and Sub are as for PlacePiece.
+type BreakPiece struct {
+	Cell, Sub [3]int
 }
 
 // Chip asks to knock small pieces off whatever a ray first meets: from
@@ -148,15 +163,17 @@ const (
 	SparReach    = 3.0
 )
 
-func (Spar) request()   {}
-func (Travel) request() {}
-func (Break) request()  {}
-func (Place) request()  {}
-func (Chip) request()   {}
-func (Moved) request()  {}
-func (Stance) request() {}
-func (Strike) request() {}
-func (Roll) request()   {}
+func (Spar) request()       {}
+func (Travel) request()     {}
+func (Break) request()      {}
+func (Place) request()      {}
+func (Chip) request()       {}
+func (PlacePiece) request() {}
+func (BreakPiece) request() {}
+func (Moved) request()      {}
+func (Stance) request()     {}
+func (Strike) request()     {}
+func (Roll) request()       {}
 
 // Event is something a server tells a client.
 type Event interface{ event() }

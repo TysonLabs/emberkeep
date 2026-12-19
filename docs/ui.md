@@ -386,6 +386,11 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   - Refused, in danger orange `#FF5A1F`: a place into anyone's body (the
     whole ghost), cells that are not the player's own land or are on a road,
     and an aimed block up to 2 m past reach (the whole preview).
+  - With the Tiny brush, the preview is one small cube for each: a frame
+    round the small cube a break takes, and a ghost of the one a place adds
+    (43% fill). Either is orange when it would be refused, also when the
+    place is into a block of another type. The build bar shows
+    `[R] brush tiny`.
   - Nothing shows while C is held, in fighting mode, or with nothing aimed at.
   - The preview stays on while a button is held.
 
@@ -1767,7 +1772,7 @@ Not chosen: see "Open decisions".
 
 | Screen | Today | Where in the code |
 |---|---|---|
-| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size, hold C to chip, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
+| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size (or "brush tiny"), hold C to chip, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
 | Fighting bar | Action bar v2: Swing, Shield slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |

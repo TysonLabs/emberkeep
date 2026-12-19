@@ -104,7 +104,11 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 		}
 		note("C", line)
 	} else {
-		note("R", fmt.Sprintf("brush %d", brush))
+		size := fmt.Sprintf("brush %d", brush)
+		if brush == build.Tiny {
+			size = "brush tiny"
+		}
+		note("R", size)
 		note("C", "hold to chip")
 	}
 

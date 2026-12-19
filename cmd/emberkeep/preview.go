@@ -26,6 +26,15 @@ type preview struct {
 	places      [][3]int // the cells a place will fill
 	placeRefuse [][3]int // the cells a place would fill but may not, or all of them when it is refused
 	block       world.BlockID
+	// With the Tiny brush: the small cube a place adds and the one a break
+	// takes, each with whether it would be refused.
+	pieces []pieceMark
+}
+
+// pieceMark is one small cube of the Tiny brush's preview.
+type pieceMark struct {
+	box            build.Box
+	place, refused bool
 }
 
 // preview gives what to draw for the block aimed at, or nil: nothing in
@@ -37,6 +46,14 @@ func (g *game) preview() *preview {
 	}
 	far := !g.reachable()
 	pv := &preview{block: build.Palette[g.slot]}
+	if g.target.tiny {
+		t := g.target
+		pv.pieces = []pieceMark{
+			{box: t.piece.Box(), refused: far || !g.may(t.hit[0], t.hit[1], t.hit[2])},
+			{box: t.ahead.Box(), place: true, refused: far || !build.CanPlacePiece(g.valley, t.ahead, pv.block, g.may, g.bodies()...)},
+		}
+		return pv
+	}
 	if p, _, ok := g.plan(buildBreak); ok {
 		if far {
 			pv.breakRefuse = append(p.Cells, p.Barred...)
@@ -75,9 +92,36 @@ func (p *preview) draw() {
 	drawShape(p.placeRefuse, shade(refusedOrange, 90), refusedOrange, false)
 	drawShape(p.breaks, rl.Color{}, rl.White, true)
 	drawShape(p.breakRefuse, shade(refusedOrange, 50), refusedOrange, true)
+	for _, m := range p.pieces {
+		m.draw(colour)
+	}
 	rl.DrawRenderBatchActive()
 	rl.EnableDepthMask()
 	rl.EnableBackfaceCulling()
+}
+
+// draw draws one small cube of the Tiny brush: a place as a faint ghost
+// in the block's colour, a break as a frame, and either in danger orange
+// when it would be refused.
+func (m pieceMark) draw(colour rl.Color) {
+	const lift = 0.004 // off the faces beside it, as faceLift is for blocks
+	size := float32(m.box.Max[0]-m.box.Min[0]) + 2*lift
+	mid := rl.NewVector3(
+		float32(m.box.Min[0]+m.box.Max[0])/2,
+		float32(m.box.Min[1]+m.box.Max[1])/2,
+		float32(m.box.Min[2]+m.box.Max[2])/2)
+	dims := rl.NewVector3(size, size, size)
+	fill, line := shade(lighter(colour, 0.15), 110), lighter(colour, 0.45)
+	if !m.place {
+		fill, line = rl.Color{}, rl.White
+	}
+	if m.refused {
+		fill, line = shade(refusedOrange, 90), refusedOrange
+	}
+	if fill.A > 0 {
+		rl.DrawCubeV(mid, dims, fill)
+	}
+	rl.DrawCubeWiresV(mid, dims, line)
 }
 
 // drawShape draws a set of cells: the faces of its outside filled with

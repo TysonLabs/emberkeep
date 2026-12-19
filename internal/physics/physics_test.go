@@ -803,3 +803,32 @@ func TestThePosePreviewRollsAsLongAsTheGame(t *testing.T) {
 		t.Errorf("pose.RollTime is %v s, the game's roll %v s", pose.RollTime, rollTime)
 	}
 }
+
+func TestAFewPiecesArePassedThroughAndHalfABlockStops(t *testing.T) {
+	w := arena()
+	// A wall of blocks across the way, each with one piece only.
+	for z := 60; z < 70; z++ {
+		for y := ground; y < ground+4; y++ {
+			w.AddPiece(66, y, z, 0, 0, 0, world.Stone)
+		}
+	}
+	p := Spawn(w, 64, 64)
+	run(t, w, &p, Input{Forward: 1}, 60) // yaw 0 walks along +X
+	if p.Pos[0] < 68 {
+		t.Fatalf("the player stopped at x %.2f before a wall of single pieces", p.Pos[0])
+	}
+	// The same wall at half of every block stops the player.
+	w = arena()
+	for z := 60; z < 70; z++ {
+		for y := ground; y < ground+4; y++ {
+			for i := 0; i < world.AllPieces/2; i++ {
+				w.AddPiece(66, y, z, i%world.Parts, i/(world.Parts*world.Parts), i/world.Parts%world.Parts, world.Stone)
+			}
+		}
+	}
+	p = Spawn(w, 64, 64)
+	run(t, w, &p, Input{Forward: 1}, 60)
+	if p.Pos[0] > 66 {
+		t.Errorf("the player went through half-built blocks to x %.2f", p.Pos[0])
+	}
+}

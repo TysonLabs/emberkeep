@@ -1012,7 +1012,12 @@ Sizes and tools:
 - Blocks are 0.5 m, so a player is about 3 blocks tall. Doors are 3 blocks
   high and 2 wide; 4 high for a grand one.
 - Tools place or dig a 2×2×2 group at a time by default, so building is not slow.
-  R changes the brush to 4×4×4, 1 block, and back (#280: 2 stays the default).
+  R changes the brush to 4×4×4, 1 block, the Tiny brush, and back (#280: 2 stays the default).
+- The Tiny brush places or breaks one small cube, 1/8 of a block on each
+  side (about 6 cm), for fine detail. It is the first step of the build
+  workshop idea: patterns, finer detail and colour per small cube come
+  later. A block holds small cubes of one block type, and a block with
+  fewer than half of its small cubes does not stop a body.
 - The brush is anchored to the face the player aims at, not to a world grid
   (#280). A place grows out from that face; a break digs into it from the
   aimed block. Across the face the brush is centred on the aimed block; a
