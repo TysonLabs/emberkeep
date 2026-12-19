@@ -14,7 +14,9 @@ func TestUndoAndRedoInTheWorkshop(t *testing.T) {
 	ann.hear()
 	atHearth(s, ann.who)
 	s.Handle(ann.who, proto.Travel{To: proto.Workshop})
-	at := func(x int) world.BlockID { return s.workshop(ann.who).At(workshop.Min+x, workshop.Floor, workshop.Min+20) }
+	at := func(x int) world.BlockID {
+		return s.workshop(ann.who).At(workshop.Min+x, workshop.Floor, workshop.Min+20)
+	}
 	place := func(x int) {
 		s.Handle(ann.who, proto.Place{Cell: [3]int{workshop.Min + x, workshop.Floor, workshop.Min + 20}, Size: 1, Block: world.Brick})
 	}
