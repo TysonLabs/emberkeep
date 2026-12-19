@@ -2,6 +2,7 @@ package myblock
 
 import (
 	"errors"
+	"image/color"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -80,5 +81,16 @@ func TestTilesArePaintedFromThePixels(t *testing.T) {
 	}
 	if !differ {
 		t.Error("a speckled tile has no speckles")
+	}
+}
+
+func TestThePaletteIsThirtyTwoWithDarkPinkLast(t *testing.T) {
+	// Design (#297): 32 colours, eight a row; dark pink was added at the end
+	// so pictures painted before keep their colours.
+	if len(Palette) != 32 {
+		t.Fatalf("%d colours, want 32", len(Palette))
+	}
+	if Palette[31] != (color.RGBA{0x9E, 0x2A, 0x6B, 255}) || Palette[Red] != (color.RGBA{0xD6, 0x3A, 0x2F, 255}) {
+		t.Errorf("the colours moved: 31 is %v, red is %v", Palette[31], Palette[Red])
 	}
 }

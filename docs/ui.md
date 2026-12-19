@@ -1432,23 +1432,25 @@ and `travel.go`.
   side tile, with its name as a tooltip; an empty one is a raised box.
   The chosen slot has a gold ring; a second click on it opens the
   painter. At the right: "Block N", its name, then Paint it (Primary;
-  "Paint a block" for an empty slot), Copy to new and Forget (Quiet;
-  Destructive "Forget it?" to confirm), each 180 wide.
+  "Paint a block" for an empty slot), Make a copy and Forget (Quiet;
+  Destructive "Forget it" to confirm, with "Forget [Name]? Blocks already
+  placed in the world will turn blank." under it), each 180 wide.
   `-workshop -demo -menu myblockspage` takes its picture.
 - **The painter** (`cmd/emberkeep/painter.go`) fills the Guide's panel:
-  "PAINT A BLOCK" with Cancel (Quiet; Destructive "Leave? Not saved" when
+  "PAINT A BLOCK" with Cancel (Quiet; Destructive "Leave without saving?" when
   there are changes) and Save (Primary) in the header. A 384 canvas at
   the left, its pixels edge to edge (Mirror shows a gold line down its
-  middle), with "Ctrl+Z undo Ctrl+Y redo Esc leaves" under it. The
+  middle), with "Ctrl+Z undo Ctrl+Y redo Esc goes back" under it. The
   middle column (208 wide): Tools (Pencil, Eraser, Fill, Line,
   Rectangle, Mirror, Undo, Redo as Choice buttons, 2 a row, 30 tall),
   Stamps (chip buttons), Start from (the 8 blocks' side tiles, 24 a
-  side), Finish and Canvas (chip buttons; "Click 16 × 16 again: fine
-  detail is lost" while it asks). The right column: Colours (the 31
-  colours of `myblock.Palette`, 24 a swatch, the chosen one ringed
+  side), Look (Plain, Speckled, Outlined) and Size (chip buttons; "Click
+  16 × 16 again. Some detail will go away." while it asks). The right
+  column: Colours (the 32 colours of `myblock.Palette`, 8 a row, 24 a
+  swatch, the chosen one ringed
   gold), the turning block (112 a side, drawn to a texture before the
-  frame; still with reduced motion), Faces (All the same, Top and
-  bottom, then Top, Side and Bottom to choose the face painted), and the
+  frame; still with reduced motion), Faces (All the same, Different
+  faces, then Top, Side and Bottom to choose the face painted), and the
   Name field. `-workshop -demo -menu painter` takes its picture.
 - **Creature Workshop, Dungeons:** the entry's words and
   "Coming later." The Guide is the future home of dungeons and other

@@ -102,7 +102,7 @@ func (g *game) useBoxTool(t tool) {
 	case toolFill:
 		block := g.block()
 		if block == world.Air {
-			g.say("Choose a painted block first")
+			g.say("Pick a block you've painted first")
 			return
 		}
 		g.tell(proto.FillBox{Lo: lo, Hi: hi, Block: block})
@@ -110,7 +110,7 @@ func (g *game) useBoxTool(t tool) {
 	case toolReplace:
 		from, to := g.valley.At(g.sel.corners[0][0], g.sel.corners[0][1], g.sel.corners[0][2]), g.block()
 		if to == world.Air {
-			g.say("Choose a painted block first")
+			g.say("Pick a block you've painted first")
 			return
 		}
 		if from == world.Air || from == to {
