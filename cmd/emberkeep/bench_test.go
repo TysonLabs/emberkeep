@@ -36,8 +36,8 @@ func TestMeasure(t *testing.T) {
 	if fps(4) != 250 || fps(0) != 0 {
 		t.Fatal("fps is wrong")
 	}
-	text := got.report("lit", 1.5, 12, 34, 5600, 78, 90)
-	for _, want := range []string{"look lit", "loaded in 1.5 s: 78 chunks hold blocks, 34 have faces, 5600 faces", "frames 100", "chunks drawn a frame 12 of 34", "Go memory 90 MB"} {
+	text := got.report("lit", 1.5, 12, 2100, 34, 5600, 78, 90)
+	for _, want := range []string{"look lit", "loaded in 1.5 s: 78 chunks hold blocks, 34 have faces, 5600 faces", "frames 100", "chunks drawn a frame 12 of 34", "faces drawn a frame 2100", "Go memory 90 MB"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the report lacks %q:\n%s", want, text)
 		}

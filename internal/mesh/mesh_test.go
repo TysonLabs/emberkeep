@@ -19,7 +19,7 @@ func faces(m *Mesh) int { return m.VertexCount() / vertsPerFace }
 func checkShape(t *testing.T, m *Mesh) {
 	t.Helper()
 	n := m.VertexCount()
-	if len(m.Positions) != n*3 || len(m.UVs) != n*2 || len(m.Normals) != n*3 || len(m.Colors) != n*4 || n%vertsPerFace != 0 {
+	if len(m.Positions) != n*3 || len(m.UVs) != n*2 || len(m.Repeats) != n*2 || len(m.Normals) != n*3 || len(m.Colors) != n*4 || n%vertsPerFace != 0 {
 		t.Fatalf("inconsistent mesh: %d positions, %d uvs, %d normals, %d colours",
 			len(m.Positions), len(m.UVs), len(m.Normals), len(m.Colors))
 	}
@@ -64,6 +64,8 @@ func TestChunkOutsideWorldIsEmpty(t *testing.T) {
 }
 
 func TestFaceCounts(t *testing.T) {
+	unjoined(t) // counts each block's faces
+
 	a := [3]int{40, 40, 40} // well inside the world and inside one chunk
 	lastY := world.WorldSizeY - 1
 	cases := []struct {
@@ -102,6 +104,7 @@ func TestFaceCounts(t *testing.T) {
 }
 
 func TestFullChunkInsideSolidGroundHasNoFaces(t *testing.T) {
+	unjoined(t) // counts each block's faces
 	w := new(world.World)
 	// Fill a 3×3×3 block of chunks; the middle one is buried on every side.
 	for x := 0; x < 3*cs; x++ {
@@ -121,6 +124,7 @@ func TestFullChunkInsideSolidGroundHasNoFaces(t *testing.T) {
 }
 
 func TestWater(t *testing.T) {
+	unjoined(t) // counts each block's faces
 	a, east, up := [3]int{40, 40, 40}, [3]int{41, 40, 40}, [3]int{40, 41, 40}
 
 	alone := build(t, worldWith(t, map[[3]int]world.BlockID{a: world.Water}), a)

@@ -3,7 +3,6 @@
 package mesh
 
 import (
-	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -16,8 +15,14 @@ const waterAlpha = 190
 type Mesh struct {
 	Positions []float32 // 3 per vertex
 	UVs       []float32 // 2 per vertex
-	Normals   []float32 // 3 per vertex
-	Colors    []uint8   // 4 per vertex (RGBA); carries the per-face shading
+	// Repeats is 2 per vertex: on a face joined from the faces of several
+	// blocks, how many blocks along it the vertex is, across (right) and
+	// up. Its texture coordinates run on past the tile, and the shader
+	// takes the tile's width off once per whole block counted here, so
+	// the tile is laid again on each block. It is 0 on any other face.
+	Repeats []float32
+	Normals []float32 // 3 per vertex
+	Colors  []uint8   // 4 per vertex (RGBA); carries the per-face shading
 }
 
 // VertexCount returns the number of vertices in the mesh.
@@ -97,6 +102,15 @@ func Build(w *world.World, cx, cy, cz int) *ChunkMesh {
 		return out
 	}
 	ox, oy, oz := cx*world.ChunkSize, cy*world.ChunkSize, cz*world.ChunkSize
+	addParted(w, c, [3]int{ox, oy, oz}, out, plainShade)
+	addBlockFaces(w, c, [3]int{ox, oy, oz}, out, plainLight)
+	return out
+}
+
+// addParted adds the blocks of the chunk that have lost pieces, lit by
+// shade, and the faces of its water that meet such a block.
+func addParted(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh, shade shader) {
+	ox, oy, oz := origin[0], origin[1], origin[2]
 	for y := 0; y < world.ChunkSize; y++ {
 		for z := 0; z < world.ChunkSize; z++ {
 			for x := 0; x < world.ChunkSize; x++ {
@@ -104,52 +118,20 @@ func Build(w *world.World, cx, cy, cz int) *ChunkMesh {
 				if b == world.Air {
 					continue
 				}
-				m, alpha := &out.Opaque, uint8(255)
-				if !b.Opaque() {
-					m, alpha = &out.Water, waterAlpha
-				} else if p := w.PartAt(ox+x, oy+y, oz+z); p != nil {
-					m.addPart(w, b, p, [3]int{x, y, z}, [3]int{ox, oy, oz}, plainShade)
+				if b.Opaque() {
+					if p := w.PartAt(ox+x, oy+y, oz+z); p != nil {
+						out.Opaque.addPart(w, b, p, [3]int{x, y, z}, origin, shade)
+					}
 					continue
 				}
 				for i := range sides {
 					s := &sides[i]
-					if !b.Opaque() {
-						nx, ny, nz := ox+x+s.offset[0], oy+y+s.offset[1], oz+z+s.offset[2]
-						if p := w.PartAt(nx, ny, nz); p != nil {
-							m.addPartGapFace(b, p, [3]int{x, y, z}, s, alpha)
-							continue
-						}
-					}
-					if nx, ny, nz := ox+x+s.offset[0], oy+y+s.offset[1], oz+z+s.offset[2]; faceVisible(w, b, nx, ny, nz) {
-						m.addFace(x, y, z, s, faceTile(w, b, s, nx, ny, nz), alpha)
+					if p := w.PartAt(ox+x+s.offset[0], oy+y+s.offset[1], oz+z+s.offset[2]); p != nil {
+						out.Water.addPartGapFace(b, p, [3]int{x, y, z}, s, waterAlpha)
 					}
 				}
 			}
 		}
-	}
-	return out
-}
-
-func (m *Mesh) addFace(x, y, z int, s *side, tile world.Tile, alpha uint8) {
-	u0, v0, u1, v1 := atlas.UV(tile)
-	centre := vec{float32(x) + 0.5, float32(y) + 0.5, float32(z) + 0.5}
-	for _, c := range corners {
-		for axis := 0; axis < 3; axis++ {
-			m.Positions = append(m.Positions,
-				centre[axis]+s.normal[axis]*0.5+s.right[axis]*(c[0]-0.5)+s.up[axis]*(c[1]-0.5))
-		}
-		// Corners are 0 or 1, so pick the tile's own corner values exactly.
-		// The top of the tile image (v0) goes to the top of the face.
-		u, v := u0, v1
-		if c[0] == 1 {
-			u = u1
-		}
-		if c[1] == 1 {
-			v = v0
-		}
-		m.UVs = append(m.UVs, u, v)
-		m.Normals = append(m.Normals, s.normal[0], s.normal[1], s.normal[2])
-		m.Colors = append(m.Colors, s.shade, s.shade, s.shade, alpha)
 	}
 }
 

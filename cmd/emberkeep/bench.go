@@ -79,8 +79,10 @@ func fps(ms float64) float64 {
 
 // report is what -bench prints. load is the seconds from the start to the
 // whole world drawn; shown is the mean number of chunks drawn a frame out of
-// held, the chunks that have anything to draw.
-func (f frameStats) report(look string, load, shown float64, held, faces, worldChunks int, goMB float64) string {
+// held, the chunks that have anything to draw, and drawn the mean number of
+// faces drawn a frame (chunks and ground cover) out of faces, the chunks'
+// faces on the graphics card.
+func (f frameStats) report(look string, load, shown, drawn float64, held, faces, worldChunks int, goMB float64) string {
 	return fmt.Sprintf(`look %s
 loaded in %.1f s: %d chunks hold blocks, %d have faces, %d faces
 frames %d
@@ -89,6 +91,7 @@ frames %d
   slow 1%% %6.2f ms  (%.0f a second)
   worst   %6.2f ms
 chunks drawn a frame %.0f of %d
+faces drawn a frame %.0f
 Go memory %.0f MB (the graphics card's copy of the meshes is not counted)
-`, look, load, worldChunks, held, faces, f.frames, f.mean, fps(f.mean), f.median, fps(f.median), f.slow, fps(f.slow), f.worst, shown, held, goMB)
+`, look, load, worldChunks, held, faces, f.frames, f.mean, fps(f.mean), f.median, fps(f.median), f.slow, fps(f.slow), f.worst, shown, held, drawn, goMB)
 }

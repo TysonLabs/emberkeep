@@ -1,11 +1,14 @@
 package main
 
 import (
+	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -389,6 +392,24 @@ func TestTheBlockShaderLooksTheShadowUp(t *testing.T) {
 	def, use := strings.Index(got, "float figureShade(vec3 world)"), strings.Index(got, "figureShade(fragWorld")
 	if def < 0 || use < 0 || def > use {
 		t.Errorf("the block shader does not define the lookup (%d) before it uses it (%d)", def, use)
+	}
+}
+
+// The block shader is filled in whole, and takes off a tile's own width
+// and height per block on a joined face (mesh.Mesh's Repeats).
+func TestTheBlockShaderLaysATileOnEachBlock(t *testing.T) {
+	got := blockFragment()
+	if strings.Contains(got, "%!") {
+		t.Fatalf("the block shader is not filled in:\n%s", got)
+	}
+	u0, v0, u1, v1 := atlas.UV(0)
+	want := fmt.Sprintf("vec2(%s, %s) * floor(fragRepeat)",
+		strconv.FormatFloat(float64(u1-u0), 'f', -1, 32), strconv.FormatFloat(float64(v0-v1), 'f', -1, 32))
+	if !strings.Contains(got, want) || !strings.Contains(got, "vec2(0.24") || !strings.Contains(got, ", -0.24") {
+		t.Errorf("the block shader does not take off %s", want)
+	}
+	if !strings.Contains(blockVertexShader, "in vec2 vertexTexCoord2;") {
+		t.Error("the block vertex shader does not read the repeats")
 	}
 }
 
