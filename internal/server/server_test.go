@@ -485,7 +485,7 @@ func TestResendIncludesChunksWhoseFacesMayChange(t *testing.T) {
 	// refuses it. At the low corner of a chunk, removing it can reveal a
 	// face in each of the three neighbouring chunks, so those meshes must
 	// be rebuilt too.
-	s.resend(s.at(ann.who), [3]int{world.ChunkSize, world.ChunkSize, world.ChunkSize}, 1)
+	s.resend(s.at(ann.who), s.world, [3]int{world.ChunkSize, world.ChunkSize, world.ChunkSize}, 1)
 	got := map[[3]int]bool{}
 	for _, e := range s.Events(ann.who) {
 		if c, ok := e.(proto.Chunk); ok {

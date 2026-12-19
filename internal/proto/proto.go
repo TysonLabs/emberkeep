@@ -15,7 +15,8 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // Blow, Carved and Healed, and Roll and BlowCancelled. Version 6 (#235)
 // added Combo to Strike and Blow, and Aim to Moved and Player. Version 7
 // (#243) added the finisher as combo step 2, and At to Strike and Blow.
-// Version 8 added PlacePiece and BreakPiece, the Tiny brush.
+// Version 8 added PlacePiece and BreakPiece, the Tiny brush, and the
+// Workshop world.
 const Version = 8
 
 const (
@@ -128,6 +129,10 @@ type Roll struct{}
 const (
 	Land    = 0 // the land: everyone's hexagons around the heart
 	Grounds = 1 // the training grounds: an arena with a target to practise on
+	// Workshop is the player's own workshop (protocol 8): a blank place to
+	// build in, with every brush, that only its owner is in. Each player
+	// has their own; Travel to Workshop goes to the asker's.
+	Workshop = 2
 )
 
 // Travel asks to go to another world of the server. A player goes to the

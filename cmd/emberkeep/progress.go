@@ -17,8 +17,11 @@ func (g *game) openProgress() { g.menu.pane = paneProgress }
 // gameFacts gives the rows of "This game": what the game knows now.
 func (g *game) gameFacts(w where) [][2]string {
 	place := "Your land"
-	if g.at.realm == proto.Grounds {
+	switch g.at.realm {
+	case proto.Grounds:
 		place = "Training grounds"
+	case proto.Workshop:
+		place = "Your workshop"
 	}
 	weapon := "None"
 	if held := g.fight.Weapon(); held != nil {

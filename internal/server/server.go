@@ -23,6 +23,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -101,6 +102,11 @@ type Server struct {
 	grounds *world.World  // the training grounds, beside the land
 	dummy   *thing        // the target to practise on, in the grounds
 	carving *carve.Ground // what hits have carved in the grounds (carving.go)
+
+	// workshops are the players' workshops, by player number, made the
+	// first time each goes there. They are kept while the server runs and
+	// are not saved (workshop.go).
+	workshops map[int]*world.World
 
 	spar      *run // the sparring run of the grounds, or nil
 	runs      int  // how many runs have started: the number of the last
@@ -295,9 +301,15 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	if p == nil {
 		return 0
 	}
-	// Building is on the land alone: in another world nothing may be edited.
+	// Building is on the land and in the player's own workshop: in the
+	// grounds nothing may be edited.
+	w := s.world
 	building := p.in == proto.Land
 	may := func(x, y, z int) bool { return building && s.land.MayEdit(who, x, y, z) }
+	if workshopOwner(p.in) == p.number {
+		w, building = s.workshops[p.number], true
+		may = func(x, y, z int) bool { return workshop.Inside(x, y, z) }
+	}
 	var e build.Edit
 	switch r := r.(type) {
 	case proto.Moved:
@@ -327,13 +339,13 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		if r.Size < 1 || r.Size > build.MaxSize {
 			return 0
 		}
-		e = build.BreakIf(s.world, r.Cell, r.Size, may)
+		e = build.BreakIf(w, r.Cell, r.Size, may)
 	case proto.Place:
 		if r.Size < 1 || r.Size > build.MaxSize {
 			return 0
 		}
 		// Nobody is walled into a block: not the builder, not anyone else.
-		e = build.PlaceIf(s.world, r.Cell, r.Size, r.Block, may, s.bodies()...)
+		e = build.PlaceIf(w, r.Cell, r.Size, r.Block, may, s.bodies(p.in)...)
 		if e.Changed == 0 {
 			// A game places the blocks in its own copy of the world before
 			// it asks, and may have thought nobody was in the way. Tell it
@@ -341,24 +353,24 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			// In another world the game is told nothing: it does not
 			// place blocks there, and the land's chunks are not that world's.
 			if building {
-				s.resend(p, r.Cell, r.Size)
+				s.resend(p, w, r.Cell, r.Size)
 			}
 			return 0
 		}
 	case proto.PlacePiece:
-		e = build.PlacePieceIf(s.world, build.Piece{Cell: r.Cell, Sub: r.Sub}, r.Block, may, s.bodies()...)
+		e = build.PlacePieceIf(w, build.Piece{Cell: r.Cell, Sub: r.Sub}, r.Block, may, s.bodies(p.in)...)
 		if e.Changed == 0 {
 			// As for Place: the game added the piece to its own copy first.
 			if building {
-				s.resend(p, r.Cell, 1)
+				s.resend(p, w, r.Cell, 1)
 			}
 			return 0
 		}
 	case proto.BreakPiece:
-		e = build.BreakPieceIf(s.world, build.Piece{Cell: r.Cell, Sub: r.Sub}, may)
+		e = build.BreakPieceIf(w, build.Piece{Cell: r.Cell, Sub: r.Sub}, may)
 		if e.Changed == 0 {
 			if building {
-				s.resend(p, r.Cell, 1)
+				s.resend(p, w, r.Cell, 1)
 			}
 			return 0
 		}
@@ -366,20 +378,21 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		if !finite(r.From[0], r.From[1], r.From[2], r.Dir[0], r.Dir[1], r.Dir[2], r.Reach, r.Radius) || r.Reach > MaxReach {
 			return 0
 		}
-		e = build.ChipIf(s.world, r.From, r.Dir, r.Reach, r.Radius, may)
+		e = build.ChipIf(w, r.From, r.Dir, r.Reach, r.Radius, may)
 	default:
 		return 0
 	}
 	if e.Changed == 0 {
 		return 0
 	}
-	s.dirty = true
+	s.dirty = s.dirty || p.in == proto.Land // a workshop is not saved
 	// Every chunk whose look changed is sent whole: at most a few, and each
-	// is small. A client draws again exactly the chunks it is sent.
+	// is small. A client draws again exactly the chunks it is sent, to
+	// everyone in the world that changed.
 	for _, c := range e.Chunks {
-		ev := proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])}
+		ev := proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])}
 		for _, o := range s.players {
-			if o.here && o.in == proto.Land {
+			if o.here && o.in == p.in {
 				o.out = sendChunk(o.out, ev)
 			}
 		}
@@ -387,12 +400,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	return e.Changed
 }
 
-// bodies is the space every player on the land fills, which nothing may be
+// bodies is the space every player in a world fills, which nothing may be
 // built in.
-func (s *Server) bodies() []build.Box {
+func (s *Server) bodies(in int) []build.Box {
 	var out []build.Box
 	for _, o := range s.players {
-		if o.here && o.in == proto.Land {
+		if o.here && o.in == in {
 			out = append(out, build.Box{
 				Min: [3]float64{o.pos[0] - physics.HalfWidth, o.pos[1], o.pos[2] - physics.HalfWidth},
 				Max: [3]float64{o.pos[0] + physics.HalfWidth, o.pos[1] + physics.Height, o.pos[2] + physics.HalfWidth},
@@ -424,7 +437,7 @@ func sendChunk(out []proto.Event, ev proto.Chunk) []proto.Event {
 
 // resend gives a player the chunks that a group of blocks is in, as they
 // are now.
-func (s *Server) resend(p *player, cell [3]int, size int) {
+func (s *Server) resend(p *player, w *world.World, cell [3]int, size int) {
 	low := build.Group(cell, size)
 	seen := map[[3]int]bool{}
 	appendAt := func(x, y, z int) {
@@ -436,7 +449,7 @@ func (s *Server) resend(p *player, cell [3]int, size int) {
 			return
 		}
 		seen[c] = true
-		p.out = sendChunk(p.out, proto.Chunk{At: c, Data: s.world.AppendChunk(nil, c[0], c[1], c[2])})
+		p.out = sendChunk(p.out, proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])})
 	}
 	for y := low[1]; y < low[1]+size; y++ {
 		for z := low[2]; z < low[2]+size; z++ {

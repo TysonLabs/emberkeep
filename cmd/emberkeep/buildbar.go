@@ -80,8 +80,9 @@ func title(name string) string {
 
 // drawBuildBar draws the build bar: the mode, the keys that matter to it,
 // and a slot for each block with the chosen one marked. brush is the size
-// of the brush, or 0 while C is held for chipping.
-func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
+// of the brush, or 0 while C is held for chipping. canFight is false where
+// there is no fighting mode (the workshop): its key shows dim.
+func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int, canFight bool) {
 	k := s.hud
 	p := planBar(len(blocks), k.W(), k.H())
 
@@ -94,7 +95,7 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 		k.Label(x, p.head+(barHead-float32(ui.Body))/2, text, ui.Body, ui.Strong, ui.Text)
 		x += k.Measure(text, ui.Body, ui.Strong) + 4*ui.Grid
 	}
-	limit := s.drawModeKey(p, "Fighting mode", true)
+	limit := s.drawModeKey(p, "Fighting mode", canFight)
 	if brush == 0 {
 		// The long line is for a bar wide enough to hold it beside the
 		// mode key.

@@ -307,8 +307,11 @@ func (w where) about(realm int) string {
 		return "On a friend's server"
 	}
 	place := "Your land"
-	if realm == proto.Grounds {
+	switch realm {
+	case proto.Grounds:
 		place = "Training grounds"
+	case proto.Workshop:
+		place = "Your workshop"
 	}
 	if w == aloneNoSave {
 		place += " · Not saved"

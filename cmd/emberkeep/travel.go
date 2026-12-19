@@ -14,6 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -26,9 +27,10 @@ import (
 
 // travel is where the game is in going to another world.
 type travel struct {
-	realm    int     // the world the player is in: proto.Land or proto.Grounds
+	realm    int     // the world the player is in: proto.Land, proto.Grounds or proto.Workshop
 	menu     bool    // the hearth's menu is open
 	asked    float64 // seconds since the server was asked; 0 when it was not
+	going    int     // the world asked for, while asked is not 0
 	warned   bool    // the player was told that the answer is taking a while
 	arriving int     // chunks of the new world still to come
 	cleared  bool    // the old world is gone: the scene has to forget it
@@ -62,7 +64,7 @@ func (g *game) busy() bool { return g.at.asked > 0 || g.at.arriving > 0 }
 
 // mayTravel says whether T does anything where the player is.
 func (g *game) mayTravel() bool {
-	return !g.busy() && (g.at.realm == proto.Grounds || g.atHearth())
+	return !g.busy() && (g.at.realm == proto.Grounds || g.at.realm == proto.Workshop || g.atHearth())
 }
 
 // toggleMenu opens the menu, where there is one, or closes it.
@@ -115,6 +117,16 @@ func (g *game) settle() {
 	g.changingMode = true
 }
 
+// workshopRise and workshopBack place the camera on arriving in the
+// workshop: above the body and behind it, in blocks.
+const workshopRise, workshopBack = 6, 3
+
+// way is a button of the travel menu: its words and the world it goes to.
+type way struct {
+	label string
+	to    int
+}
+
 // travel asks the server to take the player to another world.
 func (g *game) travel(to int) {
 	if g.busy() || to == g.at.realm {
@@ -127,6 +139,7 @@ func (g *game) travel(to int) {
 	g.reported, g.reportedYaw, g.reportedAim = g.player.Pos, g.turned, aim
 	g.tell(proto.Travel{To: to})
 	g.at.asked = 1e-9
+	g.at.going = to
 	g.closeMenu()
 }
 
@@ -147,7 +160,7 @@ func (g *game) wait(dt float64) {
 // enters takes the server's word that the player is in another world. It
 // reports whether it was one.
 func (g *game) enters(e proto.Entered) bool {
-	if (e.World != proto.Land && e.World != proto.Grounds) || !finite(e.At[0], e.At[1], e.At[2], e.Yaw) ||
+	if (e.World != proto.Land && e.World != proto.Grounds && e.World != proto.Workshop) || !finite(e.At[0], e.At[1], e.At[2], e.Yaw) ||
 		e.Chunks < 0 || e.Chunks > maxArriving {
 		return false
 	}
@@ -184,6 +197,17 @@ func (g *game) enters(e proto.Entered) bool {
 
 	if e.World == proto.Grounds && g.mode == building {
 		g.changeMode() // the grounds are for fighting
+	}
+	if e.World == proto.Workshop {
+		if g.mode == fighting {
+			g.changeMode() // the workshop is for building
+		}
+		// Fly round what is built; F lands the body. The camera starts
+		// above and behind the body, looking down into the room, so the
+		// view is not from inside the player's own head.
+		g.flying = true
+		g.cam.X, g.cam.Y, g.cam.Z = float32(e.At[0]), float32(e.At[1])+workshopRise, float32(e.At[2])-workshopBack
+		g.cam.LookAt(float32(workshop.Min+workshop.Size/2), float32(workshop.Floor), float32(workshop.Min+workshop.Size/2))
 	}
 	return true
 }
@@ -237,7 +261,7 @@ func (g *game) promptWord() string {
 		return ""
 	case g.inRing():
 		return "Spar"
-	case g.at.realm == proto.Grounds:
+	case g.at.realm == proto.Grounds, g.at.realm == proto.Workshop:
 		return "Leave"
 	}
 	return "Hearth"
@@ -250,8 +274,11 @@ func (s *scene) drawTravel(g *game) {
 	switch {
 	case g.busy():
 		line := "Going to the training grounds"
-		if g.at.realm == proto.Grounds && g.at.asked > 0 || g.at.realm == proto.Land && g.at.arriving > 0 {
+		switch {
+		case g.at.realm != proto.Land && g.at.asked > 0 || g.at.realm == proto.Land && g.at.arriving > 0:
 			line = "Going home"
+		case g.at.realm == proto.Workshop || g.at.going == proto.Workshop:
+			line = "Going to your workshop"
 		}
 		const h = 9 * ui.Grid
 		wide := k.Measure(line, ui.Body, ui.Strong) + 2*barPad
@@ -259,22 +286,28 @@ func (s *scene) drawTravel(g *game) {
 		k.PlainPanel(r)
 		k.LabelIn(r, line, ui.Body, ui.Strong, ui.Text)
 	case g.at.menu:
-		title, note, button, to := "Hearth", "Your land's fire. More will be done here.", "Go to the training grounds", proto.Grounds
-		if g.at.realm == proto.Grounds {
-			title, note, button, to = "Training grounds", "An arena with a target to practise on.", "Go home", proto.Land
+		title, note := "Hearth", "Your land's fire. More will be done here."
+		ways := []way{{"Go to the training grounds", proto.Grounds}, {"Go to your workshop", proto.Workshop}}
+		switch g.at.realm {
+		case proto.Grounds:
+			title, note, ways = "Training grounds", "An arena with a target to practise on.", []way{{"Go home", proto.Land}}
+		case proto.Workshop:
+			title, note, ways = "Workshop", "Your own place to build. F flies.", []way{{"Go home", proto.Land}}
 		}
 		const wide, pad = 360, 5 * ui.Grid
-		tall := float32(pad + 40 + 28 + 2*(ui.ButtonHeight+barGap) + pad)
+		tall := float32(pad + 40 + 28 + (len(ways)+1)*(ui.ButtonHeight+barGap) + pad)
 		r := ui.Rect{X: (k.W() - wide) / 2, Y: (k.H() - tall) / 2, W: wide, H: tall}
 		k.Fill(ui.Scrim)
 		k.Panel(r)
 		k.Label(r.X+pad, r.Y+pad, title, ui.Heading, ui.Display, ui.Gold)
 		k.Label(r.X+pad, r.Y+pad+36, note, ui.Small, ui.Plain, ui.TextDim)
 		y := r.Y + pad + 40 + 28
-		if k.Button(ui.Rect{X: r.X + pad, Y: y, W: wide - 2*pad, H: ui.ButtonHeight}, button, ui.Primary, true) {
-			g.travel(to)
+		for _, w := range ways {
+			if k.Button(ui.Rect{X: r.X + pad, Y: y, W: wide - 2*pad, H: ui.ButtonHeight}, w.label, ui.Primary, true) {
+				g.travel(w.to)
+			}
+			y += ui.ButtonHeight + barGap
 		}
-		y += ui.ButtonHeight + barGap
 		if k.Button(ui.Rect{X: r.X + pad, Y: y, W: wide - 2*pad, H: ui.ButtonHeight}, "Close", ui.Quiet, true) {
 			g.closeMenu()
 		}
