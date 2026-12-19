@@ -398,8 +398,13 @@ there, and nothing else happens there.
    into your body, and F again to fly.
 4. Build as on your land, with every brush, the 1/8 brush too. You can
    build anywhere above the floor, up to 16 m high. The floor and the sand
-   rim outside it cannot be changed.
-5. Press Tab and click **Go home** to return to where you left your land.
+   rim outside it cannot be changed. While flying, hold Left Alt to click
+   a block on the build bar.
+5. Press **Ctrl+Z** to undo your last step, and **Ctrl+Y** (or
+   Ctrl+Shift+Z) to redo it. One click, or one held drag, is one step.
+   Loading a blueprint is a step too. You can undo up to 64 steps. The
+   steps are kept while the server runs.
+6. Press Tab and click **Go home** to return to where you left your land.
 
 - The workshop is for building: B does not go to fighting mode there, and
   the build bar does not show it.

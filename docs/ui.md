@@ -318,7 +318,7 @@ Build order, as given:
 - Each mode has its own code and its own settings: a change to one does
   not touch the other.
 - **The build bar takes the pointer** (issue #81). While the pointer is
-  free (third person, on foot, no menu, while Left Alt is held, see
+  free (third person or flying, no menu, while Left Alt is held, see
   "Build mode aim and preview" and "Fighting mode aim"), a slot under it
   looks hovered: its body 10% lighter and a 1 px gold edge. A left click on
   a slot picks it, as its number key does. A click that begins on a slot

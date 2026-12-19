@@ -82,9 +82,13 @@ func (s *Server) loadBlueprint(p *player, slot int) {
 		return
 	}
 	w, c := s.workshops[p.number], workshop.Chunk
+	before := s.roomBytes(p.number)
 	if w.LoadChunk(c[0], c[1], c[2], p.blueprints[slot]) != nil {
 		return // a blueprint was read when it was kept: this does not happen
 	}
+	// Loading is a step of its own, to undo.
+	p.history.push(before)
+	p.history.open = false
 	s.dirty = true // the workshop's build is saved with the world
 	// The workshop is the player's alone: only they see it change.
 	p.out = sendChunk(p.out, proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])})

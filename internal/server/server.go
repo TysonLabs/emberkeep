@@ -69,6 +69,7 @@ type player struct {
 	// blueprints are the player's saved builds, by slot: a chunk's bytes,
 	// or nil for an empty slot. shapes are the same, read, and names
 	// their names (blueprint.go).
+	history    history // undo and redo in their workshop (undo.go)
 	blueprints [build.Slots][]byte
 	shapes     [build.Slots]*build.Shape
 	names      [build.Slots]string
@@ -318,6 +319,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		w, building = s.workshops[p.number], true
 		may = func(x, y, z int) bool { return workshop.Inside(x, y, z) }
 	}
+	// The room as it was before a new step in the player's own workshop,
+	// kept for Undo once the edit changes something.
+	var before []byte
+	if workshopOwner(p.in) == p.number && !p.history.open && workshopEdit(r) {
+		before = s.roomBytes(p.number)
+	}
 	var e build.Edit
 	switch r := r.(type) {
 	case proto.Moved:
@@ -400,6 +407,15 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.DeleteBlueprint:
 		s.deleteBlueprint(p, r.Slot)
 		return 0
+	case proto.EditStep:
+		p.history.open = false
+		return 0
+	case proto.Undo:
+		s.undoStep(p, true)
+		return 0
+	case proto.Redo:
+		s.undoStep(p, false)
+		return 0
 	case proto.Stamp:
 		if !building || r.Slot < 0 || r.Slot >= build.Slots || p.shapes[r.Slot] == nil {
 			return 0
@@ -421,6 +437,10 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	}
 	s.dirty = true // the land and the player's own workshop are both saved (#296)
+	if before != nil {
+		p.history.push(before)
+		p.history.open = true
+	}
 	// Every chunk whose look changed is sent whole: at most a few, and each
 	// is small. A client draws again exactly the chunks it is sent, to
 	// everyone in the world that changed.

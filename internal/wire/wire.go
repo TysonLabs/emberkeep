@@ -83,6 +83,10 @@ const (
 	tHealed     = 48
 	tCancelBlow = 49
 	tBlueprint  = 50
+	// Requests of the workshop's undo (protocol 10).
+	tEditStep = 51
+	tUndo     = 52
+	tRedo     = 53
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -229,6 +233,12 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return u(u(u(u(u(append(dst, tBlow), zig(m.Who)), zig(m.Skill)), zig(m.Combo)), zig(m.At)), uint64(m.Seed)), nil
 	case proto.Roll:
 		return append(dst, tRoll), nil
+	case proto.EditStep:
+		return append(dst, tEditStep), nil
+	case proto.Undo:
+		return append(dst, tUndo), nil
+	case proto.Redo:
+		return append(dst, tRedo), nil
 	case proto.BlowCancelled:
 		return u(u(append(dst, tCancelBlow), zig(m.Who)), uint64(m.Seed)), nil
 	case proto.Thing:
@@ -439,6 +449,12 @@ func Parse(b []byte) (any, error) {
 		m = proto.Blow{Who: r.int(), Skill: r.int(), Combo: r.int(), At: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
 	case tRoll:
 		m = proto.Roll{}
+	case tEditStep:
+		m = proto.EditStep{}
+	case tUndo:
+		m = proto.Undo{}
+	case tRedo:
+		m = proto.Redo{}
 	case tCancelBlow:
 		m = proto.BlowCancelled{Who: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
 	case tThing:

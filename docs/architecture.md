@@ -638,6 +638,15 @@ A workshop is a player's own place to build (`internal/workshop`,
   `armReach`, so the first click places (`workshopArrival`). B is refused
   there and the build bar does not show its key. The scene draws the
   room's edges as thin gold lines (`drawRoom`).
+- Undo and redo (protocol 10, `internal/server/undo.go`): a step is the
+  room chunk's bytes from before it. The game sends `proto.EditStep`
+  when a mouse button is pressed in the workshop (`markStep`), not while
+  it repeats; the first edit after it that changes something pushes the
+  room's bytes, and later edits join that step. `LoadBlueprint` is a step
+  of its own. `proto.Undo` and `proto.Redo` put the room back and send
+  the chunk; they are refused while a solid block would come back into a
+  body. A new step clears the redo list. At most 64 steps (`maxSteps`);
+  the history is not saved.
 
 ## Blueprints (protocol 8)
 
