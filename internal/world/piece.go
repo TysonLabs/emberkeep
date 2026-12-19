@@ -74,12 +74,11 @@ func (w *World) TakePiece(x, y, z, sx, sy, sz int) bool {
 	return w.Carve(x, y, z, func(px, py, pz int) bool { return px == sx && py == sy && pz == sz }) == 1
 }
 
-// Firm reports whether the block at (x, y, z) stops a body. A block that is
-// solid stops it while it holds at least half of its pieces: a whole block,
-// and ground a blow has carved (at most two layers of eight, see
-// internal/carve). A few pieces built in the air, or a block chipped down
-// to less than half, are passed through. Places outside the world are
-// air here; physics walls them in itself.
+// Firm reports whether the block at (x, y, z) counts as whole: a solid
+// block that holds at least half of its pieces, such as ground a blow has
+// carved (at most two layers of eight, see internal/carve). The camera
+// and where a body is first put use it. A moving body meets pieces one by
+// one (internal/physics). Places outside the world are air here.
 func (w *World) Firm(x, y, z int) bool {
 	if !w.At(x, y, z).Solid() {
 		return false

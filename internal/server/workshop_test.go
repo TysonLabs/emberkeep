@@ -15,14 +15,6 @@ func TestAWorkshopIsTheOwnersAlone(t *testing.T) {
 	bob.hear()
 	land := s.World()
 
-	// Not from away from the hearth.
-	far := atHearth(s, ann.who)
-	far[0] += 3 * HearthReach
-	s.Handle(ann.who, proto.Moved{Pos: far, Yaw: 1})
-	s.Handle(ann.who, proto.Travel{To: proto.Workshop})
-	if s.at(ann.who).in != proto.Land {
-		t.Fatal("she went to her workshop from away from her hearth")
-	}
 	stood := atHearth(s, ann.who)
 	s.Events(ann.who)
 	bob.hear()
@@ -41,7 +33,7 @@ func TestAWorkshopIsTheOwnersAlone(t *testing.T) {
 	if n := s.Handle(ann.who, proto.Place{Cell: in, Size: 2, Block: world.Brick}); n != 8 {
 		t.Fatalf("a group of 8 in the room changed %d", n)
 	}
-	if n := s.Handle(ann.who, proto.PlacePiece{Cell: [3]int{in[0], in[1] + 2, in[2]}, Sub: [3]int{1, 0, 1}, Block: world.Stone}); n != 1 {
+	if n := s.Handle(ann.who, proto.PlacePiece{Cell: [3]int{in[0], in[1] + 2, in[2]}, Sub: [3]int{1, 0, 1}, Size: 1, Block: world.Stone}); n != 1 {
 		t.Fatalf("a piece in the room changed %d", n)
 	}
 	for _, r := range []proto.Request{
@@ -71,10 +63,6 @@ func TestAWorkshopIsTheOwnersAlone(t *testing.T) {
 
 	// Home again, where she stood; the workshop is kept for next time.
 	s.Events(ann.who) // the chunks of what she built
-	s.Handle(ann.who, proto.Travel{To: proto.Grounds})
-	if s.at(ann.who).in == proto.Grounds {
-		t.Fatal("she went from her workshop to the grounds")
-	}
 	s.Handle(ann.who, proto.Travel{To: proto.Land})
 	if e, _ := entered(t, s, ann.who, land); e.World != proto.Land || e.At != stood {
 		t.Fatalf("home at %v, she stood at %v", e.At, stood)

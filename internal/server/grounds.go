@@ -3,7 +3,6 @@ package server
 import (
 	"math"
 
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -86,12 +85,8 @@ func (s *Server) travel(p *player, to int) {
 	in, start, yaw := to, GroundsStart, GroundsStartYaw
 	switch to {
 	case proto.Grounds, proto.Workshop:
-		// From the land, beside their own hearth.
-		if p.in != proto.Land {
-			return
-		}
-		hx, hz := s.land.Grid().Centre(hexgrid.Place(p.number))
-		if math.Hypot(p.pos[0]-hx, p.pos[2]-hz) > HearthReach {
+		// From anywhere: the land, or the other of the two (protocol 9).
+		if to == proto.Grounds && p.in == proto.Grounds || to == proto.Workshop && p.in == workshopIn(p.number) {
 			return
 		}
 		w = s.grounds
@@ -117,7 +112,10 @@ func (s *Server) travel(p *player, to int) {
 		p.pos, p.yaw = p.left, p.leftYaw
 		p.aim = p.yaw
 	} else {
-		p.left, p.leftYaw = p.pos, p.yaw
+		if p.in == proto.Land {
+			// Home is where they left the land, even after a second world.
+			p.left, p.leftYaw = p.pos, p.yaw
+		}
 		p.pos, p.yaw = start, yaw
 		p.aim = p.yaw
 	}

@@ -53,17 +53,17 @@ func joined(t *testing.T) (*game, *server.Server, proto.Welcome) {
 func TestToTheTrainingGroundsAndHome(t *testing.T) {
 	g, s, welcome := joined(t)
 
-	// Away from the hearth the Guide opens, at her land, and says to stand
-	// beside the hearth to go.
+	// Away from the hearth the Guide opens, at her land, and goes anywhere;
+	// only the prompt is beside the hearth.
 	g.player.Pos[0] += 40
 	if g.atHearth() || g.mayTravel() {
-		t.Fatal("there is a way 40 blocks from the hearth")
+		t.Fatal("the prompt shows 40 blocks from the hearth")
 	}
 	g.toggleGuide()
 	if !g.at.menu || g.guide.entry != guideLand {
 		t.Errorf("the Guide is open: %v, at %d", g.at.menu, g.guide.entry)
 	}
-	if _, to, why := g.goTo(guideGrounds); to != proto.Grounds || why == "" {
+	if _, to, why := g.goTo(guideGrounds); to != proto.Grounds || why != "" {
 		t.Errorf("away from the hearth the grounds are %d, %q", to, why)
 	}
 	if _, to, _ := g.goTo(guideLand); to >= 0 {
@@ -260,8 +260,8 @@ func TestToTheWorkshopAndHome(t *testing.T) {
 	if label, to, why := g.goTo(guideLand); to != proto.Land || why != "" || label != "Go home" {
 		t.Errorf("there is no way home: %q %d %q", label, to, why)
 	}
-	if _, _, why := g.goTo(guideGrounds); why == "" {
-		t.Error("the grounds are reached from the workshop")
+	if label, to, why := g.goTo(guideGrounds); to != proto.Grounds || why != "" || label != "Go to the training grounds" {
+		t.Errorf("from the workshop the grounds are %q %d %q", label, to, why)
 	}
 	if _, to, _ := g.goTo(guideWorkshop); to != proto.Land {
 		t.Error("the workshop's page has no way home")
@@ -317,7 +317,7 @@ func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
 
 	g.travel(proto.Land)
 	g.hear(g.link.Events())
-	g.brush, g.chosenPlan = build.Blueprint, 3
+	g.planning, g.chosenPlan = true, 3
 	// Aim at the ground of her own land, away from the hearth, and stand
 	// near it.
 	cx, cz := g.land.Grid().Centre(hexgrid.Place(me))
@@ -345,5 +345,61 @@ func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
 	g.chosenPlan = 0
 	if e := g.stamp(); e.Changed != 0 || g.said == "" {
 		t.Error("an empty blueprint placed something, or said nothing")
+	}
+}
+
+func TestTheGuideGoesFromAnywhere(t *testing.T) {
+	g, s, _ := joined(t)
+	g.player.Pos[0] += 40
+	far := g.player.Pos
+	for _, to := range []int{proto.Grounds, proto.Workshop, proto.Grounds} {
+		g.toggleGuide()
+		entry := guideGrounds
+		if to == proto.Workshop {
+			entry = guideWorkshop
+		}
+		_, go2, why := g.goTo(entry)
+		if go2 != to || why != "" {
+			t.Fatalf("from %d the way to %d is %d, %q", g.at.realm, to, go2, why)
+		}
+		g.travel(go2)
+		g.hear(g.link.Events())
+		if g.at.realm != to || g.at.menu {
+			t.Fatalf("she is in %d, the Guide open: %v", g.at.realm, g.at.menu)
+		}
+	}
+	g.travel(proto.Land)
+	g.hear(g.link.Events())
+	if g.at.realm != proto.Land || g.player.Pos != far || !g.valley.Same(s.World()) {
+		t.Fatalf("home she stands at %v, she left at %v", g.player.Pos, far)
+	}
+}
+
+func TestAHalfBlockBrushBuildsTheSameAsTheServer(t *testing.T) {
+	g, s, _ := joined(t)
+	g.travel(proto.Workshop)
+	g.hear(g.link.Events())
+	cell := [3]int{int(workshop.Start[0]), workshop.Floor, workshop.Min + 1}
+	g.brush = build.Tiny / 2
+	piece := build.Piece{Cell: [3]int{cell[0], cell[1] - 1, cell[2]}, Sub: [3]int{4, 4, 4}}
+	ahead := piece.Step([3]int{0, 1, 0}, g.brush)
+	g.target = target{tiny: true, ok: true, piece: piece, ahead: ahead, hit: piece.Cell, before: ahead.Cell}
+	if e := g.pieceEdit(buildPlace); e.Changed != 64 {
+		t.Fatalf("the 1/2 brush placed %d pieces", e.Changed)
+	}
+	g.hear(g.link.Events())
+	if p := g.valley.PartAt(cell[0], cell[1], cell[2]); p == nil || p.Left() != 64 || !p.Has(4, 0, 4) {
+		t.Fatal("the cube is not at the bottom of the block above the floor")
+	}
+	if !g.valley.Same(s.Workshop(me)) {
+		t.Fatal("the game's workshop differs from the server's")
+	}
+	g.target.piece = ahead
+	if e := g.pieceEdit(buildBreak); e.Changed != 64 {
+		t.Fatalf("the 1/2 brush broke %d pieces", e.Changed)
+	}
+	g.hear(g.link.Events())
+	if !g.valley.Same(s.Workshop(me)) {
+		t.Fatal("after the break the workshops differ")
 	}
 }

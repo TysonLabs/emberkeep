@@ -119,7 +119,7 @@ func main() {
 	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
-	brushFlag := flag.Int("brush", build.DefaultSize, "with -demo: the brush size the build preview shows, 1, 2 or 4, or 8 for the Tiny brush")
+	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
 	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings) or the Game Guide (guide)")
@@ -208,11 +208,12 @@ func main() {
 		pictureUISize = *uiSizeFlag
 	}
 	chipDemo = *chips
-	if *brushFlag != 1 && *brushFlag != 2 && *brushFlag != 4 && *brushFlag != build.Tiny {
-		fmt.Fprintln(os.Stderr, "emberkeep: -brush must be 1, 2, 4 or 8 (Tiny)")
+	if b, ok := build.ParseBrush(*brushFlag); ok {
+		demoBrush = b
+	} else {
+		fmt.Fprintln(os.Stderr, "emberkeep: -brush must be 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 		os.Exit(2)
 	}
-	demoBrush = *brushFlag
 	if _, err := fmt.Sscanf(*aimFlag, "%g,%g", &demoAim[0], &demoAim[1]); err != nil || !(math.Abs(demoAim[0]) <= 1 && math.Abs(demoAim[1]) <= 1) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -point must be x,y, each from -1 to 1")
 		os.Exit(2)
@@ -393,7 +394,10 @@ type game struct {
 	// the Sparring screen that is open.
 	spar   *sparring
 	sparUI sparUI
-	brush  int // the brush size, in blocks, or build.Tiny or build.Blueprint
+	brush  int // the brush: its size in small cubes on each side (build.Brushes)
+	// planning is that the bar shows the blueprints, to place with the
+	// right mouse button (X).
+	planning bool
 	// blueprints are the player's saved builds, by slot, as the server
 	// said; chosenPlan is the chosen slot, and turn its quarter turns.
 	blueprints       [build.Slots]*build.Shape
@@ -486,7 +490,7 @@ func (g *game) open(x, z float64) bool {
 }
 
 func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
-	g := &game{valley: valley, land: land, brush: build.DefaultSize, sun: 1}
+	g := &game{valley: valley, land: land, brush: build.DefaultBrush, sun: 1}
 	g.vitals = vitals{health: playerMost, most: playerMost}
 	g.fight.Hold(combat.SwordAndShield)
 	g.meet(codex.HoldWeapon, weaponCodex[combat.SwordAndShield])
@@ -951,13 +955,21 @@ func (g *game) lookAt(x, y, aspect float64) target {
 	// behind and above the eye, and the orange preview extends farShown past
 	// the arm's reach from the eye.
 	length := armReach + farShown + boomLength + boomLift
-	if g.brush == build.Tiny && g.mode != fighting && !g.chip {
-		// The Tiny brush aims at small cubes, not blocks: a block with a
-		// few pieces is aimed through where it is empty.
-		t.piece, t.ahead, found = build.PickPiece(g.valley, from, dir, length)
-		if !found {
+	if size := g.brush; build.PieceSize(size) && !g.planning && g.mode != fighting && !g.chip {
+		// A brush under a block aims at small cubes, not blocks: a block
+		// with a few pieces is aimed through where it is empty. The cube
+		// aimed at lines up on the grid of the brush's size, and the cube
+		// a place adds is the next one out from the face aimed at.
+		hit, before, ok := build.PickPiece(g.valley, from, dir, length)
+		if !ok {
 			return target{}
 		}
+		var step [3]int
+		for a := range step {
+			step[a] = (before.Cell[a]*world.Parts + before.Sub[a]) - (hit.Cell[a]*world.Parts + hit.Sub[a])
+		}
+		t.piece = hit.Align(size)
+		t.ahead = t.piece.Step(step, size)
 		t.tiny, t.hit, t.before = true, t.piece.Cell, t.ahead.Cell
 		t.ok = view.Near(g.origin(), t.hit, armReach)
 		t.far = !t.ok && view.Near(g.origin(), t.hit, armReach+farShown)
@@ -1032,10 +1044,13 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		g.fightWork(sc, captured, dt)
 		return
 	}
-	// With the Blueprint brush the bar holds blueprints, and the keys and
-	// the wheel choose one of them.
+	// X shows the blueprints in the bar, and X again the blocks. With the
+	// blueprints shown, the keys and the wheel choose one of them.
+	if rl.IsKeyPressed(rl.KeyX) {
+		g.planning = !g.planning
+	}
 	slot := &g.slot
-	if g.brush == build.Blueprint {
+	if g.planning {
 		slot = &g.chosenPlan
 	}
 	for i := range build.Palette {
@@ -1048,10 +1063,15 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	} else if wheel < 0 {
 		*slot = build.Turn(*slot, 1)
 	}
-	if rl.IsKeyPressed(rl.KeyR) { // B changes the mode
-		g.brush = build.NextSize(g.brush)
+	// R makes the brush bigger and T smaller (B changes the mode). Either
+	// goes back to the blocks from the blueprints.
+	if rl.IsKeyPressed(rl.KeyR) {
+		g.brush, g.planning = build.BiggerBrush(g.brush), false
 	}
-	if rl.IsKeyPressed(rl.KeyG) && g.brush == build.Blueprint {
+	if rl.IsKeyPressed(rl.KeyT) {
+		g.brush, g.planning = build.SmallerBrush(g.brush), false
+	}
+	if rl.IsKeyPressed(rl.KeyG) && g.planning {
 		g.turn = (g.turn + 1) % 4
 	}
 	g.chip = rl.IsKeyDown(rl.KeyC) // chipping lasts while C is held (#280)
@@ -1081,7 +1101,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 			g.tell(proto.Chip{From: g.rayFrom, Dir: g.rayDir, Reach: g.chipReach(), Radius: chipRadius})
 			g.stats.chipped++
 		}
-	case g.brush == build.Blueprint && !g.chip:
+	case g.planning && !g.chip:
 		if place {
 			e = g.stamp()
 		}
@@ -1139,15 +1159,15 @@ func (g *game) plan(kind buildEdit) (p build.Plan, lo [3]int, ok bool) {
 		return p, lo, false
 	}
 	if kind == buildPlace {
-		if lo, ok = build.PlaceCorner(g.target.face, g.brush); !ok {
+		if lo, ok = build.PlaceCorner(g.target.face, g.blocks()); !ok {
 			return p, lo, false
 		}
-		return build.PlanPlace(g.valley, lo, g.brush, build.Palette[g.slot], g.may, g.bodies()...), lo, true
+		return build.PlanPlace(g.valley, lo, g.blocks(), build.Palette[g.slot], g.may, g.bodies()...), lo, true
 	}
-	if lo, ok = build.BreakCorner(g.target.face, g.brush); !ok {
+	if lo, ok = build.BreakCorner(g.target.face, g.blocks()); !ok {
 		return p, lo, false
 	}
-	return build.PlanBreak(g.valley, lo, g.brush, g.may), lo, true
+	return build.PlanBreak(g.valley, lo, g.blocks(), g.may), lo, true
 }
 
 // stamp places a copy of the chosen blueprint where the aim is, turned as
@@ -1172,6 +1192,10 @@ func (g *game) stamp() build.Edit {
 	return e
 }
 
+// blocks gives the brush's size in blocks, for the whole-block edits: 1
+// for a brush under a block, which those do not use.
+func (g *game) blocks() int { return max(build.BrushBlocks(g.brush), 1) }
+
 // pieceEdit adds or takes one small cube with the Tiny brush, in the game's
 // own copy of the world, and asks the server for the same.
 func (g *game) pieceEdit(kind buildEdit) build.Edit {
@@ -1181,15 +1205,15 @@ func (g *game) pieceEdit(kind buildEdit) build.Edit {
 	var e build.Edit
 	if kind == buildPlace {
 		block, p := build.Palette[g.slot], g.target.ahead
-		if e = build.PlacePieceIf(g.valley, p, block, g.may, g.bodies()...); e.Changed > 0 {
-			g.tell(proto.PlacePiece{Cell: p.Cell, Sub: p.Sub, Block: block})
+		if e = build.PlacePiecesIf(g.valley, p, g.brush, block, g.may, g.bodies()...); e.Changed > 0 {
+			g.tell(proto.PlacePiece{Cell: p.Cell, Sub: p.Sub, Size: g.brush, Block: block})
 			g.stats.placed++
 			g.meet(codex.PlaceBlock, block.String())
 		}
 	} else {
 		p := g.target.piece
-		if e = build.BreakPieceIf(g.valley, p, g.may); e.Changed > 0 {
-			g.tell(proto.BreakPiece{Cell: p.Cell, Sub: p.Sub})
+		if e = build.BreakPiecesIf(g.valley, p, g.brush, g.may); e.Changed > 0 {
+			g.tell(proto.BreakPiece{Cell: p.Cell, Sub: p.Sub, Size: g.brush})
 			g.stats.broken++
 		}
 	}
@@ -1221,7 +1245,7 @@ func (g *game) edit(kind buildEdit) build.Edit {
 	for _, c := range p.Cells {
 		changed[c] = true
 	}
-	for _, c := range build.Cubes(lo, g.brush) {
+	for _, c := range build.Cubes(lo, g.blocks()) {
 		if !holdsAny(c, changed) {
 			continue
 		}
@@ -1298,7 +1322,7 @@ func (g *game) showcase(sc *scene) {
 			}
 		}
 	}
-	if demoBrush == build.Tiny {
+	if build.BrushBlocks(demoBrush) == 0 {
 		// A heart of small cubes floats in front of the wall, a block up,
 		// 2 blocks across, facing the player: it checks the Tiny brush.
 		for v := 0; v < 2*world.Parts; v++ {
@@ -1407,7 +1431,7 @@ var freePointer *[2]float32
 // demoBrush and demoAim are the brush and the point of the screen a -demo
 // picture's build preview shows (#280).
 var (
-	demoBrush = build.DefaultSize
+	demoBrush = build.DefaultBrush
 	demoAim   [2]float64
 )
 
@@ -1822,15 +1846,18 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
 				}
 			} else {
+				if g.smallMapShown() {
+					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
+				}
 				brush := g.brush
 				if g.chip {
 					brush = 0
 				}
-				items, chosen := blockItems(), g.slot
-				if g.brush == build.Blueprint && !g.chip {
+				items, chosen, planning := blockItems(), g.slot, g.planning && !g.chip
+				if planning {
 					items, chosen = blueprintItems(g.blueprints[:], g.blueprintNames[:]), g.chosenPlan
 				}
-				sc.drawBuildBar(items, chosen, brush, g.at.realm != proto.Workshop)
+				sc.drawBuildBar(items, chosen, brush, planning, g.at.realm != proto.Workshop)
 			}
 			if g.saidFor > 0 {
 				sc.drawSaid(g.said)

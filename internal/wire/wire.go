@@ -179,11 +179,11 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return append(u(dst, zig(m.Size)), byte(m.Block)), nil
 	case proto.PlacePiece:
 		dst = u(u(u(append(dst, tPlacePiece), zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
-		dst = u(u(u(dst, zig(m.Sub[0])), zig(m.Sub[1])), zig(m.Sub[2]))
+		dst = u(u(u(u(dst, zig(m.Sub[0])), zig(m.Sub[1])), zig(m.Sub[2])), zig(m.Size))
 		return append(dst, byte(m.Block)), nil
 	case proto.BreakPiece:
 		dst = u(u(u(append(dst, tBreakPiece), zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
-		return u(u(u(dst, zig(m.Sub[0])), zig(m.Sub[1])), zig(m.Sub[2])), nil
+		return u(u(u(u(dst, zig(m.Sub[0])), zig(m.Sub[1])), zig(m.Sub[2])), zig(m.Size)), nil
 	case proto.SaveBlueprint:
 		dst = u(u(append(dst, tSaveBlueprint), zig(m.Slot)), uint64(len(m.Name)))
 		return append(dst, m.Name...), nil
@@ -397,9 +397,9 @@ func Parse(b []byte) (any, error) {
 	case tPlace:
 		m = proto.Place{Cell: r.cell(), Size: r.int(), Block: r.block()}
 	case tPlacePiece:
-		m = proto.PlacePiece{Cell: r.cell(), Sub: r.cell(), Block: r.block()}
+		m = proto.PlacePiece{Cell: r.cell(), Sub: r.cell(), Size: r.int(), Block: r.block()}
 	case tBreakPiece:
-		m = proto.BreakPiece{Cell: r.cell(), Sub: r.cell()}
+		m = proto.BreakPiece{Cell: r.cell(), Sub: r.cell(), Size: r.int()}
 	case tSaveBlueprint:
 		m = proto.SaveBlueprint{Slot: r.int(), Name: r.name()}
 	case tLoadBlueprint:

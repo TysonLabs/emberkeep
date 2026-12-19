@@ -62,8 +62,9 @@ func (g *game) atHearth() bool {
 // world the player is leaving.
 func (g *game) busy() bool { return g.at.asked > 0 || g.at.arriving > 0 }
 
-// mayTravel says whether the player may go somewhere from where they
-// are: from the training grounds or the workshop, or beside the hearth.
+// mayTravel says whether the Tab prompt offers the Guide's way on: in the
+// training grounds or the workshop, or beside the hearth. The Guide's Go
+// buttons work from anywhere (protocol 9).
 func (g *game) mayTravel() bool {
 	return !g.busy() && (g.at.realm == proto.Grounds || g.at.realm == proto.Workshop || g.atHearth())
 }
@@ -92,8 +93,8 @@ func (g *game) travel(to int) {
 	if g.busy() || to == g.at.realm {
 		return
 	}
-	// The server judges the hearth from where it last heard the player
-	// stands: tell it now.
+	// Home is where the player leaves the land, and the server knows it from
+	// where it last heard the player stands: tell it now.
 	aim := g.aimYaw()
 	g.tell(proto.Moved{Pos: g.player.Pos, Yaw: g.turned, Aim: aim})
 	g.reported, g.reportedYaw, g.reportedAim = g.player.Pos, g.turned, aim

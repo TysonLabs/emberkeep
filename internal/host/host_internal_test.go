@@ -78,6 +78,11 @@ func TestFailedPeriodicSaveIsRetriedAtShutdown(t *testing.T) {
 	}
 }
 
+// saveWait is how long the test waits for each save: a deadline, not a
+// pause. A save writes the whole world, which takes seconds on a slow
+// Windows runner (#293).
+const saveWait = 20 * time.Second
+
 func TestFailedPeriodicSaveIsRetriedOnNextTick(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	failed, saved := make(chan struct{}), make(chan struct{})
@@ -102,7 +107,7 @@ func TestFailedPeriodicSaveIsRetriedOnNextTick(t *testing.T) {
 	}()
 	select {
 	case <-failed:
-	case <-time.After(time.Second):
+	case <-time.After(saveWait):
 		t.Fatal("the periodic save was not attempted")
 	}
 	if err := os.Mkdir(filepath.Dir(path), 0o755); err != nil {
@@ -110,7 +115,7 @@ func TestFailedPeriodicSaveIsRetriedOnNextTick(t *testing.T) {
 	}
 	select {
 	case <-saved:
-	case <-time.After(time.Second):
+	case <-time.After(saveWait):
 		cancel()
 		<-done
 		t.Fatal("the failed periodic save was not retried")
@@ -121,7 +126,7 @@ func TestFailedPeriodicSaveIsRetriedOnNextTick(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-	case <-time.After(time.Second):
+	case <-time.After(saveWait):
 		t.Fatal("Serve did not stop")
 	}
 }

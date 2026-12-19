@@ -123,15 +123,11 @@ func (g *game) goTo(e guideEntry) (label string, to int, why string) {
 	default:
 		return "", -1, ""
 	}
-	switch {
-	case g.at.realm == to:
+	if g.at.realm == to {
 		// The page of where the player is has the way back.
 		return "Go home", proto.Land, ""
-	case g.at.realm != proto.Land:
-		return label, to, "Go home first: other places are reached from your land."
-	case !g.atHearth():
-		return label, to, "Stand beside your hearth to go."
 	}
+	// From anywhere: the land, or the other of the two (protocol 9).
 	return label, to, ""
 }
 

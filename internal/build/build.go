@@ -11,7 +11,10 @@ import (
 )
 
 // MaxSize is the largest brush: a cube this many blocks on each side.
-const MaxSize = 4
+const MaxSize = 8
+
+// MaxChip is the largest radius of a chip, in blocks.
+const MaxChip = 4
 
 // Edit is the result of a change to the world.
 type Edit struct {
@@ -140,23 +143,6 @@ var Palette = []world.BlockID{
 // DefaultSize is the brush a player starts with: 2 blocks, which is 1 m.
 const DefaultSize = 2
 
-// NextSize steps through the brushes: 2, then 4, then 1, then Tiny, then
-// Blueprint, then 2 again. Any other size gives DefaultSize.
-func NextSize(size int) int {
-	switch size {
-	case 2:
-		return 4
-	case 4:
-		return 1
-	case 1:
-		return Tiny
-	case Tiny:
-		return Blueprint
-	default:
-		return DefaultSize
-	}
-}
-
 // Turn moves a hotbar slot by a number of places and wraps round at the ends.
 func Turn(slot, by int) int {
 	n := len(Palette)
@@ -184,7 +170,7 @@ func Chip(w *world.World, from, dir [3]float64, reach, radius float64) Edit {
 // from the others.
 func ChipIf(w *world.World, from, dir [3]float64, reach, radius float64, may May) Edit {
 	length := math.Sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2])
-	if !(length > 0) || math.IsInf(length, 0) || !(reach > 0) || !(radius > 0) || math.IsInf(reach, 0) || radius > MaxSize {
+	if !(length > 0) || math.IsInf(length, 0) || !(reach > 0) || !(radius > 0) || math.IsInf(reach, 0) || radius > MaxChip {
 		return Edit{}
 	}
 	there := func(p [3]float64) bool {

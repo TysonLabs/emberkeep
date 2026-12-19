@@ -82,7 +82,7 @@ func title(name string) string {
 // and a slot for each block with the chosen one marked. brush is the size
 // of the brush, or 0 while C is held for chipping. canFight is false where
 // there is no fighting mode (the workshop): its key shows dim.
-func (s *scene) drawBuildBar(items []barItem, chosen, brush int, canFight bool) {
+func (s *scene) drawBuildBar(items []barItem, chosen, brush int, planning, canFight bool) {
 	k := s.hud
 	p := planBar(len(items), k.W(), k.H())
 
@@ -104,16 +104,12 @@ func (s *scene) drawBuildBar(items []barItem, chosen, brush int, canFight bool) 
 			line = "chipping"
 		}
 		note("C", line)
-	} else if brush == build.Blueprint {
-		note("R", "blueprint")
+	} else if planning {
+		note("X", "blocks")
 		note("G", "turn")
 	} else {
-		size := fmt.Sprintf("brush %d", brush)
-		if brush == build.Tiny {
-			size = "brush tiny"
-		}
-		note("R", size)
-		note("C", "hold to chip")
+		note("R", "brush "+build.BrushName(brush))
+		note("X", "blueprints")
 	}
 
 	for i, it := range items {

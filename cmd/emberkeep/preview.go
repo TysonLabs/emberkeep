@@ -46,7 +46,7 @@ func (g *game) preview() *preview {
 	}
 	far := !g.reachable()
 	pv := &preview{block: build.Palette[g.slot]}
-	if g.brush == build.Blueprint {
+	if g.planning {
 		// The ghost of the whole copy, where the place would put it.
 		shape := g.blueprints[g.chosenPlan]
 		if shape == nil {
@@ -64,8 +64,8 @@ func (g *game) preview() *preview {
 	if g.target.tiny {
 		t := g.target
 		pv.pieces = []pieceMark{
-			{box: t.piece.Box(), refused: far || !g.may(t.hit[0], t.hit[1], t.hit[2])},
-			{box: t.ahead.Box(), place: true, refused: far || !build.CanPlacePiece(g.valley, t.ahead, pv.block, g.may, g.bodies()...)},
+			{box: t.piece.CubeBox(g.brush), refused: far || !g.may(t.hit[0], t.hit[1], t.hit[2])},
+			{box: t.ahead.CubeBox(g.brush), place: true, refused: far || !g.piecesFit(t.ahead, pv.block)},
 		}
 		return pv
 	}
@@ -84,6 +84,24 @@ func (g *game) preview() *preview {
 		}
 	}
 	return pv
+}
+
+// piecesFit says whether a place with a brush under a block would add
+// any small cube of its cube at p.
+func (g *game) piecesFit(p build.Piece, b world.BlockID) bool {
+	size := g.brush
+	lo := p.Align(size)
+	for y := 0; y < size; y++ {
+		for z := 0; z < size; z++ {
+			for x := 0; x < size; x++ {
+				q := build.Piece{Cell: lo.Cell, Sub: [3]int{lo.Sub[0] + x, lo.Sub[1] + y, lo.Sub[2] + z}}
+				if build.CanPlacePiece(g.valley, q, b, g.may, g.bodies()...) {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // shade is a colour with its opacity changed.

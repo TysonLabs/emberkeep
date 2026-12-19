@@ -102,12 +102,18 @@ func TestStampKeepsTheRules(t *testing.T) {
 		t.Error("a block went onto land that may not be changed")
 	}
 
-	// A body keeps out the whole stone, and not the single brick piece,
-	// which does not stop it.
+	// A body keeps out the whole stone and the single brick piece too: a
+	// body meets pieces one by one, so a piece in it would hold it fast.
 	w = new(world.World)
 	body := Box{Min: [3]float64{99.2, 20, 99.2}, Max: [3]float64{100.8, 23, 100.8}}
-	if e := Stamp(w, s, at, 0, nil, body); e.Changed != 1 || w.At(99, 20, 100) != world.Air || w.At(100, 20, 100) != world.Brick {
+	if e := Stamp(w, s, at, 0, nil, body); e.Changed != 0 || w.At(99, 20, 100) != world.Air || w.At(100, 20, 100) != world.Air {
 		t.Errorf("with a body there: %v, %v", w.At(99, 20, 100), w.At(100, 20, 100))
+	}
+	// Beside the body both are placed.
+	w = new(world.World)
+	aside := Box{Min: [3]float64{97.2, 20, 99.2}, Max: [3]float64{97.8, 23, 99.8}}
+	if e := Stamp(w, s, at, 0, nil, aside); e.Changed != 2 {
+		t.Errorf("beside a body the stamp placed %d", e.Changed)
 	}
 }
 
