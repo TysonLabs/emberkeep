@@ -428,7 +428,7 @@ func upGround(w *world.World) groundMeshes {
 // drawShimmer, after the figures as in the game.
 func (c *carvedGround) drawGround(t float64, sun float32) {
 	rl.SetShaderValue(c.material.Shader, c.sun, []float32{sun}, rl.ShaderUniformFloat)
-	c.tint.Keep(&c.atlas)
+	c.tint.Keep(&c.atlas, nil)
 	floor := c.floors[c.src.landed(t)]
 	grown := c.spec.regrow && t >= carve.Tuned().Regrow.GrowMs/1000
 	if grown {

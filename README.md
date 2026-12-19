@@ -98,6 +98,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Click a slot of the build bar | Pick that block (third person, in build mode, while Left Alt frees the mouse) | |
 | R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks | The same |
 | X | Show your blueprints in the build bar, or the blocks again | The same |
+| [ and ] | With the blocks shown: the next or the last page of the build bar: the blocks, then My Blocks, your own painted blocks, 8 to a page | The same |
 | G | With the blueprints shown: turn the blueprint a quarter turn | The same |
 | B | Change between build mode and fighting mode | The same |
 | Tab | Open or close the Game Guide: where to go and what to do. Not during a Sparring run | The same |
@@ -141,6 +142,7 @@ nothing in the world is aimed at. Let go of Alt to capture it again.
 | Click a skill on the fighting bar | With the mouse free (hold Left Alt): aim that skill, as its number key does. The click does not swing |
 | R, T | Make the brush bigger (R) or smaller (T) |
 | X | Show your blueprints in the build bar, or the blocks again |
+| [ and ] | With the blocks shown: the next or the last page: the blocks, then My Blocks |
 | G | With the blueprints shown: turn the blueprint a quarter turn |
 | Hold C | Chip instead of breaking whole blocks |
 | Hold Left Alt | Free the mouse. Let go to capture it again |
@@ -315,7 +317,12 @@ The sun does not move yet.
 - The build bar, at the bottom of the screen, holds planks, brick, stone,
   dirt, grass, sand, log and leaves. Each slot shows its key and its name,
   and the chosen block has a gold outline. The line above the slots shows
-  the brush size ("brush 1/8" to "brush 8") and **X blueprints**, or that you are chipping while C is held. Blocks are unlimited for now.
+  the brush size ("brush 1/8" to "brush 8"), **X blueprints** and **[ ] My
+  Blocks**, or that you are chipping while C is held. Blocks are unlimited for now.
+- Press **]** for **My Blocks**: your own painted blocks, 8 to a page, up
+  to 100. Place them as any block, also as small cubes, in your workshop,
+  in blueprints and on your land. Everyone on the server sees them. Only
+  you can place your own blocks. A slot you have not painted says Empty.
 - Building starts when the whole land has loaded, a second or two after
   the start.
 
@@ -383,7 +390,22 @@ game, and it is the way to the other places. Press Tab or Esc, or click
   back to where you left your land.
 - Beside your hearth, in the training grounds and in your workshop, the
   **Tab Guide** hint shows above the action bar.
-- My Blocks, the Creature Workshop and Dungeons are not built yet: their
+- **My Blocks** shows your 100 own blocks. Choose one and click **Paint
+  it** (or click it again) to open the painter; **Copy to new** paints a
+  copy in your first empty slot; **Forget** (it asks first) empties the
+  slot. Blocks you placed stay, and look like a blank canvas.
+- In the painter, paint on the big canvas with the **Pencil**, the
+  **Eraser**, **Fill**, **Line** and **Rectangle**. **Mirror** paints the
+  right side as you paint the left. **Stamps** lay stripes, checks,
+  bricks, dots, stars or hearts in the chosen colour. **Start from**
+  copies a block you know. Choose a **Finish** (matte, speckled or
+  outlined), a 16 by 16 or 32 by 32 **Canvas** (going back to 16 asks
+  first: fine detail is lost), and **All the same** or a different **Top
+  and bottom**. The block beside the colours turns as you paint (it
+  stays still with reduced motion). Name it and click **Save**. Ctrl+Z
+  undoes and Ctrl+Y redoes; Cancel and Esc ask first when there are
+  changes.
+- The Creature Workshop and Dungeons are not built yet: their
   rows say "Soon". Dungeons and other places away from your land will be
   reached from the Guide.
 - The Guide does not open during a Sparring run, and a run that starts

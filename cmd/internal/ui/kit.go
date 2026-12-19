@@ -783,3 +783,9 @@ func (k *Kit) drawTip(t tip) {
 		k.Lines(r.X+pad, r.Y+pad+float32(Body)*1.35+Grid, inner, t.body, Small, Plain, TextDim)
 	}
 }
+
+// Pointer gives where the pointer is, in design units, and whether the
+// left button is down, for a part the caller draws and handles itself
+// (the block painter's canvas). A kit that only shows gives (-1, -1,
+// false), or where the pointer is with Hovers.
+func (k *Kit) Pointer() (x, y float32, down bool) { return k.mx, k.my, k.down }

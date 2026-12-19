@@ -100,11 +100,19 @@ func (g *game) useBoxTool(t tool) {
 			g.say("Click two blocks: the corners of the box")
 		}
 	case toolFill:
-		block := build.Palette[g.slot]
+		block := g.block()
+		if block == world.Air {
+			g.say("Choose a painted block first")
+			return
+		}
 		g.tell(proto.FillBox{Lo: lo, Hi: hi, Block: block})
 		g.say("Filled the box with " + title(block.String()))
 	case toolReplace:
-		from, to := g.valley.At(g.sel.corners[0][0], g.sel.corners[0][1], g.sel.corners[0][2]), build.Palette[g.slot]
+		from, to := g.valley.At(g.sel.corners[0][0], g.sel.corners[0][1], g.sel.corners[0][2]), g.block()
+		if to == world.Air {
+			g.say("Choose a painted block first")
+			return
+		}
 		if from == world.Air || from == to {
 			g.say("Make the first corner the block to replace, then choose the new one")
 			return

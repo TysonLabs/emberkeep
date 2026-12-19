@@ -1394,7 +1394,7 @@ and `travel.go`.
   land, Training grounds, Sparring, Your workshop, Blueprints (book), My
   Blocks (hexagon), Creature Workshop (friends) and Dungeons, each with an
   icon; the nine rows fit a 1024 by 600 window. The row for where the
-  player is has the note "Here"; My Blocks, Creature Workshop and Dungeons
+  player is has the note "Here"; Creature Workshop and Dungeons
   have "Soon" (#296: their rows come before they are made). The
   chosen entry shows at the right: its name, a short text, and its
   actions. "Tab or Esc closes the Guide" is at the bottom left.
@@ -1427,7 +1427,30 @@ and `travel.go`.
   small cubes), Build a house (with Mirror X), Try Sparring (target
   icon). Nothing is locked or required. The words are drafts for the
   Player Experience lead (`cmd/emberkeep/ideas.go`).
-- **My Blocks, Creature Workshop, Dungeons:** the entry's words and
+- **My Blocks (#297):** the entry's words, then the player's 100 slots
+  in a 10 by 10 grid (26 a slot, 3 apart): a painted slot is its block's
+  side tile, with its name as a tooltip; an empty one is a raised box.
+  The chosen slot has a gold ring; a second click on it opens the
+  painter. At the right: "Block N", its name, then Paint it (Primary;
+  "Paint a block" for an empty slot), Copy to new and Forget (Quiet;
+  Destructive "Forget it?" to confirm), each 180 wide.
+  `-workshop -demo -menu myblockspage` takes its picture.
+- **The painter** (`cmd/emberkeep/painter.go`) fills the Guide's panel:
+  "PAINT A BLOCK" with Cancel (Quiet; Destructive "Leave? Not saved" when
+  there are changes) and Save (Primary) in the header. A 384 canvas at
+  the left, its pixels edge to edge (Mirror shows a gold line down its
+  middle), with "Ctrl+Z undo Ctrl+Y redo Esc leaves" under it. The
+  middle column (208 wide): Tools (Pencil, Eraser, Fill, Line,
+  Rectangle, Mirror, Undo, Redo as Choice buttons, 2 a row, 30 tall),
+  Stamps (chip buttons), Start from (the 8 blocks' side tiles, 24 a
+  side), Finish and Canvas (chip buttons; "Click 16 × 16 again: fine
+  detail is lost" while it asks). The right column: Colours (the 31
+  colours of `myblock.Palette`, 24 a swatch, the chosen one ringed
+  gold), the turning block (112 a side, drawn to a texture before the
+  frame; still with reduced motion), Faces (All the same, Top and
+  bottom, then Top, Side and Bottom to choose the face painted), and the
+  Name field. `-workshop -demo -menu painter` takes its picture.
+- **Creature Workshop, Dungeons:** the entry's words and
   "Coming later." The Guide is the future home of dungeons and other
   content away from the open hex land.
 - **Prompt:** a "Tab" key cap with "Guide" beside the player's hearth, in
@@ -1847,7 +1870,7 @@ Not chosen: see "Open decisions".
 
 | Screen | Today | Where in the code |
 |---|---|---|
-| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, `[R] brush 2` (the size, 1/8 to 8) and `[X] blueprints`; after X the slots are a page of 8 of the 100 blueprints (each shown by a small 3D picture of the build, or the block it has most of until the picture is drawn, with its name, cut to fit with …, or Empty; past the last slot a blank box) and the line reads `[X] blocks  [G] turn  [[ ]] page N/13`; in the workshop the line adds `[Ctrl+Z] undo`; to chip, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
+| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, `[R] brush 2` (the size, 1/8 to 8) `[X] blueprints` and `[[ ]] My Blocks`; `]` and `[` turn the block pages: the blocks, then 13 pages of the player's own blocks (#297), each slot the block's side tile and its name, or Empty for a slot not painted (the line reads `[[ ]] My Blocks N/13`; the last page has 4 slots and blank boxes); after X the slots are a page of 8 of the 100 blueprints (each shown by a small 3D picture of the build, or the block it has most of until the picture is drawn, with its name, cut to fit with …, or Empty; past the last slot a blank box) and the line reads `[X] blocks  [G] turn  [[ ]] page N/13`; in the workshop the line adds `[Ctrl+Z] undo`; to chip, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
 | Fighting bar | Action bar v2: Swing, Shield slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |

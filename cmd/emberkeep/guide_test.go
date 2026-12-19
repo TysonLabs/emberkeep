@@ -155,10 +155,13 @@ func TestTheGuideRowsAndIdeasFitTheSmallestWindow(t *testing.T) {
 }
 
 func TestTheComingRowsAndTheIdeasPictures(t *testing.T) {
-	for _, e := range []guideEntry{guideMyBlocks, guideCreatures, guideDungeons} {
+	for _, e := range []guideEntry{guideCreatures, guideDungeons} {
 		if (&game{}).guideNote(e) != "Soon" {
 			t.Errorf("%s is not marked Soon", guideRows[e].name)
 		}
+	}
+	if (&game{}).guideNote(guideMyBlocks) != "" {
+		t.Error("My Blocks, which is here, is marked Soon (#297)")
 	}
 	shapes := ideaShapes()
 	for i, c := range ideas {
@@ -168,5 +171,21 @@ func TestTheComingRowsAndTheIdeasPictures(t *testing.T) {
 	}
 	if shapes[1].Blocks != 1 || shapes[1].World().PartAt(ideaAt, 0, ideaAt) == nil {
 		t.Error("the tiny furniture is not small cubes in one block")
+	}
+}
+
+func TestMyBlocksAndThePainterFitTheSmallestWindow(t *testing.T) {
+	panel := ui.Rect{X: 64, Y: 24, W: ui.MinWidth - 128, H: ui.MinHeight - 48}
+	footerTop := panel.Y + panel.H - codexEdge - float32(ui.Small)
+	// The page: two lines of words, then ten rows of slots.
+	if bottom := panel.Y + codexHead + 16 + 44 + 2*(float32(ui.Body)+8) + 16 + 10*29; bottom > footerTop {
+		t.Errorf("the My Blocks slots end at %v, under the footer at %v", bottom, footerTop)
+	}
+	f := paintLayout(panel)
+	if f.right.W < 7*(paintSwatch+3)-3 {
+		t.Errorf("the colours column is %v wide: under 7 colours a row", f.right.W)
+	}
+	if hint := f.canvas.Y + f.canvas.H + 10 + float32(ui.Small); hint > panel.Y+panel.H-8 {
+		t.Errorf("the canvas's hint ends at %v, past the panel at %v", hint, panel.Y+panel.H)
 	}
 }

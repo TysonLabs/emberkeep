@@ -32,6 +32,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
+	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -122,7 +123,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), or the ghost of a blueprint being placed (ghost)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and the bar at My Blocks (myblocks), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -400,8 +401,15 @@ type game struct {
 	planning bool
 	// blueprints are the player's saved builds, by slot, as the server
 	// said; chosenPlan is the chosen slot, and turn its quarter turns.
-	blueprints       [build.Slots]*build.Shape
-	blueprintNames   [build.Slots]string
+	blueprints     [build.Slots]*build.Shape
+	blueprintNames [build.Slots]string
+	// myBlocks are every player's own painted blocks (#297), and
+	// changedBlocks those whose tiles the scene paints again
+	// (myblocks.go).
+	myBlocks         map[world.BlockID]myblock.Block
+	blockPage        int    // the bar's page in block mode: 0 the blocks, then My Blocks
+	myPage           myPage // the Guide's My Blocks page (painter.go)
+	changedBlocks    []world.BlockID
 	chosenPlan, turn int
 	shop             shop    // the workshop menu's blueprints
 	tools            toolbar // the workshop's toolbar (toolbar.go)
@@ -1073,6 +1081,12 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		g.turnBar(1)
 	}
 	// [ and ] turn the page of blueprints (#296: 100 of them).
+	if !g.planning && rl.IsKeyPressed(rl.KeyLeftBracket) {
+		g.turnBlockPage(-1)
+	}
+	if !g.planning && rl.IsKeyPressed(rl.KeyRightBracket) {
+		g.turnBlockPage(1)
+	}
 	if g.planning && rl.IsKeyPressed(rl.KeyLeftBracket) {
 		g.turnPlanPage(-1)
 	}
@@ -1201,7 +1215,7 @@ func (g *game) plan(kind buildEdit) (p build.Plan, lo [3]int, ok bool) {
 		if lo, ok = build.PlaceCorner(g.target.face, g.blocks()); !ok {
 			return p, lo, false
 		}
-		return build.PlanPlace(g.valley, lo, g.blocks(), build.Palette[g.slot], g.may, g.bodies()...), lo, true
+		return build.PlanPlace(g.valley, lo, g.blocks(), g.block(), g.may, g.bodies()...), lo, true
 	}
 	if lo, ok = build.BreakCorner(g.target.face, g.blocks()); !ok {
 		return p, lo, false
@@ -1245,7 +1259,7 @@ func (g *game) pieceEdit(kind buildEdit) build.Edit {
 	}
 	var e build.Edit
 	if kind == buildPlace {
-		block, p := build.Palette[g.slot], g.target.ahead
+		block, p := g.block(), g.target.ahead
 		if e = build.PlacePiecesIf(g.valley, p, g.brush, block, g.may, g.bodies()...); e.Changed > 0 {
 			g.tell(proto.PlacePiece{Cell: p.Cell, Sub: p.Sub, Size: g.brush, Block: block})
 			g.stats.placed++
@@ -1274,7 +1288,7 @@ func (g *game) edit(kind buildEdit) build.Edit {
 	if !ok || !g.reachable() || !p.Changes() {
 		return build.Edit{}
 	}
-	block, put := build.Palette[g.slot], build.Palette[g.slot]
+	block, put := g.block(), g.block()
 	if kind == buildBreak {
 		block, put = g.valley.At(g.target.hit[0], g.target.hit[1], g.target.hit[2]), world.Air
 	}
@@ -1690,7 +1704,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			// While the game menu is open, the keys are the menu's.
 			// So are they while a name is typed in the workshop's menu.
-			free := !g.menu.open && !(g.at.menu && g.shop.name.Typing())
+			// The painter's keys are its own (painter.go).
+			free := !g.menu.open && !(g.at.menu && (g.shop.name.Typing() || g.guide.painting != nil))
+			if g.at.menu && g.guide.painting != nil && !g.guide.painting.name.Typing() {
+				g.guide.painting.keys(rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl), rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
+			}
 			// Tab opens the Game Guide (guide.go), and closes it.
 			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
 				g.toggleGuide()
@@ -1873,6 +1891,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		lo, hi, picked := g.sel.shown()
 		sc.picked, sc.pickedShow = [2][3]int{lo, hi}, picked
+		sc.paintBlocks(g)
+		sc.preparePreview(g, float64(rl.GetFrameTime()))
 		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...))
 		sc.draw(&seen, g.underwater(), who, reticule, g.preview())
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
@@ -1907,11 +1927,15 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.chip {
 					brush = 0
 				}
-				items, chosen, planning := blockItems(), g.slot, g.planning && !g.chip
+				items, chosen, planning, pages := blockItems(), g.slot, g.planning && !g.chip, g.blockPages()
+				if g.blockPage > 0 {
+					items = g.myItems()
+				}
 				if planning {
 					items, chosen = blueprintItems(g.blueprints[:], g.blueprintNames[:], g.chosenPlan), g.chosenPlan%barSlots
+					pages = fmt.Sprintf("page %d/%d", g.chosenPlan/barSlots+1, planPages)
 				}
-				sc.drawBuildBar(items, chosen, g.chosenPlan/barSlots, brush, planning, g.at.realm != proto.Workshop, g.copyPlaced)
+				sc.drawBuildBar(items, chosen, pages, brush, planning, g.at.realm != proto.Workshop, g.copyPlaced)
 				if g.at.realm == proto.Workshop && !g.at.menu && !g.busy() {
 					sc.drawToolbar(g, g.toolbarPointerFree(captured))
 				}
@@ -1953,6 +1977,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			(!wantWorkshop || g.at.realm == proto.Workshop) {
 			if settled == 0 && wantWorkshop && demo {
 				g.demoBlueprints()
+				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" {
+					g.demoMyBlocks()
+				}
 			}
 			if settled == 0 && wantGrounds && (strike != "" || orbit != 0) {
 				g.strike(strike, orbit) // arriving in the grounds turned the camera back

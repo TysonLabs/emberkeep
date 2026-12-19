@@ -209,6 +209,17 @@ func showMenu(g *game, what string) {
 		g.toggleGuide() // the Game Guide, at the entry for where the player is
 		return
 	}
+	if what == "myblockspage" || what == "painter" {
+		// The Guide at My Blocks, with demoMyBlocks's blocks; the painter
+		// open on the third, its bricks, with the line tool held.
+		g.toggleGuide()
+		g.guide.entry, g.myPage.chosen = guideMyBlocks, 2
+		if what == "painter" {
+			g.openPainter(2)
+			g.guide.painting.tool = brushLine
+		}
+		return
+	}
 	if what == "ideas" || what == "blueprints" {
 		g.toggleGuide()
 		g.guide.entry = guideIdeas
@@ -219,6 +230,10 @@ func showMenu(g *game, what string) {
 	}
 	if what == "toolbar" {
 		return // no menu: with -workshop -demo, the workshop's toolbar and bar
+	}
+	if what == "myblocks" {
+		g.blockPage = 1 // the bar at My Blocks; the blocks are demoMyBlocks's
+		return
 	}
 	if what == "ghost" {
 		// Placing the demo's tower and wall where the aim is: its ghost.

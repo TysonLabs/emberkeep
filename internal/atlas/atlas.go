@@ -262,3 +262,38 @@ func Average(t world.Tile) color.RGBA {
 	}
 	return averages[t]
 }
+
+// PaintTile writes one tile into an atlas image that Image painted: a
+// custom block's face (#297), TileSize by TileSize pixels as rows of RGBA
+// bytes, or nil for the unpainted look. A tile that is not custom, or
+// pixels of the wrong length, change nothing.
+func PaintTile(img *image.RGBA, t world.Tile, pixels []byte) {
+	if t < world.TileCount || t >= world.TileTotal || (pixels != nil && len(pixels) != TileSize*TileSize*4) {
+		return
+	}
+	ox, oy := origin(t)
+	for py := 0; py < TileSize; py++ {
+		row := img.Pix[img.PixOffset(ox, oy+py):]
+		if pixels != nil {
+			copy(row[:TileSize*4], pixels[py*TileSize*4:(py+1)*TileSize*4])
+			continue
+		}
+		for px := 0; px < TileSize; px++ {
+			c := unpainted(px, py)
+			copy(row[px*4:], []byte{channel(c.r), channel(c.g), channel(c.b), 255})
+		}
+	}
+}
+
+// TilePixels gives one tile of an atlas image as TileSize by TileSize
+// pixels, rows of RGBA bytes: what PaintTile takes, and what the block
+// painter starts from.
+func TilePixels(img *image.RGBA, t world.Tile) []byte {
+	ox, oy := origin(t)
+	out := make([]byte, 0, TileSize*TileSize*4)
+	for py := 0; py < TileSize; py++ {
+		i := img.PixOffset(ox, oy+py)
+		out = append(out, img.Pix[i:i+TileSize*4]...)
+	}
+	return out
+}

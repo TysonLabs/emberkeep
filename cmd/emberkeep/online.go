@@ -257,6 +257,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		switch e := e.(type) {
 		case proto.Blueprint:
 			g.learnBlueprint(e)
+		case proto.MyBlock:
+			g.learnMyBlock(e)
 		case proto.Chunk:
 			if g.arrives(e) {
 				continue // a chunk of a world that is still coming
