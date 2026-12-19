@@ -9,8 +9,8 @@ import (
 // The Game Guide: Tab opens one menu with what there is to do in the game,
 // each with how to go there and what to do. It is the way to the other
 // worlds (the training grounds, the workshop, and home), and the home of
-// what comes later away from the land, such as dungeons. Going still
-// starts beside the player's hearth: the server allows it only there.
+// what comes later away from the land, such as dungeons. Its ways work
+// from anywhere.
 
 // guideEntry is a row of the Guide.
 type guideEntry int
@@ -36,13 +36,13 @@ var guideRows = [guideEntries]struct{ icon, name string }{
 // guideText is what each entry says, under its name.
 var guideText = [guideEntries]string{
 	guideLand: "Your own hexagon of land. Build anything on it: no one else can change it. " +
-		"Your hearth burns at its middle. To go anywhere else, stand beside it.",
+		"Your hearth burns at its middle. The Guide can take you to other places from anywhere.",
 	guideGrounds: "An arena with a target dummy to practise fighting on. " +
 		"You arrive in fighting mode: try your skills on the dummy.",
 	guideSparring: "In the training grounds, stand in the gold ring to spar: " +
 		"a timed run against the dummy, with a score at the end.",
-	guideWorkshop: "Your own place to build, flying. Build anything, as small as the Tiny brush, " +
-		"and save it as a blueprint. Place copies of your blueprints on your land with the Blueprint brush (R).",
+	guideWorkshop: "Your own place to build, flying. Build anything, with brushes down to 1/8 of a block, " +
+		"and save it as a blueprint. On your land, press X to show your blueprints and place copies.",
 	guideDungeons: "Dungeons and other places away from your land will be here.",
 }
 
