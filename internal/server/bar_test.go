@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"errors"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
@@ -221,5 +222,19 @@ func TestASavedBarThatIsNotOneIsRefused(t *testing.T) {
 	}
 	if _, err := Load(bytes.NewReader(saved.Bytes()), 0); err == nil {
 		t.Error("a save with a bar slot that is not one loaded")
+	}
+}
+
+func TestASavedBarReferenceOutOfRangeIsRefused(t *testing.T) {
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	ann.hear()
+	s.at(ann.who).bar[3] = proto.BarSlot{Kind: proto.BarMyBlock, Index: world.CustomSlots}
+	var saved bytes.Buffer
+	if _, err := s.Snapshot().WriteTo(&saved); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(bytes.NewReader(saved.Bytes()), 0); !errors.Is(err, ErrSave) {
+		t.Errorf("loading a save with an out-of-range bar reference: %v", err)
 	}
 }

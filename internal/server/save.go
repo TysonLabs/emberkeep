@@ -324,9 +324,11 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 					failed = fmt.Errorf("player %d's build bar slot %d is not one", p.number, j+1)
 				}
 			}
-			// A slot naming an empty blueprint or own block slot was
-			// emptied when that was: keep it empty.
-			p.bar = p.keptBar(bar)
+			if failed == nil {
+				// A slot naming an empty blueprint or own block slot was
+				// emptied when that was: keep it empty.
+				p.bar = p.keptBar(bar)
+			}
 		}
 		switch {
 		case failed != nil:
