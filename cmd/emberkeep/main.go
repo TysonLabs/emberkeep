@@ -1069,10 +1069,10 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	}
 	// [ and ] turn the page of blueprints (#296: 100 of them).
 	if g.planning && rl.IsKeyPressed(rl.KeyLeftBracket) {
-		g.chosenPlan = pagePlan(g.chosenPlan, -1)
+		g.turnPlanPage(-1)
 	}
 	if g.planning && rl.IsKeyPressed(rl.KeyRightBracket) {
-		g.chosenPlan = pagePlan(g.chosenPlan, 1)
+		g.turnPlanPage(1)
 	}
 	// R makes the brush bigger and T smaller (B changes the mode). Either
 	// goes back to the blocks from the blueprints.

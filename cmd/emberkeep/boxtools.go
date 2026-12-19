@@ -49,6 +49,10 @@ func (s selection) shown() (lo, hi [3]int, ok bool) {
 // markCorner sets a corner of the box at a cell, from a click while
 // selecting: the first, then the second; a third click starts again.
 func (g *game) markCorner(cell [3]int) {
+	// buildButtons sees the captured click before it is routed here. Forget
+	// its held state so this same press cannot start building after the
+	// second corner ends selection.
+	g.hold = [2]holdRepeat{}
 	if _, _, in := build.Within(cell, [3]int{cell[0] + 1, cell[1] + 1, cell[2] + 1}, workshop.Lo, workshop.Hi); !in {
 		g.say("Choose a block inside the room")
 		return

@@ -35,6 +35,19 @@ func TestTwoClicksChooseABoxInTheRoom(t *testing.T) {
 	}
 }
 
+func TestASelectionClickCannotTurnIntoABuildEdit(t *testing.T) {
+	g, _ := shopGame(t, true)
+	g.selecting = true
+	// work calls buildButtons before it routes this press to markCorner.
+	if dig, place := g.buildButtons(true, [2]bool{true, false}, [2]bool{true, false}, 0); !dig || place {
+		t.Fatal("the test press was not held as a build press")
+	}
+	g.markCorner(workshop.Lo)
+	if dig, place := g.buildButtons(true, [2]bool{}, [2]bool{true, false}, buildRepeat); dig || place {
+		t.Fatal("the corner-selection press repeated as a build edit")
+	}
+}
+
 func TestTheBoxToolsAskTheServer(t *testing.T) {
 	g, link := shopGame(t, true) // planks at (Min+2, Floor, Min+2)
 	g.at.menu = false
@@ -71,6 +84,15 @@ func TestTheBoxToolsAskTheServer(t *testing.T) {
 	g.pickBar(2) // a blueprint: no longer the copy
 	if _, slot := g.planShape(); slot != 2 || g.pasting {
 		t.Errorf("choosing a blueprint still pastes (slot %d)", slot)
+	}
+}
+
+func TestChangingBlueprintPagesEndsPasting(t *testing.T) {
+	g, _ := shopGame(t, true)
+	g.planning, g.pasting, g.chosenPlan = true, true, 2
+	g.turnPlanPage(1)
+	if g.pasting || g.chosenPlan != 2+barSlots {
+		t.Errorf("page change left pasting %v and chose blueprint %d", g.pasting, g.chosenPlan)
 	}
 }
 
