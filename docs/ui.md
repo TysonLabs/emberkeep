@@ -1381,9 +1381,12 @@ and `travel.go`.
 - **Layout:** the Codex's frame: a solid panel up to 1100 by 640
   (`codexWide`, `codexTall`), centred, over the scrim. The header has the
   title GAME GUIDE (gold title face) and a Close button. The list at the
-  left uses the Codex's rows (`codexRow`): Your land, Training grounds,
-  Sparring, Your workshop and Dungeons, each with an icon. The row for
-  where the player is has the note "Here"; Dungeons has "Soon". The
+  left uses the Codex's rows (`codexRow`): What should I do? (flag), Your
+  land, Training grounds, Sparring, Your workshop, Blueprints (book), My
+  Blocks (hexagon), Creature Workshop (friends) and Dungeons, each with an
+  icon; the nine rows fit a 1024 by 600 window. The row for where the
+  player is has the note "Here"; My Blocks, Creature Workshop and Dungeons
+  have "Soon" (#296: their rows come before they are made). The
   chosen entry shows at the right: its name, a short text, and its
   actions. "Tab or Esc closes the Guide" is at the bottom left.
 - **Opens at** the entry for where the player is: Sparring in the ring,
@@ -1404,8 +1407,20 @@ and `travel.go`.
   The panel comes first, so Save is the primary button; Go home is a
   Quiet button below it (#296). In the workshop the page leaves out the
   entry's words, so the panel and Go home fit in a 1024 by 600 window.
-- **Dungeons:** "Coming later." The Guide is the future home of dungeons
-  and other content away from the open hex land.
+- **Blueprints:** the library panel without Save and Load, from anywhere,
+  under the entry's words; in the workshop the whole panel with Save and
+  Load and no words, as on Your workshop's page.
+- **What should I do?** (#296): no words; four cards (PlainPanel, 84
+  high, 8 apart, full width) of ideas, each with a 64 by 64 picture in a
+  slot at the left (a small build drawn like a blueprint's thumbnail, or
+  an icon in gold), a Heading Strong gold title and a Small line of what
+  to try. Build a tower (a brick tower), Make tiny furniture (a chair of
+  small cubes), Build a house (with Mirror X), Try Sparring (target
+  icon). Nothing is locked or required. The words are drafts for the
+  Player Experience lead (`cmd/emberkeep/ideas.go`).
+- **My Blocks, Creature Workshop, Dungeons:** the entry's words and
+  "Coming later." The Guide is the future home of dungeons and other
+  content away from the open hex land.
 - **Prompt:** a "Tab" key cap with "Guide" beside the player's hearth, in
   the training grounds and in the workshop, and with "Spar" in the
   Sparring ring.
@@ -1829,7 +1844,7 @@ Not chosen: see "Open decisions".
 | Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
 | Workshop toolbar | In the workshop, with no menu open: two rows of Quiet buttons centred 16 from the top of the screen, barGap apart. First row: Undo, Redo, Save, Save as new, Load, Mirror X, Mirror Z, Clear room. Second row: Select box (Primary while choosing), Fill, Replace, Copy, Paste, Hide layer, Show layer; Fill, Replace and Copy are disabled with no box chosen, Paste with no copy, Hide layer at one layer, Show layer with all shown. Clicks are routed by the game (the HUD only shows during play) and need the mouse free (hold Left Alt). Under the rows a line on a PlainPanel (Body) says "Hold Left Alt to use the toolbar" while the mouse turns the view; with it free, what to click while choosing a box, or "Showing layers 1 to N". Save over a filled blueprint, Load over a build and Clear room ask first: the button turns Destructive and reads "Replace N?", "Replace build?" or "Clear it all?"; another button forgets the question. The chosen box is outlined in light blue (110,200,255), just outside its blocks. `-workshop -demo -menu toolbar` and `-menu box` take its pictures | `cmd/emberkeep/toolbar.go`, `cmd/emberkeep/boxtools.go` |
-| Game Guide | Tab: what there is to do and the way to each place. See "Game Guide". On the workshop's page, "Blueprints" with "<", "Page N of 13" and ">" at the right of its line: a page of 8 of the 100 slots (the build bar's slot, showing the blueprint's 3D picture, its number, and its name or Empty below), a "Name of blueprint N" field (letters, digits, spaces, - and _, at most 24) with "Rename" (Quiet, for a filled slot whose name differs) beside it, "Save to N" (Primary, full width; "Replace Blueprint N?" in Destructive after the first click over a filled slot; "Build something to save it", disabled, with an empty workshop), and a row of "Load" (Quiet; "Replace build?" in Destructive after the first click over a build), "Duplicate" (Quiet; to the first empty slot) and "Delete" (Quiet; "Delete it?" in Destructive after the first click). Your land's page has the same panel without Save and Load: the library, from anywhere; away from the land the page leaves out its words, so it fits in 1024 by 600. Save keeps the Guide open, and the slot's name reads "Saving" until the server answers. Below the panel, "Go home" (Quiet). While the keyboard is in the field, the game's letter keys do nothing. A "Tab Guide" key hint above the bar shows beside the hearth, in the grounds and in the workshop | `cmd/emberkeep/guide.go`, `travel.go`, `blueprints.go` |
+| Game Guide | Tab: what there is to do and the way to each place. See "Game Guide". On the workshop's page, "Blueprints" with "<", "Page N of 13" and ">" at the right of its line: a page of 8 of the 100 slots (the build bar's slot, showing the blueprint's 3D picture, its number, and its name or Empty below), a "Name of blueprint N" field (letters, digits, spaces, - and _, at most 24) with "Rename" (Quiet, for a filled slot whose name differs) beside it, "Save to N" (Primary, full width; "Replace Blueprint N?" in Destructive after the first click over a filled slot; "Build something to save it", disabled, with an empty workshop), and a row of "Load" (Quiet; "Replace build?" in Destructive after the first click over a build), "Duplicate" (Quiet; to the first empty slot) and "Delete" (Quiet; "Delete it?" in Destructive after the first click). The Blueprints page has the same panel without Save and Load: the library, from anywhere. Save keeps the Guide open, and the slot's name reads "Saving" until the server answers. Below the panel, "Go home" (Quiet). While the keyboard is in the field, the game's letter keys do nothing. A "Tab Guide" key hint above the bar shows beside the hearth, in the grounds and in the workshop | `cmd/emberkeep/guide.go`, `travel.go`, `blueprints.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |

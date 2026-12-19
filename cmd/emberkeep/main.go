@@ -122,7 +122,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide) or, with -workshop -demo, no menu: the workshop's toolbar (toolbar) or the toolbar with a box chosen and layers hidden (box)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar) or the toolbar with a box chosen and layers hidden (box)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -1861,13 +1861,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		lo, hi, picked := g.sel.shown()
 		sc.picked, sc.pickedShow = [2][3]int{lo, hi}, picked
-		sc.prepareThumbs(g.blueprints[:])
+		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...))
 		sc.draw(&seen, g.underwater(), who, reticule, g.preview())
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {
 			g.coming.draw() // a picture is taken before a fade would end
 		}
-		if screenshot == "" || demo || g.mode == fighting || g.menu.open {
+		if drawsGameUI(screenshot, demo, g) {
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), g.settings.uiOffset()))
 			sc.hud.ShowOnly(!g.inMenu())
 			// A menu fading out is not lit by the pointer: it is going.
@@ -1887,7 +1887,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.smallMapShown() {
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
 				}
-			} else {
+			} else if drawsBuildHUD(screenshot, demo) {
 				if g.smallMapShown() {
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
 				}
@@ -2026,4 +2026,17 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return errors.New("the window closed before the screenshot was taken")
 	}
 	return nil
+}
+
+// drawsGameUI says whether this frame draws the HUD and menus. A normal
+// screenshot leaves the build HUD out, but an explicitly requested Guide
+// is itself part of the picture even without -demo or -fight.
+func drawsGameUI(screenshot string, demo bool, g *game) bool {
+	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu
+}
+
+// drawsBuildHUD says whether the build bar belongs behind the picture. Menus
+// can make the UI frame necessary without asking for the demo HUD itself.
+func drawsBuildHUD(screenshot string, demo bool) bool {
+	return screenshot == "" || demo
 }
