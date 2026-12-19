@@ -387,14 +387,14 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   - Refused, in danger orange `#FF5A1F`: a place into anyone's body (the
     whole ghost), cells that are not the player's own land or are on a road,
     and an aimed block up to 2 m past reach (the whole preview).
-  - With the Blueprint brush, the preview is the ghost of the whole copy
-    in the colour of the block it has most of, with each cell that would
-    not be filled in orange. Nothing shows for an empty slot.
-  - With the Tiny brush, the preview is one small cube for each: a frame
-    round the small cube a break takes, and a ghost of the one a place adds
-    (43% fill). Either is orange when it would be refused, also when the
-    place is into a block of another type. The build bar shows
-    `[R] brush tiny`.
+  - With the blueprints shown (X), the preview is the ghost of the whole
+    copy in the colour of the block it has most of, with each cell that
+    would not be filled in orange. Nothing shows for an empty slot.
+  - With a brush under a block (1/8, 1/4 or 1/2), the preview is one cube
+    of that size for each: a frame round the cube a break takes, and a
+    ghost of the one a place adds (43% fill). Either is orange when it
+    would be refused, also when no small cube of it could go in. The build
+    bar shows `[R] brush 1/8` (or 1/4, 1/2).
   - Nothing shows while C is held, in fighting mode, or with nothing aimed at.
   - The preview stays on while a button is held.
 
@@ -561,9 +561,10 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   right, 160 by 160 and 16 px from the top and right edges, in the kit's
   panel frame, scaled with the UI scale (`cmd/emberkeep/smallmap.go`; the
   picture is worked out in `cmd/internal/smallmap`).
-  - It shows on the land in fighting mode. It is hidden in build mode (the
-    HUD decision: build mode shows only building things), with the game
-    menu open, on the way between two worlds and in the training grounds.
+  - It shows on the land in fighting mode and in build mode (owner, 18
+    December 2026: build mode shows it too). It is hidden with the game
+    menu open, on the way between two worlds, in the training grounds and
+    in the workshop.
     Dungeons will hide it too.
   - North is up: the top of the map is the north edge of the world (low
     z), and east (high x) is to the right, so the map turns the way the
@@ -1373,7 +1374,7 @@ Built from issue #90. Code: `cmd/emberkeep/goals.go`, and the reader
 ### Game Guide
 
 Tab in play opens the Game Guide; Tab or Esc closes it (owner decision,
-18 December 2026). It replaces the hearth's T menu: T does nothing now.
+18 December 2026). It replaces the hearth's T menu: T makes the brush smaller now.
 Code: `cmd/emberkeep/guide.go`, the blueprint panel in `blueprints.go`
 and `travel.go`.
 
@@ -1390,11 +1391,10 @@ and `travel.go`.
   land otherwise. It does not open during a Sparring run, and a run that starts closes it. The player's
   body stays while it is open, and the mouse is free.
 - **Go:** "Go to the training grounds" (on Training grounds and
-  Sparring) and "Go to your workshop". They work only from the player's
-  land beside their hearth (the server's rule). Otherwise the button is
-  dim with "Stand beside your hearth to go." or, from another world, "Go
-  home first: other places are reached from your land." The page of the
-  world the player is in has "Go home"; Your land has it from anywhere but
+  Sparring) and "Go to your workshop". They work from anywhere (protocol
+  9): anywhere on the land, and straight from the grounds to the workshop
+  or back. The page of the world the player is in has "Go home"; Your
+  land has it from anywhere but the land. Home is where the player left
   the land.
 - **Sparring:** in the gold ring the page has "Ready to spar?": it closes
   the Guide and opens the Sparring screen of that name. In the grounds
@@ -1820,7 +1820,7 @@ Not chosen: see "Open decisions".
 
 | Screen | Today | Where in the code |
 |---|---|---|
-| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size (or "brush tiny"), hold C; with the Blueprint brush the slots are the 8 blueprints (shown by the block each has most of, with its name, cut to fit with …, or Empty) and the line reads `[R] blueprint  [G] turn`; to chip, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
+| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, `[R] brush 2` (the size, 1/8 to 8) and `[X] blueprints`; after X the slots are the 8 blueprints (shown by the block each has most of, with its name, cut to fit with …, or Empty) and the line reads `[X] blocks  [G] turn`; to chip, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
 | Fighting bar | Action bar v2: Swing, Shield slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
@@ -1829,7 +1829,7 @@ Not chosen: see "Open decisions".
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
-| HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right. During a Sparring run, the wave dots and clean-dodge counter. In build mode only the build bar. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
+| HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right (in build mode too). During a Sparring run, the wave dots and clean-dodge counter. In build mode the build bar and, on the land, the small map. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
 | Sparring | The ring, "Tab Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |

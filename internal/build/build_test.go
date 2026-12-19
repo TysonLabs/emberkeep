@@ -216,14 +216,41 @@ func TestPaletteHoldsOnlyPlaceableBlocksOnce(t *testing.T) {
 	}
 }
 
-func TestNextSizeCycles(t *testing.T) {
-	for from, want := range map[int]int{2: 4, 4: 1, 1: Tiny, Tiny: Blueprint, Blueprint: 2, 0: 2, 3: 2, -1: 2} {
-		if got := NextSize(from); got != want {
-			t.Errorf("NextSize(%d) = %d, want %d", from, got, want)
+func TestTheBrushesGoFromSmallestToLargest(t *testing.T) {
+	want := []string{"1/8", "1/4", "1/2", "1", "2", "3", "4", "6", "8"}
+	if len(Brushes) != len(want) {
+		t.Fatalf("%d brushes, want %d", len(Brushes), len(want))
+	}
+	for i, b := range Brushes {
+		if BrushName(b) != want[i] {
+			t.Errorf("brush %d is named %q, want %q", i, BrushName(b), want[i])
+		}
+		if got, ok := ParseBrush(want[i]); !ok || got != b {
+			t.Errorf("%q reads as %d %v", want[i], got, ok)
+		}
+		if i > 0 && Brushes[i-1] >= b {
+			t.Errorf("brush %d is not bigger than the one before", i)
+		}
+		if n := BrushBlocks(b); (b >= Tiny) != (n > 0) || n > MaxSize || (n > 0 && usable(n) != n) {
+			t.Errorf("brush %s is %d blocks", BrushName(b), n)
+		}
+		if n := BrushBlocks(b); n == 0 && !PieceSize(b) {
+			t.Errorf("brush %s is neither blocks nor pieces", BrushName(b))
 		}
 	}
-	if usable(DefaultSize) != DefaultSize {
-		t.Errorf("the default size %d is not a usable brush", DefaultSize)
+	if BiggerBrush(Brushes[len(Brushes)-1]) != Brushes[0] || SmallerBrush(Brushes[0]) != Brushes[len(Brushes)-1] {
+		t.Error("the brushes do not wrap round")
+	}
+	if BiggerBrush(Tiny) != 2*Tiny || SmallerBrush(Tiny) != Tiny/2 || BiggerBrush(5) != DefaultBrush {
+		t.Error("bigger and smaller do not step one brush")
+	}
+	if BrushBlocks(DefaultBrush) != DefaultSize {
+		t.Errorf("the default brush is %s", BrushName(DefaultBrush))
+	}
+	for _, bad := range []string{"", "0", "5", "16", "1/3", "x"} {
+		if _, ok := ParseBrush(bad); ok {
+			t.Errorf("%q is a brush", bad)
+		}
 	}
 }
 

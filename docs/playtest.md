@@ -16,6 +16,28 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in the next build
 
+This build is protocol 9: every game and server must update.
+
+- **Go from anywhere.** Walk far from your hearth and press Tab. Go to
+  the training grounds, then straight to your workshop. Go home: you are
+  back where you left your land.
+- **More brush sizes.** In build mode press R for a bigger brush and T
+  for a smaller one: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 and 8 blocks. The bar
+  shows the size. Try 1/4 and 1/2 for detail: their cubes line up inside a
+  block.
+- **Blueprints on X.** Press X in build mode: the bar shows your
+  blueprints. Pick one with 1 to 8, the wheel or a click (hold Left Alt),
+  and place it with the right mouse button. X, R or T goes back to the
+  blocks.
+- **Walk on chipped ground.** Hold C and chip the top of the ground, then
+  walk over it: you walk down in the dip, at the height of what is left.
+  Build a few small cubes on the ground: you step over them. In the
+  training grounds, blows carve the sand: you walk in the furrows.
+- **The small map in build mode.** Press B on your land: the map stays at
+  the top right.
+
+## What to try in 0.8.0
+
 **The Game Guide.** Tab now opens the Game Guide; T does nothing.
 
 - **Open it.** Press Tab on your land, in the training grounds and in

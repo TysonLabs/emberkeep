@@ -90,23 +90,12 @@ func TestGoingToTheGroundsAndBack(t *testing.T) {
 	s.Events(bob.who)
 	p := s.players[ann.who-1]
 
-	// Not from far from the hearth, not to a world there is none of, and
-	// not to where she is.
-	far := p.pos
-	far[0] += 3 * HearthReach
-	s.Handle(ann.who, proto.Moved{Pos: far})
-	for _, to := range []int{proto.Grounds, 7, -1, proto.Land} {
+	// Not to a world there is none of, and not to where she is.
+	for _, to := range []int{7, -1, proto.Land} {
 		s.Handle(ann.who, proto.Travel{To: to})
 	}
 	if p.in != proto.Land || len(s.Events(ann.who)) != 0 {
 		t.Fatal("she travelled")
-	}
-	// Nor from beside another player's hearth.
-	bx, bz := s.land.Grid().Centre(hexgrid.Place(bob.who))
-	s.Handle(ann.who, proto.Moved{Pos: [3]float64{bx + 3, p.pos[1], bz}})
-	s.Handle(ann.who, proto.Travel{To: proto.Grounds})
-	if p.in != proto.Land {
-		t.Fatal("she travelled from Bob's hearth")
 	}
 
 	stood := atHearth(s, ann.who)

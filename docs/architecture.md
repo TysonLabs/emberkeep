@@ -586,8 +586,9 @@ A block can lose pieces (`internal/world/part.go`).
 - `World.TopLayers` and `World.SetTopLayers` read and set the top two
   layers of a block as two 64-bit masks, one bit per column: the form
   carving uses (see "Carving").
-- The Tiny brush builds with small cubes (`internal/world/piece.go`,
-  `internal/build/piece.go`). `World.AddPiece` puts one small cube into air
+- The brushes under a block (1/8, 1/4 and 1/2: `build.Brushes` holds every
+  brush as its size in small cubes) build with small cubes
+  (`internal/world/piece.go`, `internal/build/piece.go`). `World.AddPiece` puts one small cube into air
   (the block takes the cube's type and holds only that cube) or into a
   parted block of the same type; a block that is full again forgets its
   grid. `World.TakePiece` takes one out. A block holds one type only.
@@ -595,14 +596,19 @@ A block can lose pieces (`internal/world/part.go`).
   times the scale of the block walk, and gives the cube hit and the one
   before it. `build.CanPlacePiece` is the rule the preview and the edit
   share. The messages are `proto.PlacePiece` and `proto.BreakPiece`
-  (protocol 8); the server checks the land and bodies as for `Place`, and
-  sends the true chunk back when it refuses.
-- `World.Firm` says whether a block stops a body: a solid block with at
-  least half of its small cubes. Physics and the camera use it, so a few
-  small cubes are walked through and carved ground (at least 75% left)
-  still stands.
+  (protocol 8), with `Size` (protocol 9): 1, 2 or 4 small cubes a side,
+  a cube lined up on that grid inside the block (`Piece.Align`,
+  `build.PlacePiecesIf`, `build.BreakPiecesIf`). The server refuses any
+  other size, checks the land and bodies as for `Place`, and sends the
+  true chunk back when it refuses or adds only part of the cube.
+- Physics meets small cubes one by one (`physics.blocked`): a body
+  stands on chipped and carved ground at the height of what is left, and
+  bumps into built small cubes. `World.Firm` (a solid block with at least
+  half of its small cubes) is still what the camera and `physics.Spawn`
+  use. Nothing solid, even one small cube, may be placed or stamped into
+  a body.
 - Parted blocks are saved with their chunk.
-- **Not done.** Collision is per block, not per small cube. Block picking
+- **Not done.** Block picking
   for the whole-block brushes treats a parted block as whole. Parted blocks
   let sunlight through, and chips drop nothing.
 
@@ -615,8 +621,8 @@ A workshop is a player's own place to build (`internal/workshop`,
   4 blocks, a sand rim, and nothing else. `workshop.Inside` is the room to
   build, 32 by 32 blocks and 32 high above the floor. The server and the
   game both ask it, so the preview and the rule agree.
-- `proto.Travel{To: proto.Workshop}` from beside the player's hearth, on
-  the land, goes there; `Travel{To: proto.Land}` comes home. The server
+- `proto.Travel{To: proto.Workshop}` from anywhere but the workshop goes
+  there; `Travel{To: proto.Land}` comes home. The server
   makes the workshop the first time, keeps it in `Server.workshops` by
   player number while it runs, and does not save it.
 - Inside the server the player is in a world numbered from their own
@@ -643,7 +649,7 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   fill.
 - `build.Stamp` places a shape. `at` is the middle of its bottom, and
   `turn` is quarter turns about the vertical. A cell is filled only when
-  it is empty, may be changed, and, for a firm block, overlaps no body.
+  it is empty, may be changed, and, for a solid block, overlaps no body.
   `build.StampPlan` gives the same cells for the preview. Small cubes turn
   with their block (`turnXZ` for both). `World.PutPieces` writes a block
   with its small cubes.
@@ -651,7 +657,7 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   the room in one of `build.Slots` slots, under a name as `server.CleanName`
   keeps it, and answers with `proto.Blueprint{Slot, Name, Data}`.
   `proto.LoadBlueprint{Slot}` puts a slot's bytes back in the room's chunk
-  (`World.LoadChunk`) and sends the chunk; it is refused while a firm
+  (`World.LoadChunk`) and sends the chunk; it is refused while a solid
   block of it would be in the player's body (`Shape.InTheWay`).
   `proto.Stamp{Slot, At, Turn}` places a copy where the player may build:
   the land or their workshop. After a stamp the server sends the asker
@@ -840,9 +846,10 @@ stop cheating: it is there so that everyone in a world sees the same one.
 - **More than one world.** The server keeps the land and, beside it, the
   training grounds: a small arena that is built when the server starts
   (`internal/server/grounds.go`), with one dummy in it. Each player is in
-  one world. `Travel` asks to go to the other: to the grounds from within
-  12 blocks of the middle of the player's own hearth, and back to where
-  the player stood. The server answers with `Entered`, then every chunk
+  one world. `Travel` asks to go to another: to the grounds or the
+  workshop from anywhere (protocol 9; before, only from within 12 blocks
+  of the player's own hearth), and home to where the player left the
+  land. The server answers with `Entered`, then every chunk
   of that world, then the players and things there.
 - **Messages carry no world ID.** The server knows which world each
   player is in. It takes a request as said in that world, and sends a

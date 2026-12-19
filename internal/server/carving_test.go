@@ -325,10 +325,11 @@ func TestCreaturesCarve(t *testing.T) {
 	}
 }
 
-// TestCarvingChangesNoMovement walks a body over carved sand and over sand
-// that was never carved, and creatures move on the flat: the same steps
-// give the same places.
-func TestCarvingChangesNoMovement(t *testing.T) {
+// TestCarvedGroundIsWalkedAtItsHeight walks a body over carved sand and
+// over sand that was never carved: on the carved sand the feet go down into
+// the furrows, at most their depth (2/8 of a block), and the body still
+// gets as far.
+func TestCarvedGroundIsWalkedAtItsHeight(t *testing.T) {
 	s, who := sparGrounds(t, 1)
 	ann := who[0]
 	for i := 0; i < 12; i++ {
@@ -349,10 +350,20 @@ func TestCarvingChangesNoMovement(t *testing.T) {
 		return out
 	}
 	carved, plain := walk(s.Grounds()), walk(buildGrounds())
+	lower := false
 	for k := range carved {
-		if carved[k] != plain[k] {
-			t.Fatalf("step %d: on carved ground %+v, on plain ground %+v", k, carved[k], plain[k])
+		if d := plain[k].Pos[1] - carved[k].Pos[1]; d < -1e-9 || d > 2.0/world.Parts+1e-9 {
+			t.Fatalf("step %d: on carved ground the feet are %.3f under those on plain ground", k, d)
+		} else if d > 0 {
+			lower = true
 		}
+	}
+	if !lower {
+		t.Error("the feet never went down into a furrow")
+	}
+	end := func(p physics.Player) float64 { return math.Hypot(p.Pos[0]-87.5, p.Pos[2]-89.5) }
+	if c, p := end(carved[len(carved)-1]), end(plain[len(plain)-1]); c < 0.9*p {
+		t.Errorf("on carved ground the body got %.1f blocks, on plain ground %.1f", c, p)
 	}
 	for _, b := range [][3]float64{{90.25, 8.0, 92.7}, {93.1, 7.95, 90.6}} {
 		if physics.Spawn(s.Grounds(), b[0], b[2]) != physics.Spawn(buildGrounds(), b[0], b[2]) {

@@ -366,22 +366,31 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			return 0
 		}
 	case proto.PlacePiece:
-		e = build.PlacePieceIf(w, build.Piece{Cell: r.Cell, Sub: r.Sub}, r.Block, may, s.bodies(p.in)...)
-		if e.Changed == 0 {
-			// As for Place: the game added the piece to its own copy first.
-			if building {
-				s.resend(p, w, r.Cell, 1)
-			}
+		if !build.PieceSize(r.Size) {
 			return 0
 		}
+		e = build.PlacePiecesIf(w, build.Piece{Cell: r.Cell, Sub: r.Sub}, r.Size, r.Block, may, s.bodies(p.in)...)
+		// As for Place: the game added the pieces to its own copy first.
+		// When not all of them were added, it may have added others.
+		if e.Changed < r.Size*r.Size*r.Size && building {
+			s.resend(p, w, r.Cell, 1)
+		}
+		if e.Changed == 0 {
+			return 0
+		}
+		e.Changed = 1 // pieces of one block
 	case proto.BreakPiece:
-		e = build.BreakPieceIf(w, build.Piece{Cell: r.Cell, Sub: r.Sub}, may)
+		if !build.PieceSize(r.Size) {
+			return 0
+		}
+		e = build.BreakPiecesIf(w, build.Piece{Cell: r.Cell, Sub: r.Sub}, r.Size, may)
 		if e.Changed == 0 {
 			if building {
 				s.resend(p, w, r.Cell, 1)
 			}
 			return 0
 		}
+		e.Changed = 1 // pieces of one block
 	case proto.SaveBlueprint:
 		s.saveBlueprint(p, r.Slot, r.Name)
 		return 0

@@ -1,9 +1,12 @@
 package main
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 func TestHoldingAltFreesTheMouse(t *testing.T) {
@@ -22,6 +25,23 @@ func TestEveryGuideEntryHasWords(t *testing.T) {
 		if guideRows[e].name == "" || guideRows[e].icon == "" || guideText[e] == "" {
 			t.Errorf("entry %d has no name, icon or words", e)
 		}
+	}
+}
+
+func TestTheGuideUsesTheCurrentTravelAndBlueprintControls(t *testing.T) {
+	if text := guideText[guideLand]; !strings.Contains(text, "from anywhere") || strings.Contains(text, "stand beside") {
+		t.Errorf("the land entry gives the old travel rule: %q", text)
+	}
+	if text := guideText[guideWorkshop]; !strings.Contains(text, "1/8") || !strings.Contains(text, "press X") || strings.Contains(text, "Blueprint brush") {
+		t.Errorf("the workshop entry gives the old brush controls: %q", text)
+	}
+
+	w := workshop.Build()
+	w.Set(workshop.Min, workshop.Floor, workshop.Min, world.Brick)
+	g := &game{valley: w, link: new(said)}
+	g.saveBlueprint(0, "Wall")
+	if !strings.Contains(g.said, "press X") || strings.Contains(g.said, "Blueprint brush") {
+		t.Errorf("saving a blueprint gives the old brush controls: %q", g.said)
 	}
 }
 

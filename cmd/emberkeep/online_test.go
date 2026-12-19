@@ -6,6 +6,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -105,7 +106,7 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	g.link = link
 	x, z := l.Grid().Centre(hexgrid.Place(1))
 	cell := [3]int{int(x) + 40, l.Ground(int(x)+40, int(z)+40), int(z) + 40}
-	g.target, g.brush = aimDown(cell), 1
+	g.target, g.brush = aimDown(cell), build.Tiny
 	g.player.Pos = [3]float64{float64(cell[0]) - 2, float64(cell[1]), float64(cell[2])}
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
@@ -121,6 +122,32 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	g.tell(proto.Place{Cell: off, Size: 1, Block: world.Water}) // not a block to build with
 	if again := g.hear(link.Events()); len(again) != 1 || valley.At(off[0], off[1], off[2]) != world.Air {
 		t.Errorf("the game's copy was not put right: %v", again)
+	}
+}
+
+func TestTheShowcaseSendsTheSizeOfItsPieces(t *testing.T) {
+	oldJoin, oldBrush, oldChips := joinAddr, demoBrush, chipDemo
+	joinAddr, demoBrush, chipDemo = "server", 1, false
+	t.Cleanup(func() { joinAddr, demoBrush, chipDemo = oldJoin, oldBrush, oldChips })
+
+	link := new(said)
+	g := &game{valley: new(world.World), link: link}
+	// Keep the showcase outside the world so no meshes need graphics in this
+	// test. It still sends every request to a network server.
+	g.player.Pos = [3]float64{-100, 10, -100}
+	g.showcase(new(scene))
+
+	pieces := 0
+	for _, asked := range link.asked {
+		if r, ok := asked.(proto.PlacePiece); ok {
+			pieces++
+			if r.Size != 1 {
+				t.Fatalf("the showcase sent a piece with size %d", r.Size)
+			}
+		}
+	}
+	if pieces == 0 {
+		t.Fatal("the showcase sent no pieces")
 	}
 }
 
@@ -150,7 +177,7 @@ func TestWhatTheServerSays(t *testing.T) {
 	}
 	// Nobody places a block into him.
 	feet := [3]int{int(x) + 5, 40, int(z)}
-	g.target, g.brush = aimDown(feet), 1
+	g.target, g.brush = aimDown(feet), build.Tiny
 	g.player.Pos = [3]float64{x + 2, 40, z}
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from

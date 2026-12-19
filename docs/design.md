@@ -43,32 +43,33 @@ take the Heartfire back.
 Building on your own land is free. Dungeons supply gear, and the
 decorations that show where you have been.
 
-**The hearth is the door.** The training grounds, an arena with a target
-dummy to practise on, are entered while the player stands beside their
-own hearth, and the player comes home to the hearth. This is decided for
-the training grounds. Dungeons are expected to be entered the same way;
-that is not decided yet. The workshop is entered from the hearth too.
+**Places are reached from anywhere** (decided by the owner, 18 December
+2026; before, the hearth was the door). The training grounds, an arena
+with a target dummy to practise on, and the workshop are entered from the
+Game Guide wherever the player is: anywhere on the land, or straight from
+one to the other. Going home returns the player to where they left the
+land. The hearth stays the place a game starts and the Guide's hint.
 
 **Game Guide (Tab)** (decided by the owner, 18 December 2026). Tab opens
 one all-in-one menu of what there is to do in the game: Your land, the
 training grounds, Sparring, the workshop, and Dungeons (not built yet).
 Each entry says what the place is and how to go there. It replaces the
-hearth's T menu; T does nothing now. Travel still starts beside the
-hearth: the Guide's Go buttons work only there, and the server keeps that
-rule. The Guide is the future home of dungeons and other content away
+hearth's T menu; T makes the brush smaller now. The Guide's Go buttons
+work from anywhere (protocol 9). The Guide is the future home of dungeons and other content away
 from the open hex land.
 
 **The workshop** (first step of the build workshop idea). Each player has
 a workshop of their own: a blank, private place with a stone floor 16 m
 on each side, marked every 2 m, and room to build 16 m high. The player
-arrives flying and builds with every brush, the Tiny brush included.
+arrives flying and builds with every brush, the 1/8 brush included.
 Nobody else is there; it is not a place to fight. It is kept while the
 server runs and is not saved.
 
 **Blueprints.** A player saves the workshop's build to one of 8 blueprint
-slots, and places copies of it with the Blueprint brush, on their own land
-or in the workshop. A copy is placed like any place: only into empty cells
-the player may change, never a firm block into a body. It can be turned in
+slots, and places copies of it on their own land or in the workshop: X
+shows the blueprints in the build bar instead of the blocks. A copy is
+placed like any place: only into empty cells the player may change, never
+a solid block, even a few small cubes, into a body. It can be turned in
 quarter turns. Blueprints are kept with the world, per player. A player names
 each blueprint (as a player's name is), and loads one back into the
 workshop to change it and save it again (design answer, 2026-12-18:
@@ -1038,12 +1039,15 @@ Sizes and tools:
 - Blocks are 0.5 m, so a player is about 3 blocks tall. Doors are 3 blocks
   high and 2 wide; 4 high for a grand one.
 - Tools place or dig a 2×2×2 group at a time by default, so building is not slow.
-  R changes the brush to 4×4×4, 1 block, the Tiny brush, and back (#280: 2 stays the default).
-- The Tiny brush places or breaks one small cube, 1/8 of a block on each
-  side (about 6 cm), for fine detail. It is the first step of the build
-  workshop idea: patterns, finer detail and colour per small cube come
-  later. A block holds small cubes of one block type, and a block with
-  fewer than half of its small cubes does not stop a body.
+  R makes the brush bigger and T smaller: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 and 8
+  blocks a side (owner, 18 December 2026: more sizes between the smallest
+  and the largest; #280: 2 stays the default).
+- The brushes under a block place or break a cube of small cubes, 1/8 of a
+  block on each side (about 6 cm): 1, 2 by 2 by 2, or 4 by 4 by 4 of them,
+  lined up inside the block. A block holds small cubes of one block type.
+- Bodies stand on small cubes and bump into them one by one (owner, 18
+  December 2026): on chipped or carved ground a body walks at the height
+  of what is left.
 - The brush is anchored to the face the player aims at, not to a world grid
   (#280). A place grows out from that face; a break digs into it from the
   aimed block. Across the face the brush is centred on the aimed block; a
@@ -1115,5 +1119,6 @@ make there, are in [User interface standards](ui.md#open-decisions).
     Hits carve the top 2/8 of the floor in the training grounds and
     dungeons, carves drop nothing, and they grow back (see "Shapes can
     mark the world"). Creatures' attacks carve too. Still open: whether
-    tools or the dragon chip blocks. Movement and aiming treat a carved
-    or chipped block as whole.
+    tools or the dragon chip blocks. Aiming treats a carved or chipped
+    block as whole. Movement does not (owner, 18 December 2026): a body
+    walks at the height of the small cubes that are left.

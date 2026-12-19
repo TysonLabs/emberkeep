@@ -17,8 +17,10 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // (#243) added the finisher as combo step 2, and At to Strike and Blow.
 // Version 8 added PlacePiece and BreakPiece, the Tiny brush, the
 // Workshop world, and blueprints: SaveBlueprint, LoadBlueprint, Stamp and
-// Blueprint.
-const Version = 8
+// Blueprint. Version 9 added Size to PlacePiece and BreakPiece (the 1/4
+// and 1/2 brushes), brushes up to 8 blocks, and travel to the training
+// grounds and the workshop from anywhere.
+const Version = 9
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -56,18 +58,22 @@ type Place struct {
 	Block world.BlockID
 }
 
-// PlacePiece asks to add one small cube, an eighth of a block on each
-// side, of a block type (protocol 8): the Tiny brush. Cell is the block it
-// is in, and Sub its place in that block's grid, each 0 to world.Parts-1.
+// PlacePiece asks to add small cubes, an eighth of a block on each side,
+// of a block type (protocol 8): the brushes under a block. Cell is the
+// block they are in, and Sub a place in that block's grid, each 0 to
+// world.Parts-1. Size (protocol 9) is how many small cubes on each side: 1,
+// 2 or 4, a cube lined up on the grid of that size that holds Sub.
 type PlacePiece struct {
 	Cell, Sub [3]int
+	Size      int
 	Block     world.BlockID
 }
 
-// BreakPiece asks to take one small cube away (protocol 8): the Tiny
-// brush. Cell and Sub are as for PlacePiece.
+// BreakPiece asks to take small cubes away (protocol 8). Cell, Sub and
+// Size are as for PlacePiece.
 type BreakPiece struct {
 	Cell, Sub [3]int
+	Size      int
 }
 
 // SaveBlueprint asks to keep what is built in the player's workshop as
