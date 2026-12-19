@@ -61,8 +61,12 @@ func TestBlueprintsAreSavedInTheWorkshopAndStampedOnOwnLand(t *testing.T) {
 	for _, name := range []string{"", "   ", "no!", "a\nb", strings.Repeat("x", 25)} {
 		s.Handle(ann.who, proto.SaveBlueprint{Slot: 2, Name: name})
 	}
-	if n := len(blueprintsIn(s.Events(ann.who))); n != 0 {
-		t.Fatalf("%d blueprints were saved with a bad name, or to a slot that is none", n)
+	// A bad name is refused, and the game is told the slot as it still is
+	// (empty), as it may have emptied its own copy while it waited.
+	for slot, b := range blueprintsIn(s.Events(ann.who)) {
+		if slot != 2 || len(b) != 0 || s.at(ann.who).shapes[2] != nil {
+			t.Fatalf("blueprint %d was saved with a bad name, or to a slot that is none", slot)
+		}
 	}
 	s.Handle(ann.who, proto.SaveBlueprint{Slot: 2, Name: "  Small   tower "})
 	told := blueprintEvents(s.Events(ann.who))
@@ -123,15 +127,110 @@ func TestBlueprintsAreSavedInTheWorkshopAndStampedOnOwnLand(t *testing.T) {
 		t.Error("joining again she was not told her blueprint, by its name")
 	}
 
-	// An empty workshop empties the slot.
+	// An empty workshop saves nothing (protocol 10): the slot keeps its
+	// blueprint, and the game is told it again.
 	atHearth(s, ann.who)
 	s.Handle(ann.who, proto.Travel{To: proto.Workshop})
 	s.Handle(ann.who, proto.Break{Cell: base, Size: 2})
 	s.Handle(ann.who, proto.Break{Cell: [3]int{base[0], base[1] + 2, base[2]}, Size: 2})
 	s.Events(ann.who)
 	s.Handle(ann.who, proto.SaveBlueprint{Slot: 2, Name: "Gone"})
-	if b, told := blueprintsIn(s.Events(ann.who))[2]; !told || len(b) != 0 || s.at(ann.who).shapes[2] != nil {
-		t.Error("saving an empty workshop did not empty the slot")
+	if b := blueprintEvents(s.Events(ann.who))[2]; !bytes.Equal(b.Data, got[2]) || b.Name != "Small tower" || s.at(ann.who).shapes[2] == nil {
+		t.Error("saving an empty workshop changed the slot, or the game was not told it again")
+	}
+}
+
+func TestDeleteEmptiesASlotFromAnyWorld(t *testing.T) {
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	ann.hear()
+	atHearth(s, ann.who)
+	s.Handle(ann.who, proto.Travel{To: proto.Workshop})
+	s.Handle(ann.who, proto.Place{Cell: [3]int{workshop.Min + 3, workshop.Floor, workshop.Min + 3}, Size: 1, Block: world.Brick})
+	s.Handle(ann.who, proto.SaveBlueprint{Slot: 4, Name: "Brick"})
+	s.Handle(ann.who, proto.Travel{To: proto.Land})
+	s.Events(ann.who)
+	s.Snapshot()                                     // nothing changed since
+	for _, slot := range []int{-1, build.Slots, 3} { // out of range, and an empty slot
+		s.Handle(ann.who, proto.DeleteBlueprint{Slot: slot})
+	}
+	if s.Changed() || len(blueprintsIn(s.Events(ann.who))) != 0 {
+		t.Fatal("deleting nothing changed something")
+	}
+	s.Handle(ann.who, proto.DeleteBlueprint{Slot: 4})
+	if b, told := blueprintsIn(s.Events(ann.who))[4]; !told || len(b) != 0 {
+		t.Error("the game was not told the slot is empty")
+	}
+	if p := s.at(ann.who); p.shapes[4] != nil || p.blueprints[4] != nil || p.names[4] != "" {
+		t.Error("the slot was not emptied")
+	}
+	if !s.Changed() {
+		t.Error("a delete is not saved")
+	}
+}
+
+func TestAWorkshopBuildIsSavedWithTheWorld(t *testing.T) {
+	s := newServer(t, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	ann.hear()
+	bob.hear()
+	atHearth(s, ann.who)
+	s.Handle(ann.who, proto.Travel{To: proto.Workshop})
+	s.Snapshot()
+	cell := [3]int{workshop.Min + 5, workshop.Floor, workshop.Min + 6}
+	s.Handle(ann.who, proto.Place{Cell: cell, Size: 2, Block: world.Planks})
+	if !s.Changed() {
+		t.Fatal("building in the workshop is not saved")
+	}
+	// Bob has been to his workshop and built nothing; neither is saved as
+	// a build.
+	atHearth(s, bob.who)
+	s.Handle(bob.who, proto.Travel{To: proto.Workshop})
+
+	var saved bytes.Buffer
+	if _, err := s.Snapshot().WriteTo(&saved); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := Load(bytes.NewReader(saved.Bytes()), 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := loaded.Workshop(ann.who)
+	if w == nil || w.At(cell[0], cell[1], cell[2]) != world.Planks || w.At(cell[0], cell[1]+1, cell[2]) != world.Planks {
+		t.Fatal("her workshop's build was not saved")
+	}
+	if w.At(workshop.Min+1, workshop.Floor-1, workshop.Min+1) != world.Stone {
+		t.Error("her loaded workshop has no floor")
+	}
+	if loaded.Workshop(bob.who) != nil {
+		t.Error("an empty workshop was saved as a build")
+	}
+	// She goes back to it and finds it as she left it.
+	who, err := loaded.Join(hello("Ann"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	atHearth(loaded, who)
+	loaded.Handle(who, proto.Travel{To: proto.Workshop})
+	if loaded.workshop(who).At(cell[0], cell[1], cell[2]) != world.Planks {
+		t.Error("going back to her workshop after a restart lost the build")
+	}
+}
+
+func TestLoadingABlueprintIsSaved(t *testing.T) {
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	ann.hear()
+	atHearth(s, ann.who)
+	s.Handle(ann.who, proto.Travel{To: proto.Workshop})
+	cell := [3]int{workshop.Min + 3, workshop.Floor, workshop.Min + 3}
+	s.Handle(ann.who, proto.Place{Cell: cell, Size: 1, Block: world.Brick})
+	s.Handle(ann.who, proto.SaveBlueprint{Slot: 0, Name: "Brick"})
+	s.Handle(ann.who, proto.Break{Cell: cell, Size: 1})
+	s.Snapshot()
+	s.Handle(ann.who, proto.LoadBlueprint{Slot: 0})
+	if !s.Changed() {
+		t.Error("loading a blueprint into the workshop is not saved")
 	}
 }
 
@@ -155,8 +254,11 @@ func TestAWorldOfFormOneStillLoads(t *testing.T) {
 	if _, err := ReadLand(bytes.NewReader(formOne(1))); err != nil {
 		t.Errorf("form 1's land does not read: %v", err)
 	}
-	if _, err := Load(bytes.NewReader(formOne(3)), 0); err == nil || !strings.Contains(err.Error(), "form 3") {
-		t.Errorf("form 3 loaded: %v", err)
+	if _, err := Load(bytes.NewReader(formOne(2)), 0); err != nil {
+		t.Errorf("form 2 does not load: %v", err)
+	}
+	if _, err := Load(bytes.NewReader(formOne(4)), 0); err == nil || !strings.Contains(err.Error(), "form 4") {
+		t.Errorf("form 4 loaded: %v", err)
 	}
 }
 

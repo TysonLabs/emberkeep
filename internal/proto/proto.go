@@ -19,8 +19,9 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // Workshop world, and blueprints: SaveBlueprint, LoadBlueprint, Stamp and
 // Blueprint. Version 9 added Size to PlacePiece and BreakPiece (the 1/4
 // and 1/2 brushes), brushes up to 8 blocks, and travel to the training
-// grounds and the workshop from anywhere.
-const Version = 9
+// grounds and the workshop from anywhere. Version 10 (#296) added
+// DeleteBlueprint: saving an empty workshop no longer empties a slot.
+const Version = 10
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -78,9 +79,9 @@ type BreakPiece struct {
 
 // SaveBlueprint asks to keep what is built in the player's workshop as
 // the blueprint in Slot, 0 to build.Slots-1, named Name, in place of the
-// one there (protocol 8). A name is as a player's name is (MaxName). An
-// empty workshop empties the slot, whatever the name. It is asked in the
-// workshop only.
+// one there (protocol 8). A name is as a player's name is (MaxName). It
+// is asked in the workshop only. An empty workshop saves nothing
+// (protocol 10): DeleteBlueprint empties a slot.
 type SaveBlueprint struct {
 	Slot int
 	Name string
@@ -91,6 +92,13 @@ type SaveBlueprint struct {
 // It is asked in the workshop only, and refused while a solid block of it
 // would be in the player's body.
 type LoadBlueprint struct {
+	Slot int
+}
+
+// DeleteBlueprint asks to empty the player's blueprint slot Slot
+// (protocol 10). It may be asked from any world: a slot is the player's
+// own.
+type DeleteBlueprint struct {
 	Slot int
 }
 
@@ -203,20 +211,21 @@ const (
 	SparReach    = 3.0
 )
 
-func (Spar) request()          {}
-func (Travel) request()        {}
-func (Break) request()         {}
-func (Place) request()         {}
-func (Chip) request()          {}
-func (PlacePiece) request()    {}
-func (SaveBlueprint) request() {}
-func (LoadBlueprint) request() {}
-func (Stamp) request()         {}
-func (BreakPiece) request()    {}
-func (Moved) request()         {}
-func (Stance) request()        {}
-func (Strike) request()        {}
-func (Roll) request()          {}
+func (Spar) request()            {}
+func (Travel) request()          {}
+func (Break) request()           {}
+func (Place) request()           {}
+func (Chip) request()            {}
+func (PlacePiece) request()      {}
+func (SaveBlueprint) request()   {}
+func (LoadBlueprint) request()   {}
+func (DeleteBlueprint) request() {}
+func (Stamp) request()           {}
+func (BreakPiece) request()      {}
+func (Moved) request()           {}
+func (Stance) request()          {}
+func (Strike) request()          {}
+func (Roll) request()            {}
 
 // Event is something a server tells a client.
 type Event interface{ event() }

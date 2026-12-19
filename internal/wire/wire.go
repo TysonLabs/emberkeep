@@ -37,39 +37,40 @@ const (
 
 // The first byte of each message.
 const (
-	tBreak         = 1
-	tPlace         = 2
-	tChip          = 3
-	tMoved         = 4
-	tStance        = 5
-	tStrike        = 6
-	tTravel        = 7
-	tSpar          = 8
-	tRoll          = 9
-	tPlacePiece    = 10
-	tBreakPiece    = 11
-	tSaveBlueprint = 12
-	tStamp         = 13
-	tLoadBlueprint = 14
-	tWelcome       = 16
-	tChunk         = 17
-	tPlayer        = 18
-	tGone          = 19
-	tStanced       = 20
-	tBlow          = 21
-	tThing         = 22
-	tHurt          = 23
-	tEntered       = 24
-	tSparState     = 25
-	tThingMoved    = 26
-	tVanished      = 27
-	tWindUp        = 28
-	tLanded        = 29
-	tOpened        = 30
-	tClosed        = 31
-	tChallenge     = 32
-	tJoin          = 33
-	tRefused       = 34
+	tBreak           = 1
+	tPlace           = 2
+	tChip            = 3
+	tMoved           = 4
+	tStance          = 5
+	tStrike          = 6
+	tTravel          = 7
+	tSpar            = 8
+	tRoll            = 9
+	tPlacePiece      = 10
+	tBreakPiece      = 11
+	tSaveBlueprint   = 12
+	tStamp           = 13
+	tLoadBlueprint   = 14
+	tDeleteBlueprint = 15
+	tWelcome         = 16
+	tChunk           = 17
+	tPlayer          = 18
+	tGone            = 19
+	tStanced         = 20
+	tBlow            = 21
+	tThing           = 22
+	tHurt            = 23
+	tEntered         = 24
+	tSparState       = 25
+	tThingMoved      = 26
+	tVanished        = 27
+	tWindUp          = 28
+	tLanded          = 29
+	tOpened          = 30
+	tClosed          = 31
+	tChallenge       = 32
+	tJoin            = 33
+	tRefused         = 34
 	// Events after the messages for joining.
 	tCancelled  = 40
 	tPlayerHurt = 41
@@ -189,6 +190,8 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return append(dst, m.Name...), nil
 	case proto.LoadBlueprint:
 		return u(append(dst, tLoadBlueprint), zig(m.Slot)), nil
+	case proto.DeleteBlueprint:
+		return u(append(dst, tDeleteBlueprint), zig(m.Slot)), nil
 	case proto.Stamp:
 		dst = u(append(dst, tStamp), zig(m.Slot))
 		dst = u(u(u(dst, zig(m.At[0])), zig(m.At[1])), zig(m.At[2]))
@@ -404,6 +407,8 @@ func Parse(b []byte) (any, error) {
 		m = proto.SaveBlueprint{Slot: r.int(), Name: r.name()}
 	case tLoadBlueprint:
 		m = proto.LoadBlueprint{Slot: r.int()}
+	case tDeleteBlueprint:
+		m = proto.DeleteBlueprint{Slot: r.int()}
 	case tStamp:
 		m = proto.Stamp{Slot: r.int(), At: r.cell(), Turn: r.int()}
 	case tBlueprint:

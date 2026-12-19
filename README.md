@@ -391,7 +391,9 @@ there, and nothing else happens there.
 
 1. Press Tab, anywhere.
 2. In the Game Guide, click **Your workshop**, then **Go to your workshop**.
-3. You arrive flying above a stone floor 16 m on each side. Lines of sand
+3. You arrive flying above a stone floor 16 m on each side, looking into
+   the room: your first right click places a block. A thin gold line
+   marks the edges of the room you can build in. Lines of sand
    every 2 m help you measure. Fly with W, A, S and D. Press F to drop
    into your body, and F again to fly.
 4. Build as on your land, with every brush, the 1/8 brush too. You can
@@ -399,10 +401,10 @@ there, and nothing else happens there.
    rim outside it cannot be changed.
 5. Press Tab and click **Go home** to return to where you left your land.
 
-- The workshop is for building: B does not go to fighting mode there.
-- Your workshop is kept while the server runs, and you find it as you
-  left it. The workshop itself is not saved: when the server stops, it is
-  empty again. Save what you want to keep as a blueprint.
+- The workshop is for building: B does not go to fighting mode there, and
+  the build bar does not show it.
+- Your workshop is saved with the world. You find it as you left it, even
+  after the server stops and starts again.
 
 #### Blueprints
 
@@ -413,9 +415,13 @@ it on your land as many times as you like.
    workshop**. Under **Blueprints**, click a slot from 1
    to 8. A slot that holds a blueprint shows its main block and its name.
 2. Type a name in **Name of blueprint**: 1 to 24 letters, digits, spaces,
-   `-` or `_`. Click **Save to** (or press Enter). Saving to a filled slot
-   puts the new blueprint in its place. With an empty workshop the button
-   is **Empty slot**: it empties the slot.
+   `-` or `_`. Click **Save to** (or press Enter). The Guide stays open,
+   and the slot fills with your blueprint. Saving to a filled slot asks
+   first: click **Replace Blueprint N?** to put the new blueprint in its
+   place. With an empty workshop there is nothing to save.
+   - **Load N to change it** puts the blueprint back in your workshop.
+     Over a build it asks first: **Replace your build?**
+   - **Delete N** empties the slot. It asks first: **Delete Blueprint N?**
 3. Go home. In build mode, press X. The bar now shows your 8 blueprints by
    name. Pick one with 1 to 8, the mouse wheel, or a click on its slot
    (hold Left Alt). Press X again, R or T to go back to the blocks.

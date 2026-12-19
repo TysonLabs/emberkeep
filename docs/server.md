@@ -51,13 +51,13 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 9. It adds `Size` to `PlacePiece` and `BreakPiece`
+version is protocol 10. It adds `DeleteBlueprint`: an empty workshop no
+longer empties a blueprint slot when saved. Protocol 9 added `Size` to `PlacePiece` and `BreakPiece`
 (the 1/4 and 1/2 brushes), brushes up to 8 blocks, and travel to the
 training grounds and the workshop from anywhere; bodies now stand on
 small cubes one by one. Every game and server must update. Protocol 8
 added the Workshop world (`Travel` and
-`Entered` with world 2), each player's own place to build, which the server
-keeps while it runs and does not save, and blueprints: `SaveBlueprint`,
+`Entered` with world 2), each player's own place to build, and blueprints: `SaveBlueprint`,
 `LoadBlueprint`, `Stamp` and `Blueprint`. It also added `PlacePiece` and `BreakPiece`: small cubes,
 1/8 of a block, added or taken. The server checks them against the land
 and the players' bodies as it does `Place`. Protocol 7 (#243) added the combo time to `Strike` and
@@ -163,10 +163,10 @@ The world is one file, `world.emberkeep`, in the server's folder.
 - A save is written under another name and put in place in one step. A
   power cut during a save leaves the file that was there.
 - The file from the save before is kept as `world.emberkeep.bak`.
-- It holds each player's blueprints, with their names. Since blueprints, the file is form 2.
-  This server reads forms 1 and 2. A server from before blueprints cannot
-  read form 2, so do not go back to one with a world that was saved by
-  this version.
+- It holds each player's blueprints, with their names, and what each
+  player has built in their workshop. The file is form 3. This server
+  reads forms 1, 2 and 3. An older server cannot read a newer form, so do
+  not go back to one with a world that was saved by this version.
 - **To back up:** copy `world.emberkeep` anywhere, at any time.
 - **To go back:** stop the server, put a copy in place of
   `world.emberkeep`, and start it.

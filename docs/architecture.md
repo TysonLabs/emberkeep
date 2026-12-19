@@ -623,18 +623,21 @@ A workshop is a player's own place to build (`internal/workshop`,
   game both ask it, so the preview and the rule agree.
 - `proto.Travel{To: proto.Workshop}` from anywhere but the workshop goes
   there; `Travel{To: proto.Land}` comes home. The server
-  makes the workshop the first time, keeps it in `Server.workshops` by
-  player number while it runs, and does not save it.
+  makes the workshop the first time and keeps it in `Server.workshops` by
+  player number. The room's build is saved with the world (form 3, #296).
 - Inside the server the player is in a world numbered from their own
   number (`workshopIn`), above every number a game can name. The rules
   that tell the players of one world about each other (`tellIn`, `meet`,
   the chunks an edit sends) then keep each workshop to its owner. The
   game is told `proto.Workshop` in `Entered`.
 - `Server.Handle` edits the world the player is in: the land, with
-  `MayEdit`, or their workshop, with `workshop.Inside`. An edit in a
-  workshop does not mark the land to be saved.
+  `MayEdit`, or their workshop, with `workshop.Inside`. Both mark the
+  world to be saved, and so does a Load into the workshop.
 - The game arrives flying, with the camera above and behind the body, in
-  build mode. B is refused there and the build bar shows its key dim.
+  build mode. The camera looks `workshopAim` blocks into the room, within
+  `armReach`, so the first click places (`workshopArrival`). B is refused
+  there and the build bar does not show its key. The scene draws the
+  room's edges as thin gold lines (`drawRoom`).
 
 ## Blueprints (protocol 8)
 
@@ -656,6 +659,9 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
 - `proto.SaveBlueprint{Slot, Name}` in the player's own workshop keeps
   the room in one of `build.Slots` slots, under a name as `server.CleanName`
   keeps it, and answers with `proto.Blueprint{Slot, Name, Data}`.
+  An empty room saves nothing: the server tells the slot again as it is.
+  `proto.DeleteBlueprint{Slot}` (protocol 10) empties a slot, from any
+  world, and answers with an empty `proto.Blueprint`.
   `proto.LoadBlueprint{Slot}` puts a slot's bytes back in the room's chunk
   (`World.LoadChunk`) and sends the chunk; it is refused while a solid
   block of it would be in the player's body (`Shape.InTheWay`).
@@ -663,8 +669,10 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   the land or their workshop. After a stamp the server sends the asker
   every chunk the stamp's box touches, so a game that stamped its own copy
   first is put right. A player is told their blueprints when they join.
-- The saved world is form 2: each player's record ends with their
-  blueprints: slot, name, bytes. Form 1 still loads, with none.
+- The saved world is form 3: each player's record has their blueprints
+  (slot, name, bytes), then their workshop's build: its length, 0 for an
+  empty or unvisited room, then the room's chunk bytes. Form 2 loads with
+  empty workshops, and form 1 with no blueprints.
 
 ## The world as hexagons
 

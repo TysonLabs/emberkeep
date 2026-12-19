@@ -31,6 +31,7 @@ func messages() []any {
 		proto.SaveBlueprint{Slot: 7, Name: "Tall stairs"},
 		proto.SaveBlueprint{Slot: -1},
 		proto.LoadBlueprint{Slot: 3},
+		proto.DeleteBlueprint{Slot: 6},
 		proto.Stamp{Slot: 2, At: [3]int{1120, 40, -3}, Turn: 3},
 		proto.Blueprint{Slot: 1, Name: "Gate", Data: []byte{1, 0, 128, 128, 2, 0}},
 		proto.Blueprint{Slot: 0, Data: []byte{}},

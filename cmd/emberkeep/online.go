@@ -229,6 +229,9 @@ func (g *game) learnBlueprint(e proto.Blueprint) {
 	if e.Slot < 0 || e.Slot >= build.Slots {
 		return
 	}
+	if g.shop.saving == e.Slot+1 {
+		g.shop.saving = 0 // the answer to the save
+	}
 	if len(e.Data) == 0 {
 		g.blueprints[e.Slot], g.blueprintNames[e.Slot] = nil, ""
 		return

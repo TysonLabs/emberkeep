@@ -52,13 +52,10 @@ func TestAWorkshopIsTheOwnersAlone(t *testing.T) {
 	if evs := s.Events(bob.who); len(evs) != 0 {
 		t.Errorf("Bob was told %d things of her workshop", len(evs))
 	}
-	if s.dirty {
-		// Snapshot clears dirty; only the land is saved.
-		s.Snapshot()
-	}
+	s.Snapshot() // clears dirty
 	s.Handle(ann.who, proto.Place{Cell: [3]int{in[0] + 4, in[1], in[2]}, Size: 1, Block: world.Brick})
-	if s.dirty {
-		t.Error("building in a workshop marked the land to be saved")
+	if !s.dirty {
+		t.Error("building in a workshop is not saved (#296)")
 	}
 
 	// Home again, where she stood; the workshop is kept for next time.

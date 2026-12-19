@@ -62,8 +62,9 @@ from the open hex land.
 a workshop of their own: a blank, private place with a stone floor 16 m
 on each side, marked every 2 m, and room to build 16 m high. The player
 arrives flying and builds with every brush, the 1/8 brush included.
-Nobody else is there; it is not a place to fight. It is kept while the
-server runs and is not saved.
+Nobody else is there; it is not a place to fight. It is saved with the
+world, so work there persists across server restarts (Tyson, 19 December
+2026, #296).
 
 **Blueprints.** A player saves the workshop's build to one of 8 blueprint
 slots, and places copies of it on their own land or in the workshop: X
@@ -72,7 +73,8 @@ placed like any place: only into empty cells the player may change, never
 a solid block, even a few small cubes, into a body. It can be turned in
 quarter turns. Blueprints are kept with the world, per player. A player names
 each blueprint (as a player's name is), and loads one back into the
-workshop to change it and save it again (design answer, 2026-12-18:
+workshop to change it and save it again. Saving over a filled slot asks
+first, and only Delete, which also asks, empties a slot (#296). (Design answer, 2026-12-18:
 "break the game open": creative freedom within reason). Not now:
 sharing blueprints with friends.
 

@@ -13,6 +13,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -22,7 +23,9 @@ import (
 //	the form (a number), the seed, how many hexagons of land there are
 //	each player: key, name, where they stand, the way they face, and
 //	(form 2) how many blueprints they have, then each: its slot, its name
-//	and its bytes as world.AppendChunk writes them
+//	and its bytes as world.AppendChunk writes them, and (form 3) how many
+//	bytes their workshop's build has, 0 for none, then those bytes: the
+//	room's chunk (workshop.Chunk) as world.AppendChunk writes it
 //	each chunk that is not all air: where it is, and its blocks as
 //	world.AppendChunk writes them
 //
@@ -31,7 +34,9 @@ import (
 
 const (
 	saveMagic = "EMBERKEEP-WORLD\n"
-	saveForm  = 2 // form 1 has no blueprints; it is still read
+	// saveForm is the form written. Form 1 has no blueprints and form 2 no
+	// workshop builds; both are still read.
+	saveForm = 3
 	// maxSavedChunk is the most bytes one chunk may take in a file. It is
 	// more than a chunk with every block parted.
 	maxSavedChunk = 4 << 20
@@ -48,6 +53,7 @@ type savedPlayer struct {
 	yaw        float64
 	blueprints [build.Slots][]byte // never changed once made, so shared
 	names      [build.Slots]string
+	room       []byte // the workshop's build, copied; nil for none
 }
 
 // Snapshot is a world at one moment, ready to be written. Taking it is
@@ -69,7 +75,11 @@ func (s *Server) Snapshot() *Snapshot {
 	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, at: s.world.StoredChunks()}
 	for _, p := range s.players {
 		pos, yaw := p.onLand()
-		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names})
+		var room []byte
+		if w := s.workshops[p.number]; w != nil {
+			room = build.TakeBlueprint(w, workshop.Chunk)
+		}
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendChunk(nil, c[0], c[1], c[2]))
@@ -117,6 +127,8 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 				b.Write(data)
 			}
 		}
+		num(uint64(len(p.room)))
+		b.Write(p.room)
 	}
 	num(uint64(len(n.at)))
 	for i, c := range n.at {
@@ -216,6 +228,19 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 					failed = fmt.Errorf("player %d has blueprint %d twice", p.number, slot)
 				case !p.setBlueprint(slot, name, data):
 					failed = fmt.Errorf("player %d's blueprint %d is not one", p.number, slot)
+				}
+			}
+		}
+		if form >= 3 {
+			if room := bytes(num(maxSavedChunk)); failed == nil && len(room) > 0 {
+				w, c := workshop.Build(), workshop.Chunk
+				if err := w.LoadChunk(c[0], c[1], c[2], room); err != nil {
+					failed = fmt.Errorf("player %d's workshop: %v", p.number, err)
+				} else {
+					if s.workshops == nil {
+						s.workshops = map[int]*world.World{}
+					}
+					s.workshops[p.number] = w
 				}
 			}
 		}

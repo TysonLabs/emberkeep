@@ -303,7 +303,7 @@ func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
 		t.Errorf("the menu offers the name %q", g.shop.name.Text)
 	}
 	g.loadBlueprint(3, false)
-	if g.hear(g.link.Events()); g.valley.At(other[0], other[1], other[2]) != world.Planks || !g.shop.replacing {
+	if g.hear(g.link.Events()); g.valley.At(other[0], other[1], other[2]) != world.Planks || g.shop.ask != askLoad {
 		t.Fatal("the first click replaced her build")
 	}
 	g.loadBlueprint(3, false)

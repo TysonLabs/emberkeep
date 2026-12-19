@@ -1822,6 +1822,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if sc.arms != nil {
 			sc.armsTrail = &g.trail
 		}
+		sc.room = g.at.realm == proto.Workshop
 		sc.draw(&seen, g.underwater(), who, reticule, g.preview())
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {
