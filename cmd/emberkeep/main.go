@@ -1867,7 +1867,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if screenshot == "" {
 			g.coming.draw() // a picture is taken before a fade would end
 		}
-		if screenshot == "" || demo || g.mode == fighting || g.menu.open {
+		if drawsGameUI(screenshot, demo, g) {
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), g.settings.uiOffset()))
 			sc.hud.ShowOnly(!g.inMenu())
 			// A menu fading out is not lit by the pointer: it is going.
@@ -1887,7 +1887,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.smallMapShown() {
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
 				}
-			} else {
+			} else if drawsBuildHUD(screenshot, demo) {
 				if g.smallMapShown() {
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
 				}
@@ -2026,4 +2026,17 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return errors.New("the window closed before the screenshot was taken")
 	}
 	return nil
+}
+
+// drawsGameUI says whether this frame draws the HUD and menus. A normal
+// screenshot leaves the build HUD out, but an explicitly requested Guide
+// is itself part of the picture even without -demo or -fight.
+func drawsGameUI(screenshot string, demo bool, g *game) bool {
+	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu
+}
+
+// drawsBuildHUD says whether the build bar belongs behind the picture. Menus
+// can make the UI frame necessary without asking for the demo HUD itself.
+func drawsBuildHUD(screenshot string, demo bool) bool {
+	return screenshot == "" || demo
 }

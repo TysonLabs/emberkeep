@@ -104,6 +104,24 @@ func TestShowMenuReplacesTheAutomaticWorkshopGuide(t *testing.T) {
 	}
 }
 
+func TestGuideScreenshotDrawsTheRequestedPageWithoutDemo(t *testing.T) {
+	for _, what := range []string{"ideas", "blueprints"} {
+		t.Run(what, func(t *testing.T) {
+			g := fighter()
+			showMenu(g, what)
+			if !drawsGameUI("guide.png", false, g) {
+				t.Error("a build-mode screenshot omits the requested Guide")
+			}
+			if drawsBuildHUD("guide.png", false) {
+				t.Error("a Guide screenshot without -demo includes the build HUD")
+			}
+		})
+	}
+	if drawsGameUI("world.png", false, &game{}) {
+		t.Error("an ordinary build-mode screenshot includes the HUD")
+	}
+}
+
 func TestTheBlueprintsLibraryFitsTheSmallestWindowFromAnywhere(t *testing.T) {
 	panelHeight := float32(ui.MinHeight - 48)
 	footerTop := panelHeight - codexEdge - float32(ui.Small)
