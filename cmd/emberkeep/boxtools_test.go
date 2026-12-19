@@ -87,6 +87,19 @@ func TestTheBoxToolsAskTheServer(t *testing.T) {
 	}
 }
 
+func TestBoxToolsDoNothingWithAnEmptyMyBlockSlot(t *testing.T) {
+	g, link := shopGame(t, true)
+	m, f := workshop.Min, workshop.Floor
+	g.sel = selection{corners: [2][3]int{{m + 2, f, m + 2}, {m + 4, f + 1, m + 3}}, set: 2}
+	g.blockPage = 1 // slot 0 is an unpainted My Block, so g.block is Air
+	g.slot = 0
+	g.useTool(toolFill)
+	g.useTool(toolReplace)
+	if len(link.asked) != 0 {
+		t.Fatalf("empty My Block slot sent box edits: %#v", link.asked)
+	}
+}
+
 func TestChangingBlueprintPagesEndsPasting(t *testing.T) {
 	g, _ := shopGame(t, true)
 	g.planning, g.pasting, g.chosenPlan = true, true, 2

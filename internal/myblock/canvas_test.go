@@ -74,6 +74,53 @@ func TestMirrorDrawsBothSides(t *testing.T) {
 	}
 }
 
+func TestMirroredFillColoursTheWholeJoinedArea(t *testing.T) {
+	c := NewCanvas(Blank(Small))
+	// The left end of the row joins the vertical tail. Filling from the
+	// right must reach the tail even though the first mirrored pixel is
+	// that joining pixel.
+	for x := 0; x < c.Size; x++ {
+		c.Pixels[c.Size+x] = Orange
+	}
+	for y := 1; y < 5; y++ {
+		c.Pixels[y*c.Size] = Orange
+	}
+	c.Mirror = true
+	c.Fill([2]int{c.Size - 1, 1}, Red)
+	if c.At(0, 4) != Red || c.At(c.Size-1, 4) != Red {
+		t.Error("the mirrored fill did not colour the whole joined area and its mirror")
+	}
+}
+
+func TestMirrorAppliesToStamps(t *testing.T) {
+	c := NewCanvas(Blank(Small))
+	c.Mirror = true
+	c.Stamp(Stripes, Red)
+	if c.At(14, 1) != Red || c.At(1, 1) != Red {
+		t.Error("the stamp was not drawn on both sides of the mirror")
+	}
+}
+
+func TestANoOpStrokeKeepsRedo(t *testing.T) {
+	c := NewCanvas(Blank(Small))
+	c.Line([2]int{1, 1}, [2]int{1, 1}, Red)
+	c.Undo()
+	if !c.CanRedo() {
+		t.Fatal("the painted dot cannot be redone")
+	}
+	// This is the eraser clicking an already blank pixel in the painter.
+	c.Begin()
+	c.Dot([2]int{0, 0}, [2]int{0, 0}, White)
+	c.End()
+	if !c.CanRedo() {
+		t.Fatal("a stroke that changed nothing discarded the redo")
+	}
+	c.Redo()
+	if c.At(1, 1) != Red {
+		t.Error("redo did not restore the painted dot")
+	}
+}
+
 func TestResizingUpKeepsThePictureAndFacesSplit(t *testing.T) {
 	b := Blank(Small)
 	b.Pixels[1] = Red // (1, 0)

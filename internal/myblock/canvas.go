@@ -29,21 +29,27 @@ func (b Block) clone() Block {
 	return b
 }
 
-// step keeps the block as it is now to undo to, and forgets what could be
-// redone. Call it before a change.
+// step keeps the block as it is now to undo to. Call it before a change;
+// keepIfChanged forgets what could be redone once there is a change.
 func (c *Canvas) step() {
 	c.undo = append(c.undo, c.Block.clone())
-	if len(c.undo) > maxSteps {
-		c.undo = c.undo[1:]
-	}
-	c.redo = c.redo[:0]
 }
 
 // keepIfChanged ends a step: when nothing changed, the step is dropped.
 func (c *Canvas) keepIfChanged() {
-	if n := len(c.undo); n > 0 && bytes.Equal(c.undo[n-1].Pixels, c.Pixels) && c.undo[n-1].Size == c.Size && c.undo[n-1].Same == c.Same {
-		c.undo = c.undo[:n-1]
+	n := len(c.undo)
+	if n == 0 {
+		return
 	}
+	before := c.undo[n-1]
+	if before.Name == c.Name && before.Size == c.Size && before.Same == c.Same && before.Finish == c.Finish && bytes.Equal(before.Pixels, c.Pixels) {
+		c.undo = c.undo[:n-1]
+		return
+	}
+	if n > maxSteps {
+		c.undo = c.undo[n-maxSteps:]
+	}
+	c.redo = c.redo[:0]
 }
 
 // CanUndo and CanRedo say whether there is a step to undo or redo.
@@ -162,15 +168,26 @@ func (c *Canvas) Fill(at [2]int, colour byte) {
 		return
 	}
 	c.step()
+	face := bytes.Clone(c.facePixels())
+	seen := make([]bool, len(face))
 	todo := [][2]int{at}
 	for len(todo) > 0 {
 		p := todo[len(todo)-1]
 		todo = todo[:len(todo)-1]
-		if p[0] < 0 || p[1] < 0 || p[0] >= c.Size || p[1] >= c.Size || c.At(p[0], p[1]) != from {
+		if p[0] < 0 || p[1] < 0 || p[0] >= c.Size || p[1] >= c.Size {
 			continue
 		}
-		c.set(p[0], p[1], colour)
+		i := p[1]*c.Size + p[0]
+		if seen[i] || face[i] != from {
+			continue
+		}
+		seen[i] = true
 		todo = append(todo, [2]int{p[0] + 1, p[1]}, [2]int{p[0] - 1, p[1]}, [2]int{p[0], p[1] + 1}, [2]int{p[0], p[1] - 1})
+	}
+	for i, fill := range seen {
+		if fill {
+			c.set(i%c.Size, i/c.Size, colour)
+		}
 	}
 	c.keepIfChanged()
 }
@@ -186,7 +203,7 @@ func (c *Canvas) Stamp(p Pattern, colour byte) {
 	for y := 0; y < c.Size; y++ {
 		for x := 0; x < c.Size; x++ {
 			if stamps[p][(y/scale)%8]>>(7-(x/scale)%8)&1 == 1 {
-				c.facePixels()[y*c.Size+x] = colour
+				c.set(x, y, colour)
 			}
 		}
 	}
@@ -221,6 +238,7 @@ func (c *Canvas) Resize(size int) {
 			}
 		}
 	}
+	c.keepIfChanged()
 }
 
 // SetSame chooses one face for all sides, or a top, a side and a bottom,
@@ -241,6 +259,7 @@ func (c *Canvas) SetSame(same bool) {
 	if same {
 		c.Face = 0
 	}
+	c.keepIfChanged()
 }
 
 // StartFrom paints the face from a picture, as one step: each pixel the
@@ -349,4 +368,5 @@ func (c *Canvas) SetFinish(f Finish) {
 	}
 	c.step()
 	c.Finish = f
+	c.keepIfChanged()
 }

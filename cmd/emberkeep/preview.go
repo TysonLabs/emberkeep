@@ -26,6 +26,7 @@ type preview struct {
 	places      [][3]int // the cells a place will fill
 	placeRefuse [][3]int // the cells a place would fill but may not, or all of them when it is refused
 	block       world.BlockID
+	colour      rl.Color // the painted side's average, including a custom block
 	// With the Tiny brush: the small cube a place adds and the one a break
 	// takes, each with whether it would be refused.
 	pieces []pieceMark
@@ -46,6 +47,7 @@ func (g *game) preview() *preview {
 	}
 	far := !g.reachable()
 	pv := &preview{block: g.block()}
+	pv.colour = g.previewColour(pv.block)
 	if g.planning {
 		// The ghost of the whole copy, where the place would put it.
 		shape, _ := g.planShape()
@@ -53,6 +55,7 @@ func (g *game) preview() *preview {
 			return nil
 		}
 		pv.block = shape.Block
+		pv.colour = g.previewColour(pv.block)
 		cells, barred := build.StampPlan(g.valley, shape, g.target.before, g.turn, g.may, g.bodies()...)
 		if far {
 			pv.placeRefuse = append(cells, barred...)
@@ -84,6 +87,25 @@ func (g *game) preview() *preview {
 		}
 	}
 	return pv
+}
+
+// previewColour gives the colour of a block's side. The atlas's static
+// averages contain only the unpainted custom tiles, so painted blocks use
+// the pixels learned from the server instead.
+func (g *game) previewColour(id world.BlockID) rl.Color {
+	b, ok := g.myBlocks[id]
+	if !ok {
+		return rl.Color(atlas.Average(id.Tile(world.FaceSide)))
+	}
+	px := b.Tile(world.FaceSide)
+	var r, green, blue uint64
+	for i := 0; i < len(px); i += 4 {
+		r += uint64(px[i])
+		green += uint64(px[i+1])
+		blue += uint64(px[i+2])
+	}
+	n := uint64(len(px) / 4)
+	return rl.NewColor(uint8(r/n), uint8(green/n), uint8(blue/n), 255)
 }
 
 // piecesFit says whether a place with a brush under a block would add
@@ -119,7 +141,7 @@ func (p *preview) draw() {
 	rl.DrawRenderBatchActive()
 	rl.DisableBackfaceCulling()
 	rl.DisableDepthMask() // see-through: what is drawn later still shows behind it
-	colour := rl.Color(atlas.Average(p.block.Tile(world.FaceSide)))
+	colour := p.colour
 	colour.A = 255
 	drawShape(p.places, shade(lighter(colour, 0.15), 90), lighter(colour, 0.45), false)
 	drawShape(p.placeRefuse, shade(refusedOrange, 90), refusedOrange, false)

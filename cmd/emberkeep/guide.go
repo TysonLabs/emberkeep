@@ -187,6 +187,7 @@ func (s *scene) drawGuide(g *game) {
 		r := ui.Rect{X: p.X + codexEdge, Y: y, W: codexListW, H: codexRowH}
 		if s.codexRow(r, ui.IconNamed(guideRows[e].icon), guideRows[e].name, g.guideNote(e), e == g.guide.entry, false) {
 			g.guide.entry = e
+			g.myPage.asking = false
 			if e == guideWorkshop || e == guideBlueprints {
 				g.pickBlueprint(g.chosenPlan)
 			}

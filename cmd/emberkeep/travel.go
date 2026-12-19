@@ -73,6 +73,7 @@ func (g *game) mayTravel() bool {
 func (g *game) closeMenu() {
 	g.at.menu = false
 	g.shop.name.Stop()
+	g.myPage.asking = false
 	g.closePainter()
 	g.settle()
 }

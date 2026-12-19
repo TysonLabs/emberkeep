@@ -66,3 +66,18 @@ func TestTheBarHasAPageOfBlocksThenMyBlocks(t *testing.T) {
 		t.Error("a block with no pixels is kept")
 	}
 }
+
+func TestTheBuildPreviewUsesThePaintedCustomColour(t *testing.T) {
+	g := &game{}
+	b := myblock.Blank(myblock.Small)
+	for i := range b.Pixels {
+		b.Pixels[i] = myblock.Red
+	}
+	g.learnMyBlock(proto.MyBlock{Who: me, Slot: 0, Block: b})
+	id, _ := world.Custom(me-1, 0)
+	got := g.previewColour(id)
+	want := myblock.Palette[myblock.Red]
+	if got.R != want.R || got.G != want.G || got.B != want.B || got.A != 255 {
+		t.Errorf("a red custom block previews as %#v, want %#v", got, want)
+	}
+}

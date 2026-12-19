@@ -28,6 +28,15 @@ func TestThePainterSavesAsksBeforeLosingWorkAndCopies(t *testing.T) {
 
 	g.openPainter(4)
 	pt = g.guide.painting
+	pt.name.Text = "A new name"
+	g.leavePainter()
+	if g.guide.painting == nil || pt.asking != "leave" {
+		t.Fatal("Cancel after changing only the name did not ask first")
+	}
+	g.closePainter()
+
+	g.openPainter(4)
+	pt = g.guide.painting
 	pt.canvas.Fill([2]int{0, 0}, myblock.Orange)
 	g.leavePainter()
 	if g.guide.painting == nil || pt.asking != "leave" {
@@ -51,6 +60,11 @@ func TestThePainterSavesAsksBeforeLosingWorkAndCopies(t *testing.T) {
 	if pt = g.guide.painting; pt == nil || pt.slot != 1 || pt.canvas.Pixels[0] != myblock.Orange {
 		t.Fatalf("the copy opened on %+v", pt)
 	}
+	g.leavePainter()
+	if g.guide.painting == nil || pt.asking != "leave" {
+		t.Fatal("Cancel did not ask before losing the unsaved copy")
+	}
+	pt.asking = ""
 	pt.name = ui.Field{Text: ""}
 	g.savePainter()
 	if last := (*asked)[len(*asked)-1].(proto.PaintBlock); last.Slot != 1 || last.Block.Name != "My block 2" {
@@ -81,5 +95,58 @@ func TestThePainterKeysUndoAndRedo(t *testing.T) {
 	pt.keys(false, true, false)
 	if pt.canvas.At(3, 3) != myblock.Red {
 		t.Error("Z alone undid")
+	}
+}
+
+func TestCtrlZWaitsForTheCanvasGesture(t *testing.T) {
+	g := &game{}
+	g.openPainter(0)
+	pt := g.guide.painting
+	pt.canvas.Fill([2]int{3, 3}, myblock.Red)
+	pt.held = true
+	pt.keys(true, true, false)
+	if pt.canvas.At(3, 3) != myblock.Red {
+		t.Error("Ctrl+Z undid the open canvas gesture")
+	}
+}
+
+func TestACanvasGestureOwnsItsPointerRelease(t *testing.T) {
+	g := &game{}
+	g.openPainter(0)
+	pt := g.guide.painting
+	pt.held = true
+	if pt.partsEnabled() {
+		t.Error("another painter control can use a canvas gesture's release")
+	}
+}
+
+func TestPainterEditRearmsTheLeaveConfirmation(t *testing.T) {
+	g := &game{}
+	g.openPainter(0)
+	pt := g.guide.painting
+	pt.canvas.Line([2]int{0, 0}, [2]int{0, 0}, myblock.Red)
+	g.leavePainter()
+	if pt.asking != "leave" {
+		t.Fatal("the first leave did not ask")
+	}
+	pt.colour = myblock.Orange
+	pt.stamp(myblock.Dots)
+	g.leavePainter()
+	if g.guide.painting == nil || pt.asking != "leave" {
+		t.Fatal("Cancel after another edit used the stale leave confirmation")
+	}
+}
+
+func TestLeavingTheMyBlocksPageClearsForgetConfirmation(t *testing.T) {
+	g := &game{}
+	g.myPage.asking = true
+	g.openPainter(0)
+	if g.myPage.asking {
+		t.Error("opening the painter left Forget confirmed behind it")
+	}
+	g.myPage.asking = true
+	g.closeMenu()
+	if g.myPage.asking {
+		t.Error("closing the Guide left Forget confirmed for its next opening")
 	}
 }

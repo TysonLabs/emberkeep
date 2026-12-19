@@ -46,12 +46,36 @@ type painter struct {
 	tool   paintTool
 	colour byte
 	name   ui.Field
-	held   bool   // the button went down on the canvas and is still down
-	from   [2]int // where the press began
-	last   [2]int // the cell the pointer was on in the last frame
+	// initialName is the name the slot opened with. copied is true when
+	// Copy to new put a block in an empty slot: even before another edit,
+	// closing would lose that unsaved copy.
+	initialName string
+	copied      bool
+	held        bool   // the button went down on the canvas and is still down
+	from        [2]int // where the press began
+	last        [2]int // the cell the pointer was on in the last frame
 	// asking is the question a button asks before it does what it says:
 	// "leave" for Cancel with changes, "down" for 32 to 16, "forget".
 	asking string
+}
+
+// changed says whether closing the painter would lose work.
+func (p *painter) changed() bool {
+	return p.copied || p.canvas.CanUndo() || p.name.Text != p.initialName
+}
+
+// partsEnabled says whether the painter's buttons and fields may use this
+// frame's pointer release. A canvas drag owns its release, even when the
+// pointer ends over another control.
+func (p *painter) partsEnabled() bool { return !p.held }
+
+// acted cancels a pending confirmation after another painter interaction.
+// A later destructive click must ask again for the work as it is then.
+func (p *painter) acted() { p.asking = "" }
+
+func (p *painter) stamp(pattern myblock.Pattern) {
+	p.canvas.Stamp(pattern, p.colour)
+	p.acted()
 }
 
 // myPage is the Guide's My Blocks page: the chosen slot.
@@ -62,12 +86,13 @@ type myPage struct {
 
 // openPainter starts painting a slot: the block there, or a blank one.
 func (g *game) openPainter(slot int) {
+	g.myPage.asking = false
 	b := myblock.Blank(myblock.Small)
 	b.Name = fmt.Sprintf("My block %d", slot+1)
 	if _, have := g.mine(slot); have != nil {
 		b = *have
 	}
-	p := &painter{slot: slot, canvas: myblock.NewCanvas(b), colour: myblock.Red}
+	p := &painter{slot: slot, canvas: myblock.NewCanvas(b), colour: myblock.Red, initialName: b.Name}
 	p.name = ui.Field{Label: "Name", Text: b.Name, Max: proto.MaxName}
 	g.guide.painting = p
 }
@@ -83,7 +108,7 @@ func (g *game) closePainter() {
 // leavePainter is Cancel and Esc: with changes, it asks first.
 func (g *game) leavePainter() {
 	p := g.guide.painting
-	if p.canvas.CanUndo() && p.asking != "leave" {
+	if p.changed() && p.asking != "leave" {
 		p.asking = "leave"
 		return
 	}
@@ -121,6 +146,7 @@ func (g *game) copyToNew(from int) {
 			g.openPainter(slot)
 			g.guide.painting.canvas = myblock.NewCanvas(c)
 			g.guide.painting.name.Text = c.Name
+			g.guide.painting.copied = true
 			return
 		}
 	}
@@ -156,6 +182,7 @@ func paintLayout(p ui.Rect) paintFrame {
 // asked.
 func (s *scene) drawPainter(g *game, p ui.Rect) {
 	k, pt := s.hud, g.guide.painting
+	parts := pt.partsEnabled()
 	k.Label(p.X+codexEdge, p.Y+22, "PAINT A BLOCK", ui.Title, ui.Display, ui.Gold)
 	cancel := "Cancel"
 	if pt.asking == "leave" {
@@ -163,7 +190,7 @@ func (s *scene) drawPainter(g *game, p ui.Rect) {
 	}
 	cw := k.Measure(cancel, ui.Body, ui.Strong) + 8*ui.Grid
 	save := ui.Rect{X: p.X + p.W - codexEdge - 112, Y: p.Y + 22, W: 112, H: 36}
-	if k.Choice(save, "Save", ui.Primary, false) {
+	if k.ChoiceIf(save, "Save", ui.Primary, parts, false) {
 		g.savePainter()
 		return
 	}
@@ -171,15 +198,15 @@ func (s *scene) drawPainter(g *game, p ui.Rect) {
 	if pt.asking == "leave" {
 		kind = ui.Destructive
 	}
-	if k.Choice(ui.Rect{X: save.X - 8 - cw, Y: save.Y, W: cw, H: 36}, cancel, kind, false) {
+	if k.ChoiceIf(ui.Rect{X: save.X - 8 - cw, Y: save.Y, W: cw, H: 36}, cancel, kind, parts, false) {
 		g.leavePainter()
 		return
 	}
 	k.Rule(p.X+codexEdge, p.Y+codexHead+8, p.W-2*codexEdge)
 	f := paintLayout(p)
 	s.drawCanvas(g, f.canvas)
-	s.drawPaintTools(g, f.mid)
-	s.drawPaintSide(g, f.right)
+	s.drawPaintTools(g, f.mid, parts)
+	s.drawPaintSide(g, f.right, parts)
 	k.Label(f.canvas.X, f.canvas.Y+f.canvas.H+10, "Ctrl+Z undo   Ctrl+Y redo   Esc leaves", ui.Small, ui.Plain, ui.TextDim)
 }
 
@@ -244,7 +271,7 @@ func (s *scene) drawCanvas(g *game, r ui.Rect) {
 
 // drawPaintTools draws the middle column: the tools, the stamps, Start
 // from, the finish and the size.
-func (s *scene) drawPaintTools(g *game, r ui.Rect) {
+func (s *scene) drawPaintTools(g *game, r ui.Rect, parts bool) {
 	k, pt := s.hud, g.guide.painting
 	c := pt.canvas
 	y := r.Y
@@ -255,7 +282,7 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect) {
 	half := (r.W - 8) / 2
 	button := func(i int, text string, can, marked bool) bool {
 		b := ui.Rect{X: r.X + float32(i%2)*(half+8), Y: y + float32(i/2)*(paintToolH+6), W: half, H: paintToolH}
-		return k.ChoiceIf(b, text, ui.Quiet, can, marked)
+		return k.ChoiceIf(b, text, ui.Quiet, parts && can, marked)
 	}
 	label("Tools")
 	for t := paintTool(0); t < paintTools; t++ {
@@ -265,12 +292,15 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect) {
 	}
 	if button(5, "Mirror", true, c.Mirror) {
 		c.Mirror = !c.Mirror
+		pt.acted()
 	}
 	if button(6, "Undo", c.CanUndo(), false) {
 		c.Undo()
+		pt.acted()
 	}
 	if button(7, "Redo", c.CanRedo(), false) {
 		c.Redo()
+		pt.acted()
 	}
 	y += 4*(paintToolH+6) + 6
 
@@ -280,8 +310,8 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect) {
 		if x+k.ChipWidth(name) > r.X+r.W {
 			x, y = r.X, y+6*ui.Grid+6
 		}
-		if k.ChipButton(x, y, name, true, false) {
-			c.Stamp(myblock.Pattern(i), pt.colour)
+		if k.ChipButton(x, y, name, parts, false) {
+			pt.stamp(myblock.Pattern(i))
 		}
 		x += k.ChipWidth(name) + 6
 	}
@@ -290,7 +320,7 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect) {
 	label("Start from")
 	for i, b := range build.Palette {
 		box := ui.Rect{X: r.X + float32(i)*(paintSwatch+2), Y: y, W: paintSwatch, H: paintSwatch}
-		used, over := k.Pressed(box, true)
+		used, over := k.Pressed(box, parts)
 		rl.DrawTexturePro(s.atlas, tileSource(b), s.screen(box), rl.NewVector2(0, 0), 0, rl.White)
 		if over {
 			k.Box(box, clear, ui.Gold, 2)
@@ -298,6 +328,7 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect) {
 		}
 		if used {
 			c.StartFrom(atlas.TilePixels(s.painted, b.Tile(world.Face(min(c.Face, 2)))))
+			pt.acted()
 		}
 	}
 	y += paintSwatch + 12
@@ -305,8 +336,11 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect) {
 	label("Finish")
 	x = r.X
 	for i, name := range []string{"Matte", "Speckled", "Outlined"} {
-		if k.ChipButton(x, y, name, true, c.Finish == myblock.Finish(i)) && c.Finish != myblock.Finish(i) {
-			c.SetFinish(myblock.Finish(i))
+		if k.ChipButton(x, y, name, parts, c.Finish == myblock.Finish(i)) {
+			if c.Finish != myblock.Finish(i) {
+				c.SetFinish(myblock.Finish(i))
+			}
+			pt.acted()
 		}
 		x += k.ChipWidth(name) + 6
 	}
@@ -314,7 +348,7 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect) {
 
 	label("Canvas")
 	x = r.X
-	if k.ChipButton(x, y, "16 × 16", true, c.Size == myblock.Small) && c.Size != myblock.Small {
+	if k.ChipButton(x, y, "16 × 16", parts, c.Size == myblock.Small) && c.Size != myblock.Small {
 		if pt.asking == "down" {
 			c.Resize(myblock.Small)
 			pt.asking = ""
@@ -323,9 +357,9 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect) {
 		}
 	}
 	x += k.ChipWidth("16 × 16") + 6
-	if k.ChipButton(x, y, "32 × 32", true, c.Size == myblock.Large) {
+	if k.ChipButton(x, y, "32 × 32", parts, c.Size == myblock.Large) {
 		c.Resize(myblock.Large)
-		pt.asking = ""
+		pt.acted()
 	}
 	if pt.asking == "down" {
 		k.Label(r.X, y+6*ui.Grid+4, "Click 16 × 16 again: fine detail is lost", ui.Small, ui.Plain, ui.Text)
@@ -334,7 +368,7 @@ func (s *scene) drawPaintTools(g *game, r ui.Rect) {
 
 // drawPaintSide draws the right column: the colours, the turning block,
 // the faces and the name.
-func (s *scene) drawPaintSide(g *game, r ui.Rect) {
+func (s *scene) drawPaintSide(g *game, r ui.Rect, parts bool) {
 	k, pt := s.hud, g.guide.painting
 	c := pt.canvas
 	y := r.Y
@@ -343,7 +377,7 @@ func (s *scene) drawPaintSide(g *game, r ui.Rect) {
 	per := int((r.W + 3) / (paintSwatch + 3))
 	for i, col := range myblock.Palette {
 		box := ui.Rect{X: r.X + float32(i%per)*(paintSwatch+3), Y: y + float32(i/per)*(paintSwatch+3), W: paintSwatch, H: paintSwatch}
-		used, over := k.Pressed(box, true)
+		used, over := k.Pressed(box, parts)
 		k.Swatch(box, col)
 		if byte(i) == pt.colour {
 			k.Box(ui.Rect{X: box.X - 2, Y: box.Y - 2, W: box.W + 4, H: box.H + 4}, clear, ui.Gold, 2)
@@ -355,6 +389,7 @@ func (s *scene) drawPaintSide(g *game, r ui.Rect) {
 			if pt.tool == brushEraser {
 				pt.tool = brushPencil
 			}
+			pt.acted()
 		}
 	}
 	y += float32((len(myblock.Palette)+per-1)/per)*(paintSwatch+3) + 8
@@ -370,25 +405,34 @@ func (s *scene) drawPaintSide(g *game, r ui.Rect) {
 	fy := y
 	k.Label(fx, fy, "Faces", ui.Small, ui.Strong, ui.TextDim)
 	fy += paintLabel
-	if k.ChipButton(fx, fy, "All the same", true, c.Same) {
+	if k.ChipButton(fx, fy, "All the same", parts, c.Same) {
 		c.SetSame(true)
+		pt.acted()
 	}
 	fy += 6*ui.Grid + 6
-	if k.ChipButton(fx, fy, "Top and bottom", true, !c.Same) {
+	if k.ChipButton(fx, fy, "Top and bottom", parts, !c.Same) {
 		c.SetSame(false)
+		pt.acted()
 	}
 	fy += 6*ui.Grid + 6
 	if !c.Same {
 		x := fx
 		for f, name := range []string{"Top", "Side", "Bottom"} {
-			if k.ChipButton(x, fy, name, true, c.Face == f) {
+			if k.ChipButton(x, fy, name, parts, c.Face == f) {
 				c.Face = f
+				pt.acted()
 			}
 			x += k.ChipWidth(name) + 4
 		}
 	}
 	y += side + paintLabel + 14
+	beforeName, wasTyping := pt.name.Text, pt.name.Typing()
 	k.Field(ui.Rect{X: r.X, Y: y, W: r.W, H: 36}, &pt.name)
+	if !parts {
+		pt.name.Stop()
+	} else if pt.name.Text != beforeName || !wasTyping && pt.name.Typing() {
+		pt.acted()
+	}
 }
 
 // screen gives a design-unit box in screen pixels, for drawing a texture.
@@ -558,10 +602,15 @@ func (s *scene) drawMyBlocks(g *game, x, y, wide float32) {
 
 // keys are the painter's: Ctrl+Z undoes and Ctrl+Y redoes.
 func (pt *painter) keys(ctrl, z, y bool) {
+	if pt.held {
+		return // finish the canvas gesture before its whole step can be undone
+	}
 	switch {
 	case ctrl && z:
 		pt.canvas.Undo()
+		pt.acted()
 	case ctrl && y:
 		pt.canvas.Redo()
+		pt.acted()
 	}
 }
