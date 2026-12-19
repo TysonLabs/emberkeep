@@ -79,8 +79,7 @@ func TestTheBuildLibraryPutsItemsOnTheBar(t *testing.T) {
 	// Pointing at the blueprint and pressing 6 puts it in slot 6, chooses
 	// it and tells the server.
 	plan := proto.BarSlot{Kind: proto.BarBlueprint, Index: 2}
-	g.library.hover, g.library.hovering = plan, true
-	g.libraryKeys(func(i int) bool { return i == 5 })
+	g.libraryKeys(plan, true, func(i int) bool { return i == 5 })
 	if g.bar[5] != plan || g.slot != 5 || !g.planning() {
 		t.Fatalf("after 6 the bar is %+v, slot %d", g.bar, g.slot+1)
 	}
@@ -90,13 +89,12 @@ func TestTheBuildLibraryPutsItemsOnTheBar(t *testing.T) {
 	// A clicked item goes on the next slot pressed when nothing is pointed
 	// at; the click is then let go.
 	brick := proto.BarSlot{Kind: proto.BarBlock, Index: 1}
-	g.library.hovering = false
 	g.library.held, g.library.holding = brick, true
-	g.libraryKeys(func(i int) bool { return i == 0 })
+	g.libraryKeys(proto.BarSlot{}, false, func(i int) bool { return i == 0 })
 	if g.bar[0] != brick || g.library.holding {
 		t.Errorf("a clicked item went to %+v, still held %v", g.bar[0], g.library.holding)
 	}
-	g.libraryKeys(func(int) bool { return false })
+	g.libraryKeys(proto.BarSlot{}, false, func(int) bool { return false })
 	if len(link.asked) != 2 {
 		t.Errorf("no key asked something: %#v", link.asked)
 	}
@@ -115,6 +113,53 @@ func TestTheBuildLibraryPutsItemsOnTheBar(t *testing.T) {
 	g.toggleGuide()
 	if g.library.open || !g.at.menu {
 		t.Error("the Guide opened over the Library")
+	}
+}
+
+// TestTheLibraryButtonClickOpensTheLibrary checks that opening on the
+// button's press does not make the matching release close it again.
+func TestTheLibraryButtonClickOpensTheLibrary(t *testing.T) {
+	g, _ := shopGame(t, false)
+	g.at.menu = false
+	g.mode = building
+	g.openLibraryButton(true)
+	if !g.library.open || !g.library.skipButtonRelease {
+		t.Fatal("the Library button did not remember the press that opened it")
+	}
+
+	// drawLibrary consumes this flag on the first mouse release. A later
+	// click on the same button is then free to close the Library.
+	g.releaseLibraryPointer(true)
+	if g.library.skipButtonRelease || !g.library.open {
+		t.Fatal("the opening click's release closed the Library")
+	}
+	g.releaseLibraryPointer(true)
+	if g.library.open || !g.changingMode {
+		t.Fatal("a later use of the Library button did not close it")
+	}
+
+	// A quick click caught by takeClicks can already be up without raylib
+	// reporting a release. There is no future release to suppress then.
+	g.openLibraryButton(false)
+	if !g.library.open || g.library.skipButtonRelease {
+		t.Fatal("a completed quick click left a later Library-button click suppressed")
+	}
+}
+
+// TestLibraryKeysUseTheCurrentPointerTarget checks that moving off an
+// item and pressing a number in the same frame uses a held item, not the
+// item that was hovered in the preceding frame.
+func TestLibraryKeysUseTheCurrentPointerTarget(t *testing.T) {
+	g, _ := shopGame(t, false)
+	held := proto.BarSlot{Kind: proto.BarBlock, Index: 1}
+	stale := proto.BarSlot{Kind: proto.BarBlueprint, Index: 2}
+	g.library.held, g.library.holding = held, true
+
+	// stale is deliberately not passed: the current pointer is off the
+	// grid, even though it was over stale in the preceding frame.
+	g.libraryKeys(proto.BarSlot{}, false, func(i int) bool { return i == 4 })
+	if g.bar[4] != held || g.bar[4] == stale {
+		t.Fatalf("slot 5 got the previous frame's hover: %+v", g.bar[4])
 	}
 }
 

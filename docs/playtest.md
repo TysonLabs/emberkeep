@@ -16,14 +16,15 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 0.8.2
 
-0.8.2 is protocol 10: it does not play with 0.8.1. Every game and server must update.
+0.8.2 is protocol 11: it does not play with 0.8.1. Every game and server must update.
 
 - **Paint a block.** Press Tab and open My Blocks. Choose a slot and
   click Paint it. Try the pencil, Fill, Line, Rectangle and Mirror, a
   stamp, Start from, the Look and the 32 by 32 size. Give it a name and
   click Save. Cancel or Esc with changes asks first.
-- **Build with it.** In build mode press ] for My Blocks on the bar, and
-  place your block. A friend joined to your world sees it.
+- **Build with it.** In build mode press X for the Build Library, put your
+  painted block on the bar, and place it. A friend joined to your world
+  sees it.
 - **Make a copy and Forget.** Make a copy of a block, then Forget one
   you placed: it asks first, and the placed blocks turn blank.
 - **Ideas.** Open the Guide at "What should I do?" and try an idea.
@@ -31,9 +32,9 @@ How playtesters report what they see, and what to try in the current build.
   and Load a blueprint, Mirror, and Clear room.
 - **Box tools.** In your workshop, Select box, then Fill, Replace, Copy
   and Paste. Hide layer and Show layer to build inside.
-- **Place a copy.** On your land press X, pick a blueprint and look at
-  its ghost in its own colours. Move it with the arrow keys, place it,
-  then press Ctrl+Z to take it back.
+- **Place a copy.** On your land press X, put a blueprint on the bar,
+  choose its slot and look at its ghost in its own colours. Move it with
+  the arrow keys, place it, then press Ctrl+Z to take it back.
 
 ## What to try in 0.8.1
 
@@ -46,10 +47,9 @@ How playtesters report what they see, and what to try in the current build.
   for a smaller one: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 and 8 blocks. The bar
   shows the size. Try 1/4 and 1/2 for detail: their cubes line up inside a
   block.
-- **Blueprints on X.** Press X in build mode: the bar shows your
-  blueprints. Pick one with 1 to 8, the wheel or a click (hold Left Alt),
-  and place it with the right mouse button. X, R or T goes back to the
-  blocks.
+- **Blueprint copies.** This release's blueprint picker has since been
+  replaced. Use the current Build Library instructions above when
+  playtesting the current build.
 - **Walk on chipped ground.** Hold C and chip the top of the ground, then
   walk over it: you walk down in the dip, at the height of what is left.
   Build a few small cubes on the ground: you step over them. In the

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"strings"
 	"testing"
 
@@ -55,6 +56,27 @@ func TestNoCopyNamesTheOldBarKeys(t *testing.T) {
 		if strings.Contains(text, "[ or ]") || strings.Contains(text, "press X to show") || strings.Contains(text, "press X in build mode") {
 			t.Errorf("entry %d names the old keys: %q", e, text)
 		}
+	}
+}
+
+// TestCurrentDocsNameTheBuildLibrary checks #311's design and playtest
+// copy, including the old-release notes that players can still read.
+func TestCurrentDocsNameTheBuildLibrary(t *testing.T) {
+	design, err := os.ReadFile("../../docs/design.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if text := string(design); !strings.Contains(text, "The Build Library (X) puts a blueprint") || strings.Contains(text, "X\nshows the blueprints in the build bar") {
+		t.Error("the design document gives the old blueprint-bar controls")
+	}
+
+	playtest, err := os.ReadFile("../../docs/playtest.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(playtest)
+	if !strings.Contains(text, "protocol 11") || !strings.Contains(text, "press X for the Build Library") || strings.Contains(text, "press ] for My Blocks") || strings.Contains(text, "the bar shows your\n  blueprints") {
+		t.Error("the playtest gives the old build-bar controls or protocol")
 	}
 }
 

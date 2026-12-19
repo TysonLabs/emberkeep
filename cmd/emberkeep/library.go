@@ -40,10 +40,12 @@ var libTabNames = [libTabs]string{libBlocks: "Blocks", libMine: "My Blocks", lib
 type library struct {
 	open bool
 	tab  libTab
-	// held is the item clicked, waiting for a click on a slot; hover the
-	// item the pointer was on when the Library was last drawn, for 1 to 8.
-	held, hover       proto.BarSlot
-	holding, hovering bool
+	// held is the item clicked, waiting for a click on a slot.
+	held    proto.BarSlot
+	holding bool
+	// skipButtonRelease is set when the bar's Library button opens this
+	// menu on a press. Its matching release must not close the menu again.
+	skipButtonRelease bool
 	// A press on an item is a drag once the pointer moves: pressed is the
 	// item and from where the press began.
 	pressed  proto.BarSlot
@@ -69,6 +71,29 @@ func (g *game) toggleLibrary() {
 	}
 	g.library = library{open: true, tab: g.library.tab}
 	g.pasting = false
+}
+
+// openLibraryButton opens the Library from its bar button. The button is
+// handled on the press while play is still active; when the button is
+// still down (or raylib has a release for this frame), remember that press
+// so drawLibrary does not treat its release as a second use. A complete
+// quick click caught only by takeClicks has no later release to skip.
+func (g *game) openLibraryButton(releasePending bool) {
+	g.toggleLibrary()
+	if g.library.open && releasePending {
+		g.library.skipButtonRelease = true
+	}
+}
+
+// releaseLibraryPointer handles a mouse release while the Library is
+// open. The release that completes the button press which opened it is
+// consumed; a later release over the button closes it.
+func (g *game) releaseLibraryPointer(overButton bool) {
+	skip := g.library.skipButtonRelease
+	g.library.skipButtonRelease = false
+	if overButton && !g.library.pressing && !skip {
+		g.closeLibrary()
+	}
 }
 
 // closeLibrary closes the Build Library. The click that closed it is not
@@ -127,15 +152,18 @@ func (g *game) libraryItems(t libTab) []proto.BarSlot {
 }
 
 // libraryKeys does what the keys do while the Build Library is open: 1 to
-// 8 put the item pointed at, or else the item clicked, in that slot.
-func (g *game) libraryKeys(pressed func(i int) bool) {
+// 8 put the item currently pointed at, or else the item clicked, in that
+// slot. drawLibrary passes this frame's pointer target, rather than the
+// previous frame's, so a key pressed as the pointer moves cannot use a
+// stale item.
+func (g *game) libraryKeys(hover proto.BarSlot, hovering bool, pressed func(i int) bool) {
 	for i := range barSlots {
 		if !pressed(i) {
 			continue
 		}
 		switch {
-		case g.library.hovering:
-			g.putOnBar(i, g.library.hover)
+		case hovering:
+			g.putOnBar(i, hover)
 		case g.library.holding:
 			g.putOnBar(i, g.library.held)
 		}
@@ -271,7 +299,8 @@ func (s *scene) drawLibrary(g *game) {
 	}
 	lib.scroll = min(max(lib.scroll, 0), maxScroll)
 	first := lib.scroll * libCols
-	lib.hovering = false
+	var hover proto.BarSlot
+	hovering := false
 	for i, r := range p.cells {
 		n := first + i
 		if n >= len(items) {
@@ -290,7 +319,7 @@ func (s *scene) drawLibrary(g *game) {
 		w := k.Measure(name, ui.Small, ui.Plain)
 		k.Label(r.X+(ui.SlotSize-w)/2, r.Y+ui.SlotSize+ui.Grid, name, ui.Small, ui.Plain, colour)
 		if r.Has(mx, my) {
-			lib.hover, lib.hovering = it, true
+			hover, hovering = it, true
 			if pressed {
 				lib.pressed, lib.pressing, lib.dragging, lib.from = it, true, false, [2]float32{mx, my}
 			}
@@ -303,6 +332,7 @@ func (s *scene) drawLibrary(g *game) {
 		}
 		k.Label(p.panel.X+barPad, p.cells[0].Y+ui.SlotSize+4*ui.Grid, empty, ui.Body, ui.Plain, ui.TextDim)
 	}
+	g.libraryKeys(hover, hovering, func(i int) bool { return rl.IsKeyPressed(int32(rl.KeyOne + i)) })
 
 	// The line under the grid: what to do next.
 	hint := "Drag onto the bar, click then a slot, or point and press 1-8"
@@ -329,6 +359,10 @@ func (s *scene) drawLibrary(g *game) {
 		}
 		return
 	}
+	g.releaseLibraryPointer(bar.slots[libraryCell].Has(mx, my))
+	if !g.library.open {
+		return
+	}
 	// A release: the end of a drag, a click on an item, or a click on the
 	// bar.
 	switch {
@@ -344,8 +378,6 @@ func (s *scene) drawLibrary(g *game) {
 		g.putOnBar(slot, lib.held)
 	case !lib.pressing && slot >= 0:
 		g.pickBar(slot)
-	case !lib.pressing && bar.slots[libraryCell].Has(mx, my):
-		g.closeLibrary()
 	}
 	lib.pressing, lib.dragging = false, false
 }

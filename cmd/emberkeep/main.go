@@ -1111,7 +1111,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 			g.useToolbarAt(toolbarBoxes(g, sc.hud.W(), measure), x, y)
 		if !usedToolbar && g.pointerFree(captured) {
 			if under := sc.slotUnder(at, building, 0); under == libraryCell {
-				g.toggleLibrary()
+				g.openLibraryButton(down[0] || rl.IsMouseButtonReleased(rl.MouseButtonLeft))
 			} else if under >= 0 {
 				g.pickBar(under)
 			}
@@ -1701,8 +1701,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			// (#311); while it is open, 1 to 8 put an item on the bar.
 			if free && rl.IsKeyPressed(rl.KeyX) && loading.done() && !g.sparUI.open() && (g.library.open || !g.at.menu) {
 				g.toggleLibrary()
-			} else if g.library.open {
-				g.libraryKeys(func(i int) bool { return rl.IsKeyPressed(int32(rl.KeyOne + i)) })
 			}
 			// Tab opens the Game Guide (guide.go), and closes it.
 			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
