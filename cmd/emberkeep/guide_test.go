@@ -102,3 +102,18 @@ func TestShowMenuReplacesTheAutomaticWorkshopGuide(t *testing.T) {
 		})
 	}
 }
+
+func TestYourLandsLibraryFitsTheSmallestWindowFromAnywhere(t *testing.T) {
+	panelHeight := float32(ui.MinHeight - 48)
+	footerTop := panelHeight - codexEdge - float32(ui.Small)
+	for _, realm := range []int{proto.Grounds, proto.Workshop} {
+		if guideIntro(guideLand, realm) != "" {
+			t.Fatalf("away from the land (%d), Your land's page has its words", realm)
+		}
+		// The title, Go home, then the library.
+		bottom := float32(codexHead + 16 + 44 + ui.ButtonHeight + barGap + 8 + libraryTall)
+		if bottom > footerTop {
+			t.Errorf("from %d the library ends at %v, under the Guide footer at %v", realm, bottom, footerTop)
+		}
+	}
+}

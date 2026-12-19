@@ -276,8 +276,8 @@ func TestToTheWorkshopAndHome(t *testing.T) {
 
 func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
 	g, s, welcome := joined(t)
-	if len(build.Palette) != build.Slots {
-		t.Fatal("the bar holds blocks and blueprints in the same slots")
+	if barSlots != len(build.Palette) || barSlotsConst != barSlots {
+		t.Fatal("the bar shows a page of blueprints in the blocks' slots")
 	}
 	g.travel(proto.Workshop)
 	g.hear(g.link.Events())

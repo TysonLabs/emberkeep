@@ -407,6 +407,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 	case proto.DeleteBlueprint:
 		s.deleteBlueprint(p, r.Slot)
 		return 0
+	case proto.RenameBlueprint:
+		s.renameBlueprint(p, r.Slot, r.Name)
+		return 0
+	case proto.DuplicateBlueprint:
+		s.duplicateBlueprint(p, r.Slot)
+		return 0
 	case proto.EditStep:
 		p.history.open = false
 		return 0

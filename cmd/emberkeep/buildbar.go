@@ -82,7 +82,7 @@ func title(name string) string {
 // and a slot for each block with the chosen one marked. brush is the size
 // of the brush, or 0 while C is held for chipping. canFight is false where
 // there is no fighting mode (the workshop): its key is not shown (#296).
-func (s *scene) drawBuildBar(items []barItem, chosen, brush int, planning, canFight bool) {
+func (s *scene) drawBuildBar(items []barItem, chosen, page, brush int, planning, canFight bool) {
 	k := s.hud
 	p := planBar(len(items), k.W(), k.H())
 
@@ -110,6 +110,7 @@ func (s *scene) drawBuildBar(items []barItem, chosen, brush int, planning, canFi
 	} else if planning {
 		note("X", "blocks")
 		note("G", "turn")
+		note("[ ]", fmt.Sprintf("page %d/%d", page+1, planPages))
 	} else {
 		note("R", "brush "+build.BrushName(brush))
 		note("X", "blueprints")
@@ -120,14 +121,18 @@ func (s *scene) drawBuildBar(items []barItem, chosen, brush int, planning, canFi
 
 	for i, it := range items {
 		src := tileSource(it.block)
+		draw := func(box rl.Rectangle) {
+			if !it.empty {
+				rl.DrawTexturePro(s.atlas, src, box, rl.NewVector2(0, 0), 0, rl.White)
+			}
+		}
+		if it.shape != nil {
+			draw = s.thumbDraw(it.shape)
+		}
 		k.Slot(p.slots[i], ui.Slot{
 			Key:      fmt.Sprint(i + 1),
 			Selected: i == chosen,
-			Draw: func(box rl.Rectangle) {
-				if !it.empty {
-					rl.DrawTexturePro(s.atlas, src, box, rl.NewVector2(0, 0), 0, rl.White)
-				}
-			},
+			Draw:     draw,
 		})
 		name, colour := fitText(k, it.name, ui.SlotSize+barGap-2), ui.TextDim
 		if i == chosen {
@@ -143,7 +148,8 @@ func (s *scene) drawBuildBar(items []barItem, chosen, brush int, planning, canFi
 type barItem struct {
 	block world.BlockID
 	name  string
-	empty bool // an empty blueprint slot: nothing is drawn in it
+	empty bool         // an empty blueprint slot: nothing is drawn in it
+	shape *build.Shape // a blueprint, shown by its picture (thumbs.go)
 }
 
 // blockItems gives the bar's slots for the blocks a player can place.
@@ -157,15 +163,58 @@ func blockItems() []barItem {
 
 // blueprintItems gives the bar's slots for a player's blueprints, by
 // their names.
-func blueprintItems(shapes []*build.Shape, names []string) []barItem {
-	out := make([]barItem, len(shapes))
-	for i, s := range shapes {
-		out[i] = barItem{name: "Empty", empty: true}
-		if s != nil {
-			out[i] = barItem{block: s.Block, name: names[i]}
+func blueprintItems(shapes []*build.Shape, names []string, chosen int) []barItem {
+	out := make([]barItem, barSlots)
+	first := chosen / barSlots * barSlots
+	for i := range out {
+		n := first + i
+		switch {
+		case n >= len(shapes):
+			out[i] = barItem{empty: true} // past the last slot: a blank box
+		case shapes[n] == nil:
+			out[i] = barItem{name: "Empty", empty: true}
+		default:
+			out[i] = barItem{block: shapes[n].Block, name: names[n], shape: shapes[n]}
 		}
 	}
 	return out
+}
+
+// barSlots is how many slots the build bar has: the blocks, or a page of
+// the blueprints.
+var barSlots = len(build.Palette)
+
+// planPages is how many pages of blueprints the bar has.
+var planPages = (build.Slots + barSlots - 1) / barSlots
+
+// pickBar chooses the bar's slot i: a block, or a blueprint of the page
+// shown. A slot past the last blueprint is not chosen.
+func (g *game) pickBar(i int) {
+	if !g.planning {
+		g.slot = i
+		return
+	}
+	if n := g.chosenPlan/barSlots*barSlots + i; n < build.Slots {
+		g.chosenPlan = n
+	}
+}
+
+// turnBar moves the bar's choice by steps: through the blocks, or through
+// every blueprint, page to page.
+func (g *game) turnBar(by int) {
+	if !g.planning {
+		g.slot = build.Turn(g.slot, by)
+		return
+	}
+	g.chosenPlan = ((g.chosenPlan+by)%build.Slots + build.Slots) % build.Slots
+}
+
+// pagePlan gives the blueprint at the same place of the page by pages on,
+// round from the last page to the first. On the short last page, it is
+// that page's last blueprint.
+func pagePlan(chosen, by int) int {
+	page := ((chosen/barSlots+by)%planPages + planPages) % planPages
+	return min(page*barSlots+chosen%barSlots, build.Slots-1)
 }
 
 // tileSource gives where a block's side is in the atlas, in pixels.

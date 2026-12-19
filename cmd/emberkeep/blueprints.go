@@ -4,13 +4,12 @@ import (
 	"fmt"
 	"unicode"
 
-	rl "github.com/gen2brain/raylib-go/raylib"
-
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // The workshop menu's blueprints: a slot for each, the name of the chosen
@@ -32,10 +31,11 @@ const (
 	askDelete          // Delete: "Delete Blueprint N?"
 )
 
-// shop is the workshop menu's state.
+// shop is the blueprint panel's state.
 type shop struct {
-	pick int      // the slot chosen in the menu
-	name ui.Field // the name to save it under
+	pick int      // the slot chosen in the panel
+	page int      // the page of slots shown, barSlots to a page
+	name ui.Field // the name to save it under, or rename it to
 	ask  shopAsk  // what the next click of its button does without asking
 	// saving is the slot saved to, plus one, until the server's answer:
 	// the slot shows "Saving" meanwhile. 0 for none.
@@ -43,14 +43,23 @@ type shop struct {
 }
 
 const (
-	// shopGap is the space between two of the menu's blueprint slots.
+	// shopGap is the space between two of the panel's blueprint slots.
 	shopGap = 12
 	// shopWide is how wide the slots are, all together.
-	shopWide = build.Slots*ui.SlotSize + (build.Slots-1)*shopGap
-	// shopTall is how tall the blueprints part of the menu is: its label,
+	shopWide = barSlotsConst*ui.SlotSize + (barSlotsConst-1)*shopGap
+	// shopHead is how tall the panel's first line is: its label, and the
+	// page buttons.
+	shopHead = 28
+	// renameWide is how wide the Rename button is, beside the name.
+	renameWide = 132
+	// shopTall is how tall the panel is in the workshop: its first line,
 	// the slots with their names, the name field with its label, Save, and
-	// the row of Load and Delete.
-	shopTall = 28 + ui.SlotSize + 24 + barGap + 28 + ui.FieldHeight + barGap + 2*(ui.ButtonHeight+barGap)
+	// the row of Load, Duplicate and Delete. Away from the workshop it has
+	// no Save (libraryTall).
+	shopTall    = shopHead + ui.SlotSize + 24 + barGap + 28 + ui.FieldHeight + barGap + 2*(ui.ButtonHeight+barGap)
+	libraryTall = shopTall - (ui.ButtonHeight + barGap)
+	// barSlotsConst is len(build.Palette), as a constant for the sizes.
+	barSlotsConst = 8
 )
 
 // blueprintName gives the name of a slot's blueprint, or Empty, or Saving
@@ -65,17 +74,23 @@ func (g *game) blueprintName(slot int) string {
 	return g.blueprintNames[slot]
 }
 
-// pickBlueprint chooses a slot in the workshop menu, with its name to
-// change, or a name to start from for an empty slot.
+// pickBlueprint chooses a slot in the panel, with its page, and its name
+// to change, or a name to start from for an empty slot.
 func (g *game) pickBlueprint(slot int) {
 	if slot < 0 || slot >= build.Slots {
 		slot = 0
 	}
-	g.shop.pick, g.shop.ask = slot, askNone
+	g.shop.pick, g.shop.page, g.shop.ask = slot, slot/barSlots, askNone
 	g.shop.name = ui.Field{Max: 24, Allow: nameLetter, Text: fmt.Sprintf("Blueprint %d", slot+1)}
 	if g.blueprints[slot] != nil {
 		g.shop.name.Text = g.blueprintNames[slot]
 	}
+}
+
+// turnShopPage shows another page of the panel's slots, round from the last
+// to the first, and chooses the slot at the same place on it.
+func (g *game) turnShopPage(by int) {
+	g.pickBlueprint(pagePlan(g.shop.pick, by))
 }
 
 // nameLetter says whether a letter may be typed in a blueprint's name: as
@@ -84,74 +99,130 @@ func nameLetter(r rune) bool {
 	return unicode.IsLetter(r) || unicode.IsDigit(r) || r == ' ' || r == '-' || r == '_'
 }
 
-// drawShop draws the workshop menu's blueprints at x, y, wide across, and
-// does what is clicked. It gives the y below them.
-func (s *scene) drawShop(g *game, x, y, wide float32) float32 {
+// drawShop draws the blueprint panel at x, y, wide across, and does what is
+// clicked. In the workshop (inShop) it has Save and Load; away from it, it
+// is the library: Rename, Duplicate and Delete. It gives the y below it.
+func (s *scene) drawShop(g *game, x, y, wide float32, inShop bool) float32 {
 	k := s.hud
-	k.Label(x, y, "Blueprints", ui.Small, ui.Strong, ui.Text)
-	y += 28
-	gap := (wide - build.Slots*ui.SlotSize) / (build.Slots - 1)
-	for i := 0; i < build.Slots; i++ {
-		r := ui.Rect{X: x + float32(i)*(ui.SlotSize+gap), Y: y, W: ui.SlotSize, H: ui.SlotSize}
-		var draw func(rl.Rectangle)
-		if shape := g.blueprints[i]; shape != nil {
-			src := tileSource(shape.Block)
-			draw = func(box rl.Rectangle) {
-				rl.DrawTexturePro(s.atlas, src, box, rl.NewVector2(0, 0), 0, rl.White)
-			}
+	k.Label(x, y+(shopHead-float32(ui.Small))/2, "Blueprints", ui.Small, ui.Strong, ui.Text)
+	// The page buttons, at the right of the first line.
+	pageText := fmt.Sprintf("Page %d of %d", g.shop.page+1, planPages)
+	pw := k.Measure(pageText, ui.Small, ui.Plain)
+	right := x + wide
+	if k.Choice(ui.Rect{X: right - 44, Y: y, W: 44, H: shopHead}, ">", ui.Quiet, false) {
+		g.turnShopPage(1)
+	}
+	k.Label(right-44-12-pw, y+(shopHead-float32(ui.Small))/2, pageText, ui.Small, ui.Plain, ui.TextDim)
+	if k.Choice(ui.Rect{X: right - 44 - 24 - pw - 44, Y: y, W: 44, H: shopHead}, "<", ui.Quiet, false) {
+		g.turnShopPage(-1)
+	}
+	y += shopHead
+
+	gap := (wide - barSlotsConst*ui.SlotSize) / (barSlotsConst - 1)
+	first := g.shop.page * barSlots
+	for i := 0; i < barSlots; i++ {
+		n := first + i
+		if n >= build.Slots {
+			break
 		}
-		if used, _ := k.Slot(r, ui.Slot{Key: fmt.Sprint(i + 1), Selected: i == g.shop.pick, Draw: draw}); used {
-			g.pickBlueprint(i)
+		r := ui.Rect{X: x + float32(i)*(ui.SlotSize+gap), Y: y, W: ui.SlotSize, H: ui.SlotSize}
+		if used, _ := k.Slot(r, ui.Slot{Key: fmt.Sprint(n + 1), Selected: n == g.shop.pick, Draw: s.thumbDraw(g.blueprints[n])}); used {
+			g.pickBlueprint(n)
 		}
 		colour := ui.TextDim
-		if i == g.shop.pick {
+		if n == g.shop.pick {
 			colour = ui.Gold
 		}
-		name := fitText(k, g.blueprintName(i), ui.SlotSize+gap-2)
+		name := fitText(k, g.blueprintName(n), ui.SlotSize+gap-2)
 		w := k.Measure(name, ui.Small, ui.Plain)
 		k.Label(r.X+(ui.SlotSize-w)/2, y+ui.SlotSize+4, name, ui.Small, ui.Plain, colour)
 	}
 	y += ui.SlotSize + 24 + barGap + 28
 
 	slot := g.shop.pick
+	filled := g.blueprints[slot] != nil
+	waiting := g.shop.saving != 0
 	g.shop.name.Label = fmt.Sprintf("NAME OF BLUEPRINT %d", slot+1)
-	entered := k.Field(ui.Rect{X: x, Y: y, W: wide, H: ui.FieldHeight}, &g.shop.name)
+	entered := k.Field(ui.Rect{X: x, Y: y, W: wide - renameWide - barGap, H: ui.FieldHeight}, &g.shop.name)
+	clean, named := server.CleanName(g.shop.name.Text)
+	canRename := filled && named && clean != g.blueprintNames[slot] && !waiting
+	if k.Button(ui.Rect{X: x + wide - renameWide, Y: y, W: renameWide, H: ui.FieldHeight}, "Rename", ui.Quiet, canRename) || entered && canRename && !inShop {
+		g.renameBlueprint(slot, clean)
+	}
 	y += ui.FieldHeight + barGap
 
-	empty := build.TakeBlueprint(g.valley, workshop.Chunk) == nil
-	filled := g.blueprints[slot] != nil
-	_, named := server.CleanName(g.shop.name.Text)
-	waiting := g.shop.saving != 0
-	save, kind := fmt.Sprintf("Save to %d", slot+1), ui.Primary
-	switch {
-	case empty:
-		// An empty room never empties a slot: Delete does that.
-		save = "Build something to save it"
-	case g.shop.ask == askReplace:
-		save, kind = fmt.Sprintf("Replace Blueprint %d?", slot+1), ui.Destructive
+	if inShop {
+		empty := build.TakeBlueprint(g.valley, workshop.Chunk) == nil
+		save, kind := fmt.Sprintf("Save to %d", slot+1), ui.Primary
+		switch {
+		case empty:
+			// An empty room never empties a slot: Delete does that.
+			save = "Build something to save it"
+		case g.shop.ask == askReplace:
+			save, kind = fmt.Sprintf("Replace Blueprint %d?", slot+1), ui.Destructive
+		}
+		canSave := !empty && named && !waiting
+		if k.Button(ui.Rect{X: x, Y: y, W: wide, H: ui.ButtonHeight}, save, kind, canSave) || entered && canSave {
+			g.saveBlueprint(slot, g.shop.name.Text)
+		}
+		y += ui.ButtonHeight + barGap
 	}
-	canSave := !empty && named && !waiting
-	if k.Button(ui.Rect{X: x, Y: y, W: wide, H: ui.ButtonHeight}, save, kind, canSave) || entered && canSave {
-		g.saveBlueprint(slot, g.shop.name.Text)
-	}
-	y += ui.ButtonHeight + barGap
 
-	half := (wide - barGap) / 2
-	load, kind := fmt.Sprintf("Load %d to change it", slot+1), ui.Quiet
-	if g.shop.ask == askLoad {
-		load, kind = "Replace your build?", ui.Destructive
+	// The row: Load (in the workshop), Duplicate and Delete.
+	n := float32(2)
+	if inShop {
+		n = 3
 	}
-	if k.Button(ui.Rect{X: x, Y: y, W: half, H: ui.ButtonHeight}, load, kind, filled && !waiting) {
-		g.loadBlueprint(slot, empty)
+	cell := (wide - (n-1)*barGap) / n
+	bx := x
+	if inShop {
+		load, kind := "Load", ui.Quiet
+		if g.shop.ask == askLoad {
+			load, kind = "Replace build?", ui.Destructive
+		}
+		if k.Button(ui.Rect{X: bx, Y: y, W: cell, H: ui.ButtonHeight}, load, kind, filled && !waiting) {
+			g.loadBlueprint(slot, build.TakeBlueprint(g.valley, workshop.Chunk) == nil)
+		}
+		bx += cell + barGap
 	}
-	del, kind := fmt.Sprintf("Delete %d", slot+1), ui.Quiet
+	canCopy := filled && !waiting && server.FirstEmpty(g.blueprints[:]) >= 0
+	if k.Button(ui.Rect{X: bx, Y: y, W: cell, H: ui.ButtonHeight}, "Duplicate", ui.Quiet, canCopy) {
+		g.duplicateBlueprint(slot)
+	}
+	bx += cell + barGap
+	del, kind := "Delete", ui.Quiet
 	if g.shop.ask == askDelete {
-		del, kind = fmt.Sprintf("Delete Blueprint %d?", slot+1), ui.Destructive
+		del, kind = "Delete it?", ui.Destructive
 	}
-	if k.Button(ui.Rect{X: x + half + barGap, Y: y, W: half, H: ui.ButtonHeight}, del, kind, filled && !waiting) {
+	if k.Button(ui.Rect{X: bx, Y: y, W: cell, H: ui.ButtonHeight}, del, kind, filled && !waiting) {
 		g.deleteBlueprint(slot)
 	}
 	return y + ui.ButtonHeight + barGap
+}
+
+// renameBlueprint asks the server to give a slot's blueprint a new name.
+// The answer names it in the game.
+func (g *game) renameBlueprint(slot int, name string) {
+	if g.blueprints[slot] == nil {
+		return
+	}
+	g.shop.ask = askNone
+	g.tell(proto.RenameBlueprint{Slot: slot, Name: name})
+	g.say(fmt.Sprintf("Renamed blueprint %d to %s", slot+1, name))
+}
+
+// duplicateBlueprint asks the server to copy a slot's blueprint into the
+// first empty slot, and chooses that slot.
+func (g *game) duplicateBlueprint(slot int) {
+	to := server.FirstEmpty(g.blueprints[:])
+	if g.blueprints[slot] == nil || to < 0 {
+		return
+	}
+	g.shop.ask = askNone
+	g.tell(proto.DuplicateBlueprint{Slot: slot})
+	g.say(fmt.Sprintf("Copied %s to blueprint %d", g.blueprintNames[slot], to+1))
+	// The copy is the server's answer: the game fills the slot then.
+	g.pickBlueprint(to)
 }
 
 // saveBlueprint asks the server to keep the workshop's build in a slot,
@@ -218,4 +289,20 @@ func (g *game) loadBlueprint(slot int, empty bool) {
 	g.chosenPlan = slot
 	g.say(fmt.Sprintf("Loaded %s. Change it, then save it again", g.blueprintNames[slot]))
 	g.closeMenu()
+}
+
+// demoBlueprints builds a small tower in the workshop and saves it as
+// blueprint 1, then adds a wall and saves both as blueprint 2, for
+// -workshop -demo: the Guide and the bar then show their pictures.
+func (g *game) demoBlueprints() {
+	at := [3]int{workshop.Min + 12, workshop.Floor, workshop.Min + 12}
+	g.tell(proto.EditStep{})
+	g.tell(proto.Place{Cell: at, Size: 2, Block: world.Brick})
+	g.tell(proto.Place{Cell: [3]int{at[0], at[1] + 2, at[2]}, Size: 2, Block: world.Brick})
+	g.tell(proto.Place{Cell: [3]int{at[0], at[1] + 4, at[2]}, Size: 2, Block: world.Planks})
+	g.tell(proto.SaveBlueprint{Slot: 0, Name: "Tower"})
+	for x := 2; x < 10; x += 2 {
+		g.tell(proto.Place{Cell: [3]int{at[0] + x, at[1], at[2]}, Size: 2, Block: world.Stone})
+	}
+	g.tell(proto.SaveBlueprint{Slot: 1, Name: "Tower and wall"})
 }

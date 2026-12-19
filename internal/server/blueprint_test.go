@@ -53,7 +53,7 @@ func TestBlueprintsAreSavedInTheWorkshopAndStampedOnOwnLand(t *testing.T) {
 	s.Handle(ann.who, proto.Place{Cell: base, Size: 2, Block: world.Brick})
 	s.Handle(ann.who, proto.Place{Cell: [3]int{base[0], base[1] + 2, base[2]}, Size: 2, Block: world.Planks})
 	s.Events(ann.who)
-	for _, slot := range []int{-1, 8} {
+	for _, slot := range []int{-1, build.Slots} {
 		s.Handle(ann.who, proto.SaveBlueprint{Slot: slot, Name: "Tower"})
 	}
 	// A name that is not one saves nothing; a name is kept as CleanName

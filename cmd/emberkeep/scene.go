@@ -257,6 +257,7 @@ type scene struct {
 	props    *props         // what grows on the ground in the lit look; may be nil
 	plot     *plot          // the preview of a player's hexagon; may be nil
 	room     bool           // the player is in their workshop: its room's edges are drawn
+	thumbs   thumbs         // the blueprints' pictures (thumbs.go)
 }
 
 // newScene loads the block atlas. The window must be open.
