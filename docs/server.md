@@ -54,8 +54,9 @@ line the server prints gives its protocol: the messages it speaks. This
 version is protocol 10. It adds `DeleteBlueprint`: an empty workshop no
 longer empties a blueprint slot when saved. It also adds `EditStep`,
 `Undo` and `Redo` for the workshop, `RenameBlueprint` and
-`DuplicateBlueprint`, `ClearRoom` and `MirrorRoom`, and 100 blueprint
-slots instead of 8. Protocol 9 added `Size` to `PlacePiece` and `BreakPiece`
+`DuplicateBlueprint`, `ClearRoom`, `MirrorRoom`, `FillBox`, `ReplaceBox`
+and `CopyBox`, Stamp's `build.Clipboard` slot (-1: the player's copy of a
+box), and 100 blueprint slots instead of 8. Protocol 9 added `Size` to `PlacePiece` and `BreakPiece`
 (the 1/4 and 1/2 brushes), brushes up to 8 blocks, and travel to the
 training grounds and the workshop from anywhere; bodies now stand on
 small cubes one by one. Every game and server must update. Protocol 8

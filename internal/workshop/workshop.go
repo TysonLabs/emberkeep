@@ -68,3 +68,25 @@ func Build() *world.World {
 	}
 	return w
 }
+
+// Sliced gives a copy of the room of a world with only its lowest layers
+// layers kept, for the toolbar's layer slicer (#296): the game draws and
+// aims at the room from it, so what is hidden cannot be clicked. The copy
+// holds the room's chunk and nothing else.
+func Sliced(w *world.World, layers int) *world.World {
+	c := new(world.World)
+	data := w.AppendChunk(nil, Chunk[0], Chunk[1], Chunk[2])
+	if c.LoadChunk(Chunk[0], Chunk[1], Chunk[2], data) != nil {
+		return c
+	}
+	for y := Floor + max(layers, 0); y < Floor+Height; y++ {
+		for z := Min; z < Min+Size; z++ {
+			for x := Min; x < Min+Size; x++ {
+				if c.At(x, y, z) != world.Air {
+					c.Set(x, y, z, world.Air)
+				}
+			}
+		}
+	}
+	return c
+}

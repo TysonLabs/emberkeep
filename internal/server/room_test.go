@@ -3,6 +3,7 @@ package server
 import (
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -65,5 +66,52 @@ func TestAMirrorNeverPutsABlockInABody(t *testing.T) {
 	}
 	if len(p.history.undo) != steps {
 		t.Error("a refused mirror made a step")
+	}
+}
+
+func TestBoxFillReplaceCopyAndPaste(t *testing.T) {
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	ann.hear()
+	// Not in the workshop: nothing.
+	s.Handle(ann.who, proto.CopyBox{Lo: workshop.Lo, Hi: workshop.Hi})
+	if s.at(ann.who).clipboard != nil {
+		t.Fatal("a box was copied outside the workshop")
+	}
+	atHearth(s, ann.who)
+	s.Handle(ann.who, proto.Travel{To: proto.Workshop})
+	w := s.workshop(ann.who)
+	m := workshop.Min
+	f := workshop.Floor
+	// A box that reaches out of the room: only the room's part is filled.
+	s.Handle(ann.who, proto.FillBox{Lo: [3]int{m - 5, f, m + 2}, Hi: [3]int{m + 2, f + 1, m + 3}, Block: world.Brick})
+	if w.At(m, f, m+2) != world.Brick || w.At(m+1, f, m+2) != world.Brick || w.At(m-1, f, m+2) != world.Air {
+		t.Fatal("the fill did not fill the room's part of the box only")
+	}
+	s.Handle(ann.who, proto.ReplaceBox{Lo: [3]int{m, f, m + 2}, Hi: [3]int{m + 1, f + 1, m + 3}, From: world.Brick, To: world.Planks})
+	if w.At(m, f, m+2) != world.Planks || w.At(m+1, f, m+2) != world.Brick {
+		t.Fatal("the replace did not change only its box")
+	}
+	s.Handle(ann.who, proto.CopyBox{Lo: [3]int{m, f, m + 2}, Hi: [3]int{m + 2, f + 1, m + 3}})
+	clip := s.at(ann.who).clipboard
+	if clip == nil || clip.Blocks != 2 {
+		t.Fatalf("the copy is %+v", clip)
+	}
+	at := [3]int{m + 10, f, m + 10}
+	s.Handle(ann.who, proto.Stamp{Slot: build.Clipboard, At: at})
+	if w.At(m+9, f, m+10) == world.Air && w.At(m+10, f, m+10) == world.Air {
+		t.Error("the copy was not pasted")
+	}
+	// Each is one step: undo the paste, the replace and the fill.
+	for range 3 {
+		s.Handle(ann.who, proto.Undo{})
+	}
+	if w.At(m, f, m+2) != world.Air || w.At(m+10, f, m+10) != world.Air || w.At(m+9, f, m+10) != world.Air {
+		t.Error("undo did not take back the fill, the replace and the paste")
+	}
+	// An empty box keeps the copy there was.
+	s.Handle(ann.who, proto.CopyBox{Lo: [3]int{m + 20, f + 20, m + 20}, Hi: [3]int{m + 21, f + 21, m + 21}})
+	if s.at(ann.who).clipboard != clip {
+		t.Error("copying an empty box lost the copy")
 	}
 }
