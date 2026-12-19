@@ -211,6 +211,13 @@ func (g *game) turnBar(by int) {
 	g.chosenPlan = ((g.chosenPlan+by)%build.Slots + build.Slots) % build.Slots
 }
 
+// turnPlanPage chooses the blueprint in the same place on another page.
+// Choosing any blueprint ends pasting a box copy, as pickBar and turnBar do.
+func (g *game) turnPlanPage(by int) {
+	g.pasting = false
+	g.chosenPlan = pagePlan(g.chosenPlan, by)
+}
+
 // pagePlan gives the blueprint at the same place of the page by pages on,
 // round from the last page to the first. On the short last page, it is
 // that page's last blueprint.
