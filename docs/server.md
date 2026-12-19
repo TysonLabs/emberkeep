@@ -51,7 +51,9 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 10. It adds `DeleteBlueprint`: an empty workshop no
+version is protocol 11. It adds `SetBar` and `Bar` (#311): the server
+keeps each player's 8-slot build bar and tells it when they join.
+Protocol 10 added `DeleteBlueprint`: an empty workshop no
 longer empties a blueprint slot when saved. It also adds `EditStep`,
 `Undo` and `Redo` for the workshop (away from it, `Undo` takes back the
 player's last placed copy, once), `RenameBlueprint` and
@@ -173,7 +175,7 @@ The world is one file, `world.emberkeep`, in the server's folder.
 - The file from the save before is kept as `world.emberkeep.bak`.
 - It holds each player's blueprints, with their names, what each player
   has built in their workshop, and each player's own painted blocks (My
-  Blocks). The file is form 4. This server reads forms 1 to 4. An older server cannot read a newer form, so do
+  Blocks), and each player's build bar. The file is form 5. This server reads forms 1 to 5. An older server cannot read a newer form, so do
   not go back to one with a world that was saved by this version.
 - **To back up:** copy `world.emberkeep` anywhere, at any time.
 - **To go back:** stop the server, put a copy in place of

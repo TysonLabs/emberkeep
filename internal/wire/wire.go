@@ -99,6 +99,9 @@ const (
 	tPaintBlock  = 61
 	tForgetBlock = 62
 	tMyBlock     = 63
+	// The build bar (#311).
+	tSetBar = 64
+	tBar    = 65
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -221,6 +224,10 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return u(append(dst, tForgetBlock), zig(m.Slot)), nil
 	case proto.MyBlock:
 		return myBlock(u(u(append(dst, tMyBlock), zig(m.Who)), zig(m.Slot)), &m.Block), nil
+	case proto.SetBar:
+		return barSlots(u(append(dst, tSetBar), zig(m.Seq)), &m.Slots), nil
+	case proto.Bar:
+		return barSlots(u(append(dst, tBar), zig(m.Seq)), &m.Slots), nil
 	case proto.Chip:
 		return reals(append(dst, tChip), m.From[0], m.From[1], m.From[2], m.Dir[0], m.Dir[1], m.Dir[2], m.Reach, m.Radius), nil
 	case proto.Moved:
@@ -426,6 +433,22 @@ func (r *reader) count(least int) int {
 }
 
 // flag reads a yes or a no. Any byte but 0 and 1 is not a message.
+// barSlots appends a build bar: each slot's kind and index. Package
+// proto, not this one, says which are allowed.
+func barSlots(dst []byte, bar *[proto.BarSlots]proto.BarSlot) []byte {
+	for _, s := range bar {
+		dst = binary.AppendUvarint(binary.AppendUvarint(dst, zig(int(s.Kind))), zig(s.Index))
+	}
+	return dst
+}
+
+func (r *reader) barSlots() (bar [proto.BarSlots]proto.BarSlot) {
+	for i := range bar {
+		bar[i] = proto.BarSlot{Kind: proto.BarKind(r.int()), Index: r.int()}
+	}
+	return bar
+}
+
 func (r *reader) flag() bool {
 	b := r.byte()
 	r.bad = r.bad || b > 1
@@ -481,6 +504,10 @@ func Parse(b []byte) (any, error) {
 		m = proto.ForgetBlock{Slot: r.int()}
 	case tMyBlock:
 		m = proto.MyBlock{Who: r.int(), Slot: r.int(), Block: r.myBlock()}
+	case tSetBar:
+		m = proto.SetBar{Seq: r.int(), Slots: r.barSlots()}
+	case tBar:
+		m = proto.Bar{Seq: r.int(), Slots: r.barSlots()}
 	case tChip:
 		m = proto.Chip{From: r.place(), Dir: r.place(), Reach: r.real(), Radius: r.real()}
 	case tMoved:

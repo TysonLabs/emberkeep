@@ -103,6 +103,7 @@ func (s *Server) deleteBlueprint(p *player, slot int) {
 	p.setBlueprint(slot, "", nil)
 	s.dirty = true
 	p.out = append(p.out, proto.Blueprint{Slot: slot})
+	p.emptyOnBar(proto.BarBlueprint, slot)
 }
 
 // renameBlueprint gives a filled slot a new name, as CleanName keeps it,

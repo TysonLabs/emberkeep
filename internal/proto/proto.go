@@ -28,8 +28,9 @@ import (
 // DuplicateBlueprint, ClearRoom, MirrorRoom, FillBox, ReplaceBox and
 // CopyBox, Stamp's build.Clipboard slot, and 100 blueprint slots instead
 // of 8. It also has 16-bit blocks, each player's own blocks (#297):
-// PaintBlock, ForgetBlock and MyBlock.
-const Version = 10
+// PaintBlock, ForgetBlock and MyBlock. Version 11 (#311) added each
+// player's build bar: SetBar and Bar.
+const Version = 11
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -108,6 +109,48 @@ type PaintBlock struct {
 // Blocks of it already placed stay, and look like an unpainted block.
 type ForgetBlock struct {
 	Slot int
+}
+
+// BarSlots is how many slots a player's build bar has (#311): keys 1 to 8.
+const BarSlots = 8
+
+// BarKind says what a build bar slot holds (protocol 11).
+type BarKind int
+
+const (
+	BarEmpty     BarKind = iota // nothing
+	BarBlock                    // a built-in block: Index is its place in build.Palette
+	BarMyBlock                  // one of the player's own blocks: Index is its slot, 0 to world.CustomSlots-1
+	BarBlueprint                // one of the player's blueprints: Index is its slot, 0 to build.Slots-1
+)
+
+// BarSlot is what one slot of a player's build bar holds. An empty slot
+// is the zero BarSlot.
+type BarSlot struct {
+	Kind  BarKind
+	Index int
+}
+
+// DefaultBar is a new player's build bar: the 8 built-in blocks, in the
+// order of build.Palette.
+func DefaultBar() [BarSlots]BarSlot {
+	var bar [BarSlots]BarSlot
+	for i := range bar {
+		bar[i] = BarSlot{Kind: BarBlock, Index: i}
+	}
+	return bar
+}
+
+// SetBar asks to keep Slots as the player's build bar (protocol 11). It
+// may be asked from any world. A request with a slot that is not one
+// (an unknown kind, or an index out of range) changes nothing. A slot
+// that names an empty blueprint or own block slot is kept empty. Seq is
+// the game's count of SetBars it has sent since it joined, from 1: when
+// the server keeps something other than Slots, it answers with a Bar of
+// the same Seq.
+type SetBar struct {
+	Seq   int
+	Slots [BarSlots]BarSlot
 }
 
 // LoadBlueprint asks to put the blueprint in Slot back in the player's
@@ -316,6 +359,7 @@ func (ReplaceBox) request()         {}
 func (CopyBox) request()            {}
 func (PaintBlock) request()         {}
 func (ForgetBlock) request()        {}
+func (SetBar) request()             {}
 func (Undo) request()               {}
 func (Redo) request()               {}
 func (Stamp) request()              {}
@@ -426,6 +470,16 @@ type Blueprint struct {
 	Slot int
 	Name string // empty for an empty slot
 	Data []byte
+}
+
+// Bar tells a player what their build bar is (protocol 11): when they
+// join (Seq 0), when the server kept something other than a SetBar asked
+// (that SetBar's Seq), and when a blueprint or own block on it is
+// emptied (the Seq of the last SetBar it heard). A game whose last SetBar
+// has another Seq has a newer bar on its way, and keeps its own.
+type Bar struct {
+	Seq   int
+	Slots [BarSlots]BarSlot
 }
 
 // MyBlock tells a player what player Who's own block in Slot is now
@@ -674,6 +728,7 @@ func (Embers) event()        {}
 func (Entered) event()       {}
 func (Blueprint) event()     {}
 func (MyBlock) event()       {}
+func (Bar) event()           {}
 func (Welcome) event()       {}
 func (Chunk) event()         {}
 func (Player) event()        {}

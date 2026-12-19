@@ -80,6 +80,10 @@ type player struct {
 	// empty one (myblocks.go). A block is never changed once kept, so it
 	// is shared with snapshots.
 	blocks [world.CustomSlots]*myblock.Block
+	// bar is the player's build bar (bar.go, #311), and barSeq the Seq of
+	// the last SetBar heard since they joined (not saved).
+	bar    [proto.BarSlots]proto.BarSlot
+	barSeq int
 
 	// In a sparring run (spar.go): health, and whether the player is
 	// down, from when and until when; the time until which they cannot be
@@ -240,7 +244,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	case p == nil && len(s.players) >= s.capacity:
 		return 0, ErrFull
 	case p == nil:
-		p = &player{number: len(s.players) + 1, key: h.Key}
+		p = &player{number: len(s.players) + 1, key: h.Key, bar: proto.DefaultBar()}
 		s.players = append(s.players, p)
 		x, z := s.home(p.number)
 		p.pos = physics.Spawn(s.world, x, z).Pos
@@ -253,6 +257,8 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	}
 	p.out = p.toldBlueprints(p.out)
 	p.out = s.toldBlocks(p.out)
+	p.barSeq = 0
+	p.out = append(p.out, proto.Bar{Slots: p.bar})
 	p.fighting, p.blows = false, nil
 	p.resetVitals()
 	s.meet(p)
@@ -424,6 +430,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.ForgetBlock:
 		s.forgetBlock(p, r.Slot)
+		return 0
+	case proto.SetBar:
+		s.setBar(p, r.Seq, r.Slots)
 		return 0
 	case proto.RenameBlueprint:
 		s.renameBlueprint(p, r.Slot, r.Name)

@@ -580,7 +580,7 @@ storage and the server; the game's painter is described in
   `To` of `ReplaceBox`) only by its owner, and only while its slot is
   painted. A forgotten block's placed copies stay and look unpainted.
   A blueprint holds the IDs, so a stamped copy keeps the blocks' look.
-- The saved world keeps each player's blocks (form 4).
+- The saved world keeps each player's blocks (form 4 and later).
 
 ## Light and ground cover
 
@@ -760,11 +760,26 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   the land or their workshop. After a stamp the server sends the asker
   every chunk the stamp's box touches, so a game that stamped its own copy
   first is put right. A player is told their blueprints when they join.
-- The saved world is form 4: each player's record has their blueprints
+- The saved world is form 5: each player's record has their blueprints
   (slot, name, bytes), then their workshop's build: its length, 0 for an
   empty or unvisited room, then the room's chunk bytes, then their own
-  blocks (see "Custom blocks"). Form 3 loads with no own blocks, form 2
-  with empty workshops, and form 1 with no blueprints.
+  blocks (see "Custom blocks"), then their build bar: 8 slots of kind and
+  index. Form 4 loads with the default bar, form 3 with no own blocks,
+  form 2 with empty workshops, and form 1 with no blueprints.
+- The build bar (#311, protocol 11, `internal/server/bar.go`): the server
+  keeps each player's 8 slots (`proto.BarSlot`): empty, a built-in block
+  (`build.Palette` index), one of their own blocks (slot) or one of their
+  blueprints (slot). A new player has `proto.DefaultBar`, the 8 built-in
+  blocks. `proto.SetBar{Seq, Slots}` keeps a bar, from any world; a slot
+  that is not one refuses the whole request, and a slot naming an empty
+  blueprint or own block slot is kept empty. When the server keeps
+  something other than was asked, it answers `proto.Bar` with the
+  request's Seq. `DeleteBlueprint` and `ForgetBlock` empty that slot on
+  the bar too, and send a `proto.Bar` with the last Seq heard, so a
+  blueprint saved in the slot later does not come back on the bar by
+  itself. A game applies a `Bar` only when its Seq is that of the last
+  `SetBar` it sent (0 after joining): any other has a newer bar behind it.
+  A player is told their bar when they join, with Seq 0.
 
 ## The world as hexagons
 

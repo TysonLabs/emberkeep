@@ -29,7 +29,9 @@ import (
 //	room's chunk (workshop.Chunk) as world.AppendChunk writes it, and
 //	(form 4) how many own blocks they have (#297), then each: its slot,
 //	its name, its size, 1 if one face is on all sides (else 0), its
-//	finish, and its pixels (myblock.Block)
+//	finish, and its pixels (myblock.Block), and (form 5) their build
+//	bar (#311): for each of its proto.BarSlots slots, its kind and its
+//	index (proto.BarSlot)
 //	each chunk that is not all air: where it is, and its blocks as
 //	world.AppendChunk writes them
 //
@@ -39,9 +41,11 @@ import (
 const (
 	saveMagic = "EMBERKEEP-WORLD\n"
 	// saveForm is the form written. Form 1 has no blueprints, form 2 no
-	// workshop builds and form 3 no own blocks; all are still read. Since
-	// form 4 the chunks are in world's chunk form 2; world reads both.
-	saveForm = 4
+	// workshop builds, form 3 no own blocks and form 4 no build bars; all
+	// are still read, and a player read from a form without a bar has
+	// proto.DefaultBar. Since form 4 the chunks are in world's chunk form
+	// 2; world reads both.
+	saveForm = 5
 	// maxSavedChunk is the most bytes one chunk may take in a file. It is
 	// more than a chunk with every block parted.
 	maxSavedChunk = 4 << 20
@@ -60,6 +64,7 @@ type savedPlayer struct {
 	names      [build.Slots]string
 	room       []byte // the workshop's build, copied; nil for none
 	blocks     [world.CustomSlots]*myblock.Block
+	bar        [proto.BarSlots]proto.BarSlot
 }
 
 // Snapshot is a world at one moment, ready to be written. Taking it is
@@ -85,7 +90,7 @@ func (s *Server) Snapshot() *Snapshot {
 		if w := s.workshops[p.number]; w != nil {
 			room = build.TakeBlueprint(w, workshop.Chunk)
 		}
-		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks})
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendChunk(nil, c[0], c[1], c[2]))
@@ -163,6 +168,13 @@ func (n *Snapshot) writeForm(w io.Writer, form uint64) (int64, error) {
 			num(uint64(bl.Size))
 			b.Write([]byte{same, byte(bl.Finish)})
 			b.Write(bl.Pixels)
+		}
+		if form < 5 {
+			continue
+		}
+		for _, sl := range p.bar {
+			num(uint64(sl.Kind))
+			num(uint64(sl.Index))
 		}
 	}
 	num(uint64(len(n.at)))
@@ -301,6 +313,20 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 					p.blocks[slot] = bl
 				}
 			}
+		}
+		p.bar = proto.DefaultBar()
+		if form >= 5 {
+			var bar [proto.BarSlots]proto.BarSlot
+			for j := range bar {
+				bar[j].Kind = proto.BarKind(num(uint64(proto.BarBlueprint)))
+				bar[j].Index = int(num(max(build.Slots, world.CustomSlots)))
+				if failed == nil && !barSlotOK(bar[j]) {
+					failed = fmt.Errorf("player %d's build bar slot %d is not one", p.number, j+1)
+				}
+			}
+			// A slot naming an empty blueprint or own block slot was
+			// emptied when that was: keep it empty.
+			p.bar = p.keptBar(bar)
 		}
 		switch {
 		case failed != nil:
