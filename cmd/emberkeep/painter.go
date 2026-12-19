@@ -163,6 +163,33 @@ const (
 	paintSwatch = 24
 )
 
+// paletteMinColumns is the fewest colours a row of the painter's palette
+// holds: 32 colours make at most four rows.
+const paletteMinColumns = 8
+
+// paletteGrid returns how many colours a row of the palette holds in a
+// column w wide, and a swatch's side. Every row is full (#310): the count
+// is the largest divisor of n that fits at the full swatch size, and never
+// under paletteMinColumns; when that many do not fit, the swatches shrink.
+func paletteGrid(w float32, n int) (per int, side float32) {
+	fit := int((w + 3) / (paintSwatch + 3))
+	per = paletteMinColumns
+	if n < per {
+		per = n
+	}
+	for c := fit; c > per; c-- {
+		if n%c == 0 {
+			per = c
+			break
+		}
+	}
+	side = paintSwatch
+	if per > fit {
+		side = (w+3)/float32(per) - 3
+	}
+	return per, side
+}
+
 // paintFrame lays out the painter in the panel.
 type paintFrame struct {
 	canvas, mid, right ui.Rect
@@ -374,9 +401,9 @@ func (s *scene) drawPaintSide(g *game, r ui.Rect, parts bool) {
 	y := r.Y
 	k.Label(r.X, y, "Colours", ui.Small, ui.Strong, ui.TextDim)
 	y += paintLabel
-	per := int((r.W + 3) / (paintSwatch + 3))
+	per, sw := paletteGrid(r.W, len(myblock.Palette))
 	for i, col := range myblock.Palette {
-		box := ui.Rect{X: r.X + float32(i%per)*(paintSwatch+3), Y: y + float32(i/per)*(paintSwatch+3), W: paintSwatch, H: paintSwatch}
+		box := ui.Rect{X: r.X + float32(i%per)*(sw+3), Y: y + float32(i/per)*(sw+3), W: sw, H: sw}
 		used, over := k.Pressed(box, parts)
 		k.Swatch(box, col)
 		if byte(i) == pt.colour {
@@ -392,7 +419,7 @@ func (s *scene) drawPaintSide(g *game, r ui.Rect, parts bool) {
 			pt.acted()
 		}
 	}
-	y += float32((len(myblock.Palette)+per-1)/per)*(paintSwatch+3) + 8
+	y += float32((len(myblock.Palette)+per-1)/per)*(sw+3) + 8
 
 	// The block, turning (still with reduced motion): drawn before the
 	// frame by preparePreview.

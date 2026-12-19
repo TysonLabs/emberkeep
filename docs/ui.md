@@ -1446,8 +1446,9 @@ and `travel.go`.
   Stamps (chip buttons), Start from (the 8 blocks' side tiles, 24 a
   side), Look (Plain, Speckled, Outlined) and Size (chip buttons; "Click
   16 × 16 again. Some detail will go away." while it asks). The right
-  column: Colours (the 32 colours of `myblock.Palette`, 8 a row, 24 a
-  swatch, the chosen one ringed
+  column: Colours (the 32 colours of `myblock.Palette` in full rows, 16
+  by 2 or 8 by 4 as the column fits (#310, `paletteGrid`), 24 a swatch,
+  smaller when 8 do not fit, the chosen one ringed
   gold), the turning block (112 a side, drawn to a texture before the
   frame; still with reduced motion), Faces (All the same, Different
   faces, then Top, Side and Bottom to choose the face painted), and the
