@@ -38,6 +38,7 @@ var Palette = [...]color.RGBA{
 	{0xD8, 0xB4, 0x8A, 255}, // light brown
 	{0x9A, 0x6A, 0x3E, 255}, // brown
 	{0x5E, 0x3C, 0x22, 255}, // dark brown
+	{0x9E, 0x2A, 0x6B, 255}, // dark pink (magenta): 32, eight a row
 }
 
 // The colours named in tests and in the painter's defaults.

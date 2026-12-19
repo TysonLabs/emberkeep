@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
@@ -52,7 +53,7 @@ func TestThePainterSavesAsksBeforeLosingWorkAndCopies(t *testing.T) {
 		t.Errorf("save sent %+v", sent)
 	}
 
-	// The server says so; Copy to new paints a copy in the first empty
+	// The server says so; Make a copy paints a copy in the first empty
 	// slot, and an empty name is the slot's.
 	g.learnMyBlock(proto.MyBlock{Who: me, Slot: 0, Block: sent.Block})
 	g.learnMyBlock(proto.MyBlock{Who: me, Slot: 4, Block: sent.Block})
@@ -148,5 +149,38 @@ func TestLeavingTheMyBlocksPageClearsForgetConfirmation(t *testing.T) {
 	g.closeMenu()
 	if g.myPage.asking {
 		t.Error("closing the Guide left Forget confirmed for its next opening")
+	}
+}
+
+func TestForgetSaysPlacedBlocksTurnBlank(t *testing.T) {
+	if q := forgetQuestion("Red bricks"); q != "Forget Red bricks? Blocks already placed in the world will turn blank." {
+		t.Errorf("Forget asks %q", q)
+	}
+}
+
+func TestForgetQuestionWrapsAnUnspacedMaximumLengthName(t *testing.T) {
+	name := strings.Repeat("W", proto.MaxName)
+	measure := func(text string) float32 {
+		var width float32
+		for _, r := range text {
+			if r == 'W' {
+				width += 10 // the widest accepted Latin letter in the UI face
+			} else {
+				width += 6
+			}
+		}
+		return width
+	}
+	const width = 180
+	lines := forgetQuestionLines(name, width, measure)
+	for _, line := range lines {
+		if measure(line) > width {
+			t.Errorf("Forget question line %q is %v wide, past %v", line, measure(line), width)
+		}
+	}
+	joined := strings.ReplaceAll(strings.Join(lines, ""), " ", "")
+	want := strings.ReplaceAll(forgetQuestion(name), " ", "")
+	if joined != want {
+		t.Errorf("wrapped question is %q, want all of %q", joined, want)
 	}
 }
