@@ -122,7 +122,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide) or, with -workshop -demo, no menu: the workshop's toolbar (toolbar)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide) or, with -workshop -demo, no menu: the workshop's toolbar (toolbar) or the toolbar with a box chosen and layers hidden (box)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -405,8 +405,15 @@ type game struct {
 	chosenPlan, turn int
 	shop             shop    // the workshop menu's blueprints
 	tools            toolbar // the workshop's toolbar (toolbar.go)
-	guide            guide   // the Game Guide's state (guide.go)
-	target           target  // what the player is aiming at
+	// The toolbar's box tools (boxtools.go): the box being chosen, whether
+	// clicks choose it, the player's copy of a box and whether it is being
+	// pasted, and how many of the room's layers are shown (0 for all).
+	sel                selection
+	selecting, pasting bool
+	clipboard          *build.Shape
+	slice              int
+	guide              guide  // the Game Guide's state (guide.go)
+	target             target // what the player is aiming at
 	// skillKey is the skill key held since it aimed its skill: letting it
 	// go after a hold fires the skill (fight.go, #284).
 	skillKey skillKey
@@ -961,7 +968,7 @@ func (g *game) lookAt(x, y, aspect float64) target {
 		// with a few pieces is aimed through where it is empty. The cube
 		// aimed at lines up on the grid of the brush's size, and the cube
 		// a place adds is the next one out from the face aimed at.
-		hit, before, ok := build.PickPiece(g.valley, from, dir, length)
+		hit, before, ok := build.PickPiece(g.aimWorld(), from, dir, length)
 		if !ok {
 			return target{}
 		}
@@ -976,7 +983,7 @@ func (g *game) lookAt(x, y, aspect float64) target {
 		t.far = !t.ok && view.Near(g.origin(), t.hit, armReach+farShown)
 		return t
 	}
-	t.hit, t.before, at, found = view.PickPoint(g.valley, from, dir, length)
+	t.hit, t.before, at, found = view.PickPoint(g.aimWorld(), from, dir, length)
 	if !found {
 		return target{}
 	}
@@ -1048,7 +1055,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	// X shows the blueprints in the bar, and X again the blocks. With the
 	// blueprints shown, the keys and the wheel choose one of them.
 	if rl.IsKeyPressed(rl.KeyX) {
-		g.planning = !g.planning
+		g.planning, g.pasting = !g.planning, false
 	}
 	for i := range build.Palette {
 		if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
@@ -1070,10 +1077,10 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	// R makes the brush bigger and T smaller (B changes the mode). Either
 	// goes back to the blocks from the blueprints.
 	if rl.IsKeyPressed(rl.KeyR) {
-		g.brush, g.planning = build.BiggerBrush(g.brush), false
+		g.brush, g.planning, g.pasting = build.BiggerBrush(g.brush), false, false
 	}
 	if rl.IsKeyPressed(rl.KeyT) {
-		g.brush, g.planning = build.SmallerBrush(g.brush), false
+		g.brush, g.planning, g.pasting = build.SmallerBrush(g.brush), false, false
 	}
 	if rl.IsKeyPressed(rl.KeyG) && g.planning {
 		g.turn = (g.turn + 1) % 4
@@ -1106,6 +1113,13 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	// The game's own copy of the world is changed at once. If that changed
 	// anything, the server is asked for the same. Chunks being meshed in
 	// the background read the world: they are finished first.
+	if g.selecting {
+		// A click chooses a corner of the box, and changes nothing.
+		if captured && (g.clicks[0] || g.clicks[1]) && g.target.aimed() {
+			g.markCorner(g.target.hit)
+		}
+		return
+	}
 	if dig || place {
 		sc.settle()
 	}
@@ -1189,7 +1203,7 @@ func (g *game) plan(kind buildEdit) (p build.Plan, lo [3]int, ok bool) {
 // chosen, in the game's own copy of the world, and asks the server for the
 // same.
 func (g *game) stamp() build.Edit {
-	shape := g.blueprints[g.chosenPlan]
+	shape, slot := g.planShape()
 	if shape == nil {
 		g.say(fmt.Sprintf("Blueprint %d is empty: save one in your workshop", g.chosenPlan+1))
 		return build.Edit{}
@@ -1200,7 +1214,7 @@ func (g *game) stamp() build.Edit {
 	at := g.target.before
 	e := build.Stamp(g.valley, shape, at, g.turn, g.may, g.bodies()...)
 	if e.Changed > 0 {
-		g.tell(proto.Stamp{Slot: g.chosenPlan, At: at, Turn: g.turn})
+		g.tell(proto.Stamp{Slot: slot, At: at, Turn: g.turn})
 		g.stats.placed++
 		g.buildSwing()
 	}
@@ -1838,6 +1852,15 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			sc.armsTrail = &g.trail
 		}
 		sc.room = g.at.realm == proto.Workshop
+		if !sc.room {
+			g.leaveBoxTools()
+		}
+		if shown := g.shownLayers(); sc.slice != shown {
+			sc.slice = shown // the room is meshed again with the layers shown
+			sc.remesh(g.valley, [][3]int{workshop.Chunk})
+		}
+		lo, hi, picked := g.sel.shown()
+		sc.picked, sc.pickedShow = [2][3]int{lo, hi}, picked
 		sc.prepareThumbs(g.blueprints[:])
 		sc.draw(&seen, g.underwater(), who, reticule, g.preview())
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())

@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 )
 
 // The Codex pane of the game menu: the categories at the left, the
@@ -210,6 +211,14 @@ func showMenu(g *game, what string) {
 	}
 	if what == "toolbar" {
 		return // no menu: with -workshop -demo, the workshop's toolbar and bar
+	}
+	if what == "box" {
+		// The demo's wall and the foot of its tower chosen, and the top of
+		// the tower hidden (blueprints.go's demoBlueprints).
+		m, f := workshop.Min, workshop.Floor
+		g.sel = selection{corners: [2][3]int{{m + 12, f, m + 12}, {m + 21, f + 1, m + 13}}, set: 2}
+		g.slice = 4
+		return
 	}
 	g.escape()
 	g.menu.age = menuFade // the picture shows the menu whole, not fading in

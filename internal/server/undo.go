@@ -107,3 +107,20 @@ func (s *Server) roomStep(p *player, edit func(w *world.World) build.Edit) {
 	s.dirty = true
 	p.out = sendChunk(p.out, proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])})
 }
+
+// copyBox keeps what is in a box of the player's own workshop as the
+// player's copy, to paste with Stamp{Slot: build.Clipboard}. A box with
+// nothing in it keeps the copy there was.
+func (s *Server) copyBox(p *player, lo, hi [3]int) {
+	if workshopOwner(p.in) != p.number {
+		return
+	}
+	lo, hi, ok := build.Within(lo, hi, workshop.Lo, workshop.Hi)
+	if !ok {
+		return
+	}
+	data := build.TakeBox(s.workshops[p.number], workshop.Chunk, lo, hi)
+	if shape, err := build.ReadBlueprint(data); err == nil && shape != nil {
+		p.clipboard = shape
+	}
+}

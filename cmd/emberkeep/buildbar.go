@@ -190,6 +190,7 @@ var planPages = (build.Slots + barSlots - 1) / barSlots
 // pickBar chooses the bar's slot i: a block, or a blueprint of the page
 // shown. A slot past the last blueprint is not chosen.
 func (g *game) pickBar(i int) {
+	g.pasting = false // a blueprint chosen, or a block
 	if !g.planning {
 		g.slot = i
 		return
@@ -202,6 +203,7 @@ func (g *game) pickBar(i int) {
 // turnBar moves the bar's choice by steps: through the blocks, or through
 // every blueprint, page to page.
 func (g *game) turnBar(by int) {
+	g.pasting = false
 	if !g.planning {
 		g.slot = build.Turn(g.slot, by)
 		return
