@@ -84,7 +84,7 @@ func title(name string) string {
 // there is no fighting mode (the workshop): its key is not shown (#296).
 // pages is the note for [ ]: the page of blueprints, or of blocks (the
 // first page) and My Blocks (#297).
-func (s *scene) drawBuildBar(items []barItem, chosen int, pages string, brush int, planning, canFight bool) {
+func (s *scene) drawBuildBar(items []barItem, chosen int, pages string, brush int, planning, canFight, undoCopy bool) {
 	k := s.hud
 	p := planBar(len(items), k.W(), k.H())
 
@@ -112,6 +112,7 @@ func (s *scene) drawBuildBar(items []barItem, chosen int, pages string, brush in
 	} else if planning {
 		note("X", "blocks")
 		note("G", "turn")
+		note("Arrows", "move")
 		note("[ ]", pages)
 	} else {
 		note("R", "brush "+build.BrushName(brush))
@@ -120,6 +121,8 @@ func (s *scene) drawBuildBar(items []barItem, chosen int, pages string, brush in
 	}
 	if !canFight {
 		note("Ctrl+Z", "undo") // the workshop (#296)
+	} else if undoCopy {
+		note("Ctrl+Z", "undo copy") // the last copy placed on the land
 	}
 
 	for i, it := range items {

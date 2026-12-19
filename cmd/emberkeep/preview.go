@@ -27,6 +27,9 @@ type preview struct {
 	placeRefuse [][3]int // the cells a place would fill but may not, or all of them when it is refused
 	block       world.BlockID
 	colour      rl.Color // the painted side's average, including a custom block
+	// copy is the copy a place puts down while planning, drawn as a ghost
+	// in its own colours (ghost.go); places then only outlines its cells.
+	copy *copyGhost
 	// With the Tiny brush: the small cube a place adds and the one a break
 	// takes, each with whether it would be refused.
 	pieces []pieceMark
@@ -56,11 +59,12 @@ func (g *game) preview() *preview {
 		}
 		pv.block = shape.Block
 		pv.colour = g.previewColour(pv.block)
-		cells, barred := build.StampPlan(g.valley, shape, g.target.before, g.turn, g.may, g.bodies()...)
+		cells, barred := build.StampPlan(g.valley, shape, g.planAt(), g.turn, g.may, g.bodies()...)
 		if far {
 			pv.placeRefuse = append(cells, barred...)
 		} else {
 			pv.places, pv.placeRefuse = cells, barred
+			pv.copy = &copyGhost{shape: shape, at: g.planAt(), turn: g.turn, cells: cells}
 		}
 		return pv
 	}
@@ -143,7 +147,11 @@ func (p *preview) draw() {
 	rl.DisableDepthMask() // see-through: what is drawn later still shows behind it
 	colour := p.colour
 	colour.A = 255
-	drawShape(p.places, shade(lighter(colour, 0.15), 90), lighter(colour, 0.45), false)
+	placeFill := shade(lighter(colour, 0.15), 90)
+	if p.copy != nil {
+		placeFill = rl.Color{} // the ghost shows the copy's own blocks
+	}
+	drawShape(p.places, placeFill, lighter(colour, 0.45), false)
 	drawShape(p.placeRefuse, shade(refusedOrange, 90), refusedOrange, false)
 	drawShape(p.breaks, rl.Color{}, rl.White, true)
 	drawShape(p.breakRefuse, shade(refusedOrange, 50), refusedOrange, true)

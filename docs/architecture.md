@@ -707,6 +707,14 @@ A workshop is a player's own place to build (`internal/workshop`,
   `workshop.Sliced`, a copy without the hidden layers (`scene.builder`),
   and the pointer aims at the same copy (`game.aimWorld`), so hidden
   blocks are neither drawn nor clicked. It ends on leaving the workshop.
+- Undo away from the workshop: a stamp there records what it placed
+  (`build.StampPlaced`: each filled cell, what it held before and the
+  block put there) as `player.lastCopy`. `proto.Undo` outside the
+  workshop runs `build.Unplace` once, through the normal edit path, so
+  everyone in that world is sent the chunks; cells changed since are
+  kept. The game's nudge offset (`game.nudge`, `placing.go`) moves the
+  copy's place before it is sent as `Stamp.At`; the server sees only the
+  final place.
 
 ## Blueprints (protocol 8)
 
