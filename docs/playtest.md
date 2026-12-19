@@ -14,6 +14,27 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 0.8.2
+
+0.8.2 is protocol 10: it does not play with 0.8.1. Every game and server must update.
+
+- **Paint a block.** Press Tab and open My Blocks. Choose a slot and
+  click Paint it. Try the pencil, Fill, Line, Rectangle and Mirror, a
+  stamp, Start from, the Look and the 32 by 32 size. Give it a name and
+  click Save. Cancel or Esc with changes asks first.
+- **Build with it.** In build mode press ] for My Blocks on the bar, and
+  place your block. A friend joined to your world sees it.
+- **Make a copy and Forget.** Make a copy of a block, then Forget one
+  you placed: it asks first, and the placed blocks turn blank.
+- **Ideas.** Open the Guide at "What should I do?" and try an idea.
+- **The workshop toolbar.** In your workshop, try Undo and Redo, Save
+  and Load a blueprint, Mirror, and Clear room.
+- **Box tools.** In your workshop, Select box, then Fill, Replace, Copy
+  and Paste. Hide layer and Show layer to build inside.
+- **Place a copy.** On your land press X, pick a blueprint and look at
+  its ghost in its own colours. Move it with the arrow keys, place it,
+  then press Ctrl+Z to take it back.
+
 ## What to try in 0.8.1
 
 0.8.1 is protocol 9: it does not play with 0.8.0. Every game and server must update.
