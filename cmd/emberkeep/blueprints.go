@@ -200,14 +200,25 @@ func (s *scene) drawShop(g *game, x, y, wide float32, inShop bool) float32 {
 	return y + ui.ButtonHeight + barGap
 }
 
-// renameBlueprint asks the server to give a slot's blueprint a new name.
-// The answer names it in the game.
+// renameBlueprint asks the server to give a slot's blueprint a new name,
+// and keeps that accepted name locally while the answer is in flight.
 func (g *game) renameBlueprint(slot int, name string) {
 	if g.blueprints[slot] == nil {
 		return
 	}
+	name, ok := server.CleanName(name)
+	if !ok {
+		return
+	}
 	g.shop.ask = askNone
 	g.tell(proto.RenameBlueprint{Slot: slot, Name: name})
+	// Keep later actions in this panel consistent while the answer is in
+	// flight. In particular, Duplicate must offer the name the server will
+	// copy after processing this request.
+	g.blueprintNames[slot] = name
+	if g.shop.pick == slot {
+		g.shop.name.Text = name
+	}
 	g.say(fmt.Sprintf("Renamed blueprint %d to %s", slot+1, name))
 }
 
@@ -218,11 +229,15 @@ func (g *game) duplicateBlueprint(slot int) {
 	if g.blueprints[slot] == nil || to < 0 {
 		return
 	}
+	name := g.blueprintNames[slot]
 	g.shop.ask = askNone
 	g.tell(proto.DuplicateBlueprint{Slot: slot})
-	g.say(fmt.Sprintf("Copied %s to blueprint %d", g.blueprintNames[slot], to+1))
+	g.say(fmt.Sprintf("Copied %s to blueprint %d", name, to+1))
 	// The copy is the server's answer: the game fills the slot then.
 	g.pickBlueprint(to)
+	// The selected empty slot otherwise offers its generated default name
+	// while the server's answer is in flight, rather than the copied name.
+	g.shop.name.Text = name
 }
 
 // saveBlueprint asks the server to keep the workshop's build in a slot,
