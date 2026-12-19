@@ -386,6 +386,9 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   - Refused, in danger orange `#FF5A1F`: a place into anyone's body (the
     whole ghost), cells that are not the player's own land or are on a road,
     and an aimed block up to 2 m past reach (the whole preview).
+  - With the Blueprint brush, the preview is the ghost of the whole copy
+    in the colour of the block it has most of, with each cell that would
+    not be filled in orange. Nothing shows for an empty slot.
   - With the Tiny brush, the preview is one small cube for each: a frame
     round the small cube a break takes, and a ghost of the one a place adds
     (43% fill). Either is orange when it would be refused, also when the
@@ -1772,12 +1775,12 @@ Not chosen: see "Open decisions".
 
 | Screen | Today | Where in the code |
 |---|---|---|
-| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size (or "brush tiny"), hold C to chip, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
+| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, the brush size (or "brush tiny"), hold C; with the Blueprint brush the slots are the 8 blueprints (shown by the block each has most of, with its name, cut to fit with …, or Empty) and the line reads `[R] blueprint  [G] turn`; to chip, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
 | Fighting bar | Action bar v2: Swing, Shield slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
-| Hearth menu | The first menu in the game: a panel with a button for each way (the training grounds and the workshop from the hearth; Go home from either) and Close, used with the pointer. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
+| Hearth menu | The first menu in the game: a panel with a button for each way (the training grounds and the workshop from the hearth; Go home from either) and Close, used with the pointer. In the workshop it is wider and also has "Blueprints": 8 slots (the build bar's slot, showing the blueprint's main block, its number, and its name or Empty below), a "Name of blueprint N" field (letters, digits, spaces, - and _, at most 24), and a row of "Save to N" (Primary; "Empty slot N" with an empty workshop) and "Load N to change it" (Quiet; "Replace your build?" in Destructive after the first click over a build). While the keyboard is in the field, the game's letter keys do nothing. A key hint above the bar shows when T opens it | `cmd/emberkeep/travel.go` |
 | Health over a thing | A bar with a trail of what was just lost, the numbers, the harm of each blow (white, outlined, pops in, rises and fades), and a white flash on the thing when a blow lands. See "Hit feedback" | `cmd/emberkeep/travel.go` |
 | Enemy telegraphs | The drawing, the playground preview, and the game's hook from the server's `WindUp` and `Cancelled`. See "Telegraphs" | `cmd/internal/telegraph`, `cmd/emberkeep/creatures.go` |
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |

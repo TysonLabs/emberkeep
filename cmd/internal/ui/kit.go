@@ -534,6 +534,13 @@ type Field struct {
 	on     bool            // the keyboard is in it
 }
 
+// Typing says whether the keyboard is in the field: keys are then the
+// field's, not the game's.
+func (f *Field) Typing() bool { return f.on }
+
+// Stop takes the keyboard out of the field.
+func (f *Field) Stop() { f.on = false }
+
 // Field draws a field with its label above it, takes what is typed while
 // the keyboard is in it, and reports whether Enter was pressed in it. The
 // box is the field itself; the label is drawn above the box.

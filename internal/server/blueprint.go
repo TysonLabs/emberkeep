@@ -1,0 +1,104 @@
+package server
+
+import (
+	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// Blueprints (protocol 8): a player saves what is built in their workshop
+// to one of build.Slots slots, and places copies of it with Stamp, on
+// their land or in their workshop. Blueprints are saved with the world.
+
+// setBlueprint keeps a blueprint in a slot, with its name, or empties the
+// slot for nil data. It reports false for bytes that are not a blueprint,
+// or a name that is not one as CleanName keeps it.
+func (p *player) setBlueprint(slot int, name string, data []byte) bool {
+	if data == nil {
+		p.blueprints[slot], p.shapes[slot], p.names[slot] = nil, nil, ""
+		return true
+	}
+	if clean, ok := CleanName(name); !ok || clean != name {
+		return false
+	}
+	shape, err := build.ReadBlueprint(data)
+	if err != nil || shape == nil {
+		return false
+	}
+	p.blueprints[slot], p.shapes[slot], p.names[slot] = data, shape, name
+	return true
+}
+
+// toldBlueprints adds to events a Blueprint for each slot the player has
+// filled.
+func (p *player) toldBlueprints(events []proto.Event) []proto.Event {
+	for slot, data := range p.blueprints {
+		if data != nil {
+			events = append(events, proto.Blueprint{Slot: slot, Name: p.names[slot], Data: data})
+		}
+	}
+	return events
+}
+
+// saveBlueprint keeps what is built in the player's workshop in a slot,
+// named as CleanName keeps the name. It is done only in the player's own
+// workshop, and not with a name that is not one.
+func (s *Server) saveBlueprint(p *player, slot int, name string) {
+	if workshopOwner(p.in) != p.number || slot < 0 || slot >= build.Slots {
+		return
+	}
+	data := build.TakeBlueprint(s.workshops[p.number], workshop.Chunk)
+	if data != nil {
+		var ok bool
+		if name, ok = CleanName(name); !ok {
+			return
+		}
+	}
+	if !p.setBlueprint(slot, name, data) {
+		return // a workshop chunk is always a blueprint: this does not happen
+	}
+	s.dirty = true
+	p.out = append(p.out, proto.Blueprint{Slot: slot, Name: p.names[slot], Data: data})
+}
+
+// loadBlueprint puts a blueprint back in the player's workshop, in place
+// of what is built there, so it can be changed and saved again. It is done
+// only in the player's own workshop, from a filled slot, and not while a
+// firm block of it would be in the player's body.
+func (s *Server) loadBlueprint(p *player, slot int) {
+	if workshopOwner(p.in) != p.number || slot < 0 || slot >= build.Slots || p.shapes[slot] == nil {
+		return
+	}
+	if p.shapes[slot].InTheWay(workshop.Chunk, s.bodies(p.in)...) {
+		return
+	}
+	w, c := s.workshops[p.number], workshop.Chunk
+	if w.LoadChunk(c[0], c[1], c[2], p.blueprints[slot]) != nil {
+		return // a blueprint was read when it was kept: this does not happen
+	}
+	// The workshop is the player's alone: only they see it change.
+	p.out = sendChunk(p.out, proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])})
+}
+
+// resendStamp gives the player every chunk a stamp's place touches, as it
+// is now, so a game that stamped its own copy first is put right.
+func (s *Server) resendStamp(p *player, w *world.World, shape *build.Shape, at [3]int, turn int) {
+	size := shape.Size(((turn % 4) + 4) % 4)
+	lo := [3]int{at[0] - size[0]/2, at[1], at[2] - size[2]/2}
+	seen := map[[3]int]bool{}
+	for y := lo[1] - 1; y <= lo[1]+size[1]; y += 1 {
+		for z := lo[2] - 1; z <= lo[2]+size[2]; z++ {
+			for x := lo[0] - 1; x <= lo[0]+size[0]; x++ {
+				if !world.InWorld(x, y, z) {
+					continue
+				}
+				c := [3]int{x / world.ChunkSize, y / world.ChunkSize, z / world.ChunkSize}
+				if !seen[c] {
+					seen[c] = true
+					p.out = sendChunk(p.out, proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])})
+				}
+			}
+		}
+	}
+}

@@ -44,3 +44,16 @@ func TestInsideIsTheRoomAlone(t *testing.T) {
 		}
 	}
 }
+
+func TestTheRoomIsOneChunk(t *testing.T) {
+	for y := Floor - 1; y <= Floor+Height; y++ {
+		for z := Min - 1; z <= Min+Size; z++ {
+			for x := Min - 1; x <= Min+Size; x++ {
+				c := [3]int{x / world.ChunkSize, y / world.ChunkSize, z / world.ChunkSize}
+				if Inside(x, y, z) != (c == Chunk) {
+					t.Fatalf("(%d, %d, %d): inside %v, in the chunk %v", x, y, z, Inside(x, y, z), c == Chunk)
+				}
+			}
+		}
+	}
+}

@@ -98,6 +98,9 @@ func (g *game) toggleMenu() {
 	}
 	g.at.menu = true
 	g.fight.PutAway()
+	if g.at.realm == proto.Workshop {
+		g.pickBlueprint(g.chosenPlan)
+	}
 	if g.at.realm == proto.Land {
 		g.meet(codex.EnterPlace, "hearth")
 	}
@@ -106,6 +109,7 @@ func (g *game) toggleMenu() {
 // closeMenu closes the menu. The click that closed it is not also a blow.
 func (g *game) closeMenu() {
 	g.at.menu = false
+	g.shop.name.Stop()
 	g.settle()
 }
 
@@ -294,14 +298,22 @@ func (s *scene) drawTravel(g *game) {
 		case proto.Workshop:
 			title, note, ways = "Workshop", "Your own place to build. F flies.", []way{{"Go home", proto.Land}}
 		}
-		const wide, pad = 360, 5 * ui.Grid
+		const pad = 5 * ui.Grid
+		wide := float32(360)
 		tall := float32(pad + 40 + 28 + (len(ways)+1)*(ui.ButtonHeight+barGap) + pad)
+		saving := g.at.realm == proto.Workshop
+		if saving {
+			wide, tall = shopWide+2*pad, tall+shopTall
+		}
 		r := ui.Rect{X: (k.W() - wide) / 2, Y: (k.H() - tall) / 2, W: wide, H: tall}
 		k.Fill(ui.Scrim)
 		k.Panel(r)
 		k.Label(r.X+pad, r.Y+pad, title, ui.Heading, ui.Display, ui.Gold)
 		k.Label(r.X+pad, r.Y+pad+36, note, ui.Small, ui.Plain, ui.TextDim)
 		y := r.Y + pad + 40 + 28
+		if saving {
+			y = s.drawShop(g, r.X+pad, y, wide-2*pad)
+		}
 		for _, w := range ways {
 			if k.Button(ui.Rect{X: r.X + pad, Y: y, W: wide - 2*pad, H: ui.ButtonHeight}, w.label, ui.Primary, true) {
 				g.travel(w.to)

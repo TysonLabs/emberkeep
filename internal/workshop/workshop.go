@@ -13,14 +13,20 @@ import (
 
 // The room to build, in blocks: a box Size wide and deep and Height high,
 // standing on the floor. One block is 0.5 m, so it is 16 m on each side.
+//
+// The room is exactly one chunk, Chunk, so a build is saved as that
+// chunk's bytes (a blueprint) with the chunk's own checks.
 const (
-	Min    = 32 // the lowest x and z inside
-	Size   = 32 // how many blocks wide and deep
-	Floor  = 8  // the height of the floor's top: feet stand here
-	Height = 32 // how many blocks high
-	rim    = 4  // the floor that runs on outside the room, to stand on
-	line   = 4  // a lighter line on the floor every so many blocks: 2 m
+	Min    = world.ChunkSize // the lowest x and z inside
+	Size   = world.ChunkSize // how many blocks wide and deep
+	Floor  = world.ChunkSize // the height of the floor's top: feet stand here
+	Height = world.ChunkSize // how many blocks high
+	rim    = 4               // the floor that runs on outside the room, to stand on
+	line   = 4               // a lighter line on the floor every so many blocks: 2 m
 )
+
+// Chunk is the chunk that is the room to build.
+var Chunk = [3]int{Min / world.ChunkSize, Floor / world.ChunkSize, Min / world.ChunkSize}
 
 // Inside reports whether the block at (x, y, z) is in the room to build:
 // above the floor and within the box. Only these may be changed.

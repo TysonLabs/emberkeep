@@ -24,6 +24,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -222,6 +223,24 @@ func (g *game) tell(r proto.Request) {
 
 // hear takes what the server has said. It returns the chunks to draw
 // again, which is none if the game's copy of the world already agreed.
+// learnBlueprint keeps what the server says a blueprint slot now holds.
+// Its bytes are read at once: they may be part of a message.
+func (g *game) learnBlueprint(e proto.Blueprint) {
+	if e.Slot < 0 || e.Slot >= build.Slots {
+		return
+	}
+	if len(e.Data) == 0 {
+		g.blueprints[e.Slot], g.blueprintNames[e.Slot] = nil, ""
+		return
+	}
+	shape, err := build.ReadBlueprint(e.Data)
+	if err != nil {
+		glog.Printf("the server sent blueprint %d that does not read: %v", e.Slot, err)
+		return
+	}
+	g.blueprints[e.Slot], g.blueprintNames[e.Slot] = shape, e.Name
+}
+
 func (g *game) hear(events []proto.Event) [][3]int {
 	var (
 		named   [][3]int
@@ -233,6 +252,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.sclock.hear(g.now(), t)
 		}
 		switch e := e.(type) {
+		case proto.Blueprint:
+			g.learnBlueprint(e)
 		case proto.Chunk:
 			if g.arrives(e) {
 				continue // a chunk of a world that is still coming
@@ -248,6 +269,21 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				differs = true
 			}
 			named = append(named, c)
+			// Loading a blueprint replaces the workshop's whole room chunk,
+			// including blocks on its faces. The server sends that one changed
+			// chunk; rebuild its neighbours too, because their faces were made
+			// against the old room.
+			if g.at.realm == proto.Workshop && c == workshop.Chunk {
+				for axis := range c {
+					for _, step := range [2]int{-1, 1} {
+						n := c
+						n[axis] += step
+						if world.InWorld(n[0]*world.ChunkSize, n[1]*world.ChunkSize, n[2]*world.ChunkSize) {
+							named = append(named, n)
+						}
+					}
+				}
+			}
 		case proto.Player:
 			if e.Who == me || !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw) {
 				continue

@@ -5,8 +5,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
@@ -244,5 +246,79 @@ func TestToTheWorkshopAndHome(t *testing.T) {
 	g.hear(g.link.Events())
 	if g.at.realm != proto.Land || !g.valley.Same(s.World()) || g.player.Pos != welcome.At {
 		t.Fatalf("home: %+v at %v", g.at, g.player.Pos)
+	}
+}
+
+func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
+	g, s, welcome := joined(t)
+	if len(build.Palette) != build.Slots {
+		t.Fatal("the bar holds blocks and blueprints in the same slots")
+	}
+	g.travel(proto.Workshop)
+	g.hear(g.link.Events())
+	// Build a 2 by 2 by 2 cube of brick in the workshop.
+	cell := [3]int{workshop.Min + 4, workshop.Floor, workshop.Min + 4}
+	g.tell(proto.Place{Cell: cell, Size: 2, Block: world.Brick})
+	g.hear(g.link.Events())
+	g.saveBlueprint(3, "Cube")
+	g.hear(g.link.Events())
+	if shape := g.blueprints[3]; shape == nil || shape.Blocks != 8 || shape.Block != world.Brick || g.blueprintNames[3] != "Cube" {
+		t.Fatalf("the game knows blueprint 4 as %+v", g.blueprints[3])
+	}
+
+	// She builds over it, then loads the blueprint back to change it: the
+	// first click over a build only asks.
+	g.tell(proto.Break{Cell: cell, Size: 2})
+	other := [3]int{workshop.Min + 20, workshop.Floor, workshop.Min + 20}
+	g.tell(proto.Place{Cell: other, Size: 2, Block: world.Planks})
+	g.hear(g.link.Events())
+	g.at.menu = true
+	g.pickBlueprint(3)
+	if g.shop.name.Text != "Cube" {
+		t.Errorf("the menu offers the name %q", g.shop.name.Text)
+	}
+	g.loadBlueprint(3, false)
+	if g.hear(g.link.Events()); g.valley.At(other[0], other[1], other[2]) != world.Planks || !g.shop.replacing {
+		t.Fatal("the first click replaced her build")
+	}
+	g.loadBlueprint(3, false)
+	g.hear(g.link.Events())
+	if g.valley.At(cell[0], cell[1], cell[2]) != world.Brick || g.valley.At(other[0], other[1], other[2]) != world.Air {
+		t.Fatal("loading did not put the blueprint back in the workshop")
+	}
+	if g.at.menu {
+		t.Error("the menu stayed open after loading")
+	}
+
+	g.travel(proto.Land)
+	g.hear(g.link.Events())
+	g.brush, g.chosenPlan = build.Blueprint, 3
+	// Aim at the ground of her own land, away from the hearth, and stand
+	// near it.
+	cx, cz := g.land.Grid().Centre(hexgrid.Place(me))
+	at := [3]int{int(cx) + 40, int(welcome.At[1]) + 20, int(cz) + 40}
+	for g.valley.At(at[0], at[1]-1, at[2]) == world.Air {
+		at[1]--
+	}
+	for g.valley.At(at[0], at[1], at[2]) != world.Air {
+		at[1]++
+	}
+	g.player.Pos = [3]float64{float64(at[0]) + 4, float64(at[1]), float64(at[2]) + 0.5}
+	g.eye = [3]float64{g.player.Pos[0], g.player.Pos[1] + physics.EyeHeight, g.player.Pos[2]}
+	if !g.may(at[0], at[1], at[2]) {
+		t.Fatal("the test aims at land that is not hers")
+	}
+	g.target = target{hit: [3]int{at[0], at[1] - 1, at[2]}, before: at, ok: true}
+	if e := g.stamp(); e.Changed != 8 {
+		t.Fatalf("the stamp placed %d", e.Changed)
+	}
+	g.hear(g.link.Events())
+	if !g.valley.Same(s.World()) || s.World().At(at[0], at[1]+1, at[2]) != world.Brick {
+		t.Error("the land does not hold the copy, or her copy differs from the server's")
+	}
+	// An empty slot says so and places nothing.
+	g.chosenPlan = 0
+	if e := g.stamp(); e.Changed != 0 || g.said == "" {
+		t.Error("an empty blueprint placed something, or said nothing")
 	}
 }
