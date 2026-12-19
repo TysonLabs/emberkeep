@@ -10,6 +10,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/wire"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -40,6 +41,34 @@ func TestSavingBlueprintHidesTheOldShapeUntilTheAnswer(t *testing.T) {
 	}
 	if len(link.asked) != 1 || link.asked[0] != (proto.SaveBlueprint{Slot: 3, Name: "New stairs"}) {
 		t.Fatalf("saving asked %#v", link.asked)
+	}
+}
+
+func TestLoadingABlueprintRemeshesTheWorkshopChunkNeighbours(t *testing.T) {
+	w := workshop.Build()
+	g := &game{valley: w, at: travel{realm: proto.Workshop}}
+	loaded := workshop.Build()
+	loaded.Set(workshop.Min, workshop.Floor, workshop.Min, world.Brick)
+
+	again := g.hear([]proto.Event{
+		proto.Chunk{At: workshop.Chunk, Data: loaded.AppendChunk(nil, workshop.Chunk[0], workshop.Chunk[1], workshop.Chunk[2])},
+	})
+	want := map[[3]int]bool{workshop.Chunk: true}
+	for axis := range workshop.Chunk {
+		for _, step := range [2]int{-1, 1} {
+			n := workshop.Chunk
+			n[axis] += step
+			want[n] = true
+		}
+	}
+	if len(again) != len(want) {
+		t.Fatalf("loading named chunks %v to remesh, want the room and its neighbours", again)
+	}
+	for _, c := range again {
+		delete(want, c)
+	}
+	if len(want) != 0 {
+		t.Errorf("loading did not remesh neighbouring chunks %v", want)
 	}
 }
 
