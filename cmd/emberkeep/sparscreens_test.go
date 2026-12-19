@@ -132,6 +132,21 @@ func TestTheGuideDoesNotOpenDuringARun(t *testing.T) {
 	}
 }
 
+func TestTheGuideClosesWhenAnotherPlayerStartsARun(t *testing.T) {
+	g, _ := sparrer()
+	g.toggleGuide()
+	if !g.at.menu {
+		t.Fatal("the Guide did not open before the run")
+	}
+
+	// A SparState can arrive because somebody else in the grounds pressed
+	// Start while this player was reading the Guide.
+	state(g, 1, proto.SparFight, 1, 3, 10)
+	if g.at.menu || g.spar == nil {
+		t.Errorf("after the run started: Guide %v, run %+v", g.at.menu, g.spar)
+	}
+}
+
 func TestTheFirstStartShowsTheTeachingCard(t *testing.T) {
 	g, link := sparrer()
 	g.keepAt = filepath.Join(t.TempDir(), settingsFile)

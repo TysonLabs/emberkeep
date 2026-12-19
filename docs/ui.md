@@ -1387,7 +1387,7 @@ and `travel.go`.
   actions. "Tab or Esc closes the Guide" is at the bottom left.
 - **Opens at** the entry for where the player is: Sparring in the ring,
   Training grounds in the grounds, Your workshop in the workshop, Your
-  land otherwise. It does not open during a Sparring run. The player's
+  land otherwise. It does not open during a Sparring run, and a run that starts closes it. The player's
   body stays while it is open, and the mouse is free.
 - **Go:** "Go to the training grounds" (on Training grounds and
   Sparring) and "Go to your workshop". They work only from the player's

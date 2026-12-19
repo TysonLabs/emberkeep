@@ -62,6 +62,10 @@ func (g *game) toggleGuide() {
 		return
 	}
 	g.at.menu = true
+	// The game menu gives play back before its fade has finished. If the
+	// Guide opens during that interval, the old menu must not be drawn over
+	// the new one.
+	g.menu.closing = false
 	g.fight.PutAway()
 	switch {
 	case g.inRing():

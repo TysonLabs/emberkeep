@@ -375,7 +375,8 @@ game, and it is the way to the other places. Press Tab or Esc, or click
   **Tab Guide** hint shows above the action bar.
 - Dungeons are not built yet: the row says "Soon". Dungeons and other
   places away from your land will be reached from the Guide.
-- The Guide does not open during a Sparring run.
+- The Guide does not open during a Sparring run, and a run that starts
+  while it is open closes it.
 
 ### Your workshop
 
