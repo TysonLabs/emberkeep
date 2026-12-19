@@ -305,6 +305,9 @@ func (g *game) turnBar(by int) {
 // setBar keeps a new bar and asks the server to keep it. Each request has
 // the next Seq, so a Bar answer to an older one is not applied (learnBar).
 func (g *game) setBar(bar [proto.BarSlots]proto.BarSlot) {
+	for _, item := range bar {
+		g.endOffer(item)
+	}
 	if bar == g.bar {
 		return
 	}

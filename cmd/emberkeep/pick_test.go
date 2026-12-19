@@ -65,6 +65,44 @@ func TestASaveFromTheToolbarOffersPutOnBar(t *testing.T) {
 	}
 }
 
+// TestAnOfferEndsWhenItsBlueprintChanges checks that the per-save surface
+// cannot outlive the save it describes, the blueprint, or another way of
+// putting that blueprint on the bar.
+func TestAnOfferEndsWhenItsBlueprintChanges(t *testing.T) {
+	item := proto.BarSlot{Kind: proto.BarBlueprint, Index: 2}
+
+	t.Run("later save", func(t *testing.T) {
+		g, _ := shopGame(t, true)
+		g.at.menu = false
+		g.offerAfterSave(4, "Hut")
+		g.bar[0] = item
+		g.shop.ask = askReplace
+		g.saveBlueprint(2, "Old again")
+		if g.offer != (barOffer{}) {
+			t.Errorf("saving an on-bar blueprint left the earlier offer %+v", g.offer)
+		}
+	})
+
+	t.Run("Build Library", func(t *testing.T) {
+		g, _ := shopGame(t, false)
+		g.offerAfterSave(2, "Old")
+		g.putOnBar(0, item)
+		if g.offer != (barOffer{}) {
+			t.Errorf("putting the offered blueprint on the bar left %+v", g.offer)
+		}
+	})
+
+	t.Run("delete", func(t *testing.T) {
+		g, _ := shopGame(t, false)
+		g.offerAfterSave(2, "Old")
+		g.deleteBlueprint(2)
+		g.deleteBlueprint(2)
+		if g.offer != (barOffer{}) {
+			t.Errorf("deleting the offered blueprint left %+v", g.offer)
+		}
+	})
+}
+
 // TestTheMiddleButtonPicksABlock checks #311's pick-block.
 func TestTheMiddleButtonPicksABlock(t *testing.T) {
 	g, _ := shopGame(t, false)

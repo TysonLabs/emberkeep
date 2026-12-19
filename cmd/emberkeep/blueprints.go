@@ -274,6 +274,7 @@ func (g *game) saveBlueprint(slot int, name string) {
 	g.tell(proto.SaveBlueprint{Slot: slot, Name: name})
 	g.say(fmt.Sprintf("Saved %s as blueprint %d. Press X to put it on your build bar", name, slot+1))
 	g.chosenPlan = slot
+	g.offer = barOffer{} // any earlier save's offer is no longer current
 	if !g.at.menu {
 		g.offerAfterSave(slot, name) // from the toolbar: Put on bar
 	}
@@ -293,6 +294,7 @@ func (g *game) deleteBlueprint(slot int) {
 	// As for Save: the old shape is not stamped while the server empties it.
 	g.blueprints[slot], g.blueprintNames[slot] = nil, ""
 	g.tell(proto.DeleteBlueprint{Slot: slot})
+	g.endOffer(proto.BarSlot{Kind: proto.BarBlueprint, Index: slot})
 	g.say(fmt.Sprintf("Deleted %s from blueprint %d", name, slot+1))
 	g.pickBlueprint(slot)
 }

@@ -41,6 +41,15 @@ func (g *game) offerToBar(item proto.BarSlot) int {
 	return i
 }
 
+// endOffer ends an offer for item. An offer belongs to the blueprint as it
+// was just saved: deleting it, or putting it on the bar another way, makes
+// that offer stale.
+func (g *game) endOffer(item proto.BarSlot) {
+	if g.offer.item == item {
+		g.offer = barOffer{}
+	}
+}
+
 // barOffer is "Put on bar" offered over the bar after a save from the
 // workshop's toolbar, for offerTime seconds.
 type barOffer struct {
@@ -54,6 +63,7 @@ const offerTime = 15
 // offerAfterSave offers to put a blueprint just saved from the toolbar on
 // the bar, unless it is there already.
 func (g *game) offerAfterSave(slot int, name string) {
+	g.offer = barOffer{} // this save supersedes any earlier save's offer
 	item := proto.BarSlot{Kind: proto.BarBlueprint, Index: slot}
 	if g.onBar(item) >= 0 {
 		return
