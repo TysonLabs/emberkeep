@@ -42,6 +42,23 @@ func TestMirrorBoxFlipsBlocksAndTheirSmallCubes(t *testing.T) {
 	}
 }
 
+func TestMirrorBoxDoesNothingToAnAlreadyMirroredBox(t *testing.T) {
+	w := new(world.World)
+	lo, hi := [3]int{32, 32, 32}, [3]int{64, 64, 64}
+	w.Set(34, 32, 40, world.Brick)
+	w.Set(61, 32, 40, world.Brick)
+	w.PutPieces(36, 32, 36, world.Stone, func(sx, sy, sz int) bool { return sx == 0 && sy == 0 && sz == 0 })
+	w.PutPieces(59, 32, 36, world.Stone, func(sx, sy, sz int) bool { return sx == world.Parts-1 && sy == 0 && sz == 0 })
+	before := w.AppendChunk(nil, 1, 1, 1)
+	if e := MirrorBox(w, lo, hi, 0); e.Changed != 0 {
+		t.Fatalf("an unchanged mirror reported %d changed blocks", e.Changed)
+	}
+	after := w.AppendChunk(nil, 1, 1, 1)
+	if string(after) != string(before) {
+		t.Fatal("an unchanged mirror changed the box")
+	}
+}
+
 func TestClearBoxEmptiesOnlyTheBox(t *testing.T) {
 	w := new(world.World)
 	w.Set(40, 40, 40, world.Brick)

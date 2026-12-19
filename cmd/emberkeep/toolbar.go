@@ -46,11 +46,18 @@ var toolNames = [tools]string{
 // one; its next click does what it asked. 0 for none.
 type toolbar struct {
 	asking int
+	plan   int // the blueprint a Save question is about
+}
+
+// toolAsking says whether this button's question still applies. A Save
+// question belongs to the blueprint that was chosen when it was asked.
+func (g *game) toolAsking(t tool) bool {
+	return g.tools.asking == int(t)+1 && (t != toolSave || g.tools.plan == g.chosenPlan)
 }
 
 // toolLabel gives a button's words: what it asks, while it asks.
 func (g *game) toolLabel(t tool) string {
-	if g.tools.asking != int(t)+1 {
+	if !g.toolAsking(t) {
 		return toolNames[t]
 	}
 	switch t {
@@ -67,11 +74,12 @@ func (g *game) toolLabel(t tool) string {
 // sure says whether a button that asks first may go on: it asks on the
 // first click, when ask is true, and goes on on the next.
 func (g *game) sure(t tool, ask bool) bool {
-	if !ask || g.tools.asking == int(t)+1 {
+	if !ask || g.toolAsking(t) {
 		g.tools.asking = 0
 		return true
 	}
 	g.tools.asking = int(t) + 1
+	g.tools.plan = g.chosenPlan
 	return false
 }
 
@@ -79,6 +87,9 @@ func (g *game) sure(t tool, ask bool) bool {
 func (g *game) useTool(t tool) {
 	if g.at.realm != proto.Workshop || g.busy() {
 		return
+	}
+	if g.tools.asking == int(toolSave)+1 && g.tools.plan != g.chosenPlan {
+		g.tools.asking = 0
 	}
 	if g.tools.asking != int(t)+1 {
 		g.tools.asking = 0 // another button forgets the question
@@ -90,6 +101,9 @@ func (g *game) useTool(t tool) {
 	case toolRedo:
 		g.redo()
 	case toolSave:
+		if g.shop.saving != 0 {
+			return
+		}
 		slot := g.chosenPlan
 		if !built {
 			g.say("Build something first, then save it")
@@ -105,6 +119,9 @@ func (g *game) useTool(t tool) {
 		g.shop.ask = askReplace // asked already, here
 		g.saveBlueprint(slot, name)
 	case toolSaveNew:
+		if g.shop.saving != 0 {
+			return
+		}
 		if !built {
 			g.say("Build something first, then save it")
 			return
@@ -139,27 +156,55 @@ func (g *game) useTool(t tool) {
 // toolbarTop is the toolbar's distance from the top of the screen.
 const toolbarTop = 16
 
-// drawToolbar draws the workshop's toolbar and does what is clicked. A
-// line under it says how to use it while the mouse turns the view.
-func (s *scene) drawToolbar(g *game, free bool) {
-	k := s.hud
-	widths := [tools]float32{}
+// toolbarPointerFree says whether the pointer can use the toolbar. Unlike
+// the build bar, it is usable in first person too when Alt frees the mouse.
+func (g *game) toolbarPointerFree(captured bool) bool {
+	return !captured && !g.inMenu()
+}
+
+// toolbarBoxes gives the toolbar's button boxes in design units.
+func toolbarBoxes(g *game, width float32, measure func(string) float32) [tools]ui.Rect {
+	var boxes [tools]ui.Rect
 	total := float32(0)
 	for t := tool(0); t < tools; t++ {
-		widths[t] = max(k.Measure(g.toolLabel(t), ui.Heading, ui.Strong), k.Measure(toolNames[t], ui.Heading, ui.Strong)) + 32
-		total += widths[t]
+		boxes[t].W = max(measure(g.toolLabel(t)), measure(toolNames[t])) + 32
+		total += boxes[t].W
 	}
 	total += float32(tools-1) * barGap
-	x := (k.W() - total) / 2
+	x := (width - total) / 2
+	for t := tool(0); t < tools; t++ {
+		boxes[t].X, boxes[t].Y, boxes[t].H = x, toolbarTop, ui.ButtonHeight
+		x += boxes[t].W + barGap
+	}
+	return boxes
+}
+
+// useToolbarAt uses the toolbar button under a point in design units.
+// The HUD is show-only during play, so gameplay routes its mouse press
+// here just as it separately routes presses on the build bar.
+func (g *game) useToolbarAt(boxes [tools]ui.Rect, x, y float32) bool {
+	for t := tool(0); t < tools; t++ {
+		if boxes[t].Has(x, y) {
+			g.useTool(t)
+			return true
+		}
+	}
+	return false
+}
+
+// drawToolbar draws the workshop's toolbar. A line under it says how to
+// use it while the mouse turns the view.
+func (s *scene) drawToolbar(g *game, free bool) {
+	k := s.hud
+	boxes := toolbarBoxes(g, k.W(), func(text string) float32 {
+		return k.Measure(text, ui.Heading, ui.Strong)
+	})
 	for t := tool(0); t < tools; t++ {
 		kind := ui.Quiet
-		if g.tools.asking == int(t)+1 {
+		if g.toolAsking(t) {
 			kind = ui.Destructive
 		}
-		if k.Button(ui.Rect{X: x, Y: toolbarTop, W: widths[t], H: ui.ButtonHeight}, g.toolLabel(t), kind, true) {
-			g.useTool(t)
-		}
-		x += widths[t] + barGap
+		k.Button(boxes[t], g.toolLabel(t), kind, true)
 	}
 	if !free {
 		hint := "Hold Left Alt to use the toolbar"

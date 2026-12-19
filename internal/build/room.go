@@ -25,9 +25,31 @@ func ClearBox(w *world.World, lo, hi [3]int) Edit {
 // held is one block of a box as it was: its type, and its small cubes
 // (nil for a whole block).
 type held struct {
-	at    [3]int
 	block world.BlockID
 	part  *world.Part
+}
+
+// sameMirrored says whether have is want after want's small cubes are
+// mirrored on axis.
+func sameMirrored(have, want held, axis int) bool {
+	if have.block != want.block || (have.part == nil) != (want.part == nil) {
+		return false
+	}
+	if want.part == nil {
+		return true
+	}
+	for sy := 0; sy < world.Parts; sy++ {
+		for sz := 0; sz < world.Parts; sz++ {
+			for sx := 0; sx < world.Parts; sx++ {
+				s := [3]int{sx, sy, sz}
+				s[axis] = world.Parts - 1 - s[axis]
+				if have.part.Has(sx, sy, sz) != want.part.Has(s[0], s[1], s[2]) {
+					return false
+				}
+			}
+		}
+	}
+	return true
 }
 
 // MirrorBox mirrors what is in the box across its middle, on axis 0 (x)
@@ -39,12 +61,12 @@ func MirrorBox(w *world.World, lo, hi [3]int, axis int) Edit {
 		return Edit{}
 	}
 	// Read the whole box before writing any of it.
-	var was []held
+	was := make(map[[3]int]held)
 	for y := lo[1]; y < hi[1]; y++ {
 		for z := lo[2]; z < hi[2]; z++ {
 			for x := lo[0]; x < hi[0]; x++ {
 				if b := w.At(x, y, z); b != world.Air {
-					was = append(was, held{[3]int{x, y, z}, b, w.PartAt(x, y, z)})
+					was[[3]int{x, y, z}] = held{b, w.PartAt(x, y, z)}
 				}
 			}
 		}
@@ -52,15 +74,34 @@ func MirrorBox(w *world.World, lo, hi [3]int, axis int) Edit {
 	if len(was) == 0 {
 		return Edit{}
 	}
-	changed := map[[3]int]bool{}
-	for _, h := range was {
-		if w.Set(h.at[0], h.at[1], h.at[2], world.Air) {
-			changed[h.at] = true
+	after := make(map[[3]int]held, len(was))
+	for at, h := range was {
+		to := at
+		to[axis] = lo[axis] + hi[axis] - 1 - at[axis]
+		after[to] = h
+	}
+	changed := make(map[[3]int]bool)
+	for at, h := range was {
+		if want, ok := after[at]; !ok || !sameMirrored(h, want, axis) {
+			changed[at] = true
 		}
 	}
-	for _, h := range was {
-		to := h.at
-		to[axis] = lo[axis] + hi[axis] - 1 - h.at[axis]
+	for at, want := range after {
+		if have, ok := was[at]; !ok || !sameMirrored(have, want, axis) {
+			changed[at] = true
+		}
+	}
+	if len(changed) == 0 {
+		return Edit{}
+	}
+	for at := range changed {
+		w.Set(at[0], at[1], at[2], world.Air)
+	}
+	for to := range changed {
+		h, ok := after[to]
+		if !ok {
+			continue
+		}
 		part := h.part
 		has := func(sx, sy, sz int) bool { return true }
 		if part != nil {
@@ -70,9 +111,7 @@ func MirrorBox(w *world.World, lo, hi [3]int, axis int) Edit {
 				return part.Has(s[0], s[1], s[2])
 			}
 		}
-		if w.PutPieces(to[0], to[1], to[2], h.block, has) {
-			changed[to] = true
-		}
+		w.PutPieces(to[0], to[1], to[2], h.block, has)
 	}
 	cells := make([][3]int, 0, len(changed))
 	for c := range changed {

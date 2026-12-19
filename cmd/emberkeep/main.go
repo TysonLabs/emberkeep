@@ -1086,9 +1086,16 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
 	dig, place := g.buildButtons(captured, g.clicks, down, float64(dt))
 	g.markStep(captured, g.clicks)
-	if g.pointerFree(captured) && g.clicks[0] {
-		if under := sc.slotUnder(rl.GetMousePosition(), building, 0); under >= 0 {
-			g.pickBar(under)
+	if g.clicks[0] {
+		at := rl.GetMousePosition()
+		x, y := at.X/sc.hud.Scale(), at.Y/sc.hud.Scale()
+		measure := func(text string) float32 { return sc.hud.Measure(text, ui.Heading, ui.Strong) }
+		usedToolbar := g.toolbarPointerFree(captured) && g.at.realm == proto.Workshop && !g.at.menu && !g.busy() &&
+			g.useToolbarAt(toolbarBoxes(g, sc.hud.W(), measure), x, y)
+		if !usedToolbar && g.pointerFree(captured) {
+			if under := sc.slotUnder(at, building, 0); under >= 0 {
+				g.pickBar(under)
+			}
 		}
 	}
 	g.target = target{}
@@ -1841,7 +1848,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), g.settings.uiOffset()))
 			sc.hud.ShowOnly(!g.inMenu())
 			// A menu fading out is not lit by the pointer: it is going.
-			sc.hud.Hovers(g.pointerFree(captured) && !g.menu.closing)
+			sc.hud.Hovers((g.pointerFree(captured) || g.at.realm == proto.Workshop && g.toolbarPointerFree(captured)) && !g.menu.closing)
 			sc.hud.Begin()
 			// In build mode only what is about building shows. With the
 			// game menu open, nothing else does.
@@ -1871,7 +1878,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				}
 				sc.drawBuildBar(items, chosen, g.chosenPlan/barSlots, brush, planning, g.at.realm != proto.Workshop)
 				if g.at.realm == proto.Workshop && !g.at.menu && !g.busy() {
-					sc.drawToolbar(g, g.pointerFree(captured))
+					sc.drawToolbar(g, g.toolbarPointerFree(captured))
 				}
 			}
 			if g.saidFor > 0 {
