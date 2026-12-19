@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -185,7 +186,41 @@ func TestMyBlocksAndThePainterFitTheSmallestWindow(t *testing.T) {
 	if f.right.W < 7*(paintSwatch+3)-3 {
 		t.Errorf("the colours column is %v wide: under 7 colours a row", f.right.W)
 	}
+	if per, side := paletteGrid(f.right.W, len(myblock.Palette)); float32(per)*(side+3)-3 > f.right.W+0.01 {
+		t.Errorf("%v colours a row of %v are wider than the column, %v", per, side, f.right.W)
+	}
 	if hint := f.canvas.Y + f.canvas.H + 10 + float32(ui.Small); hint > panel.Y+panel.H-8 {
 		t.Errorf("the canvas's hint ends at %v, past the panel at %v", hint, panel.Y+panel.H)
+	}
+}
+
+// TestThePaletteRowsAreFull checks #310: the 32 colours fill every row, 16
+// by 2 or 8 by 4, at every column width, and the swatches fit the column.
+func TestThePaletteRowsAreFull(t *testing.T) {
+	n := len(myblock.Palette)
+	if n != 32 {
+		t.Fatalf("the palette has %d colours; this test expects 32", n)
+	}
+	for w := float32(150); w <= 700; w += 1 {
+		per, side := paletteGrid(w, n)
+		if n%per != 0 {
+			t.Fatalf("at %v wide, %d colours a row leave a part row of %d", w, per, n%per)
+		}
+		if per != 8 && per != 16 && per != 32 {
+			t.Fatalf("at %v wide, %d colours a row: want 8, 16 or 32", w, per)
+		}
+		if got := float32(per)*(side+3) - 3; got > w+0.01 {
+			t.Fatalf("at %v wide, the row is %v wide", w, got)
+		}
+		if side > paintSwatch || side < 16 {
+			t.Fatalf("at %v wide, a swatch is %v", w, side)
+		}
+	}
+	// The width the 0.8.2 playtest saw (15 a row before): now 8 by 4.
+	if per, side := paletteGrid(15*(paintSwatch+3)-3, n); per != 8 || side != paintSwatch {
+		t.Errorf("at the playtest's width: %d a row of %v, want 8 of %v", per, side, float32(paintSwatch))
+	}
+	if per, _ := paletteGrid(16*(paintSwatch+3)-3, n); per != 16 {
+		t.Errorf("at sixteen swatches wide: %d a row, want 16", per)
 	}
 }
