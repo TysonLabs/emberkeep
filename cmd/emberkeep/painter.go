@@ -593,7 +593,12 @@ func (s *scene) drawMyBlocks(g *game, x, y, wide float32) {
 	if g.myPage.asking && chosen != nil {
 		// Design's question (#297): placed copies turn blank. Whether one is
 		// placed is the server's to know, so it is always said.
-		k.Lines(bx, by+ui.ButtonHeight+barGap, bw, forgetQuestion(chosen.Name), ui.Small, ui.Plain, ui.Text)
+		qy := by + ui.ButtonHeight + barGap
+		for i, line := range forgetQuestionLines(chosen.Name, bw, func(text string) float32 {
+			return k.Measure(text, ui.Small, ui.Plain)
+		}) {
+			k.Label(bx, qy+float32(i)*float32(ui.Small)*1.35, line, ui.Small, ui.Plain, ui.Text)
+		}
 	}
 	if k.Button(ui.Rect{X: bx, Y: by, W: bw, H: ui.ButtonHeight}, forget, kind, chosen != nil) {
 		if g.myPage.asking {
@@ -623,4 +628,28 @@ func (pt *painter) keys(ctrl, z, y bool) {
 // forgetQuestion is what Forget asks on its first click.
 func forgetQuestion(name string) string {
 	return "Forget " + name + "? Blocks already placed in the world will turn blank."
+}
+
+// forgetQuestionLines wraps the question, including names whose single word
+// is wider than the question's column. ui.Wrap otherwise leaves such a word
+// wider than its line.
+func forgetQuestionLines(name string, width float32, measure func(string) float32) []string {
+	lines := ui.Wrap(forgetQuestion(name), width, measure)
+	out := make([]string, 0, len(lines))
+	for _, line := range lines {
+		for measure(line) > width {
+			runes := []rune(line)
+			cut := len(runes) - 1
+			for cut > 1 && measure(string(runes[:cut])) > width {
+				cut--
+			}
+			if cut < 1 || measure(string(runes[:cut])) > width {
+				break // even one glyph does not fit; it cannot be split further
+			}
+			out = append(out, string(runes[:cut]))
+			line = string(runes[cut:])
+		}
+		out = append(out, line)
+	}
+	return out
 }
