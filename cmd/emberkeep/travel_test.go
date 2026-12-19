@@ -5,11 +5,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -50,26 +53,37 @@ func joined(t *testing.T) (*game, *server.Server, proto.Welcome) {
 func TestToTheTrainingGroundsAndHome(t *testing.T) {
 	g, s, welcome := joined(t)
 
-	// Away from the hearth there is no way.
+	// Away from the hearth the Guide opens, at her land, and says to stand
+	// beside the hearth to go.
 	g.player.Pos[0] += 40
 	if g.atHearth() || g.mayTravel() {
 		t.Fatal("there is a way 40 blocks from the hearth")
 	}
-	g.toggleMenu()
-	if g.at.menu || g.said == "" {
-		t.Errorf("the menu opened: %v; the player was told %q", g.at.menu, g.said)
+	g.toggleGuide()
+	if !g.at.menu || g.guide.entry != guideLand {
+		t.Errorf("the Guide is open: %v, at %d", g.at.menu, g.guide.entry)
 	}
+	if _, to, why := g.goTo(guideGrounds); to != proto.Grounds || why == "" {
+		t.Errorf("away from the hearth the grounds are %d, %q", to, why)
+	}
+	if _, to, _ := g.goTo(guideLand); to >= 0 {
+		t.Error("on her land there is a way home")
+	}
+	g.toggleGuide()
 	// Where a player first stands is beside the hearth.
 	g.player.Pos = welcome.At
 	if !g.atHearth() {
 		t.Fatal("where a player first stands is not beside their hearth")
 	}
-	g.fight.Aim(1)
-	g.toggleMenu()
-	if _, aimed := g.fight.Aimed(); !g.at.menu || aimed != 0 || g.wantsMouse(true) {
-		t.Fatalf("the menu is open: %v, with a skill aimed: %d, and the mouse turning the view: %v", g.at.menu, aimed, g.wantsMouse(true))
+	if _, to, why := g.goTo(guideWorkshop); to != proto.Workshop || why != "" {
+		t.Errorf("beside the hearth the workshop is %d, %q", to, why)
 	}
-	g.toggleMenu()
+	g.fight.Aim(1)
+	g.toggleGuide()
+	if _, aimed := g.fight.Aimed(); !g.at.menu || aimed != 0 || g.wantsMouse(true, false) {
+		t.Fatalf("the menu is open: %v, with a skill aimed: %d, and the mouse turning the view: %v", g.at.menu, aimed, g.wantsMouse(true, false))
+	}
+	g.toggleGuide()
 	if g.at.menu || !g.changingMode {
 		t.Error("the menu did not close, or the click that closed it can be a blow")
 	}
@@ -209,5 +223,127 @@ func TestAServerThatDoesNotAnswerKeepsTheGameBetweenWorlds(t *testing.T) {
 	g.travel(proto.Land)
 	if len(link.asked) != before {
 		t.Errorf("while the answer was late the game sent %+v", link.asked[before:])
+	}
+}
+
+func TestToTheWorkshopAndHome(t *testing.T) {
+	g, s, welcome := joined(t)
+	g.mode = fighting
+	g.travel(proto.Workshop)
+	g.hear(g.link.Events())
+	if g.busy() || g.at.realm != proto.Workshop || !g.at.arrived {
+		t.Fatalf("in the workshop: %+v", g.at)
+	}
+	if !g.valley.Same(s.Workshop(me)) {
+		t.Error("her copy of the world is not her workshop")
+	}
+	// It is for building, from the air.
+	if g.mode != building || !g.flying {
+		t.Errorf("she arrives in mode %v, flying %v", g.mode, g.flying)
+	}
+	g.changeMode()
+	if g.mode != building || g.said == "" {
+		t.Error("she went to fighting mode in the workshop")
+	}
+	// The room to build may be changed; its floor and the outside may not.
+	if !g.may(workshop.Min, workshop.Floor, workshop.Min) || g.may(workshop.Min, workshop.Floor-1, workshop.Min) ||
+		g.may(workshop.Min-1, workshop.Floor, workshop.Min) {
+		t.Error("the workshop's rules are not the room to build")
+	}
+	if !g.mayTravel() || g.promptWord() != "Guide" {
+		t.Errorf("the prompt says %q", g.promptWord())
+	}
+	g.toggleGuide()
+	if g.guide.entry != guideWorkshop {
+		t.Errorf("in the workshop the Guide opens at %d", g.guide.entry)
+	}
+	if label, to, why := g.goTo(guideLand); to != proto.Land || why != "" || label != "Go home" {
+		t.Errorf("there is no way home: %q %d %q", label, to, why)
+	}
+	if _, _, why := g.goTo(guideGrounds); why == "" {
+		t.Error("the grounds are reached from the workshop")
+	}
+	if _, to, _ := g.goTo(guideWorkshop); to != proto.Land {
+		t.Error("the workshop's page has no way home")
+	}
+	g.closeMenu()
+	g.travel(proto.Land)
+	g.hear(g.link.Events())
+	if g.at.realm != proto.Land || !g.valley.Same(s.World()) || g.player.Pos != welcome.At {
+		t.Fatalf("home: %+v at %v", g.at, g.player.Pos)
+	}
+}
+
+func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
+	g, s, welcome := joined(t)
+	if len(build.Palette) != build.Slots {
+		t.Fatal("the bar holds blocks and blueprints in the same slots")
+	}
+	g.travel(proto.Workshop)
+	g.hear(g.link.Events())
+	// Build a 2 by 2 by 2 cube of brick in the workshop.
+	cell := [3]int{workshop.Min + 4, workshop.Floor, workshop.Min + 4}
+	g.tell(proto.Place{Cell: cell, Size: 2, Block: world.Brick})
+	g.hear(g.link.Events())
+	g.saveBlueprint(3, "Cube")
+	g.hear(g.link.Events())
+	if shape := g.blueprints[3]; shape == nil || shape.Blocks != 8 || shape.Block != world.Brick || g.blueprintNames[3] != "Cube" {
+		t.Fatalf("the game knows blueprint 4 as %+v", g.blueprints[3])
+	}
+
+	// She builds over it, then loads the blueprint back to change it: the
+	// first click over a build only asks.
+	g.tell(proto.Break{Cell: cell, Size: 2})
+	other := [3]int{workshop.Min + 20, workshop.Floor, workshop.Min + 20}
+	g.tell(proto.Place{Cell: other, Size: 2, Block: world.Planks})
+	g.hear(g.link.Events())
+	g.at.menu = true
+	g.pickBlueprint(3)
+	if g.shop.name.Text != "Cube" {
+		t.Errorf("the menu offers the name %q", g.shop.name.Text)
+	}
+	g.loadBlueprint(3, false)
+	if g.hear(g.link.Events()); g.valley.At(other[0], other[1], other[2]) != world.Planks || !g.shop.replacing {
+		t.Fatal("the first click replaced her build")
+	}
+	g.loadBlueprint(3, false)
+	g.hear(g.link.Events())
+	if g.valley.At(cell[0], cell[1], cell[2]) != world.Brick || g.valley.At(other[0], other[1], other[2]) != world.Air {
+		t.Fatal("loading did not put the blueprint back in the workshop")
+	}
+	if g.at.menu {
+		t.Error("the menu stayed open after loading")
+	}
+
+	g.travel(proto.Land)
+	g.hear(g.link.Events())
+	g.brush, g.chosenPlan = build.Blueprint, 3
+	// Aim at the ground of her own land, away from the hearth, and stand
+	// near it.
+	cx, cz := g.land.Grid().Centre(hexgrid.Place(me))
+	at := [3]int{int(cx) + 40, int(welcome.At[1]) + 20, int(cz) + 40}
+	for g.valley.At(at[0], at[1]-1, at[2]) == world.Air {
+		at[1]--
+	}
+	for g.valley.At(at[0], at[1], at[2]) != world.Air {
+		at[1]++
+	}
+	g.player.Pos = [3]float64{float64(at[0]) + 4, float64(at[1]), float64(at[2]) + 0.5}
+	g.eye = [3]float64{g.player.Pos[0], g.player.Pos[1] + physics.EyeHeight, g.player.Pos[2]}
+	if !g.may(at[0], at[1], at[2]) {
+		t.Fatal("the test aims at land that is not hers")
+	}
+	g.target = target{hit: [3]int{at[0], at[1] - 1, at[2]}, before: at, ok: true}
+	if e := g.stamp(); e.Changed != 8 {
+		t.Fatalf("the stamp placed %d", e.Changed)
+	}
+	g.hear(g.link.Events())
+	if !g.valley.Same(s.World()) || s.World().At(at[0], at[1]+1, at[2]) != world.Brick {
+		t.Error("the land does not hold the copy, or her copy differs from the server's")
+	}
+	// An empty slot says so and places nothing.
+	g.chosenPlan = 0
+	if e := g.stamp(); e.Changed != 0 || g.said == "" {
+		t.Error("an empty blueprint placed something, or said nothing")
 	}
 }

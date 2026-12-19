@@ -311,11 +311,19 @@ func (k *Kit) Icon(x, y, side float32, i Icon, c color.RGBA) {
 }
 
 // SolidFrame draws a frame with a body nothing shows through: a menu over
-// the world, or a question over a menu.
+// the world, or a question over a menu. It is the panel's nine-slice frame
+// over a solid body, or, on a box too small for it, the meter's frame.
 func (k *Kit) SolidFrame(r Rect) {
 	k.shadow(r)
 	solid := Panel
 	solid.A = 0xFF
+	if Framed(r) {
+		// The body stays inside the frame's rounded edge.
+		k.fill(r.Inset(2), solid)
+		if k.frame(r) {
+			return
+		}
+	}
 	k.fill(r, solid)
 	k.Frame(r)
 }

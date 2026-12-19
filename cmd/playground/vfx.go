@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -24,11 +25,12 @@ type effect struct {
 	name      string
 	model     string // a creature's name, or "" for the character -model picks
 	motion    string
-	effects   bool // the hit preview (-effects)
-	telegraph bool // the creature's ground telegraph (-telegraph)
-	defeat    bool // the creature's defeat, played again and again
-	regrow    bool // the carved ground growing back (-carved)
-	carves    bool // the stage is carved ground (-carved 0 if not given), so its carve shows
+	effects   bool       // the hit preview (-effects)
+	telegraph bool       // the creature's ground telegraph (-telegraph)
+	defeat    bool       // the creature's defeat, played again and again
+	regrow    bool       // the carved ground growing back (-carved)
+	carves    bool       // the stage is carved ground (-carved 0 if not given), so its carve shows
+	build     buildShown // a Build Mode place or break (#280)
 	about     string
 }
 
@@ -53,6 +55,10 @@ func init() {
 		about: "a creature's defeat: it shrinks away over 200 ms, and 8 soft puffs and 6 pale blue sparkles rise where it was; it plays again every 1.5 s"})
 	registerEffect(effect{name: "regrow", motion: "stand", regrow: true,
 		about: "carved ground growing back: what -carved slams carved (1 if not given) rises over 800 ms, the lower layer first, under the sky mend shimmer"})
+	registerEffect(effect{name: "build-break", motion: pose.BuildSwing, effects: true, build: buildBreak,
+		about: "a break in Build Mode: the swing, and a puff of 8 bits of the -material's block from the 2x2x2 cube in front of the character as the swing starts"})
+	registerEffect(effect{name: "build-place", motion: pose.BuildSwing, effects: true, carves: true, build: buildPlace,
+		about: "a place in Build Mode: the swing, and a 2x2x2 cube of the -material's block in front of the character popping in from 85% of its size to its whole size over 60 ms as the swing starts"})
 }
 
 // comingEffects are effects the design names (spec section 12) that are
@@ -113,6 +119,7 @@ type picked struct {
 	model, motion              string
 	effects, telegraph, defeat bool
 	regrow, carves             bool
+	build                      buildShown
 }
 
 // pickEffect works out what -vfx and -move ask for, on top of what the
@@ -164,6 +171,7 @@ func pickEffect(vfx, move string, given func(string) bool, p picked) (picked, er
 	p.defeat = p.defeat || e.defeat
 	p.regrow = p.regrow || e.regrow
 	p.carves = p.carves || e.carves
+	p.build = e.build
 	return p, nil
 }
 

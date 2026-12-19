@@ -68,13 +68,13 @@ type safeArea struct {
 func safeAreas() []safeArea {
 	bar := ui.FightBand(fightSlots, designW, designH)
 	// The prompt's width depends on its words in the game's font: about
-	// that of "T Leave".
-	prompt := ui.PromptAbove(bar.Y, 36+60+2*ui.BarPad, designW)
+	// that of "Tab Guide" (the Tab key cap, a gap, and the word).
+	prompt := ui.PromptAbove(bar.Y, 44+8+48+2*ui.BarPad, designW)
 	return []safeArea{
 		{"safe centre", ui.Rect{X: 448, Y: 150, W: 384, H: 330}, rl.NewColor(230, 80, 60, 255)},
 		{"centre third", ui.Rect{X: 427, Y: 0, W: 426, H: designH}, rl.NewColor(240, 190, 60, 255)},
 		{"fighting bar", bar, rl.NewColor(90, 170, 240, 255)},
-		{"Leave prompt", prompt, rl.NewColor(160, 120, 230, 255)},
+		{"Guide prompt", prompt, rl.NewColor(160, 120, 230, 255)},
 	}
 }
 
@@ -103,7 +103,7 @@ type shieldShare struct {
 	held        bool
 	area, top   float64
 	off, behind bool
-	fist, tried int // fist points the eye sees on screen past the shield, of those tried (figure.FistSight)
+	fist, tried int // fist points the enemy sees past the shield's outward face, of those tried (figure.FistSight)
 }
 
 // eyeLens gives the game's first-person camera at the character's eye,
@@ -122,12 +122,44 @@ func eyeLens(side, up float32) (l rl.Camera3D, yaw, pitch float64) {
 
 // viewmodelOf gives the arms of a character as the first-person view draws
 // them, in a pose and moved by the clips' first-person keys.
+//
+// A body in Build Mode (empty-handed in the relaxed rest, #270) shows the
+// game's Build Mode first person (#280): the empty right hand alone,
+// placed by the viewmodel file's build_hand.
 func viewmodelOf(who *figure.Figure, p pose.Pose, off pose.Offsets, g pose.Gait, reduced bool, yaw, pitch float64) *figure.FirstPerson {
+	view := viewmodel.Tuned()
+	build := who.Pose.EmptyHanded()
+	if build {
+		view = view.ForBuild()
+	}
 	return &figure.FirstPerson{
 		Model: who.Model, Pose: p, Sun: who.Sun, Main: who.Main, Off: who.Off,
 		Eye: [3]float64{0, physics.EyeHeight, 0}, Yaw: yaw, Pitch: pitch,
-		View: viewmodel.Tuned().Placed(off, g, reduced),
+		View: view.Placed(off, g, reduced), Build: build,
 	}
+}
+
+// buildHand gives the pose and placement offsets of Build Mode's empty
+// hand in first person, as the game works them out (#280): an animator of
+// its own that stands still, so the stride does not swing the hand, in
+// Build Mode's swing since seconds, or at rest with act nil.
+func buildHand(body pose.Body, act *pose.Action, since float64, reduced bool) (pose.Pose, pose.Offsets) {
+	a := pose.Animator{Body: body}
+	still := pose.Input{Ground: true}
+	for range 60 {
+		a.Advance(still, tick)
+	}
+	if act != nil && act.Name == pose.BuildSwing && act.NoHit && a.Start(act) {
+		for since > nearly {
+			dt := math.Min(tick, since)
+			a.Advance(still, dt)
+			since -= dt
+		}
+	}
+	if reduced {
+		return a.FirstPersonTravel(viewmodel.Tuned().Motion.ReducedTravel)
+	}
+	return a.FirstPerson()
 }
 
 // firstPose gives the pose and placement offsets the first-person view
@@ -141,6 +173,9 @@ func (v *viewer) firstPose(who *figure.Figure) (pose.Pose, pose.Offsets) {
 		return v.posed.pose, v.posed.off
 	case v.posed.on:
 		return who.Pose, pose.NoOffsets
+	case who.Pose.EmptyHanded():
+		act, _, _, since := v.anim.Acting()
+		return buildHand(v.anim.Body, act, since, v.fx.reduced)
 	case v.fx.reduced:
 		return v.anim.FirstPersonTravel(viewmodel.Tuned().Motion.ReducedTravel)
 	}
@@ -250,7 +285,7 @@ func measureShield(fp *figure.FirstPerson, l rl.Camera3D, w, h float64) shieldSh
 	}
 	s := shareOnScreen(corners, l, w, h)
 	seen, tried, _ := fp.FistSight()
-	s.fist, s.tried = onScreen(seen, l, w, h), tried
+	s.fist, s.tried = len(seen), tried
 	return s
 }
 
@@ -337,32 +372,16 @@ func (v *viewer) firstWords() []string {
 	return out
 }
 
-// fistWords says whether the left fist shows through the shield, for
-// design's rule (#131, confirmed 16 December 2026): in first person the
-// fist never shows through the shield. Seeing the shield's back is fine.
+// fistWords says whether the left fist shows through the shield's outward
+// face, seen from the enemy's side, for design's rule (#131, as #275
+// restates it): in first person the fist never pokes through the shield's
+// outward face. Seeing the hand on the shield's back, from the eye, is
+// natural.
 func fistWords(seen, tried int) string {
 	if seen == 0 {
-		return "fist hidden by the shield"
+		return "fist hidden from the enemy"
 	}
-	return fmt.Sprintf("FIST SHOWS: %d of %d points", seen, tried)
-}
-
-// onScreen counts the points in front of the eye that land on a screen of
-// w by h.
-func onScreen(points [][3]float64, l rl.Camera3D, w, h float64) int {
-	fwd := rl.Vector3Normalize(rl.Vector3Subtract(l.Target, l.Position))
-	n := 0
-	for _, c := range points {
-		p := rl.NewVector3(float32(c[0]), float32(c[1]), float32(c[2]))
-		if rl.Vector3DotProduct(rl.Vector3Subtract(p, l.Position), fwd) <= 0 {
-			continue
-		}
-		s := rl.GetWorldToScreenEx(p, l, int32(w), int32(h))
-		if s.X >= 0 && float64(s.X) < w && s.Y >= 0 && float64(s.Y) < h {
-			n++
-		}
-	}
-	return n
+	return fmt.Sprintf("FIST SHOWS TO THE ENEMY: %d of %d points", seen, tried)
 }
 
 // drawFirstWords writes the lines at the top left of the first-person

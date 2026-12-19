@@ -125,8 +125,15 @@ func TestThePlantingLeavesShippedClipsAsTheyWere(t *testing.T) {
 	}
 	for move, act := range Moves {
 		for _, ready := range []bool{false, true} {
+			// Settled in the stance it acts in: out of Ready for a
+			// movement played out of it, such as Build Mode's swing
+			// (#280). Leaving Ready while acting moves the legs, and the
+			// planted feet keep them, as they should.
 			in := Input{Ground: true, Ready: ready}
-			a := settled(in)
+			a := &Animator{}
+			for range 60 {
+				a.Advance(in, 1.0/60)
+			}
 			a.Start(act)
 			for i := 0; i < 240 && a.act != nil; i++ {
 				a.Advance(in, 1.0/60)

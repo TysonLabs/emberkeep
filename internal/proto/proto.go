@@ -15,7 +15,10 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // Blow, Carved and Healed, and Roll and BlowCancelled. Version 6 (#235)
 // added Combo to Strike and Blow, and Aim to Moved and Player. Version 7
 // (#243) added the finisher as combo step 2, and At to Strike and Blow.
-const Version = 7
+// Version 8 added PlacePiece and BreakPiece, the Tiny brush, the
+// Workshop world, and blueprints: SaveBlueprint, LoadBlueprint, Stamp and
+// Blueprint.
+const Version = 8
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -51,6 +54,48 @@ type Place struct {
 	Cell  [3]int
 	Size  int
 	Block world.BlockID
+}
+
+// PlacePiece asks to add one small cube, an eighth of a block on each
+// side, of a block type (protocol 8): the Tiny brush. Cell is the block it
+// is in, and Sub its place in that block's grid, each 0 to world.Parts-1.
+type PlacePiece struct {
+	Cell, Sub [3]int
+	Block     world.BlockID
+}
+
+// BreakPiece asks to take one small cube away (protocol 8): the Tiny
+// brush. Cell and Sub are as for PlacePiece.
+type BreakPiece struct {
+	Cell, Sub [3]int
+}
+
+// SaveBlueprint asks to keep what is built in the player's workshop as
+// the blueprint in Slot, 0 to build.Slots-1, named Name, in place of the
+// one there (protocol 8). A name is as a player's name is (MaxName). An
+// empty workshop empties the slot, whatever the name. It is asked in the
+// workshop only.
+type SaveBlueprint struct {
+	Slot int
+	Name string
+}
+
+// LoadBlueprint asks to put the blueprint in Slot back in the player's
+// workshop, in place of what is built there, to change it (protocol 8).
+// It is asked in the workshop only, and refused while a solid block of it
+// would be in the player's body.
+type LoadBlueprint struct {
+	Slot int
+}
+
+// Stamp asks to place a copy of the player's blueprint in Slot at At,
+// turned Turn quarter turns about the vertical (protocol 8): see
+// build.Stamp for where At is in the copy. It fills only the empty cells
+// the player may change, as Place does.
+type Stamp struct {
+	Slot int
+	At   [3]int
+	Turn int
 }
 
 // Chip asks to knock small pieces off whatever a ray first meets: from
@@ -94,7 +139,7 @@ type Strike struct {
 	// at the step's moment in the combo, counted from At. A skill's blow
 	// and slash down are 0.
 	At  int
-	Yaw float64 // the way the blow faces, in radians: the body's facing
+	Yaw float64 // the way the blow faces, in radians: the aim's way (#235), the body's facing when not aiming
 	// Seed scatters what the blow throws up: the pieces of the ground,
 	// the dust and the sparks. The striker picks it; the server passes it
 	// on in Blow, so every game throws the same pieces. It is for the eye
@@ -113,6 +158,10 @@ type Roll struct{}
 const (
 	Land    = 0 // the land: everyone's hexagons around the heart
 	Grounds = 1 // the training grounds: an arena with a target to practise on
+	// Workshop is the player's own workshop (protocol 8): a blank place to
+	// build in, with every brush, that only its owner is in. Each player
+	// has their own; Travel to Workshop goes to the asker's.
+	Workshop = 2
 )
 
 // Travel asks to go to another world of the server. A player goes to the
@@ -148,15 +197,20 @@ const (
 	SparReach    = 3.0
 )
 
-func (Spar) request()   {}
-func (Travel) request() {}
-func (Break) request()  {}
-func (Place) request()  {}
-func (Chip) request()   {}
-func (Moved) request()  {}
-func (Stance) request() {}
-func (Strike) request() {}
-func (Roll) request()   {}
+func (Spar) request()          {}
+func (Travel) request()        {}
+func (Break) request()         {}
+func (Place) request()         {}
+func (Chip) request()          {}
+func (PlacePiece) request()    {}
+func (SaveBlueprint) request() {}
+func (LoadBlueprint) request() {}
+func (Stamp) request()         {}
+func (BreakPiece) request()    {}
+func (Moved) request()         {}
+func (Stance) request()        {}
+func (Strike) request()        {}
+func (Roll) request()          {}
 
 // Event is something a server tells a client.
 type Event interface{ event() }
@@ -249,6 +303,16 @@ type Hurt struct {
 	By     int // the player whose blow it was
 	Harm   int // the health it took
 	Health int // the thing's health after it
+}
+
+// Blueprint tells a player what their blueprint in Slot is now
+// (protocol 8): a chunk's bytes as world.AppendChunk writes them, or none
+// for an empty slot. A player is told each blueprint they have when they
+// join, and a slot again when they save to it.
+type Blueprint struct {
+	Slot int
+	Name string // empty for an empty slot
+	Data []byte
 }
 
 // Entered says that the player is now in another world of the server.
@@ -484,6 +548,7 @@ func (Vitals) event()        {}
 func (Dodged) event()        {}
 func (Embers) event()        {}
 func (Entered) event()       {}
+func (Blueprint) event()     {}
 func (Welcome) event()       {}
 func (Chunk) event()         {}
 func (Player) event()        {}

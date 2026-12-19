@@ -277,3 +277,45 @@ func TestAFinerCharacterWithExactColours(t *testing.T) {
 	}
 	t.Fatalf("Wayfarer did not load: %s", report.String())
 }
+
+// A character made before the hand was its own part (#193) has no
+// hand.vox: its forearm holds the hand, and it still loads and draws as
+// it did, the fist cut from the forearm at the wrist.
+func TestACharacterWithNoHandPart(t *testing.T) {
+	for i := range gearSets {
+		s := &gearSets[i]
+		c := s.sculpt()
+		old := *c
+		old.forearm, old.hand = wholeArm(c), nil
+		root, err := os.OpenRoot(t.TempDir())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := writeModel(root, s.name, s.note, &old); err != nil {
+			t.Fatal(err)
+		}
+		data, _ := root.ReadFile(modelFile)
+		if strings.Contains(string(data), `"hand"`) {
+			t.Fatalf("%s: a character with no hand part wrote one: %s", s.name, data)
+		}
+		m, err := readModel(root)
+		root.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m.sculpt.hand != nil {
+			t.Fatalf("%s: read a hand part that is not there", s.name)
+		}
+		was, now := c.parts(), m.sculpt.parts()
+		for bone := range was {
+			if was[bone] == nil {
+				continue
+			}
+			p0, n0, c0 := was[bone].faces()
+			p1, n1, c1 := now[bone].faces()
+			if !reflect.DeepEqual([3]any{p0, n0, c0}, [3]any{p1, n1, c1}) {
+				t.Errorf("%s: bone %d draws other faces from the old files", s.name, bone)
+			}
+		}
+	}
+}

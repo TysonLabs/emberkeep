@@ -9,6 +9,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/buildfx"
 	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
@@ -182,6 +183,12 @@ type scene struct {
 	regrow    *carving.Regrow
 	regrowNow float64
 	overlay   carving.Overlay
+	// pops are the blocks placed in Build Mode popping in (#280), drawn at
+	// popsNow on the game's clock, through popOverlay. While one pops the
+	// chunks round it are not meshed again (remesh).
+	pops       *buildfx.Pops
+	popsNow    float64
+	popOverlay carving.Overlay
 	// arms are the player's own arms, and what they hold, in first person
 	// this frame, or nil; armsLayer is the picture they are drawn into.
 	arms *figure.FirstPerson
@@ -222,6 +229,8 @@ type scene struct {
 	sparRing  bool
 	// border is how far the land border's label has faded in, 0 to 1.
 	border float32
+	// small is the small map at the top right (smallmap.go).
+	small smallView
 
 	// others are the other players to draw this frame.
 	others []*figure.Figure
@@ -311,9 +320,11 @@ func (s *scene) unload() {
 	rl.UnloadMaterial(s.material) // also unloads the atlas texture and the shader
 	s.frames.Unload()
 	s.overlay.Unload()
+	s.popOverlay.Unload()
 	s.menuLayer.unload()
 	s.sparLayer.unload()
 	s.armsLayer.Unload()
+	s.small.unload()
 }
 
 // setLand tells the block shader which hexagons are placed, so that it draws
@@ -376,12 +387,17 @@ func (s *scene) receive(meshes <-chan mesh.Result) int {
 
 // remesh builds the given chunks again from the world, at once, and swaps
 // them in. It is for the few chunks an edit touches. Nothing else may be
-// reading the world for meshing at the same time.
+// reading the world for meshing at the same time. A chunk a placed
+// block's pop covers keeps its mesh until the pop ends (buildfx.Pops).
 func (s *scene) remesh(w *world.World, chunks [][3]int) {
+	if s.pops != nil {
+		chunks = s.pops.Hold(chunks)
+	}
 	if len(chunks) == 0 {
 		return
 	}
 	s.settle()
+	s.small.m.Forget(chunks)
 	began := time.Now()
 	for _, c := range chunks {
 		s.put(c, s.look.build()(w, c[0], c[1], c[2]))
@@ -438,8 +454,9 @@ func upload(m *mesh.Mesh) rl.Mesh {
 // who is the character to show, or nil for none. reticule marks the middle
 // of the screen, which is where the camera is aimed.
 //
-// mark, when not nil, is a group of blocks to outline: the one being aimed at.
-func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, reticule bool, mark *outline) {
+// mark, when not nil, is the build preview: what a break and a place at the
+// block aimed at will change (preview.go).
+func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, reticule bool, mark *preview) {
 	f := airFog
 	if underwater {
 		f = waterFog
@@ -493,6 +510,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		})
 	}
 	shimmer := s.drawRegrow()
+	s.drawPops()
 	if who != nil {
 		who.Draw()
 	}
@@ -635,25 +653,4 @@ func drawReticule(cx, cy int32) {
 	bar(cx+gap, cy-thick/2, arm, thick)     // right
 	bar(cx-thick/2, cy-gap-arm, thick, arm) // top
 	bar(cx-thick/2, cy+gap, thick, arm)     // bottom
-}
-
-// outline is a cube of blocks to draw a frame round: its lowest corner and
-// its size in blocks.
-type outline struct {
-	min  [3]int
-	size int
-}
-
-// draw frames the cube with a dark line and a light line just outside it, so
-// it shows on both pale and dark blocks.
-func (o *outline) draw() {
-	half := float32(o.size) / 2
-	centre := rl.NewVector3(float32(o.min[0])+half, float32(o.min[1])+half, float32(o.min[2])+half)
-	for _, line := range []struct {
-		grow  float32
-		color rl.Color
-	}{{0.02, rl.NewColor(0, 0, 0, 255)}, {0.06, rl.NewColor(255, 255, 255, 255)}} {
-		side := float32(o.size) + line.grow
-		rl.DrawCubeWiresV(centre, rl.NewVector3(side, side, side), line.color)
-	}
 }

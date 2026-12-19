@@ -14,7 +14,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
-	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
@@ -52,8 +51,12 @@ func (g *game) ownLand() bool {
 // changeMode goes from building to fighting, or back. Build mode is
 // refused away from the player's own land, and the player is told why.
 func (g *game) changeMode() {
+	if g.mode == building && g.at.realm == proto.Workshop {
+		g.say("The workshop is for building")
+		return
+	}
 	if g.mode == fighting {
-		if !g.ownLand() {
+		if !g.ownLand() && g.at.realm != proto.Workshop {
 			g.say("Build mode is for your own land")
 			return
 		}
@@ -63,9 +66,10 @@ func (g *game) changeMode() {
 	} else {
 		g.mode = fighting
 		g.target = target{} // nothing is aimed at to build on
+		g.endBuildSwing()   // the first blow is not refused (#280)
 	}
-	g.taps = [2]view.Tap{}
-	g.repeat = 0
+	g.hold = [2]holdRepeat{}
+	g.skillKey = skillKey{}
 	g.chain.Clear() // a press kept in fighting mode is dropped when it is left
 	g.stepping.Stop()
 	g.changingMode = true
@@ -78,8 +82,11 @@ func (g *game) modeButtons(left, right bool) (bool, bool) {
 	if !g.changingMode {
 		return left, right
 	}
-	g.taps = [2]view.Tap{}
-	g.repeat = 0
+	// A quick press may already be up when the frame reads the physical
+	// buttons, but it is still waiting in clicks for work later in the same
+	// frame. Do not clear the mode-change guard before work can discard it.
+	left, right = left || g.clicks[0], right || g.clicks[1]
+	g.hold = [2]holdRepeat{}
 	if !left && !right {
 		g.changingMode = false
 	}
@@ -475,46 +482,104 @@ func (g *game) ageThings(dt float64) {
 // fightWork is one frame of fighting: the keys that aim a skill, then the
 // mouse. Left attacks and right puts an aimed skill away.
 //
-// In first person a press acts. In third person a click acts: a hold
-// turns the view, as it does when building.
-func (g *game) fightWork(captured bool, dt float32) {
+// The mouse is captured in fighting mode in every view, until Tab frees it
+// (#284). A press acts at once, also one let go again before the frame
+// (takeClicks). With the mouse free in third person, a click on a skill's
+// slot of the fighting bar aims that skill, and a click on the world does
+// nothing.
+func (g *game) fightWork(sc *scene, captured bool, dt float32) {
+	var fire bool
 	if w := g.fight.Weapon(); w != nil {
+		pressed, down := make([]bool, len(w.Skills)), make([]bool, len(w.Skills))
 		for i := range w.Skills {
-			if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
-				g.tryAim(i + 1)
-			}
+			pressed[i], down[i] = rl.IsKeyPressed(int32(rl.KeyOne+i)), rl.IsKeyDown(int32(rl.KeyOne+i))
 		}
+		fire = g.skillKeys(pressed, down, float64(dt))
 	}
-	left, right := rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)
-	left, right = g.modeButtons(left, right)
-	var hit, away bool
-	if g.third && !g.flying {
-		hit = g.taps[0].Update(left, right, g.mouse[0], g.mouse[1], float64(dt))
-		away = g.taps[1].Update(right, left, g.mouse[0], g.mouse[1], float64(dt))
-		hit, away = g.fightBarClick(hit, away)
-		hit = hit || heldRightAttack(left, right,
-			rl.IsMouseButtonPressed(rl.MouseButtonLeft), rl.IsMouseButtonPressed(rl.MouseButtonRight))
-	} else {
-		g.taps = [2]view.Tap{}
-		hit = captured && left && rl.IsMouseButtonPressed(rl.MouseButtonLeft)
-		away = captured && right && rl.IsMouseButtonPressed(rl.MouseButtonRight)
-	}
+	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
+	hit, away := g.fightButtons(captured, g.clicks, down, func() int {
+		return sc.slotUnder(rl.GetMousePosition(), fighting, g.fightSlots())
+	})
 	g.target = target{}
 	if away {
 		g.fight.PutAway()
+		g.skillKey = skillKey{}
 	}
-	if hit {
+	if hit || (fire && !away) {
 		g.click()
 	}
 }
 
-// heldRightAttack says a left press attacks at once in third person: the
-// right button was already held, turning the character with the camera.
-// A plain left click attacks when it is let go, as before. A left button
-// pressed first turns the camera, so pressing the right button after it
-// does not attack.
-func heldRightAttack(left, right, leftPressed, rightPressed bool) bool {
-	return left && right && leftPressed && !rightPressed
+// fightButtons turns a frame of the mouse buttons into a swing and a put
+// away: press says which buttons went down since the last frame, down
+// which are down now. With the mouse captured a press acts at once (#284:
+// there is no telling a click from a drag any more, because no drag turns
+// the view). A press held across a mode change or a menu never acts
+// (modeButtons). With the mouse free a press acts on the fighting bar
+// only: slot gives the bar's slot under the pointer, or -1 (#81).
+func (g *game) fightButtons(captured bool, press, down [2]bool, slot func() int) (hit, away bool) {
+	changing := g.changingMode
+	g.modeButtons(down[0], down[1])
+	if changing {
+		g.onSlot = 0
+		return false, false
+	}
+	if captured {
+		g.onSlot = 0
+		return press[0], press[1]
+	}
+	if g.pointerFree(captured) && (press[0] || press[1]) {
+		g.onSlot = 1 + slot()
+		g.fightBarClick(press[0], press[1]) // a click off the bar swings at nothing
+	}
+	return false, false
+}
+
+// skillHoldFire is how long a skill's key must be held for letting it go
+// to fire the skill, in seconds (#284, skill-shot rules "Aiming"). A
+// shorter tap only aims, as the key always has: then the attack button
+// fires, and the key again puts the skill away.
+const skillHoldFire = 0.25
+
+// skillKey is the skill key held since it aimed its skill.
+type skillKey struct {
+	skill int     // the skill, from 1; 0 for none
+	held  float64 // seconds it has been held
+}
+
+// skillKeys takes a frame of the skill keys: pressed says which went down
+// since the last frame, down which are down now, by skill from 0. A press
+// aims its skill, or puts it away if it was aimed (tryAim). A key that
+// aimed its skill, held at least skillHoldFire and let go, reports that
+// the skill fires, if it is still the skill aimed: a right click or Esc
+// while it is held cancels it, and nothing fires.
+func (g *game) skillKeys(pressed, down []bool, dt float64) (fire bool) {
+	if k := g.skillKey.skill; k > 0 {
+		if k > len(down) || !down[k-1] {
+			// The key was down at the previous sample, so the interval that
+			// ended with this release is part of the hold. The press frame's
+			// interval is not: the key may only have gone down at its end.
+			if dt > 0 {
+				g.skillKey.held += dt
+			}
+			_, aimed := g.fight.Aimed()
+			fire = aimed == k && g.skillKey.held >= skillHoldFire
+			g.skillKey = skillKey{}
+		} else if dt > 0 {
+			g.skillKey.held += dt
+		}
+	}
+	for i, p := range pressed {
+		if !p {
+			continue
+		}
+		g.tryAim(i + 1)
+		g.skillKey = skillKey{}
+		if _, aimed := g.fight.Aimed(); aimed == i+1 && i < len(down) && down[i] {
+			g.skillKey.skill = i + 1
+		}
+	}
+	return fire
 }
 
 // arms gives the sword and the shield a fighting character holds. A
@@ -530,6 +595,36 @@ func arms(own *figure.Model) (main, off *figure.Item) {
 		}
 	}
 	return main, off
+}
+
+// held gives what a character's hands hold (#270): in Build Mode nothing,
+// for the player's own body and for other players alike; in Fighting
+// Mode the sword and the shield (arms).
+func held(own *figure.Model, fighting bool) (main, off *figure.Item) {
+	if !fighting {
+		return nil, nil
+	}
+	return arms(own)
+}
+
+// restOf gives what a character rests in, in third person (#270): the
+// relaxed idle and run, chosen by the weapon in hand, so a weapon of its
+// own can later take its own (pose.RestFor).
+func restOf(own *figure.Model, fighting bool) pose.Rest {
+	weapon := ""
+	if main, _ := held(own, fighting); main != nil {
+		weapon = main.Name
+	}
+	return pose.RestFor(weapon)
+}
+
+// rest gives what the player's own body rests in (restOf), or the
+// relaxed rest with no characters loaded.
+func (g *game) rest() pose.Rest {
+	if g.model < 0 || g.model >= len(models) {
+		return pose.RestFor("")
+	}
+	return restOf(&models[g.model], g.mode == fighting)
 }
 
 // The shape of a blow on the ground: how far above and below the feet

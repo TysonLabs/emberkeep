@@ -329,3 +329,15 @@ func (l Land) buildHearth(w *world.World, g hexgrid.Grid, h hexgrid.Hex) {
 		}
 	}
 }
+
+// Top returns what the column at (x, z) shows from above, as the land is
+// generated: the number of solid blocks, with roads and hearths counted,
+// the surface block, and whether a tree grows from it. Water lies over a
+// column lower than WaterLevel, except where a road is a deck over it.
+// Changes players made are not counted. A picture of the land is drawn
+// from it; nothing that runs the world uses it.
+func (l Land) Top(g hexgrid.Grid, x, z int) (height int, top world.BlockID, tree bool) {
+	c := l.columnAt(g, x, z)
+	tree = c.top == world.Grass && hash(x-landShift, z-landShift, l.Seed+saltTree) < treeChance
+	return c.height, c.top, tree
+}

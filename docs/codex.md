@@ -68,7 +68,7 @@ are in "Codex" in docs/ui.md.
 |---|---|---|
 | `start` | none | The game starts |
 | `hold_weapon` | the weapon: `sword_and_shield` | The player holds it (every game starts holding the sword and shield) |
-| `enter_place` | `land`, `grounds`, `hearth` | The player is in that world, or walks up to the hearth (close enough to press T) |
+| `enter_place` | `land`, `grounds`, `hearth` | The player is in that world, or walks up to the hearth (close enough for the "Tab Guide" prompt) |
 | `hit_enemy` | `dummy` | The player's own blow lands on it |
 | `place_block` | a block's name: `planks`, `brick`, `stone`, `dirt`, `grass`, `sand`, `log`, `leaves` | The player places it |
 | `see_season` | a season | Nothing yet: there are no seasons |
@@ -88,5 +88,6 @@ and has a target, and that every `see_also` id is in the Codex. A test
 ## Found entries are not saved yet
 
 What a player has found lasts for one game. Keeping it needs saving per
-player on the server, which does not exist yet; today a saved world keeps
-the players, where they stand, and the chunks.
+player on the server, alongside their blueprints; today a saved world keeps
+the players, where they stand, their blueprints, and the chunks, but not what
+they have found in the Codex.

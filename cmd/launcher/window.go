@@ -88,6 +88,7 @@ type ui struct {
 
 	kit  *kit.Kit     // the UI kit, while there is a window
 	back rl.Texture2D // the backdrop
+	pics pictures     // the worlds' pictures
 	quit bool         // Esc on Home asked to end the launcher
 
 	ff         friendFields // what Friends and hosting show and ask
@@ -335,6 +336,7 @@ func (u *ui) selectRecent(addr string) {
 
 // frame draws the window once and does what the player asked.
 func (u *ui) frame() {
+	u.pics.take()
 	u.watch()
 	u.chosen()
 	if rl.IsKeyPressed(rl.KeyEscape) {
@@ -436,6 +438,7 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 	rl.SetTargetFPS(60)
 	rl.SetExitKey(0) // Escape does not close a window with fields in it
 	defer u.stopServer()
+	defer u.pics.unload()
 	defer func() { u.picker.close() }() // the window for a folder does not outlive this one
 	settled, asked := 0, false
 	for !rl.WindowShouldClose() && !u.quit {
@@ -488,6 +491,11 @@ func window(u *ui, snap, snapOf, size string) (again bool, err error) {
 			if listening, _ := u.info.state(); !listening {
 				continue
 			}
+		}
+		// The worlds' pictures are drawn first, as a player would see
+		// them after a moment.
+		if u.pics.busy() && rl.GetTime() < 60 {
+			continue
 		}
 		if settled++; settled > 3 {
 			img := rl.LoadImageFromScreen()

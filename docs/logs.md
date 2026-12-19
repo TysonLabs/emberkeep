@@ -133,6 +133,9 @@ not be made to happen again, and nothing had been written down.
   number. Then how each ended.
 - What a game prints on standard error. An older game that keeps no log of
   its own is recorded this way.
+- A world picture that could not be read or kept (see "World pictures"
+  in [the launcher](launcher.md#world-pictures)). A picture drawn as it
+  should be is not logged.
 
 ## What is not logged
 

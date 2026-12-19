@@ -55,7 +55,11 @@ type gameMenu struct {
 	codex   codexView
 	goals   goalsView
 	set     settingsView
-	age     float64 // seconds since Esc opened the menu, for its fade; menuFade when whole
+	age     float64 // how far the menu has faded in, in seconds: menuFade when whole
+	// closing says the menu has closed and fades out: it is still drawn,
+	// but the keys and the pointer are the game's (see closeGameMenu).
+	closing bool
+	sparRow bool // "Leave sparring" showed when the menu closed, so it shows while it fades out
 }
 
 // where says where the player plays, which says what leaving does.
@@ -90,6 +94,12 @@ func playingWhere(join string) where {
 // Sparring screen. The player's body stays while one is.
 func (g *game) inMenu() bool { return g.at.menu || g.menu.open || g.sparUI.open() }
 
+// aimedSkill says a skill is aimed in fighting mode.
+func (g *game) aimedSkill() bool {
+	_, n := g.fight.Aimed()
+	return g.mode == fighting && n != 0
+}
+
 // escape is what Esc does: it closes the innermost thing open, or opens
 // the menu.
 func (g *game) escape() {
@@ -112,8 +122,19 @@ func (g *game) escape() {
 		g.sparBack()
 	case g.at.menu:
 		g.closeMenu()
+	case g.aimedSkill():
+		// Esc cancels an aimed skill, as a right click does, with no
+		// cooldown spent (#284, skill-shot rules "Aiming"). The next Esc
+		// opens the menu.
+		g.fight.PutAway()
+		g.skillKey = skillKey{}
 	default:
-		g.menu = gameMenu{open: true, row: rowResume, unsaved: g.menu.unsaved}
+		// Opened again while it fades out, it fades in from where it is.
+		age := 0.0
+		if g.menu.closing {
+			age = g.menu.age
+		}
+		g.menu = gameMenu{open: true, row: rowResume, unsaved: g.menu.unsaved, age: age}
 		if g.settings.ReducedMotion {
 			g.menu.age = menuFade // no fade: the menu opens at once
 		}
@@ -122,9 +143,14 @@ func (g *game) escape() {
 }
 
 // closeGameMenu goes back to play. The click that closed it is not also a
-// blow or a block.
+// blow or a block. The game has the keys and the pointer back at once;
+// the menu fades out over menuFade on top, and takes nothing while it
+// does. With reduced motion it is gone at once.
 func (g *game) closeGameMenu() {
-	g.menu.open, g.menu.asking = false, false
+	m := &g.menu
+	m.closing = !g.settings.ReducedMotion && m.age > 0
+	m.sparRow = g.spar != nil
+	m.open, m.asking = false, false
 	g.settle()
 }
 
@@ -186,7 +212,16 @@ func (g *game) press(k menuKeys) {
 
 // rowShown says whether a row of the menu shows: "Leave sparring" only
 // during a Sparring run.
-func (g *game) rowShown(row int) bool { return row != rowLeaveSpar || g.spar != nil }
+// While the menu fades out, the rows stay as they were when it closed.
+func (g *game) rowShown(row int) bool {
+	if row != rowLeaveSpar {
+		return true
+	}
+	if g.menu.closing {
+		return g.menu.sparRow
+	}
+	return g.spar != nil
+}
 
 // shownRows counts the rows of the menu that show.
 func (g *game) shownRows() int {
@@ -211,9 +246,10 @@ func nextRow(row, by int, shown func(int) bool) int {
 	return row
 }
 
-// choose does what a row is for.
+// choose does what a row is for. A menu that is closed, or fading out,
+// chooses nothing.
 func (g *game) choose(row int) {
-	if row < 0 || row >= menuRows || !menuRow[row].works || !g.rowShown(row) {
+	if !g.menu.open || row < 0 || row >= menuRows || !menuRow[row].works || !g.rowShown(row) {
 		return
 	}
 	g.menu.row = row
@@ -231,8 +267,8 @@ func (g *game) choose(row int) {
 	case rowSettings:
 		g.openSettings()
 	case rowLeaveSpar:
-		g.sparLeave() // no end screen
-		g.closeGameMenu()
+		g.closeGameMenu() // first, so it fades out as it looked
+		g.sparLeave()     // no end screen
 	case rowExit:
 		g.menu.asking, g.menu.leave = true, false // Stay has the keys
 	}
@@ -271,8 +307,11 @@ func (w where) about(realm int) string {
 		return "On a friend's server"
 	}
 	place := "Your land"
-	if realm == proto.Grounds {
+	switch realm {
+	case proto.Grounds:
 		place = "Training grounds"
+	case proto.Workshop:
+		place = "Your workshop"
 	}
 	if w == aloneNoSave {
 		place += " · Not saved"
@@ -331,7 +370,7 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 	k.SolidFrame(r)
 	mid := r.X + r.W/2
 	title := "MENU"
-	k.Label(mid-k.Measure(title, ui.Title, ui.Display)/2, r.Y+40, title, ui.Title, ui.Display, ui.Gold)
+	k.LabelSpaced(mid-k.MeasureSpaced(title, ui.Title, ui.Display, ui.TitleSpacing)/2, r.Y+40, title, ui.Title, ui.Display, ui.TitleSpacing, ui.Gold)
 	k.TitleRule(mid, r.Y+91, 240)
 	if name == "" {
 		name = "Player"
@@ -356,7 +395,7 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 		if i == rowExit {
 			row.Label = w.exitLabel()
 		}
-		if k.MenuRow(ui.Rect{X: r.X + 40, Y: y, W: menuWide - 80, H: rowH}, row) && !m.asking {
+		if k.MenuRow(ui.Rect{X: r.X + 40, Y: y, W: menuWide - 80, H: rowH}, row) && m.open && !m.asking {
 			m.keys = false
 			g.choose(i)
 		}

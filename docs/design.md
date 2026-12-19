@@ -44,10 +44,36 @@ Building on your own land is free. Dungeons supply gear, and the
 decorations that show where you have been.
 
 **The hearth is the door.** The training grounds, an arena with a target
-dummy to practise on, are entered from the menu of the player's own
-hearth, and the player comes home to the hearth. This is decided for the
-training grounds. Dungeons are expected to be entered the same way; that
-is not decided yet.
+dummy to practise on, are entered while the player stands beside their
+own hearth, and the player comes home to the hearth. This is decided for
+the training grounds. Dungeons are expected to be entered the same way;
+that is not decided yet. The workshop is entered from the hearth too.
+
+**Game Guide (Tab)** (decided by the owner, 18 December 2026). Tab opens
+one all-in-one menu of what there is to do in the game: Your land, the
+training grounds, Sparring, the workshop, and Dungeons (not built yet).
+Each entry says what the place is and how to go there. It replaces the
+hearth's T menu; T does nothing now. Travel still starts beside the
+hearth: the Guide's Go buttons work only there, and the server keeps that
+rule. The Guide is the future home of dungeons and other content away
+from the open hex land.
+
+**The workshop** (first step of the build workshop idea). Each player has
+a workshop of their own: a blank, private place with a stone floor 16 m
+on each side, marked every 2 m, and room to build 16 m high. The player
+arrives flying and builds with every brush, the Tiny brush included.
+Nobody else is there; it is not a place to fight. It is kept while the
+server runs and is not saved.
+
+**Blueprints.** A player saves the workshop's build to one of 8 blueprint
+slots, and places copies of it with the Blueprint brush, on their own land
+or in the workshop. A copy is placed like any place: only into empty cells
+the player may change, never a firm block into a body. It can be turned in
+quarter turns. Blueprints are kept with the world, per player. A player names
+each blueprint (as a player's name is), and loads one back into the
+workshop to change it and save it again (design answer, 2026-12-18:
+"break the game open": creative freedom within reason). Not now:
+sharing blueprints with friends.
 
 **Every arrival fades in** (design answer on #84). When the player comes
 into the training grounds or back home, the screen goes black while the
@@ -359,9 +385,12 @@ Open:
 
 The five armour slots are meant to match parts of the character that are
 sculpted apart, so each piece shows on the body. That is not so yet: a
-gear set today is a whole character, and the hand is the end of the
-forearm. Decided, 15 December 2026: the hands slot stays, and the hand
-becomes a part of its own. Not built.
+gear set today is a whole character. Decided, 15 December 2026: the
+hands slot stays, and the hand becomes a part of its own. Built (#193):
+the hand is its own part, `hand.vox`, on the hand bone, so the hands
+slot can show its own piece; every gear set draws as it did. No slot
+puts it on yet: the playground's `-hands` shows one set's hands on
+another (see "The hand" in [models.md](models.md)).
 
 A character designer, with male and female variants, is a future
 improvement. Decided, 15 December 2026: the female body has its own head,
@@ -463,14 +492,19 @@ slam of the sword and shield, tried on a target dummy in the training
 grounds. The ground shows each shape: a wide sector for the swing and a
 straight strip for the slam. The swing, the slam and Ready play design's
 melee v2 animations (#232): the swing's hit at 332 ms and back to Ready at
-660 ms, the slam's hit at 362 ms and its end at 800 ms. Ready's slow tilt
-of the blade plays only while the player stands still; on the move the
-body holds the still Ready, leans forward a little with the knees bent
-(the combat run, a placeholder posture), and in third person leans into
-each start, stop and change of direction. In fighting mode in third
-person the chest and head turn toward the point under the cursor while
-the legs follow the movement, and a blow goes toward that point (#235,
-see [movement.md](movement.md)). The first enemies are the creatures of
+660 ms, the slam's hit at 362 ms and its end at 800 ms. In third person
+the body takes the Ready guard only for a blow (#270): between blows, on
+the open world and in the training grounds, it rests relaxed, arms at
+the sides with the sword and the shield hanging, breathing when it
+stands and swinging its arms like a runner when it runs. In Build Mode
+it rests the same way with empty hands. In first person Ready's slow
+tilt of the blade plays while the player stands still, and on the move
+the view holds the still Ready. In third person the body leans into each
+start, stop and change of direction. In fighting mode in third
+person the mouse is captured and turns the character and the camera
+together, as in build mode; the chest and head turn toward the way the
+camera looks while the legs follow the movement, and a blow goes that way
+(#235, #284, see [movement.md](movement.md)). The first enemies are the creatures of
 Sparring (below); the server runs them, and the game draws them and
 their attack cues ("Creature cues" in docs/ui.md). The rest of this section is the decided direction. "Skill-shot rules v1"
 below are the basic rules every attack is built from. It replaces an earlier
@@ -585,6 +619,11 @@ Examples from issue #120, all melee:
 - A directional shape faces the mouse or the stick.
 - A point circle follows the cursor, held to the skill's maximum range.
 - A right click or Esc cancels the aim. No cooldown is spent.
+- Changed by the owner on 18 December 2026 (#284): the aim is the
+  reticule in the middle of the screen, in first and third person. A
+  directional shape faces the way the camera looks, and a point circle
+  lands on the ground under the reticule, held to the skill's maximum
+  range. The design source is still to be updated to say so.
 
 **7. Moving while attacking**
 
@@ -709,8 +748,8 @@ work, not decisions to reopen.
 | 3. Chop and Thrust | Exist as poses: 4.0 blocks, 50°; 5.0 blocks, 30°. No skill uses them yet | Matches |
 | 3. Shield slam | A rectangle from the body's middle, 6 blocks long × 3 blocks wide (`pose.Action.Wide`). The sword adds nothing | Matches |
 | 5. Friendly outline | Gold double edge while aimed (issue #80). On release the pale inner line doubles in width for 80 ms, then eases back over 120 ms (issue #167) | Matches |
-| 6. Aim and fire | Key or slot click aims; a left click fires; a right click or Esc cancels, with no cooldown spent | Matches |
-| 6. Facing | Shapes face the way the character faces, not the mouse | Differs in third person |
+| 6. Aim and fire | A key, or a click on the slot with the mouse free (Left Alt held), aims; a left click fires, and so does letting go of the key after holding it 0.25 s; a right click or Esc cancels, with no cooldown spent (#284) | Matches |
+| 6. Facing | Shapes and blows face the way the camera looks, at the reticule, in third and first person (#284). A placed shape would land on the ground under the reticule, held to its range, or at its range the camera's way above the horizon (`placedAt`, tested). No skill is a placed shape yet | Matches the owner's rule of #284 |
 | 7. Moving | Walking does not stop during a blow | Matches |
 | 2, 4, 5 (enemy), 8, 9 | No enemies, projectiles, rings or heals yet | Not built |
 | 8.4 Walls | Ground shapes pass through walls | Matches v1 |
@@ -999,6 +1038,23 @@ Sizes and tools:
 - Blocks are 0.5 m, so a player is about 3 blocks tall. Doors are 3 blocks
   high and 2 wide; 4 high for a grand one.
 - Tools place or dig a 2×2×2 group at a time by default, so building is not slow.
+  R changes the brush to 4×4×4, 1 block, the Tiny brush, and back (#280: 2 stays the default).
+- The Tiny brush places or breaks one small cube, 1/8 of a block on each
+  side (about 6 cm), for fine detail. It is the first step of the build
+  workshop idea: patterns, finer detail and colour per small cube come
+  later. A block holds small cubes of one block type, and a block with
+  fewer than half of its small cubes does not stop a body.
+- The brush is anchored to the face the player aims at, not to a world grid
+  (#280). A place grows out from that face; a break digs into it from the
+  aimed block. Across the face the brush is centred on the aimed block; a
+  brush of 2 or 4 has no middle block, so it leans to the side of the aimed
+  block the aim crossed (exactly half way leans to the higher side). A
+  preview shows exactly what the next break and place change, in danger
+  orange where it would be refused (see "Build mode aim and preview" in
+  `ui.md`).
+- Building aims from the middle of the screen in first and third person.
+  A press acts at once and a held button repeats 5 times a second. Chipping
+  lasts while C is held.
 - A player can edit their own hexagon only (see "The land"). Dungeon blocks
   cannot be built on or broken, so players cannot dig around a fight.
   Hits carve only the top 2/8 of a dungeon's floor, and never its paths,
@@ -1029,13 +1085,28 @@ make there, are in [User interface standards](ui.md#open-decisions).
    in a voxel editor and loaded from files (see [Models](models.md)).
 6. How long is a season in real time?
 7. Closed: Tab is not needed to pick targets, because skills are aimed
-   shapes. It keeps its use of freeing the mouse.
-8. Decided, 15 December 2026: every skill is aimed toward the cursor. A
-   placed shape lands at the cursor. A cone or a line starts at the player
-   and points toward the cursor. In first person the middle of the screen
-   stands in for the cursor. This is the simple rule for now, and may
-   change when combat grows. Not built: today the shield slam goes the way
-   the character faces. It needs a new protocol version.
+   shapes. Holding Left Alt frees the mouse; Tab opens the Game Guide
+   (18 December 2026).
+8. Decided, 18 December 2026 (owner, #284; this replaces the 15 December
+   rule "aimed toward the cursor"): every skill is aimed toward the
+   centre of the screen, in first and third person. In third-person
+   fighting mode the mouse is captured, as in build mode, and turns the
+   character and the camera together; a reticule marks the middle of the
+   screen. A cone or a line starts at the player and points the way the
+   camera looks. A placed shape lands on the ground under the reticule,
+   held to the skill's maximum range; aimed above the horizon or past the
+   range, it lands at the maximum range the camera's way. Holding Left Alt
+   frees the mouse, to click the fighting bar (Tab did this until
+   18 December 2026). Built (#284): the swing's sector, the
+   shield slam's strip and every step of the combo face the camera's way,
+   as the skill is aimed and as the blow goes. The `Strike` carries the
+   aim's way and the server judges the hit that way; `Moved` carries it
+   too, so other games see the twist follow the camera (no protocol
+   change). A blow turns the body to face the aim when it is more than
+   20° off; the upper body turns toward the aim and the hips follow past
+   45°, also when the mouse turns the camera while the player stands
+   still (see [movement.md](movement.md), `aim`). No skill is a placed
+   shape yet; the rule is built and tested (`placedAt`).
 9. Decided: the world stays blocky. Blocks are 0.5 m cubes. A sun, shadows
    and sculpted voxel ground cover make it richer. A softened, sloped
    ground was tried and dropped.

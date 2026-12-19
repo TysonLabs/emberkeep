@@ -195,12 +195,6 @@ func TestSteer(t *testing.T) {
 			Steering{Forward: 1, MouseCaptured: true, MouseTurnsCharacter: true}},
 		{"both buttons and the back key stand still", Controls{LeftButton: true, RightButton: true, Forward: -1},
 			Steering{MouseCaptured: true, MouseTurnsCharacter: true}},
-		{"fighting mode: both buttons do not walk forward", Controls{LeftButton: true, RightButton: true, LeftAttacks: true},
-			Steering{MouseCaptured: true, MouseTurnsCharacter: true}},
-		{"fighting mode: both buttons and the forward key walk", Controls{LeftButton: true, RightButton: true, LeftAttacks: true, Forward: 1},
-			Steering{Forward: 1, MouseCaptured: true, MouseTurnsCharacter: true}},
-		{"fighting mode: the right button still turns the character", Controls{RightButton: true, LeftAttacks: true, Turn: 1},
-			Steering{Right: 1, MouseCaptured: true, MouseTurnsCharacter: true}},
 		{"values that are not numbers count as nothing", Controls{Forward: math.NaN(), Turn: math.NaN(), Strafe: math.NaN()}, Steering{}},
 		{"oversized values are held to full", Controls{Forward: 9, Turn: -9, Strafe: 9}, Steering{Forward: 1, Right: 1, KeyTurn: -1}},
 	} {
@@ -227,6 +221,28 @@ func TestPickFindsTheBlockAndTheCellBeforeIt(t *testing.T) {
 	hit, before, ok = Pick(w, [3]float64{75.5, 20.5, 64.5}, [3]float64{-1, 0, 0}, 12)
 	if !ok || hit != [3]int{70, 20, 64} || before != [3]int{71, 20, 64} {
 		t.Errorf("from the far side: hit %v before %v ok %v", hit, before, ok)
+	}
+}
+
+func TestPickPointIsOnTheHitFace(t *testing.T) {
+	w := &world.World{}
+	w.Set(70, 20, 64, world.Stone)
+	d := [3]float64{3, -0.5, 0.25}
+	n := math.Sqrt(d[0]*d[0] + d[1]*d[1] + d[2]*d[2])
+	dir := [3]float64{d[0] / n, d[1] / n, d[2] / n}
+	from := [3]float64{64.2, 21.4, 64.1}
+	hit, before, at, ok := PickPoint(w, from, dir, 12)
+	if !ok || hit != [3]int{70, 20, 64} || before != [3]int{69, 20, 64} {
+		t.Fatalf("hit %v before %v ok %v", hit, before, ok)
+	}
+	// On the west face of the block, at x 70, and inside the face.
+	if math.Abs(at[0]-70) > 1e-9 || at[1] < 20 || at[1] > 21 || at[2] < 64 || at[2] > 65 {
+		t.Errorf("the point %v is not on the hit face", at)
+	}
+	// On the line.
+	k := (at[0] - from[0]) / dir[0]
+	if math.Abs(from[1]+dir[1]*k-at[1]) > 1e-9 || math.Abs(from[2]+dir[2]*k-at[2]) > 1e-9 {
+		t.Errorf("the point %v is not on the line", at)
 	}
 }
 
@@ -370,76 +386,6 @@ func TestNear(t *testing.T) {
 		if got := Near(c.from, cell, c.reach); got != c.want {
 			t.Errorf("%s: Near = %v, want %v", c.name, got, c.want)
 		}
-	}
-}
-
-// press runs a button through a list of frames and reports the frame on
-// which a click was seen, or -1.
-func press(frames [][4]float64, spoilAt int) int {
-	var tap Tap
-	clicked := -1
-	for i, f := range frames {
-		if tap.Update(f[0] == 1, i == spoilAt, f[1], f[2], f[3]) {
-			clicked = i
-		}
-	}
-	return clicked
-}
-
-func TestTap(t *testing.T) {
-	const dt = 1.0 / 60
-	down, up := [4]float64{1, 0, 0, dt}, [4]float64{0, 0, 0, dt}
-	if got := press([][4]float64{up, down, down, down, up, up}, -1); got != 4 {
-		t.Errorf("a short press clicked on frame %d, want frame 4, when the button comes up", got)
-	}
-	if got := press([][4]float64{up, up, up}, -1); got != -1 {
-		t.Errorf("no press at all clicked on frame %d", got)
-	}
-	// Held too long: 0.3 s is 18 frames.
-	long := [][4]float64{up}
-	for i := 0; i < 25; i++ {
-		long = append(long, down)
-	}
-	if got := press(append(long, up), -1); got != -1 {
-		t.Errorf("a long press clicked on frame %d", got)
-	}
-	// Dragged: 4 pixels and then 4 more is past the limit of 6.
-	drag := [4]float64{1, 4, 0, dt}
-	if got := press([][4]float64{down, drag, drag, up}, -1); got != -1 {
-		t.Errorf("a drag clicked on frame %d", got)
-	}
-	// A small wobble is still a click.
-	wobble := [4]float64{1, 2, -2, dt}
-	if got := press([][4]float64{down, wobble, wobble, up}, -1); got != 3 {
-		t.Errorf("a press with a small wobble clicked on frame %d, want 3", got)
-	}
-	// The other button at any point rules the click out: at the press, in
-	// the middle, and at the release.
-	for _, at := range []int{0, 1, 3} {
-		if got := press([][4]float64{down, down, down, up}, at); got != -1 {
-			t.Errorf("a press with the other button down on frame %d clicked on frame %d", at, got)
-		}
-	}
-	// One click only, and the next press starts fresh.
-	if got := press([][4]float64{down, drag, drag, up, down, down, up}, -1); got != 6 {
-		t.Errorf("a click after a drag was seen on frame %d, want 6", got)
-	}
-	// Movement that is not a number never makes a click.
-	if got := press([][4]float64{down, {1, math.NaN(), 0, dt}, up}, -1); got != -1 {
-		t.Errorf("a press with bad movement clicked on frame %d", got)
-	}
-}
-
-func TestTapCountsTheReleaseInterval(t *testing.T) {
-	// A drag can finish between the last down frame and the release frame.
-	// That final movement must still rule out the click.
-	if got := press([][4]float64{{1, 0, 0, 0}, {0, 7, 0, 0.01}}, -1); got != -1 {
-		t.Errorf("movement on release clicked on frame %d", got)
-	}
-	// Likewise, the release interval is part of how long the button was
-	// held. Without it this 0.31 second press is reported as a click.
-	if got := press([][4]float64{{1, 0, 0, 0}, {1, 0, 0, 0.20}, {0, 0, 0, 0.11}}, -1); got != -1 {
-		t.Errorf("a press held past the limit clicked on frame %d", got)
 	}
 }
 

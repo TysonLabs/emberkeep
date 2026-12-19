@@ -29,28 +29,6 @@ func TestTheSlotUnderAPoint(t *testing.T) {
 	}
 }
 
-func TestAClickOnTheBarIsNotForTheWorld(t *testing.T) {
-	g := &game{slot: 2}
-	// A press that began off the bar acts in the world.
-	if dig, place := g.barClick(true, false); !dig || place || g.slot != 2 {
-		t.Errorf("off the bar a click gives %v %v, slot %d", dig, place, g.slot)
-	}
-	// A left click on slot 8 picks it, and breaks nothing.
-	g.onSlot = 8
-	if dig, place := g.barClick(true, false); dig || place || g.slot != 7 {
-		t.Errorf("a left click on slot 8 gives %v %v, slot %d", dig, place, g.slot)
-	}
-	// A right click on the bar places nothing, and picks nothing.
-	g.slot, g.onSlot = 2, 5
-	if dig, place := g.barClick(false, true); dig || place || g.slot != 2 {
-		t.Errorf("a right click on the bar gives %v %v, slot %d", dig, place, g.slot)
-	}
-	// No click: nothing changes.
-	if dig, place := g.barClick(false, false); dig || place || g.slot != 2 {
-		t.Errorf("no click changed slot to %d", g.slot)
-	}
-}
-
 func TestThePointerIsFreeOnlyInThirdPersonOnFoot(t *testing.T) {
 	g := &game{third: true}
 	if !g.pointerFree(false) {

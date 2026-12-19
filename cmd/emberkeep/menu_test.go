@@ -151,15 +151,15 @@ func TestLeavingNeedsTheSecondChoice(t *testing.T) {
 
 func TestTheMenuFreesTheMouse(t *testing.T) {
 	g := fighter()
-	if !g.wantsMouse(true) {
+	if !g.wantsMouse(true, false) {
 		t.Fatal("the mouse is free in first person with the view toggled to it")
 	}
 	g.escape()
-	if g.wantsMouse(true) {
+	if g.wantsMouse(true, false) {
 		t.Error("the mouse turns the view behind the menu")
 	}
 	g.escape()
-	if !g.wantsMouse(true) {
+	if !g.wantsMouse(true, false) {
 		t.Error("closing the menu did not give the mouse back")
 	}
 }
@@ -196,6 +196,15 @@ func TestMenuRowsShrinkToFitTheWindow(t *testing.T) {
 	for _, c := range []struct{ screen, want float32 }{{720, ui.RowHeight}, {1440, ui.RowHeight}, {640, 49.14}, {600, menuRowLeast}} {
 		if got := menuRowHeight(c.screen, menuRows-1); !near(float64(got), float64(c.want), 0.1) {
 			t.Errorf("at %v tall a row is %v, want %v", c.screen, got, c.want)
+		}
+	}
+}
+
+func TestAScreenshotSizeIsAWindowTheGameCanHave(t *testing.T) {
+	for s, ok := range map[string]bool{"1920x1080": true, "1024x600": true, "3840x2160": true, "1023x600": false, "1920": false, "x1080": false, "1920x": false, "4000x2000": false, "a×b": false, "1920x1080x2": false} {
+		w, h, got := parseSize(s)
+		if got != ok || (ok && (w < 1024 || h < 600)) {
+			t.Errorf("parseSize(%q) = %d, %d, %v", s, w, h, got)
 		}
 	}
 }

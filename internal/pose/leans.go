@@ -321,9 +321,10 @@ func (a *Animator) actionShare() float64 {
 }
 
 // combatRun is how far the body is in the combat run: in the Ready
-// stance and on the move, on the ground.
+// stance and on the move, on the ground. A relaxed rest (#270) runs with
+// the stride's arms and takes it only in the guard of a blow.
 func (a *Animator) combatRun() float64 {
-	return ease(a.readyW) * ease(a.layerMove) * (1 - a.air) * (1 - a.swim)
+	return ease(a.readyW) * a.guard() * ease(a.layerMove) * (1 - a.air) * (1 - a.swim)
 }
 
 // rollKnees is how far the knees bend for the roll's exit, in radians:

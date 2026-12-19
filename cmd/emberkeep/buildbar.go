@@ -80,12 +80,13 @@ func title(name string) string {
 
 // drawBuildBar draws the build bar: the mode, the keys that matter to it,
 // and a slot for each block with the chosen one marked. brush is the size
-// of the brush, or 0 while chipping.
-func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
+// of the brush, or 0 while C is held for chipping. canFight is false where
+// there is no fighting mode (the workshop): its key shows dim.
+func (s *scene) drawBuildBar(items []barItem, chosen, brush int, canFight bool) {
 	k := s.hud
-	p := planBar(len(blocks), k.W(), k.H())
+	p := planBar(len(items), k.W(), k.H())
 
-	k.Panel(p.panel)
+	k.PlainPanel(p.panel)
 	// The first line: which mode this is, then what the brush is doing.
 	x := p.panel.X + barPad
 	x += k.Tag(x, p.head, "BUILD MODE", ui.Gold, ui.TextOnLight) + 3*ui.Grid
@@ -94,7 +95,7 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 		k.Label(x, p.head+(barHead-float32(ui.Body))/2, text, ui.Body, ui.Strong, ui.Text)
 		x += k.Measure(text, ui.Body, ui.Strong) + 4*ui.Grid
 	}
-	limit := s.drawModeKey(p, "Fighting mode", true)
+	limit := s.drawModeKey(p, "Fighting mode", canFight)
 	if brush == 0 {
 		// The long line is for a bar wide enough to hold it beside the
 		// mode key.
@@ -103,28 +104,84 @@ func (s *scene) drawBuildBar(blocks []world.BlockID, chosen, brush int) {
 			line = "chipping"
 		}
 		note("C", line)
+	} else if brush == build.Blueprint {
+		note("R", "blueprint")
+		note("G", "turn")
 	} else {
-		note("R", fmt.Sprintf("brush %d", brush))
-		note("C", "chip")
+		size := fmt.Sprintf("brush %d", brush)
+		if brush == build.Tiny {
+			size = "brush tiny"
+		}
+		note("R", size)
+		note("C", "hold to chip")
 	}
 
-	for i, b := range blocks {
-		u0, v0, u1, v1 := atlas.UV(b.Tile(world.FaceSide))
-		src := rl.NewRectangle(u0*atlas.Size, v0*atlas.Size, (u1-u0)*atlas.Size, (v1-v0)*atlas.Size)
+	for i, it := range items {
+		src := tileSource(it.block)
 		k.Slot(p.slots[i], ui.Slot{
 			Key:      fmt.Sprint(i + 1),
 			Selected: i == chosen,
 			Draw: func(box rl.Rectangle) {
-				rl.DrawTexturePro(s.atlas, src, box, rl.NewVector2(0, 0), 0, rl.White)
+				if !it.empty {
+					rl.DrawTexturePro(s.atlas, src, box, rl.NewVector2(0, 0), 0, rl.White)
+				}
 			},
 		})
-		name, colour := title(b.String()), ui.TextDim
+		name, colour := fitText(k, it.name, ui.SlotSize+barGap-2), ui.TextDim
 		if i == chosen {
 			colour = ui.Gold
 		}
 		w := k.Measure(name, ui.Small, ui.Plain)
 		k.Label(p.slots[i].X+(ui.SlotSize-w)/2, p.names, name, ui.Small, ui.Plain, colour)
 	}
+}
+
+// barItem is a slot of the build bar: a block, or a blueprint shown by
+// the block it has most of.
+type barItem struct {
+	block world.BlockID
+	name  string
+	empty bool // an empty blueprint slot: nothing is drawn in it
+}
+
+// blockItems gives the bar's slots for the blocks a player can place.
+func blockItems() []barItem {
+	out := make([]barItem, len(build.Palette))
+	for i, b := range build.Palette {
+		out[i] = barItem{block: b, name: title(b.String())}
+	}
+	return out
+}
+
+// blueprintItems gives the bar's slots for a player's blueprints, by
+// their names.
+func blueprintItems(shapes []*build.Shape, names []string) []barItem {
+	out := make([]barItem, len(shapes))
+	for i, s := range shapes {
+		out[i] = barItem{name: "Empty", empty: true}
+		if s != nil {
+			out[i] = barItem{block: s.Block, name: names[i]}
+		}
+	}
+	return out
+}
+
+// tileSource gives where a block's side is in the atlas, in pixels.
+func tileSource(b world.BlockID) rl.Rectangle {
+	u0, v0, u1, v1 := atlas.UV(b.Tile(world.FaceSide))
+	return rl.NewRectangle(u0*atlas.Size, v0*atlas.Size, (u1-u0)*atlas.Size, (v1-v0)*atlas.Size)
+}
+
+// fitText cuts a small label to fit a width, ending it with "…" when cut.
+func fitText(k *ui.Kit, text string, wide float32) string {
+	if k.Measure(text, ui.Small, ui.Plain) <= wide {
+		return text
+	}
+	r := []rune(text)
+	for len(r) > 0 && k.Measure(string(r)+"…", ui.Small, ui.Plain) > wide {
+		r = r[:len(r)-1]
+	}
+	return string(r) + "…"
 }
 
 // slotUnder gives the slot of the bar of a mode under a point of the
@@ -163,21 +220,7 @@ func (g *game) pointerFree(captured bool) bool {
 	return g.third && !g.flying && !captured && !g.inMenu()
 }
 
-// barClick takes the clicks of a frame in third person. A click that began
-// on the build bar is for the bar, not the world: a left click picks the
-// slot, and neither click digs or places. It gives what is left for the
-// world.
-func (g *game) barClick(dig, place bool) (bool, bool) {
-	if g.onSlot == 0 || !(dig || place) {
-		return dig, place
-	}
-	if dig {
-		g.slot = g.onSlot - 1
-	}
-	return false, false
-}
-
-// fightBarClick is barClick for the fighting bar: a left click that began
+// fightBarClick takes the clicks of a frame on the fighting bar: a left click that began
 // on a skill's slot aims that skill, as its number key does, and never
 // swings; a right click there puts nothing away. A click on the basic
 // attack's slot or the dodge's does nothing. See issue #81.

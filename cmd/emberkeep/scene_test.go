@@ -35,23 +35,22 @@ func TestShaderLoadFailed(t *testing.T) {
 	}
 }
 
-func TestAimAtPointerUsesThePressPosition(t *testing.T) {
+func TestThirdPersonPreviewFindsABlockPastReach(t *testing.T) {
 	w := new(world.World)
-	if !w.Set(16, 10, 10, world.Stone) || !w.Set(16, 10, 12, world.Stone) {
-		t.Fatal("could not arrange targets")
+	// The block is 13.5 blocks ahead of the eye: out of the 12-block arm
+	// reach, but inside the four-block band where an orange preview shows.
+	// From the third-person camera eight blocks behind, its near face is
+	// 21.5 blocks away, just beyond the old in-reach pick limit of 21.2.
+	cell := [3]int{24, 11, 10}
+	if !w.Set(cell[0], cell[1], cell[2], world.Stone) {
+		t.Fatal("could not arrange the target")
 	}
-	g := &game{valley: w, eye: [3]float64{10.5, 10.5, 10.5}}
-	g.cam.X, g.cam.Y, g.cam.Z = 10.5, 10.5, 10.5
+	g := &game{valley: w, third: true, eye: [3]float64{10.5, 10.5, 10.5}}
+	g.cam.X, g.cam.Y, g.cam.Z = 2.5, 11.7, 10.5
 
-	// The previous frame aimed through the centre. The pointer then moved
-	// before the press was sampled, to a different visible block.
-	g.aimAtPointer(50, 50, 100, 100)
-	if !g.target.ok || g.target.hit != [3]int{16, 10, 10} {
-		t.Fatalf("centre target = %+v, want (16,10,10)", g.target)
-	}
-	g.aimAtPointer(75, 50, 100, 100)
-	if !g.target.ok || g.target.hit != [3]int{16, 10, 12} {
-		t.Fatalf("press target = %+v, want (16,10,12)", g.target)
+	got := g.lookAt(0, 0, 16.0/9)
+	if got.hit != cell || got.ok || !got.far {
+		t.Fatalf("target = %+v, want %v shown past reach", got, cell)
 	}
 }
 
@@ -136,22 +135,22 @@ func TestAnEditNeedsTheTargetStillInReach(t *testing.T) {
 	w := new(world.World)
 	w.Set(ownX+20, 10, ownZ, world.Stone)
 	g := &game{valley: w, land: worldgen.New(1, 1), eye: [3]float64{ownX + 10.5, 10.5, ownZ + 0.5}, brush: 1}
-	g.target = target{hit: [3]int{ownX + 20, 10, ownZ}, before: [3]int{ownX + 19, 10, ownZ}, ok: true}
+	g.target = aimAt([3]int{ownX + 20, 10, ownZ}, [3]int{ownX + 19, 10, ownZ})
 
 	// The player ran on after the press: the block is now 14.5 blocks away.
 	g.eye[0] = ownX + 5.5
-	if e := g.dig(); e.Changed != 0 || w.At(ownX+20, 10, ownZ) != world.Stone {
+	if e := g.edit(buildBreak); e.Changed != 0 || w.At(ownX+20, 10, ownZ) != world.Stone {
 		t.Errorf("broke a block out of reach: %+v", e)
 	}
-	if e := g.place(); e.Changed != 0 || w.At(ownX+19, 10, ownZ) != world.Air {
+	if e := g.edit(buildPlace); e.Changed != 0 || w.At(ownX+19, 10, ownZ) != world.Air {
 		t.Errorf("placed a block out of reach: %+v", e)
 	}
 	// Back in reach, both work.
 	g.eye[0] = ownX + 10.5
-	if e := g.place(); e.Changed != 1 || w.At(ownX+19, 10, ownZ) != world.Planks {
+	if e := g.edit(buildPlace); e.Changed != 1 || w.At(ownX+19, 10, ownZ) != world.Planks {
 		t.Errorf("in reach, place changed %d blocks and left %v", e.Changed, w.At(ownX+19, 10, ownZ))
 	}
-	if e := g.dig(); e.Changed != 1 || w.At(ownX+20, 10, ownZ) != world.Air {
+	if e := g.edit(buildBreak); e.Changed != 1 || w.At(ownX+20, 10, ownZ) != world.Air {
 		t.Errorf("in reach, dig changed %d blocks", e.Changed)
 	}
 }
@@ -171,12 +170,12 @@ func TestEditsAreRefusedOffThePlayersOwnLand(t *testing.T) {
 		w := new(world.World)
 		w.Set(x, 10, z, world.Stone)
 		g := &game{valley: w, land: land, brush: 1, eye: [3]float64{float64(x) + 0.5, 13.5, float64(z) + 0.5}}
-		g.target = target{hit: [3]int{x, 10, z}, before: [3]int{x, 11, z}, ok: true}
+		g.target = aimAt([3]int{x, 10, z}, [3]int{x, 11, z})
 		g.rayFrom, g.rayDir = g.eye, [3]float64{0, -1, 0}
-		if e := g.dig(); e.Changed != 0 || w.At(x, 10, z) != world.Stone {
+		if e := g.edit(buildBreak); e.Changed != 0 || w.At(x, 10, z) != world.Stone {
 			t.Errorf("%s: dig changed %d blocks", name, e.Changed)
 		}
-		if e := g.place(); e.Changed != 0 || w.At(x, 11, z) != world.Air {
+		if e := g.edit(buildPlace); e.Changed != 0 || w.At(x, 11, z) != world.Air {
 			t.Errorf("%s: place changed %d blocks", name, e.Changed)
 		}
 		if e := g.chipAway(); e.Changed != 0 || w.PartAt(x, 10, z) != nil {
@@ -187,15 +186,15 @@ func TestEditsAreRefusedOffThePlayersOwnLand(t *testing.T) {
 	w := new(world.World)
 	w.Set(ownX, 10, ownZ, world.Stone)
 	g := &game{valley: w, land: land, brush: 1, eye: [3]float64{ownX + 0.5, 13.5, ownZ + 0.5}}
-	g.target = target{hit: [3]int{ownX, 10, ownZ}, before: [3]int{ownX, 11, ownZ}, ok: true}
+	g.target = aimAt([3]int{ownX, 10, ownZ}, [3]int{ownX, 11, ownZ})
 	g.rayFrom, g.rayDir = g.eye, [3]float64{0, -1, 0}
 	if e := g.chipAway(); e.Changed == 0 {
 		t.Error("on the player's own land, chip changed nothing")
 	}
-	if e := g.place(); e.Changed != 1 {
+	if e := g.edit(buildPlace); e.Changed != 1 {
 		t.Errorf("on the player's own land, place changed %d blocks", e.Changed)
 	}
-	if e := g.dig(); e.Changed != 1 {
+	if e := g.edit(buildBreak); e.Changed != 1 {
 		t.Errorf("on the player's own land, dig changed %d blocks", e.Changed)
 	}
 }

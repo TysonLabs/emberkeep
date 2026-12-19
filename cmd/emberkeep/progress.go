@@ -17,8 +17,11 @@ func (g *game) openProgress() { g.menu.pane = paneProgress }
 // gameFacts gives the rows of "This game": what the game knows now.
 func (g *game) gameFacts(w where) [][2]string {
 	place := "Your land"
-	if g.at.realm == proto.Grounds {
+	switch g.at.realm {
+	case proto.Grounds:
 		place = "Training grounds"
+	case proto.Workshop:
+		place = "Your workshop"
 	}
 	weapon := "None"
 	if held := g.fight.Weapon(); held != nil {
@@ -66,13 +69,19 @@ func (s *stats) tiles() [][2]string {
 	}
 }
 
+// paneRect gives where a pane of the game menu goes on a screen of
+// design units wide by tall.
+func paneRect(wide, tall float32) ui.Rect {
+	w := min(codexWide, wide-128)
+	h := min(codexTall, tall-48)
+	return ui.Rect{X: (wide - w) / 2, Y: (tall - h) / 2, W: w, H: h}
+}
+
 // paneFrame draws the frame of a pane: the panel, Back, the title, words at
 // the right and the rule. It gives the panel and whether Back was used.
 func (s *scene) paneFrame(title, right string) (p ui.Rect, back bool) {
 	k := s.hud
-	w := min(codexWide, k.W()-128)
-	h := min(codexTall, k.H()-48)
-	p = ui.Rect{X: (k.W() - w) / 2, Y: (k.H() - h) / 2, W: w, H: h}
+	p = paneRect(k.W(), k.H())
 	k.SolidFrame(p)
 	back = k.Choice(ui.Rect{X: p.X + codexEdge, Y: p.Y + 22, W: 96, H: 36}, "‹ Back", ui.Quiet, false)
 	k.Label(p.X+132, p.Y+22, title, ui.Title, ui.Display, ui.Gold)

@@ -191,7 +191,7 @@ func (u *ui) worldCardAt(r kit.Rect, i int, now time.Time, can bool) {
 		edge = kit.Gold
 	}
 	k.Box(r, kit.Panel, edge, width)
-	u.picture(kit.Rect{X: r.X + 2, Y: r.Y + 2, W: r.W - 4, H: worldPicH})
+	u.picture(kit.Rect{X: r.X + 2, Y: r.Y + 2, W: r.W - 4, H: worldPicH}, w.ID)
 	k.Label(r.X+16, r.Y+worldPicH+16, w.Name, kit.Heading, kit.Strong, kit.Text)
 	k.Label(r.X+16, r.Y+worldPicH+44, playedWords(lastPlayed(u.dir, w.ID), now), kit.Small, kit.Plain, kit.TextDim)
 	if chosen {

@@ -9,7 +9,8 @@ issue #131.
 What an action hits (its reach, and the arc or width of its shape) stays
 in the code (`internal/pose/action.go`), not in the file. Walking,
 running, jumping and the dodge roll stay as code too: clips are for
-actions and stances.
+actions and stances. So do the open world's relaxed idle and run (#270):
+see "The relaxed idle and run".
 
 ## The files
 
@@ -35,6 +36,19 @@ server's hit moment and the game's come from the same file, so they are the
 same. In these three clips the left hand has no wrist joint: the shield
 stays square to the forearm. A file with a name of its own is a new movement,
 such as a wave, a hit reaction or a death: see "Adding a new movement".
+
+The shipped data has one new movement: `build-swing.json`, Build Mode's
+short swing of the right arm on each place and break (#280). It plays on
+the upper body and does not hit (no `phases`, no `hit_ms`): 0 to 60 ms
+the arm rises, to 120 ms it strikes down, back to rest at 220 ms. Its
+`first_person` block swings the empty hand in first person. The blending
+file restarts it over 60 ms (`build-swing` to `build-swing`), so a quick
+second place or break blends instead of snapping. The game swings only the
+player's own body: another player's edit reaches the game as changed
+chunks, with no player named. A folder made before #280 that has an
+`animation` folder and no `blending/blending.json` needs `build-swing.json`
+copied in, as the built-in blending names it. Without the file the game
+plays no swing.
 
 These files are for a person's joints. A creature's clips are in a
 folder of their own, named after the creature, in the same format with
@@ -352,7 +366,10 @@ joints change with it. Which joint spins only does not.
 `ready.json` is the fighting stance: the sword up and the shield in
 front. The body takes it in fighting mode (the weapon out), standing or
 walking, and leaves it in the water, in the air and in a dodge roll. Other
-players' bodies take it when their weapon is out.
+players' bodies take it when their weapon is out. Since #270 the game's
+third-person body takes it only around a blow: between blows it rests in
+the relaxed idle and run (see "The relaxed idle and run"). First person,
+and every playground movement but the relaxed ones, show Ready as before.
 
 **The loop plays only while the body stands still** (#232). While the body
 walks, runs or sprints, it holds the loop's first key, the still Ready,
@@ -391,6 +408,47 @@ Ready is design's Ready v2: keys at 0, 1200 and 2400 ms, in which the
 elbows, the chest and the sword wrist turn a little and back. Its first
 key is the still Ready.
 
+## The relaxed idle and run
+
+On the open world and in the training grounds (#270), the third-person
+body rests relaxed in both modes, for the player's own character and for
+other players:
+
+| State | What the body does |
+|---|---|
+| Build Mode, standing | Arms at the sides, hands empty, a slow breath: the shoulders rise and settle, the chest lifts a little, and the arms open with it. The feet stay planted, the hips do not move and the head keeps its angle |
+| Build Mode, running | The stride's runner arm swing, unchanged: each arm with the opposite leg, bent at the elbow, larger from a walk to a sprint. Hands empty. The breath fades out as the stride takes over (the blending file's crossfade between `stand` and `walk`) and back in on stopping |
+| Fighting Mode, standing | The Build Mode stand and breath, with the sword in the right hand, hanging down and back, and the shield in the left, at the side and facing out. No Ready guard |
+| Fighting Mode, running | The Build Mode run, with the sword and the shield held. The sword keeps its angle through the swing; the shield follows the left arm. No combat-run lean or knee bend (see "Grounded leans and settles") |
+
+A clip that does not hit, such as Build Mode's swing (#280), plays in
+the relaxed rest with the hands empty: it brings no Ready guard, and the
+stride under it goes on.
+
+A blow still plays its approved clip from Ready and back to it. When it
+starts, the arms come up from the relaxed pose into the clip, with the
+Ready guard coming in under it, over `relaxed.blow_in_ms`; the joints
+the clip's first key sets come in over the same time, and so do the
+planted feet. The guard stays `relaxed.blow_hold_ms` after the blow, so
+the next blow goes on from it, and goes back down over
+`relaxed.blow_out_ms`. The clip's clock, and so its hit, is not changed.
+The **B** switch crossfades between the two modes over Ready's
+`blend_ms` (150 ms); Build Mode hides the held items and Fighting Mode
+shows the sword and the shield.
+
+The amounts are values, not clips: the `relaxed` block of
+`data/movement/fluidity.json` (see [Movement and combat
+fluidity](movement.md)). The code is `internal/pose/relaxed.go`. The game
+chooses the rest by the weapon in hand (`pose.RestFor`): every weapon
+rests relaxed now, and a weapon's own idle and run would be chosen there.
+A body whose input gives no rest (`pose.RestGuard`) holds the Ready guard
+as before: the playground's clip previews and every tool.
+
+Preview the states in the playground: `build idle`, `build run`, `build
+sprint`, `fight idle`, `fight run`, `fight sprint`, `mode switch`,
+`fight idle slash` and `fight run slash` (see "The relaxed idle and run"
+in [the playground](playground.md)).
+
 ## Grounded leans and settles
 
 Under every clip, third person draws the leans and settles of grounded
@@ -403,7 +461,8 @@ fluidity](movement.md)). They are added to the movement's `Lean` and
 feet stay on it. A clip that plays owns the upper body: the leans give
 way to it over its crossfades. First person draws none of them. The
 combat run's bent knees are a placeholder until design authors the
-posture.
+posture. The relaxed rest (#270) has no combat run: its lean and knee
+bend show only while the Ready guard is up for a blow.
 
 ## The aim twist
 
@@ -428,7 +487,7 @@ server only uses clip timing, which the file does not change.
   "$schema_version": 1,
   "masks": {
     "default": {"root": 0, "pelvis": 0, "thigh_r": 0, "shin_r": 0, "thigh_l": 0, "shin_l": 0, "torso": 1, "chest": 1, "head": 1, ...},
-    "slam": {"torso": 0.5}
+    "combo": {"pelvis": 1}
   },
   "crossfades": [
     {"from": "*", "to": "ready", "ms": 120},
@@ -456,6 +515,13 @@ keyed. 0 is the movement under it.
   legs keep the stride. The leg shifts of an upper layer (the swing's
   `HipR`, `KneeR`, `HipTwist`) and of Ready give way to the stride. A
   full layer's `Hips` and `Tumble` give way too.
+- The shipped file gives the combo its own mask, `"combo": {"pelvis": 1}`
+  (#274). While the body moves, the combo's `HipTwist` is laid on top of
+  the stride, so the hips and the legs turn with the torso through the
+  third hit's clockwise spin. The thighs, the shins and the feet keep 0,
+  so the legs keep the walk or run cycle. Hits 1 and 2's small hip turns
+  (up to about 24°) show while moving too, as they do standing. Every
+  other clip takes the default mask.
 - A dodge roll takes the whole body, arms included (#202). An action
   that is playing when a roll starts crossfades into the roll over the
   `roll` crossfade (80 ms), and is not seen again: after the roll the
@@ -575,7 +641,9 @@ This is not part of #131. For a new gameplay move, the code still needs:
    `internal/proto` and `internal/wire`, and the server's rules for when
    it may play (`internal/server`).
 4. **A looping stance.** The game's animator holds only Ready
-   (`Input.Ready`). Another stance needs a way to choose it in the game.
+   (`Input.Ready`), and in third person between blows the relaxed rest
+   (`Input.Rest`, #270). Another stance needs a way to choose it in the
+   game: `pose.RestFor` is where a weapon's own would be chosen.
 5. **A file that must be there.** A built-in move, whose file the game
    needs to start, goes in `Actions` or `Stances` in
    `internal/pose/action.go`; then it keeps a built-in action's rules.
@@ -811,6 +879,7 @@ the most, or the start and the end. A colour is written `#RRGGBB`.
 | `target` | How white a struck thing flashes (`flash_white_share`, 0.8: each colour is mixed this far toward white) and how fast the dummy's rock swings (`rock_wobble_radians_s`, 30) |
 | `ground_flash` | How far above the ground the flash lies (`lift_blocks`, 0.02) |
 | `decals` | How far above the ground the crack ring and the scorch lie (`lift_blocks`, 0.01). A crack of the ring lies over the carved floor under it |
+| `build_pop` | The pop of blocks placed in Build Mode (#280): they grow from `start_scale` (0.85, 0.5 to 1) of their size to their whole size over `grow_ms` (60, 0 to 500), easing out, about the middle of what was placed. `grow_ms` 0 shows no pop; Reduced motion shows none either |
 
 `emitters.json` (`cmd/internal/impact/emitters.go`), with the same rules
 for names:
@@ -821,7 +890,7 @@ for names:
 | `cap_shrink_ms` | How long the oldest piece takes to shrink away when a cap is passed (300) |
 | `debris` | `edge_shade`: how bright a piece's edges are against its faces (0.55) |
 | `in_telegraph` | Inside an enemy's active telegraph: the most opacity dust has (`dust_opacity_most`, 0.3), the share of pieces kept (`debris_share`, 0.6), and whether sparks (`sparks`) and the ground flash (`ground_flash`) show (both `false`) |
-| `moves` | Every hit by name: `swing` (the blade tip in the ground), `swing_target`, `slam`, `slam_target`, `sproutling_land`, `cinderhound_skid`, `brambleback_roll`, `dodge_start` and `dodge_end`. Each has `at_blocks` (where it starts, forward and to the right of the hit's place), `extras` (which column of the ground's extras it adds: `swing`, `slam` or `none`) and its `emitters`. Every move must be there; there is no default |
+| `moves` | Every hit by name: `swing` (the blade tip in the ground), `swing_target`, `slam`, `slam_target`, `sproutling_land`, `cinderhound_skid`, `brambleback_roll`, `dodge_start`, `dodge_end` and `build_break` (a break in Build Mode, #280: 8 bits of the broken block from the bottom of what broke, `colour` `ground` being the broken block). Each has `at_blocks` (where it starts, forward and to the right of the hit's place), `extras` (which column of the ground's extras it adds: `swing`, `slam` or `none`) and its `emitters`. Every move must be there; there is no default |
 | `materials` | Every ground by name: `sand`, `dirt`, `grass`, `stone`, `brick`, `wood`, `snow` and `metal`. Each has `blocks` (the game's block names it covers; a block is in one list at most) and the emitters it adds to a `swing` and to a `slam` |
 
 An emitter: `kind` (`debris`, `dust`, `blade`, `spark`, `splinter`,
@@ -869,8 +938,8 @@ file's shape; add, do not reshape:
   when a file in `data/effects` has no entry.
 - **Per move:** `emitters.json`'s `"moves"` block has every internal move:
   `swing`, `swing_target`, `slam`, `slam_target`, `sproutling_land`,
-  `cinderhound_skid`, `brambleback_roll`, `dodge_start`, `dodge_end`.
-  These are emitter keys, not the names `-vfx` takes; there is no default.
+  `cinderhound_skid`, `brambleback_roll`, `dodge_start`, `dodge_end`,
+  `build_break`. These are emitter keys, not the names `-vfx` takes; there is no default.
 - **Per material:** `emitters.json`'s `"materials"` block has every emitter
   material: `sand`, `dirt`, `grass`, `stone`, `brick`, `wood`, `snow`,
   `metal`. These are emitter keys (`-material planks` uses `wood`); there
@@ -921,25 +990,70 @@ attack's arm joints keep their whole travel.
 | `roll` | −180 | 180 | Degrees: rolls the arm's top out to its own side |
 | `scale` | 0.25 | 3 | The arm and what it holds, bigger or smaller |
 
-**The shield grip.** An optional `shield_grip` block moves the shield on
-the hand that carries it, in first person only, so the fist sits behind
-the shield instead of showing through its face as a lump (#131, gap 6).
-Third person keeps the shield where it was. A file without the block
-moves nothing.
+**The shield grip.** An optional `shield_grip` block moves and turns the
+shield on the hand that carries it, in first person only. Third person
+keeps the shield where it was. A file without the block moves and turns
+nothing.
 
 ```json
-"shield_grip": { "out": 7, "up": 0, "side": 0 }
+"shield_grip": { "out": 0, "up": 0, "side": 0, "yaw": 0, "pitch": 0, "roll": 0 }
 ```
 
 | Field | Least | Most | What it is |
 |---|---|---|---|
-| `out` | −8 | 8 | Voxels (1/16 block, times the arm's `scale`) toward the shield's face: in front of the fist. At 7 the Ironbound fist is hidden on the Slam hit; at 6 a few of its voxels still show through |
+| `out` | −8 | 8 | Voxels (1/16 block, times the arm's `scale`) along the shield's +z, the face the fist grips (its back): toward the fist and past it. Above about 4 the shield is in front of the fist and the fist pokes out of the outward face |
 | `up` | −8 | 8 | Voxels along the shield's face, up the shield as it was sculpted |
 | `side` | −8 | 8 | Voxels across the shield's face |
+| `yaw` | −180 | 180 | Degrees about the shield's own up, through the grip in the fist: 180 turns the outward face the other way. May be left out (0) |
+| `pitch` | −180 | 180 | Degrees about the line across the shield's face, through the grip: tips the face up or down. May be left out (0) |
+| `roll` | −180 | 180 | Degrees about the line out of the shield's face, through the grip: spins it in its own plane. May be left out (0) |
+
+The moves come first, then the turns: roll, then pitch, then yaw, each
+about the shield's own axes as the turns before it left them. The
+turns move only the shield, about the grip: the fist, the arm and the
+sword stay where they are (#275).
+
+**Which face is outward.** The shield's outward face, the one the enemy
+sees, is the face away from the fist as third person holds it. For the
+Keep shield that is −z, the side of its boss. Its gold cross is painted
+through the one-voxel plate, so the cross shows on both faces: the boss
+and the hand on the back tell the faces apart. The shipped grip (all 0)
+holds the shield as third person does, so in every first-person movement
+the outward face points away from the player and the player sees the
+back, with the hand on it. Until #275 the grip was `out` 7, `up` −5
+(#131, #161): that moved the shield in front of the fist, so the camera
+saw no fist, but the fist was on the outward side, in the enemy's view,
+and the shield looked as if it faced the player.
+
+**The upper arms.** `hide_upper_arms` (`true` or `false`) leaves the upper
+arms, shoulder to elbow, out of the first-person view, so no shoulder
+piece shows at the screen's edges (#275). The forearms, the fists and
+what they hold are still drawn. A file without the field hides them;
+third person always draws them.
+
+```json
+"hide_upper_arms": true
+```
+
+**Build Mode's hand.** In Build Mode first person shows the empty right
+hand alone, with no left arm and nothing held (#280). Its shoulder is
+placed by the optional `build_hand` block, with the fields and limits of
+`right`; a file without it gets the numbers below. The upper arm is
+hidden by `hide_upper_arms` as in Fighting Mode. The hand swings on each
+place and break by `build-swing.json`'s `first_person` block. Its pose is
+the hand's own: it stands still, so the stride's arm swing does not move
+it, and the bob and the sway place it as they place the arms. Fighting
+Mode's first person does not change.
+
+```json
+"build_hand": { "forward": 0.5, "up": -0.68, "out": 0.95, "yaw": 30, "pitch": -100, "roll": -20, "scale": 0.75 }
+```
 
 Moving the shield toward the camera makes it bigger on screen, so set the
 grip together with the left arm's place: the "shield on screen" readout
-shows the result.
+shows the result, and the fist readout says whether the fist pokes out of
+the outward face, seen from the enemy's side (see "The first-person
+view" in [the playground's guide](playground.md)).
 
 The turns are mirrored for the left arm, so the same numbers on both arms
 are a mirror image. The camera is the game's: at the eye, 2.69 blocks above
@@ -949,7 +1063,7 @@ The shipped numbers put the sword and the shield on the boxes measured on
 the #124 first-person sheet at 1280x720 (shield x 213 to 370, sword x 925
 to 1210), with the first-person Ready joints of `ready.json`'s
 `first_person` block: the blade's tip up and to the right, the shield's
-face to the camera. They are a start for design to tune in the playground
+back, with the hand on it, to the camera (#275). They are a start for design to tune in the playground
 (see "The first-person view" in [the playground's guide](playground.md)).
 
 ### The `first_person` block
@@ -1005,14 +1119,15 @@ The shipped clips are design's signed-off sword-and-shield set (#131,
 from `design/ui-pass-1`): Ready, Slash, Chop, Thrust and Slam, in both
 views, with the Ready layout in `viewmodel.json` (the shield 30% on
 screen, clear of the centre third and the fighting bar) and the shield
-grip (`out` 7, `up` −5) that hides the fist (#131, 6cfaf40). Design keyed the first-person `Lean` before it replaced the body's
+grip (`out` 7, `up` −5) that hid the fist from the camera (#131, 6cfaf40); #275 replaced
+that grip with the third-person hold (see "Which face is outward" above). Design keyed the first-person `Lean` before it replaced the body's
 lean, as counter-leans; on import each was turned into the lean design saw
 at that key: the counter-lean plus the body's lean there, under the
 third-person clips design posed over (the converted ones, before the
 third-person re-poses). Between keys the two leans eased differently, so
 the arms can differ from design's view by a few degrees for a frame or
-two of a strike (at most 5°, the Chop's at 375 ms). The Slam's first-person hit, re-rendered with the grip, shows 40% of the
-shield. The playground plays the
+two of a strike (at most 5°, the Chop's at 375 ms). The Slam's first-person hit showed 40% of the
+shield with the #131 grip, and 46% with the #275 grip. The playground plays the
 blocks in its first-person view, and edits them: press Tab while posing
 (see "Editing the first-person keys" in [the playground's
 guide](playground.md)).
@@ -1042,7 +1157,8 @@ numbers below.
 - The two arms mirror each other: both move out, and both dip.
 - The bob fades with the stride, and in the air and the water. An action
   stops the bob and the sway through its wind-up and strike, and lets
-  them back in over its recovery.
+  them back in over its recovery. A clip that does not hit, such as
+  Build Mode's swing, stops neither.
 - Reduced motion is the game's setting. The third-person body is not
   changed by it.
 

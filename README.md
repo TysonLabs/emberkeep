@@ -10,8 +10,9 @@ cross the ice to take the Heartfire back.
 ## Status
 
 Early development. You can walk, jump, swim and fly across generated land in
-hexagons, and break and place blocks. What you build is not saved yet, and
-there is nothing to fight. See the [roadmap](docs/roadmap.md) for what comes
+hexagons, and break and place blocks. Blocks on your land and blueprints you
+save from your workshop are kept with the world; the workshop itself is not.
+There is nothing to fight. See the [roadmap](docs/roadmap.md) for what comes
 next.
 
 ![A brick wall with a plank top and two windows, built on the player's own land, with the build bar below](docs/images/milestone-3b.png)
@@ -50,16 +51,21 @@ and your hexagon, and cross ponds on plank bridges.
 | Flag | Effect |
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
-| `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and south edges of the world (default beside your hearth). The world is 2240 blocks each way, with the heart's hearth at 1120, 1120 |
+| `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and north edges of the world (default beside your hearth). The world is 2240 blocks each way, with the heart's hearth at 1120, 1120 |
 | `-third` | Start in the third-person view, whatever the Camera view setting says. It does not change the setting |
 | `-model N` | Start as character `N`, from 1. The first three are the built-in gear sets |
 | `-models FOLDER` | Read characters made in a voxel editor from this folder (default `models`) |
 | `-export-models FOLDER` | Write the built-in characters as `.vox` files for a voxel editor, and exit |
 | `-look plain` | Start in the plain look: every face lit the same, and no ground cover. The default is `lit` |
 | `-chips` | With `-demo`: also knock pieces out of the wall and the ground |
+| `-brush N`, `-point X,Y` | With `-demo`: the brush size (1, 2 or 4, or 8 for the Tiny brush) and the point of the screen (from -1 to 1 each; `0,0` is the middle) the build preview shows |
+| `-pointer X,Y` | With `-screenshot -third`: the mouse is free, as while Left Alt is held, with the pointer at that pixel, to show a hovered slot of a bar |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
-| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges` or `settings` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, or one of the other panes |
+| `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, the picture shows the Game Guide at the workshop, with its blueprint slots |
+| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges`, `settings` or `guide` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes, or the Game Guide (add `-demo` to show the HUD) |
+| `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
+| `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
 | `-sparring` | With `-screenshot -fight`: show the Sparring HUD with sample values (wave 2 of 3, 3 clean dodges) and no mode pill |
 | `-spar-screen NAME` | With `-screenshot -grounds`: show a Sparring screen as the server's events would: `ready`, `ready-later`, `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `up`, `friend`, `end1`, `end2` or `end3`. `-spar-at SECONDS` takes the picture that long after the event |
@@ -85,17 +91,19 @@ and your hexagon, and cross ponds on plank bridges.
 | V | Switch between first person and third person. The view is kept as the Camera view setting, so the next game starts in it | |
 | F | Start flying | Drop back into your body where the camera is |
 | Mouse | Look | Look |
-| Left mouse button | Break blocks. Hold to keep breaking. In fighting mode: swing, or use the skill that is aimed | Break blocks |
-| Right mouse button | Place blocks. Hold to keep placing. In fighting mode: cancel the skill that is aimed | Place blocks |
-| 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam | Pick the block to place |
-| Click a slot of the build bar | Pick that block (third person) | |
-| R | Change the brush size | The same |
+| Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing on the press, or use the skill that is aimed | Break blocks |
+| Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed | Place blocks |
+| Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
+| 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it | Pick the block to place |
+| Click a slot of the build bar | Pick that block (third person, in build mode, while Left Alt frees the mouse) | |
+| R | Change the brush size: 2, 4, 1, Tiny, Blueprint | The same |
+| G | With the Blueprint brush: turn the blueprint a quarter turn | The same |
 | B | Change between build mode and fighting mode | The same |
-| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run | The same |
-| Tab | Free or capture the mouse | The same |
+| Tab | Open or close the Game Guide: where to go and what to do. Not during a Sparring run | The same |
+| Hold Left Alt | Free the mouse. Let go to capture it again | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
-| Esc | Open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too), or Save and Exit (it asks first). Esc again goes back. Beside the hearth with its menu open, Esc closes that first. The window's close button also quits | The same |
+| Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger), or Save and Exit (it asks first). Esc again goes back. With the Game Guide open, Esc closes it first. The window's close button also quits | The same |
 
 By default, the game starts in first person; the Camera view setting changes
 the starting view. In third person the camera follows behind your character
@@ -107,32 +115,40 @@ While flying you can see your character standing where you left it.
 
 ### Third-person controls
 
-In third person the mouse works as it does in most online role-playing games.
-The cursor is free until you hold a mouse button.
+Third person aims as first person does, in build mode and in fighting
+mode: the mouse is captured, a reticule marks the middle of the screen,
+and that is where you aim. Moving the mouse turns your character and the
+camera together. In build mode the left button breaks and the right
+button places, at once on the press, and holding a button repeats 5 times
+a second. In fighting mode the left button swings at once on the press,
+toward the reticule, and every skill is aimed the way the camera looks. A
+and D run to the side. Hold Left Alt to free the mouse, for example to
+click a slot of the build bar or the fighting bar; with the mouse free,
+nothing in the world is aimed at. Let go of Alt to capture it again.
 
 | Input | Action |
 |---|---|
-| Hold right mouse button | The mouse turns your character, and the camera with it |
-| Hold left mouse button | The mouse turns only the camera, round your character |
-| Hold both mouse buttons | Run forward. Not in fighting mode: see the next row |
-| In fighting mode, hold the right mouse button and press the left | Swing, or use the skill that is aimed, at once. Your character turns with the camera and attacks the way it looks |
+| Mouse | Turn your character and the camera together |
 | W S | Walk forward and back |
-| A D | Turn. While the right mouse button is held, run to the side |
+| A D | Run to the side. With the mouse free: turn |
 | Q E | Run to the side |
 | Left Shift | Dodge roll |
-| Click the left mouse button | Break the blocks under the cursor. In fighting mode: swing, or use the skill that is aimed |
-| Click the right mouse button | Place blocks against the blocks under the cursor. In fighting mode: cancel the skill that is aimed |
-| 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam |
-| Click a slot of the build bar | Pick that block. The click breaks and places nothing |
-| Click a skill on the fighting bar | Aim that skill, as its number key does. The click does not swing |
-| R | Change the brush size |
-| B | Change between build mode and fighting mode |
-| T | Beside your hearth: open the hearth's menu. In the training grounds: open the way home; in the gold ring, "Ready to spar?". Nothing during a Sparring run |
+| Left mouse button | Build mode: break the blocks at the reticule; hold to keep breaking. Fighting mode: swing at once on the press, toward the reticule, or use the skill that is aimed |
+| Right mouse button | Build mode: place blocks against the blocks at the reticule; hold to keep placing. Fighting mode: cancel the skill that is aimed |
+| 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it |
+| Click a slot of the build bar | With the mouse free (hold Left Alt): pick that block. The click breaks and places nothing |
+| Click a skill on the fighting bar | With the mouse free (hold Left Alt): aim that skill, as its number key does. The click does not swing |
+| R | Change the brush size: 2, 4, 1, Tiny, Blueprint |
+| G | With the Blueprint brush: turn the blueprint a quarter turn |
+| Hold C | Chip instead of breaking whole blocks |
+| Hold Left Alt | Free the mouse. Let go to capture it again |
+| B | Change between build mode and fighting mode. Going into either mode captures the mouse |
+| Tab | Open or close the Game Guide |
 | Space, Left Ctrl, V, F, Esc | As on foot in first person |
 
-After you look round with the left button, the camera stays where you put
-it, also while you walk. Press the right button to turn your character to
-where the camera looks.
+Standing still in fighting mode, a small turn of the mouse turns only your
+character's chest and head toward the reticule. Past 45° the hips turn
+round after it.
 
 Movement is quick, in the style of an action game. In third
 person your character turns to the way you move and runs there at full
@@ -253,32 +269,47 @@ The world is made of cubes and stays that way. Three things make it richer.
   ground, sculpted from the same small voxels as the character. You walk
   through them.
 - **Chipping.** Every block is a grid of small cubes, 8 along each side,
-  about 6 cm each. Press C, then use the left mouse button: each hit knocks
+  about 6 cm each. Hold C and use the left mouse button: each hit knocks
   a ball-shaped piece out of what you aim at, and further hits dig deeper. A
-  block with nothing left is gone. Press C again to break whole blocks.
+  block with nothing left is gone. Let go of C to break whole blocks again.
 
 ![A chipped wall and chipped ground in sunlight, and a view from a tree top](docs/images/world-chips.png)
 
-Limits for now: you still stand on, and aim at, whole cubes, so you cannot
-walk into a hole smaller than a block. Chips are not saved and drop nothing.
+Limits for now: you still stand on whole cubes, so you cannot walk into a
+hole smaller than a block. A block with fewer than half of its small cubes
+left is passed through. Chips drop nothing.
 The sun does not move yet.
 
 ### Building
 
-- A frame shows the blocks you aim at. In first person you aim with the
-  middle of the screen. In third person you aim with the cursor.
+- You aim with the middle of the screen, in first and third person.
+- A preview shows what the next edit changes. A frame shows the blocks a
+  break takes, and a faint ghost in the colour of the chosen block shows the
+  blocks a place fills. What would be refused, because it is in someone's
+  way, not on your land, or out of reach, shows in orange.
 - You can reach blocks up to 6 m from your eyes.
 - The brush is a cube of blocks. It starts at 2 blocks a side, which is 1 m.
-  Press R for 4 blocks, 1 block, and back to 2.
-- Brush cubes line up on a grid, so walls and floors fit together.
+  Press R for 4 blocks, 1 block, the Tiny brush, and back to 2.
+- **The Tiny brush** places and breaks one small cube at a time: an eighth
+  of a block on each side, about 6 cm. Right mouse adds a small cube of the
+  chosen block on the face you aim at, and left mouse takes away the one
+  you aim at. You can build small cubes in the air, or add them to a block
+  that has lost some. A block holds small cubes of one kind only, so brick
+  cannot go into a stone block that has lost pieces: the preview shows
+  orange. A block that is filled up becomes a normal block again. A block
+  with fewer than half of its small cubes is passed through, so you walk
+  through small decorations.
+- A place grows out from the face you aim at. A break digs into the face
+  from the block you aim at. Across the face the brush is centred on that
+  block; for 2 and 4, it leans to the side of the block you aim at.
 - Placing fills the empty part of a cube and keeps the blocks already there.
-  You cannot place blocks where you stand.
-- In third person a short click breaks or places. A press that you hold or
-  drag only turns the view.
+  You cannot place blocks where anyone stands.
+- A press breaks or places at once. Holding the button repeats 5 times a
+  second.
 - The build bar, at the bottom of the screen, holds planks, brick, stone,
   dirt, grass, sand, log and leaves. Each slot shows its key and its name,
   and the chosen block has a gold outline. The line above the slots shows
-  the brush size, or that you are chipping. Blocks are unlimited for now.
+  the brush size ("brush tiny" for the Tiny brush), or that you are chipping while C is held. Blocks are unlimited for now.
 - Building starts when the whole land has loaded, a second or two after
   the start.
 
@@ -301,8 +332,8 @@ change. The game starts in build mode.
   again as soon as the swing has ended.
 - **1 aims the shield slam.** A gold shape on the ground shows what it
   will reach: a straight strip in front of your character, 6 blocks long
-  and 3 wide. Left click uses it.
-  Right click, or 1 again, cancels.
+  and 3 wide, the way the camera looks. Left click uses it, or hold 1 and
+  let go. Right click, Esc, or 1 again, cancels, and costs no wait.
 - The fighting bar at the bottom shows three slots: Swing (left mouse),
   Shield slam (1) and Dodge (Shift), with your health to their left.
 - After a shield slam its slot counts down 6 seconds before you can aim it
@@ -325,6 +356,84 @@ grounds. In first person you do not see your own character, only the
 shapes on the ground. A game and a server of different versions cannot
 play together: update both.
 
+### The Game Guide
+
+Press Tab to open the Game Guide. It lists what there is to do in the
+game, and it is the way to the other places. Press Tab or Esc, or click
+**Close**, to close it.
+
+- The list at the left has **Your land**, **Training grounds**,
+  **Sparring**, **Your workshop** and **Dungeons**. The row for where you
+  are says "Here". Click a row to see what it is and what you can do.
+- The Guide opens at the row for where you are. Your body stays where it
+  is while the Guide is open, and the mouse is free.
+- A **Go** button takes you to that place. From your land, it works only
+  beside your hearth: the Guide says "Stand beside your hearth to go."
+  From another place, go home first. The page of the place you are in has
+  **Go home**.
+- Beside your hearth, in the training grounds and in your workshop, the
+  **Tab Guide** hint shows above the action bar.
+- Dungeons are not built yet: the row says "Soon". Dungeons and other
+  places away from your land will be reached from the Guide.
+- The Guide does not open during a Sparring run, and a run that starts
+  while it is open closes it.
+
+### Your workshop
+
+Your workshop is a blank place of your own to build in. Nobody else is
+there, and nothing else happens there.
+
+1. Stand beside your own hearth and press Tab.
+2. In the Game Guide, click **Your workshop**, then **Go to your workshop**.
+3. You arrive flying above a stone floor 16 m on each side. Lines of sand
+   every 2 m help you measure. Fly with W, A, S and D. Press F to drop
+   into your body, and F again to fly.
+4. Build as on your land, with every brush, the Tiny brush too. You can
+   build anywhere above the floor, up to 16 m high. The floor and the sand
+   rim outside it cannot be changed.
+5. Press Tab and click **Go home** to return to where you stood.
+
+- The workshop is for building: B does not go to fighting mode there.
+- Your workshop is kept while the server runs, and you find it as you
+  left it. The workshop itself is not saved: when the server stops, it is
+  empty again. Save what you want to keep as a blueprint.
+
+#### Blueprints
+
+A blueprint is a copy of what you built in your workshop. You can place
+it on your land as many times as you like.
+
+1. In your workshop, press Tab. The Game Guide opens at **Your
+   workshop**. Under **Blueprints**, click a slot from 1
+   to 8. A slot that holds a blueprint shows its main block and its name.
+2. Type a name in **Name of blueprint**: 1 to 24 letters, digits, spaces,
+   `-` or `_`. Click **Save to** (or press Enter). Saving to a filled slot
+   puts the new blueprint in its place. With an empty workshop the button
+   is **Empty slot**: it empties the slot.
+3. Go home. In build mode, press R until the bar shows **blueprint**. The
+   bar now shows your 8 blueprints by name. Pick one with 1 to 8 or the
+   mouse wheel.
+4. Aim at the ground. A ghost shows where the copy goes: the middle of its
+   bottom sits on the block before the face you aim at. Press G to turn it
+   a quarter turn.
+5. Right mouse places the copy. Like any place, it fills only empty
+   cells on your own land, keeps the blocks already there, and puts no
+   solid block where anyone stands. Small cubes are copied too, and turn
+   with their block; a block made from only a few small cubes does not stop
+   a body.
+
+**To change a blueprint:** in your workshop, press Tab, click its slot, and
+click **Load**. It is put back in the workshop where you built it, in
+place of what is there. Over a build, the button asks **Replace your
+build?** first. Change it, then save it again, to the same slot or
+another, with the same name or a new one. It does not load while it would
+be where you are: fly out of the way first.
+
+- Blueprints are saved with the world, for each player. They are yours
+  alone: they cannot be shared yet.
+- You can place a blueprint in your workshop too, to build with copies.
+- A blueprint is at most the whole workshop room: 16 m on each side.
+
 ### The training grounds
 
 ![A character with a sword and a shield in a round arena of sand with a brick wall, facing a target dummy with its health above it](docs/images/training-grounds.png)
@@ -333,12 +442,12 @@ The training grounds are a small arena with a target dummy to practise
 on. They are the first place of the game that is not the land.
 
 1. Stand beside your own hearth, in the middle of your land. A game
-   starts there. The **T Hearth** hint shows above the action bar.
-2. Press T. The hearth's menu opens.
-3. Click **Go to the training grounds**.
+   starts there. The **Tab Guide** hint shows above the action bar.
+2. Press Tab. The Game Guide opens.
+3. Click **Training grounds**, then **Go to the training grounds**.
 4. Walk up to the dummy and hit it. Its health shows above it, and each
    hit shows the health it took.
-5. Press T and click **Go home** to return to where you stood.
+5. Press Tab and click **Go home** to return to where you stood.
 
 - The dummy has 100 health. When a blow takes the last of it, the dummy
   is whole again.
@@ -351,7 +460,8 @@ on. They are the first place of the game that is not the land.
 - `-grounds` starts a game and goes to the grounds as soon as the land is
   drawn.
 - **Sparring:** a gold ring is drawn on the sand round the dummy. Inside
-  it, the hint says **T Spar**, and T opens "Ready to spar?". Sparring
+  it, the hint says **Tab Spar**. Tab opens the Game Guide at
+  **Sparring**, and its **Ready to spar?** button opens "Ready to spar?". Sparring
   needs a server that runs it; see "How to try Sparring" in
   [Playtesting](docs/playtest.md).
 

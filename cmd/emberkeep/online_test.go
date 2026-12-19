@@ -1,19 +1,76 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"math"
 	"testing"
 
-	"errors"
-	"fmt"
-	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/wire"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
+
+func TestBlueprintEventEmptiesTheSlot(t *testing.T) {
+	w := new(world.World)
+	w.Set(1, 1, 1, world.Brick)
+	g := new(game)
+	g.learnBlueprint(proto.Blueprint{Slot: 3, Data: w.AppendChunk(nil, 0, 0, 0)})
+	if g.blueprints[3] == nil {
+		t.Fatal("a filled blueprint event left the slot empty")
+	}
+	g.learnBlueprint(proto.Blueprint{Slot: 3})
+	if g.blueprints[3] != nil {
+		t.Fatal("an empty blueprint event left the old blueprint in the slot")
+	}
+}
+
+func TestSavingBlueprintHidesTheOldShapeUntilTheAnswer(t *testing.T) {
+	w := new(world.World)
+	w.Set(1, 1, 1, world.Brick)
+	link := new(said)
+	g := &game{valley: new(world.World), link: link}
+	g.learnBlueprint(proto.Blueprint{Slot: 3, Data: w.AppendChunk(nil, 0, 0, 0)})
+	g.saveBlueprint(3, " New  stairs ")
+	if g.blueprints[3] != nil {
+		t.Fatal("the old blueprint remained usable while its replacement was pending")
+	}
+	if len(link.asked) != 1 || link.asked[0] != (proto.SaveBlueprint{Slot: 3, Name: "New stairs"}) {
+		t.Fatalf("saving asked %#v", link.asked)
+	}
+}
+
+func TestLoadingABlueprintRemeshesTheWorkshopChunkNeighbours(t *testing.T) {
+	w := workshop.Build()
+	g := &game{valley: w, at: travel{realm: proto.Workshop}}
+	loaded := workshop.Build()
+	loaded.Set(workshop.Min, workshop.Floor, workshop.Min, world.Brick)
+
+	again := g.hear([]proto.Event{
+		proto.Chunk{At: workshop.Chunk, Data: loaded.AppendChunk(nil, workshop.Chunk[0], workshop.Chunk[1], workshop.Chunk[2])},
+	})
+	want := map[[3]int]bool{workshop.Chunk: true}
+	for axis := range workshop.Chunk {
+		for _, step := range [2]int{-1, 1} {
+			n := workshop.Chunk
+			n[axis] += step
+			want[n] = true
+		}
+	}
+	if len(again) != len(want) {
+		t.Fatalf("loading named chunks %v to remesh, want the room and its neighbours", again)
+	}
+	for _, c := range again {
+		delete(want, c)
+	}
+	if len(want) != 0 {
+		t.Errorf("loading did not remesh neighbouring chunks %v", want)
+	}
+}
 
 // said keeps what a game asks a server, for a test.
 type said struct {
@@ -48,14 +105,13 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	g.link = link
 	x, z := l.Grid().Centre(hexgrid.Place(1))
 	cell := [3]int{int(x) + 40, l.Ground(int(x)+40, int(z)+40), int(z) + 40}
-	g.target, g.brush = target{hit: cell, before: cell, ok: true}, 1
+	g.target, g.brush = aimDown(cell), 1
 	g.player.Pos = [3]float64{float64(cell[0]) - 2, float64(cell[1]), float64(cell[2])}
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
-	if e := g.place(); e.Changed != 1 {
+	if e := g.edit(buildPlace); e.Changed != 1 { // and asks the server
 		t.Fatalf("placing on her own land changed %d", e.Changed)
 	}
-	g.tell(proto.Place{Cell: cell, Size: 1, Block: build.Palette[g.slot]})
 	if again := g.hear(link.Events()); again != nil {
 		t.Errorf("the server's chunk differed from the game's own: %v", again)
 	}
@@ -94,14 +150,14 @@ func TestWhatTheServerSays(t *testing.T) {
 	}
 	// Nobody places a block into him.
 	feet := [3]int{int(x) + 5, 40, int(z)}
-	g.target, g.brush = target{hit: feet, before: feet, ok: true}, 1
+	g.target, g.brush = aimDown(feet), 1
 	g.player.Pos = [3]float64{x + 2, 40, z}
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
 	if len(g.bodies()) != 2 {
 		t.Fatalf("%d bodies", len(g.bodies()))
 	}
-	if e := g.place(); e.Changed != 0 {
+	if e := g.edit(buildPlace); e.Changed != 0 {
 		t.Error("a block was placed into another player")
 	}
 	g.hear([]proto.Event{proto.Gone{Who: 2}, proto.Gone{Who: 9}})

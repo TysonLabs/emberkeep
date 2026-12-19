@@ -14,6 +14,130 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in the next build
+
+**The Game Guide.** Tab now opens the Game Guide; T does nothing.
+
+- **Open it.** Press Tab on your land, in the training grounds and in
+  your workshop. It opens at the place you are in, marked "Here". Tab,
+  Esc or Close shuts it.
+- **Go places.** Beside your hearth, click Training grounds or Your
+  workshop, then the Go button. Away from the hearth the button is dim
+  and says why. In the grounds or the workshop, use Go home.
+- **Blueprints.** In your workshop, the Guide's Your workshop page has
+  the blueprint slots that were in the T menu.
+- **Free the mouse.** Hold Left Alt to free the mouse and click a slot
+  of the bar. Let go of Alt to go back to aiming.
+- **The prompt.** Above the bar, a Tab key shows with "Guide", or with
+  "Spar" in the gold ring.
+
+## What to try in 0.7.0
+
+**Fighting with the mark** (#284). Play in third person, in fighting
+mode, on your land and in the training grounds.
+
+- **Turn.** Move the mouse to turn the view. No button needs holding.
+  The small mark in the middle of the screen is where you aim.
+- **Swing.** Put the mark on the dummy and click. The swing starts at
+  once, toward the mark.
+- **The full combo.** Keep clicking: swing down, swing up, spin and
+  shield smack, as before.
+- **Shield slam.** Press 1 to aim it where the mark points, then click.
+  Or hold 1 and let go. Right-click or Esc stops the aim, and you can
+  use the slam again at once.
+- **Tab.** Press Tab to free the mouse and click a skill on the bar.
+  Press Tab again to go back to aiming. (After 0.7.0, hold Left Alt
+  instead: see above.)
+
+0.7.0 plays with 0.6.2 players and servers. The controls changed: in
+third-person fighting mode the mouse is locked, and Tab frees it.
+
+## What to try in 0.6.2
+
+**Building in third person** (#280). Press B for build mode, in third
+person.
+
+- **Aim.** Move the mouse to turn the view. The small mark in the middle
+  of the screen is where you build.
+- **Click and hold.** A click places or breaks at once. Hold the button
+  to keep going, 5 times a second.
+- **Watch the preview.** A see-through block shows what will change
+  before you click. Point at a road, or at the spot where you stand: it
+  turns orange, and nothing is built there.
+- **Brush sizes.** Press R to go from 2 (the start) to 4, then 1, then
+  Tiny. Point at the side of a wall: the brush grows out from that side.
+- **Chip.** Hold C to chip. Let go and you break the normal way again.
+- **Feel.** Your hero swings an empty hand, in first person too.
+  Breaking throws little bits, and new blocks pop in. With Reduced motion
+  on, there is no pop.
+- **A slow computer.** Quick taps still count. Tell us if a click is
+  ever missed.
+
+0.6.2 plays with 0.6.1 players and servers. Hosts: update the server too,
+so that big brushes use less network.
+
+## What to try in 0.6.1
+
+**Relaxed rest and run** (#270). Play in third person.
+
+- **Build mode.** Stand still: your hands are empty, your arms hang at
+  your sides, and your hero breathes slowly. Run: your arms swing like a
+  runner's.
+- **Fighting mode.** Stand still: the sword hangs down at your right side
+  and the shield at your left. Run: they swing with you. Swing: the guard
+  comes up for the blow, then goes back down.
+- **Press B** to switch modes. The body should blend, not snap.
+- Damage, reach and hit timing are the same as in 0.6.0.
+
+**Aim after a camera turn** (#271). In third person in fighting mode,
+hold the right mouse button and turn the camera. Let go and move the
+mouse. Your hero looks where the pointer is, not back at the old spot.
+
+**The combo spin** (#274). Run and click for the 1-2-3 combo. On the
+spin at the end, the legs turn with the body.
+
+**The first-person shield** (#275). In first person, look at your shield
+in Ready, Block, a swing, the Shield slam and the combo. Your hand holds
+the back of the shield. No shoulder pokes in at the left edge of the
+screen.
+
+0.6.1 plays with 0.6.0 players and servers.
+
+## What to try in 0.6.0
+
+**The small map** (#165). Go out on your land in fighting mode. A square
+map sits at the top right.
+
+- **North is up.** Walk and turn. Your gold arrow in the middle turns
+  with you, and the map slides under it.
+- **Your hearth** is an orange diamond. Walk far away from it: a mark on
+  the edge of the map points the way home.
+- **Friends** are dots. When they are far away, a mark on the edge points
+  to them.
+- **Hills and walls** show as lighter and darker steps. Build something
+  and look for it on the map.
+- The map hides in build mode, with the menu open and in the training
+  grounds.
+
+**World pictures** (#196). Open the launcher. Each card on Worlds, and
+the CONTINUE card on Home, shows that world from above. Make a new world
+and watch its picture come in. Tell us if a picture does not look like
+your land.
+
+**UI size** (#188). Open Settings. Under GRAPHICS, pick Small, Auto,
+Large or Extra large. The menus and the HUD change size at once. In a
+small window there is no room to grow, so the sizes can look the same.
+Try it in a big window too.
+
+**The menu fade** (#168). Press Esc, then close the menu. It fades out
+quickly. With Reduced motion on, it closes at once. The big panels now
+have gold corners.
+
+**Also:** put your weapon away, or go down in Sparring, before a swing
+lands. The swing stops on every screen, so no hit shows (#246).
+
+0.6.0 plays with 0.5.4 players and servers.
+
 ## What to try in 0.5.4
 
 **The 1-2-3 combo** (#243). Keep clicking the attack button in fighting
@@ -82,8 +206,9 @@ in 0.5.0; only the look changed.
 - **Sword swing.** A diagonal cut: the hips turn first, the chest a beat
   later, and the wrist snaps on the hit. Watch the blade's edge follow
   its path, in first person and in third person.
-- **Shield slam.** Coil, plant, slam, overshoot, settle. In first person
-  your fist should never show through the shield.
+- **Shield slam.** Coil, plant, slam, overshoot, settle. An enemy should
+  never see your fist through the shield's front. In first person you see
+  your hand on its back (since 0.6.1).
 - **Standing still.** Your hero breathes and tilts the sword slowly. Walk,
   run or sprint: the arms swing with the steps instead.
 - **Rolls still work the same.** A roll before the hit stops it, and a
@@ -152,17 +277,18 @@ Sparring needs version 0.5.0 or later (protocol 5), for the game and for
 any server it joins. The screens can also be checked as pictures without
 a server (see "Sparring" in [the UI standards](ui.md)).
 
-- Go to the training grounds: T beside your hearth, then "Go to the
-  training grounds".
-- Walk into the gold ring round the dummy. The prompt says "[T] Spar".
-  Outside the ring it says "[T] Leave", as before.
-- Press T. "Ready to spar?" opens. The first time, Start shows the
+- Go to the training grounds: press Tab beside your hearth, click
+  Training grounds, then "Go to the training grounds".
+- Walk into the gold ring round the dummy. The prompt says "Tab Spar".
+  Outside the ring it says "Tab Guide".
+- Press Tab. The Game Guide opens at Sparring. Click "Ready to spar?":
+  the Guide closes and "Ready to spar?" opens. The first time, Start shows the
   teaching card, and Go! starts wave 1. Later, Start begins wave 1 at
   once, and "How to play" shows the card again. Back to hearth or Esc
   closes it.
 - During the run: check the "Wave N" banners, the wave dots, the
-  clean-dodge counter with its "+1" and "Nice moves!", and that "[T]"
-  shows no prompt and does nothing.
+  clean-dodge counter with its "+1" and "Nice moves!", and that no Tab
+  prompt shows and Tab does not open the Guide.
 - The creatures: Sproutlings hop at you (a circle fills on the ground
   where they will land), and the Cinderhound circles, crouches and lunges
   (a long strip fills). Step out before the shape is full. When stars

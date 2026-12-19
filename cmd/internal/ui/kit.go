@@ -57,6 +57,9 @@ type Kit struct {
 	// hovers says that a kit that only shows still follows the pointer,
 	// so that a part under it looks hovered. Nothing is used by it.
 	hovers bool
+	// frames are the panel frame's picture at each whole number of
+	// pixels it is drawn at, made when first wanted (frame.go).
+	frames [int(MaxScale) + 1]rl.Texture2D
 }
 
 type tip struct {
@@ -98,6 +101,7 @@ func (k *Kit) Unload() {
 	for _, f := range k.faces {
 		rl.UnloadFont(f)
 	}
+	k.unloadFrames()
 }
 
 // Scale gives the UI scale, and SetScale changes it.
@@ -255,6 +259,18 @@ func (k *Kit) outlined(x, y float32, text string, size Size, face Face, c color.
 	k.Label(x, y, text, size, face, c)
 }
 
+// MeasureSpaced gives how wide text is with a room between its letters,
+// in design units, in place of the face's own.
+func (k *Kit) MeasureSpaced(text string, size Size, face Face, spacing float32) float32 {
+	return rl.MeasureTextEx(k.faces[face], text, float32(size)*k.scale, k.px(spacing)).X / k.scale
+}
+
+// LabelSpaced draws one line of text with a room between its letters, in
+// design units, in place of the face's own: a menu's title.
+func (k *Kit) LabelSpaced(x, y float32, text string, size Size, face Face, spacing float32, c color.RGBA) {
+	rl.DrawTextEx(k.faces[face], text, rl.NewVector2(k.px(x), k.px(y)), float32(size)*k.scale, k.px(spacing), c)
+}
+
 // LabelIn draws one line of text in the middle of a box.
 func (k *Kit) LabelIn(r Rect, text string, size Size, face Face, c color.RGBA) {
 	w := k.Measure(text, size, face)
@@ -277,9 +293,26 @@ func (k *Kit) Fill(c color.RGBA) {
 	rl.DrawRectangle(0, 0, int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight()), c)
 }
 
-// Panel draws the body every screen is built on.
+// Panel draws the body every screen is built on: the nine-slice frame,
+// with its gold corners, on a panel large enough for it (Framed), and the
+// plain body and edge on a smaller one. A menu, a question or a Sparring
+// screen is a Panel.
 func (k *Kit) Panel(r Rect) {
 	k.shadow(r)
+	if !k.frame(r) {
+		k.plain(r)
+	}
+}
+
+// PlainPanel draws a panel's body and edge with no frame: a bar or a
+// prompt on the HUD, whose parts sit closer to its edge than the frame's
+// corners reach, and a tooltip.
+func (k *Kit) PlainPanel(r Rect) {
+	k.shadow(r)
+	k.plain(r)
+}
+
+func (k *Kit) plain(r Rect) {
 	k.fill(r, Panel)
 	k.line(r, BorderWidth, Border)
 }
@@ -500,6 +533,13 @@ type Field struct {
 	Allow  func(rune) bool // nil allows every letter the faces have
 	on     bool            // the keyboard is in it
 }
+
+// Typing says whether the keyboard is in the field: keys are then the
+// field's, not the game's.
+func (f *Field) Typing() bool { return f.on }
+
+// Stop takes the keyboard out of the field.
+func (f *Field) Stop() { f.on = false }
 
 // Field draws a field with its label above it, takes what is typed while
 // the keyboard is in it, and reports whether Enter was pressed in it. The
@@ -737,7 +777,7 @@ func (k *Kit) drawTip(t tip) {
 		h += Grid + float32(len(Wrap(t.body, inner, measure)))*float32(Small)*1.35
 	}
 	r := TooltipPlace(t.anchor, width, h, k.W(), k.H())
-	k.Panel(r)
+	k.PlainPanel(r)
 	k.Label(r.X+pad, r.Y+pad, t.title, Body, Strong, Gold)
 	if t.body != "" {
 		k.Lines(r.X+pad, r.Y+pad+float32(Body)*1.35+Grid, inner, t.body, Small, Plain, TextDim)

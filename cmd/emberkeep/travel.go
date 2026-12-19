@@ -14,7 +14,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
-	"github.com/TysonLabs/emberkeep/internal/view"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -27,9 +27,10 @@ import (
 
 // travel is where the game is in going to another world.
 type travel struct {
-	realm    int     // the world the player is in: proto.Land or proto.Grounds
+	realm    int     // the world the player is in: proto.Land, proto.Grounds or proto.Workshop
 	menu     bool    // the hearth's menu is open
 	asked    float64 // seconds since the server was asked; 0 when it was not
+	going    int     // the world asked for, while asked is not 0
 	warned   bool    // the player was told that the answer is taking a while
 	arriving int     // chunks of the new world still to come
 	cleared  bool    // the old world is gone: the scene has to forget it
@@ -61,60 +62,30 @@ func (g *game) atHearth() bool {
 // world the player is leaving.
 func (g *game) busy() bool { return g.at.asked > 0 || g.at.arriving > 0 }
 
-// mayTravel says whether T does anything where the player is.
+// mayTravel says whether the player may go somewhere from where they
+// are: from the training grounds or the workshop, or beside the hearth.
 func (g *game) mayTravel() bool {
-	return !g.busy() && (g.at.realm == proto.Grounds || g.atHearth())
-}
-
-// toggleMenu opens the menu, where there is one, or closes it.
-func (g *game) toggleMenu() {
-	// During a run T has no action, even if its travel menu happened to be
-	// open when another player started the run.
-	if g.at.realm == proto.Grounds && g.spar != nil {
-		return
-	}
-	if g.at.menu {
-		g.closeMenu()
-		return
-	}
-	if g.at.realm == proto.Grounds && !g.busy() {
-		// Sparring (sparscreens.go): T does nothing during a run; in the
-		// ring it opens "Ready to spar?", and closes it again.
-		switch {
-		case g.sparUI.modal == modalReady || g.sparUI.modal == modalTeach:
-			g.sparClose()
-			return
-		case g.inRing():
-			g.sparOpen()
-			return
-		}
-	}
-	if !g.mayTravel() {
-		if g.at.realm == proto.Land && !g.busy() {
-			g.say("Stand beside your hearth to use it")
-		}
-		return
-	}
-	g.at.menu = true
-	g.fight.PutAway()
-	if g.at.realm == proto.Land {
-		g.meet(codex.EnterPlace, "hearth")
-	}
+	return !g.busy() && (g.at.realm == proto.Grounds || g.at.realm == proto.Workshop || g.atHearth())
 }
 
 // closeMenu closes the menu. The click that closed it is not also a blow.
 func (g *game) closeMenu() {
 	g.at.menu = false
+	g.shop.name.Stop()
 	g.settle()
 }
 
 // settle readies play after a menu: the click that closed the menu is not
 // also a blow or a block.
 func (g *game) settle() {
-	g.taps = [2]view.Tap{}
-	g.repeat = 0
+	g.hold = [2]holdRepeat{}
+	g.skillKey = skillKey{}
 	g.changingMode = true
 }
+
+// workshopRise and workshopBack place the camera on arriving in the
+// workshop: above the body and behind it, in blocks.
+const workshopRise, workshopBack = 6, 3
 
 // travel asks the server to take the player to another world.
 func (g *game) travel(to int) {
@@ -128,6 +99,7 @@ func (g *game) travel(to int) {
 	g.reported, g.reportedYaw, g.reportedAim = g.player.Pos, g.turned, aim
 	g.tell(proto.Travel{To: to})
 	g.at.asked = 1e-9
+	g.at.going = to
 	g.closeMenu()
 }
 
@@ -148,13 +120,14 @@ func (g *game) wait(dt float64) {
 // enters takes the server's word that the player is in another world. It
 // reports whether it was one.
 func (g *game) enters(e proto.Entered) bool {
-	if (e.World != proto.Land && e.World != proto.Grounds) || !finite(e.At[0], e.At[1], e.At[2], e.Yaw) ||
+	if (e.World != proto.Land && e.World != proto.Grounds && e.World != proto.Workshop) || !finite(e.At[0], e.At[1], e.At[2], e.Yaw) ||
 		e.Chunks < 0 || e.Chunks > maxArriving {
 		return false
 	}
 	// Everything known of the old world is over.
 	*g.valley = world.World{}
 	g.regrow.Clear()
+	g.pops.Clear() // the new world is meshed whole
 	g.others, g.things = nil, nil
 	g.sclock, g.warnings = serverClock{}, nil     // the clock is learnt again from the new world's events
 	g.thrown = impact.Effects{Surface: g.surface} // what was thrown up stays in the old world
@@ -165,6 +138,7 @@ func (g *game) enters(e proto.Entered) bool {
 		g.stats.backs++
 	}
 	g.at = travel{realm: e.World, arriving: e.Chunks, cleared: true, arrived: e.Chunks == 0}
+	g.entered++
 	g.coming.begin()
 	g.meet(codex.EnterPlace, placeCodex[e.World])
 	if e.World == proto.Grounds {
@@ -183,6 +157,17 @@ func (g *game) enters(e proto.Entered) bool {
 
 	if e.World == proto.Grounds && g.mode == building {
 		g.changeMode() // the grounds are for fighting
+	}
+	if e.World == proto.Workshop {
+		if g.mode == fighting {
+			g.changeMode() // the workshop is for building
+		}
+		// Fly round what is built; F lands the body. The camera starts
+		// above and behind the body, looking down into the room, so the
+		// view is not from inside the player's own head.
+		g.flying = true
+		g.cam.X, g.cam.Y, g.cam.Z = float32(e.At[0]), float32(e.At[1])+workshopRise, float32(e.At[2])-workshopBack
+		g.cam.LookAt(float32(workshop.Min+workshop.Size/2), float32(workshop.Floor), float32(workshop.Min+workshop.Size/2))
 	}
 	return true
 }
@@ -225,9 +210,10 @@ func (s *scene) noLand() {
 	rl.SetShaderValue(s.material.Shader, s.placedN, []float32{math.Float32frombits(0)}, rl.ShaderUniformInt)
 }
 
-// promptWord gives the word beside the T key cap: "Hearth" beside the
-// player's hearth, "Leave" in the training grounds, and "Spar" in the
-// Sparring ring. It is "" where T does nothing, and during a Sparring run,
+// promptWord gives the word beside the Tab key cap: "Spar" in the Sparring
+// ring, and "Guide" beside the player's hearth, in the training grounds and
+// in the workshop, where the Guide is the way on. It is "" elsewhere, and
+// during a Sparring run,
 // where the prompt would cover the ground under the player's feet, where
 // telegraphs show.
 func (g *game) promptWord() string {
@@ -236,10 +222,8 @@ func (g *game) promptWord() string {
 		return ""
 	case g.inRing():
 		return "Spar"
-	case g.at.realm == proto.Grounds:
-		return "Leave"
 	}
-	return "Hearth"
+	return "Guide"
 }
 
 // drawTravel draws what the hearth has to say: the key that opens the
@@ -249,41 +233,26 @@ func (s *scene) drawTravel(g *game) {
 	switch {
 	case g.busy():
 		line := "Going to the training grounds"
-		if g.at.realm == proto.Grounds && g.at.asked > 0 || g.at.realm == proto.Land && g.at.arriving > 0 {
+		switch {
+		case g.at.realm != proto.Land && g.at.asked > 0 || g.at.realm == proto.Land && g.at.arriving > 0:
 			line = "Going home"
+		case g.at.realm == proto.Workshop || g.at.going == proto.Workshop:
+			line = "Going to your workshop"
 		}
 		const h = 9 * ui.Grid
 		wide := k.Measure(line, ui.Body, ui.Strong) + 2*barPad
 		r := ui.Rect{X: (k.W() - wide) / 2, Y: (k.H() - h) / 2, W: wide, H: h}
-		k.Panel(r)
+		k.PlainPanel(r)
 		k.LabelIn(r, line, ui.Body, ui.Strong, ui.Text)
 	case g.at.menu:
-		title, note, button, to := "Hearth", "Your land's fire. More will be done here.", "Go to the training grounds", proto.Grounds
-		if g.at.realm == proto.Grounds {
-			title, note, button, to = "Training grounds", "An arena with a target to practise on.", "Go home", proto.Land
-		}
-		const wide, pad = 360, 5 * ui.Grid
-		tall := float32(pad + 40 + 28 + 2*(ui.ButtonHeight+barGap) + pad)
-		r := ui.Rect{X: (k.W() - wide) / 2, Y: (k.H() - tall) / 2, W: wide, H: tall}
-		k.Fill(ui.Scrim)
-		k.Panel(r)
-		k.Label(r.X+pad, r.Y+pad, title, ui.Heading, ui.Display, ui.Gold)
-		k.Label(r.X+pad, r.Y+pad+36, note, ui.Small, ui.Plain, ui.TextDim)
-		y := r.Y + pad + 40 + 28
-		if k.Button(ui.Rect{X: r.X + pad, Y: y, W: wide - 2*pad, H: ui.ButtonHeight}, button, ui.Primary, true) {
-			g.travel(to)
-		}
-		y += ui.ButtonHeight + barGap
-		if k.Button(ui.Rect{X: r.X + pad, Y: y, W: wide - 2*pad, H: ui.ButtonHeight}, "Close", ui.Quiet, true) {
-			g.closeMenu()
-		}
+		s.drawGuide(g)
 	case g.promptWord() != "":
 		word := g.promptWord()
 		const h = 9 * ui.Grid
-		wide := 36 + k.Measure(word, ui.Body, ui.Strong) + 2*barPad
+		wide := k.KeyCapWidth("Tab") + 8 + k.Measure(word, ui.Body, ui.Strong) + 2*barPad
 		r := ui.PromptAbove(fightBandTop(k.H()), wide, k.W())
-		k.Panel(r)
-		cap := k.KeyCap(r.X+barPad, r.Y+(h-24)/2, "T")
+		k.PlainPanel(r)
+		cap := k.KeyCap(r.X+barPad, r.Y+(h-24)/2, "Tab")
 		k.Label(r.X+barPad+cap+8, r.Y+(h-20)/2, word, ui.Body, ui.Strong, ui.Text)
 	}
 }

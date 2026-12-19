@@ -16,16 +16,27 @@ game design, the architecture decisions, and the roadmap.
   and exit. Use it to check a rendering change. It opens a window briefly.
   Unit tests cannot see shader or texture faults; this can. Add `-x N -z N`
   to start somewhere else, for example `-x 768 -z 768` for the heart's hearth. Add
-  `-third` for the third-person view. Add `-demo` to build a small wall first
-  and show the hotbar: it runs the same edit and re-mesh code as a click. Add
+  `-third` for the third-person view. Add `-size 1920x1080` to take the
+  picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first
+  and show the hotbar and the build preview: it runs the same edit and re-mesh code as a click.
+  With `-demo`, `-brush 1|2|4|8` sets the brush the preview shows (8 is the Tiny brush) and `-point X,Y` (each -1 to 1)
+  aims it at another point of the screen, for example `-point 0,-0.55` with `-third` for a place
+  refused because the character stands there. `-pointer X,Y` (pixels, with `-third`) shows the
+  mouse free, as while Left Alt is held, with the pointer there, for example `-fight -pointer 640,648` for a hovered
+  slot of the fighting bar (#284: third-person fighting mode captures the mouse in play). Add
   `-pose run -orbit 120` (with `-third`) to check the character: `-pose`
-  takes stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread,
+  takes stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread
+  (or the relaxed rest of #270: build idle, build run, fight idle, fight run and the others),
   and `-orbit` turns the camera round the character in degrees. `-model N`
   picks one of the gear sets in `cmd/internal/figure/voxel.go`, and `-boom N` sets
   the camera distance for a closer picture. `-look plain` draws the world without the
   sun, shadows and ground cover (`internal/mesh/light.go`,
   `cmd/emberkeep/props.go`), and `-demo -chips` also knocks pieces out of the
   wall and the ground (`internal/world/part.go`, `internal/mesh/part.go`).
+  `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)
+  draws the Settings pane in another window and UI size. `-menu guide` (with `-demo` to show the HUD)
+  draws the Game Guide (`cmd/emberkeep/guide.go`).
+  Add `-workshop` to start in the player's workshop (with `-demo` to show the build bar and the Game Guide at the workshop, with its blueprint slots).
   Add `-grounds -spar-screen end3` (or `ready`, `teach`, `wave1`, `up`,
   `friend` and others, see "Sparring" in `docs/ui.md`) for a Sparring
   screen, driven by the server's events.

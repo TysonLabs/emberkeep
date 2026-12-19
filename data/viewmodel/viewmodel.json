@@ -30,8 +30,21 @@
     "reduced_growth": 0.1
   },
   "shield_grip": {
-    "out": 7,
-    "up": -5,
-    "side": 0
+    "out": 0,
+    "up": 0,
+    "side": 0,
+    "yaw": 0,
+    "pitch": 0,
+    "roll": 0
+  },
+  "hide_upper_arms": true,
+  "build_hand": {
+    "forward": 0.5,
+    "up": -0.68,
+    "out": 0.95,
+    "yaw": 30,
+    "pitch": -100,
+    "roll": -20,
+    "scale": 0.75
   }
 }

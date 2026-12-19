@@ -178,3 +178,108 @@ func TestTheShieldGripIsReadAndChecked(t *testing.T) {
 		t.Errorf("a grip too far: %v", err)
 	}
 }
+
+// The shield grip's turns (#275) are read, kept to their range and written
+// back; a "shield_grip" written before them, with no turns, turns nothing.
+func TestTheShieldGripTurnsAreReadAndChecked(t *testing.T) {
+	b, _ := data.Viewmodel.ReadFile("viewmodel/viewmodel.json")
+	var f map[string]json.RawMessage
+	if err := json.Unmarshal(b, &f); err != nil {
+		t.Fatal(err)
+	}
+	f["shield_grip"] = json.RawMessage(`{"out": 7, "up": -5, "side": 0}`)
+	old, _ := json.Marshal(f)
+	s, err := Read("viewmodel.json", old)
+	if err != nil || s.ShieldGrip != (Grip{Out: 7, Up: -5}) {
+		t.Fatalf("a grip with no turns: %+v, %v", s.ShieldGrip, err)
+	}
+	s.ShieldGrip = Grip{Out: 1, Yaw: 180, Pitch: -12.5, Roll: 30}
+	again, err := Read("viewmodel.json", Write(s))
+	if err != nil || again.ShieldGrip != s.ShieldGrip {
+		t.Errorf("written and read again: %+v, %v", again.ShieldGrip, err)
+	}
+	for _, c := range []struct {
+		g    Grip
+		says string
+	}{
+		{Grip{Yaw: 181}, "shield_grip.yaw is 181"},
+		{Grip{Pitch: -190}, "shield_grip.pitch is -190"},
+		{Grip{Roll: math.NaN()}, "shield_grip.roll is NaN"},
+	} {
+		s.ShieldGrip = c.g
+		if err := s.check(); err == nil || !strings.Contains(err.Error(), c.says) {
+			t.Errorf("%+v: got %v, want %q", c.g, err, c.says)
+		}
+	}
+	f["shield_grip"] = json.RawMessage(`{"out": 0, "up": 0, "side": 0, "twist": 3}`)
+	bad, _ := json.Marshal(f)
+	if _, err := Read("viewmodel.json", bad); err == nil || !strings.Contains(err.Error(), "twist") {
+		t.Errorf("an unknown grip field: %v", err)
+	}
+}
+
+// "hide_upper_arms" (#275) hides the upper arms when it is left out; false
+// shows them, and it is written back.
+func TestHideUpperArmsIsReadAndWrittenBack(t *testing.T) {
+	b, _ := data.Viewmodel.ReadFile("viewmodel/viewmodel.json")
+	var f map[string]json.RawMessage
+	if err := json.Unmarshal(b, &f); err != nil {
+		t.Fatal(err)
+	}
+	delete(f, "hide_upper_arms")
+	without, _ := json.Marshal(f)
+	s, err := Read("viewmodel.json", without)
+	if err != nil || !s.HideUpperArms {
+		t.Fatalf("left out: %v, %v; want the upper arms hidden", s.HideUpperArms, err)
+	}
+	f["hide_upper_arms"] = json.RawMessage(`false`)
+	shown, _ := json.Marshal(f)
+	if s, err = Read("viewmodel.json", shown); err != nil || s.HideUpperArms {
+		t.Fatalf("false: %v, %v", s.HideUpperArms, err)
+	}
+	if again, err := Read("viewmodel.json", Write(s)); err != nil || again.HideUpperArms {
+		t.Errorf("written and read again: %v, %v", again.HideUpperArms, err)
+	}
+	f["hide_upper_arms"] = json.RawMessage(`"yes"`)
+	bad, _ := json.Marshal(f)
+	if _, err := Read("viewmodel.json", bad); err == nil {
+		t.Error("a word for hide_upper_arms is read")
+	}
+	if s, _ := BuiltIn(); !s.HideUpperArms || s.ShieldGrip.Yaw != 0 {
+		t.Errorf("the shipped file: hide_upper_arms %v, grip %+v", s.HideUpperArms, s.ShieldGrip)
+	}
+}
+
+// "build_hand" (#280) may be left out, getting DefaultBuildHand; when it is
+// there it is read, kept to the same ranges as the arms and written back.
+// ForBuild puts it in the right arm's place and moves nothing else.
+func TestTheBuildHandIsReadAndChecked(t *testing.T) {
+	b, _ := data.Viewmodel.ReadFile("viewmodel/viewmodel.json")
+	var f map[string]json.RawMessage
+	if err := json.Unmarshal(b, &f); err != nil {
+		t.Fatal(err)
+	}
+	shipped, err := Read("viewmodel.json", b)
+	if err != nil || shipped.BuildHand != DefaultBuildHand {
+		t.Fatalf("the shipped build_hand is %+v (%v), want the default %+v", shipped.BuildHand, err, DefaultBuildHand)
+	}
+	delete(f, "build_hand")
+	without, _ := json.Marshal(f)
+	s, err := Read("viewmodel.json", without)
+	if err != nil || s.BuildHand != DefaultBuildHand {
+		t.Fatalf("without a build hand: %+v, %v", s.BuildHand, err)
+	}
+	s.BuildHand.Forward = 0.3
+	again, err := Read("viewmodel.json", Write(s))
+	if err != nil || again.BuildHand != s.BuildHand {
+		t.Errorf("written and read again: %+v, %v", again.BuildHand, err)
+	}
+	built := s.ForBuild()
+	if built.Right != s.BuildHand || built.Left != s.Left || built.Motion != s.Motion || built.HideUpperArms != s.HideUpperArms {
+		t.Errorf("ForBuild moved more than the right arm: %+v", built)
+	}
+	s.BuildHand.Scale = 50
+	if _, err := Read("viewmodel.json", Write(s)); err == nil || !strings.Contains(err.Error(), "build_hand") {
+		t.Errorf("a build hand out of range: %v", err)
+	}
+}

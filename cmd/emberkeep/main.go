@@ -10,11 +10,13 @@ import (
 	"math"
 	"os"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/buildfx"
 	"github.com/TysonLabs/emberkeep/cmd/internal/carving"
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/glow"
@@ -35,14 +37,28 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
 	"github.com/TysonLabs/emberkeep/internal/view"
+	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
-const (
-	windowWidth  = ui.RefWidth // the window at the start; it can be resized
-	windowHeight = ui.RefHeight
+// The window at the start; a player's can be resized. -window (or -size,
+// the same) sets it for a picture.
+var windowWidth, windowHeight int32 = ui.RefWidth, ui.RefHeight
 
+// parseSize reads a window size such as 1920x1080, from the smallest window
+// to 3840 by 2160.
+func parseSize(s string) (w, h int, ok bool) {
+	ws, hs, found := strings.Cut(s, "x")
+	w, errW := strconv.Atoi(ws)
+	h, errH := strconv.Atoi(hs)
+	if !found || errW != nil || errH != nil || w < ui.MinWidth || h < ui.MinHeight || w > 3840 || h > 2160 {
+		return 0, 0, false
+	}
+	return w, h, true
+}
+
+const (
 	flySpeed       = 16.0  // blocks per second (8 m/s) with the fly camera
 	fastMultiplier = 5.0   // while the fast key is held, when flying
 	mouseSpeed     = 0.003 // radians per pixel of mouse movement
@@ -60,9 +76,6 @@ const (
 	// armReach is how far from the eye a block can be and still be broken or
 	// built on, in blocks: 6 m.
 	armReach = 12.0
-	// repeatEvery is the time between edits while a mouse button is held in
-	// first person, in seconds.
-	repeatEvery = 0.22
 
 	// screenshotFrames is how many frames to draw after the last chunk has
 	// loaded before a -screenshot capture, so the picture has settled.
@@ -85,17 +98,19 @@ func main() {
 	// Every body takes the grounded leans of data/movement/fluidity.json
 	// (#235), as a -data folder changes them.
 	pose.LeansFrom(fluidity.TunedLeans)
+	pose.RelaxedFrom(fluidity.TunedRelaxed)
 	seed := flag.Uint("seed", 1, "world seed")
 	screenshot := flag.String("screenshot", "", "draw the start view, save it to this PNG file, and exit")
 	homeX, homeZ := home()
 	startX := flag.Float64("x", homeX, "where to start, in blocks from the west edge of the world (default: beside your hearth)")
-	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the south edge of the world")
+	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the north edge of the world (the top of the small map)")
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
-	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread")
+	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
 	flag.BoolVar(&startInGrounds, "grounds", false, "go to the training grounds as soon as the land is drawn")
+	flag.BoolVar(&startInWorkshop, "workshop", false, "go to the player's workshop as soon as the land is drawn")
 	aim := flag.Int("aim", 0, "with -fight: the skill that is aimed at the start, from 1")
 	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
@@ -104,7 +119,11 @@ func main() {
 	players := flag.Int("players", 1, fmt.Sprintf("how many players' hexagons are placed at the start, from 1 to %d", worldgen.MaxPlayers))
 	bench := flag.Float64("bench", 0, "fly a fixed path for this many seconds once the world has loaded, print how long frames took, and exit")
 	chips := flag.Bool("chips", false, "with -demo: also knock pieces out of the wall and the ground, to check chipping")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges) or Settings (settings)")
+	brushFlag := flag.Int("brush", build.DefaultSize, "with -demo: the brush size the build preview shows, 1, 2 or 4, or 8 for the Tiny brush")
+	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
+	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings) or the Game Guide (guide)")
+	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
 	flag.StringVar(&sparScreen, "spar-screen", "", "with -screenshot -grounds: show a Sparring screen, driven by the server's events: "+sparScreenNames+"; it sets -fight")
@@ -118,6 +137,8 @@ func main() {
 	key := flag.String("key", "", "with -join: the file that holds your player's key (default: player.key in the Emberkeep folder); it is made if it is not there")
 	dataDir := flag.String(devFlag, "", "for design: play the clip files and effect settings in this folder (laid out as the source's data folder), and play them again when they are saved")
 	hideDevFlag()
+	windowFlag := flag.String("window", "", "with -screenshot: the size of the window the picture is taken in, as WxH from 1024x600 to 3840x2160 (default 1280x720), to check the UI at another scale")
+	uiSizeFlag := flag.String("ui-size", "", "with -screenshot: the UI size the picture is drawn at: small, auto, large or extra_large (default auto), as in Settings")
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
 	joinAddr, playerName, joinPassword, keyFile = *join, *name, *password, *key
@@ -171,7 +192,39 @@ func main() {
 		os.Exit(2)
 	}
 	boomLength = *closeUp
+	if *windowFlag != "" {
+		w, h, ok := parseWindow(*windowFlag)
+		if !ok || *screenshot == "" {
+			fmt.Fprintln(os.Stderr, "emberkeep: -window needs -screenshot, and is WxH from 1024x600 to 3840x2160")
+			os.Exit(2)
+		}
+		windowWidth, windowHeight = w, h
+	}
+	if *uiSizeFlag != "" {
+		if _, ok := parseUISize(*uiSizeFlag); !ok || *screenshot == "" {
+			fmt.Fprintln(os.Stderr, "emberkeep: -ui-size needs -screenshot, and is small, auto, large or extra_large")
+			os.Exit(2)
+		}
+		pictureUISize = *uiSizeFlag
+	}
 	chipDemo = *chips
+	if *brushFlag != 1 && *brushFlag != 2 && *brushFlag != 4 && *brushFlag != build.Tiny {
+		fmt.Fprintln(os.Stderr, "emberkeep: -brush must be 1, 2, 4 or 8 (Tiny)")
+		os.Exit(2)
+	}
+	demoBrush = *brushFlag
+	if _, err := fmt.Sscanf(*aimFlag, "%g,%g", &demoAim[0], &demoAim[1]); err != nil || !(math.Abs(demoAim[0]) <= 1 && math.Abs(demoAim[1]) <= 1) {
+		fmt.Fprintln(os.Stderr, "emberkeep: -point must be x,y, each from -1 to 1")
+		os.Exit(2)
+	}
+	if *pointerFlag != "" {
+		var at [2]float32
+		if _, err := fmt.Sscanf(*pointerFlag, "%g,%g", &at[0], &at[1]); err != nil || !(at[0] >= 0 && at[1] >= 0) {
+			fmt.Fprintln(os.Stderr, "emberkeep: -pointer must be x,y, in pixels")
+			os.Exit(2)
+		}
+		freePointer = &at
+	}
 	showPlot = *plotFlag
 	if *players < 1 || *players > worldgen.MaxPlayers {
 		fmt.Fprintf(os.Stderr, "emberkeep: -players must be from 1 to %d\n", worldgen.MaxPlayers)
@@ -183,6 +236,14 @@ func main() {
 		os.Exit(2)
 	}
 	benchSeconds = *bench
+	if *shotSize != "" {
+		w, h, ok := parseSize(*shotSize)
+		if !ok || *screenshot == "" {
+			fmt.Fprintf(os.Stderr, "emberkeep: -size needs -screenshot, and is a width and a height from %dx%d to 3840x2160, as 1920x1080\n", ui.MinWidth, ui.MinHeight)
+			os.Exit(2)
+		}
+		windowWidth, windowHeight = int32(w), int32(h)
+	}
 	if _, known := pose.Motions[*strike]; (!known && *strike != "") || math.IsNaN(*orbit) || math.IsInf(*orbit, 0) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -pose must be a pose that -help lists, and -orbit a number")
 		os.Exit(2)
@@ -271,9 +332,6 @@ type game struct {
 	keepAt   string
 
 	third bool // on foot: look from behind the player, not through their eyes
-	// swing is how far the third-person camera has been turned away from
-	// straight behind the character, in radians. Positive is to the right.
-	swing float64
 
 	clock    physics.Clock
 	from, to [3]float64 // the eye before and after the latest tick
@@ -296,23 +354,36 @@ type game struct {
 	sun   float32 // how much of the sun reaches the character, smoothed
 	model int     // which of the character designs is shown
 
+	// hand is first person's empty hand in Build Mode (#280): an animator
+	// of its own that stands still, so only the swing moves it. pops are
+	// the placed blocks popping in, and builds counts the breaks, for the
+	// seeds of their bits.
+	hand   pose.Animator
+	pops   buildfx.Pops
+	builds uint32
+
 	mode    mode           // what the hands are for: building or fighting
 	fight   combat.Fighter // the weapon, the skill that is aimed, and the waits
 	said    string         // a line for the player, and how long it still shows
 	saidFor float64
 	things  map[int]*seen // what the server has said is in the world besides players
-	// sclock is the offset from the server's clock (protocol 4), warnings
-	// the ground telegraphs of creatures' attacks, and wall this game's
-	// clock in seconds: nil for wallClock, set by a test.
+	// sclock is the one offset from the server's clock (protocol 4), for
+	// the creatures and the Sparring screens alike (#185), fed by every
+	// stamped event; warnings the ground telegraphs of creatures' attacks;
+	// and wall this game's clock in seconds: nil for wallClock, set by a
+	// test or held still by -spar-screen.
 	sclock   serverClock
 	warnings []warning
 	wall     func() float64
 	at       travel  // which world the player is in, and the way to another
 	coming   arrival // the fade from black on coming into a world
+	// entered counts the worlds the player has come into, so the small
+	// map starts again in each.
+	entered int
 
 	slot int // the chosen hotbar slot
-	// onSlot is 1 + the slot of the bar in use the pointer was on when the
-	// last press began, or 0 for none. A click there picks the slot (or
+	// onSlot is 1 + the slot of the bar in use the free pointer was on when
+	// the last press began, or 0 for none. A click there picks the slot (or
 	// aims its skill) and does nothing in the world. See issue #81.
 	onSlot int
 	// refused is a press of a waiting skill being shown. See issue #83.
@@ -322,15 +393,28 @@ type game struct {
 	// the Sparring screen that is open.
 	spar   *sparring
 	sparUI sparUI
-	brush  int         // the brush size, in blocks
-	target target      // what the player is aiming at
-	taps   [2]view.Tap // clicks of the left and right buttons, in third person
-	repeat float64     // seconds until a held button edits again, in first person
+	brush  int // the brush size, in blocks, or build.Tiny or build.Blueprint
+	// blueprints are the player's saved builds, by slot, as the server
+	// said; chosenPlan is the chosen slot, and turn its quarter turns.
+	blueprints       [build.Slots]*build.Shape
+	blueprintNames   [build.Slots]string
+	chosenPlan, turn int
+	shop             shop   // the workshop menu's blueprints
+	guide            guide  // the Game Guide's state (guide.go)
+	target           target // what the player is aiming at
+	// skillKey is the skill key held since it aimed its skill: letting it
+	// go after a hold fires the skill (fight.go, #284).
+	skillKey skillKey
+	// hold repeats a held button's edits in build mode, for the left and
+	// right buttons (buildinput.go).
+	hold [2]holdRepeat
+	// clicks says which of the left and right buttons went down since the
+	// last frame, also when one came up again before the frame was drawn.
+	clicks [2]bool
 	// changingMode is set until both mouse buttons have been released after
 	// a mode change, so one press cannot act in both modes.
 	changingMode bool
-	mouse        [2]float64 // this frame's mouse movement while captured, in pixels
-	chip         bool       // the left button knocks pieces off and does not break whole blocks
+	chip         bool // C is held: the left button knocks pieces off and does not break whole blocks
 
 	// The line of the last aim: from the camera, through the reticule or
 	// the cursor.
@@ -348,8 +432,19 @@ type game struct {
 // target is the block being aimed at, and the empty cell in front of it.
 type target struct {
 	hit, before [3]int
-	ok          bool
+	ok          bool // the block is within reach
+	// far: a block is aimed at, a little out of reach. Its preview shows the
+	// edit would be refused, and nothing is edited.
+	far  bool
+	face build.Face // the face of the block aimed at, and where on it
+	// With the Tiny brush, the small cube aimed at and the one just before
+	// it, where a place puts a new one. hit and before are their blocks.
+	tiny         bool
+	piece, ahead build.Piece
 }
+
+// aimed reports whether a block is aimed at, in reach or a little out of it.
+func (t target) aimed() bool { return t.ok || t.far }
 
 // newGame stands the player on the ground at the column (x, z), or the
 // nearest one inside the world, facing the lake and the peak beyond it.
@@ -371,8 +466,16 @@ var me = 1
 // as the land is drawn.
 var startInGrounds bool
 
-// may says which blocks this player may change.
+// startInWorkshop is the -workshop flag: go to the player's workshop as
+// soon as the land is drawn.
+var startInWorkshop bool
+
+// may says which blocks this player may change: on the land, their own;
+// in their workshop, the room to build.
 func (g *game) may(x, y, z int) bool {
+	if g.at.realm == proto.Workshop {
+		return workshop.Inside(x, y, z)
+	}
 	return g.at.realm == proto.Land && g.land.MayEdit(me, x, y, z)
 }
 
@@ -420,7 +523,7 @@ func (g *game) toggleFlying() {
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
 	g.clock = physics.Clock{}
-	g.facing, g.swing, g.turned, g.bodyAim = g.cam.Yaw, 0, float64(g.cam.Yaw), float64(g.cam.Yaw)
+	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
 }
 
 // changeLand adopts a new layout after it has rewritten the world. Ground
@@ -440,7 +543,7 @@ func (g *game) changeLand(next worldgen.Land) {
 // turns to face the way the camera looks.
 func (g *game) toggleThird() {
 	g.third = !g.third
-	g.facing, g.swing, g.turned, g.bodyAim = g.cam.Yaw, 0, float64(g.cam.Yaw), float64(g.cam.Yaw)
+	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
 }
 
 // aim puts the camera where this frame is seen from. On foot that is the
@@ -465,11 +568,15 @@ func (g *game) aim() {
 }
 
 // viewmodel returns the player's own arms to draw in first person, seen
-// from a camera, or nil. They show while the weapon is out: fighting mode
-// is the one the first-person arms are designed for (#124).
+// from a camera, or nil. In fighting mode they are both arms with the
+// weapon and the shield (#124); in Build Mode the empty right hand alone,
+// which swings on each place and break (#280).
 func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
-	if g.flying || g.third || g.mode != fighting {
+	if g.flying || g.third {
 		return nil
+	}
+	if g.mode != fighting {
+		return g.buildHand(cam) // the empty hand (#280)
 	}
 	main, off := arms(&models[g.model])
 	// Reduced motion: a smaller travel, no sway, a smaller bob (#124, 3.5).
@@ -508,12 +615,7 @@ func (g *game) ownBody() *figure.Figure {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
-	// A character that builds holds what its gear set came with. One that
-	// fights holds the sword and the shield.
-	main, off := models[g.model].Weapon, models[g.model].Shield
-	if g.mode == fighting {
-		main, off = arms(&models[g.model])
-	}
+	main, off := held(&models[g.model], g.mode == fighting)
 	return &figure.Figure{
 		Model: &models[g.model],
 		X:     float32(g.eye[0]),
@@ -543,41 +645,53 @@ func (g *game) lightFigure(dt float32) {
 	g.sun += (share - g.sun) * min(1, sunFollow*dt)
 }
 
-// update applies one frame of keyboard and mouse input.
 // wantsMouse reports whether the cursor should be hidden and the mouse turn
-// the view. In third person that is while a mouse button is held. Otherwise
-// it is the player's choice, toggled with a key.
-func (g *game) wantsMouse(toggled bool) bool {
+// the view: not while Left Alt is held (freeing the pointer, to click the
+// bar), not when -pointer started the game with it free (toggled false),
+// and never with a menu open. Build mode (#280) and fighting mode (#284)
+// aim from the middle of the screen in third person too, so the mouse is
+// captured there as in first person.
+func (g *game) wantsMouse(toggled, altHeld bool) bool {
 	if g.inMenu() {
 		return false // a menu is used with the pointer
 	}
-	if g.third && !g.flying {
-		return g.controls().MouseCaptured
-	}
-	return toggled
+	return toggled && !altHeld
 }
 
 // controlHelp is the first line of the debug help for the current view.
 func (g *game) controlHelp() string {
 	if g.flying {
-		return "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Tab free the mouse   Esc menu"
+		return "WASD fly   Space/Shift up/down   Ctrl fast   F walk   Hold Alt free the mouse   Tab guide   Esc menu"
 	}
 	if g.third {
-		return "Esc menu   Hold right mouse turn   Hold left mouse look round   Both run (fighting: right held, left click attacks)   W S walk   A D turn   Q E sidestep   Space jump   Ctrl sprint   Shift roll   V first person   F fly"
+		if g.mode == building {
+			return "Mouse turn   Left break   Right place   Hold C chip   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
+		}
+		return "Mouse turn   Left attack   1-8 aim a skill   Right or Esc cancel it   WASD walk   Space jump   Ctrl sprint   Shift roll   V first person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
 	}
-	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Tab free the mouse   Esc menu"
+	return "WASD walk   Space jump or swim up   Ctrl sprint   Shift roll   V third person   F fly   Hold Alt free the mouse   Tab guide   Esc menu"
 }
 
-// controls reads the third-person steering for this frame.
-func (g *game) controls() view.Steering {
-	return view.Steer(view.Controls{
-		Forward:     float64(axis(rl.KeyW, rl.KeyS)),
-		Turn:        float64(axis(rl.KeyD, rl.KeyA)),
-		Strafe:      float64(axis(rl.KeyE, rl.KeyQ)),
-		LeftButton:  rl.IsMouseButtonDown(rl.MouseButtonLeft),
-		RightButton: rl.IsMouseButtonDown(rl.MouseButtonRight),
-		LeftAttacks: g.mode == fighting,
-	})
+// controls reads the third-person steering for this frame. captured says
+// the mouse turns the view.
+func (g *game) controls(captured bool) view.Steering {
+	c := view.Controls{
+		Forward: float64(axis(rl.KeyW, rl.KeyS)),
+		Turn:    float64(axis(rl.KeyD, rl.KeyA)),
+		Strafe:  float64(axis(rl.KeyE, rl.KeyQ)),
+	}
+	return view.Steer(lockedSteering(c, captured))
+}
+
+// lockedSteering gives the controls as third person reads them in both
+// modes: build mode since #280, fighting mode since #284. The buttons
+// break and place, or attack and cancel, so they steer nothing. While the
+// mouse is captured it turns the character and the camera together: the
+// character faces where the player aims, and A and D step to the side.
+// With the mouse free, A and D turn.
+func lockedSteering(c view.Controls, captured bool) view.Controls {
+	c.LeftButton, c.RightButton = false, captured
+	return c
 }
 
 // axis is 1 while the positive key is held, -1 for the negative key, and 0
@@ -604,14 +718,10 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	// Work is paused while the land loads, but a button released during that
 	// pause must still end the hold-off created by a mode change.
 	g.modeButtons(rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight))
-	var turn float32 // this frame's mouse turn, in radians
-	g.mouse = [2]float64{}
 	if captured {
 		d := rl.GetMouseDelta()
 		d.X, d.Y = view.MouseDelta(wasCaptured, d.X, d.Y)
-		g.mouse = [2]float64{float64(d.X), float64(d.Y)}
-		turn = d.X * mouseSpeed
-		g.cam.Look(turn, -d.Y*mouseSpeed)
+		g.cam.Look(d.X*mouseSpeed, -d.Y*mouseSpeed)
 	}
 	forward, right := axis(rl.KeyW, rl.KeyS), axis(rl.KeyD, rl.KeyA)
 	fast := rl.IsKeyDown(rl.KeyLeftControl)
@@ -628,27 +738,17 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	}
 
 	if g.third {
-		st := g.controls()
+		st := g.controls(captured)
 		forward, right = float32(st.Forward), float32(st.Right)
-		g.aiml.camera = st.MouseTurnsCharacter // the aim follows the camera
-		switch {
-		case st.MouseTurnsCharacter:
-			// The character faces where the camera looks, at once.
-			g.swing = 0
-		case captured:
-			// Only the camera turned: it swings round the character.
-			g.swing = view.Wrap(g.swing + float64(turn))
-		}
-		// The turn keys turn the character and the camera together. The
-		// camera keeps whatever swing it was given: it never moves back
-		// behind the character by itself.
+		// The mouse, while it is captured, and the turn keys, while it is
+		// free, turn the character and the camera together (#280, #284):
+		// the camera stays straight behind the character.
 		g.cam.Look(float32(st.KeyTurn)*keyTurnSpeed*dt, 0)
-	} else {
-		g.swing = 0
+		g.aimFromCamera() // the aim is the camera's way (#284)
 	}
 	g.moveCancel([2]float64{float64(forward), float64(right)})
-	turnedBy := g.cam.Yaw - float32(g.swing) - g.facing
-	g.facing = g.cam.Yaw - float32(g.swing)
+	turnedBy := g.cam.Yaw - g.facing
+	g.facing = g.cam.Yaw
 
 	// The body moves in fixed ticks. The view is drawn part of the way
 	// between the last two, so it is smooth at any frame rate.
@@ -768,7 +868,8 @@ func (g *game) animate(dt float64) {
 		Swim:    g.player.Swimming,
 		Roll:    g.player.Rolling(),
 		Ready:   g.mode == fighting, // the weapon is out: the body takes the Ready stance
-		Facing:  g.turned,           // a turn where it stands keeps the feet planted
+		Rest:    g.rest(),
+		Facing:  g.turned, // a turn where it stands keeps the feet planted
 		// The leans follow the body's own change of speed (#235).
 		Accel:      [2]float64{g.accel[0]*cos + g.accel[1]*sin, -g.accel[0]*sin + g.accel[1]*cos},
 		AccelKnown: true,
@@ -790,6 +891,7 @@ func (g *game) animate(dt float64) {
 	}
 	act, _, _, was := g.anim.Acting()
 	g.anim.Advance(in, g.impact.Pass(dt))
+	g.advanceHand(dt)
 	if now, _, _, at := g.anim.Acting(); act != nil && now != nil && act.Reach > 0 && was < g.blowHit && at >= g.blowHit &&
 		g.mode == fighting && !g.flying && !g.anim.Tucked() {
 		switch {
@@ -843,19 +945,40 @@ func (g *game) lookAt(x, y, aspect float64) target {
 	// than the arm. Reach is checked from the eye below.
 	g.rayFrom, g.rayDir = from, dir
 	var t target
-	t.hit, t.before, t.ok = view.Pick(g.valley, from, dir, armReach+boom+boomLift)
-	t.ok = t.ok && view.Near(g.origin(), t.hit, armReach)
+	var at [3]float64
+	var found bool
+	// The line begins at the camera. In third person that can be a boom
+	// behind and above the eye, and the orange preview extends farShown past
+	// the arm's reach from the eye.
+	length := armReach + farShown + boomLength + boomLift
+	if g.brush == build.Tiny && g.mode != fighting && !g.chip {
+		// The Tiny brush aims at small cubes, not blocks: a block with a
+		// few pieces is aimed through where it is empty.
+		t.piece, t.ahead, found = build.PickPiece(g.valley, from, dir, length)
+		if !found {
+			return target{}
+		}
+		t.tiny, t.hit, t.before = true, t.piece.Cell, t.ahead.Cell
+		t.ok = view.Near(g.origin(), t.hit, armReach)
+		t.far = !t.ok && view.Near(g.origin(), t.hit, armReach+farShown)
+		return t
+	}
+	t.hit, t.before, at, found = view.PickPoint(g.valley, from, dir, length)
+	if !found {
+		return target{}
+	}
+	t.face = build.Face{Hit: t.hit, At: at}
+	for a := range t.face.Normal {
+		t.face.Normal[a] = t.before[a] - t.hit[a]
+	}
+	t.ok = view.Near(g.origin(), t.hit, armReach)
+	t.far = !t.ok && view.Near(g.origin(), t.hit, armReach+farShown)
 	return t
 }
 
-// aimAtPointer aims at what is under the cursor, given in pixels on a screen
-// of a size. It is also called just before the cursor is hidden, so a click
-// acts on where the press began, also when the mouse moved since the last
-// frame.
-func (g *game) aimAtPointer(x, y, width, height float64) {
-	g.target = g.lookAt(x/width*2-1, 1-y/height*2, width/height)
-	g.aimAtGround() // the aim of fighting mode (#235)
-}
+// farShown is how far past reach an aimed block still shows its preview,
+// in danger orange, in blocks: 2 m.
+const farShown = 4.0
 
 // body is the space the player's body fills, which nothing may be built in.
 func (g *game) body() build.Box {
@@ -864,15 +987,6 @@ func (g *game) body() build.Box {
 		Min: [3]float64{p[0] - physics.HalfWidth, p[1], p[2] - physics.HalfWidth},
 		Max: [3]float64{p[0] + physics.HalfWidth, p[1] + physics.Height, p[2] + physics.HalfWidth},
 	}
-}
-
-// dig breaks the group of blocks aimed at. place fills the group in front of
-// it with the chosen block. Both report the chunks to draw again.
-func (g *game) dig() build.Edit {
-	if !g.reachable() {
-		return build.Edit{}
-	}
-	return build.BreakIf(g.valley, g.target.hit, g.brush, g.may)
 }
 
 // chipRadius is the size of the piece one chip knocks out, in blocks.
@@ -904,65 +1018,54 @@ func (g *game) reachable() bool {
 	return g.target.ok && view.Near(g.origin(), g.target.hit, armReach)
 }
 
-func (g *game) place() build.Edit {
-	if !g.reachable() {
-		return build.Edit{}
-	}
-	return build.PlaceIf(g.valley, g.target.before, g.brush, build.Palette[g.slot], g.may, g.bodies()...)
-}
-
 // work is one frame of building: the hotbar keys, then the mouse. It must
 // run after the camera is in place, and only once every chunk has loaded,
 // because the loading workers read the world.
 //
-// In first person and when flying, the middle of the screen aims, and a held
-// button repeats. In third person the free cursor aims and a click acts: a
-// drag turns the view, so it must not also dig.
+// In build mode the middle of the screen aims, in every view, while the
+// mouse is captured (#280). A press acts at once, and a held button acts
+// again every buildRepeat. With the mouse free nothing in the world is
+// aimed at; in third person a left press on a slot of the build bar picks
+// that block.
 func (g *game) work(sc *scene, captured bool, dt float32) {
 	if g.mode == fighting {
-		g.fightWork(captured, dt)
+		g.fightWork(sc, captured, dt)
 		return
+	}
+	// With the Blueprint brush the bar holds blueprints, and the keys and
+	// the wheel choose one of them.
+	slot := &g.slot
+	if g.brush == build.Blueprint {
+		slot = &g.chosenPlan
 	}
 	for i := range build.Palette {
 		if rl.IsKeyPressed(int32(rl.KeyOne + i)) {
-			g.slot = i
+			*slot = i
 		}
 	}
 	if wheel := rl.GetMouseWheelMove(); wheel > 0 {
-		g.slot = build.Turn(g.slot, -1)
+		*slot = build.Turn(*slot, -1)
 	} else if wheel < 0 {
-		g.slot = build.Turn(g.slot, 1)
+		*slot = build.Turn(*slot, 1)
 	}
 	if rl.IsKeyPressed(rl.KeyR) { // B changes the mode
 		g.brush = build.NextSize(g.brush)
 	}
-	if rl.IsKeyPressed(rl.KeyC) {
-		g.chip = !g.chip
+	if rl.IsKeyPressed(rl.KeyG) && g.brush == build.Blueprint {
+		g.turn = (g.turn + 1) % 4
 	}
+	g.chip = rl.IsKeyDown(rl.KeyC) // chipping lasts while C is held (#280)
 
-	left, right := rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)
-	left, right = g.modeButtons(left, right)
-	var dig, place bool
-	if g.third && !g.flying {
-		// The clicks act on what the cursor aimed at before the press hid it.
-		dig = g.taps[0].Update(left, right, g.mouse[0], g.mouse[1], float64(dt))
-		place = g.taps[1].Update(right, left, g.mouse[0], g.mouse[1], float64(dt))
-		g.repeat = 0
-		dig, place = g.barClick(dig, place)
-	} else {
-		g.taps = [2]view.Tap{}
-		g.target = target{}
-		if captured {
-			g.target = g.look(0, 0)
+	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
+	dig, place := g.buildButtons(captured, g.clicks, down, float64(dt))
+	if g.pointerFree(captured) && g.clicks[0] {
+		if under := sc.slotUnder(rl.GetMousePosition(), building, 0); under >= 0 {
+			*slot = under
 		}
-		g.repeat -= float64(dt)
-		switch {
-		case !captured || left == right: // neither button, or both
-			g.repeat = 0
-		case g.repeat <= 0:
-			dig, place = left, right
-			g.repeat = repeatEvery
-		}
+	}
+	g.target = target{}
+	if captured {
+		g.target = g.look(0, 0)
 	}
 
 	// The game's own copy of the world is changed at once. If that changed
@@ -972,61 +1075,184 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		sc.settle()
 	}
 	var e build.Edit
-	var ask proto.Request
 	switch {
 	case dig && g.chip:
-		ask = proto.Chip{From: g.rayFrom, Dir: g.rayDir, Reach: g.chipReach(), Radius: chipRadius}
-		e = g.chipAway()
-	case dig:
-		ask = proto.Break{Cell: g.target.hit, Size: g.brush}
-		e = g.dig()
-	case place:
-		ask = proto.Place{Cell: g.target.before, Size: g.brush, Block: build.Palette[g.slot]}
-		e = g.place()
-	}
-	if e.Changed > 0 {
-		g.tell(ask)
-		switch ask.(type) {
-		case proto.Place:
-			g.stats.placed++
-			g.meet(codex.PlaceBlock, build.Palette[g.slot].String())
-		case proto.Break:
-			g.stats.broken++
-		case proto.Chip:
+		if e = g.chipAway(); e.Changed > 0 {
+			g.tell(proto.Chip{From: g.rayFrom, Dir: g.rayDir, Reach: g.chipReach(), Radius: chipRadius})
 			g.stats.chipped++
 		}
-	}
-	sc.remesh(g.valley, e.Chunks)
-
-	if g.third && !g.flying {
-		switch {
-		case !captured && sc.slotUnder(rl.GetMousePosition(), building, 0) >= 0:
-			g.target = target{} // the pointer is on the bar, not the world
-		case !captured:
-			m := rl.GetMousePosition()
-			g.aimAtPointer(float64(m.X), float64(m.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()))
-		case e.Changed > 0:
-			g.target = target{} // what was aimed at has changed
+	case g.brush == build.Blueprint && !g.chip:
+		if place {
+			e = g.stamp()
 		}
-	} else if e.Changed > 0 {
-		g.target = g.look(0, 0)
+	case (dig || place) && g.target.tiny:
+		kind := buildPlace
+		if dig {
+			kind = buildBreak
+		}
+		e = g.pieceEdit(kind)
+	case dig:
+		e = g.edit(buildBreak)
+	case place:
+		e = g.edit(buildPlace)
+	}
+	// edit calls buildFeedback before this remesh: a place's pop holds the
+	// chunks back.
+	sc.remesh(g.valley, e.Chunks)
+	if e.Changed > 0 {
+		g.target = g.look(0, 0) // what was aimed at has changed
 	}
 }
 
-// mark returns the frame to draw round what is aimed at, or nil. In third
-// person it goes while a button is held, once the press is no longer a
-// click, because the cursor is hidden and the view is turning.
-func (g *game) mark(captured bool) *outline {
-	if !g.target.ok || g.mode == fighting {
-		return nil
+// buildButtons turns a frame of the mouse buttons into edits: whether to
+// break (or chip) and whether to place. press says which buttons went down
+// since the last frame, down which are down now. A press acts at once,
+// also one released again within the frame; a held button acts again
+// every buildRepeat. While both are held neither repeats. Nothing acts
+// with the mouse free, and a press held across a mode change or a menu
+// never acts (modeButtons).
+func (g *game) buildButtons(captured bool, press, down [2]bool, dt float64) (dig, place bool) {
+	changing := g.changingMode
+	down[0], down[1] = g.modeButtons(down[0], down[1])
+	if changing || !captured {
+		g.hold = [2]holdRepeat{}
+		return false, false
 	}
-	if g.third && !g.flying && captured {
-		return nil
+	both := down[0] && down[1]
+	if both {
+		// A chord pauses repeats without forgetting either held button. A
+		// button newly pressed into the chord still acts at once; when one is
+		// released, the other can carry on repeating without another press.
+		return g.hold[0].step(press[0], true, 0), g.hold[1].step(press[1], true, 0)
 	}
-	if g.chip {
-		return nil // a chip is not a whole block: there is no frame for it
+	dig = g.hold[0].step(press[0], down[0], dt)
+	place = g.hold[1].step(press[1], down[1], dt)
+	return dig, place
+}
+
+// plan works out the edit of a kind at the target with the brush in use:
+// the cells it will change, and the lowest corner of its cube. The preview
+// and the edit both use it, so what is shown is what changes. ok is false
+// when no block is aimed at.
+func (g *game) plan(kind buildEdit) (p build.Plan, lo [3]int, ok bool) {
+	if !g.target.aimed() {
+		return p, lo, false
 	}
-	return &outline{min: build.Group(g.target.hit, g.brush), size: g.brush}
+	if kind == buildPlace {
+		if lo, ok = build.PlaceCorner(g.target.face, g.brush); !ok {
+			return p, lo, false
+		}
+		return build.PlanPlace(g.valley, lo, g.brush, build.Palette[g.slot], g.may, g.bodies()...), lo, true
+	}
+	if lo, ok = build.BreakCorner(g.target.face, g.brush); !ok {
+		return p, lo, false
+	}
+	return build.PlanBreak(g.valley, lo, g.brush, g.may), lo, true
+}
+
+// stamp places a copy of the chosen blueprint where the aim is, turned as
+// chosen, in the game's own copy of the world, and asks the server for the
+// same.
+func (g *game) stamp() build.Edit {
+	shape := g.blueprints[g.chosenPlan]
+	if shape == nil {
+		g.say(fmt.Sprintf("Blueprint %d is empty: save one in your workshop", g.chosenPlan+1))
+		return build.Edit{}
+	}
+	if !g.target.aimed() || !g.reachable() {
+		return build.Edit{}
+	}
+	at := g.target.before
+	e := build.Stamp(g.valley, shape, at, g.turn, g.may, g.bodies()...)
+	if e.Changed > 0 {
+		g.tell(proto.Stamp{Slot: g.chosenPlan, At: at, Turn: g.turn})
+		g.stats.placed++
+		g.buildSwing()
+	}
+	return e
+}
+
+// pieceEdit adds or takes one small cube with the Tiny brush, in the game's
+// own copy of the world, and asks the server for the same.
+func (g *game) pieceEdit(kind buildEdit) build.Edit {
+	if !g.target.tiny || !g.reachable() {
+		return build.Edit{}
+	}
+	var e build.Edit
+	if kind == buildPlace {
+		block, p := build.Palette[g.slot], g.target.ahead
+		if e = build.PlacePieceIf(g.valley, p, block, g.may, g.bodies()...); e.Changed > 0 {
+			g.tell(proto.PlacePiece{Cell: p.Cell, Sub: p.Sub, Block: block})
+			g.stats.placed++
+			g.meet(codex.PlaceBlock, block.String())
+		}
+	} else {
+		p := g.target.piece
+		if e = build.BreakPieceIf(g.valley, p, g.may); e.Changed > 0 {
+			g.tell(proto.BreakPiece{Cell: p.Cell, Sub: p.Sub})
+			g.stats.broken++
+		}
+	}
+	if e.Changed > 0 {
+		g.buildSwing() // no pop and no bits: a piece is too small to show them
+	}
+	return e
+}
+
+// edit breaks or places at the target with the brush in use, if it is in
+// reach, in the game's own copy of the world, and asks the server for the
+// same. The server edits only cubes on the grid of their size, so the
+// brush is asked for as those cubes (build.Cubes), each that holds a cell
+// that changed. It reports the chunks to draw again.
+func (g *game) edit(kind buildEdit) build.Edit {
+	p, lo, ok := g.plan(kind)
+	if !ok || !g.reachable() || !p.Changes() {
+		return build.Edit{}
+	}
+	block, put := build.Palette[g.slot], build.Palette[g.slot]
+	if kind == buildBreak {
+		block, put = g.valley.At(g.target.hit[0], g.target.hit[1], g.target.hit[2]), world.Air
+	}
+	e := p.Do(g.valley, put)
+	if e.Changed == 0 {
+		return e
+	}
+	changed := make(map[[3]int]bool, len(p.Cells))
+	for _, c := range p.Cells {
+		changed[c] = true
+	}
+	for _, c := range build.Cubes(lo, g.brush) {
+		if !holdsAny(c, changed) {
+			continue
+		}
+		if kind == buildPlace {
+			g.tell(proto.Place{Cell: c.Cell, Size: c.Size, Block: block})
+		} else {
+			g.tell(proto.Break{Cell: c.Cell, Size: c.Size})
+		}
+	}
+	if kind == buildPlace {
+		g.stats.placed++
+		g.meet(codex.PlaceBlock, block.String())
+	} else {
+		g.stats.broken++
+	}
+	g.buildFeedback(kind, p.Cells, block)
+	return e
+}
+
+// holdsAny reports whether a cube holds any of a set of cells.
+func holdsAny(c build.Cube, cells map[[3]int]bool) bool {
+	for y := c.Cell[1]; y < c.Cell[1]+c.Size; y++ {
+		for z := c.Cell[2]; z < c.Cell[2]+c.Size; z++ {
+			for x := c.Cell[0]; x < c.Cell[0]+c.Size; x++ {
+				if cells[[3]int{x, y, z}] {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // showcase builds a small wall with a window in front of the player. It is
@@ -1072,6 +1298,29 @@ func (g *game) showcase(sc *scene) {
 			}
 		}
 	}
+	if demoBrush == build.Tiny {
+		// A heart of small cubes floats in front of the wall, a block up,
+		// 2 blocks across, facing the player: it checks the Tiny brush.
+		for v := 0; v < 2*world.Parts; v++ {
+			for u := 0; u < 2*world.Parts; u++ {
+				hx := (float64(u)+0.5)/world.Parts - 1
+				hy := 1.2 * ((float64(v)+0.5)/world.Parts - 0.9)
+				if q := hx*hx + hy*hy - 1; q*q*q-hx*hx*hy*hy*hy > 0 {
+					continue
+				}
+				off := (float64(u) + 0.5 - world.Parts) / world.Parts
+				at := [3]float64{feet[0] + ax*5 - az*off, feet[1] + 1 + (float64(v)+0.5)/world.Parts, feet[2] + az*5 + ax*off}
+				var p build.Piece
+				for a := range at {
+					s := int(math.Floor(at[a] * world.Parts))
+					p.Cell[a] = int(math.Floor(float64(s) / world.Parts))
+					p.Sub[a] = s - p.Cell[a]*world.Parts
+				}
+				chunks = append(chunks, build.PlacePieceIf(g.valley, p, world.Planks, nil).Chunks...)
+				tell(proto.PlacePiece{Cell: p.Cell, Sub: p.Sub, Block: world.Planks})
+			}
+		}
+	}
 	if chipDemo {
 		// Knock pieces out of the wall and the ground, along lines from
 		// the eye through places on the screen.
@@ -1086,7 +1335,8 @@ func (g *game) showcase(sc *scene) {
 		}
 	}
 	sc.remesh(g.valley, chunks)
-	g.target = g.look(0, 0)
+	g.brush = demoBrush
+	g.target = g.look(demoAim[0], demoAim[1])
 }
 
 // showDebug is whether the debug text shows: the keys, the frame rate,
@@ -1102,6 +1352,22 @@ var slamDemo bool
 
 // sparDemo is the -sparring flag: the picture shows the Sparring HUD.
 var sparDemo bool
+
+// pictureUISize is the -ui-size flag: the UI size a picture is drawn at.
+var pictureUISize string
+
+// parseWindow reads a window size for -window: WxH, from the least window
+// the game allows up to 3840x2160.
+func parseWindow(s string) (w, h int32, ok bool) {
+	var x, y int
+	if n, err := fmt.Sscanf(s, "%dx%d", &x, &y); err != nil || n != 2 || fmt.Sprintf("%dx%d", x, y) != s {
+		return 0, 0, false
+	}
+	if x < ui.MinWidth || y < ui.MinHeight || x > 3840 || y > 2160 {
+		return 0, 0, false
+	}
+	return int32(x), int32(y), true
+}
 
 // menuDemo is the -menu flag: the picture shows the game menu (hub) or
 // its question (ask).
@@ -1133,6 +1399,17 @@ func showHits(g *game) {
 
 // chipDemo makes -demo also chip the wall and the ground.
 var chipDemo bool
+
+// freePointer is the -pointer flag: where a screenshot puts the free
+// pointer, or nil.
+var freePointer *[2]float32
+
+// demoBrush and demoAim are the brush and the point of the screen a -demo
+// picture's build preview shows (#280).
+var (
+	demoBrush = build.DefaultSize
+	demoAim   [2]float64
+)
 
 // showPlot shows the border of the player's hexagon from the start.
 var showPlot bool
@@ -1221,6 +1498,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		rl.SetConfigFlags(rl.FlagMsaa4xHint | rl.FlagVsyncHint)
 	}
 	rl.InitWindow(windowWidth, windowHeight, "Emberkeep")
+	g.settings.UISize = pictureUISize // a picture's -ui-size; a player's comes from the file below
 	defer rl.CloseWindow()
 	if !rl.IsWindowReady() {
 		return errors.New("could not open a window")
@@ -1257,6 +1535,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return err
 	}
 	defer sc.unload()
+	sc.pops = &g.pops // the placed blocks popping in hold their chunks back (#280)
 	if sc.frames, err = impact.LoadFrames(); err != nil {
 		return err
 	}
@@ -1299,7 +1578,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	sc.took = func(c [3]int) { watch.took(c) }
 	var alive pulse
 	stalled := false
-	wantGrounds := false // -grounds was given: a screenshot waits for the grounds
+	wantGrounds := false  // -grounds was given: a screenshot waits for the grounds
+	wantWorkshop := false // -workshop was given: a screenshot waits for the workshop
 	for !rl.WindowShouldClose() && !g.menu.quit {
 		pollDevData(float64(rl.GetFrameTime()))
 		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
@@ -1316,6 +1596,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		stalled = watch.look(loading.loaded, sc.faces, time.Now())
 		alive.beat(g, sc, time.Now())
 
+		// Every frame, so a press seen while building waits is not kept for later.
+		g.clicks = takeClicks()
 		if screenshot == "" {
 			alt := rl.IsKeyDown(rl.KeyLeftAlt) || rl.IsKeyDown(rl.KeyRightAlt)
 			wasCaptured := captured
@@ -1342,21 +1624,17 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				})
 			}
 			// While the game menu is open, the keys are the menu's.
-			free := !g.menu.open
-			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) {
-				toggled = !toggled
+			// So are they while a name is typed in the workshop's menu.
+			free := !g.menu.open && !(g.at.menu && g.shop.name.Typing())
+			// Tab opens the Game Guide (guide.go), and closes it.
+			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
+				g.toggleGuide()
 			}
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
 				g.toggleFlying()
 			}
 			if free && rl.IsKeyPressed(rl.KeyV) && !g.flying {
 				g.pressV()
-			}
-			if free && rl.IsKeyPressed(rl.KeyT) && loading.done() {
-				g.toggleMenu()
-			}
-			if g.at.menu && !g.mayTravel() {
-				g.closeMenu() // the player was moved away from the hearth
 			}
 			if free && rl.IsKeyPressed(rl.KeyH) && loading.done() && g.at.realm == proto.Land {
 				sc.plot.toggle(valley, g.land.Grid(), hexgrid.Place(me))
@@ -1369,24 +1647,27 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			win.FollowFrame(resizable, rl.IsKeyPressed(rl.KeyF11) || (alt && (rl.IsKeyPressed(rl.KeyEnter) || rl.IsKeyPressed(rl.KeyKpEnter))))
 			if rl.IsKeyPressed(rl.KeyB) && !g.inMenu() && !g.busy() {
-				g.changeMode()
+				was := g.mode
+				if g.changeMode(); g.mode == building || (g.mode != was && g.third) {
+					// Build mode (#280), and fighting mode in third person
+					// (#284), aim with the captured mouse.
+					toggled = true
+				}
 			}
-			if want := g.wantsMouse(toggled); want != captured {
+			if want := g.wantsMouse(toggled, rl.IsKeyDown(rl.KeyLeftAlt)); want != captured {
 				captured = want
 				if captured {
 					pointer = rl.GetMousePosition()
 					g.onSlot = 0
 					if g.third && !g.flying {
-						g.onSlot = 1 + sc.slotUnder(pointer, g.mode, g.fightSlots())
-					}
-					if g.third && !g.flying && loading.done() {
-						g.aimAtPointer(float64(pointer.X), float64(pointer.Y), float64(rl.GetScreenWidth()), float64(rl.GetScreenHeight()))
+						// Both modes aim from the middle of the screen: the
+						// cursor comes back there when it is freed (#280, #284).
+						pointer = rl.NewVector2(float32(rl.GetScreenWidth())/2, float32(rl.GetScreenHeight())/2)
 					}
 					rl.DisableCursor()
 				} else {
 					rl.EnableCursor()
 					if g.third && !g.flying {
-						// Aiming is with the cursor: put it back where it was.
 						rl.SetMousePosition(int(pointer.X), int(pointer.Y))
 					}
 				}
@@ -1403,13 +1684,16 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 		}
 		g.wait(float64(rl.GetFrameTime()))
-		g.menu.pass(float64(rl.GetFrameTime()))
+		g.menu.pass(float64(rl.GetFrameTime()), g.at.menu || g.sparUI.open())
 		if loading.done() && screenshot == "" {
 			g.stats.played += float64(rl.GetFrameTime())
 		}
 		g.aim()
 		if loading.done() && screenshot == "" && !g.busy() && !g.inMenu() {
 			g.work(sc, captured, rl.GetFrameTime())
+		}
+		if loading.done() {
+			g.releasePops(sc)
 		}
 		if loading.done() && demo && !shown {
 			g.showcase(sc)
@@ -1483,6 +1767,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			benchPath(&g.cam, flown)
 		}
 
+		if screenshot != "" && freePointer != nil {
+			rl.SetMousePosition(int(freePointer[0]), int(freePointer[1]))
+		}
 		rl.BeginDrawing()
 		// The reticule marks the middle of the screen. A plain first-person
 		// screenshot leaves it out, so the picture is of the valley alone.
@@ -1493,6 +1780,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
 		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
 		sc.regrowNow = now
+		sc.popsNow = now
 		sc.ground = g.cover()
 		sc.thrown = &g.thrown
 		sc.things = g.things
@@ -1510,18 +1798,20 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		if sc.arms != nil {
 			sc.armsTrail = &g.trail
 		}
-		sc.draw(&seen, g.underwater(), who, reticule, g.mark(captured))
+		sc.draw(&seen, g.underwater(), who, reticule, g.preview())
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {
 			g.coming.draw() // a picture is taken before a fade would end
 		}
 		if screenshot == "" || demo || g.mode == fighting || g.menu.open {
-			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), 0))
+			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), g.settings.uiOffset()))
 			sc.hud.ShowOnly(!g.inMenu())
-			sc.hud.Hovers(g.pointerFree(captured))
+			// A menu fading out is not lit by the pointer: it is going.
+			sc.hud.Hovers(g.pointerFree(captured) && !g.menu.closing)
 			sc.hud.Begin()
 			// In build mode only what is about building shows. With the
 			// game menu open, nothing else does.
+			drewMenu := g.menu.open // a click on Resume closes it as it is drawn
 			if g.menu.open {
 				// The menu fades in over menuFade when Esc opens it.
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
@@ -1529,13 +1819,20 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawHealth(&seen, g.things)
 				row := sc.drawFightBar(g)
 				sc.drawPlayerHealth(g.vitals, rl.GetTime(), row[0])
-				sc.drawSparring(g.spar, row[len(row)-1], g.sparUI.clock.now, g.settings.ReducedMotion)
+				sc.drawSparring(g.spar, row[len(row)-1], g.now(), g.settings.ReducedMotion)
+				if g.smallMapShown() {
+					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
+				}
 			} else {
 				brush := g.brush
 				if g.chip {
 					brush = 0
 				}
-				sc.drawBuildBar(build.Palette, g.slot, brush)
+				items, chosen := blockItems(), g.slot
+				if g.brush == build.Blueprint && !g.chip {
+					items, chosen = blueprintItems(g.blueprints[:], g.blueprintNames[:]), g.chosenPlan
+				}
+				sc.drawBuildBar(items, chosen, brush, g.at.realm != proto.Workshop)
 			}
 			if g.saidFor > 0 {
 				sc.drawSaid(g.said)
@@ -1551,6 +1848,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawDebugHint()
 				}
 			}
+			if g.menu.closing && !drewMenu {
+				// The menu fades out over play. The kit only shows, so
+				// nothing in it takes a key or a click.
+				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
+			}
 			sc.hud.End()
 			drawDevData()
 		}
@@ -1560,12 +1862,21 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			g.travel(proto.Grounds)
 			wantGrounds = true
 		}
-		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) {
+		if startInWorkshop && loading.done() && g.at.realm == proto.Land && !g.busy() {
+			startInWorkshop = false
+			g.travel(proto.Workshop)
+			wantWorkshop = true
+		}
+		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
+			(!wantWorkshop || g.at.realm == proto.Workshop) {
 			if settled == 0 && wantGrounds && (strike != "" || orbit != 0) {
 				g.strike(strike, orbit) // arriving in the grounds turned the camera back
 			}
 			if settled == screenshotFrames-1 && slamDemo {
 				showSlam(g)
+			}
+			if settled == screenshotFrames-1 && wantWorkshop && demo {
+				g.toggleGuide() // -workshop -demo shows the Guide at the workshop
 			}
 			if settled == screenshotFrames-1 && menuDemo != "" {
 				showMenu(g, menuDemo)
@@ -1602,7 +1913,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		tools = strings.Replace(tools, "B brush size", "R brush size", 1) + "   B fighting mode"
 		if g.mode == fighting {
-			tools = "Left click swing   1 aim the shield slam: left click uses it, right click cancels   B build mode"
+			tools = "Left click swing   1 aim the shield slam (hold 1 and let go to use it): left click uses it, right click or Esc cancels   B build mode"
 		}
 		if !loading.done() {
 			tools = "Building and fighting start when the land has loaded"

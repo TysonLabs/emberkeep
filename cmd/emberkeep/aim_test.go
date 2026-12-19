@@ -205,22 +205,91 @@ func TestTheBlowStepsTowardTheAim(t *testing.T) {
 	}
 }
 
-// With the right button held the cursor is hidden and the character faces
-// the camera: the aim is the camera's way, not the last cursor spot, so a
-// blow goes straight ahead.
-func TestTheRightButtonAimsTheCameraWay(t *testing.T) {
-	g, asked := aimGame(t, true, 90*deg)
-	g.cam.Yaw = float32(30 * deg)
-	g.aiml.camera = true
-	if got := g.aimYaw(); math.Abs(got-30*deg) > 1e-6 {
-		t.Fatalf("the aim is %v°, want the camera's 30°", got/deg)
+// The aim is the camera's way in third-person fighting mode (#284): what
+// the reticle in the middle of the screen points along. update takes it
+// every frame, with the mouse captured or freed by Tab, so a blow goes
+// where the camera looks.
+func TestTheAimIsTheCameraWay(t *testing.T) {
+	for _, captured := range []bool{true, false} {
+		g, asked := aimGame(t, true, 90*deg)
+		g.cam.Yaw = float32(30 * deg)
+		g.update(captured, captured, 0.01)
+		if got := g.aimYaw(); math.Abs(got-30*deg) > 1e-6 {
+			t.Fatalf("captured %t: the aim is %v°, want the camera's 30°", captured, got/deg)
+		}
+		g.attack()
+		if got := strikeYaw(t, *asked); math.Abs(got-30*deg) > 1e-6 {
+			t.Errorf("captured %t: the Strike's yaw is %v°, want the camera's 30°", captured, got/deg)
+		}
+	}
+}
+
+// No stale aim (#271's guarantee, kept by #284): after the camera turns,
+// the very next frame's aim, and the next blow, are the new camera way;
+// nothing turns the aim back to where it was before the turn.
+func TestTheAimFollowsTheCameraWithNoSnapBack(t *testing.T) {
+	g, asked := aimGame(t, true, 0)
+	g.cam.Yaw = 0
+	g.update(true, true, 0.01)
+	g.cam.Yaw = float32(90 * deg) // the mouse turned the camera
+	g.update(true, true, 0.01)
+	if got := g.aimYaw(); math.Abs(got-90*deg) > 1e-6 {
+		t.Fatalf("after the turn the aim is %v°, want the camera's 90°", got/deg)
+	}
+	// Tab frees the mouse, and the camera keeps where it is: so does the aim.
+	for i := 0; i < 10; i++ {
+		g.update(false, false, 0.01)
+	}
+	if got := g.aimYaw(); math.Abs(got-90*deg) > 1e-6 {
+		t.Fatalf("with the mouse freed the aim is %v°, want the camera's 90°", got/deg)
 	}
 	g.attack()
-	if got := strikeYaw(t, *asked); math.Abs(got-30*deg) > 1e-6 {
-		t.Errorf("the Strike's yaw is %v°, want the camera's 30°", got/deg)
+	if got := strikeYaw(t, *asked); math.Abs(got-90*deg) > 1e-6 {
+		t.Errorf("the Strike's yaw is %v°, want the camera's 90°", got/deg)
 	}
-	g.aiml.camera = false
-	if got := g.aimYaw(); math.Abs(got-90*deg) > 1e-6 {
-		t.Errorf("without the right button the aim is %v°, want the cursor's 90°", got/deg)
+}
+
+// Standing still while the mouse turns the camera, the body follows by
+// the hip-turn rule (#235), not at once: a small turn twists only the
+// upper body, and past stand_turn_start_deg the hips turn round toward
+// the camera's way.
+func TestStandingTheBodyFollowsTheCameraByTheHipTurn(t *testing.T) {
+	g, _ := aimGame(t, true, 0)
+	g.cam.Yaw = 0
+	g.update(true, true, 0.01)
+	g.cam.Yaw = float32(30 * deg) // under the 45° start
+	for i := 0; i < 50; i++ {
+		g.update(true, true, 0.01)
+	}
+	if math.Abs(g.bodyAim) > 1e-6 {
+		t.Errorf("a 30° turn moved the hips to %v°, want them to stay", g.bodyAim/deg)
+	}
+	g.cam.Yaw = float32(90 * deg) // past the start
+	g.update(true, true, 0.01)
+	if g.bodyAim <= 0 || g.bodyAim >= 89*deg {
+		t.Errorf("one frame after a 90° turn the hips face %v°, want on their way, not there at once", g.bodyAim/deg)
+	}
+	for i := 0; i < 100; i++ {
+		g.update(true, true, 0.01)
+	}
+	if d := math.Abs(90*deg - g.bodyAim); d > 20*deg+1e-6 {
+		t.Errorf("a second after a 90° turn the hips face %v°, want within 20° of the camera", g.bodyAim/deg)
+	}
+}
+
+// Out of fighting mode, and in first person, the aim is the way the body
+// faces.
+func TestTheCameraAimIsOnlyForFightingInThirdPerson(t *testing.T) {
+	g, _ := aimGame(t, true, 0)
+	g.turned = 1
+	g.cam.Yaw = float32(90 * deg)
+	g.update(true, true, 0.01)
+	g.mode = building
+	if got := g.aimYaw(); got != g.turned {
+		t.Errorf("building: the aim is %v°, want the body's %v°", got/deg, g.turned/deg)
+	}
+	g.mode, g.third = fighting, false
+	if got := g.aimYaw(); got != g.turned {
+		t.Errorf("first person: the aim is %v°, want the body's %v°", got/deg, g.turned/deg)
 	}
 }

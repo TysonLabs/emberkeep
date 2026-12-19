@@ -217,7 +217,7 @@ func TestPaletteHoldsOnlyPlaceableBlocksOnce(t *testing.T) {
 }
 
 func TestNextSizeCycles(t *testing.T) {
-	for from, want := range map[int]int{2: 4, 4: 1, 1: 2, 0: 2, 3: 2, -1: 2} {
+	for from, want := range map[int]int{2: 4, 4: 1, 1: Tiny, Tiny: Blueprint, Blueprint: 2, 0: 2, 3: 2, -1: 2} {
 		if got := NextSize(from); got != want {
 			t.Errorf("NextSize(%d) = %d, want %d", from, got, want)
 		}

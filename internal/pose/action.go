@@ -339,7 +339,7 @@ func (a *Animator) advanceAction(dt float64) {
 // against it.
 func (a *Animator) Under() Pose {
 	c := *a
-	c.act, c.fade, c.plantW = nil, fade{}, 0
+	c.act, c.fade, c.plantW, c.plantShown = nil, fade{}, 0, 0
 	return c.Pose()
 }
 
@@ -380,6 +380,12 @@ func (a *Animator) overlay(p *Pose, move float64) {
 				}
 			}
 		}
+	}
+	// The relaxed rest (#270): a blow comes up from the relaxed pose, with
+	// the Ready guard coming in under it, over the relaxed block's time:
+	// the joints its own keys set from its first key too. Third person.
+	if k := a.guardIn(); k < 1 && a.act != nil {
+		mixFrom(p, &under, k)
 	}
 	// A dodge roll takes the action over (issue #202): the body blends
 	// from the action to what is under it, joints and placement alike.
@@ -466,7 +472,7 @@ func (a *Animator) wrapFrom() float64 {
 // back to it. In the air and in the water the movement's own arms win.
 func (a *Animator) stance(p *Pose, move float64) {
 	st := a.stanceClip()
-	w := ease(a.readyW) * (1 - a.air) * (1 - a.swim)
+	w := ease(a.readyW) * a.guard() * (1 - a.air) * (1 - a.swim)
 	if w <= 0 || len(st.Keys) < 2 || !(st.Length() > 0) {
 		return
 	}
@@ -526,17 +532,25 @@ func (a *Animator) layStance(st *Action, at float64, under Pose) (Pose, Offsets)
 // is wholly on the move the loop waits at its start, so it plays again
 // from its first key when the body stands still (#232).
 func (a *Animator) advanceStance(in Input, dt float64) {
-	target := 0.0
-	if in.Ready && !(in.Roll > 0) {
-		target = 1
-	}
 	// At one speed, so the blend takes exactly Blend; the stance eases it.
 	st := a.stanceClip()
-	if step := dt / st.Blend; st.Blend > 0 && math.Abs(target-a.readyW) > step {
-		a.readyW += math.Copysign(step, target-a.readyW)
-	} else {
-		a.readyW = target
+	advance := func(w *float64, target float64) {
+		if step := dt / st.Blend; st.Blend > 0 && math.Abs(target-*w) > step {
+			*w += math.Copysign(step, target-*w)
+		} else {
+			*w = target
+		}
 	}
+	mode := b2f(in.Ready)
+	advance(&a.armedW, mode)
+	// A dodge roll leaves the Ready stance, but not Fighting Mode: the
+	// relaxed carry and the items return with the roll itself, not with a
+	// second stance blend after it.
+	target := mode
+	if in.Roll > 0 {
+		target = 0
+	}
+	advance(&a.readyW, target)
 	if a.readyW > 0 && a.layerMove < 1 {
 		a.readyAt += dt
 		if l := st.Length(); l > 0 {
@@ -567,7 +581,7 @@ func (a *Animator) Stance() (weight, at float64) { return a.readyW, a.readyAt }
 // stance nor an action laid over it: what the stance's keys are laid on.
 func (a *Animator) UnderStance() Pose {
 	c := *a
-	c.act, c.readyW, c.fade, c.plantW = nil, 0, fade{}, 0
+	c.act, c.readyW, c.fade, c.plantW, c.plantShown = nil, 0, fade{}, 0, 0
 	return c.Pose()
 }
 
@@ -615,6 +629,13 @@ var Stances = map[string]*Action{"ready": Ready}
 // and puts each in Motions, so the playground lists and plays it. The game
 // plays one only when gameplay code starts it.
 var Moves = map[string]*Action{}
+
+// BuildSwing is the name of Build Mode's swing (#280): the short swing of
+// the right arm on each place and break, data/animation/build-swing.json.
+// It is a new movement that does not hit: the game plays it when the
+// player places or breaks, and plays nothing when a data folder has no
+// such clip.
+const BuildSwing = "build-swing"
 
 // AllClips gives every clip by name: the built-in actions and stances,
 // and the new movements.

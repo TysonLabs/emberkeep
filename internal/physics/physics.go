@@ -125,11 +125,13 @@ type Input struct {
 
 // solid reports whether a cell stops the player. The world's floor and its
 // four outer walls are solid, so nobody can leave. Above the world is open.
+// A block with fewer than half of its small cubes is passed through
+// (world.Firm).
 func solid(w *world.World, x, y, z int) bool {
 	if y < 0 || x < 0 || x >= world.WorldSizeX || z < 0 || z >= world.WorldSizeZ {
 		return true
 	}
-	return w.At(x, y, z).Solid()
+	return w.Firm(x, y, z)
 }
 
 // blocked reports whether a player with feet at pos would overlap a solid cell.

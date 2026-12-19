@@ -50,6 +50,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/internal/gpumesh` | Puts meshes on the graphics card and takes them off, for every program with a window (#229). After an upload the card holds the only copy; a free gives back only what the card holds, once per upload, so a mesh copied by value is not freed twice and no Go memory reaches C's `free()`. Its test fails when other code calls `rl.UploadMesh`, `rl.UnloadMesh` or `rl.GenMesh*` |
 | `cmd/internal/glow` | Carries the flashes of light of big hits to the block, figure and stage shaders: the shader part that adds them, and the uniforms it reads |
 | `cmd/internal/ui` | The UI kit: the colours, type sizes and spacing every screen uses, the two fonts, and the parts built from them (panel, button, slot, text field, tag, key cap, bar, tooltip). Laid out in design units and drawn at a UI scale. Shared by every program with a window |
+| `cmd/internal/smallmap` | The picture of the HUD's small map: one pixel for each column round the player, coloured by its top block, with the top of each column kept a chunk column at a time and forgotten when a chunk changes; and where a mark beyond the map's edge is pinned. No graphics library calls, so it is unit tested. See "HUD" in [ui.md](ui.md) |
 | `cmd/emberkeep/scene.go` | The 3D view: the atlas texture, the block shaders, uploading chunk meshes, and drawing |
 | `internal/physics` | Moves a player through the world in fixed ticks: gravity, jumping, collision, stepping up, swimming. No graphics library dependency. The server will run the same code |
 | `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
@@ -218,26 +219,21 @@ Not yet: fall damage, ladders, crouching, and any limit on swimming.
 - In third person the camera turns about a point 0.6 m above the eye and sits
   4.5 m behind it on the line of sight. The distance is fixed.
 - A reticule marks the middle of the screen in third person. That is where
-  the camera is aimed, which is not always where the character faces.
-- Third-person steering follows the usual rules of online role-playing
-  games. `view.Steer` holds them, and is unit tested:
-  - With no mouse button held, the cursor is free and the mouse turns nothing.
-  - The right button makes the mouse turn the character and the camera
-    together. Pressing it turns the character to where the camera looks.
-  - The left button alone makes the mouse turn only the camera. The angle
-    between camera and character is the camera's swing.
-  - Both buttons together run forward, except in fighting mode
-    (`Controls.LeftAttacks`): there a left press while the right button is
-    held attacks at once, the way the camera looks, and the body does not
-    run. A left button pressed first still turns only the camera.
-  - A and D turn the character at half a turn a second. With the right button
-    held they strafe. Q and E always strafe.
+  the camera is aimed, and where the player aims in both modes.
+- In third person the mouse is captured, as in first person, in build mode
+  (#280) and fighting mode (#284), except while Left Alt is held, which
+  frees it. Captured, it turns
+  the character and the camera together, so the camera stays straight
+  behind the character; there is no camera swing any more. `view.Steer`
+  holds the steering, and is unit tested; the game passes "the mouse is
+  captured" as its right button (`lockedSteering`):
+  - Captured: the mouse turns the character and the camera together, and
+    A and D strafe.
+  - With the mouse free, the mouse turns nothing and A and D turn the
+    character at half a turn a second. Q and E always strafe.
 - Movement keys follow the character's heading, not the camera's.
-- The camera keeps its swing. It never moves back behind the character by
-  itself, also while the character walks. Pressing the right button sets the
-  swing to zero by turning the character.
-- First person and the fly camera keep ordinary mouse-look, with Tab to free
-  the cursor.
+- First person and the fly camera keep ordinary mouse-look; holding Left
+  Alt frees the cursor. Tab opens the Game Guide (`cmd/emberkeep/guide.go`).
 - Switching view, or coming back from flying, turns the character to face
   where the camera looks.
 - `view.Reach` visits every block the line passes through, in order, and
@@ -435,11 +431,19 @@ dependency. The client calls them.
 - `view.Pick` finds the block a line points at, and the empty cell just
   before it, where a new block would go. It walks every cell on the line, the
   same way the camera does. Water is looked through. Leaves are not.
-- `view.ScreenRay` gives the line of sight through any point on the screen,
-  for aiming with the cursor.
-- Edits work on groups: cubes of 1, 2 or 4 blocks a side, lined up on a grid
-  from the world's origin (`build.Group`). Two edits side by side never
-  overlap or leave a gap.
+- `view.ScreenRay` gives the line of sight through any point on the screen.
+- The server edits groups: cubes of 1, 2 or 4 blocks a side, lined up on a
+  grid from the world's origin (`build.Group`), as `proto.Place` and
+  `proto.Break` ask.
+- The player's brush is not on that grid (#280). `build.PlaceCorner` and
+  `build.BreakCorner` anchor it to the aimed face (`view.PickPoint` gives
+  the point on it). `build.PlanPlace` and `build.PlanBreak` work out the
+  cells an edit changes and those it may not (`build.Plan`); the client
+  draws that plan as the preview and carries out the same plan as the edit.
+  It asks the server for the brush as the grid cubes `build.Cubes` splits it
+  into, so the server's world comes out the same. The server sends each
+  changed chunk once while it is still waiting to go (`sendChunk`), however
+  many of those cubes changed it.
 - `build.Break` turns a group to air and leaves water alone.
 - `build.Place` fills the empty cells of a group and keeps blocks already
   there. Water counts as empty. It changes nothing if any cell it would fill
@@ -452,12 +456,16 @@ dependency. The client calls them.
 
 In the client:
 
-- In first person and when flying, the line of sight through the middle of
-  the screen aims. A held mouse button edits again every 0.22 s.
-- In third person the cursor aims, and only a click edits (`view.Tap`): a
-  press held longer than 0.3 s, or dragged more than 6 pixels, turns the view
-  and does nothing else. The click acts on what the cursor aimed at before
-  the press hid it. The cursor returns to where it was.
+- In build mode the line of sight through the middle of the screen aims, in
+  every view; in third person the mouse is captured for it. A press edits at
+  once and a held button edits again every 0.2 s, on a timer that keeps its
+  remainder (`holdRepeat`). Presses are read as events: the library's
+  `IsMouseButtonPressed`, and on macOS also an AppKit event monitor
+  (`clicks_darwin.go`), because there a click pressed and let go between two
+  frames is otherwise lost.
+- Fighting mode reads presses the same way (#284): with the mouse captured
+  a press of the attack button swings at once (`fightButtons`), in every
+  view. There is no tap rule.
 - Reach is 12 blocks from the eye to the nearest part of the block
   (`view.Near`), also in third person, where the line starts at the camera.
 - The body's box is passed to `build.Place` as a keep-out box.
@@ -578,8 +586,79 @@ A block can lose pieces (`internal/world/part.go`).
 - `World.TopLayers` and `World.SetTopLayers` read and set the top two
   layers of a block as two 64-bit masks, one bit per column: the form
   carving uses (see "Carving").
-- **Not done.** Physics and picking treat a parted block as whole. Parted
-  blocks let sunlight through. Nothing is saved, and chips drop nothing.
+- The Tiny brush builds with small cubes (`internal/world/piece.go`,
+  `internal/build/piece.go`). `World.AddPiece` puts one small cube into air
+  (the block takes the cube's type and holds only that cube) or into a
+  parted block of the same type; a block that is full again forgets its
+  grid. `World.TakePiece` takes one out. A block holds one type only.
+  `build.PickPiece` walks the line through the grid of small cubes, at 8
+  times the scale of the block walk, and gives the cube hit and the one
+  before it. `build.CanPlacePiece` is the rule the preview and the edit
+  share. The messages are `proto.PlacePiece` and `proto.BreakPiece`
+  (protocol 8); the server checks the land and bodies as for `Place`, and
+  sends the true chunk back when it refuses.
+- `World.Firm` says whether a block stops a body: a solid block with at
+  least half of its small cubes. Physics and the camera use it, so a few
+  small cubes are walked through and carved ground (at least 75% left)
+  still stands.
+- Parted blocks are saved with their chunk.
+- **Not done.** Collision is per block, not per small cube. Block picking
+  for the whole-block brushes treats a parted block as whole. Parted blocks
+  let sunlight through, and chips drop nothing.
+
+## Workshops (protocol 8)
+
+A workshop is a player's own place to build (`internal/workshop`,
+`internal/server/workshop.go`).
+
+- `workshop.Build` makes the place: a stone floor with a sand line every
+  4 blocks, a sand rim, and nothing else. `workshop.Inside` is the room to
+  build, 32 by 32 blocks and 32 high above the floor. The server and the
+  game both ask it, so the preview and the rule agree.
+- `proto.Travel{To: proto.Workshop}` from beside the player's hearth, on
+  the land, goes there; `Travel{To: proto.Land}` comes home. The server
+  makes the workshop the first time, keeps it in `Server.workshops` by
+  player number while it runs, and does not save it.
+- Inside the server the player is in a world numbered from their own
+  number (`workshopIn`), above every number a game can name. The rules
+  that tell the players of one world about each other (`tellIn`, `meet`,
+  the chunks an edit sends) then keep each workshop to its owner. The
+  game is told `proto.Workshop` in `Entered`.
+- `Server.Handle` edits the world the player is in: the land, with
+  `MayEdit`, or their workshop, with `workshop.Inside`. An edit in a
+  workshop does not mark the land to be saved.
+- The game arrives flying, with the camera above and behind the body, in
+  build mode. B is refused there and the build bar shows its key dim.
+
+## Blueprints (protocol 8)
+
+A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
+`internal/server/blueprint.go`).
+
+- The workshop's room is exactly one chunk, `workshop.Chunk`. A blueprint
+  is that chunk's bytes as `world.AppendChunk` writes them, so it is
+  checked, saved and sent with the chunk code. `build.TakeBlueprint`
+  takes them (nil for an empty room); `build.ReadBlueprint` reads them
+  into a `Shape`: the blocks in a world of their own and the box they
+  fill.
+- `build.Stamp` places a shape. `at` is the middle of its bottom, and
+  `turn` is quarter turns about the vertical. A cell is filled only when
+  it is empty, may be changed, and, for a firm block, overlaps no body.
+  `build.StampPlan` gives the same cells for the preview. Small cubes turn
+  with their block (`turnXZ` for both). `World.PutPieces` writes a block
+  with its small cubes.
+- `proto.SaveBlueprint{Slot, Name}` in the player's own workshop keeps
+  the room in one of `build.Slots` slots, under a name as `server.CleanName`
+  keeps it, and answers with `proto.Blueprint{Slot, Name, Data}`.
+  `proto.LoadBlueprint{Slot}` puts a slot's bytes back in the room's chunk
+  (`World.LoadChunk`) and sends the chunk; it is refused while a firm
+  block of it would be in the player's body (`Shape.InTheWay`).
+  `proto.Stamp{Slot, At, Turn}` places a copy where the player may build:
+  the land or their workshop. After a stamp the server sends the asker
+  every chunk the stamp's box touches, so a game that stamped its own copy
+  first is put right. A player is told their blueprints when they join.
+- The saved world is form 2: each player's record ends with their
+  blueprints: slot, name, bytes. Form 1 still loads, with none.
 
 ## The world as hexagons
 
@@ -901,9 +980,13 @@ the server's own clock, which starts at 0 when the server starts.
 **Times are stamped, not ticked.** The server stamps each event with the
 time the thing is due, as it planned it (for a hit, the start of the
 wind-up plus its length), never with the time of the tick that sent it.
-A game keeps an offset from the server's clock: the smallest of its own
+A game keeps one offset from the server's clock: the smallest of its own
 time less the stamp, over every stamped event since it last heard
-`Entered`. It shows a wind-up from `WindUp.Start` plus that offset.
+`Entered`. It shows a wind-up from `WindUp.Start` plus that offset. The
+creatures and the Sparring screens share the one offset (#185), so a
+banner and a creature's cue stamped at one server time show at one
+moment. A `SparState` with no run (`SparOff`) is not a stamp: the server
+sends it with no time.
 
 **The attacks and the ground they cover** are shared code, so the server
 and the game cannot disagree:

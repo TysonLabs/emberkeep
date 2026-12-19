@@ -398,8 +398,13 @@ the panel on a group.
   file is written as the game writes it, so a saved file differs from
   the one before only in the lines that changed.
 - The rows marked "(vfx)" are `data/effects/vfx.json`: the shake's speed,
-  how white a struck thing flashes and how fast it rocks, and how high
-  the flash and the marks lie (see "Effect settings" in [Clip
+  how white a struck thing flashes and how fast it rocks, how high
+  the flash and the marks lie, and Build Mode's place pop (`build pop
+  (vfx)`: its start scale and grow time; see it with `-vfx build-place`).
+  A break's bits are the group `emitters: moves.build_break` and its
+  emitter (`-vfx build-break`). The group `first person: build hand` places
+  Build Mode's empty hand in first person (`-motion build-swing -cam
+  first`) (see "Effect settings" in [Clip
   files](animation.md)).
 - The rows of `emitters.json` and `marks.json` follow the rows above,
   in the order of the files. Each group is one object of the file,
@@ -493,22 +498,30 @@ with its hit-stop and shake, and Reduced motion (M) all work in each.
 The view is laid out at 16:9, as the game's at 1280x720, with the
 crosshair in the middle. It plays each clip's `first_person` block (see
 "The `first_person` block" in [Clip files](animation.md)); posing by hand
-(P) shows the pose held, with the placement as the file has it. At its
-top left, clear of the arms:
+(P) shows the pose held, with the placement as the file has it. As in
+the game, the upper arms are not drawn while `hide_upper_arms` in
+`viewmodel/viewmodel.json` is on, as it ships (#275). At its top left,
+clear of the arms:
 
 - **Shield on screen**: how much of the shield's box is in the view, and
   how much of its height from the top, for the rule that a medium shield
   shows about its top 30% in Ready.
-- **The fist**: whether the left fist shows through the shield, for
-  design's rule (#131, confirmed 16 December 2026) that in first person
-  the fist never shows through the shield. Seeing the shield's back is
-  fine. It reads *fist hidden by the shield*, or *FIST SHOWS: n of m
-  points*: points are spread over the faces of the fist turned toward the
-  eye, and a point counts when the line from the eye to it misses the
-  shield's box and it lands on the screen. The arm and the sword do not
-  count as cover.
+- **The fist**: whether the left fist pokes out of the shield's outward
+  face, seen from the enemy's side, for design's rule (#131, as #275
+  restates it, 18 December 2026): the fist never pokes through the
+  shield's outward face. Seeing the hand on the shield's back from the
+  eye is natural and does not count. It reads *fist hidden from the
+  enemy*, or *FIST SHOWS TO THE ENEMY: n of m points*: the fist is the
+  box round the left hand's part (see "The hand" in
+  [models.md](models.md)), the enemy's eye is 4 blocks (2 m) out from
+  the middle of the shield's outward face, along it (see "Which face is
+  outward" in [Clip files](animation.md)), points are spread over the
+  fist's faces turned toward that eye, and a point counts when the line
+  from that eye to it misses the shield's box. The arm and the sword do
+  not count as cover. Until #275 the readout looked from the player's
+  eye and counted only points on the screen.
 - With the safe areas shown (**O**, or `-overlay`): the safe centre, the
-  centre third, the fighting bar and the travel prompt (T Leave), outlined
+  centre third, the fighting bar and the Guide prompt (Tab Guide), outlined
   over the view, and the viewmodel's pixels inside each, counted as at
   1280x720, as in the #124 mask check. The fighting bar and the prompt are
   laid out by the game's own code (`ui.FightBand`, `ui.PromptAbove`):
@@ -530,8 +543,9 @@ To move the arms, open the effect settings (**T**): the rows "first
 person: right" and "first person: left" are the numbers of
 `viewmodel/viewmodel.json` (see "The first-person view" in
 [Clip files](animation.md)), with the same sliders, typing, undo and Save.
-The rows "first person: shield grip" move the shield on the left hand,
-in first person only (see "The shield grip" in [Clip
+The rows "first person: shield grip" move and turn the shield on the
+left hand (`out`, `up`, `side`, then `yaw`, `pitch`, `roll` about the
+grip), in first person only (see "The shield grip" in [Clip
 files](animation.md)). The rows "first person: motion" are its bob, sway and Reduced motion
 numbers; watch them with `ready run`, `ready sprint` or `ready`, and M.
 Posing (P) holds the arms still.
@@ -716,6 +730,7 @@ of.
 | `-every S` | `0.05` | With `-motion`: seconds between moments |
 | `-angle D` | `90` | With `-motion` or `-lineup`: where the camera stands, in degrees round the character. 0 is in front, 90 is on its right, 180 is behind |
 | `-item N` or `-item NAME` | none | Show this item on its own, from five sides. Needs `-out` |
+| `-hands N` or `-hands NAME` | none | Every character wears the hands of this character, by its number in `-list` or its name: the hands slot showing its own piece (#193). Not for a creature, and not with `-item`. See "The hand" in [models.md](models.md) |
 | `-hold N`, `-hold NAME`, `-hold own`, `-hold none` | `own` | What the character holds: an item by its number in `-list` or its name, the items it came with, or nothing. A weapon goes in the right hand and a shield in the left, on the hand's grip: each item is measured from its grip, so a swap keeps the grip in the fist, and a clip that keys the grip joints works for any weapon |
 | `-focus PART` | `body` | The part to show: `body`, `head`, `torso`, `hands` or `legs` |
 | `-light NAME` | `sun` | `sun` for full sun, or `shade` for no sun |
@@ -732,7 +747,7 @@ of.
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`, `-telegraph` or `-telegraphs`: the ground block: grass, dirt, stone, sand, planks or brick. `-telegraphs` uses sand when it is not given |
 | `-material NAME` | none | The ground, as `-ground`, by the design's names: sand, grass, stone, dirt, brick or planks. `snow` is refused (no block yet). With `-ground`, both must agree. See "Reviewing effects" |
-| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat` or `regrow`. Not with `-motion`. See "Reviewing effects" |
+| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`, `regrow`, `build-break` or `build-place`. Not with `-motion`. See "Reviewing effects" |
 | `-carved N` | 0 | Make the floor blocks of the ground, carved by N hits of the movement before it starts (0 to 20) and by the hit itself. See "Carved ground" |
 | `-carve-depth` | off | With `-carved`: colour each carved column by its depth, yellow one layer, red two |
 | `-protected` | off | With `-carved`: protect the dummy's place and colour the blocks that never carve |
@@ -777,7 +792,10 @@ first-person bob. On the move the body holds Ready's first key, so
 folder is one too, by its file's name (see "New movements"). The
 scripted previews of grounded movement are movements too: `start`,
 `stop`, `strafe start`, `combat run`, `land settle` and `roll exit` (see
-"Grounded movement").
+"Grounded movement"). So are the open world's relaxed idle and run
+(#270): `build idle`, `build run`, `build sprint`, `fight idle`, `fight
+run`, `fight sprint`, `mode switch`, `fight idle slash` and `fight run
+slash` (see "The relaxed idle and run").
 
 ## Reviewing effects
 
@@ -820,6 +838,17 @@ window.
     what `-carved N` slams carved (1 if not given) rises over 800 ms, the
     second layer first, under the light-blue mend shimmer. The character
     stands. See "Carved ground".
+  - `build-break`: a break in Build Mode (#280): the swing
+    (`build-swing`), and 8 bits of the `-material`'s block thrown up from
+    a 2x2x2 cube 3 blocks in front of the character as the swing starts.
+    No dummy. The bits follow `-quality`: none at Off.
+  - `build-place`: a place in Build Mode: the swing, and a 2x2x2 cube of
+    the `-material`'s block 3 blocks in front popping in from 85% of its
+    size to its whole size over 60 ms as the swing starts, drawn by the
+    game's own code. The stage is carved ground with nothing carved, so
+    the cube stands on real blocks. With `-reduced` there is no pop: the
+    cube shows at its whole size from the start, as in the game. Use `-at 0,15,30,45,60`
+    or `-frames-out` to see it grow.
   - A name the design gives that is not built yet (`roll`,
     `break-crate`, `break-barrel`, `break-fence`,
     `break-crystal`, `break-wall`) is refused with the list of
@@ -988,9 +1017,8 @@ go run ./cmd/playground -model Ironbound -motion slash -view both -data mydata -
 | `feet` | Each foot: planted or not, and how far it slid in the frame, in blocks (as J shows) |
 | `first_person_follows` | The warnings for first-person keys that follow third-person body joints. See "Editing the first-person keys" |
 
-The values are the window's own: for example design's slam v2 draft at
-362 ms reads *fist hidden by the shield* and 40% shield on screen in
-both.
+The values are the window's own: for example the shipped slam at 362 ms
+reads *fist hidden from the enemy* and 46% shield on screen in both.
 
 F12 is raylib's own key: it saves `screenshot000.png` and so on in the
 folder the playground runs in, with no name for what it shows. Use
@@ -1192,6 +1220,63 @@ One playing is the whole script; then it starts again.
 - They play alone: not with `-base` or `-then`.
 - Other movements lean too, when their speed changes, and `ready run`
   and `ready sprint` show the combat run.
+
+## The relaxed idle and run
+
+The game's third-person body rests relaxed on the open world and in the
+training grounds (#270): see "The relaxed idle and run" in [Clip
+files](animation.md), and the `relaxed` block in [Movement and combat
+fluidity](movement.md). These movements show it. In Build Mode the
+playground draws the hands empty, as the game does; in Fighting Mode it
+draws the character's own items (`-hold` changes them as usual), where the
+game holds the sword and the shield.
+
+| Movement | What the body does | Shows |
+|---|---|---|
+| `build idle` | Stands in Build Mode | Arms at the sides, empty hands, the breath (3.6 s a breath: use `-at` over a few seconds) |
+| `build run`, `build sprint` | Runs (9 blocks a second) or sprints (14) in Build Mode | The stride's runner arm swing with empty hands |
+| `fight idle` | Stands in Fighting Mode | The same stand and breath, with the weapon hanging down and back and the shield at the left side facing out |
+| `fight run`, `fight sprint` | Runs or sprints in Fighting Mode | The Build Mode run with the weapon and the shield held; no Ready guard and no combat-run lean |
+| `mode switch` | Stands in Build Mode 0.6 s, Fighting Mode 0.8 s, then Build Mode 0.8 s | The B switch's crossfade both ways (Ready's `blend_ms`, 150 ms), the items showing and going at the halfway point |
+| `fight idle slash`, `fight run slash` | A slash from the fighting idle, or from the fighting run | The arms coming up into the clip over `relaxed.blow_in_ms`; the clip itself is the approved slash |
+
+To see a blow go back down after it ends, chain the idle after it with
+`-then`. Another blow from a relaxed pose is `-motion NAME -base "build
+run"` (or `build idle`, `build sprint`): the blow puts the body in
+Fighting Mode over the base, so it starts from the relaxed fighting run.
+
+```sh
+./bin/playground -model Ironbound -motion "fight idle" -at 0,900,1800,2700 -out fight-idle.png
+./bin/playground -model Ironbound -motion "fight run" -cam side -at 0,100,200,300,400,500 -out fight-run.png
+./bin/playground -model Ironbound -motion "mode switch" -frames-out /tmp/mode-switch -fps 60
+./bin/playground -model Ironbound -motion "fight run slash" -frames-out /tmp/run-slash -slow 4
+./bin/playground -model Ironbound -motion "fight idle slash" -then "fight idle" -cam 300,10,6 -frames-out /tmp/slash-back
+./bin/playground -model Emberforged -motion "fight idle" -cam side -at 900 -out greatsword.png
+```
+
+- First person does not change: `-cam first` and `-view first` show the
+  same pictures for `fight idle` and `fight run` as for `ready` and
+  `ready run`. The Build Mode movements show Build Mode's first person:
+  the empty right hand alone (#280).
+
+**Build Mode's swing** (#280). `-motion build-swing` plays the short
+swing of the right arm the game plays on each place and break, from the
+Build Mode stand; `-base "build run"` plays it over the run, to see that
+the legs go on. With `-cam first` it shows the empty hand swinging, placed
+by `build_hand` in the viewmodel file. The bits of a break and the pop of
+a place are `-vfx build-break` and `-vfx build-place` (see "Reviewing
+effects").
+
+```sh
+./bin/playground -motion build-swing -cam side -at 0,60,120,170,220 -out build-swing.png
+./bin/playground -motion build-swing -base "build run" -cam 70,10,8 -at 0,60,120,170 -snap swing-run.png
+./bin/playground -motion build-swing -cam first -at 0,60,120,170 -snap swing-first.png
+./bin/playground -vfx build-break -material planks -cam 120,30,8 -at 0,60,120,350 -snap break.png
+./bin/playground -vfx build-place -material stone -cam 150,20,9 -frames-out /tmp/place
+```
+- With `-data`, a save of `movement/fluidity.json` plays at once.
+- The clip movements (`ready`, `slash` and the others) keep the Ready
+  guard, as the clips were made: they are not the game's relaxed rest.
 
 ## The aim twist
 

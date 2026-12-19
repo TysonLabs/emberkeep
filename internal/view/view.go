@@ -15,12 +15,13 @@ import (
 const margin = 0.5
 
 // open reports whether a camera may be in a cell: inside the world on X and
-// Z, above its floor, and not a solid block. Above the world is open.
+// Z, above its floor, and not a block that stops a body (world.Firm). Above
+// the world is open.
 func open(w *world.World, x, y, z int) bool {
 	if y < 0 || x < 0 || x >= world.WorldSizeX || z < 0 || z >= world.WorldSizeZ {
 		return false
 	}
-	return !w.At(x, y, z).Solid()
+	return !w.Firm(x, y, z)
 }
 
 // cells walks the line from a point along a direction and calls visit for
@@ -112,25 +113,33 @@ func Reach(w *world.World, from, dir [3]float64, length float64) float64 {
 // inside a block, when it leaves the world first, or when an argument is not
 // a finite number.
 func Pick(w *world.World, from, dir [3]float64, length float64) (hit, before [3]int, ok bool) {
+	hit, before, _, ok = PickPoint(w, from, dir, length)
+	return hit, before, ok
+}
+
+// PickPoint is Pick, and also gives the point where the line enters the hit
+// block: a point on the face between before and hit (#280).
+func PickPoint(w *world.World, from, dir [3]float64, length float64) (hit, before [3]int, at [3]float64, ok bool) {
 	if !finite(from[0], from[1], from[2], dir[0], dir[1], dir[2], length) {
-		return hit, before, false
+		return hit, before, at, false
 	}
 	before = cellOf(from)
 	if !world.InWorld(before[0], before[1], before[2]) || pickable(w, before) {
-		return hit, before, false
+		return hit, before, at, false
 	}
-	cells(from, dir, length, func(c [3]int, at float64) bool {
+	cells(from, dir, length, func(c [3]int, d float64) bool {
 		if !world.InWorld(c[0], c[1], c[2]) {
 			return false
 		}
 		if pickable(w, c) {
 			hit, ok = c, true
+			at = [3]float64{from[0] + dir[0]*d, from[1] + dir[1]*d, from[2] + dir[2]*d}
 			return false
 		}
 		before = c
 		return true
 	})
-	return hit, before, ok
+	return hit, before, at, ok
 }
 
 func pickable(w *world.World, c [3]int) bool {
@@ -207,9 +216,6 @@ type Controls struct {
 	Strafe      float64 // strafe-right key less strafe-left key
 	LeftButton  bool    // mouse buttons held
 	RightButton bool
-	// LeftAttacks: in fighting mode the left button attacks, also while the
-	// right button is held, so both buttons together do not walk forward.
-	LeftAttacks bool
 }
 
 // Steering is what those controls mean.
@@ -230,9 +236,12 @@ type Steering struct {
 //   - The right button makes the mouse turn the character, and the camera
 //     with it. It also makes the turn keys strafe.
 //   - The left button alone makes the mouse turn only the camera.
-//   - Both buttons together walk forward, except in fighting mode, where
-//     the left button attacks while the right button turns the character.
+//   - Both buttons together walk forward.
 //   - Without the right button, the turn keys turn the character.
+//
+// The game holds no button for it since the mouse is captured in both
+// modes (#280, #284): it passes RightButton as "the mouse is captured",
+// and LeftButton as false.
 func Steer(c Controls) Steering {
 	s := Steering{
 		Forward:             c.Forward,
@@ -240,7 +249,7 @@ func Steer(c Controls) Steering {
 		MouseCaptured:       c.LeftButton || c.RightButton,
 		MouseTurnsCharacter: c.RightButton,
 	}
-	if c.LeftButton && c.RightButton && !c.LeftAttacks {
+	if c.LeftButton && c.RightButton {
 		s.Forward++
 	}
 	if c.RightButton {
@@ -269,55 +278,6 @@ func Near(from [3]float64, cell [3]int, reach float64) bool {
 		sum += d * d
 	}
 	return sum <= reach*reach // false when anything is not a number
-}
-
-// Click limits: a press counts as a click when the button comes up again
-// within tapTime seconds and the mouse moved less than tapTravel pixels.
-const (
-	tapTime   = 0.3
-	tapTravel = 6.0
-)
-
-// Tap tells a click from a drag for one mouse button. In third person a
-// drag turns the view, so only a click may act on the world.
-type Tap struct {
-	down    bool
-	spoiled bool    // this press can no longer be a click
-	held    float64 // seconds since the press
-	moved   float64 // pixels the mouse has travelled since the press
-}
-
-// Update takes one frame: whether the button is down, whether something else
-// rules a click out (the other button is down), the mouse movement in pixels
-// and the frame time in seconds. It reports true on the frame the button
-// comes up, if the press was a click.
-func (t *Tap) Update(down, spoil bool, dx, dy, dt float64) bool {
-	if !down {
-		// The button was still down during the interval since the previous
-		// frame. Count that last interval and its movement before deciding
-		// whether the release completes a click.
-		if t.down {
-			t.held += dt
-			t.moved += math.Hypot(dx, dy)
-			if !(t.held <= tapTime) || !(t.moved <= tapTravel) {
-				t.spoiled = true
-			}
-		}
-		clicked := t.down && !t.spoiled && !spoil
-		*t = Tap{}
-		return clicked
-	}
-	if !t.down {
-		*t = Tap{down: true, spoiled: spoil}
-		return false
-	}
-	t.held += dt
-	t.moved += math.Hypot(dx, dy)
-	// Written so that a value that is not a number spoils the click.
-	if spoil || !(t.held <= tapTime) || !(t.moved <= tapTravel) {
-		t.spoiled = true
-	}
-	return false
 }
 
 // Travel turns third-person movement keys into "turn and run": the character

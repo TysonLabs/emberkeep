@@ -1,5 +1,97 @@
 [
   {
+    "version": "0.8.0",
+    "date": "2026-12-18",
+    "title": "Your own workshop!",
+    "new": [
+      "Press Tab to open the Game Guide. It shows what you can do, and takes you there: your land, the training grounds, Sparring and your workshop.",
+      "Your workshop is your own place to build, flying. Open the Game Guide beside your hearth and pick Your workshop.",
+      "Build really small with the Tiny brush: press R until it says tiny, and place little cubes, 8 across a block.",
+      "Save what you build in your workshop as a blueprint, and give it a name. You have 8 blueprints.",
+      "Place copies of a blueprint on your land with the Blueprint brush (R). Press G to turn it.",
+      "Want to change a blueprint? Load it back into your workshop, change it, and save it again."
+    ],
+    "better": [
+      "To free the mouse, hold Left Alt. Let go to turn your view again."
+    ],
+    "fixed": [],
+    "grown_ups": "For grown-ups: 0.8.0 does not play with 0.7.0 players or servers. Please update your server too. A world saved by 0.8.0 keeps your blueprints, and an older server cannot open it. T no longer opens the hearth menu: Tab opens the Game Guide, and holding Left Alt frees the mouse."
+  },
+  {
+    "version": "0.7.0",
+    "date": "2026-12-18",
+    "title": "Aim with the mark!",
+    "new": [
+      "Fighting in third person works like building now. Move the mouse to turn your view, and the small mark in the middle shows where you aim.",
+      "Click to swing at once, toward the mark.",
+      "Your Shield slam aims where the mark points. Press 1 to aim and click to use it, or hold 1 and let go.",
+      "Changed your mind? Right-click or press Esc to stop aiming. You do not have to wait to use it again.",
+      "Press Tab to free the mouse, for example to click a skill on the bar. Press Tab again to go back."
+    ],
+    "better": [
+      "No more holding mouse buttons to turn the camera. Building and fighting work the same way now."
+    ],
+    "fixed": [],
+    "grown_ups": "For grown-ups: 0.7.0 plays with 0.6.2 players and servers, so a server does not have to update. The controls changed: in fighting mode in third person the mouse is now locked to turn the view, and Tab frees it."
+  },
+  {
+    "version": "0.6.2",
+    "date": "2026-12-18",
+    "title": "Build where you look!",
+    "new": [
+      "Building in third person works like first person now. Move the mouse to look, aim with the small mark in the middle, and click to build.",
+      "Hold the button to keep building or breaking, 5 times a second.",
+      "See what will change before you click: a see-through block shows where it goes. It turns orange when you cannot build there.",
+      "Your hero swings an arm when you build or break. Breaking throws a few little bits, and new blocks pop in."
+    ],
+    "better": [
+      "Big brushes grow out from the side of the block you point at, so blocks go where you aim.",
+      "Hold C to chip, and let go to break the normal way again."
+    ],
+    "fixed": [
+      "No more missed clicks, even quick taps."
+    ],
+    "grown_ups": "For grown-ups: 0.6.2 plays with 0.6.1 players and servers. Please update your server too: a 0.6.2 server sends big brush builds to players using less network. An older server still works. With Reduced motion on, new blocks do not pop."
+  },
+  {
+    "version": "0.6.1",
+    "date": "2026-12-18",
+    "title": "Relax, then swing!",
+    "new": [
+      "In third person, in build mode your hands are empty. Stand still and your hero takes slow, calm breaths. Run and your arms swing like a runner.",
+      "In fighting mode your sword and shield hang at your sides when you rest, and swing with you when you run. Your guard comes up when you swing."
+    ],
+    "better": [
+      "The big spin at the end of the combo turns your legs too, even when you run."
+    ],
+    "fixed": [
+      "Turn the camera with the right mouse button, and your hero now looks where your mouse points, not back at the old spot.",
+      "In first person your hand holds the back of the shield, and your shoulder no longer pokes in at the left edge."
+    ],
+    "grown_ups": "For grown-ups: 0.6.1 plays with 0.6.0 players and servers, so a server does not have to update. Damage, reach and hit timing did not change: the new rest and run poses only look different."
+  },
+  {
+    "version": "0.6.0",
+    "date": "2026-12-18",
+    "title": "A map of your own!",
+    "new": [
+      "A small map at the top right shows your land when you are in fighting mode. North is up, and your arrow turns with you.",
+      "Your hearth and your friends show on the map. When they are far away, a mark on the edge points the way to them.",
+      "The launcher shows a picture of each world from above, with its hills, ponds, trees and roads.",
+      "Pick how big the menus are in Settings: Small, Auto, Large or Extra large."
+    ],
+    "better": [
+      "The game menu fades away when you close it.",
+      "The big menus have gold corners, and the MENU title looks nicer.",
+      "Settings fits better in a small window.",
+      "Sparring banners and creature moves line up better with the fight."
+    ],
+    "fixed": [
+      "Put your weapon away, or fall down in Sparring, before a swing lands: the swing stops on every screen now."
+    ],
+    "grown_ups": "For grown-ups: 0.6.0 plays with 0.5.4 players and servers, so a server does not have to update. With Reduced motion on, the menu closes without a fade. On a small window there is no room to make the menus larger, so every UI size looks the same there."
+  },
+  {
     "version": "0.5.4",
     "date": "2026-12-18",
     "title": "Slash, slash, shield!",

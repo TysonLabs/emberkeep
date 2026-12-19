@@ -76,6 +76,11 @@ const (
 	HarmBig Size = 44
 )
 
+// TitleSpacing is the room between the letters of a menu's title, such
+// as the game menu's MENU, in design units (issue #88). Other display
+// text keeps the face's own spacing.
+const TitleSpacing = 4
+
 // Shape, depth and space.
 const (
 	Radius      = 6 // every panel, slot, button and field

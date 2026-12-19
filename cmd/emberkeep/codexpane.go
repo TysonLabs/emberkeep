@@ -199,6 +199,15 @@ func pageOf(e *codex.Entry) string {
 
 // showMenu opens what the -menu flag names, for a picture.
 func showMenu(g *game, what string) {
+	// -workshop -demo opens the Guide automatically. An explicit -menu
+	// still replaces that default picture, including with a fresh Guide.
+	if g.at.menu {
+		g.closeMenu()
+	}
+	if what == "guide" {
+		g.toggleGuide() // the Game Guide, at the entry for where the player is
+		return
+	}
 	g.escape()
 	g.menu.age = menuFade // the picture shows the menu whole, not fading in
 	switch what {

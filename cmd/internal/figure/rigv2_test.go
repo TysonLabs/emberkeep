@@ -95,8 +95,39 @@ func v1Parts(c *sculpt) []*grid {
 	out[v1ThighR], out[v1ThighL] = c.thigh, c.thigh.mirror()
 	out[v1ShinR], out[v1ShinL] = c.shin, c.shin.mirror()
 	out[v1UpperArmR], out[v1UpperArmL] = c.upperArm, c.upperArm.mirror()
-	out[v1ForearmR], out[v1ForearmL] = c.forearm, c.forearm.mirror()
+	arm := wholeArm(c)
+	out[v1ForearmR], out[v1ForearmL] = arm, arm.mirror()
 	return out
+}
+
+// wholeArm gives a character's forearm with its hand, as one part, as it
+// was before the hand was a part of its own (#193): the hand's cells put
+// back in the forearm where joinAtWrist sets them.
+func wholeArm(c *sculpt) *grid {
+	if c.hand == nil {
+		return c.forearm
+	}
+	h, f := joinAtWrist(c.hand, c.forearm)
+	if h.beside == nil {
+		panic("the hand does not line up with the forearm")
+	}
+	arm := newGrid(f.nx, f.ny, f.nz, f.px, f.py, f.pz)
+	arm.size, arm.exact = f.size, f.exact
+	copy(arm.cells, f.cells)
+	o := h.besideOff
+	for y := range h.ny {
+		for z := range h.nz {
+			for x := range h.nx {
+				if c := h.cells[(y*h.nz+z)*h.nx+x]; c.A != 0 {
+					if !arm.in(x+o[0], y+o[1], z+o[2]) || arm.filled(x+o[0], y+o[1], z+o[2]) {
+						panic("the hand is outside the forearm's box, or on its voxels")
+					}
+					arm.set(x+o[0], y+o[1], z+o[2], c)
+				}
+			}
+		}
+	}
+	return arm
 }
 
 // v1BoneOf gives the bone before rig v2 whose part a bone's part was cut
@@ -276,10 +307,15 @@ func TestCutPartsDrawTheSameFaces(t *testing.T) {
 	_, sculpts := testModels(t)
 	for _, c := range sculpts {
 		parts := c.parts()
+		arm := wholeArm(c)
 		for _, cut := range []struct {
 			whole        *grid
 			below, above int
-		}{{c.torso, pose.BoneTorso, pose.BoneChest}, {c.forearm, pose.BoneHandR, pose.BoneForearmR}} {
+			line         float32 // the cut, in blocks above the whole's joint
+		}{
+			{c.torso, pose.BoneTorso, pose.BoneChest, float32(parts[pose.BoneTorso].rowHi-int(c.torso.py)) * c.torso.voxel()},
+			{arm, pose.BoneHandR, pose.BoneForearmR, (parts[pose.BoneHandR].py - arm.py) * arm.voxel()},
+		} {
 			type face struct {
 				pos [18]float32
 				col [24]uint8
@@ -304,7 +340,7 @@ func TestCutPartsDrawTheSameFaces(t *testing.T) {
 			for f, n := range faces(parts[cut.above]) {
 				pieces[f] += n
 			}
-			line := float32(parts[cut.below].rowHi-int(cut.whole.py)) * cut.whole.voxel()
+			line := cut.line
 			for f, n := range pieces {
 				if whole[f] == n {
 					continue
@@ -336,9 +372,10 @@ func (s *gear) fistShades() map[[3]uint8]bool {
 	return map[[3]uint8]bool{{hand.R, hand.G, hand.B}: true, {bone.R, bone.G, bone.B}: true}
 }
 
-// On every built-in character the fist is the forearm's part below the
-// wrist line, Forearm-WristUp (10/32 block) below the elbow: every voxel
-// under the line is the fist's, and none above it.
+// On every built-in character the hand part is the fist, and it ends at
+// the wrist line, Forearm-WristUp (10/32 block) below the elbow, where the
+// forearm part starts: every voxel of the hand is the fist's, and none of
+// the forearm's. The hand's joint, the wrist, is the top of the hand.
 func TestTheWristLineIsTheFistOnEveryCharacter(t *testing.T) {
 	for i := range gearSets {
 		s := &gearSets[i]
@@ -364,7 +401,19 @@ func TestTheWristLineIsTheFistOnEveryCharacter(t *testing.T) {
 		}
 		fistIn, fistOut := count(fist)
 		armIn, _ := count(arm)
-		line := float64(int(c.forearm.py)-fist.rowHi) * float64(c.forearm.voxel())
+		low := -1 // the forearm's lowest row with a voxel in it
+		for y := 0; y < arm.ny && low < 0; y++ {
+			for i := y * arm.nz * arm.nx; i < (y+1)*arm.nz*arm.nx; i++ {
+				if arm.cells[i].A != 0 {
+					low = y
+					break
+				}
+			}
+		}
+		line := float64(arm.py-float32(low)) * float64(arm.voxel())
+		if top := float64(fist.ny) - float64(fist.py); top != 0 {
+			t.Errorf("%s: the top of the hand is %v voxels above its joint, want at it", s.name, top)
+		}
 		t.Logf("%s: the wrist line is %v block below the elbow; the fist is %d voxels", s.name, line, fistIn)
 		if math.Abs(line-10.0/32) > 1e-9 || fistOut != 0 || armIn != 0 || fistIn == 0 {
 			t.Errorf("%s: the line is %v below the elbow; %d voxels under it are not the fist's, %d above it are", s.name, line, fistOut, armIn)
@@ -457,5 +506,84 @@ func TestTheBladeAndItsEdge(t *testing.T) {
 	f.Main = nil
 	if _, _, ok := f.Blade(); ok {
 		t.Error("an empty hand has a blade")
+	}
+}
+
+// The hand as a part of its own (#193) draws exactly what the fist cut
+// from the forearm drew: every bone's part makes the same faces, at the
+// same places on its bone, in the same shades and creases, as the
+// character with its hand in its forearm, built-in and read back from
+// files. So every gear set draws as before, in every pose.
+func TestTheHandPartDrawsAsTheFistDid(t *testing.T) {
+	names, sculpts := testModels(t)
+	for i, c := range sculpts {
+		if c.hand == nil {
+			t.Fatalf("%s has no hand part", names[i])
+		}
+		was := *c
+		was.forearm, was.hand = wholeArm(c), nil
+		before, now := was.parts(), c.parts()
+		for bone := range now {
+			if (before[bone] == nil) != (now[bone] == nil) {
+				t.Fatalf("%s: bone %d has a part now %v, before %v", names[i], bone, now[bone] != nil, before[bone] != nil)
+			}
+			if now[bone] == nil {
+				continue
+			}
+			p0, n0, c0 := before[bone].faces()
+			p1, n1, c1 := now[bone].faces()
+			if fmt.Sprint(p0, n0, c0) != fmt.Sprint(p1, n1, c1) {
+				t.Errorf("%s: bone %s draws other faces than before (%d corners, before %d)", names[i], voxBody.Rig().Bones[bone].Name, len(p1)/3, len(p0)/3)
+			}
+		}
+	}
+}
+
+// The hands slot shows its own piece: one character wears another's
+// hands. The hand is the other's, on this character's wrist, and the
+// forearms and what is held are not moved.
+func TestWearingAnothersHands(t *testing.T) {
+	models := Shapes()
+	way, ember := &models[0], &models[2]
+	before := way.sculpt
+	if err := way.WearHands(ember); err != nil {
+		t.Fatal(err)
+	}
+	if way.sculpt.hand != ember.sculpt.hand || way.sculpt.forearm != before.forearm || before.hand == ember.sculpt.hand {
+		t.Fatal("the hand is not the other's, or the forearm changed")
+	}
+	// The spikes stand out of the left fist on its outer side, -z.
+	if way.fistLo[2] >= fistLo[2]*vox || ember.fistLo != way.fistLo || ember.fistHi != way.fistHi {
+		t.Errorf("the fist box %v..%v is not the spiked hand's %v..%v", way.fistLo, way.fistHi, ember.fistLo, ember.fistHi)
+	}
+	// A creature has no hands to give or to wear.
+	creature := Model{Name: "beast"}
+	if way.WearHands(&creature) == nil || creature.WearHands(way) == nil {
+		t.Error("a creature's hands were worn")
+	}
+	// A character made before the hand was its own part gives its fist,
+	// and wears a hand in place of it.
+	old := *gearSets[1].sculpt()
+	old.forearm, old.hand = wholeArm(&old), nil
+	legacy := newModel("old", "", &old, false)
+	if err := way.WearHands(&legacy); err != nil {
+		t.Fatal(err)
+	}
+	sameGrid(t, "the fist of a character with no hand part", way.sculpt.hand, gearSets[1].sculpt().hand)
+	if err := legacy.WearHands(ember); err != nil {
+		t.Fatal(err)
+	}
+	sameGrid(t, "the forearm under a worn hand", legacy.sculpt.forearm, gearSets[1].sculpt().forearm)
+}
+
+// The fist FistSight looks at is the box of the hand part: for a bare or
+// gloved hand the box it always was.
+func TestTheFistIsTheHandsBox(t *testing.T) {
+	for _, m := range Shapes()[:2] {
+		for k := range 3 {
+			if math.Abs(m.fistLo[k]-fistLo[k]*vox) > 1e-9 || math.Abs(m.fistHi[k]-fistHi[k]*vox) > 1e-9 {
+				t.Errorf("%s: the fist is %v..%v, want %v..%v voxels", m.Name, m.fistLo, m.fistHi, fistLo, fistHi)
+			}
+		}
 	}
 }

@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.5.4, protocol 7
+emberkeep-server 0.5.4, protocol 8
 made a new world with seed 2917884501: 12 places (3.4s)
 listening on [::]:27400
 players on this network join at 192.168.1.20:27400
@@ -51,7 +51,14 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 7 (#243). It adds the combo time to `Strike` and
+version is protocol 8. It adds the Workshop world (`Travel` and
+`Entered` with world 2), each player's own place to build, which the server
+keeps while it runs and does not save, and blueprints: `SaveBlueprint`,
+`LoadBlueprint`, `Stamp` and `Blueprint`. It also adds `PlacePiece` and `BreakPiece`, the Tiny
+brush: one small cube, 1/8 of a block, added or taken. The server checks
+them against the land and the players' bodies as it does `Place`, and a
+block with fewer than half of its small cubes no longer stops a body.
+Every game and server must update. Protocol 7 (#243) added the combo time to `Strike` and
 `Blow`: `At`, the time in ms on the combo's clock at which the step
 starts. The combo step is now 0 (slash down), 1 (slash up) or 2 (the
 shield finisher). The server lands a step's hit at the step's moment on
@@ -67,8 +74,8 @@ clock. The server still judges a blow from where the player stands at
 the hit, facing the yaw of its `Strike`. 0.5.4 needs every game and
 server to update. Protocol 6 (#235) added the combo step to `Strike`
 and `Blow`, and the aim to `Moved` and `Player`: the server stores the
-aim and passes it on. In fighting mode in third person it is the point
-under the player's cursor, and otherwise the way the body faces; other
+aim and passes it on. In fighting mode in third person it is the way
+the player's camera looks (#284), and otherwise the way the body faces; other
 games turn that player's upper body toward it. Protocol 5 added the seed that makes every game show the
 same debris from a blow, and the carving of the training grounds' floor
 (`Carved` and `Healed`), and the dodge roll that cancels a blow before
@@ -154,6 +161,10 @@ The world is one file, `world.emberkeep`, in the server's folder.
 - A save is written under another name and put in place in one step. A
   power cut during a save leaves the file that was there.
 - The file from the save before is kept as `world.emberkeep.bak`.
+- It holds each player's blueprints, with their names. Since blueprints, the file is form 2.
+  This server reads forms 1 and 2. A server from before blueprints cannot
+  read form 2, so do not go back to one with a world that was saved by
+  this version.
 - **To back up:** copy `world.emberkeep` anywhere, at any time.
 - **To go back:** stop the server, put a copy in place of
   `world.emberkeep`, and start it.
