@@ -73,6 +73,9 @@ func TestRenameAndDuplicateAskTheServer(t *testing.T) {
 	g, link := shopGame(t, false)
 	g.pickBlueprint(2)
 	g.renameBlueprint(2, "New")
+	if g.blueprintNames[2] != "New" || g.shop.name.Text != "New" {
+		t.Fatal("the accepted rename is not reflected while the server answers")
+	}
 	g.duplicateBlueprint(2)
 	g.renameBlueprint(5, "Nothing") // an empty slot
 	g.duplicateBlueprint(5)
@@ -82,5 +85,8 @@ func TestRenameAndDuplicateAskTheServer(t *testing.T) {
 	}
 	if g.shop.pick != 0 {
 		t.Errorf("the copy's slot, the first empty, is not chosen: %d", g.shop.pick)
+	}
+	if g.shop.name.Text != "New" {
+		t.Errorf("the chosen copy offers the name %q, want New", g.shop.name.Text)
 	}
 }
