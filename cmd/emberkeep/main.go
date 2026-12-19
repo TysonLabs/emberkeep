@@ -122,7 +122,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide) or, with -workshop -demo, no menu: the workshop's toolbar (toolbar) or the toolbar with a box chosen and layers hidden (box)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide) or, with -workshop -demo, no menu: the workshop's toolbar (toolbar) the toolbar with a box chosen and layers hidden (box), or the ghost of a blueprint being placed (ghost)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -412,8 +412,13 @@ type game struct {
 	selecting, pasting bool
 	clipboard          *build.Shape
 	slice              int
-	guide              guide  // the Game Guide's state (guide.go)
-	target             target // what the player is aiming at
+	// Placing copies (placing.go): how far the nudge keys have moved the
+	// copy, and whether a copy was placed on the land that Ctrl+Z can take
+	// back.
+	nudge      [3]int
+	copyPlaced bool
+	guide      guide  // the Game Guide's state (guide.go)
+	target     target // what the player is aiming at
 	// skillKey is the skill key held since it aimed its skill: letting it
 	// go after a hold fires the skill (fight.go, #284).
 	skillKey skillKey
@@ -1089,6 +1094,11 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	ctrl := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)
 	shift := rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
 	g.undoKeys(ctrl, shift, rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
+	if !g.planning {
+		g.nudge = [3]int{}
+	}
+	g.nudgeKeys(rl.IsKeyPressed(rl.KeyUp), rl.IsKeyPressed(rl.KeyDown), rl.IsKeyPressed(rl.KeyLeft),
+		rl.IsKeyPressed(rl.KeyRight), rl.IsKeyPressed(rl.KeyPageUp), rl.IsKeyPressed(rl.KeyPageDown))
 
 	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
 	dig, place := g.buildButtons(captured, g.clicks, down, float64(dt))
@@ -1211,10 +1221,12 @@ func (g *game) stamp() build.Edit {
 	if !g.target.aimed() || !g.reachable() {
 		return build.Edit{}
 	}
-	at := g.target.before
+	at := g.planAt()
 	e := build.Stamp(g.valley, shape, at, g.turn, g.may, g.bodies()...)
 	if e.Changed > 0 {
 		g.tell(proto.Stamp{Slot: slot, At: at, Turn: g.turn})
+		g.nudge = [3]int{}
+		g.copyPlaced = g.at.realm != proto.Workshop
 		g.stats.placed++
 		g.buildSwing()
 	}
@@ -1899,7 +1911,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if planning {
 					items, chosen = blueprintItems(g.blueprints[:], g.blueprintNames[:], g.chosenPlan), g.chosenPlan%barSlots
 				}
-				sc.drawBuildBar(items, chosen, g.chosenPlan/barSlots, brush, planning, g.at.realm != proto.Workshop)
+				sc.drawBuildBar(items, chosen, g.chosenPlan/barSlots, brush, planning, g.at.realm != proto.Workshop, g.copyPlaced)
 				if g.at.realm == proto.Workshop && !g.at.menu && !g.busy() {
 					sc.drawToolbar(g, g.toolbarPointerFree(captured))
 				}

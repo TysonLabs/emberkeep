@@ -82,7 +82,7 @@ func title(name string) string {
 // and a slot for each block with the chosen one marked. brush is the size
 // of the brush, or 0 while C is held for chipping. canFight is false where
 // there is no fighting mode (the workshop): its key is not shown (#296).
-func (s *scene) drawBuildBar(items []barItem, chosen, page, brush int, planning, canFight bool) {
+func (s *scene) drawBuildBar(items []barItem, chosen, page, brush int, planning, canFight, undoCopy bool) {
 	k := s.hud
 	p := planBar(len(items), k.W(), k.H())
 
@@ -110,6 +110,7 @@ func (s *scene) drawBuildBar(items []barItem, chosen, page, brush int, planning,
 	} else if planning {
 		note("X", "blocks")
 		note("G", "turn")
+		note("Arrows", "move")
 		note("[ ]", fmt.Sprintf("page %d/%d", page+1, planPages))
 	} else {
 		note("R", "brush "+build.BrushName(brush))
@@ -117,6 +118,8 @@ func (s *scene) drawBuildBar(items []barItem, chosen, page, brush int, planning,
 	}
 	if !canFight {
 		note("Ctrl+Z", "undo") // the workshop (#296)
+	} else if undoCopy {
+		note("Ctrl+Z", "undo copy") // the last copy placed on the land
 	}
 
 	for i, it := range items {

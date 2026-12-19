@@ -71,6 +71,7 @@ type player struct {
 	// their names (blueprint.go).
 	history    history      // undo and redo in their workshop (undo.go)
 	clipboard  *build.Shape // their copy of a box in their workshop, to paste
+	lastCopy   *lastCopy    // the last copy they placed away from it, to undo
 	blueprints [build.Slots][]byte
 	shapes     [build.Slots]*build.Shape
 	names      [build.Slots]string
@@ -437,8 +438,20 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		p.history.open = false
 		return 0
 	case proto.Undo:
-		s.undoStep(p, true)
-		return 0
+		if workshopOwner(p.in) == p.number {
+			s.undoStep(p, true)
+			return 0
+		}
+		// Away from the workshop, Undo takes back the last placed copy,
+		// once (#296).
+		last := p.lastCopy
+		if !building || last == nil || last.in != p.in {
+			return 0
+		}
+		p.lastCopy = nil
+		if e = build.Unplace(w, last.placed, may); e.Changed == 0 {
+			return 0
+		}
 	case proto.Redo:
 		s.undoStep(p, false)
 		return 0
@@ -453,7 +466,11 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		if !building || shape == nil {
 			return 0
 		}
-		e = build.Stamp(w, shape, r.At, r.Turn, may, s.bodies(p.in)...)
+		var placed build.Placed
+		e, placed = build.StampPlaced(w, shape, r.At, r.Turn, may, s.bodies(p.in)...)
+		if workshopOwner(p.in) != p.number && e.Changed > 0 {
+			p.lastCopy = &lastCopy{in: p.in, placed: placed} // the workshop has Undo
+		}
 		// The game stamped its own copy first and may have thought more
 		// was allowed: tell it how the whole of the stamp's place is now.
 		defer s.resendStamp(p, w, shape, r.At, r.Turn)

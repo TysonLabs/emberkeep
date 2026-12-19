@@ -260,6 +260,7 @@ type scene struct {
 	// slice is how many of the room's layers are drawn, 0 for all; picked
 	// is the box chosen with the toolbar, outlined while shown is true.
 	slice      int
+	ghost      ghost // the copy a place puts down, meshed (ghost.go)
 	picked     [2][3]int
 	pickedShow bool
 	thumbs     thumbs // the blueprints' pictures (thumbs.go)
@@ -579,6 +580,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	if len(s.things) > 0 {
 		drawThings(s.things)
 		rl.DrawRenderBatchActive() // before the water, as below
+	}
+	if mark != nil && mark.copy != nil {
+		s.drawGhost(mark.copy)
 	}
 	if mark != nil {
 		mark.draw()
