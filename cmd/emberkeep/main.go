@@ -397,7 +397,9 @@ type game struct {
 	// blueprints are the player's saved builds, by slot, as the server
 	// said; chosenPlan is the chosen slot, and turn its quarter turns.
 	blueprints       [build.Slots]*build.Shape
+	blueprintNames   [build.Slots]string
 	chosenPlan, turn int
+	shop             shop   // the workshop menu's blueprints
 	target           target // what the player is aiming at
 	// skillKey is the skill key held since it aimed its skill: letting it
 	// go after a hold fires the skill (fight.go, #284).
@@ -1619,7 +1621,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				})
 			}
 			// While the game menu is open, the keys are the menu's.
-			free := !g.menu.open
+			// So are they while a name is typed in the workshop's menu.
+			free := !g.menu.open && !(g.at.menu && g.shop.name.Typing())
 			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) {
 				toggled = !toggled
 			}
@@ -1828,7 +1831,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				}
 				items, chosen := blockItems(), g.slot
 				if g.brush == build.Blueprint && !g.chip {
-					items, chosen = blueprintItems(g.blueprints[:]), g.chosenPlan
+					items, chosen = blueprintItems(g.blueprints[:], g.blueprintNames[:]), g.chosenPlan
 				}
 				sc.drawBuildBar(items, chosen, brush, g.at.realm != proto.Workshop)
 			}
@@ -1875,6 +1878,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if settled == screenshotFrames-1 && wantWorkshop && demo {
 				g.at.menu = true // -workshop -demo shows the workshop's menu
+				g.pickBlueprint(0)
 			}
 			if settled == screenshotFrames-1 && menuDemo != "" {
 				showMenu(g, menuDemo)

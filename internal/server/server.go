@@ -67,9 +67,11 @@ type player struct {
 	leftYaw float64
 
 	// blueprints are the player's saved builds, by slot: a chunk's bytes,
-	// or nil for an empty slot. shapes are the same, read (blueprint.go).
+	// or nil for an empty slot. shapes are the same, read, and names
+	// their names (blueprint.go).
 	blueprints [build.Slots][]byte
 	shapes     [build.Slots]*build.Shape
+	names      [build.Slots]string
 
 	// In a sparring run (spar.go): health, and whether the player is
 	// down, from when and until when; the time until which they cannot be
@@ -381,7 +383,10 @@ func (s *Server) Handle(who int, r proto.Request) int {
 			return 0
 		}
 	case proto.SaveBlueprint:
-		s.saveBlueprint(p, r.Slot)
+		s.saveBlueprint(p, r.Slot, r.Name)
+		return 0
+	case proto.LoadBlueprint:
+		s.loadBlueprint(p, r.Slot)
 		return 0
 	case proto.Stamp:
 		if !building || r.Slot < 0 || r.Slot >= build.Slots || p.shapes[r.Slot] == nil {

@@ -195,3 +195,31 @@ func Stamp(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut ...Bo
 	}
 	return result(changed)
 }
+
+// InTheWay reports whether putting the shape back where it was taken from,
+// the chunk at chunk, would put a firm block in a keepOut box: a blueprint
+// is not loaded into a body.
+func (s *Shape) InTheWay(chunk [3]int, keepOut ...Box) bool {
+	if s == nil {
+		return false
+	}
+	var o [3]int
+	for i := range o {
+		o[i] = chunk[i] * world.ChunkSize
+	}
+	for y := s.Lo[1]; y < s.Hi[1]; y++ {
+		for z := s.Lo[2]; z < s.Hi[2]; z++ {
+			for x := s.Lo[0]; x < s.Hi[0]; x++ {
+				if !s.firm([3]int{x, y, z}) {
+					continue
+				}
+				for _, k := range keepOut {
+					if overlaps(k, o[0]+x, o[1]+y, o[2]+z) {
+						return true
+					}
+				}
+			}
+		}
+	}
+	return false
+}

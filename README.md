@@ -381,23 +381,33 @@ there, and nothing else happens there.
 A blueprint is a copy of what you built in your workshop. You can place
 it on your land as many times as you like.
 
-1. In your workshop, press T. Under **Save as blueprint**, click a slot
-   from 1 to 8. A gold slot already holds a blueprint, and saving to it
-   puts the new one in its place. Saving an empty workshop empties the
-   slot.
-2. Go home. In build mode, press R until the bar shows **blueprint**. The
-   bar now shows your 8 blueprint slots. Pick one with 1 to 8 or the
+1. In your workshop, press T. Under **Blueprints**, click a slot from 1
+   to 8. A slot that holds a blueprint shows its main block and its name.
+2. Type a name in **Name of blueprint**: 1 to 24 letters, digits, spaces,
+   `-` or `_`. Click **Save to** (or press Enter). Saving to a filled slot
+   puts the new blueprint in its place. With an empty workshop the button
+   is **Empty slot**: it empties the slot.
+3. Go home. In build mode, press R until the bar shows **blueprint**. The
+   bar now shows your 8 blueprints by name. Pick one with 1 to 8 or the
    mouse wheel.
-3. Aim at the ground. A ghost shows where the copy goes: the middle of its
+4. Aim at the ground. A ghost shows where the copy goes: the middle of its
    bottom sits on the block before the face you aim at. Press G to turn it
    a quarter turn.
-4. Right mouse places the copy. Like any place, it fills only empty
+5. Right mouse places the copy. Like any place, it fills only empty
    cells on your own land, keeps the blocks already there, and puts no
    solid block where anyone stands. Small cubes are copied too, and turn
    with their block; a block made from only a few small cubes does not stop
    a body.
 
-- Blueprints are saved with the world, for each player.
+**To change a blueprint:** in your workshop, press T, click its slot, and
+click **Load**. It is put back in the workshop where you built it, in
+place of what is there. Over a build, the button asks **Replace your
+build?** first. Change it, then save it again, to the same slot or
+another, with the same name or a new one. It does not load while it would
+be where you are: fly out of the way first.
+
+- Blueprints are saved with the world, for each player. They are yours
+  alone: they cannot be shared yet.
 - You can place a blueprint in your workshop too, to build with copies.
 - A blueprint is at most the whole workshop room: 16 m on each side.
 

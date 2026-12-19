@@ -8,7 +8,6 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
-	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -99,6 +98,9 @@ func (g *game) toggleMenu() {
 	}
 	g.at.menu = true
 	g.fight.PutAway()
+	if g.at.realm == proto.Workshop {
+		g.pickBlueprint(g.chosenPlan)
+	}
 	if g.at.realm == proto.Land {
 		g.meet(codex.EnterPlace, "hearth")
 	}
@@ -107,6 +109,7 @@ func (g *game) toggleMenu() {
 // closeMenu closes the menu. The click that closed it is not also a blow.
 func (g *game) closeMenu() {
 	g.at.menu = false
+	g.shop.name.Stop()
 	g.settle()
 }
 
@@ -121,46 +124,6 @@ func (g *game) settle() {
 // workshopRise and workshopBack place the camera on arriving in the
 // workshop: above the body and behind it, in blocks.
 const workshopRise, workshopBack = 6, 3
-
-// saveRow is how tall the workshop menu's row of blueprint slots is, with
-// its label.
-const saveRow = 28 + ui.ButtonHeight + barGap
-
-// drawSaveRow draws "Save as blueprint" and a button for each slot, at x,
-// y and wide across, and saves to the slot clicked. A filled slot's
-// button is gold. It gives the y below the row.
-func (g *game) drawSaveRow(k *ui.Kit, x, y, wide float32) float32 {
-	k.Label(x, y, "Save as blueprint", ui.Small, ui.Strong, ui.Text)
-	y += 28
-	each := (wide - (build.Slots-1)*barGap) / build.Slots
-	for i := 0; i < build.Slots; i++ {
-		kind := ui.Quiet
-		if g.blueprints[i] != nil {
-			kind = ui.Primary
-		}
-		if k.Button(ui.Rect{X: x + float32(i)*(each+barGap), Y: y, W: each, H: ui.ButtonHeight}, fmt.Sprint(i+1), kind, true) {
-			g.saveBlueprint(i)
-		}
-	}
-	return y + ui.ButtonHeight + barGap
-}
-
-// saveBlueprint asks the server to keep the workshop's build in a slot,
-// and says what that does: an empty workshop empties the slot.
-func (g *game) saveBlueprint(slot int) {
-	// Input runs before server events are heard each frame. Do not leave the
-	// old shape usable while the server replaces it: a stamp in that gap
-	// could put the old shape in the game's world while the server stamps the
-	// new one (or none). The Blueprint answer fills the slot again.
-	g.blueprints[slot] = nil
-	g.tell(proto.SaveBlueprint{Slot: slot})
-	if build.TakeBlueprint(g.valley, workshop.Chunk) == nil {
-		g.say(fmt.Sprintf("The workshop is empty: blueprint %d is emptied", slot+1))
-	} else {
-		g.say(fmt.Sprintf("Saved as blueprint %d. Place it on your land with the Blueprint brush (R)", slot+1))
-	}
-	g.closeMenu()
-}
 
 // way is a button of the travel menu: its words and the world it goes to.
 type way struct {
@@ -335,11 +298,12 @@ func (s *scene) drawTravel(g *game) {
 		case proto.Workshop:
 			title, note, ways = "Workshop", "Your own place to build. F flies.", []way{{"Go home", proto.Land}}
 		}
-		const wide, pad = 360, 5 * ui.Grid
+		const pad = 5 * ui.Grid
+		wide := float32(360)
 		tall := float32(pad + 40 + 28 + (len(ways)+1)*(ui.ButtonHeight+barGap) + pad)
 		saving := g.at.realm == proto.Workshop
 		if saving {
-			tall += saveRow
+			wide, tall = shopWide+2*pad, tall+shopTall
 		}
 		r := ui.Rect{X: (k.W() - wide) / 2, Y: (k.H() - tall) / 2, W: wide, H: tall}
 		k.Fill(ui.Scrim)
@@ -348,7 +312,7 @@ func (s *scene) drawTravel(g *game) {
 		k.Label(r.X+pad, r.Y+pad+36, note, ui.Small, ui.Plain, ui.TextDim)
 		y := r.Y + pad + 40 + 28
 		if saving {
-			y = g.drawSaveRow(k, r.X+pad, y, wide-2*pad)
+			y = s.drawShop(g, r.X+pad, y, wide-2*pad)
 		}
 		for _, w := range ways {
 			if k.Button(ui.Rect{X: r.X + pad, Y: y, W: wide - 2*pad, H: ui.ButtonHeight}, w.label, ui.Primary, true) {

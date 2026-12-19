@@ -50,6 +50,7 @@ const (
 	tBreakPiece    = 11
 	tSaveBlueprint = 12
 	tStamp         = 13
+	tLoadBlueprint = 14
 	tWelcome       = 16
 	tChunk         = 17
 	tPlayer        = 18
@@ -184,13 +185,17 @@ func Append(dst []byte, m any) ([]byte, error) {
 		dst = u(u(u(append(dst, tBreakPiece), zig(m.Cell[0])), zig(m.Cell[1])), zig(m.Cell[2]))
 		return u(u(u(dst, zig(m.Sub[0])), zig(m.Sub[1])), zig(m.Sub[2])), nil
 	case proto.SaveBlueprint:
-		return u(append(dst, tSaveBlueprint), zig(m.Slot)), nil
+		dst = u(u(append(dst, tSaveBlueprint), zig(m.Slot)), uint64(len(m.Name)))
+		return append(dst, m.Name...), nil
+	case proto.LoadBlueprint:
+		return u(append(dst, tLoadBlueprint), zig(m.Slot)), nil
 	case proto.Stamp:
 		dst = u(append(dst, tStamp), zig(m.Slot))
 		dst = u(u(u(dst, zig(m.At[0])), zig(m.At[1])), zig(m.At[2]))
 		return u(dst, zig(m.Turn)), nil
 	case proto.Blueprint:
-		return append(u(append(dst, tBlueprint), zig(m.Slot)), m.Data...), nil
+		dst = u(u(append(dst, tBlueprint), zig(m.Slot)), uint64(len(m.Name)))
+		return append(append(dst, m.Name...), m.Data...), nil
 	case proto.Chip:
 		return reals(append(dst, tChip), m.From[0], m.From[1], m.From[2], m.Dir[0], m.Dir[1], m.Dir[2], m.Reach, m.Radius), nil
 	case proto.Moved:
@@ -396,11 +401,13 @@ func Parse(b []byte) (any, error) {
 	case tBreakPiece:
 		m = proto.BreakPiece{Cell: r.cell(), Sub: r.cell()}
 	case tSaveBlueprint:
-		m = proto.SaveBlueprint{Slot: r.int()}
+		m = proto.SaveBlueprint{Slot: r.int(), Name: r.name()}
+	case tLoadBlueprint:
+		m = proto.LoadBlueprint{Slot: r.int()}
 	case tStamp:
 		m = proto.Stamp{Slot: r.int(), At: r.cell(), Turn: r.int()}
 	case tBlueprint:
-		m = proto.Blueprint{Slot: r.int(), Data: r.rest()}
+		m = proto.Blueprint{Slot: r.int(), Name: r.name(), Data: r.rest()}
 	case tChip:
 		m = proto.Chip{From: r.place(), Dir: r.place(), Reach: r.real(), Radius: r.real()}
 	case tMoved:

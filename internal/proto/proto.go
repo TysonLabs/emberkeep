@@ -16,7 +16,8 @@ import "github.com/TysonLabs/emberkeep/internal/world"
 // added Combo to Strike and Blow, and Aim to Moved and Player. Version 7
 // (#243) added the finisher as combo step 2, and At to Strike and Blow.
 // Version 8 added PlacePiece and BreakPiece, the Tiny brush, the
-// Workshop world, and blueprints: SaveBlueprint, Stamp and Blueprint.
+// Workshop world, and blueprints: SaveBlueprint, LoadBlueprint, Stamp and
+// Blueprint.
 const Version = 8
 
 const (
@@ -70,10 +71,20 @@ type BreakPiece struct {
 }
 
 // SaveBlueprint asks to keep what is built in the player's workshop as
-// the blueprint in Slot, 0 to build.Slots-1, in place of the one there
-// (protocol 8). An empty workshop empties the slot. It is asked in the
+// the blueprint in Slot, 0 to build.Slots-1, named Name, in place of the
+// one there (protocol 8). A name is as a player's name is (MaxName). An
+// empty workshop empties the slot, whatever the name. It is asked in the
 // workshop only.
 type SaveBlueprint struct {
+	Slot int
+	Name string
+}
+
+// LoadBlueprint asks to put the blueprint in Slot back in the player's
+// workshop, in place of what is built there, to change it (protocol 8).
+// It is asked in the workshop only, and refused while a solid block of it
+// would be in the player's body.
+type LoadBlueprint struct {
 	Slot int
 }
 
@@ -193,6 +204,7 @@ func (Place) request()         {}
 func (Chip) request()          {}
 func (PlacePiece) request()    {}
 func (SaveBlueprint) request() {}
+func (LoadBlueprint) request() {}
 func (Stamp) request()         {}
 func (BreakPiece) request()    {}
 func (Moved) request()         {}
@@ -299,6 +311,7 @@ type Hurt struct {
 // join, and a slot again when they save to it.
 type Blueprint struct {
 	Slot int
+	Name string // empty for an empty slot
 	Data []byte
 }
 

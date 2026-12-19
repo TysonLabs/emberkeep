@@ -117,8 +117,7 @@ func (s *scene) drawBuildBar(items []barItem, chosen, brush int, canFight bool) 
 	}
 
 	for i, it := range items {
-		u0, v0, u1, v1 := atlas.UV(it.block.Tile(world.FaceSide))
-		src := rl.NewRectangle(u0*atlas.Size, v0*atlas.Size, (u1-u0)*atlas.Size, (v1-v0)*atlas.Size)
+		src := tileSource(it.block)
 		k.Slot(p.slots[i], ui.Slot{
 			Key:      fmt.Sprint(i + 1),
 			Selected: i == chosen,
@@ -128,7 +127,7 @@ func (s *scene) drawBuildBar(items []barItem, chosen, brush int, canFight bool) 
 				}
 			},
 		})
-		name, colour := it.name, ui.TextDim
+		name, colour := fitText(k, it.name, ui.SlotSize+barGap-2), ui.TextDim
 		if i == chosen {
 			colour = ui.Gold
 		}
@@ -154,16 +153,35 @@ func blockItems() []barItem {
 	return out
 }
 
-// blueprintItems gives the bar's slots for a player's blueprints.
-func blueprintItems(shapes []*build.Shape) []barItem {
+// blueprintItems gives the bar's slots for a player's blueprints, by
+// their names.
+func blueprintItems(shapes []*build.Shape, names []string) []barItem {
 	out := make([]barItem, len(shapes))
 	for i, s := range shapes {
 		out[i] = barItem{name: "Empty", empty: true}
 		if s != nil {
-			out[i] = barItem{block: s.Block, name: "Saved"}
+			out[i] = barItem{block: s.Block, name: names[i]}
 		}
 	}
 	return out
+}
+
+// tileSource gives where a block's side is in the atlas, in pixels.
+func tileSource(b world.BlockID) rl.Rectangle {
+	u0, v0, u1, v1 := atlas.UV(b.Tile(world.FaceSide))
+	return rl.NewRectangle(u0*atlas.Size, v0*atlas.Size, (u1-u0)*atlas.Size, (v1-v0)*atlas.Size)
+}
+
+// fitText cuts a small label to fit a width, ending it with "…" when cut.
+func fitText(k *ui.Kit, text string, wide float32) string {
+	if k.Measure(text, ui.Small, ui.Plain) <= wide {
+		return text
+	}
+	r := []rune(text)
+	for len(r) > 0 && k.Measure(string(r)+"…", ui.Small, ui.Plain) > wide {
+		r = r[:len(r)-1]
+	}
+	return string(r) + "…"
 }
 
 // slotUnder gives the slot of the bar of a mode under a point of the

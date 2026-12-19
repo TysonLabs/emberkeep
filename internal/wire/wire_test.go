@@ -28,10 +28,11 @@ func messages() []any {
 		proto.PlacePiece{Cell: [3]int{2239, 127, 0}, Sub: [3]int{0, 7, 3}, Block: world.Stone},
 		proto.PlacePiece{Cell: [3]int{-1, 0, -2147483648}, Sub: [3]int{-9, 8, 2147483647}},
 		proto.BreakPiece{Cell: [3]int{5, 6, 7}, Sub: [3]int{7, 0, 1}},
-		proto.SaveBlueprint{Slot: 7},
+		proto.SaveBlueprint{Slot: 7, Name: "Tall stairs"},
 		proto.SaveBlueprint{Slot: -1},
+		proto.LoadBlueprint{Slot: 3},
 		proto.Stamp{Slot: 2, At: [3]int{1120, 40, -3}, Turn: 3},
-		proto.Blueprint{Slot: 1, Data: []byte{1, 0, 128, 128, 2, 0}},
+		proto.Blueprint{Slot: 1, Name: "Gate", Data: []byte{1, 0, 128, 128, 2, 0}},
 		proto.Blueprint{Slot: 0, Data: []byte{}},
 		proto.Chip{From: [3]float64{1.5, -2.25, 3}, Dir: [3]float64{0, -1, 0}, Reach: 10, Radius: 0.45},
 		proto.Chip{From: [3]float64{math.Inf(1), 0, 0}, Reach: math.MaxFloat64},
@@ -119,9 +120,9 @@ func TestEveryMessageGoesToBytesAndBack(t *testing.T) {
 		}
 		// Cut short anywhere, or with a byte more, it is not a message.
 		_, isChunk := m.(proto.Chunk)
-		_, isBlueprint := m.(proto.Blueprint)
+		bp, isBlueprint := m.(proto.Blueprint)
 		for n := 0; n < len(b); n++ {
-			if isChunk && n >= 4 || isBlueprint && n >= 2 {
+			if isChunk && n >= 4 || isBlueprint && n >= len(b)-len(bp.Data) {
 				break // the rest of a chunk or a blueprint is its blocks, of any length
 			}
 			if _, err := Parse(b[:n]); !errors.Is(err, ErrMessage) {

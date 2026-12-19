@@ -260,10 +260,34 @@ func TestABlueprintFromTheWorkshopIsStampedAtHome(t *testing.T) {
 	cell := [3]int{workshop.Min + 4, workshop.Floor, workshop.Min + 4}
 	g.tell(proto.Place{Cell: cell, Size: 2, Block: world.Brick})
 	g.hear(g.link.Events())
-	g.saveBlueprint(3)
+	g.saveBlueprint(3, "Cube")
 	g.hear(g.link.Events())
-	if shape := g.blueprints[3]; shape == nil || shape.Blocks != 8 || shape.Block != world.Brick {
+	if shape := g.blueprints[3]; shape == nil || shape.Blocks != 8 || shape.Block != world.Brick || g.blueprintNames[3] != "Cube" {
 		t.Fatalf("the game knows blueprint 4 as %+v", g.blueprints[3])
+	}
+
+	// She builds over it, then loads the blueprint back to change it: the
+	// first click over a build only asks.
+	g.tell(proto.Break{Cell: cell, Size: 2})
+	other := [3]int{workshop.Min + 20, workshop.Floor, workshop.Min + 20}
+	g.tell(proto.Place{Cell: other, Size: 2, Block: world.Planks})
+	g.hear(g.link.Events())
+	g.at.menu = true
+	g.pickBlueprint(3)
+	if g.shop.name.Text != "Cube" {
+		t.Errorf("the menu offers the name %q", g.shop.name.Text)
+	}
+	g.loadBlueprint(3, false)
+	if g.hear(g.link.Events()); g.valley.At(other[0], other[1], other[2]) != world.Planks || !g.shop.replacing {
+		t.Fatal("the first click replaced her build")
+	}
+	g.loadBlueprint(3, false)
+	g.hear(g.link.Events())
+	if g.valley.At(cell[0], cell[1], cell[2]) != world.Brick || g.valley.At(other[0], other[1], other[2]) != world.Air {
+		t.Fatal("loading did not put the blueprint back in the workshop")
+	}
+	if g.at.menu {
+		t.Error("the menu stayed open after loading")
 	}
 
 	g.travel(proto.Land)

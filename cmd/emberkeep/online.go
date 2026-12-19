@@ -229,7 +229,7 @@ func (g *game) learnBlueprint(e proto.Blueprint) {
 		return
 	}
 	if len(e.Data) == 0 {
-		g.blueprints[e.Slot] = nil
+		g.blueprints[e.Slot], g.blueprintNames[e.Slot] = nil, ""
 		return
 	}
 	shape, err := build.ReadBlueprint(e.Data)
@@ -237,7 +237,7 @@ func (g *game) learnBlueprint(e proto.Blueprint) {
 		glog.Printf("the server sent blueprint %d that does not read: %v", e.Slot, err)
 		return
 	}
-	g.blueprints[e.Slot] = shape
+	g.blueprints[e.Slot], g.blueprintNames[e.Slot] = shape, e.Name
 }
 
 func (g *game) hear(events []proto.Event) [][3]int {

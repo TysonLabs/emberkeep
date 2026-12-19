@@ -110,3 +110,20 @@ func TestStampKeepsTheRules(t *testing.T) {
 		t.Errorf("with a body there: %v, %v", w.At(99, 20, 100), w.At(100, 20, 100))
 	}
 }
+
+func TestABlueprintInTheWayOfABody(t *testing.T) {
+	w := new(world.World)
+	w.Set(33, 33, 33, world.Brick)
+	shape, err := ReadBlueprint(TakeBlueprint(w, [3]int{1, 1, 1}))
+	if err != nil || shape == nil {
+		t.Fatal(err)
+	}
+	in := Box{Min: [3]float64{33.2, 33, 33.2}, Max: [3]float64{33.8, 34.8, 33.8}}
+	beside := Box{Min: [3]float64{35.2, 33, 33.2}, Max: [3]float64{35.8, 34.8, 33.8}}
+	if !shape.InTheWay([3]int{1, 1, 1}, beside, in) {
+		t.Error("a body in the block is not in the way")
+	}
+	if shape.InTheWay([3]int{1, 1, 1}, beside) {
+		t.Error("a body beside the block is in the way")
+	}
+}

@@ -16,9 +16,20 @@ import (
 // blueprintsIn gives the Blueprint events among a player's events.
 func blueprintsIn(evs []proto.Event) map[int][]byte {
 	out := map[int][]byte{}
+	for _, b := range blueprintEvents(evs) {
+		out[b.Slot] = b.Data
+	}
+	return out
+}
+
+// blueprintEvents gives the Blueprint events among a player's events, by
+// slot, with their bytes copied.
+func blueprintEvents(evs []proto.Event) map[int]proto.Blueprint {
+	out := map[int]proto.Blueprint{}
 	for _, e := range evs {
 		if b, ok := e.(proto.Blueprint); ok {
-			out[b.Slot] = append([]byte(nil), b.Data...)
+			b.Data = append([]byte(nil), b.Data...)
+			out[b.Slot] = b
 		}
 	}
 	return out
@@ -31,7 +42,7 @@ func TestBlueprintsAreSavedInTheWorkshopAndStampedOnOwnLand(t *testing.T) {
 	bob.hear()
 
 	// Saving is for the workshop alone.
-	if s.Handle(ann.who, proto.SaveBlueprint{Slot: 0}); len(blueprintsIn(s.Events(ann.who))) != 0 {
+	if s.Handle(ann.who, proto.SaveBlueprint{Slot: 0, Name: "Tower"}); len(blueprintsIn(s.Events(ann.who))) != 0 {
 		t.Fatal("a blueprint was saved on the land")
 	}
 	atHearth(s, ann.who)
@@ -43,10 +54,22 @@ func TestBlueprintsAreSavedInTheWorkshopAndStampedOnOwnLand(t *testing.T) {
 	s.Handle(ann.who, proto.Place{Cell: [3]int{base[0], base[1] + 2, base[2]}, Size: 2, Block: world.Planks})
 	s.Events(ann.who)
 	for _, slot := range []int{-1, 8} {
-		s.Handle(ann.who, proto.SaveBlueprint{Slot: slot})
+		s.Handle(ann.who, proto.SaveBlueprint{Slot: slot, Name: "Tower"})
 	}
-	s.Handle(ann.who, proto.SaveBlueprint{Slot: 2})
-	got := blueprintsIn(s.Events(ann.who))
+	// A name that is not one saves nothing; a name is kept as CleanName
+	// keeps it.
+	for _, name := range []string{"", "   ", "no!", "a\nb", strings.Repeat("x", 25)} {
+		s.Handle(ann.who, proto.SaveBlueprint{Slot: 2, Name: name})
+	}
+	if n := len(blueprintsIn(s.Events(ann.who))); n != 0 {
+		t.Fatalf("%d blueprints were saved with a bad name, or to a slot that is none", n)
+	}
+	s.Handle(ann.who, proto.SaveBlueprint{Slot: 2, Name: "  Small   tower "})
+	told := blueprintEvents(s.Events(ann.who))
+	if told[2].Name != "Small tower" {
+		t.Fatalf("the blueprint is named %q", told[2].Name)
+	}
+	got := map[int][]byte{2: told[2].Data}
 	if len(got) != 1 || got[2] == nil {
 		t.Fatalf("saving to slot 2 told her %d blueprints", len(got))
 	}
@@ -96,8 +119,8 @@ func TestBlueprintsAreSavedInTheWorkshopAndStampedOnOwnLand(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if again := blueprintsIn(loaded.Events(who)); !bytes.Equal(again[2], got[2]) || len(again) != 1 {
-		t.Error("joining again she was not told her blueprint")
+	if again := blueprintEvents(loaded.Events(who)); !bytes.Equal(again[2].Data, got[2]) || again[2].Name != "Small tower" || len(again) != 1 {
+		t.Error("joining again she was not told her blueprint, by its name")
 	}
 
 	// An empty workshop empties the slot.
@@ -106,7 +129,7 @@ func TestBlueprintsAreSavedInTheWorkshopAndStampedOnOwnLand(t *testing.T) {
 	s.Handle(ann.who, proto.Break{Cell: base, Size: 2})
 	s.Handle(ann.who, proto.Break{Cell: [3]int{base[0], base[1] + 2, base[2]}, Size: 2})
 	s.Events(ann.who)
-	s.Handle(ann.who, proto.SaveBlueprint{Slot: 2})
+	s.Handle(ann.who, proto.SaveBlueprint{Slot: 2, Name: "Gone"})
 	if b, told := blueprintsIn(s.Events(ann.who))[2]; !told || len(b) != 0 || s.at(ann.who).shapes[2] != nil {
 		t.Error("saving an empty workshop did not empty the slot")
 	}
@@ -134,5 +157,76 @@ func TestAWorldOfFormOneStillLoads(t *testing.T) {
 	}
 	if _, err := Load(bytes.NewReader(formOne(3)), 0); err == nil || !strings.Contains(err.Error(), "form 3") {
 		t.Errorf("form 3 loaded: %v", err)
+	}
+}
+
+func TestABlueprintLoadsBackIntoTheWorkshop(t *testing.T) {
+	s := newServer(t, 2)
+	ann := join(t, s, "Ann")
+	ann.hear()
+	atHearth(s, ann.who)
+	s.Handle(ann.who, proto.Travel{To: proto.Workshop})
+	shop := new(world.World) // her copy of her workshop, from what she is sent
+	hearIn := func() []proto.Event {
+		evs := s.Events(ann.who)
+		for _, e := range evs {
+			if c, ok := e.(proto.Chunk); ok {
+				if err := shop.LoadChunk(c.At[0], c.At[1], c.At[2], c.Data); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		return evs
+	}
+	hearIn()
+	base := [3]int{workshop.Min + 10, workshop.Floor, workshop.Min + 10}
+	s.Handle(ann.who, proto.Place{Cell: base, Size: 2, Block: world.Brick})
+	s.Handle(ann.who, proto.SaveBlueprint{Slot: 5, Name: "Block"})
+	hearIn()
+	// She clears the room and builds something else.
+	s.Handle(ann.who, proto.Break{Cell: base, Size: 2})
+	other := [3]int{workshop.Min + 20, workshop.Floor, workshop.Min + 20}
+	s.Handle(ann.who, proto.Place{Cell: other, Size: 2, Block: world.Planks})
+	hearIn()
+
+	// Not from an empty slot, a slot that is none, or on the land.
+	for _, slot := range []int{0, -1, 8} {
+		s.Handle(ann.who, proto.LoadBlueprint{Slot: slot})
+	}
+	if s.Workshop(ann.who).At(other[0], other[1], other[2]) != world.Planks {
+		t.Fatal("a bad load changed the workshop")
+	}
+	// Not into her body.
+	p := s.at(ann.who)
+	keep := p.pos
+	p.pos = [3]float64{float64(base[0]) + 1, float64(base[1]), float64(base[2]) + 1}
+	s.Handle(ann.who, proto.LoadBlueprint{Slot: 5})
+	if s.Workshop(ann.who).At(base[0], base[1], base[2]) != world.Air {
+		t.Fatal("the blueprint was loaded into her body")
+	}
+	p.pos = keep
+
+	s.Handle(ann.who, proto.LoadBlueprint{Slot: 5})
+	w := s.Workshop(ann.who)
+	if w.At(base[0], base[1], base[2]) != world.Brick || w.At(other[0], other[1], other[2]) != world.Air {
+		t.Fatal("loading did not put the blueprint in place of her build")
+	}
+	hearIn()
+	if !shop.Same(w) {
+		t.Error("her copy of the workshop is not the server's")
+	}
+	// She changes it and saves it again, under a new name.
+	s.Handle(ann.who, proto.Place{Cell: [3]int{base[0], base[1] + 2, base[2]}, Size: 2, Block: world.Planks})
+	s.Handle(ann.who, proto.SaveBlueprint{Slot: 5, Name: "Taller"})
+	told := blueprintEvents(hearIn())
+	if told[5].Name != "Taller" || p.shapes[5].Blocks != 16 {
+		t.Errorf("saved again it is %q with %d blocks", told[5].Name, p.shapes[5].Blocks)
+	}
+
+	s.Handle(ann.who, proto.Travel{To: proto.Land})
+	s.Events(ann.who)
+	s.Handle(ann.who, proto.LoadBlueprint{Slot: 5})
+	if len(s.Events(ann.who)) != 0 {
+		t.Error("a blueprint was loaded on the land")
 	}
 }

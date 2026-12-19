@@ -630,14 +630,18 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   `build.StampPlan` gives the same cells for the preview. Small cubes turn
   with their block (`turnXZ` for both). `World.PutPieces` writes a block
   with its small cubes.
-- `proto.SaveBlueprint{Slot}` in the player's own workshop keeps the room
-  in one of `build.Slots` slots and answers with `proto.Blueprint`.
+- `proto.SaveBlueprint{Slot, Name}` in the player's own workshop keeps
+  the room in one of `build.Slots` slots, under a name as `server.CleanName`
+  keeps it, and answers with `proto.Blueprint{Slot, Name, Data}`.
+  `proto.LoadBlueprint{Slot}` puts a slot's bytes back in the room's chunk
+  (`World.LoadChunk`) and sends the chunk; it is refused while a firm
+  block of it would be in the player's body (`Shape.InTheWay`).
   `proto.Stamp{Slot, At, Turn}` places a copy where the player may build:
   the land or their workshop. After a stamp the server sends the asker
   every chunk the stamp's box touches, so a game that stamped its own copy
   first is put right. A player is told their blueprints when they join.
 - The saved world is form 2: each player's record ends with their
-  blueprints. Form 1 still loads, with none.
+  blueprints: slot, name, bytes. Form 1 still loads, with none.
 
 ## The world as hexagons
 

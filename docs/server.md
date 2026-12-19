@@ -54,7 +54,7 @@ line the server prints gives its protocol: the messages it speaks. This
 version is protocol 8. It adds the Workshop world (`Travel` and
 `Entered` with world 2), each player's own place to build, which the server
 keeps while it runs and does not save, and blueprints: `SaveBlueprint`,
-`Stamp` and `Blueprint`. It also adds `PlacePiece` and `BreakPiece`, the Tiny
+`LoadBlueprint`, `Stamp` and `Blueprint`. It also adds `PlacePiece` and `BreakPiece`, the Tiny
 brush: one small cube, 1/8 of a block, added or taken. The server checks
 them against the land and the players' bodies as it does `Place`, and a
 block with fewer than half of its small cubes no longer stops a body.
@@ -161,7 +161,7 @@ The world is one file, `world.emberkeep`, in the server's folder.
 - A save is written under another name and put in place in one step. A
   power cut during a save leaves the file that was there.
 - The file from the save before is kept as `world.emberkeep.bak`.
-- It holds each player's blueprints. Since blueprints, the file is form 2.
+- It holds each player's blueprints, with their names. Since blueprints, the file is form 2.
   This server reads forms 1 and 2. A server from before blueprints cannot
   read form 2, so do not go back to one with a world that was saved by
   this version.

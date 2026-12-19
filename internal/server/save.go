@@ -21,8 +21,8 @@ import (
 //
 //	the form (a number), the seed, how many hexagons of land there are
 //	each player: key, name, where they stand, the way they face, and
-//	(form 2) how many blueprints they have, then each: its slot and its
-//	bytes as world.AppendChunk writes them
+//	(form 2) how many blueprints they have, then each: its slot, its name
+//	and its bytes as world.AppendChunk writes them
 //	each chunk that is not all air: where it is, and its blocks as
 //	world.AppendChunk writes them
 //
@@ -47,6 +47,7 @@ type savedPlayer struct {
 	pos        [3]float64
 	yaw        float64
 	blueprints [build.Slots][]byte // never changed once made, so shared
+	names      [build.Slots]string
 }
 
 // Snapshot is a world at one moment, ready to be written. Taking it is
@@ -68,7 +69,7 @@ func (s *Server) Snapshot() *Snapshot {
 	n := &Snapshot{seed: s.land.Seed, hexes: s.land.Players, at: s.world.StoredChunks()}
 	for _, p := range s.players {
 		pos, yaw := p.onLand()
-		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints})
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendChunk(nil, c[0], c[1], c[2]))
@@ -110,6 +111,8 @@ func (n *Snapshot) WriteTo(w io.Writer) (int64, error) {
 		for slot, data := range p.blueprints {
 			if data != nil {
 				num(uint64(slot))
+				num(uint64(len(p.names[slot])))
+				b.WriteString(p.names[slot])
 				num(uint64(len(data)))
 				b.Write(data)
 			}
@@ -205,12 +208,13 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 			filled := int(num(build.Slots))
 			for j := 0; j < filled && failed == nil; j++ {
 				slot := int(num(build.Slots - 1))
+				name := string(bytes(num(proto.MaxNameBytes)))
 				data := bytes(num(maxSavedChunk))
 				switch {
 				case failed != nil:
 				case p.blueprints[slot] != nil:
 					failed = fmt.Errorf("player %d has blueprint %d twice", p.number, slot)
-				case !p.setBlueprint(slot, data):
+				case !p.setBlueprint(slot, name, data):
 					failed = fmt.Errorf("player %d's blueprint %d is not one", p.number, slot)
 				}
 			}

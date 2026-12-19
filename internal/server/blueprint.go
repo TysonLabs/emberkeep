@@ -11,18 +11,22 @@ import (
 // to one of build.Slots slots, and places copies of it with Stamp, on
 // their land or in their workshop. Blueprints are saved with the world.
 
-// setBlueprint keeps a blueprint in a slot, nil to empty it. It reports
-// false for bytes that are not a blueprint.
-func (p *player) setBlueprint(slot int, data []byte) bool {
+// setBlueprint keeps a blueprint in a slot, with its name, or empties the
+// slot for nil data. It reports false for bytes that are not a blueprint,
+// or a name that is not one as CleanName keeps it.
+func (p *player) setBlueprint(slot int, name string, data []byte) bool {
 	if data == nil {
-		p.blueprints[slot], p.shapes[slot] = nil, nil
+		p.blueprints[slot], p.shapes[slot], p.names[slot] = nil, nil, ""
 		return true
+	}
+	if clean, ok := CleanName(name); !ok || clean != name {
+		return false
 	}
 	shape, err := build.ReadBlueprint(data)
 	if err != nil || shape == nil {
 		return false
 	}
-	p.blueprints[slot], p.shapes[slot] = data, shape
+	p.blueprints[slot], p.shapes[slot], p.names[slot] = data, shape, name
 	return true
 }
 
@@ -31,24 +35,50 @@ func (p *player) setBlueprint(slot int, data []byte) bool {
 func (p *player) toldBlueprints(events []proto.Event) []proto.Event {
 	for slot, data := range p.blueprints {
 		if data != nil {
-			events = append(events, proto.Blueprint{Slot: slot, Data: data})
+			events = append(events, proto.Blueprint{Slot: slot, Name: p.names[slot], Data: data})
 		}
 	}
 	return events
 }
 
-// saveBlueprint keeps what is built in the player's workshop in a slot.
-// It is done only in the player's own workshop.
-func (s *Server) saveBlueprint(p *player, slot int) {
+// saveBlueprint keeps what is built in the player's workshop in a slot,
+// named as CleanName keeps the name. It is done only in the player's own
+// workshop, and not with a name that is not one.
+func (s *Server) saveBlueprint(p *player, slot int, name string) {
 	if workshopOwner(p.in) != p.number || slot < 0 || slot >= build.Slots {
 		return
 	}
 	data := build.TakeBlueprint(s.workshops[p.number], workshop.Chunk)
-	if !p.setBlueprint(slot, data) {
+	if data != nil {
+		var ok bool
+		if name, ok = CleanName(name); !ok {
+			return
+		}
+	}
+	if !p.setBlueprint(slot, name, data) {
 		return // a workshop chunk is always a blueprint: this does not happen
 	}
 	s.dirty = true
-	p.out = append(p.out, proto.Blueprint{Slot: slot, Data: data})
+	p.out = append(p.out, proto.Blueprint{Slot: slot, Name: p.names[slot], Data: data})
+}
+
+// loadBlueprint puts a blueprint back in the player's workshop, in place
+// of what is built there, so it can be changed and saved again. It is done
+// only in the player's own workshop, from a filled slot, and not while a
+// firm block of it would be in the player's body.
+func (s *Server) loadBlueprint(p *player, slot int) {
+	if workshopOwner(p.in) != p.number || slot < 0 || slot >= build.Slots || p.shapes[slot] == nil {
+		return
+	}
+	if p.shapes[slot].InTheWay(workshop.Chunk, s.bodies(p.in)...) {
+		return
+	}
+	w, c := s.workshops[p.number], workshop.Chunk
+	if w.LoadChunk(c[0], c[1], c[2], p.blueprints[slot]) != nil {
+		return // a blueprint was read when it was kept: this does not happen
+	}
+	// The workshop is the player's alone: only they see it change.
+	p.out = sendChunk(p.out, proto.Chunk{At: c, Data: w.AppendChunk(nil, c[0], c[1], c[2])})
 }
 
 // resendStamp gives the player every chunk a stamp's place touches, as it

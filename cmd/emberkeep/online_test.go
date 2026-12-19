@@ -34,11 +34,11 @@ func TestSavingBlueprintHidesTheOldShapeUntilTheAnswer(t *testing.T) {
 	link := new(said)
 	g := &game{valley: new(world.World), link: link}
 	g.learnBlueprint(proto.Blueprint{Slot: 3, Data: w.AppendChunk(nil, 0, 0, 0)})
-	g.saveBlueprint(3)
+	g.saveBlueprint(3, " New  stairs ")
 	if g.blueprints[3] != nil {
 		t.Fatal("the old blueprint remained usable while its replacement was pending")
 	}
-	if len(link.asked) != 1 || link.asked[0] != (proto.SaveBlueprint{Slot: 3}) {
+	if len(link.asked) != 1 || link.asked[0] != (proto.SaveBlueprint{Slot: 3, Name: "New stairs"}) {
 		t.Fatalf("saving asked %#v", link.asked)
 	}
 }
