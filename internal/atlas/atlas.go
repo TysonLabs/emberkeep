@@ -262,3 +262,25 @@ func Average(t world.Tile) color.RGBA {
 	}
 	return averages[t]
 }
+
+// PaintTile writes one tile into an atlas image that Image painted: a
+// custom block's face (#297), TileSize by TileSize pixels as rows of RGBA
+// bytes, or nil for the unpainted look. A tile that is not custom, or
+// pixels of the wrong length, change nothing.
+func PaintTile(img *image.RGBA, t world.Tile, pixels []byte) {
+	if t < world.TileCount || t >= world.TileTotal || (pixels != nil && len(pixels) != TileSize*TileSize*4) {
+		return
+	}
+	ox, oy := origin(t)
+	for py := 0; py < TileSize; py++ {
+		row := img.Pix[img.PixOffset(ox, oy+py):]
+		if pixels != nil {
+			copy(row[:TileSize*4], pixels[py*TileSize*4:(py+1)*TileSize*4])
+			continue
+		}
+		for px := 0; px < TileSize; px++ {
+			c := unpainted(px, py)
+			copy(row[px*4:], []byte{channel(c.r), channel(c.g), channel(c.b), 255})
+		}
+	}
+}

@@ -82,7 +82,9 @@ func title(name string) string {
 // and a slot for each block with the chosen one marked. brush is the size
 // of the brush, or 0 while C is held for chipping. canFight is false where
 // there is no fighting mode (the workshop): its key is not shown (#296).
-func (s *scene) drawBuildBar(items []barItem, chosen, page, brush int, planning, canFight bool) {
+// pages is the note for [ ]: the page of blueprints, or of blocks (the
+// first page) and My Blocks (#297).
+func (s *scene) drawBuildBar(items []barItem, chosen int, pages string, brush int, planning, canFight bool) {
 	k := s.hud
 	p := planBar(len(items), k.W(), k.H())
 
@@ -110,10 +112,11 @@ func (s *scene) drawBuildBar(items []barItem, chosen, page, brush int, planning,
 	} else if planning {
 		note("X", "blocks")
 		note("G", "turn")
-		note("[ ]", fmt.Sprintf("page %d/%d", page+1, planPages))
+		note("[ ]", pages)
 	} else {
 		note("R", "brush "+build.BrushName(brush))
 		note("X", "blueprints")
+		note("[ ]", pages)
 	}
 	if !canFight {
 		note("Ctrl+Z", "undo") // the workshop (#296)
@@ -187,12 +190,72 @@ var barSlots = len(build.Palette)
 // planPages is how many pages of blueprints the bar has.
 var planPages = (build.Slots + barSlots - 1) / barSlots
 
+// myPages is how many pages of the player's own blocks the bar has after
+// the page of blocks (#297).
+var myPages = (world.CustomSlots + barSlots - 1) / barSlots
+
+// block gives the block the bar has chosen: one of build.Palette on the
+// first page, or the player's own block on a My Blocks page. An own slot
+// that is not painted gives Air, which places nothing.
+func (g *game) block() world.BlockID {
+	if g.blockPage == 0 {
+		return build.Palette[g.slot]
+	}
+	id, b := g.mine((g.blockPage-1)*barSlots + g.slot)
+	if b == nil {
+		return world.Air
+	}
+	return id
+}
+
+// turnBlockPage shows another page of blocks: the built-in blocks, then
+// the pages of My Blocks, round from the last to the first. On the short
+// last page the choice moves to its last slot.
+func (g *game) turnBlockPage(by int) {
+	n := myPages + 1
+	g.blockPage = ((g.blockPage+by)%n + n) % n
+	if g.blockPage > 0 {
+		g.slot = min(g.slot, world.CustomSlots-1-(g.blockPage-1)*barSlots)
+	}
+}
+
+// blockPages is the note for [ ] in block mode.
+func (g *game) blockPages() string {
+	if g.blockPage == 0 {
+		return "My Blocks"
+	}
+	return fmt.Sprintf("My Blocks %d/%d", g.blockPage, myPages)
+}
+
+// myItems gives the bar's slots for the page of My Blocks shown: each
+// painted block by its name, an empty slot as "Empty", and a blank box
+// past the last slot.
+func (g *game) myItems() []barItem {
+	out := make([]barItem, barSlots)
+	for i := range out {
+		slot := (g.blockPage-1)*barSlots + i
+		id, b := g.mine(slot)
+		switch {
+		case slot >= world.CustomSlots:
+			out[i] = barItem{empty: true}
+		case b == nil:
+			out[i] = barItem{name: "Empty", empty: true}
+		default:
+			out[i] = barItem{block: id, name: b.Name}
+		}
+	}
+	return out
+}
+
 // pickBar chooses the bar's slot i: a block, or a blueprint of the page
-// shown. A slot past the last blueprint is not chosen.
+// shown. A slot past the last blueprint, or the last own block, is not
+// chosen.
 func (g *game) pickBar(i int) {
 	g.pasting = false // a blueprint chosen, or a block
 	if !g.planning {
-		g.slot = i
+		if g.blockPage == 0 || (g.blockPage-1)*barSlots+i < world.CustomSlots {
+			g.slot = i
+		}
 		return
 	}
 	if n := g.chosenPlan/barSlots*barSlots + i; n < build.Slots {
@@ -206,6 +269,9 @@ func (g *game) turnBar(by int) {
 	g.pasting = false
 	if !g.planning {
 		g.slot = build.Turn(g.slot, by)
+		if g.blockPage > 0 {
+			g.slot %= min(barSlots, world.CustomSlots-(g.blockPage-1)*barSlots)
+		}
 		return
 	}
 	g.chosenPlan = ((g.chosenPlan+by)%build.Slots + build.Slots) % build.Slots

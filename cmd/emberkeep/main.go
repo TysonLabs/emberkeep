@@ -32,6 +32,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
+	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -400,8 +401,14 @@ type game struct {
 	planning bool
 	// blueprints are the player's saved builds, by slot, as the server
 	// said; chosenPlan is the chosen slot, and turn its quarter turns.
-	blueprints       [build.Slots]*build.Shape
-	blueprintNames   [build.Slots]string
+	blueprints     [build.Slots]*build.Shape
+	blueprintNames [build.Slots]string
+	// myBlocks are every player's own painted blocks (#297), and
+	// changedBlocks those whose tiles the scene paints again
+	// (myblocks.go).
+	myBlocks         map[world.BlockID]myblock.Block
+	blockPage        int // the bar's page in block mode: 0 the blocks, then My Blocks
+	changedBlocks    []world.BlockID
 	chosenPlan, turn int
 	shop             shop    // the workshop menu's blueprints
 	tools            toolbar // the workshop's toolbar (toolbar.go)
@@ -1068,6 +1075,12 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		g.turnBar(1)
 	}
 	// [ and ] turn the page of blueprints (#296: 100 of them).
+	if !g.planning && rl.IsKeyPressed(rl.KeyLeftBracket) {
+		g.turnBlockPage(-1)
+	}
+	if !g.planning && rl.IsKeyPressed(rl.KeyRightBracket) {
+		g.turnBlockPage(1)
+	}
 	if g.planning && rl.IsKeyPressed(rl.KeyLeftBracket) {
 		g.turnPlanPage(-1)
 	}
@@ -1191,7 +1204,7 @@ func (g *game) plan(kind buildEdit) (p build.Plan, lo [3]int, ok bool) {
 		if lo, ok = build.PlaceCorner(g.target.face, g.blocks()); !ok {
 			return p, lo, false
 		}
-		return build.PlanPlace(g.valley, lo, g.blocks(), build.Palette[g.slot], g.may, g.bodies()...), lo, true
+		return build.PlanPlace(g.valley, lo, g.blocks(), g.block(), g.may, g.bodies()...), lo, true
 	}
 	if lo, ok = build.BreakCorner(g.target.face, g.blocks()); !ok {
 		return p, lo, false
@@ -1233,7 +1246,7 @@ func (g *game) pieceEdit(kind buildEdit) build.Edit {
 	}
 	var e build.Edit
 	if kind == buildPlace {
-		block, p := build.Palette[g.slot], g.target.ahead
+		block, p := g.block(), g.target.ahead
 		if e = build.PlacePiecesIf(g.valley, p, g.brush, block, g.may, g.bodies()...); e.Changed > 0 {
 			g.tell(proto.PlacePiece{Cell: p.Cell, Sub: p.Sub, Size: g.brush, Block: block})
 			g.stats.placed++
@@ -1262,7 +1275,7 @@ func (g *game) edit(kind buildEdit) build.Edit {
 	if !ok || !g.reachable() || !p.Changes() {
 		return build.Edit{}
 	}
-	block, put := build.Palette[g.slot], build.Palette[g.slot]
+	block, put := g.block(), g.block()
 	if kind == buildBreak {
 		block, put = g.valley.At(g.target.hit[0], g.target.hit[1], g.target.hit[2]), world.Air
 	}
@@ -1861,6 +1874,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		lo, hi, picked := g.sel.shown()
 		sc.picked, sc.pickedShow = [2][3]int{lo, hi}, picked
+		sc.paintBlocks(g)
 		sc.prepareThumbs(g.blueprints[:])
 		sc.draw(&seen, g.underwater(), who, reticule, g.preview())
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
@@ -1895,11 +1909,15 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.chip {
 					brush = 0
 				}
-				items, chosen, planning := blockItems(), g.slot, g.planning && !g.chip
+				items, chosen, planning, pages := blockItems(), g.slot, g.planning && !g.chip, g.blockPages()
+				if g.blockPage > 0 {
+					items = g.myItems()
+				}
 				if planning {
 					items, chosen = blueprintItems(g.blueprints[:], g.blueprintNames[:], g.chosenPlan), g.chosenPlan%barSlots
+					pages = fmt.Sprintf("page %d/%d", g.chosenPlan/barSlots+1, planPages)
 				}
-				sc.drawBuildBar(items, chosen, g.chosenPlan/barSlots, brush, planning, g.at.realm != proto.Workshop)
+				sc.drawBuildBar(items, chosen, pages, brush, planning, g.at.realm != proto.Workshop)
 				if g.at.realm == proto.Workshop && !g.at.menu && !g.busy() {
 					sc.drawToolbar(g, g.toolbarPointerFree(captured))
 				}
@@ -1941,6 +1959,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			(!wantWorkshop || g.at.realm == proto.Workshop) {
 			if settled == 0 && wantWorkshop && demo {
 				g.demoBlueprints()
+				if menuDemo == "myblocks" {
+					g.demoMyBlocks()
+				}
 			}
 			if settled == 0 && wantGrounds && (strike != "" || orbit != 0) {
 				g.strike(strike, orbit) // arriving in the grounds turned the camera back

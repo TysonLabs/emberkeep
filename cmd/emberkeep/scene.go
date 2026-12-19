@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"image"
 	"math"
 	"strconv"
 	"time"
@@ -246,17 +247,21 @@ type scene struct {
 	placedN  int32
 	mist     int32
 	atlas    rl.Texture2D
-	tint     carving.Tint   // paints the atlas again when -data changes the tints of carved faces
-	chunks   []drawn        // in the order they first arrived
-	where    map[[3]int]int // chunk coordinates to its place in chunks
-	faces    int            // faces on the graphics card, for the overlay
-	shown    int            // chunks in view in the last frame drawn
-	drawn    int            // faces drawn in the last frame: chunks and ground cover
-	inView   []int          // their places in chunks; kept to spare the memory
-	look     look           // how chunks are meshed and the sky is drawn
-	props    *props         // what grows on the ground in the lit look; may be nil
-	plot     *plot          // the preview of a player's hexagon; may be nil
-	room     bool           // the player is in their workshop: its room's edges are drawn
+	tint     carving.Tint // paints the atlas again when -data changes the tints of carved faces
+	// painted is the atlas as it is on the card, and customTiles the
+	// players' own blocks' tiles painted on it (myblocks.go).
+	painted     *image.RGBA
+	customTiles map[world.Tile][]byte
+	chunks      []drawn        // in the order they first arrived
+	where       map[[3]int]int // chunk coordinates to its place in chunks
+	faces       int            // faces on the graphics card, for the overlay
+	shown       int            // chunks in view in the last frame drawn
+	drawn       int            // faces drawn in the last frame: chunks and ground cover
+	inView      []int          // their places in chunks; kept to spare the memory
+	look        look           // how chunks are meshed and the sky is drawn
+	props       *props         // what grows on the ground in the lit look; may be nil
+	plot        *plot          // the preview of a player's hexagon; may be nil
+	room        bool           // the player is in their workshop: its room's edges are drawn
 	// slice is how many of the room's layers are drawn, 0 for all; picked
 	// is the box chosen with the toolbar, outlined while shown is true.
 	slice      int
@@ -300,15 +305,17 @@ func newScene() (*scene, error) {
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunDir"), dir[:], rl.ShaderUniformVec3)
 	glow.Use(shader)
 	s := &scene{
-		material: material,
-		fogColor: rl.GetShaderLocation(shader, "fogColor"),
-		fogRange: rl.GetShaderLocation(shader, "fogRange"),
-		placed:   rl.GetShaderLocation(shader, "placed"),
-		placedN:  rl.GetShaderLocation(shader, "placedCount"),
-		mist:     rl.GetShaderLocation(shader, "mist"),
-		atlas:    texture,
-		tint:     tint,
-		where:    map[[3]int]int{},
+		material:    material,
+		fogColor:    rl.GetShaderLocation(shader, "fogColor"),
+		fogRange:    rl.GetShaderLocation(shader, "fogRange"),
+		placed:      rl.GetShaderLocation(shader, "placed"),
+		placedN:     rl.GetShaderLocation(shader, "placedCount"),
+		mist:        rl.GetShaderLocation(shader, "mist"),
+		atlas:       texture,
+		tint:        tint,
+		painted:     painted,
+		customTiles: map[world.Tile][]byte{},
+		where:       map[[3]int]int{},
 	}
 	return s, nil
 }
@@ -523,7 +530,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	}
 	figure.CastShadow(who)
 	// Design's -data may have changed the tints of carved faces.
-	s.tint.Keep(&s.atlas)
+	s.tint.Keep(&s.atlas, s.overCustom)
 	shader := s.material.Shader
 	rl.SetShaderValue(shader, s.fogColor, []float32{float32(f.color.R) / 255, float32(f.color.G) / 255, float32(f.color.B) / 255}, rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, s.fogRange, []float32{f.start, f.end, f.most}, rl.ShaderUniformVec3)

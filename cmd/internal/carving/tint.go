@@ -52,15 +52,21 @@ func (t *Tint) stale() (*carve.Rules, bool) {
 
 // Keep paints the texture again when the rules in use tint the atlas
 // differently from those it was painted by, and makes its mipmaps again
-// if it has them. Call it once a frame, before drawing with the texture.
-// The window must be open.
-func (t *Tint) Keep(texture *rl.Texture2D) {
+// if it has them. over, when not nil, paints on the new atlas before it
+// is put on the card (the game's custom block tiles, #297), and keeps
+// it. Call it once a frame, before drawing with the texture. The window
+// must be open.
+func (t *Tint) Keep(texture *rl.Texture2D, over func(*image.RGBA)) {
 	r, stale := t.stale()
 	t.rules = r
 	if !stale || texture.ID == 0 {
 		return
 	}
-	rl.UpdateTexture(*texture, atlas.Image(r.ExposedShares()))
+	img := atlas.Image(r.ExposedShares())
+	if over != nil {
+		over(img)
+	}
+	rl.UpdateTexture(*texture, img)
 	if texture.Mipmaps > 1 {
 		rl.GenTextureMipmaps(texture)
 	}

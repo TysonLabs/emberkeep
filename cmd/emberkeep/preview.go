@@ -45,7 +45,7 @@ func (g *game) preview() *preview {
 		return nil
 	}
 	far := !g.reachable()
-	pv := &preview{block: build.Palette[g.slot]}
+	pv := &preview{block: g.block()}
 	if g.planning {
 		// The ghost of the whole copy, where the place would put it.
 		shape, _ := g.planShape()

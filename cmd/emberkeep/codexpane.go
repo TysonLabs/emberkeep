@@ -212,6 +212,10 @@ func showMenu(g *game, what string) {
 	if what == "toolbar" {
 		return // no menu: with -workshop -demo, the workshop's toolbar and bar
 	}
+	if what == "myblocks" {
+		g.blockPage = 1 // the bar at My Blocks; the blocks are demoMyBlocks's
+		return
+	}
 	if what == "box" {
 		// The demo's wall and the foot of its tower chosen, and the top of
 		// the tower hidden (blueprints.go's demoBlueprints).
