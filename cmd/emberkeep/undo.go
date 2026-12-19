@@ -16,9 +16,16 @@ func (g *game) markStep(captured bool, press [2]bool) {
 }
 
 // undoKeys takes Ctrl+Z (undo), and Ctrl+Y or Ctrl+Shift+Z (redo), in the
-// workshop.
+// workshop. On the land Ctrl+Z takes back the last copy placed
+// (placing.go).
 func (g *game) undoKeys(ctrl, shift, z, y bool) {
-	if g.at.realm != proto.Workshop || !ctrl {
+	if !ctrl {
+		return
+	}
+	if g.at.realm != proto.Workshop {
+		if z && !shift {
+			g.undoCopy()
+		}
 		return
 	}
 	switch {

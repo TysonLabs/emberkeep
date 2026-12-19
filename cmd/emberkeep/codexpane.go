@@ -220,6 +220,12 @@ func showMenu(g *game, what string) {
 	if what == "toolbar" {
 		return // no menu: with -workshop -demo, the workshop's toolbar and bar
 	}
+	if what == "ghost" {
+		// Placing the demo's tower and wall where the aim is: its ghost.
+		g.planning, g.chosenPlan = true, 1
+		g.target = g.look(0, 0) // a picture's pointer is free: aim at the middle
+		return
+	}
 	if what == "box" {
 		// The demo's wall and the foot of its tower chosen, and the top of
 		// the tower hidden (blueprints.go's demoBlueprints).

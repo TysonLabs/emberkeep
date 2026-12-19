@@ -83,6 +83,26 @@ func TestStampTurnsBlocksAndPiecesTogether(t *testing.T) {
 	}
 }
 
+func TestUnplaceKeepsAPlacedBlockWhosePiecesChanged(t *testing.T) {
+	s := lShape(t)
+	w := new(world.World)
+	at := [3]int{100, 20, 100}
+	_, placed := StampPlaced(w, s, at, 0, nil)
+	stone := Piece{Cell: [3]int{99, 20, 100}, Sub: [3]int{0, 0, 0}}
+	if e := BreakPieceIf(w, stone, nil); e.Changed != 1 {
+		t.Fatalf("changed %d pieces after the stamp", e.Changed)
+	}
+	if e := Unplace(w, placed, nil); e.Changed != 1 {
+		t.Fatalf("unplaced %d blocks, want only the unchanged block", e.Changed)
+	}
+	if w.At(stone.Cell[0], stone.Cell[1], stone.Cell[2]) != world.Stone || w.PartAt(stone.Cell[0], stone.Cell[1], stone.Cell[2]) == nil {
+		t.Error("undo removed the copied block that was chipped after placement")
+	}
+	if w.At(100, 20, 100) != world.Air {
+		t.Error("undo kept the copied block that had not changed")
+	}
+}
+
 func TestStampKeepsTheRules(t *testing.T) {
 	s := lShape(t)
 	at := [3]int{100, 20, 100}

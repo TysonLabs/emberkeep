@@ -115,3 +115,50 @@ func TestBoxFillReplaceCopyAndPaste(t *testing.T) {
 		t.Error("copying an empty box lost the copy")
 	}
 }
+
+func TestUndoTakesBackTheLastCopyPlacedOnTheLand(t *testing.T) {
+	s := newServer(t, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	ann.hear()
+	bob.hear()
+	atHearth(s, ann.who)
+	s.Handle(ann.who, proto.Travel{To: proto.Workshop})
+	base := [3]int{workshop.Min + 10, workshop.Floor, workshop.Min + 10}
+	s.Handle(ann.who, proto.Place{Cell: base, Size: 2, Block: world.Brick})
+	s.Handle(ann.who, proto.SaveBlueprint{Slot: 0, Name: "Cube"})
+	s.Handle(ann.who, proto.Travel{To: proto.Land})
+	s.Events(ann.who)
+	bob.hear()
+
+	// Nothing placed yet: Undo does nothing.
+	if n := s.Handle(ann.who, proto.Undo{}); n != 0 {
+		t.Fatalf("undo with no copy changed %d", n)
+	}
+	hers := own(s, ann.who)
+	hers[1] += 2
+	if n := s.Handle(ann.who, proto.Stamp{Slot: 0, At: hers}); n != 8 {
+		t.Fatalf("the stamp placed %d blocks", n)
+	}
+	bob.hear()
+	if bob.world.At(hers[0], hers[1], hers[2]) != world.Brick {
+		t.Fatal("Bob does not see the copy")
+	}
+	// One of its blocks is broken: Undo leaves that cell as it is.
+	s.Handle(ann.who, proto.Break{Cell: hers, Size: 1})
+	if n := s.Handle(ann.who, proto.Undo{}); n != 7 {
+		t.Fatalf("undo took back %d blocks, want 7", n)
+	}
+	bob.hear()
+	if bob.world.At(hers[0]-1, hers[1]+1, hers[2]-1) != world.Air {
+		t.Error("Bob still sees the copy")
+	}
+	if !s.Changed() {
+		t.Error("taking back a copy is not saved")
+	}
+	// Once only.
+	s.Handle(ann.who, proto.Stamp{Slot: 0, At: hers})
+	s.Handle(ann.who, proto.Undo{})
+	if n := s.Handle(ann.who, proto.Undo{}); n != 0 {
+		t.Errorf("a second undo took back %d", n)
+	}
+}

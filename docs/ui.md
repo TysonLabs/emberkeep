@@ -388,8 +388,17 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
     whole ghost), cells that are not the player's own land or are on a road,
     and an aimed block up to 2 m past reach (the whole preview).
   - With the blueprints shown (X), the preview is the ghost of the whole
-    copy in the colour of the block it has most of, with each cell that
-    would not be filled in orange. Nothing shows for an empty slot.
+    copy in its own blocks' colours, see-through (alpha 150 of 255, drawn
+    with the thumbnails' plain shader, `cmd/emberkeep/ghost.go`), with the
+    outline of its cells in the colour of the block it has most of and
+    each cell that would not be filled in orange. Out of reach the whole
+    copy is orange. Nothing shows for an empty slot. The arrow keys move
+    it one block (away, back, left, right along the ground axis nearest
+    the camera's way; at most 32 from the aim), Page Up and Page Down up
+    and down; the move ends when the copy is placed or the blocks are
+    shown again. The bar's notes: X blocks, G turn, Arrows move, [ ] page.
+    On the land after a copy is placed the bar also shows "Ctrl+Z undo
+    copy".
   - With a brush under a block (1/8, 1/4 or 1/2), the preview is one cube
     of that size for each: a frame round the cube a break takes, and a
     ghost of the one a place adds (43% fill). Either is orange when it

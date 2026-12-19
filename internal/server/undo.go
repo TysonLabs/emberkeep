@@ -124,3 +124,10 @@ func (s *Server) copyBox(p *player, lo, hi [3]int) {
 		p.clipboard = shape
 	}
 }
+
+// lastCopy is the last copy a player placed away from their workshop, in
+// world in, for Undo there: one step back (#296).
+type lastCopy struct {
+	in     int
+	placed build.Placed
+}
