@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.8.0",
+    "date": "2026-12-18",
+    "title": "Your own workshop!",
+    "new": [
+      "Press Tab to open the Game Guide. It shows what you can do, and takes you there: your land, the training grounds, Sparring and your workshop.",
+      "Your workshop is your own place to build, flying. Open the Game Guide beside your hearth and pick Your workshop.",
+      "Build really small with the Tiny brush: press R until it says tiny, and place little cubes, 8 across a block.",
+      "Save what you build in your workshop as a blueprint, and give it a name. You have 8 blueprints.",
+      "Place copies of a blueprint on your land with the Blueprint brush (R). Press G to turn it.",
+      "Want to change a blueprint? Load it back into your workshop, change it, and save it again."
+    ],
+    "better": [
+      "To free the mouse, hold Left Alt. Let go to turn your view again."
+    ],
+    "fixed": [],
+    "grown_ups": "For grown-ups: 0.8.0 does not play with 0.7.0 players or servers. Please update your server too. A world saved by 0.8.0 keeps your blueprints, and an older server cannot open it. T no longer opens the hearth menu: Tab opens the Game Guide, and holding Left Alt frees the mouse."
+  },
+  {
     "version": "0.7.0",
     "date": "2026-12-18",
     "title": "Aim with the mark!",
