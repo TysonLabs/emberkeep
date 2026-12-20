@@ -79,13 +79,13 @@ func TestServerGuideNamesTheCurrentProtocol(t *testing.T) {
 
 func TestPlaytestGuideNamesTheCurrentProtocol(t *testing.T) {
 	doc := readGuide(t, "playtest.md")
-	current := fmt.Sprintf("0.8.5 is protocol %d", proto.Version)
+	current := fmt.Sprintf("0.8.6 is protocol %d", proto.Version)
 	if !strings.Contains(doc, current) {
 		t.Errorf("the current playtest guide does not say %q", current)
 	}
 	// Released sections are history: a protocol bump for the next build
 	// must not rewrite which protocol the last release spoke.
-	if released := "0.8.4 is protocol 12"; !strings.Contains(doc, released) {
+	if released := "0.8.5 is protocol 13"; !strings.Contains(doc, released) {
 		t.Errorf("the playtest guide does not keep %q", released)
 	}
 }
