@@ -478,16 +478,16 @@ anywhere.
 
 - **Play with friends.** Up to four keepers on the same server go in
   together. On **Your Party**, click **Invite friends**; a friend who was
-  invited sees your name with **Join** on their own Your Party page (and
-  "Name · Join" at the top left of their screen). Any of you clicks
-  **Start!** and the whole party goes in. Each of you needs a different
-  kind of weapon: two melee weapons (or two of any kind) and the game
-  says "Two of you picked melee weapons! Pick different kinds." Nobody
-  joins a dungeon that has started. **Leave party** takes you out.
-- More friends, more enemies: each room has more and stronger enemies
-  for a bigger party, set when you start. The Elemental's Garden grows
-  stronger with friends than the other dungeons do. Loot and XP are each
-  keeper's own.
+  invited sees one invitation at a time with **Join** on their own Your
+  Party page (and "Name · Join" at the top left of their screen). Any of
+  you clicks **Start!** and the whole party goes in. Each of you needs a
+  different kind of weapon: two melee weapons (or two of any kind) and
+  the game says "Two of you picked melee weapons! Pick different kinds."
+  Nobody joins a dungeon that has started. **Leave party** takes you out.
+- More friends, more enemies: rooms bring out more foes for a bigger
+  party, except the Elemental's arena, and every foe has more health, set
+  when you start. The Elemental's Garden grows stronger with friends than
+  the other dungeons do. Loot and XP are each keeper's own.
 - If a friend goes home, the rest of you choose: **Keep going** or
   **Leave**.
 
@@ -505,9 +505,9 @@ anywhere.
   who stands next to you for about 3 seconds helps you up (a sky-blue
   ring fills over you). Alone, you have two hearth embers (one in the
   Elemental's Garden), shown over your health: each gets you up by
-  itself, "Second wind!". If everyone is down, "So close! Try again?"
-  shows: **Try again** starts that room again, and **Leave** takes you
-  home. Your loot is safe: you never lose what you got.
+  itself, "Second wind!". If everyone is down with no second wind coming,
+  "So close! Try again?" shows: **Try again** starts that room again, and
+  **Leave** takes you home. Your loot is safe: you never lose what you got.
 - **Dungeon clear!** shows what you got: XP, Ember Essence, materials and
   gear. **Again** starts the dungeon again; **Leave** takes you home.
 - To leave early, press Esc and choose **Leave the dungeon**. You go back

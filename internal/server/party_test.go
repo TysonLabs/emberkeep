@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -203,6 +204,34 @@ func TestAKeeperWhoLeavesTheServerLeavesTheRunAndTheParty(t *testing.T) {
 	}
 	if p := lastParty(events); p == nil || len(p.Members) != 1 || len(p.Keepers) != 0 {
 		t.Errorf("Ann's party is %+v", p)
+	}
+}
+
+func TestAKeeperWhoLeavesADungeonTakesTheirHealingSpot(t *testing.T) {
+	s, who := partyOfN(t, 4, Config{})
+	r := goDungeon(t, s, who[0], "root_cellar")
+	pass(s, dungeonBanner+sparCue+0.1)
+	hold(r)
+	healer, friend := s.at(who[3]), s.at(who[0]) // Ember Censer and Sword & Shield
+	walk(s, healer.number, friend.pos)
+	friend.health = 20
+	s.Handle(healer.number, proto.Stance{Fighting: true})
+	s.Handle(healer.number, proto.Strike{Skill: 1, Point: friend.pos})
+	if len(healer.blows) != 1 {
+		t.Fatal("the healing blow did not start")
+	}
+	passTo(s, healer.blows[0].lands)
+	if !slices.ContainsFunc(s.spots, func(g *spot) bool { return g.by == healer }) {
+		t.Fatal("the healing spot was not placed")
+	}
+	want := friend.health
+	s.Handle(healer.number, proto.DungeonAct{Act: proto.DungeonLeave})
+	pass(s, 0.6) // past the ring's first healing tick
+	if friend.health != want {
+		t.Errorf("the friend healed after the healer went home: %d, had %d", friend.health, want)
+	}
+	if slices.ContainsFunc(s.spots, func(g *spot) bool { return g.by == healer }) {
+		t.Error("the departed keeper's healing spot stayed in the run")
 	}
 }
 
@@ -424,6 +453,43 @@ func TestFallingClosesHomeWhenNobodyPicks(t *testing.T) {
 	}
 }
 
+func TestFallingStopsVanishedFoesAttacking(t *testing.T) {
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	r := goDungeon(t, s, ann.who, "root_cellar")
+	pass(s, dungeonBanner+sparCue+0.1)
+	if len(r.foes) < 2 {
+		t.Fatalf("%d foes; want at least two", len(r.foes))
+	}
+	p := s.at(ann.who)
+	p.health = 1
+	r.delve.winds = 0
+	for _, foe := range r.foes[:2] {
+		s.windUp(foe, creature.SeedlingHop, p)
+		foe.brain.harm = p.most() * 10
+		if !foe.brain.inside(p.pos, 0) || !foe.brain.inside(p.prev, 0) {
+			t.Fatalf("attack misses keeper at %v (previous %v): %+v", p.pos, p.prev, foe.brain.area)
+		}
+	}
+	s.Events(ann.who)
+	s.now = r.foes[0].brain.hitAt()
+	s.thinkRun(r)
+	vanished := false
+	for _, e := range s.Events(ann.who) {
+		switch e.(type) {
+		case proto.Vanished:
+			vanished = true
+		case proto.Landed, proto.Opened, proto.ThingMoved:
+			if vanished {
+				t.Errorf("a vanished foe acted after the party fell: %T", e)
+			}
+		}
+	}
+	if !vanished || r.phase != proto.DungeonFell {
+		t.Fatalf("vanished %v in phase %d", vanished, r.phase)
+	}
+}
+
 func TestFallingInTheArenaBringsANewBoss(t *testing.T) {
 	s, ann, r := arenaServer(t)
 	p := s.at(ann.who)
@@ -478,8 +544,8 @@ func TestTheBossAimsRoundTheParty(t *testing.T) {
 	pass(s, dungeonBanner+sparCue+0.1)
 	boss := r.delve.boss.t
 	bf := boss.brain.boss
-	// Three turns of its own thinking, each as soon as it may attack.
-	for range 3 {
+	// Five turns contain three targeted sweeps and two untargeted slams.
+	for range 5 {
 		boss.brain.attack, boss.brain.ready, r.calm, bf.mend[1] = nil, 0, 0, 0
 		s.bossThink(boss)
 		s.now += 0.5
@@ -492,5 +558,29 @@ func TestTheBossAimsRoundTheParty(t *testing.T) {
 	}
 	if aimed != 3 {
 		t.Errorf("the boss aimed at %d of 3 keepers", aimed)
+	}
+}
+
+func TestAnUntargetedBossMoveDoesNotTakeAKeepersTurn(t *testing.T) {
+	s, who := partyOfN(t, 3, Config{OpenEnd: true, SkipTo: 99})
+	r := goDungeon(t, s, who[0], garden)
+	pass(s, dungeonBanner+sparCue+0.1)
+	boss := r.delve.boss.t
+	bf := boss.brain.boss
+	// Root Sweep aims at one keeper; Root Slam is under every keeper and
+	// must not make another look as though the boss aimed at them.
+	for range 2 {
+		boss.brain.attack, boss.brain.ready, r.calm, bf.mend[1] = nil, 0, 0, 0
+		s.bossThink(boss)
+		s.now += 0.5
+	}
+	aimed := 0
+	for _, w := range who {
+		if bf.aimed[s.at(w)] > 0 {
+			aimed++
+		}
+	}
+	if aimed != 1 {
+		t.Errorf("a sweep and an untargeted slam used %d keepers' turns; want 1", aimed)
 	}
 }

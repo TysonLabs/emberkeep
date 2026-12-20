@@ -40,6 +40,10 @@ func TestInviteFriendsAsksForEachKeeperNotYetAsked(t *testing.T) {
 
 func TestAFamilyRefusalShowsOnThePartyPage(t *testing.T) {
 	g := &game{}
+	g.hear([]proto.Event{proto.Party{Members: []proto.PartyKeeper{
+		{Who: me, Name: "Ann", Weapon: progress.SwordShield},
+		{Who: me + 2, Name: "Cy", Weapon: progress.SwordShield},
+	}}})
 	g.hear([]proto.Event{proto.DungeonNote{Note: proto.NoteFamily, Who: [2]int{me, me + 2}}})
 	if g.partyNote.note != proto.NoteFamily || g.partyNote.who != [2]int{me, me + 2} {
 		t.Fatalf("the note is %+v", g.partyNote)
@@ -49,6 +53,15 @@ func TestAFamilyRefusalShowsOnThePartyPage(t *testing.T) {
 	}
 	if got := familyRefusal(progress.EmberCenser); !strings.Contains(got, "support weapons") {
 		t.Errorf("the words are %q", got)
+	}
+	// The other keeper can correct their weapon while this page remains
+	// open. Their new Party event is the refusal's terminal event.
+	g.hear([]proto.Event{proto.Party{Members: []proto.PartyKeeper{
+		{Who: me, Name: "Ann", Weapon: progress.SwordShield},
+		{Who: me + 2, Name: "Cy", Weapon: progress.Bow},
+	}}})
+	if g.partyNote != (partyNote{}) {
+		t.Errorf("the resolved family refusal remains %+v", g.partyNote)
 	}
 }
 
@@ -95,7 +108,10 @@ func TestAFriendsHealthShowsOnTheHUD(t *testing.T) {
 
 func TestTheRunFellAndTryAgainStaysInTheRun(t *testing.T) {
 	g, link := delver(t)
-	g.hear([]proto.Event{proto.DungeonState{Run: 3, Dungeon: "root_cellar", Phase: proto.DungeonFell, Room: 2, Rooms: 4, From: 30, Until: 150}})
+	g.hear([]proto.Event{
+		proto.Downed{Who: me, At: 29},
+		proto.DungeonState{Run: 3, Dungeon: "root_cellar", Phase: proto.DungeonFell, Room: 2, Rooms: 4, From: 30, Until: 150},
+	})
 	if !g.falling() || !g.dungeonModal() || !g.inMenu() {
 		t.Fatalf("falling %v, a screen open %v", g.falling(), g.dungeonModal())
 	}
@@ -106,9 +122,17 @@ func TestTheRunFellAndTryAgainStaysInTheRun(t *testing.T) {
 	if a := dungeonActs(link); len(a) != 1 || a[0].Act != proto.DungeonAgain || g.busy() {
 		t.Fatalf("Try again told %+v; journeying %v", a, g.busy())
 	}
-	g.hear([]proto.Event{proto.DungeonState{Run: 3, Dungeon: "root_cellar", Phase: proto.DungeonFight, Room: 2, Rooms: 4, From: 31}})
+	// This is the server's retry order: everyone is placed with Up, then
+	// the restarted room enters its fight phase.
+	g.hear([]proto.Event{
+		proto.Up{Who: me, Pos: g.player.Pos, Yaw: g.turned, Health: playerMost, SafeUntil: 33},
+		proto.DungeonState{Run: 3, Dungeon: "root_cellar", Phase: proto.DungeonFight, Room: 2, Rooms: 4, From: 31},
+	})
 	if g.falling() || g.dungeonModal() {
 		t.Error("Try again? is still open")
+	}
+	if g.dungeon.body.wasDowned || g.dungeon.body.upAt != 0 {
+		t.Errorf("Try again scheduled the help-up panel: %+v", g.dungeon.body)
 	}
 }
 

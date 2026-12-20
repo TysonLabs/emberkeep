@@ -449,8 +449,8 @@ func (p *Party) check(e *End) error {
 	for i := range MaxParty {
 		h, f, ef := p.SoloHealth[i], p.SoloFoes[i], p.EndFoes[i]
 		switch {
-		case !(h >= 1 && h <= 5) || i > 0 && h < p.SoloHealth[i-1] || h > e.PartyHealth[i]:
-			return fmt.Errorf("party: solo_health is from 1 to 5, does not go down, and is never more than party_health")
+		case !(h >= 1 && h <= 5) || i > 0 && (h < p.SoloHealth[i-1] || h >= e.PartyHealth[i]):
+			return fmt.Errorf("party: solo_health is from 1 to 5, does not go down, and after one keeper is less than party_health")
 		case f < 0 || f > MaxFoes || ef < 0 || ef > MaxFoes || i > 0 && (f < p.SoloFoes[i-1] || ef < p.EndFoes[i-1]) || f > ef:
 			return fmt.Errorf("party: solo_foes and end_foes are from 0 to %d, do not go down, and solo_foes is never more than end_foes", MaxFoes)
 		}

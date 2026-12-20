@@ -108,7 +108,7 @@ func tellMiniBoss(t *thing) {
 
 // bossThink is the end boss's turn: its phase follows its health, its
 // mending goes on, and when its last attack's pause is over it starts the
-// next of its phase's patterns on the nearest keeper.
+// next of its phase's patterns, aiming targeted ones round the party.
 func (s *Server) bossThink(t *thing) {
 	b, bf, r := t.brain, t.brain.boss, t.run
 	s.nextPhase(bf)
@@ -116,15 +116,14 @@ func (s *Server) bossThink(t *thing) {
 	if b.attack != nil || s.now < b.ready || s.now < bf.mend[1] || s.now < r.calm {
 		return
 	}
-	s.look(t)
-	p := s.bossAim(t) // round the party, in turn (#326)
-	if p == nil {
-		return
-	}
 	pats := bf.e.Boss.Attacks
 	switch bf.phase {
 	case proto.PhaseRoots:
 		if bf.turn%2 == 0 {
+			p := s.bossAim(t) // targeted attacks go round the party (#326)
+			if p == nil {
+				return
+			}
 			s.rootSweep(t, pats[dungeon.PatternSweep], p)
 		} else {
 			s.rootSlam(t, pats[dungeon.PatternSlam])
@@ -133,12 +132,20 @@ func (s *Server) bossThink(t *thing) {
 		if bf.turn%3 == 2 {
 			s.bloomBlast(t, pats[dungeon.PatternBlast])
 		} else {
+			p := s.bossAim(t)
+			if p == nil {
+				return
+			}
 			s.thornWalls(t, pats[dungeon.PatternWalls], p)
 		}
 	default:
 		if bf.turn%3 == 1 && t.health < t.most {
 			s.blossomMending(t)
 		} else {
+			p := s.bossAim(t)
+			if p == nil {
+				return
+			}
 			s.fallingPetals(t, pats[dungeon.PatternPetals], p)
 		}
 	}

@@ -270,6 +270,7 @@ func (s *Server) quitDungeon(p *player) {
 	delete(r.delve.hauls, p)
 	delete(r.delve.near, p)
 	s.dropBlows(p)
+	s.dropOwn(p)
 	p.resetVitals()
 	if p.here {
 		p.out = append(p.out, proto.DungeonState{}, p.vitals())

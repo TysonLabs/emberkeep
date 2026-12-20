@@ -1043,18 +1043,13 @@ stop cheating: it is there so that everyone in a world sees the same one.
 - The connection is not encrypted. Anyone on the path can read what is
   built and said, but cannot join as someone else, and cannot learn the
   password from what they read.
-- Creatures that move and strike back, and players' health. Protocol 4
-  has their messages (see "Sparring (protocol 4)" below), but the server
-  does not send them yet.
-- More worlds than the two, and one made for a party when it is asked
-  for: the grounds are one place that every player shares.
 - The dummy is drawn with plain boxes. It is not a sculpted model and has
   no shadow.
 
-**Decided, for later:**
+**Earlier decisions:**
 
 - The frames of `internal/wire` go over TCP.
-- A dungeon instance is another world the server runs beside the land,
+- A dungeon run is another world the server runs beside the land,
   as the training grounds are.
 - Players, monsters, quest givers and dropped items are all **entities**.
 - Combat is decided on the server. An ability request names where the shape
@@ -1727,7 +1722,7 @@ optional). The playground checks it with
 | `boss` | `health`; `phases` (the two shares of its health where Thorns and Blossom start); `seedlings` and `seedling_health`; `pause` between attacks; `weak` (what a blow in the weak window is multiplied by); `mend` (`seconds`, `heal` a second, `per_seedling` more a second for each seedling standing, `radius`); `attacks` | health 100 to 20000; phases falling, between 0 and 1; 1 to 8 seedlings of 1 to 500; pause 0.3 to 10; weak 1 to 5; mend 1 to 10 s, patch 1.5 to 10 |
 | `attacks` | Exactly `root_sweep` (`radius`, `arc` in degrees), `root_slam` and `bloom_blast` (`radius`), `thorn_walls` (`width`, `gap`, `count`), `falling_petals` (`radius`, `count`); each with `harm` and `windup` | harm 1 to 200; wind-up 0.6 to 5 s; fan 3 to 16 long, 25° to 180°; circle 1.5 to 12; petals 1.5 to 4, 1 to 12; walls 1 to 4 wide, gap 3 to 8, 1 to 3 |
 | `party_health` | The boss's and the end's enemies' health times this for 1 to 4 keepers at the start | 1 to 5, never going down |
-| `party` | #326: `solo_health` (a solo dungeon's enemies' health times this for 1 to 4 keepers), `solo_foes` and `end_foes` (more foes in each room), and `revive` | `solo_health` 1 for one, rising, 1 to 5, never above `party_health`; foes 0 for one, rising, 0 to 10, `solo_foes` never above `end_foes` |
+| `party` | #326: `solo_health` (a solo dungeon's enemies' health times this for 1 to 4 keepers), `solo_foes` and `end_foes` (more common foes in every room but the boss's arena), and `revive` | `solo_health` 1 for one, rising, 1 to 5, never above `party_health`; foes 0 for one, rising, 0 to 10, `solo_foes` never above `end_foes` |
 | `revive` | `seconds` a friend stands within `reach` blocks of a downed keeper to help them up, with `health` and `safe` seconds; `second_winds` (solo dungeons) and `end_second_winds` for a keeper alone, each after `wind_seconds` | seconds 1 to 10; reach 1 to 6; health 1 to 100; safe 0 to 5; winds 0 to 5; wind seconds 0.5 to 5 |
 
 The end's health and harm make its enemies stronger; the boss's numbers
@@ -1810,7 +1805,8 @@ in [ui.md](ui.md)).
   makes every foe's health `solo_health` (solo dungeons) or
   `party_health` (the end, its boss too) times stronger, and brings out
   `solo_foes` or `end_foes` more of each room's first common foe, each at
-  a spot mirrored across the room. It never changes after the start.
+  a spot mirrored across the room; the boss's arena has no common foe, so
+  it gets no extra one. It never changes after the start.
   Loot and XP stay each keeper's own (`Server.loot`).
 - **Dropping out.** A keeper who leaves a run before it is won
   (`DungeonLeave`, travel home or leaving the server) is out of it for

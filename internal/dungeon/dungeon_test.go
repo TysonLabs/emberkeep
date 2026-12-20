@@ -167,6 +167,7 @@ func TestABadFileIsRefused(t *testing.T) {
 		// #326: a party makes a run harder, a solo dungeon less than the
 		// end, and the revive numbers keep their ranges.
 		"a solo dungeon harder than the end": func(f map[string]any) { party(f)["solo_health"] = []any{1, 1.7, 2.2, 2.8} },
+		"a solo dungeon as hard as the end":  func(f map[string]any) { party(f)["solo_health"] = []any{1, 1.6, 1.6, 1.9} },
 		"a party of one made stronger":       func(f map[string]any) { party(f)["solo_health"] = []any{1.2, 1.3, 1.6, 1.9} },
 		"fewer foes for more keepers":        func(f map[string]any) { party(f)["end_foes"] = []any{0, 2, 1, 3} },
 		"more foes in a solo dungeon":        func(f map[string]any) { party(f)["solo_foes"] = []any{0, 2, 2, 2} },

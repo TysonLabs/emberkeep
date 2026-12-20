@@ -142,6 +142,13 @@ func (g *game) dungeonState(e proto.DungeonState) {
 	was := d.phase
 	d.phase, d.room, d.rooms = e.Phase, e.Room, e.Rooms
 	switch {
+	case was == proto.DungeonFell && e.Phase != proto.DungeonFell:
+		// Try again sends Up for every keeper before the room's new state.
+		// Those Ups place the keepers, but are not friend revives: do not
+		// carry their getting-up marks or "Up you get!" into the retry.
+		d.body = sparring{}
+		d.revives = nil
+		d.wind = false
 	case e.Phase == proto.DungeonStart && was != proto.DungeonStart:
 		d.show(dungeonBanner{kind: dungeonStartBanner, at: from})
 	case e.Phase == proto.DungeonWon && was != proto.DungeonWon:

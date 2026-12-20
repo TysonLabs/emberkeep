@@ -58,6 +58,15 @@ func (g *game) partyHears(e proto.Event) bool {
 	switch e := e.(type) {
 	case proto.Party:
 		g.party = e
+		if g.partyNote.note == proto.NoteFamily {
+			a, aok := g.keeperOf(g.partyNote.who[0])
+			b, bok := g.keeperOf(g.partyNote.who[1])
+			if !aok || !bok || gear.LineOf(a.Weapon) != gear.LineOf(b.Weapon) {
+				// A changed weapon or membership resolves this refusal. Do
+				// not leave its warning and gold card edges on the new party.
+				g.partyNote = partyNote{}
+			}
+		}
 		return true
 	case proto.Revive:
 		d := g.dungeon

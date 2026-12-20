@@ -198,6 +198,12 @@ func (s *Server) think() {
 // thinkRun moves the creatures of one run on to now.
 func (s *Server) thinkRun(r *run) {
 	for _, t := range r.foes {
+		// A hit may make a dungeon party fall and remove every foe while
+		// this loop is walking its old slice. Nothing vanished may then
+		// take another turn.
+		if r.delve != nil && r.phase != proto.DungeonFight {
+			return
+		}
 		if t.brain == nil || !t.active(s.now) {
 			continue
 		}
@@ -274,6 +280,11 @@ func (s *Server) landAttack(t *thing, at float64) {
 				s.tellIn(t.in, nil, proto.Dodged{Who: p.number, ID: t.id, Count: p.dodges, At: at})
 			}
 		}
+	}
+	// The hit above may have downed the last keeper. Falling removes the
+	// foes immediately, so this vanished attack must not open afterward.
+	if t.run.delve != nil && t.run.phase != proto.DungeonFight {
+		return
 	}
 	s.tellIn(t.in, nil, proto.Opened{ID: t.id, At: at, Until: b.openAt()})
 }
