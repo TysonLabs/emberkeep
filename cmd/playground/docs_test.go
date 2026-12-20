@@ -100,3 +100,49 @@ func TestDebrisGuideGivesTheCreatureParticleLifetime(t *testing.T) {
 		}
 	}
 }
+
+func TestSeasonOneDocsNameTheBuiltGearAndSkillScreens(t *testing.T) {
+	roadmap := strings.Join(strings.Fields(readGuide(t, "roadmap.md")), " ")
+	roadmap = strings.ReplaceAll(roadmap, "**", "")
+	for _, stale := range []string{
+		"Not started: monsters, items, gear, dungeons, seasons.",
+		"the screens for them and the other three weapon families are next",
+	} {
+		if strings.Contains(roadmap, stale) {
+			t.Errorf("the roadmap still says %q", stale)
+		}
+	}
+	if !strings.Contains(roadmap, "Started: combat and Season 1 character progression and gear") {
+		t.Error("the roadmap does not name Season 1 gear as started")
+	}
+
+	ui := strings.Join(strings.Fields(readGuide(t, "ui.md")), " ")
+	ui = strings.ReplaceAll(ui, "**", "")
+	if strings.Contains(ui, "| Inventory, character pane, skills, map | Nothing | |") {
+		t.Error("the current UI table still calls My Gear and Skills & Perks unbuilt")
+	}
+	for _, want := range []string{
+		"My Gear has the seven worn slots and Backpack",
+		"Built: Skills & Perks for all four weapon families",
+	} {
+		if !strings.Contains(ui, want) {
+			t.Errorf("the UI status does not say %q", want)
+		}
+	}
+}
+
+func TestGearQualityColoursDoNotForbidDestructiveControls(t *testing.T) {
+	ui := strings.Join(strings.Fields(readGuide(t, "ui.md")), " ")
+	want := "Orange and red are never gear quality colours; they still mark danger and destructive actions, including Break Down."
+	if !strings.Contains(ui, want) {
+		t.Errorf("the quality-colour rule does not say %q", want)
+	}
+}
+
+func TestGearComparisonGuideNamesTheNoComparisonCases(t *testing.T) {
+	ui := strings.Join(strings.Fields(readGuide(t, "ui.md")), " ")
+	want := "An equal stat, the worn piece itself, or a slot with nothing worn shows neither comparison."
+	if !strings.Contains(ui, want) {
+		t.Errorf("the My Gear guide does not say %q", want)
+	}
+}

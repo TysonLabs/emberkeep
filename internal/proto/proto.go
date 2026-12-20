@@ -9,6 +9,7 @@
 package proto
 
 import (
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -34,7 +35,8 @@ import (
 // keeper's Season 1 progress: Progress, PickPerk and PickMastery; and the
 // starter weapon families (#321): SetWeapon, Wielded, Point on Strike and
 // Blow, Family on Blow, Weapon on Player, Shot, ShotEnded, Spot and
-// Mended.
+// Mended; and each keeper's gear (#323): Gear, Found, Equip, Craft,
+// UpgradePiece, Forge, BreakDown and Gild.
 const Version = 12
 
 const (
@@ -830,6 +832,92 @@ type Progress struct {
 	Family    progress.Family
 }
 
+// Season 1 gear (protocol 12, #323). Each request names pieces by their
+// gear.Piece ID. Every one is refused while the keeper fights, as PickPerk
+// is (Server.mayPick), and the server answers each with a Gear either way,
+// with what it did or why not.
+
+// Equip asks to wear a piece from the pack, or for a weapon to hold it:
+// the family in hand changes with it, as by SetWeapon.
+type Equip struct{ Piece uint32 }
+
+// Craft asks the hearth to make a common piece of a slot and a line.
+type Craft struct {
+	Slot gear.Slot
+	Line gear.Line
+}
+
+// UpgradePiece asks the hearth to make a common piece uncommon.
+type UpgradePiece struct{ Piece uint32 }
+
+// Forge asks the hearth to forge an ember-forged piece of a slot and a
+// line from fragments.
+type Forge struct {
+	Slot gear.Slot
+	Line gear.Line
+}
+
+// BreakDown asks the hearth to break a piece in the pack down.
+type BreakDown struct{ Piece uint32 }
+
+// Gild asks the hearth to gild an ember-forged piece one level more.
+type Gild struct{ Piece uint32 }
+
+func (Equip) request()        {}
+func (Craft) request()        {}
+func (UpgradePiece) request() {}
+func (Forge) request()        {}
+func (BreakDown) request()    {}
+func (Gild) request()         {}
+
+// GearAct is which request a Gear answers.
+type GearAct int
+
+const (
+	ActNone      GearAct = iota // on joining, after loot, or after a weapon change
+	ActEquip                    // Equip
+	ActCraft                    // Craft
+	ActUpgrade                  // UpgradePiece
+	ActForge                    // Forge
+	ActBreakDown                // BreakDown
+	ActGild                     // Gild
+	// GearActs is how many there are.
+	GearActs
+)
+
+// Refusal says why a gear request was not kept.
+type Refusal int
+
+const (
+	Kept        Refusal = iota // it was kept
+	NotFighting                // the keeper fights: "Not while fighting!"
+	NotDungeon                 // the keeper is in a dungeon (#324): "Not inside a dungeon!"
+	NotEnough                  // the keeper cannot pay for it
+	PackFull                   // the backpack has no room
+	NotThat                    // no such piece, or not one this can be done to
+	// Refusals is how many there are.
+	Refusals
+)
+
+// Gear tells a keeper their gear (protocol 12, #323): when they join,
+// after each gear request (kept or not) and after loot. Act is the
+// request it answers, Piece the piece it made, changed or broke down, and
+// Refused why it was not kept.
+type Gear struct {
+	Kit     gear.Kit
+	Act     GearAct
+	Piece   uint32
+	Refused Refusal
+}
+
+// Found tells a keeper what a win gave them, for the game's toasts
+// (protocol 12, #323). A Gear with the kit follows it.
+type Found struct {
+	Found gear.Found
+}
+
+func (Gear) event()          {}
+func (Found) event()         {}
 func (Progress) event()      {}
 func (Carved) event()        {}
 func (Healed) event()        {}

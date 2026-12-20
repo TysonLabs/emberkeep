@@ -761,12 +761,13 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   the land or their workshop. After a stamp the server sends the asker
   every chunk the stamp's box touches, so a game that stamped its own copy
   first is put right. A player is told their blueprints when they join.
-- The saved world is form 6: each player's record has their blueprints
+- The saved world is form 7: each player's record has their blueprints
   (slot, name, bytes), then their workshop's build: its length, 0 for an
   empty or unvisited room, then the room's chunk bytes, then their own
   blocks (see "Custom blocks"), then their build bar: 8 slots of kind and
-  index, then their Season 1 progress record (see "Season 1 progress").
-  Form 5 loads with every keeper at level 1, form 4 with the default bar,
+  index, then their Season 1 progress record (see "Season 1 progress"),
+  then their gear record (see "Season 1 gear"). Form 6 loads with every
+  keeper holding the starting kit, form 5 with every keeper at level 1, form 4 with the default bar,
   form 3 with no own blocks, form 2 with empty workshops, and form 1 with
   no blueprints.
 - The build bar (#311, protocol 11, `internal/server/bar.go`): the server
@@ -1362,9 +1363,10 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   with the last `Progress` to show a level-up. It keeps the last one as
   `game.progress`.
 - The record (`Character.Append`, `progress.ReadRecord`) has a form of
-  its own, now 1, so #323 and #325 can add gear, the pack and tier
-  progress without a new world form. The saved world (form 6) stores
-  each player's record after their build bar. A record out of range
+  its own, now 1, so #325 can add tier progress without a new world
+  form. Gear has a record of its own (see "Season 1 gear"). The saved
+  world (form 6 and later) stores each player's record after their
+  build bar. A record out of range
   (a level above 10, XP at level 10, a pick that is not one) stops the
   world from loading, as every other bad part of a save does.
 
@@ -1473,6 +1475,131 @@ holds every number to the skill-shot rules:
 A basic attack is never a spot, and a melee skill's clip must hit
 something. The starting numbers are in the file's note and are to tune
 in the playground.
+
+## Season 1 gear (protocol 12, #323)
+
+Each keeper owns gear: pieces worn in seven slots, a backpack of other
+pieces, materials, ember essence, fragments and embers
+(`internal/gear`, `internal/server/gear.go`).
+
+- **The model.** A `gear.Piece` has an ID (never 0, never used again in
+  the keeper's kit), a slot (Weapon, Head, Chest, Arms, Hands, Legs,
+  Charm), a quality (Common, Uncommon, Ember-Forged), a line, its rolled
+  stats and its gild level (0 to 5). The lines are the four weapon
+  families' (Melee, Ranged, Magic, Support, in `progress.Family` order)
+  and Cloth, the starting set's, which belongs to no family. A weapon's
+  line is its family. A `gear.Kit` holds every piece in `Pieces`, the ID
+  worn in each slot in `Worn` (0 for none), `Materials` by id,
+  `Essence`, `Fragments`, `Embers` and the next ID. The pack is the
+  pieces not worn. A Kit is never changed in place: every change gives a
+  new one, so the server shares it with snapshots and messages.
+- **Names.** The quality, then the line's word and the slot's noun
+  ("Uncommon Bramble Hood"); a weapon is the quality and its family's
+  name ("Ember-Forged Bow"). The words and nouns are drafts in the data.
+- **Stats** (`Tuning.Of`, `Tuning.Stats`), for the family in hand: a
+  weapon gives `damage`, a percent more harm, but only while it is the
+  one in hand. Armour gives `armour` and `health`; armour of another
+  family's line gives `off_family` (0.75) of both; cloth gives all to
+  everyone. A charm gives `essence`, a percent more ember essence from
+  drops (the one draft charm). Each gild level adds `gild.step` (5%) of
+  the piece's stats.
+- **In play.** The server scales a blow's harm, and a shot's burn, by the
+  worn weapon's damage after the perks (`combat.Stronger`, as the blow
+  starts; healing is not scaled). A hit on a keeper takes
+  harm×100/(100+armour), rounded, at least 1 (`gear.Taken`, in
+  `Server.harm`). Health adds to `playerMost` (100): `Vitals.Most`
+  follows, and outside a Sparring run a keeper is whole at the new most
+  (`Server.refit`). The starting cloth and the common weapons give
+  nothing, so a new keeper fights as before gear and Sparring stays as
+  tuned.
+- **The start** (`gear.Start`): the common cloth set worn in Head,
+  Chest, Arms, Hands and Legs, and a common weapon of each of the four
+  families, the one of the family in hand held. No charm.
+- **The weapon in hand.** Equipping a weapon holds it: the family in
+  hand changes with it, and the server tells `Wielded` and `Progress`.
+  `SetWeapon` (Pick a weapon) holds the best weapon of the new family in
+  the pack (`Kit.HoldFamily`: the highest quality, then damage). A worn
+  weapon of another family than the one in hand gives no damage.
+- **The hearth** (`Kit.Craft`, `Upgrade`, `Forge`, `BreakDown`,
+  `Gild`), all pure, rolls from an injected `gear.Rand`:
+  - Craft makes a common piece of any slot and a family's line (not
+    cloth) for `craft.common`.
+  - Upgrade makes a common piece (not cloth) uncommon, same slot and
+    line, rolled again, in its place, for `craft.uncommon`.
+  - Forge makes an ember-forged piece of a chosen slot and line for
+    `forge_fragments` (10).
+  - Break Down takes a piece in the pack (never a worn one). A second
+    ember-forged piece of the same slot and line gives
+    `break_down.fragments` (3); any other piece gives
+    `break_down.essence` by its quality.
+  - Gild adds a level to an ember-forged piece, up to 5, for
+    `gild.costs[n]` × `gild.unit_essence` essence: 10, 30, 90, 270 and
+    810 with the starting data. Gilding never fails. The design also
+    asks for fragments and materials; the data has essence only for now.
+  - Craft and Forge are refused when the pack holds `pack_size` (40)
+    pieces.
+  - `gear.Giftable` says ember-forged gear stays with its keeper. Giving
+    is not built.
+- **Where.** The hearth works from anywhere, as the Game Guide that
+  opens it does, outside a fight (`Server.mayPick`, as for perks). Equip
+  is refused in a fight too. Dungeons (#324) add their own rule to
+  `mayPick`; the game then says "Not inside a dungeon!"
+  (`proto.NotDungeon`).
+- **Loot** (`Kit.Loot`, `Server.loot`): one keeper's drop from a source:
+  an enemy, a strong enemy, a solo dungeon boss, a chest or the end boss.
+  Every source gives ember essence (more by a worn charm); enemies and
+  bosses a material with a chance; a chest now and then a common or
+  uncommon piece; the end boss `embers` and either a rare finished
+  ember-forged piece or `fragments`. Loot is for the weapon in hand: a
+  piece is of a random slot and the hand's line, so a weapon is the
+  hand's family. A piece that finds the pack full breaks down at once.
+  Loot is personal: a win calls `Server.loot` for each keeper. Nothing
+  calls it yet: Sparring drops no loot, and the dungeons (#324) and the
+  end boss (#325) will.
+- **Messages** (protocol 12, unreleased, so no new version):
+  `Equip{Piece}`, `Craft{Slot, Line}`, `UpgradePiece{Piece}`,
+  `Forge{Slot, Line}`, `BreakDown{Piece}` and `Gild{Piece}` from the
+  game; the server answers each with a `Gear{Kit, Act, Piece, Refused}`,
+  kept or not: `Act` is the request, `Piece` what it made or changed,
+  and `Refused` why not (`NotFighting`, `NotDungeon`, `NotEnough`,
+  `PackFull`, `NotThat`). It also sends `Gear` on joining (then `Vitals`, as worn health raises the
+  most health) and after loot,
+  and `Found{Found}` before the `Gear` of a win, for the game's toasts.
+  The server trusts nothing: package gear checks the piece is the
+  keeper's, the slot and line can be made, and the cost is theirs.
+- **The record** (`Kit.Append`, `gear.ReadRecord`) has its own form,
+  now 1: the next ID, essence, fragments and embers, the materials
+  (sorted by id), the pieces, then the ID worn in each slot. Reading
+  trusts nothing: a number out of range, a material the data does not
+  have, a piece that cannot be (cloth not common armour, a gild on a
+  piece that is not ember-forged, an ID of 0, twice or not below the
+  next), a worn ID it does not hold or in the wrong slot, a short record
+  or bytes after it stop the world from loading. The saved world (form 7)
+  stores it after the progress record; a world of form 6 or older gives
+  each keeper the starting kit, holding the family in hand. `Gear`
+  carries the same record on the wire.
+
+`data/gear/gear.json` holds the numbers (`gear.Read`; every gameplay
+field is required, `note` is optional, and the reader is strict):
+
+| Field | What it is | Range |
+|---|---|---|
+| `slots` | The seven slots in the order `weapon`, `head`, `chest`, `arms`, `hands`, `legs`, `charm`: an `id`, a `name` on screen and a `noun` for names ("" for the weapon) | |
+| `qualities` | `common`, `uncommon`, `ember_forged`, each with a `name` | |
+| `lines` | `melee`, `ranged`, `magic`, `support`, `cloth`, each with a `word` for names | |
+| `stats` | For each slot, the range of each stat by quality: `damage` (weapon), `armour` and `health` (armour), `essence` (charm). No other stat | 0 to 1000, least first, each quality's least not below the one before |
+| `cloth` | The starting cloth's `armour` and `health` ranges | 0 to 1000 |
+| `off_family` | The share of armour and health of another family's armour | above 0, at most 1 |
+| `gild` | `step` (share of the stats a level adds), `unit_essence`, and five `costs`, rising | step above 0 to 1; 1 to 1000000 |
+| `materials` | Each an `id` (a to z, 0 to 9, _), a `name`, and its `quality` (common or uncommon) | 1 to 100 of them |
+| `craft` | The `common` and `uncommon` costs: `materials` by id and `essence` | material counts 1 to 1000000; `essence` may be 0, up to 1000000 |
+| `forge_fragments` | Fragments to forge a piece | 1 to 1000 |
+| `break_down` | `fragments` from a second ember-forged piece; `essence` by quality from any other | 1 to below `forge_fragments`; 1 to 1000000 |
+| `pack_size` | The most pieces in the pack | 1 to 200 |
+| `loot` | `enemy`, `strong_enemy`, `boss`: `essence` range, a `material`, its `chance` and `count`; `chest`: `essence`, `piece_chance`, `uncommon_share`; `end_boss`: `essence`, `fragments`, `ember_forged_chance`, `embers` | essence at least 1: every run gives some; chances 0 to 1 |
+
+The numbers are a draft to tune by playtest. The item names other than
+the weapons' are drafts for the Player Experience lead.
 
 ## Planned: lighting
 

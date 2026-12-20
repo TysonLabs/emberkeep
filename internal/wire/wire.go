@@ -24,6 +24,7 @@ import (
 	"math"
 	"unicode/utf8"
 
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -114,6 +115,15 @@ const (
 	tShotEnded = 72
 	tSpot      = 73
 	tMended    = 74
+	// Season 1 gear (#323).
+	tEquip        = 75
+	tCraft        = 76
+	tUpgradePiece = 77
+	tForge        = 78
+	tBreakDown    = 79
+	tGild         = 80
+	tGear         = 81
+	tFound        = 82
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -291,6 +301,23 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return append(reals(dst, m.At[0], m.At[1], m.At[2], m.Radius, m.From, m.Until), flag(m.Heal)), nil
 	case proto.Mended:
 		return u(u(u(u(append(dst, tMended), zig(m.Who)), zig(m.By)), zig(m.Heal)), zig(m.Health)), nil
+	case proto.Equip:
+		return u(append(dst, tEquip), uint64(m.Piece)), nil
+	case proto.Craft:
+		return u(u(append(dst, tCraft), zig(int(m.Slot))), zig(int(m.Line))), nil
+	case proto.UpgradePiece:
+		return u(append(dst, tUpgradePiece), uint64(m.Piece)), nil
+	case proto.Forge:
+		return u(u(append(dst, tForge), zig(int(m.Slot))), zig(int(m.Line))), nil
+	case proto.BreakDown:
+		return u(append(dst, tBreakDown), uint64(m.Piece)), nil
+	case proto.Gild:
+		return u(append(dst, tGild), uint64(m.Piece)), nil
+	case proto.Gear:
+		dst = u(u(u(append(dst, tGear), zig(int(m.Act))), uint64(m.Piece)), zig(int(m.Refused)))
+		return m.Kit.Append(dst), nil
+	case proto.Found:
+		return m.Found.Append(append(dst, tFound)), nil
 	case proto.Roll:
 		return append(dst, tRoll), nil
 	case proto.EditStep:
@@ -408,6 +435,16 @@ func (r *reader) uint() uint64 {
 	}
 	r.b = r.b[n:]
 	return v
+}
+
+// piece reads a piece's ID: a number that does not fit in 32 bits is none.
+func (r *reader) piece() uint32 {
+	v := r.uint()
+	if v > math.MaxUint32 {
+		r.bad = true
+		return 0
+	}
+	return uint32(v)
 }
 
 func (r *reader) int() int {
@@ -591,6 +628,32 @@ func Parse(b []byte) (any, error) {
 		m = proto.Spot{ID: r.int(), Who: r.int(), Family: progress.Family(r.int()), Skill: r.int(), At: r.place(), Radius: r.real(), From: r.real(), Until: r.real(), Heal: r.flag()}
 	case tMended:
 		m = proto.Mended{Who: r.int(), By: r.int(), Heal: r.int(), Health: r.int()}
+	case tEquip:
+		m = proto.Equip{Piece: r.piece()}
+	case tCraft:
+		m = proto.Craft{Slot: gear.Slot(r.int()), Line: gear.Line(r.int())}
+	case tUpgradePiece:
+		m = proto.UpgradePiece{Piece: r.piece()}
+	case tForge:
+		m = proto.Forge{Slot: gear.Slot(r.int()), Line: gear.Line(r.int())}
+	case tBreakDown:
+		m = proto.BreakDown{Piece: r.piece()}
+	case tGild:
+		m = proto.Gild{Piece: r.piece()}
+	case tGear:
+		e := proto.Gear{Act: proto.GearAct(r.int()), Piece: r.piece(), Refused: proto.Refusal(r.int())}
+		k, err := gear.ReadRecord(r.rest(), gear.Built())
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", ErrMessage, err)
+		}
+		e.Kit = k
+		m = e
+	case tFound:
+		f, rest, err := gear.ReadFound(r.rest(), gear.Built())
+		if err != nil || len(rest) != 0 {
+			return nil, fmt.Errorf("%w: a Found that does not read", ErrMessage)
+		}
+		m = proto.Found{Found: f}
 	case tRoll:
 		m = proto.Roll{}
 	case tEditStep:

@@ -273,13 +273,13 @@ func (s *Server) startRun(players []*player) {
 
 // resetVitals makes a player whole and up, for a new run or none.
 func (p *player) resetVitals() {
-	p.health, p.down, p.settling, p.dodges = playerMost, false, false, 0
+	p.health, p.down, p.settling, p.dodges = p.most(), false, false, 0
 	p.prev = p.pos
 	p.downAt, p.upAt, p.safeUntil = 0, 0, 0
 }
 
 func (p *player) vitals() proto.Vitals {
-	return proto.Vitals{Who: p.number, Health: p.health, Most: playerMost}
+	return proto.Vitals{Who: p.number, Health: p.health, Most: p.most()}
 }
 
 // leaveRun takes a player out of the run (design, #177): only they leave,
@@ -470,7 +470,7 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	if !s.sparring(p) || p.down || at < p.safeUntil || harm <= 0 {
 		return false
 	}
-	harm = min(harm, p.health)
+	harm = min(s.armoured(p, harm), p.health) // #323
 	p.health -= harm
 	s.tellIn(proto.Grounds, nil, proto.PlayerHurt{Who: p.number, By: by.id, Harm: harm, Health: p.health, At: at})
 	if p.health == 0 {

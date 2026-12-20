@@ -1,0 +1,55 @@
+{
+  "$schema_version": 1,
+  "note": "Season 1 gear (#323): seven slots, three qualities, the Spring tier's materials, costs, drop chances and stat ranges. Starting points to tune by playtest. Stats: damage is a percent more harm from the weapon; armour takes harm down to 100/(100+armour); health adds to the keeper's 100; a charm's essence is a percent more ember essence from drops (a draft charm). The starting cloth and the common weapons give nothing, so a new keeper fights as before gear (Sparring is tuned for that); every other piece is a gain. A piece of another family's armour gives off_family of its armour and health. Each gild level adds gild.step of the piece's stats; gild level n costs gild.costs[n] times gild.unit_essence ember essence. Item names other than the weapons' are drafts for HearthKeeper.",
+  "slots": [
+    {"id": "weapon", "name": "Weapon", "noun": ""},
+    {"id": "head", "name": "Head", "noun": "Hood"},
+    {"id": "chest", "name": "Chest", "noun": "Vest"},
+    {"id": "arms", "name": "Arms", "noun": "Sleeves"},
+    {"id": "hands", "name": "Hands", "noun": "Gloves"},
+    {"id": "legs", "name": "Legs", "noun": "Leggings"},
+    {"id": "charm", "name": "Charm", "noun": "Charm"}
+  ],
+  "qualities": [
+    {"id": "common", "name": "Common"},
+    {"id": "uncommon", "name": "Uncommon"},
+    {"id": "ember_forged", "name": "Ember-Forged"}
+  ],
+  "lines": [
+    {"id": "melee", "word": "Oakbark"},
+    {"id": "ranged", "word": "Bramble"},
+    {"id": "magic", "word": "Blossom"},
+    {"id": "support", "word": "Willow"},
+    {"id": "cloth", "word": "Cloth"}
+  ],
+  "stats": {
+    "weapon": {"damage": [[0, 0], [10, 15], [25, 30]]},
+    "head": {"armour": [[2, 3], [5, 6], [9, 10]], "health": [[0, 0], [2, 4], [5, 7]]},
+    "chest": {"armour": [[4, 5], [9, 11], [15, 18]], "health": [[4, 6], [8, 10], [14, 16]]},
+    "arms": {"armour": [[1, 2], [3, 4], [6, 7]], "health": [[0, 0], [1, 2], [3, 4]]},
+    "hands": {"armour": [[1, 2], [3, 4], [6, 7]], "health": [[0, 0], [1, 2], [3, 4]]},
+    "legs": {"armour": [[2, 4], [6, 8], [11, 13]], "health": [[2, 3], [4, 6], [8, 10]]},
+    "charm": {"essence": [[5, 5], [10, 10], [15, 15]]}
+  },
+  "cloth": {"armour": [0, 0], "health": [0, 0]},
+  "off_family": 0.75,
+  "gild": {"step": 0.05, "unit_essence": 10, "costs": [1, 3, 9, 27, 81]},
+  "materials": [
+    {"id": "root_fibre", "name": "Root Fibre", "quality": "common"},
+    {"id": "bright_sap", "name": "Bright Sap", "quality": "uncommon"}
+  ],
+  "craft": {
+    "common": {"materials": {"root_fibre": 4}, "essence": 5},
+    "uncommon": {"materials": {"bright_sap": 3}, "essence": 15}
+  },
+  "forge_fragments": 10,
+  "break_down": {"fragments": 3, "essence": [3, 8, 20]},
+  "pack_size": 40,
+  "loot": {
+    "enemy": {"essence": [1, 3], "material": "root_fibre", "chance": 0.5, "count": [1, 2]},
+    "strong_enemy": {"essence": [3, 5], "material": "bright_sap", "chance": 0.5, "count": [1, 1]},
+    "boss": {"essence": [10, 15], "material": "bright_sap", "chance": 1, "count": [1, 2]},
+    "chest": {"essence": [3, 6], "piece_chance": 0.3, "uncommon_share": 0.3},
+    "end_boss": {"essence": [15, 20], "fragments": 1, "ember_forged_chance": 0.05, "embers": 1}
+  }
+}

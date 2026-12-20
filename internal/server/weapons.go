@@ -50,6 +50,8 @@ func (s *Server) setWeapon(p *player, f progress.Family) {
 		p.char.Hand = f
 		s.dirty = true
 		s.tell(p, proto.Wielded{Who: p.number, Family: f})
+		s.holdFamily(p) // the best weapon of the family from the pack (#323)
+		s.refit(p)
 	}
 	p.toldProgress(0, p.char.Hand)
 }

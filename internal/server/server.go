@@ -20,6 +20,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/carve"
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -87,6 +88,11 @@ type player struct {
 	barSeq int
 	// char is the keeper's Season 1 progress (progress.go, #322).
 	char progress.Character
+	// kit is the keeper's gear (gear.go, #323). A Kit is never changed
+	// in place, so it is shared with snapshots.
+	kit gear.Kit
+	// extra is what their worn gear adds to their most health (gear.go).
+	extra int
 
 	// In a sparring run (spar.go): health, and whether the player is
 	// down, from when and until when; the time until which they cannot be
@@ -135,6 +141,11 @@ type Server struct {
 	// (progress.go). Tests set them.
 	progress *progress.Tuning
 	clock    func() int64
+	// gearRules is the gear rules, nil for the built-in ones, and rolls
+	// where gear's rolls come from, nil for a source the server makes on
+	// first use (gear.go). Tests set them.
+	gearRules *gear.Tuning
+	rolls     gear.Rand
 
 	// shots, spots and burns are the starter weapons' arrows and bolts in
 	// flight, placed skills on the ground, and burning hits (weapons.go).
@@ -261,6 +272,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 		return 0, ErrFull
 	case p == nil:
 		p = &player{number: len(s.players) + 1, key: h.Key, bar: proto.DefaultBar(), char: progress.New()}
+		p.kit = gear.Start(s.gearTuning(), p.char.Hand)
 		s.players = append(s.players, p)
 		x, z := s.home(p.number)
 		p.pos = physics.Spawn(s.world, x, z).Pos
@@ -277,7 +289,10 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = append(p.out, proto.Bar{Slots: p.bar})
 	p.toldProgress(0, p.char.Hand)
 	p.fighting, p.blows = false, nil
+	s.fit(p)
 	p.resetVitals()
+	p.toldGear(proto.ActNone, 0, proto.Kept)
+	p.out = append(p.out, p.vitals())
 	s.meet(p)
 	return p.number, nil
 }
@@ -460,6 +475,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.SetWeapon:
 		s.setWeapon(p, r.Family)
+		return 0
+	case proto.Equip, proto.Craft, proto.UpgradePiece, proto.Forge, proto.BreakDown, proto.Gild:
+		s.gearRequest(p, r)
 		return 0
 	case proto.RenameBlueprint:
 		s.renameBlueprint(p, r.Slot, r.Name)

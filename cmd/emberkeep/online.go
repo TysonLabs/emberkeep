@@ -265,6 +265,10 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnBar(e)
 		case proto.Progress:
 			g.learnProgress(e)
+		case proto.Gear:
+			g.learnGear(e)
+		case proto.Found:
+			g.learnFound(e)
 		case proto.Chunk:
 			if g.arrives(e) {
 				continue // a chunk of a world that is still coming

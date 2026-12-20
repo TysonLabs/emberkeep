@@ -68,3 +68,11 @@ var Progress embed.FS
 //
 //go:embed weapons/*.json
 var Weapons embed.FS
+
+// Gear holds Season 1's gear: gear/gear.json, the slots, qualities and
+// lines, each slot's stat ranges, the hearth's costs, the pack size and
+// what each kind of win drops (#323). See "Season 1 gear" in
+// docs/architecture.md.
+//
+//go:embed gear/*.json
+var Gear embed.FS

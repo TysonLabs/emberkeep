@@ -114,7 +114,7 @@ func TestAPartialFolderIsCheckedAndSaysWhatWasSkipped(t *testing.T) {
 	if len(v.problems) > 0 || v.checked != 3 {
 		t.Fatalf("problems %q, checked %d, want none and 3", v.problems, v.checked)
 	}
-	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/weapons.json", "animation/<creature>/"} {
+	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/weapons.json", "gear/gear.json", "animation/<creature>/"} {
 		if !strings.Contains(strings.Join(v.skipped, ","), want) {
 			t.Errorf("skipped %q, want %s in it", v.skipped, want)
 		}
@@ -259,6 +259,53 @@ func TestTheProgressFileIsChecked(t *testing.T) {
 	want := filepath.Join(dir, "progress", "progress.json") + ": perk_levels[3]"
 	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) {
 		t.Errorf("problems %q, want one starting %q", v.problems, want)
+	}
+}
+
+// The gear file (#323) is checked: gild costs that are not five steps
+// name the file and the field.
+func TestTheGearFileIsChecked(t *testing.T) {
+	good := shipped(t, "gear/gear.json")
+	if v := validate(dataFolder(t, map[string][]byte{"gear/gear.json": good})); len(v.problems) > 0 || v.checked != 1 {
+		t.Fatalf("the shipped file: problems %q, checked %d", v.problems, v.checked)
+	}
+	bad := bytes.Replace(good, []byte(`"costs": [1, 3, 9, 27, 81]`), []byte(`"costs": [1, 3, 9, 27, 27]`), 1)
+	if bytes.Equal(bad, good) {
+		t.Fatal("the gild costs are not in the shipped file")
+	}
+	dir := dataFolder(t, map[string][]byte{"gear/gear.json": bad})
+	v := validate(dir)
+	want := filepath.Join(dir, "gear", "gear.json") + ": gild.costs[5]"
+	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) {
+		t.Errorf("problems %q, want one starting %q", v.problems, want)
+	}
+}
+
+func TestTheGearGuideMatchesOptionalNoteAndZeroEssenceCosts(t *testing.T) {
+	good := shipped(t, "gear/gear.json")
+	zeroEssence := bytes.Replace(good,
+		[]byte(`"common": {"materials": {"root_fibre": 4}, "essence": 5}`),
+		[]byte(`"common": {"materials": {"root_fibre": 4}, "essence": 0}`), 1)
+	if bytes.Equal(zeroEssence, good) {
+		t.Fatal("the common crafting cost is not in the shipped file")
+	}
+	for name, file := range map[string][]byte{
+		"without the optional note": without(t, "gear/gear.json", "note"),
+		"with a zero essence cost":  zeroEssence,
+	} {
+		if v := validate(dataFolder(t, map[string][]byte{"gear/gear.json": file})); len(v.problems) > 0 || v.checked != 1 {
+			t.Errorf("%s: problems %q, checked %d", name, v.problems, v.checked)
+		}
+	}
+
+	doc := strings.Join(strings.Fields(readGuide(t, "architecture.md")), " ")
+	for _, want := range []string{
+		"every gameplay field is required, `note` is optional",
+		"material counts 1 to 1000000; `essence` may be 0, up to 1000000",
+	} {
+		if !strings.Contains(doc, want) {
+			t.Errorf("the gear data guide does not say %q", want)
+		}
 	}
 }
 

@@ -3,6 +3,7 @@ package combat
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -156,4 +157,23 @@ func StepShare(f progress.Family, bonus Bonus) float64 {
 		return 1
 	}
 	return math.Max(0, 1+bonus(StatSwingStep))
+}
+
+// Stronger gives a blow's skill with damage percent more harm, from the
+// keeper's worn weapon (#323): its hits and a shot's burn. Healing is not
+// harm and stays as it is. The skill given is a copy; s is not changed.
+func Stronger(s *Skill, damage float64) *Skill {
+	if s == nil || damage == 0 {
+		return s
+	}
+	more := func(h int) int { return gear.Harm(h, damage) }
+	c := *s
+	c.Harm = more(c.Harm)
+	if c.Shot != nil && c.Shot.Burn != nil {
+		sh, b := *c.Shot, *c.Shot.Burn
+		b.Harm = more(b.Harm)
+		sh.Burn = &b
+		c.Shot = &sh
+	}
+	return &c
 }

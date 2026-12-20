@@ -419,6 +419,9 @@ type game struct {
 	blowPoint [3]float64
 	// levels is the +XP ticks and level-up banners (levels.go, #322).
 	levels levels
+	// gear is the keeper's gear as the server last told it, the answer
+	// to the last gear request, and the loot toasts (gear.go, #323).
+	gear gearTold
 	// flights and spots are the arrows, bolts and placed circles the
 	// server told of (spots.go, #321).
 	flights map[int]*flight
@@ -902,6 +905,7 @@ func (g *game) animate(dt float64) {
 	g.ageThings(dt)
 	g.vitals.pass(dt)
 	g.levels.pass(dt)
+	g.gear.pass(dt)
 	if !g.busy() && g.atHearth() {
 		g.meet(codex.EnterPlace, "hearth") // walking up to it is enough
 	}
@@ -1973,6 +1977,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if !g.menu.open {
 				sc.drawLevels(g.levels, g.settings.ReducedMotion) // #322
+				sc.drawToasts(g.gear, g.settings.ReducedMotion)   // #323
 				sc.drawSparOver(g, &seen)
 				if g.sparUI.open() {
 					sc.sparLayer.faded(g.sparShown(), func() { sc.drawSparModal(g) })
