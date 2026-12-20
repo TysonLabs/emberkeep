@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -69,6 +70,10 @@ func TestServerGuideNamesTheCurrentProtocol(t *testing.T) {
 	want := fmt.Sprintf("version is protocol %d", proto.Version)
 	if !strings.Contains(doc, want) {
 		t.Errorf("the server guide does not say %q", want)
+	}
+	example := regexp.MustCompile(`emberkeep-server [0-9.]+, protocol ([0-9]+)`).FindStringSubmatch(doc)
+	if example == nil || example[1] != fmt.Sprint(proto.Version) {
+		t.Errorf("the server guide's startup example says %q, want protocol %d", example, proto.Version)
 	}
 }
 

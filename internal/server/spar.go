@@ -391,6 +391,7 @@ func (s *Server) defeat(t *thing, at float64) {
 	if r == nil {
 		return
 	}
+	s.sparXP(r)
 	rest := r.foes[:0]
 	for _, o := range r.foes {
 		if o != t {

@@ -10,6 +10,7 @@ package proto
 
 import (
 	"github.com/TysonLabs/emberkeep/internal/myblock"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -29,8 +30,9 @@ import (
 // CopyBox, Stamp's build.Clipboard slot, and 100 blueprint slots instead
 // of 8. It also has 16-bit blocks, each player's own blocks (#297):
 // PaintBlock, ForgetBlock and MyBlock. Version 11 (#311) added each
-// player's build bar: SetBar and Bar.
-const Version = 11
+// player's build bar: SetBar and Bar. Version 12 (#322) added each
+// keeper's Season 1 progress: Progress, PickPerk and PickMastery.
+const Version = 12
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -709,6 +711,41 @@ type Healed struct {
 	Blocks [][3]int
 }
 
+// PickPerk asks to pick perk Choice (1 or 2) of perk level At (0 to
+// progress.Perks-1) for weapon family Family (protocol 12, #322), in
+// place of the pick before. It is refused while the keeper fights or is in
+// a Sparring run, and before the weapon reaches that perk level. The
+// server answers with a Progress either way, so the game shows what is
+// kept.
+type PickPerk struct {
+	Family progress.Family
+	At     int
+	Choice int
+}
+
+// PickMastery asks to pick mastery Choice (1 to the family's masteries)
+// for weapon family Family at weapon level progress.MaxLevel (protocol
+// 12). It is refused and answered as PickPerk is.
+type PickMastery struct {
+	Family progress.Family
+	Choice int
+}
+
+func (PickPerk) request()    {}
+func (PickMastery) request() {}
+
+// Progress tells a keeper their Season 1 progress (protocol 12, #322):
+// when they join, after a pick, and after a gain of XP. XP is the XP of
+// that gain, for the game's "+XP", and 0 otherwise; Family is the weapon
+// family that gained it. The game compares the levels with the last
+// Progress to show a level-up.
+type Progress struct {
+	Character progress.Character
+	XP        int
+	Family    progress.Family
+}
+
+func (Progress) event()      {}
 func (Carved) event()        {}
 func (Healed) event()        {}
 func (SparState) event()     {}

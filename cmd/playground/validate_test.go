@@ -114,7 +114,7 @@ func TestAPartialFolderIsCheckedAndSaysWhatWasSkipped(t *testing.T) {
 	if len(v.problems) > 0 || v.checked != 3 {
 		t.Fatalf("problems %q, checked %d, want none and 3", v.problems, v.checked)
 	}
-	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "animation/<creature>/"} {
+	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "animation/<creature>/"} {
 		if !strings.Contains(strings.Join(v.skipped, ","), want) {
 			t.Errorf("skipped %q, want %s in it", v.skipped, want)
 		}
@@ -240,5 +240,24 @@ func TestEveryFieldLeftOutIsAProblem(t *testing.T) {
 	v.print(&out)
 	if !strings.Contains(out.String(), "FAIL: "+dir+": 9 problems in 2 data files") {
 		t.Errorf("printed %q", out.String())
+	}
+}
+
+// The Season 1 progress file (#322) is checked: a good one passes, and a
+// perk level out of order names the file and the field.
+func TestTheProgressFileIsChecked(t *testing.T) {
+	good := shipped(t, "progress/progress.json")
+	if v := validate(dataFolder(t, map[string][]byte{"progress/progress.json": good})); len(v.problems) > 0 || v.checked != 1 {
+		t.Fatalf("the shipped file: problems %q, checked %d", v.problems, v.checked)
+	}
+	bad := bytes.Replace(good, []byte(`"perk_levels": [3, 5, 7, 9]`), []byte(`"perk_levels": [3, 7, 5, 9]`), 1)
+	if bytes.Equal(bad, good) {
+		t.Fatal("the perk levels are not in the shipped file")
+	}
+	dir := dataFolder(t, map[string][]byte{"progress/progress.json": bad})
+	v := validate(dir)
+	want := filepath.Join(dir, "progress", "progress.json") + ": perk_levels[3]"
+	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) {
+		t.Errorf("problems %q, want one starting %q", v.problems, want)
 	}
 }

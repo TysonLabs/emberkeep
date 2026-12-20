@@ -761,12 +761,14 @@ A blueprint is a build saved from a workshop (`internal/build/blueprint.go`,
   the land or their workshop. After a stamp the server sends the asker
   every chunk the stamp's box touches, so a game that stamped its own copy
   first is put right. A player is told their blueprints when they join.
-- The saved world is form 5: each player's record has their blueprints
+- The saved world is form 6: each player's record has their blueprints
   (slot, name, bytes), then their workshop's build: its length, 0 for an
   empty or unvisited room, then the room's chunk bytes, then their own
   blocks (see "Custom blocks"), then their build bar: 8 slots of kind and
-  index. Form 4 loads with the default bar, form 3 with no own blocks,
-  form 2 with empty workshops, and form 1 with no blueprints.
+  index, then their Season 1 progress record (see "Season 1 progress").
+  Form 5 loads with every keeper at level 1, form 4 with the default bar,
+  form 3 with no own blocks, form 2 with empty workshops, and form 1 with
+  no blueprints.
 - The build bar (#311, protocol 11, `internal/server/bar.go`): the server
   keeps each player's 8 slots (`proto.BarSlot`): empty, a built-in block
   (`build.Palette` index), one of their own blocks (slot) or one of their
@@ -1300,6 +1302,69 @@ one frame starts; median of 41, hidden window, same machine):
 
 The build itself (about 8.6 ms of worker time for the 2 chunks) runs
 beside the frame, and its result shows one or more frames later.
+
+## Season 1 progress (protocol 12, #322)
+
+Each keeper has a keeper level and a level for each of the four starter
+weapon families (`internal/progress`, `internal/server/progress.go`).
+
+- `progress.Character` holds the keeper level and XP, the family in hand,
+  each family's level, XP, perk picks and mastery pick, and the Sparring
+  XP of the day. Levels run from 1 to `progress.MaxLevel` (10); at 10 the
+  XP is 0 and stays 0. A new keeper is `progress.New()`: level 1, with
+  the Sword & Shield in hand.
+- `Character.Gain` gives XP to the keeper and to the family in hand, and
+  moves each up while its XP is enough. `Character.SparGain` gives one
+  Sparring creature's XP within the day's cap. The server calls it for
+  every keeper in the run when a creature is defeated (`Server.defeat`):
+  each gets the full amount (the design default for a party, #322 open
+  question 1). Dungeon enemies, chests, clears and the boss give
+  `awards.enemy`, `chest`, `dungeon_clear` and `boss` when #324 and #325
+  add them.
+- `Character.PickPerk` and `PickMastery` keep a pick once the family's
+  level reaches the perk level or `mastery_level`. A later pick at the
+  same level replaces the first (a swap). The server refuses a pick
+  while the keeper fights or is in a Sparring run (`Server.mayPick`);
+  dungeons add their own rule. `Character.Bonus` sums the picked perks
+  that change one stat, for the weapons' code (#321). `Character.Mastered`
+  gives the picked mastery; a pick the data no longer offers counts as
+  none, so taking a mastery out of the data never stops a world loading.
+  A pick that changes nothing (the same perk again) does not mark the
+  world to be saved, and Sparring at both level caps changes nothing.
+- The server tells the keeper a `proto.Progress` when they join, after
+  each pick (kept or not, so the game shows what is kept) and after each
+  gain. `XP` is the gain, for the game's "+XP"; the game compares levels
+  with the last `Progress` to show a level-up. It keeps the last one as
+  `game.progress`.
+- The record (`Character.Append`, `progress.ReadRecord`) has a form of
+  its own, now 1, so #323 and #325 can add gear, the pack and tier
+  progress without a new world form. The saved world (form 6) stores
+  each player's record after their build bar. A record out of range
+  (a level above 10, XP at level 10, a pick that is not one) stops the
+  world from loading, as every other bad part of a save does.
+
+`data/progress/progress.json` holds the rules. Every field is required
+and the reader is strict (`internal/strictjson`).
+
+| Field | What it is | Range |
+|---|---|---|
+| `keeper_xp_to_next`, `weapon_xp_to_next` | XP from each level to the next: 9 numbers, from 1→2 to 9→10 | 1 to 1000000 |
+| `awards` | XP for a dungeon `enemy`, a `chest`, a `dungeon_clear`, the `boss`, a Sparring creature (`spar_enemy`), and the most Sparring gives a keeper in a day (`spar_daily_cap`) | 0 to 100000 |
+| `skill_levels` | The 4 weapon levels that bring a new skill; Season 1 shows them as coming soon | 2 to 10 |
+| `perk_levels` | The 4 weapon levels at which a perk is picked, in order | 2 to 10 |
+| `mastery_level` | The weapon level at which the mastery is picked | 2 to 10 |
+| `weapons` | The four families in the order `sword_shield`, `bow`, `fire_staff`, `ember_censer`: each an `id`, a `name`, `perks` (for each perk level a pair of perks) and `masteries` (1 to 6) | |
+| a perk | `id`, `name` and `line` (on-screen words), `stat` (what it changes) and `amount` (a fraction: 0.15 is 15% more, -0.15 is 15% less) | -1 to 1, not 0 |
+| a mastery | `skill`, `name` and `line` | |
+
+No level is two things: a skill level, a perk level and the mastery
+level are all different. The starting curve is tuned toward the 2–4
+hour Season 1: about 350 XP for a solo dungeon run of 12 minutes reaches
+keeper level 3 at about 20 minutes, 6 at about 1 hour, 9 at about 2
+hours and 10 at about 2 h 15 min (`TestBuiltPacing` keeps the shape).
+Perk levels 7 and 9 offer the same pairs as 3 and 5 until design
+supplies more; a perk picked twice counts twice. The masteries of the
+Fire Staff and the Ember Censer are drafts until design supplies them.
 
 ## Planned: lighting
 

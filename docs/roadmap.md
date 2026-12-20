@@ -40,7 +40,7 @@ look of the launcher are a third track, which can run beside either: see
 | 7 | Characters: health, stats, inventory, and gear, stored in a database | Not started |
 | 8 | A generated dungeon instance with a boss and a loot chest | Not started |
 | 9 | Seasons and weather | Not started |
-| 10 | Weapons with their own skills and levels, and quests | Not started |
+| 10 | Weapons with their own skills and levels, and quests | Started for Season 1 (#327): keeper and weapon levels 1 to 10, XP, perks and the mastery are kept on the server (#322); the screens for them and the other three weapon families are next |
 | 11 | Ray traced lighting | Not started (baked sun light and shadows are in) |
 | 12 | The dragon | Not started |
 

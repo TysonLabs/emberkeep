@@ -23,6 +23,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -84,6 +85,8 @@ type player struct {
 	// the last SetBar heard since they joined (not saved).
 	bar    [proto.BarSlots]proto.BarSlot
 	barSeq int
+	// char is the keeper's Season 1 progress (progress.go, #322).
+	char progress.Character
 
 	// In a sparring run (spar.go): health, and whether the player is
 	// down, from when and until when; the time until which they cannot be
@@ -126,6 +129,12 @@ type Server struct {
 	// first time each goes there. They are kept while the server runs and
 	// are not saved (workshop.go).
 	workshops map[int]*world.World
+
+	// progress is the progress rules, nil for the built-in ones, and
+	// clock gives the day for the Sparring XP cap, nil for the real one
+	// (progress.go). Tests set them.
+	progress *progress.Tuning
+	clock    func() int64
 
 	spar      *run // the sparring run of the grounds, or nil
 	runs      int  // how many runs have started: the number of the last
@@ -244,7 +253,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	case p == nil && len(s.players) >= s.capacity:
 		return 0, ErrFull
 	case p == nil:
-		p = &player{number: len(s.players) + 1, key: h.Key, bar: proto.DefaultBar()}
+		p = &player{number: len(s.players) + 1, key: h.Key, bar: proto.DefaultBar(), char: progress.New()}
 		s.players = append(s.players, p)
 		x, z := s.home(p.number)
 		p.pos = physics.Spawn(s.world, x, z).Pos
@@ -259,6 +268,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = s.toldBlocks(p.out)
 	p.barSeq = 0
 	p.out = append(p.out, proto.Bar{Slots: p.bar})
+	p.toldProgress(0, p.char.Hand)
 	p.fighting, p.blows = false, nil
 	p.resetVitals()
 	s.meet(p)
@@ -433,6 +443,12 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.SetBar:
 		s.setBar(p, r.Seq, r.Slots)
+		return 0
+	case proto.PickPerk:
+		s.pickPerk(p, r)
+		return 0
+	case proto.PickMastery:
+		s.pickMastery(p, r)
 		return 0
 	case proto.RenameBlueprint:
 		s.renameBlueprint(p, r.Slot, r.Name)
