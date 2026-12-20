@@ -425,10 +425,11 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
 - **The reticule** is the same mark as in build mode and first person.
   Whether fighting mode should have a mark of its own is open for design
   (#284).
-- **The attack button swings on the press,** toward the reticule. A press
-  let go within one frame still counts, as in build mode. The combo, its
-  windows and buffers, the forward step and the cancels are as before
-  (#235, #243).
+- **The attack button acts toward the reticule.** Most basic attacks start
+  on the press. The Bow instead begins drawing on the press and shoots
+  when it is let go; a press let go within one frame is a quick shot. The
+  combo, its windows and buffers, the forward step and the cancels are as
+  before (#235, #243).
 - **Skills.** A skill's key, or a click on its slot with the mouse free,
   aims it. The attack button fires it; so does letting go of its key after
   holding it 0.25 s or more (a shorter tap only aims, and a second tap
@@ -738,11 +739,13 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   0.03 to 0.06 block, at full `#FFF4DC`. It holds 80 ms, then goes back
   to 0.03 over 120 ms. One flash for each release, no blinking. The
   release is the moment the blow starts, the same moment the server is
-  told: the left click that fires an aimed skill, or the click of the
-  swing. The swing has no aim, so its shape shows first at its click,
-  with the line already wide. An aimed skill shows the normal line; a
-  cancel (right click or Esc) starts no blow, so it gives no flash. The
-  line grows inward, and the dark line does not change. The fill's
+  told: the left click that fires an aimed skill, or the click of a basic
+  attack other than the Bow. Letting go of the Bow tells the server too,
+  but its arrow has no ground shape to flash. A swing has no aim, so its
+  shape shows first at its click, with the line already wide. An aimed
+  skill shows the normal line; a cancel (right click or Esc) starts no
+  blow, so it gives no flash. The line grows inward, and the dark line
+  does not change. The fill's
   brightening at the hit is separate and comes later. The flash shows
   with Reduced motion too: it is a change of width, not a movement. The
   width, the hold and the fade are in `data/effects/impact.json`.

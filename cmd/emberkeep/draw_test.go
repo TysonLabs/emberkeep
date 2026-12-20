@@ -70,3 +70,19 @@ func TestADodgeDropsTheDraw(t *testing.T) {
 		t.Error("the clip is still held after the draw was dropped")
 	}
 }
+
+// Menus pause both animate and fightWork in the real loop, but opening one
+// still lets the drawn arrow go at once.
+func TestOpeningAMenuLoosesTheDraw(t *testing.T) {
+	g, asked := comboGame(t)
+	g.wield(progress.Bow)
+	g.click()
+	g.drawWork(true, 0.2)
+	g.escape()
+	g.looseForMenu()
+
+	got := strikes(*asked)
+	if !g.menu.open || g.draw.on || len(got) != 1 || got[0].Draw != 200 {
+		t.Fatalf("opening the menu left draw %v and struck %+v", g.draw.on, got)
+	}
+}

@@ -87,6 +87,16 @@ func (g *game) loose() {
 	g.drawnMS = 0
 }
 
+// looseForMenu lets a drawn arrow go when a menu takes play away. The
+// main loop calls it after both input and server events have had a chance
+// to open a menu: while a menu is open it deliberately does not call
+// animate or fightWork.
+func (g *game) looseForMenu() {
+	if g.draw.on && g.inMenu() {
+		g.loose()
+	}
+}
+
 // looseFade is how long the body takes from where the draw was to the
 // full draw as it lets go, in seconds: a tap snaps the string back.
 const looseFade = 0.06

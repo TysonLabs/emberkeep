@@ -464,9 +464,10 @@ In the client:
   `IsMouseButtonPressed`, and on macOS also an AppKit event monitor
   (`clicks_darwin.go`), because there a click pressed and let go between two
   frames is otherwise lost.
-- Fighting mode reads presses the same way (#284): with the mouse captured
-  a press of the attack button swings at once (`fightButtons`), in every
-  view. There is no tap rule.
+- Fighting mode reads presses the same way (#284): with the mouse captured,
+  a press of the attack button acts in every view. A Bow press begins its
+  held draw; letting go fires. Every other basic attack starts at once
+  (`fightButtons`). There is no separate tap-to-aim rule.
 - Reach is 12 blocks from the eye to the nearest part of the block
   (`view.Near`), also in third person, where the line starts at the camera.
 - The body's box is passed to `build.Place` as a keep-out box.

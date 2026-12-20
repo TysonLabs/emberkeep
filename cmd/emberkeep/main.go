@@ -942,9 +942,6 @@ const turnRate = 20.0
 // animate moves the character's animation on by dt seconds from what the
 // body is doing now.
 func (g *game) animate(dt float64) {
-	if g.draw.on && g.inMenu() {
-		g.loose() // a menu takes the mouse: the drawn arrow is let go (#341)
-	}
 	g.fight.Advance(dt)
 	g.saidFor = math.Max(0, g.saidFor-dt)
 	g.offer.left = math.Max(0, g.offer.left-dt)
@@ -1909,6 +1906,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			watch = newLoadWatch(chunks, time.Now())
 			glog.Printf("the player is in world %d: drawing %d chunks of it", g.at.realm, valley.Chunks())
 		}
+		g.looseForMenu() // menus pause animate and fightWork; a drawn arrow still looses (#341)
 		g.report(float64(rl.GetFrameTime()))
 		if err := link.Err(); err != nil {
 			lost := fmt.Errorf("the game lost its server: %w", err)
