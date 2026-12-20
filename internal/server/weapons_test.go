@@ -435,6 +435,35 @@ func TestTheEmberWaveTravelsThroughWhatItHits(t *testing.T) {
 	}
 }
 
+// A solid block wins when an enemy's widened collision circle begins
+// exactly on the block's face. Another enemy overlapping that flight step
+// must not make the piercing path count the one behind the wall too.
+func TestTheEmberWaveDoesNotHitThroughAWall(t *testing.T) {
+	wave := combat.Of(progress.EmberCenser).Basic
+	sh := wave.Shot
+	s, ann, bob, near := armed(t, progress.EmberCenser, 0.5, 0)
+	p := s.at(ann.who)
+	wallX := int(math.Ceil(p.pos[0] + 2))
+	wallY := int(math.Floor(p.pos[1] + shotRise))
+	wallZ := int(math.Floor(p.pos[2]))
+	s.blocksOf(p.in).Set(wallX, wallY, wallZ, world.Brick)
+
+	far := *near
+	far.id = near.id + 1000
+	far.pos[0] = float64(wallX) + far.girth + sh.Width/2
+	s.things = append(s.things, &far)
+
+	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
+	pass(s, wave.Act.HitTime()+sh.Range/sh.Speed+0.1)
+	hurt := map[int]int{}
+	for _, e := range events[proto.Hurt](s, bob.who) {
+		hurt[e.ID]++
+	}
+	if hurt[near.id] != 1 || hurt[far.id] != 0 {
+		t.Errorf("hits %v, want the near dummy once and the one behind the wall never", hurt)
+	}
+}
+
 // dummyGirth gives the training dummy's girth.
 func dummyGirth(t *testing.T) float64 {
 	t.Helper()

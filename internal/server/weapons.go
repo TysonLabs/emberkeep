@@ -309,7 +309,7 @@ func (s *Server) pierced(f *shot, from, to [3]float64, fromGone, blockAt float64
 	var out []met
 	for _, t := range s.things {
 		at, ok := shotMeets(from, to, t, sh.Width)
-		if !ok || (blocked && at > blockAt) || slices.Contains(f.hit, t) {
+		if !ok || (blocked && at >= blockAt-1e-9) || slices.Contains(f.hit, t) {
 			continue
 		}
 		when := f.at + (fromGone+(f.gone-fromGone)*at)/sh.Speed
