@@ -239,6 +239,8 @@ func (g *game) promptWord() string {
 		return ""
 	case g.inRing():
 		return "Spar"
+	case g.atHearth():
+		return "Hearth" // Tab there opens the Hearth station (#337)
 	}
 	return "Guide"
 }

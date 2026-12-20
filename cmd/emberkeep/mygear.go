@@ -12,17 +12,16 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-// The My Gear pane (#323): the seven slots on a paper doll at the left,
-// the Backpack in the middle, and the piece chosen at the right, compared
-// with the one worn in its slot. It opens from a button on the Progress
-// pane, beside Skills & Perks: the game menu has no room for an eighth row
-// (menu_test.go). See "My Gear" in docs/ui.md.
+// The gear parts of the Character and Inventory menus (#323, #337): the
+// seven slots on a paper doll (Character), the Backpack (Inventory), and
+// the piece chosen, compared with the one worn in its slot. See
+// "Character" and "Inventory" in docs/ui.md.
 
 const (
 	dollW      = 268 // the paper doll's width
 	dollTile   = 56  // a slot's tile
 	dollPitch  = 96  // from one slot to the next, down
-	packW      = 300 // the Backpack's width
+	packW      = 380 // the Backpack's width
 	packRowH   = 34  // a row of the Backpack
 	packRowGap = 4
 )
@@ -43,7 +42,7 @@ const (
 // packGroupNames are the groups' tabs, in the copy's words.
 var packGroupNames = [packGroups]string{"Weapons", "Armour", "Materials", "Ember Essence", "Fragments", "Embers"}
 
-// gearView is the My Gear pane's state.
+// gearView is the state of the gear in the Character and Inventory menus.
 type gearView struct {
 	sel   uint32 // the piece chosen, 0 for none
 	group packGroup
@@ -62,10 +61,16 @@ var dollSlots = [gear.Slots]struct{ col, row int }{
 	gear.Charm:  {1, 2},
 }
 
-// openGear opens My Gear, from the Progress pane.
-func (g *game) openGear() {
-	g.menu.pane = paneGear
-	g.menu.gear = gearView{}
+// packWearW is the width of a Backpack row's Wear or Hold button.
+const packWearW = 72
+
+// equipShort gives a Backpack row's button: "Hold" for a weapon, "Wear"
+// for the rest.
+func equipShort(p gear.Piece) string {
+	if p.Slot == gear.Weapon {
+		return "Hold"
+	}
+	return "Wear"
 }
 
 // equipWords gives the button that puts a piece on: "Hold it" for a
@@ -143,32 +148,11 @@ func (g *game) gearWhy() string {
 	return ""
 }
 
-// drawGear draws the My Gear pane.
-func (s *scene) drawGear(g *game) {
-	p, back := s.paneFrame("MY GEAR", "")
-	if back {
-		g.menu.pane = paneProgress // My Gear opens from Progress
-		return
-	}
-	t, kit, v := gear.Built(), g.kit(), &g.menu.gear
-	if _, ok := kit.Piece(v.sel); !ok {
-		v.sel = 0
-	}
-	top := p.Y + codexHead + 20
-	left := p.X + codexEdge
-	s.drawDoll(g, t, kit, left, top)
-	x := left + dollW + 16
-	s.drawPack(g, t, kit, x, top, p.Y+p.H-codexEdge)
-	x += packW + 16
-	s.drawChosen(g, t, kit, x, top, p.X+p.W-codexEdge-x)
-	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Progress"}, {key: "Mouse", words: "Click"}})
-}
-
 // drawDoll draws the paper doll: a figure, and the seven slots round it,
 // each with its picture, its name and the quality word of what is worn.
 func (s *scene) drawDoll(g *game, t *gear.Tuning, kit gear.Kit, x, y float32) {
 	k := s.hud
-	v := &g.menu.gear
+	v := &g.rpg.gear
 	// The figure, plain, between the columns.
 	cx := x + dollW/2
 	shade := ui.PanelRaised
@@ -240,7 +224,7 @@ func (s *scene) packTab(r ui.Rect, words string, on bool) bool {
 // drawPack draws the Backpack: its groups' tabs, then the group open.
 func (s *scene) drawPack(g *game, t *gear.Tuning, kit gear.Kit, x, y, bottom float32) {
 	k := s.hud
-	v := &g.menu.gear
+	v := &g.rpg.gear
 	k.Label(x, y, "BACKPACK", ui.Heading, ui.Display, ui.Gold)
 	count := fmt.Sprintf("%d / %d", len(kit.Pack()), t.PackSize)
 	k.Label(x+packW-k.Measure(count, ui.Small, ui.Plain), y+6, count, ui.Small, ui.Plain, ui.TextDim)
@@ -262,11 +246,17 @@ func (s *scene) drawPack(g *game, t *gear.Tuning, kit gear.Kit, x, y, bottom flo
 		if len(pieces) == 0 {
 			k.Label(x, y+8, "Nothing here yet.", ui.Small, ui.Plain, ui.TextDim)
 		}
+		why := g.gearWhy()
 		for i := v.page * per; i < min(len(pieces), (v.page+1)*per); i++ {
 			pc := pieces[i]
-			r := ui.Rect{X: x, Y: y, W: packW, H: packRowH}
+			r := ui.Rect{X: x, Y: y, W: packW - packWearW - 6, H: packRowH}
 			if s.pieceRow(r, t, pc, v.sel == pc.ID) {
 				v.sel = pc.ID
+			}
+			// One click wears or holds it (#337).
+			if k.Button(ui.Rect{X: x + packW - packWearW, Y: y, W: packWearW, H: packRowH}, equipShort(pc), ui.Quiet, why == "") {
+				v.sel = pc.ID
+				g.tell(proto.Equip{Piece: pc.ID})
 			}
 			y += packRowH + packRowGap
 		}
@@ -358,7 +348,7 @@ func (s *scene) drawFragmentRow(x, y float32, have, need int) {
 // beside the one worn, "Better" or "Weaker", and Wear it or Hold it.
 func (s *scene) drawChosen(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide float32) {
 	k := s.hud
-	p, ok := kit.Piece(g.menu.gear.sel)
+	p, ok := kit.Piece(g.rpg.gear.sel)
 	if !ok {
 		k.Lines(x, y+4, wide, "Pick a piece to see it.", ui.Body, ui.Plain, ui.TextDim)
 		return

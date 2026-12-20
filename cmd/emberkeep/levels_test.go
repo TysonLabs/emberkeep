@@ -113,18 +113,18 @@ func TestThePerkButtons(t *testing.T) {
 	}
 }
 
-func TestEscapeFromSkillsReturnsToProgress(t *testing.T) {
+func TestEscapeFromTalentsReturnsToPlay(t *testing.T) {
 	g := fighter()
-	g.menu = gameMenu{open: true, pane: paneSkills}
+	g.openRPG(rpgTalents)
 	g.escape()
-	if !g.menu.open || g.menu.pane != paneProgress {
-		t.Fatalf("Esc left menu open %v at pane %d", g.menu.open, g.menu.pane)
+	if g.rpg.open != rpgNone || g.menu.open {
+		t.Fatalf("Esc left the menu %d open, game menu %v", g.rpg.open, g.menu.open)
 	}
 }
 
-func TestProgressPictureUsesTheSampleWeaponInHand(t *testing.T) {
+func TestCharacterPictureUsesTheSampleWeaponInHand(t *testing.T) {
 	g := fighter()
-	showMenu(g, "progress")
+	showMenu(g, "character")
 	if g.progress.Character.Hand != progress.Bow || g.inHand() != progress.Bow {
 		t.Fatalf("sample hand %v, displayed weapon %v", g.progress.Character.Hand, g.inHand())
 	}

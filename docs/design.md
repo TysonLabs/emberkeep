@@ -212,7 +212,9 @@ Delver, Wright).
 - **Weapons are swapped outside combat and outside dungeons.** A player can
   change weapon at any time in the open world when not in a fight. Inside
   a dungeon the weapon is fixed: the party chooses its jobs before it goes
-  in.
+  in. Built (#337): the Character menu (P) changes weapons anywhere. "In
+  a fight" is a Sparring or dungeon run, being down, or a blow under way
+  (`Server.mayPick`); holding the weapon out is not.
 - **Players have a level too.** Besides weapon levels, the player has a
   level of their own, which is an overall gain in power whatever weapon
   they hold.

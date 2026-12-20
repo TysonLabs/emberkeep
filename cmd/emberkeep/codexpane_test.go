@@ -13,10 +13,11 @@ import (
 func inCodex(t *testing.T) *game {
 	t.Helper()
 	g := newGame(worldgen.New(1, 1), new(world.World), ownX+0.5, ownZ+0.5)
-	g.escape()
-	g.choose(rowCodex)
-	if g.menu.pane != paneCodex {
-		t.Fatal("choosing the Codex row did not open the Codex")
+	g.toggleGuide()
+	g.guide.entry = guideCodex
+	g.openFromGuide(paneCodex)
+	if g.menu.pane != paneCodex || g.at.menu {
+		t.Fatal("the Guide's Codex page did not open the Codex")
 	}
 	return g
 }
@@ -45,12 +46,12 @@ func TestEscGoesBackOneLevelAtATime(t *testing.T) {
 		t.Fatalf("Esc with search text did not clear it first: %q", v.text)
 	}
 	g.escape()
-	if g.menu.pane != paneHub || g.menu.row != rowCodex || !g.menu.open {
-		t.Fatalf("Esc on the categories: pane %d, row %d, open %v; want the hub on Codex", g.menu.pane, g.menu.row, g.menu.open)
+	if g.menu.open || !g.at.menu || g.guide.entry != guideCodex {
+		t.Fatalf("Esc on the categories: menu %v, guide %v at %d; want the Guide's Codex page", g.menu.open, g.at.menu, g.guide.entry)
 	}
 	g.escape()
-	if g.menu.open {
-		t.Error("Esc on the hub did not go back to play")
+	if g.at.menu || g.inMenu() {
+		t.Error("Esc in the Guide did not go back to play")
 	}
 }
 

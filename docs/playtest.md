@@ -21,15 +21,17 @@ How playtesters report what they see, and what to try in the current build.
 Season 1, the Spring tier (#327). Report anything that feels too hard,
 too easy or unclear, with your keeper level and weapon.
 
-- **Pick a weapon.** Press Tab, open Training grounds and pick the Sword
-  & Shield, Hunter's bow, Fire staff or Ember censer. Try each one's
+- **Pick a weapon.** Press P for Character and pick the Sword & Shield,
+  Bow, Fire Staff or Ember Censer under "Your weapons" (anywhere outside
+  a fight and outside a dungeon). Try each one's
   signature skill on key 1 against the dummies. Hover the fighting bar
   for tooltips.
 - **Levels and perks.** Beat creatures in Sparring or a dungeon. Watch
-  "+XP" and the level banners. Open Esc, Progress, Skills & Perks: pick
+  "+XP" and the level banners. Press K for Talents & Abilities: pick
   a perk at weapon level 3, then swap it. Try a mastery at level 10.
-- **Gear.** Open Esc, Progress, My Gear. Wear a piece and compare
-  another ("Better" and "Weaker"). Press Tab, Your land, Hearth: try
+- **Gear.** Press I for Inventory. Wear a piece and compare
+  another ("Better" and "Weaker"); P shows what you wear. Press Hearth
+  in Inventory, or Tab beside your hearth: try
   Craft, Forge, Gild and Break Down once you have loot.
 - **Dungeons.** Press Tab, Dungeons. Play the Flooded Root Cellar, the
   Overgrown Glasshouse and the Hollow Under the Old Tree. Check that

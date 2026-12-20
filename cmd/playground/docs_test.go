@@ -122,8 +122,10 @@ func TestSeasonOneDocsNameTheBuiltGearAndSkillScreens(t *testing.T) {
 		t.Error("the current UI table still calls My Gear and Skills & Perks unbuilt")
 	}
 	for _, want := range []string{
-		"My Gear has the seven worn slots and Backpack",
-		"Built: Skills & Perks for all four weapon families",
+		// #337 split My Gear into Character and Inventory and renamed
+		// Skills & Perks.
+		"Character (P), Inventory (I) and Talents & Abilities (K)",
+		"Built: Talents & Abilities for all four weapon families",
 	} {
 		if !strings.Contains(ui, want) {
 			t.Errorf("the UI status does not say %q", want)

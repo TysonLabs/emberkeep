@@ -158,6 +158,9 @@ func fragments(n int) string {
 func (g *game) learnFound(e proto.Found) {
 	ts, big := toastsFor(gear.Built(), e.Found)
 	g.gear.toasts = append(g.gear.toasts, ts...)
+	if len(e.Found.Pieces) > 0 && g.rpg.open != rpgInventory {
+		g.gearNew = true // the Inventory button's gold dot (#337)
+	}
 	if big != "" {
 		g.gear.big, g.gear.bigAge = big, 0
 	}

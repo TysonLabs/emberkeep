@@ -1432,7 +1432,7 @@ Dodge roll.
 The game side (`cmd/emberkeep`):
 
 - Progress puts the weapon of `Character.Hand` in hand (`game.wield`);
-  "Pick a weapon" in the Game Guide sends SetWeapon. Another player's
+  the Character menu's weapons (`rpg.go`, #337) send SetWeapon. Another player's
   weapon comes from Player.Weapon and Wielded, and their Blow is played
   with `combat.Of(Blow.Family)`.
 - The held models of the Bow, the Fire Staff and the Ember Censer are
@@ -1513,7 +1513,7 @@ pieces, materials, ember essence, fragments and embers
   families, the one of the family in hand held. No charm.
 - **The weapon in hand.** Equipping a weapon holds it: the family in
   hand changes with it, and the server tells `Wielded` and `Progress`.
-  `SetWeapon` (Pick a weapon) holds the best weapon of the new family in
+  `SetWeapon` (Character's weapons) holds the best weapon of the new family in
   the pack (`Kit.HoldFamily`: the highest quality, then damage). A worn
   weapon of another family than the one in hand gives no damage.
 - **The hearth** (`Kit.Craft`, `Upgrade`, `Forge`, `BreakDown`,

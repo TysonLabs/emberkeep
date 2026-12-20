@@ -14,7 +14,8 @@ import (
 )
 
 // Season 1 levels on screen (#322): the +XP tick, the level-up banners,
-// the Keeper Level and Weapon Level bars, and the Skills & Perks pane.
+// the Keeper Level and Weapon Level bars, and the Talents & Abilities
+// menu (#337, formerly Skills & Perks).
 // Words are HearthKeeper's copy on #322. See "Levels" in docs/ui.md.
 
 const (
@@ -228,48 +229,10 @@ func (s *scene) drawLevelBar(r ui.Rect, label string, level, xp int, curve [prog
 	k.Bar(bar, share, ui.Gold)
 }
 
-// drawKeeperLevels draws the Keeper Level and, beside it, the Weapon Level
-// of the weapon in hand, for the Progress pane, from y; it gives the
-// bottom.
-func (s *scene) drawKeeperLevels(g *game, x, y, wide float32) float32 {
-	t := progress.Built()
-	c := g.progress.Character
-	f := g.inHand()
-	k := s.hud
-	k.Label(x, y, "KEEPER", ui.Heading, ui.Display, ui.Gold)
-	words := "Skills & Perks"
-	if t := progress.Built(); c.PerksDue(t, f) > 0 {
-		words = "Skills & Perks · Pick one!"
-	}
-	bw := k.Measure(words, ui.Body, ui.Strong) + 40
-	if k.Button(ui.Rect{X: x + wide - bw, Y: y - 4, W: bw, H: 30}, words, ui.Quiet, true) {
-		g.openSkills()
-	}
-	// My Gear (#323) opens from here too: the game menu has no room for
-	// another row.
-	gw := k.Measure("My Gear", ui.Body, ui.Strong) + 40
-	if k.Button(ui.Rect{X: x + wide - bw - 12 - gw, Y: y - 4, W: gw, H: 30}, "My Gear", ui.Quiet, true) {
-		g.openGear()
-	}
-	y += 36
-	// Side by side: the weapon in hand is named in the facts above.
-	half := (wide - 24) / 2
-	s.drawLevelBar(ui.Rect{X: x, Y: y, W: half, H: 40}, "Keeper Level", c.Level, c.XP, t.KeeperXP)
-	w := c.Weapons[f]
-	s.drawLevelBar(ui.Rect{X: x + half + 24, Y: y, W: half, H: 40}, "Weapon Level", w.Level, w.XP, t.WeaponXP)
-	return y + 48
-}
-
-// skillsView is the Skills & Perks pane's state: which weapon shows.
+// skillsView is the Talents & Abilities menu's state: which weapon shows.
 type skillsView struct {
 	family progress.Family
 	chosen bool // a weapon was chosen in the pane; else the one in hand shows
-}
-
-// openSkills opens the Skills & Perks pane at the weapon in hand.
-func (g *game) openSkills() {
-	g.menu.pane = paneSkills
-	g.menu.skills = skillsView{}
 }
 
 // perkButton gives a perk card's button: its words and whether it works.
@@ -286,19 +249,14 @@ func perkButton(picked, choice int, reached bool) (string, bool) {
 	return "Swap", true
 }
 
-// drawSkills draws the Skills & Perks pane: the four weapons with their
-// Weapon Level at the left, and the perks and mastery of the one chosen
-// at the right.
-func (s *scene) drawSkills(g *game) {
+// drawTalents draws the Talents & Abilities menu (#337, formerly Skills
+// & Perks) in the panel p: the four weapons with their Weapon Level at
+// the left, and the perks and mastery of the one chosen at the right.
+func (s *scene) drawTalents(g *game, p ui.Rect) {
 	k := s.hud
-	p, back := s.paneFrame("SKILLS & PERKS", "Change perks any time outside a fight.")
-	if back {
-		g.menu.pane = paneProgress // Skills & Perks opens from Progress
-		return
-	}
 	t := progress.Built()
 	c := g.progress.Character
-	v := &g.menu.skills
+	v := &g.rpg.skills
 	if !v.chosen {
 		v.family = g.inHand()
 	}
@@ -371,7 +329,18 @@ func (s *scene) drawSkills(g *game) {
 	if reached && w.Mastery == 0 {
 		k.Label(x+perkLevelW, y, "Choose one skill to master!", ui.Small, ui.Strong, ui.Gold)
 	}
-	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {key: "Mouse", words: "Click"}})
+	k.Label(left, p.Y+p.H-codexEdge-float32(ui.Small), "Change perks any time outside a fight.", ui.Small, ui.Plain, ui.TextDim)
+}
+
+// talentsDue says whether a perk or a mastery waits to be picked, for any
+// weapon: the Talents & Abilities button shows its gold dot (#337).
+func talentsDue(c progress.Character, t *progress.Tuning) bool {
+	for f := progress.Family(0); f < progress.Families; f++ {
+		if c.PerksDue(t, f) > 0 || c.Weapons[f].Level >= t.MasteryLevel && c.Weapons[f].Mastery == 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // perkCard draws a perk or a mastery: its name and line, a gold edge when
@@ -399,7 +368,7 @@ func (s *scene) perkCard(r ui.Rect, name, line string, picked, reached bool, but
 }
 
 // sampleKeeper is a keeper part way through Season 1, for pictures of the
-// Progress and Skills & Perks panes: keeper level 4, the Bow at level 6
+// Character and Talents & Abilities menus: keeper level 4, the Bow at level 6
 // with one perk picked and one to pick.
 func sampleKeeper() progress.Character {
 	c := progress.New()
