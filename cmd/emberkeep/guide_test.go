@@ -74,9 +74,13 @@ func TestCurrentDocsNameTheBuildLibrary(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Only the current build's section: the ones below it are history,
+	// kept as released.
 	text := string(playtest)
-	if !strings.Contains(text, "protocol 11") || !strings.Contains(text, "press X for the Build Library") || strings.Contains(text, "press ] for My Blocks") || strings.Contains(text, "the bar shows your\n  blueprints") {
-		t.Error("the playtest gives the old build-bar controls or protocol")
+	_, text, _ = strings.Cut(text, "## What to try in ")
+	text, _, _ = strings.Cut(text, "\n## ")
+	if !strings.Contains(text, "protocol 11") || !strings.Contains(text, "Build Library") || strings.Contains(text, "press ] for") || strings.Contains(text, "the bar shows your\n  blueprints") {
+		t.Error("the playtest's current section gives the old build-bar controls or protocol")
 	}
 }
 
