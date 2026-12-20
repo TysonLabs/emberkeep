@@ -9,6 +9,7 @@
 package proto
 
 import (
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -36,7 +37,9 @@ import (
 // starter weapon families (#321): SetWeapon, Wielded, Point on Strike and
 // Blow, Family on Blow, Weapon on Player, Shot, ShotEnded, Spot and
 // Mended; and each keeper's gear (#323): Gear, Found, Equip, Craft,
-// UpgradePiece, Forge, BreakDown and Gild.
+// UpgradePiece, Forge, BreakDown and Gild; and dungeon runs (#324): the
+// Dungeon world, DungeonAct, DungeonState, DungeonNote, DungeonHaul, Deeds
+// and Prop.
 const Version = 12
 
 const (
@@ -326,13 +329,18 @@ const (
 	// build in, with every brush, that only its owner is in. Each player
 	// has their own; Travel to Workshop goes to the asker's.
 	Workshop = 2
+	// Dungeon is a dungeon run (protocol 12, #324): a world of its own,
+	// made when the run starts and gone when it ends, that only the
+	// keepers in the run are in. A keeper goes there with DungeonAct
+	// (DungeonGo), not Travel.
+	Dungeon = 3
 )
 
 // Travel asks to go to another world of the server. A player goes to the
 // training grounds from beside their own hearth, and comes back to where
 // they left.
 type Travel struct {
-	To int // Land or Grounds
+	To int // Land, Grounds or Workshop. From a dungeon only Land counts: it leaves the run
 }
 
 // The acts of Spar.
@@ -948,3 +956,115 @@ func (Blow) event()          {}
 func (BlowCancelled) event() {}
 func (Thing) event()         {}
 func (Hurt) event()          {}
+
+// Dungeon runs (protocol 12, #324). A run is a world of its own
+// (Dungeon) for the keepers in it: its rooms, in a row, are joined by
+// doors that open when a room's foes are beaten. Times are server
+// seconds, as for Sparring; the creatures' events are Sparring's.
+
+// The acts of DungeonAct.
+const (
+	// DungeonGo starts a run of the solo dungeon ID for the asker, from
+	// anywhere but a Sparring run or another dungeon. The keeper comes
+	// back to where they left the land.
+	DungeonGo = 1
+	// DungeonLeave takes the asker out of their run, home: early, or from
+	// the clear screen. A run with nobody left ends.
+	DungeonLeave = 2
+	// DungeonAgain starts a new run of the same dungeon from the clear
+	// screen, for the keepers still on it.
+	DungeonAgain = 3
+)
+
+// DungeonAct asks to start, leave or run again a dungeon. The server
+// ignores one it may not do.
+type DungeonAct struct {
+	Act int
+	ID  string // DungeonGo's dungeon (dungeon.Dungeon.ID); "" for the others
+}
+
+func (DungeonAct) request() {}
+
+// The phases of a dungeon run, in DungeonState.
+const (
+	DungeonOff = 0 // no run: the keeper has left it
+	// DungeonStart: the start banner, the dungeon's name and line, from
+	// From to Until; then the first room's foes appear.
+	DungeonStart = 1
+	// DungeonFight: room Room's foes are out, their spawn cue from From.
+	// Its door is shut. Until is 0.
+	DungeonFight = 2
+	// DungeonOpen: room Room is beaten and its door is open. The next
+	// room's foes come out when a keeper walks into it. Until is 0.
+	DungeonOpen = 3
+	// DungeonWon: the last room is beaten; the clear screen comes at
+	// Until.
+	DungeonWon = 4
+	// DungeonClear: the clear screen, from From. It closes at Until, and
+	// the keepers still on it go home, unless they pick Again or Leave
+	// first.
+	DungeonClear = 5
+)
+
+// DungeonState says where a keeper's run is. The server sends it to the
+// keepers in the run when it changes, and DungeonOff to one who leaves.
+type DungeonState struct {
+	Run     int    // the number of the run, new for each start and Again; 0 with DungeonOff
+	Dungeon string // its dungeon's ID
+	Phase   int
+	// Room is the room the phase is about, from 0, and Rooms how many the
+	// dungeon has.
+	Room, Rooms int
+	From, Until float64
+}
+
+// The notes of a run, in DungeonNote: a banner each.
+const (
+	// NoteLocked: a keeper came to a door that is shut. First is true the
+	// first time in the run: "Beat the enemies to open the door!"; after
+	// that only the lock shows.
+	NoteLocked = 1
+	NoteOpen   = 2 // a door opened: "Door open!"
+	NoteChest  = 3 // a chest opened for the keepers: "A chest!"
+	// NoteChallenge: the run did a challenge, Challenge, for every keeper
+	// in it: "Challenge done! Untouched garden".
+	NoteChallenge = 4
+)
+
+// DungeonNote is something to show a keeper in a run, at At.
+type DungeonNote struct {
+	Note      int
+	First     bool
+	Challenge string // NoteChallenge's challenge ID
+	At        float64
+}
+
+// DungeonHaul tells a keeper what the run gave them, for the clear
+// screen: every XP gain and every loot of the run, added up. It comes as
+// the run reaches DungeonClear.
+type DungeonHaul struct {
+	XP    int
+	Found gear.Found
+}
+
+// Deeds tells a keeper the dungeons they have cleared and the challenges
+// they have done (dungeon.Deeds): when they join, and when it changes.
+type Deeds struct {
+	Deeds dungeon.Deeds
+}
+
+// Prop is a prop of a run (dungeon.Prop): sent as a keeper comes into the
+// run, and again when its state changes. Kind is a dungeon.PropKind. State
+// is 0 as laid; 1 is a pane broken, a lantern lit or a chest open.
+type Prop struct {
+	ID, Kind int
+	Pos      [3]float64
+	Yaw      float64
+	State    int
+}
+
+func (DungeonState) event() {}
+func (DungeonNote) event()  {}
+func (DungeonHaul) event()  {}
+func (Deeds) event()        {}
+func (Prop) event()         {}

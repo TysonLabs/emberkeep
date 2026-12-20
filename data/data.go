@@ -76,3 +76,10 @@ var Weapons embed.FS
 //
 //go:embed gear/*.json
 var Gear embed.FS
+
+// Dungeons holds each tier's dungeons: dungeons/spring.json, the Spring
+// solo dungeons' rooms, enemies and challenge hooks, and the end
+// dungeon's card (#324). See "Dungeon runs" in docs/architecture.md.
+//
+//go:embed dungeons/*.json
+var Dungeons embed.FS

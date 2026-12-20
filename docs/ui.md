@@ -482,7 +482,8 @@ December 2026 (design answer on #162): each mock-up size is divided by
   skill is aimed: a gold dot, "Aiming", `[LMB]` Use and `[RMB]` Cancel.
   The words and the keys are 15 px strong (`Kit.KeyCapIn`); key hints on
   other screens keep `small`.
-  It is hidden during a Sparring run.
+  It is hidden during a Sparring run and in a dungeon, where there is no
+  building (#324).
 
 | State | Look |
 |---|---|
@@ -585,8 +586,7 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   - It shows on the land in fighting mode and in build mode (owner, 18
     December 2026: build mode shows it too). It is hidden with the game
     menu open, on the way between two worlds, in the training grounds and
-    in the workshop.
-    Dungeons will hide it too.
+    in the workshop or in a dungeon.
   - North is up: the top of the map is the north edge of the world (low
     z), and east (high x) is to the right, so the map turns the way the
     view does.
@@ -1318,7 +1318,11 @@ in `cmd/internal/ui/menu.go`.
   and where they play, and seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
   and Save and Exit, in danger colours, 16 more below. During a Sparring
   run an eighth row, **Leave sparring**, shows above Save and Exit: it
-  takes the player out of the run, with no end screen (see "Sparring"). A row that is not
+  takes the player out of the run, with no end screen (see "Sparring").
+  In a dungeon the eighth row is **Leave the dungeon** (home icon): it
+  asks "Leave the dungeon?" ("You go home to where you left your land.")
+  with Stay (Primary, the keys start on it) and Leave (Quiet: nothing is
+  lost, so no danger colour). Esc is Stay. See "Dungeons". A row that is not
   built yet shows dimmed and tagged "Coming soon"; the keys skip it and
   clicks do nothing. Every row works today.
   Rows are 56 tall and shrink to fit a short window, never below 44.
@@ -1441,7 +1445,7 @@ Hearth and the toasts.
   charm) or "Hold it" (a weapon), Primary; a worn piece says "Worn" or
   "In your hands" instead. Hold it changes the weapon in hand, as Pick a
   weapon does. The server's refusal shows under the button: "Not while
-  fighting!" (and "Not inside a dungeon!" once dungeons exist).
+  fighting!" (or "Not inside a dungeon!").
 - With nothing chosen it says "Pick a piece to see it."
 - `-screenshot … -menu gear` takes a picture with a sample keeper and
   kit, a spare Oakbark Vest chosen.
@@ -1507,7 +1511,8 @@ Built from issue #323. Code: `cmd/emberkeep/gear.go`.
   Bow", for 3.5 s.
 - With Reduced motion they do not fade. `-screenshot … -menu loot
   -demo` takes a picture.
-- Nothing drops loot yet: dungeons (#324) and the end boss (#325) will.
+- Spring dungeon enemies drop materials and Ember Essence, and their
+  chests can drop gear (#324). The end boss will add its loot (#325).
 
 ### Achievements
 
@@ -1540,21 +1545,25 @@ Built from issue #90. Code: `cmd/emberkeep/goals.go`, and the reader
 
 - The tier at the top ("‹ Spring tier ›"; the arrows are dim where there
   is no other tier) and "Done N of 9" at the right.
-- The list at the left, 520 wide: an empty gold ring and "Coming soon",
-  or a filled green square and "Done", the name, and "Unlocks: …". It scrolls
-  to keep the chosen row in view.
+- The list at the left, 520 wide: an empty gold ring and "Not done yet"
+  (a challenge of a built dungeon) or "Coming soon" (one that needs what
+  is still to come), or a filled green square and "Done", the name, and
+  "Unlocks: …". It scrolls to keep the chosen row in view.
 - The details at the right: the name, what to do, what it unlocks with a
-  96 by 96 preview (a ? until there is art), "Coming with the first
-  dungeon." or "Done.", and "Earned by everyone in the party who was in
+  96 by 96 preview (a ? until there is art), "Not done yet.", "Coming
+  soon." or "Done.", and "Earned by everyone in the party who was in
   the run."
 - The spring list is the content lead's (#90): nine challenges, among
   them "Two is plenty" for two players and "Alone in the garden" for one.
-  Nothing can complete a challenge yet: there are no dungeons, and
-  nothing saves it per player. So each reads as a friendly preview,
-  "Coming with the first dungeon", never as a failure (no cross, not
-  dimmed).
+  Untouched garden, Against the flood and Lights out are done in the
+  Spring dungeons (#324); the server keeps what each keeper has done
+  (`Deeds`) and the pane shows it. The rest wait for the Elemental's
+  Garden (#325) and read as a friendly preview, "Coming soon", never as a
+  failure (no cross, not dimmed). What a challenge unlocks is not given
+  yet.
 - Up and Down move; Left and Right change the tier; the pointer clicks a
-  row. `-screenshot … -menu challenges` takes a picture.
+  row. `-screenshot … -menu challenges` takes a picture;
+  `-menu challenges-done` shows Untouched garden done.
 - The file: `{"$schema_version": 1, "tier": {"id", "name", "order"},
   "challenges": [{"id", "name", "body", "unlocks"}]}`. A wrong file or
   challenge is left out, and a test fails on any in the shipped data.
@@ -1571,22 +1580,23 @@ and `travel.go`.
   title GAME GUIDE (gold title face) and a Close button. The list at the
   left uses the Codex's rows (`codexRow`): What should I do? (flag), Your
   land, Training grounds, Sparring, Your workshop, Blueprints (book), My
-  Blocks (hexagon), Creature Workshop (friends) and Dungeons, each with an
-  icon; the nine rows fit a 1024 by 600 window. The row for where the
-  player is has the note "Here"; Creature Workshop and Dungeons
-  have "Soon" (#296: their rows come before they are made). The
+  Blocks (hexagon), Creature Workshop (friends) and Dungeons (door), each
+  with an icon; the nine rows fit a 1024 by 600 window. The row for where
+  the player is has the note "Here" (Dungeons in a dungeon); Creature
+  Workshop has "Soon" (#296: its row comes before it is made). The
   chosen entry shows at the right: its name, a short text, and its
   actions. "Tab or Esc closes the Guide" is at the bottom left.
 - **Opens at** the entry for where the player is: Sparring in the ring,
-  Training grounds in the grounds, Your workshop in the workshop, Your
-  land otherwise. It does not open during a Sparring run, and a run that starts closes it. The player's
+  Training grounds in the grounds, Your workshop in the workshop,
+  Dungeons in a dungeon, Your land otherwise. It does not open during a Sparring run, and a run that starts closes it. The player's
   body stays while it is open, and the mouse is free.
 - **Go:** "Go to the training grounds" (on Training grounds and
   Sparring) and "Go to your workshop". They work from anywhere (protocol
   9): anywhere on the land, and straight from the grounds to the workshop
   or back. The page of the world the player is in has "Go home"; Your
   land has it from anywhere but the land. Home is where the player left
-  the land.
+  the land. In a dungeon every Go is shown but cannot be used, with "Not
+  inside a dungeon!" under it: a dungeon is left from the game menu.
 - **Sparring:** in the gold ring the page has "Ready to spar?": it closes
   the Guide and opens the Sparring screen of that name. In the grounds
   outside the ring it says "Stand in the gold ring to start."
@@ -1601,7 +1611,9 @@ and `travel.go`.
   Guide row does not fit a 1024 by 600 window, so it has no row of its
   own.
 - **Your land** has "Hearth" (#323): it opens the Hearth station in the
-  Guide's panel (see "Hearth").
+  Guide's panel (see "Hearth"). In a dungeon it cannot be used, with "Not
+  inside a dungeon!" under it.
+- **Dungeons** (#324): see "Dungeons".
 - **Your workshop,** in the workshop: the blueprint panel (see "Game
   Guide" in "What is built today"), which was in the workshop's T menu.
   The panel comes first, so Save is the primary button; Go home is a
@@ -1644,15 +1656,70 @@ and `travel.go`.
   frame; still with reduced motion), Faces (All the same, Different
   faces, then Top, Side and Bottom to choose the face painted), and the
   Name field. `-workshop -demo -menu painter` takes its picture.
-- **Creature Workshop, Dungeons:** the entry's words and
-  "Coming later." The Guide is the future home of dungeons and other
-  content away from the open hex land.
+- **Creature Workshop:** the entry's words and "Coming later."
 - **Prompt:** a "Tab" key cap with "Guide" beside the player's hearth, in
   the training grounds and in the workshop, and with "Spar" in the
   Sparring ring.
 - `-screenshot … -menu guide` (with `-demo` to show the HUD) takes a
   picture. `-workshop -demo` shows the Guide at Your workshop with its
   blueprint panel.
+
+### Dungeons
+
+Built from #324 with HearthKeeper's copy. Code:
+`cmd/emberkeep/dungeons.go`; the server's side is "Dungeon runs" in
+[architecture.md](architecture.md). The server runs each run and says
+where it is (`DungeonState`, `DungeonNote`, `DungeonHaul`, `Prop`); the
+game only shows it. Copy rules: labels of 1 to 3 words, players are
+keepers, "stronger" and never "scaling", "wait" and never "cooldown".
+
+- **The Guide's Dungeons page:** no words; "Spring Dungeons" (Heading,
+  gold), then a card for each dungeon (`panelRaised`, full width): its
+  name (Body Strong, gold, with a small gold star once the keeper has
+  cleared it), its line (Small) and "Best for levels 1–3" (Small Strong,
+  `textDim`), with a Go button (Primary, play icon, 104 wide) at the
+  right. Go starts a run from anywhere ("Going to the dungeon" shows
+  while it comes). The last card is the Elemental's Garden: locked, a
+  lock icon, its name dim and "Clear each Spring dungeon once to open!";
+  once each dungeon is cleared, its name in gold, "Best for levels 9–10"
+  and a "Coming soon" button that cannot be used (#325 builds it). Inside
+  a dungeon, or in a Sparring run, the Go buttons cannot be used and "Not
+  inside a dungeon!" or "Not while fighting!" shows under the title. The
+  four cards fit a 1024 by 600 window.
+- **Inside.** The keeper arrives in fighting mode, and stays in it: no
+  Build Bar, no mode pill, no flying. My Gear, the Hearth and Pick a
+  weapon say "Not inside a dungeon!"; the server refuses them too. The
+  Tab prompt does not show, but Tab opens the Guide at Dungeons.
+- **Banners** at the top, as Sparring's (slide in, hold 2 s, fade; one
+  after another, never over each other): the start banner with the
+  dungeon's name (gold) and its line under it; [lock] "Beat the enemies
+  to open the door!" the first time a keeper walks up to a shut door in
+  a run, and after that the lock alone; [door] "Door open!"; [chest] "A
+  chest!"; [flag] "Challenge done! Untouched garden" (gold); [star]
+  "Dungeon clear!" (gold) as the last enemy falls.
+- **Going down** is as in Sparring: "Up you get!", and the keeper gets
+  up at the way into the room. #326 brings downed and revive.
+- **The clear screen, "Dungeon clear!":** scrim, a panel 520 wide, the
+  title (40, gold) and the dungeon's name under it, then a row for each
+  reward, icon first: [star] "+N XP", [essence] "+N Ember Essence", each
+  material, then each piece of gear in its quality's colour. Rows that do
+  not fit end with "+N more". Then [loop] "Again" (Primary; Enter) and
+  [home] "Leave" (Quiet). Again starts a new run of the same dungeon;
+  Leave goes home. The server closes it after 120 s and takes the
+  keeper home.
+- **Props** are drawn in the world: glass panes (pale and see-through,
+  with a wood frame; broken, the frame and shards), lanterns (dark until
+  lit, then warm and glowing), glowing mushrooms (unlit teal caps with a
+  soft glow, so the Hollow is dim and cosy, never dark), chests (the lid
+  up when open) and flowers.
+- **Danger colours** are only on the enemies and their telegraphs, as
+  everywhere.
+- **Pictures:** `-dungeon root_cellar` (or `glasshouse`,
+  `old_tree_hollow`) starts a run as soon as the land is drawn;
+  `-dungeon-screen start|locked|lock|open|chest|challenge|clear|down|fight`
+  with it shows a screen as the server's events would; `-menu dungeons`
+  (or `dungeons-open`, with each dungeon cleared) shows the Guide's page,
+  and `-dungeon … -menu leave-dungeon` the question.
 
 ### Codex
 
@@ -2069,7 +2136,7 @@ Not chosen: see "Open decisions".
 | Put on bar | After a save from the workshop's toolbar, for 15 s, a PlainPanel where a line said goes (above the prompt over the bar): "Saved NAME." and a Primary "Put on bar" button, clicked with the mouse free; it replaces the line said while it shows. The Guide's blueprint panel has a fourth button in its row, and the My Blocks page one under "Paint it": "Put on bar", or "On your bar" (disabled) when the item is on it. The item goes where it is, else in the first empty slot, else in the chosen slot, and that slot is chosen. The middle mouse button picks the block aimed at: a building block or the player's own, chosen on the bar where it is, else put in the chosen slot; another block says "Only the building blocks and your own blocks can be picked". `-workshop -demo -menu offer` takes its picture | `cmd/emberkeep/pick.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
 | Fighting bar | Action bar v2: Swing, Shield Slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
-| Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
+| Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving; Leave sparring in a Sparring run and Leave the dungeon in a dungeon. See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
 | Workshop toolbar | In the workshop, with no menu open: two rows of Quiet buttons centred 16 from the top of the screen, barGap apart. First row: Undo, Redo, Save, Save as new, Load, Mirror X, Mirror Z, Clear room. Second row: Select box (Primary while choosing), Fill, Replace, Copy, Paste, Hide layer, Show layer; Fill, Replace and Copy are disabled with no box chosen, Paste with no copy, Hide layer at one layer, Show layer with all shown. Clicks are routed by the game (the HUD only shows during play) and need the mouse free (hold Left Alt). Under the rows a line on a PlainPanel (Body) says "Hold Left Alt to use the toolbar" while the mouse turns the view; with it free, what to click while choosing a box, or "Showing layers 1 to N". Save over a filled blueprint, Load over a build and Clear room ask first: the button turns Destructive and reads "Replace N?", "Replace build?" or "Clear it all?"; another button forgets the question. The chosen box is outlined in light blue (110,200,255), just outside its blocks. `-workshop -demo -menu toolbar` and `-menu box` take its pictures | `cmd/emberkeep/toolbar.go`, `cmd/emberkeep/boxtools.go` |
 | Game Guide | Tab: what there is to do and the way to each place. See "Game Guide". On the workshop's page, "Blueprints" with "<", "Page N of 13" and ">" at the right of its line: a page of 8 of the 100 slots (the build bar's slot, showing the blueprint's 3D picture, its number, and its name or Empty below), a "Name of blueprint N" field (letters, digits, spaces, - and _, at most 24) with "Rename" (Quiet, for a filled slot whose name differs) beside it, "Save to N" (Primary, full width; "Replace Blueprint N?" in Destructive after the first click over a filled slot; "Build something to save it", disabled, with an empty workshop), and a row of "Load" (Quiet; "Replace build?" in Destructive after the first click over a build), "Duplicate" (Quiet; to the first empty slot) and "Delete" (Quiet; "Delete it?" in Destructive after the first click). The Blueprints page has the same panel without Save and Load: the library, from anywhere. Save keeps the Guide open, and the slot's name reads "Saving" until the server answers. Below the panel, "Go home" (Quiet). While the keyboard is in the field, the game's letter keys do nothing. A "Tab Guide" key hint above the bar shows beside the hearth, in the grounds and in the workshop | `cmd/emberkeep/guide.go`, `travel.go`, `blueprints.go` |
@@ -2078,6 +2145,7 @@ Not chosen: see "Open decisions".
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
 | HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right (in build mode too). During a Sparring run, the wave dots and clean-dodge counter. In build mode the build bar and, on the land, the small map. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
 | Sparring | The ring, "Tab Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
+| Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the locked Elemental's Garden, the run's banners, "Up you get!", the clear screen with Again and Leave, "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |

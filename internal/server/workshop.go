@@ -23,7 +23,7 @@ func workshopIn(number int) int { return workshopBase + number }
 // workshopOwner gives the number of the player whose workshop a world is,
 // or -1 for a world that is no workshop.
 func workshopOwner(in int) int {
-	if in > workshopBase {
+	if in > workshopBase && in < dungeonBase {
 		return in - workshopBase
 	}
 	return -1

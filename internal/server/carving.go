@@ -145,13 +145,16 @@ func creatureSeed(world, id, attack int, at float64) uint32 {
 // now until its hit, then its flash and fade: carved ground under it does
 // not grow back until then.
 func (s *Server) telegraphed(t *thing, area combat.Area, hit float64) {
+	if t.in != proto.Grounds {
+		return // only the grounds carve (#324: later polish for dungeons)
+	}
 	s.carving.Telegraph(t.id, area, hit+s.carving.Rules().Regrow.TelegraphAfterHitMs/1000)
 }
 
 // telegraphCancelled says that a creature's telegraph fades out from a
 // moment, as its attack stopped in the wind-up.
 func (s *Server) telegraphCancelled(t *thing, at float64) {
-	if t.brain == nil {
+	if t.brain == nil || t.in != proto.Grounds {
 		return
 	}
 	s.carving.Telegraph(t.id, t.brain.area, at+s.carving.Rules().Regrow.TelegraphCancelMs/1000)

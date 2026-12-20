@@ -17,11 +17,13 @@ As of 20 December 2026:
 - **The server split is finished** (the table below).
 - **Built, not yet in a release:** log files for the game, the server and
   the launcher. See [Logs](logs.md).
-- **Started:** combat and Season 1 character progression and gear. Four
-  starter weapon families, Sparring, levels, perks, the My Gear pane and
-  the Hearth are built.
-- **Not started:** dungeons and seasons. General world monsters and voxel
-  item and armour assets are not built yet.
+- **Started:** combat and Season 1 character progression and gear, and
+  the Spring dungeons. Four starter weapon families, Sparring, levels,
+  perks, the My Gear pane, the Hearth and the three Spring solo dungeons
+  (#324) are built. The Elemental's Garden (#325) and parties, downed and
+  revive (#326) are next.
+- **Not started:** seasons. General world monsters and voxel item and
+  armour assets are not built yet.
 
 **What is next is not chosen.** The two candidates are milestone 6 (a
 monster that chases and can be hit) and foundation steps E and F (weapons
@@ -39,8 +41,8 @@ look of the launcher are a third track, which can run beside either: see
 | 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads and the fogged ring | Done |
 | 5 | Saving the world to disk | Done on a server: see step 4 of the server split. A world of your own, played alone, is not saved |
 | 6 | Entities: a simple monster that chases and can be hit | Not started |
-| 7 | Characters: health, stats, inventory, and gear, stored in a database | Started for Season 1: each keeper's gear, backpack, materials, ember essence and fragments are saved with the world (#323), not in a database. Nothing drops loot until the dungeons (#324) |
-| 8 | A generated dungeon instance with a boss and a loot chest | Not started |
+| 7 | Characters: health, stats, inventory, and gear, stored in a database | Started for Season 1: each keeper's gear, backpack, materials, ember essence and fragments are saved with the world (#323), not in a database. The Spring dungeons' enemies drop materials and ember essence, and their chests can drop gear (#324); fragments wait for the Elemental's Garden (#325) |
+| 8 | A generated dungeon instance with a boss and a loot chest | Started for Season 1 (#324): three Spring solo dungeons, each run a world of its own laid out from data with randomized eligible rooms, props and enemy positions, rooms with doors, a strong last enemy and chests. The Elemental's Garden (#325) and parties (#326) remain |
 | 9 | Seasons and weather | Not started |
 | 10 | Weapons with their own skills and levels, and quests | Started for Season 1 (#327): keeper and weapon levels 1 to 10, XP, perks and the mastery are kept on the server, and Skills & Perks is built (#322). All four starter weapon families are built (#321); later skills and quests remain |
 | 11 | Ray traced lighting | Not started (baked sun light and shadows are in) |

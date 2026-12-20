@@ -26,8 +26,9 @@ func TestHoldingAltFreesTheMouse(t *testing.T) {
 
 func TestEveryGuideEntryHasWords(t *testing.T) {
 	for e := guideEntry(0); e < guideEntries; e++ {
-		// The ideas page has its cards instead of words.
-		if guideRows[e].name == "" || ui.IconNamed(guideRows[e].icon) == ui.NoIcon || guideText[e] == "" && e != guideIdeas {
+		// The ideas page has its cards instead of words, and the Dungeons
+		// page its dungeons' cards (#324).
+		if guideRows[e].name == "" || ui.IconNamed(guideRows[e].icon) == ui.NoIcon || guideText[e] == "" && e != guideIdeas && e != guideDungeons {
 			t.Errorf("entry %d has no name, icon or words", e)
 		}
 	}
@@ -193,10 +194,12 @@ func TestTheGuideRowsAndIdeasFitTheSmallestWindow(t *testing.T) {
 }
 
 func TestTheComingRowsAndTheIdeasPictures(t *testing.T) {
-	for _, e := range []guideEntry{guideCreatures, guideDungeons} {
-		if (&game{}).guideNote(e) != "Soon" {
-			t.Errorf("%s is not marked Soon", guideRows[e].name)
-		}
+	if (&game{}).guideNote(guideCreatures) != "Soon" {
+		t.Error("the Creature Workshop is not marked Soon")
+	}
+	// Dungeons are built (#324): Here inside one, nothing elsewhere.
+	if (&game{}).guideNote(guideDungeons) != "" || (&game{at: travel{realm: proto.Dungeon}}).guideNote(guideDungeons) != "Here" {
+		t.Error("Dungeons is not marked as built")
 	}
 	if (&game{}).guideNote(guideMyBlocks) != "" {
 		t.Error("My Blocks, which is here, is marked Soon (#297)")

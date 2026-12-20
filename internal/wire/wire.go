@@ -24,6 +24,7 @@ import (
 	"math"
 	"unicode/utf8"
 
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -124,6 +125,13 @@ const (
 	tGild         = 80
 	tGear         = 81
 	tFound        = 82
+	// Dungeon runs (#324).
+	tDungeonAct   = 83
+	tDungeonState = 84
+	tDungeonNote  = 85
+	tDungeonHaul  = 86
+	tDeeds        = 87
+	tProp         = 88
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -318,6 +326,21 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return m.Kit.Append(dst), nil
 	case proto.Found:
 		return m.Found.Append(append(dst, tFound)), nil
+	case proto.DungeonAct:
+		return id(u(append(dst, tDungeonAct), zig(m.Act)), m.ID), nil
+	case proto.DungeonState:
+		dst = id(u(append(dst, tDungeonState), zig(m.Run)), m.Dungeon)
+		return reals(u(u(u(dst, zig(m.Phase)), zig(m.Room)), zig(m.Rooms)), m.From, m.Until), nil
+	case proto.DungeonNote:
+		dst = append(u(append(dst, tDungeonNote), zig(m.Note)), flag(m.First))
+		return reals(id(dst, m.Challenge), m.At), nil
+	case proto.DungeonHaul:
+		return m.Found.Append(u(append(dst, tDungeonHaul), zig(m.XP))), nil
+	case proto.Deeds:
+		return m.Deeds.Append(append(dst, tDeeds)), nil
+	case proto.Prop:
+		dst = u(u(append(dst, tProp), zig(m.ID)), zig(m.Kind))
+		return u(reals(dst, m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw), zig(m.State)), nil
 	case proto.Roll:
 		return append(dst, tRoll), nil
 	case proto.EditStep:
@@ -541,6 +564,26 @@ func (r *reader) name() string {
 	return string(b)
 }
 
+// id adds a dungeon's or a challenge's ID: its length, then its bytes.
+func id(dst []byte, s string) []byte {
+	return append(binary.AppendUvarint(dst, uint64(len(s))), s...)
+}
+
+// id reads an ID that id wrote: "" or one dungeon.IDOK takes.
+func (r *reader) id() string {
+	n := r.uint()
+	if n > dungeon.MaxID {
+		r.bad = true
+		return ""
+	}
+	s := string(r.take(int(n)))
+	if s != "" && !dungeon.IDOK(s) {
+		r.bad = true
+		return ""
+	}
+	return s
+}
+
 // Parse reads one message from its bytes. The whole of b must be the
 // message. What it returns is a proto.Request, a proto.Event, a Challenge,
 // a Join or a Refused. A Chunk's and a Blueprint's Data are a part of b,
@@ -654,6 +697,28 @@ func Parse(b []byte) (any, error) {
 			return nil, fmt.Errorf("%w: a Found that does not read", ErrMessage)
 		}
 		m = proto.Found{Found: f}
+	case tDungeonAct:
+		m = proto.DungeonAct{Act: r.int(), ID: r.id()}
+	case tDungeonState:
+		m = proto.DungeonState{Run: r.int(), Dungeon: r.id(), Phase: r.int(), Room: r.int(), Rooms: r.int(), From: r.real(), Until: r.real()}
+	case tDungeonNote:
+		m = proto.DungeonNote{Note: r.int(), First: r.flag(), Challenge: r.id(), At: r.real()}
+	case tDungeonHaul:
+		e := proto.DungeonHaul{XP: r.int()}
+		f, rest, err := gear.ReadFound(r.rest(), gear.Built())
+		if err != nil || len(rest) != 0 {
+			return nil, fmt.Errorf("%w: a DungeonHaul that does not read", ErrMessage)
+		}
+		e.Found = f
+		m = e
+	case tDeeds:
+		d, rest, err := dungeon.ReadDeeds(r.rest())
+		if err != nil || len(rest) != 0 {
+			return nil, fmt.Errorf("%w: Deeds that do not read", ErrMessage)
+		}
+		m = proto.Deeds{Deeds: d}
+	case tProp:
+		m = proto.Prop{ID: r.int(), Kind: r.int(), Pos: r.place(), Yaw: r.real(), State: r.int()}
 	case tRoll:
 		m = proto.Roll{}
 	case tEditStep:

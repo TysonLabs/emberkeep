@@ -380,7 +380,9 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		case proto.ThingMoved, proto.Vanished, proto.WindUp, proto.Landed, proto.Opened, proto.Closed, proto.Cancelled:
 			g.creatureEvent(e)
 		default:
-			g.sparHears(e)
+			if !g.dungeonHears(e) {
+				g.sparHears(e)
+			}
 		}
 	}
 	if !differs {

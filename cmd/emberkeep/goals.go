@@ -75,9 +75,21 @@ func loadTiers(files fs.FS, dir string) ([]*tier, []error) { return challenges.L
 // The tiers the game is built with, and what was wrong in them.
 var gameTiers, tiersWrong = loadTiers(data.Challenges, "challenges")
 
-// done says whether the player has done a challenge. Nothing can be done
-// yet: there are no dungeons, and nothing saves it per player.
-func (g *game) done(c *challenge) bool { return false }
+// done says whether the player has done a challenge: the server keeps
+// the challenges each keeper has done (#324).
+func (g *game) done(c *challenge) bool { return g.deeds.HasDone(c.ID) }
+
+// playable says whether a challenge can be done now: one of a dungeon
+// that is built. The others wait for what they need, such as the
+// Elemental's Garden (#325).
+func playable(c *challenge) bool {
+	for _, d := range dungeonTier().Dungeons {
+		if d.Challenge == c.ID {
+			return true
+		}
+	}
+	return false
+}
 
 // goalsView is where the keys are in the Achievements and Challenges panes.
 type goalsView struct {
@@ -263,8 +275,11 @@ func (s *scene) drawChallenges(g *game) {
 	k.Lines(x+112, dy+8, wide-112, c.Unlocks, ui.Body, ui.Strong, ui.Text)
 	dy += 112
 	state := comingSoon + "."
-	if g.done(c) {
+	switch {
+	case g.done(c):
 		state = "Done."
+	case playable(c):
+		state = "Not done yet."
 	}
 	k.Label(x, dy, state, ui.Body, ui.Strong, ui.TextDim)
 	dy += 28
@@ -293,7 +308,10 @@ func (s *scene) challengeRow(r ui.Rect, c *challenge, done, selected, focused bo
 		state = "Done"
 	} else {
 		s.ring(mark, ui.Gold) // an empty ring: coming, never a failure
-		state = "Coming soon"
+		state = comingSoon
+		if playable(c) {
+			state = "Not done yet" // its dungeon is built (#324)
+		}
 	}
 	k.Label(r.X+56, r.Y+16, c.Name, ui.Body, ui.Strong, ui.Text)
 	k.Label(r.X+56, r.Y+40, "Unlocks: "+c.Unlocks, ui.Small, ui.Plain, ui.TextDim)
@@ -319,10 +337,10 @@ func listStart(selected, fits, rows int) int {
 	return max(0, min(selected-fits+1, rows-fits))
 }
 
-// comingSoon says why no challenge can be done yet: each needs a dungeon.
-// It reads as a promise, not as something the player failed (content
-// decision on #90).
-const comingSoon = "Coming with the first dungeon"
+// comingSoon says why a challenge cannot be done yet: it needs what is
+// still to come, such as the Elemental's Garden. It reads as a promise,
+// not as something the player failed (content decision on #90).
+const comingSoon = "Coming soon"
 
 // ring draws an empty circle in a square.
 func (s *scene) ring(r ui.Rect, c color.RGBA) {

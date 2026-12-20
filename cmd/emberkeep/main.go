@@ -11,6 +11,7 @@ import (
 	"math"
 	"os"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -29,6 +30,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -114,6 +116,8 @@ func main() {
 	weapon := flag.String("weapon", "", "with -fight: hold another starter weapon: sword_shield, bow, fire_staff or ember_censer (#321)")
 	flag.BoolVar(&startInGrounds, "grounds", false, "go to the training grounds as soon as the land is drawn")
 	flag.BoolVar(&startInWorkshop, "workshop", false, "go to the player's workshop as soon as the land is drawn")
+	flag.StringVar(&startInDungeon, "dungeon", "", "start a run of this dungeon as soon as the land is drawn: root_cellar, glasshouse or old_tree_hollow")
+	flag.StringVar(&dungeonScreen, "dungeon-screen", "", "with -screenshot -dungeon: show a dungeon screen, driven by the server's events: "+dungeonScreenNames)
 	aim := flag.Int("aim", 0, "with -fight: the skill that is aimed at the start, from 1")
 	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
 	orbit := flag.Float64("orbit", 0, "with -screenshot -third: turn the camera round the character by this many degrees")
@@ -125,7 +129,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Skills & Perks (skills), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Skills & Perks (skills), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints) or Dungeons (dungeons; dungeons-open with each dungeon cleared), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -380,6 +384,12 @@ type game struct {
 	said    string         // a line for the player, and how long it still shows
 	saidFor float64
 	things  map[int]*seen // what the server has said is in the world besides players
+	// dungeon is the dungeon run the player is in, or nil; props are the
+	// dungeon's panes, lanterns, mushrooms, chests and flowers; deeds the
+	// dungeons the keeper has cleared and the challenges done (#324).
+	dungeon *delving
+	props   map[int]proto.Prop
+	deeds   dungeon.Deeds
 	// sclock is the one offset from the server's clock (protocol 4), for
 	// the creatures and the Sparring screens alike (#185), fed by every
 	// stamped event; warnings the ground telegraphs of creatures' attacks;
@@ -520,6 +530,10 @@ var me = 1
 // as the land is drawn.
 var startInGrounds bool
 
+// startInDungeon is the -dungeon flag: start a run of this dungeon as soon
+// as the land is drawn (#324).
+var startInDungeon string
+
 // startInWorkshop is the -workshop flag: go to the player's workshop as
 // soon as the land is drawn.
 var startInWorkshop bool
@@ -565,6 +579,9 @@ func eye(p *physics.Player) [3]float64 {
 // camera starts at the eye. The body comes back at the camera, or at the
 // nearest place to it where a body fits.
 func (g *game) toggleFlying() {
+	if g.at.realm == proto.Dungeon && !g.flying {
+		return // a dungeon is walked through, room by room
+	}
 	if g.flying && !g.open(float64(g.cam.X), float64(g.cam.Z)) {
 		return // the body may not come down on land that is closed
 	}
@@ -1565,6 +1582,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		fight = true
 	}
+	if startInDungeon != "" && dungeonTier().Find(startInDungeon) == nil {
+		return fmt.Errorf("-dungeon must be one of root_cellar, glasshouse or old_tree_hollow")
+	}
+	if dungeonScreen != "" && !slices.Contains(dungeonScreenList, dungeonScreen) {
+		return fmt.Errorf("-dungeon-screen must be one of %s", dungeonScreenNames)
+	}
 	if fight {
 		if held != progress.SwordShield {
 			// The server's Progress keeps it in hand.
@@ -1688,6 +1711,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	stalled := false
 	wantGrounds := false  // -grounds was given: a screenshot waits for the grounds
 	wantWorkshop := false // -workshop was given: a screenshot waits for the workshop
+	wantDungeon := false  // -dungeon was given: a screenshot waits for the dungeon
 	for !rl.WindowShouldClose() && !g.menu.quit {
 		pollDevData(float64(rl.GetFrameTime()))
 		if screenshot == "" && loading.done() && rl.IsKeyPressed(rl.KeyL) {
@@ -1711,6 +1735,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			wasCaptured := captured
 			if rl.IsKeyPressed(rl.KeyEscape) {
 				g.escape()
+			} else if g.clearing() && !g.menu.open {
+				if !sc.hud.Keys() && enterChooses(alt, rl.IsKeyPressed(rl.KeyEnter), rl.IsKeyPressed(rl.KeyKpEnter)) {
+					g.dungeonAgain()
+				}
 			} else if g.sparUI.open() && !g.menu.open {
 				// Enter is the screen's main button, unless Tab has put the
 				// keyboard on another.
@@ -1740,11 +1768,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			// X opens the Build Library in build mode, and closes it
 			// (#311); while it is open, 1 to 8 put an item on the bar.
-			if free && rl.IsKeyPressed(rl.KeyX) && loading.done() && !g.sparUI.open() && (g.library.open || !g.at.menu) {
+			if free && rl.IsKeyPressed(rl.KeyX) && loading.done() && !g.sparUI.open() && !g.clearing() && (g.library.open || !g.at.menu) {
 				g.toggleLibrary()
 			}
 			// Tab opens the Game Guide (guide.go), and closes it.
-			if free && !g.sparUI.open() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
+			if free && !g.sparUI.open() && !g.clearing() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
 				g.toggleGuide()
 			}
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
@@ -1902,6 +1930,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.volley = g.volleyNow()
 		sc.thrown = &g.thrown
 		sc.things = g.things
+		sc.dprops = g.props
 		sc.sparRing = g.at.realm == proto.Grounds && !g.busy()
 		seen := g.cam
 		if g.shakes() {
@@ -1982,6 +2011,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.sparUI.open() {
 					sc.sparLayer.faded(g.sparShown(), func() { sc.drawSparModal(g) })
 				}
+				if g.clearing() {
+					sc.drawDungeonClear(g)
+				} else {
+					sc.drawDungeonOver(g, &seen)
+				}
 				sc.drawTravel(g)
 				sc.drawBorderLabel(sc.plot.shown, float64(rl.GetFrameTime()))
 				if !showDebug {
@@ -2007,8 +2041,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			g.travel(proto.Workshop)
 			wantWorkshop = true
 		}
+		if startInDungeon != "" && loading.done() && g.at.realm == proto.Land && !g.busy() {
+			g.goDungeon(startInDungeon)
+			startInDungeon = ""
+			wantDungeon = true
+		}
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
-			(!wantWorkshop || g.at.realm == proto.Workshop) {
+			(!wantWorkshop || g.at.realm == proto.Workshop) && (!wantDungeon || g.at.realm == proto.Dungeon && g.dungeon != nil && (dungeonScreen != "fight" || g.dungeon.phase == proto.DungeonFight && len(g.things) > 0)) {
 			if settled == 0 && wantWorkshop && demo {
 				g.demoBlueprints()
 				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" || menuDemo == "library" || menuDemo == "librarymine" {
@@ -2029,6 +2068,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if settled == screenshotFrames-1 && sparScreen != "" {
 				showSpar(g, sparScreen, sparAt)
+			}
+			if settled == screenshotFrames-1 && dungeonScreen != "" {
+				showDungeon(g, dungeonScreen)
 			}
 			if settled++; hitsDemo && settled == screenshotFrames {
 				showHits(g) // drawn in the last frame, the one captured

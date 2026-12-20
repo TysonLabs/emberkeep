@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
@@ -240,6 +241,18 @@ func showMenu(g *game, what string) {
 		}
 		return
 	}
+	if what == "dungeons" || what == "dungeons-open" {
+		// The Guide's Dungeons page (#324): nothing cleared, or each
+		// dungeon cleared once and the Elemental's Garden open.
+		if what == "dungeons-open" {
+			for _, d := range dungeonTier().Dungeons {
+				g.deeds, _ = g.deeds.Clear(d.ID)
+			}
+		}
+		g.toggleGuide()
+		g.guide.entry = guideDungeons
+		return
+	}
 	if what == "ideas" || what == "blueprints" {
 		g.toggleGuide()
 		g.guide.entry = guideIdeas
@@ -306,6 +319,11 @@ func showMenu(g *game, what string) {
 		g.choose(rowSettings)
 	case "ask":
 		g.choose(rowExit)
+	case "leave-dungeon":
+		g.choose(rowLeaveDungeon) // with -dungeon: "Leave the dungeon?"
+	case "challenges-done":
+		g.deeds, _ = g.deeds.Finish(dungeon.Glass)
+		g.choose(rowChallenges)
 	case "progress":
 		g.progress.Character = sampleKeeper()
 		g.wield(g.progress.Character.Hand)

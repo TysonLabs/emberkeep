@@ -79,14 +79,15 @@ func (s *Server) openGrounds() {
 // Grounds returns the training grounds, to read.
 func (s *Server) Grounds() *world.World { return s.grounds }
 
-// travel takes a player to another world of the server.
+// travel takes a player to another world of the server. From a dungeon
+// the only way is home, and it leaves the run (#324).
 func (s *Server) travel(p *player, to int) {
 	var w *world.World
 	in, start, yaw := to, GroundsStart, GroundsStartYaw
 	switch to {
 	case proto.Grounds, proto.Workshop:
 		// From anywhere: the land, or the other of the two (protocol 9).
-		if to == proto.Grounds && p.in == proto.Grounds || to == proto.Workshop && p.in == workshopIn(p.number) {
+		if to == proto.Grounds && p.in == proto.Grounds || to == proto.Workshop && p.in == workshopIn(p.number) || inDungeon(p.in) {
 			return
 		}
 		w = s.grounds
@@ -102,6 +103,15 @@ func (s *Server) travel(p *player, to int) {
 	default:
 		return
 	}
+	s.quitDungeon(p)
+	s.move(p, to, in, w, start, yaw)
+}
+
+// move puts a player in another world: to is what their game is told (a
+// proto world), in the server's number for it, w its blocks, and start
+// and yaw where they arrive, unless it is the land: then they are back
+// where they left it.
+func (s *Server) move(p *player, to, in int, w *world.World, start [3]float64, yaw float64) {
 	// A player who leaves the grounds leaves the run. Those in the world
 	// the player leaves see them go.
 	s.leaveRun(p)

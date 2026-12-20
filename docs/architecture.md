@@ -56,6 +56,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `internal/view` | View maths: how far the camera can sit behind the player, which block a line of sight points at, the line of sight through a point on the screen, and third-person steering. No graphics library dependency |
 | `internal/vox` | Reads and writes MagicaVoxel `.vox` files, checking every length in a file it reads. No graphics library dependency |
 | `internal/rig` | A skeleton: bones in a tree, each turning about its joint. Works out where every bone is from how far each is turned. Knows nothing about people, and has no graphics library dependency |
+| `internal/dungeon` | The dungeons (#324): reads `data/dungeons/spring.json` strictly (`Read`, `Built`), lays out a run's world from a dungeon and a seed (`Build`: rooms, doors, props, flood water), and a keeper's deeds, the dungeons cleared and challenges done, with their record (`Deeds`). No graphics library dependency. See "Dungeon runs" |
 | `internal/combat` | The rules of fighting: a weapon's length, basic attack and skills, the harm of each, aiming a skill and confirming it, the wait after a use, the squares of ground a blow covers, whether a blow lands on a body, and the ground a creature's attack covers (`Area`). The game and the server both use them. No graphics library dependency |
 | `internal/pose` | Animates the character: turns how the body moves into joint angles for standing, running, jumping, falling, landing and swimming, then lays the Ready stance and actions over it from their clip files. No graphics library dependency |
 | `internal/strictjson` | Reads a hand-edited JSON data file strictly: a field missing, unknown, written twice or in the wrong case, or anything after the document, is an error |
@@ -1319,9 +1320,9 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   Sparring creature's XP within the day's cap. The server calls it for
   every keeper in the run when a creature is defeated (`Server.defeat`):
   each gets the full amount (the design default for a party, #322 open
-  question 1). Dungeon enemies, chests, clears and the boss give
-  `awards.enemy`, `chest`, `dungeon_clear` and `boss` when #324 and #325
-  add them.
+  question 1). Dungeon enemies, chests and clears give `awards.enemy`,
+  `chest` and `dungeon_clear` (#324); the end boss will give `boss`
+  (#325).
 - `Character.PickPerk` and `PickMastery` keep a pick once the family's
   level reaches the perk level or `mastery_level`. A later pick at the
   same level replaces the first (a swap). The server refuses a pick
@@ -1542,7 +1543,7 @@ pieces, materials, ember essence, fragments and embers
     is not built.
 - **Where.** The hearth works from anywhere, as the Game Guide that
   opens it does, outside a fight (`Server.mayPick`, as for perks). Equip
-  is refused in a fight too. Dungeons (#324) add their own rule to
+  is refused in a fight too. Dungeons (#324) have their own rule in
   `mayPick`; the game then says "Not inside a dungeon!"
   (`proto.NotDungeon`).
 - **Loot** (`Kit.Loot`, `Server.loot`): one keeper's drop from a source:
@@ -1553,9 +1554,9 @@ pieces, materials, ember essence, fragments and embers
   ember-forged piece or `fragments`. Loot is for the weapon in hand: a
   piece is of a random slot and the hand's line, so a weapon is the
   hand's family. A piece that finds the pack full breaks down at once.
-  Loot is personal: a win calls `Server.loot` for each keeper. Nothing
-  calls it yet: Sparring drops no loot, and the dungeons (#324) and the
-  end boss (#325) will.
+  Loot is personal: a win calls `Server.loot` for each keeper. The
+  dungeons call it (#324, see "Dungeon runs"); the end boss (#325) will.
+  Sparring drops no loot.
 - **Messages** (protocol 12, unreleased, so no new version):
   `Equip{Piece}`, `Craft{Slot, Line}`, `UpgradePiece{Piece}`,
   `Forge{Slot, Line}`, `BreakDown{Piece}` and `Gild{Piece}` from the
@@ -1574,8 +1575,8 @@ pieces, materials, ember essence, fragments and embers
   have, a piece that cannot be (cloth not common armour, a gild on a
   piece that is not ember-forged, an ID of 0, twice or not below the
   next), a worn ID it does not hold or in the wrong slot, a short record
-  or bytes after it stop the world from loading. The saved world (form 7)
-  stores it after the progress record; a world of form 6 or older gives
+  or bytes after it stop the world from loading. The saved world (form 7
+  and later) stores it after the progress record; a world of form 6 or older gives
   each keeper the starting kit, holding the family in hand. `Gear`
   carries the same record on the wire.
 
@@ -1600,6 +1601,100 @@ field is required, `note` is optional, and the reader is strict):
 
 The numbers are a draft to tune by playtest. The item names other than
 the weapons' are drafts for the Player Experience lead.
+
+## Dungeon runs (protocol 12, #324)
+
+A dungeon is a row of rooms joined by doors. A keeper starts a run of
+one from the Game Guide, from anywhere; the server runs it
+(`internal/server/dungeon.go`) and the game shows it
+(`cmd/emberkeep/dungeons.go`; see "Dungeons" in [ui.md](ui.md)).
+
+- **A world of its own.** Each run is a new `world.World`, laid out by
+  `dungeon.Build` from the dungeon's data and a seed drawn when the run
+  starts. It is never part of the land: the land, the grounds and the
+  workshops are not touched, and the run is never saved. Its world
+  number in the server is `dungeonBase` (1<<24) plus the run's number,
+  above every workshop's; the game is told `proto.Dungeon`. Several runs
+  go on at once, each with its own world, creatures and props, and the
+  keepers of one never see another's. A run ends, and its world and
+  creatures go, when nobody is left in it: everyone left early, the
+  clear screen closed, or the last keeper left the server.
+- **The party.** A run holds a list of keepers: one today, who starts
+  it. #326 adds parties of up to four and downed and revive.
+- **Kept apart.** Going in moves the keeper as travel does (`move`): the
+  world comes whole after `Entered`, then the props, then
+  `DungeonState`. From a dungeon the only way is home (`Travel{Land}` or
+  `DungeonAct{Leave}`), to where they left the land, even if the run
+  started from the workshop or the grounds. Travel to the grounds or the
+  workshop from inside is refused, and so is a new run.
+- **Rules inside.** Nothing may be placed or broken: building is only on
+  the land and in the player's own workshop. Every gear request is
+  refused with `NotDungeon`, and the weapon cannot change (`mayPick`).
+  Creature brains, health, `PlayerHurt`, `Downed`, `Up` and `Vitals` are
+  Sparring's, through the run (`thing.run`): a keeper who goes down gets
+  up after the same time at the way into the room whose foes are out,
+  with nothing lost. Carving is only in the grounds.
+- **Rooms and doors.** Each room is walled, with a doorway of planks to
+  the next. A room's foes come out when a keeper walks into it, each at a
+  spot in the room's far part, and stay inside its walls. While they are
+  out its door is shut: a keeper who comes up to it is told
+  (`DungeonNote{NoteLocked}`, with `First` the first time in the run).
+  The last foe beaten opens the door (the planks become air, and the
+  chunks are sent) with `NoteOpen`. The last room's last foe clears the
+  dungeon.
+- **Rewards.** Each foe beaten gives every keeper in the run the enemy XP
+  and their own loot (`Server.loot`: `enemy`, `strong_enemy` or `boss` as
+  the data says). A chest in a beaten room opens when a keeper comes up
+  to it (`NoteChest`): chest XP and chest loot for each. Clearing opens
+  every chest left, gives `dungeon_clear` XP, marks the dungeon cleared
+  for each keeper, and after the "Dungeon clear!" moment sends each their
+  own `DungeonHaul{XP, Found}` and the clear screen. Every enemy loot
+  gives Ember Essence, so every run does. The clear screen stays at most
+  120 s; then the keepers on it go home.
+- **Challenges.** Hits change props: a blow or a shot breaks a glass
+  pane and lights a lantern (`Prop` with `State` 1). The run keeps
+  whether any glass broke and any lantern was lit, and when the cellar's
+  water goes down (`flood_seconds` after the start, the water becomes
+  mud). Cleared without breaking glass (Untouched garden), without a
+  lit lantern (Lights out) or before the water went down (Against the
+  flood), the challenge is done for each keeper (`NoteChallenge`).
+- **Deeds.** The dungeons each keeper has cleared and the challenges done
+  (`dungeon.Deeds`) are saved with them (save form 8) and sent on joining
+  and when they change (`Deeds`). The Elemental's Garden card opens when
+  each solo dungeon is cleared once (`Tier.EndOpen`); #325 builds it.
+- **Messages** (protocol 12, unreleased, so no new version):
+  `DungeonAct{Act, ID}` from the game (`DungeonGo`, `DungeonLeave`,
+  `DungeonAgain`); `DungeonState{Run, Dungeon, Phase, Room, Rooms, From,
+  Until}` (`DungeonStart`, `DungeonFight`, `DungeonOpen`, `DungeonWon`,
+  `DungeonClear`; `DungeonOff` when the keeper is out of it),
+  `DungeonNote{Note, First, Challenge, At}`, `DungeonHaul{XP, Found}`,
+  `Deeds{Deeds}` and `Prop{ID, Kind, Pos, Yaw, State}` from the server.
+  `DungeonState`, notes and hauls go to the run's keepers; things and
+  props to everyone in its world.
+- **The deeds record** (`Deeds.Append`, `dungeon.ReadDeeds`) has its own
+  form, now 1: how many dungeons cleared and challenges done, then each
+  id with its length, sorted and each once. Reading trusts nothing: an
+  id that is not lower case letters, digits and _, longer than 40, out of
+  order or twice, more than 64 of either, or a short record stop the
+  world from loading.
+
+`data/dungeons/spring.json` holds the dungeons (`dungeon.Read`; strict;
+`note`, `challenge`, `flood_seconds`, `shuffle`, `chest` and a foe's
+`health` and `loot` are optional). The playground checks it with
+`-validate`:
+
+| Field | What it is | Range |
+|---|---|---|
+| `version` | The file's form | 1 |
+| `tier`, `title` | The tier's id and the Guide's title ("Spring Dungeons") | |
+| `dungeons` | Each an `id`, a `name`, a one-line `line`, its `levels` band, its `look` (`cellar`, `glasshouse` or `hollow`), its `challenge` (`untouched_garden` needs the glasshouse, `lights_out` the hollow, `against_the_flood` the cellar and `flood_seconds`), `health` and `harm` (how much stronger its enemies are), `shuffle` (the middle rooms without a chest are shuffled for each run) and its `rooms` | levels 1 to 10, least first; `health` and `harm` 0.5 to 5; `flood_seconds` above 0, up to 3600, and only with `against_the_flood` |
+| `rooms` | Each a `width` and a `depth` in blocks, `chest`, and its `foes` | 3 to 5 rooms; sides 12 to 28; a chest only in the last two rooms, at least one |
+| `foes` | Each a `kind` (`sproutling` or `cinderhound`), a `count`, its own `health` (times the dungeon's, 1 to 5; 1 if left out) and its `loot` (`enemy`, `strong_enemy` or `boss`; `enemy` if left out) | 1 to 10 in a room |
+| `end` | The end dungeon's card: `id`, `name`, `line`, `levels` and the `locked` words | |
+
+Sproutlings and the Cinderhound stand in for the Spring enemies of
+#325. The numbers are a starting point to tune by playtest; the names
+and lines are HearthKeeper's copy.
 
 ## Planned: lighting
 

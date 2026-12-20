@@ -75,7 +75,7 @@ func (b *brain) shelled(at float64) bool {
 }
 
 // up says whether a player is in the run and not down.
-func (s *Server) up(p *player) bool { return s.sparring(p) && !p.down }
+func (r *run) up(p *player) bool { return r.has(p) && !p.down }
 
 func flat(a, b [3]float64) float64 { return math.Hypot(a[0]-b[0], a[2]-b[2]) }
 
@@ -83,12 +83,12 @@ func flat(a, b [3]float64) float64 { return math.Hypot(a[0]-b[0], a[2]-b[2]) }
 // player who is up is at least switchGap nearer, and it looks at most every
 // recheck seconds, but at once when it has no target who is up.
 func (s *Server) look(t *thing) {
-	b := t.brain
-	if b.target != nil && s.up(b.target) && s.now < b.looked+recheck {
+	b, r := t.brain, t.run
+	if b.target != nil && r.up(b.target) && s.now < b.looked+recheck {
 		return
 	}
 	var best *player
-	for _, p := range s.spar.players {
+	for _, p := range r.players {
 		if !p.down && (best == nil || flat(p.pos, t.pos) < flat(best.pos, t.pos)) {
 			best = p
 		}
@@ -97,19 +97,28 @@ func (s *Server) look(t *thing) {
 	switch {
 	case best == nil:
 		b.target = nil
-	case b.target == nil || !s.up(b.target):
+	case b.target == nil || !r.up(b.target):
 		b.target = best
 	case best != b.target && flat(best.pos, t.pos) <= flat(b.target.pos, t.pos)-switchGap:
 		b.target = best
 	}
 }
 
-// think moves the creatures of the run on to now.
+// think moves the creatures of every run on to now: the sparring run's
+// in a fight, and each dungeon run's (#324).
 func (s *Server) think() {
-	r := s.spar
-	if r == nil || r.phase != proto.SparFight {
-		return
+	if r := s.spar; r != nil && r.phase == proto.SparFight {
+		s.thinkRun(r)
 	}
+	for _, r := range s.dungeons {
+		if r.phase == proto.DungeonFight {
+			s.thinkRun(r)
+		}
+	}
+}
+
+// thinkRun moves the creatures of one run on to now.
+func (s *Server) thinkRun(r *run) {
 	for _, t := range r.foes {
 		if t.brain == nil || !t.active(s.now) {
 			continue
@@ -138,7 +147,7 @@ func (s *Server) follow(t *thing) {
 	if !b.landed && s.now >= b.start+a.WindUp {
 		s.landAttack(t, b.start+a.WindUp)
 	}
-	if b.landed {
+	if b.landed && t.in == proto.Grounds {
 		// A furrow that grows carves in steps; each is done at its time.
 		times := s.carveTimes(a)
 		for b.carves < len(times) && s.now >= b.start+times[b.carves] {
@@ -148,7 +157,7 @@ func (s *Server) follow(t *thing) {
 	}
 	if b.landed && !b.closed && s.now >= b.start+a.OpenEnd {
 		b.closed = true
-		s.tellIn(proto.Grounds, nil, proto.Closed{ID: t.id, At: b.start + a.OpenEnd})
+		s.tellIn(t.in, nil, proto.Closed{ID: t.id, At: b.start + a.OpenEnd})
 	}
 	if s.now >= b.start+a.RecoverEnd {
 		b.ready = b.start + a.RecoverEnd + a.Cooldown
@@ -163,23 +172,23 @@ func (s *Server) follow(t *thing) {
 func (s *Server) landAttack(t *thing, at float64) {
 	b := t.brain
 	b.landed = true
-	s.tellIn(proto.Grounds, nil, proto.Landed{ID: t.id, At: at})
-	for _, p := range s.spar.players {
-		if !s.up(p) {
+	s.tellIn(t.in, nil, proto.Landed{ID: t.id, At: at})
+	for _, p := range t.run.players {
+		if !t.run.up(p) {
 			continue
 		}
 		if b.area.Inside(p.pos, physics.HalfWidth) && b.area.Inside(p.prev, physics.HalfWidth) {
-			s.harm(p, t, b.attack.Harm, at)
+			s.harm(p, t, t.hits(b.attack.Harm), at)
 			continue
 		}
 		for _, q := range b.in {
 			if q == p {
 				p.dodges++
-				s.tellIn(proto.Grounds, nil, proto.Dodged{Who: p.number, ID: t.id, Count: p.dodges, At: at})
+				s.tellIn(t.in, nil, proto.Dodged{Who: p.number, ID: t.id, Count: p.dodges, At: at})
 			}
 		}
 	}
-	s.tellIn(proto.Grounds, nil, proto.Opened{ID: t.id, At: at, Until: b.start + b.attack.OpenEnd})
+	s.tellIn(t.in, nil, proto.Opened{ID: t.id, At: at, Until: b.start + b.attack.OpenEnd})
 }
 
 // roam moves a creature with no attack under way, and starts one when its
@@ -187,7 +196,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 // at once it waits where it is.
 func (s *Server) roam(t *thing) {
 	b := t.brain
-	if s.now < s.spar.calm {
+	if s.now < t.run.calm {
 		return
 	}
 	s.look(t)
@@ -254,11 +263,11 @@ func (s *Server) room(t *thing, to [3]float64) [3]float64 {
 	}
 	// On the sand first, so that making room is not undone by it: room
 	// made along the edge stays room.
-	if kept := keep(to); kept != to {
+	if kept := s.keep(t, to); kept != to {
 		to = kept
 		t.brain.turn = -t.brain.turn
 	}
-	for _, o := range s.spar.foes {
+	for _, o := range t.run.foes {
 		if o != t {
 			push(o.pos, apart)
 		}
@@ -266,9 +275,18 @@ func (s *Server) room(t *thing, to [3]float64) [3]float64 {
 	for _, p := range s.players {
 		// Players who enter the grounds during a run only watch it, but they
 		// still have bodies for creatures to make room around.
-		if p.here && p.in == proto.Grounds {
+		if p.here && p.in == t.in {
 			push(p.pos, t.girth+physics.HalfWidth)
 		}
+	}
+	return s.keep(t, to)
+}
+
+// keep puts a creature's place where its run keeps it: on the sand, or
+// inside its dungeon room's walls.
+func (s *Server) keep(t *thing, to [3]float64) [3]float64 {
+	if r := t.run; r != nil && r.delve != nil {
+		return r.delve.lay.Rooms[r.delve.room].Keep(to, t.girth+roomGap)
 	}
 	return keep(to)
 }
@@ -285,12 +303,12 @@ func keep(to [3]float64) [3]float64 {
 // moveTo puts a creature somewhere, on the sand, and tells the grounds if
 // that is a change.
 func (s *Server) moveTo(t *thing, to [3]float64, yaw float64) {
-	to = keep(to)
+	to = s.keep(t, to)
 	if to == t.pos && yaw == t.yaw {
 		return
 	}
 	t.pos, t.yaw = to, yaw
-	s.tellIn(proto.Grounds, nil, proto.ThingMoved{ID: t.id, Pos: t.pos, Yaw: t.yaw})
+	s.tellIn(t.in, nil, proto.ThingMoved{ID: t.id, Pos: t.pos, Yaw: t.yaw})
 }
 
 // windUp starts an attack on a target: the ground is where the target
@@ -302,14 +320,14 @@ func (s *Server) windUp(t *thing, a *creature.Attack, p *player) {
 	b.landed, b.closed, b.carves, b.in = false, false, 0, nil
 	b.way = [2]float64{math.Cos(facing), math.Sin(facing)}
 	b.toArea = flat(area.At, t.pos)
-	for _, o := range s.spar.players {
-		if s.up(o) && area.Inside(o.pos, physics.HalfWidth) {
+	for _, o := range t.run.players {
+		if t.run.up(o) && area.Inside(o.pos, physics.HalfWidth) {
 			b.in = append(b.in, o)
 		}
 	}
 	t.yaw = facing
 	s.telegraphed(t, area, b.start+a.WindUp)
-	s.tellIn(proto.Grounds, nil, proto.WindUp{
+	s.tellIn(t.in, nil, proto.WindUp{
 		ID: t.id, Attack: a.ID, Form: area.Form, At: area.At, Facing: facing,
 		Radius: area.Radius, Length: area.Length, Width: area.Width,
 		Start: b.start, WindUp: a.WindUp,

@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -42,6 +43,21 @@ type thing struct {
 	// brain is what a creature of a sparring run has in mind; nil for the
 	// dummy.
 	brain *brain
+	// run is the run a creature is of, a sparring run or a dungeon run;
+	// nil for the dummy.
+	run *run
+	// power makes its hits' harm more, for a dungeon's level band (#324):
+	// 0 is 1. loot is what it drops in a dungeon.
+	power float64
+	loot  gear.Source
+}
+
+// hits gives the harm of one of a creature's hits.
+func (t *thing) hits(harm int) int {
+	if t.power <= 0 {
+		return harm
+	}
+	return int(math.Round(float64(harm) * t.power))
 }
 
 func (t *thing) said() proto.Thing {
@@ -199,6 +215,7 @@ func (s *Server) Tick(dt float64) {
 	// planned landing time, so one due after a spawn cue must land in the
 	// fight even when this Tick is the first to notice both boundaries.
 	s.sparTick()
+	s.dungeonTick()
 	for _, p := range s.players {
 		if !p.here || len(p.blows) == 0 {
 			continue
@@ -239,6 +256,7 @@ func (s *Server) hit(p *player, b blow) {
 	// The blade or the shield meets the ground whether or not it meets
 	// anything else.
 	s.carveBlow(p, b)
+	s.strikeProps(p, b) // a dungeon's panes and lanterns (#324)
 	var beaten []*thing
 	for _, t := range s.things {
 		if !combat.Lands(b.skill.Act, b.reach, p.pos, b.yaw, t.pos, t.girth) || !s.mayHurt(p, t, b.lands) {
