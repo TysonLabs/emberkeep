@@ -12,8 +12,8 @@ func useTestAbilities(t *testing.T, abilities map[string]AbilityFile) {
 	f := AbilitiesFile{
 		Version: abilitiesVersion,
 		Quality: AbilityQualityFile{
-			High: AbilityCapsFile{MotesOnScreen: 1000, RateShare: 1},
-			Low:  AbilityCapsFile{MotesOnScreen: 30, RateShare: 0.5},
+			High: AbilityCapsFile{MotesOnScreen: 1000, RateShare: 1, Glow: true, Decals: true},
+			Low:  AbilityCapsFile{MotesOnScreen: 30, RateShare: 0.5, Decals: true},
 			Off:  AbilityCapsFile{MotesOnScreen: 0, RateShare: 0},
 		},
 		ReducedMotion: ReducedMotionFile{RateShare: 0.5, FlickerShare: 0.2, SwayShare: 0.25},

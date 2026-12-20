@@ -786,9 +786,12 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     behind it that cool to amber gold (`#D9A441`) as they rise and fade,
     with a cream glow at its head. Where it hits, a soft pop: cream puffs
     that swell and fade, and 14 cream sparks that cool to gold as they
-    fly out and fall. Since #353 these come from `fire_bolt` in
-    `data/effects/abilities.json` ("Ability effects" in
-    [Clip files](animation.md)), not from code.
+    fly out and fall, with pale gold stars. Since #353 these come from
+    `fire_bolt` in `data/effects/abilities.json` ("Ability effects" in
+    [Clip files](animation.md)), not from code. Since #354 the trail is
+    a soft ribbon that narrows and fades to its tail, the embers are
+    small pixel-art pictures that twinkle, and on High effects each has
+    a soft gold glow (none on Low).
   - Burning Ground's flames: tongues of flame stand in the gold circle,
     about 1.6 for each square block. Each is a soft amber (`#D9A441`)
     cone with a pale gold (`#F6D98A`) one inside and a cream
@@ -797,6 +800,13 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     sink away over the last 0.4 s. No orange or red: those are the
     enemies'. They rise from the ground, unlike Rain of Arrows' arrows
     from the sky.
+- **Rune circles under the areas** (#354): a circle of gold runes lies
+  on the ground under Burning Ground, and a circle of sky runes
+  (`#58C4FF` to `#BFE6FF`) under Ring of Embers. Each grows in, turns
+  slowly, breathes (its opacity dips and comes back) and fades out as the
+  area ends; Reduced motion calms the turn and the breath. They lie on
+  carved ground too. Effects Off shows none (`decals` in
+  `abilities.json`).
 - **The Ember Censer's effects** (#343, `cmd/emberkeep/vfx.go`):
   - Ember Wave is a crescent of embers as wide as the wave (3 blocks),
     bowed forward, flying flat over the ground: cream at its heart,

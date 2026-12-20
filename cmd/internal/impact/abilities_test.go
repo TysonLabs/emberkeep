@@ -3,6 +3,7 @@ package impact
 import (
 	"bytes"
 	"math"
+	"os"
 	"strings"
 	"testing"
 
@@ -25,10 +26,16 @@ func TestAbilitiesWriteBackTheSame(t *testing.T) {
 	}
 }
 
+// TestWrongAbilitiesAreRefused changes a file of its own
+// (testdata/abilities.json), which stays as it is when the shipped one
+// is tuned.
 func TestWrongAbilitiesAreRefused(t *testing.T) {
-	good, err := data.Effects.ReadFile("effects/abilities.json")
+	good, err := os.ReadFile("testdata/abilities.json")
 	if err != nil {
 		t.Fatal(err)
+	}
+	if _, err := ReadAbilities("abilities.json", good); err != nil {
+		t.Fatalf("the good file is refused: %v", err)
 	}
 	for _, c := range []struct{ name, from, to, says string }{
 		{"an unknown field", `"rate_s": 90`, `"rate": 90`, `unknown field "rate"`},
@@ -101,7 +108,7 @@ func TestAttachmentFieldsGoWithTheirAttachment(t *testing.T) {
 		{"an area that hits", func(e *AbilityEmitterFile) { e.When, e.RateS, e.Count = "hit", 0, 3 }, "only a projectile hits"},
 		{"an area's emitter behind", func(e *AbilityEmitterFile) { e.BackBlocks = []float64{0, 1} }, "only a projectile's emitter starts behind it"},
 		{"a mote that sways", func(e *AbilityEmitterFile) { e.SwayBlocks = 0.1 }, "only a flame sways"},
-		{"a mote that spins", func(e *AbilityEmitterFile) { e.SpinTurnsS = 1 }, "only a glyph or a sparkle spins"},
+		{"a mote that spins", func(e *AbilityEmitterFile) { e.SpinTurnsS = 1 }, "only a glyph, a sparkle or a decal spins"},
 		{"a loop with a count", func(e *AbilityEmitterFile) { e.Count = 3 }, "a loop has a rate_s, not a count"},
 	} {
 		e := base()

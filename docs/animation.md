@@ -962,13 +962,14 @@ names:
 `abilityfx.go`) holds the effects of the weapons' abilities: what
 follows an arrow or a bolt, loops over a circle on the ground, sits at
 the weapon's tip or the hand, or fires once when an ability is cast,
-ends or hits. Same rules for names as above. Today it has `fire_bolt`;
-the game draws an ability the file leaves out as before, from
-`cmd/emberkeep/vfx.go`.
+ends or hits. Same rules for names as above. Today it has `fire_bolt`
+(its trail, a ribbon, its glow and its pop), and the rune decals under
+`burning_ground` and `ring_of_embers` (#354); the game draws what the
+file leaves out as before, from `cmd/emberkeep/vfx.go`.
 
 | Part | What it holds |
 |---|---|
-| `quality` | For `high`, `low` and `off`: `motes_on_screen` (1200, 500, 0), the most motes at once of every ability together (past it no new one starts until one ends), and `rate_share` (1, 0.5, 0), the share of each emitter's `rate_s` and `count` kept. Each keeps no more than the one above it |
+| `quality` | For `high`, `low` and `off`: `motes_on_screen` (1200, 500, 0), the most motes and ribbon points at once of every ability together (past it no new one starts until one ends), `rate_share` (1, 0.5, 0), the share of each emitter's `rate_s` and `count` kept, `glow` (`true`, `false`, `false`), whether the soft halos show, and `decals` (`true`, `true`, `false`), whether the pictures on the ground under an area show. Each keeps no more than the one above it |
 | `reduced_motion` | What Reduced motion keeps: `rate_share` (0.6) of the rates and counts, `flicker_share` (0.25) of each flicker, and `sway_share` (0.3) of each sway and spin. Colours and places stay: they tell the player where an ability is |
 | `abilities` | By name: `arrow`, `rain_of_arrows`, `fire_bolt`, `burning_ground`, `ember_wave`, `ring_of_embers`, `weak_glow` (the Nature Elemental's glow while weak) and `double_spark` (the ×2 spark on its weak spot). Each has its `emitters`, at most 16. Another name is refused |
 
@@ -979,10 +980,31 @@ An ability's emitter:
   it is wide), `sparkle` (a small star), `flame` (a tongue of flame
   standing up, `stretch` times as tall as it is wide, its tip swaying
   `sway_blocks`), `ring_wave` (a band on the ground, its radius the
-  size and its width `stretch` of it) or `glyph` (a rune on the ground).
-  Embers, motes, sparks and flames add their light; sparkles, rings and
-  glyphs are see-through. None writes depth: an enemy's telegraph shows
-  over them.
+  size and its width `stretch` of it), `glyph` (a rune on the ground),
+  `ribbon` (#354: a band that faces the eye and follows a projectile or
+  a socket; `rate_s` is the points it lays a second and `life_ms[2]`
+  how long each lasts, so how long the ribbon is; its `size_blocks`,
+  `alpha` and `colour` run from its head to its tail) or `decal` (#354:
+  a picture on the ground under an area, `when` `always`, as long as the
+  area lasts; its curves run over the area's life, its size as a share
+  of the radius; `pulse_ms` and `pulse_share` make it breathe, and
+  `spin_turns_s` turns it). Embers, motes, sparks, flames and ribbons
+  add their light; sparkles, rings, glyphs and decals are see-through.
+  None writes depth: an enemy's telegraph shows over them. A decal lies
+  in small squares just over the ability's circle, each on the ground
+  under it, so it follows carved ground down.
+- **Pictures** (#354). Each kind is drawn with a picture from a small
+  pixel-art sheet the game makes in code (`cmd/internal/impact/sprites.go`):
+  `dot`, `ember` (2 frames), `star` (2), `ring`, `rune` (3), `flame`
+  (4) and `rune_ring`. They are white, so the emitter's `colour` tints
+  them. `sprite` picks another than the kind's own; `frames_s` plays its
+  frames as a flipbook, so many a second (left out, each keeps one frame
+  picked at random). Sparks and ribbons are soft streaks, with no
+  sprite.
+- **Glow** (#354). `glow_size` (1 to 8) and `glow_share` (0 to 1) draw a
+  soft halo round each, that many times as large and that share as
+  opaque, adding light; a ribbon's is a wider, fainter band under it.
+  Only qualities with `glow` draw them: Low and Off draw none.
 - `attach`: `projectile` (it follows the arrow, bolt or wave; with
   `back_blocks`, least and most, it starts that far behind the head),
   `area` (the ability's circle, as large as the ability makes it: `area`
@@ -1016,7 +1038,11 @@ An ability's emitter:
 The game tells the effects where each shot is every frame, when it
 hits and, by no longer telling of it, that it is over. A run's motes are
 scattered from its ability and the server's number of the shot alone,
-so every keeper sees the same effect. A `-data` folder's
+so every keeper sees the same effect. Each group of pictures is drawn in
+one batch. Four keepers fighting (each a Fire Bolt every 0.4 s, a
+Burning Ground and a Ring of Embers) keep at most about 390 motes and
+ribbon points on High and 200 on Low, well under the caps
+(`TestFourKeepersStayUnderTheCaps`, `BenchmarkFourKeepersCasting`). A `-data` folder's
 `abilities.json` is read like the other effect files, and a change to it
 takes effect on effects already showing.
 

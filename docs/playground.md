@@ -590,9 +590,11 @@ front of the character. Every blow of the sword and shield reaches it.
   shake. Debris, dust, the flash and the marks still show.
 - **Q** is the effects quality: High (the game's default), Low or Off.
   Low and Off keep fewer particles, trail pieces, ripples and embers, by
-  the caps in `emitters.json` and `marks.json`.
+  the caps in `emitters.json` and `marks.json`, and fewer ability motes
+  with no glow, by `abilities.json`.
 - **X** shows the effect counts at the bottom left: the pieces, the dust
-  puffs, the sparks, blades, splinters and sparkles, and the embers in
+  puffs, the sparks, blades, splinters and sparkles, the embers, and the
+  ability effects' motes and ribbon points (`abilities.json`, #354) in
   the air against the caps of the quality, the most pieces a hit, and the
   lights against theirs.
   A count past its cap says how many are shrinking away.

@@ -640,7 +640,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	drawVolley(s.volley)
 	if s.thrown != nil {
 		s.thrown.DrawThrown(lens, &s.frames)
-		s.thrown.DrawAbilities(lens) // the ability effects from data (#353)
+		s.thrown.DrawAbilities(lens, &s.frames) // the ability effects from data (#353)
 	}
 	for _, t := range s.trails {
 		t.Draw()
