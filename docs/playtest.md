@@ -14,9 +14,12 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
-## What to try in the next build
+## What to try in 0.8.5
 
-The next build is protocol 13: it does not play with 0.8.4. Every game and server must update.
+0.8.5 is protocol 13: it does not play with 0.8.4. Every game and server must update.
+
+Season 1 polish from the 0.8.4 playtest (#337 to #343). Report anything that
+feels slow, unclear or hard to find, with your keeper level and weapon.
 
 - **The Nature Elemental's glow** (#340). When it charges its Bloom
   Blast, the whole boss glows gold and the banner says "Hit the Nature
