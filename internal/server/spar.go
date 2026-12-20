@@ -84,6 +84,14 @@ var foes = map[int]struct {
 	proto.Sproutling:  {20, 0.5},
 	proto.Cinderhound: {30, 0.7},
 	proto.Brambleback: {40, 0.8},
+	// The Spring dungeons' (#325): their health is the dungeon file's.
+	proto.MireNewt:        {18, 0.5},
+	proto.BloomSpitter:    {22, 0.6},
+	proto.DrownedGardener: {100, 0.9},
+	proto.Bloomwarden:     {110, 0.9},
+	proto.OldRootmother:   {120, 1.2},
+	proto.NatureElemental: {1500, 2.2},
+	proto.Seedling:        {30, 0.4},
 }
 
 // arrival is a creature of a wave and the spawn point it is meant for.

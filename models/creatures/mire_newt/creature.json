@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "name": "Mire Newt",
+  "note": "a little muddy newt of the Flooded Root Cellar that lobs mud seeds",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": ["#f0e6c4"],
+  "size": {"long": 2.5, "tall": 1.0, "wide": 0.9, "stand": 0.4375},
+  "stars": {"forward": 0.4, "up": 1.4},
+  "bones": [
+    {"name": "root", "turns": {"pitch": [-45, 45], "roll": [-45, 45]}},
+    {"name": "body", "parent": "root", "part": "body.vox", "joint": [7, 11, 7], "turns": {"pitch": [-30, 30], "yaw": [-20, 20]}},
+    {"name": "head", "parent": "body", "at": [10, 1, 0], "part": "head.vox", "joint": [5, 9, 4], "turns": {"pitch": [-40, 50], "yaw": [-40, 40]}},
+    {"name": "tail", "parent": "body", "at": [-10, 0, 0], "part": "tail.vox", "joint": [3, 1, 2], "turns": {"pitch": [-20, 20], "yaw": [-40, 40]}}
+  ],
+  "gait": {"trot": 3, "stride": 0.6, "legs": []}
+}

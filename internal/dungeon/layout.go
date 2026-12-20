@@ -23,6 +23,9 @@ const (
 	WallTall = 7   // walls stand this many blocks above the floor
 	DoorWide = 3   // a doorway, across x, centred on MidX
 	DoorTall = 4
+	// ArenaBack is how far in from the end boss's arena's far wall it
+	// stands rooted (#325).
+	ArenaBack = 6
 )
 
 // PropKind is a kind of prop. Its number is sent (proto.Prop): add new
@@ -42,6 +45,8 @@ const (
 	Chest
 	// Flower is a flower in a bed.
 	Flower
+	// Tree is a small blossom tree of the garden (#325).
+	Tree
 	// PropKinds is one more than the last kind.
 	PropKinds
 )
@@ -69,6 +74,9 @@ type Place struct {
 	// that doorway's middle at the floor. The last room has none.
 	Door   [][3]int
 	DoorAt [3]float64
+	// Grows are where the end boss's seedlings rise, in its arena (#325);
+	// none in any other room.
+	Grows [][3]float64
 }
 
 // Inside says whether a point is inside the room's walls, across the
@@ -222,6 +230,8 @@ func (b *builder) shell(k int) {
 				b.w.Set(x, Floor+WallTall, z, world.Log)
 			}
 		}
+	case Garden:
+		// Open to the sky: nothing overhead.
 	case Hollow:
 		// Earth overhead, with roots hanging under it.
 		for z := z0 - 1; z <= z1; z++ {
@@ -252,6 +262,14 @@ func (b *builder) ground(x, z int, wall bool) world.BlockID {
 	case Glasshouse:
 		if x >= MidX-1 && x <= MidX+1 {
 			return world.Planks // the path down the middle
+		}
+		return world.Grass
+	case Garden:
+		if x >= MidX-1 && x <= MidX+1 && b.chance(0.8) {
+			return world.Sand // a sandy path down the middle
+		}
+		if b.chance(0.08) {
+			return world.Dirt // a bare patch
 		}
 		return world.Grass
 	}
@@ -290,6 +308,17 @@ func (b *builder) wall(x, y, z int, side bool) world.BlockID {
 			return world.Leaves // vines
 		}
 		return world.Planks
+	}
+	if b.look == Garden {
+		// Hedges with an old post now and then, lower than the other
+		// looks' walls at their top: the sky is open.
+		switch {
+		case along%6 == 0:
+			return world.Log
+		case y == Floor:
+			return world.Brick // the hedge's low wall
+		}
+		return world.Leaves
 	}
 	if along%4 == 1 {
 		return world.Log
@@ -393,6 +422,12 @@ func (b *builder) dress(k int) {
 			}
 		}
 		flowers(2)
+	case Garden:
+		// Blossom trees in the corners, and flowers everywhere.
+		for _, c := range [4][2]float64{{float64(x0) + 1.5, float64(z0) + 2.5}, {float64(x1) - 1.5, float64(z0) + 2.5}, {float64(x0) + 1.5, float64(z1) - 1.5}, {float64(x1) - 1.5, float64(z1) - 1.5}} {
+			prop(Tree, c[0], Floor, c[1], b.r.Float64()*2*math.Pi)
+		}
+		flowers((x1 - x0) * (z1 - z0) / 6)
 	}
 	if p.Room.Chest {
 		x := float64(MidX) + 0.5
@@ -404,10 +439,20 @@ func (b *builder) dress(k int) {
 }
 
 // spots picks where a room's foes appear: in its far part, apart from
-// each other.
+// each other. The end boss stands rooted in the middle of its arena's far
+// half, and its seedlings rise round the middle (#325).
 func (b *builder) spots(k int) {
 	p := &b.lay.Rooms[k]
 	n := p.Room.Count()
+	if len(p.Room.Foes) == 1 && p.Room.Foes[0].Kind == NatureElemental {
+		mid := (p.Lo[1] + p.Hi[1]) / 2
+		p.Spots = [][3]float64{{MidX + 0.5, Floor, p.Hi[1] - ArenaBack}}
+		half := (p.Hi[0] - p.Lo[0]) / 2
+		for _, at := range [][2]float64{{-0.6, -0.15}, {0.6, -0.15}, {-0.55, 0.25}, {0.55, 0.25}, {-0.25, -0.3}, {0.25, -0.3}, {-0.8, 0.1}, {0.8, 0.1}} {
+			p.Grows = append(p.Grows, [3]float64{MidX + 0.5 + at[0]*half, Floor, mid + at[1]*(p.Hi[1]-p.Lo[1])})
+		}
+		return
+	}
 	x0, x1 := p.Lo[0]+2, p.Hi[0]-2
 	z0, z1 := p.Lo[1]+(p.Hi[1]-p.Lo[1])*0.45, p.Hi[1]-2
 	for len(p.Spots) < n {

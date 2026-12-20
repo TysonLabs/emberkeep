@@ -8,13 +8,34 @@ import (
 )
 
 // Deeds are what a keeper has done in the dungeons: the solo dungeons
-// they have cleared at least once, which open the end dungeon, and the
-// challenges they have done. Each list is sorted, with no ID twice. A
-// Deeds is never changed in place: Clear and Finish give a new one, so it
-// can be shared with snapshots.
+// they have cleared at least once, which open the end dungeon, the
+// challenges they have done, and their hearth's tier. Each list is
+// sorted, with no ID twice. A Deeds is never changed in place: Clear,
+// Finish and Upgrade give a new one, so it can be shared with snapshots.
 type Deeds struct {
 	Cleared []string
 	Done    []string
+	// Hearth is the tier of the keeper's hearth: 0 as it starts, 1 when
+	// the Spring Ember is in it (#325), which completes Season 1 for them.
+	Hearth int
+}
+
+// MaxHearth is the highest hearth tier: Spring's. The next tier is not
+// built yet.
+const MaxHearth = 1
+
+// SeasonDone says whether the keeper has completed Season 1: the Spring
+// Ember is in their hearth.
+func (d Deeds) SeasonDone() bool { return d.Hearth >= 1 }
+
+// Upgrade gives the deeds with the hearth one tier up, and whether it
+// could go up.
+func (d Deeds) Upgrade() (Deeds, bool) {
+	if d.Hearth >= MaxHearth {
+		return d, false
+	}
+	d.Hearth++
+	return d, true
 }
 
 // Limits a record is checked against.
@@ -65,13 +86,14 @@ func (d Deeds) Finish(id string) (Deeds, bool) {
 	return d, ok
 }
 
-// recordForm is the form of a record Append writes.
-const recordForm = 1
+// recordForm is the form of a record Append writes. Form 2 (#325) adds
+// the hearth's tier; a form 1 record is read with the hearth at 0.
+const recordForm = 2
 
 // Append adds the deeds as a record, for the saved world and the wire:
 //
 //	the form, how many cleared dungeons, each ID as its length and its
-//	bytes, then the same for the challenges done
+//	bytes, then the same for the challenges done, then the hearth's tier
 //
 // Numbers are unsigned varints.
 func (d Deeds) Append(dst []byte) []byte {
@@ -83,7 +105,7 @@ func (d Deeds) Append(dst []byte) []byte {
 			dst = append(dst, id...)
 		}
 	}
-	return dst
+	return binary.AppendUvarint(dst, uint64(d.Hearth))
 }
 
 // ErrRecord is wrapped by every error about a record's bytes.
@@ -102,8 +124,9 @@ func ReadDeeds(b []byte) (Deeds, []byte, error) {
 		b = b[n:]
 		return v, true
 	}
-	if form, ok := num(1 << 20); !ok || form != recordForm {
-		return d, b, fmt.Errorf("%w: the form is missing or not %d", ErrRecord, recordForm)
+	form, ok := num(1 << 20)
+	if !ok || form < 1 || form > recordForm {
+		return d, b, fmt.Errorf("%w: the form is missing or not 1 to %d", ErrRecord, recordForm)
 	}
 	var lists [2][]string
 	for i := range lists {
@@ -125,5 +148,12 @@ func ReadDeeds(b []byte) (Deeds, []byte, error) {
 		}
 	}
 	d.Cleared, d.Done = lists[0], lists[1]
+	if form >= 2 {
+		h, ok := num(MaxHearth)
+		if !ok {
+			return d, b, fmt.Errorf("%w: the hearth is missing or above %d", ErrRecord, MaxHearth)
+		}
+		d.Hearth = int(h)
+	}
 	return d, b, nil
 }

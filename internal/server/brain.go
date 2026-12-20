@@ -36,13 +36,31 @@ type manner struct {
 	attack *creature.Attack
 	speed  float64
 	circle bool // circles its target while its attack waits, as a Cinderhound does
+	// stand is the nearest a lobber walks to its target, in blocks: it
+	// throws from afar (#325). 0 walks in to closeIn.
+	stand float64
+	// far is a second attack for a target out of reach of the first: the
+	// Old Rootmother's Root Slam (#325).
+	far *creature.Attack
 }
 
 var manners = map[int]manner{
-	proto.Sproutling:  {creature.SeedlingHop, 4, false},
-	proto.Cinderhound: {creature.EmberLunge, 5, true},
-	proto.Brambleback: {creature.BrambleRoll, 3, false},
+	proto.Sproutling:  {attack: creature.SeedlingHop, speed: 4},
+	proto.Cinderhound: {attack: creature.EmberLunge, speed: 5, circle: true},
+	proto.Brambleback: {attack: creature.BrambleRoll, speed: 3},
+	// The Spring dungeons' (#325). A dungeon's file gives their speed,
+	// reach, harm and wait; these are the moves.
+	proto.MireNewt:        {attack: creature.MudLob, speed: 3, stand: 6},
+	proto.BloomSpitter:    {attack: creature.ThornLob, speed: 2, stand: 7},
+	proto.DrownedGardener: {attack: creature.Splash, speed: 2, stand: 6},
+	proto.Bloomwarden:     {attack: creature.ThornRing, speed: 2.5},
+	proto.OldRootmother:   {attack: creature.RootSweep, speed: 2, far: creature.RootSlam},
 }
+
+// splashGap is how far apart the middles of the Drowned Gardener's three
+// splashes are, across the way it throws: room for a keeper between each
+// (#325, rule 6).
+const splashGap = 5.4
 
 // brain is what a creature of a run has in mind.
 type brain struct {
@@ -63,6 +81,51 @@ type brain struct {
 	landed bool
 	closed bool
 	carves int // how many of the attack's carves are done (see carveTimes)
+	// more are the other shapes of an attack of several at once (#325):
+	// a keeper in any of them is hit.
+	more []combat.Area
+	// shift is how much later than its attack's own times this one hits,
+	// opens and recovers: a lob's flight, or the boss's own wind-up
+	// (#325). harm is its hit's harm before the creature's power; 0 is
+	// the attack's.
+	shift float64
+	harm  int
+
+	// A dungeon enemy's numbers (#325), from the dungeon's file: 0 is its
+	// manner's speed, its attack's range and its attack's cooldown.
+	speed, reach, wait float64
+	// rooted never moves: the end boss, which a blow cannot push either.
+	rooted bool
+	// boss is the end boss's fight; nil for any other creature.
+	boss *bossFight
+}
+
+// hitAt, openAt and readyAt are when the attack under way hits, when it
+// stops being open, and when its recovery ends, in server seconds.
+func (b *brain) hitAt() float64     { return b.start + b.attack.WindUp + b.shift }
+func (b *brain) openAt() float64    { return b.start + b.attack.OpenEnd + b.shift }
+func (b *brain) recoverAt() float64 { return b.start + b.attack.RecoverEnd + b.shift }
+
+// cooldown is how long a creature waits after an attack's recovery.
+func (b *brain) cooldown(a *creature.Attack) float64 {
+	if b.wait > 0 {
+		return b.wait
+	}
+	return a.Cooldown
+}
+
+// inside says whether a body is in any of the shapes of the attack under
+// way.
+func (b *brain) inside(pos [3]float64, girth float64) bool {
+	if b.area.Inside(pos, girth) {
+		return true
+	}
+	for _, a := range b.more {
+		if a.Inside(pos, girth) {
+			return true
+		}
+	}
+	return false
 }
 
 // winding says whether a creature's attack is under way and has not hit.
@@ -71,7 +134,7 @@ func (b *brain) winding() bool { return b != nil && b.attack != nil && !b.landed
 // shelled says whether a blow that lands at a moment bounces off the
 // creature's shell: from the start of a shelled attack's wind-up to its hit.
 func (b *brain) shelled(at float64) bool {
-	return b != nil && b.attack != nil && b.attack.Shell && at >= b.start && at <= b.start+b.attack.WindUp
+	return b != nil && b.attack != nil && b.attack.Shell && at >= b.start && at <= b.hitAt()
 }
 
 // up says whether a player is in the run and not down.
@@ -130,7 +193,10 @@ func (s *Server) thinkRun(r *run) {
 		if b.attack != nil {
 			s.follow(t)
 		}
-		if b.attack == nil {
+		switch {
+		case b.boss != nil:
+			s.bossThink(t)
+		case b.attack == nil:
 			s.roam(t)
 		}
 		b.at = s.now
@@ -142,10 +208,12 @@ func (s *Server) thinkRun(r *run) {
 func (s *Server) follow(t *thing) {
 	b := t.brain
 	a := b.attack
-	f := a.Forward(s.now-b.start, b.toArea)
-	s.moveTo(t, [3]float64{b.from[0] + b.way[0]*f, b.from[1], b.from[2] + b.way[1]*f}, t.yaw)
-	if !b.landed && s.now >= b.start+a.WindUp {
-		s.landAttack(t, b.start+a.WindUp)
+	if !b.rooted {
+		f := a.Forward(s.now-b.start, b.toArea)
+		s.moveTo(t, [3]float64{b.from[0] + b.way[0]*f, b.from[1], b.from[2] + b.way[1]*f}, t.yaw)
+	}
+	if !b.landed && s.now >= b.hitAt() {
+		s.landAttack(t, b.hitAt())
 	}
 	if b.landed && t.in == proto.Grounds {
 		// A furrow that grows carves in steps; each is done at its time.
@@ -155,13 +223,13 @@ func (s *Server) follow(t *thing) {
 			s.carveAttack(t, b.carves, len(times), b.start+times[b.carves-1])
 		}
 	}
-	if b.landed && !b.closed && s.now >= b.start+a.OpenEnd {
+	if b.landed && !b.closed && s.now >= b.openAt() {
 		b.closed = true
-		s.tellIn(t.in, nil, proto.Closed{ID: t.id, At: b.start + a.OpenEnd})
+		s.tellIn(t.in, nil, proto.Closed{ID: t.id, At: b.openAt()})
 	}
-	if s.now >= b.start+a.RecoverEnd {
-		b.ready = b.start + a.RecoverEnd + a.Cooldown
-		b.attack, b.in = nil, nil
+	if s.now >= b.recoverAt() {
+		b.ready = b.recoverAt() + b.cooldown(a)
+		b.attack, b.in, b.more = nil, nil, nil
 	}
 }
 
@@ -177,8 +245,12 @@ func (s *Server) landAttack(t *thing, at float64) {
 		if !t.run.up(p) {
 			continue
 		}
-		if b.area.Inside(p.pos, physics.HalfWidth) && b.area.Inside(p.prev, physics.HalfWidth) {
-			s.harm(p, t, t.hits(b.attack.Harm), at)
+		if b.inside(p.pos, physics.HalfWidth) && b.inside(p.prev, physics.HalfWidth) {
+			harm := b.attack.Harm
+			if b.harm > 0 {
+				harm = b.harm
+			}
+			s.harm(p, t, t.hits(harm), at)
 			continue
 		}
 		for _, q := range b.in {
@@ -188,7 +260,7 @@ func (s *Server) landAttack(t *thing, at float64) {
 			}
 		}
 	}
-	s.tellIn(t.in, nil, proto.Opened{ID: t.id, At: at, Until: b.start + b.attack.OpenEnd})
+	s.tellIn(t.in, nil, proto.Opened{ID: t.id, At: at, Until: b.openAt()})
 }
 
 // roam moves a creature with no attack under way, and starts one when its
@@ -206,8 +278,8 @@ func (s *Server) roam(t *thing) {
 	}
 	m := manners[t.kind]
 	d := flat(p.pos, t.pos)
-	if d <= m.attack.Range && s.now >= b.ready {
-		s.windUp(t, m.attack, p)
+	if a := b.pick(m, d); a != nil && s.now >= b.ready {
+		s.windUp(t, a, p)
 		return
 	}
 	dt := s.now - b.at
@@ -220,7 +292,11 @@ func (s *Server) roam(t *thing) {
 	if d > 0 {
 		wx, wz = (p.pos[0]-t.pos[0])/d, (p.pos[2]-t.pos[2])/d
 	}
-	speed := m.speed * s.slowAt(t) // Sticky Rain (#322)
+	speed := m.speed
+	if b.speed > 0 {
+		speed = b.speed
+	}
+	speed *= s.slowAt(t) // Sticky Rain (#322)
 	step := speed * dt
 	switch {
 	case m.circle && s.now < b.ready && d < houndNear:
@@ -231,7 +307,7 @@ func (s *Server) roam(t *thing) {
 	case m.circle && s.now < b.ready:
 		step = min(step, d-houndFar)
 	default:
-		step = min(step, max(0, d-closeIn))
+		step = min(step, max(0, d-max(closeIn, m.stand)))
 	}
 	step = max(step, 0) // a creature that stays still still makes room
 	to := s.room(t, [3]float64{t.pos[0] + wx*step, t.pos[1], t.pos[2] + wz*step})
@@ -311,27 +387,76 @@ func (s *Server) moveTo(t *thing, to [3]float64, yaw float64) {
 	s.tellIn(t.in, nil, proto.ThingMoved{ID: t.id, Pos: t.pos, Yaw: t.yaw})
 }
 
+// pick gives the attack a creature starts on a target this far away, or
+// nil when it is out of reach: its own, or for a target past that its far
+// one (the Old Rootmother's Root Slam). A dungeon enemy's reach is its
+// file's, for its far attack; its near one keeps its own range.
+func (b *brain) pick(m manner, d float64) *creature.Attack {
+	near, far := m.attack.Range, 0.0
+	if m.far != nil {
+		far = m.far.Range
+		if b.reach > 0 {
+			far = b.reach
+		}
+	} else if b.reach > 0 {
+		near = b.reach
+	}
+	switch {
+	case d <= near:
+		return m.attack
+	case m.far != nil && d <= far:
+		return m.far
+	}
+	return nil
+}
+
 // windUp starts an attack on a target: the ground is where the target
-// stands now, and it never moves.
+// stands now, and it never moves. A lob hits when its seed lands, its
+// flight after the throw; the Drowned Gardener's splash is three circles
+// in a row across the way it throws.
 func (s *Server) windUp(t *thing, a *creature.Attack, p *player) {
-	b := t.brain
 	area, facing := a.Area(t.pos, p.pos)
-	b.attack, b.start, b.from, b.area = a, s.now, t.pos, area
+	areas := []combat.Area{area}
+	if a == creature.Splash {
+		across := [2]float64{-math.Sin(facing), math.Cos(facing)}
+		for _, k := range []float64{-1, 1} {
+			o := area
+			o.At = [3]float64{area.At[0] + across[0]*k*splashGap, area.At[1], area.At[2] + across[1]*k*splashGap}
+			areas = append(areas, o)
+		}
+	}
+	shift := 0.0
+	if a.Lob > 0 {
+		shift = a.Flight(flat(area.At, t.pos))
+	}
+	s.startAttack(t, a, facing, areas, shift, 0)
+}
+
+// startAttack starts an attack's wind-up with its ground fixed now: one
+// shape or several, hitting shift seconds later than the attack's own
+// times, with harm (0 for the attack's). Each shape is told as a WindUp
+// with the same Start.
+func (s *Server) startAttack(t *thing, a *creature.Attack, facing float64, areas []combat.Area, shift float64, harm int) {
+	b := t.brain
+	b.attack, b.start, b.from, b.area, b.more = a, s.now, t.pos, areas[0], areas[1:]
+	b.shift, b.harm = shift, harm
 	b.landed, b.closed, b.carves, b.in = false, false, 0, nil
 	b.way = [2]float64{math.Cos(facing), math.Sin(facing)}
-	b.toArea = flat(area.At, t.pos)
+	b.toArea = flat(areas[0].At, t.pos)
 	for _, o := range t.run.players {
-		if t.run.up(o) && area.Inside(o.pos, physics.HalfWidth) {
+		if t.run.up(o) && b.inside(o.pos, physics.HalfWidth) {
 			b.in = append(b.in, o)
 		}
 	}
 	t.yaw = facing
-	s.telegraphed(t, area, b.start+a.WindUp)
-	s.tellIn(t.in, nil, proto.WindUp{
-		ID: t.id, Attack: a.ID, Form: area.Form, At: area.At, Facing: facing,
-		Radius: area.Radius, Length: area.Length, Width: area.Width,
-		Start: b.start, WindUp: a.WindUp,
-	})
+	s.telegraphed(t, areas[0], b.hitAt())
+	for _, area := range areas {
+		s.tellIn(t.in, nil, proto.WindUp{
+			ID: t.id, Attack: a.ID, Form: area.Form, At: area.At, Facing: area.Facing,
+			Radius: area.Radius, Length: area.Length, Width: area.Width,
+			Start: b.start, WindUp: a.WindUp + shift, Arc: area.Arc, Inner: area.Inner, Lob: a.Lob,
+		})
+	}
 }
 
 // emberCount gives the embers for a run's clean dodges: 1 for finishing,

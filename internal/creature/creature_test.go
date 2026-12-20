@@ -53,7 +53,11 @@ func TestEveryKindIsWellMade(t *testing.T) {
 		if k.Name == "" || k.Note == "" {
 			t.Errorf("%q has no name or no note", k.Name)
 		}
-		if k.Attack == nil || k.Act.HitTime() != k.Attack.WindUp || k.Act.Length() != k.Attack.RecoverEnd {
+		if k.Folder == "seedling" {
+			if k.Attack != nil {
+				t.Error("a seedling attacks")
+			}
+		} else if k.Attack == nil || k.Act.HitTime() != k.Attack.WindUp || k.Act.Length() != k.Attack.RecoverEnd {
 			t.Errorf("%s: it has no attack, or its timeline is not the attack's", k.Name)
 		}
 		if !(k.Over[1] > 0) {
@@ -183,6 +187,9 @@ func TestARunIsAGallop(t *testing.T) {
 
 func TestAnAttack(t *testing.T) {
 	for _, k := range Kinds {
+		if k.Attack == nil {
+			continue // the seedling
+		}
 		a := Animator{Kind: k}
 		if !a.StartAttack() || a.StartAttack() {
 			t.Fatalf("%s: an attack did not start, or a second started over it", k.Name)
@@ -206,7 +213,11 @@ func TestAnAttack(t *testing.T) {
 		if landed != 1 {
 			t.Errorf("%s: the attack landed %d times", k.Name, landed)
 		}
-		if last := k.Attack.Path[len(k.Attack.Path)-1].Forward; math.Abs(forward-last) > 1e-9 {
+		last := 0.0
+		if p := k.Attack.Path; len(p) > 0 {
+			last = p[len(p)-1].Forward
+		}
+		if math.Abs(forward-last) > 1e-9 {
 			t.Errorf("%s: it went %.2f blocks forwards, and its path goes %.2f", k.Name, forward, last)
 		}
 		if act, _, _ := a.Attacking(); act != nil || a.Shift() != 0 || a.Squash() != 1 {

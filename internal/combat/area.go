@@ -2,11 +2,20 @@ package combat
 
 import "math"
 
-// The forms of an Area. They are the same numbers as proto.Circle and
-// proto.Strip, so a server and a game can pass them on as they are.
+// The forms of an Area. They are the same numbers as proto.Circle,
+// proto.Strip, proto.Sector and proto.Ring, so a server and a game can
+// pass them on as they are. They are four of the five shapes the
+// skill-shot rules allow (docs/design.md, rule 2); the fifth, a
+// projectile, is a shot, not an area.
 const (
 	Circle = 0 // a disc of Radius around At
 	Strip  = 1 // a rectangle from At, Length along Facing and Width across
+	// Sector is a fan (a cone on the ground) from At, Radius long, Arc
+	// radians wide, its middle along Facing (#325).
+	Sector = 2
+	// Ring is a donut round At: from Inner out to Radius, with a safe
+	// middle (#325).
+	Ring = 3
 )
 
 // Area is the ground a creature's attack covers: a circle, or a strip that
@@ -20,8 +29,11 @@ type Area struct {
 	Length float64    // of a strip, along Facing
 	Width  float64    // of a strip, across Facing: half of it to each side
 	// Facing is the way a strip runs, as a yaw: 0 is +X, and it grows
-	// towards +Z, as the yaw of a player's blow does (see Turn).
+	// towards +Z, as the yaw of a player's blow does (see Turn). A
+	// sector's middle points along it.
 	Facing float64
+	Arc    float64 // of a sector, its whole width, in radians: at most 2π
+	Inner  float64 // of a ring, the radius of its safe middle: below Radius
 }
 
 // Inside says whether a body is in the area. The body's feet are at pos and
@@ -43,8 +55,40 @@ func (a Area) Inside(pos [3]float64, girth float64) bool {
 		}
 		sin, cos := math.Sincos(a.Facing)
 		return offRect(dx*cos+dz*sin, -dx*sin+dz*cos, a.Length, a.Width) <= girth
+	case Ring:
+		if !(a.Inner >= 0 && a.Radius > a.Inner) || math.IsInf(a.Radius, 0) {
+			return false
+		}
+		d := math.Hypot(dx, dz)
+		// In when any part of the body is between the two circles.
+		return d <= a.Radius+girth && d >= a.Inner-girth
+	case Sector:
+		if !(a.Radius >= 0) || !(a.Arc > 0) || math.IsInf(a.Radius, 0) {
+			return false
+		}
+		return offSector(dx, dz, a.Facing, a.Radius, math.Min(a.Arc, 2*math.Pi)) <= girth
 	}
 	return false
+}
+
+// offSector gives how far a point, dx and dz from a sector's tip, is from
+// the sector: 0 for a point on it or in it. The sector is radius long and
+// arc radians wide about facing.
+func offSector(dx, dz, facing, radius, arc float64) float64 {
+	d := math.Hypot(dx, dz)
+	if d == 0 {
+		return 0
+	}
+	off := math.Remainder(math.Atan2(dz, dx)-facing, 2*math.Pi)
+	half := arc / 2
+	if math.Abs(off) <= half {
+		return math.Max(0, d-radius)
+	}
+	// Outside the angle: the nearest point is on the nearer straight edge.
+	edge := facing + math.Copysign(half, off)
+	ex, ez := math.Cos(edge), math.Sin(edge)
+	along := max(0, min(radius, dx*ex+dz*ez))
+	return math.Hypot(dx-ex*along, dz-ez*along)
 }
 
 // offRect gives how far a point is from a rectangle that runs from 0 to

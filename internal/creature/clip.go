@@ -134,12 +134,15 @@ func (k *Kind) move(m int) int {
 	return -1
 }
 
-// Area is the ground a clip's hit covers: a circle or a strip.
+// Area is the ground a clip's hit covers: a circle, a strip, a sector or
+// a ring.
 type Area struct {
-	Form   int     // combat.Circle or combat.Strip
-	Radius float64 // of a circle
+	Form   int     // combat.Circle, combat.Strip, combat.Sector or combat.Ring
+	Radius float64 // of a circle; a sector's reach; a ring's outer radius
 	Length float64 // of a strip, from the creature's middle
 	Width  float64 // of a strip, across
+	Arc    float64 // of a sector, in radians
+	Inner  float64 // of a ring, its safe middle's radius
 }
 
 // Clip is one of a creature's actions or looping stances.
@@ -280,6 +283,8 @@ type hitFile struct {
 	Radius *float64 `json:"radius,omitempty"`
 	Length *float64 `json:"length,omitempty"`
 	Width  *float64 `json:"width,omitempty"`
+	Arc    *float64 `json:"arc,omitempty"`   // a sector's, in degrees
+	Inner  *float64 `json:"inner,omitempty"` // a ring's safe middle
 }
 
 type keyFile struct {
@@ -414,9 +419,38 @@ func layerList(k *Kind) string {
 // readHit reads the ground a hit covers.
 func readHit(h *hitFile) (*Area, error) {
 	if h.Shape == nil {
-		return nil, errors.New("no shape: circle or strip")
+		return nil, errors.New("no shape: circle, strip, sector or ring")
+	}
+	if (h.Arc != nil) != (*h.Shape == "sector") || (h.Inner != nil) != (*h.Shape == "ring") {
+		return nil, errors.New("arc is a sector's only, and inner a ring's only")
 	}
 	switch *h.Shape {
+	case "sector":
+		if h.Length != nil || h.Width != nil {
+			return nil, errors.New("a sector has a radius and an arc")
+		}
+		r, err := sized("radius", h.Radius, 16)
+		if err != nil {
+			return nil, err
+		}
+		// The skill-shot rules' size floor: a sector is at least 25°.
+		if !(*h.Arc >= 25 && *h.Arc <= 360) {
+			return nil, fmt.Errorf("arc is %v: from 25 to 360 degrees", *h.Arc)
+		}
+		return &Area{Form: combat.Sector, Radius: r, Arc: *h.Arc * math.Pi / 180}, nil
+	case "ring":
+		if h.Length != nil || h.Width != nil {
+			return nil, errors.New("a ring has a radius and an inner radius")
+		}
+		r, err := sized("radius", h.Radius, 16)
+		if err != nil {
+			return nil, err
+		}
+		in, err := sized("inner", h.Inner, 16)
+		if err == nil && !(in+1 <= r) {
+			err = fmt.Errorf("inner is %v: at least a block inside the radius, %v", in, r)
+		}
+		return &Area{Form: combat.Ring, Radius: r, Inner: in}, err
 	case "circle":
 		if h.Length != nil || h.Width != nil {
 			return nil, errors.New("a circle has a radius only")
@@ -434,7 +468,7 @@ func readHit(h *hitFile) (*Area, error) {
 		w, err := sized("width", h.Width, 16)
 		return &Area{Form: combat.Strip, Length: l, Width: w}, err
 	}
-	return nil, fmt.Errorf("shape %q: circle or strip", *h.Shape)
+	return nil, fmt.Errorf("shape %q: circle, strip, sector or ring", *h.Shape)
 }
 
 // readKeys reads a clip's keys. length is where the last key must be, or
@@ -662,9 +696,14 @@ func (k *Kind) WriteClip(c *Clip) []byte {
 		fmt.Fprintf(&b, "  \"phases\": {\n    \"windup_ms\": %s,\n    \"strike_ms\": %s,\n    \"recover_ms\": %s\n  },\n", num(c.ms[0]), num(c.ms[1]), num(c.ms[2]))
 		fmt.Fprintf(&b, "  \"hit_ms\": %s,\n", ms(c.Hit))
 		if a := c.Area; a != nil {
-			if a.Form == combat.Circle {
+			switch a.Form {
+			case combat.Circle:
 				fmt.Fprintf(&b, "  \"hit\": {\n    \"shape\": \"circle\",\n    \"radius\": %s\n  },\n", num(a.Radius))
-			} else {
+			case combat.Sector:
+				fmt.Fprintf(&b, "  \"hit\": {\n    \"shape\": \"sector\",\n    \"radius\": %s,\n    \"arc\": %s\n  },\n", num(a.Radius), num(math.Round(a.Arc*180/math.Pi*1e6)/1e6))
+			case combat.Ring:
+				fmt.Fprintf(&b, "  \"hit\": {\n    \"shape\": \"ring\",\n    \"radius\": %s,\n    \"inner\": %s\n  },\n", num(a.Radius), num(a.Inner))
+			default:
 				fmt.Fprintf(&b, "  \"hit\": {\n    \"shape\": \"strip\",\n    \"length\": %s,\n    \"width\": %s\n  },\n", num(a.Length), num(a.Width))
 			}
 		}

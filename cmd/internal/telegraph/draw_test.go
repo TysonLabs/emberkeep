@@ -99,6 +99,20 @@ func expect(ground pixel, layers ...rl.Color) pixel {
 	return px
 }
 
+// washAt gives the wash at a point: stronger on a stripe.
+func washAt(p pt, flash bool) rl.Color {
+	share := washShare
+	switch {
+	case striped(p) && flash:
+		share = stripeFlashShare
+	case striped(p):
+		share = stripeShare
+	case flash:
+		share = washFlashShare
+	}
+	return mix(Ember, Ember, 0, share)
+}
+
 // Where shapes overlap, the wash and the fill take the highest opacity, not
 // the sum: the overlap looks the same as either shape alone.
 func TestOverlapsTakeTheHighestOpacity(t *testing.T) {
@@ -111,7 +125,7 @@ func TestOverlapsTakeTheHighestOpacity(t *testing.T) {
 	if !samePixel(alone, both) {
 		t.Errorf("the overlap is %v, one shape alone %v: the opacities added up", both, alone)
 	}
-	want := expect(sand, mix(Ember, Ember, 0, washShare), mix(Ember, Ember, 0, fillShare))
+	want := expect(sand, washAt(mid, false), mix(Ember, Ember, 0, fillShare))
 	if !samePixel(alone, want) {
 		t.Errorf("a half-full fill over sand is %v, want %v", alone, want)
 	}
@@ -135,7 +149,7 @@ func TestAFlashWinsTheOverlap(t *testing.T) {
 	at := pt{0, 0}
 	for _, order := range [][]Telegraph{{calm, hot}, {hot, calm}} {
 		got := render(order, now, at, sand)
-		want := expect(sand, mix(Ember, Ember, 0, washFlashShare), mix(Hot, Hot, 0, fillFlashShare))
+		want := expect(sand, washAt(at, true), mix(Hot, Hot, 0, fillFlashShare))
 		if !samePixel(got, want) {
 			t.Errorf("the overlap is %v, want the flash %v", got, want)
 		}
@@ -185,26 +199,26 @@ func TestOutlinesComeAfterAllFills(t *testing.T) {
 // full width; only the circle has a pale leading edge.
 func TestTheFillGrowsFromItsOrigin(t *testing.T) {
 	circle := Telegraph{Shape: Shape{Form: Circle, Radius: 1.5}, Start: 0, WindUp: 1}
-	washed := expect(sand, mix(Ember, Ember, 0, washShare))
-	filled := expect(sand, mix(Ember, Ember, 0, washShare), mix(Ember, Ember, 0, fillShare))
-	if got := render([]Telegraph{circle}, 0.5, pt{0.5, 0}, sand); !samePixel(got, filled) {
-		t.Errorf("inside half a circle's fill: %v", got)
+	washed := func(p pt) pixel { return expect(sand, washAt(p, false)) }
+	filled := func(p pt) pixel { return expect(sand, washAt(p, false), mix(Ember, Ember, 0, fillShare)) }
+	if p := (pt{0.5, 0}); !samePixel(render([]Telegraph{circle}, 0.5, p, sand), filled(p)) {
+		t.Errorf("inside half a circle's fill: %v", render([]Telegraph{circle}, 0.5, p, sand))
 	}
-	if got := render([]Telegraph{circle}, 0.5, pt{1.1, 0}, sand); !samePixel(got, washed) {
-		t.Errorf("outside half a circle's fill: %v", got)
+	if p := (pt{1.1, 0}); !samePixel(render([]Telegraph{circle}, 0.5, p, sand), washed(p)) {
+		t.Errorf("outside half a circle's fill: %v", render([]Telegraph{circle}, 0.5, p, sand))
 	}
-	if got := render([]Telegraph{circle}, 0.5, pt{0, 0.75}, sand); samePixel(got, filled) || samePixel(got, washed) {
-		t.Errorf("the circle's leading edge does not show: %v", got)
+	if p := (pt{0, 0.75}); samePixel(render([]Telegraph{circle}, 0.5, p, sand), filled(p)) || samePixel(render([]Telegraph{circle}, 0.5, p, sand), washed(p)) {
+		t.Errorf("the circle's leading edge does not show")
 	}
 	rect := Telegraph{Shape: Shape{Form: Rect, Length: 6, Width: 1.5, Facing: math.Pi / 2}, Start: 0, WindUp: 1}
 	// Facing +Z: half full covers z from 0 to 3, at full width.
-	if got := render([]Telegraph{rect}, 0.5, pt{0.6, 2.9}, sand); !samePixel(got, filled) {
-		t.Errorf("inside half a rectangle's fill: %v", got)
+	if p := (pt{0.6, 2.9}); !samePixel(render([]Telegraph{rect}, 0.5, p, sand), filled(p)) {
+		t.Errorf("inside half a rectangle's fill: %v", render([]Telegraph{rect}, 0.5, p, sand))
 	}
-	if got := render([]Telegraph{rect}, 0.5, pt{0, 3.1}, sand); !samePixel(got, washed) {
-		t.Errorf("past half a rectangle's fill: %v", got)
+	if p := (pt{0, 3.1}); !samePixel(render([]Telegraph{rect}, 0.5, p, sand), washed(p)) {
+		t.Errorf("past half a rectangle's fill: %v", render([]Telegraph{rect}, 0.5, p, sand))
 	}
-	if _, _, ok := rect.lead(0.5); ok {
+	if _, _, _, ok := rect.lead(0.5); ok {
 		t.Error("a rectangle has a leading edge")
 	}
 }
@@ -263,5 +277,84 @@ func TestOffset(t *testing.T) {
 func TestNothingToDraw(t *testing.T) {
 	if p := plan([]Telegraph{{Start: 5, WindUp: 1}}, 1); p != nil {
 		t.Errorf("before the wind-up: %d passes", len(p))
+	}
+}
+
+// The wash has stripes, the enemy's mark (skill-shot rule 5): a point on
+// one is a stronger ember than a point beside it, and the stripes are cut
+// to the shape.
+func TestTheWashHasStripes(t *testing.T) {
+	circle := Telegraph{Shape: Shape{Form: Circle, Radius: 3}, Start: 0, WindUp: 1}
+	// Along the slant, a stripe's middle and the middle of the gap after
+	// it, away from the middle and its leading edge.
+	u := 2*StripeEvery + StripeWidth/2
+	on := pt{u / math.Sqrt2, u / math.Sqrt2}
+	u += StripeEvery / 2
+	off := pt{u / math.Sqrt2, u / math.Sqrt2}
+	if !striped(on) || striped(off) {
+		t.Fatalf("on %v off %v", striped(on), striped(off))
+	}
+	a, b := render([]Telegraph{circle}, 0.01, on, sand), render([]Telegraph{circle}, 0.01, off, sand)
+	if samePixel(a, b) || !samePixel(a, expect(sand, mix(Ember, Ember, 0, stripeShare))) {
+		t.Errorf("a stripe is %v, the gap %v", a, b)
+	}
+	for _, st := range stripes(circle.outline()) {
+		for _, p := range st {
+			if math.Hypot(p[0], p[1]) > 3+1e-9 {
+				t.Fatalf("a stripe reaches %v, outside the circle", p)
+			}
+		}
+	}
+	if got := render([]Telegraph{circle}, 0.01, pt{3.3, 0.5}, sand); !samePixel(got, sand) {
+		t.Errorf("a stripe shows outside the shape: %v", got)
+	}
+}
+
+// A fan fills from its point outward and is safe behind it; a ring fills
+// from its inside edge outward and is safe in its middle (#325).
+func TestAFanAndARing(t *testing.T) {
+	fan := Telegraph{Shape: Shape{Form: Sector, Radius: 4, Arc: math.Pi / 2}, Start: 0, WindUp: 1}
+	if !fan.Contains(3, 0.5) || fan.Contains(-1, 0) || fan.Contains(2, 2.5) {
+		t.Error("the fan covers the wrong ground")
+	}
+	filled := func(p pt) pixel { return expect(sand, washAt(p, false), mix(Ember, Ember, 0, fillShare)) }
+	if p := (pt{1, 0.1}); !samePixel(render([]Telegraph{fan}, 0.5, p, sand), filled(p)) {
+		t.Error("the fan's half fill is not at its point")
+	}
+	if p := (pt{3, 0.1}); samePixel(render([]Telegraph{fan}, 0.5, p, sand), filled(p)) {
+		t.Error("the fan's fill reached its arc at half")
+	}
+	if got := render([]Telegraph{fan}, 0.5, pt{-1, 0}, sand); !samePixel(got, sand) {
+		t.Errorf("behind the fan is %v", got)
+	}
+	ring := Telegraph{Shape: Shape{Form: Ring, Radius: 4, Inner: 2}, Start: 0, WindUp: 1}
+	if got := render([]Telegraph{ring}, 0.5, pt{0.5, 0.5}, sand); !samePixel(got, sand) {
+		t.Errorf("the ring's middle is %v", got)
+	}
+	if p := (pt{0, 2.5}); !samePixel(render([]Telegraph{ring}, 0.5, p, sand), filled(p)) {
+		t.Error("the ring's fill does not start at its inside edge")
+	}
+	if p := (pt{0, 3.6}); samePixel(render([]Telegraph{ring}, 0.5, p, sand), filled(p)) {
+		t.Error("the ring's fill reached its outside at half")
+	}
+	// Both edges are lined: the ember line just inside each.
+	line := expect(sand, mix(Ember, Ember, 0, edgeShare))
+	for _, r := range []float64{2 - 0.02, 4 + 0.02} {
+		p := pt{r * math.Cos(0.3), r * math.Sin(0.3)}
+		if got := render([]Telegraph{ring}, 0.5, p, sand); !samePixel(got, line) {
+			t.Errorf("the ring's edge at %v is %v", p, got)
+		}
+	}
+	for _, k := range ring.spikes() {
+		tip := k.corners()[2]
+		if r := math.Hypot(tip[0], tip[1]); r < 2 || r > 4 {
+			t.Errorf("a ring's spike points out of it, to %v", r)
+		}
+	}
+	for _, k := range fan.spikes() {
+		tip := k.corners()[2]
+		if !fan.Contains(tip[0], tip[1]) {
+			t.Errorf("a fan's spike points out of it, to %v", tip)
+		}
 	}
 }

@@ -132,6 +132,9 @@ const (
 	tDungeonHaul  = 86
 	tDeeds        = 87
 	tProp         = 88
+	// The end dungeon (#325).
+	tBoss          = 89
+	tUpgradeHearth = 90
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -341,6 +344,11 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.Prop:
 		dst = u(u(append(dst, tProp), zig(m.ID)), zig(m.Kind))
 		return u(reals(dst, m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw), zig(m.State)), nil
+	case proto.Boss:
+		dst = u(u(u(u(append(dst, tBoss), zig(m.ID)), zig(m.Kind)), zig(m.Phase)), zig(m.Health))
+		return reals(dst, m.Weak[0], m.Weak[1], m.Mend[0], m.Mend[1], m.MendAt[0], m.MendAt[1], m.MendAt[2], m.MendRadius), nil
+	case proto.UpgradeHearth:
+		return append(dst, tUpgradeHearth), nil
 	case proto.Roll:
 		return append(dst, tRoll), nil
 	case proto.EditStep:
@@ -382,7 +390,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return append(reals(u(append(dst, tVanished), zig(m.ID)), m.At), flag(m.Fade)), nil
 	case proto.WindUp:
 		dst = u(u(u(append(dst, tWindUp), zig(m.ID)), zig(m.Attack)), zig(m.Form))
-		return reals(dst, m.At[0], m.At[1], m.At[2], m.Facing, m.Radius, m.Length, m.Width, m.Start, m.WindUp), nil
+		return reals(dst, m.At[0], m.At[1], m.At[2], m.Facing, m.Radius, m.Length, m.Width, m.Start, m.WindUp, m.Arc, m.Inner, m.Lob), nil
 	case proto.Landed:
 		return reals(u(append(dst, tLanded), zig(m.ID)), m.At), nil
 	case proto.Opened:
@@ -719,6 +727,11 @@ func Parse(b []byte) (any, error) {
 		m = proto.Deeds{Deeds: d}
 	case tProp:
 		m = proto.Prop{ID: r.int(), Kind: r.int(), Pos: r.place(), Yaw: r.real(), State: r.int()}
+	case tBoss:
+		m = proto.Boss{ID: r.int(), Kind: r.int(), Phase: r.int(), Health: r.int(),
+			Weak: [2]float64{r.real(), r.real()}, Mend: [2]float64{r.real(), r.real()}, MendAt: r.place(), MendRadius: r.real()}
+	case tUpgradeHearth:
+		m = proto.UpgradeHearth{}
 	case tRoll:
 		m = proto.Roll{}
 	case tEditStep:
@@ -757,7 +770,8 @@ func Parse(b []byte) (any, error) {
 		m = proto.Vanished{ID: r.int(), At: r.real(), Fade: r.flag()}
 	case tWindUp:
 		m = proto.WindUp{ID: r.int(), Attack: r.int(), Form: r.int(), At: r.place(), Facing: r.real(),
-			Radius: r.real(), Length: r.real(), Width: r.real(), Start: r.real(), WindUp: r.real()}
+			Radius: r.real(), Length: r.real(), Width: r.real(), Start: r.real(), WindUp: r.real(),
+			Arc: r.real(), Inner: r.real(), Lob: r.real()}
 	case tLanded:
 		m = proto.Landed{ID: r.int(), At: r.real()}
 	case tOpened:

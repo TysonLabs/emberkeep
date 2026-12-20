@@ -21,10 +21,14 @@ func TestTheAttacksAreWhole(t *testing.T) {
 		}
 		ids[a.ID] = true
 	}
-	if SeedlingHop.ID != proto.SeedlingHop || EmberLunge.ID != proto.EmberLunge || BrambleRoll.ID != proto.BrambleRoll {
+	if SeedlingHop.ID != proto.SeedlingHop || EmberLunge.ID != proto.EmberLunge || BrambleRoll.ID != proto.BrambleRoll ||
+		MudLob.ID != proto.MudLob || ThornLob.ID != proto.ThornLob || Splash.ID != proto.Splash || ThornRing.ID != proto.ThornRing ||
+		RootSweep.ID != proto.RootSweep || RootSlam.ID != proto.RootSlam || ElementalSlam.ID != proto.ElementalSlam ||
+		ElementalSweep.ID != proto.ElementalSweep || ThornWalls.ID != proto.ThornWalls || BloomBlast.ID != proto.BloomBlast ||
+		FallingPetals.ID != proto.FallingPetals {
 		t.Error("the attacks' numbers are not the protocol's")
 	}
-	if AttackNumbered(0) != nil || AttackNumbered(4) != nil {
+	if AttackNumbered(0) != nil || AttackNumbered(len(Attacks)+1) != nil {
 		t.Error("an attack has a number that is none")
 	}
 }
@@ -41,6 +45,13 @@ func TestTheAttacksTimes(t *testing.T) {
 		{SeedlingHop, combat.Circle, 1.5, 0, 0, 5, 8, 1.0, 0.6, 2.3, 2.7, 2.0, 3},
 		{EmberLunge, combat.Strip, 0, 6, 1.5, 6, 12, 0.8, 0.55, 2.2, 2.6, 2.5, 4.5},
 		{BrambleRoll, combat.Strip, 0, 8, 2, 8, 12, 1.0, 0.6, 3.0, 3.5, 3.0, 8},
+		// #325: the spring tier's wind-ups are at least 600 ms (rule 5).
+		{MudLob, combat.Circle, 1.5, 0, 0, 9, 8, 0.6, 0, 1.1, 1.5, 2.5, 0},
+		{ThornLob, combat.Circle, 1.5, 0, 0, 10, 10, 0.6, 0, 1.1, 1.5, 2.2, 0},
+		{Splash, combat.Circle, 1.8, 0, 0, 10, 12, 0.9, 0, 1.6, 2.1, 2.5, 0},
+		{ThornRing, combat.Ring, 6, 0, 0, 5.5, 14, 1.0, 0, 1.8, 2.3, 2.0, 0},
+		{RootSweep, combat.Sector, 7, 0, 0, 6.5, 14, 1.2, 0, 1.9, 2.4, 2.0, 0},
+		{ElementalSlam, combat.Circle, 2.2, 0, 0, 40, 14, 1.2, 0, 2.0, 2.6, 0, 0},
 	} {
 		a := c.a
 		if a.Form != c.form || a.Radius != c.radius || a.Length != c.length || a.Width != c.width {

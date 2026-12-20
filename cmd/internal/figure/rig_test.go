@@ -115,13 +115,21 @@ func TestEveryCreatureIsSculpted(t *testing.T) {
 		}
 		// Its head is ahead of its body, or with no head its right foot is
 		// to its right. Turned to face +Z, it is turned with it.
+		// A creature with neither (#325: the Old Rootmother) has its right
+		// arm to its right; the seedling, a sprout, has no way it faces.
 		probe := "head"
 		if k.Head < 0 {
 			probe = "foot_r"
+			if _, ok := f.Where(probe); !ok {
+				probe = "arm_r"
+			}
+		}
+		if k.Folder == "seedling" {
+			continue
 		}
 		at, ok := f.Where(probe)
 		d := [3]float64{at[0] - body[0], at[1] - body[1], at[2] - body[2]}
-		if !ok || (probe == "head" && !(d[0] > 0.5 && math.Abs(d[2]) < 1e-9)) || (probe == "foot_r" && !(d[2] > 0.1)) {
+		if !ok || (probe == "head" && !(d[0] > 0.5 && math.Abs(d[2]) < 1e-9)) || (probe != "head" && !(d[2] > 0.1)) {
 			t.Fatalf("%s: body at %v, %s at %v", k.Name, body, probe, at)
 		}
 		f.Yaw = math.Pi / 2

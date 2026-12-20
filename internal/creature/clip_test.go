@@ -155,6 +155,9 @@ func TestAnAttackLinkErrorNamesTheClipFile(t *testing.T) {
 func TestTheHitKeyIsTheClips(t *testing.T) {
 	for _, k := range Kinds {
 		c, a := k.AttackClip, k.Attack
+		if a == nil {
+			continue // a creature whose attacks are not played from one clip (#325)
+		}
 		hit := -1
 		for i, key := range c.Keys {
 			if key.At == a.WindUp {
@@ -181,9 +184,11 @@ func TestTheHitKeyIsTheClips(t *testing.T) {
 				}
 			}
 		}
-		// The travel reaches 4 blocks at the hit, and a leap lands on the
-		// middle of its circle.
-		if f := a.Forward(a.WindUp, 5); a.Leap && f != 5 || !a.Leap && f != 4 {
+		// The travel reaches its end at the hit (the hound's 4 blocks of
+		// its 4.5, the Brambleback's 8), a leap lands on the middle of its
+		// circle, and the rest stand where they are.
+		want := map[string]float64{"Cinderhound": 4, "Brambleback": 8}[k.Name]
+		if f := a.Forward(a.WindUp, 5); a.Leap && f != 5 || !a.Leap && f != want {
 			t.Errorf("%s at the hit is %v blocks along", k.Name, f)
 		}
 	}

@@ -1,0 +1,55 @@
+{
+  "$schema_version": 1,
+  "action": "splash",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 900,
+    "strike_ms": 700,
+    "recover_ms": 500
+  },
+  "hit_ms": 900,
+  "hit": {
+    "shape": "circle",
+    "radius": 1.8
+  },
+  "keys": [
+    {
+      "ms": 0,
+      "name": "rest",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 600,
+      "name": "lifts the can high",
+      "ease": "in",
+      "joints": {
+        "body.pitch": 10,
+        "head.pitch": 15,
+        "can.pitch": 110
+      }
+    },
+    {
+      "ms": 900,
+      "name": "tips it: splash",
+      "ease": "out",
+      "joints": {
+        "body.pitch": -8,
+        "can.pitch": 40
+      }
+    },
+    {
+      "ms": 1300,
+      "name": "holds",
+      "ease": "in-out",
+      "joints": {
+        "can.pitch": 60
+      }
+    },
+    {
+      "ms": 2100,
+      "name": "rest",
+      "joints": {}
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import (
 )
 
 func TestAreaFormsAreTheProtocols(t *testing.T) {
-	if Circle != proto.Circle || Strip != proto.Strip {
+	if Circle != proto.Circle || Strip != proto.Strip || Sector != proto.Sector || Ring != proto.Ring {
 		t.Errorf("forms %d and %d, and the protocol's %d and %d", Circle, Strip, proto.Circle, proto.Strip)
 	}
 }
@@ -116,5 +116,57 @@ func TestAnAreaThatIsNotOneHoldsNothing(t *testing.T) {
 	}
 	if (Area{Form: Circle, At: [3]float64{nan, 0, 0}, Radius: 2}).Inside([3]float64{0, nan, 0}, 0) {
 		t.Error("a body at no height is in")
+	}
+}
+
+func TestASectorIsAFanAlongItsFacing(t *testing.T) {
+	at := [3]float64{100, 8, 100}
+	a := Area{Form: Sector, At: at, Radius: 6, Arc: math.Pi / 2} // 90°, facing +X
+	for _, c := range []struct {
+		dx, dz, girth float64
+		in            bool
+	}{
+		{3, 0, 0, true},
+		{5.9, 0, 0, true},
+		{6.2, 0, 0, false},
+		{6.2, 0, 0.3, true},
+		{3, 2.9, 0, true},    // inside the 45° edge
+		{3, 3.2, 0, false},   // just past it
+		{3, 3.2, 0.3, true},  // its side touches the edge
+		{-1, 0, 0, false},    // behind the tip: the safe side
+		{-1, 0, 1.1, true},   // a body that reaches the tip
+		{0, 4, 0, false},     // beside it
+		{4.3, 4.3, 0, false}, // on the edge's line, but past the reach
+	} {
+		if got := a.Inside([3]float64{at[0] + c.dx, at[1], at[2] + c.dz}, c.girth); got != c.in {
+			t.Errorf("%v, %v with girth %v: in is %v", c.dx, c.dz, c.girth, got)
+		}
+	}
+	if (Area{Form: Sector, At: at, Radius: 6}).Inside(at, 0) {
+		t.Error("a sector with no arc holds something")
+	}
+}
+
+func TestARingHasASafeMiddle(t *testing.T) {
+	at := [3]float64{100, 8, 100}
+	a := Area{Form: Ring, At: at, Radius: 6, Inner: 2.5}
+	for _, c := range []struct {
+		d, girth float64
+		in       bool
+	}{
+		{0, 0, false}, // the safe middle
+		{1.5, 0.3, false},
+		{2.4, 0, false},
+		{2.4, 0.3, true}, // its side touches the inner edge
+		{4, 0, true},
+		{6, 0, true},
+		{6.4, 0.3, false}, // outside: also safe
+	} {
+		if got := a.Inside([3]float64{at[0], at[1], at[2] + c.d}, c.girth); got != c.in {
+			t.Errorf("%v from the middle with girth %v: in is %v", c.d, c.girth, got)
+		}
+	}
+	if (Area{Form: Ring, At: at, Radius: 2, Inner: 3}).Inside([3]float64{at[0] + 2.5, at[1], at[2]}, 0) {
+		t.Error("a ring inside out holds something")
 	}
 }

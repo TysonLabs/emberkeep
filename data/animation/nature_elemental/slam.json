@@ -1,0 +1,61 @@
+{
+  "$schema_version": 1,
+  "action": "slam",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 1200,
+    "strike_ms": 800,
+    "recover_ms": 600
+  },
+  "hit_ms": 1200,
+  "hit": {
+    "shape": "circle",
+    "radius": 2.2
+  },
+  "keys": [
+    {
+      "ms": 0,
+      "name": "rest, hugging the ember",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 700,
+      "name": "lifts its root arms, grumpy",
+      "ease": "in",
+      "joints": {
+        "body.pitch": 12,
+        "head.pitch": 15,
+        "arm_r.pitch": 100,
+        "arm_l.pitch": 100
+      }
+    },
+    {
+      "ms": 1200,
+      "name": "brings them down",
+      "ease": "out",
+      "joints": {
+        "root.squash": 0.95,
+        "body.pitch": -15,
+        "head.pitch": -10,
+        "arm_r.pitch": -40,
+        "arm_l.pitch": -40
+      }
+    },
+    {
+      "ms": 1600,
+      "name": "holds",
+      "ease": "in-out",
+      "joints": {
+        "root.squash": 1,
+        "arm_r.pitch": -20,
+        "arm_l.pitch": -20
+      }
+    },
+    {
+      "ms": 2600,
+      "name": "back to hugging the ember",
+      "joints": {}
+    }
+  ]
+}

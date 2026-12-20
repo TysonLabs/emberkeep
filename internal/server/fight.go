@@ -6,6 +6,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -170,6 +171,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 		b.point = point
 	}
 	p.blows = append(p.blows, b)
+	s.delveStrike(p, w.Kind, w.Kind == progress.SwordShield && r.Skill != 0 && skill.Act == pose.Slam) // #325's challenges
 	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, At: r.At, Seed: r.Seed, Family: b.family, Point: b.point})
 }
 
@@ -190,7 +192,10 @@ func hitIn(r proto.Strike, w *combat.Weapon, skill *combat.Skill, f *fluidity.Fl
 // roll is a player's dodge roll starting (#202). It cancels every blow of
 // the player whose hit has not landed. A blow that has landed is not
 // undone.
-func (s *Server) roll(p *player) { s.dropBlows(p) }
+func (s *Server) roll(p *player) {
+	s.dropBlows(p)
+	s.delveRoll(p) // Brave and bold (#325)
+}
 
 // dropBlows gives up every blow of a player whose hit has not landed: a
 // dodge roll (#202), putting the weapon away, or going down in Sparring

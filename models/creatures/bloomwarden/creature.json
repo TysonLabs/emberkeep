@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "name": "Bloomwarden",
+  "note": "a tall bud knight of the Overgrown Glasshouse, in a ring of petals",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": ["#f0e6c4"],
+  "size": {"long": 2.1, "tall": 2.8, "wide": 2.1, "stand": 0.0625},
+  "stars": {"forward": 0, "up": 3.2},
+  "bones": [
+    {"name": "root", "turns": {"pitch": [-30, 30], "roll": [-30, 30]}},
+    {"name": "body", "parent": "root", "part": "body.vox", "joint": [9, 9, 1], "turns": {"pitch": [-20, 20], "yaw": [-30, 30]}},
+    {"name": "head", "parent": "body", "at": [9, 28, 0], "part": "head.vox", "joint": [6, 7, 2], "turns": {"pitch": [-30, 30], "yaw": [-40, 40]}},
+    {"name": "petals", "parent": "body", "at": [0, 12, 0], "part": "petals.vox", "joint": [15, 16, 1], "turns": {"yaw": "spin", "pitch": [-30, 30]}}
+  ],
+  "gait": {"trot": 2.5, "stride": 0.8, "legs": []}
+}

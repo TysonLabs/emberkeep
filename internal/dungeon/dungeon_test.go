@@ -33,8 +33,43 @@ func TestTheBuiltInDungeonsRead(t *testing.T) {
 	if tier.Dungeons[0].Levels != [2]int{1, 3} || tier.Dungeons[2].Levels != [2]int{6, 9} {
 		t.Errorf("levels %v and %v", tier.Dungeons[0].Levels, tier.Dungeons[2].Levels)
 	}
-	if tier.End.Name != "Elemental's Garden" || tier.End.Locked != "Clear each Spring dungeon once to open!" {
-		t.Errorf("end %+v", tier.End)
+	e := &tier.End
+	if e.Name != "Elemental's Garden" || e.Locked != "Clear each Spring dungeon once to open!" ||
+		e.Line != "A wild garden grown around a lost ember. The Nature Elemental is waiting!" {
+		t.Errorf("end %q %q %q", e.Name, e.Line, e.Locked)
+	}
+	// #325: 2 to 3 garden rooms, then the boss's arena; its boss in three
+	// phases; the party hook for #326.
+	if n := len(e.Rooms); n < 3 || n > 4 || e.Look != Garden || e.Rooms[n-1].Foes[0].Kind != NatureElemental {
+		t.Errorf("the end has %d rooms, look %q", n, e.Look)
+	}
+	if tier.Any(e.ID) != &e.Dungeon || !tier.IsEnd(tier.Any(e.ID)) || tier.IsEnd(tier.Any("glasshouse")) || tier.Any("nowhere") != nil {
+		t.Error("Any and IsEnd do not find the end")
+	}
+	if e.Party(1) != 1 || e.Party(0) != 1 || !(e.Party(4) > e.Party(2)) || e.Party(9) != e.Party(4) {
+		t.Errorf("party health %v", e.PartyHealth)
+	}
+	// Each solo dungeon's last room has its mini-boss, and the Spring
+	// enemies' three kinds are used: swarm, bruiser and lobber.
+	used := map[string]bool{}
+	for i, boss := range []string{DrownedGardener, Bloomwarden, OldRootmother} {
+		d := tier.Dungeons[i]
+		last := d.Rooms[len(d.Rooms)-1]
+		if last.Foes[0].Kind != boss || last.Foes[0].Drops() != LootBoss {
+			t.Errorf("%s ends with %+v", d.ID, last.Foes[0])
+		}
+	}
+	for _, d := range append(slices.Clone(tier.Dungeons), &e.Dungeon) {
+		for _, r := range d.Rooms {
+			for _, f := range r.Foes {
+				used[f.Kind] = true
+			}
+		}
+	}
+	for _, k := range []string{Sproutling, Brambleback, MireNewt, BloomSpitter} {
+		if !used[k] {
+			t.Errorf("no dungeon has a %s", k)
+		}
 	}
 	hooks := map[string]string{}
 	for _, d := range tier.Dungeons {
@@ -64,6 +99,12 @@ func mutate(t *testing.T, change func(f map[string]any)) error {
 
 func first(f map[string]any) map[string]any { return f["dungeons"].([]any)[0].(map[string]any) }
 
+func end(f map[string]any) map[string]any { return f["end"].(map[string]any) }
+
+func pattern(f map[string]any, name string) map[string]any {
+	return end(f)["boss"].(map[string]any)["attacks"].(map[string]any)[name].(map[string]any)
+}
+
 func room(f map[string]any, i int) map[string]any {
 	return first(f)["rooms"].([]any)[i].(map[string]any)
 }
@@ -82,14 +123,45 @@ func TestABadFileIsRefused(t *testing.T) {
 		"a chest in the first room": func(f map[string]any) { room(f, 0)["chest"] = true },
 		"no chest":                  func(f map[string]any) { delete(room(f, 3), "chest") },
 		"a tiny room":               func(f map[string]any) { room(f, 1)["width"] = 6 },
-		"a kind with no model":      func(f map[string]any) { room(f, 0)["foes"].([]any)[0].(map[string]any)["kind"] = "brambleback" },
-		"too many foes":             func(f map[string]any) { room(f, 0)["foes"].([]any)[0].(map[string]any)["count"] = 11 },
-		"a loot that is none":       func(f map[string]any) { room(f, 0)["foes"].([]any)[0].(map[string]any)["loot"] = "gold" },
-		"a look that is none":       func(f map[string]any) { first(f)["look"] = "castle" },
-		"a hook without its look":   func(f map[string]any) { first(f)["challenge"] = Glass; delete(first(f), "flood_seconds") },
-		"a flood with no time":      func(f map[string]any) { delete(first(f), "flood_seconds") },
-		"levels upside down":        func(f map[string]any) { first(f)["levels"] = []any{3, 1} },
-		"a level past the cap":      func(f map[string]any) { first(f)["levels"] = []any{1, 11} },
+		"a kind that is none":       func(f map[string]any) { room(f, 0)["foes"].([]any)[0].(map[string]any)["kind"] = "dragon" },
+		// #325: the boss is only in the end's arena, a mini-boss is one in
+		// a last room, and the boss's and enemies' numbers keep the rules.
+		"the boss in a solo dungeon": func(f map[string]any) { room(f, 3)["foes"].([]any)[1].(map[string]any)["kind"] = NatureElemental },
+		"a mini-boss in a first room": func(f map[string]any) {
+			room(f, 0)["foes"].([]any)[0].(map[string]any)["kind"] = DrownedGardener
+		},
+		"two mini-bosses": func(f map[string]any) { room(f, 3)["foes"].([]any)[0].(map[string]any)["count"] = 2 },
+		"an arena with no boss": func(f map[string]any) {
+			rooms := end(f)["rooms"].([]any)
+			rooms[len(rooms)-1].(map[string]any)["foes"].([]any)[0].(map[string]any)["kind"] = Sproutling
+		},
+		"a boss outside its arena": func(f map[string]any) {
+			end(f)["rooms"].([]any)[0].(map[string]any)["foes"].([]any)[0].(map[string]any)["kind"] = NatureElemental
+		},
+		"an end that is not a garden": func(f map[string]any) { end(f)["look"] = Hollow },
+		"a quick wind-up": func(f map[string]any) {
+			pattern(f, PatternSlam)["windup"] = 0.5
+		},
+		"a thin fan":      func(f map[string]any) { pattern(f, PatternSweep)["arc"] = 20 },
+		"a gap too small": func(f map[string]any) { pattern(f, PatternWalls)["gap"] = 2 },
+		"a pattern left out": func(f map[string]any) {
+			delete(end(f)["boss"].(map[string]any)["attacks"].(map[string]any), PatternBlast)
+		},
+		"phases upside down": func(f map[string]any) { end(f)["boss"].(map[string]any)["phases"] = []any{0.33, 0.66} },
+		"a party weaker than one": func(f map[string]any) {
+			end(f)["party_health"] = []any{1, 0.8, 2, 3}
+		},
+		"an enemy with no numbers": func(f map[string]any) { delete(f["enemies"].(map[string]any), MireNewt) },
+		"numbers for no enemy": func(f map[string]any) {
+			f["enemies"].(map[string]any)["dragon"] = f["enemies"].(map[string]any)[Sproutling]
+		},
+		"too many foes":           func(f map[string]any) { room(f, 0)["foes"].([]any)[0].(map[string]any)["count"] = 11 },
+		"a loot that is none":     func(f map[string]any) { room(f, 0)["foes"].([]any)[0].(map[string]any)["loot"] = "gold" },
+		"a look that is none":     func(f map[string]any) { first(f)["look"] = "castle" },
+		"a hook without its look": func(f map[string]any) { first(f)["challenge"] = Glass; delete(first(f), "flood_seconds") },
+		"a flood with no time":    func(f map[string]any) { delete(first(f), "flood_seconds") },
+		"levels upside down":      func(f map[string]any) { first(f)["levels"] = []any{3, 1} },
+		"a level past the cap":    func(f map[string]any) { first(f)["levels"] = []any{1, 11} },
 		"two of one id": func(f map[string]any) {
 			f["dungeons"].([]any)[1].(map[string]any)["id"] = "root_cellar"
 		},
@@ -109,7 +181,7 @@ func TestABadFileIsRefused(t *testing.T) {
 }
 
 func TestALayoutHasEveryRoomJoinedByDoors(t *testing.T) {
-	for _, d := range Built().Dungeons {
+	for _, d := range append(slices.Clone(Built().Dungeons), &Built().End.Dungeon) {
 		lay := Build(d, 7)
 		if len(lay.Rooms) != len(d.Rooms) {
 			t.Fatalf("%s: %d rooms laid, want %d", d.ID, len(lay.Rooms), len(d.Rooms))
@@ -288,5 +360,85 @@ func TestTheEndOpensWhenEachDungeonIsCleared(t *testing.T) {
 	}
 	if !tier.EndOpen(d) {
 		t.Error("not open with each cleared")
+	}
+}
+
+// The hearth's tier is kept (#325): form 2 records it, and a form 1
+// record, written before it, reads with the hearth at 0.
+func TestTheHearthIsKeptAndAnOldRecordReads(t *testing.T) {
+	var d Deeds
+	if d.SeasonDone() {
+		t.Fatal("a new keeper has done the season")
+	}
+	up, ok := d.Upgrade()
+	if !ok || up.Hearth != 1 || !up.SeasonDone() || d.Hearth != 0 {
+		t.Fatalf("upgraded %+v %v, from %+v", up, ok, d)
+	}
+	if _, again := up.Upgrade(); again {
+		t.Error("the hearth went past the Spring tier")
+	}
+	up, _ = up.Clear("glasshouse")
+	back, rest, err := ReadDeeds(up.Append(nil))
+	if err != nil || back.Hearth != 1 || !back.HasCleared("glasshouse") || len(rest) != 0 {
+		t.Fatalf("read back %+v: %v", back, err)
+	}
+	// A form 1 record: the form, one cleared dungeon, no challenges.
+	old := []byte{1, 1, 4, 'c', 'a', 'v', 'e', 0, 7}
+	back, rest, err = ReadDeeds(old)
+	if err != nil || back.Hearth != 0 || !back.HasCleared("cave") || !bytes.Equal(rest, []byte{7}) {
+		t.Errorf("a form 1 record: %+v rest %v: %v", back, rest, err)
+	}
+	// A hearth above the highest tier, and a form from later, are refused.
+	bad := Deeds{}.Append(nil)
+	bad[len(bad)-1] = MaxHearth + 1
+	if _, _, err := ReadDeeds(bad); !errors.Is(err, ErrRecord) {
+		t.Errorf("a hearth too high: %v", err)
+	}
+	if _, _, err := ReadDeeds([]byte{recordForm + 1, 0, 0, 0}); !errors.Is(err, ErrRecord) {
+		t.Errorf("a later form: %v", err)
+	}
+}
+
+// The end dungeon is a garden open to the sky, with blossom trees, and its
+// boss stands rooted in the far half of its arena, with room for its
+// seedlings round the middle (#325).
+func TestTheGardenHasItsArena(t *testing.T) {
+	e := &Built().End
+	lay := Build(&e.Dungeon, 3)
+	trees := 0
+	for _, p := range lay.Props {
+		if p.Kind == Tree {
+			trees++
+		}
+	}
+	if trees != 4*len(lay.Rooms) {
+		t.Errorf("%d blossom trees in %d rooms", trees, len(lay.Rooms))
+	}
+	for k, p := range lay.Rooms {
+		x, z := int(p.Lo[0])+3, int(p.Lo[1])+3
+		for y := Floor; y < Floor+WallTall+2; y++ {
+			if y >= Floor+WallTall && lay.World.At(x, y, z) != world.Air {
+				t.Errorf("room %d is roofed", k)
+			}
+		}
+	}
+	arena := lay.Rooms[len(lay.Rooms)-1]
+	boss := arena.Spots[0]
+	mid := (arena.Lo[1] + arena.Hi[1]) / 2
+	if len(arena.Spots) != 1 || boss[0] != MidX+0.5 || !(boss[2] > mid) || !arena.Inside(boss, 3) {
+		t.Errorf("the boss stands at %v in %v-%v", boss, arena.Lo, arena.Hi)
+	}
+	if len(arena.Grows) < e.Boss.Seedlings {
+		t.Fatalf("%d places for %d seedlings", len(arena.Grows), e.Boss.Seedlings)
+	}
+	for _, g := range arena.Grows {
+		if !arena.Inside(g, 2) || math.Hypot(g[0]-boss[0], g[2]-boss[2]) < 4 {
+			t.Errorf("a seedling at %v: outside, or under the boss at %v", g, boss)
+		}
+	}
+	for _, p := range lay.Rooms[:len(lay.Rooms)-1] {
+		if len(p.Grows) != 0 {
+			t.Error("seedlings outside the arena")
+		}
 	}
 }
