@@ -35,6 +35,10 @@ type Shot struct {
 	Width  float64 `json:"width_blocks"`
 	Assist float64 `json:"assist_deg"` // degrees in the file; radians once read
 	Burn   *Burn   `json:"burn,omitempty"`
+	// Pierce says it flies on through what it hits, hitting each enemy
+	// in its path once, until a solid block or its range (#343: the Ember
+	// Censer's Ember Wave).
+	Pierce bool `json:"pierce,omitempty"`
 	// Far is the share of harm Far Shot adds on the far half of the range
 	// (#322, Perked); never in the file.
 	Far float64 `json:"-"`
@@ -99,10 +103,10 @@ type weaponsFile struct {
 // the skill's, and a melee one's shape is its hit (#131 keeps shapes in
 // code).
 var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrust": pose.Thrust, "slash": pose.Slash,
-	"bow-shot": pose.BowShot, "volley": pose.Volley, "staff-bolt": pose.StaffBolt, "staff-cast": pose.StaffCast}
+	"bow-shot": pose.BowShot, "volley": pose.Volley, "staff-bolt": pose.StaffBolt, "staff-cast": pose.StaffCast, "censer-swing": pose.CenserSwing, "blessing": pose.Blessing}
 
 // clipNames lists the clips a skill may play, for messages.
-const clipNames = "cast, chop, thrust, slash, bow-shot, volley, staff-bolt or staff-cast"
+const clipNames = "cast, chop, thrust, slash, bow-shot, volley, staff-bolt, staff-cast, censer-swing or blessing"
 
 // ReadWeapons reads a weapons.json. It gives the Bow, the Fire Staff and
 // the Ember Censer, by family. name is the file's name, for messages.

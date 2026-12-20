@@ -1,0 +1,34 @@
+{
+  "$schema_version": 1,
+  "action": "censer-ready",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "held ready",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 35,
+        "ArmOutR": 10,
+        "ElbowR": 70
+      }
+    },
+    {
+      "ms": 1800,
+      "name": "held ready",
+      "joints": {
+        "ArmR": 35,
+        "ArmOutR": 10,
+        "ElbowR": 70
+      }
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "held ready", "ease": "in-out", "joints": {"ArmR": 30, "ElbowR": 75}, "right": {"forward": 0.2, "up": 0.12, "out": 0.16}},
+      {"ms": 1800, "name": "held ready", "joints": {"ArmR": 30, "ElbowR": 75}, "right": {"forward": 0.2, "up": 0.12, "out": 0.16}}
+    ]
+  }
+}

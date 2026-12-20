@@ -385,6 +385,92 @@ func TestBurningGroundStartsAtTheEndOfItsCast(t *testing.T) {
 	}
 }
 
+// Ember Wave (#343) is a wave of embers that travels ahead: it hits each
+// enemy in its path once, going on through them, as far as its range and
+// no further; and it hits through Server.hurt, so the end boss's glow
+// still doubles it (#340).
+func TestTheEmberWaveTravelsThroughWhatItHits(t *testing.T) {
+	wave := combat.Of(progress.EmberCenser).Basic
+	sh := wave.Shot
+	if sh == nil || !sh.Pierce {
+		t.Fatalf("ember wave is not a piercing shot: %+v", wave)
+	}
+	flight := wave.Act.HitTime() + sh.Range/sh.Speed + 0.1
+
+	// Two dummies in a line, at 4 and 9 blocks: both are hit, once each.
+	s, ann, bob, near := armed(t, progress.EmberCenser, 4, 0)
+	far := *near
+	far.id = near.id + 1000
+	far.pos[0] += 5
+	s.things = append(s.things, &far)
+	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
+	pass(s, flight)
+	hurt := map[int]int{}
+	var ended []proto.ShotEnded
+	for _, e := range s.Events(bob.who) {
+		switch e := e.(type) {
+		case proto.Hurt:
+			hurt[e.ID]++
+			if e.Harm != wave.Harm {
+				t.Errorf("a dummy took %d, want %d", e.Harm, wave.Harm)
+			}
+		case proto.ShotEnded:
+			ended = append(ended, e)
+		}
+	}
+	if hurt[near.id] != 1 || hurt[far.id] != 1 {
+		t.Errorf("hits %v, want each dummy once", hurt)
+	}
+	if len(ended) != 1 || ended[0].Pos[0]-s.at(ann.who).pos[0] < sh.Range-1e-6 {
+		t.Errorf("the wave stopped at %+v, not at its range", ended)
+	}
+
+	// Past its range, with the dummy's girth and the wave's half width:
+	// not hit.
+	s, ann, bob, dummy := armed(t, progress.EmberCenser, sh.Range+dummyGirth(t)+sh.Width/2+0.5, 0)
+	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
+	pass(s, flight)
+	if got := events[proto.Hurt](s, bob.who); len(got) != 0 || dummy.health != dummy.most {
+		t.Errorf("a dummy past the wave's range was hit: %+v", got)
+	}
+}
+
+// A solid block wins when an enemy's widened collision circle begins
+// exactly on the block's face. Another enemy overlapping that flight step
+// must not make the piercing path count the one behind the wall too.
+func TestTheEmberWaveDoesNotHitThroughAWall(t *testing.T) {
+	wave := combat.Of(progress.EmberCenser).Basic
+	sh := wave.Shot
+	s, ann, bob, near := armed(t, progress.EmberCenser, 0.5, 0)
+	p := s.at(ann.who)
+	wallX := int(math.Ceil(p.pos[0] + 2))
+	wallY := int(math.Floor(p.pos[1] + shotRise))
+	wallZ := int(math.Floor(p.pos[2]))
+	s.blocksOf(p.in).Set(wallX, wallY, wallZ, world.Brick)
+
+	far := *near
+	far.id = near.id + 1000
+	far.pos[0] = float64(wallX) + far.girth + sh.Width/2
+	s.things = append(s.things, &far)
+
+	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
+	pass(s, wave.Act.HitTime()+sh.Range/sh.Speed+0.1)
+	hurt := map[int]int{}
+	for _, e := range events[proto.Hurt](s, bob.who) {
+		hurt[e.ID]++
+	}
+	if hurt[near.id] != 1 || hurt[far.id] != 0 {
+		t.Errorf("hits %v, want the near dummy once and the one behind the wall never", hurt)
+	}
+}
+
+// dummyGirth gives the training dummy's girth.
+func dummyGirth(t *testing.T) float64 {
+	t.Helper()
+	_, _, _, d := armed(t, progress.EmberCenser, 4, 0)
+	return d.girth
+}
+
 // A keeper changes weapons on their own land in build mode, away from the
 // training grounds (#337: the Character menu works anywhere outside a
 // fight and outside a dungeon).

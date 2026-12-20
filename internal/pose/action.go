@@ -628,10 +628,15 @@ var (
 	// bar, and the flames start at its hit.
 	StaffBolt = &Action{Name: "staff-bolt"}
 	StaffCast = &Action{Name: "staff-cast"}
+	// The Ember Censer's own clips (#343). CenserSwing swings the censer
+	// forward and sends the Ember Wave ahead. Blessing lifts it up high
+	// for Ring of Embers.
+	CenserSwing = &Action{Name: "censer-swing"}
+	Blessing    = &Action{Name: "blessing"}
 )
 
 // Actions are the actions by name.
-var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast, "bow-shot": BowShot, "volley": Volley, "staff-bolt": StaffBolt, "staff-cast": StaffCast}
+var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast, "bow-shot": BowShot, "volley": Volley, "staff-bolt": StaffBolt, "staff-cast": StaffCast, "censer-swing": CenserSwing, "blessing": Blessing}
 
 // Ready is the fighting stance: the sword up and the shield in front,
 // held while the body is in fighting mode (Input.Ready). Its keys come
@@ -644,7 +649,9 @@ var Stances = map[string]*Action{"ready": Ready,
 	"bow-idle": {Name: "bow-idle", Loop: true}, "bow-ready": {Name: "bow-ready", Loop: true},
 	// The Fire Staff's planted idle, forward carry and Ready (#342).
 	"staff-idle": {Name: "staff-idle", Loop: true}, "staff-run": {Name: "staff-run", Loop: true},
-	"staff-ready": {Name: "staff-ready", Loop: true}}
+	"staff-ready": {Name: "staff-ready", Loop: true},
+	// The Ember Censer's swaying idle and Ready (#343).
+	"censer-idle": {Name: "censer-idle", Loop: true}, "censer-ready": {Name: "censer-ready", Loop: true}}
 
 // Moves are the new movements: clips read from files whose names no
 // built-in action or stance has, such as an emote, a hit reaction or a

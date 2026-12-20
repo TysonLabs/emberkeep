@@ -794,6 +794,16 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     sink away over the last 0.4 s. No orange or red: those are the
     enemies'. They rise from the ground, unlike Rain of Arrows' arrows
     from the sky.
+- **The Ember Censer's effects** (#343, `cmd/emberkeep/vfx.go`):
+  - Ember Wave is a crescent of embers as wide as the wave (3 blocks),
+    bowed forward, flying flat over the ground: cream at its heart,
+    pale gold, then gold to its horns, with embers drifting up off its
+    back. It fades out where it stops. No blade trail and no ground
+    shape: it is a shot.
+  - Ring of Embers keeps its sky ring (`#58C4FF`, dashed, with the plus)
+    and adds embers that rise slowly inside it, cream, gold and sky
+    blue, about 1.2 for each square block, 1.8 blocks up over 1.6 s,
+    fading as they go.
 - **The cast bar** (#342): the draw bar below shows also while
   Burning Ground is cast, filling gold from the click to the moment its
   flames start (0.7 s, the `staff-cast` clip's hit). It hides when the

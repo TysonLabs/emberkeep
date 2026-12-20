@@ -55,6 +55,12 @@ The next build is protocol 13: it does not play with 0.8.4. Every game and serve
   fills, and the gold flames start when it is full. Try a dodge
   (Shift) while the bar fills: the cast stops, and the skill is ready
   again at once.
+- **The Ember Censer's wave** (#343). Pick the Ember Censer. Left click
+  swings it and sends a crescent of warm embers 12 blocks ahead. It goes
+  through every enemy in its path. Line up two or three creatures and
+  hit them all at once. Try it on the Nature Elemental while it glows:
+  each hit still shows "×2!". Ring of Embers (1) now has embers rising
+  inside its sky ring.
 
 ## What to try in 0.8.4
 

@@ -126,6 +126,7 @@ type shotLook struct {
 	gone    float64 // how far it has flown, in blocks, for its trail
 	full    bool    // a fully drawn arrow (#341): its trail is brighter
 	stopped float64 // seconds since it stopped where it hit; below 0 still flying
+	width   float64 // how wide it is, in blocks: an Ember Wave's crescent (#343)
 	id      int     // the server's number, for its embers' flicker
 }
 
@@ -159,7 +160,7 @@ func (g *game) volleyNow() volley {
 		gone := math.Min(dist(f.shot.From, at), f.shot.Range)
 		full := f.shot.Family == progress.Bow && f.shot.Speed >= combat.Of(progress.Bow).Basic.Shot.Speed-1e-9
 		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full,
-			stopped: f.stoppedFor(now), id: f.shot.ID})
+			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family)})
 	}
 	keep := g.spots[:0]
 	for _, s := range g.spots {
@@ -190,6 +191,9 @@ func drawVolley(sh volley) {
 		}
 		if !s.aimed && s.family == progress.FireStaff && s.skill == 1 {
 			drawFlames(s) // Burning Ground (#342, vfx.go)
+		}
+		if !s.aimed && s.heal && s.family == progress.EmberCenser {
+			drawRisingEmbers(s) // Ring of Embers (#343, vfx.go)
 		}
 	}
 	for _, s := range sh.shots {
@@ -258,6 +262,10 @@ func drawBand(c rl.Vector3, in, out float32, a0, a1 float64, col rl.Color) {
 
 func drawShot(s shotLook) {
 	tip := rl.NewVector3(float32(s.at[0]), float32(s.at[1]), float32(s.at[2]))
+	if s.family == progress.EmberCenser {
+		drawCrescent(s) // Ember Wave's crescent of embers (#343, vfx.go)
+		return
+	}
 	if s.family == progress.FireStaff {
 		if s.stopped >= 0 {
 			drawBoltPop(s, tip) // its soft pop where it hit (#342, vfx.go)
