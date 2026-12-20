@@ -356,6 +356,8 @@ var weaponChoices = []struct {
 // weaponWhy says why the weapon cannot be changed now, or "".
 func (g *game) weaponWhy() string {
 	switch {
+	case g.clearing():
+		return "Change it when you are home!" // Dungeon Clear (#338)
 	case g.at.realm == proto.Dungeon:
 		return "Not inside a dungeon!"
 	case g.spar != nil:

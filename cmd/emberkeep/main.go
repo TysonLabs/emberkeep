@@ -477,6 +477,9 @@ type game struct {
 	// not been opened since: its button has a gold dot.
 	rpg     rpgView
 	gearNew bool
+	// hearthNext: Visit Hearth on Dungeon Clear opens the Hearth once the
+	// keeper is home (#338).
+	hearthNext bool
 	// hudPress says a click on the HUD opened a menu and its button is
 	// not let go yet: the menu only shows until it is.
 	hudPress bool
@@ -1757,7 +1760,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			wasCaptured := captured
 			if rl.IsKeyPressed(rl.KeyEscape) {
 				g.escape()
-			} else if g.dungeonModal() && !g.menu.open {
+			} else if g.dungeonModal() && !g.menu.open && g.rpg.open == rpgNone {
 				if !sc.hud.Keys() && enterChooses(alt, rl.IsKeyPressed(rl.KeyEnter), rl.IsKeyPressed(rl.KeyKpEnter)) {
 					if g.choosing() {
 						g.keepGoing()
@@ -1885,6 +1888,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			g.work(sc, captured, rl.GetFrameTime())
 			g.weaponsCue()
 		}
+		g.visitHearth(loading.done()) // #338
 		if loading.done() {
 			g.releasePops(sc)
 		}

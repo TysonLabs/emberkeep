@@ -79,7 +79,11 @@ func (g *game) typing() bool {
 // screens too), on a dungeon's screens (Dungeon Clear too), or between
 // two worlds.
 func (g *game) rpgKeysWork() bool {
-	return !g.menu.open && !g.typing() && !g.sparUI.open() && !g.dungeonModal() && !g.busy()
+	if g.menu.open || g.typing() || g.busy() {
+		return false
+	}
+	// A menu opened from Dungeon Clear (#338) closes with its key too.
+	return g.rpg.open != rpgNone || !g.sparUI.open() && !g.dungeonModal()
 }
 
 // pressRPG is a menu's key pressed: it opens that menu, or closes it when

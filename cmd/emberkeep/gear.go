@@ -14,19 +14,21 @@ import (
 
 // Season 1 gear on screen (#323): what the server last told of the
 // keeper's gear, the words that answer a gear request, and the loot
-// toasts. The panes are mygear.go (My Gear) and hearth.go (the Hearth).
-// Words are HearthKeeper's copy on #323. See "My Gear" and "Hearth" in
+// toasts. The panes are mygear.go (Character and Inventory) and hearth.go
+// (the Hearth). Words are HearthKeeper's copy on #323. See "Character,
+// Inventory and Talents & Abilities", "Hearth" and "Loot toasts" in
 // docs/ui.md.
 
 const (
-	toastTime     = 3.0  // seconds a loot toast shows
+	toastTime     = 4.0  // seconds a loot toast shows: time to read its hint (#338)
 	toastFade     = 0.4  // seconds it fades out at the end
 	toastsShown   = 5    // the most toasts shown at once; the rest wait
 	toastTop      = 150  // design units from the top of the screen
 	toastTall     = 40   // a toast's height
+	toastHint     = 18   // more height for its hint line (#338)
 	toastRight    = 24   // from the right of the screen
 	bigToastTime  = 3.5  // seconds the Ember-Forged banner shows
-	gearSaidTime  = 2.5  // seconds a hearth or My Gear answer shows
+	gearSaidTime  = 2.5  // seconds a Hearth or Inventory answer shows
 	fragmentsWide = 10.0 // fragment icons in the Forge tab's row
 )
 
@@ -61,7 +63,23 @@ type toast struct {
 	// word in its colour (piece).
 	words string
 	piece gear.Piece
-	age   float64
+	// hint is the line under the words: where the loot went (#338).
+	hint string
+	age  float64
+}
+
+// The toasts' hints (#338).
+const (
+	gearHint     = "Press I for Inventory to wear it"
+	materialHint = "Press I for Inventory · Craft at the Hearth"
+)
+
+// tall is the toast's height.
+func (t toast) tall() float32 {
+	if t.hint != "" {
+		return toastTall + toastHint
+	}
+	return toastTall
 }
 
 // kit gives the keeper's gear as last told.
@@ -174,18 +192,18 @@ func toastsFor(t *gear.Tuning, f gear.Found) (out []toast, big string) {
 			big = "Ember-Forged! " + t.Name(p)
 			continue
 		}
-		out = append(out, toast{kind: toastPiece, words: "Found! ", piece: p})
+		out = append(out, toast{kind: toastPiece, words: "Found! ", piece: p, hint: gearHint})
 	}
 	if f.Essence > 0 {
-		out = append(out, toast{kind: toastEssence, words: fmt.Sprintf("+%d Ember Essence", f.Essence)})
+		out = append(out, toast{kind: toastEssence, words: fmt.Sprintf("+%d Ember Essence", f.Essence), hint: materialHint})
 	}
 	for _, m := range t.Materials { // in the data's order, not the map's
 		if n := f.Materials[m.ID]; n > 0 {
-			out = append(out, toast{kind: toastMaterial, words: fmt.Sprintf("+%d %s", n, m.Name)})
+			out = append(out, toast{kind: toastMaterial, words: fmt.Sprintf("+%d %s", n, m.Name), hint: materialHint})
 		}
 	}
 	if f.Fragments > 0 {
-		out = append(out, toast{kind: toastFragment, words: fragments(f.Fragments)})
+		out = append(out, toast{kind: toastFragment, words: fragments(f.Fragments), hint: materialHint})
 	}
 	if f.Embers > 0 {
 		out = append(out, toast{kind: toastEmber, words: fmt.Sprintf("+%d Spring Ember", f.Embers)})
@@ -255,6 +273,7 @@ func (s *scene) namedWidth(words string, t *gear.Tuning, p gear.Piece, size ui.S
 func (s *scene) drawToasts(gt gearTold, still bool) {
 	k := s.hud
 	t := gear.Built()
+	y := float32(toastTop)
 	for i, ts := range gt.toasts {
 		if i >= toastsShown {
 			break
@@ -268,8 +287,12 @@ func (s *scene) drawToasts(gt gearTold, still bool) {
 		if ts.kind == toastPiece {
 			w = s.namedWidth(words, t, ts.piece, ui.Body, ui.Strong)
 		}
+		if ts.hint != "" {
+			w = max(w, k.Measure(ts.hint, ui.Small, ui.Strong))
+		}
 		wide := 16 + 24 + 12 + w + 16
-		r := ui.Rect{X: k.W() - toastRight - wide, Y: toastTop + float32(i)*(toastTall+8), W: wide, H: toastTall}
+		r := ui.Rect{X: k.W() - toastRight - wide, Y: y, W: wide, H: ts.tall()}
+		y += ts.tall() + 8
 		body, edge := ui.Panel, ui.Border
 		if ts.kind == toastPiece {
 			edge = qualityInk(ts.piece.Quality)
@@ -277,12 +300,18 @@ func (s *scene) drawToasts(gt gearTold, still bool) {
 		body.A, edge.A = uint8(float64(body.A)*alpha), uint8(255*alpha)
 		k.Box(r, body, edge, ui.BorderWidth)
 		s.drawLootIcon(ts.kind, r.X+16, r.Y+8, 24, alpha)
+		wy := r.Y + (toastTall-float32(ui.Body))/2 - 1
 		if ts.kind == toastPiece {
-			s.drawNamed(r.X+52, r.Y+(r.H-float32(ui.Body))/2-1, words, t, ts.piece, ui.Body, ui.Strong)
+			s.drawNamed(r.X+52, wy, words, t, ts.piece, ui.Body, ui.Strong)
 		} else {
 			ink := ui.Text
 			ink.A = uint8(255 * alpha)
-			k.Label(r.X+52, r.Y+(r.H-float32(ui.Body))/2-1, words, ui.Body, ui.Strong, ink)
+			k.Label(r.X+52, wy, words, ui.Body, ui.Strong, ink)
+		}
+		if ts.hint != "" {
+			ink := ui.Cream
+			ink.A = uint8(255 * alpha)
+			k.Label(r.X+52, r.Y+toastTall-6, ts.hint, ui.Small, ui.Strong, ink)
 		}
 	}
 	if gt.big == "" {
@@ -434,7 +463,7 @@ func shinier(c color.RGBA) color.RGBA {
 }
 
 // sampleKit is a keeper's gear part way through Season 1, for pictures of
-// My Gear, the Hearth and the toasts: the starting kit and a few crafted
+// Character, Inventory, the Hearth and the toasts: the starting kit and a few crafted
 // and found pieces, materials, essence and 6 fragments.
 func sampleKit() gear.Kit {
 	t := gear.Built()

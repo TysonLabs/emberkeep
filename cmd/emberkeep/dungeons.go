@@ -607,9 +607,81 @@ func drawChestIcon(scale, x, y, d float32, c color.RGBA) {
 const toastXP toastKind = 100
 
 const (
-	clearWide = 520
+	clearWide = 600
 	clearRow  = 34
+	clearLine = 20 // a line of the pointer to where the loot went (#338)
 )
+
+// clearPointer is the clear screen's pointer to where the loot went, a
+// line each (#338).
+var clearPointer = [...]string{
+	"Gear and materials go to your Inventory [I].",
+	"Wear gear from Inventory, or see it on your Character [P].",
+	"Craft at the Hearth.",
+}
+
+// clearGo is a button of the clear screen's second row: where to look at
+// the loot (#338).
+type clearGo int
+
+const (
+	goInventory clearGo = iota // "Open Inventory": gear or materials came
+	goCharacter                // "Open Character": gear came
+	goHearth                   // "Visit Hearth": always
+)
+
+// clearGoes gives the second row's buttons for what the run gave.
+func clearGoes(h proto.DungeonHaul) []clearGo {
+	var out []clearGo
+	if !h.Found.Empty() {
+		out = append(out, goInventory)
+	}
+	if len(h.Found.Pieces) > 0 {
+		out = append(out, goCharacter)
+	}
+	return append(out, goHearth)
+}
+
+// clearGoWords are the second row's buttons' words.
+var clearGoWords = [...]string{goInventory: "Open Inventory", goCharacter: "Open Character", goHearth: "Visit Hearth"}
+
+// useClearGo does what a second-row button says. Inventory and Character
+// open over the clear screen, Inventory on the loot, and Esc goes back to it; the
+// Hearth is at home, so Visit Hearth leaves and opens it there.
+func (g *game) useClearGo(b clearGo) {
+	switch b {
+	case goInventory:
+		g.openRPG(rpgInventory)
+		g.rpg.gear = lootView(g.dungeon.haul.Found)
+	case goCharacter:
+		g.openRPG(rpgCharacter)
+	case goHearth:
+		g.leaveDungeon()
+		g.hearthNext = true
+	}
+}
+
+// lootView is the Inventory's view of what was found: the gear of the
+// first piece's slot ("Show all" lists the rest), else all of it, with
+// the materials beside.
+func lootView(f gear.Found) gearView {
+	if len(f.Pieces) == 0 {
+		return gearView{}
+	}
+	return gearView{only: true, slot: f.Pieces[0].Slot}
+}
+
+// visitHearth opens the Hearth asked for by Visit Hearth once the keeper is
+// home and the land is drawn. Anything else ends the wait.
+func (g *game) visitHearth(loaded bool) {
+	if !g.hearthNext || g.busy() || !loaded {
+		return
+	}
+	g.hearthNext = false
+	if g.at.realm == proto.Land {
+		g.openHearthMenu()
+	}
+}
 
 // clearRows gives the clear screen's rows: XP, Ember Essence, each
 // material, then each piece of gear, in the copy's order.
@@ -641,7 +713,8 @@ func (s *scene) drawDungeonClear(g *game) {
 	k.Fill(ui.Scrim)
 	t := gear.Built()
 	rows := clearRows(t, d.haul)
-	fits := max(3, int((k.H()-260)/clearRow))
+	goes := clearGoes(d.haul)
+	fits := max(3, int((k.H()-260-float32(len(clearPointer))*clearLine-12-ui.ButtonHeight-12)/clearRow))
 	more := 0
 	if len(rows) > fits {
 		more = len(rows) - (fits - 1)
@@ -651,7 +724,7 @@ func (s *scene) drawDungeonClear(g *game) {
 	if more > 0 {
 		shown++
 	}
-	h := float32(40+40+24) + float32(shown)*clearRow + 24 + ui.ButtonHeight + 32
+	h := float32(40+40+24) + float32(shown)*clearRow + 12 + float32(len(clearPointer))*clearLine + 24 + ui.ButtonHeight + 12 + ui.ButtonHeight + 32
 	r := ui.Rect{X: (k.W() - clearWide) / 2, Y: (k.H() - h) / 2, W: clearWide, H: h}
 	k.Panel(r)
 	s.title(r.X+r.W/2, r.Y+40, "Dungeon clear!")
@@ -673,17 +746,34 @@ func (s *scene) drawDungeonClear(g *game) {
 		k.Label(x+36, y+(clearRow-float32(ui.Body))/2-4, fmt.Sprintf("+%d more", more), ui.Body, ui.Strong, ui.TextDim)
 		y += clearRow
 	}
-	by := r.Y + r.H - 32 - ui.ButtonHeight
+	// Where the loot went (#338).
+	y += 12
+	for _, line := range clearPointer {
+		k.Label(r.X+(r.W-k.Measure(line, ui.Small, ui.Strong))/2, y, line, ui.Small, ui.Strong, ui.Cream)
+		y += clearLine
+	}
+	// A menu opened from here is over the screen: its buttons wait.
+	can := !g.busy() && g.rpg.open == rpgNone
+	by := r.Y + r.H - 32 - ui.ButtonHeight - 12 - ui.ButtonHeight
 	bw := float32(200)
 	again := ui.Rect{X: r.X + r.W/2 - bw - 12, Y: by, W: bw, H: ui.ButtonHeight}
 	leave := ui.Rect{X: r.X + r.W/2 + 12, Y: by, W: bw, H: ui.ButtonHeight}
 	loop := func(box ui.Rect, ink color.RGBA) { drawLoop(k.Scale(), box, ink) }
 	home := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconHome, ink) }
-	if k.ButtonArt(again, "Again", ui.Heading, ui.Primary, !g.busy(), 22, loop) {
+	// Again is warm gold, not copper: orange is for enemy danger (#338).
+	if k.ButtonArt(again, "Again", ui.Heading, ui.Positive, can, 22, loop) {
 		g.dungeonAgain()
 	}
-	if k.ButtonArt(leave, "Leave", ui.Heading, ui.Quiet, !g.busy(), 22, home) {
+	if k.ButtonArt(leave, "Leave", ui.Heading, ui.Quiet, can, 22, home) {
 		g.leaveDungeon()
+	}
+	gw := (r.W - 48 - 2*12) / 3 // room for all three
+	gx := r.X + (r.W-float32(len(goes))*gw-float32(len(goes)-1)*12)/2
+	for i, b := range goes {
+		box := ui.Rect{X: gx + float32(i)*(gw+12), Y: by + ui.ButtonHeight + 12, W: gw, H: ui.ButtonHeight}
+		if k.ButtonArt(box, clearGoWords[b], ui.Body, ui.Quiet, can, 0, nil) {
+			g.useClearGo(b)
+		}
 	}
 	// Notes from the last foe can outlive the short DungeonWon phase. Keep
 	// drawing them over the clear screen, in their queued order (#325: the
