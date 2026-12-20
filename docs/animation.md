@@ -26,7 +26,7 @@ see "The relaxed idle and run".
 | `cast.json` | A spell cast with both hands |
 | `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance"). Ready v2 (#232): a 2.4 s loop with a slow tilt of the blade |
 | `bow-shot.json` | The Bow's basic attack (#341): nock, draw the string to the cheek, loose, the string hand flying back past the cheek. Wind-up 700 ms (the full draw), strike 80 ms, recovery 380 ms; the hit (the loose) at 730 ms, its contact key since #356. The game holds the clip in its wind-up while the player draws, and goes on from the end of the wind-up on release. It has a `first_person` block |
-| `volley.json` | Rain of Arrows (#341): a dip, the bow swept up to the sky and loosed, the string hand following through. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit (the loose) at 420 ms |
+| `volley.json` | Rain of Arrows (#341): a dip, the bow swept up to the sky and loosed, the string hand following through. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit (the loose) at 420 ms. It has a `first_person` block (#356): the bow raised up the left of the view, clear of the middle |
 | `bow-idle.json` | The Bow's rest (#341): a stance that loops, the bow low in the left hand and angled forward (see "A weapon's own rest") |
 | `staff-bolt.json` | Fire Bolt (#342): the staff drawn back, pointed ahead on the hit and a little past it. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. It has a `first_person` block |
 | `staff-cast.json` | Burning Ground (#342): the staff lifted, raised highest at 600 ms and brought down toward the spot on the hit, settling past it. Wind-up 700 ms (the cast bar), strike 120 ms, recovery 400 ms; the hit, when the flames start, at 700 ms. It has a `first_person` block |
@@ -42,7 +42,8 @@ see "The relaxed idle and run".
 **The contact key (#356).** Every attack clip of the four starter
 weapons has a key on the moment the server lands its hit (the contact),
 a key before it (the anticipation) and a key between it and the end (the
-follow-through), in its own keys and in its `first_person` block. The
+follow-through), in its own keys and in its `first_person` block, which
+every attack clip of theirs has. The
 server's moment is the clip's `hit_ms` (for the combo's later blows,
 their moments in `movement/fluidity.json`; for a drawn arrow, the end of
 the draw and then the loose), so moving `hit_ms` without moving the
@@ -984,9 +985,14 @@ Sword & Shield is felt by `impact.json`'s kinds: `light` for the swing
 and the combo, `heavy` for the Shield Slam on a target, `ground` for the
 slam in the ground. The server's hurt does not say which of the
 player's hits it was, so the game works it out: one of the player's
-shots flying or stopped within 0.3 s is the basic hit, one of the
-player's harming circles within 1.5 blocks of the thing is a skill
-tick, and with neither it is a burn (`cmd/emberkeep/weaponfeel.go`).
+shots whose path so far passes within 1.5 blocks (and half its width) of
+the thing, flying or stopped within 0.3 s, is the basic hit of that
+shot's weapon; one of the player's harming circles within 1.5 blocks of
+the thing is a tick of that circle's weapon's skill; a thing a burning
+shot hit is felt as that weapon's burn until the burn's ticks are over,
+even after a change of weapon; with none of these, a weapon in hand whose
+basic attack burns gives its burn, and any other its basic hit
+(`cmd/emberkeep/weaponfeel.go`).
 Reduced motion and Screen shake apply as to every hit.
 
 **Effects quality.** The design's Settings, GRAPHICS, "Effects" (High,

@@ -372,7 +372,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				// What was to be drawn again was of the old world.
 				named, differs = nil, false
 				g.sparReset()
-				g.flights, g.spots = nil, nil // of the old world
+				g.flights, g.spots, g.hitBurns = nil, nil, nil // of the old world
 			}
 		case proto.Carved:
 			// The server carved the ground of the world the game is in:

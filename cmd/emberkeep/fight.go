@@ -523,7 +523,7 @@ func (g *game) hurts(e proto.Hurt) {
 		if g.blow > 0 {
 			k = impact.Heavy
 		}
-		if f, ok := g.ownHitFeel(t); ok {
+		if f, ok := g.ownHitFeel(e.ID, t); ok {
 			g.feelAs(f) // a starter weapon's own (#356, feel.json)
 		} else {
 			g.feel(k)

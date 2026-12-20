@@ -83,7 +83,9 @@ func TestAttackClipContactIsTheServerHit(t *testing.T) {
 				t.Errorf("%s: the server hits at %.0f ms, the clip's hit_ms is %.0f ms", what, hit*1000, s.Act.HitTime()*1000)
 			}
 			shaped(t, what, s.Act.Keys, hit, s.Act.Length())
-			if len(s.Act.FP) > 0 {
+			if len(s.Act.FP) == 0 {
+				t.Errorf("%s: no first-person block", what)
+			} else {
 				shaped(t, what+" first person", s.Act.FP, hit, s.Act.Length())
 			}
 		}

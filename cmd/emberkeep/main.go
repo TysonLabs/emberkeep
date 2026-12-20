@@ -455,8 +455,9 @@ type game struct {
 	gear gearTold
 	// flights and spots are the arrows, bolts and placed circles the
 	// server told of (spots.go, #321).
-	flights map[int]*flight
-	spots   []proto.Spot
+	flights  map[int]*flight
+	spots    []proto.Spot
+	hitBurns map[int]burnFeel // a shot's later burn, by the thing it hit (#356)
 	// blueprints are the player's saved builds, by slot, as the server
 	// said; chosenPlan is the slot the workshop's toolbar saves to and
 	// loads, and turn the quarter turns of a copy being placed.

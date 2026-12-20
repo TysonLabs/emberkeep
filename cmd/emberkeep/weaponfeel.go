@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -27,19 +28,30 @@ const shotHitWindow = 0.3
 // its drawn place.
 const spotMargin = 1.5
 
-// ownHitFeel gives how the player's own hit on thing t is felt, and
-// false when the weapon in hand is felt by impact.json's kinds (the
-// Sword & Shield).
-func (g *game) ownHitFeel(t *seen) (impact.Feel, bool) {
-	return impact.FeelOf(g.inHand().ID(), g.whichHit(t))
+// burnFeel remembers the family of a shot that left a burn on a thing.
+// The player may change weapons before its later ticks arrive.
+type burnFeel struct {
+	family progress.Family
+	until  float64
 }
 
-// whichHit works out which of the player's hits hurt thing t.
-func (g *game) whichHit(t *seen) impact.WeaponHit {
+// ownHitFeel gives how the player's own hit on thing t is felt, and
+// false when its source is felt by impact.json's kinds (the Sword &
+// Shield).
+func (g *game) ownHitFeel(id int, t *seen) (impact.Feel, bool) {
+	family, hit := g.whichHit(id, t)
+	return impact.FeelOf(family.ID(), hit)
+}
+
+// whichHit works out which of the player's hits hurt thing t, keeping
+// the family of the shot or spot that caused it rather than assuming
+// the weapon the player happens to hold when the Hurt arrives.
+func (g *game) whichHit(id int, t *seen) (progress.Family, impact.WeaponHit) {
 	now := g.sclock.server(g.now())
 	for _, f := range g.flights {
-		if f.shot.Who == me && (!f.ended || now-f.endAt <= shotHitWindow) {
-			return impact.BasicHit
+		if f.shot.Who == me && shotCouldHit(f, t, now) {
+			g.rememberBurn(id, f.shot.Family, now)
+			return f.shot.Family, impact.BasicHit
 		}
 	}
 	for _, s := range g.spots {
@@ -47,13 +59,74 @@ func (g *game) whichHit(t *seen) impact.WeaponHit {
 			continue
 		}
 		if math.Hypot(t.pos[0]-s.At[0], t.pos[2]-s.At[2]) <= s.Radius+spotMargin {
-			return impact.SkillHit
+			return s.Family, impact.SkillHit
 		}
 	}
-	if w := g.fight.Weapon(); w != nil && w.Basic.Shot != nil && w.Basic.Shot.Burn != nil {
-		return impact.BurnHit
+	if b, ok := g.hitBurns[id]; ok {
+		if now <= b.until {
+			return b.family, impact.BurnHit
+		}
+		delete(g.hitBurns, id)
 	}
-	return impact.BasicHit
+	if w := g.fight.Weapon(); w != nil && w.Basic.Shot != nil && w.Basic.Shot.Burn != nil {
+		return w.Kind, impact.BurnHit
+	}
+	return g.inHand(), impact.BasicHit
+}
+
+// shotCouldHit reports whether a current or just-ended shot's travelled
+// segment reaches this thing. Looking only for any shot made an arrow on
+// the other side of the room turn an unrelated spot tick or burn into a
+// basic hit.
+func shotCouldHit(f *flight, t *seen, now float64) bool {
+	if f.ended && now-f.endAt > shotHitWindow {
+		return false
+	}
+	to := f.end
+	if !f.ended {
+		gone := min(f.shot.Range, max(0, now-f.shot.At)*f.shot.Speed)
+		to = f.shot.From
+		for i := range to {
+			to[i] += f.shot.Dir[i] * gone
+		}
+	}
+	center := t.pos
+	center[1] += 1 // shots leave at the middle of a body's two-block height
+	wide := 0.0
+	if w := combat.Of(f.shot.Family); w != nil && w.Basic.Shot != nil {
+		wide = w.Basic.Shot.Width / 2
+	}
+	return pointSegmentDistance(center, f.shot.From, to) <= spotMargin+wide
+}
+
+func pointSegmentDistance(p, from, to [3]float64) float64 {
+	var along, length2 float64
+	for i := range p {
+		d := to[i] - from[i]
+		along += (p[i] - from[i]) * d
+		length2 += d * d
+	}
+	share := 0.0
+	if length2 > 0 {
+		share = max(0, min(1, along/length2))
+	}
+	closest := from
+	for i := range closest {
+		closest[i] += (to[i] - from[i]) * share
+	}
+	return dist(p, closest)
+}
+
+func (g *game) rememberBurn(id int, family progress.Family, now float64) {
+	w := combat.Of(family)
+	if w == nil || w.Basic.Shot == nil || w.Basic.Shot.Burn == nil {
+		return
+	}
+	if g.hitBurns == nil {
+		g.hitBurns = map[int]burnFeel{}
+	}
+	b := w.Basic.Shot.Burn
+	g.hitBurns[id] = burnFeel{family: family, until: now + b.Every*float64(b.Ticks) + shotHitWindow}
 }
 
 // feelAs starts the hit-stop and the shake of a hit felt as f, under the
