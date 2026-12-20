@@ -1,0 +1,113 @@
+package main
+
+import (
+	"math"
+
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
+)
+
+// The Bow's draw (#341): holding the attack button draws the string, and
+// letting go looses the arrow. The body plays the shot's clip and holds it
+// in its wind-up, the draw, as far as the hold has come
+// (pose.Animator.Hold). The server is told of the shot only as it is let
+// go, with how long it was drawn (Strike.Draw), and gives the arrow its
+// power from that (combat.Drawn). Letting go always shoots, a quick tap
+// too. A dodge roll, putting the weapon away and going down give the draw
+// up: nothing is shot, and the server was told nothing.
+
+// glintTime is how long the full draw's glint shows, in seconds.
+const glintTime = 0.35
+
+// drawing is the draw under way.
+type drawing struct {
+	on    bool
+	held  float64 // seconds the button has been held
+	skill *combat.Skill
+	glint float64 // seconds left of the full draw's glint
+}
+
+// share gives how far the string is drawn, 0 to 1.
+func (d *drawing) share() float64 {
+	if !d.on || d.skill == nil {
+		return 0
+	}
+	return d.skill.Draw.Share(d.held * 1000)
+}
+
+// startDraw begins a drawn shot's draw: the clip starts and holds at its
+// start.
+func (g *game) startDraw(s *combat.Skill) {
+	g.draw = drawing{on: true, skill: s}
+	g.anim.Hold(0)
+}
+
+// drawWork is one frame of the draw: down says the attack button is down.
+// While it is down the string comes back, and the body's clip follows it
+// to the full draw, the end of its wind-up. Let go, the arrow is loosed.
+func (g *game) drawWork(down bool, dt float64) {
+	if !g.draw.on {
+		g.draw.glint = math.Max(0, g.draw.glint-dt)
+		return
+	}
+	act, _, _, _ := g.anim.Acting()
+	if act == nil || act != g.draw.skill.Act || !g.anim.Holding() || g.anim.Tucked() {
+		g.draw = drawing{} // the clip was stopped: the draw is given up
+		return
+	}
+	if !down {
+		g.loose()
+		return
+	}
+	was := g.draw.share()
+	if dt > 0 {
+		g.draw.held += dt
+	}
+	share := g.draw.share()
+	if was < 1 && share >= 1 {
+		g.draw.glint = glintTime // full: a soft cream and gold glint
+	}
+	g.draw.glint = math.Max(0, g.draw.glint-dt)
+	g.anim.Hold(share * act.WindUp)
+}
+
+// loose lets the draw go: the body goes on from the full draw into the
+// release, and the server is told of the shot and how long it was drawn.
+func (g *game) loose() {
+	d := g.draw
+	g.draw = drawing{glint: d.glint}
+	act := d.skill.Act
+	g.anim.Let()
+	if !g.anim.Continue(act, act.WindUp, looseFade) {
+		g.anim.Stop()
+		return
+	}
+	g.drawnMS = int(math.Round(d.held * 1000))
+	g.beginStep(combat.StepSlash, 0, d.skill)
+	g.drawnMS = 0
+}
+
+// looseForMenu lets a drawn arrow go when a menu takes play away. The
+// main loop calls it after both input and server events have had a chance
+// to open a menu: while a menu is open it deliberately does not call
+// animate or fightWork.
+func (g *game) looseForMenu() {
+	if g.draw.on && g.inMenu() {
+		g.loose()
+	}
+}
+
+// looseFade is how long the body takes from where the draw was to the
+// full draw as it lets go, in seconds: a tap snaps the string back.
+const looseFade = 0.06
+
+// dropDraw gives the draw up with nothing shot: a dodge roll, the weapon
+// put away, or going down.
+func (g *game) dropDraw() {
+	if !g.draw.on {
+		return
+	}
+	g.draw = drawing{}
+	g.anim.Let()
+	g.anim.StopOver(fluidity.Tuned().Cancel.BlendMS / 1000)
+}

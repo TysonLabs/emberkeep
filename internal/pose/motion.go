@@ -205,6 +205,10 @@ var (
 	fightStanding = Input{Ground: true, Ready: true, Rest: RestRelaxed}
 	fightRunning  = Input{Forward: 9, Ground: true, Ready: true, Rest: RestRelaxed}
 	fightSprint   = Input{Forward: 14, Ground: true, Ready: true, Rest: RestRelaxed}
+	// The Bow's own rest (#341).
+	bowStanding = Input{Ground: true, Ready: true, Rest: RestBow}
+	bowRunning  = Input{Forward: 9, Ground: true, Ready: true, Rest: RestBow}
+	bowSprint   = Input{Forward: 14, Ground: true, Ready: true, Rest: RestBow}
 )
 
 // readyStanding stands in fighting mode: in the Ready stance, as the body
@@ -247,6 +251,13 @@ var Motions = map[string]Motion{
 	"block":        {Lead: readyStanding, Then: readyStanding, Act: Block},
 	"slam":         {Lead: readyStanding, Then: readyStanding, Act: Slam},
 	"cast":         {Lead: readyStanding, Then: readyStanding, Act: Cast},
+	// The Bow's shot and volley (#341), from its own rest, as the game
+	// plays them.
+	"bow-shot":   {Lead: bowStanding, Then: bowStanding, Act: BowShot},
+	"volley":     {Lead: bowStanding, Then: bowStanding, Act: Volley},
+	"bow idle":   {Lead: bowStanding, Then: bowStanding, Still: 30},
+	"bow run":    {Lead: bowRunning, Then: bowRunning, Still: 30},
+	"bow sprint": {Lead: bowSprint, Then: bowSprint, Still: 30},
 
 	// Scripted previews of grounded movement (#235): the leans and
 	// settles, with the speeds changing as the game's movement changes

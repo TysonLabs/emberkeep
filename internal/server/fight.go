@@ -161,6 +161,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	_, mastered := p.char.Mastered(s.tuning(), w.Kind)
 	skill = combat.Perked(w, skill, r.Skill, r.Combo, s.bonus(p, w.Kind), mastered) // #322
 	skill = combat.Stronger(skill, s.gearStats(p).Damage)                           // #323
+	skill = combat.Drawn(skill, float64(r.Draw))                                    // the Bow's draw (#341)
 	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed}
 	if skill.Spot != nil {
 		// A placed skill lands where it was put, held to its range.
@@ -180,8 +181,14 @@ func (s *Server) strike(p *player, r proto.Strike) {
 // moment in the combo (#243), counted from where the combo's clock was as
 // the step started (Strike.At), which is held inside the clip: from its
 // start to the hit. A weapon with no combo (#321) hits at its clip's moment
-// for its basic attack too.
+// for its basic attack too. A drawn shot (#341) is told of as the draw is
+// let go, so it hits that long before its clip's moment: its wind-up.
 func hitIn(r proto.Strike, w *combat.Weapon, skill *combat.Skill, f *fluidity.Fluidity) float64 {
+	if skill.Draw != nil {
+		// A drawn shot (#341) is told of as the draw is let go: the
+		// clip's wind-up was the draw, and the arrow leaves at its hit.
+		return combat.LooseIn(skill)
+	}
 	if r.Skill != 0 || w.Back.Act == nil {
 		return skill.Act.HitTime()
 	}

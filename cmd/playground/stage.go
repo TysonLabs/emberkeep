@@ -167,12 +167,31 @@ func hands(m *figure.Model, items []*figure.Item, hold int) (main, off *figure.I
 		return m.Weapon, m.Shield
 	}
 	main, off = m.Weapon, m.Shield
-	if it := items[hold]; it.Slot == figure.OffHand {
+	it := items[hold]
+	switch {
+	case it.Alone && it.Slot == figure.OffHand:
+		return nil, it // the bow (#341): the weapon hand draws the string
+	case it.Alone:
+		return it, nil
+	case it.Slot == figure.OffHand:
 		off = it
-	} else {
+	default:
 		main = it
 	}
 	return main, off
+}
+
+// starters are the starter weapons' stand-ins (#321), made once the
+// window is open: -hold "Hunter's bow" and the others.
+var starters []*figure.Item
+
+// withStarters gives the characters' items and the starter weapons after
+// them. The window must be open.
+func withStarters(items []*figure.Item) []*figure.Item {
+	if starters == nil {
+		starters = figure.StarterItems(true)
+	}
+	return append(items, starters...)
 }
 
 // handsIn is hands for a body in a pose: a relaxed body out of fighting

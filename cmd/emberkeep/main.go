@@ -132,6 +132,7 @@ func main() {
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
 	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons), Inventory (inventory) or Talents & Abilities (talents)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
+	flag.StringVar(&skillFX, "skill-fx", "", "with -screenshot -fight: show a starter weapon's attack or effect just before the picture (#341): "+skillFXHelp+"; it puts that weapon in hand")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
 	flag.StringVar(&sparScreen, "spar-screen", "", "with -screenshot -grounds: show a Sparring screen, driven by the server's events: "+sparScreenNames+"; it sets -fight")
@@ -267,6 +268,14 @@ func main() {
 		f, ok := familyNamed(*weapon)
 		if !*fight || !ok {
 			fmt.Fprintln(os.Stderr, "emberkeep: -weapon needs -fight, and is sword_shield, bow, fire_staff or ember_censer")
+			os.Exit(2)
+		}
+		held = f
+	}
+	if skillFX != "" {
+		f, err := skillFXFamily(skillFX)
+		if err != nil || !*fight || *screenshot == "" {
+			fmt.Fprintf(os.Stderr, "emberkeep: -skill-fx needs -screenshot -fight, and is one of %s\n", skillFXHelp)
 			os.Exit(2)
 		}
 		held = f
@@ -434,6 +443,10 @@ type game struct {
 	// blowPoint is where the player's placed skill under way lands
 	// (#321), as told to the server.
 	blowPoint [3]float64
+	// draw is the Bow's draw under way (#341, draw.go), and drawnMS how
+	// long it was drawn, as the Strike that looses it is told.
+	draw    drawing
+	drawnMS int
 	// levels is the +XP ticks and level-up banners (levels.go, #322).
 	levels levels
 	// gear is the keeper's gear as the server last told it, the answer
@@ -1928,6 +1941,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			watch = newLoadWatch(chunks, time.Now())
 			glog.Printf("the player is in world %d: drawing %d chunks of it", g.at.realm, valley.Chunks())
 		}
+		g.looseForMenu() // menus pause animate and fightWork; a drawn arrow still looses (#341)
 		g.report(float64(rl.GetFrameTime()))
 		if err := link.Err(); err != nil {
 			lost := fmt.Errorf("the game lost its server: %w", err)
@@ -1982,6 +1996,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.popsNow = now
 		sc.ground = g.cover()
 		sc.volley = g.volleyNow()
+		sc.drawing = g.draw.on
 		sc.thrown = &g.thrown
 		sc.things = g.things
 		sc.dprops = g.props
@@ -2036,6 +2051,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			} else if g.mode == fighting {
 				sc.drawHealth(&seen, g.things, g.overhead())
+				if c, ok := g.chargeNow(); ok {
+					sc.drawCharge(c) // the Bow's draw (#341)
+				}
 				row := sc.drawFightBar(g)
 				sc.drawPlayerHealth(g.vitals, rl.GetTime(), row[0])
 				sc.drawPartyHUD(g, row[0], true) // #326
@@ -2130,6 +2148,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			if settled == screenshotFrames-1 && slamDemo {
 				showSlam(g)
+			}
+			if settled == screenshotFrames-1 && skillFX != "" {
+				showSkillFX(g, skillFX)
 			}
 			if settled == screenshotFrames-1 && wantWorkshop && demo {
 				g.toggleGuide() // -workshop -demo shows the Guide at the workshop

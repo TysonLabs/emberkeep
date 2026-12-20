@@ -28,6 +28,10 @@ type Skill struct {
 	// timing only: it hits nothing where the body stands.
 	Shot *Shot
 	Spot *Spot
+	// Draw is set for a shot that is drawn (#341): the Bow's Arrow. The
+	// attack button held draws it, and letting go looses it, at a power
+	// from how long it was held (Drawn).
+	Draw *Draw
 	// Knock is how far a creature it hits is pushed away, in blocks: the
 	// Mighty Shield Slam mastery (#322, Perked).
 	Knock float64

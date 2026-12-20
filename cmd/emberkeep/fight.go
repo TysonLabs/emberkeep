@@ -124,6 +124,10 @@ func (g *game) strikeBlow(skill int) bool {
 		return false
 	}
 	g.blow = n
+	if s.Draw != nil {
+		g.startDraw(s) // the Bow: the button held draws (#341, draw.go)
+		return true
+	}
 	g.beginStep(combat.StepSlash, 0, s)
 	return true
 }
@@ -152,7 +156,7 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 	if combo {
 		g.stepping.Scale(combat.StepShare(g.inHand(), g.perks())) // Long Step (#322)
 	}
-	r := proto.Strike{Skill: g.blow, Combo: step, At: int(math.Round(at * 1000)), Yaw: g.blowYaw, Seed: g.blowSeed}
+	r := proto.Strike{Skill: g.blow, Combo: step, At: int(math.Round(at * 1000)), Yaw: g.blowYaw, Seed: g.blowSeed, Draw: g.drawnMS}
 	if s.Spot != nil {
 		r.Point = g.spotAt(s.Spot.Range)
 		g.blowPoint = r.Point
@@ -267,6 +271,7 @@ func (g *game) rollCancels() {
 	// Movement runs in fixed ticks, before the frame's animation. Record
 	// the takeover at the tick where the roll starts: entering water can
 	// end a roll on a later tick of the same frame, before animate sees it.
+	g.dropDraw() // a draw not let go shoots nothing (#341)
 	g.anim.Tuck()
 	g.chain.Clear()   // a roll drops the press kept for the next blow (#235)
 	g.stepping.Stop() // and stops the blow's step where the body is
@@ -293,6 +298,10 @@ func (g *game) rollCancels() {
 // wait, as with a roll (#202). A blow that has landed plays on. The
 // server tells the others with BlowCancelled.
 func (g *game) dropBlow() {
+	if g.draw.on {
+		g.dropDraw() // a draw not let go shoots nothing (#341)
+		return
+	}
 	act, _, _, since := g.anim.Acting()
 	if act == nil || !(act.Reach > 0) || since >= g.blowHit || g.anim.Tucked() {
 		return
@@ -551,6 +560,7 @@ func (g *game) fightWork(sc *scene, captured bool, dt float32) {
 		fire = g.skillKeys(pressed, down, float64(dt))
 	}
 	down := [2]bool{rl.IsMouseButtonDown(rl.MouseButtonLeft), rl.IsMouseButtonDown(rl.MouseButtonRight)}
+	g.drawWork(down[0] || fxHold, float64(dt)) // the Bow's draw, held or let go (#341)
 	hit, away := g.fightButtons(captured, g.clicks, down, func() int {
 		return sc.slotUnder(rl.GetMousePosition(), fighting, g.fightSlots())
 	})
@@ -644,6 +654,9 @@ func arms(own *figure.Model, f progress.Family) (main, off *figure.Item) {
 	if f != progress.SwordShield {
 		name := map[progress.Family]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName}[f]
 		for _, it := range starters {
+			if it.Name == name && it.Slot == figure.OffHand {
+				return nil, it // the bow, in the off hand (#341)
+			}
 			if it.Name == name {
 				return it, nil
 			}
@@ -672,12 +685,12 @@ func held(own *figure.Model, fighting bool, f progress.Family) (main, off *figur
 }
 
 // restOf gives what a character rests in, in third person (#270): the
-// relaxed idle and run, chosen by the weapon in hand, so a weapon of its
-// own can later take its own (pose.RestFor).
+// idle and run of the weapon family in hand (pose.RestFor), each its own
+// (#341–#343); the relaxed rest with nothing in hand.
 func restOf(own *figure.Model, fighting bool, f progress.Family) pose.Rest {
 	weapon := ""
-	if main, _ := held(own, fighting, f); main != nil {
-		weapon = main.Name
+	if main, off := held(own, fighting, f); main != nil || off != nil {
+		weapon = f.ID()
 	}
 	return pose.RestFor(weapon)
 }

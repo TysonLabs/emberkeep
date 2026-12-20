@@ -414,7 +414,7 @@ func (s *Server) stick(g *spot, sp *combat.Spot) {
 	c := patch{in: g.in, at: g.at, radius: sp.Radius, until: g.until + sp.Sticky}
 	s.patches = append(s.patches, c)
 	s.lastID++
-	s.tellIn(g.in, nil, proto.Spot{ID: s.lastID, Who: g.by.number, Family: g.family, Skill: g.n, At: c.at, Radius: c.radius, From: g.until, Until: c.until})
+	s.tellIn(g.in, nil, proto.Spot{ID: s.lastID, Who: g.by.number, Family: g.family, Skill: g.n, At: c.at, Radius: c.radius, From: g.until, Until: c.until, Patch: true})
 }
 
 // slowAt gives how fast a creature walks where it stands: StickySlow in a

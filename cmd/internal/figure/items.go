@@ -52,6 +52,16 @@ type Item struct {
 	// its grip, in blocks, as it was sculpted: a sword's blade runs up +Y.
 	Lo, Hi [3]float64
 
+	// Alone says the item is the only thing held, as a starter weapon is
+	// (#321): the other hand is empty, free for something else, such as
+	// the bow's string (#341). An off-hand item held alone sits in the
+	// fist as a weapon does, not on the arm as a shield does.
+	Alone bool
+	// String, for a bow, is where its string is tied at the two ends, in
+	// its own frame, from the grip, in blocks (#341): the game draws the
+	// string pulled back to the drawing hand (BowString).
+	String *[2][3]float64
+
 	mesh rl.Mesh
 	at   rig.Mat // how it sits in the hand: from the hand's frame to its own
 }
@@ -255,4 +265,23 @@ func (f *Figure) BladeLine() (low, tip [3]float64, ok bool) {
 	}
 	low, tip = bladeLineOf(f.place()[MainHand.bone()], f.main())
 	return low, tip, true
+}
+
+// stringOf gives where a bow's string is tied, in the world, held on a
+// grip.
+func stringOf(grip rig.Mat, it *Item) (top, bottom [3]float64) {
+	at := grip.Then(it.at)
+	return at.Apply(it.String[0]), at.Apply(it.String[1])
+}
+
+// BowString gives where the bow in the off hand has its string tied, and
+// where the weapon hand is, which draws it (#341). ok is false for a
+// figure holding no bow.
+func (f *Figure) BowString() (top, bottom, hand [3]float64, ok bool) {
+	if f.Off == nil || f.Off.String == nil || f.Model.Kind != nil {
+		return top, bottom, hand, false
+	}
+	placed := f.place()
+	top, bottom = stringOf(placed[OffHand.bone()], f.Off)
+	return top, bottom, placed[MainHand.hand()].Origin(), true
 }

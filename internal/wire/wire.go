@@ -296,7 +296,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return u(dst, zig(m.Chunks)), nil
 	case proto.Strike:
 		dst = u(reals(u(u(u(append(dst, tStrike), zig(m.Skill)), zig(m.Combo)), zig(m.At)), m.Yaw), uint64(m.Seed))
-		return reals(dst, m.Point[0], m.Point[1], m.Point[2]), nil
+		return u(reals(dst, m.Point[0], m.Point[1], m.Point[2]), zig(m.Draw)), nil
 	case proto.Stanced:
 		return append(u(append(dst, tStanced), zig(m.Who)), flag(m.Fighting)), nil
 	case proto.Blow:
@@ -313,7 +313,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return reals(u(append(dst, tShotEnded), zig(m.ID)), m.Pos[0], m.Pos[1], m.Pos[2]), nil
 	case proto.Spot:
 		dst = u(u(u(u(append(dst, tSpot), zig(m.ID)), zig(m.Who)), zig(int(m.Family))), zig(m.Skill))
-		return append(reals(dst, m.At[0], m.At[1], m.At[2], m.Radius, m.From, m.Until), flag(m.Heal)), nil
+		return append(reals(dst, m.At[0], m.At[1], m.At[2], m.Radius, m.From, m.Until), flag(m.Heal), flag(m.Patch)), nil
 	case proto.Mended:
 		return u(u(u(u(append(dst, tMended), zig(m.Who)), zig(m.By)), zig(m.Heal)), zig(m.Health)), nil
 	case proto.Equip:
@@ -690,7 +690,7 @@ func Parse(b []byte) (any, error) {
 	case tEntered:
 		m = proto.Entered{World: r.int(), At: r.place(), Yaw: r.real(), Chunks: r.int()}
 	case tStrike:
-		m = proto.Strike{Skill: r.int(), Combo: r.int(), At: r.int(), Yaw: r.real(), Seed: uint32(min(r.uint(), math.MaxUint32)), Point: r.place()}
+		m = proto.Strike{Skill: r.int(), Combo: r.int(), At: r.int(), Yaw: r.real(), Seed: uint32(min(r.uint(), math.MaxUint32)), Point: r.place(), Draw: r.int()}
 	case tStanced:
 		m = proto.Stanced{Who: r.int(), Fighting: r.flag()}
 	case tBlow:
@@ -704,7 +704,7 @@ func Parse(b []byte) (any, error) {
 	case tShotEnded:
 		m = proto.ShotEnded{ID: r.int(), Pos: r.place()}
 	case tSpot:
-		m = proto.Spot{ID: r.int(), Who: r.int(), Family: progress.Family(r.int()), Skill: r.int(), At: r.place(), Radius: r.real(), From: r.real(), Until: r.real(), Heal: r.flag()}
+		m = proto.Spot{ID: r.int(), Who: r.int(), Family: progress.Family(r.int()), Skill: r.int(), At: r.place(), Radius: r.real(), From: r.real(), Until: r.real(), Heal: r.flag(), Patch: r.flag()}
 	case tMended:
 		m = proto.Mended{Who: r.int(), By: r.int(), Heal: r.int(), Health: r.int()}
 	case tEquip:

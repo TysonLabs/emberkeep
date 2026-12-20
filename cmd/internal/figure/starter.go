@@ -72,7 +72,8 @@ func censerGrid() *grid {
 }
 
 // StarterItems makes the Bow's, the Fire Staff's and the Ember Censer's
-// stand-ins, each held in the main hand, and puts them on the graphics card
+// stand-ins, the staff and the censer held in the main hand and the bow
+// in the off hand, and puts them on the graphics card
 // when upload is set (the window must be open then).
 func StarterItems(upload bool) []*Item {
 	var out []*Item
@@ -81,6 +82,17 @@ func StarterItems(upload bool) []*Item {
 		g    *grid
 	}{{BowName, bowGrid()}, {StaffName, staffGrid()}, {CenserName, censerGrid()}} {
 		it := newItem(s.name, MainHand, s.g, 0)
+		it.Alone = true // a starter weapon is held with no shield
+		if s.name == BowName {
+			// The bow is held in the off hand, as an archer holds it, and
+			// the weapon hand draws the string (#341). It sits in the fist
+			// as a weapon does, not on the arm as a shield does.
+			it.Slot = OffHand
+			v := float64(s.g.voxel())
+			// The string's ends, voxels (0, 3, 1) and (0, 36, 1), from the
+			// grip at (1, 20, 1).
+			it.String = &[2][3]float64{{-0.5 * v, 17 * v, 0.5 * v}, {-0.5 * v, -16 * v, 0.5 * v}}
+		}
 		if upload {
 			it.mesh = s.g.mesh()
 		}

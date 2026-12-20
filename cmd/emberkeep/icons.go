@@ -19,10 +19,33 @@ var shieldSlamPNG []byte // original art made for Emberkeep (design/ui/icons, 16
 //go:embed art/swing_48.png
 var swingPNG []byte // original art made for Emberkeep (design/ui/icons, 16 December 2026)
 
+// The starter weapons' attacks and skills (#341, #342, #343): original
+// art made for Emberkeep (design/ui/icons, approved 20 December 2026).
+var (
+	//go:embed art/arrow_48.png
+	arrowPNG []byte
+	//go:embed art/rain_of_arrows_48.png
+	rainOfArrowsPNG []byte
+	//go:embed art/fire_bolt_48.png
+	fireBoltPNG []byte
+	//go:embed art/burning_ground_48.png
+	burningGroundPNG []byte
+	//go:embed art/ember_wave_48.png
+	emberWavePNG []byte
+	//go:embed art/ring_of_embers_48.png
+	ringOfEmbersPNG []byte
+)
+
 // iconArt is the picture of each slot that has one, by the slot's name.
 var iconArt = map[string][]byte{
-	"Swing":       swingPNG,
-	"Shield Slam": shieldSlamPNG,
+	"Swing":          swingPNG,
+	"Shield Slam":    shieldSlamPNG,
+	"Arrow":          arrowPNG,
+	"Rain of Arrows": rainOfArrowsPNG,
+	"Fire Bolt":      fireBoltPNG,
+	"Burning Ground": burningGroundPNG,
+	"Ember Wave":     emberWavePNG,
+	"Ring of Embers": ringOfEmbersPNG,
 }
 
 // iconNative is the size the pictures are drawn at.

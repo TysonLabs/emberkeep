@@ -186,7 +186,7 @@ type other struct {
 
 // startBlow starts another player's blow, as Blow tells of it: s is the
 // blow's skill. A skill's blow and slash down start their clip from its
-// start; a blow of theirs still going here gives way to it (their game
+// start, a drawn arrow from its full draw (#341); a blow of theirs still going here gives way to it (their game
 // starts a kept blow at the old one's end, but this game's animation may
 // be behind when the event arrives). A later step of the combo (#243)
 // goes on on the same clock: the body blends from where it is into the
@@ -207,6 +207,12 @@ func (o *other) startBlow(e proto.Blow, s *combat.Skill) {
 	}
 	if going, _, _, _ := o.anim.Acting(); going != nil {
 		o.anim.Stop()
+	}
+	if s.Draw != nil {
+		// A drawn arrow (#341) is told of as its draw is let go: the
+		// body plays it from the full draw into the release.
+		o.anim.Continue(s.Act, s.Act.WindUp, 0)
+		return
 	}
 	o.anim.Start(s.Act)
 }

@@ -34,6 +34,9 @@ func TestAnAttackSlowsTheWalkWithEveryWeapon(t *testing.T) {
 			if !g.attack() || g.blow != n {
 				t.Fatalf("%s skill %d: the attack did not start", w.Name, n)
 			}
+			if g.draw.on {
+				g.drawWork(false, 0) // a tap: the Bow's arrow is let go (#341)
+			}
 			if got := g.attackShare(); got != share {
 				t.Errorf("%s skill %d attacking: share %v, want %v", w.Name, n, got, share)
 			}

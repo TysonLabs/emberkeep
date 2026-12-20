@@ -52,7 +52,11 @@ Stop it with Ctrl-C. It saves the world before it ends.
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
 version is protocol 13. It adds `Weak` on `Hurt` (#340): a blow in the end
-boss's glow did double harm. Protocol 12 added `Progress`, `PickPerk` and `PickMastery`
+boss's glow did double harm. It adds `Draw` on `Strike` (#341): how long,
+in ms, the Bow's arrow was drawn; the server sets the arrow's harm and
+speed from it (`combat.Drawn`) and looses it at the end of the clip's
+wind-up. And it adds `Patch` on `Spot`: a Sticky Rain patch, drawn with
+no rain of arrows. Protocol 12 added `Progress`, `PickPerk` and `PickMastery`
 (#322): the server keeps each keeper's Season 1 levels, XP, perks and
 mastery, and tells them when they join, after a pick and after each gain.
 It also adds the starter weapon families (#321): `SetWeapon` and

@@ -1,0 +1,85 @@
+{
+  "$schema_version": 1,
+  "action": "bow-ready",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "Ready, bow up",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 20,
+        "Lean": 3,
+        "ArmR": 40,
+        "ArmOutR": 12,
+        "ElbowR": 70,
+        "ArmL": 55,
+        "ArmOutL": 22,
+        "ElbowL": 30,
+        "WristBendL": -10,
+        "WristRollL": 40,
+        "HipR": -8,
+        "HipOutR": 8,
+        "KneeR": 8,
+        "HipL": 12,
+        "HipOutL": 10,
+        "KneeL": 8
+      }
+    },
+    {
+      "ms": 1200,
+      "name": "Ready, breath",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 20,
+        "Lean": 3,
+        "ChestTwist": 1.5,
+        "ArmR": 40,
+        "ArmOutR": 12,
+        "ElbowR": 72,
+        "ArmL": 55,
+        "ArmOutL": 22,
+        "ElbowL": 32,
+        "WristBendL": -10,
+        "WristRollL": 40,
+        "HipR": -8,
+        "HipOutR": 8,
+        "KneeR": 8,
+        "HipL": 12,
+        "HipOutL": 10,
+        "KneeL": 8
+      }
+    },
+    {
+      "ms": 2400,
+      "name": "Ready, bow up",
+      "joints": {
+        "Twist": 20,
+        "Lean": 3,
+        "ArmR": 40,
+        "ArmOutR": 12,
+        "ElbowR": 70,
+        "ArmL": 55,
+        "ArmOutL": 22,
+        "ElbowL": 30,
+        "WristBendL": -10,
+        "WristRollL": 40,
+        "HipR": -8,
+        "HipOutR": 8,
+        "KneeR": 8,
+        "HipL": 12,
+        "HipOutL": 10,
+        "KneeL": 8
+      }
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "bow held up", "ease": "in-out", "joints": {"Lean": 5, "ArmR": 55, "ElbowR": 80, "ArmL": 70, "ArmOutL": 0, "ElbowL": 30, "WristRollL": 40}, "left": {"up": 0.18, "out": -0.45, "yaw": -50}},
+      {"ms": 1200, "name": "breath", "ease": "in-out", "joints": {"Lean": 5, "ArmR": 55, "ElbowR": 80, "ArmL": 70, "ArmOutL": 0, "ElbowL": 32, "WristRollL": 40}, "left": {"up": 0.18, "out": -0.45, "yaw": -50}},
+      {"ms": 2400, "name": "bow held up", "joints": {"Lean": 5, "ArmR": 55, "ElbowR": 80, "ArmL": 70, "ArmOutL": 0, "ElbowL": 30, "WristRollL": 40}, "left": {"up": 0.18, "out": -0.45, "yaw": -50}}
+    ]
+  }
+}

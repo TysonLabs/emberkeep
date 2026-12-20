@@ -426,10 +426,11 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
 - **The reticule** is the same mark as in build mode and first person.
   Whether fighting mode should have a mark of its own is open for design
   (#284).
-- **The attack button swings on the press,** toward the reticule. A press
-  let go within one frame still counts, as in build mode. The combo, its
-  windows and buffers, the forward step and the cancels are as before
-  (#235, #243).
+- **The attack button acts toward the reticule.** Most basic attacks start
+  on the press. The Bow instead begins drawing on the press and shoots
+  when it is let go; a press let go within one frame is a quick shot. The
+  combo, its windows and buffers, the forward step and the cancels are as
+  before (#235, #243).
 - **Skills.** A skill's key, or a click on its slot with the mouse free,
   aims it. The attack button fires it; so does letting go of its key after
   holding it 0.25 s or more (a shorter tap only aims, and a second tap
@@ -465,6 +466,8 @@ December 2026 (design answer on #162): each mock-up size is divided by
 - **Each weapon's slots** (#321): the basic attack and the signature
   skill are the weapon's own: Swing and Shield Slam, Arrow and Rain of
   Arrows, Fire Bolt and Burning Ground, Ember Wave and Ring of Embers.
+  Each of the eight has its own 48×48 icon (`cmd/emberkeep/art`,
+  `iconArt` in `icons.go`, #341).
   Only the Sword & Shield's have pictures yet; the others show their key
   and name until design draws them. Each slot has a tooltip of one line
   from the copy (the skill's note in its data; "Roll out of the way!" on
@@ -740,11 +743,13 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   0.03 to 0.06 block, at full `#FFF4DC`. It holds 80 ms, then goes back
   to 0.03 over 120 ms. One flash for each release, no blinking. The
   release is the moment the blow starts, the same moment the server is
-  told: the left click that fires an aimed skill, or the click of the
-  swing. The swing has no aim, so its shape shows first at its click,
-  with the line already wide. An aimed skill shows the normal line; a
-  cancel (right click or Esc) starts no blow, so it gives no flash. The
-  line grows inward, and the dark line does not change. The fill's
+  told: the left click that fires an aimed skill, or the click of a basic
+  attack other than the Bow. Letting go of the Bow tells the server too,
+  but its arrow has no ground shape to flash. A swing has no aim, so its
+  shape shows first at its click, with the line already wide. An aimed
+  skill shows the normal line; a cancel (right click or Esc) starts no
+  blow, so it gives no flash. The line grows inward, and the dark line
+  does not change. The fill's
   brightening at the hit is separate and comes later. The flash shows
   with Reduced motion too: it is a change of width, not a movement. The
   width, the hold and the fade are in `data/effects/impact.json`.
@@ -762,6 +767,27 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   says (Shot) and stop where it says (ShotEnded): an arrow is a thin wood
   shaft with a cool white tip; a fire bolt a cream ball in a see-through
   gold glow. Neither uses the enemies' orange or red.
+- **The Bow's effects** (#341, `cmd/emberkeep/vfx.go`):
+  - An arrow has two small cream feathers at its back and a trail of
+    cream and pale gold (`#F6D98A`) motes behind it, 2.2 blocks long.
+    A fully drawn arrow (it flies at the full speed) has a longer
+    (3.2 blocks), brighter trail.
+  - Rain of Arrows: arrows fall at a slant into its gold circle, one
+    every 0.07 s, each 0.3 s from 7 blocks up, until 0.3 s before the
+    circle ends. Where one lands it stands a moment, and a soft cream
+    puff with four gold motes rises and fades in 0.4 s. Where they land
+    is the same in every game (from the Spot's ID). It reads apart from
+    Burning Ground: arrows from above, not fire from the ground. A
+    Sticky Rain patch (Spot.Patch) has no arrows.
+  - While the player draws, the bow's string is drawn as two cream
+    lines from its ends to the drawing hand, in both views.
+- **The draw bar** (#341, `cmd/emberkeep/chargebar.go`): while the Bow's
+  basic attack is drawn, a bar 120 wide and 10 high shows 44 below the
+  middle of the screen, on a dark rounded track. Its fill is gold
+  (`#E6B84C`) and grows with the draw; at the full draw it turns cream
+  (`#FFF4DC`) and a gold spark (`chargeGlint`, 18 across) shows at its
+  right end for 0.35 s. It hides when the arrow is shot, when a Dodge
+  drops the draw, and in a menu (a menu lets the arrow go).
 - The shape is made of squares half a block wide. A square shows when
   the blow reaches its middle. The sector's curved border is stepped, not
   the smooth curve of the design sheet.

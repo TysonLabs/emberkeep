@@ -9,6 +9,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
 func TestTheFightingBarHoldsTheSwingTheSkillsAndTheDodge(t *testing.T) {
@@ -122,9 +123,14 @@ func TestTheDodgesSlotFollowsReducedMotion(t *testing.T) {
 }
 
 func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
-	// The Swing and the Shield slam have pixel-art pictures, 48 by 48;
-	// the Dodge keeps its drawn roll mark.
-	for _, sl := range fightRow(combat.SwordAndShield) {
+	// Every weapon's attack and skill has a pixel-art picture, 48 by 48
+	// (the Bow's, the Fire Staff's and the Ember Censer's since #341,
+	// #342 and #343); the Dodge keeps its drawn roll mark.
+	var row []fightSlot
+	for f := progress.Family(0); f < progress.Families; f++ {
+		row = append(row, fightRow(combat.Of(f))...)
+	}
+	for _, sl := range row {
 		art, ok := iconArt[sl.name]
 		if ok == (sl.kind == dodgeSlot) {
 			t.Errorf("%s: has a picture %v", sl.name, ok)

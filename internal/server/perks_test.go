@@ -28,6 +28,10 @@ func TestAPickedPerkChangesTheBlow(t *testing.T) {
 	}
 }
 
+// fullDraw is a full draw of the Bow's arrow, in ms (#341): its whole
+// harm at its whole speed.
+var fullDraw = int(combat.Of(progress.Bow).Basic.Draw.Full * 1000)
+
 // Far Shot adds its harm only on the far half of the arrow's range.
 func TestFarShotHitsHarderFarAway(t *testing.T) {
 	bow := combat.Of(progress.Bow)
@@ -38,7 +42,7 @@ func TestFarShotHitsHarderFarAway(t *testing.T) {
 		s, ann, _, dummy := armed(t, progress.Bow, c.dist, 0)
 		w := &s.at(ann.who).char.Weapons[progress.Bow]
 		w.Level, w.Perks[1] = 5, 1 // Far Shot
-		s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
+		s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0, Draw: fullDraw})
 		pass(s, bow.Basic.Act.HitTime()+bow.Basic.Shot.Range/bow.Basic.Shot.Speed+0.1)
 		want := bow.Basic.Harm
 		if c.far {
@@ -60,7 +64,7 @@ func TestFarShotUsesTheDistanceAtCollision(t *testing.T) {
 	dummy.pos[0] = p.pos[0] + threshold + dummy.girth + bow.Basic.Shot.Width/2 - 0.01
 	w := &p.char.Weapons[progress.Bow]
 	w.Level, w.Perks[1] = 5, 1 // Far Shot
-	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
+	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0, Draw: fullDraw})
 	pass(s, bow.Basic.Act.HitTime()+bow.Basic.Shot.Range/bow.Basic.Shot.Speed+0.1)
 	if got := dummy.most - dummy.health; got != bow.Basic.Harm {
 		t.Fatalf("an arrow that hit before halfway took %d, want %d", got, bow.Basic.Harm)
@@ -143,6 +147,11 @@ func TestStickyRainSlowsCreatures(t *testing.T) {
 	for _, e := range s.Events(ann) {
 		if sp, ok := e.(proto.Spot); ok && !sp.Heal && sp.Until-sp.From > combat.MasterySticky-1e-6 {
 			patches++
+			if !sp.Patch {
+				t.Error("the patch is not told as one: a game would rain arrows on it (#341)")
+			}
+		} else if ok && sp.Patch {
+			t.Error("the rain itself is told as a patch")
 		}
 	}
 	if patches != 1 {

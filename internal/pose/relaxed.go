@@ -34,11 +34,21 @@ const (
 )
 
 // RestFor gives the rest a body holding a weapon takes, by the weapon's
-// item name ("" for empty hands). It is the one place the game chooses
-// the idle and the run of Fighting Mode: a weapon's own idle and run,
-// to give the weapon weight, would be chosen here. Every weapon rests
-// relaxed now.
-func RestFor(weapon string) Rest { return RestRelaxed }
+// family id ("" for empty hands): the one place the game chooses the idle
+// and the run of Fighting Mode. The Sword & Shield rests relaxed (#270);
+// the Bow, the Fire Staff and the Ember Censer each rest in their own
+// way (#341, #342, #343, weaponrest.go).
+func RestFor(weapon string) Rest {
+	switch weapon {
+	case "bow":
+		return RestBow
+	case "fire_staff":
+		return RestStaff
+	case "ember_censer":
+		return RestCenser
+	}
+	return RestRelaxed
+}
 
 // Relaxed are the values of the relaxed rest, from the relaxed block of
 // data/movement/fluidity.json (internal/fluidity gives them). Angles are
@@ -93,8 +103,9 @@ func RelaxedNow() Relaxed {
 	return Relaxed{}
 }
 
-// relaxed says the body rests relaxed.
-func (a *Animator) relaxed() bool { return a.resting == RestRelaxed }
+// relaxed says the body rests relaxed: the Sword & Shield's rest, or a
+// weapon's own (weaponrest.go), which keep its breath and its guard.
+func (a *Animator) relaxed() bool { return a.resting != RestGuard }
 
 // breathStep is how far the relaxed rest's separate breath clock goes in
 // dt seconds, in radians. Animator.breath keeps its original rate because
@@ -186,6 +197,9 @@ func (a *Animator) relax(p *Pose, tuck float64) {
 	}
 	if carry <= 0 {
 		return
+	}
+	if a.carryOwn(p, carry) {
+		return // a weapon's own idle and run (#341)
 	}
 	p.ArmOut[Right] += v.WeaponOutDeg * deg * carry
 	p.ArmOut[Left] += v.ShieldOutDeg * deg * carry

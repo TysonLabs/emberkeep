@@ -41,6 +41,13 @@ The next build is protocol 13: it does not play with 0.8.4. Every game and serve
   Press Tab there to open the Hearth, or press Visit Hearth in Inventory.
 - **First play.** On a new computer, a line says "You have 4 weapons!
   Press P to open Character and try them." once.
+- **The Bow's draw** (#341). Pick the Bow. Hold left click to draw: a
+  cream and gold bar under the middle of the screen fills, and you walk
+  more slowly. Let go to shoot. A quick tap shoots a light arrow; a full
+  draw (0.7 s, when the bar turns cream and a gold spark shows) shoots
+  a harder, faster arrow with a brighter trail. Try Rain of Arrows (1):
+  arrows fall from the sky into the gold circle with small cream puffs.
+  The bow is in your left hand now, in both views.
 
 ## What to try in 0.8.4
 

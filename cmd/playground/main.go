@@ -427,7 +427,7 @@ func run(r request, model, item, hold, dir string, asked bool, part string, sun 
 	for i := range models {
 		names[i], r.kinds[i] = models[i].Name, models[i].Kind
 	}
-	items := figure.Items(models)
+	items := withStarters(figure.Items(models))
 	itemNames := make([]string, len(items))
 	for i, it := range items {
 		itemNames[i] = it.Name
