@@ -1,0 +1,62 @@
+{
+  "$schema_version": 1,
+  "action": "blessing",
+  "layer": "upper",
+  "phases": {
+    "windup_ms": 350,
+    "strike_ms": 160,
+    "recover_ms": 400
+  },
+  "hit_ms": 446,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "start",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 350,
+      "name": "lifted",
+      "ease": "in-out",
+      "joints": {
+        "ChestLean": -6,
+        "HeadPitch": -8,
+        "ArmR": 75,
+        "ArmOutR": 15,
+        "ElbowR": 15,
+        "ArmL": 70,
+        "ArmOutL": 35,
+        "ElbowL": 40
+      }
+    },
+    {
+      "ms": 446,
+      "name": "blessing",
+      "ease": "in-out",
+      "joints": {
+        "ChestLean": -10,
+        "HeadPitch": -15,
+        "ArmR": 95,
+        "ArmOutR": 15,
+        "ElbowR": 0,
+        "ArmL": 110,
+        "ArmOutL": 45,
+        "ElbowL": 25
+      }
+    },
+    {
+      "ms": 910,
+      "name": "end",
+      "joints": {}
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "start", "ease": "in-out", "joints": {}},
+      {"ms": 350, "name": "lifted", "ease": "in-out", "joints": {"ArmR": 45, "ElbowR": 60, "ArmL": 0, "ElbowL": 0}, "right": {"forward": 0.3, "up": 0.2, "out": 0.15}},
+      {"ms": 446, "name": "blessing", "ease": "in-out", "joints": {"ArmR": 50, "ElbowR": 55, "ArmL": 0, "ElbowL": 0}, "right": {"forward": 0.32, "up": 0.28, "out": 0.12}},
+      {"ms": 910, "name": "end", "joints": {}}
+    ]
+  }
+}

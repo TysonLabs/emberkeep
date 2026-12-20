@@ -15,7 +15,7 @@ import (
 var skillFX string
 
 // skillFXNames are the effects -skill-fx shows.
-var skillFXNames = []string{"draw", "full-draw", "arrow", "rain", "bolt", "bolt-hit", "cast", "flames"}
+var skillFXNames = []string{"draw", "full-draw", "arrow", "rain", "bolt", "bolt-hit", "cast", "flames", "wave", "ring", "swing", "bless"}
 
 // skillFXHelp lists them for the flag's help.
 var skillFXHelp = strings.Join(skillFXNames, ", ")
@@ -27,6 +27,8 @@ func skillFXFamily(name string) (progress.Family, error) {
 		return progress.Bow, nil
 	case "bolt", "bolt-hit", "cast", "flames":
 		return progress.FireStaff, nil
+	case "wave", "ring", "swing", "bless":
+		return progress.EmberCenser, nil
 	}
 	return 0, fmt.Errorf("-skill-fx %q: want one of %s", name, skillFXHelp)
 }
@@ -88,6 +90,27 @@ func showSkillFX(g *game, name string) {
 			at[1] = float64(top)
 		}
 		g.learnSpot(proto.Spot{ID: 1<<30 + 2, Who: me, Family: progress.FireStaff, Skill: 1, At: at, Radius: 2.5, From: now - 1.2, Until: now + 2.8})
+	case "swing", "bless":
+		// The censer swung forward, or lifted in blessing, at its hit.
+		if name == "bless" && !g.fight.Aim(1) {
+			return
+		}
+		if !g.attack() {
+			return
+		}
+		for t := 0.0; t < g.blowHit; t += 1.0 / 60 {
+			g.animate(1.0 / 60)
+		}
+	case "wave":
+		from := ahead(1)
+		from[1] += 0.9
+		g.learnShot(proto.Shot{ID: 1<<30 + 3, Who: me, Family: progress.EmberCenser, From: from, Dir: [3]float64{cos, 0, sin}, Speed: 30, Range: 12, At: now - 0.15})
+	case "ring":
+		at := ahead(5)
+		if top, ok := floorNear(g.valley, int(math.Floor(at[0])), int(math.Floor(at[2])), at[1]); ok {
+			at[1] = float64(top)
+		}
+		g.learnSpot(proto.Spot{ID: 1<<30 + 4, Who: me, Family: progress.EmberCenser, Skill: 1, At: at, Radius: 3, From: now - 1.5, Until: now + 3.5, Heal: true})
 	case "rain":
 		at := ahead(9)
 		if top, ok := floorNear(g.valley, int(math.Floor(at[0])), int(math.Floor(at[2])), at[1]); ok {

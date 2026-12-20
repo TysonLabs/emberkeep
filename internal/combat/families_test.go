@@ -48,8 +48,20 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	if ring.Spot == nil || ring.Spot.Heal == 0 || ring.Harm != 0 {
 		t.Errorf("ring of embers heals and harms nothing: %+v", ring)
 	}
-	if wave := Of(progress.EmberCenser).Basic; wave.Shot != nil || wave.Act.Reach == 0 {
-		t.Errorf("ember wave is a melee sector: %+v", wave)
+	// Ember Wave (#343): a wave of embers that travels 12 to 14 blocks and
+	// goes on through every enemy in its path, shorter than the Bow's
+	// arrow and the Fire Staff's bolt, swung, with no melee shape.
+	wave := Of(progress.EmberCenser).Basic
+	if sh := wave.Shot; sh == nil || !sh.Pierce || sh.Range < 12 || sh.Range > 14 || sh.Width < 2 || wave.Harm != 9 {
+		t.Errorf("ember wave: %+v, shot %+v", wave, sh)
+	} else if sh.Range == bow.Basic.Shot.Range || sh.Range == Of(progress.FireStaff).Basic.Shot.Range {
+		t.Errorf("ember wave reaches %v blocks, as far as another starter's shot", sh.Range)
+	}
+	if wave.Act != pose.CenserSwing || wave.Act.Reach != 0 || ring.Act != pose.Blessing {
+		t.Errorf("the censer plays %s and %s", wave.Act.Name, ring.Act.Name)
+	}
+	if bow.Basic.Shot.Pierce || Of(progress.FireStaff).Basic.Shot.Pierce {
+		t.Error("an arrow or a fire bolt goes on through what it hits")
 	}
 }
 
@@ -66,18 +78,19 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"heal and harm": {`"harm": 0,
         "wait_s": 12`, `"harm": 3,
         "wait_s": 12`, "rule 9"},
-		"unknown clip": {`"clip": "chop"`, `"clip": "dance"`, "clip \"dance\""},
+		"unknown clip": {`"clip": "censer-swing"`, `"clip": "dance"`, "clip \"dance\""},
 		"order":        {`"id": "bow"`, `"id": "sword_shield"`, `want "bow"`},
 		"placed basic": {`"shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12},
         "draw": {"full_s": 0.7, "tap_power": 0.55, "tap_speed": 0.7}`, `"spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}`, "not placed"},
 		// The Bow's draw (#341).
-		"drawn spot":     {`"assist_deg": 12},`, `"assist_deg": 12}, "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0},`, "a shot or a spot"},
-		"slow draw":      {`"full_s": 0.7`, `"full_s": 3`, "full_s 3"},
-		"weak tap":       {`"tap_power": 0.55`, `"tap_power": 0.1`, "tap_power 0.1"},
-		"drawn skill":    {`"clip": "volley",`, `"clip": "volley", "draw": {"full_s": 0.7, "tap_power": 0.55, "tap_speed": 0.7},`, "only a shot is drawn"},
-		"cast drawn":     {`"clip": "bow-shot",`, `"clip": "bow-shot", "cast": true,`, "a drawn shot is not also cast"},
-		"quick cast":     {`"clip": "staff-cast",`, `"clip": "thrust",`, "a cast bar is from 0.3 to 1.5 s"},
-		"melee no shape": {`"clip": "chop"`, `"clip": "cast"`, "hits nothing"},
+		"drawn spot":  {`"assist_deg": 12},`, `"assist_deg": 12}, "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0},`, "a shot or a spot"},
+		"slow draw":   {`"full_s": 0.7`, `"full_s": 3`, "full_s 3"},
+		"weak tap":    {`"tap_power": 0.55`, `"tap_power": 0.1`, "tap_power 0.1"},
+		"drawn skill": {`"clip": "volley",`, `"clip": "volley", "draw": {"full_s": 0.7, "tap_power": 0.55, "tap_speed": 0.7},`, "only a shot is drawn"},
+		"cast drawn":  {`"clip": "bow-shot",`, `"clip": "bow-shot", "cast": true,`, "a drawn shot is not also cast"},
+		"quick cast":  {`"clip": "staff-cast",`, `"clip": "thrust",`, "a cast bar is from 0.3 to 1.5 s"},
+		"melee no shape": {`,
+        "shot": {"speed_blocks_s": 30, "range_blocks": 12, "width_blocks": 3, "assist_deg": 0, "pierce": true}`, ``, "hits nothing"},
 	} {
 		bad := strings.Replace(good, c.from, c.to, 1)
 		if bad == good {

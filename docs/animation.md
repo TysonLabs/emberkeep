@@ -33,6 +33,10 @@ see "The relaxed idle and run".
 | `staff-idle.json` | The Fire Staff's rest (#342): the staff stands upright at the right side, one hand on the shaft |
 | `staff-run.json` | The Fire Staff's run (#342): the staff carried forward across the body, its head up and ahead |
 | `staff-ready.json` | The Fire Staff's Ready (#342): its `first_person` block holds the staff up at the right of the view |
+| `censer-swing.json` | Ember Wave (#343): the censer swung back and then forward, sending the wave. Wind-up 300 ms, strike 130 ms, recovery 380 ms; the hit at 330 ms, as `chop.json`. It has a `first_person` block |
+| `blessing.json` | Ring of Embers (#343): the censer lifted ahead in blessing, the other hand raised. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. It has a `first_person` block |
+| `censer-idle.json` | The Ember Censer's rest (#343): the censer held ahead at the side, swaying softly on a 1.8 s loop |
+| `censer-ready.json` | The Ember Censer's Ready (#343): its `first_person` block holds the censer up at the right of the view |
 | `bow-ready.json` | The Bow's Ready (#341): the bow raised on the left, for after a shot. Its `first_person` block holds the bow upright at the left of the view |
 
 There is one file for each of these actions and stances. The game will not
@@ -476,7 +480,8 @@ and `<rest>-ready.json`, where the rest is `bow`, `staff` or `censer`
 
 A weapon with no file for a part uses the relaxed rest or `ready.json`
 for it. The Bow has `bow-idle.json` and `bow-ready.json`; the Fire Staff
-has `staff-idle.json`, `staff-run.json` and `staff-ready.json`.
+has `staff-idle.json`, `staff-run.json` and `staff-ready.json`; the Ember
+Censer has `censer-idle.json` and `censer-ready.json`.
 
 ## Grounded leans and settles
 

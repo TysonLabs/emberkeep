@@ -1,0 +1,41 @@
+{
+  "$schema_version": 1,
+  "action": "censer-idle",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "held ahead",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 20,
+        "ArmOutR": 12,
+        "ElbowR": 75,
+        "WristBend": -6
+      }
+    },
+    {
+      "ms": 900,
+      "name": "sway",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 24,
+        "ArmOutR": 12,
+        "ElbowR": 75,
+        "WristBend": 6
+      }
+    },
+    {
+      "ms": 1800,
+      "name": "held ahead",
+      "joints": {
+        "ArmR": 20,
+        "ArmOutR": 12,
+        "ElbowR": 75,
+        "WristBend": -6
+      }
+    }
+  ]
+}

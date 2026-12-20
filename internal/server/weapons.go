@@ -1,7 +1,9 @@
 package server
 
 import (
+	"cmp"
 	"math"
+	"slices"
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/physics"
@@ -70,8 +72,9 @@ type shot struct {
 	from     [3]float64
 	dir      [3]float64
 	pos      [3]float64
-	gone     float64 // how far it has flown, in blocks
-	at, last float64 // when it left, and the time it has been moved to
+	gone     float64  // how far it has flown, in blocks
+	at, last float64  // when it left, and the time it has been moved to
+	hit      []*thing // what a piercing shot has hit, each once (#343)
 }
 
 // spot is a placed skill on the ground.
@@ -246,21 +249,22 @@ func (s *Server) flyShot(f *shot) bool {
 		case blocked && blockAt <= targetAt:
 			f.pos = blockHit
 			return s.endShot(f)
+		case target != nil && sh.Pierce:
+			// A wave goes on through: each enemy in this step it has not
+			// hit yet, nearest first, up to a block in the way (#343).
+			for _, m := range s.pierced(f, from, to, fromGone, blockAt, blocked) {
+				s.shotHurts(f, m.t, fromGone+(f.gone-fromGone)*m.at)
+			}
+			if blocked {
+				f.pos = blockHit
+				return s.endShot(f)
+			}
+			f.pos = to
 		case target != nil:
 			for i := range f.pos {
 				f.pos[i] = from[i] + (to[i]-from[i])*targetAt
 			}
-			hitGone := fromGone + (f.gone-fromGone)*targetAt
-			when := f.at + hitGone/sh.Speed
-			harm := f.skill.Harm
-			if far := sh.Far; far > 0 && hitGone >= sh.Range*combat.FarShare {
-				harm = int(math.Round(float64(harm) * (1 + far))) // Far Shot (#322)
-			}
-			if s.hurt(f.by, target, harm, when) {
-				s.defeat(target, when)
-			} else if b := sh.Burn; b != nil && target.kind != proto.Dummy {
-				s.burns = append(s.burns, &burn{t: target, by: f.by, harm: b.Harm, left: b.Ticks, every: b.Every, next: when + b.Every})
-			}
+			s.shotHurts(f, target, fromGone+(f.gone-fromGone)*targetAt)
 			return s.endShot(f)
 		default:
 			f.pos = to
@@ -271,6 +275,54 @@ func (s *Server) flyShot(f *shot) bool {
 		return s.endShot(f)
 	}
 	return false
+}
+
+// shotHurts is a shot meeting a thing it may hurt, hitGone blocks along
+// its flight: its harm (Far Shot's more, far out), a defeat, or a burn.
+// Every hit goes through Server.hurt, so the end boss's glow doubles it
+// (#340).
+func (s *Server) shotHurts(f *shot, t *thing, hitGone float64) {
+	sh := f.skill.Shot
+	when := f.at + hitGone/sh.Speed
+	harm := f.skill.Harm
+	if far := sh.Far; far > 0 && hitGone >= sh.Range*combat.FarShare {
+		harm = int(math.Round(float64(harm) * (1 + far))) // Far Shot (#322)
+	}
+	if s.hurt(f.by, t, harm, when) {
+		s.defeat(t, when)
+	} else if b := sh.Burn; b != nil && t.kind != proto.Dummy {
+		s.burns = append(s.burns, &burn{t: t, by: f.by, harm: b.Harm, left: b.Ticks, every: b.Every, next: when + b.Every})
+	}
+}
+
+// met is a thing a shot step meets, at a share of the step.
+type met struct {
+	t  *thing
+	at float64
+}
+
+// pierced gives the things a piercing shot's step from-to meets that it
+// may hurt and has not hit yet, nearest first, short of a solid block in
+// the way, and marks them hit.
+func (s *Server) pierced(f *shot, from, to [3]float64, fromGone, blockAt float64, blocked bool) []met {
+	sh := f.skill.Shot
+	var out []met
+	for _, t := range s.things {
+		at, ok := shotMeets(from, to, t, sh.Width)
+		if !ok || (blocked && at > blockAt) || slices.Contains(f.hit, t) {
+			continue
+		}
+		when := f.at + (fromGone+(f.gone-fromGone)*at)/sh.Speed
+		if !s.mayHurt(f.by, t, when) {
+			continue
+		}
+		out = append(out, met{t, at})
+	}
+	slices.SortStableFunc(out, func(a, b met) int { return cmp.Compare(a.at, b.at) })
+	for _, m := range out {
+		f.hit = append(f.hit, m.t)
+	}
+	return out
 }
 
 // solidBetween gives the first place from-to meets a solid block. Shot

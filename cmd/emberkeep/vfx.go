@@ -3,6 +3,9 @@ package main
 import (
 	"math"
 
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
@@ -238,5 +241,93 @@ func drawFlames(s spotLook) {
 		// A spark floating up from it, now and then.
 		up := math.Mod(s.age*0.9+hash01(s.id, i, 10), 1)
 		rl.DrawSphere(rl.NewVector3(base.X, base.Y+float32(high+up*0.9), base.Z), 0.035, withAlpha(fxCream, (1-up)*grow))
+	}
+}
+
+// fxSky is the healing sky blue of Ring of Embers, #58C4FF.
+var fxSky = rl.NewColor(0x58, 0xC4, 0xFF, 255)
+
+// waveWide gives how wide a family's basic shot is, in blocks, from the
+// weapons file: the Ember Wave's crescent is drawn as wide as it hits.
+func waveWide(f progress.Family) float64 {
+	if w := combat.Of(f); w != nil && w.Basic.Shot != nil {
+		return w.Basic.Shot.Width
+	}
+	return 1
+}
+
+// drawCrescent draws an Ember Wave (#343): a crescent of warm embers as
+// wide as the wave, bowed forward, travelling flat over the ground, with
+// a few embers trailing off its back. Cream at its heart, gold to its
+// horns; it fades out over its last moment where it stopped.
+func drawCrescent(s shotLook) {
+	fade := 1.0
+	if s.stopped >= 0 {
+		fade = math.Max(0, 1-s.stopped/0.15)
+	}
+	if fade <= 0 {
+		return
+	}
+	mid := rl.NewVector3(float32(s.at[0]), float32(s.at[1]), float32(s.at[2]))
+	side := [3]float64{-s.dir[2], 0, s.dir[0]}
+	if l := math.Hypot(side[0], side[2]); l > 1e-6 {
+		side[0], side[2] = side[0]/l, side[2]/l
+	}
+	half := s.width / 2
+	const pieces = 13
+	for i := range pieces {
+		u := float64(i)/float64(pieces-1)*2 - 1 // -1 at one horn, 1 at the other
+		back := 0.55 * u * u                    // the horns sweep back
+		at := along(along(mid, side, u*half), s.dir, -back)
+		at.Y += float32(0.15 * math.Sin(s.gone*2+float64(i)))
+		heart := 1 - math.Abs(u)
+		c := fxGold
+		if heart > 0.5 {
+			c = fxCream
+		} else if heart > 0.2 {
+			c = fxGoldPale
+		}
+		r := float32(0.1 + 0.12*heart)
+		rl.DrawSphere(at, r, withAlpha(c, 0.85*fade))
+		// An ember drifting up off its back.
+		up := math.Mod(s.gone*0.7+hash01(s.id, i, 11), 1)
+		trail := along(at, s.dir, -0.3-0.8*up)
+		trail.Y += float32(0.5 * up)
+		rl.DrawSphere(trail, 0.04, withAlpha(fxGoldPale, (1-up)*0.8*fade))
+	}
+}
+
+// How Ring of Embers' embers rise (#343): how many, for each square block
+// of the ring, how high they rise, in blocks, and in how many seconds.
+const (
+	ringEmbersPerBlock = 1.2
+	ringRise           = 1.8
+	ringRiseTime       = 1.6
+)
+
+// drawRisingEmbers draws Ring of Embers' embers: soft cream, gold and sky
+// motes rising slowly inside its sky ring, each drifting a little and
+// fading as it goes up. The ring itself (spots.go) stays sky blue.
+func drawRisingEmbers(s spotLook) {
+	ground := rl.NewVector3(float32(s.at[0]), float32(s.at[1]+spotLift), float32(s.at[2]))
+	grow := math.Min(1, s.age/0.3) * math.Min(1, math.Max(0, s.life-s.age)/0.4)
+	if grow <= 0 {
+		return
+	}
+	n := max(8, int(math.Pi*s.radius*s.radius*ringEmbersPerBlock))
+	for i := range n {
+		r := s.radius * 0.9 * math.Sqrt(hash01(s.id, i, 12))
+		a := 2 * math.Pi * hash01(s.id, i, 13)
+		up := math.Mod(s.age/ringRiseTime+hash01(s.id, i, 14), 1)
+		drift := 0.15 * math.Sin(s.age*2+float64(i))
+		at := rl.NewVector3(ground.X+float32(r*math.Cos(a)+drift), ground.Y+float32(up*ringRise), ground.Z+float32(r*math.Sin(a)))
+		c := fxCream
+		switch i % 3 {
+		case 1:
+			c = fxGold
+		case 2:
+			c = fxSky
+		}
+		rl.DrawSphere(at, float32(0.05+0.04*(1-up)), withAlpha(c, (1-up)*0.9*grow))
 	}
 }

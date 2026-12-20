@@ -1,0 +1,56 @@
+{
+  "$schema_version": 1,
+  "action": "censer-swing",
+  "layer": "upper",
+  "phases": {
+    "windup_ms": 300,
+    "strike_ms": 130,
+    "recover_ms": 380
+  },
+  "hit_ms": 330,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "start",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 300,
+      "name": "swung back",
+      "ease": "in-out",
+      "joints": {
+        "Twist": -20,
+        "ChestLean": -4,
+        "ArmR": -25,
+        "ArmOutR": 15,
+        "ElbowR": 110
+      }
+    },
+    {
+      "ms": 360,
+      "name": "swung forward",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 15,
+        "ChestLean": 6,
+        "ArmR": 80,
+        "ArmOutR": 5,
+        "ElbowR": 10
+      }
+    },
+    {
+      "ms": 810,
+      "name": "end",
+      "joints": {}
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "start", "ease": "in-out", "joints": {}},
+      {"ms": 300, "name": "swung back", "ease": "in-out", "joints": {"Twist": 0, "ArmR": 10, "ElbowR": 80}, "right": {"forward": 0.1, "up": 0, "out": 0.22}},
+      {"ms": 360, "name": "swung forward", "ease": "in-out", "joints": {"Twist": 0, "ArmR": 30, "ElbowR": 60}, "right": {"forward": 0.32, "up": 0.32, "out": 0.12}},
+      {"ms": 810, "name": "end", "joints": {}}
+    ]
+  }
+}

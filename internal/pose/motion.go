@@ -213,6 +213,9 @@ var (
 	staffStanding = Input{Ground: true, Ready: true, Rest: RestStaff}
 	staffRunning  = Input{Forward: 9, Ground: true, Ready: true, Rest: RestStaff}
 	staffSprint   = Input{Forward: 14, Ground: true, Ready: true, Rest: RestStaff}
+	// The Ember Censer's own rest (#343).
+	censerStanding = Input{Ground: true, Ready: true, Rest: RestCenser}
+	censerRunning  = Input{Forward: 9, Ground: true, Ready: true, Rest: RestCenser}
 )
 
 // readyStanding stands in fighting mode: in the Ready stance, as the body
@@ -270,11 +273,18 @@ var Motions = map[string]Motion{
 	"staff sprint": {Lead: staffSprint, Then: staffSprint, Still: 30},
 	// Each weapon stance alone, held in place of Ready, as a tool shows a
 	// stance (moveMotion).
-	"bow-idle":    {Lead: bowStanding, Then: bowStanding, Still: 30, Stance: Stances["bow-idle"]},
-	"bow-ready":   {Lead: bowStanding, Then: bowStanding, Still: 30, Stance: Stances["bow-ready"]},
-	"staff-idle":  {Lead: staffStanding, Then: staffStanding, Still: 30, Stance: Stances["staff-idle"]},
-	"staff-run":   {Lead: staffStanding, Then: staffStanding, Still: 30, Stance: Stances["staff-run"]},
-	"staff-ready": {Lead: staffStanding, Then: staffStanding, Still: 30, Stance: Stances["staff-ready"]},
+	"bow-idle":     {Lead: bowStanding, Then: bowStanding, Still: 30, Stance: Stances["bow-idle"]},
+	"bow-ready":    {Lead: bowStanding, Then: bowStanding, Still: 30, Stance: Stances["bow-ready"]},
+	"staff-idle":   {Lead: staffStanding, Then: staffStanding, Still: 30, Stance: Stances["staff-idle"]},
+	"staff-run":    {Lead: staffStanding, Then: staffStanding, Still: 30, Stance: Stances["staff-run"]},
+	"staff-ready":  {Lead: staffStanding, Then: staffStanding, Still: 30, Stance: Stances["staff-ready"]},
+	"censer-idle":  {Lead: censerStanding, Then: censerStanding, Still: 30, Stance: Stances["censer-idle"]},
+	"censer-ready": {Lead: censerStanding, Then: censerStanding, Still: 30, Stance: Stances["censer-ready"]},
+	// The Ember Censer's swing and blessing (#343), from its own rest.
+	"censer-swing": {Lead: censerStanding, Then: censerStanding, Act: CenserSwing},
+	"blessing":     {Lead: censerStanding, Then: censerStanding, Act: Blessing},
+	"censer idle":  {Lead: censerStanding, Then: censerStanding, Still: 30},
+	"censer run":   {Lead: censerRunning, Then: censerRunning, Still: 30},
 
 	// Scripted previews of grounded movement (#235): the leans and
 	// settles, with the speeds changing as the game's movement changes

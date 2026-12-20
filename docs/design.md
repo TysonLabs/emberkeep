@@ -297,6 +297,13 @@ Delver, Wright).
   roll during the cast cancels it, and its wait is given back, as for a
   melee blow (#202). Moving does not cancel it. This was a judgement
   call (Codex tiebreak), for design to review.
+- **The ember censer's Ember Wave travels** (#343). It is a wave of
+  embers 3 blocks wide that flies 12 blocks ahead at 30 blocks a second
+  and goes on through every enemy in its path, hitting each once (harm
+  9). It stops on a wall. It reaches less far than the Fire Bolt (14)
+  and the Bow's arrow (24). It is swung, not a melee blow: no blade
+  trail and no ground shape. Every hit goes through the server's hurt,
+  so the end boss's glow still doubles it (#340).
 - **A weapon type has six skills, and four are in use.** The player
   chooses the four outside combat. The survival skill is one of the six
   and is there from level 1.
@@ -838,7 +845,7 @@ the real lists are not decided.
 | Sword and shield | A shield sweep in a cone that makes enemies it hits attack the player | A stand that slows enemies inside it |
 | Bow | A fast shot along a narrow line | A rain of arrows on a circle |
 | Fire staff | A line of flame | A patch of fire under a group of enemies |
-| Ember censer | A wave of heat in a cone that burns enemies | A ring of embers that warms friends inside it and burns enemies that cross it |
+| Ember censer | A wave of heat that travels ahead through enemies (built as Ember Wave, #343) | A ring of embers that warms friends inside it and burns enemies that cross it |
 | Warding bell | A peal in a circle round the player that knocks enemies back | A ward on the ground that shields friends who stand in it |
 
 ### Sparring

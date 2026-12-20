@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The three starter weapon families after the Sword & Shield (#321). Starting points to tune in the playground. Ranges are blocks from the middle of the body (1 block = 0.5 m). A shot flies at speed_blocks_s and stops on a solid block or at range_blocks; assist_deg is how far it may lean toward the enemy nearest the aim. A spot is a circle placed at the reticule within range_blocks: every every_seconds for seconds it takes harm from enemies inside it, or gives heal to friends inside it (never both, rule 9). The Sword & Shield is in internal/combat and is unchanged.",
+  "note": "The three starter weapon families after the Sword & Shield (#321). Starting points to tune in the playground. Ranges are blocks from the middle of the body (1 block = 0.5 m). A shot flies at speed_blocks_s and stops on a solid block or at range_blocks; with pierce it goes on through each enemy it hits (hitting each once), else it stops on the first; assist_deg is how far it may lean toward the enemy nearest the aim. A spot is a circle placed at the reticule within range_blocks: every every_seconds for seconds it takes harm from enemies inside it, or gives heal to friends inside it (never both, rule 9). The Sword & Shield is in internal/combat and is unchanged.",
   "weapons": [
     {
       "id": "bow",
@@ -56,14 +56,15 @@
       "basic": {
         "name": "Ember Wave",
         "note": "Send a wave of warm embers ahead!",
-        "clip": "chop",
+        "clip": "censer-swing",
         "harm": 9,
-        "wait_s": 0
+        "wait_s": 0,
+        "shot": {"speed_blocks_s": 30, "range_blocks": 12, "width_blocks": 3, "assist_deg": 0, "pierce": true}
       },
       "skill": {
         "name": "Ring of Embers",
         "note": "Pick a spot. Friends inside the ring heal!",
-        "clip": "cast",
+        "clip": "blessing",
         "harm": 0,
         "wait_s": 12,
         "spot": {"range_blocks": 12, "radius_blocks": 3, "seconds": 5, "every_seconds": 0.5, "heal": 4}
