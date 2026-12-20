@@ -58,14 +58,32 @@ var rpgKeys = [...]struct {
 // down reads a key. The menus' keys never chip (#337).
 func chipHeld(down func(int32) bool) bool { return down(rl.KeyC) }
 
-// rpgView is the state of the three menus.
+// rpgView is the state of the four menus.
 type rpgView struct {
-	open   rpgPane
-	gear   gearView   // the piece chosen, and the Backpack's group and page
-	skills skillsView // the weapon Talents & Abilities shows
+	open rpgPane
+	// waitDraw leaves one frame between a Dungeon Clear button's release
+	// and the menu it opens. Otherwise that same release can use a control
+	// under the button in the newly drawn menu.
+	waitDraw bool
+	gear     gearView   // Inventory's slot filter and page
+	skills   skillsView // the weapon Talents & Abilities shows
 	// stripKeeper and stripWeapon are the HUD strip's parts as last drawn:
 	// what a click on the strip finds.
 	stripKeeper, stripWeapon ui.Rect
+}
+
+// rpgDraws says whether the open RPG menu draws this frame. A menu opened
+// while Dungeon Clear is being drawn waits until the release that opened it
+// is over, so that release belongs to one screen only.
+func (g *game) rpgDraws() bool {
+	if g.rpg.open == rpgNone {
+		return false
+	}
+	if g.rpg.waitDraw {
+		g.rpg.waitDraw = false
+		return false
+	}
+	return true
 }
 
 // typing says a name is being typed in the Guide, or the block painter
@@ -79,7 +97,11 @@ func (g *game) typing() bool {
 // screens too), on a dungeon's screens (Dungeon Clear too), or between
 // two worlds.
 func (g *game) rpgKeysWork() bool {
-	return !g.menu.open && !g.typing() && !g.sparUI.open() && !g.dungeonModal() && !g.busy()
+	if g.menu.open || g.typing() || g.busy() {
+		return false
+	}
+	// A menu opened from Dungeon Clear (#338) closes with its key too.
+	return g.rpg.open != rpgNone || !g.sparUI.open() && !g.dungeonModal()
 }
 
 // pressRPG is a menu's key pressed: it opens that menu, or closes it when

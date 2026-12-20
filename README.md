@@ -391,7 +391,9 @@ change. The game starts in build mode.
 - **Levels and perks.** Beating creatures gives XP to you (your Keeper
   Level) and to the weapon in your hand (its Weapon Level), up to level
   10. At weapon levels 3, 5, 7 and 9 you pick one of two perks, and at
-  10 a mastery. Press K for Talents & Abilities. You can swap a
+  10 a mastery. Levels 2, 4, 6 and 8 will bring new skills (coming
+  soon). Press K for Talents & Abilities: it shows what every level
+  gives. Your Keeper Level shows how far you have come. You can swap a
   perk any time outside a fight. A gold dot on its button says a pick
   waits. The strip above your health (or the build bar) shows your
   Keeper Level and the weapon in your hand with its level.
@@ -520,7 +522,11 @@ anywhere.
   "So close! Try again?" shows: **Try again** starts that room again, and
   **Leave** takes you home. Your loot is safe: you never lose what you got.
 - **Dungeon clear!** shows what you got: XP, Ember Essence, materials and
-  gear. **Again** starts the dungeon again; **Leave** takes you home.
+  gear, and where it went: your Inventory (I). **Again** starts the
+  dungeon again; **Leave** takes you home. **Open Inventory** shows what you
+  found, and **Open Character** the gear you wear; wear new gear once you
+  are home. **Visit Hearth** takes
+  you home to the Hearth to craft.
 - To leave early, press Esc and choose **Leave the dungeon**. You go back
   to where you left your land.
 - Each dungeon has a challenge: finish the glasshouse without breaking

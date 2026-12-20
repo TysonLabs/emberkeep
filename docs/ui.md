@@ -61,7 +61,7 @@ change here, in one place.
 | `border` | `#6B5A3A` | The line round a panel or a slot |
 | `gold` | `#D9A441` | Titles, the selected outline, interactive highlights |
 | `copper` | `#C8742C` | A second accent, for the primary button and active states |
-| `warmGold` | `#E6B84C` | The positive button (`Positive`, dark words, cream edge on hover): a good next step such as Wear it, Hold it, Pick or Visit Hearth, so orange stays for enemy danger (#337) |
+| `warmGold` | `#E6B84C` | The positive button (`Positive`, dark words, cream edge on hover): a good next step such as Wear it, Hold it, Pick, Visit Hearth or Again on Dungeon Clear, so orange stays for enemy danger (#337, #338) |
 | `ember` | `#FF8A24` | The game's own orange: the logo, a call to action. In the launcher today |
 | `text` | `#ECE4D6` | Primary text: warm off-white |
 | `textDim` | `#A69E93` | Secondary text and labels |
@@ -1406,10 +1406,11 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   top middle of the screen, "+30 XP" with a small sparkle, over 1.2 s. The
   first Progress after joining shows nothing.
 - **Level-up banners:** a panel at the top middle, gold edge and words,
-  for 2.5 s each, one at a time: [star] "Level 4!" for the keeper;
-  [weapon icon] "Bow Level 4!" for a weapon; "Level 3! Pick a perk!" when
-  the level opens a perk; "Level 10! Pick your mastery!" at the mastery
-  level. The weapon icons are the menu's: sword, target (Bow), flame
+  for 4 s each, one at a time: [star] "Keeper Level 4!" for the keeper;
+  [weapon icon] "Bow Level 3!" for a weapon, with what the level gives on
+  a second line in cream (#338): "Pick a perk! Press K" when the level
+  opens a perk, "Pick your mastery! Press K" at the mastery level, and
+  "New skill: Coming soon!" at the skill levels (2, 4, 6, 8). The weapon icons are the menu's: sword, target (Bow), flame
   (Fire Staff), friends (Ember Censer). With Reduced motion they do not
   fade or rise.
 - **Talents & Abilities** (K, #337; formerly Skills & Perks, a pane of
@@ -1422,8 +1423,10 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   weapon, its picture, name, "Weapon Level n", a gold bar and its XP, and
   a gold "Pick one!" pill while a perk or the mastery waits; a click
   shows that weapon at the right (the one in hand at first). ABILITIES
-  ("Bow · Weapon Level 6"): its two skills, each its picture, name, key
-  and line. PERKS ("Pick one at each perk level"; "1 perk ready to
+  ("Bow · Weapon Level 6"; "New skills at Levels 2, 4, 6 and 8" at the
+  right, #338): its two skills, each its picture, name, key and line,
+  then the skills still to come as dashed tiles with a padlock, "Lv 2
+  Skill" and "Coming soon!" (as many as fit, four tiles in all). PERKS ("Pick one at each perk level"; "1 perk ready to
   pick!" in gold while one waits): a row for each perk level, its "Level
   n" chip (gold while a pick waits there) and its two choices, each its
   name and "— line". The picked one has a gold edge, a star and a
@@ -1434,8 +1437,20 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   due. Picks go to the server (PickPerk, PickMastery); its Progress
   changes the menu. `-screenshot … -menu talents` takes a picture with a
   sample keeper.
-- **Not built:** the "Coming soon!" skill slots for the level 2, 4, 6
-  and 8 skills, which are not made yet.
+- **Perks offered again** (#338): levels 7 and 9 offer the level 3 and 5
+  pairs again until design gives them their own, and a perk picked twice
+  counts twice. Their cards show the rank on the name, "Swift Arrows
+  II", and their own line, "Your arrows fly even faster!" (`rankLines`
+  in `levels.go`, for all four weapons). When the same perk is picked at
+  both levels, the card shows the total in gold before its right end:
+  "Now +30%".
+- **What levels give** (#338), said plainly: the Abilities header says
+  when new skills come, the foot when perks come, Character's header
+  says the Keeper Level "Shows how far you have come." (it gives no
+  bonus yet, so nothing promises one), and Equipped Weapon says "Brings
+  perks and skills. Press K".
+- **Not built:** the skills of levels 2, 4, 6 and 8 themselves ("Coming
+  soon!").
 
 ### Character, Weapons, Inventory and Talents & Abilities
 
@@ -1456,7 +1471,9 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   same in build mode and fighting mode. The keys do nothing while a name
   is typed (the workshop's blueprint name, the block painter), while the
   game menu (Esc) is open, on a Sparring screen (its end screens too), on
-  a dungeon's screens (Dungeon Clear too), or between two worlds. C still
+  a dungeon's screens (Dungeon Clear too), or between two worlds; a
+  menu opened from Dungeon Clear's buttons (#338) still closes with its
+  key. C still
   chips in build mode: P, U, I and K were read by nothing before
   (`rpgKeys`, `rpg_test.go`). Opening one closes the Game Guide and the
   Build Library; Tab closes it and opens the Guide. A Sparring run
@@ -1470,8 +1487,8 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   title face). At the foot, under a rule, the keys and a hint in Small
   `textDim` ("P / ESC Close · Click any gear slot to see what fits it in
   Inventory"). Each menu fits a 1024 by 600 window.
-- **Character** (P): the header has "Keeper Level 4", a gold bar and
-  "120 / 400 XP". At the left, EQUIPPED GEAR ("7 slots"): Head, Chest,
+- **Character** (P): the header has "Keeper Level 4" with "Shows how
+  far you have come." under it (#338), a gold bar and "120 / 400 XP". At the left, EQUIPPED GEAR ("7 slots"): Head, Chest,
   Arms and Legs at the left of a plain figure ("Keeper" under it); Hands,
   Charm and Weapon at its right. A slot's tile has its picture, its name
   in capitals, what is worn and its quality in the quality's colour (the
@@ -1481,7 +1498,8 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   pieces ("Show all" lists them all again). At the right, KEEPER STATS:
   four tiles of the stats the game has, from the gear worn with the
   weapon in hand: Health (100 and the gear's, in green), Damage "+n%",
-  Armour and Essence find "+n%". EQUIPPED WEAPON: a gold-edged card with
+  Armour and Essence find "+n%". EQUIPPED WEAPON ("Brings perks and skills. Press K" at
+  the right, #338): a gold-edged card with
   its two skills' pictures, its name, "Weapon Level 6", a bar and "210 /
   520 XP", and **Switch Weapon** (Positive, with an arrow) that opens
   Weapons; under it "All 4 starter weapons are yours. Switch any time
@@ -1639,11 +1657,16 @@ Built from issue #323, with HearthKeeper's copy. Code:
 Built from issue #323. Code: `cmd/emberkeep/gear.go`.
 
 - What a win gives a keeper (the server's Found) shows as toasts at the
-  right, from 150 down, 40 high, up to five at once, each for 3 s and
+  right, from 150 down, 40 high, up to five at once, each for 4 s and
   fading out at the end: [sparkle] "Found! Uncommon Bramble Hood" (the
   quality word in its colour, the edge too), [ember essence] "+5 Ember
   Essence", [fibre] "+2 Root Fibre", [fragment] "+1 Fragment", [ember]
   "+1 Spring Ember".
+- **Where it went** (#338): a gear toast has a second line in cream,
+  "Press I for Inventory to wear it"; essence, material and fragment
+  toasts have "Press I for Inventory · Craft at the Hearth". A toast with
+  a line is 58 high. Gear found also lights the Inventory button's gold
+  dot until Inventory is opened (see "Gold dots").
 - A finished ember-forged piece is the big moment: a gold banner with a
   gold glow under the level banners' place, "Ember-Forged! Ember-Forged
   Bow", for 3.5 s.
@@ -1848,15 +1871,29 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   they sit 64 lower, under it.
 - **Going down** brings downed and revive (#326; see "Parties"), not
   Sparring's getting up by itself.
-- **The clear screen, "Dungeon clear!":** scrim, a panel 520 wide, the
+- **The clear screen, "Dungeon clear!":** scrim, a panel 600 wide, the
   title (40, gold) and the dungeon's name under it, then a row for each
   reward, icon first: [star] "+N XP", [essence] "+N Ember Essence", each
   material, then each piece of gear in its quality's colour, then
   [Spring Ember] "+1 Spring Ember" after the end boss. Rows that do
-  not fit end with "+N more". Then [loop] "Again" (Primary; Enter) and
-  [home] "Leave" (Quiet). Again starts a new run of the same dungeon;
-  Leave goes home. The server closes it after 120 s and takes the
-  keeper home.
+  not fit end with "+N more". Under the rewards, where they went, in
+  cream, a line each (#338): "Gear and materials go to your Inventory
+  [I].", "Character [P] shows the gear you wear.",
+  "Craft at the Hearth." Then [loop] "Again" (Positive: warm gold
+  `#E6B84C` with dark words, not copper, as orange is for enemy danger;
+  Enter) and [home] "Leave" (Quiet). Again starts a new run of the same
+  dungeon; Leave goes home. Under them, Quiet buttons: "Open Inventory"
+  (when gear or materials came), "Open Character" (when gear came) and
+  "Visit Hearth". Open Inventory opens Inventory over the clear screen
+  at what came: the gear of the first piece's slot ("Show all" lists the
+  rest), or all of it, with the materials beside. Open Character opens
+  Character. Esc or the menu's key
+  goes back to the clear screen, and its buttons and Enter wait while a
+  menu is open. Gear cannot be worn inside the dungeon: Wear it and Hold it
+  say "Wear it when you are home!", and Weapons says "Change it when you
+  are home!". Visit Hearth leaves the dungeon, and the
+  Hearth station opens once the keeper is home and the land is drawn.
+  The server closes the screen after 120 s and takes the keeper home.
 - **Props** are drawn in the world: glass panes (pale and see-through,
   with a wood frame; broken, the frame and shards), lanterns (dark until
   lit, then warm and glowing), glowing mushrooms (unlit teal caps with a
@@ -2415,7 +2452,7 @@ Not chosen: see "Open decisions".
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
 | HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right (in build mode too). During a Sparring run, the wave dots and clean-dodge counter. In build mode the build bar and, on the land, the small map. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
 | Sparring | The ring, "Tab Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
-| Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave, "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
+| Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave and its pointers to Inventory, Character and the Hearth (#338), "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
 | Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |

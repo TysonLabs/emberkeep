@@ -212,7 +212,9 @@ func (s *scene) drawCharacter(g *game) {
 		k.Label(x-k.Measure(words, ui.Small, ui.Plain), y-16, words, ui.Small, ui.Plain, ui.TextDim)
 		k.Bar(ui.Rect{X: x - xpW, Y: y + 4, W: xpW, H: 6}, share, ui.Gold)
 		title := fmt.Sprintf("Keeper Level %d", c.Level)
-		k.Label(x-xpW-16-k.Measure(title, ui.Body, ui.Strong), y-float32(ui.Body)/2, title, ui.Body, ui.Strong, ui.Text)
+		k.Label(x-xpW-16-k.Measure(title, ui.Body, ui.Strong), y-float32(ui.Body)-1, title, ui.Body, ui.Strong, ui.Text)
+		// What the Keeper Level gives (#338): nothing more than this.
+		k.Label(x-xpW-16-k.Measure(keeperGives, ui.Small, ui.Plain), y+3, keeperGives, ui.Small, ui.Plain, ui.TextDim)
 	})
 	if closed {
 		g.closeRPG()
@@ -241,7 +243,7 @@ func (s *scene) drawCharacter(g *game) {
 	y := stats.Y + stats.H + 12
 	f := g.inHand()
 	wb := ui.Rect{X: x, Y: y, W: right, H: rpgSecHead + 68 + 26 + rpgSecPad}
-	in = s.section(wb, "EQUIPPED WEAPON", "", "")
+	in = s.section(wb, "EQUIPPED WEAPON", "", weaponGives)
 	card := ui.Rect{X: in.X, Y: in.Y, W: in.W, H: 68}
 	k.Box(card, ui.PanelRaised, ui.Gold, ui.BorderWidth)
 	ix := card.X + 8

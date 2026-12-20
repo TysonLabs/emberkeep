@@ -9,7 +9,8 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-// The banners say what the copy on #322 says.
+// The banners say what the copy on #322 says, and what each weapon level
+// gives and where to pick it (#338).
 func TestTheLevelUpBanners(t *testing.T) {
 	tu := progress.Built()
 	old := progress.New()
@@ -23,13 +24,14 @@ func TestTheLevelUpBanners(t *testing.T) {
 	now.Weapons[progress.FireStaff].Level = 3
 	now.Weapons[progress.EmberCenser].Level = 10
 	got := levelUps(old, now, tu)
-	want := []string{"Level 4!", "Level 3! Pick a perk!", "Level 3! Pick a perk!", "Level 10! Pick your mastery!"}
+	want := []string{"Keeper Level 4!", "Bow Level 3! Pick a perk! Press K", "Fire Staff Level 3! Pick a perk! Press K",
+		"Ember Censer Level 10! Pick your mastery! Press K"}
 	if len(got) != len(want) {
 		t.Fatalf("banners %+v", got)
 	}
 	for i := range want {
-		if got[i].words != want[i] {
-			t.Errorf("banner %d: %q, want %q", i, got[i].words, want[i])
+		if said := bannerSays(got[i]); said != want[i] {
+			t.Errorf("banner %d: %q, want %q", i, said, want[i])
 		}
 	}
 	if !got[0].keeper || got[1].family != progress.Bow {
@@ -41,8 +43,30 @@ func TestTheLevelUpBanners(t *testing.T) {
 	was.Weapons[progress.Bow].Perks[0] = 1
 	now.Weapons[progress.Bow].Level = 4
 	was.Weapons[progress.Bow].Level = 3
-	if b := levelUps(was, now, tu); len(b) != 1 || b[0].words != "Bow Level 4!" {
+	if b := levelUps(was, now, tu); len(b) != 1 || bannerSays(b[0]) != "Bow Level 4! New skill: Coming soon!" {
 		t.Errorf("banners %+v", b)
+	}
+	if levelBannerTime < 3.5 || levelBannerTime > 4.5 {
+		t.Errorf("a banner shows %v s, want about 4", levelBannerTime)
+	}
+}
+
+// bannerSays is a banner's words and what the level gives, as one line.
+func bannerSays(b levelUp) string {
+	if b.more == "" {
+		return b.words
+	}
+	return b.words + " " + b.more
+}
+
+// The second line makes a weapon-level banner taller. The +XP tick starts
+// below that actual bottom instead of being covered by the banner.
+func TestXPTickStartsBelowTheTwoLineBanner(t *testing.T) {
+	b := levelUp{words: "Bow Level 3!", more: "Pick a perk! Press K"}
+	lv := levels{banners: []levelUp{b}}
+	bottom := levelBannerTop + levelBannerHeight(b)
+	if got, want := levelTickTop(lv), bottom+16; got != want {
+		t.Errorf("XP tick starts at %v, want %v below the banner", got, want)
 	}
 }
 
@@ -56,15 +80,15 @@ func TestEveryGainedLevelGetsABanner(t *testing.T) {
 	now.Weapons[progress.Bow].Level = 4
 	got := levelUps(old, now, tu)
 	want := []string{
-		"Level 2!", "Level 3!", "Level 4!",
-		"Bow Level 2!", "Level 3! Pick a perk!", "Bow Level 4!",
+		"Keeper Level 2!", "Keeper Level 3!", "Keeper Level 4!",
+		"Bow Level 2! New skill: Coming soon!", "Bow Level 3! Pick a perk! Press K", "Bow Level 4! New skill: Coming soon!",
 	}
 	if len(got) != len(want) {
 		t.Fatalf("banners %+v", got)
 	}
 	for i := range want {
-		if got[i].words != want[i] {
-			t.Errorf("banner %d: %q, want %q", i, got[i].words, want[i])
+		if said := bannerSays(got[i]); said != want[i] {
+			t.Errorf("banner %d: %q, want %q", i, said, want[i])
 		}
 	}
 }
