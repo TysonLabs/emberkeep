@@ -14,6 +14,20 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in the next build
+
+The next build is protocol 13, as 0.8.5: it plays with 0.8.5.
+
+- **Attacks that land on time** (#356). With each weapon, watch your
+  arms in first person and your keeper in third: each attack winds up,
+  meets its hit on the moment it lands, and follows through. An arrow's
+  hit feels crisp, a Fire Bolt a little heavier, and Burning Ground's
+  and Rain of Arrows' ticks barely at all. With the Ember Censer in
+  first person, the censer now shows at the right of the view.
+- **Friends' swings** (#356). Play with a friend who holds the Sword &
+  Shield while you hold another weapon: their swing should leave its
+  gold trail.
+
 ## What to try in 0.8.5
 
 0.8.5 is protocol 13: it does not play with 0.8.4. Every game and server must update.

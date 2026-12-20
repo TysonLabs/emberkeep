@@ -1247,7 +1247,7 @@ game holds the sword and the shield.
 | `censer idle`, `censer run` | Stands or runs holding the Ember Censer (#343) | The censer held ahead at the side, swaying. Use `-hold "Ember censer"` |
 | `censer-swing`, `blessing` | Ember Wave, and Ring of Embers (#343) | The censer swung forward; lifted ahead in blessing |
 | `bow-idle`, `bow-ready`, `staff-idle`, `staff-run`, `staff-ready`, `censer-idle`, `censer-ready` | Each weapon stance alone, in place of Ready | One stance's own keys |
-| `bow-shot`, `volley` | The Bow's draw and shot, and Rain of Arrows (#341) | `bow-shot.json`: nock, draw to the cheek by 700 ms, loose at 780 ms. `volley.json`: the bow raised to the sky |
+| `bow-shot`, `volley` | The Bow's draw and shot, and Rain of Arrows (#341) | `bow-shot.json`: nock, draw to the cheek by 700 ms, loose on the hit at 730 ms, the string hand following through to 840 ms. `volley.json`: a dip, then the bow raised to the sky and loosed on the hit at 420 ms |
 
 To see a blow go back down after it ends, chain the idle after it with
 `-then`. Another blow from a relaxed pose is `-motion NAME -base "build

@@ -5,7 +5,9 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -138,10 +140,12 @@ func bladeTip(body *figure.Figure) ([3]float64, bool) {
 // swinging reports whether an animator is in a melee basic attack's
 // swing at the time its trail is laid: a shot (the Bow, the Fire Staff,
 // the Ember Censer's wave, #343) lays no blade trail. A dodge roll that takes the swing over
-// stops the trail with the tuck (#202).
-func (g *game) swinging(a *pose.Animator) bool {
+// stops the trail with the tuck (#202). held is the family of the
+// weapon in that body's hand: the player's own, or another keeper's own
+// (#356: not the player's).
+func (g *game) swinging(a *pose.Animator, held progress.Family) bool {
 	act, _, _, since := a.Acting()
-	w := g.fight.Weapon()
+	w := combat.Of(held)
 	return act != nil && w != nil && act == w.Basic.Act && act.Reach > 0 && impact.TrailLays(since) && !a.Tucked()
 }
 
@@ -149,7 +153,7 @@ func (g *game) swinging(a *pose.Animator) bool {
 // own, from the arms in first person or the body in third, and the
 // other players', from their bodies.
 func (g *game) followTrails(dt float64, arms *figure.FirstPerson, body *figure.Figure) {
-	laying := g.swinging(&g.anim)
+	laying := g.swinging(&g.anim, g.inHand())
 	var low, tip [3]float64
 	ok := false
 	switch {

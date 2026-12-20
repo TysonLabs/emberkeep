@@ -455,8 +455,9 @@ type game struct {
 	gear gearTold
 	// flights and spots are the arrows, bolts and placed circles the
 	// server told of (spots.go, #321).
-	flights map[int]*flight
-	spots   []proto.Spot
+	flights  map[int]*flight
+	spots    []proto.Spot
+	hitBurns map[int]burnFeel // a shot's later burn, by the thing it hit (#356)
 	// blueprints are the player's saved builds, by slot, as the server
 	// said; chosenPlan is the slot the workshop's toolbar saves to and
 	// loads, and turn the quarter turns of a copy being placed.
@@ -926,6 +927,25 @@ func (g *game) tick(in physics.Input) {
 	if g.player.OnGround && !g.player.Swimming {
 		g.stats.walk(before, g.player.Pos)
 	}
+}
+
+// settleTime is how long settleBody lets the body stand: past the
+// stance's crossfade (Ready's blend_ms, 150 ms).
+const settleTime = 0.5
+
+// settleBody lets the body stand for settleTime before a screenshot, so
+// it shows the stance of its mode as it does in play: the first-person
+// Ready hold of the weapon in hand and the third-person carry. The game
+// moves the body only in play, so a picture taken as the land finishes
+// loading showed it as it was at the start: not yet on the ground, with
+// no stance, its first-person arms hanging and only the weapon's tip in
+// view (#356).
+func (g *game) settleBody() {
+	for t := 0.0; t < settleTime; t += physics.Tick {
+		g.tick(physics.Input{}) // it stands on the ground, not in the air
+		g.animate(physics.Tick)
+	}
+	g.eye = g.to
 }
 
 // strike puts the character in a named pose and turns the camera round it,
@@ -2144,6 +2164,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" || menuDemo == "library" || menuDemo == "librarymine" {
 					g.demoMyBlocks()
 				}
+			}
+			if settled == 0 && strike == "" {
+				// The body has stood still while the land loaded: let it
+				// take its stance, as it has in play by then (#356: the
+				// first-person arms showed only the weapon's tip).
+				g.settleBody()
 			}
 			if settled == 0 && wantGrounds && (strike != "" || orbit != 0) {
 				g.strike(strike, orbit) // arriving in the grounds turned the camera back
