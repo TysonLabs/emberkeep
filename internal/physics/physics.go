@@ -124,7 +124,7 @@ type Input struct {
 	// AttackShare is the share of its speed the body keeps while an
 	// attack clip plays (#339): above 0 and below 1 the walk, the sprint
 	// and the steering in the air are that much slower. 0, 1 or more is
-	// full speed: no attack. A dodge roll is never slowed.
+	// full speed: no attack. A dodge roll and swimming are never slowed.
 	AttackShare float64
 }
 
@@ -309,7 +309,7 @@ func (p *Player) Step(w *world.World, in Input) {
 			speed *= wadeFactor
 		}
 	}
-	if in.AttackShare > 0 {
+	if in.AttackShare > 0 && !p.Swimming {
 		speed *= in.AttackShare // an attack plays: a slower walk (#339)
 	}
 	sin, cos := math.Sincos(in.Yaw)

@@ -72,6 +72,24 @@ func TestADodgeRollDuringAnAttackIsNotSlowed(t *testing.T) {
 	}
 }
 
+// An attack can still be playing when the body enters deep water, but the
+// attack slow applies only to walking, sprinting and steering in the air.
+func TestAnAttackDoesNotSlowSwimming(t *testing.T) {
+	swim := func(share float64) float64 {
+		w := pool(12, 1)
+		p := Player{Pos: [3]float64{45, ground + 5, 64}}
+		run(t, w, &p, Input{Forward: 1, AttackShare: share}, 120)
+		if !p.Swimming {
+			t.Fatal("the body is not swimming")
+		}
+		return p.Vel[0]
+	}
+	full, attacking := swim(0), swim(0.45)
+	if !near(attacking, full) {
+		t.Errorf("swimming during an attack: speed %v, want the full swimming speed %v", attacking, full)
+	}
+}
+
 // A share that is not a number, 0, or 1 or more is full speed; the same
 // inputs give the same movement.
 func TestAnAttackShareOutsideItsRangeIsFullSpeed(t *testing.T) {

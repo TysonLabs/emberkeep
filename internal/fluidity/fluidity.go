@@ -77,7 +77,7 @@ type Fluidity struct {
 type Attack struct {
 	// MoveShare is the share of its speed the body keeps while an attack
 	// clip plays (a blow, a shot or a cast, a skill's too): walking,
-	// sprinting and in the air. A dodge roll is not slowed, and the full
+	// sprinting and in the air. A dodge roll and swimming are not slowed, and the full
 	// speed comes back when the clip ends. 1 turns the slow off.
 	MoveShare float64 `json:"move_share"`
 }

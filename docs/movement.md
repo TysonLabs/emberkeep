@@ -340,6 +340,8 @@ the combo's clips. An aimed skill plays no clip until it fires, so aiming
 keeps full speed. The build swing does not hit and is not slowed.
 
 - A dodge roll (`Shift`) takes the attack over and rolls at full speed.
+- Swimming is not slowed: a body that walks into deep water while an
+  attack still plays swims at its usual speed.
 - Full speed comes back the moment the clip ends, a move cancel
   (`cancel`) stops it, or a roll takes it over.
 - The game reads the share each frame from the clip going
