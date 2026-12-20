@@ -176,13 +176,15 @@ func (e *Effects) passAbilities(dt float64) {
 			if em.when != whenLoop || (run.hit && em.attach == "projectile") {
 				continue
 			}
-			run.owed[i] += em.rate * caps.RateShare * dt
-			n := int(run.owed[i])
-			run.owed[i] -= float64(n)
+			due := em.rate * caps.RateShare * dt
+			owed := run.owed[i]
+			total := owed + due
+			n := int(total)
+			run.owed[i] = total - float64(n)
 			for j := range n {
 				// Spread along the way it came since the last pass, so a
 				// fast bolt leaves an even trail, not clumps.
-				along := float64(j+1) / float64(n)
+				along := (1 - owed + float64(j)) / due
 				if !run.moved {
 					along = 1
 				}
@@ -233,15 +235,17 @@ func (e *Effects) makeMote(run *abilityRun, em *abilityEmitter, head, mid [3]flo
 	case "socket":
 		if !a.Sockets {
 			start = a.At
-		} else if em.socket == "hand" {
-			start = lerp3(run.was.Hand, a.Hand, along)
 		} else {
-			start = lerp3(run.was.Tip, a.Tip, along)
-		}
-		if !run.moved || !run.was.Sockets {
 			start = a.Tip
 			if em.socket == "hand" {
 				start = a.Hand
+			}
+			if run.moved && run.was.Sockets {
+				was := run.was.Tip
+				if em.socket == "hand" {
+					was = run.was.Hand
+				}
+				start = lerp3(was, start, along)
 			}
 		}
 		mid = start

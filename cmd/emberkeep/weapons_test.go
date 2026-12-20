@@ -3,9 +3,12 @@ package main
 import (
 	"image/color"
 	"math"
+	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -235,5 +238,62 @@ func TestAFireBoltsEffectComesFromData(t *testing.T) {
 	g.trackAbilities(g.volleyAt(1)) // long after: it is gone
 	if g.thrown.Runs() != 0 {
 		t.Errorf("%d runs after the bolt is gone", g.thrown.Runs())
+	}
+}
+
+func TestAbilityCapsKeepTheSameMotesFromMapOrder(t *testing.T) {
+	if err := impact.UseBuiltIn(); err != nil {
+		t.Fatal(err)
+	}
+	impact.SetQuality(impact.Low)
+	impact.SetReducedMotion(false)
+	t.Cleanup(func() {
+		impact.SetQuality(impact.High)
+		impact.SetReducedMotion(false)
+	})
+	var shots []shotLook
+	for id := 1; id <= 18; id++ { // a server's maximum 18 players fire together
+		shots = append(shots, shotLook{at: [3]float64{0, 2, float64(id * 20)}, dir: [3]float64{1, 0, 0}, family: progress.FireStaff, stopped: -1, id: id})
+	}
+	var a, b game
+	for range 27 { // their trails nearly fill Low's cap before they hit
+		a.trackAbilities(volley{shots: shots})
+		b.trackAbilities(volley{shots: shots})
+		a.thrown.Pass(1.0 / 60)
+		b.thrown.Pass(1.0 / 60)
+		for i := range shots {
+			shots[i].at[0] += 0.5 // 30 blocks a second
+		}
+	}
+	for i := range shots {
+		shots[i].stopped = 0
+	}
+	reversed := slices.Clone(shots)
+	slices.Reverse(reversed)
+	a.trackAbilities(volley{shots: shots})
+	b.trackAbilities(volley{shots: reversed})
+	if len(a.thrown.Motes()) != 500 {
+		t.Fatalf("the simultaneous hits made %d motes, want Low's cap 500", len(a.thrown.Motes()))
+	}
+	if !reflect.DeepEqual(a.thrown.Motes(), b.thrown.Motes()) {
+		t.Error("the map's shot order changed which capped hit motes were kept")
+	}
+}
+
+func TestReducedMotionImmediatelyCalmsAbilityMotes(t *testing.T) {
+	if err := impact.UseBuiltIn(); err != nil {
+		t.Fatal(err)
+	}
+	impact.SetQuality(impact.High)
+	impact.SetReducedMotion(false)
+	t.Cleanup(func() {
+		impact.SetQuality(impact.High)
+		impact.SetReducedMotion(false)
+	})
+	var g game
+	g.setReducedMotion(true) // as the Settings menu does while play is paused
+	g.trackAbilities(volley{shots: []shotLook{{at: [3]float64{1, 2, 3}, dir: [3]float64{1, 0, 0}, family: progress.FireStaff, stopped: 0, id: 1}}})
+	if got := len(g.thrown.Motes()); got != 10 { // round(14×.6) sparks + round(3×.6) puffs
+		t.Errorf("Reduced motion made %d hit motes, want 10", got)
 	}
 }

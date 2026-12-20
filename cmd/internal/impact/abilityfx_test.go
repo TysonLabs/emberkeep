@@ -95,6 +95,27 @@ func TestALoopFollowsItsProjectileAndStopsAtTheHit(t *testing.T) {
 	}
 }
 
+func TestAnAbilityLoopKeepsTheSameDistanceAtANonIntegralRate(t *testing.T) {
+	trail := em("ember", "projectile", whenLoop)
+	trail.RateS = 90 // one and a half motes each 60 Hz frame
+	useTestAbilities(t, map[string]AbilityFile{"fire_bolt": {Emitters: []AbilityEmitterFile{trail}}})
+	var e Effects
+	k := AbilityKey{"fire_bolt", 7}
+	e.Track(k, Anchor{At: [3]float64{0, 2, 0}, Dir: [3]float64{1, 0, 0}})
+	e.Sweep()
+	e.Pass(1.0 / 60)
+	e.Track(k, Anchor{At: [3]float64{0.5, 2, 0}, Dir: [3]float64{1, 0, 0}})
+	e.Sweep()
+	e.Pass(1.0 / 60)
+	ms := e.Motes()
+	if len(ms) != 3 {
+		t.Fatalf("%d motes, want 3", len(ms))
+	}
+	if want := 0.5 / 3; math.Abs(ms[1].Pos[0]-want) > 1e-9 {
+		t.Errorf("the second mote is at %v, want %v for even spacing", ms[1].Pos[0], want)
+	}
+}
+
 func TestOnceEmittersFireAtTheirMoment(t *testing.T) {
 	start, hit, end := em("mote", "projectile", whenCastStart), em("spark", "projectile", whenHit), em("sparkle", "projectile", whenCastEnd)
 	start.Count, hit.Count, end.Count = 3, 5, 7
@@ -193,6 +214,19 @@ func TestASocketEmitterSitsAtTheWeaponTip(t *testing.T) {
 		if m.Pos != tip {
 			t.Errorf("a mote at %v, not the tip %v", m.Pos, tip)
 		}
+	}
+}
+
+func TestASocketEmitterWithoutSocketDataUsesTheAnchor(t *testing.T) {
+	start := em("sparkle", "socket", whenCastStart)
+	start.Count = 1
+	useTestAbilities(t, map[string]AbilityFile{"fire_bolt": {Emitters: []AbilityEmitterFile{start}}})
+	var e Effects
+	at := [3]float64{7, 5, 3}
+	e.Track(AbilityKey{"fire_bolt", 3}, Anchor{At: at})
+	ms := e.Motes()
+	if len(ms) != 1 || ms[0].Pos != at {
+		t.Fatalf("socket fallback motes are %v, want one at the anchor %v", ms, at)
 	}
 }
 

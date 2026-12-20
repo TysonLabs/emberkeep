@@ -445,13 +445,43 @@ func dangerInGradient(stops []string) (where, near string, bad bool) {
 		}
 	}
 	for i := 0; i+1 < len(cs); i++ {
-		for k := 1; k < 16; k++ {
-			if c := mixColour(cs[i], cs[i+1], float64(k)/16); isDanger(c) {
-				return fmt.Sprintf("colour[%d] to colour[%d] passes through %s, which", i+1, i+2, colourHex(c)), nearestDanger(c), true
-			}
+		if c, bad := dangerBetween(cs[i], cs[i+1]); bad {
+			return fmt.Sprintf("colour[%d] to colour[%d] passes through %s, which", i+1, i+2, colourHex(c)), nearestDanger(c), true
 		}
 	}
 	return "", "", false
+}
+
+// dangerBetween reports whether the byte colours the game's straight
+// gradient can show between a and b include a danger colour. Each colour
+// channel changes only where its rounded value crosses a half-integer;
+// checking those crossings and the intervals between them checks every
+// colour the gradient can display, including a very short interval that
+// fixed-step sampling could skip.
+func dangerBetween(a, b rl.Color) (rl.Color, bool) {
+	cuts := []float64{0, 1}
+	for _, ch := range [][2]uint8{{a.R, b.R}, {a.G, b.G}, {a.B, b.B}} {
+		x, y := float64(ch[0]), float64(ch[1])
+		lo, hi := math.Min(x, y), math.Max(x, y)
+		for n := math.Ceil(lo - 0.5); float64(n)+0.5 < hi; n++ {
+			u := (float64(n) + 0.5 - x) / (y - x)
+			if u > 0 && u < 1 {
+				cuts = append(cuts, u)
+			}
+		}
+	}
+	sort.Float64s(cuts)
+	for i, u := range cuts {
+		if c := mixColour(a, b, u); isDanger(c) {
+			return c, true
+		}
+		if i+1 < len(cuts) && cuts[i+1] > u {
+			if c := mixColour(a, b, (u+cuts[i+1])/2); isDanger(c) {
+				return c, true
+			}
+		}
+	}
+	return rl.Color{}, false
 }
 
 // colourHex writes a colour as #RRGGBB.

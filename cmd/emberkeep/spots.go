@@ -1,7 +1,9 @@
 package main
 
 import (
+	"cmp"
 	"math"
+	"slices"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -314,6 +316,9 @@ func shotAbility(f progress.Family) string {
 // which hit; those no longer shown end (#353). Every game is told of the
 // same shots by the server, so every keeper sees the same effect.
 func (g *game) trackAbilities(v volley) {
+	// volleyAt builds shots from a map. Put once emitters in the same
+	// order on every client, so a shared cap keeps the same runs' motes.
+	slices.SortFunc(v.shots, func(a, b shotLook) int { return cmp.Compare(a.id, b.id) })
 	for _, s := range v.shots {
 		name := shotAbility(s.family)
 		if name == "" || !impact.HasAbility(name) {

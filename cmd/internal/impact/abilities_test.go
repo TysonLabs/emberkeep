@@ -157,6 +157,14 @@ func TestAGradientThroughDangerIsRefused(t *testing.T) {
 	}
 }
 
+// This magenta-to-green gradient is dangerous only briefly, between the
+// old validator's sixteenth-step samples.
+func TestAShortGradientThroughDangerIsRefused(t *testing.T) {
+	if where, _, bad := dangerInGradient([]string{"#B8009D", "#E3FE57"}); !bad || !strings.Contains(where, "passes through") {
+		t.Errorf("magenta to green briefly passes through danger: %q, %v", where, bad)
+	}
+}
+
 func TestCurvesRunStraightBetweenEvenStops(t *testing.T) {
 	c := curve{0, 1, 0.5}
 	for _, k := range []struct{ u, want float64 }{{-1, 0}, {0, 0}, {0.25, 0.5}, {0.5, 1}, {0.75, 0.75}, {1, 0.5}, {2, 0.5}} {
