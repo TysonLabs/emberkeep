@@ -173,10 +173,10 @@ func (g *game) useTool(t tool) {
 // toolbarTop is the toolbar's distance from the top of the screen.
 const toolbarTop = 16
 
-// toolbarPointerFree says whether the pointer can use the toolbar. Unlike
-// the build bar, it is usable in first person too when Alt frees the mouse.
+// toolbarPointerFree says whether the pointer can use the toolbar: as for
+// the build bar, when Alt frees the mouse in any view.
 func (g *game) toolbarPointerFree(captured bool) bool {
-	return !captured && !g.inMenu()
+	return g.pointerFree(captured)
 }
 
 // toolRows are the toolbar's rows: the first button of each, and the

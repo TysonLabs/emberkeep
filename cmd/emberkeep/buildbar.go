@@ -386,11 +386,11 @@ func slotAt(slots []ui.Rect, x, y float32) int {
 	return -1
 }
 
-// pointerFree says whether the pointer is the player's to point with: in
-// third person or flying (#296: blocks are picked with the mouse in the
-// workshop), with the mouse not turning the view and no menu open.
+// pointerFree says whether the pointer is the player's to point with: the
+// mouse is not turning the view (Left Alt is held) and no menu is open. It
+// is the same in every view: first person, third person and flying (#318).
 func (g *game) pointerFree(captured bool) bool {
-	return (g.third || g.flying) && !captured && !g.inMenu()
+	return !captured && !g.inMenu()
 }
 
 // fightBarClick takes the clicks of a frame on the fighting bar: a left click that began
