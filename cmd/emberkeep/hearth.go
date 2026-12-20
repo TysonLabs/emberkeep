@@ -56,7 +56,10 @@ type hearthView struct {
 // openHearth opens the Hearth at Craft, for the line of the weapon in
 // hand.
 func (g *game) openHearth() {
-	g.guide.hearth = hearthView{open: true, slot: gear.Head, line: gear.LineOf(g.inHand())}
+	// An Upgrade Hearth answer can arrive after the keeper backed out of
+	// the Hearth. Keep its one-shot completion screen for the next open.
+	season := g.guide.hearth.season
+	g.guide.hearth = hearthView{open: true, slot: gear.Head, line: gear.LineOf(g.inHand()), season: season}
 	g.gear.said = ""
 }
 

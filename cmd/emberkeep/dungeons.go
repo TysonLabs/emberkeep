@@ -136,7 +136,6 @@ func (g *game) dungeonState(e proto.DungeonState) {
 		d.show(dungeonBanner{kind: dungeonWonBanner, at: from})
 	case e.Phase == proto.DungeonClear && was != proto.DungeonClear:
 		d.clearAt = g.now()
-		d.banners = nil
 		g.fight.PutAway()
 		if g.at.menu {
 			g.closeMenu()
@@ -603,6 +602,10 @@ func (s *scene) drawDungeonClear(g *game) {
 	if k.ButtonArt(leave, "Leave", ui.Heading, ui.Quiet, !g.busy(), 22, home) {
 		g.leaveDungeon()
 	}
+	// Notes from the last foe can outlive the short DungeonWon phase. Keep
+	// drawing them over the clear screen, in their queued order (#325: the
+	// Nature Elemental's calmed and Spring Ember banners).
+	s.drawDungeonOver(g, nil)
 }
 
 // drawClearIcon draws a row's icon on the clear screen: XP's star, or the

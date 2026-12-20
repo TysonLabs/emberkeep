@@ -7,6 +7,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/telegraph"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 )
@@ -188,6 +189,23 @@ func TestTheAttackFocusHoldsTheAttack(t *testing.T) {
 		return f
 	}(); got != want {
 		t.Errorf("a walk's focus is %+v, want %+v", got, want)
+	}
+}
+
+// A ring reaches behind the creature as far as it reaches ahead. The
+// attack preview must frame that ground too, not stop at the creature's
+// tail.
+func TestTheAttackFocusHoldsARingBehindTheCreature(t *testing.T) {
+	k := creature.Named("bloomwarden")
+	if k == nil || k.Attack == nil || k.Attack.Form != combat.Ring {
+		t.Fatal("the Bloomwarden does not have its ring attack")
+	}
+	for _, aspect := range []float64{0.75, 1.6} {
+		f := attackFocus(k, aspect)
+		half := f.span * aspect / 2
+		if left := f.along - half; left > -k.Attack.Radius {
+			t.Errorf("at %v wide the picture starts at %v, after the ring's rear edge %v", aspect, left, -k.Attack.Radius)
+		}
 	}
 }
 

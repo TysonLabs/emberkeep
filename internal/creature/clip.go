@@ -27,8 +27,9 @@ import (
 // least MinWindUp seconds, or it is refused, and the playground warns
 // below WarnWindUp.
 const (
-	MinWindUp  = 0.4
-	WarnWindUp = 0.6
+	MinWindUp       = 0.4
+	WarnWindUp      = 0.6
+	SpringMinWindUp = 0.6
 )
 
 const (
@@ -434,8 +435,8 @@ func readHit(h *hitFile) (*Area, error) {
 			return nil, err
 		}
 		// The skill-shot rules' size floor: a sector is at least 25°.
-		if !(*h.Arc >= 25 && *h.Arc <= 360) {
-			return nil, fmt.Errorf("arc is %v: from 25 to 360 degrees", *h.Arc)
+		if !(*h.Arc >= 25 && *h.Arc <= 180) {
+			return nil, fmt.Errorf("arc is %v: from 25 to 180 degrees", *h.Arc)
 		}
 		return &Area{Form: combat.Sector, Radius: r, Arc: *h.Arc * math.Pi / 180}, nil
 	case "ring":
@@ -447,8 +448,8 @@ func readHit(h *hitFile) (*Area, error) {
 			return nil, err
 		}
 		in, err := sized("inner", h.Inner, 16)
-		if err == nil && !(in+1 <= r) {
-			err = fmt.Errorf("inner is %v: at least a block inside the radius, %v", in, r)
+		if err == nil && !(in >= 1.5 && in+1 <= r) {
+			err = fmt.Errorf("inner is %v: at least 1.5, and at least a block inside the radius, %v", in, r)
 		}
 		return &Area{Form: combat.Ring, Radius: r, Inner: in}, err
 	case "circle":

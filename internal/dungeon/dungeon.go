@@ -388,9 +388,12 @@ func (e *End) check() error {
 	if len(last.Foes) != 1 || last.Foes[0].Kind != NatureElemental || last.Foes[0].Count != 1 {
 		return fmt.Errorf("its last room is the boss's arena: one %s and nothing else", NatureElemental)
 	}
+	if e.PartyHealth[0] != 1 {
+		return fmt.Errorf("party_health is 1 for one keeper, from 1 to 5 for each party size, and does not go down")
+	}
 	for i := range e.PartyHealth {
 		if !(e.PartyHealth[i] >= 1 && e.PartyHealth[i] <= 5) || i > 0 && e.PartyHealth[i] < e.PartyHealth[i-1] {
-			return fmt.Errorf("party_health is from 1 to 5 for each party size, and does not go down")
+			return fmt.Errorf("party_health is 1 for one keeper, from 1 to 5 for each party size, and does not go down")
 		}
 	}
 	b := &e.Boss
@@ -497,6 +500,7 @@ func (d *Dungeon) checkAs(end bool) error {
 		return fmt.Errorf("flood_seconds is only for %s", Flood)
 	}
 	chests := 0
+	miniBosses := 0
 	for i, r := range d.Rooms {
 		if r.Width < MinSide || r.Width > MaxSide || r.Depth < MinSide || r.Depth > MaxSide {
 			return fmt.Errorf("room %d is %d by %d, want each side from %d to %d", i+1, r.Width, r.Depth, MinSide, MaxSide)
@@ -518,6 +522,8 @@ func (d *Dungeon) checkAs(end bool) error {
 				return fmt.Errorf("room %d: the %s is only in the end dungeon's last room", i+1, NatureElemental)
 			case MiniBoss(f.Kind) && (i != len(d.Rooms)-1 || f.Count != 1):
 				return fmt.Errorf("room %d: a mini-boss is one, in the last room", i+1)
+			case MiniBoss(f.Kind) && f.Drops() != LootBoss:
+				return fmt.Errorf("room %d: a mini-boss has %s loot", i+1, LootBoss)
 			case f.Count < 1:
 				return fmt.Errorf("room %d: a count is less than 1", i+1)
 			case f.Health != 0 && !(f.Health >= 1 && f.Health <= 5):
@@ -525,7 +531,13 @@ func (d *Dungeon) checkAs(end bool) error {
 			case f.Loot != "" && f.Loot != LootEnemy && f.Loot != LootStrong && f.Loot != LootBoss:
 				return fmt.Errorf("room %d: loot %q is not %s, %s or %s", i+1, f.Loot, LootEnemy, LootStrong, LootBoss)
 			}
+			if MiniBoss(f.Kind) {
+				miniBosses++
+			}
 		}
+	}
+	if !end && miniBosses != 1 {
+		return fmt.Errorf("its last room has one mini-boss, with %s loot", LootBoss)
 	}
 	if chests == 0 && !end {
 		return fmt.Errorf("it has no chest")

@@ -125,6 +125,38 @@ func TestTheAttacksComeFromTheirClips(t *testing.T) {
 	}
 }
 
+func TestASpringAttackClipCannotWindUpUnderSixHundredMilliseconds(t *testing.T) {
+	k := freshKind(t, "mire_newt")
+	file := strings.NewReplacer(
+		`"windup_ms": 600`, `"windup_ms": 500`,
+		`"strike_ms": 500`, `"strike_ms": 600`,
+		`"hit_ms": 600`, `"hit_ms": 500`,
+		`"ms": 600,`, `"ms": 500,`,
+	).Replace(string(k.WriteClip(k.AttackClip)))
+	c, err := k.ReadClip("lob.json", []byte(file))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := *k.Attack
+	if err := a.fromClip(k, c); err == nil || !strings.Contains(err.Error(), "at least 600 ms") {
+		t.Errorf("a Spring attack with a 500 ms wind-up: %v", err)
+	}
+}
+
+func TestASectorWiderThanTheClientCanDrawIsRefused(t *testing.T) {
+	shape, radius, arc := "sector", 7.0, 181.0
+	if _, err := readHit(&hitFile{Shape: &shape, Radius: &radius, Arc: &arc}); err == nil || !strings.Contains(err.Error(), "25 to 180") {
+		t.Errorf("a 181-degree sector: %v", err)
+	}
+}
+
+func TestARingKeepsAReachableSafeMiddle(t *testing.T) {
+	shape, radius, inner := "ring", 2.0, 0.5
+	if _, err := readHit(&hitFile{Shape: &shape, Radius: &radius, Inner: &inner}); err == nil || !strings.Contains(err.Error(), "at least 1.5") {
+		t.Errorf("a ring with no room for a keeper in its middle: %v", err)
+	}
+}
+
 // A mistake checked only when a clip is made into an attack still names
 // the clip file. ReadClip accepts this hit because it is inside the strike;
 // linking rejects it because a creature's attack lands as its wind-up ends.

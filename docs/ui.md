@@ -1058,8 +1058,8 @@ with its regrow (#203). The crack decals that stood in for chips (step
 - `-slam` (with `-screenshot -fight`) takes a picture just after a slam.
   The fighting bar then shows the slam's wait.
 - **Not built:** the massive hit (nothing makes one yet), the Brambleback
-  roll's pieces (its attack is off; its emitter is in the data with 30
-  pieces, not 4 for each block rolled), and sounds.
+  roll's pieces (its emitter is in the data with 30 pieces, but the game
+  does not emit them yet), and sounds.
 - **In the data, not yet in the game** (#206): the swing's tip on stone
   (1 px, 60 ms shake; a `#F2C14E` light, reach 2, peak 0.35, ease-out
   quad to 0 at 80 ms) and a crystal breaking (a `#A9D8FF` light, reach
@@ -1085,7 +1085,7 @@ body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
 | Shield Slam | 30: 18 centre, 12 ring | centre disc r 1, ring r 1 to 1.75 | out 2–4 b/s, up 3–5 (centre); out 1–2.5, up 1.5–2.5 (ring); 70% within ±70° of the facing | 2, at 35% then 20% | 1500 ms (500) |
 | Sproutling land | 10, and 8 puffs | the middle of its circle; the puffs round its edge (r 1.5) | all round | 1 | 1000 ms (300); puffs 600 ms |
 | Cinderhound skid | 12 | where its travel ends | back along its path, ±25° | 1 | 1000 ms (300) |
-| Brambleback roll | 30 (in the data; its attack is off) | its sides | ±40° | 1 | 1200 ms (400) |
+| Brambleback roll | 30 (in the data; not emitted yet) | its sides | ±40° | 1 | 1200 ms (400) |
 | A hit on a target | 2 white puffs | the target | | | |
 | Dodge | 3 puffs at the start, 0.4 behind the feet; 2 at the end, at the feet. Each grows from 0.8 to 1.3 blocks at 85% and rises 0.2 blocks, in the colour of the ground's tile, so it reads as dust kicked up (#204) | | | | 450 ms |
 
@@ -1539,7 +1539,8 @@ Built from issue #323. Code: `cmd/emberkeep/gear.go`.
 - With Reduced motion they do not fade. `-screenshot … -menu loot
   -demo` takes a picture.
 - Spring dungeon enemies drop materials and Ember Essence, and their
-  chests can drop gear (#324). The end boss will add its loot (#325).
+  chests can drop gear (#324). The Nature Elemental gives each keeper
+  their own end-boss loot and one Spring Ember (#325).
 
 ### Achievements
 

@@ -150,6 +150,20 @@ func TestTheHearthTakesTheEmberAndSaysSo(t *testing.T) {
 	}
 }
 
+func TestTheSeasonScreenSurvivesLeavingWhileTheUpgradeAnswers(t *testing.T) {
+	g, _ := delver(t)
+	g.guide.hearth = hearthView{open: true, ask: true}
+	g.closeHearth() // the server's answer has not arrived yet
+	g.learnGear(proto.Gear{Kit: g.kit(), Act: proto.ActHearth, Refused: proto.Kept})
+	if g.guide.hearth.open || !g.guide.hearth.season {
+		t.Fatalf("closed Hearth after the answer: %+v", g.guide.hearth)
+	}
+	g.openHearth()
+	if !g.guide.hearth.season {
+		t.Error("the next Hearth open lost the Season 1 complete screen")
+	}
+}
+
 func TestTheEndCardWaitsForEachDungeon(t *testing.T) {
 	g, _ := delver(t)
 	g.at.realm = proto.Land

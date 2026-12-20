@@ -133,7 +133,7 @@ func TestSeasonOneDocsNameTheBuiltGearAndSkillScreens(t *testing.T) {
 
 // A feature's old future-tense wording must leave every living guide when
 // the feature ships. Otherwise the same build tells players both that a
-// dungeon gives loot and that no dungeon or loot exists (#324).
+// dungeon gives loot and that no dungeon or loot exists (#324, #325).
 func TestDungeonDocsNameTheBuiltRunsAndCurrentLoot(t *testing.T) {
 	root, err := os.ReadFile("../../README.md")
 	if err != nil {
@@ -155,6 +155,7 @@ func TestDungeonDocsNameTheBuiltRunsAndCurrentLoot(t *testing.T) {
 		"Dungeons will hide it too",
 		"once dungeons exist",
 		"Nothing drops loot yet",
+		"The end boss will add its loot (#325)",
 	}
 	for name, doc := range docs {
 		for _, old := range stale {
@@ -165,15 +166,45 @@ func TestDungeonDocsNameTheBuiltRunsAndCurrentLoot(t *testing.T) {
 	}
 	for name, want := range map[string]string{
 		"README.md":       "The Spring dungeons give materials and ember essence, and their chests can give pieces.",
-		"architecture.md": "Dungeon enemies, chests and clears give `awards.enemy`, `chest` and `dungeon_clear` (#324)",
-		"design.md":       "The three Spring solo dungeons are built",
-		"roadmap.md":      "fragments wait for the Elemental's Garden (#325)",
-		"ui.md":           "Spring dungeon enemies drop materials and Ember Essence",
+		"architecture.md": "the Nature Elemental (`FromEndBoss`) for each keeper in the run (#325)",
+		"design.md":       "The three Spring solo dungeons and the Elemental's Garden are built (#324, #325)",
+		"roadmap.md":      "the mini-bosses and the Nature Elemental give boss loot, and the Nature Elemental gives each keeper the Spring Ember",
+		"ui.md":           "The Nature Elemental gives each keeper their own end-boss loot and one Spring Ember (#325)",
 	} {
 		words := strings.Join(strings.Fields(docs[name]), " ")
 		if !strings.Contains(words, want) {
 			t.Errorf("%s does not say %q", name, want)
 		}
+	}
+}
+
+func TestSkillShotStatusNamesBuiltPlayerProjectilesAndHealing(t *testing.T) {
+	design := strings.Join(strings.Fields(readGuide(t, "design.md")), " ")
+	if strings.Contains(design, "Player projectiles and heals are not built") {
+		t.Error("the skill-shot status calls the built player projectiles and healing unbuilt")
+	}
+	if want := "Player projectiles and healing shapes are built too (#321)"; !strings.Contains(design, want) {
+		t.Errorf("the skill-shot status does not say %q", want)
+	}
+}
+
+func TestGardenGuideNamesBuiltEndBossLoot(t *testing.T) {
+	ui := strings.Join(strings.Fields(readGuide(t, "ui.md")), " ")
+	if strings.Contains(ui, "The end boss will add its loot (#325)") {
+		t.Error("the UI guide still calls the Nature Elemental's built loot future work")
+	}
+	if want := "The Nature Elemental gives each keeper their own end-boss loot and one Spring Ember (#325)"; !strings.Contains(ui, want) {
+		t.Errorf("the UI guide does not say %q", want)
+	}
+}
+
+func TestBramblebackGuideDoesNotCallTheBuiltAttackOff(t *testing.T) {
+	ui := strings.Join(strings.Fields(readGuide(t, "ui.md")), " ")
+	if strings.Contains(ui, "its attack is off") {
+		t.Error("the UI guide calls the Brambleback's built dungeon attack off")
+	}
+	if want := "roll's pieces (its emitter is in the data with 30 pieces, but the game does not emit them yet)"; !strings.Contains(ui, want) {
+		t.Errorf("the UI guide does not distinguish the missing roll particles: want %q", want)
 	}
 }
 

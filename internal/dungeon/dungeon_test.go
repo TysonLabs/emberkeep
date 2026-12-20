@@ -131,6 +131,12 @@ func TestABadFileIsRefused(t *testing.T) {
 			room(f, 0)["foes"].([]any)[0].(map[string]any)["kind"] = DrownedGardener
 		},
 		"two mini-bosses": func(f map[string]any) { room(f, 3)["foes"].([]any)[0].(map[string]any)["count"] = 2 },
+		"no mini-boss": func(f map[string]any) {
+			room(f, 3)["foes"].([]any)[0].(map[string]any)["kind"] = Brambleback
+		},
+		"a mini-boss without boss loot": func(f map[string]any) {
+			delete(room(f, 3)["foes"].([]any)[0].(map[string]any), "loot")
+		},
 		"an arena with no boss": func(f map[string]any) {
 			rooms := end(f)["rooms"].([]any)
 			rooms[len(rooms)-1].(map[string]any)["foes"].([]any)[0].(map[string]any)["kind"] = Sproutling
@@ -150,6 +156,9 @@ func TestABadFileIsRefused(t *testing.T) {
 		"phases upside down": func(f map[string]any) { end(f)["boss"].(map[string]any)["phases"] = []any{0.33, 0.66} },
 		"a party weaker than one": func(f map[string]any) {
 			end(f)["party_health"] = []any{1, 0.8, 2, 3}
+		},
+		"one keeper made stronger": func(f map[string]any) {
+			end(f)["party_health"] = []any{1.2, 1.6, 2.2, 2.8}
 		},
 		"an enemy with no numbers": func(f map[string]any) { delete(f["enemies"].(map[string]any), MireNewt) },
 		"numbers for no enemy": func(f map[string]any) {

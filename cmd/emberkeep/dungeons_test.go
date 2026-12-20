@@ -67,6 +67,20 @@ func TestAStartedRunShowsItsBannerAndThenItsNotesInTurn(t *testing.T) {
 	}
 }
 
+func TestTheClearScreenKeepsEndBossBanners(t *testing.T) {
+	g, _ := delver(t)
+	g.dungeon.banners = nil
+	g.hear([]proto.Event{
+		proto.DungeonNote{Note: proto.NoteCalmed},
+		proto.DungeonNote{Note: proto.NoteEmber},
+		proto.DungeonState{Run: 3, Dungeon: dungeonTier().End.ID, Phase: proto.DungeonClear, Room: 3, Rooms: 4},
+	})
+	bs := g.dungeon.banners
+	if len(bs) != 2 || bs[0].say != "Nature Elemental calmed!" || bs[1].say != "You got the Spring Ember!" || bs[1].at != bannerSpan {
+		t.Fatalf("clear-screen banners %+v", bs)
+	}
+}
+
 func TestDungeonEventsLearnTheServerClock(t *testing.T) {
 	stateGame := &game{at: travel{realm: proto.Dungeon}}
 	setNow(stateGame, 10)

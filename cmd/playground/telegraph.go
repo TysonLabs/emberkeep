@@ -88,11 +88,15 @@ const telegraphRise = 0.8
 
 // attackFocus is the space to show a creature through its attack, and
 // its telegraph when asked, in a picture aspect times as wide as it is
-// high: from the creature's tail to the far end of its attack, with a
-// little room round them.
+// high: from the rear edge of the creature or its ground to the far end
+// of its attack, with a little room round them.
 func attackFocus(k *creature.Kind, aspect float64) focus {
 	f, _ := focusKind("body", k)
 	back, far := k.Long/2, attackFar(k)
+	// A ring is centred on the creature and reaches behind it too.
+	if k.Attack != nil && k.Attack.Form == combat.Ring {
+		back = math.Max(back, k.Attack.Radius)
+	}
 	f.along = (far - back) / 2
 	wide := (far + back) * 1.15
 	f.span = math.Max(f.span, wide/math.Max(aspect, 0.25))

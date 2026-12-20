@@ -57,6 +57,9 @@ type Attack struct {
 	// it: the creature plays its kind's attack clip, stretched to the
 	// attack's times (#325: a boss has many attacks and one body).
 	Own bool
+	// spring says this is a Spring-tier attack, whose wind-up has the
+	// tier's stricter floor.
+	spring bool
 }
 
 // The speeds a lobbed seed may fly at, in blocks a second (rule 8).
@@ -131,9 +134,9 @@ func (a *Attack) Check() error {
 		return fmt.Errorf("attack %q: a circle needs a radius and nothing else", a.Name)
 	case a.Form == combat.Strip && !(a.Length > 0 && a.Width > 0 && a.Radius == 0 && a.Arc == 0 && a.Inner == 0):
 		return fmt.Errorf("attack %q: a strip needs a length and a width and nothing else", a.Name)
-	case a.Form == combat.Sector && !(a.Radius > 0 && a.Arc > 0 && a.Arc <= 2*math.Pi && a.Length == 0 && a.Width == 0 && a.Inner == 0):
+	case a.Form == combat.Sector && !(a.Radius > 0 && a.Arc > 0 && a.Arc <= math.Pi && a.Length == 0 && a.Width == 0 && a.Inner == 0):
 		return fmt.Errorf("attack %q: a sector needs a radius and an arc and nothing else", a.Name)
-	case a.Form == combat.Ring && !(a.Radius > a.Inner && a.Inner > 0 && a.Length == 0 && a.Width == 0 && a.Arc == 0):
+	case a.Form == combat.Ring && !(a.Inner >= 1.5 && a.Radius >= a.Inner+1 && a.Length == 0 && a.Width == 0 && a.Arc == 0):
 		return fmt.Errorf("attack %q: a ring needs a radius and an inner radius and nothing else", a.Name)
 	case a.Form < combat.Circle || a.Form > combat.Ring:
 		return fmt.Errorf("attack %q has form %d", a.Name, a.Form)
@@ -141,6 +144,8 @@ func (a *Attack) Check() error {
 		return fmt.Errorf("attack %q: a lob flies at %v to %v blocks a second onto a circle", a.Name, LobSlowest, LobFastest)
 	case !(a.Range > 0) || a.Harm <= 0:
 		return fmt.Errorf("attack %q needs a range and harm", a.Name)
+	case a.spring && a.WindUp < SpringMinWindUp:
+		return fmt.Errorf("attack %q: a Spring attack winds up for at least %v ms", a.Name, SpringMinWindUp*1000)
 	case !(0 < a.WindUp && a.WindUp < a.OpenEnd && a.OpenEnd < a.RecoverEnd && a.Cooldown >= 0):
 		return fmt.Errorf("attack %q: its times are out of order", a.Name)
 	case len(a.Path) == 0 && (a.Travel != 0 || a.Leap):
@@ -177,7 +182,7 @@ var (
 	// BrambleRoll is the Brambleback's: it tucks into its shell, rolls to
 	// the far end of a strip, and lands belly up. Its clip is
 	// brambleback/roll.json (#325, the poses approved on #170).
-	BrambleRoll = &Attack{ID: 3, Name: "Bramble Roll", Range: 8, Harm: 12, Cooldown: 3.0, Shell: true}
+	BrambleRoll = &Attack{ID: 3, Name: "Bramble Roll", Range: 8, Harm: 12, Cooldown: 3.0, Shell: true, spring: true}
 
 	// The Spring dungeons' enemies (#325). Each attack's ground and times
 	// are its clip's; the dungeon file (data/dungeons/spring.json) gives
@@ -185,26 +190,26 @@ var (
 
 	// MudLob is the Mire Newt's: it rears up and lobs a mud seed in an arc
 	// onto a circle where its target stood (mire_newt/lob.json).
-	MudLob = &Attack{ID: 4, Name: "Mud Lob", Range: 9, Harm: 8, Cooldown: 2.5, Lob: 12}
+	MudLob = &Attack{ID: 4, Name: "Mud Lob", Range: 9, Harm: 8, Cooldown: 2.5, Lob: 12, spring: true}
 	// ThornLob is the Bloom Spitter's: it draws back and spits a thorny
 	// seed onto a circle where its target stood (bloom_spitter/spit.json).
-	ThornLob = &Attack{ID: 5, Name: "Thorn Lob", Range: 10, Harm: 10, Cooldown: 2.2, Lob: 12}
+	ThornLob = &Attack{ID: 5, Name: "Thorn Lob", Range: 10, Harm: 10, Cooldown: 2.2, Lob: 12, spring: true}
 	// Splash is the Drowned Gardener's: it lifts its watering can and
 	// tips three splashes in a row across where its target stood, with
 	// room between them (drowned_gardener/splash.json; the server lays
 	// the other two).
-	Splash = &Attack{ID: 6, Name: "Watering Can Splash", Range: 10, Harm: 12, Cooldown: 2.5, Lob: 11}
+	Splash = &Attack{ID: 6, Name: "Watering Can Splash", Range: 10, Harm: 12, Cooldown: 2.5, Lob: 11, spring: true}
 	// ThornRing is the Bloomwarden's: it crouches and bursts open, thorns
 	// all round it with a safe middle (bloomwarden/bloom.json).
-	ThornRing = &Attack{ID: 7, Name: "Thorn Ring", Range: 5.5, Harm: 14, Cooldown: 2.0}
+	ThornRing = &Attack{ID: 7, Name: "Thorn Ring", Range: 5.5, Harm: 14, Cooldown: 2.0, spring: true}
 	// RootSweep is the Old Rootmother's: it raises its root arms and
 	// sweeps a wide fan in front of it (old_rootmother/sweep.json).
-	RootSweep = &Attack{ID: 8, Name: "Root Sweep", Range: 6.5, Harm: 14, Cooldown: 2.0}
+	RootSweep = &Attack{ID: 8, Name: "Root Sweep", Range: 6.5, Harm: 14, Cooldown: 2.0, spring: true}
 	// RootSlam is the Old Rootmother's other attack: a root bursts up in
 	// a circle under where its target stood, the same body as its sweep.
 	RootSlam = &Attack{
 		ID: 9, Name: "Root Slam", Form: combat.Circle, Radius: 2,
-		Range: 10, Harm: 14, Cooldown: 2.0, Own: true,
+		Range: 10, Harm: 14, Cooldown: 2.0, Own: true, spring: true,
 		WindUp: 1.2, OpenEnd: 1.9, RecoverEnd: 2.4,
 	}
 
@@ -214,30 +219,30 @@ var (
 	// these are its shapes as the game checks them.
 
 	// ElementalSlam is Root Slam: a circle under every keeper.
-	ElementalSlam = &Attack{ID: 10, Name: "Root Slam", Range: 40, Harm: 14}
+	ElementalSlam = &Attack{ID: 10, Name: "Root Slam", Range: 40, Harm: 14, spring: true}
 	// ElementalSweep is Root Sweep: a wide fan towards a keeper.
 	ElementalSweep = &Attack{
 		ID: 11, Name: "Root Sweep", Form: combat.Sector, Radius: 10, Arc: 110 * math.Pi / 180,
-		Range: 40, Harm: 16, Own: true,
+		Range: 40, Harm: 16, Own: true, spring: true,
 		WindUp: 1.4, OpenEnd: 2.2, RecoverEnd: 2.8,
 	}
 	// ThornWalls are walls of thorns across the arena, with gaps.
 	ThornWalls = &Attack{
 		ID: 12, Name: "Thorn Walls", Form: combat.Strip, Length: 24, Width: 2,
-		Range: 40, Harm: 16, Own: true,
+		Range: 40, Harm: 16, Own: true, spring: true,
 		WindUp: 1.6, OpenEnd: 2.4, RecoverEnd: 3.0,
 	}
 	// BloomBlast is a great circle round the boss: it charges, and its
 	// glowing gold weak spot shows while it does.
 	BloomBlast = &Attack{
 		ID: 13, Name: "Bloom Blast", Form: combat.Circle, Radius: 7,
-		Range: 40, Harm: 20, Own: true,
+		Range: 40, Harm: 20, Own: true, spring: true,
 		WindUp: 2.2, OpenEnd: 3.4, RecoverEnd: 4.0,
 	}
 	// FallingPetals are circles of petals falling round the keepers.
 	FallingPetals = &Attack{
 		ID: 14, Name: "Falling Petals", Form: combat.Circle, Radius: 1.8,
-		Range: 40, Harm: 12, Own: true,
+		Range: 40, Harm: 12, Own: true, spring: true,
 		WindUp: 1.4, OpenEnd: 2.0, RecoverEnd: 2.4,
 	}
 )
