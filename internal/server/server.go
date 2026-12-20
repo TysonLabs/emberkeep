@@ -47,7 +47,7 @@ type Config struct {
 
 // shown is how the other players are told where a player is.
 func (p *player) shown() proto.Player {
-	return proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw, Aim: p.aim}
+	return proto.Player{Who: p.number, Name: p.name, Pos: p.pos, Yaw: p.yaw, Aim: p.aim, Weapon: p.char.Hand}
 }
 
 // player is someone with land on the server, here now or not.
@@ -135,6 +135,12 @@ type Server struct {
 	// (progress.go). Tests set them.
 	progress *progress.Tuning
 	clock    func() int64
+
+	// shots, spots and burns are the starter weapons' arrows and bolts in
+	// flight, placed skills on the ground, and burning hits (weapons.go).
+	shots []*shot
+	spots []*spot
+	burns []*burn
 
 	spar      *run // the sparring run of the grounds, or nil
 	runs      int  // how many runs have started: the number of the last
@@ -293,6 +299,7 @@ func (s *Server) Leave(who int) {
 	}
 	p.here, p.out, s.dirty = false, nil, true
 	p.fighting, p.blows = false, nil
+	s.dropOwn(p)
 	s.leaveRun(p) // after p.here: they are told nothing more
 	s.tell(p, proto.Gone{Who: who})
 	// A player always comes back on the land, where they stood on it.
@@ -449,6 +456,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.PickMastery:
 		s.pickMastery(p, r)
+		return 0
+	case proto.SetWeapon:
+		s.setWeapon(p, r.Family)
 		return 0
 	case proto.RenameBlueprint:
 		s.renameBlueprint(p, r.Slot, r.Name)

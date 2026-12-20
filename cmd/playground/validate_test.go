@@ -114,7 +114,7 @@ func TestAPartialFolderIsCheckedAndSaysWhatWasSkipped(t *testing.T) {
 	if len(v.problems) > 0 || v.checked != 3 {
 		t.Fatalf("problems %q, checked %d, want none and 3", v.problems, v.checked)
 	}
-	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "animation/<creature>/"} {
+	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/weapons.json", "animation/<creature>/"} {
 		if !strings.Contains(strings.Join(v.skipped, ","), want) {
 			t.Errorf("skipped %q, want %s in it", v.skipped, want)
 		}
@@ -259,5 +259,23 @@ func TestTheProgressFileIsChecked(t *testing.T) {
 	want := filepath.Join(dir, "progress", "progress.json") + ": perk_levels[3]"
 	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) {
 		t.Errorf("problems %q, want one starting %q", v.problems, want)
+	}
+}
+
+// The weapons file (#321) is checked: a placed circle below the size
+// floor of skill-shot rule 4 names the file and the field.
+func TestTheWeaponsFileIsChecked(t *testing.T) {
+	good := shipped(t, "weapons/weapons.json")
+	if v := validate(dataFolder(t, map[string][]byte{"weapons/weapons.json": good})); len(v.problems) > 0 || v.checked != 1 {
+		t.Fatalf("the shipped file: problems %q, checked %d", v.problems, v.checked)
+	}
+	bad := bytes.Replace(good, []byte(`"radius_blocks": 3`), []byte(`"radius_blocks": 1`), 1)
+	if bytes.Equal(bad, good) {
+		t.Fatal("the ring's radius is not in the shipped file")
+	}
+	dir := dataFolder(t, map[string][]byte{"weapons/weapons.json": bad})
+	v := validate(dir)
+	if len(v.problems) != 1 || !strings.Contains(v.problems[0], "weapons.json: weapons[3].skill.spot: radius_blocks 1") {
+		t.Errorf("problems %q", v.problems)
 	}
 }

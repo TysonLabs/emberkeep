@@ -50,6 +50,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `codex/*.json` | 1 | `internal/codex` | [The Codex](codex.md) |
 | `challenges/*.json` | 1 | `internal/challenges` | "Challenges" in [ui.md](ui.md) |
 | `progress/progress.json` | 1 | `internal/progress` (`tuning.go`) | "Season 1 progress" in [Architecture](architecture.md) |
+| `weapons/weapons.json` | 1 | `internal/combat` (`families.go`) | "Weapon families" in [Architecture](architecture.md) |
 | `models/creatures/<name>/creature.json` | 1 | `internal/creature` (`file.go`) | [Making a character](models.md) |
 
 The paths are in `data/`, except the creature files. Except for the Codex

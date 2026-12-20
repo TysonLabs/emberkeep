@@ -1,0 +1,354 @@
+package server
+
+import (
+	"math"
+
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/physics"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
+)
+
+// The starter weapon families (#321). A player holds the weapon of the
+// family in their progress's Hand (progress.go), which they change with
+// SetWeapon outside a fight. Besides blows that land where the body stands
+// (fight.go), a weapon's skill may throw a shot, an arrow or a bolt that
+// the server moves until it meets a solid block, an enemy or its range, or
+// place a spot, a circle at the reticule that harms enemies or heals
+// friends while it lasts.
+
+// shotStep is the longest step a shot moves between checks, in blocks:
+// less than any width, so it never steps over a thin enemy or block.
+const shotStep = 0.25
+
+// shotRise is how high above a player's feet a shot leaves: the middle of
+// the body.
+const shotRise = physics.Height / 2
+
+// weapon gives the weapon a player holds.
+func (p *player) weapon() *combat.Weapon { return combat.Of(p.char.Hand) }
+
+// blocksOf gives the blocks of a world the server holds, by its number,
+// or nil.
+func (s *Server) blocksOf(in int) *world.World {
+	switch {
+	case in == proto.Land:
+		return s.world
+	case in == proto.Grounds:
+		return s.grounds
+	case workshopOwner(in) > 0:
+		return s.workshops[workshopOwner(in)]
+	}
+	return nil
+}
+
+// setWeapon keeps a SetWeapon when the player may change weapons, and
+// tells them their progress either way.
+func (s *Server) setWeapon(p *player, f progress.Family) {
+	if s.mayPick(p) && f >= 0 && f < progress.Families && f != p.char.Hand {
+		p.char.Hand = f
+		s.dirty = true
+		s.tell(p, proto.Wielded{Who: p.number, Family: f})
+	}
+	p.toldProgress(0, p.char.Hand)
+}
+
+// shot is an arrow or a bolt in flight.
+type shot struct {
+	id       int
+	in       int
+	by       *player
+	skill    *combat.Skill
+	from     [3]float64
+	dir      [3]float64
+	pos      [3]float64
+	gone     float64 // how far it has flown, in blocks
+	at, last float64 // when it left, and the time it has been moved to
+}
+
+// spot is a placed skill on the ground.
+type spot struct {
+	id          int
+	in          int
+	by          *player
+	skill       *combat.Skill
+	at          [3]float64
+	next, until float64 // its next tick, and when it ends
+}
+
+// burn is harm a creature takes again after a burning hit.
+type burn struct {
+	t     *thing
+	by    *player
+	harm  int
+	left  int
+	every float64
+	next  float64
+}
+
+// placeAt holds a placed skill's point to its range from the body, along
+// the ground, and gives false for a point that is not a number.
+func placeAt(from, point [3]float64, most float64) ([3]float64, bool) {
+	for _, v := range point {
+		if !finite(v) {
+			return point, false
+		}
+	}
+	dx, dz := point[0]-from[0], point[2]-from[2]
+	if d := math.Hypot(dx, dz); d > most {
+		point[0], point[2] = from[0]+dx/d*most, from[2]+dz/d*most
+	}
+	if math.Abs(point[1]-from[1]) > combat.Tall {
+		point[1] = from[1] // a point far above or below is put at the feet
+	}
+	return point, true
+}
+
+// fire starts the shot of a blow whose moment has come: from the middle
+// of the body, the way the blow faces, leant toward the enemy nearest
+// that way within the shot's assist and range.
+func (s *Server) fire(p *player, b blow) {
+	sh := b.skill.Shot
+	from := [3]float64{p.pos[0], p.pos[1] + shotRise, p.pos[2]}
+	sin, cos := math.Sincos(b.yaw)
+	dir := [3]float64{cos, 0, sin}
+	best := sh.Assist
+	for _, t := range s.things {
+		if !s.mayHurt(p, t, b.lands) {
+			continue
+		}
+		to := [3]float64{t.pos[0] - from[0], t.pos[1] + shotRise - from[1], t.pos[2] - from[2]}
+		d := math.Sqrt(to[0]*to[0] + to[1]*to[1] + to[2]*to[2])
+		flat := math.Hypot(to[0], to[2])
+		if flat < 1e-9 || d > sh.Range+t.girth {
+			continue
+		}
+		angle := math.Acos(max(-1, min(1, (to[0]*cos+to[2]*sin)/flat)))
+		if angle <= best {
+			best = angle
+			dir = [3]float64{to[0] / d, to[1] / d, to[2] / d}
+		}
+	}
+	s.lastID++
+	f := &shot{id: s.lastID, in: p.in, by: p, skill: b.skill, from: from, dir: dir, pos: from, at: b.lands, last: b.lands}
+	s.shots = append(s.shots, f)
+	s.tellIn(p.in, nil, proto.Shot{ID: f.id, Who: p.number, Family: b.family, From: from, Dir: dir, Speed: sh.Speed, Range: sh.Range, At: b.lands})
+}
+
+// place puts down the spot of a blow whose moment has come.
+func (s *Server) place(p *player, b blow) {
+	sp := b.skill.Spot
+	s.lastID++
+	g := &spot{id: s.lastID, in: p.in, by: p, skill: b.skill, at: b.point, next: b.lands + sp.Every, until: b.lands + sp.Every*float64(sp.Ticks())}
+	s.spots = append(s.spots, g)
+	s.tellIn(p.in, nil, proto.Spot{ID: g.id, Who: p.number, Family: b.family, Skill: b.n, At: g.at, Radius: sp.Radius, From: b.lands, Until: g.until, Heal: sp.Heal > 0})
+}
+
+// mayHurt says whether a player's skill may hurt a thing at a moment: the
+// dummy always, a creature of a sparring run only when the player is in
+// the run and the creature's spawn cue is over.
+func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
+	if t.in != p.in || t.hidden {
+		return false
+	}
+	if t.kind == proto.Dummy {
+		return true
+	}
+	return s.sparring(p) && t.active(at)
+}
+
+// hurt takes harm from a thing for a player's skill, tells everyone, and
+// gives whether it is a creature that is now defeated. The dummy is whole
+// again at once.
+func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
+	foe := t.kind != proto.Dummy
+	harm = min(harm, t.health)
+	if foe && t.brain.shelled(at) {
+		harm = 0 // the blow bounces off the shell
+	}
+	t.health -= harm
+	s.tellIn(t.in, nil, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health})
+	switch {
+	case t.health > 0:
+	case foe:
+		return true
+	default:
+		t.health = t.most
+		s.tellIn(t.in, nil, t.said())
+	}
+	return false
+}
+
+// flyShots moves every shot on to now, in steps of at most shotStep
+// blocks. A shot stops on a solid block, on the first thing it may hurt
+// that it meets, and at its range.
+func (s *Server) flyShots() {
+	rest := s.shots[:0]
+	for _, f := range s.shots {
+		if !s.flyShot(f) {
+			rest = append(rest, f)
+		}
+	}
+	clear(s.shots[len(rest):])
+	s.shots = rest
+}
+
+// flyShot moves one shot on, and gives whether it stopped.
+func (s *Server) flyShot(f *shot) bool {
+	sh := f.skill.Shot
+	if s.now <= f.last {
+		return false
+	}
+	blocks := s.blocksOf(f.in)
+	goes := min(sh.Range, (s.now-f.at)*sh.Speed)
+	for f.gone < goes {
+		f.gone = min(goes, f.gone+shotStep)
+		for i := range f.pos {
+			f.pos[i] = f.from[i] + f.dir[i]*f.gone
+		}
+		when := f.at + f.gone/sh.Speed
+		x, y, z := int(math.Floor(f.pos[0])), int(math.Floor(f.pos[1])), int(math.Floor(f.pos[2]))
+		if blocks != nil && world.InWorld(x, y, z) && blocks.At(x, y, z).Solid() {
+			return s.endShot(f)
+		}
+		for _, t := range s.things {
+			if !s.mayHurt(f.by, t, when) || math.Hypot(t.pos[0]-f.pos[0], t.pos[2]-f.pos[2]) > t.girth+sh.Width/2 ||
+				f.pos[1] < t.pos[1]-sh.Width/2 || f.pos[1] > t.pos[1]+physics.Height+sh.Width/2 {
+				continue
+			}
+			if s.hurt(f.by, t, f.skill.Harm, when) {
+				s.defeat(t, when)
+			} else if b := sh.Burn; b != nil && t.kind != proto.Dummy {
+				s.burns = append(s.burns, &burn{t: t, by: f.by, harm: b.Harm, left: b.Ticks, every: b.Every, next: when + b.Every})
+			}
+			return s.endShot(f)
+		}
+	}
+	f.last = s.now
+	if f.gone >= sh.Range {
+		return s.endShot(f)
+	}
+	return false
+}
+
+func (s *Server) endShot(f *shot) bool {
+	s.tellIn(f.in, nil, proto.ShotEnded{ID: f.id, Pos: f.pos})
+	return true
+}
+
+// tickSpots lets every spot act at each of its ticks that has come: harm
+// for each enemy inside it, or healing for each friend inside it. A spot
+// whose last tick has come is gone; a game knows when from its Until.
+func (s *Server) tickSpots() {
+	rest := s.spots[:0]
+	for _, g := range s.spots {
+		for g.next <= s.now+1e-9 && g.next <= g.until+1e-9 {
+			s.spotTick(g, g.next)
+			g.next += g.skill.Spot.Every
+		}
+		if g.next <= g.until+1e-9 {
+			rest = append(rest, g)
+		}
+	}
+	clear(s.spots[len(rest):])
+	s.spots = rest
+}
+
+// spotTick is one tick of a spot at a moment.
+func (s *Server) spotTick(g *spot, at float64) {
+	sp := g.skill.Spot
+	area := combat.Area{Form: combat.Circle, At: g.at, Radius: sp.Radius}
+	if sp.Heal > 0 {
+		for _, o := range s.players {
+			if o.here && o.in == g.in && !o.down && area.Inside(o.pos, physics.HalfWidth) {
+				s.mend(o, g.by, sp.Heal)
+			}
+		}
+		return
+	}
+	var beaten []*thing
+	for _, t := range s.things {
+		if s.mayHurt(g.by, t, at) && area.Inside(t.pos, t.girth) && s.hurt(g.by, t, g.skill.Harm, at) {
+			beaten = append(beaten, t)
+		}
+	}
+	for _, t := range beaten {
+		s.defeat(t, at)
+	}
+}
+
+// mend heals a player, up to their most health, and tells everyone in
+// their world. A player at their most is not told anything.
+func (s *Server) mend(p, by *player, heal int) {
+	most := p.vitals().Most
+	heal = min(heal, most-p.health)
+	if heal <= 0 {
+		return
+	}
+	p.health += heal
+	s.tellIn(p.in, nil, proto.Mended{Who: p.number, By: by.number, Heal: heal, Health: p.health})
+}
+
+// tickBurns lets every burn whose moment has come take its harm.
+func (s *Server) tickBurns() {
+	rest := s.burns[:0]
+	for _, b := range s.burns {
+		for b.left > 0 && b.next <= s.now+1e-9 {
+			if !s.has(b.t) {
+				b.left = 0
+				break
+			}
+			if s.hurt(b.by, b.t, b.harm, b.next) {
+				s.defeat(b.t, b.next)
+				b.left = 0
+				break
+			}
+			b.left--
+			b.next += b.every
+		}
+		if b.left > 0 {
+			rest = append(rest, b)
+		}
+	}
+	clear(s.burns[len(rest):])
+	s.burns = rest
+}
+
+// has says whether a thing is still in the worlds.
+func (s *Server) has(t *thing) bool {
+	for _, o := range s.things {
+		if o == t {
+			return true
+		}
+	}
+	return false
+}
+
+// dropOwn takes away the shots, spots and burns of a player who left.
+func (s *Server) dropOwn(p *player) {
+	shots := s.shots[:0]
+	for _, f := range s.shots {
+		if f.by != p {
+			shots = append(shots, f)
+		}
+	}
+	clear(s.shots[len(shots):])
+	s.shots = shots
+	spots := s.spots[:0]
+	for _, g := range s.spots {
+		if g.by != p {
+			spots = append(spots, g)
+		}
+	}
+	clear(s.spots[len(spots):])
+	s.spots = spots
+	burns := s.burns[:0]
+	for _, b := range s.burns {
+		if b.by != p {
+			burns = append(burns, b)
+		}
+	}
+	clear(s.burns[len(burns):])
+	s.burns = burns
+}

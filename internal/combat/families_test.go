@@ -1,0 +1,64 @@
+package combat
+
+import (
+	"math"
+	"strings"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+)
+
+func TestEveryFamilyHasAWeapon(t *testing.T) {
+	for f := progress.Family(0); f < progress.Families; f++ {
+		w := Of(f)
+		if w.Kind != f || w.Family == "" || w.Pick(0) == nil || w.Pick(1) == nil || w.Pick(2) != nil {
+			t.Errorf("%s: %+v", f.ID(), w)
+		}
+	}
+	if Of(progress.Families) != SwordAndShield {
+		t.Error("a family that is not one has another weapon than the sword")
+	}
+	bow := Of(progress.Bow)
+	if s := bow.Basic.Shot; s == nil || s.Speed != 30 || math.Abs(s.Assist-12*math.Pi/180) > 1e-12 {
+		t.Errorf("the arrow: %+v", s)
+	}
+	if s := bow.Skills[0].Spot; s == nil || s.Radius < 1.5 || s.Ticks() != 4 {
+		t.Errorf("rain of arrows: %+v", s)
+	}
+	ring := Of(progress.EmberCenser).Skills[0]
+	if ring.Spot == nil || ring.Spot.Heal == 0 || ring.Harm != 0 {
+		t.Errorf("ring of embers heals and harms nothing: %+v", ring)
+	}
+	if wave := Of(progress.EmberCenser).Basic; wave.Shot != nil || wave.Act.Reach == 0 {
+		t.Errorf("ember wave is a melee sector: %+v", wave)
+	}
+}
+
+func TestBadWeaponsAreRefused(t *testing.T) {
+	b, err := data.Weapons.ReadFile(WeaponsFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	good := string(b)
+	for name, c := range map[string]struct{ from, to, want string }{
+		"slow arrow":   {`"speed_blocks_s": 30, "range_blocks": 24`, `"speed_blocks_s": 0, "range_blocks": 24`, "speed_blocks_s"},
+		"thin arrow":   {`"range_blocks": 24, "width_blocks": 1.0`, `"range_blocks": 24, "width_blocks": 0.5`, "rule 4"},
+		"small circle": {`"radius_blocks": 2.5, "seconds": 2`, `"radius_blocks": 1, "seconds": 2`, "rule 4"},
+		"heal and harm": {`"harm": 0,
+        "wait_s": 12`, `"harm": 3,
+        "wait_s": 12`, "rule 9"},
+		"unknown clip":   {`"clip": "chop"`, `"clip": "dance"`, "clip \"dance\""},
+		"order":          {`"id": "bow"`, `"id": "sword_shield"`, `want "bow"`},
+		"placed basic":   {`"shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12}`, `"spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}`, "not placed"},
+		"melee no shape": {`"clip": "chop"`, `"clip": "cast"`, "hits nothing"},
+	} {
+		bad := strings.Replace(good, c.from, c.to, 1)
+		if bad == good {
+			t.Fatalf("%s: %q is not in the file", name, c.from)
+		}
+		if _, err := ReadWeapons("weapons.json", []byte(bad)); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: %v, want %q", name, err, c.want)
+		}
+	}
+}

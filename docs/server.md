@@ -54,6 +54,10 @@ line the server prints gives its protocol: the messages it speaks. This
 version is protocol 12. It adds `Progress`, `PickPerk` and `PickMastery`
 (#322): the server keeps each keeper's Season 1 levels, XP, perks and
 mastery, and tells them when they join, after a pick and after each gain.
+It also adds the starter weapon families (#321): `SetWeapon` and
+`Wielded`, the weapon on `Player`, `Family` and `Point` on `Blow`, `Point`
+on `Strike`, and `Shot`, `ShotEnded`, `Spot` and `Mended` for arrows and
+bolts, placed circles and healing.
 Protocol 11 added `SetBar` and `Bar` (#311): the server
 keeps each player's 8-slot build bar and tells it when they join.
 Protocol 10 added `DeleteBlueprint`: an empty workshop no

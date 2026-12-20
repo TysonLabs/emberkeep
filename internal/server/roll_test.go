@@ -28,7 +28,7 @@ func cancels(s *Server, who int) (hurts []proto.Hurt, cancelled []proto.BlowCanc
 func TestARollBeforeTheHitCancelsTheBlow(t *testing.T) {
 	for _, skill := range []int{0, 1} { // the swing (hit at 332 ms) and the slam (362 ms)
 		s, ann, bob, dummy := fight(t)
-		hit := weapon.Pick(skill).Act.HitTime()
+		hit := combat.SwordAndShield.Pick(skill).Act.HitTime()
 		s.Handle(ann.who, proto.Strike{Skill: skill, Yaw: 0, Seed: 41})
 		s.Tick(hit - 0.02)
 		cancels(s, ann.who)

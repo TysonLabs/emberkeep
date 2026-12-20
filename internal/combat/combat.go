@@ -13,6 +13,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
 // Skill is one thing a weapon can do.
@@ -22,12 +23,22 @@ type Skill struct {
 	Act  *pose.Action // how the body does it, and what it reaches
 	Wait float64      // seconds after a use before the next; 0 for none
 	Harm int          // the health it takes from what it hits
+	// Shot is set for a skill that throws an arrow or a bolt, and Spot
+	// for one placed at the reticule (#321). Such a skill's Act gives its
+	// timing only: it hits nothing where the body stands.
+	Shot *Shot
+	Spot *Spot
 }
 
 // Weapon is a weapon type: its basic attack and its skills, in the order
 // of the keys that aim them.
 type Weapon struct {
-	Name   string
+	Name string
+	// Family is the weapon's family tag (#321 item 8): Melee, Ranged,
+	// Magic or Support, for the one-family-per-party check (#326). Kind is
+	// its starter family, as progress numbers them.
+	Family string
+	Kind   progress.Family
 	Length float64 // how far the weapon reaches past the hand, in blocks
 	Basic  Skill
 	// Back is the basic attack's second blow in the one-button combo
@@ -87,6 +98,8 @@ func (w *Weapon) Reach(s *Skill) float64 { return s.Act.ReachWith(w.Length) }
 // SwordAndShield is the first weapon. It has one skill so far.
 var SwordAndShield = &Weapon{
 	Name:     "Sword and shield",
+	Family:   "Melee",
+	Kind:     progress.SwordShield,
 	Length:   1.5, // the arming sword: a test in the figure package holds the two together
 	Basic:    Skill{Name: "Swing", Note: "A sweep of the sword in front of you.", Act: pose.Slash, Harm: 10},
 	Back:     Skill{Name: "Swing", Note: "A sweep of the sword back up, after a swing.", Act: pose.Slash, Harm: 10},

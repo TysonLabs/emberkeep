@@ -1,6 +1,7 @@
 package server
 
 import (
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -14,7 +15,7 @@ import (
 func TestPuttingTheWeaponAwayBeforeTheHitCancelsTheBlow(t *testing.T) {
 	for _, skill := range []int{0, 1} {
 		s, ann, bob, dummy := fight(t)
-		hit := weapon.Pick(skill).Act.HitTime()
+		hit := combat.SwordAndShield.Pick(skill).Act.HitTime()
 		s.Handle(ann.who, proto.Strike{Skill: skill, Yaw: 0, Seed: 41})
 		s.Tick(hit - 0.02)
 		cancels(s, ann.who)
@@ -35,7 +36,7 @@ func TestPuttingTheWeaponAwayBeforeTheHitCancelsTheBlow(t *testing.T) {
 
 	s, ann, bob, _ := fight(t)
 	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0, Seed: 7})
-	s.Tick(weapon.Basic.Act.HitTime() + 0.01)
+	s.Tick(combat.SwordAndShield.Basic.Act.HitTime() + 0.01)
 	s.Handle(ann.who, proto.Stance{Fighting: false})
 	s.Tick(1)
 	if hurts, cancelled := cancels(s, bob.who); len(hurts) != 1 || len(cancelled) != 0 {
