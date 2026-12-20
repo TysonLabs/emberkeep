@@ -76,13 +76,19 @@ func TestCurrentDocsNameTheBuildLibrary(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Only the current build's section: the ones below it are history,
-	// kept as released.
-	text := string(playtest)
-	_, text, _ = strings.Cut(text, "## What to try in ")
-	text, _, _ = strings.Cut(text, "\n## ")
-	if !strings.Contains(text, fmt.Sprintf("protocol %d", proto.Version)) || !strings.Contains(text, "Build Library") || strings.Contains(text, "press ] for") || strings.Contains(text, "the bar shows your\n  blueprints") {
-		t.Error("the playtest's current section gives the old build-bar controls or protocol")
+	// The current build's section names the current protocol. The 0.8.3
+	// section, where the Build Library came, keeps its controls; the
+	// older sections are history, kept as released.
+	section := func(from string) string {
+		_, text, _ := strings.Cut(string(playtest), from)
+		text, _, _ = strings.Cut(text, "\n## ")
+		return text
+	}
+	if current := section("## What to try in "); !strings.Contains(current, fmt.Sprintf("protocol %d", proto.Version)) {
+		t.Error("the playtest's current section does not give the current protocol")
+	}
+	if text := section("## What to try in 0.8.3\n"); !strings.Contains(text, "Build Library") || strings.Contains(text, "press ] for") || strings.Contains(text, "the bar shows your\n  blueprints") {
+		t.Error("the playtest's 0.8.3 section gives the old build-bar controls")
 	}
 }
 
