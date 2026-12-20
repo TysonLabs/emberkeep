@@ -21,6 +21,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/flycam"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/view"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -200,7 +201,8 @@ type scene struct {
 	armsTrail *impact.Trail
 	armsLayer figure.Canvas
 	// ground is the shape to draw on the ground this frame, or nil.
-	things map[int]*seen // what is in the world besides players
+	things map[int]*seen      // what is in the world besides players
+	dprops map[int]proto.Prop // a dungeon's props (#324)
 	ground *impact.Shape
 	// thrown is what the player's hits throw up, and frames its pictures.
 	thrown *impact.Effects
@@ -590,6 +592,10 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	if len(s.things) > 0 {
 		drawThings(s.things)
 		rl.DrawRenderBatchActive() // before the water, as below
+	}
+	if len(s.dprops) > 0 {
+		drawProps(s.dprops)
+		rl.DrawRenderBatchActive()
 	}
 	if mark != nil && mark.copy != nil {
 		s.drawGhost(mark.copy)

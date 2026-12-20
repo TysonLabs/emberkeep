@@ -62,8 +62,10 @@ and your hexagon, and cross ponds on plank bridges.
 | `-pointer X,Y` | With `-screenshot -third`: the mouse is free, as while Left Alt is held, with the pointer at that pixel, to show a hovered slot of a bar |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
+| `-dungeon ID` | Start a run of a Spring dungeon as soon as the land is drawn: `root_cellar`, `glasshouse` or `old_tree_hollow` |
+| `-dungeon-screen NAME` | With `-screenshot -dungeon ID`: show a screen of the run as the server's events would: `start`, `locked`, `lock`, `open`, `chest`, `challenge`, `clear` or `down`; `fight` waits for the first room's enemies |
 | `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, it builds a small tower and a wall, saves them as blueprints 1 and 2, and the picture shows the Game Guide at the workshop, with its blueprint slots |
-| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `skills`, `gear`, `achievements`, `challenges`, `settings`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth` or `loot` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes (`gear` is My Gear), the Game Guide, a tab of the Hearth, or the loot toasts (add `-demo` to show the HUD) |
+| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `skills`, `gear`, `achievements`, `challenges`, `settings`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth`, `loot`, `dungeons`, `dungeons-open`, `leave-dungeon` or `challenges-done` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes (`gear` is My Gear), the Game Guide, a tab of the Hearth, the loot toasts (add `-demo` to show the HUD), the Guide's Dungeons page (`dungeons-open`: each dungeon cleared), the question to leave a dungeon (with `-dungeon`), or Challenges with one done |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-weapon ID` | With `-fight`: hold another starter weapon: `sword_shield`, `bow`, `fire_staff` or `ember_censer`. With `-aim 1` the picture shows its skill's aimed circle |
@@ -458,11 +460,40 @@ game, and it is the way to the other places. Press Tab or Esc, or click
   stays still with reduced motion). Name it and click **Save**. Ctrl+Z
   undoes and Ctrl+Y redoes; Cancel and Esc ask first when there are
   changes.
-- The Creature Workshop and Dungeons are not built yet: their
-  rows say "Soon". Dungeons and other places away from your land will be
-  reached from the Guide.
+- **Dungeons** has the three Spring dungeons, each with **Go**. See
+  "Dungeons" below.
+- The Creature Workshop is not built yet: its row says "Soon".
 - The Guide does not open during a Sparring run, and a run that starts
   while it is open closes it.
+
+### Dungeons
+
+A dungeon is a row of rooms joined by doors, away from your land. Open
+the Game Guide (Tab), choose **Dungeons**, and click **Go** on a dungeon
+card. It works from anywhere.
+
+- **Flooded Root Cellar** (best for levels 1–3), **Overgrown Glasshouse**
+  (3–6) and **Hollow Under the Old Tree** (6–9). Each run is a little
+  different: the rooms change places and the props move.
+- You arrive in fighting mode. You cannot build or break blocks, change
+  your gear or your weapon, or fly inside.
+- Walk into a room and its enemies come out. Its door stays shut until
+  you beat them all. Beat the strong enemy in the last room to clear the
+  dungeon.
+- Every enemy gives XP and loot. Walk up to a chest to open it. Chests
+  you did not reach open when you clear the dungeon, so you miss nothing.
+- If you fall, you get up at the way into the room after a moment, and
+  lose nothing.
+- **Dungeon clear!** shows what you got: XP, Ember Essence, materials and
+  gear. **Again** starts the dungeon again; **Leave** takes you home.
+- To leave early, press Esc and choose **Leave the dungeon**. You go back
+  to where you left your land.
+- Each dungeon has a challenge: finish the glasshouse without breaking
+  any glass, the root cellar before the water goes down, or the hollow
+  without lighting a lantern. The Challenges pane shows the ones you
+  have done.
+- Clear each Spring dungeon once to open the **Elemental's Garden**. It
+  is coming soon.
 
 ### Your workshop
 

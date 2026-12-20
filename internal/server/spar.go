@@ -168,9 +168,13 @@ func place(wave []arrival, players [][3]float64) [][3]float64 {
 	return out
 }
 
-// run is the sparring run of the training grounds.
+// run is the sparring run of the training grounds, or a dungeon run
+// (dungeon.go, #324). Both share the creatures' brains, player health,
+// going down and getting up.
 type run struct {
 	number      int
+	in          int    // the world it is in: proto.Grounds, or a dungeon's
+	delve       *delve // a dungeon run's own; nil for Sparring
 	phase       int
 	wave, waves int
 	from, until float64
@@ -193,6 +197,23 @@ func (r *run) has(p *player) bool {
 
 // sparring says whether a player is in the run.
 func (s *Server) sparring(p *player) bool { return s.spar != nil && s.spar.has(p) }
+
+// runOf gives the run a player is in, a sparring run or a dungeon run, or
+// nil.
+func (s *Server) runOf(p *player) *run {
+	if s.sparring(p) {
+		return s.spar
+	}
+	if inDungeon(p.in) {
+		if r := s.dungeonOf(p.in); r != nil && r.has(p) {
+			return r
+		}
+	}
+	return nil
+}
+
+// inRun says whether a player is in a run of either kind.
+func (s *Server) inRun(p *player) bool { return s.runOf(p) != nil }
 
 // tellRun queues an event for every player in the run.
 func (s *Server) tellRun(e proto.Event) {
@@ -247,7 +268,7 @@ func (s *Server) startRun(players []*player) {
 	if s.sparBonus {
 		waves = 4
 	}
-	r := &run{number: s.runs, waves: waves, wave: 1, players: players}
+	r := &run{number: s.runs, in: proto.Grounds, waves: waves, wave: 1, players: players}
 	for _, p := range players {
 		p.resetVitals()
 	}
@@ -333,7 +354,7 @@ func (s *Server) endRun() {
 func (s *Server) clearFoes(r *run) {
 	for _, t := range r.foes {
 		s.removeThing(t)
-		s.tellIn(proto.Grounds, nil, proto.Vanished{ID: t.id, At: s.now})
+		s.tellIn(r.in, nil, proto.Vanished{ID: t.id, At: s.now})
 	}
 	r.foes = nil
 }
@@ -364,7 +385,7 @@ func (s *Server) spawnWave(at float64) {
 		t := &thing{
 			in: proto.Grounds, id: s.lastID, kind: kind, pos: pos,
 			yaw:    math.Atan2(proto.SparZ-pos[2], proto.SparX-pos[0]),
-			health: f.health, most: f.health, girth: f.girth, since: at,
+			health: f.health, most: f.health, girth: f.girth, since: at, run: r,
 			// Creatures next to each other circle opposite ways.
 			brain: &brain{at: at + sparCue, turn: float64(1 - 2*(k%2))},
 		}
@@ -378,17 +399,22 @@ func (s *Server) spawnWave(at float64) {
 func (t *thing) active(at float64) bool { return t.since == 0 || at >= t.since+sparCue }
 
 // defeat takes away a creature whose health is gone: it fades out. The
-// last of a wave clears it, or after the last wave wins the run.
+// last of a wave clears it, or after the last wave wins the run. In a
+// dungeon run, the dungeon's rules follow (delveDefeat).
 func (s *Server) defeat(t *thing, at float64) {
-	r := s.spar
+	r := t.run
 	s.removeThing(t)
 	if t.brain.winding() {
 		// Defeated in its wind-up: the attack stops, and its ground fades.
-		s.tellIn(proto.Grounds, nil, proto.Cancelled{ID: t.id, At: at})
+		s.tellIn(t.in, nil, proto.Cancelled{ID: t.id, At: at})
 		s.telegraphCancelled(t, at)
 	}
-	s.tellIn(proto.Grounds, nil, proto.Vanished{ID: t.id, At: at, Fade: true})
-	if r == nil {
+	s.tellIn(t.in, nil, proto.Vanished{ID: t.id, At: at, Fade: true})
+	if r != nil && r.delve != nil {
+		s.delveDefeat(r, t, at)
+		return
+	}
+	if r == nil || r != s.spar {
 		return
 	}
 	s.sparXP(r)
@@ -416,14 +442,7 @@ func (s *Server) sparTick() {
 	if r == nil {
 		return
 	}
-	for _, p := range r.players {
-		if p.down && p.upAt <= s.now {
-			s.getUp(p)
-		}
-		if p.settling && s.now >= p.safeUntil {
-			p.settling = false
-		}
-	}
+	s.rise(r)
 	for r.until != 0 && r.until <= s.now {
 		at := r.until
 		switch r.phase {
@@ -452,6 +471,20 @@ func (s *Server) sparTick() {
 	}
 }
 
+// rise stands up the players of a run whose time down is over, and stops
+// waiting for those who got up to say where they are once their safe
+// time is over.
+func (s *Server) rise(r *run) {
+	for _, p := range r.players {
+		if p.down && p.upAt <= s.now {
+			s.getUp(p)
+		}
+		if p.settling && s.now >= p.safeUntil {
+			p.settling = false
+		}
+	}
+}
+
 // closeRun ends a run whose end screen has shown long enough: the players
 // still on it are back in the grounds, whole, outside the run.
 func (s *Server) closeRun() {
@@ -467,12 +500,13 @@ func (s *Server) closeRun() {
 // moment. A player who is down, or safe after getting up, is not hurt. It
 // says whether the player was hurt.
 func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
-	if !s.sparring(p) || p.down || at < p.safeUntil || harm <= 0 {
+	r := s.runOf(p)
+	if r == nil || p.down || at < p.safeUntil || harm <= 0 {
 		return false
 	}
 	harm = min(s.armoured(p, harm), p.health) // #323
 	p.health -= harm
-	s.tellIn(proto.Grounds, nil, proto.PlayerHurt{Who: p.number, By: by.id, Harm: harm, Health: p.health, At: at})
+	s.tellIn(r.in, nil, proto.PlayerHurt{Who: p.number, By: by.id, Harm: harm, Health: p.health, At: at})
 	if p.health == 0 {
 		s.knockDown(p, at)
 	}
@@ -483,10 +517,10 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 // run is down now, they all get up together, downTime after this one, and
 // the creatures wait calmTime after that.
 func (s *Server) knockDown(p *player, at float64) {
-	r := s.spar
+	r := s.runOf(p)
 	p.down, p.downAt, p.upAt = true, at, at+downTime
 	s.dropBlows(p)
-	s.tellIn(proto.Grounds, nil, proto.Downed{Who: p.number, At: at, UpAt: p.upAt})
+	s.tellIn(r.in, nil, proto.Downed{Who: p.number, At: at, UpAt: p.upAt})
 	s.allDown(r)
 }
 
@@ -503,29 +537,36 @@ func (s *Server) allDown(r *run) {
 	for _, o := range r.players {
 		if o.upAt != upAt {
 			o.upAt = upAt
-			s.tellIn(proto.Grounds, nil, proto.Downed{Who: o.number, At: o.downAt, UpAt: o.upAt})
+			s.tellIn(r.in, nil, proto.Downed{Who: o.number, At: o.downAt, UpAt: o.upAt})
 		}
 	}
 	r.calm = upAt + calmTime
 }
 
 // getUp stands a downed player up on the edge of the ring, at the point of
-// it nearest to where they fell, facing the middle. The server
-// moves them; their game moves its own body when it hears Up.
+// it nearest to where they fell, facing the middle; in a dungeon, at the
+// way into the room whose foes are out (#324). The server moves them;
+// their game moves its own body when it hears Up.
 func (s *Server) getUp(p *player) {
-	dx, dz := p.pos[0]-proto.SparX, p.pos[2]-proto.SparZ
-	d := math.Hypot(dx, dz)
-	if d < 1e-9 {
-		// Fallen in the very middle: up on the side players arrive from.
-		dx, dz, d = 0, -1, 1
+	in := proto.Grounds
+	if r := s.runOf(p); r != nil && r.delve != nil {
+		in = r.in
+		p.pos, p.yaw = r.delve.lay.Rooms[r.delve.room].Entry, r.delve.lay.StartYaw
+	} else {
+		dx, dz := p.pos[0]-proto.SparX, p.pos[2]-proto.SparZ
+		d := math.Hypot(dx, dz)
+		if d < 1e-9 {
+			// Fallen in the very middle: up on the side players arrive from.
+			dx, dz, d = 0, -1, 1
+		}
+		p.pos = [3]float64{proto.SparX + dx/d*sparRing, groundsFloor, proto.SparZ + dz/d*sparRing}
+		p.yaw = math.Atan2(-dz, -dx) // towards the middle, and the creatures (design, #177)
 	}
-	p.pos = [3]float64{proto.SparX + dx/d*sparRing, groundsFloor, proto.SparZ + dz/d*sparRing}
-	p.yaw = math.Atan2(-dz, -dx) // towards the middle, and the creatures (design, #177)
 	p.prev = p.pos
 	p.down, p.health = false, upHealth
 	p.safeUntil = p.upAt + safeTime
 	p.settling = true
-	s.tellIn(proto.Grounds, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
+	s.tellIn(in, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
 }
 
 // heed says whether the server takes a player's Moved. A player who is
@@ -533,7 +574,7 @@ func (s *Server) getUp(p *player) {
 // their game says it is there too: a Moved sent before the game heard Up
 // would put them back where they fell.
 func (s *Server) heed(p *player, pos [3]float64) bool {
-	if !s.sparring(p) {
+	if !s.inRun(p) {
 		return true
 	}
 	if p.down {

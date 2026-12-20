@@ -39,11 +39,12 @@ func (p *player) toldProgress(xp int, f progress.Family) {
 
 // mayPick says whether a keeper may change their weapon, perks and
 // mastery now: outside a fight (#321, #322 item 5). A fight is a Sparring
-// run, being down, or a blow under way. Holding the weapon out is not one:
-// the training grounds keep keepers in fighting mode, and the Game Guide
-// picks a weapon there. Dungeons (#324) add their own rule here.
+// run, a dungeon run (#324: weapons are fixed inside a dungeon), being
+// down, or a blow under way. Holding the weapon out is not one: the
+// training grounds keep keepers in fighting mode, and the Game Guide
+// picks a weapon there.
 func (s *Server) mayPick(p *player) bool {
-	return !p.down && len(p.blows) == 0 && !s.sparring(p)
+	return !p.down && len(p.blows) == 0 && !s.inRun(p)
 }
 
 // pickPerk keeps a PickPerk when it may be kept, and tells the keeper

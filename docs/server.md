@@ -59,7 +59,10 @@ It also adds the starter weapon families (#321): `SetWeapon` and
 on `Strike`, and `Shot`, `ShotEnded`, `Spot` and `Mended` for arrows and
 bolts, placed circles and healing. And it adds each keeper's gear (#323):
 `Gear` and `Found` from the server, and `Equip`, `Craft`,
-`UpgradePiece`, `Forge`, `BreakDown` and `Gild` from the game.
+`UpgradePiece`, `Forge`, `BreakDown` and `Gild` from the game. And it
+adds dungeon runs (#324): `DungeonAct` from the game, and
+`DungeonState`, `DungeonNote`, `DungeonHaul`, `Deeds` and `Prop` from the
+server.
 Protocol 11 added `SetBar` and `Bar` (#311): the server
 keeps each player's 8-slot build bar and tells it when they join.
 Protocol 10 added `DeleteBlueprint`: an empty workshop no
@@ -187,14 +190,21 @@ The world is one file, `world.emberkeep`, in the server's folder.
   Blocks), each player's build bar, and each keeper's Season 1 progress:
   keeper and weapon levels, XP, perks and mastery (#322), and each
   keeper's gear: what they wear, their backpack, materials, ember
-  essence, fragments and embers (#323). The file is form 7. This server
-  reads forms 1 to 7. A world saved before form 6 loads with every keeper
-  at level 1, and one saved before form 7 with every keeper in the
-  starting gear. An older server cannot read a newer form, so do
+  essence, fragments and embers (#323), and the dungeons each keeper has
+  cleared and the challenges they have done (#324). The file is form 8.
+  This server reads forms 1 to 8. A world saved before form 6 loads with
+  every keeper at level 1, one saved before form 7 with every keeper in
+  the starting gear, and one saved before form 8 with no dungeon
+  cleared. An older server cannot read a newer form, so do
   not go back to one with a world that was saved by this version.
 - **To back up:** copy `world.emberkeep` anywhere, at any time.
 - **To go back:** stop the server, put a copy in place of
   `world.emberkeep`, and start it.
+
+Dungeon runs are never saved. Each run is a small world of its own, made
+when a keeper starts it and dropped when the last keeper leaves it.
+Several can go on at once. A keeper in a run when the server stops comes
+back on their land, where they left it.
 
 If `world.emberkeep` cannot be read, the server does not start, and does
 not make a new world over it. It names the `.bak` file to use.

@@ -27,7 +27,7 @@ import (
 
 // travel is where the game is in going to another world.
 type travel struct {
-	realm    int     // the world the player is in: proto.Land, proto.Grounds or proto.Workshop
+	realm    int     // the world the player is in: proto.Land, proto.Grounds, proto.Workshop or proto.Dungeon
 	menu     bool    // the hearth's menu is open
 	asked    float64 // seconds since the server was asked; 0 when it was not
 	going    int     // the world asked for, while asked is not 0
@@ -135,7 +135,7 @@ func (g *game) wait(dt float64) {
 // enters takes the server's word that the player is in another world. It
 // reports whether it was one.
 func (g *game) enters(e proto.Entered) bool {
-	if (e.World != proto.Land && e.World != proto.Grounds && e.World != proto.Workshop) || !finite(e.At[0], e.At[1], e.At[2], e.Yaw) ||
+	if (e.World != proto.Land && e.World != proto.Grounds && e.World != proto.Workshop && e.World != proto.Dungeon) || !finite(e.At[0], e.At[1], e.At[2], e.Yaw) ||
 		e.Chunks < 0 || e.Chunks > maxArriving {
 		return false
 	}
@@ -149,6 +149,7 @@ func (g *game) enters(e proto.Entered) bool {
 	g.trail.Clear()                               // so does the player's last blade ribbon
 	g.glows = impact.Glows{}                      // its flashes of light stay there too
 	g.target = target{}
+	g.dungeon, g.props = nil, nil // a run's state comes after Entered (#324)
 	if g.at.realm == proto.Grounds && e.World == proto.Land {
 		g.stats.backs++
 	}
@@ -170,8 +171,8 @@ func (g *game) enters(e proto.Entered) bool {
 	g.facing, g.turned, g.bodyAim = g.cam.Yaw, e.Yaw, e.Yaw
 	g.reported, g.reportedYaw = e.At, e.Yaw
 
-	if e.World == proto.Grounds && g.mode == building {
-		g.changeMode() // the grounds are for fighting
+	if (e.World == proto.Grounds || e.World == proto.Dungeon) && g.mode == building {
+		g.changeMode() // the grounds and dungeons are for fighting
 	}
 	if e.World == proto.Workshop {
 		if g.mode == fighting {
@@ -250,6 +251,8 @@ func (s *scene) drawTravel(g *game) {
 	case g.busy():
 		line := "Going to the training grounds"
 		switch {
+		case g.at.asked > 0 && g.at.going == proto.Dungeon || g.at.asked == 0 && g.at.realm == proto.Dungeon:
+			line = "Going to the dungeon"
 		case g.at.realm != proto.Land && g.at.asked > 0 || g.at.realm == proto.Land && g.at.arriving > 0:
 			line = "Going home"
 		case g.at.realm == proto.Workshop || g.at.going == proto.Workshop:

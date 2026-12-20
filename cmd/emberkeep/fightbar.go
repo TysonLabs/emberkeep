@@ -9,6 +9,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
 // The fighting bar is the action bar of fighting mode (action bar v2,
@@ -112,8 +113,9 @@ func (s *scene) drawFightBar(g *game) []ui.Rect {
 	row := fightRow(g.fight.Weapon())
 	boxes := ui.FightRow(len(row), k.W(), k.H())
 	still := g.settings.ReducedMotion
-	if g.spar == nil {
-		// The mode pill is hidden in Sparring (decided 16 December 2026).
+	if g.spar == nil && g.at.realm != proto.Dungeon {
+		// The mode pill is hidden in Sparring (decided 16 December 2026),
+		// and in a dungeon, where there is no building (#324).
 		s.drawModePill(g, boxes[0].Y-ui.FightPillRise)
 	}
 	left := rl.IsMouseButtonDown(rl.MouseButtonLeft)

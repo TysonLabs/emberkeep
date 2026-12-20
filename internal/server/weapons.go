@@ -39,6 +39,10 @@ func (s *Server) blocksOf(in int) *world.World {
 		return s.grounds
 	case workshopOwner(in) > 0:
 		return s.workshops[workshopOwner(in)]
+	case inDungeon(in):
+		if r := s.dungeonOf(in); r != nil {
+			return r.delve.w
+		}
 	}
 	return nil
 }
@@ -159,8 +163,8 @@ func (s *Server) place(p *player, b blow) {
 }
 
 // mayHurt says whether a player's skill may hurt a thing at a moment: the
-// dummy always, a creature of a sparring run only when the player is in
-// the run and the creature's spawn cue is over.
+// dummy always, a creature of a sparring run or a dungeon run only when
+// the player is in its run and the creature's spawn cue is over.
 func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
 	if t.in != p.in || t.hidden {
 		return false
@@ -168,7 +172,7 @@ func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
 	if t.kind == proto.Dummy {
 		return true
 	}
-	return s.sparring(p) && t.active(at)
+	return t.run != nil && t.run.has(p) && t.active(at)
 }
 
 // hurt takes harm from a thing for a player's skill, tells everyone, and
@@ -224,6 +228,7 @@ func (s *Server) flyShot(f *shot) bool {
 			to[i] = f.from[i] + f.dir[i]*f.gone
 		}
 		blockHit, blockAt, blocked := solidBetween(blocks, from, to)
+		s.shotProps(f, from, to) // a dungeon's panes and lanterns (#324)
 		var target *thing
 		targetAt := 2.0
 		for _, t := range s.things {

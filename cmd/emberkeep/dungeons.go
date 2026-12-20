@@ -1,0 +1,680 @@
+package main
+
+import (
+	"fmt"
+	"image/color"
+	"math"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
+	"github.com/TysonLabs/emberkeep/internal/flycam"
+	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+// Dungeon runs (#324): the Guide's Dungeons page, the banners of a run,
+// the clear screen and the leave question, and the props of a dungeon
+// drawn in the world. The server runs the run and says where it is
+// (DungeonState, DungeonNote, DungeonHaul, Prop); the game only shows it.
+// See "Dungeons" in docs/ui.md.
+
+// delving is the dungeon run the player is in.
+type delving struct {
+	run          int
+	id           string
+	phase        int
+	room, rooms  int
+	banners      []dungeonBanner // showing, then waiting their turn
+	haul         proto.DungeonHaul
+	hauled       bool
+	clearAt      float64  // when the clear screen opened, in this game's seconds
+	body         sparring // going down and getting up, as in Sparring
+	lockedBefore bool     // the door's words have shown in this run
+}
+
+// The banners of a run.
+type dungeonBannerKind int
+
+const (
+	dungeonStartBanner dungeonBannerKind = iota + 1 // the dungeon's name and line
+	dungeonLocked                                   // "Beat the enemies to open the door!", then only the lock
+	dungeonOpen                                     // "Door open!"
+	dungeonChest                                    // "A chest!"
+	dungeonChallenge                                // "Challenge done! <name>"
+	dungeonWonBanner                                // "Dungeon clear!"
+)
+
+// dungeonBanner is a banner and when it shows, in this game's seconds.
+type dungeonBanner struct {
+	kind      dungeonBannerKind
+	first     bool   // a locked door's words show
+	challenge string // the challenge done
+	at        float64
+}
+
+// bannerSpan is how long a banner shows, from its slide in to its fade.
+const bannerSpan = bannerIn + bannerHold + bannerOut
+
+// maxBanners is the most banners a run keeps waiting.
+const maxBanners = 4
+
+// dungeonTier gives the dungeons the game shows: the built-in ones, as
+// the server plays them.
+func dungeonTier() *dungeon.Tier { return dungeon.Built() }
+
+// dungeonHears takes a dungeon event. It reports whether it was one.
+func (g *game) dungeonHears(e proto.Event) bool {
+	switch e := e.(type) {
+	case proto.DungeonState:
+		g.dungeonState(e)
+	case proto.DungeonNote:
+		g.dungeonNote(e)
+	case proto.DungeonHaul:
+		if g.dungeon != nil {
+			g.dungeon.haul, g.dungeon.hauled = e, true
+		}
+	case proto.Deeds:
+		g.deeds = e.Deeds
+	case proto.Prop:
+		if e.Kind < int(dungeon.Pane) || e.Kind >= int(dungeon.PropKinds) || !finite(e.Pos[0], e.Pos[1], e.Pos[2], e.Yaw) ||
+			g.at.realm != proto.Dungeon {
+			return true
+		}
+		if g.props == nil {
+			g.props = map[int]proto.Prop{}
+		}
+		g.props[e.ID] = e
+	default:
+		return false
+	}
+	return true
+}
+
+// dungeonState takes where the run is.
+func (g *game) dungeonState(e proto.DungeonState) {
+	if e.Phase < proto.DungeonOff || e.Phase > proto.DungeonClear || !finite(e.From, e.Until) ||
+		e.Rooms < 0 || e.Rooms > dungeon.MaxRooms || e.Room < 0 || e.Room >= max(1, e.Rooms) {
+		return
+	}
+	if e.Phase == proto.DungeonOff || e.Run <= 0 {
+		g.dungeon = nil
+		return
+	}
+	d := g.dungeon
+	if d == nil || d.run != e.Run {
+		d = &delving{run: e.Run, id: e.Dungeon}
+		g.dungeon = d
+	}
+	from := g.sclock.local(e.From)
+	was := d.phase
+	d.phase, d.room, d.rooms = e.Phase, e.Room, e.Rooms
+	switch {
+	case e.Phase == proto.DungeonStart && was != proto.DungeonStart:
+		d.show(dungeonBanner{kind: dungeonStartBanner, at: from})
+	case e.Phase == proto.DungeonWon && was != proto.DungeonWon:
+		d.show(dungeonBanner{kind: dungeonWonBanner, at: from})
+	case e.Phase == proto.DungeonClear && was != proto.DungeonClear:
+		d.clearAt = g.now()
+		d.banners = nil
+		g.fight.PutAway()
+		if g.at.menu {
+			g.closeMenu()
+		}
+	}
+}
+
+// dungeonNote takes a note of the run: a banner.
+func (g *game) dungeonNote(e proto.DungeonNote) {
+	d := g.dungeon
+	if d == nil || !finite(e.At) {
+		return
+	}
+	at := g.sclock.local(e.At)
+	switch e.Note {
+	case proto.NoteLocked:
+		d.show(dungeonBanner{kind: dungeonLocked, first: e.First, at: at})
+	case proto.NoteOpen:
+		d.show(dungeonBanner{kind: dungeonOpen, at: at})
+	case proto.NoteChest:
+		d.show(dungeonBanner{kind: dungeonChest, at: at})
+	case proto.NoteChallenge:
+		if challengeName(e.Challenge) != "" {
+			d.show(dungeonBanner{kind: dungeonChallenge, challenge: e.Challenge, at: at})
+		}
+	}
+}
+
+// show puts a banner after those already showing or waiting. A locked
+// door's lock does not wait: it shows only while it is news.
+func (d *delving) show(b dungeonBanner) {
+	if n := len(d.banners); n > 0 {
+		last := d.banners[n-1]
+		if b.kind == dungeonLocked && last.kind == dungeonLocked {
+			return
+		}
+		b.at = max(b.at, last.at+bannerSpan)
+	}
+	if len(d.banners) < maxBanners {
+		d.banners = append(d.banners, b)
+	}
+}
+
+// pass drops the banners that have shown.
+func (d *delving) pass(now float64) {
+	keep := d.banners[:0]
+	for _, b := range d.banners {
+		if now < b.at+bannerSpan {
+			keep = append(keep, b)
+		}
+	}
+	d.banners = keep
+}
+
+// challengeName gives the name of a challenge of the built-in tiers, or
+// "".
+func challengeName(id string) string {
+	for _, t := range gameTiers {
+		for i := range t.Challenges {
+			if t.Challenges[i].ID == id {
+				return t.Challenges[i].Name
+			}
+		}
+	}
+	return ""
+}
+
+// clearing says the clear screen is open.
+func (g *game) clearing() bool { return g.dungeon != nil && g.dungeon.phase == proto.DungeonClear }
+
+// --- What the player does ---
+
+// dungeonWhy says why a dungeon cannot be started now, or "".
+func (g *game) dungeonWhy() string {
+	switch {
+	case g.at.realm == proto.Dungeon:
+		return "Not inside a dungeon!"
+	case g.spar != nil:
+		return "Not while fighting!"
+	}
+	return ""
+}
+
+// goDungeon asks the server to start a run of a dungeon. Home is where the
+// player leaves the land: tell the server where they stand now.
+func (g *game) goDungeon(id string) {
+	if g.busy() || g.dungeonWhy() != "" {
+		return
+	}
+	g.tellHere()
+	g.tell(proto.DungeonAct{Act: proto.DungeonGo, ID: id})
+	g.at.asked, g.at.going = 1e-9, proto.Dungeon
+	g.closeMenu()
+}
+
+// dungeonAgain asks for a new run of the same dungeon, from the clear
+// screen.
+func (g *game) dungeonAgain() {
+	if g.busy() || !g.clearing() {
+		return
+	}
+	g.tell(proto.DungeonAct{Act: proto.DungeonAgain})
+	g.at.asked, g.at.going = 1e-9, proto.Dungeon
+	g.settle()
+}
+
+// leaveDungeon asks to go home from the dungeon, to where the player left
+// the land.
+func (g *game) leaveDungeon() {
+	if g.busy() || g.at.realm != proto.Dungeon {
+		return
+	}
+	g.tell(proto.DungeonAct{Act: proto.DungeonLeave})
+	g.at.asked, g.at.going = 1e-9, proto.Land
+	g.closeMenu()
+}
+
+// tellHere tells the server where the player stands now.
+func (g *game) tellHere() {
+	aim := g.aimYaw()
+	g.tell(proto.Moved{Pos: g.player.Pos, Yaw: g.turned, Aim: aim})
+	g.reported, g.reportedYaw, g.reportedAim = g.player.Pos, g.turned, aim
+}
+
+// levelsWords gives the words of a level band.
+func levelsWords(l [2]int) string { return fmt.Sprintf("Best for levels %d–%d", l[0], l[1]) }
+
+// --- The Guide's Dungeons page ---
+
+const (
+	dungeonCardPad = 12
+	dungeonGoWide  = 104
+)
+
+// drawDungeonsPage draws the Dungeons page from y: the tier's title, a
+// card for each dungeon with its Go, and the end dungeon's card, locked
+// until each dungeon has been cleared once.
+func (s *scene) drawDungeonsPage(g *game, x, y, wide float32) {
+	k := s.hud
+	t := dungeonTier()
+	k.Label(x, y, t.Title, ui.Heading, ui.Display, ui.Gold)
+	y += float32(ui.Heading) + 8
+	why := g.dungeonWhy()
+	if why != "" {
+		k.Label(x, y, why, ui.Small, ui.Strong, ui.TextDim)
+		y += float32(ui.Small) + 10
+	}
+	textW := wide - 2*dungeonCardPad - dungeonGoWide - dungeonCardPad
+	measure := func(t string) float32 { return k.Measure(t, ui.Small, ui.Plain) }
+	for _, d := range t.Dungeons {
+		lines := ui.Wrap(d.Line, textW, measure)
+		h := float32(dungeonCardPad*2+ui.Body+6+ui.Small+4) + float32(len(lines))*(float32(ui.Small)+4)
+		r := ui.Rect{X: x, Y: y, W: wide, H: h}
+		k.Box(r, ui.PanelRaised, ui.Border, ui.BorderWidth)
+		nx := r.X + dungeonCardPad
+		k.Label(nx, r.Y+dungeonCardPad, d.Name, ui.Body, ui.Strong, ui.Gold)
+		if g.deeds.HasCleared(d.ID) {
+			// Cleared once: a gold star after the name.
+			cx := nx + k.Measure(d.Name, ui.Body, ui.Strong) + 14
+			drawStar(k.Scale(), cx, r.Y+dungeonCardPad+float32(ui.Body)/2, 8, ui.Gold)
+		}
+		ly := r.Y + dungeonCardPad + float32(ui.Body) + 6
+		for _, line := range lines {
+			k.Label(nx, ly, line, ui.Small, ui.Plain, ui.Text)
+			ly += float32(ui.Small) + 4
+		}
+		k.Label(nx, ly, levelsWords(d.Levels), ui.Small, ui.Strong, ui.TextDim)
+		play := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconPlay, ink) }
+		goAt := ui.Rect{X: r.X + r.W - dungeonCardPad - dungeonGoWide, Y: r.Y + (h-ui.ButtonHeight)/2, W: dungeonGoWide, H: ui.ButtonHeight}
+		if k.ButtonArt(goAt, "Go", ui.Heading, ui.Primary, why == "" && !g.busy(), 20, play) {
+			g.goDungeon(d.ID)
+		}
+		y += h + 8
+	}
+	// The end dungeon: #325 builds it.
+	end := t.End
+	open := t.EndOpen(g.deeds)
+	h := float32(dungeonCardPad*2 + ui.Body + 6 + ui.Small)
+	r := ui.Rect{X: x, Y: y, W: wide, H: h}
+	k.Box(r, ui.Well, ui.Border, ui.BorderWidth)
+	nx := r.X + dungeonCardPad
+	if !open {
+		k.Icon(nx, r.Y+(h-24)/2, 24, ui.IconLock, ui.TextDim)
+		nx += 24 + 10
+		k.Label(nx, r.Y+dungeonCardPad, end.Name, ui.Body, ui.Strong, ui.TextDim)
+		k.Label(nx, r.Y+dungeonCardPad+float32(ui.Body)+6, end.Locked, ui.Small, ui.Strong, ui.Text)
+		return
+	}
+	k.Label(nx, r.Y+dungeonCardPad, end.Name, ui.Body, ui.Strong, ui.Gold)
+	k.Label(nx, r.Y+dungeonCardPad+float32(ui.Body)+6, levelsWords(end.Levels), ui.Small, ui.Strong, ui.TextDim)
+	goAt := ui.Rect{X: r.X + r.W - dungeonCardPad - 2*dungeonGoWide, Y: r.Y + (h-ui.ButtonHeight)/2, W: 2 * dungeonGoWide, H: ui.ButtonHeight}
+	k.Button(goAt, "Coming soon", ui.Quiet, false)
+}
+
+// --- Over the world ---
+
+// drawDungeonOver draws what a run shows over the world: the marks over
+// friends who are down, the banner showing and "Up you get!".
+func (s *scene) drawDungeonOver(g *game, cam *flycam.Camera) {
+	d := g.dungeon
+	if d == nil {
+		return
+	}
+	now, still := g.now(), g.settings.ReducedMotion
+	d.pass(now)
+	if cam != nil {
+		s.drawFallen(g, cam)
+	}
+	for _, b := range d.banners {
+		if now >= b.at {
+			s.drawDungeonBanner(g, b, now, still)
+			break
+		}
+	}
+	if d.body.wasDowned {
+		s.drawUpYouGet(upLook(now, d.body.downAt, d.body.upAt))
+	}
+}
+
+// drawDungeonBanner draws a banner of a run at the top of the screen.
+func (s *scene) drawDungeonBanner(g *game, b dungeonBanner, now float64, still bool) {
+	alpha, above := bannerLook(now-b.at, still)
+	if alpha <= 0 {
+		return
+	}
+	k := s.hud
+	var (
+		title, line string
+		ink         = ui.Cream
+		icon        func(x, y float32, c color.RGBA)
+	)
+	iconOf := func(i ui.Icon) func(x, y float32, c color.RGBA) {
+		return func(x, y float32, c color.RGBA) { k.Icon(x, y, 40, i, c) }
+	}
+	switch b.kind {
+	case dungeonStartBanner:
+		if d := dungeonTier().Find(g.dungeon.id); d != nil {
+			title, line, ink = d.Name, d.Line, ui.Gold
+		}
+	case dungeonLocked:
+		icon = iconOf(ui.IconLock)
+		if b.first {
+			title = "Beat the enemies to open the door!"
+		}
+	case dungeonOpen:
+		title, icon = "Door open!", iconOf(ui.IconDoor)
+	case dungeonChest:
+		title = "A chest!"
+		icon = func(x, y float32, c color.RGBA) { drawChestIcon(k.Scale(), x, y, 40, c) }
+	case dungeonChallenge:
+		title, icon, ink = "Challenge done! "+challengeName(b.challenge), iconOf(ui.IconFlag), ui.Gold
+	case dungeonWonBanner:
+		title, ink = "Dungeon clear!", ui.Gold
+		icon = func(x, y float32, c color.RGBA) { drawStar(k.Scale(), x+20, y+20, 18, c) }
+	}
+	size := bannerTitle
+	if line != "" || k.Measure(title, size, ui.Display) > k.W()-200 {
+		size = ui.Title
+	}
+	tw := k.Measure(title, size, ui.Display)
+	lw := k.Measure(line, ui.Body, ui.Strong)
+	icons := 0
+	if icon != nil {
+		icons = 1
+	}
+	w := max(bannerWidth(icons, tw, 0), lw+48)
+	if title == "" {
+		w = 2*12 + 40 // the lock alone
+	}
+	h := float32(bannerTall)
+	if line != "" {
+		h += float32(ui.Body) + 8
+	}
+	r := ui.Rect{X: (k.W() - w) / 2, Y: bannerTop - above, W: w, H: h}
+	if _, y := frame0(k.W(), k.H()); y < 0 {
+		r.Y += y // a short window: keep the banner near the top
+	}
+	k.Box(r, fadedBy(ui.Panel, alpha), fadedBy(ui.Border, alpha), ui.BorderWidth)
+	x := r.X + 24
+	if title == "" {
+		x = r.X + 12
+	}
+	if icon != nil {
+		icon(x, r.Y+(bannerTall-40)/2, fadedBy(ui.Gold, alpha))
+		x += 40 + 16
+	}
+	if title == "" {
+		return
+	}
+	if line != "" {
+		x = r.X + (r.W-tw)/2
+	}
+	k.Label(x, r.Y+(bannerTall-float32(size))/2, title, size, ui.Display, fadedBy(ink, alpha))
+	if line != "" {
+		k.Label(r.X+(r.W-lw)/2, r.Y+bannerTall-8, line, ui.Body, ui.Strong, fadedBy(ui.Text, alpha))
+	}
+}
+
+// drawChestIcon draws a chest, d across, in design units: a box with a
+// lid and a gold clasp.
+func drawChestIcon(scale, x, y, d float32, c color.RGBA) {
+	r := func(fx, fy, fw, fh float32, ink color.RGBA) {
+		rl.DrawRectangleRec(rl.NewRectangle((x+fx*d)*scale, (y+fy*d)*scale, fw*d*scale, fh*d*scale), ink)
+	}
+	wood := color.RGBA{0x8A, 0x5A, 0x32, c.A}
+	r(0.08, 0.3, 0.84, 0.62, wood)
+	r(0.08, 0.2, 0.84, 0.16, color.RGBA{0xA8, 0x70, 0x40, c.A})
+	r(0.08, 0.42, 0.84, 0.06, c)
+	r(0.42, 0.36, 0.16, 0.2, c)
+}
+
+// --- The clear screen ---
+
+// toastXP is a clear screen row of XP: a star.
+const toastXP toastKind = 100
+
+const (
+	clearWide = 520
+	clearRow  = 34
+)
+
+// clearRows gives the clear screen's rows: XP, Ember Essence, each
+// material, then each piece of gear, in the copy's order.
+func clearRows(t *gear.Tuning, h proto.DungeonHaul) (out []toast) {
+	out = append(out, toast{kind: toastXP, words: fmt.Sprintf("+%d XP", h.XP)})
+	out = append(out, toast{kind: toastEssence, words: fmt.Sprintf("+%d Ember Essence", h.Found.Essence)})
+	for _, m := range t.Materials {
+		if n := h.Found.Materials[m.ID]; n > 0 {
+			out = append(out, toast{kind: toastMaterial, words: fmt.Sprintf("+%d %s", n, m.Name)})
+		}
+	}
+	for _, p := range h.Found.Pieces {
+		out = append(out, toast{kind: toastPiece, words: "", piece: p})
+	}
+	if h.Found.Fragments > 0 {
+		out = append(out, toast{kind: toastFragment, words: fragments(h.Found.Fragments)})
+	}
+	return out
+}
+
+// drawDungeonClear draws "Dungeon clear!" over a scrim: what the run gave,
+// then Again and Leave.
+func (s *scene) drawDungeonClear(g *game) {
+	k := s.hud
+	d := g.dungeon
+	k.Fill(ui.Scrim)
+	t := gear.Built()
+	rows := clearRows(t, d.haul)
+	fits := max(3, int((k.H()-260)/clearRow))
+	more := 0
+	if len(rows) > fits {
+		more = len(rows) - (fits - 1)
+		rows = rows[:fits-1]
+	}
+	shown := len(rows)
+	if more > 0 {
+		shown++
+	}
+	h := float32(40+40+24) + float32(shown)*clearRow + 24 + ui.ButtonHeight + 32
+	r := ui.Rect{X: (k.W() - clearWide) / 2, Y: (k.H() - h) / 2, W: clearWide, H: h}
+	k.Panel(r)
+	s.title(r.X+r.W/2, r.Y+40, "Dungeon clear!")
+	if dd := dungeonTier().Find(d.id); dd != nil {
+		k.Label(r.X+(r.W-k.Measure(dd.Name, ui.Body, ui.Strong))/2, r.Y+68, dd.Name, ui.Body, ui.Strong, ui.TextDim)
+	}
+	y := r.Y + 104
+	x := r.X + 72
+	for _, row := range rows {
+		s.drawClearIcon(row.kind, x, y+(clearRow-24)/2-4, 24)
+		if row.kind == toastPiece {
+			s.drawNamed(x+36, y+(clearRow-float32(ui.Heading))/2-4, "", t, row.piece, ui.Heading, ui.Strong)
+		} else {
+			k.Label(x+36, y+(clearRow-float32(ui.Heading))/2-4, row.words, ui.Heading, ui.Strong, ui.Text)
+		}
+		y += clearRow
+	}
+	if more > 0 {
+		k.Label(x+36, y+(clearRow-float32(ui.Body))/2-4, fmt.Sprintf("+%d more", more), ui.Body, ui.Strong, ui.TextDim)
+		y += clearRow
+	}
+	by := r.Y + r.H - 32 - ui.ButtonHeight
+	bw := float32(200)
+	again := ui.Rect{X: r.X + r.W/2 - bw - 12, Y: by, W: bw, H: ui.ButtonHeight}
+	leave := ui.Rect{X: r.X + r.W/2 + 12, Y: by, W: bw, H: ui.ButtonHeight}
+	loop := func(box ui.Rect, ink color.RGBA) { drawLoop(k.Scale(), box, ink) }
+	home := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconHome, ink) }
+	if k.ButtonArt(again, "Again", ui.Heading, ui.Primary, !g.busy(), 22, loop) {
+		g.dungeonAgain()
+	}
+	if k.ButtonArt(leave, "Leave", ui.Heading, ui.Quiet, !g.busy(), 22, home) {
+		g.leaveDungeon()
+	}
+}
+
+// drawClearIcon draws a row's icon on the clear screen: XP's star, or the
+// loot's own.
+func (s *scene) drawClearIcon(kind toastKind, x, y, side float32) {
+	if kind == toastXP {
+		drawStar(s.hud.Scale(), x+side/2, y+side/2, side/2, ui.Gold)
+		return
+	}
+	s.drawLootIcon(kind, x, y, side, 1)
+}
+
+// drawLoop draws a loop arrow in a box: a ring open at the top right,
+// with its head.
+func drawLoop(scale float32, box ui.Rect, c color.RGBA) {
+	cx, cy := (box.X+box.W/2)*scale, (box.Y+box.H/2)*scale
+	outer := box.W / 2 * scale
+	rl.DrawRing(rl.NewVector2(cx, cy), outer*0.62, outer, 20, 320, 24, c)
+	tip := rl.NewVector2(cx+outer*0.2, cy-outer*1.05)
+	a := rl.NewVector2(cx+outer*0.2, cy-outer*0.25)
+	b := rl.NewVector2(cx+outer*0.85, cy-outer*0.65)
+	rl.DrawTriangle(tip, a, b, c)
+	rl.DrawTriangle(tip, b, a, c)
+}
+
+// --- Props in the world ---
+
+// The props' colours. A glowcap and a lit lantern are drawn unlit, so
+// they glow in the dim; glass is pale and see-through.
+var (
+	glassInk   = color.RGBA{0xCF, 0xEE, 0xF2, 0x55}
+	frameInk   = color.RGBA{0x6E, 0x55, 0x3A, 0xFF}
+	brokenInk  = color.RGBA{0xCF, 0xEE, 0xF2, 0x99}
+	lanternInk = color.RGBA{0x3A, 0x33, 0x2C, 0xFF}
+	litInk     = color.RGBA{0xFF, 0xD2, 0x7A, 0xFF}
+	unlitInk   = color.RGBA{0x55, 0x4E, 0x46, 0xFF}
+	stemInk    = color.RGBA{0xE8, 0xE0, 0xC8, 0xFF}
+	capInk     = color.RGBA{0x7C, 0xF0, 0xD8, 0xFF}
+	capGlow    = color.RGBA{0x7C, 0xF0, 0xD8, 0x30}
+	woodInk    = color.RGBA{0x8A, 0x5A, 0x32, 0xFF}
+	lidInk     = color.RGBA{0xA8, 0x70, 0x40, 0xFF}
+	claspInk   = color.RGBA{0xD9, 0xA4, 0x41, 0xFF}
+	leafInk    = color.RGBA{0x4C, 0x9A, 0x3C, 0xFF}
+)
+
+// flowerInks are the flowers' colours, picked by each flower's place.
+var flowerInks = []color.RGBA{
+	{0xF4, 0xA6, 0xC8, 0xFF}, {0xFF, 0xE0, 0x6A, 0xFF}, {0xB8, 0x9C, 0xF0, 0xFF}, {0xFF, 0xFF, 0xFF, 0xFF},
+}
+
+// drawProps draws a dungeon's props in the 3D scene.
+func drawProps(props map[int]proto.Prop) {
+	v := func(x, y, z float64) rl.Vector3 { return rl.NewVector3(float32(x), float32(y), float32(z)) }
+	across := func(yaw float64) bool { return math.Abs(math.Sin(yaw)) > 0.7 } // its face looks along z
+	// Glass last, so what is behind it shows through.
+	for _, p := range props {
+		x, y, z := p.Pos[0], p.Pos[1], p.Pos[2]
+		switch dungeon.PropKind(p.Kind) {
+		case dungeon.Lantern:
+			ink := unlitInk
+			if p.State != 0 {
+				ink = litInk
+			}
+			rl.DrawCube(v(x, y+0.5, z), 0.28, 0.08, 0.28, lanternInk)
+			rl.DrawCube(v(x, y+0.28, z), 0.22, 0.36, 0.22, ink)
+			rl.DrawCube(v(x, y+0.06, z), 0.3, 0.08, 0.3, lanternInk)
+			if p.State != 0 {
+				rl.DrawSphere(v(x, y+0.28, z), 0.45, color.RGBA{0xFF, 0xD2, 0x7A, 0x30})
+			}
+		case dungeon.Glowcap:
+			tall := 0.35 + 0.15*math.Abs(math.Sin(float64(p.ID)))
+			rl.DrawCube(v(x, y+tall/2, z), 0.1, float32(tall), 0.1, stemInk)
+			rl.DrawCube(v(x, y+tall, z), 0.42, 0.14, 0.42, capInk)
+			rl.DrawSphere(v(x, y+tall, z), 0.5, capGlow)
+		case dungeon.Chest:
+			rl.DrawCube(v(x, y+0.3, z), 0.9, 0.6, 0.6, woodInk)
+			if p.State == 0 {
+				rl.DrawCube(v(x, y+0.66, z), 0.94, 0.14, 0.64, lidInk)
+			} else {
+				rl.DrawCube(v(x, y+0.95, z+0.3), 0.94, 0.6, 0.1, lidInk) // the lid is up
+			}
+			rl.DrawCube(v(x, y+0.45, z-0.31), 0.16, 0.2, 0.04, claspInk)
+		case dungeon.Flower:
+			ink := flowerInks[int(math.Abs(x*7+z*3))%len(flowerInks)]
+			rl.DrawCube(v(x, y+0.2, z), 0.05, 0.4, 0.05, leafInk)
+			rl.DrawCube(v(x, y+0.42, z), 0.2, 0.12, 0.2, ink)
+		}
+	}
+	for _, p := range props {
+		if dungeon.PropKind(p.Kind) != dungeon.Pane {
+			continue
+		}
+		x, y, z := p.Pos[0], p.Pos[1], p.Pos[2]
+		wide, tall := 2.6, 3.0
+		if across(p.Yaw) {
+			wide, tall = 1.6, 1.0 // a cold frame in a bed
+		}
+		sx, sz := 0.08, wide
+		if across(p.Yaw) {
+			sx, sz = wide, 0.08
+		}
+		if p.State != 0 {
+			// Broken: the frame, and a shard or two at its foot.
+			rl.DrawCubeWires(v(x, y+tall/2, z), float32(sx), float32(tall), float32(sz), frameInk)
+			rl.DrawCube(v(x+0.2, y+0.04, z+0.1), 0.3, 0.04, 0.2, brokenInk)
+			rl.DrawCube(v(x-0.3, y+0.04, z-0.2), 0.2, 0.04, 0.25, brokenInk)
+			continue
+		}
+		rl.DrawCube(v(x, y+tall/2, z), float32(sx), float32(tall), float32(sz), glassInk)
+		rl.DrawCubeWires(v(x, y+tall/2, z), float32(sx), float32(tall), float32(sz), frameInk)
+	}
+}
+
+// --- Pictures ---
+
+// dungeonScreen is the -dungeon-screen flag: the picture shows a screen of
+// a run, as the server's events would bring it.
+var dungeonScreen string
+
+// dungeonScreenList are the screens -dungeon-screen shows.
+var dungeonScreenList = []string{"start", "locked", "lock", "open", "chest", "challenge", "clear", "down", "fight"}
+
+const dungeonScreenNames = "start, locked (the door's words), lock (the lock alone), open, chest, challenge, clear, down or fight (the first room's enemies out)"
+
+// showDungeon puts the game in a screen of the run it is in, as the
+// server's events would, and holds the clock where the screen is settled.
+func showDungeon(g *game, name string) {
+	d := g.dungeon
+	if d == nil || name == "fight" {
+		return // fight: the picture waits for the enemies, on the game's own clock
+	}
+	const t0 = 100.0 // server seconds
+	clock := t0
+	g.wall = func() float64 { return clock }
+	g.sclock = serverClock{}
+	d.banners = nil
+	note := func(n proto.DungeonNote) {
+		n.At = t0
+		g.hear([]proto.Event{n})
+	}
+	state := func(phase int) {
+		g.hear([]proto.Event{proto.DungeonState{Run: d.run, Dungeon: d.id, Phase: phase, Room: 0, Rooms: max(1, d.rooms), From: t0}})
+	}
+	switch name {
+	case "start":
+		d.phase = proto.DungeonOff
+		state(proto.DungeonStart)
+	case "locked", "lock":
+		note(proto.DungeonNote{Note: proto.NoteLocked, First: name == "locked"})
+	case "open":
+		note(proto.DungeonNote{Note: proto.NoteOpen})
+	case "chest":
+		note(proto.DungeonNote{Note: proto.NoteChest})
+	case "challenge":
+		if dd := dungeonTier().Find(d.id); dd != nil {
+			note(proto.DungeonNote{Note: proto.NoteChallenge, Challenge: dd.Challenge})
+		}
+	case "clear":
+		g.hear([]proto.Event{proto.DungeonHaul{XP: 295, Found: gear.Found{
+			Essence: 14, Materials: map[string]int{"root_fibre": 3, "bright_sap": 1},
+			Pieces: []gear.Piece{{ID: 30, Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Melee, Armour: 4, Health: 2}},
+		}}})
+		state(proto.DungeonClear)
+	case "down":
+		g.hear([]proto.Event{proto.Downed{Who: me, At: t0, UpAt: t0 + 4}})
+	}
+	clock += 1 // the banner has slid in and holds
+}

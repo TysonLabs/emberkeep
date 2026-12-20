@@ -458,8 +458,8 @@ func (g *game) sparHurt(e proto.PlayerHurt) {
 		g.feel(impact.Creature) // the view shakes; the body does not hold
 		g.vitals.takeHarm(e.Harm, g.now()-at)
 	}
-	if g.spar != nil {
-		g.spar.streak = 0
+	if s := g.fightRun(); s != nil {
+		s.streak = 0
 	}
 }
 
@@ -469,7 +469,7 @@ func (g *game) sparDowned(e proto.Downed) {
 		return
 	}
 	at := g.sclock.local(e.At)
-	s := g.spar
+	s := g.fightRun()
 	if s == nil {
 		return
 	}
@@ -493,7 +493,7 @@ func (g *game) sparUp(e proto.Up) {
 		return
 	}
 	if e.Who != me {
-		if f := g.spar.fallenOf(e.Who); f != nil && !f.rising {
+		if f := g.fightRun().fallenOf(e.Who); f != nil && !f.rising {
 			f.up, f.rising = g.now(), true // the body gets up, then the entry goes
 		}
 		if o := g.others[e.Who]; o != nil {
@@ -504,7 +504,7 @@ func (g *game) sparUp(e proto.Up) {
 	g.standUp(e.Pos, e.Yaw)
 	g.vitals.health = max(0, min(e.Health, g.vitals.most))
 	g.vitals.loss.mend(g.vitals.health)
-	if s := g.spar; s != nil {
+	if s := g.fightRun(); s != nil {
 		s.downed = false
 		if s.wasDowned {
 			s.upAt = g.now() // an Up with no Downed before it shows no "Up you get!"
@@ -549,7 +549,7 @@ func (g *game) sparDodged(e proto.Dodged) {
 		return
 	}
 	at := g.sclock.local(e.At)
-	s := g.spar
+	s := g.fightRun()
 	if e.Who != me || s == nil {
 		return
 	}
@@ -565,7 +565,19 @@ func (g *game) sparDodged(e proto.Dodged) {
 }
 
 // downed says the player is down: the body does not move or strike.
-func (g *game) downed() bool { return g.spar != nil && g.spar.downed }
+func (g *game) downed() bool { s := g.fightRun(); return s != nil && s.downed }
+
+// fightRun gives the run the player fights in, for going down and getting
+// up: the Sparring run, or a dungeon run's (#324), which has no waves.
+func (g *game) fightRun() *sparring {
+	if g.spar != nil {
+		return g.spar
+	}
+	if g.dungeon != nil {
+		return &g.dungeon.body
+	}
+	return nil
+}
 
 // held gives the input the body takes: none, but the way it faces, while
 // the player is down. The body stays where it fell until the server puts
@@ -582,7 +594,7 @@ func (g *game) sparPass(dt float64) {
 	if !(dt > 0) {
 		return
 	}
-	s := g.spar
+	s := g.fightRun()
 	if s == nil {
 		return
 	}
@@ -966,12 +978,13 @@ func fallenMark(cam *flycam.Camera, p [3]float64) bool {
 // name (screens spec, section 4.6). The friend's own "Up you get!" is
 // theirs alone.
 func (s *scene) drawFallen(g *game, cam *flycam.Camera) {
-	if len(g.spar.fallen) == 0 {
+	run := g.fightRun()
+	if run == nil || len(run.fallen) == 0 {
 		return
 	}
 	k := s.hud
 	lens := sparLens(cam)
-	for who, f := range g.spar.fallen {
+	for who, f := range run.fallen {
 		o := g.others[who]
 		if o == nil || f.rising {
 			continue // the mark goes as soon as the friend is up

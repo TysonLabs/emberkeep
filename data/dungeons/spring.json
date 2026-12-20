@@ -1,0 +1,69 @@
+{
+  "$schema_version": 1,
+  "note": "The Spring solo dungeons (#324): rooms in order, joined by doors, and their enemies. Sproutlings and the Cinderhound stand in for the Spring enemies of #325. health and harm make every enemy of a dungeon stronger for its level band; a foe's own health makes one stronger still. loot is enemy, strong_enemy or boss (data/gear/gear.json). With shuffle, the middle rooms without a chest change places each run. flood_seconds is when the cellar's water goes down (Against the flood). The Elemental's Garden opens when each solo dungeon is cleared once; #325 builds it. Starting points to tune by playtest.",
+  "tier": "spring",
+  "title": "Spring Dungeons",
+  "dungeons": [
+    {
+      "id": "root_cellar",
+      "name": "Flooded Root Cellar",
+      "line": "Splash through a flooded old cellar tangled with roots!",
+      "levels": [1, 3],
+      "look": "cellar",
+      "challenge": "against_the_flood",
+      "flood_seconds": 240,
+      "health": 1.0,
+      "harm": 1.0,
+      "shuffle": true,
+      "rooms": [
+        {"width": 16, "depth": 14, "foes": [{"kind": "sproutling", "count": 2}]},
+        {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 3}]},
+        {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 2}, {"kind": "cinderhound", "count": 1}]},
+        {"width": 20, "depth": 18, "chest": true, "foes": [{"kind": "cinderhound", "count": 1, "health": 2.0, "loot": "boss"}, {"kind": "sproutling", "count": 2}]}
+      ]
+    },
+    {
+      "id": "glasshouse",
+      "name": "Overgrown Glasshouse",
+      "line": "A sunny glasshouse tangled with vines and blooming flowers.",
+      "levels": [3, 6],
+      "look": "glasshouse",
+      "challenge": "untouched_garden",
+      "health": 1.8,
+      "harm": 1.3,
+      "shuffle": true,
+      "rooms": [
+        {"width": 16, "depth": 14, "foes": [{"kind": "sproutling", "count": 3}]},
+        {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 2}, {"kind": "cinderhound", "count": 1}]},
+        {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 4}]},
+        {"width": 20, "depth": 16, "chest": true, "foes": [{"kind": "cinderhound", "count": 2}]},
+        {"width": 22, "depth": 18, "chest": true, "foes": [{"kind": "cinderhound", "count": 1, "health": 2.5, "loot": "boss"}, {"kind": "sproutling", "count": 3}]}
+      ]
+    },
+    {
+      "id": "old_tree_hollow",
+      "name": "Hollow Under the Old Tree",
+      "line": "A cosy, dim burrow under an old tree, lit by glowing mushrooms.",
+      "levels": [6, 9],
+      "look": "hollow",
+      "challenge": "lights_out",
+      "health": 2.8,
+      "harm": 1.6,
+      "shuffle": true,
+      "rooms": [
+        {"width": 16, "depth": 14, "foes": [{"kind": "sproutling", "count": 2}, {"kind": "cinderhound", "count": 1}]},
+        {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 4}]},
+        {"width": 18, "depth": 16, "foes": [{"kind": "cinderhound", "count": 2}, {"kind": "sproutling", "count": 1}]},
+        {"width": 20, "depth": 18, "chest": true, "foes": [{"kind": "cinderhound", "count": 1, "health": 1.5, "loot": "strong_enemy"}, {"kind": "cinderhound", "count": 1}, {"kind": "sproutling", "count": 2}]},
+        {"width": 22, "depth": 18, "chest": true, "foes": [{"kind": "cinderhound", "count": 1, "health": 2.5, "loot": "boss"}, {"kind": "cinderhound", "count": 2}]}
+      ]
+    }
+  ],
+  "end": {
+    "id": "elementals_garden",
+    "name": "Elemental's Garden",
+    "line": "A wild garden grown around a lost ember. The Nature Elemental is waiting!",
+    "levels": [9, 10],
+    "locked": "Clear each Spring dungeon once to open!"
+  }
+}

@@ -134,7 +134,10 @@ func compare(t *gear.Tuning, k gear.Kit, p gear.Piece, hand progress.Family) []c
 
 // gearWhy says why gear cannot be changed now, or "".
 func (g *game) gearWhy() string {
-	if g.spar != nil {
+	switch {
+	case g.at.realm == proto.Dungeon:
+		return "Not inside a dungeon!" // #324
+	case g.spar != nil:
 		return "Not while fighting!"
 	}
 	return ""

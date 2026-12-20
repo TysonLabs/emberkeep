@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -37,7 +38,9 @@ import (
 //	progress has (#322), then those bytes: the record that
 //	progress.Character.Append writes, with its own form, and (form 7)
 //	how many bytes their gear has (#323), then those bytes: the record
-//	that gear.Kit.Append writes, with its own form
+//	that gear.Kit.Append writes, with its own form, and (form 8) how
+//	many bytes their dungeon deeds have (#324), then those bytes: the
+//	record that dungeon.Deeds.Append writes, with its own form
 //	each chunk that is not all air: where it is, and its blocks as
 //	world.AppendChunk writes them
 //
@@ -48,12 +51,17 @@ const (
 	saveMagic = "EMBERKEEP-WORLD\n"
 	// saveForm is the form written. Form 1 has no blueprints, form 2 no
 	// workshop builds, form 3 no own blocks, form 4 no build bars and
-	// form 5 no Season 1 progress and form 6 no gear; all are still read.
+	// form 5 no Season 1 progress, form 6 no gear and form 7 no dungeon
+	// deeds; all are still read.
 	// A player read from a form without a bar has proto.DefaultBar, one
 	// without progress starts Season 1 new (progress.New), and one without
-	// gear has the starting kit (gear.Start). Since form 4 the chunks are
-	// in world's chunk form 2; world reads both.
-	saveForm = 7
+	// gear has the starting kit (gear.Start), and one without deeds has
+	// cleared nothing. Since form 4 the chunks are in world's chunk form
+	// 2; world reads both.
+	saveForm = 8
+	// maxSavedDeeds is the most bytes a player's deeds may take in a file:
+	// far more than full lists need.
+	maxSavedDeeds = 1 << 14
 	// maxSavedProgress is the most bytes a player's progress record may
 	// take in a file: far more than form 1 of the record needs.
 	maxSavedProgress = 1 << 16
@@ -80,7 +88,8 @@ type savedPlayer struct {
 	blocks     [world.CustomSlots]*myblock.Block
 	bar        [proto.BarSlots]proto.BarSlot
 	char       progress.Character
-	kit        gear.Kit // never changed once made, so shared
+	kit        gear.Kit      // never changed once made, so shared
+	deeds      dungeon.Deeds // the same
 }
 
 // Snapshot is a world at one moment, ready to be written. Taking it is
@@ -106,7 +115,7 @@ func (s *Server) Snapshot() *Snapshot {
 		if w := s.workshops[p.number]; w != nil {
 			room = build.TakeBlueprint(w, workshop.Chunk)
 		}
-		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, p.kit})
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char, p.kit, p.deeds})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendChunk(nil, c[0], c[1], c[2]))
@@ -202,6 +211,12 @@ func (n *Snapshot) writeForm(w io.Writer, form uint64) (int64, error) {
 			continue
 		}
 		record = p.kit.Append(nil)
+		num(uint64(len(record)))
+		b.Write(record)
+		if form < 8 {
+			continue
+		}
+		record = p.deeds.Append(nil)
 		num(uint64(len(record)))
 		b.Write(record)
 	}
@@ -378,6 +393,19 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 					failed = fmt.Errorf("player %d's gear: %v", p.number, err)
 				}
 				p.kit = k
+			}
+		}
+		if form >= 8 {
+			record := bytes(num(maxSavedDeeds))
+			if failed == nil {
+				d, rest, err := dungeon.ReadDeeds(record)
+				if err == nil && len(rest) > 0 {
+					err = fmt.Errorf("%d bytes after the record", len(rest))
+				}
+				if err != nil {
+					failed = fmt.Errorf("player %d's deeds: %v", p.number, err)
+				}
+				p.deeds = d
 			}
 		}
 		switch {

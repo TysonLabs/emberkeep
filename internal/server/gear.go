@@ -18,8 +18,8 @@ import (
 //
 // The hearth (Craft, UpgradePiece, Forge, BreakDown, Gild) works from
 // anywhere, as the Game Guide that opens it does, outside a fight. Equip
-// is refused in a fight too, and dungeons (#324) add their own rule to
-// mayPick.
+// is refused in a fight too, and every gear request inside a dungeon
+// (#324), with NotDungeon.
 
 // gearTuning gives the gear rules the server plays by.
 func (s *Server) gearTuning() *gear.Tuning {
@@ -107,7 +107,11 @@ func (s *Server) gearRequest(p *player, r proto.Request) {
 	default:
 		return
 	}
-	if !s.mayPick(p) {
+	switch {
+	case inDungeon(p.in):
+		p.toldGear(act, id, proto.NotDungeon) // #324
+		return
+	case !s.mayPick(p):
 		p.toldGear(act, id, proto.NotFighting)
 		return
 	}
@@ -137,12 +141,12 @@ func (s *Server) keepKit(p *player, kit gear.Kit) {
 }
 
 // refit works out a keeper's most health again after a change of gear or
-// of the weapon in hand. Outside a Sparring run a keeper is whole, so they
-// are whole at the new most, and told.
+// of the weapon in hand. Outside a Sparring or dungeon run a keeper is
+// whole, so they are whole at the new most, and told.
 func (s *Server) refit(p *player) {
 	most := p.most()
 	s.fit(p)
-	if p.most() != most && !s.sparring(p) {
+	if p.most() != most && !s.inRun(p) {
 		p.health = p.most()
 		p.out = append(p.out, p.vitals())
 	}
@@ -161,9 +165,9 @@ func (s *Server) holdFamily(p *player) {
 
 // loot gives one keeper the loot of a win of a source, for the weapon in
 // their hands, and tells them what they found and their gear. Loot is
-// personal: a win with several keepers calls it for each. Dungeon enemies,
-// chests and bosses (#324) and the end boss (#325) call it; Sparring does
-// not drop loot.
+// personal: a win with several keepers calls it for each. Dungeon enemies
+// and chests (dungeon.go, #324) and the end boss (#325) call it; Sparring
+// does not drop loot.
 func (s *Server) loot(p *player, from gear.Source) gear.Found {
 	kit, found := p.kit.Loot(s.gearTuning(), from, p.char.Hand, s.rand())
 	if found.Empty() {

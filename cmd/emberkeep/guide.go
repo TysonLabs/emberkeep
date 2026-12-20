@@ -42,7 +42,7 @@ var guideRows = [guideEntries]struct{ icon, name string }{
 	guideBlueprints: {"book", "Blueprints"},
 	guideMyBlocks:   {"hexagon", "My Blocks"},
 	guideCreatures:  {"friends", "Creature Workshop"},
-	guideDungeons:   {"skull", "Dungeons"},
+	guideDungeons:   {"door", "Dungeons"},
 }
 
 // guideText is what each entry says, under its name.
@@ -60,7 +60,7 @@ var guideText = [guideEntries]string{
 	guideMyBlocks:  "Paint your own blocks, then use Put on bar here or the Build Library (X).",
 	guideCreatures: "Make your own creatures: shape them, paint them and name them. Coming soon.",
 	guideIdeas:     "",
-	guideDungeons:  "Dungeons and other places away from your land will be here.",
+	guideDungeons:  "",
 }
 
 // guideIntro gives the words below an entry's title. In the workshop the
@@ -103,6 +103,8 @@ func (g *game) toggleGuide() {
 	g.menu.closing = false
 	g.fight.PutAway()
 	switch {
+	case g.at.realm == proto.Dungeon:
+		g.guide.entry = guideDungeons
 	case g.inRing():
 		g.guide.entry = guideSparring
 	case g.at.realm == proto.Grounds:
@@ -131,9 +133,10 @@ func (g *game) sparFromGuide() {
 // guideNote is the note at the right of an entry's row.
 func (g *game) guideNote(e guideEntry) string {
 	switch {
-	case e == guideDungeons, e == guideCreatures:
+	case e == guideCreatures:
 		return "Soon"
-	case e == guideLand && g.at.realm == proto.Land,
+	case e == guideDungeons && g.at.realm == proto.Dungeon,
+		e == guideLand && g.at.realm == proto.Land,
 		e == guideGrounds && g.at.realm == proto.Grounds,
 		e == guideWorkshop && g.at.realm == proto.Workshop,
 		e == guideSparring && g.inRing():
@@ -151,6 +154,9 @@ func (g *game) goTo(e guideEntry) (label string, to int, why string) {
 		if g.at.realm == proto.Land {
 			return "", -1, ""
 		}
+		if g.at.realm == proto.Dungeon {
+			return "Go home", proto.Land, "Not inside a dungeon!"
+		}
 		return "Go home", proto.Land, ""
 	case guideGrounds, guideSparring:
 		label, to = "Go to the training grounds", proto.Grounds
@@ -158,6 +164,10 @@ func (g *game) goTo(e guideEntry) (label string, to int, why string) {
 		label, to = "Go to your workshop", proto.Workshop
 	default:
 		return "", -1, ""
+	}
+	if g.at.realm == proto.Dungeon {
+		// A dungeon is left from the game menu, with a question (#324).
+		return label, to, "Not inside a dungeon!"
 	}
 	if g.at.realm == to {
 		// The page of where the player is has the way back.
@@ -264,11 +274,18 @@ func (s *scene) drawGuide(g *game) {
 		s.drawMyBlocks(g, x, y, wide)
 	case e == guideLand:
 		// The Hearth: craft, forge, gild and break gear down (#323).
-		if k.Button(ui.Rect{X: x, Y: y, W: min(wide, 360), H: ui.ButtonHeight}, "Hearth", ui.Primary, true) {
+		inside := g.at.realm == proto.Dungeon
+		if k.Button(ui.Rect{X: x, Y: y, W: min(wide, 360), H: ui.ButtonHeight}, "Hearth", ui.Primary, !inside) && !inside {
 			g.openHearth()
 		}
-		k.Label(x, y+ui.ButtonHeight+8, "Make and change your gear.", ui.Small, ui.Plain, ui.TextDim)
-	case e == guideDungeons, e == guideCreatures:
+		why := "Make and change your gear."
+		if inside {
+			why = "Not inside a dungeon!"
+		}
+		k.Label(x, y+ui.ButtonHeight+8, why, ui.Small, ui.Plain, ui.TextDim)
+	case e == guideDungeons:
+		s.drawDungeonsPage(g, x, y, wide)
+	case e == guideCreatures:
 		k.Label(x, y, "Coming later.", ui.Small, ui.Strong, ui.TextDim)
 	}
 	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), "Tab or Esc closes the Guide", ui.Small, ui.Plain, ui.TextDim)
@@ -288,7 +305,10 @@ var weaponChoices = []struct {
 
 // weaponWhy says why the weapon cannot be changed now, or "".
 func (g *game) weaponWhy() string {
-	if g.spar != nil {
+	switch {
+	case g.at.realm == proto.Dungeon:
+		return "Not inside a dungeon!"
+	case g.spar != nil:
 		return "Not while fighting!"
 	}
 	return ""

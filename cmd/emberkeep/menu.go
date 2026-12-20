@@ -22,7 +22,8 @@ const (
 	rowAchievements
 	rowChallenges
 	rowSettings
-	rowLeaveSpar // only during a Sparring run
+	rowLeaveSpar    // only during a Sparring run
+	rowLeaveDungeon // only in a dungeon (#324)
 	rowExit
 	menuRows
 )
@@ -39,29 +40,34 @@ var menuRow = [menuRows]struct {
 	rowChallenges:   {"Challenges", ui.IconFlag, true},
 	rowSettings:     {"Settings", ui.IconGear, true},
 	rowLeaveSpar:    {"Leave sparring", ui.IconHome, true},
+	rowLeaveDungeon: {"Leave the dungeon", ui.IconHome, true},
 	rowExit:         {"Save and Exit", ui.IconDoor, true},
 }
 
 // gameMenu is the state of the menu.
 type gameMenu struct {
-	open    bool
-	row     int  // the row the keys are on
-	keys    bool // the keys were used last, so the focus ring shows
-	asking  bool // the question "Save and Exit?" is open
-	leave   bool // in the question, the keys are on leaving, not on Stay
-	quit    bool // the player chose to leave: the game ends
-	unsaved bool // the world is not saved when the game ends
-	pane    int  // which pane shows: the hub or the Codex
-	codex   codexView
-	skills  skillsView
-	goals   goalsView
-	set     settingsView
-	gear    gearView
-	age     float64 // how far the menu has faded in, in seconds: menuFade when whole
+	open   bool
+	row    int  // the row the keys are on
+	keys   bool // the keys were used last, so the focus ring shows
+	asking bool // the question "Save and Exit?" is open
+	// askDungeon makes the question "Leave the dungeon?" (#324).
+	askDungeon bool
+	leave      bool // in the question, the keys are on leaving, not on Stay
+	quit       bool // the player chose to leave: the game ends
+	unsaved    bool // the world is not saved when the game ends
+	pane       int  // which pane shows: the hub or the Codex
+	codex      codexView
+	skills     skillsView
+	goals      goalsView
+	set        settingsView
+	gear       gearView
+	age        float64 // how far the menu has faded in, in seconds: menuFade when whole
 	// closing says the menu has closed and fades out: it is still drawn,
 	// but the keys and the pointer are the game's (see closeGameMenu).
 	closing bool
 	sparRow bool // "Leave sparring" showed when the menu closed, so it shows while it fades out
+	// dungeonRow is the same for "Leave the dungeon".
+	dungeonRow bool
 }
 
 // where says where the player plays, which says what leaving does.
@@ -95,7 +101,9 @@ func playingWhere(join string) where {
 // inMenu says whether a menu is open: the hearth's, the game's, a
 // Sparring screen or the Build Library. The player's body stays while one
 // is.
-func (g *game) inMenu() bool { return g.at.menu || g.menu.open || g.sparUI.open() || g.library.open }
+func (g *game) inMenu() bool {
+	return g.at.menu || g.menu.open || g.sparUI.open() || g.library.open || g.clearing()
+}
 
 // aimedSkill says a skill is aimed in fighting mode.
 func (g *game) aimedSkill() bool {
@@ -121,6 +129,8 @@ func (g *game) escape() {
 		g.menu.pane, g.menu.row = paneHub, rowChallenges
 	case g.menu.open && g.menu.pane == paneSettings:
 		g.menu.pane, g.menu.row = paneHub, rowSettings
+	case g.menu.asking && g.menu.askDungeon:
+		g.menu.asking, g.menu.askDungeon, g.menu.row = false, false, rowLeaveDungeon
 	case g.menu.asking:
 		g.menu.asking, g.menu.row = false, rowExit
 	case g.menu.open:
@@ -163,7 +173,8 @@ func (g *game) closeGameMenu() {
 	m := &g.menu
 	m.closing = !g.settings.ReducedMotion && m.age > 0
 	m.sparRow = g.spar != nil
-	m.open, m.asking = false, false
+	m.dungeonRow = g.at.realm == proto.Dungeon
+	m.open, m.asking, m.askDungeon = false, false, false
 	g.settle()
 }
 
@@ -227,13 +238,19 @@ func (g *game) press(k menuKeys) {
 // during a Sparring run.
 // While the menu fades out, the rows stay as they were when it closed.
 func (g *game) rowShown(row int) bool {
-	if row != rowLeaveSpar {
-		return true
+	switch row {
+	case rowLeaveSpar:
+		if g.menu.closing {
+			return g.menu.sparRow
+		}
+		return g.spar != nil
+	case rowLeaveDungeon:
+		if g.menu.closing {
+			return g.menu.dungeonRow
+		}
+		return g.at.realm == proto.Dungeon
 	}
-	if g.menu.closing {
-		return g.menu.sparRow
-	}
-	return g.spar != nil
+	return true
 }
 
 // shownRows counts the rows of the menu that show.
@@ -282,6 +299,8 @@ func (g *game) choose(row int) {
 	case rowLeaveSpar:
 		g.closeGameMenu() // first, so it fades out as it looked
 		g.sparLeave()     // no end screen
+	case rowLeaveDungeon:
+		g.menu.asking, g.menu.askDungeon, g.menu.leave = true, true, false // Stay has the keys
 	case rowExit:
 		g.menu.asking, g.menu.leave = true, false // Stay has the keys
 	}
@@ -290,6 +309,14 @@ func (g *game) choose(row int) {
 // answer answers "Save and Exit?": leave ends the game, as the window's
 // close button does, so the server saves as it always has.
 func (g *game) answer(leave bool) {
+	if g.menu.askDungeon {
+		g.menu.asking, g.menu.askDungeon, g.menu.row = false, false, rowLeaveDungeon
+		if leave {
+			g.closeGameMenu()
+			g.leaveDungeon()
+		}
+		return
+	}
 	if leave {
 		g.menu.quit = true
 		return
@@ -325,6 +352,8 @@ func (w where) about(realm int) string {
 		place = "Training grounds"
 	case proto.Workshop:
 		place = "Your workshop"
+	case proto.Dungeon:
+		place = "A dungeon"
 	}
 	if w == aloneNoSave {
 		place += " · Not saved"
@@ -428,14 +457,21 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 	a := ui.Rect{X: (k.W() - askWide) / 2, Y: (k.H() - askTall) / 2, W: askWide, H: askTall}
 	k.SolidFrame(a)
 	head, line := w.question()
+	leave, kind := w.exitLabel(), ui.Destructive
+	if m.askDungeon {
+		// Nothing is lost by leaving a dungeon: no danger colour.
+		head, line, leave, kind = "Leave the dungeon?", "You go home to where you left your land.", "Leave", ui.Quiet
+	}
 	k.Label(a.X+(askWide-k.Measure(head, ui.Dialog, ui.Display))/2, a.Y+32, head, ui.Dialog, ui.Display, ui.Gold)
 	k.Label(a.X+32, a.Y+78, line, ui.Body, ui.Plain, ui.Text)
-	k.Label(a.X+32, a.Y+104, "Are you sure?", ui.Body, ui.Plain, ui.Text)
+	if !m.askDungeon {
+		k.Label(a.X+32, a.Y+104, "Are you sure?", ui.Body, ui.Plain, ui.Text)
+	}
 	by := a.Y + 156
 	if k.Choice(ui.Rect{X: a.X + 32, Y: by, W: askButton, H: ui.ButtonHeight}, "Stay", ui.Primary, !m.leave) {
 		g.answer(false)
 	}
-	if k.Choice(ui.Rect{X: a.X + askWide - 32 - askButton, Y: by, W: askButton, H: ui.ButtonHeight}, w.exitLabel(), ui.Destructive, m.leave) {
+	if k.Choice(ui.Rect{X: a.X + askWide - 32 - askButton, Y: by, W: askButton, H: ui.ButtonHeight}, leave, kind, m.leave) {
 		g.answer(true)
 	}
 	s.drawHintRow([]menuHint{{key: "ESC", words: "Stay"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Move"}, {key: "Enter", words: "Choose"}})

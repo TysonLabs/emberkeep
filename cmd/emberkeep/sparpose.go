@@ -122,7 +122,7 @@ func downPose(p pose.Pose, share, sway float64) pose.Pose {
 // ownDown gives how far the player's own body is in the sit, and its
 // sway, now.
 func (g *game) ownDown() (share, sway float64) {
-	s := g.spar
+	s := g.fightRun()
 	if s == nil || !s.wasDowned {
 		return 0, 0
 	}
@@ -148,7 +148,7 @@ func (g *game) downDrop() float64 {
 // otherPose gives the pose of another player's body: the animator's, with
 // the sit over it while the server says they are down.
 func (g *game) otherPose(who int, p pose.Pose) pose.Pose {
-	f := g.spar.fallenOf(who)
+	f := g.fightRun().fallenOf(who)
 	if f == nil {
 		return p
 	}

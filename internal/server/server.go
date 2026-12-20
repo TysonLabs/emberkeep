@@ -20,6 +20,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/carve"
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
@@ -91,6 +92,9 @@ type player struct {
 	// kit is the keeper's gear (gear.go, #323). A Kit is never changed
 	// in place, so it is shared with snapshots.
 	kit gear.Kit
+	// deeds are the dungeons they have cleared and the challenges they
+	// have done (dungeon.go, #324). Never changed in place either.
+	deeds dungeon.Deeds
 	// extra is what their worn gear adds to their most health (gear.go).
 	extra int
 
@@ -157,6 +161,12 @@ type Server struct {
 	spar      *run // the sparring run of the grounds, or nil
 	runs      int  // how many runs have started: the number of the last
 	sparBonus bool // runs have the bonus wave
+
+	// dungeons are the dungeon runs going on (dungeon.go, #324), each in a
+	// world of its own. dungeonTier is the dungeons, nil for the built-in
+	// ones; tests set it.
+	dungeons    []*run
+	dungeonTier *dungeon.Tier
 }
 
 // Errors that Join gives.
@@ -292,6 +302,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	s.fit(p)
 	p.resetVitals()
 	p.toldGear(proto.ActNone, 0, proto.Kept)
+	p.out = append(p.out, proto.Deeds{Deeds: p.deeds})
 	p.out = append(p.out, p.vitals())
 	s.meet(p)
 	return p.number, nil
@@ -316,7 +327,8 @@ func (s *Server) Leave(who int) {
 	p.here, p.out, s.dirty = false, nil, true
 	p.fighting, p.blows = false, nil
 	s.dropOwn(p)
-	s.leaveRun(p) // after p.here: they are told nothing more
+	s.leaveRun(p)    // after p.here: they are told nothing more
+	s.quitDungeon(p) // and a dungeon run goes on without them, or ends
 	s.tell(p, proto.Gone{Who: who})
 	// A player always comes back on the land, where they stood on it.
 	was := p.in
@@ -358,7 +370,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	}
 	// Building is on the land and in the player's own workshop: in the
-	// grounds nothing may be edited.
+	// grounds and in a dungeon nothing may be edited.
 	w := s.world
 	building := p.in == proto.Land
 	may := func(x, y, z int) bool { return building && s.land.MayEdit(who, x, y, z) }
@@ -396,6 +408,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.Spar:
 		s.sparRequest(p, r.Act)
+		return 0
+	case proto.DungeonAct:
+		s.dungeonRequest(p, r)
 		return 0
 	case proto.Break:
 		if r.Size < 1 || r.Size > build.MaxSize {

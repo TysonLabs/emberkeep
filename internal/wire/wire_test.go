@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -140,6 +141,16 @@ func messages() []any {
 		proto.Carved{World: proto.Grounds},
 		proto.Healed{World: proto.Grounds, Blocks: [][3]int{{99, 7, 96}, {-1, 0, 2239}}},
 		proto.Healed{},
+		proto.DungeonAct{Act: proto.DungeonGo, ID: "root_cellar"},
+		proto.DungeonAct{Act: proto.DungeonLeave},
+		proto.DungeonState{Run: 3, Dungeon: "old_tree_hollow", Phase: proto.DungeonFight, Room: 2, Rooms: 5, From: 12.5},
+		proto.DungeonState{},
+		proto.DungeonNote{Note: proto.NoteLocked, First: true, At: 40.5},
+		proto.DungeonNote{Note: proto.NoteChallenge, Challenge: "untouched_garden", At: 99},
+		proto.DungeonHaul{XP: 215, Found: gear.Found{Essence: 14, Materials: map[string]int{"root_fibre": 3}}},
+		proto.Deeds{Deeds: dungeon.Deeds{Cleared: []string{"glasshouse", "root_cellar"}, Done: []string{"lights_out"}}},
+		proto.Deeds{},
+		proto.Prop{ID: 77, Kind: int(dungeon.Lantern), Pos: [3]float64{152.3, 19, 170.5}, Yaw: 3.14, State: 1},
 		Challenge{Version: proto.Version, Nonce: nonce, Exchange: exchange, Password: true},
 		Challenge{},
 		Join{Version: 2, Name: "Bob", Key: key, Sig: sig, Exchange: exchange, Proof: proof},
