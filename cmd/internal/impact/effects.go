@@ -268,10 +268,19 @@ func shaded(c rl.Color, share float64) rl.Color {
 	return rl.NewColor(f(c.R), f(c.G), f(c.B), c.A)
 }
 
-// textureOf puts a picture on the graphics card.
+// textureOf puts a picture on the graphics card. Its bytes go as they
+// are: straight alpha, as raylib draws it. (rl.NewImageFromImage reads
+// colours premultiplied, which made a white sprite's soft edge grey,
+// seen once the motes were drawn see-through, #355.)
 func textureOf(img *image.NRGBA) rl.Texture2D {
-	im := rl.NewImageFromImage(img)
-	t := rl.LoadTextureFromImage(im)
-	rl.UnloadImage(im)
-	return t
+	b := img.Bounds()
+	pix := img.Pix
+	if img.Stride != 4*b.Dx() || b.Min != (image.Point{}) {
+		pix = image.NewNRGBA(image.Rect(0, 0, b.Dx(), b.Dy())).Pix
+		for y := range b.Dy() {
+			copy(pix[y*4*b.Dx():(y+1)*4*b.Dx()], img.Pix[img.PixOffset(b.Min.X, b.Min.Y+y):])
+		}
+	}
+	im := rl.NewImage(pix, int32(b.Dx()), int32(b.Dy()), 1, rl.UncompressedR8g8b8a8)
+	return rl.LoadTextureFromImage(im) // the bytes are Go's: nothing to unload
 }

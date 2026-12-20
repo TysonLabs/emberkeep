@@ -94,6 +94,7 @@ func main() {
 	showTelegraph := flag.Bool("telegraph", false, "with a creature's attack (-model Cinderhound -motion attack): show its ground as the game's ember telegraph, filling over the attack's wind-up; with a player's effect (-vfx slam): lay a Cinderhound's Ember Lunge telegraph across the hit")
 	telegraphs := flag.String("telegraphs", "", "save a sheet of every designed ember telegraph from above, at 0%, 50%, 90%, 100% and in the fade, to this PNG file and exit; -ground picks the ground (sand if not given), -at times in ms")
 	vfxName := flag.String("vfx", "", "show an effect by the design's name, with the movement that makes it: "+effectNames())
+	vfxSheet := flag.String("vfx-sheet", "", "save a review sheet of every ability effect of abilities.json, each in third and first person at its clearest moment, to this PNG file and exit")
 	moveName := flag.String("move", "", "show a movement by the design's name: "+moveNames())
 	materialName := flag.String("material", "", "the ground, as -ground: sand, grass, stone, dirt, snow (no block yet), brick or planks")
 	seed := flag.Uint64("seed", 0, "with -effects or -vfx: the seed that scatters the debris; the same seed throws the same pieces")
@@ -189,6 +190,12 @@ func main() {
 	if has("hands") && has("item") {
 		fail(errors.New("-hands dresses the characters: -item shows an item on its own"))
 	}
+	if *vfxSheet != "" {
+		if err := checkVFXSheet(has); err != nil {
+			fail(err)
+		}
+		*vfxName, *snap = abilityShows[0].name, *vfxSheet // the window plays each in turn
+	}
 	if *snap != "" && (*out != "" || *list) {
 		fail(errors.New("-snap is for the window: it does not go with -out or -list"))
 	}
@@ -239,7 +246,8 @@ func main() {
 		fail(fmt.Errorf("-quality: %w", err))
 	}
 	impact.SetQuality(q)
-	r.fx = preview{on: *effects, reduced: *reduced, noshake: *noShake, block: block, seed: uint32(*seed), defeat: defeat, build: p.build}
+	impact.SetReducedMotion(*reduced) // the ability effects calm down too (#355)
+	r.fx = preview{on: *effects, reduced: *reduced, noshake: *noShake, block: block, seed: uint32(*seed), defeat: defeat, build: p.build, ability: p.ability}
 	if has("aim") {
 		if *out != "" {
 			fail(errors.New("-aim goes with the window, -snap and -frames-out, not with -out"))
@@ -353,7 +361,7 @@ func main() {
 		if err != nil {
 			fail(err)
 		}
-		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *feet, *tune, view, *overlay, onion, r.fx, r.telegraph, cam, export, windowExtras{span: span, check: *checkOut, compare: compare}); err != nil {
+		if err := show(*models, asked, *model, r.motion, *part, *item, *hold, sun, *snap, r.at, *pictures, *skeleton, *feet, *tune, view, *overlay, onion, r.fx, r.telegraph, cam, export, windowExtras{span: span, check: *checkOut, compare: compare, vfxSheet: *vfxSheet != ""}); err != nil {
 			fail(err)
 		}
 		return

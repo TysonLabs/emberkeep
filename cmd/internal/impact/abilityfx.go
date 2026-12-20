@@ -34,6 +34,9 @@ type Anchor struct {
 	Dir [3]float64
 	// Radius is the circle's radius, in blocks: the ability's own.
 	Radius float64
+	// Width is how wide the projectile is, in blocks: an Ember Wave's
+	// crescent spreads across it (#355).
+	Width float64
 	// Tip and Hand are the weapon's tip and the hand, when Sockets says
 	// the game knows them.
 	Tip, Hand [3]float64
@@ -85,6 +88,8 @@ type mote struct {
 	phase     float64 // where its flicker and sway start
 	turn      float64 // a glyph's or a sparkle's turn, in radians
 	spin      float64 // radians a second
+	key       AbilityKey
+	seed      uint32 // scatters what fires after it ends
 }
 
 // abilitySeed gives the seed of a run: the same for the same ability and
@@ -185,9 +190,19 @@ func (e *Effects) passAbilities(dt float64) {
 	caps := AbilityCapsOf(quality, reducedMotion)
 	// The motes move first, so those made now start where they are made.
 	keep := e.motes[:0]
+	type ending struct {
+		mote  mote
+		early float64 // how long ago in this pass it ended
+	}
+	var ended []ending
 	for _, m := range e.motes {
 		m.age += dt
 		if m.age >= m.life {
+			if len(m.em.followers) > 0 {
+				early := m.age - m.life
+				m.move(dt - early) // to where it ends
+				ended = append(ended, ending{mote: m, early: early})
+			}
 			continue
 		}
 		m.move(dt)
@@ -195,6 +210,9 @@ func (e *Effects) passAbilities(dt float64) {
 	}
 	clear(e.motes[len(keep):])
 	e.motes = keep
+	for _, end := range ended {
+		e.fireAfter(caps, end.mote, end.early)
+	}
 	e.passRibbons(dt)
 	e.trimAbilities(caps.Motes)
 	for _, k := range e.runKeys() {
@@ -233,6 +251,26 @@ func (e *Effects) passAbilities(dt float64) {
 			}
 		}
 		run.was, run.moved = run.now, true
+	}
+}
+
+// fireAfter makes the motes of the emitters that fire after a mote ends,
+// where it ended, scattered by its own seed, so the same mote gives the
+// same in every game.
+func (e *Effects) fireAfter(caps AbilityCaps, m mote, early float64) {
+	at := Anchor{At: m.pos, Dir: m.vel}
+	run := &abilityRun{key: m.key, now: at, was: at, r: rng{s: m.seed}}
+	for _, f := range m.em.followers {
+		n := int(math.Round(float64(f.count) * caps.RateShare))
+		for range n {
+			follower := e.makeMote(run, f, m.pos, m.pos, 1)
+			// Its parent ended part way through this pass, so it has already
+			// lived and moved for the rest, just like a loop mote made part way
+			// through a pass.
+			follower.age = math.Min(early, follower.life*0.99)
+			follower.move(follower.age)
+			e.addMote(caps, follower)
+		}
 	}
 }
 
@@ -431,12 +469,18 @@ func (e *Effects) makeMote(run *abilityRun, em *abilityEmitter, head, mid [3]flo
 	life := r.between(em.life[0], em.life[1])
 	phase := r.between(0, 2*math.Pi)
 	spin := r.between(-1, 1) * em.spin
+	across, lift := r.between(em.across[0], em.across[1]), r.between(em.lift[0], em.lift[1])
+	seed := uint32(r.next() * (1<<32 - 1))
 
 	start := head
 	switch em.attach {
 	case "projectile":
 		d := em.back[0] + (em.back[1]-em.back[0])*back
-		start = [3]float64{head[0] - dir[0]*d, head[1] - dir[1]*d, head[2] - dir[2]*d}
+		// Across its width, bowed back at its edges: a crescent.
+		d += em.bow * across * across
+		side := unit(cross(dir, [3]float64{0, 1, 0}), [3]float64{0, 0, 1})
+		w := across * a.Width / 2
+		start = [3]float64{head[0] - dir[0]*d + side[0]*w, head[1] - dir[1]*d, head[2] - dir[2]*d + side[2]*w}
 	case "socket":
 		if !a.Sockets {
 			start = a.At
@@ -464,6 +508,7 @@ func (e *Effects) makeMote(run *abilityRun, em *abilityEmitter, head, mid [3]flo
 		mid = a.At
 		start = [3]float64{a.At[0] + d*math.Cos(t), a.At[1], a.At[2] + d*math.Sin(t)}
 	}
+	start[1] += lift
 	if em.jitter > 0 {
 		j := unit([3]float64{jx, jy, jz}, [3]float64{0, 1, 0})
 		s := em.jitter * math.Cbrt(jl)
@@ -477,6 +522,8 @@ func (e *Effects) makeMote(run *abilityRun, em *abilityEmitter, head, mid [3]flo
 	switch em.aim {
 	case "up":
 		aim = [3]float64{0, 1, 0}
+	case "down":
+		aim = [3]float64{0, -1, 0}
 	case "facing":
 		aim = dir
 	case "back":
@@ -499,6 +546,8 @@ func (e *Effects) makeMote(run *abilityRun, em *abilityEmitter, head, mid [3]flo
 		phase: phase,
 		turn:  phase,
 		spin:  spin,
+		key:   run.key,
+		seed:  seed,
 	}
 	return m
 }

@@ -93,8 +93,10 @@ func (e *Effects) DrawAbilities(lens rl.Camera3D, f *Frames) {
 		}
 	})
 	rl.EndBlendMode()
-	// What adds its light.
-	beginGlow()
+	// The rest, see-through too, so cream and gold stay cream and gold
+	// over green grass (#355): added light turned them lime. Only the
+	// halos under them add light.
+	beginSeeThrough()
 	batch(sprites, func() {
 		for _, l := range looks {
 			switch l.Kind {

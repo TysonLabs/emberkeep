@@ -446,6 +446,7 @@ type game struct {
 	// draw is the Bow's draw under way (#341, draw.go), and drawnMS how
 	// long it was drawn, as the Strike that looses it is told.
 	draw    drawing
+	fulls   int           // full draws so far: each glints once (bow_draw, #355)
 	cast    *combat.Skill // the skill whose cast bar shows (#342)
 	drawnMS int
 	// levels is the +XP ticks and level-up banners (levels.go, #322).
@@ -2017,7 +2018,6 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.regrowNow = now
 		sc.popsNow = now
 		sc.ground = g.cover()
-		sc.volley = g.volleyNow()
 		sc.drawing = g.draw.on
 		sc.thrown = &g.thrown
 		sc.things = g.things
@@ -2031,6 +2031,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		glow.Shine(g.glows.Shown())
 		sc.arms = g.viewmodel(seen)
 		who := g.figure()
+		sc.volley = g.volleyNow(append(gardenRuns(sc.garden), g.drawRuns(sc.arms, who)...))
 		g.followTrails(float64(rl.GetFrameTime()), sc.arms, who)
 		sc.trails, sc.armsTrail = g.trails(sc.arms != nil || who == nil), nil
 		if sc.arms != nil {

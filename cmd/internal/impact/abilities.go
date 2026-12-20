@@ -126,9 +126,24 @@ type AbilityEmitterFile struct {
 	// BackBlocks starts each this far behind a projectile, least and
 	// most, so a trail starts behind its head. Left out, at its head.
 	BackBlocks []float64 `json:"back_blocks,omitempty"`
-	// Aim is the way each starts to move: up, out (away from the middle
-	// of the area or the place), back (against the projectile's way),
-	// facing (along it) or around (any way), within spread_degrees of it.
+	// AcrossShare spreads each across a projectile's width (#355), as
+	// shares of half of it, least and most: -1 is its left edge, 1 its
+	// right, so [-1, 1] fills it and [1, 1] keeps to its right edge.
+	// BowBlocks sweeps its edges back by this much, so it bows forward:
+	// a crescent. Left out, at its middle.
+	AcrossShare []float64 `json:"across_share,omitempty"`
+	BowBlocks   float64   `json:"bow_blocks,omitempty"`
+	// LiftBlocks starts each this far above (or below, under 0) where it
+	// would start, least and most (#355): arrows that fall from the sky.
+	LiftBlocks []float64 `json:"lift_blocks,omitempty"`
+	// After is, for an emitter that fires after another, which of the
+	// ability's emitters (from 1): it fires count of them where each of
+	// that one's ends (#355): a puff where each falling arrow lands.
+	After int `json:"after,omitempty"`
+	// Aim is the way each starts to move: up, down, out (away from the
+	// middle of the area or the place), back (against the projectile's
+	// way), facing (along it) or around (any way), within spread_degrees
+	// of it.
 	Aim           string     `json:"aim"`
 	SpreadDegrees float64    `json:"spread_degrees"`
 	SpeedBlocksS  [2]float64 `json:"speed_blocks_s"`
@@ -182,6 +197,7 @@ var AbilityNames = []string{
 	"ring_of_embers", // the Ember Censer's healing ring
 	"weak_glow",      // the Nature Elemental's gold glow while it is weak (#340)
 	"double_spark",   // the ×2 spark of a blow on its weak spot (#340)
+	"bow_draw",       // the glint at the Bow's nock at a full draw (#341)
 }
 
 // abilitySides gives whose each ability is. Every ability today is the
@@ -216,6 +232,7 @@ const (
 	whenCastEnd   = "cast_end"
 	whenHit       = "hit"
 	whenAlways    = "always"
+	whenAfter     = "after"
 )
 
 // ReadAbilities reads an abilities.json file. name is for messages.
@@ -282,7 +299,19 @@ func (f *AbilitiesFile) check() error {
 			say("abilities.%s has %d emitters: at most 16", name, len(a.Emitters))
 		}
 		for i := range a.Emitters {
-			problems = append(problems, a.Emitters[i].check(fmt.Sprintf("abilities.%s.emitters[%d]", name, i+1), side)...)
+			n := fmt.Sprintf("abilities.%s.emitters[%d]", name, i+1)
+			problems = append(problems, a.Emitters[i].check(n, side)...)
+			if a.Emitters[i].When != whenAfter {
+				continue
+			}
+			switch to := a.Emitters[i].After; {
+			case to < 1 || to > len(a.Emitters):
+				say("%s.after is %d: one of this ability's emitters, from 1 to %d", n, to, len(a.Emitters))
+			case to == i+1:
+				say("%s.after is itself", n)
+			case a.Emitters[to-1].When == whenAfter || a.Emitters[to-1].Kind == kindRibbon || a.Emitters[to-1].Kind == kindDecal:
+				say("%s.after is %d: an emitter of motes that is not itself after another", n, to)
+			}
 		}
 	}
 	if len(problems) > 0 {
@@ -358,6 +387,24 @@ func (e *AbilityEmitterFile) check(n string, side Side) []string {
 	default:
 		pair("back_blocks", [2]float64(e.BackBlocks), 0, 16)
 	}
+	pairOf := func(name string, v []float64, least, most float64) {
+		if v == nil {
+			return
+		}
+		if len(v) != 2 {
+			say("%s.%s has %d values: the least and the most", n, name, len(v))
+			return
+		}
+		pair(name, [2]float64(v), least, most)
+	}
+	if e.Attach == "projectile" {
+		pairOf("across_share", e.AcrossShare, -1, 1)
+		amount("bow_blocks", e.BowBlocks, 0, 8)
+	} else {
+		notHere("across_share", e.AcrossShare != nil, "only a projectile's emitter is spread across it")
+		notHere("bow_blocks", e.BowBlocks != 0, "only a projectile's emitter bows")
+	}
+	pairOf("lift_blocks", e.LiftBlocks, -16, 32)
 	switch e.When {
 	case whenLoop:
 		amount("rate_s", e.RateS, 0.1, 1000)
@@ -365,7 +412,7 @@ func (e *AbilityEmitterFile) check(n string, side Side) []string {
 	case whenAlways:
 		notHere("rate_s", e.RateS != 0, "always is one, as long as its area: it has no rate_s")
 		notHere("count", e.Count != 0, "always is one, as long as its area: it has no count")
-	case whenCastStart, whenCastEnd, whenHit:
+	case whenCastStart, whenCastEnd, whenHit, whenAfter:
 		if e.Count < 1 || e.Count > 500 {
 			say("%s.count is %d: from 1 to 500", n, e.Count)
 		}
@@ -374,7 +421,14 @@ func (e *AbilityEmitterFile) check(n string, side Side) []string {
 			say("%s.when is hit: only a projectile hits", n)
 		}
 	default:
-		say("%s.when is %q: loop, always, cast_start, cast_end or hit", n, e.When)
+		say("%s.when is %q: loop, always, cast_start, cast_end, hit or after", n, e.When)
+	}
+	if e.When == whenAfter {
+		if e.Attach != "projectile" {
+			say("%s: after starts where another's mote ends: attach projectile", n)
+		}
+	} else {
+		notHere("after", e.After != 0, "only an emitter that fires after another names it")
 	}
 	switch {
 	case e.Kind == kindDecal && (e.Attach != "area" || e.When != whenAlways):
@@ -409,9 +463,9 @@ func (e *AbilityEmitterFile) check(n string, side Side) []string {
 	}
 	amount("jitter_blocks", e.JitterBlocks, 0, 8)
 	switch e.Aim {
-	case "up", "out", "back", "facing", "around":
+	case "up", "down", "out", "back", "facing", "around":
 	default:
-		say("%s.aim is %q: up, out, back, facing or around", n, e.Aim)
+		say("%s.aim is %q: up, down, out, back, facing or around", n, e.Aim)
 	}
 	amount("spread_degrees", e.SpreadDegrees, 0, 180)
 	pair("speed_blocks_s", e.SpeedBlocksS, 0, 100)
@@ -613,6 +667,9 @@ type abilityEmitter struct {
 	count                                 int
 	jitter                                float64
 	back                                  [2]float64
+	across, lift                          [2]float64
+	bow                                   float64
+	followers                             []*abilityEmitter // those that fire after each of its motes ends
 	speed                                 [2]float64
 	rise, drag                            float64
 	life                                  [2]float64
@@ -646,6 +703,9 @@ func readyAbilityEmitter(f AbilityEmitterFile) *abilityEmitter {
 	}
 	copy(e.areaShare[:], f.AreaShare)
 	copy(e.back[:], f.BackBlocks)
+	copy(e.across[:], f.AcrossShare)
+	copy(e.lift[:], f.LiftBlocks)
+	e.bow = f.BowBlocks
 	for _, s := range f.Colour {
 		c, _ := HexColour(s)
 		e.colour = append(e.colour, c)
@@ -675,6 +735,11 @@ func UseAbilities(f AbilitiesFile) {
 		ems := make([]*abilityEmitter, len(a.Emitters))
 		for i, e := range a.Emitters {
 			ems[i] = readyAbilityEmitter(e)
+		}
+		for i, e := range a.Emitters {
+			if e.When == whenAfter {
+				ems[e.After-1].followers = append(ems[e.After-1].followers, ems[i])
+			}
 		}
 		abilityUses[name] = ems
 	}

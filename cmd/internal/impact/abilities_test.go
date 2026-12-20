@@ -110,6 +110,12 @@ func TestAttachmentFieldsGoWithTheirAttachment(t *testing.T) {
 		{"a mote that sways", func(e *AbilityEmitterFile) { e.SwayBlocks = 0.1 }, "only a flame sways"},
 		{"a mote that spins", func(e *AbilityEmitterFile) { e.SpinTurnsS = 1 }, "only a glyph, a sparkle or a decal spins"},
 		{"a loop with a count", func(e *AbilityEmitterFile) { e.Count = 3 }, "a loop has a rate_s, not a count"},
+		{"an area spread across", func(e *AbilityEmitterFile) { e.AcrossShare = []float64{-1, 1} }, "only a projectile's emitter is spread across it"},
+		{"an area that bows", func(e *AbilityEmitterFile) { e.BowBlocks = 1 }, "only a projectile's emitter bows"},
+		{"a lift with one value", func(e *AbilityEmitterFile) { e.LiftBlocks = []float64{3} }, "lift_blocks has 1 values"},
+		{"a lift too high", func(e *AbilityEmitterFile) { e.LiftBlocks = []float64{0, 40} }, "lift_blocks"},
+		{"an area's after", func(e *AbilityEmitterFile) { e.When, e.RateS, e.Count, e.After = "after", 0, 2, 1 }, "after starts where another's mote ends"},
+		{"an after on a loop", func(e *AbilityEmitterFile) { e.After = 1 }, "only an emitter that fires after another names it"},
 	} {
 		e := base()
 		if p := e.check("e", PlayerSide); len(p) > 0 {
@@ -187,4 +193,42 @@ func TestCurvesRunStraightBetweenEvenStops(t *testing.T) {
 	if got := four.at(1.0 / 3); math.Abs(got-2) > 1e-9 {
 		t.Errorf("the second of four stops is at a third: %v", got)
 	}
+}
+
+func TestAnAfterMustNameAnotherEmitterOfMotes(t *testing.T) {
+	falling := AbilityEmitterFile{Kind: "spark", Attach: "area", Area: "circle", AreaShare: []float64{0, 1}, When: "loop", RateS: 5,
+		Aim: "down", SpeedBlocksS: [2]float64{20, 20}, LifeMS: [2]float64{300, 300}, SizeBlocks: []float64{0.1, 0.1}, Alpha: []float64{1, 1}, Colour: []string{"#FFF4DC", "#FFF4DC"}, Stretch: 8}
+	puff := AbilityEmitterFile{Kind: "mote", Attach: "projectile", When: "after", Count: 2,
+		Aim: "up", SpeedBlocksS: [2]float64{0, 1}, LifeMS: [2]float64{100, 200}, SizeBlocks: []float64{0.1, 0.1}, Alpha: []float64{1, 0}, Colour: []string{"#FFF4DC", "#E6B84C"}}
+	for _, c := range []struct {
+		after int
+		says  string
+	}{
+		{0, "after is 0: one of this ability's emitters, from 1 to 2"},
+		{3, "after is 3: one of this ability's emitters"},
+		{2, "after is itself"},
+		{1, ""},
+	} {
+		p := puff
+		p.After = c.after
+		f := BuiltInOrFail(t)
+		f.Abilities = map[string]AbilityFile{"rain_of_arrows": {Emitters: []AbilityEmitterFile{falling, p}}}
+		err := f.check()
+		switch {
+		case c.says == "" && err != nil:
+			t.Errorf("after %d: refused: %v", c.after, err)
+		case c.says != "" && (err == nil || !strings.Contains(err.Error(), c.says)):
+			t.Errorf("after %d: got %v, want it to say %q", c.after, err, c.says)
+		}
+	}
+}
+
+// BuiltInOrFail gives the shipped abilities.json.
+func BuiltInOrFail(t *testing.T) AbilitiesFile {
+	t.Helper()
+	f, err := BuiltInAbilities()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return f
 }

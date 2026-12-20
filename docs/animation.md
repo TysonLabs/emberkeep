@@ -977,16 +977,20 @@ names:
 `abilityfx.go`) holds the effects of the weapons' abilities: what
 follows an arrow or a bolt, loops over a circle on the ground, sits at
 the weapon's tip or the hand, or fires once when an ability is cast,
-ends or hits. Same rules for names as above. Today it has `fire_bolt`
-(its trail, a ribbon, its glow and its pop), and the rune decals under
-`burning_ground` and `ring_of_embers` (#354); the game draws what the
-file leaves out as before, from `cmd/emberkeep/vfx.go`.
+ends or hits. Same rules for names as above. Since #355 every ability
+effect is here: the game draws no effect of light in code, so an ability
+the file leaves out shows none. Swing, Shield Slam and Dodge were
+already data (`emitters.json`, `impact.json` and `vfx.json`, above). The
+arrow's shaft and feathers, the bow's string and the circles' edges are
+the things themselves, not effects, and stay in code. In the playground,
+`-vfx NAME` shows each and `-vfx-sheet FILE` all of them ("Reviewing
+effects" in [playground.md](playground.md)).
 
 | Part | What it holds |
 |---|---|
 | `quality` | For `high`, `low` and `off`: `motes_on_screen` (1200, 500, 0), the most motes and ribbon points at once of every ability together (past it no new one starts until one ends), `rate_share` (1, 0.5, 0), the share of each emitter's `rate_s` and `count` kept, `glow` (`true`, `false`, `false`), whether the soft halos show, and `decals` (`true`, `true`, `false`), whether the pictures on the ground under an area show. Each keeps no more than the one above it |
 | `reduced_motion` | What Reduced motion keeps: `rate_share` (0.6) of the rates and counts, `flicker_share` (0.25) of each flicker, and `sway_share` (0.3) of each sway and spin. Colours and places stay: they tell the player where an ability is |
-| `abilities` | By name: `arrow`, `rain_of_arrows`, `fire_bolt`, `burning_ground`, `ember_wave`, `ring_of_embers`, `weak_glow` (the Nature Elemental's glow while weak) and `double_spark` (the ×2 spark on its weak spot). Each has its `emitters`, at most 16. Another name is refused |
+| `abilities` | By name: `arrow`, `rain_of_arrows`, `fire_bolt`, `burning_ground`, `ember_wave`, `ring_of_embers`, `weak_glow` (the Nature Elemental's glow while weak: its area is round its body, its socket its core), `double_spark` (the ×2 spark on its weak spot, at `cast_start`) and `bow_draw` (the Bow's full draw, at `cast_start`, its socket the nock). Each has its `emitters`, at most 16. Another name is refused |
 
 An ability's emitter:
 
@@ -1003,8 +1007,9 @@ An ability's emitter:
   a picture on the ground under an area, `when` `always`, as long as the
   area lasts; its curves run over the area's life, its size as a share
   of the radius; `pulse_ms` and `pulse_share` make it breathe, and
-  `spin_turns_s` turns it). Embers, motes, sparks, flames and ribbons
-  add their light; sparkles, rings, glyphs and decals are see-through.
+  `spin_turns_s` turns it). All are drawn see-through, so cream and gold
+  stay cream and gold over grass (#355); only the halos (Glow, below) add
+  light.
   None writes depth: an enemy's telegraph shows over them. A decal lies
   in small squares just over the ability's circle, each on the ground
   under it, so it follows carved ground down.
@@ -1021,18 +1026,27 @@ An ability's emitter:
   opaque, adding light; a ribbon's is a wider, fainter band under it.
   Only qualities with `glow` draw them: Low and Off draw none.
 - `attach`: `projectile` (it follows the arrow, bolt or wave; with
-  `back_blocks`, least and most, it starts that far behind the head),
+  `back_blocks`, least and most, it starts that far behind the head;
+  with `across_share`, least and most, as shares of half the
+  projectile's width from its middle, -1 left and 1 right, it is spread
+  across it, and `bow_blocks` sweeps its edges back by that much times
+  the share squared: Ember Wave's crescent, #355),
   `area` (the ability's circle, as large as the ability makes it: `area`
   is `circle`, `ring` or `cone` with `cone_degrees` ahead, and
   `area_share` how far out, as shares of the radius) or `socket`
   (`socket` is `weapon_tip` or `hand`).
 - `when`: `loop` (all the time the thing it follows lasts, `rate_s` a
   second; a projectile's loops stop when it hits) or once, `count` of
-  them (1 to 500), at `cast_start`, `cast_end` or `hit` (where a
-  projectile hits; only a projectile hits).
-- Where and how each moves: `jitter_blocks` (a random way, up to this
-  far), `aim` (`up`, `out` from the middle, `back` against the flight,
-  `facing` along it, or `around`) within `spread_degrees`,
+  them (1 to 500), at `cast_start`, `cast_end`, `hit` (where a
+  projectile hits; only a projectile hits) or `after` (#355): where each
+  mote of the emitter `after` names (from 1, one of the same ability's,
+  of motes, not itself `after`) ends, `count` of them start, `attach`
+  `projectile`, their head that place. Rain of Arrows' puffs land so.
+- Where and how each moves: `lift_blocks` (least and most, #355: it
+  starts this far above where it would, or below under 0),
+  `jitter_blocks` (a random way, up to this far), `aim` (`up`, `down`,
+  `out` from the middle, `back` against the flight, `facing` along it,
+  or `around`) within `spread_degrees`,
   `speed_blocks_s` (least and most), `rise_blocks_s2` (pushed up all its
   life; below 0, down), `drag_s` (it keeps e^(−`drag_s` × seconds) of
   its speed) and `life_ms` (least and most).
@@ -1050,8 +1064,10 @@ An ability's emitter:
   may not use the enemies' danger orange or red (#FF8A24 or near it)`.
   Every ability today is the player's; an enemy's may use them.
 
-The game tells the effects where each shot is every frame, when it
-hits and, by no longer telling of it, that it is over. A run's motes are
+The game tells the effects where each shot and circle is every frame,
+when it hits and, by no longer telling of it, that it is over; the same
+for the boss's glow and each ×2 spark (`garden.go`) and a full draw
+(`draw.go`). A run's motes are
 scattered from its ability and the server's number of the shot alone,
 so every keeper sees the same effect. Each group of pictures is drawn in
 one batch. Four keepers fighting (each a Fire Bolt every 0.4 s, a

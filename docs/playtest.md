@@ -27,6 +27,16 @@ The next build is protocol 13, as 0.8.5: it plays with 0.8.5.
 - **Friends' swings** (#356). Play with a friend who holds the Sword &
   Shield while you hold another weapon: their swing should leave its
   gold trail.
+- **Magic you can see** (#353 to #355). Each weapon's skills now shine in
+  their own way. The Bow's arrows trail a thin ribbon of white light, and
+  a full draw twinkles at the string. Rain of Arrows falls as streaks of
+  light that puff where they land. The Fire Bolt trails glowing embers.
+  Burning Ground has golden flames over a circle of runes. The Ember Wave
+  is a sweeping crescent of gold. Ring of Embers has sky-blue runes and
+  rising lights. The Nature Elemental glows gold when it is weak, and a
+  ×2 blow bursts into gold stars. Try each on High and on Low effects,
+  and with Reduced motion. Tell us if any effect hides an enemy's orange
+  danger ring, or is hard to see on grass or sand.
 
 ## What to try in 0.8.5
 

@@ -138,6 +138,8 @@ func (v *viewer) frameSpan() (length float64, hit func(from, to float64) bool) {
 		}
 	}
 	switch {
+	case v.fx.ability != "": // one playing of an ability effect (#355)
+		return abilityLoop(v.fx.ability), none
 	case v.clip.m.Next != nil: // a chain (-then): every part, without the rest after
 		starts, parts := v.clip.m.PartStarts(), v.clip.m.Parts()
 		return starts[len(starts)-1] + parts[len(parts)-1].First(), v.clip.hitBetween

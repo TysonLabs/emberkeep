@@ -333,6 +333,8 @@ type seen struct {
 	health, most int
 	struck       float64   // seconds since a blow last landed on it
 	spark        float64   // seconds left of the gold spark of a blow that did double harm in the boss's glow (#340)
+	sparks       int       // how many such sparks so far: each bursts once (double_spark, #355)
+	sparkFirst   int       // first spark in the current unbroken burst: several server events can arrive in one frame
 	marks        []mark    // the harm of the last blows, on their way up
 	loss         lossTrail // the health bar's trail of what was just lost
 	beast        *beast    // a creature's own, or nil for the dummy
@@ -512,7 +514,11 @@ func (g *game) hurts(e proto.Hurt) {
 	}
 	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me, weak: e.Weak, side: nextSide(t.marks)})
 	if e.Weak {
+		if t.spark <= 0 {
+			t.sparkFirst = t.sparks + 1
+		}
 		t.spark = sparkTime // the gold spark on the boss (garden.go), for every keeper's blow
+		t.sparks++
 	}
 	if e.By == me && t.kind == proto.Dummy {
 		g.meet(codex.HitEnemy, "dummy")

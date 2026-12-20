@@ -48,6 +48,8 @@ type moment struct {
 	// the step of the blow going.
 	body     [2]float64
 	stepping combat.Step
+	// shot is the arrow an ability effect shows (abilityfx.go).
+	shot shotShown
 }
 
 // stepFrom starts the forward step of the blow the body has just begun,
@@ -173,6 +175,7 @@ func (c *clip) advance(mo *moment, at, dt float64) {
 		low, tip, ok := c.fx.blade(mo.anim.Pose())
 		mo.trail.Follow(dt, ok && act != nil && !heavy(act) && act.ShowsHit() && impact.TrailLays(since) && !mo.anim.Tucked(), low, tip)
 	}
+	c.fx.stageAbility(mo, at+dt)
 	mo.thrown.Pass(dt)
 	mo.glows.Pass(dt)
 	mo.struck = math.Min(neverStruck, mo.struck+dt)

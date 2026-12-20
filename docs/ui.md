@@ -765,41 +765,46 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   (Spot's From to Until). Code: `cmd/emberkeep/spots.go`.
 - **Arrows and fire bolts** (#321) fly from where and when the server
   says (Shot) and stop where it says (ShotEnded): an arrow is a thin wood
-  shaft with a cool white tip; a fire bolt a cream ball in a see-through
-  gold glow. Neither uses the enemies' orange or red.
-- **The Bow's effects** (#341, `cmd/emberkeep/vfx.go`):
-  - An arrow has two small cream feathers at its back and a trail of
-    cream and pale gold (`#F6D98A`) motes behind it, 2.2 blocks long.
-    A fully drawn arrow (it flies at the full speed) has a longer
-    (3.2 blocks), brighter trail.
-  - Rain of Arrows: arrows fall at a slant into its gold circle, one
-    every 0.07 s, each 0.3 s from 7 blocks up, until 0.3 s before the
-    circle ends. Where one lands it stands a moment, and a soft cream
-    puff with four gold motes rises and fades in 0.4 s. Where they land
-    is the same in every game (from the Spot's ID). It reads apart from
-    Burning Ground: arrows from above, not fire from the ground. A
-    Sticky Rain patch (Spot.Patch) has no arrows.
+  shaft with a cool white tip and two small cream feathers; a fire bolt
+  and an Ember Wave are all light. None uses the enemies' orange or red.
+- **The ability effects** (#355): every effect of light on the starter
+  weapons' shots and circles, and the boss's weak glow and ×2 spark, come
+  from `data/effects/abilities.json` ("Ability effects" in
+  [Clip files](animation.md)), not from code. An ability the file leaves
+  out shows no effect. They keep to the player's colours: cream
+  (`#FFF4DC`), golds (`#E6B84C`, `#D9A441`, `#F6D98A`), cool white and
+  pale blue, and sky blue (`#58C4FF`) for healing only. The motes are
+  drawn see-through, so they stay cream and gold over grass; on High
+  effects a soft halo under them adds light (none on Low). Effects Off
+  shows none. Each, in the playground: `-vfx NAME` ("Reviewing effects"
+  in [playground.md](playground.md)).
+- **The Bow's effects** (#341, #355):
+  - `arrow`: a thin ribbon of cool white light (`#F4F8FF` to `#CFE8FF`)
+    trails each arrow, with a few cream and pale gold motes drifting off
+    its feathers. Where it hits, cool white sparks and two or three pale
+    stars.
+  - `bow_draw`: at the full draw, a little star of cream light twinkles
+    at the nock, with a few tiny sparks. The draw bar's own glint shows
+    too (below).
+  - `rain_of_arrows`: streaks of cool white light fall at a slant into
+    the gold circle, about 20 a second, each from 7 blocks up. Where each
+    lands, a soft cream puff, three gold stars that hop out and a thin
+    ring. Where they fall is the same in every game (from the Spot's ID).
+    It reads apart from Burning Ground: light from above, not fire from
+    the ground. A Sticky Rain patch (Spot.Patch) has none.
   - While the player draws, the bow's string is drawn as two cream
-    lines from its ends to the drawing hand, in both views.
-- **The Fire Staff's effects** (#342, `cmd/emberkeep/vfx.go`):
-  - A Fire Bolt leaves a trail of soft cream and pale gold embers
-    behind it that cool to amber gold (`#D9A441`) as they rise and fade,
-    with a cream glow at its head. Where it hits, a soft pop: cream puffs
-    that swell and fade, and 14 cream sparks that cool to gold as they
-    fly out and fall, with pale gold stars. Since #353 these come from
-    `fire_bolt` in `data/effects/abilities.json` ("Ability effects" in
-    [Clip files](animation.md)), not from code. Since #354 the trail is
-    a soft ribbon that narrows and fades to its tail, the embers are
-    small pixel-art pictures that twinkle, and on High effects each has
-    a soft gold glow (none on Low).
-  - Burning Ground's flames: tongues of flame stand in the gold circle,
-    about 1.6 for each square block. Each is a soft amber (`#D9A441`)
-    cone with a pale gold (`#F6D98A`) one inside and a cream
-    (`#FFF4DC`) heart, up to 0.9 blocks tall, flickering and leaning,
-    with a cream spark floating up from it. They grow in over 0.25 s and
-    sink away over the last 0.4 s. No orange or red: those are the
-    enemies'. They rise from the ground, unlike Rain of Arrows' arrows
-    from the sky.
+    lines from its ends to the drawing hand, in both views. The string is
+    the bow's own, not an effect.
+- **The Fire Staff's effects** (#342, #353, #354):
+  - `fire_bolt`: a soft ribbon that narrows and fades to its tail, small
+    pixel-art embers that twinkle and cool from cream to amber gold
+    (`#D9A441`) as they rise, and a glowing cream head. Where it hits, a
+    soft pop: cream puffs that swell and fade, 14 cream sparks that cool
+    to gold as they fly out and fall, pale gold stars and a thin ring.
+  - `burning_ground`: a circle of gold runes on the ground (below), with
+    golden tongues of flame that flicker and lean (cream at the root,
+    pale gold, gold, then amber at the tip) and embers that drift up.
+    No orange or red: those are the enemies'.
 - **Rune circles under the areas** (#354): a circle of gold runes lies
   on the ground under Burning Ground, and a circle of sky runes
   (`#58C4FF` to `#BFE6FF`) under Ring of Embers. Each grows in, turns
@@ -807,16 +812,18 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   area ends; Reduced motion calms the turn and the breath. They lie on
   carved ground too. Effects Off shows none (`decals` in
   `abilities.json`).
-- **The Ember Censer's effects** (#343, `cmd/emberkeep/vfx.go`):
-  - Ember Wave is a crescent of embers as wide as the wave (3 blocks),
-    bowed forward, flying flat over the ground: cream at its heart,
-    pale gold, then gold to its horns, with embers drifting up off its
-    back. It fades out where it stops. No blade trail and no ground
-    shape: it is a shot.
-  - Ring of Embers keeps its sky ring (`#58C4FF`, dashed, with the plus)
-    and adds embers that rise slowly inside it, cream, gold and sky
-    blue, about 1.2 for each square block, 1.8 blocks up over 1.6 s,
-    fading as they go.
+- **The Ember Censer's effects** (#343, #355):
+  - `ember_wave`: a crescent of gold light as wide as the wave
+    (3 blocks), its horns swept back, cream at its heart and gold to its
+    edges, with embers and a few stars drifting up off its back. Stars
+    rise where it ends. No blade trail and no ground shape: it is a
+    shot.
+  - `ring_of_embers`: the sky ring (`#58C4FF`, dashed, with the plus)
+    with its circle of sky runes, and soft sky motes and cream stars that
+    rise slowly inside it.
+- **The boss's glow and spark** (#340, #355): `weak_glow` and
+  `double_spark` in `abilities.json`, in gold. See "The Elemental's
+  Garden".
 - **The cast bar** (#342): the draw bar below shows also while
   Burning Ground is cast, filling gold from the click to the moment its
   flames start (0.7 s, the `staff-cast` clip's hit). It hides when the
@@ -2083,12 +2090,15 @@ evil, and it is "calmed", never killed.
   "You got the Spring Ember!" (gold).
 - **The glow** (#340): while the Bloom Blast charges, the whole boss
   glows gold, so that a melee keeper sees a blow anywhere on it counts.
-  A see-through gold `#D9A441` shell wraps its body, with gold bands
-  round it at three heights and a gold core with a `#FFF4DC` heart on
-  its chest. It pulses unless motion is reduced. Any blow then does
-  double harm, shown as a gold `-n ×2!` and a gold spark (see "Hit
-  feedback"). It is gold, never ember: the orange ring on the ground is
-  the danger.
+  A circle of gold runes lies on the ground under it, gold and cream
+  light rises round its whole body, and its core shines cream on its
+  chest with gold stars (`weak_glow` in `data/effects/abilities.json`,
+  #355). The runes breathe and turn unless motion is reduced. Any blow
+  then does double harm, shown as a gold `-n ×2!` and a gold spark: a
+  cream flash with gold sparks and stars that burst from its body, once
+  for each such blow (`double_spark`; see "Hit feedback"). It is gold,
+  never ember: the orange ring on the ground is the danger. In the
+  playground: `-vfx weak-glow` and `-vfx double-spark`.
 - **Blossom Mending:** a blossom-pink `#F2A7C3` patch on the ground round
   it, with a dashed `#FFF4DC` edge, and a pink blossom before its chest.
   It is never ember or sky blue: those are the enemies' danger and the

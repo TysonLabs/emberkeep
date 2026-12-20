@@ -588,6 +588,7 @@ func (v *viewer) preview(fx preview) {
 		return
 	}
 	v.fx = fx
+	impact.SetReducedMotion(fx.reduced)
 	if v.clip != nil && v.beast.Kind == nil {
 		v.clip = newClipWith(v.clip.m, v.clip.body, v.bladed(fx))
 		v.show(v.clip.at(v.clock))
@@ -909,6 +910,9 @@ type windowExtras struct {
 	compare compareOptions // -compare, -compare-data, -compare-mode
 	span    onionRange
 	check   string // -check: write the checks to this file, draw nothing, and end
+	// vfxSheet takes -vfx-sheet's pictures: every ability effect, in
+	// third and first person (abilityfx.go).
+	vfxSheet bool
 }
 
 func show(dir string, asked bool, model, motion, part, item, hold string, sun float32, snap string, snapAt []string, pictures string, skeleton, feet, tune bool, view int, overlay bool, onion int, fx preview, showTelegraph bool, cam *camera, frames frameOptions, extra windowExtras) error {
@@ -1008,6 +1012,10 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 	shots, err := v.snapShots(snapAt)
 	if err != nil {
 		return err
+	}
+	title := v.shotTitleFor(snapAt)
+	if extra.vfxSheet {
+		shots, title = vfxSheetShots(), vfxSheetTitle()
 	}
 	// -frames-out pictures every frame, as -snap -at pictures its moments,
 	// and saves each as it is taken.
@@ -1135,7 +1143,7 @@ func show(dir string, asked bool, model, motion, part, item, hold string, sun fl
 				}
 				pics = append(pics, img)
 				if len(pics) == len(shots) {
-					return saveShots(snap, v.shotTitleFor(snapAt), shots, pics)
+					return saveShots(snap, title, shots, pics)
 				}
 			}
 			continue
