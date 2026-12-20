@@ -272,10 +272,10 @@ func TestAbilityCapsKeepTheSameMotesFromMapOrder(t *testing.T) {
 	slices.Reverse(reversed)
 	a.trackAbilities(volley{shots: shots})
 	b.trackAbilities(volley{shots: reversed})
-	if len(a.thrown.Motes()) != 500 {
-		t.Fatalf("the simultaneous hits made %d motes, want Low's cap 500", len(a.thrown.Motes()))
+	if got, most := a.thrown.AbilityMotes(); got != most || most != 500 {
+		t.Fatalf("the simultaneous hits made %d motes and ribbon points, want Low's cap %d", got, most)
 	}
-	if !reflect.DeepEqual(a.thrown.Motes(), b.thrown.Motes()) {
+	if !reflect.DeepEqual(a.thrown.Motes(), b.thrown.Motes()) || !reflect.DeepEqual(a.thrown.Ribbons(), b.thrown.Ribbons()) {
 		t.Error("the map's shot order changed which capped hit motes were kept")
 	}
 }
@@ -293,7 +293,7 @@ func TestReducedMotionImmediatelyCalmsAbilityMotes(t *testing.T) {
 	var g game
 	g.setReducedMotion(true) // as the Settings menu does while play is paused
 	g.trackAbilities(volley{shots: []shotLook{{at: [3]float64{1, 2, 3}, dir: [3]float64{1, 0, 0}, family: progress.FireStaff, stopped: 0, id: 1}}})
-	if got := len(g.thrown.Motes()); got != 10 { // round(14×.6) sparks + round(3×.6) puffs
-		t.Errorf("Reduced motion made %d hit motes, want 10", got)
+	if got := len(g.thrown.Motes()); got != 14 { // round(14×.6) sparks + round(6×.6) stars + round(3×.6) puffs
+		t.Errorf("Reduced motion made %d hit motes, want 14", got)
 	}
 }

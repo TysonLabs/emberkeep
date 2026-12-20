@@ -209,6 +209,66 @@ func TestRibbonPointsCountUnderTheCap(t *testing.T) {
 	}
 }
 
+func TestLoweringQualityReconcilesRibbonPointsAlreadyOnScreen(t *testing.T) {
+	r := ribbonEmitter()
+	r.LifeMS = [2]float64{1000, 1000}
+	useTestAbilities(t, map[string]AbilityFile{"fire_bolt": {Emitters: []AbilityEmitterFile{r}}})
+	SetQuality(High)
+	var e Effects
+	fly(&e, AbilityKey{"fire_bolt", 1}, [3]float64{}, 30, 0.75)
+	if n, _ := e.AbilityMotes(); n <= 30 {
+		t.Fatalf("High made only %d ribbon points; the test needs more than Low's cap", n)
+	}
+	SetQuality(Low)
+	e.Pass(1.0 / 60)
+	if n, most := e.AbilityMotes(); n != most || most != 30 {
+		t.Errorf("after changing to Low, %d ribbon points remain; cap is %d", n, most)
+	}
+	SetQuality(EffectsOff)
+	e.Pass(1.0 / 60)
+	if n, most := e.AbilityMotes(); n != 0 || most != 0 {
+		t.Errorf("after turning effects Off, %d ribbon points remain; cap is %d", n, most)
+	}
+}
+
+func TestRibbonPointsChooseLivesFromTheConfiguredRange(t *testing.T) {
+	r := ribbonEmitter()
+	r.RateS = 1000
+	r.LifeMS = [2]float64{100, 900}
+	useTestAbilities(t, map[string]AbilityFile{"fire_bolt": {Emitters: []AbilityEmitterFile{r}}})
+	var e Effects
+	k := AbilityKey{"fire_bolt", 1}
+	e.Track(k, Anchor{})
+	e.Sweep()
+	e.Pass(0.01) // ten points, with lives spread from 0.1 to 0.9 seconds
+	e.Sweep()
+	e.Pass(0.5)
+	n := 0
+	for _, r := range e.Ribbons() {
+		n += len(r.Points)
+	}
+	if n == 0 || n == 10 {
+		t.Errorf("%d of 10 ribbon points remain after 0.5 s; their configured lives should differ", n)
+	}
+}
+
+func TestBuiltInFireBoltHitCountMatchesTheDesign(t *testing.T) {
+	if err := UseBuiltIn(); err != nil {
+		t.Fatal(err)
+	}
+	var e Effects
+	k := AbilityKey{"fire_bolt", 1}
+	e.Track(k, Anchor{})
+	e.Strike(k, [3]float64{})
+	counts := map[string]int{}
+	for _, m := range e.Motes() {
+		counts[m.Kind]++
+	}
+	if counts[kindSpark] != 14 || counts[kindSparkle] != 6 || counts[kindMote] != 3 {
+		t.Errorf("Fire Bolt hit made %d sparks, %d stars and %d puffs; want 14, 6 and 3", counts[kindSpark], counts[kindSparkle], counts[kindMote])
+	}
+}
+
 func TestGlowShowsOnlyWhereTheQualityAllows(t *testing.T) {
 	m := em("mote", "projectile", whenCastStart)
 	m.Count, m.GlowSize, m.GlowShare = 1, 3, 0.4

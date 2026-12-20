@@ -189,7 +189,7 @@
           "kind": "spark",
           "attach": "projectile",
           "when": "hit",
-          "count": 16,
+          "count": 14,
           "jitter_blocks": 0.1,
           "aim": "around",
           "spread_degrees": 180,

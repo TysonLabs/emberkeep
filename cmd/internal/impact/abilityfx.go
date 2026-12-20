@@ -70,10 +70,11 @@ type ribbon struct {
 	points []ribbonPoint
 }
 
-// ribbonPoint is a place a ribbon passed, and how long ago.
+// ribbonPoint is a place a ribbon passed, how long ago, and how long it
+// lasts.
 type ribbonPoint struct {
-	pos [3]float64
-	age float64
+	pos       [3]float64
+	age, life float64
 }
 
 // mote is one thing an ability's emitter made.
@@ -195,10 +196,7 @@ func (e *Effects) passAbilities(dt float64) {
 	clear(e.motes[len(keep):])
 	e.motes = keep
 	e.passRibbons(dt)
-	if len(e.motes) > caps.Motes {
-		// The quality was lowered: the oldest go.
-		e.motes = append(e.motes[:0], e.motes[len(e.motes)-caps.Motes:]...)
-	}
+	e.trimAbilities(caps.Motes)
 	for _, k := range e.runKeys() {
 		run := e.runs[k]
 		ems := abilityUses[k.Ability]
@@ -251,10 +249,9 @@ func (e *Effects) addMote(caps AbilityCaps, m mote) {
 func (e *Effects) passRibbons(dt float64) {
 	e.ribbonPoints = 0
 	for k, rb := range e.ribbons {
-		life := rb.em.life[1]
 		keep := rb.points[:0]
 		for _, p := range rb.points {
-			if p.age += dt; p.age < life {
+			if p.age += dt; p.age < p.life {
 				keep = append(keep, p)
 			}
 		}
@@ -265,6 +262,65 @@ func (e *Effects) passRibbons(dt float64) {
 		}
 		e.ribbonPoints += len(keep)
 	}
+}
+
+// trimAbilities applies a lowered quality's cap to motes and ribbon
+// points already showing. The oldest go first, in a fixed order when
+// their ages are equal, so every keeper keeps the same effect.
+func (e *Effects) trimAbilities(most int) {
+	over := len(e.motes) + e.ribbonPoints - most
+	if over <= 0 {
+		return
+	}
+	type shown struct {
+		age      float64
+		mote     int
+		ribbon   ribbonKey
+		point    int
+		isRibbon bool
+	}
+	all := make([]shown, 0, len(e.motes)+e.ribbonPoints)
+	for i, m := range e.motes {
+		all = append(all, shown{age: m.age, mote: i})
+	}
+	for _, k := range e.ribbonKeys() {
+		for i, p := range e.ribbons[k].points {
+			all = append(all, shown{age: p.age, ribbon: k, point: i, isRibbon: true})
+		}
+	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i].age > all[j].age })
+	dropMote := make([]bool, len(e.motes))
+	dropRibbon := map[ribbonKey][]bool{}
+	for _, p := range all[:over] {
+		if !p.isRibbon {
+			dropMote[p.mote] = true
+			continue
+		}
+		if dropRibbon[p.ribbon] == nil {
+			dropRibbon[p.ribbon] = make([]bool, len(e.ribbons[p.ribbon].points))
+		}
+		dropRibbon[p.ribbon][p.point] = true
+	}
+	kept := e.motes[:0]
+	for i, m := range e.motes {
+		if !dropMote[i] {
+			kept = append(kept, m)
+		}
+	}
+	clear(e.motes[len(kept):])
+	e.motes = kept
+	for k, drop := range dropRibbon {
+		rb := e.ribbons[k]
+		points := rb.points[:0]
+		for i, p := range rb.points {
+			if !drop[i] {
+				points = append(points, p)
+			}
+		}
+		clear(rb.points[len(points):])
+		rb.points = points
+	}
+	e.ribbonPoints = most - len(e.motes)
 }
 
 // layRibbon lays n points of a run's ribbon along the way its head or
@@ -300,7 +356,8 @@ func (e *Effects) layRibbon(caps AbilityCaps, run *abilityRun, i int, em *abilit
 				from = to
 			}
 		}
-		rb.points = append(rb.points, ribbonPoint{pos: lerp3(from, to, along), age: (1 - along) * dt})
+		life := run.r.between(em.life[0], em.life[1])
+		rb.points = append(rb.points, ribbonPoint{pos: lerp3(from, to, along), age: (1 - along) * dt, life: life})
 		e.ribbonPoints++
 	}
 }
@@ -322,6 +379,24 @@ type RibbonPoint struct {
 
 // Ribbons gives how every ribbon looks now, in a fixed order.
 func (e *Effects) Ribbons() []Ribbon {
+	keys := e.ribbonKeys()
+	out := make([]Ribbon, 0, len(keys))
+	for _, k := range keys {
+		rb := e.ribbons[k]
+		r := Ribbon{Glow: rb.em.glowSize, Halo: rb.em.glowShare}
+		for _, p := range rb.points {
+			u := p.age / p.life // 0 at its head, 1 at its tail
+			c := rb.em.colour.at(u)
+			a := math.Max(0, math.Min(1, rb.em.alpha.at(u)))
+			r.Points = append(r.Points, RibbonPoint{Pos: p.pos, Width: rb.em.size.at(u), Colour: [4]uint8{c.R, c.G, c.B, uint8(math.Round(255 * a))}})
+		}
+		out = append(out, r)
+	}
+	return out
+}
+
+// ribbonKeys gives the ribbons' keys in a fixed order.
+func (e *Effects) ribbonKeys() []ribbonKey {
 	keys := make([]ribbonKey, 0, len(e.ribbons))
 	for k := range e.ribbons {
 		keys = append(keys, k)
@@ -336,20 +411,7 @@ func (e *Effects) Ribbons() []Ribbon {
 		}
 		return a.em < b.em
 	})
-	out := make([]Ribbon, 0, len(keys))
-	for _, k := range keys {
-		rb := e.ribbons[k]
-		r := Ribbon{Glow: rb.em.glowSize, Halo: rb.em.glowShare}
-		life := rb.em.life[1]
-		for _, p := range rb.points {
-			u := p.age / life // 0 at its head, 1 at its tail
-			c := rb.em.colour.at(u)
-			a := math.Max(0, math.Min(1, rb.em.alpha.at(u)))
-			r.Points = append(r.Points, RibbonPoint{Pos: p.pos, Width: rb.em.size.at(u), Colour: [4]uint8{c.R, c.G, c.B, uint8(math.Round(255 * a))}})
-		}
-		out = append(out, r)
-	}
-	return out
+	return keys
 }
 
 // makeMote makes one mote of an emitter of a run. head is the place a
