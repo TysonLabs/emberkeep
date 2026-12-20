@@ -24,8 +24,8 @@ var (
 	healSky    = rl.NewColor(0x58, 0xC4, 0xFF, 255) // a healing circle
 	arrowWood  = rl.NewColor(0x9A, 0x6A, 0x3E, 255)
 	arrowTip   = rl.NewColor(0xF2, 0xEC, 0xDC, 255) // cool white
-	boltCore   = rl.NewColor(0xFF, 0xF1, 0xC8, 255) // cream
-	boltGlow   = rl.NewColor(0xFF, 0xD9, 0x7A, 120) // gold, see-through
+	boltCore   = rl.NewColor(0xFF, 0xF4, 0xDC, 255) // cream, #FFF4DC
+	boltGlow   = rl.NewColor(0xF6, 0xD9, 0x8A, 120) // pale gold, #F6D98A, see-through
 )
 
 // flight is a shot as the game knows it.
