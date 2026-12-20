@@ -125,6 +125,38 @@ func TestTheAttacksComeFromTheirClips(t *testing.T) {
 	}
 }
 
+func TestASpringAttackClipCannotWindUpUnderSixHundredMilliseconds(t *testing.T) {
+	k := freshKind(t, "mire_newt")
+	file := strings.NewReplacer(
+		`"windup_ms": 600`, `"windup_ms": 500`,
+		`"strike_ms": 500`, `"strike_ms": 600`,
+		`"hit_ms": 600`, `"hit_ms": 500`,
+		`"ms": 600,`, `"ms": 500,`,
+	).Replace(string(k.WriteClip(k.AttackClip)))
+	c, err := k.ReadClip("lob.json", []byte(file))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := *k.Attack
+	if err := a.fromClip(k, c); err == nil || !strings.Contains(err.Error(), "at least 600 ms") {
+		t.Errorf("a Spring attack with a 500 ms wind-up: %v", err)
+	}
+}
+
+func TestASectorWiderThanTheClientCanDrawIsRefused(t *testing.T) {
+	shape, radius, arc := "sector", 7.0, 181.0
+	if _, err := readHit(&hitFile{Shape: &shape, Radius: &radius, Arc: &arc}); err == nil || !strings.Contains(err.Error(), "25 to 180") {
+		t.Errorf("a 181-degree sector: %v", err)
+	}
+}
+
+func TestARingKeepsAReachableSafeMiddle(t *testing.T) {
+	shape, radius, inner := "ring", 2.0, 0.5
+	if _, err := readHit(&hitFile{Shape: &shape, Radius: &radius, Inner: &inner}); err == nil || !strings.Contains(err.Error(), "at least 1.5") {
+		t.Errorf("a ring with no room for a keeper in its middle: %v", err)
+	}
+}
+
 // A mistake checked only when a clip is made into an attack still names
 // the clip file. ReadClip accepts this hit because it is inside the strike;
 // linking rejects it because a creature's attack lands as its wind-up ends.
@@ -155,6 +187,9 @@ func TestAnAttackLinkErrorNamesTheClipFile(t *testing.T) {
 func TestTheHitKeyIsTheClips(t *testing.T) {
 	for _, k := range Kinds {
 		c, a := k.AttackClip, k.Attack
+		if a == nil {
+			continue // a creature whose attacks are not played from one clip (#325)
+		}
 		hit := -1
 		for i, key := range c.Keys {
 			if key.At == a.WindUp {
@@ -181,9 +216,11 @@ func TestTheHitKeyIsTheClips(t *testing.T) {
 				}
 			}
 		}
-		// The travel reaches 4 blocks at the hit, and a leap lands on the
-		// middle of its circle.
-		if f := a.Forward(a.WindUp, 5); a.Leap && f != 5 || !a.Leap && f != 4 {
+		// The travel reaches its end at the hit (the hound's 4 blocks of
+		// its 4.5, the Brambleback's 8), a leap lands on the middle of its
+		// circle, and the rest stand where they are.
+		want := map[string]float64{"Cinderhound": 4, "Brambleback": 8}[k.Name]
+		if f := a.Forward(a.WindUp, 5); a.Leap && f != 5 || !a.Leap && f != want {
 			t.Errorf("%s at the hit is %v blocks along", k.Name, f)
 		}
 	}

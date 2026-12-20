@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -253,11 +254,16 @@ func TestLoadFindsEveryCreature(t *testing.T) {
 	creatures, _ := fs.Sub(models.Creatures, "creatures")
 	clips, _ := fs.Sub(data.Animation, "animation")
 	kinds, err := Load(creatures, "models/creatures", clips, "data/animation")
-	if err != nil || len(kinds) != 2 || kinds[0].Folder != "cinderhound" || kinds[1].Folder != "sproutling" || kinds[0].Clips["lunge"] == nil {
+	var folders []string
+	for _, k := range kinds {
+		folders = append(folders, k.Folder)
+	}
+	want := []string{"bloom_spitter", "bloomwarden", "brambleback", "cinderhound", "drowned_gardener", "mire_newt", "nature_elemental", "old_rootmother", "seedling", "sproutling"}
+	if err != nil || !slices.Equal(folders, want) || kinds[3].Clips["lunge"] == nil {
 		t.Fatalf("%v %v", kinds, err)
 	}
-	extra := fstest.MapFS{"brambleback/roll.json": &fstest.MapFile{Data: []byte("{}")}}
-	if _, err := Load(creatures, "models/creatures", extra, "data/animation"); err == nil || !strings.Contains(err.Error(), "data/animation/brambleback: there is no creature called brambleback") {
+	extra := fstest.MapFS{"thornling/swarm.json": &fstest.MapFile{Data: []byte("{}")}}
+	if _, err := Load(creatures, "models/creatures", extra, "data/animation"); err == nil || !strings.Contains(err.Error(), "data/animation/thornling: there is no creature called thornling") {
 		t.Errorf("a clip folder with no creature: %v", err)
 	}
 	bad := fstest.MapFS{"cinderhound/lunge.json": &fstest.MapFile{Data: []byte(`{"$schema_version": 1}`)}}

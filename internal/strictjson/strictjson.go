@@ -137,21 +137,31 @@ func check(doc any, t reflect.Type, at string, missing *MissingError) error {
 		fields := map[string]reflect.StructField{}
 		var order []string // the names in the order of the type's fields
 		var required []string
-		for i := 0; i < t.NumField(); i++ {
-			f := t.Field(i)
-			name, opts, _ := strings.Cut(f.Tag.Get("json"), ",")
-			if name == "-" || !f.IsExported() {
-				continue
-			}
-			if name == "" {
-				name = f.Name
-			}
-			fields[name] = f
-			order = append(order, name)
-			if !strings.Contains(opts, "omitempty") {
-				required = append(required, name)
+		var collect func(t reflect.Type)
+		collect = func(t reflect.Type) {
+			for i := 0; i < t.NumField(); i++ {
+				f := t.Field(i)
+				name, opts, _ := strings.Cut(f.Tag.Get("json"), ",")
+				if name == "" && f.Anonymous && f.Type.Kind() == reflect.Struct {
+					// An embedded struct's fields are the outer one's, as
+					// encoding/json reads them.
+					collect(f.Type)
+					continue
+				}
+				if name == "-" || !f.IsExported() {
+					continue
+				}
+				if name == "" {
+					name = f.Name
+				}
+				fields[name] = f
+				order = append(order, name)
+				if !strings.Contains(opts, "omitempty") {
+					required = append(required, name)
+				}
 			}
 		}
+		collect(t)
 		// A misspelling first: it is the cause of the field left out. Sort
 		// the names so that two misspellings always report the same one.
 		names := make([]string, 0, len(obj))

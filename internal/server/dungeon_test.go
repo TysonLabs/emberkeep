@@ -371,7 +371,8 @@ func TestADungeonIsClearedWithItsChestAndItsScreen(t *testing.T) {
 	}
 	var haul *proto.DungeonHaul
 	var deeds *proto.Deeds
-	chest, challenge := 0, ""
+	chest := 0
+	var challenges []string
 	opened := 0
 	for _, ev := range events {
 		switch e := ev.(type) {
@@ -384,7 +385,7 @@ func TestADungeonIsClearedWithItsChestAndItsScreen(t *testing.T) {
 			case proto.NoteChest:
 				chest++
 			case proto.NoteChallenge:
-				challenge = e.Challenge
+				challenges = append(challenges, e.Challenge)
 			}
 		case proto.Prop:
 			if e.Kind == int(dungeon.Chest) && e.State == 1 {
@@ -410,9 +411,10 @@ func TestADungeonIsClearedWithItsChestAndItsScreen(t *testing.T) {
 	if deeds == nil || !deeds.Deeds.HasCleared("root_cellar") || !p.deeds.HasCleared("root_cellar") {
 		t.Errorf("deeds %+v", deeds)
 	}
-	// The cellar was cleared before the water went down.
-	if challenge != dungeon.Flood || !p.deeds.HasDone(dungeon.Flood) {
-		t.Errorf("challenge %q, done %v", challenge, p.deeds.Done)
+	// The cellar was cleared before the water went down, by Ann alone
+	// with no dodge roll or Shield Slam (#325).
+	if !slices.Equal(challenges, []string{dungeon.Flood, dungeon.BraveAndBold}) || !p.deeds.HasDone(dungeon.Flood) || !p.deeds.HasDone(dungeon.BraveAndBold) {
+		t.Errorf("challenges %v, done %v", challenges, p.deeds.Done)
 	}
 	// Again: a new run of the same dungeon, in a new world; the old one
 	// goes.
@@ -461,7 +463,9 @@ func TestTheFloodGoesDown(t *testing.T) {
 	}
 	s.Events(ann.who)
 	clearRun(t, s, r, ann.who)
-	if n := notes(s.Events(ann.who)); slices.ContainsFunc(n, func(n proto.DungeonNote) bool { return n.Note == proto.NoteChallenge }) {
+	if n := notes(s.Events(ann.who)); slices.ContainsFunc(n, func(n proto.DungeonNote) bool {
+		return n.Note == proto.NoteChallenge && n.Challenge == dungeon.Flood
+	}) {
 		t.Error("Against the flood was done after the water went down")
 	}
 	if s.at(ann.who).deeds.HasDone(dungeon.Flood) || !s.at(ann.who).deeds.HasCleared("root_cellar") {
@@ -480,10 +484,10 @@ func TestAFinalHitBeforeTheFloodDeadlineBeatsTheFlood(t *testing.T) {
 	// the hit's time even though the water is already down when it resolves.
 	s.now = deadline + 0.1
 	s.flood(r)
-	if !s.challengeDone(r, deadline-0.01) {
+	if !slices.Contains(s.challengesDone(r, deadline-0.01), dungeon.Flood) {
 		t.Fatal("a final hit before the deadline lost Against the flood")
 	}
-	if s.challengeDone(r, deadline) {
+	if slices.Contains(s.challengesDone(r, deadline), dungeon.Flood) {
 		t.Fatal("a final hit at the deadline beat Against the flood")
 	}
 }

@@ -790,25 +790,36 @@ playground ("Previewing a telegraph" in [playground.md](playground.md)),
 and the game's hook: the creatures of a sparring run fill the telegraphs
 from the server's events (see "Creature cues" below).
 
-- **Shapes.** A circle round a point, and a rectangle from the creature's
-  middle along its attack, in blocks. A shape is fixed once shown. The
-  design's sizes (content proposals): the Sproutling's hop, a circle of
-  radius 1.5 (1,000 ms); the Cinderhound's lunge, 6 x 1.5 (800 ms); the
-  Brambleback's roll, 8 x 2 (1,000 ms).
+- **Shapes.** A circle round a point, a rectangle from the creature's
+  middle along its attack, a fan (a sector of a circle, its point at the
+  creature) and a ring (a circle with a safe middle), in blocks. A shape
+  is fixed once shown. An attack may lay several shapes at once (the
+  Drowned Gardener's three splashes, the Nature Elemental's thorn walls
+  and falling petals): each fills on the same clock. The design's sizes
+  (content proposals): the Sproutling's hop, a circle of radius 1.5
+  (1,000 ms); the Cinderhound's lunge, 6 x 1.5 (800 ms); the
+  Brambleback's roll, 8 x 2 (1,000 ms). The Spring enemies' and the
+  boss's are in `data/dungeons/spring.json` (#325); no spring wind-up is
+  under 600 ms.
 - **Edge,** from the true edge outward: the ember line `#FF8A24`
   (0.03 inside, 0.05 outside), the pale line `#FFF4DC` (0.05; 0.10 in the
   flash), the dark line `#14110F` (0.06). Smooth along the true shape: a
   circle is a polygon with sides of 0.1 block at most. It is not stepped
   in half-block squares as the gold shapes are.
 - **Spikes:** ember triangles pointing in, 0.30 long, 0.26 at the base,
-  one every 0.75 blocks: round a circle, and on both long sides and the
-  far end of a rectangle. They are plain triangles: no shader. As on the
+  one every 0.75 blocks: round a circle, on both long sides and the far
+  end of a rectangle, along a fan's arc and both its straight sides, and
+  on both edges of a ring. They are plain triangles: no shader. As on the
   design's review sheets, they have no dark line of their own.
-- **Wash:** `#FF8A24` at 18% over the whole shape from the start.
+- **Wash:** `#FF8A24` at 18% over the whole shape from the start, with
+  stripes across it (#325): bands 0.2 blocks wide every 0.6 blocks, at
+  30% (42% in the flash), so a shape reads as danger without its colour.
 - **Fill:** `#FF8A24` at 47%, growing in a straight line with time, full
-  exactly when the hit lands. A circle fills from its middle, with a pale
-  leading edge (`#FFF4DC` at 86%, 0.07 wide). A rectangle fills from the
-  creature's end, at full width, with no leading edge.
+  exactly when the hit lands. A circle, a fan and a ring fill from
+  the middle out (a fan from its point, a ring from its inner edge), with
+  a pale leading edge (`#FFF4DC` at 86%, 0.07 wide). A rectangle fills
+  from the creature's end, at full width, with no leading edge; a thorn
+  wall, which starts away from the creature, fills from its middle.
 - **Flash,** the last 150 ms: the fill `#FF5A1F` at 75%, the wash 32%,
   the ember line and spikes `#FF5A1F`, the pale line 0.10. It changes over
   40 ms and then holds. It does not blink.
@@ -904,8 +915,10 @@ branch `design/ui-pass-1`. The server's events drive every cue (protocol
   creatures' attacks' alone. The numbers are in `marks.json`'s `defeat`
   block (see "Marks" under "Combat impact").
 - **Health.** A creature's health shows over its head, where it is drawn.
-- **Not done yet:** the Brambleback has no model: its telegraph and
-  health show, its body does not. Sounds are not built. The Sproutling is the design's stand-in model.
+- **Lobbed seeds** (#325): the Mire Newt, the Bloom Spitter and the
+  Drowned Gardener throw. A brown seed with an ember edge flies in an arc
+  from the creature to the middle of its telegraph and lands as it fills.
+- **Not done yet:** sounds are not built.
 
 **Not done yet:** a shape is flat at one height. It does not follow steps
 as the gold squares do; the training grounds are flat. The numbers are in
@@ -1045,8 +1058,8 @@ with its regrow (#203). The crack decals that stood in for chips (step
 - `-slam` (with `-screenshot -fight`) takes a picture just after a slam.
   The fighting bar then shows the slam's wait.
 - **Not built:** the massive hit (nothing makes one yet), the Brambleback
-  roll's pieces (its attack is off; its emitter is in the data with 30
-  pieces, not 4 for each block rolled), and sounds.
+  roll's pieces (its emitter is in the data with 30 pieces, but the game
+  does not emit them yet), and sounds.
 - **In the data, not yet in the game** (#206): the swing's tip on stone
   (1 px, 60 ms shake; a `#F2C14E` light, reach 2, peak 0.35, ease-out
   quad to 0 at 80 ms) and a crystal breaking (a `#A9D8FF` light, reach
@@ -1072,7 +1085,7 @@ body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
 | Shield Slam | 30: 18 centre, 12 ring | centre disc r 1, ring r 1 to 1.75 | out 2–4 b/s, up 3–5 (centre); out 1–2.5, up 1.5–2.5 (ring); 70% within ±70° of the facing | 2, at 35% then 20% | 1500 ms (500) |
 | Sproutling land | 10, and 8 puffs | the middle of its circle; the puffs round its edge (r 1.5) | all round | 1 | 1000 ms (300); puffs 600 ms |
 | Cinderhound skid | 12 | where its travel ends | back along its path, ±25° | 1 | 1000 ms (300) |
-| Brambleback roll | 30 (in the data; its attack is off) | its sides | ±40° | 1 | 1200 ms (400) |
+| Brambleback roll | 30 (in the data; not emitted yet) | its sides | ±40° | 1 | 1200 ms (400) |
 | A hit on a target | 2 white puffs | the target | | | |
 | Dodge | 3 puffs at the start, 0.4 behind the feet; 2 at the end, at the feet. Each grows from 0.8 to 1.3 blocks at 85% and rises 0.2 blocks, in the colour of the ground's tile, so it reads as dust kicked up (#204) | | | | 450 ms |
 
@@ -1491,10 +1504,24 @@ Built from issue #323, with HearthKeeper's copy. Code:
   and family, else "Gives +8 Ember Essence") and "Break Down"
   (Destructive), which asks "Break it down?" with Yes and No. A worn
   piece is not in the list.
-- **Upgrade Hearth:** an ember, "Bring the Spring Ember home!" and a dim
-  "Upgrade Hearth" until the Spring Ember exists (#325).
+- **Upgrade Hearth** (#325): the Spring Ember (a green flame in a gold
+  ember, with a leaf). Without it, "Bring the Spring Ember home!" and a
+  dim "Upgrade Hearth". With it, "You brought the Spring Ember home!" and
+  "Upgrade Hearth" (Primary), which asks "Place the Spring Ember in your
+  hearth?" with "Yes!" (Primary) and "Not yet" (Quiet). Yes asks the
+  server (`UpgradeHearth`); it spends the ember once and saves it. The
+  answer: "Your hearth burns brighter!"; a second time, "Your hearth
+  already burns bright!". Then the **Season 1 complete** screen fills the
+  Hearth's frame: "Season 1 complete!" (title), "You brought the Spring
+  Ember home, keeper!", the Spring Ember (96), and [home] "Back to
+  hearth" (Primary), which goes back to the tab. After, the tab says
+  "Your hearth burns brighter!" and "Hearth upgraded" cannot be used.
+- **The hearth on the land** burns with the Spring Ember once upgraded:
+  a green glow in the logs, a gold flame over it and a soft warm light.
 - `-screenshot … -menu hearth` (or `forge`, `gild`, `breakdown`,
-  `upgradehearth`) takes a picture of a tab with the sample kit.
+  `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`)
+  takes a picture of a tab with the sample kit; `-menu hearthlit` shows
+  the upgraded hearth on the land.
 
 ### Loot toasts
 
@@ -1512,7 +1539,8 @@ Built from issue #323. Code: `cmd/emberkeep/gear.go`.
 - With Reduced motion they do not fade. `-screenshot … -menu loot
   -demo` takes a picture.
 - Spring dungeon enemies drop materials and Ember Essence, and their
-  chests can drop gear (#324). The end boss will add its loot (#325).
+  chests can drop gear (#324). The Nature Elemental gives each keeper
+  their own end-boss loot and one Spring Ember (#325).
 
 ### Achievements
 
@@ -1557,9 +1585,11 @@ Built from issue #90. Code: `cmd/emberkeep/goals.go`, and the reader
   them "Two is plenty" for two players and "Alone in the garden" for one.
   Untouched garden, Against the flood and Lights out are done in the
   Spring dungeons (#324); the server keeps what each keeper has done
-  (`Deeds`) and the pane shows it. The rest wait for the Elemental's
-  Garden (#325) and read as a friendly preview, "Coming soon", never as a
-  failure (no cross, not dimmed). What a challenge unlocks is not given
+  (`Deeds`) and the pane shows it. Let them grow, Root and branch, Wrong
+  tools, Alone in the garden and Brave and bold are done in the
+  Elemental's Garden or in any run alone (#325). Two is plenty waits for
+  parties (#326) and reads as a friendly preview, "Coming soon", never as
+  a failure (no cross, not dimmed). What a challenge unlocks is not given
   yet.
 - Up and Down move; Left and Right change the tier; the pointer clicks a
   row. `-screenshot … -menu challenges` takes a picture;
@@ -1681,8 +1711,9 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   right. Go starts a run from anywhere ("Going to the dungeon" shows
   while it comes). The last card is the Elemental's Garden: locked, a
   lock icon, its name dim and "Clear each Spring dungeon once to open!";
-  once each dungeon is cleared, its name in gold, "Best for levels 9–10"
-  and a "Coming soon" button that cannot be used (#325 builds it). Inside
+  once each dungeon is cleared, a card with a gold edge: its name in
+  gold (and its star once cleared), its line, "Best for levels 9–10" and
+  Go (#325). Inside
   a dungeon, or in a Sparring run, the Go buttons cannot be used and "Not
   inside a dungeon!" or "Not while fighting!" shows under the title. The
   four cards fit a 1024 by 600 window.
@@ -1696,13 +1727,15 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   to open the door!" the first time a keeper walks up to a shut door in
   a run, and after that the lock alone; [door] "Door open!"; [chest] "A
   chest!"; [flag] "Challenge done! Untouched garden" (gold); [star]
-  "Dungeon clear!" (gold) as the last enemy falls.
+  "Dungeon clear!" (gold) as the last enemy falls. While a boss bar shows
+  they sit 64 lower, under it.
 - **Going down** is as in Sparring: "Up you get!", and the keeper gets
   up at the way into the room. #326 brings downed and revive.
 - **The clear screen, "Dungeon clear!":** scrim, a panel 520 wide, the
   title (40, gold) and the dungeon's name under it, then a row for each
   reward, icon first: [star] "+N XP", [essence] "+N Ember Essence", each
-  material, then each piece of gear in its quality's colour. Rows that do
+  material, then each piece of gear in its quality's colour, then
+  [Spring Ember] "+1 Spring Ember" after the end boss. Rows that do
   not fit end with "+N more". Then [loop] "Again" (Primary; Enter) and
   [home] "Leave" (Quiet). Again starts a new run of the same dungeon;
   Leave goes home. The server closes it after 120 s and takes the
@@ -1711,15 +1744,53 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   with a wood frame; broken, the frame and shards), lanterns (dark until
   lit, then warm and glowing), glowing mushrooms (unlit teal caps with a
   soft glow, so the Hollow is dim and cosy, never dark), chests (the lid
-  up when open) and flowers.
+  up when open), flowers, and in the Elemental's Garden blossom trees.
+  The garden is open to the sky: a sand path through grass, hedge walls
+  on a brick base with log posts.
 - **Danger colours** are only on the enemies and their telegraphs, as
   everywhere.
 - **Pictures:** `-dungeon root_cellar` (or `glasshouse`,
-  `old_tree_hollow`) starts a run as soon as the land is drawn;
+  `old_tree_hollow`, `elementals_garden`) starts a run as soon as the land
+  is drawn, and `-arena` starts it in the last room;
   `-dungeon-screen start|locked|lock|open|chest|challenge|clear|down|fight`
-  with it shows a screen as the server's events would; `-menu dungeons`
+  with it shows a screen as the server's events would, and with `-arena`
+  `boss|sweep|slam|thorns|weak|mend|petals|calmed|ember|lob|ring|rootsweep`
+  (see "The Elemental's Garden"); `-menu dungeons`
   (or `dungeons-open`, with each dungeon cleared) shows the Guide's page,
   and `-dungeon … -menu leave-dungeon` the question.
+
+### The Elemental's Garden
+
+Built from #325. Code: `cmd/emberkeep/garden.go`; the server's side is
+"The Elemental's Garden" in [architecture.md](architecture.md). The Nature
+Elemental is a grumpy, jealous guardian of its ember: never scary or
+evil, and it is "calmed", never killed.
+
+- **The boss bar** at the top while a boss or mini-boss is out: its name
+  (Heading, Display, cream, outlined) and a bar 560 wide (narrower on a
+  small window) in the danger colour with the loss trail. The Nature
+  Elemental's bar has three marks, 26 square with a gold edge: a blossom
+  at a third of its health, a thorn at two thirds and roots at the full
+  end, where each phase starts; a phase gone is dimmed. A mini-boss's
+  bar has its name alone. The boss's health does not also show over its
+  head.
+- **Banners** (as the run's): [roots] "Nature Elemental" (gold) as it
+  comes out; [thorn] "Thorns!"; [blossom] "Blossom!"; [gold spot] "Hit
+  the glowing spot!"; [blossom] "It's healing!"; [star] "Nature Elemental
+  calmed!" (gold); [Spring Ember] "You got the Spring Ember!" (gold).
+- **The weak spot:** while the Bloom Blast charges, a gold `#D9A441`
+  sphere with a `#FFF4DC` core glows on its chest, with a soft gold halo.
+  It pulses unless motion is reduced. Any blow then does double harm.
+- **Blossom Mending:** a blossom-pink `#F2A7C3` patch on the ground round
+  it, with a dashed `#FFF4DC` edge, and a pink blossom before its chest.
+  It is never ember or sky blue: those are the enemies' danger and the
+  keepers' healing.
+- **Pictures:** `-dungeon elementals_garden -arena -dungeon-screen
+  boss|sweep|slam|thorns|weak|mend|petals|calmed|ember`, and for the
+  mini-bosses `-dungeon root_cellar -arena -dungeon-screen lob`,
+  `glasshouse … ring`, `old_tree_hollow … rootsweep`.
+- **Not built:** sounds; the boss's own death clip (it fades as other
+  creatures do); a party's stronger boss is the server's (#326).
 
 ### Codex
 
@@ -2145,7 +2216,8 @@ Not chosen: see "Open decisions".
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
 | HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right (in build mode too). During a Sparring run, the wave dots and clean-dodge counter. In build mode the build bar and, on the land, the small map. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
 | Sparring | The ring, "Tab Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
-| Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the locked Elemental's Garden, the run's banners, "Up you get!", the clear screen with Again and Leave, "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
+| Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, "Up you get!", the clear screen with Again and Leave, "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
+| The Elemental's Garden | The boss bar, the boss's banners, its weak spot and mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |

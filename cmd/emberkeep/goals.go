@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/challenges"
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
 )
 
 // Achievements and challenges: the last two panes of the game menu. The
@@ -80,13 +81,17 @@ var gameTiers, tiersWrong = loadTiers(data.Challenges, "challenges")
 func (g *game) done(c *challenge) bool { return g.deeds.HasDone(c.ID) }
 
 // playable says whether a challenge can be done now: one of a dungeon
-// that is built. The others wait for what they need, such as the
-// Elemental's Garden (#325).
+// that is built, or one the server checks for the Elemental's Garden and
+// any run alone (#325). Two is plenty waits for parties (#326).
 func playable(c *challenge) bool {
 	for _, d := range dungeonTier().Dungeons {
 		if d.Challenge == c.ID {
 			return true
 		}
+	}
+	switch c.ID {
+	case dungeon.LetThemGrow, dungeon.RootAndBranch, dungeon.WrongTools, dungeon.AloneInTheGarden, dungeon.BraveAndBold:
+		return true
 	}
 	return false
 }

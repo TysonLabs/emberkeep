@@ -18,13 +18,15 @@ import (
 // (stars) until OpenEnd, recovers until RecoverEnd, and may start its next
 // wind-up Cooldown seconds after that. Lengths are in blocks.
 type Attack struct {
-	ID   int // its number in the protocol: proto.SeedlingHop, proto.EmberLunge or proto.BrambleRoll
+	ID   int // its number in the protocol: proto.SeedlingHop and the others
 	Name string
 
-	Form   int     // combat.Circle or combat.Strip
-	Radius float64 // of a circle: it is centred where the target stood when the wind-up started
+	Form   int     // combat.Circle, combat.Strip, combat.Sector or combat.Ring
+	Radius float64 // of a circle: it is centred where the target stood when the wind-up started; a sector's reach; a ring's outer edge
 	Length float64 // of a strip, from the creature's middle towards where the target stood
 	Width  float64 // of a strip, across
+	Arc    float64 // of a sector, from the creature's middle towards where the target stood, in radians
+	Inner  float64 // of a ring round the creature: its safe middle
 
 	Range float64 // a creature starts a wind-up when its target is this near, between middles
 	Harm  int     // the health a hit takes from a player
@@ -46,6 +48,34 @@ type Attack struct {
 	// middle of its circle, wherever that is. Path is then drawn for a leap
 	// as long as its last step, and Forward stretches it to the real one.
 	Leap bool
+	// Lob is the speed of a seed the creature lobs at WindUp, in blocks a
+	// second, or 0. A lobbed seed flies in an arc onto the circle, so the
+	// hit is later than WindUp by its flight (Flight): enemy projectiles
+	// travel 10 to 14 blocks a second (skill-shot rule 8).
+	Lob float64
+	// Own says the attack is not played from the creature's own clip of
+	// it: the creature plays its kind's attack clip, stretched to the
+	// attack's times (#325: a boss has many attacks and one body).
+	Own bool
+	// spring says this is a Spring-tier attack, whose wind-up has the
+	// tier's stricter floor.
+	spring bool
+}
+
+// The speeds a lobbed seed may fly at, in blocks a second (rule 8).
+const (
+	LobSlowest = 10.0
+	LobFastest = 14.0
+)
+
+// Flight gives how long a lobbed seed takes to fly from a creature to the
+// middle of its circle, toArea blocks away: 0 for an attack that does not
+// lob.
+func (a *Attack) Flight(toArea float64) float64 {
+	if a.Lob <= 0 || !(toArea > 0) || math.IsInf(toArea, 0) {
+		return 0
+	}
+	return toArea / a.Lob
 }
 
 // Step is a point of an attack's Path.
@@ -88,11 +118,11 @@ func (a *Attack) Forward(t, toArea float64) float64 {
 // game shows the creature turning to.
 func (a *Attack) Area(from, aim [3]float64) (area combat.Area, facing float64) {
 	facing = math.Atan2(aim[2]-from[2], aim[0]-from[0])
-	area = combat.Area{Form: a.Form, Facing: facing, Radius: a.Radius, Length: a.Length, Width: a.Width}
+	area = combat.Area{Form: a.Form, Facing: facing, Radius: a.Radius, Length: a.Length, Width: a.Width, Arc: a.Arc, Inner: a.Inner}
 	if a.Form == combat.Circle {
 		area.At = [3]float64{aim[0], from[1], aim[2]}
 	} else {
-		area.At = from
+		area.At = from // a strip, a sector and a ring start at the creature
 	}
 	return area, facing
 }
@@ -100,17 +130,30 @@ func (a *Attack) Area(from, aim [3]float64) (area combat.Area, facing float64) {
 // Check says what is wrong with an attack, if anything.
 func (a *Attack) Check() error {
 	switch {
-	case a.Form == combat.Circle && !(a.Radius > 0 && a.Length == 0 && a.Width == 0):
+	case a.Form == combat.Circle && !(a.Radius > 0 && a.Length == 0 && a.Width == 0 && a.Arc == 0 && a.Inner == 0):
 		return fmt.Errorf("attack %q: a circle needs a radius and nothing else", a.Name)
-	case a.Form == combat.Strip && !(a.Length > 0 && a.Width > 0 && a.Radius == 0):
+	case a.Form == combat.Strip && !(a.Length > 0 && a.Width > 0 && a.Radius == 0 && a.Arc == 0 && a.Inner == 0):
 		return fmt.Errorf("attack %q: a strip needs a length and a width and nothing else", a.Name)
-	case a.Form != combat.Circle && a.Form != combat.Strip:
+	case a.Form == combat.Sector && !(a.Radius > 0 && a.Arc > 0 && a.Arc <= math.Pi && a.Length == 0 && a.Width == 0 && a.Inner == 0):
+		return fmt.Errorf("attack %q: a sector needs a radius and an arc and nothing else", a.Name)
+	case a.Form == combat.Ring && !(a.Inner >= 1.5 && a.Radius >= a.Inner+1 && a.Length == 0 && a.Width == 0 && a.Arc == 0):
+		return fmt.Errorf("attack %q: a ring needs a radius and an inner radius and nothing else", a.Name)
+	case a.Form < combat.Circle || a.Form > combat.Ring:
 		return fmt.Errorf("attack %q has form %d", a.Name, a.Form)
+	case a.Lob != 0 && !(a.Lob >= LobSlowest && a.Lob <= LobFastest && a.Form == combat.Circle):
+		return fmt.Errorf("attack %q: a lob flies at %v to %v blocks a second onto a circle", a.Name, LobSlowest, LobFastest)
 	case !(a.Range > 0) || a.Harm <= 0:
 		return fmt.Errorf("attack %q needs a range and harm", a.Name)
-	case !(0 < a.Travel && a.Travel < a.WindUp && a.WindUp < a.OpenEnd && a.OpenEnd < a.RecoverEnd && a.Cooldown >= 0):
+	case a.spring && a.WindUp < SpringMinWindUp:
+		return fmt.Errorf("attack %q: a Spring attack winds up for at least %v ms", a.Name, SpringMinWindUp*1000)
+	case !(0 < a.WindUp && a.WindUp < a.OpenEnd && a.OpenEnd < a.RecoverEnd && a.Cooldown >= 0):
 		return fmt.Errorf("attack %q: its times are out of order", a.Name)
-	case len(a.Path) < 2 || a.Path[0].At != a.Travel || a.Path[0].Forward != 0:
+	case len(a.Path) == 0 && (a.Travel != 0 || a.Leap):
+		// A creature that stands where it is as it attacks has no path.
+		return fmt.Errorf("attack %q: an attack with no path does not travel or leap", a.Name)
+	case len(a.Path) > 0 && !(0 < a.Travel && a.Travel < a.WindUp):
+		return fmt.Errorf("attack %q: its times are out of order", a.Name)
+	case len(a.Path) == 1 || len(a.Path) > 0 && (a.Path[0].At != a.Travel || a.Path[0].Forward != 0):
 		return fmt.Errorf("attack %q: its path must start at its travel, at 0 blocks", a.Name)
 	case a.Leap && a.Form != combat.Circle:
 		return fmt.Errorf("attack %q leaps, and only a circle is landed on", a.Name)
@@ -136,15 +179,71 @@ var (
 	// cinderhound/lunge.json. Its jaws are about 1.9 blocks ahead of its
 	// middle, so at the hit they reach the far end of the strip.
 	EmberLunge = &Attack{ID: 2, Name: "Ember Lunge", Range: 6, Harm: 12, Cooldown: 2.5}
-	// BrambleRoll is the Brambleback's, for the bonus wave: it tucks into
-	// its shell, rolls to the far end of a strip, and lands belly up. The
-	// Brambleback has no model or clips yet, so its attack is all here.
-	BrambleRoll = &Attack{
-		ID: 3, Name: "Bramble Roll", Form: combat.Strip, Length: 8, Width: 2,
-		Range: 8, Harm: 12,
-		WindUp: 1.0, Travel: 0.6, OpenEnd: 3.0, RecoverEnd: 3.5, Cooldown: 3.0,
-		Shell: true,
-		Path:  []Step{{0.6, 0}, {0.8, 2}, {1.0, 8}},
+	// BrambleRoll is the Brambleback's: it tucks into its shell, rolls to
+	// the far end of a strip, and lands belly up. Its clip is
+	// brambleback/roll.json (#325, the poses approved on #170).
+	BrambleRoll = &Attack{ID: 3, Name: "Bramble Roll", Range: 8, Harm: 12, Cooldown: 3.0, Shell: true, spring: true}
+
+	// The Spring dungeons' enemies (#325). Each attack's ground and times
+	// are its clip's; the dungeon file (data/dungeons/spring.json) gives
+	// a dungeon enemy's harm, range and wait.
+
+	// MudLob is the Mire Newt's: it rears up and lobs a mud seed in an arc
+	// onto a circle where its target stood (mire_newt/lob.json).
+	MudLob = &Attack{ID: 4, Name: "Mud Lob", Range: 9, Harm: 8, Cooldown: 2.5, Lob: 12, spring: true}
+	// ThornLob is the Bloom Spitter's: it draws back and spits a thorny
+	// seed onto a circle where its target stood (bloom_spitter/spit.json).
+	ThornLob = &Attack{ID: 5, Name: "Thorn Lob", Range: 10, Harm: 10, Cooldown: 2.2, Lob: 12, spring: true}
+	// Splash is the Drowned Gardener's: it lifts its watering can and
+	// tips three splashes in a row across where its target stood, with
+	// room between them (drowned_gardener/splash.json; the server lays
+	// the other two).
+	Splash = &Attack{ID: 6, Name: "Watering Can Splash", Range: 10, Harm: 12, Cooldown: 2.5, Lob: 11, spring: true}
+	// ThornRing is the Bloomwarden's: it crouches and bursts open, thorns
+	// all round it with a safe middle (bloomwarden/bloom.json).
+	ThornRing = &Attack{ID: 7, Name: "Thorn Ring", Range: 5.5, Harm: 14, Cooldown: 2.0, spring: true}
+	// RootSweep is the Old Rootmother's: it raises its root arms and
+	// sweeps a wide fan in front of it (old_rootmother/sweep.json).
+	RootSweep = &Attack{ID: 8, Name: "Root Sweep", Range: 6.5, Harm: 14, Cooldown: 2.0, spring: true}
+	// RootSlam is the Old Rootmother's other attack: a root bursts up in
+	// a circle under where its target stood, the same body as its sweep.
+	RootSlam = &Attack{
+		ID: 9, Name: "Root Slam", Form: combat.Circle, Radius: 2,
+		Range: 10, Harm: 14, Cooldown: 2.0, Own: true, spring: true,
+		WindUp: 1.2, OpenEnd: 1.9, RecoverEnd: 2.4,
+	}
+
+	// The Nature Elemental's (#325). It is rooted: it never travels. Its
+	// clip is nature_elemental/slam.json; its other attacks play it too.
+	// The boss's numbers (sizes, wind-ups, harm) are in the dungeon file;
+	// these are its shapes as the game checks them.
+
+	// ElementalSlam is Root Slam: a circle under every keeper.
+	ElementalSlam = &Attack{ID: 10, Name: "Root Slam", Range: 40, Harm: 14, spring: true}
+	// ElementalSweep is Root Sweep: a wide fan towards a keeper.
+	ElementalSweep = &Attack{
+		ID: 11, Name: "Root Sweep", Form: combat.Sector, Radius: 10, Arc: 110 * math.Pi / 180,
+		Range: 40, Harm: 16, Own: true, spring: true,
+		WindUp: 1.4, OpenEnd: 2.2, RecoverEnd: 2.8,
+	}
+	// ThornWalls are walls of thorns across the arena, with gaps.
+	ThornWalls = &Attack{
+		ID: 12, Name: "Thorn Walls", Form: combat.Strip, Length: 24, Width: 2,
+		Range: 40, Harm: 16, Own: true, spring: true,
+		WindUp: 1.6, OpenEnd: 2.4, RecoverEnd: 3.0,
+	}
+	// BloomBlast is a great circle round the boss: it charges, and its
+	// glowing gold weak spot shows while it does.
+	BloomBlast = &Attack{
+		ID: 13, Name: "Bloom Blast", Form: combat.Circle, Radius: 7,
+		Range: 40, Harm: 20, Own: true, spring: true,
+		WindUp: 2.2, OpenEnd: 3.4, RecoverEnd: 4.0,
+	}
+	// FallingPetals are circles of petals falling round the keepers.
+	FallingPetals = &Attack{
+		ID: 14, Name: "Falling Petals", Form: combat.Circle, Radius: 1.8,
+		Range: 40, Harm: 12, Own: true, spring: true,
+		WindUp: 1.4, OpenEnd: 2.0, RecoverEnd: 2.4,
 	}
 )
 
@@ -156,6 +255,13 @@ var attackClips = []struct {
 }{
 	{SeedlingHop, "sproutling", "hop"},
 	{EmberLunge, "cinderhound", "lunge"},
+	{BrambleRoll, "brambleback", "roll"},
+	{MudLob, "mire_newt", "lob"},
+	{ThornLob, "bloom_spitter", "spit"},
+	{Splash, "drowned_gardener", "splash"},
+	{ThornRing, "bloomwarden", "bloom"},
+	{RootSweep, "old_rootmother", "sweep"},
+	{ElementalSlam, "nature_elemental", "slam"},
 }
 
 // fromClip gives an attack its ground, its times and its travel from a
@@ -169,6 +275,7 @@ func (a *Attack) fromClip(k *Kind, c *Clip) error {
 		return fmt.Errorf("%s: a creature's attack hits as its wind-up ends: hit_ms is windup_ms", c.Name)
 	}
 	a.Form, a.Radius, a.Length, a.Width = c.Area.Form, c.Area.Radius, c.Area.Length, c.Area.Width
+	a.Arc, a.Inner = c.Area.Arc, c.Area.Inner
 	a.WindUp, a.OpenEnd, a.RecoverEnd = c.WindUp, c.OpenEnd(), c.Length()
 	a.Path, a.Leap = c.travel(k), c.Leap
 	a.Travel = 0
@@ -182,7 +289,11 @@ func (a *Attack) fromClip(k *Kind, c *Clip) error {
 }
 
 // Attacks are the attacks built in, in the order of their numbers.
-var Attacks = []*Attack{SeedlingHop, EmberLunge, BrambleRoll}
+var Attacks = []*Attack{
+	SeedlingHop, EmberLunge, BrambleRoll,
+	MudLob, ThornLob, Splash, ThornRing, RootSweep, RootSlam,
+	ElementalSlam, ElementalSweep, ThornWalls, BloomBlast, FallingPetals,
+}
 
 // AttackNumbered gives the attack with a protocol number, or nil.
 func AttackNumbered(id int) *Attack {

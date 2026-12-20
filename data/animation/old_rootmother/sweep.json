@@ -1,0 +1,58 @@
+{
+  "$schema_version": 1,
+  "action": "sweep",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 1200,
+    "strike_ms": 700,
+    "recover_ms": 500
+  },
+  "hit_ms": 1200,
+  "hit": {
+    "shape": "sector",
+    "radius": 7,
+    "arc": 100
+  },
+  "keys": [
+    {
+      "ms": 0,
+      "name": "rest",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 800,
+      "name": "raises its root arms",
+      "ease": "in",
+      "joints": {
+        "body.pitch": 10,
+        "arm_r.pitch": 70,
+        "arm_l.pitch": 70
+      }
+    },
+    {
+      "ms": 1200,
+      "name": "brings them down",
+      "ease": "out",
+      "joints": {
+        "body.pitch": -15,
+        "arm_r.pitch": -50,
+        "arm_l.pitch": -50
+      }
+    },
+    {
+      "ms": 1600,
+      "name": "holds",
+      "ease": "in-out",
+      "joints": {
+        "arm_r.pitch": -30,
+        "arm_l.pitch": -30
+      }
+    },
+    {
+      "ms": 2400,
+      "name": "rest",
+      "joints": {}
+    }
+  ]
+}

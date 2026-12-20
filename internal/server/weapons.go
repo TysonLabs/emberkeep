@@ -180,7 +180,7 @@ func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
 // again at once.
 func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
 	foe := t.kind != proto.Dummy
-	harm = min(harm, t.health)
+	harm = min(weakened(t, harm, at), t.health) // the end boss's weak spot (#325)
 	if foe && t.brain.shelled(at) {
 		harm = 0 // the blow bounces off the shell
 	}
@@ -436,8 +436,8 @@ func (s *Server) slowAt(t *thing) float64 {
 // knock pushes a creature a skill hit away from the player, on the sand
 // and apart from the others: Mighty Shield Slam (#322).
 func (s *Server) knock(p *player, t *thing, blocks float64) {
-	if t.brain == nil {
-		return // the dummy stands
+	if t.brain == nil || t.brain.rooted {
+		return // the dummy, a seedling and the end boss stand
 	}
 	dx, dz := t.pos[0]-p.pos[0], t.pos[2]-p.pos[2]
 	d := math.Hypot(dx, dz)

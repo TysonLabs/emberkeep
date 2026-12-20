@@ -1,0 +1,56 @@
+{
+  "$schema_version": 1,
+  "action": "lob",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 600,
+    "strike_ms": 500,
+    "recover_ms": 400
+  },
+  "hit_ms": 600,
+  "hit": {
+    "shape": "circle",
+    "radius": 1.5
+  },
+  "keys": [
+    {
+      "ms": 0,
+      "name": "rest",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 350,
+      "name": "rears back with the seed",
+      "ease": "in",
+      "joints": {
+        "root.up": 0.08,
+        "body.pitch": 15,
+        "head.pitch": 40
+      }
+    },
+    {
+      "ms": 600,
+      "name": "throws",
+      "ease": "out",
+      "joints": {
+        "root.up": 0,
+        "body.pitch": -10,
+        "head.pitch": -30
+      }
+    },
+    {
+      "ms": 900,
+      "name": "watches it fly",
+      "ease": "in-out",
+      "joints": {
+        "head.pitch": -10
+      }
+    },
+    {
+      "ms": 1500,
+      "name": "rest",
+      "joints": {}
+    }
+  ]
+}

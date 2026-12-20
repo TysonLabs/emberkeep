@@ -1,0 +1,248 @@
+{
+  "$schema_version": 1,
+  "action": "roll",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 1000,
+    "strike_ms": 2000,
+    "recover_ms": 500
+  },
+  "hit_ms": 1000,
+  "hit": {
+    "shape": "strip",
+    "length": 8,
+    "width": 2
+  },
+  "keys": [
+    {
+      "ms": 0,
+      "name": "rest, the strip appears",
+      "ease": "out",
+      "joints": {
+        "root.up": 0,
+        "root.forward": 0
+      }
+    },
+    {
+      "ms": 200,
+      "name": "tell: tucking",
+      "ease": "in-out",
+      "joints": {
+        "root.up": -0.1525,
+        "root.forward": 0,
+        "head.pitch": -40,
+        "fore_r.pitch": -75,
+        "fore_l.pitch": -75,
+        "hind_r.pitch": 75,
+        "hind_l.pitch": 75
+      }
+    },
+    {
+      "ms": 400,
+      "name": "tucked, wobble right",
+      "ease": "in-out",
+      "joints": {
+        "root.roll": 12,
+        "root.up": -0.2125,
+        "root.forward": 0,
+        "head.pitch": -50,
+        "fore_r.pitch": -90,
+        "fore_l.pitch": -90,
+        "hind_r.pitch": 90,
+        "hind_l.pitch": 90
+      }
+    },
+    {
+      "ms": 600,
+      "name": "tucked, wobble left: the roll starts",
+      "ease": "linear",
+      "joints": {
+        "root.roll": -12,
+        "root.up": -0.2125,
+        "root.forward": 0,
+        "head.pitch": -50,
+        "fore_r.pitch": -90,
+        "fore_l.pitch": -90,
+        "hind_r.pitch": 90,
+        "hind_l.pitch": 90
+      }
+    },
+    {
+      "ms": 800,
+      "name": "rolling",
+      "ease": "linear",
+      "joints": {
+        "root.pitch": -360,
+        "root.up": 0.1375,
+        "root.forward": 2,
+        "head.pitch": -50,
+        "fore_r.pitch": -90,
+        "fore_l.pitch": -90,
+        "hind_r.pitch": 90,
+        "hind_l.pitch": 90
+      }
+    },
+    {
+      "ms": 1000,
+      "name": "the roll ends and hits: the strip is full",
+      "ease": "out",
+      "joints": {
+        "root.pitch": -720,
+        "root.up": 0.1375,
+        "root.forward": 8,
+        "head.pitch": -50,
+        "fore_r.pitch": -90,
+        "fore_l.pitch": -90,
+        "hind_r.pitch": 90,
+        "hind_l.pitch": 90
+      }
+    },
+    {
+      "ms": 1200,
+      "name": "tips over",
+      "ease": "out",
+      "joints": {
+        "root.pitch": -720,
+        "root.roll": 110,
+        "root.up": 0.1875,
+        "root.forward": 8,
+        "head.pitch": -10,
+        "fore_r.pitch": -50,
+        "fore_r.roll": 25,
+        "fore_l.pitch": -50,
+        "fore_l.roll": 25,
+        "hind_r.pitch": 50,
+        "hind_r.roll": 25,
+        "hind_l.pitch": 50,
+        "hind_l.roll": 25
+      }
+    },
+    {
+      "ms": 1400,
+      "name": "open: belly up",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": -720,
+        "root.roll": 180,
+        "root.up": 0.1875,
+        "root.forward": 8,
+        "head.pitch": 30,
+        "fore_r.pitch": -20,
+        "fore_r.roll": 50,
+        "fore_l.pitch": -20,
+        "fore_l.roll": 50,
+        "hind_r.pitch": 20,
+        "hind_r.roll": 50,
+        "hind_l.pitch": 20,
+        "hind_l.roll": 50
+      }
+    },
+    {
+      "ms": 1800,
+      "name": "open: legs paddle, rock",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": -720,
+        "root.roll": 170,
+        "root.yaw": 8,
+        "root.up": 0.1875,
+        "root.forward": 8,
+        "head.pitch": 30,
+        "fore_r.pitch": -5,
+        "fore_r.roll": 50,
+        "fore_l.pitch": -5,
+        "fore_l.roll": 50,
+        "hind_r.pitch": 5,
+        "hind_r.roll": 50,
+        "hind_l.pitch": 5,
+        "hind_l.roll": 50
+      }
+    },
+    {
+      "ms": 2200,
+      "name": "open: legs paddle, rock",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": -720,
+        "root.roll": 190,
+        "root.yaw": -8,
+        "root.up": 0.1875,
+        "root.forward": 8,
+        "head.pitch": 30,
+        "fore_r.pitch": -30,
+        "fore_r.roll": 50,
+        "fore_l.pitch": -30,
+        "fore_l.roll": 50,
+        "hind_r.pitch": 30,
+        "hind_r.roll": 50,
+        "hind_l.pitch": 30,
+        "hind_l.roll": 50
+      }
+    },
+    {
+      "ms": 2600,
+      "name": "open: legs paddle, rock",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": -720,
+        "root.roll": 170,
+        "root.yaw": 8,
+        "root.up": 0.1875,
+        "root.forward": 8,
+        "head.pitch": 30,
+        "fore_r.pitch": -5,
+        "fore_r.roll": 50,
+        "fore_l.pitch": -5,
+        "fore_l.roll": 50,
+        "hind_r.pitch": 5,
+        "hind_r.roll": 50,
+        "hind_l.pitch": 5,
+        "hind_l.roll": 50
+      }
+    },
+    {
+      "ms": 3000,
+      "name": "the open time ends",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": -720,
+        "root.roll": 180,
+        "root.up": 0.1875,
+        "root.forward": 8,
+        "head.pitch": 30,
+        "fore_r.pitch": -20,
+        "fore_r.roll": 50,
+        "fore_l.pitch": -20,
+        "fore_l.roll": 50,
+        "hind_r.pitch": 20,
+        "hind_r.roll": 50,
+        "hind_l.pitch": 20,
+        "hind_l.roll": 50
+      }
+    },
+    {
+      "ms": 3250,
+      "name": "recover: rolling back onto its feet",
+      "ease": "in-out",
+      "joints": {
+        "root.pitch": -720,
+        "root.roll": 60,
+        "root.up": 0.0375,
+        "root.forward": 8,
+        "fore_r.pitch": -40,
+        "fore_l.pitch": -40,
+        "hind_r.pitch": 40,
+        "hind_l.pitch": 40
+      }
+    },
+    {
+      "ms": 3500,
+      "name": "rest",
+      "joints": {
+        "root.pitch": -720,
+        "root.up": 0,
+        "root.forward": 8
+      }
+    }
+  ]
+}

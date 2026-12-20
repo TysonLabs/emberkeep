@@ -1,0 +1,17 @@
+{
+  "$schema_version": 1,
+  "name": "Bloom Spitter",
+  "note": "a flower of the Elemental's Garden that spits thorny seeds",
+  "voxels_per_block": 16,
+  "vary_shades": true,
+  "smooth": ["#f0e6c4"],
+  "size": {"long": 1.4, "tall": 1.8, "wide": 1.4, "stand": 0.1875},
+  "stars": {"forward": 0, "up": 2.1},
+  "bones": [
+    {"name": "root", "turns": {"pitch": [-45, 45], "roll": [-45, 45]}},
+    {"name": "body", "parent": "root", "part": "body.vox", "joint": [8, 11, 3], "turns": {"yaw": [-30, 30]}},
+    {"name": "stalk", "parent": "body", "at": [0, 3, 0], "part": "stalk.vox", "joint": [3, 5, 0], "turns": {"pitch": [-45, 45], "roll": [-30, 30]}},
+    {"name": "head", "parent": "stalk", "at": [9, 13, 0], "part": "head.vox", "joint": [8, 4, 8], "turns": {"pitch": [-50, 50], "yaw": [-40, 40]}}
+  ],
+  "gait": {"trot": 2, "stride": 0.5, "legs": []}
+}

@@ -107,8 +107,14 @@ func (k *Kind) arm(a *Attack, c *Clip) error {
 	// that a sheet of moments finds the hit. The server judges a hit with
 	// the Attack's Area, not with this.
 	reach, wide := a.Length, a.Width
-	if a.Form == combat.Circle {
-		reach, wide = a.Path[len(a.Path)-1].Forward+a.Radius, 2*a.Radius
+	switch a.Form {
+	case combat.Circle:
+		reach, wide = a.Radius, 2*a.Radius
+		if len(a.Path) > 0 {
+			reach += a.Path[len(a.Path)-1].Forward
+		}
+	case combat.Sector, combat.Ring:
+		reach, wide = a.Radius, 2*a.Radius
 	}
 	k.Act = &pose.Action{
 		Name: c.Name,
@@ -449,7 +455,7 @@ func (a *Animator) Shift() float64 {
 	}
 	at := a.Kind.Attack
 	to := a.toArea
-	if to <= 0 {
+	if to <= 0 && len(at.Path) > 0 {
 		to = at.Path[len(at.Path)-1].Forward
 	}
 	return at.Forward(a.attackAt, to)

@@ -20,11 +20,15 @@ var (
 const (
 	washShare      = 0.18
 	washFlashShare = 0.32
-	fillShare      = 0.47
-	fillFlashShare = 0.75
-	leadShare      = 0.86
-	edgeShare      = 0.95 // the ember and pale lines, and the spikes
-	darkShare      = 0.92
+	// The wash's stripes: the enemy's mark, stronger than the wash and
+	// fainter than the fill, so the fill still reads over them.
+	stripeShare      = 0.30
+	stripeFlashShare = 0.42
+	fillShare        = 0.47
+	fillFlashShare   = 0.75
+	leadShare        = 0.86
+	edgeShare        = 0.95 // the ember and pale lines, and the spikes
+	darkShare        = 0.92
 )
 
 // How high above the ground a telegraph is drawn, in blocks: over the
@@ -126,24 +130,40 @@ func plan(ts []Telegraph, now float64) []pass {
 	for _, s := range on {
 		t, l := s.t, s.look
 		y := t.At[1]
-		o := t.outline()
-		areas = fan(areas, o, y+FillLift, rl.Blank)
-		washes = fan(washes, o, y+FillLift, mix(Ember, Ember, 0, lerp(washShare, washFlashShare, l.Flash)*l.Fade))
-		if l.Fill > 0 {
-			fills = fan(fills, t.fill(l.Fill), y+FillLift, s.fillColour())
+		wash := mix(Ember, Ember, 0, lerp(washShare, washFlashShare, l.Flash)*l.Fade)
+		stripe := mix(Ember, Ember, 0, lerp(stripeShare, stripeFlashShare, l.Flash)*l.Fade)
+		for _, o := range t.pieces(0) {
+			areas = fan(areas, o, y+FillLift, rl.Blank)
+			washes = fan(washes, o, y+FillLift, wash)
+			for _, st := range stripes(o) {
+				washes = fan(washes, st, y+FillLift, stripe)
+			}
 		}
-		if in, out, ok := t.lead(l.Fill); ok {
-			leads = band(leads, in, out, y+FillLift, mix(Pale, Pale, 0, leadShare*l.Fade))
+		if l.Fill > 0 {
+			for _, o := range t.fill(l.Fill) {
+				fills = fan(fills, o, y+FillLift, s.fillColour())
+			}
+		}
+		if in, out, ps, ok := t.lead(l.Fill); ok {
+			c := mix(Pale, Pale, 0, leadShare*l.Fade)
+			leads = band(leads, in, out, y+FillLift, c)
+			for _, o := range ps {
+				leads = fan(leads, o, y+FillLift, c)
+			}
 		}
 		pale := lerp(PaleWidth, PaleFlash, l.Flash)
 		line := mix(Ember, Hot, l.Flash, edgeShare*l.Fade)
-		edges = band(edges, offset(o, EmberOut+pale), offset(o, EmberOut+pale+DarkWidth), y+EdgeLift, mix(Dark, Dark, 0, darkShare*l.Fade))
-		edges = band(edges, offset(o, EmberOut), offset(o, EmberOut+pale), y+EdgeLift, mix(Pale, Pale, 0, edgeShare*l.Fade))
-		edges = band(edges, offset(o, -EmberIn), offset(o, EmberOut), y+EdgeLift, line)
+		for _, e := range t.loops() {
+			edges = band(edges, e.moved(EmberOut+pale), e.moved(EmberOut+pale+DarkWidth), y+EdgeLift, mix(Dark, Dark, 0, darkShare*l.Fade))
+			edges = band(edges, e.moved(EmberOut), e.moved(EmberOut+pale), y+EdgeLift, mix(Pale, Pale, 0, edgeShare*l.Fade))
+			edges = band(edges, e.moved(-EmberIn), e.moved(EmberOut), y+EdgeLift, line)
+		}
 		for _, k := range t.spikes() {
 			edges = append(edges, tri{p: k.corners(), y: y + EdgeLift, c: line})
 		}
-		whole = fan(whole, offset(o, EmberOut+pale+DarkWidth), y+EdgeLift, rl.White)
+		for _, o := range t.pieces(EmberOut + pale + DarkWidth) {
+			whole = fan(whole, o, y+EdgeLift, rl.White)
+		}
 	}
 	return []pass{
 		{"clear", clear, areas},

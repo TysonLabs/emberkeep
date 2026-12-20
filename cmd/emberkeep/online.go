@@ -18,6 +18,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	playerkey "github.com/TysonLabs/emberkeep/internal/identity"
@@ -59,6 +60,19 @@ var localKey = [32]byte{'a', 'l', 'o', 'n', 'e'}
 // worldTime is how long the whole world may take to come from a server.
 const worldTime = 3 * time.Minute
 
+// localServerConfig gives the in-process server's configuration. Picture
+// flags only alter dungeon runs when a starting dungeon was requested.
+func localServerConfig(seed uint32) server.Config {
+	cfg := server.Config{Seed: seed, Capacity: startPlayers}
+	if startInArena && startInDungeon != "" {
+		cfg.SkipTo = dungeon.MaxRooms // the last room (#325)
+	}
+	if isEnd(startInDungeon) {
+		cfg.OpenEnd = true // the picture's run of the end dungeon (#325)
+	}
+	return cfg
+}
+
 // enter joins the server and takes the whole world from it. It returns
 // the link, the welcome, the world, and whatever else the server said
 // meanwhile.
@@ -66,7 +80,7 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 	var link client.Link
 	var none proto.Welcome
 	if joinAddr == "" {
-		s, err := server.New(server.Config{Seed: seed, Capacity: startPlayers})
+		s, err := server.New(localServerConfig(seed))
 		if err != nil {
 			return nil, none, nil, nil, err
 		}

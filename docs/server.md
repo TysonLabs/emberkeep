@@ -62,7 +62,9 @@ bolts, placed circles and healing. And it adds each keeper's gear (#323):
 `UpgradePiece`, `Forge`, `BreakDown` and `Gild` from the game. And it
 adds dungeon runs (#324): `DungeonAct` from the game, and
 `DungeonState`, `DungeonNote`, `DungeonHaul`, `Deeds` and `Prop` from the
-server.
+server. And it adds the Elemental's Garden (#325): `Boss` from the
+server, `UpgradeHearth` from the game, and `WindUp` grows `Arc`,
+`Inner` and `Lob`.
 Protocol 11 added `SetBar` and `Bar` (#311): the server
 keeps each player's 8-slot build bar and tells it when they join.
 Protocol 10 added `DeleteBlueprint`: an empty workshop no
@@ -191,7 +193,10 @@ The world is one file, `world.emberkeep`, in the server's folder.
   keeper and weapon levels, XP, perks and mastery (#322), and each
   keeper's gear: what they wear, their backpack, materials, ember
   essence, fragments and embers (#323), and the dungeons each keeper has
-  cleared and the challenges they have done (#324). The file is form 8.
+  cleared and the challenges they have done (#324), and whether their
+  hearth holds the Spring Ember (#325, inside the same record, so the
+  file is still form 8; a record saved before reads as not upgraded).
+  The file is form 8.
   This server reads forms 1 to 8. A world saved before form 6 loads with
   every keeper at level 1, one saved before form 7 with every keeper in
   the starting gear, and one saved before form 8 with no dungeon

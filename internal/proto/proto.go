@@ -532,7 +532,15 @@ const (
 	Dummy       = 1 // a target to practise on: it takes blows and is whole again
 	Sproutling  = 2 // a small hopping plant: Seedling Hop
 	Cinderhound = 3 // a hound of ash and ember: Ember Lunge
-	Brambleback = 4 // a creature in a shell, behind a flag: Bramble Roll
+	Brambleback = 4 // a slow, armoured creature in a bramble shell: Bramble Roll
+	// The Spring dungeons' (#325).
+	MireNewt        = 5  // a little muddy newt: Mud Lob
+	BloomSpitter    = 6  // a flower that spits thorny seeds: Thorn Lob
+	DrownedGardener = 7  // the Flooded Root Cellar's mini-boss: Watering Can Splash
+	Bloomwarden     = 8  // the Overgrown Glasshouse's mini-boss: Thorn Ring
+	OldRootmother   = 9  // the Hollow's mini-boss: Root Sweep and Root Slam
+	NatureElemental = 10 // the Elemental's Garden's end boss
+	Seedling        = 11 // a seedling the Nature Elemental calls up: it does not attack
 )
 
 // Thing says that something that is not a player is in the world, where
@@ -657,6 +665,18 @@ const (
 	SeedlingHop = 1 // the Sproutling leaps onto a circle
 	EmberLunge  = 2 // the Cinderhound lunges down a strip
 	BrambleRoll = 3 // the Brambleback rolls down a strip
+	// The Spring dungeons' (#325).
+	MudLob         = 4  // the Mire Newt lobs a mud seed onto a circle
+	ThornLob       = 5  // the Bloom Spitter lobs a thorny seed onto a circle
+	Splash         = 6  // the Drowned Gardener tips three splashes in a row
+	ThornRing      = 7  // the Bloomwarden's ring of thorns with a safe middle
+	RootSweep      = 8  // the Old Rootmother sweeps a fan
+	RootSlam       = 9  // the Old Rootmother's root bursts up in a circle
+	ElementalSlam  = 10 // the Nature Elemental's Root Slam: a circle under each keeper
+	ElementalSweep = 11 // its Root Sweep: a wide fan
+	ThornWalls     = 12 // its thorn walls with gaps
+	BloomBlast     = 13 // its Bloom Blast: a great circle round it
+	FallingPetals  = 14 // its Falling Petals: circles round the keepers
 )
 
 // The forms of the ground an attack covers, in WindUp. They are the same
@@ -664,6 +684,11 @@ const (
 const (
 	Circle = 0 // a disc of Radius around At
 	Strip  = 1 // a rectangle from At, Length along Facing and Width across
+	// Sector is a fan from At, Radius long and Arc wide, its middle along
+	// Facing (#325).
+	Sector = 2
+	// Ring is a donut round At, from Inner out to Radius (#325).
+	Ring = 3
 )
 
 // WindUp says that a creature starts an attack. The ground it will cover is
@@ -671,21 +696,34 @@ const (
 // The creature hits at Start + WindUp, and the server then sends Landed.
 type WindUp struct {
 	ID     int // the creature
-	Attack int // SeedlingHop, EmberLunge or BrambleRoll
-	Form   int // Circle or Strip
-	// At is the middle of a circle, or for a strip the middle of its near
-	// end, on the ground.
+	Attack int // SeedlingHop, EmberLunge, BrambleRoll, …
+	Form   int // Circle, Strip, Sector or Ring
+	// At is the middle of a circle, a fan's point or a ring's middle, or
+	// for a strip the middle of its near end, on the ground.
 	At [3]float64
-	// Facing is the way a strip runs from At, as a yaw: 0 is +X, and it
-	// grows towards +Z. A circle has a Facing too: the way the creature
-	// faces as it attacks.
+	// Facing is the way a strip or a fan runs from At, as a yaw: 0 is +X,
+	// and it grows towards +Z. A circle has a Facing too: the way the
+	// creature faces as it attacks.
 	Facing float64
-	Radius float64 // of a circle, in blocks; 0 for a strip
-	Length float64 // of a strip along Facing, in blocks; 0 for a circle
-	Width  float64 // of a strip across Facing, in blocks; 0 for a circle
+	Radius float64 // of a circle, a fan or a ring's outside, in blocks; 0 for a strip
+	Length float64 // of a strip along Facing, in blocks; 0 otherwise
+	Width  float64 // of a strip across Facing, in blocks; 0 otherwise
 	Start  float64 // when the wind-up started, in server seconds
 	WindUp float64 // how long it lasts, in seconds: the hit is at Start + WindUp
+	// Arc is a fan's width, in radians, and Inner a ring's safe middle's
+	// radius, in blocks (#325); 0 for the other forms.
+	Arc, Inner float64
+	// Lob is the speed of a seed a lobber throws at At, in blocks a
+	// second, thrown at Start + WindUp - the flight; 0 for an attack that
+	// throws nothing.
+	Lob float64
 }
+
+// An attack of several shapes at once (the Nature Elemental's thorn
+// walls, a Root Slam under each keeper, Falling Petals, the Drowned
+// Gardener's splashes) comes as a WindUp for each shape, all with the
+// same Start: the first sets the creature's attack, the others add
+// shapes to it.
 
 // Landed says that a creature's attack hit, at the end of its wind-up.
 // The players it hurt each have a PlayerHurt, and those who rolled out of
@@ -889,9 +927,16 @@ const (
 	ActForge                    // Forge
 	ActBreakDown                // BreakDown
 	ActGild                     // Gild
+	ActHearth                   // UpgradeHearth (#325)
 	// GearActs is how many there are.
 	GearActs
 )
+
+// UpgradeHearth asks to place a Spring Ember in the asker's hearth
+// (#325): it spends one ember from their kit and raises their hearth a
+// tier, once. The answer is a Gear with ActHearth, and the Deeds with the
+// hearth's new tier when it is kept.
+type UpgradeHearth struct{}
 
 // Refusal says why a gear request was not kept.
 type Refusal int
@@ -903,6 +948,8 @@ const (
 	NotEnough                  // the keeper cannot pay for it
 	PackFull                   // the backpack has no room
 	NotThat                    // no such piece, or not one this can be done to
+	// NotAgain: the hearth already burns as bright as it can (#325).
+	NotAgain
 	// Refusals is how many there are.
 	Refusals
 )
@@ -1029,7 +1076,41 @@ const (
 	// NoteChallenge: the run did a challenge, Challenge, for every keeper
 	// in it: "Challenge done! Untouched garden".
 	NoteChallenge = 4
+	// The end dungeon's banners (#325).
+	NoteBoss    = 5  // the boss's arena: "Nature Elemental"
+	NoteThorns  = 6  // the boss's second phase: "Thorns!"
+	NoteBlossom = 7  // its third: "Blossom!"
+	NoteWeak    = 8  // its weak spot glows, the first time: "Hit the glowing spot!"
+	NoteMend    = 9  // it heals, the first time: "It's healing!"
+	NoteCalmed  = 10 // it is beaten: "Nature Elemental calmed!"
+	NoteEmber   = 11 // the keeper got the Spring Ember: "You got the Spring Ember!"
 )
+
+// The end boss's phases, in Boss.
+const (
+	PhaseRoots   = 0
+	PhaseThorns  = 1
+	PhaseBlossom = 2
+)
+
+// Boss tells the keepers in a run about a boss or a mini-boss, for the
+// health bar at the top of the screen (#325): when it comes out, and when
+// its phase, its health from mending, its weak spot or its mending
+// changes. A mini-boss has only a name, and its Phase is -1.
+type Boss struct {
+	ID     int // the thing
+	Kind   int // its kind, for its name on the bar
+	Phase  int // PhaseRoots, PhaseThorns or PhaseBlossom; -1 for a mini-boss
+	Health int
+	// Weak is when its gold weak spot glows, from and until, in server
+	// seconds: a hit on it while it glows takes more. 0, 0 for none.
+	Weak [2]float64
+	// Mend is when it heals in a blossom-pink patch round MendAt of
+	// MendRadius blocks, from and until. 0, 0 for none.
+	Mend       [2]float64
+	MendAt     [3]float64
+	MendRadius float64
+}
 
 // DungeonNote is something to show a keeper in a run, at At.
 type DungeonNote struct {
@@ -1063,8 +1144,10 @@ type Prop struct {
 	State    int
 }
 
-func (DungeonState) event() {}
-func (DungeonNote) event()  {}
-func (DungeonHaul) event()  {}
-func (Deeds) event()        {}
-func (Prop) event()         {}
+func (UpgradeHearth) request() {}
+func (Boss) event()            {}
+func (DungeonState) event()    {}
+func (DungeonNote) event()     {}
+func (DungeonHaul) event()     {}
+func (Deeds) event()           {}
+func (Prop) event()            {}

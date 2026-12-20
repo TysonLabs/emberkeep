@@ -1,0 +1,54 @@
+{
+  "$schema_version": 1,
+  "action": "spit",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 600,
+    "strike_ms": 500,
+    "recover_ms": 400
+  },
+  "hit_ms": 600,
+  "hit": {
+    "shape": "circle",
+    "radius": 1.5
+  },
+  "keys": [
+    {
+      "ms": 0,
+      "name": "rest",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 400,
+      "name": "draws back",
+      "ease": "in",
+      "joints": {
+        "stalk.pitch": -30,
+        "head.pitch": 35
+      }
+    },
+    {
+      "ms": 600,
+      "name": "spits",
+      "ease": "out",
+      "joints": {
+        "stalk.pitch": 25,
+        "head.pitch": -30
+      }
+    },
+    {
+      "ms": 900,
+      "name": "settles",
+      "ease": "in-out",
+      "joints": {
+        "stalk.pitch": 5
+      }
+    },
+    {
+      "ms": 1500,
+      "name": "rest",
+      "joints": {}
+    }
+  ]
+}

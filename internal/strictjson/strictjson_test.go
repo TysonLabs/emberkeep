@@ -155,3 +155,28 @@ func TestLinesNameTheFileOnEachLine(t *testing.T) {
 		t.Errorf("got %q for another error", got)
 	}
 }
+
+// An embedded struct's fields are read as the outer one's, as
+// encoding/json reads them, and checked the same (#325: the end dungeon
+// is a dungeon and more).
+func TestAnEmbeddedStructsFieldsAreTheOuterOnes(t *testing.T) {
+	type inner struct {
+		A int `json:"a"`
+		B int `json:"b,omitempty"`
+	}
+	type outer struct {
+		inner
+		C int `json:"c"`
+	}
+	var o outer
+	if err := Decode([]byte(`{"a": 1, "c": 3}`), &o); err != nil || o.A != 1 || o.C != 3 {
+		t.Errorf("%+v %v", o, err)
+	}
+	var m *MissingError
+	if err := Decode([]byte(`{"c": 3}`), &o); !errors.As(err, &m) || len(m.Fields) != 1 || m.Fields[0].Name != "a" {
+		t.Errorf("a missing embedded field: %v", err)
+	}
+	if err := Decode([]byte(`{"a": 1, "c": 3, "d": 4}`), &o); err == nil || !strings.Contains(err.Error(), `unknown field "d"`) {
+		t.Errorf("an unknown field: %v", err)
+	}
+}

@@ -45,6 +45,12 @@ type Config struct {
 	// SparBonus turns on the fourth wave of a sparring run, the bonus
 	// wave with the Brambleback. It is off for the first playtest.
 	SparBonus bool
+	// OpenEnd opens the tier's end dungeon to every keeper, cleared or
+	// not, and SkipTo starts each dungeon run at that room, its doors
+	// before it open (#325): for pictures and playtests, never a real
+	// server.
+	OpenEnd bool
+	SkipTo  int
 }
 
 // shown is how the other players are told where a player is.
@@ -167,6 +173,9 @@ type Server struct {
 	// ones; tests set it.
 	dungeons    []*run
 	dungeonTier *dungeon.Tier
+	// openEnd and skipTo are Config's.
+	openEnd bool
+	skipTo  int
 }
 
 // Errors that Join gives.
@@ -190,7 +199,7 @@ func New(c Config) (*Server, error) {
 	// The land for every place is made now, so that nothing but a start
 	// of the server ever has to wait for land.
 	land := worldgen.New(c.Seed, c.Capacity)
-	s := &Server{capacity: c.Capacity, land: land, world: land.Generate(), dirty: true, sparBonus: c.SparBonus}
+	s := &Server{capacity: c.Capacity, land: land, world: land.Generate(), dirty: true, sparBonus: c.SparBonus, openEnd: c.OpenEnd, skipTo: max(0, c.SkipTo)}
 	s.openGrounds()
 	return s, nil
 }
@@ -411,6 +420,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.DungeonAct:
 		s.dungeonRequest(p, r)
+		return 0
+	case proto.UpgradeHearth:
+		s.upgradeHearth(p)
 		return 0
 	case proto.Break:
 		if r.Size < 1 || r.Size > build.MaxSize {

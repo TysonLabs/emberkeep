@@ -189,3 +189,27 @@ func (s *Server) armoured(p *player, harm int) int {
 func (s *Server) startKit(hand progress.Family) gear.Kit {
 	return gear.Start(s.gearTuning(), hand)
 }
+
+// upgradeHearth places a Spring Ember from a keeper's kit in their hearth
+// (#325): one ember is spent, and the hearth burns a tier brighter, once.
+// It is kept with the keeper's deeds and saved. Not inside a dungeon or
+// while fighting, as for gear.
+func (s *Server) upgradeHearth(p *player) {
+	deeds, up := p.deeds.Upgrade()
+	switch {
+	case inDungeon(p.in):
+		p.toldGear(proto.ActHearth, 0, proto.NotDungeon)
+	case !s.mayPick(p):
+		p.toldGear(proto.ActHearth, 0, proto.NotFighting)
+	case !up:
+		p.toldGear(proto.ActHearth, 0, proto.NotAgain)
+	case p.kit.Embers < 1:
+		p.toldGear(proto.ActHearth, 0, proto.NotEnough)
+	default:
+		kit := p.kit
+		kit.Embers--
+		p.kit, p.deeds, s.dirty = kit, deeds, true
+		p.toldGear(proto.ActHearth, 0, proto.Kept)
+		p.out = append(p.out, proto.Deeds{Deeds: p.deeds})
+	}
+}

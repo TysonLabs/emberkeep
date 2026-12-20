@@ -119,9 +119,15 @@ func (t *Telegraph) Covers(now, x, z float64) bool {
 // the shape, its edge included.
 func (s *Shape) Contains(x, z float64) bool {
 	dx, dz := x-float64(s.At[0]), z-float64(s.At[2])
-	if s.Form == Circle {
-		r := float64(s.Radius)
-		return dx*dx+dz*dz <= r*r
+	d := math.Hypot(dx, dz)
+	switch s.Form {
+	case Circle:
+		return d <= float64(s.Radius)
+	case Ring:
+		return d <= float64(s.Radius) && d >= float64(s.Inner)
+	case Sector:
+		off := math.Remainder(math.Atan2(dz, dx)-float64(s.Facing), 2*math.Pi)
+		return d <= float64(s.Radius) && (d == 0 || math.Abs(off) <= float64(s.Arc)/2)
 	}
 	cs, sn := math.Cos(float64(s.Facing)), math.Sin(float64(s.Facing))
 	u, v := dx*cs+dz*sn, -dx*sn+dz*cs

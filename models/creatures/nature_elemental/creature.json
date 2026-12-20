@@ -1,0 +1,18 @@
+{
+  "$schema_version": 1,
+  "name": "Nature Elemental",
+  "note": "a grumpy, jealous guardian of roots, thorns and blossom, hugging a lost ember",
+  "voxels_per_block": 8,
+  "vary_shades": true,
+  "smooth": ["#ffde8c", "#ffc460"],
+  "size": {"long": 4.5, "tall": 6.2, "wide": 4.5, "stand": 1.25},
+  "stars": {"forward": 0, "up": 6.6},
+  "bones": [
+    {"name": "root", "turns": {"pitch": [-20, 20], "roll": [-20, 20]}},
+    {"name": "body", "parent": "root", "part": "body.vox", "joint": [17, 17, 10], "turns": {"pitch": [-25, 25], "yaw": [-30, 30]}},
+    {"name": "head", "parent": "body", "at": [5, 22, 0], "part": "head.vox", "joint": [7, 9, 1], "turns": {"pitch": [-30, 30], "yaw": [-40, 40]}},
+    {"name": "arm_r", "parent": "body", "at": [2, 17, 8], "part": "arm.vox", "joint": [6, 14, 13], "turns": {"pitch": [-60, 120], "yaw": [-70, 70]}},
+    {"name": "arm_l", "mirror_of": "arm_r"}
+  ],
+  "gait": {"trot": 1, "stride": 1, "legs": []}
+}

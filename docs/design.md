@@ -54,8 +54,8 @@ land. The hearth stays the place a game starts and the Guide's hint.
 one all-in-one menu of what there is to do in the game: ideas of what to
 try, Your land, the training grounds, Sparring, the workshop, Blueprints,
 My Blocks (paint your own blocks, #297), the Creature Workshop, and
-Dungeons. The three Spring solo dungeons are built; the Creature Workshop
-is not.
+Dungeons. The three Spring solo dungeons and the Elemental's Garden are
+built (#324, #325); the Creature Workshop is not.
 Each entry says what the place is and how to go there. It replaces the
 hearth's T menu; T makes the brush smaller now. The Guide's Go buttons
 work from anywhere (protocol 9). The Guide is the home of dungeons and
@@ -154,7 +154,10 @@ Decided.
 - **The elementals are malevolent.** Each is a monster that the party
   must defeat to close its tier. It is not a trial set by a friendly
   spirit.
-- **The first end boss is a nature elemental.**
+- **The first end boss is a nature elemental.** Built (#325): the Nature
+  Elemental in the Elemental's Garden, fought in three phases (Roots,
+  Thorns, Blossom). On screen it is a grumpy, jealous guardian of its
+  ember, and the defeat banner says it is "calmed".
 
 Proposed, not yet decided:
 
@@ -759,7 +762,7 @@ work, not decisions to reopen.
 | 6. Aim and fire | A key, or a click on the slot with the mouse free (Left Alt held), aims; a left click fires, and so does letting go of the key after holding it 0.25 s; a right click or Esc cancels, with no cooldown spent (#284) | Matches |
 | 6. Facing | Shapes and blows face the way the camera looks, at the reticule, in third and first person (#284). A placed shape would land on the ground under the reticule, held to its range, or at its range the camera's way above the horizon (`placedAt`, tested). No skill is a placed shape yet | Matches the owner's rule of #284 |
 | 7. Moving | Walking does not stop during a blow | Matches |
-| 2, 4, 5 (enemy), 8, 9 | No enemies, projectiles, rings or heals yet | Not built |
+| 2, 4, 5 (enemy), 8, 9 | Enemy ground shapes are built for the Spring enemies and the Nature Elemental (#325): circles, strips, fans and rings with ember fill from the middle out, spiked edges and stripes; lobbed seeds; the boss's blossom-pink mending. Player projectiles and healing shapes are built too (#321) | Built in part (#321, #325) |
 | 8.4 Walls | Ground shapes pass through walls | Matches v1 |
 
 Each weapon gets shapes of its own. These are examples to show the shape;

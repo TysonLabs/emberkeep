@@ -8,6 +8,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -17,6 +18,20 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
+
+func TestArenaOnlySkipsRoomsWithAStartingDungeon(t *testing.T) {
+	oldArena, oldDungeon := startInArena, startInDungeon
+	t.Cleanup(func() { startInArena, startInDungeon = oldArena, oldDungeon })
+
+	startInArena, startInDungeon = true, ""
+	if got := localServerConfig(7); got.SkipTo != 0 {
+		t.Fatalf("-arena without -dungeon skips to room %d", got.SkipTo)
+	}
+	startInDungeon = "root_cellar"
+	if got := localServerConfig(7); got.SkipTo != dungeon.MaxRooms {
+		t.Fatalf("-arena with -dungeon skips to room %d", got.SkipTo)
+	}
+}
 
 func TestBlueprintEventEmptiesTheSlot(t *testing.T) {
 	w := new(world.World)

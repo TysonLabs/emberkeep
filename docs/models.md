@@ -177,10 +177,14 @@ A creature (a body that is not a person) is a folder too, inside a
 actions and looping stances) are in `data/animation/<name>/`; see
 "A creature's clips" in [animation.md](animation.md).
 
-The built-in creatures are in the source: `models/creatures/cinderhound`
-and `models/creatures/sproutling`, built into the game and the server.
-They hold the creatures exactly as the code drew them before (#131); a
-test (`TestTheCreaturesDrawAsTheCodeDid` in `cmd/internal/figure`) checks
+The built-in creatures are in the source, `models/creatures/<name>/`,
+built into the game and the server: the Sproutling and the Cinderhound,
+and for the Spring dungeons (#325) the Brambleback, the Mire Newt, the
+Bloom Spitter, the three mini-bosses (the Drowned Gardener, the
+Bloomwarden and the Old Rootmother), the Nature Elemental and its
+Seedling. The Sproutling and the Cinderhound hold the creatures exactly
+as the code drew them before (#131); a test
+(`TestTheCreaturesDrawAsTheCodeDid` in `cmd/internal/figure`) checks
 that they still draw so, until their files are changed. To change one,
 change its files in the source and build again.
 
@@ -189,8 +193,18 @@ change its files in the source and build again.
   `design/ui-pass-1`. Its bones (`root`, `body`, `sprout`, `foot_r`,
   `foot_l`) and parts change when the real model is made. Its voxels are
   16 to the block, as the stand-in's are.
-- The Brambleback has no model yet. Its attack is in
-  `internal/creature/attack.go`.
+- The #325 creatures are made in the code's style, in cheerful, rounded
+  shapes for players 6 and up: the Brambleback a thorny bramble ball on
+  four stubby legs; the Mire Newt a squat newt; the Bloom Spitter a
+  flower bud on a stalk; the Drowned Gardener a mossy gardener in a pot
+  hat with a watering can; the Bloomwarden a tall bud with a petal
+  skirt; the Old Rootmother a stump with roots and glowing mushrooms; the
+  Nature Elemental a great body of bark, leaves and blossom with a gold
+  heart, grumpy and never scary; the Seedling a small sprout. Each has
+  its clips in `data/animation/<name>/`; their attacks are in
+  `internal/creature/attack.go`, and every head sits at least half a
+  block ahead of the body (`TestEveryCreatureIsSculpted`). The Seedling
+  has no attack, and some have no head or foot bone.
 - A `creatures` folder in the folder of characters is not read as a
   character. The game reads only the built-in creatures for now.
 

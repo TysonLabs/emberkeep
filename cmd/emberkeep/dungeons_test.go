@@ -67,6 +67,20 @@ func TestAStartedRunShowsItsBannerAndThenItsNotesInTurn(t *testing.T) {
 	}
 }
 
+func TestTheClearScreenKeepsEndBossBanners(t *testing.T) {
+	g, _ := delver(t)
+	g.dungeon.banners = nil
+	g.hear([]proto.Event{
+		proto.DungeonNote{Note: proto.NoteCalmed},
+		proto.DungeonNote{Note: proto.NoteEmber},
+		proto.DungeonState{Run: 3, Dungeon: dungeonTier().End.ID, Phase: proto.DungeonClear, Room: 3, Rooms: 4},
+	})
+	bs := g.dungeon.banners
+	if len(bs) != 2 || bs[0].say != "Nature Elemental calmed!" || bs[1].say != "You got the Spring Ember!" || bs[1].at != bannerSpan {
+		t.Fatalf("clear-screen banners %+v", bs)
+	}
+}
+
 func TestDungeonEventsLearnTheServerClock(t *testing.T) {
 	stateGame := &game{at: travel{realm: proto.Dungeon}}
 	setNow(stateGame, 10)
@@ -234,21 +248,27 @@ func TestADownedKeeperInADungeonStaysStill(t *testing.T) {
 
 func TestChallengesShowWhatTheKeeperHasDone(t *testing.T) {
 	g := &game{}
-	var glass, elemental *challenge
+	var glass, elemental, party *challenge
 	for _, tier := range gameTiers {
 		for i := range tier.Challenges {
 			switch tier.Challenges[i].ID {
 			case dungeon.Glass:
 				glass = &tier.Challenges[i]
-			case "let_them_grow":
+			case dungeon.LetThemGrow:
 				elemental = &tier.Challenges[i]
+			case dungeon.TwoAgainstFour:
+				party = &tier.Challenges[i]
 			}
 		}
 	}
-	if glass == nil || elemental == nil {
+	if glass == nil || elemental == nil || party == nil {
 		t.Fatal("the challenges are not in the tier")
 	}
-	if g.done(glass) || !playable(glass) || playable(elemental) {
+	// The Elemental's Garden's can be done (#325); the party's waits.
+	if !playable(elemental) || playable(party) {
+		t.Error("the garden's challenges are not open, or the party's is")
+	}
+	if g.done(glass) || !playable(glass) {
 		t.Fatal("a challenge was done before it was")
 	}
 	g.hear([]proto.Event{proto.Deeds{Deeds: dungeon.Deeds{Done: []string{dungeon.Glass}}}})

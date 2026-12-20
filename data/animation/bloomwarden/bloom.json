@@ -1,0 +1,60 @@
+{
+  "$schema_version": 1,
+  "action": "bloom",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 1000,
+    "strike_ms": 800,
+    "recover_ms": 500
+  },
+  "hit_ms": 1000,
+  "hit": {
+    "shape": "ring",
+    "radius": 6,
+    "inner": 2.5
+  },
+  "keys": [
+    {
+      "ms": 0,
+      "name": "rest",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 700,
+      "name": "crouches, petals close",
+      "ease": "in",
+      "joints": {
+        "root.squash": 0.82,
+        "petals.yaw": 60,
+        "petals.pitch": -20
+      }
+    },
+    {
+      "ms": 1000,
+      "name": "bursts open",
+      "ease": "out",
+      "joints": {
+        "root.squash": 1.12,
+        "petals.yaw": 180,
+        "petals.pitch": 25
+      }
+    },
+    {
+      "ms": 1400,
+      "name": "spins down",
+      "ease": "in-out",
+      "joints": {
+        "root.squash": 1,
+        "petals.yaw": 300
+      }
+    },
+    {
+      "ms": 2300,
+      "name": "rest",
+      "joints": {
+        "petals.yaw": 360
+      }
+    }
+  ]
+}

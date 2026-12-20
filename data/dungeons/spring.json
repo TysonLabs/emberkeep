@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The Spring solo dungeons (#324): rooms in order, joined by doors, and their enemies. Sproutlings and the Cinderhound stand in for the Spring enemies of #325. health and harm make every enemy of a dungeon stronger for its level band; a foe's own health makes one stronger still. loot is enemy, strong_enemy or boss (data/gear/gear.json). With shuffle, the middle rooms without a chest change places each run. flood_seconds is when the cellar's water goes down (Against the flood). The Elemental's Garden opens when each solo dungeon is cleared once; #325 builds it. Starting points to tune by playtest.",
+  "note": "The Spring dungeons (#324, #325): rooms in order, joined by doors, and their enemies. health and harm make every enemy of a dungeon stronger for its level band; a foe's own health makes one stronger still. loot is enemy, strong_enemy or boss (data/gear/gear.json). With shuffle, the middle rooms without a chest change places each run. flood_seconds is when the cellar's water goes down (Against the flood). Each solo dungeon's last room has its mini-boss. The Elemental's Garden (end) opens when each solo dungeon is cleared once: garden rooms, then the Nature Elemental's arena. Its boss's numbers are its own, not made more by the end's health and harm; party_health makes the end stronger for 1 to 4 keepers at the start (#326). enemies are each kind's numbers before a dungeon's health and harm: speed in blocks a second, range in blocks, wait in seconds after an attack. Starting points to tune by playtest.",
   "tier": "spring",
   "title": "Spring Dungeons",
   "dungeons": [
@@ -17,9 +17,9 @@
       "shuffle": true,
       "rooms": [
         {"width": 16, "depth": 14, "foes": [{"kind": "sproutling", "count": 2}]},
-        {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 3}]},
-        {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 2}, {"kind": "cinderhound", "count": 1}]},
-        {"width": 20, "depth": 18, "chest": true, "foes": [{"kind": "cinderhound", "count": 1, "health": 2.0, "loot": "boss"}, {"kind": "sproutling", "count": 2}]}
+        {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 2}, {"kind": "mire_newt", "count": 1}]},
+        {"width": 18, "depth": 16, "foes": [{"kind": "mire_newt", "count": 2}, {"kind": "sproutling", "count": 1}]},
+        {"width": 20, "depth": 18, "chest": true, "foes": [{"kind": "drowned_gardener", "count": 1, "loot": "boss"}, {"kind": "sproutling", "count": 2}]}
       ]
     },
     {
@@ -35,9 +35,9 @@
       "rooms": [
         {"width": 16, "depth": 14, "foes": [{"kind": "sproutling", "count": 3}]},
         {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 2}, {"kind": "cinderhound", "count": 1}]},
-        {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 4}]},
-        {"width": 20, "depth": 16, "chest": true, "foes": [{"kind": "cinderhound", "count": 2}]},
-        {"width": 22, "depth": 18, "chest": true, "foes": [{"kind": "cinderhound", "count": 1, "health": 2.5, "loot": "boss"}, {"kind": "sproutling", "count": 3}]}
+        {"width": 18, "depth": 16, "foes": [{"kind": "brambleback", "count": 1}, {"kind": "sproutling", "count": 3}]},
+        {"width": 20, "depth": 16, "chest": true, "foes": [{"kind": "cinderhound", "count": 1}, {"kind": "brambleback", "count": 1}]},
+        {"width": 22, "depth": 18, "chest": true, "foes": [{"kind": "bloomwarden", "count": 1, "loot": "boss"}, {"kind": "sproutling", "count": 2}]}
       ]
     },
     {
@@ -52,10 +52,10 @@
       "shuffle": true,
       "rooms": [
         {"width": 16, "depth": 14, "foes": [{"kind": "sproutling", "count": 2}, {"kind": "cinderhound", "count": 1}]},
-        {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 4}]},
-        {"width": 18, "depth": 16, "foes": [{"kind": "cinderhound", "count": 2}, {"kind": "sproutling", "count": 1}]},
-        {"width": 20, "depth": 18, "chest": true, "foes": [{"kind": "cinderhound", "count": 1, "health": 1.5, "loot": "strong_enemy"}, {"kind": "cinderhound", "count": 1}, {"kind": "sproutling", "count": 2}]},
-        {"width": 22, "depth": 18, "chest": true, "foes": [{"kind": "cinderhound", "count": 1, "health": 2.5, "loot": "boss"}, {"kind": "cinderhound", "count": 2}]}
+        {"width": 18, "depth": 16, "foes": [{"kind": "brambleback", "count": 1}, {"kind": "sproutling", "count": 2}]},
+        {"width": 18, "depth": 16, "foes": [{"kind": "cinderhound", "count": 1}, {"kind": "brambleback", "count": 1}, {"kind": "sproutling", "count": 1}]},
+        {"width": 20, "depth": 18, "chest": true, "foes": [{"kind": "brambleback", "count": 1, "health": 1.5, "loot": "strong_enemy"}, {"kind": "cinderhound", "count": 1}, {"kind": "sproutling", "count": 2}]},
+        {"width": 22, "depth": 18, "chest": true, "foes": [{"kind": "old_rootmother", "count": 1, "loot": "boss"}, {"kind": "cinderhound", "count": 1}]}
       ]
     }
   ],
@@ -64,6 +64,42 @@
     "name": "Elemental's Garden",
     "line": "A wild garden grown around a lost ember. The Nature Elemental is waiting!",
     "levels": [9, 10],
-    "locked": "Clear each Spring dungeon once to open!"
+    "look": "garden",
+    "health": 3.2,
+    "harm": 1.8,
+    "rooms": [
+      {"width": 18, "depth": 16, "foes": [{"kind": "bloom_spitter", "count": 2}, {"kind": "sproutling", "count": 2}]},
+      {"width": 20, "depth": 18, "foes": [{"kind": "brambleback", "count": 1}, {"kind": "bloom_spitter", "count": 1}, {"kind": "cinderhound", "count": 1}]},
+      {"width": 20, "depth": 18, "chest": true, "foes": [{"kind": "bloom_spitter", "count": 2}, {"kind": "brambleback", "count": 1}, {"kind": "sproutling", "count": 2}]},
+      {"width": 28, "depth": 26, "foes": [{"kind": "nature_elemental", "count": 1}]}
+    ],
+    "locked": "Clear each Spring dungeon once to open!",
+    "boss": {
+      "health": 1500,
+      "phases": [0.66, 0.33],
+      "seedlings": 4,
+      "seedling_health": 30,
+      "pause": 1.0,
+      "weak": 2.0,
+      "mend": {"seconds": 3, "heal": 60, "per_seedling": 40, "radius": 4.5},
+      "attacks": {
+        "root_sweep": {"harm": 22, "windup": 1.4, "radius": 10, "arc": 110},
+        "root_slam": {"harm": 18, "windup": 1.2, "radius": 2.2},
+        "thorn_walls": {"harm": 22, "windup": 1.6, "width": 2, "gap": 4, "count": 2},
+        "bloom_blast": {"harm": 30, "windup": 2.2, "radius": 7},
+        "falling_petals": {"harm": 16, "windup": 1.4, "radius": 1.8, "count": 5}
+      }
+    },
+    "party_health": [1.0, 1.6, 2.2, 2.8]
+  },
+  "enemies": {
+    "sproutling": {"health": 20, "speed": 4, "harm": 8, "range": 5, "wait": 2.0},
+    "cinderhound": {"health": 30, "speed": 5, "harm": 12, "range": 6, "wait": 2.5},
+    "brambleback": {"health": 40, "speed": 3, "harm": 12, "range": 8, "wait": 3.0},
+    "mire_newt": {"health": 18, "speed": 3, "harm": 8, "range": 9, "wait": 2.5},
+    "bloom_spitter": {"health": 22, "speed": 2, "harm": 10, "range": 10, "wait": 2.2},
+    "drowned_gardener": {"health": 100, "speed": 2, "harm": 12, "range": 10, "wait": 2.5},
+    "bloomwarden": {"health": 110, "speed": 2.5, "harm": 14, "range": 5.5, "wait": 2.0},
+    "old_rootmother": {"health": 120, "speed": 2, "harm": 14, "range": 10, "wait": 2.0}
   }
 }

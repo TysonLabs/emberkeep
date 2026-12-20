@@ -62,10 +62,11 @@ and your hexagon, and cross ponds on plank bridges.
 | `-pointer X,Y` | With `-screenshot -third`: the mouse is free, as while Left Alt is held, with the pointer at that pixel, to show a hovered slot of a bar |
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
-| `-dungeon ID` | Start a run of a Spring dungeon as soon as the land is drawn: `root_cellar`, `glasshouse` or `old_tree_hollow` |
-| `-dungeon-screen NAME` | With `-screenshot -dungeon ID`: show a screen of the run as the server's events would: `start`, `locked`, `lock`, `open`, `chest`, `challenge`, `clear` or `down`; `fight` waits for the first room's enemies |
+| `-dungeon ID` | Start a run of a Spring dungeon as soon as the land is drawn: `root_cellar`, `glasshouse`, `old_tree_hollow` or `elementals_garden` (the game's own server opens it for the picture) |
+| `-arena` | With `-dungeon ID`: the run starts in the dungeon's last room, the guardian's or the Nature Elemental's, its doors open |
+| `-dungeon-screen NAME` | With `-screenshot -dungeon ID`: show a screen of the run as the server's events would: `start`, `locked`, `lock`, `open`, `chest`, `challenge`, `clear` or `down`; `fight` waits for the first room's enemies. With `-arena`: `boss` (the Nature Elemental's bar and banner), `sweep`, `slam`, `thorns`, `weak` (the gold weak spot), `mend` (its pink mending), `petals`, `calmed`, `ember` (the clear screen with the Spring Ember), and for the guardians `lob` (the Drowned Gardener's seeds, `-dungeon root_cellar`), `ring` (the Bloomwarden's, `glasshouse`) or `rootsweep` (the Old Rootmother's, `old_tree_hollow`) |
 | `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, it builds a small tower and a wall, saves them as blueprints 1 and 2, and the picture shows the Game Guide at the workshop, with its blueprint slots |
-| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `skills`, `gear`, `achievements`, `challenges`, `settings`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth`, `loot`, `dungeons`, `dungeons-open`, `leave-dungeon` or `challenges-done` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes (`gear` is My Gear), the Game Guide, a tab of the Hearth, the loot toasts (add `-demo` to show the HUD), the Guide's Dungeons page (`dungeons-open`: each dungeon cleared), the question to leave a dungeon (with `-dungeon`), or Challenges with one done |
+| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `skills`, `gear`, `achievements`, `challenges`, `settings`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`, `hearthlit`, `loot`, `dungeons`, `dungeons-open`, `leave-dungeon` or `challenges-done` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes (`gear` is My Gear), the Game Guide, a tab of the Hearth (`emberhearth`: Upgrade Hearth with the Spring Ember; `hearthask`: its question; `season`: Season 1 complete; `hearthdone`: the tab after), the keeper's lit hearth on the land (`hearthlit`), the loot toasts (add `-demo` to show the HUD), the Guide's Dungeons page (`dungeons-open`: each dungeon cleared), the question to leave a dungeon (with `-dungeon`), or Challenges with one done |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-weapon ID` | With `-fight`: hold another starter weapon: `sword_shield`, `bow`, `fire_staff` or `ember_censer`. With `-aim 1` the picture shows its skill's aimed circle |
@@ -401,9 +402,11 @@ change. The game starts in build mode.
   Hearth. Craft a common piece from materials and ember essence, upgrade
   a common piece to Uncommon, forge an Ember-Forged piece from 10
   fragments, gild an Ember-Forged piece up to +5, or break gear down.
-  Upgrade Hearth waits for the Spring Ember. The Spring dungeons give
-  materials and ember essence, and their chests can give pieces. The
-  Elemental's Garden will bring fragments and the Spring Ember.
+  Upgrade Hearth places the Spring Ember in your hearth, once: "Your
+  hearth burns brighter!", and Season 1 is complete. The Spring dungeons
+  give materials and ember essence, and their chests can give pieces.
+  The guardian at the end of each dungeon and the Nature Elemental give
+  more, fragments too.
 - After a shield slam its slot counts down 6 seconds before you can aim it
   again: a dark shade clears round the slot, and the seconds show.
 - While a blow is under way, a gold shape shows what it reaches. It is
@@ -492,8 +495,24 @@ card. It works from anywhere.
   any glass, the root cellar before the water goes down, or the hollow
   without lighting a lantern. The Challenges pane shows the ones you
   have done.
-- Clear each Spring dungeon once to open the **Elemental's Garden**. It
-  is coming soon.
+- A guardian waits in the last room of each dungeon: the Drowned
+  Gardener, the Bloomwarden and the Old Rootmother. Their name and health
+  show at the top of the screen.
+- Enemies show where they will strike: an orange patch with a spiky edge
+  and stripes grows from the middle out. Step out of it before it fills.
+  Some enemies throw seeds that land where the patch is.
+- Clear each Spring dungeon once to open the **Elemental's Garden**: a
+  garden of hedges and blossom trees, then the Nature Elemental, a grumpy
+  guardian that will not give up its ember. It is made for a keeper at
+  level 10.
+  - **Roots:** it sweeps a wide fan and slams the ground under you.
+    Seedlings grow round it.
+  - **Thorns:** walls of thorns with a gap to run through. When it
+    charges its Bloom Blast, hit the glowing gold spot for double harm.
+  - **Blossom:** petals fall round you. A pink patch means it is healing:
+    hit it hard, and break its seedlings so it heals less.
+  - Calm it to get the **Spring Ember**. Put it in your hearth from the
+    Hearth's Upgrade Hearth tab.
 
 ### Your workshop
 
