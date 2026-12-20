@@ -13,6 +13,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -31,7 +32,9 @@ import (
 //	its name, its size, 1 if one face is on all sides (else 0), its
 //	finish, and its pixels (myblock.Block), and (form 5) their build
 //	bar (#311): for each of its proto.BarSlots slots, its kind and its
-//	index (proto.BarSlot)
+//	index (proto.BarSlot), and (form 6) how many bytes their Season 1
+//	progress has (#322), then those bytes: the record that
+//	progress.Character.Append writes, with its own form
 //	each chunk that is not all air: where it is, and its blocks as
 //	world.AppendChunk writes them
 //
@@ -41,11 +44,15 @@ import (
 const (
 	saveMagic = "EMBERKEEP-WORLD\n"
 	// saveForm is the form written. Form 1 has no blueprints, form 2 no
-	// workshop builds, form 3 no own blocks and form 4 no build bars; all
-	// are still read, and a player read from a form without a bar has
-	// proto.DefaultBar. Since form 4 the chunks are in world's chunk form
-	// 2; world reads both.
-	saveForm = 5
+	// workshop builds, form 3 no own blocks, form 4 no build bars and
+	// form 5 no Season 1 progress; all are still read. A player read from
+	// a form without a bar has proto.DefaultBar, and one without progress
+	// starts Season 1 new (progress.New). Since form 4 the chunks are in
+	// world's chunk form 2; world reads both.
+	saveForm = 6
+	// maxSavedProgress is the most bytes a player's progress record may
+	// take in a file: far more than form 1 of the record needs.
+	maxSavedProgress = 1 << 16
 	// maxSavedChunk is the most bytes one chunk may take in a file. It is
 	// more than a chunk with every block parted.
 	maxSavedChunk = 4 << 20
@@ -65,6 +72,7 @@ type savedPlayer struct {
 	room       []byte // the workshop's build, copied; nil for none
 	blocks     [world.CustomSlots]*myblock.Block
 	bar        [proto.BarSlots]proto.BarSlot
+	char       progress.Character
 }
 
 // Snapshot is a world at one moment, ready to be written. Taking it is
@@ -90,7 +98,7 @@ func (s *Server) Snapshot() *Snapshot {
 		if w := s.workshops[p.number]; w != nil {
 			room = build.TakeBlueprint(w, workshop.Chunk)
 		}
-		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar})
+		n.players = append(n.players, savedPlayer{p.key, p.name, pos, yaw, p.blueprints, p.names, room, p.blocks, p.bar, p.char})
 	}
 	for _, c := range n.at {
 		n.chunks = append(n.chunks, s.world.AppendChunk(nil, c[0], c[1], c[2]))
@@ -176,6 +184,12 @@ func (n *Snapshot) writeForm(w io.Writer, form uint64) (int64, error) {
 			num(uint64(sl.Kind))
 			num(uint64(sl.Index))
 		}
+		if form < 6 {
+			continue
+		}
+		record := p.char.Append(nil)
+		num(uint64(len(record)))
+		b.Write(record)
 	}
 	num(uint64(len(n.at)))
 	for i, c := range n.at {
@@ -328,6 +342,17 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 				// A slot naming an empty blueprint or own block slot was
 				// emptied when that was: keep it empty.
 				p.bar = p.keptBar(bar)
+			}
+		}
+		p.char = progress.New()
+		if form >= 6 {
+			record := bytes(num(maxSavedProgress))
+			if failed == nil {
+				c, err := progress.ReadRecord(record)
+				if err != nil {
+					failed = fmt.Errorf("player %d's progress: %v", p.number, err)
+				}
+				p.char = c
 			}
 		}
 		switch {

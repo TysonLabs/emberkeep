@@ -400,6 +400,9 @@ type game struct {
 	// buildbar.go), and barSeq the Seq of the last SetBar sent.
 	bar    [proto.BarSlots]proto.BarSlot
 	barSeq int
+	// progress is the keeper's Season 1 progress as the server last told
+	// it (#322, protocol 12): levels, XP and picks.
+	progress proto.Progress
 	// blueprints are the player's saved builds, by slot, as the server
 	// said; chosenPlan is the slot the workshop's toolbar saves to and
 	// loads, and turn the quarter turns of a copy being placed.

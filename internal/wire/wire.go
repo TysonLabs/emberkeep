@@ -25,6 +25,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/TysonLabs/emberkeep/internal/myblock"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -102,6 +103,10 @@ const (
 	// The build bar (#311).
 	tSetBar = 64
 	tBar    = 65
+	// Season 1 progress (#322).
+	tPickPerk    = 66
+	tPickMastery = 67
+	tProgress    = 68
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -228,6 +233,13 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return barSlots(u(append(dst, tSetBar), zig(m.Seq)), &m.Slots), nil
 	case proto.Bar:
 		return barSlots(u(append(dst, tBar), zig(m.Seq)), &m.Slots), nil
+	case proto.PickPerk:
+		return u(u(u(append(dst, tPickPerk), zig(int(m.Family))), zig(m.At)), zig(m.Choice)), nil
+	case proto.PickMastery:
+		return u(u(append(dst, tPickMastery), zig(int(m.Family))), zig(m.Choice)), nil
+	case proto.Progress:
+		dst = u(u(append(dst, tProgress), zig(m.XP)), zig(int(m.Family)))
+		return m.Character.Append(dst), nil
 	case proto.Chip:
 		return reals(append(dst, tChip), m.From[0], m.From[1], m.From[2], m.Dir[0], m.Dir[1], m.Dir[2], m.Reach, m.Radius), nil
 	case proto.Moved:
@@ -508,6 +520,18 @@ func Parse(b []byte) (any, error) {
 		m = proto.SetBar{Seq: r.int(), Slots: r.barSlots()}
 	case tBar:
 		m = proto.Bar{Seq: r.int(), Slots: r.barSlots()}
+	case tPickPerk:
+		m = proto.PickPerk{Family: progress.Family(r.int()), At: r.int(), Choice: r.int()}
+	case tPickMastery:
+		m = proto.PickMastery{Family: progress.Family(r.int()), Choice: r.int()}
+	case tProgress:
+		e := proto.Progress{XP: r.int(), Family: progress.Family(r.int())}
+		c, err := progress.ReadRecord(r.rest())
+		if err != nil {
+			return nil, fmt.Errorf("%w: %v", ErrMessage, err)
+		}
+		e.Character = c
+		m = e
 	case tChip:
 		m = proto.Chip{From: r.place(), Dir: r.place(), Reach: r.real(), Radius: r.real()}
 	case tMoved:

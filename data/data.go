@@ -54,3 +54,10 @@ var Checks embed.FS
 //
 //go:embed movement/*.json
 var Movement embed.FS
+
+// Progress holds Season 1's progression: progress/progress.json, the XP
+// each level needs, what each win gives, and each weapon family's perks
+// and masteries (#322). See "progress.json" in docs/tooling.md.
+//
+//go:embed progress/*.json
+var Progress embed.FS

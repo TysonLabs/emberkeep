@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/myblock"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
@@ -52,6 +53,10 @@ func messages() []any {
 		proto.ForgetBlock{Slot: 4},
 		proto.SetBar{Seq: 7, Slots: [proto.BarSlots]proto.BarSlot{{Kind: proto.BarBlock, Index: 2}, {Kind: proto.BarMyBlock, Index: 99}, {}, {Kind: proto.BarBlueprint, Index: 41}}},
 		proto.Bar{Seq: 0, Slots: proto.DefaultBar()},
+		proto.PickPerk{Family: progress.Bow, At: 3, Choice: 2},
+		proto.PickMastery{Family: progress.EmberCenser, Choice: 1},
+		proto.Progress{Character: grown(), XP: 25, Family: progress.FireStaff},
+		proto.Progress{Character: progress.New()},
 		proto.ReplaceBox{Lo: [3]int{32, 32, 32}, Hi: [3]int{40, 40, 40}, From: world.Brick, To: world.CustomBase + 5},
 		proto.MyBlock{Who: 3, Slot: 7, Block: myblock.Block{Name: "Stripes", Size: myblock.Small, Same: true, Finish: myblock.Speckled, Pixels: bytes.Repeat([]byte{myblock.Red, myblock.White}, 128)}},
 		proto.MyBlock{Who: 3, Slot: 8},
@@ -286,4 +291,17 @@ func FuzzParse(f *testing.F) {
 			t.Fatalf("%#v does not come back the same", m)
 		}
 	})
+}
+
+// grown is a keeper part of the way through Season 1, with picks.
+func grown() progress.Character {
+	t := progress.Built()
+	c := progress.New()
+	c.Hand = progress.FireStaff
+	c.Gain(t, 1800)
+	c.SparGain(t, 20441)
+	if err := c.PickPerk(t, progress.FireStaff, 1, 2); err != nil {
+		panic(err)
+	}
+	return c
 }

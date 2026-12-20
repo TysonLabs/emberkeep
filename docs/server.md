@@ -51,7 +51,10 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 11. It adds `SetBar` and `Bar` (#311): the server
+version is protocol 12. It adds `Progress`, `PickPerk` and `PickMastery`
+(#322): the server keeps each keeper's Season 1 levels, XP, perks and
+mastery, and tells them when they join, after a pick and after each gain.
+Protocol 11 added `SetBar` and `Bar` (#311): the server
 keeps each player's 8-slot build bar and tells it when they join.
 Protocol 10 added `DeleteBlueprint`: an empty workshop no
 longer empties a blueprint slot when saved. It also adds `EditStep`,
@@ -175,7 +178,10 @@ The world is one file, `world.emberkeep`, in the server's folder.
 - The file from the save before is kept as `world.emberkeep.bak`.
 - It holds each player's blueprints, with their names, what each player
   has built in their workshop, and each player's own painted blocks (My
-  Blocks), and each player's build bar. The file is form 5. This server reads forms 1 to 5. An older server cannot read a newer form, so do
+  Blocks), each player's build bar, and each keeper's Season 1 progress:
+  keeper and weapon levels, XP, perks and mastery (#322). The file is
+  form 6. This server reads forms 1 to 6. A world saved before form 6
+  loads with every keeper at level 1. An older server cannot read a newer form, so do
   not go back to one with a world that was saved by this version.
 - **To back up:** copy `world.emberkeep` anywhere, at any time.
 - **To go back:** stop the server, put a copy in place of
