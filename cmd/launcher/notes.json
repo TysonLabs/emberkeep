@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.8.4",
+    "date": "2026-12-20",
+    "title": "Season 1: Spring!",
+    "new": [
+      "Bring the Spring Ember home! Explore three growing dungeons, grow stronger, and face the Nature Elemental in its garden.",
+      "Four weapons to choose: Sword & Shield, Hunter's bow, Fire staff and Ember censer. Press Tab, open Training grounds and pick one.",
+      "Beat creatures to level up, all the way to 10. At weapon levels 3, 5, 7 and 9 you pick a perk, and at 10 a mastery. Open the menu (Esc), then Progress, then Skills & Perks.",
+      "Find gear in dungeons: seven slots, from your hat to your charm. Open Progress, then My Gear, to wear it and see what is better.",
+      "Make, forge and gild gear at the Hearth: press Tab, open Your land and click Hearth.",
+      "Press Tab and open Dungeons: the Flooded Root Cellar, the Overgrown Glasshouse and the Hollow Under the Old Tree. Clear each one to open the Elemental's Garden.",
+      "Play with friends! Up to four keepers go in together. If a friend goes down, stand by them to help them up."
+    ],
+    "better": [
+      "The healing circle is sky blue, and healing shows as +n by your health.",
+      "Every enemy shows where it will strike, with a spiky orange shape, before it hits."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: 0.8.4 does not play with 0.8.3 players or servers (protocol 12). Please update your server too. Worlds from before still load: every keeper starts at level 1 with a cloth set and one weapon of each kind. Each keeper's levels, perks, gear and dungeons are saved with the world."
+  },
+  {
     "version": "0.8.3",
     "date": "2026-12-19",
     "title": "Your build bar, your way!",
