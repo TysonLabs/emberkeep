@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.8.5",
+    "date": "2026-12-20",
+    "title": "Your keeper, your way!",
+    "new": [
+      "New menus! Press P for Character, U for Weapons, I for Inventory and K for Talents. Or click the five buttons beside your action bar.",
+      "Try all four weapons anywhere outside a fight: press U and pick Hold it.",
+      "Hold to draw the Bow, then let go to shoot. A full draw shoots harder and faster!",
+      "The Fire Staff casts Burning Ground with a little bar, and the Ember Censer sends a wave of warm embers far ahead.",
+      "See your level and your weapon's level at the bottom of the screen. Every level-up tells you what it gives."
+    ],
+    "better": [
+      "After a dungeon, buttons take you straight to your new gear and to the Hearth.",
+      "Attacking slows your steps, so use Dodge (Shift) to get out of the way!",
+      "The Nature Elemental glows gold when you can hit it for double. Every double hit shows a big ×2!",
+      "Change a perk any time outside a fight."
+    ],
+    "fixed": [
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: 0.8.5 does not play with 0.8.4 players or servers (protocol 13). Please update your server too. Worlds and keepers from 0.8.4 still load. Esc now holds only system options; the Codex, Achievements, Challenges and your statistics moved to the Tab Guide."
+  },
+  {
     "version": "0.8.4",
     "date": "2026-12-20",
     "title": "Season 1: Spring!",
