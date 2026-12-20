@@ -16,6 +16,8 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in the next build
 
+The next build is protocol 13, as 0.8.5: it plays with 0.8.5.
+
 - **Attacks that land on time** (#356). With each weapon, watch your
   arms in first person and your keeper in third: each attack winds up,
   meets its hit on the moment it lands, and follows through. An arrow's
