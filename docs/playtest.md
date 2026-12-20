@@ -14,17 +14,39 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 0.8.3
+
+0.8.3 is protocol 11: it does not play with 0.8.2. Every game and server must update.
+
+- **One build bar.** In build mode, keys 1 to 8 choose a slot. A slot
+  can hold a building block, one of your painted blocks or a blueprint.
+  A blueprint slot has a little house in its corner; choose it and its
+  ghost shows, then right-click to place a copy. G turns it.
+- **The Build Library.** Press X, or click Library at the end of the
+  bar. Try the three tabs. Put an item on the bar three ways: drag it
+  onto a slot; click it, then a slot; point at it and press 1 to 8.
+  Reset bar puts back the 8 building blocks. X, Esc or a click outside
+  closes it.
+- **Put on bar.** In your workshop, save a blueprint with the toolbar:
+  a Put on bar button shows over the bar (hold Left Alt to click it).
+  In the Guide, Blueprints and My Blocks have a Put on bar button too.
+- **Pick a block.** Aim at a block and press the middle mouse button.
+  It is chosen on the bar, or put in the chosen slot.
+- **It is kept.** Leave and join again: your bar is the same. Delete a
+  blueprint or Forget a block that is on the bar: its slot empties.
+- **The painter's colours.** Open the painter at different window
+  sizes: the 32 colours sit in 2 rows of 16 or 4 rows of 8.
+
 ## What to try in 0.8.2
 
-0.8.2 is protocol 11: it does not play with 0.8.1. Every game and server must update.
+0.8.2 is protocol 10: it does not play with 0.8.1. Every game and server must update.
 
 - **Paint a block.** Press Tab and open My Blocks. Choose a slot and
   click Paint it. Try the pencil, Fill, Line, Rectangle and Mirror, a
   stamp, Start from, the Look and the 32 by 32 size. Give it a name and
   click Save. Cancel or Esc with changes asks first.
-- **Build with it.** In build mode press X for the Build Library, put your
-  painted block on the bar, and place it. A friend joined to your world
-  sees it.
+- **Build with it.** In build mode press ] for My Blocks on the bar, and
+  place your block. A friend joined to your world sees it.
 - **Make a copy and Forget.** Make a copy of a block, then Forget one
   you placed: it asks first, and the placed blocks turn blank.
 - **Ideas.** Open the Guide at "What should I do?" and try an idea.
@@ -32,9 +54,9 @@ How playtesters report what they see, and what to try in the current build.
   and Load a blueprint, Mirror, and Clear room.
 - **Box tools.** In your workshop, Select box, then Fill, Replace, Copy
   and Paste. Hide layer and Show layer to build inside.
-- **Place a copy.** On your land press X, put a blueprint on the bar,
-  choose its slot and look at its ghost in its own colours. Move it with
-  the arrow keys, place it, then press Ctrl+Z to take it back.
+- **Place a copy.** On your land press X, pick a blueprint and look at
+  its ghost in its own colours. Move it with the arrow keys, place it,
+  then press Ctrl+Z to take it back.
 
 ## What to try in 0.8.1
 
