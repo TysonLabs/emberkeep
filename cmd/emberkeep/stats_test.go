@@ -82,15 +82,21 @@ func TestTheWordsOfProgress(t *testing.T) {
 	}
 }
 
-func TestEscFromProgressGoesBackToTheHub(t *testing.T) {
-	g := fighter()
-	g.escape()
-	g.choose(rowProgress)
-	if g.menu.pane != paneProgress {
-		t.Fatal("Progress did not open")
+// The Guide's Statistics page has the former Progress pane's facts and
+// stats (#337), and the game menu has no Progress row.
+func TestStatisticsAreInTheGuideNotTheGameMenu(t *testing.T) {
+	for i := 0; i < menuRows; i++ {
+		switch menuRow[i].label {
+		case "Progress", "Codex", "Achievements", "Challenges":
+			t.Errorf("the game menu still has %s", menuRow[i].label)
+		}
 	}
-	g.escape()
-	if g.menu.pane != paneHub || g.menu.row != rowProgress || !g.menu.open {
-		t.Errorf("Esc in Progress: pane %d, row %d", g.menu.pane, g.menu.row)
+	if guideRows[guideStats].name != "Statistics" {
+		t.Errorf("the Guide's Statistics row is %q", guideRows[guideStats].name)
+	}
+	for _, e := range []guideEntry{guideCodex, guideAchievements, guideChallenges} {
+		if guidePanes[e].label == "" {
+			t.Errorf("the Guide's %s page opens nothing", guideRows[e].name)
+		}
 	}
 }

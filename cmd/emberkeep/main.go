@@ -130,7 +130,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Skills & Perks (skills), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints), Statistics (stats) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter); with the sample keeper and kit, Character (character), Weapons (weapons), Inventory (inventory) or Talents & Abilities (talents)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -471,8 +471,16 @@ type game struct {
 	// back.
 	nudge      [3]int
 	copyPlaced bool
-	guide      guide  // the Game Guide's state (guide.go)
-	target     target // what the player is aiming at
+	guide      guide // the Game Guide's state (guide.go)
+	// rpg is the Character, Inventory or Talents & Abilities menu open
+	// (rpg.go, #337), and gearNew says gear was found and Inventory has
+	// not been opened since: its button has a gold dot.
+	rpg     rpgView
+	gearNew bool
+	// hudPress says a click on the HUD opened a menu and its button is
+	// not let go yet: the menu only shows until it is.
+	hudPress bool
+	target   target // what the player is aiming at
 	// skillKey is the skill key held since it aimed its skill: letting it
 	// go after a hold fires the skill (fight.go, #284).
 	skillKey skillKey
@@ -1150,7 +1158,7 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	if rl.IsKeyPressed(rl.KeyG) && g.planning() {
 		g.turn = (g.turn + 1) % 4
 	}
-	g.chip = rl.IsKeyDown(rl.KeyC) // chipping lasts while C is held (#280)
+	g.chip = chipHeld(rl.IsKeyDown) // chipping lasts while C is held (#280)
 	ctrl := rl.IsKeyDown(rl.KeyLeftControl) || rl.IsKeyDown(rl.KeyRightControl)
 	shift := rl.IsKeyDown(rl.KeyLeftShift) || rl.IsKeyDown(rl.KeyRightShift)
 	g.undoKeys(ctrl, shift, rl.IsKeyPressed(rl.KeyZ), rl.IsKeyPressed(rl.KeyY))
@@ -1678,6 +1686,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return err
 	}
 	defer sc.unload()
+	sc.playing = playingWhere(joinAddr)
 	sc.pops = &g.pops // the placed blocks popping in hold their chunks back (#280)
 	if sc.frames, err = impact.LoadFrames(); err != nil {
 		return err
@@ -1792,6 +1801,16 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			if free && !g.sparUI.open() && !g.dungeonModal() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
 				g.toggleGuide()
 			}
+			// P, I and K open Character, Inventory and Talents & Abilities,
+			// and close them (#337). They do nothing while a name is typed,
+			// with the game menu open, or on a Sparring or dungeon screen.
+			if free && loading.done() {
+				for _, rk := range rpgKeys {
+					if rl.IsKeyPressed(rk.key) {
+						g.pressRPG(rk.pane)
+					}
+				}
+			}
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
 				g.toggleFlying()
 			}
@@ -1851,8 +1870,20 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			g.stats.played += float64(rl.GetFrameTime())
 		}
 		g.aim()
+		// A click on the bar beside the action bar, or on the HUD strip,
+		// opens its menu, and is not also a place, a break or a blow (#337).
+		if loading.done() && screenshot == "" && !g.busy() && !g.inMenu() && g.clicks[0] && g.pointerFree(captured) {
+			at := rl.GetMousePosition()
+			if g.hudClick(at.X/sc.hud.Scale(), at.Y/sc.hud.Scale(), sc.hud.W(), sc.hud.H()) {
+				g.clicks = [2]bool{}
+				// The release of this click must not use what the menu has
+				// under the pointer.
+				g.hudPress = rl.IsMouseButtonDown(rl.MouseButtonLeft) || rl.IsMouseButtonReleased(rl.MouseButtonLeft)
+			}
+		}
 		if loading.done() && screenshot == "" && !g.busy() && !g.inMenu() {
 			g.work(sc, captured, rl.GetFrameTime())
+			g.weaponsCue()
 		}
 		if loading.done() {
 			g.releasePops(sc)
@@ -1942,6 +1973,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
 		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
 		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
+		sc.hearth = g.hearthPropsNow()
 		sc.regrowNow = now
 		sc.popsNow = now
 		sc.ground = g.cover()
@@ -1983,7 +2015,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		if drawsGameUI(screenshot, demo, g) {
 			sc.hud.SetScale(ui.AutoScale(rl.GetScreenWidth(), rl.GetScreenHeight(), g.settings.uiOffset()))
-			sc.hud.ShowOnly(!g.inMenu())
+			// The click that opened a menu from the HUD is let go over the
+			// menu: until then the menu only shows.
+			sc.hud.ShowOnly(!g.inMenu() || g.hudPress)
+			if !rl.IsMouseButtonDown(rl.MouseButtonLeft) && !rl.IsMouseButtonReleased(rl.MouseButtonLeft) {
+				g.hudPress = false
+			}
 			// A menu fading out is not lit by the pointer: it is going.
 			sc.hud.Hovers((g.pointerFree(captured) || g.at.realm == proto.Workshop && g.toolbarPointerFree(captured)) && !g.menu.closing)
 			sc.hud.Begin()
@@ -1999,6 +2036,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawPlayerHealth(g.vitals, rl.GetTime(), row[0])
 				sc.drawPartyHUD(g, row[0], true) // #326
 				sc.drawSparring(g.spar, row[len(row)-1], g.now(), g.settings.ReducedMotion)
+				sc.drawStrip(g)    // #337: Keeper Level and the weapon in hand
+				sc.drawMicroBar(g) // #337: Character, Inventory, Talents & Abilities, Guide
 				if g.smallMapShown() {
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
 				}
@@ -2012,10 +2051,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				}
 				sc.drawBuildBar(g.barItems(), g.slot, brush, g.planning() && !g.chip, g.at.realm != proto.Workshop, g.copyPlaced, g.library.open)
 				sc.drawPartyHUD(g, ui.Rect{}, false) // #326
+				sc.drawStrip(g)                      // #337
+				sc.drawMicroBar(g)                   // #337
 				if g.library.open {
 					sc.drawLibrary(g)
 				}
-				if g.at.realm == proto.Workshop && !g.at.menu && !g.library.open && !g.busy() {
+				if g.at.realm == proto.Workshop && !g.at.menu && g.rpg.open == rpgNone && !g.library.open && !g.busy() {
 					sc.drawToolbar(g, g.toolbarPointerFree(captured))
 				}
 			}
@@ -2036,7 +2077,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				} else {
 					sc.drawDungeonOver(g, &seen)
 				}
+				if g.at.realm == proto.Land && !g.inMenu() && !g.busy() {
+					sc.drawHearthWord(g, &seen) // #337: the Hearth's signpost
+				}
 				sc.drawTravel(g)
+				if g.rpg.open != rpgNone {
+					sc.drawRPG(g) // #337: Character, Inventory or Talents & Abilities
+				}
 				sc.drawBorderLabel(sc.plot.shown, float64(rl.GetFrameTime()))
 				if !showDebug {
 					sc.drawDebugHint()
@@ -2163,7 +2210,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 // screenshot leaves the build HUD out, but an explicitly requested Guide
 // is itself part of the picture even without -demo or -fight.
 func drawsGameUI(screenshot string, demo bool, g *game) bool {
-	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu
+	return screenshot == "" || demo || g.mode == fighting || g.menu.open || g.at.menu || g.rpg.open != rpgNone
 }
 
 // drawsBuildHUD says whether the build bar belongs behind the picture. Menus

@@ -7,12 +7,9 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-// The Progress pane of the game menu: facts about this game, and what the
-// player has done this session. The design is issue #90; see "Progress"
-// in docs/ui.md.
-
-// openProgress shows the Progress pane.
-func (g *game) openProgress() { g.menu.pane = paneProgress }
+// The Statistics page of the Game Guide (#337, formerly the Progress pane
+// of the game menu, #90): facts about this game, and what the player has
+// done this session. See "Statistics" in docs/ui.md.
 
 // gameFacts gives the rows of "This game": what the game knows now.
 func (g *game) gameFacts(w where) [][2]string {
@@ -92,46 +89,41 @@ func (s *scene) paneFrame(title, right string) (p ui.Rect, back bool) {
 	return p, back
 }
 
-// drawProgress draws the Progress pane.
-func (s *scene) drawProgress(g *game, name string, w where) {
+// statTall and statGap are a Statistics tile's height and the room
+// between two.
+const statTall, statGap = 34, 4
+
+// drawStatistics draws the Statistics page of the Guide from x, y across
+// wide: THIS GAME and YOUR STATS, each as tiles two by two.
+func (s *scene) drawStatistics(g *game, w where, x, y, wide float32) {
 	k := s.hud
-	if name == "" {
-		name = "Player"
+	tileW := (wide - statGap) / 2
+	tiles := func(at float32, rows [][2]string) float32 {
+		for i, t := range rows {
+			r := ui.Rect{X: x + float32(i%2)*(tileW+statGap), Y: at + float32(i/2)*(statTall+statGap), W: tileW, H: statTall}
+			k.Box(r, ui.PanelRaised, ui.Border, ui.BorderWidth)
+			value := fitIn(k, t[1], ui.Body, ui.Strong, r.W-32-k.Measure(t[0], ui.Small, ui.Plain))
+			k.Label(r.X+12, r.Y+(statTall-float32(ui.Small))/2, t[0], ui.Small, ui.Plain, ui.TextDim)
+			k.Label(r.X+r.W-12-k.Measure(value, ui.Body, ui.Strong), r.Y+(statTall-float32(ui.Body))/2, value, ui.Body, ui.Strong, ui.Text)
+		}
+		return at + float32((len(rows)+1)/2)*(statTall+statGap)
 	}
-	who := name + " · Playing alone"
-	if w == friends {
-		who = name + " · On a friend's server"
-	}
-	p, back := s.paneFrame("PROGRESS", who)
-	if back {
-		g.menu.pane, g.menu.row = paneHub, rowProgress
-		return
-	}
-	top := p.Y + codexHead + 20
-	left := p.X + codexEdge
-	const factsW = 440
-	k.Label(left, top, "THIS GAME", ui.Heading, ui.Display, ui.Gold)
-	y := top + 36
-	for _, f := range g.gameFacts(w) {
-		r := ui.Rect{X: left, Y: y, W: factsW, H: 40}
-		k.Box(r, ui.PanelRaised, ui.PanelRaised, 0)
-		k.Label(r.X+16, r.Y+11, f[0], ui.Body, ui.Plain, ui.TextDim)
-		k.Label(r.X+r.W-16-k.Measure(f[1], ui.Body, ui.Strong), r.Y+11, f[1], ui.Body, ui.Strong, ui.Text)
-		y += 48
-	}
-	s.drawKeeperLevels(g, left, y+8, factsW)
-	x := left + factsW + 24
-	wide := p.X + p.W - codexEdge - x
-	k.Label(x, top, "YOUR STATS", ui.Heading, ui.Display, ui.Gold)
+	k.Label(x, y, "THIS GAME", ui.Heading, ui.Display, ui.Gold)
+	y = tiles(y+32, g.gameFacts(w)) + 12
+	k.Label(x, y, "YOUR STATS", ui.Heading, ui.Display, ui.Gold)
 	session := "This session"
-	k.Label(x+wide-k.Measure(session, ui.Small, ui.Plain), top+6, session, ui.Small, ui.Plain, ui.TextDim)
-	tileW := (wide - 16) / 2
-	y = top + 36
-	for i, t := range g.stats.tiles() {
-		r := ui.Rect{X: x + float32(i%2)*(tileW+16), Y: y + float32(i/2)*96, W: tileW, H: 84}
-		k.Box(r, ui.PanelRaised, ui.Border, ui.BorderWidth)
-		k.Label(r.X+16, r.Y+14, t[0], ui.Small, ui.Plain, ui.TextDim)
-		k.Label(r.X+16, r.Y+36, t[1], ui.Title, ui.Strong, ui.Text) // Cinzel turns "s" and "blocks" into small capitals
+	k.Label(x+wide-k.Measure(session, ui.Small, ui.Plain), y+6, session, ui.Small, ui.Plain, ui.TextDim)
+	tiles(y+32, g.stats.tiles())
+}
+
+// fitIn gives text cut with "…" to fit wide in a size and face.
+func fitIn(k *ui.Kit, text string, size ui.Size, face ui.Face, wide float32) string {
+	if k.Measure(text, size, face) <= wide {
+		return text
 	}
-	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {key: "Mouse", words: "Click"}})
+	r := []rune(text)
+	for len(r) > 0 && k.Measure(string(r)+"…", size, face) > wide {
+		r = r[:len(r)-1]
+	}
+	return string(r) + "…"
 }

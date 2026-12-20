@@ -186,7 +186,7 @@ func TestTheMenuFadesIn(t *testing.T) {
 		t.Errorf("after the fade the menu shows %v", got)
 	}
 	// A pane opened from the hub does not fade again.
-	g.choose(rowProgress)
+	g.choose(rowSettings)
 	if g.menu.shown() != 1 {
 		t.Error("a pane faded in again")
 	}
@@ -251,7 +251,7 @@ func TestEscDuringTheFadeOutOpensTheMenuFromWhereItIs(t *testing.T) {
 	g := fighter()
 	g.escape()
 	g.menu.pass(menuFade, false)
-	g.choose(rowProgress)
+	g.choose(rowSettings)
 	g.escape() // back to the hub
 	g.escape() // closed
 	g.menu.pass(menuFade/4, false)

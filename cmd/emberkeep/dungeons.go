@@ -162,6 +162,12 @@ func (g *game) dungeonState(e proto.DungeonState) {
 		if g.at.menu {
 			g.closeMenu()
 		}
+		// Character, Inventory and Talents can be open during the run.
+		// Dungeon Clear and the fallen-party screen take over when they
+		// arrive from the server.
+		if g.rpg.open != rpgNone {
+			g.closeRPG()
+		}
 	}
 }
 
@@ -193,6 +199,10 @@ func (g *game) dungeonNote(e proto.DungeonNote) {
 			name = "A friend"
 		}
 		d.home = &homeNote{name: name}
+		// "Keep going?" takes over the run when a friend goes home.
+		if g.rpg.open != rpgNone {
+			g.closeRPG()
+		}
 	case proto.NoteWind:
 		d.show(dungeonBanner{kind: dungeonSay, say: "Second wind!", art: artWind, at: at})
 	case proto.NoteBack:

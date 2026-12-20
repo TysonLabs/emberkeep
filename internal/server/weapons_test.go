@@ -320,3 +320,21 @@ func TestLeavingTakesAwayOnesShotsAndSpots(t *testing.T) {
 		t.Errorf("left behind %d shots, %d spots, %d burns", len(s.shots), len(s.spots), len(s.burns))
 	}
 }
+
+// A keeper changes weapons on their own land in build mode, away from the
+// training grounds (#337: the Character menu works anywhere outside a
+// fight and outside a dungeon).
+func TestAWeaponIsChangedOnTheLandAwayFromTheGrounds(t *testing.T) {
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	p := s.at(ann.who)
+	if p.in != proto.Land {
+		t.Fatalf("Ann is in world %d, want the land", p.in)
+	}
+	for _, f := range []progress.Family{progress.Bow, progress.FireStaff, progress.EmberCenser, progress.SwordShield} {
+		s.Handle(ann.who, proto.SetWeapon{Family: f})
+		if got := p.char.Hand; got != f {
+			t.Fatalf("on the land in build mode the hand is %v, want %v", got, f)
+		}
+	}
+}

@@ -131,19 +131,15 @@ func TestCompare(t *testing.T) {
 	}
 }
 
-// Esc in My Gear goes back to Progress, and in the Hearth back to the
+// Esc in Inventory goes back to play, and in the Hearth back to the
 // Guide's page.
 func TestEscGoesBackFromGearAndTheHearth(t *testing.T) {
 	g := fighter()
+	g.openRPG(rpgInventory)
 	g.escape()
-	g.choose(rowProgress)
-	g.openGear()
-	g.escape()
-	if !g.menu.open || g.menu.pane != paneProgress {
-		t.Fatalf("Esc in My Gear: open %v, pane %d", g.menu.open, g.menu.pane)
+	if g.rpg.open != rpgNone || g.menu.open || g.inMenu() {
+		t.Fatalf("Esc in Inventory: menu %d, game menu %v", g.rpg.open, g.menu.open)
 	}
-	g.escape()
-	g.escape()
 	g.at.menu = true
 	g.openHearth()
 	g.escape()
