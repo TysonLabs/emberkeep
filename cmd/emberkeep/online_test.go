@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/wire"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
@@ -98,12 +99,16 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer link.Close()
-	// The only other event is the new player's build bar (#311).
-	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) != 1 {
+	// The other events are the new player's build bar (#311) and their
+	// Season 1 progress (#322).
+	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) != 2 {
 		t.Fatalf("the welcome is %+v, with %d other events", welcome, len(rest))
 	}
 	if bar, ok := rest[0].(proto.Bar); !ok || bar.Seq != 0 || bar.Slots != proto.DefaultBar() {
-		t.Errorf("the other event is %#v, want the default bar", rest[0])
+		t.Errorf("the first other event is %#v, want the default bar", rest[0])
+	}
+	if p, ok := rest[1].(proto.Progress); !ok || p.Character != progress.New() || p.XP != 0 {
+		t.Errorf("the second other event is %#v, want a new keeper's progress", rest[1])
 	}
 	// The copy of the world is the land of that seed, whole.
 	if !valley.Same(worldgen.New(5, 2).Generate()) || welcome.Chunks != len(valley.StoredChunks()) {
