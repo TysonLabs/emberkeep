@@ -373,11 +373,11 @@ func (g *game) pickWeapon(f progress.Family) {
 }
 
 // drawWeaponHint says where weapons are changed now (#337): the
-// Character menu, from anywhere outside a fight and outside a dungeon.
+// Weapons menu, from anywhere outside a fight and outside a dungeon.
 func (s *scene) drawWeaponHint(x, y float32) {
 	k := s.hud
-	w := k.KeyCap(x, y, "P")
-	k.Label(x+w+8, y+(24-float32(ui.Body))/2, "Character: change your weapon", ui.Body, ui.Strong, ui.Text)
+	w := k.KeyCap(x, y, "U")
+	k.Label(x+w+8, y+(24-float32(ui.Body))/2, "Weapons: change your weapon", ui.Body, ui.Strong, ui.Text)
 }
 
 // weaponRowTall is the height of a row of the weapon choices: the button

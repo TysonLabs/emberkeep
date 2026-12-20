@@ -26,18 +26,19 @@ The next build is protocol 13: it does not play with 0.8.4. Every game and serve
   Shield Slam from further out.
 - **The new menus** (#337). Esc now has only Resume, Settings, Leave
   and Save and Exit. Press Tab for the Guide: Statistics, the Codex,
-  Achievements and Challenges are there now. Press P for Character, I
-  for Inventory and K for Talents & Abilities; press the same key to
-  close, or another to switch. Try the four buttons beside the action
-  bar (hold Left Alt in a captured view), and click the level strip.
-- **Change weapons anywhere.** On Your Land, press P and pick another
-  weapon. It should work away from the training grounds, and say "Not
+  Achievements and Challenges are there now. Press P for Character, U
+  for Weapons, I for Inventory and K for Talents & Abilities; press the
+  same key to close, or another to switch. Try the five buttons beside
+  the action bar (hold Left Alt in a captured view), and click the level
+  strip.
+- **Change weapons anywhere.** On Your Land, press U and press Hold it
+  on another weapon (or Switch Weapon in Character). It should work away from the training grounds, and say "Not
   inside a dungeon!" in a dungeon.
-- **Wear gear in one click.** Press I and click Wear (or Hold) on a
-  piece. A gold dot on the Inventory button shows after you find gear,
+- **Wear gear in one click.** Press I and click Wear it (or Hold it)
+  on a piece. A gold dot on the Inventory button shows after you find gear,
   and on Talents when a perk waits.
 - **The Hearth.** Walk to the hearth on Your Land: it has a signpost.
-  Press Tab there to open the Hearth, or press Hearth in Inventory.
+  Press Tab there to open the Hearth, or press Visit Hearth in Inventory.
 - **First play.** On a new computer, a line says "You have 4 weapons!
   Press P to open Character and try them." once.
 

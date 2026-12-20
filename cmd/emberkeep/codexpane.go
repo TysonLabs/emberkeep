@@ -362,25 +362,12 @@ func showMenu(g *game, what string) {
 		return
 	}
 	if pane, ok := rpgPictures[what]; ok {
-		// Character, Inventory or Talents & Abilities (#337) with the
-		// sample keeper and kit: Inventory at its armour, a chest chosen.
+		// Character, Weapons, Inventory or Talents & Abilities (#337) with
+		// the sample keeper and kit.
 		g.progress.Character = sampleKeeper()
 		g.wield(g.progress.Character.Hand)
 		g.gear.last = proto.Gear{Kit: sampleKit()}
 		g.openRPG(pane)
-		switch what {
-		case "inventory":
-			g.rpg.gear.group = packArmour
-			for _, p := range g.kit().Pack() {
-				if p.Slot == gear.Chest {
-					g.rpg.gear.sel = p.ID
-				}
-			}
-		case "character":
-			if p, ok := g.kit().WornIn(gear.Chest); ok {
-				g.rpg.gear.sel = p.ID
-			}
-		}
 		return
 	}
 	if what == "stats" {
@@ -436,6 +423,7 @@ func showMenu(g *game, what string) {
 // rpgPictures are the -menu names of the three menus (#337).
 var rpgPictures = map[string]rpgPane{
 	"character": rpgCharacter,
+	"weapons":   rpgWeapons,
 	"inventory": rpgInventory,
 	"talents":   rpgTalents,
 }

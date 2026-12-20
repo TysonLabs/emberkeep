@@ -128,7 +128,7 @@ func TestDroppingFocusHandsTheKeysBackToTheScreen(t *testing.T) {
 }
 
 func TestEveryButtonLabelHasTextContrast(t *testing.T) {
-	for _, kind := range []Kind{Quiet, Primary, Destructive} {
+	for _, kind := range []Kind{Quiet, Primary, Destructive, Positive} {
 		for _, state := range []state{idle, hovered, pressed, disabled} {
 			body, _, word := buttonColours(kind, state)
 			if c := Contrast(word, body); c < 4.5 {

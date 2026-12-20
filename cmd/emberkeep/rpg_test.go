@@ -11,7 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
-// P, I and K open their menus, close them again, and change straight
+// P, U, I and K open their menus, close them again, and change straight
 // from one to another, in both modes; Esc closes any of them (#337).
 func TestTheMenuKeysOpenCloseAndSwitch(t *testing.T) {
 	for _, m := range []mode{building, fighting} {
@@ -21,9 +21,13 @@ func TestTheMenuKeysOpenCloseAndSwitch(t *testing.T) {
 		if g.rpg.open != rpgCharacter || !g.inMenu() {
 			t.Fatalf("mode %v: P opened %d", m, g.rpg.open)
 		}
+		g.pressRPG(rpgWeapons)
+		if g.rpg.open != rpgWeapons {
+			t.Fatalf("mode %v: U from Character opened %d", m, g.rpg.open)
+		}
 		g.pressRPG(rpgInventory)
 		if g.rpg.open != rpgInventory {
-			t.Fatalf("mode %v: I from Character opened %d", m, g.rpg.open)
+			t.Fatalf("mode %v: I from Weapons opened %d", m, g.rpg.open)
 		}
 		g.pressRPG(rpgTalents)
 		if g.rpg.open != rpgTalents {
@@ -118,7 +122,7 @@ func TestRunScreensCloseAnOpenRPGMenu(t *testing.T) {
 // The menus' keys are P, I and K, read nowhere else; C still chips in
 // build mode, and only C.
 func TestTheMenuKeysLeaveChippingAlone(t *testing.T) {
-	want := map[int32]rpgPane{rl.KeyP: rpgCharacter, rl.KeyI: rpgInventory, rl.KeyK: rpgTalents}
+	want := map[int32]rpgPane{rl.KeyP: rpgCharacter, rl.KeyU: rpgWeapons, rl.KeyI: rpgInventory, rl.KeyK: rpgTalents}
 	if len(rpgKeys) != len(want) {
 		t.Fatalf("%d menu keys", len(rpgKeys))
 	}
@@ -148,7 +152,7 @@ func TestTheMenuKeysLeaveChippingAlone(t *testing.T) {
 	if !chipHeld(held(rl.KeyC)) {
 		t.Error("C held does not chip")
 	}
-	if chipHeld(held(rl.KeyP, rl.KeyI, rl.KeyK)) {
+	if chipHeld(held(rl.KeyP, rl.KeyU, rl.KeyI, rl.KeyK)) {
 		t.Error("a menu key chips")
 	}
 	// Opening a menu by its key does not chip or end chipping's key.
@@ -260,7 +264,7 @@ func TestTheMicroBarIsBesideTheActionBar(t *testing.T) {
 	g := fighter()
 	boxes := g.microBoxesNow(ui.RefWidth, ui.RefHeight)
 	mid := func(r ui.Rect) (float32, float32) { return r.X + r.W/2, r.Y + r.H/2 }
-	for b, want := range map[microButton]rpgPane{microCharacter: rpgCharacter, microInventory: rpgInventory, microTalents: rpgTalents} {
+	for b, want := range map[microButton]rpgPane{microCharacter: rpgCharacter, microWeapons: rpgWeapons, microInventory: rpgInventory, microTalents: rpgTalents} {
 		g.closeRPG()
 		x, y := mid(boxes[b])
 		if !g.hudClick(x, y, ui.RefWidth, ui.RefHeight) || g.rpg.open != want {
@@ -276,8 +280,11 @@ func TestTheMicroBarIsBesideTheActionBar(t *testing.T) {
 	if g.hudClick(ui.RefWidth/2, ui.RefHeight/2, ui.RefWidth, ui.RefHeight) {
 		t.Error("a click in the middle of the screen was used by the HUD")
 	}
-	// The HUD strip: its Keeper Level opens Character, its weapon Talents.
-	keeper, weapon := stripParts(stripAt(g.mode, g.fightSlots(), ui.RefWidth, ui.RefHeight))
+	// The HUD strip, as drawn: its Keeper Level opens Character, its
+	// weapon Talents.
+	keeper := ui.Rect{X: 20, Y: 600, W: 200, H: 24}
+	weapon := ui.Rect{X: 230, Y: 600, W: 100, H: 24}
+	g.rpg.stripKeeper, g.rpg.stripWeapon = keeper, weapon
 	if x, y := mid(keeper); !g.hudClick(x, y, ui.RefWidth, ui.RefHeight) || g.rpg.open != rpgCharacter {
 		t.Error("the Keeper Level did not open Character")
 	}
@@ -309,5 +316,41 @@ func TestTheWeaponsCueShowsOnce(t *testing.T) {
 	g.weaponsCue()
 	if g.said != "" {
 		t.Error("the cue showed twice")
+	}
+}
+
+// Inventory shows every piece in the pack, or a slot's alone (a slot
+// clicked on Character), and says what a piece gives over the one worn.
+func TestInventoryFindsAndComparesGear(t *testing.T) {
+	tu := gear.Built()
+	kit := sampleKit()
+	all := found(kit, gearView{})
+	if len(all) != len(kit.Pack()) {
+		t.Fatalf("%d of %d pieces", len(all), len(kit.Pack()))
+	}
+	chests := found(kit, gearView{only: true, slot: gear.Chest})
+	if len(chests) == 0 {
+		t.Fatal("no chest in the sample pack")
+	}
+	for _, p := range chests {
+		if p.Slot != gear.Chest {
+			t.Errorf("a %v among the chests", p.Slot)
+		}
+	}
+	better := false
+	for _, p := range chests {
+		words, more := gainWords(tu, kit, p, progress.Bow)
+		if more && (words == "" || words[0] != '+') {
+			t.Errorf("gain %q", words)
+		}
+		better = better || more
+	}
+	if !better {
+		t.Error("the sample's spare vest is not better than the worn one")
+	}
+	if worn, ok := kit.WornIn(gear.Chest); ok {
+		if words, more := gainWords(tu, kit, worn, progress.Bow); more {
+			t.Errorf("the worn piece gains %q over itself", words)
+		}
 	}
 }
