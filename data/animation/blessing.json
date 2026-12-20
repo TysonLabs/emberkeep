@@ -16,9 +16,24 @@
       "joints": {}
     },
     {
+      "ms": 180,
+      "name": "gather",
+      "ease": "in-out",
+      "joints": {
+        "ChestLean": 4,
+        "HeadPitch": 4,
+        "ArmR": 30,
+        "ArmOutR": 10,
+        "ElbowR": 40,
+        "ArmL": 20,
+        "ArmOutL": 20,
+        "ElbowL": 60
+      }
+    },
+    {
       "ms": 350,
       "name": "lifted",
-      "ease": "in-out",
+      "ease": "in",
       "joints": {
         "ChestLean": -6,
         "HeadPitch": -8,
@@ -33,7 +48,7 @@
     {
       "ms": 446,
       "name": "blessing",
-      "ease": "in-out",
+      "ease": "out",
       "joints": {
         "ChestLean": -10,
         "HeadPitch": -15,
@@ -46,6 +61,21 @@
       }
     },
     {
+      "ms": 580,
+      "name": "held high",
+      "ease": "in-out",
+      "joints": {
+        "ChestLean": -11,
+        "HeadPitch": -16,
+        "ArmR": 100,
+        "ArmOutR": 16,
+        "ElbowR": 0,
+        "ArmL": 116,
+        "ArmOutL": 46,
+        "ElbowL": 22
+      }
+    },
+    {
       "ms": 910,
       "name": "end",
       "joints": {}
@@ -54,8 +84,10 @@
   "first_person": {
     "keys": [
       {"ms": 0, "name": "start", "ease": "in-out", "joints": {}},
-      {"ms": 350, "name": "lifted", "ease": "in-out", "joints": {"ArmR": 45, "ElbowR": 60, "ArmL": 0, "ElbowL": 0}, "right": {"forward": 0.3, "up": 0.2, "out": 0.15}},
-      {"ms": 446, "name": "blessing", "ease": "in-out", "joints": {"ArmR": 50, "ElbowR": 55, "ArmL": 0, "ElbowL": 0}, "right": {"forward": 0.32, "up": 0.28, "out": 0.12}},
+      {"ms": 180, "name": "gather", "ease": "in-out", "joints": {"ChestLean": 0, "ArmR": 25, "ElbowR": 70, "ArmL": 0, "ElbowL": 0}, "right": {"forward": 0.2, "up": 0.04, "out": 0.15}},
+      {"ms": 350, "name": "lifted", "ease": "in", "joints": {"ChestLean": 0, "ArmR": 45, "ElbowR": 60, "ArmL": 0, "ElbowL": 0}, "right": {"forward": 0.3, "up": 0.2, "out": 0.15}},
+      {"ms": 446, "name": "blessing", "ease": "out", "joints": {"ChestLean": 0, "ArmR": 65, "ElbowR": 55, "ArmL": 0, "ElbowL": 0}, "right": {"forward": 0.32, "up": 0.4, "out": 0.12}},
+      {"ms": 580, "name": "held high", "ease": "in-out", "joints": {"ChestLean": 0, "ArmR": 68, "ElbowR": 52, "ArmL": 0, "ElbowL": 0}, "right": {"forward": 0.33, "up": 0.44, "out": 0.12}},
       {"ms": 910, "name": "end", "joints": {}}
     ]
   }

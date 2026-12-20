@@ -1002,7 +1002,10 @@ with its regrow (#203). The crack decals that stood in for chips (step
 
 - The player's own hits are felt, and a creature's hit on the player
   shakes the view (it never holds the body). The swing is light and the
-  shield slam is heavy.
+  shield slam is heavy. The Bow, the Fire Staff and the Ember Censer
+  feel their own hits (#356, `data/effects/feel.json`): an arrow is crisp
+  (30 ms, 1 px), a Fire Bolt and an Ember Wave a little harder, a tick of
+  a placed circle or a burn soft or still, and a heal not at all.
 - A hit on a target is felt when the server says it landed (`Hurt` with
   the player's number). A slam is felt in the ground at the moment it
   lands in the game, whether or not it meets anything. A swing at the air
@@ -1050,7 +1053,8 @@ with its regrow (#203). The crack decals that stood in for chips (step
   playground share it, so the playground previews what the game plays
   (issue #131).
 - Every number and colour in this section is kept in
-  `data/effects/impact.json`, `data/effects/vfx.json` (the shake's
+  `data/effects/impact.json`, `data/effects/feel.json` (each starter
+  weapon's own hit-stop and shake), `data/effects/vfx.json` (the shake's
   speed, how white a struck thing flashes and how fast it rocks, how high
   the flash and the marks lie), `data/effects/carve.json` (carving and
   regrow), `data/effects/emitters.json` (debris, dust and the ground's
@@ -1242,8 +1246,11 @@ from `data/effects/marks.json` (`marks.go`).
   towards the hand, is `#FFF4DC` at 85%. Low draws half the pieces, Off
   none. It writes no depth and shows from both sides. The player's own
   trail is drawn with the arms in first person, and with the body in
-  third person; other players' trails with their bodies. The slam lays
-  no trail.
+  third person; other players' trails with their bodies. Whether a body
+  lays one goes by the weapon in that body's hand: another keeper's
+  sword swing lays its trail while the player holds a Bow (#356). The
+  slam, and the shots of the Bow, the Fire Staff and the Ember Censer,
+  lay no trail.
 - **The slam's crack ring.** A ring of crack pictures grows from the
   middle of the slam to 1.75 blocks over the 60 ms from its hit. Cracks
   within 1 block show the stage 2 picture, the others stage 1. It lies
