@@ -335,6 +335,21 @@ func TestTheBossFightsInThreePhases(t *testing.T) {
 	if got := weakened(boss, 10, bf.weak[1]+0.1); got != 10 {
 		t.Errorf("a hit after it takes %d", got)
 	}
+	// Every weapon's blow (swing, slam, arrow, bolt, burn, ember wave)
+	// lands through hurt: it does double harm in the glow and tells the
+	// games so, for the ×2! (#340); after the glow it is a plain blow.
+	if bf.e.Boss.Weak != 2 {
+		t.Errorf("the glow does %v times the harm, want 2", bf.e.Boss.Weak)
+	}
+	health := boss.health
+	s.Events(ann.who)
+	s.hurt(p, boss, 10, s.now+0.1)
+	s.hurt(p, boss, 10, bf.weak[1]+0.1)
+	hs := events[proto.Hurt](s, ann.who)
+	if len(hs) != 2 || hs[0].Harm != 20 || !hs[0].Weak || hs[1].Harm != 10 || hs[1].Weak {
+		t.Errorf("a blow in the glow, then one after it, told %+v", hs)
+	}
+	boss.health = health
 
 	// Blossom at a third: falling petals, and mending.
 	boss.health = int(float64(boss.most)*bf.e.Boss.Phases[1]) - 1
@@ -555,6 +570,37 @@ func TestEveryDungeonShapeKeepsTheFloors(t *testing.T) {
 			if a != nil {
 				area, _ := a.Area([3]float64{}, [3]float64{5, 0, 0})
 				check(a.Name, area)
+			}
+		}
+	}
+}
+
+// A sword swing and a Shield Slam both reach the glowing boss from a
+// place the Bloom Blast does not hit (#340): the keeper's whole body
+// outside the ring. A blow reaches the boss's nearest part (its girth);
+// the blast hits any part of the keeper (physics.HalfWidth).
+func TestASwingReachesTheGlowingBossFromOutsideTheBlast(t *testing.T) {
+	_, _, r := arenaServer(t)
+	bf := r.delve.boss
+	boss := bf.t
+	blast := combat.Area{Form: combat.Circle, At: boss.pos, Radius: bf.e.Boss.Attacks[dungeon.PatternBlast].Radius}
+	safe := blast.Radius + physics.HalfWidth // nearer than this, the blast hits
+	sword := combat.SwordAndShield
+	for _, sk := range []*combat.Skill{&sword.Basic, &sword.Skills[0]} {
+		reach := sword.Reach(sk) + boss.girth
+		if !(reach > safe) {
+			t.Errorf("%s reaches %.2f blocks; the blast hits within %.2f", sk.Name, reach, safe)
+			continue
+		}
+		// Stand between the two, facing the boss, from each side.
+		far := (reach + safe) / 2
+		for _, yaw := range []float64{0, math.Pi / 2, 2.5} {
+			at := [3]float64{boss.pos[0] - far*math.Cos(yaw), boss.pos[1], boss.pos[2] - far*math.Sin(yaw)}
+			if blast.Inside(at, physics.HalfWidth) {
+				t.Errorf("%s: the blast hits a keeper %.2f blocks away", sk.Name, far)
+			}
+			if !combat.Lands(sk.Act, sword.Reach(sk), at, yaw, boss.pos, boss.girth) {
+				t.Errorf("%s from %.2f blocks misses the boss", sk.Name, far)
 			}
 		}
 	}

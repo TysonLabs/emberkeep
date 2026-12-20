@@ -158,6 +158,17 @@ Decided.
   Elemental in the Elemental's Garden, fought in three phases (Roots,
   Thorns, Blossom). On screen it is a grumpy, jealous guardian of its
   ember, and the defeat banner says it is "calmed".
+- **Its weak window is a gold glow** (#340, after the v0.8.4 playtest).
+  While its Bloom Blast charges, the whole boss glows gold and the banner
+  says "Hit the Nature Elemental while it glows for ×2 damage!". Any
+  blow on it then does double harm, from every weapon, and shows a
+  large gold `×2!` with a gold spark. Gold is the chance; the orange
+  ring is the danger. The ring's radius is 5.8 blocks (was 7): a keeper
+  whose body is just outside it can still land a sword swing (6.7
+  blocks to the boss's middle) and a Shield Slam (8.2). Design leaned to
+  6.5, but the blast hits any part of a keeper (half a block round
+  their middle), so at 6.5 a sword could not reach from outside; 5.8
+  leaves a 0.4-block window.
 
 Proposed, not yet decided:
 

@@ -86,7 +86,7 @@
         "root_sweep": {"harm": 22, "windup": 1.4, "radius": 10, "arc": 110},
         "root_slam": {"harm": 18, "windup": 1.2, "radius": 2.2},
         "thorn_walls": {"harm": 22, "windup": 1.6, "width": 2, "gap": 4, "count": 2},
-        "bloom_blast": {"harm": 30, "windup": 2.2, "radius": 7},
+        "bloom_blast": {"harm": 30, "windup": 2.2, "radius": 5.8},
         "falling_petals": {"harm": 16, "windup": 1.4, "radius": 1.8, "count": 5}
       }
     },

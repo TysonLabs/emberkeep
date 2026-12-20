@@ -400,7 +400,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		dst = reals(u(u(append(dst, tThing), zig(m.ID)), zig(m.Kind)), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw)
 		return reals(u(u(dst, zig(m.Health)), zig(m.Most)), m.Since), nil
 	case proto.Hurt:
-		return u(u(u(u(append(dst, tHurt), zig(m.ID)), zig(m.By)), zig(m.Harm)), zig(m.Health)), nil
+		return append(u(u(u(u(append(dst, tHurt), zig(m.ID)), zig(m.By)), zig(m.Harm)), zig(m.Health)), flag(m.Weak)), nil
 	case proto.Spar:
 		return u(append(dst, tSpar), zig(m.Act)), nil
 	case proto.SparState:
@@ -807,7 +807,7 @@ func Parse(b []byte) (any, error) {
 	case tThing:
 		m = proto.Thing{ID: r.int(), Kind: r.int(), Pos: r.place(), Yaw: r.real(), Health: r.int(), Most: r.int(), Since: r.real()}
 	case tHurt:
-		m = proto.Hurt{ID: r.int(), By: r.int(), Harm: r.int(), Health: r.int()}
+		m = proto.Hurt{ID: r.int(), By: r.int(), Harm: r.int(), Health: r.int(), Weak: r.flag()}
 	case tSpar:
 		m = proto.Spar{Act: r.int()}
 	case tSparState:

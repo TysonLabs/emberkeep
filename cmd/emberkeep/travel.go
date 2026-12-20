@@ -301,9 +301,10 @@ func markTop(wordsY float32, nominal, size ui.Size, rise float32) float32 {
 	return middle - float32(size)/2
 }
 
-// drawHealth draws, over each thing in view, its health and the harm of
-// the blows that have just landed on it.
-func (s *scene) drawHealth(cam *flycam.Camera, things map[int]*seen) {
+// drawHealth draws, over each thing in view, the harm of the blows that
+// have just landed on it, and over those in bars its health too. The
+// boss, whose bar is at the top of the screen, has its harm alone (#340).
+func (s *scene) drawHealth(cam *flycam.Camera, things, bars map[int]*seen) {
 	k := s.hud
 	fx, fy, fz := cam.Forward()
 	lens := rl.Camera3D{
@@ -313,7 +314,11 @@ func (s *scene) drawHealth(cam *flycam.Camera, things map[int]*seen) {
 		Fovy:       fieldOfView,
 		Projection: rl.CameraPerspective,
 	}
-	for _, t := range things {
+	for id, t := range things {
+		barred := bars[id] != nil
+		if !barred && len(t.marks) == 0 {
+			continue
+		}
 		at, top := t.drawnAt(), t.top(impact.DummyTall)
 		dx, dy, dz := float32(at[0])-cam.X, float32(at[1])+top-cam.Y, float32(at[2])-cam.Z
 		far := math.Sqrt(float64(dx*dx + dy*dy + dz*dz))
@@ -323,24 +328,23 @@ func (s *scene) drawHealth(cam *flycam.Camera, things map[int]*seen) {
 		on := rl.GetWorldToScreen(rl.NewVector3(float32(at[0]), float32(at[1])+top+0.35, float32(at[2])), lens)
 		x, y := on.X/k.Scale(), on.Y/k.Scale()
 		const wide, tall = 120, 10
-		most := float32(max(1, t.most))
-		bar := ui.Rect{X: x - wide/2, Y: y - tall, W: wide, H: tall}
-		k.BarTrail(bar, float32(t.health)/most, float32(t.trail())/most, ui.Danger)
-		words := fmt.Sprintf("%d / %d", t.health, t.most)
-		wordsY := bar.Y - 20
-		k.Label(x-k.Measure(words, ui.Small, ui.Strong)/2, wordsY, words, ui.Small, ui.Strong, ui.Text)
+		wordsY := y + 10 // no bar: the harm starts just over its head
+		if barred {
+			wordsY = y - tall - 20
+			most := float32(max(1, t.most))
+			bar := ui.Rect{X: x - wide/2, Y: y - tall, W: wide, H: tall}
+			k.BarTrail(bar, float32(t.health)/most, float32(t.trail())/most, ui.Danger)
+			words := fmt.Sprintf("%d / %d", t.health, t.most)
+			k.Label(x-k.Measure(words, ui.Small, ui.Strong)/2, wordsY, words, ui.Small, ui.Strong, ui.Text)
+		}
 		// A blow's harm starts above the health in words, so it never
-		// covers it. The player's own blows are the larger.
+		// covers it. The player's own blows are the larger, and a blow in
+		// the boss's glow the largest, in gold with ×2!.
 		for _, m := range t.marks {
-			nominal := ui.Harm
-			if !m.mine {
-				nominal = ui.Heading + 8
-			}
+			nominal, colour, words := markStyle(m)
 			grow, rise, alpha := markLook(m.age)
 			size := ui.Size(float32(nominal) * grow)
-			colour := ui.White
 			colour.A = uint8(255 * alpha)
-			words := fmt.Sprintf("-%d", m.harm)
 			k.Outlined(x+m.side-k.Measure(words, size, ui.Strong)/2, markTop(wordsY, nominal, size, rise), words, size, ui.Strong, colour)
 		}
 	}
