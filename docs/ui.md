@@ -61,6 +61,7 @@ change here, in one place.
 | `border` | `#6B5A3A` | The line round a panel or a slot |
 | `gold` | `#D9A441` | Titles, the selected outline, interactive highlights |
 | `copper` | `#C8742C` | A second accent, for the primary button and active states |
+| `warmGold` | `#E6B84C` | The positive button (`Positive`, dark words, cream edge on hover): a good next step such as Wear it, Hold it, Pick, Visit Hearth or Again on Dungeon Clear, so orange stays for enemy danger (#337, #338) |
 | `ember` | `#FF8A24` | The game's own orange: the logo, a call to action. In the launcher today |
 | `text` | `#ECE4D6` | Primary text: warm off-white |
 | `textDim` | `#A69E93` | Secondary text and labels |
@@ -525,7 +526,10 @@ Decided with the design lead and the owner, 15 December 2026 (issue
 - **In build mode only what is about building shows:** the build bar,
   and the lines that answer the player. The player's health, the dodge
   and the health over things are left out. The Game Guide's key hint
-  (Tab) stays in both modes: it is how a player travels.
+  (Tab) stays in both modes: it is how a player travels. So do the bar
+  of buttons beside the action bar and the HUD strip of the Keeper Level
+  and the weapon in hand (#337, see "Character, Weapons, Inventory and Talents &
+  Abilities").
 - **The player's health,** in fighting mode: at the bottom, left of the
   fighting bar (action bar v2, 16 December 2026; this replaces the top
   left of 15 December). A 24 px heart (`danger`, `ground` edge) at x 214,
@@ -1379,11 +1383,15 @@ in `cmd/internal/ui/menu.go`.
 - **Hub:** 640 wide and solid, centred, in the panel frame (see "The
   panel frame"). The title MENU, Cinzel Bold 32, gold, 4 px between its
   letters, with a rule and a small flame, a strip with the player's name
-  and where they play, and seven rows: Resume, Codex, Progress, Achievements, Challenges, Settings
-  and Save and Exit, in danger colours, 16 more below. During a Sparring
-  run an eighth row, **Leave sparring**, shows above Save and Exit: it
+  and where they play, and three rows: Resume, Settings and Save and
+  Exit, in danger colours, 16 more below. **Esc is for system options
+  only** (owner decision, 20 December 2026, #337): Statistics (the old
+  Progress pane), the Codex, Achievements and Challenges are in the Game
+  Guide (Tab), and the keeper's level, gear and perks are in Character
+  (P), Inventory (I) and Talents & Abilities (K). During a Sparring
+  run a fourth row, **Leave sparring**, shows above Save and Exit: it
   takes the player out of the run, with no end screen (see "Sparring").
-  In a dungeon the eighth row is **Leave the dungeon** (home icon): it
+  In a dungeon the fourth row is **Leave the dungeon** (home icon): it
   asks "Leave the dungeon?" ("You go home to where you left your land.")
   with Stay (Primary, the keys start on it) and Leave (Quiet: nothing is
   lost, so no danger colour). Esc is Stay. See "Dungeons". A row that is not
@@ -1406,18 +1414,20 @@ in `cmd/internal/ui/menu.go`.
   `-menu settings` shows the Settings pane (see "Settings").
 - **Not built:** gamepad keys.
 
-### Progress
+### Statistics
 
-Built from issue #90. Code: `cmd/emberkeep/progress.go` (the pane) and
+Built from issue #90 as the game menu's Progress pane; a page of the Game
+Guide since #337. Code: `cmd/emberkeep/progress.go` (the page) and
 `stats.go` (the counting).
 
-- The same frame as the Codex, with the player's name and "Playing alone"
-  or "On a friend's server" at the right of the header.
-- **This game** (left): where you are, the weapon in hand, the mode, the
+- The Guide's **Statistics** row (chart icon) shows the page at the
+  right, as tiles two by two (34 high, 4 apart), the name at the left in
+  Small `textDim` and the value at the right in Body Strong:
+- **This game:** where you are, the weapon in hand, the mode, the
   gear set shown, how many other players are in your world ("None"), and
   the world: "Kept on the server" when joined to one (its save interval is
   not known to the game), or "This world won't be saved."
-- **Your stats** (right), marked "This session": time played (with the
+- **Your stats**, marked "This session": time played (with the
   land loaded), blocks placed, blocks broken and pieces chipped (each edit
   the game makes and sends counts once), dummy hits (the player's own
   blows the server says landed), rolls, visits to the training grounds,
@@ -1425,17 +1435,10 @@ Built from issue #90. Code: `cmd/emberkeep/progress.go` (the pane) and
   place such as arriving does not count). Every one is counted, so no
   tile shows the design's "—".
 - Values are drawn in Barlow, not Cinzel: Cinzel turns the units ("s",
-  "blocks") into small capitals.
-- Esc or Back goes back to the hub. `-screenshot … -menu progress` takes
-  a picture.
-- **Keeper** (left, under This game, #322): "Keeper Level n" and, beside
-  it, the "Weapon Level n" of the weapon in hand, each with its XP to the
-  next level ("120 / 400 XP", or "Top level!" at 10) and a gold bar. A
-  quiet button at the right of the KEEPER heading, "Skills & Perks" (with
-  "· Pick one!" while a perk of the weapon in hand waits), opens that
-  pane. It is not a row of the game menu: an eighth row would shrink
-  every row below 56 at 720 tall. Beside it, "My Gear" opens the My Gear
-  pane (#323), for the same reason.
+  "blocks") into small capitals. Both groups fit a 1024 by 600 window.
+- The Keeper Level and the Weapon Level are on the Character menu and
+  the HUD strip (see "Character, Weapons, Inventory and Talents & Abilities").
+- `-screenshot … -menu stats` takes a picture.
 - **Not built:** saving the stats per player (they last one game), and the
   later rows: tier, ember essence, dungeons finished.
 
@@ -1448,73 +1451,186 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   top middle of the screen, "+30 XP" with a small sparkle, over 1.2 s. The
   first Progress after joining shows nothing.
 - **Level-up banners:** a panel at the top middle, gold edge and words,
-  for 2.5 s each, one at a time: [star] "Level 4!" for the keeper;
-  [weapon icon] "Bow Level 4!" for a weapon; "Level 3! Pick a perk!" when
-  the level opens a perk; "Level 10! Pick your mastery!" at the mastery
-  level. The weapon icons are the menu's: sword, target (Bow), flame
+  for 4 s each, one at a time: [star] "Keeper Level 4!" for the keeper;
+  [weapon icon] "Bow Level 3!" for a weapon, with what the level gives on
+  a second line in cream (#338): "Pick a perk! Press K" when the level
+  opens a perk, "Pick your mastery! Press K" at the mastery level, and
+  "New skill: Coming soon!" at the skill levels (2, 4, 6, 8). The weapon icons are the menu's: sword, target (Bow), flame
   (Fire Staff), friends (Ember Censer). With Reduced motion they do not
   fade or rise.
-- **Skills & Perks** (a pane opened from Progress; Back returns there):
-  the four weapons at the
-  left, each with its Weapon Level bar and "Pick one!" while a perk is
-  waiting; a click shows its perks. At the right, a row for each perk
-  level (3, 5, 7, 9) with its two cards, then the mastery (level 10).
-  A card has the perk's name and line from the copy; the picked one has a
-  gold edge and a gold star; the other has "Swap", or both have "Pick"
-  while none is picked. Rows the weapon has not reached are dim, with no
-  button. "Change perks any time outside a fight." is at the top right,
-  and "Choose one skill to master!" under the mastery when it is due.
-  Picks go to the server (PickPerk, PickMastery); its Progress changes
-  the pane. `-screenshot … -menu skills` takes a picture with a sample
-  keeper.
-- **Not built:** the "Coming soon!" skill slots for the level 2, 4, 6
-  and 8 skills, which are not made yet.
+- **Talents & Abilities** (K, #337; formerly Skills & Perks, a pane of
+  Progress): "Change perks any time outside a fight" at the right of the
+  header, or why not, as Weapons says it ("Not inside a dungeon!", "Not
+  while fighting!"), with Pick and Swap dimmed. A keeper changes a
+  chosen perk to the other choice at its level, and picks the mastery
+  again, where weapons change (see "In a fight" below and
+  docs/design.md); the server checks it too. At the left, YOUR WEAPONS ("Pick one to see"): a card for each
+  weapon, its picture, name, "Weapon Level n", a gold bar and its XP, and
+  a gold "Pick one!" pill while a perk or the mastery waits; a click
+  shows that weapon at the right (the one in hand at first). ABILITIES
+  ("Bow · Weapon Level 6"; "New skills at Levels 2, 4, 6 and 8" at the
+  right, #338): its two skills, each its picture, name, key and line,
+  then the skills still to come as dashed tiles with a padlock, "Lv 2
+  Skill" and "Coming soon!" (as many as fit, four tiles in all). PERKS ("Pick one at each perk level"; "1 perk ready to
+  pick!" in gold while one waits): a row for each perk level, its "Level
+  n" chip (gold while a pick waits there) and its two choices, each its
+  name and "— line". The picked one has a gold edge, a star and a
+  "Chosen" pill; the other has Swap, or both have Pick (Positive while
+  the pick waits). Before the weapon reaches the level, a choice is dim
+  with a padlock and "Reach Level 7". The last row is the mastery, level
+  10, "Mastery · Sticky Rain", "Choose one skill to master!" when it is
+  due. Picks go to the server (PickPerk, PickMastery); its Progress
+  changes the menu. `-screenshot … -menu talents` takes a picture with a
+  sample keeper.
+- **Perks offered again** (#338): levels 7 and 9 offer the level 3 and 5
+  pairs again until design gives them their own, and a perk picked twice
+  counts twice. Their cards show the rank on the name, "Swift Arrows
+  II", and their own line, "Your arrows fly even faster!" (`rankLines`
+  in `levels.go`, for all four weapons). When the same perk is picked at
+  both levels, the card shows the total in gold before its right end:
+  "Now +30%".
+- **What levels give** (#338), said plainly: the Abilities header says
+  when new skills come, the foot when perks come, Character's header
+  says the Keeper Level "Shows how far you have come." (it gives no
+  bonus yet, so nothing promises one), and Equipped Weapon says "Brings
+  perks and skills. Press K".
+- **Not built:** the skills of levels 2, 4, 6 and 8 themselves ("Coming
+  soon!").
 
-### My Gear
+### Character, Weapons, Inventory and Talents & Abilities
 
-Built from issue #323, with HearthKeeper's copy. Code:
-`cmd/emberkeep/mygear.go`, and `gear.go` for what is shared with the
-Hearth and the toasts.
+Built from issue #337 (owner decision, 20 December 2026), from the My
+Gear pane of #323 and Skills & Perks of #322, after design's approved
+mock-ups (`design/ui/review/rpg_menu_{character,weapons,inventory,talents}.png`
+on `design/ui-pass-1` at 8bd1ef4). The mock-ups' Boots, Trinket and Rare
+are placeholders: the game shows its own slots (Hands, Charm) and
+qualities (Common, Uncommon, Ember-Forged). Code: `cmd/emberkeep/rpg.go`
+(the keys, the bar beside the action bar and the HUD strip),
+`rpgdraw.go` (Character, Weapons, Inventory), `levels.go` (Talents &
+Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
 
-- A pane of the game menu, opened from "My Gear" on the Progress pane;
-  Back and Esc return to Progress. The same frame as Progress, titled
-  MY GEAR. It fits a 1024 by 600 window.
-- **The paper doll** (left, 268 wide): a plain figure, with the seven
-  slots round it: Head, Chest, Arms and Legs at the left; Weapon, Hands
-  and Charm at the right. A slot is a 56 tile with its picture (a hood, a
-  vest, sleeves, gloves, boots for Legs, a ring for Charm, the weapon's
-  menu icon). Under it are the slot's name and the quality word of what is
-  worn, in the quality's colour ("Empty" in `textDim`). The tile's edge
-  is the quality's colour, and "+n" shows a gilded piece. A click shows
-  the piece at the right.
-- **Backpack** (middle, 300 wide), with "9 / 40" (pieces in the pack and
-  the pack size) at the right: six tabs, three a row: Weapons, Armour,
-  Materials, Ember Essence, Fragments, Embers. The open one is filled
-  gold. Weapons and Armour (charms are in Armour) list the pack's pieces,
-  a row each: the slot's picture in the quality's colour, the quality
-  word in its colour, then the name ("Uncommon Bramble Hood"), and "+n"
-  when gilded, a page at a time with ‹ and ›. Materials lists each
-  material and its count. Ember Essence shows the count; Fragments the
-  row of 10 fragment icons and "Fragments 6 / 10"; Embers "Spring Ember
-  n". An empty list says "Nothing here yet."
-- **The piece chosen** (right): its quality word in its colour, its name,
-  its slot, and a tile for each stat (Damage "+12%", Armour, Health
-  "+3", or a charm's Ember Essence "+5%"). Against the piece worn in
-  that slot, a higher stat says "Better" with a green up arrow and a
-  lower one says "Weaker" with a plain down arrow; whenever an arrow is
-  shown, its word is there too. An equal stat, the worn piece itself, or
-  a slot with nothing worn shows neither comparison. Armour of another
-  family than the weapon in hand says "Fits, but a bit weaker." A weapon
-  is compared as it would be held. Under them: "Wear it" (armour, a
-  charm) or "Hold it" (a weapon), Primary; a worn piece says "Worn" or
-  "In your hands" instead. Hold it changes the weapon in hand, as Pick a
-  weapon does. The server's refusal shows under the button: "Not while
-  fighting!" (or "Not inside a dungeon!").
-- With nothing chosen it says "Pick a piece to see it."
-- `-screenshot … -menu gear` takes a picture with a sample keeper and
-  kit, a spare Oakbark Vest chosen.
-- **Not built:** armour on the body (#195), giving gear to a friend, and
-  traits on pieces.
+- **Four menus, each with its key:** **Character** (P), **Weapons** (U),
+  **Inventory** (I) and **Talents & Abilities** (K). A key opens its
+  menu, closes it when pressed again, and changes straight to another
+  when that one's key is pressed. Esc closes any of them. They work the
+  same in build mode and fighting mode. The keys do nothing while a name
+  is typed (the workshop's blueprint name, the block painter), while the
+  game menu (Esc) is open, on a Sparring screen (its end screens too), on
+  a dungeon's screens (Dungeon Clear too), or between two worlds; a
+  menu opened from Dungeon Clear's buttons (#338) still closes with its
+  key. C still
+  chips in build mode: P, U, I and K were read by nothing before
+  (`rpgKeys`, `rpg_test.go`). Opening one closes the Game Guide and the
+  Build Library; Tab closes it and opens the Guide. A Sparring run
+  starting, a Sparring screen, Dungeon Clear, the fallen-party screen and
+  "Keep going?" close it.
+- **The frame** (`rpgFrame`): the Codex's panel (up to 1100 by 640,
+  centred, over the scrim). The title at the top left in the gold title
+  face (CHARACTER, WEAPONS, INVENTORY, TALENTS & ABILITIES), what belongs
+  at the right of the header, and a square close button with a cross.
+  Under a rule, the menu's sections: boxes with a gold title (Body,
+  title face). At the foot, under a rule, the keys and a hint in Small
+  `textDim` ("P / ESC Close · Click any gear slot to see what fits it in
+  Inventory"). Each menu fits a 1024 by 600 window.
+- **Character** (P): the header has "Keeper Level 4" with "Shows how
+  far you have come." under it (#338), a gold bar and "120 / 400 XP". At the left, EQUIPPED GEAR ("7 slots"): Head, Chest,
+  Arms and Legs at the left of a plain figure ("Keeper" under it); Hands,
+  Charm and Weapon at its right. A slot's tile has its picture, its name
+  in capitals, what is worn and its quality in the quality's colour (the
+  tile's edge too). The Weapon tile says "Bow · Lv 6" and "In hand", with
+  a gold edge. An empty slot is dashed: "Empty", "Find in Spring
+  dungeons!". A click on a slot opens Inventory with only that slot's
+  pieces ("Show all" lists them all again). At the right, KEEPER STATS:
+  four tiles of the stats the game has, from the gear worn with the
+  weapon in hand: Health (100 and the gear's, in green), Damage "+n%",
+  Armour and Essence find "+n%". EQUIPPED WEAPON ("Brings perks and skills. Press K" at
+  the right, #338): a gold-edged card with
+  its two skills' pictures, its name, "Weapon Level 6", a bar and "210 /
+  520 XP", and **Switch Weapon** (Positive, with an arrow) that opens
+  Weapons; under it "All 4 starter weapons are yours. Switch any time
+  outside a fight." ACTIVE PERKS (the weapon's name at the right): a
+  gold-edged card with a star for each perk and the mastery picked, two
+  across with their lines; where they do not all fit (a 1024 by 600
+  window), three across with their names only. Or "No perks yet. Reach
+  Weapon Level 3 to pick one!".
+- **Weapons** (U, owns changing weapons): "Switch any time outside a
+  fight" beside the title, or why not: "Not inside a dungeon!" or "Not
+  while fighting!" (a Sparring run). Four cards, two by two, one per
+  starter weapon: its name in the gold title face and its tag in a chip
+  ("Guard & Smash", "Hold to Draw · Long Range", "Cast & Burn · Mid
+  Range", "Ranged Wave & Heal"), "Weapon Level n" with a gold bar and its
+  XP, its two skills in tiles (picture, name, [LMB] or [1]), and **Hold
+  it** (Positive). The one in hand has a 2 px gold edge, an "In Hand"
+  pill and "Holding" (gold outline) in place of the button. Hold it asks
+  the server (SetWeapon); its Progress puts it in hand, and the best
+  weapon of that family in the pack is held. Foot: "Every Keeper starts
+  with all 4 weapons · Level each one up to unlock perks!". A skill's
+  picture is the action bar's (`iconArt`); a skill with none yet shows
+  an empty square until its art lands (#341).
+- **In a fight** (for weapons, perks and gear): a Sparring run or a
+  dungeon run, being down, or a blow under way (`Server.mayPick`).
+  Holding the weapon out in fighting mode is not a fight, so weapons
+  change anywhere else: on Your Land, in the training grounds and in the
+  workshop. Weapons stay fixed inside a dungeon, so a party's rule of no
+  two weapons of one family holds (see "Parties").
+- **Inventory** (I): the header has an "Ember Essence: 46" chip. At the
+  left, FOUND GEAR ("9 items · click Wear it to equip"): a card for each
+  piece in the pack, two across, a page at a time with ‹ and ›; places
+  left on a page are dashed, "Empty slot". A card has the piece's
+  picture, its name, its quality in a chip in the quality's colour (the
+  card's edge too) and its slot in a chip, what it gives over the piece
+  worn in green ("+2 Health, +4 Armour", `gainWords`; a weapon as it
+  would be held) across the card, "vs. equipped" under it where there is
+  room, and **Wear it** (or
+  **Hold it** for a weapon, Positive): one click puts it on. A piece that
+  gives nothing more says "Not better than yours" in textDim; with
+  nothing worn in its slot, it says all it gives. The server's refusal or
+  answer shows at the foot of the list ("Not while fighting!", "Not
+  inside a dungeon!"). At the right, CRAFTING MATERIALS: a tile for Ember
+  Essence, each material, the fragments ("6 / 10") and, once found, the
+  Spring Ember; each its picture, name and "×n", dim at none. Under
+  them "Bring materials to the Hearth to craft and gild stronger gear!"
+  and **Visit Hearth** (Positive, full width), which closes Inventory and
+  opens the Hearth station in the Guide at Your land; in a dungeon it
+  cannot be used ("Not inside a dungeon!").
+- **Talents & Abilities** (K): see "Levels".
+- **The bar beside the action bar** (`microBoxes`): five 44 square
+  buttons, 6 apart, on a dark panel: Character [P] (a keeper), Weapons
+  [U] (a sword), Inventory [I] (a pouch), Talents [K] (a star) and Guide
+  [Tab] (a book), each its picture in cream, its key in a small cap on
+  its foot, and its name under it in Small (gold when open). The open
+  one is lit with a 3 px gold edge; the pointer lights the edge gold too.
+  Never orange or red. In fighting mode it is 40 right of the fighting
+  bar's last slot (and right of the Sparring group during a run); in
+  build mode 16 right of the build bar's panel, clear of the Build
+  Library's button (X). Where a row does not fit (a 1024 by 600 window
+  in build mode) the buttons go three and two, with their names in
+  tooltips only. It is clickable whenever the pointer is free: with the
+  free cursor, or while Left Alt is held in captured-mouse views
+  (`pointerFree`). A click on it opens its menu and is used up: it never
+  places, breaks, swings or aims, and its release does not use what the
+  menu has under the pointer (`hudPress`).
+- **Gold dots** (`drawDueDot`): a gold dot with a soft glow at a
+  button's top left that pulses slowly (never flashes; still with
+  Reduced motion) on Talents while a perk or a mastery of any weapon
+  waits to be picked, and on Inventory after gear is found (a Found with
+  a piece) until Inventory is opened.
+- **The HUD strip** (`stripAt`, 40 high): a dark panel with a gold "Lv 4
+  Keeper" pill (dark words), "120 / 400 XP" in cream over a thin gold
+  bar, and a gold-edged pill of the weapon in hand, "Bow · Lv 6". In
+  fighting mode it is above the player's health; in build mode above the
+  build bar's left end, and higher when it would meet the Tab prompt. It
+  scales with the UI (checked at 100%, 150% and 300%). With the pointer
+  free, a click on the Keeper Level opens Character and a click on the
+  weapon opens Talents & Abilities; each has a tooltip.
+- **First play:** once on a computer, the line "You have 4 weapons! Press
+  P to open Character and try them." shows above the bar for 8 s
+  (`seen_weapons_cue` in settings.json, as the Sparring card is kept).
+- `-screenshot … -menu character`, `weapons`, `inventory` or `talents`
+  takes a picture with a sample keeper and kit.
+- **Not built:** armour on the body (#195), giving gear to a friend,
+  traits on pieces, and the real figure of the keeper in Character (a
+  plain figure stands in).
 
 ### Hearth
 
@@ -1524,8 +1640,15 @@ Built from issue #323, with HearthKeeper's copy. Code:
 - The Hearth station fills the Game Guide's panel, as the painter does.
   It opens from "Hearth" (Primary) on the Guide's "Your land" page, with
   "Make and change your gear." under it, so it works from anywhere, as
-  the Guide's ways do. "‹ Back" or Esc goes back to the Guide's page. The
-  server refuses its requests during a fight.
+  the Guide's ways do; from Hearth on the Inventory menu (#337); and from
+  the hearth on Your Land: beside it the prompt is "Tab Hearth", and Tab
+  there opens the Guide with the station open. "‹ Back" or Esc goes back
+  to the Guide's page. The server refuses its requests during a fight.
+- **The hearth on Your Land** (#337, `hearthsign.go`): the ring of stones
+  and logs at the land's middle has a wooden signpost on its brick floor
+  (a post and a board with a gold flame) and a small anvil, and "Hearth"
+  in cream on a dark plate over the signpost when it is near and in
+  view. The game draws them: they are not blocks.
 - The header has HEARTH; under the rule, five tabs, each a picture and a
   name: [anvil] Craft, [fragments] Forge, [gold star] Gild, [arrows]
   Break Down, [ember] Upgrade Hearth. The open one has a gold edge. The
@@ -1579,11 +1702,16 @@ Built from issue #323, with HearthKeeper's copy. Code:
 Built from issue #323. Code: `cmd/emberkeep/gear.go`.
 
 - What a win gives a keeper (the server's Found) shows as toasts at the
-  right, from 150 down, 40 high, up to five at once, each for 3 s and
+  right, from 150 down, 40 high, up to five at once, each for 4 s and
   fading out at the end: [sparkle] "Found! Uncommon Bramble Hood" (the
   quality word in its colour, the edge too), [ember essence] "+5 Ember
   Essence", [fibre] "+2 Root Fibre", [fragment] "+1 Fragment", [ember]
   "+1 Spring Ember".
+- **Where it went** (#338): a gear toast has a second line in cream,
+  "Press I for Inventory to wear it"; essence, material and fragment
+  toasts have "Press I for Inventory · Craft at the Hearth". A toast with
+  a line is 58 high. Gear found also lights the Inventory button's gold
+  dot until Inventory is opened (see "Gold dots").
 - A finished ember-forged piece is the big moment: a gold banner with a
   gold glow under the level banners' place, "Ember-Forged! Ember-Forged
   Bow", for 3.5 s.
@@ -1662,8 +1790,11 @@ and `travel.go`.
   title GAME GUIDE (gold title face) and a Close button. The list at the
   left uses the Codex's rows (`codexRow`): What should I do? (flag), Your
   land, Training grounds, Sparring, Your workshop, Blueprints (book), My
-  Blocks (hexagon), Creature Workshop (friends) and Dungeons (door), each
-  with an icon; the nine rows fit a 1024 by 600 window. The row for where
+  Blocks (hexagon), Creature Workshop (friends), Dungeons (door), and,
+  since #337, Statistics (chart), Codex (book), Achievements (trophy) and
+  Challenges (flag), each with an icon. The rows are 40 high, 4 apart,
+  and shorter where the window is short, so the thirteen rows fit a 1024
+  by 600 window (`guideRowH`). The row for where
   the player is has the note "Here" (Dungeons in a dungeon); Creature
   Workshop has "Soon" (#296: its row comes before it is made). The
   chosen entry shows at the right: its name, a short text, and its
@@ -1682,16 +1813,16 @@ and `travel.go`.
 - **Sparring:** in the gold ring the page has "Ready to spar?": it closes
   the Guide and opens the Sparring screen of that name. In the grounds
   outside the ring it says "Stand in the gold ring to start."
-- **Pick a weapon** (#321): the Training grounds and Sparring pages have
-  the four starter weapons, two by two: Sword & Shield, Bow, Fire Staff
-  and Ember Censer, each with its family under it (Melee, Ranged, Magic,
-  Support). The one in hand is marked; choosing another asks the server
-  (SetWeapon), and the server's Progress puts it in hand. During a
-  Sparring run it says "Not while fighting!" (the Guide does not open
-  then). My Gear's "Hold it" changes the weapon too (#323); changing
-  here holds the best weapon of that family in the pack. A tenth
-  Guide row does not fit a 1024 by 600 window, so it has no row of its
-  own.
+- **Weapons** (#337): the Guide no longer picks weapons. The Training
+  grounds and Sparring pages say "[U] Weapons: change your weapon";
+  the Weapons menu changes weapons anywhere outside a fight (see
+  "Character, Weapons, Inventory and Talents & Abilities").
+- **Statistics** (#337): see "Statistics".
+- **Codex, Achievements and Challenges** (#337): each page has a line of
+  words and a Primary button ("Open the Codex", "See Achievements", "See
+  Challenges") that opens that pane over the world in place of the
+  Guide. Back or Esc in the pane goes back to the Guide at its page
+  (`openFromGuide`, `paneBack`); its key hint says "Back to Guide".
 - **Your land** has "Hearth" (#323): it opens the Hearth station in the
   Guide's panel (see "Hearth"). In a dungeon it cannot be used, with "Not
   inside a dungeon!" under it.
@@ -1739,9 +1870,9 @@ and `travel.go`.
   faces, then Top, Side and Bottom to choose the face painted), and the
   Name field. `-workshop -demo -menu painter` takes its picture.
 - **Creature Workshop:** the entry's words and "Coming later."
-- **Prompt:** a "Tab" key cap with "Guide" beside the player's hearth, in
-  the training grounds and in the workshop, and with "Spar" in the
-  Sparring ring.
+- **Prompt:** a "Tab" key cap with "Hearth" beside the player's hearth
+  (Tab there opens the Hearth station, #337), "Guide" in the training
+  grounds and in the workshop, and "Spar" in the Sparring ring.
 - `-screenshot … -menu guide` (with `-demo` to show the HUD) takes a
   picture. `-workshop -demo` shows the Guide at Your workshop with its
   blueprint panel.
@@ -1771,8 +1902,9 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   inside a dungeon!" or "Not while fighting!" shows under the title. The
   four cards fit a 1024 by 600 window.
 - **Inside.** The keeper arrives in fighting mode, and stays in it: no
-  Build Bar, no mode pill, no flying. My Gear, the Hearth and Pick a
-  weapon say "Not inside a dungeon!"; the server refuses them too. The
+  Build Bar, no mode pill, no flying. Inventory's Wear and Hold, the
+  Hearth and the Weapons menu say "Not inside a dungeon!"; the server
+  refuses them too. The
   Tab prompt does not show, but Tab opens the Guide at Dungeons.
 - **Banners** at the top, as Sparring's (slide in, hold 2 s, fade; one
   after another, never over each other): the start banner with the
@@ -1784,15 +1916,29 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   they sit 64 lower, under it.
 - **Going down** brings downed and revive (#326; see "Parties"), not
   Sparring's getting up by itself.
-- **The clear screen, "Dungeon clear!":** scrim, a panel 520 wide, the
+- **The clear screen, "Dungeon clear!":** scrim, a panel 600 wide, the
   title (40, gold) and the dungeon's name under it, then a row for each
   reward, icon first: [star] "+N XP", [essence] "+N Ember Essence", each
   material, then each piece of gear in its quality's colour, then
   [Spring Ember] "+1 Spring Ember" after the end boss. Rows that do
-  not fit end with "+N more". Then [loop] "Again" (Primary; Enter) and
-  [home] "Leave" (Quiet). Again starts a new run of the same dungeon;
-  Leave goes home. The server closes it after 120 s and takes the
-  keeper home.
+  not fit end with "+N more". Under the rewards, where they went, in
+  cream, a line each (#338): "Gear and materials go to your Inventory
+  [I].", "Character [P] shows the gear you wear.",
+  "Craft at the Hearth." Then [loop] "Again" (Positive: warm gold
+  `#E6B84C` with dark words, not copper, as orange is for enemy danger;
+  Enter) and [home] "Leave" (Quiet). Again starts a new run of the same
+  dungeon; Leave goes home. Under them, Quiet buttons: "Open Inventory"
+  (when gear or materials came), "Open Character" (when gear came) and
+  "Visit Hearth". Open Inventory opens Inventory over the clear screen
+  at what came: the gear of the first piece's slot ("Show all" lists the
+  rest), or all of it, with the materials beside. Open Character opens
+  Character. Esc or the menu's key
+  goes back to the clear screen, and its buttons and Enter wait while a
+  menu is open. Gear cannot be worn inside the dungeon: Wear it and Hold it
+  say "Wear it when you are home!", and Weapons says "Change it when you
+  are home!". Visit Hearth leaves the dungeon, and the
+  Hearth station opens once the keeper is home and the land is drawn.
+  The server closes the screen after 120 s and takes the keeper home.
 - **Props** are drawn in the world: glass panes (pale and see-through,
   with a wood frame; broken, the frame and shards), lanterns (dark until
   lit, then warm and glowing), glowing mushrooms (unlit teal caps with a
@@ -1953,7 +2099,8 @@ Code: `cmd/emberkeep/codexpane.go` and `codexdraw.go`.
   typing (Space too) goes; Down or Enter go into the results. On a page,
   Left and Right turn pages, Tab moves over the links, Enter follows one.
   Esc and Back go back one level: a page to where it was opened from,
-  then search text is cleared, then the hub. The pointer clicks anything.
+  then search text is cleared, then the Game Guide's Codex page (#337).
+  The pointer clicks anything.
 - `-screenshot … -menu codex`, `entry`, `locked` or `search` takes a
   picture.
 - **Not built:** entry art (the icon stands in), skills not unlocked yet
@@ -2341,7 +2488,7 @@ Not chosen: see "Open decisions".
 | Put on bar | After a save from the workshop's toolbar, for 15 s, a PlainPanel where a line said goes (above the prompt over the bar): "Saved NAME." and a Primary "Put on bar" button, clicked with the mouse free; it replaces the line said while it shows. The Guide's blueprint panel has a fourth button in its row, and the My Blocks page one under "Paint it": "Put on bar", or "On your bar" (disabled) when the item is on it. The item goes where it is, else in the first empty slot, else in the chosen slot, and that slot is chosen. The middle mouse button picks the block aimed at: a building block or the player's own, chosen on the bar where it is, else put in the chosen slot; another block says "Only the building blocks and your own blocks can be picked". `-workshop -demo -menu offer` takes its picture | `cmd/emberkeep/pick.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
 | Fighting bar | Action bar v2: Swing, Shield Slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
-| Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving; Leave sparring in a Sparring run and Leave the dungeon in a dungeon. See "Game menu" | `cmd/emberkeep/menu.go` |
+| Game menu | Esc: Resume, Settings and Save and Exit, with a question before leaving; Leave sparring in a Sparring run and Leave the dungeon in a dungeon (#337: system options only). See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
 | Workshop toolbar | In the workshop, with no menu open: two rows of Quiet buttons centred 16 from the top of the screen, barGap apart. First row: Undo, Redo, Save, Save as new, Load, Mirror X, Mirror Z, Clear room. Second row: Select box (Primary while choosing), Fill, Replace, Copy, Paste, Hide layer, Show layer; Fill, Replace and Copy are disabled with no box chosen, Paste with no copy, Hide layer at one layer, Show layer with all shown. Clicks are routed by the game (the HUD only shows during play) and need the mouse free (hold Left Alt). Under the rows a line on a PlainPanel (Body) says "Hold Left Alt to use the toolbar" while the mouse turns the view; with it free, what to click while choosing a box, or "Showing layers 1 to N". Save over a filled blueprint, Load over a build and Clear room ask first: the button turns Destructive and reads "Replace N?", "Replace build?" or "Clear it all?"; another button forgets the question. The chosen box is outlined in light blue (110,200,255), just outside its blocks. `-workshop -demo -menu toolbar` and `-menu box` take its pictures | `cmd/emberkeep/toolbar.go`, `cmd/emberkeep/boxtools.go` |
 | Game Guide | Tab: what there is to do and the way to each place. See "Game Guide". On the workshop's page, "Blueprints" with "<", "Page N of 13" and ">" at the right of its line: a page of 8 of the 100 slots (the build bar's slot, showing the blueprint's 3D picture, its number, and its name or Empty below), a "Name of blueprint N" field (letters, digits, spaces, - and _, at most 24) with "Rename" (Quiet, for a filled slot whose name differs) beside it, "Save to N" (Primary, full width; "Replace Blueprint N?" in Destructive after the first click over a filled slot; "Build something to save it", disabled, with an empty workshop), and a row of "Load" (Quiet; "Replace build?" in Destructive after the first click over a build), "Duplicate" (Quiet; to the first empty slot) and "Delete" (Quiet; "Delete it?" in Destructive after the first click). The Blueprints page has the same panel without Save and Load: the library, from anywhere. Save keeps the Guide open, and the slot's name reads "Saving" until the server answers. Below the panel, "Go home" (Quiet). While the keyboard is in the field, the game's letter keys do nothing. A "Tab Guide" key hint above the bar shows beside the hearth, in the grounds and in the workshop | `cmd/emberkeep/guide.go`, `travel.go`, `blueprints.go` |
@@ -2350,13 +2497,13 @@ Not chosen: see "Open decisions".
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
 | HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right (in build mode too). During a Sparring run, the wave dots and clean-dodge counter. In build mode the build bar and, on the land, the small map. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
 | Sparring | The ring, "Tab Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
-| Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave, "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
+| Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave and its pointers to Inventory, Character and the Hearth (#338), "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
 | Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |
 | The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |
-| Inventory, character pane, skills, map | My Gear has the seven worn slots and Backpack (#323), and Skills & Perks is built (#322). A general inventory, the character's geared body and the full-screen map remain | `cmd/emberkeep/mygear.go`, `levels.go` |
+| Inventory, character pane, skills, map | Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K), with a bar of buttons beside the action bar and a HUD strip of the levels (#337, from My Gear of #323 and Skills & Perks of #322). The character's geared body and the full-screen map remain | `cmd/emberkeep/rpg.go`, `rpgdraw.go`, `mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 
 Neither program has an icon set, gamepad support or a sound. The game's
@@ -2444,9 +2591,9 @@ request, or a small stack. "Needs" is what must be merged first.
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
 | G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | After U0. The server already knows the land |
 | G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, not a setting. Sound levels wait for sound |
-| G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** My Gear's Backpack holds weapons, armour, charms and materials (#323); a general inventory waits |
-| G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** My Gear has the seven slots around a plain figure (#323); armour is not drawn on the body |
-| G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | **Built:** Skills & Perks for all four weapon families (#322) |
+| G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear and Hold (#323, #337); a general inventory waits |
+| G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the seven slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |
+| G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | **Built:** Talents & Abilities for all four weapon families (#322, #337) |
 | G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | **Built in part:** the basic attack, each family's first skill, Dodge and their waits are shown; later skills are not built |
 | A1 | **Gamepad** through every panel | U0, decision 12 | No |
 | A2 | **UI sounds** | Sound (foundation I) | No |

@@ -18,12 +18,9 @@ import (
 const (
 	paneHub = iota
 	paneCodex
-	paneProgress
 	paneAchievements
 	paneChallenges
 	paneSettings
-	paneSkills
-	paneGear
 )
 
 // Where the keys are in the Codex.
@@ -67,8 +64,44 @@ func (g *game) codexBack() {
 	case v.text != "":
 		v.text, v.hit, v.on = "", 0, onList
 	default:
-		g.menu.pane, g.menu.row = paneHub, rowCodex
+		g.paneBack()
 	}
+}
+
+// openFromGuide opens a pane of the game menu from the Game Guide (#337):
+// the Codex, Achievements or Challenges. The Guide closes; going back from
+// the pane opens it again at the page it was on (paneBack).
+func (g *game) openFromGuide(pane int) {
+	entry := g.guide.entry
+	g.closeMenu()
+	g.guide.entry = entry
+	g.menu = gameMenu{open: true, pane: pane, guest: true, age: menuFade, unsaved: g.menu.unsaved}
+	if pane == paneCodex {
+		g.openCodex()
+	}
+	g.fight.PutAway()
+}
+
+// paneBack goes back from a pane: to the Guide when the Guide opened it,
+// else to the hub.
+func (g *game) paneBack() {
+	if !g.menu.guest {
+		g.menu.pane = paneHub
+		return
+	}
+	// Clear the pane as well as closing it. drawCodex uses that change to
+	// stop drawing immediately when its Back button returns to the Guide.
+	g.menu.open, g.menu.closing, g.menu.guest, g.menu.pane = false, false, false, paneHub
+	g.at.menu = true // the Guide, at the page it was on
+	g.fight.PutAway()
+}
+
+// backWords are the words of a pane's Esc hint: where Esc goes.
+func (g *game) backWords() string {
+	if g.menu.guest {
+		return "Back to Guide"
+	}
+	return "Back to Menu"
 }
 
 // links gives an entry's links that can be followed: those to entries the
@@ -328,48 +361,33 @@ func showMenu(g *game, what string) {
 		g.slice = 4
 		return
 	}
-	g.escape()
-	g.menu.age = menuFade // the picture shows the menu whole, not fading in
-	switch what {
-	case "settings":
-		g.choose(rowSettings)
-	case "ask":
-		g.choose(rowExit)
-	case "leave-dungeon":
-		g.choose(rowLeaveDungeon) // with -dungeon: "Leave the dungeon?"
-	case "challenges-done":
-		g.deeds, _ = g.deeds.Finish(dungeon.Glass)
-		g.choose(rowChallenges)
-	case "progress":
-		g.progress.Character = sampleKeeper()
-		g.wield(g.progress.Character.Hand)
-		g.choose(rowProgress)
-	case "skills":
-		g.progress.Character = sampleKeeper()
-		g.wield(g.progress.Character.Hand)
-		g.choose(rowProgress)
-		g.openSkills()
-	case "gear":
-		// My Gear with a piece of another family chosen: "Fits, but a bit
-		// weaker." and the compare beside the worn chest.
+	if pane, ok := rpgPictures[what]; ok {
+		// Character, Weapons, Inventory or Talents & Abilities (#337) with
+		// the sample keeper and kit.
 		g.progress.Character = sampleKeeper()
 		g.wield(g.progress.Character.Hand)
 		g.gear.last = proto.Gear{Kit: sampleKit()}
-		g.choose(rowProgress)
-		g.openGear()
-		g.menu.gear.group = packArmour
-		for _, p := range g.kit().Pack() {
-			if p.Slot == gear.Chest {
-				g.menu.gear.sel = p.ID
-			}
+		g.openRPG(pane)
+		return
+	}
+	if what == "stats" {
+		g.stats = stats{walked: 140, placed: 37, hits: 50, visits: 1, backs: 1, played: 754}
+		g.toggleGuide()
+		g.closeHearth()
+		g.guide.entry = guideStats
+		return
+	}
+	if e, ok := guidePaneEntry(what); ok {
+		// The Codex, Achievements or Challenges, opened from the Guide.
+		if what == "achievements" {
+			g.stats = stats{walked: 140, placed: 37, hits: 50, visits: 1, backs: 1} // a picture with both kinds of card
 		}
-	case "achievements":
-		g.stats = stats{walked: 140, placed: 37, hits: 50, visits: 1, backs: 1} // a picture with both kinds of card
-		g.choose(rowAchievements)
-	case "challenges":
-		g.choose(rowChallenges)
-	case "codex", "entry", "locked", "search":
-		g.choose(rowCodex)
+		if what == "challenges-done" {
+			g.deeds, _ = g.deeds.Finish(dungeon.Glass)
+		}
+		g.toggleGuide()
+		g.guide.entry = e
+		g.openFromGuide(guidePanes[e].pane)
 		v := &g.menu.codex
 		switch what {
 		case "codex":
@@ -388,7 +406,39 @@ func showMenu(g *game, what string) {
 		case "search":
 			v.text, v.on = "sword", onSearch
 		}
+		return
 	}
+	g.escape()
+	g.menu.age = menuFade // the picture shows the menu whole, not fading in
+	switch what {
+	case "settings":
+		g.choose(rowSettings)
+	case "ask":
+		g.choose(rowExit)
+	case "leave-dungeon":
+		g.choose(rowLeaveDungeon) // with -dungeon: "Leave the dungeon?"
+	}
+}
+
+// rpgPictures are the -menu names of the three menus (#337).
+var rpgPictures = map[string]rpgPane{
+	"character": rpgCharacter,
+	"weapons":   rpgWeapons,
+	"inventory": rpgInventory,
+	"talents":   rpgTalents,
+}
+
+// guidePaneEntry gives the Guide's page whose pane a -menu name shows.
+func guidePaneEntry(what string) (guideEntry, bool) {
+	switch what {
+	case "codex", "entry", "locked", "search":
+		return guideCodex, true
+	case "achievements":
+		return guideAchievements, true
+	case "challenges", "challenges-done":
+		return guideChallenges, true
+	}
+	return 0, false
 }
 
 // hearthPictures are the -menu names of the Hearth's tabs.

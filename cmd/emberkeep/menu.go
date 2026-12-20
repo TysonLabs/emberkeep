@@ -9,18 +9,17 @@ import (
 )
 
 // The game menu: Esc opens it over the world instead of quitting. It holds
-// Resume, the panes, Settings and Save and Exit. A row not built yet would
-// show dimmed, "Coming soon". It never
+// the system options only (#337): Resume, Settings, Leave sparring or
+// Leave the dungeon where they apply, and Save and Exit. Content lives in
+// the Game Guide (Tab: Statistics, the Codex, Achievements, Challenges)
+// and in the Character, Inventory and Talents & Abilities menus (P, I,
+// K). A row not built yet would show dimmed, "Coming soon". It never
 // pauses the server or other players: only the player's own body stops.
 // The design is issue #88; see "Game menu" in docs/ui.md.
 
 // The rows of the menu, top to bottom.
 const (
 	rowResume = iota
-	rowCodex
-	rowProgress
-	rowAchievements
-	rowChallenges
 	rowSettings
 	rowLeaveSpar    // only during a Sparring run
 	rowLeaveDungeon // only in a dungeon (#324)
@@ -34,10 +33,6 @@ var menuRow = [menuRows]struct {
 	works bool
 }{
 	rowResume:       {"Resume", ui.IconPlay, true},
-	rowCodex:        {"Codex", ui.IconBook, true},
-	rowProgress:     {"Progress", ui.IconChart, true},
-	rowAchievements: {"Achievements", ui.IconTrophy, true},
-	rowChallenges:   {"Challenges", ui.IconFlag, true},
 	rowSettings:     {"Settings", ui.IconGear, true},
 	rowLeaveSpar:    {"Leave sparring", ui.IconHome, true},
 	rowLeaveDungeon: {"Leave the dungeon", ui.IconHome, true},
@@ -56,12 +51,14 @@ type gameMenu struct {
 	quit       bool // the player chose to leave: the game ends
 	unsaved    bool // the world is not saved when the game ends
 	pane       int  // which pane shows: the hub or the Codex
-	codex      codexView
-	skills     skillsView
-	goals      goalsView
-	set        settingsView
-	gear       gearView
-	age        float64 // how far the menu has faded in, in seconds: menuFade when whole
+	// guest says a pane was opened from the Game Guide (#337: the Codex,
+	// Achievements and Challenges): going back from it goes back to the
+	// Guide, not to the hub.
+	guest bool
+	codex codexView
+	goals goalsView
+	set   settingsView
+	age   float64 // how far the menu has faded in, in seconds: menuFade when whole
 	// closing says the menu has closed and fades out: it is still drawn,
 	// but the keys and the pointer are the game's (see closeGameMenu).
 	closing bool
@@ -98,11 +95,11 @@ func playingWhere(join string) where {
 	return friends
 }
 
-// inMenu says whether a menu is open: the hearth's, the game's, a
-// Sparring screen or the Build Library. The player's body stays while one
-// is.
+// inMenu says whether a menu is open: the Guide, the game's, Character,
+// Inventory or Talents & Abilities, a Sparring screen or the Build
+// Library. The player's body stays while one is.
 func (g *game) inMenu() bool {
-	return g.at.menu || g.menu.open || g.sparUI.open() || g.library.open || g.dungeonModal()
+	return g.at.menu || g.menu.open || g.rpg.open != rpgNone || g.sparUI.open() || g.library.open || g.dungeonModal()
 }
 
 // aimedSkill says a skill is aimed in fighting mode.
@@ -117,16 +114,8 @@ func (g *game) escape() {
 	switch {
 	case g.menu.open && g.menu.pane == paneCodex:
 		g.codexBack()
-	case g.menu.open && g.menu.pane == paneSkills:
-		g.menu.pane = paneProgress
-	case g.menu.open && g.menu.pane == paneGear:
-		g.menu.pane = paneProgress // My Gear opens from Progress
-	case g.menu.open && g.menu.pane == paneProgress:
-		g.menu.pane, g.menu.row = paneHub, rowProgress
-	case g.menu.open && g.menu.pane == paneAchievements:
-		g.menu.pane, g.menu.row = paneHub, rowAchievements
-	case g.menu.open && g.menu.pane == paneChallenges:
-		g.menu.pane, g.menu.row = paneHub, rowChallenges
+	case g.menu.open && (g.menu.pane == paneAchievements || g.menu.pane == paneChallenges):
+		g.paneBack()
 	case g.menu.open && g.menu.pane == paneSettings:
 		g.menu.pane, g.menu.row = paneHub, rowSettings
 	case g.menu.asking && g.menu.askDungeon:
@@ -135,6 +124,8 @@ func (g *game) escape() {
 		g.menu.asking, g.menu.row = false, rowExit
 	case g.menu.open:
 		g.closeGameMenu()
+	case g.rpg.open != rpgNone:
+		g.closeRPG() // Character, Inventory or Talents & Abilities (#337)
 	case g.sparUI.open():
 		g.sparBack()
 	case g.library.open:
@@ -198,8 +189,6 @@ func (g *game) press(k menuKeys) {
 		m.keys = true
 	}
 	switch m.pane {
-	case paneProgress, paneSkills, paneGear:
-		return // nothing to move over: Esc goes back
 	case paneAchievements, paneChallenges:
 		g.pressGoals(k)
 		return
@@ -286,14 +275,6 @@ func (g *game) choose(row int) {
 	switch row {
 	case rowResume:
 		g.closeGameMenu()
-	case rowCodex:
-		g.openCodex()
-	case rowProgress:
-		g.openProgress()
-	case rowAchievements:
-		g.menu.pane = paneAchievements
-	case rowChallenges:
-		g.menu.pane = paneChallenges
 	case rowSettings:
 		g.openSettings()
 	case rowLeaveSpar:
@@ -391,15 +372,6 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 	switch m.pane {
 	case paneCodex:
 		s.drawCodex(g)
-		return
-	case paneProgress:
-		s.drawProgress(g, name, w)
-		return
-	case paneSkills:
-		s.drawSkills(g)
-		return
-	case paneGear:
-		s.drawGear(g)
 		return
 	case paneAchievements:
 		s.drawAchievements(g)

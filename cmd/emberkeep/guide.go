@@ -3,7 +3,6 @@ package main
 import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/codex"
-	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -12,7 +11,10 @@ import (
 // each with how to go there and what to do. It is the way to the other
 // worlds (the training grounds, the workshop, and home), and the home of
 // what comes later away from the land, such as dungeons. Its ways work
-// from anywhere.
+// from anywhere. It is the Content Guide & Statistics (#337): it also
+// holds Statistics, the Codex, Achievements and Challenges. Weapons, gear
+// and perks are in the Character, Inventory and Talents & Abilities menus
+// (rpg.go).
 
 // guideEntry is a row of the Guide.
 type guideEntry int
@@ -27,6 +29,10 @@ const (
 	guideMyBlocks
 	guideCreatures
 	guideDungeons
+	guideStats // #337: the former Progress pane's facts and stats
+	guideCodex
+	guideAchievements
+	guideChallenges
 	guideEntries
 )
 
@@ -34,15 +40,19 @@ const (
 // Creature Workshop have their own rows before they are made (#296), so
 // players see what is coming.
 var guideRows = [guideEntries]struct{ icon, name string }{
-	guideIdeas:      {"flag", "What should I do?"},
-	guideLand:       {"home", "Your land"},
-	guideGrounds:    {"target", "Training grounds"},
-	guideSparring:   {"sword", "Sparring"},
-	guideWorkshop:   {"block", "Your workshop"},
-	guideBlueprints: {"book", "Blueprints"},
-	guideMyBlocks:   {"hexagon", "My Blocks"},
-	guideCreatures:  {"friends", "Creature Workshop"},
-	guideDungeons:   {"door", "Dungeons"},
+	guideIdeas:        {"flag", "What should I do?"},
+	guideLand:         {"home", "Your land"},
+	guideGrounds:      {"target", "Training grounds"},
+	guideSparring:     {"sword", "Sparring"},
+	guideWorkshop:     {"block", "Your workshop"},
+	guideBlueprints:   {"book", "Blueprints"},
+	guideMyBlocks:     {"hexagon", "My Blocks"},
+	guideCreatures:    {"friends", "Creature Workshop"},
+	guideDungeons:     {"door", "Dungeons"},
+	guideStats:        {"chart", "Statistics"},
+	guideCodex:        {"book", "Codex"},
+	guideAchievements: {"trophy", "Achievements"},
+	guideChallenges:   {"flag", "Challenges"},
 }
 
 // guideText is what each entry says, under its name.
@@ -57,10 +67,36 @@ var guideText = [guideEntries]string{
 		"and save it as a blueprint. Put it on your build bar from the Build Library (X), and place copies on your land.",
 	guideBlueprints: "Your saved builds, up to 100. Choose one to rename it, copy it or delete it. " +
 		"To place a copy, put it on your build bar from the Build Library (X), choose its slot and right-click.",
-	guideMyBlocks:  "Paint your own blocks, then use Put on bar here or the Build Library (X).",
-	guideCreatures: "Make your own creatures: shape them, paint them and name them. Coming soon.",
-	guideIdeas:     "",
-	guideDungeons:  "",
+	guideMyBlocks:     "Paint your own blocks, then use Put on bar here or the Build Library (X).",
+	guideCreatures:    "Make your own creatures: shape them, paint them and name them. Coming soon.",
+	guideIdeas:        "",
+	guideDungeons:     "",
+	guideStats:        "",
+	guideCodex:        "Everything you have found: places, creatures, weapons and more.",
+	guideAchievements: "Things you have done, and things still to do.",
+	guideChallenges:   "Special goals for each dungeon tier.",
+}
+
+// guidePanes are the panes the Guide's Codex, Achievements and Challenges
+// pages open, with their buttons' words.
+var guidePanes = map[guideEntry]struct {
+	pane  int
+	label string
+}{
+	guideCodex:        {paneCodex, "Open the Codex"},
+	guideAchievements: {paneAchievements, "See Achievements"},
+	guideChallenges:   {paneChallenges, "See Challenges"},
+}
+
+// guideRowGap is the room between two of the Guide's rows.
+const guideRowGap = 4
+
+// guideRowH gives the height of the Guide's rows in a panel tall design
+// units high: codexRowH when there is room, less so that every row shows
+// above the footer at the smallest window.
+func guideRowH(tall float32) float32 {
+	room := tall - codexHead - 16 - codexEdge - float32(ui.Small) - 8
+	return min(codexRowH, room/float32(guideEntries)-guideRowGap)
 }
 
 // guideIntro gives the words below an entry's title. In the workshop the
@@ -99,6 +135,7 @@ func (g *game) toggleGuide() {
 		return
 	}
 	g.at.menu = true
+	g.rpg.open = rpgNone // one menu at a time (#337)
 	// The game menu gives play back before its fade has finished. If the
 	// Guide opens during that interval, the old menu must not be drawn over
 	// the new one.
@@ -121,6 +158,9 @@ func (g *game) toggleGuide() {
 	}
 	if g.atHearth() {
 		g.meet(codex.EnterPlace, "hearth")
+		// Used beside the hearth, Tab opens the Hearth station: Back goes
+		// to the Guide's Your land page (#337).
+		g.openHearth()
 	}
 }
 
@@ -206,8 +246,9 @@ func (s *scene) drawGuide(g *game) {
 	top := p.Y + codexHead + 16
 
 	y := top
+	rowH := guideRowH(p.H)
 	for e := guideEntry(0); e < guideEntries; e++ {
-		r := ui.Rect{X: p.X + codexEdge, Y: y, W: codexListW, H: codexRowH}
+		r := ui.Rect{X: p.X + codexEdge, Y: y, W: codexListW, H: rowH}
 		if s.codexRow(r, ui.IconNamed(guideRows[e].icon), guideRows[e].name, g.guideNote(e), e == g.guide.entry, false) {
 			g.guide.entry = e
 			g.myPage.asking = false
@@ -215,7 +256,7 @@ func (s *scene) drawGuide(g *game) {
 				g.pickBlueprint(g.chosenPlan)
 			}
 		}
-		y += codexRowH + codexRowGap
+		y += rowH + guideRowGap
 	}
 
 	// The entry.
@@ -267,12 +308,18 @@ func (s *scene) drawGuide(g *game) {
 		if k.Button(ui.Rect{X: x, Y: y, W: min(wide, 360), H: ui.ButtonHeight}, "Ready to spar?", ui.Primary, true) {
 			g.sparFromGuide()
 		}
-		s.drawWeapons(g, x, y+ui.ButtonHeight+3*barGap, wide)
+		s.drawWeaponHint(x, y+ui.ButtonHeight+3*barGap)
 	case e == guideSparring && g.at.realm == proto.Grounds:
 		k.Label(x, y, "Stand in the gold ring to start.", ui.Small, ui.Plain, ui.TextDim)
-		s.drawWeapons(g, x, y+48, wide)
-	case e == guideGrounds:
-		s.drawWeapons(g, x, y, wide)
+		s.drawWeaponHint(x, y+48)
+	case e == guideGrounds || e == guideSparring:
+		s.drawWeaponHint(x, y) // from anywhere, as the docs say
+	case e == guideStats:
+		s.drawStatistics(g, s.playing, x, y, wide)
+	case guidePanes[e].label != "":
+		if k.Button(ui.Rect{X: x, Y: y, W: min(wide, 360), H: ui.ButtonHeight}, guidePanes[e].label, ui.Primary, true) {
+			g.openFromGuide(guidePanes[e].pane)
+		}
 	case e == guideMyBlocks:
 		s.drawMyBlocks(g, x, y, wide)
 	case e == guideLand:
@@ -309,6 +356,8 @@ var weaponChoices = []struct {
 // weaponWhy says why the weapon cannot be changed now, or "".
 func (g *game) weaponWhy() string {
 	switch {
+	case g.clearing():
+		return "Change it when you are home!" // Dungeon Clear (#338)
 	case g.at.realm == proto.Dungeon:
 		return "Not inside a dungeon!"
 	case g.spar != nil:
@@ -317,34 +366,20 @@ func (g *game) weaponWhy() string {
 	return ""
 }
 
-// pickWeapon asks the server to change weapons. The server takes it with
-// the weapon out, as in the training grounds, but not during a blow or a
-// Sparring run (Server.mayPick); its Progress is the only thing that
+// pickWeapon asks the server to change weapons. The server takes it
+// anywhere outside a fight (Server.mayPick: not during a blow, while down,
+// or in a Sparring or dungeon run); its Progress is the only thing that
 // changes the weapon in hand.
 func (g *game) pickWeapon(f progress.Family) {
 	g.tell(proto.SetWeapon{Family: f})
 }
 
-// drawWeapons draws "Pick a weapon" on the training grounds' pages: a choice for each weapon,
-// with its family under it. The one in hand is marked. Choosing another
-// asks the server for it (SetWeapon); Progress then puts it in hand.
-func (s *scene) drawWeapons(g *game, x, y, wide float32) {
+// drawWeaponHint says where weapons are changed now (#337): the
+// Weapons menu, from anywhere outside a fight and outside a dungeon.
+func (s *scene) drawWeaponHint(x, y float32) {
 	k := s.hud
-	why := g.weaponWhy()
-	k.Label(x, y, "Pick a weapon", ui.Heading, ui.Display, ui.Gold)
-	y += float32(ui.Heading) + 16
-	// Two by two, each family's word under its weapon.
-	w := min((wide-16)/2, 240)
-	for i, c := range weaponChoices {
-		at := ui.Rect{X: x + float32(i%2)*(w+16), Y: y + float32(i/2)*weaponRowTall, W: w, H: ui.ButtonHeight}
-		if k.Choice(at, combat.Of(c.family).Name, ui.Quiet, g.inHand() == c.family) && why == "" && g.inHand() != c.family {
-			g.pickWeapon(c.family)
-		}
-		k.Label(at.X+(w-k.Measure(c.tag, ui.Small, ui.Strong))/2, at.Y+ui.ButtonHeight+4, c.tag, ui.Small, ui.Strong, ui.TextDim)
-	}
-	if why != "" {
-		k.Label(x, y+2*weaponRowTall, why, ui.Small, ui.Strong, ui.TextDim)
-	}
+	w := k.KeyCap(x, y, "U")
+	k.Label(x+w+8, y+(24-float32(ui.Body))/2, "Weapons: change your weapon", ui.Body, ui.Strong, ui.Text)
 }
 
 // weaponRowTall is the height of a row of the weapon choices: the button
