@@ -5,6 +5,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -16,9 +17,6 @@ import (
 // for where the player is: the players on a server know each other. What
 // a blow lands on is the server's to say, so that everyone sees one
 // fight.
-
-// weapon is what every player fights with, until there is more than one.
-var weapon = combat.SwordAndShield
 
 // maxBlows is the most blows of one player that can be on their way. A
 // body does one at a time; this only bounds what a strange game can ask.
@@ -52,10 +50,14 @@ func (t *thing) said() proto.Thing {
 
 // blow is a blow on its way.
 type blow struct {
-	skill *combat.Skill
-	yaw   float64
-	lands float64 // the server's time when the hit lands
-	seed  uint32  // the striker's, for the pieces it throws up
+	skill  *combat.Skill
+	n      int             // the skill's place in the weapon (Strike.Skill)
+	reach  float64         // how far a blow that lands where the body stands reaches
+	family progress.Family // the striker's weapon's
+	point  [3]float64      // a placed skill's point (#321)
+	yaw    float64
+	lands  float64 // the server's time when the hit lands
+	seed   uint32  // the striker's, for the pieces it throws up
 }
 
 // The target to practise on.
@@ -134,21 +136,32 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	// attack's harm, reach and shape, and the finisher the finisher
 	// block's (fluidity.json).
 	f := fluidity.Tuned()
-	skill := weapon.Blow(r.Skill, r.Combo, f)
+	w := p.weapon()
+	skill := w.Blow(r.Skill, r.Combo, f)
 	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || len(p.blows) >= maxBlows {
 		return
 	}
-	p.blows = append(p.blows, blow{skill: skill, yaw: r.Yaw, lands: s.now + hitIn(r, skill, f), seed: r.Seed})
-	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, At: r.At, Seed: r.Seed})
+	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed}
+	if skill.Spot != nil {
+		// A placed skill lands where it was put, held to its range.
+		point, ok := placeAt(p.pos, r.Point, skill.Spot.Range)
+		if !ok {
+			return
+		}
+		b.point = point
+	}
+	p.blows = append(p.blows, b)
+	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, At: r.At, Seed: r.Seed, Family: b.family, Point: b.point})
 }
 
 // hitIn gives how long after its Strike a blow's hit lands, in seconds. A
 // skill's hit is at its clip's moment. A step of the combo hits at its
 // moment in the combo (#243), counted from where the combo's clock was as
 // the step started (Strike.At), which is held inside the clip: from its
-// start to the hit.
-func hitIn(r proto.Strike, skill *combat.Skill, f *fluidity.Fluidity) float64 {
-	if r.Skill != 0 {
+// start to the hit. A weapon with no combo (#321) hits at its clip's moment
+// for its basic attack too.
+func hitIn(r proto.Strike, w *combat.Weapon, skill *combat.Skill, f *fluidity.Fluidity) float64 {
+	if r.Skill != 0 || w.Back.Act == nil {
 		return skill.Act.HitTime()
 	}
 	hit := f.StepHitMS(r.Combo)
@@ -197,6 +210,10 @@ func (s *Server) Tick(dt float64) {
 		}
 		p.blows = rest
 	}
+	// Shots, spots and burns (#321) act after the blows, in that order.
+	s.flyShots()
+	s.tickSpots()
+	s.tickBurns()
 	// The creatures move and attack after the blows of this tick, so a
 	// creature a blow defeated does nothing more.
 	s.think()
@@ -208,33 +225,24 @@ func (s *Server) Tick(dt float64) {
 // not during its spawn cue. One whose health is gone is defeated, at the
 // moment the blow lands.
 func (s *Server) hit(p *player, b blow) {
+	switch {
+	case b.skill.Shot != nil:
+		s.fire(p, b)
+		return
+	case b.skill.Spot != nil:
+		s.place(p, b)
+		return
+	}
 	// The blade or the shield meets the ground whether or not it meets
 	// anything else.
 	s.carveBlow(p, b)
-	reach := weapon.Reach(b.skill)
 	var beaten []*thing
 	for _, t := range s.things {
-		if t.in != p.in || t.hidden || !combat.Lands(b.skill.Act, reach, p.pos, b.yaw, t.pos, t.girth) {
+		if !combat.Lands(b.skill.Act, b.reach, p.pos, b.yaw, t.pos, t.girth) || !s.mayHurt(p, t, b.lands) {
 			continue
 		}
-		foe := t.kind != proto.Dummy
-		if foe && (!s.sparring(p) || !t.active(b.lands)) {
-			continue
-		}
-		harm := min(b.skill.Harm, t.health)
-		if foe && t.brain.shelled(b.lands) {
-			harm = 0 // the blow bounces off the shell
-		}
-		t.health -= harm
-		s.tellIn(t.in, nil, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health})
-		switch {
-		case t.health > 0:
-		case foe:
+		if s.hurt(p, t, b.skill.Harm, b.lands) {
 			beaten = append(beaten, t)
-		default:
-			// A target to practise on is whole again at once.
-			t.health = t.most
-			s.tellIn(t.in, nil, t.said())
 		}
 	}
 	for _, t := range beaten {

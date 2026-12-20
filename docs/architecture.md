@@ -1366,6 +1366,72 @@ Perk levels 7 and 9 offer the same pairs as 3 and 5 until design
 supplies more; a perk picked twice counts twice. The masteries of the
 Fire Staff and the Ember Censer are drafts until design supplies them.
 
+## Weapon families (protocol 12, #321)
+
+Each keeper holds the starter weapon of one family: the Sword & Shield,
+the Bow, the Fire Staff or the Ember Censer (`combat.Of`, by
+`progress.Character.Hand`). The Sword & Shield is `combat.SwordAndShield`,
+in code and unchanged. The other three are read from
+`data/weapons/weapons.json` (`internal/combat/families.go`). Each has a
+basic attack and one signature skill, and every weapon has the shared
+Dodge roll.
+
+- `proto.SetWeapon` changes the family in hand outside a fight and a
+  Sparring run (`Server.mayPick`). The server saves it with the keeper's
+  progress, answers with `Progress`, and tells the others in the world a
+  `Wielded`. `Player` carries the weapon, so a player who arrives sees
+  what the others hold. `Blow` carries the striker's family, so a game
+  plays another player's blow with that player's weapon.
+- A skill is one of three kinds. A melee skill (no `shot`, no `spot`)
+  lands where the body stands, as the sword does. A **shot** (`Skill.Shot`)
+  leaves the middle of the body at the blow's hit moment, along the
+  blow's yaw. It leans toward the enemy nearest that way within
+  `assist_deg` and its range, the soft aim of the kid-friendly rules.
+  The server moves it in steps of a quarter block (`Server.flyShots`). It
+  stops on a solid block, on the first thing it may hurt, or at its range,
+  and the server sends `Shot` when it leaves and `ShotEnded` where it
+  stops; a game moves it in between. A Fire Bolt's `burn` takes harm again
+  after the hit (`Server.tickBurns`). A **spot** (`Skill.Spot`) is a circle
+  placed at `Strike.Point`, the ground under the reticule, which the
+  server holds to the skill's range (`placeAt`). Every `every_seconds` for
+  `seconds` it takes the skill's harm from enemies inside it, or gives
+  `heal` to every player inside it, its user too (`Server.tickSpots`).
+  The server sends `Spot` with its time and whether it heals.
+- Healing (`Server.mend`) raises a player's health up to their most and
+  sends `Mended` with the amount, for the game's +n. No player skill
+  harms a player (skill-shot rule 9), and a healing spot never harms.
+- A basic attack of a weapon with no combo hits at its clip's moment
+  (`hitIn`); the combo's clock is the Sword & Shield's only.
+- When a player leaves, their shots, spots and burns go (`Server.dropOwn`).
+- The server takes a player's word for when a skill may be used again, as
+  it does for the sword (see "Fighting" in `fight.go`).
+
+`data/weapons/weapons.json` lists the Bow, the Fire Staff and the Ember
+Censer, in that order. Each has an `id`, a `name`, a `family` tag
+(Ranged, Magic, Support; the Sword & Shield is Melee) for the
+one-family-per-party check (#326), `length_blocks` (what the weapon adds
+to a melee reach), a `basic` and a `skill`. A skill has a `name` and a
+`note` (the fighting bar's words, from the copy review), a `clip`
+(`cast`, `chop`, `thrust` or `slash`: its timing, and a melee skill's
+shape), `harm`, `wait_s`, and a `shot` or a `spot`, not both. The reader
+holds every number to the skill-shot rules:
+
+| Field | What it is | Range |
+|---|---|---|
+| `shot.speed_blocks_s` | How fast it flies (rule 8: 30 for players) | 1 to 60 |
+| `shot.range_blocks` | How far it flies (rule 3) | 1 to 32 |
+| `shot.width_blocks` | How wide it is (rule 4) | 1 to 4 |
+| `shot.assist_deg` | How far it may lean toward an enemy | 0 to 30 |
+| `shot.burn` | Optional: `harm`, `ticks`, `every_seconds` after a hit | 1 to 100, 1 to 20, 0.1 to 5 |
+| `spot.range_blocks` | How far from the body it may be placed | 1 to 32 |
+| `spot.radius_blocks` | Its size (rule 4) | 1.5 to 8 |
+| `spot.seconds`, `spot.every_seconds` | How long it lasts, and how often it acts | `every` to 30, 0.1 to 5 |
+| `spot.heal` | Healing for each friend inside, each time; a spot with heal has no harm (rule 9) | 0 to 100 |
+
+A basic attack is never a spot, and a melee skill's clip must hit
+something. The starting numbers are in the file's note and are to tune
+in the playground.
+
 ## Planned: lighting
 
 1. Start with a plain renderer: textured faces with simple directional

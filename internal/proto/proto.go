@@ -31,7 +31,10 @@ import (
 // of 8. It also has 16-bit blocks, each player's own blocks (#297):
 // PaintBlock, ForgetBlock and MyBlock. Version 11 (#311) added each
 // player's build bar: SetBar and Bar. Version 12 (#322) added each
-// keeper's Season 1 progress: Progress, PickPerk and PickMastery.
+// keeper's Season 1 progress: Progress, PickPerk and PickMastery; and the
+// starter weapon families (#321): SetWeapon, Wielded, Point on Strike and
+// Blow, Family on Blow, Weapon on Player, Shot, ShotEnded, Spot and
+// Mended.
 const Version = 12
 
 const (
@@ -290,7 +293,21 @@ type Strike struct {
 	// on in Blow, so every game throws the same pieces. It is for the eye
 	// only and changes nothing the server decides.
 	Seed uint32
+	// Point is where a placed skill (a spot, #321) is put: the ground under
+	// the reticule, held to the skill's range. Other blows leave it zero.
+	// The server holds it to the range again.
+	Point [3]float64
 }
+
+// SetWeapon asks to hold the starter weapon of a family (protocol 12,
+// #321). It is refused while the player fights, is in a Sparring run or
+// is in a dungeon. The server answers with a Progress, and tells everyone
+// in the player's world a Wielded when it is kept.
+type SetWeapon struct {
+	Family progress.Family
+}
+
+func (SetWeapon) request() {}
 
 // Roll says that the player starts a dodge roll (protocol 5, #202). A
 // roll cancels the player's blow whose hit has not landed yet: it lands
@@ -400,6 +417,15 @@ type Player struct {
 	Pos  [3]float64
 	Yaw  float64
 	Aim  float64 // as in Moved (protocol 6)
+	// Weapon is the family of the weapon they hold (protocol 12, #321).
+	Weapon progress.Family
+}
+
+// Wielded says that a player now holds the weapon of another family
+// (protocol 12, #321).
+type Wielded struct {
+	Who    int
+	Family progress.Family
 }
 
 // Gone says that another player has left.
@@ -420,7 +446,66 @@ type Blow struct {
 	Combo int    // as in Strike (protocol 6)
 	At    int    // as in Strike (protocol 7)
 	Seed  uint32 // as in Strike: the striker's
+	// Family is the family of the striker's weapon, and Point a placed
+	// skill's point, as the server kept it (protocol 12, #321).
+	Family progress.Family
+	Point  [3]float64
 }
+
+// Shot says that an arrow or a bolt flies (protocol 12, #321): from From
+// along Dir (a unit vector, after the aim's lean toward an enemy) at Speed
+// blocks a second, from the server's time At, at most Range blocks. A game
+// moves it itself; ShotEnded says where it stopped. Who threw it, with a
+// weapon of Family.
+type Shot struct {
+	ID     int
+	Who    int
+	Family progress.Family
+	From   [3]float64
+	Dir    [3]float64
+	Speed  float64
+	Range  float64
+	At     float64
+}
+
+// ShotEnded says that a shot stopped at Pos: on a solid block, an enemy,
+// or at its range (protocol 12).
+type ShotEnded struct {
+	ID  int
+	Pos [3]float64
+}
+
+// Spot says that a placed skill lies on the ground (protocol 12, #321): a
+// circle of Radius at At, from the server's time From until Until. Heal
+// says it heals friends (the healing ground shape, sky with a dashed edge
+// and a plus); otherwise it harms enemies. Who placed it, with a weapon of
+// Family; Skill is its place in the weapon.
+type Spot struct {
+	ID     int
+	Who    int
+	Family progress.Family
+	Skill  int
+	At     [3]float64
+	Radius float64
+	From   float64
+	Until  float64
+	Heal   bool
+}
+
+// Mended says that a player was healed (protocol 12, #321): Heal is how
+// much, after the cap of their most health, Health what they have now. By
+// is the player whose skill healed them. A game shows +n in the healing
+// colour (#168 item 2).
+type Mended struct {
+	Who, By      int
+	Heal, Health int
+}
+
+func (Wielded) event()   {}
+func (Shot) event()      {}
+func (ShotEnded) event() {}
+func (Spot) event()      {}
+func (Mended) event()    {}
 
 // BlowCancelled says that another player's blow was given up before its
 // hit: it lands nothing, so a game ends it and shows no hit for it. A

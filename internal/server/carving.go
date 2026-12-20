@@ -78,7 +78,7 @@ func (s *Server) carveBlow(p *player, b blow) {
 		Move:       move,
 		Origin:     [3]float64{p.pos[0], groundsFloor, p.pos[2]},
 		Facing:     b.yaw,
-		BlowLength: weapon.Reach(b.skill),
+		BlowLength: b.reach,
 		BlowWidth:  b.skill.Act.Wide,
 	}, b.seed))
 }

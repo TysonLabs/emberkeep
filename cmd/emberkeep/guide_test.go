@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -79,7 +80,7 @@ func TestCurrentDocsNameTheBuildLibrary(t *testing.T) {
 	text := string(playtest)
 	_, text, _ = strings.Cut(text, "## What to try in ")
 	text, _, _ = strings.Cut(text, "\n## ")
-	if !strings.Contains(text, "protocol 11") || !strings.Contains(text, "Build Library") || strings.Contains(text, "press ] for") || strings.Contains(text, "the bar shows your\n  blueprints") {
+	if !strings.Contains(text, fmt.Sprintf("protocol %d", proto.Version)) || !strings.Contains(text, "Build Library") || strings.Contains(text, "press ] for") || strings.Contains(text, "the bar shows your\n  blueprints") {
 		t.Error("the playtest's current section gives the old build-bar controls or protocol")
 	}
 }

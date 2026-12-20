@@ -16,7 +16,7 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 0.8.3
 
-0.8.3 is protocol 11: it does not play with 0.8.2. Every game and server must update.
+0.8.3 is protocol 12: it does not play with 0.8.2. Every game and server must update.
 
 - **One build bar.** In build mode, keys 1 to 8 choose a slot. A slot
   can hold a building block, one of your painted blocks or a blueprint.

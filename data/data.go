@@ -61,3 +61,10 @@ var Movement embed.FS
 //
 //go:embed progress/*.json
 var Progress embed.FS
+
+// Weapons holds the starter weapon families after the Sword & Shield:
+// weapons/weapons.json, each one's basic attack and signature skill
+// (#321). See "Weapon families" in docs/architecture.md.
+//
+//go:embed weapons/*.json
+var Weapons embed.FS

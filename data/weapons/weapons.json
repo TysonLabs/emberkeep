@@ -1,0 +1,71 @@
+{
+  "$schema_version": 1,
+  "note": "The three starter weapon families after the Sword & Shield (#321). Starting points to tune in the playground. Ranges are blocks from the middle of the body (1 block = 0.5 m). A shot flies at speed_blocks_s and stops on a solid block or at range_blocks; assist_deg is how far it may lean toward the enemy nearest the aim. A spot is a circle placed at the reticule within range_blocks: every every_seconds for seconds it takes harm from enemies inside it, or gives heal to friends inside it (never both, rule 9). The Sword & Shield is in internal/combat and is unchanged.",
+  "weapons": [
+    {
+      "id": "bow",
+      "name": "Bow",
+      "family": "Ranged",
+      "length_blocks": 0,
+      "basic": {
+        "name": "Arrow",
+        "note": "Shoot an arrow far away!",
+        "clip": "cast",
+        "harm": 8,
+        "wait_s": 0,
+        "shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12}
+      },
+      "skill": {
+        "name": "Rain of Arrows",
+        "note": "Pick a spot. Arrows rain down on it!",
+        "clip": "cast",
+        "harm": 6,
+        "wait_s": 8,
+        "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}
+      }
+    },
+    {
+      "id": "fire_staff",
+      "name": "Fire Staff",
+      "family": "Magic",
+      "length_blocks": 0,
+      "basic": {
+        "name": "Fire Bolt",
+        "note": "Shoot a bolt of fire!",
+        "clip": "cast",
+        "harm": 9,
+        "wait_s": 0,
+        "shot": {"speed_blocks_s": 30, "range_blocks": 14, "width_blocks": 1.0, "assist_deg": 12, "burn": {"harm": 2, "ticks": 2, "every_seconds": 0.5}}
+      },
+      "skill": {
+        "name": "Burning Ground",
+        "note": "Pick a spot. It burns enemies standing there!",
+        "clip": "cast",
+        "harm": 4,
+        "wait_s": 10,
+        "spot": {"range_blocks": 14, "radius_blocks": 2.5, "seconds": 4, "every_seconds": 0.5, "heal": 0}
+      }
+    },
+    {
+      "id": "ember_censer",
+      "name": "Ember Censer",
+      "family": "Support",
+      "length_blocks": 1.0,
+      "basic": {
+        "name": "Ember Wave",
+        "note": "Send a wave of warm embers ahead!",
+        "clip": "chop",
+        "harm": 9,
+        "wait_s": 0
+      },
+      "skill": {
+        "name": "Ring of Embers",
+        "note": "Pick a spot. Friends inside the ring heal!",
+        "clip": "cast",
+        "harm": 0,
+        "wait_s": 12,
+        "spot": {"range_blocks": 12, "radius_blocks": 3, "seconds": 5, "every_seconds": 0.5, "heal": 4}
+      }
+    }
+  ]
+}

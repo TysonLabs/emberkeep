@@ -1,0 +1,222 @@
+package combat
+
+import (
+	"fmt"
+	"math"
+	"sync"
+
+	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/strictjson"
+)
+
+// The starter weapon families after the Sword & Shield (#321): the Bow,
+// the Fire Staff and the Ember Censer. Their numbers are in
+// data/weapons/weapons.json (WeaponsFile); the Sword & Shield stays in
+// code (SwordAndShield) and is unchanged.
+
+// WeaponsFile is where the weapons are, in the data folder.
+const WeaponsFile = "weapons/weapons.json"
+
+// weaponsVersion is the version of weapons.json this code reads.
+const weaponsVersion = 1
+
+// Shot is a skill that throws something along a line (skill-shot rule 8):
+// an arrow or a bolt. It flies at Speed blocks a second from the middle of
+// the body, and stops on a solid block, on the first enemy it meets, or at
+// Range. Width is how wide it is, in blocks. It leans toward the enemy
+// nearest the aim by up to Assist (radians), the soft aim of kid-friendly
+// play. Burn, when it has ticks, is harm the enemy takes again after the
+// hit.
+type Shot struct {
+	Speed  float64 `json:"speed_blocks_s"`
+	Range  float64 `json:"range_blocks"`
+	Width  float64 `json:"width_blocks"`
+	Assist float64 `json:"assist_deg"` // degrees in the file; radians once read
+	Burn   *Burn   `json:"burn,omitempty"`
+}
+
+// Burn is harm taken again after a hit: Harm every Every seconds, Ticks
+// times.
+type Burn struct {
+	Harm  int     `json:"harm"`
+	Ticks int     `json:"ticks"`
+	Every float64 `json:"every_seconds"`
+}
+
+// Spot is a skill placed as a circle at the reticule (rule 6, #284),
+// within Range blocks of the body. Every Every seconds for Seconds it takes
+// the skill's Harm from enemies inside it, or gives Heal to friends inside
+// it, the user too (rule 9: a healing shape touches friends only).
+type Spot struct {
+	Range   float64 `json:"range_blocks"`
+	Radius  float64 `json:"radius_blocks"`
+	Seconds float64 `json:"seconds"`
+	Every   float64 `json:"every_seconds"`
+	Heal    int     `json:"heal"`
+}
+
+// Ticks gives how many times a spot acts: once each Every, the first at
+// Every after it is placed.
+func (s *Spot) Ticks() int { return int(math.Floor(s.Seconds/s.Every + 1e-9)) }
+
+type skillFile struct {
+	Name string  `json:"name"`
+	Note string  `json:"note"`
+	Clip string  `json:"clip"`
+	Harm int     `json:"harm"`
+	Wait float64 `json:"wait_s"`
+	Shot *Shot   `json:"shot,omitempty"`
+	Spot *Spot   `json:"spot,omitempty"`
+}
+
+type weaponFile struct {
+	ID     string    `json:"id"`
+	Name   string    `json:"name"`
+	Family string    `json:"family"`
+	Length float64   `json:"length_blocks"`
+	Basic  skillFile `json:"basic"`
+	Skill  skillFile `json:"skill"`
+}
+
+type weaponsFile struct {
+	Version int          `json:"$schema_version"`
+	Note    string       `json:"note,omitempty"`
+	Weapons []weaponFile `json:"weapons"`
+}
+
+// clips are the clips a skill of weapons.json may play: their timing is
+// the skill's, and a melee one's shape is its hit (#131 keeps shapes in
+// code).
+var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrust": pose.Thrust, "slash": pose.Slash}
+
+// ReadWeapons reads a weapons.json. It gives the Bow, the Fire Staff and
+// the Ember Censer, by family. name is the file's name, for messages.
+func ReadWeapons(name string, b []byte) (map[progress.Family]*Weapon, error) {
+	w, err := readWeapons(b)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+	return w, nil
+}
+
+func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
+	if _, err := strictjson.Version(b, weaponsVersion); err != nil {
+		return nil, err
+	}
+	var f weaponsFile
+	if err := strictjson.Decode(b, &f); err != nil {
+		return nil, err
+	}
+	want := []progress.Family{progress.Bow, progress.FireStaff, progress.EmberCenser}
+	if len(f.Weapons) != len(want) {
+		return nil, fmt.Errorf("weapons: has %d, want %d: bow, fire_staff and ember_censer", len(f.Weapons), len(want))
+	}
+	out := map[progress.Family]*Weapon{}
+	for i, wf := range f.Weapons {
+		at := fmt.Sprintf("weapons[%d]", i+1)
+		fam := want[i]
+		switch {
+		case wf.ID != fam.ID():
+			return nil, fmt.Errorf("%s: id %q, want %q", at, wf.ID, fam.ID())
+		case wf.Name == "" || wf.Family == "":
+			return nil, fmt.Errorf("%s: needs a name and a family", at)
+		case !(wf.Length >= 0 && wf.Length <= 4):
+			return nil, fmt.Errorf("%s: length_blocks %v is not from 0 to 4", at, wf.Length)
+		}
+		basic, err := wf.Basic.skill(at + ".basic")
+		if err != nil {
+			return nil, err
+		}
+		skill, err := wf.Skill.skill(at + ".skill")
+		if err != nil {
+			return nil, err
+		}
+		if basic.Spot != nil {
+			return nil, fmt.Errorf("%s.basic: a basic attack is not placed: no spot", at)
+		}
+		out[fam] = &Weapon{Name: wf.Name, Family: wf.Family, Kind: fam, Length: wf.Length, Basic: basic, Skills: []Skill{skill}}
+	}
+	return out, nil
+}
+
+// skill checks a skill of the file against the skill-shot rules and
+// gives it.
+func (sf skillFile) skill(at string) (Skill, error) {
+	act := clips[sf.Clip]
+	s := Skill{Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot}
+	switch {
+	case sf.Name == "" || sf.Note == "":
+		return s, fmt.Errorf("%s: needs a name and a note", at)
+	case act == nil:
+		return s, fmt.Errorf("%s: clip %q is not one of cast, chop, thrust or slash", at, sf.Clip)
+	case sf.Harm < 0 || sf.Harm > 1000:
+		return s, fmt.Errorf("%s: harm %d is not from 0 to 1000", at, sf.Harm)
+	case !(sf.Wait >= 0 && sf.Wait <= 120):
+		return s, fmt.Errorf("%s: wait_s %v is not from 0 to 120", at, sf.Wait)
+	case sf.Shot != nil && sf.Spot != nil:
+		return s, fmt.Errorf("%s: a skill is a shot or a spot, not both", at)
+	case sf.Shot == nil && sf.Spot == nil && act.Reach == 0:
+		return s, fmt.Errorf("%s: clip %q hits nothing: give the skill a shot or a spot", at, sf.Clip)
+	}
+	if sh := sf.Shot; sh != nil {
+		switch {
+		case !(sh.Speed >= 1 && sh.Speed <= 60):
+			return s, fmt.Errorf("%s.shot: speed_blocks_s %v is not from 1 to 60", at, sh.Speed)
+		case !(sh.Range >= 1 && sh.Range <= 32):
+			return s, fmt.Errorf("%s.shot: range_blocks %v is not from 1 to 32 (rule 3)", at, sh.Range)
+		case !(sh.Width >= 1 && sh.Width <= 4):
+			return s, fmt.Errorf("%s.shot: width_blocks %v is not from 1 to 4 (rule 4)", at, sh.Width)
+		case !(sh.Assist >= 0 && sh.Assist <= 30):
+			return s, fmt.Errorf("%s.shot: assist_deg %v is not from 0 to 30", at, sh.Assist)
+		case sf.Harm < 1:
+			return s, fmt.Errorf("%s: a shot needs harm", at)
+		}
+		if b := sh.Burn; b != nil && (b.Harm < 1 || b.Harm > 100 || b.Ticks < 1 || b.Ticks > 20 || !(b.Every >= 0.1 && b.Every <= 5)) {
+			return s, fmt.Errorf("%s.shot.burn: harm 1 to 100, ticks 1 to 20, every_seconds 0.1 to 5", at)
+		}
+		c := *sh
+		c.Assist = sh.Assist * math.Pi / 180
+		s.Shot = &c
+	}
+	if sp := sf.Spot; sp != nil {
+		switch {
+		case !(sp.Range >= 1 && sp.Range <= 32):
+			return s, fmt.Errorf("%s.spot: range_blocks %v is not from 1 to 32 (rule 3)", at, sp.Range)
+		case !(sp.Radius >= 1.5 && sp.Radius <= 8):
+			return s, fmt.Errorf("%s.spot: radius_blocks %v is not from 1.5 to 8 (rule 4)", at, sp.Radius)
+		case !(sp.Every >= 0.1 && sp.Every <= 5) || !(sp.Seconds >= sp.Every && sp.Seconds <= 30):
+			return s, fmt.Errorf("%s.spot: every_seconds 0.1 to 5, and seconds from every_seconds to 30", at)
+		case sp.Heal < 0 || sp.Heal > 100:
+			return s, fmt.Errorf("%s.spot: heal %d is not from 0 to 100", at, sp.Heal)
+		case (sp.Heal > 0) == (sf.Harm > 0):
+			return s, fmt.Errorf("%s: a spot either harms enemies or heals friends (rule 9): one of harm and heal is 0", at)
+		}
+	}
+	return s, nil
+}
+
+var (
+	familiesOnce sync.Once
+	families     map[progress.Family]*Weapon
+)
+
+// Of gives the weapon of a family: the Sword & Shield, or one read from
+// the built-in weapons.json. It gives the Sword & Shield for a family that
+// is not one.
+func Of(f progress.Family) *Weapon {
+	familiesOnce.Do(func() {
+		b, err := data.Weapons.ReadFile(WeaponsFile)
+		if err == nil {
+			families, err = ReadWeapons(WeaponsFile, b)
+		}
+		if err != nil {
+			panic(err) // a test reads the built-in file
+		}
+	})
+	if w := families[f]; w != nil {
+		return w
+	}
+	return SwordAndShield
+}

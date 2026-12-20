@@ -107,6 +107,13 @@ const (
 	tPickPerk    = 66
 	tPickMastery = 67
 	tProgress    = 68
+	// The starter weapon families (#321).
+	tSetWeapon = 69
+	tWielded   = 70
+	tShot      = 71
+	tShotEnded = 72
+	tSpot      = 73
+	tMended    = 74
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -252,7 +259,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return append(dst, m.Data...), nil
 	case proto.Player:
 		dst = u(u(append(dst, tPlayer), zig(m.Who)), uint64(len(m.Name)))
-		return reals(append(dst, m.Name...), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw, m.Aim), nil
+		return u(reals(append(dst, m.Name...), m.Pos[0], m.Pos[1], m.Pos[2], m.Yaw, m.Aim), zig(int(m.Weapon))), nil
 	case proto.Gone:
 		return u(append(dst, tGone), zig(m.Who)), nil
 	case proto.Stance:
@@ -263,11 +270,27 @@ func Append(dst []byte, m any) ([]byte, error) {
 		dst = reals(u(append(dst, tEntered), zig(m.World)), m.At[0], m.At[1], m.At[2], m.Yaw)
 		return u(dst, zig(m.Chunks)), nil
 	case proto.Strike:
-		return u(reals(u(u(u(append(dst, tStrike), zig(m.Skill)), zig(m.Combo)), zig(m.At)), m.Yaw), uint64(m.Seed)), nil
+		dst = u(reals(u(u(u(append(dst, tStrike), zig(m.Skill)), zig(m.Combo)), zig(m.At)), m.Yaw), uint64(m.Seed))
+		return reals(dst, m.Point[0], m.Point[1], m.Point[2]), nil
 	case proto.Stanced:
 		return append(u(append(dst, tStanced), zig(m.Who)), flag(m.Fighting)), nil
 	case proto.Blow:
-		return u(u(u(u(u(append(dst, tBlow), zig(m.Who)), zig(m.Skill)), zig(m.Combo)), zig(m.At)), uint64(m.Seed)), nil
+		dst = u(u(u(u(u(append(dst, tBlow), zig(m.Who)), zig(m.Skill)), zig(m.Combo)), zig(m.At)), uint64(m.Seed))
+		return reals(u(dst, zig(int(m.Family))), m.Point[0], m.Point[1], m.Point[2]), nil
+	case proto.SetWeapon:
+		return u(append(dst, tSetWeapon), zig(int(m.Family))), nil
+	case proto.Wielded:
+		return u(u(append(dst, tWielded), zig(m.Who)), zig(int(m.Family))), nil
+	case proto.Shot:
+		dst = u(u(u(append(dst, tShot), zig(m.ID)), zig(m.Who)), zig(int(m.Family)))
+		return reals(dst, m.From[0], m.From[1], m.From[2], m.Dir[0], m.Dir[1], m.Dir[2], m.Speed, m.Range, m.At), nil
+	case proto.ShotEnded:
+		return reals(u(append(dst, tShotEnded), zig(m.ID)), m.Pos[0], m.Pos[1], m.Pos[2]), nil
+	case proto.Spot:
+		dst = u(u(u(u(append(dst, tSpot), zig(m.ID)), zig(m.Who)), zig(int(m.Family))), zig(m.Skill))
+		return append(reals(dst, m.At[0], m.At[1], m.At[2], m.Radius, m.From, m.Until), flag(m.Heal)), nil
+	case proto.Mended:
+		return u(u(u(u(append(dst, tMended), zig(m.Who)), zig(m.By)), zig(m.Heal)), zig(m.Health)), nil
 	case proto.Roll:
 		return append(dst, tRoll), nil
 	case proto.EditStep:
@@ -541,7 +564,7 @@ func Parse(b []byte) (any, error) {
 	case tChunk:
 		m = proto.Chunk{At: r.cell(), Data: r.rest()}
 	case tPlayer:
-		m = proto.Player{Who: r.int(), Name: r.name(), Pos: r.place(), Yaw: r.real(), Aim: r.real()}
+		m = proto.Player{Who: r.int(), Name: r.name(), Pos: r.place(), Yaw: r.real(), Aim: r.real(), Weapon: progress.Family(r.int())}
 	case tGone:
 		m = proto.Gone{Who: r.int()}
 	case tStance:
@@ -551,11 +574,23 @@ func Parse(b []byte) (any, error) {
 	case tEntered:
 		m = proto.Entered{World: r.int(), At: r.place(), Yaw: r.real(), Chunks: r.int()}
 	case tStrike:
-		m = proto.Strike{Skill: r.int(), Combo: r.int(), At: r.int(), Yaw: r.real(), Seed: uint32(min(r.uint(), math.MaxUint32))}
+		m = proto.Strike{Skill: r.int(), Combo: r.int(), At: r.int(), Yaw: r.real(), Seed: uint32(min(r.uint(), math.MaxUint32)), Point: r.place()}
 	case tStanced:
 		m = proto.Stanced{Who: r.int(), Fighting: r.flag()}
 	case tBlow:
-		m = proto.Blow{Who: r.int(), Skill: r.int(), Combo: r.int(), At: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32))}
+		m = proto.Blow{Who: r.int(), Skill: r.int(), Combo: r.int(), At: r.int(), Seed: uint32(min(r.uint(), math.MaxUint32)), Family: progress.Family(r.int()), Point: r.place()}
+	case tSetWeapon:
+		m = proto.SetWeapon{Family: progress.Family(r.int())}
+	case tWielded:
+		m = proto.Wielded{Who: r.int(), Family: progress.Family(r.int())}
+	case tShot:
+		m = proto.Shot{ID: r.int(), Who: r.int(), Family: progress.Family(r.int()), From: r.place(), Dir: r.place(), Speed: r.real(), Range: r.real(), At: r.real()}
+	case tShotEnded:
+		m = proto.ShotEnded{ID: r.int(), Pos: r.place()}
+	case tSpot:
+		m = proto.Spot{ID: r.int(), Who: r.int(), Family: progress.Family(r.int()), Skill: r.int(), At: r.place(), Radius: r.real(), From: r.real(), Until: r.real(), Heal: r.flag()}
+	case tMended:
+		m = proto.Mended{Who: r.int(), By: r.int(), Heal: r.int(), Health: r.int()}
 	case tRoll:
 		m = proto.Roll{}
 	case tEditStep:
