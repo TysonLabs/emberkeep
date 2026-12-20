@@ -46,7 +46,8 @@ func (s *Server) mayPick(p *player) bool {
 // pickPerk keeps a PickPerk when it may be kept, and tells the keeper
 // their progress either way.
 func (s *Server) pickPerk(p *player, r proto.PickPerk) {
-	if s.mayPick(p) && p.char.PickPerk(s.tuning(), r.Family, r.At, r.Choice) == nil {
+	before := p.char
+	if s.mayPick(p) && p.char.PickPerk(s.tuning(), r.Family, r.At, r.Choice) == nil && p.char != before {
 		s.dirty = true
 	}
 	p.toldProgress(0, p.char.Hand)
@@ -54,7 +55,8 @@ func (s *Server) pickPerk(p *player, r proto.PickPerk) {
 
 // pickMastery keeps a PickMastery as pickPerk keeps a PickPerk.
 func (s *Server) pickMastery(p *player, r proto.PickMastery) {
-	if s.mayPick(p) && p.char.PickMastery(s.tuning(), r.Family, r.Choice) == nil {
+	before := p.char
+	if s.mayPick(p) && p.char.PickMastery(s.tuning(), r.Family, r.Choice) == nil && p.char != before {
 		s.dirty = true
 	}
 	p.toldProgress(0, p.char.Hand)

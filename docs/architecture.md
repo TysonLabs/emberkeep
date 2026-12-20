@@ -1326,7 +1326,11 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   same level replaces the first (a swap). The server refuses a pick
   while the keeper fights or is in a Sparring run (`Server.mayPick`);
   dungeons add their own rule. `Character.Bonus` sums the picked perks
-  that change one stat, for the weapons' code (#321).
+  that change one stat, for the weapons' code (#321). `Character.Mastered`
+  gives the picked mastery; a pick the data no longer offers counts as
+  none, so taking a mastery out of the data never stops a world loading.
+  A pick that changes nothing (the same perk again) does not mark the
+  world to be saved, and Sparring at both level caps changes nothing.
 - The server tells the keeper a `proto.Progress` when they join, after
   each pick (kept or not, so the game shows what is kept) and after each
   gain. `XP` is the gain, for the game's "+XP"; the game compares levels

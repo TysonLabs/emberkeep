@@ -69,15 +69,19 @@ func (c *Character) Gain(t *Tuning, xp int) Gains {
 // SparGain gives the XP of one Sparring creature defeated on a day, within
 // the day's cap.
 func (c *Character) SparGain(t *Tuning, day int64) Gains {
+	xpToday := c.SparXP
 	if c.SparDay != day {
-		c.SparDay, c.SparXP = day, 0
+		xpToday = 0
 	}
-	xp := min(t.Awards.SparEnemy, t.Awards.SparDailyCap-c.SparXP)
+	xp := min(t.Awards.SparEnemy, t.Awards.SparDailyCap-xpToday)
 	if xp <= 0 {
 		return Gains{KeeperFrom: c.Level, WeaponFrom: c.Weapons[c.Hand].Level}
 	}
-	c.SparXP += xp
-	return c.Gain(t, xp)
+	g := c.Gain(t, xp)
+	if g.Changed() {
+		c.SparDay, c.SparXP = day, xpToday+g.XP
+	}
+	return g
 }
 
 // up moves a level up while its XP is enough for the next.
@@ -153,6 +157,21 @@ func (c *Character) Bonus(t *Tuning, f Family, stat string) float64 {
 		}
 	}
 	return sum
+}
+
+// Mastered gives the mastery picked for a family, and false when none is
+// picked. A record is read without the tuning, so a pick the tuning no
+// longer offers (after design took a mastery away) counts as none rather
+// than stopping a world from loading.
+func (c *Character) Mastered(t *Tuning, f Family) (Mastery, bool) {
+	if f < 0 || f >= Families {
+		return Mastery{}, false
+	}
+	m := int(c.Weapons[f].Mastery)
+	if m < 1 || m > len(t.Weapons[f].Masteries) || c.Weapons[f].Level < t.MasteryLevel {
+		return Mastery{}, false
+	}
+	return t.Weapons[f].Masteries[m-1], true
 }
 
 // PerksDue gives how many perk levels a family's weapon level has reached

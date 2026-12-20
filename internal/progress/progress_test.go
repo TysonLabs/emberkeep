@@ -80,6 +80,17 @@ func TestSparDailyCap(t *testing.T) {
 	}
 }
 
+func TestSparGainAtTheLevelCapsChangesNothing(t *testing.T) {
+	tu := Built()
+	c := New()
+	c.Level = MaxLevel
+	c.Weapons[c.Hand].Level = MaxLevel
+	want := c
+	if g := c.SparGain(tu, 100); g.Changed() || c != want {
+		t.Fatalf("gain %+v changed a capped character from %+v to %+v", g, want, c)
+	}
+}
+
 func TestPicks(t *testing.T) {
 	tu := Built()
 	c := New()
@@ -169,6 +180,30 @@ func TestRecordRefusesBadValues(t *testing.T) {
 	other := append([]byte{9}, New().Append(nil)[1:]...)
 	if _, err := ReadRecord(other); err == nil || !strings.Contains(err.Error(), "form 9") {
 		t.Errorf("another form: %v", err)
+	}
+}
+
+func TestAMasteryTheTuningNoLongerOffersCountsAsNone(t *testing.T) {
+	tu := Built()
+	c := New()
+	c.Hand = Bow
+	c.Gain(tu, 1<<20)
+	if _, ok := c.Mastered(tu, Bow); ok {
+		t.Fatal("a mastery before one is picked")
+	}
+	if err := c.PickMastery(tu, Bow, 1); err != nil {
+		t.Fatal(err)
+	}
+	if m, ok := c.Mastered(tu, Bow); !ok || m.Skill != "rain_of_arrows" {
+		t.Fatalf("mastered %+v, %v", m, ok)
+	}
+	c.Weapons[Bow].Mastery = uint8(len(tu.Weapons[Bow].Masteries) + 1)
+	read, err := ReadRecord(c.Append(nil))
+	if err != nil {
+		t.Fatalf("a record with a mastery the tuning does not offer: %v", err)
+	}
+	if _, ok := read.Mastered(tu, Bow); ok {
+		t.Error("a mastery the tuning does not offer counts")
 	}
 }
 

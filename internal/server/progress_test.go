@@ -116,6 +116,29 @@ func TestAMasteryIsPickedAtLevelTen(t *testing.T) {
 	}
 }
 
+func TestPickingTheSameProgressAgainDoesNotMarkTheWorldChanged(t *testing.T) {
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	ann.hear()
+	grow(s, ann.who, progress.MaxLevel)
+
+	perk := proto.PickPerk{Family: progress.SwordShield, At: 0, Choice: 2}
+	s.Handle(ann.who, perk)
+	s.Snapshot()
+	s.Handle(ann.who, perk)
+	if s.Changed() {
+		t.Error("picking the kept perk again marked the world to be saved")
+	}
+
+	mastery := proto.PickMastery{Family: progress.SwordShield, Choice: 1}
+	s.Handle(ann.who, mastery)
+	s.Snapshot()
+	s.Handle(ann.who, mastery)
+	if s.Changed() {
+		t.Error("picking the kept mastery again marked the world to be saved")
+	}
+}
+
 func TestSparringGivesCappedXPToEveryKeeperInTheRun(t *testing.T) {
 	s, who := sparGrounds(t, 2)
 	s.clock = func() int64 { return 20000 }
