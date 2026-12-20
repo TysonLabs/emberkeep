@@ -1,7 +1,6 @@
 package main
 
 import (
-	"image/color"
 	"math"
 	"reflect"
 	"slices"
@@ -114,18 +113,22 @@ func TestAShotFliesAndStops(t *testing.T) {
 	}
 }
 
-// The Fire Bolt's old ball is drawn under its new ember trail (#342), so
-// both parts must use the same friendly cream, gold and amber palette.
-func TestAWeaponFireBoltUsesTheFriendlyEffectPalette(t *testing.T) {
-	allowed := map[[3]uint8]bool{
-		{0xFF, 0xF4, 0xDC}: true,
-		{0xF6, 0xD9, 0x8A}: true,
-		{0xD9, 0xA4, 0x41}: true,
-		{0xE6, 0xB8, 0x4C}: true,
+// Every ability effect the game shows is in the shipped abilities.json
+// (#355): one left out would show nothing at all, as the hand-drawn
+// effects are gone. Its colours are the validator's to check.
+func TestEveryAbilityTheGameShowsIsInTheData(t *testing.T) {
+	built, err := impact.BuiltInAbilities()
+	if err != nil {
+		t.Fatal(err)
 	}
-	for name, c := range map[string]color.RGBA{"core": boltCore, "glow": boltGlow} {
-		if !allowed[[3]uint8{c.R, c.G, c.B}] {
-			t.Errorf("the Fire Bolt's %s is #%02X%02X%02X, outside the friendly effect palette", name, c.R, c.G, c.B)
+	for _, name := range []string{arrow, rainOfArrows, fireBolt, burningGround, emberWave, ringOfEmbers, weakGlow, doubleSpark, bowDraw} {
+		if len(built.Abilities[name].Emitters) == 0 {
+			t.Errorf("abilities.json has no effect for %s", name)
+		}
+	}
+	for _, f := range []progress.Family{progress.Bow, progress.FireStaff, progress.EmberCenser} {
+		if shotAbility(f) == "" {
+			t.Errorf("the %v's shot has no ability effect", f)
 		}
 	}
 }
@@ -293,7 +296,15 @@ func TestReducedMotionImmediatelyCalmsAbilityMotes(t *testing.T) {
 	var g game
 	g.setReducedMotion(true) // as the Settings menu does while play is paused
 	g.trackAbilities(volley{shots: []shotLook{{at: [3]float64{1, 2, 3}, dir: [3]float64{1, 0, 0}, family: progress.FireStaff, stopped: 0, id: 1}}})
-	if got := len(g.thrown.Motes()); got != 14 { // round(14×.6) sparks + round(6×.6) stars + round(3×.6) puffs
-		t.Errorf("Reduced motion made %d hit motes, want 14", got)
+	// Each hit emitter's count at Reduced motion's share, rounded.
+	want := 0
+	share := impact.AbilityCapsOf(impact.High, true).RateShare
+	for _, e := range impact.TunedAbilities().Abilities[fireBolt].Emitters {
+		if e.When == "hit" {
+			want += int(math.Round(float64(e.Count) * share))
+		}
+	}
+	if got := len(g.thrown.Motes()); got != want || want == 0 {
+		t.Errorf("Reduced motion made %d hit motes, want %d", got, want)
 	}
 }

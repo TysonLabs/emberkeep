@@ -6,6 +6,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -26,8 +27,6 @@ import (
 var (
 	blossomInk  = color.RGBA{0xF2, 0xA7, 0xC3, 0xFF}
 	blossomWash = color.RGBA{0xF2, 0xA7, 0xC3, 0x99}
-	weakInk     = ui.Gold
-	weakCore    = ui.Cream
 	rootInk     = color.RGBA{0x8A, 0x5A, 0x32, 0xFF}
 	thornInk    = color.RGBA{0x5E, 0xA0, 0x4A, 0xFF}
 	seedInk     = color.RGBA{0x6B, 0x4A, 0x2A, 0xFF}
@@ -222,17 +221,20 @@ type gardenMarks struct {
 	// (#340): the middle of its body, the half sizes of its body, where
 	// its core burns, and how much it shows (0 for none); its pulse grows
 	// and shrinks unless motion is reduced.
+	// weakAge and weakLife are how long it has shown and how long it
+	// shows, in seconds. The glow itself is weak_glow in abilities.json.
 	glow     [3]float64
 	glowHalf [3]float64
 	core     [3]float64
 	weakShow float64
-	pulse    float64
+	weakAge  float64
+	weakLife float64
 	// spark is the gold flash of a blow that did double harm in the glow,
-	// on the boss's body, if sparking: its size, and how far through it
-	// is, 0 to 1.
+	// on the boss's body, if sparking: its size, and which spark it is,
+	// so each bursts once (double_spark in abilities.json).
 	spark     [3]float64
 	sparkSize float64
-	sparkAge  float64
+	sparkN    int
 	sparking  bool
 	// mend is the boss's mending patch: its middle and radius, and how
 	// much it shows (0 for none); bloom is where its blossom floats.
@@ -275,14 +277,12 @@ func (g *game) gardenNow(local float64) gardenMarks {
 			m.glowHalf = [3]float64{k.Long*0.5 + 0.35, k.Tall*0.5 + 0.3, k.Wide*0.5 + 0.35}
 			m.core = [3]float64{at[0] + cos*k.Long*0.3, at[1] + k.Tall*0.55, at[2] + sin*k.Long*0.3}
 			m.weakShow = 1
-			if !g.settings.ReducedMotion {
-				m.pulse = 0.5 + 0.5*math.Sin((now-b.weak[0])*8)
-			}
+			m.weakAge, m.weakLife = now-b.weak[0], b.weak[1]-b.weak[0]
 		}
 		if t.spark > 0 {
 			m.spark = [3]float64{at[0], at[1] + k.Tall*0.55, at[2]}
 			m.sparkSize = math.Max(k.Long, k.Wide) * 0.5
-			m.sparkAge, m.sparking = 1-t.spark/sparkTime, true
+			m.sparkN, m.sparking = t.sparks, true
 		}
 		if now >= b.mend[0] && now <= b.mend[1]+0.3 {
 			m.mend, m.mendRadius = b.mendAt, b.mendRadius
@@ -312,85 +312,28 @@ func drawGarden(m gardenMarks, still bool) {
 		drawMendPatch(m.mend, m.mendRadius, m.mendShow)
 		drawBlossom3D(m.bloom, float32(m.mendShow))
 	}
-	if m.weakShow > 0 {
-		drawGlow(m)
-	}
-	if m.sparking {
-		drawSpark(m.spark, m.sparkSize, m.sparkAge)
-	}
 	if m.hearthShow {
 		drawHearthFlame(m.hearth, still)
 	}
 }
 
-// drawGlow draws the boss's gold glow (#340): a see-through gold shell
-// round its whole body with a brighter edge, gold bands round it, and a
-// gold core with a cream heart on its chest. Gold, never ember: the
-// orange ring on the ground is the danger.
-func drawGlow(m gardenMarks) {
-	v := func(p [3]float64) rl.Vector3 { return rl.NewVector3(float32(p[0]), float32(p[1]), float32(p[2])) }
-	grow := float32(1 + 0.06*m.pulse)
-	shell := func(by float32, c color.RGBA) {
-		rl.PushMatrix()
-		rl.Translatef(float32(m.glow[0]), float32(m.glow[1]), float32(m.glow[2]))
-		rl.Scalef(float32(m.glowHalf[0])*by*grow, float32(m.glowHalf[1])*by*grow, float32(m.glowHalf[2])*by*grow)
-		rl.DrawSphereEx(rl.NewVector3(0, 0, 0), 1, 12, 16, c)
-		rl.PopMatrix()
+// gardenRuns gives the garden's ability effects to show (#355): the
+// boss's gold glow while it is weak, round its body with its core on its
+// chest, and the gold spark of each blow that did double harm in it.
+// Gold, never ember: the orange ring on the ground is the danger.
+func gardenRuns(m gardenMarks) []tracked {
+	var out []tracked
+	if m.weakShow > 0 {
+		out = append(out, tracked{key: impact.AbilityKey{Ability: weakGlow, ID: 1}, at: impact.Anchor{
+			At: m.glow, Radius: math.Max(m.glowHalf[0], m.glowHalf[2]),
+			Tip: m.core, Hand: m.core, Sockets: true, Age: m.weakAge, Life: m.weakLife,
+		}})
 	}
-	// The shells are see-through and write no depth, so the core, the
-	// bands and a spark inside them still show.
-	rl.DrawRenderBatchActive()
-	rl.DisableDepthMask()
-	shell(1, fadedBy(weakInk, 0.28))
-	shell(1.12, fadedBy(weakInk, 0.14))
-	rl.DrawRenderBatchActive()
-	rl.EnableDepthMask()
-	// Bands round the body, as a hoop of light at three heights.
-	for i, h := range []float64{-0.45, 0, 0.45} {
-		r := math.Max(m.glowHalf[0], m.glowHalf[2]) * (1.08 - 0.12*math.Abs(h))
-		c := rl.NewVector3(float32(m.glow[0]), float32(m.glow[1]+h*m.glowHalf[1]*2*0.8), float32(m.glow[2]))
-		ring := float32(0.09)
-		if i == 1 {
-			ring = 0.13
-		}
-		drawHoop(c, float32(r)*grow, ring, fadedBy(weakInk, 0.85))
+	if m.sparking {
+		out = append(out, tracked{key: impact.AbilityKey{Ability: doubleSpark, ID: m.sparkN},
+			at: impact.Anchor{At: m.spark, Radius: m.sparkSize}})
 	}
-	r := float32(0.5 + 0.1*m.pulse)
-	rl.DrawSphere(v(m.core), r, fadedBy(weakInk, 0.95))
-	rl.DrawSphere(v(m.core), r*0.55, weakCore)
-	rl.DrawSphere(v(m.core), r*1.7, fadedBy(weakInk, 0.3))
-}
-
-// drawHoop draws a flat ring of light, level with the ground, of a
-// radius and a thickness.
-func drawHoop(c rl.Vector3, r, thick float32, col color.RGBA) {
-	const n = 40
-	for i := range n {
-		a0 := 2 * math.Pi * float64(i) / n
-		a1 := 2 * math.Pi * float64(i+1) / n
-		p0 := rl.NewVector3(c.X+r*float32(math.Cos(a0)), c.Y, c.Z+r*float32(math.Sin(a0)))
-		p1 := rl.NewVector3(c.X+r*float32(math.Cos(a1)), c.Y, c.Z+r*float32(math.Sin(a1)))
-		rl.DrawCylinderEx(p0, p1, thick, thick, 5, col)
-	}
-}
-
-// drawSpark draws the gold flash of a blow that did double harm in the
-// boss's glow (#340): a burst of gold and cream that grows and fades as
-// show goes from 0 to 1.
-func drawSpark(at [3]float64, size, show float64) {
-	c := rl.NewVector3(float32(at[0]), float32(at[1]), float32(at[2]))
-	fade := float32(1 - show)
-	r := float32(size * (0.6 + 0.7*show))
-	rl.DrawSphere(c, r, fadedBy(weakInk, 0.45*fade))
-	rl.DrawSphere(c, r*0.55, fadedBy(weakCore, 0.7*fade))
-	// Rays out from it, as a star.
-	for i := range 8 {
-		a := 2*math.Pi*float64(i)/8 + 0.3
-		up := 0.5 * math.Sin(float64(i)*1.7)
-		d := rl.NewVector3(float32(math.Cos(a)), float32(up), float32(math.Sin(a)))
-		tip := rl.NewVector3(c.X+d.X*r*1.9, c.Y+d.Y*r*1.9, c.Z+d.Z*r*1.9)
-		rl.DrawCylinderEx(c, tip, 0.16*fade+0.02, 0.02, 5, fadedBy(weakInk, fade))
-	}
+	return out
 }
 
 // drawMendPatch draws the boss's mending on the ground: a blossom-pink

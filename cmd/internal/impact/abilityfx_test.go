@@ -2,6 +2,7 @@ package impact
 
 import (
 	"math"
+	"reflect"
 	"testing"
 )
 
@@ -443,5 +444,75 @@ func TestTheBuiltInFireBoltHasATrailAndAHit(t *testing.T) {
 	}
 	if sparks == 0 {
 		t.Error("no sparks where it hit")
+	}
+}
+
+func TestACrescentSpreadsAcrossItsWidthAndBowsBack(t *testing.T) {
+	e1 := em("mote", "projectile", whenCastStart)
+	e1.Count, e1.AcrossShare, e1.BowBlocks = 200, []float64{-1, 1}, 1
+	useTestAbilities(t, map[string]AbilityFile{"ember_wave": {Emitters: []AbilityEmitterFile{e1}}})
+	var e Effects
+	e.Track(AbilityKey{"ember_wave", 1}, Anchor{At: [3]float64{10, 1, 0}, Dir: [3]float64{1, 0, 0}, Width: 4})
+	var left, right, mid bool
+	for _, m := range e.Motes() {
+		z, x := m.Pos[2], m.Pos[0]
+		if math.Abs(z) > 2+1e-9 {
+			t.Fatalf("a mote at z %v, outside the width of 4", z)
+		}
+		// Bowed: back by bow × share², so the edges trail the middle.
+		if want := 10 - (z/2)*(z/2); math.Abs(x-want) > 1e-6 {
+			t.Fatalf("a mote at x %v, z %v: want x %v on the crescent", x, z, want)
+		}
+		left, right, mid = left || z < -1.5, right || z > 1.5, mid || math.Abs(z) < 0.5
+	}
+	if !left || !right || !mid {
+		t.Errorf("the crescent does not fill its width: left %v, middle %v, right %v", left, mid, right)
+	}
+}
+
+func TestLiftAndDownMakeThingsFallFromTheSky(t *testing.T) {
+	fall := em("spark", "area", whenCastStart)
+	fall.Count, fall.Aim, fall.LiftBlocks, fall.Stretch = 20, "down", []float64{6, 7}, 8
+	fall.SpeedBlocksS = [2]float64{20, 20}
+	useTestAbilities(t, map[string]AbilityFile{"rain_of_arrows": {Emitters: []AbilityEmitterFile{fall}}})
+	var e Effects
+	e.Track(AbilityKey{"rain_of_arrows", 1}, Anchor{At: [3]float64{0, 3, 0}, Radius: 2, Life: 2})
+	e.Pass(0.1)
+	for _, m := range e.Motes() {
+		// Started 6 to 7 blocks up, and fell 2 blocks in a tenth of a second.
+		if m.Pos[1] < 3+6-2-0.01 || m.Pos[1] > 3+7-2+0.01 {
+			t.Fatalf("a falling streak at height %v", m.Pos[1])
+		}
+	}
+}
+
+func TestAnAfterFiresWhereEachMoteEnds(t *testing.T) {
+	fall := em("spark", "area", whenCastStart)
+	fall.Count, fall.Aim, fall.Stretch, fall.SpeedBlocksS, fall.LifeMS = 4, "down", 8, [2]float64{10, 10}, [2]float64{200, 200}
+	puff := em("mote", "projectile", whenAfter)
+	puff.Count, puff.After, puff.LifeMS = 3, 1, [2]float64{500, 500}
+	useTestAbilities(t, map[string]AbilityFile{"rain_of_arrows": {Emitters: []AbilityEmitterFile{fall, puff}}})
+	run := func() []MoteLook {
+		var e Effects
+		e.Track(AbilityKey{"rain_of_arrows", 9}, Anchor{At: [3]float64{0, 5, 0}, Radius: 2, Life: 2})
+		e.Pass(0.15)
+		if n := len(e.Motes()); n != 4 {
+			t.Fatalf("%d before they land, want the 4 falling", n)
+		}
+		e.Pass(0.1)
+		return e.Motes()
+	}
+	ms := run()
+	if len(ms) != 12 {
+		t.Fatalf("%d after they land, want 3 puffs for each of 4", len(ms))
+	}
+	for _, m := range ms {
+		// Each fell 10 blocks a second for 0.2 s: it ends 2 blocks down.
+		if math.Abs(m.Pos[1]-3) > 0.05 {
+			t.Errorf("a puff at height %v, want where its streak ended, 3", m.Pos[1])
+		}
+	}
+	if again := run(); !reflect.DeepEqual(ms, again) {
+		t.Error("the same run's puffs landed differently")
 	}
 }

@@ -3,6 +3,10 @@ package main
 import (
 	"math"
 
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 )
@@ -66,6 +70,7 @@ func (g *game) drawWork(down bool, dt float64) {
 	share := g.draw.share()
 	if was < 1 && share >= 1 {
 		g.draw.glint = glintTime // full: a soft cream and gold glint
+		g.fulls++                // and its sparkle at the nock (bow_draw)
 	}
 	g.draw.glint = math.Max(0, g.draw.glint-dt)
 	g.anim.Hold(share * act.WindUp)
@@ -110,4 +115,48 @@ func (g *game) dropDraw() {
 	g.draw = drawing{}
 	g.anim.Let()
 	g.anim.StopOver(fluidity.Tuned().Cancel.BlendMS / 1000)
+}
+
+// drawRuns gives the full draw's glint at the nock to show (bow_draw in
+// abilities.json, #355): from the first-person arms when they are drawn,
+// else from the body.
+func (g *game) drawRuns(arms *figure.FirstPerson, who *figure.Figure) []tracked {
+	if g.draw.glint <= 0 || !g.draw.on {
+		return nil
+	}
+	var hand [3]float64
+	ok := false
+	switch {
+	case arms != nil:
+		_, _, hand, ok = arms.BowString()
+	case who != nil:
+		_, _, hand, ok = who.BowString()
+	}
+	if !ok {
+		return nil
+	}
+	return []tracked{{key: impact.AbilityKey{Ability: bowDraw, ID: g.fulls},
+		at: impact.Anchor{At: hand, Tip: hand, Hand: hand, Sockets: true}}}
+}
+
+// The bow string's width, in blocks: in third person, and in first
+// person, where it is close to the eye.
+const (
+	stringThird = 0.025
+	stringFirst = 0.008
+)
+
+// stringInk is the string's colour: cream, #FFF4DC.
+var stringInk = rl.NewColor(0xFF, 0xF4, 0xDC, 255)
+
+// drawString draws the bow's string from its two tips to the hand while
+// it is drawn (#341): the string is the bow's, not an effect.
+func drawString(width float32, top, bottom, hand [3]float64, ok bool) {
+	if !ok {
+		return
+	}
+	r := width / 2
+	v := func(p [3]float64) rl.Vector3 { return rl.NewVector3(float32(p[0]), float32(p[1]), float32(p[2])) }
+	rl.DrawCylinderEx(v(top), v(hand), r, r, 4, stringInk)
+	rl.DrawCylinderEx(v(bottom), v(hand), r, r, 4, stringInk)
 }

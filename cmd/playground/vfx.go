@@ -31,6 +31,7 @@ type effect struct {
 	regrow    bool       // the carved ground growing back (-carved)
 	carves    bool       // the stage is carved ground (-carved 0 if not given), so its carve shows
 	build     buildShown // a Build Mode place or break (#280)
+	ability   string     // an ability effect of abilities.json (#355, abilityfx.go)
 	about     string
 }
 
@@ -120,6 +121,7 @@ type picked struct {
 	effects, telegraph, defeat bool
 	regrow, carves             bool
 	build                      buildShown
+	ability                    string
 }
 
 // pickEffect works out what -vfx and -move ask for, on top of what the
@@ -172,6 +174,7 @@ func pickEffect(vfx, move string, given func(string) bool, p picked) (picked, er
 	p.regrow = p.regrow || e.regrow
 	p.carves = p.carves || e.carves
 	p.build = e.build
+	p.ability = e.ability
 	return p, nil
 }
 

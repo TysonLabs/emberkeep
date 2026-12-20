@@ -57,6 +57,9 @@ type preview struct {
 	// and D), in radians to the right of the way the body starts facing.
 	aim   float64
 	aimOn bool
+	// ability is the ability effect of abilities.json the stage plays
+	// (-vfx arrow and the others, #355, abilityfx.go), or "".
+	ability string
 }
 
 // shakes says whether the view shakes when a blow lands.
@@ -293,6 +296,8 @@ func (p preview) draw(mo *moment, act *pose.Action, since float64, lens rl.Camer
 		}
 	}, func() {
 		mo.thrown.DrawThrown(lens, frames)
+		drawArrow(mo.shot)
+		mo.thrown.DrawAbilities(lens, frames)
 		mo.trail.Draw()
 	}, func() {
 		if p.danger && act != nil {

@@ -28,9 +28,12 @@ var (
 	healSky    = rl.NewColor(0x58, 0xC4, 0xFF, 255) // a healing circle
 	arrowWood  = rl.NewColor(0x9A, 0x6A, 0x3E, 255)
 	arrowTip   = rl.NewColor(0xF2, 0xEC, 0xDC, 255) // cool white
-	boltCore   = rl.NewColor(0xFF, 0xF4, 0xDC, 255) // cream, #FFF4DC
-	boltGlow   = rl.NewColor(0xF6, 0xD9, 0x8A, 120) // pale gold, #F6D98A, see-through
+	featherInk = rl.NewColor(0xFF, 0xF4, 0xDC, 255) // cream, #FFF4DC
 )
+
+// boltLinger is how long a fire bolt that stopped is still told of, in
+// seconds, so its soft pop (#342, abilities.json) plays where it hit.
+const boltLinger = 0.35
 
 // flight is a shot as the game knows it.
 type flight struct {
@@ -62,7 +65,7 @@ func (f *flight) at(now float64) ([3]float64, bool) {
 // seconds: a fire bolt's soft pop (#342) needs a little longer.
 func (f *flight) linger() float64 {
 	if f.shot.Family == progress.FireStaff {
-		return popTime
+		return boltLinger
 	}
 	return 0.15
 }
@@ -118,10 +121,19 @@ func (g *game) learnMended(e proto.Mended) {
 }
 
 // volley is what the scene draws of the shots and spots at a server time.
-// Those over are forgotten.
+// Those over are forgotten. more are the other ability effects to show
+// (the boss's weak glow and spark, a full draw's glint): they come from
+// what is drawn, not from the server's shots.
 type volley struct {
 	shots []shotLook
 	spots []spotLook
+	more  []tracked
+}
+
+// tracked is one ability effect to show, and where.
+type tracked struct {
+	key impact.AbilityKey
+	at  impact.Anchor
 }
 
 type shotLook struct {
@@ -153,8 +165,9 @@ type spotLook struct {
 
 // volleyNow gives the shots and spots to draw now, and the aimed spot's
 // preview, and tells the ability effects where each is.
-func (g *game) volleyNow() volley {
+func (g *game) volleyNow(more []tracked) volley {
 	out := g.volleyAt(g.sclock.server(g.now()))
+	out.more = more
 	g.trackAbilities(out)
 	return out
 }
@@ -193,19 +206,13 @@ func (g *game) volleyAt(now float64) volley {
 	return out
 }
 
-// drawVolley draws the shots and spots. The window's 3D mode must be on.
+// drawVolley draws the shots and spots: the circles and the arrows. Every
+// effect of light on them comes from abilities.json (#355), drawn with
+// the other ability effects (impact.DrawAbilities). The window's 3D mode
+// must be on.
 func drawVolley(sh volley) {
 	for _, s := range sh.spots {
 		drawSpot(s)
-		if !s.aimed && !s.patch && s.family == progress.Bow && s.skill == 1 {
-			drawRain(s) // Rain of Arrows (#341, vfx.go)
-		}
-		if !s.aimed && s.family == progress.FireStaff && s.skill == 1 {
-			drawFlames(s) // Burning Ground (#342, vfx.go)
-		}
-		if !s.aimed && s.heal && s.family == progress.EmberCenser {
-			drawRisingEmbers(s) // Ring of Embers (#343, vfx.go)
-		}
 	}
 	for _, s := range sh.shots {
 		drawShot(s)
@@ -271,41 +278,55 @@ func drawBand(c rl.Vector3, in, out float32, a0, a1 float64, col rl.Color) {
 	}
 }
 
+// drawShot draws an arrow: its shaft, its tip and its feathers. A fire
+// bolt and an Ember Wave are all light, from abilities.json.
 func drawShot(s shotLook) {
+	if s.family != progress.Bow {
+		return
+	}
 	tip := rl.NewVector3(float32(s.at[0]), float32(s.at[1]), float32(s.at[2]))
-	if s.family == progress.EmberCenser {
-		drawCrescent(s) // Ember Wave's crescent of embers (#343, vfx.go)
-		return
-	}
-	if s.family == progress.FireStaff {
-		if s.stopped >= 0 {
-			if !impact.HasAbility(fireBolt) {
-				drawBoltPop(s, tip) // its soft pop where it hit (#342, vfx.go)
-			}
-			return
-		}
-		if !impact.HasAbility(fireBolt) {
-			drawEmberTrail(s, tip) // its trail of embers (#342, vfx.go)
-		}
-		rl.DrawSphere(tip, 0.32, boltGlow)
-		rl.DrawSphere(tip, 0.18, boltCore)
-		return
-	}
-	back := rl.NewVector3(tip.X-float32(s.dir[0])*1.1, tip.Y-float32(s.dir[1])*1.1, tip.Z-float32(s.dir[2])*1.1)
+	back := alongV(tip, s.dir, -1.1)
 	rl.DrawCylinderEx(back, tip, 0.05, 0.05, 6, arrowWood)
 	rl.DrawSphere(tip, 0.08, arrowTip)
-	if s.family == progress.Bow {
-		drawFletching(s, back) // its feathers and trail (#341, vfx.go)
+	// Two small cream feathers, crossed, just in front of its back.
+	side := [3]float64{-s.dir[2], 0, s.dir[0]}
+	if l := math.Hypot(side[0], side[2]); l > 1e-6 {
+		side[0], side[2] = side[0]/l, side[2]/l
+	} else {
+		side = [3]float64{1, 0, 0}
 	}
+	mid := alongV(back, s.dir, 0.12)
+	for _, d := range [][3]float64{side, {0, 1, 0}} {
+		rl.DrawCylinderEx(alongV(mid, d, 0.11), alongV(mid, d, -0.11), 0.025, 0.025, 4, featherInk)
+	}
+}
+
+// alongV gives a point d blocks along a direction from a point.
+func alongV(from rl.Vector3, dir [3]float64, d float64) rl.Vector3 {
+	return rl.NewVector3(from.X+float32(dir[0]*d), from.Y+float32(dir[1]*d), from.Z+float32(dir[2]*d))
+}
+
+// waveWide gives how wide a family's basic shot is, in blocks: an Ember
+// Wave's crescent spreads across it (#343).
+func waveWide(f progress.Family) float64 {
+	if w := combat.Of(f); w != nil && w.Basic.Shot != nil {
+		return w.Basic.Shot.Width
+	}
+	return 1
 }
 
 // The abilities whose effects come from data/effects/abilities.json
 // (#353), by the name the file gives them.
 const (
-	fireBolt      = "fire_bolt"
+	arrow         = "arrow"
 	rainOfArrows  = "rain_of_arrows"
+	fireBolt      = "fire_bolt"
 	burningGround = "burning_ground"
+	emberWave     = "ember_wave"
 	ringOfEmbers  = "ring_of_embers"
+	weakGlow      = "weak_glow"
+	doubleSpark   = "double_spark"
+	bowDraw       = "bow_draw"
 )
 
 // spotAbility gives the ability a placed circle's effect is, in
@@ -325,11 +346,15 @@ func spotAbility(s spotLook) string {
 	return ""
 }
 
-// shotAbility gives the ability a shot's effect is, in abilities.json,
-// or "" for one drawn here.
+// shotAbility gives the ability a shot's effect is, in abilities.json.
 func shotAbility(f progress.Family) string {
-	if f == progress.FireStaff {
+	switch f {
+	case progress.Bow:
+		return arrow
+	case progress.FireStaff:
 		return fireBolt
+	case progress.EmberCenser:
+		return emberWave
 	}
 	return ""
 }
@@ -347,7 +372,7 @@ func (g *game) trackAbilities(v volley) {
 			continue
 		}
 		k := impact.AbilityKey{Ability: name, ID: s.id}
-		g.thrown.Track(k, impact.Anchor{At: s.at, Dir: s.dir})
+		g.thrown.Track(k, impact.Anchor{At: s.at, Dir: s.dir, Width: s.width})
 		if s.stopped >= 0 {
 			g.thrown.Strike(k, s.at)
 		}
@@ -359,6 +384,11 @@ func (g *game) trackAbilities(v volley) {
 		}
 		// The spot's own radius and life, as the server placed it.
 		g.thrown.Track(impact.AbilityKey{Ability: name, ID: s.id}, impact.Anchor{At: s.at, Radius: s.radius, Age: s.age, Life: s.life})
+	}
+	for _, t := range v.more {
+		if impact.HasAbility(t.key.Ability) {
+			g.thrown.Track(t.key, t.at)
+		}
 	}
 	g.thrown.Sweep()
 }

@@ -749,7 +749,8 @@ of.
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`, `-telegraph` or `-telegraphs`: the ground block: grass, dirt, stone, sand, planks or brick. `-telegraphs` uses sand when it is not given |
 | `-material NAME` | none | The ground, as `-ground`, by the design's names: sand, grass, stone, dirt, brick or planks. `snow` is refused (no block yet). With `-ground`, both must agree. See "Reviewing effects" |
-| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`, `regrow`, `build-break` or `build-place`. Not with `-motion`. See "Reviewing effects" |
+| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`, `regrow`, `build-break` or `build-place`, or an ability effect of `abilities.json`: `arrow`, `bow-draw`, `rain-of-arrows`, `fire-bolt`, `burning-ground`, `ember-wave`, `ring-of-embers`, `weak-glow` or `double-spark`. Not with `-motion`. See "Reviewing effects" |
+| `-vfx-sheet FILE` | none | Save a review sheet of every ability effect of `abilities.json`, each in third and then first person at its clearest moment, to this PNG file and exit. Goes with `-quality`, `-reduced`, `-material` and `-data`. See "Reviewing effects" |
 | `-carved N` | 0 | Make the floor blocks of the ground, carved by N hits of the movement before it starts (0 to 20) and by the hit itself. See "Carved ground" |
 | `-carve-depth` | off | With `-carved`: colour each carved column by its depth, yellow one layer, red two |
 | `-protected` | off | With `-carved`: protect the dummy's place and colour the blocks that never carve |
@@ -761,7 +762,7 @@ of.
 | `-cam NAME` | none | The camera: `first`, `third`, `top`, `low`, `side`, or `yaw,pitch,dist` in degrees, degrees and blocks. Not with `-angle`. `-cam first -out` makes a first-person sheet of a movement; `first` does not go with a sheet of views or a line-up. See "Reviewing effects" |
 | `-telegraph` | off | With a creature's attack (`-model Cinderhound -motion attack`): show the game's ember ground telegraph under it, in the window, a sheet or a `-snap`. See "Previewing a telegraph". With the hit preview (`-vfx slam`): lay a Cinderhound's telegraph across the hit. See "Previewing a hit" |
 | `-telegraphs FILE` | none | Save a sheet of every designed telegraph from above to this PNG file and exit. Goes only with `-ground` and `-at` (times in ms) |
-| `-reduced` | off | With `-effects` or `-view`: Reduced motion, as M does |
+| `-reduced` | off | With `-effects` or `-view`: Reduced motion, as M does. The ability effects calm down too: fewer motes, less flicker, sway and spin |
 | `-tune` | off | With no `-out`: open the window with the effect settings' panel, as T does. See "Tuning the effects" |
 | `-tune-group TEXT` | none | With `-tune`: open the panel on the first group that starts with TEXT, such as `emitters: moves.slam` or `marks: scorch`. See "Tuning the effects" |
 | `-data DIR` | none | Play the clip files, effect settings and movement values (`movement/fluidity.json`, see [Movement and combat fluidity](movement.md)) in this folder, laid out as the source's `data` folder, instead of the built-in ones. The window plays them again when they are saved, and shows a mistake at the top until it is mended. See "Trying changes without building the game" in [Clip files](animation.md) |
@@ -815,6 +816,10 @@ window.
 ./bin/playground -vfx defeat -frames 6 -every 0.08 -out defeat.png
 ./bin/playground -vfx slam -cam side -frames-out /tmp/slam -fps 30 -slow 4
 ./bin/playground -data ~/emberkeep-data -vfx slam -material sand -tune
+./bin/playground -vfx fire-bolt -cam first -at 340,380,420 -snap bolt.png
+./bin/playground -vfx rain-of-arrows -quality low -reduced -frames-out /tmp/rain -slow 4
+./bin/playground -data ~/emberkeep-data -vfx burning-ground
+./bin/playground -vfx-sheet abilities.png
 ```
 
 - **`-vfx NAME`** shows an effect with the movement that makes it:
@@ -851,6 +856,19 @@ window.
     the cube stands on real blocks. With `-reduced` there is no pop: the
     cube shows at its whole size from the start, as in the game. Use `-at 0,15,30,45,60`
     or `-frames-out` to see it grow.
+  - The ability effects of `abilities.json` (#355), each played again
+    and again as the game plays it, at the weapons' own speeds, sizes
+    and lives (`data/weapons/weapons.json`): `arrow` (the Bow's arrow
+    flies to the dummy and hits it), `bow-draw` (a full draw's star at
+    the nock), `rain-of-arrows`, `burning-ground` (each on its circle
+    round the dummy, for its whole life), `fire-bolt` (to the dummy),
+    `ember-wave` (through the dummy to its range), `ring-of-embers` (in
+    front of the character), `weak-glow` (the Nature Elemental's glow,
+    shown on the dummy) and `double-spark` (its ×2 spark, twice a
+    playing). The character stands. With `-data`, a change to
+    `abilities.json` plays at once. `-cam`, `-quality`, `-reduced`,
+    `-at` (ms of a playing), `-snap` and `-frames-out` with `-slow` all
+    work with them (`cmd/playground/abilityfx.go`).
   - A name the design gives that is not built yet (`roll`,
     `break-crate`, `break-barrel`, `break-fence`,
     `break-crystal`, `break-wall`) is refused with the list of
@@ -859,6 +877,9 @@ window.
   - `-vfx` picks the movement, so `-motion` does not go with it. `-model`
     may pick another character for `swing` and `slam`; a creature's
     effect picks its creature.
+- **`-vfx-sheet FILE`** saves one sheet of every ability effect, each in
+  third person and then first person at its clearest moment, titled with
+  the effects quality. Give `-quality` and `-reduced` to review those.
 - **`-move NAME`** shows a movement by the design's name, with no effect:
   `swing` (`slash`), `slam`, `dodge` (the dodge roll) or `lunge` (the
   Cinderhound's attack). With `-vfx` it must name the same movement.

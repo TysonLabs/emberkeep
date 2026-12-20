@@ -103,6 +103,8 @@ file from before them lacks the fields too:
 | `effects/vfx.json` | 3 | The `build_pop` section | #280 |
 | `effects/emitters.json` | 1 | The move `moves.build_break` | #280 |
 | `blending/blending.json` | 1 | The crossfade `build-swing` to `build-swing`, which needs `animation/build-swing.json` | #280 |
+| `effects/abilities.json` | 1 | `quality.*.glow` and `decals`; the kinds `ribbon` and `decal`, `when` `always`; `sprite`, `frames_s`, `glow_size`, `glow_share`, `pulse_ms` and `pulse_share` | #354 |
+| `effects/abilities.json` | 1 | `across_share`, `bow_blocks`, `lift_blocks`, `after` and `when` `after`; `aim` `down`; the ability `bow_draw`; every ability's effect (the game draws none in code) | #355 |
 
 There is no migration for these: an older file is refused. For
 `fluidity.json`, copy the fields from `data/movement/fluidity.json`.

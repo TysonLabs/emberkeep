@@ -23,6 +23,10 @@ type shot struct {
 	t     float64 // seconds into the first playing
 	label string
 	hit   bool
+	// ability and view, for -vfx-sheet: the ability effect the stage
+	// plays and the view it is pictured in.
+	ability string
+	view    int
 }
 
 // The frames a -snap -at takes: the first picture at snapAfter, then one
@@ -88,6 +92,12 @@ func shotTake(frame, k int) bool { return frame == snapAfter+k*shotEvery }
 // the counts' ordinary refresh interval, so leaving the old count current
 // would label later pictures with an earlier moment's pixels.
 func (v *viewer) jumpForShot(s shot, frame int) {
+	if s.ability != "" {
+		fx := v.fx
+		fx.ability = s.ability
+		v.preview(fx)
+		v.view = s.view
+	}
 	v.jump(s.t)
 	if s.hit {
 		v.landed = v.clock // HIT shows on a frame that crossed the hit too

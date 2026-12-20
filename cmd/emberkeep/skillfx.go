@@ -76,7 +76,6 @@ func showSkillFX(g *game, name string) {
 			hit[1] = from[1]
 			g.learnShotEnded(proto.ShotEnded{ID: shot.ID, Pos: hit})
 		}
-		g.warmAbilities(0.4) // its trail from data (#353)
 	case "cast":
 		// Burning Ground aimed and cast: the bar half full.
 		if !g.fight.Aim(1) || !g.attack() {
@@ -118,5 +117,13 @@ func showSkillFX(g *game, name string) {
 			at[1] = float64(top)
 		}
 		g.learnSpot(proto.Spot{ID: 1<<30 + 1, Who: me, Family: progress.Bow, Skill: 1, At: at, Radius: 2.5, From: now - 0.9, Until: now + 1.1})
+	}
+	// The effects from abilities.json (#355) have run up to now, so the
+	// picture shows trails already laid and motes already risen.
+	switch name {
+	case "arrow", "bolt", "bolt-hit", "wave":
+		g.warmAbilities(0.4)
+	case "flames", "ring", "rain":
+		g.warmAbilities(1)
 	}
 }
