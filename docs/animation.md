@@ -864,6 +864,8 @@ How a hit looks and feels is kept in the files of `data/effects/`:
 - `marks.json` (#204): the swing's trail, the slam's crack ring and
   ripple, the Cinderhound's scorch and embers, a creature's defeat, and
   what each effects quality keeps of them.
+- `abilities.json` (#353): the effects of the weapons' abilities, see
+  "Ability effects" below.
 - `carve.json` (#203): carving the floor of a combat place: how many
   layers each material gives to a light and a heavy hit (`materials`),
   and how much lighter or darker its cut faces are than its tile
@@ -953,6 +955,70 @@ names:
 | `embers` | From `from_ms` to `to_ms` after the hound's hit (0, 1400), every `every_ms` (100), its `emitter`, of kind `ember` |
 | `defeat` | `shrink_ms` (200), how long a defeated creature takes to shrink away; its `emitters` start `lift_blocks` (0.3) above its feet: 8 cream dust puffs and 6 pale blue sparkles. No embers |
 | `quality` | For `high`, `low` and `off`: `trail_share` (the share of the trail's pieces kept: 1, 0.5, 0), `ripple` (`true`, `true`, `false`) and `embers_on_screen` (64, 32, 0). Each keeps no more than the one above it |
+
+### Ability effects
+
+`abilities.json` (#353, `cmd/internal/impact/abilities.go` and
+`abilityfx.go`) holds the effects of the weapons' abilities: what
+follows an arrow or a bolt, loops over a circle on the ground, sits at
+the weapon's tip or the hand, or fires once when an ability is cast,
+ends or hits. Same rules for names as above. Today it has `fire_bolt`;
+the game draws an ability the file leaves out as before, from
+`cmd/emberkeep/vfx.go`.
+
+| Part | What it holds |
+|---|---|
+| `quality` | For `high`, `low` and `off`: `motes_on_screen` (1200, 500, 0), the most motes at once of every ability together (past it no new one starts until one ends), and `rate_share` (1, 0.5, 0), the share of each emitter's `rate_s` and `count` kept. Each keeps no more than the one above it |
+| `reduced_motion` | What Reduced motion keeps: `rate_share` (0.6) of the rates and counts, `flicker_share` (0.25) of each flicker, and `sway_share` (0.3) of each sway and spin. Colours and places stay: they tell the player where an ability is |
+| `abilities` | By name: `arrow`, `rain_of_arrows`, `fire_bolt`, `burning_ground`, `ember_wave`, `ring_of_embers`, `weak_glow` (the Nature Elemental's glow while weak) and `double_spark` (the ×2 spark on its weak spot). Each has its `emitters`, at most 16. Another name is refused |
+
+An ability's emitter:
+
+- `kind`: `ember` (a glowing speck), `mote` (a soft round light with a
+  halo), `spark` (a streak along its flight, `stretch` times as long as
+  it is wide), `sparkle` (a small star), `flame` (a tongue of flame
+  standing up, `stretch` times as tall as it is wide, its tip swaying
+  `sway_blocks`), `ring_wave` (a band on the ground, its radius the
+  size and its width `stretch` of it) or `glyph` (a rune on the ground).
+  Embers, motes, sparks and flames add their light; sparkles, rings and
+  glyphs are see-through. None writes depth: an enemy's telegraph shows
+  over them.
+- `attach`: `projectile` (it follows the arrow, bolt or wave; with
+  `back_blocks`, least and most, it starts that far behind the head),
+  `area` (the ability's circle, as large as the ability makes it: `area`
+  is `circle`, `ring` or `cone` with `cone_degrees` ahead, and
+  `area_share` how far out, as shares of the radius) or `socket`
+  (`socket` is `weapon_tip` or `hand`).
+- `when`: `loop` (all the time the thing it follows lasts, `rate_s` a
+  second; a projectile's loops stop when it hits) or once, `count` of
+  them (1 to 500), at `cast_start`, `cast_end` or `hit` (where a
+  projectile hits; only a projectile hits).
+- Where and how each moves: `jitter_blocks` (a random way, up to this
+  far), `aim` (`up`, `out` from the middle, `back` against the flight,
+  `facing` along it, or `around`) within `spread_degrees`,
+  `speed_blocks_s` (least and most), `rise_blocks_s2` (pushed up all its
+  life; below 0, down), `drag_s` (it keeps e^(−`drag_s` × seconds) of
+  its speed) and `life_ms` (least and most).
+- Over its life, each with 2 to 4 stops evenly spaced from its start to
+  its end: `size_blocks`, `alpha` (0 to 1) and `colour` (`#RRGGBB`). So
+  an ember can cool from cream to amber, and a flame lick upward and
+  thin out. `flicker_share` dims it by up to that share, flickering;
+  `spin_turns_s` turns a glyph or a sparkle.
+- **The colour rule.** A player's ability may not use the enemies'
+  danger orange or red: `#FF8A24`, `#FF5A1F`, or any strong bright
+  colour of a hue from red to orange (copper too), at a stop or on the
+  way between two stops. The amber gold `#D9A441` and the golds are
+  fine. The file is refused with the stop, for example
+  `abilities.fire_bolt.emitters[1].colour[3] #FF8A24: a player's effect
+  may not use the enemies' danger orange or red (#FF8A24 or near it)`.
+  Every ability today is the player's; an enemy's may use them.
+
+The game tells the effects where each shot is every frame, when it
+hits and, by no longer telling of it, that it is over. A run's motes are
+scattered from its ability and the server's number of the shot alone,
+so every keeper sees the same effect. A `-data` folder's
+`abilities.json` is read like the other effect files, and a change to it
+takes effect on effects already showing.
 
 **Effects quality.** The design's Settings, GRAPHICS, "Effects" (High,
 Low, Off; vfx_destruction_v1.md section 10) is in the game's Settings,

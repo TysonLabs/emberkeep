@@ -753,7 +753,7 @@ of.
 | `-protected` | off | With `-carved`: protect the dummy's place and colour the blocks that never carve |
 | `-move NAME` | none | Show a movement by the design's name: `swing`, `slam`, `dodge` or `lunge`. Not with `-motion` |
 | `-seed N` | `0` | With the hit preview: the seed that scatters the debris. The same seed throws the same pieces |
-| `-quality NAME` | `high` | The effects quality: `high` (the game's default), `low` or `off`, as Q does. Particle caps are in `emitters.json`, trail/ripple/ember caps in `marks.json`, and light caps in `impact.json` |
+| `-quality NAME` | `high` | The effects quality: `high` (the game's default), `low` or `off`, as Q does. Particle caps are in `emitters.json`, trail/ripple/ember caps in `marks.json`, ability-effect caps in `abilities.json`, and light caps in `impact.json` |
 | `-noshake` | off | With the hit preview: no shake; the hold stays |
 | `-counts` | off | With the hit preview in the window or a `-snap`: show the effect counts against their caps and the lights, as X does |
 | `-cam NAME` | none | The camera: `first`, `third`, `top`, `low`, `side`, or `yaw,pitch,dist` in degrees, degrees and blocks. Not with `-angle`. `-cam first -out` makes a first-person sheet of a movement; `first` does not go with a sheet of views or a line-up. See "Reviewing effects" |

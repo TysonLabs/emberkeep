@@ -1023,6 +1023,7 @@ func (g *game) animate(dt float64) {
 	}
 	g.followTrack()
 	g.releaseKept()
+	impact.SetReducedMotion(g.settings.ReducedMotion) // the ability effects calm (#353)
 	g.thrown.Pass(dt)
 }
 

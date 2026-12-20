@@ -203,3 +203,37 @@ func TestEachWeaponIsHeld(t *testing.T) {
 		t.Error("axe is a family")
 	}
 }
+
+// A Fire Bolt's trail and hit come from abilities.json (#353): the game
+// tells the effects where the bolt is, that it hit, and that it is over.
+func TestAFireBoltsEffectComesFromData(t *testing.T) {
+	g := &game{}
+	g.learnShot(proto.Shot{ID: 4, Family: progress.FireStaff, From: [3]float64{0, 2, 0}, Dir: [3]float64{1, 0, 0}, Speed: 30, Range: 14, At: 0})
+	for now := 0.0; now < 0.3; now += 1.0 / 60 {
+		g.trackAbilities(g.volleyAt(now))
+		g.thrown.Pass(1.0 / 60)
+	}
+	if g.thrown.Runs() != 1 || len(g.thrown.Motes()) < 10 {
+		t.Fatalf("in flight: %d runs, %d motes", g.thrown.Runs(), len(g.thrown.Motes()))
+	}
+	for _, m := range g.thrown.Motes() {
+		if m.Pos[0] > 9.1 || math.Abs(m.Pos[2]) > 1.5 {
+			t.Errorf("a mote at %v, off the bolt's way", m.Pos)
+		}
+	}
+	g.learnShotEnded(proto.ShotEnded{ID: 4, Pos: [3]float64{9.5, 2, 0}})
+	g.trackAbilities(g.volleyAt(0.33))
+	sparks := 0
+	for _, m := range g.thrown.Motes() {
+		if m.Kind == "spark" {
+			sparks++
+		}
+	}
+	if sparks == 0 {
+		t.Error("no sparks where it hit")
+	}
+	g.trackAbilities(g.volleyAt(1)) // long after: it is gone
+	if g.thrown.Runs() != 0 {
+		t.Errorf("%d runs after the bolt is gone", g.thrown.Runs())
+	}
+}

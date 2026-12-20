@@ -177,6 +177,10 @@ var Files = []File{
 		r, err := carve.Read(path, b)
 		return func() { carve.Use(r) }, err
 	}},
+	{"abilities.json", func(path string, b []byte) (func(), error) {
+		f, err := ReadAbilities(path, b)
+		return func() { UseAbilities(f) }, err
+	}},
 }
 
 // BuiltIn reads a file of data/effects built into the program.

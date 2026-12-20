@@ -1,10 +1,12 @@
 package main
 
 import (
-	"github.com/TysonLabs/emberkeep/internal/combat"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -147,9 +149,16 @@ type spotLook struct {
 	patch  bool // a Sticky Rain's patch: no arrows
 }
 
-// volleyNow gives the shots and spots to draw now, and the aimed spot's preview.
+// volleyNow gives the shots and spots to draw now, and the aimed spot's
+// preview, and tells the ability effects where each is.
 func (g *game) volleyNow() volley {
-	now := g.sclock.server(g.now())
+	out := g.volleyAt(g.sclock.server(g.now()))
+	g.trackAbilities(out)
+	return out
+}
+
+// volleyAt gives the shots and spots at a server time.
+func (g *game) volleyAt(now float64) volley {
 	var out volley
 	for id, f := range g.flights {
 		at, ok := f.at(now)
@@ -268,10 +277,14 @@ func drawShot(s shotLook) {
 	}
 	if s.family == progress.FireStaff {
 		if s.stopped >= 0 {
-			drawBoltPop(s, tip) // its soft pop where it hit (#342, vfx.go)
+			if !impact.HasAbility(fireBolt) {
+				drawBoltPop(s, tip) // its soft pop where it hit (#342, vfx.go)
+			}
 			return
 		}
-		drawEmberTrail(s, tip) // its trail of embers (#342, vfx.go)
+		if !impact.HasAbility(fireBolt) {
+			drawEmberTrail(s, tip) // its trail of embers (#342, vfx.go)
+		}
 		rl.DrawSphere(tip, 0.32, boltGlow)
 		rl.DrawSphere(tip, 0.18, boltCore)
 		return
@@ -281,5 +294,48 @@ func drawShot(s shotLook) {
 	rl.DrawSphere(tip, 0.08, arrowTip)
 	if s.family == progress.Bow {
 		drawFletching(s, back) // its feathers and trail (#341, vfx.go)
+	}
+}
+
+// The abilities whose effects come from data/effects/abilities.json
+// (#353), by the name the file gives them.
+const fireBolt = "fire_bolt"
+
+// shotAbility gives the ability a shot's effect is, in abilities.json,
+// or "" for one drawn here.
+func shotAbility(f progress.Family) string {
+	if f == progress.FireStaff {
+		return fireBolt
+	}
+	return ""
+}
+
+// trackAbilities tells the ability effects where each shot is now, and
+// which hit; those no longer shown end (#353). Every game is told of the
+// same shots by the server, so every keeper sees the same effect.
+func (g *game) trackAbilities(v volley) {
+	for _, s := range v.shots {
+		name := shotAbility(s.family)
+		if name == "" || !impact.HasAbility(name) {
+			continue
+		}
+		k := impact.AbilityKey{Ability: name, ID: s.id}
+		g.thrown.Track(k, impact.Anchor{At: s.at, Dir: s.dir})
+		if s.stopped >= 0 {
+			g.thrown.Strike(k, s.at)
+		}
+	}
+	g.thrown.Sweep()
+}
+
+// warmAbilities runs the ability effects for the last seconds of server
+// time, a frame at a time, so a picture taken now shows a trail already
+// laid (-skill-fx).
+func (g *game) warmAbilities(seconds float64) {
+	const dt = 1.0 / 60
+	now := g.sclock.server(g.now())
+	for t := -seconds; t < 0; t += dt {
+		g.trackAbilities(g.volleyAt(now + t))
+		g.thrown.Pass(dt)
 	}
 }

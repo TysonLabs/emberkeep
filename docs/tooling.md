@@ -45,6 +45,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `effects/emitters.json` | 1 | `cmd/internal/impact` (`emitters.go`) | "Effect settings" in [Clip files](animation.md) |
 | `effects/marks.json` | 1 | `cmd/internal/impact` (`marks.go`) | "Effect settings" in [Clip files](animation.md) |
 | `effects/carve.json` | 1 | `internal/carve` (`rules.go`) | "Effect settings" in [Clip files](animation.md) |
+| `effects/abilities.json` | 1 | `cmd/internal/impact` (`abilities.go`) | "Ability effects" in [Clip files](animation.md) |
 | `viewmodel/viewmodel.json` | 1 | `cmd/internal/viewmodel` | "The first-person view" in [Clip files](animation.md) |
 | `checks/checks.json` (the playground only) | 1 | `cmd/internal/animcheck` | "Checks as JSON" in [the playground](playground.md), and "Trying changes without building the game" in [Clip files](animation.md) |
 | `codex/*.json` | 1 | `internal/codex` | [The Codex](codex.md) |

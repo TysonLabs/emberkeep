@@ -76,6 +76,7 @@ func showSkillFX(g *game, name string) {
 			hit[1] = from[1]
 			g.learnShotEnded(proto.ShotEnded{ID: shot.ID, Pos: hit})
 		}
+		g.warmAbilities(0.4) // its trail from data (#353)
 	case "cast":
 		// Burning Ground aimed and cast: the bar half full.
 		if !g.fight.Aim(1) || !g.attack() {
