@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/data"
+	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
@@ -22,6 +23,14 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	bow := Of(progress.Bow)
 	if s := bow.Basic.Shot; s == nil || s.Speed != 30 || math.Abs(s.Assist-12*math.Pi/180) > 1e-12 {
 		t.Errorf("the arrow: %+v", s)
+	}
+	// The arrow is drawn (#341): held 0.6 to 0.8 s for a full draw, and a
+	// tap shoots at 50 to 60% power.
+	if d := bow.Basic.Draw; d == nil || d.Full < 0.6 || d.Full > 0.8 || d.TapPower < 0.5 || d.TapPower > 0.6 || bow.Basic.Act != pose.BowShot {
+		t.Errorf("the arrow's draw: %+v, clip %v", d, bow.Basic.Act.Name)
+	}
+	if bow.Skills[0].Act != pose.Volley || bow.Skills[0].Draw != nil {
+		t.Errorf("rain of arrows plays %s", bow.Skills[0].Act.Name)
 	}
 	if s := bow.Skills[0].Spot; s == nil || s.Radius < 1.5 || s.Ticks() != 4 {
 		t.Errorf("rain of arrows: %+v", s)
@@ -48,9 +57,15 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"heal and harm": {`"harm": 0,
         "wait_s": 12`, `"harm": 3,
         "wait_s": 12`, "rule 9"},
-		"unknown clip":   {`"clip": "chop"`, `"clip": "dance"`, "clip \"dance\""},
-		"order":          {`"id": "bow"`, `"id": "sword_shield"`, `want "bow"`},
-		"placed basic":   {`"shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12}`, `"spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}`, "not placed"},
+		"unknown clip": {`"clip": "chop"`, `"clip": "dance"`, "clip \"dance\""},
+		"order":        {`"id": "bow"`, `"id": "sword_shield"`, `want "bow"`},
+		"placed basic": {`"shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12},
+        "draw": {"full_s": 0.7, "tap_power": 0.55, "tap_speed": 0.7}`, `"spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}`, "not placed"},
+		// The Bow's draw (#341).
+		"drawn spot":     {`"assist_deg": 12},`, `"assist_deg": 12}, "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0},`, "a shot or a spot"},
+		"slow draw":      {`"full_s": 0.7`, `"full_s": 3`, "full_s 3"},
+		"weak tap":       {`"tap_power": 0.55`, `"tap_power": 0.1`, "tap_power 0.1"},
+		"drawn skill":    {`"clip": "volley",`, `"clip": "volley", "draw": {"full_s": 0.7, "tap_power": 0.55, "tap_speed": 0.7},`, "only a shot is drawn"},
 		"melee no shape": {`"clip": "chop"`, `"clip": "cast"`, "hits nothing"},
 	} {
 		bad := strings.Replace(good, c.from, c.to, 1)

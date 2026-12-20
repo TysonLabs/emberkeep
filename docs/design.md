@@ -283,6 +283,13 @@ Delver, Wright).
   its user.
 - **Four are built first:** the sword and shield, the bow, the fire staff
   and the ember censer. The others come over time.
+- **The bow is drawn** (#341). Its basic attack, Arrow, is held to draw
+  and let go to shoot. A tap shoots at 55% of the harm and 70% of the
+  speed; the draw grows both to the whole (harm 8, 30 blocks a second,
+  24 blocks) at 0.7 s. Holding longer adds nothing, and letting go
+  always shoots. The walk slows while drawing, as in any attack. The
+  numbers are in `data/weapons/weapons.json` (`draw`), to tune in the
+  playtest.
 - **A weapon type has six skills, and four are in use.** The player
   chooses the four outside combat. The survival skill is one of the six
   and is there from level 1.

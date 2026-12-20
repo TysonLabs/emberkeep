@@ -399,7 +399,10 @@ func TestEmptyHanded(t *testing.T) {
 		t.Errorf("empty-handed: build %v, fight %v, guard rest %v; want true, false, false", pb.EmptyHanded(), pf.EmptyHanded(), pg.EmptyHanded())
 	}
 	if RestFor("") != RestRelaxed || RestFor("Arming sword") != RestRelaxed {
-		t.Error("every weapon rests relaxed")
+		t.Error("the sword does not rest relaxed")
+	}
+	if RestFor("bow") != RestBow || RestFor("fire_staff") != RestStaff || RestFor("ember_censer") != RestCenser {
+		t.Error("a starter weapon does not rest in its own clips (#341)")
 	}
 }
 
@@ -439,5 +442,31 @@ func TestTheBuildSwingKeepsTheRelaxedRest(t *testing.T) {
 				t.Fatalf("%s: the bob and the sway settled to %v %v s into the swing", c.name, g.Settled, at)
 			}
 		}
+	}
+}
+
+// The Bow rests in its own idle (#341): standing in Fighting Mode with the
+// bow, the left arm takes the bow-idle clip's carry, not the sword's hang;
+// with no clip for a rest it rests relaxed.
+func TestTheBowRestsInItsOwnIdle(t *testing.T) {
+	useRelaxed(t, shippedRelaxed)
+	idle := RestBow.Idle()
+	if idle == nil {
+		t.Fatal("no bow-idle stance")
+	}
+	var bow, sword Animator
+	in := fightStanding
+	in.Rest = RestBow
+	advanceFor(&bow, in, 1, frame)
+	advanceFor(&sword, fightStanding, 1, frame)
+	want, _ := idle.Keys[0].Value(JointNamed("ElbowL"))
+	if got := deg(bow.Pose(), "ElbowL"); math.Abs(got-want) > 6 {
+		t.Errorf("the bow's left elbow is %.1f°, want about %.1f°", got, want)
+	}
+	if math.Abs(deg(bow.Pose(), "ElbowL")-deg(sword.Pose(), "ElbowL")) < 10 {
+		t.Error("the bow rests as the sword does")
+	}
+	if Rest("none").Idle() != nil {
+		t.Error("a rest with no clips has an idle")
 	}
 }

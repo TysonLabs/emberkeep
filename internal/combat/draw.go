@@ -1,0 +1,63 @@
+package combat
+
+import (
+	"math"
+)
+
+// Draw is how a drawn shot is fired (#341): the Bow's Arrow. Holding the
+// attack button draws the string, and letting go looses the arrow.
+// Letting go always shoots: a quick tap looses a light shot at TapPower
+// of the harm and TapSpeed of the speed, and a draw held Full seconds or
+// longer looses a full shot, the whole harm at the whole speed. In
+// between, the power and the speed grow evenly with the time held.
+type Draw struct {
+	Full     float64 `json:"full_s"`
+	TapPower float64 `json:"tap_power"`
+	TapSpeed float64 `json:"tap_speed"`
+}
+
+// Share gives how far a draw held for ms milliseconds is drawn, from 0 (a
+// tap) to 1 (full). A time that is not a number, or below 0, is a tap.
+func (d *Draw) Share(ms float64) float64 {
+	if d == nil || !(ms > 0) || !(d.Full > 0) {
+		return 0
+	}
+	return math.Min(1, ms/(d.Full*1000))
+}
+
+// Power gives the share of the harm a shot drawn that far takes.
+func (d *Draw) Power(share float64) float64 {
+	return d.TapPower + (1-d.TapPower)*clampShare(share)
+}
+
+// Speed gives the share of the speed a shot drawn that far flies at.
+func (d *Draw) Speed(share float64) float64 {
+	return d.TapSpeed + (1-d.TapSpeed)*clampShare(share)
+}
+
+func clampShare(s float64) float64 {
+	if !(s > 0) {
+		return 0
+	}
+	return math.Min(1, s)
+}
+
+// Drawn gives a drawn shot as it flies after a draw held ms milliseconds:
+// its harm and its speed by the draw's power (Draw). A skill that is not
+// drawn is given back as it is. The harm is never below 1.
+func Drawn(s *Skill, ms float64) *Skill {
+	if s == nil || s.Draw == nil || s.Shot == nil {
+		return s
+	}
+	share := s.Draw.Share(ms)
+	c, sh := *s, *s.Shot
+	c.Harm = max(1, int(math.Round(float64(s.Harm)*s.Draw.Power(share))))
+	sh.Speed = s.Shot.Speed * s.Draw.Speed(share)
+	c.Shot = &sh
+	return &c
+}
+
+// LooseIn gives how long after the draw is let go the shot leaves, in
+// seconds: the clip's strike up to its hit. The draw is the clip's
+// wind-up, and the body goes on from its end however long it was held.
+func LooseIn(s *Skill) float64 { return s.Act.HitTime() - s.Act.WindUp }

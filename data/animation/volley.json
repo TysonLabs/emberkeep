@@ -1,0 +1,66 @@
+{
+  "$schema_version": 1,
+  "action": "volley",
+  "layer": "upper",
+  "phases": {
+    "windup_ms": 380,
+    "strike_ms": 120,
+    "recover_ms": 420
+  },
+  "hit_ms": 420,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "start",
+      "ease": "in-out",
+      "joints": {
+        "WristBendL": -10,
+        "WristRollL": 45
+      }
+    },
+    {
+      "ms": 380,
+      "name": "drawn to the sky",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 30,
+        "Lean": -10,
+        "ChestLean": -12,
+        "ArmR": 110,
+        "ArmOutR": -5,
+        "ElbowR": 145,
+        "ArmL": 125,
+        "ArmOutL": 38,
+        "ElbowL": 4,
+        "WristBendL": -10,
+        "WristRollL": 45
+      }
+    },
+    {
+      "ms": 500,
+      "name": "loosed",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 32,
+        "Lean": -10,
+        "ChestLean": -12,
+        "ArmR": 100,
+        "ArmOutR": 40,
+        "ElbowR": 115,
+        "ArmL": 125,
+        "ArmOutL": 38,
+        "ElbowL": 4,
+        "WristBendL": -10,
+        "WristRollL": 45
+      }
+    },
+    {
+      "ms": 920,
+      "name": "end",
+      "joints": {
+        "WristBendL": -10,
+        "WristRollL": 45
+      }
+    }
+  ]
+}

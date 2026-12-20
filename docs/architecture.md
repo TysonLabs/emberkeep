@@ -1438,6 +1438,16 @@ The game side (`cmd/emberkeep`):
 - The held models of the Bow, the Fire Staff and the Ember Censer are
   blocky stand-ins sculpted in code (`figure.StarterItems`) until design
   delivers models; `arms` picks the one of the family in hand.
+- The Bow's basic attack is drawn (#341, `cmd/emberkeep/draw.go`):
+  pressing starts the clip and holds it (`Animator.Hold`) while the
+  button is down, moving it through the wind-up with the draw; letting
+  go goes on from the end of the wind-up (`Animator.Let`, `Continue`)
+  and sends the `Strike` with `Draw`, the ms held. A Dodge drops the
+  draw; a menu lets the arrow go. The server copies the skill with the
+  harm and speed of that draw (`combat.Drawn`: a tap is `tap_power`
+  and `tap_speed` of the full one, growing to the whole at `full_s`)
+  and the arrow leaves `combat.LooseIn` after the Strike. Other games
+  play the blow from the end of the wind-up.
 - A placed skill sends `Strike.Point` from `placedAt` at the skill's
   range (`game.spotAt`). Only the Sword & Shield's basic attack runs the
   combo; another weapon's hits at its clip's moment.
@@ -1452,8 +1462,10 @@ Censer, in that order. Each has an `id`, a `name`, a `family` tag
 one-family-per-party check (#326), `length_blocks` (what the weapon adds
 to a melee reach), a `basic` and a `skill`. A skill has a `name` and a
 `note` (the fighting bar's words, from the copy review), a `clip`
-(`cast`, `chop`, `thrust` or `slash`: its timing, and a melee skill's
-shape), `harm`, `wait_s`, and a `shot` or a `spot`, not both. The reader
+(`cast`, `chop`, `thrust`, `slash`, `bow-shot` or `volley`: its timing,
+and a melee skill's shape), `harm`, `wait_s`, and a `shot` or a `spot`,
+not both. A basic attack with a shot may have a `draw` (#341): it is
+held to draw and let go to shoot. The reader
 holds every number to the skill-shot rules:
 
 | Field | What it is | Range |
@@ -1467,6 +1479,8 @@ holds every number to the skill-shot rules:
 | `spot.radius_blocks` | Its size (rule 4) | 1.5 to 8 |
 | `spot.seconds`, `spot.every_seconds` | How long it lasts, and how often it acts | `every` to 30, 0.1 to 5 |
 | `spot.heal` | Healing for each friend inside, each time; a spot with heal has no harm (rule 9) | 0 to 100 |
+| `draw.full_s` | Seconds to a full draw: the whole harm and speed. Its clip must have a wind-up | 0.2 to 2 |
+| `draw.tap_power`, `draw.tap_speed` | The share of the harm and of the speed for a tap; a draw grows them to the whole by `full_s` | 0.2 to 1 |
 
 A basic attack is never a spot, and a melee skill's clip must hit
 something. The starting numbers are in the file's note and are to tune

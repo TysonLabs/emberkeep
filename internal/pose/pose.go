@@ -238,6 +238,8 @@ type Animator struct {
 
 	act   *Action // the action that is going, if any
 	actAt float64 // seconds since it began
+	// holding keeps act where it is (Hold): the Bow's draw (#341).
+	holding bool
 
 	// A dodge roll takes over the whole body (issue #202): an action that
 	// is going when a roll starts crossfades into the roll and is not
@@ -333,8 +335,8 @@ func (a *Animator) Advance(in Input, dt float64) {
 	a.advanceTuck(dt)
 	a.advanceAction(dt)
 	a.resting, a.calm = RestGuard, Relaxed{}
-	if in.Rest == RestRelaxed {
-		a.resting, a.calm = RestRelaxed, RelaxedNow()
+	if in.Rest != RestGuard {
+		a.resting, a.calm = in.Rest, RelaxedNow()
 	}
 	a.advanceGuard(dt)
 	a.advanceStance(in, dt)

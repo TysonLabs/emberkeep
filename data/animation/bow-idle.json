@@ -1,0 +1,41 @@
+{
+  "$schema_version": 1,
+  "action": "bow-idle",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "bow at the side",
+      "ease": "in-out",
+      "joints": {
+        "ArmL": 12,
+        "ArmOutL": 14,
+        "ElbowL": 62,
+        "WristBendL": -10
+      }
+    },
+    {
+      "ms": 1200,
+      "name": "bow at the side, breath",
+      "ease": "in-out",
+      "joints": {
+        "ArmL": 12,
+        "ArmOutL": 14,
+        "ElbowL": 64,
+        "WristBendL": -10
+      }
+    },
+    {
+      "ms": 2400,
+      "name": "bow at the side",
+      "joints": {
+        "ArmL": 12,
+        "ArmOutL": 14,
+        "ElbowL": 62,
+        "WristBendL": -10
+      }
+    }
+  ]
+}

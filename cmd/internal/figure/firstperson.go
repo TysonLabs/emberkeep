@@ -132,6 +132,9 @@ func (f *FirstPerson) gripped() *Item {
 	if f.Off == nil || f.Build {
 		return nil
 	}
+	if f.Off.Alone {
+		return f.Off // a bow is not a shield: it sits in the fist (#341)
+	}
 	g := f.View.ShieldGrip
 	it := *f.Off // the same mesh; only where it sits changes
 	// The shield is flat in its x-y plane. Held as third person holds it,
@@ -365,3 +368,13 @@ func (f *FirstPerson) BladeLine() (low, tip [3]float64, ok bool) {
 // Fist gives where in the world the middle of a hand's fist is, as the
 // viewmodel shows it.
 func (f *FirstPerson) Fist(slot Slot) [3]float64 { return f.place()[slot.bone()].Origin() }
+
+// BowString is Figure.BowString as first person shows it.
+func (f *FirstPerson) BowString() (top, bottom, hand [3]float64, ok bool) {
+	if f.Off == nil || f.Off.String == nil || f.Build {
+		return top, bottom, hand, false
+	}
+	placed := f.place()
+	top, bottom = stringOf(placed[OffHand.bone()], f.gripped())
+	return top, bottom, placed[MainHand.hand()].Origin(), true
+}

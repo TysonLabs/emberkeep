@@ -25,6 +25,10 @@ see "The relaxed idle and run".
 | `slam.json` | The shield driven forward: the sword and shield's first skill. Shield slam v2 (#232): coil, plant, slam, overshoot, settle. Wind-up 260 ms, strike 120 ms, recovery 420 ms; the hit at 362 ms, the end at 800 ms |
 | `cast.json` | A spell cast with both hands |
 | `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance"). Ready v2 (#232): a 2.4 s loop with a slow tilt of the blade |
+| `bow-shot.json` | The Bow's basic attack (#341): nock, draw the string to the cheek, loose. Wind-up 700 ms (the full draw), strike 80 ms, recovery 380 ms; the hit (the loose) at 730 ms. The game holds the clip in its wind-up while the player draws, and goes on from the end of the wind-up on release. It has a `first_person` block |
+| `volley.json` | Rain of Arrows (#341): the bow raised to the sky and loosed. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit at 420 ms |
+| `bow-idle.json` | The Bow's rest (#341): a stance that loops, the bow low in the left hand and angled forward (see "A weapon's own rest") |
+| `bow-ready.json` | The Bow's Ready (#341): the bow raised on the left, for after a shot. Its `first_person` block holds the bow upright at the left of the view |
 
 There is one file for each of these actions and stances. The game will not
 start if one is missing. A folder made before #243 needs `combo.json` and
@@ -439,8 +443,9 @@ shows the sword and the shield.
 The amounts are values, not clips: the `relaxed` block of
 `data/movement/fluidity.json` (see [Movement and combat
 fluidity](movement.md)). The code is `internal/pose/relaxed.go`. The game
-chooses the rest by the weapon in hand (`pose.RestFor`): every weapon
-rests relaxed now, and a weapon's own idle and run would be chosen there.
+chooses the rest by the weapon in hand (`pose.RestFor`, by the held
+item's family id): the sword and shield rest relaxed, and a starter
+weapon with its own clips rests in them (see "A weapon's own rest").
 A body whose input gives no rest (`pose.RestGuard`) holds the Ready guard
 as before: the playground's clip previews and every tool.
 
@@ -448,6 +453,24 @@ Preview the states in the playground: `build idle`, `build run`, `build
 sprint`, `fight idle`, `fight run`, `fight sprint`, `mode switch`,
 `fight idle slash` and `fight run slash` (see "The relaxed idle and run"
 in [the playground](playground.md)).
+
+## A weapon's own rest
+
+A starter weapon may have its own idle, run and Ready (#341). They are
+stance files named after the rest: `<rest>-idle.json`, `<rest>-run.json`
+and `<rest>-ready.json`, where the rest is `bow`, `staff` or `censer`
+(`pose.WeaponRests`). `pose.RestFor` gives the rest of the family in hand
+(`bow`, `fire_staff`, `ember_censer`).
+
+- **Idle**: the body's carry while it stands, in place of the relaxed
+  hang of the sword. It loops on the stance's own clock.
+- **Run**: the carry while it runs, blended in with the stride. Without
+  a run file the idle's first key is held through the run.
+- **Ready**: the guard after a blow, and the first-person hold (its
+  `first_person` block), in place of `ready.json`.
+
+A weapon with no file for a part uses the relaxed rest or `ready.json`
+for it. The Bow has `bow-idle.json` and `bow-ready.json`.
 
 ## Grounded leans and settles
 

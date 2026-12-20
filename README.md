@@ -375,9 +375,12 @@ change. The game starts in build mode.
 - The fighting bar at the bottom shows three slots: Swing (left mouse),
   Shield Slam (1) and Dodge (Shift), with your health to their left.
   Hold Left Alt and rest the pointer on a slot to read what it does.
-- **The Bow:** left click shoots an arrow far away. 1 aims Rain of
-  Arrows: a gold circle on the ground where the reticule points, up to
-  16 blocks away. Arrows rain on enemies inside it.
+- **The Bow:** hold left click to draw an arrow, and let go to shoot it
+  far away. A bar under the middle of the screen fills as you draw; a
+  quick tap shoots a light arrow, and a full draw a harder, faster one.
+  You walk more slowly while you draw. 1 aims Rain of Arrows: a gold
+  circle on the ground where the reticule points, up to 16 blocks away.
+  Arrows rain from the sky on enemies inside it.
 - **The Fire Staff:** left click shoots a fire bolt that keeps burning
   what it hits for a moment. 1 aims Burning Ground: a gold circle that
   burns enemies standing in it.

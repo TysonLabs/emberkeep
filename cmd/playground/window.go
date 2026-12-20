@@ -181,7 +181,7 @@ func (v *viewer) load() {
 	for i := range v.models {
 		v.names = append(v.names, v.models[i].Name)
 	}
-	v.items = figure.Items(v.models)
+	v.items = withStarters(figure.Items(v.models))
 	if hold >= 0 { // the same item again, by its name, or the character's own
 		v.restoreHold(held, hold)
 	}

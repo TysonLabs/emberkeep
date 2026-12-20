@@ -206,7 +206,7 @@ func (a *Animator) Start(act *Action) bool {
 		a.tucked, a.tuckW, a.tuckFor, a.endTuck = nil, 0, 0, false
 	}
 	a.fadeInto(act)
-	a.act, a.actAt = act, 0
+	a.act, a.actAt, a.holding = act, 0, false
 	return true
 }
 
@@ -217,7 +217,7 @@ func (a *Animator) Stop() {
 	if a.act != nil {
 		a.fadeOut(a.act, math.Min(a.actAt, a.act.Length()))
 	}
-	a.act, a.actAt = nil, 0
+	a.act, a.actAt, a.holding = nil, 0, false
 }
 
 // StartOver is Start with a crossfade of its own, in seconds, in place of
@@ -251,6 +251,7 @@ func (a *Animator) Continue(act *Action, at, seconds float64) bool {
 		return true
 	}
 	old, was := a.act, a.actAt
+	a.holding = false
 	if a.tucked == old {
 		a.tucked = act // the roll takes the new clip over as far as the old
 	}
@@ -320,7 +321,7 @@ func (a *Animator) Acting() (act *Action, phase Phase, share, since float64) {
 
 // act moves the action on by a time, and ends it when it is over.
 func (a *Animator) advanceAction(dt float64) {
-	if a.act == nil {
+	if a.act == nil || a.holding {
 		return
 	}
 	if a.actAt += dt; a.actAt >= a.act.Length() {
@@ -564,6 +565,9 @@ func (a *Animator) advanceStance(in Input, dt float64) {
 // stanceClip is the stance Input.Ready takes the body into: Ready, or for
 // a tool a new movement's loop (Settle sets it).
 func (a *Animator) stanceClip() *Action {
+	if st := a.resting.Ready(); st != nil {
+		return st // a weapon's own Ready (#341)
+	}
 	// A -data reload can remove the movement or turn the same preserved
 	// *Action into a clip that no longer loops. Do not keep using that
 	// cached pointer as a stance.
@@ -610,10 +614,18 @@ var (
 	// hits a straight strip of ground in front, 6 blocks long and 3 wide.
 	Slam = &Action{Name: "slam", Reach: 6, Wide: 3}
 	Cast = &Action{Name: "cast"}
+	// The Bow's own clips (#341). BowShot is one arrow: its wind-up is
+	// the draw, which the game holds while the attack button is held
+	// (Animator.Hold), its strike the release, when the arrow leaves,
+	// and its recovery the follow-through. Volley lifts the bow high for
+	// Rain of Arrows. They hit nothing where the body stands: what they
+	// throw is the weapon's shot or spot (internal/combat).
+	BowShot = &Action{Name: "bow-shot"}
+	Volley  = &Action{Name: "volley"}
 )
 
 // Actions are the actions by name.
-var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast}
+var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast, "bow-shot": BowShot, "volley": Volley}
 
 // Ready is the fighting stance: the sword up and the shield in front,
 // held while the body is in fighting mode (Input.Ready). Its keys come
@@ -621,7 +633,9 @@ var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken":
 var Ready = &Action{Name: "ready", Loop: true}
 
 // Stances are the stances by name: clips that loop, under the actions.
-var Stances = map[string]*Action{"ready": Ready}
+var Stances = map[string]*Action{"ready": Ready,
+	// The Bow's own idle and Ready (#341, weaponrest.go).
+	"bow-idle": {Name: "bow-idle", Loop: true}, "bow-ready": {Name: "bow-ready", Loop: true}}
 
 // Moves are the new movements: clips read from files whose names no
 // built-in action or stance has, such as an emote, a hit reaction or a

@@ -731,7 +731,7 @@ of.
 | `-angle D` | `90` | With `-motion` or `-lineup`: where the camera stands, in degrees round the character. 0 is in front, 90 is on its right, 180 is behind |
 | `-item N` or `-item NAME` | none | Show this item on its own, from five sides. Needs `-out` |
 | `-hands N` or `-hands NAME` | none | Every character wears the hands of this character, by its number in `-list` or its name: the hands slot showing its own piece (#193). Not for a creature, and not with `-item`. See "The hand" in [models.md](models.md) |
-| `-hold N`, `-hold NAME`, `-hold own`, `-hold none` | `own` | What the character holds: an item by its number in `-list` or its name, the items it came with, or nothing. A weapon goes in the right hand and a shield in the left, on the hand's grip: each item is measured from its grip, so a swap keeps the grip in the fist, and a clip that keys the grip joints works for any weapon |
+| `-hold N`, `-hold NAME`, `-hold own`, `-hold none` | `own` | What the character holds: an item by its number in `-list` or its name, the items it came with, or nothing. A weapon goes in the right hand and a shield in the left; the Bow (`"Hunter's bow"`) goes in the left hand alone (#341), on the hand's grip: each item is measured from its grip, so a swap keeps the grip in the fist, and a clip that keys the grip joints works for any weapon |
 | `-focus PART` | `body` | The part to show: `body`, `head`, `torso`, `hands` or `legs` |
 | `-light NAME` | `sun` | `sun` for full sun, or `shade` for no sun |
 | `-cell WxH` | `360x480` | The size of one cell, in points, from 64 to 1024 each way |
@@ -1239,6 +1239,8 @@ game holds the sword and the shield.
 | `fight run`, `fight sprint` | Runs or sprints in Fighting Mode | The Build Mode run with the weapon and the shield held; no Ready guard and no combat-run lean |
 | `mode switch` | Stands in Build Mode 0.6 s, Fighting Mode 0.8 s, then Build Mode 0.8 s | The B switch's crossfade both ways (Ready's `blend_ms`, 150 ms), the items showing and going at the halfway point |
 | `fight idle slash`, `fight run slash` | A slash from the fighting idle, or from the fighting run | The arms coming up into the clip over `relaxed.blow_in_ms`; the clip itself is the approved slash |
+| `bow idle`, `bow run`, `bow sprint` | Stands, runs or sprints holding the Bow (#341) | The Bow's own rest: `bow-idle.json`, the bow low in the left hand, angled forward. Use `-hold "Hunter's bow"` |
+| `bow-shot`, `volley` | The Bow's draw and shot, and Rain of Arrows (#341) | `bow-shot.json`: nock, draw to the cheek by 700 ms, loose at 780 ms. `volley.json`: the bow raised to the sky |
 
 To see a blow go back down after it ends, chain the idle after it with
 `-then`. Another blow from a relaxed pose is `-motion NAME -base "build

@@ -76,6 +76,7 @@ type skillFile struct {
 	Wait float64 `json:"wait_s"`
 	Shot *Shot   `json:"shot,omitempty"`
 	Spot *Spot   `json:"spot,omitempty"`
+	Draw *Draw   `json:"draw,omitempty"`
 }
 
 type weaponFile struct {
@@ -96,7 +97,11 @@ type weaponsFile struct {
 // clips are the clips a skill of weapons.json may play: their timing is
 // the skill's, and a melee one's shape is its hit (#131 keeps shapes in
 // code).
-var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrust": pose.Thrust, "slash": pose.Slash}
+var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrust": pose.Thrust, "slash": pose.Slash,
+	"bow-shot": pose.BowShot, "volley": pose.Volley}
+
+// clipNames lists the clips a skill may play, for messages.
+const clipNames = "cast, chop, thrust, slash, bow-shot or volley"
 
 // ReadWeapons reads a weapons.json. It gives the Bow, the Fire Staff and
 // the Ember Censer, by family. name is the file's name, for messages.
@@ -143,6 +148,9 @@ func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
 		if basic.Spot != nil {
 			return nil, fmt.Errorf("%s.basic: a basic attack is not placed: no spot", at)
 		}
+		if skill.Draw != nil {
+			return nil, fmt.Errorf("%s.skill: only a basic attack is drawn", at)
+		}
 		out[fam] = &Weapon{Name: wf.Name, Family: wf.Family, Kind: fam, Length: wf.Length, Basic: basic, Skills: []Skill{skill}}
 	}
 	return out, nil
@@ -152,12 +160,12 @@ func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
 // gives it.
 func (sf skillFile) skill(at string) (Skill, error) {
 	act := clips[sf.Clip]
-	s := Skill{Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot}
+	s := Skill{Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot, Draw: sf.Draw}
 	switch {
 	case sf.Name == "" || sf.Note == "":
 		return s, fmt.Errorf("%s: needs a name and a note", at)
 	case act == nil:
-		return s, fmt.Errorf("%s: clip %q is not one of cast, chop, thrust or slash", at, sf.Clip)
+		return s, fmt.Errorf("%s: clip %q is not one of %s", at, sf.Clip, clipNames)
 	case sf.Harm < 0 || sf.Harm > 1000:
 		return s, fmt.Errorf("%s: harm %d is not from 0 to 1000", at, sf.Harm)
 	case !(sf.Wait >= 0 && sf.Wait <= 120):
@@ -186,6 +194,20 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		c := *sh
 		c.Assist = sh.Assist * math.Pi / 180
 		s.Shot = &c
+	}
+	if d := sf.Draw; d != nil {
+		switch {
+		case sf.Shot == nil:
+			return s, fmt.Errorf("%s.draw: only a shot is drawn", at)
+		case !(d.Full >= 0.2 && d.Full <= 2):
+			return s, fmt.Errorf("%s.draw: full_s %v is not from 0.2 to 2", at, d.Full)
+		case !(d.TapPower >= 0.2 && d.TapPower <= 1):
+			return s, fmt.Errorf("%s.draw: tap_power %v is not from 0.2 to 1", at, d.TapPower)
+		case !(d.TapSpeed >= 0.2 && d.TapSpeed <= 1):
+			return s, fmt.Errorf("%s.draw: tap_speed %v is not from 0.2 to 1", at, d.TapSpeed)
+		case act.WindUp <= 0:
+			return s, fmt.Errorf("%s.draw: clip %q has no wind-up to draw in", at, sf.Clip)
+		}
 	}
 	if sp := sf.Spot; sp != nil {
 		switch {

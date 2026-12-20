@@ -41,7 +41,9 @@ import (
 // Dungeon world, DungeonAct, DungeonState, DungeonNote, DungeonHaul, Deeds
 // and Prop; and parties (#326): PartyAct, Party, Revive, and Winds, Who and
 // Name on DungeonState and DungeonNote. Version 13 (#340) added Weak to
-// Hurt: the blow landed while the end boss glowed, and did double harm.
+// Hurt: the blow landed while the end boss glowed, and did double harm;
+// and Draw to Strike (#341): how long the Bow's arrow was drawn, and
+// Patch to Spot.
 const Version = 13
 
 const (
@@ -304,6 +306,11 @@ type Strike struct {
 	// the reticule, held to the skill's range. Other blows leave it zero.
 	// The server holds it to the range again.
 	Point [3]float64
+	// Draw is how long a drawn shot (the Bow's Arrow, #341) was drawn
+	// before it was let go, in ms (protocol 13): the attack button held.
+	// The server gives the arrow its power and speed from it
+	// (combat.Drawn), and holds it to a full draw. Other blows leave it 0.
+	Draw int
 }
 
 // SetWeapon asks to hold the starter weapon of a family (protocol 12,
@@ -502,6 +509,10 @@ type Spot struct {
 	From   float64
 	Until  float64
 	Heal   bool
+	// Patch says it is a Sticky Rain's sticky patch (#322), which harms
+	// nothing: a game draws the circle and no rain of arrows (protocol
+	// 13, #341).
+	Patch bool
 }
 
 // Mended says that a player was healed (protocol 12, #321): Heal is how

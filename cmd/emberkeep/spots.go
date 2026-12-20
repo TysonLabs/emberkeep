@@ -105,6 +105,8 @@ type volley struct {
 type shotLook struct {
 	at, dir [3]float64
 	family  progress.Family
+	gone    float64 // how far it has flown, in blocks, for its trail
+	full    bool    // a fully drawn arrow (#341): its trail is brighter
 }
 
 type spotLook struct {
@@ -113,6 +115,15 @@ type spotLook struct {
 	heal   bool
 	age    float64 // seconds since it was placed
 	aimed  bool    // the player's own, aimed and not yet placed
+	// family and skill are whose skill it is (#341): the Bow's Rain of
+	// Arrows rains arrows. life is how long it lasts, in seconds, and id
+	// the server's number, which scatters its arrows the same way in
+	// every game.
+	family progress.Family
+	skill  int
+	life   float64
+	id     int
+	patch  bool // a Sticky Rain's patch: no arrows
 }
 
 // volleyNow gives the shots and spots to draw now, and the aimed spot's preview.
@@ -125,14 +136,17 @@ func (g *game) volleyNow() volley {
 			delete(g.flights, id)
 			continue
 		}
-		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family})
+		gone := math.Min(dist(f.shot.From, at), f.shot.Range)
+		full := f.shot.Family == progress.Bow && f.shot.Speed >= combat.Of(progress.Bow).Basic.Shot.Speed-1e-9
+		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full})
 	}
 	keep := g.spots[:0]
 	for _, s := range g.spots {
 		if now <= s.Until {
 			keep = append(keep, s)
 			if now >= s.From {
-				out.spots = append(out.spots, spotLook{at: s.At, radius: s.Radius, heal: s.Heal, age: now - s.From})
+				out.spots = append(out.spots, spotLook{at: s.At, radius: s.Radius, heal: s.Heal, age: now - s.From,
+					family: s.Family, skill: s.Skill, life: s.Until - s.From, id: s.ID, patch: s.Patch})
 			}
 		}
 	}
@@ -150,6 +164,9 @@ func (g *game) volleyNow() volley {
 func drawVolley(sh volley) {
 	for _, s := range sh.spots {
 		drawSpot(s)
+		if !s.aimed && !s.patch && s.family == progress.Bow && s.skill == 1 {
+			drawRain(s) // Rain of Arrows (#341, vfx.go)
+		}
 	}
 	for _, s := range sh.shots {
 		drawShot(s)
@@ -225,4 +242,7 @@ func drawShot(s shotLook) {
 	back := rl.NewVector3(tip.X-float32(s.dir[0])*1.1, tip.Y-float32(s.dir[1])*1.1, tip.Z-float32(s.dir[2])*1.1)
 	rl.DrawCylinderEx(back, tip, 0.05, 0.05, 6, arrowWood)
 	rl.DrawSphere(tip, 0.08, arrowTip)
+	if s.family == progress.Bow {
+		drawFletching(s, back) // its feathers and trail (#341, vfx.go)
+	}
 }

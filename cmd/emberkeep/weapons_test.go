@@ -68,6 +68,7 @@ func TestAPlacedSkillSendsItsPoint(t *testing.T) {
 	g.wield(progress.Bow)
 	// The arrow's hit is on its own clip's clock, not the sword combo's.
 	g.click()
+	g.drawWork(false, 0) // a tap (#341)
 	if want := combat.Of(progress.Bow).Basic.Act.HitTime(); math.Abs(g.blowHit-want) > 1e-9 {
 		t.Errorf("the arrow hits at %.3f s, want its clip's %.3f s", g.blowHit, want)
 	}
@@ -75,6 +76,7 @@ func TestAPlacedSkillSendsItsPoint(t *testing.T) {
 	g.play(1)
 	for i := 0; i < 2; i++ {
 		g.click()
+		g.drawWork(false, 0)
 		g.playTo(2000)
 		g.play(1)
 	}
@@ -140,7 +142,7 @@ func TestTheFightingBarTooltips(t *testing.T) {
 		basic, skil string
 	}{
 		{progress.SwordShield, "Swing your sword. Three swings make a combo!", "Slam your shield and bash enemies in front of you!"},
-		{progress.Bow, "Shoot an arrow far away!", "Pick a spot. Arrows rain down on it!"},
+		{progress.Bow, "Hold to draw, let go to shoot!", "Pick a spot. Arrows rain down on it!"},
 		{progress.FireStaff, "Shoot a bolt of fire!", "Pick a spot. It burns enemies standing there!"},
 		{progress.EmberCenser, "Send a wave of warm embers ahead!", "Pick a spot. Friends inside the ring heal!"},
 	} {
@@ -168,10 +170,14 @@ func TestEachWeaponIsHeld(t *testing.T) {
 	if main, off := arms(own, progress.SwordShield); main != own.Weapon || off != own.Shield {
 		t.Error("the sword and shield are not the character's own")
 	}
-	for f, name := range map[progress.Family]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName} {
+	for f, name := range map[progress.Family]string{progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName} {
 		if main, off := arms(own, f); main == nil || main.Name != name || off != nil {
 			t.Errorf("%v holds %v and %v", f, main, off)
 		}
+	}
+	// The bow is held in the left hand alone (#341).
+	if main, off := arms(own, progress.Bow); main != nil || off == nil || off.Name != figure.BowName || !off.Alone {
+		t.Errorf("the bow is held as %v and %v", main, off)
 	}
 	if _, ok := familyNamed("fire_staff"); !ok {
 		t.Error("fire_staff is not a family")
