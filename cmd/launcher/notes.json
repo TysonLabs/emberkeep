@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.8.6",
+    "date": "2026-12-20",
+    "title": "Magic you can see!",
+    "new": [
+      "Every skill shines in its own way! Arrows trail white light, the Fire Bolt trails glowing embers, and Burning Ground has golden flames over a circle of runes.",
+      "Rain of Arrows falls as streaks of light. The Ember Wave is a sweeping gold crescent, and Ring of Embers has sky-blue runes and rising lights.",
+      "A full Bow draw twinkles at the string, so you know it is ready."
+    ],
+    "better": [
+      "Every attack hits right on its swing, so fighting feels snappy.",
+      "Each weapon feels different when it hits: arrows are quick, the Fire Bolt hits a little harder.",
+      "When a friend swings, you see the trail of their own weapon.",
+      "The Nature Elemental glows gold when it is weak, and a ×2 hit bursts into gold stars."
+    ],
+    "fixed": [
+      "Rain of Arrows and Burning Ground no longer make the game stutter.",
+      "Lots of little fixes."
+    ],
+    "grown_ups": "For grown-ups: 0.8.6 plays with 0.8.5 players and servers (protocol 13). Updating your server is still a good idea. Effects follow the Effects quality and Reduced motion settings."
+  },
+  {
     "version": "0.8.5",
     "date": "2026-12-20",
     "title": "Your keeper, your way!",

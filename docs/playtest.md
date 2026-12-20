@@ -14,9 +14,12 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
-## What to try in the next build
+## What to try in 0.8.6
 
-The next build is protocol 13, as 0.8.5: it plays with 0.8.5.
+0.8.6 is protocol 13, as 0.8.5: it plays with 0.8.5.
+
+Combat feel (#358): every skill's look and every attack's timing.
+Report any effect that is hard to see, or hides an enemy's danger ring.
 
 - **Attacks that land on time** (#356). With each weapon, watch your
   arms in first person and your keeper in third: each attack winds up,

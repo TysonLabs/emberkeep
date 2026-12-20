@@ -92,16 +92,18 @@ func TestCurrentDocsNameTheBuildLibrary(t *testing.T) {
 	}
 }
 
-// A feature note inserted before the last release is the current playtest
-// section too, and must keep telling testers which servers it can join.
+// The newest playtest section, a next-build note or a just-released
+// version, must keep telling testers which servers it can join.
 func TestAbilityDataPlaytestSectionNamesTheCurrentProtocol(t *testing.T) {
 	playtest, err := os.ReadFile("../../docs/playtest.md")
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, current, ok := strings.Cut(string(playtest), "## What to try in the next build\n")
+	// The newest section: "the next build" between releases, or the
+	// version just released.
+	_, current, ok := strings.Cut(string(playtest), "## What to try in ")
 	if !ok {
-		t.Fatal("no next-build playtest section")
+		t.Fatal("no playtest section")
 	}
 	current, _, _ = strings.Cut(current, "\n## ")
 	if want := fmt.Sprintf("protocol %d", proto.Version); !strings.Contains(current, want) {
