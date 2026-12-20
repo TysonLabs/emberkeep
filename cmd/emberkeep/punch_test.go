@@ -212,6 +212,7 @@ func TestASlamWithNoGroundStartsNoLightAtTheWorldOrigin(t *testing.T) {
 // markTime; a hit on another player, or one with no harm, shows nothing.
 func TestTheHarmThePlayerTakesShows(t *testing.T) {
 	g := fighter()
+	g.wall = func() float64 { return 50 } // not raylib's clock: no window here
 	g.vitals = vitals{health: 100, most: 100}
 	g.sparHurt(proto.PlayerHurt{Who: me + 1, By: 7, Harm: 12, Health: 88, At: 1})
 	g.sparHurt(proto.PlayerHurt{Who: me, By: 7, Harm: 0, Health: 100, At: 1})
