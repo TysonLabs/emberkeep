@@ -1562,7 +1562,8 @@ pieces, materials, ember essence, fragments and embers
   game; the server answers each with a `Gear{Kit, Act, Piece, Refused}`,
   kept or not: `Act` is the request, `Piece` what it made or changed,
   and `Refused` why not (`NotFighting`, `NotDungeon`, `NotEnough`,
-  `PackFull`, `NotThat`). It also sends `Gear` on joining and after loot,
+  `PackFull`, `NotThat`). It also sends `Gear` on joining (then `Vitals`, as worn health raises the
+  most health) and after loot,
   and `Found{Found}` before the `Gear` of a win, for the game's toasts.
   The server trusts nothing: package gear checks the piece is the
   keeper's, the slot and line can be made, and the cost is theirs.
