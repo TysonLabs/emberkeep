@@ -1169,6 +1169,7 @@ func showSpar(g *game, name string, at float64) {
 	pass := func(dt float64) {
 		clock += dt
 		g.sparPass(dt)
+		g.vitals.pass(dt)
 	}
 	state := func(phase, wave, waves int) {
 		g.hear([]proto.Event{proto.SparState{Run: 1, Phase: phase, Wave: wave, Waves: waves, From: t0}})
@@ -1198,7 +1199,6 @@ func showSpar(g *game, name string, at float64) {
 		state(proto.SparFight, 2, 3)
 		g.hear([]proto.Event{proto.PlayerHurt{Who: me, By: 7, Harm: 12, Health: 88, At: t0}})
 		pass(0.45)
-		g.vitals.pass(0.45) // as animate does in play
 		g.hear([]proto.Event{proto.PlayerHurt{Who: me, By: 8, Harm: 8, Health: 80, At: t0 + 0.45}})
 	case "up":
 		state(proto.SparFight, 2, 3)

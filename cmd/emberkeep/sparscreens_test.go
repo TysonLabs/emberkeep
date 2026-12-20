@@ -768,6 +768,14 @@ func TestTheSparScreenPicturesComeFromEvents(t *testing.T) {
 	}
 }
 
+func TestTheHurtPictureLetsItsHarmMarksExpire(t *testing.T) {
+	g, _ := sparrer()
+	showSpar(g, "hurt", markTime)
+	if len(g.vitals.marks) != 0 {
+		t.Errorf("hurt picture at markTime still shows %+v", g.vitals.marks)
+	}
+}
+
 func TestAnUpWithNoDownedShowsNoUpYouGet(t *testing.T) {
 	g, _ := sparrer()
 	state(g, 1, proto.SparFight, 1, 3, 10)
