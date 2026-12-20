@@ -37,6 +37,7 @@ func (s *Server) forgetBlock(p *player, slot int) {
 	p.blocks[slot] = nil
 	s.dirty = true
 	s.tellEveryone(proto.MyBlock{Who: p.number, Slot: slot})
+	p.emptyOnBar(proto.BarMyBlock, slot)
 }
 
 // mayUse reports whether the player may put the block down: any built-in

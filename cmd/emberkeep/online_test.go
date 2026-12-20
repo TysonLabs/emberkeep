@@ -98,8 +98,12 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer link.Close()
-	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) != 0 {
+	// The only other event is the new player's build bar (#311).
+	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) != 1 {
 		t.Fatalf("the welcome is %+v, with %d other events", welcome, len(rest))
+	}
+	if bar, ok := rest[0].(proto.Bar); !ok || bar.Seq != 0 || bar.Slots != proto.DefaultBar() {
+		t.Errorf("the other event is %#v, want the default bar", rest[0])
 	}
 	// The copy of the world is the land of that seed, whole.
 	if !valley.Same(worldgen.New(5, 2).Generate()) || welcome.Chunks != len(valley.StoredChunks()) {

@@ -50,6 +50,8 @@ func messages() []any {
 		proto.PaintBlock{Slot: 99, Block: myblock.Block{Name: "Lava", Size: myblock.Large, Finish: myblock.Outlined, Pixels: bytes.Repeat([]byte{myblock.Orange}, 3*32*32)}},
 		proto.PaintBlock{Slot: 0, Block: myblock.Block{Size: myblock.Small, Same: true, Pixels: make([]byte, 16*16)}},
 		proto.ForgetBlock{Slot: 4},
+		proto.SetBar{Seq: 7, Slots: [proto.BarSlots]proto.BarSlot{{Kind: proto.BarBlock, Index: 2}, {Kind: proto.BarMyBlock, Index: 99}, {}, {Kind: proto.BarBlueprint, Index: 41}}},
+		proto.Bar{Seq: 0, Slots: proto.DefaultBar()},
 		proto.ReplaceBox{Lo: [3]int{32, 32, 32}, Hi: [3]int{40, 40, 40}, From: world.Brick, To: world.CustomBase + 5},
 		proto.MyBlock{Who: 3, Slot: 7, Block: myblock.Block{Name: "Stripes", Size: myblock.Small, Same: true, Finish: myblock.Speckled, Pixels: bytes.Repeat([]byte{myblock.Red, myblock.White}, 128)}},
 		proto.MyBlock{Who: 3, Slot: 8},
