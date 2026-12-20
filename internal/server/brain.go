@@ -211,7 +211,8 @@ func (s *Server) roam(t *thing) {
 	if d > 0 {
 		wx, wz = (p.pos[0]-t.pos[0])/d, (p.pos[2]-t.pos[2])/d
 	}
-	step := m.speed * dt
+	speed := m.speed * s.slowAt(t) // Sticky Rain (#322)
+	step := speed * dt
 	switch {
 	case m.circle && s.now < b.ready && d < houndNear:
 		wx, wz = -wx, -wz
@@ -227,8 +228,8 @@ func (s *Server) roam(t *thing) {
 	to := s.room(t, [3]float64{t.pos[0] + wx*step, t.pos[1], t.pos[2] + wz*step})
 	// Making room never takes a creature faster than it moves: what it
 	// cannot do in this tick it does in the next.
-	if d := flat(to, t.pos); d > m.speed*dt {
-		k := m.speed * dt / d
+	if d := flat(to, t.pos); d > speed*dt {
+		k := speed * dt / d
 		to = [3]float64{t.pos[0] + (to[0]-t.pos[0])*k, t.pos[1], t.pos[2] + (to[2]-t.pos[2])*k}
 	}
 	s.moveTo(t, to, math.Atan2(wz, wx))

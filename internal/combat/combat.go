@@ -28,6 +28,9 @@ type Skill struct {
 	// timing only: it hits nothing where the body stands.
 	Shot *Shot
 	Spot *Spot
+	// Knock is how far a creature it hits is pushed away, in blocks: the
+	// Mighty Shield Slam mastery (#322, Perked).
+	Knock float64
 }
 
 // Weapon is a weapon type: its basic attack and its skills, in the order
@@ -148,15 +151,35 @@ type Fighter struct {
 	weapon *Weapon
 	aimed  int       // the skill that is aimed, from 1; 0 for none
 	waits  []float64 // seconds left for each skill
+	shares []float64 // the share of each skill's wait it waits, with perks (#322)
 }
 
 // Hold gives the fighter a weapon. Nothing is aimed, and nothing waits.
 func (f *Fighter) Hold(w *Weapon) {
-	f.weapon, f.aimed, f.waits = w, 0, nil
+	f.weapon, f.aimed, f.waits, f.shares = w, 0, nil, nil
 	if w != nil {
 		f.waits = make([]float64, len(w.Skills))
+		f.shares = make([]float64, len(w.Skills))
+		for i := range f.shares {
+			f.shares[i] = 1
+		}
 	}
 }
+
+// SetWaitShares sets the share of its whole wait each skill (from 1)
+// waits, with the perks (WaitShare). A wait under way keeps its length.
+func (f *Fighter) SetWaitShares(share func(n int) float64) {
+	for i := range f.shares {
+		if s := share(i + 1); s > 0 && s <= 1 {
+			f.shares[i] = s
+		} else {
+			f.shares[i] = 1
+		}
+	}
+}
+
+// whole gives skill n's wait (from 1) with the perks.
+func (f *Fighter) whole(n int) float64 { return f.weapon.Skills[n-1].Wait * f.shares[n-1] }
 
 // Weapon gives the weapon held, or nil.
 func (f *Fighter) Weapon() *Weapon { return f.weapon }
@@ -231,7 +254,7 @@ func (f *Fighter) UseSkill(n int, free bool) (*Skill, int) {
 	if f.aimed == n {
 		f.aimed = 0
 	}
-	f.waits[n-1] = f.weapon.Skills[n-1].Wait
+	f.waits[n-1] = f.whole(n)
 	return &f.weapon.Skills[n-1], n
 }
 
@@ -251,7 +274,7 @@ func (f *Fighter) Waiting(n int) (left, share float64) {
 		return 0, 0
 	}
 	left = f.waits[n-1]
-	if whole := f.weapon.Skills[n-1].Wait; whole > 0 {
+	if whole := f.whole(n); whole > 0 {
 		share = math.Min(1, left/whole)
 	}
 	return left, share

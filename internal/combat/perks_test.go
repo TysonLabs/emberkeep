@@ -1,0 +1,90 @@
+package combat
+
+import (
+	"math"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/fluidity"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+)
+
+func bonusOf(m map[string]float64) Bonus { return func(s string) float64 { return m[s] } }
+
+func TestPerksChangeACopyOfTheSkill(t *testing.T) {
+	f := fluidity.Tuned()
+	sword := SwordAndShield
+	slam := sword.Blow(1, 0, f)
+	got := Perked(sword, slam, 1, 0, bonusOf(map[string]float64{StatSlamHarm: 0.3}), false)
+	if want := int(math.Round(float64(slam.Harm) * 1.3)); got.Harm != want || slam.Harm == got.Harm {
+		t.Errorf("slam harm %d, want %d (base %d)", got.Harm, want, slam.Harm)
+	}
+	fin := sword.Blow(0, StepFinisher, f)
+	if got := Perked(sword, fin, 0, StepFinisher, bonusOf(map[string]float64{StatFinisherHarm: 0.15}), false); got.Harm <= fin.Harm {
+		t.Errorf("finisher harm %d, base %d", got.Harm, fin.Harm)
+	}
+	if got := Perked(sword, sword.Blow(0, 0, f), 0, 0, bonusOf(map[string]float64{StatFinisherHarm: 0.15}), false); got.Harm != sword.Blow(0, 0, f).Harm {
+		t.Error("Big Finish changed the first swing")
+	}
+
+	bow := Of(progress.Bow)
+	arrow := Perked(bow, &bow.Basic, 0, 0, bonusOf(map[string]float64{StatArrowSpeed: 0.15, StatFarHarm: 0.3}), false)
+	if arrow.Shot == bow.Basic.Shot || math.Abs(arrow.Shot.Speed-bow.Basic.Shot.Speed*1.15) > 1e-9 || arrow.Shot.Far != 0.3 || bow.Basic.Shot.Far != 0 {
+		t.Errorf("arrow %+v, base %+v", *arrow.Shot, *bow.Basic.Shot)
+	}
+	rain := Perked(bow, &bow.Skills[0], 1, 0, bonusOf(map[string]float64{StatRainSize: 0.3}), false)
+	if math.Abs(rain.Spot.Radius-bow.Skills[0].Spot.Radius*1.3) > 1e-9 || rain.Spot == bow.Skills[0].Spot {
+		t.Errorf("rain radius %v", rain.Spot.Radius)
+	}
+
+	staff := Of(progress.FireStaff)
+	bolt := Perked(staff, &staff.Basic, 0, 0, bonusOf(map[string]float64{StatBoltBurn: 0.1}), false)
+	if bolt.Shot.Burn == staff.Basic.Shot.Burn || bolt.Shot.Burn.Ticks <= staff.Basic.Shot.Burn.Ticks {
+		t.Errorf("Sizzle: %d ticks, base %d", bolt.Shot.Burn.Ticks, staff.Basic.Shot.Burn.Ticks)
+	}
+	ground := Perked(staff, &staff.Skills[0], 1, 0, bonusOf(map[string]float64{StatBurningTime: 0.3, StatBurningSize: 0.15}), false)
+	if ground.Spot.Seconds <= staff.Skills[0].Spot.Seconds || ground.Spot.Radius <= staff.Skills[0].Spot.Radius {
+		t.Errorf("burning ground %+v", *ground.Spot)
+	}
+
+	censer := Of(progress.EmberCenser)
+	ring := Perked(censer, &censer.Skills[0], 1, 0, bonusOf(map[string]float64{StatRingHeal: 0.3}), false)
+	if want := int(math.Round(float64(censer.Skills[0].Spot.Heal) * 1.3)); ring.Spot.Heal != want {
+		t.Errorf("ring heal %d, want %d", ring.Spot.Heal, want)
+	}
+	if got := Perked(censer, &censer.Basic, 0, 0, bonusOf(map[string]float64{StatSlamHarm: 1}), false); got.Harm != censer.Basic.Harm {
+		t.Error("another weapon's perk changed the Ember Wave")
+	}
+}
+
+func TestWaitAndStepShares(t *testing.T) {
+	b := bonusOf(map[string]float64{StatSlamWait: -0.3, StatRainWait: -0.15, StatRingWait: -0.15, StatSwingStep: 0.15})
+	for _, c := range []struct {
+		f    progress.Family
+		n    int
+		want float64
+	}{{progress.SwordShield, 1, 0.7}, {progress.Bow, 1, 0.85}, {progress.FireStaff, 1, 1}, {progress.EmberCenser, 1, 0.85}, {progress.Bow, 0, 1}} {
+		if got := WaitShare(c.f, c.n, b); math.Abs(got-c.want) > 1e-9 {
+			t.Errorf("%v skill %d waits %v, want %v", c.f, c.n, got, c.want)
+		}
+	}
+	if StepShare(progress.SwordShield, b) != 1.15 || StepShare(progress.Bow, b) != 1 {
+		t.Error("Long Step")
+	}
+	var fi Fighter
+	fi.Hold(SwordAndShield)
+	fi.SetWaitShares(func(n int) float64 { return WaitShare(progress.SwordShield, n, b) })
+	if s, _ := fi.UseSkill(1, true); s == nil {
+		t.Fatal("no slam")
+	}
+	if left, _ := fi.Waiting(1); math.Abs(left-SwordAndShield.Skills[0].Wait*0.7) > 1e-9 {
+		t.Errorf("the slam waits %v", left)
+	}
+}
+
+func TestEveryPerkStatIsApplied(t *testing.T) {
+	for f := progress.Family(0); f < progress.Families; f++ {
+		if len(Stats[f]) != 4 {
+			t.Errorf("%v has %d stats", f, len(Stats[f]))
+		}
+	}
+}

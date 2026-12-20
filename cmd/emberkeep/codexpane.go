@@ -20,6 +20,7 @@ const (
 	paneAchievements
 	paneChallenges
 	paneSettings
+	paneSkills
 )
 
 // Where the keys are in the Codex.
@@ -288,7 +289,13 @@ func showMenu(g *game, what string) {
 	case "ask":
 		g.choose(rowExit)
 	case "progress":
+		g.progress.Character = sampleKeeper()
 		g.choose(rowProgress)
+	case "skills":
+		g.progress.Character = sampleKeeper()
+		g.wield(g.progress.Character.Hand)
+		g.choose(rowProgress)
+		g.openSkills()
 	case "achievements":
 		g.stats = stats{walked: 140, placed: 37, hits: 50, visits: 1, backs: 1} // a picture with both kinds of card
 		g.choose(rowAchievements)

@@ -125,7 +125,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Skills & Perks (skills), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -417,6 +417,8 @@ type game struct {
 	// blowPoint is where the player's placed skill under way lands
 	// (#321), as told to the server.
 	blowPoint [3]float64
+	// levels is the +XP ticks and level-up banners (levels.go, #322).
+	levels levels
 	// flights and spots are the arrows, bolts and placed circles the
 	// server told of (spots.go, #321).
 	flights map[int]*flight
@@ -899,6 +901,7 @@ func (g *game) animate(dt float64) {
 	g.offer.left = math.Max(0, g.offer.left-dt)
 	g.ageThings(dt)
 	g.vitals.pass(dt)
+	g.levels.pass(dt)
 	if !g.busy() && g.atHearth() {
 		g.meet(codex.EnterPlace, "hearth") // walking up to it is enough
 	}
@@ -1969,6 +1972,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawSaid(g.said)
 			}
 			if !g.menu.open {
+				sc.drawLevels(g.levels, g.settings.ReducedMotion) // #322
 				sc.drawSparOver(g, &seen)
 				if g.sparUI.open() {
 					sc.sparLayer.faded(g.sparShown(), func() { sc.drawSparModal(g) })

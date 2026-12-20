@@ -264,8 +264,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		case proto.Bar:
 			g.learnBar(e)
 		case proto.Progress:
-			g.progress = e
-			g.wield(e.Character.Hand)
+			g.learnProgress(e)
 		case proto.Chunk:
 			if g.arrives(e) {
 				continue // a chunk of a world that is still coming

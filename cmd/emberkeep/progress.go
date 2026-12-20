@@ -119,6 +119,7 @@ func (s *scene) drawProgress(g *game, name string, w where) {
 		k.Label(r.X+r.W-16-k.Measure(f[1], ui.Body, ui.Strong), r.Y+11, f[1], ui.Body, ui.Strong, ui.Text)
 		y += 48
 	}
+	s.drawKeeperLevels(g, left, y+8, factsW)
 	x := left + factsW + 24
 	wide := p.X + p.W - codexEdge - x
 	k.Label(x, top, "YOUR STATS", ui.Heading, ui.Display, ui.Gold)

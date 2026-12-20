@@ -138,9 +138,10 @@ type Server struct {
 
 	// shots, spots and burns are the starter weapons' arrows and bolts in
 	// flight, placed skills on the ground, and burning hits (weapons.go).
-	shots []*shot
-	spots []*spot
-	burns []*burn
+	shots   []*shot
+	spots   []*spot
+	burns   []*burn
+	patches []patch // Sticky Rain's (#322)
 
 	spar      *run // the sparring run of the grounds, or nil
 	runs      int  // how many runs have started: the number of the last

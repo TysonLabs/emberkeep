@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -136,8 +137,11 @@ func (g *game) volleyNow() volley {
 		}
 	}
 	g.spots = keep
-	if s, _ := g.fight.Aimed(); s != nil && s.Spot != nil && g.mode == fighting && !g.flying {
-		out.spots = append(out.spots, spotLook{at: g.spotAt(s.Spot.Range), radius: s.Spot.Radius, heal: s.Spot.Heal > 0, aimed: true})
+	if s, n := g.fight.Aimed(); s != nil && s.Spot != nil && g.mode == fighting && !g.flying {
+		// The circle the server will place: with the perks and mastery (#322).
+		_, mastered := g.progress.Character.Mastered(progress.Built(), g.inHand())
+		p := combat.Perked(g.fight.Weapon(), s, n, 0, g.perks(), mastered)
+		out.spots = append(out.spots, spotLook{at: g.spotAt(p.Spot.Range), radius: p.Spot.Radius, heal: p.Spot.Heal > 0, aimed: true})
 	}
 	return out
 }

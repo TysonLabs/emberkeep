@@ -35,6 +35,9 @@ type Shot struct {
 	Width  float64 `json:"width_blocks"`
 	Assist float64 `json:"assist_deg"` // degrees in the file; radians once read
 	Burn   *Burn   `json:"burn,omitempty"`
+	// Far is the share of harm Far Shot adds on the far half of the range
+	// (#322, Perked); never in the file.
+	Far float64 `json:"-"`
 }
 
 // Burn is harm taken again after a hit: Harm every Every seconds, Ticks
@@ -55,6 +58,10 @@ type Spot struct {
 	Seconds float64 `json:"seconds"`
 	Every   float64 `json:"every_seconds"`
 	Heal    int     `json:"heal"`
+	// Sticky is how long, in seconds, the circle stays as a sticky patch
+	// after it ends, slowing creatures in it: the Sticky Rain mastery
+	// (#322, Perked); never in the file.
+	Sticky float64 `json:"-"`
 }
 
 // Ticks gives how many times a spot acts: once each Every, the first at

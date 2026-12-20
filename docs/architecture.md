@@ -1331,6 +1331,29 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   that change one stat, for the weapons' code (#321). `Character.Mastered`
   gives the picked mastery; a pick the data no longer offers counts as
   none, so taking a mastery out of the data never stops a world loading.
+- **Perk and mastery effects** (layer 2): `combat.Perked` gives a blow's
+  skill with the keeper's perks (`Character.Bonus` by stat) and, when
+  mastered, the mastery. The server calls it as a blow starts, so a pick
+  never changes a blow, shot or spot already out. The stats
+  (`combat.Stats`; the data check holds progress.json to them):
+
+  | Weapon | Stats |
+  |---|---|
+  | Sword & Shield | `slam_harm` (Shield Slam harm), `slam_wait` (its wait, in the game), `finisher_harm` (the third swing), `swing_step` (the swing's forward step, in the game) |
+  | Bow | `arrow_speed`, `rain_size` (Rain of Arrows radius), `far_harm` (an arrow's harm past half its range, `combat.FarShare`), `rain_wait` |
+  | Fire Staff | `burning_time` and `burning_size` (Burning Ground), `bolt_harm`, `bolt_burn` (more burn ticks, rounded up) |
+  | Ember Censer | `ring_heal`, `ring_size` (Ring of Embers), `wave_harm` (Ember Wave), `ring_wait` |
+
+  Harm and healing round to whole points. Waits and the step are the
+  game's, as the server trusts the game's timing (`combat.WaitShare`,
+  `combat.StepShare`, `Fighter.SetWaitShares`, `Step.Scale`).
+- **Masteries** (on the signature skill): Mighty Shield Slam pushes a
+  creature it hits 2 blocks away (`Server.knock`; never the dummy);
+  Sticky Rain leaves a sticky patch for 4 s where the rain was, told as a
+  Spot that harms nothing, and creatures under the rain or in the patch
+  walk at half speed (`Server.slowAt`). The Fire Staff's and Ember
+  Censer's are design drafts: Burning Ground 1.5 times as wide, and Ring
+  of Embers 1.5 times as long. The numbers are `combat.Mastery*`.
   A pick that changes nothing (the same perk again) does not mark the
   world to be saved, and Sparring at both level caps changes nothing.
 - The server tells the keeper a `proto.Progress` when they join, after

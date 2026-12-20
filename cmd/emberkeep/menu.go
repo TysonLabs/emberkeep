@@ -53,6 +53,7 @@ type gameMenu struct {
 	unsaved bool // the world is not saved when the game ends
 	pane    int  // which pane shows: the hub or the Codex
 	codex   codexView
+	skills  skillsView
 	goals   goalsView
 	set     settingsView
 	age     float64 // how far the menu has faded in, in seconds: menuFade when whole
@@ -179,7 +180,7 @@ func (g *game) press(k menuKeys) {
 		m.keys = true
 	}
 	switch m.pane {
-	case paneProgress:
+	case paneProgress, paneSkills:
 		return // nothing to move over: Esc goes back
 	case paneAchievements, paneChallenges:
 		g.pressGoals(k)
@@ -357,6 +358,9 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 		return
 	case paneProgress:
 		s.drawProgress(g, name, w)
+		return
+	case paneSkills:
+		s.drawSkills(g)
 		return
 	case paneAchievements:
 		s.drawAchievements(g)

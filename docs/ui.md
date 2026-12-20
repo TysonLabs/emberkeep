@@ -1356,8 +1356,46 @@ Built from issue #90. Code: `cmd/emberkeep/progress.go` (the pane) and
   "blocks") into small capitals.
 - Esc or Back goes back to the hub. `-screenshot … -menu progress` takes
   a picture.
+- **Keeper** (left, under This game, #322): "Keeper Level n" and, beside
+  it, the "Weapon Level n" of the weapon in hand, each with its XP to the
+  next level ("120 / 400 XP", or "Top level!" at 10) and a gold bar. A
+  quiet button at the right of the KEEPER heading, "Skills & Perks" (with
+  "· Pick one!" while a perk of the weapon in hand waits), opens that
+  pane. It is not a row of the game menu: an eighth row would shrink
+  every row below 56 at 720 tall.
 - **Not built:** saving the stats per player (they last one game), and the
-  later rows: tier, weapon levels, ember essence, dungeons finished.
+  later rows: tier, ember essence, dungeons finished.
+
+### Levels
+
+Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
+`cmd/emberkeep/levels.go`.
+
+- **+XP:** each XP the server gives (Progress.XP) rises in gold under the
+  top middle of the screen, "+30 XP" with a small sparkle, over 1.2 s. The
+  first Progress after joining shows nothing.
+- **Level-up banners:** a panel at the top middle, gold edge and words,
+  for 2.5 s each, one at a time: [star] "Level 4!" for the keeper;
+  [weapon icon] "Bow Level 4!" for a weapon; "Level 3! Pick a perk!" when
+  the level opens a perk; "Level 10! Pick your mastery!" at the mastery
+  level. The weapon icons are the menu's: sword, target (Bow), flame
+  (Fire Staff), friends (Ember Censer). With Reduced motion they do not
+  fade or rise.
+- **Skills & Perks** (a pane opened from Progress; Back returns there):
+  the four weapons at the
+  left, each with its Weapon Level bar and "Pick one!" while a perk is
+  waiting; a click shows its perks. At the right, a row for each perk
+  level (3, 5, 7, 9) with its two cards, then the mastery (level 10).
+  A card has the perk's name and line from the copy; the picked one has a
+  gold edge and a gold star; the other has "Swap", or both have "Pick"
+  while none is picked. Rows the weapon has not reached are dim, with no
+  button. "Change perks any time outside a fight." is at the top right,
+  and "Choose one skill to master!" under the mastery when it is due.
+  Picks go to the server (PickPerk, PickMastery); its Progress changes
+  the pane. `-screenshot … -menu skills` takes a picture with a sample
+  keeper.
+- **Not built:** the "Coming soon!" skill slots for the level 2, 4, 6
+  and 8 skills, which are not made yet.
 
 ### Achievements
 

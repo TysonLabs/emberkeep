@@ -1,6 +1,7 @@
 package server
 
 import (
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"time"
 
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -82,4 +83,10 @@ func (s *Server) sparXP(r *run) {
 	for _, p := range r.players {
 		s.gained(p, p.char.SparGain(t, day))
 	}
+}
+
+// bonus gives a player's perk bonuses for a weapon family (#322).
+func (s *Server) bonus(p *player, f progress.Family) combat.Bonus {
+	t := s.tuning()
+	return func(stat string) float64 { return p.char.Bonus(t, f, stat) }
 }

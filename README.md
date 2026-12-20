@@ -63,7 +63,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
 | `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, it builds a small tower and a wall, saves them as blueprints 1 and 2, and the picture shows the Game Guide at the workshop, with its blueprint slots |
-| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges`, `settings` or `guide` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes, or the Game Guide (add `-demo` to show the HUD) |
+| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `skills`, `achievements`, `challenges`, `settings` or `guide` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes, or the Game Guide (add `-demo` to show the HUD) |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-weapon ID` | With `-fight`: hold another starter weapon: `sword_shield`, `bow`, `fire_staff` or `ember_censer`. With `-aim 1` the picture shows its skill's aimed circle |
@@ -381,6 +381,11 @@ change. The game starts in build mode.
 - **The Ember Censer:** left click sends a wave of warm embers ahead. 1
   aims Ring of Embers: a sky-blue circle with a plus in the middle. You
   and your friends inside it heal, and +n shows by your health.
+- **Levels and perks.** Beating creatures gives XP to you (your Keeper
+  Level) and to the weapon in your hand (its Weapon Level), up to level
+  10. At weapon levels 3, 5, 7 and 9 you pick one of two perks, and at
+  10 a mastery. Open the menu (Esc), then Progress, then Skills & Perks. You can swap a
+  perk any time outside a fight.
 - After a shield slam its slot counts down 6 seconds before you can aim it
   again: a dark shade clears round the slot, and the seconds show.
 - While a blow is under way, a gold shape shows what it reaches. It is
