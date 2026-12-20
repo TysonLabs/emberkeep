@@ -96,7 +96,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
 | Middle mouse button | Pick the block you aim at: a building block or one of your own blocks. If it is on your bar, its slot is chosen; if not, it goes in the chosen slot | The same |
 | 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks or a blueprint. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it | Pick a slot of the build bar |
-| Click a slot of the build bar | Pick that slot (third person, in build mode, while Left Alt frees the mouse) | |
+| Click a slot of the build bar | Hold Left Alt and click: pick that slot, or open the Build Library with its Library cell (in build mode) | The same |
 | R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks | The same |
 | X | Open or close the Build Library, to choose what is on your build bar. The **Library** button at the right end of the bar does the same | The same |
 | G | With a blueprint's slot chosen: turn the blueprint a quarter turn | The same |

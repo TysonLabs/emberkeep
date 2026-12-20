@@ -29,7 +29,7 @@ func TestTheSlotUnderAPoint(t *testing.T) {
 	}
 }
 
-func TestThePointerIsFreeInThirdPersonOrFlying(t *testing.T) {
+func TestThePointerIsFreeInEveryView(t *testing.T) {
 	g := &game{third: true}
 	if !g.pointerFree(false) {
 		t.Error("third person, on foot, no button: the pointer is not free")
@@ -45,8 +45,11 @@ func TestThePointerIsFreeInThirdPersonOrFlying(t *testing.T) {
 		t.Error("flying with the mouse turning the view, the pointer is free")
 	}
 	g.flying = false
-	if g.pointerFree(false) {
-		t.Error("in first person the pointer is free")
+	if !g.pointerFree(false) {
+		t.Error("first person with Left Alt held (#318): the pointer is not free")
+	}
+	if g.pointerFree(true) {
+		t.Error("first person with the mouse turning the view: the pointer is free")
 	}
 	g.third, g.at.menu = true, true
 	if g.pointerFree(false) {
