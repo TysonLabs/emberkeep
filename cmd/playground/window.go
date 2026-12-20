@@ -588,6 +588,7 @@ func (v *viewer) preview(fx preview) {
 		return
 	}
 	v.fx = fx
+	impact.SetReducedMotion(fx.reduced)
 	if v.clip != nil && v.beast.Kind == nil {
 		v.clip = newClipWith(v.clip.m, v.clip.body, v.bladed(fx))
 		v.show(v.clip.at(v.clock))

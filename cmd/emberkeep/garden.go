@@ -234,6 +234,7 @@ type gardenMarks struct {
 	// so each bursts once (double_spark in abilities.json).
 	spark     [3]float64
 	sparkSize float64
+	sparkFrom int
 	sparkN    int
 	sparking  bool
 	// mend is the boss's mending patch: its middle and radius, and how
@@ -282,7 +283,7 @@ func (g *game) gardenNow(local float64) gardenMarks {
 		if t.spark > 0 {
 			m.spark = [3]float64{at[0], at[1] + k.Tall*0.55, at[2]}
 			m.sparkSize = math.Max(k.Long, k.Wide) * 0.5
-			m.sparkN, m.sparking = t.sparks, true
+			m.sparkFrom, m.sparkN, m.sparking = t.sparkFirst, t.sparks, true
 		}
 		if now >= b.mend[0] && now <= b.mend[1]+0.3 {
 			m.mend, m.mendRadius = b.mendAt, b.mendRadius
@@ -330,8 +331,10 @@ func gardenRuns(m gardenMarks) []tracked {
 		}})
 	}
 	if m.sparking {
-		out = append(out, tracked{key: impact.AbilityKey{Ability: doubleSpark, ID: m.sparkN},
-			at: impact.Anchor{At: m.spark, Radius: m.sparkSize}})
+		for n := m.sparkFrom; n <= m.sparkN; n++ {
+			out = append(out, tracked{key: impact.AbilityKey{Ability: doubleSpark, ID: n},
+				at: impact.Anchor{At: m.spark, Radius: m.sparkSize}})
+		}
 	}
 	return out
 }

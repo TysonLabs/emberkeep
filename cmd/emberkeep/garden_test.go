@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"slices"
 	"strings"
 	"testing"
 
@@ -155,6 +156,31 @@ func TestABlowInTheGlowShowsItsDoubleHarm(t *testing.T) {
 	g.ageThings(sparkTime)
 	if g.gardenNow(1).sparking {
 		t.Error("the spark stays")
+	}
+}
+
+// Server events are collected between frames, so two keepers can land
+// weak blows before the garden is drawn. Each blow still starts its own
+// data-driven double_spark run (#355).
+func TestEveryWeakBlowStartsItsOwnDoubleSpark(t *testing.T) {
+	g := gardener(t)
+	setNow(g, 0)
+	g.hear([]proto.Event{proto.Boss{ID: 7, Kind: proto.NatureElemental, Phase: proto.PhaseThorns, Health: 900,
+		Weak: [2]float64{0, 4}}})
+
+	g.hear([]proto.Event{
+		proto.Hurt{ID: 7, By: me, Harm: 20, Health: 880, Weak: true},
+		proto.Hurt{ID: 7, By: me + 1, Harm: 20, Health: 860, Weak: true},
+	})
+	runs := gardenRuns(g.gardenNow(1))
+	var ids []int
+	for _, run := range runs {
+		if run.key.Ability == doubleSpark {
+			ids = append(ids, run.key.ID)
+		}
+	}
+	if !slices.Equal(ids, []int{1, 2}) {
+		t.Errorf("two weak blows before one frame started double_spark runs %v, want [1 2]", ids)
 	}
 }
 

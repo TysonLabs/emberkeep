@@ -190,13 +190,18 @@ func (e *Effects) passAbilities(dt float64) {
 	caps := AbilityCapsOf(quality, reducedMotion)
 	// The motes move first, so those made now start where they are made.
 	keep := e.motes[:0]
-	var ended []mote
+	type ending struct {
+		mote  mote
+		early float64 // how long ago in this pass it ended
+	}
+	var ended []ending
 	for _, m := range e.motes {
 		m.age += dt
 		if m.age >= m.life {
 			if len(m.em.followers) > 0 {
-				m.move(dt - (m.age - m.life)) // to where it ends
-				ended = append(ended, m)
+				early := m.age - m.life
+				m.move(dt - early) // to where it ends
+				ended = append(ended, ending{mote: m, early: early})
 			}
 			continue
 		}
@@ -205,8 +210,8 @@ func (e *Effects) passAbilities(dt float64) {
 	}
 	clear(e.motes[len(keep):])
 	e.motes = keep
-	for _, m := range ended {
-		e.fireAfter(caps, m)
+	for _, end := range ended {
+		e.fireAfter(caps, end.mote, end.early)
 	}
 	e.passRibbons(dt)
 	e.trimAbilities(caps.Motes)
@@ -252,13 +257,19 @@ func (e *Effects) passAbilities(dt float64) {
 // fireAfter makes the motes of the emitters that fire after a mote ends,
 // where it ended, scattered by its own seed, so the same mote gives the
 // same in every game.
-func (e *Effects) fireAfter(caps AbilityCaps, m mote) {
+func (e *Effects) fireAfter(caps AbilityCaps, m mote, early float64) {
 	at := Anchor{At: m.pos, Dir: m.vel}
 	run := &abilityRun{key: m.key, now: at, was: at, r: rng{s: m.seed}}
 	for _, f := range m.em.followers {
 		n := int(math.Round(float64(f.count) * caps.RateShare))
 		for range n {
-			e.addMote(caps, e.makeMote(run, f, m.pos, m.pos, 1))
+			follower := e.makeMote(run, f, m.pos, m.pos, 1)
+			// Its parent ended part way through this pass, so it has already
+			// lived and moved for the rest, just like a loop mote made part way
+			// through a pass.
+			follower.age = math.Min(early, follower.life*0.99)
+			follower.move(follower.age)
+			e.addMote(caps, follower)
 		}
 	}
 }

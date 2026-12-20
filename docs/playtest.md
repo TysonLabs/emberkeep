@@ -16,6 +16,8 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in the next build
 
+The next build is protocol 13, unchanged from 0.8.5.
+
 - **Magic you can see** (#353 to #355). Each weapon's skills now shine in
   their own way. The Bow's arrows trail a thin ribbon of white light, and
   a full draw twinkles at the string. Rain of Arrows falls as streaks of

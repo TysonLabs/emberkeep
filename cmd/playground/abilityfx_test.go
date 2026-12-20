@@ -36,6 +36,30 @@ func TestPickingAnAbilityEffectPlaysIt(t *testing.T) {
 	}
 }
 
+func TestPreviewReducedMotionCalmsAbilityData(t *testing.T) {
+	if err := impact.UseBuiltIn(); err != nil {
+		t.Fatal(err)
+	}
+	impact.SetQuality(impact.High)
+	impact.SetReducedMotion(false)
+	t.Cleanup(func() { impact.SetReducedMotion(false) })
+
+	burst := func(id int) int {
+		var e impact.Effects
+		key := impact.AbilityKey{Ability: "fire_bolt", ID: id}
+		e.Track(key, impact.Anchor{Dir: [3]float64{1, 0, 0}})
+		e.Strike(key, [3]float64{})
+		return len(e.Motes())
+	}
+	full := burst(1)
+	var v viewer
+	v.preview(preview{on: true, reduced: true, ability: "fire_bolt"}) // as M does
+	calm := burst(2)
+	if calm == 0 || calm >= full {
+		t.Errorf("M changed a Fire Bolt hit from %d motes to %d; want fewer but still visible", full, calm)
+	}
+}
+
 // A shot flies to the dummy, hits it once it gets there, and is gone a
 // moment later; the next playing is a new run.
 func TestAnArrowHitsTheDummyAndEnds(t *testing.T) {

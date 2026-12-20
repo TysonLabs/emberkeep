@@ -516,3 +516,24 @@ func TestAnAfterFiresWhereEachMoteEnds(t *testing.T) {
 		t.Error("the same run's puffs landed differently")
 	}
 }
+
+func TestAnAfterAdvancesFromTheMomentItsParentEnds(t *testing.T) {
+	fall := em("spark", "area", whenCastStart)
+	fall.Count, fall.Aim, fall.Stretch = 1, "down", 8
+	fall.SpeedBlocksS, fall.LifeMS = [2]float64{10, 10}, [2]float64{200, 200}
+	puff := em("mote", "projectile", whenAfter)
+	puff.Count, puff.After, puff.Aim = 1, 1, "up"
+	puff.SpeedBlocksS, puff.LifeMS = [2]float64{2, 2}, [2]float64{500, 500}
+	useTestAbilities(t, map[string]AbilityFile{"rain_of_arrows": {Emitters: []AbilityEmitterFile{fall, puff}}})
+
+	var e Effects
+	e.Track(AbilityKey{"rain_of_arrows", 1}, Anchor{At: [3]float64{0, 5, 0}, Radius: 1})
+	e.Pass(0.25) // the falling mote ends at 0.20; its puff has lived 0.05 s
+	ms := e.Motes()
+	if len(ms) != 1 {
+		t.Fatalf("%d motes after the landing, want its one puff", len(ms))
+	}
+	if math.Abs(ms[0].Share-0.1) > 1e-9 || math.Abs(ms[0].Pos[1]-3.1) > 1e-9 {
+		t.Errorf("puff after its parent ended: share %v, height %v; want 0.1 and 3.1", ms[0].Share, ms[0].Pos[1])
+	}
+}
