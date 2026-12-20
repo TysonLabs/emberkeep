@@ -77,6 +77,7 @@ type skillFile struct {
 	Shot *Shot   `json:"shot,omitempty"`
 	Spot *Spot   `json:"spot,omitempty"`
 	Draw *Draw   `json:"draw,omitempty"`
+	Cast bool    `json:"cast,omitempty"`
 }
 
 type weaponFile struct {
@@ -98,10 +99,10 @@ type weaponsFile struct {
 // the skill's, and a melee one's shape is its hit (#131 keeps shapes in
 // code).
 var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrust": pose.Thrust, "slash": pose.Slash,
-	"bow-shot": pose.BowShot, "volley": pose.Volley}
+	"bow-shot": pose.BowShot, "volley": pose.Volley, "staff-bolt": pose.StaffBolt, "staff-cast": pose.StaffCast}
 
 // clipNames lists the clips a skill may play, for messages.
-const clipNames = "cast, chop, thrust, slash, bow-shot or volley"
+const clipNames = "cast, chop, thrust, slash, bow-shot, volley, staff-bolt or staff-cast"
 
 // ReadWeapons reads a weapons.json. It gives the Bow, the Fire Staff and
 // the Ember Censer, by family. name is the file's name, for messages.
@@ -160,7 +161,7 @@ func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
 // gives it.
 func (sf skillFile) skill(at string) (Skill, error) {
 	act := clips[sf.Clip]
-	s := Skill{Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot, Draw: sf.Draw}
+	s := Skill{Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot, Draw: sf.Draw, Cast: sf.Cast}
 	switch {
 	case sf.Name == "" || sf.Note == "":
 		return s, fmt.Errorf("%s: needs a name and a note", at)
@@ -194,6 +195,16 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		c := *sh
 		c.Assist = sh.Assist * math.Pi / 180
 		s.Shot = &c
+	}
+	if sf.Cast {
+		switch hit := act.HitTime(); {
+		case sf.Shot == nil && sf.Spot == nil:
+			return s, fmt.Errorf("%s.cast: only a shot or a spot is cast", at)
+		case sf.Draw != nil:
+			return s, fmt.Errorf("%s.cast: a drawn shot is not also cast", at)
+		case !(hit >= 0.3 && hit <= 1.5):
+			return s, fmt.Errorf("%s.cast: clip %q lands at %.2f s: a cast bar is from 0.3 to 1.5 s", at, sf.Clip, hit)
+		}
 	}
 	if d := sf.Draw; d != nil {
 		switch {

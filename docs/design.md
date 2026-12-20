@@ -290,6 +290,13 @@ Delver, Wright).
   always shoots. The walk slows while drawing, as in any attack. The
   numbers are in `data/weapons/weapons.json` (`draw`), to tune in the
   playtest.
+- **The fire staff's Burning Ground is cast** (#342). After the spot is
+  picked, the staff is raised over a cast bar of 0.7 s (the `staff-cast`
+  clip's hit), and the flames start when it is full: the server lands
+  the spot at the same moment. The walk slows while casting. A dodge
+  roll during the cast cancels it, and its wait is given back, as for a
+  melee blow (#202). Moving does not cancel it. This was a judgement
+  call (Codex tiebreak), for design to review.
 - **A weapon type has six skills, and four are in use.** The player
   chooses the four outside combat. The survival skill is one of the six
   and is there from level 1.

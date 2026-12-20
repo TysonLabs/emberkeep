@@ -28,6 +28,11 @@ see "The relaxed idle and run".
 | `bow-shot.json` | The Bow's basic attack (#341): nock, draw the string to the cheek, loose. Wind-up 700 ms (the full draw), strike 80 ms, recovery 380 ms; the hit (the loose) at 730 ms. The game holds the clip in its wind-up while the player draws, and goes on from the end of the wind-up on release. It has a `first_person` block |
 | `volley.json` | Rain of Arrows (#341): the bow raised to the sky and loosed. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit at 420 ms |
 | `bow-idle.json` | The Bow's rest (#341): a stance that loops, the bow low in the left hand and angled forward (see "A weapon's own rest") |
+| `staff-bolt.json` | Fire Bolt (#342): the staff drawn back and pointed ahead. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. It has a `first_person` block |
+| `staff-cast.json` | Burning Ground (#342): the staff lifted, raised high and brought down toward the spot. Wind-up 700 ms (the cast bar), strike 120 ms, recovery 400 ms; the hit, when the flames start, at 700 ms. It has a `first_person` block |
+| `staff-idle.json` | The Fire Staff's rest (#342): the staff stands upright at the right side, one hand on the shaft |
+| `staff-run.json` | The Fire Staff's run (#342): the staff carried forward across the body, its head up and ahead |
+| `staff-ready.json` | The Fire Staff's Ready (#342): its `first_person` block holds the staff up at the right of the view |
 | `bow-ready.json` | The Bow's Ready (#341): the bow raised on the left, for after a shot. Its `first_person` block holds the bow upright at the left of the view |
 
 There is one file for each of these actions and stances. The game will not
@@ -470,7 +475,8 @@ and `<rest>-ready.json`, where the rest is `bow`, `staff` or `censer`
   `first_person` block), in place of `ready.json`.
 
 A weapon with no file for a part uses the relaxed rest or `ready.json`
-for it. The Bow has `bow-idle.json` and `bow-ready.json`.
+for it. The Bow has `bow-idle.json` and `bow-ready.json`; the Fire Staff
+has `staff-idle.json`, `staff-run.json` and `staff-ready.json`.
 
 ## Grounded leans and settles
 

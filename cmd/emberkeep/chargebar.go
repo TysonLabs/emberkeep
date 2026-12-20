@@ -2,6 +2,7 @@ package main
 
 import (
 	"image/color"
+	"math"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 )
@@ -35,7 +36,24 @@ func (g *game) chargeNow() (charge, bool) {
 	if g.draw.on {
 		return charge{share: g.draw.share(), glint: g.draw.glint}, true
 	}
+	if c, ok := g.castNow(); ok {
+		return c, true
+	}
 	return charge{}, false
+}
+
+// castNow gives the cast bar (#342): the same bar fills while a cast
+// skill, Burning Ground, winds up to its hit, where it lands. It hides
+// when the cast lands, and when a dodge cancels it.
+func (g *game) castNow() (charge, bool) {
+	if g.cast == nil {
+		return charge{}, false
+	}
+	act, _, _, since := g.anim.Acting()
+	if act != g.cast.Act || g.anim.Tucked() || !(g.blowHit > 0) || since >= g.blowHit {
+		return charge{}, false
+	}
+	return charge{share: math.Min(1, since/g.blowHit)}, true
 }
 
 // chargeLook gives the bar's fill colour and how bright the glint is, 0

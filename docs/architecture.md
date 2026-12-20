@@ -1463,10 +1463,13 @@ Censer, in that order. Each has an `id`, a `name`, a `family` tag
 one-family-per-party check (#326), `length_blocks` (what the weapon adds
 to a melee reach), a `basic` and a `skill`. A skill has a `name` and a
 `note` (the fighting bar's words, from the copy review), a `clip`
-(`cast`, `chop`, `thrust`, `slash`, `bow-shot` or `volley`: its timing,
+(`cast`, `chop`, `thrust`, `slash`, `bow-shot`, `volley`, `staff-bolt`
+or `staff-cast`: its timing,
 and a melee skill's shape), `harm`, `wait_s`, and a `shot` or a `spot`,
 not both. A basic attack with a shot may have a `draw` (#341): it is
-held to draw and let go to shoot. The reader
+held to draw and let go to shoot. A skill with a shot or a spot may be
+`cast` (#342): a cast bar fills over its clip's wind-up, and a dodge
+before its hit cancels it. The reader
 holds every number to the skill-shot rules:
 
 | Field | What it is | Range |
@@ -1481,6 +1484,7 @@ holds every number to the skill-shot rules:
 | `spot.seconds`, `spot.every_seconds` | How long it lasts, and how often it acts | `every` to 30, 0.1 to 5 |
 | `spot.heal` | Healing for each friend inside, each time; a spot with heal has no harm (rule 9) | 0 to 100 |
 | `draw.full_s` | Seconds to a full draw: the whole harm and speed. Its clip must have a wind-up | 0.2 to 2 |
+| `cast` | A cast bar (#342): its clip's hit must be 0.3 to 1.5 s; not on a drawn shot | `true` or left out |
 | `draw.tap_power`, `draw.tap_speed` | The share of the harm and of the speed for a tap; a draw grows them to the whole by `full_s` | 0.2 to 1 |
 
 A basic attack is never a spot, and a melee skill's clip must hit

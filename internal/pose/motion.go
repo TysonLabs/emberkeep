@@ -209,6 +209,10 @@ var (
 	bowStanding = Input{Ground: true, Ready: true, Rest: RestBow}
 	bowRunning  = Input{Forward: 9, Ground: true, Ready: true, Rest: RestBow}
 	bowSprint   = Input{Forward: 14, Ground: true, Ready: true, Rest: RestBow}
+	// The Fire Staff's own rest (#342).
+	staffStanding = Input{Ground: true, Ready: true, Rest: RestStaff}
+	staffRunning  = Input{Forward: 9, Ground: true, Ready: true, Rest: RestStaff}
+	staffSprint   = Input{Forward: 14, Ground: true, Ready: true, Rest: RestStaff}
 )
 
 // readyStanding stands in fighting mode: in the Ready stance, as the body
@@ -258,6 +262,19 @@ var Motions = map[string]Motion{
 	"bow idle":   {Lead: bowStanding, Then: bowStanding, Still: 30},
 	"bow run":    {Lead: bowRunning, Then: bowRunning, Still: 30},
 	"bow sprint": {Lead: bowSprint, Then: bowSprint, Still: 30},
+	// The Fire Staff's bolt and cast (#342), from its own rest.
+	"staff-bolt":   {Lead: staffStanding, Then: staffStanding, Act: StaffBolt},
+	"staff-cast":   {Lead: staffStanding, Then: staffStanding, Act: StaffCast},
+	"staff idle":   {Lead: staffStanding, Then: staffStanding, Still: 30},
+	"staff run":    {Lead: staffRunning, Then: staffRunning, Still: 30},
+	"staff sprint": {Lead: staffSprint, Then: staffSprint, Still: 30},
+	// Each weapon stance alone, held in place of Ready, as a tool shows a
+	// stance (moveMotion).
+	"bow-idle":    {Lead: bowStanding, Then: bowStanding, Still: 30, Stance: Stances["bow-idle"]},
+	"bow-ready":   {Lead: bowStanding, Then: bowStanding, Still: 30, Stance: Stances["bow-ready"]},
+	"staff-idle":  {Lead: staffStanding, Then: staffStanding, Still: 30, Stance: Stances["staff-idle"]},
+	"staff-run":   {Lead: staffStanding, Then: staffStanding, Still: 30, Stance: Stances["staff-run"]},
+	"staff-ready": {Lead: staffStanding, Then: staffStanding, Still: 30, Stance: Stances["staff-ready"]},
 
 	// Scripted previews of grounded movement (#235): the leans and
 	// settles, with the speeds changing as the game's movement changes

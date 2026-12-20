@@ -1240,6 +1240,9 @@ game holds the sword and the shield.
 | `mode switch` | Stands in Build Mode 0.6 s, Fighting Mode 0.8 s, then Build Mode 0.8 s | The B switch's crossfade both ways (Ready's `blend_ms`, 150 ms), the items showing and going at the halfway point |
 | `fight idle slash`, `fight run slash` | A slash from the fighting idle, or from the fighting run | The arms coming up into the clip over `relaxed.blow_in_ms`; the clip itself is the approved slash |
 | `bow idle`, `bow run`, `bow sprint` | Stands, runs or sprints holding the Bow (#341) | The Bow's own rest: `bow-idle.json`, the bow low in the left hand, angled forward. Use `-hold "Hunter's bow"` |
+| `staff idle`, `staff run`, `staff sprint` | Stands, runs or sprints holding the Fire Staff (#342) | The staff upright at the side standing, carried forward on the run. Use `-hold "Fire staff"` |
+| `staff-bolt`, `staff-cast` | Fire Bolt, and Burning Ground's cast (#342) | The staff pointed ahead; raised high over 700 ms, then brought down at the hit |
+| `bow-idle`, `bow-ready`, `staff-idle`, `staff-run`, `staff-ready` | Each weapon stance alone, in place of Ready | One stance's own keys |
 | `bow-shot`, `volley` | The Bow's draw and shot, and Rain of Arrows (#341) | `bow-shot.json`: nock, draw to the cheek by 700 ms, loose at 780 ms. `volley.json`: the bow raised to the sky |
 
 To see a blow go back down after it ends, chain the idle after it with

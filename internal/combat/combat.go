@@ -32,6 +32,10 @@ type Skill struct {
 	// attack button held draws it, and letting go looses it, at a power
 	// from how long it was held (Drawn).
 	Draw *Draw
+	// Cast is set for a skill with a cast bar (#342): the Fire Staff's
+	// Burning Ground. The bar fills over the clip's wind-up, to its hit,
+	// where the skill lands; a dodge roll before then cancels it.
+	Cast bool
 	// Knock is how far a creature it hits is pushed away, in blocks: the
 	// Mighty Shield Slam mastery (#322, Perked).
 	Knock float64

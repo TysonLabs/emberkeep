@@ -29,6 +29,15 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	if d := bow.Basic.Draw; d == nil || d.Full < 0.6 || d.Full > 0.8 || d.TapPower < 0.5 || d.TapPower > 0.6 || bow.Basic.Act != pose.BowShot {
 		t.Errorf("the arrow's draw: %+v, clip %v", d, bow.Basic.Act.Name)
 	}
+	// The Fire Staff (#342): Fire Bolt points the staff; Burning Ground
+	// raises it over a cast bar of 0.6 to 0.8 s, and lands at its end.
+	staff := Of(progress.FireStaff)
+	if staff.Basic.Act != pose.StaffBolt || staff.Basic.Cast {
+		t.Errorf("fire bolt plays %s, cast %v", staff.Basic.Act.Name, staff.Basic.Cast)
+	}
+	if bg := staff.Skills[0]; bg.Act != pose.StaffCast || !bg.Cast || bg.Act.HitTime() < 0.6 || bg.Act.HitTime() > 0.8 {
+		t.Errorf("burning ground plays %s, cast %v, lands at %v s", bg.Act.Name, bg.Cast, bg.Act.HitTime())
+	}
 	if bow.Skills[0].Act != pose.Volley || bow.Skills[0].Draw != nil {
 		t.Errorf("rain of arrows plays %s", bow.Skills[0].Act.Name)
 	}
@@ -66,6 +75,8 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"slow draw":      {`"full_s": 0.7`, `"full_s": 3`, "full_s 3"},
 		"weak tap":       {`"tap_power": 0.55`, `"tap_power": 0.1`, "tap_power 0.1"},
 		"drawn skill":    {`"clip": "volley",`, `"clip": "volley", "draw": {"full_s": 0.7, "tap_power": 0.55, "tap_speed": 0.7},`, "only a shot is drawn"},
+		"cast drawn":     {`"clip": "bow-shot",`, `"clip": "bow-shot", "cast": true,`, "a drawn shot is not also cast"},
+		"quick cast":     {`"clip": "staff-cast",`, `"clip": "thrust",`, "a cast bar is from 0.3 to 1.5 s"},
 		"melee no shape": {`"clip": "chop"`, `"clip": "cast"`, "hits nothing"},
 	} {
 		bad := strings.Replace(good, c.from, c.to, 1)

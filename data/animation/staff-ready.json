@@ -1,0 +1,41 @@
+{
+  "$schema_version": 1,
+  "action": "staff-ready",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "held ready",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 30,
+        "ArmOutR": 15,
+        "ElbowR": 75,
+        "ForearmRoll": 20,
+        "WristBend": -5,
+        "WristSide": 10
+      }
+    },
+    {
+      "ms": 2400,
+      "name": "held ready",
+      "joints": {
+        "ArmR": 30,
+        "ArmOutR": 15,
+        "ElbowR": 75,
+        "ForearmRoll": 20,
+        "WristBend": -5,
+        "WristSide": 10
+      }
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "staff held up", "ease": "in-out", "joints": {"ArmR": 40, "ElbowR": 70, "WristBend": 0}, "right": {"forward": 0.2, "up": 0.15, "out": 0.18}},
+      {"ms": 1200, "name": "breath", "ease": "in-out", "joints": {"ArmR": 40, "ElbowR": 72, "WristBend": 0}, "right": {"forward": 0.2, "up": 0.15, "out": 0.18}},
+      {"ms": 2400, "name": "staff held up", "joints": {"ArmR": 40, "ElbowR": 70, "WristBend": 0}, "right": {"forward": 0.2, "up": 0.15, "out": 0.18}}
+    ]
+  }
+}

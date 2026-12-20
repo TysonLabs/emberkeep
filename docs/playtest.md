@@ -31,6 +31,13 @@ The next build is protocol 13: it does not play with 0.8.4. Every game and serve
   a harder, faster arrow with a brighter trail. Try Rain of Arrows (1):
   arrows fall from the sky into the gold circle with small cream puffs.
   The bow is in your left hand now, in both views.
+- **The Fire Staff's cast** (#342). Pick the Fire Staff. It stands
+  beside you when you stop, and you carry it forward when you run.
+  Fire Bolt leaves soft gold embers behind it and pops where it hits.
+  Aim Burning Ground (1) and click: you raise the staff while a bar
+  fills, and the gold flames start when it is full. Try a dodge
+  (Shift) while the bar fills: the cast stops, and the skill is ready
+  again at once.
 
 ## What to try in 0.8.4
 

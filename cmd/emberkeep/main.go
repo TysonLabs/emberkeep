@@ -446,6 +446,7 @@ type game struct {
 	// draw is the Bow's draw under way (#341, draw.go), and drawnMS how
 	// long it was drawn, as the Strike that looses it is told.
 	draw    drawing
+	cast    *combat.Skill // the skill whose cast bar shows (#342)
 	drawnMS int
 	// levels is the +XP ticks and level-up banners (levels.go, #322).
 	levels levels

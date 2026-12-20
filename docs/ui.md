@@ -777,6 +777,23 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     Sticky Rain patch (Spot.Patch) has no arrows.
   - While the player draws, the bow's string is drawn as two cream
     lines from its ends to the drawing hand, in both views.
+- **The Fire Staff's effects** (#342, `cmd/emberkeep/vfx.go`):
+  - A Fire Bolt leaves a trail of soft cream and pale gold embers
+    behind it, 1.8 blocks long, flickering and drifting up a little.
+    Where it hits, a soft pop: a cream puff that swells and fades with
+    six gold sparks flying out, over 0.35 s.
+  - Burning Ground's flames: tongues of flame stand in the gold circle,
+    about 1.6 for each square block. Each is a soft amber (`#D9A441`)
+    cone with a pale gold (`#F6D98A`) one inside and a cream
+    (`#FFF4DC`) heart, up to 0.9 blocks tall, flickering and leaning,
+    with a cream spark floating up from it. They grow in over 0.25 s and
+    sink away over the last 0.4 s. No orange or red: those are the
+    enemies'. They rise from the ground, unlike Rain of Arrows' arrows
+    from the sky.
+- **The cast bar** (#342): the draw bar below shows also while
+  Burning Ground is cast, filling gold from the click to the moment its
+  flames start (0.7 s, the `staff-cast` clip's hit). It hides when the
+  flames start, or when a dodge cancels the cast.
 - **The draw bar** (#341, `cmd/emberkeep/chargebar.go`): while the Bow's
   basic attack is drawn, a bar 120 wide and 10 high shows 44 below the
   middle of the screen, on a dark rounded track. Its fill is gold
@@ -1185,7 +1202,9 @@ body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
   that body's blow when the server tells it (`BlowCancelled`), and
   shows no hit either. A cancelled shield slam's wait is given back:
   its skill button is ready again at once. A roll after the hit changes
-  nothing.
+  nothing. The same goes for a skill that throws a shot or places a
+  spot, before it does (#342): a dodge while Burning Ground's cast bar
+  fills cancels it, no flames start, and its wait is given back.
 - **Putting the weapon away or going down before the hit (#246).** The
   same happens when the player leaves fighting mode, or goes down in
   Sparring, before a blow's hit: the player's own game stops the blow

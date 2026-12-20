@@ -154,3 +154,89 @@ func drawString(width float32, top, bottom, hand [3]float64, ok bool) {
 	rl.DrawCylinderEx(v(top), v(hand), r, r, 4, fxCream)
 	rl.DrawCylinderEx(v(bottom), v(hand), r, r, 4, fxCream)
 }
+
+// fxAmber is the Burning Ground's deepest flame colour (#342): a warm
+// amber gold, #D9A441, never the enemies' orange.
+var fxAmber = rl.NewColor(0xD9, 0xA4, 0x41, 255)
+
+// The Fire Bolt's trail and pop (#342): how long the trail is in blocks,
+// and how long the pop where it hits lasts, in seconds.
+const (
+	emberTrail = 1.8
+	popTime    = 0.35
+)
+
+// drawEmberTrail draws the soft cream and gold embers a Fire Bolt leaves
+// behind it, each a little smaller and fainter, flickering.
+func drawEmberTrail(s shotLook, tip rl.Vector3) {
+	long := math.Min(emberTrail, s.gone)
+	for n, d := 1, 0.25; d <= long; n, d = n+1, d+0.25 {
+		fade := 1 - d/(long+0.25)
+		flick := 0.75 + 0.25*hash01(s.id, n+int(s.gone*4), 3)
+		c := fxGoldPale
+		if n%2 == 0 {
+			c = fxCream
+		}
+		// The embers drift a little up and to the side as they go.
+		at := along(tip, s.dir, -d)
+		at.Y += float32(0.12 * d * hash01(s.id, n, 4))
+		rl.DrawSphere(at, float32((0.06+0.1*fade)*flick), withAlpha(c, 0.8*fade*flick))
+	}
+}
+
+// drawBoltPop draws a Fire Bolt's soft pop where it hit: a cream puff
+// that swells and fades, and a ring of gold sparks flying out.
+func drawBoltPop(s shotLook, at rl.Vector3) {
+	p := math.Min(1, s.stopped/popTime)
+	rl.DrawSphere(at, float32(0.2+0.45*p), withAlpha(fxCream, 0.75*(1-p)))
+	rl.DrawSphere(at, float32(0.1+0.2*p), withAlpha(fxGoldPale, 0.9*(1-p)))
+	for k := range 6 {
+		a := float64(k)*math.Pi/3 + hash01(s.id, k, 5)
+		out := 0.25 + 0.6*p
+		rl.DrawSphere(rl.NewVector3(at.X+float32(math.Cos(a)*out), at.Y+float32(0.3*p+0.1*math.Sin(a*2)), at.Z+float32(math.Sin(a)*out)),
+			0.05, withAlpha(fxGold, 0.9*(1-p)))
+	}
+}
+
+// How Burning Ground's flames look (#342): how many tongues of flame
+// stand in the circle for each square block of it, how tall one is at
+// most, in blocks, and how fast they flicker.
+const (
+	flamesPerBlock = 1.6
+	flameHigh      = 0.9
+	flameFlicker   = 7.0
+)
+
+// drawFlames draws Burning Ground: soft tongues of cream, pale gold and
+// amber flame that rise from its circle and flicker, with sparks floating
+// up. They grow in over the first moment and sink away at the end. The
+// colours are the player's, never the enemies' orange or red, and the
+// flames come up from the ground, unlike Rain of Arrows from the sky.
+func drawFlames(s spotLook) {
+	ground := rl.NewVector3(float32(s.at[0]), float32(s.at[1]+spotLift), float32(s.at[2]))
+	grow := math.Min(1, s.age/0.25) * math.Min(1, math.Max(0, s.life-s.age)/0.4)
+	if grow <= 0 {
+		return
+	}
+	n := max(6, int(math.Pi*s.radius*s.radius*flamesPerBlock))
+	for i := range n {
+		r := s.radius * 0.88 * math.Sqrt(hash01(s.id, i, 6))
+		a := 2 * math.Pi * hash01(s.id, i, 7)
+		base := rl.NewVector3(ground.X+float32(r*math.Cos(a)), ground.Y, ground.Z+float32(r*math.Sin(a)))
+		phase := hash01(s.id, i, 8) * 2 * math.Pi
+		flick := 0.7 + 0.3*math.Sin(s.age*flameFlicker+phase)
+		high := flameHigh * (0.6 + 0.4*hash01(s.id, i, 9)) * flick * grow
+		// A tongue: a soft amber cone, a pale gold one inside it and a
+		// cream heart, leaning a little as it flickers.
+		sway := float32(0.12 * math.Sin(s.age*flameFlicker*0.7+phase))
+		w := float32(0.2 * (0.8 + 0.2*flick) * grow)
+		top := rl.NewVector3(base.X+sway, base.Y+float32(high), base.Z+sway/2)
+		mid := rl.NewVector3(base.X+sway*0.6, base.Y+float32(high*0.7), base.Z+sway*0.3)
+		rl.DrawCylinderEx(base, top, w, 0, 6, withAlpha(fxAmber, 0.55))
+		rl.DrawCylinderEx(base, mid, w*0.6, 0, 6, withAlpha(fxGoldPale, 0.8))
+		rl.DrawSphere(rl.NewVector3(base.X, base.Y+float32(high*0.15), base.Z), w*0.45, withAlpha(fxCream, 0.85))
+		// A spark floating up from it, now and then.
+		up := math.Mod(s.age*0.9+hash01(s.id, i, 10), 1)
+		rl.DrawSphere(rl.NewVector3(base.X, base.Y+float32(high+up*0.9), base.Z), 0.035, withAlpha(fxCream, (1-up)*grow))
+	}
+}
