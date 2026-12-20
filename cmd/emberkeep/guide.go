@@ -281,6 +281,14 @@ func (g *game) weaponWhy() string {
 	return ""
 }
 
+// pickWeapon asks the server to change weapons. The server takes it with
+// the weapon out, as in the training grounds, but not during a blow or a
+// Sparring run (Server.mayPick); its Progress is the only thing that
+// changes the weapon in hand.
+func (g *game) pickWeapon(f progress.Family) {
+	g.tell(proto.SetWeapon{Family: f})
+}
+
 // drawWeapons draws "Pick a weapon" on the training grounds' pages: a choice for each weapon,
 // with its family under it. The one in hand is marked. Choosing another
 // asks the server for it (SetWeapon); Progress then puts it in hand.
@@ -294,7 +302,7 @@ func (s *scene) drawWeapons(g *game, x, y, wide float32) {
 	for i, c := range weaponChoices {
 		at := ui.Rect{X: x + float32(i%2)*(w+16), Y: y + float32(i/2)*weaponRowTall, W: w, H: ui.ButtonHeight}
 		if k.Choice(at, combat.Of(c.family).Name, ui.Quiet, g.inHand() == c.family) && why == "" && g.inHand() != c.family {
-			g.tell(proto.SetWeapon{Family: c.family})
+			g.pickWeapon(c.family)
 		}
 		k.Label(at.X+(w-k.Measure(c.tag, ui.Small, ui.Strong))/2, at.Y+ui.ButtonHeight+4, c.tag, ui.Small, ui.Strong, ui.TextDim)
 	}

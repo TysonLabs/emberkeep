@@ -35,11 +35,15 @@ func armed(t *testing.T, f progress.Family, dist, side float64) (s *Server, ann,
 
 func TestAWeaponIsChangedOutsideAFight(t *testing.T) {
 	s, ann, bob, _ := fight(t)
+	// A blow under way: refused.
+	s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0})
 	s.Handle(ann.who, proto.SetWeapon{Family: progress.Bow})
 	if got := s.at(ann.who).char.Hand; got != progress.SwordShield {
-		t.Fatalf("a weapon was changed in a fight: %v", got)
+		t.Fatalf("a weapon was changed during a blow: %v", got)
 	}
-	s.Handle(ann.who, proto.Stance{Fighting: false})
+	// The blow landed: changed, with the weapon still out (fighting mode,
+	// as in the training grounds).
+	pass(s, combat.SwordAndShield.Skills[0].Act.HitTime()+0.05)
 	s.Events(bob.who)
 	s.Snapshot()
 	s.Handle(ann.who, proto.SetWeapon{Family: progress.Bow})

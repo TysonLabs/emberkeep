@@ -1324,8 +1324,10 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
 - `Character.PickPerk` and `PickMastery` keep a pick once the family's
   level reaches the perk level or `mastery_level`. A later pick at the
   same level replaces the first (a swap). The server refuses a pick
-  while the keeper fights or is in a Sparring run (`Server.mayPick`);
-  dungeons add their own rule. `Character.Bonus` sums the picked perks
+  during a fight: in a Sparring run, while down, or while a blow of the
+  keeper's is under way (`Server.mayPick`). Holding the weapon out is not
+  a fight: the training grounds keep keepers in fighting mode. Dungeons
+  add their own rule. `Character.Bonus` sums the picked perks
   that change one stat, for the weapons' code (#321). `Character.Mastered`
   gives the picked mastery; a pick the data no longer offers counts as
   none, so taking a mastery out of the data never stops a world loading.
@@ -1376,8 +1378,8 @@ in code and unchanged. The other three are read from
 basic attack and one signature skill, and every weapon has the shared
 Dodge roll.
 
-- `proto.SetWeapon` changes the family in hand outside a fight and a
-  Sparring run (`Server.mayPick`). The server saves it with the keeper's
+- `proto.SetWeapon` changes the family in hand outside a fight
+  (`Server.mayPick`, as for picks), with the weapon out or put away. The server saves it with the keeper's
   progress, answers with `Progress`, and tells the others in the world a
   `Wielded`. `Player` carries the weapon, so a player who arrives sees
   what the others hold. `Blow` carries the striker's family, so a game

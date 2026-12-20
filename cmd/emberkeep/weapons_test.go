@@ -26,6 +26,26 @@ func TestProgressPutsTheWeaponInHand(t *testing.T) {
 	}
 }
 
+// The training grounds keep the player in Fighting Mode; the server takes
+// a weapon choice there, and only its Progress changes the local hand.
+func TestAWeaponCanBePickedInTheTrainingGrounds(t *testing.T) {
+	g, _, _ := joined(t)
+	g.travel(proto.Grounds)
+	g.hear(g.link.Events())
+	if g.mode != fighting {
+		t.Fatal("the test needs the training grounds' Fighting Mode")
+	}
+
+	g.pickWeapon(progress.Bow)
+	if g.inHand() != progress.SwordShield {
+		t.Fatal("the picker changed the hand before the server's Progress")
+	}
+	g.hear(g.link.Events())
+	if g.inHand() != progress.Bow {
+		t.Fatalf("the server left %v in hand after choosing the bow in the training grounds", g.inHand())
+	}
+}
+
 // A placed skill tells the server where it lands; a weapon without a combo
 // strikes with combo step 0 every time.
 func TestAPlacedSkillSendsItsPoint(t *testing.T) {
@@ -85,6 +105,17 @@ func TestAShotFliesAndStops(t *testing.T) {
 	}
 	if _, ok := f.at(5.6); ok {
 		t.Error("seen long after it stopped")
+	}
+}
+
+// A healing spot's aimed preview is fainter than the placed, pulsing spot.
+func TestAHealingSpotPreviewIsFaint(t *testing.T) {
+	_, preview := spotColours(spotLook{heal: true, aimed: true})
+	for _, age := range []float64{0, 0.25, 0.5, 0.75} {
+		_, placed := spotColours(spotLook{heal: true, age: age})
+		if preview.A >= placed.A {
+			t.Errorf("preview alpha %d is not fainter than placed alpha %d at age %.2f", preview.A, placed.A, age)
+		}
 	}
 }
 

@@ -3,6 +3,7 @@ package server
 import (
 	"bytes"
 	"errors"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -77,15 +78,16 @@ func TestAPerkIsPickedAndSwappedOutsideAFight(t *testing.T) {
 	if got := lastProgress(t, s, ann.who); got.Character.Weapons[0].Perks[0] != 2 {
 		t.Fatalf("the pick was told as %+v", got.Character.Weapons[0])
 	}
-	// In a fight: refused.
+	// During a blow: refused.
 	s.Handle(ann.who, proto.Stance{Fighting: true})
+	s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0})
 	s.Events(ann.who)
 	s.Handle(ann.who, proto.PickPerk{Family: progress.SwordShield, At: 0, Choice: 1})
 	if got := lastProgress(t, s, ann.who); got.Character.Weapons[0].Perks[0] != 2 {
-		t.Fatalf("a swap in a fight was kept: %+v", got.Character.Weapons[0])
+		t.Fatalf("a swap during a blow was kept: %+v", got.Character.Weapons[0])
 	}
-	// Out of it: swapped.
-	s.Handle(ann.who, proto.Stance{Fighting: false})
+	// Once it has landed: swapped, with the weapon still out.
+	pass(s, combat.SwordAndShield.Skills[0].Act.HitTime()+0.05)
 	s.Events(ann.who)
 	s.Handle(ann.who, proto.PickPerk{Family: progress.SwordShield, At: 0, Choice: 1})
 	if got := lastProgress(t, s, ann.who); got.Character.Weapons[0].Perks[0] != 1 {

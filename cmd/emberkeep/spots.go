@@ -159,16 +159,7 @@ const spotLift = 0.06
 func drawSpot(s spotLook) {
 	centre := rl.NewVector3(float32(s.at[0]), float32(s.at[1]+spotLift), float32(s.at[2]))
 	r := float32(s.radius)
-	edge, fill := friendGold, friendGold
-	fill.A = 46
-	if s.aimed {
-		fill.A = 28
-	}
-	if s.heal {
-		edge, fill = healSky, healSky
-		// A soft pulse, once a second.
-		fill.A = uint8(40 + 24*(1-math.Cos(2*math.Pi*s.age))/2)
-	}
+	edge, fill := spotColours(s)
 	// The fill: a flat fan of triangles, both ways up.
 	const sides = 48
 	for i := 0; i < sides; i++ {
@@ -188,6 +179,23 @@ func drawSpot(s spotLook) {
 		rl.DrawCube(rl.NewVector3(centre.X, centre.Y+0.01, centre.Z), l*2, 0.02, w*2, edge)
 		rl.DrawCube(rl.NewVector3(centre.X, centre.Y+0.01, centre.Z), w*2, 0.02, l*2, edge)
 	}
+}
+
+// spotColours gives a spot's edge and fill. An aimed preview is always
+// fainter than a placed circle, including a healing circle whose placed
+// fill pulses.
+func spotColours(s spotLook) (edge, fill rl.Color) {
+	edge, fill = friendGold, friendGold
+	fill.A = 46
+	if s.heal {
+		edge, fill = healSky, healSky
+		// A soft pulse, once a second.
+		fill.A = uint8(40 + 24*(1-math.Cos(2*math.Pi*s.age))/2)
+	}
+	if s.aimed {
+		fill.A = 28
+	}
+	return edge, fill
 }
 
 // drawBand draws a piece of a flat ring from in to out between two angles,
