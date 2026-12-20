@@ -173,6 +173,10 @@ var Files = []File{
 		f, err := ReadMarks(path, b)
 		return func() { UseMarks(f) }, err
 	}},
+	{"feel.json", func(path string, b []byte) (func(), error) {
+		f, err := ReadWeaponFeel(path, b)
+		return func() { UseWeaponFeel(f) }, err
+	}},
 	{"carve.json", func(path string, b []byte) (func(), error) {
 		r, err := carve.Read(path, b)
 		return func() { carve.Use(r) }, err
