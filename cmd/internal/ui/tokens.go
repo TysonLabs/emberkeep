@@ -43,6 +43,11 @@ var (
 	CoolShade   = color.RGBA{0x00, 0x00, 0x00, 0xAB} // over what is left of a wait, 67%
 	Unknown     = color.RGBA{0x5A, 0x50, 0x46, 0xFF} // the ? of what the player has not found
 	Cream       = color.RGBA{0xFF, 0xF4, 0xDC, 0xFF} // result words ("Wave clear!", "Up you get!") and a friend's mark over the world
+	// Uncommon is the colour of uncommon gear (#323), always beside the
+	// word "Uncommon": a stand-in until the quality colours are chosen
+	// (docs/ui.md, "Open decisions"). Common gear is Text and ember-forged
+	// gear Gold.
+	Uncommon = color.RGBA{0x8F, 0xB8, 0xDE, 0xFF}
 )
 
 // Size is a size of type.

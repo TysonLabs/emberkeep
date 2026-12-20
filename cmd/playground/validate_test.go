@@ -114,7 +114,7 @@ func TestAPartialFolderIsCheckedAndSaysWhatWasSkipped(t *testing.T) {
 	if len(v.problems) > 0 || v.checked != 3 {
 		t.Fatalf("problems %q, checked %d, want none and 3", v.problems, v.checked)
 	}
-	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/weapons.json", "animation/<creature>/"} {
+	for _, want := range []string{"effects/vfx.json", "blending/blending.json", "movement/fluidity.json", "codex/", "challenges/", "progress/progress.json", "weapons/weapons.json", "gear/gear.json", "animation/<creature>/"} {
 		if !strings.Contains(strings.Join(v.skipped, ","), want) {
 			t.Errorf("skipped %q, want %s in it", v.skipped, want)
 		}
@@ -257,6 +257,25 @@ func TestTheProgressFileIsChecked(t *testing.T) {
 	dir := dataFolder(t, map[string][]byte{"progress/progress.json": bad})
 	v := validate(dir)
 	want := filepath.Join(dir, "progress", "progress.json") + ": perk_levels[3]"
+	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) {
+		t.Errorf("problems %q, want one starting %q", v.problems, want)
+	}
+}
+
+// The gear file (#323) is checked: gild costs that are not five steps
+// name the file and the field.
+func TestTheGearFileIsChecked(t *testing.T) {
+	good := shipped(t, "gear/gear.json")
+	if v := validate(dataFolder(t, map[string][]byte{"gear/gear.json": good})); len(v.problems) > 0 || v.checked != 1 {
+		t.Fatalf("the shipped file: problems %q, checked %d", v.problems, v.checked)
+	}
+	bad := bytes.Replace(good, []byte(`"costs": [1, 3, 9, 27, 81]`), []byte(`"costs": [1, 3, 9, 27, 27]`), 1)
+	if bytes.Equal(bad, good) {
+		t.Fatal("the gild costs are not in the shipped file")
+	}
+	dir := dataFolder(t, map[string][]byte{"gear/gear.json": bad})
+	v := validate(dir)
+	want := filepath.Join(dir, "gear", "gear.json") + ": gild.costs[5]"
 	if len(v.problems) != 1 || !strings.HasPrefix(v.problems[0], want) {
 		t.Errorf("problems %q, want one starting %q", v.problems, want)
 	}

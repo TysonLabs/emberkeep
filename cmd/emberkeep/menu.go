@@ -56,6 +56,7 @@ type gameMenu struct {
 	skills  skillsView
 	goals   goalsView
 	set     settingsView
+	gear    gearView
 	age     float64 // how far the menu has faded in, in seconds: menuFade when whole
 	// closing says the menu has closed and fades out: it is still drawn,
 	// but the keys and the pointer are the game's (see closeGameMenu).
@@ -110,6 +111,8 @@ func (g *game) escape() {
 		g.codexBack()
 	case g.menu.open && g.menu.pane == paneSkills:
 		g.menu.pane = paneProgress
+	case g.menu.open && g.menu.pane == paneGear:
+		g.menu.pane = paneProgress // My Gear opens from Progress
 	case g.menu.open && g.menu.pane == paneProgress:
 		g.menu.pane, g.menu.row = paneHub, rowProgress
 	case g.menu.open && g.menu.pane == paneAchievements:
@@ -126,6 +129,8 @@ func (g *game) escape() {
 		g.sparBack()
 	case g.library.open:
 		g.closeLibrary()
+	case g.at.menu && g.guide.hearth.open:
+		g.closeHearth()
 	case g.at.menu && g.guide.painting != nil:
 		g.leavePainter() // asks first when there are changes
 	case g.at.menu:
@@ -182,7 +187,7 @@ func (g *game) press(k menuKeys) {
 		m.keys = true
 	}
 	switch m.pane {
-	case paneProgress, paneSkills:
+	case paneProgress, paneSkills, paneGear:
 		return // nothing to move over: Esc goes back
 	case paneAchievements, paneChallenges:
 		g.pressGoals(k)
@@ -363,6 +368,9 @@ func (s *scene) drawGameMenu(g *game, name string, w where) {
 		return
 	case paneSkills:
 		s.drawSkills(g)
+		return
+	case paneGear:
+		s.drawGear(g)
 		return
 	case paneAchievements:
 		s.drawAchievements(g)

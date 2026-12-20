@@ -1,0 +1,187 @@
+package server
+
+import (
+	"errors"
+	"math/rand/v2"
+	"time"
+
+	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+// Season 1 gear (#323): each keeper's worn pieces, backpack, materials,
+// ember essence, fragments and embers are kept in player.kit, saved with
+// the world (save.go, form 7), and told to the keeper in a proto.Gear when
+// they join, after each gear request and after loot. The rules are
+// package gear's, read from data/gear/gear.json.
+//
+// The hearth (Craft, UpgradePiece, Forge, BreakDown, Gild) works from
+// anywhere, as the Game Guide that opens it does, outside a fight. Equip
+// is refused in a fight too, and dungeons (#324) add their own rule to
+// mayPick.
+
+// gearTuning gives the gear rules the server plays by.
+func (s *Server) gearTuning() *gear.Tuning {
+	if s.gearRules != nil {
+		return s.gearRules
+	}
+	return gear.Built()
+}
+
+// rand gives where gear's rolls come from.
+func (s *Server) rand() gear.Rand {
+	if s.rolls == nil {
+		now := uint64(time.Now().UnixNano())
+		s.rolls = rand.New(rand.NewPCG(now, now>>1|1))
+	}
+	return s.rolls
+}
+
+// toldGear queues a keeper's gear for them, with what it answers.
+func (p *player) toldGear(act proto.GearAct, piece uint32, why proto.Refusal) {
+	p.out = append(p.out, proto.Gear{Kit: p.kit, Act: act, Piece: piece, Refused: why})
+}
+
+// gearStats gives what a keeper's worn gear gives them now.
+func (s *Server) gearStats(p *player) gear.Stats {
+	return s.gearTuning().Stats(p.kit, p.char.Hand)
+}
+
+// fit works out what a keeper's gear adds to their most health, after a
+// change of gear or of the weapon in hand.
+func (s *Server) fit(p *player) {
+	p.extra = int(s.gearStats(p).Health + 0.5)
+}
+
+// most gives a keeper's most health: playerMost and their gear's health.
+func (p *player) most() int { return playerMost + p.extra }
+
+// refusal gives the Refusal for a gear error.
+func refusal(err error) proto.Refusal {
+	switch {
+	case err == nil:
+		return proto.Kept
+	case errors.Is(err, gear.ErrCost):
+		return proto.NotEnough
+	case errors.Is(err, gear.ErrPackFull):
+		return proto.PackFull
+	}
+	return proto.NotThat
+}
+
+// gearRequest keeps a gear request when it may be kept, and answers it
+// with the keeper's gear either way. Nothing the game says is trusted:
+// the piece must be the keeper's, the slot and line ones that can be
+// made, and the cost theirs to pay; package gear checks each.
+func (s *Server) gearRequest(p *player, r proto.Request) {
+	t, roll := s.gearTuning(), s.rand()
+	var (
+		act  proto.GearAct
+		kit  gear.Kit
+		made gear.Piece
+		id   uint32
+		err  error
+	)
+	switch r := r.(type) {
+	case proto.Equip:
+		act, id = proto.ActEquip, r.Piece
+		kit, err = p.kit.Equip(r.Piece)
+	case proto.Craft:
+		act = proto.ActCraft
+		kit, made, err = p.kit.Craft(t, r.Slot, r.Line, roll)
+		id = made.ID
+	case proto.UpgradePiece:
+		act, id = proto.ActUpgrade, r.Piece
+		kit, _, err = p.kit.Upgrade(t, r.Piece, roll)
+	case proto.Forge:
+		act = proto.ActForge
+		kit, made, err = p.kit.Forge(t, r.Slot, r.Line, roll)
+		id = made.ID
+	case proto.BreakDown:
+		act, id = proto.ActBreakDown, r.Piece
+		kit, _, err = p.kit.BreakDown(t, r.Piece)
+	case proto.Gild:
+		act, id = proto.ActGild, r.Piece
+		kit, _, err = p.kit.Gild(t, r.Piece)
+	default:
+		return
+	}
+	if !s.mayPick(p) {
+		p.toldGear(act, id, proto.NotFighting)
+		return
+	}
+	if err != nil {
+		p.toldGear(act, id, refusal(err))
+		return
+	}
+	if !kit.Equal(p.kit) { // wearing what is worn changes nothing to save
+		s.keepKit(p, kit)
+	}
+	p.toldGear(act, id, proto.Kept)
+}
+
+// keepKit gives a keeper a new kit. A weapon put on is held, so the
+// family in hand follows it; their most health follows their gear.
+func (s *Server) keepKit(p *player, kit gear.Kit) {
+	was := p.kit.Worn[gear.Weapon]
+	p.kit, s.dirty = kit, true
+	if w, ok := kit.WornIn(gear.Weapon); ok && w.ID != was {
+		if f, _ := w.Family(); f != p.char.Hand {
+			p.char.Hand = f
+			s.tell(p, proto.Wielded{Who: p.number, Family: f})
+			p.toldProgress(0, f)
+		}
+	}
+	s.refit(p)
+}
+
+// refit works out a keeper's most health again after a change of gear or
+// of the weapon in hand. Outside a Sparring run a keeper is whole, so they
+// are whole at the new most, and told.
+func (s *Server) refit(p *player) {
+	most := p.most()
+	s.fit(p)
+	if p.most() != most && !s.sparring(p) {
+		p.health = p.most()
+		p.out = append(p.out, p.vitals())
+	}
+}
+
+// holdFamily wears the best weapon of the family in hand from the pack,
+// after a SetWeapon, and tells the keeper their gear when it changed.
+func (s *Server) holdFamily(p *player) {
+	kit := p.kit.HoldFamily(s.gearTuning(), p.char.Hand)
+	if kit.Equal(p.kit) {
+		return
+	}
+	s.keepKit(p, kit)
+	p.toldGear(proto.ActNone, 0, proto.Kept)
+}
+
+// loot gives one keeper the loot of a win of a source, for the weapon in
+// their hands, and tells them what they found and their gear. Loot is
+// personal: a win with several keepers calls it for each. Dungeon enemies,
+// chests and bosses (#324) and the end boss (#325) call it; Sparring does
+// not drop loot.
+func (s *Server) loot(p *player, from gear.Source) gear.Found {
+	kit, found := p.kit.Loot(s.gearTuning(), from, p.char.Hand, s.rand())
+	if found.Empty() {
+		return found
+	}
+	s.keepKit(p, kit)
+	p.out = append(p.out, proto.Found{Found: found})
+	p.toldGear(proto.ActNone, 0, proto.Kept)
+	return found
+}
+
+// armoured gives the harm a keeper takes from a hit, after their armour.
+func (s *Server) armoured(p *player, harm int) int {
+	return gear.Taken(harm, s.gearStats(p).Armour)
+}
+
+// startKit gives the kit of a keeper read from a world saved before gear
+// (form 6 and older): the starting kit, holding the family in hand.
+func (s *Server) startKit(hand progress.Family) gear.Kit {
+	return gear.Start(s.gearTuning(), hand)
+}

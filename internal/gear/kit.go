@@ -1,0 +1,494 @@
+package gear
+
+import (
+	"errors"
+	"maps"
+	"math"
+	"slices"
+
+	"github.com/TysonLabs/emberkeep/internal/progress"
+)
+
+// Piece is one piece of gear a keeper owns.
+type Piece struct {
+	// ID names the piece among the keeper's: never 0, never used again.
+	ID      uint32
+	Slot    Slot
+	Quality Quality
+	Line    Line
+	// The rolled stats, whole numbers: Damage for a weapon (a percent
+	// more harm), Armour and Health for armour, Essence for a charm (a
+	// percent more ember essence from drops).
+	Damage, Armour, Health, Essence int
+	// Gild is how many times it is gilded, 0 to MaxGild. Only an
+	// ember-forged piece is gilded.
+	Gild int
+}
+
+// Family gives the weapon family of a weapon, and false for other pieces.
+func (p Piece) Family() (progress.Family, bool) {
+	if p.Slot != Weapon {
+		return 0, false
+	}
+	return p.Line.Family()
+}
+
+// Kit is everything a keeper owns of gear: the pieces, which of them are
+// worn, and the counts of what is not a piece. The pack is the pieces not
+// worn. A Kit is never changed in place once made: every change gives a
+// new one, so a Kit may be shared.
+type Kit struct {
+	// Pieces are every piece, worn or in the pack, in the order got.
+	Pieces []Piece
+	// Worn is the ID of the piece worn in each slot, 0 for none.
+	Worn [Slots]uint32
+	// Materials are counts by material id; a material with none is left
+	// out.
+	Materials map[string]int
+	Essence   int
+	Fragments int
+	// Embers are the tier embers brought home (#325).
+	Embers int
+	// Next is the ID the next piece gets.
+	Next uint32
+}
+
+// clone gives a copy of k that may be changed.
+func (k Kit) clone() Kit {
+	k.Pieces = slices.Clone(k.Pieces)
+	k.Materials = maps.Clone(k.Materials)
+	if k.Materials == nil {
+		k.Materials = map[string]int{}
+	}
+	return k
+}
+
+// Equal says whether two kits hold the same.
+func (k Kit) Equal(o Kit) bool {
+	if len(k.Materials) != len(o.Materials) {
+		return false
+	}
+	for id, n := range k.Materials {
+		if o.Materials[id] != n {
+			return false
+		}
+	}
+	return slices.Equal(k.Pieces, o.Pieces) && k.Worn == o.Worn && k.Essence == o.Essence &&
+		k.Fragments == o.Fragments && k.Embers == o.Embers && k.Next == o.Next
+}
+
+// Piece gives the piece with an id, and false when the keeper has none.
+func (k Kit) Piece(id uint32) (Piece, bool) {
+	if id == 0 {
+		return Piece{}, false
+	}
+	for _, p := range k.Pieces {
+		if p.ID == id {
+			return p, true
+		}
+	}
+	return Piece{}, false
+}
+
+// IsWorn says whether a piece is worn.
+func (k Kit) IsWorn(id uint32) bool { return id != 0 && slices.Contains(k.Worn[:], id) }
+
+// WornIn gives the piece worn in a slot, and false for none.
+func (k Kit) WornIn(s Slot) (Piece, bool) {
+	if s < 0 || s >= Slots {
+		return Piece{}, false
+	}
+	return k.Piece(k.Worn[s])
+}
+
+// Pack gives the pieces in the backpack: those not worn, in the order got.
+func (k Kit) Pack() []Piece {
+	var out []Piece
+	for _, p := range k.Pieces {
+		if !k.IsWorn(p.ID) {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// packFull says whether the pack has no room for another piece.
+func (k Kit) packFull(t *Tuning) bool { return len(k.Pieces)-k.wornCount() >= t.PackSize }
+
+func (k Kit) wornCount() int {
+	n := 0
+	for _, id := range k.Worn {
+		if id != 0 {
+			n++
+		}
+	}
+	return n
+}
+
+// add gives k a new piece and its id. k must be a clone.
+func (k *Kit) add(p Piece) Piece {
+	if k.Next == 0 {
+		k.Next = 1
+	}
+	p.ID = k.Next
+	k.Next++
+	k.Pieces = append(k.Pieces, p)
+	return p
+}
+
+// Start gives a new keeper's kit: the common cloth set worn, and one
+// common weapon of each of the four families, the one of hand held.
+func Start(t *Tuning, hand progress.Family) Kit {
+	k := Kit{}.clone()
+	for s := Head; s <= Legs; s++ {
+		p := k.add(Piece{Slot: s, Quality: Common, Line: Cloth, Armour: t.Cloth.Armour[0], Health: t.Cloth.Health[0]})
+		k.Worn[s] = p.ID
+	}
+	for f := progress.Family(0); f < progress.Families; f++ {
+		p := k.add(Piece{Slot: Weapon, Quality: Common, Line: LineOf(f), Damage: t.stats[Weapon].Damage[Common][0]})
+		if f == hand {
+			k.Worn[Weapon] = p.ID
+		}
+	}
+	return k
+}
+
+// Stats are what worn gear gives a keeper.
+type Stats struct {
+	// Damage is a percent more harm from the keeper's blows and skills.
+	Damage float64
+	// Armour takes harm down to 100/(100+Armour) of itself.
+	Armour float64
+	// Health adds to the keeper's most health.
+	Health float64
+	// Essence is a percent more ember essence from drops.
+	Essence float64
+}
+
+// Add gives the sum of two Stats.
+func (s Stats) Add(o Stats) Stats {
+	return Stats{s.Damage + o.Damage, s.Armour + o.Armour, s.Health + o.Health, s.Essence + o.Essence}
+}
+
+// Of gives what one piece gives a keeper with a weapon of hand in their
+// hands: its rolls and gild. A weapon gives damage only when it is the
+// one in hand. Armour of another family's line gives OffFamily of its
+// armour and health; cloth and charms belong to no family.
+func (t *Tuning) Of(p Piece, hand progress.Family) Stats {
+	more := 1 + float64(max(0, min(p.Gild, MaxGild)))*t.Gild.Step
+	switch {
+	case p.Slot == Weapon:
+		if f, ok := p.Family(); !ok || f != hand {
+			return Stats{}
+		}
+		return Stats{Damage: float64(p.Damage) * more}
+	case p.Slot.Armour():
+		if OffFamily(p, hand) {
+			more *= t.OffFamily
+		}
+		return Stats{Armour: float64(p.Armour) * more, Health: float64(p.Health) * more}
+	case p.Slot == Charm:
+		return Stats{Essence: float64(p.Essence) * more}
+	}
+	return Stats{}
+}
+
+// OffFamily says whether a piece is armour of another family than the
+// weapon in hand: it fits, but is a bit weaker.
+func OffFamily(p Piece, hand progress.Family) bool {
+	return p.Slot.Armour() && p.Line != Cloth && p.Line != LineOf(hand)
+}
+
+// Stats gives what a kit's worn pieces give a keeper with a weapon of
+// hand in their hands.
+func (t *Tuning) Stats(k Kit, hand progress.Family) Stats {
+	var s Stats
+	for slot := Slot(0); slot < Slots; slot++ {
+		if p, ok := k.WornIn(slot); ok {
+			s = s.Add(t.Of(p, hand))
+		}
+	}
+	return s
+}
+
+// Harm gives harm dealt with a percent more damage, rounded, never below
+// 1 when harm is.
+func Harm(harm int, damage float64) int {
+	if harm <= 0 {
+		return harm
+	}
+	return max(1, int(math.Round(float64(harm)*(1+damage/100))))
+}
+
+// Taken gives the harm a keeper with armour takes from a hit of harm:
+// harm×100/(100+armour), rounded, never below 1 when harm is.
+func Taken(harm int, armour float64) int {
+	if harm <= 0 || armour <= 0 {
+		return harm
+	}
+	return max(1, int(math.Round(float64(harm)*100/(100+armour))))
+}
+
+// Name gives a piece's name on screen: its quality, then its line's word
+// and its slot's noun ("Uncommon Bramble Hood"), or for a weapon its
+// family's name ("Ember-Forged Bow").
+func (t *Tuning) Name(p Piece) string {
+	return t.Qualities[clampQ(p.Quality)].Name + " " + t.Plain(p)
+}
+
+// Plain gives a piece's name without its quality ("Bramble Hood").
+func (t *Tuning) Plain(p Piece) string {
+	if f, ok := p.Family(); ok {
+		return progress.Built().Weapons[f].Name
+	}
+	s, l := p.Slot, p.Line
+	if s < 0 || s >= Slots || l < 0 || l >= Lines {
+		return "?"
+	}
+	return t.LineList[l].Word + " " + t.SlotList[s].Noun
+}
+
+func clampQ(q Quality) Quality { return max(0, min(q, Qualities-1)) }
+
+// Errors a change gives. Each has its words on screen in the game.
+var (
+	ErrNoPiece     = errors.New("gear: no such piece")
+	ErrSlot        = errors.New("gear: no such slot or line")
+	ErrPackFull    = errors.New("gear: the backpack is full")
+	ErrCost        = errors.New("gear: not enough to pay for it")
+	ErrQuality     = errors.New("gear: not a piece of that quality")
+	ErrFullyGilded = errors.New("gear: fully gilded")
+	ErrWorn        = errors.New("gear: the piece is worn")
+)
+
+// Equip wears a piece from the pack in its slot; what was worn there goes
+// to the pack. A weapon goes in the hands: the server changes the family
+// in hand with it.
+func (k Kit) Equip(id uint32) (Kit, error) {
+	p, ok := k.Piece(id)
+	switch {
+	case !ok:
+		return k, ErrNoPiece
+	case k.Worn[p.Slot] == id:
+		return k, nil
+	}
+	n := k.clone()
+	n.Worn[p.Slot] = id
+	return n, nil
+}
+
+// HoldFamily wears the best weapon of a family from the pack: the one of
+// the highest quality, then damage, then gild, the first got of equals.
+// A kit with no weapon of the family is given back as it is.
+func (k Kit) HoldFamily(t *Tuning, f progress.Family) Kit {
+	if w, ok := k.WornIn(Weapon); ok {
+		if wf, _ := w.Family(); wf == f {
+			return k
+		}
+	}
+	best, found := Piece{}, false
+	for _, p := range k.Pieces {
+		if pf, ok := p.Family(); !ok || pf != f {
+			continue
+		}
+		if !found || better(t, p, best, f) {
+			best, found = p, true
+		}
+	}
+	if !found {
+		return k
+	}
+	n, _ := k.Equip(best.ID)
+	return n
+}
+
+func better(t *Tuning, a, b Piece, hand progress.Family) bool {
+	if a.Quality != b.Quality {
+		return a.Quality > b.Quality
+	}
+	return t.Of(a, hand).Damage > t.Of(b, hand).Damage
+}
+
+// craftable says whether a slot and a line may be made at the hearth:
+// any slot, of a family's line (cloth is the start only).
+func craftable(s Slot, l Line) bool {
+	return s >= 0 && s < Slots && l >= Melee && l <= Support
+}
+
+// Payable says whether a kit has enough to pay a cost.
+func (k Kit) Payable(c Cost) bool {
+	if k.Essence < c.Essence {
+		return false
+	}
+	for id, n := range c.Materials {
+		if k.Materials[id] < n {
+			return false
+		}
+	}
+	return true
+}
+
+// pay takes a cost from k, a clone that can pay it.
+func (k *Kit) pay(c Cost) {
+	k.Essence -= c.Essence
+	for id, n := range c.Materials {
+		if k.Materials[id] -= n; k.Materials[id] <= 0 {
+			delete(k.Materials, id)
+		}
+	}
+}
+
+// roll gives a new piece of a slot, quality and line with its stats
+// rolled within the tuning's ranges.
+func (t *Tuning) roll(s Slot, q Quality, l Line, r Rand) Piece {
+	p := Piece{Slot: s, Quality: q, Line: l}
+	st := t.stats[s]
+	in := func(b *ByQuality) int {
+		if b == nil {
+			return 0
+		}
+		return between(r, b[q])
+	}
+	p.Damage, p.Armour, p.Health, p.Essence = in(st.Damage), in(st.Armour), in(st.Health), in(st.Essence)
+	return p
+}
+
+// Rand is where rolls come from: math/rand/v2's *Rand is one.
+type Rand interface {
+	IntN(n int) int
+	Float64() float64
+}
+
+// between gives a whole number in a range, both ends kept.
+func between(r Rand, rr Range) int {
+	if rr[1] <= rr[0] {
+		return rr[0]
+	}
+	return rr[0] + r.IntN(rr[1]-rr[0]+1)
+}
+
+// Craft makes a common piece of a slot and a line, for the common craft
+// cost. It gives the piece made.
+func (k Kit) Craft(t *Tuning, s Slot, l Line, r Rand) (Kit, Piece, error) {
+	switch {
+	case !craftable(s, l):
+		return k, Piece{}, ErrSlot
+	case k.packFull(t):
+		return k, Piece{}, ErrPackFull
+	case !k.Payable(t.Craft.Common):
+		return k, Piece{}, ErrCost
+	}
+	n := k.clone()
+	n.pay(t.Craft.Common)
+	p := n.add(t.roll(s, Common, l, r))
+	return n, p, nil
+}
+
+// Upgrade makes a common piece of a family's line uncommon, for the
+// uncommon craft cost: an upgrade of the same slot and line, rolled
+// again, in its place (worn if it was).
+func (k Kit) Upgrade(t *Tuning, id uint32, r Rand) (Kit, Piece, error) {
+	p, ok := k.Piece(id)
+	switch {
+	case !ok:
+		return k, Piece{}, ErrNoPiece
+	case p.Quality != Common || !craftable(p.Slot, p.Line):
+		return k, Piece{}, ErrQuality
+	case !k.Payable(t.Craft.Uncommon):
+		return k, Piece{}, ErrCost
+	}
+	n := k.clone()
+	n.pay(t.Craft.Uncommon)
+	up := t.roll(p.Slot, Uncommon, p.Line, r)
+	up.ID = id
+	n.Pieces[slices.IndexFunc(n.Pieces, func(q Piece) bool { return q.ID == id })] = up
+	return n, up, nil
+}
+
+// Forge makes an ember-forged piece of a slot and a line from
+// ForgeFragments fragments. Its stats are rolled.
+func (k Kit) Forge(t *Tuning, s Slot, l Line, r Rand) (Kit, Piece, error) {
+	switch {
+	case !craftable(s, l):
+		return k, Piece{}, ErrSlot
+	case k.packFull(t):
+		return k, Piece{}, ErrPackFull
+	case k.Fragments < t.ForgeFragments:
+		return k, Piece{}, ErrCost
+	}
+	n := k.clone()
+	n.Fragments -= t.ForgeFragments
+	p := n.add(t.roll(s, EmberForged, l, r))
+	return n, p, nil
+}
+
+// Broken says what breaking a piece down gave.
+type Broken struct {
+	Essence, Fragments int
+}
+
+// Duplicate says whether a kit has another ember-forged piece of the same
+// slot and line as p.
+func (k Kit) Duplicate(p Piece) bool {
+	if p.Quality != EmberForged {
+		return false
+	}
+	for _, o := range k.Pieces {
+		if o.ID != p.ID && o.Quality == EmberForged && o.Slot == p.Slot && o.Line == p.Line {
+			return true
+		}
+	}
+	return false
+}
+
+// BreakDownGives says what breaking a piece down would give: a second
+// ember-forged piece of the same slot and line gives fragments, any other
+// piece ember essence by its quality.
+func (t *Tuning) BreakDownGives(k Kit, p Piece) Broken {
+	if k.Duplicate(p) {
+		return Broken{Fragments: t.BreakDown.Fragments}
+	}
+	return Broken{Essence: t.BreakDown.Essence[clampQ(p.Quality)]}
+}
+
+// BreakDown breaks a piece in the pack down. A worn piece is not broken
+// down: it is taken off first.
+func (k Kit) BreakDown(t *Tuning, id uint32) (Kit, Broken, error) {
+	p, ok := k.Piece(id)
+	switch {
+	case !ok:
+		return k, Broken{}, ErrNoPiece
+	case k.IsWorn(id):
+		return k, Broken{}, ErrWorn
+	}
+	b := t.BreakDownGives(k, p)
+	n := k.clone()
+	n.Pieces = slices.DeleteFunc(n.Pieces, func(q Piece) bool { return q.ID == id })
+	n.Essence = min(maxCount, n.Essence+b.Essence)
+	n.Fragments = min(maxCount, n.Fragments+b.Fragments)
+	return n, b, nil
+}
+
+// Gild gilds an ember-forged piece one level more, for GildCost essence.
+func (k Kit) Gild(t *Tuning, id uint32) (Kit, Piece, error) {
+	p, ok := k.Piece(id)
+	switch {
+	case !ok:
+		return k, Piece{}, ErrNoPiece
+	case p.Quality != EmberForged:
+		return k, Piece{}, ErrQuality
+	case p.Gild >= MaxGild:
+		return k, Piece{}, ErrFullyGilded
+	case k.Essence < t.GildCost(p.Gild):
+		return k, Piece{}, ErrCost
+	}
+	n := k.clone()
+	n.Essence -= t.GildCost(p.Gild)
+	i := slices.IndexFunc(n.Pieces, func(q Piece) bool { return q.ID == id })
+	n.Pieces[i].Gild++
+	return n, n.Pieces[i], nil
+}
+
+// Giftable says whether a piece may be given to a friend: ember-forged
+// gear stays with the keeper who earned it. Giving is not built yet.
+func Giftable(p Piece) bool { return p.Quality != EmberForged }

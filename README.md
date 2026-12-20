@@ -63,7 +63,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-plot` | Show the border of your land from the start |
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
 | `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, it builds a small tower and a wall, saves them as blueprints 1 and 2, and the picture shows the Game Guide at the workshop, with its blueprint slots |
-| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `skills`, `achievements`, `challenges`, `settings` or `guide` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes, or the Game Guide (add `-demo` to show the HUD) |
+| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `skills`, `gear`, `achievements`, `challenges`, `settings`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth` or `loot` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes (`gear` is My Gear), the Game Guide, a tab of the Hearth, or the loot toasts (add `-demo` to show the HUD) |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-weapon ID` | With `-fight`: hold another starter weapon: `sword_shield`, `bow`, `fire_staff` or `ember_censer`. With `-aim 1` the picture shows its skill's aimed circle |
@@ -386,6 +386,22 @@ change. The game starts in build mode.
   10. At weapon levels 3, 5, 7 and 9 you pick one of two perks, and at
   10 a mastery. Open the menu (Esc), then Progress, then Skills & Perks. You can swap a
   perk any time outside a fight.
+- **Gear.** You wear gear in seven slots: Weapon, Head, Chest, Arms,
+  Hands, Legs and Charm. Each piece is Common, Uncommon or Ember-Forged.
+  You start in a cloth set, with one common weapon of each of the four
+  kinds. A better weapon makes your blows hit harder, armour takes less
+  harm, and health adds to your most health. Armour of another weapon's
+  family still fits, but is a bit weaker. Open the menu (Esc), then
+  Progress, then My Gear, to see what you wear and what is in your
+  Backpack, compare a piece ("Better" or "Weaker") and wear it. Not
+  while fighting.
+- **The Hearth.** Press Tab for the Game Guide, then Your land, then
+  Hearth. Craft a common piece from materials and ember essence, upgrade
+  a common piece to Uncommon, forge an Ember-Forged piece from 10
+  fragments, gild an Ember-Forged piece up to +5, or break gear down.
+  Upgrade Hearth waits for the Spring Ember. Loot (materials, ember
+  essence, pieces and fragments) comes with the dungeons; until then the
+  Hearth has only what you start with.
 - After a shield slam its slot counts down 6 seconds before you can aim it
   again: a dark shade clears round the slot, and the seconds show.
 - While a blow is under way, a gold shape shows what it reaches. It is

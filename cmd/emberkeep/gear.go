@@ -1,0 +1,444 @@
+package main
+
+import (
+	"fmt"
+	"image/color"
+	"math"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+// Season 1 gear on screen (#323): what the server last told of the
+// keeper's gear, the words that answer a gear request, and the loot
+// toasts. The panes are mygear.go (My Gear) and hearth.go (the Hearth).
+// Words are HearthKeeper's copy on #323. See "My Gear" and "Hearth" in
+// docs/ui.md.
+
+const (
+	toastTime     = 3.0  // seconds a loot toast shows
+	toastFade     = 0.4  // seconds it fades out at the end
+	toastsShown   = 5    // the most toasts shown at once; the rest wait
+	toastTop      = 150  // design units from the top of the screen
+	toastTall     = 40   // a toast's height
+	toastRight    = 24   // from the right of the screen
+	bigToastTime  = 3.5  // seconds the Ember-Forged banner shows
+	gearSaidTime  = 2.5  // seconds a hearth or My Gear answer shows
+	fragmentsWide = 10.0 // fragment icons in the Forge tab's row
+)
+
+// gearTold is the keeper's gear as the server last told it, and the
+// words of the last answer to a request, with how long they have shown.
+type gearTold struct {
+	last    proto.Gear
+	said    string
+	saidAge float64
+	// toasts are the loot toasts waiting or showing: the first
+	// toastsShown show. big is the Ember-Forged banner, "" for none.
+	toasts []toast
+	big    string
+	bigAge float64
+}
+
+// toastKind is what a toast shows: its icon.
+type toastKind int
+
+const (
+	toastPiece toastKind = iota
+	toastEssence
+	toastMaterial
+	toastFragment
+	toastEmber
+)
+
+// toast is one line of loot found.
+type toast struct {
+	kind toastKind
+	// words are the toast's words; a piece's are drawn with its quality
+	// word in its colour (piece).
+	words string
+	piece gear.Piece
+	age   float64
+}
+
+// kit gives the keeper's gear as last told.
+func (g *game) kit() gear.Kit { return g.gear.last.Kit }
+
+// learnGear takes the server's Gear: the kit, and the words that answer
+// the request it answers, if any.
+func (g *game) learnGear(e proto.Gear) {
+	old := g.gear.last.Kit
+	g.gear.last = e
+	if e.Act == proto.ActNone {
+		return
+	}
+	if words := gearSaid(gear.Built(), old, e); words != "" {
+		g.gear.said, g.gear.saidAge = words, 0
+	}
+	if e.Refused == proto.Kept {
+		g.guide.hearth.confirm = 0 // a Break Down asked for is done
+	}
+}
+
+// gearSaid gives the words that answer a gear request: what was made or
+// gained, or why it was not kept. old is the kit before.
+func gearSaid(t *gear.Tuning, old gear.Kit, e proto.Gear) string {
+	switch e.Refused {
+	case proto.NotFighting:
+		return "Not while fighting!"
+	case proto.NotDungeon:
+		return "Not inside a dungeon!"
+	case proto.PackFull:
+		return "Your backpack is full!"
+	case proto.NotEnough:
+		if e.Act == proto.ActForge {
+			return needFragments(t, e.Kit.Fragments)
+		}
+		return "Not enough yet."
+	case proto.NotThat:
+		return ""
+	}
+	p, _ := e.Kit.Piece(e.Piece)
+	switch e.Act {
+	case proto.ActCraft, proto.ActUpgrade:
+		return "Made! " + t.Name(p)
+	case proto.ActForge:
+		return "Forged! " + t.Name(p)
+	case proto.ActGild:
+		if p.Gild >= gear.MaxGild {
+			return fmt.Sprintf("Fully gilded! +%d", p.Gild)
+		}
+		return fmt.Sprintf("Gilded! +%d", p.Gild)
+	case proto.ActBreakDown:
+		if n := e.Kit.Fragments - old.Fragments; n > 0 {
+			return fragments(n)
+		}
+		return fmt.Sprintf("+%d Ember Essence", e.Kit.Essence-old.Essence)
+	}
+	return ""
+}
+
+// needFragments gives "Need 4 more fragments", or "" when there are
+// enough.
+func needFragments(t *gear.Tuning, have int) string {
+	switch n := t.ForgeFragments - have; {
+	case n <= 0:
+		return ""
+	case n == 1:
+		return "Need 1 more fragment"
+	default:
+		return fmt.Sprintf("Need %d more fragments", n)
+	}
+}
+
+// fragments gives "+1 Fragment" or "+3 Fragments".
+func fragments(n int) string {
+	if n == 1 {
+		return "+1 Fragment"
+	}
+	return fmt.Sprintf("+%d Fragments", n)
+}
+
+// learnFound takes the server's Found: a toast for each thing found, and
+// the banner for a finished ember-forged piece.
+func (g *game) learnFound(e proto.Found) {
+	ts, big := toastsFor(gear.Built(), e.Found)
+	g.gear.toasts = append(g.gear.toasts, ts...)
+	if big != "" {
+		g.gear.big, g.gear.bigAge = big, 0
+	}
+}
+
+// toastsFor gives the toasts of what a win gave, in the copy's words, and
+// the Ember-Forged banner's words for a finished ember-forged piece.
+func toastsFor(t *gear.Tuning, f gear.Found) (out []toast, big string) {
+	for _, p := range f.Pieces {
+		if p.Quality == gear.EmberForged {
+			big = "Ember-Forged! " + t.Name(p)
+			continue
+		}
+		out = append(out, toast{kind: toastPiece, words: "Found! ", piece: p})
+	}
+	if f.Essence > 0 {
+		out = append(out, toast{kind: toastEssence, words: fmt.Sprintf("+%d Ember Essence", f.Essence)})
+	}
+	for _, m := range t.Materials { // in the data's order, not the map's
+		if n := f.Materials[m.ID]; n > 0 {
+			out = append(out, toast{kind: toastMaterial, words: fmt.Sprintf("+%d %s", n, m.Name)})
+		}
+	}
+	if f.Fragments > 0 {
+		out = append(out, toast{kind: toastFragment, words: fragments(f.Fragments)})
+	}
+	if f.Embers > 0 {
+		out = append(out, toast{kind: toastEmber, words: fmt.Sprintf("+%d Spring Ember", f.Embers)})
+	}
+	return out, big
+}
+
+// pass lets dt seconds pass for the toasts showing and the last answer.
+func (gt *gearTold) pass(dt float64) {
+	if gt.said != "" {
+		if gt.saidAge += dt; gt.saidAge >= gearSaidTime {
+			gt.said = ""
+		}
+	}
+	n := 0
+	keep := gt.toasts[:0]
+	for _, t := range gt.toasts {
+		if n < toastsShown {
+			t.age += dt
+		}
+		n++
+		if t.age < toastTime {
+			keep = append(keep, t)
+		}
+	}
+	gt.toasts = keep
+	if gt.big != "" {
+		if gt.bigAge += dt; gt.bigAge >= bigToastTime {
+			gt.big = ""
+		}
+	}
+}
+
+// qualityInk is the colour of a quality. It is never shown alone: the
+// quality's word is always beside it.
+func qualityInk(q gear.Quality) color.RGBA {
+	switch q {
+	case gear.Uncommon:
+		return ui.Uncommon
+	case gear.EmberForged:
+		return ui.Gold
+	}
+	return ui.Text
+}
+
+// drawNamed draws words, then a piece's quality word in its colour, then
+// the rest of its name, from x, y; it gives the width.
+func (s *scene) drawNamed(x, y float32, words string, t *gear.Tuning, p gear.Piece, size ui.Size, face ui.Face) float32 {
+	k := s.hud
+	q := t.Qualities[max(0, min(p.Quality, gear.Qualities-1))].Name
+	rest := " " + t.Plain(p)
+	k.Label(x, y, words, size, face, ui.Text)
+	w := k.Measure(words, size, face)
+	k.Label(x+w, y, q, size, face, qualityInk(p.Quality))
+	w += k.Measure(q, size, face)
+	k.Label(x+w, y, rest, size, face, ui.Text)
+	return w + k.Measure(rest, size, face)
+}
+
+// namedWidth gives the width drawNamed takes.
+func (s *scene) namedWidth(words string, t *gear.Tuning, p gear.Piece, size ui.Size, face ui.Face) float32 {
+	return s.hud.Measure(words+t.Name(p), size, face)
+}
+
+// drawToasts draws the loot toasts at the right, under each other, and
+// the Ember-Forged banner at the top middle.
+func (s *scene) drawToasts(gt gearTold, still bool) {
+	k := s.hud
+	t := gear.Built()
+	for i, ts := range gt.toasts {
+		if i >= toastsShown {
+			break
+		}
+		alpha := 1.0
+		if !still {
+			alpha = math.Min(1, (toastTime-ts.age)/toastFade)
+		}
+		words := ts.words
+		w := k.Measure(words, ui.Body, ui.Strong)
+		if ts.kind == toastPiece {
+			w = s.namedWidth(words, t, ts.piece, ui.Body, ui.Strong)
+		}
+		wide := 16 + 24 + 12 + w + 16
+		r := ui.Rect{X: k.W() - toastRight - wide, Y: toastTop + float32(i)*(toastTall+8), W: wide, H: toastTall}
+		body, edge := ui.Panel, ui.Border
+		if ts.kind == toastPiece {
+			edge = qualityInk(ts.piece.Quality)
+		}
+		body.A, edge.A = uint8(float64(body.A)*alpha), uint8(255*alpha)
+		k.Box(r, body, edge, ui.BorderWidth)
+		s.drawLootIcon(ts.kind, r.X+16, r.Y+8, 24, alpha)
+		if ts.kind == toastPiece {
+			s.drawNamed(r.X+52, r.Y+(r.H-float32(ui.Body))/2-1, words, t, ts.piece, ui.Body, ui.Strong)
+		} else {
+			ink := ui.Text
+			ink.A = uint8(255 * alpha)
+			k.Label(r.X+52, r.Y+(r.H-float32(ui.Body))/2-1, words, ui.Body, ui.Strong, ink)
+		}
+	}
+	if gt.big == "" {
+		return
+	}
+	alpha := 1.0
+	if !still {
+		alpha = math.Min(1, math.Min(gt.bigAge, bigToastTime-gt.bigAge)/levelBannerFade)
+	}
+	icon := float32(32)
+	wide := 48 + icon + 12 + k.Measure(gt.big, ui.Title, ui.Display)
+	r := ui.Rect{X: (k.W() - wide) / 2, Y: levelBannerTop + levelBannerTall + 80, W: wide, H: levelBannerTall + 8}
+	body, edge, ink := ui.PanelActive, ui.Gold, ui.Gold
+	body.A, edge.A, ink.A = uint8(255*alpha), uint8(255*alpha), uint8(255*alpha)
+	glow := ui.Gold
+	glow.A = uint8(60 * alpha)
+	k.Box(r.Inset(-6), glow, glow, 0) // the gold glow
+	k.Box(r, body, edge, 2)
+	drawSparkle(k.Scale(), r.X+24, r.Y+(r.H-icon)/2, icon, ink)
+	k.Label(r.X+24+icon+12, r.Y+(r.H-float32(ui.Title))/2, gt.big, ui.Title, ui.Display, ink)
+}
+
+// drawLootIcon draws a toast's picture, side across, at x, y.
+func (s *scene) drawLootIcon(kind toastKind, x, y, side float32, alpha float64) {
+	k := s.hud
+	gold, cream := ui.Gold, ui.Cream
+	gold.A, cream.A = uint8(255*alpha), uint8(255*alpha)
+	switch kind {
+	case toastPiece:
+		drawSparkle(k.Scale(), x, y, side, gold)
+	case toastEssence:
+		drawEssence(k.Scale(), x, y, side, gold)
+	case toastMaterial:
+		drawMaterial(k.Scale(), x, y, side, cream)
+	case toastFragment:
+		drawFragment(k.Scale(), x, y, side, gold)
+	case toastEmber:
+		drawEssence(k.Scale(), x, y, side, cream)
+	}
+}
+
+// drawEssence draws a drop of ember essence: a round flame, in design
+// units.
+func drawEssence(scale, x, y, d float32, c color.RGBA) {
+	cx := (x + d/2) * scale
+	rl.DrawCircleV(rl.NewVector2(cx, (y+d*0.64)*scale), d*0.3*scale, c)
+	a, b, tip := rl.NewVector2((x+d*0.2)*scale, (y+d*0.6)*scale), rl.NewVector2((x+d*0.8)*scale, (y+d*0.6)*scale), rl.NewVector2(cx, (y+d*0.04)*scale)
+	rl.DrawTriangle(tip, a, b, c)
+	rl.DrawTriangle(tip, b, a, c)
+	core := ui.Panel
+	core.A = c.A
+	rl.DrawCircleV(rl.NewVector2(cx, (y+d*0.68)*scale), d*0.11*scale, core)
+}
+
+// drawFragment draws a fragment: a shard, a tall diamond, in design
+// units. Hollow, it is a fragment still to collect.
+func drawFragment(scale, x, y, d float32, c color.RGBA) {
+	p := func(fx, fy float32) rl.Vector2 { return rl.NewVector2((x+fx*d)*scale, (y+fy*d)*scale) }
+	top, right, bottom, left := p(0.5, 0), p(0.82, 0.45), p(0.5, 1), p(0.18, 0.45)
+	rl.DrawTriangle(top, left, right, c)
+	rl.DrawTriangle(top, right, left, c)
+	rl.DrawTriangle(bottom, right, left, c)
+	rl.DrawTriangle(bottom, left, right, c)
+}
+
+// drawFragmentHole draws a fragment's outline: one still to collect.
+func drawFragmentHole(scale, x, y, d float32, c color.RGBA) {
+	p := func(fx, fy float32) rl.Vector2 { return rl.NewVector2((x+fx*d)*scale, (y+fy*d)*scale) }
+	pts := []rl.Vector2{p(0.5, 0), p(0.82, 0.45), p(0.5, 1), p(0.18, 0.45), p(0.5, 0)}
+	for i := 0; i+1 < len(pts); i++ {
+		rl.DrawLineEx(pts[i], pts[i+1], 1.5*scale, c)
+	}
+}
+
+// drawMaterial draws a material: a bundle of fibre, in design units.
+func drawMaterial(scale, x, y, d float32, c color.RGBA) {
+	for i := range 3 {
+		fx := 0.3 + 0.2*float32(i)
+		rl.DrawLineEx(rl.NewVector2((x+fx*d)*scale, (y+0.1*d)*scale), rl.NewVector2((x+(fx-0.1)*d)*scale, (y+0.9*d)*scale), d*0.12*scale, c)
+	}
+	band := ui.Gold
+	band.A = c.A
+	rl.DrawRectangleRec(rl.NewRectangle((x+0.15*d)*scale, (y+0.46*d)*scale, 0.7*d*scale, 0.12*d*scale), band)
+}
+
+// drawSlotIcon draws the picture of a slot inside r: a weapon, a hood, a
+// vest, sleeves, gloves, boots for the legs (the copy's choice) and a
+// charm's ring.
+func (s *scene) drawSlotIcon(slot gear.Slot, r ui.Rect, piece gear.Piece, c color.RGBA) {
+	k := s.hud
+	sc := k.Scale()
+	p := func(fx, fy float32) rl.Vector2 { return rl.NewVector2((r.X+fx*r.W)*sc, (r.Y+fy*r.H)*sc) }
+	box := func(fx, fy, fw, fh float32) {
+		rl.DrawRectangleRounded(rl.NewRectangle((r.X+fx*r.W)*sc, (r.Y+fy*r.H)*sc, fw*r.W*sc, fh*r.H*sc), 0.35, 6, c)
+	}
+	switch slot {
+	case gear.Weapon:
+		f, _ := piece.Family()
+		k.Icon(r.X+r.W*0.15, r.Y+r.H*0.15, r.W*0.7, weaponIcon(f), c)
+	case gear.Head:
+		rl.DrawCircleV(p(0.5, 0.55), 0.3*r.W*sc, c)
+		rl.DrawTriangle(p(0.5, 0.12), p(0.2, 0.5), p(0.8, 0.5), c)
+		face := ui.PanelRaised
+		rl.DrawCircleV(p(0.5, 0.62), 0.15*r.W*sc, face)
+	case gear.Chest:
+		rl.DrawTriangle(p(0.25, 0.2), p(0.2, 0.85), p(0.8, 0.85), c)
+		rl.DrawTriangle(p(0.25, 0.2), p(0.8, 0.85), p(0.75, 0.2), c)
+		rl.DrawTriangle(p(0.4, 0.2), p(0.5, 0.38), p(0.6, 0.2), ui.PanelRaised)
+	case gear.Arms:
+		box(0.15, 0.2, 0.22, 0.62)
+		box(0.63, 0.2, 0.22, 0.62)
+	case gear.Hands:
+		box(0.28, 0.35, 0.44, 0.45)
+		box(0.12, 0.42, 0.18, 0.22)
+		box(0.28, 0.18, 0.12, 0.25)
+		box(0.43, 0.14, 0.12, 0.28)
+		box(0.58, 0.18, 0.12, 0.25)
+	case gear.Legs:
+		box(0.2, 0.15, 0.2, 0.6)
+		box(0.2, 0.62, 0.32, 0.18)
+		box(0.58, 0.15, 0.2, 0.6)
+		box(0.58, 0.62, 0.32, 0.18)
+	case gear.Charm:
+		rl.DrawRing(p(0.5, 0.58), 0.18*r.W*sc, 0.28*r.W*sc, 0, 360, 24, c)
+		drawFragment(sc, r.X+r.W*0.38, r.Y+r.H*0.08, r.W*0.24, c)
+	}
+}
+
+// drawGild draws a piece's gild steps, +1 to +5: a little more gold
+// each, from x, y; it gives the width. Nothing for a piece not gilded.
+func (s *scene) drawGild(x, y float32, gilded int) float32 {
+	if gilded <= 0 {
+		return 0
+	}
+	k := s.hud
+	words := fmt.Sprintf("+%d", gilded)
+	ink := ui.Gold
+	for range gilded {
+		ink = shinier(ink)
+	}
+	k.Label(x, y, words, ui.Small, ui.Strong, ink)
+	return k.Measure(words, ui.Small, ui.Strong)
+}
+
+// shinier moves a colour a step toward cream: more gold shine.
+func shinier(c color.RGBA) color.RGBA {
+	mix := func(a, b uint8) uint8 { return uint8((int(a)*4 + int(b)) / 5) }
+	return color.RGBA{mix(c.R, ui.Cream.R), mix(c.G, ui.Cream.G), mix(c.B, ui.Cream.B), c.A}
+}
+
+// sampleKit is a keeper's gear part way through Season 1, for pictures of
+// My Gear, the Hearth and the toasts: the starting kit and a few crafted
+// and found pieces, materials, essence and 6 fragments.
+func sampleKit() gear.Kit {
+	t := gear.Built()
+	k := gear.Start(t, sampleKeeper().Hand)
+	add := func(p gear.Piece) uint32 {
+		p.ID = k.Next
+		k.Next++
+		k.Pieces = append(k.Pieces, p)
+		return p.ID
+	}
+	k.Worn[gear.Head] = add(gear.Piece{Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Ranged, Armour: 5, Health: 3})
+	k.Worn[gear.Chest] = add(gear.Piece{Slot: gear.Chest, Quality: gear.Common, Line: gear.Ranged, Armour: 4, Health: 5})
+	add(gear.Piece{Slot: gear.Chest, Quality: gear.Uncommon, Line: gear.Melee, Armour: 11, Health: 9})
+	add(gear.Piece{Slot: gear.Legs, Quality: gear.Common, Line: gear.Ranged, Armour: 3, Health: 2})
+	k.Worn[gear.Charm] = add(gear.Piece{Slot: gear.Charm, Quality: gear.Common, Line: gear.Support, Essence: 5})
+	add(gear.Piece{Slot: gear.Hands, Quality: gear.EmberForged, Line: gear.Ranged, Armour: 7, Health: 4, Gild: 2})
+	add(gear.Piece{Slot: gear.Weapon, Quality: gear.Uncommon, Line: gear.Ranged, Damage: 12})
+	k.Materials = map[string]int{"root_fibre": 7, "bright_sap": 3}
+	k.Essence, k.Fragments, k.Embers = 46, 6, 0
+	return k
+}

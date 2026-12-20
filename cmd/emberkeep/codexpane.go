@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/workshop"
 )
@@ -21,6 +22,7 @@ const (
 	paneChallenges
 	paneSettings
 	paneSkills
+	paneGear
 )
 
 // Where the keys are in the Codex.
@@ -211,6 +213,22 @@ func showMenu(g *game, what string) {
 		g.toggleGuide() // the Game Guide, at the entry for where the player is
 		return
 	}
+	if tab, ok := hearthPictures[what]; ok {
+		showHearth(g, tab, what)
+		return
+	}
+	if what == "loot" {
+		// The toasts of a chest's piece, a boss's essence and sap, a
+		// fragment, and the banner of a rare ember-forged piece.
+		f := gear.Found{Essence: 5, Fragments: 1, Materials: map[string]int{"root_fibre": 2},
+			Pieces: []gear.Piece{
+				{ID: 20, Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Ranged, Armour: 5, Health: 3},
+				{ID: 21, Slot: gear.Weapon, Quality: gear.EmberForged, Line: gear.Ranged, Damage: 27},
+			}}
+		g.gear.toasts, g.gear.big = toastsFor(gear.Built(), f)
+		g.gear.bigAge = 1 // faded in
+		return
+	}
 	if what == "myblockspage" || what == "painter" {
 		// The Guide at My Blocks, with demoMyBlocks's blocks; the painter
 		// open on the third, its bricks, with the line tool held.
@@ -297,6 +315,20 @@ func showMenu(g *game, what string) {
 		g.wield(g.progress.Character.Hand)
 		g.choose(rowProgress)
 		g.openSkills()
+	case "gear":
+		// My Gear with a piece of another family chosen: "Fits, but a bit
+		// weaker." and the compare beside the worn chest.
+		g.progress.Character = sampleKeeper()
+		g.wield(g.progress.Character.Hand)
+		g.gear.last = proto.Gear{Kit: sampleKit()}
+		g.choose(rowProgress)
+		g.openGear()
+		g.menu.gear.group = packArmour
+		for _, p := range g.kit().Pack() {
+			if p.Slot == gear.Chest {
+				g.menu.gear.sel = p.ID
+			}
+		}
 	case "achievements":
 		g.stats = stats{walked: 140, placed: 37, hits: 50, visits: 1, backs: 1} // a picture with both kinds of card
 		g.choose(rowAchievements)
@@ -322,5 +354,45 @@ func showMenu(g *game, what string) {
 		case "search":
 			v.text, v.on = "sword", onSearch
 		}
+	}
+}
+
+// hearthPictures are the -menu names of the Hearth's tabs.
+var hearthPictures = map[string]hearthTab{
+	"hearth":        tabCraft,
+	"forge":         tabForge,
+	"gild":          tabGild,
+	"breakdown":     tabBreak,
+	"upgradehearth": tabUpgrade,
+}
+
+// showHearth opens the Hearth at a tab, with sampleKit's gear, for a
+// picture: Craft with a common piece chosen to upgrade, Gild on the
+// gilded ember-forged gloves, Break Down asking about a spare chest.
+func showHearth(g *game, tab hearthTab, what string) {
+	g.progress.Character = sampleKeeper()
+	g.wield(g.progress.Character.Hand)
+	g.gear.last = proto.Gear{Kit: sampleKit()}
+	g.toggleGuide()
+	g.guide.entry = guideLand
+	g.openHearth()
+	v := &g.guide.hearth
+	v.tab = tab
+	for _, p := range g.kit().Pieces {
+		switch {
+		case tab == tabCraft && p.Slot == gear.Legs && p.Quality == gear.Common && p.Line != gear.Cloth,
+			tab == tabGild && p.Quality == gear.EmberForged,
+			tab == tabBreak && p.Slot == gear.Chest && !g.kit().IsWorn(p.ID):
+			v.sel = p.ID
+		}
+	}
+	if tab == tabBreak {
+		v.confirm = v.sel
+	}
+	if tab == tabCraft {
+		v.page = 1 // the common leggings are on the second page
+	}
+	if what == "gild" {
+		g.gear.said = "Gilded! +2"
 	}
 }

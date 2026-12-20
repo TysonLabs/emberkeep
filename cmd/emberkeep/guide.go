@@ -80,6 +80,9 @@ type guide struct {
 	// painting is the block painter, open on the My Blocks page
 	// (painter.go); nil when closed.
 	painting *painter
+	// hearth is the Hearth station, open from the "Your land" page
+	// (hearth.go, #323).
+	hearth hearthView
 }
 
 // toggleGuide opens the Guide, at the entry for where the player is, or
@@ -177,6 +180,10 @@ func (s *scene) drawGuide(g *game) {
 		s.drawPainter(g, p)
 		return
 	}
+	if g.guide.hearth.open {
+		s.drawHearth(g, p)
+		return
+	}
 	k.Label(p.X+codexEdge, p.Y+22, "GAME GUIDE", ui.Title, ui.Display, ui.Gold)
 	if k.Choice(ui.Rect{X: p.X + p.W - codexEdge - 96, Y: p.Y + 22, W: 96, H: 36}, "Close", ui.Quiet, false) {
 		g.closeMenu()
@@ -255,6 +262,12 @@ func (s *scene) drawGuide(g *game) {
 		s.drawWeapons(g, x, y, wide)
 	case e == guideMyBlocks:
 		s.drawMyBlocks(g, x, y, wide)
+	case e == guideLand:
+		// The Hearth: craft, forge, gild and break gear down (#323).
+		if k.Button(ui.Rect{X: x, Y: y, W: min(wide, 360), H: ui.ButtonHeight}, "Hearth", ui.Primary, true) {
+			g.openHearth()
+		}
+		k.Label(x, y+ui.ButtonHeight+8, "Make and change your gear.", ui.Small, ui.Plain, ui.TextDim)
 	case e == guideDungeons, e == guideCreatures:
 		k.Label(x, y, "Coming later.", ui.Small, ui.Strong, ui.TextDim)
 	}

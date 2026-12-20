@@ -143,6 +143,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	}
 	_, mastered := p.char.Mastered(s.tuning(), w.Kind)
 	skill = combat.Perked(w, skill, r.Skill, r.Combo, s.bonus(p, w.Kind), mastered) // #322
+	skill = combat.Stronger(skill, s.gearStats(p).Damage)                           // #323
 	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed}
 	if skill.Spot != nil {
 		// A placed skill lands where it was put, held to its range.

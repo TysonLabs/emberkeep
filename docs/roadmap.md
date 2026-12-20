@@ -37,7 +37,7 @@ look of the launcher are a third track, which can run beside either: see
 | 4 | The world as hexagons, in one program: the heart, a player's hexagon, roads and the fogged ring | Done |
 | 5 | Saving the world to disk | Done on a server: see step 4 of the server split. A world of your own, played alone, is not saved |
 | 6 | Entities: a simple monster that chases and can be hit | Not started |
-| 7 | Characters: health, stats, inventory, and gear, stored in a database | Not started |
+| 7 | Characters: health, stats, inventory, and gear, stored in a database | Started for Season 1: each keeper's gear, backpack, materials, ember essence and fragments are saved with the world (#323), not in a database. Nothing drops loot until the dungeons (#324) |
 | 8 | A generated dungeon instance with a boss and a loot chest | Not started |
 | 9 | Seasons and weather | Not started |
 | 10 | Weapons with their own skills and levels, and quests | Started for Season 1 (#327): keeper and weapon levels 1 to 10, XP, perks and the mastery are kept on the server (#322); the screens for them and the other three weapon families are next |
@@ -78,7 +78,7 @@ full list of work packages are in
 | G1 | The action bar, drawn with the kit | Built: a build bar and a fighting bar |
 | G2 | The HUD: the player's health, the dodge, the debug text behind F3, and the small map at the top right (#165) | Built. The old text is still plain text, hidden until F3 |
 | G3, G6 | The full-screen map and a small Settings, drawn with the kit | Not started. The small map at the top right is built (G2) |
-| G4, G5, G7, G8 | Inventory, character pane, skills menu, cooldowns | Not started. Each waits for the part of the game it shows |
+| G4, G5, G7, G8 | Inventory, character pane, skills menu, cooldowns | Started: My Gear (the seven slots and the Backpack) and the Hearth (#323), and Skills & Perks (#322), are built. Waits (cooldowns) show on the fighting bar |
 
 ## Asked for, not built
 

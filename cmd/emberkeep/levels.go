@@ -245,6 +245,12 @@ func (s *scene) drawKeeperLevels(g *game, x, y, wide float32) float32 {
 	if k.Button(ui.Rect{X: x + wide - bw, Y: y - 4, W: bw, H: 30}, words, ui.Quiet, true) {
 		g.openSkills()
 	}
+	// My Gear (#323) opens from here too: the game menu has no room for
+	// another row.
+	gw := k.Measure("My Gear", ui.Body, ui.Strong) + 40
+	if k.Button(ui.Rect{X: x + wide - bw - 12 - gw, Y: y - 4, W: gw, H: 30}, "My Gear", ui.Quiet, true) {
+		g.openGear()
+	}
 	y += 36
 	// Side by side: the weapon in hand is named in the facts above.
 	half := (wide - 24) / 2

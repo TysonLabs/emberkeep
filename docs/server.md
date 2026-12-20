@@ -57,7 +57,9 @@ mastery, and tells them when they join, after a pick and after each gain.
 It also adds the starter weapon families (#321): `SetWeapon` and
 `Wielded`, the weapon on `Player`, `Family` and `Point` on `Blow`, `Point`
 on `Strike`, and `Shot`, `ShotEnded`, `Spot` and `Mended` for arrows and
-bolts, placed circles and healing.
+bolts, placed circles and healing. And it adds each keeper's gear (#323):
+`Gear` and `Found` from the server, and `Equip`, `Craft`,
+`UpgradePiece`, `Forge`, `BreakDown` and `Gild` from the game.
 Protocol 11 added `SetBar` and `Bar` (#311): the server
 keeps each player's 8-slot build bar and tells it when they join.
 Protocol 10 added `DeleteBlueprint`: an empty workshop no
@@ -183,9 +185,12 @@ The world is one file, `world.emberkeep`, in the server's folder.
 - It holds each player's blueprints, with their names, what each player
   has built in their workshop, and each player's own painted blocks (My
   Blocks), each player's build bar, and each keeper's Season 1 progress:
-  keeper and weapon levels, XP, perks and mastery (#322). The file is
-  form 6. This server reads forms 1 to 6. A world saved before form 6
-  loads with every keeper at level 1. An older server cannot read a newer form, so do
+  keeper and weapon levels, XP, perks and mastery (#322), and each
+  keeper's gear: what they wear, their backpack, materials, ember
+  essence, fragments and embers (#323). The file is form 7. This server
+  reads forms 1 to 7. A world saved before form 6 loads with every keeper
+  at level 1, and one saved before form 7 with every keeper in the
+  starting gear. An older server cannot read a newer form, so do
   not go back to one with a world that was saved by this version.
 - **To back up:** copy `world.emberkeep` anywhere, at any time.
 - **To go back:** stop the server, put a copy in place of

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -66,6 +67,17 @@ func messages() []any {
 		proto.ShotEnded{ID: 41, Pos: [3]float64{7, 40.5, 10}},
 		proto.Spot{ID: 42, Who: 1, Family: progress.EmberCenser, Skill: 1, At: [3]float64{5, 30, 5}, Radius: 3, From: 2, Until: 7, Heal: true},
 		proto.Mended{Who: 2, By: 1, Heal: 4, Health: 88},
+		proto.Equip{Piece: 7},
+		proto.Craft{Slot: gear.Head, Line: gear.Ranged},
+		proto.UpgradePiece{Piece: math.MaxUint32},
+		proto.Forge{Slot: gear.Charm, Line: gear.Support},
+		proto.BreakDown{Piece: 3},
+		proto.Gild{Piece: 12},
+		proto.Gear{Kit: geared(), Act: proto.ActGild, Piece: 10, Refused: proto.NotEnough},
+		proto.Gear{Kit: gear.Start(gear.Built(), progress.Bow)},
+		proto.Found{Found: gear.Found{Essence: 5, Materials: map[string]int{"root_fibre": 2}, Fragments: 1, Embers: 1,
+			Pieces: []gear.Piece{{ID: 9, Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Ranged, Armour: 5, Health: 3}}}},
+		proto.Found{Found: gear.Found{Essence: 1}},
 		proto.ReplaceBox{Lo: [3]int{32, 32, 32}, Hi: [3]int{40, 40, 40}, From: world.Brick, To: world.CustomBase + 5},
 		proto.MyBlock{Who: 3, Slot: 7, Block: myblock.Block{Name: "Stripes", Size: myblock.Small, Same: true, Finish: myblock.Speckled, Pixels: bytes.Repeat([]byte{myblock.Red, myblock.White}, 128)}},
 		proto.MyBlock{Who: 3, Slot: 8},
@@ -300,6 +312,18 @@ func FuzzParse(f *testing.F) {
 			t.Fatalf("%#v does not come back the same", m)
 		}
 	})
+}
+
+// geared is a keeper's kit with materials, essence and a gilded
+// ember-forged piece worn.
+func geared() gear.Kit {
+	k := gear.Start(gear.Built(), progress.FireStaff)
+	k.Essence, k.Fragments, k.Embers = 12, 3, 1
+	k.Materials["bright_sap"], k.Materials["root_fibre"] = 2, 9
+	k.Pieces = append(k.Pieces, gear.Piece{ID: k.Next, Slot: gear.Chest, Quality: gear.EmberForged, Line: gear.Magic, Armour: 16, Health: 15, Gild: 2})
+	k.Worn[gear.Chest] = k.Next
+	k.Next++
+	return k
 }
 
 // grown is a keeper part of the way through Season 1, with picks.

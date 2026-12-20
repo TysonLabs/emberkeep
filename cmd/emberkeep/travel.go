@@ -75,6 +75,7 @@ func (g *game) closeMenu() {
 	g.shop.name.Stop()
 	g.myPage.asking = false
 	g.closePainter()
+	g.closeHearth()
 	g.settle()
 }
 

@@ -73,13 +73,16 @@ change here, in one place.
 | `well` | `#1A1512` | The empty part of a bar |
 | `trail` | `#F5E8C1` | The part of a health bar just lost, before it eases out |
 | `white` | `#FFFFFF` | The harm of a blow, over the world |
+| `uncommon` | `#8FB8DE` | Uncommon gear (#323), always beside the word "Uncommon". A stand-in until the quality colours are chosen (Open decisions 5): common gear uses `text` and ember-forged gear `gold` |
 | `cream` | `#FFF4DC` | Result words in Sparring ("Wave clear!", "Up you get!"), and the heart and name over a friend who is down, always with a `ground` outline over the world |
 | `scrim` | black at 45% | Drawn over the world behind a full-screen menu |
 
 - Accents are warm gold or copper. Reds and earth tones are for damage,
   health and important states.
 - Quality colours for gear (common, uncommon, ember-forged) are not chosen:
-  see "Open decisions".
+  see "Open decisions". Until they are, the game uses `text`, `uncommon`
+  and `gold`, always beside the quality's word. Orange and red stay for
+  enemy danger, never for gear.
 - Colour is never the only signal. A state also has a shape, an icon or a
   word, so the colour-blind modes in Settings need no redesign.
 
@@ -1362,7 +1365,8 @@ Built from issue #90. Code: `cmd/emberkeep/progress.go` (the pane) and
   quiet button at the right of the KEEPER heading, "Skills & Perks" (with
   "· Pick one!" while a perk of the weapon in hand waits), opens that
   pane. It is not a row of the game menu: an eighth row would shrink
-  every row below 56 at 720 tall.
+  every row below 56 at 720 tall. Beside it, "My Gear" opens the My Gear
+  pane (#323), for the same reason.
 - **Not built:** saving the stats per player (they last one game), and the
   later rows: tier, ember essence, dungeons finished.
 
@@ -1396,6 +1400,111 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   keeper.
 - **Not built:** the "Coming soon!" skill slots for the level 2, 4, 6
   and 8 skills, which are not made yet.
+
+### My Gear
+
+Built from issue #323, with HearthKeeper's copy. Code:
+`cmd/emberkeep/mygear.go`, and `gear.go` for what is shared with the
+Hearth and the toasts.
+
+- A pane of the game menu, opened from "My Gear" on the Progress pane;
+  Back and Esc return to Progress. The same frame as Progress, titled
+  MY GEAR. It fits a 1024 by 600 window.
+- **The paper doll** (left, 268 wide): a plain figure, with the seven
+  slots round it: Head, Chest, Arms and Legs at the left; Weapon, Hands
+  and Charm at the right. A slot is a 56 tile with its picture (a hood, a
+  vest, sleeves, gloves, boots for Legs, a ring for Charm, the weapon's
+  menu icon). Under it are the slot's name and the quality word of what is
+  worn, in the quality's colour ("Empty" in `textDim`). The tile's edge
+  is the quality's colour, and "+n" shows a gilded piece. A click shows
+  the piece at the right.
+- **Backpack** (middle, 300 wide), with "9 / 40" (pieces in the pack and
+  the pack size) at the right: six tabs, three a row: Weapons, Armour,
+  Materials, Ember Essence, Fragments, Embers. The open one is filled
+  gold. Weapons and Armour (charms are in Armour) list the pack's pieces,
+  a row each: the slot's picture in the quality's colour, the quality
+  word in its colour, then the name ("Uncommon Bramble Hood"), and "+n"
+  when gilded, a page at a time with ‹ and ›. Materials lists each
+  material and its count. Ember Essence shows the count; Fragments the
+  row of 10 fragment icons and "Fragments 6 / 10"; Embers "Spring Ember
+  n". An empty list says "Nothing here yet."
+- **The piece chosen** (right): its quality word in its colour, its name,
+  its slot, and a tile for each stat (Damage "+12%", Armour, Health
+  "+3", or a charm's Ember Essence "+5%"). Each tile says "Better" with
+  a green up arrow, or "Weaker" with a plain down arrow, against the
+  piece worn in that slot; the word is always there. Armour of another
+  family than the weapon in hand says "Fits, but a bit weaker." A weapon
+  is compared as it would be held. Under them: "Wear it" (armour, a
+  charm) or "Hold it" (a weapon), Primary; a worn piece says "Worn" or
+  "In your hands" instead. Hold it changes the weapon in hand, as Pick a
+  weapon does. The server's refusal shows under the button: "Not while
+  fighting!" (and "Not inside a dungeon!" once dungeons exist).
+- With nothing chosen it says "Pick a piece to see it."
+- `-screenshot … -menu gear` takes a picture with a sample keeper and
+  kit, a spare Oakbark Vest chosen.
+- **Not built:** armour on the body (#195), giving gear to a friend, and
+  traits on pieces.
+
+### Hearth
+
+Built from issue #323, with HearthKeeper's copy. Code:
+`cmd/emberkeep/hearth.go`.
+
+- The Hearth station fills the Game Guide's panel, as the painter does.
+  It opens from "Hearth" (Primary) on the Guide's "Your land" page, with
+  "Make and change your gear." under it, so it works from anywhere, as
+  the Guide's ways do. "‹ Back" or Esc goes back to the Guide's page. The
+  server refuses its requests during a fight.
+- The header has HEARTH; under the rule, five tabs, each a picture and a
+  name: [anvil] Craft, [fragments] Forge, [gold star] Gild, [arrows]
+  Break Down, [ember] Upgrade Hearth. The open one has a gold edge. The
+  last answer shows at the bottom left in `cream` for 2.5 s: "Made!
+  Common Bramble Hood", "Forged! …", "Gilded! +2", "Fully gilded! +5",
+  "+3 Fragments", "+8 Ember Essence", "Need 4 more fragments", "Not
+  while fighting!", "Your backpack is full!" or "Not enough yet.".
+- **Craft:** at the left, "Make a piece": the slot (Weapon, Head, Chest,
+  Arms, Hands, Legs, Charm) and the family (Melee, Ranged, Magic,
+  Support), each chosen one gold; the piece's name with its quality; the
+  cost ("4 Root Fibre · 5 Ember Essence") and "You have …"; "Make it!"
+  (Primary). At the right, "Upgrade to Uncommon": "Pick a common piece to
+  upgrade.", the common pieces (not the cloth), the cost, and "Upgrade to
+  Uncommon". A button that cannot be paid for is dim.
+- **Forge:** [fragments] "Collect fragments to forge Ember-Forged gear!",
+  the row of 10 fragment icons (filled gold, or an outline for one still
+  to collect) and "Fragments 6 / 10"; with enough, [glow] "Ready to
+  forge!". The slot and family, the piece's name, "Forge it!", and "Need
+  4 more fragments" while short.
+- **Gild:** [gold star] "Add gold to your Ember-Forged gear to make it
+  stronger and shinier!", the ember-forged pieces, and for the one
+  chosen five stars, +1 to +5, filled and a little lighter gold each
+  step, the cost and "Gild it!". At +5 it says "Fully gilded! +5". With
+  no ember-forged piece: "Only Ember-Forged gear can be gilded."
+- **Break Down:** the Backpack's pieces, and for the one chosen what it
+  gives ("Gives +3 Fragments" for a second ember-forged piece of a slot
+  and family, else "Gives +8 Ember Essence") and "Break Down"
+  (Destructive), which asks "Break it down?" with Yes and No. A worn
+  piece is not in the list.
+- **Upgrade Hearth:** an ember, "Bring the Spring Ember home!" and a dim
+  "Upgrade Hearth" until the Spring Ember exists (#325).
+- `-screenshot … -menu hearth` (or `forge`, `gild`, `breakdown`,
+  `upgradehearth`) takes a picture of a tab with the sample kit.
+
+### Loot toasts
+
+Built from issue #323. Code: `cmd/emberkeep/gear.go`.
+
+- What a win gives a keeper (the server's Found) shows as toasts at the
+  right, from 150 down, 40 high, up to five at once, each for 3 s and
+  fading out at the end: [sparkle] "Found! Uncommon Bramble Hood" (the
+  quality word in its colour, the edge too), [ember essence] "+5 Ember
+  Essence", [fibre] "+2 Root Fibre", [fragment] "+1 Fragment", [ember]
+  "+1 Spring Ember".
+- A finished ember-forged piece is the big moment: a gold banner with a
+  gold glow under the level banners' place, "Ember-Forged! Ember-Forged
+  Bow", for 3.5 s.
+- With Reduced motion they do not fade. `-screenshot … -menu loot
+  -demo` takes a picture.
+- Nothing drops loot yet: dungeons (#324) and the end boss (#325) will.
 
 ### Achievements
 
@@ -1484,9 +1593,12 @@ and `travel.go`.
   Support). The one in hand is marked; choosing another asks the server
   (SetWeapon), and the server's Progress puts it in hand. During a
   Sparring run it says "Not while fighting!" (the Guide does not open
-  then). It moves to the Character pane with the gear (#323). A tenth
+  then). My Gear's "Hold it" changes the weapon too (#323); changing
+  here holds the best weapon of that family in the pack. A tenth
   Guide row does not fit a 1024 by 600 window, so it has no row of its
   own.
+- **Your land** has "Hearth" (#323): it opens the Hearth station in the
+  Guide's panel (see "Hearth").
 - **Your workshop,** in the workshop: the blueprint panel (see "Game
   Guide" in "What is built today"), which was in the workshop's T menu.
   The panel comes first, so Save is the primary button; Go home is a
@@ -2023,7 +2135,9 @@ Tyson's to make. A session does not choose for him.
     a player changes weapon and picks the four skills in use.
 4. **The skills menu:** a tree, or a list in categories. The picture is a
    list in rows.
-5. **Quality colours** for common, uncommon and ember-forged gear.
+5. **Quality colours** for common, uncommon and ember-forged gear. Until
+   chosen, the game uses `text`, `uncommon` (a pale blue stand-in) and
+   `gold` (#323).
 6. **Weight** in the inventory: yes or no.
 7. **A name for a recent host,** given by the player: yes or no.
 8. **Discord:** the invitation link.
