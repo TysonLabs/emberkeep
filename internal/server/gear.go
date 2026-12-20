@@ -134,6 +134,7 @@ func (s *Server) keepKit(p *player, kit gear.Kit) {
 		if f, _ := w.Family(); f != p.char.Hand {
 			p.char.Hand = f
 			s.tell(p, proto.Wielded{Who: p.number, Family: f})
+			s.partyNews = true // the party screen shows each weapon (#326)
 			p.toldProgress(0, f)
 		}
 	}

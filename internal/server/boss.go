@@ -50,6 +50,8 @@ type bossFight struct {
 	toldWeak, toldMend bool
 	seedlings          []*thing
 	grown, broken      int
+	// aimed is when it last aimed an attack at each keeper (#326).
+	aimed map[*player]float64
 }
 
 // endOf gives the tier's end dungeon, with its boss's numbers.
@@ -62,7 +64,7 @@ func (s *Server) spawnBoss(r *run, at float64) {
 	dv := r.delve
 	e := s.endOf()
 	place := dv.lay.Rooms[dv.room]
-	party := e.Party(len(r.players))
+	party := e.Party(dv.size) // the party at the start (#326)
 	health := max(1, int(math.Round(float64(e.Boss.Health)*party)))
 	s.lastID++
 	bf := &bossFight{e: e}
@@ -115,7 +117,7 @@ func (s *Server) bossThink(t *thing) {
 		return
 	}
 	s.look(t)
-	p := b.target
+	p := s.bossAim(t) // round the party, in turn (#326)
 	if p == nil {
 		return
 	}

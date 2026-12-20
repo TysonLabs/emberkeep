@@ -21,8 +21,8 @@ As of 20 December 2026:
   the Spring dungeons. Four starter weapon families, Sparring, levels,
   perks, the My Gear pane, the Hearth, the three Spring solo dungeons
   (#324), and the Elemental's Garden with the Nature Elemental, the Spring
-  Ember and the hearth's upgrade (#325) are built. Parties, downed and
-  revive (#326) are next.
+  Ember and the hearth's upgrade (#325), and parties of up to four with
+  downed and revive (#326) are built.
 - **Not started:** seasons. General world monsters and voxel item and
   armour assets are not built yet.
 
@@ -43,7 +43,7 @@ look of the launcher are a third track, which can run beside either: see
 | 5 | Saving the world to disk | Done on a server: see step 4 of the server split. A world of your own, played alone, is not saved |
 | 6 | Entities: a simple monster that chases and can be hit | Not started |
 | 7 | Characters: health, stats, inventory, and gear, stored in a database | Started for Season 1: each keeper's gear, backpack, materials, ember essence and fragments are saved with the world (#323), not in a database. The Spring dungeons' enemies drop materials and ember essence, and their chests can drop gear (#324); the mini-bosses and the Nature Elemental give boss loot, and the Nature Elemental gives each keeper the Spring Ember, which upgrades the hearth once and is saved (#325) |
-| 8 | A generated dungeon instance with a boss and a loot chest | Started for Season 1 (#324): three Spring solo dungeons, each run a world of its own laid out from data with randomized eligible rooms, props and enemy positions, rooms with doors, a mini-boss in each last room and chests. The Elemental's Garden and its three-phase Nature Elemental are built (#325); parties (#326) remain |
+| 8 | A generated dungeon instance with a boss and a loot chest | Started for Season 1 (#324): three Spring solo dungeons, each run a world of its own laid out from data with randomized eligible rooms, props and enemy positions, rooms with doors, a mini-boss in each last room and chests. The Elemental's Garden and its three-phase Nature Elemental are built (#325), and parties of up to four, stronger for more keepers, with downed and revive (#326) |
 | 9 | Seasons and weather | Not started |
 | 10 | Weapons with their own skills and levels, and quests | Started for Season 1 (#327): keeper and weapon levels 1 to 10, XP, perks and the mastery are kept on the server, and Skills & Perks is built (#322). All four starter weapon families are built (#321); later skills and quests remain |
 | 11 | Ray traced lighting | Not started (baked sun light and shadows are in) |

@@ -24,12 +24,17 @@ import (
 // or from the clear screen, goes home to where they left the land.
 //
 // A run is a run as Sparring's is (spar.go), with a delve: the creatures'
-// brains, player health, going down and getting up are the same. A keeper
-// who goes down gets up at the way into the room after the same time as
-// in Sparring, and nothing is lost; #326 brings downed and revive.
+// brains and player health are the same. Going down is not (#326): a
+// keeper who goes down stays down until a friend stands by them for the
+// file's revive seconds, or, alone, until a second wind gets them up.
+// When every keeper is down with no second wind coming, the party fell:
+// the room's foes go, and "Try again" starts that room again, or the
+// keepers go home. Nothing is lost: XP and loot came as they were won.
 //
-// The run holds a party: one keeper today, who starts it. #326 adds
-// parties of up to four, each keeper's loot their own.
+// The run holds a party of one to four keepers (party.go), each keeper's
+// loot their own. Its size at the start makes the run harder, for good:
+// more health and more foes, less in a solo dungeon than in the end
+// dungeon (dungeon.Party).
 //
 // Nothing may be built or broken inside (Handle), and every gear request
 // is refused with NotDungeon. Hits break glass panes and light lanterns;
@@ -79,10 +84,15 @@ type delve struct {
 	glass, lit, flooded bool
 	// fire: a keeper in the run had a Fire Staff (Wrong tools). guarded:
 	// keepers who used their dodge roll or Shield Slam (Brave and bold).
-	// most: the most keepers the run had at once (#325).
+	// size: the keepers at the start, which nobody joins after (#326): it
+	// sets how hard the run is, and never changes.
 	fire    bool
 	guarded map[*player]bool
-	most    int
+	size    int
+	// winds are the second winds a keeper alone has left, of windsMost
+	// (#326). ticked is when revives last moved on.
+	winds, windsMost int
+	ticked           float64
 	// boss is the end boss's fight, once its arena's foes are out (#325).
 	boss *bossFight
 	// hauls are what the run gave each keeper.
@@ -151,21 +161,27 @@ func (s *Server) dungeonRequest(p *player, a proto.DungeonAct) {
 		if d == nil || s.inRun(p) || inDungeon(p.in) {
 			return
 		}
-		// The end dungeon opens when each solo dungeon is cleared once.
+		// The end dungeon opens when each solo dungeon is cleared once, by
+		// the keeper who starts it: friends may come along (#326).
 		if tier.IsEnd(d) && !tier.EndOpen(p.deeds) && !s.openEnd {
 			return
 		}
-		s.startDungeon(d, []*player{p}, nil)
+		if keepers, ok := s.partyStart(p); ok {
+			s.startDungeon(d, keepers, nil)
+		}
 	case proto.DungeonLeave:
 		if inDungeon(p.in) {
 			s.travel(p, proto.Land)
 		}
 	case proto.DungeonAgain:
 		r := s.runOf(p)
-		if r == nil || r.delve == nil || r.phase != proto.DungeonClear {
-			return
+		switch {
+		case r == nil || r.delve == nil:
+		case r.phase == proto.DungeonClear:
+			s.startDungeon(r.delve.d, slices.Clone(r.players), r)
+		case r.phase == proto.DungeonFell:
+			s.tryAgain(r)
 		}
-		s.startDungeon(r.delve.d, slices.Clone(r.players), r)
 	}
 }
 
@@ -185,7 +201,7 @@ func (s *Server) enterPhase(r *run, phase, room int, from, until float64) {
 
 func (r *run) dungeonState() proto.DungeonState {
 	return proto.DungeonState{Run: r.number, Dungeon: r.delve.d.ID, Phase: r.phase, Room: r.delve.room,
-		Rooms: len(r.delve.lay.Rooms), From: r.from, Until: r.until}
+		Rooms: len(r.delve.lay.Rooms), From: r.from, Until: r.until, Winds: r.delve.winds, WindsMost: r.delve.windsMost}
 }
 
 // startDungeon starts a run of a dungeon for a party: a new world, laid
@@ -194,9 +210,10 @@ func (r *run) dungeonState() proto.DungeonState {
 func (s *Server) startDungeon(d *dungeon.Dungeon, party []*player, old *run) {
 	s.runs++
 	lay := dungeon.Build(d, uint64(s.rand().IntN(1<<62)))
+	winds := s.tier().SecondWinds(d, len(party))
 	r := &run{number: s.runs, in: dungeonIn(s.runs), players: party, delve: &delve{
 		d: d, lay: lay, w: lay.World, start: s.now, near: map[*player]bool{}, hauls: map[*player]*haul{},
-		guarded: map[*player]bool{}, most: len(party),
+		guarded: map[*player]bool{}, size: len(party), winds: winds, windsMost: winds, ticked: s.now,
 	}}
 	// A server that starts runs further in (Config.SkipTo, for pictures
 	// and playtests) opens the doors before that room and starts there.
@@ -227,6 +244,9 @@ func (s *Server) startDungeon(d *dungeon.Dungeon, party []*player, old *run) {
 		for _, pr := range r.delve.props {
 			p.out = append(p.out, pr.said())
 		}
+	}
+	// Each keeper's health, once all are in, so each hears every friend's.
+	for _, p := range party {
 		s.tellIn(r.in, nil, p.vitals())
 	}
 	if old != nil && len(old.players) == 0 {
@@ -237,7 +257,10 @@ func (s *Server) startDungeon(d *dungeon.Dungeon, party []*player, old *run) {
 
 // quitDungeon takes a keeper out of their dungeon run, if they are in
 // one: the run goes on for the rest, and ends when nobody is left. The
-// keeper is whole again and hears DungeonOff; the caller moves them.
+// keeper is whole again and hears DungeonOff; the caller moves them. The
+// rest hear that they went home and choose to keep going or leave
+// (#326), unless the run is won: nobody comes back into it, and it stays
+// as hard as it started. If everyone left is down, the party fell.
 func (s *Server) quitDungeon(p *player) {
 	r := s.runOf(p)
 	if r == nil || r.delve == nil {
@@ -246,7 +269,6 @@ func (s *Server) quitDungeon(p *player) {
 	r.players = slices.DeleteFunc(r.players, func(o *player) bool { return o == p })
 	delete(r.delve.hauls, p)
 	delete(r.delve.near, p)
-	wasDown := p.down
 	s.dropBlows(p)
 	p.resetVitals()
 	if p.here {
@@ -256,9 +278,10 @@ func (s *Server) quitDungeon(p *player) {
 		s.closeDungeon(r)
 		return
 	}
-	if !wasDown {
-		s.allDown(r)
+	if r.phase != proto.DungeonWon && r.phase != proto.DungeonClear {
+		tellParty(r, proto.DungeonNote{Note: proto.NoteHome, Who: [2]int{p.number, 0}, Name: p.name, At: s.now})
 	}
+	s.fellCheck(r, s.now)
 }
 
 // closeDungeon ends a run nobody is in: its creatures and its world go.
@@ -282,6 +305,7 @@ func (s *Server) dungeonTick() {
 func (s *Server) delveTick(r *run) {
 	dv := r.delve
 	s.rise(r)
+	s.revives(r)
 	for r.until != 0 && r.until <= s.now {
 		at := r.until
 		switch r.phase {
@@ -289,9 +313,10 @@ func (s *Server) delveTick(r *run) {
 			s.spawnRoom(r, dv.room, at)
 		case proto.DungeonWon:
 			s.clearScreen(r, at)
-		case proto.DungeonClear:
-			// The clear screen has shown long enough: the keepers on it go
-			// home, and the run ends with the last of them.
+		case proto.DungeonClear, proto.DungeonFell:
+			// The clear screen, or "Try again?", has shown long enough:
+			// the keepers on it go home, and the run ends with the last of
+			// them.
 			for _, p := range slices.Clone(r.players) {
 				s.travel(p, proto.Land)
 			}
@@ -346,9 +371,10 @@ var kindNumbers = map[string]int{
 
 // spawnRoom brings a room's foes out, each at its spot, facing the way in,
 // at the moment their spawn cue starts. Each is as strong as the
-// dungeon's band makes it, from its kind's numbers in the file; in the end
-// dungeon, stronger for a bigger party (#326's hook). The end boss's arena
-// brings out the boss (spawnBoss).
+// dungeon's band makes it, from its kind's numbers in the file, and
+// stronger for a bigger party at the start (#326): a party also brings
+// out more of the room's first common foe, each at its spot's mirror
+// across the room. The end boss's arena brings out the boss (spawnBoss).
 func (s *Server) spawnRoom(r *run, k int, at float64) {
 	dv := r.delve
 	place := dv.lay.Rooms[k]
@@ -359,42 +385,58 @@ func (s *Server) spawnRoom(r *run, k int, at float64) {
 		return
 	}
 	tier := s.tier()
-	party := 1.0
-	if tier.IsEnd(dv.d) {
-		party = tier.End.Party(len(r.players))
-	}
+	party := tier.Health(dv.d, dv.size)
 	i := 0
-	for _, f := range place.Room.Foes {
-		kind := kindNumbers[f.Kind]
-		n := tier.Enemies[f.Kind]
-		loot := gear.FromEnemy
-		switch f.Drops() {
-		case dungeon.LootStrong:
-			loot = gear.FromStrongEnemy
-		case dungeon.LootBoss:
-			loot = gear.FromBoss
+	var common *dungeon.Foe
+	for j, f := range place.Room.Foes {
+		if common == nil && !dungeon.MiniBoss(f.Kind) {
+			common = &place.Room.Foes[j]
 		}
-		base := foes[kind]
-		health := max(1, int(math.Round(float64(n.Health)*dv.d.Health*f.Strength()*party)))
 		for range f.Count {
-			s.lastID++
-			t := &thing{
-				in: r.in, id: s.lastID, kind: kind, pos: place.Spots[i], yaw: -math.Pi / 2,
-				health: health, most: health, girth: base.girth, since: at, run: r,
-				power: dv.d.Harm, loot: loot,
-				brain: &brain{at: at + sparCue, turn: float64(1 - 2*(i%2)),
-					harm: n.Harm, speed: n.Speed, reach: n.Range, wait: n.Wait},
-			}
+			s.spawnFoe(r, f, place.Spots[i], i, at, party)
 			i++
-			s.things = append(s.things, t)
-			r.foes = append(r.foes, t)
-			s.tellIn(r.in, nil, t.said())
-			if dungeon.MiniBoss(f.Kind) {
-				tellMiniBoss(t)
-			}
+		}
+	}
+	if common != nil && i > 0 {
+		mid := (place.Lo[0] + place.Hi[0]) / 2
+		for j := range tier.MoreFoes(dv.d, dv.size) {
+			spot := place.Spots[j%i]
+			spot[0] = 2*mid - spot[0]
+			spot[2] -= 1.5 * float64(1+j/i)
+			s.spawnFoe(r, *common, place.Keep(spot, 2), i+j, at, party)
 		}
 	}
 	s.enterPhase(r, proto.DungeonFight, k, at, 0)
+}
+
+// spawnFoe brings one foe of a room out at a spot: the i-th of the room,
+// its health times the party's.
+func (s *Server) spawnFoe(r *run, f dungeon.Foe, spot [3]float64, i int, at, party float64) {
+	dv := r.delve
+	kind := kindNumbers[f.Kind]
+	n := s.tier().Enemies[f.Kind]
+	loot := gear.FromEnemy
+	switch f.Drops() {
+	case dungeon.LootStrong:
+		loot = gear.FromStrongEnemy
+	case dungeon.LootBoss:
+		loot = gear.FromBoss
+	}
+	health := max(1, int(math.Round(float64(n.Health)*dv.d.Health*f.Strength()*party)))
+	s.lastID++
+	t := &thing{
+		in: r.in, id: s.lastID, kind: kind, pos: spot, yaw: -math.Pi / 2,
+		health: health, most: health, girth: foes[kind].girth, since: at, run: r,
+		power: dv.d.Harm, loot: loot,
+		brain: &brain{at: at + sparCue, turn: float64(1 - 2*(i%2)),
+			harm: n.Harm, speed: n.Speed, reach: n.Range, wait: n.Wait},
+	}
+	s.things = append(s.things, t)
+	r.foes = append(r.foes, t)
+	s.tellIn(r.in, nil, t.said())
+	if dungeon.MiniBoss(f.Kind) {
+		tellMiniBoss(t)
+	}
 }
 
 // delveDefeat is a dungeon foe beaten: every keeper in the run gets the
@@ -530,8 +572,13 @@ func (s *Server) challengesDone(r *run, at float64) []string {
 		if !dv.fire {
 			done = append(done, dungeon.WrongTools)
 		}
-		if dv.most == 1 {
+		if dv.size == 1 {
 			done = append(done, dungeon.AloneInTheGarden)
+		}
+		// Two is plenty (#326): two keepers finish it, while it is as
+		// strong as for the four who started.
+		if dv.size == dungeon.MaxParty && len(r.players) == 2 {
+			done = append(done, dungeon.TwoAgainstFour)
 		}
 	}
 	return done
@@ -540,7 +587,7 @@ func (s *Server) challengesDone(r *run, at float64) []string {
 // braveAndBold says whether a keeper finished a run alone without their
 // dodge roll or Shield Slam (#325).
 func (s *Server) braveAndBold(r *run, p *player) bool {
-	return r.delve.most == 1 && !r.delve.guarded[p]
+	return r.delve.size == 1 && !r.delve.guarded[p]
 }
 
 // delveStrike keeps what a keeper's blow in a dungeon run means for the

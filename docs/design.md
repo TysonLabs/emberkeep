@@ -229,6 +229,29 @@ Delver, Wright).
 - **A dungeon is not changed after it starts.** Its difficulty is set by
   the size of the party when it starts and stays the same, whoever
   leaves.
+- **Built (#326):** parties of one to four on one server, formed by
+  invitation from the Game Guide's "Your Party" page; the one-of-each-
+  family rule at the start; nobody joining a started run; the choice
+  after a drop-out; and difficulty by the party's size at the start
+  (`data/dungeons/spring.json` `party` and `party_health`: more foes and
+  more health, a solo dungeon less than the end). See "Dungeon death and
+  revive" below and "Parties" in architecture.md.
+- **Dungeon death and revive** (decided on #326, built). In a dungeon a
+  player whose health is gone is downed: they kneel, cannot act and
+  cannot be hurt. A friend who stands close for about 3 s helps them up,
+  with part of their health and a short safe time. A player alone has a
+  few second winds a run (2 in a solo dungeon, 1 in the end dungeon;
+  on screen a hearth ember and its count): going down uses one and they
+  get up by themself. When everyone is down with no second wind left
+  the run ends kindly, "So close! Try again?" ("The garden was too
+  strong this time. Try again?" in the end dungeon), with Try again and
+  Leave: Try again starts the room they fell in again, which in the end
+  dungeon's arena is a whole new boss. Nothing earned is lost. The
+  numbers are in data (`party.revive`). Sparring keeps its own getting
+  up.
+- **Enemies spread over a party** (built, #326): a creature in a
+  dungeon prefers a player fewer others are after, and the end boss aims
+  its attacks at each player in turn.
 - **Levels are capped at 10 for now.** This holds for the player's level
   and for each weapon type. The proposed ceiling for the finished game is
   100. How long a level takes is not decided.
@@ -312,7 +335,8 @@ Open:
 
 - Does a party in a solo dungeon gain levels as fast as a player alone?
 - More than four players would play as more than one party. How do
-  parties form on a server of twelve?
+  parties form on a server of twelve? (Built for now, #326: any keeper
+  invites the others here, and each party is at most four.)
 - How long does a level take, for a player and for a weapon type?
 
 ## Gear

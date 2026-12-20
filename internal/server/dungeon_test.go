@@ -451,7 +451,10 @@ func TestTheFloodGoesDown(t *testing.T) {
 	ann := join(t, s, "Ann")
 	r := goDungeon(t, s, ann.who, "root_cellar")
 	water := r.delve.lay.Water
-	pass(s, r.delve.d.FloodSeconds-1)
+	// The first room's foes stand still: alone, Ann would fall (#326).
+	pass(s, dungeonBanner+sparCue+0.1)
+	hold(r)
+	pass(s, r.delve.d.FloodSeconds-1-s.now+r.delve.start)
 	if r.delve.w.At(water[0][0], water[0][1], water[0][2]) != world.Water {
 		t.Fatal("the water went down early")
 	}
@@ -570,27 +573,6 @@ func TestAShotLightsALantern(t *testing.T) {
 	clearRun(t, s, r, ann.who)
 	if s.at(ann.who).deeds.HasDone(dungeon.Lights) {
 		t.Error("Lights out was done with a lantern lit")
-	}
-}
-
-func TestADownedKeeperGetsUpAtTheRoomsWayIn(t *testing.T) {
-	s := newServer(t, 1)
-	ann := join(t, s, "Ann")
-	r := goDungeon(t, s, ann.who, "root_cellar")
-	pass(s, dungeonBanner+sparCue+0.1)
-	p := s.at(ann.who)
-	e := r.delve.lay.Rooms[0].Entry
-	walk(s, ann.who, [3]float64{e[0] + 2, e[1], e[2] + 4}) // into the room
-	s.harm(p, r.foes[0], p.health, s.now)
-	if !p.down {
-		t.Fatal("Ann is not down")
-	}
-	pass(s, downTime+0.1)
-	if p.down || p.pos != r.delve.lay.Rooms[0].Entry || p.health != upHealth {
-		t.Errorf("Ann is down %v at %v with %d", p.down, p.pos, p.health)
-	}
-	if s.runOf(p) != r {
-		t.Error("going down ended the run")
 	}
 }
 

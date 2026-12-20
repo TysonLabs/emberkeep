@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The Spring dungeons (#324, #325): rooms in order, joined by doors, and their enemies. health and harm make every enemy of a dungeon stronger for its level band; a foe's own health makes one stronger still. loot is enemy, strong_enemy or boss (data/gear/gear.json). With shuffle, the middle rooms without a chest change places each run. flood_seconds is when the cellar's water goes down (Against the flood). Each solo dungeon's last room has its mini-boss. The Elemental's Garden (end) opens when each solo dungeon is cleared once: garden rooms, then the Nature Elemental's arena. Its boss's numbers are its own, not made more by the end's health and harm; party_health makes the end stronger for 1 to 4 keepers at the start (#326). enemies are each kind's numbers before a dungeon's health and harm: speed in blocks a second, range in blocks, wait in seconds after an attack. Starting points to tune by playtest.",
+  "note": "The Spring dungeons (#324, #325): rooms in order, joined by doors, and their enemies. health and harm make every enemy of a dungeon stronger for its level band; a foe's own health makes one stronger still. loot is enemy, strong_enemy or boss (data/gear/gear.json). With shuffle, the middle rooms without a chest change places each run. flood_seconds is when the cellar's water goes down (Against the flood). Each solo dungeon's last room has its mini-boss. The Elemental's Garden (end) opens when each solo dungeon is cleared once: garden rooms, then the Nature Elemental's arena. Its boss's numbers are its own, not made more by the end's health and harm; party_health makes the end stronger for 1 to 4 keepers at the start (#326). party (#326) makes the solo dungeons' enemies stronger for 1 to 4 keepers at the start (solo_health, less than party_health), brings more foes into each room (solo_foes, end_foes: the solo dungeons fewer), and sets downed and revive: a friend standing within reach for seconds helps a downed keeper up with health and safe seconds; a keeper alone has second_winds (end_second_winds in the end dungeon) per run, each getting them up after wind_seconds. enemies are each kind's numbers before a dungeon's health and harm: speed in blocks a second, range in blocks, wait in seconds after an attack. Starting points to tune by playtest.",
   "tier": "spring",
   "title": "Spring Dungeons",
   "dungeons": [
@@ -91,6 +91,12 @@
       }
     },
     "party_health": [1.0, 1.6, 2.2, 2.8]
+  },
+  "party": {
+    "solo_health": [1.0, 1.3, 1.6, 1.9],
+    "solo_foes": [0, 1, 1, 2],
+    "end_foes": [0, 1, 2, 3],
+    "revive": {"seconds": 3.0, "reach": 2.5, "health": 50, "safe": 2.0, "wind_seconds": 2.0, "second_winds": 2, "end_second_winds": 1}
   },
   "enemies": {
     "sproutling": {"health": 20, "speed": 4, "harm": 8, "range": 5, "wait": 2.0},

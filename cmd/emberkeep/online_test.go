@@ -117,8 +117,8 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	defer link.Close()
 	// The other events are the new player's build bar (#311), their
 	// Season 1 progress (#322), their starting gear (#323), their
-	// dungeon deeds (#324) and their health.
-	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) != 5 {
+	// dungeon deeds (#324), their health and their party (#326).
+	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) != 6 {
 		t.Fatalf("the welcome is %+v, with %d other events", welcome, len(rest))
 	}
 	if bar, ok := rest[0].(proto.Bar); !ok || bar.Seq != 0 || bar.Slots != proto.DefaultBar() {
@@ -135,6 +135,9 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	}
 	if v, ok := rest[4].(proto.Vitals); !ok || v.Health != v.Most || v.Most < 100 {
 		t.Errorf("the fifth other event is %#v, want whole health", rest[4])
+	}
+	if p, ok := rest[5].(proto.Party); !ok || len(p.Members) != 1 || p.Members[0].Who != 1 || len(p.Keepers) != 0 {
+		t.Errorf("the sixth other event is %#v, want a party of one", rest[5])
 	}
 	// The copy of the world is the land of that seed, whole.
 	if !valley.Same(worldgen.New(5, 2).Generate()) || welcome.Chunks != len(valley.StoredChunks()) {

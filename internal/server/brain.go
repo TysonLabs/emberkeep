@@ -24,6 +24,7 @@ import (
 // speeds in blocks a second.
 const (
 	switchGap = 2.0 // another player must be this much nearer to take a creature's eye
+	crowd     = 3.0 // in a dungeon, each other creature after a keeper makes them seem this much farther (#326)
 	recheck   = 1.0 // seconds between looks for a nearer player
 	apart     = 1.2 // creatures keep their middles this far apart
 	houndNear = 5.0 // a Cinderhound circles its target no nearer than this
@@ -150,9 +151,23 @@ func (s *Server) look(t *thing) {
 	if b.target != nil && r.up(b.target) && s.now < b.looked+recheck {
 		return
 	}
+	// How far a keeper seems: in a dungeon run, farther for each other
+	// creature already after them, so a party's foes spread over it
+	// (#326). Sparring's creatures go for the nearest.
+	far := func(p *player) float64 {
+		d := flat(p.pos, t.pos)
+		if r.delve != nil {
+			for _, o := range r.foes {
+				if o != t && o.brain != nil && o.brain.target == p {
+					d += crowd
+				}
+			}
+		}
+		return d
+	}
 	var best *player
 	for _, p := range r.players {
-		if !p.down && (best == nil || flat(p.pos, t.pos) < flat(best.pos, t.pos)) {
+		if !p.down && (best == nil || far(p) < far(best)) {
 			best = p
 		}
 	}
@@ -162,7 +177,7 @@ func (s *Server) look(t *thing) {
 		b.target = nil
 	case b.target == nil || !r.up(b.target):
 		b.target = best
-	case best != b.target && flat(best.pos, t.pos) <= flat(b.target.pos, t.pos)-switchGap:
+	case best != b.target && far(best) <= far(b.target)-switchGap:
 		b.target = best
 	}
 }

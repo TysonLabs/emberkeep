@@ -1623,10 +1623,10 @@ one from the Game Guide, from anywhere; the server runs it
   keepers of one never see another's. A run ends, and its world and
   creatures go, when nobody is left in it: everyone left early, the
   clear screen closed, or the last keeper left the server.
-- **The party.** A run holds a list of keepers: one today, who starts
-  it. #326 adds parties of up to four and downed and revive. The run
-  keeps the most keepers it has held (`most`) for the end dungeon's
-  `party_health` and the challenges played alone.
+- **The party.** A run holds the keepers of a party (see "Parties",
+  #326): one to four, who all go in together. Nobody joins after the
+  start, so the run keeps its size at the start (`size`): it sets how
+  much stronger the run is, for good, and the challenges played alone.
 - **Kept apart.** Going in moves the keeper as travel does (`move`): the
   world comes whole after `Entered`, then the props, then
   `DungeonState`. From a dungeon the only way is home (`Travel{Land}` or
@@ -1637,9 +1637,9 @@ one from the Game Guide, from anywhere; the server runs it
   the land and in the player's own workshop. Every gear request is
   refused with `NotDungeon`, and the weapon cannot change (`mayPick`).
   Creature brains, health, `PlayerHurt`, `Downed`, `Up` and `Vitals` are
-  Sparring's, through the run (`thing.run`): a keeper who goes down gets
-  up after the same time at the way into the room whose foes are out,
-  with nothing lost. Carving is only in the grounds.
+  Sparring's, through the run (`thing.run`), but going down is the
+  dungeon's own: downed and revive (see "Parties"). Carving is only in
+  the grounds.
 - **Rooms and doors.** Each room is walled, with a doorway of planks to
   the next. A room's foes come out when a keeper walks into it, each at a
   spot in the room's far part, and stay inside its walls. While they are
@@ -1657,7 +1657,7 @@ one from the Game Guide, from anywhere; the server runs it
   with a safe middle) and the Old Rootmother (a sweeping fan close by, a
   slam under a keeper out of its reach). Their health, speed, harm,
   reach and wait come from the file's `enemies`, times the dungeon's
-  `health` and `harm`. A lob hits when its seed lands: its wind-up plus
+  `health` and `harm`, and their health times the party's (#326). A lob hits when its seed lands: its wind-up plus
   its flight at 10 to 14 blocks/s. Every attack's wind-up in the spring
   tier is at least 0.6 s and every shape leaves somewhere safe to stand
   (tested).
@@ -1726,7 +1726,9 @@ optional). The playground checks it with
 | `end` | The end dungeon: a dungeon's fields (look `garden`, no `challenge`, `flood_seconds` or `shuffle`), the `locked` words, its `boss` and `party_health` | the last room is the boss's arena: one `nature_elemental` and nothing else |
 | `boss` | `health`; `phases` (the two shares of its health where Thorns and Blossom start); `seedlings` and `seedling_health`; `pause` between attacks; `weak` (what a blow in the weak window is multiplied by); `mend` (`seconds`, `heal` a second, `per_seedling` more a second for each seedling standing, `radius`); `attacks` | health 100 to 20000; phases falling, between 0 and 1; 1 to 8 seedlings of 1 to 500; pause 0.3 to 10; weak 1 to 5; mend 1 to 10 s, patch 1.5 to 10 |
 | `attacks` | Exactly `root_sweep` (`radius`, `arc` in degrees), `root_slam` and `bloom_blast` (`radius`), `thorn_walls` (`width`, `gap`, `count`), `falling_petals` (`radius`, `count`); each with `harm` and `windup` | harm 1 to 200; wind-up 0.6 to 5 s; fan 3 to 16 long, 25° to 180°; circle 1.5 to 12; petals 1.5 to 4, 1 to 12; walls 1 to 4 wide, gap 3 to 8, 1 to 3 |
-| `party_health` | The boss's and the end's enemies' health times this for 1 to 4 keepers (#326 brings parties) | 1 to 5, never going down |
+| `party_health` | The boss's and the end's enemies' health times this for 1 to 4 keepers at the start | 1 to 5, never going down |
+| `party` | #326: `solo_health` (a solo dungeon's enemies' health times this for 1 to 4 keepers), `solo_foes` and `end_foes` (more foes in each room), and `revive` | `solo_health` 1 for one, rising, 1 to 5, never above `party_health`; foes 0 for one, rising, 0 to 10, `solo_foes` never above `end_foes` |
+| `revive` | `seconds` a friend stands within `reach` blocks of a downed keeper to help them up, with `health` and `safe` seconds; `second_winds` (solo dungeons) and `end_second_winds` for a keeper alone, each after `wind_seconds` | seconds 1 to 10; reach 1 to 6; health 1 to 100; safe 0 to 5; winds 0 to 5; wind seconds 0.5 to 5 |
 
 The end's health and harm make its enemies stronger; the boss's numbers
 are its own, times `party_health` alone. `strictjson` reads an embedded
@@ -1744,7 +1746,10 @@ back wall. It is tuned to be hard for one keeper at level 10.
 - **Out.** As a keeper walks into the arena the boss comes out with its
   seedlings at grow spots round it (`NoteBoss`, then `Boss`). Seedlings
   have no brain, and give no XP or loot. The boss does not move; it
-  turns to the nearest keeper who is up.
+  turns to the nearest keeper who is up, and aims each attack at the
+  keeper who is up it aimed at longest ago, so its attacks go round a
+  party (#326). Its and its seedlings' health are times `party_health`
+  for the party's size at the start.
 - **Phases,** by its health, never back: Roots (from full), Thorns (from
   `phases[0]`), Blossom (from `phases[1]`), each told with a note and a
   `Boss`. Between attacks it waits `pause`. Roots: a sweeping fan and a
@@ -1763,12 +1768,87 @@ back wall. It is tuned to be hard for one keeper at level 10.
   seedling broken), Root and branch (every seedling broken before the
   boss's last blow), Wrong tools (no keeper wielded or struck with a Fire
   Staff in the run), Alone in the garden (one keeper all through), Brave
-  and bold. Two is plenty waits for parties (#326).
+  and bold, and Two is plenty (#326: a run that started with four,
+  won by the two left in it).
 - **The hearth.** `UpgradeHearth` spends the Spring Ember and saves
   `Deeds.Hearth` = 1; the Season 1 complete screen follows.
 - **For pictures and tests,** `server.Config.OpenEnd` opens the end
   without the deeds and `Config.SkipTo` starts a run in that room (the
   last for a large number), its doors before open.
+
+## Parties (protocol 12, #326)
+
+Parties of one to four keepers on one server, who run dungeons together
+(`internal/server/party.go`, `downed.go`; the game's side is "Parties"
+in [ui.md](ui.md)).
+
+- **Forming.** A keeper is in a party of their own until they join one.
+  `PartyAct{PartyInvite, Who}` asks keeper Who into the asker's party (a
+  party of one who has invited is a party); `PartyAct{PartyJoin, Who}`
+  joins the party of Who, who invited them, if it has room (four,
+  `dungeon.MaxParty`) and none of it is in a dungeon run, else
+  `DungeonNote{NoteStarted}`; `PartyLeave` leaves. Joining another party
+  leaves the old one; a party left with one keeper and no invitations is
+  none. Leaving the server leaves the party and drops invitations to
+  them. The party stays together between runs, and leaving a run does
+  not leave it.
+- **Told.** `Party{Members, Invites, Keepers}` goes to every keeper here
+  whenever a party, an invitation, a keeper here or a weapon in hand
+  changes (`partyNews`, sent by `Events` and `Tick`): their party in the
+  order it formed, the parties that invited them (by their first
+  keeper), and every other keeper here with `Invited` for those their
+  party invited. Each with name and weapon.
+- **Starting.** `DungeonGo` from any member starts the run for the whole
+  party, from wherever each is. It is refused while any member is in a
+  dungeon run (`NoteStarted` to the asker) or in Sparring, and while two
+  members hold weapons of one family (`gear.LineOf`): every member hears
+  `DungeonNote{NoteFamily, Who}` with the two. Nothing else is checked:
+  the party sorts out its jobs. The Elemental's Garden must be open for
+  the one who starts it; friends may come along. Weapons are fixed inside
+  (`mayPick`).
+- **Harder for more.** The party's size at the start (`delve.size`)
+  makes every foe's health `solo_health` (solo dungeons) or
+  `party_health` (the end, its boss too) times stronger, and brings out
+  `solo_foes` or `end_foes` more of each room's first common foe, each at
+  a spot mirrored across the room. It never changes after the start.
+  Loot and XP stay each keeper's own (`Server.loot`).
+- **Dropping out.** A keeper who leaves a run before it is won
+  (`DungeonLeave`, travel home or leaving the server) is out of it for
+  good; the rest hear `DungeonNote{NoteHome, Who, Name}` and choose on
+  their own screens to keep going or leave. The run stays as hard.
+- **Foes spread.** In a dungeon run a creature counts each other creature
+  already after a keeper as 3 blocks (`crowd`) farther, so a party's foes
+  spread over it. Sparring's creatures still go for the nearest.
+- **Downed.** At 0 health a keeper in a dungeon is down: they kneel,
+  cannot move, strike or be hurt, and `Downed` says `UpAt` 0. A friend
+  who is up and within `revive.reach` helps them up: the time they stand
+  by counts (pausing, never lost, while nobody does), and after
+  `revive.seconds` in all the keeper gets up where they knelt with
+  `revive.health`, safe for `revive.safe` (`Up`). `Revive{Who, Share,
+  Rate, At}` tells the run when a friend comes or goes.
+- **Second winds.** A keeper alone in a run (`size` 1) has
+  `second_winds` (`end_second_winds` in the end dungeon), counted in
+  `DungeonState{Winds, WindsMost}`. Going down uses one: `Downed` with
+  `UpAt` `wind_seconds` later, then `Up` where they knelt and
+  `NoteWind`. A party has none.
+- **Falling.** When every keeper in the run is down and none has a
+  second wind coming, in a fight, the party fell: the room's foes go
+  (the boss and its seedlings too) and the run is `DungeonFell`, until
+  120 s later the keepers go home. `DungeonAgain` then is "Try again":
+  every keeper is up and whole at the way into that room, the second
+  winds are back, and the room's foes come out again (`NoteBack`
+  outside the boss's arena); in the arena a whole new boss. Nothing
+  earned is lost: XP and loot came when they were won. Outside a fight
+  (no foes), everyone down gets up at once.
+- **Sparring** is unchanged: its keepers get up by themselves, together
+  when all are down.
+- **Messages** (protocol 12, unreleased, so no new version):
+  `PartyAct{Act, Who}` from the game; `Party{Members, Invites, Keepers}`
+  (each a `PartyKeeper{Who, Name, Weapon, Invited}`, at most 64 in a
+  list) and `Revive{Who, Share, Rate, At}` from the server;
+  `DungeonState` gains `Winds` and `WindsMost`, the phase `DungeonFell`;
+  `DungeonNote` gains `Who` and `Name`, and the notes `NoteFamily`,
+  `NoteStarted`, `NoteHome`, `NoteWind` and `NoteBack`.
 
 ## Planned: lighting
 

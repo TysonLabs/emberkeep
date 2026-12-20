@@ -83,6 +83,8 @@ type guide struct {
 	// hearth is the Hearth station, open from the "Your land" page
 	// (hearth.go, #323).
 	hearth hearthView
+	// party is the dungeon whose "Your Party" page is open (#326), or "".
+	party string
 }
 
 // toggleGuide opens the Guide, at the entry for where the player is, or
@@ -102,6 +104,7 @@ func (g *game) toggleGuide() {
 	// the new one.
 	g.menu.closing = false
 	g.fight.PutAway()
+	g.guide.party = ""
 	switch {
 	case g.at.realm == proto.Dungeon:
 		g.guide.entry = guideDungeons
@@ -284,7 +287,7 @@ func (s *scene) drawGuide(g *game) {
 		}
 		k.Label(x, y+ui.ButtonHeight+8, why, ui.Small, ui.Plain, ui.TextDim)
 	case e == guideDungeons:
-		s.drawDungeonsPage(g, x, y, wide)
+		s.drawDungeonsPage(g, x, y, wide, p.Y+p.H-codexEdge-float32(ui.Small)-16)
 	case e == guideCreatures:
 		k.Label(x, y, "Coming later.", ui.Small, ui.Strong, ui.TextDim)
 	}

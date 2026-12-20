@@ -64,7 +64,11 @@ adds dungeon runs (#324): `DungeonAct` from the game, and
 `DungeonState`, `DungeonNote`, `DungeonHaul`, `Deeds` and `Prop` from the
 server. And it adds the Elemental's Garden (#325): `Boss` from the
 server, `UpgradeHearth` from the game, and `WindUp` grows `Arc`,
-`Inner` and `Lob`.
+`Inner` and `Lob`. And it adds parties, downed and revive (#326):
+`PartyAct` from the game, `Party` and `Revive` from the server, the
+`DungeonFell` phase and second winds on `DungeonState`, and the party
+notes on `DungeonNote`. Up to four keepers on one server go into a
+dungeon together; see "Parties" in [architecture.md](architecture.md).
 Protocol 11 added `SetBar` and `Bar` (#311): the server
 keeps each player's 8-slot build bar and tells it when they join.
 Protocol 10 added `DeleteBlueprint`: an empty workshop no

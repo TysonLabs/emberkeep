@@ -33,6 +33,14 @@ type delving struct {
 	body         sparring   // going down and getting up, as in Sparring
 	lockedBefore bool       // the door's words have shown in this run
 	boss         *bossShown // the boss or mini-boss whose bar shows (#325), or nil
+	// #326: the second winds left of a keeper alone, of windsMost; the
+	// friend who went home, while "Keep going?" asks; how far each
+	// downed keeper is helped up; and whether the keeper's own down ends
+	// by a second wind.
+	winds, windsMost int
+	home             *homeNote
+	revives          map[int]reviveShown
+	wind             bool
 }
 
 // The banners of a run.
@@ -56,6 +64,8 @@ const (
 	artBlossom
 	artWeak
 	artEmber
+	artWind // a hearth ember: "Second wind!" (#326)
+	artBack // a loop: "Back to the last room you cleared!"
 )
 
 // dungeonBanner is a banner and when it shows, in this game's seconds.
@@ -112,7 +122,7 @@ func (g *game) dungeonHears(e proto.Event) bool {
 
 // dungeonState takes where the run is.
 func (g *game) dungeonState(e proto.DungeonState) {
-	if e.Phase < proto.DungeonOff || e.Phase > proto.DungeonClear || !finite(e.From, e.Until) ||
+	if e.Phase < proto.DungeonOff || e.Phase > proto.DungeonFell || !finite(e.From, e.Until) || e.Winds < 0 || e.Winds > e.WindsMost || e.WindsMost > 9 ||
 		e.Rooms < 0 || e.Rooms > dungeon.MaxRooms || e.Room < 0 || e.Room >= max(1, e.Rooms) {
 		return
 	}
@@ -124,7 +134,9 @@ func (g *game) dungeonState(e proto.DungeonState) {
 	if d == nil || d.run != e.Run {
 		d = &delving{run: e.Run, id: e.Dungeon}
 		g.dungeon = d
+		g.friends = nil // each friend's health comes with the run
 	}
+	d.winds, d.windsMost = e.Winds, e.WindsMost
 	g.sclock.hear(g.now(), e.From)
 	from := g.sclock.local(e.From)
 	was := d.phase
@@ -134,8 +146,10 @@ func (g *game) dungeonState(e proto.DungeonState) {
 		d.show(dungeonBanner{kind: dungeonStartBanner, at: from})
 	case e.Phase == proto.DungeonWon && was != proto.DungeonWon:
 		d.show(dungeonBanner{kind: dungeonWonBanner, at: from})
-	case e.Phase == proto.DungeonClear && was != proto.DungeonClear:
+	case e.Phase == proto.DungeonClear && was != proto.DungeonClear,
+		e.Phase == proto.DungeonFell && was != proto.DungeonFell:
 		d.clearAt = g.now()
+		d.home = nil
 		g.fight.PutAway()
 		if g.at.menu {
 			g.closeMenu()
@@ -145,6 +159,9 @@ func (g *game) dungeonState(e proto.DungeonState) {
 
 // dungeonNote takes a note of the run: a banner.
 func (g *game) dungeonNote(e proto.DungeonNote) {
+	if g.partyNoteHears(e) {
+		return // the party page's (#326)
+	}
 	d := g.dungeon
 	if d == nil || !finite(e.At) {
 		return
@@ -162,6 +179,16 @@ func (g *game) dungeonNote(e proto.DungeonNote) {
 		if challengeName(e.Challenge) != "" {
 			d.show(dungeonBanner{kind: dungeonChallenge, challenge: e.Challenge, at: at})
 		}
+	case proto.NoteHome:
+		name := e.Name
+		if name == "" {
+			name = "A friend"
+		}
+		d.home = &homeNote{name: name}
+	case proto.NoteWind:
+		d.show(dungeonBanner{kind: dungeonSay, say: "Second wind!", art: artWind, at: at})
+	case proto.NoteBack:
+		d.show(dungeonBanner{kind: dungeonSay, say: "Back to the last room you cleared!", art: artBack, at: at})
 	default:
 		if say, art, ok := bossWords(e.Note); ok {
 			d.show(dungeonBanner{kind: dungeonSay, say: say, art: art, at: at})
@@ -259,9 +286,17 @@ func (g *game) goDungeon(id string) {
 }
 
 // dungeonAgain asks for a new run of the same dungeon, from the clear
-// screen.
+// screen, or to try the room again when the party fell (#326): that is no
+// journey, the keeper stays in the run's world.
 func (g *game) dungeonAgain() {
-	if g.busy() || !g.clearing() {
+	if g.busy() {
+		return
+	}
+	if g.falling() {
+		g.tell(proto.DungeonAct{Act: proto.DungeonAgain})
+		return
+	}
+	if !g.clearing() {
 		return
 	}
 	g.tell(proto.DungeonAct{Act: proto.DungeonAgain})
@@ -300,8 +335,12 @@ const (
 // drawDungeonsPage draws the Dungeons page from y: the tier's title, a
 // card for each dungeon with its Go, and the end dungeon's card, locked
 // until each dungeon has been cleared once.
-func (s *scene) drawDungeonsPage(g *game, x, y, wide float32) {
+func (s *scene) drawDungeonsPage(g *game, x, y, wide, bottom float32) {
 	k := s.hud
+	if g.guide.party != "" {
+		s.drawPartyPage(g, x, y, wide, bottom, g.guide.party) // #326
+		return
+	}
 	t := dungeonTier()
 	k.Label(x, y, t.Title, ui.Heading, ui.Display, ui.Gold)
 	y += float32(ui.Heading) + 8
@@ -333,7 +372,7 @@ func (s *scene) drawDungeonsPage(g *game, x, y, wide float32) {
 		play := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconPlay, ink) }
 		goAt := ui.Rect{X: r.X + r.W - dungeonCardPad - dungeonGoWide, Y: r.Y + (h-ui.ButtonHeight)/2, W: dungeonGoWide, H: ui.ButtonHeight}
 		if k.ButtonArt(goAt, "Go", ui.Heading, ui.Primary, why == "" && !g.busy(), 20, play) {
-			g.goDungeon(d.ID)
+			g.guide.party, g.partyNote = d.ID, partyNote{} // "Your Party" first (#326)
 		}
 		y += h + 8
 	}
@@ -370,7 +409,7 @@ func (s *scene) drawDungeonsPage(g *game, x, y, wide float32) {
 	play := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconPlay, ink) }
 	goAt := ui.Rect{X: r.X + r.W - dungeonCardPad - dungeonGoWide, Y: r.Y + (h-ui.ButtonHeight)/2, W: dungeonGoWide, H: ui.ButtonHeight}
 	if k.ButtonArt(goAt, "Go", ui.Heading, ui.Primary, g.endWhy() == "" && !g.busy(), 20, play) {
-		g.goDungeon(end.ID)
+		g.guide.party, g.partyNote = end.ID, partyNote{}
 	}
 }
 
@@ -387,6 +426,7 @@ func (s *scene) drawDungeonOver(g *game, cam *flycam.Camera) {
 	d.pass(now)
 	if cam != nil {
 		s.drawFallen(g, cam)
+		s.drawReviveMarks(g, cam) // #326
 	}
 	s.drawBossBar(g)
 	for _, b := range d.banners {
@@ -395,8 +435,16 @@ func (s *scene) drawDungeonOver(g *game, cam *flycam.Camera) {
 			break
 		}
 	}
+	// Down in a dungeon (#326): "Hang on!" while down; "Up you get!" when
+	// a friend helped them up ("Second wind!" is a banner).
 	if d.body.wasDowned {
-		s.drawUpYouGet(upLook(now, d.body.downAt, d.body.upAt))
+		alpha := upLook(now, d.body.downAt, d.body.upAt)
+		switch {
+		case d.body.downed:
+			s.drawHangOn(g, alpha)
+		case !d.wind:
+			s.drawUpYouGet(alpha)
+		}
 	}
 }
 
@@ -457,6 +505,11 @@ func (s *scene) drawDungeonBanner(g *game, b dungeonBanner, now float64, still b
 		case artEmber:
 			ink = ui.Gold
 			icon = func(x, y float32, c color.RGBA) { drawSpringEmber(sc, x, y, 40, float64(c.A)/255) }
+		case artWind:
+			ink = ui.Gold
+			icon = func(x, y float32, c color.RGBA) { drawHearthEmber(sc, x, y, 40, float32(c.A)/255) }
+		case artBack:
+			icon = func(x, y float32, c color.RGBA) { drawLoop(sc, ui.Rect{X: x + 4, Y: y + 4, W: 32, H: 32}, c) }
 		default:
 			ink = ui.Gold
 			icon = func(x, y float32, c color.RGBA) { drawStar(sc, x+20, y+20, 18, c) }
@@ -727,11 +780,15 @@ var dungeonScreen string
 
 // dungeonScreenList are the screens -dungeon-screen shows.
 var dungeonScreenList = []string{"start", "locked", "lock", "open", "chest", "challenge", "clear", "down", "fight",
-	"boss", "sweep", "slam", "thorns", "weak", "mend", "petals", "calmed", "ember", "lob", "ring", "rootsweep"}
+	"boss", "sweep", "slam", "thorns", "weak", "mend", "petals", "calmed", "ember", "lob", "ring", "rootsweep",
+	"party", "hangon", "windwait", "wind", "revive", "up", "fell", "home", "back"}
 
 const dungeonScreenNames = "start, locked (the door's words), lock (the lock alone), open, chest, challenge, clear, down or fight (the first room's enemies out); " +
 	"with -arena (#325): boss (the Nature Elemental's bar and banner), sweep, slam, thorns, weak, mend, petals, calmed, ember (the clear screen with the Spring Ember), " +
-	"lob (the Drowned Gardener's splash), ring (the Bloomwarden's thorn ring) or rootsweep (the Old Rootmother's sweep)"
+	"lob (the Drowned Gardener's splash), ring (the Bloomwarden's thorn ring) or rootsweep (the Old Rootmother's sweep); " +
+	"(#326) party (friends' names and health), hangon (down, a friend helping), windwait (down alone, a second wind coming), " +
+	"wind (\"Second wind!\" and the hearth embers), revive (a friend down, the revive ring filling), up (\"Up you get!\"), " +
+	"fell (\"Try again?\"; the garden's with -dungeon elementals_garden), home (a friend went home: \"Keep going?\") or back (trying the room again)"
 
 // showDungeon puts the game in a screen of the run it is in, as the
 // server's events would, and holds the clock where the screen is settled.
@@ -778,6 +835,36 @@ func showDungeon(g *game, name string) {
 		state(proto.DungeonClear)
 	case "down":
 		g.hear([]proto.Event{proto.Downed{Who: me, At: t0, UpAt: t0 + 4}})
+	case "party":
+		demoParty(g, "")
+		g.hear([]proto.Event{proto.PlayerHurt{Who: me + 1, Health: 62, Harm: 10, At: t0}, proto.Downed{Who: me + 2, At: t0},
+			proto.Revive{Who: me + 2, Share: 0.3, Rate: 1.0 / 3, At: t0}})
+	case "hangon":
+		demoParty(g, "")
+		g.hear([]proto.Event{proto.Downed{Who: me, At: t0}, proto.Revive{Who: me, Share: 0.35, Rate: 1.0 / 3, At: t0 + 1}})
+	case "windwait", "wind":
+		g.hear([]proto.Event{proto.DungeonState{Run: d.run, Dungeon: d.id, Phase: proto.DungeonFight, Rooms: max(1, d.rooms), From: t0 - 5, Winds: 1, WindsMost: 2}})
+		if name == "windwait" {
+			g.hear([]proto.Event{proto.Downed{Who: me, At: t0, UpAt: t0 + 2}})
+		} else {
+			note(proto.DungeonNote{Note: proto.NoteWind})
+		}
+	case "revive":
+		demoParty(g, "")
+		sin, cos := math.Sincos(g.turned)
+		p := [3]float64{g.player.Pos[0] + cos*5, g.player.Pos[1], g.player.Pos[2] + sin*5}
+		g.hear([]proto.Event{proto.Player{Who: me + 1, Name: "Bo", Pos: p, Yaw: g.turned + math.Pi}})
+		g.hear([]proto.Event{proto.Downed{Who: me + 1, At: t0 - 1}, proto.Revive{Who: me + 1, Share: 0.4, Rate: 1.0 / 3, At: t0}})
+	case "up":
+		demoParty(g, "")
+		g.hear([]proto.Event{proto.Downed{Who: me, At: t0 - 4}, proto.Up{Who: me, Pos: g.player.Pos, Yaw: g.turned, Health: 50, SafeUntil: t0 + 2}})
+	case "fell":
+		state(proto.DungeonFell)
+	case "home":
+		demoParty(g, "")
+		note(proto.DungeonNote{Note: proto.NoteHome, Who: [2]int{me + 2, 0}, Name: "Cy"})
+	case "back":
+		note(proto.DungeonNote{Note: proto.NoteBack})
 	case "ember":
 		// The Elemental's Garden cleared (#325): the end boss's loot with
 		// the Spring Ember.
