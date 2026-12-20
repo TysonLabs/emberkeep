@@ -59,6 +59,17 @@ func bannerSays(b levelUp) string {
 	return b.words + " " + b.more
 }
 
+// The second line makes a weapon-level banner taller. The +XP tick starts
+// below that actual bottom instead of being covered by the banner.
+func TestXPTickStartsBelowTheTwoLineBanner(t *testing.T) {
+	b := levelUp{words: "Bow Level 3!", more: "Pick a perk! Press K"}
+	lv := levels{banners: []levelUp{b}}
+	bottom := levelBannerTop + levelBannerHeight(b)
+	if got, want := levelTickTop(lv), bottom+16; got != want {
+		t.Errorf("XP tick starts at %v, want %v below the banner", got, want)
+	}
+}
+
 // A gain can cross more than one level; each level gets the banner whose
 // words belong to that level, rather than only the last level getting one.
 func TestEveryGainedLevelGetsABanner(t *testing.T) {

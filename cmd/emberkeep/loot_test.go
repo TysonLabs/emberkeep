@@ -55,6 +55,31 @@ func TestDungeonClearPointsToTheLoot(t *testing.T) {
 	}
 }
 
+// Found gear is in Inventory until it is worn. Character shows equipped
+// gear, so the clear screen must not tell a keeper that an unworn find is
+// already visible there.
+func TestDungeonClearSaysCharacterShowsEquippedGear(t *testing.T) {
+	said := strings.Join(clearPointer[:], " ")
+	if strings.Contains(said, "see it on your Character") || !strings.Contains(said, "Character [P] shows the gear you wear") {
+		t.Errorf("loot pointer %q", said)
+	}
+}
+
+// A menu opened by a Dungeon Clear button waits one frame before drawing.
+// At supported window sizes, Open Inventory overlaps Inventory's next-page
+// control; the release that opens the menu must not turn that page too.
+func TestDungeonClearMenuWaitsOutItsOpeningRelease(t *testing.T) {
+	hood := gear.Piece{ID: 7, Slot: gear.Head, Quality: gear.Uncommon}
+	g, _ := cleared(t, gear.Found{Pieces: []gear.Piece{hood}})
+	g.useClearGo(goInventory)
+	if g.rpgDraws() {
+		t.Error("Inventory drew in the frame whose release opened it")
+	}
+	if !g.rpgDraws() {
+		t.Error("Inventory did not draw on the following frame")
+	}
+}
+
 // Open Inventory (on the loot) and Open Character open over Dungeon Clear;
 // their keys and Esc close them, back to the screen, whose Enter waits.
 func TestDungeonClearOpensTheMenusOnTheLoot(t *testing.T) {

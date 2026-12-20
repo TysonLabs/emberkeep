@@ -132,6 +132,25 @@ func (lv *levels) pass(dt float64) {
 	}
 }
 
+// levelBannerHeight gives the height of one- and two-line banners.
+func levelBannerHeight(b levelUp) float32 {
+	h := float32(levelBannerTall)
+	if b.more != "" {
+		h += levelBannerMore
+	}
+	return h
+}
+
+// levelTickTop gives the unmoved top of the XP ticks. They start below the
+// banner that is actually showing; two-line banners are taller (#338).
+func levelTickTop(lv levels) float32 {
+	h := float32(levelBannerTall)
+	if len(lv.banners) > 0 {
+		h = levelBannerHeight(lv.banners[0])
+	}
+	return levelBannerTop + h + 16
+}
+
 // weaponIcon is the menu icon standing for a weapon family.
 func weaponIcon(f progress.Family) ui.Icon {
 	switch f {
@@ -159,7 +178,7 @@ func (s *scene) drawLevels(lv levels, still bool) {
 		c.A = uint8(255 * math.Min(1, 2*(1-share)))
 		words := fmt.Sprintf("+%d XP", t.n)
 		x := (k.W()-k.Measure(words, ui.Heading, ui.Strong))/2 + 9
-		y := levelBannerTop + levelBannerTall + 16 + float32(i)*4 - rise
+		y := levelTickTop(lv) + float32(i)*4 - rise
 		drawSparkle(k.Scale(), x-18, y+4, 12, c)
 		k.Outlined(x, y, words, ui.Heading, ui.Strong, c)
 	}
@@ -173,10 +192,9 @@ func (s *scene) drawLevels(lv levels, still bool) {
 	}
 	icon := float32(28)
 	words := k.Measure(b.words, ui.Title, ui.Display)
-	tall := float32(levelBannerTall)
+	tall := levelBannerHeight(b)
 	if b.more != "" {
 		words = max(words, k.Measure(b.more, ui.Heading, ui.Strong))
-		tall += levelBannerMore
 	}
 	wide := 48 + icon + 12 + words
 	r := ui.Rect{X: (k.W() - wide) / 2, Y: levelBannerTop, W: wide, H: tall}

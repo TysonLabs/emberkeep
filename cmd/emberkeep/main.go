@@ -2085,7 +2085,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawHearthWord(g, &seen) // #337: the Hearth's signpost
 				}
 				sc.drawTravel(g)
-				if g.rpg.open != rpgNone {
+				if g.rpgDraws() {
 					sc.drawRPG(g) // #337: Character, Inventory or Talents & Abilities
 				}
 				sc.drawBorderLabel(sc.plot.shown, float64(rl.GetFrameTime()))

@@ -1878,7 +1878,7 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   [Spring Ember] "+1 Spring Ember" after the end boss. Rows that do
   not fit end with "+N more". Under the rewards, where they went, in
   cream, a line each (#338): "Gear and materials go to your Inventory
-  [I].", "Wear gear from Inventory, or see it on your Character [P].",
+  [I].", "Character [P] shows the gear you wear.",
   "Craft at the Hearth." Then [loop] "Again" (Positive: warm gold
   `#E6B84C` with dark words, not copper, as orange is for enemy danger;
   Enter) and [home] "Leave" (Quiet). Again starts a new run of the same

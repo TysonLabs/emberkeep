@@ -523,9 +523,10 @@ anywhere.
   **Leave** takes you home. Your loot is safe: you never lose what you got.
 - **Dungeon clear!** shows what you got: XP, Ember Essence, materials and
   gear, and where it went: your Inventory (I). **Again** starts the
-  dungeon again; **Leave** takes you home. **Open Inventory** and **Open
-  Character** show what you found; wear it once you are home. **Visit
-  Hearth** takes you home to the Hearth to craft.
+  dungeon again; **Leave** takes you home. **Open Inventory** shows what you
+  found, and **Open Character** the gear you wear; wear new gear once you
+  are home. **Visit Hearth** takes
+  you home to the Hearth to craft.
 - To leave early, press Esc and choose **Leave the dungeon**. You go back
   to where you left your land.
 - Each dungeon has a challenge: finish the glasshouse without breaking

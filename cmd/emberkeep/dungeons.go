@@ -616,7 +616,7 @@ const (
 // line each (#338).
 var clearPointer = [...]string{
 	"Gear and materials go to your Inventory [I].",
-	"Wear gear from Inventory, or see it on your Character [P].",
+	"Character [P] shows the gear you wear.",
 	"Craft at the Hearth.",
 }
 
@@ -653,8 +653,10 @@ func (g *game) useClearGo(b clearGo) {
 	case goInventory:
 		g.openRPG(rpgInventory)
 		g.rpg.gear = lootView(g.dungeon.haul.Found)
+		g.rpg.waitDraw = true
 	case goCharacter:
 		g.openRPG(rpgCharacter)
+		g.rpg.waitDraw = true
 	case goHearth:
 		g.leaveDungeon()
 		g.hearthNext = true
