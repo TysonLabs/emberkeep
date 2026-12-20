@@ -234,21 +234,27 @@ func TestADownedKeeperInADungeonStaysStill(t *testing.T) {
 
 func TestChallengesShowWhatTheKeeperHasDone(t *testing.T) {
 	g := &game{}
-	var glass, elemental *challenge
+	var glass, elemental, party *challenge
 	for _, tier := range gameTiers {
 		for i := range tier.Challenges {
 			switch tier.Challenges[i].ID {
 			case dungeon.Glass:
 				glass = &tier.Challenges[i]
-			case "let_them_grow":
+			case dungeon.LetThemGrow:
 				elemental = &tier.Challenges[i]
+			case dungeon.TwoAgainstFour:
+				party = &tier.Challenges[i]
 			}
 		}
 	}
-	if glass == nil || elemental == nil {
+	if glass == nil || elemental == nil || party == nil {
 		t.Fatal("the challenges are not in the tier")
 	}
-	if g.done(glass) || !playable(glass) || playable(elemental) {
+	// The Elemental's Garden's can be done (#325); the party's waits.
+	if !playable(elemental) || playable(party) {
+		t.Error("the garden's challenges are not open, or the party's is")
+	}
+	if g.done(glass) || !playable(glass) {
 		t.Fatal("a challenge was done before it was")
 	}
 	g.hear([]proto.Event{proto.Deeds{Deeds: dungeon.Deeds{Done: []string{dungeon.Glass}}}})

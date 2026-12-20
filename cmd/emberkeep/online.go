@@ -18,6 +18,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/carve"
 	"github.com/TysonLabs/emberkeep/internal/client"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/host"
 	playerkey "github.com/TysonLabs/emberkeep/internal/identity"
@@ -66,7 +67,14 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 	var link client.Link
 	var none proto.Welcome
 	if joinAddr == "" {
-		s, err := server.New(server.Config{Seed: seed, Capacity: startPlayers})
+		cfg := server.Config{Seed: seed, Capacity: startPlayers}
+		if startInArena {
+			cfg.SkipTo = dungeon.MaxRooms // the last room (#325)
+		}
+		if isEnd(startInDungeon) {
+			cfg.OpenEnd = true // the picture's run of the end dungeon (#325)
+		}
+		s, err := server.New(cfg)
 		if err != nil {
 			return nil, none, nil, nil, err
 		}

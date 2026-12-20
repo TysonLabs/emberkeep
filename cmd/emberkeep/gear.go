@@ -81,6 +81,10 @@ func (g *game) learnGear(e proto.Gear) {
 	if e.Refused == proto.Kept {
 		g.guide.hearth.confirm = 0 // a Break Down asked for is done
 	}
+	g.guide.hearth.ask = false
+	if e.Act == proto.ActHearth && e.Refused == proto.Kept {
+		g.guide.hearth.season = true // #325: Season 1 complete!
+	}
 }
 
 // gearSaid gives the words that answer a gear request: what was made or
@@ -93,7 +97,12 @@ func gearSaid(t *gear.Tuning, old gear.Kit, e proto.Gear) string {
 		return "Not inside a dungeon!"
 	case proto.PackFull:
 		return "Your backpack is full!"
+	case proto.NotAgain:
+		return "Your hearth already burns bright!"
 	case proto.NotEnough:
+		if e.Act == proto.ActHearth {
+			return "Bring the Spring Ember home first!"
+		}
 		if e.Act == proto.ActForge {
 			return needFragments(t, e.Kit.Fragments)
 		}
@@ -112,6 +121,8 @@ func gearSaid(t *gear.Tuning, old gear.Kit, e proto.Gear) string {
 			return fmt.Sprintf("Fully gilded! +%d", p.Gild)
 		}
 		return fmt.Sprintf("Gilded! +%d", p.Gild)
+	case proto.ActHearth:
+		return "Your hearth burns brighter!"
 	case proto.ActBreakDown:
 		if n := e.Kit.Fragments - old.Fragments; n > 0 {
 			return fragments(n)
@@ -306,7 +317,7 @@ func (s *scene) drawLootIcon(kind toastKind, x, y, side float32, alpha float64) 
 	case toastFragment:
 		drawFragment(k.Scale(), x, y, side, gold)
 	case toastEmber:
-		drawEssence(k.Scale(), x, y, side, cream)
+		drawSpringEmber(k.Scale(), x, y, side, alpha) // #325
 	}
 }
 

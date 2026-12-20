@@ -219,6 +219,10 @@ type scene struct {
 	// stars and spawn rings.
 	beasts []*figure.Figure
 	cues   []cue
+	// garden is what the Elemental's Garden draws in the world this frame
+	// (#325), and still says motion is reduced.
+	garden gardenMarks
+	still  bool
 
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
@@ -631,6 +635,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		t.Draw()
 	}
 	telegraph.Draw(s.telegraphs, s.telegraphNow)
+	drawGarden(s.garden, s.still) // #325: seeds, the weak spot, the mending, the hearth
 	// A creature's embers show over its telegraph.
 	if s.thrown != nil {
 		s.thrown.DrawCreatureEffects(lens)

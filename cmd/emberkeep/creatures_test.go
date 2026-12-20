@@ -422,16 +422,16 @@ func TestWrongCreatureEventsAreLeftOut(t *testing.T) {
 	if g.things[3] != nil || g.things[1] == nil || g.things[1].pos != at || len(g.warnings) != 0 || g.things[1].beast.open {
 		t.Errorf("wrong events were taken: things %v, warnings %v", g.things, g.warnings)
 	}
-	// The Brambleback has no model yet: it is kept, with its health, and
-	// no body is drawn.
-	if b := g.things[2].beast; b == nil || b.kind != nil {
+	// The Brambleback has its model now (#325): it is kept, with its
+	// health, and its body is drawn.
+	if b := g.things[2].beast; b == nil || b.kind != creature.Named("brambleback") {
 		t.Error("the Brambleback is not kept as a creature")
 	}
-	if bodies, _ := g.herd(clock, 0.01); len(bodies) != 1 {
-		t.Errorf("%d bodies drawn, want the sproutling's alone", len(bodies))
+	if bodies, _ := g.herd(clock, 0.01); len(bodies) != 2 {
+		t.Errorf("%d bodies drawn, want the sproutling's and the Brambleback's", len(bodies))
 	}
-	if g.things[2].top(1.5) != 1.5 || g.things[1].top(1.5) != float32(creature.Sproutling.Tall) {
-		t.Error("the health shows at the wrong height")
+	if g.things[1].top(1.5) == 1.5 || g.things[2].top(1.5) == 1.5 {
+		t.Error("the health shows at the dummy's height")
 	}
 	// A creature that goes at once takes its telegraph with it.
 	g.hear([]proto.Event{proto.WindUp{ID: 1, Attack: proto.SeedlingHop, Form: proto.Circle, At: at, Radius: 1.5, Start: 49, WindUp: 1}})

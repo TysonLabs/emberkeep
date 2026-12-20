@@ -52,12 +52,14 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `progress/progress.json` | 1 | `internal/progress` (`tuning.go`) | "Season 1 progress" in [Architecture](architecture.md) |
 | `weapons/weapons.json` | 1 | `internal/combat` (`families.go`) | "Weapon families" in [Architecture](architecture.md) |
 | `gear/gear.json` | 1 | `internal/gear` (`tuning.go`) | "Season 1 gear" in [Architecture](architecture.md) |
-| `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" in [Architecture](architecture.md) |
+| `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `models/creatures/<name>/creature.json` | 1 | `internal/creature` (`file.go`) | [Making a character](models.md) |
 
 The paths are in `data/`, except the creature files. Except for the Codex
 and challenge files, the readers are strict: a field that is unknown,
-misspelled or written twice is refused, with the file and the field. A
+misspelled or written twice is refused, with the file and the field. An
+embedded struct's fields are read as the outer struct's (#325: the end
+dungeon embeds a dungeon's). A
 file that leaves out required fields is refused with every one of them
 named, each on its own line. The
 Codex and challenge readers keep their existing format checks: they leave

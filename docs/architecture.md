@@ -1147,7 +1147,7 @@ hit: it is in its shell (`Attack.Shell`).
 
 | Tag | Message | Says |
 |---|---|---|
-| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4 |
+| 22 | `Thing` (changed) | now has `Since`: when the thing's spawn cue started. Kinds: `Dummy` 1, `Sproutling` 2, `Cinderhound` 3, `Brambleback` 4; #325 adds `MireNewt` 5, `BloomSpitter` 6, `DrownedGardener` 7, `Bloomwarden` 8, `OldRootmother` 9, `NatureElemental` 10, `Seedling` 11 |
 | 25 | `SparState{Run, Phase, Wave, Waves, From, Until}` | where the run is: `SparOff`, `SparBanner`, `SparSpawn`, `SparFight`, `SparClear`, `SparWon`, `SparDone`. `Until` is 0 for a phase that ends on what players do |
 | 26 | `ThingMoved{ID, Pos, Yaw}` | a creature is somewhere else |
 | 27 | `Vanished{ID, At, Fade}` | a thing is gone; `Fade` if it was defeated |
@@ -1555,15 +1555,19 @@ pieces, materials, ember essence, fragments and embers
   piece is of a random slot and the hand's line, so a weapon is the
   hand's family. A piece that finds the pack full breaks down at once.
   Loot is personal: a win calls `Server.loot` for each keeper. The
-  dungeons call it (#324, see "Dungeon runs"); the end boss (#325) will.
+  dungeons call it (#324, see "Dungeon runs"), and the Nature Elemental
+  (`FromEndBoss`) for each keeper in the run (#325).
   Sparring drops no loot.
 - **Messages** (protocol 12, unreleased, so no new version):
   `Equip{Piece}`, `Craft{Slot, Line}`, `UpgradePiece{Piece}`,
-  `Forge{Slot, Line}`, `BreakDown{Piece}` and `Gild{Piece}` from the
-  game; the server answers each with a `Gear{Kit, Act, Piece, Refused}`,
+  `Forge{Slot, Line}`, `BreakDown{Piece}`, `Gild{Piece}` and
+  `UpgradeHearth{}` (#325) from the game; the server answers each with a `Gear{Kit, Act, Piece, Refused}`,
   kept or not: `Act` is the request, `Piece` what it made or changed,
   and `Refused` why not (`NotFighting`, `NotDungeon`, `NotEnough`,
-  `PackFull`, `NotThat`). It also sends `Gear` on joining (then `Vitals`, as worn health raises the
+  `PackFull`, `NotThat`, and `NotAgain` for a hearth already upgraded).
+  `UpgradeHearth` (`ActHearth`) spends one Spring Ember and raises the
+  keeper's hearth (`Deeds.Hearth`) once; the server sends the new
+  `Deeds` after its `Gear`. It also sends `Gear` on joining (then `Vitals`, as worn health raises the
   most health) and after loot,
   and `Found{Found}` before the `Gear` of a win, for the game's toasts.
   The server trusts nothing: package gear checks the piece is the
@@ -1620,7 +1624,9 @@ one from the Game Guide, from anywhere; the server runs it
   creatures go, when nobody is left in it: everyone left early, the
   clear screen closed, or the last keeper left the server.
 - **The party.** A run holds a list of keepers: one today, who starts
-  it. #326 adds parties of up to four and downed and revive.
+  it. #326 adds parties of up to four and downed and revive. The run
+  keeps the most keepers it has held (`most`) for the end dungeon's
+  `party_health` and the challenges played alone.
 - **Kept apart.** Going in moves the keeper as travel does (`move`): the
   world comes whole after `Entered`, then the props, then
   `DungeonState`. From a dungeon the only way is home (`Travel{Land}` or
@@ -1642,6 +1648,19 @@ one from the Game Guide, from anywhere; the server runs it
   The last foe beaten opens the door (the planks become air, and the
   chunks are sent) with `NoteOpen`. The last room's last foe clears the
   dungeon.
+- **Enemies** (#325). The kinds are the Sproutling, the Cinderhound, the
+  Brambleback (a bruiser that rolls), the Mire Newt and the Bloom
+  Spitter (lobbers that keep away and throw a seed that lands where its
+  circle is), and in each solo dungeon's last room a mini-boss with boss
+  loot: the Drowned Gardener (three splashes in a row across where the
+  keeper stood, with room between), the Bloomwarden (a ring of thorns
+  with a safe middle) and the Old Rootmother (a sweeping fan close by, a
+  slam under a keeper out of its reach). Their health, speed, harm,
+  reach and wait come from the file's `enemies`, times the dungeon's
+  `health` and `harm`. A lob hits when its seed lands: its wind-up plus
+  its flight at 10 to 14 blocks/s. Every attack's wind-up in the spring
+  tier is at least 0.6 s and every shape leaves somewhere safe to stand
+  (tested).
 - **Rewards.** Each foe beaten gives every keeper in the run the enemy XP
   and their own loot (`Server.loot`: `enemy`, `strong_enemy` or `boss` as
   the data says). A chest in a beaten room opens when a keeper comes up
@@ -1657,30 +1676,43 @@ one from the Game Guide, from anywhere; the server runs it
   water goes down (`flood_seconds` after the start, the water becomes
   mud). Cleared without breaking glass (Untouched garden), without a
   lit lantern (Lights out) or before the water went down (Against the
-  flood), the challenge is done for each keeper (`NoteChallenge`).
+  flood), the challenge is done for each keeper (`NoteChallenge`). Any
+  dungeon finished alone with no dodge roll and no Shield Slam is Brave
+  and bold (#325).
 - **Deeds.** The dungeons each keeper has cleared and the challenges done
   (`dungeon.Deeds`) are saved with them (save form 8) and sent on joining
-  and when they change (`Deeds`). The Elemental's Garden card opens when
-  each solo dungeon is cleared once (`Tier.EndOpen`); #325 builds it.
+  and when they change (`Deeds`), with the hearth's tier (#325). The
+  Elemental's Garden opens when each solo dungeon is cleared once
+  (`Tier.EndOpen`); `DungeonGo` for it is refused before
+  (`server.Config.OpenEnd` opens it for pictures and tests).
 - **Messages** (protocol 12, unreleased, so no new version):
   `DungeonAct{Act, ID}` from the game (`DungeonGo`, `DungeonLeave`,
   `DungeonAgain`); `DungeonState{Run, Dungeon, Phase, Room, Rooms, From,
   Until}` (`DungeonStart`, `DungeonFight`, `DungeonOpen`, `DungeonWon`,
   `DungeonClear`; `DungeonOff` when the keeper is out of it),
   `DungeonNote{Note, First, Challenge, At}`, `DungeonHaul{XP, Found}`,
-  `Deeds{Deeds}` and `Prop{ID, Kind, Pos, Yaw, State}` from the server.
+  `Deeds{Deeds}`, `Prop{ID, Kind, Pos, Yaw, State}` and (#325)
+  `Boss{ID, Kind, Phase, Health, Weak, Mend, MendAt, MendRadius}` from
+  the server. The boss's notes are `NoteBoss`, `NoteThorns`,
+  `NoteBlossom`, `NoteWeak`, `NoteMend`, `NoteCalmed` and `NoteEmber`.
+  `WindUp` now carries `Arc` and `Inner` (a fan's width in radians, a
+  ring's safe radius) and `Lob` (a thrown seed's speed, 0 for none); an
+  attack with several shapes sends one `WindUp` for each, with the same
+  `Start`.
   `DungeonState`, notes and hauls go to the run's keepers; things and
   props to everyone in its world.
 - **The deeds record** (`Deeds.Append`, `dungeon.ReadDeeds`) has its own
-  form, now 1: how many dungeons cleared and challenges done, then each
-  id with its length, sorted and each once. Reading trusts nothing: an
+  form, now 2: how many dungeons cleared and challenges done, then each
+  id with its length, sorted and each once, then the hearth's tier (0 or
+  1, `MaxHearth`). Form 1 is still read, with the hearth at 0. Reading trusts nothing: an
   id that is not lower case letters, digits and _, longer than 40, out of
   order or twice, more than 64 of either, or a short record stop the
   world from loading.
 
 `data/dungeons/spring.json` holds the dungeons (`dungeon.Read`; strict;
 `note`, `challenge`, `flood_seconds`, `shuffle`, `chest` and a foe's
-`health` and `loot` are optional). The playground checks it with
+`health` and `loot`, and a boss attack's sizes it does not use, are
+optional). The playground checks it with
 `-validate`:
 
 | Field | What it is | Range |
@@ -1689,12 +1721,54 @@ one from the Game Guide, from anywhere; the server runs it
 | `tier`, `title` | The tier's id and the Guide's title ("Spring Dungeons") | |
 | `dungeons` | Each an `id`, a `name`, a one-line `line`, its `levels` band, its `look` (`cellar`, `glasshouse` or `hollow`), its `challenge` (`untouched_garden` needs the glasshouse, `lights_out` the hollow, `against_the_flood` the cellar and `flood_seconds`), `health` and `harm` (how much stronger its enemies are), `shuffle` (the middle rooms without a chest are shuffled for each run) and its `rooms` | levels 1 to 10, least first; `health` and `harm` 0.5 to 5; `flood_seconds` above 0, up to 3600, and only with `against_the_flood` |
 | `rooms` | Each a `width` and a `depth` in blocks, `chest`, and its `foes` | 3 to 5 rooms; sides 12 to 28; a chest only in the last two rooms, at least one |
-| `foes` | Each a `kind` (`sproutling` or `cinderhound`), a `count`, its own `health` (times the dungeon's, 1 to 5; 1 if left out) and its `loot` (`enemy`, `strong_enemy` or `boss`; `enemy` if left out) | 1 to 10 in a room |
-| `end` | The end dungeon's card: `id`, `name`, `line`, `levels` and the `locked` words | |
+| `foes` | Each a `kind` (`sproutling`, `cinderhound`, `brambleback`, `mire_newt`, `bloom_spitter`; a mini-boss `drowned_gardener`, `bloomwarden` or `old_rootmother`; `nature_elemental`), a `count`, its own `health` (times the dungeon's, 1 to 5; 1 if left out) and its `loot` (`enemy`, `strong_enemy` or `boss`; `enemy` if left out) | 1 to 10 in a room; a mini-boss one, in the last room |
+| `enemies` | For each kind but the boss: `health`, `speed` (blocks/s), `harm`, `range` (how near it comes to attack) and `wait` (seconds between attacks) | health 1 to 2000; harm 1 to 200; speed 0 to 10; range above 0 to 32; wait 0 to 30 |
+| `end` | The end dungeon: a dungeon's fields (look `garden`, no `challenge`, `flood_seconds` or `shuffle`), the `locked` words, its `boss` and `party_health` | the last room is the boss's arena: one `nature_elemental` and nothing else |
+| `boss` | `health`; `phases` (the two shares of its health where Thorns and Blossom start); `seedlings` and `seedling_health`; `pause` between attacks; `weak` (what a blow in the weak window is multiplied by); `mend` (`seconds`, `heal` a second, `per_seedling` more a second for each seedling standing, `radius`); `attacks` | health 100 to 20000; phases falling, between 0 and 1; 1 to 8 seedlings of 1 to 500; pause 0.3 to 10; weak 1 to 5; mend 1 to 10 s, patch 1.5 to 10 |
+| `attacks` | Exactly `root_sweep` (`radius`, `arc` in degrees), `root_slam` and `bloom_blast` (`radius`), `thorn_walls` (`width`, `gap`, `count`), `falling_petals` (`radius`, `count`); each with `harm` and `windup` | harm 1 to 200; wind-up 0.6 to 5 s; fan 3 to 16 long, 25° to 180°; circle 1.5 to 12; petals 1.5 to 4, 1 to 12; walls 1 to 4 wide, gap 3 to 8, 1 to 3 |
+| `party_health` | The boss's and the end's enemies' health times this for 1 to 4 keepers (#326 brings parties) | 1 to 5, never going down |
 
-Sproutlings and the Cinderhound stand in for the Spring enemies of
-#325. The numbers are a starting point to tune by playtest; the names
+The end's health and harm make its enemies stronger; the boss's numbers
+are its own, times `party_health` alone. `strictjson` reads an embedded
+struct's fields as the outer one's, so `End` takes `Dungeon`'s. The numbers are a starting point to tune by playtest; the names
 and lines are HearthKeeper's copy.
+
+## The Elemental's Garden (protocol 12, #325)
+
+The Spring tier's end dungeon (`internal/server/boss.go`; the game's side
+is "The Elemental's Garden" in [ui.md](ui.md)). It is a run as any
+dungeon's: rooms of the end's enemies in a garden open to the sky, then
+the arena, 28 by 26, where the Nature Elemental waits 6 blocks from the
+back wall. It is tuned to be hard for one keeper at level 10.
+
+- **Out.** As a keeper walks into the arena the boss comes out with its
+  seedlings at grow spots round it (`NoteBoss`, then `Boss`). Seedlings
+  have no brain, and give no XP or loot. The boss does not move; it
+  turns to the nearest keeper who is up.
+- **Phases,** by its health, never back: Roots (from full), Thorns (from
+  `phases[0]`), Blossom (from `phases[1]`), each told with a note and a
+  `Boss`. Between attacks it waits `pause`. Roots: a sweeping fan and a
+  slam under each keeper who is up, in turn. Thorns: two waves of thorn
+  walls across the arena, their gaps on alternate sides, then the Bloom
+  Blast, a big circle round it whose wind-up is the weak window
+  (`NoteWeak` once): a blow then does `weak` times the harm. Blossom:
+  falling petals (a circle on each keeper and more round them), and
+  Blossom Mending once it is hurt: for `mend.seconds` it heals
+  `heal + per_seedling × seedlings standing` each whole second, shown as
+  a pink patch (`NoteMend` once). Blows still land while it mends.
+- **Calmed.** At 0 health the run is won: `NoteCalmed`, `NoteEmber`, and
+  each keeper's own end-boss loot (`FromEndBoss`, with the Spring Ember)
+  in their haul. The seedlings go.
+- **Challenges,** for each keeper as the run is won: Let them grow (no
+  seedling broken), Root and branch (every seedling broken before the
+  boss's last blow), Wrong tools (no keeper wielded or struck with a Fire
+  Staff in the run), Alone in the garden (one keeper all through), Brave
+  and bold. Two is plenty waits for parties (#326).
+- **The hearth.** `UpgradeHearth` spends the Spring Ember and saves
+  `Deeds.Hearth` = 1; the Season 1 complete screen follows.
+- **For pictures and tests,** `server.Config.OpenEnd` opens the end
+  without the deeds and `Config.SkipTo` starts a run in that room (the
+  last for a large number), its doors before open.
 
 ## Planned: lighting
 

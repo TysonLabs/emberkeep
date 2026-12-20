@@ -40,21 +40,28 @@ const (
 	defeatSeed = -1
 )
 
+// creatureFolders are the folders of the creatures of each kind of thing.
+var creatureFolders = map[int]string{
+	proto.Sproutling: "sproutling", proto.Cinderhound: "cinderhound", proto.Brambleback: "brambleback",
+	// The Spring dungeons' (#325).
+	proto.MireNewt: "mire_newt", proto.BloomSpitter: "bloom_spitter", proto.DrownedGardener: "drowned_gardener",
+	proto.Bloomwarden: "bloomwarden", proto.OldRootmother: "old_rootmother",
+	proto.NatureElemental: "nature_elemental", proto.Seedling: "seedling",
+}
+
 // kindOf gives the creature of a kind of thing, or nil for one that is not
-// a creature, or has no model in the game yet (the Brambleback).
+// a creature.
 func kindOf(kind int) *creature.Kind {
-	switch kind {
-	case proto.Sproutling:
-		return creature.Sproutling
-	case proto.Cinderhound:
-		return creature.Cinderhound
+	if f, ok := creatureFolders[kind]; ok {
+		return creature.Named(f)
 	}
 	return nil
 }
 
-// isCreature says whether a kind of thing is a creature of a sparring run.
+// isCreature says whether a kind of thing is a creature of a run.
 func isCreature(kind int) bool {
-	return kind == proto.Sproutling || kind == proto.Cinderhound || kind == proto.Brambleback
+	_, ok := creatureFolders[kind]
+	return ok
 }
 
 // serverClock is how far this game's clock is ahead of the server's. The
@@ -161,12 +168,41 @@ type attacking struct {
 	facing float64
 	toArea float64 // how far the middle of the ground was from its feet: how far a leap goes
 	ended  bool    // cancelled: the creature was defeated in its wind-up
+	// shift is how much later than its attack's own times this one hits:
+	// a lob's flight, or the boss's own wind-up (#325).
+	shift float64
+}
+
+// end is when the attack's recovery ends, from its start.
+func (w *attacking) end() float64 { return w.attack.RecoverEnd + w.shift }
+
+// clipAt gives where in its kind's attack clip a creature is, since
+// seconds into its attack. Its own attack plays as made; a lob throws on
+// time, and its seed flies after. Another attack with no clip of its own
+// (#325: the Old Rootmother's slam, the Nature Elemental's patterns), or
+// a wind-up of the boss's own length, is its kind's clip stretched: the
+// wind-up to the clip's hit, the rest to its end.
+func clipAt(k *creature.Kind, w *attacking, since float64) float64 {
+	ka, a := k.Attack, w.attack
+	if a == ka && (w.shift == 0 || a.Lob > 0) {
+		return since
+	}
+	wu, end := a.WindUp+w.shift, w.end()
+	if since < wu {
+		return since * ka.WindUp / wu
+	}
+	return ka.WindUp + (since-wu)*(ka.RecoverEnd-ka.WindUp)/math.Max(end-wu, 1e-6)
 }
 
 // warning is the ground telegraph of one attack, in server seconds.
 type warning struct {
 	id int // the creature
 	t  telegraph.Telegraph
+	// A lob's seed flies from from at throw to the telegraph's middle at
+	// its hit (#325); lob is 0 for an attack that throws nothing.
+	lob   float64
+	from  [3]float64
+	throw float64
 }
 
 // creatureEvent takes what the server says of a creature's moves and
@@ -313,14 +349,18 @@ func (g *game) windUp(e proto.WindUp) {
 	t := g.things[e.ID]
 	a := creature.AttackNumbered(e.Attack)
 	if t == nil || t.beast == nil || a == nil || e.Form != a.Form ||
-		!finite(e.At[0], e.At[1], e.At[2], e.Facing, e.Radius, e.Length, e.Width, e.Start, e.WindUp) || !(e.WindUp > 0) {
+		!finite(e.At[0], e.At[1], e.At[2], e.Facing, e.Radius, e.Length, e.Width, e.Start, e.WindUp, e.Arc, e.Inner, e.Lob) || !(e.WindUp > 0) {
 		return
 	}
 	shape := telegraph.Shape{
 		At:     [3]float32{float32(e.At[0]), float32(e.At[1]), float32(e.At[2])},
 		Facing: float32(e.Facing),
 	}
-	w := &attacking{attack: a, start: e.Start, from: t.pos, facing: e.Facing}
+	b := t.beast
+	// Another shape of an attack already under way (#325): its ground
+	// only.
+	more := b.wind != nil && !b.wind.ended && b.wind.start == e.Start && b.wind.attack == a
+	w := &attacking{attack: a, start: e.Start, from: t.pos, facing: e.Facing, shift: e.WindUp - a.WindUp}
 	switch e.Form {
 	case proto.Circle:
 		if !(e.Radius > 0) {
@@ -333,9 +373,27 @@ func (g *game) windUp(e proto.WindUp) {
 			return
 		}
 		shape.Form, shape.Length, shape.Width = telegraph.Rect, float32(e.Length), float32(e.Width)
-		w.from = e.At // a strip starts at the creature's feet
+		if math.Hypot(e.At[0]-t.pos[0], e.At[2]-t.pos[2]) < 2 {
+			w.from = e.At // a strip starts at the creature's feet; a thorn wall does not
+		}
+	case proto.Sector:
+		if !(e.Radius > 0 && e.Arc > 0 && e.Arc <= math.Pi) {
+			return
+		}
+		shape.Form, shape.Radius, shape.Arc = telegraph.Sector, float32(e.Radius), float32(e.Arc)
+	case proto.Ring:
+		if !(e.Radius > e.Inner && e.Inner > 0) {
+			return
+		}
+		shape.Form, shape.Radius, shape.Inner = telegraph.Ring, float32(e.Radius), float32(e.Inner)
+	default:
+		return
 	}
-	b := t.beast
+	if more {
+		g.warn(warning{id: e.ID, t: telegraph.Telegraph{Shape: shape, Start: e.Start, WindUp: e.WindUp},
+			lob: e.Lob, from: b.shown, throw: e.Start + a.WindUp})
+		return
+	}
 	b.wind, b.open = w, false
 	if a.ID == proto.EmberLunge {
 		// The scorch burns along the strip behind it as it travels (#204).
@@ -343,8 +401,14 @@ func (g *game) windUp(e proto.WindUp) {
 		g.thrown.Scorch(e.ID, attackSeed(g.at.realm, e.ID, a.ID, e.Start), w.from, e.Facing,
 			a.Forward(a.WindUp, w.toArea), e.Start+a.Travel-now, a.WindUp-a.Travel)
 	}
+	g.warn(warning{id: e.ID, t: telegraph.Telegraph{Shape: shape, Start: e.Start, WindUp: e.WindUp},
+		lob: e.Lob, from: b.shown, throw: e.Start + a.WindUp})
+}
+
+// warn keeps a telegraph, while there is room.
+func (g *game) warn(w warning) {
 	if len(g.warnings) < maxWarnings {
-		g.warnings = append(g.warnings, warning{id: e.ID, t: telegraph.Telegraph{Shape: shape, Start: e.Start, WindUp: e.WindUp}})
+		g.warnings = append(g.warnings, w)
 	}
 }
 
@@ -366,12 +430,21 @@ func (g *game) cancel(e proto.Cancelled) {
 	if !stopped {
 		g.thrown.StopScorch(e.ID)
 	}
-	// The latest telegraph of the creature is the one in its wind-up.
+	// The latest telegraph of the creature is the one in its wind-up, with
+	// the other shapes of the same attack.
+	start := math.NaN()
 	for i := len(g.warnings) - 1; i >= 0; i-- {
-		if w := &g.warnings[i]; w.id == e.ID {
-			w.t.Cancelled, w.t.CancelAt = true, e.At
+		w := &g.warnings[i]
+		if w.id != e.ID {
+			continue
+		}
+		if math.IsNaN(start) {
+			start = w.t.Start
+		}
+		if w.t.Start != start {
 			break
 		}
+		w.t.Cancelled, w.t.CancelAt = true, e.At
 	}
 }
 
@@ -482,7 +555,7 @@ func (b *beast) move(t *seen, now, dt float64) {
 	if w := b.wind; w != nil {
 		since := now - w.start
 		switch {
-		case w.ended || since >= w.attack.RecoverEnd:
+		case w.ended || since >= w.end():
 			b.wind = nil
 		case since >= 0:
 			// The attack's own path, from where the creature stood, so it
@@ -492,7 +565,9 @@ func (b *beast) move(t *seen, now, dt float64) {
 			b.shown = [3]float64{w.from[0] + cos*f, w.from[1], w.from[2] + sin*f}
 			b.turned = pose.Turn(b.turned, w.facing, attackTurn, dt)
 			b.anim.Advance(creature.Input{}, dt)
-			b.anim.AttackAt(since, w.toArea)
+			if b.kind != nil {
+				b.anim.AttackAt(clipAt(b.kind, w, since), w.toArea)
+			}
 			return
 		}
 	}

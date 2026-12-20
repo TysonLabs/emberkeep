@@ -116,7 +116,8 @@ func main() {
 	weapon := flag.String("weapon", "", "with -fight: hold another starter weapon: sword_shield, bow, fire_staff or ember_censer (#321)")
 	flag.BoolVar(&startInGrounds, "grounds", false, "go to the training grounds as soon as the land is drawn")
 	flag.BoolVar(&startInWorkshop, "workshop", false, "go to the player's workshop as soon as the land is drawn")
-	flag.StringVar(&startInDungeon, "dungeon", "", "start a run of this dungeon as soon as the land is drawn: root_cellar, glasshouse or old_tree_hollow")
+	flag.StringVar(&startInDungeon, "dungeon", "", "start a run of this dungeon as soon as the land is drawn: root_cellar, glasshouse, old_tree_hollow or elementals_garden (open for the picture)")
+	flag.BoolVar(&startInArena, "arena", false, "with -dungeon: the run starts in its last room, the mini-boss's or the Nature Elemental's arena, with its doors open")
 	flag.StringVar(&dungeonScreen, "dungeon-screen", "", "with -screenshot -dungeon: show a dungeon screen, driven by the server's events: "+dungeonScreenNames)
 	aim := flag.Int("aim", 0, "with -fight: the skill that is aimed at the start, from 1")
 	closeUp := flag.Float64("boom", boom, "with -screenshot -third: how far the camera is behind the character, in blocks")
@@ -533,6 +534,11 @@ var startInGrounds bool
 // startInDungeon is the -dungeon flag: start a run of this dungeon as soon
 // as the land is drawn (#324).
 var startInDungeon string
+
+// startInArena is the -arena flag: a dungeon run starts in its last room
+// (#325). The game's own server opens the end dungeon for -dungeon
+// elementals_garden.
+var startInArena bool
 
 // startInWorkshop is the -workshop flag: go to the player's workshop as
 // soon as the land is drawn.
@@ -1582,8 +1588,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		}
 		fight = true
 	}
-	if startInDungeon != "" && dungeonTier().Find(startInDungeon) == nil {
-		return fmt.Errorf("-dungeon must be one of root_cellar, glasshouse or old_tree_hollow")
+	if startInDungeon != "" && dungeonTier().Any(startInDungeon) == nil {
+		return fmt.Errorf("-dungeon must be one of root_cellar, glasshouse, old_tree_hollow or elementals_garden")
 	}
 	if dungeonScreen != "" && !slices.Contains(dungeonScreenList, dungeonScreen) {
 		return fmt.Errorf("-dungeon-screen must be one of %s", dungeonScreenNames)
@@ -1924,6 +1930,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		now := g.now()
 		sc.beasts, sc.cues = g.herd(now, float64(rl.GetFrameTime()))
 		sc.telegraphs, sc.telegraphNow = g.telegraphs(now), now
+		sc.garden, sc.still = g.gardenNow(now), g.settings.ReducedMotion
 		sc.regrowNow = now
 		sc.popsNow = now
 		sc.ground = g.cover()
@@ -1976,7 +1983,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				// The menu fades in over menuFade when Esc opens it.
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			} else if g.mode == fighting {
-				sc.drawHealth(&seen, g.things)
+				sc.drawHealth(&seen, g.overhead())
 				row := sc.drawFightBar(g)
 				sc.drawPlayerHealth(g.vitals, rl.GetTime(), row[0])
 				sc.drawSparring(g.spar, row[len(row)-1], g.now(), g.settings.ReducedMotion)
@@ -2047,7 +2054,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			wantDungeon = true
 		}
 		if screenshot != "" && loading.done() && !g.busy() && (!wantGrounds || g.at.realm == proto.Grounds) &&
-			(!wantWorkshop || g.at.realm == proto.Workshop) && (!wantDungeon || g.at.realm == proto.Dungeon && g.dungeon != nil && (dungeonScreen != "fight" || g.dungeon.phase == proto.DungeonFight && len(g.things) > 0)) {
+			(!wantWorkshop || g.at.realm == proto.Workshop) && (!wantDungeon || g.at.realm == proto.Dungeon && g.dungeon != nil && (!screenWaitsForFoes(dungeonScreen) || g.dungeon.phase == proto.DungeonFight && len(g.things) > 0)) {
 			if settled == 0 && wantWorkshop && demo {
 				g.demoBlueprints()
 				if menuDemo == "myblocks" || menuDemo == "myblockspage" || menuDemo == "painter" || menuDemo == "library" || menuDemo == "librarymine" {

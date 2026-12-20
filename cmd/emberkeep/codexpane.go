@@ -261,6 +261,13 @@ func showMenu(g *game, what string) {
 		}
 		return
 	}
+	if what == "hearthlit" {
+		// No menu: the keeper's hearth with the Spring Ember in it (#325),
+		// seen from beside it.
+		g.deeds.Hearth = 1
+		lookAtHearth(g)
+		return
+	}
 	if what == "toolbar" {
 		return // no menu: with -workshop -demo, the workshop's toolbar and bar
 	}
@@ -382,6 +389,12 @@ var hearthPictures = map[string]hearthTab{
 	"gild":          tabGild,
 	"breakdown":     tabBreak,
 	"upgradehearth": tabUpgrade,
+	// #325: the Spring Ember in the pack, the question, the Season 1
+	// complete screen, and the upgraded tab.
+	"emberhearth": tabUpgrade,
+	"hearthask":   tabUpgrade,
+	"season":      tabUpgrade,
+	"hearthdone":  tabUpgrade,
 }
 
 // showHearth opens the Hearth at a tab, with sampleKit's gear, for a
@@ -412,5 +425,16 @@ func showHearth(g *game, tab hearthTab, what string) {
 	}
 	if what == "gild" {
 		g.gear.said = "Gilded! +2"
+	}
+	switch what {
+	case "emberhearth", "hearthask":
+		k := g.kit()
+		k.Embers = 1
+		g.gear.last.Kit = k
+		v.ask = what == "hearthask"
+	case "season", "hearthdone":
+		g.deeds.Hearth = 1
+		v.season = what == "season"
+		g.gear.said = "Your hearth burns brighter!"
 	}
 }

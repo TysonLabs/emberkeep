@@ -48,6 +48,9 @@ type hearthView struct {
 	// confirm is the piece Break Down asks about: "Break it down?"; 0 for
 	// none.
 	confirm uint32
+	// ask: Upgrade Hearth asks "Place the Spring Ember in your hearth?";
+	// season: the Season 1 complete screen shows (#325).
+	ask, season bool
 }
 
 // openHearth opens the Hearth at Craft, for the line of the weapon in
@@ -125,6 +128,10 @@ func (s *scene) drawHearth(g *game, p ui.Rect) {
 	t, kit := gear.Built(), g.kit()
 	x, y := p.X+codexEdge, p.Y+codexHead+20
 	wide := p.W - 2*codexEdge
+	if v.season {
+		s.drawSeasonDone(g, x, y, wide, p.Y+p.H-codexEdge)
+		return
+	}
 	tabW := (wide - 4*8) / float32(hearthTabs)
 	for i := hearthTab(0); i < hearthTabs; i++ {
 		r := ui.Rect{X: x + float32(i)*(tabW+8), Y: y, W: tabW, H: 44}
@@ -145,7 +152,7 @@ func (s *scene) drawHearth(g *game, p ui.Rect) {
 	case tabBreak:
 		s.drawBreak(g, t, kit, x, y, wide, bottom)
 	case tabUpgrade:
-		s.drawUpgradeHearth(x, y, wide)
+		s.drawUpgradeHearth(g, x, y, wide)
 	}
 	said := g.gearWhy()
 	if said == "" {
@@ -204,7 +211,7 @@ func (s *scene) drawTabIcon(tab hearthTab, x, y, d float32, c color.RGBA) {
 		rl.DrawRing(rl.NewVector2((x+d/2)*sc, (y+d/2)*sc), 0.3*d*sc, 0.42*d*sc, 20, 160, 12, c)
 		rl.DrawRing(rl.NewVector2((x+d/2)*sc, (y+d/2)*sc), 0.3*d*sc, 0.42*d*sc, 200, 340, 12, c)
 	case tabUpgrade:
-		drawEssence(sc, x, y, d, c)
+		drawSpringEmber(sc, x, y, d, float64(c.A)/255)
 	}
 }
 
@@ -420,12 +427,56 @@ func (s *scene) drawBreak(g *game, t *gear.Tuning, kit gear.Kit, x, y, wide, bot
 	}
 }
 
-// drawUpgradeHearth draws Upgrade Hearth: it waits for the Spring Ember,
-// which the Nature Elemental gives (#325).
-func (s *scene) drawUpgradeHearth(x, y, wide float32) {
+// drawUpgradeHearth draws Upgrade Hearth (#325): it waits for the Spring
+// Ember, which the Nature Elemental gives; with the ember in the pack it
+// asks to place it, once; then the hearth burns brighter.
+func (s *scene) drawUpgradeHearth(g *game, x, y, wide float32) {
 	k := s.hud
-	drawEssence(k.Scale(), x+wide/2-32, y+8, 64, ui.Cream)
-	words := "Bring the Spring Ember home!"
-	k.Label(x+(wide-k.Measure(words, ui.Dialog, ui.Display))/2, y+92, words, ui.Dialog, ui.Display, ui.Gold)
-	k.Button(ui.Rect{X: x + (wide-240)/2, Y: y + 140, W: 240, H: ui.ButtonHeight}, "Upgrade Hearth", ui.Primary, false)
+	v := &g.guide.hearth
+	centre := func(words string, y float32, size ui.Size, face ui.Face, ink color.RGBA) {
+		k.Label(x+(wide-k.Measure(words, size, face))/2, y, words, size, face, ink)
+	}
+	drawSpringEmber(k.Scale(), x+wide/2-32, y+8, 64, 1)
+	button := ui.Rect{X: x + (wide-240)/2, Y: y + 140, W: 240, H: ui.ButtonHeight}
+	switch {
+	case g.deeds.SeasonDone():
+		centre("Your hearth burns brighter!", y+92, ui.Dialog, ui.Display, ui.Gold)
+		k.Button(button, "Hearth upgraded", ui.Quiet, false)
+	case v.ask:
+		centre("Place the Spring Ember in your hearth?", y+92, ui.Dialog, ui.Display, ui.Gold)
+		yes := ui.Rect{X: x + wide/2 - 12 - 180, Y: y + 140, W: 180, H: ui.ButtonHeight}
+		no := ui.Rect{X: x + wide/2 + 12, Y: y + 140, W: 180, H: ui.ButtonHeight}
+		if k.Button(yes, "Yes!", ui.Primary, g.gearWhy() == "") {
+			g.tell(proto.UpgradeHearth{})
+		}
+		if k.Button(no, "Not yet", ui.Quiet, true) {
+			v.ask = false
+		}
+	case g.kit().Embers > 0:
+		centre("You brought the Spring Ember home!", y+92, ui.Dialog, ui.Display, ui.Gold)
+		if k.Button(button, "Upgrade Hearth", ui.Primary, g.gearWhy() == "") {
+			v.ask = true
+			g.gear.said = ""
+		}
+	default:
+		centre("Bring the Spring Ember home!", y+92, ui.Dialog, ui.Display, ui.Gold)
+		k.Button(button, "Upgrade Hearth", ui.Primary, false)
+	}
+}
+
+// drawSeasonDone draws the Season 1 complete screen in the Hearth's frame,
+// from y to bottom (#325).
+func (s *scene) drawSeasonDone(g *game, x, y, wide, bottom float32) {
+	k := s.hud
+	centre := func(words string, y float32, size ui.Size, face ui.Face, ink color.RGBA) {
+		k.Label(x+(wide-k.Measure(words, size, face))/2, y, words, size, face, ink)
+	}
+	mid := y + (bottom-y)/2
+	s.title(x+wide/2, mid-120, "Season 1 complete!")
+	centre("You brought the Spring Ember home, keeper!", mid-78, ui.Dialog, ui.Display, ui.Cream)
+	drawSpringEmber(k.Scale(), x+wide/2-48, mid-36, 96, 1)
+	home := func(box ui.Rect, ink color.RGBA) { k.Icon(box.X, box.Y, box.W, ui.IconHome, ink) }
+	if k.ButtonArt(ui.Rect{X: x + (wide-260)/2, Y: mid + 80, W: 260, H: ui.ButtonHeight}, "Back to hearth", ui.Heading, ui.Primary, true, 22, home) {
+		g.guide.hearth.season = false
+	}
 }
