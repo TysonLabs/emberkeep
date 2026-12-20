@@ -210,8 +210,14 @@ func TestTheComingRowsAndTheIdeasPictures(t *testing.T) {
 func TestMyBlocksAndThePainterFitTheSmallestWindow(t *testing.T) {
 	panel := ui.Rect{X: 64, Y: 24, W: ui.MinWidth - 128, H: ui.MinHeight - 48}
 	footerTop := panel.Y + panel.H - codexEdge - float32(ui.Small)
-	// The page: two lines of words, then ten rows of slots.
-	if bottom := panel.Y + codexHead + 16 + 44 + 2*(float32(ui.Body)+8) + 16 + 10*29; bottom > footerTop {
+	x := panel.X + codexEdge + codexListW + 48
+	wide := panel.X + panel.W - codexEdge - x
+	lines := len(ui.Wrap(guideIntro(guideMyBlocks, proto.Land), wide, func(text string) float32 {
+		return wideText(text, ui.Body, ui.Plain)
+	}))
+	pageTop := panel.Y + codexHead + 16 + 44 + float32(lines)*(float32(ui.Body)+8) + 16
+	// The page words, then ten rows of slots.
+	if bottom := pageTop + 10*29; bottom > footerTop {
 		t.Errorf("the My Blocks slots end at %v, under the footer at %v", bottom, footerTop)
 	}
 	f := paintLayout(panel)
@@ -254,5 +260,27 @@ func TestThePaletteRowsAreFull(t *testing.T) {
 	}
 	if per, _ := paletteGrid(16*(paintSwatch+3)-3, n); per != 16 {
 		t.Errorf("at sixteen swatches wide: %d a row, want 16", per)
+	}
+}
+
+// TestMyBlocksForgetFitsTheSmallestWindow checks that Forget's question
+// still fits above the Guide footer at 1024x600 with Put on bar added.
+func TestMyBlocksForgetFitsTheSmallestWindow(t *testing.T) {
+	panel := ui.Rect{X: 64, Y: 24, W: ui.MinWidth - 128, H: ui.MinHeight - 48}
+	footerTop := panel.Y + panel.H - codexEdge - float32(ui.Small)
+	x := panel.X + codexEdge + codexListW + 48
+	wide := panel.X + panel.W - codexEdge - x
+	lines := len(ui.Wrap(guideIntro(guideMyBlocks, proto.Land), wide, func(text string) float32 {
+		return wideText(text, ui.Body, ui.Plain)
+	}))
+	pageTop := panel.Y + codexHead + 16 + 44 + float32(lines)*(float32(ui.Body)+8) + 16
+	// A normal Forget question must still fit after the four action buttons.
+	question := forgetQuestionLines("Red bricks", 180, func(text string) float32 {
+		return wideText(text, ui.Small, ui.Plain)
+	})
+	questionTop := pageTop + 56 + 4*(ui.ButtonHeight+barGap)
+	questionBottom := questionTop + float32(len(question)-1)*float32(ui.Small)*1.35 + float32(ui.Small)
+	if questionBottom > footerTop {
+		t.Errorf("the My Blocks Forget question ends at %v, under the footer at %v", questionBottom, footerTop)
 	}
 }

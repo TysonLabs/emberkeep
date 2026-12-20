@@ -245,6 +245,11 @@ func showMenu(g *game, what string) {
 		}
 		return
 	}
+	if what == "offer" {
+		// Put on bar offered over the bar after a save from the toolbar.
+		g.offerAfterSave(1, "Tower and wall")
+		return
+	}
 	if what == "myblocks" {
 		// A bar of two blocks, the four own blocks of demoMyBlocks and the
 		// two blueprints of demoBlueprints, side by side (#311).

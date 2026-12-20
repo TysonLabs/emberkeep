@@ -123,7 +123,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas) or Blueprints (blueprints), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -412,9 +412,10 @@ type game struct {
 	myPage           myPage // the Guide's My Blocks page (painter.go)
 	changedBlocks    []world.BlockID
 	chosenPlan, turn int
-	shop             shop    // the workshop menu's blueprints
-	library          library // the Build Library (library.go, #311)
-	tools            toolbar // the workshop's toolbar (toolbar.go)
+	shop             shop     // the workshop menu's blueprints
+	library          library  // the Build Library (library.go, #311)
+	offer            barOffer // "Put on bar" after a toolbar save (pick.go)
+	tools            toolbar  // the workshop's toolbar (toolbar.go)
 	// The toolbar's box tools (boxtools.go): the box being chosen, whether
 	// clicks choose it, the player's copy of a box and whether it is being
 	// pasted, and how many of the room's layers are shown (0 for all).
@@ -874,6 +875,7 @@ const turnRate = 20.0
 func (g *game) animate(dt float64) {
 	g.fight.Advance(dt)
 	g.saidFor = math.Max(0, g.saidFor-dt)
+	g.offer.left = math.Max(0, g.offer.left-dt)
 	g.ageThings(dt)
 	g.vitals.loss.pass(dt)
 	if !g.busy() && g.atHearth() {
@@ -1107,8 +1109,9 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 		at := rl.GetMousePosition()
 		x, y := at.X/sc.hud.Scale(), at.Y/sc.hud.Scale()
 		measure := func(text string) float32 { return sc.hud.Measure(text, ui.Heading, ui.Strong) }
-		usedToolbar := g.toolbarPointerFree(captured) && g.at.realm == proto.Workshop && !g.at.menu && !g.busy() &&
-			g.useToolbarAt(toolbarBoxes(g, sc.hud.W(), measure), x, y)
+		usedToolbar := g.toolbarPointerFree(captured) && g.useOfferAt(sc.hud.W(), sc.hud.H(), x, y, sc.hud.Measure) ||
+			g.toolbarPointerFree(captured) && g.at.realm == proto.Workshop && !g.at.menu && !g.busy() &&
+				g.useToolbarAt(toolbarBoxes(g, sc.hud.W(), measure), x, y)
 		if !usedToolbar && g.pointerFree(captured) {
 			if under := sc.slotUnder(at, building, 0); under == libraryCell {
 				g.openLibraryButton(down[0] || rl.IsMouseButtonReleased(rl.MouseButtonLeft))
@@ -1120,6 +1123,10 @@ func (g *game) work(sc *scene, captured bool, dt float32) {
 	g.target = target{}
 	if captured {
 		g.target = g.look(0, 0)
+		// The middle button picks the block aimed at (#311).
+		if rl.IsMouseButtonPressed(rl.MouseButtonMiddle) {
+			g.pickBlock()
+		}
 	}
 
 	// The game's own copy of the world is changed at once. If that changed
@@ -1928,7 +1935,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawToolbar(g, g.toolbarPointerFree(captured))
 				}
 			}
-			if g.saidFor > 0 {
+			if g.offer.left > 0 && g.mode == building && !g.inMenu() && !g.busy() {
+				sc.drawOffer(g.offer)
+			} else if g.saidFor > 0 {
 				sc.drawSaid(g.said)
 			}
 			if !g.menu.open {
