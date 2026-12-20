@@ -783,9 +783,12 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
     lines from its ends to the drawing hand, in both views.
 - **The Fire Staff's effects** (#342, `cmd/emberkeep/vfx.go`):
   - A Fire Bolt leaves a trail of soft cream and pale gold embers
-    behind it, 1.8 blocks long, flickering and drifting up a little.
-    Where it hits, a soft pop: a cream puff that swells and fades with
-    six gold sparks flying out, over 0.35 s.
+    behind it that cool to amber gold (`#D9A441`) as they rise and fade,
+    with a cream glow at its head. Where it hits, a soft pop: cream puffs
+    that swell and fade, and 14 cream sparks that cool to gold as they
+    fly out and fall. Since #353 these come from `fire_bolt` in
+    `data/effects/abilities.json` ("Ability effects" in
+    [Clip files](animation.md)), not from code.
   - Burning Ground's flames: tongues of flame stand in the gold circle,
     about 1.6 for each square block. Each is a soft amber (`#D9A441`)
     cone with a pale gold (`#F6D98A`) one inside and a cream

@@ -1,0 +1,391 @@
+package impact
+
+import (
+	"hash/fnv"
+	"math"
+	"sort"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+)
+
+// The ability effects as they run (#353): each arrow, bolt, wave or
+// circle the game shows is a run of its ability's emitters from
+// abilities.json. The game tells where each is every frame (Track), when
+// a projectile hits (Strike) and, by no longer telling of it, that it is
+// over (Sweep). A run's motes are scattered from its ability and its
+// number alone, so every game that is told of the same thing shows it
+// the same way. This file needs no window: what it makes is drawn in
+// abilityfx_draw.go.
+
+// AbilityKey names one run: its ability and the server's number of the
+// shot or the circle (or any number the game gives a thing of its own).
+type AbilityKey struct {
+	Ability string
+	ID      int
+}
+
+// Anchor is where a run is now.
+type Anchor struct {
+	// At is the projectile's head, or the middle of the circle on the
+	// ground.
+	At [3]float64
+	// Dir is the way the projectile flies, or the way the circle's cone
+	// faces. It need not be of length 1.
+	Dir [3]float64
+	// Radius is the circle's radius, in blocks: the ability's own.
+	Radius float64
+	// Tip and Hand are the weapon's tip and the hand, when Sockets says
+	// the game knows them.
+	Tip, Hand [3]float64
+	Sockets   bool
+}
+
+// abilityRun is one run of an ability.
+type abilityRun struct {
+	key      AbilityKey
+	now, was Anchor // where it is, and where it was at the last pass
+	moved    bool   // was is known: the run has passed once
+	r        rng
+	owed     []float64 // each loop's motes owed, a part of one
+	hit      bool      // a projectile that hit: its loops stop
+	tracked  bool      // told of since the last Sweep
+}
+
+// mote is one thing an ability's emitter made.
+type mote struct {
+	em        *abilityEmitter // shared; never changed
+	pos, vel  [3]float64
+	age, life float64
+	phase     float64 // where its flicker and sway start
+	turn      float64 // a glyph's or a sparkle's turn, in radians
+	spin      float64 // radians a second
+}
+
+// abilitySeed gives the seed of a run: the same for the same ability and
+// number in every game.
+func abilitySeed(k AbilityKey) uint32 {
+	h := fnv.New32a()
+	h.Write([]byte(k.Ability))
+	return HitSeed(int64(h.Sum32()), int64(k.ID))
+}
+
+// Track tells where a run is now. A run not known yet starts: its
+// cast_start emitters fire at once.
+func (e *Effects) Track(k AbilityKey, a Anchor) {
+	if e.runs == nil {
+		e.runs = map[AbilityKey]*abilityRun{}
+	}
+	run := e.runs[k]
+	if run == nil {
+		run = &abilityRun{key: k, now: a, was: a, r: rng{s: abilitySeed(k)}}
+		e.runs[k] = run
+		e.fireOnce(run, whenCastStart, a.At)
+	}
+	run.now, run.tracked = a, true
+}
+
+// Strike tells that a run's projectile hit at a place: its hit emitters
+// fire there once, and its loops stop. A run not known, or that already
+// hit, does nothing.
+func (e *Effects) Strike(k AbilityKey, at [3]float64) {
+	run := e.runs[k]
+	if run == nil || run.hit {
+		return
+	}
+	run.hit = true
+	e.fireOnce(run, whenHit, at)
+}
+
+// Sweep ends every run not told of (Track) since the last Sweep: its
+// cast_end emitters fire where it was last. Call it once a frame, after
+// telling of every run that goes on. Motes already made live out their
+// lives.
+func (e *Effects) Sweep() {
+	for _, k := range e.runKeys() {
+		run := e.runs[k]
+		if !run.tracked {
+			e.fireOnce(run, whenCastEnd, run.now.At)
+			delete(e.runs, k)
+			continue
+		}
+		run.tracked = false
+	}
+}
+
+// Runs gives how many runs there are.
+func (e *Effects) Runs() int { return len(e.runs) }
+
+// runKeys gives the runs' keys in a fixed order, so the caps keep the
+// same motes whatever order a map gives.
+func (e *Effects) runKeys() []AbilityKey {
+	keys := make([]AbilityKey, 0, len(e.runs))
+	for k := range e.runs {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		if keys[i].Ability != keys[j].Ability {
+			return keys[i].Ability < keys[j].Ability
+		}
+		return keys[i].ID < keys[j].ID
+	})
+	return keys
+}
+
+// fireOnce makes the motes of a run's emitters of one moment, at a
+// place.
+func (e *Effects) fireOnce(run *abilityRun, when string, at [3]float64) {
+	caps := AbilityCapsOf(quality, reducedMotion)
+	for _, em := range abilityUses[run.key.Ability] {
+		if em.when != when {
+			continue
+		}
+		n := int(math.Round(float64(em.count) * caps.RateShare))
+		for range n {
+			e.addMote(caps, e.makeMote(run, em, at, at, 1))
+		}
+	}
+}
+
+// passAbilities moves every run and mote on by dt seconds: the loops
+// make the motes they owe, and the motes over go.
+func (e *Effects) passAbilities(dt float64) {
+	caps := AbilityCapsOf(quality, reducedMotion)
+	// The motes move first, so those made now start where they are made.
+	keep := e.motes[:0]
+	for _, m := range e.motes {
+		m.age += dt
+		if m.age >= m.life {
+			continue
+		}
+		m.move(dt)
+		keep = append(keep, m)
+	}
+	clear(e.motes[len(keep):])
+	e.motes = keep
+	if len(e.motes) > caps.Motes {
+		// The quality was lowered: the oldest go.
+		e.motes = append(e.motes[:0], e.motes[len(e.motes)-caps.Motes:]...)
+	}
+	for _, k := range e.runKeys() {
+		run := e.runs[k]
+		ems := abilityUses[k.Ability]
+		if len(run.owed) != len(ems) {
+			run.owed = make([]float64, len(ems)) // a new file's emitters
+		}
+		for i, em := range ems {
+			if em.when != whenLoop || (run.hit && em.attach == "projectile") {
+				continue
+			}
+			due := em.rate * caps.RateShare * dt
+			owed := run.owed[i]
+			total := owed + due
+			n := int(total)
+			run.owed[i] = total - float64(n)
+			for j := range n {
+				// Spread along the way it came since the last pass, so a
+				// fast bolt leaves an even trail, not clumps.
+				along := (1 - owed + float64(j)) / due
+				if !run.moved {
+					along = 1
+				}
+				head := lerp3(run.was.At, run.now.At, along)
+				m := e.makeMote(run, em, head, head, along)
+				// Made part way through the pass: it has lived the rest.
+				early := (1 - along) * dt
+				m.age = math.Min(early, m.life*0.99)
+				m.move(m.age)
+				e.addMote(caps, m)
+			}
+		}
+		run.was, run.moved = run.now, true
+	}
+}
+
+// addMote keeps a mote if the cap has room.
+func (e *Effects) addMote(caps AbilityCaps, m mote) {
+	if len(e.motes) >= caps.Motes {
+		return
+	}
+	e.motes = append(e.motes, m)
+}
+
+// makeMote makes one mote of an emitter of a run. head is the place a
+// projectile's or a hit's mote starts from; mid is the middle "out" aims
+// away from. along is how far through the pass it is made, for a socket
+// between where it was and where it is.
+func (e *Effects) makeMote(run *abilityRun, em *abilityEmitter, head, mid [3]float64, along float64) mote {
+	r := &run.r
+	a := run.now
+	dir := unit(a.Dir, [3]float64{1, 0, 0})
+	// Every number is drawn, used or not, in the same order, so what an
+	// emitter makes does not depend on the others' kinds.
+	ang, far, back := r.between(0, 2*math.Pi), r.next(), r.next()
+	jx, jy, jz, jl := r.between(-1, 1), r.between(-1, 1), r.between(-1, 1), r.next()
+	aimA, aimB := r.next(), r.next()
+	speed := r.between(em.speed[0], em.speed[1])
+	life := r.between(em.life[0], em.life[1])
+	phase := r.between(0, 2*math.Pi)
+	spin := r.between(-1, 1) * em.spin
+
+	start := head
+	switch em.attach {
+	case "projectile":
+		d := em.back[0] + (em.back[1]-em.back[0])*back
+		start = [3]float64{head[0] - dir[0]*d, head[1] - dir[1]*d, head[2] - dir[2]*d}
+	case "socket":
+		if !a.Sockets {
+			start = a.At
+		} else {
+			start = a.Tip
+			if em.socket == "hand" {
+				start = a.Hand
+			}
+			if run.moved && run.was.Sockets {
+				was := run.was.Tip
+				if em.socket == "hand" {
+					was = run.was.Hand
+				}
+				start = lerp3(was, start, along)
+			}
+		}
+		mid = start
+	case "area":
+		lo, hi := em.areaShare[0]*a.Radius, em.areaShare[1]*a.Radius
+		d := math.Sqrt(lo*lo + (hi*hi-lo*lo)*far) // even over the area
+		t := ang
+		if em.area == "cone" {
+			t = math.Atan2(dir[2], dir[0]) + (ang/math.Pi-1)*em.cone/2
+		}
+		mid = a.At
+		start = [3]float64{a.At[0] + d*math.Cos(t), a.At[1], a.At[2] + d*math.Sin(t)}
+	}
+	if em.jitter > 0 {
+		j := unit([3]float64{jx, jy, jz}, [3]float64{0, 1, 0})
+		s := em.jitter * math.Cbrt(jl)
+		if onGround(em.kind) {
+			j[1] = 0
+		}
+		start = [3]float64{start[0] + j[0]*s, start[1] + j[1]*s, start[2] + j[2]*s}
+	}
+
+	var aim [3]float64
+	switch em.aim {
+	case "up":
+		aim = [3]float64{0, 1, 0}
+	case "facing":
+		aim = dir
+	case "back":
+		aim = [3]float64{-dir[0], -dir[1], -dir[2]}
+	case "out":
+		aim = unit([3]float64{start[0] - mid[0], 0, start[2] - mid[2]}, [3]float64{math.Cos(ang), 0, math.Sin(ang)})
+	case "around":
+		aim = [3]float64{0, 1, 0}
+	}
+	spread := em.spread
+	if em.aim == "around" {
+		spread = math.Pi
+	}
+	aim = inCone(aim, spread, aimA, aimB)
+	m := mote{
+		em:    em,
+		pos:   start,
+		vel:   [3]float64{aim[0] * speed, aim[1] * speed, aim[2] * speed},
+		life:  life,
+		phase: phase,
+		turn:  phase,
+		spin:  spin,
+	}
+	return m
+}
+
+// move moves a mote on by dt seconds: its drag slows it and its rise
+// pushes it up.
+func (m *mote) move(dt float64) {
+	if dt <= 0 {
+		return
+	}
+	k := math.Exp(-m.em.drag * dt)
+	m.vel = [3]float64{m.vel[0] * k, m.vel[1]*k + m.em.rise*dt, m.vel[2] * k}
+	for i := range m.pos {
+		m.pos[i] += m.vel[i] * dt
+	}
+	m.turn += m.spin * dt
+}
+
+// MoteLook is what a test or a tool sees of a mote now: its kind, where
+// it is, its size, its colour and opacity (with the flicker) and the
+// share of its life gone.
+type MoteLook struct {
+	Kind    string
+	Pos     [3]float64
+	Vel     [3]float64
+	Size    float64
+	Colour  rl.Color
+	Share   float64
+	Turn    float64 // a glyph's or a sparkle's turn, in radians
+	Sway    float64 // a flame's tip, to the side, in blocks
+	Stretch float64
+}
+
+// look gives how a mote looks now, under the caps of the quality in use.
+func (m *mote) look(caps AbilityCaps) MoteLook {
+	u := math.Max(0, math.Min(1, m.age/m.life))
+	c := m.em.colour.at(u)
+	alpha := m.em.alpha.at(u)
+	if f := m.em.flicker * caps.FlickerShare; f > 0 {
+		alpha *= 1 - f*(0.5+0.5*math.Sin(m.age*23+m.phase))
+	}
+	c.A = uint8(math.Round(255 * math.Max(0, math.Min(1, alpha))))
+	sway := m.em.sway * caps.SwayShare * math.Sin(m.age*9+m.phase)
+	turn := m.phase + (m.turn-m.phase)*caps.SwayShare
+	return MoteLook{Kind: m.em.kind, Pos: m.pos, Vel: m.vel, Size: m.em.size.at(u), Colour: c, Share: u, Turn: turn, Sway: sway, Stretch: m.em.stretch}
+}
+
+// Motes gives how every mote looks now, the oldest first.
+func (e *Effects) Motes() []MoteLook {
+	caps := AbilityCapsOf(quality, reducedMotion)
+	out := make([]MoteLook, len(e.motes))
+	for i := range e.motes {
+		out[i] = e.motes[i].look(caps)
+	}
+	return out
+}
+
+// lerp3 gives the point a share u of the way from a to b.
+func lerp3(a, b [3]float64, u float64) [3]float64 {
+	return [3]float64{a[0] + (b[0]-a[0])*u, a[1] + (b[1]-a[1])*u, a[2] + (b[2]-a[2])*u}
+}
+
+// unit gives v of length 1, or or if v has none.
+func unit(v, or [3]float64) [3]float64 {
+	l := math.Sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2])
+	if l < 1e-9 {
+		return or
+	}
+	return [3]float64{v[0] / l, v[1] / l, v[2] / l}
+}
+
+// inCone gives a way within spread radians of a way d, picked by two
+// numbers from 0 to 1, even over the cap of the sphere it covers.
+func inCone(d [3]float64, spread, a, b float64) [3]float64 {
+	if spread <= 0 {
+		return d
+	}
+	cosMin := math.Cos(math.Min(spread, math.Pi))
+	ct := 1 - a*(1-cosMin)
+	st := math.Sqrt(math.Max(0, 1-ct*ct))
+	phi := 2 * math.Pi * b
+	// Two ways across d.
+	ref := [3]float64{0, 1, 0}
+	if math.Abs(d[1]) > 0.9 {
+		ref = [3]float64{1, 0, 0}
+	}
+	u := unit(cross(d, ref), [3]float64{1, 0, 0})
+	v := cross(d, u)
+	cp, sp := math.Cos(phi), math.Sin(phi)
+	return [3]float64{
+		d[0]*ct + (u[0]*cp+v[0]*sp)*st,
+		d[1]*ct + (u[1]*cp+v[1]*sp)*st,
+		d[2]*ct + (u[2]*cp+v[2]*sp)*st,
+	}
+}

@@ -53,6 +53,8 @@ type Effects struct {
 	ripples  []ripple
 	scorches []scorch
 	sources  []emberSource
+	runs     map[AbilityKey]*abilityRun // the ability effects running (abilityfx.go)
+	motes    []mote                     // what they made
 	// Surface, if set, gives the ground's top at (x, z) under a flat top
 	// at y, and whether the ground is carved there: a slam's crack ring
 	// lies in its crater and stays as long as the crater (#203).
@@ -72,6 +74,15 @@ func (e *Effects) Clone() Effects {
 		ripples:  append([]ripple(nil), e.ripples...),
 		scorches: append([]scorch(nil), e.scorches...),
 		sources:  append([]emberSource(nil), e.sources...),
+		motes:    append([]mote(nil), e.motes...),
+	}
+	if e.runs != nil {
+		c.runs = make(map[AbilityKey]*abilityRun, len(e.runs))
+		for k, r := range e.runs {
+			run := *r
+			run.owed = append([]float64(nil), r.owed...)
+			c.runs[k] = &run
+		}
 	}
 	for k := range e.parts {
 		c.parts[k] = append([]particle(nil), e.parts[k]...)
@@ -137,6 +148,7 @@ func (e *Effects) Pass(dt float64) {
 	}
 	e.flashes = flashes
 	e.passMarks(dt)
+	e.passAbilities(dt)
 }
 
 // Frames are the pictures of a puff of dust and of the two kinds of crack

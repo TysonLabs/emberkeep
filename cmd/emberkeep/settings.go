@@ -187,6 +187,7 @@ func (g *game) setReducedMotion(on bool) {
 		return
 	}
 	g.settings.ReducedMotion = on
+	impact.SetReducedMotion(on)
 	if on {
 		g.impact = impact.Felt{}
 	}
