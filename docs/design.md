@@ -223,7 +223,9 @@ Delver, Wright).
 - **Weapons are swapped outside combat and outside dungeons.** A player can
   change weapon at any time in the open world when not in a fight. Inside
   a dungeon the weapon is fixed: the party chooses its jobs before it goes
-  in.
+  in. Built (#337): the Weapons menu (U) changes weapons anywhere. "In
+  a fight" is a Sparring or dungeon run, being down, or a blow under way
+  (`Server.mayPick`); holding the weapon out is not.
 - **Players have a level too.** Besides weapon levels, the player has a
   level of their own, which is an overall gain in power whatever weapon
   they hold.
@@ -339,6 +341,14 @@ Proposed, not yet decided:
 - Perks are small lasting bonuses, chosen as the weapon levels: a few
   choices, each between two options, so two players with the same weapon
   need not be the same.
+- **Perks can be changed outside a fight** (owner decision, 20 December
+  2026, #337). A keeper may change a chosen perk to the other choice at
+  its level, and pick the mastery again, any time outside a fight and
+  outside a dungeon: the same rule as changing weapons (`Server.mayPick`:
+  not down, no blow under way, not in a Sparring or dungeon run). The
+  server checks it and saves the pick, and the bonus follows at once. A
+  perk picked at level 3 and again at level 7 (or 5 and 9) counts twice.
+  Talents & Abilities says "Change perks any time outside a fight".
 - Gear found in dungeons gives the numbers (damage, armour). The weapon's
   level gives the skills. Both matter, and neither replaces the other.
 - A support skill may still do two things with one shape where that fits

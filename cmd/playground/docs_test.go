@@ -127,8 +127,10 @@ func TestSeasonOneDocsNameTheBuiltGearAndSkillScreens(t *testing.T) {
 		t.Error("the current UI table still calls My Gear and Skills & Perks unbuilt")
 	}
 	for _, want := range []string{
-		"My Gear has the seven worn slots and Backpack",
-		"Built: Skills & Perks for all four weapon families",
+		// #337 split My Gear into Character and Inventory and renamed
+		// Skills & Perks.
+		"Character (P), Weapons (U), Inventory (I) and Talents & Abilities (K)",
+		"Built: Talents & Abilities for all four weapon families",
 	} {
 		if !strings.Contains(ui, want) {
 			t.Errorf("the UI status does not say %q", want)
@@ -309,7 +311,8 @@ func TestGearQualityColoursDoNotForbidDestructiveControls(t *testing.T) {
 
 func TestGearComparisonGuideNamesTheNoComparisonCases(t *testing.T) {
 	ui := strings.Join(strings.Fields(readGuide(t, "ui.md")), " ")
-	want := "An equal stat, the worn piece itself, or a slot with nothing worn shows neither comparison."
+	// #337: Inventory says what a piece gives over the one worn.
+	want := `A piece that gives nothing more says "Not better than yours" in textDim; with nothing worn in its slot, it says all it gives.`
 	if !strings.Contains(ui, want) {
 		t.Errorf("the My Gear guide does not say %q", want)
 	}

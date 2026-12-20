@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"math"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/progress"
@@ -234,5 +235,73 @@ func TestASavedProgressThatIsNotOneIsRefused(t *testing.T) {
 	}
 	if _, err := Load(bytes.NewReader(saved.Bytes()), 0); !errors.Is(err, ErrSave) {
 		t.Errorf("loading a save with a keeper at level 11: %v", err)
+	}
+}
+
+// A chosen perk is swapped for the other choice at its level anywhere outside a fight and outside a dungeon:
+// on the land and in the training grounds, not in a Sparring run or a
+// dungeon. The bonus follows the swap, and a perk picked again at level
+// 7 still counts twice (#337).
+func TestAPerkIsSwappedAtHomeAndInTheGroundsButNotInARun(t *testing.T) {
+	s := newServer(t, 4)
+	ann := join(t, s, "Ann")
+	ann.hear()
+	tu := s.tuning()
+	f := progress.SwordShield
+	grow(s, ann.who, progress.MaxLevel)
+	p := s.at(ann.who)
+	first, other := tu.Weapons[f].Perks[0][0], tu.Weapons[f].Perks[0][1]
+	if tu.Weapons[f].Perks[2][0].ID != first.ID {
+		t.Fatalf("level 7 does not offer %s again", first.ID)
+	}
+	pick := func(at, choice int) {
+		s.Handle(ann.who, proto.PickPerk{Family: f, At: at, Choice: choice})
+		s.Events(ann.who)
+	}
+	near := func(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
+	// On the land: picked, picked again at 7 (twice the bonus), swapped.
+	pick(0, 1)
+	pick(2, 1)
+	if got := p.char.Bonus(tu, f, first.Stat); !near(got, 2*first.Amount) {
+		t.Fatalf("picked at 3 and 7: %s bonus %v, want %v", first.Stat, got, 2*first.Amount)
+	}
+	pick(0, 2)
+	if p.char.Weapons[f].Perks[0] != 2 {
+		t.Fatal("a swap on the land was not kept")
+	}
+	if got := p.char.Bonus(tu, f, first.Stat); !near(got, first.Amount) {
+		t.Errorf("after the swap: %s bonus %v, want %v", first.Stat, got, first.Amount)
+	}
+	if got := p.char.Bonus(tu, f, other.Stat); first.Stat != other.Stat && !near(got, other.Amount) {
+		t.Errorf("after the swap: %s bonus %v, want %v", other.Stat, got, other.Amount)
+	}
+	// In the training grounds, outside a run: swapped back.
+	toGrounds(s, ann.who, ringSpot(0))
+	s.Events(ann.who)
+	pick(0, 1)
+	if p.char.Weapons[f].Perks[0] != 1 {
+		t.Fatal("a swap in the training grounds was not kept")
+	}
+	// In a Sparring run: refused.
+	s.Handle(ann.who, proto.Stance{Fighting: true})
+	s.Handle(ann.who, proto.Spar{Act: proto.SparStart})
+	if !s.inRun(p) {
+		t.Fatal("no Sparring run started")
+	}
+	pick(0, 2)
+	if p.char.Weapons[f].Perks[0] != 1 {
+		t.Errorf("a swap in a Sparring run was kept: %+v", p.char.Weapons[f])
+	}
+	// In a dungeon: refused.
+	d := newServer(t, 1)
+	bo := join(t, d, "Bo")
+	bo.hear()
+	grow(d, bo.who, progress.MaxLevel)
+	d.Handle(bo.who, proto.PickPerk{Family: f, At: 0, Choice: 1})
+	goDungeon(t, d, bo.who, "root_cellar")
+	d.Events(bo.who)
+	d.Handle(bo.who, proto.PickPerk{Family: f, At: 0, Choice: 2})
+	if got := d.at(bo.who).char.Weapons[f].Perks[0]; got != 1 {
+		t.Errorf("a swap in a dungeon was kept: %d", got)
 	}
 }

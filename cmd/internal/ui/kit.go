@@ -354,6 +354,7 @@ const (
 	Quiet       Kind = iota // most buttons
 	Primary                 // the one thing a screen is for
 	Destructive             // quit, delete
+	Positive                // a good next step, in warm gold: orange is for enemy danger (#338)
 )
 
 // buttonColours gives the opaque text and body pair for a button, plus
@@ -366,6 +367,8 @@ func buttonColours(kind Kind, s state) (body, edge, word color.RGBA) {
 		body, edge, word = Copper, Gold, TextOnLight
 	case Destructive:
 		body, edge, word = DangerPanel, faded(Danger, 0.6), DangerText
+	case Positive:
+		body, edge, word = WarmGold, Cream, TextOnLight
 	}
 	switch s {
 	case hovered:
@@ -374,6 +377,9 @@ func buttonColours(kind Kind, s state) (body, edge, word color.RGBA) {
 		body, edge = lit(body, 0.06), Gold
 	case disabled:
 		body, edge, word = PanelRaised, faded(edge, DisabledAlpha), TextDim
+	}
+	if kind == Positive && (s == hovered || s == pressed) {
+		edge = Cream // a gold edge would not show on the gold body
 	}
 	return body, edge, word
 }

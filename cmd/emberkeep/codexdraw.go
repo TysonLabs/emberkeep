@@ -118,7 +118,7 @@ func (s *scene) drawCodex(g *game) {
 	} else {
 		s.drawCodexTiles(g, cats[v.cat], x, top, right-x, p.Y+p.H-codexEdge)
 	}
-	back := "Back to Menu"
+	back := g.backWords()
 	if v.text != "" {
 		back = "Clear search"
 	}

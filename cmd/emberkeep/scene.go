@@ -225,11 +225,14 @@ type scene struct {
 	// garden is what the Elemental's Garden draws in the world this frame
 	// (#325), and still says motion is reduced.
 	garden gardenMarks
+	hearth hearthProps
 	still  bool
 
 	// hud is the UI kit the HUD is drawn with. It only shows: the pointer
 	// and the keys are the game's.
 	hud *ui.Kit
+	// playing is where the player plays, for the Guide's Statistics page.
+	playing where
 	// icons are the pictures of the fighting bar's skills.
 	icons icons
 	// menuLayer is what the game menu is drawn into while it fades in.
@@ -643,6 +646,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	}
 	telegraph.Draw(s.telegraphs, s.telegraphNow)
 	drawGarden(s.garden, s.still) // #325: seeds, the weak spot, the mending, the hearth
+	drawHearthProps(s.hearth)     // #337: the Hearth's signpost and anvil
 	// A creature's embers show over its telegraph.
 	if s.thrown != nil {
 		s.thrown.DrawCreatureEffects(lens)

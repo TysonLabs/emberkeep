@@ -67,18 +67,8 @@ func TestTheKeysMoveOverEveryRow(t *testing.T) {
 	g := fighter()
 	g.escape()
 	g.press(menuKeys{down: true})
-	if g.menu.row != rowCodex || !g.menu.keys {
-		t.Fatalf("Down from Resume went to row %d, want the Codex", g.menu.row)
-	}
-	g.press(menuKeys{down: true})
-	if g.menu.row != rowProgress {
-		t.Fatalf("Down from the Codex went to row %d, want Progress", g.menu.row)
-	}
-	g.press(menuKeys{down: true})
-	g.press(menuKeys{down: true})
-	g.press(menuKeys{down: true})
-	if g.menu.row != rowSettings {
-		t.Fatalf("Down past Challenges went to row %d, want Settings", g.menu.row)
+	if g.menu.row != rowSettings || !g.menu.keys {
+		t.Fatalf("Down from Resume went to row %d, want Settings", g.menu.row)
 	}
 	g.press(menuKeys{down: true})
 	if g.menu.row != rowExit {
@@ -92,7 +82,7 @@ func TestTheKeysMoveOverEveryRow(t *testing.T) {
 	if g.menu.row != rowExit {
 		t.Errorf("Shift+Tab from Resume went to %d", g.menu.row)
 	}
-	for i := 0; i < 6; i++ { // Save and Exit up to Resume
+	for i := 0; i < 2; i++ { // Save and Exit up to Resume
 		g.press(menuKeys{up: true})
 	}
 	g.press(menuKeys{choose: true})
@@ -105,8 +95,8 @@ func TestARowNotBuiltIsSkipped(t *testing.T) {
 	was := menuRow[rowSettings].works
 	menuRow[rowSettings].works = false
 	defer func() { menuRow[rowSettings].works = was }()
-	if got := nextRow(rowChallenges, 1, (&game{}).rowShown); got != rowExit {
-		t.Errorf("Down past Challenges went to row %d, want Save and Exit", got)
+	if got := nextRow(rowResume, 1, (&game{}).rowShown); got != rowExit {
+		t.Errorf("Down past Resume went to row %d, want Save and Exit", got)
 	}
 	g := fighter()
 	g.escape()
@@ -194,7 +184,7 @@ func TestWhereThePlayerPlays(t *testing.T) {
 
 func TestMenuRowsShrinkToFitTheWindow(t *testing.T) {
 	for _, c := range []struct{ screen, want float32 }{{720, ui.RowHeight}, {1440, ui.RowHeight}, {640, 49.14}, {600, menuRowLeast}} {
-		if got := menuRowHeight(c.screen, menuRows-2); !near(float64(got), float64(c.want), 0.1) {
+		if got := menuRowHeight(c.screen, 7); !near(float64(got), float64(c.want), 0.1) {
 			t.Errorf("at %v tall a row is %v, want %v", c.screen, got, c.want)
 		}
 	}
