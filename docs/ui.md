@@ -1414,7 +1414,11 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   fade or rise.
 - **Talents & Abilities** (K, #337; formerly Skills & Perks, a pane of
   Progress): "Change perks any time outside a fight" at the right of the
-  header. At the left, YOUR WEAPONS ("Pick one to see"): a card for each
+  header, or why not, as Weapons says it ("Not inside a dungeon!", "Not
+  while fighting!"), with Pick and Swap dimmed. A keeper changes a
+  chosen perk to the other choice at its level, and picks the mastery
+  again, where weapons change (see "In a fight" below and
+  docs/design.md); the server checks it too. At the left, YOUR WEAPONS ("Pick one to see"): a card for each
   weapon, its picture, name, "Weapon Level n", a gold bar and its XP, and
   a gold "Pick one!" pill while a perk or the mastery waits; a click
   shows that weapon at the right (the one in hand at first). ABILITIES
@@ -1482,8 +1486,10 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   520 XP", and **Switch Weapon** (Positive, with an arrow) that opens
   Weapons; under it "All 4 starter weapons are yours. Switch any time
   outside a fight." ACTIVE PERKS (the weapon's name at the right): a
-  gold-edged card with a star for each perk and the mastery picked, or
-  "No perks yet. Reach Weapon Level 3 to pick one!".
+  gold-edged card with a star for each perk and the mastery picked, two
+  across with their lines; where they do not all fit (a 1024 by 600
+  window), three across with their names only. Or "No perks yet. Reach
+  Weapon Level 3 to pick one!".
 - **Weapons** (U, owns changing weapons): "Switch any time outside a
   fight" beside the title, or why not: "Not inside a dungeon!" or "Not
   while fighting!" (a Sparring run). Four cards, two by two, one per
@@ -1511,7 +1517,8 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   picture, its name, its quality in a chip in the quality's colour (the
   card's edge too) and its slot in a chip, what it gives over the piece
   worn in green ("+2 Health, +4 Armour", `gainWords`; a weapon as it
-  would be held) with "vs. equipped" under it, and **Wear it** (or
+  would be held) across the card, "vs. equipped" under it where there is
+  room, and **Wear it** (or
   **Hold it** for a weapon, Positive): one click puts it on. A piece that
   gives nothing more says "Not better than yours" in textDim; with
   nothing worn in its slot, it says all it gives. The server's refusal or

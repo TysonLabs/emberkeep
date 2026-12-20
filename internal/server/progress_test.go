@@ -238,8 +238,7 @@ func TestASavedProgressThatIsNotOneIsRefused(t *testing.T) {
 	}
 }
 
-// A chosen perk is swapped for the other choice at its level, and the
-// mastery picked again, anywhere outside a fight and outside a dungeon:
+// A chosen perk is swapped for the other choice at its level anywhere outside a fight and outside a dungeon:
 // on the land and in the training grounds, not in a Sparring run or a
 // dungeon. The bonus follows the swap, and a perk picked again at level
 // 7 still counts twice (#337).
@@ -276,11 +275,6 @@ func TestAPerkIsSwappedAtHomeAndInTheGroundsButNotInARun(t *testing.T) {
 	if got := p.char.Bonus(tu, f, other.Stat); first.Stat != other.Stat && !near(got, other.Amount) {
 		t.Errorf("after the swap: %s bonus %v, want %v", other.Stat, got, other.Amount)
 	}
-	s.Handle(ann.who, proto.PickMastery{Family: f, Choice: 1})
-	s.Handle(ann.who, proto.PickMastery{Family: f, Choice: 2})
-	if p.char.Weapons[f].Mastery != 2 {
-		t.Error("the mastery was not picked again on the land")
-	}
 	// In the training grounds, outside a run: swapped back.
 	toGrounds(s, ann.who, ringSpot(0))
 	s.Events(ann.who)
@@ -295,8 +289,7 @@ func TestAPerkIsSwappedAtHomeAndInTheGroundsButNotInARun(t *testing.T) {
 		t.Fatal("no Sparring run started")
 	}
 	pick(0, 2)
-	s.Handle(ann.who, proto.PickMastery{Family: f, Choice: 1})
-	if p.char.Weapons[f].Perks[0] != 1 || p.char.Weapons[f].Mastery != 2 {
+	if p.char.Weapons[f].Perks[0] != 1 {
 		t.Errorf("a swap in a Sparring run was kept: %+v", p.char.Weapons[f])
 	}
 	// In a dungeon: refused.

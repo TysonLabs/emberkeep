@@ -278,19 +278,28 @@ func (s *scene) drawCharacter(g *game) {
 		k.Label(in.X, in.Y+4, "No perks yet. Reach Weapon Level 3 to pick one!", ui.Small, ui.Plain, ui.TextDim)
 		return
 	}
-	cols := 2
-	cw := (in.W - float32(cols-1)*8) / float32(cols)
+	// Two across with their lines while all fit; else three across, names
+	// only, shorter, so every perk and the mastery show in a small window.
+	cols, gap := 2, float32(8)
 	ch := float32(44)
-	rows := max(1, int((in.H+8)/(ch+8)))
+	rows := (len(picked) + cols - 1) / cols
+	full := float32(rows)*ch+float32(rows-1)*gap <= in.H
+	if !full {
+		cols, gap = min(3, len(picked)), 6
+		rows = (len(picked) + cols - 1) / cols
+		ch = min(44, (in.H-float32(rows-1)*gap)/float32(rows))
+	}
+	cw := (in.W - float32(cols-1)*gap) / float32(cols)
 	for i, pk := range picked {
-		if i >= rows*cols {
-			break
-		}
-		r := ui.Rect{X: in.X + float32(i%cols)*(cw+8), Y: in.Y + float32(i/cols)*(ch+8), W: cw, H: ch}
+		r := ui.Rect{X: in.X + float32(i%cols)*(cw+gap), Y: in.Y + float32(i/cols)*(ch+gap), W: cw, H: ch}
 		k.Box(r, ui.PanelRaised, ui.Gold, ui.BorderWidth)
-		drawStar(k.Scale(), r.X+16, r.Y+r.H/2, 7, ui.Gold)
-		k.Label(r.X+30, r.Y+5, fitIn(k, pk[0], ui.Body, ui.Strong, r.W-38), ui.Body, ui.Strong, ui.Text)
-		k.Label(r.X+30, r.Y+25, fitIn(k, pk[1], ui.Small, ui.Plain, r.W-38), ui.Small, ui.Plain, ui.TextDim)
+		drawStar(k.Scale(), r.X+14, r.Y+r.H/2, min(7, r.H/3), ui.Gold)
+		if full {
+			k.Label(r.X+30, r.Y+5, fitIn(k, pk[0], ui.Body, ui.Strong, r.W-38), ui.Body, ui.Strong, ui.Text)
+			k.Label(r.X+30, r.Y+25, fitIn(k, pk[1], ui.Small, ui.Plain, r.W-38), ui.Small, ui.Plain, ui.TextDim)
+			continue
+		}
+		k.Label(r.X+26, r.Y+(r.H-float32(ui.Small))/2, fitIn(k, pk[0], ui.Small, ui.Strong, r.W-32), ui.Small, ui.Strong, ui.Text)
 	}
 }
 
@@ -583,19 +592,23 @@ func (s *scene) foundCard(g *game, t *gear.Tuning, kit gear.Kit, p gear.Piece, r
 	s.drawGild(icon.X+icon.W-16, icon.Y+1, p.Gild)
 	x := icon.X + side + 12
 	wide := r.X + r.W - 12 - x
-	k.Label(x, r.Y+12, fitIn(k, t.Name(p), ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
+	k.Label(x, r.Y+10, fitIn(k, t.Name(p), ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ui.Text)
 	cx := x
-	cx += k.Chip(cx, r.Y+36, t.Qualities[p.Quality].Name, ink) + 6
-	k.Chip(cx, r.Y+36, t.SlotList[p.Slot].Name, ui.TextDim)
+	cx += k.Chip(cx, r.Y+34, t.Qualities[p.Quality].Name, ink) + 6
+	k.Chip(cx, r.Y+34, t.SlotList[p.Slot].Name, ui.TextDim)
 	gain, more := gainWords(t, kit, p, g.inHand())
 	gi := ui.Good
 	if !more {
 		gi = ui.TextDim
 	}
+	// The gain has the card's whole width above the button, so it reads in
+	// full even in a 1024 by 600 window.
 	bw := float32(92)
-	k.Label(x, r.Y+66, fitIn(k, gain, ui.Small, ui.Strong, wide-bw-8), ui.Small, ui.Strong, gi)
-	k.Label(x, r.Y+84, fitIn(k, "vs. equipped", ui.Small, ui.Plain, wide-bw-8), ui.Small, ui.Plain, ui.TextDim)
-	btn := ui.Rect{X: r.X + r.W - 12 - bw, Y: r.Y + r.H - 12 - 34, W: bw, H: 34}
+	k.Label(x, r.Y+58, fitIn(k, gain, ui.Small, ui.Strong, wide), ui.Small, ui.Strong, gi)
+	if vs := "vs. equipped"; more && k.Measure(vs, ui.Small, ui.Plain) <= wide-bw-8 {
+		k.Label(x, r.Y+80, vs, ui.Small, ui.Plain, ui.TextDim)
+	}
+	btn := ui.Rect{X: r.X + r.W - 12 - bw, Y: r.Y + r.H - 10 - 30, W: bw, H: 30}
 	if k.ButtonArt(btn, equipWords(p), ui.Body, ui.Positive, why == "", 0, nil) && why == "" {
 		g.tell(proto.Equip{Piece: p.ID})
 	}

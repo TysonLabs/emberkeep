@@ -263,9 +263,15 @@ func (s *scene) drawTalents(g *game) {
 	if !v.chosen {
 		v.family = g.inHand()
 	}
+	// Perks change where weapons do: anywhere outside a fight and outside
+	// a dungeon (docs/design.md); the server checks it too.
+	why := g.weaponWhy()
 	room, closed := s.rpgFrame("TALENTS & ABILITIES", "", "K / ESC Close  ·  Pick perks at Levels 3, 5, 7, 9, and 10", func(x, y float32) {
-		words := "Change perks any time outside a fight"
-		k.Label(x-k.Measure(words, ui.Body, ui.Plain), y-float32(ui.Body)/2, words, ui.Body, ui.Plain, ui.TextDim)
+		words, ink := "Change perks any time outside a fight", ui.TextDim
+		if why != "" {
+			words, ink = why, ui.Text
+		}
+		k.Label(x-k.Measure(words, ui.Body, ui.Plain), y-float32(ui.Body)/2, words, ui.Body, ui.Plain, ink)
 	})
 	if closed {
 		g.closeRPG()
@@ -348,6 +354,7 @@ func (s *scene) drawTalents(g *game) {
 		for i, perk := range pair {
 			r := ui.Rect{X: in.X + chipW + 8 + float32(i)*(cardW+8), Y: y, W: cardW, H: rowH}
 			label, can := perkButton(int(w.Perks[at]), i+1, reached)
+			can = can && why == ""
 			if s.perkCard(r, perk.Name, perk.Line, int(w.Perks[at]) == i+1, reached, need, label, can, waits) {
 				g.tell(proto.PickPerk{Family: f, At: at, Choice: i + 1})
 			}
@@ -364,6 +371,7 @@ func (s *scene) drawTalents(g *game) {
 		r := ui.Rect{X: in.X + chipW + 8 + float32(i)*(mw+8), Y: y, W: mw, H: rowH}
 		mine := picked.Name == m.Name && w.Mastery == uint8(i+1)
 		label, can := perkButton(int(w.Mastery), i+1, reached)
+		can = can && why == ""
 		line := m.Line
 		if reached && w.Mastery == 0 {
 			line = "Choose one skill to master!"
