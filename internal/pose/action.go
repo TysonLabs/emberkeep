@@ -622,10 +622,16 @@ var (
 	// throw is the weapon's shot or spot (internal/combat).
 	BowShot = &Action{Name: "bow-shot"}
 	Volley  = &Action{Name: "volley"}
+	// The Fire Staff's own clips (#342). StaffBolt points the staff and
+	// throws a Fire Bolt from its head. StaffCast raises the staff high
+	// over the chosen spot for Burning Ground: its wind-up is the cast
+	// bar, and the flames start at its hit.
+	StaffBolt = &Action{Name: "staff-bolt"}
+	StaffCast = &Action{Name: "staff-cast"}
 )
 
 // Actions are the actions by name.
-var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast, "bow-shot": BowShot, "volley": Volley}
+var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast, "bow-shot": BowShot, "volley": Volley, "staff-bolt": StaffBolt, "staff-cast": StaffCast}
 
 // Ready is the fighting stance: the sword up and the shield in front,
 // held while the body is in fighting mode (Input.Ready). Its keys come
@@ -635,7 +641,10 @@ var Ready = &Action{Name: "ready", Loop: true}
 // Stances are the stances by name: clips that loop, under the actions.
 var Stances = map[string]*Action{"ready": Ready,
 	// The Bow's own idle and Ready (#341, weaponrest.go).
-	"bow-idle": {Name: "bow-idle", Loop: true}, "bow-ready": {Name: "bow-ready", Loop: true}}
+	"bow-idle": {Name: "bow-idle", Loop: true}, "bow-ready": {Name: "bow-ready", Loop: true},
+	// The Fire Staff's planted idle, forward carry and Ready (#342).
+	"staff-idle": {Name: "staff-idle", Loop: true}, "staff-run": {Name: "staff-run", Loop: true},
+	"staff-ready": {Name: "staff-ready", Loop: true}}
 
 // Moves are the new movements: clips read from files whose names no
 // built-in action or stance has, such as an emote, a hit reaction or a

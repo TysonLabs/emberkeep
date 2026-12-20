@@ -15,7 +15,7 @@ import (
 var skillFX string
 
 // skillFXNames are the effects -skill-fx shows.
-var skillFXNames = []string{"draw", "full-draw", "arrow", "rain"}
+var skillFXNames = []string{"draw", "full-draw", "arrow", "rain", "bolt", "bolt-hit", "cast", "flames"}
 
 // skillFXHelp lists them for the flag's help.
 var skillFXHelp = strings.Join(skillFXNames, ", ")
@@ -25,6 +25,8 @@ func skillFXFamily(name string) (progress.Family, error) {
 	switch name {
 	case "draw", "full-draw", "arrow", "rain":
 		return progress.Bow, nil
+	case "bolt", "bolt-hit", "cast", "flames":
+		return progress.FireStaff, nil
 	}
 	return 0, fmt.Errorf("-skill-fx %q: want one of %s", name, skillFXHelp)
 }
@@ -59,6 +61,33 @@ func showSkillFX(g *game, name string) {
 		from := ahead(1.5)
 		from[1] += 1.6
 		g.learnShot(proto.Shot{ID: 1 << 30, Who: me, Family: progress.Bow, From: from, Dir: [3]float64{cos, 0, sin}, Speed: 30, Range: 24, At: now - 0.12})
+	case "bolt", "bolt-hit":
+		from := ahead(1.5)
+		from[1] += 1.6
+		shot := proto.Shot{ID: 1 << 30, Who: me, Family: progress.FireStaff, From: from, Dir: [3]float64{cos, 0, sin}, Speed: 30, Range: 14, At: now - 0.1}
+		g.learnShot(shot)
+		if name == "bolt-hit" {
+			// It hit something 5 blocks away a moment ago.
+			shot.At = now - 5.0/30 - 0.08
+			g.flights[shot.ID].shot = shot
+			hit := ahead(6.5)
+			hit[1] = from[1]
+			g.learnShotEnded(proto.ShotEnded{ID: shot.ID, Pos: hit})
+		}
+	case "cast":
+		// Burning Ground aimed and cast: the bar half full.
+		if !g.fight.Aim(1) || !g.attack() {
+			return
+		}
+		for t := 0.0; t < g.blowHit*0.55; t += 1.0 / 60 {
+			g.animate(1.0 / 60)
+		}
+	case "flames":
+		at := ahead(7)
+		if top, ok := floorNear(g.valley, int(math.Floor(at[0])), int(math.Floor(at[2])), at[1]); ok {
+			at[1] = float64(top)
+		}
+		g.learnSpot(proto.Spot{ID: 1<<30 + 2, Who: me, Family: progress.FireStaff, Skill: 1, At: at, Radius: 2.5, From: now - 1.2, Until: now + 2.8})
 	case "rain":
 		at := ahead(9)
 		if top, ok := floorNear(g.valley, int(math.Floor(at[0])), int(math.Floor(at[2])), at[1]); ok {

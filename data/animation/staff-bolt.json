@@ -1,0 +1,57 @@
+{
+  "$schema_version": 1,
+  "action": "staff-bolt",
+  "layer": "upper",
+  "phases": {
+    "windup_ms": 350,
+    "strike_ms": 160,
+    "recover_ms": 400
+  },
+  "hit_ms": 446,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "start",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 350,
+      "name": "staff drawn back",
+      "ease": "in-out",
+      "joints": {
+        "Twist": -15,
+        "ArmR": 55,
+        "ArmOutR": 20,
+        "ElbowR": 40,
+        "WristBend": 15
+      }
+    },
+    {
+      "ms": 446,
+      "name": "pointed",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 10,
+        "ChestLean": 4,
+        "ArmR": 85,
+        "ArmOutR": 10,
+        "ElbowR": 8,
+        "WristBend": -45
+      }
+    },
+    {
+      "ms": 910,
+      "name": "end",
+      "joints": {}
+    }
+  ],
+  "first_person": {
+    "keys": [
+      {"ms": 0, "name": "start", "ease": "in-out", "joints": {}},
+      {"ms": 350, "name": "staff drawn back", "ease": "in-out", "joints": {"ArmR": 40, "ElbowR": 70, "WristBend": 0}, "right": {"forward": 0.15, "up": 0.18, "out": 0.15}},
+      {"ms": 446, "name": "pointed", "ease": "in-out", "joints": {"ArmR": 60, "ElbowR": 30, "WristBend": -40}, "right": {"forward": 0.3, "up": 0.1, "out": 0.1}},
+      {"ms": 910, "name": "end", "joints": {}}
+    ]
+  }
+}

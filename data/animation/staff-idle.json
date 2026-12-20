@@ -1,0 +1,47 @@
+{
+  "$schema_version": 1,
+  "action": "staff-idle",
+  "layer": "upper",
+  "loop": true,
+  "blend_ms": 150,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "planted",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 0,
+        "ArmOutR": 30,
+        "ElbowR": 45,
+        "ForearmRoll": 30,
+        "WristBend": 70,
+        "WristSide": 25
+      }
+    },
+    {
+      "ms": 1200,
+      "name": "planted, breath",
+      "ease": "in-out",
+      "joints": {
+        "ArmR": 0,
+        "ArmOutR": 31,
+        "ElbowR": 47,
+        "ForearmRoll": 30,
+        "WristBend": 70,
+        "WristSide": 25
+      }
+    },
+    {
+      "ms": 2400,
+      "name": "planted",
+      "joints": {
+        "ArmR": 0,
+        "ArmOutR": 30,
+        "ElbowR": 45,
+        "ForearmRoll": 30,
+        "WristBend": 70,
+        "WristSide": 25
+      }
+    }
+  ]
+}

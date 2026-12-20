@@ -353,6 +353,38 @@ func TestLeavingTakesAwayOnesShotsAndSpots(t *testing.T) {
 	}
 }
 
+// Burning Ground's flames start at the end of its cast bar (#342), the
+// staff clip's hit, not before; a dodge roll during the cast cancels it,
+// and no flames start.
+func TestBurningGroundStartsAtTheEndOfItsCast(t *testing.T) {
+	s, ann, bob, dummy := armed(t, progress.FireStaff, 8, 0)
+	ground := combat.Of(progress.FireStaff).Skills[0]
+	if hit := ground.Act.HitTime(); hit < 0.6 || hit > 0.8 {
+		t.Fatalf("the cast lasts %v s, want 0.6 to 0.8", hit)
+	}
+	s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0, Point: dummy.pos})
+	pass(s, ground.Act.HitTime()-0.1)
+	if spots := events[proto.Spot](s, bob.who); len(spots) != 0 {
+		t.Fatalf("flames started %v s before the cast ended", 0.1)
+	}
+	pass(s, 0.15)
+	if spots := events[proto.Spot](s, bob.who); len(spots) != 1 {
+		t.Fatalf("no flames at the end of the cast: %+v", spots)
+	}
+
+	s, ann, bob, dummy = armed(t, progress.FireStaff, 8, 0)
+	s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0, Point: dummy.pos})
+	pass(s, 0.3)
+	s.Handle(ann.who, proto.Roll{})
+	pass(s, ground.Spot.Seconds+1)
+	if spots := events[proto.Spot](s, bob.who); len(spots) != 0 {
+		t.Errorf("a dodged cast still started flames: %+v", spots)
+	}
+	if dummy.health != dummy.most {
+		t.Error("a dodged cast hurt the dummy")
+	}
+}
+
 // A keeper changes weapons on their own land in build mode, away from the
 // training grounds (#337: the Character menu works anywhere outside a
 // fight and outside a dungeon).

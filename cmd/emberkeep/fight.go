@@ -124,6 +124,10 @@ func (g *game) strikeBlow(skill int) bool {
 		return false
 	}
 	g.blow = n
+	g.cast = nil
+	if s.Cast {
+		g.cast = s // a cast bar fills to its hit (#342, chargebar.go)
+	}
 	if s.Draw != nil {
 		g.startDraw(s) // the Bow: the button held draws (#341, draw.go)
 		return true
@@ -282,13 +286,21 @@ func (g *game) rollCancels() {
 		return
 	}
 	act, _, _, since := g.anim.Acting()
-	if act == nil || !(act.Reach > 0) || since >= g.blowHit || g.mode != fighting {
+	if act == nil || !g.cancellable(act) || since >= g.blowHit || g.mode != fighting {
 		return
 	}
 	if g.blow > 0 {
 		g.fight.Refund(g.blow)
 	}
 	g.tell(proto.Roll{})
+}
+
+// cancellable says whether a clip playing is a blow a roll cancels before
+// its hit: a melee blow, or a skill's shot or spot not yet thrown, such as
+// Burning Ground while its cast bar fills (#342). Codex tiebreak: a dodge
+// cancels a cast and refunds its wait, as for a melee blow (#202).
+func (g *game) cancellable(act *pose.Action) bool {
+	return act.Reach > 0 || act == g.blowShape
 }
 
 // dropBlow ends the player's blow whose hit has not landed, when the
@@ -303,7 +315,7 @@ func (g *game) dropBlow() {
 		return
 	}
 	act, _, _, since := g.anim.Acting()
-	if act == nil || !(act.Reach > 0) || since >= g.blowHit || g.anim.Tucked() {
+	if act == nil || !g.cancellable(act) || since >= g.blowHit || g.anim.Tucked() {
 		return
 	}
 	if g.blow > 0 {

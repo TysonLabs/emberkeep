@@ -1,6 +1,7 @@
 package main
 
 import (
+	"image/color"
 	"math"
 	"testing"
 
@@ -107,6 +108,22 @@ func TestAShotFliesAndStops(t *testing.T) {
 	}
 	if _, ok := f.at(5.6); ok {
 		t.Error("seen long after it stopped")
+	}
+}
+
+// The Fire Bolt's old ball is drawn under its new ember trail (#342), so
+// both parts must use the same friendly cream, gold and amber palette.
+func TestAWeaponFireBoltUsesTheFriendlyEffectPalette(t *testing.T) {
+	allowed := map[[3]uint8]bool{
+		{0xFF, 0xF4, 0xDC}: true,
+		{0xF6, 0xD9, 0x8A}: true,
+		{0xD9, 0xA4, 0x41}: true,
+		{0xE6, 0xB8, 0x4C}: true,
+	}
+	for name, c := range map[string]color.RGBA{"core": boltCore, "glow": boltGlow} {
+		if !allowed[[3]uint8{c.R, c.G, c.B}] {
+			t.Errorf("the Fire Bolt's %s is #%02X%02X%02X, outside the friendly effect palette", name, c.R, c.G, c.B)
+		}
 	}
 }
 

@@ -24,8 +24,8 @@ var (
 	healSky    = rl.NewColor(0x58, 0xC4, 0xFF, 255) // a healing circle
 	arrowWood  = rl.NewColor(0x9A, 0x6A, 0x3E, 255)
 	arrowTip   = rl.NewColor(0xF2, 0xEC, 0xDC, 255) // cool white
-	boltCore   = rl.NewColor(0xFF, 0xF1, 0xC8, 255) // cream
-	boltGlow   = rl.NewColor(0xFF, 0xD9, 0x7A, 120) // gold, see-through
+	boltCore   = rl.NewColor(0xFF, 0xF4, 0xDC, 255) // cream, #FFF4DC
+	boltGlow   = rl.NewColor(0xF6, 0xD9, 0x8A, 120) // pale gold, #F6D98A, see-through
 )
 
 // flight is a shot as the game knows it.
@@ -42,7 +42,7 @@ func (f *flight) at(now float64) ([3]float64, bool) {
 	s := f.shot
 	gone := max(0, now-s.At) * s.Speed
 	if f.ended {
-		if now > f.endAt+0.15 {
+		if now > f.endAt+f.linger() {
 			return f.end, false
 		}
 		if gone >= dist(s.From, f.end) {
@@ -52,6 +52,24 @@ func (f *flight) at(now float64) ([3]float64, bool) {
 		return [3]float64{}, false
 	}
 	return [3]float64{s.From[0] + s.Dir[0]*gone, s.From[1] + s.Dir[1]*gone, s.From[2] + s.Dir[2]*gone}, true
+}
+
+// linger is how long a shot that stopped is seen where it stopped, in
+// seconds: a fire bolt's soft pop (#342) needs a little longer.
+func (f *flight) linger() float64 {
+	if f.shot.Family == progress.FireStaff {
+		return popTime
+	}
+	return 0.15
+}
+
+// stoppedFor gives how long ago a shot stopped where it hit, or a
+// negative number if it is still flying.
+func (f *flight) stoppedFor(now float64) float64 {
+	if !f.ended || dist(f.shot.From, f.end) > max(0, now-f.shot.At)*f.shot.Speed {
+		return -1
+	}
+	return now - f.endAt
 }
 
 func dist(a, b [3]float64) float64 {
@@ -107,6 +125,8 @@ type shotLook struct {
 	family  progress.Family
 	gone    float64 // how far it has flown, in blocks, for its trail
 	full    bool    // a fully drawn arrow (#341): its trail is brighter
+	stopped float64 // seconds since it stopped where it hit; below 0 still flying
+	id      int     // the server's number, for its embers' flicker
 }
 
 type spotLook struct {
@@ -138,7 +158,8 @@ func (g *game) volleyNow() volley {
 		}
 		gone := math.Min(dist(f.shot.From, at), f.shot.Range)
 		full := f.shot.Family == progress.Bow && f.shot.Speed >= combat.Of(progress.Bow).Basic.Shot.Speed-1e-9
-		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full})
+		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full,
+			stopped: f.stoppedFor(now), id: f.shot.ID})
 	}
 	keep := g.spots[:0]
 	for _, s := range g.spots {
@@ -166,6 +187,9 @@ func drawVolley(sh volley) {
 		drawSpot(s)
 		if !s.aimed && !s.patch && s.family == progress.Bow && s.skill == 1 {
 			drawRain(s) // Rain of Arrows (#341, vfx.go)
+		}
+		if !s.aimed && s.family == progress.FireStaff && s.skill == 1 {
+			drawFlames(s) // Burning Ground (#342, vfx.go)
 		}
 	}
 	for _, s := range sh.shots {
@@ -235,6 +259,11 @@ func drawBand(c rl.Vector3, in, out float32, a0, a1 float64, col rl.Color) {
 func drawShot(s shotLook) {
 	tip := rl.NewVector3(float32(s.at[0]), float32(s.at[1]), float32(s.at[2]))
 	if s.family == progress.FireStaff {
+		if s.stopped >= 0 {
+			drawBoltPop(s, tip) // its soft pop where it hit (#342, vfx.go)
+			return
+		}
+		drawEmberTrail(s, tip) // its trail of embers (#342, vfx.go)
 		rl.DrawSphere(tip, 0.32, boltGlow)
 		rl.DrawSphere(tip, 0.18, boltCore)
 		return
