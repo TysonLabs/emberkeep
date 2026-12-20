@@ -153,7 +153,7 @@ func (s *scene) drawAchievements(g *game) {
 	}
 	p, back := s.paneFrame("ACHIEVEMENTS", fmt.Sprintf("Earned %d of %d", earned, len(achievements)))
 	if back {
-		g.menu.pane, g.menu.row = paneHub, rowAchievements
+		g.paneBack()
 		return
 	}
 	left, top := p.X+codexEdge, p.Y+codexHead+20
@@ -183,7 +183,7 @@ func (s *scene) drawAchievements(g *game) {
 		r := ui.Rect{X: left + float32(i%cols)*(cardW+cardGap), Y: y + float32(i/cols)*(cardH+cardGap), W: cardW, H: cardH}
 		s.drawAchievement(r, a, &g.stats)
 	}
-	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Filter"}, {key: "Mouse", words: "Click"}})
+	s.drawHintRow([]menuHint{{key: "ESC", words: g.backWords()}, {arrows: []ui.Arrow{ui.ArrowLeft, ui.ArrowRight}, words: "Filter"}, {key: "Mouse", words: "Click"}})
 }
 
 // drawAchievement draws one card: earned, or not yet with how far.
@@ -235,11 +235,11 @@ func (s *scene) drawChallenges(g *game) {
 	}
 	p, back := s.paneFrame("CHALLENGES", right)
 	if back {
-		g.menu.pane, g.menu.row = paneHub, rowChallenges
+		g.paneBack()
 		return
 	}
 	left, top := p.X+codexEdge, p.Y+codexHead+20
-	hints := []menuHint{{key: "ESC", words: "Back to Menu"}, {arrows: []ui.Arrow{ui.ArrowUp, ui.ArrowDown}, words: "Move"}, {key: "Mouse", words: "Click"}}
+	hints := []menuHint{{key: "ESC", words: g.backWords()}, {arrows: []ui.Arrow{ui.ArrowUp, ui.ArrowDown}, words: "Move"}, {key: "Mouse", words: "Click"}}
 	if len(gameTiers) == 0 || len(gameTiers[v.tier].Challenges) == 0 {
 		k.Label(left, top, "No challenges yet.", ui.Body, ui.Plain, ui.TextDim)
 		s.drawHintRow(hints)

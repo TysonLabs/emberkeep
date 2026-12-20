@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image/color"
 	"math"
+	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -14,16 +15,18 @@ import (
 )
 
 // Season 1 levels on screen (#322): the +XP tick, the level-up banners,
-// the Keeper Level and Weapon Level bars, and the Skills & Perks pane.
+// the Keeper Level and Weapon Level bars, and the Talents & Abilities
+// menu (#337, formerly Skills & Perks).
 // Words are HearthKeeper's copy on #322. See "Levels" in docs/ui.md.
 
 const (
 	xpTickTime      = 1.2 // seconds a +XP tick rises and fades
 	xpTickRise      = 40  // design units it rises
-	levelBannerTime = 2.5 // seconds a level-up banner shows
+	levelBannerTime = 4.0 // seconds a level-up banner shows: time to read what it gives (#338)
 	levelBannerFade = 0.25
 	levelBannerTop  = 72 // design units from the top of the screen
 	levelBannerTall = 56
+	levelBannerMore = 28 // more height for what the level gives (#338)
 	levelBarH       = 12
 	perkCardH       = 60
 	perkRowGap      = 8
@@ -37,9 +40,11 @@ type xpTick struct {
 	age float64
 }
 
-// levelUp is a banner: its words, and the weapon it is for, or the keeper.
+// levelUp is a banner: its words, what the level gives under them ("" for
+// none), and the weapon it is for, or the keeper.
 type levelUp struct {
 	words  string
+	more   string
 	keeper bool
 	family progress.Family
 	age    float64
@@ -75,7 +80,7 @@ func (g *game) learnProgress(e proto.Progress) {
 func levelUps(old, now progress.Character, t *progress.Tuning) []levelUp {
 	var out []levelUp
 	for level := old.Level + 1; level <= now.Level; level++ {
-		out = append(out, levelUp{words: fmt.Sprintf("Level %d!", level), keeper: true})
+		out = append(out, levelUp{words: fmt.Sprintf("Keeper Level %d!", level), keeper: true})
 	}
 	for f := progress.Family(0); f < progress.Families; f++ {
 		was, is := old.Weapons[f].Level, now.Weapons[f].Level
@@ -83,18 +88,32 @@ func levelUps(old, now progress.Character, t *progress.Tuning) []levelUp {
 		for level := was + 1; level <= is; level++ {
 			after := before
 			after.Weapons[f].Level = level
-			words := fmt.Sprintf("%s Level %d!", combat.Of(f).Name, level)
+			// The banner says what the level gives, and where (#338).
+			more := ""
 			switch {
 			case level >= t.MasteryLevel && before.Weapons[f].Level < t.MasteryLevel:
-				words = fmt.Sprintf("Level %d! Pick your mastery!", level)
+				more = "Pick your mastery! Press K"
 			case after.PerksDue(t, f) > before.PerksDue(t, f):
-				words = fmt.Sprintf("Level %d! Pick a perk!", level)
+				more = "Pick a perk! Press K"
+			case isSkillLevel(t, level):
+				more = "New skill: Coming soon!"
 			}
-			out = append(out, levelUp{words: words, family: f})
+			out = append(out, levelUp{words: fmt.Sprintf("%s Level %d!", combat.Of(f).Name, level), more: more, family: f})
 			before = after
 		}
 	}
 	return out
+}
+
+// isSkillLevel says whether a weapon level brings a new skill. Season 1
+// has none yet: they are "Coming soon!" (#338).
+func isSkillLevel(t *progress.Tuning, level int) bool {
+	for _, l := range t.SkillLevels {
+		if l == level {
+			return true
+		}
+	}
+	return false
 }
 
 // pass lets dt seconds pass for the ticks and the banner showing.
@@ -111,6 +130,25 @@ func (lv *levels) pass(dt float64) {
 			lv.banners = lv.banners[1:]
 		}
 	}
+}
+
+// levelBannerHeight gives the height of one- and two-line banners.
+func levelBannerHeight(b levelUp) float32 {
+	h := float32(levelBannerTall)
+	if b.more != "" {
+		h += levelBannerMore
+	}
+	return h
+}
+
+// levelTickTop gives the unmoved top of the XP ticks. They start below the
+// banner that is actually showing; two-line banners are taller (#338).
+func levelTickTop(lv levels) float32 {
+	h := float32(levelBannerTall)
+	if len(lv.banners) > 0 {
+		h = levelBannerHeight(lv.banners[0])
+	}
+	return levelBannerTop + h + 16
 }
 
 // weaponIcon is the menu icon standing for a weapon family.
@@ -140,7 +178,7 @@ func (s *scene) drawLevels(lv levels, still bool) {
 		c.A = uint8(255 * math.Min(1, 2*(1-share)))
 		words := fmt.Sprintf("+%d XP", t.n)
 		x := (k.W()-k.Measure(words, ui.Heading, ui.Strong))/2 + 9
-		y := levelBannerTop + levelBannerTall + 16 + float32(i)*4 - rise
+		y := levelTickTop(lv) + float32(i)*4 - rise
 		drawSparkle(k.Scale(), x-18, y+4, 12, c)
 		k.Outlined(x, y, words, ui.Heading, ui.Strong, c)
 	}
@@ -153,8 +191,13 @@ func (s *scene) drawLevels(lv levels, still bool) {
 		alpha = 1
 	}
 	icon := float32(28)
-	wide := 48 + icon + 12 + k.Measure(b.words, ui.Title, ui.Display)
-	r := ui.Rect{X: (k.W() - wide) / 2, Y: levelBannerTop, W: wide, H: levelBannerTall}
+	words := k.Measure(b.words, ui.Title, ui.Display)
+	tall := levelBannerHeight(b)
+	if b.more != "" {
+		words = max(words, k.Measure(b.more, ui.Heading, ui.Strong))
+	}
+	wide := 48 + icon + 12 + words
+	r := ui.Rect{X: (k.W() - wide) / 2, Y: levelBannerTop, W: wide, H: tall}
 	body, edge, ink := ui.Panel, ui.Gold, ui.Gold
 	body.A, edge.A, ink.A = uint8(float64(body.A)*alpha), uint8(255*alpha), uint8(255*alpha)
 	k.Box(r, body, edge, 2)
@@ -164,7 +207,14 @@ func (s *scene) drawLevels(lv levels, still bool) {
 	} else {
 		k.Icon(ix, iy, icon, weaponIcon(b.family), ink)
 	}
-	k.Label(ix+icon+12, r.Y+(r.H-float32(ui.Title))/2, b.words, ui.Title, ui.Display, ink)
+	if b.more == "" {
+		k.Label(ix+icon+12, r.Y+(r.H-float32(ui.Title))/2, b.words, ui.Title, ui.Display, ink)
+		return
+	}
+	k.Label(ix+icon+12, r.Y+12, b.words, ui.Title, ui.Display, ink)
+	cream := ui.Cream
+	cream.A = ink.A
+	k.Label(ix+icon+12, r.Y+r.H-14-float32(ui.Heading), b.more, ui.Heading, ui.Strong, cream)
 }
 
 // drawSparkle draws a four-pointed sparkle of side d at x, y (its top left),
@@ -228,48 +278,10 @@ func (s *scene) drawLevelBar(r ui.Rect, label string, level, xp int, curve [prog
 	k.Bar(bar, share, ui.Gold)
 }
 
-// drawKeeperLevels draws the Keeper Level and, beside it, the Weapon Level
-// of the weapon in hand, for the Progress pane, from y; it gives the
-// bottom.
-func (s *scene) drawKeeperLevels(g *game, x, y, wide float32) float32 {
-	t := progress.Built()
-	c := g.progress.Character
-	f := g.inHand()
-	k := s.hud
-	k.Label(x, y, "KEEPER", ui.Heading, ui.Display, ui.Gold)
-	words := "Skills & Perks"
-	if t := progress.Built(); c.PerksDue(t, f) > 0 {
-		words = "Skills & Perks · Pick one!"
-	}
-	bw := k.Measure(words, ui.Body, ui.Strong) + 40
-	if k.Button(ui.Rect{X: x + wide - bw, Y: y - 4, W: bw, H: 30}, words, ui.Quiet, true) {
-		g.openSkills()
-	}
-	// My Gear (#323) opens from here too: the game menu has no room for
-	// another row.
-	gw := k.Measure("My Gear", ui.Body, ui.Strong) + 40
-	if k.Button(ui.Rect{X: x + wide - bw - 12 - gw, Y: y - 4, W: gw, H: 30}, "My Gear", ui.Quiet, true) {
-		g.openGear()
-	}
-	y += 36
-	// Side by side: the weapon in hand is named in the facts above.
-	half := (wide - 24) / 2
-	s.drawLevelBar(ui.Rect{X: x, Y: y, W: half, H: 40}, "Keeper Level", c.Level, c.XP, t.KeeperXP)
-	w := c.Weapons[f]
-	s.drawLevelBar(ui.Rect{X: x + half + 24, Y: y, W: half, H: 40}, "Weapon Level", w.Level, w.XP, t.WeaponXP)
-	return y + 48
-}
-
-// skillsView is the Skills & Perks pane's state: which weapon shows.
+// skillsView is the Talents & Abilities menu's state: which weapon shows.
 type skillsView struct {
 	family progress.Family
 	chosen bool // a weapon was chosen in the pane; else the one in hand shows
-}
-
-// openSkills opens the Skills & Perks pane at the weapon in hand.
-func (g *game) openSkills() {
-	g.menu.pane = paneSkills
-	g.menu.skills = skillsView{}
 }
 
 // perkButton gives a perk card's button: its words and whether it works.
@@ -286,100 +298,277 @@ func perkButton(picked, choice int, reached bool) (string, bool) {
 	return "Swap", true
 }
 
-// drawSkills draws the Skills & Perks pane: the four weapons with their
-// Weapon Level at the left, and the perks and mastery of the one chosen
-// at the right.
-func (s *scene) drawSkills(g *game) {
+// drawTalents draws Talents & Abilities (K): the four weapons at the
+// left, each with its Weapon Level and "Pick one!" while a pick waits; at
+// the right, the chosen weapon's skills, then its perks, a row for each
+// perk level with its two choices, and the mastery. Picks go to the
+// server (PickPerk, PickMastery); its Progress changes the menu.
+func (s *scene) drawTalents(g *game) {
 	k := s.hud
-	p, back := s.paneFrame("SKILLS & PERKS", "Change perks any time outside a fight.")
-	if back {
-		g.menu.pane = paneProgress // Skills & Perks opens from Progress
-		return
-	}
 	t := progress.Built()
 	c := g.progress.Character
-	v := &g.menu.skills
+	v := &g.rpg.skills
 	if !v.chosen {
 		v.family = g.inHand()
 	}
-	top := p.Y + codexHead + 20
-	left := p.X + codexEdge
-	y := top
+	// Perks change where weapons do: anywhere outside a fight and outside
+	// a dungeon (docs/design.md); the server checks it too.
+	why := g.weaponWhy()
+	room, closed := s.rpgFrame("TALENTS & ABILITIES", "", "K / ESC Close  ·  Pick perks at Levels 3, 5, 7, 9, and 10", func(x, y float32) {
+		words, ink := "Change perks any time outside a fight", ui.TextDim
+		if why != "" {
+			words, ink = why, ui.Text
+		}
+		k.Label(x-k.Measure(words, ui.Body, ui.Plain), y-float32(ui.Body)/2, words, ui.Body, ui.Plain, ink)
+	})
+	if closed {
+		g.closeRPG()
+		return
+	}
+	// The weapons.
+	lw := min(280, room.W*0.27)
+	list := s.section(ui.Rect{X: room.X, Y: room.Y, W: lw, H: room.H}, "YOUR WEAPONS", "", "Pick one to see")
+	rh := min(92, (list.H-3*8)/4)
 	for f := progress.Family(0); f < progress.Families; f++ {
-		r := ui.Rect{X: left, Y: y, W: skillsListW, H: 76}
+		r := ui.Rect{X: list.X, Y: list.Y + float32(f)*(rh+8), W: list.W, H: rh}
+		used, over := k.Pressed(r, true)
 		on := f == v.family
-		edge := ui.Border
-		if on {
+		edge, width := ui.Border, float32(ui.BorderWidth)
+		if on || over {
 			edge = ui.Gold
 		}
-		k.Box(r, ui.PanelRaised, edge, ui.BorderWidth)
-		k.Icon(r.X+12, r.Y+10, 20, weaponIcon(f), ui.Gold)
-		name := combat.Of(f).Name
-		if due := c.PerksDue(t, f); due > 0 {
-			name += " · Pick one!"
+		if on {
+			width = 2
 		}
-		k.Label(r.X+40, r.Y+10, name, ui.Body, ui.Strong, ui.Text)
-		s.drawLevelBar(ui.Rect{X: r.X + 12, Y: r.Y + 36, W: r.W - 24, H: 32}, "Weapon Level", c.Weapons[f].Level, c.Weapons[f].XP, t.WeaponXP)
-		if px, py, _ := k.Pointer(); rl.IsMouseButtonPressed(rl.MouseButtonLeft) && r.Has(px, py) {
+		k.Box(r, ui.PanelRaised, edge, width)
+		side := min(rh-20, 48)
+		k.Box(ui.Rect{X: r.X + 8, Y: r.Y + (rh-side)/2, W: side, H: side}, ui.Panel, ui.Border, 1)
+		k.Icon(r.X+8+side*0.2, r.Y+(rh-side)/2+side*0.2, side*0.6, weaponIcon(f), ui.Gold)
+		x := r.X + 8 + side + 10
+		wide := r.X + r.W - 8 - x
+		nameW := wide
+		if c.PerksDue(t, f) > 0 || c.Weapons[f].Level >= t.MasteryLevel && c.Weapons[f].Mastery == 0 {
+			nameW -= k.Measure("Pick one!", ui.Small, ui.Strong) + 28
+		}
+		k.Label(x, r.Y+8, fitIn(k, combat.Of(f).Name, ui.Body, ui.Strong, nameW), ui.Body, ui.Strong, ui.Text)
+		k.Label(x, r.Y+30, fmt.Sprintf("Weapon Level %d", c.Weapons[f].Level), ui.Small, ui.Strong, ui.TextDim)
+		if c.PerksDue(t, f) > 0 || c.Weapons[f].Level >= t.MasteryLevel && c.Weapons[f].Mastery == 0 {
+			w := k.Measure("Pick one!", ui.Small, ui.Strong) + 20
+			pill(k, r.X+r.W-8-w, r.Y+8, "Pick one!", true)
+		}
+		share, words := levelShare(c.Weapons[f].Level, c.Weapons[f].XP, t.WeaponXP)
+		words = strings.TrimSuffix(words, " XP")
+		ww := k.Measure(words, ui.Small, ui.Plain)
+		k.Bar(ui.Rect{X: x, Y: r.Y + rh - 16, W: wide - ww - 8, H: 6}, share, ui.Gold)
+		k.Label(x+wide-ww, r.Y+rh-21, words, ui.Small, ui.Plain, ui.TextDim)
+		if used {
 			v.family, v.chosen = f, true
 		}
-		y += 84
 	}
-
-	// The chosen weapon's perks: a row for each perk level, two cards in
-	// each, then the mastery.
 	f := v.family
 	w := c.Weapons[f]
-	x := left + skillsListW + 24
-	wide := p.X + p.W - codexEdge - x
-	cardW := (wide - perkLevelW - 16) / 2
-	y = top
+	x := room.X + lw + rpgGap
+	wide := room.X + room.W - x
+	// The skills.
+	ab := ui.Rect{X: x, Y: room.Y, W: wide, H: rpgSecHead + 64 + rpgSecPad}
+	in := s.section(ab, "ABILITIES", fmt.Sprintf("%s · Weapon Level %d", combat.Of(f).Name, w.Level), skillsGive)
+	tw := min(220, (in.W-3*12)/4)
+	j := 0
+	for _, a := range skillsOf(f) {
+		s.abilityTile(ui.Rect{X: in.X + float32(j)*(tw+12), Y: in.Y, W: tw, H: 64}, a.sk, a.key, true)
+		j++
+	}
+	// The skills still to come, dashed (#338): as many as fit.
+	for level := 2; level < progress.MaxLevel && j < 4; level++ {
+		if isSkillLevel(t, level) {
+			comingSkill(k, ui.Rect{X: in.X + float32(j)*(tw+12), Y: in.Y, W: tw, H: 64}, level)
+			j++
+		}
+	}
+	// The perks.
+	pr := ui.Rect{X: x, Y: ab.Y + ab.H + 12, W: wide}
+	pr.H = room.Y + room.H - pr.Y
+	ready := ""
+	if n := c.PerksDue(t, f); n == 1 {
+		ready = "1 perk ready to pick!"
+	} else if n > 1 {
+		ready = fmt.Sprintf("%d perks ready to pick!", n)
+	}
+	in = s.section(pr, "PERKS", "Pick one at each perk level", "")
+	if ready != "" {
+		k.Label(pr.X+pr.W-rpgSecPad-k.Measure(ready, ui.Small, ui.Strong), pr.Y+(rpgSecHead-float32(ui.Small))/2+2, ready, ui.Small, ui.Strong, ui.Gold)
+	}
+	rows := len(t.Weapons[f].Perks) + 1
+	rowH := min(48, (in.H-float32(rows-1)*6)/float32(rows))
+	chipW := float32(64)
+	cardW := (in.W - chipW - 2*8) / 2
+	y := in.Y
 	for at, pair := range t.Weapons[f].Perks {
 		need := t.PerkLevels[at]
 		reached := w.Level >= need
-		ink := ui.Text
-		if !reached {
-			ink = ui.TextDim
-		}
-		k.Label(x, y+(perkCardH-float32(ui.Body))/2, fmt.Sprintf("Level %d", need), ui.Body, ui.Strong, ink)
-		for i, perk := range pair {
-			r := ui.Rect{X: x + perkLevelW + float32(i)*(cardW+16), Y: y, W: cardW, H: perkCardH}
+		waits := reached && w.Perks[at] == 0
+		levelChip(k, ui.Rect{X: in.X, Y: y, W: chipW, H: rowH}, need, reached, waits)
+		for i := range pair {
+			r := ui.Rect{X: in.X + chipW + 8 + float32(i)*(cardW+8), Y: y, W: cardW, H: rowH}
 			label, can := perkButton(int(w.Perks[at]), i+1, reached)
-			if s.perkCard(r, perk.Name, perk.Line, int(w.Perks[at]) == i+1, reached, label, can) {
+			can = can && why == ""
+			name, line := perkWords(t, f, at, i)
+			if s.perkCard(r, name, line, perkTotal(t, c, f, at, i), int(w.Perks[at]) == i+1, reached, need, label, can, waits) {
 				g.tell(proto.PickPerk{Family: f, At: at, Choice: i + 1})
 			}
 		}
-		y += perkCardH + perkRowGap
+		y += rowH + 6
 	}
 	need := t.MasteryLevel
 	reached := w.Level >= need
-	ink := ui.Text
-	if !reached {
-		ink = ui.TextDim
-	}
-	k.Label(x, y+(perkCardH-float32(ui.Body))/2, fmt.Sprintf("Level %d", need), ui.Body, ui.Strong, ink)
+	levelChip(k, ui.Rect{X: in.X, Y: y, W: chipW, H: rowH}, need, reached, reached && w.Mastery == 0)
 	picked, _ := c.Mastered(t, f)
-	for i, m := range t.Weapons[f].Masteries {
-		r := ui.Rect{X: x + perkLevelW + float32(i)*(cardW+16), Y: y, W: cardW, H: perkCardH}
+	ms := t.Weapons[f].Masteries
+	mw := (in.W - chipW - 8 - float32(len(ms)-1)*8) / float32(max(1, len(ms)))
+	for i, m := range ms {
+		r := ui.Rect{X: in.X + chipW + 8 + float32(i)*(mw+8), Y: y, W: mw, H: rowH}
 		mine := picked.Name == m.Name && w.Mastery == uint8(i+1)
 		label, can := perkButton(int(w.Mastery), i+1, reached)
-		if s.perkCard(r, m.Name, m.Line, mine, reached, label, can) {
+		can = can && why == ""
+		line := m.Line
+		if reached && w.Mastery == 0 {
+			line = "Choose one skill to master!"
+		}
+		if s.perkCard(r, "Mastery · "+m.Name, line, "", mine, reached, need, label, can, reached && w.Mastery == 0) {
 			g.tell(proto.PickMastery{Family: f, Choice: i + 1})
 		}
 	}
-	y += perkCardH + 8
-	if reached && w.Mastery == 0 {
-		k.Label(x+perkLevelW, y, "Choose one skill to master!", ui.Small, ui.Strong, ui.Gold)
-	}
-	s.drawHintRow([]menuHint{{key: "ESC", words: "Back to Menu"}, {key: "Mouse", words: "Click"}})
 }
 
-// perkCard draws a perk or a mastery: its name and line, a gold edge when
-// picked, dim before its level, and its button. It gives whether the
-// button was used.
-func (s *scene) perkCard(r ui.Rect, name, line string, picked, reached bool, button string, can bool) bool {
+// levelChip draws a perk row's "Level n": gold while a pick waits there,
+// dim before the weapon reaches it.
+func levelChip(k *ui.Kit, r ui.Rect, level int, reached, waits bool) {
+	body, edge, ink := ui.PanelRaised, ui.Border, ui.Text
+	switch {
+	case waits:
+		body, edge, ink = ui.WarmGold, ui.WarmGold, ui.TextOnLight
+	case !reached:
+		ink = ui.TextDim
+	}
+	k.Box(r, body, edge, ui.BorderWidth)
+	k.Label(r.X+(r.W-k.Measure("Level", ui.Small, ui.Plain))/2, r.Y+r.H/2-float32(ui.Small)-1, "Level", ui.Small, ui.Plain, ink)
+	n := fmt.Sprint(level)
+	k.Label(r.X+(r.W-k.Measure(n, ui.Body, ui.Strong))/2, r.Y+r.H/2, n, ui.Body, ui.Strong, ink)
+}
+
+// What the levels give, said plainly (#338). The Keeper Level gives no
+// bonus yet, so it promises none.
+const (
+	keeperGives = "Shows how far you have come."
+	weaponGives = "Brings perks and skills. Press K"
+	skillsGive  = "New skills at Levels 2, 4, 6 and 8"
+)
+
+// rankLines are the words of a perk offered again (#338): the data offers
+// the level 3 and 5 pairs again at 7 and 9, and a perk picked twice
+// counts twice. HearthKeeper's style; any perk not here says "Even
+// stronger!".
+var rankLines = map[string]string{
+	"mighty_slam":    "Shield Slam hits even harder!",
+	"quick_slam":     "Shield Slam is ready even sooner!",
+	"big_finish":     "Your third swing hits even harder!",
+	"long_step":      "Step even further when you swing!",
+	"swift_arrows":   "Your arrows fly even faster!",
+	"wide_rain":      "Rain of Arrows covers even more ground!",
+	"far_shot":       "Far arrows hit even harder!",
+	"quick_rain":     "Rain of Arrows is ready even sooner!",
+	"lasting_flames": "Burning Ground lasts even longer!",
+	"big_blaze":      "Burning Ground covers even more ground!",
+	"hot_bolts":      "Fire Bolts hit even harder!",
+	"sizzle":         "Fire Bolts burn even longer!",
+	"warm_glow":      "Ring of Embers heals even more!",
+	"wide_ring":      "Ring of Embers covers even more ground!",
+	"hot_wave":       "Ember Wave hits even harder!",
+	"quick_ring":     "Ring of Embers is ready even sooner!",
+}
+
+// perkRank is how many times a perk is offered up to and with place at:
+// 1 the first time, 2 at the place it is offered again.
+func perkRank(t *progress.Tuning, f progress.Family, at, i int) int {
+	id := t.Weapons[f].Perks[at][i].ID
+	n := 0
+	for a := 0; a <= at; a++ {
+		for _, p := range t.Weapons[f].Perks[a] {
+			if p.ID == id {
+				n++
+			}
+		}
+	}
+	return n
+}
+
+// romans are the ranks' numbers on a perk's name.
+var romans = [...]string{"", "", " II", " III", " IV"}
+
+// perkWords gives a perk card's name and line: a perk offered again has
+// its rank on its name ("Swift Arrows II") and its own line.
+func perkWords(t *progress.Tuning, f progress.Family, at, i int) (name, line string) {
+	p := t.Weapons[f].Perks[at][i]
+	rank := perkRank(t, f, at, i)
+	if rank < 2 {
+		return p.Name, p.Line
+	}
+	line = rankLines[p.ID]
+	if line == "" {
+		line = "Even stronger!"
+	}
+	return p.Name + romans[min(rank, len(romans)-1)], line
+}
+
+// perkTotal gives a perk offered again its total once it stacks: "Now
+// +30%" when it is picked here and before, "" otherwise. A wait's perk
+// shows its size, as its line says "sooner".
+func perkTotal(t *progress.Tuning, c progress.Character, f progress.Family, at, i int) string {
+	p := t.Weapons[f].Perks[at][i]
+	if perkRank(t, f, at, i) < 2 || int(c.Weapons[f].Perks[at]) != i+1 {
+		return ""
+	}
+	total := 0.0
+	for a := 0; a <= at; a++ {
+		if pick := int(c.Weapons[f].Perks[a]); pick > 0 && t.Weapons[f].Perks[a][pick-1].ID == p.ID {
+			total += math.Abs(t.Weapons[f].Perks[a][pick-1].Amount)
+		}
+	}
+	if total <= math.Abs(p.Amount) {
+		return "" // picked here only: nothing stacks yet
+	}
+	return fmt.Sprintf("Now +%d%%", int(math.Round(total*100)))
+}
+
+// comingSkill draws a skill still to come (#338): a dashed tile with a
+// padlock, "Lv 2 Skill" and "Coming soon!".
+func comingSkill(k *ui.Kit, r ui.Rect, level int) {
+	dashed(k, r, ui.Border)
+	k.Icon(r.X+14, r.Y+(r.H-18)/2, 18, ui.IconLock, ui.TextDim)
+	x := r.X + 44
+	k.Label(x, r.Y+r.H/2-float32(ui.Body)-1, fitIn(k, fmt.Sprintf("Lv %d Skill", level), ui.Body, ui.Strong, r.X+r.W-8-x), ui.Body, ui.Strong, ui.TextDim)
+	k.Label(x, r.Y+r.H/2+3, fitIn(k, "Coming soon!", ui.Small, ui.Plain, r.X+r.W-8-x), ui.Small, ui.Plain, ui.TextDim)
+}
+
+// talentsDue says whether a perk or a mastery waits to be picked, for any
+// weapon: the Talents & Abilities button shows its gold dot (#337).
+func talentsDue(c progress.Character, t *progress.Tuning) bool {
+	for f := progress.Family(0); f < progress.Families; f++ {
+		if c.PerksDue(t, f) > 0 || c.Weapons[f].Level >= t.MasteryLevel && c.Weapons[f].Mastery == 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// perkCard draws a perk or a mastery in a row: its name and line; a gold
+// edge and star when picked, with "Chosen"; before its level, a padlock
+// and "Reach Level n"; else its button, Pick (gold while a pick waits)
+// or Swap. total ("Now +30%", #338) shows in gold before the right end.
+// It gives whether the button was used.
+func (s *scene) perkCard(r ui.Rect, name, line, total string, picked, reached bool, need int, button string, can, waits bool) bool {
 	k := s.hud
-	edge, ink, dim := ui.Border, ui.Text, ui.TextDim
+	edge, ink := ui.Border, ui.Text
 	if picked {
 		edge = ui.Gold
 	}
@@ -387,19 +576,54 @@ func (s *scene) perkCard(r ui.Rect, name, line string, picked, reached bool, but
 		ink = ui.TextDim
 	}
 	k.Box(r, ui.PanelRaised, edge, ui.BorderWidth)
-	k.Label(r.X+12, r.Y+10, name, ui.Body, ui.Strong, ink)
-	k.Label(r.X+12, r.Y+34, line, ui.Small, ui.Plain, dim)
-	if picked {
-		drawStar(k.Scale(), r.X+r.W-20, r.Y+18, 9, ui.Gold)
+	x := r.X + 12
+	switch {
+	case picked:
+		drawStar(k.Scale(), x+7, r.Y+r.H/2, 8, ui.Gold)
+		x += 22
+	case !reached:
+		k.Icon(x, r.Y+(r.H-16)/2, 16, ui.IconLock, ui.TextDim)
+		x += 24
 	}
-	if button == "" {
+	rightW := float32(0)
+	switch {
+	case !reached:
+		rightW = k.Measure(fmt.Sprintf("Reach Level %d", need), ui.Small, ui.Plain) + 12
+		k.Label(r.X+r.W-rightW, r.Y+(r.H-float32(ui.Small))/2, fmt.Sprintf("Reach Level %d", need), ui.Small, ui.Plain, ui.TextDim)
+	case picked:
+		rightW = k.Measure("Chosen", ui.Small, ui.Strong) + 20 + 12
+		pill(k, r.X+r.W-rightW, r.Y+(r.H-24)/2, "Chosen", false)
+	case button != "":
+		rightW = 84
+	}
+	if total != "" {
+		tw := k.Measure(total, ui.Small, ui.Strong)
+		rightW += tw + 8
+		k.Label(r.X+r.W-rightW, r.Y+(r.H-float32(ui.Small))/2, total, ui.Small, ui.Strong, ui.Gold)
+	}
+	wide := r.X + r.W - rightW - 8 - x
+	nw := k.Measure(name, ui.Body, ui.Strong)
+	if nw+k.Measure(" — "+line, ui.Small, ui.Plain) <= wide || r.H < 40 {
+		name = fitIn(k, name, ui.Body, ui.Strong, wide)
+		k.Label(x, r.Y+(r.H-float32(ui.Body))/2, name, ui.Body, ui.Strong, ink)
+		rest := fitIn(k, " — "+line, ui.Small, ui.Plain, wide-k.Measure(name, ui.Body, ui.Strong))
+		k.Label(x+k.Measure(name, ui.Body, ui.Strong), r.Y+(r.H-float32(ui.Small))/2+1, rest, ui.Small, ui.Plain, ui.TextDim)
+	} else {
+		k.Label(x, r.Y+r.H/2-float32(ui.Body), fitIn(k, name, ui.Body, ui.Strong, wide), ui.Body, ui.Strong, ink)
+		k.Label(x, r.Y+r.H/2+2, fitIn(k, line, ui.Small, ui.Plain, wide), ui.Small, ui.Plain, ui.TextDim)
+	}
+	if button == "" || !reached || picked {
 		return false
 	}
-	return k.Button(ui.Rect{X: r.X + r.W - 84, Y: r.Y + 8, W: 72, H: 28}, button, ui.Quiet, can) && can
+	kind := ui.Quiet
+	if waits {
+		kind = ui.Positive
+	}
+	return k.ButtonArt(ui.Rect{X: r.X + r.W - 80, Y: r.Y + (r.H-30)/2, W: 70, H: 30}, button, ui.Body, kind, can, 0, nil) && can
 }
 
 // sampleKeeper is a keeper part way through Season 1, for pictures of the
-// Progress and Skills & Perks panes: keeper level 4, the Bow at level 6
+// Character and Talents & Abilities menus: keeper level 4, the Bow at level 6
 // with one perk picked and one to pick.
 func sampleKeeper() progress.Character {
 	c := progress.New()

@@ -26,9 +26,9 @@ func TestHoldingAltFreesTheMouse(t *testing.T) {
 
 func TestEveryGuideEntryHasWords(t *testing.T) {
 	for e := guideEntry(0); e < guideEntries; e++ {
-		// The ideas page has its cards instead of words, and the Dungeons
-		// page its dungeons' cards (#324).
-		if guideRows[e].name == "" || ui.IconNamed(guideRows[e].icon) == ui.NoIcon || guideText[e] == "" && e != guideIdeas && e != guideDungeons {
+		// The ideas page has its cards instead of words, the Dungeons
+		// page its dungeons' cards (#324), and Statistics its tiles (#337).
+		if guideRows[e].name == "" || ui.IconNamed(guideRows[e].icon) == ui.NoIcon || guideText[e] == "" && e != guideIdeas && e != guideDungeons && e != guideStats {
 			t.Errorf("entry %d has no name, icon or words", e)
 		}
 	}
@@ -188,8 +188,15 @@ func TestTheBlueprintsLibraryFitsTheSmallestWindowFromAnywhere(t *testing.T) {
 func TestTheGuideRowsAndIdeasFitTheSmallestWindow(t *testing.T) {
 	panelHeight := float32(ui.MinHeight - 48)
 	footerTop := panelHeight - codexEdge - float32(ui.Small)
-	if bottom := float32(codexHead + 16 + guideEntries*(codexRowH+codexRowGap) - codexRowGap); bottom > footerTop-8 {
+	rowH := guideRowH(panelHeight)
+	if bottom := codexHead + 16 + float32(guideEntries)*(rowH+guideRowGap) - guideRowGap; bottom > footerTop-8+0.01 {
 		t.Errorf("the Guide's rows end at %v, at the footer at %v", bottom, footerTop)
+	}
+	if rowH < 26 {
+		t.Errorf("the Guide's rows are %v high at the smallest window: too small to read", rowH)
+	}
+	if got := guideRowH(1200); got != codexRowH {
+		t.Errorf("with room the rows are %v high, want %v", got, codexRowH)
 	}
 	if guideIntro(guideIdeas, proto.Land) != "" {
 		t.Error("the ideas page has words above its cards")

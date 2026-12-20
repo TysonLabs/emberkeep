@@ -386,13 +386,17 @@ func (g *game) sparState(e proto.SparState) {
 		return // the player left this run
 	}
 	// Another player can start a run while this player is reading the
-	// Guide. The run takes over the grounds, so do not leave the Guide over
-	// its telegraphs and controls.
+	// Guide or one of the keeper menus. The run takes over the grounds, so
+	// do not leave either over its telegraphs and controls.
 	if g.at.menu {
 		g.closeMenu()
 	}
+	newRun := g.spar == nil || g.spar.run != e.Run
+	if newRun && g.rpg.open != rpgNone {
+		g.closeRPG()
+	}
 	s := g.spar
-	if s == nil || s.run != e.Run {
+	if newRun {
 		s = &sparring{run: e.Run}
 		g.spar = s
 	}
@@ -620,6 +624,11 @@ func (g *game) sparOpen() {
 
 // sparShow opens a Sparring screen and starts that screen's fade.
 func (g *game) sparShow(modal sparModal) {
+	// A run can finish while a keeper menu is open. Its result screen
+	// takes over, just as a run beginning does.
+	if g.rpg.open != rpgNone {
+		g.closeRPG()
+	}
 	g.sparUI.modal, g.sparUI.openedAt = modal, g.now()
 	// A server event can open the end screen after the menu fade has
 	// already passed for this frame. End it here, at the screen's actual

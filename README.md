@@ -66,7 +66,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-arena` | With `-dungeon ID`: the run starts in the dungeon's last room, the guardian's or the Nature Elemental's, its doors open |
 | `-dungeon-screen NAME` | With `-screenshot -dungeon ID`: show a screen of the run as the server's events would: `start`, `locked`, `lock`, `open`, `chest`, `challenge`, `clear` or `down`; for parties (#326) `party` (friends' names and health), `hangon` (down, a friend helping), `windwait` (down alone, a second wind coming), `wind` ("Second wind!" and the hearth embers), `revive` (a friend down, the revive ring), `up` ("Up you get!"), `fell` ("Try again?"; the garden's with `-dungeon elementals_garden`), `home` ("Keep going?") or `back`; `fight` waits for the first room's enemies. With `-arena`: `boss` (the Nature Elemental's bar and banner), `sweep`, `slam`, `thorns`, `weak` (its gold glow, and a blow's gold `×2!`), `mend` (its pink mending), `petals`, `calmed`, `ember` (the clear screen with the Spring Ember), and for the guardians `lob` (the Drowned Gardener's seeds, `-dungeon root_cellar`), `ring` (the Bloomwarden's, `glasshouse`) or `rootsweep` (the Old Rootmother's, `old_tree_hollow`) |
 | `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, it builds a small tower and a wall, saves them as blueprints 1 and 2, and the picture shows the Game Guide at the workshop, with its blueprint slots |
-| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `skills`, `gear`, `achievements`, `challenges`, `settings`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`, `hearthlit`, `loot`, `dungeons`, `dungeons-open`, `party`, `party-family`, `party-invited`, `leave-dungeon` or `challenges-done` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes (`gear` is My Gear), the Game Guide, a tab of the Hearth (`emberhearth`: Upgrade Hearth with the Spring Ember; `hearthask`: its question; `season`: Season 1 complete; `hearthdone`: the tab after), the keeper's lit hearth on the land (`hearthlit`), the loot toasts (add `-demo` to show the HUD), the Guide's Dungeons page (`dungeons-open`: each dungeon cleared), Your Party (`party`: three keepers and a friend invited; `party-family`: two melee weapons refused; `party-invited`: a friend's party asking to join), the question to leave a dungeon (with `-dungeon`), or Challenges with one done |
+| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `stats`, `character`, `weapons`, `inventory`, `talents`, `achievements`, `challenges`, `settings`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`, `hearthlit`, `loot`, `dungeons`, `dungeons-open`, `party`, `party-family`, `party-invited`, `leave-dungeon` or `challenges-done` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, Achievements, Challenges or Statistics (opened from the Game Guide), the Character, Weapons, Inventory or Talents & Abilities menu with a sample keeper and kit, Settings, the Game Guide, a tab of the Hearth (`emberhearth`: Upgrade Hearth with the Spring Ember; `hearthask`: its question; `season`: Season 1 complete; `hearthdone`: the tab after), the keeper's lit hearth on the land (`hearthlit`), the loot toasts (add `-demo` to show the HUD), the Guide's Dungeons page (`dungeons-open`: each dungeon cleared), Your Party (`party`: three keepers and a friend invited; `party-family`: two melee weapons refused; `party-invited`: a friend's party asking to join), the question to leave a dungeon (with `-dungeon`), or Challenges with one done |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-weapon ID` | With `-fight`: hold another starter weapon: `sword_shield`, `bow`, `fire_staff` or `ember_censer`. With `-aim 1` the picture shows its skill's aimed circle |
@@ -106,11 +106,15 @@ and your hexagon, and cross ponds on plank bridges.
 | X | Open or close the Build Library, to choose what is on your build bar. The **Library** button at the right end of the bar does the same | The same |
 | G | With a blueprint's slot chosen: turn the blueprint a quarter turn | The same |
 | B | Change between build mode and fighting mode | The same |
-| Tab | Open or close the Game Guide: where to go and what to do. Not during a Sparring run | The same |
+| Tab | Open or close the Game Guide: where to go and what to do, Statistics, the Codex (the book of what you have found), Achievements and Challenges. Beside your hearth it opens the Hearth. Not during a Sparring run | The same |
+| P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its perks | The same |
+| U | Open or close **Weapons**: your four weapons, their levels and skills; **Hold it** changes the weapon in your hand | The same |
+| I | Open or close **Inventory**: the gear you found, with Wear it or Hold it on each piece, your crafting materials, and Visit Hearth | The same |
+| K | Open or close **Talents & Abilities**: your Weapon Levels, perks and masteries. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide | The same |
 | Hold Left Alt | Free the mouse. Let go to capture it again | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
-| Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, the Codex (the book of what you have found), Progress (this game and this session's stats), Achievements, Challenges, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger), or Save and Exit (it asks first). Esc again goes back. With the Game Guide open, Esc closes it first. The window's close button also quits | The same |
+| Esc | In fighting mode with a skill aimed: cancel it, with no cooldown spent. Otherwise open the game menu: Resume, Settings (Reduced motion reduces first-person arm motion and turns off screen shake, hit pauses, menu fades and dodge sweeps; Screen shake, on by default, shakes the view a little when big hits land; Camera view is the view you play in, and V changes it too; Effects sets how much dust, debris and sparks hits throw up; UI size makes the menus and the HUD smaller or larger), Leave sparring (in a Sparring run) or Leave the dungeon (in a dungeon), or Save and Exit (it asks first). Esc again goes back. With the Game Guide, Character, Inventory or Talents & Abilities open, Esc closes it first. The window's close button also quits | The same |
 
 By default, the game starts in first person; the Camera view setting changes
 the starting view. In third person the camera follows behind your character
@@ -363,9 +367,9 @@ change. The game starts in build mode.
   build mode, and a line on the screen says why.
 - **Fighting mode** puts a sword and a shield in your character's hands.
   You have four starter weapons: the Sword & Shield, the Bow, the Fire
-  Staff and the Ember Censer. Pick one on the Training grounds or Sparring
-  page of the Game Guide (Tab), under "Pick a weapon". The rest of this
-  list is the Sword & Shield; the others are below it.
+  Staff and the Ember Censer. Press U for Weapons and press **Hold it**
+  on one, anywhere outside a fight and outside a dungeon. The
+  rest of this list is the Sword & Shield; the others are below it.
 - **Left click swings the sword.** This is the basic attack. It reaches
   4.5 blocks in a wide arc in front of you. It has no wait: you can swing
   again as soon as the swing has ended.
@@ -394,19 +398,24 @@ change. The game starts in build mode.
 - **Levels and perks.** Beating creatures gives XP to you (your Keeper
   Level) and to the weapon in your hand (its Weapon Level), up to level
   10. At weapon levels 3, 5, 7 and 9 you pick one of two perks, and at
-  10 a mastery. Open the menu (Esc), then Progress, then Skills & Perks. You can swap a
-  perk any time outside a fight.
+  10 a mastery. Levels 2, 4, 6 and 8 will bring new skills (coming
+  soon). Press K for Talents & Abilities: it shows what every level
+  gives. Your Keeper Level shows how far you have come. You can swap a
+  perk any time outside a fight. A gold dot on its button says a pick
+  waits. The strip above your health (or the build bar) shows your
+  Keeper Level and the weapon in your hand with its level.
 - **Gear.** You wear gear in seven slots: Weapon, Head, Chest, Arms,
   Hands, Legs and Charm. Each piece is Common, Uncommon or Ember-Forged.
   You start in a cloth set, with one common weapon of each of the four
   kinds. A better weapon makes your blows hit harder, armour takes less
   harm, and health adds to your most health. Armour of another weapon's
-  family still fits, but is a bit weaker. Open the menu (Esc), then
-  Progress, then My Gear, to see what you wear and what is in your
-  Backpack, compare a piece ("Better" or "Weaker") and wear it. Not
-  while fighting.
-- **The Hearth.** Press Tab for the Game Guide, then Your land, then
-  Hearth. Craft a common piece from materials and ember essence, upgrade
+  family still fits, but is a bit weaker. Press P for
+  Character to see what you wear, and I for Inventory to see the gear
+  you found, what each piece gives over yours ("+2 Health, +4 Armour"),
+  and wear it with one click. Not while fighting.
+- **The Hearth.** Press Tab beside your hearth (it has a signpost), or
+  Visit Hearth in Inventory (I), or Tab for the Game Guide, then Your land,
+  then Hearth. Craft a common piece from materials and ember essence, upgrade
   a common piece to Uncommon, forge an Ember-Forged piece from 10
   fragments, gild an Ember-Forged piece up to +5, or break gear down.
   Upgrade Hearth places the Spring Ember in your hearth, once: "Your
@@ -520,7 +529,11 @@ anywhere.
   "So close! Try again?" shows: **Try again** starts that room again, and
   **Leave** takes you home. Your loot is safe: you never lose what you got.
 - **Dungeon clear!** shows what you got: XP, Ember Essence, materials and
-  gear. **Again** starts the dungeon again; **Leave** takes you home.
+  gear, and where it went: your Inventory (I). **Again** starts the
+  dungeon again; **Leave** takes you home. **Open Inventory** shows what you
+  found, and **Open Character** the gear you wear; wear new gear once you
+  are home. **Visit Hearth** takes
+  you home to the Hearth to craft.
 - To leave early, press Esc and choose **Leave the dungeon**. You go back
   to where you left your land.
 - Each dungeon has a challenge: finish the glasshouse without breaking

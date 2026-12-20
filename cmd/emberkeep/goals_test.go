@@ -48,17 +48,19 @@ func TestEveryChallengeFileLoads(t *testing.T) {
 
 func TestTheKeysOfTheGoalPanes(t *testing.T) {
 	g := newGame(worldgen.New(1, 1), new(world.World), ownX+0.5, ownZ+0.5)
-	g.escape()
-	g.choose(rowAchievements)
+	g.toggleGuide()
+	g.guide.entry = guideAchievements
+	g.openFromGuide(paneAchievements)
 	g.press(menuKeys{left: true})
 	if g.menu.goals.filter != showNotYet {
 		t.Errorf("Left from All went to filter %d, want Not yet (round the end)", g.menu.goals.filter)
 	}
 	g.escape()
-	if g.menu.pane != paneHub || g.menu.row != rowAchievements {
-		t.Fatal("Esc from Achievements did not go back to its row in the hub")
+	if g.menu.open || !g.at.menu || g.guide.entry != guideAchievements {
+		t.Fatal("Esc from Achievements did not go back to its page in the Guide")
 	}
-	g.choose(rowChallenges)
+	g.guide.entry = guideChallenges
+	g.openFromGuide(paneChallenges)
 	for i := 0; i < 20; i++ {
 		g.press(menuKeys{down: true})
 	}
@@ -70,8 +72,8 @@ func TestTheKeysOfTheGoalPanes(t *testing.T) {
 		t.Error("Left went to a tier that is not there")
 	}
 	g.escape()
-	if g.menu.pane != paneHub || g.menu.row != rowChallenges {
-		t.Error("Esc from Challenges did not go back to its row in the hub")
+	if g.menu.open || !g.at.menu || g.guide.entry != guideChallenges {
+		t.Error("Esc from Challenges did not go back to its page in the Guide")
 	}
 }
 

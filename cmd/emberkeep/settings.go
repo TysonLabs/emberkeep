@@ -33,6 +33,10 @@ type settings struct {
 	// card: "Ready to spar?" then starts wave 1 at once and offers "How to
 	// play". It is kept on this computer, for every world and server.
 	SeenSparringCard bool `json:"seen_sparring_card"`
+	// SeenWeaponsCue says the player has seen the first-play cue "You
+	// have 4 weapons! Press P to open Character and try them." (#337).
+	// It is kept on this computer, as SeenSparringCard is.
+	SeenWeaponsCue bool `json:"seen_weapons_cue,omitempty"`
 	// Effects is the effects quality: "high", "low" or "off" (#204). It is
 	// left out of the file until it is chosen; a file without it gives
 	// the default, High.
