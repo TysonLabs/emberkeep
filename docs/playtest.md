@@ -24,6 +24,22 @@ The next build is protocol 13: it does not play with 0.8.4. Every game and serve
   hit shows a big gold "×2!" and a gold spark. Try a sword swing from
   just outside the orange ring (it is a little smaller now), and a
   Shield Slam from further out.
+- **The new menus** (#337). Esc now has only Resume, Settings, Leave
+  and Save and Exit. Press Tab for the Guide: Statistics, the Codex,
+  Achievements and Challenges are there now. Press P for Character, I
+  for Inventory and K for Talents & Abilities; press the same key to
+  close, or another to switch. Try the four buttons beside the action
+  bar (hold Left Alt in a captured view), and click the level strip.
+- **Change weapons anywhere.** On Your Land, press P and pick another
+  weapon. It should work away from the training grounds, and say "Not
+  inside a dungeon!" in a dungeon.
+- **Wear gear in one click.** Press I and click Wear (or Hold) on a
+  piece. A gold dot on the Inventory button shows after you find gear,
+  and on Talents when a perk waits.
+- **The Hearth.** Walk to the hearth on Your Land: it has a signpost.
+  Press Tab there to open the Hearth, or press Hearth in Inventory.
+- **First play.** On a new computer, a line says "You have 4 weapons!
+  Press P to open Character and try them." once.
 
 ## What to try in 0.8.4
 
@@ -32,17 +48,15 @@ The next build is protocol 13: it does not play with 0.8.4. Every game and serve
 Season 1, the Spring tier (#327). Report anything that feels too hard,
 too easy or unclear, with your keeper level and weapon.
 
-- **Pick a weapon.** Press P for Character and pick the Sword & Shield,
-  Bow, Fire Staff or Ember Censer under "Your weapons" (anywhere outside
-  a fight and outside a dungeon). Try each one's
+- **Pick a weapon.** Press Tab, open Training grounds and pick the Sword
+  & Shield, Hunter's bow, Fire staff or Ember censer. Try each one's
   signature skill on key 1 against the dummies. Hover the fighting bar
   for tooltips.
 - **Levels and perks.** Beat creatures in Sparring or a dungeon. Watch
-  "+XP" and the level banners. Press K for Talents & Abilities: pick
+  "+XP" and the level banners. Open Esc, Progress, Skills & Perks: pick
   a perk at weapon level 3, then swap it. Try a mastery at level 10.
-- **Gear.** Press I for Inventory. Wear a piece and compare
-  another ("Better" and "Weaker"); P shows what you wear. Press Hearth
-  in Inventory, or Tab beside your hearth: try
+- **Gear.** Open Esc, Progress, My Gear. Wear a piece and compare
+  another ("Better" and "Weaker"). Press Tab, Your land, Hearth: try
   Craft, Forge, Gild and Break Down once you have loot.
 - **Dungeons.** Press Tab, Dungeons. Play the Flooded Root Cellar, the
   Overgrown Glasshouse and the Hollow Under the Old Tree. Check that
