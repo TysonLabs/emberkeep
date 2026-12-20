@@ -55,6 +55,11 @@ type AbilityCapsFile struct {
 	MotesOnScreen int `json:"motes_on_screen"`
 	// RateShare is the share of each emitter's rate and count kept.
 	RateShare float64 `json:"rate_share"`
+	// Glow draws the soft halos round the motes and ribbons that have
+	// one (#354).
+	Glow bool `json:"glow"`
+	// Decals draws the runes and rings on the ground under an area.
+	Decals bool `json:"decals"`
 }
 
 // ReducedMotionFile is what Reduced motion keeps of the motion of the
@@ -79,8 +84,21 @@ type AbilityEmitterFile struct {
 	// Kind is what it makes: ember (a glowing speck), mote (a soft
 	// round light), spark (a streak along its flight), sparkle (a small
 	// star), flame (a tongue of flame that licks upward), ring_wave (a
-	// ring on the ground that grows) or glyph (a rune on the ground).
+	// ring on the ground that grows), glyph (a rune on the ground),
+	// ribbon (a band that follows a projectile or the weapon's tip,
+	// #354) or decal (a picture on the ground under an area, as long as
+	// the area lasts, #354).
 	Kind string `json:"kind"`
+	// Sprite is the picture each is drawn with (SpriteNames); left out,
+	// the kind's own. FramesS plays its frames, this many a second;
+	// left out, each keeps one frame, picked at random.
+	Sprite  string  `json:"sprite,omitempty"`
+	FramesS float64 `json:"frames_s,omitempty"`
+	// GlowSize and GlowShare draw a soft halo round each, GlowSize times
+	// as large and GlowShare as opaque, when the effects quality has
+	// glow. A ribbon's halo is a wider band under it.
+	GlowSize  float64 `json:"glow_size,omitempty"`
+	GlowShare float64 `json:"glow_share,omitempty"`
 	// Attach is what it follows: projectile (the arrow, the bolt, the
 	// wave), area (the ability's circle on the ground, as big as the
 	// ability makes it) or socket (the weapon's tip or the hand).
@@ -95,9 +113,10 @@ type AbilityEmitterFile struct {
 	// Socket is the place it sits at, for a socket: weapon_tip or hand.
 	Socket string `json:"socket,omitempty"`
 	// When is when it makes them: loop (all the time the thing it
-	// follows lasts, rate_s a second) or once, count of them, at
-	// cast_start (when the ability starts), cast_end (when it ends) or
-	// hit (where the projectile hits).
+	// follows lasts, rate_s a second: a ribbon lays a point of itself
+	// each time), always (a decal: one, all the area's life) or once,
+	// count of them, at cast_start (when the ability starts), cast_end
+	// (when it ends) or hit (where the projectile hits).
 	When  string  `json:"when"`
 	RateS float64 `json:"rate_s,omitempty"`
 	Count int     `json:"count,omitempty"`
@@ -121,7 +140,9 @@ type AbilityEmitterFile struct {
 	LifeMS [2]float64 `json:"life_ms"` // how long each lasts, least and most
 	// SizeBlocks, Alpha and Colour change over each one's life: 2 to 4
 	// stops, evenly spaced from its start to its end. A size is across
-	// (a ring's radius); an alpha from 0 to 1; a colour #RRGGBB.
+	// (a ring's radius); an alpha from 0 to 1; a colour #RRGGBB. A
+	// ribbon's change along it instead, from its head to its tail; a
+	// decal's over its area's life, its size a share of the radius.
 	SizeBlocks []float64 `json:"size_blocks"`
 	Alpha      []float64 `json:"alpha"`
 	Colour     []string  `json:"colour"`
@@ -133,8 +154,12 @@ type AbilityEmitterFile struct {
 	FlickerShare float64 `json:"flicker_share,omitempty"`
 	// SwayBlocks rocks a flame's tip to the side by this much.
 	SwayBlocks float64 `json:"sway_blocks,omitempty"`
-	// SpinTurnsS turns a glyph or a sparkle, the fastest.
+	// SpinTurnsS turns a glyph or a sparkle, the fastest, or a decal.
 	SpinTurnsS float64 `json:"spin_turns_s,omitempty"`
+	// PulseMS and PulseShare make a decal's opacity breathe: down by up
+	// to PulseShare and back, every PulseMS.
+	PulseMS    float64 `json:"pulse_ms,omitempty"`
+	PulseShare float64 `json:"pulse_share,omitempty"`
 }
 
 // Side is whose an ability is: the player's or an enemy's. A player's
@@ -175,9 +200,11 @@ const (
 	kindFlame    = "flame"
 	kindRingWave = "ring_wave"
 	kindGlyph    = "glyph"
+	kindRibbon   = "ribbon"
+	kindDecal    = "decal"
 )
 
-var abilityKinds = []string{kindEmber, kindMote, kindSpark, kindSparkle, kindFlame, kindRingWave, kindGlyph}
+var abilityKinds = []string{kindEmber, kindMote, kindSpark, kindSparkle, kindFlame, kindRingWave, kindGlyph, kindRibbon, kindDecal}
 
 // onGround reports whether a kind lies flat on the ground.
 func onGround(kind string) bool { return kind == kindRingWave || kind == kindGlyph }
@@ -188,6 +215,7 @@ const (
 	whenCastStart = "cast_start"
 	whenCastEnd   = "cast_end"
 	whenHit       = "hit"
+	whenAlways    = "always"
 )
 
 // ReadAbilities reads an abilities.json file. name is for messages.
@@ -230,7 +258,8 @@ func (f *AbilitiesFile) check() error {
 		if !(c.c.RateShare >= 0 && c.c.RateShare <= 1) {
 			say("%s.rate_share is %v: from 0 to 1", n, c.c.RateShare)
 		}
-		if i > 0 && (c.c.MotesOnScreen > caps[i-1].c.MotesOnScreen || c.c.RateShare > caps[i-1].c.RateShare) {
+		if i > 0 && (c.c.MotesOnScreen > caps[i-1].c.MotesOnScreen || c.c.RateShare > caps[i-1].c.RateShare ||
+			(c.c.Glow && !caps[i-1].c.Glow) || (c.c.Decals && !caps[i-1].c.Decals)) {
 			say("quality.%s keeps more than quality.%s", c.name, caps[i-1].name)
 		}
 	}
@@ -333,6 +362,9 @@ func (e *AbilityEmitterFile) check(n string, side Side) []string {
 	case whenLoop:
 		amount("rate_s", e.RateS, 0.1, 1000)
 		notHere("count", e.Count != 0, "a loop has a rate_s, not a count")
+	case whenAlways:
+		notHere("rate_s", e.RateS != 0, "always is one, as long as its area: it has no rate_s")
+		notHere("count", e.Count != 0, "always is one, as long as its area: it has no count")
 	case whenCastStart, whenCastEnd, whenHit:
 		if e.Count < 1 || e.Count > 500 {
 			say("%s.count is %d: from 1 to 500", n, e.Count)
@@ -342,7 +374,38 @@ func (e *AbilityEmitterFile) check(n string, side Side) []string {
 			say("%s.when is hit: only a projectile hits", n)
 		}
 	default:
-		say("%s.when is %q: loop, cast_start, cast_end or hit", n, e.When)
+		say("%s.when is %q: loop, always, cast_start, cast_end or hit", n, e.When)
+	}
+	switch {
+	case e.Kind == kindDecal && (e.Attach != "area" || e.When != whenAlways):
+		say("%s: a decal lies under an area: attach area, when always", n)
+	case e.Kind != kindDecal && e.When == whenAlways:
+		say("%s.when is always: only a decal is", n)
+	case e.Kind == kindRibbon && (e.Attach == "area" || e.When != whenLoop):
+		say("%s: a ribbon follows a projectile or a socket: when loop", n)
+	}
+	if e.Sprite != "" {
+		switch {
+		case !slices.Contains(SpriteNames, e.Sprite):
+			say("%s.sprite is %q: %s", n, e.Sprite, strings.Join(SpriteNames, ", "))
+		case e.Kind == kindSpark || e.Kind == kindRibbon:
+			say("%s.sprite: a %s is a soft streak, drawn with no sprite", n, e.Kind)
+		}
+	}
+	amount("frames_s", e.FramesS, 0, 60)
+	amount("glow_size", e.GlowSize, 0, 8)
+	amount("glow_share", e.GlowShare, 0, 1)
+	if (e.GlowSize > 0) != (e.GlowShare > 0) {
+		say("%s: a glow has a glow_size of 1 or more and a glow_share above 0, or neither", n)
+	} else if e.GlowSize > 0 && e.GlowSize < 1 {
+		say("%s.glow_size is %v: a halo is at least as large as what it is round", n, e.GlowSize)
+	}
+	notHere("glow_size", e.GlowSize > 0 && e.Kind == kindDecal, "a decal has no halo")
+	amount("pulse_ms", e.PulseMS, 0, 20000)
+	amount("pulse_share", e.PulseShare, 0, 1)
+	notHere("pulse_ms", e.PulseMS != 0 && e.Kind != kindDecal, "only a decal pulses")
+	if e.Kind == kindDecal && (e.PulseMS > 0) != (e.PulseShare > 0) {
+		say("%s: a pulse has a pulse_ms and a pulse_share, or neither", n)
 	}
 	amount("jitter_blocks", e.JitterBlocks, 0, 8)
 	switch e.Aim {
@@ -398,7 +461,7 @@ func (e *AbilityEmitterFile) check(n string, side Side) []string {
 	amount("sway_blocks", e.SwayBlocks, 0, 4)
 	notHere("sway_blocks", e.SwayBlocks != 0 && e.Kind != kindFlame, "only a flame sways")
 	amount("spin_turns_s", e.SpinTurnsS, 0, 10)
-	notHere("spin_turns_s", e.SpinTurnsS != 0 && e.Kind != kindGlyph && e.Kind != kindSparkle, "only a glyph or a sparkle spins")
+	notHere("spin_turns_s", e.SpinTurnsS != 0 && e.Kind != kindGlyph && e.Kind != kindSparkle && e.Kind != kindDecal, "only a glyph, a sparkle or a decal spins")
 	return problems
 }
 
@@ -556,6 +619,11 @@ type abilityEmitter struct {
 	size, alpha                           curve
 	colour                                gradient
 	stretch, flicker, sway, spin          float64
+	sprite                                string // "" for a soft streak
+	frames                                int    // the sprite's frames
+	framesS                               float64
+	glowSize, glowShare                   float64
+	pulse, pulseShare                     float64 // seconds, share
 }
 
 func readyAbilityEmitter(f AbilityEmitterFile) *abilityEmitter {
@@ -567,6 +635,14 @@ func readyAbilityEmitter(f AbilityEmitterFile) *abilityEmitter {
 		rise: f.RiseBlocksS2, drag: f.DragS, life: [2]float64{f.LifeMS[0] / 1000, f.LifeMS[1] / 1000},
 		size: slices.Clone(f.SizeBlocks), alpha: slices.Clone(f.Alpha),
 		stretch: f.Stretch, flicker: f.FlickerShare, sway: f.SwayBlocks, spin: f.SpinTurnsS * 2 * math.Pi,
+		sprite: f.Sprite, framesS: f.FramesS, glowSize: f.GlowSize, glowShare: f.GlowShare,
+		pulse: f.PulseMS / 1000, pulseShare: f.PulseShare,
+	}
+	if e.sprite == "" {
+		e.sprite = defaultSprite[f.Kind]
+	}
+	if e.sprite != "" {
+		e.frames = spriteFrames(e.sprite)
 	}
 	copy(e.areaShare[:], f.AreaShare)
 	copy(e.back[:], f.BackBlocks)
@@ -616,8 +692,9 @@ func SetReducedMotion(on bool) { reducedMotion = on }
 // AbilityCaps are what one effects quality, with Reduced motion or not,
 // allows the ability effects.
 type AbilityCaps struct {
-	Motes        int     // at once, every ability together
+	Motes        int     // at once, every ability together, a ribbon's points too
 	RateShare    float64 // of each emitter's rate and count
+	Glow, Decals bool    // the halos, and the pictures on the ground
 	FlickerShare float64 // of each emitter's flicker
 	SwayShare    float64 // of each emitter's sway and spin
 }
@@ -632,7 +709,7 @@ func AbilityCapsOf(q Quality, reduced bool) AbilityCaps {
 	case EffectsOff:
 		c = tunedAbilities.Quality.Off
 	}
-	out := AbilityCaps{Motes: c.MotesOnScreen, RateShare: c.RateShare, FlickerShare: 1, SwayShare: 1}
+	out := AbilityCaps{Motes: c.MotesOnScreen, RateShare: c.RateShare, Glow: c.Glow, Decals: c.Decals, FlickerShare: 1, SwayShare: 1}
 	if reduced {
 		r := tunedAbilities.ReducedMotion
 		out.RateShare *= r.RateShare

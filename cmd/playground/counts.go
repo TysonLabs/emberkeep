@@ -22,6 +22,7 @@ func countLines(e *impact.Effects, g impact.Glows) []string {
 	d, p, b := e.Count()
 	ld, lp, lb := e.Live()
 	embers, most := e.Embers()
+	motes, mostMotes := e.AbilityMotes()
 	line := func(name string, all, live, most int) string {
 		s := fmt.Sprintf("%s %d / %d", name, live, most)
 		if all > live {
@@ -35,6 +36,7 @@ func countLines(e *impact.Effects, g impact.Glows) []string {
 		line("puffs", p, lp, c.Puffs),
 		line("sparks, blades, splinters, sparkles", b, lb, c.Bits),
 		fmt.Sprintf("embers %d / %d", embers, most),
+		fmt.Sprintf("ability motes and ribbon points %d / %d", motes, mostMotes),
 		fmt.Sprintf("lights %d / %d", g.Count(), impact.MostLights(q)),
 	}
 }

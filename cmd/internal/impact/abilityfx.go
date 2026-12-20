@@ -38,6 +38,11 @@ type Anchor struct {
 	// the game knows them.
 	Tip, Hand [3]float64
 	Sockets   bool
+	// Age and Life are how long the thing has been, and how long it lasts
+	// in all, in seconds, when the game knows: a circle on the ground. A
+	// decal's curves run over its Life; with no Life they rest at their
+	// middle.
+	Age, Life float64
 }
 
 // abilityRun is one run of an ability.
@@ -49,6 +54,27 @@ type abilityRun struct {
 	owed     []float64 // each loop's motes owed, a part of one
 	hit      bool      // a projectile that hit: its loops stop
 	tracked  bool      // told of since the last Sweep
+}
+
+// ribbonKey names one ribbon: its run and its emitter.
+type ribbonKey struct {
+	run AbilityKey
+	em  int
+}
+
+// ribbon is the band one emitter of a run lays behind a projectile or a
+// socket: its points, the oldest first. It outlives its run until its
+// last point fades.
+type ribbon struct {
+	em     *abilityEmitter
+	points []ribbonPoint
+}
+
+// ribbonPoint is a place a ribbon passed, how long ago, and how long it
+// lasts.
+type ribbonPoint struct {
+	pos       [3]float64
+	age, life float64
 }
 
 // mote is one thing an ability's emitter made.
@@ -112,6 +138,13 @@ func (e *Effects) Sweep() {
 	}
 }
 
+// AbilityMotes gives how many motes and ribbon points the ability
+// effects have, and the cap of the effects quality in use (with Reduced
+// motion or not): the effect counts overlay shows them.
+func (e *Effects) AbilityMotes() (n, most int) {
+	return len(e.motes) + e.ribbonPoints, AbilityCapsOf(quality, reducedMotion).Motes
+}
+
 // Runs gives how many runs there are.
 func (e *Effects) Runs() int { return len(e.runs) }
 
@@ -162,10 +195,8 @@ func (e *Effects) passAbilities(dt float64) {
 	}
 	clear(e.motes[len(keep):])
 	e.motes = keep
-	if len(e.motes) > caps.Motes {
-		// The quality was lowered: the oldest go.
-		e.motes = append(e.motes[:0], e.motes[len(e.motes)-caps.Motes:]...)
-	}
+	e.passRibbons(dt)
+	e.trimAbilities(caps.Motes)
 	for _, k := range e.runKeys() {
 		run := e.runs[k]
 		ems := abilityUses[k.Ability]
@@ -181,6 +212,10 @@ func (e *Effects) passAbilities(dt float64) {
 			total := owed + due
 			n := int(total)
 			run.owed[i] = total - float64(n)
+			if em.kind == kindRibbon {
+				e.layRibbon(caps, run, i, em, n, owed, due, dt)
+				continue
+			}
 			for j := range n {
 				// Spread along the way it came since the last pass, so a
 				// fast bolt leaves an even trail, not clumps.
@@ -203,10 +238,180 @@ func (e *Effects) passAbilities(dt float64) {
 
 // addMote keeps a mote if the cap has room.
 func (e *Effects) addMote(caps AbilityCaps, m mote) {
-	if len(e.motes) >= caps.Motes {
+	if len(e.motes)+e.ribbonPoints >= caps.Motes {
 		return
 	}
 	e.motes = append(e.motes, m)
+}
+
+// passRibbons ages every ribbon's points and lets go of those over, and
+// of the ribbons left with none whose run is over.
+func (e *Effects) passRibbons(dt float64) {
+	e.ribbonPoints = 0
+	for k, rb := range e.ribbons {
+		keep := rb.points[:0]
+		for _, p := range rb.points {
+			if p.age += dt; p.age < p.life {
+				keep = append(keep, p)
+			}
+		}
+		rb.points = keep
+		if len(keep) == 0 && e.runs[k.run] == nil {
+			delete(e.ribbons, k)
+			continue
+		}
+		e.ribbonPoints += len(keep)
+	}
+}
+
+// trimAbilities applies a lowered quality's cap to motes and ribbon
+// points already showing. The oldest go first, in a fixed order when
+// their ages are equal, so every keeper keeps the same effect.
+func (e *Effects) trimAbilities(most int) {
+	over := len(e.motes) + e.ribbonPoints - most
+	if over <= 0 {
+		return
+	}
+	type shown struct {
+		age      float64
+		mote     int
+		ribbon   ribbonKey
+		point    int
+		isRibbon bool
+	}
+	all := make([]shown, 0, len(e.motes)+e.ribbonPoints)
+	for i, m := range e.motes {
+		all = append(all, shown{age: m.age, mote: i})
+	}
+	for _, k := range e.ribbonKeys() {
+		for i, p := range e.ribbons[k].points {
+			all = append(all, shown{age: p.age, ribbon: k, point: i, isRibbon: true})
+		}
+	}
+	sort.SliceStable(all, func(i, j int) bool { return all[i].age > all[j].age })
+	dropMote := make([]bool, len(e.motes))
+	dropRibbon := map[ribbonKey][]bool{}
+	for _, p := range all[:over] {
+		if !p.isRibbon {
+			dropMote[p.mote] = true
+			continue
+		}
+		if dropRibbon[p.ribbon] == nil {
+			dropRibbon[p.ribbon] = make([]bool, len(e.ribbons[p.ribbon].points))
+		}
+		dropRibbon[p.ribbon][p.point] = true
+	}
+	kept := e.motes[:0]
+	for i, m := range e.motes {
+		if !dropMote[i] {
+			kept = append(kept, m)
+		}
+	}
+	clear(e.motes[len(kept):])
+	e.motes = kept
+	for k, drop := range dropRibbon {
+		rb := e.ribbons[k]
+		points := rb.points[:0]
+		for i, p := range rb.points {
+			if !drop[i] {
+				points = append(points, p)
+			}
+		}
+		clear(rb.points[len(points):])
+		rb.points = points
+	}
+	e.ribbonPoints = most - len(e.motes)
+}
+
+// layRibbon lays n points of a run's ribbon along the way its head or
+// socket came since the last pass, the newest last, under the cap.
+func (e *Effects) layRibbon(caps AbilityCaps, run *abilityRun, i int, em *abilityEmitter, n int, owed, due, dt float64) {
+	if e.ribbons == nil {
+		e.ribbons = map[ribbonKey]*ribbon{}
+	}
+	k := ribbonKey{run.key, i}
+	rb := e.ribbons[k]
+	if rb == nil || rb.em != em {
+		rb = &ribbon{em: em} // a new file's emitter starts its ribbon again
+		e.ribbons[k] = rb
+	}
+	for j := range n {
+		if len(e.motes)+e.ribbonPoints >= caps.Motes {
+			return
+		}
+		along := (1 - owed + float64(j)) / due // where the carry crosses a whole point
+		if !run.moved {
+			along = 1
+		}
+		from, to := run.was.At, run.now.At
+		if em.attach == "socket" {
+			from, to = run.was.Tip, run.now.Tip
+			if em.socket == "hand" {
+				from, to = run.was.Hand, run.now.Hand
+			}
+			if !run.now.Sockets {
+				return
+			}
+			if !run.was.Sockets {
+				from = to
+			}
+		}
+		life := run.r.between(em.life[0], em.life[1])
+		rb.points = append(rb.points, ribbonPoint{pos: lerp3(from, to, along), age: (1 - along) * dt, life: life})
+		e.ribbonPoints++
+	}
+}
+
+// Ribbon is what a test or a tool sees of a ribbon now: its points from
+// its tail to its head, each with its width, colour and opacity.
+type Ribbon struct {
+	Points []RibbonPoint
+	Glow   float64 // its halo's width, as a share of its own; 0 for none
+	Halo   float64 // its halo's opacity, as a share of its own
+}
+
+// RibbonPoint is one point of a ribbon.
+type RibbonPoint struct {
+	Pos    [3]float64
+	Width  float64
+	Colour [4]uint8
+}
+
+// Ribbons gives how every ribbon looks now, in a fixed order.
+func (e *Effects) Ribbons() []Ribbon {
+	keys := e.ribbonKeys()
+	out := make([]Ribbon, 0, len(keys))
+	for _, k := range keys {
+		rb := e.ribbons[k]
+		r := Ribbon{Glow: rb.em.glowSize, Halo: rb.em.glowShare}
+		for _, p := range rb.points {
+			u := p.age / p.life // 0 at its head, 1 at its tail
+			c := rb.em.colour.at(u)
+			a := math.Max(0, math.Min(1, rb.em.alpha.at(u)))
+			r.Points = append(r.Points, RibbonPoint{Pos: p.pos, Width: rb.em.size.at(u), Colour: [4]uint8{c.R, c.G, c.B, uint8(math.Round(255 * a))}})
+		}
+		out = append(out, r)
+	}
+	return out
+}
+
+// ribbonKeys gives the ribbons' keys in a fixed order.
+func (e *Effects) ribbonKeys() []ribbonKey {
+	keys := make([]ribbonKey, 0, len(e.ribbons))
+	for k := range e.ribbons {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		a, b := keys[i], keys[j]
+		if a.run != b.run {
+			if a.run.Ability != b.run.Ability {
+				return a.run.Ability < b.run.Ability
+			}
+			return a.run.ID < b.run.ID
+		}
+		return a.em < b.em
+	})
+	return keys
 }
 
 // makeMote makes one mote of an emitter of a run. head is the place a
@@ -325,6 +530,12 @@ type MoteLook struct {
 	Turn    float64 // a glyph's or a sparkle's turn, in radians
 	Sway    float64 // a flame's tip, to the side, in blocks
 	Stretch float64
+	Sprite  string // the picture it is drawn with; "" for a soft streak
+	Frame   int    // the sprite's frame now
+	// Glow is its halo's size, as a share of its own, and Halo its
+	// opacity, as a share of its own: 0 when it has none or the effects
+	// quality draws none.
+	Glow, Halo float64
 }
 
 // look gives how a mote looks now, under the caps of the quality in use.
@@ -338,7 +549,64 @@ func (m *mote) look(caps AbilityCaps) MoteLook {
 	c.A = uint8(math.Round(255 * math.Max(0, math.Min(1, alpha))))
 	sway := m.em.sway * caps.SwayShare * math.Sin(m.age*9+m.phase)
 	turn := m.phase + (m.turn-m.phase)*caps.SwayShare
-	return MoteLook{Kind: m.em.kind, Pos: m.pos, Vel: m.vel, Size: m.em.size.at(u), Colour: c, Share: u, Turn: turn, Sway: sway, Stretch: m.em.stretch}
+	l := MoteLook{Kind: m.em.kind, Pos: m.pos, Vel: m.vel, Size: m.em.size.at(u), Colour: c, Share: u, Turn: turn, Sway: sway, Stretch: m.em.stretch, Sprite: m.em.sprite}
+	if m.em.frames > 1 {
+		// Each its own frame to start, so a flipbook's motes do not move
+		// in step.
+		first := int(m.phase / (2 * math.Pi) * float64(m.em.frames))
+		l.Frame = (first + int(m.age*m.em.framesS*caps.SwayShare)) % m.em.frames
+	}
+	if caps.Glow {
+		l.Glow, l.Halo = m.em.glowSize, m.em.glowShare
+	}
+	return l
+}
+
+// DecalLook is what a test or a tool sees of a decal now: its middle,
+// its radius, its colour and opacity, its turn and its picture.
+type DecalLook struct {
+	At     [3]float64
+	Radius float64
+	Colour rl.Color
+	Turn   float64
+	Sprite string
+}
+
+// Decals gives how every decal under an area looks now, in a fixed
+// order. The effects quality may draw none.
+func (e *Effects) Decals() []DecalLook {
+	caps := AbilityCapsOf(quality, reducedMotion)
+	if !caps.Decals {
+		return nil
+	}
+	var out []DecalLook
+	for _, k := range e.runKeys() {
+		run := e.runs[k]
+		a := run.now
+		u := 0.5
+		if a.Life > 0 {
+			u = math.Max(0, math.Min(1, a.Age/a.Life))
+		}
+		for _, em := range abilityUses[k.Ability] {
+			if em.kind != kindDecal {
+				continue
+			}
+			c := em.colour.at(u)
+			alpha := em.alpha.at(u)
+			if em.pulse > 0 {
+				// It breathes: down by pulse_share and back up, calmer with
+				// Reduced motion.
+				alpha *= 1 - em.pulseShare*caps.FlickerShare*(0.5-0.5*math.Cos(2*math.Pi*a.Age/em.pulse))
+			}
+			if f := em.flicker * caps.FlickerShare; f > 0 {
+				alpha *= 1 - f*(0.5+0.5*math.Sin(a.Age*23))
+			}
+			c.A = uint8(math.Round(255 * math.Max(0, math.Min(1, alpha))))
+			out = append(out, DecalLook{At: a.At, Radius: em.size.at(u) * a.Radius, Colour: c,
+				Turn: em.spin * a.Age * caps.SwayShare, Sprite: em.sprite})
+		}
+	}
+	return out
 }
 
 // Motes gives how every mote looks now, the oldest first.

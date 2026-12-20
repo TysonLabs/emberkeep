@@ -3,6 +3,7 @@ package impact
 import (
 	"embed"
 	"fmt"
+	"image"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -55,6 +56,9 @@ type Effects struct {
 	sources  []emberSource
 	runs     map[AbilityKey]*abilityRun // the ability effects running (abilityfx.go)
 	motes    []mote                     // what they made
+	ribbons  map[ribbonKey]*ribbon      // the bands they lay (#354)
+	// ribbonPoints is how many points the ribbons have, for the cap.
+	ribbonPoints int
 	// Surface, if set, gives the ground's top at (x, z) under a flat top
 	// at y, and whether the ground is carved there: a slam's crack ring
 	// lies in its crater and stays as long as the crater (#203).
@@ -83,6 +87,13 @@ func (e *Effects) Clone() Effects {
 			run.owed = append([]float64(nil), r.owed...)
 			c.runs[k] = &run
 		}
+	}
+	if e.ribbons != nil {
+		c.ribbons = make(map[ribbonKey]*ribbon, len(e.ribbons))
+		for k, r := range e.ribbons {
+			c.ribbons[k] = &ribbon{em: r.em, points: append([]ribbonPoint(nil), r.points...)}
+		}
+		c.ribbonPoints = e.ribbonPoints
 	}
 	for k := range e.parts {
 		c.parts[k] = append([]particle(nil), e.parts[k]...)
@@ -157,6 +168,10 @@ type Frames struct {
 	dust   [4]rl.Texture2D
 	cracks [2]rl.Texture2D
 	atlas  rl.Texture2D // the blocks' pictures, for the ripple's lifted tops
+	// sprites and glow are the ability effects' pictures (#354,
+	// sprites.go): the pixel-art sheet, drawn sharp, and the soft glow,
+	// drawn smooth.
+	sprites, glow rl.Texture2D
 }
 
 // LoadFrames puts the pictures on the graphics card.
@@ -187,12 +202,16 @@ func LoadFrames() (f Frames, err error) {
 	f.atlas = rl.LoadTextureFromImage(img)
 	rl.UnloadImage(img)
 	rl.SetTextureFilter(f.atlas, rl.FilterPoint)
+	f.sprites = textureOf(SpriteSheet())
+	rl.SetTextureFilter(f.sprites, rl.FilterPoint)
+	f.glow = textureOf(GlowPicture())
+	rl.SetTextureFilter(f.glow, rl.FilterBilinear)
 	return f, nil
 }
 
 // Unload takes the pictures off the graphics card.
 func (f *Frames) Unload() {
-	for _, t := range append(append(f.dust[:], f.cracks[:]...), f.atlas) {
+	for _, t := range append(append(f.dust[:], f.cracks[:]...), f.atlas, f.sprites, f.glow) {
 		if t.ID != 0 {
 			rl.UnloadTexture(t)
 		}
@@ -247,4 +266,12 @@ func (e *Effects) DrawThrown(lens rl.Camera3D, f *Frames) { e.drawParts(lens, f)
 func shaded(c rl.Color, share float64) rl.Color {
 	f := func(v uint8) uint8 { return uint8(math.Min(255, math.Round(float64(v)*share))) }
 	return rl.NewColor(f(c.R), f(c.G), f(c.B), c.A)
+}
+
+// textureOf puts a picture on the graphics card.
+func textureOf(img *image.NRGBA) rl.Texture2D {
+	im := rl.NewImageFromImage(img)
+	t := rl.LoadTextureFromImage(im)
+	rl.UnloadImage(im)
+	return t
 }

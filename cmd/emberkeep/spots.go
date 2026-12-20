@@ -301,7 +301,29 @@ func drawShot(s shotLook) {
 
 // The abilities whose effects come from data/effects/abilities.json
 // (#353), by the name the file gives them.
-const fireBolt = "fire_bolt"
+const (
+	fireBolt      = "fire_bolt"
+	rainOfArrows  = "rain_of_arrows"
+	burningGround = "burning_ground"
+	ringOfEmbers  = "ring_of_embers"
+)
+
+// spotAbility gives the ability a placed circle's effect is, in
+// abilities.json, or "" for none: an aimed preview and a Sticky Rain
+// patch have none.
+func spotAbility(s spotLook) string {
+	switch {
+	case s.aimed || s.patch:
+		return ""
+	case s.family == progress.Bow && s.skill == 1:
+		return rainOfArrows
+	case s.family == progress.FireStaff && s.skill == 1:
+		return burningGround
+	case s.family == progress.EmberCenser && s.heal:
+		return ringOfEmbers
+	}
+	return ""
+}
 
 // shotAbility gives the ability a shot's effect is, in abilities.json,
 // or "" for one drawn here.
@@ -329,6 +351,14 @@ func (g *game) trackAbilities(v volley) {
 		if s.stopped >= 0 {
 			g.thrown.Strike(k, s.at)
 		}
+	}
+	for _, s := range v.spots {
+		name := spotAbility(s)
+		if name == "" || !impact.HasAbility(name) {
+			continue
+		}
+		// The spot's own radius and life, as the server placed it.
+		g.thrown.Track(impact.AbilityKey{Ability: name, ID: s.id}, impact.Anchor{At: s.at, Radius: s.radius, Age: s.age, Life: s.life})
 	}
 	g.thrown.Sweep()
 }
