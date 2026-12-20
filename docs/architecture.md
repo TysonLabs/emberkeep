@@ -1654,7 +1654,7 @@ one from the Game Guide, from anywhere; the server runs it
   reach and wait come from the file's `enemies`, times the dungeon's
   `health` and `harm`, and their health times the party's (#326). A lob hits when its seed lands: its wind-up plus
   its flight at 10 to 14 blocks/s. Every attack's wind-up in the spring
-  tier is at least 0.6 s and every shape leaves somewhere safe to stand
+  tier is at least 0.65 s (#339: a standard enemy's is 0.7 to 1.0 s) and every shape leaves somewhere safe to stand
   (tested).
 - **Rewards.** Each foe beaten gives every keeper in the run the enemy XP
   and their own loot (`Server.loot`: `enemy`, `strong_enemy` or `boss` as

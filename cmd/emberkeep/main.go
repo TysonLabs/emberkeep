@@ -854,6 +854,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	} else {
 		g.bodyAim = float64(g.facing)
 	}
+	in.AttackShare = g.attackShare() // a slower walk while an attack plays (#339)
 	in = g.held(in)
 	g.move(in, float64(dt))
 	g.animate(float64(dt))

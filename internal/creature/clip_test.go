@@ -125,21 +125,23 @@ func TestTheAttacksComeFromTheirClips(t *testing.T) {
 	}
 }
 
-func TestASpringAttackClipCannotWindUpUnderSixHundredMilliseconds(t *testing.T) {
+// The Spring floor is 650 ms (#339): the old 600 ms Mire Newt lob is
+// refused now.
+func TestASpringAttackClipCannotWindUpUnderSixHundredFiftyMilliseconds(t *testing.T) {
 	k := freshKind(t, "mire_newt")
 	file := strings.NewReplacer(
-		`"windup_ms": 600`, `"windup_ms": 500`,
+		`"windup_ms": 700`, `"windup_ms": 600`,
 		`"strike_ms": 500`, `"strike_ms": 600`,
-		`"hit_ms": 600`, `"hit_ms": 500`,
-		`"ms": 600,`, `"ms": 500,`,
+		`"hit_ms": 700`, `"hit_ms": 600`,
+		`"ms": 700,`, `"ms": 600,`,
 	).Replace(string(k.WriteClip(k.AttackClip)))
 	c, err := k.ReadClip("lob.json", []byte(file))
 	if err != nil {
 		t.Fatal(err)
 	}
 	a := *k.Attack
-	if err := a.fromClip(k, c); err == nil || !strings.Contains(err.Error(), "at least 600 ms") {
-		t.Errorf("a Spring attack with a 500 ms wind-up: %v", err)
+	if err := a.fromClip(k, c); err == nil || !strings.Contains(err.Error(), "at least 650 ms") {
+		t.Errorf("a Spring attack with a 600 ms wind-up: %v", err)
 	}
 }
 

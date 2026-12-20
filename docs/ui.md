@@ -800,7 +800,8 @@ from the server's events (see "Creature cues" below).
   (1,000 ms); the Cinderhound's lunge, 6 x 1.5 (800 ms); the
   Brambleback's roll, 8 x 2 (1,000 ms). The Spring enemies' and the
   boss's are in `data/dungeons/spring.json` (#325); no spring wind-up is
-  under 600 ms.
+  under 650 ms (#339: the Mire Newt's and the Bloom Spitter's lobs wind
+  up 700 ms).
 - **Edge,** from the true edge outward: the ember line `#FF8A24`
   (0.03 inside, 0.05 outside), the pale line `#FFF4DC` (0.05; 0.10 in the
   flash), the dark line `#14110F` (0.06). Smooth along the true shape: a

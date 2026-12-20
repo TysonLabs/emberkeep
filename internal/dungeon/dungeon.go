@@ -92,8 +92,8 @@ const (
 	MaxLevel           = 10     // the keeper level cap (progress.MaxLevel)
 	// MinWindUp is the shortest an enemy's wind-up may be in the spring
 	// tier, in seconds (skill-shot rule 5).
-	MinWindUp = 0.6
-	MaxParty  = 4 // the most keepers in a party (#326)
+	MinWindUp = 0.65 // #339
+	MaxParty  = 4    // the most keepers in a party (#326)
 )
 
 // Tier is a tier's dungeons, as the file has them. It is never changed
