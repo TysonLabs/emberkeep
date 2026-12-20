@@ -181,12 +181,14 @@ func (s *Server) mayHurt(p *player, t *thing, at float64) bool {
 // again at once.
 func (s *Server) hurt(p *player, t *thing, harm int, at float64) bool {
 	foe := t.kind != proto.Dummy
-	harm = min(weakened(t, harm, at), t.health) // the end boss's weak spot (#325)
+	weak := glowing(t, at)
+	harm = min(weakened(t, harm, at), t.health) // the end boss's glow (#325)
 	if foe && t.brain.shelled(at) {
 		harm = 0 // the blow bounces off the shell
 	}
 	t.health -= harm
-	s.tellIn(t.in, nil, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health})
+	// Weak tells the games the blow counted double, for its ×2! (#340).
+	s.tellIn(t.in, nil, proto.Hurt{ID: t.id, By: p.number, Harm: harm, Health: t.health, Weak: weak && harm > 0})
 	switch {
 	case t.health > 0:
 	case foe:

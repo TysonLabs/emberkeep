@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.8.4, protocol 12
+emberkeep-server 0.8.4, protocol 13
 made a new world with seed 2917884501: 12 places (3.4s)
 listening on [::]:27400
 players on this network join at 192.168.1.20:27400
@@ -51,7 +51,8 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 12. It adds `Progress`, `PickPerk` and `PickMastery`
+version is protocol 13. It adds `Weak` on `Hurt` (#340): a blow in the end
+boss's glow did double harm. Protocol 12 added `Progress`, `PickPerk` and `PickMastery`
 (#322): the server keeps each keeper's Season 1 levels, XP, perks and
 mastery, and tells them when they join, after a pick and after each gain.
 It also adds the starter weapon families (#321): `SetWeapon` and

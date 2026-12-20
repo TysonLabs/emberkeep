@@ -113,6 +113,7 @@ func messages() []any {
 		proto.Thing{ID: -1, Health: -5},
 		proto.Thing{ID: 4, Kind: proto.Sproutling, Pos: [3]float64{103.5, 8, 103.5}, Yaw: -2.356, Health: 20, Most: 20, Since: 12.75},
 		proto.Hurt{ID: 1, By: 2, Harm: 25, Health: 0},
+		proto.Hurt{ID: 3, By: 1, Harm: 20, Health: 80, Weak: true},
 		proto.Spar{Act: proto.SparStart},
 		proto.Spar{Act: proto.SparAgain},
 		proto.Spar{Act: -9},

@@ -862,6 +862,7 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 	} else {
 		g.bodyAim = float64(g.facing)
 	}
+	in.AttackShare = g.attackShare() // a slower walk while an attack plays (#339)
 	in = g.held(in)
 	g.move(in, float64(dt))
 	g.animate(float64(dt))
@@ -2030,7 +2031,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				// The menu fades in over menuFade when Esc opens it.
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			} else if g.mode == fighting {
-				sc.drawHealth(&seen, g.overhead())
+				sc.drawHealth(&seen, g.things, g.overhead())
 				row := sc.drawFightBar(g)
 				sc.drawPlayerHealth(g.vitals, rl.GetTime(), row[0])
 				sc.drawPartyHUD(g, row[0], true) // #326

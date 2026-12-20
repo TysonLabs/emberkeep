@@ -64,7 +64,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
 | `-dungeon ID` | Start a run of a Spring dungeon as soon as the land is drawn: `root_cellar`, `glasshouse`, `old_tree_hollow` or `elementals_garden` (the game's own server opens it for the picture) |
 | `-arena` | With `-dungeon ID`: the run starts in the dungeon's last room, the guardian's or the Nature Elemental's, its doors open |
-| `-dungeon-screen NAME` | With `-screenshot -dungeon ID`: show a screen of the run as the server's events would: `start`, `locked`, `lock`, `open`, `chest`, `challenge`, `clear` or `down`; for parties (#326) `party` (friends' names and health), `hangon` (down, a friend helping), `windwait` (down alone, a second wind coming), `wind` ("Second wind!" and the hearth embers), `revive` (a friend down, the revive ring), `up` ("Up you get!"), `fell` ("Try again?"; the garden's with `-dungeon elementals_garden`), `home` ("Keep going?") or `back`; `fight` waits for the first room's enemies. With `-arena`: `boss` (the Nature Elemental's bar and banner), `sweep`, `slam`, `thorns`, `weak` (the gold weak spot), `mend` (its pink mending), `petals`, `calmed`, `ember` (the clear screen with the Spring Ember), and for the guardians `lob` (the Drowned Gardener's seeds, `-dungeon root_cellar`), `ring` (the Bloomwarden's, `glasshouse`) or `rootsweep` (the Old Rootmother's, `old_tree_hollow`) |
+| `-dungeon-screen NAME` | With `-screenshot -dungeon ID`: show a screen of the run as the server's events would: `start`, `locked`, `lock`, `open`, `chest`, `challenge`, `clear` or `down`; for parties (#326) `party` (friends' names and health), `hangon` (down, a friend helping), `windwait` (down alone, a second wind coming), `wind` ("Second wind!" and the hearth embers), `revive` (a friend down, the revive ring), `up` ("Up you get!"), `fell` ("Try again?"; the garden's with `-dungeon elementals_garden`), `home` ("Keep going?") or `back`; `fight` waits for the first room's enemies. With `-arena`: `boss` (the Nature Elemental's bar and banner), `sweep`, `slam`, `thorns`, `weak` (its gold glow, and a blow's gold `×2!`), `mend` (its pink mending), `petals`, `calmed`, `ember` (the clear screen with the Spring Ember), and for the guardians `lob` (the Drowned Gardener's seeds, `-dungeon root_cellar`), `ring` (the Bloomwarden's, `glasshouse`) or `rootsweep` (the Old Rootmother's, `old_tree_hollow`) |
 | `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, it builds a small tower and a wall, saves them as blueprints 1 and 2, and the picture shows the Game Guide at the workshop, with its blueprint slots |
 | `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `stats`, `character`, `inventory`, `talents`, `achievements`, `challenges`, `settings`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`, `hearthlit`, `loot`, `dungeons`, `dungeons-open`, `party`, `party-family`, `party-invited`, `leave-dungeon` or `challenges-done` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, Achievements, Challenges or Statistics (opened from the Game Guide), the Character, Inventory or Talents & Abilities menu with a sample keeper and kit, Settings, the Game Guide, a tab of the Hearth (`emberhearth`: Upgrade Hearth with the Spring Ember; `hearthask`: its question; `season`: Season 1 complete; `hearthdone`: the tab after), the keeper's lit hearth on the land (`hearthlit`), the loot toasts (add `-demo` to show the HUD), the Guide's Dungeons page (`dungeons-open`: each dungeon cleared), Your Party (`party`: three keepers and a friend invited; `party-family`: two melee weapons refused; `party-invited`: a friend's party asking to join), the question to leave a dungeon (with `-dungeon`), or Challenges with one done |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
@@ -423,6 +423,10 @@ change. The game starts in build mode.
 - A dodge roll that starts before your blow lands cancels it: it hits
   nothing and digs nothing, and a cancelled shield slam does not count
   down. A roll after the hit changes nothing.
+- While an attack plays (a swing, a shot, a cast or a skill, with any
+  weapon) you move at a little under half speed. A dodge roll still rolls
+  at full speed, and full speed comes back as soon as the attack ends.
+  Aiming a skill does not slow you.
 
 Other players see your sword and shield in fighting mode, and see your
 blows. The server works out what a blow lands on: a swing takes 10 health
@@ -535,7 +539,9 @@ anywhere.
   - **Roots:** it sweeps a wide fan and slams the ground under you.
     Seedlings grow round it.
   - **Thorns:** walls of thorns with a gap to run through. When it
-    charges its Bloom Blast, hit the glowing gold spot for double harm.
+    charges its Bloom Blast it glows gold: hit it anywhere while it
+    glows for ×2 damage. A ×2 blow shows a big gold "×2!". A sword
+    swing reaches it from just outside the orange ring.
   - **Blossom:** petals fall round you. A pink patch means it is healing:
     hit it hard, and break its seedlings so it heals less.
   - Calm it to get the **Spring Ember**. Put it in your hearth from the

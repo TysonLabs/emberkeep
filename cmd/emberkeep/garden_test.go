@@ -2,8 +2,10 @@ package main
 
 import (
 	"math"
+	"strings"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -72,7 +74,7 @@ func TestTheBossesWordsAreKind(t *testing.T) {
 		proto.NoteBoss:    "Nature Elemental",
 		proto.NoteThorns:  "Thorns!",
 		proto.NoteBlossom: "Blossom!",
-		proto.NoteWeak:    "Hit the glowing spot!",
+		proto.NoteWeak:    "Hit the Nature Elemental while it glows for ×2 damage!",
 		proto.NoteMend:    "It's healing!",
 		proto.NoteCalmed:  "Nature Elemental calmed!",
 		proto.NoteEmber:   "You got the Spring Ember!",
@@ -87,6 +89,72 @@ func TestTheBossesWordsAreKind(t *testing.T) {
 		if len(g.dungeon.banners) != 1 || g.dungeon.banners[0].say != words {
 			t.Errorf("note %d shows %+v", note, g.dungeon.banners)
 		}
+	}
+	// The glow's banner says what to do in plain words (#340): it has a
+	// short form for a narrow window, and neither speaks of a spot.
+	g.dungeon.banners = nil
+	g.hear([]proto.Event{proto.DungeonNote{Note: proto.NoteWeak}})
+	b := g.dungeon.banners[0]
+	if b.short != "Hit it while it glows!" {
+		t.Errorf("the glow's short banner is %q", b.short)
+	}
+	for _, w := range []string{b.say, b.short} {
+		if strings.Contains(w, "spot") {
+			t.Errorf("%q speaks of a spot", w)
+		}
+	}
+}
+
+// The gold glow wraps the boss's whole body, not a spot on its chest
+// (#340).
+func TestTheGlowWrapsTheBossesBody(t *testing.T) {
+	g := gardener(t)
+	setNow(g, 0)
+	g.hear([]proto.Event{proto.Boss{ID: 7, Kind: proto.NatureElemental, Phase: proto.PhaseThorns, Health: 900,
+		Weak: [2]float64{2, 4}}})
+	_, boss := g.bossNow()
+	k, at := boss.beast.kind, boss.beast.shown
+	m := g.gardenNow(3)
+	if m.weakShow == 0 {
+		t.Fatal("no glow while the blast charges")
+	}
+	if m.glowHalf[0] < k.Long/2 || m.glowHalf[1] < k.Tall/2 || m.glowHalf[2] < k.Wide/2 {
+		t.Errorf("the glow %v does not wrap a body %v long, %v tall, %v wide", m.glowHalf, k.Long, k.Tall, k.Wide)
+	}
+	if math.Hypot(m.glow[0]-at[0], m.glow[2]-at[2]) > 1e-9 || math.Abs(m.glow[1]-(at[1]+k.Tall/2)) > 1e-9 {
+		t.Errorf("the glow is at %v, the body's middle at %v", m.glow, at)
+	}
+}
+
+// A blow in the glow shows a larger gold ×2! and a gold spark on the
+// boss, whoever struck it; a plain blow shows as before (#340).
+func TestABlowInTheGlowShowsItsDoubleHarm(t *testing.T) {
+	g := gardener(t)
+	setNow(g, 0)
+	g.hear([]proto.Event{proto.Boss{ID: 7, Kind: proto.NatureElemental, Phase: proto.PhaseThorns, Health: 900,
+		Weak: [2]float64{0, 4}}})
+	boss := g.things[7]
+	g.hurts(proto.Hurt{ID: 7, By: me + 1, Harm: 10, Health: 890})
+	if boss.spark != 0 || g.gardenNow(1).sparking {
+		t.Error("a plain blow sparks")
+	}
+	if size, ink, words := markStyle(boss.marks[0]); size >= ui.Harm || ink != ui.White || words != "-10" {
+		t.Errorf("a friend's plain blow shows %q at %v in %v", words, size, ink)
+	}
+	for _, by := range []int{me, me + 1} {
+		g.hurts(proto.Hurt{ID: 7, By: by, Harm: 20, Health: boss.health - 20, Weak: true})
+		m := boss.marks[len(boss.marks)-1]
+		size, ink, words := markStyle(m)
+		if !m.weak || size <= ui.Harm || ink != ui.Gold || words != "-20 ×2!" {
+			t.Errorf("a blow by %d in the glow shows %q at %v in %v", by, words, size, ink)
+		}
+		if !g.gardenNow(1).sparking {
+			t.Errorf("a blow by %d in the glow does not spark", by)
+		}
+	}
+	g.ageThings(sparkTime)
+	if g.gardenNow(1).sparking {
+		t.Error("the spark stays")
 	}
 }
 

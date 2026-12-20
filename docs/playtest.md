@@ -14,6 +14,17 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in the next build
+
+The next build is protocol 13: it does not play with 0.8.4. Every game and server must update.
+
+- **The Nature Elemental's glow** (#340). When it charges its Bloom
+  Blast, the whole boss glows gold and the banner says "Hit the Nature
+  Elemental while it glows for ×2 damage!". Hit it with any weapon: each
+  hit shows a big gold "×2!" and a gold spark. Try a sword swing from
+  just outside the orange ring (it is a little smaller now), and a
+  Shield Slam from further out.
+
 ## What to try in 0.8.4
 
 0.8.4 is protocol 12: it does not play with 0.8.3. Every game and server must update.

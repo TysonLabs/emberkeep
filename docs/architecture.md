@@ -1654,7 +1654,7 @@ one from the Game Guide, from anywhere; the server runs it
   reach and wait come from the file's `enemies`, times the dungeon's
   `health` and `harm`, and their health times the party's (#326). A lob hits when its seed lands: its wind-up plus
   its flight at 10 to 14 blocks/s. Every attack's wind-up in the spring
-  tier is at least 0.6 s and every shape leaves somewhere safe to stand
+  tier is at least 0.65 s (#339: a standard enemy's is 0.7 to 1.0 s) and every shape leaves somewhere safe to stand
   (tested).
 - **Rewards.** Each foe beaten gives every keeper in the run the enemy XP
   and their own loot (`Server.loot`: `enemy`, `strong_enemy` or `boss` as
@@ -1751,7 +1751,14 @@ back wall. It is tuned to be hard for one keeper at level 10.
   slam under each keeper who is up, in turn. Thorns: two waves of thorn
   walls across the arena, their gaps on alternate sides, then the Bloom
   Blast, a big circle round it whose wind-up is the weak window
-  (`NoteWeak` once): a blow then does `weak` times the harm. Blossom:
+  (`NoteWeak` once): a blow anywhere on it then does `weak` (2) times the
+  harm, and its `Hurt` has `Weak` set (protocol 13, #340) so the games
+  show `×2!`. Every weapon's blow lands through `hurt`: swings, Shield
+  Slam, arrows, bolts and their burn, placed circles and ember waves. The
+  blast's radius (5.8) leaves a sword swing (4.5 + the boss's girth 2.2
+  = 6.7) and Shield Slam (6 + 2.2 = 8.2) able to reach from where it
+  misses a keeper (radius + `physics.HalfWidth` = 6.3); a test holds the
+  data to it. Blossom:
   falling petals (a circle on each keeper and more round them), and
   Blossom Mending once it is hurt: for `mend.seconds` it heals
   `heal + per_seedling × seedlings standing` each whole second, shown as

@@ -1,12 +1,15 @@
 package main
 
 import (
+	"fmt"
+	"image/color"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
 	"github.com/TysonLabs/emberkeep/cmd/internal/impact"
+	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/codex"
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/creature"
@@ -230,6 +233,15 @@ func (g *game) releaseKept() {
 	}
 }
 
+// attackShare is the share of its speed the body keeps while an attack
+// clip plays (#339): a blow, a shot or a cast, with any weapon. A dodge
+// roll takes the attack over at full speed, and the full speed comes back
+// when the clip ends or a move cancel stops it.
+func (g *game) attackShare() float64 {
+	act, _, _, _ := g.anim.Acting()
+	return combat.MoveShare(act, g.anim.Tucked(), fluidity.Tuned())
+}
+
 // moveCancel is the late-recovery move cancel (#235): in a blow's cancel
 // window, after its hit, a movement input that starts moving or changes
 // direction ends the blow, and the upper body crossfades to what is under
@@ -299,6 +311,7 @@ type seen struct {
 	yaw          float64
 	health, most int
 	struck       float64   // seconds since a blow last landed on it
+	spark        float64   // seconds left of the gold spark of a blow that did double harm in the boss's glow (#340)
 	marks        []mark    // the harm of the last blows, on their way up
 	loss         lossTrail // the health bar's trail of what was just lost
 	beast        *beast    // a creature's own, or nil for the dummy
@@ -309,6 +322,7 @@ type mark struct {
 	harm int
 	heal bool    // healing the player took, shown +n in the healing green (#321)
 	mine bool    // the blow was this player's
+	weak bool    // it did double harm in the end boss's glow: larger, gold, with ×2! (#340)
 	age  float64 // seconds
 	side float32 // how far to the side of the middle it shows, in design units
 }
@@ -328,6 +342,31 @@ const (
 	maxThings = 256  // the most things a game keeps: a server has far fewer
 	neverHit  = 1e9  // the time since a blow, for a thing no blow has landed on
 )
+
+// How a blow in the end boss's glow is shown (#340): its harm larger, in
+// warm gold with ×2!, and a gold spark on the boss for sparkTime.
+const (
+	weakMarkScale = 1.35
+	sparkTime     = 0.35
+)
+
+// weakMarkInk is the gold of a blow's ×2!: the UI's gold, never the
+// enemy's orange.
+var weakMarkInk = ui.Gold
+
+// markStyle gives how a blow's harm over a thing is drawn: its size, its
+// colour and its words. A blow that did double harm in the end boss's
+// glow is larger and gold, with ×2! (#340).
+func markStyle(m mark) (ui.Size, color.RGBA, string) {
+	nominal := ui.Harm
+	if !m.mine {
+		nominal = ui.Heading + 8
+	}
+	if m.weak {
+		return ui.Size(float32(ui.Harm) * weakMarkScale), weakMarkInk, fmt.Sprintf("-%d ×2!", m.harm)
+	}
+	return nominal, ui.White, fmt.Sprintf("-%d", m.harm)
+}
 
 // markLook gives how a blow's harm is drawn at an age, in seconds: its
 // size against its own, how far it has risen, and its opacity, 0 to 1.
@@ -450,7 +489,10 @@ func (g *game) hurts(e proto.Hurt) {
 	if len(t.marks) == maxMarks {
 		t.marks = t.marks[1:]
 	}
-	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me, side: nextSide(t.marks)})
+	t.marks = append(t.marks, mark{harm: e.Harm, mine: e.By == me, weak: e.Weak, side: nextSide(t.marks)})
+	if e.Weak {
+		t.spark = sparkTime // the gold spark on the boss (garden.go), for every keeper's blow
+	}
 	if e.By == me && t.kind == proto.Dummy {
 		g.meet(codex.HitEnemy, "dummy")
 		g.stats.hits++
@@ -479,6 +521,7 @@ func (g *game) hurts(e proto.Hurt) {
 func (g *game) ageThings(dt float64) {
 	for _, t := range g.things {
 		t.struck = math.Min(neverHit, t.struck+dt)
+		t.spark = math.Max(0, t.spark-dt)
 		t.loss.pass(dt)
 		keep := t.marks[:0]
 		for _, m := range t.marks {
