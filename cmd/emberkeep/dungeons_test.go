@@ -67,6 +67,44 @@ func TestAStartedRunShowsItsBannerAndThenItsNotesInTurn(t *testing.T) {
 	}
 }
 
+func TestDungeonEventsLearnTheServerClock(t *testing.T) {
+	stateGame := &game{at: travel{realm: proto.Dungeon}}
+	setNow(stateGame, 10)
+	stateGame.hear([]proto.Event{proto.DungeonState{
+		Run: 3, Dungeon: "root_cellar", Phase: proto.DungeonStart, Rooms: 4, From: 1000,
+	}})
+	if d := stateGame.dungeon; d == nil || len(d.banners) != 1 || d.banners[0].at != 10 {
+		t.Fatalf("the state banner is %+v", d)
+	}
+
+	noteGame := &game{at: travel{realm: proto.Dungeon}, dungeon: &delving{run: 3, id: "root_cellar"}}
+	setNow(noteGame, 20)
+	noteGame.hear([]proto.Event{proto.DungeonNote{Note: proto.NoteOpen, At: 2000}})
+	if b := noteGame.dungeon.banners; len(b) != 1 || b[0].at != 20 {
+		t.Fatalf("the note banner is %+v", b)
+	}
+}
+
+func TestAQuickRunKeepsEveryBanner(t *testing.T) {
+	d := &delving{}
+	d.show(dungeonBanner{kind: dungeonStartBanner})
+	for room := 0; room < dungeon.MaxRooms; room++ {
+		d.show(dungeonBanner{kind: dungeonLocked})
+		if room >= dungeon.MaxRooms-2 {
+			d.show(dungeonBanner{kind: dungeonChest})
+			d.show(dungeonBanner{kind: dungeonLocked}) // the keeper returned to the door
+		}
+		if room < dungeon.MaxRooms-1 {
+			d.show(dungeonBanner{kind: dungeonOpen})
+		}
+	}
+	d.show(dungeonBanner{kind: dungeonChallenge, challenge: dungeon.Glass})
+	d.show(dungeonBanner{kind: dungeonWonBanner})
+	if len(d.banners) != maxBanners || d.banners[len(d.banners)-2].kind != dungeonChallenge || d.banners[len(d.banners)-1].kind != dungeonWonBanner {
+		t.Fatalf("banners %+v", d.banners)
+	}
+}
+
 func TestTheClearScreenOpensAndItsButtonsAsk(t *testing.T) {
 	g, link := delver(t)
 	g.hear([]proto.Event{

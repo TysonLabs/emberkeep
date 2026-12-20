@@ -586,8 +586,7 @@ Decided with the design lead and the owner, 15 December 2026 (issue
   - It shows on the land in fighting mode and in build mode (owner, 18
     December 2026: build mode shows it too). It is hidden with the game
     menu open, on the way between two worlds, in the training grounds and
-    in the workshop.
-    Dungeons will hide it too.
+    in the workshop or in a dungeon.
   - North is up: the top of the map is the north edge of the world (low
     z), and east (high x) is to the right, so the map turns the way the
     view does.
@@ -1446,7 +1445,7 @@ Hearth and the toasts.
   charm) or "Hold it" (a weapon), Primary; a worn piece says "Worn" or
   "In your hands" instead. Hold it changes the weapon in hand, as Pick a
   weapon does. The server's refusal shows under the button: "Not while
-  fighting!" (and "Not inside a dungeon!" once dungeons exist).
+  fighting!" (or "Not inside a dungeon!").
 - With nothing chosen it says "Pick a piece to see it."
 - `-screenshot … -menu gear` takes a picture with a sample keeper and
   kit, a spare Oakbark Vest chosen.
@@ -1512,7 +1511,8 @@ Built from issue #323. Code: `cmd/emberkeep/gear.go`.
   Bow", for 3.5 s.
 - With Reduced motion they do not fade. `-screenshot … -menu loot
   -demo` takes a picture.
-- Nothing drops loot yet: dungeons (#324) and the end boss (#325) will.
+- Spring dungeon enemies drop materials and Ember Essence, and their
+  chests can drop gear (#324). The end boss will add its loot (#325).
 
 ### Achievements
 

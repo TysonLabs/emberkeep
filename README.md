@@ -401,9 +401,9 @@ change. The game starts in build mode.
   Hearth. Craft a common piece from materials and ember essence, upgrade
   a common piece to Uncommon, forge an Ember-Forged piece from 10
   fragments, gild an Ember-Forged piece up to +5, or break gear down.
-  Upgrade Hearth waits for the Spring Ember. Loot (materials, ember
-  essence, pieces and fragments) comes with the dungeons; until then the
-  Hearth has only what you start with.
+  Upgrade Hearth waits for the Spring Ember. The Spring dungeons give
+  materials and ember essence, and their chests can give pieces. The
+  Elemental's Garden will bring fragments and the Spring Ember.
 - After a shield slam its slot counts down 6 seconds before you can aim it
   again: a dark shade clears round the slot, and the seconds show.
 - While a blow is under way, a gold shape shows what it reaches. It is
@@ -473,8 +473,8 @@ the Game Guide (Tab), choose **Dungeons**, and click **Go** on a dungeon
 card. It works from anywhere.
 
 - **Flooded Root Cellar** (best for levels 1–3), **Overgrown Glasshouse**
-  (3–6) and **Hollow Under the Old Tree** (6–9). Each run is a little
-  different: the rooms change places and the props move.
+  (3–6) and **Hollow Under the Old Tree** (6–9). A run can differ from
+  the last: the middle rooms may change places, and the props move.
 - You arrive in fighting mode. You cannot build or break blocks, change
   your gear or your weapon, or fly inside.
 - Walk into a room and its enemies come out. Its door stays shut until

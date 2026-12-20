@@ -469,6 +469,25 @@ func TestTheFloodGoesDown(t *testing.T) {
 	}
 }
 
+func TestAFinalHitBeforeTheFloodDeadlineBeatsTheFlood(t *testing.T) {
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	r := goDungeon(t, s, ann.who, "root_cellar")
+	deadline := r.delve.start + r.delve.d.FloodSeconds
+
+	// Tick updates the flood before resolving a blow or projectile whose
+	// exact landing time is earlier than the tick. The challenge follows
+	// the hit's time even though the water is already down when it resolves.
+	s.now = deadline + 0.1
+	s.flood(r)
+	if !s.challengeDone(r, deadline-0.01) {
+		t.Fatal("a final hit before the deadline lost Against the flood")
+	}
+	if s.challengeDone(r, deadline) {
+		t.Fatal("a final hit at the deadline beat Against the flood")
+	}
+}
+
 // strikeAt stands a player facing a point from 1.5 blocks and lands a
 // swing on it.
 func strikeAt(s *Server, who int, at [3]float64) {

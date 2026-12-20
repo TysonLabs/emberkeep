@@ -57,8 +57,10 @@ type dungeonBanner struct {
 // bannerSpan is how long a banner shows, from its slide in to its fade.
 const bannerSpan = bannerIn + bannerHold + bannerOut
 
-// maxBanners is the most banners a run keeps waiting.
-const maxBanners = 4
+// maxBanners is the most banners a run keeps waiting. A five-room run can
+// say its start, a lock in each room and another after each of its two
+// chests, four open doors, its challenge and its win: sixteen banners.
+const maxBanners = 16
 
 // dungeonTier gives the dungeons the game shows: the built-in ones, as
 // the server plays them.
@@ -107,6 +109,7 @@ func (g *game) dungeonState(e proto.DungeonState) {
 		d = &delving{run: e.Run, id: e.Dungeon}
 		g.dungeon = d
 	}
+	g.sclock.hear(g.now(), e.From)
 	from := g.sclock.local(e.From)
 	was := d.phase
 	d.phase, d.room, d.rooms = e.Phase, e.Room, e.Rooms
@@ -131,6 +134,7 @@ func (g *game) dungeonNote(e proto.DungeonNote) {
 	if d == nil || !finite(e.At) {
 		return
 	}
+	g.sclock.hear(g.now(), e.At)
 	at := g.sclock.local(e.At)
 	switch e.Note {
 	case proto.NoteLocked:

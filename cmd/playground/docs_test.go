@@ -131,6 +131,78 @@ func TestSeasonOneDocsNameTheBuiltGearAndSkillScreens(t *testing.T) {
 	}
 }
 
+// A feature's old future-tense wording must leave every living guide when
+// the feature ships. Otherwise the same build tells players both that a
+// dungeon gives loot and that no dungeon or loot exists (#324).
+func TestDungeonDocsNameTheBuiltRunsAndCurrentLoot(t *testing.T) {
+	root, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	docs := map[string]string{
+		"README.md":       string(root),
+		"architecture.md": readGuide(t, "architecture.md"),
+		"design.md":       readGuide(t, "design.md"),
+		"roadmap.md":      readGuide(t, "roadmap.md"),
+		"ui.md":           readGuide(t, "ui.md"),
+	}
+	stale := []string{
+		"comes with the dungeons; until then",
+		"when #324 and #325 add them",
+		"Dungeons (#324) add their own rule",
+		"Dungeons (not built yet)",
+		"future home of dungeons",
+		"Dungeons will hide it too",
+		"once dungeons exist",
+		"Nothing drops loot yet",
+	}
+	for name, doc := range docs {
+		for _, old := range stale {
+			if strings.Contains(doc, old) {
+				t.Errorf("%s still says %q", name, old)
+			}
+		}
+	}
+	for name, want := range map[string]string{
+		"README.md":       "The Spring dungeons give materials and ember essence, and their chests can give pieces.",
+		"architecture.md": "Dungeon enemies, chests and clears give `awards.enemy`, `chest` and `dungeon_clear` (#324)",
+		"design.md":       "The three Spring solo dungeons are built",
+		"roadmap.md":      "fragments wait for the Elemental's Garden (#325)",
+		"ui.md":           "Spring dungeon enemies drop materials and Ember Essence",
+	} {
+		words := strings.Join(strings.Fields(docs[name]), " ")
+		if !strings.Contains(words, want) {
+			t.Errorf("%s does not say %q", name, want)
+		}
+	}
+}
+
+// Shuffle chooses a permutation; it does not guarantee that two runs have
+// different room orders. The guides must describe the randomization rather
+// than promise a change that a valid shuffle can leave unchanged.
+func TestDungeonDocsDoNotPromiseADifferentLayoutEveryRun(t *testing.T) {
+	readme, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, doc := range map[string]string{
+		"README.md":       string(readme),
+		"architecture.md": readGuide(t, "architecture.md"),
+		"roadmap.md":      readGuide(t, "roadmap.md"),
+	} {
+		words := strings.Join(strings.Fields(doc), " ")
+		for _, stale := range []string{"Each run is a little different", "the rooms change places and the props move", "change places each run", "with some change each run"} {
+			if strings.Contains(words, stale) {
+				t.Errorf("%s promises %q", name, stale)
+			}
+		}
+	}
+	architecture := strings.Join(strings.Fields(readGuide(t, "architecture.md")), " ")
+	if want := "the middle rooms without a chest are shuffled for each run"; !strings.Contains(architecture, want) {
+		t.Errorf("the architecture guide does not say %q", want)
+	}
+}
+
 func TestGearQualityColoursDoNotForbidDestructiveControls(t *testing.T) {
 	ui := strings.Join(strings.Fields(readGuide(t, "ui.md")), " ")
 	want := "Orange and red are never gear quality colours; they still mark danger and destructive actions, including Break Down."

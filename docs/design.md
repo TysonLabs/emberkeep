@@ -53,12 +53,13 @@ land. The hearth stays the place a game starts and the Guide's hint.
 **Game Guide (Tab)** (decided by the owner, 18 December 2026). Tab opens
 one all-in-one menu of what there is to do in the game: ideas of what to
 try, Your land, the training grounds, Sparring, the workshop, Blueprints,
-My Blocks (paint your own blocks, #297), and the Creature Workshop and
-Dungeons (not built yet).
+My Blocks (paint your own blocks, #297), the Creature Workshop, and
+Dungeons. The three Spring solo dungeons are built; the Creature Workshop
+is not.
 Each entry says what the place is and how to go there. It replaces the
 hearth's T menu; T makes the brush smaller now. The Guide's Go buttons
-work from anywhere (protocol 9). The Guide is the future home of dungeons and other content away
-from the open hex land.
+work from anywhere (protocol 9). The Guide is the home of dungeons and
+other content away from the open hex land.
 
 **The workshop** (first step of the build workshop idea). Each player has
 a workshop of their own: a blank, private place with a stone floor 16 m

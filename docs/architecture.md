@@ -1320,9 +1320,9 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   Sparring creature's XP within the day's cap. The server calls it for
   every keeper in the run when a creature is defeated (`Server.defeat`):
   each gets the full amount (the design default for a party, #322 open
-  question 1). Dungeon enemies, chests, clears and the boss give
-  `awards.enemy`, `chest`, `dungeon_clear` and `boss` when #324 and #325
-  add them.
+  question 1). Dungeon enemies, chests and clears give `awards.enemy`,
+  `chest` and `dungeon_clear` (#324); the end boss will give `boss`
+  (#325).
 - `Character.PickPerk` and `PickMastery` keep a pick once the family's
   level reaches the perk level or `mastery_level`. A later pick at the
   same level replaces the first (a swap). The server refuses a pick
@@ -1543,7 +1543,7 @@ pieces, materials, ember essence, fragments and embers
     is not built.
 - **Where.** The hearth works from anywhere, as the Game Guide that
   opens it does, outside a fight (`Server.mayPick`, as for perks). Equip
-  is refused in a fight too. Dungeons (#324) add their own rule to
+  is refused in a fight too. Dungeons (#324) have their own rule in
   `mayPick`; the game then says "Not inside a dungeon!"
   (`proto.NotDungeon`).
 - **Loot** (`Kit.Loot`, `Server.loot`): one keeper's drop from a source:
@@ -1687,7 +1687,7 @@ one from the Game Guide, from anywhere; the server runs it
 |---|---|---|
 | `version` | The file's form | 1 |
 | `tier`, `title` | The tier's id and the Guide's title ("Spring Dungeons") | |
-| `dungeons` | Each an `id`, a `name`, a one-line `line`, its `levels` band, its `look` (`cellar`, `glasshouse` or `hollow`), its `challenge` (`untouched_garden` needs the glasshouse, `lights_out` the hollow, `against_the_flood` the cellar and `flood_seconds`), `health` and `harm` (how much stronger its enemies are), `shuffle` (the middle rooms without a chest change places each run) and its `rooms` | levels 1 to 10, least first; `health` and `harm` 0.5 to 5; `flood_seconds` above 0, up to 3600, and only with `against_the_flood` |
+| `dungeons` | Each an `id`, a `name`, a one-line `line`, its `levels` band, its `look` (`cellar`, `glasshouse` or `hollow`), its `challenge` (`untouched_garden` needs the glasshouse, `lights_out` the hollow, `against_the_flood` the cellar and `flood_seconds`), `health` and `harm` (how much stronger its enemies are), `shuffle` (the middle rooms without a chest are shuffled for each run) and its `rooms` | levels 1 to 10, least first; `health` and `harm` 0.5 to 5; `flood_seconds` above 0, up to 3600, and only with `against_the_flood` |
 | `rooms` | Each a `width` and a `depth` in blocks, `chest`, and its `foes` | 3 to 5 rooms; sides 12 to 28; a chest only in the last two rooms, at least one |
 | `foes` | Each a `kind` (`sproutling` or `cinderhound`), a `count`, its own `health` (times the dungeon's, 1 to 5; 1 if left out) and its `loot` (`enemy`, `strong_enemy` or `boss`; `enemy` if left out) | 1 to 10 in a room |
 | `end` | The end dungeon's card: `id`, `name`, `line`, `levels` and the `locked` words | |

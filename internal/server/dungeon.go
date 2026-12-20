@@ -436,7 +436,12 @@ func (s *Server) challengeDone(r *run, at float64) bool {
 	case dungeon.Lights:
 		return !dv.lit
 	case dungeon.Flood:
-		return !dv.flooded && at < dv.start+dv.d.FloodSeconds
+		// Tick advances timed dungeon state before it resolves blows and
+		// projectiles. A hit whose precise landing time beat the deadline
+		// can therefore be resolved after flood has already changed the
+		// blocks; judge the challenge by that landing time, not by the state
+		// at the later tick.
+		return at < dv.start+dv.d.FloodSeconds
 	}
 	return false
 }
