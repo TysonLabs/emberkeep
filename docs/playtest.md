@@ -14,9 +14,39 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 0.8.4
+
+0.8.4 is protocol 12: it does not play with 0.8.3. Every game and server must update.
+
+Season 1, the Spring tier (#327). Report anything that feels too hard,
+too easy or unclear, with your keeper level and weapon.
+
+- **Pick a weapon.** Press Tab, open Training grounds and pick the Sword
+  & Shield, Hunter's bow, Fire staff or Ember censer. Try each one's
+  signature skill on key 1 against the dummies. Hover the fighting bar
+  for tooltips.
+- **Levels and perks.** Beat creatures in Sparring or a dungeon. Watch
+  "+XP" and the level banners. Open Esc, Progress, Skills & Perks: pick
+  a perk at weapon level 3, then swap it. Try a mastery at level 10.
+- **Gear.** Open Esc, Progress, My Gear. Wear a piece and compare
+  another ("Better" and "Weaker"). Press Tab, Your land, Hearth: try
+  Craft, Forge, Gild and Break Down once you have loot.
+- **Dungeons.** Press Tab, Dungeons. Play the Flooded Root Cellar, the
+  Overgrown Glasshouse and the Hollow Under the Old Tree. Check that
+  doors open when a room is beaten, chests give loot, and "Dungeon
+  clear!" lists what you got. Try the challenges: Untouched garden,
+  Lights out and Against the flood.
+- **The Elemental's Garden.** After clearing each dungeon once, go in
+  and calm the Nature Elemental. Watch its three phases, the weak spot
+  in Bloom Blast and its pink mending. Bring the Spring Ember home and
+  use Upgrade Hearth.
+- **Together.** With friends on one server, make a party on the Dungeons
+  page (Invite friends, Join, Start!). Go down on purpose and let a
+  friend help you up. Alone, use your two second winds.
+
 ## What to try in 0.8.3
 
-0.8.3 is protocol 12: it does not play with 0.8.2. Every game and server must update.
+0.8.3 is protocol 11: it does not play with 0.8.2. Every game and server must update.
 
 - **One build bar.** In build mode, keys 1 to 8 choose a slot. A slot
   can hold a building block, one of your painted blocks or a blueprint.
