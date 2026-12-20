@@ -89,7 +89,9 @@ func (g *game) paneBack() {
 		g.menu.pane = paneHub
 		return
 	}
-	g.menu.open, g.menu.closing, g.menu.guest = false, false, false
+	// Clear the pane as well as closing it. drawCodex uses that change to
+	// stop drawing immediately when its Back button returns to the Guide.
+	g.menu.open, g.menu.closing, g.menu.guest, g.menu.pane = false, false, false, paneHub
 	g.at.menu = true // the Guide, at the page it was on
 	g.fight.PutAway()
 }

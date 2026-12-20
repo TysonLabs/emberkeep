@@ -46,8 +46,8 @@ func TestEscGoesBackOneLevelAtATime(t *testing.T) {
 		t.Fatalf("Esc with search text did not clear it first: %q", v.text)
 	}
 	g.escape()
-	if g.menu.open || !g.at.menu || g.guide.entry != guideCodex {
-		t.Fatalf("Esc on the categories: menu %v, guide %v at %d; want the Guide's Codex page", g.menu.open, g.at.menu, g.guide.entry)
+	if g.menu.open || g.menu.pane != paneHub || !g.at.menu || g.guide.entry != guideCodex {
+		t.Fatalf("Esc on the categories: menu %v pane %d, guide %v at %d; want the Guide's Codex page", g.menu.open, g.menu.pane, g.at.menu, g.guide.entry)
 	}
 	g.escape()
 	if g.at.menu || g.inMenu() {

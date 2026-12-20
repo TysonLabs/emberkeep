@@ -69,6 +69,52 @@ func TestTheMenuKeysWaitWhileTypingOrOnAScreen(t *testing.T) {
 	}
 }
 
+// A server-driven Sparring run or result, and a dungeon result, take over
+// an RPG menu that was open during play. Otherwise the full-screen keeper
+// menu stays over the run's controls or the result screen, while its keys
+// are no longer allowed to close it.
+func TestRunScreensCloseAnOpenRPGMenu(t *testing.T) {
+	t.Run("another player starts Sparring", func(t *testing.T) {
+		g, _ := sparrer()
+		g.openRPG(rpgCharacter)
+		state(g, 1, proto.SparFight, 1, 3, 10)
+		if g.rpg.open != rpgNone || g.spar == nil {
+			t.Errorf("menu %d, run %+v", g.rpg.open, g.spar)
+		}
+	})
+
+	t.Run("Sparring ends", func(t *testing.T) {
+		g, _ := sparrer()
+		state(g, 1, proto.SparFight, 1, 3, 10)
+		g.openRPG(rpgInventory)
+		state(g, 1, proto.SparDone, 3, 3, 20)
+		if g.rpg.open != rpgNone || g.sparUI.modal != modalEnd {
+			t.Errorf("menu %d, screen %d", g.rpg.open, g.sparUI.modal)
+		}
+	})
+
+	t.Run("dungeon clears", func(t *testing.T) {
+		g, _ := delver(t)
+		g.openRPG(rpgTalents)
+		g.hear([]proto.Event{proto.DungeonState{
+			Run: 3, Dungeon: "root_cellar", Phase: proto.DungeonClear,
+			Room: 3, Rooms: 4,
+		}})
+		if g.rpg.open != rpgNone || !g.clearing() {
+			t.Errorf("menu %d, clearing %v", g.rpg.open, g.clearing())
+		}
+	})
+
+	t.Run("a friend leaves a dungeon", func(t *testing.T) {
+		g, _ := delver(t)
+		g.openRPG(rpgCharacter)
+		g.hear([]proto.Event{proto.DungeonNote{Note: proto.NoteHome, Name: "Bo"}})
+		if g.rpg.open != rpgNone || !g.choosing() {
+			t.Errorf("menu %d, choosing %v", g.rpg.open, g.choosing())
+		}
+	})
+}
+
 // The menus' keys are P, I and K, read nowhere else; C still chips in
 // build mode, and only C.
 func TestTheMenuKeysLeaveChippingAlone(t *testing.T) {

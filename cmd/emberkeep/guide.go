@@ -312,8 +312,8 @@ func (s *scene) drawGuide(g *game) {
 	case e == guideSparring && g.at.realm == proto.Grounds:
 		k.Label(x, y, "Stand in the gold ring to start.", ui.Small, ui.Plain, ui.TextDim)
 		s.drawWeaponHint(x, y+48)
-	case e == guideGrounds:
-		s.drawWeaponHint(x, y)
+	case e == guideGrounds || e == guideSparring:
+		s.drawWeaponHint(x, y) // from anywhere, as the docs say
 	case e == guideStats:
 		s.drawStatistics(g, s.playing, x, y, wide)
 	case guidePanes[e].label != "":
