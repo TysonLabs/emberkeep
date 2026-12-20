@@ -40,8 +40,9 @@ import (
 // UpgradePiece, Forge, BreakDown and Gild; and dungeon runs (#324): the
 // Dungeon world, DungeonAct, DungeonState, DungeonNote, DungeonHaul, Deeds
 // and Prop; and parties (#326): PartyAct, Party, Revive, and Winds, Who and
-// Name on DungeonState and DungeonNote.
-const Version = 12
+// Name on DungeonState and DungeonNote. Version 13 (#340) added Weak to
+// Hurt: the blow landed while the end boss glowed, and did double harm.
+const Version = 13
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -566,6 +567,9 @@ type Hurt struct {
 	By     int // the player whose blow it was
 	Harm   int // the health it took
 	Health int // the thing's health after it
+	// Weak says the blow landed while the end boss glowed (its Bloom
+	// Blast's wind-up), so it did the boss's weak times the harm (#340).
+	Weak bool
 }
 
 // Blueprint tells a player what their blueprint in Slot is now
@@ -1091,7 +1095,7 @@ const (
 	NoteBoss    = 5  // the boss's arena: "Nature Elemental"
 	NoteThorns  = 6  // the boss's second phase: "Thorns!"
 	NoteBlossom = 7  // its third: "Blossom!"
-	NoteWeak    = 8  // its weak spot glows, the first time: "Hit the glowing spot!"
+	NoteWeak    = 8  // it glows gold, the first time: a hit then does double harm
 	NoteMend    = 9  // it heals, the first time: "It's healing!"
 	NoteCalmed  = 10 // it is beaten: "Nature Elemental calmed!"
 	NoteEmber   = 11 // the keeper got the Spring Ember: "You got the Spring Ember!"

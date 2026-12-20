@@ -13,7 +13,7 @@ import (
 )
 
 // The Elemental's Garden (#325): the bar of the end boss or a mini-boss
-// at the top of the screen, the boss's banners, its gold weak spot and
+// at the top of the screen, the boss's banners, its gold glow and
 // its blossom-pink mending in the world, the seeds lobbers throw, the
 // Spring Ember, the Hearth's upgrade and the Season 1 complete screen.
 // The server runs the fight (internal/server/boss.go); the game shows it.
@@ -21,8 +21,8 @@ import (
 
 // The garden's colours. Ember and hot ember stay the enemy's danger and
 // telegraphs only; the boss's healing is blossom pink with a dashed cream
-// edge, never the sky blue of a keeper's healing; the weak spot is gold
-// with a cream core.
+// edge, never the sky blue of a keeper's healing; its glow is gold with
+// a cream core, round its whole body (#340).
 var (
 	blossomInk  = color.RGBA{0xF2, 0xA7, 0xC3, 0xFF}
 	blossomWash = color.RGBA{0xF2, 0xA7, 0xC3, 0x99}
@@ -218,11 +218,22 @@ func drawSpringEmber(scale, x, y, d float32, alpha float64) {
 type gardenMarks struct {
 	// seeds are the lobbers' seeds in flight.
 	seeds [][3]float64
-	// weak is where the boss's weak spot glows, and how much (0 for
-	// none); its pulse grows and shrinks unless motion is reduced.
-	weak     [3]float64
+	// glow is the gold that wraps the boss while its Bloom Blast charges
+	// (#340): the middle of its body, the half sizes of its body, where
+	// its core burns, and how much it shows (0 for none); its pulse grows
+	// and shrinks unless motion is reduced.
+	glow     [3]float64
+	glowHalf [3]float64
+	core     [3]float64
 	weakShow float64
 	pulse    float64
+	// spark is the gold flash of a blow that did double harm in the glow,
+	// on the boss's body, if sparking: its size, and how far through it
+	// is, 0 to 1.
+	spark     [3]float64
+	sparkSize float64
+	sparkAge  float64
+	sparking  bool
 	// mend is the boss's mending patch: its middle and radius, and how
 	// much it shows (0 for none); bloom is where its blossom floats.
 	mend       [3]float64
@@ -256,13 +267,22 @@ func (g *game) gardenNow(local float64) gardenMarks {
 		k := t.beast.kind
 		at := t.beast.shown
 		if now >= b.weak[0] && now <= b.weak[1] {
-			// On its chest, towards the way it faces.
+			// Round its whole body, so that a blow anywhere on it is
+			// seen to count; its core burns on its chest, towards the
+			// way it faces.
 			sin, cos := math.Sincos(t.beast.turned)
-			m.weak = [3]float64{at[0] + cos*k.Long*0.3, at[1] + k.Tall*0.55, at[2] + sin*k.Long*0.3}
+			m.glow = [3]float64{at[0], at[1] + k.Tall*0.5, at[2]}
+			m.glowHalf = [3]float64{k.Long*0.5 + 0.35, k.Tall*0.5 + 0.3, k.Wide*0.5 + 0.35}
+			m.core = [3]float64{at[0] + cos*k.Long*0.3, at[1] + k.Tall*0.55, at[2] + sin*k.Long*0.3}
 			m.weakShow = 1
 			if !g.settings.ReducedMotion {
 				m.pulse = 0.5 + 0.5*math.Sin((now-b.weak[0])*8)
 			}
+		}
+		if t.spark > 0 {
+			m.spark = [3]float64{at[0], at[1] + k.Tall*0.55, at[2]}
+			m.sparkSize = math.Max(k.Long, k.Wide) * 0.5
+			m.sparkAge, m.sparking = 1-t.spark/sparkTime, true
 		}
 		if now >= b.mend[0] && now <= b.mend[1]+0.3 {
 			m.mend, m.mendRadius = b.mendAt, b.mendRadius
@@ -293,13 +313,83 @@ func drawGarden(m gardenMarks, still bool) {
 		drawBlossom3D(m.bloom, float32(m.mendShow))
 	}
 	if m.weakShow > 0 {
-		r := float32(0.42 + 0.08*m.pulse)
-		rl.DrawSphere(v(m.weak), r, fadedBy(weakInk, 0.9))
-		rl.DrawSphere(v(m.weak), r*0.5, weakCore)
-		rl.DrawSphere(v(m.weak), r*1.6, fadedBy(weakInk, 0.25))
+		drawGlow(m)
+	}
+	if m.sparking {
+		drawSpark(m.spark, m.sparkSize, m.sparkAge)
 	}
 	if m.hearthShow {
 		drawHearthFlame(m.hearth, still)
+	}
+}
+
+// drawGlow draws the boss's gold glow (#340): a see-through gold shell
+// round its whole body with a brighter edge, gold bands round it, and a
+// gold core with a cream heart on its chest. Gold, never ember: the
+// orange ring on the ground is the danger.
+func drawGlow(m gardenMarks) {
+	v := func(p [3]float64) rl.Vector3 { return rl.NewVector3(float32(p[0]), float32(p[1]), float32(p[2])) }
+	grow := float32(1 + 0.06*m.pulse)
+	shell := func(by float32, c color.RGBA) {
+		rl.PushMatrix()
+		rl.Translatef(float32(m.glow[0]), float32(m.glow[1]), float32(m.glow[2]))
+		rl.Scalef(float32(m.glowHalf[0])*by*grow, float32(m.glowHalf[1])*by*grow, float32(m.glowHalf[2])*by*grow)
+		rl.DrawSphereEx(rl.NewVector3(0, 0, 0), 1, 12, 16, c)
+		rl.PopMatrix()
+	}
+	// The shells are see-through and write no depth, so the core, the
+	// bands and a spark inside them still show.
+	rl.DrawRenderBatchActive()
+	rl.DisableDepthMask()
+	shell(1, fadedBy(weakInk, 0.28))
+	shell(1.12, fadedBy(weakInk, 0.14))
+	rl.DrawRenderBatchActive()
+	rl.EnableDepthMask()
+	// Bands round the body, as a hoop of light at three heights.
+	for i, h := range []float64{-0.45, 0, 0.45} {
+		r := math.Max(m.glowHalf[0], m.glowHalf[2]) * (1.08 - 0.12*math.Abs(h))
+		c := rl.NewVector3(float32(m.glow[0]), float32(m.glow[1]+h*m.glowHalf[1]*2*0.8), float32(m.glow[2]))
+		ring := float32(0.09)
+		if i == 1 {
+			ring = 0.13
+		}
+		drawHoop(c, float32(r)*grow, ring, fadedBy(weakInk, 0.85))
+	}
+	r := float32(0.5 + 0.1*m.pulse)
+	rl.DrawSphere(v(m.core), r, fadedBy(weakInk, 0.95))
+	rl.DrawSphere(v(m.core), r*0.55, weakCore)
+	rl.DrawSphere(v(m.core), r*1.7, fadedBy(weakInk, 0.3))
+}
+
+// drawHoop draws a flat ring of light, level with the ground, of a
+// radius and a thickness.
+func drawHoop(c rl.Vector3, r, thick float32, col color.RGBA) {
+	const n = 40
+	for i := range n {
+		a0 := 2 * math.Pi * float64(i) / n
+		a1 := 2 * math.Pi * float64(i+1) / n
+		p0 := rl.NewVector3(c.X+r*float32(math.Cos(a0)), c.Y, c.Z+r*float32(math.Sin(a0)))
+		p1 := rl.NewVector3(c.X+r*float32(math.Cos(a1)), c.Y, c.Z+r*float32(math.Sin(a1)))
+		rl.DrawCylinderEx(p0, p1, thick, thick, 5, col)
+	}
+}
+
+// drawSpark draws the gold flash of a blow that did double harm in the
+// boss's glow (#340): a burst of gold and cream that grows and fades as
+// show goes from 0 to 1.
+func drawSpark(at [3]float64, size, show float64) {
+	c := rl.NewVector3(float32(at[0]), float32(at[1]), float32(at[2]))
+	fade := float32(1 - show)
+	r := float32(size * (0.6 + 0.7*show))
+	rl.DrawSphere(c, r, fadedBy(weakInk, 0.45*fade))
+	rl.DrawSphere(c, r*0.55, fadedBy(weakCore, 0.7*fade))
+	// Rays out from it, as a star.
+	for i := range 8 {
+		a := 2*math.Pi*float64(i)/8 + 0.3
+		up := 0.5 * math.Sin(float64(i)*1.7)
+		d := rl.NewVector3(float32(math.Cos(a)), float32(up), float32(math.Sin(a)))
+		tip := rl.NewVector3(c.X+d.X*r*1.9, c.Y+d.Y*r*1.9, c.Z+d.Z*r*1.9)
+		rl.DrawCylinderEx(c, tip, 0.16*fade+0.02, 0.02, 5, fadedBy(weakInk, fade))
 	}
 }
 
@@ -460,7 +550,10 @@ func showGarden(g *game, name string) {
 		foe.health = foe.most / 2
 		boss.Weak = [2]float64{start, start + 2.2}
 		note(proto.NoteWeak)
-		wind(proto.BloomBlast, proto.Circle, foe.pos, facing, 7, 0, 0, 0, 0, 2.2, 0)
+		blast := dungeonTier().End.Boss.Attacks[dungeon.PatternBlast]
+		wind(proto.BloomBlast, proto.Circle, foe.pos, facing, blast.Radius, 0, 0, 0, 0, blast.WindUp, 0)
+		// A keeper's blow in the glow: its ×2! and the gold spark (#340).
+		g.hear([]proto.Event{proto.Hurt{ID: id, By: me, Harm: 20, Health: foe.health - 20, Weak: true}})
 	case "mend":
 		boss.Phase = proto.PhaseBlossom
 		foe.health = foe.most / 4

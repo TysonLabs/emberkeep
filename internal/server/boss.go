@@ -230,8 +230,8 @@ func (s *Server) thornWalls(t *thing, p dungeon.Pattern, at *player) {
 	s.startAttack(t, a, t.yaw, areas, windUpOf(a, p), p.Harm)
 }
 
-// bloomBlast is a great circle round the boss. While it charges, its
-// gold weak spot glows: a hit then takes more (weakened).
+// bloomBlast is a great circle round the boss. While it charges, the
+// boss glows gold: any hit on it then takes more (weakened).
 func (s *Server) bloomBlast(t *thing, p dungeon.Pattern) {
 	a := creature.BloomBlast
 	bf := t.brain.boss
@@ -310,15 +310,21 @@ func (s *Server) mendOn(bf *bossFight) {
 	}
 }
 
-// weakened gives the harm of a blow that lands on a creature at a moment:
-// more on the end boss while its weak spot glows.
-func weakened(t *thing, harm int, at float64) int {
+// glowing says whether a creature is the end boss and glows gold at a
+// moment: its Bloom Blast charges, and any blow on it does more.
+func glowing(t *thing, at float64) bool {
 	if t.brain == nil || t.brain.boss == nil {
-		return harm
+		return false
 	}
 	bf := t.brain.boss
-	if at >= bf.weak[0] && at <= bf.weak[1] {
-		return int(math.Round(float64(harm) * bf.e.Boss.Weak))
+	return at >= bf.weak[0] && at <= bf.weak[1]
+}
+
+// weakened gives the harm of a blow that lands on a creature at a moment:
+// more on the end boss while it glows.
+func weakened(t *thing, harm int, at float64) int {
+	if glowing(t, at) {
+		return int(math.Round(float64(harm) * t.brain.boss.e.Boss.Weak))
 	}
 	return harm
 }

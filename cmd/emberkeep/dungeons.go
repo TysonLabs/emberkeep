@@ -74,6 +74,7 @@ type dungeonBanner struct {
 	first     bool   // a locked door's words show
 	challenge string // the challenge done
 	say       string // a dungeonSay's words, and its picture
+	short     string // its words where the whole do not fit, if any (#340)
 	art       int
 	at        float64
 }
@@ -198,7 +199,7 @@ func (g *game) dungeonNote(e proto.DungeonNote) {
 		d.show(dungeonBanner{kind: dungeonSay, say: "Back to the last room you cleared!", art: artBack, at: at})
 	default:
 		if say, art, ok := bossWords(e.Note); ok {
-			d.show(dungeonBanner{kind: dungeonSay, say: say, art: art, at: at})
+			d.show(dungeonBanner{kind: dungeonSay, say: say, short: bossShort(e.Note), art: art, at: at})
 		}
 	}
 }
@@ -214,7 +215,7 @@ func bossWords(note int) (say string, art int, ok bool) {
 	case proto.NoteBlossom:
 		return "Blossom!", artBlossom, true
 	case proto.NoteWeak:
-		return "Hit the glowing spot!", artWeak, true
+		return "Hit the Nature Elemental while it glows for ×2 damage!", artWeak, true
 	case proto.NoteMend:
 		return "It's healing!", artBlossom, true
 	case proto.NoteCalmed:
@@ -223,6 +224,15 @@ func bossWords(note int) (say string, art int, ok bool) {
 		return "You got the Spring Ember!", artEmber, true
 	}
 	return "", 0, false
+}
+
+// bossShort gives the short words of an end boss's banner, for a window
+// too narrow for the whole (#340), or "" for none.
+func bossShort(note int) string {
+	if note == proto.NoteWeak {
+		return "Hit it while it glows!"
+	}
+	return ""
 }
 
 // show puts a banner after those already showing or waiting. A locked
@@ -521,6 +531,9 @@ func (s *scene) drawDungeonBanner(g *game, b dungeonBanner, now float64, still b
 			ink = ui.Gold
 			icon = func(x, y float32, c color.RGBA) { drawStar(sc, x+20, y+20, 18, c) }
 		}
+	}
+	if b.short != "" && bannerWidth(1, k.Measure(title, ui.Title, ui.Display), 0) > k.W()-80 {
+		title = b.short // the whole words do not fit
 	}
 	size := bannerTitle
 	if line != "" || k.Measure(title, size, ui.Display) > k.W()-200 {

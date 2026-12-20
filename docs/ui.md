@@ -1251,6 +1251,11 @@ gold kept for critical blows.
 - **Healing the player takes** (#168 item 2, #321) shows as `+n` in
   `good`, in the same place and the same way as harm taken: the Ring of
   Embers heals every friend inside it, the user too (Mended).
+- **A blow in the end boss's glow** (#340) did double harm: its harm
+  shows as `-n ×2!` in `gold` (#D9A441), at 135% of the player's own
+  (about 49 px), with the same outline, shadow and motion, for every
+  keeper's blow and every weapon. A gold spark bursts on the boss's body
+  for 350 ms. The server says which blows these are (`Hurt.Weak`).
 - **Not built:** critical blows (gold, 44 px). Nothing in the game makes
   them yet.
 
@@ -1847,20 +1852,28 @@ evil, and it is "calmed", never killed.
   at a third of its health, a thorn at two thirds and roots at the full
   end, where each phase starts; a phase gone is dimmed. A mini-boss's
   bar has its name alone. The boss's health does not also show over its
-  head.
+  head; the harm of each blow on it does, just over its head (#340).
 - **Banners** (as the run's): [roots] "Nature Elemental" (gold) as it
-  comes out; [thorn] "Thorns!"; [blossom] "Blossom!"; [gold spot] "Hit
-  the glowing spot!"; [blossom] "It's healing!"; [star] "Nature Elemental
-  calmed!" (gold); [Spring Ember] "You got the Spring Ember!" (gold).
-- **The weak spot:** while the Bloom Blast charges, a gold `#D9A441`
-  sphere with a `#FFF4DC` core glows on its chest, with a soft gold halo.
-  It pulses unless motion is reduced. Any blow then does double harm.
+  comes out; [thorn] "Thorns!"; [blossom] "Blossom!"; [gold sun] "Hit
+  the Nature Elemental while it glows for ×2 damage!" (gold; "Hit it
+  while it glows!" on a window too narrow for the whole); [blossom] "It's
+  healing!"; [star] "Nature Elemental calmed!" (gold); [Spring Ember]
+  "You got the Spring Ember!" (gold).
+- **The glow** (#340): while the Bloom Blast charges, the whole boss
+  glows gold, so that a melee keeper sees a blow anywhere on it counts.
+  A see-through gold `#D9A441` shell wraps its body, with gold bands
+  round it at three heights and a gold core with a `#FFF4DC` heart on
+  its chest. It pulses unless motion is reduced. Any blow then does
+  double harm, shown as a gold `-n ×2!` and a gold spark (see "Hit
+  feedback"). It is gold, never ember: the orange ring on the ground is
+  the danger.
 - **Blossom Mending:** a blossom-pink `#F2A7C3` patch on the ground round
   it, with a dashed `#FFF4DC` edge, and a pink blossom before its chest.
   It is never ember or sky blue: those are the enemies' danger and the
   keepers' healing.
 - **Pictures:** `-dungeon elementals_garden -arena -dungeon-screen
-  boss|sweep|slam|thorns|weak|mend|petals|calmed|ember`, and for the
+  boss|sweep|slam|thorns|weak|mend|petals|calmed|ember` (`weak` also
+  shows a keeper's `-20 ×2!` and its spark), and for the
   mini-bosses `-dungeon root_cellar -arena -dungeon-screen lob`,
   `glasshouse … ring`, `old_tree_hollow … rootsweep`.
 - **Not built:** sounds; the boss's own death clip (it fades as other
@@ -2293,7 +2306,7 @@ Not chosen: see "Open decisions".
 | Sparring | The ring, "Tab Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
 | Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave, "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
 | Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |
-| The Elemental's Garden | The boss bar, the boss's banners, its weak spot and mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
+| The Elemental's Garden | The boss bar, the boss's banners, its gold glow and ×2! blows, its mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |
