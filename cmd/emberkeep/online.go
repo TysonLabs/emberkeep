@@ -340,6 +340,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnSpot(e)
 		case proto.Mended:
 			g.learnMended(e)
+			g.healFelt(e)
 		case proto.Wielded:
 			if o := g.others[e.Who]; o != nil {
 				o.weapon = e.Family
@@ -464,8 +465,8 @@ func (g *game) otherActs(o *other, in pose.Input, dt float64, body func() *figur
 	switch {
 	case o.skill > 0:
 		long := 0.0
-		if w := g.fight.Weapon(); w != nil {
-			long = w.Length
+		if w := combat.Of(o.weapon); w != nil {
+			long = w.Length // their weapon, not the player's (#356)
 		}
 		shape := o.shape
 		if shape == nil {
@@ -517,7 +518,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 			Aim: math.Remainder(o.aim-o.turned, 2*math.Pi), Aiming: o.fighting}, dt, body)
 		f := body()
 		low, tip, ok := f.BladeLine()
-		o.trail.Follow(dt, ok && g.swinging(&o.anim), low, tip)
+		o.trail.Follow(dt, ok && g.swinging(&o.anim, o.weapon), low, tip)
 		out = append(out, f)
 	}
 	return out

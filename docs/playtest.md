@@ -55,6 +55,15 @@ The next build is protocol 13: it does not play with 0.8.4. Every game and serve
   fills, and the gold flames start when it is full. Try a dodge
   (Shift) while the bar fills: the cast stops, and the skill is ready
   again at once.
+- **Attacks that land on time** (#356). With each weapon, watch your
+  arms in first person and your keeper in third: each attack winds up,
+  meets its hit on the moment it lands, and follows through. An arrow's
+  hit feels crisp, a Fire Bolt a little heavier, and Burning Ground's
+  and Rain of Arrows' ticks barely at all. With the Ember Censer in
+  first person, the censer now shows at the right of the view.
+- **Friends' swings** (#356). Play with a friend who holds the Sword &
+  Shield while you hold another weapon: their swing should leave its
+  gold trail.
 - **The Ember Censer's wave** (#343). Pick the Ember Censer. Left click
   swings it and sends a crescent of warm embers 12 blocks ahead. It goes
   through every enemy in its path. Line up two or three creatures and
