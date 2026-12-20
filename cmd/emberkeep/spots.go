@@ -1,0 +1,224 @@
+package main
+
+import (
+	"math"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+// The starter weapons' arrows, bolts and placed circles (#321), as the
+// server tells of them: Shot and ShotEnded, Spot and Mended. A shot is
+// moved here from where and when the server says it left, and stops where
+// the server says it stopped. A spot lies from its From to its Until.
+// Their colours keep to the player's side (skill-shot rule 5): a harming
+// circle has the friendly gold solid edge, and a healing one the sky
+// dashed edge with a plus in the middle and a soft pulse (#168 item 1).
+// Orange and red are the enemies' only.
+
+var (
+	friendGold = rl.NewColor(0xD9, 0xA4, 0x41, 255) // the friendly edge
+	healSky    = rl.NewColor(0x58, 0xC4, 0xFF, 255) // a healing circle
+	arrowWood  = rl.NewColor(0x9A, 0x6A, 0x3E, 255)
+	arrowTip   = rl.NewColor(0xF2, 0xEC, 0xDC, 255) // cool white
+	boltCore   = rl.NewColor(0xFF, 0xF1, 0xC8, 255) // cream
+	boltGlow   = rl.NewColor(0xFF, 0xD9, 0x7A, 120) // gold, see-through
+)
+
+// flight is a shot as the game knows it.
+type flight struct {
+	shot  proto.Shot
+	ended bool
+	end   [3]float64
+	endAt float64 // the server's time it stopped, worked out from where
+}
+
+// at gives where a flight is at a server time, and whether it is still
+// seen: a shot that stopped is seen a moment longer where it stopped.
+func (f *flight) at(now float64) ([3]float64, bool) {
+	s := f.shot
+	gone := max(0, now-s.At) * s.Speed
+	if f.ended {
+		if now > f.endAt+0.15 {
+			return f.end, false
+		}
+		if gone >= dist(s.From, f.end) {
+			return f.end, true
+		}
+	} else if gone > s.Range {
+		return [3]float64{}, false
+	}
+	return [3]float64{s.From[0] + s.Dir[0]*gone, s.From[1] + s.Dir[1]*gone, s.From[2] + s.Dir[2]*gone}, true
+}
+
+func dist(a, b [3]float64) float64 {
+	return math.Sqrt((a[0]-b[0])*(a[0]-b[0]) + (a[1]-b[1])*(a[1]-b[1]) + (a[2]-b[2])*(a[2]-b[2]))
+}
+
+// learnShot keeps a shot the server tells of.
+func (g *game) learnShot(e proto.Shot) {
+	if !finite3(e.From) || !finite3(e.Dir) || !(e.Speed > 0) || !(e.Range > 0) || !finite(e.At) {
+		return
+	}
+	if g.flights == nil {
+		g.flights = map[int]*flight{}
+	}
+	g.flights[e.ID] = &flight{shot: e}
+}
+
+// learnShotEnded keeps where a shot stopped.
+func (g *game) learnShotEnded(e proto.ShotEnded) {
+	if f := g.flights[e.ID]; f != nil && finite3(e.Pos) {
+		f.ended, f.end = true, e.Pos
+		f.endAt = f.shot.At + dist(f.shot.From, e.Pos)/f.shot.Speed
+	}
+}
+
+// learnSpot keeps a placed circle the server tells of.
+func (g *game) learnSpot(e proto.Spot) {
+	if finite3(e.At) && e.Radius > 0 && e.Radius < 64 && finite(e.From) && finite(e.Until) && e.Until > e.From {
+		g.spots = append(g.spots, e)
+	}
+}
+
+// learnMended shows the player's own healing as +n (in good) by the health bar
+// (#168 item 2), and keeps the health the server says.
+func (g *game) learnMended(e proto.Mended) {
+	if e.Who != me || e.Heal <= 0 {
+		return
+	}
+	g.vitals.health = max(0, min(e.Health, max(g.vitals.most, e.Health)))
+	g.vitals.loss.mend(g.vitals.health)
+	g.vitals.marks = append(g.vitals.marks, mark{harm: e.Heal, heal: true, side: nextSide(g.vitals.marks)})
+}
+
+// volley is what the scene draws of the shots and spots at a server time.
+// Those over are forgotten.
+type volley struct {
+	shots []shotLook
+	spots []spotLook
+}
+
+type shotLook struct {
+	at, dir [3]float64
+	family  progress.Family
+}
+
+type spotLook struct {
+	at     [3]float64
+	radius float64
+	heal   bool
+	age    float64 // seconds since it was placed
+	aimed  bool    // the player's own, aimed and not yet placed
+}
+
+// volleyNow gives the shots and spots to draw now, and the aimed spot's preview.
+func (g *game) volleyNow() volley {
+	now := g.sclock.server(g.now())
+	var out volley
+	for id, f := range g.flights {
+		at, ok := f.at(now)
+		if !ok {
+			delete(g.flights, id)
+			continue
+		}
+		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family})
+	}
+	keep := g.spots[:0]
+	for _, s := range g.spots {
+		if now <= s.Until {
+			keep = append(keep, s)
+			if now >= s.From {
+				out.spots = append(out.spots, spotLook{at: s.At, radius: s.Radius, heal: s.Heal, age: now - s.From})
+			}
+		}
+	}
+	g.spots = keep
+	if s, _ := g.fight.Aimed(); s != nil && s.Spot != nil && g.mode == fighting && !g.flying {
+		out.spots = append(out.spots, spotLook{at: g.spotAt(s.Spot.Range), radius: s.Spot.Radius, heal: s.Spot.Heal > 0, aimed: true})
+	}
+	return out
+}
+
+// drawVolley draws the shots and spots. The window's 3D mode must be on.
+func drawVolley(sh volley) {
+	for _, s := range sh.spots {
+		drawSpot(s)
+	}
+	for _, s := range sh.shots {
+		drawShot(s)
+	}
+}
+
+// spotLift is how far above the ground a circle is drawn, over the
+// ground's own faces.
+const spotLift = 0.06
+
+func drawSpot(s spotLook) {
+	centre := rl.NewVector3(float32(s.at[0]), float32(s.at[1]+spotLift), float32(s.at[2]))
+	r := float32(s.radius)
+	edge, fill := spotColours(s)
+	// The fill: a flat fan of triangles, both ways up.
+	const sides = 48
+	for i := 0; i < sides; i++ {
+		a0, a1 := 2*math.Pi*float64(i)/sides, 2*math.Pi*float64(i+1)/sides
+		p0 := rl.NewVector3(centre.X+r*float32(math.Cos(a0)), centre.Y, centre.Z+r*float32(math.Sin(a0)))
+		p1 := rl.NewVector3(centre.X+r*float32(math.Cos(a1)), centre.Y, centre.Z+r*float32(math.Sin(a1)))
+		rl.DrawTriangle3D(centre, p1, p0, fill)
+		rl.DrawTriangle3D(centre, p0, p1, fill)
+		// The edge: solid gold, or dashed sky for healing.
+		if !s.heal || i%2 == 0 {
+			drawBand(centre, r-0.06, r+0.06, a0, a1, edge)
+		}
+	}
+	if s.heal {
+		// The plus in the middle.
+		w, l := float32(0.12), float32(0.45)
+		rl.DrawCube(rl.NewVector3(centre.X, centre.Y+0.01, centre.Z), l*2, 0.02, w*2, edge)
+		rl.DrawCube(rl.NewVector3(centre.X, centre.Y+0.01, centre.Z), w*2, 0.02, l*2, edge)
+	}
+}
+
+// spotColours gives a spot's edge and fill. An aimed preview is always
+// fainter than a placed circle, including a healing circle whose placed
+// fill pulses.
+func spotColours(s spotLook) (edge, fill rl.Color) {
+	edge, fill = friendGold, friendGold
+	fill.A = 46
+	if s.heal {
+		edge, fill = healSky, healSky
+		// A soft pulse, once a second.
+		fill.A = uint8(40 + 24*(1-math.Cos(2*math.Pi*s.age))/2)
+	}
+	if s.aimed {
+		fill.A = 28
+	}
+	return edge, fill
+}
+
+// drawBand draws a piece of a flat ring from in to out between two angles,
+// both ways up.
+func drawBand(c rl.Vector3, in, out float32, a0, a1 float64, col rl.Color) {
+	at := func(r float32, a float64) rl.Vector3 {
+		return rl.NewVector3(c.X+r*float32(math.Cos(a)), c.Y+0.005, c.Z+r*float32(math.Sin(a)))
+	}
+	i0, i1, o0, o1 := at(in, a0), at(in, a1), at(out, a0), at(out, a1)
+	for _, t := range [][3]rl.Vector3{{i0, o1, o0}, {i0, i1, o1}} {
+		rl.DrawTriangle3D(t[0], t[1], t[2], col)
+		rl.DrawTriangle3D(t[0], t[2], t[1], col)
+	}
+}
+
+func drawShot(s shotLook) {
+	tip := rl.NewVector3(float32(s.at[0]), float32(s.at[1]), float32(s.at[2]))
+	if s.family == progress.FireStaff {
+		rl.DrawSphere(tip, 0.32, boltGlow)
+		rl.DrawSphere(tip, 0.18, boltCore)
+		return
+	}
+	back := rl.NewVector3(tip.X-float32(s.dir[0])*1.1, tip.Y-float32(s.dir[1])*1.1, tip.Z-float32(s.dir[2])*1.1)
+	rl.DrawCylinderEx(back, tip, 0.05, 0.05, 6, arrowWood)
+	rl.DrawSphere(tip, 0.08, arrowTip)
+}

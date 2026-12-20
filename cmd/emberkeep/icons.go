@@ -22,7 +22,7 @@ var swingPNG []byte // original art made for Emberkeep (design/ui/icons, 16 Dece
 // iconArt is the picture of each slot that has one, by the slot's name.
 var iconArt = map[string][]byte{
 	"Swing":       swingPNG,
-	"Shield slam": shieldSlamPNG,
+	"Shield Slam": shieldSlamPNG,
 }
 
 // iconNative is the size the pictures are drawn at.

@@ -1324,8 +1324,10 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
 - `Character.PickPerk` and `PickMastery` keep a pick once the family's
   level reaches the perk level or `mastery_level`. A later pick at the
   same level replaces the first (a swap). The server refuses a pick
-  while the keeper fights or is in a Sparring run (`Server.mayPick`);
-  dungeons add their own rule. `Character.Bonus` sums the picked perks
+  during a fight: in a Sparring run, while down, or while a blow of the
+  keeper's is under way (`Server.mayPick`). Holding the weapon out is not
+  a fight: the training grounds keep keepers in fighting mode. Dungeons
+  add their own rule. `Character.Bonus` sums the picked perks
   that change one stat, for the weapons' code (#321). `Character.Mastered`
   gives the picked mastery; a pick the data no longer offers counts as
   none, so taking a mastery out of the data never stops a world loading.
@@ -1376,8 +1378,8 @@ in code and unchanged. The other three are read from
 basic attack and one signature skill, and every weapon has the shared
 Dodge roll.
 
-- `proto.SetWeapon` changes the family in hand outside a fight and a
-  Sparring run (`Server.mayPick`). The server saves it with the keeper's
+- `proto.SetWeapon` changes the family in hand outside a fight
+  (`Server.mayPick`, as for picks), with the weapon out or put away. The server saves it with the keeper's
   progress, answers with `Progress`, and tells the others in the world a
   `Wielded`. `Player` carries the weapon, so a player who arrives sees
   what the others hold. `Blow` carries the striker's family, so a game
@@ -1405,6 +1407,23 @@ Dodge roll.
 - When a player leaves, their shots, spots and burns go (`Server.dropOwn`).
 - The server takes a player's word for when a skill may be used again, as
   it does for the sword (see "Fighting" in `fight.go`).
+
+The game side (`cmd/emberkeep`):
+
+- Progress puts the weapon of `Character.Hand` in hand (`game.wield`);
+  "Pick a weapon" in the Game Guide sends SetWeapon. Another player's
+  weapon comes from Player.Weapon and Wielded, and their Blow is played
+  with `combat.Of(Blow.Family)`.
+- The held models of the Bow, the Fire Staff and the Ember Censer are
+  blocky stand-ins sculpted in code (`figure.StarterItems`) until design
+  delivers models; `arms` picks the one of the family in hand.
+- A placed skill sends `Strike.Point` from `placedAt` at the skill's
+  range (`game.spotAt`). Only the Sword & Shield's basic attack runs the
+  combo; another weapon's hits at its clip's moment.
+- Shots, spots and Mended are drawn in `spots.go`: a shot is moved from
+  its From and At by its speed and stops where ShotEnded says; a spot
+  lies from its From to its Until. Shot and Spot carry server times, so
+  they set the server clock as other timed events do (`stampOf`).
 
 `data/weapons/weapons.json` lists the Bow, the Fire Staff and the Ember
 Censer, in that order. Each has an `id`, a `name`, a `family` tag

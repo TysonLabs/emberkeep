@@ -149,7 +149,7 @@ to the edge than the corners reach.
 - Icons are original work made for Emberkeep. The pictures here show a
   style; no icon is copied from them or from another game.
 - A slot's icon on the fighting bar is 48 px. The Swing's and the
-  Shield slam's are pixel-art PNGs from design
+  Shield Slam's are pixel-art PNGs from design
   (`cmd/emberkeep/art/swing_48.png`, `cmd/emberkeep/art/shield_slam_48.png`),
   drawn with point filtering and scaled in whole steps only (48 px up to
   UI scale 1.75, 96 px from 2), so their pixels stay square. The Swing's
@@ -452,11 +452,18 @@ December 2026 (design answer on #162): each mock-up size is divided by
 0.85, so the game matches the mock-ups' look. The boxes did not change.
 
 - **Slots:** one row centred on the screen, with no panel behind it:
-  Swing (`LMB`), then the weapon's skills (Shield slam, `1`), then Dodge
+  Swing (`LMB`), then the weapon's skills (Shield Slam, `1`), then Dodge
   (`Shift`). Slots a weapon does not have are not drawn. With the sword
   and shield the slots are at x 536, 608 and 680, y 616, 64 by 64, 8
   apart. More skills add slots to the row, and the groups at the sides
   move out with it.
+- **Each weapon's slots** (#321): the basic attack and the signature
+  skill are the weapon's own: Swing and Shield Slam, Arrow and Rain of
+  Arrows, Fire Bolt and Burning Ground, Ember Wave and Ring of Embers.
+  Only the Sword & Shield's have pictures yet; the others show their key
+  and name until design draws them. Each slot has a tooltip of one line
+  from the copy (the skill's note in its data; "Roll out of the way!" on
+  Dodge), seen while Left Alt frees the pointer.
 - **A slot:** `panelRaised`, radius 6, a 1 px `border` edge and a 1 px
   `ground` keyline outside it, and a soft shadow (8 px, black about 45%,
   3 px down). The icon is 48 px, 4 px above the middle.
@@ -478,7 +485,7 @@ December 2026 (design answer on #162): each mock-up size is divided by
 | Ready | `panelRaised`, 1 px `border` edge, the icon in full colour |
 | Hover | `slotHover` body, 1 px gold edge. No change of size |
 | Pressed (its key held, or the pointer's button on it) | `slotPressed` body, 1 px gold edge, the icon 1 px down |
-| Aimed (the Shield slam after `1`, before `LMB`) | 2 px gold edge, a gold triangle 12 by 7 pointing at the slot 2 px above it, the name gold |
+| Aimed (the Shield Slam after `1`, before `LMB`) | 2 px gold edge, a gold triangle 12 by 7 pointing at the slot 2 px above it, the name gold |
 | Cooldown | the kit's `Sweep` (black at 67%, clearing clockwise from the top) over the wait left, the icon at 80%, the seconds left rounded up in 33 px strong `text` with a 3 px outline, 2 px above the middle. It replaces the old drain from the top |
 | Refused press | as above: a shake and a white flash; with reduced motion a `danger` edge |
 | Dodge ready | 2 px gold ring and a soft gold glow, as before |
@@ -734,8 +741,19 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   with Reduced motion too: it is a change of width, not a movement. The
   width, the hold and the fade are in `data/effects/impact.json`.
 - **Enemy** (ember, spiked edge, a fill that grows): the drawing is
-  built, see "Telegraphs". **Healing** (sky, dashed edge, a plus mark) is
-  designed and not built: nothing makes it yet.
+  built, see "Telegraphs".
+- **Placed circles** (#321, #168 item 1, built): the Bow's Rain of
+  Arrows and the Fire Staff's Burning Ground are friendly gold circles
+  with a solid edge; the Ember Censer's Ring of Embers is a **healing**
+  circle: sky `#58C4FF`, a dashed edge, a plus mark in the middle and a
+  fill that pulses softly once a second. While the skill is aimed, its
+  circle shows where it will land (`placedAt`, at most the skill's range)
+  with a fainter fill; once placed it stays as long as the server says
+  (Spot's From to Until). Code: `cmd/emberkeep/spots.go`.
+- **Arrows and fire bolts** (#321) fly from where and when the server
+  says (Shot) and stop where it says (ShotEnded): an arrow is a thin wood
+  shaft with a cool white tip; a fire bolt a cream ball in a see-through
+  gold glow. Neither uses the enemies' orange or red.
 - The shape is made of squares half a block wide. A square shows when
   the blow reaches its middle. The sector's curved border is stepped, not
   the smooth curve of the design sheet.
@@ -1047,7 +1065,7 @@ body or no blade, 1.6 blocks in front of the striker and 0.4 to the side
 | Move | Pieces | Where from | Thrown | Bounces | Life (shrink) |
 |---|---|---|---|---|---|
 | Swing chip | 8 | the tip, a 0.25 block disc | away from the striker, ±35° | 1, at 30% | 900 ms (300) |
-| Shield slam | 30: 18 centre, 12 ring | centre disc r 1, ring r 1 to 1.75 | out 2–4 b/s, up 3–5 (centre); out 1–2.5, up 1.5–2.5 (ring); 70% within ±70° of the facing | 2, at 35% then 20% | 1500 ms (500) |
+| Shield Slam | 30: 18 centre, 12 ring | centre disc r 1, ring r 1 to 1.75 | out 2–4 b/s, up 3–5 (centre); out 1–2.5, up 1.5–2.5 (ring); 70% within ±70° of the facing | 2, at 35% then 20% | 1500 ms (500) |
 | Sproutling land | 10, and 8 puffs | the middle of its circle; the puffs round its edge (r 1.5) | all round | 1 | 1000 ms (300); puffs 600 ms |
 | Cinderhound skid | 12 | where its travel ends | back along its path, ±25° | 1 | 1000 ms (300) |
 | Brambleback roll | 30 (in the data; its attack is off) | its sides | ±40° | 1 | 1200 ms (400) |
@@ -1213,8 +1231,11 @@ gold kept for critical blows.
   of the player's own blows, which shows over the target. A hit heard
   late starts as far on as it would be. `-spar-screen hurt` takes its
   picture.
-- **Not built:** critical blows (gold, 44 px) and healing (`+n`, `good`).
-  Nothing in the game makes them yet.
+- **Healing the player takes** (#168 item 2, #321) shows as `+n` in
+  `good`, in the same place and the same way as harm taken: the Ring of
+  Embers heals every friend inside it, the user too (Mended).
+- **Not built:** critical blows (gold, 44 px). Nothing in the game makes
+  them yet.
 
 ### Character pane
 
@@ -1419,6 +1440,15 @@ and `travel.go`.
 - **Sparring:** in the gold ring the page has "Ready to spar?": it closes
   the Guide and opens the Sparring screen of that name. In the grounds
   outside the ring it says "Stand in the gold ring to start."
+- **Pick a weapon** (#321): the Training grounds and Sparring pages have
+  the four starter weapons, two by two: Sword & Shield, Bow, Fire Staff
+  and Ember Censer, each with its family under it (Melee, Ranged, Magic,
+  Support). The one in hand is marked; choosing another asks the server
+  (SetWeapon), and the server's Progress puts it in hand. During a
+  Sparring run it says "Not while fighting!" (the Guide does not open
+  then). It moves to the Character pane with the gear (#323). A tenth
+  Guide row does not fit a 1024 by 600 window, so it has no row of its
+  own.
 - **Your workshop,** in the workshop: the blueprint panel (see "Game
   Guide" in "What is built today"), which was in the workshop's T menu.
   The panel comes first, so Save is the primary button; Go home is a
@@ -1885,7 +1915,7 @@ Not chosen: see "Open decisions".
 | Build Library | X in build mode, or the bar's Library button, opens it; X, Esc, the button or a click outside it and the bar closes it. A kit Panel as wide as the bar, 12 above it, holding: "BUILD LIBRARY" (Heading, Display, Gold) and `[X] close` on the first line; three Quiet tabs, Blocks, My Blocks and Blueprints (132 by 36, the shown one marked), and "Reset bar" (Quiet, disabled while the bar is the default) at the right; a grid of 8 slots a row (the bar's slot size), up to 3 rows (2 in a small window), turned a row at a time by the wheel; then a line: "Drag onto the bar, click then a slot, or point and press 1-8", or "Click a slot 1-8" in Cream while an item is clicked (marked gold). My Blocks ends with "+ Paint new block" (the painter on the first unpainted slot), Blueprints with "+ Open Workshop" (not in the workshop); an empty tab says so. An item goes on a slot by drag and drop, by a click on it and then on a slot, or by pointing at it and pressing 1 to 8; that slot is then chosen. While it is open the body stays, the mouse is free, and the toolbar and prompts are not drawn. A tab for creatures (#247) goes after Blueprints. `-workshop -demo -menu library` and `-menu librarymine` take its pictures | `cmd/emberkeep/library.go` |
 | Put on bar | After a save from the workshop's toolbar, for 15 s, a PlainPanel where a line said goes (above the prompt over the bar): "Saved NAME." and a Primary "Put on bar" button, clicked with the mouse free; it replaces the line said while it shows. The Guide's blueprint panel has a fourth button in its row, and the My Blocks page one under "Paint it": "Put on bar", or "On your bar" (disabled) when the item is on it. The item goes where it is, else in the first empty slot, else in the chosen slot, and that slot is chosen. The middle mouse button picks the block aimed at: a building block or the player's own, chosen on the bar where it is, else put in the chosen slot; another block says "Only the building blocks and your own blocks can be picked". `-workshop -demo -menu offer` takes its picture | `cmd/emberkeep/pick.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
-| Fighting bar | Action bar v2: Swing, Shield slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
+| Fighting bar | Action bar v2: Swing, Shield Slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
 | Workshop toolbar | In the workshop, with no menu open: two rows of Quiet buttons centred 16 from the top of the screen, barGap apart. First row: Undo, Redo, Save, Save as new, Load, Mirror X, Mirror Z, Clear room. Second row: Select box (Primary while choosing), Fill, Replace, Copy, Paste, Hide layer, Show layer; Fill, Replace and Copy are disabled with no box chosen, Paste with no copy, Hide layer at one layer, Show layer with all shown. Clicks are routed by the game (the HUD only shows during play) and need the mouse free (hold Left Alt). Under the rows a line on a PlainPanel (Body) says "Hold Left Alt to use the toolbar" while the mouse turns the view; with it free, what to click while choosing a box, or "Showing layers 1 to N". Save over a filled blueprint, Load over a build and Clear room ask first: the button turns Destructive and reads "Replace N?", "Replace build?" or "Clear it all?"; another button forgets the question. The chosen box is outlined in light blue (110,200,255), just outside its blocks. `-workshop -demo -menu toolbar` and `-menu box` take its pictures | `cmd/emberkeep/toolbar.go`, `cmd/emberkeep/boxtools.go` |
@@ -1941,7 +1971,7 @@ Tyson's to make. A session does not choose for him.
    approval, so confirm them before U0 puts them in the game.
 3. **The fighting bar's slots.** Decided: fighting and building are two
    separate modes, each with a bar of its own. Decided for the Sparring
-   playtest (16 December 2026): Swing, Shield slam and Dodge; Chop and
+   playtest (16 December 2026): Swing, Shield Slam and Dodge; Chop and
    Thrust stay swing variety, not skills. Still open: how many slots the
    bar has when a weapon has four skills in use, and whether consumables
    go on it. The mock-up shows six: the attack, four skills and the roll.

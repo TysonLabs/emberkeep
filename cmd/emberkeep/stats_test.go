@@ -63,7 +63,7 @@ func TestTheWordsOfProgress(t *testing.T) {
 	}
 	g := newGame(worldgen.New(1, 1), new(world.World), ownX+0.5, ownZ+0.5)
 	facts := g.gameFacts(aloneNoSave)
-	want := map[string]string{"Where you are": "Your land", "Weapon in hand": "Sword and shield", "Mode": "Build mode", "Friends online": "None", "World": "This world won't be saved."}
+	want := map[string]string{"Where you are": "Your land", "Weapon in hand": "Sword & Shield", "Mode": "Build mode", "Friends online": "None", "World": "This world won't be saved."}
 	for _, f := range facts {
 		if w, ok := want[f[0]]; ok && f[1] != w {
 			t.Errorf("%s: %q, want %q", f[0], f[1], w)

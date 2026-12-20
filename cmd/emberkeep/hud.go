@@ -119,9 +119,11 @@ func (s *scene) drawPlayerHealth(v vitals, now float64, first ui.Rect) {
 	for _, m := range v.marks {
 		grow, rise, alpha := markLook(m.age)
 		size := ui.Size(float32(harmTaken) * grow)
-		colour := ui.Danger
+		colour, words := ui.Danger, fmt.Sprintf("-%d", m.harm)
+		if m.heal {
+			colour, words = ui.Good, fmt.Sprintf("+%d", m.harm) // healing (#168 item 2)
+		}
 		colour.A = uint8(255 * alpha)
-		words := fmt.Sprintf("-%d", m.harm)
 		k.Outlined(middle+m.side-k.Measure(words, size, ui.Strong)/2, markTop(p.frame.Y+ui.Grid, harmTaken, size, rise), words, size, ui.Strong, colour)
 	}
 }

@@ -17,6 +17,7 @@ var (
 	propMaterial rl.Material
 	identity     = rl.MatrixIdentity()
 	models       []figure.Model // the characters to switch between
+	starters     []*figure.Item // the Bow's, Fire Staff's and Ember Censer's stand-ins (#321)
 	// Where characters made in a voxel editor are read from, and whether
 	// the player named the folder.
 	modelsDir      = "models"

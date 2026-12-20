@@ -97,15 +97,15 @@ func (w *Weapon) Reach(s *Skill) float64 { return s.Act.ReachWith(w.Length) }
 
 // SwordAndShield is the first weapon. It has one skill so far.
 var SwordAndShield = &Weapon{
-	Name:     "Sword and shield",
+	Name:     "Sword & Shield",
 	Family:   "Melee",
 	Kind:     progress.SwordShield,
 	Length:   1.5, // the arming sword: a test in the figure package holds the two together
-	Basic:    Skill{Name: "Swing", Note: "A sweep of the sword in front of you.", Act: pose.Slash, Harm: 10},
+	Basic:    Skill{Name: "Swing", Note: "Swing your sword. Three swings make a combo!", Act: pose.Slash, Harm: 10},
 	Back:     Skill{Name: "Swing", Note: "A sweep of the sword back up, after a swing.", Act: pose.Slash, Harm: 10},
 	Finisher: "Shield finisher",
 	Skills: []Skill{
-		{Name: "Shield slam", Note: "Drive the shield into what stands in front of you.", Act: pose.Slam, Wait: 6, Harm: 25},
+		{Name: "Shield Slam", Note: "Slam your shield and bash enemies in front of you!", Act: pose.Slam, Wait: 6, Harm: 25},
 	},
 }
 

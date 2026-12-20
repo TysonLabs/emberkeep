@@ -94,7 +94,7 @@ func TestRunRefusesAStartingPlaceOnClosedLand(t *testing.T) {
 	old := startPlayers
 	startPlayers = 1
 	defer func() { startPlayers = old }()
-	if err := run(1, "", 1, 1, false, false, "", 0, 0, false, 0); err == nil {
+	if err := run(1, "", 1, 1, false, false, "", 0, 0, false, 0, 0); err == nil {
 		t.Fatal("run accepted a starting place where there is no land")
 	}
 }

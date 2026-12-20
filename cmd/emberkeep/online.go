@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"math"
 	"os"
 	"sort"
@@ -146,7 +147,8 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 
 // other is another player on the server, as this game shows them.
 type other struct {
-	fighting bool // their weapon is out
+	fighting bool            // their weapon is out
+	weapon   progress.Family // the family of what they hold (#321)
 
 	name   string
 	pos    [3]float64 // where the server last said their feet are
@@ -263,6 +265,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnBar(e)
 		case proto.Progress:
 			g.progress = e
+			g.wield(e.Character.Hand)
 		case proto.Chunk:
 			if g.arrives(e) {
 				continue // a chunk of a world that is still coming
@@ -305,7 +308,19 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				}
 				g.others[e.Who] = o
 			}
-			o.name, o.pos, o.yaw, o.aim = e.Name, e.Pos, e.Yaw, e.Aim
+			o.name, o.pos, o.yaw, o.aim, o.weapon = e.Name, e.Pos, e.Yaw, e.Aim, e.Weapon
+		case proto.Shot:
+			g.learnShot(e)
+		case proto.ShotEnded:
+			g.learnShotEnded(e)
+		case proto.Spot:
+			g.learnSpot(e)
+		case proto.Mended:
+			g.learnMended(e)
+		case proto.Wielded:
+			if o := g.others[e.Who]; o != nil {
+				o.weapon = e.Family
+			}
 		case proto.Gone:
 			delete(g.others, e.Who)
 		case proto.Stanced:
@@ -315,8 +330,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		case proto.Blow:
 			// The other player's body does the blow. What it lands on is
 			// the server's to say.
-			if o, s := g.others[e.Who], g.fight.Weapon().Blow(e.Skill, e.Combo, fluidity.Tuned()); o != nil && s != nil {
-				o.fighting = true
+			if o, s := g.others[e.Who], combat.Of(e.Family).Blow(e.Skill, e.Combo, fluidity.Tuned()); o != nil && s != nil {
+				o.fighting, o.weapon = true, e.Family
 				o.startBlow(e, s)
 			}
 		case proto.BlowCancelled:
@@ -333,6 +348,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				// What was to be drawn again was of the old world.
 				named, differs = nil, false
 				g.sparReset()
+				g.flights, g.spots = nil, nil // of the old world
 			}
 		case proto.Carved:
 			// The server carved the ground of the world the game is in:
@@ -459,7 +475,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 		sin, cos := math.Sincos(o.turned)
 		vx, vz := step[0]/dt, step[2]/dt
 		m := &models[0]
-		main, off := held(m, o.fighting)
+		main, off := held(m, o.fighting, o.weapon)
 		body := func() *figure.Figure {
 			return &figure.Figure{
 				Model: m,
@@ -472,7 +488,7 @@ func (g *game) crowd(dt float64) []*figure.Figure {
 			}
 		}
 		// Their upper body turns toward their aim in fighting mode (#235).
-		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Rest: restOf(m, o.fighting), Facing: o.turned,
+		g.otherActs(o, pose.Input{Forward: vx*cos + vz*sin, Right: -vx*sin + vz*cos, Ground: true, Ready: o.fighting, Rest: restOf(m, o.fighting, o.weapon), Facing: o.turned,
 			Aim: math.Remainder(o.aim-o.turned, 2*math.Pi), Aiming: o.fighting}, dt, body)
 		f := body()
 		low, tip, ok := f.BladeLine()

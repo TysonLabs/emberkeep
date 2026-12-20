@@ -1,0 +1,182 @@
+package main
+
+import (
+	"math"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+// The weapon in hand follows the server's Progress (#321).
+func TestProgressPutsTheWeaponInHand(t *testing.T) {
+	g := fighter()
+	c := progress.New()
+	c.Hand = progress.Bow
+	g.hear([]proto.Event{proto.Progress{Character: c}})
+	if g.fight.Weapon() != combat.Of(progress.Bow) || g.inHand() != progress.Bow {
+		t.Fatalf("holding %v after Progress with the bow", g.fight.Weapon().Name)
+	}
+	c.Hand = progress.SwordShield
+	g.hear([]proto.Event{proto.Progress{Character: c}})
+	if g.fight.Weapon() != combat.SwordAndShield {
+		t.Fatalf("holding %v after Progress with the sword", g.fight.Weapon().Name)
+	}
+}
+
+// The training grounds keep the player in Fighting Mode; the server takes
+// a weapon choice there, and only its Progress changes the local hand.
+func TestAWeaponCanBePickedInTheTrainingGrounds(t *testing.T) {
+	g, _, _ := joined(t)
+	g.travel(proto.Grounds)
+	g.hear(g.link.Events())
+	if g.mode != fighting {
+		t.Fatal("the test needs the training grounds' Fighting Mode")
+	}
+
+	g.pickWeapon(progress.Bow)
+	if g.inHand() != progress.SwordShield {
+		t.Fatal("the picker changed the hand before the server's Progress")
+	}
+	g.hear(g.link.Events())
+	if g.inHand() != progress.Bow {
+		t.Fatalf("the server left %v in hand after choosing the bow in the training grounds", g.inHand())
+	}
+}
+
+// A placed skill tells the server where it lands; a weapon without a combo
+// strikes with combo step 0 every time.
+func TestAPlacedSkillSendsItsPoint(t *testing.T) {
+	g, asked := comboGame(t)
+	g.wield(progress.FireStaff)
+	g.fight.Aim(1)
+	g.click()
+	g.playTo(800)
+	got := strikes(*asked)
+	if len(got) != 1 || got[0].Skill != 1 {
+		t.Fatalf("strikes %+v", got)
+	}
+	p := got[0].Point
+	most := combat.Of(progress.FireStaff).Skills[0].Spot.Range
+	if d := math.Hypot(p[0]-g.player.Pos[0], p[2]-g.player.Pos[2]); !(d <= most+1e-6) || p == ([3]float64{}) {
+		t.Errorf("the point %v is %.2f blocks away, past %v", p, d, most)
+	}
+
+	g, asked = comboGame(t)
+	g.wield(progress.Bow)
+	// The arrow's hit is on its own clip's clock, not the sword combo's.
+	g.click()
+	if want := combat.Of(progress.Bow).Basic.Act.HitTime(); math.Abs(g.blowHit-want) > 1e-9 {
+		t.Errorf("the arrow hits at %.3f s, want its clip's %.3f s", g.blowHit, want)
+	}
+	g.playTo(2000)
+	g.play(1)
+	for i := 0; i < 2; i++ {
+		g.click()
+		g.playTo(2000)
+		g.play(1)
+	}
+	for _, s := range strikes(*asked) {
+		if s.Skill != 0 || s.Combo != 0 || s.Point != ([3]float64{}) {
+			t.Errorf("a bow's arrow struck as %+v", s)
+		}
+	}
+	if len(strikes(*asked)) != 3 {
+		t.Errorf("three clicks gave %d arrows", len(strikes(*asked)))
+	}
+}
+
+// A shot flies from where and when it left, and is seen a moment where it
+// stopped.
+func TestAShotFliesAndStops(t *testing.T) {
+	f := &flight{shot: proto.Shot{From: [3]float64{0, 1, 0}, Dir: [3]float64{1, 0, 0}, Speed: 10, Range: 20, At: 5}}
+	if at, ok := f.at(6); !ok || math.Abs(at[0]-10) > 1e-9 {
+		t.Errorf("one second on: %v %v", at, ok)
+	}
+	if _, ok := f.at(7.1); ok {
+		t.Error("seen past its range")
+	}
+	f.ended, f.end = true, [3]float64{4, 1, 0}
+	f.endAt = 5 + 0.4
+	if at, ok := f.at(5.45); !ok || at != f.end {
+		t.Errorf("just after it stopped: %v %v", at, ok)
+	}
+	if _, ok := f.at(5.6); ok {
+		t.Error("seen long after it stopped")
+	}
+}
+
+// A healing spot's aimed preview is fainter than the placed, pulsing spot.
+func TestAHealingSpotPreviewIsFaint(t *testing.T) {
+	_, preview := spotColours(spotLook{heal: true, aimed: true})
+	for _, age := range []float64{0, 0.25, 0.5, 0.75} {
+		_, placed := spotColours(spotLook{heal: true, age: age})
+		if preview.A >= placed.A {
+			t.Errorf("preview alpha %d is not fainter than placed alpha %d at age %.2f", preview.A, placed.A, age)
+		}
+	}
+}
+
+// Healing the player takes shows as +n, not as harm (#168 item 2).
+func TestHealingShowsAsPlus(t *testing.T) {
+	g := fighter()
+	g.vitals = vitals{health: 60, most: 100}
+	g.hear([]proto.Event{proto.Mended{Who: me, By: me, Heal: 4, Health: 64}})
+	if g.vitals.health != 64 || len(g.vitals.marks) != 1 || !g.vitals.marks[0].heal || g.vitals.marks[0].harm != 4 {
+		t.Errorf("after healing: %+v", g.vitals)
+	}
+	g.hear([]proto.Event{proto.Mended{Who: me + 1, Heal: 4, Health: 90}})
+	if g.vitals.health != 64 || len(g.vitals.marks) != 1 {
+		t.Errorf("another's healing changed this player's: %+v", g.vitals)
+	}
+}
+
+// Each slot's tooltip is the copy's line.
+func TestTheFightingBarTooltips(t *testing.T) {
+	for _, c := range []struct {
+		f           progress.Family
+		basic, skil string
+	}{
+		{progress.SwordShield, "Swing your sword. Three swings make a combo!", "Slam your shield and bash enemies in front of you!"},
+		{progress.Bow, "Shoot an arrow far away!", "Pick a spot. Arrows rain down on it!"},
+		{progress.FireStaff, "Shoot a bolt of fire!", "Pick a spot. It burns enemies standing there!"},
+		{progress.EmberCenser, "Send a wave of warm embers ahead!", "Pick a spot. Friends inside the ring heal!"},
+	} {
+		w := combat.Of(c.f)
+		row := fightRow(w)
+		if got := row[0].tip(w); got != c.basic {
+			t.Errorf("%s basic: %q", w.Name, got)
+		}
+		if got := row[1].tip(w); got != c.skil {
+			t.Errorf("%s skill: %q", w.Name, got)
+		}
+		if got := row[2].tip(w); got != "Roll out of the way!" {
+			t.Errorf("%s dodge: %q", w.Name, got)
+		}
+	}
+}
+
+// Each family's fighter holds its own stand-in; the sword holds the
+// character's sword and shield.
+func TestEachWeaponIsHeld(t *testing.T) {
+	was, wasStarters := models, starters
+	models, starters = figure.Shapes(), figure.StarterItems(false)
+	t.Cleanup(func() { models, starters = was, wasStarters })
+	own := &models[1]
+	if main, off := arms(own, progress.SwordShield); main != own.Weapon || off != own.Shield {
+		t.Error("the sword and shield are not the character's own")
+	}
+	for f, name := range map[progress.Family]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName} {
+		if main, off := arms(own, f); main == nil || main.Name != name || off != nil {
+			t.Errorf("%v holds %v and %v", f, main, off)
+		}
+	}
+	if _, ok := familyNamed("fire_staff"); !ok {
+		t.Error("fire_staff is not a family")
+	}
+	if _, ok := familyNamed("axe"); ok {
+		t.Error("axe is a family")
+	}
+}

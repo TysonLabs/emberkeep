@@ -28,7 +28,7 @@ are in "Codex" in docs/ui.md.
   "entries": [
     {
       "id": "sword_and_shield",
-      "name": "Sword and shield",
+      "name": "Sword & Shield",
       "icon": "shield",
       "art": "codex/sword_and_shield.png",
       "chips": ["Melee", "Weapon"],

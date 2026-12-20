@@ -71,7 +71,7 @@ func TestASkillIsAimedThenConfirmed(t *testing.T) {
 	if !f.Aim(1) {
 		t.Fatal("the slam was not aimed")
 	}
-	if s, n := f.Aimed(); s == nil || s.Name != "Shield slam" || n != 1 {
+	if s, n := f.Aimed(); s == nil || s.Name != "Shield Slam" || n != 1 {
 		t.Fatalf("aimed: %+v, %d", s, n)
 	}
 	// A click while the body is busy starts nothing and keeps the aim.
@@ -99,7 +99,7 @@ func TestASkillIsAimedThenConfirmed(t *testing.T) {
 	// A click confirms.
 	f.Aim(1)
 	got := f.Click(true)
-	if got == nil || got.Name != "Shield slam" {
+	if got == nil || got.Name != "Shield Slam" {
 		t.Fatalf("the click gave %+v", got)
 	}
 	if _, n := f.Aimed(); n != 0 {
