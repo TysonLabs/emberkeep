@@ -36,7 +36,7 @@
     {
       "ms": 700,
       "name": "full draw",
-      "ease": "in-out",
+      "ease": "in",
       "joints": {
         "Twist": 40,
         "Lean": -2,
@@ -53,9 +53,9 @@
       }
     },
     {
-      "ms": 780,
-      "name": "loosed",
-      "ease": "in-out",
+      "ms": 730,
+      "name": "loose",
+      "ease": "out",
       "joints": {
         "Twist": 42,
         "Lean": -2,
@@ -71,6 +71,24 @@
       }
     },
     {
+      "ms": 840,
+      "name": "follow-through",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 42,
+        "Lean": -3,
+        "ChestTwist": 6,
+        "ArmR": 76,
+        "ArmOutR": 48,
+        "ElbowR": 105,
+        "ArmL": 86,
+        "ArmOutL": 38,
+        "ElbowL": 6,
+        "WristBendL": -10,
+        "WristRollL": 45
+      }
+    },
+    {
       "ms": 1160,
       "name": "end",
       "joints": {}
@@ -80,8 +98,9 @@
     "keys": [
       {"ms": 0, "name": "start", "ease": "in-out", "joints": {"Twist": 20, "WristBendL": -10}},
       {"ms": 150, "name": "nocked", "ease": "in-out", "joints": {"Twist": 20, "Lean": 5, "ChestTwist": 0, "ArmR": 70, "ElbowR": 95, "ArmL": 70, "ArmOutL": 0, "ElbowL": 30, "WristBendL": -10, "WristRollL": 40}, "right": {"forward": 0.05, "up": 0.2, "out": -0.55}, "left": {"up": 0.18, "out": -0.45, "yaw": -50}},
-      {"ms": 700, "name": "full draw", "ease": "in-out", "joints": {"Twist": 20, "Lean": 5, "ChestTwist": 0, "ArmR": 60, "ElbowR": 125, "ArmL": 74, "ArmOutL": 0, "ElbowL": 26, "WristBendL": -10, "WristRollL": 40}, "right": {"forward": -0.2, "up": 0.22, "out": -0.45}, "left": {"up": 0.24, "out": -0.45, "yaw": -50}},
-      {"ms": 780, "name": "loosed", "ease": "in-out", "joints": {"Twist": 20, "Lean": 5, "ChestTwist": 0, "ArmR": 55, "ElbowR": 110, "ArmL": 74, "ArmOutL": 0, "ElbowL": 26, "WristBendL": -10, "WristRollL": 40}, "right": {"forward": -0.3, "up": 0.18, "out": -0.1}, "left": {"up": 0.24, "out": -0.45, "yaw": -50}},
+      {"ms": 700, "name": "full draw", "ease": "in", "joints": {"Twist": 20, "Lean": 5, "ChestTwist": 0, "ArmR": 60, "ElbowR": 125, "ArmL": 74, "ArmOutL": 0, "ElbowL": 26, "WristBendL": -10, "WristRollL": 40}, "right": {"forward": -0.2, "up": 0.22, "out": -0.45}, "left": {"up": 0.24, "out": -0.45, "yaw": -50}},
+      {"ms": 730, "name": "loose", "ease": "out", "joints": {"Twist": 20, "Lean": 5, "ChestTwist": 0, "ArmR": 55, "ElbowR": 110, "ArmL": 74, "ArmOutL": 0, "ElbowL": 26, "WristBendL": -10, "WristRollL": 40}, "right": {"forward": -0.3, "up": 0.18, "out": -0.1}, "left": {"up": 0.24, "out": -0.45, "yaw": -50}},
+      {"ms": 840, "name": "follow-through", "ease": "in-out", "joints": {"Twist": 20, "Lean": 5, "ChestTwist": 0, "ArmR": 52, "ElbowR": 100, "ArmL": 72, "ArmOutL": 0, "ElbowL": 28, "WristBendL": -10, "WristRollL": 40}, "right": {"forward": -0.34, "up": 0.16, "out": 0.05}, "left": {"up": 0.22, "out": -0.45, "yaw": -50}},
       {"ms": 1160, "name": "end", "joints": {"Twist": 20, "WristBendL": -10}}
     ]
   }

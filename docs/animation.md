@@ -25,19 +25,30 @@ see "The relaxed idle and run".
 | `slam.json` | The shield driven forward: the sword and shield's first skill. Shield slam v2 (#232): coil, plant, slam, overshoot, settle. Wind-up 260 ms, strike 120 ms, recovery 420 ms; the hit at 362 ms, the end at 800 ms |
 | `cast.json` | A spell cast with both hands |
 | `ready.json` | The Ready stance: a stance that loops, not an action (see "The Ready stance"). Ready v2 (#232): a 2.4 s loop with a slow tilt of the blade |
-| `bow-shot.json` | The Bow's basic attack (#341): nock, draw the string to the cheek, loose. Wind-up 700 ms (the full draw), strike 80 ms, recovery 380 ms; the hit (the loose) at 730 ms. The game holds the clip in its wind-up while the player draws, and goes on from the end of the wind-up on release. It has a `first_person` block |
-| `volley.json` | Rain of Arrows (#341): the bow raised to the sky and loosed. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit at 420 ms |
+| `bow-shot.json` | The Bow's basic attack (#341): nock, draw the string to the cheek, loose, the string hand flying back past the cheek. Wind-up 700 ms (the full draw), strike 80 ms, recovery 380 ms; the hit (the loose) at 730 ms, its contact key since #356. The game holds the clip in its wind-up while the player draws, and goes on from the end of the wind-up on release. It has a `first_person` block |
+| `volley.json` | Rain of Arrows (#341): a dip, the bow swept up to the sky and loosed, the string hand following through. Wind-up 380 ms, strike 120 ms, recovery 420 ms; the hit (the loose) at 420 ms. It has a `first_person` block (#356): the bow raised up the left of the view, clear of the middle |
 | `bow-idle.json` | The Bow's rest (#341): a stance that loops, the bow low in the left hand and angled forward (see "A weapon's own rest") |
-| `staff-bolt.json` | Fire Bolt (#342): the staff drawn back and pointed ahead. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. It has a `first_person` block |
-| `staff-cast.json` | Burning Ground (#342): the staff lifted, raised high and brought down toward the spot. Wind-up 700 ms (the cast bar), strike 120 ms, recovery 400 ms; the hit, when the flames start, at 700 ms. It has a `first_person` block |
+| `staff-bolt.json` | Fire Bolt (#342): the staff drawn back, pointed ahead on the hit and a little past it. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. It has a `first_person` block |
+| `staff-cast.json` | Burning Ground (#342): the staff lifted, raised highest at 600 ms and brought down toward the spot on the hit, settling past it. Wind-up 700 ms (the cast bar), strike 120 ms, recovery 400 ms; the hit, when the flames start, at 700 ms. It has a `first_person` block |
 | `staff-idle.json` | The Fire Staff's rest (#342): the staff stands upright at the right side, one hand on the shaft |
 | `staff-run.json` | The Fire Staff's run (#342): the staff carried forward across the body, its head up and ahead |
 | `staff-ready.json` | The Fire Staff's Ready (#342): its `first_person` block holds the staff up at the right of the view |
-| `censer-swing.json` | Ember Wave (#343): the censer swung back and then forward, sending the wave. Wind-up 300 ms, strike 130 ms, recovery 380 ms; the hit at 330 ms, as `chop.json`. It has a `first_person` block |
-| `blessing.json` | Ring of Embers (#343): the censer lifted ahead in blessing, the other hand raised. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. It has a `first_person` block |
+| `censer-swing.json` | Ember Wave (#343): the censer swung back by 240 ms, forward through the hit sending the wave, and rising past it. Wind-up 300 ms, strike 130 ms, recovery 380 ms; the hit at 330 ms. It has a `first_person` block |
+| `blessing.json` | Ring of Embers (#343): a small dip to gather, the censer lifted ahead in blessing, the other hand raised, held high a moment after. Wind-up 350 ms, strike 160 ms, recovery 400 ms; the hit at 446 ms, as `cast.json`. It has a `first_person` block |
 | `censer-idle.json` | The Ember Censer's rest (#343): the censer held ahead at the side, swaying softly on a 1.8 s loop |
-| `censer-ready.json` | The Ember Censer's Ready (#343): its `first_person` block holds the censer up at the right of the view |
+| `censer-ready.json` | The Ember Censer's Ready (#343): its `first_person` block holds the censer up at the right of the view, the hand high enough that the hanging censer shows (#356) |
 | `bow-ready.json` | The Bow's Ready (#341): the bow raised on the left, for after a shot. Its `first_person` block holds the bow upright at the left of the view |
+
+**The contact key (#356).** Every attack clip of the four starter
+weapons has a key on the moment the server lands its hit (the contact),
+a key before it (the anticipation) and a key between it and the end (the
+follow-through), in its own keys and in its `first_person` block, which
+every attack clip of theirs has. The
+server's moment is the clip's `hit_ms` (for the combo's later blows,
+their moments in `movement/fluidity.json`; for a drawn arrow, the end of
+the draw and then the loose), so moving `hit_ms` without moving the
+contact key fails `TestAttackClipContactIsTheServerHit`
+(`internal/server/contact_test.go`), which reads the shipped clips.
 
 There is one file for each of these actions and stances. The game will not
 start if one is missing. A folder made before #243 needs `combo.json` and
@@ -864,6 +875,10 @@ How a hit looks and feels is kept in the files of `data/effects/`:
 - `marks.json` (#204): the swing's trail, the slam's crack ring and
   ripple, the Cinderhound's scorch and embers, a creature's defeat, and
   what each effects quality keeps of them.
+- `feel.json` (#356): the hit-stop and the camera shake of the Bow's,
+  the Fire Staff's and the Ember Censer's own hits, per weapon and per
+  hit (see "How each weapon's hits feel" below). The Sword & Shield's
+  are `impact.json`'s kinds.
 - `carve.json` (#203): carving the floor of a combat place: how many
   layers each material gives to a light and a heavy hit (`materials`),
   and how much lighter or darker its cut faces are than its tile
@@ -953,6 +968,32 @@ names:
 | `embers` | From `from_ms` to `to_ms` after the hound's hit (0, 1400), every `every_ms` (100), its `emitter`, of kind `ember` |
 | `defeat` | `shrink_ms` (200), how long a defeated creature takes to shrink away; its `emitters` start `lift_blocks` (0.3) above its feet: 8 cream dust puffs and 6 pale blue sparkles. No embers |
 | `quality` | For `high`, `low` and `off`: `trail_share` (the share of the trail's pieces kept: 1, 0.5, 0), `ripple` (`true`, `true`, `false`) and `embers_on_screen` (64, 32, 0). Each keeps no more than the one above it |
+
+**How each weapon's hits feel** (`feel.json`, #356,
+`cmd/internal/impact/weaponfeel.go`). For each of `bow`, `fire_staff`
+and `ember_censer` under `weapons`: `basic` (its basic attack's hit on
+an enemy: an arrow, a Fire Bolt, an Ember Wave), `skill` (each tick of
+Rain of Arrows or Burning Ground; each heal of Ring of Embers on the
+player) and, for the Fire Staff only, `burn` (each tick of a Fire Bolt's
+burn). Each has `hold_ms` (at most 150), `shake_px` (at most 12) and
+`shake_ms` (at most 400; above 0 when it shakes). The shipped feel is
+crisp for an arrow (30 ms, 1 px for 60 ms), a little harder for a Fire
+Bolt (40 ms, 2 px for 90 ms) and an Ember Wave (35 ms, 1.5 px for 80
+ms), a faint shake with no hold for Burning Ground's ticks (0.5 px for
+60 ms), and nothing for Rain of Arrows' ticks, a burn and a heal. The
+Sword & Shield is felt by `impact.json`'s kinds: `light` for the swing
+and the combo, `heavy` for the Shield Slam on a target, `ground` for the
+slam in the ground. The server's hurt does not say which of the
+player's hits it was, so the game works it out: one of the player's
+shots whose path so far passes within 1.5 blocks (and half its width) of
+the thing, flying or stopped within 0.3 s, is the basic hit of that
+shot's weapon; one of the player's harming circles within 1.5 blocks of
+the thing is a tick of that circle's weapon's skill; a thing a burning
+shot hit is felt as that weapon's burn until the burn's ticks are over,
+even after a change of weapon; with none of these, a weapon in hand whose
+basic attack burns gives its burn, and any other its basic hit
+(`cmd/emberkeep/weaponfeel.go`).
+Reduced motion and Screen shake apply as to every hit.
 
 **Effects quality.** The design's Settings, GRAPHICS, "Effects" (High,
 Low, Off; vfx_destruction_v1.md section 10) is in the game's Settings,

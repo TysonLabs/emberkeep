@@ -82,7 +82,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-key FILE` | With `-join`: the file that holds your player's key. Default: `player.key` in the `Emberkeep` folder. It is made if it is not there |
 | `-bench N` | Fly a fixed path for `N` seconds once the world has loaded, print how long frames took, and exit. For comparing one build with another |
 | `-log FILE` | Keep the log of this run in `FILE`, or `none` for no log. Default: `logs/game.log` in the Emberkeep folder. See [Logs](docs/logs.md) |
-| `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit |
+| `-screenshot FILE` | Draw the start view, save it to `FILE` as a PNG, and exit. Unless `-pose` is given, the body first stands 0.5 s on the ground, so it shows its stance as in play: in fighting mode, the first-person hold of the weapon in hand |
 | `-demo` | With `-screenshot`: build a small wall in front of the start first |
 
 ### First-person and flying controls

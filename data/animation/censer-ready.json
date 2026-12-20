@@ -27,8 +27,8 @@
   ],
   "first_person": {
     "keys": [
-      {"ms": 0, "name": "held ready", "ease": "in-out", "joints": {"ArmR": 30, "ElbowR": 75}, "right": {"forward": 0.2, "up": 0.12, "out": 0.16}},
-      {"ms": 1800, "name": "held ready", "joints": {"ArmR": 30, "ElbowR": 75}, "right": {"forward": 0.2, "up": 0.12, "out": 0.16}}
+      {"ms": 0, "name": "held ready", "ease": "in-out", "joints": {"ArmR": 60, "ElbowR": 90}, "right": {"forward": 0.25, "up": 0.3, "out": 0.12}},
+      {"ms": 1800, "name": "held ready", "joints": {"ArmR": 60, "ElbowR": 90}, "right": {"forward": 0.25, "up": 0.3, "out": 0.12}}
     ]
   }
 }

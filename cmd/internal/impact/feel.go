@@ -45,16 +45,23 @@ type Felt struct {
 
 // Kick starts the feel of a hit. A harder hit takes over from a softer
 // one under way, and a softer one does not cut a harder one short.
-func (m *Felt) Kick(k Kind) {
-	m.Hold(k)
-	if f := Feels[k]; f.Shake > 0 && f.Shake >= m.Now() {
+func (m *Felt) Kick(k Kind) { m.KickWith(Feels[k]) }
+
+// KickWith starts the feel of a hit felt as f: a weapon's own (#356,
+// WeaponFeel). It takes over as Kick does.
+func (m *Felt) KickWith(f Feel) {
+	m.HoldWith(f)
+	if f.Shake > 0 && f.Shake >= m.Now() {
 		m.shake, m.last, m.age = f.Shake, f.Last, 0
 	}
 }
 
 // Hold starts only the hit-stop of a hit, with no shake: for the Screen
 // shake setting turned off.
-func (m *Felt) Hold(k Kind) { m.hold = math.Max(m.hold, Feels[k].Hold) }
+func (m *Felt) Hold(k Kind) { m.HoldWith(Feels[k]) }
+
+// HoldWith starts only the hit-stop of a hit felt as f.
+func (m *Felt) HoldWith(f Feel) { m.hold = math.Max(m.hold, f.Hold) }
 
 // Calm stops a shake under way at once, and keeps a hold under way.
 func (m *Felt) Calm() { m.shake, m.last, m.age = 0, 0, 0 }

@@ -24,7 +24,7 @@ func TestTheEmberWaveIsAShotNotASwing(t *testing.T) {
 	}
 	for at := 0.0; at < wave.Act.HitTime()+0.1; at += 1.0 / 60 {
 		g.animate(1.0 / 60)
-		if g.swinging(&g.anim) {
+		if g.swinging(&g.anim, g.inHand()) {
 			t.Fatalf("the censer lays a blade trail at %.2f s", at)
 		}
 		if g.cover() != nil {
