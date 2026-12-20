@@ -39,6 +39,30 @@ const (
 type vitals struct {
 	health, most int
 	loss         lossTrail
+	// marks are the harm of the last hits the player took, rising from
+	// the health bar in danger red (#168 item 2).
+	marks []mark
+}
+
+// takeHarm shows the harm of a hit the player took late seconds ago: a
+// hit heard late is shown as far on as it would be, and not at all once
+// its time is over.
+func (v *vitals) takeHarm(harm int, late float64) {
+	if harm > 0 && late < markTime {
+		v.marks = append(v.marks, mark{harm: harm, side: nextSide(v.marks), age: max(0, late)})
+	}
+}
+
+// pass lets dt seconds pass for the health bar's trail and the harm shown.
+func (v *vitals) pass(dt float64) {
+	v.loss.pass(dt)
+	keep := v.marks[:0]
+	for _, m := range v.marks {
+		if m.age += dt; m.age < markTime {
+			keep = append(keep, m)
+		}
+	}
+	v.marks = keep
 }
 
 // healthPlan is where the player's health goes: the heart, the frame,
@@ -88,7 +112,22 @@ func (s *scene) drawPlayerHealth(v vitals, now float64, first ui.Rect) {
 	k.BarTrail(p.bar, share, float32(v.loss.reach(v.health))/float32(most), healthColour(share, now))
 	words := fmt.Sprintf("%d / %d", v.health, v.most)
 	k.Outline(p.wordsX, p.bar.Y+(p.bar.H-float32(healthWords))/2, words, healthWords, ui.Strong, ui.Text, 2)
+	// The harm of each hit taken rises from over the bar's middle, as a
+	// blow's harm does over a thing, in danger red and at the size of
+	// another player's blow: its place and colour tell it apart.
+	middle := p.bar.X + p.bar.W/2
+	for _, m := range v.marks {
+		grow, rise, alpha := markLook(m.age)
+		size := ui.Size(float32(harmTaken) * grow)
+		colour := ui.Danger
+		colour.A = uint8(255 * alpha)
+		words := fmt.Sprintf("-%d", m.harm)
+		k.Outlined(middle+m.side-k.Measure(words, size, ui.Strong)/2, markTop(p.frame.Y+ui.Grid, harmTaken, size, rise), words, size, ui.Strong, colour)
+	}
 }
+
+// harmTaken is the size of the harm of a hit the player took.
+const harmTaken = ui.Heading + 8
 
 // heartShape is the outline of the heart in a box 24 across, and the
 // heart inside it: the dark edge, then the red.
