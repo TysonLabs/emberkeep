@@ -240,9 +240,10 @@ func (s *Server) flyShot(f *shot) bool {
 			for i := range f.pos {
 				f.pos[i] = from[i] + (to[i]-from[i])*targetAt
 			}
-			when := f.at + (fromGone+(f.gone-fromGone)*targetAt)/sh.Speed
+			hitGone := fromGone + (f.gone-fromGone)*targetAt
+			when := f.at + hitGone/sh.Speed
 			harm := f.skill.Harm
-			if far := sh.Far; far > 0 && f.gone >= sh.Range*combat.FarShare {
+			if far := sh.Far; far > 0 && hitGone >= sh.Range*combat.FarShare {
 				harm = int(math.Round(float64(harm) * (1 + far))) // Far Shot (#322)
 			}
 			if s.hurt(f.by, target, harm, when) {

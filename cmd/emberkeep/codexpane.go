@@ -290,6 +290,7 @@ func showMenu(g *game, what string) {
 		g.choose(rowExit)
 	case "progress":
 		g.progress.Character = sampleKeeper()
+		g.wield(g.progress.Character.Hand)
 		g.choose(rowProgress)
 	case "skills":
 		g.progress.Character = sampleKeeper()

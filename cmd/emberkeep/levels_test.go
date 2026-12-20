@@ -13,13 +13,17 @@ import (
 func TestTheLevelUpBanners(t *testing.T) {
 	tu := progress.Built()
 	old := progress.New()
+	old.Level = 3
+	old.Weapons[progress.Bow].Level = 2
+	old.Weapons[progress.FireStaff].Level = 2
+	old.Weapons[progress.EmberCenser].Level = 9
 	now := old
 	now.Level = 4
-	now.Weapons[progress.Bow].Level = 4
+	now.Weapons[progress.Bow].Level = 3
 	now.Weapons[progress.FireStaff].Level = 3
 	now.Weapons[progress.EmberCenser].Level = 10
 	got := levelUps(old, now, tu)
-	want := []string{"Level 4!", "Level 4! Pick a perk!", "Level 3! Pick a perk!", "Level 10! Pick your mastery!"}
+	want := []string{"Level 4!", "Level 3! Pick a perk!", "Level 3! Pick a perk!", "Level 10! Pick your mastery!"}
 	if len(got) != len(want) {
 		t.Fatalf("banners %+v", got)
 	}
@@ -39,6 +43,29 @@ func TestTheLevelUpBanners(t *testing.T) {
 	was.Weapons[progress.Bow].Level = 3
 	if b := levelUps(was, now, tu); len(b) != 1 || b[0].words != "Bow Level 4!" {
 		t.Errorf("banners %+v", b)
+	}
+}
+
+// A gain can cross more than one level; each level gets the banner whose
+// words belong to that level, rather than only the last level getting one.
+func TestEveryGainedLevelGetsABanner(t *testing.T) {
+	tu := progress.Built()
+	old := progress.New()
+	now := old
+	now.Level = 4
+	now.Weapons[progress.Bow].Level = 4
+	got := levelUps(old, now, tu)
+	want := []string{
+		"Level 2!", "Level 3!", "Level 4!",
+		"Bow Level 2!", "Level 3! Pick a perk!", "Bow Level 4!",
+	}
+	if len(got) != len(want) {
+		t.Fatalf("banners %+v", got)
+	}
+	for i := range want {
+		if got[i].words != want[i] {
+			t.Errorf("banner %d: %q, want %q", i, got[i].words, want[i])
+		}
 	}
 }
 
@@ -83,5 +110,22 @@ func TestThePerkButtons(t *testing.T) {
 		if got, _ := perkButton(c.picked, c.choice, c.reached); got != c.label {
 			t.Errorf("%+v: %q", c, got)
 		}
+	}
+}
+
+func TestEscapeFromSkillsReturnsToProgress(t *testing.T) {
+	g := fighter()
+	g.menu = gameMenu{open: true, pane: paneSkills}
+	g.escape()
+	if !g.menu.open || g.menu.pane != paneProgress {
+		t.Fatalf("Esc left menu open %v at pane %d", g.menu.open, g.menu.pane)
+	}
+}
+
+func TestProgressPictureUsesTheSampleWeaponInHand(t *testing.T) {
+	g := fighter()
+	showMenu(g, "progress")
+	if g.progress.Character.Hand != progress.Bow || g.inHand() != progress.Bow {
+		t.Fatalf("sample hand %v, displayed weapon %v", g.progress.Character.Hand, g.inHand())
 	}
 }

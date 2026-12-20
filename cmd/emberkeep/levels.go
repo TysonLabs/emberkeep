@@ -74,22 +74,25 @@ func (g *game) learnProgress(e proto.Progress) {
 // keeper's first, then each weapon's, in the copy's words.
 func levelUps(old, now progress.Character, t *progress.Tuning) []levelUp {
 	var out []levelUp
-	if now.Level > old.Level {
-		out = append(out, levelUp{words: fmt.Sprintf("Level %d!", now.Level), keeper: true})
+	for level := old.Level + 1; level <= now.Level; level++ {
+		out = append(out, levelUp{words: fmt.Sprintf("Level %d!", level), keeper: true})
 	}
 	for f := progress.Family(0); f < progress.Families; f++ {
 		was, is := old.Weapons[f].Level, now.Weapons[f].Level
-		if is <= was {
-			continue
+		before := old
+		for level := was + 1; level <= is; level++ {
+			after := before
+			after.Weapons[f].Level = level
+			words := fmt.Sprintf("%s Level %d!", combat.Of(f).Name, level)
+			switch {
+			case level >= t.MasteryLevel && before.Weapons[f].Level < t.MasteryLevel:
+				words = fmt.Sprintf("Level %d! Pick your mastery!", level)
+			case after.PerksDue(t, f) > before.PerksDue(t, f):
+				words = fmt.Sprintf("Level %d! Pick a perk!", level)
+			}
+			out = append(out, levelUp{words: words, family: f})
+			before = after
 		}
-		words := fmt.Sprintf("%s Level %d!", combat.Of(f).Name, is)
-		switch {
-		case is >= t.MasteryLevel && was < t.MasteryLevel:
-			words = fmt.Sprintf("Level %d! Pick your mastery!", is)
-		case now.PerksDue(t, f) > old.PerksDue(t, f):
-			words = fmt.Sprintf("Level %d! Pick a perk!", is)
-		}
-		out = append(out, levelUp{words: words, family: f})
 	}
 	return out
 }

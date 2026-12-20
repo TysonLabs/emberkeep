@@ -108,6 +108,8 @@ func (g *game) escape() {
 	switch {
 	case g.menu.open && g.menu.pane == paneCodex:
 		g.codexBack()
+	case g.menu.open && g.menu.pane == paneSkills:
+		g.menu.pane = paneProgress
 	case g.menu.open && g.menu.pane == paneProgress:
 		g.menu.pane, g.menu.row = paneHub, rowProgress
 	case g.menu.open && g.menu.pane == paneAchievements:

@@ -50,6 +50,23 @@ func TestFarShotHitsHarderFarAway(t *testing.T) {
 	}
 }
 
+// Far Shot uses where the arrow actually meets the target, not the end of
+// the quarter-block simulation step containing that meeting.
+func TestFarShotUsesTheDistanceAtCollision(t *testing.T) {
+	bow := combat.Of(progress.Bow)
+	threshold := bow.Basic.Shot.Range * combat.FarShare
+	s, ann, _, dummy := armed(t, progress.Bow, threshold, 0)
+	p := s.at(ann.who)
+	dummy.pos[0] = p.pos[0] + threshold + dummy.girth + bow.Basic.Shot.Width/2 - 0.01
+	w := &p.char.Weapons[progress.Bow]
+	w.Level, w.Perks[1] = 5, 1 // Far Shot
+	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
+	pass(s, bow.Basic.Act.HitTime()+bow.Basic.Shot.Range/bow.Basic.Shot.Speed+0.1)
+	if got := dummy.most - dummy.health; got != bow.Basic.Harm {
+		t.Fatalf("an arrow that hit before halfway took %d, want %d", got, bow.Basic.Harm)
+	}
+}
+
 // Wide Rain: the Spot the others are told of is the larger one.
 func TestWideRainIsTold(t *testing.T) {
 	s, ann, bob, dummy := armed(t, progress.Bow, 6, 0)
