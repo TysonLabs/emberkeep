@@ -151,3 +151,16 @@ func Bezier(c [4]float64, x float64) float64 {
 	}
 	return at((lo+hi)/2, c[1], c[3])
 }
+
+// Scale makes the step's distance k times as long: Long Step (#322).
+func (s *Step) Scale(k float64) {
+	if !(k >= 0) {
+		return
+	}
+	for i := range s.parts {
+		s.parts[i].dist *= k
+	}
+	if s.parts[0].dist <= 0 {
+		s.on = false
+	}
+}

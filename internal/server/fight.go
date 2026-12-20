@@ -141,6 +141,8 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || len(p.blows) >= maxBlows {
 		return
 	}
+	_, mastered := p.char.Mastered(s.tuning(), w.Kind)
+	skill = combat.Perked(w, skill, r.Skill, r.Combo, s.bonus(p, w.Kind), mastered) // #322
 	b := blow{skill: skill, n: r.Skill, reach: w.Reach(skill), family: w.Kind, yaw: r.Yaw, lands: s.now + hitIn(r, w, skill, f), seed: r.Seed}
 	if skill.Spot != nil {
 		// A placed skill lands where it was put, held to its range.
@@ -243,6 +245,8 @@ func (s *Server) hit(p *player, b blow) {
 		}
 		if s.hurt(p, t, b.skill.Harm, b.lands) {
 			beaten = append(beaten, t)
+		} else if b.skill.Knock > 0 {
+			s.knock(p, t, b.skill.Knock)
 		}
 	}
 	for _, t := range beaten {
