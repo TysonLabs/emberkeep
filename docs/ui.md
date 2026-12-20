@@ -61,6 +61,7 @@ change here, in one place.
 | `border` | `#6B5A3A` | The line round a panel or a slot |
 | `gold` | `#D9A441` | Titles, the selected outline, interactive highlights |
 | `copper` | `#C8742C` | A second accent, for the primary button and active states |
+| `warmGold` | `#E6B84C` | The positive button (`Positive`, dark words, cream edge on hover): a good next step such as Wear it, Hold it, Pick or Visit Hearth, so orange stays for enemy danger (#337) |
 | `ember` | `#FF8A24` | The game's own orange: the logo, a call to action. In the launcher today |
 | `text` | `#ECE4D6` | Primary text: warm off-white |
 | `textDim` | `#A69E93` | Secondary text and labels |

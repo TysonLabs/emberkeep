@@ -159,7 +159,14 @@ func (s *scene) abilityTile(r ui.Rect, sk combat.Skill, key string, help bool) {
 	name := fitIn(k, sk.Name, ui.Body, ui.Strong, wide-k.Measure(" ["+key+"]", ui.Small, ui.Strong))
 	k.Label(x, r.Y+8, name, ui.Body, ui.Strong, ui.Text)
 	k.Label(x+k.Measure(name, ui.Body, ui.Strong)+6, r.Y+10, "["+key+"]", ui.Small, ui.Strong, ui.TextDim)
-	k.Lines(x, r.Y+30, wide, sk.Note, ui.Small, ui.Plain, ui.TextDim)
+	// Two lines at most, the second cut short, so a narrow tile holds it.
+	lines := ui.Wrap(sk.Note, wide, func(t string) float32 { return k.Measure(t, ui.Small, ui.Plain) })
+	for i, line := range lines[:min(2, len(lines))] {
+		if i == 1 && len(lines) > 2 {
+			line = fitIn(k, line+" "+strings.Join(lines[2:], " "), ui.Small, ui.Plain, wide)
+		}
+		k.Label(x, r.Y+30+float32(i)*16, line, ui.Small, ui.Plain, ui.TextDim)
+	}
 }
 
 // weaponTags are the weapons' short tags, in the mock-ups' words.
