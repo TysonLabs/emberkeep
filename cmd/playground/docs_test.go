@@ -77,6 +77,14 @@ func TestServerGuideNamesTheCurrentProtocol(t *testing.T) {
 	}
 }
 
+func TestPlaytestGuideNamesTheCurrentProtocol(t *testing.T) {
+	doc := readGuide(t, "playtest.md")
+	want := fmt.Sprintf("0.8.3 is protocol %d", proto.Version)
+	if !strings.Contains(doc, want) {
+		t.Errorf("the current playtest guide does not say %q", want)
+	}
+}
+
 func TestDebrisGuideGivesTheCreatureParticleLifetime(t *testing.T) {
 	doc := readGuide(t, "ui.md")
 	for _, move := range []string{"Sproutling land", "Cinderhound skid"} {

@@ -140,6 +140,52 @@ func TestAnArrowStopsOnASolidBlockAndAtItsRange(t *testing.T) {
 	}
 }
 
+func TestAnArrowCannotStepPastTheCornerOfASolidBlock(t *testing.T) {
+	s := newServer(t, 1)
+	s.world = new(world.World)
+	s.world.Set(1, 1, 1, world.Brick)
+
+	// The centre line crosses the brick just inside its +Z corner, for
+	// much less than shotStep. Neither quarter-block endpoint is inside
+	// the brick, but the segment between them is.
+	dx, dz := 0.9, 1.89
+	d := math.Hypot(dx, dz)
+	from := [3]float64{0.1, 1.5, 0.1}
+	bow := combat.Of(progress.Bow)
+	f := &shot{
+		in: proto.Land, by: &player{in: proto.Land}, skill: &bow.Basic, from: from, pos: from,
+		dir: [3]float64{dx / d, 0, dz / d},
+	}
+	s.now = bow.Basic.Shot.Range / bow.Basic.Shot.Speed
+	if !s.flyShot(f) {
+		t.Fatal("the arrow did not stop")
+	}
+	if f.pos[0] > 1.01 || f.pos[2] > 2.01 {
+		t.Fatalf("the arrow stepped through the brick and ended at %v", f.pos)
+	}
+}
+
+// A thing close by and to the side is outside the aim assist, but its edge
+// is on the arrow's line: the arrow meets it wherever the edge falls
+// between two of the flight's steps.
+func TestAnArrowCannotStepPastTheEdgeOfAThing(t *testing.T) {
+	bow := combat.Of(progress.Bow)
+	for i := 0; i < 8; i++ {
+		dist := 2 + float64(i)*shotStep/8
+		s, ann, _, dummy := armed(t, progress.Bow, dist, 0)
+		side := dummy.girth + bow.Basic.Shot.Width/2 - 0.002
+		dummy.pos[2] += side
+		if math.Atan2(side, dist) <= bow.Basic.Shot.Assist {
+			t.Fatalf("the dummy at %.3f is inside the aim assist", dist)
+		}
+		s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
+		pass(s, bow.Basic.Act.HitTime()+bow.Basic.Shot.Range/bow.Basic.Shot.Speed+0.1)
+		if dummy.health == dummy.most {
+			t.Errorf("the arrow stepped past the edge of a dummy %.3f blocks ahead", dist)
+		}
+	}
+}
+
 func TestBurningGroundHarmsWhatIsInsideAndIsHeldToItsRange(t *testing.T) {
 	s, ann, bob, dummy := armed(t, progress.FireStaff, 8, 0)
 	ground := combat.Of(progress.FireStaff).Skills[0]
@@ -224,6 +270,36 @@ func TestAFireBoltBurnsACreature(t *testing.T) {
 	}
 	if want := min(foe.most, bolt.Harm+burn.Harm*burn.Ticks); harm != want {
 		t.Errorf("the bolt and its burn took %d, want %d", harm, want)
+	}
+}
+
+func TestAFireBoltStopsBurningWhenItsPlayerLeavesTheRun(t *testing.T) {
+	s, who := sparGrounds(t, 2)
+	ann := who[0]
+	s.at(ann).char.Hand = progress.FireStaff
+	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	passTo(s, sparBanner)
+	freeze(s)
+	passTo(s, sparBanner+sparCue)
+	foe := s.spar.foes[0]
+	bolt := combat.Of(progress.FireStaff).Basic
+	s.Handle(ann, proto.Moved{Pos: [3]float64{foe.pos[0] - 6, foe.pos[1], foe.pos[2]}, Yaw: 0})
+	s.Handle(ann, proto.Strike{Skill: 0, Yaw: 0})
+	pass(s, bolt.Act.HitTime()+0.4)
+	if len(s.burns) != 1 {
+		t.Fatalf("the bolt left %d burns, want 1", len(s.burns))
+	}
+	health := foe.health
+	s.Handle(ann, proto.Spar{Act: proto.SparLeave})
+	if !s.has(foe) {
+		t.Fatal("the other player's run and its creature ended")
+	}
+	pass(s, bolt.Shot.Burn.Every*float64(bolt.Shot.Burn.Ticks)+0.1)
+	if foe.health != health {
+		t.Errorf("the departed player's burn took health from %d to %d", health, foe.health)
+	}
+	if len(s.burns) != 0 {
+		t.Errorf("the departed player left %d burns", len(s.burns))
 	}
 }
 

@@ -203,26 +203,41 @@ func (s *Server) flyShot(f *shot) bool {
 	blocks := s.blocksOf(f.in)
 	goes := min(sh.Range, (s.now-f.at)*sh.Speed)
 	for f.gone < goes {
+		from := f.pos
+		fromGone := f.gone
 		f.gone = min(goes, f.gone+shotStep)
-		for i := range f.pos {
-			f.pos[i] = f.from[i] + f.dir[i]*f.gone
+		to := f.pos
+		for i := range to {
+			to[i] = f.from[i] + f.dir[i]*f.gone
 		}
-		when := f.at + f.gone/sh.Speed
-		x, y, z := int(math.Floor(f.pos[0])), int(math.Floor(f.pos[1])), int(math.Floor(f.pos[2]))
-		if blocks != nil && world.InWorld(x, y, z) && blocks.At(x, y, z).Solid() {
-			return s.endShot(f)
-		}
+		blockHit, blockAt, blocked := solidBetween(blocks, from, to)
+		var target *thing
+		targetAt := 2.0
 		for _, t := range s.things {
-			if !s.mayHurt(f.by, t, when) || math.Hypot(t.pos[0]-f.pos[0], t.pos[2]-f.pos[2]) > t.girth+sh.Width/2 ||
-				f.pos[1] < t.pos[1]-sh.Width/2 || f.pos[1] > t.pos[1]+physics.Height+sh.Width/2 {
+			at, ok := shotMeets(from, to, t, sh.Width)
+			when := f.at + (fromGone+(f.gone-fromGone)*at)/sh.Speed
+			if !ok || at >= targetAt || !s.mayHurt(f.by, t, when) {
 				continue
 			}
-			if s.hurt(f.by, t, f.skill.Harm, when) {
-				s.defeat(t, when)
-			} else if b := sh.Burn; b != nil && t.kind != proto.Dummy {
-				s.burns = append(s.burns, &burn{t: t, by: f.by, harm: b.Harm, left: b.Ticks, every: b.Every, next: when + b.Every})
+			target, targetAt = t, at
+		}
+		switch {
+		case blocked && blockAt <= targetAt:
+			f.pos = blockHit
+			return s.endShot(f)
+		case target != nil:
+			for i := range f.pos {
+				f.pos[i] = from[i] + (to[i]-from[i])*targetAt
+			}
+			when := f.at + (fromGone+(f.gone-fromGone)*targetAt)/sh.Speed
+			if s.hurt(f.by, target, f.skill.Harm, when) {
+				s.defeat(target, when)
+			} else if b := sh.Burn; b != nil && target.kind != proto.Dummy {
+				s.burns = append(s.burns, &burn{t: target, by: f.by, harm: b.Harm, left: b.Ticks, every: b.Every, next: when + b.Every})
 			}
 			return s.endShot(f)
+		default:
+			f.pos = to
 		}
 	}
 	f.last = s.now
@@ -230,6 +245,109 @@ func (s *Server) flyShot(f *shot) bool {
 		return s.endShot(f)
 	}
 	return false
+}
+
+// solidBetween gives the first place from-to meets a solid block. Shot
+// steps are short, but a diagonal can cross a block close to a corner for
+// less than one step, with neither endpoint inside it.
+func solidBetween(blocks *world.World, from, to [3]float64) ([3]float64, float64, bool) {
+	if blocks == nil {
+		return to, 0, false
+	}
+	var lo, hi [3]int
+	size := [3]int{world.WorldSizeX, world.WorldSizeY, world.WorldSizeZ}
+	for i := range lo {
+		least, most := min(from[i], to[i]), max(from[i], to[i])
+		if most < 0 || least > float64(size[i]) {
+			return to, 0, false
+		}
+		lo[i] = max(0, int(math.Floor(least)))
+		hi[i] = min(size[i]-1, int(math.Floor(most)))
+	}
+	first := 2.0
+	for x := lo[0]; x <= hi[0]; x++ {
+		for y := lo[1]; y <= hi[1]; y++ {
+			for z := lo[2]; z <= hi[2]; z++ {
+				if !world.InWorld(x, y, z) || !blocks.At(x, y, z).Solid() {
+					continue
+				}
+				if at, ok := segmentBlock(from, to, [3]int{x, y, z}); ok && at < first {
+					first = at
+				}
+			}
+		}
+	}
+	if first > 1 {
+		return to, 0, false
+	}
+	hit := from
+	for i := range hit {
+		hit[i] += (to[i] - from[i]) * first
+	}
+	return hit, first, true
+}
+
+// shotMeets gives where on a shot step it first meets a thing, as a share
+// from 0 to 1. A thing is its horizontal collision circle, extended up
+// its body; checking the segment catches a grazing hit between endpoints.
+func shotMeets(from, to [3]float64, t *thing, width float64) (float64, bool) {
+	radius := t.girth + width/2
+	dx, dz := to[0]-from[0], to[2]-from[2]
+	x, z := from[0]-t.pos[0], from[2]-t.pos[2]
+	enter, leave := 0.0, 1.0
+	if a := dx*dx + dz*dz; a == 0 {
+		if x*x+z*z > radius*radius {
+			return 0, false
+		}
+	} else {
+		b, c := 2*(x*dx+z*dz), x*x+z*z-radius*radius
+		disc := b*b - 4*a*c
+		if disc < 0 {
+			return 0, false
+		}
+		root := math.Sqrt(disc)
+		enter, leave = max(enter, (-b-root)/(2*a)), min(leave, (-b+root)/(2*a))
+	}
+	dy := to[1] - from[1]
+	low, high := t.pos[1]-width/2, t.pos[1]+physics.Height+width/2
+	if dy == 0 {
+		if from[1] < low || from[1] > high {
+			return 0, false
+		}
+	} else {
+		a, b := (low-from[1])/dy, (high-from[1])/dy
+		if a > b {
+			a, b = b, a
+		}
+		enter, leave = max(enter, a), min(leave, b)
+	}
+	return enter, enter <= leave
+}
+
+// segmentBlock gives where on a segment it first meets a unit block, as
+// a share from 0 to 1. It is the slab intersection of the segment and the
+// block's axis-aligned box.
+func segmentBlock(from, to [3]float64, cell [3]int) (float64, bool) {
+	enter, leave := 0.0, 1.0
+	for i := range from {
+		low, high := float64(cell[i]), float64(cell[i]+1)
+		d := to[i] - from[i]
+		if d == 0 {
+			if from[i] < low || from[i] > high {
+				return 0, false
+			}
+			continue
+		}
+		a, b := (low-from[i])/d, (high-from[i])/d
+		if a > b {
+			a, b = b, a
+		}
+		enter, leave = max(enter, a), min(leave, b)
+		if enter > leave {
+			return 0, false
+		}
+	}
+	return enter, true
 }
 
 func (s *Server) endShot(f *shot) bool {
@@ -295,7 +413,10 @@ func (s *Server) tickBurns() {
 	rest := s.burns[:0]
 	for _, b := range s.burns {
 		for b.left > 0 && b.next <= s.now+1e-9 {
-			if !s.has(b.t) {
+			// A burn is still the player's skill. If its player has left
+			// the run (or the creature is gone), it may not bypass the same
+			// run and spawn-cue checks as the hit that started it.
+			if !s.has(b.t) || !s.mayHurt(b.by, b.t, b.next) {
 				b.left = 0
 				break
 			}
