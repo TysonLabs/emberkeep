@@ -211,6 +211,8 @@ type scene struct {
 	// "Telegraphs" in docs/ui.md.
 	telegraphs   []telegraph.Telegraph
 	telegraphNow float64
+	// volley is the arrows, bolts and placed circles to draw (spots.go).
+	volley volley
 	// beasts are the creatures' bodies to draw this frame, and cues their
 	// stars and spawn rings.
 	beasts []*figure.Figure
@@ -615,6 +617,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	if s.ground != nil {
 		s.ground.Draw()
 	}
+	drawVolley(s.volley)
 	if s.thrown != nil {
 		s.thrown.DrawThrown(lens, &s.frames)
 	}

@@ -1406,6 +1406,23 @@ Dodge roll.
 - The server takes a player's word for when a skill may be used again, as
   it does for the sword (see "Fighting" in `fight.go`).
 
+The game side (`cmd/emberkeep`):
+
+- Progress puts the weapon of `Character.Hand` in hand (`game.wield`);
+  "Pick a weapon" in the Game Guide sends SetWeapon. Another player's
+  weapon comes from Player.Weapon and Wielded, and their Blow is played
+  with `combat.Of(Blow.Family)`.
+- The held models of the Bow, the Fire Staff and the Ember Censer are
+  blocky stand-ins sculpted in code (`figure.StarterItems`) until design
+  delivers models; `arms` picks the one of the family in hand.
+- A placed skill sends `Strike.Point` from `placedAt` at the skill's
+  range (`game.spotAt`). Only the Sword & Shield's basic attack runs the
+  combo; another weapon's hits at its clip's moment.
+- Shots, spots and Mended are drawn in `spots.go`: a shot is moved from
+  its From and At by its speed and stops where ShotEnded says; a spot
+  lies from its From to its Until. Shot and Spot carry server times, so
+  they set the server clock as other timed events do (`stampOf`).
+
 `data/weapons/weapons.json` lists the Bow, the Fire Staff and the Ember
 Censer, in that order. Each has an `id`, a `name`, a `family` tag
 (Ranged, Magic, Support; the Sword & Shield is Melee) for the

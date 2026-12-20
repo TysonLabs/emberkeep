@@ -15,7 +15,7 @@ func TestTheFightingBarHoldsTheSwingTheSkillsAndTheDodge(t *testing.T) {
 	row := fightRow(combat.SwordAndShield)
 	want := []fightSlot{
 		{kind: basicSlot, key: "LMB", name: "Swing"},
-		{kind: skillSlot, skill: 1, key: "1", name: "Shield slam"},
+		{kind: skillSlot, skill: 1, key: "1", name: "Shield Slam"},
 		{kind: dodgeSlot, key: "Shift", name: "Dodge"},
 	}
 	if len(row) != len(want) {
@@ -69,7 +69,7 @@ func TestTheShieldSlamsSlotShowsItsAimAndItsWait(t *testing.T) {
 	g := &game{}
 	g.fight.Hold(combat.SwordAndShield)
 	sl := fightRow(g.fight.Weapon())[1]
-	if a := g.skillAction(sl, false); a.Aimed || a.Wait != 0 || a.Seconds != 0 || a.Key != "1" || a.Name != "Shield slam" {
+	if a := g.skillAction(sl, false); a.Aimed || a.Wait != 0 || a.Seconds != 0 || a.Key != "1" || a.Name != "Shield Slam" {
 		t.Errorf("ready: %+v", a)
 	}
 	// The slam is aimed first: its key, then the attack button.
@@ -159,7 +159,7 @@ func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
 			t.Errorf("at %v the icon is not centred: %v in %v", c.scale, r, box)
 		}
 	}
-	if (icons{}).skill("Shield slam") != nil || (icons{}).skill("Swing") != nil {
+	if (icons{}).skill("Shield Slam") != nil || (icons{}).skill("Swing") != nil {
 		t.Error("an icon was given before the pictures were loaded")
 	}
 }

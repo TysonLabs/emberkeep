@@ -136,6 +136,9 @@ func (s *scene) drawFightBar(g *game) []ui.Rect {
 		}
 		a.Pressed = sl.held(i, g.onSlot, left, rl.IsKeyDown)
 		k.ActionSlot(box, a)
+		if tip := sl.tip(g.fight.Weapon()); tip != "" {
+			k.Tooltip(box, sl.name, tip)
+		}
 	}
 	return boxes
 }
@@ -200,3 +203,18 @@ func (s *scene) drawSaid(line string) {
 // h design units high. The prompts above the bar keep clear of it in both
 // modes.
 func fightBandTop(h float32) float32 { return ui.FightBand(1, 0, h).Y }
+
+// tip gives a slot's tooltip: one line from the copy (#321).
+func (sl fightSlot) tip(w *combat.Weapon) string {
+	switch {
+	case sl.kind == dodgeSlot:
+		return "Roll out of the way!"
+	case w == nil:
+		return ""
+	case sl.kind == basicSlot:
+		return w.Basic.Note
+	case sl.skill >= 1 && sl.skill <= len(w.Skills):
+		return w.Skills[sl.skill-1].Note
+	}
+	return ""
+}

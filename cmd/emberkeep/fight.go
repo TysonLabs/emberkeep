@@ -13,6 +13,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
@@ -139,12 +140,18 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 	g.blowShape, g.stepAt = s.Act, at
 	g.blowHit = s.Act.HitTime()
 	clip := s.Act
-	if g.blow == 0 {
+	combo := g.blow == 0 && g.fight.Weapon().Back.Act != nil // only the Sword & Shield has a combo (#321)
+	if combo {
 		g.step, g.blowHit = step, f.StepHitMS(step)/1000
 		clip, _, _, _ = g.anim.Acting()
 	}
-	g.stepping = combat.StepFor(f, clip, g.blow == 0, step, at, g.blowYaw)
-	g.tell(proto.Strike{Skill: g.blow, Combo: step, At: int(math.Round(at * 1000)), Yaw: g.blowYaw, Seed: g.blowSeed})
+	g.stepping = combat.StepFor(f, clip, combo, step, at, g.blowYaw)
+	r := proto.Strike{Skill: g.blow, Combo: step, At: int(math.Round(at * 1000)), Yaw: g.blowYaw, Seed: g.blowSeed}
+	if s.Spot != nil {
+		r.Point = g.spotAt(s.Spot.Range)
+		g.blowPoint = r.Point
+	}
+	g.tell(r)
 }
 
 // going gives the blow the body is doing, as the chain sees it (#235).
@@ -297,6 +304,7 @@ type seen struct {
 // mark is the harm of one blow, shown over a thing for a moment.
 type mark struct {
 	harm int
+	heal bool    // healing the player took, shown +n in the healing green (#321)
 	mine bool    // the blow was this player's
 	age  float64 // seconds
 	side float32 // how far to the side of the middle it shows, in design units
@@ -582,9 +590,19 @@ func (g *game) skillKeys(pressed, down []bool, dt float64) (fire bool) {
 	return fire
 }
 
-// arms gives the sword and the shield a fighting character holds. A
-// folder of models without them leaves the character its own items.
-func arms(own *figure.Model) (main, off *figure.Item) {
+// arms gives what a fighting character holds with a weapon family: the
+// sword and the shield, or the starter weapon of another family alone
+// (#321, figure.StarterItems). A folder of models without them leaves the
+// character its own items.
+func arms(own *figure.Model, f progress.Family) (main, off *figure.Item) {
+	if f != progress.SwordShield {
+		name := map[progress.Family]string{progress.Bow: figure.BowName, progress.FireStaff: figure.StaffName, progress.EmberCenser: figure.CenserName}[f]
+		for _, it := range starters {
+			if it.Name == name {
+				return it, nil
+			}
+		}
+	}
 	main, off = own.Weapon, own.Shield
 	for _, it := range figure.Items(models) {
 		switch it.Name {
@@ -600,19 +618,19 @@ func arms(own *figure.Model) (main, off *figure.Item) {
 // held gives what a character's hands hold (#270): in Build Mode nothing,
 // for the player's own body and for other players alike; in Fighting
 // Mode the sword and the shield (arms).
-func held(own *figure.Model, fighting bool) (main, off *figure.Item) {
+func held(own *figure.Model, fighting bool, f progress.Family) (main, off *figure.Item) {
 	if !fighting {
 		return nil, nil
 	}
-	return arms(own)
+	return arms(own, f)
 }
 
 // restOf gives what a character rests in, in third person (#270): the
 // relaxed idle and run, chosen by the weapon in hand, so a weapon of its
 // own can later take its own (pose.RestFor).
-func restOf(own *figure.Model, fighting bool) pose.Rest {
+func restOf(own *figure.Model, fighting bool, f progress.Family) pose.Rest {
 	weapon := ""
-	if main, _ := held(own, fighting); main != nil {
+	if main, _ := held(own, fighting, f); main != nil {
 		weapon = main.Name
 	}
 	return pose.RestFor(weapon)
@@ -624,7 +642,23 @@ func (g *game) rest() pose.Rest {
 	if g.model < 0 || g.model >= len(models) {
 		return pose.RestFor("")
 	}
-	return restOf(&models[g.model], g.mode == fighting)
+	return restOf(&models[g.model], g.mode == fighting, g.inHand())
+}
+
+// inHand gives the family of the weapon the player holds.
+func (g *game) inHand() progress.Family {
+	if w := g.fight.Weapon(); w != nil {
+		return w.Kind
+	}
+	return progress.SwordShield
+}
+
+// wield holds the starter weapon of a family, as the server keeps it
+// (Progress, #321). A change puts away the skill that was aimed.
+func (g *game) wield(f progress.Family) {
+	if w := combat.Of(f); g.fight.Weapon() != w {
+		g.fight.Hold(w)
+	}
 }
 
 // The shape of a blow on the ground: how far above and below the feet
@@ -697,4 +731,16 @@ func (g *game) coverAt(feet [3]float64, yaw float64, act *pose.Action, long floa
 		}
 	}
 	return out
+}
+
+// spotAt gives where a placed skill lands (placedAt), on the top of the
+// ground there near the feet's height, or at the feet's height.
+func (g *game) spotAt(most float64) [3]float64 {
+	x, z := g.placedAt(most)
+	feet := g.player.Pos[1]
+	y := feet
+	if top, ok := floorNear(g.valley, int(math.Floor(x)), int(math.Floor(z)), feet); ok {
+		y = float64(top)
+	}
+	return [3]float64{x, y, z}
 }

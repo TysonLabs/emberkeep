@@ -3,6 +3,8 @@ package main
 import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/codex"
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
@@ -245,8 +247,12 @@ func (s *scene) drawGuide(g *game) {
 		if k.Button(ui.Rect{X: x, Y: y, W: min(wide, 360), H: ui.ButtonHeight}, "Ready to spar?", ui.Primary, true) {
 			g.sparFromGuide()
 		}
+		s.drawWeapons(g, x, y+ui.ButtonHeight+3*barGap, wide)
 	case e == guideSparring && g.at.realm == proto.Grounds:
 		k.Label(x, y, "Stand in the gold ring to start.", ui.Small, ui.Plain, ui.TextDim)
+		s.drawWeapons(g, x, y+48, wide)
+	case e == guideGrounds:
+		s.drawWeapons(g, x, y, wide)
 	case e == guideMyBlocks:
 		s.drawMyBlocks(g, x, y, wide)
 	case e == guideDungeons, e == guideCreatures:
@@ -254,3 +260,49 @@ func (s *scene) drawGuide(g *game) {
 	}
 	k.Label(p.X+codexEdge, p.Y+p.H-codexEdge-float32(ui.Small), "Tab or Esc closes the Guide", ui.Small, ui.Plain, ui.TextDim)
 }
+
+// weaponChoice is a weapon on the Pick a weapon page (#321): its family
+// and the words under its name (HearthKeeper's copy).
+var weaponChoices = []struct {
+	family progress.Family
+	tag    string
+}{
+	{progress.SwordShield, "Melee"},
+	{progress.Bow, "Ranged"},
+	{progress.FireStaff, "Magic"},
+	{progress.EmberCenser, "Support"},
+}
+
+// weaponWhy says why the weapon cannot be changed now, or "".
+func (g *game) weaponWhy() string {
+	if g.spar != nil {
+		return "Not while fighting!"
+	}
+	return ""
+}
+
+// drawWeapons draws "Pick a weapon" on the training grounds' pages: a choice for each weapon,
+// with its family under it. The one in hand is marked. Choosing another
+// asks the server for it (SetWeapon); Progress then puts it in hand.
+func (s *scene) drawWeapons(g *game, x, y, wide float32) {
+	k := s.hud
+	why := g.weaponWhy()
+	k.Label(x, y, "Pick a weapon", ui.Heading, ui.Display, ui.Gold)
+	y += float32(ui.Heading) + 16
+	// Two by two, each family's word under its weapon.
+	w := min((wide-16)/2, 240)
+	for i, c := range weaponChoices {
+		at := ui.Rect{X: x + float32(i%2)*(w+16), Y: y + float32(i/2)*weaponRowTall, W: w, H: ui.ButtonHeight}
+		if k.Choice(at, combat.Of(c.family).Name, ui.Quiet, g.inHand() == c.family) && why == "" && g.inHand() != c.family {
+			g.tell(proto.SetWeapon{Family: c.family})
+		}
+		k.Label(at.X+(w-k.Measure(c.tag, ui.Small, ui.Strong))/2, at.Y+ui.ButtonHeight+4, c.tag, ui.Small, ui.Strong, ui.TextDim)
+	}
+	if why != "" {
+		k.Label(x, y+2*weaponRowTall, why, ui.Small, ui.Strong, ui.TextDim)
+	}
+}
+
+// weaponRowTall is the height of a row of the weapon choices: the button
+// and its family's word.
+const weaponRowTall = ui.ButtonHeight + 32

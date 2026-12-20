@@ -7,6 +7,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"math"
 	"os"
 	"runtime"
@@ -110,6 +111,7 @@ func main() {
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
 	design := flag.Int("model", 1, "which gear set the character starts in, from 1")
 	fight := flag.Bool("fight", false, "start in fighting mode, with the sword and shield")
+	weapon := flag.String("weapon", "", "with -fight: hold another starter weapon: sword_shield, bow, fire_staff or ember_censer (#321)")
 	flag.BoolVar(&startInGrounds, "grounds", false, "go to the training grounds as soon as the land is drawn")
 	flag.BoolVar(&startInWorkshop, "workshop", false, "go to the player's workshop as soon as the land is drawn")
 	aim := flag.Int("aim", 0, "with -fight: the skill that is aimed at the start, from 1")
@@ -255,11 +257,20 @@ func main() {
 	if *logTo != "" || (*screenshot == "" && *bench == 0) {
 		startLog(logPath(*logTo))
 	}
+	held := progress.SwordShield
+	if *weapon != "" {
+		f, ok := familyNamed(*weapon)
+		if !*fight || !ok {
+			fmt.Fprintln(os.Stderr, "emberkeep: -weapon needs -fight, and is sword_shield, bow, fire_staff or ember_censer")
+			os.Exit(2)
+		}
+		held = f
+	}
 	if *aim != 0 && (!*fight || *aim < 1 || *aim > len(combat.SwordAndShield.Skills)) {
 		fmt.Fprintf(os.Stderr, "emberkeep: -aim needs -fight, and is from 1 to %d\n", len(combat.SwordAndShield.Skills))
 		os.Exit(2)
 	}
-	err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo, *strike, *orbit, *design-1, *fight, *aim)
+	err := run(uint32(*seed), *screenshot, *startX, *startZ, *third, *demo, *strike, *orbit, *design-1, *fight, *aim, held)
 	if err != nil {
 		glog.Printf("stopped with an error: %v", err)
 		glog.Close()
@@ -403,6 +414,13 @@ type game struct {
 	// progress is the keeper's Season 1 progress as the server last told
 	// it (#322, protocol 12): levels, XP and picks.
 	progress proto.Progress
+	// blowPoint is where the player's placed skill under way lands
+	// (#321), as told to the server.
+	blowPoint [3]float64
+	// flights and spots are the arrows, bolts and placed circles the
+	// server told of (spots.go, #321).
+	flights map[int]*flight
+	spots   []proto.Spot
 	// blueprints are the player's saved builds, by slot, as the server
 	// said; chosenPlan is the slot the workshop's toolbar saves to and
 	// loads, and turn the quarter turns of a copy being placed.
@@ -609,7 +627,7 @@ func (g *game) viewmodel(cam flycam.Camera) *figure.FirstPerson {
 	if g.mode != fighting {
 		return g.buildHand(cam) // the empty hand (#280)
 	}
-	main, off := arms(&models[g.model])
+	main, off := arms(&models[g.model], g.inHand())
 	// Reduced motion: a smaller travel, no sway, a smaller bob (#124, 3.5).
 	reduced := g.settings.ReducedMotion
 	view := viewmodel.Tuned()
@@ -646,7 +664,7 @@ func (g *game) ownBody() *figure.Figure {
 		return nil
 	}
 	feet := g.eye[1] - physics.EyeHeight
-	main, off := held(&models[g.model], g.mode == fighting)
+	main, off := held(&models[g.model], g.mode == fighting, g.inHand())
 	return &figure.Figure{
 		Model: &models[g.model],
 		X:     float32(g.eye[0]),
@@ -1508,7 +1526,7 @@ func (p loadProgress) done() bool { return p.loaded == p.total }
 func (p *loadProgress) add(n int) { p.loaded += n }
 func (p *loadProgress) restart()  { p.loaded = 0 }
 
-func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int, fight bool, aim int) error {
+func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike string, orbit float64, design int, fight bool, aim int, held progress.Family) error {
 	began := time.Now()
 	closed := errors.New("the starting place must leave the whole player on the heart or a player's land")
 	if joinAddr == "" && !startAtWelcome && !worldgen.New(seed, startPlayers).FitsOpen(x, z, physics.HalfWidth) {
@@ -1541,6 +1559,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		fight = true
 	}
 	if fight {
+		if held != progress.SwordShield {
+			// The server's Progress keeps it in hand.
+			g.tell(proto.SetWeapon{Family: held})
+			g.wield(held)
+		}
 		g.changeMode()
 		g.changingMode = false // no button was held: the game has just started
 		g.fight.Aim(aim)
@@ -1625,6 +1648,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	defer sc.sparArt.unload()
 	sc.look = startLook
 	models = figure.Load(modelsDir, modelsDirAsked, os.Stderr)
+	starters = figure.StarterItems(true)
 	creatureModels = figure.LoadCreatures()
 	defer figure.Unload(creatureModels)
 	propMaterial = rl.LoadMaterialDefault()
@@ -1868,6 +1892,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.regrowNow = now
 		sc.popsNow = now
 		sc.ground = g.cover()
+		sc.volley = g.volleyNow()
 		sc.thrown = &g.thrown
 		sc.things = g.things
 		sc.sparRing = g.at.realm == proto.Grounds && !g.busy()
@@ -2074,4 +2099,14 @@ func drawsGameUI(screenshot string, demo bool, g *game) bool {
 // can make the UI frame necessary without asking for the demo HUD itself.
 func drawsBuildHUD(screenshot string, demo bool) bool {
 	return screenshot == "" || demo
+}
+
+// familyNamed gives the weapon family a data file id names.
+func familyNamed(id string) (progress.Family, bool) {
+	for f := progress.Family(0); f < progress.Families; f++ {
+		if f.ID() == id {
+			return f, true
+		}
+	}
+	return 0, false
 }

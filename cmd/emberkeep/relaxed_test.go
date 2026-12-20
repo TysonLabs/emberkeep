@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/figure"
@@ -16,7 +17,7 @@ func TestBuildModeHandsAreEmpty(t *testing.T) {
 	pose.RelaxedFrom(fluidity.TunedRelaxed)
 	t.Cleanup(func() { pose.RelaxedFrom(nil) })
 	g, _ := comboGame(t)
-	sword, shield := arms(&models[g.model])
+	sword, shield := arms(&models[g.model], progress.SwordShield)
 	if sword == nil || shield == nil {
 		t.Fatal("the test needs the sword and the shield")
 	}
@@ -53,7 +54,7 @@ func TestTheHangingSwordClearsTheGround(t *testing.T) {
 	pose.RelaxedFrom(fluidity.TunedRelaxed)
 	t.Cleanup(func() { pose.RelaxedFrom(nil) })
 	g, _ := comboGame(t)
-	sword, shield := arms(&models[g.model])
+	sword, shield := arms(&models[g.model], progress.SwordShield)
 	for _, speed := range []float64{0, 9, 14} {
 		var a pose.Animator
 		in := pose.Input{Forward: speed, Ground: true, Ready: true, Rest: pose.RestFor(sword.Name)}

@@ -66,6 +66,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `achievements`, `challenges`, `settings` or `guide` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes, or the Game Guide (add `-demo` to show the HUD) |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
+| `-weapon ID` | With `-fight`: hold another starter weapon: `sword_shield`, `bow`, `fire_staff` or `ember_censer`. With `-aim 1` the picture shows its skill's aimed circle |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
 | `-sparring` | With `-screenshot -fight`: show the Sparring HUD with sample values (wave 2 of 3, 3 clean dodges) and no mode pill |
 | `-spar-screen NAME` | With `-screenshot -grounds`: show a Sparring screen as the server's events would: `ready`, `ready-later`, `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `hurt`, `up`, `friend`, `end1`, `end2` or `end3`. `-spar-at SECONDS` takes the picture that long after the event |
@@ -357,7 +358,10 @@ change. The game starts in build mode.
 - **Build mode** is for your own land. Away from it, B does not go back to
   build mode, and a line on the screen says why.
 - **Fighting mode** puts a sword and a shield in your character's hands.
-  The sword and shield is the first weapon, and the only one for now.
+  You have four starter weapons: the Sword & Shield, the Bow, the Fire
+  Staff and the Ember Censer. Pick one on the Training grounds or Sparring
+  page of the Game Guide (Tab), under "Pick a weapon". The rest of this
+  list is the Sword & Shield; the others are below it.
 - **Left click swings the sword.** This is the basic attack. It reaches
   4.5 blocks in a wide arc in front of you. It has no wait: you can swing
   again as soon as the swing has ended.
@@ -366,7 +370,17 @@ change. The game starts in build mode.
   and 3 wide, the way the camera looks. Left click uses it, or hold 1 and
   let go. Right click, Esc, or 1 again, cancels, and costs no wait.
 - The fighting bar at the bottom shows three slots: Swing (left mouse),
-  Shield slam (1) and Dodge (Shift), with your health to their left.
+  Shield Slam (1) and Dodge (Shift), with your health to their left.
+  Hold Left Alt and rest the pointer on a slot to read what it does.
+- **The Bow:** left click shoots an arrow far away. 1 aims Rain of
+  Arrows: a gold circle on the ground where the reticule points, up to
+  16 blocks away. Arrows rain on enemies inside it.
+- **The Fire Staff:** left click shoots a fire bolt that keeps burning
+  what it hits for a moment. 1 aims Burning Ground: a gold circle that
+  burns enemies standing in it.
+- **The Ember Censer:** left click sends a wave of warm embers ahead. 1
+  aims Ring of Embers: a sky-blue circle with a plus in the middle. You
+  and your friends inside it heal, and +n shows by your health.
 - After a shield slam its slot counts down 6 seconds before you can aim it
   again: a dark shade clears round the slot, and the seconds show.
 - While a blow is under way, a gold shape shows what it reaches. It is
