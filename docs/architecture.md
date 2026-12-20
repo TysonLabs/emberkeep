@@ -1578,8 +1578,8 @@ pieces, materials, ember essence, fragments and embers
   each keeper the starting kit, holding the family in hand. `Gear`
   carries the same record on the wire.
 
-`data/gear/gear.json` holds the numbers (`gear.Read`; every field is
-required and the reader is strict):
+`data/gear/gear.json` holds the numbers (`gear.Read`; every gameplay
+field is required, `note` is optional, and the reader is strict):
 
 | Field | What it is | Range |
 |---|---|---|
@@ -1591,7 +1591,7 @@ required and the reader is strict):
 | `off_family` | The share of armour and health of another family's armour | above 0, at most 1 |
 | `gild` | `step` (share of the stats a level adds), `unit_essence`, and five `costs`, rising | step above 0 to 1; 1 to 1000000 |
 | `materials` | Each an `id` (a to z, 0 to 9, _), a `name`, and its `quality` (common or uncommon) | 1 to 100 of them |
-| `craft` | The `common` and `uncommon` costs: `materials` by id and `essence` | 1 to 1000000 |
+| `craft` | The `common` and `uncommon` costs: `materials` by id and `essence` | material counts 1 to 1000000; `essence` may be 0, up to 1000000 |
 | `forge_fragments` | Fragments to forge a piece | 1 to 1000 |
 | `break_down` | `fragments` from a second ember-forged piece; `essence` by quality from any other | 1 to below `forge_fragments`; 1 to 1000000 |
 | `pack_size` | The most pieces in the pack | 1 to 200 |

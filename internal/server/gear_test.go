@@ -51,6 +51,22 @@ func rich(s *Server, who int) {
 	p.kit = k
 }
 
+// countingRoll makes every draw visible, and gives the next integer in
+// order. Head armour's common range is 2..3, so consuming one draw changes
+// the next crafted hood.
+type countingRoll int
+
+func (r *countingRoll) IntN(n int) int {
+	v := int(*r) % n
+	*r++
+	return v
+}
+
+func (r *countingRoll) Float64() float64 {
+	*r++
+	return 0
+}
+
 func TestANewKeeperIsToldTheStartingKit(t *testing.T) {
 	s := newServer(t, 1)
 	got := gearIn(joinEvents(t, s, "Ann"))
@@ -246,6 +262,30 @@ func TestGearIsSaved(t *testing.T) {
 	}
 	if _, err := Load(bytes.NewReader(saved.Bytes()), 0); err == nil {
 		t.Error("a save wearing a piece it does not have loaded")
+	}
+}
+
+// Joining again tells the client the authoritative maximum health. The
+// client starts at 100 and only changes it when it hears Vitals.
+func TestSavedHealthGearIsToldOnJoiningAgain(t *testing.T) {
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	ann.hear()
+	hood := give(s, ann.who, gear.Piece{Slot: gear.Head, Quality: gear.Uncommon, Line: gear.Melee, Health: 7})
+	s.Handle(ann.who, proto.Equip{Piece: hood})
+	s.Events(ann.who)
+	s.Leave(ann.who)
+
+	loaded := saveAndLoad(t, s)
+	var got []proto.Vitals
+	for _, e := range joinEvents(t, loaded, "Ann") {
+		if v, ok := e.(proto.Vitals); ok {
+			got = append(got, v)
+		}
+	}
+	want := proto.Vitals{Who: ann.who, Health: playerMost + 7, Most: playerMost + 7}
+	if len(got) != 1 || got[0] != want {
+		t.Fatalf("joining with health gear told Vitals %+v, want %+v", got, want)
 	}
 }
 

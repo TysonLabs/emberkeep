@@ -81,8 +81,9 @@ change here, in one place.
   health and important states.
 - Quality colours for gear (common, uncommon, ember-forged) are not chosen:
   see "Open decisions". Until they are, the game uses `text`, `uncommon`
-  and `gold`, always beside the quality's word. Orange and red stay for
-  enemy danger, never for gear.
+  and `gold`, always beside the quality's word. Orange and red are never
+  gear quality colours; they still mark danger and destructive actions,
+  including Break Down.
 - Colour is never the only signal. A state also has a shape, an icon or a
   word, so the colour-blind modes in Settings need no redesign.
 
@@ -1430,9 +1431,11 @@ Hearth and the toasts.
   n". An empty list says "Nothing here yet."
 - **The piece chosen** (right): its quality word in its colour, its name,
   its slot, and a tile for each stat (Damage "+12%", Armour, Health
-  "+3", or a charm's Ember Essence "+5%"). Each tile says "Better" with
-  a green up arrow, or "Weaker" with a plain down arrow, against the
-  piece worn in that slot; the word is always there. Armour of another
+  "+3", or a charm's Ember Essence "+5%"). Against the piece worn in
+  that slot, a higher stat says "Better" with a green up arrow and a
+  lower one says "Weaker" with a plain down arrow; whenever an arrow is
+  shown, its word is there too. An equal stat, the worn piece itself, or
+  a slot with nothing worn shows neither comparison. Armour of another
   family than the weapon in hand says "Fits, but a bit weaker." A weapon
   is compared as it would be held. Under them: "Wear it" (armour, a
   charm) or "Hold it" (a weapon), Primary; a worn piece says "Worn" or
@@ -2078,7 +2081,7 @@ Not chosen: see "Open decisions".
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |
 | Settings | The game menu's Settings pane: Reduced motion, Screen shake, Camera view, Effects and UI size, kept in `settings.json`. See "Settings" | `cmd/emberkeep/settings.go` |
-| Inventory, character pane, skills, map | Nothing | |
+| Inventory, character pane, skills, map | My Gear has the seven worn slots and Backpack (#323), and Skills & Perks is built (#322). A general inventory, the character's geared body and the full-screen map remain | `cmd/emberkeep/mygear.go`, `levels.go` |
 | Launcher | The new shell on the kit: sidebar, player chip, version status, backdrop, key hints, resizable window. Inside it, eight screens of today: home, join, host, hosting, files, worlds, world name, world backups, with flat buttons, text fields and the pixel font. See "The shell" | `cmd/launcher/shell.go`, `window.go` |
 
 Neither program has an icon set, gamepad support or a sound. The game's
@@ -2166,10 +2169,10 @@ request, or a small stack. "Needs" is what must be merged first.
 | G2 | **The HUD text** of today moved into kit panels, with a key to hide it | U0 | After U0 |
 | G3 | **The map:** the land's hexagons, the heart, roads, whose land is whose, the player's marker, zoom | U0 | After U0. The server already knows the land |
 | G6 | **Settings in the game,** small: UI scale, full screen, sound levels later | U0 | **Built in part:** the Settings pane with the UI size (#168). Full screen is F11 or Alt+Enter, not a setting. Sound levels wait for sound |
-| G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | No |
-| G5 | **Character pane** | G4, and armour as items (foundation F) | No |
-| G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | No |
-| G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | No |
+| G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** My Gear's Backpack holds weapons, armour, charms and materials (#323); a general inventory waits |
+| G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** My Gear has the seven slots around a plain figure (#323); armour is not drawn on the body |
+| G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | **Built:** Skills & Perks for all four weapon families (#322) |
+| G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | **Built in part:** the basic attack, each family's first skill, Dodge and their waits are shown; later skills are not built |
 | A1 | **Gamepad** through every panel | U0, decision 12 | No |
 | A2 | **UI sounds** | Sound (foundation I) | No |
 

@@ -75,9 +75,9 @@ func (g *game) learnGear(e proto.Gear) {
 	if e.Act == proto.ActNone {
 		return
 	}
-	if words := gearSaid(gear.Built(), old, e); words != "" {
-		g.gear.said, g.gear.saidAge = words, 0
-	}
+	// Every request answer is terminal for the words of the request before
+	// it. Some kept requests (Equip) deliberately have no success words.
+	g.gear.said, g.gear.saidAge = gearSaid(gear.Built(), old, e), 0
 	if e.Refused == proto.Kept {
 		g.guide.hearth.confirm = 0 // a Break Down asked for is done
 	}
@@ -99,7 +99,7 @@ func gearSaid(t *gear.Tuning, old gear.Kit, e proto.Gear) string {
 		}
 		return "Not enough yet."
 	case proto.NotThat:
-		return ""
+		return "That piece can't be changed."
 	}
 	p, _ := e.Kit.Piece(e.Piece)
 	switch e.Act {

@@ -288,10 +288,11 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.barSeq = 0
 	p.out = append(p.out, proto.Bar{Slots: p.bar})
 	p.toldProgress(0, p.char.Hand)
-	p.toldGear(proto.ActNone, 0, proto.Kept)
 	p.fighting, p.blows = false, nil
 	s.fit(p)
 	p.resetVitals()
+	p.toldGear(proto.ActNone, 0, proto.Kept)
+	p.out = append(p.out, p.vitals())
 	s.meet(p)
 	return p.number, nil
 }

@@ -44,6 +44,30 @@ func TestGearAnswersSayTheCopy(t *testing.T) {
 	}
 }
 
+// A second request made before the first answer can name a piece whose
+// state the first request changed. Its refusal still tells the player why.
+func TestAStaleGearRequestSaysWhy(t *testing.T) {
+	e := proto.Gear{Kit: sampleKit(), Act: proto.ActUpgrade, Refused: proto.NotThat}
+	if got := gearSaid(gear.Built(), e.Kit, e); got != "That piece can't be changed." {
+		t.Errorf("NotThat said %q", got)
+	}
+}
+
+// A request's terminal answer replaces the last request's words even when
+// the new answer, such as a kept Equip, deliberately has no success copy.
+func TestEachGearAnswerReplacesTheLastWords(t *testing.T) {
+	g := fighter()
+	k := sampleKit()
+	g.learnGear(proto.Gear{Kit: k, Act: proto.ActEquip, Refused: proto.NotFighting})
+	if g.gear.said != "Not while fighting!" {
+		t.Fatalf("refusal said %q", g.gear.said)
+	}
+	g.learnGear(proto.Gear{Kit: k, Act: proto.ActEquip, Refused: proto.Kept})
+	if g.gear.said != "" {
+		t.Errorf("kept Equip left the old refusal %q", g.gear.said)
+	}
+}
+
 // Loot shows as the copy's toasts, a rare ember-forged piece as the big
 // banner, and the quality word is always in a piece's toast.
 func TestLootToasts(t *testing.T) {

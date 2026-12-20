@@ -281,6 +281,34 @@ func TestTheGearFileIsChecked(t *testing.T) {
 	}
 }
 
+func TestTheGearGuideMatchesOptionalNoteAndZeroEssenceCosts(t *testing.T) {
+	good := shipped(t, "gear/gear.json")
+	zeroEssence := bytes.Replace(good,
+		[]byte(`"common": {"materials": {"root_fibre": 4}, "essence": 5}`),
+		[]byte(`"common": {"materials": {"root_fibre": 4}, "essence": 0}`), 1)
+	if bytes.Equal(zeroEssence, good) {
+		t.Fatal("the common crafting cost is not in the shipped file")
+	}
+	for name, file := range map[string][]byte{
+		"without the optional note": without(t, "gear/gear.json", "note"),
+		"with a zero essence cost":  zeroEssence,
+	} {
+		if v := validate(dataFolder(t, map[string][]byte{"gear/gear.json": file})); len(v.problems) > 0 || v.checked != 1 {
+			t.Errorf("%s: problems %q, checked %d", name, v.problems, v.checked)
+		}
+	}
+
+	doc := strings.Join(strings.Fields(readGuide(t, "architecture.md")), " ")
+	for _, want := range []string{
+		"every gameplay field is required, `note` is optional",
+		"material counts 1 to 1000000; `essence` may be 0, up to 1000000",
+	} {
+		if !strings.Contains(doc, want) {
+			t.Errorf("the gear data guide does not say %q", want)
+		}
+	}
+}
+
 // The weapons file (#321) is checked: a placed circle below the size
 // floor of skill-shot rule 4 names the file and the field.
 func TestTheWeaponsFileIsChecked(t *testing.T) {
