@@ -3,8 +3,9 @@
 // combat feel fluid. They are the one-button combo (slash down, slash up,
 // then the shield finisher, #243) and the finisher's balance, the input
 // buffer for the next blow, the late-recovery cancels, the small forward
-// step on a blow, the upper body's aim apart from the legs, and the leans
-// and settles of grounded movement.
+// step on a blow, the upper body's aim apart from the legs, the leans
+// and settles of grounded movement, and the slower walk while a blow
+// plays (#339).
 //
 // Design tunes every value here without code: the playground's -validate
 // checks the file, and the game's and the playground's -data read it again
@@ -69,6 +70,16 @@ type Fluidity struct {
 	Locomotion Locomotion `json:"locomotion"`
 	Finisher   Finisher   `json:"finisher"`
 	Relaxed    Relaxed    `json:"relaxed"`
+	Attack     Attack     `json:"attack"`
+}
+
+// Attack is how the body moves while it attacks (#339).
+type Attack struct {
+	// MoveShare is the share of its speed the body keeps while an attack
+	// clip plays (a blow, a shot or a cast, a skill's too): walking,
+	// sprinting and in the air. A dodge roll is not slowed, and the full
+	// speed comes back when the clip ends. 1 turns the slow off.
+	MoveShare float64 `json:"move_share"`
 }
 
 // Combo is the one-button combo (#243): slash down, slash up, then the
@@ -264,6 +275,8 @@ const (
 	mostDropDeg    = 180
 	mostArmOutDeg  = 30
 	mostShieldTurn = 90
+	// The attack slow (#339): design tunes it from 40% to 50%; 1 is off.
+	leastMoveShare = 0.4
 )
 
 // Read reads a fluidity.json. name is the file's name, for messages.
@@ -413,6 +426,8 @@ func (f *Fluidity) check(clips map[string]*pose.Action) error {
 		{"relaxed.blow_in_ms", r.BlowInMS, 0, mostFadeMS, ""},
 		{"relaxed.blow_hold_ms", r.BlowHoldMS, 0, mostFadeMS, ""},
 		{"relaxed.blow_out_ms", r.BlowOutMS, 0, mostFadeMS, ""},
+
+		{"attack.move_share", f.Attack.MoveShare, leastMoveShare, 1, ""},
 	}
 	for _, ch := range checks {
 		if math.IsNaN(ch.v) || ch.v < ch.lo || ch.v > ch.hi {

@@ -53,6 +53,8 @@ func TestTheShippedFileReadsWithTheSpecDefaults(t *testing.T) {
 		Relaxed: Relaxed{BreathMS: 3600, BreathShoulderDeg: 2.5, BreathChestDeg: 1.5, BreathArmDeg: 1.5,
 			BladeDropDeg: 75, BladeSteady: 0.8, WeaponOutDeg: 6, ShieldOutDeg: 10, ShieldTurnDeg: 0,
 			BlowInMS: 100, BlowHoldMS: 250, BlowOutMS: 200},
+		// The attack slow (#339): 45% of the speed while a blow plays.
+		Attack: Attack{MoveShare: 0.45},
 	}
 	if *f != want {
 		t.Errorf("got %+v\nwant %+v", *f, want)
@@ -241,6 +243,7 @@ func TestEveryValueHasARange(t *testing.T) {
 		{[]string{"relaxed", "blow_in_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
 		{[]string{"relaxed", "blow_hold_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
 		{[]string{"relaxed", "blow_out_ms"}, []float64{-1, 2001}, []float64{0, 2000}, ""},
+		{[]string{"attack", "move_share"}, []float64{0.39, 1.01}, []float64{0.4, 0.5, 1}, ""},
 	} {
 		field := strings.Join(c.path, ".")
 		says := field + " is "
@@ -259,8 +262,8 @@ func TestEveryValueHasARange(t *testing.T) {
 			}
 		}
 	}
-	if n := countNumbers(t); n != 58 {
-		t.Errorf("the file has %d numbers besides the version and the curve; this test checks 58: add the new ones", n)
+	if n := countNumbers(t); n != 59 {
+		t.Errorf("the file has %d numbers besides the version and the curve; this test checks 59: add the new ones", n)
 	}
 }
 

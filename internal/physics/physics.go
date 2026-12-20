@@ -121,6 +121,11 @@ type Input struct {
 	// water or in the air.
 	Push     [2]float64
 	PushDrop float64
+	// AttackShare is the share of its speed the body keeps while an
+	// attack clip plays (#339): above 0 and below 1 the walk, the sprint
+	// and the steering in the air are that much slower. 0, 1 or more is
+	// full speed: no attack. A dodge roll is never slowed.
+	AttackShare float64
 }
 
 // solid reports whether a cell stops the player, as a whole: where a body
@@ -263,6 +268,9 @@ func usable(in Input) Input {
 			in.Push, in.PushDrop = [2]float64{}, 0
 		}
 	}
+	if !(in.AttackShare > 0 && in.AttackShare < 1) {
+		in.AttackShare = 0 // NaN too: full speed
+	}
 	in.Forward = clamp(in.Forward, -1, 1)
 	in.Right = clamp(in.Right, -1, 1)
 	return in
@@ -300,6 +308,9 @@ func (p *Player) Step(w *world.World, in Input) {
 		if wading {
 			speed *= wadeFactor
 		}
+	}
+	if in.AttackShare > 0 {
+		speed *= in.AttackShare // an attack plays: a slower walk (#339)
 	}
 	sin, cos := math.Sincos(in.Yaw)
 	wantX, wantZ := (cos*forward-sin*right)*speed, (sin*forward+cos*right)*speed

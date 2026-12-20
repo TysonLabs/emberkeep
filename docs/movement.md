@@ -6,7 +6,7 @@ forward step on each blow, the upper body aiming apart from the legs, and
 leans and settles when the body starts, stops and lands. Issue #243
 makes the combo three blows: slash down, slash up and a shield finisher.
 Issue #270 gives the open world a relaxed idle and run in Build Mode and
-Fighting Mode.
+Fighting Mode. Issue #339 slows the walk while an attack plays.
 
 Every timing, distance, angle and blend of these is in one data file:
 `data/movement/fluidity.json`. Design tunes it without code.
@@ -26,7 +26,8 @@ Built so far: the 1-2-3 combo with the shield finisher (`combo`,
 `finisher`), the next-blow buffer and the late-recovery cancels
 (`buffer`, `cancel`), the forward step (`step`), the leans and settles
 (`locomotion`), the upper body aiming apart from the legs (`aim`), and
-the relaxed idle and run (`relaxed`, #270). A key that is not used yet
+the relaxed idle and run (`relaxed`, #270), and the slower walk while
+an attack plays (`attack`, #339). A key that is not used yet
 says so in its table.
 
 ## The file
@@ -50,7 +51,8 @@ says so in its table.
   "finisher": { "damage": 10, "length_blocks": 3, "width_blocks": 3, "knockback_blocks": 0, "stagger_ms": 0 },
   "relaxed": { "breath_ms": 3600, "breath_shoulder_deg": 2.5, "breath_chest_deg": 1.5, "breath_arm_deg": 1.5,
                "blade_drop_deg": 75, "blade_steady": 0.8, "weapon_out_deg": 6, "shield_out_deg": 10,
-               "shield_turn_deg": 0, "blow_in_ms": 100, "blow_hold_ms": 250, "blow_out_ms": 200 }
+               "shield_turn_deg": 0, "blow_in_ms": 100, "blow_hold_ms": 250, "blow_out_ms": 200 },
+  "attack": { "move_share": 0.45 }
 }
 ```
 
@@ -328,6 +330,28 @@ in its sections 4 and 5: `aim.upper_smooth_ms` (about 80 ms),
 `stop_settle_ms` and `roll_settle_knee_deg`. The crossfades between clips
 stay in `blending.json`.
 
+### `attack`: moving while attacking
+
+Issue #339 (Season 1 polish). Built. While an attack clip plays, the
+body keeps only a share of its speed: walking, sprinting and steering in
+the air. An attack clip is one that hits: a blow, a shot or a cast, the
+basic attack's or a signature skill's, with any of the four weapons, and
+the combo's clips. An aimed skill plays no clip until it fires, so aiming
+keeps full speed. The build swing does not hit and is not slowed.
+
+- A dodge roll (`Shift`) takes the attack over and rolls at full speed.
+- Full speed comes back the moment the clip ends, a move cancel
+  (`cancel`) stops it, or a roll takes it over.
+- The game reads the share each frame from the clip going
+  (`combat.MoveShare`) and hands it to the body's fixed ticks
+  (`physics.Input.AttackShare`), so the movement stays free of frame
+  time and of anything random. The server takes the client's position,
+  so it needs no copy of the slow.
+
+| Key | Default | Unit | Range | What it controls |
+|---|---|---|---|---|
+| `move_share` | 0.45 | share | 0.4 to 1 | The share of its speed the body keeps while an attack plays: 0.45 makes the 9 blocks/s walk about 4. Design tunes it from 0.4 to 0.5; 1 turns the slow off. |
+
 ## The relaxed idle and run
 
 The `relaxed` block (#270). On the open world and in the training
@@ -385,6 +409,7 @@ finisher: every click starts a slash, as in 0.5.3):
 - `cancel.slash_open_ms` 660, `cancel.slam_open_ms` 800 and
   `cancel.finisher_open_ms` 1880 (the blows' ends);
 - `buffer.next_blow_ms` 0;
+- `attack.move_share` 1 (#339);
 - `aim.chest_max_deg` and `aim.neck_max_deg` 0;
 - each `locomotion` lean 0 (`lean_start_deg`, `lean_stop_deg`,
   `lean_side_deg` and `combat_run_lean_deg`), `land_settle_ms` 0 and

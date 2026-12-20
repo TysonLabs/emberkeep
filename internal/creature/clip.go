@@ -29,7 +29,7 @@ import (
 const (
 	MinWindUp       = 0.4
 	WarnWindUp      = 0.6
-	SpringMinWindUp = 0.6
+	SpringMinWindUp = 0.65 // #339: a fair reaction window once a keeper stops swinging
 )
 
 const (

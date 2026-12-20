@@ -75,5 +75,8 @@
     "blow_in_ms": 100,
     "blow_hold_ms": 250,
     "blow_out_ms": 200
+  },
+  "attack": {
+    "move_share": 0.45
   }
 }

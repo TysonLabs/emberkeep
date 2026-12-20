@@ -417,6 +417,10 @@ change. The game starts in build mode.
 - A dodge roll that starts before your blow lands cancels it: it hits
   nothing and digs nothing, and a cancelled shield slam does not count
   down. A roll after the hit changes nothing.
+- While an attack plays (a swing, a shot, a cast or a skill, with any
+  weapon) you move at a little under half speed. A dodge roll still rolls
+  at full speed, and full speed comes back as soon as the attack ends.
+  Aiming a skill does not slow you.
 
 Other players see your sword and shield in fighting mode, and see your
 blows. The server works out what a blow lands on: a swing takes 10 health

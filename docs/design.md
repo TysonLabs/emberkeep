@@ -643,8 +643,13 @@ Examples from issue #120, all melee:
   - Healing: sky #58C4FF, a dashed edge and a plus.
 - An enemy telegraph appears at the start of the wind-up. Its fill grows
   from the middle out, and the hit lands when the fill is full.
-- An enemy wind-up is at least 600 ms in the spring tier, and never under
-  400 ms in any tier.
+- An enemy wind-up is at least 650 ms in the spring tier, and never under
+  400 ms in any tier. Changed for #339 (Season 1 polish): a standard
+  Spring enemy winds up for 0.7 to 1.0 s. The Mire Newt's Mud Lob and the
+  Bloom Spitter's Thorn Lob went from 0.6 to 0.7 s; the Cinderhound winds
+  up 0.8 s, the Sproutling and the Brambleback 1.0 s. Boss wind-ups
+  (1.2 to 2.2 s) and every telegraph's look are unchanged. A test checks
+  the 0.65 to 1.0 s range for the standard enemies.
 - A player skill shows its outline while aimed, and flashes it on release.
 
 **6. Aiming**
@@ -666,6 +671,17 @@ Examples from issue #120, all melee:
 - A wind-up longer than 500 ms slows the player to 50%; it does not stop
   them.
 - No player skill holds the player in place for more than 300 ms.
+- Built for #339 (Season 1 polish): while an attack plays, the player
+  moves at 45% of their speed (walk 9 blocks/s becomes about 4, sprint 14
+  about 6.3). It counts for every attack clip of all four weapons: the
+  basic attack's swing, shot or cast, the combo, and each signature
+  skill once it fires. Aiming a skill without firing keeps full speed.
+  Dodge (`Shift`) still cancels the attack and rolls at full speed (19
+  blocks/s for 0.42 s), and full speed comes back as soon as the attack's
+  clip ends or a move cancel stops it. The share is `attack.move_share`
+  in `data/movement/fluidity.json` (design tunes it from 40% to 50%; 1
+  turns it off). The body's ticks apply it in `internal/physics`, so the
+  movement stays deterministic.
 
 **8. Projectiles**
 

@@ -230,6 +230,15 @@ func (g *game) releaseKept() {
 	}
 }
 
+// attackShare is the share of its speed the body keeps while an attack
+// clip plays (#339): a blow, a shot or a cast, with any weapon. A dodge
+// roll takes the attack over at full speed, and the full speed comes back
+// when the clip ends or a move cancel stops it.
+func (g *game) attackShare() float64 {
+	act, _, _, _ := g.anim.Acting()
+	return combat.MoveShare(act, g.anim.Tucked(), fluidity.Tuned())
+}
+
 // moveCancel is the late-recovery move cancel (#235): in a blow's cancel
 // window, after its hit, a movement input that starts moving or changes
 // direction ends the blow, and the upper body crossfades to what is under

@@ -3,11 +3,11 @@
   "action": "lob",
   "layer": "full",
   "phases": {
-    "windup_ms": 600,
+    "windup_ms": 700,
     "strike_ms": 500,
     "recover_ms": 400
   },
-  "hit_ms": 600,
+  "hit_ms": 700,
   "hit": {
     "shape": "circle",
     "radius": 1.5
@@ -30,7 +30,7 @@
       }
     },
     {
-      "ms": 600,
+      "ms": 700,
       "name": "throws",
       "ease": "out",
       "joints": {
@@ -40,7 +40,7 @@
       }
     },
     {
-      "ms": 900,
+      "ms": 1000,
       "name": "watches it fly",
       "ease": "in-out",
       "joints": {
@@ -48,7 +48,7 @@
       }
     },
     {
-      "ms": 1500,
+      "ms": 1600,
       "name": "rest",
       "joints": {}
     }
