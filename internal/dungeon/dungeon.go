@@ -40,7 +40,7 @@ const (
 	RootAndBranch    = "root_and_branch"     // break every seedling, then beat the boss
 	WrongTools       = "wrong_tools"         // beat the boss with no fire staff in the party
 	AloneInTheGarden = "alone_in_the_garden" // beat the boss alone
-	TwoAgainstFour   = "two_against_four"    // with two keepers, while it is strong enough for four: #326
+	TwoAgainstFour   = "two_against_four"    // with two keepers, while it is strong enough for four (#326)
 	BraveAndBold     = "brave_and_bold"      // finish a dungeon alone with no shield and no dodge
 )
 
@@ -109,6 +109,73 @@ type Tier struct {
 	// Enemies are each enemy kind's numbers in a dungeon, before its
 	// dungeon's Health and Harm.
 	Enemies map[string]Enemy `json:"enemies"`
+	// Party is how the size of a party changes a run, and the downed and
+	// revive numbers (#326).
+	Party Party `json:"party"`
+}
+
+// Party is what a party of one to four keepers changes in a run, as the
+// party is at the start: a run is never changed after it starts (#326).
+// The end dungeon's health is End.PartyHealth.
+type Party struct {
+	// SoloHealth makes a solo dungeon's enemies stronger for a party of
+	// one to four: 1 for one, and never more than the end's.
+	SoloHealth [MaxParty]float64 `json:"solo_health"`
+	// SoloFoes and EndFoes are how many more foes each room brings out
+	// for a party of one to four: 0 for one, the solo dungeons' never more
+	// than the end's.
+	SoloFoes [MaxParty]int `json:"solo_foes"`
+	EndFoes  [MaxParty]int `json:"end_foes"`
+	Revive   Revive        `json:"revive"`
+}
+
+// Revive is going down and getting up in a dungeon run (#326).
+type Revive struct {
+	// Seconds is how long a friend stands within Reach blocks of a downed
+	// keeper to help them up. They get up with Health, and cannot be hurt
+	// for Safe seconds.
+	Seconds float64 `json:"seconds"`
+	Reach   float64 `json:"reach"`
+	Health  int     `json:"health"`
+	Safe    float64 `json:"safe"`
+	// SecondWinds are how many times a keeper alone in a solo dungeon run
+	// gets up by themself, EndSecondWinds in the end dungeon: each after
+	// WindSeconds down. On screen it is a hearth ember.
+	WindSeconds    float64 `json:"wind_seconds"`
+	SecondWinds    int     `json:"second_winds"`
+	EndSecondWinds int     `json:"end_second_winds"`
+}
+
+// Health gives how many times stronger a dungeon's enemies are for a
+// party of n keepers at its start.
+func (t *Tier) Health(d *Dungeon, n int) float64 {
+	i := max(1, min(n, MaxParty)) - 1
+	if t.IsEnd(d) {
+		return t.End.PartyHealth[i]
+	}
+	return t.Party.SoloHealth[i]
+}
+
+// MoreFoes gives how many more foes each room of a dungeon brings out for
+// a party of n keepers at its start.
+func (t *Tier) MoreFoes(d *Dungeon, n int) int {
+	i := max(1, min(n, MaxParty)) - 1
+	if t.IsEnd(d) {
+		return t.Party.EndFoes[i]
+	}
+	return t.Party.SoloFoes[i]
+}
+
+// SecondWinds gives how many second winds a run of a dungeon gives a
+// keeper alone; a party gets none.
+func (t *Tier) SecondWinds(d *Dungeon, n int) int {
+	switch {
+	case n != 1:
+		return 0
+	case t.IsEnd(d):
+		return t.Party.Revive.EndSecondWinds
+	}
+	return t.Party.Revive.SecondWinds
 }
 
 // Enemy is an enemy kind's numbers in a dungeon run.
@@ -129,8 +196,7 @@ type End struct {
 	Locked string `json:"locked"`
 	Boss   Boss   `json:"boss"`
 	// PartyHealth makes the end dungeon's enemies and boss stronger for a
-	// party of one to four keepers, as it is at the start: 1 for one. The
-	// party itself comes with #326.
+	// party of one to four keepers, as it is at the start: 1 for one.
 	PartyHealth [MaxParty]float64 `json:"party_health"`
 }
 
@@ -372,6 +438,34 @@ func (t *Tier) check() error {
 		if !slices.Contains(Kinds, k) || k == NatureElemental {
 			return fmt.Errorf("enemies: %q is not an enemy kind", k)
 		}
+	}
+	return t.Party.check(&t.End)
+}
+
+// check checks the party numbers: each rises with the party, a party of
+// one is as the file's dungeons are, and the solo dungeons rise less than
+// the end dungeon.
+func (p *Party) check(e *End) error {
+	for i := range MaxParty {
+		h, f, ef := p.SoloHealth[i], p.SoloFoes[i], p.EndFoes[i]
+		switch {
+		case !(h >= 1 && h <= 5) || i > 0 && (h < p.SoloHealth[i-1] || h >= e.PartyHealth[i]):
+			return fmt.Errorf("party: solo_health is from 1 to 5, does not go down, and after one keeper is less than party_health")
+		case f < 0 || f > MaxFoes || ef < 0 || ef > MaxFoes || i > 0 && (f < p.SoloFoes[i-1] || ef < p.EndFoes[i-1]) || f > ef:
+			return fmt.Errorf("party: solo_foes and end_foes are from 0 to %d, do not go down, and solo_foes is never more than end_foes", MaxFoes)
+		}
+	}
+	if p.SoloHealth[0] != 1 || p.SoloFoes[0] != 0 || p.EndFoes[0] != 0 {
+		return fmt.Errorf("party: one keeper meets the dungeons as the file has them: solo_health 1, no more foes")
+	}
+	r := &p.Revive
+	switch {
+	case !(r.Seconds >= 1 && r.Seconds <= 10) || !(r.Reach >= 1 && r.Reach <= 6):
+		return fmt.Errorf("party: revive: seconds is from 1 to 10 and reach from 1 to 6 blocks")
+	case r.Health < 1 || r.Health > 100 || !(r.Safe >= 0 && r.Safe <= 5):
+		return fmt.Errorf("party: revive: health is from 1 to 100 and safe from 0 to 5 seconds")
+	case !(r.WindSeconds >= 0.5 && r.WindSeconds <= 5) || r.SecondWinds < 0 || r.SecondWinds > 5 || r.EndSecondWinds < 0 || r.EndSecondWinds > 5:
+		return fmt.Errorf("party: revive: wind_seconds is from 0.5 to 5, and second_winds and end_second_winds from 0 to 5")
 	}
 	return nil
 }

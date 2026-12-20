@@ -234,6 +234,66 @@ func TestDungeonDocsDoNotPromiseADifferentLayoutEveryRun(t *testing.T) {
 	}
 }
 
+// Party dungeon worlds, creatures and server-side combat are built. Keep
+// their old future-tense architecture notes from contradicting the current
+// party protocol section (#326).
+func TestPartyArchitectureDoesNotCallBuiltRunsFutureWork(t *testing.T) {
+	doc := strings.Join(strings.Fields(readGuide(t, "architecture.md")), " ")
+	for _, stale := range []string{
+		"More worlds than the two, and one made for a party when it is asked for",
+		"Creatures that move and strike back, and players' health. Protocol 4 has their messages",
+		"Decided, for later:",
+		"A dungeon instance is another world the server runs beside the land",
+	} {
+		if strings.Contains(doc, stale) {
+			t.Errorf("the architecture guide still calls built party-run behavior future work: %q", stale)
+		}
+	}
+	if want := "Parties of one to four keepers on one server, who run dungeons together"; !strings.Contains(doc, want) {
+		t.Errorf("the architecture guide does not say %q", want)
+	}
+}
+
+func TestPartyDocsExcludeTheBossArenaFromExtraFoes(t *testing.T) {
+	readme, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := strings.Join(strings.Fields(string(readme)), " ")
+	if want := "rooms bring out more foes for a bigger party, except the Elemental's arena"; !strings.Contains(root, want) {
+		t.Errorf("README.md does not say %q", want)
+	}
+	architecture := strings.Join(strings.Fields(readGuide(t, "architecture.md")), " ")
+	if want := "the boss's arena has no common foe, so it gets no extra one"; !strings.Contains(architecture, want) {
+		t.Errorf("architecture.md does not say %q", want)
+	}
+}
+
+func TestReadmeWaitsForSecondWindsBeforeTryAgain(t *testing.T) {
+	b, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	words := strings.Join(strings.Fields(string(b)), " ")
+	want := "If everyone is down with no second wind coming, \"So close! Try again?\" shows"
+	if !strings.Contains(words, want) {
+		t.Errorf("README.md does not say %q", want)
+	}
+}
+
+func TestReadmeSaysOnlyOnePartyInvitationShowsAtATime(t *testing.T) {
+	b, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	words := strings.Join(strings.Fields(string(b)), " ")
+	words = strings.ReplaceAll(words, "**", "")
+	want := "a friend who was invited sees one invitation at a time with Join"
+	if !strings.Contains(words, want) {
+		t.Errorf("README.md does not say %q", want)
+	}
+}
+
 func TestGearQualityColoursDoNotForbidDestructiveControls(t *testing.T) {
 	ui := strings.Join(strings.Fields(readGuide(t, "ui.md")), " ")
 	want := "Orange and red are never gear quality colours; they still mark danger and destructive actions, including Break Down."

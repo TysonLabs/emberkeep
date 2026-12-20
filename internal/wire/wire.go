@@ -135,6 +135,10 @@ const (
 	// The end dungeon (#325).
 	tBoss          = 89
 	tUpgradeHearth = 90
+	// Parties (#326).
+	tPartyAct = 91
+	tParty    = 92
+	tRevive   = 93
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -333,10 +337,28 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return id(u(append(dst, tDungeonAct), zig(m.Act)), m.ID), nil
 	case proto.DungeonState:
 		dst = id(u(append(dst, tDungeonState), zig(m.Run)), m.Dungeon)
-		return reals(u(u(u(dst, zig(m.Phase)), zig(m.Room)), zig(m.Rooms)), m.From, m.Until), nil
+		dst = reals(u(u(u(dst, zig(m.Phase)), zig(m.Room)), zig(m.Rooms)), m.From, m.Until)
+		return u(u(dst, zig(m.Winds)), zig(m.WindsMost)), nil
 	case proto.DungeonNote:
 		dst = append(u(append(dst, tDungeonNote), zig(m.Note)), flag(m.First))
-		return reals(id(dst, m.Challenge), m.At), nil
+		dst = u(u(reals(id(dst, m.Challenge), m.At), zig(m.Who[0])), zig(m.Who[1]))
+		return name(dst, m.Name), nil
+	case proto.PartyAct:
+		return u(u(append(dst, tPartyAct), zig(m.Act)), zig(m.Who)), nil
+	case proto.Party:
+		if len(m.Members) > proto.MaxKeepers || len(m.Invites) > proto.MaxKeepers || len(m.Keepers) > proto.MaxKeepers {
+			return nil, fmt.Errorf("%w: a Party of more than %d keepers", ErrMessage, proto.MaxKeepers)
+		}
+		dst = append(dst, tParty)
+		for _, list := range [][]proto.PartyKeeper{m.Members, m.Invites, m.Keepers} {
+			dst = u(dst, uint64(len(list)))
+			for _, k := range list {
+				dst = append(u(name(u(dst, zig(k.Who)), k.Name), zig(int(k.Weapon))), flag(k.Invited))
+			}
+		}
+		return dst, nil
+	case proto.Revive:
+		return reals(u(append(dst, tRevive), zig(m.Who)), m.Share, m.Rate, m.At), nil
 	case proto.DungeonHaul:
 		return m.Found.Append(u(append(dst, tDungeonHaul), zig(m.XP))), nil
 	case proto.Deeds:
@@ -572,6 +594,12 @@ func (r *reader) name() string {
 	return string(b)
 }
 
+// name adds a player's name: its length, then its bytes. The reader
+// checks it.
+func name(dst []byte, s string) []byte {
+	return append(binary.AppendUvarint(dst, uint64(len(s))), s...)
+}
+
 // id adds a dungeon's or a challenge's ID: its length, then its bytes.
 func id(dst []byte, s string) []byte {
 	return append(binary.AppendUvarint(dst, uint64(len(s))), s...)
@@ -708,9 +736,29 @@ func Parse(b []byte) (any, error) {
 	case tDungeonAct:
 		m = proto.DungeonAct{Act: r.int(), ID: r.id()}
 	case tDungeonState:
-		m = proto.DungeonState{Run: r.int(), Dungeon: r.id(), Phase: r.int(), Room: r.int(), Rooms: r.int(), From: r.real(), Until: r.real()}
+		m = proto.DungeonState{Run: r.int(), Dungeon: r.id(), Phase: r.int(), Room: r.int(), Rooms: r.int(), From: r.real(), Until: r.real(),
+			Winds: r.int(), WindsMost: r.int()}
 	case tDungeonNote:
-		m = proto.DungeonNote{Note: r.int(), First: r.flag(), Challenge: r.id(), At: r.real()}
+		m = proto.DungeonNote{Note: r.int(), First: r.flag(), Challenge: r.id(), At: r.real(), Who: [2]int{r.int(), r.int()}, Name: r.name()}
+	case tPartyAct:
+		m = proto.PartyAct{Act: r.int(), Who: r.int()}
+	case tParty:
+		var lists [3][]proto.PartyKeeper
+		for i := range lists {
+			n := r.count(4)
+			if n > proto.MaxKeepers {
+				r.bad = true
+			}
+			if r.bad {
+				break
+			}
+			for range n {
+				lists[i] = append(lists[i], proto.PartyKeeper{Who: r.int(), Name: r.name(), Weapon: progress.Family(r.int()), Invited: r.flag()})
+			}
+		}
+		m = proto.Party{Members: lists[0], Invites: lists[1], Keepers: lists[2]}
+	case tRevive:
+		m = proto.Revive{Who: r.int(), Share: r.real(), Rate: r.real(), At: r.real()}
 	case tDungeonHaul:
 		e := proto.DungeonHaul{XP: r.int()}
 		f, rest, err := gear.ReadFound(r.rest(), gear.Built())

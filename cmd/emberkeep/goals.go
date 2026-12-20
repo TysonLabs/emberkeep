@@ -90,7 +90,8 @@ func playable(c *challenge) bool {
 		}
 	}
 	switch c.ID {
-	case dungeon.LetThemGrow, dungeon.RootAndBranch, dungeon.WrongTools, dungeon.AloneInTheGarden, dungeon.BraveAndBold:
+	case dungeon.LetThemGrow, dungeon.RootAndBranch, dungeon.WrongTools, dungeon.AloneInTheGarden, dungeon.BraveAndBold,
+		dungeon.TwoAgainstFour: // parties (#326)
 		return true
 	}
 	return false

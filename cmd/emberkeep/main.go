@@ -130,7 +130,7 @@ func main() {
 	brushFlag := flag.String("brush", build.BrushName(build.DefaultBrush), "with -demo: the brush the build preview shows, in blocks: 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8")
 	pointerFlag := flag.String("pointer", "", "with -screenshot -third: the mouse is free, as while Left Alt is held, and the pointer is at this pixel, as x,y, for example on a slot of the bar to check its hover")
 	aimFlag := flag.String("point", "0,0", "with -demo: the point of the screen the build preview aims at, as x,y from -1 to 1 (0,0 is the middle)")
-	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Skills & Perks (skills), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints) or Dungeons (dungeons; dungeons-open with each dungeon cleared), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
+	flag.StringVar(&menuDemo, "menu", "", "with -screenshot: the picture shows the game menu (hub), its Save and Exit question (ask), the Codex (codex), a found entry (entry), a locked one (locked), a search (search), Progress (progress), Skills & Perks (skills), Achievements (achievements), Challenges (challenges), Settings (settings), the Game Guide (guide), at its ideas (ideas), Blueprints (blueprints) or Dungeons (dungeons; dungeons-open with each dungeon cleared), Your Party (party; party-family with two melee weapons refused; party-invited with a friend's invitation), with -dungeon its question to leave (leave-dungeon), Challenges with one done (challenges-done), or, with -workshop -demo, no menu: the workshop's toolbar (toolbar), the toolbar with a box chosen and layers hidden (box), the ghost of a blueprint being placed (ghost), own blocks built and a bar of blocks, own blocks and blueprints (myblocks), the Build Library over it at Blueprints (library) or My Blocks (librarymine), Put on bar offered after a save (offer), the Guide's My Blocks page (myblockspage) or the block painter (painter)")
 	shotSize := flag.String("size", "", "with -screenshot: the window's size, as 1920x1080 (default 1280x720), to check the UI at another scale")
 	flag.BoolVar(&slamDemo, "slam", false, "with -screenshot -fight: a shield slam has just landed before the picture, to check the debris, dust and flash")
 	flag.BoolVar(&sparDemo, "sparring", false, "with -screenshot -fight: show the Sparring HUD (wave 2 of 3, 3 clean dodges, no mode pill), to check how it looks")
@@ -391,6 +391,12 @@ type game struct {
 	dungeon *delving
 	props   map[int]proto.Prop
 	deeds   dungeon.Deeds
+	// party is the keeper's party, as the server last said; partyNote
+	// the party page's last word from it; friends the friends' health in
+	// the run (party.go, #326).
+	party     proto.Party
+	partyNote partyNote
+	friends   map[int]friendHealth
 	// sclock is the one offset from the server's clock (protocol 4), for
 	// the creatures and the Sparring screens alike (#185), fed by every
 	// stamped event; warnings the ground telegraphs of creatures' attacks;
@@ -1741,9 +1747,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			wasCaptured := captured
 			if rl.IsKeyPressed(rl.KeyEscape) {
 				g.escape()
-			} else if g.clearing() && !g.menu.open {
+			} else if g.dungeonModal() && !g.menu.open {
 				if !sc.hud.Keys() && enterChooses(alt, rl.IsKeyPressed(rl.KeyEnter), rl.IsKeyPressed(rl.KeyKpEnter)) {
-					g.dungeonAgain()
+					if g.choosing() {
+						g.keepGoing()
+					} else {
+						g.dungeonAgain()
+					}
 				}
 			} else if g.sparUI.open() && !g.menu.open {
 				// Enter is the screen's main button, unless Tab has put the
@@ -1774,11 +1784,11 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			}
 			// X opens the Build Library in build mode, and closes it
 			// (#311); while it is open, 1 to 8 put an item on the bar.
-			if free && rl.IsKeyPressed(rl.KeyX) && loading.done() && !g.sparUI.open() && !g.clearing() && (g.library.open || !g.at.menu) {
+			if free && rl.IsKeyPressed(rl.KeyX) && loading.done() && !g.sparUI.open() && !g.dungeonModal() && (g.library.open || !g.at.menu) {
 				g.toggleLibrary()
 			}
 			// Tab opens the Game Guide (guide.go), and closes it.
-			if free && !g.sparUI.open() && !g.clearing() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
+			if free && !g.sparUI.open() && !g.dungeonModal() && rl.IsKeyPressed(rl.KeyTab) && loading.done() {
 				g.toggleGuide()
 			}
 			if free && rl.IsKeyPressed(rl.KeyF) && !g.busy() {
@@ -1986,6 +1996,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawHealth(&seen, g.overhead())
 				row := sc.drawFightBar(g)
 				sc.drawPlayerHealth(g.vitals, rl.GetTime(), row[0])
+				sc.drawPartyHUD(g, row[0], true) // #326
 				sc.drawSparring(g.spar, row[len(row)-1], g.now(), g.settings.ReducedMotion)
 				if g.smallMapShown() {
 					sc.drawSmallMap(g, float64(rl.GetFrameTime()))
@@ -1999,6 +2010,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					brush = 0
 				}
 				sc.drawBuildBar(g.barItems(), g.slot, brush, g.planning() && !g.chip, g.at.realm != proto.Workshop, g.copyPlaced, g.library.open)
+				sc.drawPartyHUD(g, ui.Rect{}, false) // #326
 				if g.library.open {
 					sc.drawLibrary(g)
 				}
@@ -2018,8 +2030,8 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				if g.sparUI.open() {
 					sc.sparLayer.faded(g.sparShown(), func() { sc.drawSparModal(g) })
 				}
-				if g.clearing() {
-					sc.drawDungeonClear(g)
+				if g.dungeonModal() {
+					sc.drawDungeonModal(g)
 				} else {
 					sc.drawDungeonOver(g, &seen)
 				}

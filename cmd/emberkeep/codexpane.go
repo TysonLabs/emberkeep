@@ -241,6 +241,15 @@ func showMenu(g *game, what string) {
 		}
 		return
 	}
+	if what == "party" || what == "party-family" || what == "party-invited" {
+		// "Your Party" for the Glasshouse (#326): three keepers and a
+		// friend invited; with two melee weapons, the start refused; or a
+		// friend's invitation to join.
+		demoParty(g, what)
+		g.toggleGuide()
+		g.guide.entry, g.guide.party = guideDungeons, "glasshouse"
+		return
+	}
 	if what == "dungeons" || what == "dungeons-open" {
 		// The Guide's Dungeons page (#324): nothing cleared, or each
 		// dungeon cleared once and the Elemental's Garden open.

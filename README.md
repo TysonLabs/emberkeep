@@ -64,9 +64,9 @@ and your hexagon, and cross ponds on plank bridges.
 | `-grounds` | Go to the training grounds as soon as the land is drawn |
 | `-dungeon ID` | Start a run of a Spring dungeon as soon as the land is drawn: `root_cellar`, `glasshouse`, `old_tree_hollow` or `elementals_garden` (the game's own server opens it for the picture) |
 | `-arena` | With `-dungeon ID`: the run starts in the dungeon's last room, the guardian's or the Nature Elemental's, its doors open |
-| `-dungeon-screen NAME` | With `-screenshot -dungeon ID`: show a screen of the run as the server's events would: `start`, `locked`, `lock`, `open`, `chest`, `challenge`, `clear` or `down`; `fight` waits for the first room's enemies. With `-arena`: `boss` (the Nature Elemental's bar and banner), `sweep`, `slam`, `thorns`, `weak` (the gold weak spot), `mend` (its pink mending), `petals`, `calmed`, `ember` (the clear screen with the Spring Ember), and for the guardians `lob` (the Drowned Gardener's seeds, `-dungeon root_cellar`), `ring` (the Bloomwarden's, `glasshouse`) or `rootsweep` (the Old Rootmother's, `old_tree_hollow`) |
+| `-dungeon-screen NAME` | With `-screenshot -dungeon ID`: show a screen of the run as the server's events would: `start`, `locked`, `lock`, `open`, `chest`, `challenge`, `clear` or `down`; for parties (#326) `party` (friends' names and health), `hangon` (down, a friend helping), `windwait` (down alone, a second wind coming), `wind` ("Second wind!" and the hearth embers), `revive` (a friend down, the revive ring), `up` ("Up you get!"), `fell` ("Try again?"; the garden's with `-dungeon elementals_garden`), `home` ("Keep going?") or `back`; `fight` waits for the first room's enemies. With `-arena`: `boss` (the Nature Elemental's bar and banner), `sweep`, `slam`, `thorns`, `weak` (the gold weak spot), `mend` (its pink mending), `petals`, `calmed`, `ember` (the clear screen with the Spring Ember), and for the guardians `lob` (the Drowned Gardener's seeds, `-dungeon root_cellar`), `ring` (the Bloomwarden's, `glasshouse`) or `rootsweep` (the Old Rootmother's, `old_tree_hollow`) |
 | `-workshop` | Go to your workshop as soon as the land is drawn. With `-screenshot -demo`, it builds a small tower and a wall, saves them as blueprints 1 and 2, and the picture shows the Game Guide at the workshop, with its blueprint slots |
-| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `skills`, `gear`, `achievements`, `challenges`, `settings`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`, `hearthlit`, `loot`, `dungeons`, `dungeons-open`, `leave-dungeon` or `challenges-done` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes (`gear` is My Gear), the Game Guide, a tab of the Hearth (`emberhearth`: Upgrade Hearth with the Spring Ember; `hearthask`: its question; `season`: Season 1 complete; `hearthdone`: the tab after), the keeper's lit hearth on the land (`hearthlit`), the loot toasts (add `-demo` to show the HUD), the Guide's Dungeons page (`dungeons-open`: each dungeon cleared), the question to leave a dungeon (with `-dungeon`), or Challenges with one done |
+| `-menu hub`, `ask`, `codex`, `entry`, `locked`, `search`, `progress`, `skills`, `gear`, `achievements`, `challenges`, `settings`, `guide`, `hearth`, `forge`, `gild`, `breakdown`, `upgradehearth`, `emberhearth`, `hearthask`, `season`, `hearthdone`, `hearthlit`, `loot`, `dungeons`, `dungeons-open`, `party`, `party-family`, `party-invited`, `leave-dungeon` or `challenges-done` | With `-screenshot`: the picture shows the game menu, its Save and Exit question, a Codex screen, one of the other panes (`gear` is My Gear), the Game Guide, a tab of the Hearth (`emberhearth`: Upgrade Hearth with the Spring Ember; `hearthask`: its question; `season`: Season 1 complete; `hearthdone`: the tab after), the keeper's lit hearth on the land (`hearthlit`), the loot toasts (add `-demo` to show the HUD), the Guide's Dungeons page (`dungeons-open`: each dungeon cleared), Your Party (`party`: three keepers and a friend invited; `party-family`: two melee weapons refused; `party-invited`: a friend's party asking to join), the question to leave a dungeon (with `-dungeon`), or Challenges with one done |
 | `-window WxH` | With `-screenshot`: the window the picture is taken in, from 1024x600 to 3840x2160 (default 1280x720) |
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-weapon ID` | With `-fight`: hold another starter weapon: `sword_shield`, `bow`, `fire_staff` or `ember_censer`. With `-aim 1` the picture shows its skill's aimed circle |
@@ -473,7 +473,23 @@ game, and it is the way to the other places. Press Tab or Esc, or click
 
 A dungeon is a row of rooms joined by doors, away from your land. Open
 the Game Guide (Tab), choose **Dungeons**, and click **Go** on a dungeon
-card. It works from anywhere.
+card. **Your Party** opens: click **Start!** to go. It works from
+anywhere.
+
+- **Play with friends.** Up to four keepers on the same server go in
+  together. On **Your Party**, click **Invite friends**; a friend who was
+  invited sees one invitation at a time with **Join** on their own Your
+  Party page (and "Name · Join" at the top left of their screen). Any of
+  you clicks **Start!** and the whole party goes in. Each of you needs a
+  different kind of weapon: two melee weapons (or two of any kind) and
+  the game says "Two of you picked melee weapons! Pick different kinds."
+  Nobody joins a dungeon that has started. **Leave party** takes you out.
+- More friends, more enemies: rooms bring out more foes for a bigger
+  party, except the Elemental's arena, and every foe has more health, set
+  when you start. The Elemental's Garden grows stronger with friends than
+  the other dungeons do. Loot and XP are each keeper's own.
+- If a friend goes home, the rest of you choose: **Keep going** or
+  **Leave**.
 
 - **Flooded Root Cellar** (best for levels 1–3), **Overgrown Glasshouse**
   (3–6) and **Hollow Under the Old Tree** (6–9). A run can differ from
@@ -485,8 +501,13 @@ card. It works from anywhere.
   dungeon.
 - Every enemy gives XP and loot. Walk up to a chest to open it. Chests
   you did not reach open when you clear the dungeon, so you miss nothing.
-- If you fall, you get up at the way into the room after a moment, and
-  lose nothing.
+- If you fall, you kneel: "Hang on! A friend can help you up!" A friend
+  who stands next to you for about 3 seconds helps you up (a sky-blue
+  ring fills over you). Alone, you have two hearth embers (one in the
+  Elemental's Garden), shown over your health: each gets you up by
+  itself, "Second wind!". If everyone is down with no second wind coming,
+  "So close! Try again?" shows: **Try again** starts that room again, and
+  **Leave** takes you home. Your loot is safe: you never lose what you got.
 - **Dungeon clear!** shows what you got: XP, Ember Essence, materials and
   gear. **Again** starts the dungeon again; **Leave** takes you home.
 - To leave early, press Esc and choose **Leave the dungeon**. You go back

@@ -1587,8 +1587,9 @@ Built from issue #90. Code: `cmd/emberkeep/goals.go`, and the reader
   Spring dungeons (#324); the server keeps what each keeper has done
   (`Deeds`) and the pane shows it. Let them grow, Root and branch, Wrong
   tools, Alone in the garden and Brave and bold are done in the
-  Elemental's Garden or in any run alone (#325). Two is plenty waits for
-  parties (#326) and reads as a friendly preview, "Coming soon", never as
+  Elemental's Garden or in any run alone (#325), and Two is plenty by two
+  keepers left of a party of four (#326): every Spring challenge can be
+  done. "Coming soon" stays for a later tier's, a friendly preview, never
   a failure (no cross, not dimmed). What a challenge unlocks is not given
   yet.
 - Up and Down move; Left and Right change the tier; the pointer clicks a
@@ -1708,7 +1709,8 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   name (Body Strong, gold, with a small gold star once the keeper has
   cleared it), its line (Small) and "Best for levels 1–3" (Small Strong,
   `textDim`), with a Go button (Primary, play icon, 104 wide) at the
-  right. Go starts a run from anywhere ("Going to the dungeon" shows
+  right. Go opens "Your Party" for that dungeon (#326; see "Parties"),
+  whose Start! starts a run from anywhere ("Going to the dungeon" shows
   while it comes). The last card is the Elemental's Garden: locked, a
   lock icon, its name dim and "Clear each Spring dungeon once to open!";
   once each dungeon is cleared, a card with a gold edge: its name in
@@ -1729,8 +1731,8 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   chest!"; [flag] "Challenge done! Untouched garden" (gold); [star]
   "Dungeon clear!" (gold) as the last enemy falls. While a boss bar shows
   they sit 64 lower, under it.
-- **Going down** is as in Sparring: "Up you get!", and the keeper gets
-  up at the way into the room. #326 brings downed and revive.
+- **Going down** brings downed and revive (#326; see "Parties"), not
+  Sparring's getting up by itself.
 - **The clear screen, "Dungeon clear!":** scrim, a panel 520 wide, the
   title (40, gold) and the dungeon's name under it, then a row for each
   reward, icon first: [star] "+N XP", [essence] "+N Ember Essence", each
@@ -1758,6 +1760,78 @@ keepers, "stronger" and never "scaling", "wait" and never "cooldown".
   (see "The Elemental's Garden"); `-menu dungeons`
   (or `dungeons-open`, with each dungeon cleared) shows the Guide's page,
   and `-dungeon … -menu leave-dungeon` the question.
+
+### Parties
+
+Built from #326 with HearthKeeper's copy. Code:
+`cmd/emberkeep/party.go`; the server's side is "Parties" in
+[architecture.md](architecture.md). The server decides who is in a party,
+whether a run may start, who is down and who is helped up (`Party`,
+`Revive`, `Downed`, `Up`, `DungeonNote`, `DungeonState`); the game shows
+it. Copy rules as the dungeons': "friends", never "allies"; "stronger"
+or "more", never "scaling" or "difficulty"; "fell" in words of our own,
+never "wipe".
+
+- **"Your Party"** on the Guide's Dungeons page, opened by a card's Go:
+  "Your Party" (Heading, gold) with the dungeon's name at the right
+  (Body Strong, `textDim`); [one keeper icon for each in the party]
+  "More friends, more enemies!" (Small Strong); four places, two by two,
+  each 56 tall: a member card (`panelRaised`) with a keeper picture in a
+  well, the name (Body Strong, cream; "(you)" after the keeper's own),
+  and [weapon icon, gold] "Bow · Ranged" (Small Strong, `textDim`); a
+  free place is an empty well, the first one "Waiting for friends..."
+  while an invitation is out. A friend's party that invited the keeper
+  shows its first keeper's card with Join (Primary). Under them the
+  server's word, if any: [the two weapon icons] "Two of you picked melee
+  weapons! Pick different kinds." (the two cards get a gold edge), or
+  "This adventure already started!"; then "Weapons stay the same inside
+  a dungeon." (Small, `textDim`), or for a keeper alone at the Elemental's
+  Garden "Brave solo keepers can try this too!". "Leave party" (text
+  button) at its right while in a party. At the foot: Back (Quiet),
+  [friends] "Invite friends" (Quiet; it invites every keeper on the
+  server not in the party or invited yet, and cannot be used when there
+  is none or the party is full) and [play] "Start!" (Primary). Start!
+  asks the server; the party goes in together. It fits a 1024 by 600
+  window.
+- **The HUD** at the top left: a row for each friend in the party
+  (`panel` at 80%, 220 wide): their weapon icon (gold), name (Body
+  Strong, cream; `textDim` while down), a health bar 150 wide in green,
+  and while they are down their revive ring at the right. Outside a run
+  a friend's party that invited the keeper shows "Name · Join" with a
+  gold edge. A keeper alone in a dungeon has [hearth ember] "×2" over
+  their health: the second winds left, icon and count, no words.
+- **Down** in a dungeon: no scrim. "Hang on! A friend can help you up!"
+  (Title, Display, cream, in the "Up you get!" box) with a kneeling
+  keeper and, while a friend helps, the sky-blue `#58C4FF` revive ring
+  filling round it. Alone, with a second wind coming: [hearth ember]
+  "Hang on!", then the banner [hearth ember] "Second wind!" (gold) as
+  they get up and the count drops. Helped up by a friend: "Up you get!",
+  as in Sparring.
+- **Over a friend who is down:** the cream heart and their name, as in
+  Sparring, inside the sky-blue revive ring, which fills as someone stands
+  by (about 3 s), and "Help up!" (Small Strong, sky blue) under it.
+  Sky blue is the keepers' healing colour; orange and red stay the
+  enemies'.
+- **"Keep going?"** when a friend goes home during a run: scrim, a panel
+  480 wide, "Bo went home." (Heading Strong), "Keep going?" (title,
+  gold), [play] "Keep going" (Primary; Enter) and [home] "Leave"
+  (Quiet).
+- **"Try again?"** when everyone is down with no second wind left: scrim,
+  a panel 560 wide, "So close! Try again?" (in the Elemental's Garden "The
+  garden was too strong this time. Try again?"; Title, Display, gold,
+  wrapped), [backpack, gold] "Your loot is safe!" (Heading Strong), then
+  [loop] "Try again" (Primary; Enter) and [home] "Leave" (Quiet). Try
+  again brings the party back at the way into that room, whole, with the
+  banner [loop] "Back to the last room you cleared!" (not in the boss's
+  arena, where the boss starts again). The server takes the keepers home
+  after 120 s.
+- **Pictures:** `-menu party` (three keepers and a friend invited),
+  `party-family` (two melee weapons refused) and `party-invited` (a
+  friend's party asking to join); `-dungeon glasshouse -dungeon-screen
+  party|hangon|windwait|wind|revive|up|fell|home|back`, and `-dungeon
+  elementals_garden -dungeon-screen fell` for the garden's words.
+- **Not built:** a list of the keepers on the server to invite one by
+  one ("Invite friends" asks them all); a sound for being helped up.
 
 ### The Elemental's Garden
 
@@ -1790,7 +1864,8 @@ evil, and it is "calmed", never killed.
   mini-bosses `-dungeon root_cellar -arena -dungeon-screen lob`,
   `glasshouse … ring`, `old_tree_hollow … rootsweep`.
 - **Not built:** sounds; the boss's own death clip (it fades as other
-  creatures do); a party's stronger boss is the server's (#326).
+  creatures do). A party's stronger boss is the server's (#326): its bar
+  shows the same.
 
 ### Codex
 
@@ -2216,7 +2291,8 @@ Not chosen: see "Open decisions".
 | Creature cues | Spawn cue, attack poses and travel, the open cue's stars, the defeat shrink. See "Creature cues" | `cmd/emberkeep/creatures.go`, `cmd/internal/figure/stars.go` |
 | HUD | In fighting mode: the player's health at the bottom left of the fighting bar, and on the land the small map at the top right (in build mode too). During a Sparring run, the wave dots and clean-dodge counter. In build mode the build bar and, on the land, the small map. See "HUD" | `cmd/emberkeep/hud.go`, `sparring.go`, `smallmap.go`, `cmd/internal/smallmap` |
 | Sparring | The ring, "Tab Spar", "Ready to spar?", the teaching card, wave banners, "Up you get!", a friend's mark, the end screen and "Leave sparring". See "Sparring" | `cmd/emberkeep/sparscreens.go` |
-| Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, "Up you get!", the clear screen with Again and Leave, "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
+| Dungeons | The Guide's Dungeons page with a card and Go for each Spring dungeon and the Elemental's Garden (locked until each is cleared), the run's banners, the clear screen with Again and Leave, "Leave the dungeon?", and the props in the world (#324). See "Dungeons" | `cmd/emberkeep/dungeons.go` |
+| Parties | "Your Party" with Invite friends, Join and Start!, the friends' names and health on the HUD, the hearth embers, "Hang on!", the revive ring, "Second wind!", "Keep going?" and "Try again?" (#326). See "Parties" | `cmd/emberkeep/party.go` |
 | The Elemental's Garden | The boss bar, the boss's banners, its weak spot and mending, lobbed seeds, the Spring Ember, Upgrade Hearth's question, Season 1 complete and the lit hearth (#325). See "The Elemental's Garden" | `cmd/emberkeep/garden.go` |
 | Debug text | Lines of plain white text, top left: help, status, tools. Hidden until F3 | `cmd/emberkeep/main.go` |
 | The UI kit | Tokens, three fonts, panel (with the nine-slice frame), button, slot, field, tag, key cap, bar, tooltip, menu row, icons for the menu, keyboard focus, UI scale 100% to 300% from the window size. `bin/uisheet` shows every part ([picture](images/ui-kit.png)) | `cmd/internal/ui`, `cmd/uisheet` |

@@ -1,7 +1,7 @@
 {
   "$schema_version": 1,
   "tier": {"id": "spring", "name": "Spring tier", "order": 1},
-  "note": "Written for players 6 and up (content decisions on #90). Two is plenty waits for parties (#326) and shows as coming soon; the others can be done (#324, #325).",
+  "note": "Written for players 6 and up (content decisions on #90). Every one can be done (#324, #325; Two is plenty with parties, #326).",
   "challenges": [
     {"id": "let_them_grow", "name": "Let them grow", "body": "Beat the nature elemental without breaking any of its seedlings.", "unlocks": "A statue of the elemental"},
     {"id": "root_and_branch", "name": "Root and branch", "body": "Break every seedling first, then beat the elemental.", "unlocks": "The statue in gold"},

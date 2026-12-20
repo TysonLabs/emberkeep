@@ -242,6 +242,7 @@ func (s *Server) Tick(dt float64) {
 	// The creatures move and attack after the blows of this tick, so a
 	// creature a blow defeated does nothing more.
 	s.think()
+	s.tellParties()
 	s.tellCarving(s.carving.Tick(s.now))
 }
 

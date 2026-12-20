@@ -50,6 +50,8 @@ type bossFight struct {
 	toldWeak, toldMend bool
 	seedlings          []*thing
 	grown, broken      int
+	// aimed is when it last aimed an attack at each keeper (#326).
+	aimed map[*player]float64
 }
 
 // endOf gives the tier's end dungeon, with its boss's numbers.
@@ -62,7 +64,7 @@ func (s *Server) spawnBoss(r *run, at float64) {
 	dv := r.delve
 	e := s.endOf()
 	place := dv.lay.Rooms[dv.room]
-	party := e.Party(len(r.players))
+	party := e.Party(dv.size) // the party at the start (#326)
 	health := max(1, int(math.Round(float64(e.Boss.Health)*party)))
 	s.lastID++
 	bf := &bossFight{e: e}
@@ -106,7 +108,7 @@ func tellMiniBoss(t *thing) {
 
 // bossThink is the end boss's turn: its phase follows its health, its
 // mending goes on, and when its last attack's pause is over it starts the
-// next of its phase's patterns on the nearest keeper.
+// next of its phase's patterns, aiming targeted ones round the party.
 func (s *Server) bossThink(t *thing) {
 	b, bf, r := t.brain, t.brain.boss, t.run
 	s.nextPhase(bf)
@@ -114,15 +116,14 @@ func (s *Server) bossThink(t *thing) {
 	if b.attack != nil || s.now < b.ready || s.now < bf.mend[1] || s.now < r.calm {
 		return
 	}
-	s.look(t)
-	p := b.target
-	if p == nil {
-		return
-	}
 	pats := bf.e.Boss.Attacks
 	switch bf.phase {
 	case proto.PhaseRoots:
 		if bf.turn%2 == 0 {
+			p := s.bossAim(t) // targeted attacks go round the party (#326)
+			if p == nil {
+				return
+			}
 			s.rootSweep(t, pats[dungeon.PatternSweep], p)
 		} else {
 			s.rootSlam(t, pats[dungeon.PatternSlam])
@@ -131,12 +132,20 @@ func (s *Server) bossThink(t *thing) {
 		if bf.turn%3 == 2 {
 			s.bloomBlast(t, pats[dungeon.PatternBlast])
 		} else {
+			p := s.bossAim(t)
+			if p == nil {
+				return
+			}
 			s.thornWalls(t, pats[dungeon.PatternWalls], p)
 		}
 	default:
 		if bf.turn%3 == 1 && t.health < t.most {
 			s.blossomMending(t)
 		} else {
+			p := s.bossAim(t)
+			if p == nil {
+				return
+			}
 			s.fallingPetals(t, pats[dungeon.PatternPetals], p)
 		}
 	}

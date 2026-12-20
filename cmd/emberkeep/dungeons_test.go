@@ -264,9 +264,10 @@ func TestChallengesShowWhatTheKeeperHasDone(t *testing.T) {
 	if glass == nil || elemental == nil || party == nil {
 		t.Fatal("the challenges are not in the tier")
 	}
-	// The Elemental's Garden's can be done (#325); the party's waits.
-	if !playable(elemental) || playable(party) {
-		t.Error("the garden's challenges are not open, or the party's is")
+	// The Elemental's Garden's can be done (#325), and the party's (#326):
+	// every Spring challenge.
+	if !playable(elemental) || !playable(party) {
+		t.Error("the garden's or the party's challenges are not open")
 	}
 	if g.done(glass) || !playable(glass) {
 		t.Fatal("a challenge was done before it was")

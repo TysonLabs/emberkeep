@@ -39,7 +39,8 @@ import (
 // Mended; and each keeper's gear (#323): Gear, Found, Equip, Craft,
 // UpgradePiece, Forge, BreakDown and Gild; and dungeon runs (#324): the
 // Dungeon world, DungeonAct, DungeonState, DungeonNote, DungeonHaul, Deeds
-// and Prop.
+// and Prop; and parties (#326): PartyAct, Party, Revive, and Winds, Who and
+// Name on DungeonState and DungeonNote.
 const Version = 12
 
 const (
@@ -766,7 +767,8 @@ type PlayerHurt struct {
 }
 
 // Downed says that a player's health is gone. The player kneels where they
-// are, cannot move, strike or be hurt, and gets up at UpAt.
+// are, cannot move, strike or be hurt, and gets up at UpAt. In a dungeon
+// run (#326) UpAt is 0 when only a friend can help them up (Revive).
 type Downed struct {
 	Who      int
 	At, UpAt float64 // in server seconds
@@ -1011,15 +1013,16 @@ func (Hurt) event()          {}
 
 // The acts of DungeonAct.
 const (
-	// DungeonGo starts a run of the solo dungeon ID for the asker, from
-	// anywhere but a Sparring run or another dungeon. The keeper comes
-	// back to where they left the land.
+	// DungeonGo starts a run of the dungeon ID for the asker and their
+	// party (#326), from anywhere but a Sparring run or another dungeon.
+	// Each keeper comes back to where they left the land.
 	DungeonGo = 1
 	// DungeonLeave takes the asker out of their run, home: early, or from
 	// the clear screen. A run with nobody left ends.
 	DungeonLeave = 2
 	// DungeonAgain starts a new run of the same dungeon from the clear
-	// screen, for the keepers still on it.
+	// screen, for the keepers still on it. From DungeonFell it is "Try
+	// again" (#326): the room the party fell in starts again.
 	DungeonAgain = 3
 )
 
@@ -1051,6 +1054,11 @@ const (
 	// the keepers still on it go home, unless they pick Again or Leave
 	// first.
 	DungeonClear = 5
+	// DungeonFell: every keeper in the run is down, with no second wind
+	// left (#326): "Try again?" from From, with Try again (DungeonAgain)
+	// and Leave. It closes at Until, and the keepers go home. Room is the
+	// room they fell in.
+	DungeonFell = 6
 )
 
 // DungeonState says where a keeper's run is. The server sends it to the
@@ -1063,6 +1071,9 @@ type DungeonState struct {
 	// dungeon has.
 	Room, Rooms int
 	From, Until float64
+	// Winds are the second winds a keeper alone has left in the run, of
+	// WindsMost at its start (#326); both 0 for a party.
+	Winds, WindsMost int
 }
 
 // The notes of a run, in DungeonNote: a banner each.
@@ -1084,6 +1095,22 @@ const (
 	NoteMend    = 9  // it heals, the first time: "It's healing!"
 	NoteCalmed  = 10 // it is beaten: "Nature Elemental calmed!"
 	NoteEmber   = 11 // the keeper got the Spring Ember: "You got the Spring Ember!"
+	// The party's (#326). NoteFamily: the run did not start, as keepers
+	// Who[0] and Who[1] of the party hold weapons of one family: "Two of
+	// you picked melee weapons! Pick different kinds." It comes outside
+	// a run too, as NoteStarted does: the party the keeper would join, or
+	// would start a dungeon with, is in a run: "This adventure already
+	// started!".
+	NoteFamily  = 12
+	NoteStarted = 13
+	// NoteHome: keeper Who[0], Name, left the run: "Name went home." with
+	// "Keep going?".
+	NoteHome = 14
+	// NoteWind: the keeper got up by a second wind: "Second wind!".
+	NoteWind = 15
+	// NoteBack: the run tries again from the way into the room the party
+	// fell in: "Back to the last room you cleared!".
+	NoteBack = 16
 )
 
 // The end boss's phases, in Boss.
@@ -1118,6 +1145,8 @@ type DungeonNote struct {
 	First     bool
 	Challenge string // NoteChallenge's challenge ID
 	At        float64
+	Who       [2]int // NoteFamily's two keepers; NoteHome's one
+	Name      string // NoteHome's keeper's name
 }
 
 // DungeonHaul tells a keeper what the run gave them, for the clear
@@ -1144,6 +1173,58 @@ type Prop struct {
 	State    int
 }
 
+// Parties (#326). A party is one to four keepers on the server who start
+// a dungeon run together. A keeper is in a party of their own until they
+// join another. Members invite other keepers here; an invited keeper may
+// join, unless the party is in a run (NoteStarted). The party stays
+// together between runs, and a keeper leaves it with PartyLeave or by
+// leaving the server.
+
+// The acts of PartyAct.
+const (
+	PartyInvite = 1 // invite keeper Who into the asker's party
+	PartyJoin   = 2 // join the party of keeper Who, who invited the asker
+	PartyLeave  = 3 // leave the asker's party
+)
+
+// PartyAct asks to invite, join or leave. The server ignores one it may
+// not do.
+type PartyAct struct {
+	Act int
+	Who int
+}
+
+// PartyKeeper is a keeper as the party screen shows them.
+type PartyKeeper struct {
+	Who     int
+	Name    string
+	Weapon  progress.Family
+	Invited bool // in Keepers: the asker's party has invited them
+}
+
+// MaxKeepers is the most keepers a Party lists in each of its lists.
+const MaxKeepers = 64
+
+// Party tells a keeper their party (Members, them among them, in the
+// order they joined), the keepers whose party invited them (Invites), and
+// every other keeper here (Keepers), each with their weapon. It is sent
+// when any of that changes.
+type Party struct {
+	Members, Invites, Keepers []PartyKeeper
+}
+
+// Revive tells the keepers in a dungeon run how far a downed keeper is
+// helped up (#326): Share of the way at At, rising by Rate a second while
+// a friend stands by (0 while nobody does). At 1 they are up.
+type Revive struct {
+	Who         int
+	Share, Rate float64
+	At          float64
+}
+
+func (PartyAct) request()      {}
+func (Party) event()           {}
+func (Revive) event()          {}
 func (UpgradeHearth) request() {}
 func (Boss) event()            {}
 func (DungeonState) event()    {}

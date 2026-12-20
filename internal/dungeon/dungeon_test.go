@@ -105,6 +105,10 @@ func pattern(f map[string]any, name string) map[string]any {
 	return end(f)["boss"].(map[string]any)["attacks"].(map[string]any)[name].(map[string]any)
 }
 
+func party(f map[string]any) map[string]any { return f["party"].(map[string]any) }
+
+func revive(f map[string]any) map[string]any { return party(f)["revive"].(map[string]any) }
+
 func room(f map[string]any, i int) map[string]any {
 	return first(f)["rooms"].([]any)[i].(map[string]any)
 }
@@ -160,7 +164,18 @@ func TestABadFileIsRefused(t *testing.T) {
 		"one keeper made stronger": func(f map[string]any) {
 			end(f)["party_health"] = []any{1.2, 1.6, 2.2, 2.8}
 		},
-		"an enemy with no numbers": func(f map[string]any) { delete(f["enemies"].(map[string]any), MireNewt) },
+		// #326: a party makes a run harder, a solo dungeon less than the
+		// end, and the revive numbers keep their ranges.
+		"a solo dungeon harder than the end": func(f map[string]any) { party(f)["solo_health"] = []any{1, 1.7, 2.2, 2.8} },
+		"a solo dungeon as hard as the end":  func(f map[string]any) { party(f)["solo_health"] = []any{1, 1.6, 1.6, 1.9} },
+		"a party of one made stronger":       func(f map[string]any) { party(f)["solo_health"] = []any{1.2, 1.3, 1.6, 1.9} },
+		"fewer foes for more keepers":        func(f map[string]any) { party(f)["end_foes"] = []any{0, 2, 1, 3} },
+		"more foes in a solo dungeon":        func(f map[string]any) { party(f)["solo_foes"] = []any{0, 2, 2, 2} },
+		"a revive with no time":              func(f map[string]any) { revive(f)["seconds"] = 0 },
+		"a revive with no health":            func(f map[string]any) { revive(f)["health"] = 0 },
+		"too many second winds":              func(f map[string]any) { revive(f)["second_winds"] = 9 },
+		"no party":                           func(f map[string]any) { delete(f, "party") },
+		"an enemy with no numbers":           func(f map[string]any) { delete(f["enemies"].(map[string]any), MireNewt) },
 		"numbers for no enemy": func(f map[string]any) {
 			f["enemies"].(map[string]any)["dragon"] = f["enemies"].(map[string]any)[Sproutling]
 		},
@@ -449,5 +464,34 @@ func TestTheGardenHasItsArena(t *testing.T) {
 		if len(p.Grows) != 0 {
 			t.Error("seedlings outside the arena")
 		}
+	}
+}
+
+// The party's numbers (#326): a solo dungeon rises less than the end, one
+// keeper meets the file's dungeons, and second winds are for a keeper
+// alone.
+func TestAPartyMakesARunHarderTheEndMore(t *testing.T) {
+	tier := Built()
+	solo, end := tier.Dungeons[0], &tier.End.Dungeon
+	if tier.Health(solo, 1) != 1 || tier.Health(end, 1) != 1 || tier.MoreFoes(solo, 1) != 0 || tier.MoreFoes(end, 1) != 0 {
+		t.Fatalf("one keeper: health %v and %v, more foes %d and %d; want as the file has it",
+			tier.Health(solo, 1), tier.Health(end, 1), tier.MoreFoes(solo, 1), tier.MoreFoes(end, 1))
+	}
+	for n := 2; n <= MaxParty; n++ {
+		if !(tier.Health(solo, n) > tier.Health(solo, n-1)-1e-9) || !(tier.Health(solo, n) < tier.Health(end, n)) {
+			t.Errorf("%d keepers: solo health %v, end %v; want rising, the solo dungeons less", n, tier.Health(solo, n), tier.Health(end, n))
+		}
+		if tier.MoreFoes(solo, n) > tier.MoreFoes(end, n) || tier.MoreFoes(end, n) < 1 {
+			t.Errorf("%d keepers: more foes %d solo, %d end", n, tier.MoreFoes(solo, n), tier.MoreFoes(end, n))
+		}
+		if tier.SecondWinds(solo, n) != 0 || tier.SecondWinds(end, n) != 0 {
+			t.Errorf("%d keepers have second winds", n)
+		}
+	}
+	if tier.Health(solo, 9) != tier.Health(solo, MaxParty) {
+		t.Error("more than four keepers are not four")
+	}
+	if tier.SecondWinds(solo, 1) != 2 || tier.SecondWinds(end, 1) != 1 {
+		t.Errorf("second winds alone: %d solo, %d end; want 2 and 1 (#326 design default)", tier.SecondWinds(solo, 1), tier.SecondWinds(end, 1))
 	}
 }

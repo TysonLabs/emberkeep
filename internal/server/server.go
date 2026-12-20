@@ -114,6 +114,15 @@ type player struct {
 	down, settling bool
 	downAt, upAt   float64
 	safeUntil      float64
+	// In a dungeon run (#326): how far a friend has helped them up, from
+	// 0 to 1, whether a friend stands by now, and whether they get up by
+	// a second wind.
+	revive float64
+	helped bool
+	wind   bool
+
+	// party is their party (party.go, #326), or nil for none.
+	party *party
 }
 
 // onLand gives where a player stands on the land, or stood when they left
@@ -176,6 +185,9 @@ type Server struct {
 	// openEnd and skipTo are Config's.
 	openEnd bool
 	skipTo  int
+	// partyNews: a party, an invitation, a keeper here or a weapon
+	// changed, and the keepers here are told (party.go, #326).
+	partyNews bool
 }
 
 // Errors that Join gives.
@@ -314,6 +326,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.out = append(p.out, proto.Deeds{Deeds: p.deeds})
 	p.out = append(p.out, p.vitals())
 	s.meet(p)
+	s.partyNews = true
 	return p.number, nil
 }
 
@@ -338,6 +351,8 @@ func (s *Server) Leave(who int) {
 	s.dropOwn(p)
 	s.leaveRun(p)    // after p.here: they are told nothing more
 	s.quitDungeon(p) // and a dungeon run goes on without them, or ends
+	s.leaveParty(p)  // #326
+	s.forgetInvites(p)
 	s.tell(p, proto.Gone{Who: who})
 	// A player always comes back on the land, where they stood on it.
 	was := p.in
@@ -356,6 +371,7 @@ func (s *Server) Events(who int) []proto.Event {
 	if p == nil {
 		return nil
 	}
+	s.tellParties()
 	out := p.out
 	p.out = nil
 	return out
@@ -420,6 +436,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.DungeonAct:
 		s.dungeonRequest(p, r)
+		return 0
+	case proto.PartyAct:
+		s.partyRequest(p, r)
 		return 0
 	case proto.UpgradeHearth:
 		s.upgradeHearth(p)

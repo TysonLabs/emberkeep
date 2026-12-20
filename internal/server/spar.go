@@ -305,6 +305,7 @@ func (p *player) resetVitals() {
 	p.health, p.down, p.settling, p.dodges = p.most(), false, false, 0
 	p.prev = p.pos
 	p.downAt, p.upAt, p.safeUntil = 0, 0, 0
+	p.revive, p.helped, p.wind = 0, false, false
 }
 
 func (p *player) vitals() proto.Vitals {
@@ -481,10 +482,11 @@ func (s *Server) sparTick() {
 
 // rise stands up the players of a run whose time down is over, and stops
 // waiting for those who got up to say where they are once their safe
-// time is over.
+// time is over. A keeper in a dungeon who waits for a friend has no time
+// (upAt 0, #326).
 func (s *Server) rise(r *run) {
 	for _, p := range r.players {
-		if p.down && p.upAt <= s.now {
+		if p.down && p.upAt > 0 && p.upAt <= s.now {
 			s.getUp(p)
 		}
 		if p.settling && s.now >= p.safeUntil {
@@ -526,6 +528,10 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 // the creatures wait calmTime after that.
 func (s *Server) knockDown(p *player, at float64) {
 	r := s.runOf(p)
+	if r.delve != nil {
+		s.delveDown(r, p, at) // downed and revive (#326)
+		return
+	}
 	p.down, p.downAt, p.upAt = true, at, at+downTime
 	s.dropBlows(p)
 	s.tellIn(r.in, nil, proto.Downed{Who: p.number, At: at, UpAt: p.upAt})
@@ -552,29 +558,27 @@ func (s *Server) allDown(r *run) {
 }
 
 // getUp stands a downed player up on the edge of the ring, at the point of
-// it nearest to where they fell, facing the middle; in a dungeon, at the
-// way into the room whose foes are out (#324). The server moves them;
-// their game moves its own body when it hears Up.
+// it nearest to where they fell, facing the middle; in a dungeon, where
+// they knelt (delveUp, #326). The server moves them; their game moves its
+// own body when it hears Up.
 func (s *Server) getUp(p *player) {
-	in := proto.Grounds
 	if r := s.runOf(p); r != nil && r.delve != nil {
-		in = r.in
-		p.pos, p.yaw = r.delve.lay.Rooms[r.delve.room].Entry, r.delve.lay.StartYaw
-	} else {
-		dx, dz := p.pos[0]-proto.SparX, p.pos[2]-proto.SparZ
-		d := math.Hypot(dx, dz)
-		if d < 1e-9 {
-			// Fallen in the very middle: up on the side players arrive from.
-			dx, dz, d = 0, -1, 1
-		}
-		p.pos = [3]float64{proto.SparX + dx/d*sparRing, groundsFloor, proto.SparZ + dz/d*sparRing}
-		p.yaw = math.Atan2(-dz, -dx) // towards the middle, and the creatures (design, #177)
+		s.delveUp(r, p)
+		return
 	}
+	dx, dz := p.pos[0]-proto.SparX, p.pos[2]-proto.SparZ
+	d := math.Hypot(dx, dz)
+	if d < 1e-9 {
+		// Fallen in the very middle: up on the side players arrive from.
+		dx, dz, d = 0, -1, 1
+	}
+	p.pos = [3]float64{proto.SparX + dx/d*sparRing, groundsFloor, proto.SparZ + dz/d*sparRing}
+	p.yaw = math.Atan2(-dz, -dx) // towards the middle, and the creatures (design, #177)
 	p.prev = p.pos
 	p.down, p.health = false, upHealth
 	p.safeUntil = p.upAt + safeTime
 	p.settling = true
-	s.tellIn(in, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
+	s.tellIn(proto.Grounds, nil, proto.Up{Who: p.number, Pos: p.pos, Yaw: p.yaw, Health: p.health, SafeUntil: p.safeUntil})
 }
 
 // heed says whether the server takes a player's Moved. A player who is

@@ -102,7 +102,7 @@ func playingWhere(join string) where {
 // Sparring screen or the Build Library. The player's body stays while one
 // is.
 func (g *game) inMenu() bool {
-	return g.at.menu || g.menu.open || g.sparUI.open() || g.library.open || g.clearing()
+	return g.at.menu || g.menu.open || g.sparUI.open() || g.library.open || g.dungeonModal()
 }
 
 // aimedSkill says a skill is aimed in fighting mode.

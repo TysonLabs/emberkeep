@@ -191,7 +191,8 @@ func TestGoingToTheGroundsAndBack(t *testing.T) {
 	// Bob leaves the server from the grounds, and comes back on the land.
 	left := s.players[bob.who-1].left
 	s.Leave(bob.who)
-	if got := s.Events(ann.who); len(got) != 0 {
+	// She hears only that Bob is no longer here to invite (#326).
+	if got := withoutParty(s.Events(ann.who)); len(got) != 0 {
 		t.Errorf("Ann on the land heard of Bob leaving the grounds: %v", got)
 	}
 	again, err := s.Join(hello("Bob"))
