@@ -701,7 +701,7 @@ centred on the screen.
   more, and Tab opens the Game Guide again.
 - `-screenshot … -grounds -spar-screen NAME` takes a picture of a screen,
   driven by the same events the server sends: `ready`, `ready-later`,
-  `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `up`, `friend`,
+  `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `hurt`, `up`, `friend`,
   `end1`, `end2` or `end3`. `-spar-at SECONDS` takes it that long after
   the event, to check a motion. It sets `-fight`.
 - **Not built:** a drawn downed pose, and hover growing to 1.04 (hover
@@ -1205,9 +1205,16 @@ gold kept for critical blows.
   was. The trail holds 600 ms, then eases out over 250 ms. A blow while
   it holds keeps it at the health before the first blow. A blow while it
   eases out keeps it where it is drawn, so the trail never grows back.
-- **Not built:** critical blows (gold, 44 px), harm the player takes
-  (`danger`) and healing (`+n`, `good`). Nothing in the game makes them
-  yet.
+- **Harm the player takes** (#168 item 2) shows as `-n` in `danger`
+  (#EB7365), 28 px with the same outline and shadow, over the middle of
+  the player's own health bar beside the fighting bar. It moves as a
+  blow's harm does (pops in, rises 48 px, fades, 900 ms), and hits close
+  together stand 24 px apart. Its place and colour tell it from the harm
+  of the player's own blows, which shows over the target. A hit heard
+  late starts as far on as it would be. `-spar-screen hurt` takes its
+  picture.
+- **Not built:** critical blows (gold, 44 px) and healing (`+n`, `good`).
+  Nothing in the game makes them yet.
 
 ### Character pane
 

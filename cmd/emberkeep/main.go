@@ -877,7 +877,7 @@ func (g *game) animate(dt float64) {
 	g.saidFor = math.Max(0, g.saidFor-dt)
 	g.offer.left = math.Max(0, g.offer.left-dt)
 	g.ageThings(dt)
-	g.vitals.loss.pass(dt)
+	g.vitals.pass(dt)
 	if !g.busy() && g.atHearth() {
 		g.meet(codex.EnterPlace, "hearth") // walking up to it is enough
 	}

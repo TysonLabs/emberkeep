@@ -68,7 +68,7 @@ and your hexagon, and cross ponds on plank bridges.
 | `-ui-size small`, `auto`, `large` or `extra_large` | With `-screenshot`: the UI size the picture is drawn at, as in Settings |
 | `-slam` | With `-screenshot -fight`: use the shield slam just before the picture, so its debris, dust and ground flash show |
 | `-sparring` | With `-screenshot -fight`: show the Sparring HUD with sample values (wave 2 of 3, 3 clean dodges) and no mode pill |
-| `-spar-screen NAME` | With `-screenshot -grounds`: show a Sparring screen as the server's events would: `ready`, `ready-later`, `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `up`, `friend`, `end1`, `end2` or `end3`. `-spar-at SECONDS` takes the picture that long after the event |
+| `-spar-screen NAME` | With `-screenshot -grounds`: show a Sparring screen as the server's events would: `ready`, `ready-later`, `teach`, `wave1` to `wave4`, `clear`, `won`, `dodge`, `hurt`, `up`, `friend`, `end1`, `end2` or `end3`. `-spar-at SECONDS` takes the picture that long after the event |
 | `-hits` | With `-screenshot -grounds`: land blows on the dummy just before the picture, to check how a hit looks |
 | `-players N` | In a world of your own: place `N` players' hexagons, from 1 to 18 (default 1) |
 | `-join ADDRESS` | Play on a server: its address, as `192.168.1.20` or `name:port`. Without it you play in a world of your own |

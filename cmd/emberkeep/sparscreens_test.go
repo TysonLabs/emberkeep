@@ -744,6 +744,10 @@ func TestTheSparScreenPicturesComeFromEvents(t *testing.T) {
 			if want := int(name[3] - '0'); g.sparUI.modal != modalEnd || g.spar.result.embers != want {
 				t.Errorf("%s: modal %d, %+v", name, g.sparUI.modal, g.spar.result)
 			}
+		case "hurt":
+			if len(g.vitals.marks) != 2 || g.vitals.health != 80 {
+				t.Errorf("%s: %d harm marks, health %d; want 2 and 80", name, len(g.vitals.marks), g.vitals.health)
+			}
 		case "up":
 			if !g.downed() {
 				t.Errorf("%s: not down", name)

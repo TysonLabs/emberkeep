@@ -206,3 +206,43 @@ func TestASlamWithNoGroundStartsNoLightAtTheWorldOrigin(t *testing.T) {
 		t.Errorf("a slam with no ground started %d lights", g.glows.Count())
 	}
 }
+
+// TestTheHarmThePlayerTakesShows checks #168 item 2: a creature's hit on
+// this player shows its harm over the health bar, in danger red, for
+// markTime; a hit on another player, or one with no harm, shows nothing.
+func TestTheHarmThePlayerTakesShows(t *testing.T) {
+	g := fighter()
+	g.vitals = vitals{health: 100, most: 100}
+	g.sparHurt(proto.PlayerHurt{Who: me + 1, By: 7, Harm: 12, Health: 88, At: 1})
+	g.sparHurt(proto.PlayerHurt{Who: me, By: 7, Harm: 0, Health: 100, At: 1})
+	if len(g.vitals.marks) != 0 {
+		t.Fatalf("a hit on another player, or with no harm, showed %d marks", len(g.vitals.marks))
+	}
+	g.sparHurt(proto.PlayerHurt{Who: me, By: 7, Harm: 12, Health: 88, At: g.sclock.server(g.now())})
+	if len(g.vitals.marks) != 1 || g.vitals.marks[0].harm != 12 {
+		t.Fatalf("this player's hit showed %+v", g.vitals.marks)
+	}
+
+	var v vitals
+	v.takeHarm(8, 0)
+	v.takeHarm(5, 0)
+	if len(v.marks) != 2 || v.marks[0].side == v.marks[1].side {
+		t.Errorf("two hits close together do not stand apart: %+v", v.marks)
+	}
+	v.takeHarm(3, markTime) // heard after its time: never shown
+	if len(v.marks) != 2 {
+		t.Error("a hit heard after its time was shown")
+	}
+	v.takeHarm(4, 0.5)
+	if m := v.marks[2]; m.age != 0.5 {
+		t.Errorf("a hit heard 0.5 s late starts at %v s", m.age)
+	}
+	v.pass(markTime - 0.45)
+	if len(v.marks) != 2 {
+		t.Errorf("after %v s, %d marks show; want the two fresh ones", markTime-0.45, len(v.marks))
+	}
+	v.pass(0.5)
+	if len(v.marks) != 0 {
+		t.Errorf("after markTime the marks still show: %+v", v.marks)
+	}
+}

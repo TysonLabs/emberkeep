@@ -456,6 +456,7 @@ func (g *game) sparHurt(e proto.PlayerHurt) {
 	}
 	if e.Harm > 0 {
 		g.feel(impact.Creature) // the view shakes; the body does not hold
+		g.vitals.takeHarm(e.Harm, g.now()-at)
 	}
 	if g.spar != nil {
 		g.spar.streak = 0
@@ -1146,11 +1147,11 @@ var (
 var sparScreens = map[string]float64{
 	"ready": 1, "ready-later": 1, "teach": 1,
 	"wave1": 1, "wave2": 1, "wave3": 1, "wave4": 1, "clear": 1.4, "won": 1,
-	"dodge": 0.09, "up": 0.5, "friend": 0.5,
+	"dodge": 0.09, "hurt": 0.1, "up": 0.5, "friend": 0.5,
 	"end1": 2, "end2": 2, "end3": 2,
 }
 
-const sparScreenNames = "ready, ready-later, teach, wave1 to wave4, clear, won, dodge, up, friend, end1, end2 or end3"
+const sparScreenNames = "ready, ready-later, teach, wave1 to wave4, clear, won, dodge, hurt, up, friend, end1, end2 or end3"
 
 // showSpar puts the game in a Sparring screen as the server's events
 // would, then lets at seconds pass (a negative at: until it is settled).
@@ -1192,6 +1193,13 @@ func showSpar(g *game, name string, at float64) {
 		for n := 1; n <= niceEvery; n++ {
 			g.hear([]proto.Event{proto.Dodged{Who: me, ID: 7, Count: n, At: t0}})
 		}
+	case "hurt":
+		// Two hits close together: their harm stands apart (#168 item 2).
+		state(proto.SparFight, 2, 3)
+		g.hear([]proto.Event{proto.PlayerHurt{Who: me, By: 7, Harm: 12, Health: 88, At: t0}})
+		pass(0.45)
+		g.vitals.pass(0.45) // as animate does in play
+		g.hear([]proto.Event{proto.PlayerHurt{Who: me, By: 8, Harm: 8, Health: 80, At: t0 + 0.45}})
 	case "up":
 		state(proto.SparFight, 2, 3)
 		g.hear([]proto.Event{proto.PlayerHurt{Who: me, By: 7, Harm: 12, Health: 0, At: t0}, proto.Downed{Who: me, At: t0, UpAt: t0 + 3}})
