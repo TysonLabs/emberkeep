@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/atlas"
 	"github.com/TysonLabs/emberkeep/internal/build"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -78,15 +79,14 @@ func title(name string) string {
 	return strings.ToUpper(name[:1]) + name[1:]
 }
 
-// drawBuildBar draws the build bar: the mode, the keys that matter to it,
-// and a slot for each block with the chosen one marked. brush is the size
-// of the brush, or 0 while C is held for chipping. canFight is false where
-// there is no fighting mode (the workshop): its key is not shown (#296).
-// pages is the note for [ ]: the page of blueprints, or of blocks (the
-// first page) and My Blocks (#297).
-func (s *scene) drawBuildBar(items []barItem, chosen int, pages string, brush int, planning, canFight, undoCopy bool) {
+// drawBuildBar draws the build bar: the mode, the keys that matter to the
+// chosen slot, and the 8 slots with the chosen one marked (#311). brush is
+// the size of the brush, or 0 while C is held for chipping. planning is
+// that the chosen slot places a whole build. canFight is false where there
+// is no fighting mode (the workshop): its key is not shown (#296).
+func (s *scene) drawBuildBar(items []barItem, chosen int, brush int, planning, canFight, undoCopy, libraryOpen bool) {
 	k := s.hud
-	p := planBar(len(items), k.W(), k.H())
+	p := planBar(barCells, k.W(), k.H())
 
 	k.PlainPanel(p.panel)
 	// The first line: which mode this is, then what the brush is doing.
@@ -110,14 +110,10 @@ func (s *scene) drawBuildBar(items []barItem, chosen int, pages string, brush in
 		}
 		note("C", line)
 	} else if planning {
-		note("X", "blocks")
 		note("G", "turn")
 		note("Arrows", "move")
-		note("[ ]", pages)
 	} else {
 		note("R", "brush "+build.BrushName(brush))
-		note("X", "blueprints")
-		note("[ ]", pages)
 	}
 	if !canFight {
 		note("Ctrl+Z", "undo") // the workshop (#296)
@@ -126,20 +122,7 @@ func (s *scene) drawBuildBar(items []barItem, chosen int, pages string, brush in
 	}
 
 	for i, it := range items {
-		src := tileSource(it.block)
-		draw := func(box rl.Rectangle) {
-			if !it.empty {
-				rl.DrawTexturePro(s.atlas, src, box, rl.NewVector2(0, 0), 0, rl.White)
-			}
-		}
-		if it.shape != nil {
-			draw = s.thumbDraw(it.shape)
-		}
-		k.Slot(p.slots[i], ui.Slot{
-			Key:      fmt.Sprint(i + 1),
-			Selected: i == chosen,
-			Draw:     draw,
-		})
+		s.drawItem(p.slots[i], it, fmt.Sprint(i+1), i == chosen)
 		name, colour := fitText(k, it.name, ui.SlotSize+barGap-2), ui.TextDim
 		if i == chosen {
 			colour = ui.Gold
@@ -147,149 +130,206 @@ func (s *scene) drawBuildBar(items []barItem, chosen int, pages string, brush in
 		w := k.Measure(name, ui.Small, ui.Plain)
 		k.Label(p.slots[i].X+(ui.SlotSize-w)/2, p.names, name, ui.Small, ui.Plain, colour)
 	}
+	s.drawLibraryButton(p.slots[libraryCell], p.names, libraryOpen)
 }
 
-// barItem is a slot of the build bar: a block, or a blueprint shown by
-// the block it has most of.
+// drawItem draws a bar item in a slot's box, with a key in its corner (or
+// none), marked when chosen: the block's side, an own block's painted
+// side, or a blueprint's picture with its badge.
+func (s *scene) drawItem(r ui.Rect, it barItem, key string, chosen bool) {
+	src := tileSource(it.block)
+	draw := func(box rl.Rectangle) {
+		if !it.empty {
+			rl.DrawTexturePro(s.atlas, src, box, rl.NewVector2(0, 0), 0, rl.White)
+		}
+	}
+	if it.shape != nil {
+		draw = s.thumbDraw(it.shape)
+	}
+	s.hud.Slot(r, ui.Slot{Key: key, Selected: chosen, Draw: draw})
+	if it.plan {
+		s.drawPlanBadge(r)
+	}
+}
+
+// drawLibraryButton draws the Build Library's button at the right end of
+// the bar (#311): a book, with its key in the corner and its name under
+// it, outlined gold while the Library is open.
+func (s *scene) drawLibraryButton(r ui.Rect, names float32, open bool) {
+	k := s.hud
+	edge := ui.Slot{Key: libraryKey}
+	if open {
+		edge.Edge = ui.Gold
+	}
+	edge.Draw = func(rl.Rectangle) {}
+	k.Slot(r, edge)
+	side := r.W * 0.5
+	k.Icon(r.X+(r.W-side)/2, r.Y+(r.H-side)/2+2, side, ui.IconBook, ui.Gold)
+	w := k.Measure("Library", ui.Small, ui.Plain)
+	k.Label(r.X+(ui.SlotSize-w)/2, names, "Library", ui.Small, ui.Plain, ui.Gold)
+}
+
+// planBadge is the side of the mark in a blueprint slot's corner.
+const planBadge = 18
+
+// drawPlanBadge marks a slot that holds a blueprint (#311): a small house
+// in its lower right corner, so a player sees at a glance that it places a
+// whole build and not one block.
+func (s *scene) drawPlanBadge(slot ui.Rect) {
+	k := s.hud
+	box := ui.Rect{X: slot.X + slot.W - planBadge - 2, Y: slot.Y + slot.H - planBadge - 2, W: planBadge, H: planBadge}
+	k.Box(box, ui.PanelRaised, ui.Gold, 1)
+	k.Icon(box.X+3, box.Y+3, planBadge-6, ui.IconHome, ui.Gold)
+}
+
+// barItem is a slot of the build bar as it is drawn: a block, one of the
+// player's own blocks, or a blueprint shown by its picture.
 type barItem struct {
 	block world.BlockID
 	name  string
-	empty bool         // an empty blueprint slot: nothing is drawn in it
+	empty bool         // nothing is drawn in it
 	shape *build.Shape // a blueprint, shown by its picture (thumbs.go)
+	plan  bool         // a blueprint slot: it stamps a whole build, and has a badge
 }
 
-// blockItems gives the bar's slots for the blocks a player can place.
-func blockItems() []barItem {
-	out := make([]barItem, len(build.Palette))
-	for i, b := range build.Palette {
-		out[i] = barItem{block: b, name: title(b.String())}
-	}
-	return out
-}
+// The build bar (#311): 8 slots, keys 1 to 8, each empty or holding a
+// built-in block, one of the player's own blocks or one of their
+// blueprints, side by side. The server keeps it for the player
+// (proto.SetBar, proto.Bar); a new player's is the 8 built-in blocks.
+// Choosing a blueprint slot places that blueprint (planning); any other
+// slot places blocks.
 
-// blueprintItems gives the bar's slots for a player's blueprints, by
-// their names.
-func blueprintItems(shapes []*build.Shape, names []string, chosen int) []barItem {
-	out := make([]barItem, barSlots)
-	first := chosen / barSlots * barSlots
-	for i := range out {
-		n := first + i
-		switch {
-		case n >= len(shapes):
-			out[i] = barItem{empty: true} // past the last slot: a blank box
-		case shapes[n] == nil:
-			out[i] = barItem{name: "Empty", empty: true}
-		default:
-			out[i] = barItem{block: shapes[n].Block, name: names[n], shape: shapes[n]}
-		}
-	}
-	return out
-}
+// barSlots is how many slots the build bar has. The Guide's blueprint
+// panel shows its slots as many to a page.
+var barSlots = proto.BarSlots
 
-// barSlots is how many slots the build bar has: the blocks, or a page of
-// the blueprints.
-var barSlots = len(build.Palette)
+// The bar's cells: its slots, then the Build Library's button.
+var (
+	barCells    = barSlots + 1
+	libraryCell = barSlots
+)
 
-// planPages is how many pages of blueprints the bar has.
+// planPages is how many pages of blueprints the Guide's panel has.
 var planPages = (build.Slots + barSlots - 1) / barSlots
 
-// myPages is how many pages of the player's own blocks the bar has after
-// the page of blocks (#297).
-var myPages = (world.CustomSlots + barSlots - 1) / barSlots
-
-// block gives the block the bar has chosen: one of build.Palette on the
-// first page, or the player's own block on a My Blocks page. An own slot
-// that is not painted gives Air, which places nothing.
-func (g *game) block() world.BlockID {
-	if g.blockPage == 0 {
-		return build.Palette[g.slot]
-	}
-	id, b := g.mine((g.blockPage-1)*barSlots + g.slot)
-	if b == nil {
-		return world.Air
-	}
-	return id
-}
-
-// turnBlockPage shows another page of blocks: the built-in blocks, then
-// the pages of My Blocks, round from the last to the first. On the short
-// last page the choice moves to its last slot.
-func (g *game) turnBlockPage(by int) {
-	n := myPages + 1
-	g.blockPage = ((g.blockPage+by)%n + n) % n
-	if g.blockPage > 0 {
-		g.slot = min(g.slot, world.CustomSlots-1-(g.blockPage-1)*barSlots)
-	}
-}
-
-// blockPages is the note for [ ] in block mode.
-func (g *game) blockPages() string {
-	if g.blockPage == 0 {
-		return "My Blocks"
-	}
-	return fmt.Sprintf("My Blocks %d/%d", g.blockPage, myPages)
-}
-
-// myItems gives the bar's slots for the page of My Blocks shown: each
-// painted block by its name, an empty slot as "Empty", and a blank box
-// past the last slot.
-func (g *game) myItems() []barItem {
+// barItems gives the bar's slots as they are drawn.
+func (g *game) barItems() []barItem {
 	out := make([]barItem, barSlots)
-	for i := range out {
-		slot := (g.blockPage-1)*barSlots + i
-		id, b := g.mine(slot)
-		switch {
-		case slot >= world.CustomSlots:
-			out[i] = barItem{empty: true}
-		case b == nil:
-			out[i] = barItem{name: "Empty", empty: true}
-		default:
-			out[i] = barItem{block: id, name: b.Name}
-		}
+	for i, b := range g.bar {
+		out[i] = g.barItemFor(b)
 	}
 	return out
 }
 
-// pickBar chooses the bar's slot i: a block, or a blueprint of the page
-// shown. A slot past the last blueprint, or the last own block, is not
-// chosen.
+// barItemFor gives how a bar slot's content is drawn, on the bar and in
+// the Build Library. A blueprint being saved, or an own block the game
+// has not heard of, is drawn empty with its kind's word, until the server
+// says what it holds.
+func (g *game) barItemFor(b proto.BarSlot) barItem {
+	switch b.Kind {
+	case proto.BarBlock:
+		if b.Index >= 0 && b.Index < len(build.Palette) {
+			bl := build.Palette[b.Index]
+			return barItem{block: bl, name: title(bl.String())}
+		}
+	case proto.BarMyBlock:
+		if id, mb := g.mine(b.Index); mb != nil {
+			return barItem{block: id, name: mb.Name}
+		}
+		return barItem{name: "My Block", empty: true}
+	case proto.BarBlueprint:
+		if b.Index < 0 || b.Index >= build.Slots {
+			break
+		}
+		if sh := g.blueprints[b.Index]; sh != nil {
+			return barItem{block: sh.Block, name: g.blueprintNames[b.Index], shape: sh, plan: true}
+		}
+		return barItem{name: "Blueprint", empty: true, plan: true}
+	}
+	return barItem{empty: true}
+}
+
+// barPlan gives the blueprint slot the chosen bar slot holds, and whether
+// it holds one.
+func (g *game) barPlan() (int, bool) {
+	b := g.bar[g.slot]
+	if b.Kind != proto.BarBlueprint || b.Index < 0 || b.Index >= build.Slots {
+		return 0, false
+	}
+	return b.Index, true
+}
+
+// planning reports whether a right click places a whole build: a box copy
+// being pasted, or the blueprint of the chosen bar slot.
+func (g *game) planning() bool {
+	_, plan := g.barPlan()
+	return g.pasting || plan
+}
+
+// block gives the block the chosen bar slot places: a built-in block, or
+// the player's own block while it is painted. Any other slot, and an own
+// block that is not painted, gives Air, which places nothing.
+func (g *game) block() world.BlockID {
+	switch b := g.bar[g.slot]; b.Kind {
+	case proto.BarBlock:
+		if b.Index >= 0 && b.Index < len(build.Palette) {
+			return build.Palette[b.Index]
+		}
+	case proto.BarMyBlock:
+		if id, mb := g.mine(b.Index); mb != nil {
+			return id
+		}
+	}
+	return world.Air
+}
+
+// pickBar chooses the bar's slot i. Choosing any slot ends pasting a box
+// copy. A blueprint slot also becomes the blueprint the workshop's
+// toolbar saves to and loads.
 func (g *game) pickBar(i int) {
-	g.pasting = false // a blueprint chosen, or a block
-	if !g.planning {
-		if g.blockPage == 0 || (g.blockPage-1)*barSlots+i < world.CustomSlots {
-			g.slot = i
-		}
+	if i < 0 || i >= barSlots {
 		return
 	}
-	if n := g.chosenPlan/barSlots*barSlots + i; n < build.Slots {
-		g.chosenPlan = n
+	g.pasting, g.slot = false, i
+	if plan, ok := g.barPlan(); ok {
+		g.chosenPlan = plan
 	}
 }
 
-// turnBar moves the bar's choice by steps: through the blocks, or through
-// every blueprint, page to page.
+// turnBar moves the bar's choice by steps, round from the last slot to
+// the first.
 func (g *game) turnBar(by int) {
-	g.pasting = false
-	if !g.planning {
-		g.slot = build.Turn(g.slot, by)
-		if g.blockPage > 0 {
-			g.slot %= min(barSlots, world.CustomSlots-(g.blockPage-1)*barSlots)
-		}
-		return
-	}
-	g.chosenPlan = ((g.chosenPlan+by)%build.Slots + build.Slots) % build.Slots
+	g.pickBar(((g.slot+by)%barSlots + barSlots) % barSlots)
 }
 
-// turnPlanPage chooses the blueprint in the same place on another page.
-// Choosing any blueprint ends pasting a box copy, as pickBar and turnBar do.
-func (g *game) turnPlanPage(by int) {
-	g.pasting = false
-	g.chosenPlan = pagePlan(g.chosenPlan, by)
+// setBar keeps a new bar and asks the server to keep it. Each request has
+// the next Seq, so a Bar answer to an older one is not applied (learnBar).
+func (g *game) setBar(bar [proto.BarSlots]proto.BarSlot) {
+	if bar == g.bar {
+		return
+	}
+	g.bar = bar
+	g.barSeq++
+	g.tell(proto.SetBar{Seq: g.barSeq, Slots: bar})
+}
+
+// learnBar keeps the bar the server says the player has: when they join,
+// when it kept something other than was asked, and when a blueprint or own
+// block on it was emptied. A Bar whose Seq is not that of the last SetBar
+// sent has a newer one behind it, and is not applied.
+func (g *game) learnBar(e proto.Bar) {
+	if e.Seq != g.barSeq {
+		return
+	}
+	g.bar = e.Slots
+	if plan, ok := g.barPlan(); ok && !g.pasting {
+		g.chosenPlan = plan
+	}
 }
 
 // pagePlan gives the blueprint at the same place of the page by pages on,
-// round from the last page to the first. On the short last page, it is
-// that page's last blueprint.
+// round from the last page to the first, for the Guide's blueprint panel.
+// On the short last page, it is that page's last blueprint.
 func pagePlan(chosen, by int) int {
 	page := ((chosen/barSlots+by)%planPages + planPages) % planPages
 	return min(page*barSlots+chosen%barSlots, build.Slots-1)
@@ -330,7 +370,7 @@ func barBoxes(m mode, fightN int, w, h float32) []ui.Rect {
 	if m == fighting {
 		return ui.FightRow(fightN, w, h)
 	}
-	return planBar(len(build.Palette), w, h).slots
+	return planBar(barCells, w, h).slots
 }
 
 // slotAt gives the slot under a point, in design units, or -1.

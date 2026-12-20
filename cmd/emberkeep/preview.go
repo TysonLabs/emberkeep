@@ -51,7 +51,7 @@ func (g *game) preview() *preview {
 	far := !g.reachable()
 	pv := &preview{block: g.block()}
 	pv.colour = g.previewColour(pv.block)
-	if g.planning {
+	if g.planning() {
 		// The ghost of the whole copy, where the place would put it.
 		shape, _ := g.planShape()
 		if shape == nil {

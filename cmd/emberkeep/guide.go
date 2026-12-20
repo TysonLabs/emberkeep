@@ -52,10 +52,10 @@ var guideText = [guideEntries]string{
 	guideSparring: "In the training grounds, stand in the gold ring to spar: " +
 		"a timed run against the dummy, with a score at the end.",
 	guideWorkshop: "Your own place to build, flying. Build anything, with brushes down to 1/8 of a block, " +
-		"and save it as a blueprint. On your land, press X to show your blueprints and place copies.",
+		"and save it as a blueprint. Put it on your build bar from the Build Library (X), and place copies on your land.",
 	guideBlueprints: "Your saved builds, up to 100. Choose one to rename it, copy it or delete it. " +
-		"To place a copy, press X in build mode and right-click.",
-	guideMyBlocks:  "Paint your own blocks, then build with them! In build mode, press [ or ] to find them on the build bar.",
+		"To place a copy, put it on your build bar from the Build Library (X), choose its slot and right-click.",
+	guideMyBlocks:  "Paint your own blocks, then build with them! In build mode, press X for the Build Library and put them on your bar.",
 	guideCreatures: "Make your own creatures: shape them, paint them and name them. Coming soon.",
 	guideIdeas:     "",
 	guideDungeons:  "Dungeons and other places away from your land will be here.",
@@ -87,6 +87,7 @@ func (g *game) toggleGuide() {
 		g.closeMenu()
 		return
 	}
+	g.closeLibrary()
 	if g.busy() || g.at.realm == proto.Grounds && g.spar != nil {
 		return
 	}

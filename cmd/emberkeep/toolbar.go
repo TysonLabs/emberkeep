@@ -149,7 +149,7 @@ func (g *game) useTool(t tool) {
 		g.saveBlueprint(to, fmt.Sprintf("Blueprint %d", to+1))
 	case toolLoad:
 		if g.blueprints[g.chosenPlan] == nil {
-			g.say(fmt.Sprintf("Blueprint %d is empty: press X and choose one", g.chosenPlan+1))
+			g.say(fmt.Sprintf("Blueprint %d is empty: choose one on your build bar or in the Game Guide", g.chosenPlan+1))
 			return
 		}
 		if !g.sure(t, built) {

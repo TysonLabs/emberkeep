@@ -94,12 +94,11 @@ and your hexagon, and cross ponds on plank bridges.
 | Left mouse button | Break blocks, at once on the press. Hold to keep breaking, 5 times a second. In fighting mode: swing on the press, or use the skill that is aimed | Break blocks |
 | Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed | Place blocks |
 | Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
-| 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it | Pick the block to place |
-| Click a slot of the build bar | Pick that block (third person, in build mode, while Left Alt frees the mouse) | |
+| 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks or a blueprint. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it | Pick a slot of the build bar |
+| Click a slot of the build bar | Pick that slot (third person, in build mode, while Left Alt frees the mouse) | |
 | R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks | The same |
-| X | Show your blueprints in the build bar, or the blocks again | The same |
-| [ and ] | With the blocks shown: the next or the last page of the build bar: the blocks, then My Blocks, your own painted blocks, 8 to a page | The same |
-| G | With the blueprints shown: turn the blueprint a quarter turn | The same |
+| X | Open or close the Build Library, to choose what is on your build bar. The **Library** button at the right end of the bar does the same | The same |
+| G | With a blueprint's slot chosen: turn the blueprint a quarter turn | The same |
 | B | Change between build mode and fighting mode | The same |
 | Tab | Open or close the Game Guide: where to go and what to do. Not during a Sparring run | The same |
 | Hold Left Alt | Free the mouse. Let go to capture it again | The same |
@@ -137,13 +136,12 @@ nothing in the world is aimed at. Let go of Alt to capture it again.
 | Left Shift | Dodge roll |
 | Left mouse button | Build mode: break the blocks at the reticule; hold to keep breaking. Fighting mode: swing at once on the press, toward the reticule, or use the skill that is aimed |
 | Right mouse button | Build mode: place blocks against the blocks at the reticule; hold to keep placing. Fighting mode: cancel the skill that is aimed |
-| 1 to 8, or the mouse wheel | Pick the block to place. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it |
-| Click a slot of the build bar | With the mouse free (hold Left Alt): pick that block. The click breaks and places nothing |
+| 1 to 8, or the mouse wheel | Pick a slot of the build bar. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it |
+| Click a slot of the build bar | With the mouse free (hold Left Alt): pick that slot. The click breaks and places nothing |
 | Click a skill on the fighting bar | With the mouse free (hold Left Alt): aim that skill, as its number key does. The click does not swing |
 | R, T | Make the brush bigger (R) or smaller (T) |
-| X | Show your blueprints in the build bar, or the blocks again |
-| [ and ] | With the blocks shown: the next or the last page: the blocks, then My Blocks |
-| G | With the blueprints shown: turn the blueprint a quarter turn |
+| X | Open or close the Build Library |
+| G | With a blueprint's slot chosen: turn the blueprint a quarter turn |
 | Hold C | Chip instead of breaking whole blocks |
 | Hold Left Alt | Free the mouse. Let go to capture it again |
 | B | Change between build mode and fighting mode. Going into either mode captures the mouse |
@@ -314,15 +312,28 @@ The sun does not move yet.
   You cannot place blocks where anyone stands.
 - A press breaks or places at once. Holding the button repeats 5 times a
   second.
-- The build bar, at the bottom of the screen, holds planks, brick, stone,
-  dirt, grass, sand, log and leaves. Each slot shows its key and its name,
-  and the chosen block has a gold outline. The line above the slots shows
-  the brush size ("brush 1/8" to "brush 8"), **X blueprints** and **[ ] My
-  Blocks**, or that you are chipping while C is held. Blocks are unlimited for now.
-- Press **]** for **My Blocks**: your own painted blocks, 8 to a page, up
-  to 100. Place them as any block, also as small cubes, in your workshop,
-  in blueprints and on your land. Everyone on the server sees them. Only
-  you can place your own blocks. A slot you have not painted says Empty.
+- The build bar, at the bottom of the screen, has 8 slots. Each can hold a
+  block, one of **My Blocks** (your own painted blocks) or a **blueprint**,
+  side by side. A new player's bar holds planks, brick, stone, dirt, grass,
+  sand, log and leaves. Each slot shows its key and its name, and the
+  chosen slot has a gold outline. A blueprint's slot shows a picture of the
+  build and a small house in its corner: choosing it places the whole
+  build. The line above the slots shows the brush size ("brush 1/8" to
+  "brush 8"), or G turn and Arrows move for a blueprint, or that you are
+  chipping while C is held. Blocks are unlimited for now. The server keeps
+  your bar, so it is the same next time you play.
+- The **Build Library** (press **X**, or click **Library** at the right
+  end of the bar) chooses what is on your bar. It has three tabs:
+  **Blocks**, **My Blocks** and **Blueprints**. Put an item on the bar in
+  any of three ways: drag it onto a slot; click it, then click a slot;
+  or point at it and press 1 to 8. **Reset bar** puts the 8 blocks back.
+  **+ Paint new block** opens the painter, and **+ Open Workshop** takes
+  you to your workshop. X, Esc or a click outside it closes the Library.
+- **My Blocks** are your own painted blocks, up to 100. Place them as any
+  block, also as small cubes, in your workshop, in blueprints and on your
+  land. Everyone on the server sees them. Only you can place your own
+  blocks. When you forget one, or delete a blueprint, its slot on the bar
+  empties.
 - Building starts when the whole land has loaded, a second or two after
   the start.
 
@@ -434,8 +445,9 @@ there, and nothing else happens there.
 6. The **toolbar** at the top of the screen works without the Game Guide.
    Hold Left Alt and click:
    - **Undo** and **Redo**.
-   - **Save** saves to the blueprint chosen in the build bar (press X to
-     choose). Over a filled blueprint it asks first: **Replace N?**
+   - **Save** saves to the blueprint last chosen: on the build bar, in the
+     Game Guide, or the one you loaded. Over a filled blueprint it asks
+     first: **Replace N?**
    - **Save as new** saves to your first empty blueprint.
    - **Load** puts the chosen blueprint in the room. Over a build it asks
      first: **Replace build?**
@@ -480,11 +492,11 @@ it on your land as many times as you like.
    - **Rename** gives the blueprint the name in the box.
    - **Duplicate** copies it to your first empty slot.
    - **Delete** empties the slot. It asks first: **Delete it?**
-3. Go home. In build mode, press X. The bar now shows a page of 8 of your
-   blueprints, with their pictures and names. Press **[** and **]** to
-   turn the page. Pick one with 1 to 8, the mouse wheel (it goes through
-   all 100), or a click on its slot (hold Left Alt). Press X again, R or
-   T to go back to the blocks.
+3. Go home. In build mode, press X for the Build Library and open
+   **Blueprints**. Put your blueprint on a slot of the bar (drag it, click
+   it and then a slot, or point at it and press 1 to 8). Close the Library
+   and pick that slot with its number, the mouse wheel, or a click on it
+   (hold Left Alt).
 4. Aim at the ground. A see-through ghost of the copy, in its own colours,
    shows where it goes: the middle of its bottom sits on the block before
    the face you aim at. Press G to turn it a quarter turn. The **arrow

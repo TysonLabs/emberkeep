@@ -75,13 +75,14 @@ func TestTheBoxToolsAskTheServer(t *testing.T) {
 		t.Fatalf("the game's own copy is %+v", g.clipboard)
 	}
 	g.useTool(toolPaste)
-	if !g.planning || !g.pasting {
+	if !g.planning() || !g.pasting {
 		t.Fatal("Paste did not start placing the copy")
 	}
 	if shape, slot := g.planShape(); shape != g.clipboard || slot != build.Clipboard {
 		t.Errorf("pasting places %v from slot %d", shape, slot)
 	}
-	g.pickBar(2) // a blueprint: no longer the copy
+	g.bar[5] = proto.BarSlot{Kind: proto.BarBlueprint, Index: 2}
+	g.pickBar(5) // a blueprint: no longer the copy
 	if _, slot := g.planShape(); slot != 2 || g.pasting {
 		t.Errorf("choosing a blueprint still pastes (slot %d)", slot)
 	}
@@ -91,7 +92,7 @@ func TestBoxToolsDoNothingWithAnEmptyMyBlockSlot(t *testing.T) {
 	g, link := shopGame(t, true)
 	m, f := workshop.Min, workshop.Floor
 	g.sel = selection{corners: [2][3]int{{m + 2, f, m + 2}, {m + 4, f + 1, m + 3}}, set: 2}
-	g.blockPage = 1 // slot 0 is an unpainted My Block, so g.block is Air
+	g.bar[0] = proto.BarSlot{Kind: proto.BarMyBlock} // not painted, so g.block is Air
 	g.slot = 0
 	g.useTool(toolFill)
 	g.useTool(toolReplace)
@@ -100,12 +101,12 @@ func TestBoxToolsDoNothingWithAnEmptyMyBlockSlot(t *testing.T) {
 	}
 }
 
-func TestChangingBlueprintPagesEndsPasting(t *testing.T) {
+func TestChoosingABlockSlotEndsPasting(t *testing.T) {
 	g, _ := shopGame(t, true)
-	g.planning, g.pasting, g.chosenPlan = true, true, 2
-	g.turnPlanPage(1)
-	if g.pasting || g.chosenPlan != 2+barSlots {
-		t.Errorf("page change left pasting %v and chose blueprint %d", g.pasting, g.chosenPlan)
+	g.pasting = true
+	g.turnBar(1)
+	if g.pasting || g.planning() {
+		t.Error("turning to a block slot left the copy being pasted")
 	}
 }
 

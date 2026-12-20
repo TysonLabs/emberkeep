@@ -70,8 +70,9 @@ world, so work there persists across server restarts (Tyson, 19 December
 
 **Blueprints.** A player saves the workshop's build to one of 100
 blueprint slots (Tyson, 19 December 2026: a starting point, not a cap of
-the design), and places copies of it on their own land or in the workshop: X
-shows the blueprints in the build bar instead of the blocks. A copy is
+the design), and places copies of it on their own land or in the workshop.
+The Build Library (X) puts a blueprint beside blocks and My Blocks on one
+of the build bar's 8 slots; choosing that slot places its copy. A copy is
 placed like any place: only into empty cells the player may change, never
 a solid block, even a few small cubes, into a body. It can be turned in
 quarter turns. Blueprints are kept with the world, per player. A player names

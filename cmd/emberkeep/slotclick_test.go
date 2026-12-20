@@ -107,7 +107,8 @@ func TestTheSlotUnderAPointOfTheFightingBar(t *testing.T) {
 	if got := slotAt(boxes, 604, 648); got != -1 {
 		t.Errorf("the gap between slots is slot %d", got)
 	}
-	if n := len(barBoxes(building, 3, 1280, 720)); n != len(build.Palette) {
-		t.Errorf("the build bar has %d slots", n)
+	// The build bar's 8 slots, then the Build Library's button (#311).
+	if n := len(barBoxes(building, 3, 1280, 720)); n != len(build.Palette)+1 {
+		t.Errorf("the build bar has %d cells", n)
 	}
 }

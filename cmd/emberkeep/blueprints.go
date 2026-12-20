@@ -261,7 +261,7 @@ func (g *game) saveBlueprint(slot int, name string) {
 	g.blueprints[slot], g.blueprintNames[slot] = nil, ""
 	g.shop.saving = slot + 1
 	g.tell(proto.SaveBlueprint{Slot: slot, Name: name})
-	g.say(fmt.Sprintf("Saved %s as blueprint %d. On your land, press X to show your blueprints", name, slot+1))
+	g.say(fmt.Sprintf("Saved %s as blueprint %d. Press X to put it on your build bar", name, slot+1))
 	g.chosenPlan = slot
 }
 

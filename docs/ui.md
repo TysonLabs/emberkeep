@@ -387,7 +387,8 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
   - Refused, in danger orange `#FF5A1F`: a place into anyone's body (the
     whole ghost), cells that are not the player's own land or are on a road,
     and an aimed block up to 2 m past reach (the whole preview).
-  - With the blueprints shown (X), the preview is the ghost of the whole
+  - With a blueprint's slot of the bar chosen (#311), or a box copy being
+    pasted, the preview is the ghost of the whole
     copy in its own blocks' colours, see-through (alpha 150 of 255, drawn
     with the thumbnails' plain shader, `cmd/emberkeep/ghost.go`), with the
     outline of its cells in the colour of the block it has most of and
@@ -395,8 +396,8 @@ on 18 December 2026). Code: `cmd/emberkeep/main.go` (`work`, `plan`,
     copy is orange. Nothing shows for an empty slot. The arrow keys move
     it one block (away, back, left, right along the ground axis nearest
     the camera's way; at most 32 from the aim), Page Up and Page Down up
-    and down; the move ends when the copy is placed or the blocks are
-    shown again. The bar's notes: X blocks, G turn, Arrows move, [ ] page.
+    and down; the move ends when the copy is placed or another slot is
+    chosen. The bar's notes: G turn, Arrows move.
     On the land after a copy is placed the bar also shows "Ctrl+Z undo
     copy".
   - With a brush under a block (1/8, 1/4 or 1/2), the preview is one cube
@@ -1873,7 +1874,8 @@ Not chosen: see "Open decisions".
 
 | Screen | Today | Where in the code |
 |---|---|---|
-| Build bar | Drawn with the kit: eight block slots with key numbers, the chosen one marked, `[R] brush 2` (the size, 1/8 to 8) `[X] blueprints` and `[[ ]] My Blocks`; `]` and `[` turn the block pages: the blocks, then 13 pages of the player's own blocks (#297), each slot the block's side tile and its name, or Empty for a slot not painted (the line reads `[[ ]] My Blocks N/13`; the last page has 4 slots and blank boxes); after X the slots are a page of 8 of the 100 blueprints (each shown by a small 3D picture of the build, or the block it has most of until the picture is drawn, with its name, cut to fit with …, or Empty; past the last slot a blank box) and the line reads `[X] blocks  [G] turn  [[ ]] page N/13`; in the workshop the line adds `[Ctrl+Z] undo`; to chip, a BUILD MODE tag, and the B key with the mode it leads to | `cmd/emberkeep/buildbar.go` |
+| Build bar | Drawn with the kit (#311): 8 slots with key numbers, each empty or holding a built-in block (its side tile), one of the player's own blocks (its painted side) or a blueprint (a small 3D picture of the build, or the block it has most of until the picture is drawn, and a gold house badge, 18 a side, in its lower right corner), with its name under it, cut to fit with …; the chosen slot marked gold. A slot whose own block or blueprint is not known yet reads "My Block" or "Blueprint" and is empty. A ninth cell at the right end is the Build Library's button: the X key chip, a gold book, "Library" under it, outlined gold while the Library is open; a click opens or closes it. The line reads `[R] brush 2` (1/8 to 8) for a block's slot, `[G] turn  [Arrows] move` for a blueprint's; in the workshop it adds `[Ctrl+Z] undo`; to chip, a BUILD MODE tag, and the B key with the mode it leads to. A new player's bar is the 8 built-in blocks; the server keeps the bar (`proto.SetBar`, `proto.Bar`) | `cmd/emberkeep/buildbar.go` |
+| Build Library | X in build mode, or the bar's Library button, opens it; X, Esc, the button or a click outside it and the bar closes it. A kit Panel as wide as the bar, 12 above it, holding: "BUILD LIBRARY" (Heading, Display, Gold) and `[X] close` on the first line; three Quiet tabs, Blocks, My Blocks and Blueprints (132 by 36, the shown one marked), and "Reset bar" (Quiet, disabled while the bar is the default) at the right; a grid of 8 slots a row (the bar's slot size), up to 3 rows (2 in a small window), turned a row at a time by the wheel; then a line: "Drag onto the bar, click then a slot, or point and press 1-8", or "Click a slot 1-8" in Cream while an item is clicked (marked gold). My Blocks ends with "+ Paint new block" (the painter on the first unpainted slot), Blueprints with "+ Open Workshop" (not in the workshop); an empty tab says so. An item goes on a slot by drag and drop, by a click on it and then on a slot, or by pointing at it and pressing 1 to 8; that slot is then chosen. While it is open the body stays, the mouse is free, and the toolbar and prompts are not drawn. A tab for creatures (#247) goes after Blueprints. `-workshop -demo -menu library` and `-menu librarymine` take its pictures | `cmd/emberkeep/library.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
 | Fighting bar | Action bar v2: Swing, Shield slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, the Codex, Progress, Achievements, Challenges and Save and Exit, with the rows to come shown as "Coming soon", and a question before leaving. See "Game menu" | `cmd/emberkeep/menu.go` |
