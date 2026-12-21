@@ -24,8 +24,9 @@ type Site struct {
 // cliff over the land is that much lower where the land is higher.
 func (p *Plan) Base() int { return LowestGround + p.Crag.Height }
 
-// Stamp writes the Keep's blocks into w. The same plan at the same site
-// always writes the same blocks. Chunks it fills with one block are stored
+// Stamp writes the Keep's blocks into w. The same plan at the same site,
+// on the same land, always writes the same blocks: a ramp's end that meets
+// the land takes the land's height there. Chunks it fills with one block are stored
 // as that block alone afterwards (world.Settle).
 func (p *Plan) Stamp(w *world.World, s Site) {
 	base := p.Base()
@@ -38,7 +39,49 @@ func (p *Plan) Stamp(w *world.World, s Site) {
 			ok[(z+reach)*side+x+reach] = s.Inside == nil || s.Inside(s.X+x, s.Z+z)
 		}
 	}
-	p.spans(func(x, z, y0, y1 int, b world.BlockID) {
+	// Snapshot the land under every ramp end that meets it before any part
+	// of the Keep changes those columns. The surface is the first block over
+	// the highest solid one.
+	type surface struct {
+		y  int
+		ok bool
+	}
+	lands := map[[2]int]surface{}
+	readLand := func(x, z int) (int, bool) {
+		wx, wz := s.X+x, s.Z+z
+		if wx < 0 || wz < 0 || wx >= world.WorldSizeX || wz >= world.WorldSizeZ {
+			return 0, false
+		}
+		for y := w.Ceiling(wx, wz) - 1; y >= 0; y-- {
+			if w.At(wx, y, wz).Solid() {
+				return y + 1 - base, true
+			}
+		}
+		return 0, false
+	}
+	for _, m := range p.Ramps {
+		var end [3]int
+		switch m.Land {
+		case LandFrom:
+			end = m.From
+		case LandTo:
+			end = m.To
+		default:
+			continue
+		}
+		for _, c := range [][2]int{{end[0] - 1, end[2] - 1}, {end[0], end[2] - 1}, {end[0] - 1, end[2]}, {end[0], end[2]}} {
+			key := [2]int{c[0], c[1]}
+			if _, seen := lands[key]; !seen {
+				y, found := readLand(c[0], c[1])
+				lands[key] = surface{y, found}
+			}
+		}
+	}
+	land := func(x, z int) (int, bool) {
+		v, ok := lands[[2]int{x, z}]
+		return v.y, ok && v.ok
+	}
+	p.spansOn(land, func(x, z, y0, y1 int, b world.BlockID) {
 		if x < -reach || x >= reach || z < -reach || z >= reach || !ok[(z+reach)*side+x+reach] {
 			return
 		}
@@ -54,6 +97,49 @@ func (p *Plan) Stamp(w *world.World, s Site) {
 			}
 		}
 	})
+	p.bank(w, s, func(x, z int) bool {
+		return x >= -reach && x < reach && z >= -reach && z < reach && ok[(z+reach)*side+x+reach]
+	})
 	n := world.ChunkSize
 	w.Settle((s.X-reach)/n-1, (s.Z-reach)/n-1, (s.X+reach)/n+2, (s.Z+reach)/n+2)
+}
+
+// bank closes the Chasm's outer wall where it cut through the land's
+// water: a lake or a cavern's water that stood on land the Chasm opened
+// would pour into it. Each open cell of the Chasm's outermost columns next
+// to water in a column outside the Chasm becomes stone, so the land's
+// water stays at rest (flow.TestGeneratedWaterIsAtRest).
+func (p *Plan) bank(w *world.World, s Site, may func(x, z int) bool) {
+	c := p.Chasm
+	if c == nil {
+		return
+	}
+	in := func(x, z int) bool {
+		dx, dz := 2*x+1, 2*z+1
+		return within(dx, dz, 2*c.Outer) && !within(dx, dz, 2*p.Crag.Radius)
+	}
+	sides := [4][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+	for x := -c.Outer; x < c.Outer; x++ {
+		for z := -c.Outer; z < c.Outer; z++ {
+			if !in(x, z) || !may(x, z) {
+				continue
+			}
+			wx, wz := s.X+x, s.Z+z
+			for _, d := range sides {
+				nx, nz := x+d[0], z+d[1]
+				if in(nx, nz) || within(2*nx+1, 2*nz+1, 2*p.Crag.Radius) {
+					continue
+				}
+				ox, oz := s.X+nx, s.Z+nz
+				if ox < 0 || oz < 0 || ox >= world.WorldSizeX || oz >= world.WorldSizeZ {
+					continue
+				}
+				for y := max(p.Base()+c.Floor, s.Floor, 0); y < w.Ceiling(ox, oz); y++ {
+					if w.At(ox, y, oz).Liquid() && w.At(wx, y, wz) == world.Air {
+						w.Set(wx, y, wz, world.Stone)
+					}
+				}
+			}
+		}
+	}
 }

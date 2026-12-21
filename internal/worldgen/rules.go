@@ -122,13 +122,16 @@ func (l Land) Placed() [][2]float64 {
 	return out
 }
 
-// Hearths lists the middles of the hexagons with a hearth: the heart's, in
-// the middle of the Heart, then each player's, in order.
+// Hearths lists the hearth in the Keep's Hearthyard, then the middle of
+// each player's hexagon, in order.
 func (l Land) Hearths() [][2]float64 {
 	g := l.Grid()
 	var out [][2]float64
+	if x, _, z, ok := l.KeepHearth(); ok {
+		out = append(out, [2]float64{float64(x) + 0.5, float64(z) + 0.5}) // the embers' middle
+	}
 	for _, h := range l.placedHexes() {
-		if l.hearth(h) {
+		if !h.InHeart() && l.hearth(h) {
 			x, z := g.Centre(h)
 			out = append(out, [2]float64{x, z})
 		}

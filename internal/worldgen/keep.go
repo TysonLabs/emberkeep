@@ -14,10 +14,11 @@ import (
 // ships (data/keep/keep.json, package keep). Its middle is the Heart's
 // middle, and its Crag rises from the land there to the same height in
 // every world (keep.Plan.Base). Only the Heart's columns are written, and
-// the whole Keep fits in the Heart (TestTheKeepFitsTheHeart): nobody owns
-// the Heart, so nobody can change the Keep's blocks (MayEdit). The Rim
-// Road and the land round the Crag are the Heart's own, left as they are
-// until part K2 adds the Chasm and the Causeway.
+// the whole Keep fits in the Heart inside the Rim Road
+// (TestTheKeepFitsTheHeart): nobody owns the Heart, so nobody can change
+// the Keep's blocks (MayEdit). The Chasm round the Crag reaches to just
+// inside the Rim Road, and the Causeway leaves the Rim Road due south of
+// the middle, from the land's own height there.
 
 // keepSite is where the Keep stands in this land.
 func (l Land) keepSite() keep.Site {
@@ -31,6 +32,18 @@ func (l Land) keepSite() keep.Site {
 }
 
 func (l Land) stampKeep(w *world.World) { keep.MustShipped().Stamp(w, l.keepSite()) }
+
+// KeepHearth gives where the Heart's hearth stands in this land: its
+// embers' block, in the Keep's Hearthyard (keep.Plan.HearthAt).
+func (l Land) KeepHearth() (x, y, z int, ok bool) {
+	p := keep.MustShipped()
+	hx, hy, hz, ok := p.HearthAt()
+	if !ok {
+		return 0, 0, 0, false
+	}
+	s := l.keepSite()
+	return s.X + hx, p.Base() + hy, s.Z + hz, true
+}
 
 // KeepOutside counts the columns of the Keep's stone that are not in this
 // land's Heart: 0 when the whole Keep fits, as the shipped plan does.
@@ -100,4 +113,19 @@ func (l Land) Restamp(w *world.World) (x0, z0, x1, z1 int) {
 	const n = world.ChunkSize
 	w.Settle(x0/n, z0/n, (x1+n-1)/n, (z1+n-1)/n)
 	return x0, z0, x1, z1
+}
+
+// KeepMist gives the Chasm's mist in this land, for the client to draw
+// (keep.Plan.ChasmMist): the Keep's middle, the Chasm's inner and outer
+// radius, and the world's heights of the mist's top and the Chasm's floor.
+// ok is false when the plan has no Chasm.
+func (l Land) KeepMist() (x, z, inner, outer, top, floor float32, ok bool) {
+	p := keep.MustShipped()
+	in, out, t, f, ok := p.ChasmMist()
+	if !ok {
+		return 0, 0, 0, 0, 0, 0, false
+	}
+	s := l.keepSite()
+	base := p.Base()
+	return float32(s.X), float32(s.Z), float32(in), float32(out), float32(base + t), float32(base + f), true
 }

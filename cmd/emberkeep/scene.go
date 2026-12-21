@@ -109,6 +109,11 @@ uniform vec3 fogRange; // where fog starts, where it is thickest, and how thick
 uniform vec2 placed[%d];
 uniform int placedCount;
 uniform vec3 mist;
+// The mist in the Keep's Chasm (worldgen.Land.KeepMist): its middle and
+// its inner and outer radius, and the heights of the mist's top and the
+// Chasm's floor. chasm.w is 0 with no Chasm.
+uniform vec4 chasm;
+uniform vec2 chasmY;
 in vec2 fragPlace;
 in vec3 fragWorld;
 uniform vec3 sunDir;
@@ -160,7 +165,21 @@ void main() {
             fog = max(fog, mist.z + (1.0 - mist.z) * min(1.0, outside / mist.y));
         }
     }
-    finalColor = vec4(mix(color.rgb, fogColor, fog), color.a);
+    vec3 haze = fogColor;
+    if (chasm.w > 0.0 && fragWorld.y < chasmY.x) {
+        // In the Chasm a pale mist thickens with depth, down to the floor,
+        // and thins out at its edges.
+        float r = length(fragWorld.xz - chasm.xy);
+        float edge = smoothstep(chasm.z - 2.0, chasm.z + 4.0, r) * (1.0 - smoothstep(chasm.w - 4.0, chasm.w + 2.0, r));
+        float deep = clamp((chasmY.x - fragWorld.y) / max(chasmY.x - chasmY.y, 1.0), 0.0, 1.0);
+        float m = edge * (0.25 + 0.65 * deep);
+        if (m > fog) {
+            // Paler than the fog by day, as dark as the hour by night.
+            haze = mix(fogColor, dayTint, 0.35);
+            fog = m;
+        }
+    }
+    finalColor = vec4(mix(color.rgb, haze, fog), color.a);
 }
 `
 
@@ -340,6 +359,8 @@ type scene struct {
 	placed   int32
 	placedN  int32
 	mist     int32
+	chasm    int32
+	chasmY   int32
 	flowTime int32 // the shader's flowTime (flowShader)
 	atlas    rl.Texture2D
 	tint     carving.Tint // paints the atlas again when -data changes the tints of carved faces
@@ -423,6 +444,8 @@ func newScene() (*scene, error) {
 		placed:      rl.GetShaderLocation(shader, "placed"),
 		placedN:     rl.GetShaderLocation(shader, "placedCount"),
 		mist:        rl.GetShaderLocation(shader, "mist"),
+		chasm:       rl.GetShaderLocation(shader, "chasm"),
+		chasmY:      rl.GetShaderLocation(shader, "chasmY"),
 		flowTime:    rl.GetShaderLocation(shader, "flowTime"),
 		atlas:       texture,
 		tint:        tint,
@@ -473,6 +496,10 @@ func (s *scene) setLand(l worldgen.Land) {
 	// The library takes every value as float32s: an integer goes as its bits.
 	rl.SetShaderValue(shader, s.placedN, []float32{math.Float32frombits(uint32(len(middles) / 2))}, rl.ShaderUniformInt)
 	rl.SetShaderValue(shader, s.mist, []float32{float32(l.Grid().Across() / 2), worldgen.MistDepth, worldgen.MistEdge}, rl.ShaderUniformVec3)
+	// The Chasm's mist; an outer radius of 0 turns it off.
+	x, z, inner, outer, top, floor, _ := l.KeepMist()
+	rl.SetShaderValue(shader, s.chasm, []float32{x, z, inner, outer}, rl.ShaderUniformVec4)
+	rl.SetShaderValue(shader, s.chasmY, []float32{top, floor}, rl.ShaderUniformVec2)
 }
 
 // held returns how many chunks have anything to draw.

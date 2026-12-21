@@ -218,9 +218,10 @@ func TestMist(t *testing.T) {
 	if got := New(testSeed, MaxPlayers).Placed(); len(got) != MaxPlaced {
 		t.Errorf("a full land has %d placed hexagons, want %d", len(got), MaxPlaced)
 	}
-	// Hearths stand in the middle of the Heart and on each plot, not on
-	// the Heart's rings.
-	if got := l.Hearths(); len(got) != 2 || got[0] != [2]float64{mx, mz} || got[1] != [2]float64{hx, hz} {
+	// Hearths stand in the Keep's Hearthyard and on each plot, not in the
+	// middle of the Heart or on its rings.
+	kx, _, kz, ok := l.KeepHearth()
+	if got := l.Hearths(); !ok || len(got) != 2 || got[0] != [2]float64{float64(kx) + 0.5, float64(kz) + 0.5} || got[1] != [2]float64{hx, hz} {
 		t.Errorf("Hearths = %v", got)
 	}
 }
