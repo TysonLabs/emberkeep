@@ -377,3 +377,40 @@ func TestBuildAsyncStopsWhenCancelled(t *testing.T) {
 		t.Errorf("no chunks gave %d results", n)
 	}
 }
+
+// A banner's faces carry mesh.BannerAlpha, for the wind in the block
+// shader (#369 K11), and are never joined: a wall of banner blocks gives
+// a face for each block, while the stone beside it joins.
+func TestABannersFacesSwayOnTheirOwn(t *testing.T) {
+	blocks := map[[3]int]world.BlockID{}
+	for y := range 3 {
+		for x := range 2 {
+			// Away from the world's edges, where faces are not drawn.
+			blocks[[3]int{x + 1, y + 1, 1}] = world.Banner
+			blocks[[3]int{x + 5, y + 1, 1}] = world.Stone
+		}
+	}
+	m := Build(worldWith(t, blocks), 0, 0, 0)
+	banner, stone := 0, 0
+	for i := 0; i < m.Opaque.VertexCount(); i += vertsPerFace {
+		alpha := m.Opaque.Colors[i*4+3]
+		if m.Opaque.Positions[i*3] < 5 {
+			banner++
+			if alpha != BannerAlpha {
+				t.Errorf("a banner face has alpha %d, want %d", alpha, BannerAlpha)
+			}
+		} else {
+			stone++
+			if alpha != 255 {
+				t.Errorf("a stone face has alpha %d, want 255", alpha)
+			}
+		}
+	}
+	// A 2 by 3 by 1 wall has 2*(2*3) + 2*(3*1) + 2*(2*1) = 22 block faces.
+	if banner != 22 {
+		t.Errorf("the banners have %d faces, want one for each of their 22 block faces", banner)
+	}
+	if stone >= 22 {
+		t.Errorf("the stone has %d faces: its faces should join", stone)
+	}
+}

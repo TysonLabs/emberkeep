@@ -79,7 +79,7 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 						if w.PartAt(x, y, z) != nil || !faceVisible(w, b, nx, ny, nz) {
 							continue
 						}
-						opaque[v][u] = blockFace{shown: true, tile: faceTile(w, b, s, nx, ny, nz), alpha: 255, colour: light(cell, s)}
+						opaque[v][u] = blockFace{shown: true, tile: faceTile(w, b, s, nx, ny, nz), alpha: opaqueAlpha(b), colour: light(cell, s)}
 						anyOpaque = true
 						continue
 					}
@@ -120,7 +120,7 @@ func (m *Mesh) join(plane *[world.ChunkSize][world.ChunkSize]blockFace, s *side,
 				continue
 			}
 			wide, high := 1, 1
-			if joinFaces && f.even() {
+			if joinFaces && f.even() && f.alpha != BannerAlpha {
 				for u+wide < n && plane[v][u+wide] == f {
 					wide++
 				}

@@ -1848,6 +1848,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	defer figure.Unload(creatureModels)
 	propMaterial = loadPropMaterial()
 	sc.setLand(g.land)
+	sc.alive = newKeepAlive(g.land, valley)
 	if farDemo {
 		sc.addFar(farHeart.piece(valley))
 	}
@@ -2073,6 +2074,9 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 			chunks = world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
 			meshes = mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, sc.look.build())
 			loading.restart()
+			if g.at.realm == proto.Land {
+				sc.alive = newKeepAlive(g.land, valley)
+			}
 			watch = newLoadWatch(chunks, time.Now())
 			glog.Printf("the player is in world %d: drawing %d chunks of it", g.at.realm, valley.Chunks())
 		}
@@ -2172,7 +2176,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.paintBlocks(g)
 		sc.preparePreview(g, float64(rl.GetFrameTime()))
 		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...))
-		sc.setDaylight(g.hour())
+		sc.setDaylight(g.hour(), g.daySeconds())
 		sc.draw(&seen, g.underwater(), mesh.Darkness(g.valley, float64(seen.X), float64(seen.Y), float64(seen.Z)), who, reticule, g.preview())
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {

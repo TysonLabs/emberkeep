@@ -79,6 +79,14 @@ A taller world with smaller hexagons and a big Heart (#368).
   three waterfalls into the misty Chasm. Look at it at night: lit windows glow in every tower, lanterns
   line the roads up, and embers burn in the Spire's crown. Report a part
   that looks wrong, a place it looks plain, or a lower frame rate near it.
+- **The Keep is alive (#432).** Look up at the Spire and the big towers:
+  flocks of dark birds circle them and never land. Be near the Keep at
+  6:00 or 18:00 on the clock: the bell tolls and the birds wheel wider and
+  higher. Watch the banners on the towers move in the wind. Go into the
+  Great Hall by day and see the sun's beams through its windows. Look
+  down into the Chasm where the three waterfalls land: spray rises from
+  each. Report a bird inside a wall, a beam in the wrong place, banners
+  that tear apart, or a lower frame rate near the Keep.
 
 Flowing water (#388). Report water that does something you did not
 expect, a hole that does not fill, water that spills where it should not,

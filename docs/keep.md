@@ -1,11 +1,12 @@
 # The Keep
 
-**Status: parts K1 (#383), K2 (#419) and K3 (#420) built: the format,
-the tools, the structure of three climbing rings on the Crag, the Chasm,
-the Causeway up the cliff and the Rise, and the Keep's own stone, roofs,
-turrets, lit windows and rocky cliff; the rest is a design spec, not
-built.** Issue #372, part 1 of the Keep epic #369. See "Built so far"
-below for what K1, K2 and K3 do. Design and content leads were out; the calls here were made by
+**Status: parts K1 (#383), K2 (#419), K3 (#420) and K11 (#432) built:
+the format, the tools, the structure of three climbing rings on the
+Crag, the Chasm, the Causeway up the cliff and the Rise, the Keep's own
+stone, roofs, turrets, lit windows and rocky cliff, and its life (birds,
+the bell, sun shafts, spray, banners in the wind); the rest is a design
+spec, not built.** Issue #372, part 1 of the Keep epic #369. See "Built
+so far" below for what K1, K2, K3 and K11 do. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. It assumes the bigger world of #368, being built alongside: a world
 512 blocks tall (0.5 m blocks), the ground surface at about block 192, about
@@ -208,8 +209,14 @@ the Crag, below its cliff. No animal is placed on the Keep itself: its
 own blocks, and the grass and trees on its Crag, are no animal's habitat
 and no bird's perch (K3, `world.BlockID.Keep`). The tests
 `TestAnimalsLiveRoundTheKeepAndNeverOnIt` and `TestTheKeepIsNoHabitat`
-hold both. Its crows and flocks are the start of the towers' birds; a
-perch on the towers is for a later part.
+hold both.
+
+Built (K11, #432): see "Built so far". The towers' birds fly and never
+land: they circle in the empty air round their towers, so the Keep stays
+no bird's perch. The bell is heard only in what it does for now: at
+dawn and dusk the flocks wheel wider and higher while it tolls. Its
+object is K6's (the Spire's bell chamber), its sound waits for the game's
+sound. Torches and braziers in the wards are K6's too.
 
 ## The caverns
 
@@ -709,6 +716,51 @@ with shaded stones, sent 4.68 MB (+33%); the first mountain sent 4.87 MB
 (+38%). Any later K step that adds blocks to the Crag must take bytes out
 first.
 
+**K11, alive (#432).** Built:
+
+![K11: birds round the Spire, sun shafts in the Great Hall, spray at the north waterfall, the east tower's banner](images/keep-k11.jpg)
+
+Every part is drawn by each game on its own, from
+`data/keep/alive.json` (see "What makes the Keep alive" in
+[Tooling](tooling.md)): nothing more is sent on join (+0 bytes) or saved,
+and the protocol and the save form do not change.
+
+- **Birds round the towers.** Four flocks, 76 birds: 32 round the Spire,
+  16 round each of the east and west towers and 12 round the gate's west
+  drum. Each bird is a dark body with two wings that beat and glide, on
+  its own circle and height, and the flock rises and falls slowly. They
+  never land. A test holds that each flock's air, at its widest and
+  highest and a wingspan round it, is empty in the stamped Keep.
+- **The bell at dawn and dusk.** At 6:00 and 18:00 on the land's clock
+  the Spire's bell tolls 6 times, one every 2.5 seconds: the flocks wheel
+  1.6 times as wide and 18 blocks higher, then settle over three tolls.
+- **Sun shafts in the Great Hall.** By day the sun shines through the
+  Great Hall's windows on its side: a beam from each window slants down
+  across the hall along the sun's light, bright at the window and fading
+  60 blocks in. The game finds the hall's 15 windows in the world itself.
+  They are drawn within 200 blocks of the hall.
+- **Spray where the waterfalls land.** White mist rises and spreads where
+  each of the three waterfalls meets its pool, and a little at its lip.
+- **Banners in the wind.** The banners' cloth sways and ripples in the
+  wind from the west: the block shader moves each corner of a banner
+  block, so the cloth bends block by block.
+
+Measured (K11, seed 7, `-bench 10`, median frame, two runs each, against
+main; the Mac was busy, so single numbers move by about 1 ms; the bench's
+flight looks at the Keep from player 1's start, with the Spire's flock in
+view):
+
+| Players | Hour | main (K3) | K11 | Chunks drawn |
+|---|---|---|---|---|
+| 1 | 12 | 8.3, 5.7 ms | 6.3, 5.8 ms | 1306 → 1305 |
+| 1 | 23 | 8.3, 8.0 ms | 7.9, 5.8 ms | 1306 → 1305 |
+| 18 | 12 | 9.6, 8.2 ms | 8.2, 7.7 ms | 1764 → 1764 |
+| 18 | 23 | 9.8, 8.1 ms | 8.1, 7.9 ms | 1764 → 1764 |
+| 18 | 6:03, the bell tolling | 8.0, 8.3 ms | 7.8, 8.1 ms | 1764 → 1764 |
+
+Within the noise: 76 birds are 152 triangles, and the spray and shafts a
+few hundred more. The join is unchanged (+0 bytes).
+
 ## Build order (one pull request each)
 
 | Part | What | Needs |
@@ -723,7 +775,7 @@ first.
 | K8 | **Secrets.** Levers, doors, keys, hidden rooms, Codex entries | K6 |
 | K9 | **Ward monsters.** Waking and sleeping wards, spawns by level, the fall rule, scaling | K6, #367 part 2 |
 | K10 | **Loot and bounties.** Each keeper's chests, drops, the bounty board, `data/keep/bounties.json` | K9 |
-| K11 | **Alive.** Birds, bells, light shafts, waterfall spray, banners in the wind | K3 |
+| K11 | **Built (#432).** **Alive.** Birds, bells, light shafts, waterfall spray, banners in the wind | K3 |
 | Later | The world boss on the battlements; the dragon | K9 |
 
 Each part updates this file (its section says "Built"), design.md, and
@@ -788,6 +840,21 @@ Each part updates this file (its section says "Built"), design.md, and
   - No turrets on the Spire: they would rise past block 510. Its crown
     and four banners mark it instead.
   - Lanterns on the roads' parapets, so the climb is lit at night.
+- K11 (#432), engineering's calls with design out (FYI on #369):
+  - The birds are flight-only: they circle in the air round the towers
+    and never perch, so the Keep stays no animal's home (K1/K3).
+  - The bell is its timing and what it does to the flocks, no object
+    and no sound yet. Codex tiebreak: A, timing and effect now, the bell
+    in K6's chamber, its sound with audio. A bell on the Spire's top
+    would stand where the Heartfire burns, and leaving it out loses the
+    dawn and dusk the bell marks.
+  - The banners sway in the block shader, not as separate cloth: they
+    stay the Keep's blocks, sent and lit as before. Their faces are never
+    joined, so a banner many blocks tall bends.
+  - The shafts are drawn near the hall only, as light added to the
+    picture, not lit into the world: the hall's light stays the world's.
+  - All the numbers are in a data file, checked against the plan, so
+    design can tune them without code.
 - The Keep's middle is the Heart's middle; the gate faces south; the
   curtain is a flat-top hexagon so its corners point at the Heart's
   notches and leave room for the Rim Road (geometry, this spec).

@@ -157,8 +157,23 @@ func validate(dir string) validation {
 		_, err := daytime.Read(path, b)
 		return err
 	})
+	var plan *keepplan.Plan
 	v.file(read, keepplan.File, func(path string, b []byte) error {
-		_, err := keepplan.Read(path, b)
+		var err error
+		plan, err = keepplan.Read(path, b)
+		return err
+	})
+	v.file(read, keepplan.AliveFile, func(path string, b []byte) error {
+		// What dresses the Keep is checked against the folder's plan, or
+		// the game's when the folder has none.
+		p := plan
+		if p == nil {
+			var err error
+			if p, err = keepplan.Shipped(); err != nil {
+				return err
+			}
+		}
+		_, err := keepplan.ReadAlive(path, b, p)
 		return err
 	})
 	v.checked = len(read)

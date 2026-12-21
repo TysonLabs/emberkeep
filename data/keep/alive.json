@@ -1,0 +1,14 @@
+{
+ "$schema_version": 1,
+ "note": "What makes the Keep alive (K11, docs/keep.md \"Alive\"): drawn by each game on its own, nothing sent. Heights of a flock are over the top of its tower's stone; the birds fly only in empty air and never land (a test holds it).",
+ "flocks": [
+  {"tower": "spire", "birds": 32, "out_blocks": 6, "wide_blocks": 34, "low_blocks": 8, "high_blocks": 36, "speed_blocks_s": 11, "wingspan_blocks": 2.5},
+  {"tower": "east tower", "birds": 16, "out_blocks": 4, "wide_blocks": 24, "low_blocks": 60, "high_blocks": 84, "speed_blocks_s": 9, "wingspan_blocks": 2},
+  {"tower": "west tower", "birds": 16, "out_blocks": 4, "wide_blocks": 24, "low_blocks": 60, "high_blocks": 84, "speed_blocks_s": 9, "wingspan_blocks": 2},
+  {"tower": "gate west drum", "birds": 12, "out_blocks": 4, "wide_blocks": 20, "low_blocks": 52, "high_blocks": 72, "speed_blocks_s": 8, "wingspan_blocks": 2}
+ ],
+ "wind": {"sway_blocks": 0.35, "wave_s": 2.4},
+ "bell": {"hours": [6, 18], "tolls": 6, "every_s": 2.5, "startle": 1.6, "lift_blocks": 18},
+ "shafts": {"hall": "great hall", "long_blocks": 60, "strength": 0.22},
+ "spray": {"puffs": 28, "rise_blocks": 22, "spread_blocks": 14, "life_s": 5}
+}

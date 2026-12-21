@@ -58,6 +58,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
 | `keep/keep.json` | 2 | `internal/keep` (`plan.go`, `check.go`) | "The Keep's plan" below, and [The Keep](keep.md) |
+| `keep/alive.json` | 1 | `internal/keep` (`alive.go`) | "What makes the Keep alive" below |
 | `models/creatures/<name>/creature.json` | 1 | `internal/creature` (`file.go`) | [Making a character](models.md) |
 
 The paths are in `data/`, except the creature files. Except for the Codex
@@ -124,6 +125,25 @@ Crag's cliff and the Keep's height over the lowest land, and how many of
 its columns are outside the Heart, if any. A changed plan is
 stamped into every saved world on the server's next start (see "Built so
 far" in [The Keep](keep.md)).
+
+### What makes the Keep alive
+
+`data/keep/alive.json` (version 1, #432, part K11 of [The Keep](keep.md))
+holds the numbers of the Keep's life, which each game draws on its own:
+nothing is sent. It is checked against the plan it dresses (the folder's
+`keep.json`, or the game's): a tower or a hall it names must be in the
+plan.
+
+| Field | What it is |
+|---|---|
+| `note` | Optional words for people |
+| `flocks[]` | At most 12. Birds circling a tower and never landing: `tower`, by its name in `keep.json`; `birds` (1 to 60); `out_blocks`, the nearest circle out from the tower's wall (2 to 80), and `wide_blocks`, how much farther out the farthest is (0 to 80); `low_blocks` and `high_blocks`, the heights they fly between over the top of the tower's stone (-200 to 200, high at least low); `speed_blocks_s` (1 to 40); `wingspan_blocks` (0.5 to 6). A test holds that every flock's air, at its widest and highest, is empty |
+| `wind` | The banners' cloth: `sway_blocks`, how far it moves (0 to 1), and `wave_s`, how many seconds a wave takes to run down it (0.5 to 20) |
+| `bell` | The Spire's bell: `hours`, at most 4, of the land's clock it tolls at (0 to 24); `tolls` (1 to 24), one every `every_s` (0.5 to 20); while it tolls the flocks wheel `startle` times as wide (1 to 3) and `lift_blocks` higher (0 to 60) |
+| `shafts` | The sun's light through a hall's windows by day: `hall`, by its name in `keep.json`; `long_blocks`, how far into the hall (1 to 120); `strength`, how bright (0 to 1) |
+| `spray` | The mist where each waterfall lands: `puffs` for each (0 to 64), rising `rise_blocks` (0 to 80) and spreading `spread_blocks` (0 to 40) over `life_s` seconds (0.5 to 30) |
+
+`playground -validate` checks it with the other data files.
 
 ## When a format changes
 

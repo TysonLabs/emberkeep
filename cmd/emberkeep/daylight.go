@@ -55,6 +55,15 @@ func (g *game) hour() float64 {
 	return d.Hour(g.day.Phase(g.now()))
 }
 
+// daySeconds gives the server's real-time length of the land's day. Before
+// its first Clock, use the built-in length that the server uses by default.
+func (g *game) daySeconds() float64 {
+	if n := g.day.Length(); n > 0 {
+		return n
+	}
+	return daytime.Built().DayMinutes * 60
+}
+
 // validFixedHour says whether h is the -hour flag's internal default, or
 // an hour the flag promises. The comparisons also reject NaN and infinity.
 func validFixedHour(h float64) bool { return h == -1 || h >= 0 && h <= 24 }
@@ -80,7 +89,7 @@ func colour(c [3]float32) rl.Color {
 // setDaylight lights the scene for an hour: the sky, the fog, the land's
 // light in the block shader, the characters, the ground cover and the
 // animals. Call it once a frame, before draw.
-func (s *scene) setDaylight(hour float64) {
+func (s *scene) setDaylight(hour, daySeconds float64) {
 	t := daytime.Built()
 	l := t.At(hour)
 	s.day = dayView{hour: hour, look: l, top: colour(l.Sky), sun: t.Sun(hour), moon: t.Moon(hour), tint: l.Tint()}
@@ -103,6 +112,7 @@ func (s *scene) setDaylight(hour float64) {
 	if s.wild != nil {
 		s.wild.dim = s.day.tint
 	}
+	s.alive.update(hour, daySeconds)
 }
 
 // setCoded tells the block shader whether the colours it is given next

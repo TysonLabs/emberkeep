@@ -314,6 +314,22 @@ when the program starts: a built-in file with a mistake stops it.
   own land. Measured on an M3 Max, seed 1: see "Built so far" in
   [The Keep](keep.md) for K1's, K2's and K3's cost against the land without
   the Keep.
+- **The Keep alive** (#432, part K11 of [The Keep](keep.md)): drawn by
+  the client alone (`cmd/emberkeep/alive.go`), from
+  `data/keep/alive.json` (`keep.Alive`, checked against the plan). Nothing
+  is sent or saved. `keep.Plan.BirdAt` places each of the towers' birds
+  on its own circle in the air round its tower (`Plan.FlockSpace`, which a
+  test holds is empty in the stamped Keep), so they never land; they are
+  drawn as two dark triangles each. The Spire's bell is the land's hour:
+  at its hours the flocks widen and rise while it tolls. The sun's shafts
+  in the Great Hall start at the hall's lit windows, which the client
+  finds in its own world when it arrives (`hallWindows`), and are drawn
+  added, along the sun, within 200 blocks of the hall. The waterfalls'
+  spray is billboards at each fall's foot and lip (`Plan.Falls`, where K3
+  stamps them). The banners sway in the block shader: the mesher gives a
+  banner's faces alpha 254 (`mesh.BannerAlpha`) and never joins them,
+  and the vertex shader moves those corners with the `wind` uniform; the
+  fragment shader draws them whole.
 - Water fills every empty block below the water level, as still water (a
   source, see "Flowing water"). Sand lies at and just
   above the water line, grass above that, and bare stone above the rock line.
