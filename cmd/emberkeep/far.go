@@ -420,7 +420,9 @@ func keepFarOf(l worldgen.Land) keepFarPlan {
 // shades that cannot be told apart far away are one.
 func farLook(b world.BlockID) world.BlockID {
 	switch b {
-	case world.KeepStonePale, world.KeepStoneDark:
+	case world.KeepStonePale, world.KeepStoneDark, world.MossStone, world.Flagstone:
+		// Moss is not seen so far away, nor the courtyards' paving
+		// from below.
 		return world.KeepStone
 	case world.CragRockDark:
 		return world.CragRock
@@ -448,7 +450,7 @@ type keepFarMade struct {
 // holds them now. It only reads the world.
 func makeKeepFar(w *world.World, k keepFarPlan) keepFarMade {
 	p := &k.piece
-	o := mesh.Outline{Columns: p.column, Look: farLook, Surface: true, Lit: true, Skip: k.skip}
+	o := mesh.Outline{Columns: p.column, Look: farLook, Surface: true, Lit: true, Skip: k.skip, Fill: true}
 	outline := mesh.SilhouetteOf(w, p.lo, p.hi, farCell, o)
 	at := [3]float64{float64(p.lo[0]), float64(p.lo[1]), float64(p.lo[2])}
 	outline.Append(mesh.Rounds(k.rounds, at))

@@ -826,7 +826,8 @@ The way to see something big from far away, built for the Keep (see
 - **The outline** is `mesh.SilhouetteOf`: the box cut into cells of 4
   blocks (2 m), a cell solid when at least half its blocks are opaque, in
   the look of the opaque block it has most of. The Keep's three shades of
-  stone and two of rock count as one each (`farLook`). Faces are made only
+  stone, its moss stone and the courtyards' paving count as one, and its
+  two of rock as one (`farLook`). Faces are made only
   in the piece's columns, where a solid cell meets one that is not, in
   the box or just outside it, so the inside and the sides against the
   ground round it cost nothing. Faces of one look side by side are
@@ -834,18 +835,21 @@ The way to see something big from far away, built for the Keep (see
   outline. Its options (`mesh.Outline`): `Columns`; `Look`; `Surface`, a
   cell in the look of its blocks open to the air (the Keep's: roofs show
   their slate and tile, not the stone under them); `Skip`, blocks left
-  out as air because another mesh draws them; and `Lit`, faces with the
+  out as air because another mesh draws them; `Fill`, air no open air
+  reaches through cells filled, so closed rooms and halls make no faces;
+  and `Lit`, faces with the
   light codes of the open sky and the sun (as `BuildLit`'s), drawn with
   the lit chunks' decoding so the hour lights them in either look.
 - **The Keep's towers** with cones are drawn smooth from the plan, in the
   same mesh: `keep.Plan.Rounds` gives each body, cone over the eaves,
   turret and iron spike as a round solid that narrows evenly
-  (`mesh.Rounds`, 16 sides on a big tower), and the outline skips their
+  (`mesh.Rounds`: 16 sides on the great towers, 12 on the others, a
+  pointed spike, and an underside only under a big cone's eaves), and the outline skips their
   blocks (`keep.InRound`, a test holds it covers every block of their
   roofs). `keep.Plan.Panels` gives their banners and rows of window slits
   as flat faces (`mesh.Panels`); a lit slit glows at every hour. Cells of
   4 blocks lost the cones' points and made the towers fat. The Keep's far
-  mesh has 28,582 triangles (cells 21,142, towers 4,872, panels 2,568),
+  mesh has 29,876 triangles (cells 23,612, towers 3,696, panels 2,568),
   under its budget of 30,000 (`keepOutlineMost`, a test with 1 and 18
   players).
 - **Its lights** are `mesh.FarLights`: for each face of a cell with lit
@@ -854,7 +858,7 @@ The way to see something big from far away, built for the Keep (see
   fifth). By night they are drawn after the water, added to what is
   behind them, dimmed by the fog at their distance, and hidden by what
   stands in front, so the Keep's hundreds of windows glow from every plot.
-  The Keep's have about 12,000 triangles (budget 16,000), drawn only by
+  The Keep's have about 15,000 triangles (budget 16,000), drawn only by
   night.
 - **Past 256 blocks** (`farNear`, from the camera to the nearest point of
   the piece) the outline is drawn and the chunks it stands for are not;

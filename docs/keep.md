@@ -731,12 +731,14 @@ first. K5 found the bytes: chunks are sent packed (below).
   reach (276 blocks from the middle), from block 224 to the top of the
   world. It is made from the blocks the game already has and from the
   plan, so nothing more is sent on join (+0 bytes; the protocol and the
-  save form do not change). It has three parts, 28,582 triangles in all,
+  save form do not change). It has three parts, 29,876 triangles in all,
   under the budget of 30,000 (a test, with 1 and 18 players):
-  - **The outline** (21,142 triangles): the Keep and its cliff in cells
+  - **The outline** (23,612 triangles): the Keep and its cliff in cells
     of 4 blocks. A cell takes the look of its blocks open to the air, so
-    roofs show their slate and red tile, not the stone under them.
-  - **The towers** (4,872): the 31 towers with cones drawn smooth from
+    roofs show their slate and red tile, not the stone under them. Rooms
+    and halls closed at the size of a cell are filled, as nobody outside
+    sees them, and moss and the courtyards' paving take the stone's look.
+  - **The towers** (3,696): the 31 towers with cones drawn smooth from
     the plan (`keep.Rounds`): their round bodies, their cones over the
     eaves, their turrets and iron spikes. Cells of 4 blocks lost every
     cone's point and made the towers fat; the outline leaves those
@@ -1039,6 +1041,15 @@ Each part updates this file (its section says "Built"), design.md, and
     their surface; the faces take the hour's light; and the lighter fog
     is for the night only. Cells of 2 blocks were tried and rejected:
     121,000 triangles, four times the budget.
+  - K5 and K6 put the Hearthyard, the ward buildings and the gallery on
+    the Crag: the far mesh grew to 32,002 triangles. It was brought back
+    under 30,000 (29,876) with cuts not seen from the plots, not with a
+    higher budget: closed rooms filled (−400), moss and paving in the
+    stone's look (−550), pointed iron spikes (−348), no underside under a
+    turret's cone of eaves a block wide (−580), and 12 sides on the
+    towers narrower than 16 blocks (−248). Cells needing 60% opaque
+    blocks were tried and rejected: the giants at the gate lost their
+    arms.
   - By day the air's fog, not the 45% of "The far view" item 2: the Keep
     takes about 60% of the haze's colour from player 1's plot by day,
     as K3 did, and stays readable; at night it keeps the lighter fog.

@@ -55,6 +55,10 @@ type Outline struct {
 	// outline leaves out, as if they were air: those another mesh draws
 	// (Rounds).
 	Skip func(x, y, z int, b world.BlockID) bool
+	// Fill, when set, fills the air no open air reaches: rooms and halls
+	// closed at the size of a cell make no faces, as nobody outside sees
+	// them.
+	Fill bool
 }
 
 // farSky is the share of the sky's light on an outline's face, as on a
@@ -104,6 +108,9 @@ func SilhouetteOf(w *world.World, lo, hi [3]int, cell int, o Outline) Mesh {
 			}
 		}
 	}
+	if o.Fill {
+		fillClosed(looks, need, m0, n[1]+2, m2)
+	}
 	ours := func(c [3]int) bool { return cols[c[2]*n[0]+c[0]] }
 	// One plane of faces at a time, for each side, joined as the chunk
 	// mesher joins them: in rows, then rows of the same width.
@@ -137,6 +144,59 @@ func SilhouetteOf(w *world.World, lo, hi [3]int, cell int, o Outline) Mesh {
 		}
 	}
 	return m
+}
+
+// fillClosed fills the air cells of looks, a grid m0 wide, ny high and
+// m2 deep, that no open air reaches through the sides of cells. Open air is
+// the grid's outer layer and every column not looked at (need false): what
+// is outside the outline. A filled cell takes a look that is never drawn,
+// as it has no open air beside it.
+func fillClosed(looks []world.BlockID, need []bool, m0, ny, m2 int) {
+	open := make([]bool, len(looks))
+	var todo []int
+	add := func(i int) {
+		if !open[i] && looks[i] == world.Air {
+			open[i] = true
+			todo = append(todo, i)
+		}
+	}
+	for y := range ny {
+		for z := range m2 {
+			for x := range m0 {
+				if y == 0 || y == ny-1 || z == 0 || z == m2-1 || x == 0 || x == m0-1 || !need[z*m0+x] {
+					add((y*m2+z)*m0 + x)
+				}
+			}
+		}
+	}
+	for len(todo) > 0 {
+		i := todo[len(todo)-1]
+		todo = todo[:len(todo)-1]
+		x, z, y := i%m0, (i/m0)%m2, i/(m0*m2)
+		if x > 0 {
+			add(i - 1)
+		}
+		if x < m0-1 {
+			add(i + 1)
+		}
+		if z > 0 {
+			add(i - m0)
+		}
+		if z < m2-1 {
+			add(i + m0)
+		}
+		if y > 0 {
+			add(i - m0*m2)
+		}
+		if y < ny-1 {
+			add(i + m0*m2)
+		}
+	}
+	for i, b := range looks {
+		if b == world.Air && !open[i] {
+			looks[i] = world.Stone
+		}
+	}
 }
 
 // cellLook is the look of one cell: Air when fewer than o.Solid of its
@@ -355,12 +415,18 @@ func (r Round) Clip(lo, hi float64) (Round, bool) {
 	return c, true
 }
 
+// undersideFrom is the narrowest cone with an underside: a narrower one
+// (a turret's) has eaves of a block, too thin to see from far below.
+const undersideFrom = 8
+
 // roundSides is how many sides a Round of a radius has: enough that a
 // big tower is round far away, few for a spike.
 func roundSides(r float64) int {
 	switch {
-	case r >= 8:
+	case r >= 16:
 		return 16
+	case r >= 8:
+		return 12
 	case r >= 3:
 		return 10
 	}
@@ -399,7 +465,7 @@ func Rounds(rounds []Round, lo [3]float64) Mesh {
 			}
 			m.addFace([4]vec{b0, b1, t1, t0}, corners, nv, tile, wide, high, roundLight(nv, r.X, r.Z))
 		}
-		if r.Top == 0 && r.Radius > 1 {
+		if r.Top == 0 && r.Radius >= undersideFrom {
 			// The underside of a cone, for its eaves seen from below.
 			down := vec{0, -1, 0}
 			c := vec{float32(r.X - lo[0]), float32(r.Low - lo[1]), float32(r.Z - lo[2])}

@@ -64,7 +64,7 @@ func (p *Plan) Rounds() []Round {
 
 // spike is the iron spike on the tip of a cone at x, z whose point is at y.
 func spike(x, z, y float64) Round {
-	return Round{X: x, Z: z, Radius: 1, Top: 0.3, Low: y - 1, High: y + finial, Block: world.Iron}
+	return Round{X: x, Z: z, Radius: 1, Top: 0, Low: y - 1, High: y + finial, Block: world.Iron}
 }
 
 // InRound gives whether the block at x, y, z, in blocks from the Keep's

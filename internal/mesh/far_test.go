@@ -372,3 +372,41 @@ func TestARoundIsClippedToItsBox(t *testing.T) {
 		t.Errorf("the cone cut at 230 is %+v, want up to 230 at radius 2.5", c)
 	}
 }
+
+// With Fill, a room closed at the size of a cell makes no faces inside
+// it, and one open to the air still does (K4, after K6 hollowed the
+// Keep's towers and halls).
+func TestAnOutlineFillsClosedRooms(t *testing.T) {
+	// A hollow box of stone, 16 blocks a side, its room 8 a side in the
+	// middle, and a doorway of a whole cell when open is true.
+	box := func(open bool) *world.World {
+		w := new(world.World)
+		for x := 0; x < 16; x++ {
+			for y := 200; y < 216; y++ {
+				for z := 0; z < 16; z++ {
+					room := x >= 4 && x < 12 && y >= 204 && y < 212 && z >= 4 && z < 12
+					door := open && x >= 4 && x < 8 && y >= 204 && y < 208 && z < 4
+					if !room && !door {
+						w.Set(x, y, z, world.Stone)
+					}
+				}
+			}
+		}
+		return w
+	}
+	lo, hi := [3]int{0, 200, 0}, [3]int{16, 216, 16}
+	faces := func(w *world.World, fill bool) int {
+		m := SilhouetteOf(w, lo, hi, 4, Outline{Fill: fill})
+		return m.VertexCount() / vertsPerFace
+	}
+	outside := faces(box(false), true)
+	if inside := faces(box(false), false); inside <= outside {
+		t.Fatalf("the closed room makes %d faces unfilled and %d filled, want fewer filled", inside, outside)
+	}
+	if outside != 6 {
+		t.Errorf("the filled box has %d faces, want its 6 sides", outside)
+	}
+	if open := faces(box(true), true); open <= outside+1 {
+		t.Errorf("the room with a doorway has %d faces filled, want its inside too", open)
+	}
+}
