@@ -46,6 +46,18 @@ func TestAWardsBannerNamesItAndItsLevels(t *testing.T) {
 	}
 }
 
+func TestTravelForgetsAWardsBanner(t *testing.T) {
+	g := keeperOnTheLand(t)
+	g.hear([]proto.Event{proto.WardState{Name: "Garden Ward", Levels: [2]int{1, 3}}})
+	if g.ward == nil || len(g.wardBanners) != 1 {
+		t.Fatalf("before travel the ward is %+v, banners %+v", g.ward, g.wardBanners)
+	}
+	g.hear([]proto.Event{proto.Entered{World: proto.Grounds}})
+	if g.ward != nil || len(g.wardBanners) != 0 {
+		t.Errorf("after travel the ward is %+v, banners %+v", g.ward, g.wardBanners)
+	}
+}
+
 func TestDownedInAWardWaitsForAFriendThenWakesByTheHearth(t *testing.T) {
 	g := keeperOnTheLand(t)
 	g.hear([]proto.Event{proto.WardState{Name: "Spire Court", Levels: [2]int{8, 10}}})
