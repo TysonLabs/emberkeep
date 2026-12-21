@@ -378,8 +378,9 @@ Delver, Wright).
   Shield Charge dashes 8 blocks and hits everything on the way; Leap
   Back jumps 6 blocks back and ends the keeper's own blow, as a roll
   does; Fireball bursts on its first enemy; Rekindle gets fallen friends
-  in a dungeon up at once. They play stand-in clips and effects until
-  design's (S5).
+  in a dungeon up at once. Every skill has its own icon, and Spin
+  Slash, Shield Bang, Shield Charge and Leap Back their own clips (S5,
+  #415); their own effects come in S5's second part.
 - **A weapon type's ten levels, to start with:** two skills at level 1 (the
   basic attack and the signature skill); a new skill at levels 2, 4, 6 and
   8 (the sixteen skills of [Weapon skills](skills.md); one not built yet

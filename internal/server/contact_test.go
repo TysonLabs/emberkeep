@@ -61,9 +61,10 @@ func TestAttackClipContactIsTheServerHit(t *testing.T) {
 		for i := range skills {
 			s := &skills[i]
 			if s.Act == nil || s.Act.Reach == 0 {
-				// The block stance stands in for the shield skills' clips
-				// until part S5 makes them (#371): it is not an attack
-				// clip, so it has no wind-up or follow-through.
+				// A clip that reaches nothing itself is not an attack
+				// clip: Raise Shield's block stance, and Spin Slash's and
+				// Shield Bang's own clips, whose hit is the skill's circle
+				// round the body (#371 S5).
 				continue
 			}
 			what := fmt.Sprintf("%s skill %d (%s)", fam.ID(), i, s.Act.Name)

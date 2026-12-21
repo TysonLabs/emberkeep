@@ -155,7 +155,7 @@ func CancelOpen(g Going, f *fluidity.Fluidity) bool {
 		open, hit = f.Cancel.FinisherOpenMS, f.StepHitMS(g.Step)
 	case g.Basic:
 		open, hit = f.StepStartMS(g.Step)+f.Cancel.SlashOpenMS, f.StepHitMS(g.Step)
-	case g.Act == pose.Slam:
+	case g.Act == pose.Slam || g.Act == pose.ShieldCharge:
 		open, hit = f.Cancel.SlamOpenMS, g.Act.HitTime()*1000
 	default:
 		return false

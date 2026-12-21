@@ -1,0 +1,111 @@
+{
+  "$schema_version": 1,
+  "action": "bow-leap",
+  "layer": "full",
+  "phases": {
+    "windup_ms": 60,
+    "strike_ms": 290,
+    "recover_ms": 250
+  },
+  "hit_ms": 200,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "start",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 60,
+      "name": "crouch",
+      "ease": "out",
+      "joints": {
+        "Lean": 12,
+        "ChestLean": 4,
+        "ArmR": 35,
+        "ArmOutR": 10,
+        "ElbowR": 70,
+        "ArmL": 55,
+        "ArmOutL": 10,
+        "ElbowL": 50,
+        "HipR": 30,
+        "KneeR": 50,
+        "AnkleR": 15,
+        "HipL": 30,
+        "KneeL": 50,
+        "AnkleL": 15,
+        "Hips": 1.15
+      }
+    },
+    {
+      "ms": 200,
+      "name": "hit: top of the hop",
+      "ease": "in",
+      "joints": {
+        "Lean": -16,
+        "ChestLean": -6,
+        "HeadPitch": -8,
+        "ArmR": 45,
+        "ArmOutR": 35,
+        "ElbowR": 40,
+        "ArmL": 80,
+        "ArmOutL": 12,
+        "ElbowL": 15,
+        "HipR": 25,
+        "KneeR": 70,
+        "AnkleR": -10,
+        "HipL": 55,
+        "KneeL": 85,
+        "AnkleL": -10,
+        "Hips": 2.25
+      }
+    },
+    {
+      "ms": 350,
+      "name": "land",
+      "ease": "in-out",
+      "joints": {
+        "Lean": 10,
+        "ChestLean": 4,
+        "ArmR": 30,
+        "ArmOutR": 25,
+        "ElbowR": 60,
+        "ArmL": 65,
+        "ArmOutL": 15,
+        "ElbowL": 35,
+        "HipR": 22,
+        "KneeR": 45,
+        "AnkleR": 12,
+        "HipL": 35,
+        "KneeL": 55,
+        "AnkleL": 12,
+        "Hips": 1.2
+      }
+    },
+    {
+      "ms": 470,
+      "name": "rise",
+      "ease": "in-out",
+      "joints": {
+        "Lean": 4,
+        "ChestLean": 1,
+        "ArmR": 20,
+        "ArmOutR": 8,
+        "ElbowR": 70,
+        "ArmL": 45,
+        "ArmOutL": 8,
+        "ElbowL": 50,
+        "HipR": 8,
+        "KneeR": 15,
+        "HipL": 8,
+        "KneeL": 15,
+        "Hips": 1.38
+      }
+    },
+    {
+      "ms": 600,
+      "name": "end",
+      "joints": {}
+    }
+  ]
+}

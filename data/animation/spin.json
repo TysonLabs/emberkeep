@@ -1,0 +1,178 @@
+{
+  "$schema_version": 1,
+  "action": "spin",
+  "layer": "upper",
+  "phases": {
+    "windup_ms": 160,
+    "strike_ms": 240,
+    "recover_ms": 320
+  },
+  "hit_ms": 300,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "Ready",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 160,
+      "name": "coil",
+      "ease": "linear",
+      "joints": {
+        "Twist": -45,
+        "Lean": 3,
+        "ChestTwist": -12,
+        "ChestLean": 1,
+        "HipTwist": -20,
+        "ShoulderUpR": 6,
+        "ArmR": 80,
+        "ArmOutR": 60,
+        "ElbowR": 30,
+        "ForearmRoll": -10,
+        "WristBend": -65,
+        "WristRoll": -10,
+        "Wrist": -54,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -8,
+        "ArmL": 45,
+        "ArmOutL": -12,
+        "ElbowL": 125,
+        "KneeR": 12,
+        "KneeL": 12
+      }
+    },
+    {
+      "ms": 240,
+      "name": "spin 1/2 (wrap +180)",
+      "ease": "hold",
+      "joints": {
+        "Twist": 180,
+        "Lean": 6,
+        "ChestTwist": 10,
+        "ChestLean": 2,
+        "HipTwist": 180,
+        "ShoulderUpR": 6,
+        "ArmR": 80,
+        "ArmOutR": 70,
+        "ElbowR": 8,
+        "ForearmRoll": -10,
+        "WristBend": -65,
+        "WristRoll": -10,
+        "Wrist": -54,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -8,
+        "ArmL": 45,
+        "ArmOutL": -12,
+        "ElbowL": 125,
+        "KneeR": 10,
+        "KneeL": 14
+      }
+    },
+    {
+      "ms": 241,
+      "name": "spin 1/2 (wrap -180)",
+      "ease": "linear",
+      "joints": {
+        "Twist": -180,
+        "Lean": 6,
+        "ChestTwist": 10,
+        "ChestLean": 2,
+        "HipTwist": -180,
+        "ShoulderUpR": 6,
+        "ArmR": 80,
+        "ArmOutR": 70,
+        "ElbowR": 8,
+        "ForearmRoll": -10,
+        "WristBend": -65,
+        "WristRoll": -10,
+        "Wrist": -54,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -8,
+        "ArmL": 45,
+        "ArmOutL": -12,
+        "ElbowL": 125,
+        "KneeR": 10,
+        "KneeL": 14
+      }
+    },
+    {
+      "ms": 300,
+      "name": "hit: blade sweeps round",
+      "ease": "linear",
+      "joints": {
+        "Twist": -70,
+        "Lean": 6,
+        "ChestTwist": 12,
+        "ChestLean": 2,
+        "HipTwist": -80,
+        "ShoulderUpR": 6,
+        "ArmR": 80,
+        "ArmOutR": 70,
+        "ElbowR": 8,
+        "ForearmRoll": -10,
+        "WristBend": -65,
+        "WristRoll": -10,
+        "Wrist": -54,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -8,
+        "ArmL": 45,
+        "ArmOutL": -12,
+        "ElbowL": 125,
+        "KneeR": 12,
+        "KneeL": 12
+      }
+    },
+    {
+      "ms": 400,
+      "name": "spin done",
+      "ease": "out",
+      "joints": {
+        "Twist": 12,
+        "Lean": 5,
+        "ChestTwist": 6,
+        "ChestLean": 2,
+        "HipTwist": 0,
+        "ShoulderUpR": 6,
+        "ArmR": 80,
+        "ArmOutR": 45,
+        "ElbowR": 25,
+        "ForearmRoll": -10,
+        "WristBend": -65,
+        "WristRoll": -10,
+        "Wrist": -54,
+        "AutoBendOff": 1,
+        "ShoulderFwdL": -8,
+        "ArmL": 45,
+        "ArmOutL": -12,
+        "ElbowL": 125,
+        "KneeR": 8,
+        "KneeL": 10
+      }
+    },
+    {
+      "ms": 520,
+      "name": "settle",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 6,
+        "Lean": 4,
+        "ChestTwist": 2,
+        "ChestLean": 1,
+        "HipTwist": 4,
+        "ArmR": 30,
+        "ArmOutR": 10,
+        "ElbowR": 60,
+        "ArmL": 58,
+        "ArmOutL": 12,
+        "ElbowL": 85,
+        "KneeL": 6
+      }
+    },
+    {
+      "ms": 720,
+      "name": "back to Ready",
+      "joints": {}
+    }
+  ]
+}

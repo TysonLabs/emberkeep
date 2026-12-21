@@ -11,6 +11,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/physics"
 	"github.com/TysonLabs/emberkeep/internal/pose"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/server"
 )
@@ -491,6 +492,26 @@ func TestAnotherPlayerShowsABufferedSkillWhenTheirOldBlowLooksGoing(t *testing.T
 	g.hear([]proto.Event{proto.Blow{Who: 2, Skill: 1, Combo: combat.StepSlash, Seed: 2}})
 	if act, _, _, _ := o.anim.Acting(); act != pose.Slam || o.skill != 1 || o.seed != 2 {
 		t.Errorf("the buffered skill is shown as %v, skill %d, seed %d", act, o.skill, o.seed)
+	}
+}
+
+// Spin Slash's clip reaches nothing itself: its hit is the skill's circle.
+// It is still a blow, so a click in its next-blow buffer starts the basic
+// attack when the spin ends, as it did when the skill played slash.
+func TestSpinSlashKeepsANextBlowPress(t *testing.T) {
+	g, asked := comboGame(t)
+	g.progress.Character.Weapons[progress.SwordShield].Level = 6
+	g.progress.Character.Loadout[progress.SwordShield] = [progress.BarSlots]uint8{6}
+	spin := placeOf(t, g.fight.Weapon(), "spin_slash")
+	g.tryAim(spin) // a self skill starts at once
+	if acting(g) != pose.Spin {
+		t.Fatalf("Spin Slash plays %v", acting(g))
+	}
+	g.playTo((pose.Spin.Length() - 0.01) * 1000)
+	g.click()
+	g.play(20)
+	if got := strikes(*asked); len(got) != 2 || got[0].Skill != spin || got[1].Skill != 0 || acting(g) != pose.Slash {
+		t.Errorf("after a buffered click, Strikes are %+v and the body plays %v; want Spin Slash then the basic slash", got, acting(g))
 	}
 }
 

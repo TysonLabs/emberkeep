@@ -193,6 +193,16 @@ moves and shapes until design draws theirs.
   fallen friend in it gets up at once, and everyone in it is healed.
   Try it in a dungeon with a friend down. In Sparring it only heals.
 
+Weapon skills, part S5 (#415), first half: clips and icons. Report
+whether each icon says what its skill does, before you read its name.
+
+- **Sixteen new icons.** Press K and look at each weapon's five skill
+  tiles, then the fighting bar. Each new skill has its own picture.
+- **Four new moves.** Spin Slash turns you a whole way round with the
+  sword out. Shield Bang bangs the sword on the shield. Shield Charge
+  leans in behind the shield as you dash. Leap Back is a real hop back.
+  Check each in third person (V).
+
 Day and night (#400).
 
 - **A day passes.** A whole day takes 20 minutes. Stand on your plot and

@@ -25,9 +25,9 @@ func TestEveryBlowReachesTheDummyAndLandsAsTheGameFeelsIt(t *testing.T) {
 	}
 	for _, s := range combat.SwordAndShield.Skills {
 		if s.Act == basic || s.Act.Reach == 0 {
-			// A stand-in clip (#371): the preview shows clips, and this one
-			// is the basic attack's, or the block's, which reaches nothing
-			// (Raise Shield and Shield Bang until S5).
+			// A clip that reaches nothing (#371): the block's (Raise
+			// Shield), or a skill whose hit is its circle round the body,
+			// not the clip (Spin Slash, Shield Bang).
 			continue
 		}
 		if k := onGrass.kicks(s.Act); len(k) != 2 || k[0] != impact.Ground || k[1] != impact.Heavy {

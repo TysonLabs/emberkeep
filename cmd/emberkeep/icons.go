@@ -36,6 +36,44 @@ var (
 	ringOfEmbersPNG []byte
 )
 
+// The weapon skills of levels 2, 4, 6 and 8 (#371 S5): original pixel
+// art made for Emberkeep, drawn by cmd/skillicons in the palette and the
+// outline of the pictures above (a test checks they are what it draws).
+var (
+	//go:embed art/raise_shield_48.png
+	raiseShieldPNG []byte
+	//go:embed art/shield_bang_48.png
+	shieldBangPNG []byte
+	//go:embed art/spin_slash_48.png
+	spinSlashPNG []byte
+	//go:embed art/shield_charge_48.png
+	shieldChargePNG []byte
+	//go:embed art/leap_back_48.png
+	leapBackPNG []byte
+	//go:embed art/triple_shot_48.png
+	tripleShotPNG []byte
+	//go:embed art/piercing_arrow_48.png
+	piercingArrowPNG []byte
+	//go:embed art/snare_arrow_48.png
+	snareArrowPNG []byte
+	//go:embed art/fire_ring_48.png
+	fireRingPNG []byte
+	//go:embed art/flame_line_48.png
+	flameLinePNG []byte
+	//go:embed art/fireball_48.png
+	fireballPNG []byte
+	//go:embed art/meteor_48.png
+	meteorPNG []byte
+	//go:embed art/warm_glow_48.png
+	warmGlowPNG []byte
+	//go:embed art/ember_shield_48.png
+	emberShieldPNG []byte
+	//go:embed art/drowsy_smoke_48.png
+	drowsySmokePNG []byte
+	//go:embed art/rekindle_48.png
+	rekindlePNG []byte
+)
+
 // iconArt is the picture of each slot that has one, by the slot's name.
 var iconArt = map[string][]byte{
 	"Swing":          swingPNG,
@@ -46,6 +84,22 @@ var iconArt = map[string][]byte{
 	"Burning Ground": burningGroundPNG,
 	"Ember Wave":     emberWavePNG,
 	"Ring of Embers": ringOfEmbersPNG,
+	"Raise Shield":   raiseShieldPNG,
+	"Shield Bang":    shieldBangPNG,
+	"Spin Slash":     spinSlashPNG,
+	"Shield Charge":  shieldChargePNG,
+	"Leap Back":      leapBackPNG,
+	"Triple Shot":    tripleShotPNG,
+	"Piercing Arrow": piercingArrowPNG,
+	"Snare Arrow":    snareArrowPNG,
+	"Fire Ring":      fireRingPNG,
+	"Flame Line":     flameLinePNG,
+	"Fireball":       fireballPNG,
+	"Meteor":         meteorPNG,
+	"Warm Glow":      warmGlowPNG,
+	"Ember Shield":   emberShieldPNG,
+	"Drowsy Smoke":   drowsySmokePNG,
+	"Rekindle":       rekindlePNG,
 }
 
 // iconNative is the size the pictures are drawn at.

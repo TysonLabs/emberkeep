@@ -1268,6 +1268,8 @@ game holds the sword and the shield.
 | `staff-bolt`, `staff-cast` | Fire Bolt, and Burning Ground's cast (#342) | The staff pointed ahead; raised high over 700 ms, then brought down at the hit |
 | `censer idle`, `censer run` | Stands or runs holding the Ember Censer (#343) | The censer held ahead at the side, swaying. Use `-hold "Ember censer"` |
 | `censer-swing`, `blessing` | Ember Wave, and Ring of Embers (#343) | The censer swung forward; lifted ahead in blessing |
+| `spin`, `shield-bang`, `shield-charge` | Spin Slash, Shield Bang and Shield Charge (#371 S5), from Ready | A whole turn with the sword out flat; the pommel banged on the shield; braced behind the shield, driven out at the hit |
+| `bow-leap` | Leap Back (#371 S5), from the Bow's rest | A crouch, a hop back with the knees tucked, a landing crouch. The body stays in place: the move is the game's |
 | `bow-idle`, `bow-ready`, `staff-idle`, `staff-run`, `staff-ready`, `censer-idle`, `censer-ready` | Each weapon stance alone, in place of Ready | One stance's own keys |
 | `bow-shot`, `volley` | The Bow's draw and shot, and Rain of Arrows (#341) | `bow-shot.json`: nock, draw to the cheek by 700 ms, loose on the hit at 730 ms, the string hand following through to 840 ms. `volley.json`: a dip, then the bow raised to the sky and loosed on the hit at 420 ms |
 

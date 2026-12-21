@@ -233,10 +233,11 @@ type weaponsFile struct {
 // the skill's, and a melee one's shape is its hit (#131 keeps shapes in
 // code).
 var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrust": pose.Thrust, "slash": pose.Slash, "slam": pose.Slam, "block": pose.Block,
-	"bow-shot": pose.BowShot, "volley": pose.Volley, "staff-bolt": pose.StaffBolt, "staff-cast": pose.StaffCast, "censer-swing": pose.CenserSwing, "blessing": pose.Blessing}
+	"bow-shot": pose.BowShot, "volley": pose.Volley, "staff-bolt": pose.StaffBolt, "staff-cast": pose.StaffCast, "censer-swing": pose.CenserSwing, "blessing": pose.Blessing,
+	"spin": pose.Spin, "shield-bang": pose.ShieldBang, "shield-charge": pose.ShieldCharge, "bow-leap": pose.BowLeap}
 
 // clipNames lists the clips a skill may play, for messages.
-const clipNames = "cast, chop, thrust, slash, slam, block, bow-shot, volley, staff-bolt, staff-cast, censer-swing or blessing"
+const clipNames = "cast, chop, thrust, slash, slam, block, bow-shot, volley, staff-bolt, staff-cast, censer-swing, blessing, spin, shield-bang, shield-charge or bow-leap"
 
 // ReadWeapons reads a weapons.json. It gives the four starter weapons, by
 // family: the Sword & Shield with its basic attack, combo and finisher

@@ -7,7 +7,9 @@ and Meteor. S3 built (#401): the states, and Raise Shield, Shield Bang,
 Snare Arrow, Ember Shield, Drowsy Smoke and Fire Ring's push; heals and
 wards grow with the weapon level. S4 built (#402): moves, bursts and
 revives, and Shield Charge, Leap Back, Fireball and Rekindle; every
-family has its five skills. S5 (the look) is not built.** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
+family has its five skills. S5 (the look) is being built (#415): its
+first part, the four new clips and the sixteen icons, is built; the
+effects come in its second.** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. When a part is built, its section here says "Built" and the
 matching sections of [design.md](design.md) and [ui.md](ui.md) change in
@@ -122,12 +124,12 @@ means the existing code does it from data alone.
 Signature: Shield Slam, a rectangle 6 × 3 blocks, harm 25, wait 6 s
 (value 4.2/s).
 
-| Level | Skill (id) | Key line (the note, a tooltip) | Shape and size | Harm / effect | Wait | Value | Clip (stand-in until drawn) | VFX | New code |
+| Level | Skill (id) | Key line (the note, a tooltip) | Shape and size | Harm / effect | Wait | Value | Clip (S5's own in bold) | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Raise Shield** (`raise_shield`) survival **Built (S3)** | "Hold up your shield! Hits from the front hurt much less." | Self, no aim. A gold half-circle of 2 blocks in front of the feet while it lasts | For 2.5 s, hits from the front 120° take 30% of their harm. The walk is the attack share (45%). A roll ends it | 10 s | guard | `block` (exists, 120 ms) | New `shield_raise`: a gold glint on the shield and the half-circle decal | `self`, `guard` |
-| 4 | **Shield Bang** (`shield_bang`) **Built (S3)** | "Bang your shield! Enemies near you come after you." | Circle round the body, radius 6 | Harm 5. Every creature hit makes the keeper its target for 4 s | 12 s | 0.4/s + taunt | New `shield-bang` (`block`) | Slam's crack ring and ground flash, gold | `self`, `around`, `taunt` |
-| 6 | **Spin Slash** (`spin_slash`) **Built (S2)** | "Spin round and hit everyone near you!" | Circle round the body, radius 4.5 (the Swing's reach) | Harm 18 | 8 s | 2.3/s, all round | New `spin` (`slash`) | The Swing's blade trail, a full circle | `self`, `around` |
-| 8 | **Shield Charge** (`shield_charge`) **Built (S4)** | "Charge ahead behind your shield!" | Rectangle 8 × 3 from the body, the way the camera looks; the keeper moves along it | Moves 8 blocks in 0.4 s, stops at walls and drops over 1 block. Harm 22 to every enemy in the strip, knocked 2 blocks | 12 s | 1.8/s + move | New `shield-charge` (`slam`) | Slam's debris and dust along the path | `move`, `knock_blocks` |
+| 4 | **Shield Bang** (`shield_bang`) **Built (S3)** | "Bang your shield! Enemies near you come after you." | Circle round the body, radius 6 | Harm 5. Every creature hit makes the keeper its target for 4 s | 12 s | 0.4/s + taunt | **`shield-bang`** (240 ms) | Slam's crack ring and ground flash, gold | `self`, `around`, `taunt` |
+| 6 | **Spin Slash** (`spin_slash`) **Built (S2)** | "Spin round and hit everyone near you!" | Circle round the body, radius 4.5 (the Swing's reach) | Harm 18 | 8 s | 2.3/s, all round | **`spin`** (300 ms) | The Swing's blade trail, a full circle | `self`, `around` |
+| 8 | **Shield Charge** (`shield_charge`) **Built (S4)** | "Charge ahead behind your shield!" | Rectangle 8 × 3 from the body, the way the camera looks; the keeper moves along it | Moves 8 blocks in 0.4 s, stops at walls and drops over 1 block. Harm 22 to every enemy in the strip, knocked 2 blocks | 12 s | 1.8/s + move | **`shield-charge`** (360 ms; the slam's strip) | Slam's debris and dust along the path | `move`, `knock_blocks` |
 
 Shield Bang is the "skill that makes enemies attack its user" which
 design.md gives only to the Sword & Shield. A boss is taunted too; a
@@ -140,7 +142,7 @@ Signature: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
 
 | Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip (stand-in) | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | **Leap Back** (`leap_back`) survival **Built (S4)** | "Jump back out of danger!" | Self, no aim | Moves 6 blocks backward in 0.35 s, 1 block high at the top. Stops at walls and at a drop over 1 block. Cancels the keeper's own blow before its hit, as a roll does | 8 s | move | New `bow-leap` (the Dodge roll's motion) | The Dodge's dust puff | `self`, `move` (back) |
+| 2 | **Leap Back** (`leap_back`) survival **Built (S4)** | "Jump back out of danger!" | Self, no aim | Moves 6 blocks backward in 0.35 s, 1 block high at the top. Stops at walls and at a drop over 1 block. Cancels the keeper's own blow before its hit, as a roll does | 8 s | move | **`bow-leap`** (a hop back, 200 ms) | The Dodge's dust puff | `self`, `move` (back) |
 | 4 | **Triple Shot** (`triple_shot`) **Built (S2)** | "Shoot three arrows at once!" | Three shots in a fan, 12° apart, each width 1, range 20, speed 30. The middle one has the 12° aim assist, the outer two none | Harm 8 each; one enemy can be hit by more than one | 6 s | 1.3–4.0/s | `bow-shot` (exists, 730 ms; not drawn) | Three `arrow` ribbons | `count`, `spread_deg` |
 | 6 | **Piercing Arrow** (`piercing_arrow`) **Built (S1)** | "A mighty arrow that flies through every enemy in a line!" | Cast (bar 0.73 s, the clip's hit), a shot of width 1, range 32, speed 30, assist 12°, pierce | Harm 28 to each enemy in the line | 10 s | 2.8/s, a line | `bow-shot` | New `piercing_arrow`: the `arrow` emitters, glow ×2 | none |
 | 8 | **Snare Arrow** (`snare_arrow`) **Built (S3)** | "An arrow that stops an enemy in its tracks!" | A shot of width 1, range 24, speed 30, assist 12° | Harm 10. The enemy hit cannot walk for 2.5 s; a boss or a rooted creature walks at 50% instead | 12 s | 0.8/s + hold | `bow-shot` | `arrow`, then a new `snare` ring of vines at the enemy's feet | `pin_s` |
@@ -277,8 +279,8 @@ they are written and played:
     the body as a dodge roll does: a draw not let go shoots nothing, and
     a blow whose hit has not landed is given up (no wait, a `Roll` to
     the server); in the late-recovery window the blow just ends. The
-    spec's 1-block hop is left to S5's clip: the body stays on the
-    ground, so the move needs no new physics.
+    spec's 1-block hop is S5's clip (`bow-leap`): the body stays on the
+    ground for the physics, so the move needs no new physics.
 - `burst: {"radius_blocks"}` on a shot with no `pierce` and one ball
   (Fireball): the ball bursts on its first enemy, a solid block or its
   range's end. Every enemy within the circle there takes the skill's
@@ -339,9 +341,10 @@ told to the games with `Heal` set, so it is drawn sky blue with a plus.
 - Shield Slam moves into the file with today's numbers (clip `slam`,
   harm 25, wait 6, the 6 × 3 rectangle from the clip). The clip list in
   `families.go` gains `slam` and `block` (S1); `spin`, `shield-bang`,
-  `shield-charge` and `bow-leap` join it when design draws them (S5).
-  Until then a skill names its stand-in clip in the file (Spin Slash
-  `slash`, Shield Bang `block`, and so on), and S5 changes the name.
+  `shield-charge` and `bow-leap` joined it in S5, and the four skills
+  name them in the file. The other new skills keep the clip of their
+  family the table gives (Raise Shield `block`, Triple Shot `bow-shot`,
+  and so on).
 - `docs/tooling.md` lists version 2; the design branch's check reads it.
 
 An example, the Bow's level-8 skill:
@@ -404,8 +407,9 @@ An example, the Bow's level-8 skill:
   when it went on the bar, "New skill: Meteor! Press K to put it on your
   bar" when the bar was full, "New skill: Coming soon!" for a skill not
   built yet.
-- **Icons:** sixteen new 48 × 48 icons (`cmd/emberkeep/art`, `iconArt`);
-  until design draws them the slot shows its key and name, as today.
+- **Icons:** sixteen new 48 × 48 icons (`cmd/emberkeep/art`, `iconArt`),
+  built in S5: drawn by `cmd/skillicons` (see [ui.md](ui.md), "Action
+  bar").
 
 ## Build order (one pull request each)
 
@@ -425,7 +429,7 @@ An example, the Bow's level-8 skill:
 4. **S4 Movement, burst and revive (built, #402).** `move` (deterministic, in
    `internal/physics` ticks), `burst`, `revive`. Brings Shield Charge,
    Leap Back, Fireball and Rekindle.
-5. **S5 Look.** Design's clips (`spin`, `shield-bang`, `shield-charge`,
+5. **S5 Look (#415; clips and icons built, effects next).** The clips (`spin`, `shield-bang`, `shield-charge`,
    `bow-leap`), the new effects in `data/effects/abilities.json`
    (`shield_raise`, `piercing_arrow`, `snare`, `fireball_burst`, `meteor`,
    `ember_ward`, `drowsy_smoke`, `rekindle`), and the sixteen icons.
@@ -444,6 +448,16 @@ data format, and `docs/playtest.md` with what to try.
 - The survival skills of the twelve weapon types not built yet.
 
 ## Decision log
+
+- Engineering calls (S5, leads out): the four new clips and the sixteen
+  icons are engineering's, drawn to the spec's words for design to
+  review. The icons are made by code (`cmd/skillicons`) in the approved
+  icons' palette and outline, so a change is a reviewed diff. Spin
+  Slash's and Shield Bang's clips hit nothing themselves (their circle is
+  the skill's `around`); Shield Charge's keeps the slam's strip, the
+  dash's width. Leap Back's hop lifts the drawn hips only; the physics
+  body stays on the ground. The other skills keep their family's clip,
+  as the spec's table says.
 
 - Engineering calls (S4): Leap Back's hop is left to S5's clip (the body
   stays on the ground); Leap Back ends a blow as a roll does; Shield

@@ -219,7 +219,10 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 // before then.
 func (g *game) going() combat.Going {
 	act, _, _, since := g.anim.Acting()
-	if act == nil || !(act.Reach > 0) {
+	// A skill whose clip reaches nothing itself (#371 S5: Spin Slash's
+	// spin, Shield Bang's bang) is still a blow going. A basic attack's
+	// shot is not: the combo's windows are the sword's.
+	if act == nil || !(act.Reach > 0 || (g.blow > 0 && act == g.blowShape)) {
 		return combat.Going{}
 	}
 	return combat.Going{Act: act, Basic: g.blow == 0, Step: g.step, Since: since}
