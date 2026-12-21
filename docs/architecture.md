@@ -1363,6 +1363,22 @@ weapon families (`internal/progress`, `internal/server/progress.go`).
   Harm and healing round to whole points. Waits and the step are the
   game's, as the server trusts the game's timing (`combat.WaitShare`,
   `combat.StepShare`, `Fighter.SetWaitShares`, `Step.Scale`).
+- **What levels give** (#367 part 1): `level_power` in progress.json.
+  `Tuning.Harm(c, family)` is 1 + `weapon_harm` × (the family's level −
+  1) + `keeper_harm` × (keeper level − 1): ×1.54 for a level 10 weapon,
+  ×1.63 with keeper level 10. The server applies it in `Server.strike`
+  after the perks and the gear (`combat.Stronger`) and before the Bow's
+  draw (`combat.Drawn`), through `combat.Levelled`: the hit, a shot's
+  burn and a spot's harm, so every harm path (blows, shots, spots and
+  burns of all four families, basic attacks and skills) has it, and Far
+  Shot and the end boss's glow multiply on top where the blow lands.
+  Healing is not made more. `Tuning.Health(level)` is `keeper_health` ×
+  (keeper level − 1), added to the most health with the gear's
+  (`Server.fit`, `player.most`): 172 at level 10. A keeper level gained
+  (`Server.gained`, `levelHealth`) makes the keeper whole at the new most
+  outside a run; in a Sparring or dungeon run it adds the health gained
+  to what they have (not while down) and tells everyone in the run's
+  world a `Vitals`. On joining, `fit` counts the saved level.
 - **Masteries** (on the signature skill): Mighty Shield Slam pushes a
   creature it hits 2 blocks away (`Server.knock`; never the dummy);
   Sticky Rain leaves a sticky patch for 4 s where the rain was, told as a
@@ -1395,6 +1411,7 @@ and the reader is strict (`internal/strictjson`).
 | `skill_levels` | The 4 weapon levels that bring a new skill; Season 1 shows them as coming soon | 2 to 10 |
 | `perk_levels` | The 4 weapon levels at which a perk is picked, in order | 2 to 10 |
 | `mastery_level` | The weapon level at which the mastery is picked | 2 to 10 |
+| `level_power` | What each level above 1 gives (#367): `weapon_harm`, the harm a weapon level adds to that family's blows, as a fraction (0.06); `keeper_harm`, the harm a keeper level adds whatever the weapon (0.01); `keeper_health`, the most health a keeper level adds (8) | 0 to 0.25; 0 to 0.1; 0 to 50 |
 | `weapons` | The four families in the order `sword_shield`, `bow`, `fire_staff`, `ember_censer`: each an `id`, a `name`, `perks` (for each perk level a pair of perks) and `masteries` (1 to 6) | |
 | a perk | `id`, `name` and `line` (on-screen words), `stat` (what it changes) and `amount` (a fraction: 0.15 is 15% more, -0.15 is 15% less) | -1 to 1, not 0 |
 | a mastery | `skill`, `name` and `line` | |

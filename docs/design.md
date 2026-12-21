@@ -379,12 +379,22 @@ Proposed, not yet decided:
   perk picked at level 3 and again at level 7 (or 5 and 9) counts twice.
   Talents & Abilities says "Change perks any time outside a fight".
 - Gear found in dungeons gives the numbers (damage, armour). The weapon's
-  level gives the skills. Both matter, and neither replaces the other.
+  level gives the skills and more damage. Both matter, and neither
+  replaces the other.
 - A support skill may still do two things with one shape where that fits
   the skill: a ring of embers that warms friends inside it and burns
   enemies that cross it. That is a choice for each skill, not a rule.
 - A player's level gives health and a small bonus to everything. Weapon
   levels give skills, and stay the larger part of a player's power.
+  Built (#367 part 1, `level_power` in `data/progress/progress.json`):
+  each weapon level above 1 adds 6% harm to that weapon's blows (×1.54
+  at 10), and each keeper level above 1 adds 8 most health (172 at 10)
+  and 1% harm whatever the weapon. The two harms add (×1.63 at 10 and
+  10) and multiply with the gear's damage: a level 10 keeper in the best
+  gilded Ember-Forged weapon does about 2.2 times the harm of a new
+  keeper. Every blow has it: hits, arrows, bolts and their burns, waves
+  and placed skills. Healing is not made more. A keeper level gained in
+  a run adds its health at once.
 - Building and crafting are not a weapon. Every player can build on their
   own land. Tools level in the same way as weapons, later.
 

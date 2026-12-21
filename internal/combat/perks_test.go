@@ -88,3 +88,31 @@ func TestEveryPerkStatIsApplied(t *testing.T) {
 		}
 	}
 }
+
+// Levels (#367 part 1) make a copy's hits, a shot's burn and a spot's harm
+// more, and leave healing and the original as they are.
+func TestLevelledMakesEveryHarmMore(t *testing.T) {
+	bolt := &Of(progress.FireStaff).Basic
+	got := Levelled(bolt, 1.5)
+	if got.Harm != int(math.Round(float64(bolt.Harm)*1.5)) || got.Shot.Burn.Harm != bolt.Shot.Burn.Harm*3/2 {
+		t.Errorf("bolt %d burn %d, from %d and %d", got.Harm, got.Shot.Burn.Harm, bolt.Harm, bolt.Shot.Burn.Harm)
+	}
+	if got.Shot == bolt.Shot || got.Shot.Burn == bolt.Shot.Burn || bolt.Harm != Of(progress.FireStaff).Basic.Harm {
+		t.Error("the skill itself was changed")
+	}
+	ground := &Of(progress.FireStaff).Skills[0]
+	if got := Levelled(ground, 1.5); got.Harm != int(math.Round(float64(ground.Harm)*1.5)) {
+		t.Errorf("Burning Ground %d, from %d", got.Harm, ground.Harm)
+	}
+	ring := &Of(progress.EmberCenser).Skills[0]
+	if got := Levelled(ring, 1.5); got.Harm != 0 || got.Spot.Heal != ring.Spot.Heal {
+		t.Errorf("Ring of Embers harm %d heal %d, want 0 and %d", got.Harm, got.Spot.Heal, ring.Spot.Heal)
+	}
+	tiny := &Skill{Harm: 1}
+	if got := Levelled(tiny, 1.2); got.Harm != 1 {
+		t.Errorf("a harm of 1 became %d", got.Harm)
+	}
+	if Levelled(bolt, 1) != bolt {
+		t.Error("x1 made a copy")
+	}
+}

@@ -16,7 +16,7 @@ func TestAPickedPerkChangesTheBlow(t *testing.T) {
 	for _, c := range []struct {
 		level int
 		want  int
-	}{{2, slam.Harm}, {3, int(math.Round(float64(slam.Harm) * 1.15))}} {
+	}{{2, atLevel(slam.Harm, 2)}, {3, atLevel(int(math.Round(float64(slam.Harm)*1.15)), 3)}} {
 		s, ann, _, dummy := armed(t, progress.SwordShield, 2, 0)
 		w := &s.at(ann.who).char.Weapons[progress.SwordShield]
 		w.Level, w.Perks[0] = c.level, 1 // Mighty Slam
@@ -44,7 +44,7 @@ func TestFarShotHitsHarderFarAway(t *testing.T) {
 		w.Level, w.Perks[1] = 5, 1 // Far Shot
 		s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0, Draw: fullDraw})
 		pass(s, bow.Basic.Act.HitTime()+bow.Basic.Shot.Range/bow.Basic.Shot.Speed+0.1)
-		want := fullDrawn(bow.Basic.Harm) // Far Shot is added where the arrow lands
+		want := fullDrawn(atLevel(bow.Basic.Harm, 5)) // Far Shot is added where the arrow lands
 		if c.far {
 			want = int(math.Round(float64(want) * 1.15))
 		}
@@ -66,9 +66,14 @@ func TestFarShotUsesTheDistanceAtCollision(t *testing.T) {
 	w.Level, w.Perks[1] = 5, 1 // Far Shot
 	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0, Draw: fullDraw})
 	pass(s, bow.Basic.Act.HitTime()+bow.Basic.Shot.Range/bow.Basic.Shot.Speed+0.1)
-	if got, want := dummy.most-dummy.health, fullDrawn(bow.Basic.Harm); got != want {
+	if got, want := dummy.most-dummy.health, fullDrawn(atLevel(bow.Basic.Harm, 5)); got != want {
 		t.Fatalf("an arrow that hit before halfway took %d, want %d", got, want)
 	}
+}
+
+// atLevel gives a harm at a weapon level, for a level 1 keeper (#367).
+func atLevel(harm, level int) int {
+	return int(math.Round(float64(harm) * (1 + progress.Built().Power.WeaponHarm*float64(level-1))))
 }
 
 // fullDrawn gives an arrow's harm after a full draw's bonus (#366).

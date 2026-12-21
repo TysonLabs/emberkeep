@@ -216,15 +216,47 @@ func TestPerksOfferedAgainShowTheirRank(t *testing.T) {
 	}
 }
 
-// What the levels give is said plainly, and the Keeper Level promises no
-// bonus it does not give (#338).
+// What the levels give is said plainly (#338), and the Keeper Level says
+// what it really gives (#367): the server's numbers from the tuning.
 func TestWhatLevelsGiveIsPlain(t *testing.T) {
-	for _, line := range []string{keeperGives, weaponGives, skillsGive} {
+	for _, line := range []string{weaponGives, skillsGive} {
 		low := strings.ToLower(line)
 		for _, no := range []string{"bonus", "health", "stronger", "progress →", "my gear"} {
 			if strings.Contains(low, no) {
 				t.Errorf("%q says %q", line, no)
 			}
 		}
+	}
+	tu := progress.Built()
+	for _, c := range []struct {
+		level int
+		want  string
+	}{{1, "Level up for more Health and Damage!"}, {4, "Gives +24 Health · +3% Damage"}, {10, "Gives +72 Health · +9% Damage"}} {
+		if got := keeperGives(tu, c.level); got != c.want {
+			t.Errorf("keeper level %d: %q, want %q", c.level, got, c.want)
+		}
+	}
+	for _, c := range []struct {
+		level int
+		want  string
+	}{{1, weaponGives}, {6, "+30% Damage · Perks and skills: Press K"}, {10, "+54% Damage · Perks and skills: Press K"}} {
+		if got := weaponGivesAt(tu, c.level); got != c.want {
+			t.Errorf("weapon level %d: %q, want %q", c.level, got, c.want)
+		}
+	}
+}
+
+// Character's stats add what the levels give to the gear's (#367), as
+// the server does.
+func TestKeeperStatsAddTheLevels(t *testing.T) {
+	tu, pt := gear.Built(), progress.Built()
+	c := progress.New()
+	c.Level, c.Weapons[progress.Bow].Level = 10, 10
+	st := keeperStats(tu, pt, gear.Kit{}, c, progress.Bow)
+	if st[0][1] != "172" || st[1][1] != "+63%" {
+		t.Errorf("level 10, no gear: %v, want 172 health and +63%%", st)
+	}
+	if st := keeperStats(tu, pt, gear.Kit{}, progress.New(), progress.Bow); st[0][1] != "100" || st[1][1] != "+0%" {
+		t.Errorf("a new keeper: %v", st)
 	}
 }

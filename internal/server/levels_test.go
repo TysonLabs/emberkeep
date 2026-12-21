@@ -1,0 +1,156 @@
+package server
+
+import (
+	"math"
+	"testing"
+
+	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/progress"
+	"github.com/TysonLabs/emberkeep/internal/proto"
+)
+
+// Levels give power (#367 part 1): a level 10 keeper with a level 10
+// weapon does 1.63 times the harm with every blow of every family, a hit,
+// a shot and a spot alike.
+func TestLevelsMakeEveryBlowHarder(t *testing.T) {
+	times := progress.Built().Harm(maxed(), 0)
+	more := func(h int) int { return int(math.Round(float64(h) * times)) }
+	bow, staff, censer := combat.Of(progress.Bow), combat.Of(progress.FireStaff), combat.Of(progress.EmberCenser)
+	slam := combat.SwordAndShield.Skills[0]
+	for _, c := range []struct {
+		name       string
+		f          progress.Family
+		skill      int
+		spot       bool
+		wait       float64
+		was, want  int // the harm at level 1 and at level 10
+		drawn, hit bool
+	}{
+		{name: "Shield Slam", f: progress.SwordShield, skill: 1, wait: slam.Act.HitTime(), was: slam.Harm, want: more(slam.Harm)},
+		{name: "Arrow", f: progress.Bow, wait: 2, was: fullDrawn(bow.Basic.Harm), want: fullDrawn(more(bow.Basic.Harm)), drawn: true},
+		{name: "Rain of Arrows", f: progress.Bow, skill: 1, spot: true, wait: 4, was: 4 * bow.Skills[0].Harm, want: 4 * more(bow.Skills[0].Harm)},
+		{name: "Fire Bolt", f: progress.FireStaff, wait: 2, was: staff.Basic.Harm, want: more(staff.Basic.Harm)},
+		{name: "Burning Ground", f: progress.FireStaff, skill: 1, spot: true, wait: 6, was: 8 * staff.Skills[0].Harm, want: 8 * more(staff.Skills[0].Harm)},
+		{name: "Ember Wave", f: progress.EmberCenser, wait: 2, was: censer.Basic.Harm, want: more(censer.Basic.Harm)},
+	} {
+		for _, top := range []bool{false, true} {
+			s, ann, _, dummy := armed(t, c.f, 4, 0)
+			if top {
+				s.at(ann.who).char = maxedIn(c.f)
+			}
+			r := proto.Strike{Skill: c.skill, Yaw: 0}
+			if c.spot {
+				r.Point = dummy.pos
+			}
+			if c.drawn {
+				r.Draw = fullDraw
+			}
+			s.Handle(ann.who, r)
+			pass(s, c.wait)
+			want := c.was
+			if top {
+				want = c.want
+			}
+			if got := dummy.most - dummy.health; got != want {
+				t.Errorf("%s at level 10 %v: took %d, want %d", c.name, top, got, want)
+			}
+		}
+	}
+}
+
+// maxed gives a keeper at level 10 with every weapon at level 10.
+func maxed() progress.Character {
+	c := progress.New()
+	c.Level = progress.MaxLevel
+	for f := range c.Weapons {
+		c.Weapons[f].Level = progress.MaxLevel
+	}
+	return c
+}
+
+// maxedIn gives maxed with a family in hand.
+func maxedIn(f progress.Family) progress.Character {
+	c := maxed()
+	c.Hand = f
+	return c
+}
+
+// A keeper level gained gives more health at once (#367 part 1): outside
+// a run the keeper is whole at the new most, in a Sparring run the health
+// is added to what they have, and the most is kept on joining again.
+func TestAKeeperLevelGivesHealth(t *testing.T) {
+	per := progress.Built().Power.KeeperHealth
+	s := newServer(t, 1)
+	ann := join(t, s, "Ann")
+	ann.hear()
+	p := s.at(ann.who)
+	p.health = 40 // whatever it was, outside a run a level makes them whole
+	s.gained(p, p.char.Gain(s.tuning(), s.tuning().KeeperXP[0]))
+	if p.char.Level != 2 || p.most() != playerMost+per || p.health != p.most() {
+		t.Fatalf("level %d: health %d / %d, want %d / %d", p.char.Level, p.health, p.most(), playerMost+per, playerMost+per)
+	}
+	if v := lastVitals(t, s, ann.who); v.Most != playerMost+per || v.Health != playerMost+per {
+		t.Errorf("told %+v", v)
+	}
+	// On joining again the level's health is there from the start.
+	s.Leave(ann.who)
+	loaded := saveAndLoad(t, s)
+	var told []proto.Vitals
+	for _, e := range joinEvents(t, loaded, "Ann") {
+		if v, ok := e.(proto.Vitals); ok {
+			told = append(told, v)
+		}
+	}
+	if len(told) != 1 || told[0].Most != playerMost+per || told[0].Health != playerMost+per {
+		t.Errorf("joining again told %+v, want %d", told, playerMost+per)
+	}
+}
+
+func TestAKeeperLevelInARunAddsTheHealth(t *testing.T) {
+	per := progress.Built().Power.KeeperHealth
+	s, who := sparGrounds(t, 2)
+	ann, bob := who[0], who[1]
+	s.Handle(ann, proto.Spar{Act: proto.SparStart})
+	if s.spar == nil {
+		t.Fatal("no run")
+	}
+	s.Events(ann)
+	s.Events(bob)
+	p := s.at(ann)
+	p.health = 30
+	s.gained(p, p.char.Gain(s.tuning(), s.tuning().KeeperXP[0]))
+	if p.most() != playerMost+per || p.health != 30+per {
+		t.Fatalf("in a run: health %d / %d, want %d / %d", p.health, p.most(), 30+per, playerMost+per)
+	}
+	if v := lastVitals(t, s, bob); v.Who != ann || v.Health != 30+per || v.Most != playerMost+per {
+		t.Errorf("Bob was told %+v", v)
+	}
+	// A keeper who is down stays down: the level waits for them to get up.
+	q := s.at(bob)
+	q.down, q.health = true, 0
+	s.gained(q, q.char.Gain(s.tuning(), s.tuning().KeeperXP[0]))
+	if q.health != 0 || q.most() != playerMost+per {
+		t.Errorf("a downed keeper: health %d / %d", q.health, q.most())
+	}
+	// A gain with no keeper level gives no health.
+	most := p.most()
+	s.gained(p, p.char.Gain(s.tuning(), 1))
+	if p.most() != most {
+		t.Errorf("a gain without a keeper level changed the most health: %d, was %d", p.most(), most)
+	}
+}
+
+// lastVitals gives the last Vitals a player was told.
+func lastVitals(t *testing.T, s *Server, who int) proto.Vitals {
+	t.Helper()
+	var got []proto.Vitals
+	for _, e := range s.Events(who) {
+		if v, ok := e.(proto.Vitals); ok {
+			got = append(got, v)
+		}
+	}
+	if len(got) == 0 {
+		t.Fatal("no Vitals was told")
+	}
+	return got[len(got)-1]
+}

@@ -67,13 +67,39 @@ func (s *Server) pickMastery(p *player, r proto.PickMastery) {
 }
 
 // gained tells a keeper a gain and marks the world to be saved, when the
-// gain changed anything.
+// gain changed anything. A keeper level gained adds to their most health
+// (#367 part 1) at once.
 func (s *Server) gained(p *player, g progress.Gains) {
 	if !g.Changed() {
 		return
 	}
 	s.dirty = true
 	p.toldProgress(g.XP, p.char.Hand)
+	if p.char.Level != g.KeeperFrom {
+		s.levelHealth(p)
+	}
+}
+
+// levelHealth works out a keeper's most health again after a keeper level
+// gained. Outside a run they are whole at the new most, as after a change
+// of gear (refit). In a Sparring or dungeon run the health the level adds
+// is added to their health too, unless they are down, and everyone in the
+// run's world is told, for the party's health bars.
+func (s *Server) levelHealth(p *player) {
+	most := p.most()
+	s.fit(p)
+	gain := p.most() - most
+	switch {
+	case gain == 0:
+	case !s.inRun(p):
+		p.health = p.most()
+		p.out = append(p.out, p.vitals())
+	default:
+		if !p.down {
+			p.health = min(p.most(), max(0, p.health+gain))
+		}
+		s.tellIn(p.in, nil, p.vitals())
+	}
 }
 
 // sparXP gives every keeper in the Sparring run the XP of a creature
@@ -90,4 +116,12 @@ func (s *Server) sparXP(r *run) {
 func (s *Server) bonus(p *player, f progress.Family) combat.Bonus {
 	t := s.tuning()
 	return func(stat string) float64 { return p.char.Bonus(t, f, stat) }
+}
+
+// levelled gives a blow's skill with what the keeper's levels give it
+// (#367 part 1): the weapon family's level and the keeper level add harm.
+// Every harm a blow does comes from its skill (a hit, a shot and its
+// burn, a spot), so this one place serves them all.
+func (s *Server) levelled(p *player, skill *combat.Skill, f progress.Family) *combat.Skill {
+	return combat.Levelled(skill, s.tuning().Harm(p.char, f))
 }
