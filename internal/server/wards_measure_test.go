@@ -5,7 +5,6 @@ import (
 	"math"
 	"os"
 	"slices"
-	"syscall"
 	"testing"
 	"time"
 
@@ -100,18 +99,17 @@ func measureWards(t *testing.T, awake int, tellAll bool) string {
 		encode(false)
 	}
 	var ticks []float64
-	var before syscall.Rusage
-	syscall.Getrusage(syscall.RUSAGE_SELF, &before)
+	before, measured := processCPU()
 	for i := 0; float64(i)*dt < secs; i, n = i+1, n+1 {
 		start := time.Now()
 		step(n)
 		ticks = append(ticks, float64(time.Since(start).Microseconds())/1000)
 		encode(true)
 	}
-	var after syscall.Rusage
-	syscall.Getrusage(syscall.RUSAGE_SELF, &after)
-	cpu := func(r syscall.Rusage) float64 {
-		return float64(r.Utime.Sec+r.Stime.Sec) + float64(r.Utime.Usec+r.Stime.Usec)/1e6
+	after, ok := processCPU()
+	cpu := "CPU not measured here"
+	if measured && ok {
+		cpu = fmt.Sprintf("%.1f%% of a core", 100*(after-before)/secs)
 	}
 	slices.Sort(ticks)
 	mean := 0.0
@@ -132,6 +130,6 @@ func measureWards(t *testing.T, awake int, tellAll bool) string {
 			nh++
 		}
 	}
-	return fmt.Sprintf("awake %d (out %d), tell all %v: tick mean %.3f ms, p99 %.3f ms; %.1f%% of a core; KB/s a keeper: in a ward %.1f, at home %.1f, most %.1f",
-		awake, s.awake(), tellAll, mean, ticks[len(ticks)*99/100], 100*(cpu(after)-cpu(before))/secs, ward/float64(nw), home/float64(nh), most)
+	return fmt.Sprintf("awake %d (out %d), tell all %v: tick mean %.3f ms, p99 %.3f ms; %s; KB/s a keeper: in a ward %.1f, at home %.1f, most %.1f",
+		awake, s.awake(), tellAll, mean, ticks[len(ticks)*99/100], cpu, ward/float64(nw), home/float64(nh), most)
 }
