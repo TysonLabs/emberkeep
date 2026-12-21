@@ -14,7 +14,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | Block size | 0.5 m | Visibly less blocky than 1 m blocks for 8× the data; 0.25 m would cost 64× |
 | Textures | 32×32 pixels per block face, in one atlas | The target look; point-filtered so pixels stay crisp |
 | Chunk size | 32×32×32 blocks (a 16 m cube) | Small enough to mesh and send quickly |
-| World size | A fixed box of 1120 m × 1120 m and 64 m tall (70 × 4 × 70 chunks), which holds the heart and three rings of 5 acre hexagons. Only land that is placed takes memory | Room for 18 players' hexagons in two rings, and the fogged land round them. Measured: 12 players take 153 MB and 6.4 s to generate, 18 take 194 MB and 9.9 s. Growing past that needs land that loads and unloads by distance |
+| World size | A fixed box of 1120 m × 1120 m and 256 m tall (70 × 16 × 70 chunks), which holds the heart and three rings of 5 acre hexagons. The land's surface is about 96 m up, on 80 m of solid rock, with about 160 m of sky over it. Only land that is placed takes memory, and a chunk that is all one block, as the deep rock is, takes a few bytes | Room for 18 players' hexagons in two rings, and the fogged land round them, and height for a Keep with towers of 120 to 150 m over the heart and caverns in the rock (#368). Measured on an M3 Max (#368): 18 players take 188 MB and 10.3 s to generate; a player joining is sent 8 MB of chunks. Growing past that needs land that loads and unloads by distance |
 | Client library | `raylib-go` to start | Window, input, textures, and audio through a small API with no editor |
 | Group size | Alone or in a party of up to 4; a server holds a few parties at most | A massive online world is out of scope |
 
@@ -24,8 +24,13 @@ Technical decisions made so far, with the reason for each. Sections marked
   says metres.
 - A chunk is 32 blocks per side. A chunk coordinate is a block coordinate
   divided by 32, rounded down.
-- The world is 2240 × 128 × 2240 blocks. X and Z are level; Y is up. The
+- The world is 2240 × 512 × 2240 blocks. X and Z are level; Y is up. The
   middle of the heart is at the middle of the world.
+- The land stands on rock `worldgen.Lift` (160) blocks deep, so its
+  surface is about 194 blocks up and the water at 186
+  (`worldgen.WaterLevel`). Every block under Lift is stone. The world was
+  128 blocks tall, with the land on its floor, until #368: the land kept
+  its shape and moved up.
 - The box was 1536 blocks across at first. The look of the land is still
   measured from the old middle (`world.LandShift`), so a seed gives the
   same valley round the heart as it did then.
@@ -131,10 +136,21 @@ when the program starts: a built-in file with a mistake stops it.
   that touches a placed hexagon), or `Beyond` (nothing). `Owner` gives the
   player's number. There is room for 18 players (`MaxPlayers`): six in the ring round the
   heart, then twelve in the ring after it.
-- `Land.Generate()` builds the whole world in memory: about 56 MB of blocks
-  for one player (ten hexagons). A chunk takes memory only once it holds a
-  block that is not air, so open sky, and land that is not there, cost
-  nothing. Where no land exists there is nothing at all.
+- `Land.Generate()` builds the whole world in memory: about 55 MB of blocks
+  for one player (ten hexagons), 188 MB for 18. A chunk takes memory only
+  once it holds a block that is not air, so open sky, and land that is not
+  there, cost nothing. Where no land exists there is nothing at all.
+- **The rock under the land.** Under `worldgen.Lift` the rock fills every
+  chunk of each column of chunks the land reaches into, whole
+  (`worldgen.RockChunks` layers), so the land's edge stands on a straight
+  foot. A chunk that is all one block is stored as that block alone
+  (`world.Chunk`, `World.FillChunk`, `World.Settle`): the 32 KB of its
+  blocks are made only when a block in it changes. Saved and sent, such a
+  chunk is one run of blocks, a few bytes. The mesher skips a chunk that
+  is solid stone with solid chunks round it (`mesh.buried`), and does not
+  draw the rock's side that faces a column of chunks with nothing in it:
+  that is the land's foot, which only someone outside the world could see.
+  Caverns in the rock are planned (#368).
 - The natural terrain (`worldgen.Height`) is rolling hills with ponds in the
   hollows and here and there a higher, rocky hill. It is one function of
   the seed for the whole world, so land placed later meets land placed
@@ -155,6 +171,8 @@ when the program starts: a built-in file with a mistake stops it.
   this.
 - Water fills every empty block below the water level. Sand lies at and just
   above the water line, grass above that, and bare stone above the rock line.
+  Under the surface block are 3 m of dirt (or sand), then stone; a pond's
+  bed is sand over the rock.
 - Trees grow on grass: a one-block trunk with a rounded canopy of leaves.
   Leaves never grow within 3 m of the ground under them
   (`worldgen.LeafClearance`), so a canopy never stops a player, even where

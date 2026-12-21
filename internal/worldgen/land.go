@@ -268,8 +268,44 @@ func (l Land) Generate() *world.World {
 	return w
 }
 
+// RockChunks is how many layers of chunks the rock under the land fills
+// to the brim: every block below Lift is Stone. Lift is a whole number of
+// chunks, so a world made before the land was lifted is lifted by moving
+// its chunks up (see LayRock).
+const RockChunks = Lift / world.ChunkSize
+
+// LayRock fills every chunk under Lift, in a column of chunks where land
+// stands on Lift, with Stone, stored as Stone alone, unless the chunk
+// holds blocks already: the rock fill lays under the land. Land stands on
+// Lift where the block there is not Air; a canopy hanging past the land's
+// edge does not. A world saved before the land was lifted (#368) has its
+// chunks moved up by RockChunks, and then this lays the rock under them,
+// so it is the world the land makes now.
+func LayRock(w *world.World) {
+	const n = world.ChunkSize
+	for cx := range world.WorldChunksX {
+		for cz := range world.WorldChunksZ {
+			if w.Chunk(cx, RockChunks, cz) == nil {
+				continue
+			}
+			land := false
+			for i := 0; i < n*n && !land; i++ {
+				land = w.At(cx*n+i%n, Lift, cz*n+i/n) != world.Air
+			}
+			for cy := range RockChunks {
+				if land && w.Chunk(cx, cy, cz) == nil {
+					w.FillChunk(cx, cy, cz, world.Stone)
+				}
+			}
+		}
+	}
+}
+
 // fill generates the land of the listed hexagons into w. Columns outside
-// them are left alone.
+// them are left alone, except under Lift: there the rock fills every chunk
+// the land reaches into, whole, so it is stored as Stone alone
+// (world.Chunk) and the land's edge has a straight foot. A chunk of the
+// rock that holds blocks already is left as it is.
 func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	g := l.Grid()
 	want := map[hexgrid.Hex]bool{}
@@ -277,25 +313,42 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 		want[h] = true
 	}
 	x0, z0, x1, z1 := bounds(g, hexes)
+	var reached [world.WorldChunksZ]bool // in this row of chunks
 	for x := x0; x < x1; x++ {
 		for z := z0; z < z1; z++ {
 			if !want[g.At(float64(x)+0.5, float64(z)+0.5)] {
 				continue
 			}
+			reached[z/world.ChunkSize] = true
 			c := l.columnAt(g, x, z)
-			for y := 0; y < max(c.height, WaterLevel); y++ {
+			for y := Lift; y < max(c.height, WaterLevel); y++ {
 				b := blockAt(c.top, c.height, y)
 				if c.bridge && y < c.height-1 {
 					b = world.Air
 					if y < WaterLevel {
 						b = world.Water
 					}
-					if y < Height(l.Seed, x, z) {
-						b = world.Sand // the bed of the pond
+					if bed := Height(l.Seed, x, z); y < bed {
+						// The bed of the pond, sand over the rock.
+						b = blockAt(world.Sand, bed, y)
 					}
 				}
 				w.Set(x, y, z, b)
 			}
+		}
+		if (x+1)%world.ChunkSize == 0 || x+1 == x1 {
+			// This row of chunks is done: lay the rock under it, and store
+			// the chunks that are all one block as that block alone.
+			cx := x / world.ChunkSize
+			for cz, in := range reached {
+				for cy := range RockChunks {
+					if in && w.Chunk(cx, cy, cz) == nil {
+						w.FillChunk(cx, cy, cz, world.Stone)
+					}
+				}
+			}
+			reached = [world.WorldChunksZ]bool{}
+			w.Settle(cx, z0/world.ChunkSize, cx+1, (z1-1)/world.ChunkSize+1)
 		}
 	}
 	for x := x0; x < x1; x++ {

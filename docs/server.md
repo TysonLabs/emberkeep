@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.8.6, protocol 13
+emberkeep-server 0.8.7, protocol 14
 made a new world with seed 2917884501: 12 places (3.4s)
 listening on [::]:27400
 players on this network join at 192.168.1.20:27400
@@ -51,7 +51,9 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 13. It adds `Weak` on `Hurt` (#340): a blow in the end
+version is protocol 14: the world is 512 blocks (256 m) tall, with the
+land lifted onto deep rock (#368), so a game and a server that disagree on
+the world's height cannot play together. Protocol 13 added `Weak` on `Hurt` (#340): a blow in the end
 boss's glow did double harm. It adds `Draw` on `Strike` (#341): how long,
 in ms, the Bow's arrow was drawn; the server sets the arrow's harm and
 speed from it (`combat.Drawn`) and looses it at the end of the clip's
@@ -205,11 +207,14 @@ The world is one file, `world.emberkeep`, in the server's folder.
   cleared and the challenges they have done (#324), and whether their
   hearth holds the Spring Ember (#325, inside the same record, so the
   file is still form 8; a record saved before reads as not upgraded).
-  The file is form 8.
-  This server reads forms 1 to 8. A world saved before form 6 loads with
+  The file is form 9: the world 512 blocks tall (#368).
+  This server reads forms 1 to 9. A world saved before form 6 loads with
   every keeper at level 1, one saved before form 7 with every keeper in
   the starting gear, and one saved before form 8 with no dungeon
-  cleared. An older server cannot read a newer form, so do
+  cleared. A world saved before form 9 was 128 blocks tall: it loads
+  lifted, its land and everything built on it 80 m higher on solid rock,
+  each player where they stood, and is saved as form 9 at once. An older
+  server cannot read a newer form, so do
   not go back to one with a world that was saved by this version.
 - **To back up:** copy `world.emberkeep` anywhere, at any time.
 - **To go back:** stop the server, put a copy in place of

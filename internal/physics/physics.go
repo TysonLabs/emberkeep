@@ -478,7 +478,7 @@ func clamp(v, lo, hi float64) float64 {
 func Spawn(w *world.World, x, z float64) Player {
 	p := Player{Pos: [3]float64{x, 0, z}}
 	p.Free(w) // into the world, so the column below can be read
-	y := world.WorldSizeY
+	y := w.Ceiling(int(math.Floor(p.Pos[0])), int(math.Floor(p.Pos[2])))
 	for y > 0 && !solid(w, int(math.Floor(p.Pos[0])), y-1, int(math.Floor(p.Pos[2]))) {
 		y--
 	}

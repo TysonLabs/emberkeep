@@ -82,6 +82,11 @@ func (w *World) AppendChunk(dst []byte, cx, cy, cz int) []byte {
 		return append(dst, 0)
 	}
 	c := w.chunks[i]
+	if b, one := c.Uniform(); one {
+		dst = binary.AppendUvarint(dst, uint64(b))
+		dst = binary.AppendUvarint(dst, chunkBlocks)
+		return w.appendParts(dst, i, cx, cy, cz)
+	}
 	for at := 0; at < chunkBlocks; {
 		run, b := 1, c.get(at)
 		for at+run < chunkBlocks && c.get(at+run) == b {
@@ -91,6 +96,12 @@ func (w *World) AppendChunk(dst []byte, cx, cy, cz int) []byte {
 		dst = binary.AppendUvarint(dst, uint64(run))
 		at += run
 	}
+	return w.appendParts(dst, i, cx, cy, cz)
+}
+
+// appendParts writes the count and the pieces left of the chunk's blocks
+// that have lost pieces, as AppendChunk does after the runs.
+func (w *World) appendParts(dst []byte, i, cx, cy, cz int) []byte {
 	parted := w.partsIn(i, cx, cy, cz)
 	dst = binary.AppendUvarint(dst, uint64(len(parted)))
 	for _, at := range parted {
@@ -144,7 +155,10 @@ func (w *World) LoadChunk(cx, cy, cz int, data []byte) error {
 			return badChunk("there is no block %d", b)
 		}
 		data = data[size+n:]
-		if b != Air {
+		if at == 0 && run == chunkBlocks && b < customMarker {
+			// All one block: stored as that block alone.
+			next, air = uniformChunk(b), b == Air
+		} else if b != Air {
 			air = false
 			for j := at; j < at+int(run); j++ {
 				next.put(j, b)

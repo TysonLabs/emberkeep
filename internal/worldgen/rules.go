@@ -143,6 +143,11 @@ func (l Land) Join(w *world.World) (Land, bool) {
 	// generated leaves.
 	x0, z0 = max(0, x0-maxTreeReach), max(0, z0-maxTreeReach)
 	x1, z1 = min(world.WorldSizeX, x1+maxTreeReach), min(world.WorldSizeZ, z1+maxTreeReach)
+	// The rock under the land fills whole chunks (see fill), so it reaches
+	// to the edges of the chunks the land touches.
+	const n = world.ChunkSize
+	x0, z0 = x0/n*n, z0/n*n
+	x1, z1 = min(world.WorldSizeX, (x1+n-1)/n*n), min(world.WorldSizeZ, (z1+n-1)/n*n)
 	for x := x0; x < x1; x++ {
 		for z := z0; z < z1; z++ {
 			same := true
@@ -159,5 +164,6 @@ func (l Land) Join(w *world.World) (Land, bool) {
 			}
 		}
 	}
+	w.Settle(x0/n, z0/n, x1/n, z1/n)
 	return next, true
 }
