@@ -146,7 +146,7 @@ func (g *game) statesAt(now float64) []spotLook {
 			return g.player.Pos, g.turned, true
 		}
 		if o := g.others[who]; o != nil {
-			return o.shown, o.yaw, true
+			return o.shown, o.turned, true
 		}
 		return [3]float64{}, 0, false
 	}

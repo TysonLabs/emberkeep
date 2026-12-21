@@ -65,6 +65,7 @@ func (g *game) changeMode() {
 			return
 		}
 		g.dropBlow() // the server gives the blow up too (#246)
+		g.lowerGuard()
 		g.mode = building
 		g.fight.PutAway()
 	} else {

@@ -63,19 +63,36 @@ func TestRaiseShieldSlowsTheWalkAndARollLowersIt(t *testing.T) {
 	}
 }
 
+// Putting the weapon away lowers the predicted shield at once, rather
+// than slowing build-mode movement until the server's Guarded arrives.
+func TestPuttingTheWeaponAwayLowersTheShield(t *testing.T) {
+	g := fighter()
+	clock := 100.0
+	g.wall = func() float64 { return clock }
+	g.mode = fighting
+	g.guards = map[int]guardSeen{me: {from: clock - 1, until: clock + 1}}
+	if !g.guarding() {
+		t.Fatal("the shield is not up before putting the weapon away")
+	}
+	g.changeMode()
+	if g.mode != building || g.guarding() || g.guardShare() != 0 {
+		t.Errorf("after putting the weapon away: mode %d, up %v, walk share %v", g.mode, g.guarding(), g.guardShare())
+	}
+}
+
 // Another keeper's raised shield shows as a gold half-circle in front of
 // them, as wide as its arc, until it is lowered (#371 S3).
 func TestAnotherKeepersShieldShows(t *testing.T) {
 	g := fighter()
 	clock := 50.0
 	g.wall = func() float64 { return clock }
-	o := &other{pos: [3]float64{1, 2, 3}, shown: [3]float64{1, 2, 3}, yaw: 0.7, weapon: progress.SwordShield}
+	o := &other{pos: [3]float64{1, 2, 3}, shown: [3]float64{1, 2, 3}, yaw: 0.7, turned: 0.4, weapon: progress.SwordShield}
 	g.others = map[int]*other{me + 1: o}
 	now := g.sclock.server(g.now())
 	g.hear([]proto.Event{proto.Guarded{Who: me + 1, From: now - 0.1, Until: now + 2}})
 	shapes := g.statesAt(now)
 	raise := combat.Of(progress.SwordShield).Skills[placeOf(t, combat.Of(progress.SwordShield), "raise_shield")-1]
-	if len(shapes) != 1 || shapes[0].at != o.shown || shapes[0].yaw != 0.7 || math.Abs(shapes[0].arc-raise.Guard.Arc/2) > 1e-9 || shapes[0].radius != guardRadius || shapes[0].heal {
+	if len(shapes) != 1 || shapes[0].at != o.shown || shapes[0].yaw != o.turned || math.Abs(shapes[0].arc-raise.Guard.Arc/2) > 1e-9 || shapes[0].radius != guardRadius || shapes[0].heal {
 		t.Fatalf("the shield shown: %+v", shapes)
 	}
 	g.hear([]proto.Event{proto.Guarded{Who: me + 1, From: now, Until: now}})
