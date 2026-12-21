@@ -159,11 +159,7 @@ func (s *scene) drawBeacons(lens rl.Camera3D) {
 			continue
 		}
 		if !lit {
-			if s.glowTex.ID == 0 {
-				img := rl.GenImageGradientRadial(64, 64, 0, rl.White, rl.Blank)
-				s.glowTex = rl.LoadTextureFromImage(img)
-				rl.UnloadImage(img)
-			}
+			s.glow()
 			rl.DrawRenderBatchActive()
 			rl.BeginBlendMode(rl.BlendAdditive)
 			lit = true

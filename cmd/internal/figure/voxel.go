@@ -1161,6 +1161,8 @@ var (
 	partMaterial rl.Material // what parts are drawn with: voxMaterial, or the shadow's while it is cast
 	voxSunShare  int32       // where the shader keeps how much sun reaches the character
 	voxFade      int32       // and how far the character has faded out
+	voxSky       int32       // and the colours of the sky's light
+	voxSun       int32       // and of the sun's
 	identity     = rl.MatrixIdentity()
 )
 
@@ -1228,6 +1230,23 @@ void main() {
 // from 0 in shadow to 1 in the open.
 func lightFigure(sun float32) {
 	rl.SetShaderValue(voxMaterial.Shader, voxSunShare, []float32{sun}, rl.ShaderUniformFloat)
+}
+
+// Daylight lights every character for the hour (#400): sky and sun are
+// the hour's shares of the full day's light from the sky and from the sun
+// (or the moon), for each colour; {1, 1, 1} each is the full day. Before
+// the characters are loaded it does nothing.
+func Daylight(sky, sun [3]float32) {
+	if !ready {
+		return
+	}
+	_, skyDay, sunDay := mesh.Sun()
+	var a, b [3]float32
+	for c := range 3 {
+		a[c], b[c] = skyDay[c]*sky[c], sunDay[c]*sun[c]
+	}
+	rl.SetShaderValue(voxMaterial.Shader, voxSky, a[:], rl.ShaderUniformVec3)
+	rl.SetShaderValue(voxMaterial.Shader, voxSun, b[:], rl.ShaderUniformVec3)
 }
 
 // fadeFigure tells the shader how far the character has faded out, from 0
@@ -1307,8 +1326,9 @@ func setUp() {
 	partMaterial = voxMaterial
 	sun, sky, direct := mesh.Sun()
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunDir"), sun[:], rl.ShaderUniformVec3)
-	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "skyLight"), sky[:], rl.ShaderUniformVec3)
-	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunLight"), direct[:], rl.ShaderUniformVec3)
+	voxSky, voxSun = rl.GetShaderLocation(shader, "skyLight"), rl.GetShaderLocation(shader, "sunLight")
+	rl.SetShaderValue(shader, voxSky, sky[:], rl.ShaderUniformVec3)
+	rl.SetShaderValue(shader, voxSun, direct[:], rl.ShaderUniformVec3)
 	voxSunShare = rl.GetShaderLocation(shader, "sunShare")
 	voxFade = rl.GetShaderLocation(shader, "fade")
 	hitglow.Use(shader)

@@ -46,6 +46,86 @@ var (
 	glowFace  = [3]uint8{255, 214, 170}
 )
 
+// The light BuildLit bakes into a vertex colour is in three parts, so the
+// game can change it with the hour (internal/daytime, #400) and never
+// mesh a chunk again for it:
+//
+//   - red is the sky's light (sky light, nook and darkness under rock,
+//     with the land's patches), up to codeScale;
+//   - green is the sun's (how squarely the face looks at it, whether it
+//     is in shadow, the darkness and the patches), up to codeScale;
+//   - blue is the light of glowing blocks near, as a share of glowLight
+//     with its red at 1, up to 1 at 254. A blue of 255 marks a face that
+//     glows itself: it is drawn as glowFace at every hour.
+//
+// The colour of a point is then skyLight × red + sunLight × green +
+// glowLight × blue, each of the first two times the hour's share of it
+// (Decode). The alpha is as before: 255, or waterAlpha on water.
+const codeScale = 1.1
+
+// selfLit is the code of a face that glows itself.
+var selfLit = [3]uint8{0, 0, 255}
+
+// code packs the three parts of a point's light.
+func code(sky, sun, lamp float32) [3]uint8 {
+	q := func(v, scale, top float32) uint8 { return uint8(min(max(v/scale, 0), 1)*top + 0.5) }
+	return [3]uint8{q(sky, codeScale, 255), q(sun, codeScale, 255), q(lamp, 1, 254)}
+}
+
+// greySun is how much sun light goes with a share of sky light to make a
+// grey: water's light is grey, as it always was (waterShade). greyLevel
+// is how bright that grey is for each share of sky light.
+var greySun, greyLevel = func() (float32, float32) {
+	// Equal blue and red: the sky's blue over its red is made up by the
+	// sun's red over its blue.
+	k := (skyLight[2] - skyLight[0]) / (sunLight[0] - sunLight[2])
+	var level float32
+	for c := range 3 {
+		level += (skyLight[c] + k*sunLight[c]) / 3
+	}
+	return k, level
+}()
+
+// codeGrey packs a grey light, 0 to 1, and the light of glowing blocks.
+func codeGrey(v, lamp float32) [3]uint8 {
+	s := v / greyLevel
+	return code(s, s*greySun, lamp)
+}
+
+// LightCode gives what the game needs to read BuildLit's vertex colours
+// (see code): the colours of the sky's and the sun's light at full day,
+// each for a red or green of 255, and the colour of the light of glowing
+// blocks for a blue of 255, and the colour of a face that glows itself.
+// All are 0 to 1.
+func LightCode() (sky, sun, lamp, face [3]float32) {
+	for c := range 3 {
+		sky[c] = skyLight[c] * codeScale
+		sun[c] = sunLight[c] * codeScale
+		lamp[c] = glowLight[c] / glowLight[0] * 255 / 254
+		face[c] = float32(glowFace[c]) / 255
+	}
+	return sky, sun, lamp, face
+}
+
+// Decode gives the colour of a BuildLit vertex colour, with the sky's and
+// the sun's light at the shares given, for each colour: {1, 1, 1} each
+// for the full day. It does in Go what the game's block shader does.
+func Decode(c [3]uint8, skyShare, sunShare [3]float32) [3]uint8 {
+	if c[2] == 255 {
+		return glowFace
+	}
+	sky, sun, lamp, _ := LightCode()
+	var out [3]uint8
+	for ch := range out {
+		l := sky[ch]*skyShare[ch]*float32(c[0])/255 + sun[ch]*sunShare[ch]*float32(c[1])/255 + lamp[ch]*float32(c[2])/255
+		out[ch] = uint8(min(max(l, 0), 1)*255 + 0.5)
+	}
+	return out
+}
+
+// day is the full day's shares of the sky's and the sun's light.
+var day = [3]float32{1, 1, 1}
+
 // Light is in two parts: the sky lights everything a little, with a cool
 // tint, and the sun adds a warm light to what faces it and is not in shadow.
 // A flat, sunlit top comes out at about full brightness.
@@ -214,25 +294,21 @@ func sunlitFrom(w *world.World, p vec, start float32) float32 {
 	return 1
 }
 
-// lightOf gives the colour of a surface: how much sky and sun reach it, how
-// squarely it faces the sun (0 to 1), how dark it is under rock, the light
-// of glowing blocks near it, and where it is, in world blocks.
+// lightOf gives the light of a surface, packed (code): how much sky and
+// sun reach it, how squarely it faces the sun (0 to 1), how dark it is
+// under rock, the light of glowing blocks near it, and where it is, in
+// world blocks.
 func lightOf(sky, sunShare, facing, dark float32, glow vec, x, z float32) [3]uint8 {
 	tone := patch(x, z)
 	open, sunny := 1-dark*(1-caveLight), 1-dark
-	var c [3]uint8
-	for ch := range c {
-		l := (skyLight[ch]*sky*open+sunLight[ch]*facing*sunShare*sunny)*tone + glow[ch]
-		c[ch] = uint8(min(max(l, 0), 1) * 255)
-	}
-	return c
+	return code(sky*open*tone, facing*sunShare*sunny*tone, glow[0]/glowLight[0])
 }
 
 func facing(n vec) float32 { return max(n[0]*sun[0]+n[1]*sun[1]+n[2]*sun[2], 0) }
 
 // TopLight returns the colour of the light that falls on the top of the
-// block at (x, y, z), where 255 is full brightness. It is for things that
-// stand on the block.
+// block at (x, y, z) at full day, where 255 is full brightness. It is for
+// things that stand on the block; the game takes the hour's share of it.
 func TopLight(w *world.World, x, y, z int) [3]uint8 {
 	var sky, sunShare, dark float32
 	for _, d := range [4][2]int{{0, 0}, {1, 0}, {1, 1}, {0, 1}} {
@@ -242,7 +318,7 @@ func TopLight(w *world.World, x, y, z int) [3]uint8 {
 		sunShare += c.sun / 4
 		dark += c.dark / 4
 	}
-	return lightOf(sky, sunShare, facing(vec{0, 1, 0}), dark, vec{}, float32(x)+0.5, float32(z)+0.5)
+	return Decode(lightOf(sky, sunShare, facing(vec{0, 1, 0}), dark, vec{}, float32(x)+0.5, float32(z)+0.5), day, day)
 }
 
 // patch gives broad, gentle patches of light and dark across the land, so
@@ -408,7 +484,7 @@ func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
 func (l *lighter) faceLight(cell [3]int, s *side) [2][2][3]uint8 {
 	var out [2][2][3]uint8
 	if l.w.At(l.ox+cell[0], l.oy+cell[1], l.oz+cell[2]).Glows() {
-		return [2][2][3]uint8{{glowFace, glowFace}, {glowFace, glowFace}}
+		return [2][2][3]uint8{{selfLit, selfLit}, {selfLit, selfLit}}
 	}
 	towards := facing(s.normal)
 	for r := 0; r < 2; r++ {
@@ -437,7 +513,8 @@ func (l *lighter) cornerAt(cell [3]int, s *side, r, u int) (x, y, z int) {
 }
 
 // waterLight lights a water face: the plain look's shade, as dark as the
-// place is under rock, with the light of glowing blocks near.
+// place is under rock, with the light of glowing blocks near. The shade
+// is grey, packed as sky and sun light that make a grey (codeGrey).
 func (l *lighter) waterLight(cell [3]int, s *side) [2][2][3]uint8 {
 	var out [2][2][3]uint8
 	for r := 0; r < 2; r++ {
@@ -461,11 +538,7 @@ func (l *lighter) waterShade(_ world.BlockID, _ world.Tile, s *side, at vec) [3]
 	if len(l.glows) > 0 {
 		glow = l.glowAt(at, s.normal)
 	}
-	var out [3]uint8
-	for ch := range out {
-		out[ch] = uint8(min(1, float32(s.shade)/255*open+glow[ch]) * 255)
-	}
-	return out
+	return codeGrey(float32(s.shade)/255*open, glow[0]/glowLight[0])
 }
 
 // shade lights one face of a small cube of a parted block. Its sky light is
@@ -475,7 +548,7 @@ func (l *lighter) waterShade(_ world.BlockID, _ world.Tile, s *side, at vec) [3]
 // place. The sun is looked for from the face itself.
 func (l *lighter) shade(b world.BlockID, tile world.Tile, s *side, at vec) [3]uint8 {
 	if b.Glows() && tile == b.Tile(s.face) {
-		return glowFace
+		return selfLit
 	}
 	near := func(v float32, origin int) int {
 		return min(max(int(v+0.5), origin), origin+world.ChunkSize)
@@ -490,4 +563,14 @@ func (l *lighter) shade(b world.BlockID, tile world.Tile, s *side, at vec) [3]ui
 		glow = l.glowAt(at, s.normal)
 	}
 	return lightOf(max(k.sky, hollowDark), sunShare, facing(s.normal), k.dark, glow, at[0], at[2])
+}
+
+// ToDay turns a lit mesh's codes of light (see code) into the colours of
+// the full day, in place, for a tool that draws it with a shader of its
+// own.
+func ToDay(m *Mesh) {
+	for i := 0; i+3 < len(m.Colors); i += 4 {
+		c := Decode([3]uint8(m.Colors[i:i+3]), day, day)
+		copy(m.Colors[i:i+3], c[:])
+	}
 }

@@ -410,6 +410,7 @@ func upGround(w *world.World) groundMeshes {
 		if m.VertexCount() == 0 {
 			continue
 		}
+		mesh.ToDay(&m) // the game's shader reads the light's parts; this one, plain colours
 		gpu := rl.Mesh{VertexCount: int32(m.VertexCount()), TriangleCount: int32(m.VertexCount() / 3),
 			Vertices: &m.Positions[0], Texcoords: &m.UVs[0], Colors: &m.Colors[0]}
 		gpumesh.Upload(&gpu)

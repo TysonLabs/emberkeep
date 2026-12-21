@@ -71,10 +71,17 @@ func TestLitDrawsTheSameCubesAsBuild(t *testing.T) {
 				}
 			}
 		}
-		// Water is not lit: it is exactly as Build makes it.
-		for i := range lit.Water.Colors {
-			if lit.Water.Colors[i] != plain.Water.Colors[i] {
-				t.Fatalf("chunk %v: water colour %d differs", c, i)
+		// Water is not lit: by day it is as Build makes it, within a
+		// step of rounding, and as see-through.
+		for i := 0; i < lit.Water.VertexCount(); i++ {
+			got, want := dayAt(&lit.Water, i), [3]uint8(plain.Water.Colors[i*4:i*4+3])
+			for ch := range got {
+				if d := int(got[ch]) - int(want[ch]); d < -3 || d > 3 {
+					t.Fatalf("chunk %v: water colour %d is %v by day, want %v", c, i, got, want)
+				}
+			}
+			if lit.Water.Colors[i*4+3] != plain.Water.Colors[i*4+3] {
+				t.Fatalf("chunk %v: water alpha %d differs", c, i)
 			}
 		}
 	}
@@ -137,7 +144,8 @@ func TestLitFacesShowLightAndShade(t *testing.T) {
 	m := BuildLit(w, 3, 0, 3).Opaque
 	bright, dim := uint8(0), uint8(255)
 	for i := 0; i < m.VertexCount(); i++ {
-		bright, dim = max(bright, m.Colors[i*4]), min(dim, m.Colors[i*4])
+		r := dayAt(&m, i)[0]
+		bright, dim = max(bright, r), min(dim, r)
 		if m.Colors[i*4+3] != 255 {
 			t.Fatalf("vertex %d of a solid face is see-through", i)
 		}

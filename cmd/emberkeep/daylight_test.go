@@ -40,4 +40,10 @@ func TestTheGameShowsTheServersHour(t *testing.T) {
 	if h := g.hour(); h != otherWorldHour || g.night() {
 		t.Fatalf("in the workshop the hour is %g, want the full day", h)
 	}
+	old := fixedHour
+	defer func() { fixedHour = old }()
+	fixedHour = 18.5
+	if h := g.hour(); h != 18.5 {
+		t.Fatalf("with -hour 18.5 the hour is %g", h)
+	}
 }
