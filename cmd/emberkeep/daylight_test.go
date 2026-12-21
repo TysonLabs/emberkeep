@@ -40,10 +40,32 @@ func TestTheGameShowsTheServersHour(t *testing.T) {
 	if h := g.hour(); h != otherWorldHour || g.night() {
 		t.Fatalf("in the workshop the hour is %g, want the full day", h)
 	}
+}
+
+func TestTheServersHourFlagOnlyChangesTheLand(t *testing.T) {
 	old := fixedHour
 	defer func() { fixedHour = old }()
 	fixedHour = 18.5
+	g := &game{}
+	g.at.realm = proto.Workshop
+	if h := g.hour(); h != otherWorldHour {
+		t.Fatalf("with -hour 18.5 the workshop hour is %g, want the full day", h)
+	}
+	g.at.realm = proto.Land
 	if h := g.hour(); h != 18.5 {
-		t.Fatalf("with -hour 18.5 the hour is %g", h)
+		t.Fatalf("with -hour 18.5 the land's hour is %g", h)
+	}
+}
+
+func TestTheFixedHourIsInTheFlagsPromisedRange(t *testing.T) {
+	for _, h := range []float64{-1, 0, 18.5, 24} {
+		if !validFixedHour(h) {
+			t.Errorf("-hour %g was refused", h)
+		}
+	}
+	for _, h := range []float64{-2, 24.1, math.NaN(), math.Inf(1)} {
+		if validFixedHour(h) {
+			t.Errorf("-hour %g was accepted", h)
+		}
 	}
 }

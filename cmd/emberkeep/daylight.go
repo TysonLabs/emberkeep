@@ -39,20 +39,24 @@ func (g *game) hearClock(e proto.Clock) {
 	g.day.Set(e.Phase, e.Length, g.now())
 }
 
-// hour gives the hour to draw: the -hour flag's, the day's on the land,
-// or the full day's in another world.
+// hour gives the hour to draw: the full day's in another world, the
+// -hour flag's on the land, or the land's clock.
 func (g *game) hour() float64 {
 	d := daytime.Built()
 	switch {
-	case fixedHour >= 0:
-		return fixedHour
 	case g.at.realm != proto.Land:
 		return otherWorldHour
+	case fixedHour >= 0:
+		return fixedHour
 	case !g.day.Known():
 		return d.StartHour
 	}
 	return d.Hour(g.day.Phase(g.now()))
 }
+
+// validFixedHour says whether h is the -hour flag's internal default, or
+// an hour the flag promises. The comparisons also reject NaN and infinity.
+func validFixedHour(h float64) bool { return h == -1 || h >= 0 && h <= 24 }
 
 // night says whether it is night on the land, for the night's animals.
 func (g *game) night() bool { return daytime.Built().Night(g.hour()) }

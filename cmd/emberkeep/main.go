@@ -279,6 +279,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, "emberkeep:", err)
 		os.Exit(2)
 	}
+	if !validFixedHour(fixedHour) {
+		fmt.Fprintln(os.Stderr, "emberkeep: -hour must be from 0 to 24")
+		os.Exit(2)
+	}
 	if !(benchLow == 0 || benchLow >= 2 && benchLow <= 100) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -bench-low must be from 2 to 100 blocks")
 		os.Exit(2)
