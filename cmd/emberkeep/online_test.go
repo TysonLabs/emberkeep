@@ -117,9 +117,9 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	defer link.Close()
 	// The other events are the time of day (#400), the new player's
 	// build bar (#311), their Season 1 progress (#322), their starting
-	// gear (#323), their dungeon deeds (#324), their health and their
-	// party (#326).
-	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) != 7 {
+	// gear (#323), their dungeon deeds (#324), their Keep secrets (#444),
+	// their health and their party (#326).
+	if welcome.You != 1 || welcome.Seed != 5 || welcome.Players != 2 || len(rest) != 8 {
 		t.Fatalf("the welcome is %+v, with %d other events", welcome, len(rest))
 	}
 	if c, ok := rest[0].(proto.Clock); !ok || c.Length <= 0 {
@@ -138,11 +138,14 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	if d, ok := rest[3].(proto.Deeds); !ok || len(d.Deeds.Cleared) != 0 {
 		t.Errorf("the fourth other event is %#v, want no deeds", rest[3])
 	}
-	if v, ok := rest[4].(proto.Vitals); !ok || v.Health != v.Most || v.Most < 100 {
-		t.Errorf("the fifth other event is %#v, want whole health", rest[4])
+	if f, ok := rest[4].(proto.Secrets); !ok || len(f.Finds.Keys) != 0 || len(f.Finds.Found) != 0 {
+		t.Errorf("the fifth other event is %#v, want no secrets found", rest[4])
 	}
-	if p, ok := rest[5].(proto.Party); !ok || len(p.Members) != 1 || p.Members[0].Who != 1 || len(p.Keepers) != 0 {
-		t.Errorf("the sixth other event is %#v, want a party of one", rest[5])
+	if v, ok := rest[5].(proto.Vitals); !ok || v.Health != v.Most || v.Most < 100 {
+		t.Errorf("the sixth other event is %#v, want whole health", rest[5])
+	}
+	if p, ok := rest[6].(proto.Party); !ok || len(p.Members) != 1 || p.Members[0].Who != 1 || len(p.Keepers) != 0 {
+		t.Errorf("the seventh other event is %#v, want a party of one", rest[6])
 	}
 	// The copy of the world is the land of that seed, whole.
 	if !valley.Same(worldgen.New(5, 2).Generate()) || welcome.Chunks != len(valley.StoredChunks()) {
