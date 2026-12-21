@@ -89,7 +89,10 @@ the data shape, the code each one needs, and the build order.
    sizes, ranges, durations or waits. The enemy-level penalty (#367 part
    2: −15% a level of difference, never below 25%) applies to harm only,
    never to heals and wards. The numbers below are at weapon level 1,
-   before gear.
+   before gear. **Built:** `combat.Levelled` (#375) scales harm, burn
+   harm (a shot's and a skill's own) and first-hit harm (S2); heals are
+   not scaled yet (#375 keeps "healing is not harm"), so Warm Glow and
+   Ring of Embers heal the same at every level until that is decided.
 6. **Perks and masteries stay on the signature skill** for now (Season 1
    perks and masteries are unchanged). Perks for new skills and a choice
    of which skill to master are open (end of this file).

@@ -37,6 +37,12 @@ func armedAt(t *testing.T, f progress.Family, level int) (s *Server, ann, bob *c
 
 func taken(d *thing) int { return d.most - d.health }
 
+// levelledFor gives the skill with the harm the keeper's levels give it
+// (#367): the harm the server deals with it.
+func levelledFor(s *Server, who int, f progress.Family, sk *combat.Skill) *combat.Skill {
+	return s.levelled(s.at(who), sk, f)
+}
+
 // Spin Slash hits all round the body, in front and behind, once at its
 // hit, and nothing past its circle.
 func TestSpinSlashHitsAllRound(t *testing.T) {
@@ -46,6 +52,7 @@ func TestSpinSlashHitsAllRound(t *testing.T) {
 	far := thingOf(s, s.Spawn(proto.Dummy, [3]float64{at[0], at[1], at[2] + spin.Around + 2}, 0))
 	s.Handle(ann.who, proto.Strike{Skill: n, Yaw: 0})
 	pass(s, spin.Act.HitTime()+0.05)
+	spin = levelledFor(s, ann.who, progress.SwordShield, spin)
 	if taken(front) != spin.Harm || taken(back) != spin.Harm || taken(far) != 0 {
 		t.Errorf("front took %d, back %d, far %d; want %d, %d, 0", taken(front), taken(back), taken(far), spin.Harm, spin.Harm)
 	}
@@ -60,12 +67,18 @@ func TestFireRingBurnsWhatItHits(t *testing.T) {
 	before := foe.health
 	s.Handle(ann, proto.Strike{Skill: n, Yaw: math.Pi}) // facing away: a circle hits all round
 	pass(s, ring.Act.HitTime()+0.01)
-	if got := before - foe.health; got != ring.Harm {
-		t.Fatalf("the ring took %d, want %d", got, ring.Harm)
+	lv := levelledFor(s, ann, progress.FireStaff, ring)
+	hit := s.against(s.at(ann), foe, lv.Harm)
+	if got := before - foe.health; got != hit {
+		t.Fatalf("the ring took %d, want %d", got, hit)
 	}
 	pass(s, ring.Burn.Every*float64(ring.Burn.Ticks)+0.05)
-	if got := before - foe.health; got != ring.Harm+ring.Burn.Harm*ring.Burn.Ticks {
-		t.Errorf("with its burn it took %d, want %d", got, ring.Harm+ring.Burn.Harm*ring.Burn.Ticks)
+	want := hit + s.against(s.at(ann), foe, lv.Burn.Harm)*ring.Burn.Ticks
+	if lv.Burn.Harm <= ring.Burn.Harm {
+		t.Errorf("a master's ring burns no harder: %d", lv.Burn.Harm)
+	}
+	if got := before - foe.health; got != want {
+		t.Errorf("with its burn it took %d, want %d", got, want)
 	}
 }
 
@@ -85,6 +98,7 @@ func TestTripleShotFliesAFan(t *testing.T) {
 	s.Events(bob.who)
 	s.Handle(ann.who, proto.Strike{Skill: n, Yaw: 0})
 	pass(s, tri.Act.HitTime()+d/tri.Shot.Speed+0.2)
+	tri = levelledFor(s, ann.who, progress.Bow, tri)
 	for i, side := range sides {
 		if taken(side) != tri.Harm {
 			t.Errorf("the dummy on side %d took %d, want %d", i, taken(side), tri.Harm)
@@ -107,7 +121,7 @@ func TestFlameLineBurnsAStrip(t *testing.T) {
 	s.Events(bob.who)
 	s.Handle(ann.who, proto.Strike{Skill: n, Yaw: 0})
 	pass(s, line.Act.HitTime()+line.Spot.Seconds+0.1)
-	if want := line.Harm * line.Spot.Ticks(); taken(on) != want || taken(beside) != 0 {
+	if want := levelledFor(s, ann.who, progress.FireStaff, line).Harm * line.Spot.Ticks(); taken(on) != want || taken(beside) != 0 {
 		t.Errorf("on the line took %d (want %d), beside %d", taken(on), want, taken(beside))
 	}
 	spots := events[proto.Spot](s, bob.who)
@@ -123,6 +137,11 @@ func TestMeteorLandsThenBurns(t *testing.T) {
 	dummy.pos[0] += 8
 	s.Handle(ann.who, proto.Strike{Skill: n, Yaw: 0, Point: dummy.pos})
 	pass(s, m.Act.HitTime()+0.01)
+	if lv := levelledFor(s, ann.who, progress.FireStaff, m); lv.Spot.FirstHarm <= m.Spot.FirstHarm {
+		t.Errorf("at level %d the first harm is %d, not more than %d", m.Level, lv.Spot.FirstHarm, m.Spot.FirstHarm)
+	} else {
+		m = lv
+	}
 	if taken(dummy) != m.Spot.FirstHarm {
 		t.Fatalf("as it landed the dummy took %d, want %d", taken(dummy), m.Spot.FirstHarm)
 	}

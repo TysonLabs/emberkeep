@@ -119,6 +119,11 @@ func TestLevelledMakesEveryHarmMore(t *testing.T) {
 	if got := Levelled(ring, 1.5); got.Harm != 0 || got.Spot.Heal != ring.Spot.Heal {
 		t.Errorf("Ring of Embers harm %d heal %d, want 0 and %d", got.Harm, got.Spot.Heal, ring.Spot.Heal)
 	}
+	// S2's own burn and first harm (#371): Fire Ring and Meteor.
+	base := Skill{Harm: 8, Burn: &Burn{Harm: 2, Ticks: 3, Every: 0.5}, Spot: &Spot{FirstHarm: 40}}
+	if got := Levelled(&base, 1.5); got.Burn.Harm != 3 || got.Spot.FirstHarm != 60 || base.Burn.Harm != 2 || base.Spot.FirstHarm != 40 {
+		t.Errorf("burn %d first harm %d, base %d and %d", got.Burn.Harm, got.Spot.FirstHarm, base.Burn.Harm, base.Spot.FirstHarm)
+	}
 	tiny := &Skill{Harm: 1}
 	if got := Levelled(tiny, 1.2); got.Harm != 1 {
 		t.Errorf("a harm of 1 became %d", got.Harm)
