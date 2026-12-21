@@ -255,7 +255,7 @@ An example, the Bow's level-8 skill:
   signature, then levels 2, 4 and 6); a new skill goes into the first
   empty slot by itself; and a keeper at level 8 or more finds the
   level-8 skill off the bar until they put it on.
-- **Protocol 15:** `proto.Strike.Skill` keeps meaning the skill's place in
+- **Protocol 16:** `proto.Strike.Skill` keeps meaning the skill's place in
   the weapon (1 to 5, file order), not the bar slot, so `Perked`'s
   `n == 1` stays the signature. The server refuses a strike of a skill
   that is locked (weapon level below its `level`) or not on the keeper's
