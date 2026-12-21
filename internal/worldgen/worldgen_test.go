@@ -22,6 +22,28 @@ var (
 
 func isTree(b world.BlockID) bool { return b == world.Log || b == world.Leaves }
 
+// isCavern reports whether b is a block the caverns put in the rock.
+func isCavern(b world.BlockID) bool {
+	return b == world.Air || b == world.Water || b == world.EmberOre
+}
+
+// wayColumns lists the columns a land's ways in change: the tunnel, and
+// the boulders by its mouth.
+func wayColumns(l Land) map[[2]int]bool {
+	out := map[[2]int]bool{}
+	for _, w := range l.caverns().ways {
+		x0, z0, x1, z1 := w.reach()
+		for x := int(x0); x <= int(x1); x++ {
+			for z := int(z0); z <= int(z1); z++ {
+				if lo, hi := w.carve(x, z, 1); hi > lo || w.boulder(x, z) > 0 {
+					out[[2]int{x, z}] = true
+				}
+			}
+		}
+	}
+	return out
+}
+
 // grounds is three.Ground for every column, worked out once on every core.
 var grounds = sync.OnceValue(func() []int16 {
 	out := make([]int16, world.WorldSizeX*world.WorldSizeZ)
@@ -214,13 +236,18 @@ func TestLayers(t *testing.T) {
 
 // Every column must match Ground and its kind: nothing where no land exists;
 // elsewhere ground, then water up to the surface, then only air, trees or a
-// hearth.
+// hearth. Under caveTop the rock may hold caverns; the ways in down to them
+// are left out.
 func TestColumnsMatchTheLand(t *testing.T) {
 	w := land()
 	g := three.Grid()
+	ways := wayColumns(three)
 	tops := map[world.BlockID]int{}
 	kinds := map[Kind]int{}
 	eachColumn(2, func(x, z int) {
+		if ways[[2]int{x, z}] {
+			return
+		}
 		kind := three.KindAt(x, z)
 		kinds[kind]++
 		if kind == Beyond {
@@ -267,8 +294,15 @@ func TestColumnsMatchTheLand(t *testing.T) {
 				} else if y < bed {
 					want = world.Stone // the rock under the bed
 				}
+				if y < caveTop && isCavern(b) {
+					want = b
+				}
 				if b != want {
 					t.Fatalf("column (%d,%d): under the bridge at y=%d is %v, want %v", x, z, y, b, want)
+				}
+			case y < caveTop:
+				if !isCavern(b) && b != world.Stone {
+					t.Fatalf("column (%d,%d) height %d: rock at y=%d is %v", x, z, h, y, b)
 				}
 			case y < h:
 				if !b.Opaque() || isTree(b) {
@@ -653,6 +687,7 @@ func TestTheRockUnderTheLand(t *testing.T) {
 			reached[[2]int{x / world.ChunkSize, z / world.ChunkSize}] = true
 		}
 	})
+	whole, carved := 0, 0
 	for cx := range world.WorldChunksX {
 		for cz := range world.WorldChunksZ {
 			for cy := range RockChunks {
@@ -663,13 +698,33 @@ func TestTheRockUnderTheLand(t *testing.T) {
 					}
 					continue
 				}
-				if b, one := c.Uniform(); c == nil || !one || b != world.Stone {
-					t.Fatalf("chunk (%d, %d, %d) under the land is not Stone alone", cx, cy, cz)
+				if c == nil {
+					t.Fatalf("chunk (%d, %d, %d) under the land holds nothing", cx, cy, cz)
+				}
+				if b, one := c.Uniform(); one {
+					if b != world.Stone {
+						t.Fatalf("chunk (%d, %d, %d) under the land is %v alone", cx, cy, cz, b)
+					}
+					whole++
+					continue
+				}
+				carved++
+				// The caverns carve the rock, and put water and ember ore
+				// in it; nothing else.
+				for i := range world.ChunkSize * world.ChunkSize * world.ChunkSize {
+					n := world.ChunkSize
+					if b := c.At(i%n, i/(n*n), i/n%n); b != world.Stone && !isCavern(b) {
+						t.Fatalf("chunk (%d, %d, %d) under the land holds %v", cx, cy, cz, b)
+					}
 				}
 			}
 		}
 	}
 	if len(reached) == 0 {
 		t.Fatal("no land")
+	}
+	// Most of the rock is whole, stored as Stone alone (#368's memory).
+	if carved == 0 || carved*5 > whole {
+		t.Fatalf("%d chunks of the rock are carved and %d whole: want some, and at most one in six", carved, whole)
 	}
 }

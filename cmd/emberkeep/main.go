@@ -108,6 +108,8 @@ func main() {
 	homeX, homeZ := home()
 	startX := flag.Float64("x", homeX, "where to start, in blocks from the west edge of the world (default: beside your hearth)")
 	startZ := flag.Float64("z", homeZ, "where to start, in blocks from the north edge of the world (the top of the small map)")
+	flag.Float64Var(&startY, "y", math.NaN(), "with -x and -z: start at this height, in blocks, in the first free place at or above it (default: on the ground), for example in a cavern")
+	faceFlag := flag.String("face", "", "look towards this column at the start, as x,z in blocks (default: towards the heart)")
 	third := flag.Bool("third", false, "start in the third-person view")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
 	flag.BoolVar(&farDemo, "far-demo", false, "put a stand-in tower 160 blocks tall in the middle of the Heart, in this game's copy of the world only, and draw that hexagon as a far piece with a beacon on the tower, to check the far view (#368)")
@@ -244,6 +246,18 @@ func main() {
 		os.Exit(2)
 	}
 	startPlayers = *players
+	if !math.IsNaN(startY) && !(startY >= 0 && startY < world.WorldSizeY) {
+		fmt.Fprintf(os.Stderr, "emberkeep: -y must be from 0 to %d\n", world.WorldSizeY-1)
+		os.Exit(2)
+	}
+	if *faceFlag != "" {
+		var fx, fz float64
+		if n, err := fmt.Sscanf(*faceFlag, "%g,%g", &fx, &fz); n != 2 || err != nil || math.IsNaN(fx) || math.IsNaN(fz) {
+			fmt.Fprintln(os.Stderr, "emberkeep: -face must be x,z in blocks")
+			os.Exit(2)
+		}
+		startFace = &[2]float64{fx, fz}
+	}
 	if !(*bench >= 0 && *bench <= 600) || (*bench > 0 && *screenshot != "") {
 		fmt.Fprintln(os.Stderr, "emberkeep: -bench must be from 0 to 600 seconds, and not used with -screenshot")
 		os.Exit(2)
@@ -618,11 +632,18 @@ func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
 	g.meet(codex.HoldWeapon, weaponCodex[combat.SwordAndShield])
 	g.meet(codex.EnterPlace, placeCodex[proto.Land]) // every game starts on the land
 	g.player = physics.Spawn(valley, x, z)
+	if !math.IsNaN(startY) {
+		g.player.Pos[1] = startY
+		g.player.Free(valley)
+	}
 	g.from = eye(&g.player)
 	g.to, g.eye = g.from, g.from
 	g.cam = flycam.Camera{X: float32(g.to[0]), Y: float32(g.to[1]), Z: float32(g.to[2])}
 	// Look along the road, towards the heart.
 	g.cam.LookAt(world.WorldSizeX/2, float32(g.to[1])-4, world.WorldSizeZ/2)
+	if startFace != nil {
+		g.cam.LookAt(float32(startFace[0]), float32(g.to[1])-2, float32(startFace[1]))
+	}
 	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
 	g.thrown.Surface = g.surface // a slam's crack ring lies in its crater
 	return g
@@ -1620,6 +1641,14 @@ var showPlot bool
 // startPlayers is how many players' hexagons are placed at the start.
 var startPlayers = 1
 
+// startY, unless it is NaN, is the height the player starts at, in the
+// first free place at or above it: inside a cavern (#368). startFace, if
+// set, is the column the view looks towards at the start.
+var (
+	startY    = math.NaN()
+	startFace *[2]float64
+)
+
 // startLook is how the world is lit at the start. L changes it.
 var startLook look
 
@@ -2091,7 +2120,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.paintBlocks(g)
 		sc.preparePreview(g, float64(rl.GetFrameTime()))
 		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...))
-		sc.draw(&seen, g.underwater(), who, reticule, g.preview())
+		sc.draw(&seen, g.underwater(), mesh.Darkness(g.valley, float64(seen.X), float64(seen.Y), float64(seen.Z)), who, reticule, g.preview())
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {
 			g.coming.draw() // a picture is taken before a fade would end

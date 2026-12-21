@@ -103,7 +103,7 @@ func Build(w *world.World, cx, cy, cz int) *ChunkMesh {
 	}
 	ox, oy, oz := cx*world.ChunkSize, cy*world.ChunkSize, cz*world.ChunkSize
 	addParted(w, c, [3]int{ox, oy, oz}, out, plainShade)
-	addBlockFaces(w, c, [3]int{ox, oy, oz}, out, plainLight)
+	addBlockFaces(w, c, [3]int{ox, oy, oz}, out, plainLight, plainLight)
 	return out
 }
 

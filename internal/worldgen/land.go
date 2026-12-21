@@ -408,9 +408,11 @@ const RockChunks = Lift / world.ChunkSize
 // them are left alone, except under Lift: there the rock fills every chunk
 // the land reaches into, whole, so it is stored as Stone alone
 // (world.Chunk) and the land's edge has a straight foot. A chunk of the
-// rock that holds blocks already is left as it is.
+// rock that holds blocks already is left as it is. Then the caverns are
+// carved in the rock of the listed hexagons (caverns.go).
 func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 	g := l.Grid()
+	caves, kinds, buf := l.caverns(), map[hexgrid.Hex]Kind{}, make([]uint8, world.WorldSizeY)
 	want := map[hexgrid.Hex]bool{}
 	for _, h := range hexes {
 		want[h] = true
@@ -451,6 +453,13 @@ func (l Land) fill(w *world.World, hexes []hexgrid.Hex) {
 				}
 			}
 			reached = [world.WorldChunksZ]bool{}
+			for cut := max(x0, cx*world.ChunkSize); cut <= x; cut++ {
+				for z := z0; z < z1; z++ {
+					if h := g.At(float64(cut)+0.5, float64(z)+0.5); want[h] {
+						l.carveColumn(w, caves, g, h, kinds, cut, z, buf, true)
+					}
+				}
+			}
 			w.Settle(cx, z0/world.ChunkSize, cx+1, (z1-1)/world.ChunkSize+1)
 		}
 	}

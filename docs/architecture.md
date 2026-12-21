@@ -29,7 +29,8 @@ Technical decisions made so far, with the reason for each. Sections marked
   south: the small map has north up.
 - The land stands on rock `worldgen.Lift` (160) blocks deep, so its
   surface is about 194 blocks up and the water at 186
-  (`worldgen.WaterLevel`). Every block under Lift is stone. The world was
+  (`worldgen.WaterLevel`). Under Lift is stone, with the caverns carved
+  in it under the plots and the fogged land. The world was
   128 blocks tall, with the land on its floor, until #368: the land kept
   its shape and moved up.
 - The box was 1536 blocks across at first, then 2240, and 1792 since #368
@@ -44,7 +45,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 |---|---|
 | `cmd/emberkeep` | The game client |
 | `internal/world` | Block types (16-bit IDs, with each player's custom blocks from 256: `custom.go`), the block registry, chunks, the fixed-size world that holds them, and chunk ordering by distance. Shared by client and server. A chunk can be written as bytes and read back (`AppendChunk`, `LoadChunk`), for sending to a player and for saving; every length is checked on the way in |
-| `internal/worldgen` | Generates the land: which hexagons exist and whose they are, terrain, ponds, trees, roads and hearths |
+| `internal/worldgen` | Generates the land: which hexagons exist and whose they are, terrain, ponds, trees, roads, hearths and the caverns in the rock |
 | `internal/mesh` | Turns chunks into triangles, drawing only visible faces, on background workers. No graphics library dependency, so it is unit tested |
 | `internal/atlas` | Builds the block texture atlas. The textures are generated in code, so there are no image files |
 | `cmd/playground` | The playground: shows characters on a plain stage, in a window or as sheets of pictures. See [The playground](playground.md) |
@@ -163,7 +164,67 @@ when the program starts: a built-in file with a mistake stops it.
   is solid stone with solid chunks round it (`mesh.buried`), and does not
   draw the rock's side that faces a column of chunks with nothing in it:
   that is the land's foot, which only someone outside the world could see.
-  Caverns in the rock are planned (#368).
+- **Caverns (#368 part 7, `worldgen/caverns.go`).** The rock under the
+  plots and the fogged land holds caverns. Where they are is one function
+  of the seed and the hexagon grid, not of which hexagons are placed, so
+  the caverns of two hexagons meet wherever they are generated:
+  - **Chambers** have a flat floor that rises gently to the wall and a
+    domed roof, with a wandering wall and a few spikes hanging from it.
+    Each hexagon has a **great cavern** (80 to 112 blocks across, about
+    25 high); three in ten are **giant halls** about 55 blocks high. One
+    square of 96 blocks in four holds a smaller chamber (24 to 44 across).
+    **Tunnels** (6 to 8 blocks wide, an arch 7 high) join each chamber to
+    its neighbours and to the great cavern of its hexagon; their floors
+    climb at most 0.6 (walkable one block at a time), or they are left
+    out.
+  - **Water** is still, as everywhere: blocks that stay where they are put.
+    A **lake** is a bowl dug into a flat floor, its surface level with the
+    floor. A **waterfall** is a column of water 2 to 4 blocks square. It
+    pours from a **source**, a pocket of water 1 or 2 blocks deep in the
+    rock over the roof that reaches a block past the fall on every side,
+    into a **pool** dug in the floor where the floor is still flat. A lake
+    or pool is kept only if no cavern is carved in the rock beside or
+    under it, looked at over the caverns whole (`caves.holds`), so the
+    water never spills and never depends on what is placed. A waterfall is
+    kept only with its source in whole rock and every column landing in
+    its pool (`caves.fed`). Water is still today; the sources and pools
+    are there so the falls still look right, and stay put, once water
+    flows (#388).
+  - **Ember ore** (`world.EmberOre`, a block that glows) is set in clusters
+    in the roofs and, more rarely, the floors, and round each waterfall's
+    crack and pool.
+  - **Ways in.** Each player's plot has up to two ways in from the surface
+    (`Land.WaysIn`): a tunnel from about 56 to 150 blocks from the middle,
+    towards a corner of the hexagon, falling at most three blocks in four,
+    from a wide mouth with five boulders by it down to a chamber at block
+    144. They run between the lines of every road the plot can ever have,
+    away from the hearth, inside the plot, and only through dry ground. The
+    tunnel on from that chamber turns aside first, then runs down to the
+    great cavern. A seed and plot can have no way in, rarely (hills and
+    ponds everywhere): one plot in 54 over three seeds.
+  - **What may hold caverns.** They are carved only under plots and fogged
+    land (`Land.room`). Before the Heart and before the ring that never
+    holds land they narrow to nothing, with 6 blocks of rock kept whole, so
+    the Heart's rock stays whole for the Keep's own caverns (`docs/keep.md`,
+    K7) and the land's foot stays solid. Fogged land has no ways in.
+  - Every cavern is under block 156 (`caveTop`, 4 under Lift) and over
+    block 6, but the ways in. So the ground, every road and every hearth
+    stand on at least 28 blocks of rock.
+  - **Memory.** The great caverns and the chambers stand inside one layer
+    of chunks where they can (two for a giant hall), so about one chunk of
+    the rock in ten is carved and costs its 32 KB; the rest stays Stone
+    alone. Measured on an M3 Max, seed 1, before and after the caverns:
+
+    | Players | Generate | Memory | Chunks sent on joining | Save | Mesh all | Faces |
+    |---|---|---|---|---|---|---|
+    | 1 | 0.66 → 0.87 s | 57 → 71 MB | 2.43 → 2.79 MB | 0.76 → 0.86 MB | 0.72 → 1.08 s | 2.25 → 2.75 M |
+    | 18 | 10.5 → 11.3 s | 197 → 250 MB | 8.18 → 9.70 MB | 2.71 → 3.13 MB | 2.25 → 3.60 s | 7.68 → 9.53 M |
+
+    `EMBERKEEP_MEASURE=1,18 go test ./internal/mesh -run TestMeasureLand -v`
+    measures them.
+  - **Players** dig into the caverns of their own plot as they dig
+    anywhere there. Spawning stands a player on the highest block of a
+    column (`physics.Spawn`), so never in a cavern.
 - The natural terrain (`worldgen.Height`) is rolling hills with ponds in the
   hollows and here and there a higher, rocky hill. It is one function of
   the seed for the whole world, so land placed later meets land placed
@@ -684,9 +745,27 @@ storage and the server; the game's painter is described in
   at its own foot. A face multiplies the sun light by how squarely it faces
   the sun. Broad patches of slightly lighter and darker ground break up
   large areas of one block.
+- **Under rock it is dark (#368).** A corner with more than 8 opaque blocks
+  over it (the fewest of the four columns that meet there) loses the sun
+  and the sky's light by degrees, to 30% of the sky's light with 24 or
+  more, deep in a cavern (`mesh.darkness`). Under a roof, a canopy or a
+  ledge it stays light. A chunk counts the opaque blocks over each column
+  once, a chunk stored as one block at a time. Water faces are darkened
+  the same way. The fog turns from the sky's to a warm dark as the camera
+  goes under rock (`mesh.Darkness`, `caveFog`), and the sun on the
+  character fades too (`mesh.SunAt`).
+- **Glowing blocks.** A block that glows (`BlockID.Glows`: ember ore) is
+  drawn in its own light, and lights the faces within 9 blocks with a warm
+  light that falls off with distance and is less on faces turned away;
+  rock between does not stop it. A chunk counts its glowing blocks
+  (`Chunk.Glowing`), so the mesher looks through only the chunks round it
+  that have some.
 - **Limits.** The sun does not move. A shadow is only worked out again when
   its own chunk is meshed again, so an edit can leave a stale land shadow in
-  another chunk. The character's moving shadow is separate, as described
+  another chunk. The same holds for the dark under rock and for the light
+  of a glowing block: digging a shaft into a cavern, or digging out ember
+  ore, changes the light in other chunks only when they are meshed again.
+  The character's moving shadow is separate, as described
   above. Ground cover casts no shadow.
 - **Ground cover.** `cmd/emberkeep/props.go` scatters tufts, flowers, bushes
   and stones on natural ground, by a hash of the column, and lights each by
@@ -2136,7 +2215,9 @@ in [ui.md](ui.md)).
 3. Add ray tracing by stepping rays through the block grid in shaders. The
    world near the player is uploaded to the graphics card as a 3D texture.
 4. Order of effects: sun shadows, then reflections on water and glass, then
-   light-emitting blocks and bounced light with denoising.
+   light-emitting blocks and bounced light with denoising. (The plain
+   renderer has a simple form of glowing blocks since #368: see "Light and
+   ground cover".)
 
 The ray traced mode needs OpenGL 4.3 or later, so it targets Windows and Linux
 with a modern graphics card. `raylib` does not expose what it needs, so the

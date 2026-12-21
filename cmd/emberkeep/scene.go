@@ -169,7 +169,19 @@ var (
 	airFog = fog{rl.NewColor(135, 190, 235, 255), 90, 760, 0.8}
 	// waterFog is what the player sees with the eyes under water.
 	waterFog = fog{rl.NewColor(28, 78, 128, 255), 0, 56, 1}
+	// caveFog is what the player sees deep in a cavern (#368): a warm dark,
+	// not the sky.
+	caveFog = fog{rl.NewColor(20, 16, 14, 255), 40, 260, 0.9}
 )
+
+// between gives the fog a share t of the way from a to b.
+func between(a, b fog, t float32) fog {
+	mix := func(p, q uint8) uint8 { return uint8(float32(p) + (float32(q)-float32(p))*t + 0.5) }
+	return fog{
+		color: rl.NewColor(mix(a.color.R, b.color.R), mix(a.color.G, b.color.G), mix(a.color.B, b.color.B), 255),
+		start: a.start + (b.start-a.start)*t, end: a.end + (b.end-a.end)*t, most: a.most + (b.most-a.most)*t,
+	}
+}
 
 // fieldOfView is the vertical view angle in degrees.
 const fieldOfView = 70
@@ -541,13 +553,15 @@ func drawEdges(lo, hi [3]float32, line rl.Color) {
 
 // draw clears the frame and renders the scene from the camera. underwater
 // says the camera is in water, which changes the fog and tints the view.
+// cave is how dark it is where the camera is, from rock over it (0 to 1):
+// the fog turns from the sky's to the cavern's.
 // who is the character to show, or nil for none. reticule marks the middle
 // of the screen, which is where the camera is aimed.
 //
 // mark, when not nil, is the build preview: what a break and a place at the
 // block aimed at will change (preview.go).
-func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, reticule bool, mark *preview) {
-	f := airFog
+func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *figure.Figure, reticule bool, mark *preview) {
+	f := between(airFog, caveFog, cave)
 	if underwater {
 		f = waterFog
 	}

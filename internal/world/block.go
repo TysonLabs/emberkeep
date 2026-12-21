@@ -22,6 +22,10 @@ const (
 	Leaves
 	Planks
 	Brick
+	// EmberOre is rock with veins of ember in it, in the roofs and floors
+	// of the caverns (#368). It glows: it lights itself and what is near
+	// it (Glows).
+	EmberOre
 
 	blockCount // number of defined block types; keep last
 )
@@ -62,6 +66,7 @@ const (
 	TileSandExposed
 	TileDirtExposed
 	TileStoneExposed
+	TileEmberOre
 
 	TileCount // number of tiles; keep last
 )
@@ -74,6 +79,7 @@ type blockInfo struct {
 	// exposed is the tile of a face laid bare inside the block; 0 for its
 	// bottom tile.
 	exposed Tile
+	glows   bool // gives light of its own
 }
 
 func uniform(t Tile) [3]Tile { return [3]Tile{t, t, t} }
@@ -89,6 +95,8 @@ var blocks = [blockCount]blockInfo{
 	Leaves: {name: "leaves", solid: true, opaque: true, tiles: uniform(TileLeaves)},
 	Planks: {name: "planks", solid: true, opaque: true, tiles: uniform(TilePlanks)},
 	Brick:  {name: "brick", solid: true, opaque: true, tiles: uniform(TileBrick)},
+	// Inside, ember ore looks like the stone it is set in.
+	EmberOre: {name: "ember ore", solid: true, opaque: true, tiles: uniform(TileEmberOre), exposed: TileStoneExposed, glows: true},
 }
 
 // Known reports whether b is a defined block type: a built-in one, or an
@@ -113,6 +121,11 @@ func (b BlockID) Opaque() bool {
 	}
 	return blocks[b].opaque
 }
+
+// Glows reports whether the block gives light of its own: it is drawn
+// lit whatever is round it, and lights the faces near it. Only built-in
+// blocks glow.
+func (b BlockID) Glows() bool { return b < blockCount && blocks[b].glows }
 
 // Tile returns the atlas tile for one face of the block. An unknown ID, or a
 // face outside the three defined ones, gives TileMissing.

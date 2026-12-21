@@ -15,7 +15,9 @@ game design, the architecture decisions, and the roadmap.
 - `go run ./cmd/emberkeep -screenshot out.png`: draw the start view to a file
   and exit. Use it to check a rendering change. It opens a window briefly.
   Unit tests cannot see shader or texture faults; this can. Add `-x N -z N`
-  to start somewhere else, for example `-x 896 -z 896` for the heart's hearth. Add
+  to start somewhere else, for example `-x 896 -z 896` for the heart's hearth.
+  Add `-y N` to start at that height, flying, for example inside a cavern, and `-face X,Z`
+  to look at that column. Add
   `-third` for the third-person view. Add `-size 1920x1080` to take the
   picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first
   and show the hotbar and the build preview: it runs the same edit and re-mesh code as a click.
