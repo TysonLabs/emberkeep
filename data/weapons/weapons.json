@@ -102,7 +102,7 @@
         "level": 2,
         "name": "Fire Ring",
         "note": "A ring of fire pushes enemies away from you!",
-        "clip": "cast",
+        "clip": "staff-bolt",
         "self": true,
         "around": {"radius_blocks": 3.5},
         "harm": 8,
