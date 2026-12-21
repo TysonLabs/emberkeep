@@ -133,6 +133,17 @@ A taller world with smaller hexagons and a big Heart (#368).
   either side of the great stair and walk the dark gallery with its
   cells. Report a stair you cannot climb, a place you get stuck, or a
   lower frame rate inside.
+- **Secrets of the Keep (#444).** The Keep hides 12 rooms. In the Keep, a
+  panel beside the small map counts the ones you found. Look for the
+  tells: a wall of cracked stone, a lever under a blue banner or near a
+  plain door, iron bars with a gold lock, mist drifting out of a wall.
+  Stand close and press Tab: push the stone, pull the lever, take a gold
+  key from its stone in a ward building, unlock the bars. Walk into a room
+  to find it (a banner, 25 XP and a Codex entry). Play with a friend: you
+  both see a door move and who moved it, and a lever will not shut a door
+  on someone inside. Restart the server: open doors stay open, and your
+  keys and finds stay yours. Report a secret you cannot reach, a tell you
+  could not see, or a door that closed when it should not.
 
 - **The caverns under the Keep (#433).** Walk down into the Chasm and
   find a lantern-lit tunnel on its north side, east or west of the

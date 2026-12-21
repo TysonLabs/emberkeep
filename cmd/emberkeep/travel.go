@@ -74,6 +74,9 @@ func (g *game) mayTravel() bool {
 	if _, ok := g.inArch(); ok {
 		return true
 	}
+	if _, _, ok := g.secretAt(); ok {
+		return true
+	}
 	return g.at.realm == proto.Grounds || g.at.realm == proto.Workshop || g.atHearth()
 }
 
@@ -257,6 +260,9 @@ func (g *game) promptWord() string {
 	}
 	if a, ok := g.inArch(); ok {
 		return archWord(a) // Tab there opens the arch's dungeon (#429)
+	}
+	if _, w, ok := g.secretAt(); ok {
+		return w // Tab there uses the Keep's secret (#444)
 	}
 	return "Guide"
 }

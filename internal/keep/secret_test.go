@@ -125,6 +125,43 @@ func TestARoomIsStampedClosed(t *testing.T) {
 	}
 }
 
+// Finds go to bytes and back, and a record that is not one is refused.
+func TestFindsGoToBytesAndBack(t *testing.T) {
+	f, _ := Finds{}.Take("smiths_key")
+	f, _ = f.Take("gardeners_key")
+	f, _ = f.Find("herb_nook")
+	if _, again := f.Find("herb_nook"); again {
+		t.Error("a room found twice is new")
+	}
+	if !slices.Equal(f.Keys, []string{"gardeners_key", "smiths_key"}) {
+		t.Errorf("keys are %v, not in order", f.Keys)
+	}
+	b := f.Append(nil)
+	got, rest, err := ReadFinds(b)
+	if err != nil || len(rest) != 0 || !slices.Equal(got.Keys, f.Keys) || !slices.Equal(got.Found, f.Found) {
+		t.Fatalf("read back %+v, %d left, %v", got, len(rest), err)
+	}
+	for name, bad := range map[string][]byte{
+		"no form":       nil,
+		"another form":  {2, 0, 0},
+		"short":         b[:len(b)-1],
+		"out of order":  Finds{Keys: []string{"b", "a"}}.Append(nil),
+		"twice":         Finds{Found: []string{"a", "a"}}.Append(nil),
+		"not an id":     Finds{Keys: []string{"Big Key"}}.Append(nil),
+		"too many":      append([]byte{1}, 65, 0),
+		"a long id":     Finds{Keys: []string{strings.Repeat("a", MaxSecretID+1)}}.Append(nil),
+		"an empty id":   Finds{Keys: []string{""}}.Append(nil),
+		"a digit first": Finds{Keys: []string{"9a"}}.Append(nil),
+	} {
+		if _, _, err := ReadFinds(bad); err == nil {
+			t.Errorf("%s: read with no error", name)
+		}
+	}
+	if (Finds{}).Has("x") || (Finds{}).HasFound("x") {
+		t.Error("no finds has something")
+	}
+}
+
 // Every room and key of the shipped plan has a Codex entry that its find
 // unlocks, and every such entry names a room or a key the plan has.
 func TestEverySecretHasACodexEntry(t *testing.T) {

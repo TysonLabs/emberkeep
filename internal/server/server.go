@@ -108,6 +108,9 @@ type player struct {
 	// deeds are the dungeons they have cleared and the challenges they
 	// have done (dungeon.go, #324). Never changed in place either.
 	deeds dungeon.Deeds
+	// finds are the Keep's keys they carry and its hidden rooms they have
+	// found (secrets.go, #444). Never changed in place either.
+	finds keepplan.Finds
 	// extra is what their worn gear and keeper level add to their most
 	// health (gear.go).
 	extra int
@@ -163,6 +166,11 @@ type Server struct {
 	water    *flow.Water // moves the land's water (water.go, #388)
 	players  []*player   // by number, less one
 	dirty    bool        // something has changed since the last Snapshot
+	// open is which of the Keep's hidden rooms have their doors open, by
+	// the rooms' ids (secrets.go, #444), and secrets where the Keep's
+	// secrets are in this land, worked out once.
+	open    map[string]bool
+	secrets *worldgen.KeepSecrets
 
 	now float64 // seconds the server has run, as Tick has counted them
 	// day is the phase of the day on the land, 0 at sunrise to 1 at the
@@ -374,6 +382,7 @@ func (s *Server) Join(h proto.Hello) (int, error) {
 	p.resetVitals()
 	p.toldGear(proto.ActNone, 0, proto.Kept)
 	p.out = append(p.out, proto.Deeds{Deeds: p.deeds})
+	p.out = append(p.out, proto.Secrets{Finds: p.finds})
 	p.out = append(p.out, p.vitals())
 	s.meet(p)
 	s.partyNews = true
@@ -470,6 +479,7 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		p.prev, p.pos, p.yaw, p.aim = p.pos, r.Pos, r.Yaw, r.Aim
 		s.dirty = s.dirty || p.in == proto.Land
 		s.tell(p, p.shown())
+		s.findRooms(p)
 		return 0
 	case proto.Travel:
 		s.travel(p, r.To)
@@ -494,6 +504,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.UpgradeHearth:
 		s.upgradeHearth(p)
+		return 0
+	case proto.UseSecret:
+		s.useSecret(p, r.ID)
 		return 0
 	case proto.Break:
 		if r.Size < 1 || r.Size > build.MaxSize {

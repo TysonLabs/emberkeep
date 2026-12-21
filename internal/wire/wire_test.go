@@ -12,6 +12,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -157,6 +158,10 @@ func messages() []any {
 		proto.DungeonHaul{XP: 215, Found: gear.Found{Essence: 14, Materials: map[string]int{"root_fibre": 3}}},
 		proto.Deeds{Deeds: dungeon.Deeds{Cleared: []string{"glasshouse", "root_cellar"}, Done: []string{"lights_out"}, Day: 20442, Today: []string{"root_cellar"}}},
 		proto.Deeds{},
+		proto.UseSecret{ID: "root_store_lever"},
+		proto.Secrets{Finds: keep.Finds{Keys: []string{"gardeners_key", "smiths_key"}, Found: []string{"herb_nook"}}},
+		proto.Secrets{},
+		proto.SecretNote{Note: proto.SecretFound, ID: "herb_nook", Who: 3, Name: "Mira"},
 		proto.Prop{ID: 77, Kind: int(dungeon.Lantern), Pos: [3]float64{152.3, 19, 170.5}, Yaw: 3.14, State: 1},
 		// #325: the new shapes, a lob, the boss and the hearth.
 		proto.WindUp{ID: 9, Attack: proto.ElementalSweep, Form: proto.Sector, At: [3]float64{160.5, 16, 300}, Facing: 1.2, Radius: 10, Start: 80, WindUp: 1.4, Arc: 1.92},

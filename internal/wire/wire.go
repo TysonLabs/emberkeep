@@ -26,6 +26,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
@@ -150,6 +151,10 @@ const (
 	tPinned = 98
 	// The Keep's ward a keeper stands in (#443).
 	tWardState = 99
+	// The Keep's secrets (#444).
+	tUseSecret  = 100
+	tSecrets    = 101
+	tSecretNote = 102
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -393,6 +398,12 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return reals(dst, m.Weak[0], m.Weak[1], m.Mend[0], m.Mend[1], m.MendAt[0], m.MendAt[1], m.MendAt[2], m.MendRadius), nil
 	case proto.UpgradeHearth:
 		return append(dst, tUpgradeHearth), nil
+	case proto.UseSecret:
+		return id(append(dst, tUseSecret), m.ID), nil
+	case proto.Secrets:
+		return m.Finds.Append(append(dst, tSecrets)), nil
+	case proto.SecretNote:
+		return name(u(id(u(append(dst, tSecretNote), zig(m.Note)), m.ID), zig(m.Who)), m.Name), nil
 	case proto.Roll:
 		return append(dst, tRoll), nil
 	case proto.EditStep:
@@ -629,6 +640,21 @@ func id(dst []byte, s string) []byte {
 	return append(binary.AppendUvarint(dst, uint64(len(s))), s...)
 }
 
+// secret reads a secret's id that id wrote: one keep.SecretIDOK takes.
+func (r *reader) secret() string {
+	n := r.uint()
+	if n > keep.MaxSecretID {
+		r.bad = true
+		return ""
+	}
+	s := string(r.take(int(n)))
+	if !keep.SecretIDOK(s) {
+		r.bad = true
+		return ""
+	}
+	return s
+}
+
 // id reads an ID that id wrote: "" or one dungeon.IDOK takes.
 func (r *reader) id() string {
 	n := r.uint()
@@ -817,6 +843,16 @@ func Parse(b []byte) (any, error) {
 			Weak: [2]float64{r.real(), r.real()}, Mend: [2]float64{r.real(), r.real()}, MendAt: r.place(), MendRadius: r.real()}
 	case tUpgradeHearth:
 		m = proto.UpgradeHearth{}
+	case tUseSecret:
+		m = proto.UseSecret{ID: r.secret()}
+	case tSecrets:
+		f, rest, err := keep.ReadFinds(r.rest())
+		if err != nil || len(rest) != 0 {
+			return nil, fmt.Errorf("%w: Secrets that do not read", ErrMessage)
+		}
+		m = proto.Secrets{Finds: f}
+	case tSecretNote:
+		m = proto.SecretNote{Note: r.int(), ID: r.secret(), Who: r.int(), Name: r.name()}
 	case tRoll:
 		m = proto.Roll{}
 	case tEditStep:

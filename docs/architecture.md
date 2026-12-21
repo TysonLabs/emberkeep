@@ -322,6 +322,22 @@ when the program starts: a built-in file with a mistake stops it.
   own land. Measured on an M3 Max, seed 1: see "Built so far" in
   [The Keep](keep.md) for K1's, K2's, K3's and K7's cost against the land
   without the Keep.
+- **The Keep's secrets** (#444, part K8 of [The Keep](keep.md)): the
+  plan's `secrets` (`keep.Secrets`: rooms, levers, keys) are stamped last,
+  every door closed (`Room.DoorCells`). `worldgen.Land.KeepSecrets` gives
+  them in world cells. The server owns their state
+  (`internal/server/secrets.go`): the open doors by id (`Server.open`,
+  saved in form 16 after the Keep's Rev), and each keeper's keys and
+  found rooms (`keep.Finds`, saved with the keeper). `UseSecret{ID}`
+  asks to use a lever, a door's front or a key's rest; the server checks
+  the keeper is within `SecretReach` (5 blocks), sets the blocks, sends
+  the changed chunks to everyone on the land, and tells the keepers
+  within 48 blocks with `SecretNote`. A keeper's own finds come in
+  `Secrets` (on joining, and when they change). A move in the Heart
+  checks the rooms' boxes, so finding costs nothing a tick. After
+  `Land.Restamp` the server lays its open doors again (`layOpen`), and
+  ids the plan no longer has are dropped, from the doors and from each
+  keeper's finds. `giveKey` is the hook K10's chests and monsters call.
 - **The Keep alive** (#432, part K11 of [The Keep](keep.md)): drawn by
   the client alone (`cmd/emberkeep/alive.go`), from
   `data/keep/alive.json` (`keep.Alive`, checked against the plan). Nothing

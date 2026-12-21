@@ -53,9 +53,10 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 26: the Keep's secrets (#444) have new blocks
-(cracked stone, levers, gold keys and gold locks), which an older game
-cannot read. Protocol 25: `WardState` tells a keeper the Keep's ward they
+version is protocol 26: the Keep's secrets (#444), with new messages
+(`UseSecret`, `Secrets`, `SecretNote`) and new blocks (cracked stone,
+levers, gold keys and gold locks), which an older game cannot read.
+Protocol 25: `WardState` tells a keeper the Keep's ward they
 stand in, whose monsters they fight on the land (#443). Protocol 24: busy chunks are sent packed, in chunk form 4,
 and the Keep's Hearthyard and insides have new blocks (#429): plaster,
 timber, crates, barrels, chests, iron bars, mossy stone, blue banners,
@@ -246,10 +247,12 @@ The world is one file, `world.emberkeep`, in the server's folder.
   is form 10 with flowing water (#388), its flowing blocks and the cells
   the water still has to look at, so water filling a hole goes on after a
   restart. Form 13 is form 12 with the time of day (#400). Form 14 is
-  form 13 with the Keep in the Heart named (its Rev, #383). The file is
-  form 15: form 14 with its chunks in chunk form 3 (#423), which an older
-  game cannot read.
-- **This server reads forms 12 to 15.** A form 12 world starts at 08:00.
+  form 13 with the Keep in the Heart named (its Rev, #383). Form 15 is
+  form 14 with its chunks in chunk form 3 (#423). The file is form 16:
+  form 15 with the Keep's open secret doors, and each keeper's keys and
+  the hidden rooms they found (#444), which an older game cannot read.
+  The secrets are saved by their ids, so a Keep made again keeps them.
+- **This server reads forms 12 to 16.** A form 12 world starts at 08:00.
   When a world's Keep is not this version's (a world of form 12 or 13
   has none), the server makes the Heart again with this version's Keep
   as it starts, and saves the world at once. Nobody can build in the

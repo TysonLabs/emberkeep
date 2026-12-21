@@ -87,6 +87,9 @@ func enter(seed uint32) (client.Link, proto.Welcome, *world.World, []proto.Event
 		if digDemo && !digBesidePond(s.World(), s.Land(), digFrom[0], digFrom[1]) {
 			return nil, none, nil, nil, errors.New("-dig found no pond with a bank near the start")
 		}
+		if secretsDemo {
+			s.OpenEverySecret()
+		}
 		if springDemo {
 			springOnPillar(s.World(), s.Land(), int(math.Floor(digFrom[0])), int(math.Floor(digFrom[1])))
 		}
@@ -297,6 +300,10 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnGear(e)
 		case proto.Found:
 			g.learnFound(e)
+		case proto.Secrets:
+			g.learnSecrets(e) // #444
+		case proto.SecretNote:
+			g.secretNote(e)
 		case proto.Chunk:
 			if g.arrives(e) {
 				continue // a chunk of a world that is still coming

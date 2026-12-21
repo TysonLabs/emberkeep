@@ -123,6 +123,16 @@ type guide struct {
 	party string
 }
 
+// pressTab is the Tab key: at a secret of the Keep it uses the secret
+// and the Guide stays shut (#444); anywhere else it opens or closes the
+// Guide. Only the key does this: the Guide button always opens the Guide.
+func (g *game) pressTab() {
+	if !g.at.menu && g.useSecret() {
+		return
+	}
+	g.toggleGuide()
+}
+
 // toggleGuide opens the Guide, at the entry for where the player is, or
 // closes it. It does not open during a Sparring run.
 func (g *game) toggleGuide() {

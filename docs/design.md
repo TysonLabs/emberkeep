@@ -1239,6 +1239,11 @@ settled.
   and the quest board stands at the great stair's foot (its bounties are
   K10). K6 (#430) opened the insides: the furnished Great Hall, four ward
   buildings, four towers to climb and the gallery under the middle ward.
+  K8 (#444) hid 12 rooms in its walls: behind cracked stone a keeper
+  pushes, doors a lever opens and closes, and iron bars three keys
+  unlock. Each has a tell a child can see, and walking in finds it (XP and
+  a Codex entry). Doors are shared by everyone in the world; keys and
+  finds are each keeper's own.
 - **The road rule.** From the middle of a player's hexagon a road runs to
   the middle of each neighbouring player's hexagon that exists, and is made
   when the neighbour is placed. It sways gently from side to side. Each

@@ -1866,6 +1866,37 @@ Built from issue #323. Code: `cmd/emberkeep/gear.go`.
   chests can drop gear (#324). The Nature Elemental gives each keeper
   their own end-boss loot and one Spring Ember (#325).
 
+### The Keep's secrets
+
+Built from issue #444 (K8 of [The Keep](keep.md)). Code:
+`cmd/emberkeep/secrets.go`.
+
+- **Prompt.** Within 4 blocks of a secret the Tab prompt names it, and
+  Tab uses it instead of opening the Guide: "Pull the lever" or "Push the
+  lever back", "Push the cracked stone", "Unlock" at a locked door with
+  its key ("Locked" without it), "Take the Gardener's Key" at a key's
+  stone. The nearest one wins. An open door and a key the keeper has
+  show no prompt.
+- **Toasts**, as the loot toasts (right, from 150 down): [sparkle] "A
+  hidden door opens!", "Ann opened a hidden door", "Ann closed a hidden
+  door", "Ann found the Herbalist's Nook" (a friend within 48 blocks);
+  [gold key] "Key found! The Gardener's Key" with "It opens a locked door
+  in the Keep" in cream under it.
+- **Banner.** Walking into a hidden room for the first time shows the gold
+  banner of an ember-forged piece: "Secret found! The Herbalist's Nook".
+- **Line said** (above the bar): "Locked. The Smith's Key opens it.",
+  "You have the Smith's Key already.", "Someone is inside. The door stays
+  open.", "The hidden door closes."
+- **Tracker.** In the Keep (inside the Chasm's ring), while the small map
+  shows: a kit Panel 168 by 64, 8 left of the small map, top aligned.
+  [magnifier, Gold] "Secrets 3 / 12" (Small, Strong), and under it one key
+  for each of the Keep's keys, 18 wide, Gold when the keeper has it, dim
+  when not.
+- **Mist.** A closed door with `mist` breathes small pale puffs out of
+  its face within 64 blocks; they stop when it opens.
+- `-screenshot … -secrets open` opens every door and pulls every lever
+  for a picture.
+
 ### Achievements
 
 Built from issue #90. Code: `cmd/emberkeep/goals.go`.

@@ -31,6 +31,18 @@ type keepAlive struct {
 	shaft   rl.Color     // the shafts' colour: warmer through stained glass
 	hall    [2][3]float64
 	tolling float64 // how startled the flocks are by the bell, 0 to 1
+	// draughts are the hidden doors that breathe mist while closed, the
+	// secrets' tell (#444), and w the world their blocks are read from.
+	draughts []draught
+	w        *world.World
+}
+
+// draught is a hidden door that breathes mist while it is closed: the
+// middle of its face, the way out of it, and a block of it to see whether
+// it is still closed.
+type draught struct {
+	at, out [3]float64
+	cell    [3]int
 }
 
 // hallWindow is a column of lit window blocks in a wall of the Great
@@ -62,7 +74,26 @@ func newKeepAlive(l worldgen.Land, w *world.World) *keepAlive {
 		return nil
 	}
 	x, z := float64(mx), float64(mz)
-	k := &keepAlive{plan: p, alive: a, x: x, y: float64(p.Base()), z: z, falls: p.Falls(), cave: p.CaveFalls()}
+	k := &keepAlive{plan: p, alive: a, x: x, y: float64(p.Base()), z: z, falls: p.Falls(), cave: p.CaveFalls(), w: w}
+	for _, r := range l.KeepSecrets().Rooms {
+		if !r.Mist || len(r.Door) == 0 {
+			continue
+		}
+		var mid [3]float64
+		for _, c := range r.Door {
+			mid[0] += float64(c.X) + 0.5
+			mid[1] += float64(c.Y) + 0.5
+			mid[2] += float64(c.Z) + 0.5
+		}
+		n := float64(len(r.Door))
+		mid = [3]float64{mid[0] / n, mid[1] / n, mid[2] / n}
+		out := [3]float64{float64(r.Front[0]) + 0.5 - mid[0], 0, float64(r.Front[2]) + 0.5 - mid[2]}
+		if l := math.Hypot(out[0], out[2]); l > 0 {
+			out[0], out[2] = out[0]/l, out[2]/l
+		}
+		at := [3]float64{mid[0] + out[0]*0.5, mid[1], mid[2] + out[2]*0.5}
+		k.draughts = append(k.draughts, draught{at: at, out: out, cell: [3]int{r.Door[0].X, r.Door[0].Y, r.Door[0].Z}})
+	}
 	if h, ok := p.HallNamed(a.Shafts.Hall); ok {
 		k.hall = [2][3]float64{
 			{x + float64(h.Min[0]), k.y + float64(h.Base), z + float64(h.Min[1])},
@@ -284,6 +315,50 @@ func (k *keepAlive) spray(lens rl.Camera3D, glow rl.Texture2D, falls []keep.Fall
 	}
 	rl.DrawRenderBatchActive()
 	rl.EnableDepthMask()
+}
+
+// draughtNear is how near a hidden door the camera must be, in blocks,
+// for its mist to be drawn.
+const draughtNear = 64
+
+// drawDraughts draws the mist that breathes out of the cracks of each
+// closed hidden door with the tell (#444): small pale puffs drifting out
+// of the door and up a little, fading.
+func (k *keepAlive) drawDraughts(lens rl.Camera3D, glow rl.Texture2D, eye [3]float64, tint [3]float32, t float64) {
+	if k == nil || len(k.draughts) == 0 || k.w == nil {
+		return
+	}
+	const puffs, life = 14, 3.0
+	c := rl.NewColor(uint8(200*tint[0]), uint8(214*tint[1]), uint8(232*tint[2]), 255)
+	drawn := false
+	for di, d := range k.draughts {
+		if math.Hypot(d.at[0]-eye[0], d.at[2]-eye[2]) > draughtNear || k.w.At(d.cell[0], d.cell[1], d.cell[2]) == world.Air {
+			continue
+		}
+		if !drawn {
+			rl.DrawRenderBatchActive()
+			rl.DisableDepthMask()
+			drawn = true
+		}
+		for i := range puffs {
+			own := float64((i*29+di*13)%puffs) / puffs
+			kk := math.Mod(t/life+own, 1)
+			// Each puff leaves the door at its own place across its face
+			// and height, drifts out and rises.
+			across := (own*2 - 1) * 1.2
+			up := -2 + 4*math.Mod(own*3.7, 1)
+			at := rl.NewVector3(
+				float32(d.at[0]+d.out[0]*2.5*kk-d.out[2]*across),
+				float32(d.at[1]+up+0.8*kk),
+				float32(d.at[2]+d.out[2]*2.5*kk+d.out[0]*across))
+			alpha := float32(0.45 * (1 - kk) * math.Min(1, kk*4))
+			rl.DrawBillboard(lens, glow, at, float32(1+2.5*kk), rl.Fade(c, alpha))
+		}
+	}
+	if drawn {
+		rl.DrawRenderBatchActive()
+		rl.EnableDepthMask()
+	}
 }
 
 // shaftNear is how near the Great Hall the camera must be, in blocks, for

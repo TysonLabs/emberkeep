@@ -350,6 +350,8 @@ func (s *scene) drawLootIcon(kind toastKind, x, y, side float32, alpha float64) 
 		drawFragment(k.Scale(), x, y, side, gold)
 	case toastEmber:
 		drawSpringEmber(k.Scale(), x, y, side, alpha) // #325
+	case toastSecret, toastKey:
+		drawLootSecretIcon(kind, k.Scale(), x, y, side, alpha) // #444
 	}
 }
 

@@ -11,6 +11,7 @@ package proto
 import (
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
+	"github.com/TysonLabs/emberkeep/internal/keep"
 	"github.com/TysonLabs/emberkeep/internal/myblock"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -76,9 +77,9 @@ import (
 // cannot read.
 // Version 25 (#443) added WardState: the Keep's ward a keeper stands in,
 // whose monsters they fight on the land.
-// Version 26 (#444) has the Keep's secrets: their blocks
-// (world.CrackedStone to world.GoldLock), which an older game does not
-// know.
+// Version 26 (#444) has the Keep's secrets: UseSecret, Secrets and
+// SecretNote, XPSecret, and the secrets' blocks (world.CrackedStone to
+// world.GoldLock), which an older game does not know.
 const Version = 26
 
 const (
@@ -1012,11 +1013,12 @@ type Progress struct {
 type XPFor int
 
 const (
-	XPNone  XPFor = iota // no XP: the join or a pick; At is not set
-	XPEnemy              // an enemy defeated; At is its feet
-	XPChest              // a chest opened; At is the chest
-	XPClear              // a dungeon cleared; At is the keeper's feet
-	XPDaily              // the first clear of a dungeon today; At is the keeper's feet
+	XPNone   XPFor = iota // no XP: the join or a pick; At is not set
+	XPEnemy               // an enemy defeated; At is its feet
+	XPChest               // a chest opened; At is the chest
+	XPClear               // a dungeon cleared; At is the keeper's feet
+	XPDaily               // the first clear of a dungeon today; At is the keeper's feet
+	XPSecret              // a hidden room of the Keep found (#444); At is the keeper's feet
 	// XPFors is how many there are.
 	XPFors
 )
@@ -1386,3 +1388,45 @@ func (DungeonNote) event()     {}
 func (DungeonHaul) event()     {}
 func (Deeds) event()           {}
 func (Prop) event()            {}
+
+// The Keep's secrets (#444, docs/keep.md "Secrets"). The server keeps
+// which doors are open in the world and each keeper's keys and finds; it
+// changes the doors' and levers' blocks and sends their chunks to everyone
+// on the land.
+
+// UseSecret asks to use a secret of the Keep the keeper stands at: pull a
+// lever (ID the lever's), push a cracked wall or unlock a locked door (ID
+// the room's), or take a key from its rest (ID the key's). The server
+// checks the keeper is close enough, and answers with a SecretNote.
+type UseSecret struct{ ID string }
+
+// Secrets tells a keeper their own finds: the keys they carry and the
+// hidden rooms they have found. It comes on joining and when they change.
+type Secrets struct{ Finds keep.Finds }
+
+// SecretNote tells keepers near a secret what happened there, or tells the
+// keeper who asked why not. ID is the room's, or the key's for SecretKey
+// and SecretNeedKey; Who and Name are the keeper who did it.
+type SecretNote struct {
+	Note int
+	ID   string
+	Who  int
+	Name string
+}
+
+// SecretNote's notes. Add new ones at the end.
+const (
+	SecretOpened  = iota // a door opened: pushed, unlocked or by a lever
+	SecretClosed         // a lever closed a door
+	SecretFound          // a keeper found a hidden room
+	SecretKey            // the keeper took a key (to them only)
+	SecretNeedKey        // the door is locked and the keeper has not its key (to them only)
+	SecretInside         // the door stays open: someone is inside (to them only)
+	SecretHave           // the keeper has that key already (to them only)
+	// SecretNotes is how many there are.
+	SecretNotes
+)
+
+func (UseSecret) request() {}
+func (Secrets) event()     {}
+func (SecretNote) event()  {}
