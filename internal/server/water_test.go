@@ -96,8 +96,8 @@ func TestWaterGoesOnAfterASave(t *testing.T) {
 		t.Fatal("the loaded world is not the saved one")
 	}
 	// The water runs on as it would have without the save: in at the top
-	// of the trench beside the pond, down, and along its bottom, shallower
-	// each block.
+	// of the trench beside the pond, down, along its bottom, and the
+	// trench fills level with the pond.
 	for range 40 {
 		s.Tick(flow.StepSeconds)
 		loaded.Tick(flow.StepSeconds)
@@ -106,8 +106,8 @@ func TestWaterGoesOnAfterASave(t *testing.T) {
 		t.Error("the water ran otherwise after the save")
 	}
 	end := [3]int{hole[0] + 3, hole[1] - 1, hole[2]}
-	if b := loaded.world.At(end[0], end[1], end[2]); b != world.Flow5 {
-		t.Errorf("the far end of the trench is %v %d deep after the load, want 5 deep", b, b.Depth())
+	if b := loaded.world.At(end[0], end[1], end[2]); b != world.Water {
+		t.Errorf("the far end of the trench is %v %d deep after the load, want still water", b, b.Depth())
 	}
 	if loaded.water.Pending() != 0 {
 		t.Errorf("%d cells still wait", loaded.water.Pending())
