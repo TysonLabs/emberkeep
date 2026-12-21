@@ -79,7 +79,7 @@ func addBlockFaces(w *world.World, c *world.Chunk, origin [3]int, out *ChunkMesh
 						if w.PartAt(x, y, z) != nil || !faceVisible(w, b, nx, ny, nz) {
 							continue
 						}
-						opaque[v][u] = blockFace{shown: true, tile: faceTile(w, b, s, nx, ny, nz), alpha: opaqueAlpha(b), colour: light(cell, s)}
+						opaque[v][u] = blockFace{shown: true, tile: faceTile(w, b, s, nx, ny, nz), alpha: opaqueAlpha(w, b, x, y, z), colour: light(cell, s)}
 						anyOpaque = true
 						continue
 					}

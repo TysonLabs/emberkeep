@@ -414,3 +414,26 @@ func TestABannersFacesSwayOnTheirOwn(t *testing.T) {
 		t.Errorf("the stone has %d faces: its faces should join", stone)
 	}
 }
+
+// Blue cloth hangs in the wind too (the yard's banners, K5), while cloth
+// laid on stone, as the Great Hall's aisle (K6), lies still.
+func TestOnlyClothThatHangsFreeSways(t *testing.T) {
+	blocks := map[[3]int]world.BlockID{}
+	for x := range 2 {
+		blocks[[3]int{x + 1, 3, 1}] = world.BannerBlue // hanging over air
+		blocks[[3]int{x + 1, 2, 1}] = world.BannerBlue
+		blocks[[3]int{x + 5, 1, 1}] = world.Stone // a floor and cloth on it
+		blocks[[3]int{x + 5, 2, 1}] = world.Banner
+	}
+	m := Build(worldWith(t, blocks), 0, 0, 0)
+	for i := 0; i < m.Opaque.VertexCount(); i += vertsPerFace {
+		x, y := m.Opaque.Positions[i*3], m.Opaque.Positions[i*3+1]
+		alpha := m.Opaque.Colors[i*4+3]
+		switch {
+		case x < 4 && alpha != BannerAlpha:
+			t.Errorf("hanging blue cloth at %g, %g has alpha %d, want %d", x, y, alpha, BannerAlpha)
+		case x > 4 && alpha != 255:
+			t.Errorf("cloth or stone on the floor at %g, %g has alpha %d, want 255", x, y, alpha)
+		}
+	}
+}

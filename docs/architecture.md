@@ -327,8 +327,11 @@ when the program starts: a built-in file with a mistake stops it.
   finds in its own world when it arrives (`hallWindows`), and are drawn
   added, along the sun, within 200 blocks of the hall. The waterfalls'
   spray is billboards at each fall's foot and lip (`Plan.Falls`, where K3
-  stamps them). The banners sway in the block shader: the mesher gives a
-  banner's faces alpha 254 (`mesh.BannerAlpha`) and never joins them,
+  stamps them). The banners sway in the block shader: the mesher gives the
+  faces of cloth that hangs free (`Banner` or `BannerBlue` whose column of
+  cloth ends over a block that is not opaque) alpha 254
+  (`mesh.BannerAlpha`) and never joins them; cloth laid on stone keeps
+  alpha 255 and lies still,
   and the vertex shader moves those corners with the `wind` uniform; the
   fragment shader draws them whole.
 - Water fills every empty block below the water level, as still water (a

@@ -826,7 +826,9 @@ and the protocol and the save form do not change.
   each of the three waterfalls meets its pool, and a little at its lip.
 - **Banners in the wind.** The banners' cloth sways and ripples in the
   wind from the west: the block shader moves each corner of a banner
-  block, so the cloth bends block by block.
+  block, so the cloth bends block by block. Red and blue cloth both
+  sway (the yard's banners and stalls, K5); cloth laid on stone, as the
+  Great Hall's aisle (K6), lies still.
 
 Measured (K11, seed 7, `-bench 10`, median frame, two runs each, against
 main; the Mac was busy, so single numbers move by about 1 ms; the bench's
