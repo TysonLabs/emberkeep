@@ -83,9 +83,9 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"placed basic": {`"shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12},
         "draw": {"full_s": 0.7, "tap_power": 0.25, "tap_speed": 0.7, "full_bonus": 1.25}`, `"spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}`, "not placed"},
 		// The Bow's draw (#341).
-		"drawn spot":  {`"assist_deg": 12},`, `"assist_deg": 12}, "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0},`, "a shot or a spot"},
-		"slow draw":   {`"full_s": 0.7`, `"full_s": 3`, "full_s 3"},
-		"weak tap":    {`"tap_power": 0.25`, `"tap_power": 0.1`, "tap_power 0.1"},
+		"drawn spot": {`"assist_deg": 12},`, `"assist_deg": 12}, "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0},`, "a shot or a spot"},
+		"slow draw":  {`"full_s": 0.7`, `"full_s": 3`, "full_s 3"},
+		"weak tap":   {`"tap_power": 0.25`, `"tap_power": 0.1`, "tap_power 0.1"},
 		// A full draw's bonus (#366).
 		"big bonus":   {`"full_bonus": 1.25`, `"full_bonus": 3`, "full_bonus 3"},
 		"less bonus":  {`"full_bonus": 1.25`, `"full_bonus": 0.5`, "full_bonus 0.5"},
