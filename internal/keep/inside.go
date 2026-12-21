@@ -333,6 +333,30 @@ func shapeOf(s *build.Shape) *pieceShape {
 	return ps
 }
 
+// ValidatePiece checks that a blueprint can be used as a Keep piece. A
+// player's own blocks need that saved world's painted-block table to draw;
+// the Keep is stamped in every world and has no such table of its own.
+func ValidatePiece(s *build.Shape) error {
+	if s == nil {
+		return nil
+	}
+	w := s.World()
+	for x := s.Lo[0]; x < s.Hi[0]; x++ {
+		for z := s.Lo[2]; z < s.Hi[2]; z++ {
+			for y := s.Lo[1]; y < s.Hi[1]; y++ {
+				if w.PartAt(x, y, z) != nil {
+					return fmt.Errorf("a chipped block at %d, %d, %d cannot be used in the Keep", x, y, z)
+				}
+				b := w.At(x, y, z)
+				if _, _, custom := b.CustomOf(); custom {
+					return fmt.Errorf("a player's own block at %d, %d, %d cannot be used in the Keep", x, y, z)
+				}
+			}
+		}
+	}
+	return nil
+}
+
 // pieceSpans lays the plan's pieces, whose shapes are loaded.
 func (p *Plan) pieceSpans(out emit) {
 	for i, pc := range p.Pieces {
@@ -391,6 +415,10 @@ func (p *Plan) loadPieces(bad badFunc) {
 			continue
 		case s == nil:
 			bad(at, "file %q holds nothing", pc.File)
+			continue
+		}
+		if err := ValidatePiece(s); err != nil {
+			bad(at, "file %q: %v", pc.File, err)
 			continue
 		}
 		read[pc.File] = shapeOf(s)

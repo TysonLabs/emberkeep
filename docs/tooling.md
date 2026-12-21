@@ -126,6 +126,9 @@ To make a piece: build it in your workshop room (one chunk), then run
 `go run ./cmd/keeptool export -save world.emberkeep -keeper NAME -out
 data/keep/pieces/NAME.bp` on the saved world. It writes the room as a
 blueprint in chunk form 3 and prints its box; name it in `pieces[]`.
+It refuses a room with a player's own block (it needs that world's
+painted-block table) or a chipped block (a piece keeps whole blocks); the
+plan's reader refuses such a piece too.
 The Keep's own blocks are not in the Build Library, so a piece is built
 of the library's blocks; the first 20 pieces also use the Keep's.
 

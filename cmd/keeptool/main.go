@@ -104,6 +104,9 @@ func exportFrom(s *server.Server, keeper, out string, report io.Writer) error {
 	if err != nil {
 		return err
 	}
+	if err := keep.ValidatePiece(shape); err != nil {
+		return err
+	}
 	if err := os.WriteFile(out, b, 0o644); err != nil {
 		return err
 	}

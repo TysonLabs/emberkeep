@@ -91,3 +91,63 @@ func TestExportTakesAWorkshopRoomAsAPiece(t *testing.T) {
 		t.Errorf("a keeper the world does not have: %v", err)
 	}
 }
+
+// A player's painted block only has pixels in that saved world. A Keep piece
+// is stamped in every world, so export must not make one whose look is missing
+// or changes when an unrelated keeper paints the same slot.
+func TestExportRefusesAPlayersOwnBlock(t *testing.T) {
+	s, err := server.New(server.Config{Seed: 3, Capacity: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	link, err := client.Local(s, proto.Hello{Version: proto.Version, Name: "Ann", Key: [32]byte{'k'}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer link.Close()
+	link.Events()
+	link.Send(proto.Travel{To: proto.Workshop})
+	link.Events()
+	w := s.Workshop(s.KeeperNumber("Ann"))
+	w.Set(workshop.Min+4, workshop.Floor, workshop.Min+4, world.CustomBase)
+	out := filepath.Join(t.TempDir(), "piece.bp")
+	err = exportFrom(s, "Ann", out, io.Discard)
+	if err == nil || !strings.Contains(err.Error(), "player's own block") {
+		t.Fatalf("export with a player's own block: %v", err)
+	}
+	if _, err := os.Stat(out); !os.IsNotExist(err) {
+		t.Errorf("the refused piece was written: %v", err)
+	}
+}
+
+// Keep pieces are reduced to runs of whole blocks. Refuse a chipped workshop
+// block instead of exporting a blueprint that the generator silently repairs
+// to a whole block.
+func TestExportRefusesAChippedBlock(t *testing.T) {
+	s, err := server.New(server.Config{Seed: 3, Capacity: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	link, err := client.Local(s, proto.Hello{Version: proto.Version, Name: "Ann", Key: [32]byte{'k'}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer link.Close()
+	link.Events()
+	link.Send(proto.Travel{To: proto.Workshop})
+	link.Events()
+	w := s.Workshop(s.KeeperNumber("Ann"))
+	x, y, z := workshop.Min+4, workshop.Floor, workshop.Min+4
+	w.Set(x, y, z, world.Brick)
+	if n := w.Carve(x, y, z, func(sx, sy, sz int) bool { return sx == 0 && sy == 0 && sz == 0 }); n != 1 {
+		t.Fatalf("carved %d pieces, want 1", n)
+	}
+	out := filepath.Join(t.TempDir(), "piece.bp")
+	err = exportFrom(s, "Ann", out, io.Discard)
+	if err == nil || !strings.Contains(err.Error(), "chipped block") {
+		t.Fatalf("export with a chipped block: %v", err)
+	}
+	if _, err := os.Stat(out); !os.IsNotExist(err) {
+		t.Errorf("the refused piece was written: %v", err)
+	}
+}
