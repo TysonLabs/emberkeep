@@ -54,7 +54,7 @@ Stop it with Ctrl-C. It saves the world before it ends.
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
 version is protocol 22: chunks are sent in chunk form 3, each in the
-order that takes the fewest bytes (#423), which an older game cannot
+order that takes the fewest runs (#423), which an older game cannot
 read. Protocol 21: a `Shot` says which skill fired it (`Skill`),
 and `Pinned` tells of an enemy a Snare Arrow holds (#371 S5), so every
 game shows each skill's own effect. Protocol 20 added `Clock`, the time
@@ -107,8 +107,9 @@ player's last placed copy, once), `RenameBlueprint` and
 and `CopyBox`, Stamp's `build.Clipboard` slot (-1: the player's copy of a
 box), and 100 blueprint slots instead of 8. Blocks are 16-bit, for each
 player's own blocks (#297): `Place`, `PlacePiece`, `FillBox` and
-`ReplaceBox` send blocks as uvarints, and chunks are written in form 2.
-Saves and blueprints in form 1 still load. Protocol 9 added `Size` to `PlacePiece` and `BreakPiece`
+`ReplaceBox` send blocks as uvarints, and introduced chunk form 2.
+Chunks are now written in form 3; saves and blueprints in forms 1 and 2
+still load. Protocol 9 added `Size` to `PlacePiece` and `BreakPiece`
 (the 1/4 and 1/2 brushes), brushes up to 8 blocks, and travel to the
 training grounds and the workshop from anywhere; bodies now stand on
 small cubes one by one. Every game and server must update. Protocol 8
