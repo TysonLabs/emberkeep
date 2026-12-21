@@ -5,6 +5,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"github.com/TysonLabs/emberkeep/cmd/internal/gpumesh"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/mesh"
 	"github.com/TysonLabs/emberkeep/internal/view"
@@ -199,7 +200,7 @@ func (s *scene) addFar(p farPiece) { s.far = append(s.far, p) }
 func (s *scene) dropFar() {
 	for i := range s.far {
 		if s.far[i].outline.VertexCount > 0 {
-			rl.UnloadMesh(&s.far[i].outline)
+			gpumesh.Free(&s.far[i].outline)
 		}
 	}
 	s.far, s.farNow = nil, nil
