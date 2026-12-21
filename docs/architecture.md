@@ -959,7 +959,15 @@ a frame (#387). `-bench-low 8` flies the same circle 8 blocks over the
 ground, among the animals, and `-wildlife off` leaves them out, to
 compare.
 
-WILDLIFE_BENCH
+**Wildlife** (#387), M3 Max, lit look, `-bench 20`, two rounds each, mean
+of the rounds:
+
+| | Mean frame | Median | Slowest 1% | Animals drawn a frame |
+|---|---|---|---|---|
+| Low flight (`-bench-low 8`), `-wildlife off` | 3.04 ms | 2.66 ms | 6.70 ms | 0 |
+| Low flight, animals on | 3.20 ms (+5%) | 2.83 ms | 6.58 ms | 11.6 |
+| High flight (the usual), `-wildlife off` | 3.67 ms | 3.31 ms | 7.60 ms | 0 |
+| High flight, animals on | 3.70 ms (+1%) | 3.35 ms | 7.81 ms | 0.3 |
 
 **Joined faces** (#191), the land for one player, seed 1. Faces on the
 graphics card are every chunk's; faces drawn are the mean a frame of
