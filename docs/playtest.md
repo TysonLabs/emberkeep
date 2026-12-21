@@ -16,7 +16,7 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 0.8.7
 
-0.8.7 is protocol 22: it does not play with 0.8.6. Every game and server must update.
+0.8.7 is protocol 23: it does not play with 0.8.6. Every game and server must update.
 
 **A new world is needed.** 0.8.7 cannot open a world saved by 0.8.6 or
 older: the Heart is now where the first players' land was. The server
@@ -56,8 +56,8 @@ A taller world with smaller hexagons and a big Heart (#368).
 - **The Keep's first stone (#383).** Look from your land towards the
   Heart: a 60 m cliff of plain stone rises in its middle, and on it stand
   the giants' Keep: the curtain wall, six corner towers, the gatehouse,
-  the Great Hall and the Spire, its top 160 m over the land. It is a first
-  shape with no colour or detail yet. Nobody can build on it or break it.
+  the Great Hall and the Spire, its top 160 m over the land. Nobody can
+  build on it or break it.
   A world saved before gets it when the server starts. Report how big it
   feels from your land, a slower start, or a lower frame rate looking at
   it.
@@ -71,6 +71,13 @@ A taller world with smaller hexagons and a big Heart (#368).
   up, a place you get stuck, or a fall into the Chasm you cannot get out
   of (Tab, then Go home, takes you back). Tell us how it feels the first
   time the Keep appears.
+- **The Keep's own stone (#420).** The Keep is built of its own blocks:
+  cut stone in three shades, slate and red tile roofs on tall cones with
+  small turrets, ivy low on the walls, banners, iron gates and flagstone
+  floors. Its cliff is broken rock in layers, with seams of glowing
+  ember. Look at it at night: lit windows glow in every tower, lanterns
+  line the roads up, and embers burn in the Spire's crown. Report a part
+  that looks wrong, a place it looks plain, or a lower frame rate near it.
 
 Flowing water (#388). Report water that does something you did not
 expect, a hole that does not fill, water that spills where it should not,

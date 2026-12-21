@@ -68,7 +68,9 @@ import (
 // Version 22 (#423) sends chunks in chunk form 3 (world.AppendChunk): each
 // chunk's runs in whichever order takes the fewest, which an older game
 // cannot read.
-const Version = 22
+// Version 23 (#420) has the Keep's own blocks (world.KeepStone to
+// world.Flagstone), in chunks, which an older game does not know.
+const Version = 23
 
 const (
 	// MaxName is the most characters a player's name may have.

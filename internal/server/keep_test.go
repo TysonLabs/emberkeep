@@ -106,7 +106,7 @@ func TestANewWorldHasTheKeep(t *testing.T) {
 	ann.hear()
 	hx, hz := heartMiddle(s)
 	ground := s.land.Ground(hx, hz)
-	if s.world.At(hx, ground+10, hz) != world.Stone {
+	if s.world.At(hx, ground+10, hz) != world.CragRock {
 		t.Error("no Crag at the heart's middle")
 	}
 	p := s.at(ann.who)

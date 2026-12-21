@@ -1,10 +1,11 @@
 # The Keep
 
-**Status: parts K1 (#383) and K2 (#419) built: the format, the tools,
-and the plain stone structure of three climbing rings on the Crag, the
-Chasm, the Causeway up the cliff and the Rise; the rest is a design spec,
-not built.** Issue #372, part 1 of the Keep epic #369. See "Built so far"
-below for what K1 and K2 do. Design and content leads were out; the calls here were made by
+**Status: parts K1 (#383), K2 (#419) and K3 (#420) built: the format,
+the tools, the structure of three climbing rings on the Crag, the Chasm,
+the Causeway up the cliff and the Rise, and the Keep's own stone, roofs,
+turrets, lit windows and rocky cliff; the rest is a design spec, not
+built.** Issue #372, part 1 of the Keep epic #369. See "Built so far"
+below for what K1, K2 and K3 do. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. It assumes the bigger world of #368, being built alongside: a world
 512 blocks tall (0.5 m blocks), the ground surface at about block 192, about
@@ -130,7 +131,8 @@ From the outside in:
    block, parapets on the Chasm side, terraces at each turn to look out
    over the land). **The two guardians**, hooded giants 43 m tall with
    their swords point down, stand either side of the Causeway on pillars
-   rising from the Chasm's floor. Banners on poles are K3. **Built (K2).**
+   rising from the Chasm's floor. Lanterns stand on the parapets of the
+   Causeway and the climb. **Built (K2; lanterns K3).**
 6. **The Gatehouse.** Two drum towers and the gate, 36 blocks high, with
    the portcullis up. Inside: the gate passage, 40 blocks long. Behind it
    the courts climb in **three rings**: the Hearthyard inside the curtain
@@ -138,8 +140,8 @@ From the outside in:
    its own wall, gate and six towers; and the **citadel**, 64 up, with
    its wall and six towers round the Great Hall and the Spire's cluster of
    five towers. Wide stairs climb from ring to ring, and sky bridges join
-   towers of the rings 41 and 57 m over the Crag. **Built (K2), plain
-   stone.**
+   towers of the rings 41 and 57 m over the Crag. **Built (K2), in the
+   Keep's own stone (K3).**
 7. **The Hearthyard** (safe, enemy level 0). The courtyard behind the
    gate, 160 × 135 blocks, open to the sky. In it:
    - **The dungeon gates**: four great arches, two on each side (the three
@@ -383,10 +385,11 @@ What exists and is reused:
   `go run ./cmd/emberkeep -screenshot out.png -x X -z Z` shows it in the
   game.
 - **New blocks**, added at the end of the block list
-  (`internal/world/block.go:14-27`) with their tiles: keep stone (pale
-  grey ashlar), keep stone dark, worn floor stone, roof slate, iron (the
-  gate, bars, the brazier), giant timber. Windows are open arches in the
-  first build (no glass).
+  (`internal/world/block.go`) with their tiles: keep stone in three
+  shades (ashlar), slate, red roof tile, ivy, iron (the portcullis, the
+  rods, the brazier), banner cloth, the Crag's rock in two shades and
+  flagstones. Windows and slits are lit windows (#400's `LitWindow`) set a
+  block back, so the Keep glows at night. **Built (K3).**
 - **Placing and changing it**: worldgen stamps the Keep after the Heart's
   terrain and before trees (`land.go` `fill`), only in the Heart. The save
   keeps the Keep's `Rev`. When the server starts and the build's `Rev`
@@ -592,8 +595,8 @@ layout's items 2 to 7):
 - The towers are solid stone (a wall as thick as the radius), except the
   Spire and its two towers that the covered walks join: their insides are
   K6, and a hollow tower costs more to send.
-- Still plain stone: the new blocks, roofs, windows, ivy, the rocky cliff
-  and the Heartfire's crown are K3.
+- K2 was plain stone: the new blocks, roofs, windows, ivy, the rocky
+  cliff and the Heartfire's crown came in K3 (below).
 
 **Measured (K2)** (Apple M3 Max, seed 1, 21 December 2026), the land made
 with K2 and without the Keep, both with chunk form 3 (#423):
@@ -613,13 +616,85 @@ the Keep (+28%), over the limit: every chunk a wall crosses cost about
 was built for this. The Heartwood's extra trees are 0.39 MB of the
 total in either form.
 
+**K3, the shell (#420).** Built:
+
+![K1, K2 and K3 from the same place over the Chasm](images/keep-k1-k2-k3.jpg)
+
+![K3: from the air, over the Hearthyard, the Crag's cliff over the Chasm, and the gate at night](images/keep-k3.jpg)
+
+- **The Keep's own blocks**, at the end of the block list with their
+  tiles (`internal/world/block.go`, `internal/atlas`): `KeepStone`,
+  `KeepStonePale`, `KeepStoneDark`, `Slate`, `RoofTile`, `Ivy`, `Iron`,
+  `Banner`, `CragRock`, `CragRockDark` and `Flagstone`. Only the Keep is
+  built of them: they are not in the Build Library.
+- **The look** (`internal/keep/look.go`) is worked out from where each
+  block is, the same either side of the mirror: the faces of walls,
+  towers and the hall are cut stone 4 blocks wide and 2 high, each course
+  set half a stone over, one stone in 16 pale and one dark; ivy climbs
+  from the ground in patches, thickest low down. Inside, a wall is one
+  block all through, so it stays cheap to send.
+- **Roofs**: every cone is steeper (the corner towers' 48 blocks over a
+  radius of 20), overhangs the wall by 2 blocks of eaves and has an iron
+  spike on its tip. The curtain's and the middle ward's are slate; the
+  citadel's and the Spire's cluster's are red tile (`tiles`), as is the
+  Great Hall's roof.
+- **Turrets on towers** (`turrets: 4`): four small round turrets on
+  corbels at the corners of the corner towers, the gate drums and the
+  middle ward's towers, each with a lit slit and its own cone.
+- **Lit window slits** look out eight ways from every tower with a radius
+  of 8 or more, a row every 14 blocks; arrow slits every 12 blocks along
+  every wall with a walk; the Great Hall's windows are lit. Each is set a
+  block back from the face.
+- **Crenels** on every wall top, tower top and turret; **buttresses**
+  (`buttress: 24`) along the curtain's outer face, 4 wide and 6 deep,
+  sloping down from the wall-walk; the **portcullis's** iron teeth at the
+  top of every gate.
+- **Banners** (`banners`): red cloth with two tails, from an iron rod
+  under the top, on the corner towers and the gate drums facing out, and
+  four on the Spire.
+- **The rocky Crag**: grass on its top; its cliff broken in bands 12 high,
+  each cut back by up to 8 blocks a ninth of an eighth of a turn at a
+  time, so it steps in and out in ledges; its rock in two shades in
+  layers, with seams of ember ore that glow at night, and ivy near the
+  top. The climbing roads are paved on a bed of rock so the broken
+  cliff under them leaves no hole.
+- **Floors and roads**: the terraces, tower floors and the Hall's
+  ceiling are flagstone; the Causeway, the stairs, the sky bridges and
+  the climb are paved, with lanterns on their parapets.
+- **The Heartfire's crown** on the Spire's brazier roof: a bowl of embers
+  ringed in iron, with iron tines rising to block 510, under the
+  Heartfire's 511.
+- The guardians are pale stone on dark pedestals.
+- The protocol is 23: an older game does not know the new blocks. The
+  save form does not change; the plan and the generator (4) changed, so a
+  saved world's Keep Rev differs and the server makes the Heart again on
+  its next start.
+
+**Measured (K3)** (Apple M3 Max, seed 1, 21 December 2026), the land with
+K2 and with K3, against the land without the Keep from "Measured (K2)":
+
+| | Land for 1 player | Land for 18 players |
+|---|---|---|
+| Making the world | K2 1.84 s, K3 1.97 s (without the Keep 1.63 s: +0.34 s) | K2 4.19 s, K3 4.45 s |
+| Go memory after making it | K2 127 MB, K3 131 MB (+22 MB, +20%) | K2 170 MB, K3 174 MB (+14%) |
+| Chunks kept | K2 10 862, K3 10 898 | K2 13 832, K3 13 868 |
+| Chunk bytes sent to a player joining | K2 3.80 MB, K3 4.28 MB (+0.75 MB, +21%) | K2 5.22 MB, K3 5.70 MB (+15%) |
+| Save (gzipped chunks) | K2 1.19 MB, K3 1.28 MB (+3%) | K2 1.69 MB, K3 1.77 MB (+2%) |
+| Frame time (`-bench 10`, two runs each) | median 4.85 and 4.89 ms with K2, 4.95 and 4.97 ms with K3 (+2%); slowest 1% 5.74 and 5.82 ms, 5.92 and 5.94 ms; chunks drawn a frame 1 267 of 4 102, 1 298 of 4 192 | |
+
+Inside the limits. Most of K3's 0.48 MB more to send is the rocky
+cliff and the stone's shades: the cliff's bands are 12 high and its bites
+a ninth of an eighth of a turn wide, and only one stone in eight is a
+different shade, to stay well inside 25% (the first try, with bands 8
+high and one stone in four shaded, sent 4.68 MB, +33%).
+
 ## Build order (one pull request each)
 
 | Part | What | Needs |
 |---|---|---|
 | K1 | **Built (#383).** **Format and tools.** `keep.json` v1 reader and checks; `internal/keep` with walls, towers and halls in plain stone; `Rev` and the re-stamp on start; `cmd/keeptool plan`; tests: the same plan gives the same blocks, everything stays in the Heart and under block 511; the cost measured | #368 parts 2 and 4 |
 | K2 | **Built (#419).** **The structure.** `keep.json` v2 (bases, terraces, ledges, ramps, statues); three climbing rings; the Chasm and its mist; the Causeway, the switchbacks and three gatehouses; the guardians; sky bridges; the Rise, the Heartwood, the paved Rim Road; the Heart's hearth in the Hearthyard | K1 |
-| K3 | **The shell (#420).** The new blocks, steep roofs and turrets, crenels, lit window slits, buttresses, ivy, the rocky cliff with ember veins, the Heartfire's crown, banners | K2 |
+| K3 | **Built (#420).** **The shell.** The new blocks, steep roofs and turrets, crenels, lit window slits, buttresses, ivy, the rocky cliff with ember veins, the Heartfire's crown, banners | K2 |
 | K4 | **The far view and the Heartfire.** The Keep as a far piece (the mechanism, the fog curve and the beacon are built in #368 part 6), its triangle budget, the Heartfire's night | K3 |
 | K5 | **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |
 | K6 | **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
@@ -637,8 +712,9 @@ Each part updates this file (its section says "Built"), design.md, and
 
 - The lore words for the giants and the Heartfire (content lead).
 - Whether traders live in the Hearthyard, and what they sell.
-- The look of the Keep: stone colours, the banners' sign, the giants'
-  statues (design lead; concept art is not part of this spec).
+- The look of the Keep: K3 chose the stone colours, plain red banners and
+  the statues' pale stone; the banners' sign and any change are the
+  design lead's (concept art is not part of this spec).
 - Whether a keeper can fall from the Spire (today a fall does no harm).
 
 ## Decision log
@@ -671,6 +747,19 @@ Each part updates this file (its section says "Built"), design.md, and
     holds that the land never hides the Keep and its towers stand at
     least 50 m over the Crag from every crest; five wall towers were
     added for the roads that face a flat side of the curtain.
+- K3 (#420), engineering's calls with design out (FYI on #369):
+  - The look is worked out from each block's place, not authored: the
+    same either side of the mirror and free to re-stamp. Shades and ivy
+    only on faces, so the inside of a wall stays one block and cheap to
+    send.
+  - Slate on the outer rings, red tile on the citadel and the Spire's
+    cluster, so the colour climbs to the middle with the rings.
+  - The cliff's bites and the stone's shades were made coarser until the
+    join cost was about +21% against the land without the Keep (the
+    first try sent +33%).
+  - No turrets on the Spire: they would rise past block 510. Its crown
+    and four banners mark it instead.
+  - Lanterns on the roads' parapets, so the climb is lit at night.
 - The Keep's middle is the Heart's middle; the gate faces south; the
   curtain is a flat-top hexagon so its corners point at the Heart's
   notches and leave room for the Rim Road (geometry, this spec).

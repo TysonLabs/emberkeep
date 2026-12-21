@@ -85,8 +85,8 @@ The day and night of the land (#400). Each name ends in its unit.
 
 ### The Keep's plan
 
-`data/keep/keep.json` lays out the Keep in the Heart (#383 and #419,
-parts K1 and K2 of [The Keep](keep.md)). Every length is in blocks (0.5 m). Positions are
+`data/keep/keep.json` lays out the Keep in the Heart (#383, #419 and
+#420, parts K1, K2 and K3 of [The Keep](keep.md)). Every length is in blocks (0.5 m). Positions are
 from the Keep's middle (the Heart's middle) at the Crag's top: x east, y
 up, z south. A point `[x, z]` is a corner between columns, so a plan whose
 numbers are symmetric gives symmetric blocks.
@@ -98,8 +98,8 @@ numbers are symmetric gives symmetric blocks.
 | `chasm` | Optional (v2). The ring of air round the Crag: `outer` radius (past the Crag's), `floor` (under the Crag's top, negative), `mist`, the height its mist starts thickening from (between the floor and 0) |
 | `ledges[]` | Optional (v2). Roads cut into the Crag's cliff: `name`; `inner` and `outer` radius of the band (inside the Crag); `from` and `to`, two ways out from the middle `[x, z]` less than half a turn apart, between which the ledge runs; `y`, the floor's height at `from` and at `to` (it slopes evenly between); `parapet` on the outer edge (0 for none) |
 | `terraces[]` | Optional (v2). Raised courts: `name`; `points`, the outline `[x, z]` (3 or more); `top`, the court's height over the Crag; `edge` and `parapet`, a wall round its edge (both or neither, 0 for none); optional `crenel` |
-| `walls[]` | `name`; `points`, the middle of the wall as a closed list of `[x, z]` (3 or more); optional `open` (v2): the list is not closed, a wall of 2 points or more with square ends; optional `base` (v2), the height over the Crag it stands on; `height` of the wall-walk over its base; `thickness`; `walk`, the wall-walk's width between the parapets; `crenel`, a merlon's length, a gap's and the parapet's height (0 for none); optional `gates[]`: `at` (on the wall's line), `width`, `height` |
-| `towers[]` | `name`; `at` `[x, z]`; `radius`; `wall`, the ring's thickness (as thick as the radius: a solid tower, with no `floors`, its battlements on its outer 3 blocks); optional `base` (v2) and `foot` (v2, 0 or less: solid stone that far under the base, to stand on a lower court); `height` of the stone over its base; `roof`: `cone` (with `roof_height`), `flat` or `brazier` (with `crenel`, 0 for none); `floors`, heights over its base, rising, each under the roof |
+| `walls[]` | `name`; `points`, the middle of the wall as a closed list of `[x, z]` (3 or more); optional `open` (v2): the list is not closed, a wall of 2 points or more with square ends; optional `base` (v2), the height over the Crag it stands on; `height` of the wall-walk over its base; `thickness`; `walk`, the wall-walk's width between the parapets; `crenel`, a merlon's length, a gap's and the parapet's height (0 for none); optional `gates[]`: `at` (on the wall's line), `width`, `height`; optional `buttress` (K3): buttresses along the outer face of a closed wall, this far apart (8 or more) |
+| `towers[]` | `name`; `at` `[x, z]`; `radius`; `wall`, the ring's thickness (as thick as the radius: a solid tower, with no `floors`, its battlements on its outer 3 blocks); optional `base` (v2) and `foot` (v2, 0 or less: solid stone that far under the base, to stand on a lower court); `height` of the stone over its base; `roof`: `cone` (with `roof_height`), `flat` or `brazier` (with `crenel`, 0 for none); `floors`, heights over its base, rising, each under the roof; optional (K3) `tiles` (a cone roofed in red tile, not slate), `turrets` (4: a small turret at each corner of its top; radius 8 or more) and `banners` (1: one facing out from the Keep's middle; 4: one each way) |
 | `halls[]` | `name`; `min` and `max`, the outside's corners `[x, z]`; optional `base` (v2); `wall` thickness; `height` of the walls over the base; `inside`, the room's height under the ceiling; `ridge` of the roof, which runs along the longer side; `windows`: `width`, `height`, `spacing` (middle to middle, from the middle of each wall), `sill`; optional `doors[]`: `side` (`north`, `south`, `east`, `west`, one each), `width`, `height` |
 | `ramps[]` | Optional (v2). Roads, stairs and bridges in a straight line: `name`; `from` and `to` `[x, y, z]`, the floor's ends (never steeper than one block up for each block along, so a keeper walks it); `width`; `parapet` on both sides (0 for none); `clear`, the air kept over the floor (0 for none); optional `covered` (walls and a roof over the clear air: clear 3 or more, width 4 or more); optional `under`: `fill` (stone down to `down`), `arches` (a deck on piers `pier` long every `span`, round arches between, down to `down`), `arch` (one arch `depth` deep in the middle) or none; optional `land`, `from` or `to`: that end meets the land, and its floor there is the land's surface, not its `y` (`Stamp` reads it) |
 | `statues[]` | Optional (v2). The guardians: `name`; `at` `[x, z]`; `base`, the feet's height; `height` (20 or more); `facing` (`north`, `south`, `east`, `west`); `pedestal`, the foot of the square pillar under the feet (up to the base); `width` of the pillar |
@@ -110,7 +110,9 @@ Heartfire's (`keep.Heartfire`), a name used twice, a length that is not positive
 or is over 1000, an opening, floor or window that does not fit its
 part, a ramp a keeper could not walk, and a wall, tower, hall, statue or
 hearth that does not stand on the stone of the Keep under it (the court
-its base names: a ledge, a terrace, the Crag's top or the Chasm's floor). Every problem is named at once, with the part and the field.
+its base names: a ledge, a terrace, the Crag's top or the Chasm's floor),
+and `turrets`, `banners`, `tiles` or `buttress` with a value it does not
+take. Every problem is named at once, with the part and the field.
 Whether the plan fits the Heart is checked against the land's own Heart
 (`worldgen.Land.KeepOutside`, and a worldgen test), not by the reader.
 

@@ -62,17 +62,19 @@ func TestTheKeepStandsInTheHeart(t *testing.T) {
 	if base != keep.LowestGround+p.Crag.Height {
 		t.Errorf("the Crag's top is at %d, want %d", base, keep.LowestGround+p.Crag.Height)
 	}
-	if at(0, -1, 0) != world.Stone || at(-100, -1, 100) != world.Stone || at(-100, -100, 100) != world.Stone {
+	// The Crag: grass on its top, its rock under.
+	if at(0, -1, 0) != world.Grass || at(-100, -1, 100) != world.Grass || at(-100, -100, 100) != world.CragRock {
 		t.Error("no Crag under the Keep")
 	}
+	built := func(b world.BlockID) bool { return b != world.Air && b.Solid() }
 	// The Spire's ring up to block 510, the Great Hall's west wall, and
 	// the open floor of the hall, on the citadel 64 over the Crag.
-	if at(4, 202, -112) != world.Stone || at(-49, 104, -30) != world.Stone || at(0, 65, -30) != world.Air || at(0, 63, -30) != world.Stone {
+	if !built(at(4, 202, -112)) || !built(at(-49, 104, -30)) || at(0, 65, -30) != world.Air || at(0, 63, -30) != world.Flagstone {
 		t.Error("the Spire or the Great Hall is not there")
 	}
 	// The curtain's wall on the south side, the gate open in it, and the
 	// east corner tower.
-	if at(60, 45, 200) != world.Stone || at(0, 1, 200) != world.Air || at(0, 40, 200) != world.Stone || at(231-19, 90, 0) != world.Stone {
+	if !built(at(60, 45, 200)) || at(0, 1, 200) != world.Air || !built(at(0, 40, 200)) || !built(at(231-19, 90, 0)) {
 		t.Error("the curtain, its gate or the east tower is not there")
 	}
 	// Nothing over the Heartfire's block.
