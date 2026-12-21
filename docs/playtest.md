@@ -16,7 +16,7 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 0.8.7
 
-0.8.7 is protocol 14: it does not play with 0.8.6. Every game and server must update.
+0.8.7 is protocol 15: it does not play with 0.8.6. Every game and server must update.
 
 A taller world (#368).
 
@@ -31,6 +31,17 @@ A taller world (#368).
   edge of the land, or on the small map.
 - **Same speed.** Joining, loading and frame rate should feel as before.
   Report a slower start or lower frame rate, with your computer.
+
+Progression (#367 parts 1 and 2). Report whether levels feel like power,
+with your keeper level and weapon.
+
+- **Levels give power.** Each weapon level makes that weapon hit 6% harder;
+  each Keeper Level gives 8 more health and 1% more damage. Watch the
+  level-up banners say so, and press P: Health and Damage include it.
+- **Enemy levels.** Every enemy shows "Lv n" by its health bar, red when
+  it is above your Keeper Level: your blows do 15% less for each level
+  between you, down to a quarter. Try the Nature Elemental (Lv 10) with a
+  new keeper, then again later.
 
 ## What to try in 0.8.6
 
