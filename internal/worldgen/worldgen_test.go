@@ -250,6 +250,9 @@ func TestColumnsMatchTheLand(t *testing.T) {
 		}
 		kind := three.KindAt(x, z)
 		kinds[kind]++
+		if underKeep(x, z) {
+			return // the Keep's Crag (keep_test.go)
+		}
 		if kind == Beyond {
 			for y := 0; y < world.WorldSizeY; y++ {
 				// A tree at the edge may hang its leaves over the edge,
@@ -351,11 +354,13 @@ func TestRoadsJoinEveryPlacedNeighbour(t *testing.T) {
 			road[col{x, z}] = h
 		}
 	})
-	// Flood from the heart's middle, by steps a player can take.
+	// Flood from the Rim Road due south of the Heart's middle, by steps a
+	// player can take. The path in to the heart's hearth ends at the
+	// Keep's Crag until part K2 bridges the Chasm with the Causeway.
 	cx, cz := g.Centre(hexgrid.Hex{})
-	start := col{int(cx), int(cz)}
+	start := col{int(cx), int(cz + RimRoad)}
 	if _, ok := road[start]; !ok {
-		t.Fatal("the middle of the heart is not paved")
+		t.Fatal("the Rim Road south of the Heart's middle is not paved")
 	}
 	reached := map[col]bool{start: true}
 	queue := []col{start}
@@ -375,7 +380,7 @@ func TestRoadsJoinEveryPlacedNeighbour(t *testing.T) {
 	for n := 1; n <= three.Players; n++ {
 		px, pz := g.Centre(hexgrid.Place(n))
 		if !reached[col{int(px), int(pz)}] {
-			t.Errorf("no road reaches the middle of player %d's hexagon from the heart", n)
+			t.Errorf("no road reaches the middle of player %d's hexagon from the Rim Road", n)
 		}
 	}
 	// Nearly all the road is on that one network: a road is not left in
@@ -550,7 +555,9 @@ func TestANewPlayerChangesOnlyTheirLandAndTheRoadsToIt(t *testing.T) {
 func TestHearths(t *testing.T) {
 	w := land()
 	g := three.Grid()
-	for n := 0; n <= three.Players; n++ {
+	// The heart's own hearth is under the Keep's Crag until part K2 moves
+	// it to the Hearthyard (docs/keep.md).
+	for n := 1; n <= three.Players; n++ {
 		cx, cz := g.Centre(hexgrid.Place(n))
 		x, z := int(cx), int(cz)
 		h := groundOf(x, z)
@@ -651,10 +658,10 @@ func TestTopIsTheGeneratedSurface(t *testing.T) {
 	w, g := land(), three.Grid()
 	cx, cz := g.Centre(hexgrid.Hex{})
 	trees := 0
-	for x := int(cx) - 300; x < int(cx)+300; x++ {
+	for x := int(cx) - 500; x < int(cx)+500; x++ {
 		for _, z := range []int{int(cz) - 40, int(cz), int(cz) + 90} {
-			if three.KindAt(x, z) == Beyond {
-				continue
+			if three.KindAt(x, z) == Beyond || underKeep(x, z) {
+				continue // nothing there, or the Keep (keep_test.go)
 			}
 			h, top, tree := three.Top(g, x, z)
 			if got := w.At(x, h-1, z); got != top {

@@ -57,6 +57,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
 | `daytime/daytime.json` | 1 | `internal/daytime` | "Day and night" in [Architecture](architecture.md), and "daytime/daytime.json" below |
+| `keep/keep.json` | 1 | `internal/keep` (`plan.go`) | "The Keep's plan" below, and [The Keep](keep.md) |
 | `models/creatures/<name>/creature.json` | 1 | `internal/creature` (`file.go`) | [Making a character](models.md) |
 
 The paths are in `data/`, except the creature files. Except for the Codex
@@ -81,6 +82,38 @@ The day and night of the land (#400). Each name ends in its unit.
 | `start_hour` | 0 to less than 24 | The hour a new world starts at (8) |
 | `night_from_hour`, `night_to_hour` | sunset to 24, 0 to sunrise | When the night's animals are out (19.5 to 5) |
 | `keys` | 2 or more, hours in order | The sky at some hours: `hour`, `sky` (overhead) and `horizon` (also the fog), `sky_light` and `sun_light` (the share of the day's light for each colour: `#ffffff` is the full day; at night the sun's is the moon's), and `stars` (0 to 1). Colours are `#rrggbb`. Between two keys the look is mixed; after the last it mixes towards the first |
+
+### The Keep's plan
+
+`data/keep/keep.json` lays out the Keep in the Heart (#383, part K1 of
+[The Keep](keep.md)). Every length is in blocks (0.5 m). Positions are
+from the Keep's middle (the Heart's middle) at the Crag's top: x east, y
+up, z south. A point `[x, z]` is a corner between columns, so a plan whose
+numbers are symmetric gives symmetric blocks.
+
+| Field | What it is |
+|---|---|
+| `note` | Optional words for people; not part of the Keep's `Rev` |
+| `crag.radius`, `crag.height` | The round plateau of stone the Keep stands on, and its top over the lowest land the Heart's middle can have (block 188): the Crag's top is at the same height in every world, and its cliff is lower where the land is higher |
+| `walls[]` | `name`; `points`, the middle of the wall as a closed list of `[x, z]` (3 or more); `height` of the wall-walk; `thickness`; `walk`, the wall-walk's width between the parapets; `crenel`, a merlon's length, a gap's and the parapet's height (0 for none); optional `gates[]`: `at` (on the wall's line), `width`, `height` |
+| `towers[]` | `name`; `at` `[x, z]`; `radius`; `wall`, the ring's thickness; `height` of the stone; `roof`: `cone` (with `roof_height`), `flat` or `brazier` (with `crenel`, 0 for none); `floors`, heights over the Crag, rising, each under the roof |
+| `halls[]` | `name`; `min` and `max`, the outside's corners `[x, z]`; `wall` thickness; `height` of the walls; `inside`, the room's height under the ceiling; `ridge` of the roof, which runs along the longer side; `windows`: `width`, `height`, `spacing` (middle to middle, from the middle of each wall), `sill`; optional `doors[]`: `side` (`north`, `south`, `east`, `west`, one each), `width`, `height` |
+
+The reader refuses a plan whose stone would reach block 511, the
+Heartfire's (`keep.Heartfire`), a name used twice, a length that is not positive
+or is over 1000, and an opening, floor or window that does not fit its
+part. Every problem is named at once, with the part and the field.
+Whether the plan fits the Heart is checked against the land's own Heart
+(`worldgen.Land.KeepOutside`, and a worldgen test), not by the reader.
+
+`go run ./cmd/keeptool plan -out keep.png` reads the game's plan (or
+`-file FILE`), checks it with the same reader, and draws it from above
+and from the south, one pixel a block, with the outline of the Heart
+where it comes inside the picture. It prints the plan's `Rev`, the
+Crag's cliff and the Keep's height over the lowest land, and how many of
+its columns are outside the Heart, if any. A changed plan is
+stamped into every saved world on the server's next start (see "Built so
+far" in [The Keep](keep.md)).
 
 ## When a format changes
 
@@ -220,6 +253,7 @@ checks as `-data`, and opens no window. `DIR` is laid out as the source's
   A field inside a section that is left out is not named again. A
   misspelt or unknown field, or a value of the wrong type, is named
   first and alone: a misspelling is often the cause of a field left out.
+- `keep/keep.json` is checked with the Keep's reader (#383).
 - A part that is not in the folder is skipped and named: the game uses
   its built-in one. A partial folder is fine.
 - Versions of a clip (`animation/slash_v2.json`) are read as versions.

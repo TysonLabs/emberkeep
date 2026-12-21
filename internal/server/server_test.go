@@ -403,9 +403,12 @@ func TestASavedWorldThatIsDamaged(t *testing.T) {
 	}
 	data := good.Bytes()
 	cut := func(n int) []byte { return data[:n] }
+	// flip changes a byte and the next: one bit of a packed stream can
+	// be a padding bit that unpacks to the same bytes.
 	flip := func(i int) []byte {
 		out := append([]byte{}, data...)
 		out[i] ^= 0x40
+		out[i+1] ^= 0x40
 		return out
 	}
 	for name, bad := range map[string][]byte{

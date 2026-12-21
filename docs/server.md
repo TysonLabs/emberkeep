@@ -230,8 +230,14 @@ The world is one file, `world.emberkeep`, in the server's folder.
   with hexagons of 1.25 acres and a Heart of 37 of them (#368). Form 12
   is form 10 with flowing water (#388), its flowing blocks and the cells
   the water still has to look at, so water filling a hole goes on after a
-  restart. The file is form 13: form 12 with the time of day (#400).
-- **This server reads forms 12 and 13.** A form 12 world starts at 08:00.
+  restart. Form 13 is form 12 with the time of day (#400). The file is
+  form 14: form 13 with the Keep in the Heart named (its Rev, #383).
+- **This server reads forms 12 to 14.** A form 12 world starts at 08:00.
+  When a world's Keep is not this version's (a world of form 12 or 13
+  has none), the server makes the Heart again with this version's Keep
+  as it starts, and saves the world at once. Nobody can build in the
+  Heart, so nothing is lost; a keeper who stood in the Heart is moved to
+  beside their own hearth.
   A world saved by 0.8.6 or older
   (forms 1 to 9) had players' land where the Heart now is, so it cannot
   be opened. A world of form 10 or 11 (made by a build of main before #388, never

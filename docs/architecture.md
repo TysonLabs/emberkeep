@@ -265,9 +265,10 @@ when the program starts: a built-in file with a mistake stops it.
     rings, ending on the Rim Road.
   - The Rim Road (`worldgen.RimRoad`) is a ring 322 blocks from the
     Heart's middle, inside the Heart, where docs/keep.md puts it.
-  - A straight path runs from the Rim Road due south of the middle to the
-    heart's hearth, on the line of the Keep's Causeway. Nothing else is
-    built inside the Rim Road, where the Keep's Chasm and Crag will be.
+  - A straight path runs from the Rim Road due south of the middle
+    towards the heart's hearth, on the line of the Keep's Causeway. It
+    ends at the foot of the Keep's Crag (below) until K2's Causeway.
+    Nothing else is built inside the Rim Road.
   - A road's height is the ground along its middle line, averaged so it
     rises and falls by single steps, and never below one block above the
     water. Where a road meets the Rim Road its height eases to the Rim
@@ -279,6 +280,29 @@ when the program starts: a built-in file with a mistake stops it.
 - Placing a player changes only their hexagon, the fogged land that comes
   into being round it, and a strip where each new road runs. A test holds
   this.
+- **The Keep** (#383, part K1 of [The Keep](keep.md)). The land stamps
+  the Keep into the Heart after its terrain and its caverns and before
+  its trees
+  (`worldgen/keep.go`), from `data/keep/keep.json` (`internal/keep`):
+  a plain stone Crag, radius 262, with its top at block 308 in every
+  world (120 blocks, 60 m, over the lowest land the Heart's middle can
+  have), and on it the walls, towers and halls, the Spire's stone up to
+  block 510 (block 511 is kept for the Heartfire). Only the Heart's
+  columns are written, and the whole Keep is inside the Heart and inside
+  the Rim Road. The heart's own hearth is not built under the Crag. The
+  shapes are whole-number maths on half blocks round the Heart's middle,
+  so the same plan gives the same blocks. The save keeps the Keep's Rev
+  (`Land.KeepRev`: the plan's hash, the generator's version and which of
+  the Keep's columns are the Heart's; save form 14); `server.Load` calls
+  `Land.Restamp` when it differs, which makes every Heart column again
+  from a fresh fill of the Heart and the hexagons round it, and moves a
+  keeper standing in or overlapping the Heart to their start on their
+  own land. Measured on an M3 Max, seed 1, for
+  one player's land (eighteen's): +0.19 s (+0.15 s) to make; +11.5 MB of
+  Go memory (+13%, +10%); +1,066 chunks; +0.69 MB of chunks sent on
+  joining (+18%, +14%); frame time (`-bench 10`) median about 4.2 ms
+  before and 4.4 ms with it. See "Built so far" in
+  [The Keep](keep.md).
 - Water fills every empty block below the water level, as still water (a
   source, see "Flowing water"). Sand lies at and just
   above the water line, grass above that, and bare stone above the rock line.

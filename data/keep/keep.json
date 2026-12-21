@@ -1,0 +1,40 @@
+{
+  "$schema_version": 1,
+  "note": "The Keep in the Heart (docs/keep.md, part K1): the Crag, the curtain wall, the six corner towers, the Gatehouse's two drum towers, the Spire and the Great Hall, in plain stone. Every position is in blocks (0.5 m) from the Keep's middle at the Crag's top: x east, y up, z south. The Crag's top is crag.height over the lowest land at the Heart's middle (block 188), so it is at block 308 in every world: a cliff of about 60 m. The curtain is a flat-top hexagon 400 blocks flat to flat; its points are the middle of the wall. The gate is on the south side. Heights are over the Crag's top: the curtain 60 (30 m), low enough that the Spire's top shows over it from the plot due south, corner towers 140 with cones to 166, the Spire 199 with its battlements to 203, so its stone tops out at block 510, under the Heartfire's block 511. Later parts add the Chasm, the Causeway, stairs, caverns, wards, pieces and things.",
+  "crag": {"radius": 262, "height": 120},
+  "walls": [
+    {
+      "name": "curtain",
+      "points": [[231, 0], [115, 200], [-115, 200], [-231, 0], [-115, -200], [115, -200]],
+      "height": 60,
+      "thickness": 10,
+      "walk": 6,
+      "crenel": 4,
+      "gates": [{"at": [0, 200], "width": 20, "height": 36}]
+    }
+  ],
+  "towers": [
+    {"name": "east tower", "at": [231, 0], "radius": 20, "wall": 3, "height": 140, "roof": "cone", "roof_height": 26, "floors": [30, 70, 110]},
+    {"name": "south-east tower", "at": [115, 200], "radius": 20, "wall": 3, "height": 140, "roof": "cone", "roof_height": 26, "floors": [30, 70, 110]},
+    {"name": "south-west tower", "at": [-115, 200], "radius": 20, "wall": 3, "height": 140, "roof": "cone", "roof_height": 26, "floors": [30, 70, 110]},
+    {"name": "west tower", "at": [-231, 0], "radius": 20, "wall": 3, "height": 140, "roof": "cone", "roof_height": 26, "floors": [30, 70, 110]},
+    {"name": "north-west tower", "at": [-115, -200], "radius": 20, "wall": 3, "height": 140, "roof": "cone", "roof_height": 26, "floors": [30, 70, 110]},
+    {"name": "north-east tower", "at": [115, -200], "radius": 20, "wall": 3, "height": 140, "roof": "cone", "roof_height": 26, "floors": [30, 70, 110]},
+    {"name": "gate west drum", "at": [-28, 200], "radius": 18, "wall": 3, "height": 100, "roof": "flat", "crenel": 4, "floors": [40, 70]},
+    {"name": "gate east drum", "at": [28, 200], "radius": 18, "wall": 3, "height": 100, "roof": "flat", "crenel": 4, "floors": [40, 70]},
+    {"name": "spire", "at": [0, -88], "radius": 28, "wall": 4, "height": 199, "roof": "brazier", "crenel": 4, "floors": [36, 72, 108, 144, 180]}
+  ],
+  "halls": [
+    {
+      "name": "great hall",
+      "min": [-80, -72],
+      "max": [80, 24],
+      "wall": 4,
+      "height": 80,
+      "inside": 60,
+      "ridge": 108,
+      "windows": {"width": 8, "height": 24, "spacing": 24, "sill": 24},
+      "doors": [{"side": "south", "width": 16, "height": 36}]
+    }
+  ]
+}

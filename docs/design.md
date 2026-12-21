@@ -1183,16 +1183,18 @@ settled.
   compact. The first place is straight south of the Heart, facing the
   Keep's gate, and the places go on round towards the west. The 18
   places are the first 18 of ring 4. The Keep fills the Heart: its courtyard, the Hearthyard, will hold the ways
-  down to dungeons, a quest board and the heart's hearth. Until the Keep
-  is built the Heart is natural land, with the heart's hearth at its
-  middle.
+  down to dungeons, a quest board and the heart's hearth. Built so far
+  (#383): the Keep's shell in plain stone on its Crag, a 60 m cliff in the
+  middle of the Heart; the land round it, with the Rim Road, is natural
+  land, and the heart's hearth comes back in the Hearthyard (K2).
 - **The road rule.** From the middle of a player's hexagon a road runs to
   the middle of each neighbouring player's hexagon that exists, and is made
   when the neighbour is placed. It sways gently from side to side. Each
   player's hexagon also has a straight road in through the Heart to the
   **Rim Road**, a ring road inside the Heart, 161 m from its middle, where the
-  Keep's Chasm will be. From the Rim Road a path runs north to the heart's
-  hearth, on the line of the Keep's Causeway (the Keep replaces it). The
+  Keep's Chasm will be. From the Rim Road a path runs north on the line of
+  the Keep's Causeway to the foot of the Keep's Crag (the Causeway
+  replaces it). The
   owner cannot block a road. A road is 3 m wide, follows the ground,
   bridges water, and the ground beside it is eased to meet it; the owner
   may later choose what it is paved with.

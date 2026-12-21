@@ -51,7 +51,8 @@ and your hexagon, and cross ponds on plank bridges.
 | Flag | Effect |
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
-| `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and north edges of the world (default beside your hearth). The world is 1792 blocks each way, with the heart's hearth at 896, 896 |
+| `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and north edges of the world (default beside your hearth). The world is 1792 blocks each way, with the Heart's middle at 896, 896, where the Keep stands (#383) |
+| `-pitch N` | Tilt the start view up by this many degrees (down below 0), for example `-pitch 28` to take in the top of the Keep. 0, the default, looks along the road |
 | `-third` | Start in the third-person view, whatever the Camera view setting says. It does not change the setting |
 | `-model N` | Start as character `N`, from 1. The first three are the built-in gear sets |
 | `-models FOLDER` | Read characters made in a voxel editor from this folder (default `models`) |
@@ -275,7 +276,7 @@ their land.
 
 ![The edge of your land: a fence of light on the border, and fogged land fading into mist beyond](docs/images/fog-border.png)
 
-![The hearth at the middle of the heart, with a dirt road leading to it](docs/images/hearth.png)
+![A hearth at the middle of a hexagon, with a dirt road leading to it](docs/images/hearth.png)
 
 ### Light, ground cover and chipping
 

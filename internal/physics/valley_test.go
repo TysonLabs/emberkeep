@@ -41,7 +41,9 @@ func walkTo(t *testing.T, w *world.World, p *Player, x, z float64, limit int) in
 
 // TestAPlayerCanCrossTheLandOnFoot walks and swims a tour of the generated
 // land with the real terrain, trees and roads: from the player's hearth
-// along the road to the heart, into a pond, and back home across country.
+// along the road into the Heart, into a pond, and back home across
+// country. The Heart's middle is the Keep's Crag, a cliff 60 m high, until
+// part K2 of docs/keep.md brings the Causeway up to it.
 // Each leg has time for the distance at walking speed twice over.
 func TestAPlayerCanCrossTheLandOnFoot(t *testing.T) {
 	const seed = 1
@@ -56,7 +58,7 @@ func TestAPlayerCanCrossTheLandOnFoot(t *testing.T) {
 	nearX, nearZ, best := 0.0, 0.0, math.Inf(1)
 	for z := 0; z < world.WorldSizeZ; z++ {
 		for x := 0; x < world.WorldSizeX; x++ {
-			if k := land.KindAt(x, z); k != worldgen.Heart && k != worldgen.Plot {
+			if land.KindAt(x, z) != worldgen.Plot {
 				continue
 			}
 			if d := math.Hypot(float64(x)-heartX, float64(z)-heartZ); d < best && worldgen.Height(seed, x, z) < worldgen.WaterLevel-4 {
@@ -85,7 +87,6 @@ func TestAPlayerCanCrossTheLandOnFoot(t *testing.T) {
 		swim bool // the leg must end in the water
 	}{
 		{"home to the border, along the road's line", (homeX + heartX) / 2, (homeZ + heartZ) / 2, false},
-		{"on to the heart", heartX + 6, heartZ, false},
 		{"into the nearest pond", pondX, pondZ, true},
 		{"back home across country", homeX + 6, homeZ, false},
 	}

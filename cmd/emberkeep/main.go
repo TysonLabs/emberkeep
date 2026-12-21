@@ -112,6 +112,7 @@ func main() {
 	flag.Float64Var(&startY, "y", math.NaN(), "with -x and -z: start at this height, in blocks, in the first free place at or above it (default: on the ground), for example in a cavern")
 	faceFlag := flag.String("face", "", "look towards this column at the start, as x,z in blocks (default: towards the heart)")
 	third := flag.Bool("third", false, "start in the third-person view")
+	flag.Float64Var(&startPitch, "pitch", 0, "tilt the start view up by this many degrees (down below 0), for example 30 to see the top of the Keep from a plot; 0 keeps the view along the road")
 	demo := flag.Bool("demo", false, "with -screenshot: build a small wall in front of the start first, to check building")
 	flag.BoolVar(&farDemo, "far-demo", false, "put a stand-in tower 160 blocks tall in the middle of the Heart, in this game's copy of the world only, and draw that hexagon as a far piece with a beacon on the tower, to check the far view (#368)")
 	strike := flag.String("pose", "", "with -screenshot -third: show the character in a pose: stand, walk, run, sprint, back, strafe, jump, fall, land, roll, swim or tread, or build idle, build run, fight idle, fight run (#270)")
@@ -665,6 +666,10 @@ func newGame(land worldgen.Land, valley *world.World, x, z float64) *game {
 	g.cam.LookAt(world.WorldSizeX/2, float32(g.to[1])-4, world.WorldSizeZ/2)
 	if startFace != nil {
 		g.cam.LookAt(float32(startFace[0]), float32(g.to[1])-2, float32(startFace[1]))
+	}
+	if startPitch != 0 {
+		g.cam.Pitch = 0
+		g.cam.Look(0, float32(startPitch*math.Pi/180))
 	}
 	g.facing, g.turned, g.bodyAim = g.cam.Yaw, float64(g.cam.Yaw), float64(g.cam.Yaw)
 	g.thrown.Surface = g.surface // a slam's crack ring lies in its crater
@@ -1660,6 +1665,9 @@ var freePointer *[2]float32
 var (
 	demoBrush = build.DefaultBrush
 	demoAim   [2]float64
+	// startPitch is the -pitch flag: how many degrees the start view is
+	// tilted up, or 0 for the view along the road.
+	startPitch float64
 )
 
 // showPlot shows the border of the player's hexagon from the start.

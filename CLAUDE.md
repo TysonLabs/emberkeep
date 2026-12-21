@@ -17,7 +17,8 @@ game design, the architecture decisions, and the roadmap.
   Unit tests cannot see shader or texture faults; this can. Add `-x N -z N`
   to start somewhere else, for example `-x 896 -z 896` for the heart's hearth.
   Add `-y N` to start at that height, flying, for example inside a cavern, and `-face X,Z`
-  to look at that column. Add
+  to look at that column. Add `-x 896 -z 1330 -pitch 28` for the Keep from the
+  Heart's land south of it, the view tilted up to its top (#383). Add
   `-third` for the third-person view. Add `-size 1920x1080` to take the
   picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first
   and show the hotbar and the build preview: it runs the same edit and re-mesh code as a click.
@@ -50,6 +51,9 @@ game design, the architecture decisions, and the roadmap.
   Add `-grounds -spar-screen end3` (or `ready`, `teach`, `wave1`, `up`,
   `friend` and others, see "Sparring" in `docs/ui.md`) for a Sparring
   screen, driven by the server's events.
+- `go run ./cmd/keeptool plan -out keep.png`: check the Keep's plan (`data/keep/keep.json`,
+  or `-file FILE`) with the game's reader and draw it from above and from the south. See "The Keep's plan" in
+  `docs/tooling.md`.
 - To check a character or a movement without the world, use the playground:
   `go run ./cmd/playground -motion run -out /tmp/run.png` saves a sheet of the
   movement moment by moment, and with no `-motion` a sheet of the character
