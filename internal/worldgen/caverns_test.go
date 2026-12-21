@@ -117,6 +117,28 @@ func TestCaveWaterIsHeld(t *testing.T) {
 	}
 }
 
+// Waterfalls, like the caverns round them, do not change under existing
+// land when another player's plot is placed. Join relies on that to keep
+// player changes in columns outside the new plot and its roads.
+func TestWaterfallsAreTheSameWhateverIsPlaced(t *testing.T) {
+	before := New(12, 16).caverns()
+	after := New(12, 17).caverns()
+	if len(before.chambers) != len(after.chambers) {
+		t.Fatalf("chamber counts are %d before and %d after the join", len(before.chambers), len(after.chambers))
+	}
+	for i := range before.chambers {
+		a, b := before.chambers[i].falls, after.chambers[i].falls
+		if len(a) != len(b) {
+			t.Fatalf("chamber %d has %d waterfalls before and %d after the join", i, len(a), len(b))
+		}
+		for j := range a {
+			if a[j] != b[j] {
+				t.Fatalf("waterfall %d of chamber %d is %+v before and %+v after the join", j, i, a[j], b[j])
+			}
+		}
+	}
+}
+
 // Every waterfall pours from a source, a pocket of water in the rock over
 // the roof, into a pool in the floor, so it still looks right once water
 // flows (#388): the top of the fall has water all round it, and its foot is
@@ -127,8 +149,8 @@ func TestWaterfallsHaveASourceAndAPool(t *testing.T) {
 	n := 0
 	for _, ch := range l.caverns().chambers {
 		for _, f := range ch.falls {
-			if w.Chunk(f.x/world.ChunkSize, 0, f.z/world.ChunkSize) == nil {
-				continue // not under placed land
+			if kind := l.KindAt(f.x, f.z); kind != Plot && kind != Fog {
+				continue // this seed-stable fall is not under placed land yet
 			}
 			n++
 			for x := f.x; x < f.x+f.size; x++ {
@@ -303,6 +325,88 @@ func TestAWayInLeadsToTheGreatCavern(t *testing.T) {
 		}
 		if !found {
 			t.Errorf("the way in from %v does not lead to the great cavern (%d blocks of air reached)", a, len(seen))
+		}
+	}
+}
+
+// A way's end chamber meets its last steps without opening a drop that
+// cannot be walked back up.
+func TestWayInMeetsEndChamberWalkably(t *testing.T) {
+	l := New(2, 16)
+	w := l.Generate()
+	h := hexgrid.Place(16)
+	ways := l.WaysIn(h)
+	if len(ways) == 0 {
+		t.Fatal("plot 16 has no way in")
+	}
+	for _, way := range ways {
+		a, b := way[0], way[1]
+		steps := 4 * int(math.Hypot(b[0]-a[0], b[2]-a[2]))
+		last, lx, lz := -1, 0, 0
+		for i := 0; i <= steps; i++ {
+			x := int(a[0] + (b[0]-a[0])*float64(i)/float64(steps))
+			z := int(a[2] + (b[2]-a[2])*float64(i)/float64(steps))
+			if last >= 0 && (x == lx && z == lz || x != lx && z != lz) {
+				if x != lx && z != lz {
+					last = -1
+				}
+				continue
+			}
+			at := float64(i) / float64(steps)
+			y := int(a[1]+(b[1]-a[1])*at) + 4
+			for y > 0 && !(w.At(x, y, z) == world.Air && w.At(x, y-1, z) != world.Air) {
+				y--
+			}
+			if last >= 0 && math.Abs(float64(y-last)) > 1 {
+				t.Fatalf("the way in from %v steps from %d to %d at (%d,%d)", a, last, y, x, z)
+			}
+			last, lx, lz = y, x, z
+		}
+	}
+}
+
+// A candidate whose descent crosses the Heart-side cavern fade is not a
+// way in: the fade cuts its tunnels apart even though both end chambers
+// are carved.
+func TestCavernDescentStaysOutOfNarrowing(t *testing.T) {
+	l := New(69, 4)
+	w := l.Generate()
+	g := l.Grid()
+	h := hexgrid.Place(4)
+	cx, cz := g.Centre(h)
+	gc := l.greatCavern(g, h)
+	target := [3]int{int(gc.x), int(gc.floor) + 1, int(gc.z)}
+	ways := l.WaysIn(h)
+	if len(ways) == 0 {
+		t.Fatal("plot 4 has no way in")
+	}
+	for _, way := range ways {
+		a, b := way[0], way[1]
+		start := [3]int{int(a[0] + (b[0]-a[0])*0.3), int(a[1] + (b[1]-a[1])*0.3), int(a[2] + (b[2]-a[2])*0.3)}
+		for w.At(start[0], start[1], start[2]) != world.Air {
+			start[1]++
+		}
+		seen := map[[3]int]bool{start: true}
+		queue := [][3]int{start}
+		found := false
+		for len(queue) > 0 && !found {
+			p := queue[0]
+			queue = queue[1:]
+			for _, d := range [6][3]int{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}} {
+				q := [3]int{p[0] + d[0], p[1] + d[1], p[2] + d[2]}
+				if seen[q] || q[1] >= Height(l.Seed, q[0], q[2]) || math.Hypot(float64(q[0])-cx, float64(q[2])-cz) > 150 {
+					continue
+				}
+				if block := w.At(q[0], q[1], q[2]); block != world.Air && block != world.Water {
+					continue
+				}
+				seen[q] = true
+				found = q == target
+				queue = append(queue, q)
+			}
+		}
+		if !found {
+			t.Fatalf("the way in from %v does not lead to the great cavern (%d blocks of air reached)", a, len(seen))
 		}
 	}
 }

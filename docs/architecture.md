@@ -210,8 +210,11 @@ when the program starts: a built-in file with a mistake stops it.
     inside the plot. From the chamber at its end the way down goes on
     ahead, then winds round the great cavern, a bend at a time and always
     the same way round, until the cavern is near enough to reach at a
-    walkable slope (`caves.descend`). A seed and plot can have no way in
-    (ponds and roads everywhere): 4 plots of 54 over three seeds.
+    walkable slope (`caves.descend`). A way whose way down would pass
+    where the caverns narrow is not made (`descentFits`). A seed and plot
+    can have no way in (ponds and roads everywhere): 4 plots of 54 over
+    three seeds. Which falls stand is worked out on a full world, so it
+    does not change as players join.
   - **What may hold caverns.** They are carved only under plots and fogged
     land (`Land.room`). Before the Heart and before the ring that never
     holds land they narrow to nothing, with 6 blocks of rock kept whole, so

@@ -239,8 +239,7 @@ func (l Land) caverns() *caves {
 		for _, w := range ways[h] {
 			// The way ends inside the chamber's wall, where the floor is
 			// still level with it, so it is walked into, not dropped into.
-			d := math.Hypot(w.bx-w.ax, w.bz-w.az)
-			end := &chamber{x: w.bx + (w.bx-w.ax)/d*8, z: w.bz + (w.bz-w.az)/d*8, floor: wayFloor, rx: 11, rz: 11, high: 9, key: uint32(h.Q*31 + h.R)}
+			end := wayEnd(w, h)
 			c.chambers = append(c.chambers, end)
 			if gc := great[h]; gc != nil {
 				c.descend(end, gc, math.Atan2(w.bz-w.az, w.bx-w.ax), l.Seed)
@@ -253,7 +252,7 @@ func (l Land) caverns() *caves {
 	// A waterfall stands only where the cavern is whole round it, not
 	// where it narrows before the Heart or the land's edge: its source
 	// and pool are worked out for the whole cavern.
-	kinds := map[hexgrid.Hex]Kind{}
+	full, kinds := Land{Seed: l.Seed, Players: MaxPlayers}, map[hexgrid.Hex]Kind{}
 	for _, ch := range c.chambers {
 		falls := ch.falls[:0]
 		for _, f := range ch.falls {
@@ -261,7 +260,7 @@ func (l Land) caverns() *caves {
 			for x := f.x - 3; x < f.x+f.size+3 && whole; x++ {
 				for z := f.z - 3; z < f.z+f.size+3 && whole; z++ {
 					fx, fz := float64(x)+0.5, float64(z)+0.5
-					whole = l.room(g, g.At(fx, fz), kinds, fx, fz) == 1
+					whole = full.room(g, g.At(fx, fz), kinds, fx, fz) == 1
 				}
 			}
 			if whole {
@@ -390,6 +389,7 @@ func (l Land) waysIn(g hexgrid.Grid, h hexgrid.Hex) []way {
 		return nil
 	}
 	full := Land{Seed: l.Seed, Players: MaxPlayers}
+	gc := full.greatCavern(g, h)
 	cx, cz := g.Centre(h)
 	hx, hz := g.Centre(hexgrid.Hex{})
 	out0 := math.Atan2(cz-hz, cx-hx) // away from the Heart
@@ -421,9 +421,22 @@ func (l Land) waysIn(g hexgrid.Grid, h hexgrid.Hex) []way {
 		if !full.wayFits(g, h, &w) || len(out) == 1 && wayNear(out[0], w) {
 			continue
 		}
+		end := wayEnd(w, h)
+		bends := descentBends(end, gc, math.Atan2(w.bz-w.az, w.bx-w.ax))
+		if !descentFits(g, end, gc, bends) {
+			continue
+		}
 		out = append(out, w)
 	}
 	return out
+}
+
+// wayEnd is the chamber at the foot of a way in. The way ends just
+// inside its wall, late enough that the chamber cannot open a two-block
+// drop beside the last steps of the way.
+func wayEnd(w way, h hexgrid.Hex) *chamber {
+	d := math.Hypot(w.bx-w.ax, w.bz-w.az)
+	return &chamber{x: w.bx + (w.bx-w.ax)/d*10, z: w.bz + (w.bz-w.az)/d*10, floor: wayFloor, rx: 11, rz: 11, high: 9, key: uint32(h.Q*31 + h.R)}
 }
 
 // wayNear reports whether two ways in come within 30 blocks of each
@@ -507,6 +520,20 @@ func (l Land) wayFits(g hexgrid.Grid, h hexgrid.Hex, w *way) bool {
 // cavern, well out from its wall, a bend at a time, always the same way
 // round, so it never meets itself.
 func (c *caves) descend(end, gc *chamber, ahead float64, seed uint32) {
+	bends := descentBends(end, gc, ahead)
+	cur := end
+	for _, next := range bends {
+		c.chambers = append(c.chambers, next)
+		c.join(cur, next, seed, true)
+		cur = next
+	}
+	c.join(cur, gc, seed, true)
+}
+
+// descentBends works out the bends from an end chamber to its great
+// cavern. Callers also use the plan to reject a way whose descent would
+// be cut off where caverns narrow against the Heart or the world's edge.
+func descentBends(end, gc *chamber, ahead float64) []*chamber {
 	const bendR = 7.0
 	drop := maxSlope * (bendFar - 0.7*(end.rx+bendR))
 	var cur *chamber
@@ -517,8 +544,7 @@ func (c *caves) descend(end, gc *chamber, ahead float64, seed uint32) {
 			cur = b
 		}
 	}
-	c.chambers = append(c.chambers, cur)
-	c.join(end, cur, seed, true)
+	bends := []*chamber{cur}
 	// Round the cavern, the way the first bend went.
 	turn := math.Atan2(cur.z-gc.z, cur.x-gc.x)
 	spin := 1.0
@@ -537,11 +563,29 @@ func (c *caves) descend(end, gc *chamber, ahead float64, seed uint32) {
 		next := &chamber{x: gc.x + around*math.Cos(turn), z: gc.z + around*math.Sin(turn), rx: bendR, rz: bendR, high: 7, key: end.key*3 + k}
 		run = math.Hypot(next.x-cur.x, next.z-cur.z) - 0.7*2*bendR
 		next.floor = math.Ceil(math.Max(target, cur.floor-maxSlope*run))
-		c.chambers = append(c.chambers, next)
-		c.join(cur, next, seed, true)
+		bends = append(bends, next)
 		cur = next
 	}
-	c.join(cur, gc, seed, true)
+	return bends
+}
+
+// descentFits reports whether every step of a planned descent lies where
+// caverns are whole. The boundary is structural, so the answer depends on
+// the ring and seed geometry, not on which plots have been placed.
+func descentFits(g hexgrid.Grid, end, gc *chamber, bends []*chamber) bool {
+	from := end
+	for _, to := range append(bends, gc) {
+		dx, dz := to.x-from.x, to.z-from.z
+		length := math.Hypot(dx, dz)
+		for s := 0.0; s <= length; s++ {
+			x, z := from.x+dx*s/length, from.z+dz*s/length
+			if caveRoom(g, g.At(x, z), x, z) < 1 {
+				return false
+			}
+		}
+		from = to
+	}
+	return true
 }
 
 // join adds a tunnel between two chambers, from a point of each one's
@@ -887,9 +931,19 @@ func (l Land) room(g hexgrid.Grid, h hexgrid.Hex, kinds map[hexgrid.Hex]Kind, fx
 	if k := kind(h); k != Plot && k != Fog {
 		return 0
 	}
+	return caveRoom(g, h, fx, fz)
+}
+
+// caveRoom is the structural room for a cavern, independent of which
+// plots are placed: rings 4 and 5 hold caverns, narrowed against the
+// Heart and ring 6. Land.room separately checks that land exists there.
+func caveRoom(g hexgrid.Grid, h hexgrid.Hex, fx, fz float64) float64 {
+	if h.InHeart() || h.Ring() > plotRings+1 {
+		return 0
+	}
 	edge := math.Inf(1)
 	for _, n := range h.Neighbours() {
-		if kind(n) == Heart || n.Ring() > plotRings+1 {
+		if n.InHeart() || n.Ring() > plotRings+1 {
 			edge = math.Min(edge, g.Outside(n, fx, fz))
 		}
 	}
