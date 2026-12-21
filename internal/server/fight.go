@@ -53,6 +53,8 @@ type thing struct {
 	// level is its level (#367 part 2): a keeper whose keeper level is
 	// below it does less harm to it. 0 is none, the dummy's.
 	level int
+	// pinUntil is when a Snare Arrow's pin lets it walk again (#371 S3).
+	pinUntil float64
 }
 
 // hits gives the harm of one of a creature's hits.
@@ -124,16 +126,29 @@ func (s *Server) meet(p *player) {
 			if o.fighting {
 				p.out = append(p.out, proto.Stanced{Who: o.number, Fighting: true})
 			}
+			s.tellStates(p, o)
 			o.out = append(o.out, p.shown())
 			if p.fighting {
 				o.out = append(o.out, proto.Stanced{Who: p.number, Fighting: true})
 			}
+			s.tellStates(o, p)
 		}
 	}
 	for _, t := range s.things {
 		if t.in == p.in && !t.hidden {
 			p.out = append(p.out, t.said())
 		}
+	}
+}
+
+// tellStates gives dst the timed combat states src has now. Their original
+// events may have happened before dst entered this world.
+func (s *Server) tellStates(dst, src *player) {
+	if src.guard != nil && s.now < src.guardUntil {
+		dst.out = append(dst.out, proto.Guarded{Who: src.number, From: src.guardFrom, Until: src.guardUntil})
+	}
+	if src.ward > 0 && s.now < src.wardUntil {
+		dst.out = append(dst.out, proto.Warded{Who: src.number, Left: src.ward, Until: src.wardUntil})
 	}
 }
 
@@ -221,6 +236,12 @@ func (s *Server) dropBlows(p *player) {
 		s.tell(p, proto.BlowCancelled{Who: p.number, Seed: b.seed})
 	}
 	p.blows = nil
+	// The same moments lower a raised shield; a keeper who went down
+	// loses their ward too (#371 S3).
+	s.lower(p)
+	if p.down {
+		s.unward(p)
+	}
 }
 
 // Tick lets time pass on the server: dt seconds since the last Tick. The
@@ -274,6 +295,9 @@ func (s *Server) hit(p *player, b blow) {
 		return
 	case b.skill.Around > 0:
 		s.around(p, b)
+		return
+	case b.skill.Guard != nil:
+		s.raise(p, b) // Raise Shield (#371 S3)
 		return
 	}
 	// The blade or the shield meets the ground whether or not it meets

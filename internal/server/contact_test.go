@@ -60,7 +60,10 @@ func TestAttackClipContactIsTheServerHit(t *testing.T) {
 		skills := append([]combat.Skill{w.Basic}, w.Skills...)
 		for i := range skills {
 			s := &skills[i]
-			if s.Act == nil {
+			if s.Act == nil || s.Act.Reach == 0 {
+				// The block stance stands in for the shield skills' clips
+				// until part S5 makes them (#371): it is not an attack
+				// clip, so it has no wind-up or follow-through.
 				continue
 			}
 			what := fmt.Sprintf("%s skill %d (%s)", fam.ID(), i, s.Act.Name)

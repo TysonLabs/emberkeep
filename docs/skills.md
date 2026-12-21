@@ -2,8 +2,10 @@
 
 **Status: S1 built (#381): weapons.json version 2, the loadout and the
 four-slot bar, the server's checks and Piercing Arrow. S2 built (#382):
-the shapes, and Spin Slash, Fire Ring (without its push), Warm Glow,
-Flame Line, Triple Shot and Meteor. S3 to S5 are not built.** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
+the shapes, and Spin Slash, Fire Ring, Warm Glow, Flame Line, Triple Shot
+and Meteor. S3 built (#401): the states, and Raise Shield, Shield Bang,
+Snare Arrow, Ember Shield, Drowsy Smoke and Fire Ring's push; heals and
+wards grow with the weapon level. S4 and S5 are not built.** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. When a part is built, its section here says "Built" and the
 matching sections of [design.md](design.md) and [ui.md](ui.md) change in
@@ -89,10 +91,13 @@ the data shape, the code each one needs, and the build order.
    sizes, ranges, durations or waits. The enemy-level penalty (#367 part
    2: −15% a level of difference, never below 25%) applies to harm only,
    never to heals and wards. The numbers below are at weapon level 1,
-   before gear. **Built:** `combat.Levelled` (#375) scales harm, burn
-   harm (a shot's and a skill's own) and first-hit harm (S2); heals are
-   not scaled yet (#375 keeps "healing is not harm"), so Warm Glow and
-   Ring of Embers heal the same at every level until that is decided.
+   before gear. The keeper level's small harm bonus (+1% a level) stays
+   harm only: on a heal it would round away (decided on #367, 20–21
+   December 2026). **Built:** `combat.Levelled` (#375) scales harm, burn
+   harm (a shot's and a skill's own) and first-hit harm (S2) by
+   `Tuning.Harm`, and a spot's heal and ward (S3) by `Tuning.Heal`: 1 +
+   `weapon_harm` × (weapon level − 1), so Ring of Embers' 4 a tick is 6
+   at weapon level 10. Gear's damage does not make heals more.
 6. **Perks and masteries stay on the signature skill** for now (Season 1
    perks and masteries are unchanged). Perks for new skills and a choice
    of which skill to master are open (end of this file).
@@ -117,8 +122,8 @@ Signature: Shield Slam, a rectangle 6 × 3 blocks, harm 25, wait 6 s
 
 | Level | Skill (id) | Key line (the note, a tooltip) | Shape and size | Harm / effect | Wait | Value | Clip (stand-in until drawn) | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | **Raise Shield** (`raise_shield`) survival | "Hold up your shield! Hits from the front hurt much less." | Self, no aim. A gold half-circle of 2 blocks in front of the feet while it lasts | For 2.5 s, hits from the front 120° take 30% of their harm. The walk is the attack share (45%). A roll ends it | 10 s | guard | `block` (exists, 120 ms) | New `shield_raise`: a gold glint on the shield and the half-circle decal | `self`, `guard` |
-| 4 | **Shield Bang** (`shield_bang`) | "Bang your shield! Enemies near you come after you." | Circle round the body, radius 6 | Harm 5. Every creature hit makes the keeper its target for 4 s | 12 s | 0.4/s + taunt | New `shield-bang` (`block`) | Slam's crack ring and ground flash, gold | `self`, `around`, `taunt` |
+| 2 | **Raise Shield** (`raise_shield`) survival **Built (S3)** | "Hold up your shield! Hits from the front hurt much less." | Self, no aim. A gold half-circle of 2 blocks in front of the feet while it lasts | For 2.5 s, hits from the front 120° take 30% of their harm. The walk is the attack share (45%). A roll ends it | 10 s | guard | `block` (exists, 120 ms) | New `shield_raise`: a gold glint on the shield and the half-circle decal | `self`, `guard` |
+| 4 | **Shield Bang** (`shield_bang`) **Built (S3)** | "Bang your shield! Enemies near you come after you." | Circle round the body, radius 6 | Harm 5. Every creature hit makes the keeper its target for 4 s | 12 s | 0.4/s + taunt | New `shield-bang` (`block`) | Slam's crack ring and ground flash, gold | `self`, `around`, `taunt` |
 | 6 | **Spin Slash** (`spin_slash`) **Built (S2)** | "Spin round and hit everyone near you!" | Circle round the body, radius 4.5 (the Swing's reach) | Harm 18 | 8 s | 2.3/s, all round | New `spin` (`slash`) | The Swing's blade trail, a full circle | `self`, `around` |
 | 8 | **Shield Charge** (`shield_charge`) | "Charge ahead behind your shield!" | Rectangle 8 × 3 from the body, the way the camera looks; the keeper moves along it | Moves 8 blocks in 0.4 s, stops at walls and drops over 1 block. Harm 22 to every enemy in the strip, knocked 2 blocks | 12 s | 1.8/s + move | New `shield-charge` (`slam`) | Slam's debris and dust along the path | `move`, `knock_blocks` |
 
@@ -136,7 +141,7 @@ Signature: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
 | 2 | **Leap Back** (`leap_back`) survival | "Jump back out of danger!" | Self, no aim | Moves 6 blocks backward in 0.35 s, 1 block high at the top. Stops at walls and at a drop over 1 block. Cancels the keeper's own blow before its hit, as a roll does | 8 s | move | New `bow-leap` (the Dodge roll's motion) | The Dodge's dust puff | `self`, `move` (back) |
 | 4 | **Triple Shot** (`triple_shot`) **Built (S2)** | "Shoot three arrows at once!" | Three shots in a fan, 12° apart, each width 1, range 20, speed 30. The middle one has the 12° aim assist, the outer two none | Harm 8 each; one enemy can be hit by more than one | 6 s | 1.3–4.0/s | `bow-shot` (exists, 730 ms; not drawn) | Three `arrow` ribbons | `count`, `spread_deg` |
 | 6 | **Piercing Arrow** (`piercing_arrow`) **Built (S1)** | "A mighty arrow that flies through every enemy in a line!" | Cast (bar 0.73 s, the clip's hit), a shot of width 1, range 32, speed 30, assist 12°, pierce | Harm 28 to each enemy in the line | 10 s | 2.8/s, a line | `bow-shot` | New `piercing_arrow`: the `arrow` emitters, glow ×2 | none |
-| 8 | **Snare Arrow** (`snare_arrow`) | "An arrow that stops an enemy in its tracks!" | A shot of width 1, range 24, speed 30, assist 12° | Harm 10. The enemy hit cannot walk for 2.5 s; a boss or a rooted creature walks at 50% instead | 12 s | 0.8/s + hold | `bow-shot` | `arrow`, then a new `snare` ring of vines at the enemy's feet | `pin_s` |
+| 8 | **Snare Arrow** (`snare_arrow`) **Built (S3)** | "An arrow that stops an enemy in its tracks!" | A shot of width 1, range 24, speed 30, assist 12° | Harm 10. The enemy hit cannot walk for 2.5 s; a boss or a rooted creature walks at 50% instead | 12 s | 0.8/s + hold | `bow-shot` | `arrow`, then a new `snare` ring of vines at the enemy's feet | `pin_s` |
 
 ### Fire Staff: burning ground, harm over time
 
@@ -145,7 +150,7 @@ Signature: Burning Ground, cast 0.7 s, a spot of radius 2.5, harm 4 every
 
 | Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip (stand-in) | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | **Fire Ring** (`fire_ring`) survival **Built (S2), its push in S3** | "A ring of fire pushes enemies away from you!" | Circle round the body, radius 3.5 | Harm 8, then a burn of 2 harm every 0.5 s, 3 times. Every enemy hit is knocked 2 blocks out | 10 s | 1.4/s + push | `staff-bolt` (exists; the old `cast` clip has no first-person keys) | `burning_ground` emitters on the ring's edge, ground flash | `self`, `around`, `knock_blocks`, `burn` on a melee hit |
+| 2 | **Fire Ring** (`fire_ring`) survival **Built (S2), its push (S3)** | "A ring of fire pushes enemies away from you!" | Circle round the body, radius 3.5 | Harm 8, then a burn of 2 harm every 0.5 s, 3 times. Every enemy hit is knocked 2 blocks out | 10 s | 1.4/s + push | `staff-bolt` (exists; the old `cast` clip has no first-person keys) | `burning_ground` emitters on the ring's edge, ground flash | `self`, `around`, `knock_blocks`, `burn` on a melee hit |
 | 4 | **Flame Line** (`flame_line`) **Built (S2)** | "Draw a line of fire on the ground!" | A strip from the body, 10 long × 2 wide, the way the camera looks | Harm 3 every 0.5 s for 3 s (18) to enemies on it | 8 s | 2.3/s, a line | `staff-bolt` (exists, 446 ms) | `burning_ground` emitters along the strip | `strip` spot |
 | 6 | **Fireball** (`fireball`) | "A big ball of fire that bursts where it lands!" | A shot of width 1.5, range 20, speed 30. It bursts on the first enemy, a wall or its range end: a circle of radius 3 there | Harm 20 to every enemy in the burst, then a burn of 2, 3 times | 9 s | 2.9/s, area | `staff-bolt` | `fire_bolt` at size ×2, ground flash, a new `fireball_burst` | `burst` |
 | 8 | **Meteor** (`meteor`) **Built (S2)** | "Call down a falling star of fire!" | Cast (bar 0.7 s), a spot of radius 4 at the reticule within 20 blocks. Its gold circle shows through the cast, so friends see where it falls | Harm 40 when it lands, then 3 every 0.5 s for 3 s (18) | 18 s | 3.2/s, area | `staff-cast` (exists, 700 ms) | New `meteor`: a streak from the sky, then slam's debris and crack ring, then `burning_ground` | `first_harm` |
@@ -158,8 +163,8 @@ Signature: Ring of Embers, a spot of radius 3 that heals 4 every 0.5 s for
 | Level | Skill (id) | Key line | Shape and size | Heal / effect | Wait | Value | Clip (stand-in) | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Warm Glow** (`warm_glow`) survival **Built (S2)** | "Stand in the warm glow to heal!" | Self: a spot of radius 2 at the keeper's feet (friends next to them heal too) | Heal 5 every 0.5 s for 3 s (30) | 14 s | 2.1/s, heal | `blessing` (exists, 446 ms) | `ring_of_embers`, smaller | `at_self` |
-| 4 | **Ember Shield** (`ember_shield`) | "Wrap your friends in a shield of embers!" | A spot of radius 3 at the reticule within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5: one tick, 0.5 s after it lands) | Each friend inside (the user too) gets a ward that takes the next 25 harm, for 6 s | 16 s | 1.6/s, ward | `blessing` | New `ember_ward`: a warm shell round each warded keeper; it cracks when used up | `ward` |
-| 6 | **Drowsy Smoke** (`drowsy_smoke`) | "A sleepy cloud that slows enemies down!" | A spot of radius 3.5 at the reticule within 14 blocks, 5 s | Enemies inside walk at 50%, and take 2 harm every 0.5 s (20) | 12 s | 1.7/s + slow | `censer-swing` (exists, 330 ms) | New `drowsy_smoke`: slow grey-violet puffs | `slow` spot |
+| 4 | **Ember Shield** (`ember_shield`) **Built (S3)** | "Wrap your friends in a shield of embers!" | A spot of radius 3 at the reticule within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5: one tick, 0.5 s after it lands) | Each friend inside (the user too) gets a ward that takes the next 25 harm, for 6 s | 16 s | 1.6/s, ward | `blessing` | New `ember_ward`: a warm shell round each warded keeper; it cracks when used up | `ward` |
+| 6 | **Drowsy Smoke** (`drowsy_smoke`) **Built (S3)** | "A sleepy cloud that slows enemies down!" | A spot of radius 3.5 at the reticule within 14 blocks, 5 s | Enemies inside walk at 50%, and take 2 harm every 0.5 s (20) | 12 s | 1.7/s + slow | `censer-swing` (exists, 330 ms) | New `drowsy_smoke`: slow grey-violet puffs | `slow` spot |
 | 8 | **Rekindle** (`rekindle`) | "Heal everyone in the circle, and help fallen friends up!" | Cast (bar 0.45 s), a spot of radius 4 within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5) | Heal 35 to each friend inside; every downed friend inside gets up at once, as if helped up (`delveUp`), then is healed | 40 s | 0.9/s + revive | `blessing` | A big `ring_of_embers` burst and rising sparks, new `rekindle` | `revive` |
 
 ### Why these, for a six-year-old
@@ -202,6 +207,53 @@ written and played:
   assist; the others fly `spread_deg` apart and do not lean. Each is its
   own `Shot` to the games.
 
+Built in S3 (#401): `guard`, `taunt_s`, `knock_blocks` from data, a
+shot's `pin_s`, a spot's `slow` and `ward`. How they are written and
+played:
+
+- `guard: {"seconds", "share", "arc_deg"}` on a self skill with no
+  `around`, shot or spot, and `harm` 0 (Raise Shield): at the clip's hit
+  the shield goes up for `seconds`. A creature's hit on the keeper from
+  within `arc_deg` of the way their body faces (from where the creature
+  stands) takes `share` of its harm after armour, at least 1. Its own
+  game slows the walk to the attack share while it is up. A dodge roll,
+  putting the weapon away and going down lower it at once; the game
+  tells the server of a roll while the shield is up. The server tells
+  every game `Guarded{Who, From, Until}` (protocol 18), and a lowered
+  shield again with `Until` the moment it went down; the games draw a
+  gold half-circle of 2 blocks in front of the keeper while it is up,
+  until S5.
+- `taunt_s` on an around skill (Shield Bang): each creature the hit
+  reaches and does not beat picks the user as its target for that long,
+  whoever is nearer; the end boss aims its attacks at them too
+  (`bossAim`). It ends when the user goes down or leaves the run, and
+  does not come back if they get up before its time.
+- `knock_blocks` on an around skill (Fire Ring) or a melee blow pushes
+  each creature the hit reaches and does not beat that far away from the
+  user (`Server.knock`; the end boss and rooted creatures stand). Mighty
+  Shield Slam's push is the larger of the two.
+- `pin_s` on a shot (Snare Arrow): the creature it hits and does not beat
+  cannot walk for that long; a rooted creature or a boss walks at half
+  speed (`combat.PinBoss`). It still attacks.
+- `slow` on a spot (Drowsy Smoke): creatures inside walk at that share
+  of their speed from its landing to its end. A spot may slow and harm
+  nothing (it then acts on enemies only). When a pin, a sticky patch and
+  a smoke hold a creature at once, the slowest wins; they do not
+  multiply.
+- `ward: {"absorb", "seconds"}` on a spot (Ember Shield): at each tick
+  every friend inside (the user too) who is not down gets a ward that
+  takes the next `absorb` harm within `seconds`, after their armour and
+  raised shield. A new ward keeps the larger of what is left and its
+  own absorb, with its own time; a hit from before it was given is not
+  taken. Going down, leaving a run or starting a new one ends it, and a
+  raised shield too. A keeper who arrives in the world is told of the
+  shields and wards still up. The server tells
+  every game `Warded{Who, By, Left, Until}` (protocol 18) as it is given
+  and each time it takes harm (`Left` 0: used up); a hit it takes whole
+  sends no `PlayerHurt`. The games draw a small sky-blue circle at the
+  keeper's feet while it holds, and the player's own as "+n" in sky blue
+  after their health, until S5.
+
 All in `data/weapons/weapons.json` version 2 and checked by the reader in
 `internal/combat/families.go`; the server does them in
 `internal/server/weapons.go`. Each is small; most reuse code named above.
@@ -209,7 +261,7 @@ All in `data/weapons/weapons.json` version 2 and checked by the reader in
 | Field | Where | Meaning | Checks | Code it reuses |
 |---|---|---|---|---|
 | `id` | skill | Snake-case id, unique in the weapon. Mastery `skill` names in progress.json use it already (`shield_slam`, `rain_of_arrows`) | `[a-z_]{3,32}` | — |
-| `level` | skill | Weapon level that unlocks it: 1 for the signature, then 2, 4, 6, 8 | The first skill at 1, then levels from 2 to 10 in order, one skill a level; every later level is one of `skill_levels` (`combat.CheckLevels`: `playground -validate` against the folder's progress.json, and a test on the built-in data). A weapon may have fewer than five while parts S2 to S4 are not built: a skill level with no skill says "Coming soon!" | `Tuning.SkillLevels` |
+| `level` | skill | Weapon level that unlocks it: 1 for the signature, then 2, 4, 6, 8 | The first skill at 1, then levels from 2 to 10 in order, one skill a level; every later level is one of `skill_levels` (`combat.CheckLevels`: `playground -validate` against the folder's progress.json, and a test on the built-in data). A weapon may have fewer than five while part S4 is not built: a skill level with no skill says "Coming soon!" | `Tuning.SkillLevels` |
 | `self` | skill | No aim: the key fires it at once (no gold outline to place) | Not with `spot` unless `at_self`; not with `shot` | `Fighter.UseSkill` |
 | `around` | skill | `{"radius_blocks": r}`: a circle round the body, hit once at the clip's hit | r 1.5 to 8 | `combat.Area` Circle (`internal/combat/area.go`), `Server.hurt` |
 | `taunt_s` | skill | Creatures hit pick the user as their target for this long | 0.5 to 10 | The brain's target choice (`internal/server/brain.go:15`) |
@@ -230,9 +282,10 @@ All in `data/weapons/weapons.json` version 2 and checked by the reader in
 A spot that acts once has `seconds` equal to `every_seconds` (one tick);
 the reader's timing checks stay as they are.
 
-Rule 9 in the reader (`families.go:240`) becomes: a spot either acts on
-enemies (`harm`, `first_harm` or `slow`) or on friends (`heal`, `ward` or
-`revive`), never both.
+Rule 9 in the reader (`families.go`, built in S3 for all but `revive`):
+a spot either acts on enemies (`harm`, `first_harm` or `slow`) or on
+friends (`heal`, `ward` or `revive`), never both. A spot on friends is
+told to the games with `Heal` set, so it is drawn sky blue with a plus.
 
 ### weapons.json version 2
 
@@ -329,7 +382,7 @@ An example, the Bow's level-8 skill:
    `count`/`spread_deg`, `burn` after an around hit. Brings Spin Slash,
    Fire Ring (without its knock until S3), Warm Glow, Flame Line, Triple
    Shot and Meteor.
-3. **S3 States.** `guard`, `taunt_s`, `knock_blocks` from data, `pin_s`,
+3. **S3 States (built, #401).** `guard`, `taunt_s`, `knock_blocks` from data, `pin_s`,
    `slow`, `ward`. Brings Raise Shield, Shield Bang, Snare Arrow, Drowsy
    Smoke, Ember Shield, and Fire Ring's push.
 4. **S4 Movement, burst and revive.** `move` (deterministic, in
@@ -354,6 +407,20 @@ data format, and `docs/playtest.md` with what to try.
 - The survival skills of the twelve weapon types not built yet.
 
 ## Decision log
+
+- Codex tiebreak (2026-12-21, S3): a new ward keeps the larger of what
+  is left and its own absorb, with the new time — a recast never wastes
+  protection, and two censers cannot stack an unbounded shield.
+- Codex tiebreak (2026-12-21, S3): when a pin, a sticky patch and a
+  smoke slow a creature at once, the slowest wins — each skill's number
+  stays what it says, and two 50% slows never make a near-stop.
+- Codex tiebreak (2026-12-21, S3): a guarded hit is at least 1 harm, as
+  the enemy-level penalty keeps it — every hit still reads as a hit.
+- Engineering calls (S3): taunt_s is for an around hit only (Shield
+  Bang); a pinned creature still attacks; a ward ends when its keeper
+  goes down; the raised shield's front is judged from where the hitting
+  creature stands; the Ember Censer's level-up says "Damage and
+  Healing".
 
 - Codex tiebreak (2026-12-20, S1): the loadout keeps each slot's skill by
   its level, not its place in the file — a place moves as S2 to S4 add

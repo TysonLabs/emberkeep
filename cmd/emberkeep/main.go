@@ -491,7 +491,11 @@ type game struct {
 	flights   map[int]*flight
 	spots     []proto.Spot
 	blowSpots []blowSpot
-	hitBurns  map[int]burnFeel // a shot's later burn, by the thing it hit (#356)
+	// guards and wards are each keeper's raised shield and ward, by
+	// their number, as the server told them (states.go, #371 S3).
+	guards   map[int]guardSeen
+	wards    map[int]wardSeen
+	hitBurns map[int]burnFeel // a shot's later burn, by the thing it hit (#356)
 	// blueprints are the player's saved builds, by slot, as the server
 	// said; chosenPlan is the slot the workshop's toolbar saves to and
 	// loads, and turn the quarter turns of a copy being placed.
@@ -922,6 +926,9 @@ func (g *game) update(captured, wasCaptured bool, dt float32) {
 		g.bodyAim = float64(g.facing)
 	}
 	in.AttackShare = g.attackShare() // a slower walk while an attack plays (#339)
+	if share := g.guardShare(); share > 0 && (in.AttackShare == 0 || share < in.AttackShare) {
+		in.AttackShare = share // and while the shield is raised (#371 S3)
+	}
 	in = g.held(in)
 	g.move(in, float64(dt))
 	g.animate(float64(dt))
@@ -2148,7 +2155,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 					sc.drawCharge(c) // the Bow's draw (#341)
 				}
 				row := sc.drawFightBar(g)
-				sc.drawPlayerHealth(g.vitals, rl.GetTime(), row[0])
+				sc.drawPlayerHealth(g.shownVitals(), rl.GetTime(), row[0])
 				sc.drawPartyHUD(g, row[0], true) // #326
 				sc.drawSparring(g.spar, row[len(row)-1], g.now(), g.settings.ReducedMotion)
 				sc.drawStrip(g)    // #337: Keeper Level and the weapon in hand

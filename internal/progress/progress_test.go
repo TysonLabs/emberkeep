@@ -311,6 +311,31 @@ func TestLevelPower(t *testing.T) {
 	}
 }
 
+// Heals and wards grow with the weapon level only (#371, S3; the
+// decision on #367): the same 6% a level as harm, and nothing for the
+// keeper level.
+func TestHealPower(t *testing.T) {
+	tu := Built()
+	c := New()
+	if h := tu.Heal(c, EmberCenser); h != 1 {
+		t.Errorf("a new keeper heals x%v, want x1", h)
+	}
+	c.Level = MaxLevel
+	if h := tu.Heal(c, EmberCenser); h != 1 {
+		t.Errorf("a level 10 keeper with a level 1 Censer heals x%v, want x1: the keeper level adds no heal", h)
+	}
+	c.Weapons[EmberCenser].Level = MaxLevel
+	if h := tu.Heal(c, EmberCenser); math.Abs(h-1.54) > 1e-9 {
+		t.Errorf("a level 10 Censer heals x%v, want x1.54", h)
+	}
+	if h, harm := tu.Heal(c, EmberCenser), tu.Harm(c, EmberCenser); h >= harm {
+		t.Errorf("heal x%v is not below harm x%v: the keeper level adds harm only", h, harm)
+	}
+	if h := tu.Heal(c, Families); h != 1 {
+		t.Errorf("no family heals x%v, want x1", h)
+	}
+}
+
 // Enemy levels (#367 part 2): 15% less harm for each keeper level under
 // the enemy's, never less than 25%; none at or above it, or against a
 // thing with no level.

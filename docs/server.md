@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.8.7, protocol 17
+emberkeep-server 0.8.7, protocol 18
 made a new world with seed 2917884501: 12 places (3.4s)
 listening on [::]:27400
 players on this network join at 192.168.1.20:27400
@@ -51,7 +51,9 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 17: the world is 1792 blocks (896 m) across, with
+version is protocol 18. It adds `Guarded` and `Warded` (#371 S3): a
+keeper's raised shield and ward, so every game shows them. Protocol 17:
+the world is 1792 blocks (896 m) across, with
 hexagons of 1.25 acres, a Heart of 37 of them and players' land round it
 (#368), so a game and a server that disagree on the world's layout cannot
 play together. Protocol 16 added `For` and `At` on `Progress` (#367 part

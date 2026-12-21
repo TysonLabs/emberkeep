@@ -284,6 +284,9 @@ func (s *Server) startRun(players []*player) {
 	}
 	r := &run{number: s.runs, in: proto.Grounds, waves: waves, wave: 1, players: players}
 	for _, p := range players {
+		s.dropBlows(p)
+		s.unward(p)
+		s.untaunt(p)
 		p.resetVitals()
 	}
 	if old := s.spar; old != nil {
@@ -309,6 +312,8 @@ func (s *Server) startRun(players []*player) {
 // resetVitals makes a player whole and up, for a new run or none.
 func (p *player) resetVitals() {
 	p.health, p.down, p.settling, p.dodges = p.most(), false, false, 0
+	p.guard, p.guardFrom, p.guardUntil = nil, 0, 0 // #371 S3
+	p.ward, p.wardFrom, p.wardUntil = 0, 0, 0
 	p.prev = p.pos
 	p.downAt, p.upAt, p.safeUntil = 0, 0, 0
 	p.revive, p.helped, p.wind = 0, false, false
@@ -332,6 +337,12 @@ func (s *Server) leaveRun(p *player) {
 	if r == nil || !r.has(p) {
 		return
 	}
+	// The keeper remains in the grounds on SparLeave, so end and tell the
+	// states which resetVitals is about to clear. A pending blow is also a
+	// run action and must not land after its keeper leaves.
+	s.dropBlows(p)
+	s.unward(p)
+	s.untaunt(p)
 	rest := r.players[:0]
 	for _, o := range r.players {
 		if o != p {
@@ -505,6 +516,9 @@ func (s *Server) rise(r *run) {
 // still on it are back in the grounds, whole, outside the run.
 func (s *Server) closeRun() {
 	for _, p := range s.spar.players {
+		s.dropBlows(p)
+		s.unward(p)
+		s.untaunt(p)
 		p.resetVitals()
 		p.out = append(p.out, proto.SparState{})
 		s.tellIn(proto.Grounds, nil, p.vitals())
@@ -513,14 +527,21 @@ func (s *Server) closeRun() {
 }
 
 // harm takes health from a player in the run, from a creature's hit at a
-// moment. A player who is down, or safe after getting up, is not hurt. It
-// says whether the player was hurt.
+// moment: after their armour, their raised shield and their ward (#371
+// S3). A player who is down, or safe after getting up, is not hurt. It
+// says whether the player was hit.
 func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 	r := s.runOf(p)
 	if r == nil || p.down || at < p.safeUntil || harm <= 0 {
 		return false
 	}
-	harm = min(s.armoured(p, harm), p.health) // #323
+	harm = s.armoured(p, harm)        // #323
+	harm = s.guarded(p, by, harm, at) // a raised shield (#371 S3)
+	harm = s.warded(p, harm, at)      // then a ward takes what it can
+	if harm <= 0 {
+		return true // the ward took it all: Warded told it
+	}
+	harm = min(harm, p.health)
 	p.health -= harm
 	s.tellIn(r.in, nil, proto.PlayerHurt{Who: p.number, By: by.id, Harm: harm, Health: p.health, At: at})
 	if p.health == 0 {
@@ -534,6 +555,7 @@ func (s *Server) harm(p *player, by *thing, harm int, at float64) bool {
 // the creatures wait calmTime after that.
 func (s *Server) knockDown(p *player, at float64) {
 	r := s.runOf(p)
+	s.untaunt(p) // Shield Bang ends, rather than resuming if they get up soon.
 	if r.delve != nil {
 		s.delveDown(r, p, at) // downed and revive (#326)
 		return

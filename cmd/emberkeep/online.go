@@ -341,6 +341,10 @@ func (g *game) hear(events []proto.Event) [][3]int {
 		case proto.Mended:
 			g.learnMended(e)
 			g.healFelt(e)
+		case proto.Guarded:
+			g.learnGuarded(e) // #371 S3
+		case proto.Warded:
+			g.learnWarded(e)
 		case proto.Wielded:
 			if o := g.others[e.Who]; o != nil {
 				o.weapon = e.Family
@@ -376,6 +380,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				named, differs = nil, false
 				g.sparReset()
 				g.flights, g.spots, g.blowSpots, g.hitBurns = nil, nil, nil, nil // of the old world
+				g.guards, g.wards = nil, nil
 			}
 		case proto.Carved:
 			// The server carved the ground of the world the game is in:

@@ -51,6 +51,12 @@ type Skill struct {
 	Self   bool
 	Around float64
 	Burn   *Burn
+	// Guard is a raised shield (#371, S3: Raise Shield), and Taunt how
+	// long, in seconds, the creatures an around hit reaches pick the user
+	// as their target (Shield Bang). Knock above is also read from the
+	// file's knock_blocks (Fire Ring's push).
+	Guard *Guard
+	Taunt float64
 }
 
 // Weapon is a weapon type: its basic attack and its skills, in the order
@@ -113,6 +119,17 @@ func (w *Weapon) Pick(n int) *Skill {
 		return &w.Basic
 	}
 	return &w.Skills[n-1]
+}
+
+// Heals says whether a skill of the weapon heals or wards friends (#371
+// S3): its weapon level then makes those more, as it does harm.
+func (w *Weapon) Heals() bool {
+	for _, s := range w.Skills {
+		if s.Spot != nil && s.Spot.Friendly() {
+			return true
+		}
+	}
+	return false
 }
 
 // Reach gives how far a skill of this weapon reaches, in blocks.

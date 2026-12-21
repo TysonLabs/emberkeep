@@ -132,6 +132,18 @@ func (t *Tuning) Harm(c Character, f Family) float64 {
 	return 1 + t.Power.WeaponHarm*above(w) + t.Power.KeeperHarm*above(c.Level)
 }
 
+// Heal gives how many times its heals and wards a keeper's skill with a
+// weapon family gives for their levels (#371, S3; the decision on #367):
+// the weapon level adds weapon_harm a level, as for harm, and the keeper
+// level adds nothing, so a level 10 weapon heals 1 + 9×weapon_harm times.
+func (t *Tuning) Heal(c Character, f Family) float64 {
+	w := 1
+	if f >= 0 && f < Families {
+		w = c.Weapons[f].Level
+	}
+	return 1 + t.Power.WeaponHarm*above(w)
+}
+
 // Against gives the share of their harm a keeper of a keeper level does
 // to an enemy of a level (#367 part 2): 1 at or above its level, Below
 // less for each level under it, and never less than Least. An enemy of

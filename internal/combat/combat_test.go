@@ -16,7 +16,8 @@ func TestTheFirstWeapon(t *testing.T) {
 		t.Fatalf("the skills are %+v", w.Skills)
 	}
 	for _, s := range append([]Skill{w.Basic}, w.Skills...) {
-		if s.Name == "" || s.Note == "" || !(s.Act.Reach > 0) {
+		// An around hit or a raised shield (#371) needs no reach of its clip.
+		if s.Name == "" || s.Note == "" || !(s.Act.Reach > 0 || s.Around > 0 || s.Guard != nil) {
 			t.Errorf("%q has no name, no note or no reach", s.Name)
 		}
 		// A wait shorter than the blow would let a skill be aimed before
@@ -301,7 +302,7 @@ func TestPickAndUse(t *testing.T) {
 		t.Errorf("the slam reaches %v, and the sword adds nothing to it", got)
 	}
 	for _, s := range append([]Skill{w.Basic}, w.Skills...) {
-		if s.Harm <= 0 {
+		if s.Harm <= 0 && s.Guard == nil { // Raise Shield harms nothing (#371)
 			t.Errorf("%s does no harm", s.Name)
 		}
 	}
