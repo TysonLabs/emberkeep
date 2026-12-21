@@ -236,7 +236,7 @@ func (p *props) patch(px, pz int) propPatch {
 			l = mesh.LampsNear(p.w, c[0], c[1], c[2])
 			lamps[c] = l
 		}
-		return uint8(l.At(x, y, z)*255 + 0.5)
+		return propAlpha(l.At(x, y, z))
 	}
 	for z := pz * propSpan; z < (pz+1)*propSpan; z++ {
 		for x := px * propSpan; x < (px+1)*propSpan; x++ {
@@ -393,13 +393,30 @@ void main() {
 }
 `
 
+// propLamps says whether ground cover is drawn with the prop shader, so
+// its vertex alpha is lamp light. Without it, the default material would
+// read the alpha as how opaque a prop is: it stays 255.
+var propLamps bool
+
+// propAlpha gives a prop vertex's alpha for a lamp share of 0 to 1.
+func propAlpha(lamp float32) uint8 {
+	if !propLamps {
+		return 255
+	}
+	return uint8(min(max(lamp, 0), 1)*255 + 0.5)
+}
+
 // loadPropMaterial makes the material ground cover is drawn with.
 func loadPropMaterial() rl.Material {
 	m := rl.LoadMaterialDefault()
 	shader := rl.LoadShaderFromMemory(propVertexShader, propFragmentShader)
 	if shaderLoadFailed(shader.ID, rl.GetShaderIdDefault()) {
-		return m // the default material: no lamp light, as before
+		// A failed load gives raylib's default shader, which is not ours to
+		// unload.
+		propLamps = false
+		return m // the default material: no lamp light, props opaque as before
 	}
+	propLamps = true
 	_, _, lamp, _ := mesh.LightCode()
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "lampCol"), lamp[:], rl.ShaderUniformVec3)
 	m.Shader = shader
