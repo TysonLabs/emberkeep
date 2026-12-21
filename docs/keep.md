@@ -309,9 +309,9 @@ What exists and is reused:
 - **`data/keep/keep.json`** (version 1, read with `strictjson` like every
   data file, listed in `docs/tooling.md`). All positions are blocks
   relative to the Keep's middle at the Crag top (x east, y up, z south),
-  so the Keep moves with the ground. Sections:
-  - `crag`: radius, height above the ground, cliff roughness, waterfall
-    places.
+  which is anchored at the same world height in every world. Sections:
+  - `crag`: radius, height over the lowest land height, cliff roughness,
+    waterfall places.
   - `chasm`: inner and outer radius, floor y, mist.
   - `causeway`: from, to, width, arch spacing, statue sockets.
   - `walls`: a closed list of points, height, thickness, wall-walk width,
@@ -334,8 +334,8 @@ What exists and is reused:
     Hearthyard has no creatures.
 - **`internal/keep`** (no graphics library): `Read(name, b) (*Plan,
   error)`; `(*Plan).Stamp(w *world.World, s Site)` writes the blocks
-  (the site gives the middle, the land's height there and which columns
-  may be written) from the primitives, then the pieces; `(*Plan).Rev()`
+  (the site gives the middle, the lowest block the Crag fills and which
+  columns may be written) from the primitives, then the pieces; `(*Plan).Rev()`
   gives a hash of the plan and the pieces. The same plan always gives the
   same blocks: integer maths for the shapes, a fixed seed for weathering
   (cracks, moss, missing stones).

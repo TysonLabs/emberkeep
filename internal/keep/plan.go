@@ -327,6 +327,9 @@ func (p *Plan) check() error {
 			}
 		case RoofFlat, RoofBrazier:
 			size(at, "crenel", t.Crenel, 0)
+			if t.Height < roofThick {
+				bad(at, "height %d is shorter than its %d-block roof", t.Height, roofThick)
+			}
 			if t.RoofHeight != 0 {
 				bad(at, "a %s roof has no roof_height", t.Roof)
 			}
@@ -335,7 +338,12 @@ func (p *Plan) check() error {
 		}
 		last := 0
 		for j, f := range t.Floors {
-			if f <= last || f+floorThick > t.Height-roofThick {
+			fat := fmt.Sprintf("%s.floors[%d]", at, j)
+			if f < 1 || f > limit {
+				size(fat, "height", f, 1)
+				continue
+			}
+			if f <= last || f > t.Height-roofThick-floorThick {
 				bad(at, "floors[%d] %d is not over the one below and under the roof", j, f)
 			}
 			last = f
@@ -366,6 +374,9 @@ func (p *Plan) check() error {
 		size(at, "windows.height", ww.Height, 1)
 		size(at, "windows.sill", ww.Sill, 0)
 		size(at, "windows.spacing", ww.Spacing, ww.Width+1)
+		if ww.Width >= 1 && ww.Width <= limit && ww.Width > min(wide, deep)-4*h.Wall {
+			bad(at, "windows.width %d does not fit every wall between its corners", ww.Width)
+		}
 		if ww.Sill+ww.Height > h.Inside {
 			bad(at, "windows reach %d, over the ceiling at %d", ww.Sill+ww.Height, h.Inside)
 		}

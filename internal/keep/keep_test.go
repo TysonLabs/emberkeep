@@ -264,6 +264,7 @@ func TestRevNamesTheBlocks(t *testing.T) {
 
 func TestBadPlansAreRefused(t *testing.T) {
 	good := string(shippedBytes(t))
+	maxInt := int(^uint(0) >> 1)
 	for _, c := range []struct{ name, from, to, want string }{
 		{"no version", `"$schema_version": 1,`, ``, "no $schema_version"},
 		{"other version", `"$schema_version": 1`, `"$schema_version": 2`, "$schema_version 2"},
@@ -272,6 +273,7 @@ func TestBadPlansAreRefused(t *testing.T) {
 		{"too tall", `"height": 199`, `"height": 200`, "fit under block 511"},
 		{"same name", `"name": "west tower"`, `"name": "east tower"`, `"east tower"`},
 		{"unknown roof", `"roof": "brazier"`, `"roof": "dome"`, "dome"},
+		{"flat tower shorter than its roof", `"height": 100, "roof": "flat", "crenel": 4, "floors": [40, 70]`, `"height": 1, "roof": "flat", "crenel": 4, "floors": []`, "height 1"},
 		{"cone without height", `"roof_height": 26, "floors": [30, 70, 110]},
     {"name": "south-east`, `"floors": [30, 70, 110]},
     {"name": "south-east`, "roof_height 0"},
@@ -279,9 +281,11 @@ func TestBadPlansAreRefused(t *testing.T) {
 		{"gate over the wall", `"width": 20, "height": 36`, `"width": 20, "height": 80`, "over the wall's"},
 		{"walk wider than the wall", `"walk": 6`, `"walk": 12`, "wider than the wall"},
 		{"floor in the roof", `"floors": [36, 72, 108, 144, 180]`, `"floors": [36, 72, 108, 144, 197]`, "floors[4]"},
+		{"floor over the plan's limit", `"floors": [36, 72, 108, 144, 180]`, fmt.Sprintf(`"floors": [36, 72, 108, 144, %d]`, maxInt), "floors[4]"},
 		{"floors out of order", `"floors": [36, 72, 108, 144, 180]`, `"floors": [36, 108, 72]`, "floors[2]"},
 		{"ceiling over the walls", `"inside": 60`, `"inside": 79`, "over the walls' height"},
 		{"windows over the ceiling", `"sill": 24`, `"sill": 40`, "over the ceiling"},
+		{"windows too wide for every wall", `"windows": {"width": 8, "height": 24, "spacing": 24, "sill": 24}`, `"windows": {"width": 81, "height": 24, "spacing": 82, "sill": 24}`, "windows.width"},
 		{"door on no side", `"side": "south"`, `"side": "up"`, `"up"`},
 		{"negative size", `"thickness": 10`, `"thickness": -10`, "thickness -10"},
 		{"an extra digit", `"radius": 28,`, `"radius": 2800,`, "radius 2800"},
