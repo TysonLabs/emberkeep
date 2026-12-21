@@ -119,14 +119,17 @@ func TestTheKeepIsAtTheSpecsScale(t *testing.T) {
 // The same plan gives the same blocks, every time; and the blocks of the
 // shipped plan are the ones recorded here. When this test fails because
 // the generator changed what it stamps, raise generator (so saved worlds
-// stamp the Keep again) and record the new hash.
+// stamp the Keep again) and record the new hash. The hash is over the
+// chunks as they are written (world.AppendChunk), so a new chunk form
+// changes it too: then record the new hash and keep the generator, since
+// the blocks are the same.
 func TestTheShippedKeepsBlocks(t *testing.T) {
 	p := MustShipped()
 	a, b := blocksHash(stamped(t, p)), blocksHash(stamped(t, p))
 	if a != b {
 		t.Fatalf("the same plan gave other blocks: %s, then %s", a, b)
 	}
-	const want, wantGenerator = "56cdb6089b96c2eefbe0c2588ba36e0a", 2
+	const want, wantGenerator = "53389020c2ebcb60c840c9966d3a1910", 2
 	if a != want || generator != wantGenerator {
 		t.Errorf("the shipped plan's blocks hash to %s with generator %d; recorded %s with generator %d", a, generator, want, wantGenerator)
 	}
