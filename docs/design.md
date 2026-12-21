@@ -286,10 +286,13 @@ Delver, Wright).
 - **Four are built first:** the sword and shield, the bow, the fire staff
   and the ember censer. The others come over time.
 - **The bow is drawn** (#341). Its basic attack, Arrow, is held to draw
-  and let go to shoot. A tap shoots at 55% of the harm and 70% of the
-  speed; the draw grows both to the whole (harm 8, 30 blocks a second,
-  24 blocks) at 0.7 s. Holding longer adds nothing, and letting go
-  always shoots. The walk slows while drawing, as in any attack. The
+  and let go to shoot. A tap shoots at 25% of the harm and 70% of the
+  speed; the draw grows both to the whole (harm 12, 30 blocks a second,
+  24 blocks) at 0.7 s. The harm grows slowly at first and fast at the
+  end, and a full draw does 1.25 times the whole (15), so a full draw
+  is the best shot: tapping does about 6 harm a second, full draws
+  about 13 (#366). Holding longer adds nothing, and letting go always
+  shoots. The walk slows while drawing, as in any attack. The
   numbers are in `data/weapons/weapons.json` (`draw`), to tune in the
   playtest.
 - **The fire staff's Burning Ground is cast** (#342). After the spot is

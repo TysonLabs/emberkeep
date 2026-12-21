@@ -44,7 +44,7 @@ func TestFarShotHitsHarderFarAway(t *testing.T) {
 		w.Level, w.Perks[1] = 5, 1 // Far Shot
 		s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0, Draw: fullDraw})
 		pass(s, bow.Basic.Act.HitTime()+bow.Basic.Shot.Range/bow.Basic.Shot.Speed+0.1)
-		want := bow.Basic.Harm
+		want := fullDrawn(bow.Basic.Harm) // Far Shot is added where the arrow lands
 		if c.far {
 			want = int(math.Round(float64(want) * 1.15))
 		}
@@ -66,9 +66,14 @@ func TestFarShotUsesTheDistanceAtCollision(t *testing.T) {
 	w.Level, w.Perks[1] = 5, 1 // Far Shot
 	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0, Draw: fullDraw})
 	pass(s, bow.Basic.Act.HitTime()+bow.Basic.Shot.Range/bow.Basic.Shot.Speed+0.1)
-	if got := dummy.most - dummy.health; got != bow.Basic.Harm {
-		t.Fatalf("an arrow that hit before halfway took %d, want %d", got, bow.Basic.Harm)
+	if got, want := dummy.most-dummy.health, fullDrawn(bow.Basic.Harm); got != want {
+		t.Fatalf("an arrow that hit before halfway took %d, want %d", got, want)
 	}
+}
+
+// fullDrawn gives an arrow's harm after a full draw's bonus (#366).
+func fullDrawn(harm int) int {
+	return int(math.Round(float64(harm) * combat.Of(progress.Bow).Basic.Draw.FullBonus))
 }
 
 // Wide Rain: the Spot the others are told of is the larger one.

@@ -1446,7 +1446,9 @@ The game side (`cmd/emberkeep`):
   and sends the `Strike` with `Draw`, the ms held. A Dodge drops the
   draw; a menu lets the arrow go. The server copies the skill with the
   harm and speed of that draw (`combat.Drawn`: a tap is `tap_power`
-  and `tap_speed` of the full one, growing to the whole at `full_s`)
+  and `tap_speed` of the full one, growing to the whole at `full_s`;
+  the harm grows with the square of the draw, and a full draw is
+  `full_bonus` times the whole, #366)
   and the arrow leaves `combat.LooseIn` after the Strike. Other games
   play the blow from the end of the wind-up.
 - A placed skill sends `Strike.Point` from `placedAt` at the skill's
@@ -1487,6 +1489,7 @@ holds every number to the skill-shot rules:
 | `draw.full_s` | Seconds to a full draw: the whole harm and speed. Its clip must have a wind-up | 0.2 to 2 |
 | `cast` | A cast bar (#342): its clip's hit must be 0.3 to 1.5 s; not on a drawn shot | `true` or left out |
 | `draw.tap_power`, `draw.tap_speed` | The share of the harm and of the speed for a tap; a draw grows them to the whole by `full_s` | 0.2 to 1 |
+| `draw.full_bonus` | The harm of a full draw, times the whole (#366); left out is 1 | 1 to 2 |
 
 A basic attack is never a spot, and a melee skill's clip must hit
 something. The starting numbers are in the file's note and are to tune
