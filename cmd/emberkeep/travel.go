@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"image/color"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -294,6 +295,19 @@ func drawThings(things map[int]*seen) {
 	}
 }
 
+// levelWords gives a creature's level as its bar shows it, "Lv 9", and
+// its colour (#367): danger red when it is above the keeper's level, so
+// their blows do less to it; "" for a thing with no level.
+func levelWords(level, keeper int) (string, color.RGBA) {
+	if level <= 0 {
+		return "", ui.Text
+	}
+	if level > keeper {
+		return fmt.Sprintf("Lv %d", level), ui.Danger
+	}
+	return fmt.Sprintf("Lv %d", level), ui.Text
+}
+
 // markTop gives the top of a harm number. It leaves a grid step above the
 // health words even at the number's largest pop, including its outline and
 // shadow, while keeping the pop centred on itself.
@@ -304,9 +318,10 @@ func markTop(wordsY float32, nominal, size ui.Size, rise float32) float32 {
 }
 
 // drawHealth draws, over each thing in view, the harm of the blows that
-// have just landed on it, and over those in bars its health too. The
-// boss, whose bar is at the top of the screen, has its harm alone (#340).
-func (s *scene) drawHealth(cam *flycam.Camera, things, bars map[int]*seen) {
+// have just landed on it, and over those in bars its health too, after
+// its level (#367). The boss, whose bar is at the top of the screen, has
+// its harm alone (#340).
+func (s *scene) drawHealth(cam *flycam.Camera, things, bars map[int]*seen, keeper int) {
 	k := s.hud
 	fx, fy, fz := cam.Forward()
 	lens := rl.Camera3D{
@@ -337,7 +352,15 @@ func (s *scene) drawHealth(cam *flycam.Camera, things, bars map[int]*seen) {
 			bar := ui.Rect{X: x - wide/2, Y: y - tall, W: wide, H: tall}
 			k.BarTrail(bar, float32(t.health)/most, float32(t.trail())/most, ui.Danger)
 			words := fmt.Sprintf("%d / %d", t.health, t.most)
-			k.Label(x-k.Measure(words, ui.Small, ui.Strong)/2, wordsY, words, ui.Small, ui.Strong, ui.Text)
+			lv, ink := levelWords(t.level, keeper)
+			if lv != "" {
+				// "Lv 9" before the health, in danger red when it is above
+				// the keeper's level: their blows do less (#367).
+				lv += "  "
+			}
+			lx := x - (k.Measure(lv, ui.Small, ui.Strong)+k.Measure(words, ui.Small, ui.Strong))/2
+			k.Label(lx, wordsY, lv, ui.Small, ui.Strong, ink)
+			k.Label(lx+k.Measure(lv, ui.Small, ui.Strong), wordsY, words, ui.Small, ui.Strong, ui.Text)
 		}
 		// A blow's harm starts above the health in words, so it never
 		// covers it. The player's own blows are the larger, and a blow in

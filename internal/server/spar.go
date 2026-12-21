@@ -39,6 +39,11 @@ const (
 	sparWon = sparFade + sparBanner
 )
 
+// sparLevel is every Sparring creature's level (#367 part 2): Sparring is
+// practice, so a keeper of any level does full harm there. Its numbers
+// are here with the creatures' (foes), not in a data file.
+const sparLevel = 1
+
 // Player health in a run.
 const (
 	playerMost = 100 // health when whole
@@ -394,7 +399,7 @@ func (s *Server) spawnWave(at float64) {
 		t := &thing{
 			in: proto.Grounds, id: s.lastID, kind: kind, pos: pos,
 			yaw:    math.Atan2(proto.SparZ-pos[2], proto.SparX-pos[0]),
-			health: f.health, most: f.health, girth: f.girth, since: at, run: r,
+			health: f.health, most: f.health, girth: f.girth, since: at, run: r, level: sparLevel,
 			// Creatures next to each other circle opposite ways.
 			brain: &brain{at: at + sparCue, turn: float64(1 - 2*(k%2))},
 		}

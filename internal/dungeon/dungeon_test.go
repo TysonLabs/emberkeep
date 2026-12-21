@@ -193,6 +193,13 @@ func TestABadFileIsRefused(t *testing.T) {
 		"no end words":          func(f map[string]any) { f["end"].(map[string]any)["locked"] = "" },
 		"weak health":           func(f map[string]any) { first(f)["health"] = 0.1 },
 		"a field left out":      func(f map[string]any) { delete(first(f), "harm") },
+		// #367 part 2: foe levels are within the dungeon's band.
+		"no foe level":               func(f map[string]any) { delete(first(f), "foe_level") },
+		"a foe level under the band": func(f map[string]any) { f["dungeons"].([]any)[1].(map[string]any)["foe_level"] = 2 },
+		"a foe level over the band":  func(f map[string]any) { first(f)["foe_level"] = 4 },
+		"a foe's level over the band": func(f map[string]any) {
+			room(f, 3)["foes"].([]any)[0].(map[string]any)["level"] = 4
+		},
 	}
 	for name, change := range cases {
 		if err := mutate(t, change); err == nil {
@@ -201,6 +208,33 @@ func TestABadFileIsRefused(t *testing.T) {
 	}
 	if err := mutate(t, func(map[string]any) {}); err != nil {
 		t.Fatalf("the file as it is: %v", err)
+	}
+}
+
+// Every foe has a level in its dungeon's band (#367 part 2): the
+// dungeon's foe level, or its own for a mini-boss, a strong foe and the
+// end boss, at the top of the end's 9 to 10.
+func TestEveryFoeHasALevel(t *testing.T) {
+	tier := Built()
+	for _, d := range append(tier.Dungeons, &tier.End.Dungeon) {
+		for _, r := range d.Rooms {
+			for _, f := range r.Foes {
+				l := d.LevelOf(f)
+				if l < d.Levels[0] || l > d.Levels[1] {
+					t.Errorf("%s: %s is level %d, outside %v", d.ID, f.Kind, l, d.Levels)
+				}
+				if MiniBoss(f.Kind) && l <= d.FoeLevel {
+					t.Errorf("%s: the mini-boss %s is level %d, not above its foes' %d", d.ID, f.Kind, l, d.FoeLevel)
+				}
+			}
+		}
+	}
+	arena := tier.End.Rooms[len(tier.End.Rooms)-1].Foes[0]
+	if got := tier.End.LevelOf(arena); got != MaxLevel {
+		t.Errorf("the end boss is level %d, want %d", got, MaxLevel)
+	}
+	if tier.Dungeons[0].FoeLevel != 1 {
+		t.Errorf("the first dungeon's foes are level %d, want 1: a new keeper meets them at full harm", tier.Dungeons[0].FoeLevel)
 	}
 }
 

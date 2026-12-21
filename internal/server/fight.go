@@ -51,6 +51,9 @@ type thing struct {
 	// 0 is 1. loot is what it drops in a dungeon.
 	power float64
 	loot  gear.Source
+	// level is its level (#367 part 2): a keeper whose keeper level is
+	// below it does less harm to it. 0 is none, the dummy's.
+	level int
 }
 
 // hits gives the harm of one of a creature's hits.
@@ -62,7 +65,7 @@ func (t *thing) hits(harm int) int {
 }
 
 func (t *thing) said() proto.Thing {
-	return proto.Thing{ID: t.id, Kind: t.kind, Pos: t.pos, Yaw: t.yaw, Health: t.health, Most: t.most, Since: t.since}
+	return proto.Thing{ID: t.id, Kind: t.kind, Pos: t.pos, Yaw: t.yaw, Health: t.health, Most: t.most, Since: t.since, Level: t.level}
 }
 
 // blow is a blow on its way.

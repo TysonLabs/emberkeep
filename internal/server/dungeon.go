@@ -428,7 +428,7 @@ func (s *Server) spawnFoe(r *run, f dungeon.Foe, spot [3]float64, i int, at, par
 	t := &thing{
 		in: r.in, id: s.lastID, kind: kind, pos: spot, yaw: -math.Pi / 2,
 		health: health, most: health, girth: foes[kind].girth, since: at, run: r,
-		power: dv.d.Harm, loot: loot,
+		power: dv.d.Harm, loot: loot, level: dv.d.LevelOf(f),
 		brain: &brain{at: at + sparCue, turn: float64(1 - 2*(i%2)),
 			harm: n.Harm, speed: n.Speed, reach: n.Range, wait: n.Wait},
 	}

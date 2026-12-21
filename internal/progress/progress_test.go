@@ -225,7 +225,9 @@ func TestReadRefusesBadTuning(t *testing.T) {
 		"weapon harm":    {`"weapon_harm": 0.06`, `"weapon_harm": 0.5`, "level_power: weapon_harm"},
 		"keeper harm":    {`"keeper_harm": 0.01`, `"keeper_harm": -0.01`, "level_power: keeper_harm"},
 		"keeper health":  {`"keeper_health": 8`, `"keeper_health": 51`, "level_power: keeper_health"},
-		"no power":       {`"level_power": {"weapon_harm": 0.06, "keeper_harm": 0.01, "keeper_health": 8},`, ``, "level_power"},
+		"no power":       {`"level_power": {"weapon_harm": 0.06, "keeper_harm": 0.01, "keeper_health": 8, "below_enemy": 0.15, "least_harm": 0.25},`, ``, "level_power"},
+		"below enemy":    {`"below_enemy": 0.15`, `"below_enemy": 0.6`, "level_power: below_enemy"},
+		"least harm":     {`"least_harm": 0.25`, `"least_harm": 0`, "level_power: least_harm"},
 	} {
 		b := strings.Replace(good, c.from, c.to, 1)
 		if b == good {
@@ -269,6 +271,21 @@ func TestLevelPower(t *testing.T) {
 	}
 	if best := tu.Harm(c, Bow) * 1.375; best < 1.9 || best > 2.4 {
 		t.Errorf("level 10 in the best gear: x%.2f, want about 2", best)
+	}
+}
+
+// Enemy levels (#367 part 2): 15% less harm for each keeper level under
+// the enemy's, never less than 25%; none at or above it, or against a
+// thing with no level.
+func TestHarmAgainstAnEnemyLevel(t *testing.T) {
+	tu := Built()
+	for _, c := range []struct {
+		keeper, enemy int
+		want          float64
+	}{{1, 1, 1}, {5, 3, 1}, {3, 4, 0.85}, {1, 3, 0.7}, {6, 10, 0.4}, {1, 6, 0.25}, {1, 10, 0.25}, {10, 0, 1}, {0, 2, 0.85}} {
+		if got := tu.Against(c.keeper, c.enemy); math.Abs(got-c.want) > 1e-9 {
+			t.Errorf("keeper level %d against enemy level %d: x%v, want x%v", c.keeper, c.enemy, got, c.want)
+		}
 	}
 }
 

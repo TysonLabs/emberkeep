@@ -516,6 +516,11 @@ anywhere.
 - **Flooded Root Cellar** (best for levels 1–3), **Overgrown Glasshouse**
   (3–6) and **Hollow Under the Old Tree** (6–9). A run can differ from
   the last: the middle rooms may change places, and the props move.
+- Every enemy has a level, shown as "Lv 3" by its health bar. It is red
+  when it is above your Keeper Level: your blows do 15% less to it for
+  each level between you, down to a quarter. Nothing stops you trying,
+  but the Nature Elemental (level 10) is for keepers who come back
+  stronger.
 - You arrive in fighting mode. You cannot build or break blocks, change
   your gear or your weapon, or fly inside.
 - Walk into a room and its enemies come out. Its door stays shut until

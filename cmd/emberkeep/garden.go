@@ -121,7 +121,19 @@ func (s *scene) drawBossBar(g *game) {
 	x := (k.W() - wide) / 2
 	name := kind.Name
 	nameY := float32(bossBarTop)
-	k.Outlined(x+(wide-k.Measure(name, ui.Heading, ui.Display))/2, nameY, name, ui.Heading, ui.Display, ui.Cream)
+	// Its level after its name (#367), in danger red above the keeper's.
+	lv, ink := levelWords(t.level, g.progress.Character.Level)
+	if lv != "" {
+		lv = "  " + lv
+	}
+	nx := x + (wide-k.Measure(name, ui.Heading, ui.Display)-k.Measure(lv, ui.Heading, ui.Display))/2
+	k.Outlined(nx, nameY, name, ui.Heading, ui.Display, ui.Cream)
+	if lv != "" {
+		if ink == ui.Text {
+			ink = ui.Cream
+		}
+		k.Outlined(nx+k.Measure(name, ui.Heading, ui.Display), nameY, lv, ui.Heading, ui.Display, ink)
+	}
 	bar := ui.Rect{X: x, Y: nameY + float32(ui.Heading) + 6, W: wide, H: bossBarTall}
 	most := float32(max(1, t.most))
 	k.BarTrail(bar, float32(t.health)/most, float32(t.trail())/most, ui.Danger)

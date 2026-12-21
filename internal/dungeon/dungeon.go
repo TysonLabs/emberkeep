@@ -265,7 +265,10 @@ type Dungeon struct {
 	Line string `json:"line"`
 	// Levels are the keeper levels it is best for, lowest first.
 	Levels [2]int `json:"levels"`
-	Look   string `json:"look"`
+	// FoeLevel is the level of its foes (#367 part 2), within Levels: a
+	// keeper below it does less harm to them. A foe may have its own.
+	FoeLevel int    `json:"foe_level"`
+	Look     string `json:"look"`
 	// Challenge is the challenge hook a run keeps track of, "" for none.
 	Challenge string `json:"challenge,omitempty"`
 	// FloodSeconds is when the water goes down, from the start, for the
@@ -299,6 +302,19 @@ type Foe struct {
 	Health float64 `json:"health,omitempty"`
 	// Loot is what each drops: LootEnemy when left out.
 	Loot string `json:"loot,omitempty"`
+	// Level is these foes' own level (#367 part 2), within the dungeon's
+	// Levels: 0 is the dungeon's FoeLevel. A mini-boss or the end boss
+	// has one higher than its dungeon's foes.
+	Level int `json:"level,omitempty"`
+}
+
+// LevelOf gives a foe's level in a dungeon: its own, or the dungeon's
+// foes'.
+func (d *Dungeon) LevelOf(f Foe) int {
+	if f.Level == 0 {
+		return d.FoeLevel
+	}
+	return f.Level
 }
 
 // Strength gives how many times its kind's health a foe has.
@@ -385,6 +401,9 @@ func (t *Tier) EndOpen(d Deeds) bool {
 	}
 	return true
 }
+
+// inBand says whether a level is within a dungeon's Levels.
+func (d *Dungeon) inBand(level int) bool { return level >= d.Levels[0] && level <= d.Levels[1] }
 
 func levels(l [2]int) error {
 	if l[0] < 1 || l[1] < l[0] || l[1] > MaxLevel {
@@ -571,6 +590,9 @@ func (d *Dungeon) checkAs(end bool) error {
 	if err := levels(d.Levels); err != nil {
 		return err
 	}
+	if !d.inBand(d.FoeLevel) {
+		return fmt.Errorf("foe_level %d is not within its levels %v", d.FoeLevel, d.Levels)
+	}
 	// Each hook needs what it keeps track of: water to go down, glass to
 	// break, lanterns to light.
 	switch d.Challenge {
@@ -624,6 +646,8 @@ func (d *Dungeon) checkAs(end bool) error {
 				return fmt.Errorf("room %d: a foe's health is from 1 to 5", i+1)
 			case f.Loot != "" && f.Loot != LootEnemy && f.Loot != LootStrong && f.Loot != LootBoss:
 				return fmt.Errorf("room %d: loot %q is not %s, %s or %s", i+1, f.Loot, LootEnemy, LootStrong, LootBoss)
+			case f.Level != 0 && !d.inBand(f.Level):
+				return fmt.Errorf("room %d: a foe's level %d is not within its levels %v", i+1, f.Level, d.Levels)
 			}
 			if MiniBoss(f.Kind) {
 				miniBosses++

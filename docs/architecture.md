@@ -1411,7 +1411,7 @@ and the reader is strict (`internal/strictjson`).
 | `skill_levels` | The 4 weapon levels that bring a new skill; Season 1 shows them as coming soon | 2 to 10 |
 | `perk_levels` | The 4 weapon levels at which a perk is picked, in order | 2 to 10 |
 | `mastery_level` | The weapon level at which the mastery is picked | 2 to 10 |
-| `level_power` | What each level above 1 gives (#367): `weapon_harm`, the harm a weapon level adds to that family's blows, as a fraction (0.06); `keeper_harm`, the harm a keeper level adds whatever the weapon (0.01); `keeper_health`, the most health a keeper level adds (8) | 0 to 0.25; 0 to 0.1; 0 to 50 |
+| `level_power` | What each level above 1 gives (#367): `weapon_harm`, the harm a weapon level adds to that family's blows, as a fraction (0.06); `keeper_harm`, the harm a keeper level adds whatever the weapon (0.01); `keeper_health`, the most health a keeper level adds (8). And enemy levels' soft gate (#367 part 2): `below_enemy`, the share of harm less for each keeper level below an enemy's (0.15), and `least_harm`, the least share (0.25) | 0 to 0.25; 0 to 0.1; 0 to 50; 0 to 0.5; 0.05 to 1 |
 | `weapons` | The four families in the order `sword_shield`, `bow`, `fire_staff`, `ember_censer`: each an `id`, a `name`, `perks` (for each perk level a pair of perks) and `masteries` (1 to 6) | |
 | a perk | `id`, `name` and `line` (on-screen words), `stat` (what it changes) and `amount` (a fraction: 0.15 is 15% more, -0.15 is 15% less) | -1 to 1, not 0 |
 | a mastery | `skill`, `name` and `line` | |
@@ -1772,9 +1772,9 @@ optional). The playground checks it with
 |---|---|---|
 | `version` | The file's form | 1 |
 | `tier`, `title` | The tier's id and the Guide's title ("Spring Dungeons") | |
-| `dungeons` | Each an `id`, a `name`, a one-line `line`, its `levels` band, its `look` (`cellar`, `glasshouse` or `hollow`), its `challenge` (`untouched_garden` needs the glasshouse, `lights_out` the hollow, `against_the_flood` the cellar and `flood_seconds`), `health` and `harm` (how much stronger its enemies are), `shuffle` (the middle rooms without a chest are shuffled for each run) and its `rooms` | levels 1 to 10, least first; `health` and `harm` 0.5 to 5; `flood_seconds` above 0, up to 3600, and only with `against_the_flood` |
+| `dungeons` | Each an `id`, a `name`, a one-line `line`, its `levels` band, its `foe_level` (#367: the level of its foes, within the band), its `look` (`cellar`, `glasshouse` or `hollow`), its `challenge` (`untouched_garden` needs the glasshouse, `lights_out` the hollow, `against_the_flood` the cellar and `flood_seconds`), `health` and `harm` (how much stronger its enemies are), `shuffle` (the middle rooms without a chest are shuffled for each run) and its `rooms` | levels 1 to 10, least first; `health` and `harm` 0.5 to 5; `flood_seconds` above 0, up to 3600, and only with `against_the_flood` |
 | `rooms` | Each a `width` and a `depth` in blocks, `chest`, and its `foes` | 3 to 5 rooms; sides 12 to 28; a chest only in the last two rooms, at least one |
-| `foes` | Each a `kind` (`sproutling`, `cinderhound`, `brambleback`, `mire_newt`, `bloom_spitter`; a mini-boss `drowned_gardener`, `bloomwarden` or `old_rootmother`; `nature_elemental`), a `count`, its own `health` (times the dungeon's, 1 to 5; 1 if left out) and its `loot` (`enemy`, `strong_enemy` or `boss`; `enemy` if left out) | 1 to 10 in a room; a mini-boss one, in the last room |
+| `foes` | Each a `kind` (`sproutling`, `cinderhound`, `brambleback`, `mire_newt`, `bloom_spitter`; a mini-boss `drowned_gardener`, `bloomwarden` or `old_rootmother`; `nature_elemental`), a `count`, its own `health` (times the dungeon's, 1 to 5; 1 if left out), its `loot` (`enemy`, `strong_enemy` or `boss`; `enemy` if left out) and its own `level` (#367; the dungeon's `foe_level` if left out; within the dungeon's band) | 1 to 10 in a room; a mini-boss one, in the last room |
 | `enemies` | For each kind but the boss: `health`, `speed` (blocks/s), `harm`, `range` (how near it comes to attack) and `wait` (seconds between attacks) | health 1 to 2000; harm 1 to 200; speed 0 to 10; range above 0 to 32; wait 0 to 30 |
 | `end` | The end dungeon: a dungeon's fields (look `garden`, no `challenge`, `flood_seconds` or `shuffle`), the `locked` words, its `boss` and `party_health` | the last room is the boss's arena: one `nature_elemental` and nothing else |
 | `boss` | `health`; `phases` (the two shares of its health where Thorns and Blossom start); `seedlings` and `seedling_health`; `pause` between attacks; `weak` (what a blow in the weak window is multiplied by); `mend` (`seconds`, `heal` a second, `per_seedling` more a second for each seedling standing, `radius`); `attacks` | health 100 to 20000; phases falling, between 0 and 1; 1 to 8 seedlings of 1 to 500; pause 0.3 to 10; weak 1 to 5; mend 1 to 10 s, patch 1.5 to 10 |
@@ -1784,7 +1784,15 @@ optional). The playground checks it with
 | `revive` | `seconds` a friend stands within `reach` blocks of a downed keeper to help them up, with `health` and `safe` seconds; `second_winds` (solo dungeons) and `end_second_winds` for a keeper alone, each after `wind_seconds` | seconds 1 to 10; reach 1 to 6; health 1 to 100; safe 0 to 5; winds 0 to 5; wind seconds 0.5 to 5 |
 
 The end's health and harm make its enemies stronger; the boss's numbers
-are its own, times `party_health` alone. `strictjson` reads an embedded
+are its own, times `party_health` alone. Enemy levels (#367 part 2):
+`Dungeon.LevelOf(foe)` gives a foe's level, which the server keeps on the
+thing (`thing.level`) and tells in `proto.Thing.Level` (protocol 15);
+the arena's `nature_elemental` foe has level 10, its seedlings the end's
+`foe_level`, Sparring creatures `sparLevel` (1, in `spar.go` with their
+other numbers) and the dummy none (0). `Server.hurt` takes the share
+`progress.Tuning.Against(keeper level, enemy level)` of every harm a
+keeper does (blows, shots, spots and burns all pass through it), rounded
+and at least 1, before the end boss's glow doubles it. `strictjson` reads an embedded
 struct's fields as the outer one's, so `End` takes `Dungeon`'s. The numbers are a starting point to tune by playtest; the names
 and lines are HearthKeeper's copy.
 

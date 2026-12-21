@@ -89,10 +89,16 @@ type Tuning struct {
 // most health it adds per keeper level, and KeeperHarm the harm, as a
 // fraction. Healing is not made more: a ring's few points a tick would
 // round the bonus away.
+//
+// An enemy has a level too (#367 part 2). A keeper whose keeper level is
+// below it does less harm to it: Below less for each level between them,
+// never less than Least of the harm. It is a soft gate, not a lock.
 type Power struct {
 	WeaponHarm   float64 `json:"weapon_harm"`
 	KeeperHarm   float64 `json:"keeper_harm"`
 	KeeperHealth int     `json:"keeper_health"`
+	Below        float64 `json:"below_enemy"`
+	Least        float64 `json:"least_harm"`
 }
 
 // Most bounds of Power, so a slip in the file cannot make a keeper
@@ -101,6 +107,8 @@ const (
 	maxWeaponHarm   = 0.25
 	maxKeeperHarm   = 0.1
 	maxKeeperHealth = 50
+	maxBelow        = 0.5
+	minLeast        = 0.05
 )
 
 // above gives how many levels a level is above 1, held to 0 to
@@ -117,6 +125,18 @@ func (t *Tuning) Harm(c Character, f Family) float64 {
 		w = c.Weapons[f].Level
 	}
 	return 1 + t.Power.WeaponHarm*above(w) + t.Power.KeeperHarm*above(c.Level)
+}
+
+// Against gives the share of their harm a keeper of a keeper level does
+// to an enemy of a level (#367 part 2): 1 at or above its level, Below
+// less for each level under it, and never less than Least. An enemy of
+// level 0 has no level (the dummy).
+func (t *Tuning) Against(keeper, enemy int) float64 {
+	under := enemy - min(max(keeper, 1), MaxLevel)
+	if enemy <= 0 || under <= 0 {
+		return 1
+	}
+	return max(t.Power.Least, 1-t.Power.Below*float64(under))
 }
 
 // Health gives the most health a keeper level adds.
@@ -286,6 +306,10 @@ func (p Power) check() error {
 		return fmt.Errorf("keeper_harm %v is not from 0 to %v", p.KeeperHarm, maxKeeperHarm)
 	case p.KeeperHealth < 0 || p.KeeperHealth > maxKeeperHealth:
 		return fmt.Errorf("keeper_health %d is not from 0 to %d", p.KeeperHealth, maxKeeperHealth)
+	case !(p.Below >= 0 && p.Below <= maxBelow):
+		return fmt.Errorf("below_enemy %v is not from 0 to %v", p.Below, maxBelow)
+	case !(p.Least >= minLeast && p.Least <= 1):
+		return fmt.Errorf("least_harm %v is not from %v to 1", p.Least, minLeast)
 	}
 	return nil
 }

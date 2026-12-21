@@ -331,6 +331,7 @@ type seen struct {
 	pos          [3]float64
 	yaw          float64
 	health, most int
+	level        int       // a creature's level, shown by its bar (#367); 0 for none
 	struck       float64   // seconds since a blow last landed on it
 	spark        float64   // seconds left of the gold spark of a blow that did double harm in the boss's glow (#340)
 	sparks       int       // how many such sparks so far: each bursts once (double_spark, #355)
@@ -490,6 +491,7 @@ func (g *game) sees(e proto.Thing) {
 		t.beast = nil // a number used again for another kind
 	}
 	t.kind, t.pos, t.yaw, t.health, t.most = e.Kind, e.Pos, e.Yaw, e.Health, e.Most
+	t.level = min(max(e.Level, 0), progress.MaxLevel)
 	t.loss.mend(t.health) // healed or made whole: nothing was lost
 	if isCreature(e.Kind) {
 		if t.beast == nil {

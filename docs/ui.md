@@ -1323,6 +1323,11 @@ gold kept for critical blows.
 - **The target flashes** near white for 80 ms when a blow lands, then is
   drawn as before at once. It also rocks back, as it did before. This is
   built for anything that can be struck; today that is the dummy.
+- **A creature's level** (#367) shows before its health in words over
+  its bar, "Lv 3  36 / 36", Small strong: in `danger` when it is above
+  the keeper's level (their blows do less to it), else in `text`. The
+  dummy has no level and shows none. The boss bar has it after the name,
+  "Nature Elemental  Lv 10", in `danger` or cream.
 - **The health bar over a target** leaves a pale `trail` where the fill
   was. The trail holds 600 ms, then eases out over 250 ms. A blow while
   it holds keeps it at the health before the first blow. A blow while it
@@ -2081,7 +2086,8 @@ Elemental is a grumpy, jealous guardian of its ember: never scary or
 evil, and it is "calmed", never killed.
 
 - **The boss bar** at the top while a boss or mini-boss is out: its name
-  (Heading, Display, cream, outlined) and a bar 560 wide (narrower on a
+  (Heading, Display, cream, outlined) and its level, "Lv 10", in
+  `danger` when above the keeper's level (#367) and a bar 560 wide (narrower on a
   small window) in the danger colour with the loss trail. The Nature
   Elemental's bar has three marks, 26 square with a gold edge: a blossom
   at a third of its health, a thorn at two thirds and roots at the full

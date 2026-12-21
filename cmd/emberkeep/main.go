@@ -2073,7 +2073,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				// The menu fades in over menuFade when Esc opens it.
 				sc.menuLayer.faded(g.menu.shown(), func() { sc.drawGameMenu(g, playerName, playingWhere(joinAddr)) })
 			} else if g.mode == fighting {
-				sc.drawHealth(&seen, g.things, g.overhead())
+				sc.drawHealth(&seen, g.things, g.overhead(), g.progress.Character.Level)
 				if c, ok := g.chargeNow(); ok {
 					sc.drawCharge(c) // the Bow's draw (#341)
 				}

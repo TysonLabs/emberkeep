@@ -343,6 +343,7 @@ func TestTheBossFightsInThreePhases(t *testing.T) {
 	}
 	health := boss.health
 	s.Events(ann.who)
+	p.char.Level = progress.MaxLevel // at the boss's level: full harm (#367)
 	s.hurt(p, boss, 10, s.now+0.1)
 	s.hurt(p, boss, 10, bf.weak[1]+0.1)
 	hs := events[proto.Hurt](s, ann.who)

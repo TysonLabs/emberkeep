@@ -45,8 +45,9 @@ import (
 // and Draw to Strike (#341): how long the Bow's arrow was drawn, and
 // Patch to Spot. Version 14 (#368) is the world 512 blocks tall, with the
 // land lifted: a client and a server of another height do not agree on
-// where anything is.
-const Version = 14
+// where anything is. Version 15 (#367) added Level to
+// Thing: each enemy's level.
+const Version = 15
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -572,6 +573,9 @@ type Thing struct {
 	// the cue it grows to full size and cannot move, attack or be hurt. Zero
 	// for a thing with no cue, such as the dummy.
 	Since float64
+	// Level is a creature's level (#367 part 2), shown by its health bar: a
+	// keeper below it does less harm to it. 0 for none, the dummy.
+	Level int
 }
 
 // Hurt says that a blow landed on a thing.

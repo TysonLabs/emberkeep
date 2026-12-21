@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "The Spring dungeons (#324, #325): rooms in order, joined by doors, and their enemies. health and harm make every enemy of a dungeon stronger for its level band; a foe's own health makes one stronger still. loot is enemy, strong_enemy or boss (data/gear/gear.json). With shuffle, the middle rooms without a chest change places each run. flood_seconds is when the cellar's water goes down (Against the flood). Each solo dungeon's last room has its mini-boss. The Elemental's Garden (end) opens when each solo dungeon is cleared once: garden rooms, then the Nature Elemental's arena. Its boss's numbers are its own, not made more by the end's health and harm; party_health makes the end stronger for 1 to 4 keepers at the start (#326). party (#326) makes the solo dungeons' enemies stronger for 1 to 4 keepers at the start (solo_health, less than party_health), brings more foes into each room (solo_foes, end_foes: the solo dungeons fewer), and sets downed and revive: a friend standing within reach for seconds helps a downed keeper up with health and safe seconds; a keeper alone has second_winds (end_second_winds in the end dungeon) per run, each getting them up after wind_seconds. enemies are each kind's numbers before a dungeon's health and harm: speed in blocks a second, range in blocks, wait in seconds after an attack. Starting points to tune by playtest.",
+  "note": "The Spring dungeons (#324, #325): rooms in order, joined by doors, and their enemies. health and harm make every enemy of a dungeon stronger for its level band; a foe's own health makes one stronger still. loot is enemy, strong_enemy or boss (data/gear/gear.json). With shuffle, the middle rooms without a chest change places each run. flood_seconds is when the cellar's water goes down (Against the flood). Each solo dungeon's last room has its mini-boss. The Elemental's Garden (end) opens when each solo dungeon is cleared once: garden rooms, then the Nature Elemental's arena. Its boss's numbers are its own, not made more by the end's health and harm; party_health makes the end stronger for 1 to 4 keepers at the start (#326). party (#326) makes the solo dungeons' enemies stronger for 1 to 4 keepers at the start (solo_health, less than party_health), brings more foes into each room (solo_foes, end_foes: the solo dungeons fewer), and sets downed and revive: a friend standing within reach for seconds helps a downed keeper up with health and safe seconds; a keeper alone has second_winds (end_second_winds in the end dungeon) per run, each getting them up after wind_seconds. enemies are each kind's numbers before a dungeon's health and harm: speed in blocks a second, range in blocks, wait in seconds after an attack. foe_level is the level of a dungeon's foes, within its levels; a foe's own level makes a mini-boss, a strong foe or the end boss higher (#367 part 2). A keeper whose keeper level is below a foe's does less harm to it (data/progress/progress.json level_power); the Nature Elemental's seedlings have the end's foe_level. Starting points to tune by playtest.",
   "tier": "spring",
   "title": "Spring Dungeons",
   "dungeons": [
@@ -9,6 +9,7 @@
       "name": "Flooded Root Cellar",
       "line": "Splash through a flooded old cellar tangled with roots!",
       "levels": [1, 3],
+      "foe_level": 1,
       "look": "cellar",
       "challenge": "against_the_flood",
       "flood_seconds": 240,
@@ -19,7 +20,7 @@
         {"width": 16, "depth": 14, "foes": [{"kind": "sproutling", "count": 2}]},
         {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 2}, {"kind": "mire_newt", "count": 1}]},
         {"width": 18, "depth": 16, "foes": [{"kind": "mire_newt", "count": 2}, {"kind": "sproutling", "count": 1}]},
-        {"width": 20, "depth": 18, "chest": true, "foes": [{"kind": "drowned_gardener", "count": 1, "loot": "boss"}, {"kind": "sproutling", "count": 2}]}
+        {"width": 20, "depth": 18, "chest": true, "foes": [{"kind": "drowned_gardener", "count": 1, "loot": "boss", "level": 2}, {"kind": "sproutling", "count": 2}]}
       ]
     },
     {
@@ -27,6 +28,7 @@
       "name": "Overgrown Glasshouse",
       "line": "A sunny glasshouse tangled with vines and blooming flowers.",
       "levels": [3, 6],
+      "foe_level": 3,
       "look": "glasshouse",
       "challenge": "untouched_garden",
       "health": 1.8,
@@ -37,7 +39,7 @@
         {"width": 18, "depth": 16, "foes": [{"kind": "sproutling", "count": 2}, {"kind": "cinderhound", "count": 1}]},
         {"width": 18, "depth": 16, "foes": [{"kind": "brambleback", "count": 1}, {"kind": "sproutling", "count": 3}]},
         {"width": 20, "depth": 16, "chest": true, "foes": [{"kind": "cinderhound", "count": 1}, {"kind": "brambleback", "count": 1}]},
-        {"width": 22, "depth": 18, "chest": true, "foes": [{"kind": "bloomwarden", "count": 1, "loot": "boss"}, {"kind": "sproutling", "count": 2}]}
+        {"width": 22, "depth": 18, "chest": true, "foes": [{"kind": "bloomwarden", "count": 1, "loot": "boss", "level": 5}, {"kind": "sproutling", "count": 2}]}
       ]
     },
     {
@@ -45,6 +47,7 @@
       "name": "Hollow Under the Old Tree",
       "line": "A cosy, dim burrow under an old tree, lit by glowing mushrooms.",
       "levels": [6, 9],
+      "foe_level": 6,
       "look": "hollow",
       "challenge": "lights_out",
       "health": 2.8,
@@ -54,8 +57,8 @@
         {"width": 16, "depth": 14, "foes": [{"kind": "sproutling", "count": 2}, {"kind": "cinderhound", "count": 1}]},
         {"width": 18, "depth": 16, "foes": [{"kind": "brambleback", "count": 1}, {"kind": "sproutling", "count": 2}]},
         {"width": 18, "depth": 16, "foes": [{"kind": "cinderhound", "count": 1}, {"kind": "brambleback", "count": 1}, {"kind": "sproutling", "count": 1}]},
-        {"width": 20, "depth": 18, "chest": true, "foes": [{"kind": "brambleback", "count": 1, "health": 1.5, "loot": "strong_enemy"}, {"kind": "cinderhound", "count": 1}, {"kind": "sproutling", "count": 2}]},
-        {"width": 22, "depth": 18, "chest": true, "foes": [{"kind": "old_rootmother", "count": 1, "loot": "boss"}, {"kind": "cinderhound", "count": 1}]}
+        {"width": 20, "depth": 18, "chest": true, "foes": [{"kind": "brambleback", "count": 1, "health": 1.5, "loot": "strong_enemy", "level": 7}, {"kind": "cinderhound", "count": 1}, {"kind": "sproutling", "count": 2}]},
+        {"width": 22, "depth": 18, "chest": true, "foes": [{"kind": "old_rootmother", "count": 1, "loot": "boss", "level": 8}, {"kind": "cinderhound", "count": 1}]}
       ]
     }
   ],
@@ -64,6 +67,7 @@
     "name": "Elemental's Garden",
     "line": "A wild garden grown around a lost ember. The Nature Elemental is waiting!",
     "levels": [9, 10],
+    "foe_level": 9,
     "look": "garden",
     "health": 3.2,
     "harm": 1.8,
@@ -71,7 +75,7 @@
       {"width": 18, "depth": 16, "foes": [{"kind": "bloom_spitter", "count": 2}, {"kind": "sproutling", "count": 2}]},
       {"width": 20, "depth": 18, "foes": [{"kind": "brambleback", "count": 1}, {"kind": "bloom_spitter", "count": 1}, {"kind": "cinderhound", "count": 1}]},
       {"width": 20, "depth": 18, "chest": true, "foes": [{"kind": "bloom_spitter", "count": 2}, {"kind": "brambleback", "count": 1}, {"kind": "sproutling", "count": 2}]},
-      {"width": 28, "depth": 26, "foes": [{"kind": "nature_elemental", "count": 1}]}
+      {"width": 28, "depth": 26, "foes": [{"kind": "nature_elemental", "count": 1, "level": 10}]}
     ],
     "locked": "Clear each Spring dungeon once to open!",
     "boss": {

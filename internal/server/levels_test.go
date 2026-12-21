@@ -154,3 +154,74 @@ func lastVitals(t *testing.T, s *Server, who int) proto.Vitals {
 	}
 	return got[len(got)-1]
 }
+
+// Enemy levels (#367 part 2): a keeper whose keeper level is below a
+// creature's does 15% less harm for each level between them, never less
+// than 25%, whatever the blow; at or above it, full harm.
+func TestAKeeperBelowAnEnemyDoesLessHarm(t *testing.T) {
+	slam := combat.SwordAndShield.Skills[0]
+	for _, c := range []struct {
+		keeper, enemy int
+		share         float64
+	}{{1, 0, 1}, {3, 3, 1}, {1, 3, 0.7}, {1, 10, 0.25}, {9, 10, 0.85}} {
+		s, ann, _, dummy := armed(t, progress.SwordShield, 2, 0)
+		s.at(ann.who).char.Level = c.keeper
+		dummy.level = c.enemy
+		harm := progress.Built().Harm(s.at(ann.who).char, progress.SwordShield)
+		s.Handle(ann.who, proto.Strike{Skill: 1, Yaw: 0})
+		pass(s, slam.Act.HitTime()+0.05)
+		levelled := int(math.Round(float64(slam.Harm) * harm))
+		want := int(math.Round(float64(levelled) * c.share))
+		if got := dummy.most - dummy.health; got != want {
+			t.Errorf("keeper level %d against level %d: took %d, want %d", c.keeper, c.enemy, got, want)
+		}
+	}
+	// A shot's harm goes through the same rule where it lands.
+	s, ann, _, dummy := armed(t, progress.FireStaff, 4, 0)
+	dummy.level = 3
+	s.Handle(ann.who, proto.Strike{Skill: 0, Yaw: 0})
+	pass(s, 2)
+	bolt := combat.Of(progress.FireStaff).Basic.Harm
+	if got, want := dummy.most-dummy.health, int(math.Round(float64(bolt)*0.7)); got != want {
+		t.Errorf("a bolt at level 1 against level 3 took %d, want %d", got, want)
+	}
+}
+
+// Every dungeon foe and the end boss come out with their level from the
+// file, and the games are told it (#367 part 2); Sparring creatures are
+// level 1.
+func TestEnemiesHaveTheirLevels(t *testing.T) {
+	s := newServer(t, 2)
+	ann := join(t, s, "Ann")
+	r := goDungeon(t, s, ann.who, "root_cellar")
+	pass(s, dungeonBanner+sparCue+0.1)
+	if len(r.foes) == 0 {
+		t.Fatal("no foes came out")
+	}
+	for _, f := range r.foes {
+		if f.level != 1 || f.said().Level != 1 {
+			t.Errorf("a %d in the cellar's first room is level %d, told %d", f.kind, f.level, f.said().Level)
+		}
+	}
+	s, _, r = arenaServer(t)
+	boss := r.delve.boss.t
+	if boss.level != 10 || boss.said().Level != 10 {
+		t.Errorf("the end boss is level %d, told %d", boss.level, boss.said().Level)
+	}
+	for _, sd := range r.delve.boss.seedlings {
+		if sd.level != s.endOf().FoeLevel {
+			t.Errorf("a seedling is level %d, want the end's %d", sd.level, s.endOf().FoeLevel)
+		}
+	}
+	sp, who := sparGrounds(t, 1)
+	sp.Handle(who[0], proto.Spar{Act: proto.SparStart})
+	pass(sp, sparBanner+0.1)
+	if sp.spar == nil || len(sp.spar.foes) == 0 {
+		t.Fatal("no Sparring wave")
+	}
+	for _, f := range sp.spar.foes {
+		if f.level != sparLevel {
+			t.Errorf("a Sparring creature is level %d", f.level)
+		}
+	}
+}
