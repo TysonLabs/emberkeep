@@ -5,7 +5,9 @@ four-slot bar, the server's checks and Piercing Arrow. S2 built (#382):
 the shapes, and Spin Slash, Fire Ring, Warm Glow, Flame Line, Triple Shot
 and Meteor. S3 built (#401): the states, and Raise Shield, Shield Bang,
 Snare Arrow, Ember Shield, Drowsy Smoke and Fire Ring's push; heals and
-wards grow with the weapon level. S4 and S5 are not built.** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
+wards grow with the weapon level. S4 built (#402): moves, bursts and
+revives, and Shield Charge, Leap Back, Fireball and Rekindle; every
+family has its five skills. S5 (the look) is not built.** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. When a part is built, its section here says "Built" and the
 matching sections of [design.md](design.md) and [ui.md](ui.md) change in
@@ -125,7 +127,7 @@ Signature: Shield Slam, a rectangle 6 × 3 blocks, harm 25, wait 6 s
 | 2 | **Raise Shield** (`raise_shield`) survival **Built (S3)** | "Hold up your shield! Hits from the front hurt much less." | Self, no aim. A gold half-circle of 2 blocks in front of the feet while it lasts | For 2.5 s, hits from the front 120° take 30% of their harm. The walk is the attack share (45%). A roll ends it | 10 s | guard | `block` (exists, 120 ms) | New `shield_raise`: a gold glint on the shield and the half-circle decal | `self`, `guard` |
 | 4 | **Shield Bang** (`shield_bang`) **Built (S3)** | "Bang your shield! Enemies near you come after you." | Circle round the body, radius 6 | Harm 5. Every creature hit makes the keeper its target for 4 s | 12 s | 0.4/s + taunt | New `shield-bang` (`block`) | Slam's crack ring and ground flash, gold | `self`, `around`, `taunt` |
 | 6 | **Spin Slash** (`spin_slash`) **Built (S2)** | "Spin round and hit everyone near you!" | Circle round the body, radius 4.5 (the Swing's reach) | Harm 18 | 8 s | 2.3/s, all round | New `spin` (`slash`) | The Swing's blade trail, a full circle | `self`, `around` |
-| 8 | **Shield Charge** (`shield_charge`) | "Charge ahead behind your shield!" | Rectangle 8 × 3 from the body, the way the camera looks; the keeper moves along it | Moves 8 blocks in 0.4 s, stops at walls and drops over 1 block. Harm 22 to every enemy in the strip, knocked 2 blocks | 12 s | 1.8/s + move | New `shield-charge` (`slam`) | Slam's debris and dust along the path | `move`, `knock_blocks` |
+| 8 | **Shield Charge** (`shield_charge`) **Built (S4)** | "Charge ahead behind your shield!" | Rectangle 8 × 3 from the body, the way the camera looks; the keeper moves along it | Moves 8 blocks in 0.4 s, stops at walls and drops over 1 block. Harm 22 to every enemy in the strip, knocked 2 blocks | 12 s | 1.8/s + move | New `shield-charge` (`slam`) | Slam's debris and dust along the path | `move`, `knock_blocks` |
 
 Shield Bang is the "skill that makes enemies attack its user" which
 design.md gives only to the Sword & Shield. A boss is taunted too; a
@@ -138,7 +140,7 @@ Signature: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
 
 | Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip (stand-in) | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
-| 2 | **Leap Back** (`leap_back`) survival | "Jump back out of danger!" | Self, no aim | Moves 6 blocks backward in 0.35 s, 1 block high at the top. Stops at walls and at a drop over 1 block. Cancels the keeper's own blow before its hit, as a roll does | 8 s | move | New `bow-leap` (the Dodge roll's motion) | The Dodge's dust puff | `self`, `move` (back) |
+| 2 | **Leap Back** (`leap_back`) survival **Built (S4)** | "Jump back out of danger!" | Self, no aim | Moves 6 blocks backward in 0.35 s, 1 block high at the top. Stops at walls and at a drop over 1 block. Cancels the keeper's own blow before its hit, as a roll does | 8 s | move | New `bow-leap` (the Dodge roll's motion) | The Dodge's dust puff | `self`, `move` (back) |
 | 4 | **Triple Shot** (`triple_shot`) **Built (S2)** | "Shoot three arrows at once!" | Three shots in a fan, 12° apart, each width 1, range 20, speed 30. The middle one has the 12° aim assist, the outer two none | Harm 8 each; one enemy can be hit by more than one | 6 s | 1.3–4.0/s | `bow-shot` (exists, 730 ms; not drawn) | Three `arrow` ribbons | `count`, `spread_deg` |
 | 6 | **Piercing Arrow** (`piercing_arrow`) **Built (S1)** | "A mighty arrow that flies through every enemy in a line!" | Cast (bar 0.73 s, the clip's hit), a shot of width 1, range 32, speed 30, assist 12°, pierce | Harm 28 to each enemy in the line | 10 s | 2.8/s, a line | `bow-shot` | New `piercing_arrow`: the `arrow` emitters, glow ×2 | none |
 | 8 | **Snare Arrow** (`snare_arrow`) **Built (S3)** | "An arrow that stops an enemy in its tracks!" | A shot of width 1, range 24, speed 30, assist 12° | Harm 10. The enemy hit cannot walk for 2.5 s; a boss or a rooted creature walks at 50% instead | 12 s | 0.8/s + hold | `bow-shot` | `arrow`, then a new `snare` ring of vines at the enemy's feet | `pin_s` |
@@ -152,7 +154,7 @@ Signature: Burning Ground, cast 0.7 s, a spot of radius 2.5, harm 4 every
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Fire Ring** (`fire_ring`) survival **Built (S2), its push (S3)** | "A ring of fire pushes enemies away from you!" | Circle round the body, radius 3.5 | Harm 8, then a burn of 2 harm every 0.5 s, 3 times. Every enemy hit is knocked 2 blocks out | 10 s | 1.4/s + push | `staff-bolt` (exists; the old `cast` clip has no first-person keys) | `burning_ground` emitters on the ring's edge, ground flash | `self`, `around`, `knock_blocks`, `burn` on a melee hit |
 | 4 | **Flame Line** (`flame_line`) **Built (S2)** | "Draw a line of fire on the ground!" | A strip from the body, 10 long × 2 wide, the way the camera looks | Harm 3 every 0.5 s for 3 s (18) to enemies on it | 8 s | 2.3/s, a line | `staff-bolt` (exists, 446 ms) | `burning_ground` emitters along the strip | `strip` spot |
-| 6 | **Fireball** (`fireball`) | "A big ball of fire that bursts where it lands!" | A shot of width 1.5, range 20, speed 30. It bursts on the first enemy, a wall or its range end: a circle of radius 3 there | Harm 20 to every enemy in the burst, then a burn of 2, 3 times | 9 s | 2.9/s, area | `staff-bolt` | `fire_bolt` at size ×2, ground flash, a new `fireball_burst` | `burst` |
+| 6 | **Fireball** (`fireball`) **Built (S4)** | "A big ball of fire that bursts where it lands!" | A shot of width 1.5, range 20, speed 30. It bursts on the first enemy, a wall or its range end: a circle of radius 3 there | Harm 20 to every enemy in the burst, then a burn of 2, 3 times | 9 s | 2.9/s, area | `staff-bolt` | `fire_bolt` at size ×2, ground flash, a new `fireball_burst` | `burst` |
 | 8 | **Meteor** (`meteor`) **Built (S2)** | "Call down a falling star of fire!" | Cast (bar 0.7 s), a spot of radius 4 at the reticule within 20 blocks. Its gold circle shows through the cast, so friends see where it falls | Harm 40 when it lands, then 3 every 0.5 s for 3 s (18) | 18 s | 3.2/s, area | `staff-cast` (exists, 700 ms) | New `meteor`: a streak from the sky, then slam's debris and crack ring, then `burning_ground` | `first_harm` |
 
 ### Ember Censer: mostly heals, and hinders
@@ -165,7 +167,7 @@ Signature: Ring of Embers, a spot of radius 3 that heals 4 every 0.5 s for
 | 2 | **Warm Glow** (`warm_glow`) survival **Built (S2)** | "Stand in the warm glow to heal!" | Self: a spot of radius 2 at the keeper's feet (friends next to them heal too) | Heal 5 every 0.5 s for 3 s (30) | 14 s | 2.1/s, heal | `blessing` (exists, 446 ms) | `ring_of_embers`, smaller | `at_self` |
 | 4 | **Ember Shield** (`ember_shield`) **Built (S3)** | "Wrap your friends in a shield of embers!" | A spot of radius 3 at the reticule within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5: one tick, 0.5 s after it lands) | Each friend inside (the user too) gets a ward that takes the next 25 harm, for 6 s | 16 s | 1.6/s, ward | `blessing` | New `ember_ward`: a warm shell round each warded keeper; it cracks when used up | `ward` |
 | 6 | **Drowsy Smoke** (`drowsy_smoke`) **Built (S3)** | "A sleepy cloud that slows enemies down!" | A spot of radius 3.5 at the reticule within 14 blocks, 5 s | Enemies inside walk at 50%, and take 2 harm every 0.5 s (20) | 12 s | 1.7/s + slow | `censer-swing` (exists, 330 ms) | New `drowsy_smoke`: slow grey-violet puffs | `slow` spot |
-| 8 | **Rekindle** (`rekindle`) | "Heal everyone in the circle, and help fallen friends up!" | Cast (bar 0.45 s), a spot of radius 4 within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5) | Heal 35 to each friend inside; every downed friend inside gets up at once, as if helped up (`delveUp`), then is healed | 40 s | 0.9/s + revive | `blessing` | A big `ring_of_embers` burst and rising sparks, new `rekindle` | `revive` |
+| 8 | **Rekindle** (`rekindle`) **Built (S4)** | "Heal everyone in the circle, and help fallen friends up!" | Cast (bar 0.45 s), a spot of radius 4 within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5) | Heal 35 to each friend inside; every downed friend inside gets up at once, as if helped up (`delveUp`), then is healed | 40 s | 0.9/s + revive | `blessing` | A big `ring_of_embers` burst and rising sparks, new `rekindle` | `revive` |
 
 ### Why these, for a six-year-old
 
@@ -254,6 +256,41 @@ played:
   keeper's feet while it holds, and the player's own as "+n" in sky blue
   after their health, until S5.
 
+Built in S4 (#402): `move`, a shot's `burst` and a spot's `revive`. How
+they are written and played:
+
+- `move: {"blocks", "seconds", "back"}` on a skill with no shot, spot,
+  around or guard, and not cast. The body moves `blocks` at an even
+  speed over `seconds` from the blow's start, the way the blow faces
+  (or the other way, `back`), through `physics.Input.Push` in the fixed
+  ticks (`combat.MoveStep`), so it stops at walls and at a drop of more
+  than `step.max_drop_blocks` as a blow's forward step does, the same
+  in every game. The game moves the body; the server takes the
+  positions it is told, as for walking.
+  - A dash forward (Shield Charge) is aimed, has harm and a clip with a
+    width. At the clip's hit the server hurts every enemy in the strip
+    from where the body started, along the way the blow faced, as long
+    as the dash up to the first solid block and as wide as the clip
+    (`Server.charge`), and pushes those not beaten by `knock_blocks`.
+    The aimed shape is that strip.
+  - A dash back (Leap Back) is a self skill with no harm. Its key frees
+    the body as a dodge roll does: a draw not let go shoots nothing, and
+    a blow whose hit has not landed is given up (no wait, a `Roll` to
+    the server); in the late-recovery window the blow just ends. The
+    spec's 1-block hop is left to S5's clip: the body stays on the
+    ground, so the move needs no new physics.
+- `burst: {"radius_blocks"}` on a shot with no `pierce` and one ball
+  (Fireball): the ball bursts on its first enemy, a solid block or its
+  range's end. Every enemy within the circle there takes the skill's
+  harm, then the shot's burn (`Server.burst`); the ball hits nothing
+  else. The server tells the games the circle as a `Spot` with `Patch`
+  for 0.35 s (no protocol change), drawn gold until S5.
+- `revive: true` on a spot on friends (Rekindle): at each tick every
+  downed keeper inside in a dungeon run gets up at once where they
+  knelt, as when a friend helps them up (`delveUp`: the revive health
+  and safe time), then takes the spot's heal. A keeper down in Sparring
+  gets up by themselves on the ring's edge, so Rekindle leaves them.
+
 All in `data/weapons/weapons.json` version 2 and checked by the reader in
 `internal/combat/families.go`; the server does them in
 `internal/server/weapons.go`. Each is small; most reuse code named above.
@@ -261,15 +298,15 @@ All in `data/weapons/weapons.json` version 2 and checked by the reader in
 | Field | Where | Meaning | Checks | Code it reuses |
 |---|---|---|---|---|
 | `id` | skill | Snake-case id, unique in the weapon. Mastery `skill` names in progress.json use it already (`shield_slam`, `rain_of_arrows`) | `[a-z_]{3,32}` | — |
-| `level` | skill | Weapon level that unlocks it: 1 for the signature, then 2, 4, 6, 8 | The first skill at 1, then levels from 2 to 10 in order, one skill a level; every later level is one of `skill_levels` (`combat.CheckLevels`: `playground -validate` against the folder's progress.json, and a test on the built-in data). A weapon may have fewer than five while part S4 is not built: a skill level with no skill says "Coming soon!" | `Tuning.SkillLevels` |
+| `level` | skill | Weapon level that unlocks it: 1 for the signature, then 2, 4, 6, 8 | The first skill at 1, then levels from 2 to 10 in order, one skill a level; every later level is one of `skill_levels` (`combat.CheckLevels`: `playground -validate` against the folder's progress.json, and a test on the built-in data). The built-in weapons have all five (S4). A data folder's weapon may have fewer: a skill level with no skill says "Coming soon!" | `Tuning.SkillLevels` |
 | `self` | skill | No aim: the key fires it at once (no gold outline to place) | Not with `spot` unless `at_self`; not with `shot` | `Fighter.UseSkill` |
 | `around` | skill | `{"radius_blocks": r}`: a circle round the body, hit once at the clip's hit | r 1.5 to 8 | `combat.Area` Circle (`internal/combat/area.go`), `Server.hurt` |
 | `taunt_s` | skill | Creatures hit pick the user as their target for this long | 0.5 to 10 | The brain's target choice (`internal/server/brain.go:15`) |
 | `knock_blocks` | skill | Creatures hit are pushed this far away from the user | 0.5 to 4 | `Server.knock` (`weapons.go:493`); `Skill.Knock` |
-| `move` | skill | `{"blocks": d, "seconds": t, "back": bool}`: the body moves d blocks forward (or back) over t seconds, with the step's wall and drop rules. With a skill shape, the shape is a rectangle along the path | d 2 to 10, t 0.2 to 0.6 | `combat.Step` (`internal/combat/step.go`) in physics ticks, so it stays deterministic |
+| `move` | skill | `{"blocks": d, "seconds": t, "back": bool}`: the body moves d blocks forward (or back) over t seconds, with the step's wall and drop rules. With a skill shape, the shape is a rectangle along the path | d 2 to 10, t 0.2 to 0.6 | `combat.MoveStep` (`internal/combat/step.go`) in physics ticks, so it stays deterministic. Not with a shot, spot, around, guard or cast; forward: aimed, harm, a clip with a width; back: self, no harm |
 | `guard` | skill | `{"seconds": s, "share": f, "arc_deg": a}`: hits from within a° of the facing take f of their harm | s 0.5 to 5, f 0 to 0.9, a 60 to 180 | `Server.harm` (`spar.go:512`) |
 | `count`, `spread_deg` | shot | Fires `count` shots in a fan `spread_deg` apart | count 1 to 5, spread 4 to 30 | `Server.fire` (`weapons.go:132`) once each |
-| `burst` | shot | `{"radius_blocks": r}`: on its first hit, a wall or its range end, every enemy within r takes the skill's harm (and its burn); the shot itself hits nothing else | r 1.5 to 6 | `combat.Area` Circle, `Server.hurt`, `endShot` (`weapons.go:431`) |
+| `burst` | shot | `{"radius_blocks": r}`: on its first hit, a wall or its range end, every enemy within r takes the skill's harm (and its burn); the shot itself hits nothing else | r 1.5 to 6; no `pierce`, no `count` | `combat.Area` Circle, `Server.hurt`, `Server.burst` |
 | `pin_s` | shot | The enemy hit cannot walk for this long (a rooted creature or a boss: walks at 50%) | 0.5 to 4 | `Server.slowAt` (`weapons.go:474`) gains a per-creature pin |
 | `burn` | skill with `around` | A burn after a melee or around hit, as a shot's | as shot burn | `tickBurns` (`weapons.go:542`) |
 | `at_self` | spot | The spot is put at the user's feet, not at the reticule (it does not follow them) | not with `range_blocks` | `Server.place` (`weapons.go:161`) |
@@ -277,12 +314,12 @@ All in `data/weapons/weapons.json` version 2 and checked by the reader in
 | `first_harm` | spot | Harm once, as the spot lands, before its ticks | 1 to 1000 | `spotTick` |
 | `slow` | spot | Enemies inside walk at this share of their speed | 0.2 to 0.9 | `Server.slowAt` |
 | `ward` | spot (friends) | `{"absorb": n, "seconds": s}`: each friend inside gets a ward that takes the next n harm within s | n 1 to 200, s 1 to 15 | `Server.harm` takes from the ward first |
-| `revive` | spot (friends) | Downed friends inside get up at once, then take the heal | bool | `Server.delveUp` (`downed.go:130`) |
+| `revive` | spot (friends) | Downed friends inside get up at once, then take the heal | bool | `Server.rekindle` → `getUp` → `delveUp` (`downed.go`) |
 
 A spot that acts once has `seconds` equal to `every_seconds` (one tick);
 the reader's timing checks stay as they are.
 
-Rule 9 in the reader (`families.go`, built in S3 for all but `revive`):
+Rule 9 in the reader (`families.go`, built in S3; `revive` in S4):
 a spot either acts on enemies (`harm`, `first_harm` or `slow`) or on
 friends (`heal`, `ward` or `revive`), never both. A spot on friends is
 told to the games with `Heal` set, so it is drawn sky blue with a plus.
@@ -385,7 +422,7 @@ An example, the Bow's level-8 skill:
 3. **S3 States (built, #401).** `guard`, `taunt_s`, `knock_blocks` from data, `pin_s`,
    `slow`, `ward`. Brings Raise Shield, Shield Bang, Snare Arrow, Drowsy
    Smoke, Ember Shield, and Fire Ring's push.
-4. **S4 Movement, burst and revive.** `move` (deterministic, in
+4. **S4 Movement, burst and revive (built, #402).** `move` (deterministic, in
    `internal/physics` ticks), `burst`, `revive`. Brings Shield Charge,
    Leap Back, Fireball and Rekindle.
 5. **S5 Look.** Design's clips (`spin`, `shield-bang`, `shield-charge`,
@@ -407,6 +444,14 @@ data format, and `docs/playtest.md` with what to try.
 - The survival skills of the twelve weapon types not built yet.
 
 ## Decision log
+
+- Engineering calls (S4): Leap Back's hop is left to S5's clip (the body
+  stays on the ground); Leap Back ends a blow as a roll does; Shield
+  Charge's strip runs from where the dash started and ends at the first
+  solid block; Fireball's burst is shown as a gold circle for 0.35 s;
+  Rekindle gets keepers up in dungeon runs only (Sparring has its own
+  getting up). The new skills play stand-in clips (`slam`, `block`,
+  `staff-bolt`, `blessing`) until S5.
 
 - Codex tiebreak (2026-12-21, S3): a new ward keeps the larger of what
   is left and its own absorb, with the new time — a recast never wastes

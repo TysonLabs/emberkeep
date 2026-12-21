@@ -77,7 +77,7 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	}
 	// Piercing Arrow (#371): the Bow's level-6 skill, a cast shot of 32
 	// blocks that flies through every enemy in a line.
-	pa := bow.Pick(3)
+	pa := bow.Pick(4) // after Leap Back (S4) and Triple Shot
 	if pa == nil || pa.ID != "piercing_arrow" || pa.Level != 6 || !pa.Cast || pa.Act != pose.BowShot || pa.Harm != 28 || pa.Wait != 10 {
 		t.Fatalf("piercing arrow: %+v", pa)
 	}
@@ -164,7 +164,7 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"around and spot": {`"around": {"radius_blocks": 3.5},`, `"around": {"radius_blocks": 3.5}, "spot": {"at_self": true, "radius_blocks": 2, "seconds": 3, "every_seconds": 0.5, "heal": 0},`, "around, a shot or a spot"},
 		"burn no around":  {`"name": "Meteor",`, `"name": "Meteor", "burn": {"harm": 2, "ticks": 3, "every_seconds": 0.5},`, "a skill's own burn is for an around hit"},
 		"self cast":       {`"name": "Warm Glow",`, `"name": "Warm Glow", "cast": true,`, "self skill is used at once"},
-		"self no shape":   {`"around": {"radius_blocks": 4.5},`, ``, "a self skill needs around, a spot at_self or a guard"},
+		"self no shape":   {`"around": {"radius_blocks": 4.5},`, ``, "a self skill needs around, a spot at_self, a guard or a move"},
 		"at_self range":   {`"at_self": true,`, `"at_self": true, "range_blocks": 4,`, "no range_blocks"},
 		"at_self unself": {`"self": true,
         "harm": 0,`, `"harm": 0,`, "a spot at_self is a self skill"},
@@ -210,6 +210,28 @@ func TestBadWeaponsAreRefused(t *testing.T) {
         "note": "Wrap your friends in a shield of embers!",
         "clip": "blessing",
         "harm": 3,`, "rule 9"},
+		// The moves, bursts and revives of S4 (#371).
+		"short move":  {`"move": {"blocks": 8, "seconds": 0.4}`, `"move": {"blocks": 1, "seconds": 0.4}`, "blocks 1 is not from 2 to 10"},
+		"slow move":   {`"move": {"blocks": 8, "seconds": 0.4}`, `"move": {"blocks": 8, "seconds": 1}`, "seconds 1 is not from 0.2 to 0.6"},
+		"self charge": {`"name": "Shield Charge",`, `"name": "Shield Charge", "self": true,`, "a dash forward is aimed"},
+		"harmless charge": {`"move": {"blocks": 8, "seconds": 0.4},
+          "harm": 22,`, `"move": {"blocks": 8, "seconds": 0.4},
+          "harm": 0,`, "a dash forward is aimed"},
+		"harmful leap": {`"move": {"blocks": 6, "seconds": 0.35, "back": true},
+        "harm": 0,`, `"move": {"blocks": 6, "seconds": 0.35, "back": true},
+        "harm": 4,`, "a dash back is a self skill that harms nothing"},
+		"cast move":    {`"name": "Shield Charge",`, `"name": "Shield Charge", "cast": true,`, "no shot, spot, around, guard or cast"},
+		"big burst":    {`"burst": {"radius_blocks": 3}`, `"burst": {"radius_blocks": 8}`, "radius_blocks 8 is not from 1.5 to 6"},
+		"pierce burst": {`"burst": {"radius_blocks": 3}`, `"burst": {"radius_blocks": 3}, "pierce": true`, "no pierce"},
+		"revive harm": {`"name": "Rekindle",
+        "note": "Heal everyone in the circle, and help fallen friends up!",
+        "clip": "blessing",
+        "cast": true,
+        "harm": 0,`, `"name": "Rekindle",
+        "note": "Heal everyone in the circle, and help fallen friends up!",
+        "clip": "blessing",
+        "cast": true,
+        "harm": 5,`, "rule 9"},
 		"melee no shape": {`,
         "shot": {"speed_blocks_s": 30, "range_blocks": 12, "width_blocks": 3, "assist_deg": 0, "pierce": true}`, ``, "hits nothing"},
 	} {

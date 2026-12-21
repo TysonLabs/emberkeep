@@ -168,6 +168,12 @@ as walking:
   body does.
 - The playground's body takes the step too, and `-onion paths` draws its
   path on the ground (green). See [playground.md](playground.md).
+- A skill's dash (#371 S4: Shield Charge, Leap Back) moves the same way,
+  in place of the blow's step: the skill's `move` in
+  `data/weapons/weapons.json` gives its blocks and seconds, at an even
+  speed from the blow's start (`combat.MoveStep`), forward or back. It
+  has the step's wall, drop, ground and stop rules above. See
+  [Weapon skills](skills.md), "Built in S4".
 
 | Key | Default | Unit | Range | What it controls |
 |---|---|---|---|---|

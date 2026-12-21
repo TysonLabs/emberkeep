@@ -162,6 +162,7 @@ func TestSnareArrowPins(t *testing.T) {
 		t.Fatalf("snare arrow: %+v", snare)
 	}
 	s, ann, _, foe := pairInRun(t, progress.Bow)
+	ann.char.Loadout[progress.Bow] = [progress.BarSlots]uint8{8} // the Bow's fifth skill since S4: put on the bar
 	if s.slowAt(foe) != 1 {
 		t.Fatalf("before the arrow the creature walks at %v", s.slowAt(foe))
 	}

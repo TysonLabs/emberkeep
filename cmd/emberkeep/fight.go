@@ -191,7 +191,7 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 	g.strikes++
 	g.blowSeed = blowSeed(g.at.realm, me, g.blow, g.strikes)
 	g.blowYaw = g.aimBlow()
-	g.blowShape, g.stepAt = s.Act, at
+	g.blowShape, g.stepAt = s.Shape(), at
 	g.blowHit = s.Act.HitTime()
 	clip := s.Act
 	combo := g.blow == 0 && g.fight.Weapon().Back.Act != nil // only the Sword & Shield has a combo (#321)
@@ -200,6 +200,9 @@ func (g *game) beginStep(step int, at float64, s *combat.Skill) {
 		clip, _, _, _ = g.anim.Acting()
 	}
 	g.stepping = combat.StepFor(f, clip, combo, step, at, g.blowYaw)
+	if s.Move != nil {
+		g.stepping = combat.MoveStep(s.Move, g.blowYaw) // a dash (#371 S4)
+	}
 	if combo {
 		g.stepping.Scale(combat.StepShare(g.inHand(), g.perks())) // Long Step (#322)
 	}
@@ -347,6 +350,42 @@ func (g *game) rollCancelsBlow() bool {
 	}
 	g.cancelBlowSpots(me, g.blowSeed)
 	return true
+}
+
+// leapCancels is a dash back starting (#371 S4: Leap Back): it frees
+// the body as a dodge roll does. A draw not let go shoots nothing. A blow
+// whose hit has not landed is given up: it costs no wait, and the server
+// is told with a Roll. In the late-recovery window the blow just ends;
+// its hit stays landed.
+func (g *game) leapCancels() {
+	if g.flying || g.player.Swimming || g.player.Rolling() > 0 || g.downed() || g.mode != fighting {
+		return // the leap could not start: the blow goes on
+	}
+	if g.draw.on {
+		g.dropDraw()
+		g.anim.Stop() // the server is told of a draw only as it is let go
+		return
+	}
+	act, _, _, since := g.anim.Acting()
+	if act == nil || g.anim.Tucked() || !g.cancellable(act) {
+		return
+	}
+	if since >= g.blowHit {
+		if combat.CancelOpen(g.going(), fluidity.Tuned()) {
+			g.chain.Clear()
+			g.stepping.Stop()
+			g.anim.Stop()
+		}
+		return
+	}
+	g.chain.Clear()
+	g.stepping.Stop()
+	if g.blow > 0 {
+		g.fight.Refund(g.blow)
+	}
+	g.cancelBlowSpots(me, g.blowSeed)
+	g.anim.Stop()
+	g.tell(proto.Roll{})
 }
 
 // cancellable says whether a clip playing is a blow a roll cancels before
@@ -861,7 +900,7 @@ func (g *game) cover() *impact.Shape {
 		pale = impact.PaleWidth(since - g.stepAt)
 		yaw = g.blowYaw // the blow under way reaches the way it faced as it began
 	} else if s, _ := g.fight.Aimed(); s != nil {
-		shape, colour = s.Act, impact.WithShare(impact.Friendly, impact.AimFill)
+		shape, colour = s.Shape(), impact.WithShare(impact.Friendly, impact.AimFill)
 	} else {
 		return nil
 	}

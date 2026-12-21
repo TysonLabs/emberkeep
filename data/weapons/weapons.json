@@ -1,6 +1,6 @@
 {
   "$schema_version": 2,
-  "note": "The four starter weapon families (#321, #371), the Sword & Shield first. Each has a basic attack (the Sword & Shield's swing, combo and finisher are in internal/combat and data/movement/fluidity.json) and its skills: the signature skill first at level 1, then a skill at weapon levels from skill_levels in data/progress/progress.json, in order; id is the skill's snake-case id. See docs/skills.md. Starting points to tune in the playground. Ranges are blocks from the middle of the body (1 block = 0.5 m). A shot flies at speed_blocks_s and stops on a solid block or at range_blocks; with pierce it goes on through each enemy it hits (hitting each once), else it stops on the first; assist_deg is how far it may lean toward the enemy nearest the aim. A spot is a circle placed at the reticule within range_blocks: every every_seconds for seconds it takes harm from enemies inside it (and slows them to slow of their speed), or gives heal and a ward to friends inside it (never both, rule 9). A guard is a raised shield: for seconds, hits from within arc_deg of the way the keeper faces take share of their harm. taunt_s makes the creatures an around hit reaches pick the user; knock_blocks pushes the creatures a hit reaches away; a shot's pin_s stops the enemy it hits walking.",
+  "note": "The four starter weapon families (#321, #371), the Sword & Shield first. Each has a basic attack (the Sword & Shield's swing, combo and finisher are in internal/combat and data/movement/fluidity.json) and its skills: the signature skill first at level 1, then a skill at weapon levels from skill_levels in data/progress/progress.json, in order; id is the skill's snake-case id. See docs/skills.md. Starting points to tune in the playground. Ranges are blocks from the middle of the body (1 block = 0.5 m). A shot flies at speed_blocks_s and stops on a solid block or at range_blocks; with pierce it goes on through each enemy it hits (hitting each once), else it stops on the first; assist_deg is how far it may lean toward the enemy nearest the aim. A spot is a circle placed at the reticule within range_blocks: every every_seconds for seconds it takes harm from enemies inside it (and slows them to slow of their speed), or gives heal and a ward to friends inside it (never both, rule 9). A guard is a raised shield: for seconds, hits from within arc_deg of the way the keeper faces take share of their harm. taunt_s makes the creatures an around hit reaches pick the user; knock_blocks pushes the creatures a hit reaches away; a shot's pin_s stops the enemy it hits walking, and its burst makes it burst on its first enemy, a block or its range's end, hitting every enemy in the circle there. A move dashes the body blocks forward (back) over seconds, stopping at walls and drops; a dash forward hits the strip along its path. A spot's revive gets downed friends inside up before its heal.",
   "weapons": [
     {
       "id": "sword_shield",
@@ -50,6 +50,17 @@
           "around": {"radius_blocks": 4.5},
           "harm": 18,
           "wait_s": 8
+        },
+        {
+          "id": "shield_charge",
+          "level": 8,
+          "name": "Shield Charge",
+          "note": "Charge ahead behind your shield!",
+          "clip": "slam",
+          "move": {"blocks": 8, "seconds": 0.4},
+          "harm": 22,
+          "knock_blocks": 2,
+          "wait_s": 12
         }
       ]
     },
@@ -76,6 +87,16 @@
         "harm": 6,
         "wait_s": 8,
         "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}
+      }, {
+        "id": "leap_back",
+        "level": 2,
+        "name": "Leap Back",
+        "note": "Jump back out of danger!",
+        "clip": "block",
+        "self": true,
+        "move": {"blocks": 6, "seconds": 0.35, "back": true},
+        "harm": 0,
+        "wait_s": 8
       }, {
         "id": "triple_shot",
         "level": 4,
@@ -151,6 +172,15 @@
         "wait_s": 8,
         "spot": {"strip": {"length_blocks": 10, "width_blocks": 2}, "seconds": 3, "every_seconds": 0.5, "heal": 0}
       }, {
+        "id": "fireball",
+        "level": 6,
+        "name": "Fireball",
+        "note": "A big ball of fire that bursts where it lands!",
+        "clip": "staff-bolt",
+        "harm": 20,
+        "wait_s": 9,
+        "shot": {"speed_blocks_s": 30, "range_blocks": 20, "width_blocks": 1.5, "assist_deg": 12, "burn": {"harm": 2, "ticks": 3, "every_seconds": 0.5}, "burst": {"radius_blocks": 3}}
+      }, {
         "id": "meteor",
         "level": 8,
         "name": "Meteor",
@@ -212,6 +242,16 @@
         "harm": 2,
         "wait_s": 12,
         "spot": {"range_blocks": 14, "radius_blocks": 3.5, "seconds": 5, "every_seconds": 0.5, "heal": 0, "slow": 0.5}
+      }, {
+        "id": "rekindle",
+        "level": 8,
+        "name": "Rekindle",
+        "note": "Heal everyone in the circle, and help fallen friends up!",
+        "clip": "blessing",
+        "cast": true,
+        "harm": 0,
+        "wait_s": 40,
+        "spot": {"range_blocks": 12, "radius_blocks": 4, "seconds": 0.5, "every_seconds": 0.5, "heal": 35, "revive": true}
       }]
     }
   ]

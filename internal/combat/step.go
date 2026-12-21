@@ -53,6 +53,24 @@ func StepFor(f *fluidity.Fluidity, act *pose.Action, basic bool, step int, at, y
 	return s
 }
 
+// MoveStep gives the step of a dash (#371, S4: Shield Charge, Leap
+// Back) that starts now: m's blocks at an even speed over its seconds,
+// the way yaw faces, or the other way for a dash back. It moves through
+// physics.Input.Push in the fixed ticks, as a blow's forward step, so it
+// stops at walls and at a drop the same way and is the same in every
+// game and on the server.
+func MoveStep(m *Move, yaw float64) Step {
+	if m == nil || !(m.Blocks > 0) || !(m.Seconds > 0) {
+		return Step{}
+	}
+	if m.Back {
+		yaw += math.Pi
+	}
+	s := Step{curve: [4]float64{0, 0, 1, 1}, yaw: yaw, n: 1, on: true}
+	s.parts[0] = stepPart{dist: m.Blocks, end: m.Seconds}
+	return s
+}
+
 // TrackStep gives the steps of a whole clip of the combo, played from its
 // start as the playground does (#243): each step of the combo it holds, or
 // the clip's own step as StepFor gives it.

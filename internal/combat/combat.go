@@ -57,6 +57,10 @@ type Skill struct {
 	// file's knock_blocks (Fire Ring's push).
 	Guard *Guard
 	Taunt float64
+	// Move is a dash forward or back (#371, S4: Shield Charge, Leap
+	// Back). A dash forward with harm hits the strip along its path, as
+	// wide as its clip's shape, at the clip's hit.
+	Move *Move
 }
 
 // Weapon is a weapon type: its basic attack and its skills, in the order
@@ -130,6 +134,16 @@ func (w *Weapon) Heals() bool {
 		}
 	}
 	return false
+}
+
+// Shape gives the ground a skill's blow covers, for a game to show: a
+// dash forward's strip along its path, as wide as its clip's shape (#371
+// S4: Shield Charge), or its clip's own.
+func (s *Skill) Shape() *pose.Action {
+	if m := s.Move; m != nil && !m.Back && s.Act != nil && s.Act.Wide > 0 {
+		return &pose.Action{Name: s.Act.Name, Reach: m.Blocks, Wide: s.Act.Wide}
+	}
+	return s.Act
 }
 
 // Reach gives how far a skill of this weapon reaches, in blocks.

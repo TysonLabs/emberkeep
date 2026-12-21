@@ -39,6 +39,9 @@ func (g *game) tryAim(n int) {
 	if w.Skills[n-1].Self {
 		// A self skill is not aimed: its key uses it at once (#371).
 		g.fight.PutAway()
+		if m := w.Skills[n-1].Move; m != nil && m.Back {
+			g.leapCancels() // Leap Back cancels a blow before its hit, as a roll does (#371 S4)
+		}
 		g.strikeBlow(n)
 		return
 	}

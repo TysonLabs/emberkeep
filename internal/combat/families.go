@@ -52,6 +52,11 @@ type Shot struct {
 	// S3: Snare Arrow); a rooted creature or a boss walks at PinBoss
 	// instead. 0 is none.
 	Pin float64 `json:"pin_s,omitempty"`
+	// Burst is a ball that bursts (#371, S4: Fireball): on its first
+	// enemy, a solid block or its range's end, every enemy within the
+	// circle there takes the skill's harm and the shot's burn; the shot
+	// itself hits nothing else. nil is none.
+	Burst *Around `json:"burst,omitempty"`
 	// Far is the share of harm Far Shot adds on the far half of the range
 	// (#322, Perked); never in the file.
 	Far float64 `json:"-"`
@@ -88,6 +93,9 @@ type Spot struct {
 	// friend inside gets at each tick (Ember Shield).
 	Slow float64 `json:"slow,omitempty"`
 	Ward *Ward   `json:"ward,omitempty"`
+	// Revive gets every downed friend inside up at once, as a friend's
+	// help does, before its heal (#371, S4: Rekindle).
+	Revive bool `json:"revive,omitempty"`
 	// Sticky is how long, in seconds, the circle stays as a sticky patch
 	// after it ends, slowing creatures in it: the Sticky Rain mastery
 	// (#322, Perked); never in the file.
@@ -110,9 +118,19 @@ type Guard struct {
 	Arc     float64 `json:"arc_deg"` // degrees in the file; radians once read
 }
 
-// Friendly says whether a spot acts on friends (heal or ward) rather
-// than on enemies (rule 9).
-func (s *Spot) Friendly() bool { return s.Heal > 0 || s.Ward != nil }
+// Friendly says whether a spot acts on friends (heal, ward or revive)
+// rather than on enemies (rule 9).
+func (s *Spot) Friendly() bool { return s.Heal > 0 || s.Ward != nil || s.Revive }
+
+// Move is a skill's dash (#371, S4: Shield Charge, Leap Back): the body
+// moves Blocks forward, or back, over Seconds from the blow's start, in
+// the physics ticks, stopping at walls and at a drop as a blow's forward
+// step does (combat.MoveStep).
+type Move struct {
+	Blocks  float64 `json:"blocks"`
+	Seconds float64 `json:"seconds"`
+	Back    bool    `json:"back,omitempty"`
+}
 
 // StripShape is a placed strip's size (#371): Length blocks from the body
 // along the way the blow faces, Width across.
@@ -155,6 +173,8 @@ type skillFile struct {
 	Guard *Guard  `json:"guard,omitempty"`
 	Taunt float64 `json:"taunt_s,omitempty"`
 	Knock float64 `json:"knock_blocks,omitempty"`
+	// Move is S4's (#371): a dash forward or back.
+	Move *Move `json:"move,omitempty"`
 
 	// set names the optional numbers the file wrote, at the skill
 	// ("taunt_s"), in its shot ("shot.count") or in its spot
@@ -336,7 +356,7 @@ func CheckLevels(weapons map[progress.Family]*Weapon, t *progress.Tuning) error 
 func (sf skillFile) skill(at string) (Skill, error) {
 	act := clips[sf.Clip]
 	s := Skill{ID: sf.ID, Level: sf.Level, Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot, Draw: sf.Draw, Cast: sf.Cast,
-		Self: sf.Self, Burn: sf.Burn, Taunt: sf.Taunt, Knock: sf.Knock}
+		Self: sf.Self, Burn: sf.Burn, Taunt: sf.Taunt, Knock: sf.Knock, Move: sf.Move}
 	if sf.Around != nil {
 		s.Around = sf.Around.Radius
 	}
@@ -356,10 +376,13 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		return s, fmt.Errorf("%s: wait_s %v is not from 0 to 120", at, sf.Wait)
 	case sf.Shot != nil && sf.Spot != nil:
 		return s, fmt.Errorf("%s: a skill is a shot or a spot, not both", at)
-	case sf.Shot == nil && sf.Spot == nil && sf.Around == nil && sf.Guard == nil && act.Reach == 0:
-		return s, fmt.Errorf("%s: clip %q hits nothing: give the skill a shot, a spot, around or a guard", at, sf.Clip)
+	case sf.Shot == nil && sf.Spot == nil && sf.Around == nil && sf.Guard == nil && sf.Move == nil && act.Reach == 0:
+		return s, fmt.Errorf("%s: clip %q hits nothing: give the skill a shot, a spot, around, a guard or a move", at, sf.Clip)
 	}
 	if err := sf.states(at); err != nil {
+		return s, err
+	}
+	if err := sf.moves(at, act); err != nil {
 		return s, err
 	}
 	if err := sf.shapes(at); err != nil {
@@ -444,7 +467,7 @@ func (sf skillFile) skill(at string) (Skill, error) {
 		case sf.set["spot.first_harm"] && (sp.FirstHarm < 1 || sp.FirstHarm > 1000):
 			return s, fmt.Errorf("%s.spot: first_harm %d is not from 1 to 1000", at, sp.FirstHarm)
 		case sp.Friendly() == (sf.Harm > 0 || sp.FirstHarm > 0 || sp.Slow > 0):
-			return s, fmt.Errorf("%s: a spot either acts on enemies (harm, first_harm, slow) or on friends (heal, ward), never both and not neither (rule 9)", at)
+			return s, fmt.Errorf("%s: a spot either acts on enemies (harm, first_harm, slow) or on friends (heal, ward, revive), never both and not neither (rule 9)", at)
 		case sp.AtSelf != sf.Self:
 			return s, fmt.Errorf("%s.spot: a spot at_self is a self skill, and a self skill's spot is at_self", at)
 		}
@@ -459,8 +482,8 @@ func (sf skillFile) shapes(at string) error {
 		return fmt.Errorf("%s: a self skill is not aimed: no shot", at)
 	case sf.Self && sf.Cast:
 		return fmt.Errorf("%s: a self skill is used at once: not cast", at)
-	case sf.Self && sf.Around == nil && sf.Spot == nil && sf.Guard == nil:
-		return fmt.Errorf("%s: a self skill needs around, a spot at_self or a guard", at)
+	case sf.Self && sf.Around == nil && sf.Spot == nil && sf.Guard == nil && sf.Move == nil:
+		return fmt.Errorf("%s: a self skill needs around, a spot at_self, a guard or a move", at)
 	case sf.Around != nil && !sf.Self:
 		return fmt.Errorf("%s.around: a circle round the body is a self skill: give it \"self\": true", at)
 	case sf.Around != nil && (sf.Shot != nil || sf.Spot != nil):
@@ -521,6 +544,35 @@ func (sf skillFile) states(at string) error {
 			return fmt.Errorf("%s.spot.ward: absorb %d is not from 1 to 200", at, w.Absorb)
 		case w != nil && !(w.Seconds >= 1 && w.Seconds <= 15):
 			return fmt.Errorf("%s.spot.ward: seconds %v is not from 1 to 15", at, w.Seconds)
+		}
+	}
+	return nil
+}
+
+// moves checks #371's move, a shot's burst and a spot's revive (S4).
+func (sf skillFile) moves(at string, act *pose.Action) error {
+	if m := sf.Move; m != nil {
+		switch {
+		case sf.Shot != nil || sf.Spot != nil || sf.Around != nil || sf.Guard != nil || sf.Cast:
+			return fmt.Errorf("%s.move: a dash is a blow: no shot, spot, around, guard or cast", at)
+		case !(m.Blocks >= 2 && m.Blocks <= 10):
+			return fmt.Errorf("%s.move: blocks %v is not from 2 to 10", at, m.Blocks)
+		case !(m.Seconds >= 0.2 && m.Seconds <= 0.6):
+			return fmt.Errorf("%s.move: seconds %v is not from 0.2 to 0.6", at, m.Seconds)
+		case m.Back && (!sf.Self || sf.Harm != 0 || sf.Knock != 0):
+			return fmt.Errorf("%s.move: a dash back is a self skill that harms nothing", at)
+		case !m.Back && (sf.Self || sf.Harm < 1 || !(act.Wide > 0)):
+			return fmt.Errorf("%s.move: a dash forward is aimed and harms the strip along its path: not self, harm, and a clip with a width", at)
+		}
+	}
+	if sh := sf.Shot; sh != nil && sh.Burst != nil {
+		switch {
+		case !(sh.Burst.Radius >= 1.5 && sh.Burst.Radius <= 6):
+			return fmt.Errorf("%s.shot.burst: radius_blocks %v is not from 1.5 to 6 (rule 4)", at, sh.Burst.Radius)
+		case sh.Pierce:
+			return fmt.Errorf("%s.shot.burst: a ball that bursts does not fly on through: no pierce", at)
+		case sh.Count > 1:
+			return fmt.Errorf("%s.shot.burst: one ball: no count", at)
 		}
 	}
 	return nil

@@ -293,8 +293,8 @@ Delver, Wright).
   a way to mend. So every weapon is a sound choice for playing alone.
   For the four starter weapons it is the skill of weapon level 2 (#371,
   [Weapon skills](skills.md)): Raise Shield, Leap Back, Fire Ring and
-  Warm Glow. Fire Ring, Warm Glow (S2) and Raise Shield (S3) are built,
-  and Fire Ring pushes enemies away (S3); Leap Back (S4) is not yet.
+  Warm Glow. All four are built: Fire Ring and Warm Glow (S2), Raise
+  Shield (S3, with Fire Ring's push) and Leap Back (S4).
   Before level 2 the Dodge roll is every weapon's way out.
 - **The sword and shield is the weapon for the front of a group.** It is
   the one built to hold enemies and take their hits, and the one a party
@@ -346,10 +346,14 @@ Delver, Wright).
   the loadout and the bar (S1); Piercing Arrow (S1); Spin Slash, Fire
   Ring, Warm Glow, Flame Line, Triple Shot and Meteor (S2); Raise Shield,
   Shield Bang, Snare Arrow, Ember Shield and Drowsy Smoke, and Fire
-  Ring's push (S3). A skill that needs no aim (Spin Slash, Fire Ring,
-  Warm Glow, Raise Shield, Shield Bang) is used at once by its key. The
-  other new skills (Shield Charge, Leap Back, Fireball, Rekindle) are
-  built in part S4.
+  Ring's push (S3); Shield Charge, Leap Back, Fireball and Rekindle
+  (S4). A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow,
+  Raise Shield, Shield Bang, Leap Back) is used at once by its key.
+  Shield Charge dashes 8 blocks and hits everything on the way; Leap
+  Back jumps 6 blocks back and ends the keeper's own blow, as a roll
+  does; Fireball bursts on its first enemy; Rekindle gets fallen friends
+  in a dungeon up at once. They play stand-in clips and effects until
+  design's (S5).
 - **A weapon type's ten levels, to start with:** two skills at level 1 (the
   basic attack and the signature skill); a new skill at levels 2, 4, 6 and
   8 (the sixteen skills of [Weapon skills](skills.md); one not built yet
