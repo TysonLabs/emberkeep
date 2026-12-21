@@ -333,6 +333,39 @@ func TestABusyChunkIsSentPacked(t *testing.T) {
 	}
 }
 
+// The packed length costs only its actual uvarint bytes. A sparse edited
+// chunk whose packed form is a little shorter is still sent packed.
+func TestAChunkIsPackedWheneverPackingIsShorter(t *testing.T) {
+	w := new(World)
+	blocks := [...]struct {
+		x, y, z int
+		b       BlockID
+	}{
+		{2, 30, 20, Dirt}, {6, 1, 9, Grass}, {14, 25, 6, Stone},
+		{19, 12, 10, Dirt}, {27, 11, 6, Grass}, {26, 31, 25, Log},
+		{18, 9, 11, Stone}, {31, 31, 3, Brick}, {27, 31, 18, Brick},
+		{3, 15, 30, Dirt}, {13, 16, 23, Leaves}, {21, 24, 25, Dirt},
+		{0, 14, 9, Grass}, {6, 30, 8, Sand}, {27, 7, 27, Grass},
+		{7, 18, 15, Log}, {28, 6, 8, Leaves}, {27, 11, 10, Planks},
+		{24, 10, 16, Sand},
+	}
+	for _, p := range blocks {
+		w.Set(p.x, p.y, p.z, p.b)
+	}
+	runs := w.AppendRuns(nil, 0, 0, 0)
+	var compressed bytes.Buffer
+	z, _ := flate.NewWriter(&compressed, flate.BestSpeed)
+	_, _ = z.Write(runs[1:])
+	_ = z.Close()
+	packedLen := 1 + len(binary.AppendUvarint(nil, uint64(len(runs)-1))) + compressed.Len()
+	if packedLen >= len(runs) {
+		t.Fatalf("test chunk does not pack shorter: %d >= %d", packedLen, len(runs))
+	}
+	if got := w.AppendChunk(nil, 0, 0, 0); got[0] != packedForm || len(got) != packedLen {
+		t.Errorf("got form %d taking %d bytes, want form 4 taking %d", got[0], len(got), packedLen)
+	}
+}
+
 // Packed bytes are checked as they are unpacked: a length that is too big
 // is refused before anything is unpacked, and a stream that gives more or
 // fewer bytes than it says, or bytes after it, is refused.

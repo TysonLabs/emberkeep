@@ -156,7 +156,7 @@ func TestTheShippedKeepsBlocks(t *testing.T) {
 	if a != b {
 		t.Fatalf("the same plan gave other blocks: %s, then %s", a, b)
 	}
-	const want, wantGenerator = "2818e3b130d940613c5b4b3ca71c2a02", 5
+	const want, wantGenerator = "e57190c312ee64f4674e5b0bcf7c0aa6", 5
 	if a != want || generator != wantGenerator {
 		t.Errorf("the shipped plan's blocks hash to %s with generator %d; recorded %s with generator %d", a, generator, want, wantGenerator)
 	}
@@ -465,6 +465,7 @@ func TestBadPlansAreRefused(t *testing.T) {
 		{"steps that do not divide the climb", `"down": -2, "steps": 4`, `"down": -2, "steps": 5`, "steps 5"},
 		{"keeper stairs with no giant steps", `"down": -2, "steps": 4, "keeper": 3`, `"down": -2, "keeper": 3`, "needs giant steps"},
 		{"keeper stairs too wide", `"down": -2, "steps": 4, "keeper": 3`, `"down": -2, "steps": 4, "keeper": 9`, "room between them"},
+		{"path too narrow for paving", `"to": [0, 166], "width": 14`, `"to": [0, 166], "width": 3`, "width 3"},
 		{"basins with no room", `"radius": 15, "inner": 10, "middle": 6`, `"radius": 15, "inner": 7, "middle": 6`, "no room for the basins"},
 		{"house with no roof", `"roof": "tiles", "door": "north", "chimney": true},
       {"name": "the weaver's house"`, `"roof": "thatch", "door": "north", "chimney": true},

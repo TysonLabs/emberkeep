@@ -806,7 +806,10 @@ func (p *Plan) checkV3(bad badFunc, size sizeFunc, position positionFunc, height
 			at := fmt.Sprintf("yard.paths[%d]", i)
 			position(at+".from", l.From)
 			position(at+".to", l.To)
-			size(at, "width", l.Width, 3)
+			// A kerb takes one block on each side. Width 3 has no column
+			// inside both kerbs when the path follows a block axis, so it
+			// would contain no flagstones.
+			size(at, "width", l.Width, 4)
 			height(at, "base", l.Base)
 		}
 		for i, l := range y.Plazas {

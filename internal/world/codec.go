@@ -230,12 +230,13 @@ func (w *World) AppendChunk(dst []byte, cx, cy, cz int) []byte {
 	z.Write(runs)
 	z.Close()
 	packers.Put(z)
-	if 1+binary.MaxVarintLen64+packed.Len() >= 1+len(runs) {
+	var length [binary.MaxVarintLen64]byte
+	k := binary.PutUvarint(length[:], uint64(len(runs)))
+	if k+packed.Len() >= len(runs) {
 		return dst
 	}
-	n := len(runs)
 	dst = append(dst[:start], packedForm)
-	dst = binary.AppendUvarint(dst, uint64(n))
+	dst = append(dst, length[:k]...)
 	return append(dst, packed.Bytes()...)
 }
 

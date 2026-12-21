@@ -264,10 +264,10 @@
       {"at": [-56, 194], "facing": "north", "top": 56, "length": 30, "width": 7},
       {"at": [56, 194], "facing": "north", "top": 56, "length": 30, "width": 7},
       {"at": [80, 194], "facing": "north", "top": 56, "length": 30, "width": 7},
-      {"at": [-70, 80], "facing": "south", "top": 68, "length": 30, "width": 7},
+      {"at": [-14, 80], "facing": "south", "top": 68, "length": 30, "width": 7},
       {"at": [-42, 80], "facing": "south", "top": 68, "length": 30, "width": 7},
       {"at": [42, 80], "facing": "south", "top": 68, "length": 30, "width": 7},
-      {"at": [70, 80], "facing": "south", "top": 68, "length": 30, "width": 7}
+      {"at": [14, 80], "facing": "south", "top": 68, "length": 30, "width": 7}
     ]
   },
   "arches": [
