@@ -68,8 +68,10 @@ func TestTheKeepStandsInTheHeart(t *testing.T) {
 	}
 	built := func(b world.BlockID) bool { return b != world.Air && b.Solid() }
 	// The Spire's ring up to block 510, the Great Hall's west wall, and
-	// the open floor of the hall, on the citadel 64 over the Crag.
-	if !built(at(4, 202, -112)) || !built(at(-49, 104, -30)) || at(0, 65, -30) != world.Air || at(0, 63, -30) != world.Flagstone {
+	// the open floor of the hall, on the citadel 64 over the Crag: the
+	// aisle's cloth down the middle (K6), flagstone beside it.
+	if !built(at(4, 202, -112)) || !built(at(-49, 104, -30)) || at(0, 65, -30) != world.Air ||
+		at(0, 63, -30) != world.Banner || at(10, 63, -30) != world.Flagstone {
 		t.Error("the Spire or the Great Hall is not there")
 	}
 	// The curtain's wall on the south side, the gate open in it, and the
