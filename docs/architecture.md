@@ -286,7 +286,7 @@ when the program starts: a built-in file with a mistake stops it.
 - Placing a player changes only their hexagon, the fogged land that comes
   into being round it, and a strip where each new road runs. A test holds
   this.
-- **The Keep** (#383, #419 and #420, parts K1, K2 and K3 of [The Keep](keep.md)). The land stamps
+- **The Keep** (#383, #419, #420 and #431, parts K1 to K4 of [The Keep](keep.md)). The land stamps
   the Keep into the Heart after its terrain and its caverns and before
   its trees
   (`worldgen/keep.go`), from `data/keep/keep.json` (`internal/keep`):
@@ -734,7 +734,7 @@ In the client:
   through `cmd/internal/gpumesh`.
 - Chunks behind or beside the camera are not drawn (`view.InView`). Chunks
   hidden behind a hill, and chunks far away, still are, except chunks a far
-  piece covers past 256 blocks (see "The far view" below). While the camera
+  piece covers past 256 blocks (see "The far view" below: the Keep's). While the camera
   is over the rock (at or above `worldgen.Lift`), chunks deep in it (under
   block 128, where the caverns are) more than 64 blocks away across the
   level are not drawn either (`underRock`, #368): rock stands between.
@@ -801,45 +801,97 @@ In the client:
 - A block ID with no definition is drawn solid with a magenta checker, so bad
   data is visible.
 
-### The far view (#368 part 6)
+### The far view (#368 part 6, the Keep's in K4)
 
-The general way to see something big from far away, built for the Keep
-(see [keep.md](keep.md), "The far view"). The Keep's own pieces come with
-the Keep (K4); until then nothing uses it but `-far-demo`.
+The way to see something big from far away, built for the Keep (see
+[keep.md](keep.md), "The far view"). The Keep is its only far piece (K4,
+#431).
 
 - **A far piece** (`cmd/emberkeep/far.go`, `farPiece`) is a box of the
-  world, grown to whole chunks, with an outline, its own fog and maybe a
-  beacon. `scene.addFar` adds one; the scene drops them all with the
-  land (`clear`, `unload`).
-- **The outline** is `mesh.Silhouette`: the box cut into cells of 4
+  world, grown to whole chunks, with an outline, its lights and maybe a
+  beacon. A round piece (`round`) is only the columns of chunks whose
+  nearest point is within `round` of its middle across the level. The
+  scene drops them all with the land (`clear`, `unload`).
+- **The Keep's piece** (`keepFarOf`) is the columns within the Crag's
+  reach (`keep.Plan.CragReach`, 276 blocks: the Crag's radius and its
+  cliff's most out) from block 224 to the top of the world: the Crag over
+  the land and the whole Keep on it. The cliff under block 224 is below
+  the land seen from the plots and stays as its chunks. The piece is made
+  from the blocks the game already has (`makeKeepFar`), so nothing more
+  is sent on join. A worker makes it while the land's first meshing
+  runs, as that meshing reads the world; the land is not loaded
+  (`loadProgress.far`), so nothing edits the world, until it is on the
+  graphics card. It is made again each time the player comes back to the
+  land. A lever that moves Keep blocks (K8) will have to make it again.
+- **The outline** is `mesh.SilhouetteOf`: the box cut into cells of 4
   blocks (2 m), a cell solid when at least half its blocks are opaque, in
-  the look of the opaque block it has most of. Faces are made only where
-  a solid cell meets one that is not, in the box or just outside it, so
-  the inside and the sides against the ground round it cost nothing.
-  Faces of one look side by side are joined, as in the chunk mesher. The
-  same blocks always give the same outline.
+  the look of the opaque block it has most of. The Keep's three shades of
+  stone, its moss stone and the courtyards' paving count as one, and its
+  two of rock as one (`farLook`). Faces are made only
+  in the piece's columns, where a solid cell meets one that is not, in
+  the box or just outside it, so the inside and the sides against the
+  ground round it cost nothing. Faces of one look side by side are
+  joined, as in the chunk mesher. The same blocks always give the same
+  outline. Its options (`mesh.Outline`): `Columns`; `Look`; `Surface`, a
+  cell in the look of its blocks open to the air (the Keep's: roofs show
+  their slate and tile, not the stone under them); `Skip`, blocks left
+  out as air because another mesh draws them; `Fill`, air no open air
+  reaches through cells filled, so closed rooms and halls make no faces;
+  and `Lit`, faces with the
+  light codes of the open sky and the sun (as `BuildLit`'s), drawn with
+  the lit chunks' decoding so the hour lights them in either look.
+- **The Keep's towers** with cones are drawn smooth from the plan, in the
+  same mesh: `keep.Plan.Rounds` gives each body, cone over the eaves,
+  turret and iron spike as a round solid that narrows evenly
+  (`mesh.Rounds`: 16 sides on the great towers, 12 on the others, a
+  pointed spike, and an underside only under a big cone's eaves), and the outline skips their
+  blocks (`keep.InRound`, a test holds it covers every block of their
+  roofs). `keep.Plan.Panels` gives their banners and rows of window slits
+  as flat faces (`mesh.Panels`); a lit slit glows at every hour. Cells of
+  4 blocks lost the cones' points and made the towers fat. The Keep's far
+  mesh has 29,876 triangles (cells 23,612, towers 3,696, panels 2,568),
+  under its budget of 30,000 (`keepOutlineMost`, a test with 1 and 18
+  players).
+- **Its lights** are `mesh.FarLights`: for each face of a cell with lit
+  windows or lanterns in it facing out, a flat square a quarter block out
+  from the face, warm, brighter the more of the face glows (full at a
+  fifth). By night they are drawn after the water, added to what is
+  behind them, dimmed by the fog at their distance, and hidden by what
+  stands in front, so the Keep's hundreds of windows glow from every plot.
+  The Keep's have about 15,000 triangles (budget 16,000), drawn only by
+  night.
 - **Past 256 blocks** (`farNear`, from the camera to the nearest point of
-  the box) the outline is drawn and the chunks whose middles are in the
-  box are not. Nearer, the chunks are drawn as usual.
-- **Its own fog.** Each piece is drawn with its own fog curve. `keepFog`
-  starts where the air's does and covers at most 45% of a colour, at 1200
-  blocks, so the Keep reads against the sky from the farthest plot. The
-  land's mist over hexagons that are not placed still applies.
-- **The beacon** is a flame drawn after the land with additive blending
-  and no fog: two soft glows and a faint column of light up to the top of
-  the world. It is depth tested, so a hill in between hides it. It is at
-  least 8 pixels tall at any distance in a 720-pixel-high window
-  (`beaconHeight`), and its own size up close. The game has no night yet;
-  `farBeacon.glow` (0 to 1) is how bright it is, for the day and night
-  cycle to drive.
-- **Cost.** With no far piece the frame is the same as without the code;
-  with `-far-demo` (one piece of about 5,700 faces) the mean frame time
-  rises by under 2% (`-bench 20`, M3 Max).
-- **`-far-demo`** puts a stand-in tower 160 blocks tall in the middle of
-  the Heart (in the game's own copy of the world only), draws the middle
-  hexagon as a far piece with `keepFog`, and puts a beacon on the tower.
-  `-screenshot pic.png -players 18 -x 940 -z 1540 -far-demo` takes a
-  picture from player 1's plot, about 650 blocks away.
+  the piece) the outline is drawn and the chunks it stands for are not;
+  their water is, so the waterfalls still fall far away. Nearer, the
+  chunks are drawn as usual. The Keep is far from about 580 blocks from
+  its middle: from the farther plots.
+- **The fog round the Keep.** By night the block shader's fog is
+  lighter within the Crag's reach (`farZone`, the shader's `farZone` and
+  `farFog`, at the night's share, `look.Stars`; by day the Keep takes the
+  air's fog and fades into its blue with distance as the land does):
+  `keepFog`, which starts where the air's does and covers at most 45% of
+  a colour, at 1200 blocks, so the Keep reads against the sky from the
+  farthest plot. It fades back to the air's fog by 24 blocks past the
+  Keep's whole reach (the far side of its Chasm and its guardians). It is
+  the same near and far, so there is no seam where the outline meets the
+  chunks. It is off under water and fades in caverns. The land's mist
+  over hexagons that are not placed still applies.
+- **The beacon** is the Heartfire on the Spire (`Land.KeepHeartfire`,
+  over block 511): a flame of four soft tongues, 28 blocks tall, that
+  flicker, drawn after the land with additive blending and no fog. It is
+  depth tested, so a hill or a tower in between hides it; the glow in the
+  air over it is not, as light in the air shows over what hides a fire.
+  It is at least 8 pixels tall at any distance in a 720-pixel-high window
+  (`beaconHeight`), and its own size up close. It burns by day at 40%
+  (`heartfireLight`) with grey smoke rising and drifting east, and by
+  night at full, with a wide glow and a faint column of light 640 blocks
+  up into the sky.
+- **Cost.** Measured in [keep.md](keep.md) ("Measured (K4)"): about the
+  same frame time in the usual flight, and less from a far plot, where
+  the Keep's chunks are not drawn.
+- **`-bench 10 -bench-still -players 18 -x 940 -z 1540`** measures the
+  frames from player 1's plot looking at the Keep; add `-hour 23` for
+  the night.
 
 ## Custom blocks (My Blocks, #297)
 

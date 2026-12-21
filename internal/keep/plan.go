@@ -411,6 +411,24 @@ func (p *Plan) HearthAt() (x, y, z int, ok bool) {
 	return p.Hearth[0], y, p.Hearth[1], ok
 }
 
+// HeartfireAt gives where the Heartfire burns: the middle of the first
+// tower with a brazier roof, x and z from the Keep's middle. Its flame is
+// in block Heartfire, over the tower's crown. ok is false for a plan with
+// no brazier.
+func (p *Plan) HeartfireAt() (x, z int, ok bool) {
+	for _, t := range p.Towers {
+		if t.Roof == RoofBrazier {
+			return t.At[0], t.At[1], true
+		}
+	}
+	return 0, 0, false
+}
+
+// CragReach is how far from the Keep's middle the Crag's cliff may stand
+// out: every block of the Crag over the land, and of the Keep on it, is
+// within this distance of the middle, on x and z.
+func (p *Plan) CragReach() int { return p.Crag.Radius + cragOut }
+
 // ChasmMist gives the Chasm's inner and outer radius, and its mist's top
 // and its floor over the Crag's top, for the client's mist; ok is false
 // for a plan with no Chasm.

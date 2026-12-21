@@ -18,7 +18,9 @@ game design, the architecture decisions, and the roadmap.
   to start somewhere else, for example `-x 896 -z 896` for the heart's hearth.
   Add `-y N` to start at that height, flying, for example inside a cavern, and `-face X,Z`
   to look at that column. Add `-x 896 -z 1330 -pitch 28` for the Keep from the
-  Heart's land south of it, the view tilted up to its top (#383). Add
+  Heart's land south of it, the view tilted up to its top (#383), or
+  `-players 18 -x 940 -z 1540` for the Keep on the horizon from player 1's plot, drawn as its far outline (#431);
+  `-hour 23` shows it at night, and `-bench 10 -bench-still` with the same place measures that view's frames. Add
   `-third` for the third-person view. Add `-size 1920x1080` to take the
   picture at another window size, to check the UI at another scale. Add `-demo` to build a small wall first
   and show the hotbar and the build preview: it runs the same edit and re-mesh code as a click.

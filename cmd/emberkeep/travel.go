@@ -220,7 +220,7 @@ func (s *scene) clear() {
 		s.free(&s.chunks[i])
 	}
 	s.chunks, s.where, s.faces = nil, map[[3]int]int{}, 0
-	s.inView = s.inView[:0]
+	s.inView, s.farWater = s.inView[:0], s.farWater[:0]
 	s.alive = nil // the Keep's life is the land's
 	s.dropFar()   // and so is the far view
 	s.dropFarGlow()
@@ -236,6 +236,7 @@ func (s *scene) clear() {
 // mist. It is for a world that is not the land.
 func (s *scene) noLand() {
 	rl.SetShaderValue(s.material.Shader, s.placedN, []float32{math.Float32frombits(0)}, rl.ShaderUniformInt)
+	s.setFarZone(farZone{}) // no Keep
 }
 
 // promptWord gives the word beside the Tab key cap: "Spar" in the Sparring

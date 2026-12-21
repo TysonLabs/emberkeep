@@ -167,3 +167,26 @@ func (l Land) KeepMist() (x, z, inner, outer, top, floor float32, ok bool) {
 	base := p.Base()
 	return float32(s.X), float32(s.Z), float32(in), float32(out), float32(base + t), float32(base + f), true
 }
+
+// KeepFar gives what the client needs to draw the Keep from far away
+// (docs/keep.md "The far view"): the Keep's middle, the reach of its Crag
+// (every block of the Crag over the land and of the Keep on it is within
+// it of the middle), and the reach of the whole Keep, its Chasm and the
+// guardians included. ok is false with no Keep.
+func (l Land) KeepFar() (x, z float64, crag, whole int, ok bool) {
+	p := keep.MustShipped()
+	s := l.keepSite()
+	return float64(s.X), float64(s.Z), p.CragReach(), p.Reach(), true
+}
+
+// KeepHeartfire gives where the Heartfire's flame burns in this land: the
+// middle of its block (keep.Heartfire, the world's top block) over the
+// Spire's crown. ok is false when the plan has no brazier.
+func (l Land) KeepHeartfire() (x, y, z float64, ok bool) {
+	hx, hz, ok := keep.MustShipped().HeartfireAt()
+	if !ok {
+		return 0, 0, 0, false
+	}
+	s := l.keepSite()
+	return float64(s.X + hx), keep.Heartfire + 0.5, float64(s.Z + hz), true
+}

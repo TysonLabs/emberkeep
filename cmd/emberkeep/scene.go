@@ -127,6 +127,12 @@ uniform vec3 mist;
 // Chasm's floor. chasm.w is 0 with no Chasm.
 uniform vec4 chasm;
 uniform vec2 chasmY;
+// The fog round the Keep (#369 K4, far.go farZone): its middle, and the
+// radius within which the fog is farFog's and the radius by which it is
+// the air's again (0: no Keep); farFog's start, end and most, and how much
+// of it to use (none under water).
+uniform vec4 farZone;
+uniform vec4 farFog;
 in vec2 fragPlace;
 in vec3 fragWorld;
 uniform vec3 sunDir;
@@ -168,6 +174,14 @@ void main() {
         color.rgb = mix(color.rgb, color.rgb * shadowTint.rgb, shade * shadowTint.a);
     }
     float fog = clamp((fragDepth - fogRange.x) / (fogRange.y - fogRange.x), 0.0, 1.0) * fogRange.z;
+    if (farZone.w > 0.0 && farFog.w > 0.0) {
+        // Round the Keep the fog is lighter, so it reads against the sky
+        // from the farthest plot; it fades back to the air's fog past its
+        // Chasm.
+        float clear = clamp((fragDepth - farFog.x) / (farFog.y - farFog.x), 0.0, 1.0) * farFog.z;
+        float inside = 1.0 - smoothstep(farZone.z, farZone.w, length(fragPlace - farZone.xy));
+        fog = mix(fog, min(fog, clear), inside * farFog.w);
+    }
     if (placedCount > 0) {
         // How far outside the nearest placed hexagon (hexgrid.Grid.Outside).
         float outside = 1.0e9;
@@ -394,11 +408,20 @@ type scene struct {
 	shown       int            // chunks in view in the last frame drawn
 	drawn       int            // faces drawn in the last frame: chunks and ground cover
 	inView      []int          // their places in chunks; kept to spare the memory
+	farWater    []int          // chunks in view a far piece stands for that have water (far.go)
 	// far is what is seen from far away by its outline (far.go), and
 	// farNow the pieces drawn so this frame.
 	far    []farPiece
 	farNow []*farPiece
 	birds  int // the Keep's birds drawn in the last frame (alive.go)
+	// farJob is the Keep's far piece being made on a worker (far.go), nil
+	// when none is; farLit draws the far pieces' lights; zone is the fog
+	// round the Keep, and farZoneLoc and farFogLoc its shader locations.
+	farJob     chan keepFarMade
+	farLit     rl.Material
+	zone       farZone
+	farZoneLoc int32
+	farFogLoc  int32
 	// glowTex is the soft round glow a beacon is drawn with, made the
 	// first time one is drawn.
 	glowTex rl.Texture2D
@@ -468,6 +491,8 @@ func newScene() (*scene, error) {
 		chasmY:      rl.GetShaderLocation(shader, "chasmY"),
 		flowTime:    rl.GetShaderLocation(shader, "flowTime"),
 		windLoc:     rl.GetShaderLocation(shader, "wind"),
+		farZoneLoc:  rl.GetShaderLocation(shader, "farZone"),
+		farFogLoc:   rl.GetShaderLocation(shader, "farFog"),
 		atlas:       texture,
 		tint:        tint,
 		painted:     painted,
@@ -521,6 +546,7 @@ func (s *scene) setLand(l worldgen.Land) {
 	x, z, inner, outer, top, floor, _ := l.KeepMist()
 	rl.SetShaderValue(shader, s.chasm, []float32{x, z, inner, outer}, rl.ShaderUniformVec4)
 	rl.SetShaderValue(shader, s.chasmY, []float32{top, floor}, rl.ShaderUniformVec2)
+	s.setFarZone(keepZone(l))
 }
 
 // held returns how many chunks have anything to draw.
@@ -702,6 +728,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	shader := s.material.Shader
 	rl.SetShaderValue(shader, s.fogColor, []float32{float32(f.color.R) / 255, float32(f.color.G) / 255, float32(f.color.B) / 255}, rl.ShaderUniformVec3)
 	rl.SetShaderValue(shader, s.fogRange, []float32{f.start, f.end, f.most}, rl.ShaderUniformVec3)
+	s.setFarFog(underwater, cave)
 	_, moved := math.Modf(rl.GetTime() * flowSpeed)
 	rl.SetShaderValue(shader, s.flowTime, []float32{float32(moved)}, rl.ShaderUniformFloat)
 	rl.SetShaderValue(shader, s.windLoc, s.alive.windSway(rl.GetTime()), rl.ShaderUniformVec3)
@@ -737,9 +764,18 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		}
 	}
 	s.setCoded(s.look == lit)
+	s.farWater = s.farWater[:0]
 	for i := range s.chunks {
 		d := &s.chunks[i]
-		if d.faces == 0 || underRock(eye, d.middle) || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) || s.farCovers(d.middle) {
+		if d.faces == 0 || underRock(eye, d.middle) || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) {
+			continue
+		}
+		if s.farCovers(d.middle) {
+			// Its outline stands for its blocks, but not for its water:
+			// the Keep's waterfalls are drawn far away too.
+			if d.water.VertexCount > 0 {
+				s.farWater = append(s.farWater, i)
+			}
 			continue
 		}
 		s.inView = append(s.inView, i)
@@ -749,10 +785,13 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		}
 	}
 	s.shown = len(s.inView)
+	// The far pieces' outlines are lit by the hour as the lit chunks are,
+	// in either look: their colours are light codes (mesh.Outline.Lit).
+	s.setCoded(true)
+	s.drawFar(eye, ahead, aspect)
 	// From here on, what the block material draws has its light in its
 	// colours, until the water of the chunks.
 	s.setCoded(false)
-	s.drawFar(eye, ahead, aspect, f)
 	if s.prepareProps(cam.X, cam.Z) {
 		s.drawn += s.props.draw(cam.X, cam.Z, func(middle [3]float64, radius float64) bool {
 			return view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, middle, radius)
@@ -857,9 +896,14 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 			rl.DrawMesh(d.water, s.material, d.at)
 		}
 	}
+	for _, i := range s.farWater {
+		d := &s.chunks[i]
+		rl.DrawMesh(d.water, s.material, d.at)
+	}
 	if !underwater {
 		s.alive.drawSpray(lens, s.glow(), s.day.tint, rl.GetTime())
 		s.alive.drawShafts(eye, s.day.sun, 1-float64(s.day.look.Stars))
+		s.drawFarLights(eye, ahead, aspect)
 		s.drawBeacons(lens)
 	}
 	rl.EndMode3D()

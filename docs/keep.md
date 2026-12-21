@@ -1,14 +1,15 @@
 # The Keep
 
-**Status: parts K1 (#383), K2 (#419), K3 (#420), K5 (#429), K6 (#430)
-and K11 (#432) built: the format, the tools, the structure of three
-climbing rings on the Crag, the Chasm, the Causeway up the cliff and the
-Rise, the Keep's own stone, roofs, turrets, lit windows and rocky cliff,
-the Hearthyard with its dungeon arches, the Great Hall's furnishings,
-towers to climb, the gallery and the first pieces, and its life (birds,
-the bell, sun shafts, spray, banners in the wind); the rest is a design
-spec, not built.** Issue #372, part 1 of the Keep epic #369. See "Built
-so far" below for what K1, K2, K3, K5, K6 and K11 do. Design and content leads were out; the calls here were made by
+**Status: parts K1 (#383), K2 (#419), K3 (#420), K4 (#431), K5 (#429),
+K6 (#430) and K11 (#432) built: the format, the tools, the structure of
+three climbing rings on the Crag, the Chasm, the Causeway up the cliff
+and the Rise, the Keep's own stone, roofs, turrets, lit windows and rocky
+cliff, the Keep seen from every plot with the Heartfire burning on the
+Spire, the Hearthyard with its dungeon arches, the Great Hall's
+furnishings, towers to climb, the gallery and the first pieces, and its
+life (birds, the bell, sun shafts, spray, banners in the wind); the rest
+is a design spec, not built.** Issue #372, part 1 of the Keep epic #369.
+See "Built so far" below for what K1 to K6 and K11 do. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. It assumes the bigger world of #368, being built alongside: a world
 512 blocks tall (0.5 m blocks), the ground surface at about block 192, about
@@ -188,7 +189,7 @@ From the outside in:
 ### The Heartfire
 
 A great fire burns in an iron brazier on top of the Spire, the flame about
-28 blocks tall: the **Heartfire Beacon**. It is not the Heartfire itself,
+28 blocks tall: the **Heartfire Beacon** (**built, K4**). It is not the Heartfire itself,
 which the dragon still holds under the mountain (design.md, "The story"):
 the giants lit it from the Heartfire long ago, and it is the last flame of
 it above ground. Taking the Heartfire back stays the story's end. Day and
@@ -425,22 +426,21 @@ small hexagons of #368 the farthest plot's far edge is about 700 blocks
 (350 m) from the Spire; the numbers below are for 1200 blocks (600 m),
 so they hold if the land grows. The air fog is thickest at 760 blocks,
 where it covers 80% of a colour (`scene.go`); there is no far land
-detail system yet (#192). **The general mechanism is built** (#368 part
-6, docs/architecture.md "The far view"): a far piece with an outline in
-4-block cells drawn past 256 blocks instead of its chunks, its own fog
-curve (`keepFog`, 45% at 1200 blocks), and a beacon that fog does not
-dim, at least 8 pixels tall. K4 gives it the Keep's box, the triangle
-budget check and the Heartfire's night cycle.
+detail system yet (#192). **Built (K4, #431)** on the mechanism of #368
+part 6; how it works is in [Architecture](architecture.md), "The far
+view". What K4 does is under "Built so far".
 
 1. **The silhouette.** The client builds a coarse mesh of the Keep's
    outside from the same plan: cells of 4 blocks (2 m), outside faces only,
-   at most 30,000 triangles. Past 256 blocks from the camera it is drawn
+   with the towers with cones drawn smooth from the plan (built), at most
+   30,000 triangles. Past 256 blocks from the camera it is drawn
    instead of the Keep's own chunks (which are then not drawn), so the
    Keep costs little far away.
-2. **Fog never hides it.** The Keep and its silhouette take at most 45% of
-   the fog colour at 1200 blocks (their own fog curve), so the towers read
-   against the sky from the farthest plot. The rest of the land keeps the
-   fog of #368.
+2. **Fog never hides it.** At night the Keep and its silhouette take at
+   most 45% of the fog colour at 1200 blocks (their own fog curve), so the
+   towers read against the sky from the farthest plot. By day (built, K4)
+   they take the air's fog, as the land does, for the haze of distance.
+   The rest of the land keeps the fog of #368.
 3. **The Heartfire at night.** From dusk to dawn the flame is drawn as a
    bright sprite and a soft glow that the fog does not dim, at least 8
    pixels tall at 1200 blocks in a 1280 × 720 window, and a faint column
@@ -722,6 +722,80 @@ with shaded stones, sent 4.68 MB (+33%); the first mountain sent 4.87 MB
 (+38%). Any later K step that adds blocks to the Crag must take bytes out
 first. K5 found the bytes: chunks are sent packed (below).
 
+**K4, the far view and the Heartfire (#431).** Built:
+
+![K4 against K3: player 1's plot, a western plot and the woods to the south, each by day and by night](images/keep-k4.jpg)
+
+- **The Keep on the horizon.** Past 256 blocks the Keep is drawn as its
+  far piece, not its chunks: the columns of chunks within the Crag's
+  reach (276 blocks from the middle), from block 224 to the top of the
+  world. It is made from the blocks the game already has and from the
+  plan, so nothing more is sent on join (+0 bytes; the protocol and the
+  save form do not change). It has three parts, 29,876 triangles in all,
+  under the budget of 30,000 (a test, with 1 and 18 players):
+  - **The outline** (23,612 triangles): the Keep and its cliff in cells
+    of 4 blocks. A cell takes the look of its blocks open to the air, so
+    roofs show their slate and red tile, not the stone under them. Rooms
+    and halls closed at the size of a cell are filled, as nobody outside
+    sees them, and moss and the courtyards' paving take the stone's look.
+  - **The towers** (3,696): the 31 towers with cones drawn smooth from
+    the plan (`keep.Rounds`): their round bodies, their cones over the
+    eaves, their turrets and iron spikes. Cells of 4 blocks lost every
+    cone's point and made the towers fat; the outline leaves those
+    towers' blocks to them.
+  - **Banners and window slits** (2,568): the towers' banners and their
+    rows of lit window slits, as flat faces on the towers
+    (`keep.Panels`). By day the slits show warm, as the chunks show them.
+  - Its faces are lit by the hour as the land is: the sky's light, and
+    the sun's as squarely as each face looks at it.
+  The Keep's waterfalls still fall in the far view.
+- **By day the Keep fades with distance as the land does**: the air's
+  blue haze lies over it, lighter the farther away (aerial perspective).
+  **By night the fog round it is lighter**, near and far alike: 45% at
+  1200 blocks over the Crag, back to the air's 80% at 760 past its Chasm,
+  so its dark shape and lit windows stand on the night sky from every
+  plot. The change follows the stars at dusk and dawn, and there is no
+  seam where the far piece meets the chunks.
+- **The Heartfire** burns on the Spire over its crown, day and night: a
+  flickering flame 28 blocks tall, at least 8 pixels tall from any plot.
+  By day it burns at 40% and grey smoke rises from it and drifts east;
+  by night it burns at full, with a wide glow in the air over it and a
+  faint column of light rising 640 blocks into the sky. The Keep's own
+  towers stand in front of the flame from about half the plots (9 of 18
+  starts see the flame itself, seed 7); the glow in the air over it is
+  drawn over what hides it, and the column rises over every tower. A
+  worldgen test holds that from every one of 18 starts (or a few steps
+  aside, past a tree) the Heartfire's light is seen within 160 blocks
+  over the flame's foot: at most 110 over it, from player 6.
+- **Hundreds of lit windows at night.** The Keep's lit windows and
+  lanterns glow in its far outline by night: warm squares on its cells,
+  brighter the more windows a cell has, added to the night and dimmed by
+  the fog.
+- `-bench-still` measures one view, for example the Keep from a plot.
+
+Measured (K4, seed 7, `-bench` on this Mac, median frame, two runs each;
+the Mac was busy, so single numbers move by about 1 ms):
+
+| View | Players | Hour | K3 (main) | K4 | Chunks drawn K3 → K4 |
+|---|---|---|---|---|---|
+| Flying the bench path | 1 | 12 | 7.7, 6.1 ms | 7.7, 7.9 ms | 1305 → 1305 |
+| Flying the bench path | 1 | 23 | 8.2, 8.1 ms | 8.2, 6.2 ms | 1305 → 1305 |
+| Flying the bench path | 18 | 12 | 8.7, 8.3 ms | 8.7, 8.4 ms | 1764 → 1764 |
+| Flying the bench path | 18 | 23 | 9.0, 8.4 ms | 8.5, 8.3 ms | 1764 → 1764 |
+| Still, player 1's plot facing the Keep | 18 | 12 | 17.0, 17.5 ms | 13.9, 13.3 ms | 3909 → 2945 |
+| Still, player 1's plot facing the Keep | 18 | 23 | 16.5, 15.3 ms | 13.5, 13.7 ms | 3909 → 2945 |
+
+Looking at the Keep from a plot is about 3 ms faster: its outline
+replaces 964 chunks. Flying elsewhere does not change. The join is
+unchanged (+0 bytes).
+
+With the smooth towers, panels and the hour's light (the day fix, on
+main with K11; the Mac was quieter, so every number is lower): flying,
+5.5, 5.5 ms (1 player, 12:00), 5.6, 5.4 ms (1, 23:00), 7.4, 7.4 ms (18,
+12:00), 7.3, 7.3 ms (18, 23:00); still at player 1's plot, 11.8, 11.7 ms
+by day and 11.9, 11.7 ms by night, with the same 2945 chunks drawn. The
+far mesh's 238 more triangles cost nothing to measure.
+
 **K5, the Hearthyard (#429).** Built:
 
 ![K5: the Hearthyard from over the curtain, by day and by night](images/keep-k5-yard.jpg)
@@ -801,54 +875,6 @@ level) when that is shorter. Packing every chunk of the land for one
 player takes about 65 ms on an M3 Max; level 9 would save another 7% for
 five times the time. A chunk under 64 bytes is never packed.
 
-**K11, alive (#432).** Built:
-
-![K11: birds round the Spire, sun shafts in the Great Hall, spray at the north waterfall, the east tower's banner](images/keep-k11.jpg)
-
-Every part is drawn by each game on its own, from
-`data/keep/alive.json` (see "What makes the Keep alive" in
-[Tooling](tooling.md)): nothing more is sent on join (+0 bytes) or saved,
-and the protocol and the save form do not change.
-
-- **Birds round the towers.** Four flocks, 76 birds: 32 round the Spire,
-  16 round each of the east and west towers and 12 round the gate's west
-  drum. Each bird is a dark body with two wings that beat and glide, on
-  its own circle and height, and the flock rises and falls slowly. They
-  never land. A test holds that each flock's air, at its widest and
-  highest and a wingspan round it, is empty in the stamped Keep.
-- **The bell at dawn and dusk.** At 6:00 and 18:00 on the land's clock
-  the Spire's bell tolls 6 times, one every 2.5 seconds: the flocks wheel
-  1.6 times as wide and 18 blocks higher, then settle over three tolls.
-- **Sun shafts in the Great Hall.** By day the sun shines through the
-  Great Hall's windows on its side: a beam from each window slants down
-  across the hall along the sun's light, bright at the window and fading
-  60 blocks in. The game finds the hall's 15 windows in the world itself,
-  by the hall's glass (`keep.Hall.Glass`); since K6 that is stained glass
-  and the beams are amber. They are drawn within 200 blocks of the hall.
-- **Spray where the waterfalls land.** White mist rises and spreads where
-  each of the three waterfalls meets its pool, and a little at its lip.
-- **Banners in the wind.** The banners' cloth sways and ripples in the
-  wind from the west: the block shader moves each corner of a banner
-  block, so the cloth bends block by block. Red and blue cloth both
-  sway (the yard's banners and stalls, K5); cloth laid on stone, as the
-  Great Hall's aisle (K6), lies still.
-
-Measured (K11, seed 7, `-bench 10`, median frame, two runs each, against
-main; the Mac was busy, so single numbers move by about 1 ms; the bench's
-flight looks at the Keep from player 1's start, with the Spire's flock in
-view):
-
-| Players | Hour | main (K3) | K11 | Chunks drawn |
-|---|---|---|---|---|
-| 1 | 12 | 8.3, 5.7 ms | 6.3, 5.8 ms | 1306 → 1305 |
-| 1 | 23 | 8.3, 8.0 ms | 7.9, 5.8 ms | 1306 → 1305 |
-| 18 | 12 | 9.6, 8.2 ms | 8.2, 7.7 ms | 1764 → 1764 |
-| 18 | 23 | 9.8, 8.1 ms | 8.1, 7.9 ms | 1764 → 1764 |
-| 18 | 6:03, the bell tolling | 8.0, 8.3 ms | 7.8, 8.1 ms | 1764 → 1764 |
-
-Within the noise: 76 birds are 152 triangles, and the spray and shafts a
-few hundred more. The join is unchanged (+0 bytes).
-
 **K6, insides and pieces (#430).** Built:
 
 ![K6: the Great Hall, by day and by night](images/keep-k6-hall.jpg)
@@ -912,6 +938,54 @@ K6:
 The first try kept each placed piece's blueprint world in the plan: 29 MB
 more memory. The plan now keeps each piece's runs only, read once a file.
 
+**K11, alive (#432).** Built:
+
+![K11: birds round the Spire, sun shafts in the Great Hall, spray at the north waterfall, the east tower's banner](images/keep-k11.jpg)
+
+Every part is drawn by each game on its own, from
+`data/keep/alive.json` (see "What makes the Keep alive" in
+[Tooling](tooling.md)): nothing more is sent on join (+0 bytes) or saved,
+and the protocol and the save form do not change.
+
+- **Birds round the towers.** Four flocks, 76 birds: 32 round the Spire,
+  16 round each of the east and west towers and 12 round the gate's west
+  drum. Each bird is a dark body with two wings that beat and glide, on
+  its own circle and height, and the flock rises and falls slowly. They
+  never land. A test holds that each flock's air, at its widest and
+  highest and a wingspan round it, is empty in the stamped Keep.
+- **The bell at dawn and dusk.** At 6:00 and 18:00 on the land's clock
+  the Spire's bell tolls 6 times, one every 2.5 seconds: the flocks wheel
+  1.6 times as wide and 18 blocks higher, then settle over three tolls.
+- **Sun shafts in the Great Hall.** By day the sun shines through the
+  Great Hall's windows on its side: a beam from each window slants down
+  across the hall along the sun's light, bright at the window and fading
+  60 blocks in. The game finds the hall's 15 windows in the world itself,
+  by the hall's glass (`keep.Hall.Glass`); since K6 that is stained glass
+  and the beams are amber. They are drawn within 200 blocks of the hall.
+- **Spray where the waterfalls land.** White mist rises and spreads where
+  each of the three waterfalls meets its pool, and a little at its lip.
+- **Banners in the wind.** The banners' cloth sways and ripples in the
+  wind from the west: the block shader moves each corner of a banner
+  block, so the cloth bends block by block. Red and blue cloth both
+  sway (the yard's banners and stalls, K5); cloth laid on stone, as the
+  Great Hall's aisle (K6), lies still.
+
+Measured (K11, seed 7, `-bench 10`, median frame, two runs each, against
+main; the Mac was busy, so single numbers move by about 1 ms; the bench's
+flight looks at the Keep from player 1's start, with the Spire's flock in
+view):
+
+| Players | Hour | main (K3) | K11 | Chunks drawn |
+|---|---|---|---|---|
+| 1 | 12 | 8.3, 5.7 ms | 6.3, 5.8 ms | 1306 → 1305 |
+| 1 | 23 | 8.3, 8.0 ms | 7.9, 5.8 ms | 1306 → 1305 |
+| 18 | 12 | 9.6, 8.2 ms | 8.2, 7.7 ms | 1764 → 1764 |
+| 18 | 23 | 9.8, 8.1 ms | 8.1, 7.9 ms | 1764 → 1764 |
+| 18 | 6:03, the bell tolling | 8.0, 8.3 ms | 7.8, 8.1 ms | 1764 → 1764 |
+
+Within the noise: 76 birds are 152 triangles, and the spray and shafts a
+few hundred more. The join is unchanged (+0 bytes).
+
 ## Build order (one pull request each)
 
 | Part | What | Needs |
@@ -919,7 +993,7 @@ more memory. The plan now keeps each piece's runs only, read once a file.
 | K1 | **Built (#383).** **Format and tools.** `keep.json` v1 reader and checks; `internal/keep` with walls, towers and halls in plain stone; `Rev` and the re-stamp on start; `cmd/keeptool plan`; tests: the same plan gives the same blocks, everything stays in the Heart and under block 511; the cost measured | #368 parts 2 and 4 |
 | K2 | **Built (#419).** **The structure.** `keep.json` v2 (bases, terraces, ledges, ramps, statues); three climbing rings; the Chasm and its mist; the Causeway, the switchbacks and three gatehouses; the guardians; sky bridges; the Rise, the Heartwood, the paved Rim Road; the Heart's hearth in the Hearthyard | K1 |
 | K3 | **Built (#420).** **The shell.** The new blocks, steep roofs and turrets, crenels, lit window slits, buttresses, ivy, the rocky cliff with ember veins, the Heartfire's crown, banners | K2 |
-| K4 | **The far view and the Heartfire.** The Keep as a far piece (the mechanism, the fog curve and the beacon are built in #368 part 6), its triangle budget, the Heartfire's night | K3 |
+| K4 | **Built (#431).** **The far view and the Heartfire.** The Keep as a far piece (the mechanism, the fog curve and the beacon are built in #368 part 6), its triangle budget, the Heartfire's night | K3 |
 | K5 | **Built (#429).** **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |
 | K6 | **Built (#430).** **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
 | K7 | **The caverns.** Upper Caves, Sunken Halls, Underlake, the waterfalls, the Ember Root | K2, #368 part 7 |
@@ -943,6 +1017,42 @@ Each part updates this file (its section says "Built"), design.md, and
 
 ## Decision log
 
+- K4 (#431), engineering's calls with design out (FYI on #369):
+  - The far piece is round, the columns of chunks within the Crag's
+    reach, not a square box: a box's corners would take in the
+    Heartwood and the Rise, whose trees and ground the coarse outline
+    draws badly.
+  - It starts at block 224, not at the Chasm's floor: the cliff under 224
+    is below the land seen from the plots, and starting there keeps the
+    outline under its 30,000 triangles (from 192 it has about 31,000).
+  - The lighter fog is a zone round the Keep in the shader, for its
+    chunks and its outline alike, not a fog of the outline alone: with
+    the outline's own fog the cliff's chunks under it took the air's fog,
+    a seam across the cliff.
+  - The flame is depth tested, the glow in the air over it is not: light
+    in the night air shows over the tower or hill that hides a fire.
+  - The far lights are squares on the outline's cells, not a sprite per
+    window: about 6,000 squares in one mesh, drawn only by night.
+  - The first K4 made the Keep a dark, flat lump by day (coordinator's
+    review): its cells lost the cones' points and made the towers fat,
+    took the look of the stone inside, not the roofs, had a fixed shade
+    and no haze. The towers with cones are now drawn smooth from the
+    plan, with their banners and window slits; the cells take the look of
+    their surface; the faces take the hour's light; and the lighter fog
+    is for the night only. Cells of 2 blocks were tried and rejected:
+    121,000 triangles, four times the budget.
+  - K5 and K6 put the Hearthyard, the ward buildings and the gallery on
+    the Crag: the far mesh grew to 32,002 triangles. It was brought back
+    under 30,000 (29,876) with cuts not seen from the plots, not with a
+    higher budget: closed rooms filled (−400), moss and paving in the
+    stone's look (−550), pointed iron spikes (−348), no underside under a
+    turret's cone of eaves a block wide (−580), and 12 sides on the
+    towers narrower than 16 blocks (−248). Cells needing 60% opaque
+    blocks were tried and rejected: the giants at the gate lost their
+    arms.
+  - By day the air's fog, not the 45% of "The far view" item 2: the Keep
+    takes about 60% of the haze's colour from player 1's plot by day,
+    as K3 did, and stays readable; at night it keeps the lighter fog.
 - Codex tiebreak (2026-12-20): a hybrid build, a generator from
   `keep.json` for the shell plus authored one-chunk pieces — the
   generator gives deterministic re-stamping and agent iteration at castle
