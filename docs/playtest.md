@@ -126,9 +126,10 @@ and grinding feels worth it, with your keeper level and weapon.
   level 9 weapon, a party should calm it in about 2 to 3 minutes, and one
   keeper alone in about 3 (the Ember Censer alone in about 4 to 5). A new
   keeper's blows do a quarter of their harm to it: a level 1 party should
-  not be able to win. Report your time, party size, Keeper Levels and
-  weapon levels, and whether the fight felt too long or too short. Report
-  if any one hit took more than about a third of your health.
+  not win within 10 minutes; even four who break the seedlings and never
+  miss a dodge need about 12 to 13. Report your time, party size, Keeper
+  Levels and weapon levels, and whether the fight felt too long or too
+  short. Report if any one hit took more than about a third of your health.
 
 Weapon skills, part S1 (#371, #381). Report whether the bar and the
 Talents & Abilities tiles are easy to understand.
