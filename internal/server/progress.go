@@ -37,6 +37,13 @@ func (p *player) toldProgress(xp int, f progress.Family) {
 	p.out = append(p.out, proto.Progress{Character: p.char, XP: xp, Family: f})
 }
 
+// xpFrom is what gave a keeper XP and where, for the game's "+XP" (#367
+// part 4).
+type xpFrom struct {
+	what proto.XPFor
+	at   [3]float64
+}
+
 // mayPick says whether a keeper may change their weapon, perks and
 // mastery now: outside a fight (#321, #322 item 5). A fight is a Sparring
 // run, a dungeon run (#324: weapons are fixed inside a dungeon), being
@@ -66,15 +73,15 @@ func (s *Server) pickMastery(p *player, r proto.PickMastery) {
 	p.toldProgress(0, p.char.Hand)
 }
 
-// gained tells a keeper a gain and marks the world to be saved, when the
-// gain changed anything. A keeper level gained adds to their most health
-// (#367 part 1) at once.
-func (s *Server) gained(p *player, g progress.Gains) {
+// gained tells a keeper a gain, with what gave it and where, and marks
+// the world to be saved, when the gain changed anything. A keeper level
+// gained adds to their most health (#367 part 1) at once.
+func (s *Server) gained(p *player, g progress.Gains, from xpFrom) {
 	if !g.Changed() {
 		return
 	}
 	s.dirty = true
-	p.toldProgress(g.XP, p.char.Hand)
+	p.out = append(p.out, proto.Progress{Character: p.char, XP: g.XP, Family: p.char.Hand, For: from.what, At: from.at})
 	if p.char.Level != g.KeeperFrom {
 		s.levelHealth(p)
 	}
@@ -103,12 +110,12 @@ func (s *Server) levelHealth(p *player) {
 }
 
 // sparXP gives every keeper in the Sparring run the XP of a creature
-// defeated: each gets it in full (#322 open question 1), within their
-// daily Sparring cap.
-func (s *Server) sparXP(r *run) {
+// defeated at a place: each gets it in full (#322 open question 1),
+// within their daily Sparring cap.
+func (s *Server) sparXP(r *run, at [3]float64) {
 	t, day := s.tuning(), s.today()
 	for _, p := range r.players {
-		s.gained(p, p.char.SparGain(t, day))
+		s.gained(p, p.char.SparGain(t, day), xpFrom{proto.XPEnemy, at})
 	}
 }
 

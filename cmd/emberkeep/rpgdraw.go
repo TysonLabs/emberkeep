@@ -228,16 +228,23 @@ func (s *scene) drawCharacter(g *game) {
 	// Keeper stats.
 	stats := ui.Rect{X: x, Y: room.Y, W: right, H: rpgSecHead + 64 + rpgSecPad}
 	in := s.section(stats, "KEEPER STATS", "", "")
-	st := keeperStats(t, pt, kit, c, g.inHand())
+	// Power first (#367 part 4): one number that rises with the levels
+	// and the gear.
+	power := fmt.Sprint(powerOf(t, pt, kit, c, g.inHand()))
+	st := append([][2]string{{"Power", power}}, keeperStats(t, pt, kit, c, g.inHand())...)
 	tw := (in.W - float32(len(st)-1)*8) / float32(len(st))
 	for i, v := range st {
 		r := ui.Rect{X: in.X + float32(i)*(tw+8), Y: in.Y, W: tw, H: 64}
-		k.Box(r, ui.PanelRaised, ui.Border, ui.BorderWidth)
-		k.Label(r.X+(r.W-k.Measure(v[0], ui.Small, ui.Plain))/2, r.Y+8, v[0], ui.Small, ui.Plain, ui.TextDim)
-		ink := ui.Text
-		if v[0] == "Health" {
+		edge, ink := ui.Border, ui.Text
+		switch v[0] {
+		case "Power":
+			edge, ink = ui.Gold, ui.Gold
+			k.Tooltip(r, "Power", "How strong you are: your damage times the harm you can take. Levels and gear raise it.")
+		case "Health":
 			ink = ui.Good
 		}
+		k.Box(r, ui.PanelRaised, edge, ui.BorderWidth)
+		k.Label(r.X+(r.W-k.Measure(v[0], ui.Small, ui.Plain))/2, r.Y+8, v[0], ui.Small, ui.Plain, ui.TextDim)
 		k.Label(r.X+(r.W-k.Measure(v[1], ui.Heading, ui.Strong))/2, r.Y+30, v[1], ui.Heading, ui.Strong, ink)
 	}
 	// The weapon in hand.
@@ -333,6 +340,12 @@ var dollRight = [...]gear.Slot{gear.Hands, gear.Charm, gear.Weapon}
 func (s *scene) drawWornGear(g *game, t *gear.Tuning, kit gear.Kit, r ui.Rect) {
 	k := s.hud
 	in := s.section(r, "EQUIPPED GEAR", "", fmt.Sprintf("%d slots", gear.Slots))
+	// The end boss's Ember-Forged piece (#367 part 4): how many wins, at
+	// most, until it is sure. Its card is at the bottom; the tiles make
+	// room for it.
+	hint := ui.Rect{X: in.X, Y: in.Y + in.H - pityHintH, W: in.W, H: pityHintH}
+	s.drawPityHint(t, kit, hint)
+	in.H -= pityHintH + 8
 	figW := min(110, in.W*0.24)
 	tileW := (in.W - figW - 16) / 2
 	tileH := min(84, (in.H-3*8)/4)

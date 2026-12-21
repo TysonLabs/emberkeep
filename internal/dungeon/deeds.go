@@ -18,6 +18,12 @@ type Deeds struct {
 	// Hearth is the tier of the keeper's hearth: 0 as it starts, 1 when
 	// the Spring Ember is in it (#325), which completes Season 1 for them.
 	Hearth int
+	// Day is the day (days since 1 January 1970, in the server's time) of
+	// the keeper's last dungeon clear, and Today the dungeons cleared on
+	// it: each one's first clear of a day gives extra XP (#367 part 4,
+	// progress.Awards.DailyFirstClear).
+	Day   int64
+	Today []string
 }
 
 // MaxHearth is the highest hearth tier: Spring's. The next tier is not
@@ -79,6 +85,18 @@ func (d Deeds) Clear(id string) (Deeds, bool) {
 	return d, ok
 }
 
+// FirstToday gives the deeds with a dungeon cleared on a day, and whether
+// it is that dungeon's first clear of the day. A new day starts the list
+// again.
+func (d Deeds) FirstToday(id string, day int64) (Deeds, bool) {
+	if d.Day != day {
+		d.Day, d.Today = day, nil
+	}
+	l, ok := with(d.Today, id)
+	d.Today = l
+	return d, ok
+}
+
 // Finish gives the deeds with a challenge done, and whether that is new.
 func (d Deeds) Finish(id string) (Deeds, bool) {
 	l, ok := with(d.Done, id)
@@ -87,25 +105,37 @@ func (d Deeds) Finish(id string) (Deeds, bool) {
 }
 
 // recordForm is the form of a record Append writes. Form 2 (#325) adds
-// the hearth's tier; a form 1 record is read with the hearth at 0.
-const recordForm = 2
+// the hearth's tier; a form 1 record is read with the hearth at 0. Form 3
+// (#367 part 4) adds the day and the dungeons cleared on it; an older
+// record is read with none, so its next clear of each is a first.
+const recordForm = 3
+
+// maxDay is the most a record's day may be: far past any real day.
+const maxDay = 1 << 40
 
 // Append adds the deeds as a record, for the saved world and the wire:
 //
 //	the form, how many cleared dungeons, each ID as its length and its
-//	bytes, then the same for the challenges done, then the hearth's tier
+//	bytes, then the same for the challenges done, then the hearth's tier,
+//	then the day and the same for the dungeons cleared on it
 //
 // Numbers are unsigned varints.
 func (d Deeds) Append(dst []byte) []byte {
 	dst = binary.AppendUvarint(dst, recordForm)
-	for _, list := range [2][]string{d.Cleared, d.Done} {
-		dst = binary.AppendUvarint(dst, uint64(len(list)))
-		for _, id := range list {
-			dst = binary.AppendUvarint(dst, uint64(len(id)))
-			dst = append(dst, id...)
-		}
+	dst = appendIDs(appendIDs(dst, d.Cleared), d.Done)
+	dst = binary.AppendUvarint(dst, uint64(d.Hearth))
+	return appendIDs(binary.AppendUvarint(dst, uint64(max(0, d.Day))), d.Today)
+}
+
+// appendIDs adds a list of IDs: how many, then each as its length and its
+// bytes.
+func appendIDs(dst []byte, list []string) []byte {
+	dst = binary.AppendUvarint(dst, uint64(len(list)))
+	for _, id := range list {
+		dst = binary.AppendUvarint(dst, uint64(len(id)))
+		dst = append(dst, id...)
 	}
-	return binary.AppendUvarint(dst, uint64(d.Hearth))
+	return dst
 }
 
 // ErrRecord is wrapped by every error about a record's bytes.
@@ -128,32 +158,49 @@ func ReadDeeds(b []byte) (Deeds, []byte, error) {
 	if !ok || form < 1 || form > recordForm {
 		return d, b, fmt.Errorf("%w: the form is missing or not 1 to %d", ErrRecord, recordForm)
 	}
-	var lists [2][]string
-	for i := range lists {
+	ids := func() ([]string, error) {
 		n, ok := num(MaxDeeds)
 		if !ok {
-			return d, b, fmt.Errorf("%w: a list is missing or too long", ErrRecord)
+			return nil, fmt.Errorf("%w: a list is missing or too long", ErrRecord)
 		}
+		var l []string
 		for range n {
 			size, ok := num(MaxID)
 			if !ok || uint64(len(b)) < size {
-				return d, b, fmt.Errorf("%w: an ID is missing or too long", ErrRecord)
+				return nil, fmt.Errorf("%w: an ID is missing or too long", ErrRecord)
 			}
 			id := string(b[:size])
 			b = b[size:]
-			if l := lists[i]; !IDOK(id) || len(l) > 0 && l[len(l)-1] >= id {
-				return d, b, fmt.Errorf("%w: %q is not an ID, or is out of order", ErrRecord, id)
+			if !IDOK(id) || len(l) > 0 && l[len(l)-1] >= id {
+				return nil, fmt.Errorf("%w: %q is not an ID, or is out of order", ErrRecord, id)
 			}
-			lists[i] = append(lists[i], id)
+			l = append(l, id)
 		}
+		return l, nil
 	}
-	d.Cleared, d.Done = lists[0], lists[1]
+	var err error
+	if d.Cleared, err = ids(); err != nil {
+		return Deeds{}, b, err
+	}
+	if d.Done, err = ids(); err != nil {
+		return Deeds{}, b, err
+	}
 	if form >= 2 {
 		h, ok := num(MaxHearth)
 		if !ok {
 			return d, b, fmt.Errorf("%w: the hearth is missing or above %d", ErrRecord, MaxHearth)
 		}
 		d.Hearth = int(h)
+	}
+	if form >= 3 {
+		day, ok := num(maxDay)
+		if !ok {
+			return d, b, fmt.Errorf("%w: the day is missing or too big", ErrRecord)
+		}
+		d.Day = int64(day)
+		if d.Today, err = ids(); err != nil {
+			return Deeds{}, b, err
+		}
 	}
 	return d, b, nil
 }

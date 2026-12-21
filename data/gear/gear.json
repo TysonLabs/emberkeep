@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "Season 1 gear (#323): seven slots, three qualities, the Spring tier's materials, costs, drop chances and stat ranges. Starting points to tune by playtest. Stats: damage is a percent more harm from the weapon; armour takes harm down to 100/(100+armour); health adds to the keeper's 100; a charm's essence is a percent more ember essence from drops (a draft charm). The starting cloth and the common weapons give nothing, so a new keeper fights as before gear (Sparring is tuned for that); every other piece is a gain. A piece of another family's armour gives off_family of its armour and health. Each gild level adds gild.step of the piece's stats; gild level n costs gild.costs[n] times gild.unit_essence ember essence. Item names other than the weapons' are drafts for HearthKeeper.",
+  "note": "Season 1 gear (#323): seven slots, three qualities, the Spring tier's materials, costs, drop chances and stat ranges. Starting points to tune by playtest. Stats: damage is a percent more harm from the weapon; armour takes harm down to 100/(100+armour); health adds to the keeper's 100; a charm's essence is a percent more ember essence from drops (a draft charm). The starting cloth and the common weapons give nothing, so a new keeper fights as before gear (Sparring is tuned for that); every other piece is a gain. A piece of another family's armour gives off_family of its armour and health. Each gild level adds gild.step of the piece's stats; gild level n costs gild.costs[n] times gild.unit_essence ember essence. Item names other than the weapons' are drafts for HearthKeeper. The end boss gives an ember-forged piece at ember_forged_chance; ember_forged_pity is the most defeats in a row without one (#367 part 4): the next always gives it, and each keeper's count is saved with their gear.",
   "slots": [
     {"id": "weapon", "name": "Weapon", "noun": ""},
     {"id": "head", "name": "Head", "noun": "Hood"},
@@ -50,6 +50,6 @@
     "strong_enemy": {"essence": [3, 5], "material": "bright_sap", "chance": 0.5, "count": [1, 1]},
     "boss": {"essence": [10, 15], "material": "bright_sap", "chance": 1, "count": [1, 2]},
     "chest": {"essence": [3, 6], "piece_chance": 0.3, "uncommon_share": 0.3},
-    "end_boss": {"essence": [15, 20], "fragments": 1, "ember_forged_chance": 0.05, "embers": 1}
+    "end_boss": {"essence": [15, 20], "fragments": 1, "ember_forged_chance": 0.05, "ember_forged_pity": 10, "embers": 1}
   }
 }

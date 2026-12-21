@@ -8,8 +8,9 @@ import (
 )
 
 // Record form. A Kit is saved and sent as these bytes, after the form. A
-// later form reads this one as it reads its own.
-const recordForm = 1
+// later form reads the earlier ones as it reads its own. Form 2 (#367
+// part 4) adds EndBossDry at the end; a form 1 record is read with it 0.
+const recordForm = 2
 
 // maxPieces is the most pieces a record may hold: far more than a pack.
 const maxPieces = 1000
@@ -19,7 +20,7 @@ const maxPieces = 1000
 //	the form, the next id, the essence, fragments and embers, how many
 //	materials, then each: its id's length, its id and its count (sorted
 //	by id); how many pieces, then each (piece below); how many slots,
-//	then the id worn in each, 0 for none
+//	then the id worn in each, 0 for none; then (form 2) EndBossDry
 //
 // A piece is its id, slot, quality, line, damage, armour, health,
 // essence and gild. Numbers are unsigned varints.
@@ -33,7 +34,7 @@ func (k Kit) Append(dst []byte) []byte {
 	for _, id := range k.Worn {
 		dst = u(dst, uint64(id))
 	}
-	return dst
+	return u(dst, uint64(k.EndBossDry))
 }
 
 func appendMaterials(dst []byte, m map[string]int) []byte {
@@ -150,8 +151,9 @@ func (r *reader) pieces(next uint32) []Piece {
 // slot, a short record and bytes after it are refused.
 func ReadRecord(b []byte, t *Tuning) (Kit, error) {
 	r := &reader{b: b}
-	if form := r.num(1 << 20); r.failed == nil && form != recordForm {
-		return Kit{}, fmt.Errorf("%w: it is form %d, and this reads form %d", ErrRecord, form, recordForm)
+	form := r.num(1 << 20)
+	if r.failed == nil && (form < 1 || form > recordForm) {
+		return Kit{}, fmt.Errorf("%w: it is form %d, and this reads forms 1 to %d", ErrRecord, form, recordForm)
 	}
 	var k Kit
 	k.Next = uint32(r.num(1 << 31))
@@ -174,6 +176,9 @@ func ReadRecord(b []byte, t *Tuning) (Kit, error) {
 			r.fail("slot %s wears piece %d, a %s piece", slotIDs[s], id, slotIDs[p.Slot])
 		}
 		k.Worn[s] = id
+	}
+	if form >= 2 {
+		k.EndBossDry = int(r.num(maxCount))
 	}
 	if r.failed == nil && len(r.b) != 0 {
 		r.fail("it has %d bytes after its end", len(r.b))

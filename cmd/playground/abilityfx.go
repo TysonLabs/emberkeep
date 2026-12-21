@@ -37,6 +37,7 @@ var abilityShows = []abilityShow{
 	{"ring-of-embers", "ring_of_embers", "Ring of Embers: a sky-blue rune circle in front of the character, with sky motes that rise, for its whole life"},
 	{"weak-glow", "weak_glow", "the Nature Elemental's weak glow, shown on the dummy: a gold rune circle, gold light rising round it and its core shining"},
 	{"double-spark", "double_spark", "the ×2 spark of a blow in the weak glow, shown on the dummy: a gold star burst, twice a playing"},
+	{"level-up", "level_up", "a level gained, on the character: a flash of gold light, a gold ring at the feet and gold motes rising round them"},
 }
 
 func init() {
@@ -62,6 +63,7 @@ const (
 	drawFull    = 0.4  // the draw is full
 	drawGlint   = 0.35 // and glints this long
 	sparkTime   = 0.35 // a ×2 spark shows this long
+	levelUpTime = 1.4  // a level-up burst lasts this long, as levelBurstTime in the game
 )
 
 // sparkAt are the moments of a playing each ×2 spark bursts.
@@ -79,6 +81,8 @@ func abilityLoop(ability string) float64 {
 		return 3
 	case "double_spark", "bow_draw":
 		return 2
+	case "level_up":
+		return 2.5
 	}
 	return 1.5
 }
@@ -170,6 +174,10 @@ func abilityStage(ability string, t float64, n int) ([]stagedRun, shotShown) {
 			}
 		}
 		return out, shotShown{}
+	case "level_up":
+		if t < levelUpTime {
+			return []stagedRun{{id: n, at: impact.Anchor{At: [3]float64{0, 0, 0}, Radius: 1, Age: t, Life: levelUpTime}}}, shotShown{}
+		}
 	case "bow_draw":
 		if t >= drawFull && t < drawFull+drawGlint {
 			return []stagedRun{{id: n, at: impact.Anchor{At: nockAt, Tip: nockAt, Hand: nockAt, Sockets: true}}}, shotShown{}
@@ -216,6 +224,7 @@ func drawArrow(s shotShown) {
 var sheetAt = map[string]float64{
 	"arrow": 0.36, "bow_draw": 0.5, "rain_of_arrows": 1.0, "fire_bolt": 0.36, "burning_ground": 1.2,
 	"ember_wave": 0.5, "ring_of_embers": 1.4, "weak_glow": 1.5, "double_spark": 0.5,
+	"level_up": 0.35,
 }
 
 // vfxSheetShots gives -vfx-sheet's pictures: each ability effect at its

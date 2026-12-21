@@ -361,6 +361,10 @@ func showMenu(g *game, what string) {
 		g.slice = 4
 		return
 	}
+	if what == "levelup" {
+		showLevelUp(g)
+		return
+	}
 	if pane, ok := rpgPictures[what]; ok {
 		// Character, Weapons, Inventory or Talents & Abilities (#337) with
 		// the sample keeper and kit.

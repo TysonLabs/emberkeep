@@ -749,7 +749,7 @@ of.
 | `-effects` | off | Show a hit as the game does. In the window, as E does. In a sheet, with `-at` |
 | `-ground NAME` | `grass` | With `-effects`, `-telegraph` or `-telegraphs`: the ground block: grass, dirt, stone, sand, planks or brick. `-telegraphs` uses sand when it is not given |
 | `-material NAME` | none | The ground, as `-ground`, by the design's names: sand, grass, stone, dirt, brick or planks. `snow` is refused (no block yet). With `-ground`, both must agree. See "Reviewing effects" |
-| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`, `regrow`, `build-break` or `build-place`, or an ability effect of `abilities.json`: `arrow`, `bow-draw`, `rain-of-arrows`, `fire-bolt`, `burning-ground`, `ember-wave`, `ring-of-embers`, `weak-glow` or `double-spark`. Not with `-motion`. See "Reviewing effects" |
+| `-vfx NAME` | none | Show an effect with the movement that makes it: `swing`, `slam`, `dodge`, `lunge`, `sproutling-land`, `defeat`, `regrow`, `build-break` or `build-place`, or an ability effect of `abilities.json`: `arrow`, `bow-draw`, `rain-of-arrows`, `fire-bolt`, `burning-ground`, `ember-wave`, `ring-of-embers`, `weak-glow`, `double-spark` or `level-up`. Not with `-motion`. See "Reviewing effects" |
 | `-vfx-sheet FILE` | none | Save a review sheet of every ability effect of `abilities.json`, each in third and then first person at its clearest moment, to this PNG file and exit. Goes with `-quality`, `-reduced`, `-material` and `-data`. See "Reviewing effects" |
 | `-carved N` | 0 | Make the floor blocks of the ground, carved by N hits of the movement before it starts (0 to 20) and by the hit itself. See "Carved ground" |
 | `-carve-depth` | off | With `-carved`: colour each carved column by its depth, yellow one layer, red two |
@@ -864,8 +864,9 @@ window.
     round the dummy, for its whole life), `fire-bolt` (to the dummy),
     `ember-wave` (through the dummy to its range), `ring-of-embers` (in
     front of the character), `weak-glow` (the Nature Elemental's glow,
-    shown on the dummy) and `double-spark` (its ×2 spark, twice a
-    playing). The character stands. With `-data`, a change to
+    shown on the dummy), `double-spark` (its ×2 spark, twice a
+    playing) and `level-up` (#367 part 4: the gold burst round the
+    character when a level is gained). The character stands. With `-data`, a change to
     `abilities.json` plays at once. `-cam`, `-quality`, `-reduced`,
     `-at` (ms of a playing), `-snap` and `-frames-out` with `-slow` all
     work with them (`cmd/playground/abilityfx.go`).

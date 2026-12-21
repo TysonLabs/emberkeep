@@ -51,6 +51,16 @@ type Kit struct {
 	Embers int
 	// Next is the ID the next piece gets.
 	Next uint32
+	// EndBossDry is how many end-boss defeats in a row gave no
+	// ember-forged piece (#367 part 4): at EndBossDrop.EmberForgedPity
+	// the next one gives it.
+	EndBossDry int
+}
+
+// PityLeft gives how many more end-boss defeats, at most, until an
+// ember-forged piece is sure: 1 when the next one is.
+func (t *Tuning) PityLeft(k Kit) int {
+	return max(1, t.Loot.EndBoss.EmberForgedPity+1-k.EndBossDry)
 }
 
 // clone gives a copy of k that may be changed.
@@ -74,7 +84,7 @@ func (k Kit) Equal(o Kit) bool {
 		}
 	}
 	return slices.Equal(k.Pieces, o.Pieces) && k.Worn == o.Worn && k.Essence == o.Essence &&
-		k.Fragments == o.Fragments && k.Embers == o.Embers && k.Next == o.Next
+		k.Fragments == o.Fragments && k.Embers == o.Embers && k.Next == o.Next && k.EndBossDry == o.EndBossDry
 }
 
 // Piece gives the piece with an id, and false when the keeper has none.
@@ -217,7 +227,50 @@ func Harm(harm int, damage float64) int {
 	if harm <= 0 {
 		return harm
 	}
-	return max(1, int(math.Round(float64(harm)*(1+damage/100))))
+	return max(1, int(math.Round(float64(harm)*DamageTimes(damage))))
+}
+
+// DamageTimes gives how many times its harm a blow does for the worn
+// weapon's damage percent.
+func DamageTimes(damage float64) float64 { return 1 + damage/100 }
+
+// Might is what a keeper's levels and worn gear make of them (#367 part
+// 4), worked out here once for the server (Server.fit) and the game's
+// Character screen, so the two cannot differ.
+type Might struct {
+	// Harm is how many times a fresh keeper's harm their blows with the
+	// weapon in hand do: the weapon's damage times the levels' harm, as
+	// Server.strike applies them (combat.Stronger, combat.Levelled).
+	Harm float64
+	// Health is the keeper's most health: progress.BaseHealth, and what
+	// the keeper level and the gear add.
+	Health int
+	// Armour takes the harm of each hit down (Taken).
+	Armour float64
+	// Essence is the percent more ember essence from drops.
+	Essence float64
+}
+
+// Might gives what a keeper with progress c, kit k and a weapon of hand
+// in their hands has, by the levels' rules pt.
+func (t *Tuning) Might(k Kit, c progress.Character, hand progress.Family, pt *progress.Tuning) Might {
+	st := t.Stats(k, hand)
+	return Might{
+		Harm:    DamageTimes(st.Damage) * pt.Harm(c, hand),
+		Health:  progress.BaseHealth + pt.Health(c.Level) + int(st.Health+0.5),
+		Armour:  st.Armour,
+		Essence: st.Essence,
+	}
+}
+
+// Power is one number for how strong a keeper is (#367 part 4), for the
+// Character screen: how much harm they do times how much harm they can
+// take. A fresh keeper with no gear has 100. More harm, more health and
+// more armour each raise it as much as they help in a fight: double the
+// harm and it doubles.
+func (m Might) Power() int {
+	lasts := float64(m.Health) * (100 + max(0, m.Armour)) / 100
+	return int(math.Round(m.Harm * lasts))
 }
 
 // Taken gives the harm a keeper with armour takes from a hit of harm:

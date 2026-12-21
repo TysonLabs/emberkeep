@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.8.7, protocol 15
+emberkeep-server 0.8.7, protocol 16
 made a new world with seed 2917884501: 12 places (3.4s)
 listening on [::]:27400
 players on this network join at 192.168.1.20:27400
@@ -51,8 +51,11 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 15. It adds `Level` on `Thing` (#367): each enemy's
-level, shown by its health bar. Protocol 14 made the world 512 blocks (256 m) tall, with the
+version is protocol 16. It adds `For` and `At` on `Progress` (#367 part
+4): what gave the XP and where, so "+XP" rises from it; the gear record
+form 2 (the end boss's Ember-Forged count) in `Gear`; and the deeds record
+form 3 (the day's dungeon clears) in `Deeds`. Protocol 15 added `Level` on
+`Thing` (#367): each enemy's level, shown by its health bar. Protocol 14 made the world 512 blocks (256 m) tall, with the
 land lifted onto deep rock (#368), so a game and a server that disagree on
 the world's height cannot play together. Protocol 13 added `Weak` on `Hurt` (#340): a blow in the end
 boss's glow did double harm. It adds `Draw` on `Strike` (#341): how long,

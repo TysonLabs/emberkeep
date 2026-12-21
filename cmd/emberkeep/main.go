@@ -451,6 +451,11 @@ type game struct {
 	drawnMS int
 	// levels is the +XP ticks and level-up banners (levels.go, #322).
 	levels levels
+	// The level-up moment (#367 part 4, grind.go): the bursts of gold
+	// light showing, how many have started, and the last sound cue.
+	bursts  []burst
+	burstN  int
+	lastCue soundCue
 	// gear is the keeper's gear as the server last told it, the answer
 	// to the last gear request, and the loot toasts (gear.go, #323).
 	gear gearTold
@@ -981,6 +986,11 @@ func (g *game) animate(dt float64) {
 	g.ageThings(dt)
 	g.vitals.pass(dt)
 	g.levels.pass(dt)
+	g.passBursts(dt)
+	if t := progress.Built(); g.levels.seen {
+		share, _ := levelShare(g.progress.Character.Level, g.progress.Character.XP, t.KeeperXP)
+		g.levels.fill.pass(dt, g.progress.Character.Level, share, g.settings.ReducedMotion)
+	}
 	g.gear.pass(dt)
 	if !g.busy() && g.atHearth() {
 		g.meet(codex.EnterPlace, "hearth") // walking up to it is enough
@@ -2031,7 +2041,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		glow.Shine(g.glows.Shown())
 		sc.arms = g.viewmodel(seen)
 		who := g.figure()
-		sc.volley = g.volleyNow(append(gardenRuns(sc.garden), g.drawRuns(sc.arms, who)...))
+		sc.volley = g.volleyNow(append(append(gardenRuns(sc.garden), g.drawRuns(sc.arms, who)...), g.burstRuns()...))
 		g.followTrails(float64(rl.GetFrameTime()), sc.arms, who)
 		sc.trails, sc.armsTrail = g.trails(sc.arms != nil || who == nil), nil
 		if sc.arms != nil {
@@ -2111,8 +2121,10 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				sc.drawSaid(g.said)
 			}
 			if !g.menu.open {
-				sc.drawLevels(g.levels, g.settings.ReducedMotion) // #322
-				sc.drawToasts(g.gear, g.settings.ReducedMotion)   // #323
+				sc.drawBurstEdge(g)                                        // #367 part 4
+				sc.drawXPFloats(g.levels, &seen, g.settings.ReducedMotion) // #367 part 4
+				sc.drawLevels(g.levels, g.settings.ReducedMotion)          // #322
+				sc.drawToasts(g.gear, g.settings.ReducedMotion)            // #323
 				sc.drawSparOver(g, &seen)
 				if g.sparUI.open() {
 					sc.sparLayer.faded(g.sparShown(), func() { sc.drawSparModal(g) })

@@ -270,8 +270,8 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.PickMastery:
 		return u(u(append(dst, tPickMastery), zig(int(m.Family))), zig(m.Choice)), nil
 	case proto.Progress:
-		dst = u(u(append(dst, tProgress), zig(m.XP)), zig(int(m.Family)))
-		return m.Character.Append(dst), nil
+		dst = u(u(u(append(dst, tProgress), zig(m.XP)), zig(int(m.Family))), zig(int(m.For)))
+		return m.Character.Append(reals(dst, m.At[0], m.At[1], m.At[2])), nil
 	case proto.Chip:
 		return reals(append(dst, tChip), m.From[0], m.From[1], m.From[2], m.Dir[0], m.Dir[1], m.Dir[2], m.Reach, m.Radius), nil
 	case proto.Moved:
@@ -664,7 +664,8 @@ func Parse(b []byte) (any, error) {
 	case tPickMastery:
 		m = proto.PickMastery{Family: progress.Family(r.int()), Choice: r.int()}
 	case tProgress:
-		e := proto.Progress{XP: r.int(), Family: progress.Family(r.int())}
+		e := proto.Progress{XP: r.int(), Family: progress.Family(r.int()), For: proto.XPFor(r.int())}
+		e.At = [3]float64{r.real(), r.real(), r.real()}
 		c, err := progress.ReadRecord(r.rest())
 		if err != nil {
 			return nil, fmt.Errorf("%w: %v", ErrMessage, err)

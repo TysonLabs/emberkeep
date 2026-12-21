@@ -448,12 +448,58 @@ func TestTheHearthIsKeptAndAnOldRecordReads(t *testing.T) {
 	}
 	// A hearth above the highest tier, and a form from later, are refused.
 	bad := Deeds{}.Append(nil)
-	bad[len(bad)-1] = MaxHearth + 1
+	bad[len(bad)-3] = MaxHearth + 1 // before the day and its empty list
 	if _, _, err := ReadDeeds(bad); !errors.Is(err, ErrRecord) {
 		t.Errorf("a hearth too high: %v", err)
 	}
 	if _, _, err := ReadDeeds([]byte{recordForm + 1, 0, 0, 0}); !errors.Is(err, ErrRecord) {
 		t.Errorf("a later form: %v", err)
+	}
+}
+
+// Each dungeon's first clear of a day is one (#367 part 4): a second
+// clear that day is not, a new day starts again, and the day's clears are
+// kept in the record; an older record reads with none.
+func TestFirstClearOfTheDay(t *testing.T) {
+	var d Deeds
+	d, first := d.FirstToday("cellar", 100)
+	if !first {
+		t.Fatal("the first clear was not a first")
+	}
+	if d, first = d.FirstToday("cellar", 100); first {
+		t.Error("a second clear the same day was a first")
+	}
+	if d, first = d.FirstToday("glasshouse", 100); !first {
+		t.Error("another dungeon's first clear was not a first")
+	}
+	back, rest, err := ReadDeeds(d.Append(nil))
+	if err != nil || len(rest) != 0 || back.Day != 100 || !slices.Equal(back.Today, []string{"cellar", "glasshouse"}) {
+		t.Fatalf("read back %+v: %v", back, err)
+	}
+	if _, first = back.FirstToday("cellar", 100); first {
+		t.Error("a clear kept in the record was a first again")
+	}
+	next, first := back.FirstToday("cellar", 101)
+	if !first || next.Day != 101 || !slices.Equal(next.Today, []string{"cellar"}) {
+		t.Errorf("the next day: %+v, first %v", next, first)
+	}
+	// A form 2 record: no day, no clears today.
+	old := []byte{2, 1, 4, 'c', 'a', 'v', 'e', 0, 1, 7}
+	back, rest, err = ReadDeeds(old)
+	if err != nil || back.Day != 0 || len(back.Today) != 0 || back.Hearth != 1 || !bytes.Equal(rest, []byte{7}) {
+		t.Errorf("a form 2 record: %+v rest %v: %v", back, rest, err)
+	}
+	if _, first = back.FirstToday("cave", 100); !first {
+		t.Error("an old record's next clear was not a first")
+	}
+	// A day too far, and a list of the day out of order, are refused.
+	bad := Deeds{Day: maxDay + 1}.Append(nil)
+	if _, _, err := ReadDeeds(bad); !errors.Is(err, ErrRecord) {
+		t.Errorf("a day too far: %v", err)
+	}
+	bad = Deeds{Day: 1, Today: []string{"b", "a"}}.Append(nil)
+	if _, _, err := ReadDeeds(bad); !errors.Is(err, ErrRecord) {
+		t.Errorf("out of order: %v", err)
 	}
 }
 

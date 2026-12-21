@@ -85,7 +85,7 @@ func TestAKeeperLevelGivesHealth(t *testing.T) {
 	ann.hear()
 	p := s.at(ann.who)
 	p.health = 40 // whatever it was, outside a run a level makes them whole
-	s.gained(p, p.char.Gain(s.tuning(), s.tuning().KeeperXP[0]))
+	s.gained(p, p.char.Gain(s.tuning(), s.tuning().KeeperXP[0]), xpFrom{})
 	if p.char.Level != 2 || p.most() != playerMost+per || p.health != p.most() {
 		t.Fatalf("level %d: health %d / %d, want %d / %d", p.char.Level, p.health, p.most(), playerMost+per, playerMost+per)
 	}
@@ -118,7 +118,7 @@ func TestAKeeperLevelInARunAddsTheHealth(t *testing.T) {
 	s.Events(bob)
 	p := s.at(ann)
 	p.health = 30
-	s.gained(p, p.char.Gain(s.tuning(), s.tuning().KeeperXP[0]))
+	s.gained(p, p.char.Gain(s.tuning(), s.tuning().KeeperXP[0]), xpFrom{})
 	if p.most() != playerMost+per || p.health != 30+per {
 		t.Fatalf("in a run: health %d / %d, want %d / %d", p.health, p.most(), 30+per, playerMost+per)
 	}
@@ -128,13 +128,13 @@ func TestAKeeperLevelInARunAddsTheHealth(t *testing.T) {
 	// A keeper who is down stays down: the level waits for them to get up.
 	q := s.at(bob)
 	q.down, q.health = true, 0
-	s.gained(q, q.char.Gain(s.tuning(), s.tuning().KeeperXP[0]))
+	s.gained(q, q.char.Gain(s.tuning(), s.tuning().KeeperXP[0]), xpFrom{})
 	if q.health != 0 || q.most() != playerMost+per {
 		t.Errorf("a downed keeper: health %d / %d", q.health, q.most())
 	}
 	// A gain with no keeper level gives no health.
 	most := p.most()
-	s.gained(p, p.char.Gain(s.tuning(), 1))
+	s.gained(p, p.char.Gain(s.tuning(), 1), xpFrom{})
 	if p.most() != most {
 		t.Errorf("a gain without a keeper level changed the most health: %d, was %d", p.most(), most)
 	}
