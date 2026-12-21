@@ -69,9 +69,17 @@ func TestTheKeysMoveThroughTheCodex(t *testing.T) {
 	if v.tile != 5 {
 		t.Errorf("Down then Right went to tile %d, want 5", v.tile)
 	}
+	g.press(menuKeys{down: true}) // the third row: the lights (#400)
+	if v.tile != 9 {
+		t.Errorf("Down to the last row went to tile %d, want 9", v.tile)
+	}
 	g.press(menuKeys{down: true}) // no row below: stays
-	if v.tile != 5 {
+	if v.tile != 9 {
 		t.Errorf("Down past the last row went to %d", v.tile)
+	}
+	g.press(menuKeys{up: true})
+	if v.tile != 5 {
+		t.Errorf("Up from the last row went to %d, want 5", v.tile)
 	}
 	g.press(menuKeys{space: true}) // Space opens, like Enter
 	if v.entry == nil || v.entry.ID != "block_sand" {

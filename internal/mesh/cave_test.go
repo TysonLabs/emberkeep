@@ -302,3 +302,21 @@ func TestLampsNearGiveTheLightOfACell(t *testing.T) {
 		t.Errorf("beside a torch %v, 6 off %v, in the ground %v", near, far, l.At(101, 10, 100))
 	}
 }
+
+// Water beside a torch still shows its face there (#400): the torch hides
+// almost none of it.
+func TestWaterShowsItsFaceBesideATorch(t *testing.T) {
+	w := ground(t, world.Stone, 10)
+	w.Set(100, 11, 100, world.Water) // 100 is 4 into chunk 3
+	w.Set(101, 11, 100, world.Torch)
+	m := BuildLit(w, 3, 0, 3).Water
+	found := false
+	for i := 0; i < m.VertexCount(); i++ {
+		if m.Positions[3*i] == 5 && m.Normals[3*i] == 1 {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("the water's face towards the torch is not drawn")
+	}
+}
