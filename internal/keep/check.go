@@ -73,19 +73,28 @@ func (p *Plan) checkV2(bad badFunc, size sizeFunc, position positionFunc, height
 	for i, m := range p.Ramps {
 		at := fmt.Sprintf("ramps[%d]", i)
 		named(at, m.Name)
+		inRange := true
 		for _, e := range []struct {
 			name string
 			v    [3]int
 		}{{"from", m.From}, {"to", m.To}} {
 			position(at+"."+e.name, [2]int{e.v[0], e.v[2]})
 			height(at, e.name+" y", e.v[1])
+			if e.v[0] < -limit || e.v[0] > limit || e.v[1] < -limit || e.v[1] > limit || e.v[2] < -limit || e.v[2] > limit {
+				inRange = false
+			}
 		}
-		dx, dy, dz := m.To[0]-m.From[0], m.To[1]-m.From[1], m.To[2]-m.From[2]
-		if dx == 0 && dz == 0 {
+		if m.To[0] == m.From[0] && m.To[2] == m.From[2] {
 			bad(at, "from and to are the same column")
 		}
-		if dy*dy > dx*dx+dz*dz {
-			bad(at, "it climbs %d blocks in %d: steeper than a block up for each block along", abs(dy), isqrt(int64(dx*dx+dz*dz)))
+		// Do no arithmetic on an end until its coordinates have been capped:
+		// subtracting or squaring arbitrary JSON integers can overflow, and a
+		// resulting value near MaxInt makes isqrt's doubling loop overflow.
+		if inRange {
+			dx, dy, dz := m.To[0]-m.From[0], m.To[1]-m.From[1], m.To[2]-m.From[2]
+			if dy*dy > dx*dx+dz*dz {
+				bad(at, "it climbs %d blocks in %d: steeper than a block up for each block along", abs(dy), isqrt(int64(dx*dx+dz*dz)))
+			}
 		}
 		size(at, "width", m.Width, 3)
 		size(at, "parapet", m.Parapet, 0)
@@ -178,19 +187,24 @@ func (p *Plan) checkFooting(bad badFunc) {
 }
 
 // support is the height of the stone of the Keep's ground under the
-// doubled point x2, z2: a ledge's floor (the last one listed that holds
-// it), else the highest terrace that holds it, else the Crag's top, else
-// the Chasm's floor. ok is false past all of them.
+// doubled point x2, z2: the highest terrace that holds it, else the lowest
+// floor cut by any ledge that holds it, else the Crag's top, else the
+// Chasm's floor. ok is false past all of them. Terraces are stamped after
+// ledges and restore stone over them; overlapping ledges only cut more
+// stone, so the lowest cut remains their floor.
 func (p *Plan) support(x2, z2 int) (y int, ok bool) {
-	for i := len(p.Ledges) - 1; i >= 0; i-- {
-		if f, in := p.Ledges[i].floorAt(x2, z2); in {
-			return f, true
-		}
-	}
 	found := false
 	for _, t := range p.Terraces {
 		if inPolygon(t.Points, x2, z2) && (!found || t.Top > y) {
 			y, found = t.Top, true
+		}
+	}
+	if found {
+		return y, true
+	}
+	for _, l := range p.Ledges {
+		if f, in := l.floorAt(x2, z2); in && (!found || f < y) {
+			y, found = f, true
 		}
 	}
 	switch {

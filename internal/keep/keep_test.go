@@ -5,8 +5,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -417,5 +419,80 @@ func TestAVersionOnePlanReads(t *testing.T) {
 	}
 	if p.Chasm != nil || len(p.Ramps) != 0 || p.Walls[0].Base != 0 || p.Towers[0].Base != 0 {
 		t.Errorf("the version 1 plan read as %+v", p)
+	}
+}
+
+func TestFootingUsesTheGroundThatIsActuallyStamped(t *testing.T) {
+	plan := func(base int, terraces []Terrace, ledges []Ledge) []byte {
+		t.Helper()
+		b, err := json.Marshal(Plan{
+			Version:  2,
+			Crag:     Crag{Radius: 30},
+			Ledges:   ledges,
+			Terraces: terraces,
+			Walls: []Wall{{
+				Name: "wall", Points: [][2]int{{9, 9}, {11, 11}}, Open: true,
+				Base: base, Height: 3, Thickness: 1,
+			}},
+			Towers: []Tower{},
+			Halls:  []Hall{},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	ledge := func(name string, floor int) Ledge {
+		return Ledge{Name: name, Inner: 5, Outer: 15, From: [2]int{1, 0}, To: [2]int{0, 1}, Y: [2]int{floor, floor}}
+	}
+
+	t.Run("overlapping ledges keep the lowest cut", func(t *testing.T) {
+		_, err := Read("keep.json", plan(-5, nil, []Ledge{ledge("lower", -10), ledge("higher", -5)}))
+		if err == nil || !strings.Contains(err.Error(), "stands at -5") || !strings.Contains(err.Error(), "at -10") {
+			t.Fatalf("got %v, want the floating wall refused over the floor at -10", err)
+		}
+	})
+
+	t.Run("a terrace restores stone over a ledge", func(t *testing.T) {
+		terrace := Terrace{Name: "court", Points: [][2]int{{5, 5}, {15, 5}, {15, 15}, {5, 15}}, Top: 5}
+		if _, err := Read("keep.json", plan(5, []Terrace{terrace}, []Ledge{ledge("cut", -10)})); err != nil {
+			t.Fatalf("a wall on the stamped terrace was refused: %v", err)
+		}
+	})
+}
+
+func TestHugeRampCoordinatesAreRefusedWithoutHanging(t *testing.T) {
+	if strconv.IntSize < 64 {
+		t.Skip("the overflowing slope calculation needs 64-bit ints")
+	}
+	hugeX, hugeY := int64(3_000_000_000), int64(3_037_000_499)
+	b, err := json.Marshal(Plan{
+		Version: 2,
+		Crag:    Crag{Radius: 30},
+		Walls: []Wall{{
+			Name: "wall", Points: [][2]int{{-5, -5}, {5, -5}, {0, 5}},
+			Height: 3, Thickness: 1,
+		}},
+		Towers: []Tower{},
+		Halls:  []Hall{},
+		Ramps: []Ramp{{
+			Name: "huge", From: [3]int{0, 0, 0}, To: [3]int{int(hugeX), int(hugeY), 0}, Width: 3,
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() {
+		_, err := Read("keep.json", b)
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err == nil || !strings.Contains(err.Error(), "ramps[0].to") {
+			t.Fatalf("got %v, want an error naming ramps[0].to", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Read hung while checking out-of-range ramp coordinates")
 	}
 }
