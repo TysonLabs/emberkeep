@@ -126,16 +126,29 @@ func (s *Server) meet(p *player) {
 			if o.fighting {
 				p.out = append(p.out, proto.Stanced{Who: o.number, Fighting: true})
 			}
+			s.tellStates(p, o)
 			o.out = append(o.out, p.shown())
 			if p.fighting {
 				o.out = append(o.out, proto.Stanced{Who: p.number, Fighting: true})
 			}
+			s.tellStates(o, p)
 		}
 	}
 	for _, t := range s.things {
 		if t.in == p.in && !t.hidden {
 			p.out = append(p.out, t.said())
 		}
+	}
+}
+
+// tellStates gives dst the timed combat states src has now. Their original
+// events may have happened before dst entered this world.
+func (s *Server) tellStates(dst, src *player) {
+	if src.guard != nil && s.now < src.guardUntil {
+		dst.out = append(dst.out, proto.Guarded{Who: src.number, From: src.guardFrom, Until: src.guardUntil})
+	}
+	if src.ward > 0 && s.now < src.wardUntil {
+		dst.out = append(dst.out, proto.Warded{Who: src.number, Left: src.ward, Until: src.wardUntil})
 	}
 }
 

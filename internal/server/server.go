@@ -122,12 +122,13 @@ type player struct {
 	revive float64
 	helped bool
 	wind   bool
-	// A raised shield and a ward (#371 S3, states.go): the guard up until
-	// guardUntil, and ward harm the ward still takes until wardUntil.
+	// A raised shield and a ward (#371 S3, states.go): the guard up from
+	// guardFrom until guardUntil, and ward harm the ward still takes from
+	// wardFrom until wardUntil.
 	guard                 *combat.Guard
 	guardFrom, guardUntil float64
 	ward                  int
-	wardUntil             float64
+	wardFrom, wardUntil   float64
 
 	// party is their party (party.go, #326), or nil for none.
 	party *party

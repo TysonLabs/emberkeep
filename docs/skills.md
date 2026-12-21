@@ -226,7 +226,8 @@ played:
 - `taunt_s` on an around skill (Shield Bang): each creature the hit
   reaches and does not beat picks the user as its target for that long,
   whoever is nearer; the end boss aims its attacks at them too
-  (`bossAim`). It ends early if the user goes down or leaves the run.
+  (`bossAim`). It ends when the user goes down or leaves the run, and
+  does not come back if they get up before its time.
 - `knock_blocks` on an around skill (Fire Ring) or a melee blow pushes
   each creature the hit reaches and does not beat that far away from the
   user (`Server.knock`; the end boss and rooted creatures stand). Mighty
@@ -243,7 +244,10 @@ played:
   every friend inside (the user too) who is not down gets a ward that
   takes the next `absorb` harm within `seconds`, after their armour and
   raised shield. A new ward keeps the larger of what is left and its
-  own absorb, with its own time. Going down ends it. The server tells
+  own absorb, with its own time; a hit from before it was given is not
+  taken. Going down, leaving a run or starting a new one ends it, and a
+  raised shield too. A keeper who arrives in the world is told of the
+  shields and wards still up. The server tells
   every game `Warded{Who, By, Left, Until}` (protocol 18) as it is given
   and each time it takes harm (`Left` 0: used up); a hit it takes whole
   sends no `PlayerHurt`. The games draw a small sky-blue circle at the

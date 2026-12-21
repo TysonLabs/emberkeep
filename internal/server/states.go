@@ -38,7 +38,7 @@ func (s *Server) lower(p *player) {
 // it still held.
 func (s *Server) unward(p *player) {
 	held := p.ward > 0 && s.now < p.wardUntil
-	p.ward, p.wardUntil = 0, 0
+	p.ward, p.wardFrom, p.wardUntil = 0, 0, 0
 	if held {
 		s.tellIn(p.in, nil, proto.Warded{Who: p.number, Until: s.now})
 	}
@@ -71,7 +71,7 @@ func (s *Server) guarded(p *player, by *thing, harm int, at float64) int {
 // takes what it can, and tells everyone in their world what is left of
 // the ward.
 func (s *Server) warded(p *player, harm int, at float64) int {
-	if p.ward <= 0 || harm <= 0 || at >= p.wardUntil {
+	if p.ward <= 0 || harm <= 0 || at < p.wardFrom || at >= p.wardUntil {
 		return harm
 	}
 	took := min(p.ward, harm)
@@ -85,10 +85,12 @@ func (s *Server) warded(p *player, harm int, at float64) int {
 // new ward's.
 func (s *Server) giveWard(p, by *player, w *combat.Ward, at float64) {
 	left := w.Absorb
-	if s.now < p.wardUntil {
+	from := at
+	if at >= p.wardFrom && at < p.wardUntil {
 		left = max(left, p.ward)
+		from = p.wardFrom // the existing protection continues without a gap
 	}
-	p.ward, p.wardUntil = left, at+w.Seconds
+	p.ward, p.wardFrom, p.wardUntil = left, from, at+w.Seconds
 	s.tellIn(p.in, nil, proto.Warded{Who: p.number, By: by.number, Left: p.ward, Until: p.wardUntil})
 }
 
@@ -98,6 +100,16 @@ func (s *Server) giveWard(p, by *player, w *combat.Ward, at float64) {
 func (s *Server) taunt(p *player, t *thing, until float64) {
 	if b := t.brain; b != nil {
 		b.taunt, b.tauntUntil, b.target = p, until, p
+	}
+}
+
+// untaunt ends every Shield Bang taunt owned by a keeper who went down or
+// left the run. In particular, it must not resume after a quick revive.
+func (s *Server) untaunt(p *player) {
+	for _, t := range s.things {
+		if b := t.brain; b != nil && b.taunt == p {
+			b.taunt, b.tauntUntil = nil, 0
+		}
 	}
 }
 

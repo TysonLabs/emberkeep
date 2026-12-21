@@ -236,6 +236,9 @@ func (s *Server) startDungeon(d *dungeon.Dungeon, party []*player, old *run) {
 			old.players = slices.DeleteFunc(old.players, func(o *player) bool { return o == p })
 		}
 		r.delve.hauls[p] = &haul{}
+		s.dropBlows(p)
+		s.unward(p)
+		s.untaunt(p)
 		s.move(p, proto.Dungeon, r.in, r.delve.w, start, yaw)
 		if p.weapon().Kind == progress.FireStaff {
 			r.delve.fire = true
@@ -270,6 +273,8 @@ func (s *Server) quitDungeon(p *player) {
 	delete(r.delve.hauls, p)
 	delete(r.delve.near, p)
 	s.dropBlows(p)
+	s.unward(p)
+	s.untaunt(p)
 	s.dropOwn(p)
 	p.resetVitals()
 	if p.here {

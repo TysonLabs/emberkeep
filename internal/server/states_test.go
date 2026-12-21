@@ -122,6 +122,21 @@ func TestShieldBangTaunts(t *testing.T) {
 	}
 }
 
+// Going down ends a Shield Bang's taunt, rather than merely hiding it
+// while the keeper is down. In a solo dungeon a second wind is shorter
+// than the taunt, so a stale taunt would otherwise resume on getting up.
+func TestShieldBangTauntEndsWhenTheKeeperGoesDown(t *testing.T) {
+	s, ann, _, foe := pairInRun(t, progress.SwordShield)
+	s.taunt(ann, foe, s.now+4)
+	if s.taunted(foe) != ann {
+		t.Fatal("the creature was not taunted")
+	}
+	s.harm(ann, foe, ann.health, s.now)
+	if foe.brain.taunt != nil || foe.brain.tauntUntil != 0 {
+		t.Fatalf("the downed keeper's taunt remains until %.2f", foe.brain.tauntUntil)
+	}
+}
+
 // Fire Ring pushes what it hit away from the keeper (S3): knock_blocks
 // from the file.
 func TestFireRingPushes(t *testing.T) {
@@ -242,6 +257,114 @@ func TestEmberShieldWards(t *testing.T) {
 	s.harm(ann, foe, 10, s.now)
 	if ann.health != 50-s.armoured(ann, 10) {
 		t.Errorf("after its seconds the ward still took harm: health %d", ann.health)
+	}
+}
+
+// A ward starts at the spot tick which gave it. Tick resolves spots before
+// creature attacks, and both carry their scheduled moments, so a coarse
+// tick must not let a later ward absorb an earlier hit.
+func TestEmberShieldDoesNotAbsorbAnEarlierHit(t *testing.T) {
+	s, ann, bob, foe := pairInRun(t, progress.EmberCenser)
+	w := &combat.Ward{Absorb: 25, Seconds: 6}
+	given := s.now + 0.5
+	s.giveWard(bob, ann, w, given)
+	most := bob.health
+	s.harm(bob, foe, 10, given-0.25)
+	wantHarm := s.armoured(bob, 10)
+	if bob.health != most-wantHarm || bob.ward != w.Absorb {
+		t.Errorf("an earlier hit left health %d and ward %d; want %d and %d", bob.health, bob.ward, most-wantHarm, w.Absorb)
+	}
+}
+
+// A keeper entering a world is told the timed combat states already on
+// the keepers there; otherwise they never draw those states because the
+// original Guarded and Warded events happened in another world.
+func TestRaiseShieldAndWardAreToldToAnArrivingKeeper(t *testing.T) {
+	s := newServer(t, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	s.Handle(ann.who, proto.Travel{To: proto.Grounds})
+	pa := s.at(ann.who)
+	raise, _ := skillOf(t, progress.SwordShield, "raise_shield")
+	s.raise(pa, blow{skill: raise, lands: s.now})
+	s.giveWard(pa, pa, &combat.Ward{Absorb: 25, Seconds: 6}, s.now)
+	s.Events(ann.who)
+	s.Events(bob.who)
+
+	s.Handle(bob.who, proto.Travel{To: proto.Grounds})
+	var guarded []proto.Guarded
+	var warded []proto.Warded
+	for _, e := range s.Events(bob.who) {
+		switch e := e.(type) {
+		case proto.Guarded:
+			guarded = append(guarded, e)
+		case proto.Warded:
+			warded = append(warded, e)
+		}
+	}
+	if len(guarded) != 1 || guarded[0].Who != ann.who || guarded[0].Until != pa.guardUntil {
+		t.Errorf("the arriving keeper was told of the guard %+v", guarded)
+	}
+	if len(warded) != 1 || warded[0].Who != ann.who || warded[0].Left != pa.ward || warded[0].Until != pa.wardUntil {
+		t.Errorf("the arriving keeper was told of the ward %+v", warded)
+	}
+}
+
+// SparLeave keeps the keeper in the same world, so clearing their server
+// states must also tell the other games to stop drawing them.
+func TestRaiseShieldAndWardEndWhenLeavingTheRun(t *testing.T) {
+	raise, _ := skillOf(t, progress.SwordShield, "raise_shield")
+	s, ann, bob, _ := pairInRun(t, progress.SwordShield)
+	s.raise(ann, blow{skill: raise, lands: s.now})
+	s.giveWard(ann, ann, &combat.Ward{Absorb: 25, Seconds: 6}, s.now)
+	s.Events(ann.number)
+	s.Events(bob.number)
+
+	s.Handle(ann.number, proto.Spar{Act: proto.SparLeave})
+	var guarded []proto.Guarded
+	var warded []proto.Warded
+	for _, e := range s.Events(bob.number) {
+		switch e := e.(type) {
+		case proto.Guarded:
+			guarded = append(guarded, e)
+		case proto.Warded:
+			warded = append(warded, e)
+		}
+	}
+	if len(guarded) != 1 || guarded[0].Who != ann.number || guarded[0].Until != s.now {
+		t.Errorf("after Ann left Bob was told of the guard %+v", guarded)
+	}
+	if len(warded) != 1 || warded[0].Who != ann.number || warded[0].Left != 0 || warded[0].Until != s.now {
+		t.Errorf("after Ann left Bob was told of the ward %+v", warded)
+	}
+}
+
+// Starting a run resets everyone in the grounds. Active states from
+// practice must be ended visibly rather than only cleared on the server.
+func TestRaiseShieldAndWardEndWhenTheRunStarts(t *testing.T) {
+	raise, _ := skillOf(t, progress.SwordShield, "raise_shield")
+	s, who := sparGrounds(t, 2)
+	ann, bob := s.players[who[0]-1], s.players[who[1]-1]
+	s.raise(ann, blow{skill: raise, lands: s.now})
+	s.giveWard(ann, ann, &combat.Ward{Absorb: 25, Seconds: 6}, s.now)
+	s.Events(ann.number)
+	s.Events(bob.number)
+
+	s.Handle(ann.number, proto.Spar{Act: proto.SparStart})
+	var guarded []proto.Guarded
+	var warded []proto.Warded
+	for _, e := range s.Events(bob.number) {
+		switch e := e.(type) {
+		case proto.Guarded:
+			guarded = append(guarded, e)
+		case proto.Warded:
+			warded = append(warded, e)
+		}
+	}
+	if len(guarded) != 1 || guarded[0].Who != ann.number || guarded[0].Until != s.now {
+		t.Errorf("when the run started Bob was told of the guard %+v", guarded)
+	}
+	if len(warded) != 1 || warded[0].Who != ann.number || warded[0].Left != 0 || warded[0].Until != s.now {
+		t.Errorf("when the run started Bob was told of the ward %+v", warded)
 	}
 }
 
