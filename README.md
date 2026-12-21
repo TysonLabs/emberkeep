@@ -100,7 +100,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed | Place blocks |
 | Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
 | Middle mouse button | Pick the block you aim at: a building block or one of your own blocks. If it is on your bar, its slot is chosen; if not, it goes in the chosen slot | The same |
-| 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks or a blueprint. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it | Pick a slot of the build bar |
+| 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks or a blueprint. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it. A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow) goes at once | Pick a slot of the build bar |
 | Click a slot of the build bar | Hold Left Alt and click: pick that slot, or open the Build Library with its Library cell (in build mode) | The same |
 | R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks | The same |
 | X | Open or close the Build Library, to choose what is on your build bar. The **Library** button at the right end of the bar does the same | The same |
@@ -146,7 +146,7 @@ nothing in the world is aimed at. Let go of Alt to capture it again.
 | Left Shift | Dodge roll |
 | Left mouse button | Build mode: break the blocks at the reticule; hold to keep breaking. Fighting mode: swing at once on the press, toward the reticule, or use the skill that is aimed |
 | Right mouse button | Build mode: place blocks against the blocks at the reticule; hold to keep placing. Fighting mode: cancel the skill that is aimed |
-| 1 to 8, or the mouse wheel | Pick a slot of the build bar. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it |
+| 1 to 8, or the mouse wheel | Pick a slot of the build bar. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it. A skill that needs no aim (Spin Slash, Fire Ring, Warm Glow) goes at once |
 | Click a slot of the build bar | With the mouse free (hold Left Alt): pick that slot. The click breaks and places nothing |
 | Click a skill on the fighting bar | With the mouse free (hold Left Alt): aim that skill, as its number key does. The click does not swing |
 | R, T | Make the brush bigger (R) or smaller (T) |

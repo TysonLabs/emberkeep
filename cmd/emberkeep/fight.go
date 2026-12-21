@@ -133,7 +133,48 @@ func (g *game) strikeBlow(skill int) bool {
 		return true
 	}
 	g.beginStep(combat.StepSlash, 0, s)
+	g.previewCast(me, g.blowSeed, g.blowPoint, s)
+	g.flashAround(me, g.blowSeed, g.player.Pos, s)
 	return true
+}
+
+// aroundFlash is how long a self skill's circle round the body shows, in
+// seconds, from its hit (#371).
+const aroundFlash = 0.35
+
+// flashAround shows the circle round a body that a self skill hits (#371:
+// Spin Slash, Fire Ring), gold on the ground for a moment from its hit,
+// until design draws its own effect (docs/skills.md, S5). It is told to
+// the scene as a circle with no ability effect.
+func (g *game) flashAround(who int, seed uint32, at [3]float64, s *combat.Skill) {
+	if s == nil || !(s.Around > 0) {
+		return
+	}
+	from := g.sclock.server(g.now()) + s.Act.HitTime()
+	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Around, patch: true},
+		who: who, seed: seed, from: from, until: from + aroundFlash, follow: true})
+}
+
+// previewCast keeps Meteor's target circle visible from the start of its
+// cast until it lands, in this game and the other keepers' games (#371).
+func (g *game) previewCast(who int, seed uint32, at [3]float64, s *combat.Skill) {
+	if s == nil || !s.Cast || s.Spot == nil || !(s.Spot.FirstHarm > 0) {
+		return
+	}
+	from := g.sclock.server(g.now())
+	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Spot.Radius, aimed: true},
+		who: who, seed: seed, from: from, until: from + s.Act.HitTime()})
+}
+
+// cancelBlowSpots removes previews for a blow that lands nothing.
+func (g *game) cancelBlowSpots(who int, seed uint32) {
+	keep := g.blowSpots[:0]
+	for _, s := range g.blowSpots {
+		if s.who != who || s.seed != seed {
+			keep = append(keep, s)
+		}
+	}
+	g.blowSpots = keep
 }
 
 // beginStep starts a blow's step as the body plays it: a skill's blow or
@@ -292,6 +333,7 @@ func (g *game) rollCancels() {
 	if g.blow > 0 {
 		g.fight.Refund(g.blow)
 	}
+	g.cancelBlowSpots(me, g.blowSeed)
 	g.tell(proto.Roll{})
 }
 
@@ -321,6 +363,7 @@ func (g *game) dropBlow() {
 	if g.blow > 0 {
 		g.fight.Refund(g.blow)
 	}
+	g.cancelBlowSpots(me, g.blowSeed)
 	g.anim.StopOver(fluidity.Tuned().Cancel.BlendMS / 1000)
 }
 

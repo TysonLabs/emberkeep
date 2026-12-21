@@ -357,12 +357,15 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			if o, s := g.others[e.Who], combat.Of(e.Family).Blow(e.Skill, e.Combo, fluidity.Tuned()); o != nil && s != nil {
 				o.fighting, o.weapon = true, e.Family
 				o.startBlow(e, s)
+				g.previewCast(e.Who, e.Seed, e.Point, s)
+				g.flashAround(e.Who, e.Seed, o.pos, s)
 			}
 		case proto.BlowCancelled:
 			// The other player's blow was given up before its hit: a dodge
 			// roll, putting the weapon away or going down (#202, #246). It
 			// ends here, and lands nothing in this game either.
 			if o := g.others[e.Who]; o != nil && o.seed == e.Seed {
+				g.cancelBlowSpots(e.Who, e.Seed)
 				if act, _, _, since := o.anim.Acting(); act != nil && since < o.hit {
 					o.anim.Stop()
 				}
@@ -372,7 +375,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				// What was to be drawn again was of the old world.
 				named, differs = nil, false
 				g.sparReset()
-				g.flights, g.spots, g.hitBurns = nil, nil, nil // of the old world
+				g.flights, g.spots, g.blowSpots, g.hitBurns = nil, nil, nil, nil // of the old world
 			}
 		case proto.Carved:
 			// The server carved the ground of the world the game is in:

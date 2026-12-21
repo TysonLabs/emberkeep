@@ -81,6 +81,17 @@ func TestWaitAndStepShares(t *testing.T) {
 	}
 }
 
+func TestWeaponDamageStrengthensTheNewHarm(t *testing.T) {
+	base := Skill{Harm: 8, Burn: &Burn{Harm: 2, Ticks: 3, Every: 0.5}, Spot: &Spot{FirstHarm: 40}}
+	got := Stronger(&base, 50)
+	if got.Harm != 12 || got.Burn.Harm != 3 || got.Spot.FirstHarm != 60 {
+		t.Fatalf("stronger hit %d, burn %d and first harm %d, want 12, 3 and 60", got.Harm, got.Burn.Harm, got.Spot.FirstHarm)
+	}
+	if got.Burn == base.Burn || got.Spot == base.Spot || base.Burn.Harm != 2 || base.Spot.FirstHarm != 40 {
+		t.Errorf("Stronger changed the base damage: base burn/spot %+v/%+v, stronger %+v/%+v", base.Burn, base.Spot, got.Burn, got.Spot)
+	}
+}
+
 func TestEveryPerkStatIsApplied(t *testing.T) {
 	for f := progress.Family(0); f < progress.Families; f++ {
 		if len(Stats[f]) != 4 {
@@ -107,6 +118,11 @@ func TestLevelledMakesEveryHarmMore(t *testing.T) {
 	ring := &Of(progress.EmberCenser).Skills[0]
 	if got := Levelled(ring, 1.5); got.Harm != 0 || got.Spot.Heal != ring.Spot.Heal {
 		t.Errorf("Ring of Embers harm %d heal %d, want 0 and %d", got.Harm, got.Spot.Heal, ring.Spot.Heal)
+	}
+	// S2's own burn and first harm (#371): Fire Ring and Meteor.
+	base := Skill{Harm: 8, Burn: &Burn{Harm: 2, Ticks: 3, Every: 0.5}, Spot: &Spot{FirstHarm: 40}}
+	if got := Levelled(&base, 1.5); got.Burn.Harm != 3 || got.Spot.FirstHarm != 60 || base.Burn.Harm != 2 || base.Spot.FirstHarm != 40 {
+		t.Errorf("burn %d first harm %d, base %d and %d", got.Burn.Harm, got.Spot.FirstHarm, base.Burn.Harm, base.Spot.FirstHarm)
 	}
 	tiny := &Skill{Harm: 1}
 	if got := Levelled(tiny, 1.2); got.Harm != 1 {

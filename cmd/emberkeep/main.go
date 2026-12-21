@@ -469,11 +469,14 @@ type game struct {
 	// gear is the keeper's gear as the server last told it, the answer
 	// to the last gear request, and the loot toasts (gear.go, #323).
 	gear gearTold
-	// flights and spots are the arrows, bolts and placed circles the
-	// server told of (spots.go, #321).
-	flights  map[int]*flight
-	spots    []proto.Spot
-	hitBurns map[int]burnFeel // a shot's later burn, by the thing it hit (#356)
+	// flights and spots are the arrows, bolts and placed shapes the
+	// server told of (spots.go, #321). blowSpots are the short-lived
+	// previews belonging to a blow: Meteor's target through its cast and
+	// an around hit's flash (#371).
+	flights   map[int]*flight
+	spots     []proto.Spot
+	blowSpots []blowSpot
+	hitBurns  map[int]burnFeel // a shot's later burn, by the thing it hit (#356)
 	// blueprints are the player's saved builds, by slot, as the server
 	// said; chosenPlan is the slot the workshop's toolbar saves to and
 	// loads, and turn the quarter turns of a copy being placed.

@@ -12,7 +12,7 @@ func TestTheFirstWeapon(t *testing.T) {
 	if w.Basic.Act != pose.Slash || w.Basic.Wait != 0 {
 		t.Errorf("the basic attack is %+v", w.Basic)
 	}
-	if len(w.Skills) != 1 || w.Skills[0].Act != pose.Slam || !(w.Skills[0].Wait > 0) {
+	if len(w.Skills) < 1 || w.Skills[0].Act != pose.Slam || !(w.Skills[0].Wait > 0) {
 		t.Fatalf("the skills are %+v", w.Skills)
 	}
 	for _, s := range append([]Skill{w.Basic}, w.Skills...) {
@@ -60,6 +60,7 @@ func TestAClickWithNothingAimedIsTheBasicAttack(t *testing.T) {
 func TestASkillIsAimedThenConfirmed(t *testing.T) {
 	var f Fighter
 	f.Hold(SwordAndShield)
+	// Spin Slash (2) is used at once, with no aim (#371).
 	for _, n := range []int{0, -1, 2, 99} {
 		if f.Aim(n) {
 			t.Errorf("skill %d was aimed", n)
@@ -286,7 +287,7 @@ func TestTheGroundASlamCovers(t *testing.T) {
 
 func TestPickAndUse(t *testing.T) {
 	w := SwordAndShield
-	if w.Pick(0) != &w.Basic || w.Pick(1) != &w.Skills[0] || w.Pick(2) != nil || w.Pick(-1) != nil {
+	if w.Pick(0) != &w.Basic || w.Pick(1) != &w.Skills[0] || w.Pick(len(w.Skills)+1) != nil || w.Pick(-1) != nil {
 		t.Error("a skill is not picked by its place")
 	}
 	var none *Weapon

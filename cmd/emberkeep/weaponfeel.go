@@ -58,7 +58,12 @@ func (g *game) whichHit(id int, t *seen) (progress.Family, impact.WeaponHit) {
 		if s.Who != me || s.Heal || s.Patch || now < s.From-shotHitWindow || now > s.Until+shotHitWindow {
 			continue
 		}
-		if math.Hypot(t.pos[0]-s.At[0], t.pos[2]-s.At[2]) <= s.Radius+spotMargin {
+		inside := math.Hypot(t.pos[0]-s.At[0], t.pos[2]-s.At[2]) <= s.Radius+spotMargin
+		if s.Length > 0 {
+			area := combat.Area{Form: combat.Strip, At: s.At, Length: s.Length, Width: s.Width, Facing: s.Yaw}
+			inside = area.Inside(t.pos, spotMargin)
+		}
+		if inside {
 			return s.Family, impact.SkillHit
 		}
 	}

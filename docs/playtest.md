@@ -80,13 +80,29 @@ Talents & Abilities tiles are easy to understand.
 - **The skill bar.** The fighting bar has four skill slots, keys 1 to 4.
   At weapon level 1 only the signature skill is on it.
 - **Piercing Arrow.** Get the Bow to level 6: the level-up says "New
-  skill: Piercing Arrow!", and it is on key 2. Press 2, then click: a cast
+  skill: Piercing Arrow!", and it is on key 3 (Triple Shot, level 4, is
+  on key 2). Press 3, then click: a cast
   bar fills, and the arrow flies 32 blocks through every enemy in a line.
 - **Put on bar.** Press K, pick the Bow. Each skill tile says which slot
   it is on, or "Reach Level 6". Skills of later parts say "Coming soon!".
-  At level 6, check that Rain of Arrows says "On bar: 1" and Piercing
-  Arrow says "On bar: 2". "Put on bar" becomes usable when a later part
-  gives a weapon more than the four skills that fit on its bar.
+  At level 6, check that Rain of Arrows says "On bar: 1", Triple Shot
+  "On bar: 2" and Piercing Arrow "On bar: 3". "Put on bar" becomes
+  usable when a later part gives a weapon more than the four skills that
+  fit on its bar.
+
+Weapon skills, part S2 (#382). The new skills play stand-in moves until
+design draws theirs.
+
+- **No-aim skills.** Spin Slash (Sword & Shield level 6), Fire Ring (Fire
+  Staff level 2) and Warm Glow (Ember Censer level 2) go at once when
+  you press their key. Spin Slash and Fire Ring flash a gold circle round
+  you: everything in it is hit. Warm Glow heals you and friends next to
+  you.
+- **Flame Line** (Fire Staff level 4): a gold strip from your feet the
+  way you look; enemies on it burn.
+- **Triple Shot** (Bow level 4): three arrows in a fan.
+- **Meteor** (Fire Staff level 8): a cast, then a big hit where the
+  circle is, then it burns.
 
 ## What to try in 0.8.6
 

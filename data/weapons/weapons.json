@@ -16,6 +16,17 @@
           "clip": "slam",
           "harm": 25,
           "wait_s": 6
+        },
+        {
+          "id": "spin_slash",
+          "level": 6,
+          "name": "Spin Slash",
+          "note": "Spin round and hit everyone near you!",
+          "clip": "slash",
+          "self": true,
+          "around": {"radius_blocks": 4.5},
+          "harm": 18,
+          "wait_s": 8
         }
       ]
     },
@@ -42,6 +53,15 @@
         "harm": 6,
         "wait_s": 8,
         "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}
+      }, {
+        "id": "triple_shot",
+        "level": 4,
+        "name": "Triple Shot",
+        "note": "Shoot three arrows at once!",
+        "clip": "bow-shot",
+        "harm": 8,
+        "wait_s": 6,
+        "shot": {"speed_blocks_s": 30, "range_blocks": 20, "width_blocks": 1.0, "assist_deg": 12, "count": 3, "spread_deg": 12}
       }, {
         "id": "piercing_arrow",
         "level": 6,
@@ -77,6 +97,36 @@
         "harm": 4,
         "wait_s": 10,
         "spot": {"range_blocks": 14, "radius_blocks": 2.5, "seconds": 4, "every_seconds": 0.5, "heal": 0}
+      }, {
+        "id": "fire_ring",
+        "level": 2,
+        "name": "Fire Ring",
+        "note": "A ring of fire pushes enemies away from you!",
+        "clip": "staff-bolt",
+        "self": true,
+        "around": {"radius_blocks": 3.5},
+        "harm": 8,
+        "burn": {"harm": 2, "ticks": 3, "every_seconds": 0.5},
+        "wait_s": 10
+      }, {
+        "id": "flame_line",
+        "level": 4,
+        "name": "Flame Line",
+        "note": "Draw a line of fire on the ground!",
+        "clip": "staff-bolt",
+        "harm": 3,
+        "wait_s": 8,
+        "spot": {"strip": {"length_blocks": 10, "width_blocks": 2}, "seconds": 3, "every_seconds": 0.5, "heal": 0}
+      }, {
+        "id": "meteor",
+        "level": 8,
+        "name": "Meteor",
+        "note": "Call down a falling star of fire!",
+        "clip": "staff-cast",
+        "cast": true,
+        "harm": 3,
+        "wait_s": 18,
+        "spot": {"range_blocks": 20, "radius_blocks": 4, "first_harm": 40, "seconds": 3, "every_seconds": 0.5, "heal": 0}
       }]
     },
     {
@@ -101,6 +151,16 @@
         "harm": 0,
         "wait_s": 12,
         "spot": {"range_blocks": 12, "radius_blocks": 3, "seconds": 5, "every_seconds": 0.5, "heal": 4}
+      }, {
+        "id": "warm_glow",
+        "level": 2,
+        "name": "Warm Glow",
+        "note": "Stand in the warm glow to heal!",
+        "clip": "blessing",
+        "self": true,
+        "harm": 0,
+        "wait_s": 14,
+        "spot": {"at_self": true, "radius_blocks": 2, "seconds": 3, "every_seconds": 0.5, "heal": 5}
       }]
     }
   ]
