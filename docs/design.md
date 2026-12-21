@@ -231,8 +231,32 @@ Proposed, not yet decided:
   compared, not the weapon's (Codex tiebreak, #367: it is the level the
   screens show plainest, and comparing the weapon's would punish twice a
   keeper who plays a weapon they have levelled less, which swapping
-  weapons and a party's mixed weapons ask for). The boss's health is not
-  retuned for it yet (#367 part 5).
+  weapons and a party's mixed weapons ask for).
+- **The end boss needs levelled keepers** (#367 part 5, #422). The Nature
+  Elemental has 2800 health for one keeper (was 1500), times
+  `party_health` for a bigger party, and Blossom Mending heals 30 plus 10
+  for each seedling still growing (was 60 plus 40; `end.boss` in
+  `data/dungeons/spring.json`). The numbers come from a deterministic fight
+  on the real server (`internal/server/bossbalance_test.go`): scripted
+  keepers dodge every telegraph at walking speed and attack at 70% of a
+  perfect player's rate, so real kids are slower. With Keeper Level 9, a
+  level 9 weapon and an uncommon weapon piece, two keepers calm it in
+  about 2:10 and four in about 2:00; one keeper alone in about 2:40 (Sword
+  & Shield) to 3:00 (Bow, Fire Staff), and the Ember Censer, the support
+  weapon, alone in about 4:30. Fresh keepers (level 1) do a quarter of
+  their harm: one or two cannot win in 10 minutes, and four who break the
+  seedlings and never miss a dodge need about 12 to 13. A level 9 keeper
+  with a weapon they never levelled takes about 1.7 times as long as with
+  their levelled one: weapon levels and skills matter. A levelled keeper
+  still carries three fresh ones (about 5 minutes), so a family with
+  children who started later can win together. No attack downs a keeper
+  at once: a fresh keeper takes at least four hits of the hardest
+  (Bloom Blast, 30), and one at the level band at least five. Mending was
+  cut because at 60 plus 40 it out-healed one levelled keeper who left
+  the seedlings: they could never finish the Blossom phase. It stays a
+  plain number, not made more for a bigger party, so a levelled parent
+  with fresh children is not stalled by it (Codex tiebreak, #367: 2800
+  over 3000 for margin, mend 30 plus 10 and not scaled by party).
 
 ## The player and their weapons
 
