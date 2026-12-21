@@ -831,8 +831,23 @@ The way to see something big from far away, built for the Keep (see
   the box or just outside it, so the inside and the sides against the
   ground round it cost nothing. Faces of one look side by side are
   joined, as in the chunk mesher. The same blocks always give the same
-  outline. The Keep's has about 28,000 triangles, under its budget of
-  30,000 (`keepOutlineMost`, a test with 1 and 18 players).
+  outline. Its options (`mesh.Outline`): `Columns`; `Look`; `Surface`, a
+  cell in the look of its blocks open to the air (the Keep's: roofs show
+  their slate and tile, not the stone under them); `Skip`, blocks left
+  out as air because another mesh draws them; and `Lit`, faces with the
+  light codes of the open sky and the sun (as `BuildLit`'s), drawn with
+  the lit chunks' decoding so the hour lights them in either look.
+- **The Keep's towers** with cones are drawn smooth from the plan, in the
+  same mesh: `keep.Plan.Rounds` gives each body, cone over the eaves,
+  turret and iron spike as a round solid that narrows evenly
+  (`mesh.Rounds`, 16 sides on a big tower), and the outline skips their
+  blocks (`keep.InRound`, a test holds it covers every block of their
+  roofs). `keep.Plan.Panels` gives their banners and rows of window slits
+  as flat faces (`mesh.Panels`); a lit slit glows at every hour. Cells of
+  4 blocks lost the cones' points and made the towers fat. The Keep's far
+  mesh has 28,582 triangles (cells 21,142, towers 4,872, panels 2,568),
+  under its budget of 30,000 (`keepOutlineMost`, a test with 1 and 18
+  players).
 - **Its lights** are `mesh.FarLights`: for each face of a cell with lit
   windows or lanterns in it facing out, a flat square a quarter block out
   from the face, warm, brighter the more of the face glows (full at a
@@ -846,8 +861,10 @@ The way to see something big from far away, built for the Keep (see
   their water is, so the waterfalls still fall far away. Nearer, the
   chunks are drawn as usual. The Keep is far from about 580 blocks from
   its middle: from the farther plots.
-- **The fog round the Keep.** The block shader's fog is lighter within
-  the Crag's reach (`farZone`, the shader's `farZone` and `farFog`):
+- **The fog round the Keep.** By night the block shader's fog is
+  lighter within the Crag's reach (`farZone`, the shader's `farZone` and
+  `farFog`, at the night's share, `look.Stars`; by day the Keep takes the
+  air's fog and fades into its blue with distance as the land does):
   `keepFog`, which starts where the air's does and covers at most 45% of
   a colour, at 1200 blocks, so the Keep reads against the sky from the
   farthest plot. It fades back to the air's fog by 24 blocks past the

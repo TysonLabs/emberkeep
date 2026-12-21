@@ -432,13 +432,15 @@ view". What K4 does is under "Built so far".
 
 1. **The silhouette.** The client builds a coarse mesh of the Keep's
    outside from the same plan: cells of 4 blocks (2 m), outside faces only,
-   at most 30,000 triangles. Past 256 blocks from the camera it is drawn
+   with the towers with cones drawn smooth from the plan (built), at most
+   30,000 triangles. Past 256 blocks from the camera it is drawn
    instead of the Keep's own chunks (which are then not drawn), so the
    Keep costs little far away.
-2. **Fog never hides it.** The Keep and its silhouette take at most 45% of
-   the fog colour at 1200 blocks (their own fog curve), so the towers read
-   against the sky from the farthest plot. The rest of the land keeps the
-   fog of #368.
+2. **Fog never hides it.** At night the Keep and its silhouette take at
+   most 45% of the fog colour at 1200 blocks (their own fog curve), so the
+   towers read against the sky from the farthest plot. By day (built, K4)
+   they take the air's fog, as the land does, for the haze of distance.
+   The rest of the land keeps the fog of #368.
 3. **The Heartfire at night.** From dusk to dawn the flame is drawn as a
    bright sprite and a soft glow that the fog does not dim, at least 8
    pixels tall at 1200 blocks in a 1280 × 720 window, and a faint column
@@ -801,20 +803,36 @@ five times the time. A chunk under 64 bytes is never packed.
 
 **K4, the far view and the Heartfire (#431).** Built:
 
-![K4 against K3: player 1's plot by day and night, a western plot and the woods to the south by night](images/keep-k4.jpg)
+![K4 against K3: player 1's plot, a western plot and the woods to the south, each by day and by night](images/keep-k4.jpg)
 
 - **The Keep on the horizon.** Past 256 blocks the Keep is drawn as its
-  outline in cells of 4 blocks, not its chunks: the columns of chunks
-  within the Crag's reach (276 blocks from the middle), from block 224 to
-  the top of the world. It is made from the blocks the game already has,
-  so nothing more is sent on join (+0 bytes; the protocol and the save
-  form do not change). Its outline has about 28,000 triangles, under the
-  budget of 30,000 (a test, with 1 and 18 players). The Keep's waterfalls
-  still fall in the far view.
-- **Lighter fog round the Keep**, near and far alike: 45% at 1200 blocks
-  over the Crag, back to the air's 80% at 760 past its Chasm. From the
-  plots the Keep stands clear on the sky while the land round it fades,
-  and there is no seam where the outline meets the chunks.
+  far piece, not its chunks: the columns of chunks within the Crag's
+  reach (276 blocks from the middle), from block 224 to the top of the
+  world. It is made from the blocks the game already has and from the
+  plan, so nothing more is sent on join (+0 bytes; the protocol and the
+  save form do not change). It has three parts, 28,582 triangles in all,
+  under the budget of 30,000 (a test, with 1 and 18 players):
+  - **The outline** (21,142 triangles): the Keep and its cliff in cells
+    of 4 blocks. A cell takes the look of its blocks open to the air, so
+    roofs show their slate and red tile, not the stone under them.
+  - **The towers** (4,872): the 31 towers with cones drawn smooth from
+    the plan (`keep.Rounds`): their round bodies, their cones over the
+    eaves, their turrets and iron spikes. Cells of 4 blocks lost every
+    cone's point and made the towers fat; the outline leaves those
+    towers' blocks to them.
+  - **Banners and window slits** (2,568): the towers' banners and their
+    rows of lit window slits, as flat faces on the towers
+    (`keep.Panels`). By day the slits show warm, as the chunks show them.
+  - Its faces are lit by the hour as the land is: the sky's light, and
+    the sun's as squarely as each face looks at it.
+  The Keep's waterfalls still fall in the far view.
+- **By day the Keep fades with distance as the land does**: the air's
+  blue haze lies over it, lighter the farther away (aerial perspective).
+  **By night the fog round it is lighter**, near and far alike: 45% at
+  1200 blocks over the Crag, back to the air's 80% at 760 past its Chasm,
+  so its dark shape and lit windows stand on the night sky from every
+  plot. The change follows the stars at dusk and dawn, and there is no
+  seam where the far piece meets the chunks.
 - **The Heartfire** burns on the Spire over its crown, day and night: a
   flickering flame 28 blocks tall, at least 8 pixels tall from any plot.
   By day it burns at 40% and grey smoke rises from it and drifts east;
@@ -1006,6 +1024,17 @@ Each part updates this file (its section says "Built"), design.md, and
     in the night air shows over the tower or hill that hides a fire.
   - The far lights are squares on the outline's cells, not a sprite per
     window: about 6,000 squares in one mesh, drawn only by night.
+  - The first K4 made the Keep a dark, flat lump by day (coordinator's
+    review): its cells lost the cones' points and made the towers fat,
+    took the look of the stone inside, not the roofs, had a fixed shade
+    and no haze. The towers with cones are now drawn smooth from the
+    plan, with their banners and window slits; the cells take the look of
+    their surface; the faces take the hour's light; and the lighter fog
+    is for the night only. Cells of 2 blocks were tried and rejected:
+    121,000 triangles, four times the budget.
+  - By day the air's fog, not the 45% of "The far view" item 2: the Keep
+    takes about 60% of the haze's colour from player 1's plot by day,
+    as K3 did, and stays readable; at night it keeps the lighter fog.
 - Codex tiebreak (2026-12-20): a hybrid build, a generator from
   `keep.json` for the shell plus authored one-chunk pieces — the
   generator gives deterministic re-stamping and agent iteration at castle
