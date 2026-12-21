@@ -1,9 +1,12 @@
 package main
 
 import (
+	"math"
 	"testing"
 
+	"github.com/TysonLabs/emberkeep/internal/daytime"
 	"github.com/TysonLabs/emberkeep/internal/keep"
+	"github.com/TysonLabs/emberkeep/internal/proto"
 	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
@@ -53,16 +56,20 @@ func TestTheBellStartlesTheFlocksWhileItTolls(t *testing.T) {
 	}
 	k := &keepAlive{alive: a}
 	b := a.Bell
-	const perHour = 50.0 // seconds an hour takes
+	d := daytime.Built()
+	const daySeconds = 1200.0
 	h := b.Hours[0]
-	at := func(secs float64) float64 { return k.bellShare(h+secs/perHour, perHour) }
+	at := func(secs float64) float64 {
+		hour := d.Hour(daytime.Wrap(d.Phase(h) + secs/daySeconds))
+		return k.bellShare(hour, daySeconds)
+	}
 	ring := float64(b.Tolls) * b.Every
 	for _, c := range []struct {
 		secs float64
 		want float64
 	}{
 		{-1, 0}, {0, 0}, {b.Every / 2, 0.5}, {b.Every, 1}, {ring - 0.1, 1},
-		{ring + 1.5*b.Every, 0.5}, {ring + 3*b.Every + 0.1, 0}, {perHour * 6, 0},
+		{ring + 1.5*b.Every, 0.5}, {ring + 3*b.Every + 0.1, 0}, {daySeconds / 4, 0},
 	} {
 		if got := at(c.secs); got < c.want-0.01 || got > c.want+0.01 {
 			t.Errorf("%g s after the bell's hour the flocks are %.2f startled, want %.2f", c.secs, got, c.want)
@@ -70,7 +77,30 @@ func TestTheBellStartlesTheFlocksWhileItTolls(t *testing.T) {
 	}
 	// Over midnight too: an hour just before 24 counts from its own toll.
 	k.alive = &keep.Alive{Bell: keep.Bell{Hours: []float64{23.99}, Tolls: 2, Every: 2}}
-	if got := k.bellShare(0.0+3/perHour, perHour); got != 1 {
+	hour := d.Hour(daytime.Wrap(d.Phase(23.99) + 3/daySeconds))
+	if got := k.bellShare(hour, daySeconds); got != 1 {
 		t.Errorf("past midnight the flocks are %.2f startled, want 1", got)
+	}
+}
+
+// A host may make the land's day longer or shorter than the built-in one.
+// The bell's seconds follow that server Clock, including the unequal rates
+// of daytime and nighttime hours.
+func TestTheBellUsesTheServersDayLength(t *testing.T) {
+	a, err := keep.ShippedAlive()
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := 100.0
+	g := &game{wall: func() float64 { return now }}
+	g.at.realm = proto.Land
+	d := daytime.Built()
+	h := a.Bell.Hours[0]
+	const daySeconds = 3600.0
+	g.hearClock(proto.Clock{Phase: d.Phase(h), Length: daySeconds})
+	now += a.Bell.Every / 2
+	got := (&keepAlive{alive: a}).bellShare(g.hour(), g.daySeconds())
+	if math.Abs(got-0.5) > 0.01 {
+		t.Errorf("halfway through the first toll on a 60-minute server the flocks are %.2f startled, want 0.50", got)
 	}
 }

@@ -18,6 +18,10 @@ func (c *Clock) Set(phase, length, now float64) {
 // Known says whether the server has said what time it is.
 func (c *Clock) Known() bool { return c.set }
 
+// Length gives how many real seconds a whole day takes, as the server
+// last said. Zero means the clock stands still or has not been set.
+func (c *Clock) Length() float64 { return c.length }
+
 // Phase gives the phase of the day at the game's time now.
 func (c *Clock) Phase(now float64) float64 {
 	if c.length <= 0 {

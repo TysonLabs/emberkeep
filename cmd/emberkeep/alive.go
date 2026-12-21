@@ -134,14 +134,16 @@ func hallWindows(w *world.World, b [2][3]float64, thick int) []hallWindow {
 
 // bellShare is how startled the flocks are at an hour: from the first
 // toll it rises over a toll, holds while the bell tolls, and falls away
-// over three tolls after the last. secsPerHour is how many seconds an
-// hour of the land's clock takes.
-func (k *keepAlive) bellShare(hour, secsPerHour float64) float64 {
+// over three tolls after the last. daySeconds is the server's real-time
+// length of a whole day. The land's daytime and nighttime hours run at
+// different rates, so elapsed time is measured through their day phase.
+func (k *keepAlive) bellShare(hour, daySeconds float64) float64 {
 	b := k.alive.Bell
+	d := daytime.Built()
 	ring := float64(b.Tolls) * b.Every
 	best := 0.0
 	for _, h := range b.Hours {
-		since := math.Mod(hour-h+48, 24) * secsPerHour
+		since := daytime.Wrap(d.Phase(hour)-d.Phase(h)) * daySeconds
 		var v float64
 		switch {
 		case since < b.Every:
@@ -156,15 +158,12 @@ func (k *keepAlive) bellShare(hour, secsPerHour float64) float64 {
 	return best
 }
 
-// secsPerHour is how many real seconds an hour of the land's clock takes.
-func secsPerHour() float64 { return daytime.Built().DayMinutes * 60 / 24 }
-
 // update moves the Keep's life on to the hour: the bell.
-func (k *keepAlive) update(hour float64) {
+func (k *keepAlive) update(hour, daySeconds float64) {
 	if k == nil {
 		return
 	}
-	k.tolling = k.bellShare(hour, secsPerHour())
+	k.tolling = k.bellShare(hour, daySeconds)
 }
 
 // windSway gives the block shader's wind: the time in its wave, the

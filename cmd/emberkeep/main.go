@@ -2176,7 +2176,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		sc.paintBlocks(g)
 		sc.preparePreview(g, float64(rl.GetFrameTime()))
 		sc.prepareThumbs(append(g.blueprints[:len(g.blueprints):len(g.blueprints)], ideaShapes()...))
-		sc.setDaylight(g.hour())
+		sc.setDaylight(g.hour(), g.daySeconds())
 		sc.draw(&seen, g.underwater(), mesh.Darkness(g.valley, float64(seen.X), float64(seen.Y), float64(seen.Z)), who, reticule, g.preview())
 		g.coming.pass(float64(rl.GetFrameTime()), loading.done() && !g.busy())
 		if screenshot == "" {
