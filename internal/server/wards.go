@@ -171,8 +171,14 @@ func (s *Server) wardTick() {
 		s.wardMoveOn(kw, rules)
 	}
 	s.wardSpawns(rules)
+	// Rest: only a keeper who left a ward (restAt set) is made whole, and
+	// once; a keeper hurt anywhere else heals as before.
 	for _, p := range s.players {
-		if p.here && p.in == proto.Land && p.inWard == nil && p.health < p.most() && !p.down && s.now >= p.restAt {
+		if p.restAt == 0 || s.now < p.restAt || !p.here || p.in != proto.Land || p.inWard != nil || p.down {
+			continue
+		}
+		p.restAt = 0
+		if p.health < p.most() {
 			p.health = p.most()
 			s.tellIn(proto.Land, nil, p.vitals())
 		}
@@ -285,6 +291,22 @@ func (s *Server) setWatch(kw *keepWard, watch []*player) {
 func (s *Server) unwatch(p *player) {
 	for _, kw := range s.keepWards {
 		kw.watch = slices.DeleteFunc(kw.watch, func(o *player) bool { return o == p })
+	}
+}
+
+// watchAt updates which awake wards a keeper sees after the server moves
+// them, without waiting for the next ward tick.
+func (s *Server) watchAt(p *player, rules *keepplan.Wards) {
+	for _, kw := range s.keepWards {
+		if kw.run == nil {
+			continue
+		}
+		watch := slices.DeleteFunc(slices.Clone(kw.watch), func(o *player) bool { return o == p })
+		if s.wardsTellAll || kw.reach(p.pos) <= rules.WatchReach {
+			watch = append(watch, p)
+			slices.SortFunc(watch, func(a, b *player) int { return a.number - b.number })
+		}
+		s.setWatch(kw, watch)
 	}
 }
 
@@ -448,7 +470,18 @@ func (s *Server) wardDown(r *run, p *player, at float64) {
 func (s *Server) sendHome(kw *keepWard, rules *keepplan.Wards) {
 	r := kw.run
 	for _, p := range slices.Clone(r.players) {
-		if !p.down || p.upAt > 0 || p.helped || s.now < p.homeAt {
+		if !p.down || p.upAt > 0 {
+			continue
+		}
+		// Which fall timeout applies follows the ward now. A friend who
+		// walks out or falls cannot leave this keeper waiting as though an
+		// upright friend were still able to come; one who arrives gives
+		// them the longer wait in which to help.
+		p.homeAt = p.downAt + rules.HomeWait
+		if !slices.ContainsFunc(r.players, func(o *player) bool { return o != p && !o.down }) {
+			p.homeAt = p.downAt + rules.HomeAlone
+		}
+		if p.helped || s.now < p.homeAt {
 			continue
 		}
 		x, z, ok := s.land.KeepLanding()
@@ -464,6 +497,7 @@ func (s *Server) sendHome(kw *keepWard, rules *keepplan.Wards) {
 		if !slices.Contains(kw.watch, p) {
 			p.out = append(p.out, up)
 		}
+		s.watchAt(p, rules)
 		s.leaveWard(p)
 		s.tell(p, p.shown())
 		p.out = append(p.out, p.vitals())

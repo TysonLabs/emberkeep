@@ -520,6 +520,52 @@ func TestTheFallRuleInAWard(t *testing.T) {
 	})
 }
 
+// A downed keeper becomes alone when their last upright friend walks out
+// of the ward, so the shorter alone wait applies from the fall.
+func TestTheFallRuleUsesTheAloneWaitAfterTheLastFriendLeaves(t *testing.T) {
+	s := wardServer(t, 2)
+	ann, bob := join(t, s, "Ann"), join(t, s, "Bob")
+	kw := wardNamed(t, s, "Garden Ward")
+	stepTo(s, ann, wardSpot(t, s, kw, true, 3, 40, 15))
+	stepTo(s, bob, wardSpot(t, s, kw, true, 3, 40, 15))
+	pass(s, 0.1)
+
+	p := s.at(ann.who)
+	s.knockDown(p, s.now)
+	if p.homeAt != s.now+s.wardRules().HomeWait {
+		t.Fatal("Ann did not start with the wait for a friend in the ward")
+	}
+	stepTo(s, bob, wardSpot(t, s, kw, false, 3, s.wardRules().WakeReach-2, 0))
+	pass(s, s.wardRules().HomeAlone+0.1)
+
+	x, z, _ := s.land.KeepLanding()
+	if p.down || p.pos[0] != x || p.pos[2] != z || p.inWard != nil {
+		t.Errorf("after Bob left, Ann is down %v at %v, in the ward %v; want her up at the Hearthyard", p.down, p.pos, p.inWard != nil)
+	}
+}
+
+// Sending a keeper home changes their watch reach during a ward tick;
+// creature events later in that same tick must not use the old watch.
+func TestAKeeperSentHomeStopsWatchingTheWardAtOnce(t *testing.T) {
+	s := wardServer(t, 1)
+	ann := join(t, s, "Ann")
+	kw := wardNamed(t, s, "Garden Ward")
+	stepTo(s, ann, wardSpot(t, s, kw, true, 3, 40, 15))
+	pass(s, 0.1)
+
+	p := s.at(ann.who)
+	s.knockDown(p, s.now)
+	s.now = p.homeAt
+	s.sendHome(kw, s.wardRules())
+	ann.hear() // Up and the creatures vanishing from Ann's view.
+	s.tellOf(kw.run, proto.ThingMoved{ID: kw.run.foes[0].id, Pos: kw.run.foes[0].pos})
+	for _, e := range s.Events(ann.who) {
+		if _, ok := e.(proto.ThingMoved); ok {
+			t.Error("Ann was sent a creature move after waking outside the ward's watch reach")
+		}
+	}
+}
+
 // A keeper out of every ward is whole again rest_after seconds later.
 func TestAKeeperOutOfTheWardsIsWholeAgain(t *testing.T) {
 	s := wardServer(t, 2)
@@ -538,6 +584,13 @@ func TestAKeeperOutOfTheWardsIsWholeAgain(t *testing.T) {
 	pass(s, 1)
 	if p.health != p.most() {
 		t.Errorf("out of the wards Ann's health is %d of %d", p.health, p.most())
+	}
+	// Hurt again away from every ward, she heals as anywhere else on the
+	// land: the wards' rest is for leaving a ward only.
+	p.health = 10
+	pass(s, s.wardRules().RestAfter+1)
+	if p.health == p.most() {
+		t.Error("a keeper hurt away from the wards was made whole by their rest")
 	}
 }
 

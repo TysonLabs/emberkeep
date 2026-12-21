@@ -253,10 +253,13 @@ func (w *Wards) check(p *Plan, t *dungeon.Tier) error {
 		}
 		for j, s := range wd.Spawns {
 			sat := fmt.Sprintf("%s.spawns[%d]", at, j)
-			if len(wd.Points) >= 3 && !Inside(wd.Points, s[0], s[1]) {
+			// A spawn names a block column; the server puts the creature at
+			// its middle (wards.go makeWards).
+			x, z := s[0]+0.5, s[1]+0.5
+			if len(wd.Points) >= 3 && !Inside(wd.Points, x, z) {
 				bad(sat, "%v is outside the ward", s)
 			}
-			if len(w.Hearthyard.Points) >= 3 && Reach(w.Hearthyard.Points, s[0], s[1]) < w.SpawnClear+w.WakeReach {
+			if len(w.Hearthyard.Points) >= 3 && Reach(w.Hearthyard.Points, x, z) < w.SpawnClear+w.WakeReach {
 				bad(sat, "%v is nearer the Hearthyard than spawn_clear and wake_reach", s)
 			}
 			for k := range j {
@@ -322,23 +325,43 @@ func Reach(points [][2]float64, x, z float64) float64 {
 }
 
 // Overlap says whether two areas share a place: their floors' ranges
-// meet and some point lies inside both outlines (checked on a grid of
-// half blocks over where their boxes meet).
+// meet and their outlines cross, touch, or one contains the other.
 func Overlap(a, b Area) bool {
-	if a.Y[1] < b.Y[0] || b.Y[1] < a.Y[0] {
+	if len(a.Points) < 3 || len(b.Points) < 3 || a.Y[1] < b.Y[0] || b.Y[1] < a.Y[0] {
 		return false
 	}
 	ax0, az0, ax1, az1 := outlineBox(a.Points)
 	bx0, bz0, bx1, bz1 := outlineBox(b.Points)
-	x0, z0, x1, z1 := max(ax0, bx0), max(az0, bz0), min(ax1, bx1), min(az1, bz1)
-	for x := math.Floor(x0); x <= x1; x += 0.5 {
-		for z := math.Floor(z0); z <= z1; z += 0.5 {
-			if Inside(a.Points, x, z) && Inside(b.Points, x, z) {
+	if ax1 < bx0 || bx1 < ax0 || az1 < bz0 || bz1 < az0 {
+		return false
+	}
+	for i, ai := range a.Points {
+		aj := a.Points[(i+1)%len(a.Points)]
+		for j, bi := range b.Points {
+			bj := b.Points[(j+1)%len(b.Points)]
+			if segmentsMeet(ai, aj, bi, bj) {
 				return true
 			}
 		}
 	}
-	return false
+	return Inside(a.Points, b.Points[0][0], b.Points[0][1]) || Inside(b.Points, a.Points[0][0], a.Points[0][1])
+}
+
+func segmentsMeet(a, b, c, d [2]float64) bool {
+	cross := func(p, q, r [2]float64) float64 {
+		return (q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0])
+	}
+	on := func(p, q, r [2]float64) bool {
+		const epsilon = 1e-9
+		return math.Abs(cross(p, q, r)) <= epsilon &&
+			r[0] >= min(p[0], q[0])-epsilon && r[0] <= max(p[0], q[0])+epsilon &&
+			r[1] >= min(p[1], q[1])-epsilon && r[1] <= max(p[1], q[1])+epsilon
+	}
+	abc, abd, cda, cdb := cross(a, b, c), cross(a, b, d), cross(c, d, a), cross(c, d, b)
+	if (abc < 0 && abd > 0 || abc > 0 && abd < 0) && (cda < 0 && cdb > 0 || cda > 0 && cdb < 0) {
+		return true
+	}
+	return on(a, b, c) || on(a, b, d) || on(c, d, a) || on(c, d, b)
 }
 
 func outlineBox(points [][2]float64) (x0, z0, x1, z1 float64) {

@@ -97,6 +97,21 @@ func TestWardsRefuseBadPlaces(t *testing.T) {
 	}
 }
 
+// Spawn coordinates name columns, and the creature stands in the
+// column's middle. A column whose named corner is barely inside is not a
+// valid spawn when its middle is outside the ward.
+func TestWardsRefuseASpawnWhoseColumnCentreIsOutside(t *testing.T) {
+	good, err := data.Keep.ReadFile(WardsFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad := bytes.Replace(good, []byte(`"spawns": [[-168, -42]`), []byte(`"spawns": [[-148, -65]`), 1)
+	_, err = ReadWards(WardsFile, bad, MustShipped(), dungeon.Built())
+	if err == nil || !strings.Contains(err.Error(), "outside the ward") {
+		t.Errorf("spawn column centred outside the ward: %v, want an outside-the-ward error", err)
+	}
+}
+
 func TestInsideAndReach(t *testing.T) {
 	sq := [][2]float64{{0, 0}, {10, 0}, {10, 10}, {0, 10}}
 	if !Inside(sq, 5, 5) || Inside(sq, 11, 5) || Inside(sq, -1, -1) {
@@ -113,5 +128,20 @@ func TestInsideAndReach(t *testing.T) {
 	b.Y = [2]int{5, 8}
 	if Overlap(a, b) {
 		t.Error("two areas at different floors overlap")
+	}
+}
+
+// Outlines are data coordinates, not a block occupancy grid: even a
+// narrow overlap or a shared edge makes two wards touch and is refused.
+func TestOverlapFindsNarrowAndTouchingAreas(t *testing.T) {
+	area := func(points ...[2]float64) Area { return Area{Points: points, Y: [2]int{0, 1}} }
+	a := area([2]float64{0.1, 0.1}, [2]float64{0.4, 0.1}, [2]float64{0.4, 0.4}, [2]float64{0.1, 0.4})
+	b := area([2]float64{0.2, 0.2}, [2]float64{0.5, 0.2}, [2]float64{0.5, 0.5}, [2]float64{0.2, 0.5})
+	if !Overlap(a, b) {
+		t.Error("two narrow overlapping outlines do not overlap")
+	}
+	c := area([2]float64{0.4, 0.1}, [2]float64{0.7, 0.1}, [2]float64{0.7, 0.4}, [2]float64{0.4, 0.4})
+	if !Overlap(a, c) {
+		t.Error("two outlines sharing an edge do not overlap")
 	}
 }

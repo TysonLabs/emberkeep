@@ -1021,6 +1021,46 @@ view):
 Within the noise: 76 birds are 152 triangles, and the spray and shafts a
 few hundred more. The join is unchanged (+0 bytes).
 
+**K9, ward monsters (#443).** Built:
+
+- **The wards** (`data/keep/wards.json`, read by `keep.ReadWards`, checked
+  by `playground -validate`): six wards with their outlines, floors,
+  levels, creatures and spawn points, 40 creatures in all.
+
+  | Ward | Where | Floor (over the Crag) | Levels | Creatures |
+  |---|---|---|---|---|
+  | Garden Ward | west of the Hearthyard | −3 to 6 | 1 to 3 | 4 sproutlings, 2 mire newts |
+  | Barracks Ward | east of the Hearthyard | −3 to 6 | 3 to 5 | 2 sproutlings, 3 cinderhounds, a brambleback |
+  | Library Ward | north-west | −3 to 6 | 4 to 7 | 2 mire newts, 3 bloom spitters, a brambleback |
+  | Forge Ward | north-east | −3 to 6 | 4 to 7 | 3 cinderhounds, a bloom spitter, 2 bramblebacks |
+  | Middle Ward | the middle ward's terrace | 30 to 42 | 5 to 8 | 3 cinderhounds, 2 bloom spitters, 2 bramblebacks, the Bloomwarden (8) |
+  | Spire Court | the citadel | 62 to 74 | 8 to 10 | 3 cinderhounds, 2 bloom spitters, 2 bramblebacks, the Drowned Gardener (10) |
+
+- **Waking and sleeping, the caps, interest management, the fall rule,
+  strength and XP**: as "Monsters in the open world" above, and "The
+  Keep's wards" in [Architecture](architecture.md).
+- **Not built:** fighting mode is not kept out of the Hearthyard
+  (decision log); towers, the wall-walk, the Underlake and the Ember
+  Root have no wards yet; drops are K10's.
+
+Measured with `EMBERKEEP_WARD_MEASURE=1 go test ./internal/server/ -run
+TestMeasureWards -v` on an Apple M3 Max: 18 keepers, two walking in each
+ward and six at home, each reporting `Moved` 20 times a second, 20 s
+after 3 s to settle. "Filtered" is K9's interest management; "to
+everyone" tells every keeper on the land of every creature, as without
+it. Bytes are the messages' wire bytes with their 4-byte frames.
+
+| Creatures awake | Tick (mean, slowest 1%) | Server CPU | Bytes a second a keeper, to everyone | Filtered: in a ward | Filtered: at home | Filtered: most |
+|---|---|---|---|---|---|---|
+| 0 | 0.011 ms, 0.021 ms | under 0.1% of a core | 16.9 KB | 16.9 KB | 16.9 KB | 16.9 KB |
+| 10 | 0.013 ms, 0.022 ms | under 0.1% | 22.4 KB | 18.5 KB | 16.9 KB | 20.2 KB |
+| 40 | 0.019 ms, 0.031 ms | under 0.1% | 40.0 KB | 24.7 KB | 16.9 KB | 28.2 KB |
+
+The 16.9 KB with no creatures is the 18 keepers' own moves. With 40
+awake the filter cuts the creatures' part from 23 KB a second for every
+keeper to 8 KB for a keeper in a ward and none for one at home. A tick is
+50 ms: the wards take well under 1% of it.
+
 ## Build order (one pull request each)
 
 | Part | What | Needs |
