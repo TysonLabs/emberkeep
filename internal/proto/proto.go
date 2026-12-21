@@ -62,7 +62,10 @@ import (
 // world.Falling, in chunks, which an older game does not know.
 // Version 20 (#400) added Clock: the time of day on the land, which the
 // server owns.
-const Version = 20
+// Version 21 (#371 S5) added Skill to Shot, the skill's place in the
+// weapon, so every game draws each skill's own shot; and Pinned: an enemy
+// a Snare Arrow holds.
+const Version = 21
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -512,11 +515,13 @@ type Blow struct {
 // along Dir (a unit vector, after the aim's lean toward an enemy) at Speed
 // blocks a second, from the server's time At, at most Range blocks. A game
 // moves it itself; ShotEnded says where it stopped. Who threw it, with a
-// weapon of Family.
+// weapon of Family; Skill is the skill's place in the weapon (0 the basic
+// attack, protocol 21, #371 S5), for its look.
 type Shot struct {
 	ID     int
 	Who    int
 	Family progress.Family
+	Skill  int
 	From   [3]float64
 	Dir    [3]float64
 	Speed  float64
@@ -576,6 +581,15 @@ type Guarded struct {
 	From, Until float64
 }
 
+// Pinned says that a Snare Arrow holds an enemy (protocol 21, #371 S5):
+// Thing cannot walk (or walks at half speed: a boss, a rooted creature)
+// until Until, server time. A game draws vines round its feet until then,
+// or until it is beaten. A later pin of the same thing tells its new end.
+type Pinned struct {
+	Thing int
+	Until float64
+}
+
 // Warded says what is left of a keeper's ward (protocol 17, #371 S3:
 // Ember Shield): Left harm it still takes until Until. A game is told as
 // the ward is given and each time it takes harm; Left 0 is a ward used up
@@ -592,6 +606,7 @@ func (Spot) event()      {}
 func (Mended) event()    {}
 func (Guarded) event()   {}
 func (Warded) event()    {}
+func (Pinned) event()    {}
 
 // BlowCancelled says that another player's blow was given up before its
 // hit: it lands nothing, so a game ends it and shows no hit for it. A

@@ -66,7 +66,7 @@ func messages() []any {
 		proto.Strike{Skill: 0, Yaw: 0.5, Seed: 11, Draw: 640}, // the Bow's draw (#341)
 		proto.Blow{Who: 2, Skill: 1, Seed: 9, Family: progress.Bow, Point: [3]float64{1, 2, 3}},
 		proto.Player{Who: 4, Name: "Dot", Pos: [3]float64{1, 2, 3}, Yaw: 1, Aim: 0.25, Weapon: progress.Bow},
-		proto.Shot{ID: 41, Who: 2, Family: progress.Bow, From: [3]float64{1, 40.5, 2}, Dir: [3]float64{0.6, 0, 0.8}, Speed: 30, Range: 24, At: 12.5},
+		proto.Shot{ID: 41, Who: 2, Family: progress.Bow, Skill: 3, From: [3]float64{1, 40.5, 2}, Dir: [3]float64{0.6, 0, 0.8}, Speed: 30, Range: 24, At: 12.5},
 		proto.ShotEnded{ID: 41, Pos: [3]float64{7, 40.5, 10}},
 		proto.Spot{ID: 42, Who: 1, Family: progress.EmberCenser, Skill: 1, At: [3]float64{5, 30, 5}, Radius: 3, From: 2, Until: 7, Heal: true},
 		proto.Spot{ID: 43, Who: 1, Family: progress.Bow, Skill: 1, At: [3]float64{5, 30, 5}, Radius: 2.5, From: 2, Until: 7, Patch: true},
@@ -178,6 +178,7 @@ func messages() []any {
 		proto.Revive{Who: 2, Share: 0.25, Rate: 1.0 / 3, At: 44.5},
 		proto.Guarded{Who: 3, From: 12.12, Until: 14.62},
 		proto.Warded{Who: 2, By: 4, Left: 18, Until: 30.5},
+		proto.Pinned{Thing: 7, Until: 41.25},
 		proto.DungeonState{Run: 4, Dungeon: "glasshouse", Phase: proto.DungeonFell, Room: 1, Rooms: 4, From: 9, Until: 129, Winds: 1, WindsMost: 2},
 		proto.DungeonNote{Note: proto.NoteFamily, Who: [2]int{1, 4}, At: 3},
 		proto.DungeonNote{Note: proto.NoteHome, Who: [2]int{2, 0}, Name: "Cy", At: 3},

@@ -379,8 +379,8 @@ Delver, Wright).
   Back jumps 6 blocks back and ends the keeper's own blow, as a roll
   does; Fireball bursts on its first enemy; Rekindle gets fallen friends
   in a dungeon up at once. Every skill has its own icon, and Spin
-  Slash, Shield Bang, Shield Charge and Leap Back their own clips (S5,
-  #415); their own effects come in S5's second part.
+  Slash, Shield Bang, Shield Charge and Leap Back their own clips, and
+  every skill its own effect, in the player's colours (S5, #415).
 - **A weapon type's ten levels, to start with:** two skills at level 1 (the
   basic attack and the signature skill); a new skill at levels 2, 4, 6 and
   8 (the sixteen skills of [Weapon skills](skills.md); one not built yet

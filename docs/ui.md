@@ -781,7 +781,7 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   user's feet). Flame Line is a **strip**: a gold rectangle from the
   user's feet the way they look, the same fill and edge, aimed from the
   feet and placed where the server says (Spot's Length, Width and Yaw),
-  with Burning Ground's flames along it until design draws its own. A
+  with Flame Line's own gold flames along it (#371 S5). A
   skill with no aim that hits round the body (Spin Slash, Fire Ring)
   shows its circle in gold on the ground for 0.35 s from its hit, in
   every game, round the keeper where they stand at the hit; a blow given
@@ -789,17 +789,32 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   through its cast, in every game, until it lands or is given up.
   Shield Bang (#371 S3) flashes its circle the same way. Drowsy Smoke is
   a gold circle; Ember Shield is a healing (sky, dashed, plus) circle,
-  since it acts on friends. Until design draws their effects (S5): a
-  **raised shield** (Raise Shield) is a gold half-circle, 2 blocks out
-  and as wide as its guard (120°), on the ground in front of the keeper
-  in every game while it is up; a **ward** is a small sky circle (0.9
-  blocks, dashed, no plus) at the warded keeper's feet while it holds.
-  Code: `cmd/emberkeep/states.go`.
+  since it acts on friends. A **raised shield** (Raise Shield) is a gold
+  half-circle, 2 blocks out and as wide as its guard (120°), on the
+  ground in front of the keeper in every game while it is up; a **ward**
+  is a small sky circle (0.9 blocks, dashed, no plus) at the warded
+  keeper's feet while it holds. Code: `cmd/emberkeep/states.go`.
   Part S4 (#371): Shield Charge's aimed shape is the gold strip of its
   dash, 8 blocks long and as wide as the slam, from the feet the way the
   camera looks. A Fireball's burst shows as a gold circle on the ground
   for 0.35 s where it burst, in every game. Rekindle is a healing circle.
-  Leap Back plays its own hop back (`bow-leap`, S5) as it moves back. All until design draws their effects (S5).
+  Leap Back plays its own hop back (`bow-leap`, S5) as it moves back.
+  **Each skill's own effect** (#371 S5) plays on top of these shapes, in
+  every game: the shapes stay, so the reach still shows. Spin Slash,
+  Shield Bang and Fire Ring flash their circle (steel and gold, gold
+  rings of sound, gold flames), and Spin Slash's blade leaves its trail
+  all round. A raised shield glints and gold motes run along its arc; a
+  ward is a shell of sky motes round the keeper. Shield Charge throws
+  up pale dust with a glow at the shield, and Leap Back puffs dust where
+  the feet leave the ground and land. Triple Shot's arrows have gold
+  tips, Piercing Arrow a long bright trail, and a Fireball is a big gold
+  ball that bursts in flames. Snare Arrow's held enemy has green vines
+  round its feet while it is held. Meteor's falling star comes down
+  from the sky through the cast, then the ground cracks and burns.
+  Warm Glow, Ember Shield, Drowsy Smoke (violet puffs) and Rekindle
+  glow, flash and drift in their circles. All in the player's colours;
+  fire is gold. The list: docs/skills.md, "Effects". Code:
+  `cmd/emberkeep/skilllook.go`, `data/effects/abilities.json`.
 - **Arrows and fire bolts** (#321) fly from where and when the server
   says (Shot) and stop where it says (ShotEnded): an arrow is a thin wood
   shaft with a cool white tip and two small cream feathers; a fire bolt

@@ -127,8 +127,22 @@ func TestEveryAbilityTheGameShowsIsInTheData(t *testing.T) {
 		}
 	}
 	for _, f := range []progress.Family{progress.Bow, progress.FireStaff, progress.EmberCenser} {
-		if shotAbility(f) == "" {
+		if shotAbility(f, 0) == "" {
 			t.Errorf("the %v's shot has no ability effect", f)
+		}
+	}
+	// And every skill's own (#371 S5), with the shield's, the ward's and
+	// the hold's.
+	for id, l := range skillLooks {
+		for _, name := range []string{l.shot, l.spot, l.burst, l.around, l.move, l.fall, l.pin} {
+			if name != "" && len(built.Abilities[name].Emitters) == 0 {
+				t.Errorf("abilities.json has no effect %s for %s", name, id)
+			}
+		}
+	}
+	for _, name := range []string{shieldRaise, emberWard} {
+		if len(built.Abilities[name].Emitters) == 0 {
+			t.Errorf("abilities.json has no effect for %s", name)
 		}
 	}
 }

@@ -146,6 +146,7 @@ type shotLook struct {
 	stopped float64 // seconds since it stopped where it hit; below 0 still flying
 	width   float64 // how wide it is, in blocks: an Ember Wave's crescent (#343)
 	id      int     // the server's number, for its embers' flicker
+	skill   int     // the skill's place in the weapon (#371 S5: its own look)
 }
 
 type spotLook struct {
@@ -172,6 +173,12 @@ type spotLook struct {
 	// at a keeper's feet: no plus in it.
 	arc  float64
 	ward bool
+	// ability is the effect it plays in abilities.json, when it is not
+	// worked out from its family and skill (#371 S5: a circle round the
+	// body, a raised shield, a ward, a dash, a hold, Meteor's fall).
+	// fxOnly says it is an effect alone: no shape is drawn.
+	ability string
+	fxOnly  bool
 }
 
 // blowSpot is a short-lived shape attached to a blow rather than a
@@ -183,6 +190,9 @@ type blowSpot struct {
 	seed        uint32
 	from, until float64
 	follow      bool
+	// ride keeps it under its keeper, the way they face, to its end, not
+	// only until its hit: a dash's effect (#371 S5).
+	ride bool
 }
 
 // volleyNow gives the shots and spots to draw now, and the aimed spot's
@@ -206,18 +216,24 @@ func (g *game) volleyAt(now float64) volley {
 		gone := math.Min(dist(f.shot.From, at), f.shot.Range)
 		full := f.shot.Family == progress.Bow && f.shot.Speed >= combat.Of(progress.Bow).Basic.Shot.Speed-1e-9
 		out.shots = append(out.shots, shotLook{at: at, dir: f.shot.Dir, family: f.shot.Family, gone: gone, full: full,
-			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family)})
+			stopped: f.stoppedFor(now), id: f.shot.ID, width: waveWide(f.shot.Family), skill: f.shot.Skill})
 	}
 	keepBlows := g.blowSpots[:0]
 	for _, s := range g.blowSpots {
 		if now > s.until {
 			continue
 		}
-		if s.follow && now <= s.from {
+		if s.follow && (now <= s.from || s.ride) {
 			if s.who == me {
 				s.look.at = g.player.Pos
+				if s.ride {
+					s.look.yaw = g.turned
+				}
 			} else if o := g.others[s.who]; o != nil {
 				s.look.at = o.pos
+				if s.ride {
+					s.look.at, s.look.yaw = o.shown, o.turned
+				}
 			}
 		}
 		keepBlows = append(keepBlows, s)
@@ -241,6 +257,7 @@ func (g *game) volleyAt(now float64) volley {
 	}
 	g.spots = keep
 	out.spots = append(out.spots, g.statesAt(now)...) // raised shields and wards (#371 S3)
+	out.spots = append(out.spots, g.pinsAt(now)...)   // Snare Arrow's holds (#371 S5)
 	if s, n := g.fight.Aimed(); s != nil && s.Spot != nil && g.mode == fighting && !g.flying {
 		// The circle the server will place: with the perks and mastery (#322).
 		_, mastered := g.progress.Character.Mastered(progress.Built(), g.inHand())
@@ -261,7 +278,9 @@ func (g *game) volleyAt(now float64) volley {
 // must be on.
 func drawVolley(sh volley) {
 	for _, s := range sh.spots {
-		drawSpot(s)
+		if !s.fxOnly {
+			drawSpot(s)
+		}
 	}
 	for _, s := range sh.shots {
 		drawShot(s)
@@ -412,23 +431,37 @@ const (
 
 // spotAbility gives the ability a placed circle's effect is, in
 // abilities.json, or "" for none: an aimed preview and a Sticky Rain
-// patch have none.
+// patch have none. A skill of #371 plays its own (S5): a burst's patch
+// its burst, a circle or a strip its own fire, smoke or glow; one it
+// names itself (round the body, a shield, a ward, a dash, a hold, a fall)
+// that.
 func spotAbility(s spotLook) string {
+	look := lookOf(s.family, s.skill)
 	switch {
-	case s.aimed || s.patch:
+	case s.ability != "":
+		return s.ability
+	case s.aimed:
 		return ""
+	case s.patch:
+		return look.burst
+	case look.spot != "":
+		return look.spot
 	case s.family == progress.Bow && s.skill == 1:
 		return rainOfArrows
 	case s.family == progress.FireStaff && !s.heal:
-		return burningGround // and the new skills' fire: Flame Line, Meteor (#371, until S5)
+		return burningGround
 	case s.family == progress.EmberCenser && s.heal:
 		return ringOfEmbers
 	}
 	return ""
 }
 
-// shotAbility gives the ability a shot's effect is, in abilities.json.
-func shotAbility(f progress.Family) string {
+// shotAbility gives the ability a shot's effect is, in abilities.json: a
+// skill's own (#371 S5), or its family's.
+func shotAbility(f progress.Family, skill int) string {
+	if name := lookOf(f, skill).shot; name != "" {
+		return name
+	}
 	switch f {
 	case progress.Bow:
 		return arrow
@@ -448,7 +481,7 @@ func (g *game) trackAbilities(v volley) {
 	// order on every client, so a shared cap keeps the same runs' motes.
 	slices.SortFunc(v.shots, func(a, b shotLook) int { return cmp.Compare(a.id, b.id) })
 	for _, s := range v.shots {
-		name := shotAbility(s.family)
+		name := shotAbility(s.family, s.skill)
 		if name == "" || !impact.HasAbility(name) {
 			continue
 		}
@@ -463,10 +496,21 @@ func (g *game) trackAbilities(v volley) {
 		if name == "" || !impact.HasAbility(name) {
 			continue
 		}
+		if name == meteorFall {
+			// Meteor's falling star, over its cast (#371 S5): a shot
+			// falling from the sky to the circle's middle as the cast
+			// bar fills.
+			u := 1.0
+			if s.life > 0 {
+				u = s.age / s.life
+			}
+			g.thrown.Track(impact.AbilityKey{Ability: name, ID: s.id}, fallAnchor(s.at, u))
+			continue
+		}
 		if s.length > 0 {
-			// A strip's fire is circles along it, until design draws its
-			// own (#371, S5): each its own key, kept apart from the
-			// server's numbers by being below 0.
+			// A strip's fire is circles along it (#371: Flame Line), each
+			// its own key, kept apart from the server's numbers by being
+			// below 0.
 			n := int(math.Ceil(s.length / s.width))
 			sin, cos := math.Sincos(s.yaw)
 			for i := range n {
@@ -476,8 +520,13 @@ func (g *game) trackAbilities(v volley) {
 			}
 			continue
 		}
-		// The spot's own radius and life, as the server placed it.
-		g.thrown.Track(impact.AbilityKey{Ability: name, ID: s.id}, impact.Anchor{At: s.at, Radius: s.radius, Age: s.age, Life: s.life})
+		// The spot's own radius and life, as the server placed it. One
+		// that faces (a raised shield's arc, a dash) faces its way, and
+		// its shield hand is near (#371 S5).
+		sin, cos := math.Sincos(s.yaw)
+		hand := handNear(s.at, s.yaw)
+		g.thrown.Track(impact.AbilityKey{Ability: name, ID: s.id}, impact.Anchor{At: s.at, Radius: s.radius, Age: s.age, Life: s.life,
+			Dir: [3]float64{cos, 0, sin}, Tip: hand, Hand: hand, Sockets: s.ability != ""})
 	}
 	for _, t := range v.more {
 		if impact.HasAbility(t.key.Ability) {

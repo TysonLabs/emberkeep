@@ -146,6 +146,8 @@ const (
 	tWarded  = 96
 	// Day and night (#400).
 	tClock = 97
+	// A Snare Arrow's hold (#371 S5).
+	tPinned = 98
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -316,7 +318,7 @@ func Append(dst []byte, m any) ([]byte, error) {
 	case proto.Wielded:
 		return u(u(append(dst, tWielded), zig(m.Who)), zig(int(m.Family))), nil
 	case proto.Shot:
-		dst = u(u(u(append(dst, tShot), zig(m.ID)), zig(m.Who)), zig(int(m.Family)))
+		dst = u(u(u(u(append(dst, tShot), zig(m.ID)), zig(m.Who)), zig(int(m.Family))), zig(m.Skill))
 		return reals(dst, m.From[0], m.From[1], m.From[2], m.Dir[0], m.Dir[1], m.Dir[2], m.Speed, m.Range, m.At), nil
 	case proto.ShotEnded:
 		return reals(u(append(dst, tShotEnded), zig(m.ID)), m.Pos[0], m.Pos[1], m.Pos[2]), nil
@@ -372,6 +374,8 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return reals(u(append(dst, tGuarded), zig(m.Who)), m.From, m.Until), nil
 	case proto.Warded:
 		return reals(u(u(u(append(dst, tWarded), zig(m.Who)), zig(m.By)), zig(m.Left)), m.Until), nil
+	case proto.Pinned:
+		return reals(u(append(dst, tPinned), zig(m.Thing)), m.Until), nil
 	case proto.DungeonHaul:
 		return m.Found.Append(u(append(dst, tDungeonHaul), zig(m.XP))), nil
 	case proto.Deeds:
@@ -720,7 +724,7 @@ func Parse(b []byte) (any, error) {
 	case tWielded:
 		m = proto.Wielded{Who: r.int(), Family: progress.Family(r.int())}
 	case tShot:
-		m = proto.Shot{ID: r.int(), Who: r.int(), Family: progress.Family(r.int()), From: r.place(), Dir: r.place(), Speed: r.real(), Range: r.real(), At: r.real()}
+		m = proto.Shot{ID: r.int(), Who: r.int(), Family: progress.Family(r.int()), Skill: r.int(), From: r.place(), Dir: r.place(), Speed: r.real(), Range: r.real(), At: r.real()}
 	case tShotEnded:
 		m = proto.ShotEnded{ID: r.int(), Pos: r.place()}
 	case tSpot:
@@ -783,6 +787,8 @@ func Parse(b []byte) (any, error) {
 		m = proto.Guarded{Who: r.int(), From: r.real(), Until: r.real()}
 	case tWarded:
 		m = proto.Warded{Who: r.int(), By: r.int(), Left: r.int(), Until: r.real()}
+	case tPinned:
+		m = proto.Pinned{Thing: r.int(), Until: r.real()}
 	case tDungeonHaul:
 		e := proto.DungeonHaul{XP: r.int()}
 		f, rest, err := gear.ReadFound(r.rest(), gear.Built())

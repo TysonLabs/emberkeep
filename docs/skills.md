@@ -7,9 +7,8 @@ and Meteor. S3 built (#401): the states, and Raise Shield, Shield Bang,
 Snare Arrow, Ember Shield, Drowsy Smoke and Fire Ring's push; heals and
 wards grow with the weapon level. S4 built (#402): moves, bursts and
 revives, and Shield Charge, Leap Back, Fireball and Rekindle; every
-family has its five skills. S5 (the look) is being built (#415): its
-first part, the four new clips and the sixteen icons, is built; the
-effects come in its second.** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
+family has its five skills. S5 built (#415): the four new clips, the
+sixteen icons and every skill's own effect (protocol 21).** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. When a part is built, its section here says "Built" and the
 matching sections of [design.md](design.md) and [ui.md](ui.md) change in
@@ -194,14 +193,15 @@ written and played:
 - `around: {"radius_blocks": r}` on a self skill, with its `harm` and an
   optional `burn` beside it (not in a shot or a spot): every enemy inside
   the circle round the body at the clip's hit takes the harm, then the
-  burn. The games show the circle in gold for 0.35 s from the hit, until
-  design draws its effect (S5).
+  burn. The games show the circle in gold for 0.35 s from the hit, with
+  the skill's own effect on it (S5: `spin_slash`, `shield_bang`,
+  `fire_ring`).
 - A spot `at_self` or a `strip` has no `range_blocks`; a strip has no
   `radius_blocks`. Both are put at the user's feet as the spot lands
   (where they stand then), and a strip runs the way the blow faces. The
   server tells a strip as a `Spot` with `Length`, `Width` and `Yaw`
   (protocol 16) and `Radius` 0; the games draw it as a gold rectangle,
-  with Burning Ground's flames as circles along it until S5. The aimed
+  with Flame Line's own flames (`flame_line`, S5) as circles along it. The aimed
   strip shows from the feet the way the camera looks.
 - `first_harm` hurts the enemies inside once as the spot lands, before
   its first tick. A spot of `first_harm` alone (no `harm`) acts on
@@ -226,7 +226,8 @@ played:
   every game `Guarded{Who, From, Until}` (protocol 18), and a lowered
   shield again with `Until` the moment it went down; the games draw a
   gold half-circle of 2 blocks in front of the keeper while it is up,
-  until S5.
+  with `shield_raise` (S5): a glint on the shield and gold motes on the
+  arc.
 - `taunt_s` on an around skill (Shield Bang): each creature the hit
   reaches and does not beat picks the user as its target for that long,
   whoever is nearer; the end boss aims its attacks at them too
@@ -238,7 +239,10 @@ played:
   Shield Slam's push is the larger of the two.
 - `pin_s` on a shot (Snare Arrow): the creature it hits and does not beat
   cannot walk for that long; a rooted creature or a boss walks at half
-  speed (`combat.PinBoss`). It still attacks.
+  speed (`combat.PinBoss`). It still attacks. The server tells every
+  game `Pinned{Thing, Until}` (protocol 21, S5), and a keeper who arrives
+  while it holds; the games draw `snare`'s green vines round its feet
+  until then, or until it is beaten. A later pin tells its new end.
 - `slow` on a spot (Drowsy Smoke): creatures inside walk at that share
   of their speed from its landing to its end. A spot may slow and harm
   nothing (it then acts on enemies only). When a pin, a sticky patch and
@@ -255,8 +259,9 @@ played:
   every game `Warded{Who, By, Left, Until}` (protocol 18) as it is given
   and each time it takes harm (`Left` 0: used up); a hit it takes whole
   sends no `PlayerHurt`. The games draw a small sky-blue circle at the
-  keeper's feet while it holds, and the player's own as "+n" in sky blue
-  after their health, until S5.
+  keeper's feet while it holds, with `ember_ward`'s shell of sky motes
+  round the keeper (S5), and the player's own as "+n" in sky blue after
+  their health.
 
 Built in S4 (#402): `move`, a shot's `burst` and a spot's `revive`. How
 they are written and played:
@@ -286,7 +291,7 @@ they are written and played:
   range's end. Every enemy within the circle there takes the skill's
   harm, then the shot's burn (`Server.burst`); the ball hits nothing
   else. The server tells the games the circle as a `Spot` with `Patch`
-  for 0.35 s (no protocol change), drawn gold until S5.
+  for 0.35 s (no protocol change), drawn gold with `fireball_burst` (S5).
 - `revive: true` on a spot on friends (Rekindle): at each tick every
   downed keeper inside in a dungeon run gets up at once where they
   knelt, as when a friend helps them up (`delveUp`: the revive health
@@ -429,15 +434,59 @@ An example, the Bow's level-8 skill:
 4. **S4 Movement, burst and revive (built, #402).** `move` (deterministic, in
    `internal/physics` ticks), `burst`, `revive`. Brings Shield Charge,
    Leap Back, Fireball and Rekindle.
-5. **S5 Look (#415; clips and icons built, effects next).** The clips (`spin`, `shield-bang`, `shield-charge`,
-   `bow-leap`), the new effects in `data/effects/abilities.json`
-   (`shield_raise`, `piercing_arrow`, `snare`, `fireball_burst`, `meteor`,
-   `ember_ward`, `drowsy_smoke`, `rekindle`), and the sixteen icons.
-   S1 to S4 play the stand-in clips and existing effects until then.
+5. **S5 Look (built, #415).** The clips (`spin`, `shield-bang`,
+   `shield-charge`, `bow-leap`), the sixteen icons, and an effect of its
+   own for every skill of levels 2 to 8 in `data/effects/abilities.json`
+   (see "Effects" below). Protocol 21: `Shot.Skill` and `Pinned`.
 
 Each part updates design.md (the weapon sections), ui.md (the bar and
 Talents & Abilities), movement.md where a move is added, tooling.md for the
 data format, and `docs/playtest.md` with what to try.
+
+## Effects (S5, built)
+
+Every skill of levels 2 to 8 plays its own effect from
+`data/effects/abilities.json` on top of the gold and sky shapes that
+show what it reaches; the shapes stay, so a child still sees where a
+skill hits. The effects keep to the player's colours: golds, steel
+white, sky blue, vine green and smoke violet. Fire is gold, as orange
+and red are the enemies' danger colours. The game picks them in
+`cmd/emberkeep/skilllook.go` (`skillLooks`, by skill id).
+
+| Skill | Effect | What it shows | Where the game puts it |
+|---|---|---|---|
+| Raise Shield | `shield_raise` | A glint on the shield, gold motes along the half-circle | The raised shield (`Guarded`) |
+| Shield Bang | `shield_bang` | A gold flash, two rings of sound, a bright flash at the body, sparks | The circle round the body, at the hit |
+| Spin Slash | `spin_slash` | A steel-white and gold flash and ring wave, sparks and sparkles round the circle; the blade's trail all round | The circle round the body, at the hit |
+| Shield Charge | `shield_charge` | Pale dust thrown up behind, a gold glow and sparks at the shield | Rides with the keeper for the dash |
+| Leap Back | `leap_back` | A puff of pale dust and a small gold ring where the feet leave the ground, and where they land | Rides with the keeper for the dash |
+| Triple Shot | `triple_shot` | A thin gold-tipped trail on each of the three arrows | Each shot (`Shot.Skill`) |
+| Piercing Arrow | `piercing_arrow` | A long, bright white-gold trail, motes and sparkles | The shot (`Shot.Skill`) |
+| Snare Arrow | `snare` | The arrow, then green vines curling up round the held enemy's feet | The held enemy (`Pinned`) |
+| Fire Ring | `fire_ring` | Gold flames standing up round the ring's edge, embers, a wave out | The circle round the body, at the hit |
+| Flame Line | `flame_line` | Low gold flames along the strip | Circles along the strip |
+| Fireball | `fireball`, `fireball_burst` | A ball of gold fire twice the bolt's size; a blast of flames and sparks where it bursts | The shot (`Shot.Skill`); the burst's circle |
+| Meteor | `meteor_fall`, `meteor` | A falling star from the sky to the circle through the cast; then a flash, a crack ring, sparks and burning ground | The aimed circle through the cast; the landed circle |
+| Warm Glow | `warm_glow` | A sky and gold glow at the feet, rising motes and sparkles | Its circle |
+| Ember Shield | `ember_shield`, `ember_ward` | A sky flash over the circle; then a shell of sky motes round each warded keeper | Its circle; each ward (`Warded`) |
+| Drowsy Smoke | `drowsy_smoke` | Slow violet puffs drifting low, a few sleepy sparkles | Its circle |
+| Rekindle | `rekindle` | A big sky burst, a column of light, sparks rising | Its circle |
+
+The server tells every game which skill fired a shot (`Shot.Skill`, the
+skill's place in the weapon; 0 the basic attack) and which enemy a Snare
+Arrow holds (`Pinned`), both protocol 21; the rest come from the events
+the games already had (`Blow`, `Spot`, `Guarded`, `Warded`). A skill
+from a data folder with another id plays its family's effects.
+
+![Each skill's effect a moment after its hit, in the training grounds (`-grounds -orbit 15`)](images/skill-effects-day.png)
+
+![The same at night, on the land (`-hour 21`)](images/skill-effects-night.png)
+
+To check them: `-screenshot … -fight -third -skill-fx <skill>` with the
+skill's id in dashes (for example `spin-slash`, and `meteor-cast` for
+Meteor's cast) in the game; `-vfx <name>` and `-vfx-sheet` in the
+playground (docs/playground.md). `-bench S -bench-skills` measures the
+frames with the effects firing (docs/playtest.md).
 
 ## Open
 
@@ -457,7 +506,11 @@ data format, and `docs/playtest.md` with what to try.
   the skill's `around`); Shield Charge's keeps the slam's strip, the
   dash's width. Leap Back's hop lifts the drawn hips only; the physics
   body stays on the ground. The other skills keep their family's clip,
-  as the spec's table says.
+  as the spec's table says. Effects: the shapes that show a skill's
+  reach stay, and each skill's effect plays on top; fire is drawn in
+  golds, not orange (the enemies' danger colour). The server now tells
+  which skill fired a shot and which enemy a Snare Arrow holds
+  (protocol 21), rather than games guessing. Codex tiebreak: protocol 21 over client-side guessing — it identifies shots and holds for every game; guessing from timing and movement cannot be reliable.
 
 - Engineering calls (S4): Leap Back's hop is left to S5's clip (the body
   stays on the ground); Leap Back ends a blow as a roll does; Shield

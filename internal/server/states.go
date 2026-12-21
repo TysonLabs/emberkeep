@@ -128,6 +128,7 @@ func (s *Server) taunted(t *thing) *player {
 func (s *Server) pin(t *thing, until float64) {
 	if t.brain != nil {
 		t.pinUntil = max(t.pinUntil, until)
+		s.tellIn(t.in, nil, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // its vines (#371 S5)
 	}
 }
 

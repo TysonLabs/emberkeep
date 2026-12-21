@@ -124,7 +124,7 @@ func TestAStripSpotIsKept(t *testing.T) {
 	if len(v.spots) != 1 || v.spots[0].length != 10 || v.spots[0].width != 2 || v.spots[0].yaw != 0.3 {
 		t.Fatalf("drawn %+v", v.spots)
 	}
-	if spotAbility(v.spots[0]) != burningGround {
-		t.Error("the strip has no fire")
+	if got := spotAbility(v.spots[0]); got != "flame_line" {
+		t.Errorf("the strip plays %q, want Flame Line's own fire (#371 S5)", got)
 	}
 }

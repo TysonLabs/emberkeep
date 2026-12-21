@@ -158,6 +158,7 @@ func main() {
 	flag.StringVar(&wildMode, "wildlife", wildOn, "the land's animals: on (the day's), off (none, to compare frame times with -bench), night (the night's at any hour: fireflies, owls, frogs, deer and fish) or gallery (with -screenshot: one of each in a row in front of the camera, to check their figures)")
 	flag.BoolVar(&lightsDemo, "lights", false, "put torches, lanterns and a lit window round the start, in this game's copy of the world only, to check their light (#400): with -hour 21 at a plot, or with -y in a cavern")
 	flag.Float64Var(&fixedHour, "hour", -1, "show the land at this hour, 0 to 24, standing still, instead of the server's time of day (#400): for pictures and the frame bench, for example -hour 21 for the night or -hour 18.2 for the sunset")
+	flag.BoolVar(&benchSkills, "bench-skills", false, "with -bench: stay with the player and fire the weapon skills' effects round them all the time, many at once (#415), instead of flying")
 	flag.Float64Var(&benchLow, "bench-low", 0, "with -bench: fly this many blocks over the ground, low over the land among the animals (#387), instead of high over the hills")
 	logTo := flag.String("log", "", "the file to keep a log of this run in, or none (default: "+LogEnv+", then logs/game.log in the Emberkeep folder)")
 	flag.Parse()
@@ -287,6 +288,10 @@ func main() {
 	}
 	if !(benchLow == 0 || benchLow >= 2 && benchLow <= 100) {
 		fmt.Fprintln(os.Stderr, "emberkeep: -bench-low must be from 2 to 100 blocks")
+		os.Exit(2)
+	}
+	if benchSkills && (*bench == 0 || benchLow != 0) {
+		fmt.Fprintln(os.Stderr, "emberkeep: -bench-skills needs -bench, and not -bench-low")
 		os.Exit(2)
 	}
 	if *shotSize != "" {
@@ -513,6 +518,7 @@ type game struct {
 	// guards and wards are each keeper's raised shield and ward, by
 	// their number, as the server told them (states.go, #371 S3).
 	guards   map[int]guardSeen
+	pins     map[int]pinSeen // the enemies Snare Arrows hold, by thing (#371 S5)
 	wards    map[int]wardSeen
 	hitBurns map[int]burnFeel // a shot's later burn, by the thing it hit (#356)
 	// blueprints are the player's saved builds, by slot, as the server
@@ -1812,6 +1818,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		loadTime     float64   // seconds until the whole world was drawn
 		flightAt     time.Time // when the measuring flight began
 		frameTimes   []float32
+		volleyed     float64 // -bench-skills: the bench's seconds up to the last volley (#415)
 		shownTotal   int
 		drawnTotal   int
 		animalsTotal int // animals drawn, summed over the measured frames
@@ -2103,9 +2110,16 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 				runtime.ReadMemStats(&mem)
 				fmt.Print(st.report(sc.look.String(), loadTime, float64(shownTotal)/float64(len(frameTimes)), float64(drawnTotal)/float64(len(frameTimes)), sc.held(), sc.faces, valley.Chunks(), float64(mem.Sys)/(1<<20)))
 				fmt.Printf("animals drawn a frame %.1f (-wildlife %s, -bench-low %g)\n", float64(animalsTotal)/float64(len(frameTimes)), wildMode, benchLow)
+				if benchSkills {
+					fmt.Printf("skill volleys %d, one every %g s (-bench-skills)\n", int(volleyed/benchVolley), benchVolley)
+				}
 				return nil
 			}
-			benchPath(&g.cam, flown, benchLow, g.land.Ground)
+			if benchSkills {
+				volleyed = benchSkillsAt(g, flown, volleyed) // the camera stays with the player
+			} else {
+				benchPath(&g.cam, flown, benchLow, g.land.Ground)
+			}
 		}
 
 		if screenshot != "" && freePointer != nil {

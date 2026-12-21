@@ -108,8 +108,14 @@ func TestTripleShotFliesAFan(t *testing.T) {
 			t.Errorf("the dummy on side %d took %d, want %d", i, taken(side), tri.Harm)
 		}
 	}
-	if got := len(events[proto.Shot](s, bob.who)); got != 3 {
+	shots := events[proto.Shot](s, bob.who)
+	if got := len(shots); got != 3 {
 		t.Errorf("Bob was told of %d shots, want 3", got)
+	}
+	for _, sh := range shots {
+		if sh.Skill != n {
+			t.Errorf("a shot of Triple Shot says skill %d, want %d (#371 S5: its look)", sh.Skill, n)
+		}
 	}
 }
 
