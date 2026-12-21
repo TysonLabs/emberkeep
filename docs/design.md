@@ -271,6 +271,10 @@ Delver, Wright).
 - **Every weapon has a survival skill.** Each weapon type has one skill or
   ability of its own that keeps its user alive: a block, a dodge, a ward,
   a way to mend. So every weapon is a sound choice for playing alone.
+  Planned (#371, [Weapon skills](skills.md)): for the four starter
+  weapons it is the skill of weapon level 2 (Raise Shield, Leap Back,
+  Fire Ring, Warm Glow); before level 2 the Dodge roll is every weapon's
+  way out.
 - **The sword and shield is the weapon for the front of a group.** It is
   the one built to hold enemies and take their hits, and the one a party
   wants its melee player to bring to a dungeon. The other melee weapons
@@ -310,10 +314,16 @@ Delver, Wright).
   trail and no ground shape. Every hit goes through the server's hurt,
   so the end boss's glow still doubles it (#340).
 - **A weapon type has six skills, and four are in use.** The player
-  chooses the four outside combat. The survival skill is one of the six
-  and is there from level 1.
-- **A weapon type's ten levels, to start with:** two skills at level 1; a
-  new skill at levels 2, 4, 6 and 8; a perk, picked from two, at levels
+  chooses the four outside combat. The survival skill is one of the six.
+  Planned (#371, [Weapon skills](skills.md)): the six are the basic
+  attack, the signature skill and the four skills of levels 2, 4, 6 and
+  8. The basic attack is always on the left mouse button; the bar has
+  four skill slots (keys 1 to 4), and from level 8, with five skills, the
+  keeper picks four on Talents & Abilities, outside a fight.
+- **A weapon type's ten levels, to start with:** two skills at level 1 (the
+  basic attack and the signature skill); a new skill at levels 2, 4, 6 and
+  8 (not built: "Coming soon" today; the sixteen skills are specified in
+  [Weapon skills](skills.md)); a perk, picked from two, at levels
   3, 5, 7 and 9; and at level 10 a mastery, which is a stronger form of
   one skill the player chooses.
 - **The fourth family is support, not "healer".** Support helps friends
@@ -994,8 +1004,12 @@ dodges, 3 at 8. With the bonus wave: 2 at 5, 3 at 10.
 ## The land: one hexagon for each player
 
 Decided. This replaces "the valley is the whole world" above: the story of
-the Heartfire and the dragon stays, and where the mountain and the keep
-stand in the new land is still to be settled.
+the Heartfire and the dragon stays. **The keep stands in the heart**
+(decided 20 December 2026, #369): the Keep, a castle of giants about 250 m
+across on a crag in the middle of the heart, with the Heartfire burning on
+top of its highest tower, 136 m above the ground and seen from every plot.
+See [The Keep](keep.md). Where the dragon's mountain stands is still to be
+settled.
 
 - **The world belongs to the server.** It is always there, whoever is
   playing.
@@ -1031,7 +1045,11 @@ stand in the new land is still to be settled.
 
 - **A heart.** The first hexagon is the server's own: shared ground with the
   keep and the ways down to dungeons. Players' hexagons are placed
-  round it in a spiral, so the land stays compact.
+  round it in a spiral, so the land stays compact. Planned (#368, #369):
+  the heart grows to seven hexagons (the middle and the first ring),
+  players' plots start in the second ring, and the Keep fills the heart:
+  its courtyard, the Hearthyard, holds the ways down to dungeons, a quest
+  board and the heart's hearth ([The Keep](keep.md)).
 - **The road rule.** From the middle of a hexagon a road runs to the middle
   of each neighbour that exists, and is made when the neighbour is placed.
   The owner cannot block it. Proposed details: a road is about 3 m wide,
@@ -1068,12 +1086,14 @@ Open:
 - Can a player earn a second hexagon?
 - Can an owner let named friends build on their land?
 - Can monsters, weather or the dragon damage a player's land?
-- Does anything live in the fogged land, or do monsters live only in
-  dungeons and the heart? Tyson's lean, 15 December 2026: no fighting is
-  needed outside dungeons for now; monsters in the open world may be added
-  later. Whether the heart has any is still open. See "Action bar" in
+- Does anything live in the fogged land? Tyson's lean, 15 December 2026:
+  no fighting is needed outside dungeons for now; monsters in the open
+  world may be added later. See "Action bar" in
   [User interface standards](ui.md#action-bar) for what this means for
-  the two modes.
+  the two modes. **Decided for the heart** (20 December 2026, #369): yes,
+  monsters live in the Keep's wards, towers and caverns, with enemy levels
+  that rise with height and depth; its courtyard, the Hearthyard, is
+  always safe ([The Keep](keep.md), "What is inside").
 - What happens to the hexagon of a player who stops playing?
 
 ## Goals
@@ -1171,7 +1191,8 @@ make there, are in [User interface standards](ui.md#open-decisions).
    frost dragon that stole the fire because it was cold would be stranger.
 3. Who lived in the valley before, and what happened to them?
 4. Are there friendly characters in the keep? Decided: none of them sells
-   or makes gear; the hearth does that.
+   or makes gear; the hearth does that. Whether traders of other things
+   stand in the Keep's Hearthyard is open ([The Keep](keep.md), "Open").
 5. Decided: the game is first person, with a key to switch to third person.
    Combat is designed for third person, where the shapes on the ground are
    easy to see. Still open: how skills are aimed in first person,

@@ -1,0 +1,304 @@
+# Weapon skills: levels 2, 4, 6 and 8
+
+**Status: design spec, not built.** Issue #371, part 3 of the progression
+epic #367. Design and content leads were out; the calls here were made by
+engineering with a Codex tiebreak (recorded at the end), for design to
+review. When a part is built, its section here says "Built" and the
+matching sections of [design.md](design.md) and [ui.md](ui.md) change in
+the same pull request.
+
+Each of the four starter weapon families gets a new skill at weapon levels
+2, 4, 6 and 8 (`skill_levels` in `data/progress/progress.json:14`). Today
+those level-ups say "New skill: Coming soon!" (`cmd/emberkeep/levels.go:99`)
+and the Talents & Abilities screen shows padlocked "Coming soon!" tiles
+(docs/ui.md, "Talents & Abilities"). This spec names the sixteen skills,
+gives every number, the data shape, the code each one needs, and the build
+order.
+
+## How skills work today (the ground this builds on)
+
+- A weapon is a basic attack and a list of skills (`combat.Weapon`,
+  `internal/combat/combat.go:46`). Place 0 is the basic attack, places 1+
+  are the skills (`Weapon.Pick`, `combat.go:96`). Each family has one
+  skill, its signature: Shield Slam, Rain of Arrows, Burning Ground, Ring
+  of Embers.
+- The Sword & Shield is in code (`combat.SwordAndShield`, `combat.go:110`);
+  the other three are read from `data/weapons/weapons.json` and checked by
+  `skillFile.skill` (`internal/combat/families.go:166`).
+- The skill primitives that exist:
+  - **Melee shape**: a sector or a rectangle from the body, from the clip
+    (`pose.Action` Reach/Arc/Wide; `combat.Lands`, `combat.go:135`).
+  - **Shot**: speed, range, width, aim assist, an optional burn, an
+    optional pierce (`combat.Shot`, `families.go:33`; flown by the server in
+    `internal/server/weapons.go:132` and `:221`).
+  - **Draw**: a held shot (`internal/combat/draw.go`), the Bow's Arrow.
+  - **Cast**: a cast bar over the clip's wind-up (`Skill.Cast`,
+    `combat.go:38`), cancelled by a roll.
+  - **Spot**: a circle at the reticule that harms enemies or heals friends
+    every tick (`combat.Spot`, `families.go:60`; `spotTick`,
+    `weapons.go:507`), never both (rule 9, `families.go:240`).
+  - **Knock** (`Server.knock`, `weapons.go:493`), **slow** in a sticky
+    patch (`Server.slowAt`, `weapons.go:474`), **mend** (`weapons.go:531`),
+    the creature-hurt path (`Server.hurt`, `weapons.go:185`) and the
+    player-hurt path (`Server.harm`, `internal/server/spar.go:512`).
+  - **Forward step** of a blow, with wall and drop checks
+    (`internal/combat/step.go`).
+  - **Help up** a downed keeper (`Server.delveUp`,
+    `internal/server/downed.go:130`).
+- The clips a skill may play are listed in `families.go:111`. Their hit
+  moments today: block 120 ms, censer-swing 330, slam 362, volley 420,
+  chop 417, cast 446, staff-bolt 446, blessing 446, thrust 290, staff-cast
+  700, bow-shot 730.
+- Every attack clip slows the walk to 45% (`attack.move_share`,
+  design.md rule 7).
+- Perks and the mastery change the signature skill by its place, `n == 1`
+  (`combat.Perked`, `internal/combat/perks.go:73`).
+
+## Decisions
+
+1. **Six skills, four on the bar.** A weapon type's six skills
+   (design.md, "A weapon type has six skills, and four are in use") are
+   its basic attack, its signature skill and the four new ones. The basic
+   attack is always on the left mouse button and the Dodge roll always on
+   Shift. The bar has **four skill slots, keys 1 to 4**. Up to level 7 a
+   keeper has at most four skills, so every skill is on the bar. At level
+   8 the fifth arrives and the keeper chooses four of the five.
+2. **The level-2 skill is the family's survival skill.** It is the one the
+   weapon table in design.md names ("How it survives alone"): Raise Shield,
+   Leap Back, Fire Ring and Warm Glow. Before level 2 the Dodge roll is
+   every weapon's way out. Design.md's "the survival skill ... is there
+   from level 1" changes to say so.
+3. **The loadout is chosen outside a fight**, on the Talents & Abilities
+   screen (K), under the same rule as perks and weapons
+   (`Server.mayPick`, `internal/server/progress.go:46`). A new skill goes
+   into the first empty slot by itself; at level 8, with no empty slot,
+   the level-up says "New skill: Snare Arrow! Press K to put it on your
+   bar".
+4. **Skills are sidegrades, levels are the power.** A new skill is a new
+   thing to do, not a bigger number than the signature skill. A skill
+   whose job is harm gives at most about the signature's harm for each
+   second of its wait (Meteor's 3.2/s equals Burning Ground's); a guard,
+   control, movement or revive skill trades harm for its effect (table
+   below). The power gain comes from the weapon level
+   (#367 part 1: about +6% harm a level, ×1.54 at 10) and from gear.
+5. **The weapon-level factor scales every amount a skill gives**: harm,
+   burn harm, first-hit harm, burst harm, heal and ward. It never scales
+   sizes, ranges, durations or waits. The enemy-level penalty (#367 part
+   2: −15% a level of difference, never below 25%) applies to harm only,
+   never to heals and wards. The numbers below are at weapon level 1,
+   before gear.
+6. **Perks and masteries stay on the signature skill** for now (Season 1
+   perks and masteries are unchanged). Perks for new skills and a choice
+   of which skill to master are open (end of this file).
+7. **Every skill keeps the skill-shot rules v1** (design.md): only the five
+   shapes, the size floors, ranges up to 32 blocks, the friendly gold
+   outline (sky blue and a plus for a heal or a ward), no friendly fire, no
+   skill holding the keeper still for more than 300 ms.
+
+## The sixteen skills
+
+Numbers are starting points to tune in the playtest. "Wait" is the
+cooldown. "Value" is the harm (or heal) of one use on one target divided
+by the wait, to compare with the family's signature skill on the same
+line. "New code" names the primitive from "New primitives" below; "none"
+means the existing code does it from data alone.
+
+### Sword & Shield: guards the front of the group
+
+Signature: Shield Slam, a rectangle 6 × 3 blocks, harm 25, wait 6 s
+(value 4.2/s).
+
+| Level | Skill (id) | Key line (the note, a tooltip) | Shape and size | Harm / effect | Wait | Value | Clip (stand-in until drawn) | VFX | New code |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | **Raise Shield** (`raise_shield`) survival | "Hold up your shield! Hits from the front hurt much less." | Self, no aim. A gold half-circle of 2 blocks in front of the feet while it lasts | For 2.5 s, hits from the front 120° take 30% of their harm. The walk is the attack share (45%). A roll ends it | 10 s | guard | `block` (exists, 120 ms) | New `shield_raise`: a gold glint on the shield and the half-circle decal | `self`, `guard` |
+| 4 | **Shield Bang** (`shield_bang`) | "Bang your shield! Enemies near you come after you." | Circle round the body, radius 6 | Harm 5. Every creature hit makes the keeper its target for 4 s | 12 s | 0.4/s + taunt | New `shield-bang` (`block`) | Slam's crack ring and ground flash, gold | `self`, `around`, `taunt` |
+| 6 | **Spin Slash** (`spin_slash`) | "Spin round and hit everyone near you!" | Circle round the body, radius 4.5 (the Swing's reach) | Harm 18 | 8 s | 2.3/s, all round | New `spin` (`slash`) | The Swing's blade trail, a full circle | `self`, `around` |
+| 8 | **Shield Charge** (`shield_charge`) | "Charge ahead behind your shield!" | Rectangle 8 × 3 from the body, the way the camera looks; the keeper moves along it | Moves 8 blocks in 0.4 s, stops at walls and drops over 1 block. Harm 22 to every enemy in the strip, knocked 2 blocks | 12 s | 1.8/s + move | New `shield-charge` (`slam`) | Slam's debris and dust along the path | `move`, `knock_blocks` |
+
+Shield Bang is the "skill that makes enemies attack its user" which
+design.md gives only to the Sword & Shield. A boss is taunted too; a
+rooted creature turns to the keeper but does not walk.
+
+### Bow: long, precise shots
+
+Signature: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
+(24), wait 8 s (value 3.0/s, area).
+
+| Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip (stand-in) | VFX | New code |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | **Leap Back** (`leap_back`) survival | "Jump back out of danger!" | Self, no aim | Moves 6 blocks backward in 0.35 s, 1 block high at the top. Stops at walls and at a drop over 1 block. Cancels the keeper's own blow before its hit, as a roll does | 8 s | move | New `bow-leap` (the Dodge roll's motion) | The Dodge's dust puff | `self`, `move` (back) |
+| 4 | **Triple Shot** (`triple_shot`) | "Shoot three arrows at once!" | Three shots in a fan, 12° apart, each width 1, range 20, speed 30. The middle one has the 12° aim assist, the outer two none | Harm 8 each; one enemy can be hit by more than one | 6 s | 1.3–4.0/s | `bow-shot` (exists, 730 ms; not drawn) | Three `arrow` ribbons | `count`, `spread_deg` |
+| 6 | **Piercing Arrow** (`piercing_arrow`) | "A mighty arrow that flies through every enemy in a line!" | Cast (bar 0.73 s, the clip's hit), a shot of width 1, range 32, speed 40, pierce | Harm 28 to each enemy in the line | 10 s | 2.8/s, a line | `bow-shot` | New `piercing_arrow`: the `arrow` emitters, glow ×2 | none |
+| 8 | **Snare Arrow** (`snare_arrow`) | "An arrow that stops an enemy in its tracks!" | A shot of width 1, range 24, speed 30, assist 12° | Harm 10. The enemy hit cannot walk for 2.5 s; a boss or a rooted creature walks at 50% instead | 12 s | 0.8/s + hold | `bow-shot` | `arrow`, then a new `snare` ring of vines at the enemy's feet | `pin_s` |
+
+### Fire Staff: burning ground, harm over time
+
+Signature: Burning Ground, cast 0.7 s, a spot of radius 2.5, harm 4 every
+0.5 s for 4 s (32), wait 10 s (value 3.2/s, area).
+
+| Level | Skill (id) | Key line | Shape and size | Harm / effect | Wait | Value | Clip (stand-in) | VFX | New code |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | **Fire Ring** (`fire_ring`) survival | "A ring of fire pushes enemies away from you!" | Circle round the body, radius 3.5 | Harm 8, then a burn of 2 harm every 0.5 s, 3 times. Every enemy hit is knocked 2 blocks out | 10 s | 1.4/s + push | `cast` (exists, 446 ms) | `burning_ground` emitters on the ring's edge, ground flash | `self`, `around`, `knock_blocks`, `burn` on a melee hit |
+| 4 | **Flame Line** (`flame_line`) | "Draw a line of fire on the ground!" | A strip from the body, 10 long × 2 wide, the way the camera looks | Harm 3 every 0.5 s for 3 s (18) to enemies on it | 8 s | 2.3/s, a line | `staff-bolt` (exists, 446 ms) | `burning_ground` emitters along the strip | `strip` spot |
+| 6 | **Fireball** (`fireball`) | "A big ball of fire that bursts where it lands!" | A shot of width 1.5, range 20, speed 20 (slow enough to see). It bursts on the first enemy, a wall or its range end: a circle of radius 3 there | Harm 20 to every enemy in the burst, then a burn of 2, 3 times | 9 s | 2.9/s, area | `staff-bolt` | `fire_bolt` at size ×2, ground flash, a new `fireball_burst` | `burst` |
+| 8 | **Meteor** (`meteor`) | "Call down a falling star of fire!" | Cast (bar 0.7 s), a spot of radius 4 at the reticule within 20 blocks. Its gold circle shows through the cast, so friends see where it falls | Harm 40 when it lands, then 3 every 0.5 s for 3 s (18) | 18 s | 3.2/s, area | `staff-cast` (exists, 700 ms) | New `meteor`: a streak from the sky, then slam's debris and crack ring, then `burning_ground` | `first_harm` |
+
+### Ember Censer: mostly heals, and hinders
+
+Signature: Ring of Embers, a spot of radius 3 that heals 4 every 0.5 s for
+5 s (40), wait 12 s (value 3.3/s, heal).
+
+| Level | Skill (id) | Key line | Shape and size | Heal / effect | Wait | Value | Clip (stand-in) | VFX | New code |
+|---|---|---|---|---|---|---|---|---|---|
+| 2 | **Warm Glow** (`warm_glow`) survival | "Stand in the warm glow to heal!" | Self: a spot of radius 2 at the keeper's feet (friends next to them heal too) | Heal 5 every 0.5 s for 3 s (30) | 14 s | 2.1/s, heal | `blessing` (exists, 446 ms) | `ring_of_embers`, smaller | `at_self` |
+| 4 | **Ember Shield** (`ember_shield`) | "Wrap your friends in a shield of embers!" | A spot of radius 3 at the reticule within 12 blocks; acts once | Each friend inside (the user too) gets a ward that takes the next 25 harm, for 6 s | 16 s | 1.6/s, ward | `blessing` | New `ember_ward`: a warm shell round each warded keeper; it cracks when used up | `ward` |
+| 6 | **Drowsy Smoke** (`drowsy_smoke`) | "A sleepy cloud that slows enemies down!" | A spot of radius 3.5 at the reticule within 14 blocks, 5 s | Enemies inside walk at 50%, and take 2 harm every 0.5 s (20) | 12 s | 1.7/s + slow | `censer-swing` (exists, 330 ms) | New `drowsy_smoke`: slow grey-violet puffs | `slow` spot |
+| 8 | **Rekindle** (`rekindle`) | "Heal everyone in the circle, and help fallen friends up!" | Cast (bar 0.45 s), a spot of radius 4 within 12 blocks; acts once | Heal 35 to each friend inside; every downed friend inside gets up at once, as if helped up (`delveUp`), then is healed | 40 s | 0.9/s + revive | `blessing` | A big `ring_of_embers` burst and rising sparks, new `rekindle` | `revive` |
+
+### Why these, for a six-year-old
+
+- Each name says what happens: a shield goes up, an arrow pierces, a ball
+  of fire bursts. No status words (stun, taunt, aggro) on screen.
+- Every skill shows its shape before it lands (gold), and heals and wards
+  are sky blue with a plus, as the rules say.
+- The survival skills come first, at level 2, so a fresh keeper gets a
+  real tool within the first hour (about 250 weapon XP, progress.json:5).
+- The level-8 skills are the "wow" ones: Shield Charge, Snare Arrow,
+  Meteor and Rekindle.
+
+## New primitives
+
+All in `data/weapons/weapons.json` version 2 and checked by the reader in
+`internal/combat/families.go`; the server does them in
+`internal/server/weapons.go`. Each is small; most reuse code named above.
+
+| Field | Where | Meaning | Checks | Code it reuses |
+|---|---|---|---|---|
+| `id` | skill | Snake-case id, unique in the weapon. Mastery `skill` names in progress.json use it already (`shield_slam`, `rain_of_arrows`) | `[a-z_]{3,32}` | — |
+| `level` | skill | Weapon level that unlocks it: 1 for the signature, then 2, 4, 6, 8 | One skill at each of 1 and the four `skill_levels`, in order | `Tuning.SkillLevels` |
+| `self` | skill | No aim: the key fires it at once (no gold outline to place) | Not with `spot` unless `at_self`; not with `shot` | `Fighter.UseSkill` |
+| `around` | skill | `{"radius_blocks": r}`: a circle round the body, hit once at the clip's hit | r 1.5 to 8 | `combat.Area` Circle (`internal/combat/area.go`), `Server.hurt` |
+| `taunt_s` | skill | Creatures hit pick the user as their target for this long | 0.5 to 10 | The brain's target choice (`internal/server/brain.go:15`) |
+| `knock_blocks` | skill | Creatures hit are pushed this far away from the user | 0.5 to 4 | `Server.knock` (`weapons.go:493`); `Skill.Knock` |
+| `move` | skill | `{"blocks": d, "seconds": t, "back": bool}`: the body moves d blocks forward (or back) over t seconds, with the step's wall and drop rules. With a skill shape, the shape is a rectangle along the path | d 2 to 10, t 0.2 to 0.6 | `combat.Step` (`internal/combat/step.go`) in physics ticks, so it stays deterministic |
+| `guard` | skill | `{"seconds": s, "share": f, "arc_deg": a}`: hits from within a° of the facing take f of their harm | s 0.5 to 5, f 0 to 0.9, a 60 to 180 | `Server.harm` (`spar.go:512`) |
+| `count`, `spread_deg` | shot | Fires `count` shots in a fan `spread_deg` apart | count 1 to 5, spread 4 to 30 | `Server.fire` (`weapons.go:132`) once each |
+| `burst` | shot | `{"radius_blocks": r}`: on its first hit, a wall or its range end, every enemy within r takes the skill's harm (and its burn); the shot itself hits nothing else | r 1.5 to 6 | `combat.Area` Circle, `Server.hurt`, `endShot` (`weapons.go:431`) |
+| `pin_s` | shot | The enemy hit cannot walk for this long (a rooted creature or a boss: walks at 50%) | 0.5 to 4 | `Server.slowAt` (`weapons.go:474`) gains a per-creature pin |
+| `burn` | skill with `around` | A burn after a melee or around hit, as a shot's | as shot burn | `tickBurns` (`weapons.go:542`) |
+| `at_self` | spot | The spot is put at the user's feet, not at the reticule (it does not follow them) | not with `range_blocks` | `Server.place` (`weapons.go:161`) |
+| `strip` | spot | `{"length_blocks": l, "width_blocks": w}` instead of `radius_blocks`: a rectangle from the body the way the camera looks | l 2 to 16, w 1 to 4 | `combat.Area` Strip |
+| `first_harm` | spot | Harm once, as the spot lands, before its ticks | 1 to 1000 | `spotTick` |
+| `slow` | spot | Enemies inside walk at this share of their speed | 0.2 to 0.9 | `Server.slowAt` |
+| `ward` | spot (friends) | `{"absorb": n, "seconds": s}`: each friend inside gets a ward that takes the next n harm within s | n 1 to 200, s 1 to 15 | `Server.harm` takes from the ward first |
+| `revive` | spot (friends) | Downed friends inside get up at once, then take the heal | bool | `Server.delveUp` (`downed.go:130`) |
+
+Rule 9 in the reader (`families.go:240`) becomes: a spot either acts on
+enemies (`harm`, `first_harm` or `slow`) or on friends (`heal`, `ward` or
+`revive`), never both.
+
+### weapons.json version 2
+
+- `$schema_version` 2. The reader takes four weapons, the Sword & Shield
+  first. Its `basic` stays out of the file: the Swing, the combo and the
+  finisher stay in code and in `data/movement/fluidity.json`, as today.
+- `"skill": {…}` becomes `"skills": [{…}, …]`: five skills, the signature
+  first, each with `id` and `level`.
+- Shield Slam moves into the file with today's numbers (clip `slam`,
+  harm 25, wait 6, the 6 × 3 rectangle from the clip). The clip list in
+  `families.go:111` gains `slam`, `block`, `spin`, `shield-bang`,
+  `shield-charge` and `bow-leap`.
+- `docs/tooling.md` lists version 2; the design branch's check reads it.
+
+An example, the Bow's level-8 skill:
+
+```json
+{
+  "id": "snare_arrow",
+  "level": 8,
+  "name": "Snare Arrow",
+  "note": "An arrow that stops an enemy in its tracks!",
+  "clip": "bow-shot",
+  "harm": 10,
+  "wait_s": 12,
+  "shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1, "assist_deg": 12, "pin_s": 2.5}
+}
+```
+
+## The loadout and the bar
+
+- **Saved:** `progress.Character` (`internal/progress/character.go:11`)
+  gains `Loadout [Families][4]uint8`: for each family, the skill in each
+  bar slot by its place in the weapon (1 to 5), 0 for empty. A saved
+  character without one gets the default: the skills it has unlocked, in
+  level order.
+- **Protocol:** `proto.Strike.Skill` (`internal/proto/proto.go:287`) keeps
+  meaning the skill's place in the weapon (1 to 5, file order), not the
+  bar slot, so `Perked`'s `n == 1` stays the signature. The server
+  refuses a strike of a skill that is locked (weapon level below its
+  `level`) or not in the keeper's loadout. A new message `PickLoadout
+  {Family, Slots [4]uint8}` sets a loadout under `mayPick`; the server
+  answers with the keeper's Progress, as for perks.
+- **Waits** stay one for each skill of the weapon (`Fighter.waits`,
+  `combat.go:161`); the bar shows the wait of the skill in each slot.
+- **The fighting bar** (`cmd/emberkeep/fightbar.go`, docs/ui.md "The
+  fighting bar"): Swing, four skill slots (keys 1 to 4), Dodge. Empty
+  slots are not drawn, as today. With all four: six slots of 64, 8
+  apart, at x 428, 500, 572, 644, 716 and 788, y 616 (at 1280 × 720).
+- **Talents & Abilities** (K): ABILITIES shows the signature and the four
+  level skills as five tiles: each its icon, name, key line and "Lv n".
+  An unlocked tile has "On bar: 3" (gold) or "Put on bar", and a click on
+  "Put on bar" then on one of four small slot buttons 1 to 4 sets it.
+  Outside `mayPick` the buttons are dim with the same reason Weapons gives.
+  A locked tile keeps its padlock and "Reach Level 6", with the skill's
+  name and line (no more "Coming soon!").
+- **The level-up** (`cmd/emberkeep/levels.go:98`): "New skill: Fire Ring!"
+  when it went on the bar, "New skill: Meteor! Press K to put it on your
+  bar" when the bar was full.
+- **Icons:** sixteen new 48 × 48 icons (`cmd/emberkeep/art`, `iconArt`);
+  until design draws them the slot shows its key and name, as today.
+
+## Build order (one pull request each)
+
+1. **S1 Data and loadout.** weapons.json v2 with `id`, `level`, `skills`;
+   the Sword & Shield's skills into the file; `Loadout`, `PickLoadout`,
+   the server's lock and loadout checks; the four-slot bar; the Talents &
+   Abilities tiles; the level-up words. Piercing Arrow comes with it (it
+   needs no new code). Tests: the reader's checks, the default loadout, a
+   locked skill refused, a strike outside the loadout refused.
+2. **S2 Shapes.** `self`, `around`, `at_self`, `strip`, `first_harm`,
+   `count`/`spread_deg`, `burn` after an around hit. Brings Spin Slash,
+   Fire Ring (without its knock until S3), Warm Glow, Flame Line, Triple
+   Shot and Meteor.
+3. **S3 States.** `guard`, `taunt_s`, `knock_blocks` from data, `pin_s`,
+   `slow`, `ward`. Brings Raise Shield, Shield Bang, Snare Arrow, Drowsy
+   Smoke, Ember Shield, and Fire Ring's push.
+4. **S4 Movement, burst and revive.** `move` (deterministic, in
+   `internal/physics` ticks), `burst`, `revive`. Brings Shield Charge,
+   Leap Back, Fireball and Rekindle.
+5. **S5 Look.** Design's clips (`spin`, `shield-bang`, `shield-charge`,
+   `bow-leap`), the new effects in `data/effects/abilities.json`
+   (`shield_raise`, `piercing_arrow`, `snare`, `fireball_burst`, `meteor`,
+   `ember_ward`, `drowsy_smoke`, `rekindle`), and the sixteen icons.
+   S1 to S4 play the stand-in clips and existing effects until then.
+
+Each part updates design.md (the weapon sections), ui.md (the bar and
+Talents & Abilities), movement.md where a move is added, tooling.md for the
+data format, and `docs/playtest.md` with what to try.
+
+## Open
+
+- Perks for the new skills, and choosing which skill to master at level 10
+  (today the mastery is the signature's).
+- Whether a skill's harm should scale with the party size in an end
+  dungeon (today only enemy health does).
+- The survival skills of the twelve weapon types not built yet.
+
+## Decision log
+
+- Codex tiebreak (2026-12-20): the level-2 skill is each family's survival
+  skill — it keeps each family's documented survival identity and makes
+  level 2 a real, early power gain.
+- Codex tiebreak (2026-12-20): four skill slots and a loadout chosen
+  outside a fight — it matches design.md's "six skills, four in use",
+  keeps the bar readable for a young player and reuses `mayPick`.

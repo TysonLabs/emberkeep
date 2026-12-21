@@ -1,0 +1,425 @@
+# The Keep
+
+**Status: design spec, not built.** Issue #372, part 1 of the Keep epic
+#369. Design and content leads were out; the calls here were made by
+engineering with a Codex tiebreak (recorded at the end), for design to
+review. It assumes the bigger world of #368, being built alongside: a world
+512 blocks tall (0.5 m blocks), the ground surface at about block 192, about
+96 m of rock under it, and a Heart of seven hexagons (the centre and the
+first ring). Players' plots start in ring 2; the farthest plot is about
+600 m from the centre. When #368 settles its numbers, the heights here move
+with the ground surface (every height below is "ground + n" first).
+
+Tyson, 20 December 2026: "I want players to be in awe when they look at it.
+I want it to make the world feel giant and the player small." **Awe is
+requirement 1.** Every other choice here (gameplay, cost, schedule) serves
+it.
+
+![The Keep's plan and its elevation from the south](images/keep-plan.png)
+
+The picture is a plan, drawn to scale from the numbers below by a small
+script; it is not the game's look.
+
+## Scale sheet
+
+One block is 0.5 m (`world.BlocksPerMetre`, `internal/world/block.go:5`).
+A keeper is 3 blocks (1.5 m) tall, jumps 2 blocks and walks up 1 block
+without a jump (`internal/physics/physics.go:31,35`). Heights are block y
+in the 512-block world, with the ground at 192.
+
+| Part | Blocks | Metres | Next to a keeper |
+|---|---|---|---|
+| Keeper | 3 tall | 1.5 | 1× |
+| The Crag (the rock the Keep stands on): top above the ground | +40 (y 232) | 20 | 13× |
+| The Crag: radius | 262 | 131 | |
+| The Chasm round the Crag: width / floor | 48 wide, floor y 120 | 24 wide, 56 deep from the Crag top | |
+| Curtain wall: height above the Crag / thickness / wall-walk | 70 (top y 302) / 10 / 6 wide | 35 / 5 / 3 | 23× |
+| Curtain wall: shape | a flat-top hexagon, 400 flat to flat, 462 corner to corner | 200 / 231 | |
+| Footprint, towers included | about 500 across | about 250 | |
+| Six corner towers: diameter / top of the stone / roof peak | 40 / y 382 / y 410 | 20 / 95 m above the ground / 109 m | 63× |
+| Gatehouse: two drum towers | 36 across, top y 342 | 18, 55 m above the Crag | |
+| The gate | 20 wide × 36 high | 10 × 18 | 12× |
+| The Great Hall: outside / walls / roof ridge | 160 × 96, walls to y 312, ridge y 340 | 80 × 48, 40 m, 54 m | |
+| The Great Hall: inside height | 60 | 30 | 20× |
+| The Spire (the highest tower): diameter / top of the stone | 56 / y 464 | 28 / **136 m above the ground** | 91× |
+| The Heartfire on the Spire: flame top | about y 492 | about 150 m above the ground | 100× |
+| The Causeway: width / length | 12 / 200 (gate to land) | 6 / 100 | |
+| Giant doors inside | 12 to 16 wide × 24 to 36 high | 6–8 × 12–18 | 8–12× |
+| Giant stair: one step | 4 high × 6 deep | 2 × 3 | above a keeper's head |
+| Keeper stair cut beside it | 1 high × 2 deep, 3 wide | 0.5 × 1 | |
+| Corridors | 16 wide × 28 high | 8 × 14 | |
+| Windows | 8 wide × 24 high | 4 × 12 | |
+| Highest point under the world's top (block 511) | about 20 blocks of headroom | 10 | |
+
+Built for giants: everything is made for builders about 12 m tall (eight
+times a keeper). A giant step is taller than a keeper, so keepers climb the
+narrow keeper stairs cut into the side of every giant stair, worn smooth by
+the first keepers. Tables, doors and window sills are at giant height. This
+is the lore hook: the giants raised the Keep round the Heartfire, and the
+first keepers came after them. (Content lead to confirm the words.)
+
+## Where it stands
+
+The Keep stands in the Heart, its middle at the Heart's middle (hex
+`{0,0}`, the world's centre, `internal/worldgen/land.go:68-71`). It covers
+the centre hexagon (305.7 blocks flat to flat, `internal/hexgrid/hexgrid.go:50`)
+and reaches into the six hexagons of the first ring. The Heart's
+seven-hexagon outline is 458 blocks from the centre at its widest (the
+middle of a ring-1 hexagon's outer side) and 353 blocks at its narrowest
+(the notches between ring-1 hexagons). The Crag, the Chasm and the Rim Road
+(radius 322) fit inside the narrowest; the land between the Rim Road and
+the Heart's edge is the Heartwood.
+
+The curtain hexagon is flat-top like the grid, so its six corner towers
+point at the notches and its six flat sides face the six ring-1 hexagons.
+The gate is on the south side (+Z).
+
+## The layout
+
+From the outside in:
+
+1. **The Heartwood.** A belt of tall old trees, 30 to 130 blocks deep, at
+   the Heart's edge. Every road from a plot comes into the Heart through
+   it. No building, no monsters.
+2. **The Rise and the reveal.** Inside the trees each road climbs a low
+   ridge (ground + 12) and comes out of the trees on its crest. From there
+   the land falls away to the Chasm and **the whole Keep appears at once**:
+   from the crest, 120 to 200 blocks from the curtain, the Spire's top is
+   30° to 40° above the eye. Nothing is built on the Rise that could
+   hide the Keep; trees stop 6 blocks before the crest.
+3. **The Rim Road.** A paved ring road along the Chasm's edge (radius 322,
+   6 wide). Every road from a plot ends on it (the road rule changes for
+   the Heart: roads end at the Rim Road, not the Heart's middle). It leads
+   round to the Causeway.
+4. **The Chasm.** 48 blocks wide and down to block 120, with mist in it
+   (a white fog volume, thickest below the Crag top − 60). Three
+   waterfalls pour from the Crag's cliffs into it and on into the caverns.
+5. **The Causeway.** On the south, from the Rise at z +400 (y 204) to the
+   gate at z +200, 12 blocks wide on giant arches. It is level at the Crag
+   top (y 232) over the Chasm and the Crag's edge, and climbs 28 blocks
+   over its 90 blocks on land (steps of 1 block, about 1 in 3, walkable
+   without jumping). Statues of giants on both
+   sides over the Chasm. Banners on poles every 24 blocks.
+6. **The Gatehouse.** Two drum towers and the gate, 36 blocks high, with
+   the portcullis up. Inside: the gate passage, 40 blocks long.
+7. **The Hearthyard** (safe, enemy level 0). The courtyard behind the
+   gate, 160 × 135 blocks, open to the sky. In it:
+   - **The dungeon gates**: four great arches, two on each side (the three
+     Spring solo dungeons and Elemental's Garden), each with its name over
+     it. Walking into an arch asks to start that dungeon, as the Tab
+     Guide's Go does today (`internal/server/dungeon.go:156-187`); the
+     Guide stays as a shortcut. The end dungeon's arch is sealed by
+     embers until the solo dungeons are cleared (`EndOpen`).
+   - **The quest board** at the foot of the Great Hall's stair: the daily
+     bounties.
+   - **The Heart's hearth** moves here, to the middle of the yard (today
+     it is at the Heart's middle, `land.go:317-331`, which is now inside
+     the Great Hall).
+   - Room for traders later.
+   - The great stair to the Great Hall's door: giant steps with a keeper
+     stair at each side.
+8. **The wards.** The ground inside the curtain round the Hall and the
+   yard, each its own place with its own monsters and secrets:
+   - **Garden Ward** (south-west): an overgrown cloister and herb gardens.
+   - **Barracks Ward** (south-east): giant bunk halls, the armoury, a
+     drill yard.
+   - **Library Ward** (north-west): stacks of giant books, reading towers,
+     the most secrets.
+   - **Forge Ward** (north-east): the giants' smithy, cold furnaces,
+     chains and cranes.
+   - **Spire Court** (north): the Spire's foot, the bell tower stair.
+9. **The Great Hall** in the middle: a hall 30 m high, light shafts from
+   the high windows, the giants' empty thrones at the north end, and the
+   way up into the Spire.
+10. **The six corner towers**, joined by the wall-walk: each a stack of
+    rooms up a giant spiral stair (with its keeper stair), a lookout on
+    top. Walkways and bridges link the towers, the Gatehouse and the Hall's
+    roof.
+11. **The Spire** over the Hall's north end: the long climb, the bell
+    chamber halfway, the battlements at the top round the Heartfire.
+
+### The Heartfire
+
+A great fire burns in an iron brazier on top of the Spire, the flame about
+28 blocks tall. It is the Heartfire of the story. Day and night it burns;
+at night it is the brightest thing in the world.
+
+- At night it is seen from every plot: see "The far view".
+- The Heart's hearth in the Hearthyard is lit from it (lore).
+- Later: the world boss fights on the battlements round it.
+
+### Alive
+
+Banners in the wind on the Causeway, the towers and the Spire; birds
+circling the towers (a flock of 20 to 40 that never lands, client only);
+the Spire's bell at dawn and dusk; light shafts in the Great Hall; spray
+and mist where the waterfalls land; torches and braziers in the wards.
+
+## The caverns
+
+Under the Crag, in the deep rock of #368. They belong to the Keep (nobody
+edits them) and are entered from inside the Keep: the Hearthyard's great
+well (a spiral keeper stair round its shaft), a stair in the Garden Ward,
+and a hidden way from the Library Ward.
+
+| Level | Depth (block y) | What it is |
+|---|---|---|
+| The Upper Caves | 200 down to 170 | Wet caves and roots; the waterfalls' noise |
+| The Sunken Halls | 170 down to 140 | The ruins of the giants' first hall: pillars, a fallen statue, flooded rooms |
+| The Underlake | the lake's face at 120, caves round it from 150 | A lake 400 blocks across under the Crag; the three waterfalls fall into it from the Chasm; islands and a ruined bridge |
+| The Ember Root | 110 down to 70 | Under the Spire: a glowing seam of ember rock, the deepest and hardest place |
+
+## What is inside
+
+### Enemy levels by height and depth
+
+Monsters have enemy levels (#367 part 2: −15% harm for each level the
+enemy is above the keeper, never below 25%). The Keep gets harder the
+higher or deeper a keeper goes, so the way up and the way down are the
+grind:
+
+| Place | Enemy levels |
+|---|---|
+| Hearthyard | 0: safe, no monsters ever |
+| Garden Ward, Upper Caves | 1 to 3 |
+| Barracks Ward, curtain wall-walk | 3 to 5 |
+| Library Ward, Forge Ward, Sunken Halls | 4 to 7 |
+| Corner towers (rising floor by floor) | 5 to 8 |
+| The Underlake | 7 to 9 |
+| The Spire (rising) | 8 to 10 |
+| The Ember Root, the Spire's battlements | 10 |
+
+The monsters are the Spring creatures (`data/dungeons/spring.json:102-109`)
+at first, with new kinds as tiers arrive. Each ward's kinds, levels and
+counts are in `data/keep/keep.json`.
+
+### Monsters in the open world (answers to #369's questions)
+
+- **How many.** At most **40 creatures awake** in the Keep at once, at
+  most 10 in one ward. A ward wakes when a keeper enters its bounds and
+  sleeps 30 s after the last keeper leaves (its creatures are removed and
+  come back when it wakes). A creature defeated in an awake ward comes
+  back after 3 minutes. The server runs Keep creatures with the dungeon
+  creature code (`internal/server/dungeon.go:297`, `dungeonTick`) in the
+  main world, so roadmap milestone 6 (open-world monsters) is built here.
+- **Scaling.** When a ward wakes, its creatures' health is multiplied by
+  1 + 0.5 × (keepers in the ward − 1), at most 4 keepers counted, as a
+  dungeon's `party_health` does. It does not change while they live.
+- **When a keeper falls.** As in a dungeon: they are downed, and a friend
+  who stands close for 3 s helps them up (`internal/server/downed.go`).
+  Alone (or if nobody comes in 8 s), they wake in the Hearthyard by the
+  hearth with full health. Nothing is lost. A ward with no keeper in it
+  for 10 s heals its creatures to full.
+- **Fighting mode** is allowed everywhere in the Keep except the Hearthyard.
+  No carving anywhere in the Keep (the Heart is never carved, design.md
+  "Combat").
+
+### Secrets
+
+- **Hidden rooms**: behind false walls opened by a lever, under the
+  Underlake's islands, at the top of the bell stair. About 24 in the
+  first build.
+- **Keys**: a key is found in one ward and opens a door in another (a
+  ward's own chest, a tower's top room). A key is a keeper's own and is
+  kept when they leave.
+- **Levers** open doors and bridges. The server moves the blocks for
+  everyone; a secret door stays open for 60 s, then closes again.
+- **Codex entries** for each secret room and each ward found
+  (`data/codex/places.json`).
+- Some secrets open only at a later tier (a door sealed with frost until
+  the Winter tier, say).
+
+### Loot for each keeper
+
+- Chests are the Keep's own things, named in `keep.json`. Each keeper
+  opens each chest for themself; the server keeps which chests a keeper
+  has opened in their saved character. A ward chest fills again for that
+  keeper each day (04:00 server time); a secret chest opens once for good.
+- A creature's drops are rolled for each keeper who hit it, as each
+  keeper's own, so nobody fights over them.
+
+### Daily bounties
+
+The quest board in the Hearthyard offers each keeper three bounties a day,
+from `data/keep/bounties.json`: "Defeat 10 creatures in the Garden Ward",
+"Find a hidden room", "Ring the Spire's bell", "Clear a corner tower's top
+room". A bounty gives XP and ember essence; the pool, the amounts and the
+reset time are in the data. They reset at 04:00 server time.
+
+### Later
+
+A world boss on the Spire's battlements round the Heartfire; the dragon.
+
+## How it is built: a generator with authored pieces
+
+**Decision (Codex tiebreak): a hybrid.** A deterministic generator in Go
+lays out the large shell from data, and stamps authored detail pieces at
+named places in it.
+
+Why not the others:
+
+- **A whole authored structure file** of a 500 × 500 × 280-block castle is
+  about 70 million blocks to place by hand, and nothing can edit that:
+  workshop blueprints are one chunk, 32 blocks a side
+  (`internal/build/blueprint.go:7-10`, `internal/workshop/workshop.go:14-35`).
+- **A generator alone** gives the scale but not the hand-made moments that
+  make awe: a giant's statue, a carved door, a ruined fountain.
+
+What exists and is reused:
+
+- The world is made whole at server start (`land.go:265-313`) and every
+  chunk is saved (`internal/server/save.go:25-48`). The Keep is stamped
+  into that world as part of making it.
+- The Heart belongs to nobody, so nobody can edit it already
+  (`internal/worldgen/rules.go:74-82`, owner 0).
+- Blueprint bytes (`world.AppendChunk`) and stamping with a turn
+  (`build.Stamp`, `internal/build/blueprint.go:140`) are the piece format.
+
+### The parts
+
+- **`data/keep/keep.json`** (version 1, read with `strictjson` like every
+  data file, listed in `docs/tooling.md`). All positions are blocks
+  relative to the Keep's middle at the Crag top (x east, y up, z south),
+  so the Keep moves with the ground. Sections:
+  - `crag`: radius, height above the ground, cliff roughness, waterfall
+    places.
+  - `chasm`: inner and outer radius, floor y, mist.
+  - `causeway`: from, to, width, arch spacing, statue sockets.
+  - `walls`: a closed list of points, height, thickness, wall-walk width,
+    crenel size.
+  - `towers`: middle, radius, height, roof (cone, flat, brazier), floor
+    heights, stair kind.
+  - `halls`: box, inside height, roof, windows (width, height, spacing).
+  - `stairs`: giant or keeper, from, to, width.
+  - `caverns`: chambers (ellipsoids), tunnels (capsules), the lake's face,
+    waterfalls.
+  - `wards`: name, bounds (a list of points and a y range), enemy levels
+    min and max, creature kinds and counts, most awake.
+  - `pieces`: piece name, position, turn (0, 90, 180, 270).
+  - `things`: chests (id, kind daily or secret), levers (id, the blocks
+    they open), doors, keys, the quest board, the dungeon arches (which
+    dungeon), the hearth, the Heartfire, banners, bells.
+  - The reader checks: everything inside the Heart's seven hexagons and
+    under block 511; ids unique; every lever's door exists; every ward's
+    creature kind exists in the tier's data; wards do not overlap; the
+    Hearthyard has no creatures.
+- **`internal/keep`** (no graphics library): `Read(name, b) (*Plan,
+  error)`; `(*Plan).Stamp(w *world.World, ground int)` writes the blocks,
+  chunk by chunk, from the primitives, then the pieces; `(*Plan).Rev()`
+  gives a hash of the plan and the pieces. The same plan always gives the
+  same blocks: integer maths for the shapes, a fixed seed for weathering
+  (cracks, moss, missing stones).
+- **Pieces**: `data/keep/pieces/<name>.bp`, each the bytes of one workshop
+  blueprint (one chunk at most). Made in the workshop by a designer or an
+  agent, then copied out with a small tool: `go run ./cmd/keeptool
+  export -save <world save> -slot N -out data/keep/pieces/<name>.bp`.
+  Bigger features (a 40-block statue) are several pieces placed side by
+  side.
+- **Seeing it without the game**: `go run ./cmd/keeptool plan -out
+  keep.png` draws the plan and the elevations from `keep.json` (plain Go
+  image, no window), as `docs/images/keep-plan.png` is drawn today; and
+  `go run ./cmd/emberkeep -screenshot out.png -x X -z Z` shows it in the
+  game.
+- **New blocks**, added at the end of the block list
+  (`internal/world/block.go:14-27`) with their tiles: keep stone (pale
+  grey ashlar), keep stone dark, worn floor stone, roof slate, iron (the
+  gate, bars, the brazier), giant timber. Windows are open arches in the
+  first build (no glass).
+- **Placing and changing it**: worldgen stamps the Keep after the Heart's
+  terrain and before trees (`land.go` `fill`), only in the Heart. The save
+  keeps the Keep's `Rev`. When the server starts and the build's `Rev`
+  differs from the saved one, it puts the Keep's volume back to the
+  generated terrain and stamps the new Keep. Nobody edits the Keep, so
+  nothing is lost; a keeper standing in it on join is moved to the
+  Hearthyard.
+
+### Who may edit it
+
+**Nobody**, as the Heart today: no building, breaking, chipping or carving
+by any keeper or host. Only the server changes Keep blocks (levers, doors).
+The host has no editing rights here either.
+
+## The far view
+
+The Keep must be seen from every plot, about 600 m (1200 blocks) away, by
+day and by night. Today every loaded chunk is drawn with no distance cut
+(`cmd/emberkeep/scene.go:572-585`), and the air fog is thickest at 760
+blocks, where it covers 80% of a colour (`scene.go:166-169`); there is no
+far land detail system yet (#192).
+
+1. **The silhouette.** The client builds a coarse mesh of the Keep's
+   outside from the same plan: cells of 4 blocks (2 m), outside faces only,
+   at most 30,000 triangles. Past 256 blocks from the camera it is drawn
+   instead of the Keep's own chunks (which are then not drawn), so the
+   Keep costs little far away.
+2. **Fog never hides it.** The Keep and its silhouette take at most 45% of
+   the fog colour at 1200 blocks (their own fog curve), so the towers read
+   against the sky from the farthest plot. The rest of the land keeps the
+   fog of #368.
+3. **The Heartfire at night.** From dusk to dawn the flame is drawn as a
+   bright sprite and a soft glow that the fog does not dim, at least 8
+   pixels tall at 1200 blocks in a 1280 × 720 window, and a faint column
+   of light rises from it into the sky. It is drawn over the land (depth
+   tested), so a hill in between hides it, as it should.
+4. **By day** the Spire's banners and the brazier's smoke make the top
+   readable at distance.
+5. **Checks:** a picture with `-screenshot` from the farthest ring-3 plot
+   by day and by night (`-time night` if #368 adds it) shows the Keep; a
+   test checks the silhouette is the same for the same plan and stays
+   under its triangle budget.
+
+## Performance limits
+
+The server is a Mac mini with about 12 keepers.
+
+- **Generation**: stamping the Keep adds at most 3 s to making a world.
+- **Memory, save and join**: the Keep (Crag, buildings and caverns) adds at
+  most 25% to the world's memory, its save size and the data sent on join,
+  as #368's spike measures them. Part K1 measures and records the numbers
+  in `docs/architecture.md`.
+- **Creatures**: at most 40 awake (above); wards asleep cost nothing.
+- **Things**: chests, levers and doors are checked only when a keeper uses
+  them; no per-tick cost.
+- **The client**: the Keep's full chunks are drawn within 256 blocks only;
+  beyond, the silhouette. The low-end profile (#190) keeps its frame rate
+  target standing in the Hearthyard looking at the Spire, and on the
+  farthest plot looking at the Keep.
+
+## Build order (one pull request each)
+
+| Part | What | Needs |
+|---|---|---|
+| K1 | **Format and tools.** `keep.json` v1 reader and checks; `internal/keep` with walls, towers and halls in plain stone; `Rev` and the re-stamp on start; `cmd/keeptool plan`; tests: the same plan gives the same blocks, everything stays in the Heart and under block 511; the cost measured | #368 parts 2 and 4 |
+| K2 | **The land.** The Crag, the Chasm and its mist, the Causeway, the Rise, the Heartwood, the Rim Road and the road rule for the Heart; the Heart's hearth moves to the Hearthyard | K1 |
+| K3 | **The shell.** Curtain wall, six towers, Gatehouse, Great Hall and Spire outsides, roofs, the new blocks, banners | K1 |
+| K4 | **The far view and the Heartfire.** Silhouette, the Keep's fog curve, the beacon | K3, #368 part 6 |
+| K5 | **The Hearthyard.** The dungeon arches (walk in to start a dungeon), the quest board (a stub until K10), the great stair and keeper stairs | K3 |
+| K6 | **Insides and pieces.** The Great Hall, the ward buildings, tower floors, stairs and walkways; `cmd/keeptool export`; the first 20 pieces | K3 |
+| K7 | **The caverns.** Upper Caves, Sunken Halls, Underlake, the waterfalls, the Ember Root | K2, #368 part 7 |
+| K8 | **Secrets.** Levers, doors, keys, hidden rooms, Codex entries | K6 |
+| K9 | **Ward monsters.** Waking and sleeping wards, spawns by level, the fall rule, scaling | K6, #367 part 2 |
+| K10 | **Loot and bounties.** Each keeper's chests, drops, the bounty board, `data/keep/bounties.json` | K9 |
+| K11 | **Alive.** Birds, bells, light shafts, waterfall spray, banners in the wind | K3 |
+| Later | The world boss on the battlements; the dragon | K9 |
+
+Each part updates this file (its section says "Built"), design.md, and
+`docs/playtest.md` with what to try.
+
+## Open
+
+- The lore words for the giants and the Heartfire (content lead).
+- Whether traders live in the Hearthyard, and what they sell.
+- The look of the Keep: stone colours, the banners' sign, the giants'
+  statues (design lead; concept art is not part of this spec).
+- Whether a keeper can fall from the Spire (today a fall does no harm).
+
+## Decision log
+
+- Codex tiebreak (2026-12-20): a hybrid build, a generator from
+  `keep.json` for the shell plus authored one-chunk pieces — the
+  generator gives deterministic re-stamping and agent iteration at castle
+  scale, and the existing chunk blueprints give authored detail without a
+  new whole-structure format.
+- The Keep's middle is the Heart's middle; the gate faces south; the
+  curtain is a flat-top hexagon so its corners point at the Heart's
+  notches and leave room for the Rim Road (geometry, this spec).
