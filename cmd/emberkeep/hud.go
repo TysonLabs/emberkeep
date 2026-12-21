@@ -8,6 +8,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
 // The HUD round the action bar: the player's health at the bottom left
@@ -26,11 +27,11 @@ const (
 	healthDrop  = 22  // from the top of the slots to the top of the bar
 	wordsGap    = 12  // between the bar and the words
 	healthWords = ui.HealthText
-	healthLow   = 0.25 // below this share of health the bar turns red and pulses
-	pulseTime   = 1.0  // seconds of one pulse
-	pulseDim    = 0.7  // the opacity at the faint end of a pulse
-	playerMost  = 100  // the player's health when whole
-	debugTop    = 12   // the first line of the old debug text
+	healthLow   = 0.25                // below this share of health the bar turns red and pulses
+	pulseTime   = 1.0                 // seconds of one pulse
+	pulseDim    = 0.7                 // the opacity at the faint end of a pulse
+	playerMost  = progress.BaseHealth // the player's health when whole, at keeper level 1 with no gear
+	debugTop    = 12                  // the first line of the old debug text
 )
 
 // vitals is what the HUD shows of the player's own health. Outside

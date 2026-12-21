@@ -52,7 +52,13 @@ func (s *Server) gearStats(p *player) gear.Stats {
 // health, after a change of gear, of the weapon in hand or of the keeper
 // level (#367 part 1).
 func (s *Server) fit(p *player) {
-	p.extra = int(s.gearStats(p).Health+0.5) + s.tuning().Health(p.char.Level)
+	p.extra = s.might(p).Health - playerMost
+}
+
+// might gives what a keeper's levels and worn gear make of them, by the
+// one sum the game's Character screen uses too (gear.Tuning.Might).
+func (s *Server) might(p *player) gear.Might {
+	return s.gearTuning().Might(p.kit, p.char, p.char.Hand, s.tuning())
 }
 
 // most gives a keeper's most health: playerMost, and what their keeper

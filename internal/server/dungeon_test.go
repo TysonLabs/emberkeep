@@ -401,7 +401,7 @@ func TestADungeonIsClearedWithItsChestAndItsScreen(t *testing.T) {
 		foes += room.Count()
 	}
 	a := s.tuning().Awards
-	want := foes*a.Enemy + a.Chest + a.DungeonClear
+	want := foes*a.Enemy + a.Chest + a.DungeonClear + a.DailyFirstClear // the day's first clear (#367 part 4)
 	if haul == nil || haul.XP != want || haul.Found.Essence == 0 {
 		t.Fatalf("the haul is %+v, want %d XP and some essence", haul, want)
 	}

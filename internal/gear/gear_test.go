@@ -3,6 +3,7 @@ package gear
 import (
 	"bytes"
 	"errors"
+	"math"
 	"math/rand/v2"
 	"strings"
 	"testing"
@@ -51,6 +52,9 @@ func TestReadRefuses(t *testing.T) {
 		{`"chance": 0.5, "count": [1, 2]`, `"chance": 1.5, "count": [1, 2]`, "loot.enemy.chance"},
 		{`"pack_size": 40`, `"pack_size": 0`, "pack_size"},
 		{`"essence": [3, 6]`, `"essence": [0, 6]`, "loot.chest.essence"},
+		{`"ember_forged_pity": 10`, `"ember_forged_pity": 0`, "loot.end_boss.ember_forged_pity"},
+		{`"ember_forged_pity": 10`, `"ember_forged_pity": 101`, "loot.end_boss.ember_forged_pity"},
+		{`"ember_forged_pity": 10, `, ``, "ember_forged_pity"},
 	} {
 		bad := bytes.Replace(good, []byte(c.from), []byte(c.to), 1)
 		if bytes.Equal(bad, good) {
@@ -347,5 +351,101 @@ func TestFoundRoundTrip(t *testing.T) {
 	got, rest, err := ReadFound(b, tn)
 	if err != nil || len(rest) != 1 || got.Essence != f.Essence || got.Materials["root_fibre"] != 2 || len(got.Pieces) != 1 || got.Pieces[0] != f.Pieces[0] {
 		t.Fatalf("read %+v, rest %v, %v; want %+v", got, rest, err, f)
+	}
+}
+
+// The end boss's Ember-Forged piece is sure after EmberForgedPity defeats
+// without one (#367 part 4), and the count starts again when one comes.
+func TestEndBossPity(t *testing.T) {
+	tn := Built()
+	n := tn.Loot.EndBoss.EmberForgedPity
+	k := Start(tn, progress.Bow)
+	if left := tn.PityLeft(k); left != n+1 {
+		t.Fatalf("a new keeper has %d wins left, want %d", left, n+1)
+	}
+	for i := 1; i <= n; i++ {
+		var f Found
+		k, f = k.Loot(tn, FromEndBoss, progress.Bow, fixed(0.99))
+		if len(f.Pieces) != 0 || k.EndBossDry != i {
+			t.Fatalf("defeat %d: found %+v, dry %d", i, f, k.EndBossDry)
+		}
+	}
+	if left := tn.PityLeft(k); left != 1 {
+		t.Fatalf("after %d dry defeats, %d left", n, left)
+	}
+	k, f := k.Loot(tn, FromEndBoss, progress.Bow, fixed(0.99))
+	if len(f.Pieces) != 1 || f.Pieces[0].Quality != EmberForged || f.Fragments != 0 || k.EndBossDry != 0 {
+		t.Fatalf("the sure defeat: found %+v, dry %d", f, k.EndBossDry)
+	}
+	// A lucky roll starts the count again too, and other wins leave it.
+	k.EndBossDry = 3
+	k, _ = k.Loot(tn, FromChest, progress.Bow, fixed(0.99))
+	if k.EndBossDry != 3 {
+		t.Fatalf("a chest changed the count to %d", k.EndBossDry)
+	}
+	if k, _ = k.Loot(tn, FromEndBoss, progress.Bow, fixed(0)); k.EndBossDry != 0 {
+		t.Errorf("a lucky roll left the count at %d", k.EndBossDry)
+	}
+}
+
+// The count is saved: form 2 of the record keeps it, and a form 1 record
+// reads with none.
+func TestPityIsSavedAndAnOldRecordReads(t *testing.T) {
+	tn := Built()
+	k := Start(tn, progress.Bow)
+	k.EndBossDry = 4
+	got, err := ReadRecord(k.Append(nil), tn)
+	if err != nil || got.EndBossDry != 4 || !got.Equal(k) {
+		t.Fatalf("read %+v, %v", got, err)
+	}
+	k.EndBossDry = 0
+	b := k.Append(nil)
+	old := append([]byte{1}, b[1:len(b)-1]...) // form 1: no count at the end
+	got, err = ReadRecord(old, tn)
+	if err != nil || got.EndBossDry != 0 || !got.Equal(k) {
+		t.Fatalf("a form 1 record: %+v, %v", got, err)
+	}
+	if _, err := ReadRecord(append([]byte{recordForm + 1}, b[1:]...), tn); !errors.Is(err, ErrRecord) {
+		t.Errorf("a later form: %v", err)
+	}
+}
+
+// Might is the server's sum of health and harm, and Power rises with the
+// keeper level, the weapon level and the gear (#367 part 4).
+func TestMightAndPower(t *testing.T) {
+	tn, pt := Built(), progress.Built()
+	c := progress.New()
+	fresh := tn.Might(Kit{}, c, progress.SwordShield, pt)
+	if fresh.Health != progress.BaseHealth || fresh.Harm != 1 || fresh.Power() != 100 {
+		t.Fatalf("a fresh keeper: %+v, power %d", fresh, fresh.Power())
+	}
+	last := fresh.Power()
+	step := func(name string, c progress.Character, k Kit) {
+		t.Helper()
+		m := tn.Might(k, c, progress.SwordShield, pt)
+		if p := m.Power(); p <= last {
+			t.Errorf("%s: power %d, not above %d", name, p, last)
+		} else {
+			last = p
+		}
+	}
+	c.Level = 5
+	step("keeper level 5", c, Kit{})
+	if m := tn.Might(Kit{}, c, progress.SwordShield, pt); m.Health != progress.BaseHealth+pt.Health(5) {
+		t.Errorf("keeper level 5 health %d", m.Health)
+	}
+	c.Weapons[progress.SwordShield].Level = 7
+	step("weapon level 7", c, Kit{})
+	k := rich(Start(tn, progress.SwordShield))
+	k, ember, _ := k.Forge(tn, Weapon, Melee, seeded(3))
+	k, _ = k.Equip(ember.ID)
+	step("an ember-forged sword", c, k)
+	m := tn.Might(k, c, progress.SwordShield, pt)
+	st := tn.Stats(k, progress.SwordShield)
+	if want := (1 + st.Damage/100) * pt.Harm(c, progress.SwordShield); m.Harm != want {
+		t.Errorf("harm %v, want the gear's damage times the levels' %v", m.Harm, want)
+	}
+	if Harm(100, st.Damage) != int(math.Round(100*DamageTimes(st.Damage))) {
+		t.Errorf("Harm and DamageTimes differ")
 	}
 }

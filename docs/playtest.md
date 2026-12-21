@@ -16,7 +16,7 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 0.8.7
 
-0.8.7 is protocol 15: it does not play with 0.8.6. Every game and server must update.
+0.8.7 is protocol 16: it does not play with 0.8.6. Every game and server must update.
 
 A taller world (#368).
 
@@ -47,8 +47,8 @@ and any drop in frame rate.
   some, walk far away (about 90 blocks) and come back. Break a block a
   bird stands on: it flies off.
 
-Progression (#367 parts 1 and 2). Report whether levels feel like power,
-with your keeper level and weapon.
+Progression (#367 parts 1, 2 and 4). Report whether levels feel like power
+and grinding feels worth it, with your keeper level and weapon.
 
 - **Levels give power.** Each weapon level makes that weapon hit 6% harder;
   each Keeper Level gives 8 more health and 1% more damage. Watch the
@@ -57,6 +57,22 @@ with your keeper level and weapon.
   it is above your Keeper Level: your blows do 15% less for each level
   between you, down to a quarter. Try the Nature Elemental (Lv 10) with a
   new keeper, then again later.
+- **See your XP.** Beat an enemy or open a chest in a dungeon: "+10 XP"
+  rises from it, small. A clear's XP rises in the middle of the screen,
+  and the XP bar on the HUD strip (bottom left) fills while you watch.
+  Report a +XP you could not read, or one that got in the way of a fight.
+- **Level up.** At a new level, gold light bursts round your keeper (in
+  first person, the screen's edges glow gold) with the banner. There is no
+  sound yet.
+- **Power.** Press P: the first stat is Power, one number for how strong
+  you are. It grows with your Keeper Level, your weapon's level and
+  better gear. Report whether it moved when you expected it to.
+- **A sure Ember-Forged piece.** The Nature Elemental gives an
+  Ember-Forged piece 1 time in 20, and always on the 11th win in a row
+  without one. The card at the bottom of Character's gear counts down.
+- **First clear of the day.** Each dungeon's first clear of the day gives
+  +100 XP more ("First clear today!"). Clear it again: no bonus until the
+  next day (the server computer's day).
 
 ## What to try in 0.8.6
 

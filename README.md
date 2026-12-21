@@ -413,14 +413,20 @@ change. The game starts in build mode.
   You can swap a
   perk any time outside a fight. A gold dot on its button says a pick
   waits. The strip above your health (or the build bar) shows your
-  Keeper Level and the weapon in your hand with its level.
+  Keeper Level and the weapon in your hand with its level, and its XP
+  bar fills as you gain. "+10 XP" rises from each enemy and chest you
+  beat; a level bursts gold light round you. Each dungeon's first clear
+  of the day gives 100 XP more.
 - **Gear.** You wear gear in seven slots: Weapon, Head, Chest, Arms,
   Hands, Legs and Charm. Each piece is Common, Uncommon or Ember-Forged.
   You start in a cloth set, with one common weapon of each of the four
   kinds. A better weapon makes your blows hit harder, armour takes less
   harm, and health adds to your most health. Armour of another weapon's
   family still fits, but is a bit weaker. Press P for
-  Character to see what you wear, and I for Inventory to see the gear
+  Character to see what you wear and your Power, one number for how
+  strong your levels and gear make you. The Nature Elemental gives an
+  Ember-Forged piece now and then, and always after 10 wins in a row
+  without one: Character counts down. Press I for Inventory to see the gear
   you found, what each piece gives over yours ("+2 Health, +4 Armour"),
   and wear it with one click. Not while fighting.
 - **The Hearth.** Press Tab beside your hearth (it has a signpost), or

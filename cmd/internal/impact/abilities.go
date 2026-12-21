@@ -198,6 +198,7 @@ var AbilityNames = []string{
 	"weak_glow",      // the Nature Elemental's gold glow while it is weak (#340)
 	"double_spark",   // the ×2 spark of a blow on its weak spot (#340)
 	"bow_draw",       // the glint at the Bow's nock at a full draw (#341)
+	"level_up",       // the burst of gold light on a keeper who gains a level (#367 part 4)
 }
 
 // abilitySides gives whose each ability is. Every ability today is the

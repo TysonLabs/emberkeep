@@ -46,8 +46,11 @@ import (
 // Patch to Spot. Version 14 (#368) is the world 512 blocks tall, with the
 // land lifted: a client and a server of another height do not agree on
 // where anything is. Version 15 (#367) added Level to
-// Thing: each enemy's level.
-const Version = 15
+// Thing: each enemy's level. Version 16 (#367 part 4) added For and At to
+// Progress, what gave the XP and where; form 2 of the gear record
+// (EndBossDry) in Gear; and form 3 of the deeds record (the day's
+// clears) in Deeds.
+const Version = 16
 
 const (
 	// MaxName is the most characters a player's name may have.
@@ -894,12 +897,29 @@ func (PickMastery) request() {}
 // when they join, after a pick, and after a gain of XP. XP is the XP of
 // that gain, for the game's "+XP", and 0 otherwise; Family is the weapon
 // family that gained it. The game compares the levels with the last
-// Progress to show a level-up.
+// Progress to show a level-up. For says what gave the XP and At where, so
+// the "+XP" rises from there (protocol 16, #367 part 4).
 type Progress struct {
 	Character progress.Character
 	XP        int
 	Family    progress.Family
+	For       XPFor
+	At        [3]float64
 }
+
+// XPFor is what gave a keeper XP (#367 part 4). Its number is sent: add
+// new ones at the end.
+type XPFor int
+
+const (
+	XPNone  XPFor = iota // no XP: the join or a pick; At is not set
+	XPEnemy              // an enemy defeated; At is its feet
+	XPChest              // a chest opened; At is the chest
+	XPClear              // a dungeon cleared; At is the keeper's feet
+	XPDaily              // the first clear of a dungeon today; At is the keeper's feet
+	// XPFors is how many there are.
+	XPFors
+)
 
 // Season 1 gear (protocol 12, #323). Each request names pieces by their
 // gear.Piece ID. Every one is refused while the keeper fights, as PickPerk

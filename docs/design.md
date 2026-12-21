@@ -415,6 +415,22 @@ Proposed, not yet decided:
   keeper. Every blow has it: hits, arrows, bolts and their burns, waves
   and placed skills. Healing is not made more. A keeper level gained in
   a run adds its health at once.
+- **Grinding is seen and felt** (#367 part 4, built). Each win's XP
+  rises from what gave it: a small "+10 XP" from an enemy or a chest,
+  and a bigger one from a dungeon's clear. The XP bar on the HUD strip
+  fills while the keeper watches, and shines when it fills a level. A
+  level gained bursts gold light round the keeper, with the banner and a
+  sound cue that plays once the game has sound. Character's first stat
+  is **Power**: one number for how strong a keeper is, their harm times
+  the harm they can take (health and armour), from the same sum the
+  server plays by (`gear.Tuning.Might`). A new keeper has 100; each
+  keeper level, weapon level and better piece raises it.
+- **The first clear of the day gives more** (#367 part 4, built). Each
+  dungeon's first clear on a day gives each keeper 100 XP more
+  (`awards.daily_first_clear` in `data/progress/progress.json`), on top
+  of the clear's 100: a reason to come back each day, and a second run
+  the same day is still worth its usual XP. The day is the server
+  computer's own day, as Sparring's daily cap is.
 - Building and crafting are not a weapon. Every player can build on their
   own land. Tools level in the same way as weapons, later.
 
@@ -440,7 +456,15 @@ Open:
   piece the player is missing. The number is not set.
 - **A finished piece from the end boss is rare.** It should be a thrill
   when it drops, not something a player expects. Fragments are the usual
-  reward. How rare is set by play testing.
+  reward. How rare is set by play testing: 5% a defeat to start.
+- **A long dry run ends in a finished piece** (#367 part 4, built). After
+  10 end-boss defeats in a row without a finished Ember-Forged piece, the
+  next one always gives one (`loot.end_boss.ember_forged_pity` in
+  `data/gear/gear.json`). Each keeper's count is saved with their gear,
+  and a lucky piece starts it again. Character shows how many wins, at
+  most, are left. Codex tiebreak (#367): 10 rather than 7 or 14, so the
+  10 fragments' chosen piece still comes first, the count still ends a
+  dry run within a few sessions, and a lucky drop stays a thrill.
 - **Loot is for the weapon the player is using.** A weapon that drops is
   of the weapon type in the player's hands, and armour that drops is of
   that weapon's family. Fragments are free of this: they forge any piece.
@@ -566,7 +590,7 @@ How gear is got:
 |---|---|
 | Solo dungeons | From enemies: common and uncommon materials, and ember essence. From chests: now and then a common or uncommon piece. The main source |
 | Crafting at the hearth | A piece of a chosen slot and line, for materials and ember essence. A common piece costs little, so a new player is never stuck |
-| The end dungeon | For each player, a finished ember-forged piece or a fragment. The best of the tier |
+| The end dungeon | For each player, a finished ember-forged piece or a fragment, and the piece for sure after a dry run (#367 part 4). The best of the tier |
 | The start | A common set of cloth and one common weapon of each of the four first types |
 
 Gilding:

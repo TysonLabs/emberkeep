@@ -54,12 +54,16 @@ type levelUp struct {
 type levels struct {
 	seen    bool // a Progress has come since joining
 	ticks   []xpTick
+	floats  []xpFloat // +XP rising from what gave it (#367 part 4)
+	fill    stripFill // how full the HUD strip's XP bar shows (#367 part 4)
 	banners []levelUp // the first shows; the rest wait
 }
 
 // learnProgress takes the server's Progress: the weapon in hand and its
-// perks, and, after the first since joining, a +XP tick and a banner for
-// each level gained.
+// perks, and, after the first since joining, a +XP rising from what gave
+// it (a tick by the banner when the server did not say), and for each
+// level gained a banner, with the burst of light and the sound cue
+// (#367 part 4).
 func (g *game) learnProgress(e proto.Progress) {
 	old := g.progress.Character
 	g.progress = e
@@ -69,10 +73,16 @@ func (g *game) learnProgress(e proto.Progress) {
 		lv.seen = true
 		return
 	}
-	if e.XP > 0 {
+	if fs := xpFloats(e); len(fs) > 0 {
+		lv.floats = append(lv.floats, fs...)
+	} else if e.XP > 0 {
 		lv.ticks = append(lv.ticks, xpTick{n: e.XP})
 	}
-	lv.banners = append(lv.banners, levelUps(old, e.Character, progress.Built())...)
+	ups := levelUps(old, e.Character, progress.Built())
+	if len(ups) > 0 {
+		g.levelBurst()
+	}
+	lv.banners = append(lv.banners, ups...)
 }
 
 // levelUps gives the banners for the levels gained from old to now: the
@@ -126,6 +136,13 @@ func (lv *levels) pass(dt float64) {
 		}
 	}
 	lv.ticks = keep
+	floats := lv.floats[:0]
+	for _, f := range lv.floats {
+		if f.age += dt; f.age < xpFloatTime {
+			floats = append(floats, f)
+		}
+	}
+	lv.floats = floats
 	if len(lv.banners) > 0 {
 		if lv.banners[0].age += dt; lv.banners[0].age >= levelBannerTime {
 			lv.banners = lv.banners[1:]

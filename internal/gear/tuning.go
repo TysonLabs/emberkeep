@@ -212,13 +212,19 @@ type ChestDrop struct {
 
 // EndBossDrop is the end boss's drop for each keeper: essence and the
 // tier's ember always, and either a rare finished ember-forged piece or
-// fragments.
+// fragments. EmberForgedPity is the most end-boss defeats in a row a
+// keeper goes without the piece (#367 part 4): the next one always gives
+// it (Kit.EndBossDry counts them).
 type EndBossDrop struct {
 	Essence           Range   `json:"essence"`
 	Fragments         int     `json:"fragments"`
 	EmberForgedChance float64 `json:"ember_forged_chance"`
+	EmberForgedPity   int     `json:"ember_forged_pity"`
 	Embers            int     `json:"embers"`
 }
+
+// maxPity is the most EmberForgedPity may be.
+const maxPity = 100
 
 // MaxGild is the most gild levels a piece takes.
 const MaxGild = 5
@@ -393,6 +399,8 @@ func (t *Tuning) check() error {
 	switch {
 	case l.EndBoss.Fragments < 1 || l.EndBoss.Fragments > t.ForgeFragments:
 		return fmt.Errorf("loot.end_boss.fragments: %d is not from 1 to forge_fragments", l.EndBoss.Fragments)
+	case l.EndBoss.EmberForgedPity < 1 || l.EndBoss.EmberForgedPity > maxPity:
+		return fmt.Errorf("loot.end_boss.ember_forged_pity: %d is not from 1 to %d", l.EndBoss.EmberForgedPity, maxPity)
 	case l.EndBoss.Embers < 0 || l.EndBoss.Embers > 10:
 		return fmt.Errorf("loot.end_boss.embers: %d is not from 0 to 10", l.EndBoss.Embers)
 	}

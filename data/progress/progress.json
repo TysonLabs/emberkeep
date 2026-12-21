@@ -1,6 +1,6 @@
 {
   "$schema_version": 1,
-  "note": "Season 1 progression (#322). XP to the next level, from level 1 to 10, for the keeper level and for each weapon level. Tuned toward a 2-4 hour Season 1: about 350 XP a solo dungeon run of 12 minutes reaches keeper level 3 at about 20 minutes, 6 at about 1 hour, 9 at about 2 hours and 10 at about 2 h 15 min. Perk levels 7 and 9 offer the same pairs as 3 and 5 until design supplies more; a perk picked twice counts twice. level_power is what each level above 1 gives (#367): weapon_harm the harm the weapon in hand adds per weapon level (0.06: x1.54 at 10), keeper_harm the harm per keeper level whatever the weapon (0.01), keeper_health the most health per keeper level (8: 172 at 10). The two harms add: a level 10 keeper with a level 10 weapon does x1.63. below_enemy and least_harm are the soft gate of enemy levels (#367 part 2): a keeper whose keeper level is below an enemy's does 15% less harm to it for each level between them, never less than 25%.",
+  "note": "Season 1 progression (#322). XP to the next level, from level 1 to 10, for the keeper level and for each weapon level. Tuned toward a 2-4 hour Season 1: about 350 XP a solo dungeon run of 12 minutes reaches keeper level 3 at about 20 minutes, 6 at about 1 hour, 9 at about 2 hours and 10 at about 2 h 15 min. Perk levels 7 and 9 offer the same pairs as 3 and 5 until design supplies more; a perk picked twice counts twice. level_power is what each level above 1 gives (#367): weapon_harm the harm the weapon in hand adds per weapon level (0.06: x1.54 at 10), keeper_harm the harm per keeper level whatever the weapon (0.01), keeper_health the most health per keeper level (8: 172 at 10). The two harms add: a level 10 keeper with a level 10 weapon does x1.63. below_enemy and least_harm are the soft gate of enemy levels (#367 part 2): a keeper whose keeper level is below an enemy's does 15% less harm to it for each level between them, never less than 25%. awards.daily_first_clear is extra XP for each dungeon's first clear of the day per keeper (#367 part 4), on top of dungeon_clear: a fresh day makes one more run of each dungeon worth about a third more.",
   "keeper_xp_to_next": [250, 330, 370, 400, 420, 520, 560, 600, 620],
   "weapon_xp_to_next": [250, 330, 370, 400, 420, 520, 560, 600, 620],
   "awards": {
@@ -9,7 +9,8 @@
     "dungeon_clear": 100,
     "boss": 500,
     "spar_enemy": 2,
-    "spar_daily_cap": 150
+    "spar_daily_cap": 150,
+    "daily_first_clear": 100
   },
   "skill_levels": [2, 4, 6, 8],
   "perk_levels": [3, 5, 7, 9],
