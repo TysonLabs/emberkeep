@@ -1694,7 +1694,12 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	chunks := world.ChunksNearestFirst(g.to[0], g.to[1], g.to[2])
-	meshes := mesh.BuildAsyncWith(ctx, valley, chunks, runtime.NumCPU()-1, startLook.build())
+	var farHeart heartDemoPlan
+	meshes := startInitialMeshing(ctx, valley, chunks, runtime.NumCPU()-1, startLook.build(), func() {
+		if farDemo {
+			farHeart = prepareHeartDemo(valley, g.land)
+		}
+	})
 	watch := newLoadWatch(chunks, time.Now())
 	glog.Printf("drawing the land: %d chunks on %d workers, player %d of %d at %.1f %.1f", len(chunks), max(1, runtime.NumCPU()-1), me, land.Players, x, z)
 
@@ -1770,7 +1775,7 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 	propMaterial = rl.LoadMaterialDefault()
 	sc.setLand(g.land)
 	if farDemo {
-		sc.addFar(heartDemo(valley, g.land))
+		sc.addFar(farHeart.piece(valley))
 	}
 	sc.props = newProps(valley)
 	sc.props.grows = func(x, z int) bool {
@@ -2296,6 +2301,13 @@ func run(seed uint32, screenshot string, x, z float64, third, demo bool, strike 
 		return errors.New("the window closed before the screenshot was taken")
 	}
 	return nil
+}
+
+// startInitialMeshing finishes changes made only to the client's initial
+// world before background workers begin reading it.
+func startInitialMeshing(ctx context.Context, w *world.World, chunks [][3]int, workers int, build mesh.Builder, prepare func()) <-chan mesh.Result {
+	prepare()
+	return mesh.BuildAsyncWith(ctx, w, chunks, workers, build)
 }
 
 // drawsGameUI says whether this frame draws the HUD and menus. A normal

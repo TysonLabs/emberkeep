@@ -52,6 +52,14 @@ type farBeacon struct {
 	glow   float64
 }
 
+// heartDemoPlan is the part of -far-demo prepared before background
+// meshing starts. Preparing it changes the world; making its far piece
+// later only reads the world and uses the graphics card.
+type heartDemoPlan struct {
+	lo, hi [3]int
+	beacon farBeacon
+}
+
 // newFarPiece makes a far piece of the blocks in the box from lo to hi as
 // the world holds them now, with its own fog. The box grows to whole
 // chunks, so that its outline stands for exactly the chunks it hides.
@@ -197,13 +205,28 @@ func (s *scene) dropFar() {
 	s.far, s.farNow = nil, nil
 }
 
+// Kept as a function value so the resource lifecycle can be tested without
+// asking raylib to unload a made-up texture without a graphics context.
+var unloadFarTexture = rl.UnloadTexture
+
+// dropFarGlow frees the glow shared by this land's beacons. Clear the handle
+// too, so a cleared scene cannot reuse an unloaded texture.
+func (s *scene) dropFarGlow() {
+	if s.glowTex.ID == 0 {
+		return
+	}
+	unloadFarTexture(s.glowTex)
+	s.glowTex = rl.Texture2D{}
+}
+
 // farDemo is -far-demo: the middle hexagon of the Heart is drawn as a far
 // piece, with a stand-in tower and a beacon on it, to check the far view
 // before the Keep is built.
 var farDemo bool
 
-// heartDemo is the far piece of -far-demo.
-func heartDemo(w *world.World, l worldgen.Land) farPiece {
+// prepareHeartDemo builds -far-demo's stand-in tower in the client's world.
+// It must finish before any background meshing reads that world.
+func prepareHeartDemo(w *world.World, l worldgen.Land) heartDemoPlan {
 	g := l.Grid()
 	hx, hz := g.Centre(hexgrid.Hex{})
 	// A stand-in for the Keep's highest tower, in this game's own copy of
@@ -219,7 +242,21 @@ func heartDemo(w *world.World, l worldgen.Land) farPiece {
 	}
 	lo := [3]int{int(hx - g.Side), worldgen.Lift, int(hz - g.Across()/2)}
 	hi := [3]int{int(hx + g.Side), world.WorldSizeY, int(hz + g.Across()/2)}
-	p := newFarPiece(w, lo, hi, keepFog)
-	p.beacon = &farBeacon{at: [3]float64{float64(x0 + 12), float64(top) + 4, float64(z0 + 12)}, colour: rl.NewColor(255, 170, 80, 255), size: 6, glow: 1}
+	return heartDemoPlan{
+		lo: lo,
+		hi: hi,
+		beacon: farBeacon{
+			at:     [3]float64{float64(x0 + 12), float64(top) + 4, float64(z0 + 12)},
+			colour: rl.NewColor(255, 170, 80, 255),
+			size:   6,
+			glow:   1,
+		},
+	}
+}
+
+// piece makes the prepared demo's GPU outline once the window is ready.
+func (d *heartDemoPlan) piece(w *world.World) farPiece {
+	p := newFarPiece(w, d.lo, d.hi, keepFog)
+	p.beacon = &d.beacon
 	return p
 }

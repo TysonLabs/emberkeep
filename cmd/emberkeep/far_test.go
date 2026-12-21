@@ -1,8 +1,15 @@
 package main
 
 import (
+	"context"
 	"math"
 	"testing"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"github.com/TysonLabs/emberkeep/internal/mesh"
+	"github.com/TysonLabs/emberkeep/internal/world"
+	"github.com/TysonLabs/emberkeep/internal/worldgen"
 )
 
 func TestAFarPieceIsDrawnByItsOutlinePastFarNear(t *testing.T) {
@@ -48,5 +55,45 @@ func TestABeaconIsSeenFromTheFarthestPlot(t *testing.T) {
 	// The Keep's fog takes at most 45% of the colour at 1200 blocks.
 	if keepFog.end < 1200 || keepFog.most > 0.45 {
 		t.Errorf("the Keep's fog is %+v", keepFog)
+	}
+}
+
+func TestFarDemoWorldIsFinishedBeforeInitialMeshing(t *testing.T) {
+	w := new(world.World)
+	land := worldgen.New(3, 1)
+	var plan heartDemoPlan
+	seen := make(chan bool, 1)
+	results := startInitialMeshing(context.Background(), w, [][3]int{{0, 0, 0}}, 1,
+		func(w *world.World, _, _, _ int) *mesh.ChunkMesh {
+			x, y, z := int(plan.beacon.at[0]), int(plan.beacon.at[1])-5, int(plan.beacon.at[2])
+			seen <- w.At(x, y, z) == world.Stone
+			return new(mesh.ChunkMesh)
+		}, func() {
+			plan = prepareHeartDemo(w, land)
+		})
+	for range results {
+	}
+	if !<-seen {
+		t.Fatal("initial meshing began before the far-demo tower was finished")
+	}
+}
+
+func TestClearingFarViewReleasesItsGlowTexture(t *testing.T) {
+	old := unloadFarTexture
+	defer func() { unloadFarTexture = old }()
+	var unloaded []rl.Texture2D
+	unloadFarTexture = func(tex rl.Texture2D) { unloaded = append(unloaded, tex) }
+
+	s := scene{where: map[[3]int]int{}, glowTex: rl.Texture2D{ID: 37}}
+	s.clear()
+	if len(unloaded) != 1 || unloaded[0].ID != 37 {
+		t.Fatalf("clear unloaded glow textures %v, want texture 37 once", unloaded)
+	}
+	if s.glowTex.ID != 0 {
+		t.Fatalf("clear kept unloaded glow texture %d", s.glowTex.ID)
+	}
+	s.dropFarGlow()
+	if len(unloaded) != 1 {
+		t.Fatalf("dropping the cleared glow unloaded it %d times", len(unloaded))
 	}
 }

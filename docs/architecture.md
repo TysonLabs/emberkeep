@@ -624,12 +624,14 @@ the Keep (K4); until then nothing uses it but `-far-demo`.
   (`beaconHeight`), and its own size up close. The game has no night yet;
   `farBeacon.glow` (0 to 1) is how bright it is, for the day and night
   cycle to drive.
-- **Cost.** MEASUREFRAME
+- **Cost.** With no far piece the frame is the same as without the code;
+  with `-far-demo` (one piece of about 5,700 faces) the mean frame time
+  rises by under 2% (`-bench 20`, M3 Max).
 - **`-far-demo`** puts a stand-in tower 160 blocks tall in the middle of
   the Heart (in the game's own copy of the world only), draws the middle
   hexagon as a far piece with `keepFog`, and puts a beacon on the tower.
-  `-screenshot pic.png -players 18 -x 1500 -z 2300 -far-demo` takes a
-  picture from a ring-3 plot, about 860 blocks away.
+  `-screenshot pic.png -players 18 -x 940 -z 1540 -far-demo` takes a
+  picture from player 1's plot, about 650 blocks away.
 
 ## Custom blocks (My Blocks, #297)
 

@@ -355,9 +355,7 @@ func (s *scene) unload() {
 		s.free(&s.chunks[i])
 	}
 	s.dropFar()
-	if s.glowTex.ID != 0 {
-		rl.UnloadTexture(s.glowTex)
-	}
+	s.dropFarGlow()
 	// The shadow's picture is not the material's to unload.
 	s.material.GetMap(rl.MapEmission).Texture = rl.Texture2D{}
 	glow.Forget(s.material.Shader)
