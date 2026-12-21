@@ -174,8 +174,12 @@ circling the towers (a flock of 20 to 40 that never lands, client only);
 the Spire's bell at dawn and dusk; light shafts in the Great Hall; spray
 and mist where the waterfalls land; torches and braziers in the wards.
 The land's wildlife (#387, built: see "Wildlife" in
-[Architecture](architecture.md)) already perches on what is built, and
-its crows and flocks are the start of the towers' birds.
+[Architecture](architecture.md)) lives on the Heart's open land round
+the Crag, below its cliff. No animal is placed on the Keep itself: it is
+all stone, which is no animal's habitat, and birds perch only on trees and
+on what players build. The test `TestAnimalsLiveRoundTheKeepAndNeverOnIt`
+holds both. Its crows and flocks are the start of the towers' birds; a
+perch on the towers is for a later part.
 
 ## The caverns
 
