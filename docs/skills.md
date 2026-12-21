@@ -404,7 +404,19 @@ data format, and `docs/playtest.md` with what to try.
 
 ## Decision log
 
-- Codex tiebreak (2026-12-21, S3): TIEBREAK_PLACEHOLDER
+- Codex tiebreak (2026-12-21, S3): a new ward keeps the larger of what
+  is left and its own absorb, with the new time — a recast never wastes
+  protection, and two censers cannot stack an unbounded shield.
+- Codex tiebreak (2026-12-21, S3): when a pin, a sticky patch and a
+  smoke slow a creature at once, the slowest wins — each skill's number
+  stays what it says, and two 50% slows never make a near-stop.
+- Codex tiebreak (2026-12-21, S3): a guarded hit is at least 1 harm, as
+  the enemy-level penalty keeps it — every hit still reads as a hit.
+- Engineering calls (S3): taunt_s is for an around hit only (Shield
+  Bang); a pinned creature still attacks; a ward ends when its keeper
+  goes down; the raised shield's front is judged from where the hitting
+  creature stands; the Ember Censer's level-up says "Damage and
+  Healing".
 
 - Codex tiebreak (2026-12-20, S1): the loadout keeps each slot's skill by
   its level, not its place in the file — a place moves as S2 to S4 add
