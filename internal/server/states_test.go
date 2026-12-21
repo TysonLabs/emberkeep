@@ -161,15 +161,33 @@ func TestSnareArrowPins(t *testing.T) {
 	if snare.Shot == nil || snare.Shot.Pin != 2.5 || snare.Harm != 10 {
 		t.Fatalf("snare arrow: %+v", snare)
 	}
-	s, ann, _, foe := pairInRun(t, progress.Bow)
+	s, ann, bob, foe := pairInRun(t, progress.Bow)
 	ann.char.Loadout[progress.Bow] = [progress.BarSlots]uint8{8} // the Bow's fifth skill since S4: put on the bar
 	if s.slowAt(foe) != 1 {
 		t.Fatalf("before the arrow the creature walks at %v", s.slowAt(foe))
 	}
+	s.Events(bob.number)
 	s.Handle(ann.number, proto.Strike{Skill: n, Yaw: 0})
 	pass(s, snare.Act.HitTime()+0.2)
 	if got := s.slowAt(foe); got != 0 {
 		t.Fatalf("a pinned creature walks at %v, want 0", got)
+	}
+	// Every keeper there is told of the hold, for its vines (#371 S5).
+	pins := events[proto.Pinned](s, bob.number)
+	if len(pins) != 1 || pins[0].Thing != foe.id || pins[0].Until != foe.pinUntil {
+		t.Errorf("Bob was told %+v, want one Pinned of thing %d until %v", pins, foe.id, foe.pinUntil)
+	}
+	// A keeper who comes in while it holds is told of it too.
+	var late []proto.Pinned
+	ann.out = nil
+	s.meet(ann)
+	for _, e := range ann.out {
+		if p, ok := e.(proto.Pinned); ok {
+			late = append(late, p)
+		}
+	}
+	if len(late) != 1 || late[0].Thing != foe.id {
+		t.Errorf("a keeper meeting the world was told %+v, want the hold", late)
 	}
 	foe.brain.rooted = true
 	if got := s.slowAt(foe); got != combat.PinBoss {

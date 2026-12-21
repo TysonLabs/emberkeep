@@ -27,7 +27,7 @@ make build
 It prints the addresses that players on the same network join at:
 
 ```text
-emberkeep-server 0.8.7, protocol 20
+emberkeep-server 0.8.7, protocol 21
 made a new world with seed 2917884501: 12 places (3.4s)
 a day takes 20 minutes; it is 08:00 on the land
 listening on [::]:27400
@@ -53,8 +53,10 @@ Stop it with Ctrl-C. It saves the world before it ends.
 
 A server and the games that join it must be the same version. The first
 line the server prints gives its protocol: the messages it speaks. This
-version is protocol 20: it adds `Clock`, the time of day on the land
-(#400). Protocol 19: water flows (#388), and its new block types (flowing
+version is protocol 21: a `Shot` says which skill fired it (`Skill`),
+and `Pinned` tells of an enemy a Snare Arrow holds (#371 S5), so every
+game shows each skill's own effect. Protocol 20 added `Clock`, the time
+of day on the land (#400). Protocol 19: water flows (#388), and its new block types (flowing
 and falling water) are in the chunks the server sends, which an older
 game does not know. Protocol 18 added `Guarded` and `Warded` (#371 S3): a
 keeper's raised shield and ward, so every game shows them. Protocol 17:

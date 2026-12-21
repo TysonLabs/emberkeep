@@ -136,7 +136,8 @@ func (g *game) strikeBlow(skill int) bool {
 	g.beginStep(combat.StepSlash, 0, s)
 	g.previewCast(me, g.blowSeed, g.blowPoint, s)
 	g.flashAround(me, g.blowSeed, g.player.Pos, s)
-	g.raiseGuard(s) // Raise Shield (#371 S3)
+	g.dashLook(me, g.blowSeed, g.player.Pos, g.blowYaw, s) // #371 S5
+	g.raiseGuard(s)                                        // Raise Shield (#371 S3)
 	return true
 }
 
@@ -145,15 +146,14 @@ func (g *game) strikeBlow(skill int) bool {
 const aroundFlash = 0.35
 
 // flashAround shows the circle round a body that a self skill hits (#371:
-// Spin Slash, Fire Ring), gold on the ground for a moment from its hit,
-// until design draws its own effect (docs/skills.md, S5). It is told to
-// the scene as a circle with no ability effect.
+// Spin Slash, Shield Bang, Fire Ring), gold on the ground for a moment
+// from its hit, with the skill's own effect (S5: skillLooks).
 func (g *game) flashAround(who int, seed uint32, at [3]float64, s *combat.Skill) {
 	if s == nil || !(s.Around > 0) {
 		return
 	}
 	from := g.sclock.server(g.now()) + s.Act.HitTime()
-	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Around, patch: true},
+	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Around, patch: true, id: int(seed), ability: skillLooks[s.ID].around},
 		who: who, seed: seed, from: from, until: from + aroundFlash, follow: true})
 }
 
@@ -164,7 +164,7 @@ func (g *game) previewCast(who int, seed uint32, at [3]float64, s *combat.Skill)
 		return
 	}
 	from := g.sclock.server(g.now())
-	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Spot.Radius, aimed: true},
+	g.blowSpots = append(g.blowSpots, blowSpot{look: spotLook{at: at, radius: s.Spot.Radius, aimed: true, id: int(seed), ability: skillLooks[s.ID].fall},
 		who: who, seed: seed, from: from, until: from + s.Act.HitTime()})
 }
 

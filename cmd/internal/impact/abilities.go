@@ -199,6 +199,26 @@ var AbilityNames = []string{
 	"double_spark",   // the ×2 spark of a blow on its weak spot (#340)
 	"bow_draw",       // the glint at the Bow's nock at a full draw (#341)
 	"level_up",       // the burst of gold light on a keeper who gains a level (#367 part 4)
+	// The weapon skills of levels 2 to 8 (#371 S5, docs/skills.md).
+	"shield_raise",   // Raise Shield: the gold arc and the glint while the shield is up
+	"shield_bang",    // Shield Bang: rings of sound round the body at the hit
+	"spin_slash",     // Spin Slash: the blade's full circle at the hit
+	"shield_charge",  // Shield Charge: dust and sparks along the dash
+	"leap_back",      // Leap Back: dust where the feet leave and land
+	"triple_shot",    // Triple Shot: each arrow's gold-tipped trail
+	"piercing_arrow", // Piercing Arrow: the long bright trail
+	"snare",          // Snare Arrow: vines round a held enemy's feet
+	"fire_ring",      // Fire Ring: flames round the body at the hit
+	"flame_line",     // Flame Line: low flames along the strip
+	"fireball",       // Fireball: the big ball of fire in flight
+	"fireball_burst", // Fireball: the burst where it lands
+	"meteor_fall",    // Meteor: the falling star over the cast
+	"meteor",         // Meteor: the landing, then burning ground
+	"warm_glow",      // Warm Glow: the warm glow at the feet
+	"ember_shield",   // Ember Shield: the flash as its wards are given
+	"ember_ward",     // a ward: the shell round a warded keeper, cracking at its end
+	"drowsy_smoke",   // Drowsy Smoke: slow violet puffs
+	"rekindle",       // Rekindle: the burst and the rising sparks
 }
 
 // abilitySides gives whose each ability is. Every ability today is the

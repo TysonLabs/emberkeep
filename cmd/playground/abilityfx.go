@@ -38,6 +38,169 @@ var abilityShows = []abilityShow{
 	{"weak-glow", "weak_glow", "the Nature Elemental's weak glow, shown on the dummy: a gold rune circle, gold light rising round it and its core shining"},
 	{"double-spark", "double_spark", "the ×2 spark of a blow in the weak glow, shown on the dummy: a gold star burst, twice a playing"},
 	{"level-up", "level_up", "a level gained, on the character: a flash of gold light, a gold ring at the feet and gold motes rising round them"},
+	// The weapon skills of levels 2 to 8 (#371 S5), sized and timed from
+	// their skills in weapons.json (skillStages).
+	{"shield-raise", "shield_raise", "Raise Shield: a gold arc glowing in front of the character and a glint at the shield, while the shield is up"},
+	{"shield-bang", "shield_bang", "Shield Bang: rings of gold sound and a flash round the character at the hit"},
+	{"spin-slash", "spin_slash", "Spin Slash: a steel and gold circle of the blade's sweep round the character, sparks flying out"},
+	{"shield-charge", "shield_charge", "Shield Charge: dust thrown up behind and sparks at the shield along the dash"},
+	{"leap-back", "leap_back", "Leap Back: a puff of dust where the feet leave the ground and where they land"},
+	{"triple-shot", "triple_shot", "Triple Shot: an arrow's gold-tipped trail, and its pop on the dummy"},
+	{"piercing-arrow", "piercing_arrow", "Piercing Arrow: a long, bright white and gold trail with twice the glow"},
+	{"snare", "snare", "Snare Arrow's hold: green vines curling round the dummy's feet"},
+	{"fire-ring", "fire_ring", "Fire Ring: gold flames standing up round the character's circle, and a wave out"},
+	{"flame-line", "flame_line", "Flame Line: low gold flames, one circle of the strip, on the dummy"},
+	{"fireball", "fireball", "Fireball in flight: the fire bolt at twice its size"},
+	{"fireball-burst", "fireball_burst", "Fireball's burst on the dummy: a gold blast of flames and sparks"},
+	{"meteor-fall", "meteor_fall", "Meteor's fall: a falling star from the sky to the dummy's circle over the cast"},
+	{"meteor", "meteor", "Meteor's landing on the dummy: a flash, a wave, sparks and dust, then burning ground"},
+	{"warm-glow", "warm_glow", "Warm Glow: a warm glow at the character's feet, sky motes rising"},
+	{"ember-shield", "ember_shield", "Ember Shield: a sky flash over its circle as the wards are given"},
+	{"ember-ward", "ember_ward", "a ward: a shell of sky motes round the character, cracking into sparks when it ends"},
+	{"drowsy-smoke", "drowsy_smoke", "Drowsy Smoke: slow violet puffs low over the dummy's circle"},
+	{"rekindle", "rekindle", "Rekindle: a sky burst, a column of light and sparks rising in front of the character"},
+}
+
+// skillStage is where and how long a weapon skill's effect plays on the
+// stage (#371 S5): on the character, on the dummy, or in front of the
+// character as a healing circle is; a shot flies from the chest to the
+// dummy; a fall drops from the sky.
+type skillStage struct {
+	skill  string // the skill's id in weapons.json, for its sizes
+	where  string // "self", "dummy", "front", "shot", "fall" or "dash"
+	radius float64
+	life   float64
+}
+
+// skillStages are the skill effects' stagings. Sizes and times come from
+// the skill where it has them (skillRadius, skillLife); these are for the
+// rest.
+var skillStages = map[string]skillStage{
+	"shield_raise":   {skill: "raise_shield", where: "self", radius: 2},
+	"shield_bang":    {skill: "shield_bang", where: "self", life: 0.35},
+	"spin_slash":     {skill: "spin_slash", where: "self", life: 0.35},
+	"shield_charge":  {skill: "shield_charge", where: "dash", radius: 1},
+	"leap_back":      {skill: "leap_back", where: "self", radius: 1},
+	"triple_shot":    {skill: "triple_shot", where: "shot"},
+	"piercing_arrow": {skill: "piercing_arrow", where: "shot"},
+	"snare":          {skill: "snare_arrow", where: "dummy", radius: 1},
+	"fire_ring":      {skill: "fire_ring", where: "self", life: 0.35},
+	"flame_line":     {skill: "flame_line", where: "dummy", radius: 1},
+	"fireball":       {skill: "fireball", where: "shot"},
+	"fireball_burst": {skill: "fireball", where: "dummy", life: 0.35},
+	"meteor_fall":    {skill: "meteor", where: "fall"},
+	"meteor":         {skill: "meteor", where: "dummy"},
+	"warm_glow":      {skill: "warm_glow", where: "self"},
+	"ember_shield":   {skill: "ember_shield", where: "front", life: 0.5},
+	"ember_ward":     {skill: "ember_shield", where: "self", radius: 0.9},
+	"drowsy_smoke":   {skill: "drowsy_smoke", where: "dummy"},
+	"rekindle":       {skill: "rekindle", where: "front", life: 1.5},
+}
+
+// skillByID gives a starter weapon's skill by its id, or nil.
+func skillByID(id string) *combat.Skill {
+	for f := progress.Family(0); f < progress.Families; f++ {
+		if w := combat.Of(f); w != nil {
+			for i := range w.Skills {
+				if w.Skills[i].ID == id {
+					return &w.Skills[i]
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// stageOf gives a skill effect's staging with its sizes and times filled
+// in from its skill: the radius of its circle round the body, its spot or
+// its burst; its spot's, guard's, ward's or pin's time; and its shot.
+func stageOf(ability string) (skillStage, combat.Shot) {
+	st := skillStages[ability]
+	shot := combat.Shot{Speed: 30, Range: 20, Width: 1}
+	sk := skillByID(st.skill)
+	if sk == nil {
+		return st, shot
+	}
+	if sk.Shot != nil {
+		shot = *sk.Shot
+	}
+	if st.radius == 0 {
+		switch {
+		case sk.Around > 0:
+			st.radius = sk.Around
+		case sk.Shot != nil && sk.Shot.Burst != nil:
+			st.radius = sk.Shot.Burst.Radius
+		case sk.Spot != nil && sk.Spot.Radius > 0:
+			st.radius = sk.Spot.Radius
+		default:
+			st.radius = 1
+		}
+	}
+	if st.life == 0 {
+		switch {
+		case sk.Guard != nil:
+			st.life = sk.Guard.Seconds
+		case sk.Spot != nil && sk.Spot.Ward != nil:
+			st.life = sk.Spot.Ward.Seconds
+		case sk.Spot != nil && ability != "meteor_fall":
+			st.life = sk.Spot.Seconds
+		case sk.Shot != nil && sk.Shot.Pin > 0:
+			st.life = sk.Shot.Pin
+		case sk.Move != nil:
+			st.life = sk.Move.Seconds
+		case ability == "meteor_fall":
+			st.life = sk.Act.HitTime()
+		default:
+			st.life = 1
+		}
+	}
+	return st, shot
+}
+
+// skillLoop gives how long one playing of a skill effect lasts.
+func skillLoop(ability string) float64 {
+	st, shot := stageOf(ability)
+	if st.where == "shot" {
+		return shotLeaves + (dummyAt[0]-shotFrom[0])/shot.Speed + 1
+	}
+	return spotFrom + st.life + 0.9
+}
+
+// skillStageAt gives a skill effect's runs at time t of playing n.
+func skillStageAt(ability string, t float64, n int) []stagedRun {
+	st, shot := stageOf(ability)
+	switch st.where {
+	case "shot":
+		gone := (t - shotLeaves) * shot.Speed
+		end := dummyAt[0] - 0.25 - shotFrom[0]
+		if gone < 0 || (gone-end)/shot.Speed > boltLinger {
+			return nil
+		}
+		gone = math.Min(gone, end)
+		at := [3]float64{shotFrom[0] + shotDir[0]*gone, shotFrom[1], shotFrom[2] + shotDir[2]*gone}
+		return []stagedRun{{id: n, at: impact.Anchor{At: at, Dir: shotDir, Width: shot.Width}, hit: gone >= end}}
+	}
+	age := t - spotFrom
+	if age < 0 || age >= st.life {
+		return nil
+	}
+	at := dummyAt
+	switch st.where {
+	case "self":
+		at = [3]float64{}
+	case "front":
+		at = [3]float64{1.5, 0, 0}
+	case "dash":
+		at = [3]float64{age / st.life * 3, 0, 0}
+	case "fall":
+		// From high and behind the circle, down to it, over the cast.
+		u := age / st.life
+		at = [3]float64{dummyAt[0] - 6*(1-u), 24 * (1 - u), dummyAt[2]}
+		return []stagedRun{{id: n, at: impact.Anchor{At: at, Dir: [3]float64{6, -24, 0}, Width: 1.5}}}
+	}
+	hand := [3]float64{0.5, 1.2, -0.3}
+	return []stagedRun{{id: n, at: impact.Anchor{At: at, Dir: shotDir, Radius: st.radius, Age: age, Life: st.life,
+		Tip: hand, Hand: hand, Sockets: true}}}
 }
 
 func init() {
@@ -83,6 +246,9 @@ func abilityLoop(ability string) float64 {
 		return 2
 	case "level_up":
 		return 2.5
+	}
+	if _, ok := skillStages[ability]; ok {
+		return skillLoop(ability)
 	}
 	return 1.5
 }
@@ -183,6 +349,9 @@ func abilityStage(ability string, t float64, n int) ([]stagedRun, shotShown) {
 			return []stagedRun{{id: n, at: impact.Anchor{At: nockAt, Tip: nockAt, Hand: nockAt, Sockets: true}}}, shotShown{}
 		}
 	}
+	if _, ok := skillStages[ability]; ok {
+		return skillStageAt(ability, t, n), shotShown{}
+	}
 	return nil, shotShown{}
 }
 
@@ -225,6 +394,12 @@ var sheetAt = map[string]float64{
 	"arrow": 0.36, "bow_draw": 0.5, "rain_of_arrows": 1.0, "fire_bolt": 0.36, "burning_ground": 1.2,
 	"ember_wave": 0.5, "ring_of_embers": 1.4, "weak_glow": 1.5, "double_spark": 0.5,
 	"level_up": 0.35,
+	// The weapon skills' (#371 S5): just after the hit, or with the
+	// circle full.
+	"shield_raise": 1, "shield_bang": 0.3, "spin_slash": 0.3, "shield_charge": 0.45, "leap_back": 0.3,
+	"triple_shot": 0.36, "piercing_arrow": 0.36, "snare": 1, "fire_ring": 0.35, "flame_line": 1.2,
+	"fireball": 0.36, "fireball_burst": 0.3, "meteor_fall": 0.6, "meteor": 1, "warm_glow": 1.2,
+	"ember_shield": 0.4, "ember_ward": 1.2, "drowsy_smoke": 1.6, "rekindle": 0.6,
 }
 
 // vfxSheetShots gives -vfx-sheet's pictures: each ability effect at its

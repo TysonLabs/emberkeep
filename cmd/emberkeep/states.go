@@ -160,7 +160,7 @@ func (g *game) statesAt(now float64) []spotLook {
 			continue
 		}
 		out = append(out, spotLook{at: at, radius: guardRadius, yaw: yaw, arc: gs.arc / 2, patch: true,
-			age: now - gs.from, life: gs.until - gs.from})
+			age: now - gs.from, life: gs.until - gs.from, id: who, ability: shieldRaise})
 	}
 	for who, w := range g.wards {
 		if now >= w.until {
@@ -168,7 +168,7 @@ func (g *game) statesAt(now float64) []spotLook {
 			continue
 		}
 		if at, _, ok := where(who); ok {
-			out = append(out, spotLook{at: at, radius: wardRadius, heal: true, patch: true, ward: true})
+			out = append(out, spotLook{at: at, radius: wardRadius, heal: true, patch: true, ward: true, id: who, ability: emberWard})
 		}
 	}
 	return out

@@ -353,6 +353,8 @@ func (g *game) hear(events []proto.Event) [][3]int {
 			g.learnGuarded(e) // #371 S3
 		case proto.Warded:
 			g.learnWarded(e)
+		case proto.Pinned:
+			g.learnPinned(e) // #371 S5
 		case proto.Wielded:
 			if o := g.others[e.Who]; o != nil {
 				o.weapon = e.Family
@@ -371,6 +373,7 @@ func (g *game) hear(events []proto.Event) [][3]int {
 				o.startBlow(e, s)
 				g.previewCast(e.Who, e.Seed, e.Point, s)
 				g.flashAround(e.Who, e.Seed, o.pos, s)
+				g.dashLook(e.Who, e.Seed, o.shown, o.turned, s) // #371 S5
 			}
 		case proto.BlowCancelled:
 			// The other player's blow was given up before its hit: a dodge

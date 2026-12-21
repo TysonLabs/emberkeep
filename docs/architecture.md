@@ -1967,6 +1967,15 @@ The game side (`cmd/emberkeep`):
   its From and At by its speed and stops where ShotEnded says; a spot
   lies from its From to its Until. Shot and Spot carry server times, so
   they set the server clock as other timed events do (`stampOf`).
+- Each weapon skill's own effect (#371 S5) is picked in `skilllook.go`
+  (`skillLooks`, by skill id): a shot's by its `Skill` (protocol 21), a
+  spot's by its family and skill, and the circles round the body, a
+  dash (`dashLook`), Meteor's falling star, a raised shield, a ward and
+  a Snare Arrow's hold (`Pinned`, protocol 21, `pinsAt`) by the effect
+  they name. `trackAbilities` in `spots.go` runs them from
+  `data/effects/abilities.json`. Spin Slash's spin lays the blade's
+  trail (`swinging` in `effects.go`). `-bench -bench-skills`
+  (`benchskills.go`) measures frames with them all firing.
 
 `data/weapons/weapons.json` (version 2, #371) lists the Sword & Shield,
 the Bow, the Fire Staff and the Ember Censer, in that order. Each has an
@@ -1996,7 +2005,9 @@ primitives", gives their rules and `Server.around`, `Server.fire`,
 `ward`; `internal/server/states.go` plays them (`Server.raise`,
 `guarded`, `warded`, `giveWard`, `taunt`, `pin`, and `slowAt` in
 `weapons.go`), and the games are told of a raised shield and a ward
-with `Guarded` and `Warded` (protocol 18). #371's moves (S4): a skill's
+with `Guarded` and `Warded` (protocol 18), and of a pinned creature with
+`Pinned` (protocol 21, also told to a keeper who arrives); a `Shot` says
+its skill's place (`Skill`, protocol 21). #371's moves (S4): a skill's
 `move` (a dash, `combat.MoveStep`, moved by the game in the physics
 ticks; `Server.charge` hurts a forward dash's strip), a shot's `burst`
 (`Server.burst`) and a spot's `revive` (`Server.rekindle`). The reader

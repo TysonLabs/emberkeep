@@ -138,6 +138,9 @@ func (s *Server) meet(p *player) {
 	for _, t := range s.things {
 		if t.in == p.in && !t.hidden {
 			p.out = append(p.out, t.said())
+			if s.now < t.pinUntil {
+				p.out = append(p.out, proto.Pinned{Thing: t.id, Until: t.pinUntil}) // still held (#371 S5)
+			}
 		}
 	}
 }

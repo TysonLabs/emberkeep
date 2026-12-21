@@ -5,6 +5,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -14,14 +15,45 @@ import (
 // weapon of its family in hand.
 var skillFX string
 
-// skillFXNames are the effects -skill-fx shows.
-var skillFXNames = []string{"draw", "full-draw", "arrow", "rain", "bolt", "bolt-hit", "cast", "flames", "wave", "ring", "swing", "bless"}
+// skillFXNames are the effects -skill-fx shows: the starter weapons'
+// first effects, then each skill of levels 2 to 8 by its id with dashes
+// (#371 S5), and Meteor's cast.
+var skillFXNames = append([]string{"draw", "full-draw", "arrow", "rain", "bolt", "bolt-hit", "cast", "flames", "wave", "ring", "swing", "bless"},
+	append(skillFXSkills(), "meteor-cast")...)
+
+// skillFXSkills gives the skills of levels 2 to 8 of the four weapons, by
+// id with dashes.
+func skillFXSkills() (out []string) {
+	for f := progress.Family(0); f < progress.Families; f++ {
+		for _, s := range combat.Of(f).Skills[1:] {
+			out = append(out, strings.ReplaceAll(s.ID, "_", "-"))
+		}
+	}
+	return out
+}
+
+// skillFXSkill gives the family and place of the skill a -skill-fx name
+// shows, and whether it is one.
+func skillFXSkill(name string) (progress.Family, int, bool) {
+	id := strings.ReplaceAll(strings.TrimSuffix(name, "-cast"), "-", "_")
+	for f := progress.Family(0); f < progress.Families; f++ {
+		for i, s := range combat.Of(f).Skills {
+			if i > 0 && s.ID == id {
+				return f, i + 1, true
+			}
+		}
+	}
+	return 0, 0, false
+}
 
 // skillFXHelp lists them for the flag's help.
 var skillFXHelp = strings.Join(skillFXNames, ", ")
 
 // skillFXFamily gives the weapon family an effect is of.
 func skillFXFamily(name string) (progress.Family, error) {
+	if f, _, ok := skillFXSkill(name); ok {
+		return f, nil
+	}
 	switch name {
 	case "draw", "full-draw", "arrow", "rain":
 		return progress.Bow, nil
@@ -44,6 +76,10 @@ func showSkillFX(g *game, name string) {
 	sin, cos := math.Sincos(g.turned) // the way the body faces
 	ahead := func(d float64) [3]float64 {
 		return [3]float64{g.player.Pos[0] + cos*d, g.player.Pos[1], g.player.Pos[2] + sin*d}
+	}
+	if f, place, ok := skillFXSkill(name); ok {
+		showSkillLook(g, f, place, name, now, ahead)
+		return
 	}
 	switch name {
 	case "draw", "full-draw":
@@ -126,4 +162,134 @@ func showSkillFX(g *game, name string) {
 	case "flames", "ring", "rain":
 		g.warmAbilities(1)
 	}
+}
+
+// showSkillLook stages a skill of levels 2 to 8 (#371 S5) as it looks a
+// moment after its hit: the weapon at its top level with the skill on the
+// bar, the body's clip played up to then, and what the server would tell
+// of it (its shots, its circle or strip, the hold, the ward). Meteor's
+// cast stops half way through its cast bar instead.
+func showSkillLook(g *game, f progress.Family, place int, name string, now float64, ahead func(float64) [3]float64) {
+	c := &g.progress.Character
+	c.Weapons[f].Level = progress.MaxLevel
+	c.Loadout[f] = [progress.BarSlots]uint8{uint8(place)}
+	g.wield(f)
+	w := combat.Of(f)
+	sk := w.Pick(place)
+	ground := func(d float64) [3]float64 {
+		at := ahead(d)
+		// The floor there, unless it is far below (a lake's bed under a
+		// bridge): then the player's own height.
+		if top, ok := floorNear(g.valley, int(math.Floor(at[0])), int(math.Floor(at[2])), at[1]); ok && math.Abs(float64(top)-at[1]) < 1.5 {
+			at[1] = float64(top)
+		}
+		return at
+	}
+	chest := func(d float64) [3]float64 {
+		at := ahead(d)
+		at[1] += 1.4
+		return at
+	}
+	// play starts the skill as its key does and lets its clip run for
+	// some seconds; the shapes it leaves are moved back by as much, as
+	// if that time had passed on the clock too.
+	play := func(seconds float64) {
+		if sk.Self {
+			g.tryAim(place)
+		} else if !g.fight.Aim(place) || !g.attack() {
+			return
+		}
+		for t := 0.0; t < seconds; t += 1.0 / 60 {
+			g.animate(1.0 / 60)
+		}
+		g.passShapes(seconds)
+	}
+	id := 1<<30 + 10
+	switch sk.ID {
+	case "raise_shield":
+		play(0.6)
+	case "shield_bang", "spin_slash", "fire_ring":
+		play(sk.Act.HitTime() + 0.12)
+	case "shield_charge":
+		play(0.3)
+	case "leap_back":
+		play(0.12) // its puff of dust as the feet leave the ground
+	case "triple_shot", "piercing_arrow", "fireball":
+		play(sk.Act.HitTime())
+		yaws := []float64{0}
+		if sk.Shot.Spread > 0 {
+			yaws = []float64{-sk.Shot.Spread, 0, sk.Shot.Spread}
+		}
+		for i, off := range yaws {
+			s, c := math.Sincos(g.turned + off)
+			g.learnShot(proto.Shot{ID: id + i, Who: me, Family: f, Skill: place, From: chest(1), Dir: [3]float64{c, 0, s},
+				Speed: sk.Shot.Speed, Range: sk.Shot.Range, At: now - 0.2})
+		}
+		if b := sk.Shot.Burst; b != nil {
+			g.learnSpot(proto.Spot{ID: id + 5, Who: me, Family: f, Skill: place, At: ground(9), Radius: b.Radius, From: now - 0.12, Until: now + 0.23, Patch: true})
+		}
+		g.warmAbilities(0.2)
+	case "snare_arrow":
+		play(sk.Act.HitTime())
+		held := id // the nearest thing there, or a dummy put ahead
+		best := 12.0
+		for n, t := range g.things {
+			if d := dist(t.pos, g.player.Pos); d < best {
+				held, best = n, d
+			}
+		}
+		if held == id {
+			if g.things == nil {
+				g.things = map[int]*seen{}
+			}
+			g.things[id] = &seen{kind: proto.Dummy, pos: ground(6), yaw: g.turned + math.Pi, health: 1, most: 1}
+		}
+		g.learnPinned(proto.Pinned{Thing: held, Until: now + sk.Shot.Pin})
+		g.warmAbilities(0.8)
+	case "flame_line":
+		st := sk.Spot.Strip
+		at := ground(1)
+		g.learnSpot(proto.Spot{ID: id, Who: me, Family: f, Skill: place, At: at, From: now - 0.8, Until: now + sk.Spot.Seconds - 0.8,
+			Length: st.Length, Width: st.Width, Yaw: g.turned})
+		g.warmAbilities(0.8)
+	case "meteor":
+		if strings.HasSuffix(name, "-cast") {
+			if g.fight.Aim(place) && g.attack() {
+				for t := 0.0; t < g.blowHit*0.6; t += 1.0 / 60 {
+					g.animate(1.0 / 60)
+				}
+				g.passShapes(g.blowHit * 0.6)
+			}
+			return
+		}
+		g.learnSpot(proto.Spot{ID: id, Who: me, Family: f, Skill: place, At: ground(8), Radius: sk.Spot.Radius, From: now - 0.5, Until: now + sk.Spot.Seconds - 0.5})
+		g.warmAbilities(0.5)
+	default: // the Ember Censer's circles
+		play(sk.Act.HitTime())
+		at := ground(5)
+		if sk.Spot.Range == 0 {
+			at = g.player.Pos // round the body
+		}
+		g.learnSpot(proto.Spot{ID: id, Who: me, Family: f, Skill: place, At: at, Radius: sk.Spot.Radius, From: now - 0.8,
+			Until: now + max(sk.Spot.Seconds, 1) - 0.8, Heal: sk.Spot.Friendly()})
+		if sk.Spot.Ward != nil {
+			g.learnWarded(proto.Warded{Who: me, By: me, Left: 20, Until: now + sk.Spot.Ward.Seconds})
+		}
+		g.warmAbilities(0.8)
+	}
+}
+
+// passShapes moves the shapes the player's own blow left (its circles,
+// its dash, its raised shield) back by some seconds, as if that time had
+// passed on the clock too, and runs their effects over it.
+func (g *game) passShapes(seconds float64) {
+	for i := range g.blowSpots {
+		g.blowSpots[i].from -= seconds
+		g.blowSpots[i].until -= seconds
+	}
+	if gs, ok := g.guards[me]; ok {
+		gs.from, gs.until = gs.from-seconds, gs.until-seconds
+		g.guards[me] = gs
+	}
+	g.warmAbilities(seconds)
 }

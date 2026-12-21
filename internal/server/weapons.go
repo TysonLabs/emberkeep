@@ -182,7 +182,7 @@ func (s *Server) fireOne(p *player, b blow, yaw, assist float64) {
 	s.lastID++
 	f := &shot{id: s.lastID, in: p.in, by: p, skill: b.skill, family: b.family, n: b.n, from: from, dir: dir, pos: from, at: b.lands, last: b.lands}
 	s.shots = append(s.shots, f)
-	s.tellIn(p.in, nil, proto.Shot{ID: f.id, Who: p.number, Family: b.family, From: from, Dir: dir, Speed: sh.Speed, Range: sh.Range, At: b.lands})
+	s.tellIn(p.in, nil, proto.Shot{ID: f.id, Who: p.number, Family: b.family, Skill: b.n, From: from, Dir: dir, Speed: sh.Speed, Range: sh.Range, At: b.lands})
 }
 
 // place puts down the spot of a blow whose moment has come: at the point

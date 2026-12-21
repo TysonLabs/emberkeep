@@ -142,11 +142,14 @@ func bladeTip(body *figure.Figure) ([3]float64, bool) {
 // the Ember Censer's wave, #343) lays no blade trail. A dodge roll that takes the swing over
 // stops the trail with the tuck (#202). held is the family of the
 // weapon in that body's hand: the player's own, or another keeper's own
-// (#356: not the player's).
+// (#356: not the player's). Spin Slash's spin lays one too, round the
+// body (#371 S5): its clip reaches nothing itself, its circle hits.
 func (g *game) swinging(a *pose.Animator, held progress.Family) bool {
 	act, _, _, since := a.Acting()
 	w := combat.Of(held)
-	return act != nil && w != nil && act == w.Basic.Act && act.Reach > 0 && impact.TrailLays(since) && !a.Tucked()
+	melee := act != nil && w != nil && act == w.Basic.Act && act.Reach > 0
+	spin := act == pose.Spin && held == progress.SwordShield
+	return (melee || spin) && impact.TrailLays(since) && !a.Tucked()
 }
 
 // followTrails moves the swings' trails on by dt seconds: the player's

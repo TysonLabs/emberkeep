@@ -16,7 +16,7 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 0.8.7
 
-0.8.7 is protocol 20: it does not play with 0.8.6. Every game and server must update.
+0.8.7 is protocol 21: it does not play with 0.8.6. Every game and server must update.
 
 **A new world is needed.** 0.8.7 cannot open a world saved by 0.8.6 or
 older: the Heart is now where the first players' land was. The server
@@ -193,8 +193,9 @@ moves and shapes until design draws theirs.
   fallen friend in it gets up at once, and everyone in it is healed.
   Try it in a dungeon with a friend down. In Sparring it only heals.
 
-Weapon skills, part S5 (#415), first half: clips and icons. Report
-whether each icon says what its skill does, before you read its name.
+Weapon skills, part S5 (#415): clips, icons and effects. Report
+whether each icon says what its skill does, before you read its name,
+and whether each effect shows what its skill did.
 
 - **Sixteen new icons.** Press K and look at each weapon's five skill
   tiles, then the fighting bar. Each new skill has its own picture.
@@ -202,6 +203,22 @@ whether each icon says what its skill does, before you read its name.
   sword out. Shield Bang bangs the sword on the shield. Shield Charge
   leans in behind the shield as you dash. Leap Back is a real hop back.
   Check each in third person (V).
+- **Every skill's own effect.** Use each skill of each weapon, in the
+  day and at night (`-hour 21` on your plot). Spin Slash leaves a steel
+  and gold ring; Shield Bang rings out in gold; a raised shield glints;
+  Shield Charge and Leap Back throw up dust. Triple Shot's arrows have
+  gold tips; Piercing Arrow leaves a long bright trail; Snare Arrow
+  grows green vines round the enemy it holds. Fire Ring and Flame Line
+  burn in gold; a Fireball bursts; Meteor's falling star comes down
+  through the cast. Warm Glow, Ember Shield, Drowsy Smoke and Rekindle
+  glow, flash and drift in their circles. Tell us any effect you cannot
+  see, or that hides an enemy.
+- **With friends.** Play with a friend: each of you should see the
+  other's effects the same as your own, and the vines on an enemy your
+  friend snared.
+- **Frames.** `emberkeep -bench 30 -bench-skills -fight -third` fires
+  every skill's effect round you at once and prints the frame times.
+  Report the "slow 1%" line with your machine.
 
 Day and night (#400).
 
