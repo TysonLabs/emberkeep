@@ -325,7 +325,9 @@ Delver, Wright).
   8 (not built: "Coming soon" today; the sixteen skills are specified in
   [Weapon skills](skills.md)); a perk, picked from two, at levels
   3, 5, 7 and 9; and at level 10 a mastery, which is a stronger form of
-  one skill the player chooses.
+  one skill. In Season 1 every mastery strengthens the signature skill;
+  letting the player choose another skill to master is open
+  ([Weapon skills](skills.md), "Open").
 - **The fourth family is support, not "healer".** Support helps friends
   and hinders enemies in many ways, of which healing is one. Each support
   weapon has a mix of skills that mend, protect or strengthen friends and
@@ -1006,8 +1008,10 @@ dodges, 3 at 8. With the bonus wave: 2 at 5, 3 at 10.
 Decided. This replaces "the valley is the whole world" above: the story of
 the Heartfire and the dragon stays. **The keep stands in the heart**
 (decided 20 December 2026, #369): the Keep, a castle of giants about 250 m
-across on a crag in the middle of the heart, with the Heartfire burning on
-top of its highest tower, 136 m above the ground and seen from every plot.
+across on a crag in the middle of the heart, with the Heartfire Beacon (a
+flame lit from the Heartfire long ago; the Heartfire itself is still the
+dragon's) burning on top of its highest tower, 136 m above the ground and
+seen from every plot.
 See [The Keep](keep.md). Where the dragon's mountain stands is still to be
 settled.
 

@@ -45,7 +45,7 @@ order.
     (`internal/combat/step.go`).
   - **Help up** a downed keeper (`Server.delveUp`,
     `internal/server/downed.go:130`).
-- The clips a skill may play are listed in `families.go:111`. Their hit
+- The clips a skill may play are listed in `families.go:102-109`. Their hit
   moments today: block 120 ms, censer-swing 330, slam 362, volley 420,
   chop 417, cast 446, staff-bolt 446, blessing 446, thrust 290, staff-cast
   700, bow-shot 730.
@@ -91,7 +91,8 @@ order.
    perks and masteries are unchanged). Perks for new skills and a choice
    of which skill to master are open (end of this file).
 7. **Every skill keeps the skill-shot rules v1** (design.md): only the five
-   shapes, the size floors, ranges up to 32 blocks, the friendly gold
+   shapes, the size floors, ranges up to 32 blocks, player projectiles at
+   30 blocks a second, the friendly gold
    outline (sky blue and a plus for a heal or a ward), no friendly fire, no
    skill holding the keeper still for more than 300 ms.
 
@@ -128,7 +129,7 @@ Signature: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Leap Back** (`leap_back`) survival | "Jump back out of danger!" | Self, no aim | Moves 6 blocks backward in 0.35 s, 1 block high at the top. Stops at walls and at a drop over 1 block. Cancels the keeper's own blow before its hit, as a roll does | 8 s | move | New `bow-leap` (the Dodge roll's motion) | The Dodge's dust puff | `self`, `move` (back) |
 | 4 | **Triple Shot** (`triple_shot`) | "Shoot three arrows at once!" | Three shots in a fan, 12° apart, each width 1, range 20, speed 30. The middle one has the 12° aim assist, the outer two none | Harm 8 each; one enemy can be hit by more than one | 6 s | 1.3–4.0/s | `bow-shot` (exists, 730 ms; not drawn) | Three `arrow` ribbons | `count`, `spread_deg` |
-| 6 | **Piercing Arrow** (`piercing_arrow`) | "A mighty arrow that flies through every enemy in a line!" | Cast (bar 0.73 s, the clip's hit), a shot of width 1, range 32, speed 40, pierce | Harm 28 to each enemy in the line | 10 s | 2.8/s, a line | `bow-shot` | New `piercing_arrow`: the `arrow` emitters, glow ×2 | none |
+| 6 | **Piercing Arrow** (`piercing_arrow`) | "A mighty arrow that flies through every enemy in a line!" | Cast (bar 0.73 s, the clip's hit), a shot of width 1, range 32, speed 30, pierce | Harm 28 to each enemy in the line | 10 s | 2.8/s, a line | `bow-shot` | New `piercing_arrow`: the `arrow` emitters, glow ×2 | none |
 | 8 | **Snare Arrow** (`snare_arrow`) | "An arrow that stops an enemy in its tracks!" | A shot of width 1, range 24, speed 30, assist 12° | Harm 10. The enemy hit cannot walk for 2.5 s; a boss or a rooted creature walks at 50% instead | 12 s | 0.8/s + hold | `bow-shot` | `arrow`, then a new `snare` ring of vines at the enemy's feet | `pin_s` |
 
 ### Fire Staff: burning ground, harm over time
@@ -140,7 +141,7 @@ Signature: Burning Ground, cast 0.7 s, a spot of radius 2.5, harm 4 every
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Fire Ring** (`fire_ring`) survival | "A ring of fire pushes enemies away from you!" | Circle round the body, radius 3.5 | Harm 8, then a burn of 2 harm every 0.5 s, 3 times. Every enemy hit is knocked 2 blocks out | 10 s | 1.4/s + push | `cast` (exists, 446 ms) | `burning_ground` emitters on the ring's edge, ground flash | `self`, `around`, `knock_blocks`, `burn` on a melee hit |
 | 4 | **Flame Line** (`flame_line`) | "Draw a line of fire on the ground!" | A strip from the body, 10 long × 2 wide, the way the camera looks | Harm 3 every 0.5 s for 3 s (18) to enemies on it | 8 s | 2.3/s, a line | `staff-bolt` (exists, 446 ms) | `burning_ground` emitters along the strip | `strip` spot |
-| 6 | **Fireball** (`fireball`) | "A big ball of fire that bursts where it lands!" | A shot of width 1.5, range 20, speed 20 (slow enough to see). It bursts on the first enemy, a wall or its range end: a circle of radius 3 there | Harm 20 to every enemy in the burst, then a burn of 2, 3 times | 9 s | 2.9/s, area | `staff-bolt` | `fire_bolt` at size ×2, ground flash, a new `fireball_burst` | `burst` |
+| 6 | **Fireball** (`fireball`) | "A big ball of fire that bursts where it lands!" | A shot of width 1.5, range 20, speed 30. It bursts on the first enemy, a wall or its range end: a circle of radius 3 there | Harm 20 to every enemy in the burst, then a burn of 2, 3 times | 9 s | 2.9/s, area | `staff-bolt` | `fire_bolt` at size ×2, ground flash, a new `fireball_burst` | `burst` |
 | 8 | **Meteor** (`meteor`) | "Call down a falling star of fire!" | Cast (bar 0.7 s), a spot of radius 4 at the reticule within 20 blocks. Its gold circle shows through the cast, so friends see where it falls | Harm 40 when it lands, then 3 every 0.5 s for 3 s (18) | 18 s | 3.2/s, area | `staff-cast` (exists, 700 ms) | New `meteor`: a streak from the sky, then slam's debris and crack ring, then `burning_ground` | `first_harm` |
 
 ### Ember Censer: mostly heals, and hinders
@@ -151,9 +152,9 @@ Signature: Ring of Embers, a spot of radius 3 that heals 4 every 0.5 s for
 | Level | Skill (id) | Key line | Shape and size | Heal / effect | Wait | Value | Clip (stand-in) | VFX | New code |
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Warm Glow** (`warm_glow`) survival | "Stand in the warm glow to heal!" | Self: a spot of radius 2 at the keeper's feet (friends next to them heal too) | Heal 5 every 0.5 s for 3 s (30) | 14 s | 2.1/s, heal | `blessing` (exists, 446 ms) | `ring_of_embers`, smaller | `at_self` |
-| 4 | **Ember Shield** (`ember_shield`) | "Wrap your friends in a shield of embers!" | A spot of radius 3 at the reticule within 12 blocks; acts once | Each friend inside (the user too) gets a ward that takes the next 25 harm, for 6 s | 16 s | 1.6/s, ward | `blessing` | New `ember_ward`: a warm shell round each warded keeper; it cracks when used up | `ward` |
+| 4 | **Ember Shield** (`ember_shield`) | "Wrap your friends in a shield of embers!" | A spot of radius 3 at the reticule within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5: one tick, 0.5 s after it lands) | Each friend inside (the user too) gets a ward that takes the next 25 harm, for 6 s | 16 s | 1.6/s, ward | `blessing` | New `ember_ward`: a warm shell round each warded keeper; it cracks when used up | `ward` |
 | 6 | **Drowsy Smoke** (`drowsy_smoke`) | "A sleepy cloud that slows enemies down!" | A spot of radius 3.5 at the reticule within 14 blocks, 5 s | Enemies inside walk at 50%, and take 2 harm every 0.5 s (20) | 12 s | 1.7/s + slow | `censer-swing` (exists, 330 ms) | New `drowsy_smoke`: slow grey-violet puffs | `slow` spot |
-| 8 | **Rekindle** (`rekindle`) | "Heal everyone in the circle, and help fallen friends up!" | Cast (bar 0.45 s), a spot of radius 4 within 12 blocks; acts once | Heal 35 to each friend inside; every downed friend inside gets up at once, as if helped up (`delveUp`), then is healed | 40 s | 0.9/s + revive | `blessing` | A big `ring_of_embers` burst and rising sparks, new `rekindle` | `revive` |
+| 8 | **Rekindle** (`rekindle`) | "Heal everyone in the circle, and help fallen friends up!" | Cast (bar 0.45 s), a spot of radius 4 within 12 blocks; acts once (`seconds` 0.5, `every_seconds` 0.5) | Heal 35 to each friend inside; every downed friend inside gets up at once, as if helped up (`delveUp`), then is healed | 40 s | 0.9/s + revive | `blessing` | A big `ring_of_embers` burst and rising sparks, new `rekindle` | `revive` |
 
 ### Why these, for a six-year-old
 
@@ -193,6 +194,9 @@ All in `data/weapons/weapons.json` version 2 and checked by the reader in
 | `ward` | spot (friends) | `{"absorb": n, "seconds": s}`: each friend inside gets a ward that takes the next n harm within s | n 1 to 200, s 1 to 15 | `Server.harm` takes from the ward first |
 | `revive` | spot (friends) | Downed friends inside get up at once, then take the heal | bool | `Server.delveUp` (`downed.go:130`) |
 
+A spot that acts once has `seconds` equal to `every_seconds` (one tick);
+the reader's timing checks stay as they are.
+
 Rule 9 in the reader (`families.go:240`) becomes: a spot either acts on
 enemies (`harm`, `first_harm` or `slow`) or on friends (`heal`, `ward` or
 `revive`), never both.
@@ -206,7 +210,7 @@ enemies (`harm`, `first_harm` or `slow`) or on friends (`heal`, `ward` or
   first, each with `id` and `level`.
 - Shield Slam moves into the file with today's numbers (clip `slam`,
   harm 25, wait 6, the 6 × 3 rectangle from the clip). The clip list in
-  `families.go:111` gains `slam`, `block`, `spin`, `shield-bang`,
+  `families.go:102-109` gains `slam`, `block`, `spin`, `shield-bang`,
   `shield-charge` and `bow-leap`.
 - `docs/tooling.md` lists version 2; the design branch's check reads it.
 
@@ -230,8 +234,10 @@ An example, the Bow's level-8 skill:
 - **Saved:** `progress.Character` (`internal/progress/character.go:11`)
   gains `Loadout [Families][4]uint8`: for each family, the skill in each
   bar slot by its place in the weapon (1 to 5), 0 for empty. A saved
-  character without one gets the default: the skills it has unlocked, in
-  level order.
+  character without one gets the default: the first four skills it has
+  unlocked, in level order (the signature, then levels 2, 4 and 6). A
+  keeper already at level 8 or more finds the level-8 skill off the bar
+  until they put it on.
 - **Protocol:** `proto.Strike.Skill` (`internal/proto/proto.go:287`) keeps
   meaning the skill's place in the weapon (1 to 5, file order), not the
   bar slot, so `Perked`'s `n == 1` stays the signature. The server

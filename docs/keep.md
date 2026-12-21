@@ -141,12 +141,18 @@ From the outside in:
 ### The Heartfire
 
 A great fire burns in an iron brazier on top of the Spire, the flame about
-28 blocks tall. It is the Heartfire of the story. Day and night it burns;
-at night it is the brightest thing in the world.
+28 blocks tall: the **Heartfire Beacon**. It is not the Heartfire itself,
+which the dragon still holds under the mountain (design.md, "The story"):
+the giants lit it from the Heartfire long ago, and it is the last flame of
+it above ground. Taking the Heartfire back stays the story's end. Day and
+night the Beacon burns; at night it is the brightest thing in the world.
 
 - At night it is seen from every plot: see "The far view".
 - The Heart's hearth in the Hearthyard is lit from it (lore).
 - Later: the world boss fights on the battlements round it.
+- The story's "old ruined keep by the lake" that the players rebuild is
+  each keeper's own keep on their own land, not this one; the Keep in the
+  Heart is the giants' and nobody rebuilds it (content lead to confirm).
 
 ### Alive
 
@@ -199,9 +205,16 @@ counts are in `data/keep/keep.json`.
   most 10 in one ward. A ward wakes when a keeper enters its bounds and
   sleeps 30 s after the last keeper leaves (its creatures are removed and
   come back when it wakes). A creature defeated in an awake ward comes
-  back after 3 minutes. The server runs Keep creatures with the dungeon
-  creature code (`internal/server/dungeon.go:297`, `dungeonTick`) in the
-  main world, so roadmap milestone 6 (open-world monsters) is built here.
+  back after 3 minutes. Roadmap milestone 6 (open-world monsters) is built
+  here. Today creatures think only inside a Sparring or dungeon run
+  (`Server.think` and `thinkRun`, `internal/server/brain.go:187,199`), and
+  the targeting, `mayHurt` (`internal/server/weapons.go:172`) and player
+  harm (`Server.harm`, `internal/server/spar.go:512`) paths all need the
+  keeper to be in that run. So an awake ward is a new kind of run in the
+  main world: its members are the keepers inside its bounds (joining and
+  leaving as they walk in and out), and `think`, `mayHurt` and `harm`
+  treat it like a dungeon run. Part K9 adds it, with a test that a Keep
+  creature targets, moves, telegraphs and harms a keeper in its ward.
 - **Scaling.** When a ward wakes, its creatures' health is multiplied by
   1 + 0.5 × (keepers in the ward − 1), at most 4 keepers counted, as a
   dungeon's `party_health` does. It does not change while they live.
@@ -273,7 +286,7 @@ What exists and is reused:
 - The Heart belongs to nobody, so nobody can edit it already
   (`internal/worldgen/rules.go:74-82`, owner 0).
 - Blueprint bytes (`world.AppendChunk`) and stamping with a turn
-  (`build.Stamp`, `internal/build/blueprint.go:140`) are the piece format.
+  (`build.Stamp`, `internal/build/blueprint.go:177`) are the piece format.
 
 ### The parts
 
