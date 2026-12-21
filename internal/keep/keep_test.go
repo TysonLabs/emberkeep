@@ -210,6 +210,24 @@ func TestAMirroredWallGivesMirroredBlocksAtCorners(t *testing.T) {
 	}
 }
 
+func TestOpenWallSquareEndsDoNotClipInteriorStretches(t *testing.T) {
+	w := Wall{
+		Points:    [][2]int{{0, 0}, {10, 0}, {-10, 4}},
+		Open:      true,
+		Height:    3,
+		Thickness: 2,
+	}
+	stone := map[[2]int]bool{}
+	w.spans(func(x, z, y0, y1 int, b world.BlockID) {
+		if b == world.Stone && y0 == 0 && y1 == w.Height {
+			stone[[2]int{x, z}] = true
+		}
+	})
+	if !stone[[2]int{-5, 3}] {
+		t.Error("the wall's second stretch was clipped by the first stretch's square end")
+	}
+}
+
 // Everything the Keep stamps is under the Heartfire's block, 511, in
 // every world: the Crag's top is at the same height whatever the land
 // (Base); and Outside counts exactly the columns it stamps (worldgen
@@ -459,6 +477,27 @@ func TestFootingUsesTheGroundThatIsActuallyStamped(t *testing.T) {
 			t.Fatalf("a wall on the stamped terrace was refused: %v", err)
 		}
 	})
+}
+
+func TestRampLandEndUsesTheGroundBeforeTheKeepChangesIt(t *testing.T) {
+	p := &Plan{
+		Crag: Crag{Radius: 30},
+		Ramps: []Ramp{{
+			Name: "road", From: [3]int{0, -87, 0}, To: [3]int{10, -87, 0},
+			Width: 3, Clear: 3, Land: LandFrom,
+		}},
+	}
+	w := new(world.World)
+	const ground = 100
+	w.Set(middle, ground, middle, world.Stone)
+	p.Stamp(w, Site{X: middle, Z: middle})
+
+	// The ramp clears headroom from the original surface at ground+1. If
+	// Stamp reads the land lazily, the Crag has raised this column to Base
+	// by then and the ramp instead starts near the Crag's top.
+	if got := w.At(middle, ground+1, middle); got != world.Air {
+		t.Errorf("block over the original land is %v, want air cleared by the ramp", got)
+	}
 }
 
 func TestHugeRampCoordinatesAreRefusedWithoutHanging(t *testing.T) {

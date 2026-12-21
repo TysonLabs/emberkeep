@@ -205,17 +205,19 @@ func (w Wall) spans(out emit) {
 	for x := x0 - pad; x <= x1+pad; x++ {
 		for z := z0 - pad; z <= z1+pad; z++ {
 			px, pz := 2*x+1, 2*z+1
-			bestD, at, l2 := int64(-1), int64(0), int64(0)
-			for _, s := range segs {
+			bestD, at, l2, bestSeg := int64(-1), int64(0), int64(0), -1
+			for i, s := range segs {
 				d2, t, sl2 := s.near(px, pz)
 				// At a corner, prefer the stretch whose middle is nearer.
 				// This breaks equal-distance ties the same way after a
 				// mirror, unlike choosing whichever stretch was listed first.
 				if bestD < 0 || d2 < bestD || d2 == bestD && fromMiddle(t, sl2) < fromMiddle(at, l2) {
-					bestD, at, l2 = d2, t, sl2
+					bestD, at, l2, bestSeg = d2, t, sl2, i
 				}
 			}
-			if bestD > half*half || w.Open && (segs[0].along(px, pz) < 0 || segs[len(segs)-1].beyond(px, pz)) {
+			beforeStart := bestSeg == 0 && segs[0].along(px, pz) < 0
+			pastEnd := bestSeg == len(segs)-1 && segs[len(segs)-1].beyond(px, pz)
+			if bestD > half*half || w.Open && (beforeStart || pastEnd) {
 				// An open wall's ends are square: nothing past them.
 				continue
 			}

@@ -39,9 +39,15 @@ func (p *Plan) Stamp(w *world.World, s Site) {
 			ok[(z+reach)*side+x+reach] = s.Inside == nil || s.Inside(s.X+x, s.Z+z)
 		}
 	}
-	// The land's surface, for a ramp's end that meets it: the first block
-	// over the highest solid one, before the Keep changes it there.
-	land := func(x, z int) (int, bool) {
+	// Snapshot the land under every ramp end that meets it before any part
+	// of the Keep changes those columns. The surface is the first block over
+	// the highest solid one.
+	type surface struct {
+		y  int
+		ok bool
+	}
+	lands := map[[2]int]surface{}
+	readLand := func(x, z int) (int, bool) {
 		wx, wz := s.X+x, s.Z+z
 		if wx < 0 || wz < 0 || wx >= world.WorldSizeX || wz >= world.WorldSizeZ {
 			return 0, false
@@ -52,6 +58,28 @@ func (p *Plan) Stamp(w *world.World, s Site) {
 			}
 		}
 		return 0, false
+	}
+	for _, m := range p.Ramps {
+		var end [3]int
+		switch m.Land {
+		case LandFrom:
+			end = m.From
+		case LandTo:
+			end = m.To
+		default:
+			continue
+		}
+		for _, c := range [][2]int{{end[0] - 1, end[2] - 1}, {end[0], end[2] - 1}, {end[0] - 1, end[2]}, {end[0], end[2]}} {
+			key := [2]int{c[0], c[1]}
+			if _, seen := lands[key]; !seen {
+				y, found := readLand(c[0], c[1])
+				lands[key] = surface{y, found}
+			}
+		}
+	}
+	land := func(x, z int) (int, bool) {
+		v, ok := lands[[2]int{x, z}]
+		return v.y, ok && v.ok
 	}
 	p.spansOn(land, func(x, z, y0, y1 int, b world.BlockID) {
 		if x < -reach || x >= reach || z < -reach || z >= reach || !ok[(z+reach)*side+x+reach] {
