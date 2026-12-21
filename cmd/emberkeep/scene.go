@@ -179,6 +179,8 @@ var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
 
 // scene is everything drawn in the 3D view.
 type scene struct {
+	// wild is the land's animals (wildlife.go, #387).
+	wild *wild
 	// again is the chunks to mesh again in the background (remesh.go).
 	again remesher
 	// regrow is the carved blocks growing back, drawn at regrowNow on the
@@ -588,6 +590,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 			return view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, middle, radius)
 		})
 	}
+	s.wild.draw(eye, ahead, aspect)
 	shimmer := s.drawRegrow()
 	s.drawPops()
 	if who != nil {

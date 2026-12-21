@@ -81,6 +81,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/internal/carving` | How the game and the playground draw carved ground growing back (#203): `Regrow` keeps the blocks the server healed while they rise over `grow_ms`, gives their rising parts and the mend shimmer as meshes (`Geometry`), and says when each is grown (`Due`). `Overlay` uploads and draws the rising parts; `DrawShimmer` draws the shimmer |
 | `internal/carve` | Carving the floor of a combat place (#203): the rules from `data/effects/carve.json`, each move's footprint, the carve of a hit (at most 2 layers), and on the server the carved blocks, caps, regrow timers, telegraph waits and network budget of one place (`Ground`). A game applies `Carved` and `Healed` with `Apply` and `Heal`. No graphics library dependency. See "Carving" |
 | `internal/flycam` | The free-flying camera's maths |
+| `internal/wildlife` | The land's harmless animals (#387): reads `data/wildlife/wildlife.json` strictly (`Read`, `Built`), places groups from the world seed, the cell of land and the time of day (`Herd`), and moves each animal: rests, goes about, flees, perches, takes off, drifts and swims. No graphics library dependency. See "Wildlife" |
 | `internal/hexgrid` | Divides the land into hexagons: which hexagon a place is in, where each one is, its size in acres, and the order hexagons are placed in as players join |
 
 Packages under `internal/` do not import the graphics library. Only code
@@ -626,6 +627,75 @@ storage and the server; the game's painter is described in
   made again when a chunk in its column is edited. Nothing collides with
   ground cover.
 
+## Wildlife (#387)
+
+Harmless animals make the land feel alive: rabbits, squirrels, deer and
+frogs on the ground, songbirds, crows and owls on perches and in the sky,
+butterflies and fireflies in the air, and fish in the ponds.
+
+- **On each computer only.** Nothing is sent and the server knows nothing
+  of them. `internal/wildlife` divides the land into cells of 16 by 16
+  columns. A cell's groups come from a hash of the world seed, the cell and
+  the time of day alone, so every computer places the same animals in the
+  same land, and a cell left behind and come back to holds the same ones.
+  How they move after that is each computer's own: two players may see a
+  rabbit in slightly different places. A flock crossing the sky comes from
+  the seed and the wall clock's slot of 45 seconds, so players together
+  see it at the same time.
+- **Where.** A column's habitat is read from the world as it is now, with
+  what players built (`Terrain.Column`): meadow (grass in the open), woods
+  (grass under a crown), shore (grass or sand with water 3 blocks away or
+  nearer), water (2 blocks deep or more), and perch (the top of a crown, or
+  of something built 2 blocks tall or more: a wall or a roof). No animal is
+  placed in the fogged land, in a dungeon, the grounds or a workshop.
+  Biomes are not built yet: `Terrain.Biome` and each kind's `biomes` are
+  the hook, and every kind lives everywhere until biomes exist.
+- **When.** The world has no night yet: the sun does not move. The day's
+  animals are out. `Herd.SetNight` brings the night's (fireflies, owls,
+  and the frogs, deer and fish that are out at any time); `-wildlife night`
+  shows them, until the world has a night.
+- **How they act.** A keeper nearer than a kind's `shy_blocks` frightens
+  it. A keeper running faster than `running_blocks_s` (11; a walk is 9, a
+  sprint 14) frightens it from `wary_blocks`. So a keeper who walks can
+  come close, and one who sprints sends everything off. Ground animals
+  rest, graze and go about within `wander_blocks` of where they were
+  placed, and flee away from the keeper, stepping up or down one block at
+  most; a frog that flees into a pond dives and is gone. A perched bird
+  takes off with its whole group when frightened or when its perch is
+  broken, climbs, and is gone once far away. Butterflies drift away; fish
+  dart away inside their pond. The free camera frightens nothing.
+- **Never in the way.** Animals are only drawn. Nothing collides with
+  them, a click never aims at them, and nothing can harm them.
+- **Cost.** Animals live within `reach_blocks` (72) of the camera, and at
+  most 4 new cells are placed a frame, the nearest first, so walking into
+  new land costs little. Each frame `cmd/emberkeep/wildlife.go` draws at
+  most `visible_cap` (40) of them, the nearest within `draw_blocks` (60)
+  that are in view. Each part of each figure, in each tint, is a mesh made
+  once at the start; an animal is one draw call per part, lit by
+  `mesh.TopLight` of the ground under it, as ground cover is.
+- **Figures.** Each kind's figure is boxes of small voxels on parts
+  (body, head, front and back legs, wings, tail) in the data file. The
+  drawing turns each part about its joint by its role: legs swing, wings
+  flap, a tail sways and a head dips. `scale` sizes a figure;
+  `-wildlife gallery` with `-screenshot` draws one of each in a row in
+  front of the camera.
+
+`data/wildlife/wildlife.json` (version 1) holds every number and figure.
+Top level: `visible_cap`, `reach_blocks`, `draw_blocks`, `cell_blocks`,
+`running_blocks_s`, `flock_every_s`, `flock_chance` and `kinds`. Each kind:
+`id`, `name`, `habitats` (meadow, woods, shore, water, perch, sky),
+`biomes` (empty: every biome), `when` (day, night or any),
+`groups_per_cell`, `group_min`, `group_max`, `spread_blocks`, `move` (hop,
+run, fly, flutter or swim), `speed_blocks_s`, `flee_speed_blocks_s`,
+`shy_blocks`, `wary_blocks`, `wander_blocks`, `height_blocks` (the low and
+high height of a flier over the ground, or a fish's depth), `glows`,
+`scale`, `tints` (#rrggbb) and `figure`: parts, each a `role`, a `joint`
+in voxels and `slabs`, each a `box` (x0, y0, z0, x1, y1, z1, both corners
+in, x forwards, y up, z to the right) and a `colour` (#rrggbb, or `tint`
+for the animal's own). The reader checks every range, that perches and
+the sky are for fliers and water for swimmers, and that a figure has one
+body. `playground -validate` checks it.
+
 ## Parted blocks
 
 A block can lose pieces (`internal/world/part.go`).
@@ -884,7 +954,12 @@ save time, on the same machine. On an M3 Max with the lit look:
 | The land for one player (ten hexagons, 2.25 million faces) | 1.9 ms | 2.6 ms | 615 of 1496 |
 
 `-bench` also prints the faces drawn a frame: the chunks in view and the
-ground cover in view, as the F3 overlay counts them.
+ground cover in view, as the F3 overlay counts them, and the animals drawn
+a frame (#387). `-bench-low 8` flies the same circle 8 blocks over the
+ground, among the animals, and `-wildlife off` leaves them out, to
+compare.
+
+WILDLIFE_BENCH
 
 **Joined faces** (#191), the land for one player, seed 1. Faces on the
 graphics card are every chunk's; faces drawn are the mean a frame of

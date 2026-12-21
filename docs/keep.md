@@ -160,6 +160,9 @@ Banners in the wind on the Causeway, the towers and the Spire; birds
 circling the towers (a flock of 20 to 40 that never lands, client only);
 the Spire's bell at dawn and dusk; light shafts in the Great Hall; spray
 and mist where the waterfalls land; torches and braziers in the wards.
+The land's wildlife (#387, built: see "Wildlife" in
+[Architecture](architecture.md)) already perches on what is built, and
+its crows and flocks are the start of the towers' birds.
 
 ## The caverns
 

@@ -33,6 +33,8 @@ game design, the architecture decisions, and the roadmap.
   sun, shadows and ground cover (`internal/mesh/light.go`,
   `cmd/emberkeep/props.go`), and `-demo -chips` also knocks pieces out of the
   wall and the ground (`internal/world/part.go`, `internal/mesh/part.go`).
+  `-wildlife gallery` draws one of each animal (#387, `data/wildlife/wildlife.json`) in a row in front of the camera,
+  `-wildlife night` the night's animals and `-wildlife off` none; `-bench 20 -bench-low 8` flies low among them.
   `-menu settings -window 1024x600` (or `-window 1920x1080 -ui-size extra_large`)
   draws the Settings pane in another window and UI size. `-menu guide` (with `-demo` to show the HUD)
   draws the Game Guide (`cmd/emberkeep/guide.go`); `-menu ideas`, `-menu blueprints` and `-menu stats` open it at those pages.

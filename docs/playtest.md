@@ -32,6 +32,21 @@ A taller world (#368).
 - **Same speed.** Joining, loading and frame rate should feel as before.
   Report a slower start or lower frame rate, with your computer.
 
+Wildlife (#387). Report where the land still feels empty, any animal
+that looks wrong, stands in the air or inside a block, or is in your way,
+and any drop in frame rate.
+
+- **Look round.** Walk your land and the heart: rabbits and deer in the
+  open, squirrels under trees, frogs by the ponds and fish in them, birds
+  on trees, roofs and walls, butterflies over the grass. Now and then a
+  flock crosses the sky.
+- **Come close.** Walk slowly up to a rabbit: it lets you near. Sprint at
+  it: it runs. Walk up to birds on a wall: they all take off together.
+  Chase a frog to the water: it dives in.
+- **Build round them.** Birds perch on walls and roofs you built: build
+  some, walk far away (about 90 blocks) and come back. Break a block a
+  bird stands on: it flies off.
+
 Progression (#367 parts 1 and 2). Report whether levels feel like power,
 with your keeper level and weapon.
 

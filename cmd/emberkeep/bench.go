@@ -17,19 +17,35 @@ import (
 // benchSeconds is how long -bench flies for, or 0 for a normal run.
 var benchSeconds float64
 
+// benchLow is how high over the ground under it the flight goes, in
+// blocks, for a flight low over the land among the animals (-bench-low,
+// #387). 0 is the usual flight, high over the hills.
+var benchLow float64
+
 // benchWarmUp is how many frames at the start of the flight are not counted,
 // while the graphics driver settles.
 const benchWarmUp = 20
 
 // benchPath puts the camera where the flight is after t seconds: a circle
 // round the middle of the world, above the hills, once every 20 seconds,
-// looking ahead along the circle and a little down and inwards.
-func benchPath(cam *flycam.Camera, t float64) {
-	const lap, radius, height = 20.0, 120.0, worldgen.WaterLevel + 70
+// looking ahead along the circle and a little down and inwards. With low
+// above 0 it goes that many blocks over ground, the height of the land at
+// a column, and looks ahead along the circle a little down.
+func benchPath(cam *flycam.Camera, t, low float64, ground func(x, z int) int) {
+	const lap, radius = 20.0, 120.0
 	cx, cz := float64(world.WorldSizeX)/2, float64(world.WorldSizeZ)/2
 	a := 2 * math.Pi * t / lap
-	cam.X, cam.Y, cam.Z = float32(cx+radius*math.Cos(a)), height, float32(cz+radius*math.Sin(a))
+	x, z := cx+radius*math.Cos(a), cz+radius*math.Sin(a)
 	ahead := a + 1.1 // radians further round the circle
+	if low > 0 {
+		height := float32(float64(ground(int(x), int(z))) + low)
+		cam.X, cam.Y, cam.Z = float32(x), height, float32(z)
+		near := a + 0.25
+		cam.LookAt(float32(cx+radius*math.Cos(near)), height-float32(low)*0.6, float32(cz+radius*math.Sin(near)))
+		return
+	}
+	const height = worldgen.WaterLevel + 70
+	cam.X, cam.Y, cam.Z = float32(x), height, float32(z)
 	cam.LookAt(float32(cx+radius*0.7*math.Cos(ahead)), height-28, float32(cz+radius*0.7*math.Sin(ahead)))
 }
 
