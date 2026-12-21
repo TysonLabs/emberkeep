@@ -249,6 +249,28 @@ func TestTheCancelWindowsEdges(t *testing.T) {
 	}
 }
 
+// Shield Charge played the slam before it got its own clip. Its hit still
+// opens the slam's late-recovery cancel window, so movement can free the
+// body after the dash has landed.
+func TestShieldChargeKeepsTheSlamCancelWindow(t *testing.T) {
+	f := shipped()
+	open := f.Cancel.SlamOpenMS / 1000
+	for _, c := range []struct {
+		at   float64
+		want bool
+	}{
+		{open - 0.001, false},
+		{open, true},
+		{pose.ShieldCharge.Length() - 0.001, true},
+		{pose.ShieldCharge.Length(), false},
+	} {
+		g := Going{Act: pose.ShieldCharge, Since: c.at}
+		if got := CancelOpen(g, f); got != c.want {
+			t.Errorf("Shield Charge at %.0f ms: open %v, want %v", c.at*1000, got, c.want)
+		}
+	}
+}
+
 func TestMoveCancels(t *testing.T) {
 	for _, c := range []struct {
 		was, now [2]float64
