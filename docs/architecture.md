@@ -51,6 +51,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | `cmd/playground` | The playground: shows characters on a plain stage, in a window or as sheets of pictures. See [The playground](playground.md) |
 | `cmd/launcher` | The launcher: gets the newest game, server and launcher, checks them, and starts the game alone, on a server it hosts, or on a server it joins. See [The launcher and releases](launcher.md) |
 | `cmd/mkrelease` | Writes and signs the list of a release's files |
+| `cmd/skillicons` | Draws the sixteen 48 × 48 icons of the weapon skills of levels 2 to 8 (#371 S5) into `cmd/emberkeep/art`: `go run ./cmd/skillicons -sheet sheet.png`. A test checks the committed pictures are what it draws |
 | `cmd/uisheet` | Draws every part of the UI kit in every state and saves the picture: `go run ./cmd/uisheet -out sheet.png` |
 | `cmd/internal/figure` | Draws a character: sculpted voxel parts on joints, their light, their shadow, and loading them from files. Shared by every program with a window |
 | `cmd/internal/datadir` | For design: reads the clip files (a creature's too), every effect settings file and the viewmodel placement from a folder on disk (`-data`) and again when they are saved; nothing is put in use until every file read is good. Shared by the game and the playground. See "Data files and reloading" |
@@ -1978,7 +1979,8 @@ signature first at `level` 1, then one at each later `level` in order,
 unique in the weapon), its `level`, a `name` and a
 `note` (the fighting bar's words, from the copy review), a `clip`
 (`cast`, `chop`, `thrust`, `slash`, `slam`, `block`, `bow-shot`, `volley`, `staff-bolt`,
-`staff-cast`, `censer-swing` or `blessing`: its timing,
+`staff-cast`, `censer-swing`, `blessing`, or the skills' own of #371 S5: `spin`,
+`shield-bang`, `shield-charge` or `bow-leap`: its timing,
 and a melee skill's shape), `harm`, `wait_s`, and a `shot` or a `spot`,
 not both. A basic attack with a shot may have a `draw` (#341): it is
 held to draw and let go to shoot. A skill with a shot or a spot may be

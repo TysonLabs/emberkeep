@@ -108,12 +108,20 @@ const neverStruck = 1e9
 // them.
 var grounds = []world.BlockID{world.Grass, world.Dirt, world.Stone, world.Sand, world.Planks, world.Brick}
 
-// heavy reports whether an action is the sword and shield's signature
-// skill, the slam, whose hits land heavy. The basic attack and every
-// other action land light (#371's Spin Slash plays the slash until its
-// own clip is drawn).
+// heavy reports whether an action is one of the sword and shield's
+// skills (the slam, and Shield Charge's own clip since #371 S5), whose
+// hits land heavy, as the game lands every skill's. The basic attack and
+// every other action land light.
 func heavy(act *pose.Action) bool {
-	return len(combat.SwordAndShield.Skills) > 0 && combat.SwordAndShield.Skills[0].Act == act
+	if act == nil || act == combat.SwordAndShield.Basic.Act {
+		return false
+	}
+	for _, s := range combat.SwordAndShield.Skills {
+		if s.Act == act {
+			return true
+		}
+	}
+	return false
 }
 
 // reaches reports whether a blow reaches the dummy, as the server judges

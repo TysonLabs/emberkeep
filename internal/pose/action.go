@@ -633,10 +633,23 @@ var (
 	// for Ring of Embers.
 	CenserSwing = &Action{Name: "censer-swing"}
 	Blessing    = &Action{Name: "blessing"}
+	// The weapon skills' own clips (#371 S5, docs/skills.md). Spin turns
+	// the whole body round with the sword held out, for Spin Slash;
+	// ShieldBang bangs the sword's pommel on the raised shield, for
+	// Shield Bang; ShieldCharge leans in behind the shield for Shield
+	// Charge's dash, and hits the slam's strip; BowLeap hops back for Leap
+	// Back. What Spin Slash and Shield Bang hit is their circle round the
+	// body (Skill.Around), not the clip's reach, and the dashes' moves are
+	// the skill's (Skill.Move).
+	Spin         = &Action{Name: "spin"}
+	ShieldBang   = &Action{Name: "shield-bang"}
+	ShieldCharge = &Action{Name: "shield-charge", Reach: 6, Wide: 3}
+	BowLeap      = &Action{Name: "bow-leap"}
 )
 
 // Actions are the actions by name.
-var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast, "bow-shot": BowShot, "volley": Volley, "staff-bolt": StaffBolt, "staff-cast": StaffCast, "censer-swing": CenserSwing, "blessing": Blessing}
+var Actions = map[string]*Action{"slash": Slash, "combo": Combo, "combo-broken": ComboBroken, "chop": Chop, "thrust": Thrust, "block": Block, "slam": Slam, "cast": Cast, "bow-shot": BowShot, "volley": Volley, "staff-bolt": StaffBolt, "staff-cast": StaffCast, "censer-swing": CenserSwing, "blessing": Blessing,
+	"spin": Spin, "shield-bang": ShieldBang, "shield-charge": ShieldCharge, "bow-leap": BowLeap}
 
 // Ready is the fighting stance: the sword up and the shield in front,
 // held while the body is in fighting mode (Input.Ready). Its keys come

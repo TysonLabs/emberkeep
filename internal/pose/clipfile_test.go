@@ -389,7 +389,7 @@ func TestAKeyNameCanBeLeftOut(t *testing.T) {
 // movement of the code.
 func TestEveryActionHasAClipFile(t *testing.T) {
 	sub := map[string][]byte{}
-	for _, n := range []string{"slash", "combo", "combo-broken", "chop", "thrust", "block", "slam", "ready", "bow-shot", "volley", "bow-idle", "bow-ready", "staff-bolt", "staff-cast", "staff-idle", "staff-run", "staff-ready", "censer-swing", "blessing", "censer-idle", "censer-ready"} {
+	for _, n := range []string{"slash", "combo", "combo-broken", "chop", "thrust", "block", "slam", "ready", "bow-shot", "volley", "bow-idle", "bow-ready", "staff-bolt", "staff-cast", "staff-idle", "staff-run", "staff-ready", "censer-swing", "blessing", "censer-idle", "censer-ready", "spin", "shield-bang", "shield-charge", "bow-leap"} {
 		b, _ := data.Animation.ReadFile("animation/" + n + ".json")
 		sub[n+".json"] = b
 	}

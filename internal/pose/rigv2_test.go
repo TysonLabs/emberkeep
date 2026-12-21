@@ -39,7 +39,7 @@ func v2Fields(p *Pose) []float64 {
 func v1Samples() map[string]Pose {
 	out := map[string]Pose{}
 	for _, name := range MotionNames() {
-		if name == "turn in place" || Motions[name].Script != nil || Motions[name].Then.Rest != RestGuard { // since #202, #235 and #270
+		if name == "turn in place" || Motions[name].Script != nil || Motions[name].Then.Rest != RestGuard || skillClip(Motions[name].Act) { // since #202, #235, #270 and #371
 			continue
 		}
 		m := Motions[name]
@@ -109,6 +109,12 @@ func movingWithClip(name string) bool {
 		}
 	}
 	return false
+}
+
+// skillClip says an action is one of the weapon skills' own clips (#371
+// S5), made after the samples were recorded.
+func skillClip(a *Action) bool {
+	return a == Spin || a == ShieldBang || a == ShieldCharge || a == BowLeap
 }
 
 // rigV2Clip says a sample is of the slash or the slam, which key rig v2

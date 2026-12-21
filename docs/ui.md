@@ -472,10 +472,16 @@ December 2026 (design answer on #162): each mock-up size is divided by
   skill are the weapon's own: Swing and Shield Slam, Arrow and Rain of
   Arrows, Fire Bolt and Burning Ground, Ember Wave and Ring of Embers.
   Each of the eight has its own 48×48 icon (`cmd/emberkeep/art`,
-  `iconArt` in `icons.go`, #341). The new skills of #371 (Piercing
-  Arrow so far) show their key and name until design draws their icons.
-  Only the Sword & Shield's have pictures yet; the others show their key
-  and name until design draws them. Each slot has a tooltip of one line
+  `iconArt` in `icons.go`, #341). The sixteen skills of levels 2 to 8
+  (#371 S5) have their own too, drawn by `cmd/skillicons` in the same
+  palette and dark outline: each shows what happens (a shield under a
+  gold arc, rings of sound round a shield, a sword in a full circle, a
+  shield rushing behind chevrons; a jump back, three arrows in a fan, an
+  arrow through two rings, an arrow in vines; a ring of flames, flames in
+  a line, a ball of fire, a falling star; a warm glow with a sky plus, a
+  sky shell with a plus, a sleepy cloud, a flame rising from a sky
+  circle). Heals and wards keep the sky blue and the plus. Engineering
+  drew them while design was out, for design to review. Each slot has a tooltip of one line
   from the copy (the skill's note in its data; "Roll out of the way!" on
   Dodge), seen while Left Alt frees the pointer.
 - **A slot:** `panelRaised`, radius 6, a 1 px `border` edge and a 1 px
@@ -793,8 +799,7 @@ Decided by the design lead, 15 December 2026 (issues #69 and #80).
   dash, 8 blocks long and as wide as the slam, from the feet the way the
   camera looks. A Fireball's burst shows as a gold circle on the ground
   for 0.35 s where it burst, in every game. Rekindle is a healing circle.
-  Leap Back shows nothing of its own; it plays the block stance as it
-  moves back. All until design draws their effects (S5).
+  Leap Back plays its own hop back (`bow-leap`, S5) as it moves back. All until design draws their effects (S5).
 - **Arrows and fire bolts** (#321) fly from where and when the server
   says (Shot) and stop where it says (ShotEnded): an arrow is a thin wood
   shaft with a cool white tip and two small cream feathers; a fire bolt
@@ -1689,8 +1694,9 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   the server (SetWeapon); its Progress puts it in hand, and the best
   weapon of that family in the pack is held. Foot: "Every Keeper starts
   with all 4 weapons · Level each one up to unlock perks!". A skill's
-  picture is the action bar's (`iconArt`); a skill with none yet shows
-  an empty square until its art lands (#341).
+  picture is the action bar's (`iconArt`): every skill of the four
+  starter weapons has one since #371 S5. A skill of a data folder's
+  weapon with no picture shows an empty square (#341).
 - **In a fight** (for weapons, perks and gear): a Sparring run or a
   dungeon run, being down, or a blow under way (`Server.mayPick`).
   Holding the weapon out in fighting mode is not a fight, so weapons

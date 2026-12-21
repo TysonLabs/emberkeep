@@ -1,0 +1,105 @@
+{
+  "$schema_version": 1,
+  "action": "shield-bang",
+  "layer": "upper",
+  "phases": {
+    "windup_ms": 180,
+    "strike_ms": 120,
+    "recover_ms": 300
+  },
+  "hit_ms": 240,
+  "keys": [
+    {
+      "ms": 0,
+      "name": "start",
+      "ease": "in-out",
+      "joints": {}
+    },
+    {
+      "ms": 180,
+      "name": "shield up, pommel back",
+      "ease": "in",
+      "joints": {
+        "Twist": 12,
+        "Lean": -6,
+        "ChestTwist": 6,
+        "ChestLean": -4,
+        "ShoulderUpR": 10,
+        "ArmR": 95,
+        "ArmOutR": 35,
+        "ElbowR": 100,
+        "ShoulderUpL": 12,
+        "ArmL": 120,
+        "ArmOutL": 10,
+        "ElbowL": 70,
+        "KneeR": 6,
+        "KneeL": 6
+      }
+    },
+    {
+      "ms": 240,
+      "name": "hit: pommel bangs the shield",
+      "ease": "out",
+      "joints": {
+        "Twist": -6,
+        "Lean": 10,
+        "ChestTwist": -4,
+        "ChestLean": 6,
+        "ShoulderFwdR": 15,
+        "ArmR": 65,
+        "ArmOutR": -30,
+        "ElbowR": 85,
+        "ShoulderFwdL": 10,
+        "ArmL": 75,
+        "ArmOutL": -5,
+        "ElbowL": 95,
+        "KneeR": 16,
+        "KneeL": 16
+      }
+    },
+    {
+      "ms": 300,
+      "name": "the bang rings",
+      "ease": "out",
+      "joints": {
+        "Twist": -8,
+        "Lean": 11,
+        "ChestTwist": -5,
+        "ChestLean": 7,
+        "ShoulderFwdR": 15,
+        "ArmR": 63,
+        "ArmOutR": -32,
+        "ElbowR": 88,
+        "ShoulderFwdL": 10,
+        "ArmL": 76,
+        "ArmOutL": -5,
+        "ElbowL": 95,
+        "KneeR": 17,
+        "KneeL": 17
+      }
+    },
+    {
+      "ms": 420,
+      "name": "settle",
+      "ease": "in-out",
+      "joints": {
+        "Twist": 0,
+        "Lean": 4,
+        "ChestLean": 2,
+        "ArmR": 30,
+        "ArmOutR": 5,
+        "ElbowR": 70,
+        "ArmL": 62,
+        "ArmOutL": 8,
+        "ElbowL": 85,
+        "KneeR": 6,
+        "KneeL": 6
+      }
+    },
+    {
+      "ms": 600,
+      "name": "end",
+      "joints": {}
+    }
+  ]
+}

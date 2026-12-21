@@ -29,6 +29,8 @@ func noRollSamples() map[string][]float64 {
 		switch {
 		case m.Act == Combo || m.Act == ComboBroken:
 			// Added after the samples were recorded (#243).
+		case skillClip(m.Act):
+			// The weapon skills' own clips, added after them too (#371 S5).
 		case m.Then.Rest != RestGuard:
 			// The relaxed rest's, added after them too (#270).
 		case m.Act != nil || m.Stance != nil:
