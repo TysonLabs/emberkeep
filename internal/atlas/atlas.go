@@ -247,6 +247,132 @@ func embers(px, py int) rgb {
 	return rgb{0.16, 0.10, 0.08}.scale(0.7 + 0.6*hash(px/2, py/2, 48))
 }
 
+// ashlar is one face of the giants' cut stone in a colour: dark grey
+// stones in courses, two to a course and four courses to a block, each
+// course set half a stone over, each stone its own shade, with dark mortar
+// between them, chisel-dressed faces and edges a little worn. The shades
+// of the stones give the walls their variety with no change of block.
+func ashlar(base rgb, seed int) func(px, py int) rgb {
+	const w, h = TileSize / 2, TileSize / 4 // a stone's size in pixels
+	return func(px, py int) rgb {
+		row := py / h
+		sx := (px + row%2*w/2) % TileSize
+		col := sx / w
+		if py%h == 0 || sx%w == 0 {
+			return rgb{0.16, 0.16, 0.17}.scale(0.85 + 0.2*hash(px, py, seed))
+		}
+		tone := 0.72 + 0.5*hash(col+row*7, row, seed+4) // each stone its shade
+		c := base.scale(tone * (0.9 + 0.14*noise(float64(px)/5, float64(py)/5, seed+1) + 0.06*hash(px, py, seed+2)))
+		if py%h == 1 || sx%w == 1 {
+			c = c.scale(1.12) // the stone's worn top and left edges catch the light
+		} else if py%h == h-1 || sx%w == w-1 {
+			c = c.scale(0.78) // and its lower and right edges are in shadow
+		}
+		if (px+py*3)%11 == 0 && hash(px/3, py, seed+3) > 0.6 {
+			c = c.scale(0.88) // chisel marks
+		}
+		return c
+	}
+}
+
+var (
+	keepStone     = ashlar(rgb{0.38, 0.38, 0.40}, 60)
+	keepStonePale = ashlar(rgb{0.53, 0.52, 0.51}, 64)
+	keepStoneDark = ashlar(rgb{0.25, 0.25, 0.27}, 68)
+)
+
+// slate is a roof of dark grey-blue slates, overlapping in rows four
+// pixels high, each row shifted half a slate.
+func slate(px, py int) rgb {
+	row := py / 4
+	x := (px + row%2*4) % 8
+	c := rgb{0.24, 0.26, 0.31}.scale(0.8 + 0.3*hash((px+row%2*4)/8, row, 70) + 0.08*hash(px, py, 71))
+	if py%4 == 3 || x == 7 {
+		c = c.scale(0.55)
+	}
+	return c
+}
+
+// roofTile is a roof of curved red clay tiles in rows, the colour of
+// embers, each tile lighter along its crown.
+func roofTile(px, py int) rgb {
+	row := py / 6
+	x := (px + row%2*4) % 8
+	crown := 1 - math.Abs(float64(x)-3.5)/4
+	c := rgb{0.62, 0.20, 0.12}.scale(0.75 + 0.35*crown + 0.12*hash((px+row%2*4)/8, row, 72))
+	if py%6 == 5 {
+		c = c.scale(0.5)
+	}
+	return c
+}
+
+// ivy is keep stone grown over with ivy: leaves of two greens with
+// gaps where the stone shows.
+func ivy(px, py int) rgb {
+	leaf := noise(float64(px)/3, float64(py)/3, 74)
+	if leaf < 0.38 {
+		return keepStone(px, py)
+	}
+	c := rgb{0.14, 0.27, 0.10}.scale(0.6 + 0.6*leaf + 0.1*hash(px, py, 75))
+	if hash(px/2, py/2, 76) > 0.85 {
+		c = rgb{0.24, 0.38, 0.14}.scale(0.9 + 0.2*hash(px, py, 77))
+	}
+	return c
+}
+
+// iron is the dark iron of the gates' bars and the braziers: bars across
+// a black gap, with rivets where they cross.
+func iron(px, py int) rgb {
+	barX, barY := px%8 < 3, py%8 < 3
+	c := rgb{0.17, 0.17, 0.19}.scale(0.8 + 0.3*noise(float64(px)/4, float64(py)/4, 78))
+	switch {
+	case barX && barY:
+		return c.scale(1.5)
+	case barX || barY:
+		return c.scale(1.2)
+	}
+	return rgb{0.05, 0.05, 0.06}
+}
+
+// banner is the Keep's cloth: deep ember red, with a gold stripe down
+// each side and a fold shading across it.
+func banner(px, py int) rgb {
+	if px < 3 || px > TileSize-4 {
+		return rgb{0.86, 0.66, 0.24}.scale(0.85 + 0.2*hash(px, py, 79))
+	}
+	fold := 0.85 + 0.15*math.Sin(float64(px)/TileSize*2*math.Pi*1.5)
+	return rgb{0.58, 0.12, 0.10}.scale(fold + 0.06*hash(px, py, 80))
+}
+
+// cragRock is the Crag's cliff: rough grey-brown rock with layers across
+// it and dark cracks.
+func cragRock(px, py int) rgb {
+	layer := noise(float64(px)/14, float64(py)/3, 81)
+	c := rgb{0.48, 0.45, 0.42}.scale(0.7 + 0.35*layer + 0.12*hash(px, py, 82))
+	if math.Abs(noise(float64(px)/5, float64(py)/7, 83)-0.5) < 0.035 {
+		c = c.scale(0.5)
+	}
+	return c
+}
+
+// cragRockDark is the Crag's deeper rock, in its darker bands.
+func cragRockDark(px, py int) rgb { return cragRock(px+11, py+7).scale(0.68) }
+
+// flagstone is a floor of big worn flags of keep stone, with dark joints
+// between them in a broken pattern.
+func flagstone(px, py int) rgb {
+	cx, cy := px/16, py/16
+	if (cx+cy)%2 == 1 {
+		cy = (py + 8) / 16
+	}
+	joint := px%16 == 0 || (cx+py/16)%2 == 0 && py%16 == 0 || (cx+py/16)%2 == 1 && (py+8)%16 == 0
+	c := rgb{0.60, 0.57, 0.52}.scale(0.82 + 0.16*hash(cx, cy, 84) + 0.1*noise(float64(px)/4, float64(py)/4, 85))
+	if joint {
+		c = c.scale(0.58)
+	}
+	return c
+}
+
 func missing(px, py int) rgb {
 	if (px/8+py/8)%2 == 0 {
 		return rgb{1, 0, 1}
@@ -278,6 +404,18 @@ var painters = [world.TileCount]func(px, py int) rgb{
 	world.TileLanternTop: lanternTop,
 	world.TileLitWindow:  litWindow,
 	world.TileEmbers:     embers,
+	// The Keep's blocks (#420).
+	world.TileKeepStone:     keepStone,
+	world.TileKeepStonePale: keepStonePale,
+	world.TileKeepStoneDark: keepStoneDark,
+	world.TileSlate:         slate,
+	world.TileRoofTile:      roofTile,
+	world.TileIvy:           ivy,
+	world.TileIron:          iron,
+	world.TileBanner:        banner,
+	world.TileCragRock:      cragRock,
+	world.TileCragRockDark:  cragRockDark,
+	world.TileFlagstone:     flagstone,
 }
 
 func channel(v float64) uint8 {

@@ -111,8 +111,15 @@ func (l Ledge) spans(out emit) {
 				continue
 			}
 			out(x, z, f, sky, world.Air)
+			// A paved road on a bed of rock, so the cliff's broken bands
+			// under it leave no hole.
+			out(x, z, f-2, f-1, world.CragRock)
+			out(x, z, f-1, f, world.Flagstone)
 			if l.Parapet > 0 && !within(dx, dz, 2*(l.Outer-parapetWide)) {
-				out(x, z, f, f+l.Parapet, world.Stone)
+				out(x, z, f, f+l.Parapet, world.KeepStone)
+				if hash(mx(x), 0, z, 6)%lanternOdds == 0 {
+					out(x, z, f+l.Parapet, f+l.Parapet+1, world.Lantern)
+				}
 			}
 		}
 	}
@@ -153,7 +160,8 @@ func (t Terrace) spans(out emit) {
 			if !inPolygon(t.Points, px, pz) {
 				continue
 			}
-			out(x, z, 0, t.Top, world.Stone)
+			out(x, z, 0, t.Top-1, world.KeepStone)
+			out(x, z, t.Top-1, t.Top, world.Flagstone)
 			if t.Edge == 0 {
 				continue
 			}
@@ -171,7 +179,7 @@ func (t Terrace) spans(out emit) {
 			if t.Crenel > 0 && (fromMiddle(at, l2)/2/t.Crenel)%2 == 1 {
 				top -= t.Crenel
 			}
-			out(x, z, t.Top, top, world.Stone)
+			out(x, z, t.Top, top, world.KeepStone)
 		}
 	}
 }
@@ -224,12 +232,12 @@ func (m Ramp) spans(out emit, land landFunc) {
 			edge := d2 > in*in
 			switch m.Under {
 			case UnderFill:
-				out(x, z, m.Down, f, world.Stone)
+				out(x, z, m.Down, f, world.KeepStone)
 			case UnderArches:
-				out(x, z, f-deck, f, world.Stone)
+				out(x, z, f-deck, f, world.KeepStone)
 				k := int(t/length/2) % (m.Span + m.Pier)
 				if k < m.Pier {
-					out(x, z, m.Down, f-deck, world.Stone)
+					out(x, z, m.Down, f-deck, world.KeepStone)
 					break
 				}
 				// A round arch: its crown one block under the deck.
@@ -237,26 +245,33 @@ func (m Ramp) spans(out emit, land landFunc) {
 				r := int64(m.Span)
 				spring := f - deck - 1 - m.Span/2
 				if top := spring + int(isqrt(r*r-dx*dx)/2); top < f-deck {
-					out(x, z, top, f-deck, world.Stone)
+					out(x, z, top, f-deck, world.KeepStone)
 				}
 			case UnderArch:
 				u := 2*t - l2
-				out(x, z, f-deck-int(int64(m.Depth-deck)*u*u/(l2*l2)), f, world.Stone)
+				out(x, z, f-deck-int(int64(m.Depth-deck)*u*u/(l2*l2)), f, world.KeepStone)
 			default:
-				out(x, z, f-deck, f, world.Stone)
+				out(x, z, f-deck, f, world.KeepStone)
 			}
+			// The road is paved.
+			out(x, z, f-1, f, world.Flagstone)
 			if m.Clear > 0 {
 				b := world.Air
 				if edge && m.Covered {
-					b = world.Stone
+					b = world.KeepStone
 				}
 				out(x, z, f, f+m.Clear, b)
 			}
 			if edge && m.Parapet > 0 && !m.Covered {
-				out(x, z, f, f+m.Parapet, world.Stone)
+				out(x, z, f, f+m.Parapet, world.KeepStone)
+				// A lantern on the parapet every lanternEvery blocks, so
+				// the way is lit at night.
+				if int(t/length/2)%lanternEvery == lanternEvery/2 {
+					out(x, z, f+m.Parapet, f+m.Parapet+1, world.Lantern)
+				}
 			}
 			if m.Covered {
-				out(x, z, f+m.Clear, f+m.Clear+deck, world.Stone)
+				out(x, z, f+m.Clear, f+m.Clear+deck, world.KeepStone)
 			}
 		}
 	}
@@ -389,9 +404,9 @@ func (s Statue) spans(out emit) {
 			if abs(px) < half && abs(pz) < half {
 				// The pillar is a block in from the cap's edge.
 				if abs(px) < half-2 && abs(pz) < half-2 {
-					out(x, z, s.Pedestal, s.Base-pedestalCap, world.Stone)
+					out(x, z, s.Pedestal, s.Base-pedestalCap, world.KeepStoneDark)
 				}
-				out(x, z, s.Base-pedestalCap, s.Base, world.Stone)
+				out(x, z, s.Base-pedestalCap, s.Base, world.KeepStone)
 			}
 			u, w := int64(px), int64(pz)
 			switch s.Facing {
@@ -409,7 +424,7 @@ func (s Statue) spans(out emit) {
 				case in && start < 0:
 					start = y
 				case !in && start >= 0:
-					out(x, z, s.Base+start, s.Base+y, world.Stone)
+					out(x, z, s.Base+start, s.Base+y, world.KeepStonePale)
 					start = -1
 				}
 			}

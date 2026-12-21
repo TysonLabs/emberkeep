@@ -47,6 +47,21 @@ const (
 	// Embers are the glowing heart of a hearth (#400): the middle block
 	// of each one burns.
 	Embers
+	// The Keep's own stone (#420, docs/keep.md "K3"): the giants' cut
+	// stone in three shades, slate and red tile for roofs, stone grown over
+	// with ivy, iron, banner cloth, the Crag's rock in two shades, and
+	// worn flagstones for its floors. Only the Keep is built of them.
+	KeepStone
+	KeepStonePale
+	KeepStoneDark
+	Slate
+	RoofTile
+	Ivy
+	Iron
+	Banner
+	CragRock
+	CragRockDark
+	Flagstone
 
 	blockCount // number of defined block types; keep last
 )
@@ -108,6 +123,17 @@ const (
 	TileLanternTop
 	TileLitWindow
 	TileEmbers
+	TileKeepStone
+	TileKeepStonePale
+	TileKeepStoneDark
+	TileSlate
+	TileRoofTile
+	TileIvy
+	TileIron
+	TileBanner
+	TileCragRock
+	TileCragRockDark
+	TileFlagstone
 
 	TileCount // number of tiles; keep last
 )
@@ -155,6 +181,24 @@ var blocks = [blockCount]blockInfo{
 	Lantern:   {name: "lantern", tiles: [3]Tile{FaceTop: TileLanternTop, FaceSide: TileLantern, FaceBottom: TileLanternTop}, light: 9, shape: lanternShape},
 	LitWindow: {name: "lit window", solid: true, opaque: true, tiles: uniform(TileLitWindow), exposed: TileStoneExposed, light: 7},
 	Embers:    {name: "embers", solid: true, opaque: true, tiles: uniform(TileEmbers), light: 9},
+	// The Keep's blocks: nobody can break or chip the Keep, so a face laid
+	// bare inside one is plain stone's.
+	KeepStone:     keepBlock("keep stone", TileKeepStone),
+	KeepStonePale: keepBlock("pale keep stone", TileKeepStonePale),
+	KeepStoneDark: keepBlock("dark keep stone", TileKeepStoneDark),
+	Slate:         keepBlock("slate", TileSlate),
+	RoofTile:      keepBlock("roof tile", TileRoofTile),
+	Ivy:           {name: "ivy", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileIvy, FaceSide: TileIvy, FaceBottom: TileKeepStone}, exposed: TileStoneExposed},
+	Iron:          keepBlock("iron", TileIron),
+	Banner:        keepBlock("banner", TileBanner),
+	CragRock:      keepBlock("crag rock", TileCragRock),
+	CragRockDark:  keepBlock("dark crag rock", TileCragRockDark),
+	Flagstone:     {name: "flagstone", solid: true, opaque: true, tiles: [3]Tile{FaceTop: TileFlagstone, FaceSide: TileKeepStone, FaceBottom: TileKeepStone}, exposed: TileStoneExposed},
+}
+
+// keepBlock is a whole block of the Keep with one tile on every face.
+func keepBlock(name string, t Tile) blockInfo {
+	return blockInfo{name: name, solid: true, opaque: true, tiles: uniform(t), exposed: TileStoneExposed}
 }
 
 // The shapes of the blocks that do not fill their cell, in small cubes
@@ -191,6 +235,10 @@ var flowing = blockInfo{name: "water", tiles: [3]Tile{FaceTop: TileWater, FaceSi
 
 // Known reports whether b is a defined block type: a built-in one, or an
 // ID in the custom range (whether a player has painted it or not).
+// Keep says whether a block is one of the Keep's own (KeepStone to
+// Flagstone): only the Keep is built of them.
+func (b BlockID) Keep() bool { return b >= KeepStone && b <= Flagstone }
+
 func (b BlockID) Known() bool { return b < blockCount || b.custom() }
 
 // Solid reports whether the block fills its cell, so nothing can move through

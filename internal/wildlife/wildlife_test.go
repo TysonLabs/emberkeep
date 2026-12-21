@@ -503,3 +503,39 @@ func TestAnimalsLiveRoundTheKeepAndNeverOnIt(t *testing.T) {
 	}
 	t.Logf("%d animals in the Heart round the Keep", near)
 }
+
+// The Keep's walls are no bird's perch, and the grass and trees on its
+// Crag are no meadow, wood or perch; the same grass and tree on the land
+// are.
+func TestTheKeepIsNoHabitat(t *testing.T) {
+	w := new(world.World)
+	// A wall of the Keep's stone, 6 high.
+	for y := 300; y < 306; y++ {
+		w.Set(10, y, 10, world.KeepStone)
+	}
+	// A tree on the Crag's grass, and one on the land's.
+	tree := func(x int, rock world.BlockID) {
+		w.Set(x, 299, 10, rock)
+		w.Set(x, 300, 10, world.Grass)
+		for y := 301; y < 305; y++ {
+			w.Set(x, y, 10, world.Log)
+		}
+		w.Set(x, 305, 10, world.Leaves)
+	}
+	tree(20, world.CragRock)
+	tree(30, world.Dirt)
+	land := Terrain{W: w}
+	if _, ok := land.fits(Perch, 10, 10); ok {
+		t.Error("a bird may perch on the Keep's wall")
+	}
+	for _, h := range []Habitat{Woods, Meadow, Perch} {
+		if _, ok := land.fits(h, 20, 10); ok {
+			t.Errorf("a tree on the Crag is habitat %v", h)
+		}
+	}
+	for _, h := range []Habitat{Woods, Perch} {
+		if _, ok := land.fits(h, 30, 10); !ok {
+			t.Errorf("a tree on the land is not habitat %v", h)
+		}
+	}
+}

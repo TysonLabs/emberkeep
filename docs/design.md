@@ -1138,7 +1138,11 @@ seen from every plot. Its courts climb in three rings to the Spire; a
 Causeway crosses the Chasm round the crag between two giant guardians,
 and two roads switch back up the cliff to the great gate. Each road from
 a plot comes over a low ridge, the Rise, where the whole Keep appears at
-once (K2, #419).
+once (K2, #419). It is built of its own dark grey cut stone under slate and
+red tile cones with turrets, ivy low on its walls, banners on its towers
+and lit windows that glow at night, on a mountain of rock with spurs,
+overhangs and seams of ember, with three waterfalls into the Chasm (K3,
+#420).
 See [The Keep](keep.md). Where the dragon's mountain stands is still to be
 settled.
 

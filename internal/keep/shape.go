@@ -35,14 +35,15 @@ func (p *Plan) spans(out emit) { p.spansOn(nil, out) }
 // spansOn is spans with the land round the Keep known: a ramp's end that
 // meets the land takes its height from land (nil: the plan's own y).
 //
-// The order: the Crag, the Chasm, the ledges cut in the Crag, the
+// The order: the Chasm, the Crag, the ledges cut in the Crag, the
 // terraces, the walls, the halls, the towers, then the ramps (so a bridge
 // between towers cuts its door through their walls) and the statues.
 func (p *Plan) spansOn(land landFunc, out emit) {
-	p.crag(out)
+	// The Chasm first: the Crag's spurs and scree stand out into it.
 	if p.Chasm != nil {
 		p.chasm(out)
 	}
+	p.crag(out)
 	for _, l := range p.Ledges {
 		l.spans(out)
 	}
@@ -72,20 +73,6 @@ func lift(out emit, dy int) emit {
 		return out
 	}
 	return func(x, z, y0, y1 int, b world.BlockID) { out(x, z, y0+dy, y1+dy, b) }
-}
-
-// crag is a round plateau of stone with its top at y 0, and the land over
-// that height cleared away.
-func (p *Plan) crag(out emit) {
-	r := p.Crag.Radius
-	for x := -r; x < r; x++ {
-		for z := -r; z < r; z++ {
-			if within(2*x+1, 2*z+1, 2*r) {
-				out(x, z, deep, 0, world.Stone)
-				out(x, z, 0, sky, world.Air)
-			}
-		}
-	}
 }
 
 // within reports whether the doubled point dx, dz is within the doubled
@@ -199,9 +186,23 @@ func (w Wall) spans(out emit) {
 			}
 		}
 	}
+	// nearGate reports whether a point at t along stretch i is within a
+	// gate's width, and 8 blocks more, of its middle: no buttress there.
+	nearGate := func(i int, t, l2 int64) bool {
+		for _, g := range gates {
+			if d, m := t-g.t, int64(g.width+16); g.seg == i && d*d < m*m*l2 {
+				return true
+			}
+		}
+		return false
+	}
 	half := int64(w.Thickness) // the doubled half-thickness
 	walk := int64(w.Walk)
 	pad := w.Thickness
+	if w.Buttress > 0 {
+		pad += buttressDeep
+	}
+	outer := half + 2*buttressDeep
 	for x := x0 - pad; x <= x1+pad; x++ {
 		for z := z0 - pad; z <= z1+pad; z++ {
 			px, pz := 2*x+1, 2*z+1
@@ -217,15 +218,43 @@ func (w Wall) spans(out emit) {
 			}
 			beforeStart := bestSeg == 0 && segs[0].along(px, pz) < 0
 			pastEnd := bestSeg == len(segs)-1 && segs[len(segs)-1].beyond(px, pz)
-			if bestD > half*half || w.Open && (beforeStart || pastEnd) {
+			if w.Open && (beforeStart || pastEnd) {
 				// An open wall's ends are square: nothing past them.
 				continue
 			}
-			out(x, z, 0, w.Height, world.Stone)
+			along := fromMiddle(at, l2) / 2 // blocks from the stretch's middle
+			if bestD > half*half {
+				if w.Buttress > 0 && bestD <= outer*outer && segs[bestSeg].outside(px, pz) && along%w.Buttress < buttressWide && !nearGate(bestSeg, at, l2) {
+					// A buttress: as high as the wall less a little at the
+					// wall, down to a third of it at its foot.
+					out2 := isqrt(bestD) - half
+					hi := w.Height - 6
+					lo := w.Height / 3
+					face(out, x, z, 0, hi-int(int64(hi-lo)*out2/int64(2*buttressDeep)), ivyAt(x, z))
+				}
+				continue
+			}
+			onFace := bestD > (half-2)*(half-2)
+			inFace := !onFace && bestD > (half-4)*(half-4)
+			if onFace {
+				face(out, x, z, 0, w.Height, ivyAt(x, z))
+			} else {
+				out(x, z, 0, w.Height, world.KeepStone)
+			}
+			// Arrow slits along a wall with a walk, a lit window in each,
+			// set one block back from the face.
+			if w.Walk > 0 && w.Thickness >= 6 && along%12 == 6 && w.Height > 20 {
+				switch {
+				case onFace:
+					out(x, z, w.Height-16, w.Height-11, world.Air)
+				case inFace:
+					out(x, z, w.Height-16, w.Height-11, world.LitWindow)
+				}
+			}
 			// Merlons are counted from the middle of each stretch of wall,
 			// so a wall looks the same whichever way its points run.
 			if w.Crenel > 0 && bestD > walk*walk && (fromMiddle(at, l2)/2/w.Crenel)%2 == 0 {
-				out(x, z, w.Height, w.Height+w.Crenel, world.Stone)
+				out(x, z, w.Height, w.Height+w.Crenel, world.KeepStone)
 			}
 			for _, g := range gates {
 				d2, t, gl2 := segs[g.seg].near(px, pz)
@@ -233,10 +262,24 @@ func (w Wall) spans(out emit) {
 				// distance along is (t - g.t) over the length.
 				if d := t - g.t; d2 == bestD && d*d < int64(g.width)*int64(g.width)*gl2 {
 					out(x, z, 0, g.height, world.Air)
+					// The portcullis, raised: its iron teeth show at the
+					// top of the gate on both faces.
+					if onFace && g.height > 8 {
+						out(x, z, g.height-3, g.height, world.Iron)
+					}
 				}
 			}
 		}
 	}
+}
+
+// outside reports whether the doubled point px, pz is on the other side of
+// the stretch from the Keep's middle.
+func (s segment) outside(px, pz int) bool {
+	ex, ez := int64(s.bx-s.ax), int64(s.bz-s.az)
+	side := ex*int64(pz-s.az) - ez*int64(px-s.ax)
+	middle := ex*int64(-s.az) - ez*int64(-s.ax)
+	return side > 0 && middle < 0 || side < 0 && middle > 0
 }
 
 // spans lays a hall: its walls, the room inside under a ceiling, the
@@ -247,11 +290,15 @@ func (h Hall) spans(out emit) {
 	for x := h.Min[0]; x < h.Max[0]; x++ {
 		for z := h.Min[1]; z < h.Max[1]; z++ {
 			wall := x < h.Min[0]+h.Wall || x >= h.Max[0]-h.Wall || z < h.Min[1]+h.Wall || z >= h.Max[1]-h.Wall
-			if wall {
-				out(x, z, 0, h.Height, world.Stone)
-			} else {
+			onFace := x == h.Min[0] || x == h.Max[0]-1 || z == h.Min[1] || z == h.Max[1]-1
+			switch {
+			case onFace:
+				face(out, x, z, 0, h.Height, ivyAt(x, z))
+			case wall:
+				out(x, z, 0, h.Height, world.KeepStone)
+			default:
 				out(x, z, 0, h.Inside, world.Air)
-				out(x, z, h.Inside, h.Inside+floorThick, world.Stone)
+				out(x, z, h.Inside, h.Inside+floorThick, world.Flagstone)
 				out(x, z, h.Inside+floorThick, h.Height, world.Air)
 			}
 			// The roof falls from the ridge to the walls' top at the long
@@ -261,7 +308,7 @@ func (h Hall) spans(out emit) {
 				across, mid, span = 2*x+1, h.Min[0]+h.Max[0], wide
 			}
 			if rise := (h.Ridge - h.Height) * (span - abs(across-mid)) / span; rise > 0 {
-				out(x, z, h.Height, h.Height+rise, world.Stone)
+				out(x, z, h.Height, h.Height+rise, world.RoofTile)
 			}
 		}
 	}
@@ -288,7 +335,9 @@ func (h Hall) openings(side string, out emit) {
 	case "east":
 		lo, hi, edge, step = h.Min[1], h.Max[1], h.Max[0]-1, -1
 	}
-	cut := func(mid2, width, y0, y1 int) {
+	// cut opens the wall; a window (glass) is lit, set a block back from
+	// the face, so the hall glows at night.
+	cut := func(mid2, width, y0, y1 int, glass bool) {
 		for a := lo; a < hi; a++ {
 			if abs(2*a+1-mid2) >= width {
 				continue
@@ -298,7 +347,11 @@ func (h Hall) openings(side string, out emit) {
 				if !alongX {
 					x, z = edge+k*step, a
 				}
-				out(x, z, y0, y1, world.Air)
+				b := world.Air
+				if glass && k == 1 {
+					b = world.LitWindow
+				}
+				out(x, z, y0, y1, b)
 			}
 		}
 	}
@@ -307,7 +360,7 @@ func (h Hall) openings(side string, out emit) {
 	for _, d := range h.Doors {
 		if d.Side == side {
 			door = d.Width
-			cut(mid, d.Width, 0, d.Height)
+			cut(mid, d.Width, 0, d.Height, false)
 		}
 	}
 	// Windows, from the middle of the side out, each kept two walls'
@@ -318,7 +371,7 @@ func (h Hall) openings(side string, out emit) {
 			if door > 0 && abs(c-mid) < door+ww.Width+2*h.Wall {
 				continue
 			}
-			cut(c, ww.Width, ww.Sill, ww.Sill+ww.Height)
+			cut(c, ww.Width, ww.Sill, ww.Sill+ww.Height, true)
 			if off == 0 {
 				break
 			}
@@ -331,20 +384,43 @@ const solidRim = 3
 
 // spans lays a tower: its foot, solid, its ring of stone, open inside,
 // its floors, and its roof. A tower whose wall is as thick as its radius
-// is solid stone.
+// is solid stone. A cone overhangs the wall by its eaves and has an iron
+// spike on its tip; window slits, lit, look out eight ways; then come its
+// turrets, its banners and, on a brazier, the Heartfire's crown.
 func (t Tower) spans(out emit) {
 	r, in := 2*t.Radius, 2*(t.Radius-t.Wall)
 	top := t.Height
 	if t.Roof != RoofCone {
 		top -= roofThick
 	}
-	for x := t.At[0] - t.Radius; x < t.At[0]+t.Radius; x++ {
-		for z := t.At[1] - t.Radius; z < t.At[1]+t.Radius; z++ {
+	roof := world.Slate
+	if t.Tiles {
+		roof = world.RoofTile
+	}
+	eaves := 0
+	if t.Roof == RoofCone {
+		eaves = 2
+	}
+	big := t.Radius + eaves
+	slits := t.Radius >= 8
+	for x := t.At[0] - big; x < t.At[0]+big; x++ {
+		for z := t.At[1] - big; z < t.At[1]+big; z++ {
 			dx, dz := 2*(x-t.At[0])+1, 2*(z-t.At[1])+1
+			if t.Roof == RoofCone {
+				d := int(isqrt(int64(dx*dx + dz*dz)))
+				if rise := t.RoofHeight * (2*big - d) / (2 * big); rise > 0 {
+					out(x, z, t.Height, t.Height+rise, roof)
+					if abs(dx) == 1 && abs(dz) == 1 {
+						out(x, z, t.Height+rise, t.Height+rise+finial, world.Iron)
+					}
+				}
+			}
 			if !within(dx, dz, r) {
 				continue
 			}
 			ring := !within(dx, dz, in)
+			onFace := !within(dx, dz, r-2)
+			inFace := !onFace && ring && !within(dx, dz, r-4)
 			// The battlements stand on the ring; on a solid tower, on its
 			// outer solidRim blocks.
 			rim := ring
@@ -352,30 +428,158 @@ func (t Tower) spans(out emit) {
 				rim = !within(dx, dz, 2*max(t.Radius-solidRim, 0))
 			}
 			if t.Foot < 0 {
-				out(x, z, t.Foot, 0, world.Stone)
-			}
-			if ring {
-				out(x, z, 0, t.Height, world.Stone)
-			} else {
-				out(x, z, 0, top, world.Air)
-				for _, f := range t.Floors {
-					out(x, z, f, f+floorThick, world.Stone)
-				}
-				if t.Roof != RoofCone {
-					out(x, z, top, t.Height, world.Stone)
-				}
+				out(x, z, t.Foot, 0, world.KeepStone)
 			}
 			switch {
-			case t.Roof == RoofCone:
-				d := int(isqrt(int64(dx*dx + dz*dz)))
-				if rise := t.RoofHeight * (r - d) / r; rise > 0 {
-					out(x, z, t.Height, t.Height+rise, world.Stone)
+			case onFace:
+				face(out, x, z, 0, t.Height, ivyAt(x, z))
+			case ring:
+				out(x, z, 0, t.Height, world.KeepStone)
+			default:
+				out(x, z, 0, top, world.Air)
+				for _, f := range t.Floors {
+					out(x, z, f, f+floorThick, world.Flagstone)
 				}
-			case rim && t.Crenel > 0 && (mirrored(x-t.At[0], t.Crenel)+mirrored(z-t.At[1], t.Crenel))%2 == 0:
-				out(x, z, t.Height, t.Height+t.Crenel, world.Stone)
+			}
+			if !ring && t.Roof != RoofCone {
+				out(x, z, top, t.Height, world.Flagstone)
+			}
+			if slits && slitWay(dx, dz) {
+				switch {
+				case onFace:
+					slitRows(out, x, z, t.Height, world.Air)
+				case inFace:
+					slitRows(out, x, z, t.Height, world.LitWindow)
+				}
+			}
+			if t.Roof != RoofCone && rim && t.Crenel > 0 && (mirrored(x-t.At[0], t.Crenel)+mirrored(z-t.At[1], t.Crenel))%2 == 0 {
+				out(x, z, t.Height, t.Height+t.Crenel, world.KeepStone)
 			}
 		}
 	}
+	if t.Turrets == 4 {
+		t.turrets(out, roof)
+	}
+	if t.Banners > 0 {
+		t.banners(out)
+	}
+	if t.Roof == RoofBrazier {
+		t.crown(out)
+	}
+}
+
+// turrets lays four small round turrets on a tower's top, at the corners
+// between the four ways: each juts out past the tower's face on corbels,
+// rises over its top, has a lit slit looking out and its own cone.
+func (t Tower) turrets(out emit, roof world.BlockID) {
+	tr := max(3, t.Radius/4)
+	off := (t.Radius - tr/2) * 7 / 10 // blocks from the tower's middle, each way
+	foot := t.Height - 2*tr
+	rise := t.Height + 2*tr
+	for _, s := range [][2]int{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}} {
+		cx, cz := 2*(t.At[0]+s[0]*off), 2*(t.At[1]+s[1]*off) // doubled: a corner of columns
+		for x := cx/2 - tr - 1; x < cx/2+tr+1; x++ {
+			for z := cz/2 - tr - 1; z < cz/2+tr+1; z++ {
+				dx, dz := 2*x+1-cx, 2*z+1-cz
+				d := int(isqrt(int64(dx*dx + dz*dz)))
+				// A steep cone with eaves a block past the turret's wall,
+				// and an iron spike on its tip.
+				if c := 5*tr + 4; d < 2*(tr+1) {
+					if h := c * (2*(tr+1) - d) / (2 * (tr + 1)); h > 0 {
+						out(x, z, rise, rise+h, roof)
+						if abs(dx) == 1 && abs(dz) == 1 {
+							out(x, z, rise+h, rise+h+finial, world.Iron)
+						}
+					}
+				}
+				if !within(dx, dz, 2*tr) {
+					continue
+				}
+				// Corbels: the turret narrows to a point under it.
+				face(out, x, z, foot+d/2, rise, 0)
+				if !within(dx, dz, 2*tr-2) && dx*s[0] > 0 && dz*s[1] > 0 && abs(abs(dx)-abs(dz)) <= 2 {
+					out(x, z, rise-6, rise-2, world.LitWindow)
+				}
+			}
+		}
+	}
+}
+
+// banners hangs the tower's banners: cloth 4 blocks wide from an iron rod
+// under the top, cut in two tails at the bottom.
+func (t Tower) banners(out emit) {
+	ways := [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}
+	if t.Banners == 1 {
+		switch {
+		case abs(t.At[0]) > abs(t.At[1]):
+			ways = [][2]int{{sign(t.At[0]), 0}}
+		case t.At[1] < 0:
+			ways = [][2]int{{0, -1}}
+		default:
+			ways = [][2]int{{0, 1}}
+		}
+	}
+	long := min(max(t.Height/4, 10), 24)
+	hang := t.Height - 8
+	for _, w := range ways {
+		for a := -3; a < 3; a++ {
+			// The column just outside the tower's face, a along it.
+			x, z := t.At[0]+a, t.At[1]+a
+			switch {
+			case w[0] > 0:
+				x = t.At[0] + t.Radius
+			case w[0] < 0:
+				x = t.At[0] - t.Radius - 1
+			case w[1] > 0:
+				z = t.At[1] + t.Radius
+			default:
+				z = t.At[1] - t.Radius - 1
+			}
+			if w[0] != 0 {
+				z = t.At[1] + a
+			} else {
+				x = t.At[0] + a
+			}
+			out(x, z, hang, hang+1, world.Iron)
+			switch a {
+			case -2, 1:
+				out(x, z, hang-long, hang, world.Banner)
+			case -1, 0:
+				out(x, z, hang-long+3, hang, world.Banner)
+			}
+		}
+	}
+}
+
+// crown lays the Heartfire's crown on a brazier roof: a bowl of embers
+// ringed in iron, with iron tines rising round it.
+func (t Tower) crown(out emit) {
+	cr := max(t.Radius/3, 2)
+	for x := t.At[0] - cr - 1; x < t.At[0]+cr+1; x++ {
+		for z := t.At[1] - cr - 1; z < t.At[1]+cr+1; z++ {
+			dx, dz := 2*(x-t.At[0])+1, 2*(z-t.At[1])+1
+			switch {
+			case within(dx, dz, 2*cr):
+				out(x, z, t.Height, t.Height+2, world.Embers)
+			case within(dx, dz, 2*cr+2):
+				h := 3
+				if slitWay(dx, dz) {
+					h = max(t.Crenel, 3)
+				}
+				out(x, z, t.Height, t.Height+h, world.Iron)
+			}
+		}
+	}
+}
+
+func sign(v int) int {
+	switch {
+	case v < 0:
+		return -1
+	case v > 0:
+		return 1
+	}
+	return 0
 }
 
 // mirrored numbers the stretch of c columns that column u (from a middle)

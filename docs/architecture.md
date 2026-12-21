@@ -286,18 +286,22 @@ when the program starts: a built-in file with a mistake stops it.
 - Placing a player changes only their hexagon, the fogged land that comes
   into being round it, and a strip where each new road runs. A test holds
   this.
-- **The Keep** (#383 and #419, parts K1 and K2 of [The Keep](keep.md)). The land stamps
+- **The Keep** (#383, #419 and #420, parts K1, K2 and K3 of [The Keep](keep.md)). The land stamps
   the Keep into the Heart after its terrain and its caverns and before
   its trees
   (`worldgen/keep.go`), from `data/keep/keep.json` (`internal/keep`):
-  a plain stone Crag, radius 262, with its top at block 308 in every
+  a Crag of rock, radius 262, with its top at block 308 in every
   world (120 blocks, 60 m, over the lowest land the Heart's middle can
   have), the Chasm round it down to block 160 (its mist is the block
   shader's `chasm` uniform, from `Land.KeepMist`), the ledges cut into
   its cliff, the terraces of the three rings, and on them the walls,
   towers and halls, the ramps (the Causeway, stairs and sky bridges) and
   the two guardians, the Spire's stone up to block 510 (block 511 is
-  kept for the Heartfire). A ramp's end on the land reads the land's
+  kept for the Heartfire). Its blocks are the Keep's own (K3:
+  `world.KeepStone` to `world.Flagstone`, in protocol 23), and their
+  shades, ivy and the cliff's broken bands are worked out from each
+  block's place (`internal/keep/look.go`), only on faces, so the inside
+  of a wall is one block. A ramp's end on the land reads the land's
   surface as the stamp runs. Only the Heart's columns are written, and
   the whole Keep is inside the Heart and inside the Rim Road. The
   shapes are whole-number maths on half blocks round the Heart's middle,
@@ -308,7 +312,7 @@ when the program starts: a built-in file with a mistake stops it.
   from a fresh fill of the Heart and the hexagons round it, and moves a
   keeper standing in or overlapping the Heart to their start on their
   own land. Measured on an M3 Max, seed 1: see "Built so far" in
-  [The Keep](keep.md) for K1's and K2's cost against the land without
+  [The Keep](keep.md) for K1's, K2's and K3's cost against the land without
   the Keep.
 - Water fills every empty block below the water level, as still water (a
   source, see "Flowing water"). Sand lies at and just
@@ -1007,7 +1011,9 @@ butterflies and fireflies in the air, and fish in the ponds.
   (grass under a crown), shore (grass or sand with water 3 blocks away or
   nearer), water (2 blocks deep or more), and perch (the top of a crown, or
   of something built 2 blocks tall or more: a wall or a roof). No animal is
-  placed in the fogged land, in a dungeon, the grounds or a workshop.
+  placed in the fogged land, in a dungeon, the grounds or a workshop, nor
+  on the Keep: a column whose ground is one of the Keep's blocks, or stands
+  on one (the Crag's grass and trees), is no habitat and no perch.
   Biomes are not built yet: `Terrain.Biome` and each kind's `biomes` are
   the hook, and every kind lives everywhere until biomes exist.
 - **When.** The day's animals are out by day, and the night's (fireflies,

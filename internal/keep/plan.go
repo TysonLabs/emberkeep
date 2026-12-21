@@ -38,7 +38,7 @@ const version = 2
 // is part of Rev: a change to this package that changes the blocks a plan
 // gives raises it, so saved worlds stamp their Keep again. The test
 // TestTheShippedKeepsBlocks fails when the blocks change and this does not.
-const generator = 3
+const generator = 4
 
 // LowestGround is the lowest the land can be at the Heart's middle: the
 // middle of a placed hexagon is levelled at least two blocks over the water
@@ -188,6 +188,9 @@ type Wall struct {
 	Walk      int    `json:"walk"`           // the wall-walk's width between the parapets
 	Crenel    int    `json:"crenel"`         // a merlon's length, a gap's length and the parapet's height
 	Gates     []Gate `json:"gates,omitempty"`
+	// Buttress is how far apart the buttresses on the wall's outer face
+	// are, middle to middle (0: none). Only a closed wall has them.
+	Buttress int `json:"buttress,omitempty"`
 }
 
 // Gate is an opening through a wall, from its base up.
@@ -212,6 +215,14 @@ type Tower struct {
 	RoofHeight int    `json:"roof_height,omitempty"`
 	Crenel     int    `json:"crenel,omitempty"` // a flat roof's merlons
 	Floors     []int  `json:"floors"`           // the height of each floor over its base
+	// Tiles roofs a cone in red tile, not slate.
+	Tiles bool `json:"tiles,omitempty"`
+	// Turrets is how many small turrets stand on the tower's top, one at
+	// each corner between the four ways: 0 or 4.
+	Turrets int `json:"turrets,omitempty"`
+	// Banners is how many banners hang from it: 1, on the side facing out
+	// from the Keep's middle, or 4, one each way.
+	Banners int `json:"banners,omitempty"`
 }
 
 // Hall is a long hall: a box of walls, a ceiling inside, and a pitched
@@ -320,12 +331,19 @@ func (p *Plan) Top() int { return p.top }
 func (p *Plan) Reach() int {
 	r := p.Crag.Radius
 	for _, w := range p.Walls {
+		outside := w.Thickness
+		if w.Buttress > 0 {
+			outside += buttressDeep
+		}
 		for _, pt := range w.Points {
-			r = max(r, abs(pt[0])+w.Thickness, abs(pt[1])+w.Thickness)
+			r = max(r, abs(pt[0])+outside, abs(pt[1])+outside)
 		}
 	}
 	for _, t := range p.Towers {
-		r = max(r, abs(t.At[0])+t.Radius, abs(t.At[1])+t.Radius)
+		// A cone's eaves, a banner and a turret stand at most two blocks
+		// past the wall.
+		outside := t.Radius + 2
+		r = max(r, abs(t.At[0])+outside, abs(t.At[1])+outside)
 	}
 	for _, h := range p.Halls {
 		r = max(r, abs(h.Min[0]), abs(h.Min[1]), abs(h.Max[0]), abs(h.Max[1]))
@@ -453,6 +471,9 @@ func (p *Plan) check() error {
 		if w.Walk > w.Thickness {
 			bad(at, "walk %d is wider than the wall's thickness %d", w.Walk, w.Thickness)
 		}
+		if w.Buttress != 0 && (w.Open || w.Buttress < buttressLeast || w.Buttress > limit) {
+			bad(at, "buttress %d is not 0, or %d to %d on a closed wall", w.Buttress, buttressLeast, limit)
+		}
 		for j, g := range w.Gates {
 			gat := fmt.Sprintf("%s.gates[%d]", at, j)
 			position(gat+".at", g.At)
@@ -500,6 +521,15 @@ func (p *Plan) check() error {
 			}
 		default:
 			bad(at, "roof %q is not cone, flat or brazier", t.Roof)
+		}
+		if t.Turrets != 0 && (t.Turrets != 4 || t.Radius < turretLeast) {
+			bad(at, "turrets %d is not 0, or 4 on a tower of radius %d or more", t.Turrets, turretLeast)
+		}
+		if t.Banners != 0 && t.Banners != 1 && t.Banners != 4 {
+			bad(at, "banners %d is not 0, 1 or 4", t.Banners)
+		}
+		if t.Tiles && t.Roof != RoofCone {
+			bad(at, "tiles roof a cone, not a %s roof", t.Roof)
 		}
 		last := 0
 		for j, f := range t.Floors {
