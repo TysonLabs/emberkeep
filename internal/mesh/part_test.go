@@ -185,8 +185,8 @@ func TestAHollowIsNotBlackInTheLitLook(t *testing.T) {
 			v := vertex(&m, i)
 			if v[0] > 16 && v[0] < 17 && v[2] > 16 && v[2] < 17 && v[1] > 10 && v[1] < 11 {
 				checked++
-				if m.Colors[i*4+2] < 70 {
-					t.Fatalf("%s: a face inside the pit has blue %d: too dark to see", name, m.Colors[i*4+2])
+				if b := dayAt(&m, i)[2]; b < 70 {
+					t.Fatalf("%s: a face inside the pit has blue %d: too dark to see", name, b)
 				}
 			}
 		}

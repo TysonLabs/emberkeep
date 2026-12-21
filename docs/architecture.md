@@ -850,7 +850,22 @@ storage and the server; the game's painter is described in
   rock between does not stop it. A chunk counts its glowing blocks
   (`Chunk.Glowing`), so the mesher looks through only the chunks round it
   that have some.
-- **Limits.** The sun does not move. A shadow is only worked out again when
+- **The light is baked in parts (#400).** A lit chunk's vertex colour
+  holds three numbers, not a colour (`mesh.LightCode`, `mesh.code`): red
+  is the sky's light (with nooks, the dark under rock and the patches),
+  green the sun's (facing, shadow, dark, patches), and blue the light of
+  glowing blocks near; a blue of 255 marks a face that glows itself. The
+  block shader turns them into a colour with the hour's colours of the
+  sky's and the sun's light (see "Day and night"), so a chunk is never
+  meshed again as the day passes. Water's grey is packed as sky and sun
+  light that make a grey. The full day gives back the colours of before,
+  within a step of rounding (`mesh.Decode`, `mesh.ToDay` for a tool with a
+  shader of its own). Everything else the block material draws (the plain
+  look, the far outlines, the overlays) has its light in its colour and is
+  multiplied by the hour's share of the day's light (`dayTint`).
+- **Limits.** The land's shadows are cast from one direction, worked out
+  when a chunk is meshed: the sun passes that way at 14:00, and at other
+  hours, and at night for the moon, the shadows stay where they were. A shadow is only worked out again when
   its own chunk is meshed again, so an edit can leave a stale land shadow in
   another chunk. The same holds for the dark under rock: digging a shaft
   into a cavern changes the light in other chunks only when they are
@@ -867,8 +882,9 @@ storage and the server; the game's painter is described in
 
 ## Day and night (#400)
 
-The land has a day and a night: one clock on the server for every
-player.
+The land has a day and a night. The sun and the moon go across the sky,
+the sky's colour follows the hour, with sunrise and sunset colours and
+stars at night, and the light on the land follows it.
 
 - **The server owns the time.** It counts the phase of the day, 0 at
   sunrise to 1 at the next, on with `Tick` (`internal/server/daytime.go`),
@@ -888,14 +904,20 @@ player.
   `data/daytime/daytime.json`: keys at some hours, each with the sky's
   colour overhead, the horizon's (which is also the fog's), the share of
   the day's sky light and sun light for each colour, and how bright the
-  stars are. Between two keys the look is mixed, smoothly (`At`). Where
-  the sun is (`Sun`): it rises low towards -z, passes high over and sets
-  towards +z, on a circle tipped 25° from overhead and turned so it passes
-  through the direction the land's shadows are cast from at 14:00; the
-  moon is opposite. The game does not draw the hour yet (#400, the next
-  part); the night's animals already follow it.
+  stars are. Between two keys the look is mixed, smoothly (`At`).
+  `cmd/emberkeep/daylight.go` sets them each frame: the sky's gradient,
+  the air's fog (the far view's lighter fog keeps its distances and takes
+  the colour), the block shader's light, the characters' light
+  (`figure.Daylight`), the ground cover's and the animals' tint, and
+  draws the sun, the moon and the stars first in the 3D view, writing no
+  depth, so the land covers them.
+- **Where the sun goes.** It rises low towards -z, passes high over and
+  sets towards +z (`daytime.Tuning.Sun`), on a circle tipped 25° from
+  overhead and turned so it passes through the direction the land's
+  shadows are cast from at 14:00. The moon is opposite.
 - **Other worlds.** The workshop, the training grounds and the dungeons
-  keep the full day; the hour is the land's.
+  keep the full day's light; the hour is the land's. `-hour H` shows the
+  land at hour H, standing still, for pictures and the frame bench.
 
 ## Wildlife (#387)
 
@@ -924,7 +946,8 @@ butterflies and fireflies in the air, and fish in the ponds.
   owls, and the frogs, deer and fish that are out at any time) from 19:30
   to 05:00 on the land's clock (`daytime.Tuning.Night`, #400): the game
   calls `Herd.SetNight` each frame. `-wildlife night` shows the night's at
-  any hour, for pictures.
+  any hour, for pictures. An animal takes the hour's share of the day's
+  light on top of the light of the ground under it.
 - **How they act.** A keeper nearer than a kind's `shy_blocks` frightens
   it. A keeper running faster than `running_blocks_s` (11; a walk is 9, a
   sprint 14) frightens it from `wary_blocks`. So a keeper who walks can

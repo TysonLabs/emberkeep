@@ -134,6 +134,7 @@ type wild struct {
 	on       bool
 	valley   *world.World // the world the animals are in, for their light
 	night    bool         // -wildlife night: the night's animals at any hour
+	dim      [3]float32   // the hour's share of the day's light (daylight.go)
 	gallery  bool         // -wildlife gallery: lineup is drawn, and no herd
 	lineup   []*wildlife.Animal
 }
@@ -142,7 +143,7 @@ type wild struct {
 // graphics card. The window must be open.
 func newWild(seed uint32, mode string) *wild {
 	t := wildlife.Built()
-	w := &wild{herd: wildlife.New(t, seed), on: mode != wildOff, gallery: mode == wildGallery, night: mode == wildNight, material: rl.LoadMaterialDefault()}
+	w := &wild{herd: wildlife.New(t, seed), on: mode != wildOff, gallery: mode == wildGallery, night: mode == wildNight, dim: [3]float32{1, 1, 1}, material: rl.LoadMaterialDefault()}
 	w.herd.SetNight(mode == wildNight)
 	w.meshes = make([][][]rl.Mesh, len(t.Kinds))
 	for i, k := range t.Kinds {
@@ -235,7 +236,7 @@ func (w *wild) draw(eye, ahead [3]float64, aspect float64) {
 		} else {
 			x, y, z := int(math.Floor(a.Pos[0])), int(math.Floor(a.Pos[1]))-1, int(math.Floor(a.Pos[2]))
 			l := mesh.TopLight(w.valley, x, y, z)
-			tint = rl.NewColor(l[0], l[1], l[2], 255)
+			tint = colour([3]float32{float32(l[0]) / 255 * w.dim[0], float32(l[1]) / 255 * w.dim[1], float32(l[2]) / 255 * w.dim[2]})
 		}
 		map0.Color = tint
 		body := animalAt(a)

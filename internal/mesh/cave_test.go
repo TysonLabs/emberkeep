@@ -92,9 +92,10 @@ func TestEmberOreGlows(t *testing.T) {
 	m := BuildLit(w, 3, 1, 3)
 	var lit, dark int
 	for i := 0; i < m.Opaque.VertexCount(); i++ {
-		r := m.Opaque.Colors[i*4]
+		c := dayAt(&m.Opaque, i)
+		r := c[0]
 		switch {
-		case r == glowFace[0]:
+		case c == glowFace:
 			lit++
 		case r < 100:
 			dark++
@@ -122,7 +123,7 @@ func TestChippedEmberOreStillGlows(t *testing.T) {
 	m := BuildLit(w, 3, 1, 3).Opaque
 	lit := 0
 	for i := 0; i < m.VertexCount(); i++ {
-		if got := [3]uint8{m.Colors[i*4], m.Colors[i*4+1], m.Colors[i*4+2]}; got == glowFace {
+		if got := dayAt(&m, i); got == glowFace {
 			lit++
 		}
 	}
@@ -144,7 +145,7 @@ func TestWaterInACaveIsDark(t *testing.T) {
 		t.Fatal("no water drawn")
 	}
 	for i := 0; i < m.VertexCount(); i++ {
-		if r := m.Colors[i*4]; r > 120 {
+		if r := dayAt(&m, i)[0]; r > 120 {
 			t.Fatalf("water in the cave is drawn at %d, as bright as in the open", r)
 		}
 	}
@@ -163,7 +164,7 @@ func TestWaterSeenThroughAChippedCaveWallIsDark(t *testing.T) {
 		t.Fatal("no water drawn")
 	}
 	for i := 0; i < m.VertexCount(); i++ {
-		if r := m.Colors[i*4]; r > 120 {
+		if r := dayAt(&m, i)[0]; r > 120 {
 			t.Fatalf("water seen through the chipped cave wall is drawn at %d, as bright as in the open", r)
 		}
 	}

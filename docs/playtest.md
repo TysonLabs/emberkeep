@@ -184,6 +184,23 @@ moves and shapes until design draws theirs.
   fallen friend in it gets up at once, and everyone in it is healed.
   Try it in a dungeon with a friend down. In Sparring it only heals.
 
+Day and night (#400).
+
+- **A day passes.** A whole day takes 20 minutes. Stand on your plot and
+  watch: the sun goes across the sky, the light turns gold, then pink
+  and orange at sunset, then a deep blue night with stars and a moon.
+  Tell us if any change of light jumps instead of fading.
+- **The night is short and gentle.** About 4 minutes are dark. Check
+  that you can still see the ground, the paths and your build, and that
+  it never feels scary. Tell us if it is too dark or not dark enough.
+- **Everyone sees the same hour.** With a friend on the same server,
+  compare the sky: it should be the same.
+- **Night animals.** At night fireflies blink over the grass and owls sit
+  on the trees. At sunrise the rabbits and birds come back.
+- **Other places stay light.** The workshop, the training grounds and
+  the dungeons keep the day's light at any hour.
+- **For a host:** `-day-minutes 40` makes a day 40 minutes long.
+
 ## What to try in 0.8.6
 
 0.8.6 is protocol 13, as 0.8.5: it plays with 0.8.5.

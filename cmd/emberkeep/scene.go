@@ -49,6 +49,14 @@ const uploadBudget = 4 * time.Millisecond
 // second, ordinary copy of the coordinate, because the rate of change of a
 // centroid value is not reliable at face edges.
 //
+// The light of a lit chunk is baked in three parts (mesh.LightCode): the
+// sky's, the sun's and the glow's. The fragment shader mixes them with
+// the hour's colours of the sky's and the sun's light (internal/daytime,
+// #400), so a chunk never has to be meshed again as the day passes.
+// Everything else drawn with the block material (the plain look, the far
+// outlines, the overlays) has its light in its colour, and is tinted by
+// the hour's share of the day's light.
+//
 // Third, a face the mesher joined from several blocks' faces (mesh.Mesh's
 // Repeats) has texture coordinates that run on past its tile, one tile per
 // block. The fragment shader takes the tile's width off once for each
@@ -105,6 +113,16 @@ in vec2 fragPlace;
 in vec3 fragWorld;
 uniform vec3 sunDir;
 uniform float flowTime; // how far flowing water's streaks have moved, in tiles (0 to 1)
+// The hour's light (#400): the colours of the sky's and the sun's light
+// for a code of 1, the glow's, and a face that glows itself (mesh.LightCode);
+// coded says the colours are codes (a lit chunk); dayTint is what other
+// colours are multiplied by.
+uniform vec3 skyCol;
+uniform vec3 sunCol;
+uniform vec3 lampCol;
+uniform vec3 faceCol;
+uniform float coded;
+uniform vec3 dayTint;
 // SHADOW
 // GLOW
 out vec4 finalColor;
@@ -114,7 +132,11 @@ void main() {
     float level = 0.5 * log2(max(dot(dx, dx), dot(dy, dy)));
     // The vertex colour is the light baked in when the chunk was meshed;
     // a hit's flash adds to it (cmd/internal/glow).
-    vec4 lit = vec4(glowLit(fragWorld, fragColor.rgb), fragColor.a);
+    vec3 baked = fragColor.rgb * dayTint;
+    if (coded > 0.5) {
+        baked = fragColor.b > 0.998 ? faceCol : min(skyCol * fragColor.r + sunCol * fragColor.g + lampCol * fragColor.b, vec3(1.0));
+    }
+    vec4 lit = vec4(glowLit(fragWorld, baked), fragColor.a);
     // Back to the face's own tile on a joined face (see blockVertexShader).
     vec2 uv = fragTexCoord - vec2(%s, %s) * floor(fragRepeat);
     // FLOW
@@ -307,6 +329,14 @@ type scene struct {
 	shadowed bool  // the material has been told where the character's shadow is kept
 	fogColor int32 // shader locations
 	fogRange int32
+	skyCol   int32
+	sunCol   int32
+	coded    int32
+	dayTint  int32
+	// day is the light of the hour this frame (daylight.go, #400), and
+	// air the fog of the open air at that hour.
+	day      dayView
+	air      fog
 	placed   int32
 	placedN  int32
 	mist     int32
@@ -378,10 +408,18 @@ func newScene() (*scene, error) {
 	dir, _, _ := mesh.Sun()
 	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "sunDir"), dir[:], rl.ShaderUniformVec3)
 	glow.Use(shader)
+	sky, sun, lamp, face := mesh.LightCode()
+	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "lampCol"), lamp[:], rl.ShaderUniformVec3)
+	rl.SetShaderValue(shader, rl.GetShaderLocation(shader, "faceCol"), face[:], rl.ShaderUniformVec3)
 	s := &scene{
 		material:    material,
 		fogColor:    rl.GetShaderLocation(shader, "fogColor"),
 		fogRange:    rl.GetShaderLocation(shader, "fogRange"),
+		skyCol:      rl.GetShaderLocation(shader, "skyCol"),
+		sunCol:      rl.GetShaderLocation(shader, "sunCol"),
+		coded:       rl.GetShaderLocation(shader, "coded"),
+		dayTint:     rl.GetShaderLocation(shader, "dayTint"),
+		air:         airFog,
 		placed:      rl.GetShaderLocation(shader, "placed"),
 		placedN:     rl.GetShaderLocation(shader, "placedCount"),
 		mist:        rl.GetShaderLocation(shader, "mist"),
@@ -392,6 +430,9 @@ func newScene() (*scene, error) {
 		customTiles: map[world.Tile][]byte{},
 		where:       map[[3]int]int{},
 	}
+	rl.SetShaderValue(shader, s.skyCol, sky[:], rl.ShaderUniformVec3)
+	rl.SetShaderValue(shader, s.sunCol, sun[:], rl.ShaderUniformVec3)
+	rl.SetShaderValue(shader, s.dayTint, []float32{1, 1, 1}, rl.ShaderUniformVec3)
 	return s, nil
 }
 
@@ -599,7 +640,7 @@ func drawEdges(lo, hi [3]float32, line rl.Color) {
 // mark, when not nil, is the build preview: what a break and a place at the
 // block aimed at will change (preview.go).
 func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *figure.Figure, reticule bool, mark *preview) {
-	f := between(airFog, caveFog, cave)
+	f := between(s.air, caveFog, cave)
 	if underwater {
 		f = waterFog
 	}
@@ -618,7 +659,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 
 	rl.ClearBackground(f.color)
 	if s.look == lit && !underwater {
-		drawSky(f.color)
+		drawSky(between(fog{color: s.day.top}, caveFog, cave).color, f.color)
 	}
 	fx, fy, fz := cam.Forward()
 	lens := rl.Camera3D{
@@ -635,6 +676,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 	eye := [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)}
 	ahead := [3]float64{float64(fx), float64(fy), float64(fz)}
 	aspect := float64(rl.GetScreenWidth()) / float64(max(1, rl.GetScreenHeight()))
+	if s.look == lit && !underwater && cave < 0.5 {
+		s.drawSkyLights(lens)
+	}
 	s.inView = s.inView[:0]
 	s.drawn = 0
 	s.farNow = s.farNow[:0]
@@ -643,6 +687,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 			s.farNow = append(s.farNow, p)
 		}
 	}
+	s.setCoded(s.look == lit)
 	for i := range s.chunks {
 		d := &s.chunks[i]
 		if d.faces == 0 || underRock(eye, d.middle) || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) || s.farCovers(d.middle) {
@@ -655,6 +700,9 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		}
 	}
 	s.shown = len(s.inView)
+	// From here on, what the block material draws has its light in its
+	// colours, until the water of the chunks.
+	s.setCoded(false)
 	s.drawFar(eye, ahead, aspect, f)
 	if s.prepareProps(cam.X, cam.Z) {
 		s.drawn += s.props.draw(cam.X, cam.Z, func(middle [3]float64, radius float64) bool {
@@ -751,6 +799,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *fig
 		rl.DrawRenderBatchActive()
 	}
 	// Water is see-through, so it is drawn after everything solid.
+	s.setCoded(s.look == lit)
 	for _, i := range s.inView {
 		if d := &s.chunks[i]; d.water.VertexCount > 0 {
 			rl.DrawMesh(d.water, s.material, d.at)
@@ -815,11 +864,12 @@ func (l look) build() mesh.Builder {
 
 func (l look) String() string { return [looks]string{"lit", "plain"}[l] }
 
-// drawSky fills the frame with a sky that is deeper blue overhead and fades
-// to the fog's colour at the horizon, so far hills still melt into it.
-func drawSky(horizon rl.Color) {
+// drawSky fills the frame with a sky that is the hour's colour overhead
+// (deeper blue by day) and fades to the fog's colour at the horizon, so far
+// hills still melt into it.
+func drawSky(top, horizon rl.Color) {
 	w, h := int32(rl.GetScreenWidth()), int32(rl.GetScreenHeight())
-	rl.DrawRectangleGradientV(0, 0, w, h*6/10, rl.NewColor(70, 132, 214, 255), horizon)
+	rl.DrawRectangleGradientV(0, 0, w, h*6/10, top, horizon)
 }
 
 // drawReticule draws a small cross with a gap in the middle: light with a
