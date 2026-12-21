@@ -20,7 +20,20 @@ type Character struct {
 	// that day, against Awards.SparDailyCap.
 	SparDay int64
 	SparXP  int
+	// Loadout is each family's skills on the fighting bar (#371): for
+	// each of the BarSlots slots (keys 1 to 4), the level of the skill
+	// there (1 for the signature skill, else the weapon level that
+	// unlocks it), 0 for empty. A weapon has one skill at each of those
+	// levels, so a level names a skill, and stays the same skill when
+	// skills are added to the data. What the bar shows is worked out
+	// from it (combat.Weapon.Bar): a skill not unlocked is left out, and
+	// an empty slot takes the next unlocked skill, so all zeroes is the
+	// default bar.
+	Loadout [Families][BarSlots]uint8
 }
+
+// BarSlots is how many skills the fighting bar holds: keys 1 to 4 (#371).
+const BarSlots = 4
 
 // Weapon is the keeper's progress with one weapon family. Levels belong to
 // the keeper, not to an item.
@@ -188,9 +201,9 @@ func (c *Character) PerksDue(t *Tuning, f Family) int {
 }
 
 // Record form. A Character is saved and sent as these bytes, after the
-// form: a later issue adds gear, the pack and tier progress (#323, #325)
-// in a new form, and reads this one as having none.
-const recordForm = 1
+// form. Form 2 (#371) adds each family's loadout; a form 1 record is
+// read as having the default bar (all zeroes).
+const recordForm = 2
 
 // maxXP is the most XP a record may hold at one level: far more than any
 // level needs.
@@ -200,7 +213,8 @@ const maxXP = 1 << 30
 //
 //	the form, the keeper level, XP and the family in hand, how many
 //	families there are, then each: its level, XP, a byte for each perk
-//	level's pick and one for the mastery; then the Sparring day and XP
+//	level's pick, one for the mastery and (form 2) one for each bar
+//	slot's skill level; then the Sparring day and XP
 //
 // Numbers are unsigned varints.
 func (c Character) Append(dst []byte) []byte {
@@ -208,12 +222,25 @@ func (c Character) Append(dst []byte) []byte {
 	dst = u(dst, recordForm)
 	dst = u(u(u(dst, uint64(c.Level)), uint64(c.XP)), uint64(c.Hand))
 	dst = u(dst, uint64(Families))
-	for _, w := range c.Weapons {
+	for f, w := range c.Weapons {
 		dst = u(u(dst, uint64(w.Level)), uint64(w.XP))
 		dst = append(dst, w.Perks[:]...)
 		dst = append(dst, w.Mastery)
+		dst = append(dst, c.Loadout[f][:]...)
 	}
 	return u(u(dst, uint64(c.SparDay)), uint64(c.SparXP))
+}
+
+// distinct says whether no skill is in two slots of a loadout.
+func distinct(slots [BarSlots]uint8) bool {
+	for i, a := range slots {
+		for _, b := range slots[i+1:] {
+			if a != 0 && a == b {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // ErrRecord is wrapped by every error about a record's bytes.
@@ -247,8 +274,9 @@ func ReadRecord(b []byte) (Character, error) {
 		return v
 	}
 	var c Character
-	if form := num(1 << 20); failed == nil && form != recordForm {
-		return c, fmt.Errorf("%w: it is form %d, and this reads form %d", ErrRecord, form, recordForm)
+	form := num(1 << 20)
+	if failed == nil && form != 1 && form != recordForm {
+		return c, fmt.Errorf("%w: it is form %d, and this reads forms 1 and %d", ErrRecord, form, recordForm)
 	}
 	c.Level, c.XP = int(num(MaxLevel)), int(num(maxXP))
 	c.Hand = Family(num(uint64(Families - 1)))
@@ -262,6 +290,14 @@ func ReadRecord(b []byte) (Character, error) {
 			w.Perks[at] = small(2)
 		}
 		w.Mastery = small(MaxMasteries)
+		if form >= 2 {
+			for at := range c.Loadout[f] {
+				c.Loadout[f][at] = small(MaxLevel)
+			}
+			if failed == nil && !distinct(c.Loadout[f]) {
+				failed = fmt.Errorf("weapon family %s has a skill on its bar twice", Family(f).ID())
+			}
+		}
 		if failed == nil && (w.Level < 1 || w.Level == MaxLevel && w.XP != 0) {
 			failed = fmt.Errorf("weapon family %s has level %d with %d XP", Family(f).ID(), w.Level, w.XP)
 		}

@@ -139,6 +139,8 @@ const (
 	tPartyAct = 91
 	tParty    = 92
 	tRevive   = 93
+	// The fighting bar's skills (#371).
+	tPickLoadout = 94
 )
 
 // Challenge is the first message on a connection, from the server.
@@ -269,6 +271,8 @@ func Append(dst []byte, m any) ([]byte, error) {
 		return u(u(u(append(dst, tPickPerk), zig(int(m.Family))), zig(m.At)), zig(m.Choice)), nil
 	case proto.PickMastery:
 		return u(u(append(dst, tPickMastery), zig(int(m.Family))), zig(m.Choice)), nil
+	case proto.PickLoadout:
+		return append(u(append(dst, tPickLoadout), zig(int(m.Family))), m.Slots[:]...), nil
 	case proto.Progress:
 		dst = u(u(u(append(dst, tProgress), zig(m.XP)), zig(int(m.Family))), zig(int(m.For)))
 		return m.Character.Append(reals(dst, m.At[0], m.At[1], m.At[2])), nil
@@ -663,6 +667,10 @@ func Parse(b []byte) (any, error) {
 		m = proto.PickPerk{Family: progress.Family(r.int()), At: r.int(), Choice: r.int()}
 	case tPickMastery:
 		m = proto.PickMastery{Family: progress.Family(r.int()), Choice: r.int()}
+	case tPickLoadout:
+		pl := proto.PickLoadout{Family: progress.Family(r.int())}
+		copy(pl.Slots[:], r.take(len(pl.Slots)))
+		m = pl
 	case tProgress:
 		e := proto.Progress{XP: r.int(), Family: progress.Family(r.int()), For: proto.XPFor(r.int())}
 		e.At = [3]float64{r.real(), r.real(), r.real()}

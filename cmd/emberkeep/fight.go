@@ -577,9 +577,13 @@ func (g *game) ageThings(dt float64) {
 func (g *game) fightWork(sc *scene, captured bool, dt float32) {
 	var fire bool
 	if w := g.fight.Weapon(); w != nil {
+		// Keys 1 to 4 are the bar's slots (#371); skillKeys takes them by
+		// the place of the skill in each.
 		pressed, down := make([]bool, len(w.Skills)), make([]bool, len(w.Skills))
-		for i := range w.Skills {
-			pressed[i], down[i] = rl.IsKeyPressed(int32(rl.KeyOne+i)), rl.IsKeyDown(int32(rl.KeyOne+i))
+		for i, n := range g.skillBar() {
+			if n >= 1 && n <= len(w.Skills) {
+				pressed[n-1], down[n-1] = rl.IsKeyPressed(int32(rl.KeyOne+i)), rl.IsKeyDown(int32(rl.KeyOne+i))
+			}
 		}
 		fire = g.skillKeys(pressed, down, float64(dt))
 	}

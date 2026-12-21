@@ -57,6 +57,7 @@ func messages() []any {
 		proto.Bar{Seq: 0, Slots: proto.DefaultBar()},
 		proto.PickPerk{Family: progress.Bow, At: 3, Choice: 2},
 		proto.PickMastery{Family: progress.EmberCenser, Choice: 1},
+		proto.PickLoadout{Family: progress.Bow, Slots: [progress.BarSlots]uint8{8, 1, 0, 4}},
 		proto.Progress{Character: grown(), XP: 25, Family: progress.FireStaff, For: proto.XPChest, At: [3]float64{12.5, 70, -3.25}},
 		proto.Progress{Character: progress.New()},
 		proto.SetWeapon{Family: progress.FireStaff},

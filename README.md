@@ -100,7 +100,7 @@ and your hexagon, and cross ponds on plank bridges.
 | Right mouse button | Place blocks, at once on the press. Hold to keep placing, 5 times a second. In fighting mode: cancel the skill that is aimed | Place blocks |
 | Hold C | Chip: while C is held, the left mouse button knocks pieces off instead of breaking whole blocks | The same |
 | Middle mouse button | Pick the block you aim at: a building block or one of your own blocks. If it is on your bar, its slot is chosen; if not, it goes in the chosen slot | The same |
-| 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks or a blueprint. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it | Pick a slot of the build bar |
+| 1 to 8, or the mouse wheel | Pick a slot of the build bar: a block, one of My Blocks or a blueprint. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it | Pick a slot of the build bar |
 | Click a slot of the build bar | Hold Left Alt and click: pick that slot, or open the Build Library with its Library cell (in build mode) | The same |
 | R, T | Make the brush bigger (R) or smaller (T): 1/8, 1/4, 1/2, 1, 2, 3, 4, 6 or 8 blocks | The same |
 | X | Open or close the Build Library, to choose what is on your build bar. The **Library** button at the right end of the bar does the same | The same |
@@ -110,7 +110,7 @@ and your hexagon, and cross ponds on plank bridges.
 | P | Open or close **Character**: your Keeper Level, your stats, the gear you wear, the weapon in your hand and its perks | The same |
 | U | Open or close **Weapons**: your four weapons, their levels and skills; **Hold it** changes the weapon in your hand | The same |
 | I | Open or close **Inventory**: the gear you found, with Wear it or Hold it on each piece, your crafting materials, and Visit Hearth | The same |
-| K | Open or close **Talents & Abilities**: your Weapon Levels, perks and masteries. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide | The same |
+| K | Open or close **Talents & Abilities**: your Weapon Levels, skills, perks and masteries; **Put on bar** chooses which four skills are on the fighting bar. P, U, I and K change from one to another; Esc closes them. The buttons beside the action bar open them too, and the Guide | The same |
 | Hold Left Alt | Free the mouse. Let go to capture it again | The same |
 | F3 | Show or hide the debug text: the keys, the frame rate, the gear set and whose land you are on. Hidden at the start | The same |
 | F11, or Alt+Enter | Full screen, and back. The window can also be resized and maximised; the HUD grows with it | The same |
@@ -146,7 +146,7 @@ nothing in the world is aimed at. Let go of Alt to capture it again.
 | Left Shift | Dodge roll |
 | Left mouse button | Build mode: break the blocks at the reticule; hold to keep breaking. Fighting mode: swing at once on the press, toward the reticule, or use the skill that is aimed |
 | Right mouse button | Build mode: place blocks against the blocks at the reticule; hold to keep placing. Fighting mode: cancel the skill that is aimed |
-| 1 to 8, or the mouse wheel | Pick a slot of the build bar. In fighting mode, 1 aims the shield slam; hold 1 and let go to use it |
+| 1 to 8, or the mouse wheel | Pick a slot of the build bar. In fighting mode, 1 to 4 aim the skills on the fighting bar (the shield slam is on 1 at first); hold the key and let go to use it |
 | Click a slot of the build bar | With the mouse free (hold Left Alt): pick that slot. The click breaks and places nothing |
 | Click a skill on the fighting bar | With the mouse free (hold Left Alt): aim that skill, as its number key does. The click does not swing |
 | R, T | Make the brush bigger (R) or smaller (T) |

@@ -18,11 +18,16 @@ import (
 
 // Skill is one thing a weapon can do.
 type Skill struct {
-	Name string
-	Note string       // one line for a tooltip: what it does
-	Act  *pose.Action // how the body does it, and what it reaches
-	Wait float64      // seconds after a use before the next; 0 for none
-	Harm int          // the health it takes from what it hits
+	// ID and Level are a skill's (#371), not a basic attack's: its
+	// snake-case id, and the weapon level that unlocks it (1 for the
+	// signature skill).
+	ID    string
+	Level int
+	Name  string
+	Note  string       // one line for a tooltip: what it does
+	Act   *pose.Action // how the body does it, and what it reaches
+	Wait  float64      // seconds after a use before the next; 0 for none
+	Harm  int          // the health it takes from what it hits
 	// Shot is set for a skill that throws an arrow or a bolt, and Spot
 	// for one placed at the reticule (#321). Such a skill's Act gives its
 	// timing only: it hits nothing where the body stands.
@@ -106,18 +111,15 @@ func (w *Weapon) Pick(n int) *Skill {
 // Reach gives how far a skill of this weapon reaches, in blocks.
 func (w *Weapon) Reach(s *Skill) float64 { return s.Act.ReachWith(w.Length) }
 
-// SwordAndShield is the first weapon. It has one skill so far.
+// SwordAndShield is the first weapon. Its basic attack, combo and
+// finisher are here; its name, family tag, length (the arming sword: a
+// test in the figure package holds the two together) and skills are read
+// from weapons.json as the program starts (#371, families.go).
 var SwordAndShield = &Weapon{
-	Name:     "Sword & Shield",
-	Family:   "Melee",
 	Kind:     progress.SwordShield,
-	Length:   1.5, // the arming sword: a test in the figure package holds the two together
 	Basic:    Skill{Name: "Swing", Note: "Swing your sword. Three swings make a combo!", Act: pose.Slash, Harm: 10},
 	Back:     Skill{Name: "Swing", Note: "A sweep of the sword back up, after a swing.", Act: pose.Slash, Harm: 10},
 	Finisher: "Shield finisher",
-	Skills: []Skill{
-		{Name: "Shield Slam", Note: "Slam your shield and bash enemies in front of you!", Act: pose.Slam, Wait: 6, Harm: 25},
-	},
 }
 
 // Tall is how far above or below the striker's feet a blow still lands,

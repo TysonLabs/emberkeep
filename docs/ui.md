@@ -460,16 +460,20 @@ December 2026 (design answer on #162): each mock-up size is divided by
 0.85, so the game matches the mock-ups' look. The boxes did not change.
 
 - **Slots:** one row centred on the screen, with no panel behind it:
-  Swing (`LMB`), then the weapon's skills (Shield Slam, `1`), then Dodge
-  (`Shift`). Slots a weapon does not have are not drawn. With the sword
-  and shield the slots are at x 536, 608 and 680, y 616, 64 by 64, 8
-  apart. More skills add slots to the row, and the groups at the sides
-  move out with it.
+  Swing (`LMB`), then the four skill slots of the keeper's loadout (keys
+  `1` to `4`, #371, see [Weapon skills](skills.md)), then Dodge
+  (`Shift`). Empty slots are not drawn: a skill not unlocked is not on
+  the bar. With only the signature skill the slots are at x 536, 608
+  and 680, y 616, 64 by 64, 8 apart; with all four skills, six slots at
+  x 428, 500, 572, 644, 716 and 788. The groups at the sides move out
+  with the row. A key is its slot's, whichever skill the keeper put
+  there.
 - **Each weapon's slots** (#321): the basic attack and the signature
   skill are the weapon's own: Swing and Shield Slam, Arrow and Rain of
   Arrows, Fire Bolt and Burning Ground, Ember Wave and Ring of Embers.
   Each of the eight has its own 48×48 icon (`cmd/emberkeep/art`,
-  `iconArt` in `icons.go`, #341).
+  `iconArt` in `icons.go`, #341). The new skills of #371 (Piercing
+  Arrow so far) show their key and name until design draws their icons.
   Only the Sword & Shield's have pictures yet; the others show their key
   and name until design draws them. Each slot has a tooltip of one line
   from the copy (the skill's note in its data; "Roll out of the way!" on
@@ -1525,16 +1529,20 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   [weapon icon] "Bow Level 3!" for a weapon, with what the level gives on
   a second line in cream (#338): "Pick a perk! Press K" when the level
   opens a perk, "Pick your mastery! Press K" at the mastery level, and
-  "New skill: Coming soon!" at the skill levels (2, 4, 6, 8). Since #367
+  "New skill: Piercing Arrow!" at a skill level (2, 4, 6, 8) whose skill
+  went on the fighting bar, "New skill: Meteor! Press K to put it on
+  your bar" when the bar was full, and "New skill: Coming soon!" for a
+  skill not built yet (#371). Since #367
   every level's second line starts with what it gives: "+8 Health · +1%
   Damage" for the keeper, "+6% Damage · Pick a perk! Press K" for a
   weapon (the numbers are progress.json's `level_power`). The weapon icons are the menu's: sword, target (Bow), flame
   (Fire Staff), friends (Ember Censer). With Reduced motion they do not
   fade or rise.
 - **Talents & Abilities** (K, #337; formerly Skills & Perks, a pane of
-  Progress): "Change perks any time outside a fight" at the right of the
-  header, or why not, as Weapons says it ("Not inside a dungeon!", "Not
-  while fighting!"), with Pick and Swap dimmed. A keeper changes a
+  Progress): "Change perks and your bar any time outside a fight" at the
+  right of the header, or why not, as Weapons says it ("Not inside a
+  dungeon!", "Not while fighting!"), with Pick, Swap and "Put on bar"
+  dimmed. A keeper changes a
   chosen perk to the other choice at its level, and picks the mastery
   again, where weapons change (see "In a fight" below and
   docs/design.md); the server checks it too. At the left, YOUR WEAPONS ("Pick one to see"): a card for each
@@ -1542,9 +1550,16 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   a gold "Pick one!" pill while a perk or the mastery waits; a click
   shows that weapon at the right (the one in hand at first). ABILITIES
   ("Bow · Weapon Level 6"; "New skills at Levels 2, 4, 6 and 8" at the
-  right, #338): its two skills, each its picture, name, key and line,
-  then the skills still to come as dashed tiles with a padlock, "Lv 2
-  Skill" and "Coming soon!" (as many as fit, four tiles in all). PERKS ("Pick one at each perk level"; "1 perk ready to
+  right, #338): five tiles, 120 tall, across the section (#371): the
+  signature skill and the skills of levels 2, 4, 6 and 8. An unlocked
+  tile has its picture (none yet for the new skills), "Lv n", its name,
+  its line (whole in the tooltip) and at its foot "On bar: 3" in gold,
+  or a "Put on bar" button; a click on it shows four small slot buttons
+  1 to 4 in its place, and a click on one puts the skill in that slot,
+  in place of what was there (PickLoadout). A locked skill is a dashed
+  tile with a padlock, its name and line dim, and "Reach Level 6". A
+  skill level whose skill is not built yet stays a dashed tile with a
+  padlock, "Lv 2 Skill" and "Coming soon!". PERKS ("Pick one at each perk level"; "1 perk ready to
   pick!" in gold while one waits): a row for each perk level, its "Level
   n" chip (gold while a pick waits there) and its two choices, each its
   name and "— line". The picked one has a gold edge, a star and a
@@ -2574,7 +2589,7 @@ Not chosen: see "Open decisions".
 | Build Library | X in build mode, or the bar's Library button, opens it; X, Esc, the button or a click outside it and the bar closes it. A kit Panel as wide as the bar, 12 above it, holding: "BUILD LIBRARY" (Heading, Display, Gold) and `[X] close` on the first line; three Quiet tabs, Blocks, My Blocks and Blueprints (132 by 36, the shown one marked), and "Reset bar" (Quiet, disabled while the bar is the default) at the right; a grid of 8 slots a row (the bar's slot size), up to 3 rows (2 in a small window), turned a row at a time by the wheel; then a line: "Drag onto the bar, click then a slot, or point and press 1-8", or "Click a slot 1-8" in Cream while an item is clicked (marked gold). My Blocks ends with "+ Paint new block" (the painter on the first unpainted slot), Blueprints with "+ Open Workshop" (not in the workshop); an empty tab says so. An item goes on a slot by drag and drop, by a click on it and then on a slot, or by pointing at it and pressing 1 to 8; that slot is then chosen. While it is open the body stays, the mouse is free, and the toolbar and prompts are not drawn. A tab for creatures (#247) goes after Blueprints. `-workshop -demo -menu library` and `-menu librarymine` take its pictures | `cmd/emberkeep/library.go` |
 | Put on bar | After a save from the workshop's toolbar, for 15 s, a PlainPanel where a line said goes (above the prompt over the bar): "Saved NAME." and a Primary "Put on bar" button, clicked with the mouse free; it replaces the line said while it shows. The Guide's blueprint panel has a fourth button in its row, and the My Blocks page one under "Paint it": "Put on bar", or "On your bar" (disabled) when the item is on it. The item goes where it is, else in the first empty slot, else in the chosen slot, and that slot is chosen. The middle mouse button picks the block aimed at: a building block or the player's own, chosen on the bar where it is, else put in the chosen slot; another block says "Only the building blocks and your own blocks can be picked". `-workshop -demo -menu offer` takes its picture | `cmd/emberkeep/pick.go` |
 | Build preview | The reticule in every view in build mode, the frame of a break, the ghost of a place, and what would be refused in danger orange. See "Build mode aim and preview" | `cmd/emberkeep/preview.go` |
-| Fighting bar | Action bar v2: Swing, Shield Slam and Dodge slots with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
+| Fighting bar | Action bar v2: Swing, the four skill slots of the keeper's loadout (#371) and Dodge with key caps and names, the aimed skill marked, the wait as a sweep with the seconds, the mode pill (Fighting mode or Aiming, the B key dim away from the player's own land), and a line that tells the player why something was refused. See "Action bar" | `cmd/emberkeep/fightbar.go`, `cmd/internal/ui/action.go` |
 | Game menu | Esc: Resume, Settings and Save and Exit, with a question before leaving; Leave sparring in a Sparring run and Leave the dungeon in a dungeon (#337: system options only). See "Game menu" | `cmd/emberkeep/menu.go` |
 | Codex | The categories, entries as tiles, found and locked pages, search, links. See "Codex" | `cmd/emberkeep/codexpane.go`, `codexdraw.go` |
 | Workshop toolbar | In the workshop, with no menu open: two rows of Quiet buttons centred 16 from the top of the screen, barGap apart. First row: Undo, Redo, Save, Save as new, Load, Mirror X, Mirror Z, Clear room. Second row: Select box (Primary while choosing), Fill, Replace, Copy, Paste, Hide layer, Show layer; Fill, Replace and Copy are disabled with no box chosen, Paste with no copy, Hide layer at one layer, Show layer with all shown. Clicks are routed by the game (the HUD only shows during play) and need the mouse free (hold Left Alt). Under the rows a line on a PlainPanel (Body) says "Hold Left Alt to use the toolbar" while the mouse turns the view; with it free, what to click while choosing a box, or "Showing layers 1 to N". Save over a filled blueprint, Load over a build and Clear room ask first: the button turns Destructive and reads "Replace N?", "Replace build?" or "Clear it all?"; another button forgets the question. The chosen box is outlined in light blue (110,200,255), just outside its blocks. `-workshop -demo -menu toolbar` and `-menu box` take its pictures | `cmd/emberkeep/toolbar.go`, `cmd/emberkeep/boxtools.go` |
@@ -2681,7 +2696,7 @@ request, or a small stack. "Needs" is what must be merged first.
 | G4 | **Inventory** | U0, and items in the game (roadmap 7, foundation E) | **Built in part:** the Inventory menu's Backpack holds weapons, armour, charms and materials, with one-click Wear and Hold (#323, #337); a general inventory waits |
 | G5 | **Character pane** | G4, and armour as items (foundation F) | **Built in part:** the Character menu has the seven slots around a plain figure, the keeper's stats and the weapons (#323, #337); armour is not drawn on the body |
 | G7 | **Skills menu** | U0, weapons with skills and levels (roadmap 10), decision 4 | **Built:** Talents & Abilities for all four weapon families (#322, #337) |
-| G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | **Built in part:** the basic attack, each family's first skill, Dodge and their waits are shown; later skills are not built |
+| G8 | **The fighting bar:** the weapon's skills, cooldowns and costs | G1b, combat (roadmap 6 and 10), decision 3 | **Built in part:** the basic attack, the four skill slots of the loadout (#371), Dodge and their waits are shown; the new skills are built in parts S1 to S4 of [Weapon skills](skills.md) |
 | A1 | **Gamepad** through every panel | U0, decision 12 | No |
 | A2 | **UI sounds** | Sound (foundation I) | No |
 

@@ -107,7 +107,7 @@ func levelUps(old, now progress.Character, t *progress.Tuning) []levelUp {
 			case after.PerksDue(t, f) > before.PerksDue(t, f):
 				more += " · Pick a perk! Press K"
 			case isSkillLevel(t, level):
-				more += " · New skill: Coming soon!"
+				more += " · " + newSkill(combat.Of(f), after, f)
 			}
 			out = append(out, levelUp{words: fmt.Sprintf("%s Level %d!", combat.Of(f).Name, level), more: more, family: f})
 			before = after
@@ -116,8 +116,25 @@ func levelUps(old, now progress.Character, t *progress.Tuning) []levelUp {
 	return out
 }
 
-// isSkillLevel says whether a weapon level brings a new skill. Season 1
-// has none yet: they are "Coming soon!" (#338).
+// newSkill gives a level-up's words for the skill a weapon level brings
+// (#371): "New skill: Fire Ring!" when it went on the fighting bar by
+// itself, with "Press K to put it on your bar" when the bar was full, and
+// "Coming soon!" for a skill level whose skill is not built yet.
+func newSkill(w *combat.Weapon, after progress.Character, f progress.Family) string {
+	level := after.Weapons[f].Level
+	for n := 1; n <= len(w.Skills); n++ {
+		if w.Skills[n-1].Level != level {
+			continue
+		}
+		if w.OnBar(n, level, after.Loadout[f]) {
+			return fmt.Sprintf("New skill: %s!", w.Skills[n-1].Name)
+		}
+		return fmt.Sprintf("New skill: %s! Press K to put it on your bar", w.Skills[n-1].Name)
+	}
+	return "New skill: Coming soon!"
+}
+
+// isSkillLevel says whether a weapon level brings a new skill (#338).
 func isSkillLevel(t *progress.Tuning, level int) bool {
 	for _, l := range t.SkillLevels {
 		if l == level {
@@ -300,6 +317,9 @@ func (s *scene) drawLevelBar(r ui.Rect, label string, level, xp int, curve [prog
 type skillsView struct {
 	family progress.Family
 	chosen bool // a weapon was chosen in the pane; else the one in hand shows
+	// putting is the skill (its place) whose "Put on bar" was clicked:
+	// its tile shows the four slot buttons (#371). 0 for none.
+	putting int
 }
 
 // perkButton gives a perk card's button: its words and whether it works.
@@ -333,7 +353,7 @@ func (s *scene) drawTalents(g *game) {
 	// a dungeon (docs/design.md); the server checks it too.
 	why := g.weaponWhy()
 	room, closed := s.rpgFrame("TALENTS & ABILITIES", "", "K / ESC Close  ·  Pick perks at Levels 3, 5, 7, 9, and 10", func(x, y float32) {
-		words, ink := "Change perks any time outside a fight", ui.TextDim
+		words, ink := "Change perks and your bar any time outside a fight", ui.TextDim
 		if why != "" {
 			words, ink = why, ui.Text
 		}
@@ -388,21 +408,9 @@ func (s *scene) drawTalents(g *game) {
 	x := room.X + lw + rpgGap
 	wide := room.X + room.W - x
 	// The skills.
-	ab := ui.Rect{X: x, Y: room.Y, W: wide, H: rpgSecHead + 64 + rpgSecPad}
+	ab := ui.Rect{X: x, Y: room.Y, W: wide, H: rpgSecHead + abilitiesTall + rpgSecPad}
 	in := s.section(ab, "ABILITIES", fmt.Sprintf("%s · Weapon Level %d", combat.Of(f).Name, w.Level), skillsGive)
-	tw := min(220, (in.W-3*12)/4)
-	j := 0
-	for _, a := range skillsOf(f) {
-		s.abilityTile(ui.Rect{X: in.X + float32(j)*(tw+12), Y: in.Y, W: tw, H: 64}, a.sk, a.key, true)
-		j++
-	}
-	// The skills still to come, dashed (#338): as many as fit.
-	for level := 2; level < progress.MaxLevel && j < 4; level++ {
-		if isSkillLevel(t, level) {
-			comingSkill(k, ui.Rect{X: in.X + float32(j)*(tw+12), Y: in.Y, W: tw, H: 64}, level)
-			j++
-		}
-	}
+	s.drawAbilities(g, ui.Rect{X: in.X, Y: in.Y, W: in.W, H: abilitiesTall}, f, why) // #371
 	// The perks.
 	pr := ui.Rect{X: x, Y: ab.Y + ab.H + 12, W: wide}
 	pr.H = room.Y + room.H - pr.Y

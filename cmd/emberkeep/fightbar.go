@@ -9,14 +9,15 @@ import (
 
 	"github.com/TysonLabs/emberkeep/cmd/internal/ui"
 	"github.com/TysonLabs/emberkeep/internal/combat"
+	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
 
 // The fighting bar is the action bar of fighting mode (action bar v2,
 // 16 December 2026): a row of slots centred at the bottom, with no panel
-// behind it. The basic attack comes first, then the weapon's skills, then
-// the dodge. Slots a weapon does not have are not drawn. See "Action bar"
-// and "HUD" in docs/ui.md.
+// behind it. The basic attack comes first, then the four skill slots of
+// the keeper's loadout (keys 1 to 4, #371), then the dodge. Empty slots
+// are not drawn. See "Action bar" and "HUD" in docs/ui.md.
 
 // slotKind is what a slot of the fighting bar holds.
 type slotKind int
@@ -29,26 +30,47 @@ const (
 
 // fightSlot is one slot of the fighting bar.
 type fightSlot struct {
-	kind      slotKind
-	skill     int // for a skill: its place from 1
+	kind  slotKind
+	skill int // for a skill: its place in the weapon, from 1
+	// bar is a skill's slot of the bar, from 0: its key is 1 more.
+	bar       int
 	key, name string
 }
 
-// fightRow gives the slots of the fighting bar for a weapon in hand. With
-// no weapon only the dodge is left.
-func fightRow(w *combat.Weapon) []fightSlot {
+// fightRow gives the slots of the fighting bar for a weapon in hand and
+// its bar (combat.Weapon.Bar: the place of the skill in each slot, 0 for
+// none). With no weapon only the dodge is left.
+func fightRow(w *combat.Weapon, bar [progress.BarSlots]int) []fightSlot {
 	var row []fightSlot
 	if w != nil {
 		row = append(row, fightSlot{kind: basicSlot, key: "LMB", name: w.Basic.Name})
-		for i, sk := range w.Skills {
-			row = append(row, fightSlot{kind: skillSlot, skill: i + 1, key: fmt.Sprint(i + 1), name: sk.Name})
+		for i, n := range bar {
+			if sk := w.Pick(n); n >= 1 && sk != nil {
+				row = append(row, fightSlot{kind: skillSlot, skill: n, bar: i, key: fmt.Sprint(i + 1), name: sk.Name})
+			}
 		}
 	}
 	return append(row, fightSlot{kind: dodgeSlot, key: "Shift", name: "Dodge"})
 }
 
+// skillBar gives the skills on the fighting bar of the weapon in hand, by slot:
+// from the keeper's loadout and weapon level, as the server has them
+// (#371). Before the server has told the progress, the level is 1: the
+// signature skill is on the bar.
+func (g *game) skillBar() [progress.BarSlots]int {
+	w := g.fight.Weapon()
+	if w == nil {
+		return [progress.BarSlots]int{}
+	}
+	c := g.progress.Character
+	return w.Bar(max(1, c.Weapons[w.Kind].Level), c.Loadout[w.Kind])
+}
+
+// row gives the slots of the fighting bar now.
+func (g *game) row() []fightSlot { return fightRow(g.fight.Weapon(), g.skillBar()) }
+
 // fightSlots gives how many slots the fighting bar has now.
-func (g *game) fightSlots() int { return len(fightRow(g.fight.Weapon())) }
+func (g *game) fightSlots() int { return len(g.row()) }
 
 // held says whether slot i of the row is held down: by its key, or by the
 // pointer's button pressed on it. keyDown reads a key.
@@ -58,7 +80,7 @@ func (sl fightSlot) held(i, onSlot int, left bool, keyDown func(int32) bool) boo
 	}
 	switch sl.kind {
 	case skillSlot:
-		return keyDown(int32(rl.KeyOne) + int32(sl.skill-1))
+		return keyDown(int32(rl.KeyOne) + int32(sl.bar))
 	case dodgeSlot:
 		return keyDown(rl.KeyLeftShift) // the roll is on the left Shift only
 	}
@@ -110,7 +132,7 @@ func dodgeAction(sl fightSlot, wait float64, still bool) (ui.Action, color.RGBA)
 // gives the boxes of the slots, so that the HUD round it can be placed.
 func (s *scene) drawFightBar(g *game) []ui.Rect {
 	k := s.hud
-	row := fightRow(g.fight.Weapon())
+	row := g.row()
 	boxes := ui.FightRow(len(row), k.W(), k.H())
 	still := g.settings.ReducedMotion
 	if g.spar == nil && g.at.realm != proto.Dungeon {

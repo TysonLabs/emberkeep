@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"math"
 	"testing"
 
@@ -151,5 +152,71 @@ func TestCharacterPictureUsesTheSampleWeaponInHand(t *testing.T) {
 	showMenu(g, "character")
 	if g.progress.Character.Hand != progress.Bow || g.inHand() != progress.Bow {
 		t.Fatalf("sample hand %v, displayed weapon %v", g.progress.Character.Hand, g.inHand())
+	}
+}
+
+// A skill level's banner names the skill it brings (#371), and says to
+// press K when the fighting bar was full.
+func TestASkillLevelNamesItsSkill(t *testing.T) {
+	tu := progress.Built()
+	was := progress.New()
+	was.Weapons[progress.Bow].Level = 5
+	was.Weapons[progress.Bow].Perks = [progress.Perks]uint8{1, 1, 1, 1}
+	now := was
+	now.Weapons[progress.Bow].Level = 6
+	if b := levelUps(was, now, tu); len(b) != 1 || bannerSays(b[0]) != "Bow Level 6! New skill: Piercing Arrow!" {
+		t.Errorf("banners %+v", b)
+	}
+	// A bow of five skills: the fifth, at level 8, finds the bar full.
+	bow := *combat.Of(progress.Bow)
+	bow.Skills = nil
+	for i, l := range []int{1, 2, 4, 6, 8} {
+		sk := combat.Of(progress.Bow).Skills[0]
+		sk.Level, sk.Name = l, fmt.Sprintf("Skill %d", i+1)
+		bow.Skills = append(bow.Skills, sk)
+	}
+	now.Weapons[progress.Bow].Level = 8
+	if got := newSkill(&bow, now, progress.Bow); got != "New skill: Skill 5! Press K to put it on your bar" {
+		t.Errorf("at level 8: %q", got)
+	}
+	now.Weapons[progress.Bow].Level = 6
+	if got := newSkill(&bow, now, progress.Bow); got != "New skill: Skill 4!" {
+		t.Errorf("at level 6: %q", got)
+	}
+}
+
+// ABILITIES has a tile for the signature skill and each skill level
+// (#371): a skill not built yet is coming, a locked one waits for its
+// level, and an unlocked one shows its slot. Putting one on the bar
+// takes the place of what was in that slot.
+func TestTheAbilitiesTilesFollowTheLevelAndTheBar(t *testing.T) {
+	tu := progress.Built()
+	bow := combat.Of(progress.Bow)
+	tiles := abilityTiles(bow, tu, 5, [progress.BarSlots]uint8{})
+	if len(tiles) != 5 {
+		t.Fatalf("tiles %+v", tiles)
+	}
+	if a := tiles[0]; a.sk == nil || a.sk.ID != "rain_of_arrows" || !a.open || a.slot != 1 {
+		t.Errorf("the signature: %+v", a)
+	}
+	if a := tiles[3]; a.level != 6 || a.sk == nil || a.sk.ID != "piercing_arrow" || a.open || a.slot != 0 {
+		t.Errorf("piercing arrow at level 5: %+v", a)
+	}
+	if a := tiles[1]; a.level != 2 || a.sk != nil {
+		t.Errorf("the level-2 skill is built: %+v", a)
+	}
+	tiles = abilityTiles(bow, tu, 6, [progress.BarSlots]uint8{6})
+	if a := tiles[3]; !a.open || a.slot != 1 || tiles[0].slot != 2 {
+		t.Errorf("piercing arrow in slot 1: %+v, rain %+v", a, tiles[0])
+	}
+	// The default bar at level 6 is Rain of Arrows, Piercing Arrow.
+	if got := putOnBar(bow, 6, [progress.BarSlots]uint8{}, 2, 1); got != [progress.BarSlots]uint8{6, 1, 0, 0} {
+		t.Errorf("piercing arrow into slot 1: %v", got)
+	}
+	if got := putOnBar(bow, 6, [progress.BarSlots]uint8{}, 2, 3); got != [progress.BarSlots]uint8{1, 0, 6, 0} {
+		t.Errorf("piercing arrow into slot 3: %v", got)
+	}
+	if err := bow.CheckLoadout(6, putOnBar(bow, 6, [progress.BarSlots]uint8{}, 1, 2)); err != nil {
+		t.Errorf("a put the server refuses: %v", err)
 	}
 }

@@ -12,8 +12,11 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/progress"
 )
 
+// signatureBar is a bar at weapon level 1: the signature skill in slot 1.
+var signatureBar = [progress.BarSlots]int{1}
+
 func TestTheFightingBarHoldsTheSwingTheSkillsAndTheDodge(t *testing.T) {
-	row := fightRow(combat.SwordAndShield)
+	row := fightRow(combat.SwordAndShield, signatureBar)
 	want := []fightSlot{
 		{kind: basicSlot, key: "LMB", name: "Swing"},
 		{kind: skillSlot, skill: 1, key: "1", name: "Shield Slam"},
@@ -28,7 +31,7 @@ func TestTheFightingBarHoldsTheSwingTheSkillsAndTheDodge(t *testing.T) {
 		}
 	}
 	// With no weapon only the dodge is left: no empty slots are drawn.
-	if row := fightRow(nil); len(row) != 1 || row[0].kind != dodgeSlot {
+	if row := fightRow(nil, signatureBar); len(row) != 1 || row[0].kind != dodgeSlot {
 		t.Errorf("with no weapon the bar is %+v", row)
 	}
 	g := &game{}
@@ -39,7 +42,7 @@ func TestTheFightingBarHoldsTheSwingTheSkillsAndTheDodge(t *testing.T) {
 }
 
 func TestASlotIsHeldByItsKeyOrThePointer(t *testing.T) {
-	row := fightRow(combat.SwordAndShield)
+	row := fightRow(combat.SwordAndShield, signatureBar)
 	down := map[int32]bool{}
 	keyDown := func(k int32) bool { return down[k] }
 	for i, sl := range row {
@@ -69,7 +72,7 @@ func TestASlotIsHeldByItsKeyOrThePointer(t *testing.T) {
 func TestTheShieldSlamsSlotShowsItsAimAndItsWait(t *testing.T) {
 	g := &game{}
 	g.fight.Hold(combat.SwordAndShield)
-	sl := fightRow(g.fight.Weapon())[1]
+	sl := g.row()[1]
 	if a := g.skillAction(sl, false); a.Aimed || a.Wait != 0 || a.Seconds != 0 || a.Key != "1" || a.Name != "Shield Slam" {
 		t.Errorf("ready: %+v", a)
 	}
@@ -107,7 +110,7 @@ func TestTheShieldSlamsSlotShowsItsAimAndItsWait(t *testing.T) {
 }
 
 func TestTheDodgesSlotFollowsReducedMotion(t *testing.T) {
-	sl := fightRow(nil)[0]
+	sl := fightRow(nil, signatureBar)[0]
 	if a, ink := dodgeAction(sl, 0, false); !a.Ready || a.Wait != 0 || ink != ui.Gold || a.Key != "Shift" {
 		t.Errorf("ready: %+v %v", a, ink)
 	}
@@ -128,7 +131,9 @@ func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
 	// #342 and #343); the Dodge keeps its drawn roll mark.
 	var row []fightSlot
 	for f := progress.Family(0); f < progress.Families; f++ {
-		row = append(row, fightRow(combat.Of(f))...)
+		// The new skills of #371 show their key and name until design
+		// draws their icons (docs/skills.md, S5): the bar at level 1.
+		row = append(row, fightRow(combat.Of(f), signatureBar)...)
 	}
 	for _, sl := range row {
 		art, ok := iconArt[sl.name]
@@ -167,5 +172,41 @@ func TestTheSlotIconsAreDrawnInWholeSteps(t *testing.T) {
 	}
 	if (icons{}).skill("Shield Slam") != nil || (icons{}).skill("Swing") != nil {
 		t.Error("an icon was given before the pictures were loaded")
+	}
+}
+
+// The fighting bar shows the keeper's loadout (#371): keys 1 to 4 are its
+// slots, whatever the place of the skill in each, and a skill not unlocked
+// is not on it.
+func TestTheFightingBarFollowsTheLoadout(t *testing.T) {
+	g := &game{}
+	bow := combat.Of(progress.Bow)
+	g.fight.Hold(bow)
+	c := &g.progress.Character
+	c.Weapons[progress.Bow].Level = 5
+	if row := g.row(); len(row) != 3 || row[1].name != "Rain of Arrows" {
+		t.Fatalf("at level 5 the bar is %+v", row)
+	}
+	c.Weapons[progress.Bow].Level = 6
+	c.Loadout[progress.Bow] = [progress.BarSlots]uint8{0, 0, 6, 0}
+	row := g.row()
+	if len(row) != 4 || row[1].name != "Rain of Arrows" || row[1].key != "1" || row[2].name != "Piercing Arrow" || row[2].key != "3" || row[2].skill != 2 {
+		t.Fatalf("the bar is %+v", row)
+	}
+	// Key 3 holds Piercing Arrow's slot.
+	down := map[int32]bool{int32(rl.KeyThree): true}
+	if !row[2].held(2, 0, false, func(k int32) bool { return down[k] }) || row[1].held(1, 0, false, func(k int32) bool { return down[k] }) {
+		t.Error("key 3 does not hold the third slot alone")
+	}
+	// A skill off the bar is not aimed.
+	c.Weapons[progress.Bow].Level = 5
+	g.tryAim(2)
+	if _, aimed := g.fight.Aimed(); aimed != 0 {
+		t.Error("a locked skill was aimed")
+	}
+	c.Weapons[progress.Bow].Level = 6
+	g.tryAim(2)
+	if _, aimed := g.fight.Aimed(); aimed != 2 {
+		t.Error("Piercing Arrow was not aimed")
 	}
 }

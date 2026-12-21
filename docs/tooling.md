@@ -52,7 +52,7 @@ animation/slash.json: no $schema_version: this game reads version 1
 | `codex/*.json` | 1 | `internal/codex` | [The Codex](codex.md) |
 | `challenges/*.json` | 1 | `internal/challenges` | "Challenges" in [ui.md](ui.md) |
 | `progress/progress.json` | 1 | `internal/progress` (`tuning.go`) | "Season 1 progress" in [Architecture](architecture.md) |
-| `weapons/weapons.json` | 1 | `internal/combat` (`families.go`) | "Weapon families" in [Architecture](architecture.md) |
+| `weapons/weapons.json` | 2 | `internal/combat` (`families.go`); its skill levels are checked against `progress/progress.json` (the folder's, else the built-in one) | "Weapon families" in [Architecture](architecture.md) |
 | `gear/gear.json` | 1 | `internal/gear` (`tuning.go`) | "Season 1 gear" in [Architecture](architecture.md) |
 | `dungeons/spring.json` | 1 | `internal/dungeon` (`dungeon.go`) | "Dungeon runs" and "The Elemental's Garden" in [Architecture](architecture.md) |
 | `wildlife/wildlife.json` | 1 | `internal/wildlife` (`tuning.go`) | "Wildlife" in [Architecture](architecture.md) |
@@ -91,6 +91,7 @@ A change that only adds an optional field keeps the version.
 | `effects/vfx.json` | 1 → 2 | The caps of each effects quality moved to `emitters.json` | #204, part 1 (c089270) |
 | `effects/impact.json` | 2 → 3 | The `cracks` section went: the ground really carves (`carve.json`) | #203 (4964b21) |
 | `effects/vfx.json` | 2 → 3 | `crack_depth` went; its `lift_blocks` is now `decals.lift_blocks` | #203 (4964b21) |
+| `weapons/weapons.json` | 1 → 2 | The Sword & Shield is the first weapon (no `basic`); each weapon's `skill` became `skills`, a list, the signature first, each with an `id` and a `level` | #371 |
 
 Some changes added required fields and kept version 1, so a version 1
 file from before them lacks the fields too:
@@ -146,6 +147,16 @@ To bring a `vfx.json` from version 1 to 3:
 
 A version 2 file starts at step 2 of each list. A version 2
 `impact.json` already has the fields of step 3.
+
+To bring a `weapons.json` from version 1 to 2:
+
+1. Add the Sword & Shield first, with no `basic`: copy it from
+   `data/weapons/weapons.json`.
+2. In each other weapon, rename `skill` to `skills` and put its object in
+   a list.
+3. Give that skill `"id"` (`rain_of_arrows`, `burning_ground`,
+   `ring_of_embers`) and `"level": 1`.
+4. Set `"$schema_version": 2`.
 
 ## What a tool may import
 

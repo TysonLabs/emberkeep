@@ -74,6 +74,18 @@ and grinding feels worth it, with your keeper level and weapon.
   +100 XP more ("First clear today!"). Clear it again: no bonus until the
   next day (the server computer's day).
 
+Weapon skills, part S1 (#371, #381). Report whether the bar and the
+Talents & Abilities tiles are easy to understand.
+
+- **The skill bar.** The fighting bar has four skill slots, keys 1 to 4.
+  At weapon level 1 only the signature skill is on it.
+- **Piercing Arrow.** Get the Bow to level 6: the level-up says "New
+  skill: Piercing Arrow!", and it is on key 2. Press 2, then click: a cast
+  bar fills, and the arrow flies 32 blocks through every enemy in a line.
+- **Put on bar.** Press K, pick the Bow. Each skill tile says which slot
+  it is on, or "Reach Level 6". Skills of later parts say "Coming soon!".
+  Move a skill with "Put on bar" and a slot button, and check the bar.
+
 ## What to try in 0.8.6
 
 0.8.6 is protocol 13, as 0.8.5: it plays with 0.8.5.

@@ -117,15 +117,26 @@ func validate(dir string) validation {
 		_, errs := challenges.Load(files, "challenges")
 		return errs
 	})
+	// The weapons' skill levels are checked against the folder's
+	// progress.json, or the built-in one when the folder has none (#371).
+	tuning := progress.Built()
 	v.file(read, progress.File, func(path string, b []byte) error {
 		t, err := progress.Read(path, b)
 		if err == nil {
 			err = perkStats(path, t)
 		}
+		if err == nil {
+			tuning = t
+		}
 		return err
 	})
 	v.file(read, combat.WeaponsFile, func(path string, b []byte) error {
-		_, err := combat.ReadWeapons(path, b)
+		w, err := combat.ReadWeapons(path, b)
+		if err == nil {
+			if err = combat.CheckLevels(w, tuning); err != nil {
+				err = fmt.Errorf("%s: %w", path, err)
+			}
+		}
 		return err
 	})
 	v.file(read, gearfile.File, func(path string, b []byte) error {

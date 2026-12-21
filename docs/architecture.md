@@ -1508,7 +1508,7 @@ and the reader is strict (`internal/strictjson`).
 |---|---|---|
 | `keeper_xp_to_next`, `weapon_xp_to_next` | XP from each level to the next: 9 numbers, from 1→2 to 9→10 | 1 to 1000000 |
 | `awards` | XP for a dungeon `enemy`, a `chest`, a `dungeon_clear`, the `boss`, a Sparring creature (`spar_enemy`), the most Sparring gives a keeper in a day (`spar_daily_cap`), and the more each dungeon's first clear of a day gives (`daily_first_clear`, #367 part 4) | 0 to 100000 |
-| `skill_levels` | The 4 weapon levels that bring a new skill; Season 1 shows them as coming soon | 2 to 10 |
+| `skill_levels` | The 4 weapon levels that bring a new skill (#371): every skill in weapons.json after the signature is at one of them (`combat.CheckLevels`, run by `playground -validate` and a test); a level whose skill is not built yet says "Coming soon" | 2 to 10 |
 | `perk_levels` | The 4 weapon levels at which a perk is picked, in order | 2 to 10 |
 | `mastery_level` | The weapon level at which the mastery is picked | 2 to 10 |
 | `level_power` | What each level above 1 gives (#367): `weapon_harm`, the harm a weapon level adds to that family's blows, as a fraction (0.06); `keeper_harm`, the harm a keeper level adds whatever the weapon (0.01); `keeper_health`, the most health a keeper level adds (8). And enemy levels' soft gate (#367 part 2): `below_enemy`, the share of harm less for each keeper level below an enemy's (0.15), and `least_harm`, the least share (0.25) | 0 to 0.25; 0 to 0.1; 0 to 50; 0 to 0.5; 0.05 to 1 |
@@ -1529,11 +1529,30 @@ Fire Staff and the Ember Censer are drafts until design supplies them.
 
 Each keeper holds the starter weapon of one family: the Sword & Shield,
 the Bow, the Fire Staff or the Ember Censer (`combat.Of`, by
-`progress.Character.Hand`). The Sword & Shield is `combat.SwordAndShield`,
-in code and unchanged. The other three are read from
-`data/weapons/weapons.json` (`internal/combat/families.go`). Each has a
-basic attack and one signature skill, and every weapon has the shared
-Dodge roll.
+`progress.Character.Hand`). All four are read from
+`data/weapons/weapons.json` (`internal/combat/families.go`) as the
+program starts; the Sword & Shield's basic attack, combo and finisher
+stay in code (`combat.SwordAndShield`) and in `fluidity.json`. Each has a
+basic attack and its skills: the signature skill and up to four more at
+the skill levels (#371, [Weapon skills](skills.md)). Every weapon has the
+shared Dodge roll.
+
+- **The loadout (#371):** `progress.Character.Loadout` keeps, for each
+  family, the skill in each of the four bar slots by the skill's level
+  (1 the signature, else 2, 4, 6 or 8; 0 empty), saved in record form 2
+  (a form 1 record reads as all zeroes). A level names one skill and
+  stays the same skill as skills are added to the data, where a place
+  in the file would not. `combat.Weapon.Bar` turns it into places: a
+  kept skill stays in its slot while it is unlocked, and an empty slot
+  takes the next unlocked skill in level order, so all zeroes is the
+  default (the first four unlocked) and a new skill goes on the bar by
+  itself while there is room. `proto.PickLoadout` sets it under
+  `Server.mayPick` (`combat.Weapon.CheckLoadout`: each slot an unlocked
+  skill, none twice), answered with `Progress`. `Server.strike` refuses
+  a `Strike` whose skill is not on that bar (`Server.onBar`): a locked
+  skill, or one the keeper left off. `Strike.Skill` stays the skill's
+  place in the weapon (file order), so `combat.Perked`'s `n == 1` is the
+  signature.
 
 - `proto.SetWeapon` changes the family in hand outside a fight
   (`Server.mayPick`, as for picks), with the weapon out or put away. The server saves it with the keeper's
@@ -1594,13 +1613,17 @@ The game side (`cmd/emberkeep`):
   lies from its From to its Until. Shot and Spot carry server times, so
   they set the server clock as other timed events do (`stampOf`).
 
-`data/weapons/weapons.json` lists the Bow, the Fire Staff and the Ember
-Censer, in that order. Each has an `id`, a `name`, a `family` tag
-(Ranged, Magic, Support; the Sword & Shield is Melee) for the
+`data/weapons/weapons.json` (version 2, #371) lists the Sword & Shield,
+the Bow, the Fire Staff and the Ember Censer, in that order. Each has an
+`id`, a `name`, a `family` tag (Melee, Ranged, Magic, Support) for the
 one-family-per-party check (#326), `length_blocks` (what the weapon adds
-to a melee reach), a `basic` and a `skill`. A skill has a `name` and a
+to a melee reach), a `basic` (all but the Sword & Shield, whose basic
+attack is in code; it must leave `basic` out) and `skills`: 1 to 5, the
+signature first at `level` 1, then one at each later `level` in order,
+2 to 10. A skill has an `id` (snake case, 3 to 32 of `a`-`z` and `_`,
+unique in the weapon), its `level`, a `name` and a
 `note` (the fighting bar's words, from the copy review), a `clip`
-(`cast`, `chop`, `thrust`, `slash`, `bow-shot`, `volley`, `staff-bolt`,
+(`cast`, `chop`, `thrust`, `slash`, `slam`, `block`, `bow-shot`, `volley`, `staff-bolt`,
 `staff-cast`, `censer-swing` or `blessing`: its timing,
 and a melee skill's shape), `harm`, `wait_s`, and a `shot` or a `spot`,
 not both. A basic attack with a shot may have a `draw` (#341): it is

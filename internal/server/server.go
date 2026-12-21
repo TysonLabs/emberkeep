@@ -20,6 +20,7 @@ import (
 
 	"github.com/TysonLabs/emberkeep/internal/build"
 	"github.com/TysonLabs/emberkeep/internal/carve"
+	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/dungeon"
 	"github.com/TysonLabs/emberkeep/internal/gear"
 	"github.com/TysonLabs/emberkeep/internal/hexgrid"
@@ -161,6 +162,10 @@ type Server struct {
 	// (progress.go). Tests set them.
 	progress *progress.Tuning
 	clock    func() int64
+	// weapons are the weapons the server plays by, nil for the built-in
+	// ones (combat.Of). Tests set them, for a weapon with more skills
+	// than the data has yet (#371).
+	weapons map[progress.Family]*combat.Weapon
 	// gearRules is the gear rules, nil for the built-in ones, and rolls
 	// where gear's rolls come from, nil for a source the server makes on
 	// first use (gear.go). Tests set them.
@@ -519,6 +524,9 @@ func (s *Server) Handle(who int, r proto.Request) int {
 		return 0
 	case proto.PickMastery:
 		s.pickMastery(p, r)
+		return 0
+	case proto.PickLoadout:
+		s.pickLoadout(p, r)
 		return 0
 	case proto.SetWeapon:
 		s.setWeapon(p, r.Family)

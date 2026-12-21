@@ -1,6 +1,7 @@
 package progress
 
 import (
+	"encoding/binary"
 	embedded "github.com/TysonLabs/emberkeep/data"
 
 	"errors"
@@ -142,6 +143,7 @@ func TestRecordRoundTrip(t *testing.T) {
 	c.Gain(tu, 2000)
 	c.SparGain(tu, 20000)
 	c.PickPerk(tu, FireStaff, 0, 2)
+	c.Loadout[FireStaff] = [BarSlots]uint8{1, 8, 0, 4} // #371
 	b := c.Append(nil)
 	got, err := ReadRecord(b)
 	if err != nil {
@@ -171,6 +173,8 @@ func TestRecordRefusesBadValues(t *testing.T) {
 		"mastery too big":   func(c *Character) { c.Weapons[Bow].Mastery = MaxMasteries + 1 },
 		"hand not a family": func(c *Character) { c.Hand = Families },
 		"level too big":     func(c *Character) { c.Level = MaxLevel + 1 },
+		"bar skill level":   func(c *Character) { c.Loadout[Bow][2] = MaxLevel + 1 },
+		"bar skill twice":   func(c *Character) { c.Loadout[Bow] = [BarSlots]uint8{4, 0, 4, 0} },
 	} {
 		c := New()
 		edit(&c)
@@ -181,6 +185,36 @@ func TestRecordRefusesBadValues(t *testing.T) {
 	other := append([]byte{9}, New().Append(nil)[1:]...)
 	if _, err := ReadRecord(other); err == nil || !strings.Contains(err.Error(), "form 9") {
 		t.Errorf("another form: %v", err)
+	}
+}
+
+// A form 1 record, from before the loadout (#371), is read with the
+// default bar: all zeroes.
+func TestAFormOneRecordHasTheDefaultBar(t *testing.T) {
+	tu := Built()
+	c := New()
+	c.Hand = Bow
+	c.Gain(tu, 3000)
+	c.PickPerk(tu, Bow, 0, 1)
+	// Form 1 is form 2 with no loadout bytes.
+	u := binary.AppendUvarint
+	b := u(nil, 1)
+	b = u(u(u(b, uint64(c.Level)), uint64(c.XP)), uint64(c.Hand))
+	b = u(b, uint64(Families))
+	for _, w := range c.Weapons {
+		b = u(u(b, uint64(w.Level)), uint64(w.XP))
+		b = append(append(b, w.Perks[:]...), w.Mastery)
+	}
+	b = u(u(b, uint64(c.SparDay)), uint64(c.SparXP))
+	got, err := ReadRecord(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != c {
+		t.Fatalf("read %+v, want %+v", got, c)
+	}
+	if got.Append(nil)[0] != 2 {
+		t.Error("it is not written again as form 2")
 	}
 }
 

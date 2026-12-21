@@ -3,7 +3,8 @@ package combat
 import (
 	"fmt"
 	"math"
-	"sync"
+	"regexp"
+	"slices"
 
 	"github.com/TysonLabs/emberkeep/data"
 	"github.com/TysonLabs/emberkeep/internal/pose"
@@ -11,16 +12,18 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/strictjson"
 )
 
-// The starter weapon families after the Sword & Shield (#321): the Bow,
-// the Fire Staff and the Ember Censer. Their numbers are in
-// data/weapons/weapons.json (WeaponsFile); the Sword & Shield stays in
-// code (SwordAndShield) and is unchanged.
+// The four starter weapon families (#321, #371). Their numbers are in
+// data/weapons/weapons.json (WeaponsFile), version 2: each weapon's
+// skills, the signature first, each with its id and the weapon level that
+// unlocks it. The Sword & Shield's basic attack, its combo and its
+// finisher stay in code (SwordAndShield) and in fluidity.json; its skills
+// are in the file.
 
 // WeaponsFile is where the weapons are, in the data folder.
 const WeaponsFile = "weapons/weapons.json"
 
 // weaponsVersion is the version of weapons.json this code reads.
-const weaponsVersion = 1
+const weaponsVersion = 2
 
 // Shot is a skill that throws something along a line (skill-shot rule 8):
 // an arrow or a bolt. It flies at Speed blocks a second from the middle of
@@ -73,24 +76,29 @@ type Spot struct {
 func (s *Spot) Ticks() int { return int(math.Floor(s.Seconds/s.Every + 1e-9)) }
 
 type skillFile struct {
-	Name string  `json:"name"`
-	Note string  `json:"note"`
-	Clip string  `json:"clip"`
-	Harm int     `json:"harm"`
-	Wait float64 `json:"wait_s"`
-	Shot *Shot   `json:"shot,omitempty"`
-	Spot *Spot   `json:"spot,omitempty"`
-	Draw *Draw   `json:"draw,omitempty"`
-	Cast bool    `json:"cast,omitempty"`
+	// ID and Level are a skill's, not a basic attack's (#371).
+	ID    string  `json:"id,omitempty"`
+	Level int     `json:"level,omitempty"`
+	Name  string  `json:"name"`
+	Note  string  `json:"note"`
+	Clip  string  `json:"clip"`
+	Harm  int     `json:"harm"`
+	Wait  float64 `json:"wait_s"`
+	Shot  *Shot   `json:"shot,omitempty"`
+	Spot  *Spot   `json:"spot,omitempty"`
+	Draw  *Draw   `json:"draw,omitempty"`
+	Cast  bool    `json:"cast,omitempty"`
 }
 
 type weaponFile struct {
-	ID     string    `json:"id"`
-	Name   string    `json:"name"`
-	Family string    `json:"family"`
-	Length float64   `json:"length_blocks"`
-	Basic  skillFile `json:"basic"`
-	Skill  skillFile `json:"skill"`
+	ID     string  `json:"id"`
+	Name   string  `json:"name"`
+	Family string  `json:"family"`
+	Length float64 `json:"length_blocks"`
+	// Basic is the basic attack: every weapon's but the Sword & Shield's,
+	// which is in code.
+	Basic  *skillFile  `json:"basic,omitempty"`
+	Skills []skillFile `json:"skills"`
 }
 
 type weaponsFile struct {
@@ -102,14 +110,16 @@ type weaponsFile struct {
 // clips are the clips a skill of weapons.json may play: their timing is
 // the skill's, and a melee one's shape is its hit (#131 keeps shapes in
 // code).
-var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrust": pose.Thrust, "slash": pose.Slash,
+var clips = map[string]*pose.Action{"cast": pose.Cast, "chop": pose.Chop, "thrust": pose.Thrust, "slash": pose.Slash, "slam": pose.Slam, "block": pose.Block,
 	"bow-shot": pose.BowShot, "volley": pose.Volley, "staff-bolt": pose.StaffBolt, "staff-cast": pose.StaffCast, "censer-swing": pose.CenserSwing, "blessing": pose.Blessing}
 
 // clipNames lists the clips a skill may play, for messages.
-const clipNames = "cast, chop, thrust, slash, bow-shot, volley, staff-bolt, staff-cast, censer-swing or blessing"
+const clipNames = "cast, chop, thrust, slash, slam, block, bow-shot, volley, staff-bolt, staff-cast, censer-swing or blessing"
 
-// ReadWeapons reads a weapons.json. It gives the Bow, the Fire Staff and
-// the Ember Censer, by family. name is the file's name, for messages.
+// ReadWeapons reads a weapons.json. It gives the four starter weapons, by
+// family: the Sword & Shield with its basic attack, combo and finisher
+// from code (SwordAndShield) and its skills from the file. name is the
+// file's name, for messages.
 func ReadWeapons(name string, b []byte) (map[progress.Family]*Weapon, error) {
 	w, err := readWeapons(b)
 	if err != nil {
@@ -117,6 +127,13 @@ func ReadWeapons(name string, b []byte) (map[progress.Family]*Weapon, error) {
 	}
 	return w, nil
 }
+
+// MaxSkills is the most skills a weapon has: its signature skill and one
+// at each of the four skill levels (#371).
+const MaxSkills = 5
+
+// skillID is the form of a skill's id: snake case, 3 to 32 letters.
+var skillID = regexp.MustCompile(`^[a-z_]{3,32}$`)
 
 func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
 	if _, err := strictjson.Version(b, weaponsVersion); err != nil {
@@ -126,9 +143,9 @@ func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
 	if err := strictjson.Decode(b, &f); err != nil {
 		return nil, err
 	}
-	want := []progress.Family{progress.Bow, progress.FireStaff, progress.EmberCenser}
+	want := []progress.Family{progress.SwordShield, progress.Bow, progress.FireStaff, progress.EmberCenser}
 	if len(f.Weapons) != len(want) {
-		return nil, fmt.Errorf("weapons: has %d, want %d: bow, fire_staff and ember_censer", len(f.Weapons), len(want))
+		return nil, fmt.Errorf("weapons: has %d, want %d: sword_shield, bow, fire_staff and ember_censer", len(f.Weapons), len(want))
 	}
 	out := map[progress.Family]*Weapon{}
 	for i, wf := range f.Weapons {
@@ -141,31 +158,82 @@ func readWeapons(b []byte) (map[progress.Family]*Weapon, error) {
 			return nil, fmt.Errorf("%s: needs a name and a family", at)
 		case !(wf.Length >= 0 && wf.Length <= 4):
 			return nil, fmt.Errorf("%s: length_blocks %v is not from 0 to 4", at, wf.Length)
+		case fam == progress.SwordShield && wf.Basic != nil:
+			return nil, fmt.Errorf("%s.basic: the Sword & Shield's basic attack is in code: leave it out", at)
+		case fam != progress.SwordShield && wf.Basic == nil:
+			return nil, fmt.Errorf("%s: needs a basic", at)
+		case len(wf.Skills) < 1 || len(wf.Skills) > MaxSkills:
+			return nil, fmt.Errorf("%s.skills: has %d, want 1 to %d", at, len(wf.Skills), MaxSkills)
 		}
-		basic, err := wf.Basic.skill(at + ".basic")
-		if err != nil {
-			return nil, err
+		w := &Weapon{Name: wf.Name, Family: wf.Family, Kind: fam, Length: wf.Length}
+		if fam == progress.SwordShield {
+			w.Basic, w.Back, w.Finisher = SwordAndShield.Basic, SwordAndShield.Back, SwordAndShield.Finisher
+		} else {
+			if wf.Basic.ID != "" || wf.Basic.Level != 0 {
+				return nil, fmt.Errorf("%s.basic: a basic attack has no id and no level", at)
+			}
+			basic, err := wf.Basic.skill(at + ".basic")
+			if err != nil {
+				return nil, err
+			}
+			if basic.Spot != nil {
+				return nil, fmt.Errorf("%s.basic: a basic attack is not placed: no spot", at)
+			}
+			w.Basic = basic
 		}
-		skill, err := wf.Skill.skill(at + ".skill")
-		if err != nil {
-			return nil, err
+		ids := map[string]bool{}
+		for j, sf := range wf.Skills {
+			sat := fmt.Sprintf("%s.skills[%d]", at, j+1)
+			switch {
+			case !skillID.MatchString(sf.ID):
+				return nil, fmt.Errorf("%s: id %q is not 3 to 32 of a to z and _", sat, sf.ID)
+			case ids[sf.ID]:
+				return nil, fmt.Errorf("%s: id %q is used twice", sat, sf.ID)
+			case j == 0 && sf.Level != 1:
+				return nil, fmt.Errorf("%s: level %d: the first skill is the signature, at level 1", sat, sf.Level)
+			case j > 0 && !(sf.Level >= 2 && sf.Level <= progress.MaxLevel):
+				return nil, fmt.Errorf("%s: level %d is not from 2 to %d", sat, sf.Level, progress.MaxLevel)
+			case j > 0 && sf.Level <= wf.Skills[j-1].Level:
+				return nil, fmt.Errorf("%s: level %d is not after %d: one skill a level, in order", sat, sf.Level, wf.Skills[j-1].Level)
+			}
+			ids[sf.ID] = true
+			skill, err := sf.skill(sat)
+			if err != nil {
+				return nil, err
+			}
+			if skill.Draw != nil {
+				return nil, fmt.Errorf("%s: only a basic attack is drawn", sat)
+			}
+			w.Skills = append(w.Skills, skill)
 		}
-		if basic.Spot != nil {
-			return nil, fmt.Errorf("%s.basic: a basic attack is not placed: no spot", at)
-		}
-		if skill.Draw != nil {
-			return nil, fmt.Errorf("%s.skill: only a basic attack is drawn", at)
-		}
-		out[fam] = &Weapon{Name: wf.Name, Family: wf.Family, Kind: fam, Length: wf.Length, Basic: basic, Skills: []Skill{skill}}
+		out[fam] = w
 	}
 	return out, nil
+}
+
+// CheckLevels says whether every skill after the signature is at one of
+// the tuning's skill levels (#371): weapons.json and progress.json are
+// read apart, so a data check holds the two together.
+func CheckLevels(weapons map[progress.Family]*Weapon, t *progress.Tuning) error {
+	for f := progress.Family(0); f < progress.Families; f++ {
+		w := weapons[f]
+		if w == nil {
+			continue
+		}
+		for j, s := range w.Skills[min(1, len(w.Skills)):] {
+			if !slices.Contains(t.SkillLevels[:], s.Level) {
+				return fmt.Errorf("%s skills[%d] %s: level %d is not one of skill_levels %v", f.ID(), j+2, s.ID, s.Level, t.SkillLevels)
+			}
+		}
+	}
+	return nil
 }
 
 // skill checks a skill of the file against the skill-shot rules and
 // gives it.
 func (sf skillFile) skill(at string) (Skill, error) {
 	act := clips[sf.Clip]
-	s := Skill{Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot, Draw: sf.Draw, Cast: sf.Cast}
+	s := Skill{ID: sf.ID, Level: sf.Level, Name: sf.Name, Note: sf.Note, Act: act, Wait: sf.Wait, Harm: sf.Harm, Shot: sf.Shot, Spot: sf.Spot, Draw: sf.Draw, Cast: sf.Cast}
 	switch {
 	case sf.Name == "" || sf.Note == "":
 		return s, fmt.Errorf("%s: needs a name and a note", at)
@@ -243,24 +311,29 @@ func (sf skillFile) skill(at string) (Skill, error) {
 	return s, nil
 }
 
-var (
-	familiesOnce sync.Once
-	families     map[progress.Family]*Weapon
-)
+// families are the weapons of the built-in weapons.json, read once as
+// the program starts (init), so SwordAndShield has its skills before any
+// other package's values are made.
+var families map[progress.Family]*Weapon
 
-// Of gives the weapon of a family: the Sword & Shield, or one read from
-// the built-in weapons.json. It gives the Sword & Shield for a family that
-// is not one.
+func init() {
+	b, err := data.Weapons.ReadFile(WeaponsFile)
+	if err == nil {
+		families, err = ReadWeapons(WeaponsFile, b)
+	}
+	if err != nil {
+		panic(err) // a test reads the built-in file
+	}
+	// The Sword & Shield keeps its one value, so a map keyed by weapon
+	// (the Codex's) still finds it.
+	ss := families[progress.SwordShield]
+	SwordAndShield.Name, SwordAndShield.Family, SwordAndShield.Length, SwordAndShield.Skills = ss.Name, ss.Family, ss.Length, ss.Skills
+	families[progress.SwordShield] = SwordAndShield
+}
+
+// Of gives the weapon of a family, from the built-in weapons.json. It
+// gives the Sword & Shield for a family that is not one.
 func Of(f progress.Family) *Weapon {
-	familiesOnce.Do(func() {
-		b, err := data.Weapons.ReadFile(WeaponsFile)
-		if err == nil {
-			families, err = ReadWeapons(WeaponsFile, b)
-		}
-		if err != nil {
-			panic(err) // a test reads the built-in file
-		}
-	})
 	if w := families[f]; w != nil {
 		return w
 	}
