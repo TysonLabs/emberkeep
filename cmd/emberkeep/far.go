@@ -398,7 +398,11 @@ func keepFarOf(l worldgen.Land) keepFarPlan {
 	base := float64(plan.Base())
 	rounds := plan.Rounds()
 	for _, r := range rounds {
-		k.rounds = append(k.rounds, mesh.Round{X: x + r.X, Z: z + r.Z, Radius: r.Radius, Top: r.Top, Low: base + r.Low, High: base + r.High, Block: r.Block})
+		// Only the part in the piece's box: under it the chunks are drawn.
+		m, ok := mesh.Round{X: x + r.X, Z: z + r.Z, Radius: r.Radius, Top: r.Top, Low: base + r.Low, High: base + r.High, Block: r.Block}.Clip(float64(p.lo[1]), float64(p.hi[1]))
+		if ok {
+			k.rounds = append(k.rounds, m)
+		}
 	}
 	for _, q := range plan.Panels() {
 		k.panels = append(k.panels, mesh.Panel{X: x + q.X, Z: z + q.Z, Out: q.Out, Wide: q.Wide, Low: base + q.Low, High: base + q.High, Block: q.Block})

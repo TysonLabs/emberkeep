@@ -356,3 +356,19 @@ func TestPanelsFaceOut(t *testing.T) {
 		t.Errorf("the banner runs from %v to %v, want 10 to 30", lo, hi)
 	}
 }
+
+// A round cut to a far piece's box keeps only its part in the box, its
+// radius taken at the cut; one wholly outside is gone.
+func TestARoundIsClippedToItsBox(t *testing.T) {
+	cone := Round{Radius: 10, Top: 0, Low: 200, High: 240}
+	c, ok := cone.Clip(220, 512)
+	if !ok || c.Low != 220 || c.Radius != 5 || c.High != 240 || c.Top != 0 {
+		t.Errorf("the cone cut at 220 is %+v (%v), want from 220 at radius 5", c, ok)
+	}
+	if _, ok := cone.Clip(240, 512); ok {
+		t.Error("a cone under the box is kept")
+	}
+	if c, ok := cone.Clip(0, 230); !ok || c.High != 230 || c.Top != 2.5 {
+		t.Errorf("the cone cut at 230 is %+v, want up to 230 at radius 2.5", c)
+	}
+}

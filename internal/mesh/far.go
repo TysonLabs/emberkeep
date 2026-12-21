@@ -337,6 +337,24 @@ type Round struct {
 	Block                        world.BlockID
 }
 
+// Clip gives the part of r between heights lo and hi, its radius taken
+// at the cut, and whether any of it is left: a far piece's round must not
+// reach below its box, where the chunks are drawn.
+func (r Round) Clip(lo, hi float64) (Round, bool) {
+	if r.High <= lo || r.Low >= hi || r.High <= r.Low {
+		return r, false
+	}
+	at := func(y float64) float64 { return r.Radius + (r.Top-r.Radius)*(y-r.Low)/(r.High-r.Low) }
+	c := r
+	if r.Low < lo {
+		c.Low, c.Radius = lo, at(lo)
+	}
+	if r.High > hi {
+		c.High, c.Top = hi, at(hi)
+	}
+	return c, true
+}
+
 // roundSides is how many sides a Round of a radius has: enough that a
 // big tower is round far away, few for a spike.
 func roundSides(r float64) int {

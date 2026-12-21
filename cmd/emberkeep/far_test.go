@@ -126,6 +126,11 @@ func TestTheKeepsFarPieceKeepsItsBudget(t *testing.T) {
 		if !k.ok {
 			t.Fatal("the land has no Keep to see far away")
 		}
+		for _, r := range k.rounds {
+			if r.Low < float64(k.piece.lo[1]) || r.High > float64(k.piece.hi[1]) {
+				t.Errorf("%d players: a round from %v to %v reaches out of the piece's box (%d to %d), where the chunks are drawn", players, r.Low, r.High, k.piece.lo[1], k.piece.hi[1])
+			}
+		}
 		m := makeKeepFar(w, k)
 		outline, lights := m.outline.VertexCount()/3, m.lights.VertexCount()/3
 		t.Logf("%d players: the Keep's outline has %d triangles, its lights %d", players, outline, lights)

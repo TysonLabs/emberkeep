@@ -866,6 +866,13 @@ Looking at the Keep from a plot is about 3 ms faster: its outline
 replaces 964 chunks. Flying elsewhere does not change. The join is
 unchanged (+0 bytes).
 
+With the smooth towers, panels and the hour's light (the day fix, on
+main with K11; the Mac was quieter, so every number is lower): flying,
+5.5, 5.5 ms (1 player, 12:00), 5.6, 5.4 ms (1, 23:00), 7.4, 7.4 ms (18,
+12:00), 7.3, 7.3 ms (18, 23:00); still at player 1's plot, 11.8, 11.7 ms
+by day and 11.9, 11.7 ms by night, with the same 2945 chunks drawn. The
+far mesh's 238 more triangles cost nothing to measure.
+
 **K11, alive (#432).** Built:
 
 ![K11: birds round the Spire, sun shafts in the Great Hall, spray at the north waterfall, the east tower's banner](images/keep-k11.jpg)
