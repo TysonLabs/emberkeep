@@ -1492,7 +1492,10 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   [weapon icon] "Bow Level 3!" for a weapon, with what the level gives on
   a second line in cream (#338): "Pick a perk! Press K" when the level
   opens a perk, "Pick your mastery! Press K" at the mastery level, and
-  "New skill: Coming soon!" at the skill levels (2, 4, 6, 8). The weapon icons are the menu's: sword, target (Bow), flame
+  "New skill: Coming soon!" at the skill levels (2, 4, 6, 8). Since #367
+  every level's second line starts with what it gives: "+8 Health · +1%
+  Damage" for the keeper, "+6% Damage · Pick a perk! Press K" for a
+  weapon (the numbers are progress.json's `level_power`). The weapon icons are the menu's: sword, target (Bow), flame
   (Fire Staff), friends (Ember Censer). With Reduced motion they do not
   fade or rise.
 - **Talents & Abilities** (K, #337; formerly Skills & Perks, a pane of
@@ -1528,9 +1531,11 @@ Built from issue #322 (layer 2), with HearthKeeper's copy. Code:
   "Now +30%".
 - **What levels give** (#338), said plainly: the Abilities header says
   when new skills come, the foot when perks come, Character's header
-  says the Keeper Level "Shows how far you have come." (it gives no
-  bonus yet, so nothing promises one), and Equipped Weapon says "Brings
-  perks and skills. Press K".
+  says what the Keeper Level gives in all (#367): "Gives +24 Health · +3%
+  Damage" at level 4, "Level up for more Health and Damage!" at level 1.
+  Equipped Weapon says what the weapon's level gives in all, "+30%
+  Damage · Perks and skills: Press K" at level 6, or "Brings damage,
+  perks and skills. Press K" at level 1.
 - **Not built:** the skills of levels 2, 4, 6 and 8 themselves ("Coming
   soon!").
 
@@ -1569,8 +1574,8 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   title face). At the foot, under a rule, the keys and a hint in Small
   `textDim` ("P / ESC Close · Click any gear slot to see what fits it in
   Inventory"). Each menu fits a 1024 by 600 window.
-- **Character** (P): the header has "Keeper Level 4" with "Shows how
-  far you have come." under it (#338), a gold bar and "120 / 400 XP". At the left, EQUIPPED GEAR ("7 slots"): Head, Chest,
+- **Character** (P): the header has "Keeper Level 4" with what it gives
+  under it, "Gives +24 Health · +3% Damage" (#338, #367), a gold bar and "120 / 400 XP". At the left, EQUIPPED GEAR ("7 slots"): Head, Chest,
   Arms and Legs at the left of a plain figure ("Keeper" under it); Hands,
   Charm and Weapon at its right. A slot's tile has its picture, its name
   in capitals, what is worn and its quality in the quality's colour (the
@@ -1579,9 +1584,10 @@ Abilities), `mygear.go` and `gear.go` (what is shared with the Hearth).
   dungeons!". A click on a slot opens Inventory with only that slot's
   pieces ("Show all" lists them all again). At the right, KEEPER STATS:
   four tiles of the stats the game has, from the gear worn with the
-  weapon in hand: Health (100 and the gear's, in green), Damage "+n%",
-  Armour and Essence find "+n%". EQUIPPED WEAPON ("Brings perks and skills. Press K" at
-  the right, #338): a gold-edged card with
+  weapon in hand: Health (100, the keeper level's and the gear's, in
+  green), Damage "+n%" (the levels' and the gear's together, as the
+  server multiplies them, #367), Armour and Essence find "+n%". EQUIPPED
+  WEAPON (what its level gives at the right, see "What levels give"): a gold-edged card with
   its two skills' pictures, its name, "Weapon Level 6", a bar and "210 /
   520 XP", and **Switch Weapon** (Positive, with an arrow) that opens
   Weapons; under it "All 4 starter weapons are yours. Switch any time

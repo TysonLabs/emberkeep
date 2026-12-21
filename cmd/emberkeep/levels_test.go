@@ -24,8 +24,8 @@ func TestTheLevelUpBanners(t *testing.T) {
 	now.Weapons[progress.FireStaff].Level = 3
 	now.Weapons[progress.EmberCenser].Level = 10
 	got := levelUps(old, now, tu)
-	want := []string{"Keeper Level 4!", "Bow Level 3! Pick a perk! Press K", "Fire Staff Level 3! Pick a perk! Press K",
-		"Ember Censer Level 10! Pick your mastery! Press K"}
+	want := []string{"Keeper Level 4! +8 Health · +1% Damage", "Bow Level 3! +6% Damage · Pick a perk! Press K", "Fire Staff Level 3! +6% Damage · Pick a perk! Press K",
+		"Ember Censer Level 10! +6% Damage · Pick your mastery! Press K"}
 	if len(got) != len(want) {
 		t.Fatalf("banners %+v", got)
 	}
@@ -43,7 +43,7 @@ func TestTheLevelUpBanners(t *testing.T) {
 	was.Weapons[progress.Bow].Perks[0] = 1
 	now.Weapons[progress.Bow].Level = 4
 	was.Weapons[progress.Bow].Level = 3
-	if b := levelUps(was, now, tu); len(b) != 1 || bannerSays(b[0]) != "Bow Level 4! New skill: Coming soon!" {
+	if b := levelUps(was, now, tu); len(b) != 1 || bannerSays(b[0]) != "Bow Level 4! +6% Damage · New skill: Coming soon!" {
 		t.Errorf("banners %+v", b)
 	}
 	if levelBannerTime < 3.5 || levelBannerTime > 4.5 {
@@ -80,8 +80,8 @@ func TestEveryGainedLevelGetsABanner(t *testing.T) {
 	now.Weapons[progress.Bow].Level = 4
 	got := levelUps(old, now, tu)
 	want := []string{
-		"Keeper Level 2!", "Keeper Level 3!", "Keeper Level 4!",
-		"Bow Level 2! New skill: Coming soon!", "Bow Level 3! Pick a perk! Press K", "Bow Level 4! New skill: Coming soon!",
+		"Keeper Level 2! +8 Health · +1% Damage", "Keeper Level 3! +8 Health · +1% Damage", "Keeper Level 4! +8 Health · +1% Damage",
+		"Bow Level 2! +6% Damage · New skill: Coming soon!", "Bow Level 3! +6% Damage · Pick a perk! Press K", "Bow Level 4! +6% Damage · New skill: Coming soon!",
 	}
 	if len(got) != len(want) {
 		t.Fatalf("banners %+v", got)

@@ -213,8 +213,9 @@ func (s *scene) drawCharacter(g *game) {
 		k.Bar(ui.Rect{X: x - xpW, Y: y + 4, W: xpW, H: 6}, share, ui.Gold)
 		title := fmt.Sprintf("Keeper Level %d", c.Level)
 		k.Label(x-xpW-16-k.Measure(title, ui.Body, ui.Strong), y-float32(ui.Body)-1, title, ui.Body, ui.Strong, ui.Text)
-		// What the Keeper Level gives (#338): nothing more than this.
-		k.Label(x-xpW-16-k.Measure(keeperGives, ui.Small, ui.Plain), y+3, keeperGives, ui.Small, ui.Plain, ui.TextDim)
+		// What the Keeper Level gives (#338, #367).
+		gives := keeperGives(pt, c.Level)
+		k.Label(x-xpW-16-k.Measure(gives, ui.Small, ui.Plain), y+3, gives, ui.Small, ui.Plain, ui.TextDim)
 	})
 	if closed {
 		g.closeRPG()
@@ -227,7 +228,7 @@ func (s *scene) drawCharacter(g *game) {
 	// Keeper stats.
 	stats := ui.Rect{X: x, Y: room.Y, W: right, H: rpgSecHead + 64 + rpgSecPad}
 	in := s.section(stats, "KEEPER STATS", "", "")
-	st := keeperStats(t, kit, g.inHand())
+	st := keeperStats(t, pt, kit, c, g.inHand())
 	tw := (in.W - float32(len(st)-1)*8) / float32(len(st))
 	for i, v := range st {
 		r := ui.Rect{X: in.X + float32(i)*(tw+8), Y: in.Y, W: tw, H: 64}
@@ -243,7 +244,7 @@ func (s *scene) drawCharacter(g *game) {
 	y := stats.Y + stats.H + 12
 	f := g.inHand()
 	wb := ui.Rect{X: x, Y: y, W: right, H: rpgSecHead + 68 + 26 + rpgSecPad}
-	in = s.section(wb, "EQUIPPED WEAPON", "", weaponGives)
+	in = s.section(wb, "EQUIPPED WEAPON", "", weaponGivesAt(pt, c.Weapons[f].Level))
 	card := ui.Rect{X: in.X, Y: in.Y, W: in.W, H: 68}
 	k.Box(card, ui.PanelRaised, ui.Gold, ui.BorderWidth)
 	ix := card.X + 8

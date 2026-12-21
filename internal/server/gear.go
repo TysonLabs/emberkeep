@@ -48,13 +48,15 @@ func (s *Server) gearStats(p *player) gear.Stats {
 	return s.gearTuning().Stats(p.kit, p.char.Hand)
 }
 
-// fit works out what a keeper's gear adds to their most health, after a
-// change of gear or of the weapon in hand.
+// fit works out what a keeper's gear and keeper level add to their most
+// health, after a change of gear, of the weapon in hand or of the keeper
+// level (#367 part 1).
 func (s *Server) fit(p *player) {
-	p.extra = int(s.gearStats(p).Health + 0.5)
+	p.extra = int(s.gearStats(p).Health+0.5) + s.tuning().Health(p.char.Level)
 }
 
-// most gives a keeper's most health: playerMost and their gear's health.
+// most gives a keeper's most health: playerMost, and what their keeper
+// level and their gear add.
 func (p *player) most() int { return playerMost + p.extra }
 
 // refusal gives the Refusal for a gear error.

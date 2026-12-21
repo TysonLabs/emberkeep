@@ -177,3 +177,28 @@ func Stronger(s *Skill, damage float64) *Skill {
 	}
 	return &c
 }
+
+// Levelled gives a blow's skill with times its harm, for the keeper's
+// levels (#367 part 1, progress.Tuning.Harm): its hits, a shot's burn and
+// a spot's harm. Healing is not harm and stays as it is. A harm above 0
+// stays at least 1. The skill given is a copy; s is not changed.
+func Levelled(s *Skill, times float64) *Skill {
+	if s == nil || times == 1 {
+		return s
+	}
+	more := func(h int) int {
+		if h <= 0 {
+			return h
+		}
+		return max(1, int(math.Round(float64(h)*times)))
+	}
+	c := *s
+	c.Harm = more(c.Harm)
+	if c.Shot != nil && c.Shot.Burn != nil {
+		sh, b := *c.Shot, *c.Shot.Burn
+		b.Harm = more(b.Harm)
+		sh.Burn = &b
+		c.Shot = &sh
+	}
+	return &c
+}

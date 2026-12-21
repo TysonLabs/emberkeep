@@ -474,13 +474,19 @@ func (s *scene) drawRPG(g *game) {
 	}
 }
 
-// keeperStats gives the keeper's stats from the gear worn, with the
-// weapon in hand, as Character shows them: the ones the game has.
-func keeperStats(t *gear.Tuning, kit gear.Kit, hand progress.Family) [][2]string {
+// keeperStats gives the keeper's stats from their levels and the gear
+// worn, with the weapon in hand, as Character shows them: the ones the
+// game has.
+func keeperStats(t *gear.Tuning, pt *progress.Tuning, kit gear.Kit, c progress.Character, hand progress.Family) [][2]string {
 	st := t.Stats(kit, hand)
+	// Levels (#367) add health and damage too: the server's sums
+	// (Server.fit, and the gear's damage times the levels' in
+	// Server.strike).
+	health := playerMost + pt.Health(c.Level) + int(st.Health+0.5)
+	damage := (1+st.Damage/100)*pt.Harm(c, hand) - 1
 	return [][2]string{
-		{"Health", fmt.Sprintf("%.0f", playerMost+st.Health)},
-		{"Damage", fmt.Sprintf("+%.0f%%", st.Damage)},
+		{"Health", fmt.Sprint(health)},
+		{"Damage", fmt.Sprintf("+%d%%", percent(damage))},
 		{"Armour", fmt.Sprintf("%.0f", st.Armour)},
 		{"Essence find", fmt.Sprintf("+%.0f%%", st.Essence)},
 	}

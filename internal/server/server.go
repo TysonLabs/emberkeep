@@ -101,7 +101,8 @@ type player struct {
 	// deeds are the dungeons they have cleared and the challenges they
 	// have done (dungeon.go, #324). Never changed in place either.
 	deeds dungeon.Deeds
-	// extra is what their worn gear adds to their most health (gear.go).
+	// extra is what their worn gear and keeper level add to their most
+	// health (gear.go).
 	extra int
 
 	// In a sparring run (spar.go): health, and whether the player is

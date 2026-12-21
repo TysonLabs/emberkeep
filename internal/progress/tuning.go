@@ -75,8 +75,53 @@ type Tuning struct {
 	// PerkLevels are the weapon levels at which a perk is picked.
 	PerkLevels [Perks]int `json:"perk_levels"`
 	// MasteryLevel is the weapon level at which the mastery is picked.
-	MasteryLevel int            `json:"mastery_level"`
-	Weapons      [Families]Kind `json:"weapons"`
+	MasteryLevel int `json:"mastery_level"`
+	// Power is what each level gives (#367 part 1).
+	Power   Power          `json:"level_power"`
+	Weapons [Families]Kind `json:"weapons"`
+}
+
+// Power is what levels give a keeper (#367 part 1), for each level above
+// 1. Weapon levels stay the larger part of a keeper's power
+// (docs/design.md): WeaponHarm is the harm the weapon family in hand adds
+// per weapon level, as a fraction (0.06 is 6% more). The keeper level
+// gives health and a small bonus whatever the weapon: KeeperHealth is the
+// most health it adds per keeper level, and KeeperHarm the harm, as a
+// fraction. Healing is not made more: a ring's few points a tick would
+// round the bonus away.
+type Power struct {
+	WeaponHarm   float64 `json:"weapon_harm"`
+	KeeperHarm   float64 `json:"keeper_harm"`
+	KeeperHealth int     `json:"keeper_health"`
+}
+
+// Most bounds of Power, so a slip in the file cannot make a keeper
+// unbeatable.
+const (
+	maxWeaponHarm   = 0.25
+	maxKeeperHarm   = 0.1
+	maxKeeperHealth = 50
+)
+
+// above gives how many levels a level is above 1, held to 0 to
+// MaxLevel-1.
+func above(level int) float64 { return float64(min(max(level, 1), MaxLevel) - 1) }
+
+// Harm gives how many times its harm a keeper's blow with a weapon family
+// does for their levels: 1 at level 1 of both. The weapon level and the
+// keeper level add, so a level 10 keeper with a level 10 weapon does
+// 1 + 9×weapon_harm + 9×keeper_harm times the harm.
+func (t *Tuning) Harm(c Character, f Family) float64 {
+	w := 1
+	if f >= 0 && f < Families {
+		w = c.Weapons[f].Level
+	}
+	return 1 + t.Power.WeaponHarm*above(w) + t.Power.KeeperHarm*above(c.Level)
+}
+
+// Health gives the most health a keeper level adds.
+func (t *Tuning) Health(level int) int {
+	return t.Power.KeeperHealth * int(above(level))
 }
 
 // Awards is the XP each kind of win gives, to the keeper and to the
@@ -190,6 +235,9 @@ func (t *Tuning) check() error {
 	if err := taken("mastery_level", 1, t.MasteryLevel); err != nil {
 		return err
 	}
+	if err := t.Power.check(); err != nil {
+		return fmt.Errorf("level_power: %w", err)
+	}
 	for f, k := range t.Weapons {
 		at := fmt.Sprintf("weapons[%d]", f+1)
 		if k.ID != familyIDs[f] {
@@ -225,6 +273,19 @@ func (t *Tuning) check() error {
 			}
 			skills[m.Skill] = true
 		}
+	}
+	return nil
+}
+
+// check checks that each of Power's numbers is in its range.
+func (p Power) check() error {
+	switch {
+	case !(p.WeaponHarm >= 0 && p.WeaponHarm <= maxWeaponHarm):
+		return fmt.Errorf("weapon_harm %v is not from 0 to %v", p.WeaponHarm, maxWeaponHarm)
+	case !(p.KeeperHarm >= 0 && p.KeeperHarm <= maxKeeperHarm):
+		return fmt.Errorf("keeper_harm %v is not from 0 to %v", p.KeeperHarm, maxKeeperHarm)
+	case p.KeeperHealth < 0 || p.KeeperHealth > maxKeeperHealth:
+		return fmt.Errorf("keeper_health %d is not from 0 to %d", p.KeeperHealth, maxKeeperHealth)
 	}
 	return nil
 }

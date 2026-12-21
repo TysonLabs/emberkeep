@@ -4,6 +4,7 @@ import (
 	embedded "github.com/TysonLabs/emberkeep/data"
 
 	"errors"
+	"math"
 	"strings"
 	"testing"
 )
@@ -221,6 +222,10 @@ func TestReadRefusesBadTuning(t *testing.T) {
 		"zero amount":    {`"amount": 0.15`, `"amount": 0`, "amount 0"},
 		"no version":     {`"$schema_version": 1,`, ``, "$schema_version"},
 		"negative award": {`"enemy": 10`, `"enemy": -1`, "awards: enemy"},
+		"weapon harm":    {`"weapon_harm": 0.06`, `"weapon_harm": 0.5`, "level_power: weapon_harm"},
+		"keeper harm":    {`"keeper_harm": 0.01`, `"keeper_harm": -0.01`, "level_power: keeper_harm"},
+		"keeper health":  {`"keeper_health": 8`, `"keeper_health": 51`, "level_power: keeper_health"},
+		"no power":       {`"level_power": {"weapon_harm": 0.06, "keeper_harm": 0.01, "keeper_health": 8},`, ``, "level_power"},
 	} {
 		b := strings.Replace(good, c.from, c.to, 1)
 		if b == good {
@@ -230,6 +235,40 @@ func TestReadRefusesBadTuning(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: %v, want %q", name, err, c.want)
 		}
+	}
+}
+
+// Levels give power (#367 part 1): about 6% harm a weapon level, a small
+// bonus a keeper level, and health. A level 10 keeper with a level 10
+// weapon does about 1.6 times the harm, and with the best gear about 2
+// times (gear adds up to +37.5%, multiplied in by the server).
+func TestLevelPower(t *testing.T) {
+	tu := Built()
+	c := New()
+	if h := tu.Harm(c, Bow); h != 1 {
+		t.Errorf("a new keeper's harm is x%v, want x1", h)
+	}
+	if tu.Health(c.Level) != 0 {
+		t.Errorf("a new keeper has +%d health, want +0", tu.Health(c.Level))
+	}
+	c.Level, c.Weapons[Bow].Level = MaxLevel, MaxLevel
+	if h := tu.Harm(c, Bow); math.Abs(h-1.63) > 1e-9 {
+		t.Errorf("level 10 with a level 10 Bow: x%v, want x1.63", h)
+	}
+	if h := tu.Harm(c, FireStaff); math.Abs(h-1.09) > 1e-9 {
+		t.Errorf("level 10 keeper with a level 1 Fire Staff: x%v, want x1.09: the weapon's level is its own", h)
+	}
+	if got := tu.Health(MaxLevel); got != 72 {
+		t.Errorf("keeper level 10 adds %d health, want 72", got)
+	}
+	if got := tu.Health(MaxLevel + 5); got != 72 {
+		t.Errorf("a level past the cap adds %d health, want the cap's 72", got)
+	}
+	if h := tu.Harm(c, Families); math.Abs(h-1.09) > 1e-9 {
+		t.Errorf("no family: x%v, want the keeper's x1.09", h)
+	}
+	if best := tu.Harm(c, Bow) * 1.375; best < 1.9 || best > 2.4 {
+		t.Errorf("level 10 in the best gear: x%.2f, want about 2", best)
 	}
 }
 

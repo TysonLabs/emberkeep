@@ -80,7 +80,7 @@ func (g *game) learnProgress(e proto.Progress) {
 func levelUps(old, now progress.Character, t *progress.Tuning) []levelUp {
 	var out []levelUp
 	for level := old.Level + 1; level <= now.Level; level++ {
-		out = append(out, levelUp{words: fmt.Sprintf("Keeper Level %d!", level), keeper: true})
+		out = append(out, levelUp{words: fmt.Sprintf("Keeper Level %d!", level), more: keeperLevelGives(t), keeper: true})
 	}
 	for f := progress.Family(0); f < progress.Families; f++ {
 		was, is := old.Weapons[f].Level, now.Weapons[f].Level
@@ -88,15 +88,16 @@ func levelUps(old, now progress.Character, t *progress.Tuning) []levelUp {
 		for level := was + 1; level <= is; level++ {
 			after := before
 			after.Weapons[f].Level = level
-			// The banner says what the level gives, and where (#338).
-			more := ""
+			// The banner says what the level gives, and where (#338): its
+			// damage first (#367).
+			more := fmt.Sprintf("+%d%% Damage", percent(t.Power.WeaponHarm))
 			switch {
 			case level >= t.MasteryLevel && before.Weapons[f].Level < t.MasteryLevel:
-				more = "Pick your mastery! Press K"
+				more += " · Pick your mastery! Press K"
 			case after.PerksDue(t, f) > before.PerksDue(t, f):
-				more = "Pick a perk! Press K"
+				more += " · Pick a perk! Press K"
 			case isSkillLevel(t, level):
-				more = "New skill: Coming soon!"
+				more += " · New skill: Coming soon!"
 			}
 			out = append(out, levelUp{words: fmt.Sprintf("%s Level %d!", combat.Of(f).Name, level), more: more, family: f})
 			before = after
@@ -456,13 +457,40 @@ func levelChip(k *ui.Kit, r ui.Rect, level int, reached, waits bool) {
 	k.Label(r.X+(r.W-k.Measure(n, ui.Body, ui.Strong))/2, r.Y+r.H/2, n, ui.Body, ui.Strong, ink)
 }
 
-// What the levels give, said plainly (#338). The Keeper Level gives no
-// bonus yet, so it promises none.
+// What the levels give, said plainly (#338, #367).
 const (
-	keeperGives = "Shows how far you have come."
-	weaponGives = "Brings perks and skills. Press K"
+	weaponGives = "Brings damage, perks and skills. Press K"
 	skillsGive  = "New skills at Levels 2, 4, 6 and 8"
 )
+
+// percent gives a share as a whole percent: 0.06 is 6.
+func percent(share float64) int { return int(math.Round(share * 100)) }
+
+// keeperGives says what a keeper level gives in all (#367): its health
+// and its damage, from the tuning, or what levels will give at level 1.
+func keeperGives(t *progress.Tuning, level int) string {
+	health := t.Health(level)
+	if health == 0 {
+		return "Level up for more Health and Damage!"
+	}
+	return fmt.Sprintf("Gives +%d Health · +%d%% Damage", health, percent(t.Power.KeeperHarm*float64(min(level, progress.MaxLevel)-1)))
+}
+
+// keeperLevelGives says what one keeper level gives (#367), for its
+// banner.
+func keeperLevelGives(t *progress.Tuning) string {
+	return fmt.Sprintf("+%d Health · +%d%% Damage", t.Power.KeeperHealth, percent(t.Power.KeeperHarm))
+}
+
+// weaponGivesAt says what a weapon's level gives in all (#367), for
+// Equipped Weapon: "+30% Damage · Perks and skills: Press K" at level 6,
+// or weaponGives at level 1.
+func weaponGivesAt(t *progress.Tuning, level int) string {
+	if level <= 1 {
+		return weaponGives
+	}
+	return fmt.Sprintf("+%d%% Damage · Perks and skills: Press K", percent(t.Power.WeaponHarm*float64(min(level, progress.MaxLevel)-1)))
+}
 
 // rankLines are the words of a perk offered again (#338): the data offers
 // the level 3 and 5 pairs again at 7 and 9, and a perk picked twice
