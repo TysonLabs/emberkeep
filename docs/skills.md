@@ -191,7 +191,7 @@ written and played:
   `radius_blocks`. Both are put at the user's feet as the spot lands
   (where they stand then), and a strip runs the way the blow faces. The
   server tells a strip as a `Spot` with `Length`, `Width` and `Yaw`
-  (protocol 14) and `Radius` 0; the games draw it as a gold rectangle,
+  (protocol 15) and `Radius` 0; the games draw it as a gold rectangle,
   with Burning Ground's flames as circles along it until S5. The aimed
   strip shows from the feet the way the camera looks.
 - `first_harm` hurts the enemies inside once as the spot lands, before
