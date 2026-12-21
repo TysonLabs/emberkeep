@@ -53,8 +53,11 @@ import (
 // PickLoadout and each family's loadout in Progress's Character (record
 // form 2), and the server refuses a Strike of a skill that is not
 // unlocked or not on the fighting bar; and Length, Width and Yaw to Spot,
-// for a strip.
-const Version = 16
+// for a strip. Version 17 (#368) is the world 56 chunks across with
+// hexagons of 1.25 acres and a Heart of 37 of them: players' plots are in
+// ring 4, so a client and a server of another layout do not agree on
+// whose land is where.
+const Version = 17
 
 const (
 	// MaxName is the most characters a player's name may have.

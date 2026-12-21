@@ -16,16 +16,29 @@ How playtesters report what they see, and what to try in the current build.
 
 ## What to try in 0.8.7
 
-0.8.7 is protocol 16: it does not play with 0.8.6. Every game and server must update.
+0.8.7 is protocol 17: it does not play with 0.8.6. Every game and server must update.
 
-A taller world (#368).
+**A new world is needed.** 0.8.7 cannot open a world saved by 0.8.6 or
+older: the Heart is now where the first players' land was. The server
+says so and stops. In the launcher, make a New world on Worlds; for
+`emberkeep-server`, move `world.emberkeep` and `world.emberkeep.bak` out
+of its folder. Keep the old files if you want them: 0.8.6 still opens
+them.
 
-- **The same land, higher up.** The world is now 256 m tall. The land
-  looks as it did, but stands about 96 m up on solid rock, with about
-  160 m of sky over it. A world saved by 0.8.6 loads lifted, with
-  everything built on it and each player where they stood. Report any
-  place where the land, a road, a hearth, a pond or something built is
-  not where it was, or a step where old land meets new.
+A taller world with smaller hexagons and a big Heart (#368).
+
+- **Smaller land.** Your hexagon is a quarter of what it was: 1.25 acres,
+  76 m across. Tell us if it feels too small or just right.
+- **A big Heart.** The middle of the world is now the Heart: 37 small
+  hexagons, about 535 m across, where the Keep will stand. Nobody can
+  build or dig in it. Your land is in the ring round it; the first
+  player's is straight south. Walk your
+  road in to the Rim Road, the ring road inside the Heart, and follow it
+  round to the path that goes north to the heart's hearth. Report a road
+  that stops, a step you cannot walk up, or a road through water.
+- **Taller.** The world is 256 m tall and 896 m across. The land stands
+  about 96 m up on solid rock, with about 160 m of sky over it. Fog lies
+  in the ring past the players' land.
 - **Dig deep.** In your own hexagon, dig down: under 3 m of soil there is
   stone, about 96 m of it. Report anything odd at the bottom, at the
   edge of the land, or on the small map.

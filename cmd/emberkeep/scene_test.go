@@ -59,10 +59,10 @@ func TestFreeFlightCannotLandWithTheBodyAcrossTheBorder(t *testing.T) {
 	land := worldgen.New(1, 1)
 	grid := land.Grid()
 	cx, cz := grid.Centre(hexgrid.Place(1))
-	// Player 1 is directly south of the heart. Put the camera's centre just
+	// Player 1 is directly south of the Heart. Put the camera's centre just
 	// inside the outer horizontal side, but less than half a body from it.
-	x, z := cx, cz-grid.Across()/2+physics.HalfWidth/2
-	if !land.Open(x, z) || land.Open(x, z-physics.HalfWidth) {
+	x, z := cx, cz+grid.Across()/2-physics.HalfWidth/2
+	if !land.Open(x, z) || land.Open(x, z+physics.HalfWidth) {
 		t.Fatal("border fixture is not centred just inside the land")
 	}
 	g := &game{valley: new(world.World), land: land, flying: true}
@@ -76,9 +76,11 @@ func TestFreeFlightCannotLandWithTheBodyAcrossTheBorder(t *testing.T) {
 func TestFreeFlightCannotLandAcrossAConcaveBorderVertex(t *testing.T) {
 	land := worldgen.New(1, 1)
 	grid := land.Grid()
-	hx, hz := grid.Centre(hexgrid.Hex{})
-	x := hx - grid.Side/2 + 0.22
-	z := hz - grid.Across()/2 - 0.01
+	// Player 1's corner between the Heart to the north and the fogged
+	// hexagon of the next player to the north-west.
+	px, pz := grid.Centre(hexgrid.Place(1))
+	x := px - grid.Side/2 + 0.22
+	z := pz - grid.Across()/2 - 0.01
 	if !physics.FitsOpen(x, z, land.Open) || land.FitsOpen(x, z, physics.HalfWidth) {
 		t.Fatal("concave-border fixture does not have open corners around a closed notch")
 	}
@@ -104,7 +106,7 @@ func TestChangingLandFreesPlayerFromARaisedRoad(t *testing.T) {
 	// column by one block.
 	land := worldgen.New(0, 2)
 	w := land.Generate()
-	const x, z = 775 + 352, 773 + 352 // 352 is how far the heart moved when the world grew
+	const x, z = 567 + world.LandShift, 1268 + world.LandShift // in player 2's land, beside the new road to player 3
 	g := newGame(land, w, x+0.5, z+0.5)
 	before := g.player.Pos[1]
 	next, ok := land.Join(w)
@@ -128,9 +130,10 @@ func TestRestartedLoadingIsNotDone(t *testing.T) {
 	}
 }
 
-// ownX and ownZ are a place on player 1's land, clear of the road and the
-// hearth, where the tests below build.
-const ownX, ownZ = 700 + 352, 410 + 352
+// ownX and ownZ are a place on player 1's land, clear of the roads and the
+// hearth, where the tests below build: player 1's hexagon is straight
+// south of the Heart, its middle 611 blocks from the heart's.
+const ownX, ownZ = world.WorldSizeX/2 - 15, world.WorldSizeZ/2 + 611 + 45
 
 func TestAnEditNeedsTheTargetStillInReach(t *testing.T) {
 	w := new(world.World)
@@ -314,7 +317,7 @@ func TestBorderOfAHexagonFollowsTheGround(t *testing.T) {
 func TestWhose(t *testing.T) {
 	land := worldgen.New(1, 2)
 	g := land.Grid()
-	for n, want := range map[int]string{0: "the heart", 1: "your own land", 2: "the land of player 2", 3: "fogged land", 13: "no land"} {
+	for n, want := range map[int]string{0: "the heart", 1: "your own land", 2: "the land of player 2", 3: "fogged land", 25: "fogged land", 40: "no land"} {
 		x, z := g.Centre(hexgrid.Place(n))
 		if got := whose(land, 1, x, z); got != want {
 			t.Errorf("hexagon %d is %q, want %q", n, got, want)

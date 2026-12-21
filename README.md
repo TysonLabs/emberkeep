@@ -44,14 +44,14 @@ You start on foot beside the hearth at the middle of your own hexagon of
 land, on the dirt road, looking along it towards the heart. The land fills
 in around you over the first second or two.
 
-The land is the heart in the middle, your 5 acre hexagon next to it, and
-the hexagons that touch either. Dirt roads join the middles of the heart
+The land is the Heart in the middle, your 1.25 acre hexagon next to it,
+and the hexagons that touch either. Dirt roads join the middles of the heart
 and your hexagon, and cross ponds on plank bridges.
 
 | Flag | Effect |
 |---|---|
 | `-seed N` | Generate the world from seed `N` (default 1) |
-| `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and north edges of the world (default beside your hearth). The world is 2240 blocks each way, with the heart's hearth at 1120, 1120 |
+| `-x N`, `-z N` | Start at this place on the heart or a player's land, in blocks from the west and north edges of the world (default beside your hearth). The world is 1792 blocks each way, with the heart's hearth at 896, 896 |
 | `-third` | Start in the third-person view, whatever the Camera view setting says. It does not change the setting |
 | `-model N` | Start as character `N`, from 1. The first three are the built-in gear sets |
 | `-models FOLDER` | Read characters made in a voxel editor from this folder (default `models`) |
@@ -223,7 +223,7 @@ keeps itself current. Download it from the
 
 ### The land
 
-The world is made of hexagons of land, 5 acres each (see
+The world is made of hexagons of land, 1.25 acres each (see
 [the game design](docs/design.md)).
 
 - **The heart** is in the middle. It belongs to the server: nobody builds
@@ -253,8 +253,8 @@ screen says whose land you stand on.
 
 Start with `-players N` to see the land with `N` players' hexagons: each
 has its own land out of the fog, with roads to it, and fogged land beyond.
-Up to 18 players' hexagons fit: six round the heart, then twelve round
-those. You can walk through another player's land and cannot change it.
+Up to 18 players' hexagons fit in the ring round the Heart, which is the
+middle hexagon and the three rings round it, 37 hexagons. Nobody can change the Heart. You can walk through another player's land and cannot change it.
 
 ### Playing together
 

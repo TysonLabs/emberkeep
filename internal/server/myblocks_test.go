@@ -136,21 +136,3 @@ func TestOwnBlocksArePaintedToldPlacedAndSaved(t *testing.T) {
 		t.Error("forgetting a block took the placed one away")
 	}
 }
-
-func TestASaveFromBeforeOwnBlocksStillLoads(t *testing.T) {
-	s := newServer(t, 1)
-	ann := join(t, s, "Ann")
-	ann.hear()
-	s.Handle(ann.who, proto.PaintBlock{Slot: 2, Block: lava()})
-	var old bytes.Buffer
-	if _, err := s.Snapshot().writeForm(&old, 3); err != nil {
-		t.Fatal(err)
-	}
-	loaded, err := Load(bytes.NewReader(old.Bytes()), 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if loaded.players[0].blocks[2] != nil {
-		t.Error("a form 3 save has own blocks")
-	}
-}

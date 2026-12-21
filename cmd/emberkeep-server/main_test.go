@@ -1,6 +1,9 @@
 package main
 
 import (
+	"bytes"
+	"compress/gzip"
+	"encoding/binary"
 	"os"
 	"path/filepath"
 	"strings"
@@ -53,5 +56,32 @@ func TestOpeningAWorld(t *testing.T) {
 	}
 	if got := addresses(27400); len(got) > 0 && !strings.HasSuffix(got[0], ":27400") {
 		t.Errorf("this computer's addresses: %v", got)
+	}
+}
+
+// A world saved by an older Emberkeep (form 9, before the land was laid
+// out anew) is not opened and not written over: the host is told to
+// start a new world, on the last line, which the launcher shows.
+func TestAnOldWorldIsNotOpened(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, worldFile)
+	var old bytes.Buffer
+	old.WriteString("EMBERKEEP-WORLD\n")
+	z := gzip.NewWriter(&old)
+	for _, v := range []uint64{9, 7, 1, 0, 0} {
+		z.Write(binary.AppendUvarint(nil, v))
+	}
+	z.Close()
+	os.WriteFile(path, old.Bytes(), 0o644)
+	_, _, err := open(dir, 7, 1, quiet)
+	if err == nil {
+		t.Fatal("an old world was opened")
+	}
+	lines := strings.Split(err.Error(), "\n")
+	if last := lines[len(lines)-1]; !strings.Contains(last, "New world") || !strings.Contains(last, worldFile) {
+		t.Errorf("the last line does not say how to start a new world: %q", last)
+	}
+	if data, _ := os.ReadFile(path); !bytes.Equal(data, old.Bytes()) {
+		t.Error("an old world was written over")
 	}
 }

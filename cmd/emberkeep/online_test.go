@@ -149,7 +149,16 @@ func TestAGameOfItsOwnJoinsAServerInside(t *testing.T) {
 	g := newGame(l, valley, welcome.At[0], welcome.At[2])
 	g.link = link
 	x, z := l.Grid().Centre(hexgrid.Place(1))
-	cell := [3]int{int(x) + 40, l.Ground(int(x)+40, int(z)+40), int(z) + 40}
+	// A cell on her own land whose block above is inside one chunk, not on
+	// a chunk's border, so that putting it right sends that chunk alone.
+	inside := func(v int) bool { return v%world.ChunkSize != 0 && v%world.ChunkSize != world.ChunkSize-1 }
+	var cell [3]int
+	for d := 40; ; d++ {
+		cell = [3]int{int(x) + 40, l.Ground(int(x)+40, int(z)+d), int(z) + d}
+		if inside(cell[0]) && inside(cell[1]+1) && inside(cell[2]) {
+			break
+		}
+	}
 	g.target, g.brush = aimDown(cell), build.Tiny
 	g.player.Pos = [3]float64{float64(cell[0]) - 2, float64(cell[1]), float64(cell[2])}
 	g.from = eye(&g.player)

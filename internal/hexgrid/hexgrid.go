@@ -1,5 +1,6 @@
 // Package hexgrid divides the land into hexagons. Each player owns one, and
-// the server owns the heart in the middle. It only does the geometry: which
+// the server owns the Heart in the middle: the middle hexagon and the ring
+// round it. It only does the geometry: which
 // hexagon a place is in, where hexagons are, and the order they are placed
 // in. It does not depend on a graphics library.
 //
@@ -16,8 +17,10 @@ import (
 // squareMetresPerAcre is the size of an acre.
 const squareMetresPerAcre = 4046.8564224
 
-// PlotAcres is the size of one player's hexagon: 153 m from side to side.
-const PlotAcres = 5
+// PlotAcres is the size of one hexagon, a player's plot or one of the
+// Heart's: about 76 m (153 blocks) from side to side (#368, Tyson
+// 20 December 2026: half the width of the first plots, 5 acres).
+const PlotAcres = 1.25
 
 // Hex names one hexagon by its axial coordinates. The zero value is the
 // heart. Q counts hexagons along +X, and R along +Z.
@@ -113,55 +116,103 @@ func abs(v int) int {
 	return v
 }
 
+// HeartRings is how many rings round the middle hexagon belong to the
+// Heart with it: the Heart is the middle and three rings, 37 hexagons,
+// about 1070 blocks across, room for the Keep (#368, docs/keep.md).
+// Nobody's plot is in it. It is the one number that sizes the Heart.
+const HeartRings = 3
+
+// HeartHexes is how many hexagons the Heart has.
+const HeartHexes = 1 + 3*HeartRings*(HeartRings+1)
+
+// InHeart reports whether h is one of the Heart's hexagons.
+func (h Hex) InHeart() bool { return h.Ring() <= HeartRings }
+
+// Heart lists the Heart's hexagons: the middle, then each of its rings
+// from the inside out, each from its south corner, as plots are placed.
+func Heart() []Hex {
+	out := make([]Hex, 0, HeartHexes)
+	out = append(out, Hex{})
+	for k := 1; k <= HeartRings; k++ {
+		walk(k, func(h Hex) bool {
+			out = append(out, h)
+			return false
+		})
+	}
+	return out
+}
+
+// firstCorner is the corner each ring of plots starts at: steps[1]·k, the
+// hexagon straight south of the middle (towards +Z), where the Keep's gate
+// faces. The ring is walked from it the way round that steps go.
+const firstCorner = 1
+
 // Place returns the hexagon given to the nth to arrive. Place(0) is the
-// heart. After it the hexagons wind outwards in a spiral, ring by ring, so
-// the land stays compact and every new hexagon touches one placed before
-// it. A negative n gives the heart.
+// heart. After it the plots wind outwards in a spiral, ring by ring,
+// starting in the first ring past the Heart (ring HeartRings+1), so the
+// land stays compact and every new hexagon touches one placed before it
+// or the Heart. Each ring starts at its south corner. A negative n gives
+// the heart.
 func Place(n int) Hex {
 	if n <= 0 {
 		return Hex{}
 	}
-	// Ring k holds 6k hexagons, and rings 1 to k hold 3k(k+1).
+	// Ring k holds 6k hexagons, and rings 1 to k hold 3k(k+1); the plots
+	// skip the Heart's rings.
+	n += HeartHexes - 1
 	ring := 1
 	for 3*ring*(ring+1) < n {
 		ring++
 	}
 	i := n - 3*(ring-1)*ring - 1 // the place in the ring, from 0
-	// A ring starts at its corner in the last direction, and each of its
-	// six sides runs in one of the directions in turn.
-	h := Hex{steps[4].Q * ring, steps[4].R * ring}
-	for side := 0; side < 6; side++ {
-		for step := 0; step < ring; step++ {
-			if i == 0 {
-				return h
-			}
-			h = Hex{h.Q + steps[side].Q, h.R + steps[side].R}
-			i--
+	h, ok := walk(ring, func(at Hex) bool {
+		if i == 0 {
+			return true
 		}
+		i--
+		return false
+	})
+	if !ok {
+		panic("hexgrid: a ring is walked past its end") // not reached
 	}
 	return h
 }
 
-// Index returns the place of a hexagon in the order of placing: the n for
-// which Place(n) is h. The heart is 0.
-func Index(h Hex) int {
-	ring := h.Ring()
-	if ring == 0 {
-		return 0
-	}
-	// Walk the ring as Place does, counting.
-	n := 3*(ring-1)*ring + 1
-	at := Hex{steps[4].Q * ring, steps[4].R * ring}
+// walk goes round ring k from its first corner, calling stop for each
+// hexagon in order until it returns true. It returns that hexagon.
+func walk(k int, stop func(Hex) bool) (Hex, bool) {
+	c := steps[firstCorner]
+	h := Hex{c.Q * k, c.R * k}
 	for side := 0; side < 6; side++ {
-		for step := 0; step < ring; step++ {
-			if at == h {
-				return n
+		// From the corner steps[j]·k the side runs along steps[j+2].
+		d := steps[(firstCorner+2+side)%6]
+		for step := 0; step < k; step++ {
+			if stop(h) {
+				return h, true
 			}
-			at = Hex{at.Q + steps[side].Q, at.R + steps[side].R}
-			n++
+			h = Hex{h.Q + d.Q, h.R + d.R}
 		}
 	}
-	return n // not reached: every hexagon of a ring is on the walk
+	return Hex{}, false
+}
+
+// Index returns the place of a hexagon in the order of placing: the n for
+// which Place(n) is h. Every hexagon of the Heart gives 0, as the heart
+// does: none is a plot.
+func Index(h Hex) int {
+	ring := h.Ring()
+	if ring <= HeartRings {
+		return 0
+	}
+	n := 3*(ring-1)*ring + 1 - (HeartHexes - 1)
+	walk(ring, func(at Hex) bool {
+		if at == h {
+			return true
+		}
+		n++
+		return false
+	})
+	return n
 }
 
 // Outside returns how far the point (x, z) is outside a hexagon, in blocks:

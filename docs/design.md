@@ -1094,12 +1094,12 @@ settled.
 - **Each family or group of friends hosts its own server.** It is not one
   world for everybody, always online. The players on a server know each
   other, so the game does not try to stop cheating.
-- **A hexagon is 5 acres, for now.** That is 153 m from side to side, 306
-  blocks, and a run of about 27 seconds. It should feel large and
-  fulfilling: land to be proud of, with room for a keep, fields, a mine and
-  gardens, and projects that take several sessions. The size can still
-  change before worlds are saved; the H key in the game shows the border
-  on the ground.
+- **A hexagon is 1.25 acres (Tyson, 20 December 2026, #368).** That is
+  76 m from side to side, 153 blocks, and a run of about 13 seconds. It
+  is land to be proud of, with room for a house, fields, a mine and
+  gardens, and projects that take several sessions, and small enough that
+  a child can fill it. Earning more land is decided later (see "Open
+  questions"). The H key in the game shows the border on the ground.
 - **The world is tall and deep (#368).** It is 256 m tall. The land's
   surface is about 96 m up, so there is about 160 m of sky over it, room
   for the Keep's towers in the heart, and about 96 m of ground under it:
@@ -1116,21 +1116,33 @@ settled.
   hexagon, and all the roads connect, so players can explore and travel to
   each other's land.
 
-- **A heart.** The first hexagon is the server's own: shared ground with the
-  keep and the ways down to dungeons. Players' hexagons are placed
-  round it in a spiral, so the land stays compact. Planned (#368, #369):
-  the heart grows to seven hexagons (the middle and the first ring),
-  players' plots start in the second ring, and the Keep fills the heart:
-  its courtyard, the Hearthyard, holds the ways down to dungeons, a quest
-  board and the heart's hearth ([The Keep](keep.md)).
-- **The road rule.** From the middle of a hexagon a road runs to the middle
-  of each neighbour that exists, and is made when the neighbour is placed.
-  The owner cannot block it. Proposed details: a road is about 3 m wide,
-  follows the ground, bridges water, and the owner may later choose what it
-  is paved with.
+- **The Heart: 37 hexagons (#368).** The middle hexagon and the three
+  rings round it are the server's own: shared ground for the Keep (see
+  [The Keep](keep.md)) and the ways down to dungeons, about 535 m across
+  (1070 blocks). Nobody can build, break or chip anywhere in the Heart,
+  the host included. Players' hexagons are in the ring round the Heart
+  (ring 4, 24 places), placed in order round it so the land stays
+  compact. The first place is straight south of the Heart, facing the
+  Keep's gate, and the places go on round towards the west. The 18
+  places are the first 18 of ring 4. The Keep fills the Heart: its courtyard, the Hearthyard, will hold the ways
+  down to dungeons, a quest board and the heart's hearth. Until the Keep
+  is built the Heart is natural land, with the heart's hearth at its
+  middle.
+- **The road rule.** From the middle of a player's hexagon a road runs to
+  the middle of each neighbouring player's hexagon that exists, and is made
+  when the neighbour is placed. It sways gently from side to side. Each
+  player's hexagon also has a straight road in through the Heart to the
+  **Rim Road**, a ring road inside the Heart, 161 m from its middle, where the
+  Keep's Chasm will be. From the Rim Road a path runs north to the heart's
+  hearth, on the line of the Keep's Causeway (the Keep replaces it). The
+  owner cannot block a road. A road is 3 m wide, follows the ground,
+  bridges water, and the ground beside it is eased to meet it; the owner
+  may later choose what it is paved with.
 - **A ring of fogged land round the edge.** Past every outer edge of the
   players' land lies one more hexagon of generated terrain that nobody
-  controls, covered in fog of war. The land is really there, so the world
+  controls, covered in fog of war: ring 4 round the Heart before its
+  places are taken, and ring 5 past the players' land. The land is really
+  there, so the world
   fades into mist and does not end at an invisible wall. Players can look
   at it and cannot enter it: the border of the players' land stops them.
   Nobody can build, break or chip in it.
@@ -1156,7 +1168,9 @@ settled.
 ![Seven hexagons placed in order of joining, each with its own biome, and dirt roads between their middles](images/hex-plan.png)
 
 The picture is a plan, not the game, and not to scale: a heart and six
-players' hexagons on open land, with the fogged land round them in grey.
+players' hexagons on open land, with the fogged land round them in grey. It
+is from before #368: today the Heart is the middle and three rings of
+small hexagons, and the players' hexagons are in the ring round it.
 
 Proposed, not yet decided:
 
@@ -1326,3 +1340,6 @@ make there, are in [User interface standards](ui.md#open-decisions).
     tools or the dragon chip blocks. Aiming treats a carved or chipped
     block as whole. Movement does not (owner, 18 December 2026): a body
     walks at the height of the small cubes that are left.
+11. How does a player earn more land, for example a second hexagon?
+    Decided later (Tyson, 20 December 2026, #368). Today each player has
+    one hexagon of 1.25 acres.

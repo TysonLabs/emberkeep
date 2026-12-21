@@ -143,7 +143,7 @@ void main() {
 func blockFragment() string {
 	u0, v0, u1, v1 := atlas.UV(0)
 	span := func(f float32) string { return strconv.FormatFloat(float64(f), 'f', -1, 32) }
-	return fmt.Sprintf(blockFragmentShader, worldgen.MaxPlayers+1, atlas.Size, span(u1-u0), span(v0-v1), atlas.MaxMipLevel)
+	return fmt.Sprintf(blockFragmentShader, worldgen.MaxPlaced, atlas.Size, span(u1-u0), span(v0-v1), atlas.MaxMipLevel)
 }
 
 // drawn is one chunk on the graphics card. A mesh with no vertices is not

@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"strconv"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
@@ -66,9 +67,10 @@ func (p *plot) show(w *world.World, g hexgrid.Grid, h hexgrid.Hex) {
 		for s := 0; s <= steps; s++ {
 			t := float64(s) / float64(steps)
 			x, z := a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t
-			// The ground just inside the border: outside it may be land
-			// that is not there.
-			ix, iz := x+(p.middle[0]-x)*0.004, z+(p.middle[1]-z)*0.004
+			// The ground just inside the border, a block in, whatever the
+			// hexagon's size: outside it may be land that is not there.
+			d := math.Max(1, math.Hypot(p.middle[0]-x, p.middle[1]-z))
+			ix, iz := x+(p.middle[0]-x)/d, z+(p.middle[1]-z)/d
 			at := rl.NewVector3(float32(x), groundAt(w, int(math.Floor(ix)), int(math.Floor(iz))), float32(z))
 			if s > 0 {
 				p.lines = append(p.lines, last, at)
@@ -110,7 +112,7 @@ func whose(l worldgen.Land, me int, x, z float64) string {
 		if l.Owner(h) == me {
 			return "your own land"
 		}
-		return "the land of player " + string(rune('0'+l.Owner(h)))
+		return "the land of player " + strconv.Itoa(l.Owner(h))
 	case worldgen.Fog:
 		return "fogged land"
 	}

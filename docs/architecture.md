@@ -14,7 +14,7 @@ Technical decisions made so far, with the reason for each. Sections marked
 | Block size | 0.5 m | Visibly less blocky than 1 m blocks for 8× the data; 0.25 m would cost 64× |
 | Textures | 32×32 pixels per block face, in one atlas | The target look; point-filtered so pixels stay crisp |
 | Chunk size | 32×32×32 blocks (a 16 m cube) | Small enough to mesh and send quickly |
-| World size | A fixed box of 1120 m × 1120 m and 256 m tall (70 × 16 × 70 chunks), which holds the heart and three rings of 5 acre hexagons. The land's surface is about 96 m up, on 80 m of solid rock, with about 160 m of sky over it. Only land that is placed takes memory, and a chunk that is all one block, as the deep rock is, takes a few bytes | Room for 18 players' hexagons in two rings, and the fogged land round them, and height for a Keep with towers of 120 to 150 m over the heart and caverns in the rock (#368). Measured on an M3 Max (#368): 18 players take 188 MB and 10.3 s to generate; a player joining is sent 8 MB of chunks. Growing past that needs land that loads and unloads by distance |
+| World size | A fixed box of 896 m × 896 m and 256 m tall (56 × 16 × 56 chunks), which holds the Heart (37 hexagons of 1.25 acres: the middle and rings 1 to 3), the players' ring 4, and the fogged ring 5. The land's surface is about 96 m up, on 80 m of solid rock, with about 160 m of sky over it. Only land that is placed takes memory, and a chunk that is all one block, as the deep rock is, takes a few bytes | Room for a Heart of 37 hexagons with the Keep in it, 18 players' hexagons round it, and the fogged land round them, and height for a Keep with towers of 120 to 150 m over the Heart and caverns in the rock (#368). Measured on an M3 Max (#368, seed 1, 18 players): 12,537 chunks, 110 MB of Go memory, made in 3.1 s; the save is 2.0 MB and a join sends 4.9 MB. Growing past that needs land that loads and unloads by distance |
 | Client library | `raylib-go` to start | Window, input, textures, and audio through a small API with no editor |
 | Group size | Alone or in a party of up to 4; a server holds a few parties at most | A massive online world is out of scope |
 
@@ -24,16 +24,19 @@ Technical decisions made so far, with the reason for each. Sections marked
   says metres.
 - A chunk is 32 blocks per side. A chunk coordinate is a block coordinate
   divided by 32, rounded down.
-- The world is 2240 × 512 × 2240 blocks. X and Z are level; Y is up. The
-  middle of the heart is at the middle of the world.
+- The world is 1792 × 512 × 1792 blocks. X and Z are level; Y is up. The
+  middle of the Heart is at the middle of the world, (896, 896). +Z is
+  south: the small map has north up.
 - The land stands on rock `worldgen.Lift` (160) blocks deep, so its
   surface is about 194 blocks up and the water at 186
   (`worldgen.WaterLevel`). Every block under Lift is stone. The world was
   128 blocks tall, with the land on its floor, until #368: the land kept
   its shape and moved up.
-- The box was 1536 blocks across at first. The look of the land is still
-  measured from the old middle (`world.LandShift`), so a seed gives the
-  same valley round the heart as it did then.
+- The box was 1536 blocks across at first, then 2240, and 1792 since #368
+  made the hexagons smaller.
+  The look of the land is still measured from the old middle
+  (`world.LandShift`), so a seed gives the same valley round the heart as
+  it did then.
 
 ## Code layout
 
@@ -134,11 +137,20 @@ when the program starts: a built-in file with a mistake stops it.
 
 - `worldgen.New(seed, players)` is the layout: a `Land`. Its `Kind` says
   what a hexagon is: the `Heart`, a player's `Plot`, `Fog` (generated land
-  that touches a placed hexagon), or `Beyond` (nothing). `Owner` gives the
-  player's number. There is room for 18 players (`MaxPlayers`): six in the ring round the
-  heart, then twelve in the ring after it.
-- `Land.Generate()` builds the whole world in memory: about 55 MB of blocks
-  for one player (ten hexagons), 188 MB for 18. A chunk takes memory only
+  that touches a placed hexagon), or `Beyond` (nothing). The Heart is
+  37 hexagons: the middle and rings 1 to 3 (`hexgrid.HeartRings`, the one
+  number that sizes it, and `hexgrid.HeartHexes`; `hexgrid.Heart` lists
+  them). `Owner` gives the player's number. There is room for 18 players
+  (`MaxPlayers`): the first 18 of the 24 places of ring 4, round the
+  Heart. `MaxPlaced` (55) is the most placed hexagons.
+- `Land.Generate()` builds the whole world in memory. Measured on an M3
+  Max with seed 1 (`#368`): with 1 player, 9,571 chunks, 84 MB of Go
+  memory, made in 0.9 s; with 18 players, 12,537 chunks, 110 MB, made in
+  3.1 s (the 5-acre layout before it: 21,442 chunks, 187 MB, 10.2 s).
+  The game's mean frame (`-bench 20`) is 4.8 ms with 1 player and 6.4 ms
+  with 18 (the 5-acre layout: 3.6 ms and 8.5 ms): with 1 player the
+  Heart's 37 hexagons are more land in view than one 5-acre plot. A
+  chunk takes memory only
   once it holds a block that is not air, so open sky, and land that is not
   there, cost nothing. Where no land exists there is nothing at all.
 - **The rock under the land.** Under `worldgen.Lift` the rock fills every
@@ -156,17 +168,32 @@ when the program starts: a built-in file with a mistake stops it.
   hollows and here and there a higher, rocky hill. It is one function of
   the seed for the whole world, so land placed later meets land placed
   earlier.
-- **Hearths.** The ground at the middle of the heart and of each plot is
+- **Hearths.** The ground at the middle of the Heart and of each plot is
   level, at least one block above the water, with a brick floor, a ring of
-  stones and logs. Fogged hexagons have none.
-- **Roads.** A dirt road 3 m wide joins the middles of every two placed
-  neighbours. It sways once to each side of the straight line, and is on
-  the line at both ends and at the border. Its height is the ground along
-  its middle line, averaged so it rises and falls by single steps, and
-  never below one block above the water. The ground beside it is eased to
-  meet it. Over a pond the road is a plank deck with the water left under
-  it. The line is the same from either end, so the halves meet at the
-  border. `Land.Ground` is the height with roads and hearths counted.
+  stones and logs (`Land.Hearths`). The Heart's rings and fogged
+  hexagons have none.
+- **Roads** (`worldgen.Land.road`). Each is a list of straight stretches
+  (`stretches`) and one ring:
+  - A dirt road 3 m wide joins the middles of every two neighbouring
+    plots. It sways once to each side of the straight line, and is on the
+    line at both ends and at the border. The line is the same from either
+    end, so the halves meet at the border.
+  - Each plot (all are in ring 4, next to the Heart) has a straight road
+    from its middle towards the Heart's middle, through the Heart's
+    rings, ending on the Rim Road.
+  - The Rim Road (`worldgen.RimRoad`) is a ring 322 blocks from the
+    Heart's middle, inside the Heart, where docs/keep.md puts it.
+  - A straight path runs from the Rim Road due south of the middle to the
+    heart's hearth, on the line of the Keep's Causeway. Nothing else is
+    built inside the Rim Road, where the Keep's Chasm and Crag will be.
+  - A road's height is the ground along its middle line, averaged so it
+    rises and falls by single steps, and never below one block above the
+    water. Where a road meets the Rim Road its height eases to the Rim
+    Road's over 24 blocks. The ground beside it is eased to meet it over a
+    shoulder half as wide again as the height between them, 4 to 20
+    blocks, so the shoulder does not step more than about 2 blocks. Over a
+    pond the road is a plank deck with the water left under it.
+    `Land.Ground` is the height with roads and hearths counted.
 - Placing a player changes only their hexagon, the fogged land that comes
   into being round it, and a strip where each new road runs. A test holds
   this.
@@ -884,12 +911,16 @@ in. This replaces the valley the game began with.
 - Chunks stay square. A hexagon is a rule from a column (x, z) to hexagon
   coordinates, so ownership, biome and roads are looked up, not stored per
   block. `internal/hexgrid` holds that rule. Hexagons have flat tops, are
-  named by axial coordinates with the heart at (0, 0), and are 5 acres
-  (`hexgrid.PlotAcres`): a side of 176.5 blocks, 305.7 blocks across.
+  named by axial coordinates with the heart at (0, 0), and are 1.25 acres
+  (`hexgrid.PlotAcres`, #368; 5 acres before): a side of 88.25 blocks,
+  152.85 blocks across.
 - **Order of placing.** `hexgrid.Place(n)` gives the hexagon of the nth to
-  arrive: the heart, then a spiral outwards ring by ring, so each new
-  hexagon touches one placed before it. A saved world will depend on this
-  order, so it is fixed by a test.
+  arrive: 0 is the heart, then the plots go outwards ring by ring from
+  the ring past the Heart (`HeartRings` + 1, ring 4), so each new hexagon
+  touches the Heart or one placed before it. Each ring starts at its south corner,
+  `{0, k}`, facing the Keep's gate. `hexgrid.Index` undoes it and gives 0
+  for every hexagon of the Heart. A saved world depends on this order, so
+  it is fixed by a test.
 - **Built so far:** the geometry; the land generated by hexagon, with
   roads and hearths; fog over the fogged land; a border that stops the
   player; edits limited to the owner; and a player joining. Not yet:
@@ -897,14 +928,14 @@ in. This replaces the valley the game began with.
 - **The rules** are in `internal/worldgen` (`rules.go`), with the layout
   they depend on, so a server can apply them later. The client applies them
   now.
-  - `Land.Open(x, z)`: players may stand on the heart and on any player's
-    land. `physics.Player.Confine` undoes the part of a step that would
+  - `Land.Open(x, z)`: players may stand anywhere in the Heart and on any
+    player's land. `physics.Player.Confine` undoes the part of a step that would
     take the body off open ground, so the player slides along the border.
     The free camera (F) may go anywhere, and cannot set the body down on
     closed land.
   - `Land.MayEdit(player, x, y, z)`: a player changes blocks only in their
     own hexagon, and not a road, the 10 blocks of air above a road, or
-    their hearth. `build.BreakIf`, `PlaceIf` and `ChipIf` take the rule
+    their hearth. Nobody changes a block of the Heart's 37 hexagons. `build.BreakIf`, `PlaceIf` and `ChipIf` take the rule
     and leave the blocks it refuses, so an edit across a border is cut at
     the border.
   - `Land.Join(world)` places one more player. Every column that the new
@@ -914,7 +945,8 @@ in. This replaces the valley the game began with.
 - **Fog.** `Land.Mist(x, z)` is how much fog lies on a place: none on
   placed land, 0.3 at once past its border, and complete 110 blocks from
   it. The block shader works out the same number for every point from the
-  middles of the placed hexagons (`scene.setLand`), using the measure in
+  middles of the placed hexagons, the Heart's 37 among them
+  (`Land.Placed`, at most `MaxPlaced`; `scene.setLand`), using the measure in
   `hexgrid.Grid.Outside`. The fog is the colour of the sky at the horizon,
   so the land fades out before its far edge. Ground cover is not grown on
   fogged land.
@@ -932,7 +964,7 @@ in. This replaces the valley the game began with.
   the hexagon it falls in. The client checks too, to answer at once; today
   it is the only check.
 - **The fogged ring.** Every hexagon next to a player's hexagon or the
-  heart, and not itself placed, is generated from the same seed and kept as
+  Heart, and not itself placed, is generated from the same seed and kept as
   fogged land: sent to clients near it, drawn under thick fog, and closed to
   all edits. Players cannot enter it: its border with placed land is solid
   to movement, on the server and in the client. Land beyond that ring is not generated. When a fogged hexagon
@@ -1919,7 +1951,7 @@ optional). The playground checks it with
 The end's health and harm make its enemies stronger; the boss's numbers
 are its own, times `party_health` alone. Enemy levels (#367 part 2):
 `Dungeon.LevelOf(foe)` gives a foe's level, which the server keeps on the
-thing (`thing.level`) and tells in `proto.Thing.Level` (protocol 15);
+thing (`thing.level`) and tells in `proto.Thing.Level` (protocol 15, #367);
 the arena's `nature_elemental` foe has level 10, its seedlings the end's
 `foe_level`, Sparring creatures `sparLevel` (1, in `spar.go` with their
 other numbers) and the dummy none (0). `Server.hurt` takes the share

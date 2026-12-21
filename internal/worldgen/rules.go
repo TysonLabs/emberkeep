@@ -3,7 +3,6 @@ package worldgen
 import (
 	"math"
 
-	"github.com/TysonLabs/emberkeep/internal/hexgrid"
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
@@ -23,7 +22,7 @@ const (
 	MistEdge = 0.3
 )
 
-// Open reports whether players may stand at (x, z): on the heart or on any
+// Open reports whether players may stand at (x, z): in the Heart or on any
 // player's land. Fogged land, and where there is no land, are closed.
 func (l Land) Open(x, z float64) bool {
 	if math.IsNaN(x) || math.IsNaN(z) || math.IsInf(x, 0) || math.IsInf(z, 0) {
@@ -101,8 +100,8 @@ func (l Land) MayEdit(player, x, y, z int) bool {
 func (l Land) Mist(x, z float64) float64 {
 	g := l.Grid()
 	nearest := math.Inf(1)
-	for n := 0; n <= l.Players; n++ {
-		nearest = math.Min(nearest, g.Outside(hexgrid.Place(n), x, z))
+	for _, h := range l.placedHexes() {
+		nearest = math.Min(nearest, g.Outside(h, x, z))
 	}
 	if nearest <= 0 {
 		return 0
@@ -110,14 +109,29 @@ func (l Land) Mist(x, z float64) float64 {
 	return MistEdge + (1-MistEdge)*math.Min(1, nearest/MistDepth)
 }
 
-// Placed lists the middles of the placed hexagons: the heart, then each
-// player's, in order.
+// Placed lists the middles of the placed hexagons: the Heart's, the
+// middle first, then each player's, in order. There are at most MaxPlaced.
 func (l Land) Placed() [][2]float64 {
 	g := l.Grid()
-	out := make([][2]float64, 0, l.Players+1)
-	for n := 0; n <= l.Players; n++ {
-		x, z := g.Centre(hexgrid.Place(n))
+	hexes := l.placedHexes()
+	out := make([][2]float64, 0, len(hexes))
+	for _, h := range hexes {
+		x, z := g.Centre(h)
 		out = append(out, [2]float64{x, z})
+	}
+	return out
+}
+
+// Hearths lists the middles of the hexagons with a hearth: the heart's, in
+// the middle of the Heart, then each player's, in order.
+func (l Land) Hearths() [][2]float64 {
+	g := l.Grid()
+	var out [][2]float64
+	for _, h := range l.placedHexes() {
+		if l.hearth(h) {
+			x, z := g.Centre(h)
+			out = append(out, [2]float64{x, z})
+		}
 	}
 	return out
 }

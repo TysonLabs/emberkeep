@@ -2,26 +2,29 @@ package world
 
 // The world is a fixed box of chunks. These sizes are in chunks. The box is
 // room for land to be placed in, not land: only chunks that hold blocks take
-// memory. It holds the heart and three rings of 5 acre hexagons round it:
-// two rings of players' land, and a ring of fogged land past them.
+// memory. It holds the Heart (the middle hexagon and three rings round
+// it), the ring of 1.25 acre hexagons of players' land round it (ring 4),
+// and the fogged land past them, ring 5 (#368).
 const (
-	WorldChunksX = 70
+	WorldChunksX = 56
 	WorldChunksY = 16
-	WorldChunksZ = 70
+	WorldChunksZ = 56
 )
 
-// The world's size in blocks: 2240 × 128 × 2240, which is 1120 m × 64 m × 1120 m.
+// The world's size in blocks: 1792 × 512 × 1792, which is 896 m × 256 m × 896 m.
 const (
 	WorldSizeX = WorldChunksX * ChunkSize
 	WorldSizeY = WorldChunksY * ChunkSize
 	WorldSizeZ = WorldChunksZ * ChunkSize
 )
 
-// LandShift is how far the middle of the world moved, on X and on Z, when
-// the box grew from 48 chunks across. The first worlds had their heart at
-// block 768. Everything that gives the land its look from a place (the
-// hills, the trees, the ground cover, the patches of light) takes this off
-// first, so a seed gives the same valley round the heart as it always did.
+// LandShift is how far the middle of the world moved, on X and on Z, as
+// the box grew from 48 chunks across (to 70, then 56 with the small
+// hexagons of #368). The first worlds
+// had their heart at block 768. Everything that gives the land its look
+// from a place (the hills, the trees, the ground cover, the patches of
+// light) takes this off first, so a seed gives the same valley round the
+// heart as it always did.
 const LandShift = WorldSizeX/2 - 768
 
 // World holds the chunks of the fixed-size world. A chunk takes memory (32 KB)

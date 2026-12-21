@@ -9,6 +9,7 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/proto"
+	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
 // heard gives what the server has said to a player of the kinds a fight
@@ -28,6 +29,20 @@ func heard(s *Server, who int) (out []proto.Event) {
 func fight(t *testing.T) (s *Server, ann, bob *client, dummy int) {
 	t.Helper()
 	s = newServer(t, 2)
+	// A level lane east of where Ann starts, the way she faces, longer
+	// than a shot's range, so the hills of the seed never stop a blow or
+	// an arrow. It is made before anyone joins, so their copies have it.
+	hx, hz := s.home(1)
+	x0, z0 := int(math.Floor(hx)), int(math.Floor(hz))
+	y0 := s.land.Ground(x0, z0)
+	for x := x0 - 4; x <= x0+40; x++ {
+		for z := z0 - 4; z <= z0+4; z++ {
+			s.world.Set(x, y0-1, z, world.Stone)
+			for y := y0; y < y0+40; y++ {
+				s.world.Set(x, y, z, world.Air)
+			}
+		}
+	}
 	ann, bob = join(t, s, "Ann"), join(t, s, "Bob")
 	at := ann.welcome.At
 	s.Handle(ann.who, proto.Moved{Pos: at, Yaw: 0})
