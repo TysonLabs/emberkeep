@@ -197,7 +197,7 @@ func TestJoin(t *testing.T) {
 		w.Set(wx, y, wz, world.Brick)
 	}
 	// And a chipped block deep under that road, which stays stone.
-	if w.At(wx, 2, wz) != world.Stone || w.Carve(wx, 2, wz, func(sx, sy, sz int) bool { return sx == 0 }) == 0 {
+	if w.At(wx, Lift+2, wz) != world.Stone || w.Carve(wx, Lift+2, wz, func(sx, sy, sz int) bool { return sx == 0 }) == 0 {
 		t.Fatal("the test could not chip a block under the road")
 	}
 
@@ -218,7 +218,7 @@ func TestJoin(t *testing.T) {
 	if w.At(wx, wy, wz) != world.Air || w.At(wx, wy-1, wz) != world.Dirt {
 		t.Errorf("where the new road runs there is %v on %v", w.At(wx, wy, wz), w.At(wx, wy-1, wz))
 	}
-	if w.PartAt(wx, 2, wz) != nil {
+	if w.PartAt(wx, Lift+2, wz) != nil {
 		t.Error("a chipped block in a column the road replaced was not made whole")
 	}
 	// But for those changes, the world is the one the new layout generates.
@@ -242,7 +242,7 @@ func TestJoinIncludesCanopiesPastTheLandBounds(t *testing.T) {
 	// With this real seed, a tree rooted at the edge of player 3's new
 	// fogged ring hangs leaves just beyond the hexagons' bounding box.
 	const seed = 0
-	const x, y, z = 955 + landShift, 40, 1381 + landShift
+	const x, y, z = 955 + landShift, Lift + 40, 1381 + landShift
 	l := New(seed, 2)
 	w := l.Generate()
 	fresh := New(seed, 3).Generate()

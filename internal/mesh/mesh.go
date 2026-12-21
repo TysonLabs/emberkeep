@@ -98,13 +98,45 @@ func faceTile(w *world.World, b world.BlockID, s *side, x, y, z int) world.Tile 
 func Build(w *world.World, cx, cy, cz int) *ChunkMesh {
 	out := new(ChunkMesh)
 	c := w.Chunk(cx, cy, cz)
-	if c == nil {
+	if c == nil || buried(w, cx, cy, cz) {
 		return out
 	}
 	ox, oy, oz := cx*world.ChunkSize, cy*world.ChunkSize, cz*world.ChunkSize
 	addParted(w, c, [3]int{ox, oy, oz}, out, plainShade)
 	addBlockFaces(w, c, [3]int{ox, oy, oz}, out, plainLight)
 	return out
+}
+
+// buried reports whether a chunk has no face to draw because it is solid
+// (world.World.Solid) and so is every chunk round it, or the world ends
+// there below or at the side, where faces are not drawn (faceVisible), or
+// at the side is a column of chunks that holds nothing at all: no land is
+// there, so the side is the foot of the land, which only someone outside
+// it could see, as the world's outer walls. Most of the deep rock is such
+// chunks, and this is much quicker than looking at each of their blocks.
+func buried(w *world.World, cx, cy, cz int) bool {
+	if !w.Solid(cx, cy, cz) {
+		return false
+	}
+	for _, s := range sides {
+		nx, ny, nz := cx+s.offset[0], cy+s.offset[1], cz+s.offset[2]
+		outside := ny < 0 || nx < 0 || nx >= world.WorldChunksX || nz < 0 || nz >= world.WorldChunksZ
+		if !outside && !w.Solid(nx, ny, nz) && (s.offset[1] != 0 || !emptyColumn(w, nx, nz)) {
+			return false
+		}
+	}
+	return true
+}
+
+// emptyColumn reports whether no chunk of the column of chunks at (cx, cz)
+// holds a block.
+func emptyColumn(w *world.World, cx, cz int) bool {
+	for cy := range world.WorldChunksY {
+		if w.Chunk(cx, cy, cz) != nil {
+			return false
+		}
+	}
+	return true
 }
 
 // addParted adds the blocks of the chunk that have lost pieces, lit by

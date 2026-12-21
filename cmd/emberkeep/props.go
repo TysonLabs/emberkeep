@@ -179,7 +179,7 @@ func propVoxelChance(x, z, voxel int) float32 {
 // by; anything built overhead means there is no such place.
 func ground(w *world.World, x, z int) (y int, b world.BlockID, ok bool) {
 	above := world.Air
-	for y := world.WorldSizeY - 1; y >= 0; y-- {
+	for y := w.Ceiling(x, z) - 1; y >= 0; y-- {
 		b := w.At(x, y, z)
 		switch b {
 		case world.Grass, world.Sand, world.Stone:

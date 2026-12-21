@@ -14,6 +14,24 @@ How playtesters report what they see, and what to try in the current build.
 - Reports get the `playtest` label. Engineering and design sort them, and
   ask on the issue if they need more.
 
+## What to try in 0.8.7
+
+0.8.7 is protocol 14: it does not play with 0.8.6. Every game and server must update.
+
+A taller world (#368).
+
+- **The same land, higher up.** The world is now 256 m tall. The land
+  looks as it did, but stands about 96 m up on solid rock, with about
+  160 m of sky over it. A world saved by 0.8.6 loads lifted, with
+  everything built on it and each player where they stood. Report any
+  place where the land, a road, a hearth, a pond or something built is
+  not where it was, or a step where old land meets new.
+- **Dig deep.** In your own hexagon, dig down: under 3 m of soil there is
+  stone, about 96 m of it. Report anything odd at the bottom, at the
+  edge of the land, or on the small map.
+- **Same speed.** Joining, loading and frame rate should feel as before.
+  Report a slower start or lower frame rate, with your computer.
+
 ## What to try in 0.8.6
 
 0.8.6 is protocol 13, as 0.8.5: it plays with 0.8.5.

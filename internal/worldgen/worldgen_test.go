@@ -146,8 +146,13 @@ func TestHeightRange(t *testing.T) {
 	})
 	// There is water to swim in and a hill to climb, and room above the
 	// highest ground for a tree and a tower.
-	if low >= WaterLevel-3 || high < rockLine+4 || high > 96 {
+	if low >= WaterLevel-3 || high < rockLine+4 || high > Lift+96 {
 		t.Errorf("heights run from %d to %d", low, high)
+	}
+	// Under the lowest ground's soil there is rock down past Lift, so all
+	// that is under Lift is stone (see fill).
+	if low-1-soilDepth <= Lift {
+		t.Errorf("the lowest ground, %d, has soil at or under Lift (%d)", low, Lift)
 	}
 }
 
@@ -164,6 +169,7 @@ func TestLayers(t *testing.T) {
 		{world.Grass, 40, 33, world.Dirt},
 		{world.Grass, 40, 32, world.Stone},
 		{world.Grass, 40, 0, world.Stone},
+		{world.Grass, 40, -Lift, world.Stone},
 		{world.Dirt, 40, 39, world.Dirt},
 		{world.Dirt, 40, 36, world.Dirt},
 		{world.Brick, 40, 39, world.Brick},
@@ -172,14 +178,15 @@ func TestLayers(t *testing.T) {
 		{world.Sand, 20, 13, world.Sand},
 		{world.Sand, 20, 12, world.Stone},
 		{world.Sand, 20, 20, world.Water},
-		{world.Sand, 20, WaterLevel - 1, world.Water},
-		{world.Sand, 20, WaterLevel, world.Air},
+		{world.Sand, 20, WaterLevel - Lift - 1, world.Water},
+		{world.Sand, 20, WaterLevel - Lift, world.Air},
 		{world.Stone, 90, 89, world.Stone},
 		{world.Stone, 90, 88, world.Stone},
 	}
 	for _, tc := range cases {
-		if got := blockAt(tc.top, tc.height, tc.y); got != tc.want {
-			t.Errorf("blockAt(%v, height %d, y %d) = %v, want %v", tc.top, tc.height, tc.y, got, tc.want)
+		// The heights are above the rock under the land.
+		if got := blockAt(tc.top, Lift+tc.height, Lift+tc.y); got != tc.want {
+			t.Errorf("blockAt(%v, height Lift+%d, y Lift+%d) = %v, want %v", tc.top, tc.height, tc.y, got, tc.want)
 		}
 	}
 }
@@ -197,8 +204,9 @@ func TestColumnsMatchTheLand(t *testing.T) {
 		kinds[kind]++
 		if kind == Beyond {
 			for y := 0; y < world.WorldSizeY; y++ {
-				// A tree at the edge may hang its leaves over the edge.
-				if b := w.At(x, y, z); b != world.Air && b != world.Leaves {
+				// A tree at the edge may hang its leaves over the edge,
+				// and the rock under the land fills the chunks it reaches.
+				if b := w.At(x, y, z); b != world.Air && b != world.Leaves && (y >= Lift || b != world.Stone) {
 					t.Fatalf("column (%d,%d) is beyond the land and holds %v at y=%d", x, z, b, y)
 				}
 			}
@@ -233,8 +241,10 @@ func TestColumnsMatchTheLand(t *testing.T) {
 				if y < WaterLevel {
 					want = world.Water
 				}
-				if y < Height(testSeed, x, z) {
+				if bed := Height(testSeed, x, z); y >= bed-1-soilDepth && y < bed {
 					want = world.Sand
+				} else if y < bed {
+					want = world.Stone // the rock under the bed
 				}
 				if b != want {
 					t.Fatalf("column (%d,%d): under the bridge at y=%d is %v, want %v", x, z, y, b, want)
@@ -555,5 +565,40 @@ func TestTopIsTheGeneratedSurface(t *testing.T) {
 	}
 	if trees == 0 {
 		t.Log("no tree on the lines looked at")
+	}
+}
+
+// Under the land is rock: every chunk under Lift in a column of chunks the
+// land reaches into is Stone, stored as Stone alone, so the deep rock
+// costs next to no memory, and nothing else is there (#368).
+func TestTheRockUnderTheLand(t *testing.T) {
+	if Lift%world.ChunkSize != 0 || RockChunks < 1 {
+		t.Fatalf("Lift (%d) is not a whole number of chunks", Lift)
+	}
+	w := land()
+	reached := map[[2]int]bool{}
+	eachColumn(1, func(x, z int) {
+		if three.KindAt(x, z) != Beyond {
+			reached[[2]int{x / world.ChunkSize, z / world.ChunkSize}] = true
+		}
+	})
+	for cx := range world.WorldChunksX {
+		for cz := range world.WorldChunksZ {
+			for cy := range RockChunks {
+				c := w.Chunk(cx, cy, cz)
+				if !reached[[2]int{cx, cz}] {
+					if c != nil {
+						t.Fatalf("chunk (%d, %d, %d) holds rock where no land is", cx, cy, cz)
+					}
+					continue
+				}
+				if b, one := c.Uniform(); c == nil || !one || b != world.Stone {
+					t.Fatalf("chunk (%d, %d, %d) under the land is not Stone alone", cx, cy, cz)
+				}
+			}
+		}
+	}
+	if len(reached) == 0 {
+		t.Fatal("no land")
 	}
 }

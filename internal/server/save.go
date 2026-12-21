@@ -42,7 +42,9 @@ import (
 //	many bytes their dungeon deeds have (#324), then those bytes: the
 //	record that dungeon.Deeds.Append writes, with its own form
 //	each chunk that is not all air: where it is, and its blocks as
-//	world.AppendChunk writes them
+//	world.AppendChunk writes them (a chunk that is all one block, as most
+//	of the rock under the land is, takes a few bytes). Form 9 is the form
+//	of a world 512 blocks tall (#368); the others were 128 blocks tall.
 //
 // Every chunk is saved, not only the changed ones, so a saved world does
 // not change when the way land is made changes.
@@ -52,13 +54,24 @@ const (
 	// saveForm is the form written. Form 1 has no blueprints, form 2 no
 	// workshop builds, form 3 no own blocks, form 4 no build bars and
 	// form 5 no Season 1 progress, form 6 no gear and form 7 no dungeon
-	// deeds; all are still read.
+	// deeds, and forms 1 to 8 are of a world 128 blocks tall (tallForm);
+	// all are still read.
 	// A player read from a form without a bar has proto.DefaultBar, one
 	// without progress starts Season 1 new (progress.New), and one without
 	// gear has the starting kit (gear.Start), and one without deeds has
 	// cleared nothing. Since form 4 the chunks are in world's chunk form
 	// 2; world reads both.
-	saveForm = 8
+	saveForm = 9
+	// tallForm is the first form of a world 512 blocks tall, with the land
+	// lifted by worldgen.Lift and rock under it (#368). A world of an older
+	// form was 128 blocks tall: it is lifted as it is read, its chunks
+	// moved up by worldgen.RockChunks, the players by worldgen.Lift, and
+	// the rock laid under it (worldgen.LayRock), so it is the world the
+	// land makes now, with what players built.
+	tallForm = 9
+	// oldChunksY is how many chunks tall the world of a form before
+	// tallForm was.
+	oldChunksY = 4
 	// maxSavedDeeds is the most bytes a player's deeds may take in a file:
 	// far more than full lists need.
 	maxSavedDeeds = 1 << 14
@@ -128,8 +141,14 @@ func (s *Server) Snapshot() *Snapshot {
 func (n *Snapshot) WriteTo(w io.Writer) (int64, error) { return n.writeForm(w, saveForm) }
 
 // writeForm writes the snapshot in a form from 3 up: tests write older
-// forms with it, to check they are still read.
+// forms with it, to check they are still read. A form older than tallForm
+// is written as the world was then: lowered by worldgen.Lift, without the
+// rock under it.
 func (n *Snapshot) writeForm(w io.Writer, form uint64) (int64, error) {
+	lower := 0
+	if form < tallForm {
+		lower = worldgen.RockChunks
+	}
 	count := &counter{w: w}
 	if _, err := io.WriteString(count, saveMagic); err != nil {
 		return count.n, err
@@ -147,9 +166,9 @@ func (n *Snapshot) writeForm(w io.Writer, form uint64) (int64, error) {
 		b.Write(p.key[:])
 		num(uint64(len(p.name)))
 		b.WriteString(p.name)
-		for _, v := range p.pos {
-			real(v)
-		}
+		real(p.pos[0])
+		real(p.pos[1] - float64(lower*world.ChunkSize))
+		real(p.pos[2])
 		real(p.yaw)
 		filled := 0
 		for _, data := range p.blueprints {
@@ -220,10 +239,19 @@ func (n *Snapshot) writeForm(w io.Writer, form uint64) (int64, error) {
 		num(uint64(len(record)))
 		b.Write(record)
 	}
-	num(uint64(len(n.at)))
+	kept := 0
+	for _, c := range n.at {
+		if c[1] >= lower {
+			kept++
+		}
+	}
+	num(uint64(kept))
 	for i, c := range n.at {
+		if c[1] < lower {
+			continue
+		}
 		num(uint64(c[0]))
-		num(uint64(c[1]))
+		num(uint64(c[1] - lower))
 		num(uint64(c[2]))
 		num(uint64(len(n.chunks[i])))
 		b.Write(n.chunks[i])
@@ -305,6 +333,9 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 		raw := string(bytes(num(proto.MaxNameBytes)))
 		name, ok := CleanName(raw)
 		p.pos = [3]float64{real(), real(), real()}
+		if form < tallForm {
+			p.pos[1] += worldgen.Lift
+		}
 		p.yaw = real()
 		if form >= 2 {
 			filled := int(num(build.Slots))
@@ -422,7 +453,14 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	}
 	chunks := int(num(world.WorldChunksX * world.WorldChunksY * world.WorldChunksZ))
 	for i := 0; i < chunks && failed == nil; i++ {
-		cx, cy, cz := int(num(world.WorldChunksX)), int(num(world.WorldChunksY)), int(num(world.WorldChunksZ))
+		var cx, cy, cz int
+		if form < tallForm {
+			// A world from before the land was lifted: its chunks move up.
+			cx, cy, cz = int(num(world.WorldChunksX-1)), int(num(oldChunksY-1)), int(num(world.WorldChunksZ-1))
+			cy += worldgen.RockChunks
+		} else {
+			cx, cy, cz = int(num(world.WorldChunksX)), int(num(world.WorldChunksY)), int(num(world.WorldChunksZ))
+		}
 		data := bytes(num(maxSavedChunk))
 		if failed != nil {
 			break
@@ -439,6 +477,10 @@ func Load(r io.Reader, capacity int) (*Server, error) {
 	}
 	if failed != nil {
 		return bad("%v", failed)
+	}
+	if form < tallForm {
+		worldgen.LayRock(s.world)
+		s.dirty = true
 	}
 	for s.land.Players < capacity {
 		next, ok := s.land.Join(s.world)

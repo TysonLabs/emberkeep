@@ -181,3 +181,15 @@ func TestReset(t *testing.T) {
 		t.Error("did not build at once after Reset")
 	}
 }
+
+// The world is 512 blocks tall (#368): a height past 255 is kept whole.
+func TestHighGroundKeepsItsHeight(t *testing.T) {
+	w := new(world.World)
+	for _, y := range []int{300, world.WorldSizeY - 1} {
+		w.Set(40, y, 40, world.Stone)
+		var m Map
+		if b, high := m.top(w, 40, 40); b != world.Stone || high != y+1 {
+			t.Errorf("ground at %d reads as %v at %d, want Stone at %d", y, b, high, y+1)
+		}
+	}
+}

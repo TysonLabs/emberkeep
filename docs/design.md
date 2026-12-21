@@ -1019,6 +1019,12 @@ stand in the new land is still to be settled.
   gardens, and projects that take several sessions. The size can still
   change before worlds are saved; the H key in the game shows the border
   on the ground.
+- **The world is tall and deep (#368).** It is 256 m tall. The land's
+  surface is about 96 m up, so there is about 160 m of sky over it, room
+  for the Keep's towers in the heart, and about 96 m of ground under it:
+  3 m of soil, then solid stone all the way down. An owner can dig deep
+  into their own hexagon. Large caverns with underground water and
+  waterfalls in the rock are planned.
 - **The owner shapes it.** The owner builds and landscapes as they like, and
   chooses the hexagon's biome and environment. All of the hexagon is the
   owner's to edit, right up to every edge. There is no rim that is held

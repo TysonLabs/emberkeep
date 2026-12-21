@@ -43,8 +43,10 @@ import (
 // Name on DungeonState and DungeonNote. Version 13 (#340) added Weak to
 // Hurt: the blow landed while the end boss glowed, and did double harm;
 // and Draw to Strike (#341): how long the Bow's arrow was drawn, and
-// Patch to Spot.
-const Version = 13
+// Patch to Spot. Version 14 (#368) is the world 512 blocks tall, with the
+// land lifted: a client and a server of another height do not agree on
+// where anything is.
+const Version = 14
 
 const (
 	// MaxName is the most characters a player's name may have.

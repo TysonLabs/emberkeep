@@ -44,7 +44,7 @@ func Skipped(b world.BlockID) bool {
 // ground at all.
 type column struct {
 	top  [world.ChunkSize * world.ChunkSize]world.BlockID
-	high [world.ChunkSize * world.ChunkSize]uint8
+	high [world.ChunkSize * world.ChunkSize]uint16
 }
 
 // Map is the small map's picture and what it was built from. The zero
@@ -175,7 +175,7 @@ func read(w *world.World, cx, cz int) *column {
 			lx, lz := i%world.ChunkSize, i/world.ChunkSize
 			for ly := world.ChunkSize - 1; ly >= 0; ly-- {
 				if b := ch.At(lx, ly, lz); !Skipped(b) {
-					c.top[i], c.high[i] = b, uint8(cy*world.ChunkSize+ly+1)
+					c.top[i], c.high[i] = b, uint16(cy*world.ChunkSize+ly+1)
 					left--
 					break
 				}

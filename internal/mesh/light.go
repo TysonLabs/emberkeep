@@ -210,7 +210,7 @@ func (l *lighter) at(x, y, z int) *corner {
 func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
 	out := new(ChunkMesh)
 	c := w.Chunk(cx, cy, cz)
-	if c == nil {
+	if c == nil || buried(w, cx, cy, cz) {
 		return out
 	}
 	l := &lighter{

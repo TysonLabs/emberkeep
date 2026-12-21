@@ -29,7 +29,7 @@ func newPlot() *plot { return &plot{} }
 // the highest block that is not air, leaves or a trunk. The small map
 // skips the same blocks (smallmap.Skipped).
 func groundAt(w *world.World, x, z int) float32 {
-	for y := world.WorldSizeY - 1; y >= 0; y-- {
+	for y := w.Ceiling(x, z) - 1; y >= 0; y-- {
 		if !smallmap.Skipped(w.At(x, y, z)) {
 			return float32(y + 1)
 		}

@@ -13,13 +13,18 @@ import (
 
 // All lengths are in blocks (0.5 m).
 const (
+	// Lift is how far the land stands above the bottom of the world: the
+	// depth of the rock under it. The first worlds were 128 blocks tall with
+	// the land at the bottom; the land kept its shape and moved up by Lift
+	// when the world grew taller (#368), with solid rock under it.
+	Lift = 160
 	// WaterLevel is the height of the water surface: water fills every empty
 	// block below it.
-	WaterLevel = 26
+	WaterLevel = Lift + 26
 	// beachHeight is how far above the water the sand reaches.
 	beachHeight = 2
 	// rockLine is the height above which the surface is bare stone.
-	rockLine = 66
+	rockLine = Lift + 66
 	// soilDepth is how many blocks of dirt or sand lie under the surface block.
 	soilDepth = 3 * world.BlocksPerMetre
 	// maxHeight leaves the top layers of the world free.
@@ -94,7 +99,7 @@ func Height(seed uint32, x, z int) int {
 
 func natural(seed uint32, fx, fz float64) float64 {
 	fx, fz = fx-landShift, fz-landShift
-	h := 34 + (fbm(fx/90, fz/90, seed+saltHills)-0.5)*38
+	h := Lift + 34 + (fbm(fx/90, fz/90, seed+saltHills)-0.5)*38
 	h += 26 * smoothstep(0.6, 0.8, fbm(fx/170, fz/170, seed+saltRidge))
 	h += (fbm(fx/14, fz/14, seed+saltDetail) - 0.5) * 5
 	return math.Min(maxHeight, math.Max(1, h))
@@ -162,7 +167,9 @@ func (l Land) plantTree(w *world.World, x, z int) {
 					continue
 				}
 				d := float64(dx*dx+dz*dz)/(radius*radius) + float64(dy*dy)/(radiusY*radiusY)
-				ragged := (hash(sx+dx+(crown+dy)*57, sz+dz, seed+saltLeaf) - 0.5) * 0.5
+				// Measured from Lift, so a canopy kept its shape when the
+				// land was lifted (#368).
+				ragged := (hash(sx+dx+(crown+dy-Lift)*57, sz+dz, seed+saltLeaf) - 0.5) * 0.5
 				if d < 0.85+ragged && w.At(x+dx, crown+dy, z+dz) == world.Air {
 					w.Set(x+dx, crown+dy, z+dz, world.Leaves)
 				}

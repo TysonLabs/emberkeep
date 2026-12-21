@@ -6,7 +6,7 @@ package world
 // two rings of players' land, and a ring of fogged land past them.
 const (
 	WorldChunksX = 70
-	WorldChunksY = 4
+	WorldChunksY = 16
 	WorldChunksZ = 70
 )
 
@@ -63,6 +63,77 @@ func (w *World) Chunks() int {
 		}
 	}
 	return n
+}
+
+// Settle stores every chunk from chunk column (cx0, cz0) up to, not
+// including, (cx1, cz1) that is all one block as that block alone, and
+// forgets the ones that are all Air, so they take next to no memory. The
+// blocks do not change. A generator calls it on land it has made.
+func (w *World) Settle(cx0, cz0, cx1, cz1 int) {
+	for cy := range WorldChunksY {
+		for cz := max(cz0, 0); cz < min(cz1, WorldChunksZ); cz++ {
+			for cx := max(cx0, 0); cx < min(cx1, WorldChunksX); cx++ {
+				i := (cy*WorldChunksZ+cz)*WorldChunksX + cx
+				if c := w.chunks[i]; c != nil && c.settle() {
+					w.chunks[i] = nil
+				}
+			}
+		}
+	}
+}
+
+// FillChunk makes the chunk at chunk coordinates all block b, stored as b
+// alone, and forgets the pieces its blocks had lost. b must not be a
+// player's own block (CustomBase and up). It reports false, and changes
+// nothing, outside the world or for such a block.
+func (w *World) FillChunk(cx, cy, cz int, b BlockID) bool {
+	i, in := chunkAt(cx, cy, cz)
+	if !in || b >= customMarker {
+		return false
+	}
+	if w.parted[i] > 0 {
+		for k := range w.parts {
+			if int(k[0])/ChunkSize == cx && int(k[1])/ChunkSize == cy && int(k[2])/ChunkSize == cz {
+				delete(w.parts, k)
+			}
+		}
+		w.parted[i] = 0
+	}
+	w.chunks[i] = nil
+	if b != Air {
+		w.chunks[i] = uniformChunk(b)
+	}
+	return true
+}
+
+// Solid reports whether the chunk at chunk coordinates is stored as one
+// opaque block with no pieces missing: none of its blocks shows a face to
+// another of them, or to a chunk like it.
+func (w *World) Solid(cx, cy, cz int) bool {
+	i, in := chunkAt(cx, cy, cz)
+	if !in || w.chunks[i] == nil || w.parted[i] > 0 {
+		return false
+	}
+	b, one := w.chunks[i].Uniform()
+	return one && b.Opaque()
+}
+
+// Ceiling returns a height in the column of blocks at (x, z) that every
+// block of it that is not Air lies under: the top of the highest chunk of
+// the column that holds blocks, or 0 for none. Looking down a column for
+// its ground can start there instead of at the top of the world. Outside
+// the world it is 0.
+func (w *World) Ceiling(x, z int) int {
+	if !InWorld(x, 0, z) {
+		return 0
+	}
+	cx, cz := x/ChunkSize, z/ChunkSize
+	for cy := WorldChunksY - 1; cy >= 0; cy-- {
+		if w.chunks[(cy*WorldChunksZ+cz)*WorldChunksX+cx] != nil {
+			return (cy + 1) * ChunkSize
+		}
+	}
+	return 0
 }
 
 // At returns the block at world block coordinates. Coordinates outside the
