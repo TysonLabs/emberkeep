@@ -177,6 +177,7 @@ func stampable(w *world.World, s *Shape, c cell, may May, keepOut []Box) bool {
 func Stamp(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut ...Box) Edit {
 	turn = ((turn % 4) + 4) % 4
 	var changed [][3]int
+	glowChanged := false
 	for _, c := range s.cells(at, turn) {
 		if !stampable(w, s, c, may, keepOut) {
 			continue
@@ -192,11 +193,14 @@ func Stamp(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut ...Bo
 				return part.Has(px, sy, pz)
 			}
 		}
-		if w.PutPieces(c.to[0], c.to[1], c.to[2], s.w.At(fx, fy, fz), has) {
+		b := s.w.At(fx, fy, fz)
+		was := w.At(c.to[0], c.to[1], c.to[2])
+		if w.PutPieces(c.to[0], c.to[1], c.to[2], b, has) {
 			changed = append(changed, c.to)
+			glowChanged = glowChanged || was.Glows() != b.Glows()
 		}
 	}
-	return result(changed)
+	return result(changed, glowChanged)
 }
 
 // InTheWay reports whether putting the shape back where it was taken from,
@@ -274,12 +278,14 @@ func StampPlaced(w *world.World, s *Shape, at [3]int, turn int, may May, keepOut
 // A cell changed since is kept. It reports the chunks to draw again.
 func Unplace(w *world.World, p Placed, may May) Edit {
 	var changed [][3]int
+	glowChanged := false
 	for i, c := range p.Cells {
 		x, y, z := c[0], c[1], c[2]
 		if w.At(x, y, z) == p.Now[i] && samePart(w.PartAt(x, y, z), p.NowPieces[i]) &&
 			may.allows(x, y, z) && w.Set(x, y, z, p.Was[i]) {
 			changed = append(changed, c)
+			glowChanged = glowChanged || p.Now[i].Glows() != p.Was[i].Glows()
 		}
 	}
-	return result(changed)
+	return result(changed, glowChanged)
 }

@@ -3,6 +3,7 @@ package build
 import (
 	"math"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/TysonLabs/emberkeep/internal/world"
@@ -197,6 +198,27 @@ func TestPlaceable(t *testing.T) {
 		if got := Placeable(b); got != want {
 			t.Errorf("Placeable(%v) = %v, want %v", b, got, want)
 		}
+	}
+}
+
+func TestChangingAGlowingBlockRedrawsEveryChunkItsLightReaches(t *testing.T) {
+	w := new(world.World)
+	at := [3]int{world.ChunkSize - 2, world.ChunkSize / 2, world.ChunkSize + world.ChunkSize/2}
+	beside := [3]int{1, 0, 1}
+	has := func(chunks [][3]int, want [3]int) bool {
+		return slices.Contains(chunks, want)
+	}
+	placed := Place(w, at, 1, world.EmberOre)
+	if !placed.GlowChanged || !has(placed.Chunks, beside) {
+		t.Fatalf("placing ember ore gave %+v; want the chunk beside it redrawn", placed)
+	}
+	broken := Break(w, at, 1)
+	if !broken.GlowChanged || !has(broken.Chunks, beside) {
+		t.Fatalf("breaking ember ore gave %+v; want the chunk beside it redrawn", broken)
+	}
+	stone := Place(w, at, 1, world.Stone)
+	if stone.GlowChanged || has(stone.Chunks, beside) {
+		t.Fatalf("placing ordinary stone gave %+v; want no distant redraw", stone)
 	}
 }
 

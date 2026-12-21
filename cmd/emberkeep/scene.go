@@ -169,13 +169,39 @@ var (
 	airFog = fog{rl.NewColor(135, 190, 235, 255), 90, 760, 0.8}
 	// waterFog is what the player sees with the eyes under water.
 	waterFog = fog{rl.NewColor(28, 78, 128, 255), 0, 56, 1}
+	// caveFog is what the player sees deep in a cavern (#368): a warm dark,
+	// not the sky.
+	caveFog = fog{rl.NewColor(20, 16, 14, 255), 40, 260, 0.9}
 )
+
+// between gives the fog a share t of the way from a to b.
+func between(a, b fog, t float32) fog {
+	mix := func(p, q uint8) uint8 { return uint8(float32(p) + (float32(q)-float32(p))*t + 0.5) }
+	return fog{
+		color: rl.NewColor(mix(a.color.R, b.color.R), mix(a.color.G, b.color.G), mix(a.color.B, b.color.B), 255),
+		start: a.start + (b.start-a.start)*t, end: a.end + (b.end-a.end)*t, most: a.most + (b.most-a.most)*t,
+	}
+}
 
 // fieldOfView is the vertical view angle in degrees.
 const fieldOfView = 70
 
 // chunkRadius is the distance from a chunk's middle to its corners, in blocks.
 var chunkRadius = world.ChunkSize * math.Sqrt(3) / 2
+
+// underRockFar is how far away, across the level, a chunk deep in the rock
+// is left undrawn while the camera is over the rock (#368).
+const underRockFar = 64
+
+// underRock reports whether the chunk with its middle at middle is deep in
+// the rock, where the caverns are, and far from a camera at eye that is
+// over the rock: it cannot be seen, as rock stands between, so it is not
+// drawn. Near ones are, so a cavern shows down a shaft dug into it.
+func underRock(eye, middle [3]float64) bool {
+	deep := float64((worldgen.RockChunks - 1) * world.ChunkSize)
+	return eye[1] >= worldgen.Lift && middle[1]+world.ChunkSize/2 <= deep &&
+		math.Hypot(middle[0]-eye[0], middle[2]-eye[2]) > underRockFar
+}
 
 // scene is everything drawn in the 3D view.
 type scene struct {
@@ -541,13 +567,15 @@ func drawEdges(lo, hi [3]float32, line rl.Color) {
 
 // draw clears the frame and renders the scene from the camera. underwater
 // says the camera is in water, which changes the fog and tints the view.
+// cave is how dark it is where the camera is, from rock over it (0 to 1):
+// the fog turns from the sky's to the cavern's.
 // who is the character to show, or nil for none. reticule marks the middle
 // of the screen, which is where the camera is aimed.
 //
 // mark, when not nil, is the build preview: what a break and a place at the
 // block aimed at will change (preview.go).
-func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, reticule bool, mark *preview) {
-	f := airFog
+func (s *scene) draw(cam *flycam.Camera, underwater bool, cave float32, who *figure.Figure, reticule bool, mark *preview) {
+	f := between(airFog, caveFog, cave)
 	if underwater {
 		f = waterFog
 	}
@@ -575,7 +603,8 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 		Projection: rl.CameraPerspective,
 	}
 	rl.BeginMode3D(lens)
-	// Chunks behind or beside the camera are left out. The rest are noted,
+	// Chunks behind or beside the camera, and far ones deep in the rock
+	// while the camera is over it, are left out. The rest are noted,
 	// so the water pass below draws the same ones.
 	eye := [3]float64{float64(cam.X), float64(cam.Y), float64(cam.Z)}
 	ahead := [3]float64{float64(fx), float64(fy), float64(fz)}
@@ -590,7 +619,7 @@ func (s *scene) draw(cam *flycam.Camera, underwater bool, who *figure.Figure, re
 	}
 	for i := range s.chunks {
 		d := &s.chunks[i]
-		if d.faces == 0 || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) || s.farCovers(d.middle) {
+		if d.faces == 0 || underRock(eye, d.middle) || !view.InView(eye, ahead, fieldOfView*math.Pi/180, aspect, d.middle, chunkRadius) || s.farCovers(d.middle) {
 			continue
 		}
 		s.inView = append(s.inView, i)

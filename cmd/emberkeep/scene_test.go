@@ -437,3 +437,22 @@ func TestAPatchsSphereHoldsItsProps(t *testing.T) {
 		t.Errorf("a patch's sphere is %v, larger than the patch needs", r)
 	}
 }
+
+// Far chunks deep in the rock are not drawn while the camera is over the
+// rock; near ones are, and all are once the camera is down in it (#368).
+func TestChunksDeepInTheRockAreLeftOutFromAbove(t *testing.T) {
+	ground := [3]float64{1000, 195, 1000}
+	deep := [3]float64{1016 + 96, 112, 1016}
+	if !underRock(ground, deep) {
+		t.Error("a far cavern chunk is drawn from the ground")
+	}
+	if underRock(ground, [3]float64{1016, 112, 1016}) {
+		t.Error("a cavern chunk under the camera is left out")
+	}
+	if underRock(ground, [3]float64{1016 + 96, 144, 1016}) {
+		t.Error("a chunk of the ways in's depth is left out")
+	}
+	if underRock([3]float64{1000, 150, 1000}, deep) {
+		t.Error("a cavern chunk is left out with the camera down in the rock")
+	}
+}

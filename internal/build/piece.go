@@ -145,20 +145,22 @@ func CanPlacePiece(w *world.World, p Piece, b world.BlockID, may May, keepOut ..
 // PlacePieceIf adds one piece of block type b, if CanPlacePiece allows it.
 // It reports the chunks to draw again.
 func PlacePieceIf(w *world.World, p Piece, b world.BlockID, may May, keepOut ...Box) Edit {
+	was := w.At(p.Cell[0], p.Cell[1], p.Cell[2])
 	if !CanPlacePiece(w, p, b, may, keepOut...) ||
 		!w.AddPiece(p.Cell[0], p.Cell[1], p.Cell[2], p.Sub[0], p.Sub[1], p.Sub[2], b) {
 		return Edit{}
 	}
-	return result([][3]int{p.Cell})
+	return result([][3]int{p.Cell}, was.Glows() != w.At(p.Cell[0], p.Cell[1], p.Cell[2]).Glows())
 }
 
 // BreakPieceIf takes one piece away, if the block it is in may be changed.
 func BreakPieceIf(w *world.World, p Piece, may May) Edit {
 	x, y, z := p.Cell[0], p.Cell[1], p.Cell[2]
+	was := w.At(x, y, z)
 	if !may.allows(x, y, z) || !w.TakePiece(x, y, z, p.Sub[0], p.Sub[1], p.Sub[2]) {
 		return Edit{}
 	}
-	return result([][3]int{p.Cell})
+	return result([][3]int{p.Cell}, was.Glows() != w.At(x, y, z).Glows())
 }
 
 // boxesOverlap reports whether two boxes share any space. Touching faces do
@@ -239,12 +241,13 @@ func (p Piece) cube(size int) []Piece {
 func PlacePiecesIf(w *world.World, p Piece, size int, b world.BlockID, may May, keepOut ...Box) Edit {
 	var e Edit
 	for _, q := range p.cube(size) {
-		if PlacePieceIf(w, q, b, may, keepOut...).Changed > 0 {
+		if one := PlacePieceIf(w, q, b, may, keepOut...); one.Changed > 0 {
 			e.Changed++
+			e.GlowChanged = e.GlowChanged || one.GlowChanged
 		}
 	}
 	if e.Changed > 0 {
-		e.Chunks = result([][3]int{p.Cell}).Chunks
+		e.Chunks = result([][3]int{p.Cell}, e.GlowChanged).Chunks
 	}
 	return e
 }
@@ -254,12 +257,13 @@ func PlacePiecesIf(w *world.World, p Piece, size int, b world.BlockID, may May, 
 func BreakPiecesIf(w *world.World, p Piece, size int, may May) Edit {
 	var e Edit
 	for _, q := range p.cube(size) {
-		if BreakPieceIf(w, q, may).Changed > 0 {
+		if one := BreakPieceIf(w, q, may); one.Changed > 0 {
 			e.Changed++
+			e.GlowChanged = e.GlowChanged || one.GlowChanged
 		}
 	}
 	if e.Changed > 0 {
-		e.Chunks = result([][3]int{p.Cell}).Chunks
+		e.Chunks = result([][3]int{p.Cell}, e.GlowChanged).Chunks
 	}
 	return e
 }

@@ -103,3 +103,32 @@ func TestAPlayerCanCrossTheLandOnFoot(t *testing.T) {
 		t.Logf("%s: %.0f blocks in %.1f s", leg.name, distance, float64(ticks)*Tick)
 	}
 }
+
+// TestAPlayerCanWalkDownAWayIn walks down each way in of a player's plot
+// into the caverns (#368), and back up out of them, on foot: each leg has
+// time for the distance at walking speed twice over.
+func TestAPlayerCanWalkDownAWayIn(t *testing.T) {
+	land := worldgen.New(1, 1)
+	w := land.Generate()
+	ways := land.WaysIn(hexgrid.Place(1))
+	if len(ways) == 0 {
+		t.Fatal("plot 1 has no way in")
+	}
+	for _, way := range ways {
+		top, end := way[0], way[1]
+		p := Spawn(w, top[0], top[2])
+		for _, leg := range []struct {
+			name string
+			to   [3]float64
+		}{{"down", end}, {"back up", top}} {
+			distance := math.Hypot(leg.to[0]-p.Pos[0], leg.to[2]-p.Pos[2])
+			limit := int(2 * distance / walkSpeed / Tick)
+			if ticks := walkTo(t, w, &p, leg.to[0], leg.to[2], limit); ticks < 0 {
+				t.Fatalf("way in from %v, %s: stuck at %v after %d ticks", top, leg.name, p.Pos, limit)
+			}
+			if math.Abs(p.Pos[1]-leg.to[1]) > 3 {
+				t.Errorf("way in from %v, %s: the feet are at %.1f, want about %.0f", top, leg.name, p.Pos[1], leg.to[1])
+			}
+		}
+	}
+}

@@ -1104,8 +1104,19 @@ settled.
   surface is about 96 m up, so there is about 160 m of sky over it, room
   for the Keep's towers in the heart, and about 96 m of ground under it:
   3 m of soil, then solid stone all the way down. An owner can dig deep
-  into their own hexagon. Large caverns with underground water and
-  waterfalls in the rock are planned.
+  into their own hexagon.
+- **Caverns in the rock (#368).** Under every player's hexagon is a great
+  cavern, 22 to 32 m across and about 12 m high, and in three hexagons of
+  ten a giant hall 30 to 40 m across and about 28 m high. Smaller chambers and tunnels join them
+  under the land, with still lakes, waterfalls that pour from cracks in the
+  roof into pools, and clusters of glowing ember ore, so a cave is dark but
+  never black. Each hexagon has up to two ways in from the surface: a wide
+  mouth with standing boulders by it, away from the hearth and the roads,
+  and a tunnel a child can walk down and back up. The caverns run on under
+  the fogged land, and stop short of the Heart, whose rock belongs to the
+  Keep's own caverns (`docs/keep.md`). An owner can dig into the caverns
+  of their own hexagon, as anywhere in it. Ember ore glows where it lies;
+  it is not a building block yet.
 - **The owner shapes it.** The owner builds and landscapes as they like, and
   chooses the hexagon's biome and environment. All of the hexagon is the
   owner's to edit, right up to every edge. There is no rim that is held

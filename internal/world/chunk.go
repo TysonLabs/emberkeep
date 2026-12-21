@@ -19,6 +19,19 @@ type Chunk struct {
 	blocks *[chunkBlocks]uint8
 	fill   uint8              // every block, while blocks is nil; never customMarker
 	custom map[uint16]BlockID // by index, the blocks stored as customMarker
+	glows  int32              // how many blocks glow (BlockID.Glows), while blocks is not nil
+}
+
+// Glowing returns how many of the chunk's blocks glow. A mesher looks for
+// light only in chunks that have some.
+func (c *Chunk) Glowing() int {
+	if c.blocks == nil {
+		if BlockID(c.fill).Glows() {
+			return chunkBlocks
+		}
+		return 0
+	}
+	return int(c.glows)
 }
 
 // customMarker is the byte of a block whose ID is in Chunk.custom.
@@ -88,11 +101,19 @@ func (c *Chunk) put(i int, b BlockID) {
 		if b == BlockID(c.fill) {
 			return
 		}
+		c.glows = int32(c.Glowing())
 		c.blocks = new([chunkBlocks]uint8)
 		if c.fill != 0 {
 			for j := range c.blocks {
 				c.blocks[j] = c.fill
 			}
+		}
+	}
+	if old := c.get(i); old.Glows() != b.Glows() {
+		if b.Glows() {
+			c.glows++
+		} else {
+			c.glows--
 		}
 	}
 	if b < customMarker {

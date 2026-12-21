@@ -7,8 +7,10 @@ import (
 )
 
 // BuildLit draws the same cubes as Build, with light worked out for them: a
-// sun, shadows, and less sky light in nooks. All of it is worked out when a
-// chunk is meshed, and stored in the vertex colours.
+// sun, shadows, and less sky light in nooks. Under thick rock, as in a
+// cavern, it is dark, and blocks that glow light themselves and what is
+// near them (#368). All of it is worked out when a chunk is meshed, and
+// stored in the vertex colours.
 
 // The sun, as a direction pointing at it. It is not yet tied to a time of day.
 var sun = unit(vec{0.42, 0.78, 0.46})
@@ -25,6 +27,23 @@ const (
 	cornerDark = 0.5
 	// hollowDark is the least sky light inside a block that has lost pieces.
 	hollowDark = 0.7
+	// coverFrom is how many opaque blocks a place may have over it before
+	// the light of the sky and the sun fades, and coverDark how many make
+	// it dark: under a roof, a canopy or a thin ledge it stays light; deep
+	// in a cavern it is dark.
+	coverFrom, coverDark = 8, 24
+	// caveLight is the share of the sky's light left in the dark.
+	caveLight = 0.3
+	// glowReach is how far, in blocks, a glowing block lights, and
+	// glowMost the most light many of them give together, in red.
+	glowReach, glowMost = float32(world.GlowReach), 0.75
+)
+
+// glowLight is the colour of the light of a glowing block (ember ore)
+// next to it, and glowFace the colour its own faces are drawn in.
+var (
+	glowLight = vec{0.78, 0.44, 0.17}
+	glowFace  = [3]uint8{255, 214, 170}
 )
 
 // Light is in two parts: the sky lights everything a little, with a cool
@@ -41,9 +60,57 @@ var (
 func Sun() (dir, sky, direct [3]float32) { return sun, skyLight, sunLight }
 
 // SunAt reports how much of the sun reaches a point in the world, in
-// blocks: 1 in the open and 0 in the shadow of the land.
+// blocks: 1 in the open and 0 in the shadow of the land or deep under rock.
 func SunAt(w *world.World, x, y, z float64) float32 {
-	return sunlitFrom(w, vec{float32(x), float32(y), float32(z)}, 0)
+	bx, by, bz := int(math.Floor(x)), int(math.Ceil(y)), int(math.Floor(z))
+	open := 1 - darkness(overhead(w, bx, by, bz))
+	if open <= 0 {
+		return 0
+	}
+	return open * sunlitFrom(w, vec{float32(x), float32(y), float32(z)}, 0)
+}
+
+// Darkness is how dark it is at a point in the world, in blocks, from the
+// rock over it: 0 in the open, 1 deep in a cavern. It is for the view's
+// fog and for things that move, so they are lit as the land is.
+func Darkness(w *world.World, x, y, z float64) float32 {
+	return darkness(overhead(w, int(math.Floor(x)), int(math.Ceil(y)), int(math.Floor(z))))
+}
+
+// overhead counts the opaque blocks in the column at (x, z) from height y
+// up, as far as coverDark. A chunk stored as one block is counted whole.
+func overhead(w *world.World, x, y, z int) int {
+	x = min(max(x, 0), world.WorldSizeX-1)
+	z = min(max(z, 0), world.WorldSizeZ-1)
+	const n = world.ChunkSize
+	count, top := 0, w.Ceiling(x, z)
+	for y = max(y, 0); y < top && count < coverDark; {
+		cy := y / n
+		c := w.Chunk(x/n, cy, z/n)
+		if c == nil {
+			y = (cy + 1) * n
+			continue
+		}
+		if b, one := c.Uniform(); one {
+			if b.Opaque() {
+				count += (cy+1)*n - y
+			}
+			y = (cy + 1) * n
+			continue
+		}
+		if c.At(x%n, y%n, z%n).Opaque() {
+			count++
+		}
+		y++
+	}
+	return min(count, coverDark)
+}
+
+// darkness is how dark a place with cover opaque blocks over it is: 0 in
+// the open, 1 deep under rock.
+func darkness(cover int) float32 {
+	t := min(1, max(0, float32(cover-coverFrom)/(coverDark-coverFrom)))
+	return t * t * (3 - 2*t)
 }
 
 func unit(v vec) vec {
@@ -71,10 +138,28 @@ type corner struct {
 	done bool
 	sun  float32 // 0 in full shadow, 1 in the open sun
 	sky  float32 // less than 1 in a nook, 1 in the open
+	dark float32 // 0 in the open, 1 deep under rock
+}
+
+// cornerCover is how many opaque blocks are over the grid corner
+// (x, y, z): the least over the four columns that meet at it, so light
+// comes in where any of them is open.
+func cornerCover(w *world.World, x, y, z int) int {
+	least := coverDark
+	for _, d := range [4][2]int{{-1, -1}, {0, -1}, {-1, 0}, {0, 0}} {
+		least = min(least, overhead(w, x+d[0], y, z+d[1]))
+	}
+	return least
 }
 
 // cornerOf works out the light at the grid corner (x, y, z).
 func cornerOf(w *world.World, x, y, z int) corner {
+	return cornerUnder(w, x, y, z, cornerCover(w, x, y, z))
+}
+
+// cornerUnder works out the light at the grid corner (x, y, z), which has
+// cover opaque blocks over it.
+func cornerUnder(w *world.World, x, y, z, cover int) corner {
 	// Count the full cells among the eight that meet at the corner. Four is
 	// flat ground or a wall. More than that is a nook, which gets less light
 	// from the sky.
@@ -88,11 +173,13 @@ func cornerOf(w *world.World, x, y, z int) corner {
 			}
 		}
 	}
-	c := corner{done: true, sky: 1}
+	c := corner{done: true, sky: 1, dark: darkness(cover)}
 	if filled > 4 {
 		c.sky = 1 - cornerDark*float32(filled-4)/3
 	}
-	c.sun = sunlit(w, vec{float32(x), float32(y), float32(z)})
+	if c.dark < 1 {
+		c.sun = sunlit(w, vec{float32(x), float32(y), float32(z)})
+	}
 	return c
 }
 
@@ -128,12 +215,14 @@ func sunlitFrom(w *world.World, p vec, start float32) float32 {
 }
 
 // lightOf gives the colour of a surface: how much sky and sun reach it, how
-// squarely it faces the sun (0 to 1), and where it is, in world blocks.
-func lightOf(sky, sunShare, facing, x, z float32) [3]uint8 {
+// squarely it faces the sun (0 to 1), how dark it is under rock, the light
+// of glowing blocks near it, and where it is, in world blocks.
+func lightOf(sky, sunShare, facing, dark float32, glow vec, x, z float32) [3]uint8 {
 	tone := patch(x, z)
+	open, sunny := 1-dark*(1-caveLight), 1-dark
 	var c [3]uint8
 	for ch := range c {
-		l := (skyLight[ch]*sky + sunLight[ch]*facing*sunShare) * tone
+		l := (skyLight[ch]*sky*open+sunLight[ch]*facing*sunShare*sunny)*tone + glow[ch]
 		c[ch] = uint8(min(max(l, 0), 1) * 255)
 	}
 	return c
@@ -145,13 +234,15 @@ func facing(n vec) float32 { return max(n[0]*sun[0]+n[1]*sun[1]+n[2]*sun[2], 0) 
 // block at (x, y, z), where 255 is full brightness. It is for things that
 // stand on the block.
 func TopLight(w *world.World, x, y, z int) [3]uint8 {
-	var sky, sunShare float32
+	var sky, sunShare, dark float32
 	for _, d := range [4][2]int{{0, 0}, {1, 0}, {1, 1}, {0, 1}} {
-		c := cornerOf(w, x+d[0], y+1, z+d[1])
+		cx, cy, cz := x+d[0], y+1, z+d[1]
+		c := cornerOf(w, cx, cy, cz)
 		sky += c.sky / 4
 		sunShare += c.sun / 4
+		dark += c.dark / 4
 	}
-	return lightOf(sky, sunShare, facing(vec{0, 1, 0}), float32(x)+0.5, float32(z)+0.5)
+	return lightOf(sky, sunShare, facing(vec{0, 1, 0}), dark, vec{}, float32(x)+0.5, float32(z)+0.5)
 }
 
 // patch gives broad, gentle patches of light and dark across the land, so
@@ -190,17 +281,104 @@ type lighter struct {
 	w          *world.World
 	ox, oy, oz int
 	corners    []corner
+	// covers holds, for each column from one before the chunk to its far
+	// side, the opaque blocks over each grid height of the chunk, from oy
+	// to oy+ChunkSize; worked out when first wanted.
+	covers [coverColumns * coverColumns]*[cornersPerSide]uint8
+	glows  []vec // the middles of the glowing blocks near enough to light the chunk
 }
 
-const cornersPerSide = world.ChunkSize + 1
+const (
+	cornersPerSide = world.ChunkSize + 1
+	coverColumns   = world.ChunkSize + 2
+)
 
 // at returns the light at a grid corner of the chunk, given in world blocks.
 func (l *lighter) at(x, y, z int) *corner {
 	c := &l.corners[((y-l.oy)*cornersPerSide+z-l.oz)*cornersPerSide+x-l.ox]
 	if !c.done {
-		*c = cornerOf(l.w, x, y, z)
+		least := coverDark
+		for _, d := range [4][2]int{{-1, -1}, {0, -1}, {-1, 0}, {0, 0}} {
+			least = min(least, int(l.cover(x+d[0], z+d[1])[y-l.oy]))
+		}
+		*c = cornerUnder(l.w, x, y, z, least)
 	}
 	return c
+}
+
+// cover returns the opaque blocks over each grid height of the chunk in
+// the column at (x, z), one before the chunk to its far side.
+func (l *lighter) cover(x, z int) *[cornersPerSide]uint8 {
+	i := (z-l.oz+1)*coverColumns + x - l.ox + 1
+	if c := l.covers[i]; c != nil {
+		return c
+	}
+	c := new([cornersPerSide]uint8)
+	top := l.oy + world.ChunkSize
+	n := overhead(l.w, x, top, z)
+	c[world.ChunkSize] = uint8(n)
+	for y := top - 1; y >= l.oy; y-- {
+		if n < coverDark && cell(l.w, x, y, z).Opaque() {
+			n++
+		}
+		c[y-l.oy] = uint8(n)
+	}
+	l.covers[i] = c
+	return c
+}
+
+// findGlows notes the glowing blocks near enough to light the chunk. Only
+// chunks that hold some are looked through.
+func (l *lighter) findGlows(cx, cy, cz int) {
+	const n = world.ChunkSize
+	reach := int(math.Ceil(float64(glowReach)))
+	for dx := -1; dx <= 1; dx++ {
+		for dy := -1; dy <= 1; dy++ {
+			for dz := -1; dz <= 1; dz++ {
+				c := l.w.Chunk(cx+dx, cy+dy, cz+dz)
+				if c == nil || c.Glowing() == 0 {
+					continue
+				}
+				bx, by, bz := (cx+dx)*n, (cy+dy)*n, (cz+dz)*n
+				for y := max(by, l.oy-reach); y < min(by+n, l.oy+n+reach); y++ {
+					for z := max(bz, l.oz-reach); z < min(bz+n, l.oz+n+reach); z++ {
+						for x := max(bx, l.ox-reach); x < min(bx+n, l.ox+n+reach); x++ {
+							if c.At(x-bx, y-by, z-bz).Glows() {
+								l.glows = append(l.glows, vec{float32(x) + 0.5, float32(y) + 0.5, float32(z) + 0.5})
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// glowAt is the light of the glowing blocks near a point of a face that
+// looks along normal. Light falls off with distance, more on what faces
+// away; the rock between does not stop it.
+func (l *lighter) glowAt(p, normal vec) vec {
+	var sum vec
+	for _, g := range l.glows {
+		d := vec{g[0] - p[0], g[1] - p[1], g[2] - p[2]}
+		dist := float32(math.Sqrt(float64(d[0]*d[0] + d[1]*d[1] + d[2]*d[2])))
+		if dist >= glowReach || dist == 0 {
+			continue
+		}
+		fall := 1 - dist/glowReach
+		toward := (d[0]*normal[0] + d[1]*normal[1] + d[2]*normal[2]) / dist
+		share := 0.6 * fall * fall * (0.35 + 0.65*max(toward, 0))
+		for ch := range sum {
+			sum[ch] += glowLight[ch] * share
+		}
+	}
+	// Many glowing blocks together light no brighter than glowMost, and
+	// keep their colour.
+	if sum[0] > glowMost {
+		k := glowMost / sum[0]
+		sum = vec{sum[0] * k, sum[1] * k, sum[2] * k}
+	}
+	return sum
 }
 
 // BuildLit meshes a chunk as Build does, with light in the colours. It reads
@@ -218,9 +396,10 @@ func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
 		ox: cx * world.ChunkSize, oy: cy * world.ChunkSize, oz: cz * world.ChunkSize,
 		corners: make([]corner, cornersPerSide*cornersPerSide*cornersPerSide),
 	}
+	l.findGlows(cx, cy, cz)
 	origin := [3]int{l.ox, l.oy, l.oz}
-	addParted(w, c, origin, out, l.shade)
-	addBlockFaces(w, c, origin, out, l.faceLight)
+	addParted(w, c, origin, out, l.shade, l.waterShade)
+	addBlockFaces(w, c, origin, out, l.faceLight, l.waterLight)
 	return out
 }
 
@@ -228,18 +407,63 @@ func BuildLit(w *world.World, cx, cy, cz int) *ChunkMesh {
 // block's place in the chunk.
 func (l *lighter) faceLight(cell [3]int, s *side) [2][2][3]uint8 {
 	var out [2][2][3]uint8
+	if l.w.At(l.ox+cell[0], l.oy+cell[1], l.oz+cell[2]).Glows() {
+		return [2][2][3]uint8{{glowFace, glowFace}, {glowFace, glowFace}}
+	}
 	towards := facing(s.normal)
 	for r := 0; r < 2; r++ {
 		for u := 0; u < 2; u++ {
-			// The corner's place in the block: 0 or 1 on each axis.
-			var p [3]int
-			for a := 0; a < 3; a++ {
-				p[a] = int(0.5 + s.normal[a]*0.5 + s.right[a]*(float32(r)-0.5) + s.up[a]*(float32(u)-0.5) + 0.5)
-			}
-			x, y, z := l.ox+cell[0]+p[0], l.oy+cell[1]+p[1], l.oz+cell[2]+p[2]
+			x, y, z := l.cornerAt(cell, s, r, u)
 			k := l.at(x, y, z)
-			out[r][u] = lightOf(k.sky, k.sun, towards, float32(x), float32(z))
+			var glow vec
+			if len(l.glows) > 0 {
+				glow = l.glowAt(vec{float32(x), float32(y), float32(z)}, s.normal)
+			}
+			out[r][u] = lightOf(k.sky, k.sun, towards, k.dark, glow, float32(x), float32(z))
 		}
+	}
+	return out
+}
+
+// cornerAt is the grid corner, in world blocks, of corner (r, u) of the
+// face s of the block at cell.
+func (l *lighter) cornerAt(cell [3]int, s *side, r, u int) (x, y, z int) {
+	// The corner's place in the block: 0 or 1 on each axis.
+	var p [3]int
+	for a := 0; a < 3; a++ {
+		p[a] = int(0.5 + s.normal[a]*0.5 + s.right[a]*(float32(r)-0.5) + s.up[a]*(float32(u)-0.5) + 0.5)
+	}
+	return l.ox + cell[0] + p[0], l.oy + cell[1] + p[1], l.oz + cell[2] + p[2]
+}
+
+// waterLight lights a water face: the plain look's shade, as dark as the
+// place is under rock, with the light of glowing blocks near.
+func (l *lighter) waterLight(cell [3]int, s *side) [2][2][3]uint8 {
+	var out [2][2][3]uint8
+	for r := 0; r < 2; r++ {
+		for u := 0; u < 2; u++ {
+			x, y, z := l.cornerAt(cell, s, r, u)
+			out[r][u] = l.waterShade(world.Water, world.Water.Tile(s.face), s, vec{float32(x), float32(y), float32(z)})
+		}
+	}
+	return out
+}
+
+// waterShade lights a point on a water face, including the small faces
+// revealed through a block beside the water that has lost pieces.
+func (l *lighter) waterShade(_ world.BlockID, _ world.Tile, s *side, at vec) [3]uint8 {
+	near := func(v float32, origin int) int {
+		return min(max(int(v+0.5), origin), origin+world.ChunkSize)
+	}
+	k := l.at(near(at[0], l.ox), near(at[1], l.oy), near(at[2], l.oz))
+	open := 1 - k.dark*(1-caveLight)
+	var glow vec
+	if len(l.glows) > 0 {
+		glow = l.glowAt(at, s.normal)
+	}
+	var out [3]uint8
+	for ch := range out {
+		out[ch] = uint8(min(1, float32(s.shade)/255*open+glow[ch]) * 255)
 	}
 	return out
 }
@@ -249,10 +473,21 @@ func (l *lighter) faceLight(cell [3]int, s *side) [2][2][3]uint8 {
 // same light as its neighbours. That corner may be deep inside the block as
 // it was, so the sky light has a floor: a hollow is a nook, not a buried
 // place. The sun is looked for from the face itself.
-func (l *lighter) shade(s *side, at vec) [3]uint8 {
+func (l *lighter) shade(b world.BlockID, tile world.Tile, s *side, at vec) [3]uint8 {
+	if b.Glows() && tile == b.Tile(s.face) {
+		return glowFace
+	}
 	near := func(v float32, origin int) int {
 		return min(max(int(v+0.5), origin), origin+world.ChunkSize)
 	}
 	k := l.at(near(at[0], l.ox), near(at[1], l.oy), near(at[2], l.oz))
-	return lightOf(max(k.sky, hollowDark), sunlit(l.w, at), facing(s.normal), at[0], at[2])
+	var sunShare float32
+	if k.dark < 1 {
+		sunShare = sunlit(l.w, at)
+	}
+	var glow vec
+	if len(l.glows) > 0 {
+		glow = l.glowAt(at, s.normal)
+	}
+	return lightOf(max(k.sky, hollowDark), sunShare, facing(s.normal), k.dark, glow, at[0], at[2])
 }

@@ -5,12 +5,15 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/world"
 )
 
-// shader gives the colour of one face of a small cube: the side it is on,
-// and the middle of the face in world blocks.
-type shader func(s *side, at vec) [3]uint8
+// shader gives the colour of one face of a small cube: the block and tile
+// it belongs to, the side it is on, and the middle of the face in world
+// blocks.
+type shader func(b world.BlockID, tile world.Tile, s *side, at vec) [3]uint8
 
 // plainShade is the blocky look's light: each direction has one brightness.
-func plainShade(s *side, _ vec) [3]uint8 { return [3]uint8{s.shade, s.shade, s.shade} }
+func plainShade(_ world.BlockID, _ world.Tile, s *side, _ vec) [3]uint8 {
+	return [3]uint8{s.shade, s.shade, s.shade}
+}
 
 // mergeParts says whether addPart joins the faces of small cubes that lie
 // side by side into one square each (see addPart). Tests turn it off to
@@ -129,7 +132,7 @@ func (m *Mesh) partFace(w *world.World, b world.BlockID, p *world.Part, s *side,
 	if outer && !w.At(at[0]+s.offset[0], at[1]+s.offset[1], at[2]+s.offset[2]).Opaque() {
 		tile = b.Tile(s.face)
 	}
-	return partFace{shown: true, tile: tile, colour: shade(s, vec{
+	return partFace{shown: true, tile: tile, colour: shade(b, tile, s, vec{
 		float32(at[0]) + (float32(sx)+0.5+s.normal[0]*0.5)/n,
 		float32(at[1]) + (float32(sy)+0.5+s.normal[1]*0.5)/n,
 		float32(at[2]) + (float32(sz)+0.5+s.normal[2]*0.5)/n,
@@ -140,7 +143,7 @@ func (m *Mesh) partFace(w *world.World, b world.BlockID, p *world.Part, s *side,
 // parted neighbour. It is used for water: water normally hides its face
 // against an opaque block, but must remain visible through pieces chipped out
 // of that block.
-func (m *Mesh) addPartGapFace(b world.BlockID, p *world.Part, cell [3]int, s *side, alpha uint8) {
+func (m *Mesh) addPartGapFace(b world.BlockID, p *world.Part, cell, worldCell [3]int, s *side, alpha uint8, shade shader) {
 	const n = world.Parts
 	for sy := 0; sy < n; sy++ {
 		for sz := 0; sz < n; sz++ {
@@ -159,7 +162,11 @@ func (m *Mesh) addPartGapFace(b world.BlockID, p *world.Part, cell [3]int, s *si
 					}
 				}
 				if onFace && !p.Has(neighbour[0], neighbour[1], neighbour[2]) {
-					colour := [3]uint8{s.shade, s.shade, s.shade}
+					var at vec
+					for a := range at {
+						at[a] = float32(worldCell[a]) + (float32(small[a])+0.5+s.normal[a]*0.5)/n
+					}
+					colour := shade(b, b.Tile(s.face), s, at)
 					m.addSmallFace(cell, small, s, b.Tile(s.face), colour, alpha)
 				}
 			}

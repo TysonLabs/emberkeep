@@ -157,6 +157,20 @@ func brick(px, py int) rgb {
 	return rgb{0.46, 0.45, 0.47}.scale(0.8 + 0.22*hash(stone, course, 23) + 0.12*noise(float64(px)/3, float64(py)/3, 24))
 }
 
+// emberOre is dark stone with glowing veins and flecks of ember.
+func emberOre(px, py int) rgb {
+	c := stone(px, py).scale(0.7)
+	vein := math.Abs(noise(float64(px)/5, float64(py)/5, 21) - 0.5)
+	switch {
+	case vein < 0.05 || hash(px/3, py/3, 22) > 0.9:
+		heat := 0.85 + 0.15*hash(px, py, 23)
+		c = rgb{1.0, 0.62, 0.22}.scale(heat)
+	case vein < 0.09:
+		c = rgb{0.75, 0.36, 0.14}
+	}
+	return c
+}
+
 func missing(px, py int) rgb {
 	if (px/8+py/8)%2 == 0 {
 		return rgb{1, 0, 1}
@@ -177,6 +191,7 @@ var painters = [world.TileCount]func(px, py int) rgb{
 	world.TileLeaves:    leaves,
 	world.TilePlanks:    planks,
 	world.TileBrick:     brick,
+	world.TileEmberOre:  emberOre,
 }
 
 func channel(v float64) uint8 {
