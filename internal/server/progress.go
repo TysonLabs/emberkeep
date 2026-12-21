@@ -73,6 +73,36 @@ func (s *Server) pickMastery(p *player, r proto.PickMastery) {
 	p.toldProgress(0, p.char.Hand)
 }
 
+// pickLoadout keeps a PickLoadout as pickPerk keeps a PickPerk (#371): a
+// loadout of skills the weapon has and has unlocked, none twice.
+func (s *Server) pickLoadout(p *player, r proto.PickLoadout) {
+	if s.mayPick(p) && r.Family >= 0 && r.Family < progress.Families &&
+		s.weaponOf(r.Family).CheckLoadout(p.char.Weapons[r.Family].Level, r.Slots) == nil && p.char.Loadout[r.Family] != r.Slots {
+		p.char.Loadout[r.Family] = r.Slots
+		s.dirty = true
+	}
+	p.toldProgress(0, p.char.Hand)
+}
+
+// weaponOf gives the weapon of a family the server plays by.
+func (s *Server) weaponOf(f progress.Family) *combat.Weapon {
+	if w := s.weapons[f]; w != nil {
+		return w
+	}
+	return combat.Of(f)
+}
+
+// onBar says whether a keeper may use skill n (its place from 1) of the
+// weapon in hand: it is unlocked at their weapon level and on their
+// fighting bar (#371). The basic attack, 0, always is.
+func (s *Server) onBar(p *player, n int) bool {
+	if n == 0 {
+		return true
+	}
+	f := p.char.Hand
+	return s.weaponOf(f).OnBar(n, p.char.Weapons[f].Level, p.char.Loadout[f])
+}
+
 // gained tells a keeper a gain, with what gave it and where, and marks
 // the world to be saved, when the gain changed anything. A keeper level
 // gained adds to their most health (#367 part 1) at once.

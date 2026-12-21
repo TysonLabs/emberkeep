@@ -6,7 +6,6 @@ import (
 	"github.com/TysonLabs/emberkeep/internal/combat"
 	"github.com/TysonLabs/emberkeep/internal/fluidity"
 	"github.com/TysonLabs/emberkeep/internal/gear"
-	"github.com/TysonLabs/emberkeep/internal/pose"
 	"github.com/TysonLabs/emberkeep/internal/progress"
 	"github.com/TysonLabs/emberkeep/internal/proto"
 )
@@ -156,10 +155,13 @@ func (s *Server) strike(p *player, r proto.Strike) {
 	// attack's harm, reach and shape, and the finisher the finisher
 	// block's (fluidity.json).
 	f := fluidity.Tuned()
-	w := p.weapon()
+	w := s.weaponOf(p.char.Hand)
 	skill := w.Blow(r.Skill, r.Combo, f)
 	if !p.fighting || p.down || skill == nil || !finite(r.Yaw) || len(p.blows) >= maxBlows {
 		return
+	}
+	if !s.onBar(p, r.Skill) {
+		return // a skill not unlocked, or not on the bar (#371)
 	}
 	_, mastered := p.char.Mastered(s.tuning(), w.Kind)
 	skill = combat.Perked(w, skill, r.Skill, r.Combo, s.bonus(p, w.Kind), mastered) // #322
@@ -176,7 +178,7 @@ func (s *Server) strike(p *player, r proto.Strike) {
 		b.point = point
 	}
 	p.blows = append(p.blows, b)
-	s.delveStrike(p, w.Kind, w.Kind == progress.SwordShield && r.Skill != 0 && skill.Act == pose.Slam) // #325's challenges
+	s.delveStrike(p, w.Kind, w.Kind == progress.SwordShield && r.Skill == 1) // #325's challenges: the Shield Slam
 	s.tell(p, proto.Blow{Who: p.number, Skill: r.Skill, Combo: r.Combo, At: r.At, Seed: r.Seed, Family: b.family, Point: b.point})
 }
 

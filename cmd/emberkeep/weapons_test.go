@@ -170,7 +170,7 @@ func TestTheFightingBarTooltips(t *testing.T) {
 		{progress.EmberCenser, "Send a wave of warm embers ahead!", "Pick a spot. Friends inside the ring heal!"},
 	} {
 		w := combat.Of(c.f)
-		row := fightRow(w)
+		row := fightRow(w, signatureBar)
 		if got := row[0].tip(w); got != c.basic {
 			t.Errorf("%s basic: %q", w.Name, got)
 		}

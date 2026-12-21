@@ -49,7 +49,10 @@ import (
 // Thing: each enemy's level. Version 16 (#367 part 4) added For and At to
 // Progress, what gave the XP and where; form 2 of the gear record
 // (EndBossDry) in Gear; and form 3 of the deeds record (the day's
-// clears) in Deeds.
+// clears) in Deeds. The same version (#371, unreleased with it) added
+// PickLoadout and each family's loadout in Progress's Character (record
+// form 2), and the server refuses a Strike of a skill that is not
+// unlocked or not on the fighting bar.
 const Version = 16
 
 const (
@@ -290,7 +293,11 @@ type Stance struct {
 // hit moment comes. As with Moved, the server takes a player's word for
 // when a blow may start.
 type Strike struct {
-	Skill int // the place of the skill in the weapon: 0 is the basic attack
+	// Skill is the place of the skill in the weapon: 0 is the basic
+	// attack, and the skills are from 1 in weapons.json's order. The
+	// server refuses a skill that is not unlocked or not on the keeper's
+	// fighting bar (protocol 14, #371).
+	Skill int
 	// Combo is the basic attack's step in the one-button combo (protocol
 	// 6, #235; 7, #243): 0 slash down, 1 slash up, 2 the shield finisher.
 	// Slash up has slash down's harm, reach and shape; the finisher has
@@ -890,8 +897,22 @@ type PickMastery struct {
 	Choice int
 }
 
+// PickLoadout asks to keep Slots as the skills on the fighting bar of
+// weapon family Family (protocol 14, #371): for each slot, keys 1 to 4,
+// the level of the skill there (1 the signature skill, else the weapon
+// level that unlocks it), 0 for empty. It is refused while the keeper
+// fights, as PickPerk is, and when a slot names a skill the weapon does
+// not have or has not unlocked, or a skill is in two slots
+// (combat.Weapon.CheckLoadout). The server answers with a Progress either
+// way; its Character's Loadout is what is kept.
+type PickLoadout struct {
+	Family progress.Family
+	Slots  [progress.BarSlots]uint8
+}
+
 func (PickPerk) request()    {}
 func (PickMastery) request() {}
+func (PickLoadout) request() {}
 
 // Progress tells a keeper their Season 1 progress (protocol 12, #322):
 // when they join, after a pick, and after a gain of XP. XP is the XP of

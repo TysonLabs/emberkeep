@@ -1,6 +1,8 @@
 package combat
 
 import (
+	"encoding/json"
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -13,9 +15,19 @@ import (
 func TestEveryFamilyHasAWeapon(t *testing.T) {
 	for f := progress.Family(0); f < progress.Families; f++ {
 		w := Of(f)
-		if w.Kind != f || w.Family == "" || w.Pick(0) == nil || w.Pick(1) == nil || w.Pick(2) != nil {
+		if w.Kind != f || w.Family == "" || w.Pick(0) == nil || w.Pick(1) == nil || w.Pick(len(w.Skills)+1) != nil {
 			t.Errorf("%s: %+v", f.ID(), w)
 		}
+		// The signature skill is first, at level 1 (#371).
+		if s := w.Skills[0]; s.Level != 1 || s.ID == "" {
+			t.Errorf("%s: the signature skill is %q at level %d", f.ID(), s.ID, s.Level)
+		}
+	}
+	// The Sword & Shield's skills are read from the file (#371), and it
+	// keeps its basic attack, combo and finisher from code.
+	ss := Of(progress.SwordShield)
+	if slam := ss.Skills[0]; slam.ID != "shield_slam" || slam.Act != pose.Slam || slam.Harm != 25 || slam.Wait != 6 || ss.Back.Act == nil || ss.Finisher == "" || ss.Length != 1.5 || ss.Name != "Sword & Shield" {
+		t.Errorf("the sword and shield: %+v", ss)
 	}
 	if Of(progress.Families) != SwordAndShield {
 		t.Error("a family that is not one has another weapon than the sword")
@@ -63,6 +75,33 @@ func TestEveryFamilyHasAWeapon(t *testing.T) {
 	if bow.Basic.Shot.Pierce || Of(progress.FireStaff).Basic.Shot.Pierce {
 		t.Error("an arrow or a fire bolt goes on through what it hits")
 	}
+	// Piercing Arrow (#371): the Bow's level-6 skill, a cast shot of 32
+	// blocks that flies through every enemy in a line.
+	pa := bow.Pick(2)
+	if pa == nil || pa.ID != "piercing_arrow" || pa.Level != 6 || !pa.Cast || pa.Act != pose.BowShot || pa.Harm != 28 || pa.Wait != 10 {
+		t.Fatalf("piercing arrow: %+v", pa)
+	}
+	if sh := pa.Shot; sh == nil || !sh.Pierce || sh.Range != 32 || sh.Speed != 30 || sh.Width != 1 || math.Abs(sh.Assist-12*math.Pi/180) > 1e-12 {
+		t.Errorf("piercing arrow's shot: %+v", sh)
+	}
+}
+
+// Every skill after the signature is at one of progress.json's skill
+// levels (#371).
+func TestSkillsAreAtTheSkillLevels(t *testing.T) {
+	weapons := map[progress.Family]*Weapon{}
+	for f := progress.Family(0); f < progress.Families; f++ {
+		weapons[f] = Of(f)
+	}
+	tu := progress.Built()
+	if err := CheckLevels(weapons, tu); err != nil {
+		t.Fatal(err)
+	}
+	moved := *tu
+	moved.SkillLevels = [4]int{2, 4, 5, 8} // not a tuning progress.Read takes: CheckLevels does not ask
+	if err := CheckLevels(weapons, &moved); err == nil || !strings.Contains(err.Error(), "piercing_arrow: level 6") {
+		t.Errorf("a skill at a level that brings none: %v", err)
+	}
 }
 
 func TestBadWeaponsAreRefused(t *testing.T) {
@@ -92,6 +131,30 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 		"drawn skill": {`"clip": "volley",`, `"clip": "volley", "draw": {"full_s": 0.7, "tap_power": 0.55, "tap_speed": 0.7},`, "only a shot is drawn"},
 		"cast drawn":  {`"clip": "bow-shot",`, `"clip": "bow-shot", "cast": true,`, "a drawn shot is not also cast"},
 		"quick cast":  {`"clip": "staff-cast",`, `"clip": "thrust",`, "a cast bar is from 0.3 to 1.5 s"},
+		// Version 2 (#371).
+		"skill level order": {`"level": 6`, `"level": 1`, "level 1 is not from 2"},
+		"skill level back": {`"id": "piercing_arrow",
+        "level": 6`, `"id": "piercing_arrow",
+        "level": 11`, "level 11 is not from 2 to 10"},
+		"signature level": {`"id": "rain_of_arrows",
+        "level": 1`, `"id": "rain_of_arrows",
+        "level": 2`, "the first skill is the signature, at level 1"},
+		"skill id twice": {`"id": "piercing_arrow"`, `"id": "rain_of_arrows"`, "used twice"},
+		"skill id form":  {`"id": "piercing_arrow"`, `"id": "Piercing-Arrow"`, "is not 3 to 32"},
+		"skill no id":    {`"id": "piercing_arrow",`, ``, "id \"\" is not 3 to 32"},
+		"sword basic":    {`"length_blocks": 1.5,`, `"length_blocks": 1.5, "basic": {"name": "Swing", "note": "Swing!", "clip": "slash", "harm": 10, "wait_s": 0},`, "basic attack is in code"},
+		"no basic": {`"basic": {
+        "name": "Arrow",`, `"other": {
+        "name": "Arrow",`, "unknown field"},
+		"basic with id": {`"name": "Fire Bolt",`, `"name": "Fire Bolt", "id": "fire_bolt",`, "no id and no level"},
+		"no skills": {`"skills": [
+        {
+          "id": "shield_slam",`, `"skills": [], "x": [
+        {
+          "id": "shield_slam",`, "unknown field"},
+		"old skill field": {`"skills": [{
+        "id": "burning_ground",`, `"skill": [{
+        "id": "burning_ground",`, "unknown field"},
 		"melee no shape": {`,
         "shot": {"speed_blocks_s": 30, "range_blocks": 12, "width_blocks": 3, "assist_deg": 0, "pierce": true}`, ``, "hits nothing"},
 	} {
@@ -100,6 +163,51 @@ func TestBadWeaponsAreRefused(t *testing.T) {
 			t.Fatalf("%s: %q is not in the file", name, c.from)
 		}
 		if _, err := ReadWeapons("weapons.json", []byte(bad)); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: %v, want %q", name, err, c.want)
+		}
+	}
+}
+
+// A weapons.json changed as a document: a bow with no basic attack, a
+// weapon with no skills or too many (#371).
+func TestBadWeaponShapesAreRefused(t *testing.T) {
+	b, err := data.Weapons.ReadFile(WeaponsFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, c := range map[string]struct {
+		edit func(weapons []any)
+		want string
+	}{
+		"no basic":  {func(w []any) { delete(w[1].(map[string]any), "basic") }, "weapons[2]: needs a basic"},
+		"no skills": {func(w []any) { w[2].(map[string]any)["skills"] = []any{} }, "weapons[3].skills: has 0, want 1 to 5"},
+		"six skills": {func(w []any) {
+			bow := w[1].(map[string]any)
+			skills := bow["skills"].([]any)
+			for l := 2; len(skills) < 6; l++ {
+				s := map[string]any{}
+				for k, v := range skills[1].(map[string]any) {
+					s[k] = v
+				}
+				s["id"], s["level"] = fmt.Sprintf("extra_%c", 'a'+l), l
+				skills = append(skills, s)
+			}
+			bow["skills"] = skills
+		}, "has 6, want 1 to 5"},
+		"three weapons": {nil, "has 3, want 4"},
+	} {
+		var doc map[string]any
+		if err := json.Unmarshal(b, &doc); err != nil {
+			t.Fatal(err)
+		}
+		weapons := doc["weapons"].([]any)
+		if c.edit != nil {
+			c.edit(weapons)
+		} else {
+			doc["weapons"] = weapons[1:]
+		}
+		bad, _ := json.Marshal(doc)
+		if _, err := ReadWeapons("weapons.json", bad); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: %v, want %q", name, err, c.want)
 		}
 	}

@@ -1,6 +1,9 @@
 package main
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 // A press of a skill that is still waiting is refused, and the player is
 // shown so: the slot shakes and its countdown flashes white. Nothing is
@@ -23,9 +26,9 @@ type refusal struct {
 // slot does. A skill that is waiting is not aimed, and the press is shown
 // refused. Pressing the skill that is aimed puts it away, waiting or not.
 func (g *game) tryAim(n int) {
-	w := g.fight.Weapon()
-	if w == nil || n < 1 || n > len(w.Skills) {
-		return
+	w, bar := g.fight.Weapon(), g.skillBar()
+	if w == nil || n < 1 || n > len(w.Skills) || !slices.Contains(bar[:], n) {
+		return // only a skill on the bar is aimed (#371)
 	}
 	if _, aimed := g.fight.Aimed(); aimed != n {
 		if left, _ := g.fight.Waiting(n); left > 0 {

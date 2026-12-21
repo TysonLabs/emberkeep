@@ -1,7 +1,24 @@
 {
-  "$schema_version": 1,
-  "note": "The three starter weapon families after the Sword & Shield (#321). Starting points to tune in the playground. Ranges are blocks from the middle of the body (1 block = 0.5 m). A shot flies at speed_blocks_s and stops on a solid block or at range_blocks; with pierce it goes on through each enemy it hits (hitting each once), else it stops on the first; assist_deg is how far it may lean toward the enemy nearest the aim. A spot is a circle placed at the reticule within range_blocks: every every_seconds for seconds it takes harm from enemies inside it, or gives heal to friends inside it (never both, rule 9). The Sword & Shield is in internal/combat and is unchanged.",
+  "$schema_version": 2,
+  "note": "The four starter weapon families (#321, #371), the Sword & Shield first. Each has a basic attack (the Sword & Shield's swing, combo and finisher are in internal/combat and data/movement/fluidity.json) and its skills: the signature skill first at level 1, then a skill at weapon levels from skill_levels in data/progress/progress.json, in order; id is the skill's snake-case id. See docs/skills.md. Starting points to tune in the playground. Ranges are blocks from the middle of the body (1 block = 0.5 m). A shot flies at speed_blocks_s and stops on a solid block or at range_blocks; with pierce it goes on through each enemy it hits (hitting each once), else it stops on the first; assist_deg is how far it may lean toward the enemy nearest the aim. A spot is a circle placed at the reticule within range_blocks: every every_seconds for seconds it takes harm from enemies inside it, or gives heal to friends inside it (never both, rule 9).",
   "weapons": [
+    {
+      "id": "sword_shield",
+      "name": "Sword & Shield",
+      "family": "Melee",
+      "length_blocks": 1.5,
+      "skills": [
+        {
+          "id": "shield_slam",
+          "level": 1,
+          "name": "Shield Slam",
+          "note": "Slam your shield and bash enemies in front of you!",
+          "clip": "slam",
+          "harm": 25,
+          "wait_s": 6
+        }
+      ]
+    },
     {
       "id": "bow",
       "name": "Bow",
@@ -16,14 +33,26 @@
         "shot": {"speed_blocks_s": 30, "range_blocks": 24, "width_blocks": 1.0, "assist_deg": 12},
         "draw": {"full_s": 0.7, "tap_power": 0.25, "tap_speed": 0.7, "full_bonus": 1.25}
       },
-      "skill": {
+      "skills": [{
+        "id": "rain_of_arrows",
+        "level": 1,
         "name": "Rain of Arrows",
         "note": "Pick a spot. Arrows rain down on it!",
         "clip": "volley",
         "harm": 6,
         "wait_s": 8,
         "spot": {"range_blocks": 16, "radius_blocks": 2.5, "seconds": 2, "every_seconds": 0.5, "heal": 0}
-      }
+      }, {
+        "id": "piercing_arrow",
+        "level": 6,
+        "name": "Piercing Arrow",
+        "note": "A mighty arrow that flies through every enemy in a line!",
+        "clip": "bow-shot",
+        "cast": true,
+        "harm": 28,
+        "wait_s": 10,
+        "shot": {"speed_blocks_s": 30, "range_blocks": 32, "width_blocks": 1.0, "assist_deg": 12, "pierce": true}
+      }]
     },
     {
       "id": "fire_staff",
@@ -38,7 +67,9 @@
         "wait_s": 0,
         "shot": {"speed_blocks_s": 30, "range_blocks": 14, "width_blocks": 1.0, "assist_deg": 12, "burn": {"harm": 2, "ticks": 2, "every_seconds": 0.5}}
       },
-      "skill": {
+      "skills": [{
+        "id": "burning_ground",
+        "level": 1,
         "name": "Burning Ground",
         "note": "Pick a spot. It burns enemies standing there!",
         "clip": "staff-cast",
@@ -46,7 +77,7 @@
         "harm": 4,
         "wait_s": 10,
         "spot": {"range_blocks": 14, "radius_blocks": 2.5, "seconds": 4, "every_seconds": 0.5, "heal": 0}
-      }
+      }]
     },
     {
       "id": "ember_censer",
@@ -61,14 +92,16 @@
         "wait_s": 0,
         "shot": {"speed_blocks_s": 30, "range_blocks": 12, "width_blocks": 3, "assist_deg": 0, "pierce": true}
       },
-      "skill": {
+      "skills": [{
+        "id": "ring_of_embers",
+        "level": 1,
         "name": "Ring of Embers",
         "note": "Pick a spot. Friends inside the ring heal!",
         "clip": "blessing",
         "harm": 0,
         "wait_s": 12,
         "spot": {"range_blocks": 12, "radius_blocks": 3, "seconds": 5, "every_seconds": 0.5, "heal": 4}
-      }
+      }]
     }
   ]
 }

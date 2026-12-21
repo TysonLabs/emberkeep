@@ -335,15 +335,19 @@ Delver, Wright).
   so the end boss's glow still doubles it (#340).
 - **A weapon type has six skills, and four are in use.** The player
   chooses the four outside combat. The survival skill is one of the six.
-  Planned (#371, [Weapon skills](skills.md)): the six are the basic
-  attack, the signature skill and the four skills of levels 2, 4, 6 and
-  8. The basic attack is always on the left mouse button; the bar has
-  four skill slots (keys 1 to 4), and from level 8, with five skills, the
-  keeper picks four on Talents & Abilities, outside a fight.
+  The six are the basic attack, the signature skill and the four skills
+  of levels 2, 4, 6 and 8 (#371, [Weapon skills](skills.md)). The basic
+  attack is always on the left mouse button; the bar has four skill
+  slots (keys 1 to 4). A new skill goes into the first empty slot by
+  itself; from level 8, with five skills, the keeper picks four on
+  Talents & Abilities ("Put on bar"), outside a fight. The server
+  refuses a skill that is not unlocked or not on the bar. Built so far:
+  the loadout and the bar, and the Bow's Piercing Arrow (level 6); the
+  other new skills are built in parts S2 to S4.
 - **A weapon type's ten levels, to start with:** two skills at level 1 (the
   basic attack and the signature skill); a new skill at levels 2, 4, 6 and
-  8 (not built: "Coming soon" today; the sixteen skills are specified in
-  [Weapon skills](skills.md)); a perk, picked from two, at levels
+  8 (the sixteen skills of [Weapon skills](skills.md); one not built yet
+  says "Coming soon"); a perk, picked from two, at levels
   3, 5, 7 and 9; and at level 10 a mastery, which is a stronger form of
   one skill. In Season 1 every mastery strengthens the signature skill;
   letting the player choose another skill to master is open
@@ -397,7 +401,9 @@ Proposed, not yet decided:
   not down, no blow under way, not in a Sparring or dungeon run). The
   server checks it and saves the pick, and the bonus follows at once. A
   perk picked at level 3 and again at level 7 (or 5 and 9) counts twice.
-  Talents & Abilities says "Change perks any time outside a fight".
+  Talents & Abilities says "Change perks and your bar any time outside a
+  fight": the skills on the fighting bar (#371) change under the same
+  rule.
 - Gear found in dungeons gives the numbers (damage, armour). The weapon's
   level gives the skills and more damage. Both matter, and neither
   replaces the other.

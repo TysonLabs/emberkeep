@@ -54,7 +54,10 @@ line the server prints gives its protocol: the messages it speaks. This
 version is protocol 16. It adds `For` and `At` on `Progress` (#367 part
 4): what gave the XP and where, so "+XP" rises from it; the gear record
 form 2 (the end boss's Ember-Forged count) in `Gear`; and the deeds record
-form 3 (the day's dungeon clears) in `Deeds`. Protocol 15 added `Level` on
+form 3 (the day's dungeon clears) in `Deeds`. It also adds `PickLoadout` (#371): the skills on a keeper's
+fighting bar, kept with their progress (`Progress` carries them, in
+character record form 2); the server refuses a skill that is not
+unlocked or not on the bar. Protocol 15 added `Level` on
 `Thing` (#367): each enemy's level, shown by its health bar. Protocol 14 made the world 512 blocks (256 m) tall, with the
 land lifted onto deep rock (#368), so a game and a server that disagree on
 the world's height cannot play together. Protocol 13 added `Weak` on `Hurt` (#340): a blow in the end

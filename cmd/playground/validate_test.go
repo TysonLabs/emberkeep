@@ -322,7 +322,27 @@ func TestTheWeaponsFileIsChecked(t *testing.T) {
 	}
 	dir := dataFolder(t, map[string][]byte{"weapons/weapons.json": bad})
 	v := validate(dir)
-	if len(v.problems) != 1 || !strings.Contains(v.problems[0], "weapons.json: weapons[3].skill.spot: radius_blocks 1") {
+	if len(v.problems) != 1 || !strings.Contains(v.problems[0], "weapons.json: weapons[4].skills[1].spot: radius_blocks 1") {
+		t.Errorf("problems %q", v.problems)
+	}
+}
+
+// The weapons' skill levels are held to the folder's progress.json
+// (#371): a skill at a level that brings none (7 is a perk level) is
+// named.
+func TestTheWeaponsSkillLevelsAreChecked(t *testing.T) {
+	weapons, tuning := shipped(t, "weapons/weapons.json"), shipped(t, "progress/progress.json")
+	if v := validate(dataFolder(t, map[string][]byte{"weapons/weapons.json": weapons, "progress/progress.json": tuning})); len(v.problems) > 0 {
+		t.Fatalf("the shipped files: %q", v.problems)
+	}
+	moved := bytes.Replace(weapons, []byte(`"id": "piercing_arrow",
+        "level": 6`), []byte(`"id": "piercing_arrow",
+        "level": 7`), 1)
+	if bytes.Equal(moved, weapons) {
+		t.Fatal("piercing arrow's level is not in the shipped file")
+	}
+	v := validate(dataFolder(t, map[string][]byte{"weapons/weapons.json": moved, "progress/progress.json": tuning}))
+	if len(v.problems) != 1 || !strings.Contains(v.problems[0], "weapons.json: bow skills[2] piercing_arrow: level 7 is not one of skill_levels") {
 		t.Errorf("problems %q", v.problems)
 	}
 }

@@ -1,30 +1,32 @@
 # Weapon skills: levels 2, 4, 6 and 8
 
-**Status: design spec, not built.** Issue #371, part 3 of the progression
-epic #367. Design and content leads were out; the calls here were made by
+**Status: S1 built (#381): weapons.json version 2, the loadout and the
+four-slot bar, the server's checks and Piercing Arrow. S2 to S5 are not
+built.** Issue #371, part 3 of the progression epic #367. Design and content leads were out; the calls here were made by
 engineering with a Codex tiebreak (recorded at the end), for design to
 review. When a part is built, its section here says "Built" and the
 matching sections of [design.md](design.md) and [ui.md](ui.md) change in
 the same pull request.
 
 Each of the four starter weapon families gets a new skill at weapon levels
-2, 4, 6 and 8 (`skill_levels` in `data/progress/progress.json:14`). Today
-those level-ups say "New skill: Coming soon!" (`cmd/emberkeep/levels.go:99`)
-and the Talents & Abilities screen shows padlocked "Coming soon!" tiles
-(docs/ui.md, "Talents & Abilities"). This spec names the sixteen skills,
-gives every number, the data shape, the code each one needs, and the build
-order.
+2, 4, 6 and 8 (`skill_levels` in `data/progress/progress.json`). S1 builds
+the Bow's level-6 Piercing Arrow; that level-up names it and puts it on the
+first empty fighting-bar slot. Skills from later parts still say "New skill:
+Coming soon!" at their levels and have padlocked "Coming soon!" tiles in
+Talents & Abilities. This spec names the sixteen skills, gives every number,
+the data shape, the code each one needs, and the build order.
 
 ## How skills work today (the ground this builds on)
 
 - A weapon is a basic attack and a list of skills (`combat.Weapon`,
-  `internal/combat/combat.go:46`). Place 0 is the basic attack, places 1+
-  are the skills (`Weapon.Pick`, `combat.go:96`). Each family has one
-  skill, its signature: Shield Slam, Rain of Arrows, Burning Ground, Ring
-  of Embers.
-- The Sword & Shield is in code (`combat.SwordAndShield`, `combat.go:110`);
-  the other three are read from `data/weapons/weapons.json` and checked by
-  `skillFile.skill` (`internal/combat/families.go:166`).
+  `internal/combat/combat.go`). Place 0 is the basic attack, places 1+
+  are the skills (`Weapon.Pick`). The Sword & Shield, Fire Staff and Ember
+  Censer each have their signature skill; the Bow has Rain of Arrows and
+  its level-6 Piercing Arrow.
+- All four weapons and their skills are read from
+  `data/weapons/weapons.json`. The Sword & Shield's basic attack, combo and
+  finisher remain in code (`combat.SwordAndShield`) and its file entry must
+  omit `basic`.
 - The skill primitives that exist:
   - **Melee shape**: a sector or a rectangle from the body, from the clip
     (`pose.Action` Reach/Arc/Wide; `combat.Lands`, `combat.go:135`).
@@ -129,7 +131,7 @@ Signature: Rain of Arrows, a spot of radius 2.5, harm 6 every 0.5 s for 2 s
 |---|---|---|---|---|---|---|---|---|---|
 | 2 | **Leap Back** (`leap_back`) survival | "Jump back out of danger!" | Self, no aim | Moves 6 blocks backward in 0.35 s, 1 block high at the top. Stops at walls and at a drop over 1 block. Cancels the keeper's own blow before its hit, as a roll does | 8 s | move | New `bow-leap` (the Dodge roll's motion) | The Dodge's dust puff | `self`, `move` (back) |
 | 4 | **Triple Shot** (`triple_shot`) | "Shoot three arrows at once!" | Three shots in a fan, 12° apart, each width 1, range 20, speed 30. The middle one has the 12° aim assist, the outer two none | Harm 8 each; one enemy can be hit by more than one | 6 s | 1.3–4.0/s | `bow-shot` (exists, 730 ms; not drawn) | Three `arrow` ribbons | `count`, `spread_deg` |
-| 6 | **Piercing Arrow** (`piercing_arrow`) | "A mighty arrow that flies through every enemy in a line!" | Cast (bar 0.73 s, the clip's hit), a shot of width 1, range 32, speed 30, pierce | Harm 28 to each enemy in the line | 10 s | 2.8/s, a line | `bow-shot` | New `piercing_arrow`: the `arrow` emitters, glow ×2 | none |
+| 6 | **Piercing Arrow** (`piercing_arrow`) **Built (S1)** | "A mighty arrow that flies through every enemy in a line!" | Cast (bar 0.73 s, the clip's hit), a shot of width 1, range 32, speed 30, assist 12°, pierce | Harm 28 to each enemy in the line | 10 s | 2.8/s, a line | `bow-shot` | New `piercing_arrow`: the `arrow` emitters, glow ×2 | none |
 | 8 | **Snare Arrow** (`snare_arrow`) | "An arrow that stops an enemy in its tracks!" | A shot of width 1, range 24, speed 30, assist 12° | Harm 10. The enemy hit cannot walk for 2.5 s; a boss or a rooted creature walks at 50% instead | 12 s | 0.8/s + hold | `bow-shot` | `arrow`, then a new `snare` ring of vines at the enemy's feet | `pin_s` |
 
 ### Fire Staff: burning ground, harm over time
@@ -176,7 +178,7 @@ All in `data/weapons/weapons.json` version 2 and checked by the reader in
 | Field | Where | Meaning | Checks | Code it reuses |
 |---|---|---|---|---|
 | `id` | skill | Snake-case id, unique in the weapon. Mastery `skill` names in progress.json use it already (`shield_slam`, `rain_of_arrows`) | `[a-z_]{3,32}` | — |
-| `level` | skill | Weapon level that unlocks it: 1 for the signature, then 2, 4, 6, 8 | One skill at each of 1 and the four `skill_levels`, in order | `Tuning.SkillLevels` |
+| `level` | skill | Weapon level that unlocks it: 1 for the signature, then 2, 4, 6, 8 | The first skill at 1, then levels from 2 to 10 in order, one skill a level; every later level is one of `skill_levels` (`combat.CheckLevels`: `playground -validate` against the folder's progress.json, and a test on the built-in data). A weapon may have fewer than five while parts S2 to S4 are not built: a skill level with no skill says "Coming soon!" | `Tuning.SkillLevels` |
 | `self` | skill | No aim: the key fires it at once (no gold outline to place) | Not with `spot` unless `at_self`; not with `shot` | `Fighter.UseSkill` |
 | `around` | skill | `{"radius_blocks": r}`: a circle round the body, hit once at the clip's hit | r 1.5 to 8 | `combat.Area` Circle (`internal/combat/area.go`), `Server.hurt` |
 | `taunt_s` | skill | Creatures hit pick the user as their target for this long | 0.5 to 10 | The brain's target choice (`internal/server/brain.go:15`) |
@@ -203,15 +205,22 @@ enemies (`harm`, `first_harm` or `slow`) or on friends (`heal`, `ward` or
 
 ### weapons.json version 2
 
+**Built (S1).**
+
 - `$schema_version` 2. The reader takes four weapons, the Sword & Shield
-  first. Its `basic` stays out of the file: the Swing, the combo and the
-  finisher stay in code and in `data/movement/fluidity.json`, as today.
-- `"skill": {…}` becomes `"skills": [{…}, …]`: five skills, the signature
-  first, each with `id` and `level`.
+  first. Its `basic` stays out of the file (the reader refuses one): the
+  Swing, the combo and the finisher stay in code and in
+  `data/movement/fluidity.json`, as today. Its name, family tag and
+  length are in the file, as the other weapons'.
+- `"skill": {…}` becomes `"skills": [{…}, …]`: one to five skills, the
+  signature first, each with `id` and `level`. A basic attack has
+  neither.
 - Shield Slam moves into the file with today's numbers (clip `slam`,
   harm 25, wait 6, the 6 × 3 rectangle from the clip). The clip list in
-  `families.go:102-109` gains `slam`, `block`, `spin`, `shield-bang`,
-  `shield-charge` and `bow-leap`.
+  `families.go` gains `slam` and `block` (S1); `spin`, `shield-bang`,
+  `shield-charge` and `bow-leap` join it when design draws them (S5).
+  Until then a skill names its stand-in clip in the file (Spin Slash
+  `slash`, Shield Bang `block`, and so on), and S5 changes the name.
 - `docs/tooling.md` lists version 2; the design branch's check reads it.
 
 An example, the Bow's level-8 skill:
@@ -231,20 +240,30 @@ An example, the Bow's level-8 skill:
 
 ## The loadout and the bar
 
-- **Saved:** `progress.Character` (`internal/progress/character.go:11`)
-  gains `Loadout [Families][4]uint8`: for each family, the skill in each
-  bar slot by its place in the weapon (1 to 5), 0 for empty. A saved
-  character without one gets the default: the first four skills it has
-  unlocked, in level order (the signature, then levels 2, 4 and 6). A
-  keeper already at level 8 or more finds the level-8 skill off the bar
-  until they put it on.
-- **Protocol:** `proto.Strike.Skill` (`internal/proto/proto.go:287`) keeps
-  meaning the skill's place in the weapon (1 to 5, file order), not the
-  bar slot, so `Perked`'s `n == 1` stays the signature. The server
-  refuses a strike of a skill that is locked (weapon level below its
-  `level`) or not in the keeper's loadout. A new message `PickLoadout
-  {Family, Slots [4]uint8}` sets a loadout under `mayPick`; the server
-  answers with the keeper's Progress, as for perks.
+**Built (S1).**
+
+- **Saved:** `progress.Character` gains `Loadout [Families][4]uint8`
+  (record form 2; a form 1 record reads as all zeroes): for each family,
+  the skill in each bar slot by its **level** (1 the signature, else 2,
+  4, 6 or 8), 0 for empty. A level names one skill of the weapon and
+  stays the same skill while S2 to S4 add skills to the file, where a
+  place in the file would move (Codex tiebreak below). The bar is worked
+  out from it (`combat.Weapon.Bar`): a kept skill stays in its slot
+  while it is unlocked, then each empty slot takes the next unlocked
+  skill not on the bar, in level order. So a character that never chose
+  gets the default, the first four skills it has unlocked (the
+  signature, then levels 2, 4 and 6); a new skill goes into the first
+  empty slot by itself; and a keeper at level 8 or more finds the
+  level-8 skill off the bar until they put it on.
+- **Protocol 16:** `proto.Strike.Skill` keeps meaning the skill's place in
+  the weapon (1 to 5, file order), not the bar slot, so `Perked`'s
+  `n == 1` stays the signature. The server refuses a strike of a skill
+  that is locked (weapon level below its `level`) or not on the keeper's
+  bar (`Server.onBar`). A new message `PickLoadout {Family, Slots
+  [4]uint8}`, slots by skill level as saved, sets a loadout under
+  `mayPick` when each slot is empty or an unlocked skill and no skill is
+  in two (`combat.Weapon.CheckLoadout`); the server answers with the
+  keeper's Progress, as for perks.
 - **Waits** stay one for each skill of the weapon (`Fighter.waits`,
   `combat.go:161`); the bar shows the wait of the skill in each slot.
 - **The fighting bar** (`cmd/emberkeep/fightbar.go`, docs/ui.md "The
@@ -254,19 +273,22 @@ An example, the Bow's level-8 skill:
 - **Talents & Abilities** (K): ABILITIES shows the signature and the four
   level skills as five tiles: each its icon, name, key line and "Lv n".
   An unlocked tile has "On bar: 3" (gold) or "Put on bar", and a click on
-  "Put on bar" then on one of four small slot buttons 1 to 4 sets it.
+  "Put on bar" then on one of four small slot buttons 1 to 4 sets it: the
+  skill that was in that slot goes off the bar.
   Outside `mayPick` the buttons are dim with the same reason Weapons gives.
   A locked tile keeps its padlock and "Reach Level 6", with the skill's
-  name and line (no more "Coming soon!").
-- **The level-up** (`cmd/emberkeep/levels.go:98`): "New skill: Fire Ring!"
+  name and line. A skill level whose skill is not built yet keeps "Lv 2
+  Skill" and "Coming soon!" until its part is built.
+- **The level-up** (`cmd/emberkeep/levels.go`): "New skill: Fire Ring!"
   when it went on the bar, "New skill: Meteor! Press K to put it on your
-  bar" when the bar was full.
+  bar" when the bar was full, "New skill: Coming soon!" for a skill not
+  built yet.
 - **Icons:** sixteen new 48 × 48 icons (`cmd/emberkeep/art`, `iconArt`);
   until design draws them the slot shows its key and name, as today.
 
 ## Build order (one pull request each)
 
-1. **S1 Data and loadout.** weapons.json v2 with `id`, `level`, `skills`;
+1. **S1 Data and loadout (built, #381).** weapons.json v2 with `id`, `level`, `skills`;
    the Sword & Shield's skills into the file; `Loadout`, `PickLoadout`,
    the server's lock and loadout checks; the four-slot bar; the Talents &
    Abilities tiles; the level-up words. Piercing Arrow comes with it (it
@@ -301,6 +323,17 @@ data format, and `docs/playtest.md` with what to try.
 - The survival skills of the twelve weapon types not built yet.
 
 ## Decision log
+
+- Codex tiebreak (2026-12-20, S1): the loadout keeps each slot's skill by
+  its level, not its place in the file — a place moves as S2 to S4 add
+  skills, so a saved bar would silently point at another skill; a level
+  names one skill for good.
+- Codex tiebreak (2026-12-20, S1): the reader takes one to five skills in
+  level order, with `skill_levels` checked across files
+  (`combat.CheckLevels`), so no placeholder skills ship before their part.
+- Codex tiebreak (2026-12-20, S1): Piercing Arrow has the 12° aim assist
+  of the Bow's other single arrows — kinder to a young player's aim, and
+  the arrow still flies straight through the line once leaned.
 
 - Codex tiebreak (2026-12-20): the level-2 skill is each family's survival
   skill — it keeps each family's documented survival identity and makes

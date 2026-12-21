@@ -401,7 +401,7 @@ func (g *game) fightBarClick(hit, away bool) (bool, bool) {
 	if g.onSlot == 0 || !(hit || away) {
 		return hit, away
 	}
-	if row := fightRow(g.fight.Weapon()); hit && g.onSlot <= len(row) {
+	if row := g.row(); hit && g.onSlot <= len(row) {
 		if sl := row[g.onSlot-1]; sl.kind == skillSlot {
 			g.tryAim(sl.skill)
 		}

@@ -92,6 +92,16 @@ func TestPlaytestGuideNamesTheCurrentProtocol(t *testing.T) {
 	}
 }
 
+// A character-record form changes independently of the saved-world form.
+// Keep the architecture guide's current form and migration promise together
+// when progress.Character gains another saved field (#371).
+func TestArchitectureGuideNamesTheCurrentCharacterRecord(t *testing.T) {
+	doc := strings.Join(strings.Fields(readGuide(t, "architecture.md")), " ")
+	if want := "its own, now 2; form 1 still reads with the default skill loadout"; !strings.Contains(doc, want) {
+		t.Errorf("the architecture guide does not say %q", want)
+	}
+}
+
 func TestDebrisGuideGivesTheCreatureParticleLifetime(t *testing.T) {
 	doc := readGuide(t, "ui.md")
 	for _, move := range []string{"Sproutling land", "Cinderhound skid"} {
